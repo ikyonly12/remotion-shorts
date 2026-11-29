@@ -1,0 +1,118 @@
+# Render a short on many GitHub runners in parallel, then stitch the pieces.
+#
+# How it works:
+#   1. `plan` turns the `shards` input into a matrix [0..N-1].
+#   2. `render` runs one job per shard. Each job renders its own contiguous slice
+#      of [frame_start, frame_end] (see SHARD_INDEX/SHARD_COUNT in
+#      scripts/render-ci.mjs) with one Chromium tab per CPU core, and uploads its
+#      mp4 as an artifact.
+#   3. `stitch` downloads all shard mp4s and concatenates them with ffmpeg
+#      (`-c copy`: every shard is the same codec/params and starts with a
+#      keyframe, so no re-encoding is needed).
+#
+# Free-tier facts (github.com, Nov 2026):
+#   - 20 jobs can run at once on the Free plan, so `shards` can go up to 20.
+#   - Private repos get $12 of compute/month = 2,000 Linux minutes; public repos
+#     get unlimited minutes AND bigger runners (4 vCPU/16 GB instead of 2/8).
+#   - Sharding does not burn extra minutes for the render itself (total CPU work
+#     is the same), it only parallelises wall-clock time. Each extra job adds
+#     ~2 min of setup (checkout, npm ci, browser download).
+#   - One job may run at most 6 hours, so a shard must stay well under that.
+name: Render short (sharded)
+
+on:
+  workflow_dispatch:
+    inputs:
+      frame_start:
+        description: "First frame (inclusive)"
+        required: true
+        default: "0"
+      frame_end:
+        description: "Last frame (inclusive)"
+        required: true
+        default: "2024"
+      scale:
+        description: "Render scale (0.5 = draft, 1.3333 = 2K)"
+        required: true
+        default: "0.5"
+      crf:
+        description: "H.264 quality (lower = better, 16 = good)"
+        required: true
+        default: "16"
+      shards:
+        description: "Parallel workers (1-20, the Free plan runs 20 jobs at once)"
+        required: true
+        default: "6"
+      out_name:
+        description: "Name of the stitched mp4"
+        required: true
+        default: "bridge-full.mp4"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - id: plan
+        run: python3 -c "import json,os; print('shards='+json.dumps(list(range(int(os.environ['SHARDS'])))))" >> "$GITHUB_OUTPUT"
+        env:
+          SHARDS: ${{ inputs.shards }}
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      # One shard failing must not cancel the others.
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install headless Chrome for Remotion
+        run: npx remotion browser ensure
+      - name: Render shard
+        env:
+          FRAME_START: ${{ inputs.frame_start }}
+          FRAME_END: ${{ inputs.frame_end }}
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ inputs.shards }}
+          SCALE: ${{ inputs.scale }}
+          CRF: ${{ inputs.crf }}
+        run: node scripts/render-ci.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.shard }}
+          path: out/ci/part-*.mp4
+          # Shards are only needed until the stitch job runs; keep them 1 day so
+          # the 500 MB free artifact storage does not fill up.
+          retention-days: 1
+
+  stitch:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: true
+      - name: Concatenate shards
+        run: |
+          cd parts
+          ls part-*.mp4 | sort | sed "s/^/file '/; s/$/'/" > list.txt
+          cat list.txt
+          ffmpeg -y -f concat -safe 0 -i list.txt -c copy "../${{ inputs.out_name }}"
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 "../${{ inputs.out_name }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stitched
+          path: ${{ inputs.out_name }}
+          retention-days: 7

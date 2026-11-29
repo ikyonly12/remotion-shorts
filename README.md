@@ -32,6 +32,27 @@ split it into shards (e.g. 20 runs of ~100 frames), then stitch:
 ffmpeg -f concat -safe 0 -i <(for f in part-*.mp4; do echo "file '$f'"; done) -c copy bridge-full.mp4
 ```
 
+## Render sharded (fastest free way)
+
+The workflow `.github/workflows/render-sharded.yml` does the split + stitch for
+you: one matrix job per shard (each renders its own frame slice with one
+Chromium tab per CPU core), then a stitch job concatenates the mp4s with
+ffmpeg (`-c copy`, no re-encoding). Trigger it from **Actions → Render short
+(sharded)** and set the frame range, scale, CRF and shard count.
+
+- **Workers:** the Free plan runs **20 jobs at once**, so up to 20 shards run
+  in parallel. Sharding does not cost extra render minutes (total CPU work is
+  the same); each extra job only adds ~2 min of setup.
+- **Public = 2x CPU per job:** a public repo's standard runner is 4 vCPU/16 GB
+  vs 2 vCPU/8 GB on a private repo — plus unlimited minutes. Flipping the repo
+  public is the single biggest free speedup after sharding.
+- **Per-job tuning:** `scripts/render-ci.mjs` sets concurrency to the CPU
+  count (Remotion's default is 50% of cores, which leaves a 2-core runner
+  single-threaded) and passes `--disable-dev-shm-usage` so parallel Chromium
+  tabs don't crash on the runner's small shared memory.
+- **Artifact storage:** free tier gives 500 MB. Shard artifacts are kept 1 day,
+  the stitched video 7 days.
+
 Audio (voice + SFX + music) is mixed separately per the skill and muxed in with
 ffmpeg afterwards; the Actions render is video-only for now.
 

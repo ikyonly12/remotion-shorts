@@ -4,9 +4,12 @@
 // usage: node scripts/render-ci.mjs
 // env: COMP_ID (default BridgeShort), FRAME_START (default 0), FRAME_END (default 2024),
 //      SCALE (default 0.5), CRF (default 16), OUT (default out/ci/bridge-<start>-<end>.mp4),
-//      CONCURRENCY (optional, default: Remotion's choice), BROWSER_PATH (optional:
-//      path to a chrome-headless-shell binary; otherwise auto-discovered under ~/.cache/remotion)
+//      CONCURRENCY (optional, default: CPU count capped at 4), BROWSER_PATH (optional:
+//      path to a chrome-headless-shell binary; otherwise auto-discovered under ~/.cache/remotion
+//      or node_modules/.remotion), SHARD_INDEX + SHARD_COUNT (optional: render only this
+//      shard's slice of [FRAME_START, FRAME_END]; OUT then defaults to out/ci/part-<NN>.mp4)
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 const REMOTION_TMP = process.env.REMOTION_TMP || path.resolve("remotion-tmp");
@@ -21,8 +24,35 @@ const frameStart = Number(process.env.FRAME_START ?? 0);
 const frameEnd = Number(process.env.FRAME_END ?? 2024);
 const scale = Number(process.env.SCALE ?? 0.5);
 const crf = Number(process.env.CRF ?? 16);
-const out = process.env.OUT || `out/ci/bridge-${frameStart}-${frameEnd}.mp4`;
-const concurrency = process.env.CONCURRENCY ? Number(process.env.CONCURRENCY) : null;
+// Sharding: split [frameStart, frameEnd] into SHARD_COUNT contiguous slices and
+// render only slice SHARD_INDEX. The split hands the remainder frames to the
+// earliest shards so every frame is rendered exactly once.
+let shardIndex = null;
+let shardCount = null;
+if (process.env.SHARD_INDEX !== undefined && process.env.SHARD_COUNT !== undefined) {
+	shardIndex = Number(process.env.SHARD_INDEX);
+	shardCount = Number(process.env.SHARD_COUNT);
+}
+let renderStart = frameStart;
+let renderEnd = frameEnd;
+if (shardIndex !== null) {
+	const total = frameEnd - frameStart + 1;
+	const base = Math.floor(total / shardCount);
+	const rem = total % shardCount;
+	renderStart = frameStart + shardIndex * base + Math.min(shardIndex, rem);
+	renderEnd = renderStart + base - 1 + (shardIndex < rem ? 1 : 0);
+}
+const out =
+	process.env.OUT ||
+	(shardIndex !== null
+		? `out/ci/part-${String(shardIndex).padStart(2, "0")}.mp4`
+		: `out/ci/bridge-${frameStart}-${frameEnd}.mp4`);
+// One browser tab per CPU core (capped at 4): the default in Remotion is 50% of
+// cores, which leaves a 2-core GitHub runner single-threaded. Each tab is CPU
+// hungry under SwiftShader, so more tabs than cores only thrash.
+const concurrency = process.env.CONCURRENCY
+	? Number(process.env.CONCURRENCY)
+	: Math.max(1, Math.min(os.cpus().length, 4));
 
 const findBrowser = (dir) => {
 	if (!fs.existsSync(dir)) return null;
@@ -49,7 +79,15 @@ if (!browserExecutable) {
 }
 console.log("browser:", browserExecutable);
 
-const chromiumOptions = { gl: "swangle", flags: { "enable-unsafe-swiftshader": true } };
+const chromiumOptions = {
+	gl: "swangle",
+	flags: {
+		"enable-unsafe-swiftshader": true,
+		// GitHub runners have a small /dev/shm; without this, several parallel
+		// Chromium tabs can crash the render with shared-memory errors.
+		"disable-dev-shm-usage": true,
+	},
+};
 const onBrowserLog = (l) => {
 	if (l.type === "error" || l.type === "warning") console.log(`[${l.type}]`, l.text.slice(0, 300));
 };
@@ -59,14 +97,16 @@ const serveUrl = await bundle({
 	publicDir: path.resolve("public"),
 });
 const composition = await selectComposition({ serveUrl, id: compId, browserExecutable, chromiumOptions });
-console.log(`rendering ${compId} frames ${frameStart}-${frameEnd} at scale ${scale}, crf ${crf}`);
+console.log(
+	`rendering ${compId} frames ${renderStart}-${renderEnd} at scale ${scale}, crf ${crf}, concurrency ${concurrency}${shardIndex !== null ? ` (shard ${shardIndex + 1}/${shardCount})` : ""}`,
+);
 
 let lastPct = -1;
 await renderMedia({
 	codec: "h264",
 	composition,
 	serveUrl,
-	frameRange: [frameStart, frameEnd],
+	frameRange: [renderStart, renderEnd],
 	scale,
 	crf,
 	muted: true,
@@ -74,7 +114,7 @@ await renderMedia({
 	overwrite: true,
 	browserExecutable,
 	chromiumOptions,
-	...(concurrency ? { concurrency } : {}),
+	concurrency,
 	onProgress: ({ progress }) => {
 		const pct = Math.floor(progress * 100);
 		if (pct !== lastPct && pct % 10 === 0) {
