@@ -41,19 +41,18 @@ ffmpeg (`-c copy`, no re-encoding). Trigger it from **Actions → Render short
 (sharded)** and set the frame range, scale, CRF and shard count.
 
 - **Workers:** the Free plan runs **20 jobs at once**, so up to 20 shards run
-  in parallel. Sharding does not cost extra render minutes (total CPU work is
-  the same); each extra job only adds ~2 min of setup.
-- **Public = 2x CPU per job:** a public repo's standard runner is 4 vCPU/16 GB
-  vs 2 vCPU/8 GB on a private repo — plus unlimited minutes. Flipping the repo
-  public is the single biggest free speedup after sharding.
+  in parallel (the default is 20). Sharding does not cost extra render minutes
+  (total CPU work is the same); each extra job only adds ~2 min of setup.
+- **Public = 2x CPU per job:** this repo is public, so its standard runner is
+  4 vCPU/16 GB (vs 2 vCPU/8 GB on a private repo) — plus unlimited minutes.
 - **Per-job tuning:** `scripts/render-ci.mjs` opens one browser tab per *two*
   CPU cores (SwiftShader already multithreads inside one tab, so two tabs on a
   2-core runner starve each other past Remotion's 33 s page timeout — the
   first sharded run failed exactly this way) and raises the page-render
   timeout to 120 s. It also passes `--disable-dev-shm-usage` so parallel
   Chromium tabs don't crash on the runner's small shared memory.
-- **Artifact storage:** free tier gives 500 MB. Shard artifacts are kept 1 day,
-  the stitched video 7 days.
+- **Artifact storage:** free tier gives 500 MB. The stitch job deletes shard
+  artifacts right after downloading them; the stitched video is kept 7 days.
 
 Audio (voice + SFX + music) is mixed separately per the skill and muxed in with
 ffmpeg afterwards; the Actions render is video-only for now.

@@ -12,12 +12,15 @@
 #
 # Free-tier facts (github.com, Nov 2026):
 #   - 20 jobs can run at once on the Free plan, so `shards` can go up to 20.
-#   - Private repos get $12 of compute/month = 2,000 Linux minutes; public repos
-#     get unlimited minutes AND bigger runners (4 vCPU/16 GB instead of 2/8).
+#   - This repo is PUBLIC: unlimited minutes AND bigger runners (4 vCPU/16 GB
+#     instead of 2/8 on a private repo). Private repos get $12/month = 2,000
+#     Linux minutes on 2-core runners.
 #   - Sharding does not burn extra minutes for the render itself (total CPU work
 #     is the same), it only parallelises wall-clock time. Each extra job adds
 #     ~2 min of setup (checkout, npm ci, browser download).
 #   - One job may run at most 6 hours, so a shard must stay well under that.
+#   - Artifact storage is 500 MB even on public repos, so the stitch job deletes
+#     the shard artifacts right after downloading them.
 name: Render short (sharded)
 
 on:
@@ -42,7 +45,7 @@ on:
       shards:
         description: "Parallel workers (1-20, the Free plan runs 20 jobs at once)"
         required: true
-        default: "6"
+        default: "20"
       out_name:
         description: "Name of the stitched mp4"
         required: true
@@ -98,6 +101,9 @@ jobs:
     needs: render
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -111,6 +117,16 @@ jobs:
           cat list.txt
           ffmpeg -y -f concat -safe 0 -i list.txt -c copy "../${{ inputs.out_name }}"
           ffprobe -v error -show_entries format=duration,size -of default=nw=1 "../${{ inputs.out_name }}"
+      # Free artifact storage is 500 MB even on public repos; the shards have
+      # served their purpose once downloaded, so delete them to make room.
+      - name: Delete shard artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" \
+            -q '.artifacts[] | select(.name | startswith("part-")) | .id' \
+            | while read -r id; do gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id"; done
+          echo "shard artifacts deleted"
       - uses: actions/upload-artifact@v4
         with:
           name: stitched
