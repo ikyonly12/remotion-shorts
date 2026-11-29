@@ -47,7 +47,7 @@ jobs:
       - run: npm ci
 
       - name: Install headless Chrome for Remotion
-        run: npx remotion browser install chrome-headless-shell
+        run: npx remotion browser ensure
 
       - name: Render
         env:

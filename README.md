@@ -14,7 +14,7 @@ node scripts/render-ci.mjs                    # full render (env: FRAME_START, F
 ```
 
 Stills/rendering use the Playwright Chromium on this machine (or
-`npx remotion browser install chrome-headless-shell` elsewhere) with SwiftShader
+`npx remotion browser ensure` elsewhere) with SwiftShader
 software GL. `REMOTION_TMP` defaults to `./remotion-tmp`.
 
 ## Render on GitHub Actions (free, fully automatic)

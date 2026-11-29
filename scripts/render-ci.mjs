@@ -25,6 +25,7 @@ const out = process.env.OUT || `out/ci/bridge-${frameStart}-${frameEnd}.mp4`;
 const concurrency = process.env.CONCURRENCY ? Number(process.env.CONCURRENCY) : null;
 
 const findBrowser = (dir) => {
+	if (!fs.existsSync(dir)) return null;
 	for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
 		const p = path.join(dir, e.name);
 		if (e.isDirectory()) {
