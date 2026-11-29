@@ -1,0 +1,190 @@
+// Dynamic lower-third phrase subtitles with active-word gold highlight + optional 2D callout overlays.
+// Modeled after the reference standard: 2-4 word rhythmic chunks, white bold sans with dark outline,
+// currently spoken word highlighted in #FACC15, safely above mobile UI margins.
+import React, { useMemo } from "react";
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+
+export type WordTiming = {
+  word: string;
+  s: number;
+  e: number;
+};
+
+export type PhraseChunk = {
+  words: WordTiming[];
+  start: number;
+  end: number;
+};
+
+export type CalloutItem = {
+  id: string;
+  startSec: number;
+  endSec: number;
+  title: string;
+  subtitle?: string;
+  xPct?: number;
+  yPct?: number;
+  accent?: string;
+};
+
+/** Groups word timings into clean 2-4 word rhythmic chunks, breaking on punctuation or pauses >= 0.22s. */
+export const chunkWords = (words: WordTiming[], maxWords = 3, maxChars = 22): PhraseChunk[] => {
+  const chunks: PhraseChunk[] = [];
+  let cur: WordTiming[] = [];
+  const flush = () => {
+    if (!cur.length) return;
+    chunks.push({ words: cur, start: cur[0].s, end: cur[cur.length - 1].e });
+    cur = [];
+  };
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    const clean = w.word.trim();
+    if (!clean) continue;
+    if (cur.length > 0) {
+      const prev = cur[cur.length - 1];
+      const gap = w.s - prev.e;
+      const prevEndsSentence = /[.!?…,;:—]$/.test(prev.word.trim());
+      const nextLen = cur.map((x) => x.word.trim()).join(" ").length + 1 + clean.length;
+      if (gap >= 0.22 || prevEndsSentence || cur.length >= maxWords || nextLen > maxChars) {
+        flush();
+      }
+    }
+    cur.push({ ...w, word: clean });
+  }
+  flush();
+  return chunks;
+};
+
+export const Subtitles: React.FC<{
+  words: WordTiming[];
+  maxWords?: number;
+  bottomPx?: number;
+  fontSize?: number;
+  highlightColor?: string;
+  watermark?: string;
+}> = ({
+  words,
+  maxWords = 3,
+  bottomPx = 420,
+  fontSize = 58,
+  highlightColor = "#FACC15",
+  watermark,
+}) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = frame / fps;
+
+  const chunks = useMemo(() => chunkWords(words, maxWords), [words, maxWords]);
+  const active = chunks.find((c) => t >= c.start - 0.04 && t <= c.end + 0.14);
+
+  if (!active) return null;
+
+  const chunkStartFrame = Math.round(active.start * fps);
+  const pop = spring({
+    frame: Math.max(0, frame - chunkStartFrame),
+    fps,
+    config: { damping: 18, stiffness: 260, mass: 0.5 },
+  });
+  const scale = interpolate(pop, [0, 1], [0.92, 1.0]);
+
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none", justifyContent: "flex-end", alignItems: "center", paddingBottom: bottomPx }}>
+      <div
+        style={{
+          transform: `scale(${scale})`,
+          maxWidth: 900,
+          padding: "0 44px",
+          textAlign: "center",
+          fontFamily: "'Inter', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif",
+          fontWeight: 900,
+          fontSize,
+          lineHeight: 1.16,
+          letterSpacing: "-0.015em",
+          display: "flex",
+          flexWrap: "wrap",
+          justifyContent: "center",
+          gap: "12px 16px",
+        }}
+      >
+        {active.words.map((w, idx) => {
+          const isCurrent = t >= w.s - 0.03 && t <= w.e + 0.05;
+          const wordColor = isCurrent ? highlightColor : "#FFFFFF";
+          return (
+            <span
+              key={`${idx}-${w.s}`}
+              style={{
+                color: wordColor,
+                transform: isCurrent ? "scale(1.06)" : "scale(1)",
+                display: "inline-block",
+                WebkitTextStroke: "10px #111318",
+                paintOrder: "stroke fill",
+                textShadow: "0 4px 12px rgba(0,0,0,0.65)",
+              }}
+            >
+              {w.word}
+            </span>
+          );
+        })}
+      </div>
+      {watermark ? (
+        <div
+          style={{
+            marginTop: 14,
+            fontFamily: "'Inter', system-ui, sans-serif",
+            fontWeight: 700,
+            fontSize: 28,
+            color: "rgba(255,255,255,0.72)",
+            WebkitTextStroke: "4px rgba(15,18,24,0.8)",
+            paintOrder: "stroke fill",
+          }}
+        >
+          {watermark}
+        </div>
+      ) : null}
+    </AbsoluteFill>
+  );
+};
+
+export const CalloutOverlay: React.FC<{ items: CalloutItem[] }> = ({ items }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = frame / fps;
+
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      {items.map((item) => {
+        if (t < item.startSec || t > item.endSec) return null;
+        const enter = spring({
+          frame: Math.max(0, frame - Math.round(item.startSec * fps)),
+          fps,
+          config: { damping: 16, stiffness: 220, mass: 0.6 },
+        });
+        const fadeOut = interpolate(t, [item.endSec - 0.18, item.endSec], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+        return (
+          <div
+            key={item.id}
+            style={{
+              position: "absolute",
+              left: `${item.xPct ?? 50}%`,
+              top: `${item.yPct ?? 20}%`,
+              transform: `translate(-50%, -50%) scale(${interpolate(enter, [0, 1], [0.82, 1])})`,
+              opacity: enter * fadeOut,
+              background: "rgba(255, 253, 247, 0.96)",
+              border: "5px solid #1f1b24",
+              borderRadius: 18,
+              padding: "14px 26px",
+              boxShadow: "0 10px 24px rgba(0,0,0,0.32)",
+              textAlign: "center",
+              fontFamily: "'Inter', system-ui, sans-serif",
+            }}
+          >
+            <div style={{ fontSize: 32, fontWeight: 900, color: "#1f1b24", letterSpacing: "0.02em" }}>{item.title}</div>
+            {item.subtitle ? (
+              <div style={{ fontSize: 24, fontWeight: 800, color: item.accent ?? "#dc2626", marginTop: 2 }}>{item.subtitle}</div>
+            ) : null}
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};

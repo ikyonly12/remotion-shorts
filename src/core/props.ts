@@ -1,0 +1,256 @@
+// Procedural 3D Prop & Architecture Kit (story-agnostic, ink-outlined, twoTone shaded).
+// Replaces missing external GLBs and unlocks any setting: street, alley, interior, lab, market, nature, vehicles.
+import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { twoTone } from "./shade";
+import { signBoardTex } from "./textures";
+import { NOINK } from "./ink";
+
+export const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+
+const f32 = (a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) => {
+  const out = new Float32Array(a.count * a.itemSize);
+  for (let i = 0; i < a.count; i++) for (let k = 0; k < a.itemSize; k++) out[i * a.itemSize + k] = a.getComponent(i, k);
+  return new THREE.Float32BufferAttribute(out, a.itemSize);
+};
+
+export const quad = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3, u1 = 1, v1 = 1, u0 = 0, v0 = 0) => {
+  const g = new THREE.BufferGeometry();
+  const n = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(d, a)).normalize();
+  g.setAttribute("position", new THREE.Float32BufferAttribute([a, b, c, a, c, d].flatMap((v) => [v.x, v.y, v.z]), 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute([0, 1, 2, 3, 4, 5].flatMap(() => [n.x, n.y, n.z]), 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute([u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1], 2));
+  return g;
+};
+
+export const boxGeo = (min: THREE.Vector3, max: THREE.Vector3, tile = 0, bottom = false) => {
+  const [x0, y0, z0] = [min.x, min.y, min.z], [x1, y1, z1] = [max.x, max.y, max.z];
+  const t = (a: number) => (tile ? a / tile : 1);
+  const w = x1 - x0, h = y1 - y0, d = z1 - z0;
+  const faces = [
+    quad(V(x0, y0, z1), V(x1, y0, z1), V(x1, y1, z1), V(x0, y1, z1), t(w), t(h)),
+    quad(V(x1, y0, z0), V(x0, y0, z0), V(x0, y1, z0), V(x1, y1, z0), t(w), t(h)),
+    quad(V(x0, y0, z0), V(x0, y0, z1), V(x0, y1, z1), V(x0, y1, z0), t(d), t(h)),
+    quad(V(x1, y0, z1), V(x1, y0, z0), V(x1, y1, z0), V(x1, y1, z1), t(d), t(h)),
+    quad(V(x0, y1, z1), V(x1, y1, z1), V(x1, y1, z0), V(x0, y1, z0), t(w), t(d)),
+  ];
+  if (bottom) faces.push(quad(V(x0, y0, z0), V(x1, y0, z0), V(x1, y0, z1), V(x0, y0, z1), t(w), t(d)));
+  return mergeGeometries(faces, false);
+};
+
+export const beamBetween = (a: THREE.Vector3, b: THREE.Vector3, th: number) => {
+  const g = new THREE.BoxGeometry(th, a.distanceTo(b), th);
+  const m = new THREE.Matrix4().compose(
+    a.clone().add(b).multiplyScalar(0.5),
+    new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()),
+    V(1, 1, 1),
+  );
+  return g.applyMatrix4(m);
+};
+
+export class Batch {
+  private g = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  add(geo: THREE.BufferGeometry, mat: THREE.Material, m?: THREE.Matrix4) {
+    const src = geo.index ? geo.toNonIndexed() : geo;
+    const x = new THREE.BufferGeometry();
+    x.setAttribute("position", f32(src.attributes.position));
+    if (src.attributes.normal) x.setAttribute("normal", f32(src.attributes.normal)); else x.computeVertexNormals();
+    x.setAttribute("uv", src.attributes.uv ? f32(src.attributes.uv) : new THREE.Float32BufferAttribute(new Float32Array(src.attributes.position.count * 2), 2));
+    if (m) x.applyMatrix4(m);
+    const l = this.g.get(mat);
+    if (l) l.push(x); else this.g.set(mat, [x]);
+  }
+  build(parent: THREE.Object3D, cast = true) {
+    for (const [mat, list] of this.g) {
+      const mesh = new THREE.Mesh(mergeGeometries(list, false), mat);
+      mesh.castShadow = cast;
+      mesh.receiveShadow = true;
+      mesh.matrixAutoUpdate = false;
+      parent.add(mesh);
+    }
+    this.g.clear();
+  }
+}
+
+export const makeToonMat = (color: string | number, map?: THREE.Texture | null) =>
+  twoTone(new THREE.MeshLambertMaterial({ color, map: map ?? null }));
+
+/** Procedural stylized tree (trunk + layered foliage). */
+export function addTree(batch: Batch, x: number, y: number, z: number, scale = 1, leafCol = "#5aa448", trunkCol = "#7c5238") {
+  const trunkMat = makeToonMat(trunkCol);
+  const leafMat = makeToonMat(leafCol);
+  const trunk = new THREE.CylinderGeometry(0.18 * scale, 0.28 * scale, 2.2 * scale, 8);
+  batch.add(trunk, trunkMat, new THREE.Matrix4().makeTranslation(x, y + 1.1 * scale, z));
+  for (const [ox, oy, oz, r] of [[0, 2.7, 0, 1.15], [-0.55, 2.3, 0.35, 0.85], [0.55, 2.4, -0.3, 0.88]] as const) {
+    const crown = new THREE.IcosahedronGeometry(r * scale, 1);
+    batch.add(crown, leafMat, new THREE.Matrix4().makeTranslation(x + ox * scale, y + oy * scale, z + oz * scale));
+  }
+}
+
+/** Procedural bush / shrub cluster. */
+export function addBush(batch: Batch, x: number, y: number, z: number, scale = 1, leafCol = "#589e44") {
+  const mat = makeToonMat(leafCol);
+  for (const [ox, oy, oz, r] of [[0, 0.45, 0, 0.6], [-0.42, 0.35, 0.2, 0.45], [0.42, 0.35, -0.15, 0.48]] as const) {
+    const g = new THREE.IcosahedronGeometry(r * scale, 1);
+    batch.add(g, mat, new THREE.Matrix4().makeTranslation(x + ox * scale, y + oy * scale, z + oz * scale));
+  }
+}
+
+/** Procedural utility / street-lamp pole with overhanging arm + glowing bulb head. */
+export function addStreetPole(
+  batch: Batch,
+  parent: THREE.Object3D,
+  x: number,
+  y: number,
+  z: number,
+  opts: { height?: number; armDir?: number; poleCol?: string; lit?: boolean } = {},
+) {
+  const { height = 6.2, armDir = 1, poleCol = "#5c606a", lit = true } = opts;
+  const poleMat = makeToonMat(poleCol);
+  const pole = new THREE.CylinderGeometry(0.08, 0.12, height, 8);
+  batch.add(pole, poleMat, new THREE.Matrix4().makeTranslation(x, y + height / 2, z));
+  const arm = boxGeo(V(x, y + height - 0.5, z - 0.04), V(x + armDir * 1.15, y + height - 0.4, z + 0.04));
+  batch.add(arm, poleMat);
+  const hood = boxGeo(V(x + armDir * 0.95, y + height - 0.45, z - 0.14), V(x + armDir * 1.45, y + height - 0.32, z + 0.14));
+  batch.add(hood, poleMat);
+  if (lit) {
+    const bulb = new THREE.Mesh(
+      new THREE.BoxGeometry(0.36, 0.08, 0.2),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffe599").multiplyScalar(2.4) }),
+    );
+    bulb.position.set(x + armDir * 1.2, y + height - 0.48, z);
+    bulb.layers.set(NOINK);
+    parent.add(bulb);
+  }
+}
+
+/** Procedural stylized retro/modern car (replaces missing vehicles, crisp ink silhouettes). */
+export function createCar(opts: { bodyCol?: string; plate?: string; scale?: number } = {}) {
+  const { bodyCol = "#4f72a8", plate = "B 50 RB", scale = 1 } = opts;
+  const g = new THREE.Group();
+  const bodyM = twoTone(new THREE.MeshPhongMaterial({ color: bodyCol, specular: "#dde8ff", shininess: 65 }));
+  const glassM = twoTone(new THREE.MeshPhongMaterial({ color: "#34465e", specular: "#b8d4ff", shininess: 90 }));
+  const tireM = makeToonMat("#1e2026");
+  const rimM = makeToonMat("#cfd6df");
+  const headM = new THREE.MeshBasicMaterial({ color: new THREE.Color("#fff3c4").multiplyScalar(2.2) });
+
+  const hull = new THREE.Mesh(boxGeo(V(-0.95, 0.35, -2.05), V(0.95, 1.02, 2.05), 0, true), bodyM);
+  const cabin = new THREE.Mesh(boxGeo(V(-0.82, 1.0, -1.05), V(0.82, 1.56, 0.85), 0, true), bodyM);
+  const windshield = new THREE.Mesh(boxGeo(V(-0.76, 1.06, -1.07), V(0.76, 1.5, 0.87), 0, false), glassM);
+  hull.castShadow = cabin.castShadow = true;
+  hull.receiveShadow = cabin.receiveShadow = true;
+  g.add(hull, cabin, windshield);
+
+  const wGeo = new THREE.CylinderGeometry(0.34, 0.34, 0.24, 14);
+  wGeo.rotateZ(Math.PI / 2);
+  const rGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.26, 12);
+  rGeo.rotateZ(Math.PI / 2);
+  for (const [wx, wz] of [[-0.92, 1.25], [0.92, 1.25], [-0.92, -1.25], [0.92, -1.25]] as const) {
+    const w = new THREE.Mesh(wGeo, tireM);
+    const r = new THREE.Mesh(rGeo, rimM);
+    w.position.set(wx, 0.34, wz);
+    r.position.set(wx, 0.34, wz);
+    w.castShadow = true;
+    g.add(w, r);
+  }
+  for (const sx of [-0.66, 0.66]) {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 0.06), headM);
+    hl.position.set(sx, 0.72, 2.06);
+    hl.layers.set(NOINK);
+    g.add(hl);
+  }
+  const plateMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.55, 0.16),
+    new THREE.MeshBasicMaterial({ map: signBoardTex(`plate_${plate}`, [plate], { w: 256, h: 96, bg: "#e8e3d6", fontSize: 44 }) }),
+  );
+  plateMesh.position.set(0, 0.54, 2.065);
+  plateMesh.layers.set(NOINK);
+  g.add(plateMesh);
+
+  g.scale.setScalar(scale);
+  return g;
+}
+
+/** Procedural unlit signboard on wooden post(s). */
+export function createSignPost(
+  key: string,
+  lines: string[],
+  opts: { w?: number; h?: number; postH?: number; bg?: string; accentBg?: string; textCol?: string; fontSize?: number } = {},
+) {
+  const { w = 1.4, h = 0.78, postH = 1.35, bg = "#f6f0dc", accentBg, textCol = "#1f1b24", fontSize = 56 } = opts;
+  const g = new THREE.Group();
+  const postMat = makeToonMat("#7c5438");
+  const pGeo = new THREE.BoxGeometry(0.08, postH, 0.08);
+  for (const sx of [-w * 0.32, w * 0.32]) {
+    const p = new THREE.Mesh(pGeo, postMat);
+    p.position.set(sx, postH / 2, 0);
+    p.castShadow = true;
+    g.add(p);
+  }
+  const board = new THREE.Mesh(boxGeo(V(-w / 2, postH - h * 0.4, -0.03), V(w / 2, postH + h * 0.6, 0.03), 0, true), makeToonMat("#8c6244"));
+  board.castShadow = true;
+  g.add(board);
+  const face = new THREE.Mesh(
+    new THREE.PlaneGeometry(w * 0.94, h * 0.9),
+    new THREE.MeshBasicMaterial({ map: signBoardTex(key, lines, { bg, accentBg, textCol, fontSize }), side: THREE.DoubleSide }),
+  );
+  face.position.set(0, postH + h * 0.1, 0.035);
+  face.layers.set(NOINK);
+  g.add(face);
+  return g;
+}
+
+/** Procedural market/street cart with awning & wheels. */
+export function createStreetCart(opts: { key: string; title: string; subtitle?: string; bodyCol?: string; roofCol?: string } ) {
+  const g = new THREE.Group();
+  const wood = makeToonMat("#8f5d3b");
+  const trim = makeToonMat(opts.bodyCol ?? "#2c6e8f");
+  const roof = makeToonMat(opts.roofCol ?? "#c84638");
+  const glass = twoTone(new THREE.MeshPhongMaterial({ color: "#b8dce8", specular: "#ffffff", shininess: 80, transparent: true, opacity: 0.72 }));
+
+  const base = new THREE.Mesh(boxGeo(V(-0.9, 0.35, -0.55), V(0.9, 1.15, 0.55), 0, true), wood);
+  const counter = new THREE.Mesh(boxGeo(V(-0.88, 1.15, -0.52), V(0.88, 1.95, 0.52), 0, true), glass);
+  const top = new THREE.Mesh(boxGeo(V(-1.05, 1.95, -0.7), V(1.05, 2.25, 0.7), 0, true), roof);
+  const apron = new THREE.Mesh(boxGeo(V(-0.92, 0.75, -0.57), V(0.92, 1.16, 0.57), 0, false), trim);
+  base.castShadow = top.castShadow = true;
+  g.add(base, counter, top, apron);
+
+  const wGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.08, 14);
+  wGeo.rotateX(Math.PI / 2);
+  for (const sz of [-0.58, 0.58]) {
+    const w = new THREE.Mesh(wGeo, makeToonMat("#2e3036"));
+    w.position.set(-0.45, 0.32, sz);
+    g.add(w);
+  }
+  const banner = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.75, 0.42),
+    new THREE.MeshBasicMaterial({
+      map: signBoardTex(opts.key, opts.subtitle ? [opts.title, opts.subtitle] : [opts.title], {
+        bg: "#f7e3a8", accentBg: "#b83228", accentCol: "#ffffff", fontSize: 58,
+      }),
+      side: THREE.DoubleSide,
+    }),
+  );
+  banner.position.set(0, 1.55, 0.53);
+  banner.layers.set(NOINK);
+  g.add(banner);
+  return g;
+}
+
+/** Procedural bucket / container with handle (e.g., gayung, ember, crate, barrel). */
+export function createBucket(opts: { col?: string; rTop?: number; rBot?: number; h?: number; handleLen?: number } = {}) {
+  const { col = "#e84a94", rTop = 0.16, rBot = 0.12, h = 0.22, handleLen = 0 } = opts;
+  const g = new THREE.Group();
+  const mat = makeToonMat(col);
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, h, 14), mat);
+  cup.position.y = h / 2;
+  cup.castShadow = true;
+  g.add(cup);
+  if (handleLen > 0) {
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, handleLen, 8), mat);
+    stick.rotation.z = Math.PI / 2;
+    stick.position.set(-rTop - handleLen / 2 + 0.02, h * 0.78, 0);
+    g.add(stick);
+  }
+  return g;
+}

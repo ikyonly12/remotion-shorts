@@ -1,31 +1,15 @@
-# Render a short on many GitHub runners in parallel, then stitch the pieces.
-#
-# How it works:
-#   1. `plan` turns the `shards` input into a matrix [0..N-1].
-#   2. `render` runs one job per shard. Each job renders its own contiguous slice
-#      of [frame_start, frame_end] (see SHARD_INDEX/SHARD_COUNT in
-#      scripts/render-ci.mjs) with one Chromium tab per CPU core, and uploads its
-#      mp4 as an artifact.
-#   3. `stitch` downloads all shard mp4s and concatenates them with ffmpeg
-#      (`-c copy`: every shard is the same codec/params and starts with a
-#      keyframe, so no re-encoding is needed).
-#
-# Free-tier facts (github.com, Nov 2026):
-#   - 20 jobs can run at once on the Free plan, so `shards` can go up to 20.
-#   - This repo is PUBLIC: unlimited minutes AND bigger runners (4 vCPU/16 GB
-#     instead of 2/8 on a private repo). Private repos get $12/month = 2,000
-#     Linux minutes on 2-core runners.
-#   - Sharding does not burn extra minutes for the render itself (total CPU work
-#     is the same), it only parallelises wall-clock time. Each extra job adds
-#     ~2 min of setup (checkout, npm ci, browser download).
-#   - One job may run at most 6 hours, so a shard must stay well under that.
-#   - Artifact storage is 500 MB even on public repos, so the stitch job deletes
-#     the shard artifacts right after downloading them.
-name: Render short (sharded)
+# Render short in parallel on GitHub Actions (up to 20 concurrent 4-vCPU runners x 2 Chromium tabs = 40 workers)
+# Automatically caches Remotion headless browser, stitches shards losslessly (-c copy), muxes audio stem if provided,
+# cleans up intermediate shard artifacts to save free-tier storage, and runs ffprobe verification.
+name: Render short (sharded 1080p)
 
 on:
   workflow_dispatch:
     inputs:
+      comp:
+        description: "Remotion Composition ID (e.g., Episode01)"
+        required: true
+        default: "BridgeShort"
       frame_start:
         description: "First frame (inclusive)"
         required: true
@@ -33,27 +17,31 @@ on:
       frame_end:
         description: "Last frame (inclusive)"
         required: true
-        default: "2024"
+        default: "1800"
       scale:
-        description: "Render scale (0.5 = draft, 1 = 1080x1920 final)"
+        description: "Render scale (1 = 1080x1920 final, 0.5 = 540x960 draft)"
         required: true
-        default: "0.5"
+        default: "1"
       crf:
-        description: "H.264 quality (lower = better, 16 = good)"
+        description: "H.264 quality (lower = better, 16 = crisp)"
         required: true
         default: "16"
       shards:
-        description: "Parallel workers (1-20, the Free plan runs 20 jobs at once)"
+        description: "Parallel runners (1-20; GitHub Free allows 20 concurrent jobs)"
         required: true
         default: "20"
-      comp:
-        description: "Composition to render (BridgeShort or TownShort)"
-        required: true
-        default: "BridgeShort"
+      concurrency:
+        description: "Chromium tabs per 4-vCPU runner (2 recommended for SwiftShader)"
+        required: false
+        default: "2"
+      audio_path:
+        description: "Optional repo path to mastered audio mix (e.g., src/series/ep01/audio/mix.wav)"
+        required: false
+        default: ""
       out_name:
-        description: "Name of the stitched mp4"
+        description: "Final stitched MP4 filename"
         required: true
-        default: "bridge-full.mp4"
+        default: "final-1080p.mp4"
 
 jobs:
   plan:
@@ -62,16 +50,15 @@ jobs:
       shards: ${{ steps.plan.outputs.shards }}
     steps:
       - id: plan
-        run: python3 -c "import json,os; print('shards='+json.dumps(list(range(int(os.environ['SHARDS'])))))" >> "$GITHUB_OUTPUT"
+        run: python3 -c "import json,os; n=max(1,min(20,int(os.environ['SHARDS']))); print('shards='+json.dumps(list(range(n))))" >> "$GITHUB_OUTPUT"
         env:
           SHARDS: ${{ inputs.shards }}
 
   render:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 180
     strategy:
-      # One shard failing must not cancel the others.
       fail-fast: false
       matrix:
         shard: ${{ fromJson(needs.plan.outputs.shards) }}
@@ -82,7 +69,12 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Install headless Chrome for Remotion
+      - name: Cache Remotion browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/remotion
+          key: remotion-browser-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Ensure headless Chrome for Remotion
         run: npx remotion browser ensure
       - name: Render shard
         env:
@@ -93,49 +85,56 @@ jobs:
           SHARD_COUNT: ${{ inputs.shards }}
           SCALE: ${{ inputs.scale }}
           CRF: ${{ inputs.crf }}
+          CONCURRENCY: ${{ inputs.concurrency }}
         run: node scripts/render-ci.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: part-${{ matrix.shard }}
           path: out/ci/part-*.mp4
-          # Shards are only needed until the stitch job runs; keep them 1 day so
-          # the 500 MB free artifact storage does not fill up.
           retention-days: 1
 
   stitch:
     needs: render
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     permissions:
       contents: read
       actions: write
     steps:
+      - uses: actions/checkout@v4
+        if: ${{ inputs.audio_path != '' }}
       - uses: actions/download-artifact@v4
         with:
           pattern: part-*
           path: parts
           merge-multiple: true
-      # ffmpeg is NOT preinstalled on the runner image (the first sharded run
-      # failed here with "ffmpeg: command not found"); install it.
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - name: Concatenate shards
+      - name: Concatenate shards and mux audio
+        env:
+          AUDIO_PATH: ${{ inputs.audio_path }}
+          OUT_NAME: ${{ inputs.out_name }}
         run: |
           cd parts
-          ls part-*.mp4 | sort | sed "s/^/file '/; s/$/'/" > list.txt
+          ls part-*.mp4 | sort -V | sed "s/^/file '/; s/$/'/" > list.txt
           cat list.txt
-          ffmpeg -y -f concat -safe 0 -i list.txt -c copy "../${{ inputs.out_name }}"
-          ffprobe -v error -show_entries format=duration,size -of default=nw=1 "../${{ inputs.out_name }}"
-      # Free artifact storage is 500 MB even on public repos; the shards have
-      # served their purpose once downloaded, so delete them to make room.
-      - name: Delete shard artifacts
+          ffmpeg -y -f concat -safe 0 -i list.txt -c copy "../video-only.mp4"
+          cd ..
+          if [ -n "$AUDIO_PATH" ] && [ -f "$AUDIO_PATH" ]; then
+            echo "Muxing audio from $AUDIO_PATH"
+            ffmpeg -y -i video-only.mp4 -i "$AUDIO_PATH" \
+              -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -ar 48000 -shortest "$OUT_NAME"
+          else
+            mv video-only.mp4 "$OUT_NAME"
+          fi
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,sample_rate:format=duration,size -of default=nw=1 "$OUT_NAME"
+      - name: Delete intermediate shard artifacts
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" \
             -q '.artifacts[] | select(.name | startswith("part-")) | .id' \
             | while read -r id; do gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id"; done
-          echo "shard artifacts deleted"
       - uses: actions/upload-artifact@v4
         with:
           name: stitched

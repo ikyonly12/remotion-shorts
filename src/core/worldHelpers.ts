@@ -1,0 +1,205 @@
+// Reusable sky-shader, camera-relative sun, hemisphere/fill lights, and cloud helper for any story world.
+import * as THREE from "three";
+import { LIGHTS, LOOK, LightKey } from "./lights";
+import { TONE, CHAR, untone } from "./shade";
+import { NOINK } from "./ink";
+import { ctex, cloudHD } from "./paint";
+import { Cam, V3, clamp01 } from "./camera";
+
+const discTex = () =>
+  ctex("sunDisc", 128, 128, (g) => {
+    const gr = g.createRadialGradient(64, 64, 58, 64, 64, 64);
+    gr.addColorStop(0, "rgba(255,255,255,1)");
+    gr.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 128, 128);
+  });
+
+const haloTex = () =>
+  ctex("sunHalo", 256, 256, (g) => {
+    const im = g.createImageData(256, 256);
+    for (let y = 0; y < 256; y++) {
+      for (let x = 0; x < 256; x++) {
+        const u = Math.hypot(x - 127.5, y - 127.5) / 128;
+        const a = (0.55 * Math.exp(-((u / 0.25) ** 2)) + 0.35 * Math.exp(-((u / 0.6) ** 2))) * (1 - clamp01((u - 0.8) / 0.2));
+        const i = (y * 256 + x) * 4;
+        im.data[i] = im.data[i + 1] = im.data[i + 2] = 255;
+        im.data[i + 3] = Math.round(255 * Math.min(1, a));
+      }
+    }
+    g.putImageData(im, 0, 0);
+  });
+
+export type SkyRig = {
+  hemi: THREE.HemisphereLight;
+  sun: THREE.DirectionalLight;
+  fill: THREE.DirectionalLight;
+  sky: THREE.Mesh;
+  skyMat: THREE.ShaderMaterial;
+  fog: THREE.Fog;
+  sunDisc: THREE.Sprite;
+  sunHalo: THREE.Sprite;
+  clouds: THREE.Mesh[];
+  cloudMaps: Record<LightKey, THREE.Texture[]>;
+  sunCache: Map<number, THREE.Vector3>;
+};
+
+export function createSkyRig(root: THREE.Object3D, opts: { shadowRange?: number; withClouds?: boolean } = {}): SkyRig {
+  const { shadowRange = 46, withClouds = true } = opts;
+  const skyMat = new THREE.ShaderMaterial({
+    uniforms: {
+      c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() },
+      c3: { value: new THREE.Color() }, c4: { value: new THREE.Color() }, e: { value: new THREE.Vector4() },
+    },
+    vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: `uniform vec3 c0, c1, c2, c3, c4; uniform vec4 e; varying vec3 vP;
+      void main(){ float el = asin(clamp(normalize(vP).y, -1.0, 1.0));
+        vec3 c = mix(c0, c1, smoothstep(0.0, e.x, el));
+        c = mix(c, c2, smoothstep(e.x, e.y, el));
+        c = mix(c, c3, smoothstep(e.y, e.z, el));
+        c = mix(c, c4, smoothstep(e.z, e.w, el));
+        gl_FragColor = vec4(c, 1.0); }`,
+    side: THREE.BackSide, depthWrite: false, fog: false,
+  });
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(1100, 48, 24), skyMat);
+  sky.renderOrder = -1; sky.frustumCulled = false; sky.layers.set(NOINK);
+  root.add(sky);
+
+  const sunDisc = new THREE.Sprite(new THREE.SpriteMaterial({ map: discTex(), color: new THREE.Color(6.0, 4.4, 2.4), fog: false, depthWrite: false }));
+  const sunHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: new THREE.Color(1, 1, 1), fog: false, depthWrite: false, depthTest: true, transparent: true, blending: THREE.AdditiveBlending }));
+  sunDisc.renderOrder = -0.5; sunHalo.renderOrder = 5;
+  for (const m of [sunDisc, sunHalo]) { m.frustumCulled = false; m.layers.set(NOINK); root.add(m); }
+
+  const hemi = new THREE.HemisphereLight("#cfe6ff", "#6c5c8c", 1.1);
+  const sun = new THREE.DirectionalLight("#fff0d6", 2.6);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(4096, 4096);
+  sun.shadow.camera.left = -shadowRange; sun.shadow.camera.right = shadowRange;
+  sun.shadow.camera.top = shadowRange; sun.shadow.camera.bottom = -shadowRange;
+  sun.shadow.camera.near = 1; sun.shadow.camera.far = 260;
+  const fill = new THREE.DirectionalLight("#9fb8ff", 0.35);
+  root.add(hemi, sun, sun.target, fill, fill.target);
+
+  const cloudMaps = {} as Record<LightKey, THREE.Texture[]>;
+  for (const k of Object.keys(LOOK) as LightKey[]) {
+    cloudMaps[k] = [0, 1, 2, 3].map((s) => cloudHD(s, LOOK[k].cloud));
+  }
+  const clouds: THREE.Mesh[] = [];
+  if (withClouds) {
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2 + 0.3, d = 620 + (i % 3) * 60;
+      const m = new THREE.Mesh(
+        new THREE.PlaneGeometry(1, 1),
+        new THREE.MeshBasicMaterial({ map: cloudMaps.day[i % 4], color: new THREE.Color(1.1, 1.1, 1.1), transparent: true, depthWrite: false, fog: false }),
+      );
+      const w = 130 + (i % 4) * 30;
+      m.position.set(Math.cos(a) * d, 120 + (i % 4) * 38, Math.sin(a) * d);
+      m.scale.set(w, w / 2, 1);
+      m.layers.set(NOINK);
+      clouds.push(m);
+      root.add(m);
+    }
+  }
+
+  return { hemi, sun, fill, sky, skyMat, fog: new THREE.Fog("#bccbec", 25, 420), sunDisc, sunHalo, clouds, cloudMaps, sunCache: new Map() };
+}
+
+export function applyShotLighting(
+  rig: SkyRig,
+  shotId: number,
+  light: LightKey,
+  camSpec: Cam,
+  cam: THREE.PerspectiveCamera,
+  scene: THREE.Scene,
+  opts: { sunAz?: number; sunEl?: number; cloudDir?: number; hideClouds?: boolean } = {},
+): THREE.Vector3 {
+  const L = LIGHTS[light], lk = LOOK[light];
+  const fogC = untone(L.fog);
+  rig.fog.color.copy(fogC);
+  rig.fog.near = L.fogNear;
+  rig.fog.far = L.fogFar;
+  scene.fog = rig.fog;
+  scene.background = fogC.clone();
+
+  const rad = (d: number) => (d * Math.PI) / 180;
+  lk.sky.c.forEach((c, i) => untone(c, rig.skyMat.uniforms[`c${i}`].value as THREE.Color));
+  (rig.skyMat.uniforms.e.value as THREE.Vector4).set(rad(lk.sky.e[1]), rad(lk.sky.e[2]), rad(lk.sky.e[3]), rad(lk.sky.e[4]));
+
+  TONE.uLitCol.value.set(...L.lit);
+  TONE.uShadeCol.value.set(...L.shade);
+  TONE.uShadeLift.value.set(...L.lift);
+  TONE.uLambert.value = L.lambert;
+  TONE.uSideK.value = L.sideK;
+  TONE.uTerm.value = L.term;
+  TONE.uBounce.value.set(...lk.bounce);
+  TONE.uSat.value = lk.sat;
+
+  CHAR.uCharTint.value.set(...L.charTint);
+  CHAR.uCharShade.value = L.charShade;
+  CHAR.uGrad.value = L.charGrad;
+  CHAR.uBodyGrad.value = L.bodyGrad;
+  CHAR.uSideTint.value.set(...L.sideTint);
+
+  rig.hemi.color.set(L.sky);
+  rig.hemi.groundColor.set(L.ground);
+  rig.hemi.intensity = L.hemiI;
+  rig.sun.color.set(L.sunCol);
+  rig.sun.intensity = L.sunI;
+  rig.sun.shadow.bias = L.bias;
+  rig.sun.shadow.normalBias = L.normalBias;
+
+  // Apply camera transform first
+  cam.position.set(...camSpec.pos);
+  cam.fov = camSpec.fov;
+  cam.updateProjectionMatrix();
+  cam.lookAt(...camSpec.look);
+  if (camSpec.roll) {
+    const fw = new THREE.Vector3(...camSpec.look).sub(cam.position).normalize();
+    cam.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(fw, camSpec.roll));
+  }
+  cam.updateMatrixWorld();
+
+  // Compute or reuse frozen sun direction for this shot
+  let sunDir = rig.sunCache.get(shotId);
+  if (!sunDir) {
+    const fw = new THREE.Vector3(...camSpec.look).sub(new THREE.Vector3(...camSpec.pos));
+    fw.y = 0;
+    if (fw.lengthSq() < 1e-6) fw.set(0, 0, -1);
+    fw.normalize();
+    const rt = new THREE.Vector3().crossVectors(fw, new THREE.Vector3(0, 1, 0)).normalize();
+    const az = rad(opts.sunAz ?? L.az), el = rad(opts.sunEl ?? L.el);
+    sunDir = fw.multiplyScalar(Math.cos(az) * Math.cos(el))
+      .addScaledVector(rt, Math.sin(az) * Math.cos(el))
+      .addScaledVector(new THREE.Vector3(0, 1, 0), Math.sin(el))
+      .normalize();
+    rig.sunCache.set(shotId, sunDir);
+  }
+
+  const tgt: V3 = camSpec.look;
+  rig.sun.target.position.set(...tgt);
+  rig.sun.position.set(tgt[0] + sunDir.x * 90, tgt[1] + sunDir.y * 90, tgt[2] + sunDir.z * 90);
+  rig.sun.target.updateMatrixWorld();
+
+  const hasDisc = L.sunDisc !== "#000000";
+  rig.sunDisc.visible = rig.sunHalo.visible = hasDisc;
+  if (hasDisc) {
+    const sp = cam.position.clone().addScaledVector(sunDir, 900);
+    rig.sunDisc.position.copy(sp);
+    rig.sunDisc.scale.setScalar(84);
+    rig.sunHalo.position.copy(cam.position).addScaledVector(sunDir, 700);
+    rig.sunHalo.scale.setScalar(620);
+    (rig.sunHalo.material as THREE.SpriteMaterial).color.set("#ffab68");
+  }
+
+  rig.sky.position.copy(cam.position);
+  for (let i = 0; i < rig.clouds.length; i++) {
+    const m = rig.clouds[i];
+    m.visible = !opts.hideClouds && light !== "underwater" && light !== "indoor";
+    if (m.visible) {
+      const mat = m.material as THREE.MeshBasicMaterial;
+      mat.map = rig.cloudMaps[light][i % 4];
+      m.lookAt(cam.position);
+    }
+  }
+  return sunDir;
+}
