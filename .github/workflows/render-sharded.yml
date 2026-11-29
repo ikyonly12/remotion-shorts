@@ -46,6 +46,10 @@ on:
         description: "Parallel workers (1-20, the Free plan runs 20 jobs at once)"
         required: true
         default: "20"
+      comp:
+        description: "Composition to render (BridgeShort or TownShort)"
+        required: true
+        default: "BridgeShort"
       out_name:
         description: "Name of the stitched mp4"
         required: true
@@ -82,6 +86,7 @@ jobs:
         run: npx remotion browser ensure
       - name: Render shard
         env:
+          COMP_ID: ${{ inputs.comp }}
           FRAME_START: ${{ inputs.frame_start }}
           FRAME_END: ${{ inputs.frame_end }}
           SHARD_INDEX: ${{ matrix.shard }}
