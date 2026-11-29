@@ -47,12 +47,17 @@ const out =
 	(shardIndex !== null
 		? `out/ci/part-${String(shardIndex).padStart(2, "0")}.mp4`
 		: `out/ci/bridge-${frameStart}-${frameEnd}.mp4`);
-// One browser tab per CPU core (capped at 4): the default in Remotion is 50% of
-// cores, which leaves a 2-core GitHub runner single-threaded. Each tab is CPU
-// hungry under SwiftShader, so more tabs than cores only thrash.
+// One browser tab per TWO CPU cores (capped at 2 tabs): SwiftShader already
+// multithreads inside a single tab, so two tabs on a 2-core runner starve each
+// other and a single frame takes longer than Remotion's 33 s page timeout
+// (all 3 shards of the first sharded run failed exactly this way). One tab on
+// a 2-core runner, two on a 4-core public runner.
 const concurrency = process.env.CONCURRENCY
 	? Number(process.env.CONCURRENCY)
-	: Math.max(1, Math.min(os.cpus().length, 4));
+	: Math.max(1, Math.min(Math.floor(os.cpus().length / 2), 2));
+// Heavy frames (dense trees, full post chain) can take a while under software
+// GL; the default 30 s page-render timeout is too tight for them.
+const timeoutInMilliseconds = Number(process.env.TIMEOUT_MS ?? 120000);
 
 const findBrowser = (dir) => {
 	if (!fs.existsSync(dir)) return null;
@@ -96,7 +101,13 @@ const serveUrl = await bundle({
 	entryPoint: path.resolve("src/index.ts"),
 	publicDir: path.resolve("public"),
 });
-const composition = await selectComposition({ serveUrl, id: compId, browserExecutable, chromiumOptions });
+const composition = await selectComposition({
+	serveUrl,
+	id: compId,
+	browserExecutable,
+	chromiumOptions,
+	timeoutInMilliseconds,
+});
 console.log(
 	`rendering ${compId} frames ${renderStart}-${renderEnd} at scale ${scale}, crf ${crf}, concurrency ${concurrency}${shardIndex !== null ? ` (shard ${shardIndex + 1}/${shardCount})` : ""}`,
 );
@@ -115,6 +126,7 @@ await renderMedia({
 	browserExecutable,
 	chromiumOptions,
 	concurrency,
+	timeoutInMilliseconds,
 	onProgress: ({ progress }) => {
 		const pct = Math.floor(progress * 100);
 		if (pct !== lastPct && pct % 10 === 0) {

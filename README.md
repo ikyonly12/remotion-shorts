@@ -46,10 +46,12 @@ ffmpeg (`-c copy`, no re-encoding). Trigger it from **Actions → Render short
 - **Public = 2x CPU per job:** a public repo's standard runner is 4 vCPU/16 GB
   vs 2 vCPU/8 GB on a private repo — plus unlimited minutes. Flipping the repo
   public is the single biggest free speedup after sharding.
-- **Per-job tuning:** `scripts/render-ci.mjs` sets concurrency to the CPU
-  count (Remotion's default is 50% of cores, which leaves a 2-core runner
-  single-threaded) and passes `--disable-dev-shm-usage` so parallel Chromium
-  tabs don't crash on the runner's small shared memory.
+- **Per-job tuning:** `scripts/render-ci.mjs` opens one browser tab per *two*
+  CPU cores (SwiftShader already multithreads inside one tab, so two tabs on a
+  2-core runner starve each other past Remotion's 33 s page timeout — the
+  first sharded run failed exactly this way) and raises the page-render
+  timeout to 120 s. It also passes `--disable-dev-shm-usage` so parallel
+  Chromium tabs don't crash on the runner's small shared memory.
 - **Artifact storage:** free tier gives 500 MB. Shard artifacts are kept 1 day,
   the stitched video 7 days.
 
