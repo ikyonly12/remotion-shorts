@@ -191,7 +191,7 @@ const S5b = (f: number) => dolly([-0.5, D0 + 1.5, -56], [0, D0 + 1.3, -68], push
 // (from the street: the bridge tower stays out of frame, the square reads clean;
 // pulled a little closer than S4a so Nara reads bigger in the dark)
 const S6a = (f: number) => dolly([0, D0 + 2.2, -42], [-14, D0 + 1.6, -33], pushK(f, 1178, 0.002), { fov: 42 });
-const S6b = (f: number) => dolly([2, D0 + 1.9, -38], [-14, D0 + 1.6, -33], pushK(f, 1331, 0.0025), { fov: 38 }); // shifted east: from [-2,-38] two lamp poles stood right in front of Nara
+const S6b = (f: number) => dolly([-6, D0 + 1.5, -40], [-14, D0 + 1.6, -33], pushK(f, 1331, 0.0025), { fov: 38 }); // from the street's west edge: [2,-38] put the bridge chain in the foreground and a neighbour in front of Nara
 // shot 7 (deadpan double, night): Nara, then a reverse on Pak Lampu (one face per key:
 // the two of them are 3.6 m apart, too wide for one portrait frame from this close)
 const S7a = (f: number) => dolly([-18, D0 + 1.7, -30], [-14, D0 + 1.6, -33], pushK(f, 1498, 0.0025), { fov: 36 });

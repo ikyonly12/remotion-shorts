@@ -528,7 +528,7 @@ const candleCard = (cam: CamInfo, tau: number, out: Stage) => {
       // the spark travelling between them
       if (u > 0.02 && u < 0.98) { const sx = 210 + (340 - 210) * u; p.ell(sx, 165, 10, 10, "#ffe9a8", 0); }
     },
-    x: -15.2, y: D0 + 1.2, z: -33.5, w: 0.8, h: 0.6 });
+    x: -14.9, y: D0 + 1.2, z: -33.5, w: 0.8, h: 0.6 }); // 0.3 m closer to Nara: its glow disc was cut by the frame's left edge
 };
 
 // ---------------- one-off effects ----------------
