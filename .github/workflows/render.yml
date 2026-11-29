@@ -3,7 +3,7 @@
 # Fully automatic: no GPU on the free runners, so frames render with SwiftShader
 # (software GL) — the same setup proven locally. Free tier: 2,000 Actions
 # minutes/month on private repos, unlimited on public repos. One ubuntu-latest
-# job has 2 vCPUs and a 6 h limit, so a full 2,025-frame 2K render is split into
+# job has 2 vCPUs and a 6 h limit, so a full 2,025-frame 1080p render is split into
 # frame ranges (shards): run this workflow once per range, then stitch the parts
 # with ffmpeg (see README.md).
 name: Render short
@@ -20,7 +20,7 @@ on:
         required: false
         default: "59"
       scale:
-        description: "Render scale (0.5 = 540x960 draft, 1 = 1080x1920, 1.3333 = 1440x2560)"
+        description: "Render scale (0.5 = 540x960 draft, 1 = 1080x1920 final)"
         required: false
         default: "0.5"
       crf:

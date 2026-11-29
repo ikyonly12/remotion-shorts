@@ -35,7 +35,7 @@ on:
         required: true
         default: "2024"
       scale:
-        description: "Render scale (0.5 = draft, 1.3333 = 2K)"
+        description: "Render scale (0.5 = draft, 1 = 1080x1920 final)"
         required: true
         default: "0.5"
       crf:
