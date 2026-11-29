@@ -43,7 +43,7 @@ const browserExecutable =
 	findBrowser(path.join(process.env.HOME || "", ".cache", "remotion")) ||
 	null;
 if (!browserExecutable) {
-	console.error("No chrome-headless-shell found. Run: npx remotion browser install chrome-headless-shell");
+	console.error("No chrome-headless-shell found. Run: npx remotion browser ensure");
 	process.exit(1);
 }
 console.log("browser:", browserExecutable);
