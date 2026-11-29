@@ -110,6 +110,10 @@ jobs:
           pattern: part-*
           path: parts
           merge-multiple: true
+      # ffmpeg is NOT preinstalled on the runner image (the first sharded run
+      # failed here with "ffmpeg: command not found"); install it.
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Concatenate shards
         run: |
           cd parts
