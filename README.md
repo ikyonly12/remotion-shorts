@@ -1,0 +1,49 @@
+# remotion-shorts
+
+Cartoon 3D story shorts (three.js + Remotion), built on the
+[`cartoon-3d-short` skill](https://github.com/mromidev/claude-animated-shorts)
+(MIT). The first short is **"The Bridge That Fell for a Song"** — 67 s, 2025 frames,
+1080x1920, 30 fps (`BridgeShort` in `src/videos/bridge/`).
+
+## Render locally
+
+```console
+npm ci
+node scripts/render-still.mjs out/x_ 400 0.5   # one still, for look checks
+node scripts/render-ci.mjs                    # full render (env: FRAME_START, FRAME_END, SCALE, CRF, OUT)
+```
+
+Stills/rendering use the Playwright Chromium on this machine (or
+`npx remotion browser install chrome-headless-shell` elsewhere) with SwiftShader
+software GL. `REMOTION_TMP` defaults to `./remotion-tmp`.
+
+## Render on GitHub Actions (free, fully automatic)
+
+The workflow `.github/workflows/render.yml` runs on `ubuntu-latest` (2 vCPUs, no
+GPU, SwiftShader). Trigger it from the repo's **Actions → Render short → Run
+workflow** and set the frame range, scale and CRF. The mp4 lands in the run's
+artifacts (kept 7 days).
+
+Free-tier math: private repos get 2,000 Actions minutes/month; public repos get
+unlimited minutes. A full 2,025-frame render is too big for one 6-hour job, so
+split it into shards (e.g. 20 runs of ~100 frames), then stitch:
+
+```console
+ffmpeg -f concat -safe 0 -i <(for f in part-*.mp4; do echo "file '$f'"; done) -c copy bridge-full.mp4
+```
+
+Audio (voice + SFX + music) is mixed separately per the skill and muxed in with
+ffmpeg afterwards; the Actions render is video-only for now.
+
+## Notes
+
+- **Composer fix:** the skill's `@react-three/postprocessing` `<EffectComposer>`
+  wrapper builds its composer in `useEffect`, but `@remotion/three` renders
+  stills with a single `advance()` tick that runs before that effect, so stills
+  came out blank. `src/videos/bridge/Bridge.tsx` builds the composer
+  imperatively in `useMemo` instead (same pass order, MSAA 4). The skill copy
+  itself was not changed.
+- **Kenney assets:** the Nature Kit `.glb` files (CC0, 15 of 26 models) are
+  committed under `public/bridge/kenney/` so CI renders work out of the box.
+  11 dressing props are not in the current Kenney kits and the loader skips
+  them.
