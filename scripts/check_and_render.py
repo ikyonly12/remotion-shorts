@@ -65,6 +65,32 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False) -> tuple[
     if len(words) < 10:
         raise RuntimeError(f"words.json too short ({len(words)} words)")
 
+    # Pacing & natural-rhythm gate (compare against reference 3.0+ words/sec & max dead-air gap)
+    speech_span = max(0.1, float(words[-1]["e"]) - float(words[0]["s"]))
+    wps = len(words) / speech_span
+    max_gap = max((float(words[i]["s"]) - float(words[i - 1]["e"]) for i in range(1, len(words))), default=0.0)
+    speakers = sorted({w.get("speaker", "narrator") for w in words})
+    print(f"[CHECK PACING] {wps:.2f} words/s | max_gap={max_gap:.2f}s | speakers={speakers}", flush=True)
+    if wps < 2.85:
+        raise RuntimeError(f"Speech pacing too slow/robotic ({wps:.2f} words/s < 2.85). Tighten pauses or lines.json prosody.")
+    if max_gap > 0.55:
+        raise RuntimeError(f"Dead air gap detected in voiceover ({max_gap:.2f}s > 0.55s). Trim pause in lines.json.")
+
+    # Shot pacing gate (no long static > 5.0s shots without cuts/reframes)
+    story_txt = open(os.path.join(ep_dir, "story.ts"), "r", encoding="utf-8").read()
+    shot_pairs = re.findall(r"\{\s*id:\s*\d+\s*,\s*a:\s*(\d+)\s*,\s*b:\s*(\d+|TOTAL)", story_txt)
+    if shot_pairs:
+        total_match = re.search(r"export const TOTAL\s*=\s*(\d+)", story_txt)
+        total_f = int(total_match.group(1)) if total_match else 1800
+        long_shots = []
+        for sa, sb in shot_pairs:
+            fa = int(sa)
+            fb = total_f if sb == "TOTAL" else int(sb)
+            sec = (fb - fa) / 30.0
+            if sec > 6.5:
+                long_shots.append(f"{sec:.1f}s")
+        print(f"[CHECK SHOTS] count={len(shot_pairs)} | shots>6.5s={long_shots or 'none'}", flush=True)
+
     if rebuild_audio or not os.path.exists(mix_wav) or os.path.getsize(mix_wav) < 1024:
         run([sys.executable, "scripts/audio_core/hybrid_mix.py", "--plan", plan_json, "--voice", voice_wav, "--words", words_json, "--out", mix_wav])
 

@@ -3,7 +3,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { twoTone } from "./shade";
-import { signBoardTex } from "./textures";
+import { facadeHD, planksHD, rep, roof } from "./paint";
+import { signBoardTex, tileWallHD } from "./textures";
 import { NOINK } from "./ink";
 
 export const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -328,9 +329,9 @@ export function createWallet(
 
 /** Procedural round wooden cafe/bistro table with cup and saucer on top. */
 export function createCafeTable(opts: { woodCol?: string; legCol?: string; cupCol?: string; scale?: number } = {}) {
-  const { woodCol = "#a86f44", legCol = "#2e313a", cupCol = "#f4efe2", scale = 1 } = opts;
+  const { woodCol = "#c99669", legCol = "#2e313a", cupCol = "#f4efe2", scale = 1 } = opts;
   const g = new THREE.Group();
-  const topM = makeToonMat(woodCol);
+  const topM = makeToonMat(woodCol, rep(planksHD(), 0.7, 0.7));
   const legM = makeToonMat(legCol);
   const cupM = makeToonMat(cupCol);
   const coffeeM = makeToonMat("#4a2c1a");
@@ -390,5 +391,216 @@ export function createAtmBooth(opts: { key?: string; label?: string; shellCol?: 
   }
   g.add(screen, sign);
   g.scale.setScalar(scale);
+  return g;
+}
+
+/** Procedural Indonesian kampung house with pitched tiled roof, overhanging veranda canopy, facadeHD windows, and tiled front wall. */
+export function createKampungHouse(opts: {
+  key: string;
+  w?: number;
+  h?: number;
+  d?: number;
+  wallCol?: string;
+  shutterCol?: string;
+  roofCol?: string;
+  tileCol?: string;
+  brick?: boolean;
+  door?: boolean;
+  withVeranda?: boolean;
+  withTileFence?: boolean;
+  withWarmLamp?: boolean;
+} ) {
+  const {
+    key,
+    w = 5.4,
+    h = 4.2,
+    d = 4.6,
+    wallCol = "#dfd1b8",
+    shutterCol = "#2d6a4f",
+    roofCol = "#b85038",
+    tileCol = "#3b754e",
+    brick = false,
+    door = true,
+    withVeranda = true,
+    withTileFence = true,
+    withWarmLamp = false,
+  } = opts;
+  const g = new THREE.Group();
+  const wallM = makeToonMat("#ffffff", facadeHD(key, w, h, { wall: wallCol, shutter: shutterCol, door, timber: true, brick }));
+  const sideM = makeToonMat(brick ? "#be684b" : wallCol);
+  const roofM = makeToonMat("#ffffff", rep(roof(roofCol), Math.max(2, Math.round(w / 2)), 2));
+  const woodM = makeToonMat("#754d30");
+  const canopyM = makeToonMat("#6c7480");
+
+  // Main house body
+  const body = new THREE.Mesh(boxGeo(V(-w / 2, 0, -d), V(w / 2, h, 0), 0, true), sideM);
+  const frontFace = new THREE.Mesh(quad(V(-w / 2, 0, 0.01), V(w / 2, 0, 0.01), V(w / 2, h, 0.01), V(-w / 2, h, 0.01)), wallM);
+  body.castShadow = body.receiveShadow = true;
+  frontFace.receiveShadow = true;
+  g.add(body, frontFace);
+
+  // Pitched prism gable roof overhang
+  const ridgeH = 1.45;
+  const overhang = 0.45;
+  const roofGeo = new THREE.BufferGeometry();
+  const x0 = -w / 2 - overhang, x1 = w / 2 + overhang, zF = overhang, zB = -d - overhang, zM = -d / 2;
+  const y0 = h - 0.05, yR = h + ridgeH;
+  const tris = [
+    // Front roof slope
+    x0, y0, zF, x1, y0, zF, x1, yR, zM,
+    x0, y0, zF, x1, yR, zM, x0, yR, zM,
+    // Back roof slope
+    x1, y0, zB, x0, y0, zB, x0, yR, zM,
+    x1, y0, zB, x0, yR, zM, x1, yR, zM,
+    // Left gable
+    x0, y0, zB, x0, y0, zF, x0, yR, zM,
+    // Right gable
+    x1, y0, zF, x1, y0, zB, x1, yR, zM,
+  ];
+  roofGeo.setAttribute("position", new THREE.Float32BufferAttribute(tris, 3));
+  roofGeo.computeVertexNormals();
+  const uvs = [0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0.5, 1, 0, 0, 1, 0, 0.5, 1];
+  roofGeo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  const roofMesh = new THREE.Mesh(roofGeo, roofM);
+  roofMesh.castShadow = roofMesh.receiveShadow = true;
+  g.add(roofMesh);
+
+  // Veranda awning + timber posts
+  if (withVeranda) {
+    const aw = new THREE.Mesh(boxGeo(V(-w / 2 - 0.1, 2.35, 0), V(w / 2 + 0.1, 2.48, 1.15), 0, true), canopyM);
+    aw.rotation.x = 0.12;
+    aw.castShadow = aw.receiveShadow = true;
+    g.add(aw);
+    for (const px of [-w / 2 + 0.25, w / 2 - 0.25]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 2.35, 8), woodM);
+      post.position.set(px, 1.175, 1.05);
+      post.castShadow = true;
+      g.add(post);
+    }
+  }
+
+  // Indonesian kampung low ceramic-tile front fence + flower pots
+  if (withTileFence) {
+    const tileM = makeToonMat("#ffffff", rep(tileWallHD(`tile_${key}`, { line: tileCol, cols: 6, rows: 6 }), Math.max(2, Math.round(w / 1.4)), 1));
+    const fence = new THREE.Mesh(boxGeo(V(-w / 2, 0, 1.25), V(-0.6, 0.92, 1.48), 0, true), tileM);
+    fence.castShadow = fence.receiveShadow = true;
+    g.add(fence);
+  }
+
+  // Optional warm veranda lamp
+  if (withWarmLamp) {
+    const bulb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.09, 10, 8),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffd98a").multiplyScalar(2.2) }),
+    );
+    bulb.position.set(0, 2.26, 0.85);
+    bulb.layers.set(NOINK);
+    g.add(bulb);
+  }
+
+  return g;
+}
+
+/** Soft radial ground/wall light pool (NOINK, additive warm spill under street lamps or warung windows). */
+export function createWarmLightPool(radius = 2.4, color = "#ffcf82", opacity = 0.34) {
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = 128;
+  const ctx = cv.getContext("2d")!;
+  const gr = ctx.createRadialGradient(64, 64, 4, 64, 64, 64);
+  gr.addColorStop(0, "rgba(255,255,255,1)");
+  gr.addColorStop(0.45, "rgba(255,255,255,0.45)");
+  gr.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = gr;
+  ctx.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(cv);
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(radius * 2, radius * 2),
+    new THREE.MeshBasicMaterial({
+      map: tex,
+      color,
+      transparent: true,
+      opacity,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }),
+  );
+  m.rotation.x = -Math.PI / 2;
+  m.layers.set(NOINK);
+  m.renderOrder = 2;
+  return m;
+}
+
+/** Procedural stylized Indonesian motorcycle / scooter with headlight, seat, chrome exhaust, and wheels. */
+export function createMotorbike(opts: { bodyCol?: string; seatCol?: string; scale?: number } = {}) {
+  const { bodyCol = "#d93438", seatCol = "#262328", scale = 1 } = opts;
+  const g = new THREE.Group();
+  const bodyM = twoTone(new THREE.MeshPhongMaterial({ color: bodyCol, specular: "#ffe8e8", shininess: 85 }));
+  const chromeM = twoTone(new THREE.MeshPhongMaterial({ color: "#cfd6e0", specular: "#ffffff", shininess: 95 }));
+  const tireM = makeToonMat("#1e2026");
+  const seatM = makeToonMat(seatCol);
+  const headM = new THREE.MeshBasicMaterial({ color: new THREE.Color("#fff5c8").multiplyScalar(2.2) });
+
+  const wGeo = new THREE.CylinderGeometry(0.30, 0.30, 0.14, 14);
+  wGeo.rotateZ(Math.PI / 2);
+  for (const wz of [-0.62, 0.62]) {
+    const t = new THREE.Mesh(wGeo, tireM);
+    t.position.set(0, 0.30, wz);
+    t.castShadow = true;
+    g.add(t);
+  }
+  const frame = new THREE.Mesh(boxGeo(V(-0.18, 0.36, -0.58), V(0.18, 0.72, 0.55), 0, true), bodyM);
+  const tank = new THREE.Mesh(boxGeo(V(-0.20, 0.68, 0.05), V(0.20, 0.90, 0.45), 0, true), bodyM);
+  const seat = new THREE.Mesh(boxGeo(V(-0.16, 0.72, -0.52), V(0.16, 0.85, 0.06), 0, true), seatM);
+  const fork = new THREE.Mesh(boxGeo(V(-0.10, 0.32, 0.48), V(0.10, 1.08, 0.62), 0, true), chromeM);
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.72, 8), chromeM);
+  bar.rotation.z = Math.PI / 2;
+  bar.position.set(0, 1.08, 0.55);
+  const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.78, 10), chromeM);
+  exhaust.rotation.x = Math.PI / 2;
+  exhaust.position.set(0.21, 0.30, -0.28);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.08), headM);
+  head.position.set(0, 0.95, 0.63);
+  head.layers.set(NOINK);
+
+  for (const m of [frame, tank, seat, fork, bar, exhaust]) {
+    m.castShadow = m.receiveShadow = true;
+    g.add(m);
+  }
+  g.add(head);
+  g.scale.setScalar(scale);
+  return g;
+}
+
+/** Procedural Indonesian Pos Ronda (neighborhood watch hut) with kentongan bamboo drum and sign. */
+export function createPosRonda(opts: { key?: string; label?: string; roofCol?: string } = {}) {
+  const { key = "pos_ronda", label = "POS RONDA RT 05", roofCol = "#2e6d50" } = opts;
+  const g = new THREE.Group();
+  const woodM = makeToonMat("#7f5233");
+  const plankM = makeToonMat("#b98454", rep(planksHD(), 0.8, 0.8));
+  const roofM = makeToonMat("#ffffff", rep(roof(roofCol), 2, 2));
+
+  const deck = new THREE.Mesh(boxGeo(V(-1.35, 0.25, -1.05), V(1.35, 0.42, 1.05), 0, true), plankM);
+  const roofCap = new THREE.Mesh(boxGeo(V(-1.55, 2.35, -1.25), V(1.55, 2.58, 1.25), 0, true), roofM);
+  const bench = new THREE.Mesh(boxGeo(V(-1.2, 0.42, -0.95), V(1.2, 0.85, -0.45), 0, true), woodM);
+  for (const [px, pz] of [[-1.2, -0.92], [1.2, -0.92], [-1.2, 0.92], [1.2, 0.92]] as const) {
+    const post = new THREE.Mesh(boxGeo(V(px - 0.07, 0, pz - 0.07), V(px + 0.07, 2.38, pz + 0.07), 0, true), woodM);
+    post.castShadow = true;
+    g.add(post);
+  }
+  // Hanging bamboo kentongan
+  const kentongan = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.55, 10), makeToonMat("#c89e4c"));
+  kentongan.position.set(1.05, 1.85, 0.88);
+  const sign = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.75, 0.36),
+    new THREE.MeshBasicMaterial({ map: signBoardTex(key, [label], { bg: "#f6f0dc", accentBg: "#2e6d50", textCol: "#1f1b24", fontSize: 54 }) }),
+  );
+  sign.position.set(0, 2.48, 1.26);
+  sign.layers.set(NOINK);
+
+  for (const m of [deck, roofCap, bench, kentongan]) {
+    m.castShadow = m.receiveShadow = true;
+    g.add(m);
+  }
+  g.add(sign);
   return g;
 }

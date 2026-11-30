@@ -1,0 +1,105 @@
+{
+  "duration": 61.5,
+  "target_lufs": -14.2,
+  "music": {
+    "genre": "playful_quirky",
+    "bpm": 118,
+    "target_lufs": -23.0,
+    "duck_db": -2.8
+  },
+  "sfx": [
+    {
+      "t": 0.0,
+      "file": "src/series/kampung-pamer-genteng/audio/sfx/233256_Birds Outside Farm_preview-hq-mp3.mp3",
+      "dur": 34.2,
+      "loop": true,
+      "fade_in": 0.15,
+      "fade_out": 0.8,
+      "gain_db": -20.5
+    },
+    {
+      "t": 2.78,
+      "file": "src/series/kampung-pamer-genteng/audio/sfx/583310_Tile Breaking_preview-hq-mp3.mp3",
+      "gain_db": -5.5
+    },
+    {
+      "t": 6.40,
+      "file": "src/series/kampung-pamer-genteng/audio/sfx/737755_Motorcycle - Ducati_preview-hq-mp3.mp3",
+      "clip_start": 0.4,
+      "clip_dur": 3.8,
+      "fade_in": 0.1,
+      "fade_out": 0.45,
+      "gain_db": -11.5
+    },
+    {
+      "t": 14.70,
+      "file": "src/series/kampung-pamer-genteng/audio/sfx/583310_Tile Breaking_preview-hq-mp3.mp3",
+      "gain_db": -4.5
+    },
+    {
+      "t": 17.20,
+      "kind": "whoosh",
+      "dur": 0.32,
+      "gain_db": -10.0,
+      "pan": -0.2,
+      "seed": 31
+    },
+    {
+      "t": 21.60,
+      "kind": "whoosh",
+      "dur": 0.30,
+      "gain_db": -10.5,
+      "pan": 0.2,
+      "seed": 32
+    },
+    {
+      "t": 27.65,
+      "kind": "sparkle",
+      "gain_db": -10.5,
+      "pan": 0.1,
+      "seed": 33
+    },
+    {
+      "t": 31.50,
+      "file": "src/series/kampung-pamer-genteng/audio/sfx/583310_Tile Breaking_preview-hq-mp3.mp3",
+      "gain_db": -7.0
+    },
+    {
+      "t": 32.35,
+      "file": "src/series/kampung-pamer-genteng/audio/sfx/583310_Tile Breaking_preview-hq-mp3.mp3",
+      "gain_db": -6.5
+    },
+    {
+      "t": 33.25,
+      "file": "src/series/kampung-pamer-genteng/audio/sfx/583310_Tile Breaking_preview-hq-mp3.mp3",
+      "gain_db": -6.0
+    },
+    {
+      "t": 34.40,
+      "file": "src/series/kampung-pamer-genteng/audio/sfx/624645_Heavy_Rain_Loop_preview-hq-mp3.mp3",
+      "dur": 27.1,
+      "loop": true,
+      "fade_in": 0.7,
+      "fade_out": 0.5,
+      "gain_db": -17.5
+    },
+    {
+      "t": 39.85,
+      "file": "src/series/kampung-pamer-genteng/audio/sfx/524512_Water Splash in Lake 02_preview-hq-mp3.mp3",
+      "clip_start": 0.2,
+      "clip_dur": 2.4,
+      "fade_in": 0.05,
+      "fade_out": 0.4,
+      "gain_db": -10.0
+    },
+    {
+      "t": 54.60,
+      "file": "src/series/kampung-pamer-genteng/audio/sfx/524512_Water Splash in Lake 02_preview-hq-mp3.mp3",
+      "clip_start": 0.5,
+      "clip_dur": 1.8,
+      "fade_in": 0.05,
+      "fade_out": 0.3,
+      "gain_db": -12.0
+    }
+  ]
+}

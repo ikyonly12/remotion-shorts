@@ -43,10 +43,11 @@ from scipy.io import wavfile
 SR = 48000
 
 VOICE_PRESETS = {
-    # Bahasa Indonesia
+    # Bahasa Indonesia (Edge TTS native bases + tuned weights)
     "id_male": "id-ID-ArdiNeural",
     "id_female": "id-ID-GadisNeural",
     "id_male_alt": "id-ID-ArdiNeural",
+    "id_female_alt": "id-ID-GadisNeural",
     # English
     "en_male": "en-US-AndrewMultilingualNeural",
     "en_male_deep": "en-US-BrianMultilingualNeural",
@@ -55,23 +56,62 @@ VOICE_PRESETS = {
     "en_female_bright": "en-US-AriaNeural",
 }
 
+# User-preferred ElevenLabs production voice personas
+ELEVENLABS_VOICES = {
+    "id_male": {"name": "Zephlyn - Calm, Neutral and Measured"},
+    "id_female": {"name": "Mawar - Warm Educator & Storyteller"},
+    "en_male": {"name": "Jarnathan - Confident and Versatile"},
+    "en_female": {"name": "Lauren - Friendly, Comforting and Soft"},
+}
+
+# Brisk, conversational short-form prosody (~3.3-3.9 words/s, tight gaps)
 MOOD_PROSODY = {
-    "hook": {"rate": "+8%", "pitch": "+3Hz", "pause": 0.14},
-    "narrate": {"rate": "+4%", "pitch": "+0Hz", "pause": 0.10},
-    "amused": {"rate": "+7%", "pitch": "+4Hz", "pause": 0.14},
-    "intense": {"rate": "+10%", "pitch": "+2Hz", "pause": 0.08},
-    "soft": {"rate": "-5%", "pitch": "-3Hz", "pause": 0.22},
-    "wonder": {"rate": "-2%", "pitch": "+4Hz", "pause": 0.18},
-    "punchline": {"rate": "+2%", "pitch": "-2Hz", "pause": 0.20},
-    "dialogue": {"rate": "+5%", "pitch": "+5Hz", "pause": 0.16},
-    "dialogue_deep": {"rate": "+0%", "pitch": "-8Hz", "pause": 0.16},
+    "hook": {"rate": "+16%", "pitch": "+3Hz", "pause": 0.08},
+    "narrate": {"rate": "+14%", "pitch": "+0Hz", "pause": 0.06},
+    "amused": {"rate": "+16%", "pitch": "+4Hz", "pause": 0.08},
+    "intense": {"rate": "+20%", "pitch": "+2Hz", "pause": 0.05},
+    "soft": {"rate": "+6%", "pitch": "-3Hz", "pause": 0.14},
+    "wonder": {"rate": "+11%", "pitch": "+4Hz", "pause": 0.11},
+    "punchline": {"rate": "+12%", "pitch": "-2Hz", "pause": 0.15},
+    "dialogue": {"rate": "+15%", "pitch": "+3Hz", "pause": 0.08},
+    "dialogue_deep": {"rate": "+9%", "pitch": "-5Hz", "pause": 0.09},
+}
+
+# Vocal weight / formant chains (duration-preserving via rubberband) to separate characters from narrator
+WEIGHT_FILTERS = {
+    "neutral": "",
+    "warm": "equalizer=f=175:t=q:w=1.2:g=2.5,equalizer=f=4800:t=q:w=1.5:g=-2.5",
+    "heavy": "rubberband=pitch=0.87:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=145:t=q:w=1.1:g=4.5,equalizer=f=4400:t=q:w=1.4:g=-3.0",
+    "gruff": "rubberband=pitch=0.82:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=130:t=q:w=1.0:g=5.0,equalizer=f=2400:t=q:w=1.2:g=2.0",
+    "light": "rubberband=pitch=1.10:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=220:t=q:w=1.2:g=-2.0,equalizer=f=3200:t=q:w=1.2:g=2.2",
+    "cross_male": "rubberband=pitch=0.72:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=135:t=q:w=1.0:g=5.0,equalizer=f=4200:t=q:w=1.4:g=-3.5",
+    "cross_female": "rubberband=pitch=1.34:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=180:t=q:w=1.1:g=-4.5,equalizer=f=3000:t=q:w=1.3:g=2.5",
 }
 
 
-def decode_audio_to_f64(path: str, sr: int = SR) -> np.ndarray:
-    cmd = ["ffmpeg", "-v", "error", "-y", "-i", path, "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"]
+def decode_audio_to_f64(path: str, sr: int = SR, audio_filter: str = "") -> np.ndarray:
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", path]
+    if audio_filter:
+        cmd += ["-af", audio_filter]
+    cmd += ["-ac", "1", "-ar", str(sr), "-f", "f32le", "-"]
     raw = subprocess.run(cmd, capture_output=True, check=True).stdout
     return np.frombuffer(raw, dtype=np.float32).astype(np.float64)
+
+
+def synth_breath_inhale(dur: float = 0.11, level: float = 0.022, seed: int = 1) -> np.ndarray:
+    """Subtle organic soft inhale to bridge major dramatic phrases without dead digital gaps."""
+    r = np.random.default_rng(seed)
+    n = max(1, int(round(dur * SR)))
+    t = np.linspace(0.0, 1.0, n)
+    env = np.sin(np.pi * t) ** 1.6
+    w = r.normal(0.0, 1.0, n)
+    tmp_in = w.astype(np.float32).tobytes()
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", "bandpass=f=1350:width_type=h:w=900", "-f", "f32le", "-"]
+    filt = np.frombuffer(subprocess.run(cmd, input=tmp_in, capture_output=True, check=True).stdout, dtype=np.float32).astype(np.float64)
+    if len(filt) != n:
+        filt = np.resize(filt, n)
+    pk = max(1e-6, float(np.max(np.abs(filt))))
+    return (filt / pk) * env * level
 
 
 def trim_edge_silence(y: np.ndarray, thresh: float = 0.008, pad_ms: int = 18) -> np.ndarray:
@@ -91,8 +131,21 @@ def resolve_voice(spec: dict, default_key: str, lang: str) -> tuple[str, dict]:
     pros = dict(MOOD_PROSODY.get(mood_name, MOOD_PROSODY["narrate"]))
     v_key = spec.get("voice") or default_key or ("id_male" if lang == "id" else "en_male")
     voice = VOICE_PRESETS.get(v_key, v_key)
+    weight = spec.get("weight")
+    if not weight:
+        if v_key == "id_male_alt":
+            weight = "heavy"
+        elif v_key == "id_female_alt":
+            weight = "light"
+        elif spec.get("speaker", "narrator") not in ("narrator", "narator") and mood_name in ("dialogue", "dialogue_deep"):
+            weight = "heavy" if mood_name == "dialogue_deep" else "light"
+        else:
+            weight = "warm"
+    pros["weight"] = weight
     if v_key == "id_male_alt" and "pitch" not in spec:
-        pros["pitch"] = "-9Hz"
+        pros["pitch"] = "-5Hz"
+    if v_key == "id_female_alt" and "pitch" not in spec:
+        pros["pitch"] = "+5Hz"
     if "rate" in spec:
         pros["rate"] = spec["rate"]
     if "pitch" in spec:
@@ -161,13 +214,14 @@ async def run_edge(cfg: dict, out_wav: str, out_words: str):
                 continue
             voice, pros = resolve_voice(line, default_v, lang)
             mp3_path = os.path.join(tmp, f"line_{idx:03d}.mp3")
-            print(f"  [TTS {idx+1}/{len(lines)}] {voice} ({line.get('mood','narrate')}): {text[:45]}...", flush=True)
+            print(f"  [TTS {idx+1}/{len(lines)}] {voice} ({line.get('mood','narrate')}/{pros['weight']}): {text[:42]}...", flush=True)
             w_raw = await synth_edge_line(text, voice, pros["rate"], pros["pitch"], mp3_path)
-            y_full = decode_audio_to_f64(mp3_path, SR)
+            flt = WEIGHT_FILTERS.get(pros["weight"], "")
+            y_full = decode_audio_to_f64(mp3_path, SR, audio_filter=flt)
 
-            # Find leading trim offset so word timings stay sample-locked
-            idx_nz = np.where(np.abs(y_full) > 0.008)[0]
-            pad = int(SR * 0.015)
+            # Find leading/trailing speech tightly so there is zero robotic lag between lines
+            idx_nz = np.where(np.abs(y_full) > 0.012)[0]
+            pad = int(SR * 0.010)
             trim_a = max(0, int(idx_nz[0]) - pad) if len(idx_nz) else 0
             trim_b = min(len(y_full), int(idx_nz[-1]) + pad) if len(idx_nz) else len(y_full)
             y = y_full[trim_a:trim_b]
@@ -193,11 +247,17 @@ async def run_edge(cfg: dict, out_wav: str, out_words: str):
             pause = float(line.get("pause", pros["pause"]))
             stems.append(y)
             if pause > 0:
-                stems.append(np.zeros(int(round(pause * SR)), dtype=np.float64))
+                gap_samples = int(round(pause * SR))
+                gap = np.zeros(gap_samples, dtype=np.float64)
+                if line.get("breath") or (pause >= 0.13 and idx < len(lines) - 1):
+                    br = synth_breath_inhale(min(0.11, pause * 0.8), seed=idx + 17)
+                    offset = max(0, gap_samples - len(br) - int(0.015 * SR))
+                    gap[offset: offset + len(br)] += br[: max(0, gap_samples - offset)]
+                stems.append(gap)
             t_cursor += line_dur + pause
 
     full = np.concatenate(stems) if stems else np.zeros(SR, dtype=np.float64)
-    # Write intermediate mono then master gently to stereo 48kHz (HPF 80Hz, warm presence, compression)
+    # Write intermediate mono then warm-master to stereo 48kHz (HPF 85Hz, de-harsh 4.8kHz, warm presence, compression)
     raw_wav = out_wav + ".raw.wav"
     peak = max(1e-6, float(np.max(np.abs(full))))
     pcm = np.clip(full / peak * 0.9, -1.0, 1.0)
@@ -205,7 +265,7 @@ async def run_edge(cfg: dict, out_wav: str, out_words: str):
 
     subprocess.run([
         "ffmpeg", "-v", "error", "-y", "-i", raw_wav,
-        "-af", "highpass=f=80,acompressor=threshold=-18dB:ratio=2.8:attack=10:release=120:makeup=2,loudnorm=I=-16:TP=-1.5:LRA=5",
+        "-af", "highpass=f=85,equalizer=f=175:t=q:w=1.2:g=2.0,equalizer=f=4800:t=q:w=1.5:g=-2.8,acompressor=threshold=-18dB:ratio=2.6:attack=8:release=110:makeup=2,loudnorm=I=-16:TP=-1.5:LRA=5",
         "-ac", "2", "-ar", str(SR), "-c:a", "pcm_s24le", out_wav,
     ], check=True)
     os.remove(raw_wav)

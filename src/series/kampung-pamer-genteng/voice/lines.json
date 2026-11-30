@@ -1,0 +1,206 @@
+{
+  "lang": "id",
+  "default_voice": "id_male",
+  "lines": [
+    {
+      "text": "Di kampung ini, tiap kali kamu pamer barang baru ke tetangga,",
+      "mood": "hook",
+      "weight": "warm",
+      "pause": 0.05,
+      "speaker": "narator"
+    },
+    {
+      "text": "satu genteng rumahmu langsung jatuh pecah!",
+      "mood": "intense",
+      "weight": "warm",
+      "pause": 0.12,
+      "breath": true,
+      "speaker": "narator"
+    },
+    {
+      "text": "Sore itu di Gang Melati, Bang Somad baru memarkir motor merah barunya.",
+      "mood": "narrate",
+      "weight": "warm",
+      "pause": 0.05,
+      "speaker": "narator"
+    },
+    {
+      "text": "Bukannya masuk rumah, dia malah geber gas kencang-kencang depan pos ronda!",
+      "mood": "amused",
+      "weight": "warm",
+      "pause": 0.07,
+      "speaker": "narator"
+    },
+    {
+      "text": "Liat nih bos, suara knalpot orang sukses!",
+      "mood": "dialogue",
+      "voice": "id_male_alt",
+      "weight": "heavy",
+      "rate": "+16%",
+      "pitch": "-5Hz",
+      "pause": 0.06,
+      "speaker": "somad"
+    },
+    {
+      "text": "Kalian mana kebeli?",
+      "mood": "dialogue",
+      "voice": "id_male_alt",
+      "weight": "heavy",
+      "rate": "+18%",
+      "pitch": "-3Hz",
+      "pause": 0.09,
+      "speaker": "somad"
+    },
+    {
+      "text": "Seketika, prak!",
+      "mood": "intense",
+      "weight": "warm",
+      "pause": 0.05,
+      "speaker": "narator"
+    },
+    {
+      "text": "Satu genteng rumahnya langsung lepas lalu pecah di teras!",
+      "mood": "intense",
+      "weight": "warm",
+      "pause": 0.12,
+      "breath": true,
+      "speaker": "narator"
+    },
+    {
+      "text": "Ya ampun Mad, baru juga dipuji sebentar, atapmu udah rontok satu!",
+      "mood": "dialogue",
+      "voice": "id_female",
+      "weight": "light",
+      "rate": "+17%",
+      "pause": 0.08,
+      "speaker": "bu_siti"
+    },
+    {
+      "text": "Ingat aturan kampung, Mad,",
+      "mood": "dialogue_deep",
+      "voice": "id_male_alt",
+      "weight": "gruff",
+      "rate": "+12%",
+      "pitch": "-8Hz",
+      "pause": 0.05,
+      "speaker": "pak_rt"
+    },
+    {
+      "text": "jangan mancing langit marah!",
+      "mood": "dialogue_deep",
+      "voice": "id_male_alt",
+      "weight": "gruff",
+      "rate": "+12%",
+      "pitch": "-7Hz",
+      "pause": 0.10,
+      "speaker": "pak_rt"
+    },
+    {
+      "text": "Alah, cuma kebetulan angin kencang!",
+      "mood": "dialogue",
+      "voice": "id_male_alt",
+      "weight": "heavy",
+      "rate": "+17%",
+      "pitch": "-4Hz",
+      "pause": 0.06,
+      "speaker": "somad"
+    },
+    {
+      "text": "Masih sisa ratusan genteng ini!",
+      "mood": "dialogue",
+      "voice": "id_male_alt",
+      "weight": "heavy",
+      "rate": "+18%",
+      "pitch": "-3Hz",
+      "pause": 0.09,
+      "speaker": "somad"
+    },
+    {
+      "text": "Besoknya Somad malah pamer gelang emas, lalu teriak soal televisi raksasa.",
+      "mood": "narrate",
+      "weight": "warm",
+      "pause": 0.05,
+      "speaker": "narator"
+    },
+    {
+      "text": "Tiap dia menyombong, gentengnya meluncur jatuh sampai atapnya bolong menganga!",
+      "mood": "intense",
+      "weight": "warm",
+      "pause": 0.13,
+      "breath": true,
+      "speaker": "narator"
+    },
+    {
+      "text": "Lalu malamnya, langit mendadak gelap dan hujan badai turun mengguyur kampung.",
+      "mood": "wonder",
+      "weight": "warm",
+      "pause": 0.06,
+      "speaker": "narator"
+    },
+    {
+      "text": "Rumah warga sederhana tetap kering hangat, sementara ruang tamu Somad berubah jadi kolam!",
+      "mood": "intense",
+      "weight": "warm",
+      "pause": 0.13,
+      "breath": true,
+      "speaker": "narator"
+    },
+    {
+      "text": "Sebenarnya aturan kampung ini cerminan efek status sosial di dunia nyata.",
+      "mood": "narrate",
+      "weight": "warm",
+      "pause": 0.06,
+      "speaker": "narator"
+    },
+    {
+      "text": "Makin banyak tenaga dan uang dibakar demi kelihatan kaya depan tetangga,",
+      "mood": "narrate",
+      "weight": "warm",
+      "pause": 0.05,
+      "speaker": "narator"
+    },
+    {
+      "text": "makin tipis atap pelindungmu sendiri saat badai hidup benar-benar datang.",
+      "mood": "soft",
+      "weight": "warm",
+      "rate": "+10%",
+      "pause": 0.12,
+      "speaker": "narator"
+    },
+    {
+      "text": "Sekarang Somad cuma bisa memeluk televisi barunya sambil buka payung di ruang tamu!",
+      "mood": "punchline",
+      "weight": "warm",
+      "pause": 0.08,
+      "speaker": "narator"
+    },
+    {
+      "text": "Waduh, airnya masuk colokan lagi, tolongin Pak RT!",
+      "mood": "dialogue",
+      "voice": "id_male_alt",
+      "weight": "heavy",
+      "rate": "+19%",
+      "pitch": "-2Hz",
+      "pause": 0.09,
+      "speaker": "somad"
+    },
+    {
+      "text": "Nikmati dulu aja motornya, Mad,",
+      "mood": "dialogue",
+      "voice": "id_female",
+      "weight": "light",
+      "rate": "+16%",
+      "pause": 0.05,
+      "speaker": "bu_siti"
+    },
+    {
+      "text": "hujannya masih awet!",
+      "mood": "dialogue",
+      "voice": "id_female",
+      "weight": "light",
+      "rate": "+17%",
+      "pause": 0.22,
+      "speaker": "bu_siti"
+    }
+  ]
+}

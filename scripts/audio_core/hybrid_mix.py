@@ -138,10 +138,10 @@ def main():
         music = generate_music(dur, genre=music_cfg.get("genre", "playful_quirky"), bpm=float(music_cfg.get("bpm", 112)))
 
     lm = integrated(music)
-    target_music_lufs = float(music_cfg.get("target_lufs", -26.5))
+    target_music_lufs = float(music_cfg.get("target_lufs", -23.5))
     if np.isfinite(lm):
         music *= dbg(target_music_lufs - lm)
-    music *= duck_envelope(speech_spans(words), dur, depth_db=float(music_cfg.get("duck_db", -3.5)))
+    music *= duck_envelope(speech_spans(words), dur, depth_db=float(music_cfg.get("duck_db", -2.8)))
 
     # SFX + Freesound Foley stem
     sfx = np.zeros((2, n), dtype=np.float64)
@@ -156,8 +156,9 @@ def main():
                 cd = ns(float(ev.get("clip_dur", dur)))
                 clip = clip[:, cs: cs + cd]
             if ev.get("loop"):
-                rep = int(np.ceil(n / max(1, clip.shape[1])))
-                clip = np.tile(clip, (1, rep))[:, :n]
+                target_n = ns(float(ev["dur"])) if "dur" in ev else n
+                rep = int(np.ceil(target_n / max(1, clip.shape[1])))
+                clip = np.tile(clip, (1, rep))[:, :target_n]
             clip = fades(clip, fin=float(ev.get("fade_in", 0.03)), fout=float(ev.get("fade_out", 0.08)))
             c_peak = max(1e-6, float(np.max(np.abs(clip))))
             clip = clip / c_peak * dbg(gain_db)
