@@ -37,6 +37,18 @@ export interface ContractResult {
   violations: string[];
 }
 
+/** Real-world hazard exclusion lane (e.g. active rail track / vehicle carriageway) enforcing structural setbacks. */
+export interface HazardCorridor {
+  id: string;
+  axis: "x" | "z";
+  centerCoord: number;
+  /** Core track / roadway half-width where pedestrians/props cannot stand. */
+  halfWidth: number;
+  /** Minimum extra distance (m) inhabited structures/houses/stalls must clear outside `halfWidth`. */
+  structureSetback?: number;
+  blockedStructureKinds?: string[];
+}
+
 const UNSAFE_BRIGHT_HEX = new Set(["#ffffff", "#fff", "#f6f0dc", "#fefefe"]);
 
 /** Finds supporting surface at (x, z), prioritizing solid decks/floors over surrounding ground or water. */
@@ -77,7 +89,7 @@ export function snapOnSurface(
 }
 
 /** Projects a 3D world point to NDC [-1..1] given a perspective camera spec. */
-function projectNdc(pt: V3, cam: Cam, aspect = 9 / 16): { x: number; y: number; inFront: boolean } {
+export function projectNdc(pt: V3, cam: Cam, aspect = 9 / 16): { x: number; y: number; inFront: boolean } {
   const cPos = new THREE.Vector3(...cam.pos);
   const tgt = new THREE.Vector3(...cam.look);
   const fwd = tgt.clone().sub(cPos).normalize();
@@ -92,6 +104,12 @@ function projectNdc(pt: V3, cam: Cam, aspect = 9 / 16): { x: number; y: number; 
   return { x: nx, y: ny, inFront: true };
 }
 
+/** Checks whether a 3D target lies within the camera's active viewport frustum. */
+export function isPointInCameraFrustum(pt: V3, cam: Cam, aspect = 9 / 16, maxAbsNdc = 0.96): boolean {
+  const p = projectNdc(pt, cam, aspect);
+  return p.inFront && Math.abs(p.x) <= maxAbsNdc && Math.abs(p.y) <= maxAbsNdc;
+}
+
 /**
  * Audits & snaps props against 5 Prop Placement Contract rules:
  * 1) Explicit non-default-white color check
@@ -103,11 +121,12 @@ function projectNdc(pt: V3, cam: Cam, aspect = 9 / 16): { x: number; y: number; 
 export function validateAndSnapProps(
   surfaces: SurfaceZone[],
   props: PlacedPropSpec[],
-  opts: { minClearance?: number; camSpec?: Cam; silhouetteMarginNdc?: number } = {},
+  opts: { minClearance?: number; camSpec?: Cam; silhouetteMarginNdc?: number; hazardCorridors?: HazardCorridor[] } = {},
 ): ContractResult {
-  const { minClearance = 0.22, camSpec, silhouetteMarginNdc = 0.08 } = opts;
+  const { minClearance = 0.22, camSpec, silhouetteMarginNdc = 0.08, hazardCorridors = [] } = opts;
   const violations: string[] = [];
   const snapped: Array<PlacedPropSpec & { snappedY: number; surfaceId: string | null }> = [];
+  const defaultStructureKinds = new Set(["structure", "house", "shop", "stall"]);
 
   for (const p of props) {
     // 1. Color explicit check
@@ -126,6 +145,25 @@ export function validateAndSnapProps(
       if (p.x - p.radius < surf.xMin - 0.02 || p.x + p.radius > surf.xMax + 0.02) {
         violations.push(
           `[DECK_OVERHANG] '${p.id}' (x=${p.x.toFixed(2)}, r=${p.radius.toFixed(2)}) overhangs ${surf.id} [${surf.xMin}..${surf.xMax}]`,
+        );
+      }
+    }
+
+    // 2b. Real-world corridor setback logic (e.g., inhabited buildings/stalls never hugging active railway tracks)
+    for (const hc of hazardCorridors) {
+      const coord = hc.axis === "x" ? p.x : p.z;
+      const distFromAxis = Math.abs(coord - hc.centerCoord);
+      const kindBlocked = new Set(hc.blockedStructureKinds ?? defaultStructureKinds);
+      if (kindBlocked.has(p.kind)) {
+        const reqSetback = hc.halfWidth + (hc.structureSetback ?? 3.2);
+        if (distFromAxis - p.radius < reqSetback) {
+          violations.push(
+            `[REAL_WORLD_LOGIC] Structure '${p.id}' (${p.kind}) too close to hazard '${hc.id}' (${(distFromAxis - p.radius).toFixed(2)}m < required ${reqSetback.toFixed(2)}m setback)`,
+          );
+        }
+      } else if (p.kind !== "barrier" && p.kind !== "sign" && distFromAxis < hc.halfWidth + p.radius * 0.5) {
+        violations.push(
+          `[HAZARD_ZONE] Prop '${p.id}' (${p.kind}) stands inside active corridor '${hc.id}' (dist=${distFromAxis.toFixed(2)}m < ${hc.halfWidth.toFixed(2)}m)`,
         );
       }
     }

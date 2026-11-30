@@ -4,6 +4,8 @@ import * as THREE from "three";
 import { LoadedAssets, MediaScreenTheme, repPBR } from "./assets";
 import { createCatenaryCable } from "./atmosphere";
 import { V3 } from "./camera";
+import { createOrganicBushCluster, createOrganicTreeCluster } from "./foliage";
+import { createHorizonEnvironment } from "./horizon";
 import { NOINK } from "./ink";
 import { canvasToPBRMaps, makePBRMat } from "./pbr";
 import { createPBRTVSet, createPBRWallPlaque } from "./pbrProps";
@@ -662,8 +664,8 @@ export function createParkTrailKit(opts: ParkTrailKitOpts): THREE.Group {
     key,
     assets,
     trailHalfWidth = 1.45,
-    zStart = -26,
-    zEnd = 10,
+    zStart = -76,
+    zEnd = 20,
     benchPositions = [
       { x: -1.95, z: -6.2, rotY: Math.PI / 2 },
       { x: 1.95, z: -13.5, rotY: -Math.PI / 2 },
@@ -674,10 +676,23 @@ export function createParkTrailKit(opts: ParkTrailKitOpts): THREE.Group {
   const len = zEnd - zStart;
   const midZ = (zStart + zEnd) * 0.5;
 
+  // Continuous 220m woodland & valley hills behind park (never cuts to floating island)
+  g.add(
+    createHorizonEnvironment({
+      key: `hz_pk_${key}`,
+      biome: "forest_valley",
+      assets,
+      corridorHalfW: trailHalfWidth + 1.1,
+      foliageColor: "#466335",
+      ridgeColor: "#394d3b",
+      groundColor: "#4b6238",
+    }),
+  );
+
   const lawnMat = makePBRMat({
     key: `pk_lawn_${key}`,
     color: "#5b7444",
-    triplet: canvasToPBRMaps(`pk_ltex_${key}`, rep(speckledGroundTex(`pk_${key}`, "#5b7444", "#3d522b", "#718a55", 7), 10, 14)),
+    triplet: canvasToPBRMaps(`pk_ltex_${key}`, rep(speckledGroundTex(`pk_${key}`, "#5b7444", "#3d522b", "#718a55", 7), 10, 26)),
     roughness: 0.96,
     worldDirt: { bottomY: -0.2, topY: 0.15, color: "#344723", strength: 0.45 },
   });
@@ -697,7 +712,7 @@ export function createParkTrailKit(opts: ParkTrailKitOpts): THREE.Group {
   });
   const ironMat = makePBRMat({ key: `pk_ir_${key}`, color: "#2d3338", roughness: 0.52, metalness: 0.65 });
 
-  const lawn = new THREE.Mesh(boxGeo(V(-18, -0.14, zStart), V(18, -0.02, zEnd), 1, false), lawnMat);
+  const lawn = new THREE.Mesh(boxGeo(V(-24, -0.14, zStart), V(24, -0.02, zEnd), 1, false), lawnMat);
   lawn.receiveShadow = true;
   const path = new THREE.Mesh(boxGeo(V(-trailHalfWidth, -0.03, zStart), V(trailHalfWidth, 0.02, zEnd), 1, false), pathMat);
   path.receiveShadow = true;
@@ -706,8 +721,26 @@ export function createParkTrailKit(opts: ParkTrailKitOpts): THREE.Group {
   curbL.receiveShadow = curbR.receiveShadow = curbL.castShadow = curbR.castShadow = true;
   g.add(lawn, path, curbL, curbR);
 
-  // Vintage cast-iron park bollards/lantern posts flanking bends cleanly
-  for (let lz = zStart + 4; lz <= zEnd - 2; lz += 6.5) {
+  // Split-rail rustic timber border fence along outer lawn perimeter & trash bin beside bench
+  for (const fx of [-3.65, 3.65]) {
+    for (let fz = -24; fz <= 6; fz += 2.8) {
+      const fPost = new THREE.Mesh(boxGeo(V(fx - 0.05, 0, fz - 0.05), V(fx + 0.05, 0.72, fz + 0.05), 0, true), woodMat);
+      fPost.castShadow = true;
+      g.add(fPost);
+      if (fz < 4) {
+        const railTop = new THREE.Mesh(boxGeo(V(fx - 0.03, 0.54, fz), V(fx + 0.03, 0.62, fz + 2.8), 0, true), woodMat);
+        railTop.castShadow = true;
+        g.add(railTop);
+      }
+    }
+  }
+  const trashBin = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.56, 10), ironMat);
+  trashBin.position.set(-1.95, 0.28, -7.5);
+  trashBin.castShadow = true;
+  g.add(trashBin);
+
+  // Vintage cast-iron park bollards/lantern posts flanking trail w/ warm amber ground glow
+  for (let lz = -34; lz <= zEnd - 2; lz += 6.5) {
     for (const sx of [-1, 1]) {
       const bx = sx * (trailHalfWidth + 0.24);
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.085, 1.05, 8), ironMat);
@@ -715,10 +748,12 @@ export function createParkTrailKit(opts: ParkTrailKitOpts): THREE.Group {
       post.castShadow = true;
       const cap = new THREE.Mesh(
         new THREE.SphereGeometry(0.08, 8, 6),
-        new THREE.MeshStandardMaterial({ color: "#b89f6d", roughness: 0.35, emissive: "#d99d4e", emissiveIntensity: 0.45 }),
+        new THREE.MeshStandardMaterial({ color: "#b89f6d", roughness: 0.35, emissive: "#e3a654", emissiveIntensity: 0.75 }),
       );
       cap.position.set(bx, 1.09, lz);
-      g.add(post, cap);
+      const pool = createWarmLightPool(1.45, "#ffd08a", 0.22);
+      pool.position.set(bx, 0.02, lz);
+      g.add(post, cap, pool);
     }
   }
 
@@ -826,9 +861,13 @@ export function createClassroomKit(opts: ClassroomKitOpts): { group: THREE.Group
   const chairRail = new THREE.Mesh(boxGeo(V(-3.08, 1.13, -3.56), V(3.08, 1.22, -3.48), 0, true), woodMat);
   const leftUpper = new THREE.Mesh(boxGeo(V(-3.12, 1.15, -3.7), V(-2.95, 3.6, 3.7), 0, true), upperWallMat);
   const leftDado = new THREE.Mesh(boxGeo(V(-3.1, 0, -3.7), V(-2.92, 1.15, 3.7), 0, true), dadoMat);
-  const rightUpper = new THREE.Mesh(boxGeo(V(2.95, 1.15, -3.7), V(3.12, 3.6, 3.7), 0, true), upperWallMat);
+  // Real pierced right wall around tall 6-pane window opening (z = -1.62 .. +0.92, y = 1.32 .. 2.98)
+  const rightBack = new THREE.Mesh(boxGeo(V(2.95, 1.15, -3.7), V(3.12, 3.6, -1.62), 0, true), upperWallMat);
+  const rightFront = new THREE.Mesh(boxGeo(V(2.95, 1.15, 0.92), V(3.12, 3.6, 3.7), 0, true), upperWallMat);
+  const rightHeader = new THREE.Mesh(boxGeo(V(2.95, 2.98, -1.62), V(3.12, 3.6, 0.92), 0, true), upperWallMat);
+  const rightSill = new THREE.Mesh(boxGeo(V(2.95, 1.15, -1.62), V(3.12, 1.32, 0.92), 0, true), upperWallMat);
   const rightDado = new THREE.Mesh(boxGeo(V(2.92, 0, -3.7), V(3.1, 1.15, 3.7), 0, true), dadoMat);
-  for (const m of [floor, ceil, backWUpper, backWDado, chairRail, leftUpper, leftDado, rightUpper, rightDado]) {
+  for (const m of [floor, ceil, backWUpper, backWDado, chairRail, leftUpper, leftDado, rightBack, rightFront, rightHeader, rightSill, rightDado]) {
     m.receiveShadow = true;
     g.add(m);
   }
@@ -860,25 +899,64 @@ export function createClassroomKit(opts: ClassroomKitOpts): { group: THREE.Group
   boardFace.position.set(0, 2.04, -3.43);
   boardFace.layers.set(NOINK);
   const tray = new THREE.Mesh(boxGeo(V(-1.65, 1.24, -3.44), V(1.65, 1.31, -3.32), 0, true), woodMat);
-  g.add(boardFrame, boardFace, tray);
+  const clockPlaque = createPBRWallPlaque(`cl_clk_${key}`, ["08:15", "KELAS 5A"], {
+    w: 0.52,
+    h: 0.34,
+    bg: "#b8ae99",
+    accentBg: "#3d5e7a",
+    fontSize: 38,
+  });
+  clockPlaque.position.set(0, 3.06, -3.49);
+  g.add(boardFrame, boardFace, tray, clockPlaque);
 
-  // Recessed multi-pane window on right wall with cool exterior sky backdrop (replaces raw box light decals)
-  const skyPanel = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.5, 1.65),
-    new THREE.MeshBasicMaterial({ color: exteriorSkyCol }),
+  // Subtle translucent glass pane inside wooden window mullions + real exterior courtyard trees/wall outside!
+  const glassPane = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.54, 1.66),
+    new THREE.MeshStandardMaterial({ color: exteriorSkyCol, transparent: true, opacity: 0.16, roughness: 0.12, metalness: 0.15, depthWrite: false, side: THREE.DoubleSide }),
   );
-  skyPanel.rotation.y = -Math.PI / 2;
-  skyPanel.position.set(2.94, 2.15, -0.35);
-  skyPanel.layers.set(NOINK);
-  g.add(skyPanel);
+  glassPane.rotation.y = -Math.PI / 2;
+  glassPane.position.set(2.96, 2.15, -0.35);
+  glassPane.layers.set(NOINK);
+  g.add(glassPane);
+  // Real courtyard outside classroom window (`x = +3.2 .. +14`) so camera sees trees, garden wall & rain outdoors
+  const courtYard = new THREE.Mesh(
+    boxGeo(V(3.15, -0.1, -6.5), V(18, 0.0, 6.5), 1, false),
+    makePBRMat({ key: `cl_cy_${key}`, color: "#4e5c45", roughness: 0.94 }),
+  );
+  const courtWall = new THREE.Mesh(
+    boxGeo(V(10.5, 0, -6.5), V(10.85, 2.6, 6.5), 0, true),
+    makePBRMat({ key: `cl_cw_${key}`, color: "#8c6958", triplet: assets.pbr.brick_4 ? repPBR(assets.pbr.brick_4, 4, 1.5) : null, roughness: 0.9 }),
+  );
+  const courtTrees = createOrganicTreeCluster([
+    { pos: [6.4, 0, -2.2], scale: 1.05, rotY: 0.6, tint: "#4f753d" },
+    { pos: [6.8, 0, 0.8], scale: 1.15, rotY: 2.1, tint: "#436634" },
+    { pos: [8.4, 0, -0.6], scale: 1.2, rotY: 1.4, tint: "#577d44" },
+  ]);
+  const courtShrubs = createOrganicBushCluster([
+    { pos: [4.6, 0, -1.6], scale: 1.0, rotY: 0.3, tint: "#446936" },
+    { pos: [4.8, 0, 0.4], scale: 0.95, rotY: 1.8, tint: "#3e6130" },
+  ]);
+  g.add(courtYard, courtWall, courtTrees, courtShrubs);
+  g.add(
+    createHorizonEnvironment({
+      key: `hz_cl_${key}`,
+      biome: "forest_valley",
+      assets,
+      baseY: -0.22,
+      innerClearR: 12,
+      foliageColor: "#3d5434",
+      ridgeColor: "#314038",
+      groundColor: "#424f3a",
+    }),
+  );
   // Window mullions framing glass panes
   for (const wz of [-1.58, -0.35, 0.88]) {
-    const mullV = new THREE.Mesh(boxGeo(V(2.88, 1.32, wz - 0.04), V(2.95, 2.98, wz + 0.04), 0, true), woodMat);
+    const mullV = new THREE.Mesh(boxGeo(V(2.92, 1.32, wz - 0.04), V(3.04, 2.98, wz + 0.04), 0, true), woodMat);
     mullV.castShadow = true;
     g.add(mullV);
   }
   for (const wy of [1.32, 2.15, 2.98]) {
-    const mullH = new THREE.Mesh(boxGeo(V(2.88, wy - 0.04, -1.62), V(2.95, wy + 0.04, 0.92), 0, true), woodMat);
+    const mullH = new THREE.Mesh(boxGeo(V(2.92, wy - 0.04, -1.62), V(3.04, wy + 0.04, 0.92), 0, true), woodMat);
     mullH.castShadow = true;
     g.add(mullH);
   }
@@ -958,22 +1036,43 @@ export interface RailroadCrossingKitOpts {
   guardHouseX?: number;
 }
 
-/** Steel rail track corridor with ballast berm, timber sleepers, striped crossing boom, signal lamp & crossbuck sign. */
+/** Real-world level crossing: perpendicular asphalt road intersecting steel rails, STOP markings, catenary poles, barrier gates, and PJL hut w/ safe setback. */
 export function createRailroadCrossingKit(opts: RailroadCrossingKitOpts): THREE.Group {
-  const { key, assets, signText = "AWAS KERETA", zStart = -26, zEnd = 10, guardHouseX = 2.6 } = opts;
+  const { key, assets, signText = "AWAS KERETA", zStart = -68, zEnd = 22, guardHouseX = 6.2 } = opts;
   const g = new THREE.Group();
+
+  // Continuous 220m suburban terrain + far rails + distant hills/buildings so track never cuts off in sky
+  g.add(
+    createHorizonEnvironment({
+      key: `hz_rr_${key}`,
+      biome: "suburban_rail",
+      assets,
+      corridorHalfW: 2.6,
+      extendTrackAlongZ: true,
+      foliageColor: "#354534",
+      ridgeColor: "#2d3540",
+      groundColor: "#464d42",
+      warmCityLights: true,
+    }),
+  );
 
   const roadMat = makePBRMat({
     key: `rr_rd_${key}`,
-    color: "#6b6d72",
-    triplet: assets.pbr.asphalt_02 ? repPBR(assets.pbr.asphalt_02, 2.5, 4) : null,
-    roughness: 0.88,
-    worldDirt: { bottomY: -0.1, topY: 0.12, color: "#2d332e", strength: 0.42 },
+    color: "#60646b",
+    triplet: assets.pbr.asphalt_02 ? repPBR(assets.pbr.asphalt_02, 4, 2) : null,
+    roughness: 0.86,
+    worldDirt: { bottomY: -0.1, topY: 0.14, color: "#2d332e", strength: 0.42 },
+  });
+  const vergeMat = makePBRMat({
+    key: `rr_vg_${key}`,
+    color: "#4d5940",
+    triplet: canvasToPBRMaps(`rr_vgm_${key}`, rep(speckledGroundTex(`rrv_${key}`, "#4d5940", "#333b2a", "#657054", 19), 8, 16)),
+    roughness: 0.95,
   });
   const ballastMat = makePBRMat({
     key: `rr_bl_${key}`,
-    color: "#7c756c",
-    triplet: canvasToPBRMaps(`rr_blm_${key}`, rep(speckledGroundTex(`rr_${key}`, "#7c756c", "#4f4a43", "#a39b90", 23), 4, 16)),
+    color: "#7a736a",
+    triplet: canvasToPBRMaps(`rr_blm_${key}`, rep(speckledGroundTex(`rr_${key}`, "#7a736a", "#4f4a43", "#a39b90", 23), 4, 28)),
     roughness: 0.96,
   });
   const sleeperMat = makePBRMat({
@@ -985,15 +1084,31 @@ export function createRailroadCrossingKit(opts: RailroadCrossingKitOpts): THREE.
   const steelMat = makePBRMat({ key: `rr_st_${key}`, color: "#8e969e", roughness: 0.3, metalness: 0.85 });
   const gateYellow = makePBRMat({ key: `rr_gy_${key}`, color: "#c9972c", roughness: 0.6 });
   const gateDark = makePBRMat({ key: `rr_gd_${key}`, color: "#23252a", roughness: 0.65 });
+  const stripeMat = makePBRMat({ key: `rr_mk_${key}`, color: "#c9c3b6", roughness: 0.88 });
 
-  // Ground road cross-apron & gravel ballast corridor running along Z
-  const ground = new THREE.Mesh(boxGeo(V(-14, -0.12, zStart), V(14, 0, zEnd), 1, false), roadMat);
-  ground.receiveShadow = true;
+  // Vegetated earth verges alongside tracks + PERPENDICULAR 2-lane road crossing rails around z = 0
+  const verge = new THREE.Mesh(boxGeo(V(-24, -0.12, zStart), V(24, 0, zEnd), 1, false), vergeMat);
+  verge.receiveShadow = true;
+  const crossRoad = new THREE.Mesh(boxGeo(V(-28, 0.0, -3.2), V(28, 0.14, 3.2), 1, false), roadMat);
+  crossRoad.receiveShadow = true;
+  // Level-crossing timber/rubber decking flush between rails on road crossing z = [-2.9..+2.9]
+  const levelDeck = new THREE.Mesh(boxGeo(V(-1.45, 0.14, -2.95), V(1.45, 0.24, 2.95), 0, true), sleeperMat);
+  levelDeck.receiveShadow = true;
+  // White road stop-bars & yellow dashed center line on crossing approach
+  for (const sx of [-3.6, 3.6]) {
+    const stopBar = new THREE.Mesh(boxGeo(V(sx - 0.16, 0.145, -2.8), V(sx + 0.16, 0.155, 2.8), 0, true), stripeMat);
+    g.add(stopBar);
+  }
+  for (let rx = -14; rx <= 14; rx += 2.2) {
+    if (Math.abs(rx) < 3.2) continue;
+    const dash = new THREE.Mesh(boxGeo(V(rx - 0.55, 0.145, -0.08), V(rx + 0.55, 0.155, 0.08), 0, true), gateYellow);
+    g.add(dash);
+  }
   const ballast = new THREE.Mesh(boxGeo(V(-1.35, 0, zStart), V(1.35, 0.12, zEnd), 1, false), ballastMat);
   ballast.receiveShadow = true;
-  g.add(ground, ballast);
+  g.add(verge, crossRoad, levelDeck, ballast);
 
-  // Wooden sleepers every 0.72m
+  // Wooden sleepers every 0.72m outside level-crossing slab
   for (let sz = zStart + 0.5; sz <= zEnd - 0.5; sz += 0.72) {
     const sl = new THREE.Mesh(boxGeo(V(-1.05, 0.11, sz - 0.12), V(1.05, 0.18, sz + 0.12), 0, true), sleeperMat);
     sl.castShadow = sl.receiveShadow = true;
@@ -1006,42 +1121,73 @@ export function createRailroadCrossingKit(opts: RailroadCrossingKitOpts): THREE.
     g.add(rail);
   }
 
-  // Crossing barrier gate post on right bank (x = +1.75, z = -3.8) + striped boom arm angled cleanly
-  const gateBase = new THREE.Mesh(boxGeo(V(1.62, 0, -4.0), V(2.02, 1.08, -3.6), 0, true), gateYellow);
-  gateBase.castShadow = gateBase.receiveShadow = true;
-  g.add(gateBase);
-
-  const armGroup = new THREE.Group();
-  armGroup.position.set(1.75, 0.96, -3.8);
-  for (let i = 0; i < 6; i++) {
-    const seg = new THREE.Mesh(
-      boxGeo(V(-i * 0.44 - 0.44, -0.04, -0.03), V(-i * 0.44, 0.04, 0.03), 0, true),
-      i % 2 === 0 ? gateYellow : gateDark,
-    );
-    seg.castShadow = true;
-    armGroup.add(seg);
+  // Trackside safety guardrails & tall overhead catenary traction masts receding along tracks
+  for (const sx of [-1.62, 1.62]) {
+    for (const segZ of [[-24, -3.5], [3.5, 16]] as const) {
+      const topRail = new THREE.Mesh(boxGeo(V(sx - 0.03, 0.85, segZ[0]), V(sx + 0.03, 0.91, segZ[1]), 0, true), gateYellow);
+      g.add(topRail);
+      for (let pz = segZ[0]; pz <= segZ[1]; pz += 3.2) {
+        const gp = new THREE.Mesh(boxGeo(V(sx - 0.04, 0, pz - 0.04), V(sx + 0.04, 0.95, pz + 0.04), 0, true), gateDark);
+        gp.castShadow = true;
+        g.add(gp);
+      }
+    }
   }
-  armGroup.rotation.z = -0.45; // Partially raised warning angle framing overhead diagonal!
-  g.add(armGroup);
+  const catZ = [-8, -26, -46, -66];
+  catZ.forEach((cz, idx) => {
+    for (const sx of [-1.85, 1.85]) {
+      const pole = new THREE.Mesh(boxGeo(V(sx - 0.08, 0, cz - 0.08), V(sx + 0.08, 4.9, cz + 0.08), 0, true), steelMat);
+      pole.castShadow = true;
+      g.add(pole);
+    }
+    const crossBeam = new THREE.Mesh(boxGeo(V(-1.95, 4.75, cz - 0.06), V(1.95, 4.88, cz + 0.06), 0, true), steelMat);
+    g.add(crossBeam);
+    if (idx < catZ.length - 1) {
+      createCatenaryCable(g, [0, 4.68, cz], [0, 4.68, catZ[idx + 1]], { sag: 0.22, radius: 0.015, color: "#1c1f24" });
+    }
+  });
 
-  // Red signal mast & matte weathered crossbuck plaque
+  // Dual crossing barrier gate pedestals & striped arms placed cleanly on roadway corners (x = +-2.4, z = +-2.9)
+  const gateCorners = [
+    { x: 2.35, z: 2.75, dir: -1, angle: -0.38 },
+    { x: -2.35, z: -2.75, dir: 1, angle: 0.42 },
+  ];
+  for (const gc of gateCorners) {
+    const gateBase = new THREE.Mesh(boxGeo(V(gc.x - 0.2, 0, gc.z - 0.2), V(gc.x + 0.2, 1.08, gc.z + 0.2), 0, true), gateYellow);
+    gateBase.castShadow = gateBase.receiveShadow = true;
+    const armGroup = new THREE.Group();
+    armGroup.position.set(gc.x, 0.96, gc.z);
+    for (let i = 0; i < 6; i++) {
+      const seg = new THREE.Mesh(
+        boxGeo(V(gc.dir * (i * 0.44 + 0.44), -0.04, -0.03), V(gc.dir * (i * 0.44), 0.04, 0.03), 0, true),
+        i % 2 === 0 ? gateYellow : gateDark,
+      );
+      seg.castShadow = true;
+      armGroup.add(seg);
+    }
+    armGroup.rotation.z = gc.angle;
+    g.add(gateBase, armGroup);
+  }
+
+  // Red signal mast & matte weathered crossbuck plaque facing road edge cleanly at (-2.45, 0, -3.5)
   const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 3.1, 8), gateDark);
-  mast.position.set(-1.72, 1.55, -5.2);
+  mast.position.set(-2.45, 1.55, -3.5);
   mast.castShadow = true;
-  const beaconBox = new THREE.Mesh(boxGeo(V(-2.0, 2.45, -5.26), V(-1.44, 2.75, -5.14), 0, true), gateDark);
+  const beaconBox = new THREE.Mesh(boxGeo(V(-2.73, 2.45, -3.56), V(-2.17, 2.75, -3.44), 0, true), gateDark);
   const beaconL = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color("#e83d2c").multiplyScalar(1.35) }));
-  beaconL.position.set(-1.86, 2.6, -5.12);
+  beaconL.position.set(-2.59, 2.6, -3.42);
   beaconL.layers.set(NOINK);
   const signTex = signBoardTex(`rr_sg_${key}`, [signText], { w: 400, h: 120, bg: "#b0a388", accentBg: "#8a3228", fontSize: 42, weathered: true });
   const crossbuck = new THREE.Mesh(
     new THREE.PlaneGeometry(1.15, 0.34),
     makePBRMat({ key: `rr_cb_${key}`, color: "#e6dfd1", map: signTex, roughness: 0.9, metalness: 0.0 }),
   );
-  crossbuck.position.set(-1.72, 2.15, -5.13);
+  crossbuck.position.set(-2.45, 2.15, -3.42);
   crossbuck.layers.set(NOINK);
   g.add(mast, beaconBox, beaconL, crossbuck);
 
-  // Small railway crossing guard hut set back cleanly outside rail clearance
+  // Railway PJL guard booth strictly respecting >= 5.2m track setback (guardHouseX >= 5.8m, never hugging steel rails)
+  const safeHutX = Math.max(5.8, guardHouseX);
   const hutWall = makePBRMat({
     key: `rr_hw_${key}`,
     color: "#c2ab7e",
@@ -1054,10 +1200,10 @@ export function createRailroadCrossingKit(opts: RailroadCrossingKitOpts): THREE.
     triplet: assets.pbr.clay_roof_tiles_02 ? repPBR(assets.pbr.clay_roof_tiles_02, 1.5, 1.5) : null,
     roughness: 0.8,
   });
-  const hut = new THREE.Mesh(boxGeo(V(guardHouseX, 0, -9.2), V(guardHouseX + 2.2, 2.45, -6.8), 0, true), hutWall);
+  const hut = new THREE.Mesh(boxGeo(V(safeHutX, 0, -6.2), V(safeHutX + 2.2, 2.45, -3.9), 0, true), hutWall);
   const roof = new THREE.Mesh(new THREE.ConeGeometry(1.9, 0.95, 4), hutRoof);
   roof.rotation.y = Math.PI / 4;
-  roof.position.set(guardHouseX + 1.1, 2.92, -8.0);
+  roof.position.set(safeHutX + 1.1, 2.92, -5.05);
   hut.castShadow = hut.receiveShadow = roof.castShadow = true;
   g.add(hut, roof);
   return g;
@@ -1188,18 +1334,39 @@ export function createCampClearingKit(opts: CampClearingKitOpts): { group: THREE
   tentG.rotation.y = tentRotY;
   g.add(tentG);
 
-  // Subtle wooded mountain berm silhouettes along back perimeter so horizon never reads bare
-  const ridgeMat = makePBRMat({ key: `cmp_rg_${key}`, color: "#263329", roughness: 0.95 });
-  for (const h of [
-    { x: -6.5, z: -15.5, r: 4.5, y: 1.8 },
-    { x: 0.0, z: -16.8, r: 5.8, y: 2.2 },
-    { x: 7.0, z: -15.2, r: 4.6, y: 1.9 },
-  ]) {
-    const mound = new THREE.Mesh(new THREE.SphereGeometry(h.r, 12, 8), ridgeMat);
-    mound.scale.set(1.3, h.y / h.r, 0.7);
-    mound.position.set(h.x, 0, h.z);
-    g.add(mound);
+  // Ground + 220m deep forest valley horizon enclosure so starry sky never meets empty ground edge
+  g.add(
+    createHorizonEnvironment({
+      key: `hz_cmp_${key}`,
+      biome: "forest_valley",
+      assets,
+      innerClearR: 9.5,
+      corridorHalfW: 2.2,
+      foliageColor: "#263a29",
+      ridgeColor: "#1b2720",
+      groundColor: "#313b27",
+    }),
+  );
+
+  // Lived-in camp props: firewood stack, stainless camp kettle by embers, hiking pack by tent
+  const packMat = makePBRMat({ key: `cmp_pk_${key}`, color: "#3d5e7a", roughness: 0.84 });
+  const steelKettleMat = makePBRMat({ key: `cmp_kt_${key}`, color: "#b8c0c8", roughness: 0.35, metalness: 0.78 });
+  const pack = new THREE.Mesh(boxGeo(V(-0.3, 0, 1.45), V(0.18, 0.56, 1.78), 0, true), packMat);
+  pack.position.set(...tentPos);
+  pack.rotation.y = tentRotY;
+  pack.castShadow = true;
+  const kettle = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.18, 10), steelKettleMat);
+  kettle.position.set(fx - 0.16, 0.24, fz + 0.12);
+  kettle.castShadow = true;
+  for (let i = 0; i < 4; i++) {
+    const fw = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.065, 0.58, 7), woodMat);
+    fw.rotation.z = Math.PI / 2;
+    fw.rotation.y = 0.25;
+    fw.position.set(fx - 1.45, 0.06 + (i >= 2 ? 0.1 : 0), fz + 1.45 + (i % 2) * 0.13);
+    fw.castShadow = true;
+    g.add(fw);
   }
+  g.add(pack, kettle);
 
   return { group: g, fireLight };
 }
@@ -1289,21 +1456,63 @@ export function createRooftopTerraceKit(opts: RooftopTerraceKitOpts): THREE.Grou
   signMesh.position.set(xMax - 1.05, 1.58, zMin + 2.12);
   g.add(bulkhead, planter, signMesh);
 
-  // Surrounding urban skyline rooftops below horizon
-  const skyColors = ["#6e7782", "#7a6f69", "#5c6773", "#847c72"];
-  const blocks = [
-    { x: -10.5, z: -15, w: 4.5, d: 5.5, h: 6.5 },
-    { x: -6.8, z: -20, w: 5.2, d: 6.0, h: 8.2 },
-    { x: 0.4, z: -22, w: 6.8, d: 6.5, h: 7.4 },
-    { x: 7.5, z: -18, w: 5.0, d: 5.5, h: 6.8 },
-    { x: 10.8, z: -12, w: 4.4, d: 4.8, h: 5.2 },
-    { x: -9.5, z: -6, w: 4.0, d: 4.5, h: 4.5 },
-  ];
-  blocks.forEach((b, idx) => {
-    const m = makePBRMat({ key: `rt_sky_${key}_${idx}`, color: skyColors[idx % skyColors.length], roughness: 0.88 });
-    const mesh = new THREE.Mesh(boxGeo(V(b.x - b.w * 0.5, -8.5, b.z - b.d * 0.5), V(b.x + b.w * 0.5, -8.5 + b.h, b.z + b.d * 0.5), 0, true), m);
-    mesh.receiveShadow = mesh.castShadow = true;
-    g.add(mesh);
+  // Grounded building shaft down into urban street floor + dense 220m 360-degree metropolis below
+  const shaft = new THREE.Mesh(boxGeo(V(xMin + 0.06, -9.2, zMin + 0.06), V(xMax - 0.06, -2.2, zMax - 0.06), 0, false), slabMat);
+  shaft.receiveShadow = shaft.castShadow = true;
+  g.add(
+    shaft,
+    createHorizonEnvironment({
+      key: `hz_rt_${key}`,
+      biome: "urban_district",
+      assets,
+      baseY: -9.0,
+      innerClearR: 9.0,
+      outerRadius: 220,
+      groundColor: "#3a4046",
+      ridgeColor: "#46505c",
+      warmCityLights: true,
+    }),
+  );
+
+  // Lived-in rooftop accessories: outdoor AC condenser unit, vent duct, cafe bistro table + stools & warm bulb string-lights
+  const acMat = makePBRMat({ key: `rt_ac_${key}`, color: "#c2beb4", roughness: 0.65, metalness: 0.25 });
+  const fanMat = makePBRMat({ key: `rt_fn_${key}`, color: "#25292e", roughness: 0.6 });
+  const acUnit = new THREE.Mesh(boxGeo(V(xMax - 1.55, 0, zMin + 2.12), V(xMax - 0.65, 0.64, zMin + 2.48), 0, true), acMat);
+  const acFan = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 12), fanMat);
+  acFan.rotation.x = Math.PI / 2;
+  acFan.position.set(xMax - 1.1, 0.34, zMin + 2.48);
+  acUnit.castShadow = true;
+  const ventPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.35, 10), steelMat);
+  ventPipe.position.set(xMax - 0.55, 0.68, zMin + 3.25);
+  ventPipe.castShadow = true;
+  const cafeWood = makePBRMat({ key: `rt_cw_${key}`, color: "#754f34", roughness: 0.8 });
+  const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.05, 12), cafeWood);
+  tableTop.position.set(1.05, 0.72, -1.55);
+  const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.72, 8), steelMat);
+  tableLeg.position.set(1.05, 0.36, -1.55);
+  tableTop.castShadow = tableTop.receiveShadow = true;
+  const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.045, 0.12, 8), acMat);
+  mug.position.set(1.08, 0.8, -1.52);
+  g.add(acUnit, acFan, ventPipe, tableTop, tableLeg, mug);
+
+  for (const stPos of [
+    [0.45, -1.55],
+    [1.65, -1.55],
+  ] as const) {
+    const stoolTop = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.04, 10), cafeWood);
+    stoolTop.position.set(stPos[0], 0.46, stPos[1]);
+    const stoolLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.46, 6), steelMat);
+    stoolLeg.position.set(stPos[0], 0.23, stPos[1]);
+    stoolTop.castShadow = true;
+    g.add(stoolTop, stoolLeg);
+  }
+
+  createCatenaryCable(g, [xMin + 0.95, 2.35, zMin + 1.35], [xMax - 1.0, 2.15, zMin + 2.1], {
+    sag: 0.38,
+    radius: 0.012,
+    bulbs: 6,
+    bulbColor: "#ffe096",
+    bulbIntensity: 1.5,
   });
 
   return g;

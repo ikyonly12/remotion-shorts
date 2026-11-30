@@ -59,10 +59,12 @@ export function createSkyRig(root: THREE.Object3D, opts: { shadowRange?: number;
       uSunGlowStr: { value: 0.0 },
       uHorizonWarm: { value: 0.0 },
       uStars: { value: 0.0 },
+      uBelowHorizonFade: { value: 0.0 },
+      uGroundHazeCol: { value: new THREE.Color("#2a323a") },
     },
     vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `uniform vec3 c0, c1, c2, c3, c4, uSunDir, uSunGlowCol; uniform vec4 e;
-      uniform float uSunGlowStr, uHorizonWarm, uStars; varying vec3 vP;
+    fragmentShader: `uniform vec3 c0, c1, c2, c3, c4, uSunDir, uSunGlowCol, uGroundHazeCol; uniform vec4 e;
+      uniform float uSunGlowStr, uHorizonWarm, uStars, uBelowHorizonFade; varying vec3 vP;
       float _skyHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
       float _skyNoise(vec2 p){
         vec2 i = floor(p), f = fract(p), u = f*f*(3.0-2.0*f);
@@ -87,6 +89,9 @@ export function createSkyRig(root: THREE.Object3D, opts: { shadowRange?: number;
           vec2 sg = floor(vec2(atan(d.z, d.x), el) * 140.0);
           float st = step(0.9965, _skyHash(sg)) * smoothstep(0.10, 0.35, el) * (1.0 - smoothstep(0.45, 0.72, n));
           c += vec3(0.85, 0.90, 1.0) * st * uStars;
+        }
+        if (uBelowHorizonFade > 0.5) {
+          c = mix(uGroundHazeCol, c, smoothstep(-0.07, 0.015, el));
         }
         gl_FragColor = vec4(c, 1.0);
       }`,
@@ -127,7 +132,7 @@ export function createSkyRig(root: THREE.Object3D, opts: { shadowRange?: number;
         new THREE.MeshBasicMaterial({ map: cloudMaps.day[i % 4], color: new THREE.Color(1.1, 1.1, 1.1), transparent: true, depthWrite: false, fog: false }),
       );
       const w = 165 + (i % 4) * 35;
-      m.position.set(Math.cos(a) * d, 78 + (i % 4) * 32, Math.sin(a) * d);
+      m.position.set(Math.cos(a) * d, 92 + (i % 4) * 34, Math.sin(a) * d);
       m.scale.set(w, w * 0.5, 1);
       m.layers.set(NOINK);
       clouds.push(m);
@@ -161,6 +166,7 @@ export function applyShotLighting(
   rig.skyMat.uniforms.uSunGlowStr.value = 0.0;
   rig.skyMat.uniforms.uHorizonWarm.value = 0.0;
   rig.skyMat.uniforms.uStars.value = 0.0;
+  rig.skyMat.uniforms.uBelowHorizonFade.value = 0.0;
 
   TONE.uLitCol.value.set(...L.lit);
   TONE.uShadeCol.value.set(...L.shade);
@@ -310,6 +316,8 @@ export function applyPBRShotLighting(
   rig.skyMat.uniforms.uSunGlowStr.value = prof.scatter.sunGlowStr;
   rig.skyMat.uniforms.uHorizonWarm.value = prof.scatter.horizonWarm;
   rig.skyMat.uniforms.uStars.value = prof.scatter.stars;
+  rig.skyMat.uniforms.uBelowHorizonFade.value = 1.0;
+  (rig.skyMat.uniforms.uGroundHazeCol.value as THREE.Color).set(fogColor).multiplyScalar(0.72);
 
   // Tinted clouds matching sky profile (including moody dark clouds in night_rain)
   const cloudKey: LightKey = light === "golden" || light === "day" ? "day" : light;

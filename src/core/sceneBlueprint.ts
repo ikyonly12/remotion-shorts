@@ -3,12 +3,25 @@
 import { Cam, V3 } from "./camera";
 import { LightKey } from "./lights";
 import { PBR_PROFILES, PbrProfileId, PbrQualityProfile } from "./qualityProfile";
-import { PlacedPropSpec, SurfaceZone, extractHeroVisibilityTargets, validateAndSnapProps } from "./propContract";
+import {
+  HazardCorridor,
+  PlacedPropSpec,
+  SurfaceZone,
+  extractHeroVisibilityTargets,
+  isPointInCameraFrustum,
+  validateAndSnapProps,
+} from "./propContract";
 
 export type TimeOfDay = "dawn" | "morning" | "midday" | "golden" | "dusk" | "night";
 export type WeatherKind = "clear" | "mist" | "overcast" | "rain" | "storm" | "breeze";
 export type NarrativeTone = "hopeful" | "melancholy" | "tense" | "warm" | "mystery" | "cozy";
-export type ParticleKind = "sunlit_dust" | "ground_mist" | "rain_streaks" | "steam" | "embers" | "fireflies";
+export type ParticleKind = "sunlit_dust" | "ground_mist" | "rain_streaks" | "rain_splashes" | "steam" | "embers" | "fireflies";
+
+export interface HorizonRequirement {
+  biome: "forest_valley" | "urban_district" | "suburban_rail" | "coastal_bay" | "indoor_enclosed";
+  /** Minimum rendered surrounding ground/environment radius in meters (>= 140m for any non-enclosed exterior). */
+  terrainRadiusM: number;
+}
 
 export interface MaterialSwatch {
   id: string;
@@ -21,12 +34,15 @@ export interface MaterialSwatch {
 export interface LocationBible {
   id: string;
   name: string;
+  horizon: HorizonRequirement;
   surfaces: SurfaceZone[];
   heroProps: PlacedPropSpec[];
   ambientProps: PlacedPropSpec[];
   baseMaterialPalette: MaterialSwatch[];
   /** Physical occlusion / boundary / overhang risks explicit to this location. */
   hazardWatchlist: string[];
+  /** Real-world safety exclusion corridors (e.g., active rail track setback). */
+  hazardCorridors?: HazardCorridor[];
 }
 
 export interface MoodParticleSpec {
@@ -74,6 +90,8 @@ export interface StoryBeat {
   camera: Cam;
   /** Optional explicit subtitle/voice cue summary for breakdown traceability. */
   beatIntent?: string;
+  /** Prop IDs mentioned/cued by narration/caption that MUST be visible inside this shot's frustum. */
+  requiredInFrameProps?: string[];
 }
 
 export interface StoryBreakdown {
@@ -217,54 +235,66 @@ export function synthesizeMoodRecipe(input: MoodInput): MoodRecipe {
     prof.scatter.wetness = input.weather === "rain" ? 0.25 : 0.0;
   }
 
-  // 3. Weather modulation & particle emission
+  // 3. Weather modulation & rich layered particle emission
   if (input.weather === "mist") {
     prof.fog.type = "exp2";
-    prof.fog.density = Math.min(prof.fog.density, 0.017);
+    prof.fog.density = Math.min(prof.fog.density, 0.0155);
     particles.push({
       kind: "ground_mist",
-      count: 26,
-      color: input.timeOfDay === "dawn" ? "#e3ebec" : "#cfdbe0",
-      opacity: 0.16,
-      size: 2.2,
-      speed: 0.14,
-      minY: 0.06,
-      maxY: 0.48,
+      count: 34,
+      color: input.timeOfDay === "dawn" ? "#ebe5dc" : "#cfdbe0",
+      opacity: 0.24,
+      size: 2.8,
+      speed: 0.16,
+      minY: 0.08,
+      maxY: 0.72,
     });
     particles.push({
       kind: "sunlit_dust",
-      count: 64,
-      color: "#ffe4b5",
-      opacity: 0.42,
-      size: 0.055,
-      speed: 0.22,
-      minY: 0.5,
-      maxY: 3.4,
+      count: 110,
+      color: "#ffe4ad",
+      opacity: 0.62,
+      size: 0.085,
+      speed: 0.26,
+      minY: 0.4,
+      maxY: 3.6,
     });
   } else if (input.weather === "rain" || input.weather === "storm") {
-    prof.scatter.wetness = input.weather === "storm" ? 0.88 : 0.72;
+    prof.scatter.wetness = input.weather === "storm" ? 0.9 : 0.75;
     prof.sky.cloudOpacity = 0.86;
     particles.push({
       kind: "rain_streaks",
-      count: input.weather === "storm" ? 130 : 88,
-      color: "#c8dcf2",
-      opacity: input.indoor ? 0.28 : 0.44,
-      size: 0.014,
-      speed: input.weather === "storm" ? 11.5 : 8.5,
-      minY: 0.2,
-      maxY: 7.5,
+      count: input.weather === "storm" ? 180 : 120,
+      color: "#d4e6fa",
+      opacity: input.indoor ? 0.48 : 0.56,
+      size: 0.018,
+      speed: input.weather === "storm" ? 12.0 : 9.0,
+      minY: 0.15,
+      maxY: 8.0,
     });
+    if (!input.indoor) {
+      particles.push({
+        kind: "rain_splashes",
+        count: input.weather === "storm" ? 65 : 40,
+        color: "#c8dff5",
+        opacity: 0.48,
+        size: 0.18,
+        speed: 3.2,
+        minY: 0.02,
+        maxY: 0.18,
+      });
+    }
   } else if (input.weather === "breeze" || input.weather === "clear") {
     if (input.timeOfDay !== "night") {
       particles.push({
         kind: "sunlit_dust",
-        count: 55,
-        color: input.timeOfDay === "golden" || input.timeOfDay === "dawn" ? "#ffe3ad" : "#fff6e5",
-        opacity: 0.36,
-        size: 0.05,
-        speed: input.weather === "breeze" ? 0.38 : 0.18,
+        count: 95,
+        color: input.timeOfDay === "golden" || input.timeOfDay === "dawn" ? "#ffe0a3" : "#fff6e5",
+        opacity: 0.54,
+        size: 0.075,
+        speed: input.weather === "breeze" ? 0.42 : 0.22,
         minY: 0.4,
-        maxY: 3.6,
+        maxY: 3.8,
       });
     }
   }
@@ -272,36 +302,36 @@ export function synthesizeMoodRecipe(input: MoodInput): MoodRecipe {
   if (input.hasWarmSource && input.timeOfDay === "night") {
     particles.push({
       kind: "embers",
-      count: 34,
-      color: "#ff9a3d",
-      opacity: 0.72,
-      size: 0.045,
-      speed: 0.85,
+      count: 52,
+      color: "#ff9436",
+      opacity: 0.86,
+      size: 0.068,
+      speed: 0.92,
       minY: 0.15,
-      maxY: 2.6,
+      maxY: 3.0,
     });
     particles.push({
       kind: "fireflies",
-      count: 26,
-      color: "#c9ff70",
-      opacity: 0.65,
-      size: 0.06,
-      speed: 0.45,
-      minY: 0.4,
-      maxY: 2.3,
+      count: 42,
+      color: "#c8ff68",
+      opacity: 0.78,
+      size: 0.09,
+      speed: 0.48,
+      minY: 0.35,
+      maxY: 2.6,
     });
   }
 
   if (input.hasSteamCue) {
     particles.push({
       kind: "steam",
-      count: 22,
-      color: "#f2efe9",
-      opacity: 0.26,
-      size: 0.42,
-      speed: 0.55,
-      minY: 0.9,
-      maxY: 2.5,
+      count: 34,
+      color: "#f7f3eb",
+      opacity: 0.48,
+      size: 0.62,
+      speed: 0.62,
+      minY: 0.95,
+      maxY: 2.8,
     });
   }
 
@@ -392,6 +422,13 @@ export function validateStoryBreakdown(breakdown: StoryBreakdown): BreakdownAudi
     if (!loc.surfaces.length) violations.push(`[LOCATION:${loc.id}] Missing SurfaceZone list`);
     if (!loc.baseMaterialPalette.length) violations.push(`[LOCATION:${loc.id}] Missing baseMaterialPalette`);
     if (!loc.hazardWatchlist.length) violations.push(`[LOCATION:${loc.id}] Missing hazardWatchlist notes`);
+    if (!loc.horizon) {
+      violations.push(`[HORIZON_GROUNDING] Location '${loc.id}' missing horizon requirement`);
+    } else if (loc.horizon.biome !== "indoor_enclosed" && loc.horizon.terrainRadiusM < 140) {
+      violations.push(
+        `[HORIZON_GROUNDING] Exterior '${loc.id}' terrainRadiusM=${loc.horizon.terrainRadiusM}m (< 140m minimum to prevent floating-island horizon cut)`,
+      );
+    }
   }
 
   for (let i = 0; i < breakdown.beats.length; i++) {
@@ -404,11 +441,31 @@ export function validateStoryBreakdown(breakdown: StoryBreakdown): BreakdownAudi
 
     synthesizedMoods[beat.id] = synthesizeMoodRecipe(beat.mood);
     const allProps = [...loc.heroProps, ...loc.ambientProps];
-    const contract = validateAndSnapProps(loc.surfaces, allProps, { camSpec: beat.camera });
+    const contract = validateAndSnapProps(loc.surfaces, allProps, {
+      camSpec: beat.camera,
+      hazardCorridors: loc.hazardCorridors,
+    });
     for (const v of contract.violations) {
       violations.push(`[BEAT:${beat.id} @ ${loc.id}] ${v}`);
     }
     heroTargetsByBeat[beat.id] = extractHeroVisibilityTargets(loc.heroProps);
+
+    // Enforce Script-to-Visual match: cues named in beat MUST be visible inside the camera frustum
+    if (beat.requiredInFrameProps?.length) {
+      for (const reqId of beat.requiredInFrameProps) {
+        const targetProp = allProps.find((p) => p.id === reqId);
+        if (!targetProp) {
+          violations.push(`[SCRIPT_VISUAL_MATCH] Beat ${beat.id} requires prop '${reqId}', not defined in '${loc.id}'`);
+        } else {
+          const py = (targetProp.y ?? 0) + (targetProp.height ?? 1.2) * 0.5;
+          if (!isPointInCameraFrustum([targetProp.x, py, targetProp.z], beat.camera, 9 / 16, 0.96)) {
+            violations.push(
+              `[SCRIPT_VISUAL_MATCH] Beat ${beat.id} misses scripted anchor '${reqId}' at (${targetProp.x.toFixed(1)}, ${py.toFixed(1)}, ${targetProp.z.toFixed(1)}) inside active camera frustum`,
+            );
+          }
+        }
+      }
+    }
 
     // Prevent stagnant duplicate camera angles within the same location across consecutive beats
     if (i > 0) {

@@ -85,30 +85,69 @@ export function createDustMotes(
   return { group, update };
 }
 
-/** Creates 3D diagonal weather streaks (rain/ash) with automatic near-camera culling to prevent oversized streaks in lens. */
+const makeStreakTex = () => {
+  const cv = document.createElement("canvas");
+  cv.width = 16;
+  cv.height = 64;
+  const g = cv.getContext("2d")!;
+  const gr = g.createLinearGradient(0, 0, 0, 64);
+  gr.addColorStop(0, "rgba(255,255,255,0)");
+  gr.addColorStop(0.35, "rgba(255,255,255,0.45)");
+  gr.addColorStop(0.75, "rgba(255,255,255,0.95)");
+  gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr;
+  g.fillRect(4, 0, 8, 64);
+  return new THREE.CanvasTexture(cv);
+};
+
+const makeSplashRingTex = () => {
+  const cv = document.createElement("canvas");
+  cv.width = 64;
+  cv.height = 64;
+  const g = cv.getContext("2d")!;
+  const gr = g.createRadialGradient(32, 32, 12, 32, 32, 30);
+  gr.addColorStop(0, "rgba(255,255,255,0)");
+  gr.addColorStop(0.6, "rgba(255,255,255,0.22)");
+  gr.addColorStop(0.82, "rgba(255,255,255,0.75)");
+  gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(cv);
+};
+
+/** Creates 3D diagonal tapered weather streaks (rain/ash) with automatic near-camera culling. */
 export function createWeatherStreaks(
   parent: THREE.Object3D,
   count: number,
   bounds: { x: [number, number]; yMax?: number; z: [number, number] },
   opts: { color?: string; opacity?: number; width?: number; length?: number; tiltZ?: number; minCamDist?: number } = {},
 ): DustHandle {
-  const { color = "#c2dbf5", opacity = 0.34, width = 0.0045, length = 0.38, tiltZ = 0.14, minCamDist = 2.0 } = opts;
-  const yMax = bounds.yMax ?? 6.4;
+  const { color = "#cfe2f7", opacity = 0.48, width = 0.012, length = 0.46, tiltZ = 0.14, minCamDist = 2.0 } = opts;
+  const yMax = bounds.yMax ?? 6.8;
   const group = new THREE.Group();
-  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
-  const geo = new THREE.BoxGeometry(width, length, width);
+  const streakTex = makeStreakTex();
+  const mat = new THREE.MeshBasicMaterial({
+    map: streakTex,
+    color,
+    transparent: true,
+    opacity,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const geo = new THREE.PlaneGeometry(Math.max(0.018, width * 2.2), length);
   const items: { m: THREE.Mesh; bx: number; bz: number; spd: number; ph: number }[] = [];
 
   for (let i = 0; i < count; i++) {
     const m = new THREE.Mesh(geo, mat);
     m.rotation.z = tiltZ;
+    m.rotation.y = ((i % 3) - 1) * 0.45;
     m.layers.set(NOINK);
-    const u = ((i * 73) % 100) / 100;
-    const v = ((i * 37) % 100) / 100;
+    const u = rndDet(i, 1, 211);
+    const v = rndDet(i, 2, 211);
     const bx = bounds.x[0] + (bounds.x[1] - bounds.x[0]) * u;
     const bz = bounds.z[0] + (bounds.z[1] - bounds.z[0]) * v;
     group.add(m);
-    items.push({ m, bx, bz, spd: 8.5 + (i % 5) * 1.3, ph: (i * 0.27) % 1 });
+    items.push({ m, bx, bz, spd: 9.0 + (i % 5) * 1.4, ph: rndDet(i, 3, 211) });
   }
   parent.add(group);
 
@@ -306,9 +345,46 @@ export function createMoodAtmosphere(
         group,
         spec.count,
         { x: bounds.x, yMax: ySpan[1], z: bounds.z },
-        { color: spec.color, opacity: spec.opacity, width: spec.size ?? 0.008, length: 0.42, tiltZ: 0.14, minCamDist: Math.max(2.0, minCamDist) },
+        { color: spec.color, opacity: spec.opacity, width: spec.size ?? 0.014, length: 0.48, tiltZ: 0.15, minCamDist: Math.max(2.0, minCamDist) },
       );
       updaters.push(h.update);
+    } else if (spec.kind === "rain_splashes") {
+      const splashTex = makeSplashRingTex();
+      const spGeo = new THREE.PlaneGeometry(1, 1);
+      const splashes: Array<{ m: THREE.Mesh; mat: THREE.MeshBasicMaterial; bx: number; bz: number; ph: number; spd: number; sz: number }> = [];
+      for (let i = 0; i < spec.count; i++) {
+        const mat = new THREE.MeshBasicMaterial({
+          map: splashTex,
+          color: spec.color,
+          transparent: true,
+          opacity: spec.opacity,
+          depthWrite: false,
+        });
+        const m = new THREE.Mesh(spGeo, mat);
+        m.rotation.x = -Math.PI / 2;
+        m.layers.set(NOINK);
+        m.renderOrder = 2;
+        group.add(m);
+        splashes.push({
+          m,
+          mat,
+          bx: bounds.x[0] + (bounds.x[1] - bounds.x[0]) * rndDet(i, 1, 307),
+          bz: bounds.z[0] + (bounds.z[1] - bounds.z[0]) * rndDet(i, 2, 307),
+          ph: rndDet(i, 3, 307),
+          spd: (spec.speed ?? 3.2) * (0.7 + 0.6 * rndDet(i, 4, 307)),
+          sz: (spec.size ?? 0.18) * (0.7 + 0.6 * rndDet(i, 5, 307)),
+        });
+      }
+      updaters.push((t, camPos) => {
+        for (const s of splashes) {
+          const u = (t * s.spd + s.ph) % 1;
+          const sc = s.sz * (0.35 + u * 1.15);
+          s.m.scale.set(sc, sc, 1);
+          s.m.position.set(s.bx, (spec.minY ?? 0.03) + 0.01, s.bz);
+          s.mat.opacity = spec.opacity * (1 - u);
+          cullByDist(s.m, camPos);
+        }
+      });
     } else if (spec.kind === "ground_mist") {
       const puffs: Array<{ sp: THREE.Sprite; bx: number; by: number; bz: number; spd: number; ph: number }> = [];
       for (let i = 0; i < spec.count; i++) {

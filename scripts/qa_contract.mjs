@@ -73,13 +73,15 @@ const badProps = [
   { id: "bench_a", role: "hero", kind: "bench", x: 0.0, z: -2.0, radius: 0.4, height: 1.0, explicitColor: "#8c6d4f" },
   { id: "sign_overlap", role: "hero", kind: "sign", x: 0.02, z: -2.2, radius: 0.25, height: 1.0, explicitColor: "#9c8266" },
   { id: "tiny_umb", role: "ambient", kind: "umbrella", x: -0.6, z: -0.2, radius: 0.2, scaleVsHead: 1.18, explicitColor: "#324c66" },
+  { id: "house_on_rails", role: "ambient", kind: "house", x: 2.6, z: 0.5, radius: 0.8, height: 3.0, explicitColor: "#b89b78" },
 ];
-const badRes = contract.validateAndSnapProps(surfaces, badProps, { camSpec: badCam });
+const corridors = [{ id: "rail", axis: "x", centerCoord: 0, halfWidth: 1.45, structureSetback: 3.8 }];
+const badRes = contract.validateAndSnapProps(surfaces, badProps, { camSpec: badCam, hazardCorridors: corridors });
 const joined = badRes.violations.join("\n");
-for (const gate of ["[COLOR]", "[WATER_CLIP]", "[DECK_OVERHANG]", "[CLEARANCE]", "[SILHOUETTE]", "[SCALE]"]) {
+for (const gate of ["[COLOR]", "[WATER_CLIP]", "[DECK_OVERHANG]", "[CLEARANCE]", "[SILHOUETTE]", "[SCALE]", "[REAL_WORLD_LOGIC]"]) {
   assert.ok(joined.includes(gate), `Expected validator to catch ${gate}, got:\n${joined}`);
 }
-console.log(`[NEGATIVE GATES QA] All 6 contract gates tripped cleanly (${badRes.violations.length} violations).`);
+console.log(`[NEGATIVE GATES QA] All 7 contract & logic gates tripped cleanly (${badRes.violations.length} violations).`);
 
 // 3b. Positive test: `snapOnSurface` moves sign/stall safely inside pier deck & passes with 0 violations
 const deck = surfaces[0];

@@ -73,7 +73,7 @@ for (const beat of cb.CALIBRATION_BEATS) {
   );
 }
 
-// Negative test: verify validateStoryBreakdown flags static duplicate cameras within same location
+// Negative test 1: verify validateStoryBreakdown flags static duplicate cameras within same location
 const dupRes = bp.validateStoryBreakdown({
   title: "Bad Static Duplicate",
   locations: [cb.CALIBRATION_BREAKDOWN.locations[0]],
@@ -85,4 +85,28 @@ const dupRes = bp.validateStoryBreakdown({
 assert.equal(dupRes.valid, false);
 assert.ok(dupRes.violations.some((v) => v.includes("[CAMERA_DIVERSITY]")), "Expected [CAMERA_DIVERSITY] failure");
 
-console.log("[BREAKDOWN QA PASS] LocationBible x MoodRecipe orthogonality, particle synthesis & 5-world breakdown verified.");
+// Negative test 2: verify [HORIZON_GROUNDING] catches floating-island exterior world (< 140m terrain)
+const clipHorizonRes = bp.validateStoryBreakdown({
+  title: "Floating Island Horizon",
+  locations: [{ ...cb.CALIBRATION_BREAKDOWN.locations[0], horizon: { biome: "forest_valley", terrainRadiusM: 26 } }],
+  beats: [cb.CALIBRATION_BEATS[0]],
+});
+assert.equal(clipHorizonRes.valid, false);
+assert.ok(clipHorizonRes.violations.some((v) => v.includes("[HORIZON_GROUNDING]")), "Expected [HORIZON_GROUNDING] failure");
+
+// Negative test 3: verify [SCRIPT_VISUAL_MATCH] catches camera looking away from required script prop
+const missWindowRes = bp.validateStoryBreakdown({
+  title: "Missing Window In Window Beat",
+  locations: [cb.CALIBRATION_BREAKDOWN.locations[1]],
+  beats: [
+    {
+      ...cb.CALIBRATION_BEATS[2],
+      camera: { pos: [0, 1.5, 29.0], look: [-2.5, 1.5, 24.0], fov: 45, roll: 0 },
+      requiredInFrameProps: ["rain_window"],
+    },
+  ],
+});
+assert.equal(missWindowRes.valid, false);
+assert.ok(missWindowRes.violations.some((v) => v.includes("[SCRIPT_VISUAL_MATCH]")), "Expected [SCRIPT_VISUAL_MATCH] failure");
+
+console.log("[BREAKDOWN QA PASS] LocationBible x MoodRecipe, horizon grounding, real-world logic, & script-visual gates verified.");

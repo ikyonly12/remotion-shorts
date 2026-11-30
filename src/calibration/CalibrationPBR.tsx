@@ -58,10 +58,10 @@ const SHOTS: ShotSpec[] = CALIBRATION_BEATS.map((b, i) => ({
 const DOF_STOPS: DofStop[] = [
   { f: 0, cInf: 3.6, focus: () => [0.0, 1.0, -5.0] },
   { f: 60, cInf: 4.8, focus: () => [-0.15, 1.22, -7.0] },
-  { f: 120, cInf: 4.0, focus: () => [0.0, 1.35, 24.5] },
-  { f: 180, cInf: 6.2, focus: () => [1.42, 1.3, 25.45] },
-  { f: 240, cInf: 3.8, focus: () => [0.0, 1.28, 84.5] },
-  { f: 300, cInf: 4.6, focus: () => [-0.95, 1.28, 85.2] },
+  { f: 120, cInf: 3.8, focus: () => [1.35, 1.45, 25.4] },
+  { f: 180, cInf: 6.2, focus: () => [1.58, 1.3, 26.2] },
+  { f: 240, cInf: 3.8, focus: () => [0.0, 1.28, 86.5] },
+  { f: 300, cInf: 4.6, focus: () => [-0.85, 1.28, 90.0] },
   { f: 360, cInf: 3.8, focus: () => [0.1, 1.15, 48.2] },
   { f: 420, cInf: 5.4, focus: () => [1.18, 1.12, 47.25] },
   { f: 480, cInf: 4.6, focus: () => [-0.35, 1.22, 128.9] },
@@ -395,7 +395,7 @@ function createCalibrationWorld(): StoryWorld {
   classCeilingFill.position.set(-0.2, 3.1, 25.0);
   const w2RainAtmo = createMoodAtmosphere(
     w2Group,
-    { x: [3.2, 5.2], y: [0.4, 4.5], z: [22.8, 29.0] },
+    { x: [3.4, 9.6], y: [0.3, 4.6], z: [22.2, 29.0] },
     CALIBRATION_AUDIT.synthesizedMoods[3].particles,
     { minCamDist: 1.5 },
   );
@@ -403,21 +403,21 @@ function createCalibrationWorld(): StoryWorld {
   root.add(w2Group);
 
   // ============================================================================
-  // WORLD C (Shots 5-6): Railroad Track Crossing @ Stormy Dusk (centered at z = 88)
+  // WORLD C (Shots 5-6): Railroad Level Crossing @ Stormy Dusk (centered at z = 88)
   // ============================================================================
   const w3Group = new THREE.Group();
   w3Group.position.set(0, 0, 88);
-  w3Group.add(createRailroadCrossingKit({ key: "w3_rr", assets, signText: "AWAS KERETA", zStart: -26, zEnd: 10 }));
+  w3Group.add(createRailroadCrossingKit({ key: "w3_rr", assets, signText: "AWAS KERETA", zStart: -68, zEnd: 22, guardHouseX: 5.8 }));
   const w3Trees = createOrganicTreeCluster([
     { pos: [-5.4, 0, -11], scale: 1.25, rotY: 0.7, tint: "#3e4f3e" },
     { pos: [-4.8, 0, -18], scale: 1.35, rotY: 2.1, tint: "#485947" },
     { pos: [5.5, 0, -14], scale: 1.3, rotY: 1.4, tint: "#384738" },
   ]);
-  const w3SignalPool = createWarmLightPool(2.2, "#f05a3a", 0.25);
-  w3SignalPool.position.set(-1.72, 0.02, -5.2);
+  const w3SignalPool = createWarmLightPool(2.2, "#f05a3a", 0.34);
+  w3SignalPool.position.set(-2.45, 0.15, -3.5);
   const w3Atmo = createMoodAtmosphere(
     w3Group,
-    { x: [-4.5, 4.5], y: [0.2, 6.5], z: [-10, 8] },
+    { x: [-5.5, 5.5], y: [0.2, 7.2], z: [-12, 10] },
     CALIBRATION_AUDIT.synthesizedMoods[5].particles,
     { minCamDist: 2.0 },
   );
@@ -484,9 +484,9 @@ function createCalibrationWorld(): StoryWorld {
   w5Sign.rotation.y = -0.35;
   const w5Atmo = createMoodAtmosphere(
     w5Group,
-    { x: [-3.2, 3.2], y: [0.4, 3.2], z: [-8.5, 3.0] },
+    { x: [-3.2, 3.2], y: [0.4, 3.4], z: [-8.5, 3.0] },
     CALIBRATION_AUDIT.synthesizedMoods[9].particles,
-    { steamOrigin: [ROOF_STALL_ANCHOR.x + 0.35, 1.35, ROOF_STALL_ANCHOR.z - 131], minCamDist: 1.5 },
+    { steamOrigin: [1.05, 0.92, -1.52], minCamDist: 1.4 },
   );
   w5Group.add(w5Stall, w5Sign);
   poleBlockers.push(w5Stall, w5Sign);
@@ -504,8 +504,8 @@ function createCalibrationWorld(): StoryWorld {
       targets: [[-0.85, HEAD_Y, -6.8], [0.55, HEAD_Y, -7.2], [parkSignLoc.x, 1.25, parkSignLoc.z]],
       actorCards: [[-0.85, 0, -6.8], [0.55, 0, -7.2]],
     },
-    5: { targets: [[-1.78, HEAD_Y, 86.8], [1.48, HEAD_Y, 85.8], [-1.72, 2.15, 82.8]], actorCards: [[-1.78, 0, 86.8], [1.48, 0, 85.8]] },
-    6: { targets: [[-1.78, HEAD_Y, 86.8], [1.48, HEAD_Y, 85.8]], actorCards: [[-1.78, 0, 86.8], [1.48, 0, 85.8]] },
+    5: { targets: [[-1.95, HEAD_Y, 90.2], [1.82, HEAD_Y, 89.8], [-2.45, 2.15, 84.5]], actorCards: [[-1.95, 0.14, 90.2], [1.82, 0.14, 89.8]] },
+    6: { targets: [[-1.95, HEAD_Y, 90.2], [1.82, HEAD_Y, 89.8]], actorCards: [[-1.95, 0.14, 90.2], [1.82, 0.14, 89.8]] },
     7: { targets: [[1.18, HEAD_Y, 47.25], [0.45, 0.35, 48.5], [-1.65, 0.9, 46.6]], actorCards: [[1.18, 0, 47.25]] },
     9: {
       targets: [[-0.85, HEAD_Y, 128.4], [0.55, HEAD_Y, 127.8], [ROOF_SIGN_ANCHOR.x, 1.25, ROOF_SIGN_ANCHOR.z]],
@@ -589,31 +589,31 @@ function createCalibrationWorld(): StoryWorld {
       actors.push({
         key: `w2_tea_${b1}_${shotId}`,
         draw: (p) => bodyFront(p, CHAR_TEACHER, { expr: "smile", mode: "stand", armPose: "point", blink: b1, look: 1, light: lAng, editorial: true }),
-        x: -0.75,
+        x: 0.42,
         y: 0.0,
         z: 23.4,
       });
       actors.push({
         key: `w2_stu_${b2}_${shotId}`,
         draw: (p) => bodyFront(p, CHAR_STUDENT, { expr: shotId === 4 ? "relief_open" : "smile", mode: "stand", blink: b2, look: -1, prop: { kind: "book" }, light: lAng, editorial: true }),
-        x: 1.42,
+        x: 1.58,
         y: 0.0,
-        z: 25.45,
+        z: 26.2,
       });
     } else if (shotId === 5 || shotId === 6) {
       actors.push({
         key: `w3_com_${b1}_${shotId}`,
         draw: (p) => bodyFront(p, CHAR_COMMUTER, { expr: shotId === 6 ? "nervous" : "pained", mode: "stand", blink: b1, look: 1, prop: { kind: "umbrella" }, light: lAng, editorial: true }),
-        x: -1.78,
-        y: 0.0,
-        z: 86.8,
+        x: -1.95,
+        y: 0.14,
+        z: 90.2,
       });
       actors.push({
         key: `w3_grd_${b2}_${shotId}`,
         draw: (p) => bodyFront(p, CHAR_GUARD, { expr: "stern", mode: "stand", blink: b2, look: -1, prop: { kind: "lantern" }, light: lAng, editorial: true }),
-        x: 1.48,
-        y: 0.0,
-        z: 85.8,
+        x: 1.82,
+        y: 0.14,
+        z: 89.8,
       });
     } else if (shotId === 7 || shotId === 8) {
       actors.push({
