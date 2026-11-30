@@ -202,7 +202,7 @@ export function createSunShafts(
   const ctx = cv.getContext("2d")!;
   const img = ctx.createImageData(128, 256);
   for (let y = 0; y < 256; y++) {
-    const v = y / 255;
+    const v = Math.max(0, Math.min(1, y / 255));
     // Fade completely to zero at BOTH top edge and bottom edge
     const envY = Math.sin(Math.PI * Math.pow(v, 0.85));
     for (let x = 0; x < 128; x++) {

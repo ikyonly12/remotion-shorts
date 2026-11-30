@@ -343,6 +343,15 @@ export function createPBRRoomKit(opts: PBRRoomKitOpts): THREE.Group {
 
   const wallArt = createPBRWallPlaque(`art_${key}`, paintingTitle, { w: 0.84, h: 0.56, bg: "#d9cdb5", accentBg: "#426856", fontSize: 40 });
   wallArt.position.set(-1.45, 1.56, z0 + 0.34);
+  // Decorative vertical wall panel trims & compact wall bookcase next to TV (zero flat blank wall)
+  for (const mx of [-2.85, -0.58, 0.55]) {
+    const strip = new THREE.Mesh(boxGeo(V(mx - 0.03, 1.1, z0 + 0.3), V(mx + 0.03, 3.65, z0 + 0.34), 0, true), baseMat);
+    strip.castShadow = true;
+    g.add(strip);
+  }
+  const sideArt = createPBRWallPlaque(`art2_${key}`, ["DOA KELUARGA", "RUMAH DAMAI"], { w: 0.52, h: 0.42, bg: "#cfc2a6", accentBg: "#7d4636", fontSize: 32 });
+  sideArt.position.set(-0.22, 1.62, z0 + 0.34);
+  g.add(sideArt);
 
   // Slender 4-legged teak coffee table + woven runner + terracotta mugs + snack jar + plate
   const tblTop = new THREE.Mesh(boxGeo(V(-0.68, 0.42, z0 + 3.28), V(0.68, 0.47, z0 + 3.98), 0, true), woodMat);
@@ -401,6 +410,24 @@ export function createTimberBridgeDeck(opts: { key: string; assets: LoadedAssets
   const deck = new THREE.Mesh(boxGeo(V(-width / 2, -0.12, -length / 2), V(width / 2, 0.04, length / 2), 1, false), woodMat);
   deck.receiveShadow = true;
   g.add(deck);
+
+  // Transverse 3D cross-plank slats so deck shows rugged plank seams & grain up close
+  const slatCount = Math.floor(length / 0.48);
+  const slatGeo = boxGeo(V(-width / 2 + 0.14, 0.04, -0.19), V(width / 2 - 0.14, 0.062, 0.19), 0, true);
+  const slats = new THREE.InstancedMesh(slatGeo, woodMat, slatCount);
+  slats.receiveShadow = slats.castShadow = true;
+  const sd = new THREE.Object3D();
+  const sc = new THREE.Color();
+  for (let i = 0; i < slatCount; i++) {
+    sd.position.set(0, 0, -length / 2 + 0.25 + i * 0.48);
+    sd.updateMatrix();
+    slats.setMatrixAt(i, sd.matrix);
+    sc.setHSL(0.08, 0.26, 0.45 + ((i * 7) % 5) * 0.04);
+    slats.setColorAt(i, sc);
+  }
+  slats.instanceMatrix.needsUpdate = true;
+  if (slats.instanceColor) slats.instanceColor.needsUpdate = true;
+  g.add(slats);
 
   for (const sx of [-width / 2 + 0.1, width / 2 - 0.1]) {
     const curb = new THREE.Mesh(boxGeo(V(sx - 0.08, 0.04, -length / 2), V(sx + 0.08, 0.14, length / 2), 0, true), woodMat);

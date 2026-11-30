@@ -322,10 +322,10 @@ export const PBR_PROFILES: Record<PbrProfileId, PbrQualityProfile> = {
     grade: {
       params: {
         ky: [0, 0.08, 0.225, 0.52, 0.805, 0.94, 1],
-        sat: [0.95, 1.1, 1.15],
-        tintS: [0.022, -0.008],
-        tintM: [0.008, -0.002],
-        tintH: [-0.012, 0.006],
+        sat: [0.92, 1.06, 1.14],
+        tintS: [0.012, -0.016],
+        tintM: [0.004, -0.005],
+        tintH: [-0.014, 0.008],
         vig: [0.28, 0.36],
       },
       amount: 0.76,
@@ -441,10 +441,10 @@ export const PBR_PROFILES: Record<PbrProfileId, PbrQualityProfile> = {
     },
     fog: {
       type: "exp2",
-      color: "#2b593c",
-      density: 0.052,
+      color: "#28573a",
+      density: 0.042,
       near: 4,
-      far: 26,
+      far: 28,
     },
     sky: {
       c: ["#3b6949", "#2c5439", "#1f422d", "#153221", "#0c2216"],
@@ -455,14 +455,14 @@ export const PBR_PROFILES: Record<PbrProfileId, PbrQualityProfile> = {
     },
     grade: {
       params: {
-        ky: [0, 0.085, 0.25, 0.56, 0.84, 0.96, 1],
-        sat: [0.96, 1.16, 1.16],
+        ky: [0, 0.06, 0.21, 0.56, 0.86, 0.965, 1],
+        sat: [0.98, 1.18, 1.18],
         tintS: [0.008, -0.018],
         tintM: [-0.005, -0.01],
         tintH: [-0.016, 0.004],
         vig: [0.26, 0.38],
       },
-      amount: 0.76,
+      amount: 0.78,
     },
     post: {
       exposure: 1.04,

@@ -212,19 +212,19 @@ function camForShot(shotId: number, f: number): { pos: V3; look: V3; fov: number
         roll: 0,
       };
     case 8:
-      // W4B: Underwater Balanced Macro Tracking (detailed scaled fish + foreground kelp + boulders, zero giant flat ball)
+      // W4B: Underwater Balanced Macro Tracking (clean rocky reef + fry + scaled fish, no lens-blocking blade)
       return {
-        pos: [-1.35 + u * 0.25, -4.42, 43.4 - u * 0.18],
-        look: [0.2, -4.55, 41.2],
-        fov: 46,
+        pos: [-1.45 + u * 0.22, -4.42, 43.65 - u * 0.18],
+        look: [0.28, -4.58, 41.2],
+        fov: 48,
         roll: 0,
       };
     case 9:
       // W5A: Coastal Timber Pier 2-Character Dialogue + harbor boats & pier sign clearly visible
-      return twoShotDialogue({ leftChar: [-0.72, 0.04, 148.6], rightChar: [0.68, 0.04, 148.5], fov: 46, minDist: 3.4, heightOffset: 1.18, t });
+      return twoShotDialogue({ leftChar: [-0.68, 0.04, 148.6], rightChar: [0.68, 0.04, 148.5], fov: 46, minDist: 3.4, heightOffset: 1.18, t });
     default:
-      // W5B: Dramatic Low-Angle Pier & Harbor Reveal (looking upward over dock crates/pail at fisherman + morning sky)
-      return lowRevealShot({ subject: [-0.75, 0.04, 148.6], camOffset: [1.35, 0, 2.75], height: 0.44, fov: 72, rollDeg: -3.5, progress: u });
+      // W5B: Dramatic Low-Angle Pier & Harbor Reveal framing moored boat, harbor water, stall, and sky
+      return lowRevealShot({ subject: [-0.65, 0.04, 148.2], camOffset: [1.55, 0, 3.0], height: 0.44, fov: 70, rollDeg: -3.5, progress: u });
   }
 }
 
@@ -269,7 +269,7 @@ function createCalibrationWorld(): StoryWorld {
 
   const w1Water = createSurfaceWater(3.4, 48, -0.25, { transparent: true, opacity: 0.88 });
   w1Water.mesh.position.set(0, -0.25, -14);
-  const bridge = createTimberBridgeDeck({ key: "w1_br", assets, length: 44, width: 3.1 });
+  const bridge = createTimberBridgeDeck({ key: "w1_br", assets, length: 44, width: 2.55 });
   bridge.position.set(0, 0, -14);
   w1Group.add(w1Water.mesh, bridge);
   w1Group.add(createStreetDrainageChannel({ key: "w1_dr", assets, xCenter: 2.35, width: 0.6, zStart: -36, zEnd: 6, bridgeZs: [-20, -10, -4] }));
@@ -361,8 +361,8 @@ function createCalibrationWorld(): StoryWorld {
     accentBg: "#2e5945",
     fontSize: 48,
   });
-  w1Sign.position.set(1.38, 0.04, -8.4);
-  w1Sign.rotation.y = -0.35;
+  w1Sign.position.set(1.52, 0.04, -8.8);
+  w1Sign.rotation.y = -0.32;
   const w1Warung = createPBRWarungCart({ key: "w1_war", assets, title: "KOPI TUBRUK", subtitle: "TEH HANGAT • PISANG" });
   w1Warung.position.set(-2.35, 0.08, -11.4);
   w1Warung.rotation.y = Math.PI / 2;
@@ -445,10 +445,17 @@ function createCalibrationWorld(): StoryWorld {
   w3PoolA.position.set(-1.1, 0.015, 86.2);
   const w3PoolB = createWarmLightPool(3.2, "#ffcf82", 0.52);
   w3PoolB.position.set(1.1, 0.015, 90.0);
+  // Real PointLights casting warm amber + cool neon reflections onto wet puddle shader
+  const w3GlowA = new THREE.PointLight("#ffbc66", 7.0, 9.5, 1.5);
+  w3GlowA.position.set(-1.3, 2.05, 86.2);
+  const w3GlowB = new THREE.PointLight("#58bae8", 4.5, 8.5, 1.5);
+  w3GlowB.position.set(1.5, 2.25, 83.5);
+  const w3GlowC = new THREE.PointLight("#ffd07d", 6.5, 9.5, 1.5);
+  w3GlowC.position.set(1.3, 2.05, 90.0);
   const w3Motor = createMotorbike({ bodyCol: "#39526b", scale: 0.98 });
   w3Motor.position.set(1.4, 0.02, 85.2);
   w3Motor.rotation.y = -0.35;
-  w3Group.add(w3StallA, w3StallB, w3PoleA.group, w3PoleB.group, w3PoolA, w3PoolB, w3Motor);
+  w3Group.add(w3StallA, w3StallB, w3PoleA.group, w3PoleB.group, w3PoolA, w3PoolB, w3GlowA, w3GlowB, w3GlowC, w3Motor);
   if (w3PoleA.lampPool) { w3PoleA.lampPool.visible = true; }
   if (w3PoleB.lampPool) { w3PoleB.lampPool.visible = true; }
   poleBlockers.push(w3PoleA.group, w3PoleB.group, w3Motor);
@@ -484,19 +491,19 @@ function createCalibrationWorld(): StoryWorld {
   // WORLD 5: Sunny Morning Coastal Waterfront Pier & Boats (z = 130..168)
   // ============================================================================
   const w5Group = new THREE.Group();
-  const harborWater = createSurfaceWater(26, 40, -0.45, { transparent: true, opacity: 0.9 });
+  const harborWater = createSurfaceWater(28, 42, -0.45, { transparent: true, opacity: 0.9 });
   harborWater.mesh.position.set(0, -0.45, 149);
-  const pierDeck = createTimberBridgeDeck({ key: "w5_pier", assets, length: 34, width: 3.8 });
+  const pierDeck = createTimberBridgeDeck({ key: "w5_pier", assets, length: 34, width: 2.35 });
   pierDeck.position.set(0, 0, 148);
   const w5BoatA = createWoodenBoat("w5_btA", "#3f6a82");
-  w5BoatA.position.set(-2.9, -0.35, 144.5);
+  w5BoatA.position.set(-2.3, -0.32, 146.5);
   w5BoatA.rotation.y = 0.25;
   const w5BoatB = createWoodenBoat("w5_btB", "#8c523c");
-  w5BoatB.position.set(3.2, -0.35, 142.0);
+  w5BoatB.position.set(2.35, -0.32, 143.5);
   w5BoatB.rotation.y = -0.32;
   const w5Stall = createMarketStall({ key: "w5_fish_st", assets, canopyCol: "#2e6580", title: "HASIL LAUT SEGAR" });
-  w5Stall.position.set(-2.1, 0.04, 144.2);
-  w5Stall.rotation.y = 0.52;
+  w5Stall.position.set(-1.65, 0.04, 143.8);
+  w5Stall.rotation.y = 0.42;
   const w5Sign = createPBRSignPost("w5_pier_sign", ["DERMAGA TIMUR", "PERAHU NELAYAN"], {
     w: 1.45,
     h: 0.76,
@@ -504,7 +511,7 @@ function createCalibrationWorld(): StoryWorld {
     accentBg: "#254e68",
     fontSize: 48,
   });
-  w5Sign.position.set(1.42, 0.04, 145.6);
+  w5Sign.position.set(1.62, 0.04, 145.4);
   w5Sign.rotation.y = -0.35;
   const w5Clutter = createStreetClutterCluster("w5_cl", assets);
   w5Clutter.position.set(-1.3, 0.04, 150.2);
@@ -537,14 +544,14 @@ function createCalibrationWorld(): StoryWorld {
   root.updateMatrixWorld(true);
 
   const HEAD_Y = 1.54;
-  // Critical sightline targets (CHARACTER HEADS + SIGNAGE TEXT!) checked against both 3D obstacles and character cards
+  // Critical sightline targets (CHARACTER HEADS + FULL SIGNBOARD EDGES L/C/R) checked against obstacles & character cards
   const criticalTargets: Record<number, { targets: V3[]; actorCards: V3[] }> = {
-    1: { targets: [[-0.9, HEAD_Y, -5.6], [1.38, 1.35, -8.4]], actorCards: [[-0.9, 0.04, -5.6], [1.1, 0.04, -6.5]] },
-    2: { targets: [[-0.9, HEAD_Y, -5.6], [0.45, HEAD_Y, -6.4], [1.38, 1.35, -8.4]], actorCards: [[-0.9, 0.04, -5.6], [0.45, 0.04, -6.4]] },
-    5: { targets: [[-0.9, HEAD_Y, 89.2], [1.0, HEAD_Y, 87.2]], actorCards: [[-0.9, 0.02, 89.2], [1.0, 0.02, 87.2]] },
+    1: { targets: [[-0.9, HEAD_Y, -5.6], [0.95, 1.35, -8.8], [1.52, 1.35, -8.8], [2.05, 1.35, -8.8]], actorCards: [[-0.9, 0.04, -5.6], [0.45, 0.04, -6.4]] },
+    2: { targets: [[-0.9, HEAD_Y, -5.6], [0.45, HEAD_Y, -6.4], [0.95, 1.35, -8.8], [1.52, 1.35, -8.8], [2.05, 1.35, -8.8]], actorCards: [[-0.9, 0.04, -5.6], [0.45, 0.04, -6.4]] },
+    5: { targets: [[-0.9, HEAD_Y, 89.2], [0.9, HEAD_Y, 87.2]], actorCards: [[-0.9, 0.02, 89.2], [0.9, 0.02, 87.2]] },
     6: { targets: [[-0.9, HEAD_Y, 89.2]], actorCards: [[-0.9, 0.02, 89.2]] },
-    9: { targets: [[-0.72, HEAD_Y, 148.6], [0.68, HEAD_Y, 148.5], [1.42, 1.35, 145.6]], actorCards: [[-0.72, 0.04, 148.6], [0.68, 0.04, 148.5]] },
-    10: { targets: [[-0.75, HEAD_Y, 148.6], [1.42, 1.35, 145.6]], actorCards: [[-0.75, 0.04, 148.6]] },
+    9: { targets: [[-0.68, HEAD_Y, 148.6], [0.68, HEAD_Y, 148.5], [1.05, 1.35, 145.4], [1.62, 1.35, 145.4], [2.15, 1.35, 145.4]], actorCards: [[-0.68, 0.04, 148.6], [0.68, 0.04, 148.5]] },
+    10: { targets: [[-0.75, HEAD_Y, 148.6], [1.05, 1.35, 145.4], [1.62, 1.35, 145.4]], actorCards: [[-0.75, 0.04, 148.6]] },
   };
 
   const update = (shotId: number, frame: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene, gl?: THREE.WebGLRenderer): V3 => {
@@ -554,9 +561,10 @@ function createCalibrationWorld(): StoryWorld {
     const crit = criticalTargets[shotId];
     if (crit) {
       camSpec.pos = resolveCameraOcclusion(camSpec.pos, camSpec.look, crit.targets, poleBlockers, {
-        stepSide: 0.32,
-        maxTries: 6,
+        stepSide: 0.34,
+        maxTries: 7,
         actorCards: crit.actorCards,
+        actorRadius: 0.58,
       });
     }
 

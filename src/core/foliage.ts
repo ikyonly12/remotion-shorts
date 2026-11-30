@@ -348,8 +348,8 @@ function buildFrondBladeGeo(seed = 5023): THREE.BufferGeometry {
     const pos = g.attributes.position as THREE.BufferAttribute;
     for (let v = 0; v < pos.count; v++) {
       const y = pos.getY(v);
-      const u = y / len;
-      // Taper tip & droop gracefully downward like tropical banana/palm leaf
+      const u = Math.max(0, Math.min(1, y / len));
+      // Taper tip & droop gracefully downward like tropical banana/palm leaf (clamped u prevents NaN)
       const xScale = Math.sin(Math.pow(u, 0.72) * Math.PI) * 1.15 + 0.08;
       const archZ = u * u * (0.48 + rng() * 0.16);
       pos.setX(v, pos.getX(v) * xScale);

@@ -71,7 +71,7 @@ function createSurfaceCeiling(b: UnderwaterBounds): { mesh: THREE.Mesh; uTime: T
 
 /** Tapered curved blade; position.y is normalized 0..1 so the shader can bend the tip. */
 function bladeGeometry(segs = 7): THREE.BufferGeometry {
-  const g = new THREE.PlaneGeometry(0.075, 1, 1, segs);
+  const g = new THREE.PlaneGeometry(0.044, 1, 1, segs);
   g.translate(0, 0.5, 0);
   const p = g.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) {
@@ -85,13 +85,24 @@ function bladeGeometry(segs = 7): THREE.BufferGeometry {
 
 function createSwayingReeds(b: UnderwaterBounds, count: number, uTime: THREE.IUniform<number>): THREE.InstancedMesh {
   const r = rng32(5521);
+  const reedTex = ctex("uw_reed_tex", 32, 128, (ctx) => {
+    const gr = ctx.createLinearGradient(0, 128, 0, 0);
+    gr.addColorStop(0, "#243b16");
+    gr.addColorStop(0.5, "#598532");
+    gr.addColorStop(1, "#8ab84e");
+    ctx.fillStyle = gr;
+    ctx.fillRect(0, 0, 32, 128);
+    ctx.fillStyle = "rgba(180,220,120,0.3)";
+    ctx.fillRect(14, 0, 4, 128);
+  });
   const mat = new THREE.MeshStandardMaterial({
     color: "#ffffff",
+    map: reedTex,
     vertexColors: false,
-    roughness: 0.7,
+    roughness: 0.65,
     side: THREE.DoubleSide,
-    emissive: new THREE.Color("#2f5a22"),
-    emissiveIntensity: 0.35,
+    emissive: new THREE.Color("#294d1e"),
+    emissiveIntensity: 0.25,
   });
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = uTime;
@@ -114,18 +125,19 @@ function createSwayingReeds(b: UnderwaterBounds, count: number, uTime: THREE.IUn
   const d = new THREE.Object3D();
   const c = new THREE.Color();
   for (let i = 0; i < count; i++) {
-    // clustered clumps: pick a clump center then jitter
-    const clump = Math.floor(r() * 9);
+    // clustered clumps pushed toward sides/background (never blocking center-foreground lens path)
+    const clump = Math.floor(r() * 10);
     const cr = rng32(900 + clump);
-    const cx = b.xMin + 0.6 + cr() * (b.xMax - b.xMin - 1.2);
-    const cz = b.zMin + 0.8 + cr() * (b.zMax - b.zMin - 1.6);
-    d.position.set(cx + (r() - 0.5) * 0.7, b.floorY + 0.05, cz + (r() - 0.5) * 0.7);
+    const cx = b.xMin + 0.5 + cr() * (b.xMax - b.xMin - 1.0);
+    let cz = b.zMin + 0.8 + cr() * (b.zMax - b.zMin - 2.6);
+    if (cx < -0.5 && cz > b.zMax - 6.8) cz -= 3.2;
+    d.position.set(cx + (r() - 0.5) * 0.65, b.floorY + 0.05, cz + (r() - 0.5) * 0.65);
     d.rotation.set(0, r() * Math.PI, (r() - 0.5) * 0.18);
-    const h = 1.2 + r() * 2.4;
-    d.scale.set(0.8 + r() * 0.7, h, 1);
+    const h = 1.1 + r() * 2.1;
+    d.scale.set(0.8 + r() * 0.6, h, 1);
     d.updateMatrix();
     mesh.setMatrixAt(i, d.matrix);
-    c.setHSL(0.24 + r() * 0.07, 0.55 + r() * 0.2, 0.28 + r() * 0.16);
+    c.setHSL(0.24 + r() * 0.07, 0.55 + r() * 0.2, 0.52 + r() * 0.28);
     mesh.setColorAt(i, c);
   }
   mesh.instanceMatrix.needsUpdate = true;
@@ -136,25 +148,47 @@ function createSwayingReeds(b: UnderwaterBounds, count: number, uTime: THREE.IUn
 
 function createMossyRocks(b: UnderwaterBounds, count: number): THREE.InstancedMesh {
   const r = rng32(7717);
+  const rockTex = ctex("uw_moss_rock_tex", 256, 256, (ctx, pr) => {
+    ctx.fillStyle = "#5c6154";
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 420; i++) {
+      ctx.fillStyle = pr() > 0.55 ? "rgba(68,98,42,0.42)" : pr() > 0.3 ? "rgba(38,42,36,0.45)" : "rgba(138,142,124,0.35)";
+      ctx.beginPath();
+      ctx.ellipse(pr() * 256, pr() * 256, 3 + pr() * 14, 2 + pr() * 9, pr() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.strokeStyle = "rgba(26,30,24,0.5)";
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 24; i++) {
+      const x = pr() * 256;
+      const y = pr() * 256;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + (pr() - 0.5) * 44, y + (pr() - 0.5) * 32);
+      ctx.stroke();
+    }
+  });
+  rockTex.colorSpace = THREE.SRGBColorSpace;
+
   const geo = new THREE.IcosahedronGeometry(1, 3);
   const p = geo.attributes.position as THREE.BufferAttribute;
   const cols = new Float32Array(p.count * 3);
   const v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i);
-    const n = Math.sin(v.x * 3.1) * Math.cos(v.z * 2.7) * 0.18 + Math.sin(v.y * 4.3 + v.x * 1.7) * 0.1;
+    const n = Math.sin(v.x * 3.1) * Math.cos(v.z * 2.7) * 0.2 + Math.sin(v.y * 4.3 + v.x * 1.7) * 0.12;
     v.multiplyScalar(1 + n);
     p.setXYZ(i, v.x, v.y * 0.62, v.z);
     const moss = THREE.MathUtils.smoothstep(v.y, -0.1, 0.7);
-    cols[i * 3] = 0.34 + moss * -0.1;
-    cols[i * 3 + 1] = 0.34 + moss * 0.22;
-    cols[i * 3 + 2] = 0.3 + moss * -0.12;
+    cols[i * 3] = 0.72 + moss * -0.12;
+    cols[i * 3 + 1] = 0.72 + moss * 0.22;
+    cols[i * 3 + 2] = 0.68 + moss * -0.18;
   }
   geo.setAttribute("color", new THREE.BufferAttribute(cols, 3));
   geo.computeVertexNormals();
   const mesh = new THREE.InstancedMesh(
     geo,
-    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, color: "#ffffff" }),
+    new THREE.MeshStandardMaterial({ map: rockTex, bumpMap: rockTex, bumpScale: 0.04, vertexColors: true, roughness: 0.92, color: "#ffffff" }),
     count,
   );
   const d = new THREE.Object3D();

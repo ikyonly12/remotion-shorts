@@ -51,9 +51,10 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     float pbrSkin = step( 0.5, c1.a ) * step( 0.42, c1.r ) * step( 0.36, c1.g ) * step( 0.28, c1.b );
     float skinMask = mix( legacySkin, pbrSkin, step( 0.001, uPbrRim ) );
     float torso = step( 0.27, vMapUv.y ) * step( vMapUv.y, 0.57 ) * step( 0.5, c1.a ) * step( 0.5, c2.a ) * step( 0.04, max( c1.r, max( c1.g, c1.b ) ) );
+    float hatCrown = step( 0.68, vMapUv.y ) * step( 0.5, c1.a ) * step( 0.001, uPbrRim ) * 0.48;
     float rimStr = mix( legacyWarm, uPbrRim, step( 0.001, uPbrRim ) );
     vec3 rimCol = mix( vec3( 0.95, 0.52, 0.16 ), uPbrRimCol, step( 0.001, uPbrRim ) );
-    float rim = rimStr * smoothstep( 0.08, 0.38, sl ) * edge * max( skinMask * head, torso ) * mix( 0.55, 1.0, sunVis );
+    float rim = rimStr * smoothstep( 0.08, 0.38, sl ) * edge * max( max( skinMask * head, torso ), hatCrown ) * mix( 0.55, 1.0, sunVis );
     outgoingLight += rimCol * rim;
   }
   #endif
