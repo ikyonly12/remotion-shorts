@@ -100,7 +100,7 @@ def resolve_voice(spec: dict, default_key: str, lang: str) -> tuple[str, dict]:
     return voice, pros
 
 
-async def synth_edge_line(text: str, voice: str, rate: str, pitch: str, tmp_mp3: str):
+async def _stream_edge_once(text: str, voice: str, rate: str, pitch: str, tmp_mp3: str):
     import edge_tts
 
     comm = edge_tts.Communicate(text, voice=voice, rate=rate, pitch=pitch, boundary="WordBoundary")
@@ -114,6 +114,20 @@ async def synth_edge_line(text: str, voice: str, rate: str, pitch: str, tmp_mp3:
                 d = chunk["duration"] / 10_000_000.0
                 words.append({"word": chunk["text"], "s": s, "e": s + max(0.05, d)})
     return words
+
+
+async def synth_edge_line(text: str, voice: str, rate: str, pitch: str, tmp_mp3: str):
+    last_err = None
+    for attempt in range(4):
+        clean_text = text if attempt < 2 else text.replace("...", ",")
+        try:
+            words = await asyncio.wait_for(_stream_edge_once(clean_text, voice, rate, pitch, tmp_mp3), timeout=18.0)
+            if os.path.getsize(tmp_mp3) > 0:
+                return words
+        except Exception as exc:
+            last_err = exc
+        await asyncio.sleep(0.8 * (attempt + 1))
+    raise RuntimeError(f"Edge TTS failed after retries for {text!r}: {last_err}")
 
 
 def fallback_word_timings(text: str, dur: float) -> list[dict]:
@@ -147,6 +161,7 @@ async def run_edge(cfg: dict, out_wav: str, out_words: str):
                 continue
             voice, pros = resolve_voice(line, default_v, lang)
             mp3_path = os.path.join(tmp, f"line_{idx:03d}.mp3")
+            print(f"  [TTS {idx+1}/{len(lines)}] {voice} ({line.get('mood','narrate')}): {text[:45]}...", flush=True)
             w_raw = await synth_edge_line(text, voice, pros["rate"], pros["pitch"], mp3_path)
             y_full = decode_audio_to_f64(mp3_path, SR)
 

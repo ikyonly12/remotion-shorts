@@ -1,6 +1,7 @@
 import { Composition } from "remotion";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 import { TownShort, TOWN_FRAMES } from "./videos/town/Town";
+import { PovDompetGajian, POV_DOMPET_FRAMES } from "./series/pov-dompet-gajian/PovDompetGajian";
 
 export const RemotionRoot: React.FC = () => {
 	return (
@@ -17,6 +18,14 @@ export const RemotionRoot: React.FC = () => {
 				id="TownShort"
 				component={TownShort}
 				durationInFrames={TOWN_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="PovDompetGajian"
+				component={PovDompetGajian}
+				durationInFrames={POV_DOMPET_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}

@@ -25,10 +25,8 @@ This catalog tracks reusable 3D/2D primitives, shaders, textures, atmosphere kit
 | `src/core/textures.ts` | `applyWeathering`, `concreteAlleyHD`, `tileWallHD`, `plasterWallHD`, `signBoardTex`, `drawTextilePattern` (`scales`, `parang`, `stripes`, `dots`, `plaid`) | Base hues, grime/moss intensity, tile colors, custom sign text |
 | `src/core/water.ts` | `createSurfaceWater`, `createCausticsMaterial`, `createGodRays`, `createToonFish` | Water tint/opacity, ripple origin, caustics color, fish scale/colors |
 | `src/core/atmosphere.ts` | `createDustMotes`, `createCatenaryCable` (wires + glowing string-lights) | Particle density/size/tint, cable sag, bulb count & glow color |
-| `src/core/props.ts` | `Batch`, `boxGeo`, `quad`, `beamBetween`, `makeToonMat`, `addTree`, `addBush`, `addStreetPole`, `createCar`, `createSignPost`, `createStreetCart`, `createBucket` | Dimensions, colors, signage text, layout transforms |
+| `src/core/props.ts` | `Batch`, `boxGeo`, `quad`, `beamBetween`, `makeToonMat`, `addTree`, `addBush`, `addStreetPole`, `createCar`, `createSignPost`, `createStreetCart`, `createBucket`, `createWallet`, `createCafeTable`, `createAtmBooth` | Dimensions, colors, signage text, bill count / receipt, coffee cup, layout transforms |
 | `src/core/toon.ts` | `Pen`, `bodyFront`, `bodySide`, `fxBurst`, `fxSplash`, `fxSparkle`, `fxContact`, `fxCloud` | `Outfit` (patterns, hair, hats, glasses, apron, stubble), `Expr` (15 moods), `HeldProp` + `custom` callback |
 | `src/core/cast.ts` | `Pool`, `Actor`, `Fx`, `blinkAt`, `cardLightAngle`, `stageScene` | Dynamic per-episode actor arrays & shadow blobs |
 | `src/core/Subtitles.tsx` | `Subtitles`, `CalloutOverlay`, `chunkWords` | `maxWords`, `bottomPx`, `fontSize`, `highlightColor`, 2D diagram callouts |
 | `src/core/ShortComposition.tsx` | `ShortComposition` (imperative `EffectComposer`, cross-dissolves, flash, subtitles, callouts, audio) | Composition-specific `shots`, `dofStops`, `createWorld`, `words`, `callouts` |
-
-- **Wallet** – teal‑tinted variant for POV test (procedural box geometry, used in niche 5).

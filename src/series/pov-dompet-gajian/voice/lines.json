@@ -1,0 +1,112 @@
+{
+  "lang": "id",
+  "default_voice": "id_male",
+  "lines": [
+    {
+      "text": "Setiap tanggal dua lima, badanku mendadak gemuk penuh lembaran merah.",
+      "mood": "hook",
+      "pause": 0.14,
+      "speaker": "dompet"
+    },
+    {
+      "text": "Tapi anehnya, tiga hari kemudian... aku selalu kurus kering lagi.",
+      "mood": "amused",
+      "pause": 0.24,
+      "speaker": "dompet"
+    },
+    {
+      "text": "Kenalin, aku Dompet. Tiga tahun mengabdi di saku belakang si Budi.",
+      "mood": "narrate",
+      "pause": 0.14,
+      "speaker": "dompet"
+    },
+    {
+      "text": "Tiap habis gajian, Budi selalu bersumpah penuh keyakinan.",
+      "mood": "narrate",
+      "pause": 0.12,
+      "speaker": "dompet"
+    },
+    {
+      "text": "Bulan ini gue wajib hemat. Demi masa depan!",
+      "mood": "dialogue_deep",
+      "voice": "id_male_alt",
+      "pause": 0.22,
+      "speaker": "budi"
+    },
+    {
+      "text": "Masalahnya... baru juga malam Minggu, dia udah lewat kafe lampu neon.",
+      "mood": "amused",
+      "pause": 0.14,
+      "speaker": "dompet"
+    },
+    {
+      "text": "Sekali-kali ngopi mahal gapapa lah, kan baru gajian!",
+      "mood": "dialogue",
+      "voice": "id_male_alt",
+      "pause": 0.14,
+      "speaker": "budi"
+    },
+    {
+      "text": "Totalnya seratus delapan puluh ribu ya, Kak.",
+      "mood": "dialogue",
+      "voice": "id_female",
+      "pause": 0.16,
+      "speaker": "kasir"
+    },
+    {
+      "text": "Traktir teman? Gas! Diskon tengah malam? Langsung cekout!",
+      "mood": "intense",
+      "pause": 0.16,
+      "speaker": "dompet"
+    },
+    {
+      "text": "Badanku dicubit, dibelah, sampai uang merah terbang satu per satu.",
+      "mood": "narrate",
+      "pause": 0.22,
+      "speaker": "dompet"
+    },
+    {
+      "text": "Kenapa manusia kayak Budi selalu kejebak siklus ini?",
+      "mood": "wonder",
+      "pause": 0.16,
+      "speaker": "dompet"
+    },
+    {
+      "text": "Psikolog menyebutnya Mental Accounting, alias efek uang panas gajian.",
+      "mood": "narrate",
+      "pause": 0.14,
+      "speaker": "dompet"
+    },
+    {
+      "text": "Begitu saldo masuk, otak kalian mengira itu uang bebas yang melimpah.",
+      "mood": "narrate",
+      "pause": 0.12,
+      "speaker": "dompet"
+    },
+    {
+      "text": "Padahal cicilan, listrik, dan uang kos belum kalian sisihkan di kepala.",
+      "mood": "intense",
+      "pause": 0.24,
+      "speaker": "dompet"
+    },
+    {
+      "text": "Sekarang tanggal dua. Isiku cuma dua struk parkir dan koin seribuan.",
+      "mood": "soft",
+      "pause": 0.18,
+      "speaker": "dompet"
+    },
+    {
+      "text": "Lah, Dompet... kok udah tipis lagi sih?",
+      "mood": "dialogue_deep",
+      "voice": "id_male_alt",
+      "pause": 0.18,
+      "speaker": "budi"
+    },
+    {
+      "text": "Jangan tanya aku, Bud. Tanya kopi susu yang masih kamu pegang itu!",
+      "mood": "punchline",
+      "pause": 0.35,
+      "speaker": "dompet"
+    }
+  ]
+}

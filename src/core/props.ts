@@ -255,22 +255,140 @@ export function createBucket(opts: { col?: string; rTop?: number; rBot?: number;
   return g;
 }
 
-// --- New Prop: Wallet (teal‑tinted variant) --------------------------------------------
-/** Procedural simple wallet prop (2‑D rectangle with leather texture). */
-export function createWallet(batch: Batch, x: number, y: number, z: number, scale = 1, color = '#5f9ea0') {
-  // Base rectangle for wallet body
-  const bodyGeo = boxGeo(V(-0.5, 0, -0.3), V(0.5, 0.2, 0.3), 0, true);
-  const bodyMat = makeToonMat(color);
-  batch.add(bodyGeo, bodyMat, new THREE.Matrix4().makeTranslation(x, y, z));
+/** Procedural stylized bifold leather wallet with banknotes, receipt, card slots, and clasp. */
+export function createWallet(
+  opts: {
+    leatherCol?: string;
+    innerCol?: string;
+    accentCol?: string;
+    billCol?: string;
+    billCount?: number;
+    hasReceipt?: boolean;
+    scale?: number;
+  } = {},
+) {
+  const {
+    leatherCol = "#7a4428",
+    innerCol = "#4f2a18",
+    accentCol = "#d9a441",
+    billCol = "#e35b6a",
+    billCount = 4,
+    hasReceipt = true,
+    scale = 1,
+  } = opts;
+  const g = new THREE.Group();
+  const outerM = makeToonMat(leatherCol);
+  const innerM = makeToonMat(innerCol);
+  const stitchM = makeToonMat(accentCol);
+  const billM = makeToonMat(billCol);
+  const paperM = makeToonMat("#f4efe2");
+  const claspM = twoTone(new THREE.MeshPhongMaterial({ color: "#e8c45a", specular: "#fff8d6", shininess: 85 }));
 
-  // Flap (slightly thinner, darker)
-  const flapGeo = boxGeo(V(-0.5, 0.2, -0.3), V(0.5, 0.25, 0.3), 0, true);
-  const flapMat = makeToonMat('#3b5966');
-  batch.add(flapGeo, flapMat, new THREE.Matrix4().makeTranslation(x, y, z));
+  const thickness = 0.14 + Math.min(billCount, 6) * 0.032;
+  const botCover = new THREE.Mesh(boxGeo(V(-0.62, 0, -0.42), V(0.62, 0.07, 0.42), 0, true), outerM);
+  const spine = new THREE.Mesh(boxGeo(V(-0.64, 0.02, -0.42), V(-0.54, thickness + 0.08, 0.42), 0, true), outerM);
+  const innerPack = new THREE.Mesh(boxGeo(V(-0.54, 0.07, -0.39), V(0.56, thickness, 0.39), 0, true), innerM);
+  const topCover = new THREE.Mesh(boxGeo(V(-0.62, thickness, -0.42), V(0.62, thickness + 0.07, 0.42), 0, true), outerM);
+  const beltStrap = new THREE.Mesh(boxGeo(V(0.42, 0.04, -0.14), V(0.65, thickness + 0.09, 0.14), 0, true), innerM);
+  const snapBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 12), claspM);
+  snapBtn.position.set(0.54, thickness + 0.095, 0);
 
-  // Optional button / zipper mark
-  const buttonGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.01, 6);
-  const buttonMat = makeToonMat('#c9c9c9');
-  batch.add(buttonGeo, buttonMat, new THREE.Matrix4().makeTranslation(x, y + 0.22, z + 0.28));
+  // Subtle decorative leather band / stitched stripe on top cover
+  const stripe = new THREE.Mesh(boxGeo(V(-0.48, thickness + 0.07, -0.34), V(0.32, thickness + 0.082, -0.27), 0, false), stitchM);
+  for (const m of [botCover, spine, innerPack, topCover, beltStrap, snapBtn, stripe]) {
+    m.castShadow = true;
+    m.receiveShadow = true;
+    g.add(m);
+  }
+
+  // Banknotes peeking from upper slot
+  const billsGroup = new THREE.Group();
+  billsGroup.name = "bills";
+  for (let i = 0; i < billCount; i++) {
+    const y = 0.085 + i * 0.028;
+    const xOff = (i - billCount / 2) * 0.03;
+    const bill = new THREE.Mesh(boxGeo(V(-0.46 + xOff, y, -0.36), V(0.48 + xOff, y + 0.016, 0.56 + (i % 2) * 0.05), 0, true), billM);
+    bill.rotation.y = (i - billCount / 2) * 0.045;
+    bill.castShadow = true;
+    billsGroup.add(bill);
+  }
+  g.add(billsGroup);
+
+  // Crumpled receipt peeking out on the side
+  if (hasReceipt) {
+    const receipt = new THREE.Mesh(boxGeo(V(-0.22, 0.078, -0.34), V(0.28, 0.094, 0.62), 0, true), paperM);
+    receipt.rotation.y = -0.14;
+    receipt.name = "receipt";
+    g.add(receipt);
+  }
+
+  g.scale.setScalar(scale);
+  return g;
 }
-// -----------------------------------------------------------------------------
+
+/** Procedural round wooden cafe/bistro table with cup and saucer on top. */
+export function createCafeTable(opts: { woodCol?: string; legCol?: string; cupCol?: string; scale?: number } = {}) {
+  const { woodCol = "#a86f44", legCol = "#2e313a", cupCol = "#f4efe2", scale = 1 } = opts;
+  const g = new THREE.Group();
+  const topM = makeToonMat(woodCol);
+  const legM = makeToonMat(legCol);
+  const cupM = makeToonMat(cupCol);
+  const coffeeM = makeToonMat("#4a2c1a");
+
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.07, 18), topM);
+  top.position.y = 0.78;
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.74, 10), legM);
+  pole.position.y = 0.39;
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 0.06, 14), legM);
+  base.position.y = 0.03;
+
+  // Iced coffee / latte cup resting near the edge
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.065, 0.19, 12), cupM);
+  cup.position.set(0.28, 0.91, -0.14);
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.025, 12), coffeeM);
+  lid.position.set(0.28, 1.015, -0.14);
+  const straw = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.16, 6), makeToonMat("#e85d5d"));
+  straw.position.set(0.30, 1.08, -0.13);
+  straw.rotation.z = -0.18;
+
+  for (const m of [top, pole, base, cup, lid, straw]) {
+    m.castShadow = true;
+    m.receiveShadow = true;
+    g.add(m);
+  }
+  g.scale.setScalar(scale);
+  return g;
+}
+
+/** Procedural ATM kiosk booth with glowing screen, keypad, and overhead sign. */
+export function createAtmBooth(opts: { key?: string; label?: string; shellCol?: string; accentCol?: string; scale?: number } = {}) {
+  const { key = "atm_sign", label = "ATM 24 JAM", shellCol = "#2e548a", accentCol = "#f2b830", scale = 1 } = opts;
+  const g = new THREE.Group();
+  const shellM = makeToonMat(shellCol);
+  const trimM = makeToonMat(accentCol);
+  const metalM = makeToonMat("#c8ced8");
+  const screenM = new THREE.MeshBasicMaterial({ color: new THREE.Color("#7de2ff").multiplyScalar(1.8) });
+
+  const body = new THREE.Mesh(boxGeo(V(-0.65, 0, -0.55), V(0.65, 2.35, 0.45), 0, true), shellM);
+  const canopy = new THREE.Mesh(boxGeo(V(-0.72, 2.35, -0.6), V(0.72, 2.65, 0.65), 0, true), trimM);
+  const recess = new THREE.Mesh(boxGeo(V(-0.48, 1.0, 0.44), V(0.48, 1.85, 0.49), 0, true), metalM);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.48), screenM);
+  screen.position.set(0, 1.52, 0.498);
+  screen.layers.set(NOINK);
+
+  const sign = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.18, 0.24),
+    new THREE.MeshBasicMaterial({ map: signBoardTex(key, [label], { bg: "#18335c", border: "#f2b830", textCol: "#ffe896", fontSize: 64 }) }),
+  );
+  sign.position.set(0, 2.5, 0.655);
+  sign.layers.set(NOINK);
+
+  for (const m of [body, canopy, recess]) {
+    m.castShadow = true;
+    m.receiveShadow = true;
+    g.add(m);
+  }
+  g.add(screen, sign);
+  g.scale.setScalar(scale);
+  return g;
+}
