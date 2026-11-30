@@ -9,7 +9,7 @@ import { Actor, Fx, Pool, blinkAt, cardLightAngle, stageScene } from "../../core
 import { bodyFront, bodySide, fxBurst, fxCloud, fxSparkle, fxSplash, Outfit } from "../../core/toon";
 import { createCatenaryCable, createDustMotes, DustHandle } from "../../core/atmosphere";
 import { createSurfaceWater } from "../../core/water";
-import { cobbleHD, facadeHD, planksHD, rep, roof, stoneHD } from "../../core/paint";
+import { facadeHD, planksHD, rep, roof, stoneHD } from "../../core/paint";
 import { tileWallHD } from "../../core/textures";
 import { twoTone } from "../../core/shade";
 import { applyShotLighting, createSkyRig, SkyRig } from "../../core/worldHelpers";
@@ -107,10 +107,12 @@ export function createKampungPamerWorld(): StoryWorld {
   const rig: SkyRig = createSkyRig(root, { shadowRange: 30, withClouds: true });
   const batch = new Batch();
 
-  // ---- Neutral Stone Alley, Sidewalks, Mossy Selokan Gutter (Zero Neon Yellow) ----
-  const alleyMat = lam({ color: "#b6b0a6", map: rep(cobbleHD(), 2.2, 16) });
-  const walkMat = lam({ color: "#aba49a", map: rep(stoneHD("kampungWalk"), 2, 14) });
-  const gutterMat = lam({ color: "#6d7468", map: rep(stoneHD("gutterStone"), 1, 16) });
+  // ---- Crisp Indonesian Conblock Alley, Sidewalks, Mossy Selokan Gutter (Zero Neon Yellow) ----
+  const alleyTex = stoneHD("gang_paving", ["#697080", "#5d6473", "#727989", "#555c6b"], "#3d434f");
+  const walkTex = stoneHD("kampung_walk", ["#7b8290", "#6f7684", "#848b99"], "#4f5562");
+  const alleyMat = lam({ color: "#b0b8c6", map: rep(alleyTex, 1.5, 14) });
+  const walkMat = lam({ color: "#9da4b2", map: rep(walkTex, 1.5, 14) });
+  const gutterMat = lam({ color: "#636b5f", map: rep(stoneHD("gutterStone"), 1, 16) });
 
   // Central gang cobble road (x: -2.2..2.2) + sidewalks
   batch.add(quad(V(-2.2, 0, -40), V(2.2, 0, -40), V(2.2, 0, 14), V(-2.2, 0, 14), 1, 1), alleyMat);
@@ -203,10 +205,10 @@ export function createKampungPamerWorld(): StoryWorld {
   addBush(batch, 3.3, 0.08, -8.2, 0.75, "#599e48");
   addBush(batch, -2.5, 0.08, 4.2, 0.7, "#4d8e40");
 
-  // Street poles along gang
-  addStreetPole(batch, root, -2.45, 0.08, -22.0, { height: 5.1, armDir: 1, lit: true });
-  addStreetPole(batch, root, 3.05, 0.08, -11.0, { height: 5.1, armDir: -1, lit: true });
-  addStreetPole(batch, root, -2.45, 0.08, -0.5, { height: 5.1, armDir: 1, lit: true });
+  // Street poles along gang (raised so overhead wires frame cleanly above roofs)
+  addStreetPole(batch, root, -2.45, 0.08, -22.0, { height: 5.65, armDir: 1, lit: true });
+  addStreetPole(batch, root, 3.05, 0.08, -11.0, { height: 5.65, armDir: -1, lit: true });
+  addStreetPole(batch, root, -2.45, 0.08, -0.5, { height: 5.65, armDir: 1, lit: true });
 
   // ---- Bang Somad's Hero House (x = +4.95, z = -4.2, facing -x) with Individual Falling Roof Tiles ----
   const somadHouse = new THREE.Group();
@@ -217,8 +219,9 @@ export function createKampungPamerWorld(): StoryWorld {
   const sH = 3.95;
   const sD = 4.6;
   const somadWallM = lam({ color: "#ffffff", map: facadeHD("somad_fac", sW, sH, { wall: "#e9dbc2", shutter: "#b83c34", door: true, timber: true }) });
-  const somadSideM = lam({ color: "#e9dbc2" });
-  const darkRafterM = lam({ color: "#2d201c" });
+  const somadSideM = lam({ color: "#cfc1ad" });
+  const darkRafterM = lam({ color: "#3b2820" });
+  const darkAtticM = lam({ color: "#21191a" });
   const tileM = lam({ color: "#ffffff", map: rep(tileWallHD("somad_fence", { line: "#b83c34", cols: 6, rows: 6 }), 3, 1) });
   const woodM = lam({ color: "#754c2e" });
 
@@ -226,17 +229,55 @@ export function createKampungPamerWorld(): StoryWorld {
   const sBody = new THREE.Mesh(boxGeo(V(-sW / 2, 0, -sD), V(sW / 2, sH, -0.4), 0, true), somadSideM);
   const sFront = new THREE.Mesh(quad(V(-sW / 2, 0, -0.39), V(sW / 2, 0, -0.39), V(sW / 2, sH, -0.39), V(-sW / 2, sH, -0.39)), somadWallM);
   const sFence = new THREE.Mesh(boxGeo(V(-sW / 2, 0, 1.35), V(-0.6, 0.9, 1.56), 0, true), tileM);
-  // Veranda floor + warm indoor spotlight area
+  // Veranda floor + dark attic interior slab under missing tiles (eliminates pink sky bleed)
   const sDeck = new THREE.Mesh(boxGeo(V(-sW / 2, 0, -0.4), V(sW / 2, 0.14, 1.5), 0, true), lam({ map: rep(planksHD(), 2, 1) }));
-  // Pitched roof frame + dark exposed rafters underneath
-  const roofBack = new THREE.Mesh(boxGeo(V(-sW / 2 - 0.35, sH - 0.05, -sD), V(sW / 2 + 0.35, sH + 1.4, -sD / 2), 0, true), lam({ map: rep(roof("#b84b34"), 3, 2) }));
-  // Dark slatted rafters on the front roof slope (visible as tiles fly off!)
+  const atticFloor = new THREE.Mesh(boxGeo(V(-sW / 2 + 0.15, sH - 0.08, -sD / 2), V(sW / 2 - 0.15, sH + 0.02, -0.2), 0, true), darkAtticM);
+
+  // Solid gable shell (back slope + left/right triangular gables so zero gap shows between wall and rafters)
+  const gx0 = -sW / 2 - 0.35;
+  const gx1 = sW / 2 + 0.35;
+  const gzB = -sD - 0.35;
+  const gzM = -sD / 2;
+  const gzF = 0.55;
+  const gy0 = sH - 0.05;
+  const gyR = sH + 1.45;
+  const gableGeo = new THREE.BufferGeometry();
+  gableGeo.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(
+      [
+        // Back roof slope
+        gx1, gy0, gzB, gx0, gy0, gzB, gx0, gyR, gzM,
+        gx1, gy0, gzB, gx0, gyR, gzM, gx1, gyR, gzM,
+        // Left gable triangle
+        gx0, gy0, gzB, gx0, gy0, gzF, gx0, gyR, gzM,
+        // Right gable triangle
+        gx1, gy0, gzF, gx1, gy0, gzB, gx1, gyR, gzM,
+      ],
+      3,
+    ),
+  );
+  gableGeo.computeVertexNormals();
+  gableGeo.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0.5, 1, 0, 0, 1, 0, 0.5, 1], 2));
+  const roofBack = new THREE.Mesh(gableGeo, lam({ map: rep(roof("#b84b34"), 3, 2) }));
+
+  // Dark slatted rafters (usuk) + horizontal purlins (reng) along the exact front slope (angle = atan2(1.50, 2.85) = 0.4844)
+  const slopeAngle = Math.atan2(gyR - gy0, gzF - gzM);
+  const slopeLen = Math.hypot(gzF - gzM, gyR - gy0);
   for (let rIdx = 0; rIdx < 7; rIdx++) {
-    const rx = -sW / 2 + 0.3 + rIdx * 0.9;
-    const rafter = new THREE.Mesh(boxGeo(V(rx - 0.06, -0.05, -0.05), V(rx + 0.06, 0.05, 3.05), 0, true), darkRafterM);
-    rafter.position.set(0, sH + 1.38, -sD / 2);
-    rafter.rotation.x = 0.46;
+    const rx = -sW / 2 + 0.25 + rIdx * 0.92;
+    const rafter = new THREE.Mesh(boxGeo(V(rx - 0.055, -0.05, 0), V(rx + 0.055, 0.05, slopeLen), 0, true), darkRafterM);
+    rafter.position.set(0, gyR, gzM);
+    rafter.rotation.x = slopeAngle;
     somadHouse.add(rafter);
+  }
+  for (const u of [0.22, 0.5, 0.78]) {
+    const pz = gzM + (gzF - gzM) * u;
+    const py = gyR + (gy0 - gyR) * u + 0.04;
+    const purlin = new THREE.Mesh(boxGeo(V(gx0 + 0.1, -0.03, -0.04), V(gx1 - 0.1, 0.03, 0.04), 0, true), darkRafterM);
+    purlin.position.set(0, py, pz);
+    purlin.rotation.x = slopeAngle;
+    somadHouse.add(purlin);
   }
   for (const px of [-sW / 2 + 0.28, sW / 2 - 0.28]) {
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, sH, 8), woodM);
@@ -244,29 +285,30 @@ export function createKampungPamerWorld(): StoryWorld {
     post.castShadow = true;
     somadHouse.add(post);
   }
-  for (const m of [sBody, sFront, sFence, sDeck, roofBack]) {
+  for (const m of [sBody, sFront, sFence, sDeck, atticFloor, roofBack]) {
     m.castShadow = m.receiveShadow = true;
     somadHouse.add(m);
   }
 
-  // 12 individual animated terracotta tiles on Somad's front roof slope
-  const heroTileM = lam({ color: "#cc5638" });
+  // 12 individual textured terracotta tiles laid flush along the exact front roof slope
+  const heroTileM = lam({ color: "#f08a66", map: rep(roof("#c84d30"), 1, 1) });
   const heroTiles: { mesh: THREE.Mesh; bx: number; by: number; bz: number; dropX: number; dropZ: number }[] = [];
   for (let i = 0; i < 12; i++) {
     const col = i % 6;
     const row = Math.floor(i / 6);
+    const u = row === 0 ? 0.28 : 0.72;
     const bx = -2.35 + col * 0.94;
-    const by = sH + 0.96 - row * 0.62;
-    const bz = -1.6 + row * 1.15;
-    const tm = new THREE.Mesh(boxGeo(V(-0.42, -0.04, -0.52), V(0.42, 0.04, 0.52), 0, true), heroTileM);
+    const by = gyR + (gy0 - gyR) * u + 0.09;
+    const bz = gzM + (gzF - gzM) * u;
+    const tm = new THREE.Mesh(boxGeo(V(-0.44, -0.045, -0.62), V(0.44, 0.045, 0.62), 0, true), heroTileM);
     tm.position.set(bx, by, bz);
-    tm.rotation.x = 0.46;
+    tm.rotation.x = slopeAngle;
     tm.castShadow = true;
     somadHouse.add(tm);
-    heroTiles.push({ mesh: tm, bx, by, bz, dropX: bx * 0.85, dropZ: 0.75 + (i % 3) * 0.35 });
+    heroTiles.push({ mesh: tm, bx, by, bz, dropX: Math.max(-0.35, bx * 0.65) + (col % 2) * 0.25, dropZ: 0.72 + (i % 3) * 0.28 });
   }
 
-  // Somad's flashy Giant Black TV + Stand + Puddle + Striped Umbrella (visible Shot 10-14)
+  // Somad's flashy Giant Black TV + Stand + Puddle + Striped Umbrella (all aligned cleanly on open veranda at world z ≈ -3.1)
   const tvGroup = new THREE.Group();
   const tvScreenM = new THREE.MeshBasicMaterial({ color: new THREE.Color("#72c8ff").multiplyScalar(1.6) });
   const tvStand = new THREE.Mesh(boxGeo(V(-0.85, 0, -0.25), V(0.85, 0.52, 0.25), 0, true), lam({ color: "#2d282e" }));
@@ -275,20 +317,21 @@ export function createKampungPamerWorld(): StoryWorld {
   tvGlow.position.set(0, 1.02, 0.065);
   tvGlow.layers.set(NOINK);
   tvGroup.add(tvStand, tvPanel, tvGlow);
-  tvGroup.position.set(1.35, 0.14, 0.38);
+  tvGroup.position.set(1.95, 0.14, 0.28);
+  tvGroup.rotation.y = -0.35;
   tvGroup.visible = false;
   somadHouse.add(tvGroup);
 
-  // Red-white striped umbrella for Shot 14 punchline
+  // Red-white striped umbrella for Shot 14 punchline (right over Somad on open veranda)
   const umbrella = new THREE.Group();
   const uCanopy = new THREE.Mesh(new THREE.ConeGeometry(0.95, 0.42, 10), lam({ color: "#d9363e" }));
-  uCanopy.position.y = 1.45;
+  uCanopy.position.y = 1.52;
   const uRim = new THREE.Mesh(new THREE.ConeGeometry(0.96, 0.14, 10, 1, true), lam({ color: "#f6f0dc" }));
-  uRim.position.y = 1.29;
-  const uStick = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.25, 8), lam({ color: "#3d332c" }));
-  uStick.position.y = 0.85;
+  uRim.position.y = 1.36;
+  const uStick = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.32, 8), lam({ color: "#3d332c" }));
+  uStick.position.y = 0.88;
   umbrella.add(uCanopy, uRim, uStick);
-  umbrella.position.set(3.55, 0.14, SOMAD_HOUSE_Z + 0.65);
+  umbrella.position.set(3.95, 0.22, -3.25);
   umbrella.visible = false;
   root.add(umbrella);
 
@@ -340,16 +383,16 @@ export function createKampungPamerWorld(): StoryWorld {
   farCar.position.set(-0.6, 0, -24.5);
   root.add(farCar);
 
-  // Criss-crossing overhead utility cables
+  // Criss-crossing overhead utility cables (high enough to frame cleanly above street action)
   for (const [a, b] of [
-    [[-3.8, 4.9, -28], [4.1, 4.6, -24]],
-    [[-3.8, 4.7, -18], [4.1, 5.1, -13]],
-    [[-3.8, 5.0, -9], [4.1, 4.6, -4]],
-    [[-3.8, 4.8, -1], [4.1, 4.9, 4]],
-    [[-2.45, 5.1, -22], [-2.45, 5.1, -0.5]],
-    [[3.05, 5.1, -11], [-2.45, 5.1, -0.5]],
+    [[-3.8, 5.5, -28], [4.1, 5.2, -24]],
+    [[-3.8, 5.3, -18], [4.1, 5.6, -13]],
+    [[-3.8, 5.5, -9], [4.1, 5.3, -4]],
+    [[-3.8, 5.4, -1], [4.1, 5.5, 4]],
+    [[-2.45, 5.65, -22], [-2.45, 5.65, -0.5]],
+    [[3.05, 5.65, -11], [-2.45, 5.65, -0.5]],
   ] as const) {
-    createCatenaryCable(root, [...a], [...b], { sag: 0.55, radius: 0.016, color: "#1d1b22" });
+    createCatenaryCable(root, [...a], [...b], { sag: 0.42, radius: 0.014, color: "#1d1b22" });
   }
 
   // Warm ground light pools under lamps & warung (for night/moody shots)
@@ -367,8 +410,8 @@ export function createKampungPamerWorld(): StoryWorld {
   selokanWater.mesh.position.set(2.55, -0.10, -13);
   root.add(selokanWater.mesh);
 
-  const floodPuddle = createSurfaceWater(4.6, 2.2, 0.24, { transparent: true, opacity: 0.84 });
-  floodPuddle.mesh.position.set(4.15, 0.24, SOMAD_HOUSE_Z);
+  const floodPuddle = createSurfaceWater(2.8, 2.2, 0.23, { transparent: true, opacity: 0.84 });
+  floodPuddle.mesh.position.set(4.35, 0.23, -3.15);
   floodPuddle.mesh.rotation.y = -Math.PI / 2;
   floodPuddle.mesh.visible = false;
   root.add(floodPuddle.mesh);
@@ -432,20 +475,24 @@ export function createKampungPamerWorld(): StoryWorld {
       const dropT = TILE_DROP_TIMES[idx];
       if (t < dropT - 0.35) {
         ht.mesh.position.set(ht.bx, ht.by, ht.bz);
-        ht.mesh.rotation.set(0.46, 0, 0);
+        ht.mesh.rotation.set(slopeAngle, 0, 0);
       } else if (t < dropT) {
         // Shake warning right before snapping!
         const sh = Math.sin((t - dropT) * 42) * 0.035;
         ht.mesh.position.set(ht.bx + sh, ht.by, ht.bz);
-        ht.mesh.rotation.set(0.46, 0, sh * 2.0);
+        ht.mesh.rotation.set(slopeAngle, 0, sh * 2.0);
       } else {
         const dt = t - dropT;
         if (dt < 0.62) {
           const u = dt / 0.62;
-          ht.mesh.position.set(ht.bx + (ht.dropX - ht.bx) * u, ht.by - 3.65 * u * u, ht.bz + (ht.dropZ - ht.bz) * u);
-          ht.mesh.rotation.set(0.46 + u * 2.4, u * 1.4, u * 0.8);
+          ht.mesh.position.set(
+            ht.bx + (ht.dropX - ht.bx) * u,
+            ht.by - (ht.by - 0.20) * u * u,
+            ht.bz + (ht.dropZ - ht.bz) * u,
+          );
+          ht.mesh.rotation.set(slopeAngle + u * 2.4, u * 1.4, u * 0.8);
         } else {
-          ht.mesh.position.set(ht.dropX, 0.18, ht.dropZ);
+          ht.mesh.position.set(ht.dropX, 0.20, ht.dropZ);
           ht.mesh.rotation.set(0.12, 0.55 + idx * 0.4, 0.15);
         }
       }
@@ -462,7 +509,7 @@ export function createKampungPamerWorld(): StoryWorld {
     tvGroup.visible = shotId >= 10;
     umbrella.visible = shotId === 14 && t < 57.5;
     if (umbrella.visible) {
-      umbrella.position.y = 0.14 + Math.sin(t * 6) * 0.015;
+      umbrella.position.y = 0.22 + Math.sin(t * 6) * 0.015;
     }
 
     const camRight = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0).normalize();
@@ -520,18 +567,18 @@ export function createKampungPamerWorld(): StoryWorld {
       }
     }
 
-    // Gold watch sparkle in Shot 10
+    // Gold watch sparkle in Shot 10 (over Somad's wrist on open veranda)
     if (shotId === 10) {
       fxs.push({
         key: `gold_sp_${Math.floor((t * 10) % 8)}`,
         cw: 300,
         ch: 300,
         draw: (p) => fxSparkle(p, (t * 1.3) % 1, "#ffe875"),
-        x: 2.35,
-        y: 1.55,
-        z: SOMAD_HOUSE_Z + 0.55,
-        w: 0.48,
-        h: 0.48,
+        x: 3.55,
+        y: 1.50,
+        z: -3.25,
+        w: 0.52,
+        h: 0.52,
       });
     }
 
@@ -542,9 +589,9 @@ export function createKampungPamerWorld(): StoryWorld {
         cw: 800,
         ch: 800,
         draw: (p) => fxSplash(p, (t * 1.4) % 1),
-        x: 3.1,
+        x: 4.15,
         y: 0.28,
-        z: SOMAD_HOUSE_Z + 0.2,
+        z: -3.05,
         w: 1.25,
         h: 1.25,
       });
@@ -587,9 +634,9 @@ export function createKampungPamerWorld(): StoryWorld {
             light: lAng,
             seed: 22,
           }),
-        x: shotId === 14 ? BU_SITI_POS[0] - 0.9 : PAK_RT_POS[0],
+        x: shotId === 14 ? -1.68 : PAK_RT_POS[0],
         y: 0.08,
-        z: shotId === 14 ? BU_SITI_POS[2] + 0.35 : PAK_RT_POS[2],
+        z: shotId === 14 ? -9.85 : PAK_RT_POS[2],
       });
     }
 
@@ -648,9 +695,9 @@ export function createKampungPamerWorld(): StoryWorld {
             light: lAng,
             seed: 12,
           }),
-        x: 3.55,
+        x: 3.95,
         y: 0.22,
-        z: SOMAD_HOUSE_Z + 0.65,
+        z: -3.25,
       });
     }
 

@@ -10,10 +10,10 @@ export const FLASH_AT = 83; // 2.77s hook impact ("satu genteng rumahmu...")
 
 export const SOMAD_HOUSE_X = 5.4;
 export const SOMAD_HOUSE_Z = -4.2;
-export const MOTOR_POS: V3 = [1.85, 0.08, -4.6];
-export const SOMAD_POS: V3 = [1.05, 0.08, -4.1];
-export const WARUNG_POS: V3 = [-2.55, 0.08, -9.2];
-export const BU_SITI_POS: V3 = [-2.05, 0.08, -8.35];
+export const MOTOR_POS: V3 = [1.75, 0.08, -5.05];
+export const SOMAD_POS: V3 = [0.65, 0.08, -3.65];
+export const WARUNG_POS: V3 = [-2.85, 0.08, -9.4];
+export const BU_SITI_POS: V3 = [-1.72, 0.08, -8.15];
 export const POS_RONDA_POS: V3 = [-2.45, 0.08, 1.2];
 export const PAK_RT_POS: V3 = [-1.75, 0.08, 1.35];
 
@@ -116,10 +116,10 @@ const CAM_KEYS: Record<number, CamKey[]> = {
       s: (f) => {
         const u = clamp01((f - 83) / 50);
         return {
-          pos: [0.45, 2.3 - u * 0.45, -1.5 - u * 0.6],
-          look: [3.6, 4.3 - u * 3.1, -4.1],
-          fov: 35,
-          roll: 0.04,
+          pos: [-1.85, 4.95 - u * 0.45, -1.35 - u * 0.4],
+          look: [4.25, 4.35 - u * 1.45, -4.25],
+          fov: 38,
+          roll: 0.03,
         };
       },
     },
@@ -129,9 +129,9 @@ const CAM_KEYS: Record<number, CamKey[]> = {
       f: 133,
       cut: true,
       s: (f) => ({
-        pos: [-1.15 + pushK(f, 133, 0.004) * 0.8, 1.75, -1.2 - pushK(f, 133, 0.005) * 1.4],
-        look: [1.4, 1.25, -4.5],
-        fov: 40,
+        pos: [-1.25 + pushK(f, 133, 0.004) * 0.65, 1.75, -0.75 - pushK(f, 133, 0.005) * 1.15],
+        look: [1.35, 1.22, -4.4],
+        fov: 42,
       }),
     },
   ],
@@ -142,9 +142,9 @@ const CAM_KEYS: Record<number, CamKey[]> = {
       s: (f) => {
         const u = clamp01((f - 233) / 96);
         return {
-          pos: [0.25 - u * 0.35, 0.95 + u * 0.2, -2.55 - u * 0.7],
-          look: [1.55, 1.05, -4.4],
-          fov: 38,
+          pos: [-1.15 - u * 0.25, 1.25 + u * 0.15, -2.05 - u * 0.35],
+          look: [1.15, 1.05, -4.35],
+          fov: 40,
         };
       },
     },
@@ -154,10 +154,10 @@ const CAM_KEYS: Record<number, CamKey[]> = {
       f: 329,
       cut: true,
       s: (f) => ({
-        pos: [-0.45 + pushK(f, 329, 0.003) * 0.35, 1.55, -2.15 - pushK(f, 329, 0.004) * 0.55],
-        look: [1.05, 1.38, -4.1],
-        fov: 32,
-        roll: -0.055,
+        pos: [-0.85 + pushK(f, 329, 0.003) * 0.25, 1.48, -1.65 - pushK(f, 329, 0.004) * 0.35],
+        look: [0.68, 1.32, -3.65],
+        fov: 34,
+        roll: -0.045,
       }),
     },
   ],
@@ -168,9 +168,9 @@ const CAM_KEYS: Record<number, CamKey[]> = {
       s: (f) => {
         const u = clamp01((f - 417) / 100);
         return {
-          pos: [0.15, 2.1 - u * 0.55, -1.35],
-          look: [3.2, 4.45 - u * 3.8, -4.2],
-          fov: 36,
+          pos: [-2.15, 4.85 - u * 1.1, -1.15],
+          look: [4.15, 4.4 - u * 2.5, -4.2],
+          fov: 39,
         };
       },
     },
@@ -180,9 +180,9 @@ const CAM_KEYS: Record<number, CamKey[]> = {
       f: 517,
       cut: true,
       s: (f) => ({
-        pos: [-0.35 - pushK(f, 517, 0.003) * 0.35, 1.62, -6.2 - pushK(f, 517, 0.0035) * 0.55],
-        look: [-2.05, 1.32, -8.45],
-        fov: 35,
+        pos: [0.85 - pushK(f, 517, 0.003) * 0.25, 1.52, -6.15 - pushK(f, 517, 0.0035) * 0.35],
+        look: [-2.15, 1.28, -8.85],
+        fov: 38,
       }),
     },
   ],
@@ -202,10 +202,10 @@ const CAM_KEYS: Record<number, CamKey[]> = {
       f: 735,
       cut: true,
       s: (f) => ({
-        pos: [-0.55 + pushK(f, 735, 0.0035) * 0.45, 1.62, -2.0 - pushK(f, 735, 0.004) * 0.5],
-        look: [1.15, 1.35, -4.1],
-        fov: 35,
-        roll: 0.03,
+        pos: [-1.05 + pushK(f, 735, 0.0035) * 0.25, 1.48, -1.55 - pushK(f, 735, 0.004) * 0.35],
+        look: [0.65, 1.30, -3.65],
+        fov: 36,
+        roll: 0.025,
       }),
     },
   ],
@@ -214,9 +214,9 @@ const CAM_KEYS: Record<number, CamKey[]> = {
       f: 831,
       cut: true,
       s: (f) => ({
-        pos: [0.45 + pushK(f, 831, 0.003) * 0.5, 1.55, -1.75 - pushK(f, 831, 0.004) * 0.7],
-        look: [2.6, 1.32, -4.15],
-        fov: 38,
+        pos: [0.95 + pushK(f, 831, 0.003) * 0.3, 1.42, -0.75 - pushK(f, 831, 0.004) * 0.35],
+        look: [4.15, 1.25, -2.85],
+        fov: 40,
       }),
     },
   ],
@@ -227,8 +227,8 @@ const CAM_KEYS: Record<number, CamKey[]> = {
       s: (f) => {
         const u = clamp01((f - 937) / 97);
         return {
-          pos: [-0.85, 2.35 + u * 0.65, -0.95 - u * 0.8],
-          look: [3.2, 3.9 - u * 0.4, -4.2],
+          pos: [-2.15, 5.15 + u * 0.35, -1.1 - u * 0.55],
+          look: [4.25, 4.35 - u * 0.25, -4.15],
           fov: 40,
         };
       },
@@ -248,9 +248,9 @@ const CAM_KEYS: Record<number, CamKey[]> = {
       f: 1138,
       dur: 28,
       s: (f) => ({
-        pos: [0.35 + pushK(f, 1138, 0.003) * 0.5, 1.48, -1.6 - pushK(f, 1138, 0.004) * 0.6],
-        look: [2.95, 1.15, -4.15],
-        fov: 36,
+        pos: [0.75 + pushK(f, 1138, 0.003) * 0.25, 1.48, -0.55 - pushK(f, 1138, 0.004) * 0.35],
+        look: [4.10, 1.15, -2.95],
+        fov: 40,
       }),
     },
   ],
@@ -275,18 +275,18 @@ const CAM_KEYS: Record<number, CamKey[]> = {
       f: 1539,
       cut: true,
       s: (f) => ({
-        pos: [0.55 + pushK(f, 1539, 0.002) * 0.3, 1.32, -2.05 - pushK(f, 1539, 0.003) * 0.45],
-        look: [2.85, 1.05, -4.15],
-        fov: 34,
+        pos: [0.85 + pushK(f, 1539, 0.002) * 0.2, 1.38, -0.70 - pushK(f, 1539, 0.003) * 0.3],
+        look: [4.05, 1.12, -2.95],
+        fov: 38,
       }),
     },
     {
       f: 1720,
       dur: 28,
       s: (f) => ({
-        pos: [-0.25 - pushK(f, 1720, 0.002) * 0.3, 1.58, -5.6 - pushK(f, 1720, 0.003) * 0.5],
-        look: [-2.15, 1.35, -8.35],
-        fov: 36,
+        pos: [1.15 - pushK(f, 1720, 0.002) * 0.25, 1.48, -6.15 - pushK(f, 1720, 0.003) * 0.35],
+        look: [-2.15, 1.25, -8.95],
+        fov: 40,
       }),
     },
   ],
@@ -294,20 +294,20 @@ const CAM_KEYS: Record<number, CamKey[]> = {
 
 export const DOF_STOPS: DofStop[] = [
   { f: 0, cInf: 0.45, focus: () => [0.5, 1.8, -5.5] },
-  { f: 83, cInf: 0.65, focus: () => [3.2, 3.2, -4.1] },
+  { f: 83, cInf: 0.55, focus: () => [4.15, 4.1, -4.25] },
   { f: 133, cInf: 0.45, focus: () => SOMAD_POS },
-  { f: 329, cInf: 0.72, focus: () => [1.05, 1.4, -4.1] },
-  { f: 417, cInf: 0.65, focus: () => [3.0, 2.6, -4.2] },
-  { f: 517, cInf: 0.68, focus: () => BU_SITI_POS },
+  { f: 329, cInf: 0.72, focus: () => SOMAD_POS },
+  { f: 417, cInf: 0.55, focus: () => [4.15, 3.6, -4.2] },
+  { f: 517, cInf: 0.65, focus: () => BU_SITI_POS },
   { f: 649, cInf: 0.68, focus: () => PAK_RT_POS },
   { f: 735, cInf: 0.65, focus: () => SOMAD_POS },
-  { f: 831, cInf: 0.55, focus: () => [2.6, 1.3, -4.15] },
-  { f: 937, cInf: 0.55, focus: () => [3.2, 3.6, -4.2] },
+  { f: 831, cInf: 0.55, focus: () => [4.05, 1.25, -2.95] },
+  { f: 937, cInf: 0.50, focus: () => [4.25, 4.35, -4.15] },
   { f: 1034, cInf: 0.42, focus: () => [-0.8, 1.5, -7.5] },
-  { f: 1138, cInf: 0.55, focus: () => [2.95, 1.15, -4.15] },
+  { f: 1138, cInf: 0.55, focus: () => [4.10, 1.15, -2.95] },
   { f: 1255, cInf: 0.35, focus: () => [0.4, 2.4, -5.5] },
-  { f: 1539, cInf: 0.62, focus: () => [2.85, 1.1, -4.15] },
-  { f: 1720, cInf: 0.65, focus: () => BU_SITI_POS },
+  { f: 1539, cInf: 0.60, focus: () => [4.05, 1.12, -2.95] },
+  { f: 1720, cInf: 0.62, focus: () => BU_SITI_POS },
 ];
 
 export function camAt(shotId: number, f: number): Cam {
