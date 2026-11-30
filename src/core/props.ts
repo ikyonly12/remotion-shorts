@@ -254,3 +254,23 @@ export function createBucket(opts: { col?: string; rTop?: number; rBot?: number;
   }
   return g;
 }
+
+// --- New Prop: Wallet (teal‑tinted variant) --------------------------------------------
+/** Procedural simple wallet prop (2‑D rectangle with leather texture). */
+export function createWallet(batch: Batch, x: number, y: number, z: number, scale = 1, color = '#5f9ea0') {
+  // Base rectangle for wallet body
+  const bodyGeo = boxGeo(V(-0.5, 0, -0.3), V(0.5, 0.2, 0.3), 0, true);
+  const bodyMat = makeToonMat(color);
+  batch.add(bodyGeo, bodyMat, new THREE.Matrix4().makeTranslation(x, y, z));
+
+  // Flap (slightly thinner, darker)
+  const flapGeo = boxGeo(V(-0.5, 0.2, -0.3), V(0.5, 0.25, 0.3), 0, true);
+  const flapMat = makeToonMat('#3b5966');
+  batch.add(flapGeo, flapMat, new THREE.Matrix4().makeTranslation(x, y, z));
+
+  // Optional button / zipper mark
+  const buttonGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.01, 6);
+  const buttonMat = makeToonMat('#c9c9c9');
+  batch.add(buttonGeo, buttonMat, new THREE.Matrix4().makeTranslation(x, y + 0.22, z + 0.28));
+}
+// -----------------------------------------------------------------------------

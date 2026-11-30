@@ -30,3 +30,5 @@ This catalog tracks reusable 3D/2D primitives, shaders, textures, atmosphere kit
 | `src/core/cast.ts` | `Pool`, `Actor`, `Fx`, `blinkAt`, `cardLightAngle`, `stageScene` | Dynamic per-episode actor arrays & shadow blobs |
 | `src/core/Subtitles.tsx` | `Subtitles`, `CalloutOverlay`, `chunkWords` | `maxWords`, `bottomPx`, `fontSize`, `highlightColor`, 2D diagram callouts |
 | `src/core/ShortComposition.tsx` | `ShortComposition` (imperative `EffectComposer`, cross-dissolves, flash, subtitles, callouts, audio) | Composition-specific `shots`, `dofStops`, `createWorld`, `words`, `callouts` |
+
+- **Wallet** – teal‑tinted variant for POV test (procedural box geometry, used in niche 5).
