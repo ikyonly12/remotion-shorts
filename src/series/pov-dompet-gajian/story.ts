@@ -49,7 +49,7 @@ export const CALLOUTS: CalloutItem[] = [
     id: "hemat",
     startSec: 14.85,
     endSec: 18.1,
-    title: "TEKAT BUDI:",
+    title: "TEKAD BUDI:",
     subtitle: "BULAN INI WAJIB HEMAT",
     xPct: 50,
     yPct: 19,
