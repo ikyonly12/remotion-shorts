@@ -6,6 +6,7 @@ import { NOINK } from "./ink";
 import { ctex, cloudHD } from "./paint";
 import { Cam, V3, clamp01 } from "./camera";
 import { bakePMREMEnv } from "./assets";
+import { PbrProfileId, resolvePbrProfile } from "./qualityProfile";
 
 const discTex = () =>
   ctex("sunDisc", 128, 128, (g) => {
@@ -214,16 +215,18 @@ export type PBRLightingOpts = {
   gl?: THREE.WebGLRenderer;
   hdriKey?: string;
   hdriTex?: THREE.DataTexture | null;
+  profile?: PbrProfileId;
   envIntensity?: number;
   sunIntensity?: number;
   hemiIntensity?: number;
   fogNear?: number;
   fogFar?: number;
+  fogDensity?: number;
   fogColor?: string;
   shadowRadius?: number;
 };
 
-/** Physical IBL + warm atmospheric haze lighting pass for cinematic_pbr worlds (no blue-purple twoTone block shadows). */
+/** Physical IBL + Style-DNA lighting, vibrant gradient sky, ~4:1 sun:fill contrast, and Exp2 horizon haze. */
 export function applyPBRShotLighting(
   rig: SkyRig,
   shotId: number,
@@ -233,18 +236,20 @@ export function applyPBRShotLighting(
   scene: THREE.Scene,
   opts: PBRLightingOpts = {},
 ): THREE.Vector3 {
+  const prof = resolvePbrProfile(light, opts.profile);
   const sunDir = applyShotLighting(rig, shotId, light, camSpec, cam, scene, opts);
   const {
     gl,
     hdriKey = light,
     hdriTex,
-    envIntensity = light === "night" || light === "moody" ? 0.52 : 0.78,
-    sunIntensity = light === "golden" ? 2.4 : light === "moody" ? 0.85 : light === "night" ? 0.45 : 2.1,
-    hemiIntensity = light === "night" ? 0.35 : 0.55,
-    fogNear = light === "night" || light === "moody" ? 11 : 13,
-    fogFar = light === "night" || light === "moody" ? 58 : 72,
-    fogColor,
-    shadowRadius = 4.2,
+    envIntensity = prof.envIntensity,
+    sunIntensity = prof.sun.intensity,
+    hemiIntensity = prof.hemi.intensity,
+    fogNear = prof.fog.near,
+    fogFar = prof.fog.far,
+    fogDensity = prof.fog.density,
+    fogColor = prof.fog.color,
+    shadowRadius = prof.sun.shadowRadius,
   } = opts;
 
   if (gl && hdriTex) {
@@ -252,32 +257,54 @@ export function applyPBRShotLighting(
     scene.environmentIntensity = envIntensity;
   }
 
-  // Soft physically-balanced key sun + warm/cool hemisphere fill (eliminates flat shadow blocks)
+  // Override sky dome stops & cloud tint for crisp saturated Style-DNA sky (instead of legacy pastel LOOK)
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const skyBoost = light === "golden" || light === "day" ? 1.25 : 1.0;
+  prof.sky.c.forEach((col, i) => {
+    const uCol = rig.skyMat.uniforms[`c${i}`].value as THREE.Color;
+    uCol.set(col).multiplyScalar(skyBoost);
+  });
+  (rig.skyMat.uniforms.e.value as THREE.Vector4).set(
+    rad(prof.sky.e[1]),
+    rad(prof.sky.e[2]),
+    rad(prof.sky.e[3]),
+    rad(prof.sky.e[4]),
+  );
+
+  // Tinted sunlit clouds matching sky profile rather than murky brown LOOK clouds
+  const cloudKey: LightKey = light === "golden" || light === "day" ? "day" : light;
+  rig.clouds.forEach((m, idx) => {
+    const mat = m.material as THREE.MeshBasicMaterial;
+    mat.map = rig.cloudMaps[cloudKey][idx % 4];
+    mat.color.set(prof.sky.cloudColor).multiplyScalar(light === "golden" || light === "day" ? 1.15 : 1.0);
+    mat.opacity = prof.sky.cloudOpacity;
+    mat.needsUpdate = true;
+  });
+
+  // Dominant key sun + restrained hemisphere ground bounce for 4:1+ sunlit vs shadow modeling
+  rig.sun.color.set(prof.sun.color);
   rig.sun.intensity = sunIntensity;
   rig.sun.shadow.radius = shadowRadius;
-  rig.sun.shadow.normalBias = 0.018;
-  rig.sun.shadow.bias = -0.0002;
+  rig.sun.shadow.normalBias = prof.sun.shadowNormalBias;
+  rig.sun.shadow.bias = prof.sun.shadowBias;
+
+  rig.hemi.color.set(prof.hemi.skyColor);
+  rig.hemi.groundColor.set(prof.hemi.groundColor);
   rig.hemi.intensity = hemiIntensity;
 
-  if (light === "golden") {
-    rig.sun.color.set("#ffca8e");
-    rig.hemi.color.set("#b9cae8");
-    rig.hemi.groundColor.set("#9a795c");
-    rig.fog.color.set(fogColor ?? "#dfb895");
-  } else if (light === "moody") {
-    rig.sun.color.set("#b4c6e0");
-    rig.hemi.color.set("#7384a2");
-    rig.hemi.groundColor.set("#444952");
-    rig.fog.color.set(fogColor ?? "#5b6982");
-  } else if (light === "night") {
-    rig.sun.color.set("#9bb0db");
-    rig.hemi.color.set("#32446a");
-    rig.hemi.groundColor.set("#262220");
-    rig.fog.color.set(fogColor ?? "#25314b");
-  } else if (fogColor) {
+  // Keep secondary sky fill very subtle so shadow cavities retain deep contrast
+  rig.fill.color.set(prof.hemi.skyColor);
+  rig.fill.intensity = light === "night" || light === "moody" ? 0.14 : 0.08;
+
+  // Smooth exponential horizon haze for distance depth without washing out foreground
+  if (prof.fog.type === "exp2" && fogDensity > 0) {
+    scene.fog = new THREE.FogExp2(fogColor, fogDensity);
+  } else {
     rig.fog.color.set(fogColor);
+    rig.fog.near = fogNear;
+    rig.fog.far = fogFar;
+    scene.fog = rig.fog;
   }
-  rig.fog.near = fogNear;
-  rig.fog.far = fogFar;
+  scene.background = new THREE.Color(fogColor);
   return sunDir;
 }

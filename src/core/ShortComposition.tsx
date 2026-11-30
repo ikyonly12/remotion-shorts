@@ -23,6 +23,7 @@ import {
 import { InkPass, NOINK, noInkFallback } from "./ink";
 import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
+import { PbrProfileId, resolvePbrProfile } from "./qualityProfile";
 import { ShotSpec, V3, evalDof, layersAt, DofStop } from "./camera";
 import { CalloutItem, CalloutOverlay, Subtitles, WordTiming } from "./Subtitles";
 
@@ -72,12 +73,12 @@ const makeBloom = (mode: RenderMode) => {
   const isPBR = mode === "cinematic_pbr";
   const b = new BloomEffect({
     blendFunction: BlendFunction.ADD,
-    intensity: isPBR ? 0.30 : 0.48,
-    luminanceThreshold: isPBR ? 1.15 : 1.0,
-    luminanceSmoothing: isPBR ? 0.32 : 0.2,
+    intensity: isPBR ? 0.24 : 0.48,
+    luminanceThreshold: isPBR ? 0.94 : 1.0,
+    luminanceSmoothing: isPBR ? 0.3 : 0.2,
     mipmapBlur: true,
     levels: 6,
-    radius: isPBR ? 0.72 : 0.6,
+    radius: isPBR ? 0.55 : 0.6,
   });
   const mip = b.mipmapBlurPass;
   const setSize = mip.setSize.bind(mip);
@@ -98,7 +99,8 @@ const InnerScene: React.FC<{
   renderMode: RenderMode;
   toneMapping: ToneMode;
   exposure: number;
-}> = ({ shotId, shots, dofStops, createWorld, renderMode, toneMapping, exposure }) => {
+  pbrProfile?: PbrProfileId;
+}> = ({ shotId, shots, dofStops, createWorld, renderMode, toneMapping, exposure, pbrProfile }) => {
   const f = useCurrentFrame();
   const { camera, scene, gl } = useThree();
   const world = useMemo(() => createWorld(), [createWorld]);
@@ -186,9 +188,17 @@ const InnerScene: React.FC<{
   fx.lens.cInf = d.cInf;
 
   const shot = shots.find((s) => s.id === shotId) ?? shots[0];
-  gradeFor(fx.grade, shot.light);
   if (renderMode === "cinematic_pbr") {
-    fx.grade.amount = Math.min(0.65, GRADE_STRENGTH[shot.light]);
+    const prof = resolvePbrProfile(shot.light, pbrProfile);
+    const pg = prof.grade;
+    const tag = fx.grade as unknown as { _pbrKey?: string };
+    if (tag._pbrKey !== prof.id) {
+      fx.grade.set(pg.params);
+      tag._pbrKey = prof.id;
+    }
+    fx.grade.amount = pg.amount;
+  } else {
+    gradeFor(fx.grade, shot.light);
   }
   fx.grain.seed = f;
 
@@ -204,7 +214,8 @@ const ShotCanvas: React.FC<{
   renderMode: RenderMode;
   toneMapping: ToneMode;
   exposure: number;
-}> = ({ shotId, alpha, shots, dofStops, createWorld, renderMode, toneMapping, exposure }) => (
+  pbrProfile?: PbrProfileId;
+}> = ({ shotId, alpha, shots, dofStops, createWorld, renderMode, toneMapping, exposure, pbrProfile }) => (
   <AbsoluteFill style={{ opacity: alpha }}>
     <ThreeCanvas
       width={1080}
@@ -226,6 +237,7 @@ const ShotCanvas: React.FC<{
         renderMode={renderMode}
         toneMapping={toneMapping}
         exposure={exposure}
+        pbrProfile={pbrProfile}
       />
     </ThreeCanvas>
   </AbsoluteFill>
@@ -239,12 +251,14 @@ export const ShortComposition: React.FC<{
   renderMode?: RenderMode;
   toneMapping?: ToneMode;
   exposure?: number;
+  pbrProfile?: PbrProfileId;
   words?: WordTiming[];
   callouts?: CalloutItem[];
   flashAt?: number;
   audioSrc?: string;
   bgColor?: string;
   subtitleBottomPx?: number;
+  subtitleStyle?: "bold" | "editorial";
   watermark?: string;
 }> = ({
   shots,
@@ -254,12 +268,14 @@ export const ShortComposition: React.FC<{
   renderMode = "toon_ink",
   toneMapping = renderMode === "cinematic_pbr" ? "agx" : "neutral",
   exposure = 1.0,
+  pbrProfile,
   words,
   callouts,
   flashAt = -1,
   audioSrc,
   bgColor = "#cfe3f2",
   subtitleBottomPx = 420,
+  subtitleStyle = renderMode === "cinematic_pbr" ? "editorial" : "bold",
   watermark,
 }) => {
   const f = useCurrentFrame();
@@ -301,12 +317,13 @@ export const ShortComposition: React.FC<{
           renderMode={renderMode}
           toneMapping={toneMapping}
           exposure={exposure}
+          pbrProfile={pbrProfile}
         />
       ))}
       {flash > 0 ? <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} /> : null}
       {callouts && callouts.length > 0 ? <CalloutOverlay items={callouts} /> : null}
       {words && words.length > 0 ? (
-        <Subtitles words={words} bottomPx={subtitleBottomPx} watermark={watermark} />
+        <Subtitles words={words} bottomPx={subtitleBottomPx} watermark={watermark} subtitleStyle={subtitleStyle} />
       ) : null}
       {audioSrc ? <Audio src={audioSrc} /> : null}
     </AbsoluteFill>

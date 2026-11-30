@@ -55,6 +55,27 @@ export const chunkWords = (words: WordTiming[], maxWords = 3, maxChars = 22): Ph
   return chunks;
 };
 
+const SUBTITLE_PRESETS = {
+  bold: {
+    fontSize: 58,
+    fontWeight: 900,
+    gap: "14px 26px",
+    WebkitTextStroke: "10px #111318",
+    textShadow: "0 4px 12px rgba(0,0,0,0.65)",
+    wmFontSize: 28,
+    wmTop: 14,
+  },
+  editorial: {
+    fontSize: 46,
+    fontWeight: 800,
+    gap: "10px 20px",
+    WebkitTextStroke: "5px #111318",
+    textShadow: "0 3px 8px rgba(0,0,0,0.7)",
+    wmFontSize: 22,
+    wmTop: 10,
+  },
+} as const;
+
 export const Subtitles: React.FC<{
   words: WordTiming[];
   maxWords?: number;
@@ -62,14 +83,19 @@ export const Subtitles: React.FC<{
   fontSize?: number;
   highlightColor?: string;
   watermark?: string;
+  subtitleStyle?: "bold" | "editorial";
 }> = ({
   words,
   maxWords = 3,
   bottomPx = 420,
-  fontSize = 58,
+  fontSize,
   highlightColor = "#FACC15",
   watermark,
+  subtitleStyle = "bold",
 }) => {
+  const isEd = subtitleStyle === "editorial";
+  const preset = SUBTITLE_PRESETS[subtitleStyle];
+  const resolvedFontSize = fontSize ?? preset.fontSize;
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
@@ -96,14 +122,14 @@ export const Subtitles: React.FC<{
           padding: "0 44px",
           textAlign: "center",
           fontFamily: "'Inter', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif",
-          fontWeight: 900,
-          fontSize,
+          fontWeight: preset.fontWeight,
+          fontSize: resolvedFontSize,
           lineHeight: 1.18,
           letterSpacing: "0.01em",
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "center",
-          gap: "14px 26px",
+          gap: preset.gap,
         }}
       >
         {active.words.map((w, idx) => {
@@ -117,9 +143,9 @@ export const Subtitles: React.FC<{
                 transform: isCurrent ? "scale(1.06)" : "scale(1)",
                 display: "inline-block",
                 padding: isCurrent ? "0 4px" : "0 1px",
-                WebkitTextStroke: "10px #111318",
+                WebkitTextStroke: preset.WebkitTextStroke,
                 paintOrder: "stroke fill",
-                textShadow: "0 4px 12px rgba(0,0,0,0.65)",
+                textShadow: preset.textShadow,
               }}
             >
               {w.word}
@@ -130,12 +156,12 @@ export const Subtitles: React.FC<{
       {watermark ? (
         <div
           style={{
-            marginTop: 14,
+            marginTop: preset.wmTop,
             fontFamily: "'Inter', system-ui, sans-serif",
             fontWeight: 700,
-            fontSize: 28,
-            color: "rgba(255,255,255,0.72)",
-            WebkitTextStroke: "4px rgba(15,18,24,0.8)",
+            fontSize: preset.wmFontSize,
+            color: isEd ? "rgba(255,255,255,0.62)" : "rgba(255,255,255,0.72)",
+            WebkitTextStroke: isEd ? "3px rgba(15,18,24,0.72)" : "4px rgba(15,18,24,0.8)",
             paintOrder: "stroke fill",
           }}
         >
