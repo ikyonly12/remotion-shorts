@@ -268,12 +268,12 @@ function camForShot(shotId: number, f: number): { pos: V3; look: V3; fov: number
         swayT: t,
       });
     case 6:
-      // W3B: Diagonal storm 2-shot w/ commuter under wide 214u umbrella & crossing guard
+      // W3B: Dutch storm 2-shot framing full 214u umbrella + guard cleanly in front of boom arm
       return {
         pos: [base.pos[0], base.pos[1], base.pos[2] - u * 0.22],
         look: base.look,
         fov: base.fov,
-        roll: 0.078,
+        roll: 0.06,
       };
     case 7:
       // W4A: Starlit clearing wide across warm campfire & canvas tent
@@ -350,7 +350,7 @@ function createCalibrationWorld(): StoryWorld {
     bg: "#b0a388",
   });
   w1Sign.position.set(parkSignLoc.x, parkSignLoc.y ?? 0, parkSignLoc.z);
-  w1Sign.rotation.y = -0.22;
+  w1Sign.rotation.y = -0.35;
   w1Group.add(w1Sign);
 
   const w1Trees: InstanceSpec[] = [
@@ -504,8 +504,8 @@ function createCalibrationWorld(): StoryWorld {
       targets: [[-0.85, HEAD_Y, -6.8], [0.55, HEAD_Y, -7.2], [parkSignLoc.x, 1.25, parkSignLoc.z]],
       actorCards: [[-0.85, 0, -6.8], [0.55, 0, -7.2]],
     },
-    5: { targets: [[-2.02, HEAD_Y, 85.4], [1.58, HEAD_Y, 83.2], [-1.72, 2.15, 82.8]], actorCards: [[-2.02, 0, 85.4], [1.58, 0, 83.2]] },
-    6: { targets: [[-2.02, HEAD_Y, 85.4], [1.58, HEAD_Y, 83.2]], actorCards: [[-2.02, 0, 85.4], [1.58, 0, 83.2]] },
+    5: { targets: [[-1.78, HEAD_Y, 86.8], [1.48, HEAD_Y, 85.8], [-1.72, 2.15, 82.8]], actorCards: [[-1.78, 0, 86.8], [1.48, 0, 85.8]] },
+    6: { targets: [[-1.78, HEAD_Y, 86.8], [1.48, HEAD_Y, 85.8]], actorCards: [[-1.78, 0, 86.8], [1.48, 0, 85.8]] },
     7: { targets: [[1.18, HEAD_Y, 47.25], [0.45, 0.35, 48.5], [-1.65, 0.9, 46.6]], actorCards: [[1.18, 0, 47.25]] },
     9: {
       targets: [[-0.85, HEAD_Y, 128.4], [0.55, HEAD_Y, 127.8], [ROOF_SIGN_ANCHOR.x, 1.25, ROOF_SIGN_ANCHOR.z]],
@@ -604,16 +604,16 @@ function createCalibrationWorld(): StoryWorld {
       actors.push({
         key: `w3_com_${b1}_${shotId}`,
         draw: (p) => bodyFront(p, CHAR_COMMUTER, { expr: shotId === 6 ? "nervous" : "pained", mode: "stand", blink: b1, look: 1, prop: { kind: "umbrella" }, light: lAng, editorial: true }),
-        x: -2.02,
+        x: -1.78,
         y: 0.0,
-        z: 85.4,
+        z: 86.8,
       });
       actors.push({
         key: `w3_grd_${b2}_${shotId}`,
         draw: (p) => bodyFront(p, CHAR_GUARD, { expr: "stern", mode: "stand", blink: b2, look: -1, prop: { kind: "lantern" }, light: lAng, editorial: true }),
-        x: 1.58,
+        x: 1.48,
         y: 0.0,
-        z: 83.2,
+        z: 85.8,
       });
     } else if (shotId === 7 || shotId === 8) {
       actors.push({

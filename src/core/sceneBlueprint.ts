@@ -145,36 +145,40 @@ export function synthesizeMoodRecipe(input: MoodInput): MoodRecipe {
 
   // 1. Time-of-day modulation
   if (input.timeOfDay === "dawn") {
-    prof.sun.color = "#ffd6ad";
-    prof.sun.defaultEl = 12;
-    prof.sun.intensity = input.weather === "mist" ? 2.6 : 3.2;
-    prof.hemi.skyColor = "#a8c7e0";
-    prof.hemi.groundColor = "#4e5b52";
-    prof.hemi.intensity = 0.65;
+    prof.sun.color = "#ffd099";
+    prof.sun.defaultEl = 14;
+    prof.sun.intensity = input.weather === "mist" ? 3.15 : 3.45;
+    prof.hemi.skyColor = "#9cc0db";
+    prof.hemi.groundColor = "#424f3c";
+    prof.hemi.intensity = 0.54;
     prof.fog.type = "exp2";
-    prof.fog.color = "#c8d8db";
-    prof.fog.density = Math.max(prof.fog.density, 0.022);
-    prof.sky.c = ["#d9d4c4", "#98b8cf", "#5b86ab", "#33587d", "#1d3552"];
+    prof.fog.color = "#c8d4d4";
+    prof.fog.density = input.weather === "mist" ? 0.015 : 0.012;
+    prof.sky.c = ["#e0cbb4", "#98b8cf", "#5b86ab", "#33587d", "#1d3552"];
     prof.sky.cloudColor = "#f5dcc4";
     prof.scatter.sunGlowCol = "#ffd9a8";
-    prof.scatter.horizonWarm = 0.34;
-    prof.cardLight = { tint: "#fcead6", shade: "#53697a", rimColor: "#ffcf96", rimStrength: 0.34 };
+    prof.scatter.horizonWarm = 0.36;
+    prof.cardLight = { tint: "#fcead6", shade: "#4d5e59", rimColor: "#ffcf96", rimStrength: 0.36 };
   } else if (input.timeOfDay === "dusk") {
-    prof.sun.color = input.weather === "storm" ? "#6d88b0" : "#e8926a";
-    prof.sun.defaultEl = 10;
-    prof.sun.intensity = input.weather === "storm" ? 1.55 : 2.5;
-    prof.hemi.skyColor = input.weather === "storm" ? "#415678" : "#7078a8";
-    prof.hemi.groundColor = "#2a2b36";
-    prof.hemi.intensity = 0.56;
+    prof.sun.color = input.weather === "storm" ? "#d6b88e" : "#e8926a";
+    prof.sun.defaultEl = 12;
+    prof.sun.intensity = input.weather === "storm" ? 2.15 : 2.6;
+    prof.hemi.skyColor = input.weather === "storm" ? "#607080" : "#7078a8";
+    prof.hemi.groundColor = "#383430";
+    prof.hemi.intensity = 0.50;
     prof.fog.type = "exp2";
-    prof.fog.color = input.weather === "storm" ? "#3b475c" : "#6c6378";
-    prof.fog.density = input.weather === "storm" ? 0.032 : 0.020;
+    prof.fog.color = input.weather === "storm" ? "#464f59" : "#6c6378";
+    prof.fog.density = input.weather === "storm" ? 0.024 : 0.018;
     prof.sky.c = input.weather === "storm"
-      ? ["#49566e", "#38455c", "#293548", "#1c2636", "#121824"]
+      ? ["#525c69", "#424d5c", "#323c4a", "#232c38", "#171d26"]
       : ["#df8966", "#8c6980", "#4f4b6e", "#2d3052", "#181d38"];
-    prof.sky.cloudColor = input.weather === "storm" ? "#546078" : "#c78377";
+    prof.sky.cloudColor = input.weather === "storm" ? "#636b78" : "#c78377";
     prof.sky.cloudOpacity = input.weather === "storm" ? 0.85 : 0.72;
     prof.scatter.stars = input.weather === "storm" ? 0.0 : 0.28;
+    if (input.weather === "storm") {
+      prof.grade.params.tintS = [-0.002, -0.002];
+      prof.cardLight = { tint: "#e3e8ed", shade: "#3f4650", rimColor: "#9eb8d6", rimStrength: 0.36 };
+    }
   } else if (input.timeOfDay === "night") {
     prof.envIntensity = input.hasWarmSource ? 0.30 : 0.24;
     prof.sun.intensity = input.weather === "clear" ? 1.65 : 1.35;
@@ -216,16 +220,16 @@ export function synthesizeMoodRecipe(input: MoodInput): MoodRecipe {
   // 3. Weather modulation & particle emission
   if (input.weather === "mist") {
     prof.fog.type = "exp2";
-    prof.fog.density = Math.max(prof.fog.density, 0.032);
+    prof.fog.density = Math.min(prof.fog.density, 0.017);
     particles.push({
       kind: "ground_mist",
-      count: 42,
+      count: 26,
       color: input.timeOfDay === "dawn" ? "#e3ebec" : "#cfdbe0",
-      opacity: 0.28,
-      size: 2.8,
+      opacity: 0.16,
+      size: 2.2,
       speed: 0.14,
-      minY: 0.12,
-      maxY: 1.05,
+      minY: 0.06,
+      maxY: 0.48,
     });
     particles.push({
       kind: "sunlit_dust",

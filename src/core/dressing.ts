@@ -1153,26 +1153,53 @@ export function createCampClearingKit(opts: CampClearingKitOpts): { group: THREE
     g.add(logSeat);
   }
 
-  // A-frame canvas tent with ridge pole & dark doorway
+  // A-frame canvas tent extruded cleanly with flat base on y=0 + open doorway + ridge & upright poles
   const tentG = new THREE.Group();
   const tentMat = makePBRMat({ key: `cmp_tn_${key}`, color: tentColor, roughness: 0.9 });
   const tentInnerMat = makePBRMat({ key: `cmp_ti_${key}`, color: "#212621", roughness: 0.95 });
-  const roofShell = new THREE.Mesh(new THREE.ConeGeometry(1.45, 2.35, 3), tentMat);
-  roofShell.rotation.x = Math.PI / 2;
-  roofShell.rotation.z = Math.PI / 6;
-  roofShell.scale.set(1.15, 1, 0.95);
-  roofShell.position.set(0, 0.72, 0);
+  const tShape = new THREE.Shape();
+  tShape.moveTo(-1.05, 0);
+  tShape.lineTo(1.05, 0);
+  tShape.lineTo(0, 1.42);
+  tShape.closePath();
+  const tentGeo = new THREE.ExtrudeGeometry(tShape, { depth: 2.35, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 });
+  tentGeo.translate(0, 0, -1.175);
+  const roofShell = new THREE.Mesh(tentGeo, tentMat);
   roofShell.castShadow = roofShell.receiveShadow = true;
-  const doorway = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.15, 3), tentInnerMat);
-  doorway.rotation.x = Math.PI / 2;
-  doorway.position.set(0, 0.45, 1.12);
+  const dShape = new THREE.Shape();
+  dShape.moveTo(-0.46, 0.01);
+  dShape.lineTo(0.46, 0.01);
+  dShape.lineTo(0, 0.96);
+  dShape.closePath();
+  const doorGeo = new THREE.ExtrudeGeometry(dShape, { depth: 0.05, bevelEnabled: false });
+  const doorway = new THREE.Mesh(doorGeo, tentInnerMat);
+  doorway.position.set(0, 0, 1.18);
   const ridgePole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.55, 7), woodMat);
   ridgePole.rotation.x = Math.PI / 2;
   ridgePole.position.set(0, 1.42, 0);
+  for (const pz of [-1.2, 1.2]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 1.46, 6), woodMat);
+    post.position.set(0, 0.73, pz);
+    post.castShadow = true;
+    tentG.add(post);
+  }
   tentG.add(roofShell, doorway, ridgePole);
   tentG.position.set(...tentPos);
   tentG.rotation.y = tentRotY;
   g.add(tentG);
+
+  // Subtle wooded mountain berm silhouettes along back perimeter so horizon never reads bare
+  const ridgeMat = makePBRMat({ key: `cmp_rg_${key}`, color: "#263329", roughness: 0.95 });
+  for (const h of [
+    { x: -6.5, z: -15.5, r: 4.5, y: 1.8 },
+    { x: 0.0, z: -16.8, r: 5.8, y: 2.2 },
+    { x: 7.0, z: -15.2, r: 4.6, y: 1.9 },
+  ]) {
+    const mound = new THREE.Mesh(new THREE.SphereGeometry(h.r, 12, 8), ridgeMat);
+    mound.scale.set(1.3, h.y / h.r, 0.7);
+    mound.position.set(h.x, 0, h.z);
+    g.add(mound);
+  }
 
   return { group: g, fireLight };
 }

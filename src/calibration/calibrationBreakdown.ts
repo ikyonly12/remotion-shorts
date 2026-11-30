@@ -6,7 +6,7 @@ import { snapOnSurface } from "../core/propContract";
 
 // 1. Forest Botanical Park Trail (centered at world z = -10, x = -18..18)
 const parkLawnZone = { id: "park_lawn", kind: "ground" as const, xMin: -16, xMax: 16, zMin: -25, zMax: 8, topY: 0 };
-const parkSignAnchor = snapOnSurface(parkLawnZone, 2.18, -10.4, 0.42, 0.15);
+const parkSignAnchor = snapOnSurface(parkLawnZone, 1.78, -10.8, 0.42, 0.15);
 
 const LOC_PARK: LocationBible = {
   id: "loc_park_trail",
@@ -68,9 +68,9 @@ const LOC_RAILROAD: LocationBible = {
       id: "commuter_umbrella",
       role: "hero",
       kind: "umbrella",
-      x: -2.02,
+      x: -1.78,
       y: 0,
-      z: 85.4,
+      z: 86.8,
       radius: 0.35,
       height: 1.65,
       scaleVsHead: CANONICAL_PROP_SCALE.umbrellaSpanU / CANONICAL_PROP_SCALE.headWidthU,
@@ -151,7 +151,7 @@ export const CALIBRATION_BEATS: StoryBeat[] = [
     label: "Bench OTS & Park Sign",
     locationId: "loc_park_trail",
     mood: { timeOfDay: "dawn", weather: "mist", tone: "hopeful" },
-    camera: { pos: [-1.15, 1.34, -2.55], look: [-0.05, 1.18, -8.4], fov: 48, roll: 0 },
+    camera: { pos: [-1.1, 1.34, -2.1], look: [0.15, 1.18, -8.4], fov: 50, roll: 0 },
     beatIntent: "Conversational OTS past jogger & botanist with snapped park plaque",
   },
   // World B: Rainy Morning Classroom Interior
@@ -177,7 +177,7 @@ export const CALIBRATION_BEATS: StoryBeat[] = [
     label: "Worm's-Eye Rail Crossing",
     locationId: "loc_rail_crossing",
     mood: { timeOfDay: "dusk", weather: "storm", tone: "tense" },
-    camera: { pos: [-1.18, 0.34, 92.0], look: [0.15, 1.52, 82.5], fov: 68, roll: 0 },
+    camera: { pos: [-0.95, 0.34, 92.2], look: [0.15, 1.52, 82.5], fov: 68, roll: 0 },
     beatIntent: "Low trackside wide along wet steel rails toward barrier & signal mast",
   },
   {
@@ -185,8 +185,8 @@ export const CALIBRATION_BEATS: StoryBeat[] = [
     label: "Storm Dutch Umbrella 2-Shot",
     locationId: "loc_rail_crossing",
     mood: { timeOfDay: "dusk", weather: "storm", tone: "tense" },
-    camera: { pos: [-3.1, 1.38, 88.9], look: [0.0, 1.32, 83.8], fov: 54, roll: 0.08 },
-    beatIntent: "Dutch diagonal 2-shot verifying canonical 214u umbrella over head & railway guard",
+    camera: { pos: [-0.1, 1.36, 94.0], look: [-0.15, 1.32, 86.0], fov: 60, roll: 0.06 },
+    beatIntent: "Dutch 2-shot framing full 214u umbrella + crossing guard in front of gate boom",
   },
   // World D: Clear Starlit Night Campfire Clearing
   {
