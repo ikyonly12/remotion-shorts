@@ -1,46 +1,92 @@
 // Shared Remotion + Three.js imperative-composer composition wrapper (1080x1920, 30 fps).
-// Handles: InkPass -> LensBlur pre/main -> Bloom -> Neutral ToneMap -> GradeEffect -> optional Grain,
-// cross-dissolve shot layers, optional flash frames, dynamic Word-Highlighted Subtitles, Callouts, and Audio.
-import React, { useEffect, useMemo, useRef } from "react";
+// Supports dual renderMode:
+// - "toon_ink" (legacy): InkPass -> LensBlur -> Bloom -> Neutral ToneMap -> GradeEffect
+// - "cinematic_pbr": WorldNormalPass (layer 0) + SSAO -> LensBlur -> Soft Bloom -> AgX/ACES ToneMap -> GradeEffect (+ film grain)
+// Includes async asset preloading via Remotion delayRender/continueRender, cross-dissolves, flash frames, Subtitles, Callouts, Audio.
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, Audio, getInputProps, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useFrame, useThree } from "@react-three/fiber";
-import { BlendFunction, BloomEffect, Effect, EffectComposer, EffectPass, RenderPass, ToneMappingEffect, ToneMappingMode } from "postprocessing";
-import { InkPass, noInkFallback } from "./ink";
+import {
+  BlendFunction,
+  BloomEffect,
+  Effect,
+  EffectComposer,
+  EffectPass,
+  NormalPass,
+  RenderPass,
+  SSAOEffect,
+  ToneMappingEffect,
+  ToneMappingMode,
+} from "postprocessing";
+import { InkPass, NOINK, noInkFallback } from "./ink";
 import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
 import { ShotSpec, V3, evalDof, layersAt, DofStop } from "./camera";
 import { CalloutItem, CalloutOverlay, Subtitles, WordTiming } from "./Subtitles";
 
+export type RenderMode = "toon_ink" | "cinematic_pbr";
+export type ToneMode = "neutral" | "aces" | "agx";
+
 export interface StoryWorld {
   root: THREE.Group;
-  update: (shotId: number, frame: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) => V3;
+  update: (shotId: number, frame: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene, gl?: THREE.WebGLRenderer) => V3;
   dispose?: () => void;
 }
 
-type PostToggles = { ink: boolean; lens: boolean; pre: boolean; bloom: boolean; grade: boolean; grain: boolean };
-const getToggles = (): PostToggles => ({
-  ink: true, lens: true, pre: true, bloom: true, grade: true, grain: false,
+class WorldNormalPass extends NormalPass {
+  private wCam: THREE.Camera;
+  constructor(scene: THREE.Scene, camera: THREE.Camera) {
+    super(scene, camera);
+    this.wCam = camera;
+  }
+  override render(
+    renderer: THREE.WebGLRenderer,
+    inputBuffer: THREE.WebGLRenderTarget | null,
+    outputBuffer: THREE.WebGLRenderTarget | null,
+    deltaTime?: number,
+    stencilTest?: boolean,
+  ) {
+    const mask = this.wCam.layers.mask;
+    this.wCam.layers.disable(NOINK);
+    super.render(renderer, inputBuffer, outputBuffer, deltaTime, stencilTest);
+    this.wCam.layers.mask = mask;
+  }
+}
+
+type PostToggles = { ink: boolean; ao: boolean; lens: boolean; pre: boolean; bloom: boolean; grade: boolean; grain: boolean };
+const getToggles = (mode: RenderMode): PostToggles => ({
+  ink: mode === "toon_ink",
+  ao: mode === "cinematic_pbr",
+  lens: true,
+  pre: true,
+  bloom: true,
+  grade: true,
+  grain: mode === "cinematic_pbr",
   ...((getInputProps() as { post?: Partial<PostToggles> }).post ?? {}),
 });
 const dprOverride = () => (getInputProps() as { post?: { dpr?: number } }).post?.dpr;
 
-const makeBloom = () => {
+const makeBloom = (mode: RenderMode) => {
+  const isPBR = mode === "cinematic_pbr";
   const b = new BloomEffect({
     blendFunction: BlendFunction.ADD,
-    intensity: 0.48,
-    luminanceThreshold: 1.0,
-    luminanceSmoothing: 0.2,
+    intensity: isPBR ? 0.30 : 0.48,
+    luminanceThreshold: isPBR ? 1.15 : 1.0,
+    luminanceSmoothing: isPBR ? 0.32 : 0.2,
     mipmapBlur: true,
     levels: 6,
-    radius: 0.6,
+    radius: isPBR ? 0.72 : 0.6,
   });
   const mip = b.mipmapBlurPass;
   const setSize = mip.setSize.bind(mip);
   mip.setSize = (w: number, h: number) => setSize(Math.round((1920 * w) / Math.max(h, 1)), 1920);
   return b;
 };
+
+const toneEnumOf = (tm: ToneMode) =>
+  tm === "agx" ? ToneMappingMode.AGX : tm === "aces" ? ToneMappingMode.ACES_FILMIC : ToneMappingMode.NEUTRAL;
 
 const fwd = new THREE.Vector3(), fpt = new THREE.Vector3(), tgt = new THREE.Vector3();
 
@@ -49,27 +95,56 @@ const InnerScene: React.FC<{
   shots: ShotSpec[];
   dofStops: DofStop[];
   createWorld: () => StoryWorld;
-}> = ({ shotId, shots, dofStops, createWorld }) => {
+  renderMode: RenderMode;
+  toneMapping: ToneMode;
+  exposure: number;
+}> = ({ shotId, shots, dofStops, createWorld, renderMode, toneMapping, exposure }) => {
   const f = useCurrentFrame();
   const { camera, scene, gl } = useThree();
   const world = useMemo(() => createWorld(), [createWorld]);
-  const on = useMemo(getToggles, []);
+  const on = useMemo(() => getToggles(renderMode), [renderMode]);
 
-  const fx = useMemo(() => ({
-    ink: new InkPass(scene, camera as THREE.PerspectiveCamera),
-    lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }),
-    bloom: makeBloom(),
-    tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }),
-    grade: new GradeEffect(GRADES.day, GRADE_STRENGTH.day),
-    grain: new GrainEffect({ amount: 0.02, cellPx: 1.5 }),
-  }), [camera, scene]);
+  useEffect(() => {
+    gl.toneMappingExposure = exposure;
+  }, [gl, exposure]);
 
-  useEffect(() => () => { fx.ink.dispose(); world.dispose?.(); }, [fx, world]);
+  const fx = useMemo(() => {
+    const cam = camera as THREE.PerspectiveCamera;
+    const normalPass = new WorldNormalPass(scene, cam);
+    const ssao = new SSAOEffect(cam, normalPass.texture, {
+      blendFunction: BlendFunction.MULTIPLY,
+      samples: 11,
+      rings: 7,
+      luminanceInfluence: 0.72,
+      radius: 0.065,
+      intensity: 1.35,
+      minRadiusScale: 0.14,
+      bias: 0.025,
+      fade: 0.015,
+      color: new THREE.Color("#2b211b"),
+    });
+    return {
+      ink: new InkPass(scene, cam),
+      normalPass,
+      ssao,
+      lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }),
+      bloom: makeBloom(renderMode),
+      tone: new ToneMappingEffect({ mode: toneEnumOf(toneMapping) }),
+      grade: new GradeEffect(GRADES.day, GRADE_STRENGTH.day),
+      grain: new GrainEffect({ amount: renderMode === "cinematic_pbr" ? 0.014 : 0.02, cellPx: 1.5 }),
+    };
+  }, [camera, scene, renderMode, toneMapping]);
+
+  useEffect(() => () => { fx.ink.dispose(); fx.normalPass.dispose(); world.dispose?.(); }, [fx, world]);
 
   const composer = useMemo(() => {
     const c = new EffectComposer(gl, { multisampling: 4 });
     c.addPass(new RenderPass(scene, camera as THREE.PerspectiveCamera));
     if (on.ink) c.addPass(fx.ink);
+    if (on.ao) {
+      c.addPass(fx.normalPass);
+      c.addPass(new EffectPass(camera, fx.ssao));
+    }
     if (on.lens && on.pre) c.addPass(new EffectPass(camera, fx.lens.pre));
     const tail: Effect[] = [];
     if (on.lens) tail.push(fx.lens.main);
@@ -100,7 +175,7 @@ const InnerScene: React.FC<{
   }, 1);
 
   const cam = camera as THREE.PerspectiveCamera;
-  const look = world.update(shotId, f, cam, scene);
+  const look = world.update(shotId, f, cam, scene, gl);
   tgt.set(look[0], look[1], look[2]);
   noInkFallback(world.root);
 
@@ -112,6 +187,9 @@ const InnerScene: React.FC<{
 
   const shot = shots.find((s) => s.id === shotId) ?? shots[0];
   gradeFor(fx.grade, shot.light);
+  if (renderMode === "cinematic_pbr") {
+    fx.grade.amount = Math.min(0.65, GRADE_STRENGTH[shot.light]);
+  }
   fx.grain.seed = f;
 
   return <primitive object={world.root} dispose={null} />;
@@ -123,21 +201,32 @@ const ShotCanvas: React.FC<{
   shots: ShotSpec[];
   dofStops: DofStop[];
   createWorld: () => StoryWorld;
-}> = ({ shotId, alpha, shots, dofStops, createWorld }) => (
+  renderMode: RenderMode;
+  toneMapping: ToneMode;
+  exposure: number;
+}> = ({ shotId, alpha, shots, dofStops, createWorld, renderMode, toneMapping, exposure }) => (
   <AbsoluteFill style={{ opacity: alpha }}>
     <ThreeCanvas
       width={1080}
       height={1920}
       {...(dprOverride() ? { dpr: dprOverride() } : {})}
       shadows="percentage"
-      gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }}
+      gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: exposure }}
       onCreated={({ gl }) => {
         gl.shadowMap.enabled = true;
         gl.shadowMap.type = THREE.PCFShadowMap;
       }}
       camera={{ fov: 40, near: 0.2, far: 1500 }}
     >
-      <InnerScene shotId={shotId} shots={shots} dofStops={dofStops} createWorld={createWorld} />
+      <InnerScene
+        shotId={shotId}
+        shots={shots}
+        dofStops={dofStops}
+        createWorld={createWorld}
+        renderMode={renderMode}
+        toneMapping={toneMapping}
+        exposure={exposure}
+      />
     </ThreeCanvas>
   </AbsoluteFill>
 );
@@ -146,6 +235,10 @@ export const ShortComposition: React.FC<{
   shots: ShotSpec[];
   dofStops: DofStop[];
   createWorld: () => StoryWorld;
+  waitForAssets?: () => Promise<unknown>;
+  renderMode?: RenderMode;
+  toneMapping?: ToneMode;
+  exposure?: number;
   words?: WordTiming[];
   callouts?: CalloutItem[];
   flashAt?: number;
@@ -157,6 +250,10 @@ export const ShortComposition: React.FC<{
   shots,
   dofStops,
   createWorld,
+  waitForAssets,
+  renderMode = "toon_ink",
+  toneMapping = renderMode === "cinematic_pbr" ? "agx" : "neutral",
+  exposure = 1.0,
   words,
   callouts,
   flashAt = -1,
@@ -166,6 +263,29 @@ export const ShortComposition: React.FC<{
   watermark,
 }) => {
   const f = useCurrentFrame();
+  const [assetsReady, setAssetsReady] = useState(!waitForAssets);
+  const [delayHandle] = useState(() => (waitForAssets ? delayRender("ShortComposition assets") : null));
+
+  useEffect(() => {
+    if (!waitForAssets || assetsReady) return;
+    let cancelled = false;
+    waitForAssets()
+      .then(() => {
+        if (cancelled) return;
+        setAssetsReady(true);
+        if (delayHandle !== null) continueRender(delayHandle);
+      })
+      .catch((err) => {
+        console.error("Failed loading composition assets:", err);
+        if (delayHandle !== null) continueRender(delayHandle);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [waitForAssets, assetsReady, delayHandle]);
+
+  if (!assetsReady) return <AbsoluteFill style={{ background: bgColor }} />;
+
   const flash = flashAt >= 0 && f >= flashAt && f < flashAt + 4 ? [1, 0.75, 0.45, 0.2][f - flashAt] : 0;
 
   return (
@@ -178,6 +298,9 @@ export const ShortComposition: React.FC<{
           shots={shots}
           dofStops={dofStops}
           createWorld={createWorld}
+          renderMode={renderMode}
+          toneMapping={toneMapping}
+          exposure={exposure}
         />
       ))}
       {flash > 0 ? <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} /> : null}

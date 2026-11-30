@@ -5,6 +5,7 @@ import { drawTextilePattern, TextilePattern } from "./textures";
 
 export const INK = "#241726";
 export const SKIN = "#ffe2c2";
+export const SKIN_EDITORIAL = "#f0eae0";
 const WHITE = "#ffffff";
 const MOUTH = "#5a1e28";
 const TONGUE = "#e86e78";
@@ -478,6 +479,8 @@ export type FrontOpts = {
   facing?: -1 | 0 | 1;
   seed?: number;
   shockLines?: boolean;
+  editorial?: boolean;
+  outlineScale?: number;
 };
 
 const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
@@ -524,17 +527,20 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
   const {
     phase = 0, expr = "neutral", mode = "stand", look = 0, blink = false, lift = 55, prop = null,
     tilt = 0, headTilt = 0, wave, light = DEF_LIGHT, facing = 0, seed = 1, shockLines = false,
+    editorial = false, outlineScale,
   } = opts;
-  const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
+  const olK = outlineScale ?? (editorial ? 0.56 : 1.0);
+  p.ol = 12 * olK;
+  const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? (editorial ? SKIN_EDITORIAL : SKIN), two = Math.PI * 2, lid = lidOf(blink);
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
   const bob = mode === "walk" ? 0.018 * tall * Math.cos(2 * two * phase) : 0;
   const crouchDrop = mode === "crouch" || mode === "kneel" ? 0.42 * HH : 0;
   const torsoBot = mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob + crouchDrop;
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, hipY = torsoBot - 0.12 * HH;
-  const thick = thickAngle(light), ow = 5 * u;
+  const thick = thickAngle(light), ow = 5 * u * olK;
   const legCol = mix(o.pants, INK, 0.55), armCol = mix(o.jacket, INK, 0.5), footCol = o.boots;
-  const legW = 5.8 * u, footW = 7.5 * u;
+  const legW = 5.8 * u * (editorial ? 0.85 : 1), footW = 7.5 * u;
 
   p.rot = null;
   if (mode === "sit") {
@@ -669,6 +675,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
 
 export type SideOpts = {
   phase?: number; expr?: Expr; mode?: "walk" | "stand"; blink?: boolean | number; stride?: number; light?: number; seed?: number; prop?: HeldProp; tilt?: number;
+  editorial?: boolean; outlineScale?: number;
 };
 
 const ik = (hip: P2, ank: P2, l1: number, l2: number): P2 => {
@@ -678,11 +685,13 @@ const ik = (hip: P2, ank: P2, l1: number, l2: number): P2 => {
 };
 
 export const bodySide = (p: Pen, o: Outfit, opts: SideOpts = {}) => {
-  const { phase = 0, expr = "neutral", mode = "walk", blink = false, stride = 1, light = DEF_LIGHT, seed = 1, prop = null, tilt = 0 } = opts;
-  const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, lid = lidOf(blink);
+  const { phase = 0, expr = "neutral", mode = "walk", blink = false, stride = 1, light = DEF_LIGHT, seed = 1, prop = null, tilt = 0, editorial = false, outlineScale } = opts;
+  const olK = outlineScale ?? (editorial ? 0.56 : 1.0);
+  p.ol = 12 * olK;
+  const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? (editorial ? SKIN_EDITORIAL : SKIN), lid = lidOf(blink);
   const H: Blob = { ...headBlob(seed, Bd.a, 1), asym: 0.12, rot: rad(3 + 3 * (rnd(seed, 7) - 0.5)) };
   const W = 2 * H.a, HH = 2 * H.b, u = W / 100, sole = 975, ankY = sole - 4 * u;
-  const thick = thickAngle(light), ow = 5 * u;
+  const thick = thickAngle(light), ow = 5 * u * olK;
   const legLen = (Bd.legs + 0.12) * HH - 4 * u, l1 = legLen / 2, l2 = legLen / 2;
   const nearCol = mix(o.pants, INK, 0.55), farCol = mix(o.pants, INK, 0.75), footCol = o.boots;
   type LegS = { ank: P2; pitch: number; near: boolean };

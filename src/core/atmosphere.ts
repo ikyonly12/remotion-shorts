@@ -21,17 +21,17 @@ const makeBokehTex = () => {
 
 export type DustHandle = {
   group: THREE.Group;
-  update: (t: number) => void;
+  update: (t: number, camPos?: THREE.Vector3) => void;
 };
 
-/** Spawns gentle floating 3D bokeh dust motes across a bounding box. */
+/** Spawns gentle floating 3D bokeh dust motes across a bounding box with near-camera culling. */
 export function createDustMotes(
   parent: THREE.Object3D,
   count: number,
   bounds: { x: [number, number]; y: [number, number]; z: [number, number] },
-  opts: { size?: number; opacity?: number; color?: string; seed?: number } = {},
+  opts: { size?: number; opacity?: number; color?: string; seed?: number; minCamDist?: number } = {},
 ): DustHandle {
-  const { size = 0.14, opacity = 0.55, color = "#fff6db", seed = 17 } = opts;
+  const { size = 0.045, opacity = 0.48, color = "#fff6db", seed = 17, minCamDist = 1.6 } = opts;
   const tex = makeBokehTex();
   const group = new THREE.Group();
   const items: { sp: THREE.Sprite; bx: number; by: number; bz: number; ph: number; spY: number; spX: number }[] = [];
@@ -64,13 +64,68 @@ export function createDustMotes(
   }
   parent.add(group);
 
-  const update = (t: number) => {
+  const minD2 = minCamDist * minCamDist;
+  const update = (t: number, camPos?: THREE.Vector3) => {
     for (const m of items) {
-      m.sp.position.set(
-        m.bx + Math.sin(t * m.spX + m.ph) * 0.28,
-        m.by + Math.cos(t * m.spY + m.ph) * 0.22,
-        m.bz + Math.sin(t * 0.3 + m.ph * 1.3) * 0.2,
-      );
+      const x = m.bx + Math.sin(t * m.spX + m.ph) * 0.28;
+      const y = m.by + Math.cos(t * m.spY + m.ph) * 0.22;
+      const z = m.bz + Math.sin(t * 0.3 + m.ph * 1.3) * 0.2;
+      m.sp.position.set(x, y, z);
+      if (camPos) {
+        const dx = x - camPos.x;
+        const dy = y - camPos.y;
+        const dz = z - camPos.z;
+        m.sp.visible = dx * dx + dy * dy + dz * dz >= minD2;
+      } else {
+        m.sp.visible = true;
+      }
+    }
+  };
+  return { group, update };
+}
+
+/** Creates 3D diagonal weather streaks (rain/ash) with automatic near-camera culling to prevent oversized streaks in lens. */
+export function createWeatherStreaks(
+  parent: THREE.Object3D,
+  count: number,
+  bounds: { x: [number, number]; yMax?: number; z: [number, number] },
+  opts: { color?: string; opacity?: number; width?: number; length?: number; tiltZ?: number; minCamDist?: number } = {},
+): DustHandle {
+  const { color = "#c2dbf5", opacity = 0.34, width = 0.0045, length = 0.38, tiltZ = 0.14, minCamDist = 2.0 } = opts;
+  const yMax = bounds.yMax ?? 6.4;
+  const group = new THREE.Group();
+  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
+  const geo = new THREE.BoxGeometry(width, length, width);
+  const items: { m: THREE.Mesh; bx: number; bz: number; spd: number; ph: number }[] = [];
+
+  for (let i = 0; i < count; i++) {
+    const m = new THREE.Mesh(geo, mat);
+    m.rotation.z = tiltZ;
+    m.layers.set(NOINK);
+    const u = ((i * 73) % 100) / 100;
+    const v = ((i * 37) % 100) / 100;
+    const bx = bounds.x[0] + (bounds.x[1] - bounds.x[0]) * u;
+    const bz = bounds.z[0] + (bounds.z[1] - bounds.z[0]) * v;
+    group.add(m);
+    items.push({ m, bx, bz, spd: 8.5 + (i % 5) * 1.3, ph: (i * 0.27) % 1 });
+  }
+  parent.add(group);
+
+  const minD2 = minCamDist * minCamDist;
+  const update = (t: number, camPos?: THREE.Vector3) => {
+    for (const r of items) {
+      const y = yMax - ((t * r.spd + r.ph * yMax) % yMax);
+      const x = r.bx - (yMax - y) * tiltZ;
+      const z = r.bz;
+      r.m.position.set(x, y, z);
+      if (camPos) {
+        const dx = x - camPos.x;
+        const dy = y - camPos.y;
+        const dz = z - camPos.z;
+        r.m.visible = dx * dx + dy * dy + dz * dz >= minD2;
+      } else {
+        r.m.visible = true;
+      }
     }
   };
   return { group, update };

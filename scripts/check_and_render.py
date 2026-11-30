@@ -106,9 +106,11 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False) -> tuple[
     if dur < 15.0 or not (-17.0 <= lufs <= -12.0):
         raise RuntimeError(f"Audio QA failed: dur={dur:.2f}s, lufs={lufs:.2f}")
 
+    run(["node", "scripts/test_subtitles.mjs", words_json])
+    run(["node", "scripts/qa_camera.mjs", os.path.join(ep_dir, "story.ts")])
     run(["npx", "tsc", "--noEmit"])
     run(["npx", "eslint", "src/core", ep_dir, "src/Root.tsx"])
-    print("[PREFLIGHT PASS] TypeScript, ESLint, TTS, and -14 LUFS mix verified!", flush=True)
+    print("[PREFLIGHT PASS] TypeScript, ESLint, Subtitle CSS, Camera Diversity, TTS, & -14 LUFS verified!", flush=True)
     return dur, int(round(dur * 30))
 
 
@@ -157,12 +159,13 @@ def main():
         run_id = trigger_and_wait_workflow("render-stills.yml", {
             "comp": args.comp,
             "frames": args.frames,
-            "scale": "0.5",
+            "scale": "1",
         }, poll_sec=10)
         out_stills = os.path.join("out", "qa", args.slug, "stills")
         os.makedirs(out_stills, exist_ok=True)
         run(["gh", "run", "download", run_id, "-n", "stills", "-D", out_stills])
-        print(f"[STILLS READY] Inspect images in {out_stills}", flush=True)
+        run([sys.executable, "scripts/qa_stills.py", out_stills])
+        print(f"[STILLS READY] QA passed & stills saved in {out_stills}", flush=True)
 
     if args.stage in ("render", "all"):
         out_name = f"{args.slug}-1080p.mp4"

@@ -110,3 +110,72 @@ export const evalDof = (stops: DofStop[], f: number): { cInf: number; focus?: (f
   }
   return { cInf: active.cInf, focus: active.focus };
 };
+
+// ---------------- Semantic Perspective & Shot Diversity Builders ----------------
+// Encourages 3-layer corridor depth (foreground frame, hero midground, vanishing background) instead of flat wall-facing shots.
+
+export function corridorPerspectiveShot(opts: {
+  target: V3;
+  posOffset: V3;
+  lookOffset?: V3;
+  fov?: number;
+  roll?: number;
+}): CamPatch {
+  const { target, posOffset, lookOffset = [0, 0, 0], fov = 50, roll = 0 } = opts;
+  return {
+    pos: [target[0] + posOffset[0], target[1] + posOffset[1], target[2] + posOffset[2]],
+    look: [target[0] + lookOffset[0], target[1] + lookOffset[1], target[2] + lookOffset[2]],
+    fov,
+    roll,
+  };
+}
+
+export function lowForegroundShot(opts: {
+  target: V3;
+  sideX?: number;
+  height?: number;
+  distZ?: number;
+  fov?: number;
+  roll?: number;
+}): CamPatch {
+  const { target, sideX = -0.75, height = 0.78, distZ = 3.2, fov = 48, roll = 0 } = opts;
+  return {
+    pos: [target[0] + sideX, height, target[2] + distZ],
+    look: [target[0], target[1] + 0.85, target[2] - 1.5],
+    fov,
+    roll,
+  };
+}
+
+export function overShoulderShot(opts: {
+  anchor: V3;
+  subject: V3;
+  shoulderSide?: 1 | -1;
+  distBack?: number;
+  height?: number;
+  fov?: number;
+}): CamPatch {
+  const { anchor, subject, shoulderSide = -1, distBack = 1.15, height = 1.48, fov = 42 } = opts;
+  const dx = subject[0] - anchor[0];
+  const dz = subject[2] - anchor[2];
+  const len = Math.hypot(dx, dz) || 1;
+  const fx = dx / len;
+  const fz = dz / len;
+  const rx = -fz * shoulderSide;
+  const rz = fx * shoulderSide;
+  return {
+    pos: [anchor[0] - fx * distBack + rx * 0.42, height, anchor[2] - fz * distBack + rz * 0.42],
+    look: [subject[0], Math.max(0.9, subject[1] + 1.05), subject[2]],
+    fov,
+  };
+}
+
+export function macroInsertShot(opts: { target: V3; offset?: V3; fov?: number; roll?: number }): CamPatch {
+  const { target, offset = [-0.65, 0.35, 1.35], fov = 34, roll = 0 } = opts;
+  return {
+    pos: [target[0] + offset[0], target[1] + offset[1], target[2] + offset[2]],
+    look: target,
+    fov,
+    roll,
+  };
+}

@@ -135,7 +135,13 @@ def main():
         tiled = np.tile(m_loaded, (1, rep))[:, :n]
         music = fades(tiled, fin=0.1, fout=0.4)
     else:
-        music = generate_music(dur, genre=music_cfg.get("genre", "playful_quirky"), bpm=float(music_cfg.get("bpm", 112)))
+        music = generate_music(
+            dur,
+            genre=music_cfg.get("genre", "playful_quirky"),
+            bpm=float(music_cfg.get("bpm", 112)),
+            seed=int(music_cfg.get("seed", 42)),
+            sections=music_cfg.get("sections"),
+        )
 
     lm = integrated(music)
     target_music_lufs = float(music_cfg.get("target_lufs", -23.5))

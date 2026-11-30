@@ -63,6 +63,21 @@ const DECL = "#include <common>\nuniform vec3 uCharTint; uniform float uCharShad
 /** card-only constants (not per light): gradient share, tint share, overall gain (calibrated: faces ~.93 V) */
 export const CARD_K = { uGradK: { value: GRAD_K }, uGradKB: { value: GRAD_KB }, uTintK: { value: TINT_K }, uNorm: { value: 0.7 }, uGain: { value: 1.03 }, uPx: { value: 0.5 } }; // uPx = render height / 1920 (set per draw in cast.ts)
 
+/** Adjusts character card light response cleanly between bold comic look and soft editorial PBR integration. */
+export function setCardLook(mode: "comic" | "editorial") {
+  if (mode === "editorial") {
+    CARD_K.uGradK.value = 2.4;
+    CARD_K.uGradKB.value = 0.95;
+    CARD_K.uTintK.value = 0.36;
+    CARD_K.uGain.value = 0.96;
+  } else {
+    CARD_K.uGradK.value = GRAD_K;
+    CARD_K.uGradKB.value = GRAD_KB;
+    CARD_K.uTintK.value = TINT_K;
+    CARD_K.uGain.value = 1.03;
+  }
+}
+
 /** MeshLambertMaterial -> lit card: no emissive, scene tint, bright floor, side gradient toward the sun. */
 export function cardShade(m: THREE.MeshLambertMaterial) {
   m.emissive.set(0x000000); m.emissiveIntensity = 0; m.emissiveMap = null;

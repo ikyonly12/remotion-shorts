@@ -64,6 +64,15 @@ ELEVENLABS_VOICES = {
     "en_female": {"name": "Lauren - Friendly, Comforting and Soft"},
 }
 
+# Story-genre baseline offsets so every story doesn't use the exact same cadence
+STORY_STYLES = {
+    "casual_story": {"rate_delta": 0, "pitch_delta": 0, "pause_scale": 1.0},
+    "village_gossip": {"rate_delta": 2, "pitch_delta": 2, "pause_scale": 0.9},
+    "documentary": {"rate_delta": -3, "pitch_delta": -1, "pause_scale": 1.05},
+    "mystery": {"rate_delta": -5, "pitch_delta": -3, "pause_scale": 1.2},
+    "chaotic_comedy": {"rate_delta": 4, "pitch_delta": 3, "pause_scale": 0.85},
+}
+
 # Brisk, conversational short-form prosody (~3.3-3.9 words/s, tight gaps)
 MOOD_PROSODY = {
     "hook": {"rate": "+16%", "pitch": "+3Hz", "pause": 0.08},
@@ -126,9 +135,26 @@ def trim_edge_silence(y: np.ndarray, thresh: float = 0.008, pad_ms: int = 18) ->
     return y[a:b]
 
 
-def resolve_voice(spec: dict, default_key: str, lang: str) -> tuple[str, dict]:
+def _shift_rate(rate_str: str, delta: int) -> str:
+    if not delta:
+        return rate_str
+    m = int(rate_str.replace("%", "").replace("+", ""))
+    val = max(-30, min(40, m + delta))
+    return f"{val:+d}%"
+
+
+def _shift_pitch(pitch_str: str, delta: int) -> str:
+    if not delta:
+        return pitch_str
+    m = int(pitch_str.replace("Hz", "").replace("+", ""))
+    val = max(-25, min(25, m + delta))
+    return f"{val:+d}Hz"
+
+
+def resolve_voice(spec: dict, default_key: str, lang: str, story_style: str = "casual_story") -> tuple[str, dict]:
     mood_name = spec.get("mood", "narrate")
     pros = dict(MOOD_PROSODY.get(mood_name, MOOD_PROSODY["narrate"]))
+    st_cfg = STORY_STYLES.get(story_style, STORY_STYLES["casual_story"])
     v_key = spec.get("voice") or default_key or ("id_male" if lang == "id" else "en_male")
     voice = VOICE_PRESETS.get(v_key, v_key)
     weight = spec.get("weight")
@@ -142,6 +168,9 @@ def resolve_voice(spec: dict, default_key: str, lang: str) -> tuple[str, dict]:
         else:
             weight = "warm"
     pros["weight"] = weight
+    pros["rate"] = _shift_rate(pros["rate"], st_cfg["rate_delta"])
+    pros["pitch"] = _shift_pitch(pros["pitch"], st_cfg["pitch_delta"])
+    pros["pause"] = round(float(pros["pause"]) * st_cfg["pause_scale"], 3)
     if v_key == "id_male_alt" and "pitch" not in spec:
         pros["pitch"] = "-5Hz"
     if v_key == "id_female_alt" and "pitch" not in spec:
@@ -201,6 +230,7 @@ def fallback_word_timings(text: str, dur: float) -> list[dict]:
 async def run_edge(cfg: dict, out_wav: str, out_words: str):
     lang = cfg.get("lang", "id")
     default_v = cfg.get("default_voice", "id_male" if lang == "id" else "en_male")
+    story_style = cfg.get("story_style", "casual_story")
     lines = cfg["lines"]
 
     stems = []
@@ -212,7 +242,7 @@ async def run_edge(cfg: dict, out_wav: str, out_words: str):
             text = line["text"].strip()
             if not text:
                 continue
-            voice, pros = resolve_voice(line, default_v, lang)
+            voice, pros = resolve_voice(line, default_v, lang, story_style=story_style)
             mp3_path = os.path.join(tmp, f"line_{idx:03d}.mp3")
             print(f"  [TTS {idx+1}/{len(lines)}] {voice} ({line.get('mood','narrate')}/{pros['weight']}): {text[:42]}...", flush=True)
             w_raw = await synth_edge_line(text, voice, pros["rate"], pros["pitch"], mp3_path)
@@ -276,64 +306,137 @@ async def run_edge(cfg: dict, out_wav: str, out_words: str):
     print(f"TTS (edge) -> {out_wav} ({len(full)/SR:.2f}s), {len(all_words)} words -> {out_words}")
 
 
-def run_elevenlabs(cfg: dict, out_wav: str, out_words: str):
-    api_key = os.environ.get("ELEVENLABS_API_KEY")
-    if not api_key:
-        raise RuntimeError("ELEVENLABS_API_KEY environment variable is required for --engine elevenlabs")
-    voice_id = cfg.get("elevenlabs_voice_id", os.environ.get("ELEVENLABS_VOICE_ID", ""))
-    if not voice_id:
-        raise RuntimeError("Provide elevenlabs_voice_id in config or ELEVENLABS_VOICE_ID env var")
-
-    model_id = cfg.get("elevenlabs_model", "eleven_v3")
-    prompt_text = "\n".join(line["text"].strip() for line in cfg["lines"] if line["text"].strip())
+def _el_fetch_line(text: str, voice_id: str, model_id: str, api_key: str) -> dict:
     url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps"
     payload = json.dumps({
-        "text": prompt_text,
+        "text": text,
         "model_id": model_id,
         "output_format": "pcm_44100",
     }).encode("utf-8")
-
     req = urllib.request.Request(url, data=payload, method="POST", headers={
         "xi-api-key": api_key,
         "Content-Type": "application/json",
     })
     with urllib.request.urlopen(req, timeout=120) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+        return json.loads(resp.read().decode("utf-8"))
 
+
+def run_elevenlabs(cfg: dict, out_wav: str, out_words: str):
     import base64
-    audio_bytes = base64.b64decode(data["audio_base64"])
-    raw_pcm = out_wav + ".el.pcm"
-    with open(raw_pcm, "wb") as f:
-        f.write(audio_bytes)
 
+    api_key = os.environ.get("ELEVENLABS_API_KEY")
+    if not api_key:
+        raise RuntimeError("ELEVENLABS_API_KEY environment variable is required for --engine elevenlabs")
+
+    lang = cfg.get("lang", "id")
+    default_vid = cfg.get("elevenlabs_voice_id", os.environ.get("ELEVENLABS_VOICE_ID", ""))
+    voice_map = cfg.get("elevenlabs_voices", {})
+    model_id = cfg.get("elevenlabs_model", "eleven_multilingual_v2" if lang == "id" else "eleven_v3")
+    story_style = cfg.get("story_style", "casual_story")
+    lines = cfg["lines"]
+
+    stems = []
+    all_words = []
+    t_cursor = 0.0
+
+    with tempfile.TemporaryDirectory() as tmp:
+        for idx, line in enumerate(lines):
+            text = line["text"].strip()
+            if not text:
+                continue
+            speaker = line.get("speaker", "narrator")
+            v_key = line.get("voice", cfg.get("default_voice", "id_male" if lang == "id" else "en_male"))
+            vid = (
+                line.get("elevenlabs_voice_id")
+                or voice_map.get(speaker)
+                or voice_map.get(v_key)
+                or default_vid
+            )
+            if not vid:
+                raise RuntimeError(f"No ElevenLabs voice ID mapped for speaker={speaker!r} / voice={v_key!r}")
+
+            _, pros = resolve_voice(line, cfg.get("default_voice", ""), lang, story_style=story_style)
+            data = _el_fetch_line(text, vid, model_id, api_key)
+            audio_bytes = base64.b64decode(data["audio_base64"])
+            raw_pcm = os.path.join(tmp, f"el_{idx:03d}.pcm")
+            tmp_wav = os.path.join(tmp, f"el_{idx:03d}.wav")
+            with open(raw_pcm, "wb") as f:
+                f.write(audio_bytes)
+            subprocess.run([
+                "ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", "44100", "-ac", "1", "-i", raw_pcm,
+                "-ar", str(SR), tmp_wav,
+            ], check=True)
+
+            flt = WEIGHT_FILTERS.get(pros["weight"], "")
+            y_full = decode_audio_to_f64(tmp_wav, SR, audio_filter=flt)
+            idx_nz = np.where(np.abs(y_full) > 0.01)[0]
+            pad = int(SR * 0.012)
+            trim_a = max(0, int(idx_nz[0]) - pad) if len(idx_nz) else 0
+            trim_b = min(len(y_full), int(idx_nz[-1]) + pad) if len(idx_nz) else len(y_full)
+            y = y_full[trim_a:trim_b]
+            trim_off_s = trim_a / SR
+            line_dur = len(y) / SR
+
+            aln = data.get("alignment", {})
+            chars = aln.get("characters", [])
+            starts = aln.get("character_start_times_seconds", [])
+            ends = aln.get("character_end_times_seconds", [])
+            cur_ch, w_s, w_e = [], None, None
+            line_words = []
+            for ch, cs, ce in zip(chars, starts, ends):
+                if ch.isspace():
+                    if cur_ch:
+                        line_words.append({"word": "".join(cur_ch), "s": w_s, "e": w_e})
+                        cur_ch, w_s, w_e = [], None, None
+                else:
+                    if w_s is None:
+                        w_s = cs
+                    w_e = ce
+                    cur_ch.append(ch)
+            if cur_ch:
+                line_words.append({"word": "".join(cur_ch), "s": w_s, "e": w_e})
+            if not line_words:
+                line_words = fallback_word_timings(text, line_dur)
+                trim_off_s = 0.0
+
+            for w in line_words:
+                ws = max(0.0, float(w["s"]) - trim_off_s)
+                we = max(ws + 0.04, float(w["e"]) - trim_off_s)
+                all_words.append({
+                    "word": w["word"],
+                    "s": round(t_cursor + min(ws, line_dur), 4),
+                    "e": round(t_cursor + min(we, line_dur), 4),
+                    "speaker": speaker,
+                    "mood": line.get("mood", "narrate"),
+                })
+
+            pause = float(line.get("pause", pros["pause"]))
+            stems.append(y)
+            if pause > 0:
+                gap_samples = int(round(pause * SR))
+                gap = np.zeros(gap_samples, dtype=np.float64)
+                if line.get("breath") or (pause >= 0.13 and idx < len(lines) - 1):
+                    br = synth_breath_inhale(min(0.11, pause * 0.8), seed=idx + 17)
+                    offset = max(0, gap_samples - len(br) - int(0.015 * SR))
+                    gap[offset: offset + len(br)] += br[: max(0, gap_samples - offset)]
+                stems.append(gap)
+            t_cursor += line_dur + pause
+
+    full = np.concatenate(stems) if stems else np.zeros(SR, dtype=np.float64)
+    raw_wav = out_wav + ".raw.wav"
+    peak = max(1e-6, float(np.max(np.abs(full))))
+    pcm = np.clip(full / peak * 0.9, -1.0, 1.0)
+    wavfile.write(raw_wav, SR, (pcm * 32767.0).astype(np.int16))
     subprocess.run([
-        "ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", "44100", "-ac", "1", "-i", raw_pcm,
+        "ffmpeg", "-v", "error", "-y", "-i", raw_wav,
+        "-af", "highpass=f=85,equalizer=f=175:t=q:w=1.2:g=1.8,equalizer=f=4800:t=q:w=1.5:g=-2.2,acompressor=threshold=-18dB:ratio=2.4:attack=8:release=110:makeup=2,loudnorm=I=-16:TP=-1.5:LRA=5",
         "-ac", "2", "-ar", str(SR), "-c:a", "pcm_s24le", out_wav,
     ], check=True)
-    os.remove(raw_pcm)
-
-    aln = data.get("alignment", {})
-    chars = aln.get("characters", [])
-    starts = aln.get("character_start_times_seconds", [])
-    ends = aln.get("character_end_times_seconds", [])
-    words = []
-    cur_ch, w_s, w_e = [], None, None
-    for ch, cs, ce in zip(chars, starts, ends):
-        if ch.isspace():
-            if cur_ch:
-                words.append({"word": "".join(cur_ch), "s": round(w_s, 4), "e": round(w_e, 4), "speaker": "narrator"})
-                cur_ch, w_s, w_e = [], None, None
-        else:
-            if w_s is None:
-                w_s = cs
-            w_e = ce
-            cur_ch.append(ch)
-    if cur_ch:
-        words.append({"word": "".join(cur_ch), "s": round(w_s, 4), "e": round(w_e, 4), "speaker": "narrator"})
+    os.remove(raw_wav)
 
     with open(out_words, "w", encoding="utf-8") as f:
-        json.dump(words, f, ensure_ascii=False, indent=2)
-    print(f"TTS (elevenlabs) -> {out_wav}, {len(words)} words -> {out_words}")
+        json.dump(all_words, f, ensure_ascii=False, indent=2)
+    print(f"TTS (elevenlabs) -> {out_wav} ({len(full)/SR:.2f}s), {len(all_words)} words -> {out_words}")
 
 
 def main():

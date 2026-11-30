@@ -3,6 +3,7 @@ import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 import { TownShort, TOWN_FRAMES } from "./videos/town/Town";
 import { PovDompetGajian, POV_DOMPET_FRAMES } from "./series/pov-dompet-gajian/PovDompetGajian";
 import { KampungPamerGenteng, KAMPUNG_GENTENG_FRAMES } from "./series/kampung-pamer-genteng/KampungPamerGenteng";
+import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 
 export const RemotionRoot: React.FC = () => {
 	return (
@@ -35,6 +36,14 @@ export const RemotionRoot: React.FC = () => {
 				id="KampungPamerGenteng"
 				component={KampungPamerGenteng}
 				durationInFrames={KAMPUNG_GENTENG_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="CalibrationPBR"
+				component={CalibrationPBR}
+				durationInFrames={CALIBRATION_PBR_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}

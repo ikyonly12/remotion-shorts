@@ -18,8 +18,8 @@ const effectiveClearance = colGapPx - strokePx - scaleOverhangPx;
 console.log(`[SUBTITLE CSS] colGap=${colGapPx}px stroke=${strokePx}px scaleOverhang=${scaleOverhangPx}px -> minClearance=${effectiveClearance}px`);
 assert.ok(effectiveClearance >= 8, `Word gap too tight (${effectiveClearance}px < 8px) — words risk touching!`);
 
-// 2. Verify chunkWords logic on kampung-pamer-genteng words.json
-const wordsPath = "src/series/kampung-pamer-genteng/voice/words.json";
+// 2. Verify chunkWords logic on target words.json (defaults to kampung-pamer-genteng if omitted)
+const wordsPath = process.argv[2] || "src/series/kampung-pamer-genteng/voice/words.json";
 const words = JSON.parse(fs.readFileSync(wordsPath, "utf8").replace(/^\uFEFF/, ""));
 const maxWords = 3;
 const maxChars = 22;

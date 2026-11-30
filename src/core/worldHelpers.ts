@@ -5,6 +5,7 @@ import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
 import { ctex, cloudHD } from "./paint";
 import { Cam, V3, clamp01 } from "./camera";
+import { bakePMREMEnv } from "./assets";
 
 const discTex = () =>
   ctex("sunDisc", 128, 128, (g) => {
@@ -202,5 +203,81 @@ export function applyShotLighting(
       m.lookAt(cam.position);
     }
   }
+  return sunDir;
+}
+
+export type PBRLightingOpts = {
+  sunAz?: number;
+  sunEl?: number;
+  cloudDir?: number;
+  hideClouds?: boolean;
+  gl?: THREE.WebGLRenderer;
+  hdriKey?: string;
+  hdriTex?: THREE.DataTexture | null;
+  envIntensity?: number;
+  sunIntensity?: number;
+  hemiIntensity?: number;
+  fogNear?: number;
+  fogFar?: number;
+  fogColor?: string;
+  shadowRadius?: number;
+};
+
+/** Physical IBL + warm atmospheric haze lighting pass for cinematic_pbr worlds (no blue-purple twoTone block shadows). */
+export function applyPBRShotLighting(
+  rig: SkyRig,
+  shotId: number,
+  light: LightKey,
+  camSpec: Cam,
+  cam: THREE.PerspectiveCamera,
+  scene: THREE.Scene,
+  opts: PBRLightingOpts = {},
+): THREE.Vector3 {
+  const sunDir = applyShotLighting(rig, shotId, light, camSpec, cam, scene, opts);
+  const {
+    gl,
+    hdriKey = light,
+    hdriTex,
+    envIntensity = light === "night" || light === "moody" ? 0.52 : 0.78,
+    sunIntensity = light === "golden" ? 2.4 : light === "moody" ? 0.85 : light === "night" ? 0.45 : 2.1,
+    hemiIntensity = light === "night" ? 0.35 : 0.55,
+    fogNear = light === "night" || light === "moody" ? 11 : 13,
+    fogFar = light === "night" || light === "moody" ? 58 : 72,
+    fogColor,
+    shadowRadius = 4.2,
+  } = opts;
+
+  if (gl && hdriTex) {
+    scene.environment = bakePMREMEnv(gl, hdriKey, hdriTex);
+    scene.environmentIntensity = envIntensity;
+  }
+
+  // Soft physically-balanced key sun + warm/cool hemisphere fill (eliminates flat shadow blocks)
+  rig.sun.intensity = sunIntensity;
+  rig.sun.shadow.radius = shadowRadius;
+  rig.sun.shadow.normalBias = 0.018;
+  rig.sun.shadow.bias = -0.0002;
+  rig.hemi.intensity = hemiIntensity;
+
+  if (light === "golden") {
+    rig.sun.color.set("#ffca8e");
+    rig.hemi.color.set("#b9cae8");
+    rig.hemi.groundColor.set("#9a795c");
+    rig.fog.color.set(fogColor ?? "#dfb895");
+  } else if (light === "moody") {
+    rig.sun.color.set("#b4c6e0");
+    rig.hemi.color.set("#7384a2");
+    rig.hemi.groundColor.set("#444952");
+    rig.fog.color.set(fogColor ?? "#5b6982");
+  } else if (light === "night") {
+    rig.sun.color.set("#9bb0db");
+    rig.hemi.color.set("#32446a");
+    rig.hemi.groundColor.set("#262220");
+    rig.fog.color.set(fogColor ?? "#25314b");
+  } else if (fogColor) {
+    rig.fog.color.set(fogColor);
+  }
+  rig.fog.near = fogNear;
+  rig.fog.far = fogFar;
   return sunDir;
 }
