@@ -9,6 +9,10 @@ export type WorldDirtOpts = {
   topY?: number;
   color?: string;
   strength?: number;
+  /** World-space FBM blotch/crack variation (0..1) breaking up large flat plaster/asphalt regions. */
+  variation?: number;
+  /** Surface rain wetness (0..1); creates glossy puddle pools & darker damp porous areas. */
+  wetness?: number;
 };
 
 export type PBRMatOpts = {
@@ -29,15 +33,19 @@ export type PBRMatOpts = {
   worldDirt?: WorldDirtOpts;
 };
 
-/** Applies height-based grime / dampness gradient near ground level (eliminates clean "plastic" lower walls). */
+/** Applies height grime, world-space procedural FBM weathering, and reactive rain puddle gloss/roughness. */
 export function applyWorldDirtShader(mat: THREE.MeshStandardMaterial, opts: WorldDirtOpts) {
-  const { bottomY = 0.0, topY = 0.95, color = "#3a402e", strength = 0.42 } = opts;
+  const { bottomY = 0.0, topY = 0.95, color = "#3a402e", strength = 0.42, variation = 0.32, wetness = 0.0 } = opts;
   const col = new THREE.Color(color);
+  const uWet = { value: wetness };
+  mat.userData.pbrWetnessUniform = uWet;
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uDirtCol = { value: col };
     sh.uniforms.uDirtMinY = { value: bottomY };
     sh.uniforms.uDirtMaxY = { value: topY };
     sh.uniforms.uDirtStr = { value: strength };
+    sh.uniforms.uVarStr = { value: variation };
+    sh.uniforms.uWetness = uWet;
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWorldPosDirt;")
       .replace(
@@ -47,18 +55,66 @@ export function applyWorldDirtShader(mat: THREE.MeshStandardMaterial, opts: Worl
     sh.fragmentShader = sh.fragmentShader
       .replace(
         "#include <common>",
-        "#include <common>\nvarying vec3 vWorldPosDirt;\nuniform vec3 uDirtCol;\nuniform float uDirtMinY;\nuniform float uDirtMaxY;\nuniform float uDirtStr;",
+        `#include <common>
+varying vec3 vWorldPosDirt;
+uniform vec3 uDirtCol;
+uniform float uDirtMinY;
+uniform float uDirtMaxY;
+uniform float uDirtStr;
+uniform float uVarStr;
+uniform float uWetness;
+float _wdHash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+}
+float _wdNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(_wdHash(i), _wdHash(i + vec2(1.0, 0.0)), u.x),
+    mix(_wdHash(i + vec2(0.0, 1.0)), _wdHash(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}
+float _wdFbm(vec2 p) {
+  return _wdNoise(p) * 0.62 + _wdNoise(p * 2.35 + 11.4) * 0.28 + _wdNoise(p * 5.7 + 3.2) * 0.10;
+}`,
       )
       .replace(
         "#include <map_fragment>",
-        "#include <map_fragment>\nfloat _dirtK = (1.0 - smoothstep(uDirtMinY, uDirtMaxY, vWorldPosDirt.y)) * uDirtStr;\ndiffuseColor.rgb = mix(diffuseColor.rgb, uDirtCol, clamp(_dirtK, 0.0, 0.85));",
+        `#include <map_fragment>
+vec2 _wdCoord = vWorldPosDirt.xz * 0.48 + vec2(vWorldPosDirt.y * 0.62, vWorldPosDirt.z * 0.31);
+float _wdF = _wdFbm(_wdCoord);
+float _wdFine = _wdNoise(_wdCoord * 3.8);
+float _dirtK = (1.0 - smoothstep(uDirtMinY, uDirtMaxY, vWorldPosDirt.y)) * uDirtStr * (0.72 + 0.56 * _wdF);
+diffuseColor.rgb = mix(diffuseColor.rgb, uDirtCol, clamp(_dirtK, 0.0, 0.85));
+// Subtle macro-micro mineral stains breaking up clean uniform surfaces
+diffuseColor.rgb *= mix(1.0, 0.82 + 0.34 * _wdF + 0.08 * _wdFine, uVarStr);
+float _wetPuddle = uWetness * smoothstep(0.46, 0.68, _wdF) * (1.0 - smoothstep(0.05, 0.35, abs(vWorldPosDirt.y)));
+diffuseColor.rgb *= mix(1.0, 0.56, _wetPuddle * 0.78 + uWetness * 0.18);`,
       )
       .replace(
         "#include <roughnessmap_fragment>",
-        "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + _dirtK * 0.25, 0.05, 1.0);",
+        `#include <roughnessmap_fragment>
+roughnessFactor = clamp(roughnessFactor + _dirtK * 0.22 + (_wdF - 0.5) * 0.16 * uVarStr, 0.06, 1.0);
+roughnessFactor = mix(roughnessFactor, 0.07, clamp(_wetPuddle, 0.0, 0.94));`,
       );
   };
-  mat.customProgramCacheKey = () => `pbr_dirt_${bottomY.toFixed(2)}_${topY.toFixed(2)}_${strength.toFixed(2)}`;
+  mat.customProgramCacheKey = () =>
+    `pbr_dirt2_${bottomY.toFixed(2)}_${topY.toFixed(2)}_${strength.toFixed(2)}_${variation.toFixed(2)}`;
+}
+
+/** Updates reactive rain puddle & damp-surface wetness across all world PBR materials in one pass. */
+export function setPBRWetness(root: THREE.Object3D, wetness: number): void {
+  root.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.material) return;
+    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for (const m of mats) {
+      const u = m?.userData?.pbrWetnessUniform as { value: number } | undefined;
+      if (u) u.value = wetness;
+    }
+  });
 }
 
 /** Builds a PBR MeshStandardMaterial with natural dielectric defaults and optional ground damp weathering. */

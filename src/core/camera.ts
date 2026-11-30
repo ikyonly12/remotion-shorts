@@ -304,18 +304,18 @@ export function twoShotDialogue(opts: {
 
 /**
  * Deterministic Three.js raycast occlusion resolver.
- * Verifies clear sightlines from `camPos` to every critical target (heads, hero signage) against blocking geometry.
- * Automatically nudges camera laterally/vertically along view-right axis if a pole, prop, or corner blocks any target.
+ * Verifies clear sightlines from `camPos` to every critical target (character heads AND signage centers)
+ * against blocking 3D geometry AND active character cards (preventing characters standing over signs).
  */
 export function resolveCameraOcclusion(
   camPos: V3,
   look: V3,
   targets: V3[],
   blockers: THREE.Object3D[],
-  opts: { stepSide?: number; maxTries?: number } = {},
+  opts: { stepSide?: number; maxTries?: number; actorCards?: V3[]; actorRadius?: number } = {},
 ): V3 {
-  if (!targets.length || !blockers.length) return camPos;
-  const { stepSide = 0.34, maxTries = 6 } = opts;
+  const { stepSide = 0.34, maxTries = 7, actorCards = [], actorRadius = 0.45 } = opts;
+  if (!targets.length || (!blockers.length && !actorCards.length)) return camPos;
 
   _vOrig.set(camPos[0], camPos[1], camPos[2]);
   _vTgt.set(look[0], look[1], look[2]);
@@ -325,8 +325,8 @@ export function resolveCameraOcclusion(
 
   const offsets: Array<[number, number]> = [[0, 0]];
   for (let k = 1; k <= maxTries; k++) {
-    offsets.push([k * stepSide, k * 0.08]);
-    offsets.push([-k * stepSide, k * 0.08]);
+    offsets.push([k * stepSide, k * 0.06]);
+    offsets.push([-k * stepSide, k * 0.06]);
   }
 
   for (const [sx, sy] of offsets) {
@@ -342,13 +342,40 @@ export function resolveCameraOcclusion(
       const tgtDist = _vDir.length();
       if (tgtDist < 0.4) continue;
       _vDir.divideScalar(tgtDist);
-      _ray.set(cand, _vDir);
-      _ray.far = tgtDist - 0.35;
-      const hits = _ray.intersectObjects(blockers, true);
-      if (hits.some((h) => h.distance > 0.25 && h.object.visible)) {
-        blocked = true;
-        break;
+
+      // 1. Check ray vs 3D world blocking meshes
+      if (blockers.length) {
+        _ray.set(cand, _vDir);
+        _ray.far = tgtDist - 0.35;
+        const hits = _ray.intersectObjects(blockers, true);
+        if (hits.some((h) => h.distance > 0.25 && h.object.visible)) {
+          blocked = true;
+          break;
+        }
       }
+
+      // 2. Check ray vs 2D dynamic character cylinders (skip if ray is targeting that same character!)
+      for (const ac of actorCards) {
+        const dxTarget = t[0] - ac[0];
+        const dzTarget = t[2] - ac[2];
+        if (dxTarget * dxTarget + dzTarget * dzTarget < 0.36) continue;
+        // Point-to-segment distance in XZ between ray [cand -> t] and actor card ac
+        const segX = _vTgt.x - cand.x;
+        const segZ = _vTgt.z - cand.z;
+        const segLenSq = segX * segX + segZ * segZ;
+        if (segLenSq < 1e-4) continue;
+        const u = Math.max(0, Math.min(1, ((ac[0] - cand.x) * segX + (ac[2] - cand.z) * segZ) / segLenSq));
+        if (u <= 0.05 || u >= 0.94) continue;
+        const px = cand.x + segX * u;
+        const py = cand.y + (_vTgt.y - cand.y) * u;
+        const pz = cand.z + segZ * u;
+        const distXZ = Math.hypot(px - ac[0], pz - ac[2]);
+        if (distXZ < actorRadius && py >= ac[1] - 0.1 && py <= ac[1] + 2.05) {
+          blocked = true;
+          break;
+        }
+      }
+      if (blocked) break;
     }
     if (!blocked) {
       return [cand.x, cand.y, cand.z];

@@ -332,3 +332,69 @@ export function createCurvedGrassTuftMesh(specs: InstanceSpec[], opts: { height?
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   return mesh;
 }
+
+
+function buildFrondBladeGeo(seed = 5023): THREE.BufferGeometry {
+  const rng = mulberry32(seed);
+  const parts: THREE.BufferGeometry[] = [];
+  const count = 8;
+  for (let i = 0; i < count; i++) {
+    const yaw = (i / count) * Math.PI * 2 + (rng() - 0.5) * 0.35;
+    const len = 1.05 + rng() * 0.45;
+    const width = 0.24 + rng() * 0.08;
+    const segs = 5;
+    const g = new THREE.PlaneGeometry(width, len, 2, segs);
+    g.translate(0, len / 2, 0);
+    const pos = g.attributes.position as THREE.BufferAttribute;
+    for (let v = 0; v < pos.count; v++) {
+      const y = pos.getY(v);
+      const u = y / len;
+      // Taper tip & droop gracefully downward like tropical banana/palm leaf
+      const xScale = Math.sin(Math.pow(u, 0.72) * Math.PI) * 1.15 + 0.08;
+      const archZ = u * u * (0.48 + rng() * 0.16);
+      pos.setX(v, pos.getX(v) * xScale);
+      pos.setY(v, y * (1 - u * 0.22));
+      pos.setZ(v, pos.getZ(v) + archZ);
+    }
+    g.rotateX(0.35 + rng() * 0.35);
+    g.rotateY(yaw);
+    g.translate(0, 0.28 + rng() * 0.15, 0);
+    g.computeVertexNormals();
+    parts.push(g);
+  }
+  const merged = mergeGeometries(parts, false);
+  parts.forEach((p) => p.dispose());
+  return merged;
+}
+
+/** Instanced arched tropical/banana frond clumps for riversides, gardens, and rural scenery. */
+export function createTropicalFrondCluster(specs: InstanceSpec[]): THREE.Group {
+  const group = new THREE.Group();
+  if (!specs.length) return group;
+  const geo = buildFrondBladeGeo(5023);
+  const mat = new THREE.MeshStandardMaterial({
+    color: "#ffffff",
+    roughness: 0.68,
+    metalness: 0.02,
+    side: THREE.DoubleSide,
+  });
+  const mesh = new THREE.InstancedMesh(geo, mat, specs.length);
+  mesh.castShadow = mesh.receiveShadow = true;
+
+  const dummy = new THREE.Object3D();
+  const col = new THREE.Color();
+  specs.forEach((sp, i) => {
+    dummy.position.set(sp.pos[0], sp.pos[1], sp.pos[2]);
+    dummy.rotation.set(0, sp.rotY ?? 0, 0);
+    if (Array.isArray(sp.scale)) dummy.scale.set(sp.scale[0], sp.scale[1], sp.scale[2]);
+    else dummy.scale.setScalar(sp.scale ?? 1);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+    col.set(sp.tint ?? "#688c3e");
+    mesh.setColorAt(i, col);
+  });
+  mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  group.add(mesh);
+  return group;
+}

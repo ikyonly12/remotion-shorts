@@ -50,6 +50,9 @@ export type HeldProp =
   | { kind: "money"; label?: string }
   | { kind: "scoop"; col?: string; angle?: number }
   | { kind: "net"; angle?: number; fishCount?: number }
+  | { kind: "umbrella"; col?: string }
+  | { kind: "lantern"; col?: string }
+  | { kind: "basket"; col?: string }
   | { kind: "custom"; draw: (p: Pen, hx: number, hy: number, u: number) => void };
 
 export const SKINS = [SKIN, "#f5c9a0", "#ecd0b6", "#c99067"];
@@ -409,7 +412,11 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
       p.shadedFill(arc, hairCol, mul(hairCol, SH_FELT), light, H.a, 0.35);
       p.poly(arc, null, ow);
       const s = side ? -1 : facing || 1;
-      p.stroke([[cx + s * 10 * u, cut - 26 * u], [cx + s * 2 * u, cut - 10 * u]], 1.4 * u, "rgba(255,255,255,0.28)");
+      p.stroke(
+        [[cx + s * 10 * u, cut - 28 * u], [cx + s * 2 * u, cut - 14 * u]],
+        1.1 * u,
+        mix(hairCol, "#ffffff", 0.08),
+      );
     }
   }
 
@@ -418,8 +425,8 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     const body = R([...sag(yb, wb).reverse(), [cx - wt, yb - ht], [cx + wt, yb - ht]]);
     p.shadedFill(body, o.hatCol ?? "#1f1d24", "#0e0d12", light, wt, 0.4);
     p.poly(body, null, ow);
-    // sideburn accents for elder/authority characters
-    if (!side) for (const s of [-1, 1]) p.poly(rrect(cx + s * 44 * u - 3 * u, hc - 6 * u, cx + s * 44 * u + 3 * u, hc + 12 * u, 2 * u), "#6b6e78", 1.5 * u);
+    // Tapered hair sideburn inside temple contour (no gray protruding metal rectangles)
+    if (!side) for (const s of [-1, 1]) taper(p, [cx + s * 40 * u, hc - 7 * u], [cx + s * 39 * u, hc + 9 * u], 3.5 * u, 1.5 * u, hairCol);
   } else if (o.hat === "cap") {
     const col = o.hatCol ?? "#d94b3d", cut = crown + 0.32 * HH, deg = (a * 180) / Math.PI;
     const capPts = hp.filter(([, y]) => y < cut).map(([x, y]) => [cx + (x - cx) * 1.05, hc + (y - hc) * 1.05] as P2);
@@ -475,6 +482,7 @@ export type FrontOpts = {
   tilt?: number;
   headTilt?: number;
   wave?: number;
+  armPose?: "idle" | "point" | "akimbo";
   light?: number;
   facing?: -1 | 0 | 1;
   seed?: number;
@@ -496,8 +504,22 @@ const drawHeldProp = (p: Pen, prop: HeldProp, hx: number, hy: number, u: number)
     p.band(Rh([[hx, hy + 12 * u], [hx, hy - 44 * u]]), "#8a5a34", 5 * u, 1.5 * u, "round");
     p.poly(Rh([[hx - 12 * u, hy - 58 * u], [hx + 20 * u, hy - 58 * u], [hx + 20 * u, hy - 42 * u], [hx - 12 * u, hy - 42 * u]]), "#7d848c", 2.2 * u);
   } else if (prop.kind === "coffee") {
-    p.poly(rrect(hx - 10 * u, hy - 20 * u, hx + 10 * u, hy + 6 * u, 3 * u), "#e6ddd0", 2.2 * u);
-    p.arc(hx + 10 * u, hy - 7 * u, 5 * u, 6 * u, -90, 90, 2.4 * u);
+    p.poly(rrect(hx - 10 * u, hy - 18 * u, hx + 10 * u, hy + 6 * u, 3 * u), "#b87a52", 2.2 * u);
+    p.ell(hx, hy - 16 * u, 8 * u, 2.8 * u, "#3b2316", 1.2 * u);
+    p.arc(hx + 10 * u, hy - 6 * u, 5 * u, 6 * u, -90, 90, 2.4 * u);
+  } else if (prop.kind === "umbrella") {
+    const col = prop.col ?? "#375b78";
+    p.band([[hx, hy + 6 * u], [hx + 6 * u, hy - 68 * u]], "#5c422c", 3.6 * u, 1.4 * u, "round");
+    p.poly([[hx - 54 * u, hy - 64 * u], [hx + 6 * u, hy - 98 * u], [hx + 64 * u, hy - 62 * u]], col, 2.4 * u);
+  } else if (prop.kind === "lantern") {
+    const col = prop.col ?? "#f2bd62";
+    p.band([[hx, hy + 4 * u], [hx + 6 * u, hy + 18 * u]], "#3c393e", 2.8 * u, 1.0 * u, "round");
+    p.poly(rrect(hx - 6 * u, hy + 18 * u, hx + 18 * u, hy + 46 * u, 4 * u), col, 2.2 * u);
+    p.ell(hx + 6 * u, hy + 32 * u, 6 * u, 8 * u, "#fff2c2", 0);
+  } else if (prop.kind === "basket") {
+    const col = prop.col ?? "#9e7646";
+    p.poly([[hx - 18 * u, hy], [hx + 22 * u, hy], [hx + 16 * u, hy + 26 * u], [hx - 12 * u, hy + 26 * u]], col, 2.2 * u);
+    p.arc(hx + 2 * u, hy, 14 * u, 13 * u, 180, 360, 2.6 * u);
   } else if (prop.kind === "phone") {
     p.poly(rrect(hx - 8 * u, hy - 22 * u, hx + 8 * u, hy + 4 * u, 3 * u), "#2a2d36", 2.2 * u);
     p.poly(rrect(hx - 6 * u, hy - 19 * u, hx + 6 * u, hy + 1 * u, 2 * u), "#8cd3ff", 0);
@@ -526,7 +548,7 @@ const drawHeldProp = (p: Pen, prop: HeldProp, hx: number, hy: number, u: number)
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
   const {
     phase = 0, expr = "neutral", mode = "stand", look = 0, blink = false, lift = 55, prop = null,
-    tilt = 0, headTilt = 0, wave, light = DEF_LIGHT, facing = 0, seed = 1, shockLines = false,
+    tilt = 0, headTilt = 0, wave, armPose = "idle", light = DEF_LIGHT, facing = 0, seed = 1, shockLines = false,
     editorial = false, outlineScale,
   } = opts;
   const olK = outlineScale ?? (editorial ? 0.56 : 1.0);
@@ -604,13 +626,22 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
   } else if (mode === "fall") {
     for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.15 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.3 * T.a + 24 * u), sh(side)[1] - 0.68 * HH]], front: false });
   } else {
-    arms.push({ pts: hang(-1, -sw), front: false });
+    arms.push(
+      armPose === "akimbo"
+        ? { pts: [sh(-1), [tcx - 1.25 * T.a, chin + 0.42 * HH], [tcx - 0.85 * T.a, hipY]], front: true }
+        : { pts: hang(-1, -sw), front: false },
+    );
     if (wave !== undefined) {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.1 * T.a + 10 * u + 3 * u * wave, S[1] - 0.22 * HH], [tcx + 1.18 * T.a + 16 * u + 12 * u * wave, S[1] - 0.6 * HH]], front: false });
+    } else if (armPose === "point") {
+      const S = sh(1);
+      arms.push({ pts: [S, [tcx + 1.35 * T.a + 12 * u, S[1] + 0.04 * HH], [tcx + 1.75 * T.a + 26 * u, S[1] - 0.1 * HH]], front: true });
     } else if (prop) {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.12 * T.a + 8 * u, S[1] + 0.36 * HH], [tcx + 0.92 * T.a + 14 * u, S[1] + 0.5 * HH]], front: true });
+    } else if (armPose === "akimbo") {
+      arms.push({ pts: [sh(1), [tcx + 1.25 * T.a, chin + 0.42 * HH], [tcx + 0.85 * T.a, hipY]], front: true });
     } else {
       arms.push({ pts: hang(1, sw), front: false });
     }
@@ -636,7 +667,12 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
         p.poly([[tcx - 16 * u, chin], [tcx + 16 * u, chin], [tcx, chin + 22 * u]], o.collar, 2 * u);
       }
       if (o.apron) {
-        p.poly(rrect(tcx - T.a * 0.65, chin + 0.16 * HH, tcx + T.a * 0.65, torsoBot + 0.04 * HH, 6 * u), o.apron, 2.2 * u);
+        // Tailored shaded waist apron + slender straps (never a flat white unshaded torso block)
+        const apPts = rrect(tcx - T.a * 0.72, chin + 0.44 * HH, tcx + T.a * 0.72, torsoBot + 0.04 * HH, 5 * u);
+        p.gradFill(apPts, shade(o.apron, 0.92), mul(o.apron, SH_CLOTH), light);
+        p.poly(apPts, null, 2.0 * u);
+        p.band([[tcx - T.a * 0.78, chin + 0.44 * HH], [tcx + T.a * 0.78, chin + 0.44 * HH]], shade(o.apron, 0.78), 3.6 * u, 1.4 * u);
+        p.poly(rrect(tcx - T.a * 0.35, chin + 0.56 * HH, tcx + T.a * 0.35, torsoBot - 0.14 * HH, 3 * u), shade(o.apron, 0.84), 1.4 * u);
       }
       if (o.belt) p.band([[tcx - T.a, torsoBot - 0.22 * HH], [tcx + T.a, torsoBot - 0.22 * HH]], o.belt, 5 * u, 1.5 * u);
       if (o.buttons) {
@@ -743,7 +779,11 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts = {}) => {
   p.gradFill(tp, o.jacket, mul(o.jacket, SH_CLOTH), light);
   p.clip(tp, () => {
     if (o.pattern && o.pattern !== "none") drawTextilePattern(p.g, tcx - T.a, tcy - T.b, 2 * T.a, 2 * T.b, o.pattern, o.patternCol);
-    if (o.apron) p.poly(rrect(tcx, chin + 0.16 * HH, tcx + T.a, torsoBot, 4 * u), o.apron, 2 * u);
+    if (o.apron) {
+      const apPts = rrect(tcx, chin + 0.44 * HH, tcx + T.a, torsoBot + 0.04 * HH, 4 * u);
+      p.gradFill(apPts, shade(o.apron, 0.92), mul(o.apron, SH_CLOTH), light);
+      p.poly(apPts, null, 2 * u);
+    }
   });
   p.inkRing(tp, ow, thick);
   p.stroke(curve(near[0], near[1], near[2]), 5.2 * u, armCol);

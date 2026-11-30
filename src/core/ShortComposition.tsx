@@ -197,6 +197,8 @@ const InnerScene: React.FC<{
       tag._pbrKey = prof.id;
     }
     fx.grade.amount = pg.amount;
+    fx.bloom.intensity = prof.post.bloomIntensity;
+    fx.bloom.luminanceMaterial.threshold = prof.post.bloomThreshold;
   } else {
     gradeFor(fx.grade, shot.light);
   }
@@ -278,54 +280,54 @@ export const ShortComposition: React.FC<{
   subtitleStyle = renderMode === "cinematic_pbr" ? "editorial" : "bold",
   watermark,
 }) => {
-  const f = useCurrentFrame();
-  const [assetsReady, setAssetsReady] = useState(!waitForAssets);
-  const [delayHandle] = useState(() => (waitForAssets ? delayRender("ShortComposition assets") : null));
+    const f = useCurrentFrame();
+    const [assetsReady, setAssetsReady] = useState(!waitForAssets);
+    const [delayHandle] = useState(() => (waitForAssets ? delayRender("ShortComposition assets") : null));
 
-  useEffect(() => {
-    if (!waitForAssets || assetsReady) return;
-    let cancelled = false;
-    waitForAssets()
-      .then(() => {
-        if (cancelled) return;
-        setAssetsReady(true);
-        if (delayHandle !== null) continueRender(delayHandle);
-      })
-      .catch((err) => {
-        console.error("Failed loading composition assets:", err);
-        if (delayHandle !== null) continueRender(delayHandle);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [waitForAssets, assetsReady, delayHandle]);
+    useEffect(() => {
+      if (!waitForAssets || assetsReady) return;
+      let cancelled = false;
+      waitForAssets()
+        .then(() => {
+          if (cancelled) return;
+          setAssetsReady(true);
+          if (delayHandle !== null) continueRender(delayHandle);
+        })
+        .catch((err) => {
+          console.error("Failed loading composition assets:", err);
+          if (delayHandle !== null) continueRender(delayHandle);
+        });
+      return () => {
+        cancelled = true;
+      };
+    }, [waitForAssets, assetsReady, delayHandle]);
 
-  if (!assetsReady) return <AbsoluteFill style={{ background: bgColor }} />;
+    if (!assetsReady) return <AbsoluteFill style={{ background: bgColor }} />;
 
-  const flash = flashAt >= 0 && f >= flashAt && f < flashAt + 4 ? [1, 0.75, 0.45, 0.2][f - flashAt] : 0;
+    const flash = flashAt >= 0 && f >= flashAt && f < flashAt + 4 ? [1, 0.75, 0.45, 0.2][f - flashAt] : 0;
 
-  return (
-    <AbsoluteFill style={{ background: bgColor }}>
-      {layersAt(shots, f).map((l, i) => (
-        <ShotCanvas
-          key={i ? "over" : "base"}
-          shotId={l.id}
-          alpha={l.alpha}
-          shots={shots}
-          dofStops={dofStops}
-          createWorld={createWorld}
-          renderMode={renderMode}
-          toneMapping={toneMapping}
-          exposure={exposure}
-          pbrProfile={pbrProfile}
-        />
-      ))}
-      {flash > 0 ? <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} /> : null}
-      {callouts && callouts.length > 0 ? <CalloutOverlay items={callouts} /> : null}
-      {words && words.length > 0 ? (
-        <Subtitles words={words} bottomPx={subtitleBottomPx} watermark={watermark} subtitleStyle={subtitleStyle} />
-      ) : null}
-      {audioSrc ? <Audio src={audioSrc} /> : null}
-    </AbsoluteFill>
-  );
-};
+    return (
+      <AbsoluteFill style={{ background: bgColor }}>
+        {layersAt(shots, f).map((l, i) => (
+          <ShotCanvas
+            key={i ? "over" : "base"}
+            shotId={l.id}
+            alpha={l.alpha}
+            shots={shots}
+            dofStops={dofStops}
+            createWorld={createWorld}
+            renderMode={renderMode}
+            toneMapping={toneMapping}
+            exposure={exposure}
+            pbrProfile={pbrProfile}
+          />
+        ))}
+        {flash > 0 ? <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} /> : null}
+        {callouts && callouts.length > 0 ? <CalloutOverlay items={callouts} /> : null}
+        {words && words.length > 0 ? (
+          <Subtitles words={words} bottomPx={subtitleBottomPx} watermark={watermark} subtitleStyle={subtitleStyle} />
+        ) : null}
+        {audioSrc ? <Audio src={audioSrc} /> : null}
+      </AbsoluteFill>
+    );
+  };

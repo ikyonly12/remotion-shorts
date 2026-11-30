@@ -137,26 +137,49 @@ export const plasterWallHD = (key = "plaster", base = "#d8d1be", trim = "#9c9482
     applyWeathering(g, 512, 512, r, { dampBottom: 0.28, moss: 14, specks: 110, streaks: 18 });
   });
 
-/** Crisp unlit architectural sign / banner / notice board texture. */
+/** Crisp architectural sign / banner / notice board texture (optional weathered aged surface for PBR scenes). */
 export const signBoardTex = (
   key: string,
   lines: string[],
   opts: {
     w?: number; h?: number; bg?: string; border?: string; textCol?: string;
-    accentBg?: string; accentCol?: string; fontSize?: number;
+    accentBg?: string; accentCol?: string; fontSize?: number; weathered?: boolean;
   } = {},
 ) => {
-  const { w = 512, h = 256, bg = "#f6f0dc", border = "#2b2420", textCol = "#1f1b24", accentBg, accentCol = "#ffffff", fontSize = 54 } = opts;
-  return ctex(key, w, h, (g) => {
-    g.fillStyle = bg;
+  const { w = 512, h = 256, bg = "#f6f0dc", border = "#2b2420", textCol = "#1f1b24", accentBg, accentCol = "#ffffff", fontSize = 54, weathered = false } = opts;
+  const resolvedBg = weathered && (bg.toLowerCase() === "#f6f0dc" || bg.toLowerCase() === "#ffffff") ? "#cbc0a8" : bg;
+  return ctex(key + (weathered ? "_w" : ""), w, h, (g) => {
+    g.fillStyle = resolvedBg;
     g.fillRect(0, 0, w, h);
     if (accentBg) {
       g.fillStyle = accentBg;
       g.fillRect(0, 0, w, Math.round(h * 0.34));
     }
+    if (weathered) {
+      // Aged wood/enamel brushing, edge grime, and rain patina so signs never glare white
+      let seed = 1337;
+      for (let c = 0; c < key.length; c++) seed = (seed * 31 + key.charCodeAt(c)) >>> 0;
+      const rng = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      for (let i = 0; i < 42; i++) {
+        g.fillStyle = rng() > 0.5 ? "rgba(65,52,38,0.06)" : "rgba(255,248,225,0.05)";
+        g.fillRect(0, rng() * h, w, 2 + rng() * 6);
+      }
+      applyWeathering(g, w, h, rng, { dampBottom: 0.24, moss: 2, specks: 45, streaks: 9 });
+    }
     g.strokeStyle = border;
     g.lineWidth = Math.max(8, Math.round(w * 0.02));
     g.strokeRect(g.lineWidth / 2, g.lineWidth / 2, w - g.lineWidth, h - g.lineWidth);
+    if (weathered) {
+      for (const [bx, by] of [[18, 18], [w - 18, 18], [18, h - 18], [w - 18, h - 18]]) {
+        g.fillStyle = "#48423d";
+        g.beginPath();
+        g.arc(bx, by, 5, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
     g.textAlign = "center";
     g.textBaseline = "middle";
     const step = h / (lines.length + 1);

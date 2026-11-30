@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { NOINK } from "./ink";
+import { ctex } from "./paint";
 
 function rng32(seed: number) {
   let a = seed >>> 0;
@@ -280,7 +281,7 @@ export function createUnderwaterBiome(
   bounds: UnderwaterBounds,
   opts: { reeds?: number; rocks?: number; plankton?: number; fry?: number } = {},
 ): UnderwaterBiome {
-  const { reeds = 150, rocks = 9, plankton = 260, fry = 34 } = opts;
+  const { reeds = 210, rocks = 16, plankton = 340, fry = 42 } = opts;
   const group = new THREE.Group();
   const ceil = createSurfaceCeiling(bounds);
   const reedUTime = { value: 0 };
@@ -296,4 +297,77 @@ export function createUnderwaterBiome(
     school.update(t);
   };
   return { group, update };
+}
+
+/** Textured, rim-friendly underwater protagonist fish with painted iridescent scales, pectoral fins & forked tail. */
+export function createDetailedAquaticFish(opts: { bodyCol?: string; accentCol?: string; finCol?: string; scale?: number } = {}) {
+  const { bodyCol = "#88b86e", accentCol = "#e4dd82", finCol = "#d4d88c", scale = 0.62 } = opts;
+  const group = new THREE.Group();
+  const fishTex = ctex(`uw_fish_${bodyCol}`, 256, 128, (g) => {
+    const gr = g.createLinearGradient(0, 0, 0, 128);
+    gr.addColorStop(0, bodyCol);
+    gr.addColorStop(0.55, accentCol);
+    gr.addColorStop(1, "#ede8be");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 256, 128);
+    // Subtle iridescent scale arches & vertical bars so macro views never look like flat plastic
+    g.strokeStyle = "rgba(42,68,36,0.22)";
+    g.lineWidth = 2;
+    for (let x = 24; x < 230; x += 22) {
+      for (let y = 16; y < 112; y += 20) {
+        g.beginPath();
+        g.arc(x + ((y / 20) % 2) * 11, y, 11, -0.9, 0.9);
+        g.stroke();
+      }
+    }
+    for (const bx of [82, 118, 156, 190]) {
+      g.fillStyle = "rgba(48,76,42,0.16)";
+      g.fillRect(bx, 6, 14, 116);
+    }
+  });
+  fishTex.colorSpace = THREE.SRGBColorSpace;
+  const bodyGeo = new THREE.SphereGeometry(0.42, 24, 18);
+  bodyGeo.scale(1.38, 0.84, 0.56);
+  const bodyMat = new THREE.MeshStandardMaterial({
+    map: fishTex,
+    roughness: 0.36,
+    metalness: 0.08,
+    emissive: new THREE.Color("#486936"),
+    emissiveIntensity: 0.22,
+  });
+  const body = new THREE.Mesh(bodyGeo, bodyMat);
+  const finMat = new THREE.MeshStandardMaterial({ color: finCol, roughness: 0.45, side: THREE.DoubleSide });
+  const tailGeo = new THREE.ConeGeometry(0.32, 0.54, 4);
+  tailGeo.rotateZ(-Math.PI / 2);
+  tailGeo.scale(1, 1.1, 0.16);
+  const tail = new THREE.Mesh(tailGeo, finMat);
+  tail.position.set(0.7, 0, 0);
+
+  const dorsal = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.22), finMat);
+  dorsal.position.set(0.08, 0.38, 0);
+  dorsal.rotation.z = -0.22;
+
+  const eyeWhite = new THREE.MeshBasicMaterial({ color: "#f6f5ed" });
+  const eyePupil = new THREE.MeshBasicMaterial({ color: "#15181c" });
+  for (const s of [-1, 1] as const) {
+    const ew = new THREE.Mesh(new THREE.SphereGeometry(0.088, 12, 10), eyeWhite);
+    ew.position.set(-0.35, 0.08, s * 0.18);
+    ew.layers.set(NOINK);
+    const ep = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 8), eyePupil);
+    ep.position.set(-0.39, 0.08, s * 0.22);
+    ep.layers.set(NOINK);
+    const pect = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.14), finMat);
+    pect.position.set(-0.08, -0.1, s * 0.25);
+    pect.rotation.y = s * 0.55;
+    group.add(ew, ep, pect);
+  }
+  group.add(body, tail, dorsal);
+  group.scale.setScalar(scale);
+  return {
+    group,
+    animate: (t: number, speed = 5.5) => {
+      tail.rotation.y = Math.sin(t * speed) * 0.35;
+      group.position.y += Math.sin(t * 2.1) * 0.0015;
+    },
+  };
 }

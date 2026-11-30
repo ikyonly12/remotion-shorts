@@ -93,84 +93,84 @@ export const Subtitles: React.FC<{
   watermark,
   subtitleStyle = "bold",
 }) => {
-  const isEd = subtitleStyle === "editorial";
-  const preset = SUBTITLE_PRESETS[subtitleStyle];
-  const resolvedFontSize = fontSize ?? preset.fontSize;
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const t = frame / fps;
+    const isEd = subtitleStyle === "editorial";
+    const preset = SUBTITLE_PRESETS[subtitleStyle];
+    const resolvedFontSize = fontSize ?? preset.fontSize;
+    const frame = useCurrentFrame();
+    const { fps } = useVideoConfig();
+    const t = frame / fps;
 
-  const chunks = useMemo(() => chunkWords(words, maxWords), [words, maxWords]);
-  const active = chunks.find((c) => t >= c.start - 0.04 && t <= c.end + 0.14);
+    const chunks = useMemo(() => chunkWords(words, maxWords), [words, maxWords]);
+    const active = chunks.find((c) => t >= c.start - 0.04 && t <= c.end + 0.14);
 
-  if (!active) return null;
+    if (!active) return null;
 
-  const chunkStartFrame = Math.round(active.start * fps);
-  const pop = spring({
-    frame: Math.max(0, frame - chunkStartFrame),
-    fps,
-    config: { damping: 18, stiffness: 260, mass: 0.5 },
-  });
-  const scale = interpolate(pop, [0, 1], [0.92, 1.0]);
+    const chunkStartFrame = Math.round(active.start * fps);
+    const pop = spring({
+      frame: Math.max(0, frame - chunkStartFrame),
+      fps,
+      config: { damping: 18, stiffness: 260, mass: 0.5 },
+    });
+    const scale = interpolate(pop, [0, 1], [0.92, 1.0]);
 
-  return (
-    <AbsoluteFill style={{ pointerEvents: "none", justifyContent: "flex-end", alignItems: "center", paddingBottom: bottomPx }}>
-      <div
-        style={{
-          transform: `scale(${scale})`,
-          maxWidth: 900,
-          padding: "0 44px",
-          textAlign: "center",
-          fontFamily: "'Inter', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif",
-          fontWeight: preset.fontWeight,
-          fontSize: resolvedFontSize,
-          lineHeight: 1.18,
-          letterSpacing: "0.01em",
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "center",
-          gap: preset.gap,
-        }}
-      >
-        {active.words.map((w, idx) => {
-          const isCurrent = t >= w.s - 0.03 && t <= w.e + 0.05;
-          const wordColor = isCurrent ? highlightColor : "#FFFFFF";
-          return (
-            <span
-              key={`${idx}-${w.s}`}
-              style={{
-                color: wordColor,
-                transform: isCurrent ? "scale(1.06)" : "scale(1)",
-                display: "inline-block",
-                padding: isCurrent ? "0 4px" : "0 1px",
-                WebkitTextStroke: preset.WebkitTextStroke,
-                paintOrder: "stroke fill",
-                textShadow: preset.textShadow,
-              }}
-            >
-              {w.word}
-            </span>
-          );
-        })}
-      </div>
-      {watermark ? (
+    return (
+      <AbsoluteFill style={{ pointerEvents: "none", justifyContent: "flex-end", alignItems: "center", paddingBottom: bottomPx }}>
         <div
           style={{
-            marginTop: preset.wmTop,
-            fontFamily: "'Inter', system-ui, sans-serif",
-            fontWeight: 700,
-            fontSize: preset.wmFontSize,
-            color: isEd ? "rgba(255,255,255,0.62)" : "rgba(255,255,255,0.72)",
-            WebkitTextStroke: isEd ? "3px rgba(15,18,24,0.72)" : "4px rgba(15,18,24,0.8)",
-            paintOrder: "stroke fill",
+            transform: `scale(${scale})`,
+            maxWidth: 900,
+            padding: "0 44px",
+            textAlign: "center",
+            fontFamily: "'Inter', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif",
+            fontWeight: preset.fontWeight,
+            fontSize: resolvedFontSize,
+            lineHeight: 1.18,
+            letterSpacing: "0.01em",
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "center",
+            gap: preset.gap,
           }}
         >
-          {watermark}
+          {active.words.map((w, idx) => {
+            const isCurrent = t >= w.s - 0.03 && t <= w.e + 0.05;
+            const wordColor = isCurrent ? highlightColor : "#FFFFFF";
+            return (
+              <span
+                key={`${idx}-${w.s}`}
+                style={{
+                  color: wordColor,
+                  transform: isCurrent ? "scale(1.06)" : "scale(1)",
+                  display: "inline-block",
+                  padding: isCurrent ? "0 4px" : "0 1px",
+                  WebkitTextStroke: preset.WebkitTextStroke,
+                  paintOrder: "stroke fill",
+                  textShadow: preset.textShadow,
+                }}
+              >
+                {w.word}
+              </span>
+            );
+          })}
         </div>
-      ) : null}
-    </AbsoluteFill>
-  );
-};
+        {watermark ? (
+          <div
+            style={{
+              marginTop: preset.wmTop,
+              fontFamily: "'Inter', system-ui, sans-serif",
+              fontWeight: 700,
+              fontSize: preset.wmFontSize,
+              color: isEd ? "rgba(255,255,255,0.62)" : "rgba(255,255,255,0.72)",
+              WebkitTextStroke: isEd ? "3px rgba(15,18,24,0.72)" : "4px rgba(15,18,24,0.8)",
+              paintOrder: "stroke fill",
+            }}
+          >
+            {watermark}
+          </div>
+        ) : null}
+      </AbsoluteFill>
+    );
+  };
 
 export const CalloutOverlay: React.FC<{ items: CalloutItem[] }> = ({ items }) => {
   const frame = useCurrentFrame();

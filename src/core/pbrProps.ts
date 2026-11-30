@@ -410,10 +410,11 @@ export function createPBRWarungCart(opts: {
   const bannerTex = signBoardTex(`wcart_bn_${key}`, subtitle ? [title, subtitle] : [title], {
     w: 512,
     h: 192,
-    bg: "#ebe2cb",
+    bg: "#d6cab0",
     accentBg: roofCol,
     textCol: "#231e1b",
     fontSize: 48,
+    weathered: true,
   });
   const banner = new THREE.Mesh(
     new THREE.PlaneGeometry(1.56, 0.46),
@@ -475,5 +476,84 @@ export function scatterPBRGutterWeeds(_assets: LoadedAssets, zStart: number, zEn
     }
   }
   g.add(createCurvedGrassTuftMesh(specs, { height: 0.34 }));
+  return g;
+}
+
+
+/** Lit, weathered PBR street signboard (responds accurately to directional sun, shadow, fog & rain — never glowing flat white). */
+export function createPBRSignPost(
+  key: string,
+  lines: string[],
+  opts: {
+    w?: number;
+    h?: number;
+    postH?: number;
+    bg?: string;
+    accentBg?: string;
+    accentCol?: string;
+    textCol?: string;
+    fontSize?: number;
+  } = {},
+): THREE.Group {
+  const { w = 1.4, h = 0.78, postH = 1.35, bg = "#c9bfa6", accentBg = "#2f5742", accentCol = "#efe6d0", textCol = "#221e1b", fontSize = 52 } = opts;
+  const g = new THREE.Group();
+  const postMat = makePBRMat({
+    key: `pbr_sp_p_${key}`,
+    color: "#6b4d35",
+    triplet: canvasToPBRMaps(`pbr_sp_w_${key}`, rep(planksHD(), 0.5, 1.5)),
+    roughness: 0.88,
+    worldDirt: { bottomY: 0, topY: 0.65, color: "#343b24", strength: 0.58 },
+  });
+  const frameMat = makePBRMat({ key: `pbr_sp_f_${key}`, color: "#57402c", roughness: 0.84 });
+  const signTex = signBoardTex(key, lines, { bg, accentBg, accentCol, textCol, fontSize, weathered: true });
+  const signMaps = canvasToPBRMaps(`pbr_sp_m_${key}`, signTex, { bumpStrength: 1.4, minRough: 0.62, maxRough: 0.92 });
+  const faceMat = makePBRMat({
+    key: `pbr_sp_tx_${key}`,
+    color: "#ffffff",
+    triplet: signMaps,
+    roughness: 0.82,
+    metalness: 0.04,
+    side: THREE.DoubleSide,
+  });
+
+  const pGeo = new THREE.BoxGeometry(0.085, postH + 0.12, 0.085);
+  for (const sx of [-w * 0.34, w * 0.34]) {
+    const p = new THREE.Mesh(pGeo, postMat);
+    p.position.set(sx, (postH + 0.12) / 2, -0.045);
+    p.castShadow = p.receiveShadow = true;
+    g.add(p);
+  }
+  const board = new THREE.Mesh(boxGeo(V(-w / 2, postH - h * 0.4, -0.032), V(w / 2, postH + h * 0.6, 0.03), 0, true), frameMat);
+  board.castShadow = board.receiveShadow = true;
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.93, h * 0.89), faceMat);
+  face.position.set(0, postH + h * 0.1, 0.034);
+  face.castShadow = face.receiveShadow = true;
+  face.layers.set(NOINK);
+  g.add(board, face);
+  return g;
+}
+
+/** Flush-mounted framed wall plaque / poster (for walls inside rooms or buildings — zero floor posts). */
+export function createPBRWallPlaque(
+  key: string,
+  lines: string[],
+  opts: { w?: number; h?: number; bg?: string; accentBg?: string; textCol?: string; fontSize?: number; frameCol?: string } = {},
+): THREE.Group {
+  const { w = 0.72, h = 0.54, bg = "#d6cab2", accentBg = "#78362a", textCol = "#221d1a", fontSize = 44, frameCol = "#5c402a" } = opts;
+  const g = new THREE.Group();
+  const frameMat = makePBRMat({ key: `pbr_wp_f_${key}`, color: frameCol, roughness: 0.72 });
+  const tex = signBoardTex(key, lines, { w: 384, h: 288, bg, accentBg, textCol, fontSize, weathered: true });
+  const faceMat = makePBRMat({
+    key: `pbr_wp_m_${key}`,
+    color: "#ffffff",
+    triplet: canvasToPBRMaps(`pbr_wp_pm_${key}`, tex, { bumpStrength: 1.0, minRough: 0.5, maxRough: 0.82 }),
+    roughness: 0.76,
+  });
+  const frame = new THREE.Mesh(boxGeo(V(-w / 2 - 0.03, -h / 2 - 0.03, -0.02), V(w / 2 + 0.03, h / 2 + 0.03, 0.015), 0, true), frameMat);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), faceMat);
+  face.position.z = 0.018;
+  frame.castShadow = face.receiveShadow = true;
+  face.layers.set(NOINK);
+  g.add(frame, face);
   return g;
 }

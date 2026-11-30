@@ -1,15 +1,15 @@
-// Stage 1-5 Permanent QA Regression Harness ("cinematic_pbr" renderMode):
-// 5 distinct scenarios x 2 camera angles = 10 keyframes (600 frames @ 30fps):
-//   S1 (f=30, 90):  Golden Hour Busy Alley (wide low-angle + medium OTS action)
-//   S2 (f=150,210): Warm Interior Room (window shaft + cozy living room + shallow DOF close-up)
-//   S3 (f=270,330): Rainy Night Street (wet road sheen + warm pools + dutch-tilted close-up)
-//   S4 (f=390,450): Underwater Habitat (water ceiling + god rays + reeds + rocks + fish school)
-//   S5 (f=510,570): 2-Character Dialogue Close-up + Low-Angle Midday Reveal
-// ZERO debug overlays inside scenes — labels live ONLY on generated QA contact sheets.
+// Stage 1-5 Permanent Multi-Biome L1 QA Regression Harness ("cinematic_pbr" renderMode):
+// Strictly tests 5 COMPLETELY DIFFERENT worlds/biomes/stories across 10 keyframes (600 frames @ 30fps)
+// to prevent single-location/single-story overfitting:
+//   W1 (f=30, 90):  Highland Riverside Footbridge @ Golden Hour (sun shafts, bamboo rail, riverside homes)
+//   W2 (f=150,210): Lived-In Living Room Interior @ Dusk (sofa, rug, SpotLight window, clock, TV — zero warehouse look)
+//   W3 (f=270,330): Rainy Night Urban Market Lane (shop shutters, market stalls, reactive wet puddle shader, stars)
+//   W4 (f=390,450): Tropical Underwater River/Reef Shallows (ceiling ripples, swaying kelp, boulders, scaled fish, fry)
+//   W5 (f=510,570): Sunny Morning Coastal Timber Pier (harbor water, boats, crates, 2-char dialogue + low reveal)
 import React from "react";
 import * as THREE from "three";
 import { LoadedAssets, preloadAssetPack, repPBR } from "../core/assets";
-import { createDustMotes, createWeatherStreaks } from "../core/atmosphere";
+import { createDustMotes, createSunShafts, createWeatherStreaks } from "../core/atmosphere";
 import {
   DofStop,
   ShotSpec,
@@ -22,111 +22,110 @@ import {
 } from "../core/camera";
 import { setCardLook } from "../core/cardshade";
 import { Actor, Fx, Pool, blinkAt, cardLightAngle, stageScene } from "../core/cast";
-import { addUtilityCableBundle, createPBRRoomKit, createStreetClutterCluster, createStreetDrainageChannel, createUtilityPole } from "../core/dressing";
-import { createOrganicBushCluster, createOrganicTreeCluster } from "../core/foliage";
-import { InstanceSpec, makePBRMat } from "../core/pbr";
-import { createPBRHouse, createPBRTVSet, createPBRWarungCart, scatterPBRGutterWeeds } from "../core/pbrProps";
-import { createUnderwaterBiome } from "../core/underwater";
 import {
-  boxGeo,
-  createBucket,
-  createCar,
-  createLaundryLine,
-  createMotorbike,
-  createPosRonda,
-  createPottedPlant,
-  createSignPost,
-  createWarungTable,
-  createWarmLightPool,
-  V,
-} from "../core/props";
+  addUtilityCableBundle,
+  createMarketStall,
+  createPBRRoomKit,
+  createShopfrontUnit,
+  createStreetClutterCluster,
+  createStreetDrainageChannel,
+  createTimberBridgeDeck,
+  createUtilityPole,
+  createWoodenBoat,
+} from "../core/dressing";
+import { createOrganicBushCluster, createOrganicTreeCluster, createTropicalFrondCluster } from "../core/foliage";
+import { InstanceSpec, makePBRMat } from "../core/pbr";
+import { createPBRHouse, createPBRSignPost, createPBRWarungCart, scatterPBRGutterWeeds } from "../core/pbrProps";
+import { boxGeo, createBucket, createMotorbike, createWarmLightPool, V } from "../core/props";
 import { ShortComposition, StoryWorld } from "../core/ShortComposition";
 import { SKIN_EDITORIAL, Outfit, bodyFront, bodySide } from "../core/toon";
-import { createCausticsMaterial, createGodRays, createSurfaceWater, createToonFish } from "../core/water";
+import { createDetailedAquaticFish, createUnderwaterBiome } from "../core/underwater";
+import { createCausticsMaterial, createGodRays, createSurfaceWater } from "../core/water";
 import { applyPBRShotLighting, createSkyRig } from "../core/worldHelpers";
 
 export const CALIBRATION_PBR_FRAMES = 600;
 
 const SHOTS: ShotSpec[] = [
-  // Scenario 1: Golden Busy Alley (Establish Wide Low + Medium OTS Dialogue)
-  { id: 1, a: 0, b: 60, light: "golden", sunAz: 138, sunEl: 20 },
-  { id: 2, a: 60, b: 120, light: "golden", sunAz: 134, sunEl: 21 },
-  // Scenario 2: Warm Interior Room (Wide Practical Window + Tight Shallow-DOF Reaction)
+  // World 1: Highland Riverside Footbridge @ Golden Hour (z = -38..+8)
+  { id: 1, a: 0, b: 60, light: "golden", sunAz: 138, sunEl: 19 },
+  { id: 2, a: 60, b: 120, light: "golden", sunAz: 134, sunEl: 20 },
+  // World 2: Lived-In Living Room Interior @ Dusk (z = 19..27.5)
   { id: 3, a: 120, b: 180, light: "indoor", sunAz: 48, sunEl: 42 },
   { id: 4, a: 180, b: 240, light: "indoor", sunAz: 52, sunEl: 40 },
-  // Scenario 3: Rainy Night Street (Wet Corridor + Dutch Tense Close-Up)
+  // World 3: Rainy Night Urban Market Lane (z = 70..108)
   { id: 5, a: 240, b: 300, light: "moody", sunAz: 112, sunEl: 34 },
   { id: 6, a: 300, b: 360, light: "moody", sunAz: 118, sunEl: 32 },
-  // Scenario 4: Underwater Habitat (Wide Habitat + Macro Hero Fish Tracking)
+  // World 4: Tropical Underwater River/Reef Shallows (z = 36..49, y = -6..0)
   { id: 7, a: 360, b: 420, light: "underwater", sunAz: 24, sunEl: 72 },
   { id: 8, a: 420, b: 480, light: "underwater", sunAz: 28, sunEl: 70 },
-  // Scenario 5: 2-Char Close-up Dialogue + Midday Low-Angle Dramatic Reveal
-  { id: 9, a: 480, b: 540, light: "golden", sunAz: 132, sunEl: 22 },
-  { id: 10, a: 540, b: 600, light: "day", sunAz: 126, sunEl: 58 },
+  // World 5: Sunny Morning Coastal Timber Pier (z = 130..168)
+  { id: 9, a: 480, b: 540, light: "day", sunAz: 130, sunEl: 48 },
+  { id: 10, a: 540, b: 600, light: "day", sunAz: 126, sunEl: 54 },
 ];
 
 const DOF_STOPS: DofStop[] = [
-  { f: 0, cInf: 3.8, focus: () => [-0.4, 1.15, -7.2] },
-  { f: 60, cInf: 4.8, focus: () => [0.2, 1.05, -5.8] },
+  { f: 0, cInf: 3.8, focus: () => [0.0, 1.15, -6.5] },
+  { f: 60, cInf: 4.8, focus: () => [-0.4, 1.15, -5.8] },
   { f: 120, cInf: 4.5, focus: () => [0.0, 1.05, 22.0] },
-  { f: 180, cInf: 6.2, focus: () => [-0.35, 1.25, 21.8] },
-  { f: 240, cInf: 4.0, focus: () => [-0.3, 1.2, -9.5] },
-  { f: 300, cInf: 5.5, focus: () => [0.1, 1.2, -6.2] },
-  { f: 360, cInf: 4.2, focus: () => [0.2, -4.6, 41.2] },
-  { f: 420, cInf: 5.6, focus: () => [0.35, -4.55, 41.2] },
-  { f: 480, cInf: 5.8, focus: () => [0.15, 1.22, -5.4] },
-  { f: 540, cInf: 4.4, focus: () => [-1.15, 1.15, -4.6] },
+  { f: 180, cInf: 5.8, focus: () => [-0.35, 1.25, 21.8] },
+  { f: 240, cInf: 4.0, focus: () => [0.0, 1.15, 86.0] },
+  { f: 300, cInf: 5.4, focus: () => [-1.05, 1.25, 89.2] },
+  { f: 360, cInf: 4.0, focus: () => [0.2, -4.6, 41.2] },
+  { f: 420, cInf: 4.8, focus: () => [0.35, -4.58, 41.2] },
+  { f: 480, cInf: 5.2, focus: () => [0.05, 1.2, 148.5] },
+  { f: 540, cInf: 4.2, focus: () => [-0.75, 1.18, 148.5] },
 ];
 
 const TEST_WORDS = [
-  { word: "Cahaya", s: 0.2, e: 0.9 },
-  { word: "sore", s: 0.9, e: 1.5 },
-  { word: "menyapa", s: 1.5, e: 1.9 },
-  { word: "Saluran", s: 2.2, e: 2.9 },
-  { word: "depan", s: 2.9, e: 3.4 },
-  { word: "rumah", s: 3.4, e: 3.9 },
+  { word: "Senja", s: 0.2, e: 0.9 },
+  { word: "hangat", s: 0.9, e: 1.5 },
+  { word: "jembatan", s: 1.5, e: 1.9 },
+  { word: "Sungai", s: 2.2, e: 2.9 },
+  { word: "mengalir", s: 2.9, e: 3.4 },
+  { word: "tenang", s: 3.4, e: 3.9 },
   { word: "Ruang", s: 4.2, e: 4.9 },
-  { word: "tamu", s: 4.9, e: 5.4 },
-  { word: "hangat", s: 5.4, e: 5.9 },
-  { word: "Hujan", s: 6.2, e: 6.9 },
-  { word: "turun", s: 6.9, e: 7.4 },
-  { word: "malam", s: 7.4, e: 7.9 },
-  { word: "Rintik", s: 8.2, e: 8.9 },
-  { word: "deras", s: 8.9, e: 9.4 },
-  { word: "di", s: 9.4, e: 9.6 },
-  { word: "gang", s: 9.6, e: 9.9 },
-  { word: "Sore", s: 10.2, e: 10.9 },
+  { word: "keluarga", s: 4.9, e: 5.4 },
+  { word: "nyaman", s: 5.4, e: 5.9 },
+  { word: "Teh", s: 6.2, e: 6.9 },
+  { word: "sore", s: 6.9, e: 7.4 },
+  { word: "hangat", s: 7.4, e: 7.9 },
+  { word: "Pasar", s: 8.2, e: 8.9 },
+  { word: "malam", s: 8.9, e: 9.4 },
+  { word: "basah", s: 9.4, e: 9.9 },
+  { word: "Payung", s: 10.2, e: 10.9 },
   { word: "di", s: 10.9, e: 11.2 },
   { word: "hujan", s: 11.2, e: 11.8 },
   { word: "Dasar", s: 12.2, e: 12.9 },
   { word: "perairan", s: 12.9, e: 13.4 },
   { word: "bening", s: 13.4, e: 13.9 },
-  { word: "Penuh", s: 14.2, e: 14.9 },
-  { word: "biota", s: 14.9, e: 15.4 },
-  { word: "air", s: 15.4, e: 15.9 },
-  { word: "Dua", s: 16.2, e: 16.9 },
-  { word: "warga", s: 16.9, e: 17.4 },
-  { word: "berdebat", s: 17.4, e: 17.9 },
-  { word: "Siang", s: 18.2, e: 18.9 },
-  { word: "terik", s: 18.9, e: 19.4 },
-  { word: "bersama", s: 19.4, e: 19.9 },
+  { word: "Sisik", s: 14.2, e: 14.9 },
+  { word: "ikan", s: 14.9, e: 15.4 },
+  { word: "sungai", s: 15.4, e: 15.9 },
+  { word: "Pagi", s: 16.2, e: 16.9 },
+  { word: "dermaga", s: 16.9, e: 17.4 },
+  { word: "ramai", s: 17.4, e: 17.9 },
+  { word: "Perahu", s: 18.2, e: 18.9 },
+  { word: "nelayan", s: 18.9, e: 19.4 },
+  { word: "bersandar", s: 19.4, e: 19.9 },
 ];
 
-const CHAR_WARGA_F: Outfit = {
-  jacket: "#4f746b",
-  pants: "#3c3b3d",
+// Clean editorial outfits without flat solid white sticker aprons
+const CHAR_IBU_DESA: Outfit = {
+  jacket: "#3b6e60",
+  collar: "#e3d6bd",
+  pants: "#3a383c",
   boots: "#262324",
   skin: SKIN_EDITORIAL,
   hair: "#242124",
   hairStyle: "bun",
   hat: "hair",
-  apron: "#d8cdb4",
   pattern: "dots",
-  patternCol: "rgba(255,252,240,0.28)",
+  patternCol: "rgba(255,244,218,0.28)",
 };
 
-const CHAR_PAK_RT: Outfit = {
-  jacket: "#a3834a",
+const CHAR_PAK_TOKO: Outfit = {
+  jacket: "#9c7c48",
+  collar: "#ebe2ce",
   pants: "#353338",
   boots: "#242122",
   skin: SKIN_EDITORIAL,
@@ -139,15 +138,32 @@ const CHAR_PAK_RT: Outfit = {
   patternCol: "rgba(65,42,18,0.28)",
 };
 
-const CHAR_WARGA_M: Outfit = {
-  jacket: "#9c5746",
-  pants: "#39424f",
-  boots: "#262425",
+const CHAR_NELAYAN: Outfit = {
+  jacket: "#9a5640",
+  collar: "#e4d8c0",
+  pants: "#344454",
+  boots: "#242426",
   skin: SKIN_EDITORIAL,
   hair: "#252226",
   hat: "cap",
-  hatCol: "#446350",
+  hatCol: "#3d5e72",
   stubble: true,
+  pattern: "stripes",
+  patternCol: "rgba(255,246,225,0.22)",
+};
+
+const CHAR_PEDAGANG: Outfit = {
+  jacket: "#5b6f8c",
+  pants: "#383842",
+  boots: "#242329",
+  skin: SKIN_EDITORIAL,
+  hair: "#262328",
+  hairStyle: "bob",
+  hat: "headband",
+  hatCol: "#b55240",
+  apron: "#b88f64",
+  pattern: "plaid",
+  patternCol: "rgba(24,34,48,0.28)",
 };
 
 function camForShot(shotId: number, f: number): { pos: V3; look: V3; fov: number; roll: number } {
@@ -155,60 +171,60 @@ function camForShot(shotId: number, f: number): { pos: V3; look: V3; fov: number
   const t = f / 30;
   switch (shotId) {
     case 1:
-      // Scenario 1A: Wide low-angle alley establish w/ slow push-in + handheld drift
-      return establishShot({ origin: [1.18, 0.56, -0.8], look: [-0.35, 1.48, -11.5], progress: u, pushDistance: 0.8, fov: 66, swayT: t });
+      // W1A: Highland Footbridge Establish (low bridge planks -> bamboo rail -> village houses -> sunlit shafts)
+      return establishShot({ origin: [0.85, 0.72, 1.2], look: [-0.25, 1.38, -11.5], progress: u, pushDistance: 0.75, fov: 66, swayT: t });
     case 2:
-      // Scenario 1B: Medium OTS dialogue near gutter & readable RT notice board
+      // W1B: Footbridge dialogue w/ readable riverside sign clear of bodies
       return {
-        pos: [-2.15, 1.34, -3.4 - u * 0.3],
-        look: [1.05, 1.18, -7.8],
+        pos: [-1.15, 1.32, -2.0 - u * 0.25],
+        look: [0.35, 1.2, -7.2],
         fov: 46,
         roll: 0,
       };
     case 3:
-      // Scenario 2A: Warm Interior Wide-Medium with practical sunlit window, table props, & broadcast TV
+      // W2A: Cozy Home Living Room Wide (sofa + rug + table + SpotLight window + clock + TV)
       return {
-        pos: [-2.1, 1.42, 25.8 - u * 0.28],
-        look: [0.45, 1.12, 20.8],
-        fov: 54,
+        pos: [1.55, 1.44, 26.2 - u * 0.25],
+        look: [-0.65, 1.05, 21.4],
+        fov: 56,
         roll: 0,
       };
     case 4:
-      // Scenario 2B: Warm Interior shallow-DOF close-up reaction
+      // W2B: Warm Living Room Shallow-DOF CU reaction
       return {
-        pos: [0.55, 1.32, 23.65 - u * 0.18],
-        look: [-0.32, 1.3, 21.8],
+        pos: [0.6, 1.34, 24.1 - u * 0.16],
+        look: [-0.35, 1.28, 22.0],
         fov: 40,
         roll: 0,
       };
     case 5:
-      // Scenario 3A: Rainy Night wet road low-angle establish
-      return establishShot({ origin: [0.58, 0.72, 1.1], look: [-0.45, 1.35, -13.0], progress: u, pushDistance: 0.65, fov: 58, swayT: t });
+      // W3A: Rainy Night Market Lane (wet specular puddles, stalls, rolling shutters, stars)
+      return establishShot({ origin: [0.72, 0.76, 98.2], look: [-0.35, 1.38, 82.0], progress: u, pushDistance: 0.65, fov: 60, swayT: t });
     case 6:
-      // Scenario 3B: Rainy Night dutch-tilted close-up under warm porch spill + cold rain rim
-      return dutchReactionShot({ subjectHead: [-1.1, 1.24, -6.2], sideOffset: 0.75, dist: 2.5 - u * 0.2, fov: 44, rollDeg: 4.5, t });
+      // W3B: Rainy Night Dutch CU w/ lantern & umbrella
+      return dutchReactionShot({ subjectHead: [-0.9, 1.26, 89.2], sideOffset: 0.7, dist: 2.5 - u * 0.18, fov: 44, rollDeg: 4.5, t });
     case 7:
-      // Scenario 4A: Underwater Wide showing surface ceiling ripples, god rays, reeds, boulders, hero fish
+      // W4A: Underwater River/Reef Wide (rippling ceiling, kelp fronds, boulders, fry school, hero fish)
       return {
-        pos: [-0.5 + u * 0.28, -4.15, 46.6 - u * 0.45],
-        look: [0.25, -4.45, 40.2],
-        fov: 60,
+        pos: [-0.55 + u * 0.28, -4.15, 46.8 - u * 0.4],
+        look: [0.25, -4.4, 40.2],
+        fov: 62,
         roll: 0,
       };
     case 8:
-      // Scenario 4B: Underwater Macro Close-up on hero fish & glowing eyes/plankton
+      // W4B: Underwater Balanced Macro Tracking (detailed scaled fish + foreground kelp + boulders, zero giant flat ball)
       return {
-        pos: [-0.95 + u * 0.25, -4.45, 43.0 - u * 0.18],
-        look: [0.35, -4.58, 41.2],
-        fov: 42,
+        pos: [-1.35 + u * 0.25, -4.42, 43.4 - u * 0.18],
+        look: [0.2, -4.55, 41.2],
+        fov: 46,
         roll: 0,
       };
     case 9:
-      // Scenario 5A: Two-Character Dialogue framed by FOV math so both heads stay inside the portrait frame
-      return twoShotDialogue({ leftChar: [-0.58, 0.08, -6.1], rightChar: [0.65, 0.08, -6.2], fov: 44, minDist: 3.2, heightOffset: 1.18, t });
+      // W5A: Coastal Timber Pier 2-Character Dialogue + harbor boats & pier sign clearly visible
+      return twoShotDialogue({ leftChar: [-0.72, 0.04, 148.6], rightChar: [0.68, 0.04, 148.5], fov: 46, minDist: 3.4, heightOffset: 1.18, t });
     default:
-      // Scenario 5B: Midday Clear Low-Angle Reveal (looking slightly upward past foreground curb)
-      return lowRevealShot({ subject: [-1.15, 0.08, -5.8], camOffset: [1.6, 0, 2.6], height: 0.42, fov: 72, rollDeg: -3.5, progress: u });
+      // W5B: Dramatic Low-Angle Pier & Harbor Reveal (looking upward over dock crates/pail at fisherman + morning sky)
+      return lowRevealShot({ subject: [-0.75, 0.04, 148.6], camOffset: [1.35, 0, 2.75], height: 0.44, fov: 72, rollDeg: -3.5, progress: u });
   }
 }
 
@@ -223,13 +239,6 @@ async function loadAllCalibrationAssets(): Promise<LoadedAssets> {
       day: "pbr/hdri/belfast_sunset_puresky_1k.hdr",
     },
     pbr: ["asphalt_02", "chipped_concrete", "blue_plaster_weathered", "clay_plaster", "clay_roof_tiles_02", "brick_4"],
-    glbs: {
-      tree_detailed: "bridge/kenney/tree_detailed.glb",
-      tree_oak: "bridge/kenney/tree_oak.glb",
-      plant_bushDetailed: "bridge/kenney/plant_bushDetailed.glb",
-      grass_large: "bridge/kenney/grass_large.glb",
-      grass: "bridge/kenney/grass.glb",
-    },
   });
   return cachedAssets;
 }
@@ -239,285 +248,336 @@ function createCalibrationWorld(): StoryWorld {
   setCardLook("editorial");
 
   const root = new THREE.Group();
-  const rig = createSkyRig(root, { shadowRange: 18, withClouds: true });
+  const rig = createSkyRig(root, { shadowRange: 20, withClouds: true });
+  const poleBlockers: THREE.Object3D[] = [];
 
-  // ---- Biome 1: Indonesian Alleyway Corridor (z = -38..+8) ----
-  const roadMat = makePBRMat({
-    key: "cal_road",
-    color: "#999a9e",
-    triplet: repPBR(assets.pbr.asphalt_02, 1.6, 14),
-    roughness: 0.88,
-    normalScale: 1.25,
-  });
-  const walkMat = makePBRMat({
-    key: "cal_walk",
-    color: "#bcb6ac",
-    triplet: repPBR(assets.pbr.chipped_concrete, 1.8, 16),
-    roughness: 0.92,
-    worldDirt: { bottomY: -0.05, topY: 0.14, color: "#474f35", strength: 0.38 },
-  });
-  const gutterMat = makePBRMat({
-    key: "cal_gutter",
-    color: "#7a8072",
-    triplet: repPBR(assets.pbr.chipped_concrete, 1.2, 14),
+  // ============================================================================
+  // WORLD 1: Highland Riverside Timber Footbridge & Hillside Village (z = -38..+8)
+  // ============================================================================
+  const w1Group = new THREE.Group();
+  const bankMat = makePBRMat({
+    key: "w1_bank",
+    color: "#807a5e",
+    triplet: repPBR(assets.pbr.chipped_concrete, 2.4, 14),
     roughness: 0.94,
-    worldDirt: { bottomY: -0.45, topY: 0.05, color: "#2d3b20", strength: 0.65 },
+    worldDirt: { bottomY: -0.6, topY: 0.65, color: "#3d5426", strength: 0.58, variation: 0.42 },
   });
+  const embankmentL = new THREE.Mesh(boxGeo(V(-5.2, -0.45, -38), V(-1.6, 0.08, 10), 2, false), bankMat);
+  const embankmentR = new THREE.Mesh(boxGeo(V(1.6, -0.45, -38), V(5.2, 0.08, 10), 2, false), bankMat);
+  embankmentL.receiveShadow = embankmentR.receiveShadow = true;
+  w1Group.add(embankmentL, embankmentR);
 
-  const road = new THREE.Mesh(boxGeo(V(-2.2, -0.1, -38), V(2.2, 0.0, 10), 2, false), roadMat);
-  const walkL = new THREE.Mesh(boxGeo(V(-4.6, -0.05, -38), V(-2.2, 0.08, 10), 2, false), walkMat);
-  const walkR = new THREE.Mesh(boxGeo(V(2.9, -0.05, -38), V(5.2, 0.08, 10), 2, false), walkMat);
-  for (const m of [road, walkL, walkR]) {
-    m.receiveShadow = true;
-    root.add(m);
-  }
-  root.add(createStreetDrainageChannel({ key: "cal_dr", assets, xCenter: 2.55, width: 0.68, zStart: -38, zEnd: 10, bridgeZs: [-21, -13, -5.2, 2.5] }));
-  void gutterMat;
+  const w1Water = createSurfaceWater(3.4, 48, -0.25, { transparent: true, opacity: 0.88 });
+  w1Water.mesh.position.set(0, -0.25, -14);
+  const bridge = createTimberBridgeDeck({ key: "w1_br", assets, length: 44, width: 3.1 });
+  bridge.position.set(0, 0, -14);
+  w1Group.add(w1Water.mesh, bridge);
+  w1Group.add(createStreetDrainageChannel({ key: "w1_dr", assets, xCenter: 2.35, width: 0.6, zStart: -36, zEnd: 6, bridgeZs: [-20, -10, -4] }));
 
-  const gutterWater = createSurfaceWater(0.68, 48, -0.1, { transparent: true, opacity: 0.85 });
-  gutterWater.mesh.position.set(2.55, -0.1, -14);
-  root.add(gutterWater.mesh);
-
-  const leftHouses = [
-    { z: -33, wall: "#cfc5b2", shut: "#3c5e4b", brick: false, ac: true, bird: false },
-    { z: -26, wall: "#c29980", shut: "#38526e", brick: true, ac: false, bird: true },
-    { z: -19, wall: "#d4ccb9", shut: "#7e4036", brick: false, ac: true, bird: false },
-    { z: -12, wall: "#c7beb0", shut: "#37604d", brick: false, ac: false, bird: true },
-    { z: -5, wall: "#d2c6b0", shut: "#36566e", brick: true, ac: true, bird: true },
-    { z: 2, wall: "#cec5b4", shut: "#3c5e4b", brick: false, ac: false, bird: false },
+  // Diverse hillside village stilt/plaster houses along banks
+  const w1Houses = [
+    { x: -4.4, ry: Math.PI / 2, z: -31, wall: "#cfc2a8", shut: "#3c5e4b", brick: false, roof: "#a85e44" },
+    { x: -4.5, ry: Math.PI / 2, z: -21, wall: "#c29980", shut: "#38526e", brick: true, roof: "#8d5846" },
+    { x: -4.3, ry: Math.PI / 2, z: -10, wall: "#d4cbb4", shut: "#7e4036", brick: false, roof: "#a46448" },
+    { x: 4.5, ry: -Math.PI / 2, z: -29, wall: "#c7beb0", shut: "#37604d", brick: false, roof: "#9c6248" },
+    { x: 4.6, ry: -Math.PI / 2, z: -18, wall: "#be947b", shut: "#3a566b", brick: true, roof: "#8e5442" },
+    { x: 4.4, ry: -Math.PI / 2, z: -7, wall: "#d2c6b0", shut: "#3c5e4b", brick: false, roof: "#a8674c" },
   ];
-  leftHouses.forEach((sp, i) => {
+  w1Houses.forEach((sp, i) => {
     const h = createPBRHouse({
-      key: `pbr_l_${i}`,
+      key: `w1_h_${i}`,
       assets,
-      w: 5.8,
-      h: 4.3,
-      d: 4.6,
+      w: 5.4,
+      h: 4.2,
+      d: 4.4,
       wallCol: sp.wall,
       shutterCol: sp.shut,
+      roofCol: sp.roof,
       brick: sp.brick,
-      withAcUnit: sp.ac,
-      withBirdcage: sp.bird,
+      withBirdcage: i % 2 === 0,
+      withAcUnit: false,
     });
-    h.position.set(-4.5, 0.08, sp.z);
-    h.rotation.y = Math.PI / 2;
-    root.add(h);
+    h.position.set(sp.x, 0.08, sp.z);
+    h.rotation.y = sp.ry;
+    w1Group.add(h);
   });
-
-  const rightHouses = [
-    { z: -32, wall: "#c9c0b0", shut: "#3a5b6e", brick: false, ac: false, bird: true },
-    { z: -25, wall: "#d1c7b2", shut: "#395e4c", brick: false, ac: true, bird: false },
-    { z: -18, wall: "#be947b", shut: "#783a32", brick: true, ac: false, bird: true },
-    { z: -11, wall: "#d4cbb8", shut: "#39614d", brick: false, ac: true, bird: true },
-    { z: -4, wall: "#cfc4b2", shut: "#3a566b", brick: false, ac: false, bird: true },
-    { z: 3, wall: "#c9bfae", shut: "#3b604b", brick: false, ac: true, bird: false },
-  ];
-  rightHouses.forEach((sp, i) => {
-    const h = createPBRHouse({
-      key: `pbr_r_${i}`,
-      assets,
-      w: 5.8,
-      h: 4.3,
-      d: 4.6,
-      wallCol: sp.wall,
-      shutterCol: sp.shut,
-      brick: sp.brick,
-      withAcUnit: sp.ac,
-      withBirdcage: sp.bird,
-    });
-    h.position.set(5.1, 0.08, sp.z);
-    h.rotation.y = -Math.PI / 2;
-    root.add(h);
-  });
-
-  for (const bx of [-4.2, 2.0, 8.0]) {
-    const endH = createPBRHouse({ key: `pbr_end_${bx}`, assets, w: 6.2, h: 4.8, withVeranda: false, withTileFence: false });
-    endH.position.set(bx, 0, -39);
-    root.add(endH);
+  for (const bx of [-3.6, 2.2]) {
+    const endH = createPBRHouse({ key: `w1_end_${bx}`, assets, w: 6.0, h: 4.6, withVeranda: false, withTileFence: false });
+    endH.position.set(bx, 0, -37);
+    w1Group.add(endH);
   }
 
-  const treeSpecs: InstanceSpec[] = [
-    { pos: [-3.3, 0.08, -34.5], scale: 1.5, rotY: 0.4, tint: "#c4d6a0" },
-    { pos: [3.7, 0.08, -34.0], scale: 1.6, rotY: 1.8, tint: "#b2c88c" },
-    { pos: [-3.4, 0.08, -15.5], scale: 1.35, rotY: 2.3, tint: "#a9c283" },
-    { pos: [3.9, 0.08, -17.0], scale: 1.45, rotY: 0.9, tint: "#b9cf92" },
-    { pos: [-3.5, 0.08, -26.0], scale: 1.7, rotY: 1.2, tint: "#b5cb8e" },
-    { pos: [3.8, 0.08, -28.0], scale: 1.4, rotY: 2.6, tint: "#a6bd80" },
-    { pos: [-3.4, 0.08, 4.0], scale: 1.3, rotY: 0.2, tint: "#bdd296" },
+  // Lush organic branching trees, tropical banana frond clumps, and riverbank grass tufts
+  const w1Trees: InstanceSpec[] = [
+    { pos: [-2.8, 0.08, -32], scale: 1.55, rotY: 0.4, tint: "#bfd496" },
+    { pos: [3.0, 0.08, -30], scale: 1.6, rotY: 1.8, tint: "#adc484" },
+    { pos: [-2.6, 0.08, -14.5], scale: 1.4, rotY: 2.3, tint: "#a9c480" },
+    { pos: [2.8, 0.08, -15.0], scale: 1.45, rotY: 0.9, tint: "#b8cf90" },
+    { pos: [-2.8, 0.08, -4.5], scale: 1.35, rotY: 1.1, tint: "#b4cc8a" },
   ];
-  root.add(createOrganicTreeCluster(treeSpecs, { radiusX: 1.25, radiusY: 1.0, baseY: 2.8, cards: 30 }));
-  root.add(
-    createOrganicBushCluster([
-      { pos: [-2.4, 0.08, -6.4], scale: 1.0, rotY: 0.5, tint: "#9eb77a" },
-      { pos: [3.15, 0.08, -8.8], scale: 0.95, rotY: 2.1, tint: "#8ea96b" },
-      { pos: [1.95, 0.04, -3.9], scale: 0.7, rotY: 1.1, tint: "#7a9456" },
-      { pos: [-2.9, 0.08, -14.0], scale: 1.1, rotY: 3.0, tint: "#a3bd7d" },
-      { pos: [3.3, 0.08, -21.0], scale: 1.05, rotY: 0.7, tint: "#8fab68" },
-      { pos: [-2.7, 0.08, -23.5], scale: 0.9, rotY: 1.9, tint: "#9bb574" },
+  w1Group.add(createOrganicTreeCluster(w1Trees, { radiusX: 1.25, radiusY: 1.0, baseY: 2.75, cards: 28 }));
+  w1Group.add(
+    createTropicalFrondCluster([
+      { pos: [-2.0, 0.08, -6.2], scale: 1.05, rotY: 0.4, tint: "#628b3c" },
+      { pos: [2.1, 0.08, -8.5], scale: 1.15, rotY: 2.0, tint: "#578034" },
+      { pos: [-2.2, 0.08, -19.0], scale: 1.25, rotY: 1.1, tint: "#699142" },
+      { pos: [2.0, 0.08, -22.5], scale: 1.1, rotY: 2.7, tint: "#5d853a" },
     ]),
   );
-  root.add(scatterPBRGutterWeeds(assets, -30, 6, [2.2, 2.9]));
-
-  const poleSpecs: Array<[number, number, 1 | -1]> = [
-    [-2.4, -22, 1],
-    [3.05, -11, -1],
-    [-2.4, -0.5, 1],
-  ];
-  const poleBlockers: THREE.Object3D[] = [];
-  const lampPools: THREE.Mesh[] = [];
-  poleSpecs.forEach(([px, pz, arm], i) => {
-    const pole = createUtilityPole({ key: `cal_${i}`, assets, armDir: arm, withLamp: i !== 1 });
-    pole.group.position.set(px, 0, pz);
-    root.add(pole.group);
-    poleBlockers.push(pole.group);
-    if (pole.lampPool) lampPools.push(pole.lampPool);
-  });
-  for (const [a, b, sag] of [
-    [[-3.8, 5.2, -28], [4.1, 5.0, -24], 0.55],
-    [[-3.8, 5.4, -22], [4.1, 5.2, -19], 0.72],
-    [[-3.8, 5.1, -15], [4.1, 5.3, -12], 0.48],
-    [[-3.8, 5.5, -9], [4.1, 5.1, -6], 0.65],
-    [[-2.4, 5.6, -22], [-2.4, 5.6, -0.5], 0.35],
-    [[3.05, 5.6, -11], [-2.4, 5.6, -0.5], 0.58],
-    [[3.05, 5.35, -11], [3.05, 5.35, -26], 0.45],
-  ] as const) {
-    addUtilityCableBundle(root, [...a], [...b], { strands: 3, sag, coiled: sag > 0.6 });
-  }
-  const clutterA = createStreetClutterCluster("a", assets);
-  clutterA.position.set(-2.1, 0.08, -3.1);
-  const clutterB = createStreetClutterCluster("b", assets);
-  clutterB.position.set(-2.6, 0.08, -13.4);
-  clutterB.rotation.y = 1.1;
-  const clutterC = createStreetClutterCluster("c", assets);
-  clutterC.position.set(2.0, 0.0, -7.9);
-  clutterC.rotation.y = -0.6;
-  root.add(clutterA, clutterB, clutterC);
-  poleBlockers.push(clutterA, clutterB, clutterC);
-
-  // Rich set dressing across foreground, midground, and background
-  const warung = createPBRWarungCart({ key: "cal_war", assets, title: "WARUNG KOPI", subtitle: "GORENGAN • ES TEH" });
-  warung.position.set(-2.95, 0.08, -9.2);
-  warung.rotation.y = Math.PI / 2;
-  const wTable = createWarungTable({ scale: 0.92 });
-  wTable.position.set(-2.35, 0.08, -11.3);
-  wTable.rotation.y = Math.PI / 2;
-  const posRonda = createPosRonda({ key: "cal_ronda", label: "POS RONDA RT 05" });
-  posRonda.position.set(-2.85, 0.08, -2.2);
-  posRonda.rotation.y = Math.PI / 2;
-  const signRT = createSignPost("cal_rt_board", ["JADWAL RONDA", "RT 05 / RW 02"], { bg: "#dfd7bf", accentBg: "#3d664f", fontSize: 48 });
-  signRT.position.set(1.9, 0.0, -9.6);
-  signRT.rotation.y = -0.35;
-  const fgBucket = createBucket({ col: "#a84e58", rTop: 0.22, rBot: 0.16, h: 0.28, handleLen: 0 });
-  fgBucket.position.set(1.55, 0.0, -2.35);
-  const pot1 = createPottedPlant({ potCol: "#9c563a", leafCol: "#5a7a42", scale: 1.0 });
-  pot1.position.set(-2.05, 0.08, -4.4);
-  const pot2 = createPottedPlant({ potCol: "#8a5a3e", leafCol: "#678548", scale: 0.9 });
-  pot2.position.set(2.98, 0.08, -6.5);
-  const laundry = createLaundryLine({ span: 5.8 });
-  laundry.position.set(0.0, 3.85, -14.2);
-  const motorbike = createMotorbike({ bodyCol: "#9c3e3a", scale: 1.0 });
-  motorbike.position.set(1.55, 0.0, -13.8);
-  motorbike.rotation.y = -0.5;
-  const farCar = createCar({ bodyCol: "#435c78", plate: "B 1450 RT", scale: 0.92 });
-  farCar.position.set(-0.65, 0, -20.5);
-  const porchTV = createPBRTVSet({ key: "cal_porch_tv", theme: "news", headline: "KABAR KAMPUNG", ticker: "WARGA BERSIHKAN SALURAN AIR BERSAMA" });
-  porchTV.position.set(3.55, 0.16, -6.2);
-  porchTV.rotation.y = -Math.PI / 2;
-
-  root.add(warung, wTable, posRonda, signRT, fgBucket, pot1, pot2, laundry, motorbike, farCar, porchTV);
-
-  // Night warm ground light pools + street practicals (Scenario 3)
-  const lightPools: THREE.Mesh[] = [];
-  for (const [lx, lz] of [
-    [-1.7, -9.2],
-    [-1.7, -2.2],
-    [0.2, -16.5],
-  ] as const) {
-    const lp = createWarmLightPool(2.8, "#ffd48a", 0.5);
-    lp.position.set(lx, 0.09, lz);
-    lp.visible = false;
-    root.add(lp);
-    lightPools.push(lp);
-  }
-  const wetGlossPool = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.8, 34),
-    new THREE.MeshStandardMaterial({ color: "#3d4c5c", roughness: 0.14, metalness: 0.15, transparent: true, opacity: 0.55 }),
+  w1Group.add(
+    createOrganicBushCluster([
+      { pos: [-1.95, 0.08, -3.2], scale: 0.85, rotY: 0.8, tint: "#93ae6d" },
+      { pos: [1.9, 0.08, -11.5], scale: 0.95, rotY: 1.6, tint: "#87a463" },
+    ]),
   );
-  wetGlossPool.rotation.x = -Math.PI / 2;
-  wetGlossPool.position.set(0, 0.006, -12);
-  wetGlossPool.visible = false;
-  root.add(wetGlossPool);
+  w1Group.add(scatterPBRGutterWeeds(assets, -30, 5, [-1.62, 1.62, 2.05]));
 
-  // ---- Biome 2: Warm Cozy Living Room Interior (Scenario 2, z = 19..27.5) ----
+  // Utility poles + cables + warm feathered sunlight shafts over valley corridor
+  for (const [px, pz, arm] of [
+    [-2.1, -18, 1],
+    [2.1, -8.5, -1],
+  ] as const) {
+    const pole = createUtilityPole({ key: `w1_p_${pz}`, assets, armDir: arm, withLamp: true });
+    pole.group.position.set(px, 0, pz);
+    w1Group.add(pole.group);
+    poleBlockers.push(pole.group);
+  }
+  addUtilityCableBundle(w1Group, [-2.1, 5.4, -18], [2.1, 5.4, -8.5], { strands: 3, sag: 0.65, coiled: true });
+  addUtilityCableBundle(w1Group, [-3.4, 5.1, -26], [3.5, 5.0, -21], { strands: 2, sag: 0.45, coiled: false });
+  createSunShafts(
+    w1Group,
+    [
+      { pos: [-0.8, 3.6, -12.5], width: 2.8, height: 7.2, tiltZ: -0.44, rotY: 0.15 },
+      { pos: [0.6, 3.8, -19.5], width: 3.2, height: 7.5, tiltZ: -0.42, rotY: -0.1 },
+    ],
+    { color: "#ffdfa4", opacity: 0.16 },
+  );
+
+  // Lit weathered PBR bridge signboard & riverbank props
+  const w1Sign = createPBRSignPost("w1_br_sign", ["JEMBATAN KALI", "HATI-HATI LICIN"], {
+    w: 1.35,
+    h: 0.72,
+    bg: "#c7bca2",
+    accentBg: "#2e5945",
+    fontSize: 48,
+  });
+  w1Sign.position.set(1.38, 0.04, -8.4);
+  w1Sign.rotation.y = -0.35;
+  const w1Warung = createPBRWarungCart({ key: "w1_war", assets, title: "KOPI TUBRUK", subtitle: "TEH HANGAT • PISANG" });
+  w1Warung.position.set(-2.35, 0.08, -11.4);
+  w1Warung.rotation.y = Math.PI / 2;
+  const w1Clutter = createStreetClutterCluster("w1_cl", assets);
+  w1Clutter.position.set(-1.12, 0.04, -1.6);
+  const w1Motor = createMotorbike({ bodyCol: "#8f3b38", scale: 0.96 });
+  w1Motor.position.set(-1.85, 0.08, -14.2);
+  w1Motor.rotation.y = -0.4;
+  w1Group.add(w1Sign, w1Warung, w1Clutter, w1Motor);
+  poleBlockers.push(w1Clutter, w1Warung, w1Motor);
+  root.add(w1Group);
+
+  // ============================================================================
+  // WORLD 2: Cozy Lived-In Living Room Interior (z = 19..27.5)
+  // ============================================================================
   const indoorGroup = new THREE.Group();
-  indoorGroup.add(createPBRRoomKit({ key: "cal_room", assets, wallCalendarTitle: ["KALENDER", "NOVEMBER"], tvHeadline: "WARTA MALAM", tvTicker: "SUDAH SAATNYA KITA BERHENTI PAMER", tvTheme: "soap_opera", zOffset: 19 }));
+  indoorGroup.add(
+    createPBRRoomKit({
+      key: "cal_room",
+      assets,
+      wallCol: "#dfd4c0",
+      wainscotCol: "#4f685a",
+      paintingTitle: ["SENJA DESA", "INDONESIA"],
+      tvHeadline: "WARTA MALAM",
+      tvTicker: "HARGA CABAI DAN BERAS STABIL PEKAN INI",
+      tvTheme: "news",
+      zOffset: 19,
+    }),
+  );
   root.add(indoorGroup);
 
-  // ---- Biome 3: Underwater Habitat (Scenario 4, y = -6..0, z = 36..48) ----
+  // ============================================================================
+  // WORLD 3: Rainy Night Urban Market Lane (z = 70..108)
+  // ============================================================================
+  const w3Group = new THREE.Group();
+  const w3RoadMat = makePBRMat({
+    key: "w3_road",
+    color: "#80848c",
+    triplet: repPBR(assets.pbr.asphalt_02, 1.8, 12),
+    roughness: 0.72,
+    normalScale: 1.3,
+    worldDirt: { bottomY: -0.05, topY: 0.15, color: "#2d353e", strength: 0.4, variation: 0.55, wetness: 1.0 },
+  });
+  const w3WalkMat = makePBRMat({
+    key: "w3_walk",
+    color: "#9a9690",
+    triplet: repPBR(assets.pbr.chipped_concrete, 2.0, 12),
+    roughness: 0.75,
+    worldDirt: { bottomY: -0.05, topY: 0.18, color: "#32383a", strength: 0.45, variation: 0.45, wetness: 1.0 },
+  });
+  const w3Road = new THREE.Mesh(boxGeo(V(-2.4, -0.08, 70), V(2.4, 0.0, 108), 2, false), w3RoadMat);
+  const w3WalkL = new THREE.Mesh(boxGeo(V(-5.0, -0.04, 70), V(-2.4, 0.08, 108), 2, false), w3WalkMat);
+  const w3WalkR = new THREE.Mesh(boxGeo(V(2.4, -0.04, 70), V(5.0, 0.08, 108), 2, false), w3WalkMat);
+  w3Road.receiveShadow = w3WalkL.receiveShadow = w3WalkR.receiveShadow = true;
+  w3Group.add(w3Road, w3WalkL, w3WalkR);
+
+  const w3ShopTitles = ["TOKO BERKAH", "APOTEK SEHAT", "WARUNG NASI", "ELECTRONIK", "KOPITIAM", "BAHAN KUE"];
+  for (let i = 0; i < 4; i++) {
+    const sz = 75 + i * 7.2;
+    const sL = createShopfrontUnit({ key: `w3_sL_${i}`, assets, wallCol: "#c5bdb0", shutterCol: i % 2 === 0 ? "#4e5e6e" : "#5a6658", signTitle: w3ShopTitles[i] });
+    sL.position.set(-4.3, 0.08, sz);
+    sL.rotation.y = Math.PI / 2;
+    const sR = createShopfrontUnit({ key: `w3_sR_${i}`, assets, wallCol: "#bdb4a6", shutterCol: i % 2 === 0 ? "#5a6572" : "#6b544c", signTitle: w3ShopTitles[(i + 2) % w3ShopTitles.length] });
+    sR.position.set(4.3, 0.08, sz);
+    sR.rotation.y = -Math.PI / 2;
+    w3Group.add(sL, sR);
+  }
+  const w3StallA = createMarketStall({ key: "w3_stA", assets, canopyCol: "#a84434", title: "PASAR MALAM" });
+  w3StallA.position.set(-1.95, 0.08, 86.2);
+  w3StallA.rotation.y = Math.PI / 2;
+  const w3StallB = createMarketStall({ key: "w3_stB", assets, canopyCol: "#346078", title: "BUAH SEGAR" });
+  w3StallB.position.set(1.95, 0.08, 90.0);
+  w3StallB.rotation.y = -Math.PI / 2;
+  const w3PoleA = createUtilityPole({ key: "w3_pA", assets, armDir: 1, withLamp: true });
+  w3PoleA.group.position.set(-2.35, 0.08, 83.0);
+  const w3PoleB = createUtilityPole({ key: "w3_pB", assets, armDir: -1, withLamp: true });
+  w3PoleB.group.position.set(2.35, 0.08, 92.5);
+  addUtilityCableBundle(w3Group, [-2.35, 5.4, 83.0], [2.35, 5.4, 92.5], { strands: 3, sag: 0.68, coiled: true });
+  const w3PoolA = createWarmLightPool(3.2, "#ffcb75", 0.56);
+  w3PoolA.position.set(-1.1, 0.015, 86.2);
+  const w3PoolB = createWarmLightPool(3.2, "#ffcf82", 0.52);
+  w3PoolB.position.set(1.1, 0.015, 90.0);
+  const w3Motor = createMotorbike({ bodyCol: "#39526b", scale: 0.98 });
+  w3Motor.position.set(1.4, 0.02, 85.2);
+  w3Motor.rotation.y = -0.35;
+  w3Group.add(w3StallA, w3StallB, w3PoleA.group, w3PoleB.group, w3PoolA, w3PoolB, w3Motor);
+  if (w3PoleA.lampPool) { w3PoleA.lampPool.visible = true; }
+  if (w3PoleB.lampPool) { w3PoleB.lampPool.visible = true; }
+  poleBlockers.push(w3PoleA.group, w3PoleB.group, w3Motor);
+  root.add(w3Group);
+
+  // ============================================================================
+  // WORLD 4: Underwater Coral/River Habitat (y = -6..0, z = 36..49)
+  // ============================================================================
   const uwGroup = new THREE.Group();
-  const caust = createCausticsMaterial("#687054", "#cfe89e");
-  const uwFloor = new THREE.Mesh(boxGeo(V(-4.5, -6.2, 36), V(4.5, -5.8, 49), 2, false), caust.mat);
-  const uwBack = new THREE.Mesh(boxGeo(V(-4.5, -6.0, 36), V(4.5, -0.2, 36.4), 2, true), caust.mat);
+  const caust = createCausticsMaterial("#5d6e4c", "#c8eb98");
+  const uwFloor = new THREE.Mesh(boxGeo(V(-5, -6.2, 36), V(5, -5.8, 49.5), 2, false), caust.mat);
+  const uwBack = new THREE.Mesh(boxGeo(V(-5, -6.0, 36), V(5, -0.2, 36.4), 2, true), caust.mat);
   uwGroup.add(uwFloor, uwBack);
-  createGodRays(uwGroup, [
-    [-1.2, -3.2, 39.5],
-    [0.4, -3.0, 41.0],
-    [1.6, -3.2, 42.5],
-  ], 5.5, 1.7, "#d9f2b8");
-  const uwFish = createToonFish({ bodyCol: "#d4d378", finCol: "#e6e4ac", scale: 0.9, eyelash: true });
-  uwFish.group.position.set(0.35, -4.58, 41.2);
+  createGodRays(
+    uwGroup,
+    [
+      [-1.4, -3.1, 39.2],
+      [0.3, -2.9, 40.8],
+      [1.7, -3.2, 42.3],
+    ],
+    5.6,
+    1.8,
+    "#d8f5ba",
+  );
+  const uwFish = createDetailedAquaticFish({ bodyCol: "#72a864", accentCol: "#e6de7c", finCol: "#d4de94", scale: 0.58 });
+  uwFish.group.position.set(0.32, -4.58, 41.2);
   uwGroup.add(uwFish.group);
-  const uwBiome = createUnderwaterBiome({ xMin: -4.5, xMax: 4.5, zMin: 36.4, zMax: 49, floorY: -5.8, surfaceY: -0.2 }, { reeds: 150, rocks: 9, plankton: 260, fry: 34 });
+  const uwBiome = createUnderwaterBiome({ xMin: -4.6, xMax: 4.6, zMin: 36.4, zMax: 49, floorY: -5.8, surfaceY: -0.2 }, { reeds: 210, rocks: 16, plankton: 340, fry: 42 });
   uwGroup.add(uwBiome.group);
   root.add(uwGroup);
 
-  const dust = createDustMotes(root, 150, { x: [-3.8, 4.4], y: [0.4, 4.0], z: [-22, 4] }, { size: 0.022, opacity: 0.45, minCamDist: 2.3 });
-  const rain = createWeatherStreaks(root, 120, { x: [-3.8, 4.4], z: [-22, 4] }, { opacity: 0.35, width: 0.004, length: 0.38, minCamDist: 2.2 });
+  // ============================================================================
+  // WORLD 5: Sunny Morning Coastal Waterfront Pier & Boats (z = 130..168)
+  // ============================================================================
+  const w5Group = new THREE.Group();
+  const harborWater = createSurfaceWater(26, 40, -0.45, { transparent: true, opacity: 0.9 });
+  harborWater.mesh.position.set(0, -0.45, 149);
+  const pierDeck = createTimberBridgeDeck({ key: "w5_pier", assets, length: 34, width: 3.8 });
+  pierDeck.position.set(0, 0, 148);
+  const w5BoatA = createWoodenBoat("w5_btA", "#3f6a82");
+  w5BoatA.position.set(-2.9, -0.35, 144.5);
+  w5BoatA.rotation.y = 0.25;
+  const w5BoatB = createWoodenBoat("w5_btB", "#8c523c");
+  w5BoatB.position.set(3.2, -0.35, 142.0);
+  w5BoatB.rotation.y = -0.32;
+  const w5Stall = createMarketStall({ key: "w5_fish_st", assets, canopyCol: "#2e6580", title: "HASIL LAUT SEGAR" });
+  w5Stall.position.set(-2.1, 0.04, 144.2);
+  w5Stall.rotation.y = 0.52;
+  const w5Sign = createPBRSignPost("w5_pier_sign", ["DERMAGA TIMUR", "PERAHU NELAYAN"], {
+    w: 1.45,
+    h: 0.76,
+    bg: "#c7bda4",
+    accentBg: "#254e68",
+    fontSize: 48,
+  });
+  w5Sign.position.set(1.42, 0.04, 145.6);
+  w5Sign.rotation.y = -0.35;
+  const w5Clutter = createStreetClutterCluster("w5_cl", assets);
+  w5Clutter.position.set(-1.3, 0.04, 150.2);
+  const w5Bucket = createBucket({ col: "#2e6a8a", rTop: 0.2, rBot: 0.16, h: 0.28, handleLen: 0 });
+  w5Bucket.position.set(0.95, 0.04, 150.5);
+  w5Group.add(
+    harborWater.mesh,
+    pierDeck,
+    w5BoatA,
+    w5BoatB,
+    w5Stall,
+    w5Sign,
+    w5Clutter,
+    w5Bucket,
+    createTropicalFrondCluster([
+      { pos: [-2.6, 0.08, 136.5], scale: 1.3, rotY: 0.5, tint: "#688e42" },
+      { pos: [2.8, 0.08, 136.0], scale: 1.35, rotY: 2.2, tint: "#5d853a" },
+    ]),
+  );
+  poleBlockers.push(w5Stall, w5Clutter, w5Bucket);
+  root.add(w5Group);
+
+  // Scoped outdoor atmosphere (W1 dust & W3 rain only!)
+  const dust = createDustMotes(root, 140, { x: [-3.5, 3.5], y: [0.4, 3.8], z: [-22, 2] }, { size: 0.022, opacity: 0.45, minCamDist: 2.3 });
+  const rain = createWeatherStreaks(root, 130, { x: [-4.2, 4.2], z: [74, 102] }, { opacity: 0.36, width: 0.0045, length: 0.4, minCamDist: 2.0 });
 
   const pool = new Pool();
   const actorsPool: Actor[] = [];
   const fxsPool: Fx[] = [];
-
-  // Static blockers for deterministic raycast anti-occlusion: poles, clutter, sign board, cart, bike.
-  poleBlockers.push(signRT, warung, motorbike, fgBucket, pot1, pot2);
   root.updateMatrixWorld(true);
-  const HEAD_Y = 1.55;
-  const headTargets: Record<number, V3[]> = {
-    1: [[-1.15, HEAD_Y, -5.4], [1.55, HEAD_Y, -6.4]],
-    2: [[-1.15, HEAD_Y, -5.4], [1.55, HEAD_Y, -6.4]],
-    5: [[-1.1, HEAD_Y, -6.2], [1.4, HEAD_Y, -9.8]],
-    6: [[-1.1, HEAD_Y, -6.2]],
-    9: [[-0.58, HEAD_Y, -6.1], [0.65, HEAD_Y, -6.2]],
-    10: [[-1.15, HEAD_Y, -5.8]],
+
+  const HEAD_Y = 1.54;
+  // Critical sightline targets (CHARACTER HEADS + SIGNAGE TEXT!) checked against both 3D obstacles and character cards
+  const criticalTargets: Record<number, { targets: V3[]; actorCards: V3[] }> = {
+    1: { targets: [[-0.9, HEAD_Y, -5.6], [1.38, 1.35, -8.4]], actorCards: [[-0.9, 0.04, -5.6], [1.1, 0.04, -6.5]] },
+    2: { targets: [[-0.9, HEAD_Y, -5.6], [0.45, HEAD_Y, -6.4], [1.38, 1.35, -8.4]], actorCards: [[-0.9, 0.04, -5.6], [0.45, 0.04, -6.4]] },
+    5: { targets: [[-0.9, HEAD_Y, 89.2], [1.0, HEAD_Y, 87.2]], actorCards: [[-0.9, 0.02, 89.2], [1.0, 0.02, 87.2]] },
+    6: { targets: [[-0.9, HEAD_Y, 89.2]], actorCards: [[-0.9, 0.02, 89.2]] },
+    9: { targets: [[-0.72, HEAD_Y, 148.6], [0.68, HEAD_Y, 148.5], [1.42, 1.35, 145.6]], actorCards: [[-0.72, 0.04, 148.6], [0.68, 0.04, 148.5]] },
+    10: { targets: [[-0.75, HEAD_Y, 148.6], [1.42, 1.35, 145.6]], actorCards: [[-0.75, 0.04, 148.6]] },
   };
 
   const update = (shotId: number, frame: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene, gl?: THREE.WebGLRenderer): V3 => {
     const shot = SHOTS.find((s) => s.id === shotId) ?? SHOTS[0];
     const t = frame / 30;
     const camSpec = camForShot(shotId, frame);
-    const heads = headTargets[shotId];
-    if (heads) camSpec.pos = resolveCameraOcclusion(camSpec.pos, camSpec.look, heads, poleBlockers, { stepSide: 0.3, maxTries: 5 });
+    const crit = criticalTargets[shotId];
+    if (crit) {
+      camSpec.pos = resolveCameraOcclusion(camSpec.pos, camSpec.look, crit.targets, poleBlockers, {
+        stepSide: 0.32,
+        maxTries: 6,
+        actorCards: crit.actorCards,
+      });
+    }
 
     const hdriTex = shot.light === "moody" || shot.light === "night" ? assets.hdris.night : shot.light === "indoor" ? assets.hdris.day : assets.hdris.sunset;
     const sunDir = applyPBRShotLighting(rig, shotId, shot.light, camSpec, cam, scene, {
       sunAz: shot.sunAz,
       sunEl: shot.sunEl,
-      hideClouds: shot.light === "indoor" || shot.light === "underwater" || shot.light === "moody",
+      hideClouds: shot.light === "indoor" || shot.light === "underwater",
       gl,
       hdriKey: shot.light,
       hdriTex,
     });
 
     const isRain = shotId === 5 || shotId === 6;
-    lightPools.forEach((lp) => { lp.visible = isRain; });
-    lampPools.forEach((lp) => { lp.visible = isRain; });
-    wetGlossPool.visible = isRain;
     rain.group.visible = isRain;
     rain.update(t, cam.position);
-    dust.group.visible = !isRain && shotId !== 7 && shotId !== 8;
+    dust.group.visible = shotId === 1 || shotId === 2;
     dust.update(t, cam.position);
 
-    gutterWater.update(t, shot.light, [2.55, -5.0], (t * 0.8) % 1);
+    w1Water.update(t, shot.light, [0, -5], (t * 0.8) % 1);
+    harborWater.update(t, shot.light, [0, 145], (t * 0.5) % 1);
     caust.uTime.value = t;
     uwFish.animate(t, 5.5);
     uwBiome.update(t);
@@ -530,71 +590,64 @@ function createCalibrationWorld(): StoryWorld {
     const actors: Parameters<typeof stageScene>[6] = [];
     if (shotId === 1 || shotId === 2) {
       actors.push({
-        key: `warga_f_${b1}_${shotId}`,
-        draw: (p) => bodyFront(p, CHAR_WARGA_F, { expr: shotId === 2 ? "grin" : "smile", mode: "stand", blink: b1, look: 1, prop: { kind: "scoop" }, light: lAng, editorial: true }),
-        x: -1.15,
-        y: 0.08,
-        z: -5.4,
+        key: `w1_ibu_${b1}_${shotId}`,
+        draw: (p) => bodyFront(p, CHAR_IBU_DESA, { expr: shotId === 2 ? "grin" : "smile", mode: "stand", armPose: shotId === 2 ? "point" : "idle", blink: b1, look: 1, prop: shotId === 1 ? { kind: "basket" } : null, light: lAng, editorial: true }),
+        x: -0.9,
+        y: 0.04,
+        z: -5.6,
       });
       actors.push({
-        key: `pak_rt_${b2}_${shotId}`,
-        draw: (p) => bodyFront(p, CHAR_PAK_RT, { expr: shotId === 2 ? "stern" : "smug", mode: "stand", blink: b2, look: -1, light: lAng, editorial: true }),
-        x: 1.55,
-        y: 0.08,
+        key: `w1_toko_${b2}_${shotId}`,
+        draw: (p) => bodyFront(p, CHAR_PAK_TOKO, { expr: shotId === 2 ? "stern" : "smug", mode: "stand", armPose: "akimbo", blink: b2, look: -1, light: lAng, editorial: true }),
+        x: 0.45,
+        y: 0.04,
         z: -6.4,
-      });
-      actors.push({
-        key: `warga_walk_${Math.floor((t * 16) % 16)}`,
-        draw: (p) => bodySide(p, CHAR_WARGA_M, { phase: (t * 1.1) % 1, mode: "walk", expr: "smile", light: lAng, editorial: true }),
-        x: -0.3,
-        y: 0.0,
-        z: -11.2 + ((t * 1.1) % 4),
       });
     } else if (shotId === 3 || shotId === 4) {
       actors.push({
-        key: `in_pak_rt_${b1}_${shotId}`,
-        draw: (p) => bodyFront(p, CHAR_PAK_RT, { expr: shotId === 4 ? "shock" : "relief_open", mode: "stand", blink: b1, look: 1, prop: { kind: "coffee" }, light: lAng, editorial: true }),
-        x: -0.35,
+        key: `w2_pak_${b1}_${shotId}`,
+        draw: (p) => bodyFront(p, CHAR_PAK_TOKO, { expr: shotId === 4 ? "shock" : "relief_open", mode: "stand", blink: b1, look: 1, prop: { kind: "coffee" }, light: lAng, editorial: true }),
+        x: -0.45,
         y: 0.0,
         z: 21.8,
       });
     } else if (shotId === 5 || shotId === 6) {
       actors.push({
-        key: `rain_warga_${b1}_${shotId}`,
-        draw: (p) => bodyFront(p, CHAR_WARGA_F, { expr: shotId === 6 ? "nervous" : "pained", mode: "stand", blink: b1, look: -1, prop: { kind: "scoop" }, light: lAng, editorial: true }),
-        x: -1.1,
-        y: 0.08,
-        z: -6.2,
+        key: `w3_ped_${b1}_${shotId}`,
+        draw: (p) => bodyFront(p, CHAR_PEDAGANG, { expr: shotId === 6 ? "nervous" : "pained", mode: "stand", blink: b1, look: 1, prop: { kind: "umbrella" }, light: lAng, editorial: true }),
+        x: -0.9,
+        y: 0.02,
+        z: 89.2,
       });
       actors.push({
-        key: `rain_m_${b2}`,
-        draw: (p) => bodyFront(p, CHAR_WARGA_M, { expr: "pained", mode: "stand", blink: b2, look: 1, prop: { kind: "coffee" }, light: lAng, editorial: true }),
-        x: 1.4,
-        y: 0.08,
-        z: -9.8,
+        key: `w3_walk_${Math.floor((t * 16) % 16)}`,
+        draw: (p) => bodySide(p, CHAR_NELAYAN, { phase: (t * 1.1) % 1, mode: "walk", expr: "smile", prop: { kind: "lantern" }, light: lAng, editorial: true }),
+        x: 0.9,
+        y: 0.02,
+        z: 87.2,
       });
     } else if (shotId === 9) {
       actors.push({
-        key: `dial_warga_f_${b1}`,
-        draw: (p) => bodyFront(p, CHAR_WARGA_F, { expr: "stern", mode: "stand", blink: b1, look: 1, prop: { kind: "scoop" }, light: lAng, editorial: true }),
-        x: -0.58,
-        y: 0.08,
-        z: -6.1,
+        key: `w5_ped_${b1}`,
+        draw: (p) => bodyFront(p, CHAR_PEDAGANG, { expr: "stern", mode: "stand", armPose: "akimbo", blink: b1, look: 1, light: lAng, editorial: true }),
+        x: -0.72,
+        y: 0.04,
+        z: 148.6,
       });
       actors.push({
-        key: `dial_pak_rt_${b2}`,
-        draw: (p) => bodyFront(p, CHAR_PAK_RT, { expr: "laugh", mode: "stand", blink: b2, look: -1, prop: { kind: "money" }, light: lAng, editorial: true }),
-        x: 0.65,
-        y: 0.08,
-        z: -6.2,
+        key: `w5_nel_${b2}`,
+        draw: (p) => bodyFront(p, CHAR_NELAYAN, { expr: "laugh", mode: "stand", blink: b2, look: -1, prop: { kind: "net" }, light: lAng, editorial: true }),
+        x: 0.68,
+        y: 0.04,
+        z: 148.5,
       });
     } else if (shotId === 10) {
       actors.push({
-        key: `midday_reveal_${b1}`,
-        draw: (p) => bodyFront(p, CHAR_WARGA_M, { expr: "shock", mode: "stand", blink: b1, look: 1, prop: { kind: "hammer" }, light: lAng, editorial: true }),
-        x: -1.15,
-        y: 0.08,
-        z: -5.8,
+        key: `w5_rev_${b1}`,
+        draw: (p) => bodyFront(p, CHAR_NELAYAN, { expr: "shock", mode: "crouch", blink: b1, look: 1, prop: { kind: "basket" }, light: lAng, editorial: true }),
+        x: -0.75,
+        y: 0.04,
+        z: 148.6,
       });
     }
 

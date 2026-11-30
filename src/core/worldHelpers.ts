@@ -5,7 +5,9 @@ import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
 import { ctex, cloudHD } from "./paint";
 import { Cam, V3, clamp01 } from "./camera";
+import { CARD_K } from "./cardshade";
 import { bakePMREMEnv } from "./assets";
+import { setPBRWetness } from "./pbr";
 import { PbrProfileId, resolvePbrProfile } from "./qualityProfile";
 
 const discTex = () =>
@@ -52,15 +54,42 @@ export function createSkyRig(root: THREE.Object3D, opts: { shadowRange?: number;
     uniforms: {
       c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() },
       c3: { value: new THREE.Color() }, c4: { value: new THREE.Color() }, e: { value: new THREE.Vector4() },
+      uSunDir: { value: new THREE.Vector3(0, 0.35, -0.94) },
+      uSunGlowCol: { value: new THREE.Color("#ffb56b") },
+      uSunGlowStr: { value: 0.0 },
+      uHorizonWarm: { value: 0.0 },
+      uStars: { value: 0.0 },
     },
     vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `uniform vec3 c0, c1, c2, c3, c4; uniform vec4 e; varying vec3 vP;
-      void main(){ float el = asin(clamp(normalize(vP).y, -1.0, 1.0));
+    fragmentShader: `uniform vec3 c0, c1, c2, c3, c4, uSunDir, uSunGlowCol; uniform vec4 e;
+      uniform float uSunGlowStr, uHorizonWarm, uStars; varying vec3 vP;
+      float _skyHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+      float _skyNoise(vec2 p){
+        vec2 i = floor(p), f = fract(p), u = f*f*(3.0-2.0*f);
+        return mix(mix(_skyHash(i), _skyHash(i+vec2(1.0,0.0)), u.x), mix(_skyHash(i+vec2(0.0,1.0)), _skyHash(i+vec2(1.0,1.0)), u.x), u.y);
+      }
+      void main(){
+        vec3 d = normalize(vP);
+        float el = asin(clamp(d.y, -1.0, 1.0));
         vec3 c = mix(c0, c1, smoothstep(0.0, e.x, el));
         c = mix(c, c2, smoothstep(e.x, e.y, el));
         c = mix(c, c3, smoothstep(e.y, e.z, el));
         c = mix(c, c4, smoothstep(e.z, e.w, el));
-        gl_FragColor = vec4(c, 1.0); }`,
+        if (uSunGlowStr > 0.001) {
+          float mu = max(0.0, dot(d, normalize(uSunDir)));
+          float hBand = 1.0 - smoothstep(0.0, 0.55, max(0.0, el));
+          c += uSunGlowCol * (pow(mu, 4.0) * 0.42 + pow(mu, 18.0) * 0.55) * uSunGlowStr;
+          c = mix(c, c + uSunGlowCol * 0.45, hBand * uHorizonWarm * (0.35 + 0.65 * mu));
+        }
+        if (uStars > 0.001 && el > 0.04) {
+          float n = _skyNoise(d.xz / max(0.25, abs(d.y) + 0.15) * 2.4);
+          c += vec3(0.04, 0.06, 0.11) * smoothstep(0.45, 0.85, n) * uStars;
+          vec2 sg = floor(vec2(atan(d.z, d.x), el) * 140.0);
+          float st = step(0.9965, _skyHash(sg)) * smoothstep(0.10, 0.35, el) * (1.0 - smoothstep(0.45, 0.72, n));
+          c += vec3(0.85, 0.90, 1.0) * st * uStars;
+        }
+        gl_FragColor = vec4(c, 1.0);
+      }`,
     side: THREE.BackSide, depthWrite: false, fog: false,
   });
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1100, 48, 24), skyMat);
@@ -129,6 +158,9 @@ export function applyShotLighting(
   const rad = (d: number) => (d * Math.PI) / 180;
   lk.sky.c.forEach((c, i) => untone(c, rig.skyMat.uniforms[`c${i}`].value as THREE.Color));
   (rig.skyMat.uniforms.e.value as THREE.Vector4).set(rad(lk.sky.e[1]), rad(lk.sky.e[2]), rad(lk.sky.e[3]), rad(lk.sky.e[4]));
+  rig.skyMat.uniforms.uSunGlowStr.value = 0.0;
+  rig.skyMat.uniforms.uHorizonWarm.value = 0.0;
+  rig.skyMat.uniforms.uStars.value = 0.0;
 
   TONE.uLitCol.value.set(...L.lit);
   TONE.uShadeCol.value.set(...L.shade);
@@ -259,7 +291,7 @@ export function applyPBRShotLighting(
     scene.environmentIntensity = envIntensity;
   }
 
-  // Override sky dome stops & cloud tint for crisp saturated Style-DNA sky (instead of legacy pastel LOOK)
+  // Override sky dome stops, atmospheric scattering & cloud tint for crisp Style-DNA mood
   const rad = (d: number) => (d * Math.PI) / 180;
   const skyBoost = light === "golden" || light === "day" ? 1.25 : 1.0;
   prof.sky.c.forEach((col, i) => {
@@ -272,8 +304,13 @@ export function applyPBRShotLighting(
     rad(prof.sky.e[3]),
     rad(prof.sky.e[4]),
   );
+  (rig.skyMat.uniforms.uSunDir.value as THREE.Vector3).copy(sunDir);
+  (rig.skyMat.uniforms.uSunGlowCol.value as THREE.Color).set(prof.scatter.sunGlowCol);
+  rig.skyMat.uniforms.uSunGlowStr.value = prof.scatter.sunGlowStr;
+  rig.skyMat.uniforms.uHorizonWarm.value = prof.scatter.horizonWarm;
+  rig.skyMat.uniforms.uStars.value = prof.scatter.stars;
 
-  // Tinted sunlit clouds matching sky profile rather than murky brown LOOK clouds
+  // Tinted clouds matching sky profile (including moody dark clouds in night_rain)
   const cloudKey: LightKey = light === "golden" || light === "day" ? "day" : light;
   rig.clouds.forEach((m, idx) => {
     const mat = m.material as THREE.MeshBasicMaterial;
@@ -282,6 +319,23 @@ export function applyPBRShotLighting(
     mat.opacity = prof.sky.cloudOpacity;
     mat.needsUpdate = true;
   });
+
+  // Sync 2D character shading & PBR rim light directly to the active Style Profile
+  const tintC = new THREE.Color(prof.cardLight.tint);
+  const rimC = new THREE.Color(prof.cardLight.rimColor);
+  const shadeC = new THREE.Color(prof.cardLight.shade);
+  CHAR.uCharTint.value.set(tintC.r, tintC.g, tintC.b);
+  CHAR.uCharShade.value = light === "night" || light === "moody" ? 0.8 : 0.86;
+  CHAR.uSideTint.value.set(
+    0.72 + shadeC.r * 0.28,
+    0.72 + shadeC.g * 0.28,
+    0.72 + shadeC.b * 0.28,
+  );
+  CARD_K.uPbrRim.value = prof.cardLight.rimStrength;
+  CARD_K.uPbrRimCol.value.set(rimC.r, rimC.g, rimC.b);
+
+  // Sync reactive rain puddle wetness across all PBR ground/street materials
+  setPBRWetness(scene, prof.scatter.wetness);
 
   // Dominant key sun + restrained hemisphere ground bounce for 4:1+ sunlit vs shadow modeling
   rig.sun.color.set(prof.sun.color);
