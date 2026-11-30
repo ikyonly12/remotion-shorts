@@ -153,9 +153,9 @@ function camForShot(shotId: number, f: number): { pos: V3; look: V3; fov: number
       };
     default:
       return {
-        pos: [-1.15, 1.12, -3.2 - u * 0.45],
-        look: [-0.15, 1.25, -11.5],
-        fov: 44,
+        pos: [0.35, 1.15, -1.55 - u * 0.45],
+        look: [-0.25, 1.22, -7.2],
+        fov: 46,
         roll: 0,
       };
   }

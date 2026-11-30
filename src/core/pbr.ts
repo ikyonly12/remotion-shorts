@@ -51,7 +51,11 @@ export function applyWorldDirtShader(mat: THREE.MeshStandardMaterial, opts: Worl
       )
       .replace(
         "#include <map_fragment>",
-        "#include <map_fragment>\nfloat _dirtK = (1.0 - smoothstep(uDirtMinY, uDirtMaxY, vWorldPosDirt.y)) * uDirtStr;\ndiffuseColor.rgb = mix(diffuseColor.rgb, uDirtCol, clamp(_dirtK, 0.0, 0.85));\nroughnessFactor = clamp(roughnessFactor + _dirtK * 0.25, 0.05, 1.0);",
+        "#include <map_fragment>\nfloat _dirtK = (1.0 - smoothstep(uDirtMinY, uDirtMaxY, vWorldPosDirt.y)) * uDirtStr;\ndiffuseColor.rgb = mix(diffuseColor.rgb, uDirtCol, clamp(_dirtK, 0.0, 0.85));",
+      )
+      .replace(
+        "#include <roughnessmap_fragment>",
+        "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + _dirtK * 0.25, 0.05, 1.0);",
       );
   };
   mat.customProgramCacheKey = () => `pbr_dirt_${bottomY.toFixed(2)}_${topY.toFixed(2)}_${strength.toFixed(2)}`;

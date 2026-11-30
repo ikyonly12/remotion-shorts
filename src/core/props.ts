@@ -184,7 +184,7 @@ export function createSignPost(
   const pGeo = new THREE.BoxGeometry(0.08, postH, 0.08);
   for (const sx of [-w * 0.32, w * 0.32]) {
     const p = new THREE.Mesh(pGeo, postMat);
-    p.position.set(sx, postH / 2, 0);
+    p.position.set(sx, postH / 2, -0.045);
     p.castShadow = true;
     g.add(p);
   }
