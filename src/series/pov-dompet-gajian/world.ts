@@ -90,9 +90,9 @@ export function createDompetWorld(): StoryWorld {
   const batch = new Batch();
 
   // ---- Ground: weathered concrete sidewalk + asphalt street + tiled cafe patio ----
-  const alleyMat = lam({ map: rep(concreteAlleyHD("dompetAlley", "#c2b69e"), 8, 8) });
-  const roadMat = lam({ map: rep(concreteAlleyHD("dompetRoad", "#5a5d66"), 10, 4) });
-  const patioMat = lam({ map: rep(tileWallHD("cafePatio", { bg: "#e5d5bc", line: "#8a5a3c", dot: "#d9a441", band: "#6e4228", cols: 6, rows: 6 }), 3, 3) });
+  const alleyMat = lam({ map: rep(concreteAlleyHD("dompetAlley", "#a89d8b"), 8, 8) });
+  const roadMat = lam({ map: rep(concreteAlleyHD("dompetRoad", "#545862"), 10, 4) });
+  const patioMat = lam({ map: rep(tileWallHD("cafePatio", { bg: "#dfd0b8", line: "#8a5a3c", dot: "#d9a441", band: "#6e4228", cols: 6, rows: 6 }), 3, 3) });
   const curbMat = lam({ color: "#b6aa96" });
 
   batch.add(quad(V(-32, 0, -28), V(32, 0, -28), V(32, 0, 3.2), V(-32, 0, 3.2), 1, 1), alleyMat);
@@ -120,8 +120,8 @@ export function createDompetWorld(): StoryWorld {
   addTree(batch, -8.5, 0, 1.4, 1.1, "#4e9444", "#6e4830");
   addTree(batch, 9.2, 0, 1.2, 1.15, "#59a148", "#744e34");
   addTree(batch, -13.5, 0, -2.5, 1.3, "#468a40");
-  addBush(batch, -2.2, 0, -3.6, 0.85, "#4d9142");
-  addBush(batch, 3.8, 0, -3.5, 0.9, "#5ca34e");
+  addBush(batch, -5.8, 0, -3.2, 0.85, "#4d9142");
+  addBush(batch, 4.6, 0, -3.3, 0.9, "#5ca34e");
   addStreetPole(batch, root, -6.4, 0, 2.6, { height: 5.4, armDir: 1, lit: true });
   addStreetPole(batch, root, 6.4, 0, 2.6, { height: 5.4, armDir: -1, lit: true });
   batch.build(root);
@@ -166,8 +166,8 @@ export function createDompetWorld(): StoryWorld {
     accentBg: "#c9322c",
     fontSize: 54,
   });
-  signPromo.position.set(2.35, 0, -2.55);
-  signPromo.rotation.y = -0.25;
+  signPromo.position.set(3.25, 0, -2.95);
+  signPromo.rotation.y = -0.32;
   root.add(signPromo);
 
   const parkedCar = createCar({ bodyCol: "#3e628f", plate: "D 25 PAY", scale: 0.92 });
@@ -237,6 +237,8 @@ export function createDompetWorld(): StoryWorld {
     const t = frame / FPS;
     const camSpec = camAt(shotId, frame);
     const sunDir = applyShotLighting(rig, shotId, shot.light, camSpec, cam, scene, {
+      sunAz: shot.sunAz,
+      sunEl: shot.sunEl,
       hideClouds: shot.light === "night" || shot.light === "moody",
     });
 
@@ -309,15 +311,15 @@ export function createDompetWorld(): StoryWorld {
       });
       if (proud) {
         fxs.push({
-          key: `burst_atm_${Math.floor((t * 10) % 8)}`,
-          cw: 500,
-          ch: 500,
-          draw: (p) => fxBurst(p, ((t - 14.5) * 1.2) % 1, "#ffe88a", 8),
-          x: BUDI_ATM_POS[0] + 0.25,
-          y: 1.55,
+          key: `spark_atm_${Math.floor((t * 10) % 8)}`,
+          cw: 300,
+          ch: 300,
+          draw: (p) => fxSparkle(p, ((t - 14.5) * 1.2) % 1, "#ffe88a"),
+          x: BUDI_ATM_POS[0] + 0.58,
+          y: 1.85,
           z: BUDI_ATM_POS[2] + 0.18,
-          w: 0.75,
-          h: 0.75,
+          w: 0.42,
+          h: 0.42,
         });
       }
     } else if (shotId === 5) {
@@ -438,12 +440,12 @@ export function createDompetWorld(): StoryWorld {
         key: `burst_spend_${Math.floor((t * 10) % 8)}`,
         cw: 500,
         ch: 500,
-        draw: (p) => fxBurst(p, (t * 1.4) % 1, "#ff99a8", 10),
-        x: -0.1,
-        y: 1.5,
-        z: -0.45,
-        w: 0.9,
-        h: 0.9,
+        draw: (p) => fxBurst(p, (t * 1.4) % 1, "#ffe082", 10),
+        x: 0.15,
+        y: 2.28,
+        z: -0.55,
+        w: 0.56,
+        h: 0.56,
       });
     } else if (shotId === 9) {
       actors.push({

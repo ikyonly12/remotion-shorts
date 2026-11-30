@@ -14,16 +14,16 @@ export const ATM_POS: V3 = [-4.2, 0, -4.4];
 export const BUDI_ATM_POS: V3 = [-2.55, 0, -3.75];
 
 export const SHOTS: ShotSpec[] = [
-  { id: 1, a: 0, b: 102, light: "golden" },                           // 0.00-3.40s: Macro fat wallet on table
-  { id: 2, a: 102, b: 210, light: "moody" },                           // 3.40-7.00s: Flash -> thin wallet + receipt + coffee
-  { id: 3, a: 210, b: 345, light: "golden", xfade: 7 },                // 7.00-11.50s: ATM corner establishing ("Kenalin, aku Dompet...")
-  { id: 4, a: 345, b: 552, light: "golden" },                          // 11.50-18.40s: Budi promises to be frugal
-  { id: 5, a: 552, b: 660, light: "night", xfade: 7 },                 // 18.40-22.00s: Night cafe walk under neon & string lights
-  { id: 6, a: 660, b: 838, light: "night" },                           // 22.00-27.93s: Budi & Cashier ("Rp 180.000")
-  { id: 7, a: 838, b: 1005, light: "night", xfade: 6 },                // 27.93-33.50s: Hangout & midnight checkout escalation
-  { id: 8, a: 1005, b: 1128, light: "night" },                         // 33.50-37.60s: Macro wallet bills flying out one by one
-  { id: 9, a: 1128, b: 1550, light: "moody", xfade: 8 },               // 37.60-51.67s: Mental Accounting explanation
-  { id: 10, a: 1550, b: TOTAL, light: "day", xfade: 8 },               // 51.67-64.40s: Morning reality + Budi shock + punchline
+  { id: 1, a: 0, b: 102, light: "golden", sunAz: 132, sunEl: 44 },        // 0.00-3.40s: Macro fat wallet front-lit golden
+  { id: 2, a: 102, b: 210, light: "moody" },                                // 3.40-7.00s: Flash -> thin wallet + receipt + coffee
+  { id: 3, a: 210, b: 345, light: "golden", sunAz: 135, sunEl: 42, xfade: 7 }, // 7.00-11.50s: ATM corner establishing
+  { id: 4, a: 345, b: 552, light: "golden", sunAz: 135, sunEl: 42 },           // 11.50-18.40s: Budi promises to be frugal
+  { id: 5, a: 552, b: 660, light: "night", xfade: 7 },                      // 18.40-22.00s: Night cafe walk under neon & string lights
+  { id: 6, a: 660, b: 838, light: "night" },                                // 22.00-27.93s: Budi & Cashier ("Rp 180.000")
+  { id: 7, a: 838, b: 1005, light: "night", xfade: 6 },                     // 27.93-33.50s: Hangout & midnight checkout escalation
+  { id: 8, a: 1005, b: 1128, light: "night" },                              // 33.50-37.60s: Macro wallet bills flying out one by one
+  { id: 9, a: 1128, b: 1550, light: "moody", xfade: 8 },                    // 37.60-51.67s: Mental Accounting explanation
+  { id: 10, a: 1550, b: TOTAL, light: "day", xfade: 8 },                    // 51.67-64.40s: Morning reality + Budi shock + punchline
 ];
 
 export const KICKS: Kick[] = [
@@ -115,9 +115,9 @@ const CAM_KEYS: Record<number, CamKey[]> = {
       f: 210,
       cut: true,
       s: (f) => ({
-        pos: [-0.8, 1.9, 0.6 - pushK(f, 210, 0.003) * 1.2],
-        look: [-2.85, 1.25, -4.05],
-        fov: 38,
+        pos: [-0.9, 1.95, 1.55 - pushK(f, 210, 0.0025) * 1.1],
+        look: [-3.25, 1.32, -4.05],
+        fov: 40,
       }),
     },
   ],
@@ -133,7 +133,7 @@ const CAM_KEYS: Record<number, CamKey[]> = {
       s: (f) => ({
         pos: [-1.65 + pushK(f, 445, 0.002) * 0.25, 1.60, -1.25 - pushK(f, 445, 0.003) * 0.5],
         look: [-2.55, 1.44, -3.75],
-        fov: 31,
+        fov: 32,
       }),
     },
   ],
@@ -144,9 +144,9 @@ const CAM_KEYS: Record<number, CamKey[]> = {
       s: (f) => {
         const u = clamp01((f - 552) / 108);
         return {
-          pos: [0.5 + u * 0.9, 1.75, 4.3 - u * 0.9],
-          look: [-0.3 + u * 0.7, 1.28, -1.6],
-          fov: 40,
+          pos: [-1.8 + u * 0.85, 2.35, 3.35 - u * 0.6],
+          look: [-0.15 + u * 0.75, 1.45, -1.7],
+          fov: 42,
         };
       },
     },
@@ -161,9 +161,9 @@ const CAM_KEYS: Record<number, CamKey[]> = {
       f: 740,
       dur: 24,
       s: (f) => ({
-        pos: [0.25 - pushK(f, 740, 0.002) * 0.2, 1.65, 1.25 - pushK(f, 740, 0.003) * 0.3],
-        look: [1.55, 1.38, -1.65],
-        fov: 33,
+        pos: [0.35 - pushK(f, 740, 0.002) * 0.2, 1.66, 1.65 - pushK(f, 740, 0.003) * 0.3],
+        look: [1.35, 1.36, -1.65],
+        fov: 36,
       }),
     },
   ],
@@ -172,9 +172,9 @@ const CAM_KEYS: Record<number, CamKey[]> = {
       f: 838,
       cut: true,
       s: (f) => ({
-        pos: [-2.4 + pushK(f, 838, 0.004) * 1.1, 2.35, 3.6 - pushK(f, 838, 0.005) * 1.2],
-        look: [0.1, 1.15, -0.5],
-        fov: 38,
+        pos: [-2.1 + pushK(f, 838, 0.003) * 0.9, 2.45, 4.3 - pushK(f, 838, 0.004) * 1.0],
+        look: [0.35, 1.18, -0.75],
+        fov: 42,
       }),
     },
   ],
