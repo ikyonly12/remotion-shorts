@@ -9,13 +9,24 @@
 import React from "react";
 import * as THREE from "three";
 import { LoadedAssets, preloadAssetPack, repPBR } from "../core/assets";
-import { createCatenaryCable, createDustMotes, createWeatherStreaks } from "../core/atmosphere";
-import { DofStop, ShotSpec, V3 } from "../core/camera";
+import { createDustMotes, createWeatherStreaks } from "../core/atmosphere";
+import {
+  DofStop,
+  ShotSpec,
+  V3,
+  dutchReactionShot,
+  establishShot,
+  lowRevealShot,
+  resolveCameraOcclusion,
+  twoShotDialogue,
+} from "../core/camera";
 import { setCardLook } from "../core/cardshade";
 import { Actor, Fx, Pool, blinkAt, cardLightAngle, stageScene } from "../core/cast";
-import { createInstancedGLBCluster, InstanceSpec, makePBRMat } from "../core/pbr";
+import { addUtilityCableBundle, createPBRRoomKit, createStreetClutterCluster, createStreetDrainageChannel, createUtilityPole } from "../core/dressing";
+import { createOrganicBushCluster, createOrganicTreeCluster } from "../core/foliage";
+import { InstanceSpec, makePBRMat } from "../core/pbr";
 import { createPBRHouse, createPBRTVSet, createPBRWarungCart, scatterPBRGutterWeeds } from "../core/pbrProps";
-import { planksHD, rep } from "../core/paint";
+import { createUnderwaterBiome } from "../core/underwater";
 import {
   boxGeo,
   createBucket,
@@ -141,15 +152,11 @@ const CHAR_WARGA_M: Outfit = {
 
 function camForShot(shotId: number, f: number): { pos: V3; look: V3; fov: number; roll: number } {
   const u = (f % 60) / 60;
+  const t = f / 30;
   switch (shotId) {
     case 1:
-      // Scenario 1A: Wide low-angle alley establish (foreground bucket + gutter -> houses -> blue sky)
-      return {
-        pos: [1.18, 0.56, -0.8 - u * 0.65],
-        look: [-0.35, 1.48, -11.5],
-        fov: 66,
-        roll: 0,
-      };
+      // Scenario 1A: Wide low-angle alley establish w/ slow push-in + handheld drift
+      return establishShot({ origin: [1.18, 0.56, -0.8], look: [-0.35, 1.48, -11.5], progress: u, pushDistance: 0.8, fov: 66, swayT: t });
     case 2:
       // Scenario 1B: Medium OTS dialogue near gutter & readable RT notice board
       return {
@@ -176,20 +183,10 @@ function camForShot(shotId: number, f: number): { pos: V3; look: V3; fov: number
       };
     case 5:
       // Scenario 3A: Rainy Night wet road low-angle establish
-      return {
-        pos: [0.58, 0.72, 1.1 - u * 0.65],
-        look: [-0.45, 1.35, -13.0],
-        fov: 58,
-        roll: 0,
-      };
+      return establishShot({ origin: [0.58, 0.72, 1.1], look: [-0.45, 1.35, -13.0], progress: u, pushDistance: 0.65, fov: 58, swayT: t });
     case 6:
       // Scenario 3B: Rainy Night dutch-tilted close-up under warm porch spill + cold rain rim
-      return {
-        pos: [-0.35, 1.28, -3.55 - u * 0.25],
-        look: [-1.1, 1.24, -6.2],
-        fov: 44,
-        roll: (4.5 * Math.PI) / 180,
-      };
+      return dutchReactionShot({ subjectHead: [-1.1, 1.24, -6.2], sideOffset: 0.75, dist: 2.5 - u * 0.2, fov: 44, rollDeg: 4.5, t });
     case 7:
       // Scenario 4A: Underwater Wide showing surface ceiling ripples, god rays, reeds, boulders, hero fish
       return {
@@ -207,21 +204,11 @@ function camForShot(shotId: number, f: number): { pos: V3; look: V3; fov: number
         roll: 0,
       };
     case 9:
-      // Scenario 5A: Close-up Two-Character Dialogue (35-50% frame height, clear separation)
-      return {
-        pos: [-0.05, 1.26, -3.15 - u * 0.2],
-        look: [0.05, 1.2, -6.2],
-        fov: 42,
-        roll: 0,
-      };
+      // Scenario 5A: Two-Character Dialogue framed by FOV math so both heads stay inside the portrait frame
+      return twoShotDialogue({ leftChar: [-0.58, 0.08, -6.1], rightChar: [0.65, 0.08, -6.2], fov: 44, minDist: 3.2, heightOffset: 1.18, t });
     default:
       // Scenario 5B: Midday Clear Low-Angle Reveal (looking slightly upward past foreground curb)
-      return {
-        pos: [0.45, 0.42, -2.55 - u * 0.3],
-        look: [-1.15, 1.38, -5.8],
-        fov: 70,
-        roll: (-3.5 * Math.PI) / 180,
-      };
+      return lowRevealShot({ subject: [-1.15, 0.08, -5.8], camOffset: [1.6, 0, 2.6], height: 0.42, fov: 72, rollDeg: -3.5, progress: u });
   }
 }
 
@@ -280,18 +267,12 @@ function createCalibrationWorld(): StoryWorld {
   const road = new THREE.Mesh(boxGeo(V(-2.2, -0.1, -38), V(2.2, 0.0, 10), 2, false), roadMat);
   const walkL = new THREE.Mesh(boxGeo(V(-4.6, -0.05, -38), V(-2.2, 0.08, 10), 2, false), walkMat);
   const walkR = new THREE.Mesh(boxGeo(V(2.9, -0.05, -38), V(5.2, 0.08, 10), 2, false), walkMat);
-  const gutterFloor = new THREE.Mesh(boxGeo(V(2.2, -0.45, -38), V(2.9, -0.35, 10), 1, false), gutterMat);
-  const gutterCurbL = new THREE.Mesh(boxGeo(V(2.08, -0.35, -38), V(2.22, 0.06, 10), 1, false), walkMat);
-  const gutterCurbR = new THREE.Mesh(boxGeo(V(2.86, -0.35, -38), V(2.98, 0.12, 10), 1, false), walkMat);
-  for (const m of [road, walkL, walkR, gutterFloor, gutterCurbL, gutterCurbR]) {
+  for (const m of [road, walkL, walkR]) {
     m.receiveShadow = true;
     root.add(m);
   }
-  for (const bz of [-21, -13, -5.2, 2.5]) {
-    const slab = new THREE.Mesh(boxGeo(V(2.05, 0.02, bz - 0.8), V(3.0, 0.11, bz + 0.8), 1, true), walkMat);
-    slab.castShadow = slab.receiveShadow = true;
-    root.add(slab);
-  }
+  root.add(createStreetDrainageChannel({ key: "cal_dr", assets, xCenter: 2.55, width: 0.68, zStart: -38, zEnd: 10, bridgeZs: [-21, -13, -5.2, 2.5] }));
+  void gutterMat;
 
   const gutterWater = createSurfaceWater(0.68, 48, -0.1, { transparent: true, opacity: 0.85 });
   gutterWater.mesh.position.set(2.55, -0.1, -14);
@@ -356,60 +337,62 @@ function createCalibrationWorld(): StoryWorld {
   }
 
   const treeSpecs: InstanceSpec[] = [
-    { pos: [-3.1, 0.08, -34.5], scale: 1.5, rotY: 0.4, tint: "#b7c49b" },
-    { pos: [3.6, 0.08, -34.0], scale: 1.6, rotY: 1.8, tint: "#a8ba8e" },
-    { pos: [-3.3, 0.08, -15.5], scale: 1.35, rotY: 2.3, tint: "#9eb382" },
-    { pos: [3.8, 0.08, -15.0], scale: 1.4, rotY: 0.9, tint: "#aebd90" },
+    { pos: [-3.3, 0.08, -34.5], scale: 1.5, rotY: 0.4, tint: "#c4d6a0" },
+    { pos: [3.7, 0.08, -34.0], scale: 1.6, rotY: 1.8, tint: "#b2c88c" },
+    { pos: [-3.4, 0.08, -15.5], scale: 1.35, rotY: 2.3, tint: "#a9c283" },
+    { pos: [3.9, 0.08, -17.0], scale: 1.45, rotY: 0.9, tint: "#b9cf92" },
+    { pos: [-3.5, 0.08, -26.0], scale: 1.7, rotY: 1.2, tint: "#b5cb8e" },
+    { pos: [3.8, 0.08, -28.0], scale: 1.4, rotY: 2.6, tint: "#a6bd80" },
+    { pos: [-3.4, 0.08, 4.0], scale: 1.3, rotY: 0.2, tint: "#bdd296" },
   ];
-  if (assets.glbs.tree_detailed) {
-    root.add(createInstancedGLBCluster(assets.glbs.tree_detailed, treeSpecs, { desaturate: 0.35, roughness: 0.88 }));
-  }
-  if (assets.glbs.plant_bushDetailed) {
-    root.add(
-      createInstancedGLBCluster(
-        assets.glbs.plant_bushDetailed,
-        [
-          { pos: [-2.4, 0.08, -6.4], scale: 0.95, rotY: 0.5, tint: "#9eb37c" },
-          { pos: [3.15, 0.08, -8.8], scale: 0.9, rotY: 2.1, tint: "#8ea36d" },
-          { pos: [1.95, 0.04, -3.9], scale: 0.62, rotY: 1.1, tint: "#7a9456" },
-        ],
-        { desaturate: 0.32, roughness: 0.9 },
-      ),
-    );
-  }
-  root.add(scatterPBRGutterWeeds(assets, -26, 6, [2.12, 2.94]));
+  root.add(createOrganicTreeCluster(treeSpecs, { radiusX: 1.25, radiusY: 1.0, baseY: 2.8, cards: 30 }));
+  root.add(
+    createOrganicBushCluster([
+      { pos: [-2.4, 0.08, -6.4], scale: 1.0, rotY: 0.5, tint: "#9eb77a" },
+      { pos: [3.15, 0.08, -8.8], scale: 0.95, rotY: 2.1, tint: "#8ea96b" },
+      { pos: [1.95, 0.04, -3.9], scale: 0.7, rotY: 1.1, tint: "#7a9456" },
+      { pos: [-2.9, 0.08, -14.0], scale: 1.1, rotY: 3.0, tint: "#a3bd7d" },
+      { pos: [3.3, 0.08, -21.0], scale: 1.05, rotY: 0.7, tint: "#8fab68" },
+      { pos: [-2.7, 0.08, -23.5], scale: 0.9, rotY: 1.9, tint: "#9bb574" },
+    ]),
+  );
+  root.add(scatterPBRGutterWeeds(assets, -30, 6, [2.2, 2.9]));
 
-  const poleMat = makePBRMat({
-    key: "cal_pole",
-    color: "#98968f",
-    triplet: repPBR(assets.pbr.chipped_concrete, 0.6, 4),
-    roughness: 0.9,
-    worldDirt: { bottomY: 0, topY: 1.2, color: "#3d422f", strength: 0.5 },
-  });
-  for (const [px, pz, arm] of [
+  const poleSpecs: Array<[number, number, 1 | -1]> = [
     [-2.4, -22, 1],
     [3.05, -11, -1],
     [-2.4, -0.5, 1],
-  ] as const) {
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 5.8, 10), poleMat);
-    pole.position.set(px, 2.9, pz);
-    pole.castShadow = pole.receiveShadow = true;
-    const armM = new THREE.Mesh(boxGeo(V(0, 0, -0.05), V(arm * 1.15, 0.08, 0.05), 0, true), poleMat);
-    armM.position.set(px, 5.55, pz);
-    root.add(pole, armM);
-  }
+  ];
+  const poleBlockers: THREE.Object3D[] = [];
+  const lampPools: THREE.Mesh[] = [];
+  poleSpecs.forEach(([px, pz, arm], i) => {
+    const pole = createUtilityPole({ key: `cal_${i}`, assets, armDir: arm, withLamp: i !== 1 });
+    pole.group.position.set(px, 0, pz);
+    root.add(pole.group);
+    poleBlockers.push(pole.group);
+    if (pole.lampPool) lampPools.push(pole.lampPool);
+  });
   for (const [a, b, sag] of [
     [[-3.8, 5.2, -28], [4.1, 5.0, -24], 0.55],
     [[-3.8, 5.4, -22], [4.1, 5.2, -19], 0.72],
     [[-3.8, 5.1, -15], [4.1, 5.3, -12], 0.48],
     [[-3.8, 5.5, -9], [4.1, 5.1, -6], 0.65],
     [[-2.4, 5.6, -22], [-2.4, 5.6, -0.5], 0.35],
-    [[-2.4, 5.35, -22], [-2.4, 5.35, -0.5], 0.52],
     [[3.05, 5.6, -11], [-2.4, 5.6, -0.5], 0.58],
     [[3.05, 5.35, -11], [3.05, 5.35, -26], 0.45],
   ] as const) {
-    createCatenaryCable(root, [...a], [...b], { sag, radius: 0.011, color: "#1c1c20" });
+    addUtilityCableBundle(root, [...a], [...b], { strands: 3, sag, coiled: sag > 0.6 });
   }
+  const clutterA = createStreetClutterCluster("a", assets);
+  clutterA.position.set(-2.1, 0.08, -3.1);
+  const clutterB = createStreetClutterCluster("b", assets);
+  clutterB.position.set(-2.6, 0.08, -13.4);
+  clutterB.rotation.y = 1.1;
+  const clutterC = createStreetClutterCluster("c", assets);
+  clutterC.position.set(2.0, 0.0, -7.9);
+  clutterC.rotation.y = -0.6;
+  root.add(clutterA, clutterB, clutterC);
+  poleBlockers.push(clutterA, clutterB, clutterC);
 
   // Rich set dressing across foreground, midground, and background
   const warung = createPBRWarungCart({ key: "cal_war", assets, title: "WARUNG KOPI", subtitle: "GORENGAN • ES TEH" });
@@ -465,50 +448,9 @@ function createCalibrationWorld(): StoryWorld {
   wetGlossPool.visible = false;
   root.add(wetGlossPool);
 
-  // ---- Biome 2: Warm Cozy Living Room Interior (Scenario 2, z = 19..27) ----
+  // ---- Biome 2: Warm Cozy Living Room Interior (Scenario 2, z = 19..27.5) ----
   const indoorGroup = new THREE.Group();
-  const inFloor = new THREE.Mesh(
-    boxGeo(V(-3.4, -0.1, 19), V(3.4, 0.0, 27.5), 2, false),
-    makePBRMat({ key: "in_flr", color: "#b59d82", triplet: repPBR(assets.pbr.chipped_concrete, 2.2, 2.2), roughness: 0.72 }),
-  );
-  const inBack = new THREE.Mesh(
-    boxGeo(V(-3.4, 0, 19), V(3.4, 4.0, 19.3), 0, true),
-    makePBRMat({ key: "in_bk", color: "#d6b8a2", triplet: repPBR(assets.pbr.brick_4, 2.2, 1.5), roughness: 0.88 }),
-  );
-  const inSideR = new THREE.Mesh(
-    boxGeo(V(2.8, 0, 19), V(3.15, 4.0, 27.5), 0, true),
-    makePBRMat({ key: "in_sr", color: "#cec4b2", triplet: repPBR(assets.pbr.clay_plaster, 2.2, 1.5), roughness: 0.9 }),
-  );
-  const inSideL = new THREE.Mesh(
-    boxGeo(V(-3.4, 0, 19), V(-3.1, 4.0, 27.5), 0, true),
-    makePBRMat({ key: "in_sl", color: "#c9beab", triplet: repPBR(assets.pbr.clay_plaster, 2.2, 1.5), roughness: 0.9 }),
-  );
-  // Framed sunlit practical window on right wall
-  const winGlow = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.5, 1.3),
-    new THREE.MeshBasicMaterial({ color: "#ffe3ad" }),
-  );
-  winGlow.rotation.y = -Math.PI / 2;
-  winGlow.position.set(2.78, 1.85, 21.6);
-  const woodMat = makePBRMat({ key: "in_wood", color: "#78583c", map: rep(planksHD(), 1, 1), roughness: 0.72 });
-  const winFrameTop = new THREE.Mesh(boxGeo(V(2.68, 2.5, 20.8), V(2.84, 2.6, 22.4), 0, true), woodMat);
-  const winFrameBot = new THREE.Mesh(boxGeo(V(2.68, 1.12, 20.8), V(2.84, 1.22, 22.4), 0, true), woodMat);
-  const inTV = createPBRTVSet({ key: "cal_in_tv", theme: "soap_opera", headline: "WARTA MALAM", ticker: "SUDAH SAATNYA KITA BERHENTI PAMER" });
-  inTV.position.set(1.35, 0.0, 20.6);
-  inTV.rotation.y = -0.35;
-  const inTable = new THREE.Mesh(boxGeo(V(-0.75, 0, -0.45), V(0.75, 0.5, 0.45), 0, true), woodMat);
-  inTable.position.set(-0.35, 0.0, 22.8);
-  const inMug = createBucket({ col: "#c44d3c", rTop: 0.075, rBot: 0.065, h: 0.13, handleLen: 0 });
-  inMug.position.set(-0.15, 0.5, 22.7);
-  const inPot = createPottedPlant({ potCol: "#a05e42", leafCol: "#527840", scale: 0.88 });
-  inPot.position.set(-2.35, 0.0, 20.2);
-  const inBoard = createSignPost("in_cal_sign", ["KALENDER", "NOVEMBER"], { bg: "#efe5cf", accentBg: "#8a3c2f", fontSize: 52 });
-  inBoard.position.set(-1.35, 0.35, 19.65);
-  for (const m of [inFloor, inBack, inSideR, inSideL, inTable, winFrameTop, winFrameBot]) {
-    m.castShadow = m.receiveShadow = true;
-    indoorGroup.add(m);
-  }
-  indoorGroup.add(winGlow, inTV, inMug, inPot, inBoard);
+  indoorGroup.add(createPBRRoomKit({ key: "cal_room", assets, wallCalendarTitle: ["KALENDER", "NOVEMBER"], tvHeadline: "WARTA MALAM", tvTicker: "SUDAH SAATNYA KITA BERHENTI PAMER", tvTheme: "soap_opera", zOffset: 19 }));
   root.add(indoorGroup);
 
   // ---- Biome 3: Underwater Habitat (Scenario 4, y = -6..0, z = 36..48) ----
@@ -525,19 +467,8 @@ function createCalibrationWorld(): StoryWorld {
   const uwFish = createToonFish({ bodyCol: "#d4d378", finCol: "#e6e4ac", scale: 0.9, eyelash: true });
   uwFish.group.position.set(0.35, -4.58, 41.2);
   uwGroup.add(uwFish.group);
-  if (assets.glbs.grass_large) {
-    uwGroup.add(
-      createInstancedGLBCluster(
-        assets.glbs.grass_large,
-        [
-          { pos: [-1.4, -5.8, 40.2], scale: [1.1, 2.2, 1.1], rotY: 0.3, tint: "#6f8f4e" },
-          { pos: [1.5, -5.8, 39.8], scale: [1.2, 2.5, 1.2], rotY: 1.7, tint: "#648244" },
-          { pos: [-0.8, -5.8, 42.4], scale: [1.0, 1.9, 1.0], rotY: 2.6, tint: "#7a9c57" },
-        ],
-        { desaturate: 0.25, roughness: 0.9 },
-      ),
-    );
-  }
+  const uwBiome = createUnderwaterBiome({ xMin: -4.5, xMax: 4.5, zMin: 36.4, zMax: 49, floorY: -5.8, surfaceY: -0.2 }, { reeds: 150, rocks: 9, plankton: 260, fry: 34 });
+  uwGroup.add(uwBiome.group);
   root.add(uwGroup);
 
   const dust = createDustMotes(root, 150, { x: [-3.8, 4.4], y: [0.4, 4.0], z: [-22, 4] }, { size: 0.022, opacity: 0.45, minCamDist: 2.3 });
@@ -547,10 +478,25 @@ function createCalibrationWorld(): StoryWorld {
   const actorsPool: Actor[] = [];
   const fxsPool: Fx[] = [];
 
+  // Static blockers for deterministic raycast anti-occlusion: poles, clutter, sign board, cart, bike.
+  poleBlockers.push(signRT, warung, motorbike, fgBucket, pot1, pot2);
+  root.updateMatrixWorld(true);
+  const HEAD_Y = 1.55;
+  const headTargets: Record<number, V3[]> = {
+    1: [[-1.15, HEAD_Y, -5.4], [1.55, HEAD_Y, -6.4]],
+    2: [[-1.15, HEAD_Y, -5.4], [1.55, HEAD_Y, -6.4]],
+    5: [[-1.1, HEAD_Y, -6.2], [1.4, HEAD_Y, -9.8]],
+    6: [[-1.1, HEAD_Y, -6.2]],
+    9: [[-0.58, HEAD_Y, -6.1], [0.65, HEAD_Y, -6.2]],
+    10: [[-1.15, HEAD_Y, -5.8]],
+  };
+
   const update = (shotId: number, frame: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene, gl?: THREE.WebGLRenderer): V3 => {
     const shot = SHOTS.find((s) => s.id === shotId) ?? SHOTS[0];
     const t = frame / 30;
     const camSpec = camForShot(shotId, frame);
+    const heads = headTargets[shotId];
+    if (heads) camSpec.pos = resolveCameraOcclusion(camSpec.pos, camSpec.look, heads, poleBlockers, { stepSide: 0.3, maxTries: 5 });
 
     const hdriTex = shot.light === "moody" || shot.light === "night" ? assets.hdris.night : shot.light === "indoor" ? assets.hdris.day : assets.hdris.sunset;
     const sunDir = applyPBRShotLighting(rig, shotId, shot.light, camSpec, cam, scene, {
@@ -564,6 +510,7 @@ function createCalibrationWorld(): StoryWorld {
 
     const isRain = shotId === 5 || shotId === 6;
     lightPools.forEach((lp) => { lp.visible = isRain; });
+    lampPools.forEach((lp) => { lp.visible = isRain; });
     wetGlossPool.visible = isRain;
     rain.group.visible = isRain;
     rain.update(t, cam.position);
@@ -573,6 +520,7 @@ function createCalibrationWorld(): StoryWorld {
     gutterWater.update(t, shot.light, [2.55, -5.0], (t * 0.8) % 1);
     caust.uTime.value = t;
     uwFish.animate(t, 5.5);
+    uwBiome.update(t);
 
     const camRight = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0).normalize();
     const lAng = cardLightAngle(sunDir, camRight, false);

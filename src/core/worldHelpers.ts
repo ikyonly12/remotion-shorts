@@ -89,15 +89,17 @@ export function createSkyRig(root: THREE.Object3D, opts: { shadowRange?: number;
   }
   const clouds: THREE.Mesh[] = [];
   if (withClouds) {
-    for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * Math.PI * 2 + 0.3, d = 620 + (i % 3) * 60;
+    for (let i = 0; i < 12; i++) {
+      // Distribute painted clouds visibly across corridor horizon bands (not only above vertical FOV)
+      const a = -Math.PI / 2 + ((i - 5.5) / 12) * Math.PI * 1.85;
+      const d = 520 + (i % 3) * 55;
       const m = new THREE.Mesh(
         new THREE.PlaneGeometry(1, 1),
         new THREE.MeshBasicMaterial({ map: cloudMaps.day[i % 4], color: new THREE.Color(1.1, 1.1, 1.1), transparent: true, depthWrite: false, fog: false }),
       );
-      const w = 130 + (i % 4) * 30;
-      m.position.set(Math.cos(a) * d, 120 + (i % 4) * 38, Math.sin(a) * d);
-      m.scale.set(w, w / 2, 1);
+      const w = 165 + (i % 4) * 35;
+      m.position.set(Math.cos(a) * d, 78 + (i % 4) * 32, Math.sin(a) * d);
+      m.scale.set(w, w * 0.5, 1);
       m.layers.set(NOINK);
       clouds.push(m);
       root.add(m);

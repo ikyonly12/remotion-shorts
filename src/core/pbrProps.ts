@@ -4,7 +4,8 @@
 import * as THREE from "three";
 import { LoadedAssets, MediaScreenTheme, createMediaScreenTex, repPBR } from "./assets";
 import { NOINK } from "./ink";
-import { canvasToPBRMaps, createInstancedGLBCluster, InstanceSpec, makePBRMat } from "./pbr";
+import { createCurvedGrassTuftMesh } from "./foliage";
+import { canvasToPBRMaps, InstanceSpec, makePBRMat } from "./pbr";
 import { facadeHD, planksHD, rep, roof } from "./paint";
 import { boxGeo, quad, V } from "./props";
 import { signBoardTex, tileWallHD } from "./textures";
@@ -27,9 +28,12 @@ export type PBRHouseOpts = {
   withPipe?: boolean;
   withBirdcage?: boolean;
   withWarmLamp?: boolean;
+  withMeterBox?: boolean;
+  withDrainSpout?: boolean;
+  withSecurityBars?: boolean;
 };
 
-/** Weathered PBR house with tiled veranda, cracked plaster walls, tiled front fence, roof, pipe, AC unit & birdcage. */
+/** Weathered 3D PBR house with real recessed window casings, louvered shutters, eave rafters, birdcage, pipes & tiled fence. */
 export function createPBRHouse(opts: PBRHouseOpts): THREE.Group {
   const {
     key,
@@ -39,7 +43,7 @@ export function createPBRHouse(opts: PBRHouseOpts): THREE.Group {
     d = 4.6,
     wallCol = "#d6ccba",
     shutterCol = "#395e4c",
-    roofCol = "#9c6248",
+    roofCol = "#b87456",
     tileCol = "#3e6b4f",
     brick = false,
     door = true,
@@ -49,6 +53,9 @@ export function createPBRHouse(opts: PBRHouseOpts): THREE.Group {
     withPipe = true,
     withBirdcage = false,
     withWarmLamp = true,
+    withMeterBox = true,
+    withDrainSpout = true,
+    withSecurityBars = true,
   } = opts;
 
   const g = new THREE.Group();
@@ -79,23 +86,73 @@ export function createPBRHouse(opts: PBRHouseOpts): THREE.Group {
   const roofMat = roofTri
     ? makePBRMat({
         key: `pbr_roof_${key}`,
-        color: roofCol === "#9c6248" ? "#c9b3a3" : roofCol,
-        triplet: repPBR(roofTri, Math.max(2, Math.round(w / 1.8)), 2),
-        roughness: 0.86,
-        normalScale: 1.25,
+        color: roofCol === "#b87456" ? "#d6b096" : roofCol,
+        triplet: repPBR(roofTri, Math.max(3, Math.round(w * 0.9)), 3),
+        roughness: 0.84,
+        normalScale: 1.45,
       })
     : makePBRMat({
         key: `pbr_roof_proc_${key}`,
         color: "#cfc5b8",
-        triplet: canvasToPBRMaps(`roof_p_${key}`, rep(roof(roofCol), 3, 2)),
-        roughness: 0.85,
+        triplet: canvasToPBRMaps(`roof_p_${key}`, rep(roof(roofCol), 4, 3)),
+        roughness: 0.84,
       });
+
+  const woodTrimMat = makePBRMat({
+    key: `trim_${key}`,
+    color: "#6d4e34",
+    triplet: canvasToPBRMaps(`trim_w_${key}`, rep(planksHD(), 1, 1)),
+    roughness: 0.8,
+  });
+  const shutterMat = makePBRMat({ key: `shut_${key}`, color: shutterCol, roughness: 0.72, metalness: 0.05 });
+  const darkRecessMat = makePBRMat({ key: `rec_${key}`, color: "#1d2229", roughness: 0.35, metalness: 0.15 });
+  const metalMat = makePBRMat({ key: `mtl_${key}`, color: "#2d3238", roughness: 0.55, metalness: 0.55 });
 
   const body = new THREE.Mesh(boxGeo(V(-w / 2, 0, -d), V(w / 2, h, 0), 0, true), sideMat);
   const front = new THREE.Mesh(quad(V(-w / 2, 0, 0.012), V(w / 2, 0, 0.012), V(w / 2, h, 0.012), V(-w / 2, h, 0.012)), frontMat);
+  // Concrete plinth Skirt at base of house for genuine depth/moisture transition
+  const plinth = new THREE.Mesh(
+    boxGeo(V(-w / 2 - 0.04, 0, -d - 0.04), V(w / 2 + 0.04, 0.32, 0.05), 0, true),
+    makePBRMat({ key: `plinth_${key}`, color: "#787770", triplet: assets.pbr.chipped_concrete ? repPBR(assets.pbr.chipped_concrete, 2, 0.5) : null, roughness: 0.92 }),
+  );
   body.castShadow = body.receiveShadow = true;
   front.receiveShadow = true;
-  g.add(body, front);
+  plinth.castShadow = plinth.receiveShadow = true;
+  g.add(body, front, plinth);
+
+  // Genuine 3D recessed window casing, sill, projecting shutters & security grille bars
+  const winX = door ? w * 0.22 : 0;
+  const winW = 1.24;
+  const winH = 1.15;
+  const winY = 1.65;
+  const winBacking = new THREE.Mesh(boxGeo(V(winX - winW / 2, winY - winH / 2, 0.014), V(winX + winW / 2, winY + winH / 2, 0.045), 0, true), darkRecessMat);
+  const winTop = new THREE.Mesh(boxGeo(V(winX - winW / 2 - 0.07, winY + winH / 2, 0.01), V(winX + winW / 2 + 0.07, winY + winH / 2 + 0.09, 0.14), 0, true), woodTrimMat);
+  const winBot = new THREE.Mesh(boxGeo(V(winX - winW / 2 - 0.09, winY - winH / 2 - 0.08, 0.01), V(winX + winW / 2 + 0.09, winY - winH / 2, 0.17), 0, true), woodTrimMat);
+  g.add(winBacking, winTop, winBot);
+  for (const sx of [-1, 1] as const) {
+    const post = new THREE.Mesh(boxGeo(V(winX + sx * (winW / 2) - 0.04, winY - winH / 2, 0.01), V(winX + sx * (winW / 2) + 0.04, winY + winH / 2, 0.11), 0, true), woodTrimMat);
+    const wing = new THREE.Mesh(boxGeo(V(-0.18, -winH / 2 + 0.03, -0.02), V(0.18, winH / 2 - 0.03, 0.02), 0, true), shutterMat);
+    wing.position.set(winX + sx * (winW / 2 + 0.2), winY, 0.075);
+    wing.rotation.y = sx * 0.28;
+    post.castShadow = wing.castShadow = wing.receiveShadow = true;
+    g.add(post, wing);
+  }
+  if (withSecurityBars) {
+    for (let b = -2; b <= 2; b++) {
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, winH - 0.06, 6), metalMat);
+      bar.position.set(winX + b * 0.22, winY, 0.075);
+      bar.castShadow = true;
+      g.add(bar);
+    }
+  }
+  if (door) {
+    const doorX = -w * 0.22;
+    const dRecess = new THREE.Mesh(boxGeo(V(doorX - 0.5, 0.05, 0.014), V(doorX + 0.5, 2.08, 0.05), 0, true), darkRecessMat);
+    const dPanel = new THREE.Mesh(boxGeo(V(doorX - 0.44, 0.06, 0.045), V(doorX + 0.44, 2.02, 0.095), 0, true), woodTrimMat);
+    const dStep = new THREE.Mesh(boxGeo(V(doorX - 0.62, 0.0, 0.02), V(doorX + 0.62, 0.12, 0.44), 0, true), sideMat);
+    dPanel.castShadow = dStep.castShadow = dStep.receiveShadow = true;
+    g.add(dRecess, dPanel, dStep);
+  }
 
   // Gable roof with front/back slopes & side triangles
   const ridgeH = 1.45;
@@ -127,27 +184,47 @@ export function createPBRHouse(opts: PBRHouseOpts): THREE.Group {
   rGeo.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0.5, 1, 0, 0, 1, 0, 0.5, 1], 2));
   const roofMesh = new THREE.Mesh(rGeo, roofMat);
   roofMesh.castShadow = roofMesh.receiveShadow = true;
-  g.add(roofMesh);
+  // Ridge cap + wooden fascia trim + exposed rafter tails under eaves
+  const ridgeCap = new THREE.Mesh(boxGeo(V(x0, yR - 0.05, zM - 0.09), V(x1, yR + 0.08, zM + 0.09), 0, true), roofMat);
+  const fasciaF = new THREE.Mesh(boxGeo(V(x0, y0 - 0.11, zF - 0.03), V(x1, y0 + 0.02, zF + 0.04), 0, true), woodTrimMat);
+  ridgeCap.castShadow = fasciaF.castShadow = true;
+  g.add(roofMesh, ridgeCap, fasciaF);
+  for (let rx = -w / 2; rx <= w / 2 + 0.05; rx += 0.72) {
+    const rafter = new THREE.Mesh(boxGeo(V(rx - 0.03, y0 - 0.09, 0.0), V(rx + 0.03, y0 - 0.01, over + 0.04), 0, true), woodTrimMat);
+    rafter.castShadow = true;
+    g.add(rafter);
+  }
 
   if (withVeranda) {
     const canopyMat = makePBRMat({
       key: `pbr_canopy_${key}`,
-      color: "#80868d",
-      triplet: assets.pbr.chipped_concrete ? repPBR(assets.pbr.chipped_concrete, 2, 1) : null,
-      roughness: 0.78,
-      metalness: 0.22,
+      color: "#7c848c",
+      triplet: assets.pbr.chipped_concrete ? repPBR(assets.pbr.chipped_concrete, 2.5, 1.2) : null,
+      roughness: 0.74,
+      metalness: 0.25,
     });
-    const aw = new THREE.Mesh(boxGeo(V(-w / 2 - 0.1, 2.38, 0), V(w / 2 + 0.1, 2.48, 1.18), 0, true), canopyMat);
-    aw.rotation.x = 0.12;
+    const aw = new THREE.Mesh(boxGeo(V(-w / 2 - 0.14, 2.38, 0), V(w / 2 + 0.14, 2.47, 1.22), 0, true), canopyMat);
+    aw.rotation.x = 0.13;
     aw.castShadow = aw.receiveShadow = true;
     g.add(aw);
 
+    // Corrugated metal ribs on canopy + diagonal strut braces
+    for (let cx = -w / 2; cx <= w / 2; cx += 0.36) {
+      const rib = new THREE.Mesh(boxGeo(V(cx - 0.015, 2.47, 0.02), V(cx + 0.015, 2.5, 1.2), 0, true), canopyMat);
+      rib.rotation.x = 0.13;
+      g.add(rib);
+    }
+
     const postMat = makePBRMat({ key: `post_${key}`, color: "#6e523a", roughness: 0.88, worldDirt: { bottomY: 0, topY: 0.6, strength: 0.5 } });
     for (const px of [-w / 2 + 0.25, w / 2 - 0.25]) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.068, 2.38, 10), postMat);
-      post.position.set(px, 1.19, 1.06);
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.068, 2.34, 10), postMat);
+      post.position.set(px, 1.17, 1.08);
       post.castShadow = post.receiveShadow = true;
-      g.add(post);
+      const brace = new THREE.Mesh(boxGeo(V(px - 0.03, 0, -0.03), V(px + 0.03, 0.52, 0.03), 0, true), woodTrimMat);
+      brace.position.set(0, 2.02, 0.72);
+      brace.rotation.x = -0.82;
+      brace.castShadow = true;
+      g.add(post, brace);
     }
   }
 
@@ -167,13 +244,32 @@ export function createPBRHouse(opts: PBRHouseOpts): THREE.Group {
     g.add(fence);
   }
 
-  // PVC rain gutter pipe running vertically along front corner
+  // PVC rain gutter pipe running vertically along front corner + horizontal spout over drainage edge
   if (withPipe) {
     const pipeMat = makePBRMat({ key: `pipe_${key}`, color: "#9da2a6", roughness: 0.45, metalness: 0.08 });
     const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, h, 8), pipeMat);
     pipe.position.set(w / 2 - 0.14, h / 2, 0.07);
     pipe.castShadow = true;
     g.add(pipe);
+  }
+  if (withDrainSpout) {
+    const spoutMat = makePBRMat({ key: `spout_${key}`, color: "#8c9398", roughness: 0.48, metalness: 0.08 });
+    const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.42, 8), spoutMat);
+    spout.rotation.x = Math.PI / 2;
+    spout.position.set(-w * 0.36, 0.18, 1.48);
+    spout.castShadow = true;
+    g.add(spout);
+  }
+  if (withMeterBox) {
+    const meter = new THREE.Mesh(
+      boxGeo(V(-0.14, -0.18, 0), V(0.14, 0.18, 0.12), 0, true),
+      makePBRMat({ key: `mtr_${key}`, color: "#d7d3c8", roughness: 0.62, metalness: 0.12 }),
+    );
+    meter.position.set(w * 0.4, 1.55, 0.02);
+    const dial = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.11), darkRecessMat);
+    dial.position.set(w * 0.4, 1.59, 0.144);
+    meter.castShadow = true;
+    g.add(meter, dial);
   }
 
   // Exterior AC compressor box
@@ -288,10 +384,28 @@ export function createPBRWarungCart(opts: {
     metalness: 0.1,
   });
 
-  const lower = new THREE.Mesh(boxGeo(V(-0.88, 0.18, -0.50), V(0.88, 0.96, 0.50), 0, true), lowerM);
+  const lower = new THREE.Mesh(boxGeo(V(-0.88, 0.18, -0.5), V(0.88, 0.96, 0.5), 0, true), lowerM);
   const band = new THREE.Mesh(boxGeo(V(-0.89, 0.96, -0.51), V(0.89, 1.16, 0.51), 0, true), trimM);
   const topBox = new THREE.Mesh(boxGeo(V(-0.88, 1.16, -0.49), V(0.88, 1.92, 0.49), 0, true), glassM);
-  const roofCap = new THREE.Mesh(boxGeo(V(-1.02, 1.92, -0.62), V(1.02, 2.18, 0.62), 0, true), roofM);
+  const roofCap = new THREE.Mesh(boxGeo(V(-1.05, 1.92, -0.66), V(1.05, 2.18, 0.66), 0, true), roofM);
+  // Warm interior display shelf & glowing stainless food trays visible behind glass
+  const trayM = makePBRMat({ key: `wcart_tray_${key}`, color: "#c8cbd0", roughness: 0.32, metalness: 0.65 });
+  const warmFoodM = makePBRMat({ key: `wcart_food_${key}`, color: "#d49a4c", roughness: 0.72 });
+  for (const tx of [-0.42, 0.18]) {
+    const tray = new THREE.Mesh(boxGeo(V(tx - 0.24, 1.18, -0.28), V(tx + 0.24, 1.25, 0.28), 0, true), trayM);
+    const mound = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), warmFoodM);
+    mound.scale.set(1.2, 0.45, 0.9);
+    mound.position.set(tx, 1.28, 0);
+    tray.castShadow = true;
+    g.add(tray, mound);
+  }
+  const cartLamp = new THREE.Mesh(
+    new THREE.SphereGeometry(0.06, 8, 6),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffdf94").multiplyScalar(1.8) }),
+  );
+  cartLamp.position.set(0, 1.84, 0.05);
+  cartLamp.layers.set(NOINK);
+  g.add(cartLamp);
 
   const bannerTex = signBoardTex(`wcart_bn_${key}`, subtitle ? [title, subtitle] : [title], {
     w: 512,
@@ -315,13 +429,24 @@ export function createPBRWarungCart(opts: {
       g.add(p);
     }
   }
-  const wGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.08, 14);
-  wGeo.rotateZ(Math.PI / 2);
-  for (const wx of [-0.92, 0.92]) {
-    const wh = new THREE.Mesh(wGeo, makePBRMat({ key: `wcart_wh_${key}`, color: "#272729", roughness: 0.9 }));
-    wh.position.set(wx, 0.24, 0.12);
-    wh.castShadow = true;
-    g.add(wh);
+  // Spoked handcart wheels (outer rubber tire + hub + cross spokes)
+  const tireMat = makePBRMat({ key: `wcart_tire_${key}`, color: "#222326", roughness: 0.88 });
+  const rimMat = makePBRMat({ key: `wcart_rim_${key}`, color: "#9da3ab", roughness: 0.45, metalness: 0.6 });
+  for (const wx of [-0.93, 0.93]) {
+    const tire = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.038, 8, 18), tireMat);
+    tire.rotation.y = Math.PI / 2;
+    tire.position.set(wx, 0.25, 0.12);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 8), rimMat);
+    hub.rotation.z = Math.PI / 2;
+    hub.position.set(wx, 0.25, 0.12);
+    tire.castShadow = hub.castShadow = true;
+    g.add(tire, hub);
+    for (let s = 0; s < 4; s++) {
+      const spk = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.44, 4), rimMat);
+      spk.rotation.x = (s / 4) * Math.PI;
+      spk.position.set(wx, 0.25, 0.12);
+      g.add(spk);
+    }
   }
   for (const m of [lower, band, roofCap]) {
     m.castShadow = m.receiveShadow = true;
@@ -331,27 +456,24 @@ export function createPBRWarungCart(opts: {
   return g;
 }
 
-/** Instanced Kenney grass & bush cluster scattered cleanly along selokan gutter edges and cracks. */
-export function scatterPBRGutterWeeds(assets: LoadedAssets, zStart: number, zEnd: number, xs: number[]): THREE.Group {
+/** Instanced non-cubic curved multi-blade grass & weed tufts scattered along selokan gutter edges and cracks. */
+export function scatterPBRGutterWeeds(_assets: LoadedAssets, zStart: number, zEnd: number, xs: number[]): THREE.Group {
   const g = new THREE.Group();
-  const grassGLB = assets.glbs.grass_large ?? assets.glbs.grass;
-  if (!grassGLB) return g;
-
   const specs: InstanceSpec[] = [];
   let idx = 0;
   for (const x of xs) {
-    for (let z = zStart; z <= zEnd; z += 1.45) {
+    for (let z = zStart; z <= zEnd; z += 0.92) {
       idx++;
-      const jx = (Math.sin(idx * 71.3) * 0.5) * 0.12;
-      const jz = (Math.cos(idx * 37.9) * 0.5) * 0.45;
+      const jx = Math.sin(idx * 71.3) * 0.06;
+      const jz = Math.cos(idx * 37.9) * 0.28;
       specs.push({
-        pos: [x + jx, 0.02, z + jz],
+        pos: [x + jx, -0.02 + (idx % 3) * 0.02, z + jz],
         rotY: (idx * 1.9) % (Math.PI * 2),
-        scale: 0.55 + ((idx * 17) % 10) * 0.04,
-        tint: idx % 2 === 0 ? "#8da368" : "#6f874e",
+        scale: 0.72 + ((idx * 17) % 10) * 0.05,
+        tint: idx % 3 === 0 ? "#8da355" : idx % 3 === 1 ? "#a2ba64" : "#6c8642",
       });
     }
   }
-  g.add(createInstancedGLBCluster(grassGLB, specs, { desaturate: 0.3, roughness: 0.88 }));
+  g.add(createCurvedGrassTuftMesh(specs, { height: 0.34 }));
   return g;
 }

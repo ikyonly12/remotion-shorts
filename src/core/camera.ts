@@ -2,6 +2,7 @@
 // - Smooth ease-out & symmetric smootherstep glides (same location continuity)
 // - Fast cross-dissolves (location/time shifts) & optional impact flash/kicks
 // - Subtle continuous push-ins so holds never freeze
+import * as THREE from "three";
 import { LightKey } from "./lights";
 
 export type V3 = [number, number, number];
@@ -178,4 +179,180 @@ export function macroInsertShot(opts: { target: V3; offset?: V3; fov?: number; r
     fov,
     roll,
   };
+}
+
+
+// ---- Stage 4 L1 Shot Grammar, Handheld Sway, Two-Shot Margin Math & Raycast Anti-Occlusion ----
+
+const _ray = new THREE.Raycaster();
+const _vOrig = new THREE.Vector3();
+const _vTgt = new THREE.Vector3();
+const _vDir = new THREE.Vector3();
+const _vRight = new THREE.Vector3();
+const _vUp = new THREE.Vector3(0, 1, 0);
+
+/** Deterministic organic micro-handheld drift (position & look offset, strictly continuous in t). */
+export function handheldSway(t: number, amp = 0.008): { dp: V3; dl: V3 } {
+  return {
+    dp: [
+      Math.sin(t * 1.73) * amp + Math.sin(t * 3.11) * amp * 0.45,
+      Math.cos(t * 1.37) * amp * 0.8 + Math.sin(t * 2.63) * amp * 0.35,
+      Math.sin(t * 1.07) * amp * 0.5,
+    ],
+    dl: [
+      Math.cos(t * 1.49) * amp * 0.55,
+      Math.sin(t * 1.91) * amp * 0.5,
+      0,
+    ],
+  };
+}
+
+/** Dramatic wide establish shot (FOV ~66-70, 1.5x height or low corridor push-in). */
+export function establishShot(opts: {
+  origin: V3;
+  look: V3;
+  progress?: number;
+  pushDistance?: number;
+  fov?: number;
+  swayT?: number;
+}): Cam {
+  const { origin, look, progress = 0, pushDistance = 0.7, fov = 68, swayT } = opts;
+  const dx = look[0] - origin[0];
+  const dy = look[1] - origin[1];
+  const dz = look[2] - origin[2];
+  const len = Math.hypot(dx, dy, dz) || 1;
+  const k = Math.max(0, Math.min(1, progress)) * pushDistance;
+  const base: Cam = {
+    pos: [origin[0] + (dx / len) * k, origin[1] + (dy / len) * k, origin[2] + (dz / len) * k],
+    look: [...look],
+    fov,
+    roll: 0,
+  };
+  if (swayT !== undefined) {
+    const sw = handheldSway(swayT, 0.006);
+    base.pos = [base.pos[0] + sw.dp[0], base.pos[1] + sw.dp[1], base.pos[2] + sw.dp[2]];
+    base.look = [base.look[0] + sw.dl[0], base.look[1] + sw.dl[1], base.look[2] + sw.dl[2]];
+  }
+  return base;
+}
+
+/** Dramatic low-angle wide reveal shot near ground props looking slightly up at subject + sky. */
+export function lowRevealShot(opts: {
+  subject: V3;
+  camOffset?: V3;
+  height?: number;
+  fov?: number;
+  rollDeg?: number;
+  progress?: number;
+}): Cam {
+  const { subject, camOffset = [1.2, 0, 3.0], height = 0.42, fov = 72, rollDeg = -3.5, progress = 0 } = opts;
+  const zoom = 1 - Math.max(0, Math.min(1, progress)) * 0.09;
+  return {
+    pos: [subject[0] + camOffset[0] * zoom, height, subject[2] + camOffset[2] * zoom],
+    look: [subject[0], subject[1] + 0.95, subject[2]],
+    fov,
+    roll: (rollDeg * Math.PI) / 180,
+  };
+}
+
+/** Tense close-up reaction shot with subtle Dutch cant + smooth handheld drift. */
+export function dutchReactionShot(opts: {
+  subjectHead: V3;
+  sideOffset?: number;
+  dist?: number;
+  heightOffset?: number;
+  fov?: number;
+  rollDeg?: number;
+  t?: number;
+}): Cam {
+  const { subjectHead, sideOffset = 0.65, dist = 2.45, heightOffset = 0.04, fov = 42, rollDeg = 5.0, t = 0 } = opts;
+  const sw = handheldSway(t, 0.007);
+  return {
+    pos: [subjectHead[0] + sideOffset + sw.dp[0], subjectHead[1] + heightOffset + sw.dp[1], subjectHead[2] + dist + sw.dp[2]],
+    look: [subjectHead[0] + sw.dl[0], subjectHead[1] + sw.dl[1], subjectHead[2]],
+    fov,
+    roll: (rollDeg * Math.PI) / 180,
+  };
+}
+
+/** Mathematically framed 9:16 portrait two-character dialogue keeping both heads safely inside [16%..84%] frame width. */
+export function twoShotDialogue(opts: {
+  leftChar: V3;
+  rightChar: V3;
+  fov?: number;
+  minDist?: number;
+  heightOffset?: number;
+  aspect?: number;
+  t?: number;
+}): Cam {
+  const { leftChar, rightChar, fov = 44, minDist = 3.2, heightOffset = 1.18, aspect = 9 / 16, t = 0 } = opts;
+  const midX = (leftChar[0] + rightChar[0]) * 0.5;
+  const midZ = (leftChar[2] + rightChar[2]) * 0.5;
+  const sep = Math.hypot(rightChar[0] - leftChar[0], rightChar[2] - leftChar[2]);
+  // Portrait horizontal half-width = dist * tan(fov/2) * aspect; keep span within ~56% of frame width (+char body margin)
+  const tanHalf = Math.tan(((fov * 0.5) * Math.PI) / 180);
+  const reqDist = (sep * 0.5 + 0.58) / Math.max(0.1, tanHalf * aspect);
+  const dist = Math.max(minDist, reqDist);
+  const sw = handheldSway(t, 0.005);
+  return {
+    pos: [midX + sw.dp[0], heightOffset + 0.06 + sw.dp[1], midZ + dist + sw.dp[2]],
+    look: [midX + sw.dl[0], heightOffset + sw.dl[1], midZ],
+    fov,
+    roll: 0,
+  };
+}
+
+/**
+ * Deterministic Three.js raycast occlusion resolver.
+ * Verifies clear sightlines from `camPos` to every critical target (heads, hero signage) against blocking geometry.
+ * Automatically nudges camera laterally/vertically along view-right axis if a pole, prop, or corner blocks any target.
+ */
+export function resolveCameraOcclusion(
+  camPos: V3,
+  look: V3,
+  targets: V3[],
+  blockers: THREE.Object3D[],
+  opts: { stepSide?: number; maxTries?: number } = {},
+): V3 {
+  if (!targets.length || !blockers.length) return camPos;
+  const { stepSide = 0.34, maxTries = 6 } = opts;
+
+  _vOrig.set(camPos[0], camPos[1], camPos[2]);
+  _vTgt.set(look[0], look[1], look[2]);
+  _vDir.subVectors(_vTgt, _vOrig).normalize();
+  _vRight.crossVectors(_vDir, _vUp).normalize();
+  if (_vRight.lengthSq() < 0.001) _vRight.set(1, 0, 0);
+
+  const offsets: Array<[number, number]> = [[0, 0]];
+  for (let k = 1; k <= maxTries; k++) {
+    offsets.push([k * stepSide, k * 0.08]);
+    offsets.push([-k * stepSide, k * 0.08]);
+  }
+
+  for (const [sx, sy] of offsets) {
+    const cand = new THREE.Vector3(
+      camPos[0] + _vRight.x * sx,
+      camPos[1] + sy,
+      camPos[2] + _vRight.z * sx,
+    );
+    let blocked = false;
+    for (const t of targets) {
+      _vTgt.set(t[0], t[1], t[2]);
+      _vDir.subVectors(_vTgt, cand);
+      const tgtDist = _vDir.length();
+      if (tgtDist < 0.4) continue;
+      _vDir.divideScalar(tgtDist);
+      _ray.set(cand, _vDir);
+      _ray.far = tgtDist - 0.35;
+      const hits = _ray.intersectObjects(blockers, true);
+      if (hits.some((h) => h.distance > 0.25 && h.object.visible)) {
+        blocked = true;
+        break;
+      }
+    }
+    if (!blocked) {
+      return [cand.x, cand.y, cand.z];
+    }
+  }
+  return camPos;
 }

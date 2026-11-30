@@ -1,0 +1,299 @@
+// Universal L1 underwater biome module (signature_effects / depth_cues / light_behavior / particles).
+// Story-agnostic: consumes only geometry bounds + palette. Zero episode strings.
+//  - signature: rippling water-surface ceiling seen from below, swaying tapered reed blades, mossy rocks, rim-lit fry school
+//  - particles: drifting plankton motes
+import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { NOINK } from "./ink";
+
+function rng32(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export interface UnderwaterBounds {
+  xMin: number;
+  xMax: number;
+  zMin: number;
+  zMax: number;
+  floorY: number;
+  surfaceY: number;
+}
+
+export interface UnderwaterBiome {
+  group: THREE.Group;
+  update: (t: number) => void;
+}
+
+/** Water surface ceiling viewed from below: animated ripple refraction lines + bright sun-facing glints. */
+function createSurfaceCeiling(b: UnderwaterBounds): { mesh: THREE.Mesh; uTime: THREE.IUniform<number> } {
+  const uTime = { value: 0 };
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uTime, cA: { value: new THREE.Color("#b8e6a6") }, cB: { value: new THREE.Color("#4f8f62") } },
+    vertexShader: `varying vec2 vUv; varying vec3 vW;
+      void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz;
+        gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform float uTime; uniform vec3 cA, cB; varying vec2 vUv; varying vec3 vW;
+      float ripple(vec2 p, float t){
+        float v = sin(p.x*3.1 + t*1.3) + sin(p.y*2.7 - t*1.1) + sin((p.x+p.y)*2.2 + t*0.8) + sin(length(p-vec2(1.5,-2.0))*4.0 - t*1.6);
+        return v*0.25;
+      }
+      void main(){
+        vec2 p = vW.xz;
+        float r = ripple(p, uTime);
+        float line = smoothstep(0.55, 0.95, abs(r));
+        float glint = pow(max(0.0, 1.0 - abs(r)*1.6), 6.0);
+        vec3 c = mix(cB, cA, 0.55 + 0.45*r) + vec3(0.55,0.62,0.36)*glint*0.9;
+        c += vec3(0.35,0.45,0.25)*line*0.35;
+        gl_FragColor = vec4(c, 0.92);
+      }`,
+    transparent: true,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    fog: false,
+  });
+  const w = b.xMax - b.xMin + 4;
+  const d = b.zMax - b.zMin + 4;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
+  mesh.rotation.x = Math.PI / 2; // normal faces down; viewed from below
+  mesh.position.set((b.xMin + b.xMax) / 2, b.surfaceY, (b.zMin + b.zMax) / 2);
+  mesh.layers.set(NOINK);
+  mesh.frustumCulled = false;
+  return { mesh, uTime };
+}
+
+/** Tapered curved blade; position.y is normalized 0..1 so the shader can bend the tip. */
+function bladeGeometry(segs = 7): THREE.BufferGeometry {
+  const g = new THREE.PlaneGeometry(0.075, 1, 1, segs);
+  g.translate(0, 0.5, 0);
+  const p = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i);
+    p.setX(i, p.getX(i) * (1 - y * 0.88));
+    p.setZ(i, y * y * 0.06);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+function createSwayingReeds(b: UnderwaterBounds, count: number, uTime: THREE.IUniform<number>): THREE.InstancedMesh {
+  const r = rng32(5521);
+  const mat = new THREE.MeshStandardMaterial({
+    color: "#ffffff",
+    vertexColors: false,
+    roughness: 0.7,
+    side: THREE.DoubleSide,
+    emissive: new THREE.Color("#2f5a22"),
+    emissiveIntensity: 0.35,
+  });
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = uTime;
+    shader.vertexShader =
+      "uniform float uTime;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+        #ifdef USE_INSTANCING
+          float ph = instanceMatrix[3].x * 2.7 + instanceMatrix[3].z * 1.9;
+        #else
+          float ph = 0.0;
+        #endif
+        float bend = position.y * position.y;
+        transformed.x += sin(uTime * 1.5 + ph) * 0.20 * bend + sin(uTime * 2.7 + ph * 1.7) * 0.05 * bend;
+        transformed.z += cos(uTime * 1.2 + ph * 1.3) * 0.12 * bend;`,
+      );
+  };
+  const mesh = new THREE.InstancedMesh(bladeGeometry(), mat, count);
+  const d = new THREE.Object3D();
+  const c = new THREE.Color();
+  for (let i = 0; i < count; i++) {
+    // clustered clumps: pick a clump center then jitter
+    const clump = Math.floor(r() * 9);
+    const cr = rng32(900 + clump);
+    const cx = b.xMin + 0.6 + cr() * (b.xMax - b.xMin - 1.2);
+    const cz = b.zMin + 0.8 + cr() * (b.zMax - b.zMin - 1.6);
+    d.position.set(cx + (r() - 0.5) * 0.7, b.floorY + 0.05, cz + (r() - 0.5) * 0.7);
+    d.rotation.set(0, r() * Math.PI, (r() - 0.5) * 0.18);
+    const h = 1.2 + r() * 2.4;
+    d.scale.set(0.8 + r() * 0.7, h, 1);
+    d.updateMatrix();
+    mesh.setMatrixAt(i, d.matrix);
+    c.setHSL(0.24 + r() * 0.07, 0.55 + r() * 0.2, 0.28 + r() * 0.16);
+    mesh.setColorAt(i, c);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  mesh.frustumCulled = false;
+  return mesh;
+}
+
+function createMossyRocks(b: UnderwaterBounds, count: number): THREE.InstancedMesh {
+  const r = rng32(7717);
+  const geo = new THREE.IcosahedronGeometry(1, 3);
+  const p = geo.attributes.position as THREE.BufferAttribute;
+  const cols = new Float32Array(p.count * 3);
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    const n = Math.sin(v.x * 3.1) * Math.cos(v.z * 2.7) * 0.18 + Math.sin(v.y * 4.3 + v.x * 1.7) * 0.1;
+    v.multiplyScalar(1 + n);
+    p.setXYZ(i, v.x, v.y * 0.62, v.z);
+    const moss = THREE.MathUtils.smoothstep(v.y, -0.1, 0.7);
+    cols[i * 3] = 0.34 + moss * -0.1;
+    cols[i * 3 + 1] = 0.34 + moss * 0.22;
+    cols[i * 3 + 2] = 0.3 + moss * -0.12;
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(cols, 3));
+  geo.computeVertexNormals();
+  const mesh = new THREE.InstancedMesh(
+    geo,
+    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, color: "#ffffff" }),
+    count,
+  );
+  const d = new THREE.Object3D();
+  for (let i = 0; i < count; i++) {
+    const s = 0.35 + r() * 0.85;
+    d.position.set(b.xMin + 0.4 + r() * (b.xMax - b.xMin - 0.8), b.floorY + s * 0.28, b.zMin + 0.7 + r() * (b.zMax - b.zMin - 1.4));
+    d.rotation.set(r() * 0.4, r() * Math.PI * 2, r() * 0.3);
+    d.scale.set(s * (0.9 + r() * 0.6), s, s * (0.9 + r() * 0.6));
+    d.updateMatrix();
+    mesh.setMatrixAt(i, d.matrix);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.castShadow = mesh.receiveShadow = true;
+  return mesh;
+}
+
+function createPlankton(b: UnderwaterBounds, count: number): { points: THREE.Points; uTime: THREE.IUniform<number> } {
+  const r = rng32(3301);
+  const pos = new Float32Array(count * 3);
+  const seed = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    pos[i * 3] = b.xMin + r() * (b.xMax - b.xMin);
+    pos[i * 3 + 1] = b.floorY + 0.3 + r() * (b.surfaceY - b.floorY - 0.6);
+    pos[i * 3 + 2] = b.zMin + r() * (b.zMax - b.zMin);
+    seed[i] = r() * 100;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
+  const uTime = { value: 0 };
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uTime, uScale: { value: 360 } },
+    vertexShader: `uniform float uTime; uniform float uScale; attribute float aSeed; varying float vA;
+      void main(){
+        vec3 p = position;
+        p.x += sin(uTime*0.35 + aSeed)*0.25;
+        p.y += sin(uTime*0.5 + aSeed*1.7)*0.18 + uTime*0.02;
+        p.z += cos(uTime*0.3 + aSeed*0.6)*0.2;
+        vec4 mv = modelViewMatrix * vec4(p,1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = clamp(uScale * (0.010 + 0.012*fract(aSeed)) / max(0.5, -mv.z), 1.5, 9.0);
+        vA = 0.35 + 0.5*fract(aSeed*3.7);
+      }`,
+    fragmentShader: `varying float vA;
+      void main(){
+        float d = length(gl_PointCoord-0.5)*2.0;
+        float a = smoothstep(1.0, 0.0, d) * vA;
+        gl_FragColor = vec4(vec3(0.82,1.0,0.66)*1.3, a);
+      }`,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    fog: false,
+  });
+  const points = new THREE.Points(geo, mat);
+  points.frustumCulled = false;
+  points.layers.set(NOINK);
+  return { points, uTime };
+}
+
+/** Schooling fry: tiny eyed rim-lit fish instanced and steered by deterministic boids-like orbit offsets. */
+function createFrySchool(
+  b: UnderwaterBounds,
+  count: number,
+): { mesh: THREE.InstancedMesh; update: (t: number) => void } {
+  const body = new THREE.SphereGeometry(0.5, 10, 8);
+  body.scale(1.0, 0.55, 0.38);
+  const tail = new THREE.ConeGeometry(0.28, 0.5, 6);
+  tail.rotateZ(Math.PI / 2);
+  tail.translate(-0.62, 0, 0);
+  const eye = new THREE.SphereGeometry(0.075, 6, 5);
+  eye.translate(0.3, 0.08, 0.14);
+  const eye2 = eye.clone();
+  eye2.translate(0, 0, -0.28);
+  const geo = mergeGeometries([body, tail, eye, eye2], false);
+  [body, tail, eye, eye2].forEach((g) => g.dispose());
+  const mat = new THREE.MeshStandardMaterial({
+    color: "#d8e89a",
+    roughness: 0.4,
+    emissive: new THREE.Color("#a6c86a"),
+    emissiveIntensity: 0.55,
+  });
+  const mesh = new THREE.InstancedMesh(geo, mat, count);
+  mesh.frustumCulled = false;
+  const r = rng32(1303);
+  const base = Array.from({ length: count }, () => ({
+    ox: (r() - 0.5) * 1.6,
+    oy: (r() - 0.5) * 0.9,
+    oz: (r() - 0.5) * 1.4,
+    ph: r() * Math.PI * 2,
+    sp: 0.7 + r() * 0.5,
+    sz: 0.08 + r() * 0.05,
+  }));
+  const cx = (b.xMin + b.xMax) / 2;
+  const cz = (b.zMin + b.zMax) / 2;
+  const cy = b.floorY + (b.surfaceY - b.floorY) * 0.55;
+  const d = new THREE.Object3D();
+  const prev = new THREE.Vector3();
+  const nextP = new THREE.Vector3();
+  const update = (t: number) => {
+    for (let i = 0; i < count; i++) {
+      const f = base[i];
+      const pos = (tt: number, out: THREE.Vector3) =>
+        out.set(
+          cx + Math.cos(tt * 0.32 * f.sp + f.ph * 0.1) * 1.9 + f.ox + Math.sin(tt * 1.3 + f.ph) * 0.08,
+          cy + f.oy + Math.sin(tt * 0.6 + f.ph) * 0.15,
+          cz + Math.sin(tt * 0.32 * f.sp + f.ph * 0.1) * 1.4 + f.oz,
+        );
+      pos(t - 0.05, prev);
+      pos(t, nextP);
+      d.position.copy(nextP);
+      d.rotation.set(0, Math.atan2(-(nextP.z - prev.z), nextP.x - prev.x), Math.sin(t * 8 + f.ph) * 0.12);
+      d.scale.setScalar(f.sz * 2.2);
+      d.updateMatrix();
+      mesh.setMatrixAt(i, d.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  };
+  update(0);
+  return { mesh, update };
+}
+
+export function createUnderwaterBiome(
+  bounds: UnderwaterBounds,
+  opts: { reeds?: number; rocks?: number; plankton?: number; fry?: number } = {},
+): UnderwaterBiome {
+  const { reeds = 150, rocks = 9, plankton = 260, fry = 34 } = opts;
+  const group = new THREE.Group();
+  const ceil = createSurfaceCeiling(bounds);
+  const reedUTime = { value: 0 };
+  const reedMesh = createSwayingReeds(bounds, reeds, reedUTime);
+  const rockMesh = createMossyRocks(bounds, rocks);
+  const pk = createPlankton(bounds, plankton);
+  const school = createFrySchool(bounds, fry);
+  group.add(ceil.mesh, reedMesh, rockMesh, pk.points, school.mesh);
+  const update = (t: number) => {
+    ceil.uTime.value = t;
+    reedUTime.value = t;
+    pk.uTime.value = t;
+    school.update(t);
+  };
+  return { group, update };
+}
