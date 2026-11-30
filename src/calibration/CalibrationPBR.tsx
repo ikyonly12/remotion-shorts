@@ -504,8 +504,8 @@ function createCalibrationWorld(): StoryWorld {
       targets: [[-0.85, HEAD_Y, -6.8], [0.55, HEAD_Y, -7.2], [parkSignLoc.x, 1.25, parkSignLoc.z]],
       actorCards: [[-0.85, 0, -6.8], [0.55, 0, -7.2]],
     },
-    5: { targets: [[-1.95, HEAD_Y, 90.2], [1.82, HEAD_Y, 89.8], [-2.45, 2.15, 84.5]], actorCards: [[-1.95, 0.14, 90.2], [1.82, 0.14, 89.8]] },
-    6: { targets: [[-1.95, HEAD_Y, 90.2], [1.82, HEAD_Y, 89.8]], actorCards: [[-1.95, 0.14, 90.2], [1.82, 0.14, 89.8]] },
+    5: { targets: [[-2.55, HEAD_Y, 90.0], [2.85, HEAD_Y, 89.2], [-2.45, 2.15, 84.5]], actorCards: [[-2.55, 0.14, 90.0], [2.85, 0.14, 89.2]] },
+    6: { targets: [[-2.55, HEAD_Y, 90.0], [2.85, HEAD_Y, 89.2]], actorCards: [[-2.55, 0.14, 90.0], [2.85, 0.14, 89.2]] },
     7: { targets: [[1.18, HEAD_Y, 47.25], [0.45, 0.35, 48.5], [-1.65, 0.9, 46.6]], actorCards: [[1.18, 0, 47.25]] },
     9: {
       targets: [[-0.85, HEAD_Y, 128.4], [0.55, HEAD_Y, 127.8], [ROOF_SIGN_ANCHOR.x, 1.25, ROOF_SIGN_ANCHOR.z]],
@@ -604,16 +604,16 @@ function createCalibrationWorld(): StoryWorld {
       actors.push({
         key: `w3_com_${b1}_${shotId}`,
         draw: (p) => bodyFront(p, CHAR_COMMUTER, { expr: shotId === 6 ? "nervous" : "pained", mode: "stand", blink: b1, look: 1, prop: { kind: "umbrella" }, light: lAng, editorial: true }),
-        x: -1.95,
+        x: -2.55,
         y: 0.14,
-        z: 90.2,
+        z: 90.0,
       });
       actors.push({
         key: `w3_grd_${b2}_${shotId}`,
         draw: (p) => bodyFront(p, CHAR_GUARD, { expr: "stern", mode: "stand", blink: b2, look: -1, prop: { kind: "lantern" }, light: lAng, editorial: true }),
-        x: 1.82,
+        x: 2.85,
         y: 0.14,
-        z: 89.8,
+        z: 89.2,
       });
     } else if (shotId === 7 || shotId === 8) {
       actors.push({

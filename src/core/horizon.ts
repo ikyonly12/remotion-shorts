@@ -93,10 +93,11 @@ export function createHorizonEnvironment(opts: HorizonOpts): THREE.Group {
 
   // 3. Biome-specific mid-far architectural & woodland enclosure (r = innerClearR .. 92m)
   if (biome === "forest_valley" || biome === "suburban_rail") {
-    const canopyGeo = new THREE.ConeGeometry(1, 2.2, 7);
-    canopyGeo.translate(0, 1.35, 0);
-    const trunkGeo = new THREE.CylinderGeometry(0.14, 0.22, 1.1, 6);
-    trunkGeo.translate(0, 0.55, 0);
+    const canopyGeo = new THREE.SphereGeometry(1.15, 9, 7);
+    canopyGeo.scale(1.0, 1.05, 1.0);
+    canopyGeo.translate(0, 1.65, 0);
+    const trunkGeo = new THREE.CylinderGeometry(0.14, 0.22, 1.15, 6);
+    trunkGeo.translate(0, 0.57, 0);
     const leafMat = makePBRMat({ key: `hz_lf_${key}`, color: foliageColor, roughness: 0.88 });
     const trunkMat = makePBRMat({ key: `hz_tr_${key}`, color: "#4d392a", roughness: 0.92 });
 

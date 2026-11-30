@@ -325,13 +325,13 @@ export function synthesizeMoodRecipe(input: MoodInput): MoodRecipe {
   if (input.hasSteamCue) {
     particles.push({
       kind: "steam",
-      count: 34,
-      color: "#f7f3eb",
-      opacity: 0.48,
-      size: 0.62,
-      speed: 0.62,
-      minY: 0.95,
-      maxY: 2.8,
+      count: 10,
+      color: "#f7f1e6",
+      opacity: 0.16,
+      size: 0.16,
+      speed: 0.52,
+      minY: 0.82,
+      maxY: 1.48,
     });
   }
 

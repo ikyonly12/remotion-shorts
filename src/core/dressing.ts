@@ -853,9 +853,9 @@ export function createClassroomKit(opts: ClassroomKitOpts): { group: THREE.Group
   });
   const metalMat = makePBRMat({ key: `cl_mt_${key}`, color: "#3d4650", roughness: 0.45, metalness: 0.65 });
 
-  // Enclosure shell (W = 6.2m x L = 7.4m x H = 3.6m)
+  // Enclosure shell (W = 6.2m x L = 7.4m x H = 3.6m, bottom=true on ceil so interior underside renders solidly)
   const floor = new THREE.Mesh(boxGeo(V(-3.1, -0.06, -3.7), V(3.1, 0, 3.7), 1, false), floorMat);
-  const ceil = new THREE.Mesh(boxGeo(V(-3.1, 3.55, -3.7), V(3.1, 3.7, 3.7), 1, false), upperWallMat);
+  const ceil = new THREE.Mesh(boxGeo(V(-3.1, 3.55, -3.7), V(3.1, 3.7, 3.7), 1, true), upperWallMat);
   const backWUpper = new THREE.Mesh(boxGeo(V(-3.1, 1.15, -3.72), V(3.1, 3.6, -3.55), 0, true), upperWallMat);
   const backWDado = new THREE.Mesh(boxGeo(V(-3.1, 0, -3.7), V(3.1, 1.15, -3.52), 0, true), dadoMat);
   const chairRail = new THREE.Mesh(boxGeo(V(-3.08, 1.13, -3.56), V(3.08, 1.22, -3.48), 0, true), woodMat);
@@ -1121,9 +1121,9 @@ export function createRailroadCrossingKit(opts: RailroadCrossingKitOpts): THREE.
     g.add(rail);
   }
 
-  // Trackside safety guardrails & tall overhead catenary traction masts receding along tracks
+  // Trackside safety guardrails (outside pedestrian road crossing z = [-3.6..+3.6]) & tall overhead catenary traction masts
   for (const sx of [-1.62, 1.62]) {
-    for (const segZ of [[-24, -3.5], [3.5, 16]] as const) {
+    for (const segZ of [[-24, -4.0], [4.0, 16]] as const) {
       const topRail = new THREE.Mesh(boxGeo(V(sx - 0.03, 0.85, segZ[0]), V(sx + 0.03, 0.91, segZ[1]), 0, true), gateYellow);
       g.add(topRail);
       for (let pz = segZ[0]; pz <= segZ[1]; pz += 3.2) {
@@ -1147,26 +1147,29 @@ export function createRailroadCrossingKit(opts: RailroadCrossingKitOpts): THREE.
     }
   });
 
-  // Dual crossing barrier gate pedestals & striped arms placed cleanly on roadway corners (x = +-2.4, z = +-2.9)
+  // Dual crossing barrier gate pedestals & striped boom arms blocking ROAD traffic along Z (parallel to rails, never across train tracks!)
   const gateCorners = [
-    { x: 2.35, z: 2.75, dir: -1, angle: -0.38 },
-    { x: -2.35, z: -2.75, dir: 1, angle: 0.42 },
+    { x: 2.35, z: 2.85, rotY: Math.PI / 2, lift: 0.26 },
+    { x: -2.35, z: -2.85, rotY: -Math.PI / 2, lift: 0.26 },
   ];
   for (const gc of gateCorners) {
     const gateBase = new THREE.Mesh(boxGeo(V(gc.x - 0.2, 0, gc.z - 0.2), V(gc.x + 0.2, 1.08, gc.z + 0.2), 0, true), gateYellow);
     gateBase.castShadow = gateBase.receiveShadow = true;
-    const armGroup = new THREE.Group();
-    armGroup.position.set(gc.x, 0.96, gc.z);
+    const armPivot = new THREE.Group();
+    armPivot.position.set(gc.x, 0.96, gc.z);
+    armPivot.rotation.y = gc.rotY;
+    const armBeam = new THREE.Group();
     for (let i = 0; i < 6; i++) {
       const seg = new THREE.Mesh(
-        boxGeo(V(gc.dir * (i * 0.44 + 0.44), -0.04, -0.03), V(gc.dir * (i * 0.44), 0.04, 0.03), 0, true),
+        boxGeo(V(i * 0.44, -0.04, -0.03), V(i * 0.44 + 0.44, 0.04, 0.03), 0, true),
         i % 2 === 0 ? gateYellow : gateDark,
       );
       seg.castShadow = true;
-      armGroup.add(seg);
+      armBeam.add(seg);
     }
-    armGroup.rotation.z = gc.angle;
-    g.add(gateBase, armGroup);
+    armBeam.rotation.z = gc.lift;
+    armPivot.add(armBeam);
+    g.add(gateBase, armPivot);
   }
 
   // Red signal mast & matte weathered crossbuck plaque facing road edge cleanly at (-2.45, 0, -3.5)
