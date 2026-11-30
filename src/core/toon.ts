@@ -53,7 +53,18 @@ export type HeldProp =
   | { kind: "umbrella"; col?: string }
   | { kind: "lantern"; col?: string }
   | { kind: "basket"; col?: string }
+  | { kind: "book"; col?: string }
+  | { kind: "skewer" }
   | { kind: "custom"; draw: (p: Pen, hx: number, hy: number, u: number) => void };
+
+/** Canonical relative 2D prop proportions anchored to character head width (`100 * u`). */
+export const CANONICAL_PROP_SCALE = {
+  headWidthU: 100,
+  umbrellaSpanU: 214, // >= 2.1x head width so rain canopies shelter head & shoulders naturally
+  umbrellaShaftLenU: 175,
+  lanternH: 30,
+  bookW: 34,
+} as const;
 
 export const SKINS = [SKIN, "#f5c9a0", "#ecd0b6", "#c99067"];
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -508,9 +519,32 @@ const drawHeldProp = (p: Pen, prop: HeldProp, hx: number, hy: number, u: number)
     p.ell(hx, hy - 16 * u, 8 * u, 2.8 * u, "#3b2316", 1.2 * u);
     p.arc(hx + 10 * u, hy - 6 * u, 5 * u, 6 * u, -90, 90, 2.4 * u);
   } else if (prop.kind === "umbrella") {
+    // Canonical wide dome canopy centered high above head (>= 2.1x head width, never smaller than skull)
     const col = prop.col ?? "#375b78";
-    p.band([[hx, hy + 6 * u], [hx + 6 * u, hy - 68 * u]], "#5c422c", 3.6 * u, 1.4 * u, "round");
-    p.poly([[hx - 54 * u, hy - 64 * u], [hx + 6 * u, hy - 98 * u], [hx + 64 * u, hy - 62 * u]], col, 2.4 * u);
+    const spanHalf = CANONICAL_PROP_SCALE.umbrellaSpanU * 0.5;
+    const shaft = CANONICAL_PROP_SCALE.umbrellaShaftLenU;
+    const tx = hx - 22 * u;
+    const ty = hy - shaft * u;
+    p.band([[hx, hy + 10 * u], [tx, ty - 14 * u]], "#5c422c", 3.6 * u, 1.4 * u, "round");
+    // Curved umbrella canopy arch + scalloped lower panels
+    const domePts: P2[] = [];
+    for (let i = 0; i <= 14; i++) {
+      const f = i / 14;
+      const a = Math.PI - f * Math.PI;
+      domePts.push([tx + Math.cos(a) * spanHalf * u, ty + 28 * u - Math.sin(a) * 52 * u]);
+    }
+    p.poly(domePts, col, 2.6 * u);
+    for (const rx of [-0.45, 0, 0.45]) {
+      p.stroke([[tx, ty - 24 * u], [tx + rx * spanHalf * u, ty + 27 * u]], 1.6 * u, shade(col, 0.65));
+    }
+  } else if (prop.kind === "book") {
+    const col = prop.col ?? "#3d6b58";
+    p.poly(rrect(hx - 14 * u, hy - 16 * u, hx + 18 * u, hy + 10 * u, 2 * u), col, 2.2 * u);
+    p.poly(rrect(hx - 11 * u, hy - 14 * u, hx + 15 * u, hy + 6 * u, 1 * u), "#d8cfb8", 1.2 * u);
+  } else if (prop.kind === "skewer") {
+    p.band([[hx, hy + 6 * u], [hx + 34 * u, hy - 34 * u]], "#785333", 2.6 * u, 1.0 * u, "round");
+    p.dot(hx + 28 * u, hy - 28 * u, 7.5 * u, "#c97a46");
+    p.dot(hx + 34 * u, hy - 34 * u, 5.5 * u, "#d49a52");
   } else if (prop.kind === "lantern") {
     const col = prop.col ?? "#f2bd62";
     p.band([[hx, hy + 4 * u], [hx + 6 * u, hy + 18 * u]], "#3c393e", 2.8 * u, 1.0 * u, "round");

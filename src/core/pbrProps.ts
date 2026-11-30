@@ -511,8 +511,8 @@ export function createPBRSignPost(
     key: `pbr_sp_tx_${key}`,
     color: "#ffffff",
     triplet: signMaps,
-    roughness: 0.82,
-    metalness: 0.04,
+    roughness: 0.9,
+    metalness: 0.02,
     side: THREE.DoubleSide,
   });
 

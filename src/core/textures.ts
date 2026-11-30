@@ -147,7 +147,8 @@ export const signBoardTex = (
   } = {},
 ) => {
   const { w = 512, h = 256, bg = "#f6f0dc", border = "#2b2420", textCol = "#1f1b24", accentBg, accentCol = "#ffffff", fontSize = 54, weathered = false } = opts;
-  const resolvedBg = weathered && (bg.toLowerCase() === "#f6f0dc" || bg.toLowerCase() === "#ffffff") ? "#cbc0a8" : bg;
+  const dullLights = new Set(["#f6f0dc", "#ffffff", "#ebe2cb", "#efe5cf", "#e8dfc8", "#d9cdb6", "#d9cdb5", "#d6cab2", "#cfc2a5", "#c7bca2", "#c7bda4", "#c9bfa6"]);
+  const resolvedBg = weathered && dullLights.has(bg.toLowerCase()) ? "#b0a388" : bg;
   return ctex(key + (weathered ? "_w" : ""), w, h, (g) => {
     g.fillStyle = resolvedBg;
     g.fillRect(0, 0, w, h);

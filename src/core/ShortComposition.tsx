@@ -23,7 +23,7 @@ import {
 import { InkPass, NOINK, noInkFallback } from "./ink";
 import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
-import { PbrProfileId, resolvePbrProfile } from "./qualityProfile";
+import { PbrProfileId, PbrQualityProfile, resolvePbrProfile } from "./qualityProfile";
 import { ShotSpec, V3, evalDof, layersAt, DofStop } from "./camera";
 import { CalloutItem, CalloutOverlay, Subtitles, WordTiming } from "./Subtitles";
 
@@ -100,7 +100,8 @@ const InnerScene: React.FC<{
   toneMapping: ToneMode;
   exposure: number;
   pbrProfile?: PbrProfileId;
-}> = ({ shotId, shots, dofStops, createWorld, renderMode, toneMapping, exposure, pbrProfile }) => {
+  resolveShotProfile?: (shotId: number) => PbrQualityProfile | undefined;
+}> = ({ shotId, shots, dofStops, createWorld, renderMode, toneMapping, exposure, pbrProfile, resolveShotProfile }) => {
   const f = useCurrentFrame();
   const { camera, scene, gl } = useThree();
   const world = useMemo(() => createWorld(), [createWorld]);
@@ -189,12 +190,13 @@ const InnerScene: React.FC<{
 
   const shot = shots.find((s) => s.id === shotId) ?? shots[0];
   if (renderMode === "cinematic_pbr") {
-    const prof = resolvePbrProfile(shot.light, pbrProfile);
+    const prof = resolveShotProfile?.(shotId) ?? resolvePbrProfile(shot.light, pbrProfile);
     const pg = prof.grade;
     const tag = fx.grade as unknown as { _pbrKey?: string };
-    if (tag._pbrKey !== prof.id) {
+    const gradeKey = `${prof.id}:${pg.params.tintS.join(",")}:${pg.params.sat.join(",")}:${pg.params.vig.join(",")}`;
+    if (tag._pbrKey !== gradeKey) {
       fx.grade.set(pg.params);
-      tag._pbrKey = prof.id;
+      tag._pbrKey = gradeKey;
     }
     fx.grade.amount = pg.amount;
     fx.bloom.intensity = prof.post.bloomIntensity;
@@ -217,7 +219,8 @@ const ShotCanvas: React.FC<{
   toneMapping: ToneMode;
   exposure: number;
   pbrProfile?: PbrProfileId;
-}> = ({ shotId, alpha, shots, dofStops, createWorld, renderMode, toneMapping, exposure, pbrProfile }) => (
+  resolveShotProfile?: (shotId: number) => PbrQualityProfile | undefined;
+}> = ({ shotId, alpha, shots, dofStops, createWorld, renderMode, toneMapping, exposure, pbrProfile, resolveShotProfile }) => (
   <AbsoluteFill style={{ opacity: alpha }}>
     <ThreeCanvas
       width={1080}
@@ -240,6 +243,7 @@ const ShotCanvas: React.FC<{
         toneMapping={toneMapping}
         exposure={exposure}
         pbrProfile={pbrProfile}
+        resolveShotProfile={resolveShotProfile}
       />
     </ThreeCanvas>
   </AbsoluteFill>
@@ -254,6 +258,7 @@ export const ShortComposition: React.FC<{
   toneMapping?: ToneMode;
   exposure?: number;
   pbrProfile?: PbrProfileId;
+  resolveShotProfile?: (shotId: number) => PbrQualityProfile | undefined;
   words?: WordTiming[];
   callouts?: CalloutItem[];
   flashAt?: number;
@@ -271,6 +276,7 @@ export const ShortComposition: React.FC<{
   toneMapping = renderMode === "cinematic_pbr" ? "agx" : "neutral",
   exposure = 1.0,
   pbrProfile,
+  resolveShotProfile,
   words,
   callouts,
   flashAt = -1,
@@ -320,6 +326,7 @@ export const ShortComposition: React.FC<{
             toneMapping={toneMapping}
             exposure={exposure}
             pbrProfile={pbrProfile}
+            resolveShotProfile={resolveShotProfile}
           />
         ))}
         {flash > 0 ? <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} /> : null}

@@ -8,7 +8,7 @@ import { Cam, V3, clamp01 } from "./camera";
 import { CARD_K } from "./cardshade";
 import { bakePMREMEnv } from "./assets";
 import { setPBRWetness } from "./pbr";
-import { PbrProfileId, resolvePbrProfile } from "./qualityProfile";
+import { PbrProfileId, PbrQualityProfile, resolvePbrProfile } from "./qualityProfile";
 
 const discTex = () =>
   ctex("sunDisc", 128, 128, (g) => {
@@ -250,6 +250,7 @@ export type PBRLightingOpts = {
   hdriKey?: string;
   hdriTex?: THREE.DataTexture | null;
   profile?: PbrProfileId;
+  profileOverride?: PbrQualityProfile;
   envIntensity?: number;
   sunIntensity?: number;
   hemiIntensity?: number;
@@ -270,7 +271,7 @@ export function applyPBRShotLighting(
   scene: THREE.Scene,
   opts: PBRLightingOpts = {},
 ): THREE.Vector3 {
-  const prof = resolvePbrProfile(light, opts.profile);
+  const prof = opts.profileOverride ?? resolvePbrProfile(light, opts.profile);
   const sunDir = applyShotLighting(rig, shotId, light, camSpec, cam, scene, opts);
   const {
     gl,

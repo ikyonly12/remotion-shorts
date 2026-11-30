@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { NOINK } from "./ink";
 import { V3 } from "./camera";
+import { MoodParticleSpec } from "./sceneBlueprint";
 
 const makeBokehTex = () => {
   const cv = document.createElement("canvas");
@@ -239,4 +240,228 @@ export function createSunShafts(
   }
   parent.add(g);
   return g;
+}
+
+const makeSoftWispTex = () => {
+  const cv = document.createElement("canvas");
+  cv.width = 128;
+  cv.height = 128;
+  const g = cv.getContext("2d")!;
+  const gr = g.createRadialGradient(64, 64, 4, 64, 64, 60);
+  gr.addColorStop(0, "rgba(255,255,255,0.65)");
+  gr.addColorStop(0.45, "rgba(255,255,255,0.26)");
+  gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(cv);
+};
+
+function rndDet(i: number, k: number, seed = 41): number {
+  const v = Math.sin((i + seed) * 127.1 + k * 311.7) * 43758.5453;
+  return v - Math.floor(v);
+}
+
+/**
+ * Driven directly by `MoodRecipe.particles[]` (sunlit_dust, ground_mist, rain_streaks, steam, embers, fireflies).
+ * Zero hard edges, deterministic purely from `t`, with near-camera lens culling (`minCamDist`).
+ */
+export function createMoodAtmosphere(
+  parent: THREE.Object3D,
+  bounds: { x: [number, number]; y: [number, number]; z: [number, number] },
+  particles: MoodParticleSpec[],
+  opts: { minCamDist?: number; steamOrigin?: V3; emberOrigin?: V3 } = {},
+): DustHandle {
+  const { minCamDist = 1.7, steamOrigin, emberOrigin } = opts;
+  const group = new THREE.Group();
+  const updaters: Array<(t: number, camPos?: THREE.Vector3) => void> = [];
+  const minD2 = minCamDist * minCamDist;
+  const wispTex = makeSoftWispTex();
+  const bokehTex = makeBokehTex();
+
+  const cullByDist = (obj: THREE.Object3D, camPos?: THREE.Vector3) => {
+    if (!camPos) {
+      obj.visible = true;
+      return;
+    }
+    const dx = obj.position.x - camPos.x;
+    const dy = obj.position.y - camPos.y;
+    const dz = obj.position.z - camPos.z;
+    obj.visible = dx * dx + dy * dy + dz * dz >= minD2;
+  };
+
+  for (let pIdx = 0; pIdx < particles.length; pIdx++) {
+    const spec = particles[pIdx];
+    const ySpan: [number, number] = [spec.minY ?? bounds.y[0], spec.maxY ?? bounds.y[1]];
+
+    if (spec.kind === "sunlit_dust") {
+      const h = createDustMotes(
+        group,
+        spec.count,
+        { x: bounds.x, y: ySpan, z: bounds.z },
+        { size: spec.size ?? 0.05, opacity: spec.opacity, color: spec.color, seed: 19 + pIdx * 13, minCamDist },
+      );
+      updaters.push(h.update);
+    } else if (spec.kind === "rain_streaks") {
+      const h = createWeatherStreaks(
+        group,
+        spec.count,
+        { x: bounds.x, yMax: ySpan[1], z: bounds.z },
+        { color: spec.color, opacity: spec.opacity, width: spec.size ?? 0.008, length: 0.42, tiltZ: 0.14, minCamDist: Math.max(2.0, minCamDist) },
+      );
+      updaters.push(h.update);
+    } else if (spec.kind === "ground_mist") {
+      const puffs: Array<{ sp: THREE.Sprite; bx: number; by: number; bz: number; spd: number; ph: number }> = [];
+      for (let i = 0; i < spec.count; i++) {
+        const mat = new THREE.SpriteMaterial({
+          map: wispTex,
+          color: spec.color,
+          transparent: true,
+          opacity: spec.opacity * (0.45 + 0.55 * rndDet(i, 1, 71)),
+          depthWrite: false,
+          blending: THREE.NormalBlending,
+        });
+        const sp = new THREE.Sprite(mat);
+        const s = (spec.size ?? 2.6) * (0.75 + 0.65 * rndDet(i, 2, 71));
+        sp.scale.set(s * 1.45, s * 0.55, 1);
+        const bx = bounds.x[0] + (bounds.x[1] - bounds.x[0]) * rndDet(i, 3, 71);
+        const by = ySpan[0] + (ySpan[1] - ySpan[0]) * rndDet(i, 4, 71);
+        const bz = bounds.z[0] + (bounds.z[1] - bounds.z[0]) * rndDet(i, 5, 71);
+        sp.position.set(bx, by, bz);
+        sp.layers.set(NOINK);
+        sp.renderOrder = 2;
+        group.add(sp);
+        puffs.push({ sp, bx, by, bz, spd: spec.speed ?? 0.14, ph: rndDet(i, 6, 71) * Math.PI * 2 });
+      }
+      updaters.push((t, camPos) => {
+        for (const p of puffs) {
+          p.sp.position.set(
+            p.bx + Math.sin(t * p.spd + p.ph) * 0.45,
+            p.by + Math.cos(t * 0.25 + p.ph) * 0.06,
+            p.bz + Math.cos(t * p.spd * 0.7 + p.ph) * 0.25,
+          );
+          cullByDist(p.sp, camPos);
+        }
+      });
+    } else if (spec.kind === "steam") {
+      const org = steamOrigin ?? [
+        (bounds.x[0] + bounds.x[1]) * 0.5,
+        ySpan[0],
+        (bounds.z[0] + bounds.z[1]) * 0.5,
+      ];
+      const wisps: Array<{ sp: THREE.Sprite; ox: number; oz: number; baseSc: number; ph: number; spd: number }> = [];
+      for (let i = 0; i < spec.count; i++) {
+        const mat = new THREE.SpriteMaterial({
+          map: wispTex,
+          color: spec.color,
+          transparent: true,
+          opacity: spec.opacity,
+          depthWrite: false,
+        });
+        const sp = new THREE.Sprite(mat);
+        sp.layers.set(NOINK);
+        sp.renderOrder = 3;
+        group.add(sp);
+        wisps.push({
+          sp,
+          ox: org[0] + (rndDet(i, 1, 93) - 0.5) * 0.45,
+          oz: org[2] + (rndDet(i, 2, 93) - 0.5) * 0.45,
+          baseSc: (spec.size ?? 0.42) * (0.7 + 0.7 * rndDet(i, 3, 93)),
+          ph: rndDet(i, 4, 93),
+          spd: (spec.speed ?? 0.55) * (0.8 + 0.4 * rndDet(i, 5, 93)),
+        });
+      }
+      updaters.push((t, camPos) => {
+        const rise = Math.max(0.5, ySpan[1] - org[1]);
+        for (const w of wisps) {
+          const u = (t * w.spd * 0.45 + w.ph) % 1;
+          const sc = w.baseSc * (0.65 + u * 1.4);
+          w.sp.scale.set(sc, sc, 1);
+          w.sp.position.set(w.ox + Math.sin(u * Math.PI * 2 + w.ph * 6) * 0.14, org[1] + u * rise, w.oz);
+          (w.sp.material as THREE.SpriteMaterial).opacity = spec.opacity * Math.sin(Math.PI * u);
+          cullByDist(w.sp, camPos);
+        }
+      });
+    } else if (spec.kind === "embers") {
+      const org = emberOrigin ?? [
+        (bounds.x[0] + bounds.x[1]) * 0.5,
+        ySpan[0],
+        (bounds.z[0] + bounds.z[1]) * 0.5,
+      ];
+      const sparks: Array<{ sp: THREE.Sprite; ph: number; spd: number; r: number }> = [];
+      for (let i = 0; i < spec.count; i++) {
+        const mat = new THREE.SpriteMaterial({
+          map: bokehTex,
+          color: spec.color,
+          transparent: true,
+          opacity: spec.opacity,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        });
+        const sp = new THREE.Sprite(mat);
+        const sc = (spec.size ?? 0.045) * (0.65 + 0.85 * rndDet(i, 1, 107));
+        sp.scale.set(sc, sc, 1);
+        sp.layers.set(NOINK);
+        sp.renderOrder = 4;
+        group.add(sp);
+        sparks.push({
+          sp,
+          ph: rndDet(i, 2, 107),
+          spd: (spec.speed ?? 0.85) * (0.65 + 0.7 * rndDet(i, 3, 107)),
+          r: 0.15 + 0.45 * rndDet(i, 4, 107),
+        });
+      }
+      updaters.push((t, camPos) => {
+        const rise = Math.max(0.8, ySpan[1] - org[1]);
+        for (const s of sparks) {
+          const u = (t * s.spd * 0.5 + s.ph) % 1;
+          const ang = u * Math.PI * 4 + s.ph * 12;
+          s.sp.position.set(org[0] + Math.cos(ang) * s.r * (0.4 + u), org[1] + u * rise, org[2] + Math.sin(ang) * s.r * (0.4 + u));
+          (s.sp.material as THREE.SpriteMaterial).opacity = spec.opacity * (1 - u * 0.85) * (0.6 + 0.4 * Math.sin(t * 9 + s.ph * 20));
+          cullByDist(s.sp, camPos);
+        }
+      });
+    } else if (spec.kind === "fireflies") {
+      const bugs: Array<{ sp: THREE.Sprite; bx: number; by: number; bz: number; ph: number; spd: number }> = [];
+      for (let i = 0; i < spec.count; i++) {
+        const mat = new THREE.SpriteMaterial({
+          map: bokehTex,
+          color: spec.color,
+          transparent: true,
+          opacity: spec.opacity,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        });
+        const sp = new THREE.Sprite(mat);
+        const sc = (spec.size ?? 0.06) * (0.65 + 0.7 * rndDet(i, 1, 131));
+        sp.scale.set(sc, sc, 1);
+        const bx = bounds.x[0] + (bounds.x[1] - bounds.x[0]) * rndDet(i, 2, 131);
+        const by = ySpan[0] + (ySpan[1] - ySpan[0]) * rndDet(i, 3, 131);
+        const bz = bounds.z[0] + (bounds.z[1] - bounds.z[0]) * rndDet(i, 4, 131);
+        sp.layers.set(NOINK);
+        sp.renderOrder = 4;
+        group.add(sp);
+        bugs.push({ sp, bx, by, bz, ph: rndDet(i, 5, 131) * Math.PI * 2, spd: spec.speed ?? 0.45 });
+      }
+      updaters.push((t, camPos) => {
+        for (const b of bugs) {
+          b.sp.position.set(
+            b.bx + Math.sin(t * b.spd + b.ph) * 0.42,
+            b.by + Math.cos(t * b.spd * 1.3 + b.ph) * 0.28,
+            b.bz + Math.sin(t * b.spd * 0.8 + b.ph * 1.5) * 0.35,
+          );
+          const pulse = Math.max(0.08, Math.pow(0.5 + 0.5 * Math.sin(t * 2.4 + b.ph * 3), 2));
+          (b.sp.material as THREE.SpriteMaterial).opacity = spec.opacity * pulse;
+          cullByDist(b.sp, camPos);
+        }
+      });
+    }
+  }
+
+  parent.add(group);
+  return {
+    group,
+    update: (t: number, camPos?: THREE.Vector3) => {
+      for (const fn of updaters) fn(t, camPos);
+    },
+  };
 }

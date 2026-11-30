@@ -1,236 +1,318 @@
-// Stage 1-5 Permanent Multi-Biome L1 QA Regression Harness ("cinematic_pbr" renderMode):
-// Strictly tests 5 COMPLETELY DIFFERENT worlds/biomes/stories across 10 keyframes (600 frames @ 30fps)
-// to prevent single-location/single-story overfitting:
-//   W1 (f=30, 90):  Highland Riverside Footbridge @ Golden Hour (sun shafts, bamboo rail, riverside homes)
-//   W2 (f=150,210): Lived-In Living Room Interior @ Dusk (sofa, rug, SpotLight window, clock, TV — zero warehouse look)
-//   W3 (f=270,330): Rainy Night Urban Market Lane (shop shutters, market stalls, reactive wet puddle shader, stars)
-//   W4 (f=390,450): Tropical Underwater River/Reef Shallows (ceiling ripples, swaying kelp, boulders, scaled fish, fry)
-//   W5 (f=510,570): Sunny Morning Coastal Timber Pier (harbor water, boats, crates, 2-char dialogue + low reveal)
+// Anti-Overfit Five-World Calibration Harness ("cinematic_pbr" renderMode):
+// Driven cleanly by `CALIBRATION_BREAKDOWN` (LocationBible x MoodRecipe x PropPlacementContract),
+// using 5 completely unseen locations, lighting moods, & camera grammars vs Iter 5:
+//   W1 (f=30, 90):  Botanical Park Trail @ Misty Dawn (elevated bird's-eye crane + OTS plaque + ground_mist)
+//   W2 (f=150,210): Traditional School Classroom @ Rainy Morning (wainscot dado + chalkboard + 6-pane rain window + book CU)
+//   W3 (f=270,330): Railroad Track Crossing @ Stormy Dusk (worm's-eye low steel rails + Dutch 214u umbrella 2-shot)
+//   W4 (f=390,450): Hilltop Woodland Camp Clearing @ Clear Starlit Night (stone fire ring + tent + embers + fireflies)
+//   W5 (f=510,570): Urban Breeze-Block Rooftop Terrace @ Golden Breeze (pierced parapet + water tower + snapped stall + steam)
 import React from "react";
 import * as THREE from "three";
-import { LoadedAssets, preloadAssetPack, repPBR } from "../core/assets";
-import { createDustMotes, createSunShafts, createWeatherStreaks } from "../core/atmosphere";
+import { LoadedAssets, preloadAssetPack } from "../core/assets";
+import { createMoodAtmosphere, createSunShafts } from "../core/atmosphere";
 import {
   DofStop,
   ShotSpec,
   V3,
-  dutchReactionShot,
   establishShot,
-  lowRevealShot,
   resolveCameraOcclusion,
-  twoShotDialogue,
 } from "../core/camera";
 import { setCardLook } from "../core/cardshade";
 import { Actor, Fx, Pool, blinkAt, cardLightAngle, stageScene } from "../core/cast";
 import {
-  addUtilityCableBundle,
+  createCampClearingKit,
+  createClassroomKit,
   createMarketStall,
-  createPBRRoomKit,
-  createShopfrontUnit,
-  createStreetClutterCluster,
-  createStreetDrainageChannel,
-  createTimberBridgeDeck,
-  createUtilityPole,
-  createWoodenBoat,
+  createParkTrailKit,
+  createRailroadCrossingKit,
+  createRooftopTerraceKit,
 } from "../core/dressing";
-import { createOrganicBushCluster, createOrganicTreeCluster, createTropicalFrondCluster } from "../core/foliage";
-import { InstanceSpec, makePBRMat } from "../core/pbr";
-import { createPBRHouse, createPBRSignPost, createPBRWarungCart, scatterPBRGutterWeeds } from "../core/pbrProps";
-import { boxGeo, createBucket, createMotorbike, createWarmLightPool, V } from "../core/props";
+import { createCurvedGrassTuftMesh, createOrganicBushCluster, createOrganicTreeCluster } from "../core/foliage";
+import { InstanceSpec } from "../core/pbr";
+import { createPBRSignPost } from "../core/pbrProps";
+import { createWarmLightPool } from "../core/props";
 import { ShortComposition, StoryWorld } from "../core/ShortComposition";
-import { SKIN_EDITORIAL, Outfit, bodyFront, bodySide } from "../core/toon";
-import { createDetailedAquaticFish, createUnderwaterBiome } from "../core/underwater";
-import { createCausticsMaterial, createGodRays, createSurfaceWater } from "../core/water";
+import { Outfit, SKIN_EDITORIAL, bodyFront, bodySide } from "../core/toon";
 import { applyPBRShotLighting, createSkyRig } from "../core/worldHelpers";
+import {
+  CALIBRATION_AUDIT,
+  CALIBRATION_BEATS,
+  CALIBRATION_BREAKDOWN,
+  ROOF_SIGN_ANCHOR,
+  ROOF_STALL_ANCHOR,
+} from "./calibrationBreakdown";
+
+export { CALIBRATION_BREAKDOWN, CALIBRATION_AUDIT };
 
 export const CALIBRATION_PBR_FRAMES = 600;
 
-const SHOTS: ShotSpec[] = [
-  // World 1: Highland Riverside Footbridge @ Golden Hour (z = -38..+8)
-  { id: 1, a: 0, b: 60, light: "golden", sunAz: 138, sunEl: 19 },
-  { id: 2, a: 60, b: 120, light: "golden", sunAz: 134, sunEl: 20 },
-  // World 2: Lived-In Living Room Interior @ Dusk (z = 19..27.5)
-  { id: 3, a: 120, b: 180, light: "indoor", sunAz: 48, sunEl: 42 },
-  { id: 4, a: 180, b: 240, light: "indoor", sunAz: 52, sunEl: 40 },
-  // World 3: Rainy Night Urban Market Lane (z = 70..108)
-  { id: 5, a: 240, b: 300, light: "moody", sunAz: 112, sunEl: 34 },
-  { id: 6, a: 300, b: 360, light: "moody", sunAz: 118, sunEl: 32 },
-  // World 4: Tropical Underwater River/Reef Shallows (z = 36..49, y = -6..0)
-  { id: 7, a: 360, b: 420, light: "underwater", sunAz: 24, sunEl: 72 },
-  { id: 8, a: 420, b: 480, light: "underwater", sunAz: 28, sunEl: 70 },
-  // World 5: Sunny Morning Coastal Timber Pier (z = 130..168)
-  { id: 9, a: 480, b: 540, light: "day", sunAz: 130, sunEl: 48 },
-  { id: 10, a: 540, b: 600, light: "day", sunAz: 126, sunEl: 54 },
-];
+const SHOTS: ShotSpec[] = CALIBRATION_BEATS.map((b, i) => ({
+  id: b.id,
+  a: i * 60,
+  b: (i + 1) * 60,
+  light: CALIBRATION_AUDIT.synthesizedMoods[b.id].lightKey,
+  sunAz: [128, 124, 52, 54, 114, 118, 22, 24, 136, 132][i],
+  sunEl: [12, 13, 28, 28, 10, 11, 22, 22, 18, 19][i],
+}));
 
 const DOF_STOPS: DofStop[] = [
-  { f: 0, cInf: 3.8, focus: () => [0.0, 1.15, -6.5] },
-  { f: 60, cInf: 4.8, focus: () => [-0.4, 1.15, -5.8] },
-  { f: 120, cInf: 4.5, focus: () => [0.0, 1.05, 22.0] },
-  { f: 180, cInf: 5.8, focus: () => [-0.35, 1.25, 21.8] },
-  { f: 240, cInf: 4.0, focus: () => [0.0, 1.15, 86.0] },
-  { f: 300, cInf: 5.4, focus: () => [-1.05, 1.25, 89.2] },
-  { f: 360, cInf: 4.0, focus: () => [0.2, -4.6, 41.2] },
-  { f: 420, cInf: 4.8, focus: () => [0.35, -4.58, 41.2] },
-  { f: 480, cInf: 5.2, focus: () => [0.05, 1.2, 148.5] },
-  { f: 540, cInf: 4.2, focus: () => [-0.75, 1.18, 148.5] },
+  { f: 0, cInf: 3.6, focus: () => [0.0, 1.0, -5.0] },
+  { f: 60, cInf: 4.8, focus: () => [-0.15, 1.22, -7.0] },
+  { f: 120, cInf: 4.0, focus: () => [0.0, 1.35, 24.5] },
+  { f: 180, cInf: 6.2, focus: () => [1.42, 1.3, 25.45] },
+  { f: 240, cInf: 3.8, focus: () => [0.0, 1.28, 84.5] },
+  { f: 300, cInf: 4.6, focus: () => [-0.95, 1.28, 85.2] },
+  { f: 360, cInf: 3.8, focus: () => [0.1, 1.15, 48.2] },
+  { f: 420, cInf: 5.4, focus: () => [1.18, 1.12, 47.25] },
+  { f: 480, cInf: 4.6, focus: () => [-0.35, 1.22, 128.9] },
+  { f: 540, cInf: 3.8, focus: () => [-0.8, 1.1, 127.5] },
 ];
 
 const TEST_WORDS = [
-  { word: "Senja", s: 0.2, e: 0.9 },
-  { word: "hangat", s: 0.9, e: 1.5 },
-  { word: "jembatan", s: 1.5, e: 1.9 },
-  { word: "Sungai", s: 2.2, e: 2.9 },
-  { word: "mengalir", s: 2.9, e: 3.4 },
-  { word: "tenang", s: 3.4, e: 3.9 },
-  { word: "Ruang", s: 4.2, e: 4.9 },
-  { word: "keluarga", s: 4.9, e: 5.4 },
-  { word: "nyaman", s: 5.4, e: 5.9 },
-  { word: "Teh", s: 6.2, e: 6.9 },
-  { word: "sore", s: 6.9, e: 7.4 },
-  { word: "hangat", s: 7.4, e: 7.9 },
-  { word: "Pasar", s: 8.2, e: 8.9 },
-  { word: "malam", s: 8.9, e: 9.4 },
-  { word: "basah", s: 9.4, e: 9.9 },
-  { word: "Payung", s: 10.2, e: 10.9 },
-  { word: "di", s: 10.9, e: 11.2 },
-  { word: "hujan", s: 11.2, e: 11.8 },
-  { word: "Dasar", s: 12.2, e: 12.9 },
-  { word: "perairan", s: 12.9, e: 13.4 },
-  { word: "bening", s: 13.4, e: 13.9 },
-  { word: "Sisik", s: 14.2, e: 14.9 },
-  { word: "ikan", s: 14.9, e: 15.4 },
-  { word: "sungai", s: 15.4, e: 15.9 },
-  { word: "Pagi", s: 16.2, e: 16.9 },
-  { word: "dermaga", s: 16.9, e: 17.4 },
-  { word: "ramai", s: 17.4, e: 17.9 },
-  { word: "Perahu", s: 18.2, e: 18.9 },
-  { word: "nelayan", s: 18.9, e: 19.4 },
-  { word: "bersandar", s: 19.4, e: 19.9 },
+  { word: "Kabut", s: 0.2, e: 0.9 },
+  { word: "pagi", s: 0.9, e: 1.4 },
+  { word: "taman", s: 1.4, e: 1.9 },
+  { word: "Langkah", s: 2.2, e: 2.8 },
+  { word: "hangat", s: 2.8, e: 3.3 },
+  { word: "menyapa", s: 3.3, e: 3.9 },
+  { word: "Di", s: 4.2, e: 4.7 },
+  { word: "balik", s: 4.7, e: 5.2 },
+  { word: "jendela", s: 5.2, e: 5.9 },
+  { word: "Catatan", s: 6.2, e: 6.8 },
+  { word: "ruang", s: 6.8, e: 7.3 },
+  { word: "kelas", s: 7.3, e: 7.9 },
+  { word: "Rel", s: 8.2, e: 8.7 },
+  { word: "basah", s: 8.7, e: 9.3 },
+  { word: "senja", s: 9.3, e: 9.9 },
+  { word: "Payung", s: 10.2, e: 10.8 },
+  { word: "di", s: 10.8, e: 11.2 },
+  { word: "persimpangan", s: 11.2, e: 11.9 },
+  { word: "Api", s: 12.2, e: 12.8 },
+  { word: "unggun", s: 12.8, e: 13.4 },
+  { word: "hutan", s: 13.4, e: 13.9 },
+  { word: "Bintang", s: 14.2, e: 14.8 },
+  { word: "menyinari", s: 14.8, e: 15.4 },
+  { word: "kemah", s: 15.4, e: 15.9 },
+  { word: "Angin", s: 16.2, e: 16.8 },
+  { word: "senja", s: 16.8, e: 17.4 },
+  { word: "atap", s: 17.4, e: 17.9 },
+  { word: "Menara", s: 18.2, e: 18.8 },
+  { word: "air", s: 18.8, e: 19.3 },
+  { word: "kota", s: 19.3, e: 19.9 },
 ];
 
-// Clean editorial outfits without flat solid white sticker aprons
-const CHAR_IBU_DESA: Outfit = {
-  jacket: "#3b6e60",
-  collar: "#e3d6bd",
-  pants: "#3a383c",
-  boots: "#262324",
-  skin: SKIN_EDITORIAL,
-  hair: "#242124",
-  hairStyle: "bun",
-  hat: "hair",
-  pattern: "dots",
-  patternCol: "rgba(255,244,218,0.28)",
-};
-
-const CHAR_PAK_TOKO: Outfit = {
-  jacket: "#9c7c48",
-  collar: "#ebe2ce",
-  pants: "#353338",
-  boots: "#242122",
-  skin: SKIN_EDITORIAL,
-  hair: "#272429",
-  hat: "peci",
-  hatCol: "#232127",
-  moustache: "#2b262a",
-  stubble: true,
-  pattern: "parang",
-  patternCol: "rgba(65,42,18,0.28)",
-};
-
-const CHAR_NELAYAN: Outfit = {
-  jacket: "#9a5640",
-  collar: "#e4d8c0",
-  pants: "#344454",
+// Cast designed specifically for the 5 unseen stories (zero overlap w/ Iter 5 outfits)
+const CHAR_RUNNER: Outfit = {
+  jacket: "#48735b",
+  collar: "#e3dfd1",
+  pants: "#2d3338",
   boots: "#242426",
   skin: SKIN_EDITORIAL,
-  hair: "#252226",
+  hair: "#242124",
   hat: "cap",
-  hatCol: "#3d5e72",
-  stubble: true,
+  hatCol: "#c9853b",
   pattern: "stripes",
-  patternCol: "rgba(255,246,225,0.22)",
+  patternCol: "rgba(255,248,225,0.22)",
 };
 
-const CHAR_PEDAGANG: Outfit = {
-  jacket: "#5b6f8c",
-  pants: "#383842",
-  boots: "#242329",
+const CHAR_BOTANIST: Outfit = {
+  jacket: "#8f754d",
+  collar: "#e8e2d0",
+  pants: "#3a3833",
+  boots: "#29231f",
   skin: SKIN_EDITORIAL,
-  hair: "#262328",
+  hair: "#2a2326",
+  hairStyle: "bun",
+  hat: "hair",
+  glasses: "round",
+  pattern: "plaid",
+  patternCol: "rgba(38,28,18,0.24)",
+};
+
+const CHAR_TEACHER: Outfit = {
+  jacket: "#5b6a82",
+  collar: "#e6dfd1",
+  pants: "#2f333a",
+  boots: "#222326",
+  skin: SKIN_EDITORIAL,
+  hair: "#363338",
+  glasses: "rect",
+  moustache: "#3b383d",
+  hat: "hair",
+  hairStyle: "sidepart",
+};
+
+const CHAR_STUDENT: Outfit = {
+  jacket: "#445c7d",
+  collar: "#ebe4d6",
+  pants: "#323a4a",
+  boots: "#222429",
+  skin: SKIN_EDITORIAL,
+  hair: "#232126",
   hairStyle: "bob",
   hat: "headband",
   hatCol: "#b55240",
-  apron: "#b88f64",
+  pattern: "dots",
+  patternCol: "rgba(255,248,235,0.20)",
+};
+
+const CHAR_GUARD: Outfit = {
+  jacket: "#b5882c",
+  collar: "#2f343d",
+  pants: "#2d323b",
+  boots: "#1f2124",
+  skin: SKIN_EDITORIAL,
+  hair: "#282429",
+  hat: "cap",
+  hatCol: "#26334a",
+  moustache: "#292528",
+  stubble: true,
+};
+
+const CHAR_COMMUTER: Outfit = {
+  jacket: "#584a69",
+  collar: "#e6ddd2",
+  pants: "#32323a",
+  boots: "#232226",
+  skin: SKIN_EDITORIAL,
+  hair: "#262328",
+  hairStyle: "wavy",
+  hat: "hair",
+  glasses: "round",
+};
+
+const CHAR_CAMPER: Outfit = {
+  jacket: "#9c4d38",
+  collar: "#e8dac6",
+  pants: "#383b32",
+  boots: "#2b241d",
+  skin: SKIN_EDITORIAL,
+  hair: "#252224",
+  hat: "cap",
+  hatCol: "#485e42",
   pattern: "plaid",
-  patternCol: "rgba(24,34,48,0.28)",
+  patternCol: "rgba(28,22,18,0.28)",
+};
+
+const CHAR_BARISTA: Outfit = {
+  jacket: "#423a35",
+  apron: "#b89668",
+  collar: "#e8dfd1",
+  pants: "#2e2d32",
+  boots: "#212022",
+  skin: SKIN_EDITORIAL,
+  hair: "#272426",
+  hairStyle: "bun",
+  hat: "hair",
+};
+
+const CHAR_FRIEND: Outfit = {
+  jacket: "#4b7285",
+  collar: "#eae1d2",
+  pants: "#353942",
+  boots: "#242529",
+  skin: SKIN_EDITORIAL,
+  hair: "#262328",
+  hairStyle: "sidepart",
+  hat: "hair",
 };
 
 function camForShot(shotId: number, f: number): { pos: V3; look: V3; fov: number; roll: number } {
   const u = (f % 60) / 60;
   const t = f / 30;
+  const beat = CALIBRATION_BEATS.find((b) => b.id === shotId) ?? CALIBRATION_BEATS[0];
+  const base = beat.camera;
   switch (shotId) {
     case 1:
-      // W1A: Highland Footbridge Establish (low bridge planks -> bamboo rail -> village houses -> sunlit shafts)
-      return establishShot({ origin: [0.85, 0.72, 1.2], look: [-0.25, 1.38, -11.5], progress: u, pushDistance: 0.75, fov: 66, swayT: t });
+      // W1A: Bird's-eye elevated crane glide looking down foggy dawn park trail
+      return establishShot({
+        origin: [base.pos[0], base.pos[1], base.pos[2]],
+        look: base.look,
+        progress: u,
+        pushDistance: 0.72,
+        fov: base.fov,
+        swayT: t,
+      });
     case 2:
-      // W1B: Footbridge dialogue framing both speakers comfortably + entire JEMBATAN KALI sign unobstructed
+      // W1B: Bench side OTS dialogue past park plaque
       return {
-        pos: [-1.45, 1.32, -1.55 - u * 0.25],
-        look: [0.15, 1.22, -7.2],
-        fov: 48,
+        pos: [base.pos[0], base.pos[1], base.pos[2] - u * 0.25],
+        look: base.look,
+        fov: base.fov,
         roll: 0,
       };
     case 3:
-      // W2A: Cozy Home Living Room Wide (sofa + rug + table + SpotLight window + clock + TV)
+      // W2A: Corner diagonal classroom window wide
       return {
-        pos: [1.55, 1.44, 26.2 - u * 0.25],
-        look: [-0.65, 1.05, 21.4],
-        fov: 56,
+        pos: [base.pos[0] + u * 0.14, base.pos[1], base.pos[2] - u * 0.2],
+        look: base.look,
+        fov: base.fov,
         roll: 0,
       };
     case 4:
-      // W2B: Warm Living Room Shallow-DOF CU reaction
+      // W2B: Shallow-DOF CU on student holding canonical book
       return {
-        pos: [0.6, 1.34, 24.1 - u * 0.16],
-        look: [-0.35, 1.28, 22.0],
-        fov: 40,
+        pos: [base.pos[0], base.pos[1], base.pos[2] - u * 0.16],
+        look: base.look,
+        fov: base.fov,
         roll: 0,
       };
     case 5:
-      // W3A: Rainy Night Market Lane (wet specular puddles, stalls, rolling shutters, stars)
-      return establishShot({ origin: [0.72, 0.76, 98.2], look: [-0.35, 1.38, 82.0], progress: u, pushDistance: 0.65, fov: 60, swayT: t });
+      // W3A: Worm's-eye low trackside shot looking up toward crossing boom & crossbuck
+      return establishShot({
+        origin: [base.pos[0], base.pos[1], base.pos[2]],
+        look: base.look,
+        progress: u,
+        pushDistance: 0.65,
+        fov: base.fov,
+        swayT: t,
+      });
     case 6:
-      // W3B: Rainy Night Dutch CU w/ lantern & umbrella
-      return dutchReactionShot({ subjectHead: [-0.9, 1.26, 89.2], sideOffset: 0.7, dist: 2.5 - u * 0.18, fov: 44, rollDeg: 4.5, t });
-    case 7:
-      // W4A: Underwater River/Reef Wide (rippling ceiling, kelp fronds, boulders, fry school, hero fish)
+      // W3B: Diagonal storm 2-shot w/ commuter under wide 214u umbrella & crossing guard
       return {
-        pos: [-0.55 + u * 0.28, -4.15, 46.8 - u * 0.4],
-        look: [0.25, -4.4, 40.2],
-        fov: 62,
+        pos: [base.pos[0], base.pos[1], base.pos[2] - u * 0.22],
+        look: base.look,
+        fov: base.fov,
+        roll: 0.078,
+      };
+    case 7:
+      // W4A: Starlit clearing wide across warm campfire & canvas tent
+      return {
+        pos: [base.pos[0] - u * 0.18, base.pos[1], base.pos[2] - u * 0.35],
+        look: base.look,
+        fov: base.fov,
         roll: 0,
       };
     case 8:
-      // W4B: Underwater Balanced Macro Tracking (clean rocky reef + fry + scaled fish, no lens-blocking blade)
+      // W4B: Intimate low fireside close-up past embers
       return {
-        pos: [-1.45 + u * 0.22, -4.42, 43.65 - u * 0.18],
-        look: [0.28, -4.58, 41.2],
-        fov: 48,
+        pos: [base.pos[0] + u * 0.12, base.pos[1], base.pos[2] - u * 0.18],
+        look: base.look,
+        fov: base.fov,
         roll: 0,
       };
     case 9:
-      // W5A: Coastal Timber Pier 2-Character Dialogue + harbor boats & pier sign clearly visible
-      return twoShotDialogue({ leftChar: [-0.68, 0.04, 148.6], rightChar: [0.68, 0.04, 148.5], fov: 46, minDist: 3.4, heightOffset: 1.18, t });
+      // W5A: Breeze-block rooftop OTS two-shot w/ snapped coffee stall
+      return {
+        pos: [base.pos[0], base.pos[1], base.pos[2] - u * 0.22],
+        look: base.look,
+        fov: base.fov,
+        roll: 0,
+      };
+    case 10:
     default:
-      // W5B: Dramatic Low-Angle Pier & Harbor Reveal framing moored boat, harbor water, stall, and sky
-      return lowRevealShot({ subject: [-0.65, 0.04, 148.2], camOffset: [1.55, 0, 3.0], height: 0.44, fov: 70, rollDeg: -3.5, progress: u });
+      // W5B: High corner rooftop reveal showing golden city skyline & snapped stall
+      return {
+        pos: [base.pos[0] - u * 0.2, base.pos[1], base.pos[2] - u * 0.28],
+        look: base.look,
+        fov: base.fov,
+        roll: 0,
+      };
   }
 }
 
 let cachedAssets: LoadedAssets | null = null;
-
-async function loadAllCalibrationAssets(): Promise<LoadedAssets> {
+export async function loadAllCalibrationAssets(): Promise<LoadedAssets> {
   if (cachedAssets) return cachedAssets;
   cachedAssets = await preloadAssetPack({
     hdris: {
@@ -244,6 +326,9 @@ async function loadAllCalibrationAssets(): Promise<LoadedAssets> {
 }
 
 function createCalibrationWorld(): StoryWorld {
+  if (!CALIBRATION_AUDIT.valid) {
+    throw new Error(`Calibration StoryBreakdown audit failed:\n${CALIBRATION_AUDIT.violations.join("\n")}`);
+  }
   const assets = cachedAssets!;
   setCardLook("editorial");
 
@@ -252,291 +337,160 @@ function createCalibrationWorld(): StoryWorld {
   const poleBlockers: THREE.Object3D[] = [];
 
   // ============================================================================
-  // WORLD 1: Highland Riverside Timber Footbridge & Hillside Village (z = -38..+8)
+  // WORLD A (Shots 1-2): Botanical Forest Park Trail @ Misty Dawn (z = -25..+8)
   // ============================================================================
   const w1Group = new THREE.Group();
-  const bankMat = makePBRMat({
-    key: "w1_bank",
-    color: "#807a5e",
-    triplet: repPBR(assets.pbr.chipped_concrete, 2.4, 14),
-    roughness: 0.94,
-    worldDirt: { bottomY: -0.6, topY: 0.65, color: "#3d5426", strength: 0.58, variation: 0.42 },
+  w1Group.add(createParkTrailKit({ key: "w1_pk", assets }));
+  const parkSignLoc = CALIBRATION_BREAKDOWN.locations[0].heroProps[0];
+  const w1Sign = createPBRSignPost("w1_psign", ["TAMAN BOTANI", "JALUR HULU"], {
+    w: 1.25,
+    h: 0.62,
+    postH: 1.05,
+    accentBg: "#395c48",
+    bg: "#b0a388",
   });
-  const embankmentL = new THREE.Mesh(boxGeo(V(-5.2, -0.45, -38), V(-1.6, 0.08, 10), 2, false), bankMat);
-  const embankmentR = new THREE.Mesh(boxGeo(V(1.6, -0.45, -38), V(5.2, 0.08, 10), 2, false), bankMat);
-  embankmentL.receiveShadow = embankmentR.receiveShadow = true;
-  w1Group.add(embankmentL, embankmentR);
+  w1Sign.position.set(parkSignLoc.x, parkSignLoc.y ?? 0, parkSignLoc.z);
+  w1Sign.rotation.y = -0.22;
+  w1Group.add(w1Sign);
 
-  const w1Water = createSurfaceWater(3.4, 48, -0.25, { transparent: true, opacity: 0.88 });
-  w1Water.mesh.position.set(0, -0.25, -14);
-  const bridge = createTimberBridgeDeck({ key: "w1_br", assets, length: 44, width: 2.55 });
-  bridge.position.set(0, 0, -14);
-  w1Group.add(w1Water.mesh, bridge);
-  w1Group.add(createStreetDrainageChannel({ key: "w1_dr", assets, xCenter: 2.35, width: 0.6, zStart: -36, zEnd: 6, bridgeZs: [-20, -10, -4] }));
-
-  // Diverse hillside village stilt/plaster houses along banks
-  const w1Houses = [
-    { x: -4.4, ry: Math.PI / 2, z: -31, wall: "#cfc2a8", shut: "#3c5e4b", brick: false, roof: "#a85e44" },
-    { x: -4.5, ry: Math.PI / 2, z: -21, wall: "#c29980", shut: "#38526e", brick: true, roof: "#8d5846" },
-    { x: -4.3, ry: Math.PI / 2, z: -10, wall: "#d4cbb4", shut: "#7e4036", brick: false, roof: "#a46448" },
-    { x: 4.5, ry: -Math.PI / 2, z: -29, wall: "#c7beb0", shut: "#37604d", brick: false, roof: "#9c6248" },
-    { x: 4.6, ry: -Math.PI / 2, z: -18, wall: "#be947b", shut: "#3a566b", brick: true, roof: "#8e5442" },
-    { x: 4.4, ry: -Math.PI / 2, z: -7, wall: "#d2c6b0", shut: "#3c5e4b", brick: false, roof: "#a8674c" },
-  ];
-  w1Houses.forEach((sp, i) => {
-    const h = createPBRHouse({
-      key: `w1_h_${i}`,
-      assets,
-      w: 5.4,
-      h: 4.2,
-      d: 4.4,
-      wallCol: sp.wall,
-      shutterCol: sp.shut,
-      roofCol: sp.roof,
-      brick: sp.brick,
-      withBirdcage: i % 2 === 0,
-      withAcUnit: false,
-    });
-    h.position.set(sp.x, 0.08, sp.z);
-    h.rotation.y = sp.ry;
-    w1Group.add(h);
-  });
-  for (const bx of [-3.6, 2.2]) {
-    const endH = createPBRHouse({ key: `w1_end_${bx}`, assets, w: 6.0, h: 4.6, withVeranda: false, withTileFence: false });
-    endH.position.set(bx, 0, -37);
-    w1Group.add(endH);
-  }
-
-  // Lush organic branching trees, tropical banana frond clumps, and riverbank grass tufts
   const w1Trees: InstanceSpec[] = [
-    { pos: [-2.8, 0.08, -32], scale: 1.55, rotY: 0.4, tint: "#bfd496" },
-    { pos: [3.0, 0.08, -30], scale: 1.6, rotY: 1.8, tint: "#adc484" },
-    { pos: [-2.6, 0.08, -14.5], scale: 1.4, rotY: 2.3, tint: "#a9c480" },
-    { pos: [2.8, 0.08, -15.0], scale: 1.45, rotY: 0.9, tint: "#b8cf90" },
-    { pos: [-2.8, 0.08, -4.5], scale: 1.35, rotY: 1.1, tint: "#b4cc8a" },
+    { pos: [-4.6, 0, -3.5], scale: 1.22, rotY: 0.4, tint: "#6f964e" },
+    { pos: [4.8, 0, -4.0], scale: 1.15, rotY: 1.6, tint: "#85a358" },
+    { pos: [-5.2, 0, -10.5], scale: 1.28, rotY: 2.3, tint: "#638c45" },
+    { pos: [5.0, 0, -11.5], scale: 1.18, rotY: 0.9, tint: "#7a9e52" },
+    { pos: [-5.6, 0, -17.0], scale: 1.32, rotY: 1.2, tint: "#5a823f" },
+    { pos: [4.8, 0, -19.0], scale: 1.25, rotY: 2.7, tint: "#88a85c" },
   ];
-  w1Group.add(createOrganicTreeCluster(w1Trees, { radiusX: 1.25, radiusY: 1.0, baseY: 2.75, cards: 28 }));
-  w1Group.add(
-    createTropicalFrondCluster([
-      { pos: [-2.0, 0.08, -6.2], scale: 1.05, rotY: 0.4, tint: "#628b3c" },
-      { pos: [2.1, 0.08, -8.5], scale: 1.15, rotY: 2.0, tint: "#578034" },
-      { pos: [-2.2, 0.08, -19.0], scale: 1.25, rotY: 1.1, tint: "#699142" },
-      { pos: [2.0, 0.08, -22.5], scale: 1.1, rotY: 2.7, tint: "#5d853a" },
-    ]),
-  );
-  w1Group.add(
-    createOrganicBushCluster([
-      { pos: [-1.95, 0.08, -3.2], scale: 0.85, rotY: 0.8, tint: "#93ae6d" },
-      { pos: [1.9, 0.08, -11.5], scale: 0.95, rotY: 1.6, tint: "#87a463" },
-    ]),
-  );
-  w1Group.add(scatterPBRGutterWeeds(assets, -30, 5, [-1.62, 1.62, 2.05]));
-
-  // Utility poles + cables + warm feathered sunlight shafts over valley corridor
-  for (const [px, pz, arm] of [
-    [-2.1, -18, 1],
-    [2.1, -8.5, -1],
-  ] as const) {
-    const pole = createUtilityPole({ key: `w1_p_${pz}`, assets, armDir: arm, withLamp: true });
-    pole.group.position.set(px, 0, pz);
-    w1Group.add(pole.group);
-    poleBlockers.push(pole.group);
-  }
-  addUtilityCableBundle(w1Group, [-2.1, 5.4, -18], [2.1, 5.4, -8.5], { strands: 3, sag: 0.65, coiled: true });
-  addUtilityCableBundle(w1Group, [-3.4, 5.1, -26], [3.5, 5.0, -21], { strands: 2, sag: 0.45, coiled: false });
-  createSunShafts(
-    w1Group,
-    [
-      { pos: [-0.8, 3.6, -12.5], width: 2.8, height: 7.2, tiltZ: -0.44, rotY: 0.15 },
-      { pos: [0.6, 3.8, -19.5], width: 3.2, height: 7.5, tiltZ: -0.42, rotY: -0.1 },
-    ],
-    { color: "#ffdfa4", opacity: 0.16 },
-  );
-
-  // Lit weathered PBR bridge signboard & riverbank props
-  const w1Sign = createPBRSignPost("w1_br_sign", ["JEMBATAN KALI", "HATI-HATI LICIN"], {
-    w: 1.35,
-    h: 0.72,
-    bg: "#c7bca2",
-    accentBg: "#2e5945",
-    fontSize: 48,
-  });
-  w1Sign.position.set(1.52, 0.04, -8.8);
-  w1Sign.rotation.y = -0.32;
-  const w1Warung = createPBRWarungCart({ key: "w1_war", assets, title: "KOPI TUBRUK", subtitle: "TEH HANGAT • PISANG" });
-  w1Warung.position.set(-2.35, 0.08, -11.4);
-  w1Warung.rotation.y = Math.PI / 2;
-  const w1Clutter = createStreetClutterCluster("w1_cl", assets);
-  w1Clutter.position.set(-1.12, 0.04, -1.6);
-  const w1Motor = createMotorbike({ bodyCol: "#8f3b38", scale: 0.96 });
-  w1Motor.position.set(-1.85, 0.08, -14.2);
-  w1Motor.rotation.y = -0.4;
-  w1Group.add(w1Sign, w1Warung, w1Clutter, w1Motor);
-  poleBlockers.push(w1Clutter, w1Warung, w1Motor);
+  const w1TreeMesh = createOrganicTreeCluster(w1Trees);
+  const w1Bushes = createOrganicBushCluster([
+    { pos: [-2.6, 0, -4.2], scale: 1.05, rotY: 0.5, tint: "#5b7d45" },
+    { pos: [2.75, 0, -6.4], scale: 0.95, rotY: 1.9, tint: "#688c4e" },
+    { pos: [-2.5, 0, -12.4], scale: 1.12, rotY: 2.6, tint: "#53753d" },
+    { pos: [2.95, 0, -16.8], scale: 1.15, rotY: 0.8, tint: "#658a4c" },
+  ]);
+  const w1Shafts = createSunShafts(w1Group, [
+    { pos: [-0.8, 2.8, -8.5], width: 2.8, height: 6.2, tiltZ: -0.38 },
+    { pos: [1.4, 2.6, -15.0], width: 3.0, height: 6.4, tiltZ: -0.35 },
+  ], { color: "#ffdca8", opacity: 0.14 });
+  const w1Atmo = createMoodAtmosphere(w1Group, { x: [-4.5, 4.5], y: [0.1, 3.4], z: [-19, 3] }, CALIBRATION_AUDIT.synthesizedMoods[1].particles);
+  w1Group.add(w1TreeMesh, w1Bushes, w1Shafts);
+  poleBlockers.push(w1TreeMesh, w1Bushes, w1Sign);
   root.add(w1Group);
 
   // ============================================================================
-  // WORLD 2: Cozy Lived-In Living Room Interior (z = 19..27.5)
+  // WORLD B (Shots 3-4): Traditional School Classroom @ Rainy Morning (z = 22..30)
   // ============================================================================
-  const indoorGroup = new THREE.Group();
-  indoorGroup.add(
-    createPBRRoomKit({
-      key: "cal_room",
-      assets,
-      wallCol: "#dfd4c0",
-      wainscotCol: "#4f685a",
-      paintingTitle: ["SENJA DESA", "INDONESIA"],
-      tvHeadline: "WARTA MALAM",
-      tvTicker: "HARGA CABAI DAN BERAS STABIL PEKAN INI",
-      tvTheme: "news",
-      zOffset: 19,
-    }),
+  const w2Group = new THREE.Group();
+  const { group: classroomMesh } = createClassroomKit({
+    key: "w2_cls",
+    assets,
+    boardHeader: "HUKUM CAHAYA",
+    boardLines: ["1. Sinar Datang", "2. Sudut Bias", "3. Pelangi Prisma"],
+    deskRows: 2,
+    exteriorSkyCol: "#6d88a3",
+  });
+  classroomMesh.position.set(0, 0, 26);
+  // Subtle diffused warm ceiling bounce so chalkboard & desks stay readable without rectangular wall glare
+  const classCeilingFill = new THREE.PointLight("#f2e4cb", 4.2, 10.0, 1.5);
+  classCeilingFill.position.set(-0.2, 3.1, 25.0);
+  const w2RainAtmo = createMoodAtmosphere(
+    w2Group,
+    { x: [3.2, 5.2], y: [0.4, 4.5], z: [22.8, 29.0] },
+    CALIBRATION_AUDIT.synthesizedMoods[3].particles,
+    { minCamDist: 1.5 },
   );
-  root.add(indoorGroup);
+  w2Group.add(classroomMesh, classCeilingFill);
+  root.add(w2Group);
 
   // ============================================================================
-  // WORLD 3: Rainy Night Urban Market Lane (z = 70..108)
+  // WORLD C (Shots 5-6): Railroad Track Crossing @ Stormy Dusk (centered at z = 88)
   // ============================================================================
   const w3Group = new THREE.Group();
-  const w3RoadMat = makePBRMat({
-    key: "w3_road",
-    color: "#80848c",
-    triplet: repPBR(assets.pbr.asphalt_02, 1.8, 12),
-    roughness: 0.72,
-    normalScale: 1.3,
-    worldDirt: { bottomY: -0.05, topY: 0.15, color: "#2d353e", strength: 0.4, variation: 0.55, wetness: 1.0 },
-  });
-  const w3WalkMat = makePBRMat({
-    key: "w3_walk",
-    color: "#9a9690",
-    triplet: repPBR(assets.pbr.chipped_concrete, 2.0, 12),
-    roughness: 0.75,
-    worldDirt: { bottomY: -0.05, topY: 0.18, color: "#32383a", strength: 0.45, variation: 0.45, wetness: 1.0 },
-  });
-  const w3Road = new THREE.Mesh(boxGeo(V(-2.4, -0.08, 70), V(2.4, 0.0, 108), 2, false), w3RoadMat);
-  const w3WalkL = new THREE.Mesh(boxGeo(V(-5.0, -0.04, 70), V(-2.4, 0.08, 108), 2, false), w3WalkMat);
-  const w3WalkR = new THREE.Mesh(boxGeo(V(2.4, -0.04, 70), V(5.0, 0.08, 108), 2, false), w3WalkMat);
-  w3Road.receiveShadow = w3WalkL.receiveShadow = w3WalkR.receiveShadow = true;
-  w3Group.add(w3Road, w3WalkL, w3WalkR);
-
-  const w3ShopTitles = ["TOKO BERKAH", "APOTEK SEHAT", "WARUNG NASI", "ELECTRONIK", "KOPITIAM", "BAHAN KUE"];
-  for (let i = 0; i < 4; i++) {
-    const sz = 75 + i * 7.2;
-    const sL = createShopfrontUnit({ key: `w3_sL_${i}`, assets, wallCol: "#c5bdb0", shutterCol: i % 2 === 0 ? "#4e5e6e" : "#5a6658", signTitle: w3ShopTitles[i] });
-    sL.position.set(-4.3, 0.08, sz);
-    sL.rotation.y = Math.PI / 2;
-    const sR = createShopfrontUnit({ key: `w3_sR_${i}`, assets, wallCol: "#bdb4a6", shutterCol: i % 2 === 0 ? "#5a6572" : "#6b544c", signTitle: w3ShopTitles[(i + 2) % w3ShopTitles.length] });
-    sR.position.set(4.3, 0.08, sz);
-    sR.rotation.y = -Math.PI / 2;
-    w3Group.add(sL, sR);
-  }
-  const w3StallA = createMarketStall({ key: "w3_stA", assets, canopyCol: "#a84434", title: "PASAR MALAM" });
-  w3StallA.position.set(-1.95, 0.08, 86.2);
-  w3StallA.rotation.y = Math.PI / 2;
-  const w3StallB = createMarketStall({ key: "w3_stB", assets, canopyCol: "#346078", title: "BUAH SEGAR" });
-  w3StallB.position.set(1.95, 0.08, 90.0);
-  w3StallB.rotation.y = -Math.PI / 2;
-  const w3PoleA = createUtilityPole({ key: "w3_pA", assets, armDir: 1, withLamp: true });
-  w3PoleA.group.position.set(-2.35, 0.08, 83.0);
-  const w3PoleB = createUtilityPole({ key: "w3_pB", assets, armDir: -1, withLamp: true });
-  w3PoleB.group.position.set(2.35, 0.08, 92.5);
-  addUtilityCableBundle(w3Group, [-2.35, 5.4, 83.0], [2.35, 5.4, 92.5], { strands: 3, sag: 0.68, coiled: true });
-  const w3PoolA = createWarmLightPool(3.2, "#ffcb75", 0.56);
-  w3PoolA.position.set(-1.1, 0.015, 86.2);
-  const w3PoolB = createWarmLightPool(3.2, "#ffcf82", 0.52);
-  w3PoolB.position.set(1.1, 0.015, 90.0);
-  // Real PointLights casting warm amber + cool neon reflections onto wet puddle shader
-  const w3GlowA = new THREE.PointLight("#ffbc66", 7.0, 9.5, 1.5);
-  w3GlowA.position.set(-1.3, 2.05, 86.2);
-  const w3GlowB = new THREE.PointLight("#58bae8", 4.5, 8.5, 1.5);
-  w3GlowB.position.set(1.5, 2.25, 83.5);
-  const w3GlowC = new THREE.PointLight("#ffd07d", 6.5, 9.5, 1.5);
-  w3GlowC.position.set(1.3, 2.05, 90.0);
-  const w3Motor = createMotorbike({ bodyCol: "#39526b", scale: 0.98 });
-  w3Motor.position.set(1.4, 0.02, 85.2);
-  w3Motor.rotation.y = -0.35;
-  w3Group.add(w3StallA, w3StallB, w3PoleA.group, w3PoleB.group, w3PoolA, w3PoolB, w3GlowA, w3GlowB, w3GlowC, w3Motor);
-  if (w3PoleA.lampPool) { w3PoleA.lampPool.visible = true; }
-  if (w3PoleB.lampPool) { w3PoleB.lampPool.visible = true; }
-  poleBlockers.push(w3PoleA.group, w3PoleB.group, w3Motor);
+  w3Group.position.set(0, 0, 88);
+  w3Group.add(createRailroadCrossingKit({ key: "w3_rr", assets, signText: "AWAS KERETA", zStart: -26, zEnd: 10 }));
+  const w3Trees = createOrganicTreeCluster([
+    { pos: [-5.4, 0, -11], scale: 1.25, rotY: 0.7, tint: "#3e4f3e" },
+    { pos: [-4.8, 0, -18], scale: 1.35, rotY: 2.1, tint: "#485947" },
+    { pos: [5.5, 0, -14], scale: 1.3, rotY: 1.4, tint: "#384738" },
+  ]);
+  const w3SignalPool = createWarmLightPool(2.2, "#f05a3a", 0.25);
+  w3SignalPool.position.set(-1.72, 0.02, -5.2);
+  const w3Atmo = createMoodAtmosphere(
+    w3Group,
+    { x: [-4.5, 4.5], y: [0.2, 6.5], z: [-10, 8] },
+    CALIBRATION_AUDIT.synthesizedMoods[5].particles,
+    { minCamDist: 2.0 },
+  );
+  w3Group.add(w3Trees, w3SignalPool);
   root.add(w3Group);
 
   // ============================================================================
-  // WORLD 4: Underwater Coral/River Habitat (y = -6..0, z = 36..49)
+  // WORLD D (Shots 7-8): Hilltop Woodland Camp Clearing @ Starlit Night (centered z = 52)
   // ============================================================================
-  const uwGroup = new THREE.Group();
-  const caust = createCausticsMaterial("#5d6e4c", "#c8eb98");
-  const uwFloor = new THREE.Mesh(boxGeo(V(-5, -6.2, 36), V(5, -5.8, 49.5), 2, false), caust.mat);
-  const uwBack = new THREE.Mesh(boxGeo(V(-5, -6.0, 36), V(5, -0.2, 36.4), 2, true), caust.mat);
-  uwGroup.add(uwFloor, uwBack);
-  createGodRays(
-    uwGroup,
-    [
-      [-1.4, -3.1, 39.2],
-      [0.3, -2.9, 40.8],
-      [1.7, -3.2, 42.3],
-    ],
-    5.6,
-    1.8,
-    "#d8f5ba",
+  const w4Group = new THREE.Group();
+  w4Group.position.set(0, 0, 52);
+  const { group: campKit, fireLight } = createCampClearingKit({
+    key: "w4_cmp",
+    assets,
+    tentPos: [-1.65, 0, -5.4],
+    tentColor: "#5a6e4c",
+    firePos: [0.45, 0, -3.5],
+  });
+  const w4Trees = createOrganicTreeCluster([
+    { pos: [-4.4, 0, -4.5], scale: 1.28, rotY: 0.3, tint: "#3c543e" },
+    { pos: [-3.8, 0, -10.5], scale: 1.35, rotY: 1.8, tint: "#456347" },
+    { pos: [4.2, 0, -5.2], scale: 1.22, rotY: 2.5, tint: "#374f39" },
+    { pos: [3.9, 0, -11.2], scale: 1.32, rotY: 0.9, tint: "#435e44" },
+    { pos: [0.2, 0, -13.5], scale: 1.4, rotY: 1.3, tint: "#38523a" },
+  ]);
+  const w4Ferns = createCurvedGrassTuftMesh([
+    { pos: [-2.7, 0, -2.2], scale: 1.25, rotY: 0.4, tint: "#4b693c" },
+    { pos: [2.4, 0, -1.8], scale: 1.15, rotY: 2.2, tint: "#547342" },
+    { pos: [-0.8, 0, -8.5], scale: 1.35, rotY: 1.1, tint: "#425e36" },
+  ], { height: 0.34 });
+  const w4FirePool = createWarmLightPool(2.4, "#ff9138", 0.34);
+  w4FirePool.position.set(0.45, 0.02, -3.5);
+  const w4Atmo = createMoodAtmosphere(
+    w4Group,
+    { x: [-4.2, 4.2], y: [0.2, 2.8], z: [-10, 4] },
+    CALIBRATION_AUDIT.synthesizedMoods[7].particles,
+    { emberOrigin: [0.45, 0.24, -3.5], minCamDist: 1.4 },
   );
-  const uwFish = createDetailedAquaticFish({ bodyCol: "#72a864", accentCol: "#e6de7c", finCol: "#d4de94", scale: 0.58 });
-  uwFish.group.position.set(0.32, -4.58, 41.2);
-  uwGroup.add(uwFish.group);
-  const uwBiome = createUnderwaterBiome({ xMin: -4.6, xMax: 4.6, zMin: 36.4, zMax: 49, floorY: -5.8, surfaceY: -0.2 }, { reeds: 210, rocks: 16, plankton: 340, fry: 42 });
-  uwGroup.add(uwBiome.group);
-  root.add(uwGroup);
+  w4Group.add(campKit, w4Trees, w4Ferns, w4FirePool);
+  root.add(w4Group);
 
   // ============================================================================
-  // WORLD 5: Sunny Morning Coastal Waterfront Pier & Boats (z = 130..168)
+  // WORLD E (Shots 9-10): Urban Breeze-Block Rooftop Terrace @ Golden Breeze (z = 131)
   // ============================================================================
   const w5Group = new THREE.Group();
-  const harborWater = createSurfaceWater(28, 42, -0.45, { transparent: true, opacity: 0.9 });
-  harborWater.mesh.position.set(0, -0.45, 149);
-  const pierDeck = createTimberBridgeDeck({ key: "w5_pier", assets, length: 34, width: 2.35 });
-  pierDeck.position.set(0, 0, 148);
-  const w5BoatA = createWoodenBoat("w5_btA", "#3f6a82");
-  w5BoatA.position.set(-2.3, -0.32, 146.5);
-  w5BoatA.rotation.y = 0.25;
-  const w5BoatB = createWoodenBoat("w5_btB", "#8c523c");
-  w5BoatB.position.set(2.35, -0.32, 143.5);
-  w5BoatB.rotation.y = -0.32;
-  const w5Stall = createMarketStall({ key: "w5_fish_st", assets, canopyCol: "#2e6580", title: "HASIL LAUT SEGAR" });
-  w5Stall.position.set(-1.65, 0.04, 143.8);
-  w5Stall.rotation.y = 0.42;
-  const w5Sign = createPBRSignPost("w5_pier_sign", ["DERMAGA TIMUR", "PERAHU NELAYAN"], {
-    w: 1.45,
-    h: 0.76,
-    bg: "#c7bda4",
-    accentBg: "#254e68",
-    fontSize: 48,
+  w5Group.position.set(0, 0, 131);
+  w5Group.add(createRooftopTerraceKit({ key: "w5_rt", assets, signText: "TERAS ATAP L4" }));
+  const w5Stall = createMarketStall({
+    key: "w5_st",
+    assets,
+    title: "KOPI SENJA",
+    canopyCol: "#3d6b56",
   });
-  w5Sign.position.set(1.75, 0.04, 146.5);
-  w5Sign.rotation.y = -0.32;
-  const w5Clutter = createStreetClutterCluster("w5_cl", assets);
-  w5Clutter.position.set(-1.3, 0.04, 150.2);
-  const w5Bucket = createBucket({ col: "#2e6a8a", rTop: 0.2, rBot: 0.16, h: 0.28, handleLen: 0 });
-  w5Bucket.position.set(0.95, 0.04, 150.5);
-  w5Group.add(
-    harborWater.mesh,
-    pierDeck,
-    w5BoatA,
-    w5BoatB,
-    w5Stall,
-    w5Sign,
-    w5Clutter,
-    w5Bucket,
-    createTropicalFrondCluster([
-      { pos: [-2.6, 0.08, 136.5], scale: 1.3, rotY: 0.5, tint: "#688e42" },
-      { pos: [2.8, 0.08, 136.0], scale: 1.35, rotY: 2.2, tint: "#5d853a" },
-    ]),
+  w5Stall.position.set(ROOF_STALL_ANCHOR.x, ROOF_STALL_ANCHOR.y, ROOF_STALL_ANCHOR.z - 131);
+  w5Stall.rotation.y = Math.PI / 2;
+  const w5Sign = createPBRSignPost("w5_sg", ["KOPI SENJA", "LANTAI 4"], {
+    w: 1.15,
+    h: 0.56,
+    postH: 0.98,
+    accentBg: "#8a422b",
+    bg: "#b0a388",
+  });
+  w5Sign.position.set(ROOF_SIGN_ANCHOR.x, ROOF_SIGN_ANCHOR.y, ROOF_SIGN_ANCHOR.z - 131);
+  w5Sign.rotation.y = -0.35;
+  const w5Atmo = createMoodAtmosphere(
+    w5Group,
+    { x: [-3.2, 3.2], y: [0.4, 3.2], z: [-8.5, 3.0] },
+    CALIBRATION_AUDIT.synthesizedMoods[9].particles,
+    { steamOrigin: [ROOF_STALL_ANCHOR.x + 0.35, 1.35, ROOF_STALL_ANCHOR.z - 131], minCamDist: 1.5 },
   );
-  poleBlockers.push(w5Stall, w5Clutter, w5Bucket);
+  w5Group.add(w5Stall, w5Sign);
+  poleBlockers.push(w5Stall, w5Sign);
   root.add(w5Group);
-
-  // Scoped outdoor atmosphere (W1 dust & W3 rain only!)
-  const dust = createDustMotes(root, 140, { x: [-3.5, 3.5], y: [0.4, 3.8], z: [-22, 2] }, { size: 0.022, opacity: 0.45, minCamDist: 2.3 });
-  const rain = createWeatherStreaks(root, 130, { x: [-4.2, 4.2], z: [74, 102] }, { opacity: 0.36, width: 0.0045, length: 0.4, minCamDist: 2.0 });
 
   const pool = new Pool();
   const actorsPool: Actor[] = [];
@@ -544,122 +498,156 @@ function createCalibrationWorld(): StoryWorld {
   root.updateMatrixWorld(true);
 
   const HEAD_Y = 1.54;
-  // Critical sightline targets (CHARACTER HEADS + FULL SIGNBOARD EDGES L/C/R) checked against obstacles & character cards
   const criticalTargets: Record<number, { targets: V3[]; actorCards: V3[] }> = {
-    1: { targets: [[-0.9, HEAD_Y, -5.6], [0.95, 1.35, -8.8], [1.52, 1.35, -8.8], [2.05, 1.35, -8.8]], actorCards: [[-0.9, 0.04, -5.6], [0.45, 0.04, -6.4]] },
-    2: { targets: [[-0.9, HEAD_Y, -5.6], [0.45, HEAD_Y, -6.4], [0.95, 1.35, -8.8], [1.52, 1.35, -8.8], [2.05, 1.35, -8.8]], actorCards: [[-0.9, 0.04, -5.6], [0.45, 0.04, -6.4]] },
-    5: { targets: [[-0.9, HEAD_Y, 89.2], [0.9, HEAD_Y, 87.2]], actorCards: [[-0.9, 0.02, 89.2], [0.9, 0.02, 87.2]] },
-    6: { targets: [[-0.9, HEAD_Y, 89.2]], actorCards: [[-0.9, 0.02, 89.2]] },
-    9: { targets: [[-0.68, HEAD_Y, 148.6], [0.68, HEAD_Y, 148.5], [1.2, 1.35, 146.5], [1.75, 1.35, 146.5]], actorCards: [[-0.68, 0.04, 148.6], [0.68, 0.04, 148.5]] },
-    10: { targets: [[-0.75, HEAD_Y, 148.6], [1.2, 1.35, 146.5], [1.75, 1.35, 146.5]], actorCards: [[-0.75, 0.04, 148.6]] },
+    1: { targets: [[-0.25, HEAD_Y, -4.5], [parkSignLoc.x, 1.25, parkSignLoc.z]], actorCards: [[-0.25, 0, -4.5]] },
+    2: {
+      targets: [[-0.85, HEAD_Y, -6.8], [0.55, HEAD_Y, -7.2], [parkSignLoc.x, 1.25, parkSignLoc.z]],
+      actorCards: [[-0.85, 0, -6.8], [0.55, 0, -7.2]],
+    },
+    5: { targets: [[-2.02, HEAD_Y, 85.4], [1.58, HEAD_Y, 83.2], [-1.72, 2.15, 82.8]], actorCards: [[-2.02, 0, 85.4], [1.58, 0, 83.2]] },
+    6: { targets: [[-2.02, HEAD_Y, 85.4], [1.58, HEAD_Y, 83.2]], actorCards: [[-2.02, 0, 85.4], [1.58, 0, 83.2]] },
+    7: { targets: [[1.18, HEAD_Y, 47.25], [0.45, 0.35, 48.5], [-1.65, 0.9, 46.6]], actorCards: [[1.18, 0, 47.25]] },
+    9: {
+      targets: [[-0.85, HEAD_Y, 128.4], [0.55, HEAD_Y, 127.8], [ROOF_SIGN_ANCHOR.x, 1.25, ROOF_SIGN_ANCHOR.z]],
+      actorCards: [[-0.85, 0, 128.4], [0.55, 0, 127.8]],
+    },
+    10: { targets: [[ROOF_STALL_ANCHOR.x, 1.4, ROOF_STALL_ANCHOR.z], [ROOF_SIGN_ANCHOR.x, 1.25, ROOF_SIGN_ANCHOR.z]], actorCards: [[-0.85, 0, 128.4]] },
   };
 
   const update = (shotId: number, frame: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene, gl?: THREE.WebGLRenderer): V3 => {
     const shot = SHOTS.find((s) => s.id === shotId) ?? SHOTS[0];
+    const mood = CALIBRATION_AUDIT.synthesizedMoods[shotId] ?? CALIBRATION_AUDIT.synthesizedMoods[1];
     const t = frame / 30;
     const camSpec = camForShot(shotId, frame);
     const crit = criticalTargets[shotId];
     if (crit) {
       camSpec.pos = resolveCameraOcclusion(camSpec.pos, camSpec.look, crit.targets, poleBlockers, {
-        stepSide: 0.34,
-        maxTries: 7,
+        stepSide: 0.32,
+        maxTries: 6,
         actorCards: crit.actorCards,
-        actorRadius: 0.58,
+        actorRadius: 0.55,
       });
     }
 
-    const hdriTex = shot.light === "moody" || shot.light === "night" ? assets.hdris.night : shot.light === "indoor" ? assets.hdris.day : assets.hdris.sunset;
-    const sunDir = applyPBRShotLighting(rig, shotId, shot.light, camSpec, cam, scene, {
+    // Isolate world groups per active shot so cross-world geometry never peeks into frame
+    w1Group.visible = shotId === 1 || shotId === 2;
+    w2Group.visible = shotId === 3 || shotId === 4;
+    w3Group.visible = shotId === 5 || shotId === 6;
+    w4Group.visible = shotId === 7 || shotId === 8;
+    w5Group.visible = shotId === 9 || shotId === 10;
+
+    const sunDir = applyPBRShotLighting(rig, shotId, mood.lightKey, camSpec, cam, scene, {
       sunAz: shot.sunAz,
       sunEl: shot.sunEl,
-      hideClouds: shot.light === "indoor" || shot.light === "underwater",
+      hideClouds: Boolean(mood.input.indoor),
       gl,
-      hdriKey: shot.light,
-      hdriTex,
+      hdriKey: mood.profile.id,
+      hdriTex: assets.hdris[mood.profile.hdri] ?? assets.hdris.day,
+      profileOverride: mood.profile,
     });
 
-    const isRain = shotId === 5 || shotId === 6;
-    rain.group.visible = isRain;
-    rain.update(t, cam.position);
-    dust.group.visible = shotId === 1 || shotId === 2;
-    dust.update(t, cam.position);
-
-    w1Water.update(t, shot.light, [0, -5], (t * 0.8) % 1);
-    harborWater.update(t, shot.light, [0, 145], (t * 0.5) % 1);
-    caust.uTime.value = t;
-    uwFish.animate(t, 5.5);
-    uwBiome.update(t);
+    if (w1Group.visible) w1Atmo.update(t, cam.position);
+    if (w2Group.visible) w2RainAtmo.update(t, cam.position);
+    if (w3Group.visible) w3Atmo.update(t, cam.position);
+    if (w4Group.visible) {
+      fireLight.intensity = 8.2 + Math.sin(t * 9.3) * 0.75 + Math.cos(t * 14.1) * 0.45;
+      w4Atmo.update(t, cam.position);
+    }
+    if (w5Group.visible) w5Atmo.update(t, cam.position);
 
     const camRight = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0).normalize();
-    const lAng = cardLightAngle(sunDir, camRight, false);
+    const fireDir = new THREE.Vector3(0.45, 0.7, 48.5).sub(cam.position).normalize();
+    const lAng = cardLightAngle(w4Group.visible ? fireDir : sunDir, camRight, false);
     const b1 = blinkAt(t, 1, 30);
     const b2 = blinkAt(t, 2, 30);
 
     const actors: Parameters<typeof stageScene>[6] = [];
-    if (shotId === 1 || shotId === 2) {
+    if (shotId === 1) {
       actors.push({
-        key: `w1_ibu_${b1}_${shotId}`,
-        draw: (p) => bodyFront(p, CHAR_IBU_DESA, { expr: shotId === 2 ? "grin" : "smile", mode: "stand", armPose: shotId === 2 ? "point" : "idle", blink: b1, look: 1, prop: shotId === 1 ? { kind: "basket" } : null, light: lAng, editorial: true }),
-        x: -0.9,
-        y: 0.04,
-        z: -5.6,
+        key: `w1_run_${Math.floor((t * 16) % 16)}`,
+        draw: (p) => bodySide(p, CHAR_RUNNER, { phase: (t * 1.1) % 1, mode: "walk", expr: "smile", light: lAng, editorial: true }),
+        x: -0.25,
+        y: 0.02,
+        z: -4.2 - (t % 2) * 0.45,
+      });
+    } else if (shotId === 2) {
+      actors.push({
+        key: `w1_r2_${b1}`,
+        draw: (p) => bodyFront(p, CHAR_RUNNER, { expr: "grin", mode: "stand", armPose: "point", blink: b1, look: 1, light: lAng, editorial: true }),
+        x: -0.85,
+        y: 0.02,
+        z: -6.8,
       });
       actors.push({
-        key: `w1_toko_${b2}_${shotId}`,
-        draw: (p) => bodyFront(p, CHAR_PAK_TOKO, { expr: shotId === 2 ? "stern" : "smug", mode: "stand", armPose: "akimbo", blink: b2, look: -1, light: lAng, editorial: true }),
-        x: 0.45,
-        y: 0.04,
-        z: -6.4,
+        key: `w1_bot_${b2}`,
+        draw: (p) => bodyFront(p, CHAR_BOTANIST, { expr: "smile", mode: "stand", armPose: "idle", blink: b2, look: -1, prop: { kind: "book" }, light: lAng, editorial: true }),
+        x: 0.55,
+        y: 0.02,
+        z: -7.2,
       });
     } else if (shotId === 3 || shotId === 4) {
       actors.push({
-        key: `w2_pak_${b1}_${shotId}`,
-        draw: (p) => bodyFront(p, CHAR_PAK_TOKO, { expr: shotId === 4 ? "shock" : "relief_open", mode: "stand", blink: b1, look: 1, prop: { kind: "coffee" }, light: lAng, editorial: true }),
-        x: -0.45,
+        key: `w2_tea_${b1}_${shotId}`,
+        draw: (p) => bodyFront(p, CHAR_TEACHER, { expr: "smile", mode: "stand", armPose: "point", blink: b1, look: 1, light: lAng, editorial: true }),
+        x: -0.75,
         y: 0.0,
-        z: 21.8,
+        z: 23.4,
+      });
+      actors.push({
+        key: `w2_stu_${b2}_${shotId}`,
+        draw: (p) => bodyFront(p, CHAR_STUDENT, { expr: shotId === 4 ? "relief_open" : "smile", mode: "stand", blink: b2, look: -1, prop: { kind: "book" }, light: lAng, editorial: true }),
+        x: 1.42,
+        y: 0.0,
+        z: 25.45,
       });
     } else if (shotId === 5 || shotId === 6) {
       actors.push({
-        key: `w3_ped_${b1}_${shotId}`,
-        draw: (p) => bodyFront(p, CHAR_PEDAGANG, { expr: shotId === 6 ? "nervous" : "pained", mode: "stand", blink: b1, look: 1, prop: { kind: "umbrella" }, light: lAng, editorial: true }),
-        x: -0.9,
-        y: 0.02,
-        z: 89.2,
+        key: `w3_com_${b1}_${shotId}`,
+        draw: (p) => bodyFront(p, CHAR_COMMUTER, { expr: shotId === 6 ? "nervous" : "pained", mode: "stand", blink: b1, look: 1, prop: { kind: "umbrella" }, light: lAng, editorial: true }),
+        x: -2.02,
+        y: 0.0,
+        z: 85.4,
       });
       actors.push({
-        key: `w3_walk_${Math.floor((t * 16) % 16)}`,
-        draw: (p) => bodySide(p, CHAR_NELAYAN, { phase: (t * 1.1) % 1, mode: "walk", expr: "smile", prop: { kind: "lantern" }, light: lAng, editorial: true }),
-        x: 0.9,
-        y: 0.02,
-        z: 87.2,
+        key: `w3_grd_${b2}_${shotId}`,
+        draw: (p) => bodyFront(p, CHAR_GUARD, { expr: "stern", mode: "stand", blink: b2, look: -1, prop: { kind: "lantern" }, light: lAng, editorial: true }),
+        x: 1.58,
+        y: 0.0,
+        z: 83.2,
       });
-    } else if (shotId === 9) {
+    } else if (shotId === 7 || shotId === 8) {
       actors.push({
-        key: `w5_ped_${b1}`,
-        draw: (p) => bodyFront(p, CHAR_PEDAGANG, { expr: "stern", mode: "stand", armPose: "akimbo", blink: b1, look: 1, light: lAng, editorial: true }),
-        x: -0.72,
-        y: 0.04,
-        z: 148.6,
+        key: `w4_cmp_${b1}_${shotId}`,
+        draw: (p) => bodyFront(p, CHAR_CAMPER, { expr: shotId === 8 ? "grin" : "smile", mode: "stand", blink: b1, look: -1, prop: { kind: "skewer" }, light: lAng, editorial: true }),
+        x: 1.18,
+        y: 0.0,
+        z: 47.25,
       });
       actors.push({
-        key: `w5_nel_${b2}`,
-        draw: (p) => bodyFront(p, CHAR_NELAYAN, { expr: "laugh", mode: "stand", blink: b2, look: -1, prop: { kind: "net" }, light: lAng, editorial: true }),
-        x: 0.68,
-        y: 0.04,
-        z: 148.5,
+        key: `w4_frn_${b2}_${shotId}`,
+        draw: (p) => bodyFront(p, CHAR_FRIEND, { expr: "laugh", mode: "stand", blink: b2, look: 1, prop: { kind: "lantern" }, light: lAng, editorial: true }),
+        x: -1.42,
+        y: 0.0,
+        z: 49.4,
       });
-    } else if (shotId === 10) {
+    } else if (shotId === 9 || shotId === 10) {
       actors.push({
-        key: `w5_rev_${b1}`,
-        draw: (p) => bodyFront(p, CHAR_NELAYAN, { expr: "shock", mode: "crouch", blink: b1, look: 1, prop: { kind: "basket" }, light: lAng, editorial: true }),
-        x: -0.75,
-        y: 0.04,
-        z: 148.6,
+        key: `w5_bar_${b1}_${shotId}`,
+        draw: (p) => bodyFront(p, CHAR_BARISTA, { expr: "smile", mode: "stand", blink: b1, look: 1, prop: { kind: "coffee" }, light: lAng, editorial: true }),
+        x: -0.85,
+        y: 0.0,
+        z: 128.4,
+      });
+      actors.push({
+        key: `w5_fr_${b2}_${shotId}`,
+        draw: (p) => bodyFront(p, CHAR_FRIEND, { expr: "grin", mode: "stand", armPose: "akimbo", blink: b2, look: -1, light: lAng, editorial: true }),
+        x: 0.55,
+        y: 0.0,
+        z: 127.8,
       });
     }
 
-    stageScene(root, pool, actorsPool, fxsPool, cam, shot.light, actors, []);
+    stageScene(root, pool, actorsPool, fxsPool, cam, mood.lightKey, actors, []);
     return camSpec.look;
   };
 
@@ -675,9 +663,10 @@ export const CalibrationPBR: React.FC = () => (
     renderMode="cinematic_pbr"
     toneMapping="agx"
     exposure={1.04}
+    resolveShotProfile={(sid) => CALIBRATION_AUDIT.synthesizedMoods[sid]?.profile}
     words={TEST_WORDS}
     callouts={[]}
     watermark="@kampung.stories"
-    bgColor="#bfd3e6"
+    bgColor="#8ea6bf"
   />
 );

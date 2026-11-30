@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { LoadedAssets, MediaScreenTheme, repPBR } from "./assets";
 import { createCatenaryCable } from "./atmosphere";
+import { V3 } from "./camera";
 import { NOINK } from "./ink";
 import { canvasToPBRMaps, makePBRMat } from "./pbr";
 import { createPBRTVSet, createPBRWallPlaque } from "./pbrProps";
@@ -485,10 +486,10 @@ export function createMarketStall(opts: { key: string; assets: LoadedAssets; can
     basket.castShadow = true;
     g.add(basket);
   }
-  const bannerTex = signBoardTex(`mst_bn_${key}`, [title], { w: 384, h: 128, bg: "#cfc2a5", accentBg: canopyCol, fontSize: 46, weathered: true });
+  const bannerTex = signBoardTex(`mst_bn_${key}`, [title], { w: 384, h: 128, bg: "#b2a489", accentBg: canopyCol, fontSize: 46, weathered: true });
   const banner = new THREE.Mesh(
     new THREE.PlaneGeometry(1.75, 0.38),
-    makePBRMat({ key: `mst_bm_${key}`, color: "#ffffff", map: bannerTex, roughness: 0.82 }),
+    makePBRMat({ key: `mst_bm_${key}`, color: "#e6dfd1", map: bannerTex, roughness: 0.9, metalness: 0.0 }),
   );
   banner.position.set(0, 2.08, 0.56);
   banner.layers.set(NOINK);
@@ -530,10 +531,10 @@ export function createShopfrontUnit(opts: { key: string; assets: LoadedAssets; w
   );
   awning.rotation.x = 0.14;
   awning.castShadow = true;
-  const signTex = signBoardTex(`sh_sg_${key}`, [signTitle], { w: 512, h: 128, bg: "#d9cdb6", accentBg: "#8a362a", fontSize: 48, weathered: true });
+  const signTex = signBoardTex(`sh_sg_${key}`, [signTitle], { w: 512, h: 128, bg: "#b5a88f", accentBg: "#8a362a", fontSize: 48, weathered: true });
   const signMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(3.2, 0.62),
-    makePBRMat({ key: `sh_sm_${key}`, color: "#ffffff", map: signTex, roughness: 0.65 }),
+    makePBRMat({ key: `sh_sm_${key}`, color: "#e8e0cf", map: signTex, roughness: 0.88, metalness: 0.0 }),
   );
   signMesh.position.set(0, 3.15, 0.04);
   signMesh.layers.set(NOINK);
@@ -625,5 +626,658 @@ export function createStreetDrainageChannel(opts: DrainageChannelOpts): THREE.Gr
       g.add(stub);
     }
   }
+  return g;
+}
+
+/** Parametric speckled gravel/earth texture helper for ballast beds, park paths, and clearings. */
+function speckledGroundTex(key: string, baseHex: string, dotDark: string, dotLight: string, seed = 11): THREE.CanvasTexture {
+  return ctex(`spk_${key}`, 256, 256, (ctx) => {
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 950; i++) {
+      const v1 = Math.abs(Math.sin((i + seed) * 78.233) * 43758.5453) % 1;
+      const v2 = Math.abs(Math.sin((i + seed) * 19.17) * 24634.6345) % 1;
+      const v3 = Math.abs(Math.sin((i + seed) * 43.91) * 19283.1234) % 1;
+      ctx.fillStyle = v3 > 0.55 ? dotLight : dotDark;
+      ctx.globalAlpha = 0.22 + v3 * 0.32;
+      ctx.fillRect(Math.floor(v1 * 252), Math.floor(v2 * 252), 2 + Math.floor(v3 * 4), 2 + Math.floor(v1 * 3));
+    }
+    ctx.globalAlpha = 1;
+  });
+}
+
+export interface ParkTrailKitOpts {
+  key: string;
+  assets: LoadedAssets;
+  trailHalfWidth?: number;
+  zStart?: number;
+  zEnd?: number;
+  benchPositions?: Array<{ x: number; z: number; rotY: number }>;
+  gazeboPos?: [number, number, number];
+}
+
+/** Botanical forest park trail: stone-curbed walkway, wrought-iron teak benches, vintage bollards & timber gazebo. */
+export function createParkTrailKit(opts: ParkTrailKitOpts): THREE.Group {
+  const {
+    key,
+    assets,
+    trailHalfWidth = 1.45,
+    zStart = -26,
+    zEnd = 10,
+    benchPositions = [
+      { x: -1.95, z: -6.2, rotY: Math.PI / 2 },
+      { x: 1.95, z: -13.5, rotY: -Math.PI / 2 },
+    ],
+    gazeboPos = [-2.9, 0, -18.5],
+  } = opts;
+  const g = new THREE.Group();
+  const len = zEnd - zStart;
+  const midZ = (zStart + zEnd) * 0.5;
+
+  const lawnMat = makePBRMat({
+    key: `pk_lawn_${key}`,
+    color: "#5b7444",
+    triplet: canvasToPBRMaps(`pk_ltex_${key}`, rep(speckledGroundTex(`pk_${key}`, "#5b7444", "#3d522b", "#718a55", 7), 10, 14)),
+    roughness: 0.96,
+    worldDirt: { bottomY: -0.2, topY: 0.15, color: "#344723", strength: 0.45 },
+  });
+  const pathMat = makePBRMat({
+    key: `pk_path_${key}`,
+    color: "#8e877a",
+    triplet: assets.pbr.chipped_concrete ? repPBR(assets.pbr.chipped_concrete, 2.2, Math.round(len / 2)) : null,
+    roughness: 0.92,
+    worldDirt: { bottomY: -0.1, topY: 0.08, color: "#454f34", strength: 0.48 },
+  });
+  const curbMat = makePBRMat({ key: `pk_curb_${key}`, color: "#9e9788", roughness: 0.9 });
+  const woodMat = makePBRMat({
+    key: `pk_wd_${key}`,
+    color: "#7a5338",
+    triplet: canvasToPBRMaps(`pk_wt_${key}`, rep(planksHD(), 2, 1)),
+    roughness: 0.84,
+  });
+  const ironMat = makePBRMat({ key: `pk_ir_${key}`, color: "#2d3338", roughness: 0.52, metalness: 0.65 });
+
+  const lawn = new THREE.Mesh(boxGeo(V(-18, -0.14, zStart), V(18, -0.02, zEnd), 1, false), lawnMat);
+  lawn.receiveShadow = true;
+  const path = new THREE.Mesh(boxGeo(V(-trailHalfWidth, -0.03, zStart), V(trailHalfWidth, 0.02, zEnd), 1, false), pathMat);
+  path.receiveShadow = true;
+  const curbL = new THREE.Mesh(boxGeo(V(-trailHalfWidth - 0.16, -0.04, zStart), V(-trailHalfWidth, 0.09, zEnd), 1, false), curbMat);
+  const curbR = new THREE.Mesh(boxGeo(V(trailHalfWidth, -0.04, zStart), V(trailHalfWidth + 0.16, 0.09, zEnd), 1, false), curbMat);
+  curbL.receiveShadow = curbR.receiveShadow = curbL.castShadow = curbR.castShadow = true;
+  g.add(lawn, path, curbL, curbR);
+
+  // Vintage cast-iron park bollards/lantern posts flanking bends cleanly
+  for (let lz = zStart + 4; lz <= zEnd - 2; lz += 6.5) {
+    for (const sx of [-1, 1]) {
+      const bx = sx * (trailHalfWidth + 0.24);
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.085, 1.05, 8), ironMat);
+      post.position.set(bx, 0.52, lz);
+      post.castShadow = true;
+      const cap = new THREE.Mesh(
+        new THREE.SphereGeometry(0.08, 8, 6),
+        new THREE.MeshStandardMaterial({ color: "#b89f6d", roughness: 0.35, emissive: "#d99d4e", emissiveIntensity: 0.45 }),
+      );
+      cap.position.set(bx, 1.09, lz);
+      g.add(post, cap);
+    }
+  }
+
+  // Park benches
+  for (const b of benchPositions) {
+    const bg = new THREE.Group();
+    for (const sx of [-0.62, 0.62]) {
+      const legF = new THREE.Mesh(boxGeo(V(sx - 0.04, 0, 0.16), V(sx + 0.04, 0.42, 0.24), 0, true), ironMat);
+      const legB = new THREE.Mesh(boxGeo(V(sx - 0.04, 0, -0.24), V(sx + 0.04, 0.86, -0.16), 0, true), ironMat);
+      legF.castShadow = legB.castShadow = true;
+      bg.add(legF, legB);
+    }
+    const seat = new THREE.Mesh(boxGeo(V(-0.78, 0.42, -0.22), V(0.78, 0.48, 0.24), 0, true), woodMat);
+    const back = new THREE.Mesh(boxGeo(V(-0.78, 0.56, -0.24), V(0.78, 0.84, -0.18), 0, true), woodMat);
+    seat.castShadow = seat.receiveShadow = back.castShadow = back.receiveShadow = true;
+    bg.add(seat, back);
+    bg.position.set(b.x, 0, b.z);
+    bg.rotation.y = b.rotY;
+    g.add(bg);
+  }
+
+  // Open timber gazebo pavilion
+  const gz = new THREE.Group();
+  const deck = new THREE.Mesh(boxGeo(V(-1.7, 0, -1.7), V(1.7, 0.18, 1.7), 0, true), curbMat);
+  deck.castShadow = deck.receiveShadow = true;
+  gz.add(deck);
+  for (const px of [-1.4, 1.4]) {
+    for (const pz of [-1.4, 1.4]) {
+      const col = new THREE.Mesh(boxGeo(V(px - 0.09, 0.18, pz - 0.09), V(px + 0.09, 2.55, pz + 0.09), 0, true), woodMat);
+      col.castShadow = true;
+      gz.add(col);
+    }
+  }
+  const roofMat = makePBRMat({
+    key: `pk_rf_${key}`,
+    color: "#8c4e38",
+    triplet: assets.pbr.clay_roof_tiles_02 ? repPBR(assets.pbr.clay_roof_tiles_02, 2, 2) : null,
+    roughness: 0.78,
+  });
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(2.65, 1.15, 4), roofMat);
+  roof.rotation.y = Math.PI / 4;
+  roof.position.set(0, 3.12, 0);
+  roof.castShadow = roof.receiveShadow = true;
+  gz.add(roof);
+  gz.position.set(...gazeboPos);
+  g.add(gz);
+  // Subtle distance marker block far along midZ? No, zero text clutter. Clean!
+  void midZ;
+  return g;
+}
+
+export interface ClassroomKitOpts {
+  key: string;
+  assets: LoadedAssets;
+  boardHeader?: string;
+  boardLines?: string[];
+  deskRows?: number;
+  exteriorSkyCol?: string;
+}
+
+/** Architectural school classroom interior: two-tone wainscot walls, chalkboard, wooden desks, bookcase & tall rain window. */
+export function createClassroomKit(opts: ClassroomKitOpts): { group: THREE.Group; windowLight: THREE.SpotLight } {
+  const {
+    key,
+    assets,
+    boardHeader = "ILMU PENGETAHUAN",
+    boardLines = ["1. Cahaya & Pembiasan", "2. Sudut Datang", "3. Spektrum Warna"],
+    deskRows = 2,
+    exteriorSkyCol = "#7d9ab5",
+  } = opts;
+  const g = new THREE.Group();
+
+  const floorTex = tileWallHD(`cl_ftex_${key}`, { bg: "#c7bfae", grout: "#8e887a", line: "#787266", cols: 4, rows: 4 });
+  const floorMat = makePBRMat({
+    key: `cl_fl_${key}`,
+    color: "#c7bfae",
+    triplet: canvasToPBRMaps(`cl_flm_${key}`, rep(floorTex, 5, 5)),
+    roughness: 0.72,
+  });
+  const upperWallMat = makePBRMat({
+    key: `cl_uw_${key}`,
+    color: "#d4cbb8",
+    triplet: assets.pbr.clay_plaster ? repPBR(assets.pbr.clay_plaster, 3, 1.5) : null,
+    roughness: 0.9,
+  });
+  const dadoMat = makePBRMat({
+    key: `cl_dw_${key}`,
+    color: "#4d6657",
+    triplet: assets.pbr.blue_plaster_weathered ? repPBR(assets.pbr.blue_plaster_weathered, 3, 1) : null,
+    roughness: 0.88,
+  });
+  const woodMat = makePBRMat({
+    key: `cl_wd_${key}`,
+    color: "#7a5337",
+    triplet: canvasToPBRMaps(`cl_wt_${key}`, rep(planksHD(), 2, 1)),
+    roughness: 0.78,
+  });
+  const metalMat = makePBRMat({ key: `cl_mt_${key}`, color: "#3d4650", roughness: 0.45, metalness: 0.65 });
+
+  // Enclosure shell (W = 6.2m x L = 7.4m x H = 3.6m)
+  const floor = new THREE.Mesh(boxGeo(V(-3.1, -0.06, -3.7), V(3.1, 0, 3.7), 1, false), floorMat);
+  const ceil = new THREE.Mesh(boxGeo(V(-3.1, 3.55, -3.7), V(3.1, 3.7, 3.7), 1, false), upperWallMat);
+  const backWUpper = new THREE.Mesh(boxGeo(V(-3.1, 1.15, -3.72), V(3.1, 3.6, -3.55), 0, true), upperWallMat);
+  const backWDado = new THREE.Mesh(boxGeo(V(-3.1, 0, -3.7), V(3.1, 1.15, -3.52), 0, true), dadoMat);
+  const chairRail = new THREE.Mesh(boxGeo(V(-3.08, 1.13, -3.56), V(3.08, 1.22, -3.48), 0, true), woodMat);
+  const leftUpper = new THREE.Mesh(boxGeo(V(-3.12, 1.15, -3.7), V(-2.95, 3.6, 3.7), 0, true), upperWallMat);
+  const leftDado = new THREE.Mesh(boxGeo(V(-3.1, 0, -3.7), V(-2.92, 1.15, 3.7), 0, true), dadoMat);
+  const rightUpper = new THREE.Mesh(boxGeo(V(2.95, 1.15, -3.7), V(3.12, 3.6, 3.7), 0, true), upperWallMat);
+  const rightDado = new THREE.Mesh(boxGeo(V(2.92, 0, -3.7), V(3.1, 1.15, 3.7), 0, true), dadoMat);
+  for (const m of [floor, ceil, backWUpper, backWDado, chairRail, leftUpper, leftDado, rightUpper, rightDado]) {
+    m.receiveShadow = true;
+    g.add(m);
+  }
+
+  // Timber ceiling joists for authentic architecture
+  for (let z = -2.8; z <= 2.8; z += 1.4) {
+    const beam = new THREE.Mesh(boxGeo(V(-3.0, 3.34, z - 0.08), V(3.0, 3.55, z + 0.08), 0, true), woodMat);
+    beam.castShadow = true;
+    g.add(beam);
+  }
+
+  // Carved chalkboard with wooden chalk rail & crisp chalk note canvas (matte slate, NOINK)
+  const boardTex = signBoardTex(`cl_bb_${key}`, [boardHeader, ...boardLines], {
+    w: 512,
+    h: 256,
+    bg: "#263d33",
+    accentBg: "#21362d",
+    textCol: "#dbd9cc",
+    accentCol: "#e6c98a",
+    border: "#4f3a29",
+    fontSize: 30,
+    weathered: true,
+  });
+  const boardFrame = new THREE.Mesh(boxGeo(V(-1.75, 1.28, -3.51), V(1.75, 2.78, -3.44), 0, true), woodMat);
+  const boardFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.26, 1.32),
+    makePBRMat({ key: `cl_bm_${key}`, color: "#ffffff", map: boardTex, roughness: 0.92, metalness: 0.0 }),
+  );
+  boardFace.position.set(0, 2.04, -3.43);
+  boardFace.layers.set(NOINK);
+  const tray = new THREE.Mesh(boxGeo(V(-1.65, 1.24, -3.44), V(1.65, 1.31, -3.32), 0, true), woodMat);
+  g.add(boardFrame, boardFace, tray);
+
+  // Recessed multi-pane window on right wall with cool exterior sky backdrop (replaces raw box light decals)
+  const skyPanel = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.5, 1.65),
+    new THREE.MeshBasicMaterial({ color: exteriorSkyCol }),
+  );
+  skyPanel.rotation.y = -Math.PI / 2;
+  skyPanel.position.set(2.94, 2.15, -0.35);
+  skyPanel.layers.set(NOINK);
+  g.add(skyPanel);
+  // Window mullions framing glass panes
+  for (const wz of [-1.58, -0.35, 0.88]) {
+    const mullV = new THREE.Mesh(boxGeo(V(2.88, 1.32, wz - 0.04), V(2.95, 2.98, wz + 0.04), 0, true), woodMat);
+    mullV.castShadow = true;
+    g.add(mullV);
+  }
+  for (const wy of [1.32, 2.15, 2.98]) {
+    const mullH = new THREE.Mesh(boxGeo(V(2.88, wy - 0.04, -1.62), V(2.95, wy + 0.04, 0.92), 0, true), woodMat);
+    mullH.castShadow = true;
+    g.add(mullH);
+  }
+
+  // Soft window fill SpotLight aimed gently across desks
+  const windowLight = new THREE.SpotLight("#cde0f5", 9.0, 9.0, Math.PI / 3.2, 0.72, 1.4);
+  windowLight.position.set(2.85, 2.35, -0.35);
+  windowLight.target.position.set(-0.6, 0.65, -0.2);
+  g.add(windowLight, windowLight.target);
+
+  // Wooden bookcase along left wall w/ colored book spines
+  const shelf = new THREE.Mesh(boxGeo(V(-2.9, 0, -2.6), V(-2.48, 1.95, -0.9), 0, true), woodMat);
+  shelf.castShadow = shelf.receiveShadow = true;
+  g.add(shelf);
+  const spineCols = ["#9c4236", "#375a7d", "#b58b38", "#426e52", "#694a73"];
+  for (let b = 0; b < 7; b++) {
+    const book = new THREE.Mesh(
+      boxGeo(V(-2.52, 1.05, -2.35 + b * 0.16), V(-2.36, 1.32, -2.23 + b * 0.16), 0, true),
+      makePBRMat({ key: `cl_bk_${key}_${b}`, color: spineCols[b % spineCols.length], roughness: 0.75 }),
+    );
+    book.castShadow = true;
+    g.add(book);
+  }
+
+  // Teacher's desk + vintage globe front-left
+  const tDesk = new THREE.Mesh(boxGeo(V(-2.2, 0.72, -2.75), V(-1.05, 0.78, -2.1), 0, true), woodMat);
+  const tMod = new THREE.Mesh(boxGeo(V(-2.15, 0.04, -2.7), V(-1.1, 0.72, -2.18), 0, true), woodMat);
+  tDesk.castShadow = tDesk.receiveShadow = tMod.castShadow = true;
+  const globeStand = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.14, 10), metalMat);
+  globeStand.position.set(-1.32, 0.85, -2.4);
+  const globe = new THREE.Mesh(
+    new THREE.SphereGeometry(0.16, 14, 10),
+    makePBRMat({ key: `cl_gl_${key}`, color: "#3d7894", roughness: 0.45, metalness: 0.05 }),
+  );
+  globe.position.set(-1.32, 1.06, -2.4);
+  globe.castShadow = true;
+  g.add(tDesk, tMod, globeStand, globe);
+
+  // Student wooden desks + chairs + closed books
+  for (let row = 0; row < deskRows; row++) {
+    const dz = -0.75 + row * 1.65;
+    for (const dx of [-1.15, 0.85]) {
+      const top = new THREE.Mesh(boxGeo(V(dx - 0.48, 0.7, dz - 0.28), V(dx + 0.48, 0.76, dz + 0.28), 0, true), woodMat);
+      top.castShadow = top.receiveShadow = true;
+      g.add(top);
+      for (const lx of [dx - 0.4, dx + 0.4]) {
+        for (const lz of [dz - 0.22, dz + 0.22]) {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.7, 6), metalMat);
+          leg.position.set(lx, 0.35, lz);
+          leg.castShadow = true;
+          g.add(leg);
+        }
+      }
+      // Chair behind desk
+      const seat = new THREE.Mesh(boxGeo(V(dx - 0.22, 0.42, dz + 0.42), V(dx + 0.22, 0.46, dz + 0.82), 0, true), woodMat);
+      const back = new THREE.Mesh(boxGeo(V(dx - 0.22, 0.46, dz + 0.78), V(dx + 0.22, 0.85, dz + 0.84), 0, true), woodMat);
+      seat.castShadow = back.castShadow = true;
+      // Stacked textbook on desk
+      const notebook = new THREE.Mesh(
+        boxGeo(V(dx - 0.14, 0.76, dz - 0.1), V(dx + 0.14, 0.8, dz + 0.12), 0, true),
+        makePBRMat({ key: `cl_nb_${key}`, color: "#3d5e82", roughness: 0.8 }),
+      );
+      notebook.castShadow = true;
+      g.add(seat, back, notebook);
+    }
+  }
+
+  return { group: g, windowLight };
+}
+
+export interface RailroadCrossingKitOpts {
+  key: string;
+  assets: LoadedAssets;
+  signText?: string;
+  zStart?: number;
+  zEnd?: number;
+  guardHouseX?: number;
+}
+
+/** Steel rail track corridor with ballast berm, timber sleepers, striped crossing boom, signal lamp & crossbuck sign. */
+export function createRailroadCrossingKit(opts: RailroadCrossingKitOpts): THREE.Group {
+  const { key, assets, signText = "AWAS KERETA", zStart = -26, zEnd = 10, guardHouseX = 2.6 } = opts;
+  const g = new THREE.Group();
+
+  const roadMat = makePBRMat({
+    key: `rr_rd_${key}`,
+    color: "#6b6d72",
+    triplet: assets.pbr.asphalt_02 ? repPBR(assets.pbr.asphalt_02, 2.5, 4) : null,
+    roughness: 0.88,
+    worldDirt: { bottomY: -0.1, topY: 0.12, color: "#2d332e", strength: 0.42 },
+  });
+  const ballastMat = makePBRMat({
+    key: `rr_bl_${key}`,
+    color: "#7c756c",
+    triplet: canvasToPBRMaps(`rr_blm_${key}`, rep(speckledGroundTex(`rr_${key}`, "#7c756c", "#4f4a43", "#a39b90", 23), 4, 16)),
+    roughness: 0.96,
+  });
+  const sleeperMat = makePBRMat({
+    key: `rr_sl_${key}`,
+    color: "#4a382b",
+    triplet: canvasToPBRMaps(`rr_slm_${key}`, rep(planksHD(), 2, 1)),
+    roughness: 0.9,
+  });
+  const steelMat = makePBRMat({ key: `rr_st_${key}`, color: "#8e969e", roughness: 0.3, metalness: 0.85 });
+  const gateYellow = makePBRMat({ key: `rr_gy_${key}`, color: "#c9972c", roughness: 0.6 });
+  const gateDark = makePBRMat({ key: `rr_gd_${key}`, color: "#23252a", roughness: 0.65 });
+
+  // Ground road cross-apron & gravel ballast corridor running along Z
+  const ground = new THREE.Mesh(boxGeo(V(-14, -0.12, zStart), V(14, 0, zEnd), 1, false), roadMat);
+  ground.receiveShadow = true;
+  const ballast = new THREE.Mesh(boxGeo(V(-1.35, 0, zStart), V(1.35, 0.12, zEnd), 1, false), ballastMat);
+  ballast.receiveShadow = true;
+  g.add(ground, ballast);
+
+  // Wooden sleepers every 0.72m
+  for (let sz = zStart + 0.5; sz <= zEnd - 0.5; sz += 0.72) {
+    const sl = new THREE.Mesh(boxGeo(V(-1.05, 0.11, sz - 0.12), V(1.05, 0.18, sz + 0.12), 0, true), sleeperMat);
+    sl.castShadow = sl.receiveShadow = true;
+    g.add(sl);
+  }
+  // Dual gleaming steel rails
+  for (const rx of [-0.56, 0.56]) {
+    const rail = new THREE.Mesh(boxGeo(V(rx - 0.045, 0.18, zStart), V(rx + 0.045, 0.27, zEnd), 1, false), steelMat);
+    rail.castShadow = rail.receiveShadow = true;
+    g.add(rail);
+  }
+
+  // Crossing barrier gate post on right bank (x = +1.75, z = -3.8) + striped boom arm angled cleanly
+  const gateBase = new THREE.Mesh(boxGeo(V(1.62, 0, -4.0), V(2.02, 1.08, -3.6), 0, true), gateYellow);
+  gateBase.castShadow = gateBase.receiveShadow = true;
+  g.add(gateBase);
+
+  const armGroup = new THREE.Group();
+  armGroup.position.set(1.75, 0.96, -3.8);
+  for (let i = 0; i < 6; i++) {
+    const seg = new THREE.Mesh(
+      boxGeo(V(-i * 0.44 - 0.44, -0.04, -0.03), V(-i * 0.44, 0.04, 0.03), 0, true),
+      i % 2 === 0 ? gateYellow : gateDark,
+    );
+    seg.castShadow = true;
+    armGroup.add(seg);
+  }
+  armGroup.rotation.z = -0.45; // Partially raised warning angle framing overhead diagonal!
+  g.add(armGroup);
+
+  // Red signal mast & matte weathered crossbuck plaque
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 3.1, 8), gateDark);
+  mast.position.set(-1.72, 1.55, -5.2);
+  mast.castShadow = true;
+  const beaconBox = new THREE.Mesh(boxGeo(V(-2.0, 2.45, -5.26), V(-1.44, 2.75, -5.14), 0, true), gateDark);
+  const beaconL = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color("#e83d2c").multiplyScalar(1.35) }));
+  beaconL.position.set(-1.86, 2.6, -5.12);
+  beaconL.layers.set(NOINK);
+  const signTex = signBoardTex(`rr_sg_${key}`, [signText], { w: 400, h: 120, bg: "#b0a388", accentBg: "#8a3228", fontSize: 42, weathered: true });
+  const crossbuck = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.15, 0.34),
+    makePBRMat({ key: `rr_cb_${key}`, color: "#e6dfd1", map: signTex, roughness: 0.9, metalness: 0.0 }),
+  );
+  crossbuck.position.set(-1.72, 2.15, -5.13);
+  crossbuck.layers.set(NOINK);
+  g.add(mast, beaconBox, beaconL, crossbuck);
+
+  // Small railway crossing guard hut set back cleanly outside rail clearance
+  const hutWall = makePBRMat({
+    key: `rr_hw_${key}`,
+    color: "#c2ab7e",
+    triplet: assets.pbr.chipped_concrete ? repPBR(assets.pbr.chipped_concrete, 1.5, 1.5) : null,
+    roughness: 0.9,
+  });
+  const hutRoof = makePBRMat({
+    key: `rr_hr_${key}`,
+    color: "#7d4536",
+    triplet: assets.pbr.clay_roof_tiles_02 ? repPBR(assets.pbr.clay_roof_tiles_02, 1.5, 1.5) : null,
+    roughness: 0.8,
+  });
+  const hut = new THREE.Mesh(boxGeo(V(guardHouseX, 0, -9.2), V(guardHouseX + 2.2, 2.45, -6.8), 0, true), hutWall);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(1.9, 0.95, 4), hutRoof);
+  roof.rotation.y = Math.PI / 4;
+  roof.position.set(guardHouseX + 1.1, 2.92, -8.0);
+  hut.castShadow = hut.receiveShadow = roof.castShadow = true;
+  g.add(hut, roof);
+  return g;
+}
+
+export interface CampClearingKitOpts {
+  key: string;
+  assets: LoadedAssets;
+  tentPos?: V3;
+  tentRotY?: number;
+  tentColor?: string;
+  firePos?: V3;
+}
+
+/** Hilltop camp clearing: pebble stone campfire ring, glowing embers & warm PointLight, canvas A-frame tent & log benches. */
+export function createCampClearingKit(opts: CampClearingKitOpts): { group: THREE.Group; fireLight: THREE.PointLight } {
+  const {
+    key,
+    assets,
+    tentPos = [-1.55, 0, -5.4],
+    tentRotY = 0.42,
+    tentColor = "#5a6e4c",
+    firePos = [0.45, 0, -3.5],
+  } = opts;
+  const g = new THREE.Group();
+
+  const earthMat = makePBRMat({
+    key: `cmp_ea_${key}`,
+    color: "#525e3c",
+    triplet: canvasToPBRMaps(`cmp_em_${key}`, rep(speckledGroundTex(`cmp_${key}`, "#525e3c", "#333a25", "#6e734e", 37), 8, 10)),
+    roughness: 0.96,
+  });
+  const stoneMat = makePBRMat({
+    key: `cmp_st_${key}`,
+    color: "#7a7772",
+    triplet: assets.pbr.chipped_concrete ? repPBR(assets.pbr.chipped_concrete, 1, 1) : null,
+    roughness: 0.92,
+  });
+  const woodMat = makePBRMat({
+    key: `cmp_wd_${key}`,
+    color: "#6b472f",
+    triplet: canvasToPBRMaps(`cmp_wm_${key}`, rep(planksHD(), 2, 1)),
+    roughness: 0.88,
+  });
+
+  const ground = new THREE.Mesh(boxGeo(V(-14, -0.12, -20), V(14, 0, 8), 1, false), earthMat);
+  ground.receiveShadow = true;
+  g.add(ground);
+
+  // Campfire stone ring + crossed logs + warm glowing coals + warm radial PointLight
+  const [fx, fy, fz] = firePos;
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.14 + (i % 2) * 0.03, 0), stoneMat);
+    stone.position.set(fx + Math.cos(a) * 0.46, fy + 0.08, fz + Math.sin(a) * 0.46);
+    stone.scale.set(1.2, 0.72, 1.0);
+    stone.castShadow = stone.receiveShadow = true;
+    g.add(stone);
+  }
+  for (const ang of [0.4, -0.5, 1.35]) {
+    const log = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.72, 7), woodMat);
+    log.rotation.z = Math.PI / 2 - 0.35;
+    log.rotation.y = ang;
+    log.position.set(fx, fy + 0.14, fz);
+    log.castShadow = true;
+    g.add(log);
+  }
+  const coal = new THREE.Mesh(
+    new THREE.SphereGeometry(0.22, 10, 8),
+    new THREE.MeshStandardMaterial({ color: "#b84414", emissive: "#ff6e24", emissiveIntensity: 1.6, roughness: 0.7 }),
+  );
+  coal.scale.set(1.2, 0.5, 1.2);
+  coal.position.set(fx, fy + 0.08, fz);
+  coal.layers.set(NOINK);
+  g.add(coal);
+
+  const fireLight = new THREE.PointLight("#ff9642", 8.5, 11.0, 1.45);
+  fireLight.position.set(fx, fy + 0.62, fz);
+  fireLight.castShadow = true;
+  fireLight.shadow.mapSize.set(1024, 1024);
+  g.add(fireLight);
+
+  // Log benches flanking fire comfortably
+  for (const lb of [
+    { x: fx - 0.95, z: fz + 0.95, ry: 0.65 },
+    { x: fx + 1.15, z: fz - 0.3, ry: 1.4 },
+  ]) {
+    const logSeat = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 1.25, 9), woodMat);
+    logSeat.rotation.z = Math.PI / 2;
+    logSeat.rotation.y = lb.ry;
+    logSeat.position.set(lb.x, 0.16, lb.z);
+    logSeat.castShadow = logSeat.receiveShadow = true;
+    g.add(logSeat);
+  }
+
+  // A-frame canvas tent with ridge pole & dark doorway
+  const tentG = new THREE.Group();
+  const tentMat = makePBRMat({ key: `cmp_tn_${key}`, color: tentColor, roughness: 0.9 });
+  const tentInnerMat = makePBRMat({ key: `cmp_ti_${key}`, color: "#212621", roughness: 0.95 });
+  const roofShell = new THREE.Mesh(new THREE.ConeGeometry(1.45, 2.35, 3), tentMat);
+  roofShell.rotation.x = Math.PI / 2;
+  roofShell.rotation.z = Math.PI / 6;
+  roofShell.scale.set(1.15, 1, 0.95);
+  roofShell.position.set(0, 0.72, 0);
+  roofShell.castShadow = roofShell.receiveShadow = true;
+  const doorway = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.15, 3), tentInnerMat);
+  doorway.rotation.x = Math.PI / 2;
+  doorway.position.set(0, 0.45, 1.12);
+  const ridgePole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.55, 7), woodMat);
+  ridgePole.rotation.x = Math.PI / 2;
+  ridgePole.position.set(0, 1.42, 0);
+  tentG.add(roofShell, doorway, ridgePole);
+  tentG.position.set(...tentPos);
+  tentG.rotation.y = tentRotY;
+  g.add(tentG);
+
+  return { group: g, fireLight };
+}
+
+export interface RooftopTerraceKitOpts {
+  key: string;
+  assets: LoadedAssets;
+  xMin?: number;
+  xMax?: number;
+  zMin?: number;
+  zMax?: number;
+  signText?: string;
+}
+
+/** Elevated concrete urban rooftop terrace with pierced breeze-block parapets, water-tank tower, planters & city skyline. */
+export function createRooftopTerraceKit(opts: RooftopTerraceKitOpts): THREE.Group {
+  const { key, assets, xMin = -3.4, xMax = 3.4, zMin = -9.5, zMax = 3.5, signText = "TERAS ATAP L4" } = opts;
+  const g = new THREE.Group();
+
+  const slabMat = makePBRMat({
+    key: `rt_sl_${key}`,
+    color: "#98968f",
+    triplet: assets.pbr.chipped_concrete ? repPBR(assets.pbr.chipped_concrete, 3, 4) : null,
+    roughness: 0.92,
+    worldDirt: { bottomY: -0.1, topY: 0.35, color: "#4d5244", strength: 0.42 },
+  });
+  const brickMat = makePBRMat({
+    key: `rt_bk_${key}`,
+    color: "#9e5c48",
+    triplet: assets.pbr.brick_4 ? repPBR(assets.pbr.brick_4, 2, 1) : null,
+    roughness: 0.88,
+  });
+  const tankMat = makePBRMat({ key: `rt_tk_${key}`, color: "#2d4c68", roughness: 0.42, metalness: 0.2 });
+  const steelMat = makePBRMat({ key: `rt_st_${key}`, color: "#454c54", roughness: 0.55, metalness: 0.72 });
+
+  // Elevated terrace slab
+  const slab = new THREE.Mesh(boxGeo(V(xMin, -2.2, zMin), V(xMax, 0, zMax), 1, false), slabMat);
+  slab.receiveShadow = slab.castShadow = true;
+  g.add(slab);
+
+  // Solid base parapet + decorative breeze-block pillars along perimeter
+  const baseL = new THREE.Mesh(boxGeo(V(xMin, 0, zMin), V(xMin + 0.16, 0.52, zMax), 0, true), slabMat);
+  const baseR = new THREE.Mesh(boxGeo(V(xMax - 0.16, 0, zMin), V(xMax, 0.52, zMax), 0, true), slabMat);
+  const baseB = new THREE.Mesh(boxGeo(V(xMin, 0, zMin), V(xMax, 0.52, zMin + 0.16), 0, true), slabMat);
+  const capL = new THREE.Mesh(boxGeo(V(xMin - 0.03, 0.92, zMin), V(xMin + 0.19, 1.0, zMax), 0, true), slabMat);
+  const capR = new THREE.Mesh(boxGeo(V(xMax - 0.19, 0.92, zMin), V(xMax + 0.03, 1.0, zMax), 0, true), slabMat);
+  const capB = new THREE.Mesh(boxGeo(V(xMin - 0.03, 0.92, zMin - 0.03), V(xMax + 0.03, 1.0, zMin + 0.19), 0, true), slabMat);
+  for (const m of [baseL, baseR, baseB, capL, capR, capB]) {
+    m.castShadow = m.receiveShadow = true;
+    g.add(m);
+  }
+  // Breeze-block lattice uprights letting horizon light pierce parapet
+  for (let pz = zMin + 0.3; pz <= zMax - 0.3; pz += 0.42) {
+    const pL = new THREE.Mesh(boxGeo(V(xMin + 0.02, 0.52, pz - 0.08), V(xMin + 0.14, 0.92, pz + 0.08), 0, true), slabMat);
+    const pR = new THREE.Mesh(boxGeo(V(xMax - 0.14, 0.52, pz - 0.08), V(xMax - 0.02, 0.92, pz + 0.08), 0, true), slabMat);
+    pL.castShadow = pR.castShadow = true;
+    g.add(pL, pR);
+  }
+  for (let px = xMin + 0.35; px <= xMax - 0.35; px += 0.42) {
+    const pB = new THREE.Mesh(boxGeo(V(px - 0.08, 0.52, zMin + 0.02), V(px + 0.08, 0.92, zMin + 0.14), 0, true), slabMat);
+    pB.castShadow = true;
+    g.add(pB);
+  }
+
+  // Water tank tower (`toren`) standing on steel frame at far-left corner (`xMin+0.9, zMin+1.3`)
+  const tx = xMin + 0.95;
+  const tz = zMin + 1.35;
+  for (const ox of [-0.36, 0.36]) {
+    for (const oz of [-0.36, 0.36]) {
+      const leg = new THREE.Mesh(boxGeo(V(tx + ox - 0.04, 0, tz + oz - 0.04), V(tx + ox + 0.04, 1.45, tz + oz + 0.04), 0, true), steelMat);
+      leg.castShadow = true;
+      g.add(leg);
+    }
+  }
+  const tankPlat = new THREE.Mesh(boxGeo(V(tx - 0.46, 1.42, tz - 0.46), V(tx + 0.46, 1.52, tz + 0.46), 0, true), steelMat);
+  const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.46, 1.15, 14), tankMat);
+  tank.position.set(tx, 2.08, tz);
+  tank.castShadow = tank.receiveShadow = true;
+  g.add(tankPlat, tank);
+
+  // Brick stair bulkhead & terracotta planter on right edge
+  const bulkhead = new THREE.Mesh(boxGeo(V(xMax - 1.9, 0, zMin + 0.25), V(xMax - 0.2, 2.25, zMin + 2.1), 0, true), slabMat);
+  bulkhead.castShadow = bulkhead.receiveShadow = true;
+  const planter = new THREE.Mesh(boxGeo(V(xMax - 0.85, 0, -2.5), V(xMax - 0.2, 0.46, -0.7), 0, true), brickMat);
+  planter.castShadow = planter.receiveShadow = true;
+  const signMesh = createPBRWallPlaque(`rt_pq_${key}`, [signText], { w: 1.15, h: 0.32, bg: "#b0a388", accentBg: "#3d5e7a" });
+  signMesh.position.set(xMax - 1.05, 1.58, zMin + 2.12);
+  g.add(bulkhead, planter, signMesh);
+
+  // Surrounding urban skyline rooftops below horizon
+  const skyColors = ["#6e7782", "#7a6f69", "#5c6773", "#847c72"];
+  const blocks = [
+    { x: -10.5, z: -15, w: 4.5, d: 5.5, h: 6.5 },
+    { x: -6.8, z: -20, w: 5.2, d: 6.0, h: 8.2 },
+    { x: 0.4, z: -22, w: 6.8, d: 6.5, h: 7.4 },
+    { x: 7.5, z: -18, w: 5.0, d: 5.5, h: 6.8 },
+    { x: 10.8, z: -12, w: 4.4, d: 4.8, h: 5.2 },
+    { x: -9.5, z: -6, w: 4.0, d: 4.5, h: 4.5 },
+  ];
+  blocks.forEach((b, idx) => {
+    const m = makePBRMat({ key: `rt_sky_${key}_${idx}`, color: skyColors[idx % skyColors.length], roughness: 0.88 });
+    const mesh = new THREE.Mesh(boxGeo(V(b.x - b.w * 0.5, -8.5, b.z - b.d * 0.5), V(b.x + b.w * 0.5, -8.5 + b.h, b.z + b.d * 0.5), 0, true), m);
+    mesh.receiveShadow = mesh.castShadow = true;
+    g.add(mesh);
+  });
+
   return g;
 }
