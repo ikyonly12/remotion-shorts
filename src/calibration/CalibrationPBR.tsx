@@ -174,11 +174,11 @@ function camForShot(shotId: number, f: number): { pos: V3; look: V3; fov: number
       // W1A: Highland Footbridge Establish (low bridge planks -> bamboo rail -> village houses -> sunlit shafts)
       return establishShot({ origin: [0.85, 0.72, 1.2], look: [-0.25, 1.38, -11.5], progress: u, pushDistance: 0.75, fov: 66, swayT: t });
     case 2:
-      // W1B: Footbridge dialogue w/ readable riverside sign clear of bodies
+      // W1B: Footbridge dialogue framing both speakers comfortably + entire JEMBATAN KALI sign unobstructed
       return {
-        pos: [-1.15, 1.32, -2.0 - u * 0.25],
-        look: [0.35, 1.2, -7.2],
-        fov: 46,
+        pos: [-1.45, 1.32, -1.55 - u * 0.25],
+        look: [0.15, 1.22, -7.2],
+        fov: 48,
         roll: 0,
       };
     case 3:
@@ -511,8 +511,8 @@ function createCalibrationWorld(): StoryWorld {
     accentBg: "#254e68",
     fontSize: 48,
   });
-  w5Sign.position.set(1.62, 0.04, 145.4);
-  w5Sign.rotation.y = -0.35;
+  w5Sign.position.set(1.75, 0.04, 146.5);
+  w5Sign.rotation.y = -0.32;
   const w5Clutter = createStreetClutterCluster("w5_cl", assets);
   w5Clutter.position.set(-1.3, 0.04, 150.2);
   const w5Bucket = createBucket({ col: "#2e6a8a", rTop: 0.2, rBot: 0.16, h: 0.28, handleLen: 0 });
@@ -550,8 +550,8 @@ function createCalibrationWorld(): StoryWorld {
     2: { targets: [[-0.9, HEAD_Y, -5.6], [0.45, HEAD_Y, -6.4], [0.95, 1.35, -8.8], [1.52, 1.35, -8.8], [2.05, 1.35, -8.8]], actorCards: [[-0.9, 0.04, -5.6], [0.45, 0.04, -6.4]] },
     5: { targets: [[-0.9, HEAD_Y, 89.2], [0.9, HEAD_Y, 87.2]], actorCards: [[-0.9, 0.02, 89.2], [0.9, 0.02, 87.2]] },
     6: { targets: [[-0.9, HEAD_Y, 89.2]], actorCards: [[-0.9, 0.02, 89.2]] },
-    9: { targets: [[-0.68, HEAD_Y, 148.6], [0.68, HEAD_Y, 148.5], [1.05, 1.35, 145.4], [1.62, 1.35, 145.4], [2.15, 1.35, 145.4]], actorCards: [[-0.68, 0.04, 148.6], [0.68, 0.04, 148.5]] },
-    10: { targets: [[-0.75, HEAD_Y, 148.6], [1.05, 1.35, 145.4], [1.62, 1.35, 145.4]], actorCards: [[-0.75, 0.04, 148.6]] },
+    9: { targets: [[-0.68, HEAD_Y, 148.6], [0.68, HEAD_Y, 148.5], [1.2, 1.35, 146.5], [1.75, 1.35, 146.5]], actorCards: [[-0.68, 0.04, 148.6], [0.68, 0.04, 148.5]] },
+    10: { targets: [[-0.75, HEAD_Y, 148.6], [1.2, 1.35, 146.5], [1.75, 1.35, 146.5]], actorCards: [[-0.75, 0.04, 148.6]] },
   };
 
   const update = (shotId: number, frame: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene, gl?: THREE.WebGLRenderer): V3 => {
