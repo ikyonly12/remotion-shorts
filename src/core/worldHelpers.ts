@@ -74,6 +74,7 @@ export function createSkyRig(root: THREE.Object3D, opts: { shadowRange?: number;
   const sun = new THREE.DirectionalLight("#fff0d6", 2.6);
   sun.castShadow = true;
   sun.shadow.mapSize.set(4096, 4096);
+  sun.shadow.radius = 2.6;
   sun.shadow.camera.left = -shadowRange; sun.shadow.camera.right = shadowRange;
   sun.shadow.camera.top = shadowRange; sun.shadow.camera.bottom = -shadowRange;
   sun.shadow.camera.near = 1; sun.shadow.camera.far = 260;

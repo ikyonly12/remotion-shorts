@@ -10,8 +10,8 @@ import { bodyFront, bodySide, fxBurst, fxCloud, fxSparkle, fxSplash, Outfit } fr
 import { createCatenaryCable, createDustMotes, DustHandle } from "../../core/atmosphere";
 import { createSurfaceWater } from "../../core/water";
 import { facadeHD, planksHD, rep, roof, stoneHD } from "../../core/paint";
-import { tileWallHD } from "../../core/textures";
-import { twoTone } from "../../core/shade";
+import { plasterWallHD, tileWallHD } from "../../core/textures";
+import { TONE, twoTone } from "../../core/shade";
 import { applyShotLighting, createSkyRig, SkyRig } from "../../core/worldHelpers";
 import { NOINK } from "../../core/ink";
 import { V3, clamp01 } from "../../core/camera";
@@ -24,10 +24,13 @@ import {
   boxGeo,
   createCar,
   createKampungHouse,
+  createLaundryLine,
   createMotorbike,
   createPosRonda,
+  createPottedPlant,
   createSignPost,
   createStreetCart,
+  createWarungTable,
   createWarmLightPool,
   makeToonMat,
   quad,
@@ -104,24 +107,24 @@ const WARGA_OUTFIT: Outfit = {
 
 export function createKampungPamerWorld(): StoryWorld {
   const root = new THREE.Group();
-  const rig: SkyRig = createSkyRig(root, { shadowRange: 30, withClouds: true });
+  const rig: SkyRig = createSkyRig(root, { shadowRange: 20, withClouds: true });
   const batch = new Batch();
 
   // ---- Crisp Indonesian Conblock Alley, Sidewalks, Mossy Selokan Gutter (Zero Neon Yellow) ----
   const alleyTex = stoneHD("gang_paving", ["#697080", "#5d6473", "#727989", "#555c6b"], "#3d434f");
   const walkTex = stoneHD("kampung_walk", ["#7b8290", "#6f7684", "#848b99"], "#4f5562");
-  const alleyMat = lam({ color: "#b0b8c6", map: rep(alleyTex, 1.5, 14) });
+  const alleyMat = lam({ color: "#929aa8", map: rep(alleyTex, 1.5, 14) });
   const walkMat = lam({ color: "#9da4b2", map: rep(walkTex, 1.5, 14) });
   const gutterMat = lam({ color: "#636b5f", map: rep(stoneHD("gutterStone"), 1, 16) });
 
-  // Central gang cobble road (x: -2.2..2.2) + sidewalks
-  batch.add(quad(V(-2.2, 0, -40), V(2.2, 0, -40), V(2.2, 0, 14), V(-2.2, 0, 14), 1, 1), alleyMat);
+  // Central gang cobble road (x: -2.2..2.2) + sidewalks (solid boxGeo ensures upward +Y normal & crisp UVs)
+  batch.add(boxGeo(V(-2.2, -0.10, -40), V(2.2, 0.0, 14), 1.6, false), alleyMat);
   batch.add(boxGeo(V(-4.4, -0.05, -40), V(-2.2, 0.08, 14), 2, false), walkMat);
   batch.add(boxGeo(V(2.9, -0.05, -40), V(5.0, 0.08, 14), 2, false), walkMat);
-  // Selokan / got trench along right edge (x: 2.2..2.9)
-  batch.add(quad(V(2.2, -0.35, -40), V(2.9, -0.35, -40), V(2.9, -0.35, 14), V(2.2, -0.35, 14), 1, 12), gutterMat);
-  batch.add(quad(V(2.2, -0.35, -40), V(2.2, 0, -40), V(2.2, 0, 14), V(2.2, -0.35, 14), 1, 12), gutterMat);
-  batch.add(quad(V(2.9, -0.35, -40), V(2.9, 0.08, -40), V(2.9, 0.08, 14), V(2.9, -0.35, 14), 1, 12), gutterMat);
+  // Selokan / got trench along right edge (x: 2.2..2.9, outward-facing winding normals)
+  batch.add(quad(V(2.2, -0.35, 14), V(2.9, -0.35, 14), V(2.9, -0.35, -40), V(2.2, -0.35, -40), 1, 12), gutterMat);
+  batch.add(quad(V(2.2, -0.35, -40), V(2.2, -0.35, 14), V(2.2, 0, 14), V(2.2, 0, -40), 12, 1), gutterMat);
+  batch.add(quad(V(2.9, -0.35, 14), V(2.9, -0.35, -40), V(2.9, 0.08, -40), V(2.9, 0.08, 14), 12, 1), gutterMat);
   // Concrete slab bridges over the selokan at house entrances
   for (const bz of [-19.5, -12.5, -4.2, 3.5]) {
     batch.add(boxGeo(V(2.15, 0.02, bz - 0.8), V(2.95, 0.10, bz + 0.8), 1, true), walkMat);
@@ -219,7 +222,7 @@ export function createKampungPamerWorld(): StoryWorld {
   const sH = 3.95;
   const sD = 4.6;
   const somadWallM = lam({ color: "#ffffff", map: facadeHD("somad_fac", sW, sH, { wall: "#e9dbc2", shutter: "#b83c34", door: true, timber: true }) });
-  const somadSideM = lam({ color: "#cfc1ad" });
+  const somadSideM = lam({ color: "#ffffff", map: rep(plasterWallHD("somad_side", "#dfd1bb", "#8f826f"), 1.5, 1.2) });
   const darkRafterM = lam({ color: "#3b2820" });
   const darkAtticM = lam({ color: "#21191a" });
   const tileM = lam({ color: "#ffffff", map: rep(tileWallHD("somad_fence", { line: "#b83c34", cols: 6, rows: 6 }), 3, 1) });
@@ -259,7 +262,11 @@ export function createKampungPamerWorld(): StoryWorld {
   );
   gableGeo.computeVertexNormals();
   gableGeo.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0.5, 1, 0, 0, 1, 0, 0.5, 1], 2));
-  const roofBack = new THREE.Mesh(gableGeo, lam({ map: rep(roof("#b84b34"), 3, 2) }));
+  const roofBackMat = lam({ map: rep(roof("#b84b34"), 3, 2), side: THREE.DoubleSide });
+  const roofBack = new THREE.Mesh(gableGeo, roofBackMat);
+  // Vertical attic core wall under the ridge so broken-tile gaps show a dark shadowed attic, never sky
+  const ridgeWall = new THREE.Mesh(boxGeo(V(-sW / 2, sH - 0.05, -sD / 2 - 0.12), V(sW / 2, gyR - 0.06, -sD / 2 + 0.06), 0, true), darkAtticM);
+  somadHouse.add(ridgeWall);
 
   // Dark slatted rafters (usuk) + horizontal purlins (reng) along the exact front slope (angle = atan2(1.50, 2.85) = 0.4844)
   const slopeAngle = Math.atan2(gyR - gy0, gzF - gzM);
@@ -331,7 +338,9 @@ export function createKampungPamerWorld(): StoryWorld {
   const uStick = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.32, 8), lam({ color: "#3d332c" }));
   uStick.position.y = 0.88;
   umbrella.add(uCanopy, uRim, uStick);
-  umbrella.position.set(3.95, 0.22, -3.25);
+  umbrella.position.set(4.12, 0.22, -3.42);
+  umbrella.rotation.z = 0.08;
+  umbrella.rotation.y = -0.3;
   umbrella.visible = false;
   root.add(umbrella);
 
@@ -356,6 +365,40 @@ export function createKampungPamerWorld(): StoryWorld {
   galon.position.set(WARUNG_POS[0] + 0.4, 0.29, WARUNG_POS[2] + 1.72);
   lpg.castShadow = galon.castShadow = true;
   root.add(lpg, galon);
+
+  // Lived-in Indonesian kampung clutter: warung dining table, laundry lines, potted plants, selokan weeds
+  const warungTable = createWarungTable({ scale: 0.95 });
+  warungTable.position.set(-2.35, 0.08, -11.35);
+  warungTable.rotation.y = Math.PI / 2;
+  root.add(warungTable);
+
+  for (const [lx, lz, cols] of [
+    [-2.55, -16.2, ["#e2564a", "#3d8ad4", "#f0c243", "#4ca36c"]],
+    [3.35, -16.8, ["#4d96db", "#f2f0e6", "#d96348"]],
+  ] as const) {
+    const ll = createLaundryLine({ span: 2.3, height: 1.9, colors: [...cols] });
+    ll.position.set(lx, 0.08, lz);
+    ll.rotation.y = Math.PI / 2;
+    root.add(ll);
+  }
+
+  for (const [px, pz, sc, lc] of [
+    [-2.35, -7.2, 0.9, "#4e9241"],
+    [3.25, -6.5, 0.85, "#59a148"],
+    [3.25, -1.6, 0.8, "#4c8e3e"],
+    [-2.32, -13.5, 0.95, "#5aa64a"],
+    [-2.32, -19.8, 0.9, "#4c8e3f"],
+    [3.25, -11.5, 0.9, "#529843"],
+    [3.25, 2.2, 0.85, "#599e48"],
+  ] as const) {
+    const pot = createPottedPlant({ scale: sc, leafCol: lc });
+    pot.position.set(px, 0.08, pz);
+    root.add(pot);
+  }
+
+  for (const gz of [-24.0, -18.2, -11.2, -6.0, -2.5, 4.0]) {
+    addBush(batch, 2.12, 0.02, gz, 0.24, "#4b8a3f");
+  }
 
   const posRonda = createPosRonda({ label: "POS RONDA RT 05", roofCol: "#2d6a4f" });
   posRonda.position.set(POS_RONDA_POS[0], POS_RONDA_POS[1], POS_RONDA_POS[2]);
@@ -433,7 +476,7 @@ export function createKampungPamerWorld(): StoryWorld {
   rainGroup.visible = false;
   root.add(rainGroup);
 
-  const dust: DustHandle = createDustMotes(root, 40, { x: [-3.5, 4.5], y: [0.5, 3.8], z: [-15, 3] }, { size: 0.11, opacity: 0.48 });
+  const dust: DustHandle = createDustMotes(root, 85, { x: [-3.5, 4.5], y: [0.4, 3.8], z: [-18, 4] }, { size: 0.16, opacity: 0.56 });
   batch.build(root);
 
   // ---- Dynamic Pool for 2D-in-3D Actors & Comic FX ----
@@ -450,6 +493,18 @@ export function createKampungPamerWorld(): StoryWorld {
       sunEl: shot.sunEl,
       hideClouds: shot.light === "night",
     });
+
+    // Warm shadow bounce + atmospheric distance haze so shaded walls stay alive & background separates
+    if (shot.light === "golden") {
+      TONE.uShadeCol.value.set(0.24, 0.23, 0.34);
+      TONE.uTerm.value = 0.16;
+      TONE.uBounce.value.set(0.11, 0.065, 0.03);
+      rig.fog.near = 14;
+      rig.fog.far = 75;
+    } else if (shot.light === "moody") {
+      rig.fog.near = 12;
+      rig.fog.far = 65;
+    }
 
     const isStorm = shotId >= 12;
     const isNightish = shot.light === "night" || shot.light === "moody";
@@ -634,9 +689,9 @@ export function createKampungPamerWorld(): StoryWorld {
             light: lAng,
             seed: 22,
           }),
-        x: shotId === 14 ? -1.68 : PAK_RT_POS[0],
+        x: shotId === 14 ? -1.72 : PAK_RT_POS[0],
         y: 0.08,
-        z: shotId === 14 ? -9.85 : PAK_RT_POS[2],
+        z: shotId === 14 ? -9.45 : PAK_RT_POS[2],
       });
     }
 

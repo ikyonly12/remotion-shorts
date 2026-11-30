@@ -129,8 +129,12 @@ const ShotCanvas: React.FC<{
       width={1080}
       height={1920}
       {...(dprOverride() ? { dpr: dprOverride() } : {})}
-      shadows
+      shadows="percentage"
       gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }}
+      onCreated={({ gl }) => {
+        gl.shadowMap.enabled = true;
+        gl.shadowMap.type = THREE.PCFShadowMap;
+      }}
       camera={{ fov: 40, near: 0.2, far: 1500 }}
     >
       <InnerScene shotId={shotId} shots={shots} dofStops={dofStops} createWorld={createWorld} />

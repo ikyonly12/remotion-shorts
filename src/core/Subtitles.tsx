@@ -98,12 +98,12 @@ export const Subtitles: React.FC<{
           fontFamily: "'Inter', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif",
           fontWeight: 900,
           fontSize,
-          lineHeight: 1.16,
-          letterSpacing: "-0.015em",
+          lineHeight: 1.18,
+          letterSpacing: "0.01em",
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "center",
-          gap: "12px 16px",
+          gap: "14px 26px",
         }}
       >
         {active.words.map((w, idx) => {
@@ -116,6 +116,7 @@ export const Subtitles: React.FC<{
                 color: wordColor,
                 transform: isCurrent ? "scale(1.06)" : "scale(1)",
                 display: "inline-block",
+                padding: isCurrent ? "0 4px" : "0 1px",
                 WebkitTextStroke: "10px #111318",
                 paintOrder: "stroke fill",
                 textShadow: "0 4px 12px rgba(0,0,0,0.65)",

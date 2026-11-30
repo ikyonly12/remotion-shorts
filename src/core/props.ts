@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { twoTone } from "./shade";
 import { facadeHD, planksHD, rep, roof } from "./paint";
-import { signBoardTex, tileWallHD } from "./textures";
+import { plasterWallHD, signBoardTex, tileWallHD } from "./textures";
 import { NOINK } from "./ink";
 
 export const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -427,13 +427,13 @@ export function createKampungHouse(opts: {
   } = opts;
   const g = new THREE.Group();
   const wallM = makeToonMat("#ffffff", facadeHD(key, w, h, { wall: wallCol, shutter: shutterCol, door, timber: true, brick }));
-  const sideM = makeToonMat(brick ? "#be684b" : wallCol);
   const roofM = makeToonMat("#ffffff", rep(roof(roofCol), Math.max(2, Math.round(w / 2)), 2));
   const woodM = makeToonMat("#754d30");
   const canopyM = makeToonMat("#6c7480");
 
-  // Main house body
-  const body = new THREE.Mesh(boxGeo(V(-w / 2, 0, -d), V(w / 2, h, 0), 0, true), sideM);
+  // Main house body (weathered textured side plaster/brick instead of flat plastic walls)
+  const sideTexM = makeToonMat(brick ? "#d68466" : "#ffffff", rep(plasterWallHD(`side_${key}`, brick ? "#c87858" : wallCol, "#857b6c"), 1.5, 1.2));
+  const body = new THREE.Mesh(boxGeo(V(-w / 2, 0, -d), V(w / 2, h, 0), 0, true), sideTexM);
   const frontFace = new THREE.Mesh(quad(V(-w / 2, 0, 0.01), V(w / 2, 0, 0.01), V(w / 2, h, 0.01), V(-w / 2, h, 0.01)), wallM);
   body.castShadow = body.receiveShadow = true;
   frontFace.receiveShadow = true;
@@ -530,7 +530,7 @@ export function createWarmLightPool(radius = 2.4, color = "#ffcf82", opacity = 0
   return m;
 }
 
-/** Procedural stylized Indonesian motorcycle / scooter with headlight, seat, chrome exhaust, and wheels. */
+/** Procedural stylized Indonesian motorcycle / scooter with rims, fenders, mirrors, round headlight, and chrome exhaust. */
 export function createMotorbike(opts: { bodyCol?: string; seatCol?: string; scale?: number } = {}) {
   const { bodyCol = "#d93438", seatCol = "#262328", scale = 1 } = opts;
   const g = new THREE.Group();
@@ -540,29 +540,46 @@ export function createMotorbike(opts: { bodyCol?: string; seatCol?: string; scal
   const seatM = makeToonMat(seatCol);
   const headM = new THREE.MeshBasicMaterial({ color: new THREE.Color("#fff5c8").multiplyScalar(2.2) });
 
-  const wGeo = new THREE.CylinderGeometry(0.30, 0.30, 0.14, 14);
+  const wGeo = new THREE.CylinderGeometry(0.30, 0.30, 0.14, 16);
   wGeo.rotateZ(Math.PI / 2);
+  const rimGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.15, 12);
+  rimGeo.rotateZ(Math.PI / 2);
   for (const wz of [-0.62, 0.62]) {
     const t = new THREE.Mesh(wGeo, tireM);
     t.position.set(0, 0.30, wz);
     t.castShadow = true;
-    g.add(t);
+    const rim = new THREE.Mesh(rimGeo, chromeM);
+    rim.position.set(0, 0.30, wz);
+    g.add(t, rim);
   }
   const frame = new THREE.Mesh(boxGeo(V(-0.18, 0.36, -0.58), V(0.18, 0.72, 0.55), 0, true), bodyM);
-  const tank = new THREE.Mesh(boxGeo(V(-0.20, 0.68, 0.05), V(0.20, 0.90, 0.45), 0, true), bodyM);
-  const seat = new THREE.Mesh(boxGeo(V(-0.16, 0.72, -0.52), V(0.16, 0.85, 0.06), 0, true), seatM);
+  const tank = new THREE.Mesh(boxGeo(V(-0.21, 0.68, 0.04), V(0.21, 0.92, 0.46), 0, true), bodyM);
+  const fenderF = new THREE.Mesh(boxGeo(V(-0.10, 0.56, 0.40), V(0.10, 0.64, 0.80), 0, true), bodyM);
+  const fenderB = new THREE.Mesh(boxGeo(V(-0.12, 0.58, -0.82), V(0.12, 0.68, -0.45), 0, true), bodyM);
+  const seat = new THREE.Mesh(boxGeo(V(-0.17, 0.72, -0.52), V(0.17, 0.86, 0.08), 0, true), seatM);
   const fork = new THREE.Mesh(boxGeo(V(-0.10, 0.32, 0.48), V(0.10, 1.08, 0.62), 0, true), chromeM);
-  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.72, 8), chromeM);
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.76, 8), chromeM);
   bar.rotation.z = Math.PI / 2;
   bar.position.set(0, 1.08, 0.55);
-  const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.78, 10), chromeM);
-  exhaust.rotation.x = Math.PI / 2;
-  exhaust.position.set(0.21, 0.30, -0.28);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.08), headM);
-  head.position.set(0, 0.95, 0.63);
+  // Left & right side mirrors
+  for (const sx of [-0.30, 0.30]) {
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.22, 6), chromeM);
+    stem.position.set(sx, 1.18, 0.55);
+    const mir = new THREE.Mesh(boxGeo(V(-0.05, 0, -0.02), V(0.05, 0.07, 0.02), 0, true), seatM);
+    mir.position.set(sx, 1.30, 0.55);
+    g.add(stem, mir);
+  }
+  const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.80, 10), chromeM);
+  exhaust.rotation.x = Math.PI / 2 - 0.12;
+  exhaust.position.set(0.21, 0.34, -0.28);
+  const headHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.10, 0.10, 12), chromeM);
+  headHousing.rotation.x = Math.PI / 2;
+  headHousing.position.set(0, 0.96, 0.61);
+  const head = new THREE.Mesh(new THREE.CircleGeometry(0.085, 12), headM);
+  head.position.set(0, 0.96, 0.665);
   head.layers.set(NOINK);
 
-  for (const m of [frame, tank, seat, fork, bar, exhaust]) {
+  for (const m of [frame, tank, fenderF, fenderB, seat, fork, bar, exhaust, headHousing]) {
     m.castShadow = m.receiveShadow = true;
     g.add(m);
   }
@@ -602,5 +619,91 @@ export function createPosRonda(opts: { key?: string; label?: string; roofCol?: s
     g.add(m);
   }
   g.add(sign);
+  return g;
+}
+
+/** Procedural terracotta pot with lush kampung foliage cluster for porches, walls, and alleys. */
+export function createPottedPlant(opts: { potCol?: string; leafCol?: string; scale?: number } = {}) {
+  const { potCol = "#b85c3e", leafCol = "#4f9442", scale = 1 } = opts;
+  const g = new THREE.Group();
+  const potM = makeToonMat(potCol);
+  const leafM = makeToonMat(leafCol);
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.15, 0.32, 10), potM);
+  pot.position.y = 0.16;
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.06, 10), potM);
+  rim.position.y = 0.31;
+  g.add(pot, rim);
+  for (const [ox, oy, oz, r] of [[0, 0.48, 0, 0.22], [-0.14, 0.42, 0.08, 0.16], [0.14, 0.43, -0.07, 0.17]] as const) {
+    const l = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), leafM);
+    l.position.set(ox, oy, oz);
+    l.castShadow = true;
+    g.add(l);
+  }
+  pot.castShadow = rim.castShadow = true;
+  g.scale.setScalar(scale);
+  return g;
+}
+
+/** Procedural Indonesian warung wooden dining table + bench + kerupuk jar + thermos flask. */
+export function createWarungTable(opts: { woodCol?: string; scale?: number } = {}) {
+  const { woodCol = "#a87042", scale = 1 } = opts;
+  const g = new THREE.Group();
+  const woodM = makeToonMat(woodCol, rep(planksHD(), 0.8, 0.8));
+  const legM = makeToonMat("#614026");
+  const top = new THREE.Mesh(boxGeo(V(-0.68, 0.68, -0.36), V(0.68, 0.74, 0.36), 0, true), woodM);
+  const bench = new THREE.Mesh(boxGeo(V(-0.65, 0.36, 0.44), V(0.65, 0.42, 0.72), 0, true), woodM);
+  for (const lx of [-0.56, 0.56]) {
+    for (const lz of [-0.28, 0.28]) {
+      const leg = new THREE.Mesh(boxGeo(V(lx - 0.035, 0, lz - 0.035), V(lx + 0.035, 0.68, lz + 0.035), 0, true), legM);
+      leg.castShadow = true;
+      g.add(leg);
+    }
+    const bLeg = new THREE.Mesh(boxGeo(V(lx - 0.03, 0, 0.48), V(lx + 0.03, 0.36, 0.68), 0, true), legM);
+    bLeg.castShadow = true;
+    g.add(bLeg);
+  }
+  // Kerupuk glass jar (with lid) & thermos flask
+  const jar = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.11, 0.11, 0.24, 10),
+    new THREE.MeshLambertMaterial({ color: "#d8eef8", transparent: true, opacity: 0.72 }),
+  );
+  jar.position.set(-0.32, 0.86, 0.02);
+  const jarLid = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.04, 10), makeToonMat("#d9483b"));
+  jarLid.position.set(-0.32, 0.99, 0.02);
+  const termos = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.26, 10), makeToonMat("#e04e5e"));
+  termos.position.set(0.36, 0.87, -0.05);
+  for (const m of [top, bench, jarLid, termos]) {
+    m.castShadow = m.receiveShadow = true;
+    g.add(m);
+  }
+  g.add(jar);
+  g.scale.setScalar(scale);
+  return g;
+}
+
+/** Procedural Indonesian kampung clothesline (poles + rope + colorful hanging shirts/shorts). */
+export function createLaundryLine(opts: { span?: number; height?: number; colors?: string[] } = {}) {
+  const { span = 2.6, height = 1.95, colors = ["#e05248", "#3f8cd9", "#f0c243", "#4ca36c"] } = opts;
+  const g = new THREE.Group();
+  const bambooM = makeToonMat("#8f7848");
+  const ropeM = makeToonMat("#2a2628");
+  for (const sx of [-span / 2, span / 2]) {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, height, 8), bambooM);
+    p.position.set(sx, height / 2, 0);
+    p.castShadow = true;
+    g.add(p);
+  }
+  const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, span, 6), ropeM);
+  rope.rotation.z = Math.PI / 2;
+  rope.position.y = height - 0.12;
+  g.add(rope);
+  colors.forEach((col, i) => {
+    const cx = -span * 0.36 + i * ((span * 0.72) / Math.max(colors.length - 1, 1));
+    const cloth = new THREE.Mesh(boxGeo(V(-0.19, -0.44, -0.02), V(0.19, 0, 0.02), 0, true), makeToonMat(col));
+    cloth.position.set(cx, height - 0.13, 0);
+    cloth.rotation.x = 0.06;
+    cloth.castShadow = true;
+    g.add(cloth);
+  });
   return g;
 }
