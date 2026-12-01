@@ -246,7 +246,51 @@ const DEF_LIGHT = rad(-120);
 export type Expr = "neutral" | "stern" | "grin" | "laugh" | "whistle" | "nervous" | "shock" | "relief" | "relief_open" | "dazed"
   | "pained" | "smile" | "smile_closed" | "lick" | "smug";
 type EyeK = "dot" | "small" | "lid" | "slit" | "happy" | "dash" | "squeeze" | "shock" | "shockHalf" | "spiral";
-type MouthK = "dash" | "frown" | "smirk" | "smile" | "smileWide" | "grin" | "laugh" | "o" | "O" | "wave" | "teeth" | "lick";
+export type MouthK = "dash" | "frown" | "smirk" | "smile" | "smileWide" | "grin" | "laugh" | "o" | "O" | "wave" | "teeth" | "lick";
+
+export type SpokenWord = { word: string; s: number; e: number; speaker?: string; mood?: string };
+export type SpeechCue = { speaking: boolean; mouth?: MouthK; headNodDeg: number; gestureWave?: number };
+
+/**
+ * Deterministic word/syllable lip-sync & speaking micro-choreography from words.json timestamps.
+ * Pass `speaker` to isolate one character's dialogue lines; omit to react to any active word.
+ */
+export function speechLipAt(t: number, words: readonly SpokenWord[], speaker?: string): SpeechCue {
+  if (!words.length) return { speaking: false, headNodDeg: 0 };
+  const active = words.find((w) => {
+    if (speaker && w.speaker && w.speaker !== speaker) return false;
+    return t >= w.s - 0.02 && t <= w.e + 0.03;
+  });
+  if (!active) return { speaking: false, headNodDeg: 0 };
+
+  const clean = active.word.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const dur = Math.max(0.08, active.e - active.s);
+  const u = clamp((t - active.s) / dur, 0, 0.999);
+  const vowels = clean.match(/[aiueo]/g) ?? [];
+  const sylCount = Math.max(1, vowels.length, Math.ceil(dur / 0.13));
+  const sylPos = u * sylCount;
+  const sylIdx = Math.min(sylCount - 1, Math.floor(sylPos));
+  const localPhase = sylPos - sylIdx;
+
+  // Brief lip closure at consonant boundaries between syllables
+  let m: MouthK = "smile";
+  if (localPhase < 0.16 || localPhase > 0.88) {
+    m = "dash";
+  } else {
+    const v = vowels[sylIdx % Math.max(1, vowels.length)] ?? "a";
+    if (v === "o" || v === "u") m = localPhase > 0.35 && localPhase < 0.72 ? "o" : "O";
+    else if (v === "a") m = active.mood === "intense" || active.mood === "hook" ? "O" : "grin";
+    else if (v === "i" || v === "e") m = localPhase < 0.55 ? "teeth" : "smileWide";
+    else m = "grin";
+  }
+
+  return {
+    speaking: true,
+    mouth: m,
+    headNodDeg: Math.sin(t * 9.5) * 3.2,
+    gestureWave: Math.sin(t * 7.2) * 0.45,
+  };
+}
 
 const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: MouthK }> = {
   neutral: { eye: ["lid", "lid"], brow: [0, -1], mouth: "dash" },
@@ -345,7 +389,7 @@ const drawGlasses = (p: Pen, kind: GlassesKind | undefined, fx: number, ey: numb
 
 const faceFront = (
   p: Pen, cx: number, cy: number, W: number, expr: Expr, facing: number, look: number, lid: number,
-  brim: boolean, skin: string, o: Outfit,
+  brim: boolean, skin: string, o: Outfit, mouthOverride?: MouthK,
 ) => {
   const u = W / 100, F = FACE[expr], fx = cx + 7 * u * facing;
   const ex = (F.eye[0] === "shock" ? 12 : 13) * u, ey = cy;
@@ -359,7 +403,7 @@ const faceFront = (
   }
   drawGlasses(p, o.glasses, fx, ey, ex, u, false);
   const mx = cx + 8 * u * facing, my = cy + 20 * u;
-  mouth(p, F.mouth, mx, my, u);
+  mouth(p, mouthOverride ?? F.mouth, mx, my, u);
   if (o.moustache) for (const s of [-1, 1])
     taper(p, [mx + s * 1.5 * u, cy + 12.5 * u], [mx + s * (o.build === "stout" ? 19 : 15) * u, cy + (o.build === "stout" ? 10.5 : 15) * u], o.build === "stout" ? 5.5 * u : 4.5 * u, 1.6 * u, o.moustache);
   if (o.stubble) {
@@ -370,6 +414,7 @@ const faceFront = (
 
 const faceSide = (
   p: Pen, hx: number, hy: number, W: number, expr: Expr, lid: number, brim: boolean, skin: string, o: Outfit,
+  mouthOverride?: MouthK,
 ) => {
   const u = W / 100, F = FACE[expr], ex = hx + 27 * u, ey = hy;
   const kind = eyeKind(F.eye[1], lid);
@@ -379,7 +424,7 @@ const faceSide = (
   if (kind === "shock" || kind === "shockHalf") p.arc(ex, by - 6 * u, 9 * u, 3 * u, 200, 340, 4 * u);
   else taper(p, [ex + 8 * u, by + dI * u], [ex - 7 * u, by - u + dO * u], 5 * u, 2.5 * u);
   p.stroke([[hx + 44 * u, hy + 4 * u], [hx + 47.5 * u, hy + 9 * u], [hx + 43 * u, hy + 10 * u]], 3 * u);
-  mouth(p, F.mouth, hx + 33 * u, hy + 21 * u, u, 0.62);
+  mouth(p, mouthOverride ?? F.mouth, hx + 33 * u, hy + 21 * u, u, 0.62);
   if (o.moustache) taper(p, [hx + 41 * u, hy + 13.5 * u], [hx + 25 * u, hy + (o.build === "stout" ? 11.5 : 16) * u], o.build === "stout" ? 5.5 * u : 4.5 * u, 1.6 * u, o.moustache);
   if (expr === "nervous") p.ell(hx - 30 * u, hy - 24 * u, 3 * u, 5 * u, "#9fd4ff", 2 * u);
 };
@@ -485,7 +530,8 @@ const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number 
 export type FrontOpts = {
   phase?: number;
   expr?: Expr;
-  mode?: "walk" | "stand" | "sit" | "crouch" | "fall" | "kneel";
+  mouthOverride?: MouthK;
+  mode?: "walk" | "stand" | "sit" | "crouch" | "fall" | "kneel" | "ride_bike" | "ride_moto";
   look?: number;
   blink?: boolean | number;
   lift?: number;
@@ -581,7 +627,7 @@ const drawHeldProp = (p: Pen, prop: HeldProp, hx: number, hy: number, u: number)
 
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
   const {
-    phase = 0, expr = "neutral", mode = "stand", look = 0, blink = false, lift = 55, prop = null,
+    phase = 0, expr = "neutral", mouthOverride, mode = "stand", look = 0, blink = false, lift = 55, prop = null,
     tilt = 0, headTilt = 0, wave, armPose = "idle", light = DEF_LIGHT, facing = 0, seed = 1, shockLines = false,
     editorial = false, outlineScale,
   } = opts;
@@ -590,8 +636,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
   const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? (editorial ? SKIN_EDITORIAL : SKIN), two = Math.PI * 2, lid = lidOf(blink);
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
-  const bob = mode === "walk" ? 0.018 * tall * Math.cos(2 * two * phase) : 0;
-  const crouchDrop = mode === "crouch" || mode === "kneel" ? 0.42 * HH : 0;
+  const riding = mode === "ride_bike" || mode === "ride_moto";
+  const bob = mode === "walk" ? 0.018 * tall * Math.cos(2 * two * phase) : mode === "ride_bike" ? 0.012 * tall * Math.cos(2 * two * phase) : 0;
+  const crouchDrop = mode === "crouch" || mode === "kneel" ? 0.42 * HH : riding ? 0.24 * HH : 0;
   const torsoBot = mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob + crouchDrop;
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 5 * u * olK;
@@ -604,6 +651,15 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
       const h: P2 = [300 + side * 15 * u, hipY], k: P2 = [300 + side * 36 * u, hipY + 0.2 * HH], f: P2 = [300 + side * 44 * u, sole - 8 * u];
       p.stroke(curve(h, k, f), legW, legCol);
       footStroke(p, [f[0] - side * 2 * u, f[1]], [f[0] + side * 12 * u, f[1] - 5 * u], footW, footCol);
+    }
+  } else if (riding) {
+    for (const [side, ph] of [[-1, 0], [1, 0.5]] as const) {
+      const pedalUp = mode === "ride_bike" ? Math.sin(two * (phase + ph)) * 22 * u : 0;
+      const h: P2 = [300 + side * 18 * u, hipY];
+      const k: P2 = [300 + side * 38 * u, hipY + 0.34 * HH - pedalUp * 0.65];
+      const f: P2 = [300 + side * 24 * u, sole - 22 * u - pedalUp];
+      p.stroke(curve(h, k, f), legW, legCol);
+      footStroke(p, [f[0] - side * 4 * u, f[1]], [f[0] + side * 11 * u, f[1] + u], footW, footCol);
     }
   } else if (mode === "crouch" || mode === "kneel") {
     for (const side of [-1, 1]) {
@@ -657,6 +713,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
   const arms: Arm[] = [];
   if (mode === "sit") {
     for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
+  } else if (riding) {
+    for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.22 * T.a + 10 * u), sh(side)[1] + 0.32 * HH], [tcx + side * (1.18 * T.a + 16 * u), sh(side)[1] + 0.58 * HH]], front: true });
   } else if (mode === "fall") {
     for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.15 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.3 * T.a + 24 * u), sh(side)[1] - 0.68 * HH]], front: false });
   } else {
@@ -739,12 +797,12 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
   p.inkRing(hp, ow, thick);
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
   const brim = o.hat === "cap" || o.hat === "tophat" || o.hat === "peci";
-  faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o);
+  faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o, mouthOverride);
   p.rot = null;
 };
 
 export type SideOpts = {
-  phase?: number; expr?: Expr; mode?: "walk" | "stand"; blink?: boolean | number; stride?: number; light?: number; seed?: number; prop?: HeldProp; tilt?: number;
+  phase?: number; expr?: Expr; mouthOverride?: MouthK; mode?: "walk" | "stand" | "ride_bike" | "ride_moto"; blink?: boolean | number; stride?: number; light?: number; seed?: number; prop?: HeldProp; tilt?: number;
   editorial?: boolean; outlineScale?: number;
 };
 
@@ -755,7 +813,7 @@ const ik = (hip: P2, ank: P2, l1: number, l2: number): P2 => {
 };
 
 export const bodySide = (p: Pen, o: Outfit, opts: SideOpts = {}) => {
-  const { phase = 0, expr = "neutral", mode = "walk", blink = false, stride = 1, light = DEF_LIGHT, seed = 1, prop = null, tilt = 0, editorial = false, outlineScale } = opts;
+  const { phase = 0, expr = "neutral", mouthOverride, mode = "walk", blink = false, stride = 1, light = DEF_LIGHT, seed = 1, prop = null, tilt = 0, editorial = false, outlineScale } = opts;
   const olK = outlineScale ?? (editorial ? 0.56 : 1.0);
   p.ol = 12 * olK;
   const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? (editorial ? SKIN_EDITORIAL : SKIN), lid = lidOf(blink);
@@ -783,6 +841,27 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts = {}) => {
       legs.push({ ank: [300 + L.x, ankY - L.h], pitch: L.stance ? 0 : rad(30 * Math.sin(Math.PI * L.s) * (1 - 1.6 * L.s)), near });
     lean += 3 + 2 * Math.cos(4 * Math.PI * phase);
     nearFwd = nL.x / (S / 2);
+  } else if (mode === "ride_bike") {
+    // Seated on saddle with circular IK crankset pedaling synced to `phase`
+    hipY = ankY - legLen * 0.76 + 3 * u * Math.sin(4 * Math.PI * phase);
+    const crankCx = 300 + 26 * u;
+    const crankCy = ankY - 28 * u;
+    const crankR = 26 * u;
+    for (const [phOff, near] of [[0.5, false], [0, true]] as const) {
+      const ang = (phase + phOff) * Math.PI * 2;
+      const ax = crankCx + Math.cos(ang) * crankR;
+      const ay = crankCy + Math.sin(ang) * crankR;
+      legs.push({ ank: [ax, ay], pitch: rad(-8 * Math.sin(ang)), near });
+    }
+    lean += 16 + 2.2 * Math.sin(4 * Math.PI * phase);
+  } else if (mode === "ride_moto") {
+    // Seated commuter scooter posture with feet planted forward on footboard
+    hipY = ankY - legLen * 0.72;
+    legs.push(
+      { ank: [300 + 36 * u, ankY - 14 * u], pitch: rad(-10), near: false },
+      { ank: [300 + 44 * u, ankY - 12 * u], pitch: rad(-10), near: true },
+    );
+    lean += 7;
   } else {
     legs.push({ ank: [300 - 4 * u, ankY], pitch: 0, near: false }, { ank: [300 + 4 * u, ankY], pitch: 0, near: true });
   }
@@ -807,8 +886,17 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts = {}) => {
     const e: P2 = [S[0] + Math.sin(ang) * aLen * 0.5, S[1] + Math.cos(ang) * aLen * 0.5], a2 = ang + rad(16) * Math.sign(ang || 1);
     return [S, e, [e[0] + Math.sin(a2) * aLen * 0.5, e[1] + Math.cos(a2) * aLen * 0.5]];
   };
-  const near = prop ? [S, [S[0] + 22 * u, S[1] + 24 * u], [S[0] + 42 * u, S[1] + 28 * u]] as [P2, P2, P2] : swingArm(rad(-30) * nearFwd);
-  const far = mode === "walk" ? swingArm(rad(30) * nearFwd) : null;
+  const ridingSide = mode === "ride_bike" || mode === "ride_moto";
+  const near: [P2, P2, P2] = ridingSide
+    ? [S, [S[0] + 24 * u, S[1] + 22 * u], [S[0] + 54 * u, S[1] + (mode === "ride_bike" ? 18 : 10) * u]]
+    : prop
+      ? [S, [S[0] + 22 * u, S[1] + 24 * u], [S[0] + 42 * u, S[1] + 28 * u]]
+      : swingArm(rad(-30) * nearFwd);
+  const far: [P2, P2, P2] | null = ridingSide
+    ? [S, [S[0] + 28 * u, S[1] + 18 * u], [S[0] + 58 * u, S[1] + (mode === "ride_bike" ? 14 : 6) * u]]
+    : mode === "walk"
+      ? swingArm(rad(30) * nearFwd)
+      : null;
   if (far) { p.stroke(curve(far[0], far[1], far[2]), 5.2 * u, farArm); p.dot(far[2][0], far[2][1], 5.5 * u); }
   p.gradFill(tp, o.jacket, mul(o.jacket, SH_CLOTH), light);
   p.clip(tp, () => {
@@ -831,19 +919,35 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts = {}) => {
   p.inkRing(hp, ow, thick);
   hatOn(p, o, hp, H, hx, hc, light, seed, 1, true);
   const brim = o.hat === "cap" || o.hat === "tophat" || o.hat === "peci";
-  faceSide(p, hx, hc, W, expr, lid, brim, skin, o);
+  faceSide(p, hx, hc, W, expr, lid, brim, skin, o, mouthOverride);
   p.rot = null;
 };
 
 // Reusable 2D effect cards
 export const fxBurst = (p: Pen, t: number, col = "#fff3b0", rays = 10, r0 = 40, r1 = 230) => {
-  const c = 250, e = 1 - (1 - t) ** 3;
+  const c = 250;
+  const e = 1 - (1 - t) ** 3;
+  const fade = Math.max(0, 1 - t);
+  const stroke = Math.max(0, 4.5 * fade);
   for (let i = 0; i < rays; i++) {
-    const a = rad((i * 360) / rays + 7 * (i % 2)), ra = r0 + (r1 - r0) * e * (0.75 + 0.25 * (i % 2));
-    p.poly([[c + r0 * 0.5 * Math.cos(a + 0.18), c + r0 * 0.5 * Math.sin(a + 0.18)], [c + ra * Math.cos(a), c + ra * Math.sin(a)],
-      [c + r0 * 0.5 * Math.cos(a - 0.18), c + r0 * 0.5 * Math.sin(a - 0.18)]], col, Math.max(3, 8 * (1 - t)));
+    const a = rad((i * 360) / rays + 7 * (i % 2));
+    const ra = r0 * (1 + t * 0.5) + (r1 - r0) * e * (0.72 + 0.28 * (i % 2));
+    const ri = r0 * (0.55 + t * 1.15);
+    const spread = 0.14 * fade + 0.03;
+    p.poly(
+      [
+        [c + ri * Math.cos(a + spread), c + ri * Math.sin(a + spread)],
+        [c + ra * Math.cos(a), c + ra * Math.sin(a)],
+        [c + ri * Math.cos(a - spread), c + ri * Math.sin(a - spread)],
+      ],
+      col,
+      stroke,
+    );
   }
-  if (t < 0.5) p.ell(c, c, r0 * (1.4 - t), r0 * (1.4 - t), WHITE, 8);
+  if (t < 0.35) {
+    const rCore = r0 * (1.15 - t * 2.8);
+    if (rCore > 4) p.ell(c, c, rCore, rCore, WHITE, stroke);
+  }
 };
 
 export const fxSplash = (p: Pen, t: number) => {

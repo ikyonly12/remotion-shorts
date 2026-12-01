@@ -23,9 +23,9 @@ on:
         required: true
         default: "1"
       crf:
-        description: "H.264 quality (lower = better, 16 = crisp)"
+        description: "H.264 quality (lower = better, 18 = crisp balanced bitrate)"
         required: true
-        default: "16"
+        default: "18"
       shards:
         description: "Parallel runners (1-20; GitHub Free allows 20 concurrent jobs)"
         required: true

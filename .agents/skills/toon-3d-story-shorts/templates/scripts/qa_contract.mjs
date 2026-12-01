@@ -98,4 +98,30 @@ assert.equal(goodRes.snapped[0].snappedY, 0.42, "Expected snappedY to anchor cle
 const visPts = contract.extractHeroVisibilityTargets(goodProps);
 assert.equal(visPts.length, 2, "Expected 2 hero visibility targets extracted");
 
-console.log("[CONTRACT QA PASS] Real propContract.ts negative & positive tests + canonical scale verified.");
+// 4. v2.1.0 engine capabilities: lip-sync, locomotionPhase, auto-DoF scaling, vehicle/practical modules
+const toon = loadTsModule("src/core/toon.ts");
+const testWords = [
+  { word: "Halo", s: 1.0, e: 1.45, speaker: "ujang", mood: "dialogue" },
+  { word: "Bentar", s: 1.5, e: 1.95, speaker: "ujang", mood: "dialogue" },
+];
+const lipActive = toon.speechLipAt(1.2, testWords, "ujang");
+const lipOther = toon.speechLipAt(1.2, testWords, "marni");
+const lipGap = toon.speechLipAt(0.2, testWords, "ujang");
+assert.equal(lipActive.speaking, true, "Expected speechLipAt speaking=true inside speaker word");
+assert.ok(lipActive.mouth, "Expected non-empty mouth shape during active speech");
+assert.equal(lipOther.speaking, false, "Expected other speaker to stay silent during ujang word");
+assert.equal(lipGap.speaking, false, "Expected silence during non-word gap");
+assert.ok(toonSrc.includes('"ride_bike"') && toonSrc.includes('"ride_moto"'), "Expected ride_bike/ride_moto poses in toon.ts");
+
+const camMod = loadTsModule("src/core/camera.ts");
+const mcuDof = camMod.computeAutoDofCInf(3.2, 40, 12.5);
+const wideDof = camMod.computeAutoDofCInf(11.0, 68, 12.5);
+assert.ok(mcuDof >= 10.5 && mcuDof > wideDof * 1.6, `Expected strong portrait DoF (${mcuDof}) > wide (${wideDof})`);
+const spCam = camMod.speakerCloseShot({ speakerBase: [0, 0, 0], progress: 0.5 });
+assert.ok(spCam.fov <= 42 && spCam.pos[2] < 3.0, "Expected speakerCloseShot MCU framing");
+
+const subSrc = fs.readFileSync("src/core/Subtitles.tsx", "utf8");
+assert.ok(subSrc.includes("if (!active && !watermark) return null"), "Expected watermark decoupled from subtitle active guard");
+assert.ok(fs.existsSync("src/core/vehicles.ts") && fs.existsSync("src/core/practicals.ts"), "Expected v2.1 vehicles.ts & practicals.ts in src/core/");
+
+console.log("[CONTRACT QA PASS] Real propContract.ts + v2.1 lip-sync, DoF, speaker MCU, watermark & vehicle/practical gates verified.");

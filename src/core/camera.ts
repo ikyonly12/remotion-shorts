@@ -49,7 +49,7 @@ export const evalCamKeys = (keys: CamKey[], f: number): Cam => {
   return cur;
 };
 
-/** Continuous gentle push-in factor from frame f0; optional punch rate for the first n frames. */
+/** Frame-based dolly multiplier from frame f0 (for camera position push, NOT FOV interpolation — use driftCam for per-shot FOV ramps). */
 export const pushK = (f: number, f0: number, rate = 0.002, punch = 0, n = 30) => {
   const x = Math.max(0, f - f0);
   let s = rate * x;
@@ -59,6 +59,27 @@ export const pushK = (f: number, f0: number, rate = 0.002, punch = 0, n = 30) =>
     }
   }
   return s;
+};
+
+/** Continuous per-shot camera motion helper along normalized progress u in [0, 1]: dolly push-in, lateral drift, FOV ramp, and sway. */
+export const driftCam = (
+  base: Cam,
+  u: number,
+  opts: { push?: number; side?: number; fovDelta?: number; swayDp?: [number, number, number]; swayDl?: [number, number] } = {},
+): Cam => {
+  const { push = 0.55, side = 0, fovDelta = -1.5, swayDp = [0, 0, 0], swayDl = [0, 0] } = opts;
+  const k = clamp01(u);
+  const dx = base.look[0] - base.pos[0];
+  const dy = base.look[1] - base.pos[1];
+  const dz = base.look[2] - base.pos[2];
+  const len = Math.hypot(dx, dy, dz) || 1;
+  const d = push * k;
+  return {
+    pos: [base.pos[0] + (dx / len) * d + side * k + swayDp[0], base.pos[1] + (dy / len) * d + swayDp[1], base.pos[2] + (dz / len) * d + swayDp[2]],
+    look: [base.look[0] + swayDl[0], base.look[1] + swayDl[1], base.look[2]],
+    fov: base.fov + fovDelta * k,
+    roll: base.roll ?? 0,
+  };
 };
 
 /** Dolly camera position toward look target by fraction k (0 = start, 0.2 = 20% closer). */
@@ -88,15 +109,16 @@ export const evalKicks = (kicks: Kick[], f: number, fps = FPS): [number, number]
 export const shotAt = (shots: ShotSpec[], f: number): ShotSpec =>
   shots.find((s) => f >= s.a && f < s.b) ?? shots[shots.length - 1];
 
-/** Returns base shot layer + optional cross-dissolve incoming layer when shot.xfade is set. */
+/** Returns base shot layer + optional cross-dissolve incoming layer when shot.xfade is set (smoothstep alpha). */
 export const layersAt = (shots: ShotSpec[], f: number): { id: number; alpha: number }[] => {
   for (let i = 1; i < shots.length; i++) {
     const s = shots[i];
     const x = s.xfade ?? 0;
     if (x > 0 && f >= s.a - x / 2 && f < s.a + x / 2) {
+      const u = (f - (s.a - x / 2) + 1) / (x + 1);
       return [
         { id: shots[i - 1].id, alpha: 1 },
-        { id: s.id, alpha: (f - (s.a - x / 2) + 1) / (x + 1) },
+        { id: s.id, alpha: smooth(u) },
       ];
     }
   }
@@ -104,6 +126,7 @@ export const layersAt = (shots: ShotSpec[], f: number): { id: number; alpha: num
 };
 
 export const evalDof = (stops: DofStop[], f: number): { cInf: number; focus?: (f: number) => V3 } => {
+  if (!stops.length) return { cInf: 0 };
   let active = stops[0];
   for (const s of stops) {
     if (f >= s.f) active = s;
@@ -111,6 +134,17 @@ export const evalDof = (stops: DofStop[], f: number): { cInf: number; focus?: (f
   }
   return { cInf: active.cInf, focus: active.focus };
 };
+
+/** Thin-lens portrait DoF cInf (px at 1080x1920): strong bokeh on MCU/MS (3-5.5m) easing gently on wide establish shots. */
+export const computeAutoDofCInf = (focusDist: number, fov: number, baseCInf = 12.0): number => {
+  const mcuFactor = clamp01((8.5 - focusDist) / 5.0);
+  const fovFactor = clamp01((68 - fov) / 28);
+  return Math.round(baseCInf * (0.38 + 0.62 * (0.65 * mcuFactor + 0.35 * fovFactor)) * 10) / 10;
+};
+
+/** Injects default optical cross-dissolves (xfade frames) on beat/scene boundaries so transitions flow smoothly instead of hard-popping. */
+export const smoothDissolveShots = (shots: ShotSpec[], defaultXfade = 8): ShotSpec[] =>
+  shots.map((s, idx) => (idx === 0 || s.xfade !== undefined ? s : { ...s, xfade: defaultXfade }));
 
 // ---------------- Semantic Perspective & Shot Diversity Builders ----------------
 // Encourages 3-layer corridor depth (foreground frame, hero midground, vanishing background) instead of flat wall-facing shots.
@@ -272,6 +306,50 @@ export function dutchReactionShot(opts: {
     look: [subjectHead[0] + sw.dl[0], subjectHead[1] + sw.dl[1], subjectHead[2]],
     fov,
     roll: (rollDeg * Math.PI) / 180,
+  };
+}
+
+/**
+ * Dialogue Speaker Medium Close-Up (MCU / MS): keeps speaking character clearly centered/offset
+ * with face height ~17-21% of 9:16 screen, smooth push-in progress, and natural handheld drift.
+ */
+export function speakerCloseShot(opts: {
+  speakerBase: V3;
+  headHeight?: number;
+  sideOffset?: number;
+  dist?: number;
+  fov?: number;
+  progress?: number;
+  push?: number;
+  t?: number;
+}): Cam {
+  const {
+    speakerBase,
+    headHeight = 1.48,
+    sideOffset = 0.28,
+    dist = 2.65,
+    fov = 40,
+    progress = 0,
+    push = 0.28,
+    t = 0,
+  } = opts;
+  const headY = speakerBase[1] + headHeight;
+  const sw = handheldSway(t, 0.006);
+  const k = clamp01(progress);
+  const curDist = Math.max(1.85, dist - push * k);
+  return {
+    pos: [
+      speakerBase[0] + sideOffset * (1 - 0.18 * k) + sw.dp[0],
+      headY - 0.08 + sw.dp[1],
+      speakerBase[2] + curDist + sw.dp[2],
+    ],
+    look: [
+      speakerBase[0] + sideOffset * 0.12 + sw.dl[0],
+      headY - 0.16 + sw.dl[1],
+      speakerBase[2],
+    ],
+    fov: fov - 1.5 * k,
+    roll: 0,
   };
 }
 

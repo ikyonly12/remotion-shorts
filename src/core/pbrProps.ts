@@ -156,7 +156,7 @@ export function createPBRHouse(opts: PBRHouseOpts): THREE.Group {
     });
     const dInterior = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 1.96), doorInteriorMat);
     dInterior.name = "house_door_interior";
-    dInterior.position.set(doorX, 1.04, 0.052);
+    dInterior.position.set(doorX, 1.04, 0.04);
     dInterior.layers.set(NOINK);
 
     const doorPivot = new THREE.Group();
@@ -261,9 +261,14 @@ export function createPBRHouse(opts: PBRHouseOpts): THREE.Group {
       roughness: 0.72,
       worldDirt: { bottomY: 0.0, topY: 0.52, color: "#3d4a2c", strength: 0.58 },
     });
-    const fence = new THREE.Mesh(boxGeo(V(-w / 2, 0, 1.26), V(-0.62, 0.94, 1.50), 0, true), tileMat);
-    fence.castShadow = fence.receiveShadow = true;
-    g.add(fence);
+    // Keep doorway approach unobstructed when door:true (door sits at doorX = -w * 0.22)
+    const fx0 = door ? Math.max(-0.25, -w * 0.22 + 0.72) : -w / 2;
+    const fx1 = door ? w / 2 : -0.62;
+    if (fx1 > fx0 + 0.25) {
+      const fence = new THREE.Mesh(boxGeo(V(fx0, 0, 1.26), V(fx1, 0.94, 1.50), 0, true), tileMat);
+      fence.castShadow = fence.receiveShadow = true;
+      g.add(fence);
+    }
   }
 
   // PVC rain gutter pipe running vertically along front corner + horizontal spout over drainage edge

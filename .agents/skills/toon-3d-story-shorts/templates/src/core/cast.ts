@@ -1,7 +1,9 @@
 // Generic, zero-hardcode 2D-in-3D billboard casting & pooling system.
 // Any story creates its own actors (ActorPlace[]) & effect cards (FxPlace[]) and passes them to stageScene().
 import * as THREE from "three";
-import { Pen, fxContact } from "./toon";
+import { Pen, fxContact, speechLipAt, SpeechCue, SpokenWord } from "./toon";
+export { speechLipAt };
+export type { SpeechCue, SpokenWord };
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 import { LIGHTS, LightKey } from "./lights";
@@ -148,6 +150,29 @@ export type FxPlace = {
 
 const hh = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
 const LID = [0.5, 1, 1, 0.5];
+
+/**
+ * Anti-walk-in-place locomotion helper: binds step/pedal cycle `phase` directly to real-world
+ * XZ travel distance so characters never march or pedal in place with zero ground translation.
+ */
+export const locomotionPhase = (
+  from: [number, number],
+  to: [number, number],
+  u: number,
+  strideM = 1.15,
+): { x: number; z: number; phase: number; moved: boolean } => {
+  const k = Math.max(0, Math.min(1, u));
+  const dx = to[0] - from[0];
+  const dz = to[1] - from[1];
+  const dist = Math.hypot(dx, dz);
+  const traveled = dist * k;
+  return {
+    x: from[0] + dx * k,
+    z: from[1] + dz * k,
+    phase: dist > 0.05 ? traveled / Math.max(0.25, strideM) : 0,
+    moved: dist > 0.05,
+  };
+};
 
 /** Natural non-uniform blink curve (every 0.7-2.2s, 4 frames). */
 export const blinkAt = (t: number, id: number, fps = 30, swaps: number[] = []): number => {

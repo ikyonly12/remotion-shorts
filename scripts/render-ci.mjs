@@ -23,7 +23,7 @@ const compId = process.env.COMP_ID || "BridgeShort";
 const frameStart = Number(process.env.FRAME_START ?? 0);
 const frameEnd = Number(process.env.FRAME_END ?? 2024);
 const scale = Number(process.env.SCALE ?? 0.5);
-const crf = Number(process.env.CRF ?? 16);
+const crf = Number(process.env.CRF ?? 18);
 // Sharding: split [frameStart, frameEnd] into SHARD_COUNT contiguous slices and
 // render only slice SHARD_INDEX. The split hands the remainder frames to the
 // earliest shards so every frame is rendered exactly once.

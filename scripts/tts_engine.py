@@ -33,14 +33,38 @@ import argparse
 import asyncio
 import json
 import os
+import pathlib
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 import urllib.request
 import numpy as np
 from scipy.io import wavfile
 
 SR = 48000
+
+
+def load_local_dotenv() -> None:
+    """Silently loads key=value pairs from gitignored project `.env` into os.environ (overrides stale OS env locally; CI uses os.environ when no `.env` exists)."""
+    candidates = [
+        pathlib.Path.cwd() / ".env",
+        pathlib.Path(__file__).resolve().parent.parent / ".env",
+    ]
+    for env_path in candidates:
+        if not env_path.is_file():
+            continue
+        for raw in env_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            k = k.strip()
+            v = v.strip().strip('"').strip("'")
+            if k and v:
+                os.environ[k] = v
+        break
+
 
 VOICE_PRESETS = {
     # Bahasa Indonesia (Edge TTS native bases + tuned weights)
@@ -56,12 +80,37 @@ VOICE_PRESETS = {
     "en_female_bright": "en-US-AriaNeural",
 }
 
-# User-preferred ElevenLabs production voice personas
+# Verified ElevenLabs production voice personas (public voice IDs only; API key lives strictly in gitignored `.env`)
 ELEVENLABS_VOICES = {
-    "id_male": {"name": "Zephlyn - Calm, Neutral and Measured"},
-    "id_female": {"name": "Mawar - Warm Educator & Storyteller"},
-    "en_male": {"name": "Jarnathan - Confident and Versatile"},
-    "en_female": {"name": "Lauren - Friendly, Comforting and Soft"},
+    # Bahasa Indonesia — distinct real native voices for narrator + multi-character comedy/documentary cast
+    "id_male": {"id": "R86jddkroI9bJwXFfjsr", "name": "Saos cocol - Expressive, Cheerful and Catchy"},
+    "id_male_doc": {"id": "W8aRyPTvOnlcvcu0uYX3", "name": "DQ - Documenter"},
+    "id_male_smooth": {"id": "HmwgE8AfbDbaZpgAi4Bn", "name": "Den - expressive, clear, smooth"},
+    "id_male_alt": {"id": "gQQvBatMocMgEreeSqHb", "name": "Baron - Calm & Mature"},
+    "id_male_casual": {"id": "Bwqn6cc0SdnxwdEP80mf", "name": "Lucky Adrian"},
+    "id_male_warm": {"id": "uzkxbhFCx9Ni2LANf1zB", "name": "Fikri - Warm & Steady Storyteller"},
+    "id_male_young": {"id": "c2RkS6PiHQTOV2e57rF5", "name": "Raihan - Collage Student"},
+    "id_male_energetic": {"id": "fHqaEXjP4DmuroXR1CwH", "name": "Misskiners - Energic, chill & clean"},
+    "id_female": {"id": "52LXmmR0nGnIcDs1TL3f", "name": "Anjani"},
+    "id_female_alt": {"id": "XfCZjUv5sDvo6hkmjV6d", "name": "Dhawa - Storytelling, Calm & Cinematic"},
+    # English — professional personas
+    "en_male": {"id": "c6SfcYrb2t09NHXiT80T", "name": "Jarnathan - Confident and Versatile"},
+    "en_male_alt": {"id": "l3OCvamakRoSUNIIz75n", "name": "Brad - Warm, Trusted Storyteller"},
+    "en_male_narrator": {"id": "Exv6tD1bSqqEOJlb8Ez7", "name": "Ben Chamsou - Narrator & Storyteller"},
+    "en_female": {"id": "DODLEQrClDo8wCz460ld", "name": "Lauren B - Friendly & Comforting"},
+    "en_female_alt": {"id": "r1KmysJdVYZjJCm4mL3b", "name": "Jessica - Playful, Bright, Warm"},
+}
+
+ELEVENLABS_MOOD_SETTINGS = {
+    "hook": {"stability": 0.42, "similarity_boost": 0.78, "style": 0.32, "use_speaker_boost": True},
+    "narrate": {"stability": 0.52, "similarity_boost": 0.78, "style": 0.20, "use_speaker_boost": True},
+    "amused": {"stability": 0.40, "similarity_boost": 0.78, "style": 0.36, "use_speaker_boost": True},
+    "intense": {"stability": 0.36, "similarity_boost": 0.80, "style": 0.40, "use_speaker_boost": True},
+    "soft": {"stability": 0.62, "similarity_boost": 0.76, "style": 0.14, "use_speaker_boost": True},
+    "wonder": {"stability": 0.48, "similarity_boost": 0.78, "style": 0.28, "use_speaker_boost": True},
+    "punchline": {"stability": 0.42, "similarity_boost": 0.80, "style": 0.35, "use_speaker_boost": True},
+    "dialogue": {"stability": 0.38, "similarity_boost": 0.80, "style": 0.38, "use_speaker_boost": True},
+    "dialogue_deep": {"stability": 0.48, "similarity_boost": 0.80, "style": 0.28, "use_speaker_boost": True},
 }
 
 # Story-genre baseline offsets so every story doesn't use the exact same cadence
@@ -73,29 +122,50 @@ STORY_STYLES = {
     "chaotic_comedy": {"rate_delta": 4, "pitch_delta": 3, "pause_scale": 0.85},
 }
 
-# Brisk, conversational short-form prosody (~3.3-3.9 words/s, tight gaps)
+# Brisk, conversational short-form prosody with natural breathing/comedic pauses (targets LRA 3.2-5.0 LU)
 MOOD_PROSODY = {
-    "hook": {"rate": "+16%", "pitch": "+3Hz", "pause": 0.08},
-    "narrate": {"rate": "+14%", "pitch": "+0Hz", "pause": 0.06},
-    "amused": {"rate": "+16%", "pitch": "+4Hz", "pause": 0.08},
-    "intense": {"rate": "+20%", "pitch": "+2Hz", "pause": 0.05},
-    "soft": {"rate": "+6%", "pitch": "-3Hz", "pause": 0.14},
-    "wonder": {"rate": "+11%", "pitch": "+4Hz", "pause": 0.11},
-    "punchline": {"rate": "+12%", "pitch": "-2Hz", "pause": 0.15},
-    "dialogue": {"rate": "+15%", "pitch": "+3Hz", "pause": 0.08},
-    "dialogue_deep": {"rate": "+9%", "pitch": "-5Hz", "pause": 0.09},
+    "hook": {"rate": "+15%", "pitch": "+3Hz", "pause": 0.24},
+    "narrate": {"rate": "+13%", "pitch": "+0Hz", "pause": 0.14},
+    "amused": {"rate": "+15%", "pitch": "+4Hz", "pause": 0.18},
+    "intense": {"rate": "+19%", "pitch": "+2Hz", "pause": 0.10},
+    "soft": {"rate": "+5%", "pitch": "-3Hz", "pause": 0.28},
+    "wonder": {"rate": "+10%", "pitch": "+4Hz", "pause": 0.26},
+    "punchline": {"rate": "+11%", "pitch": "-2Hz", "pause": 0.36},
+    "dialogue": {"rate": "+14%", "pitch": "+3Hz", "pause": 0.22},
+    "dialogue_deep": {"rate": "+8%", "pitch": "-5Hz", "pause": 0.24},
 }
 
-# Vocal weight / formant chains (duration-preserving via rubberband) to separate characters from narrator
+# Clean broadcast master chain (removes <250Hz TTS mud, lifts 2.8kHz presence + 5.8kHz air, preserves dynamics)
+MASTER_VOCAL_AF_EDGE = (
+    "highpass=f=120,"
+    "equalizer=f=185:t=q:w=1.1:g=-5.5,"
+    "equalizer=f=2800:t=q:w=1.1:g=4.2,"
+    "equalizer=f=5800:t=q:w=1.3:g=2.4,"
+    "acompressor=threshold=-16dB:ratio=1.7:attack=12:release=150:makeup=1.0,"
+    "loudnorm=I=-14.6:TP=-1.5:LRA=8"
+)
+MASTER_VOCAL_AF_EL = (
+    "highpass=f=100,"
+    "equalizer=f=190:t=q:w=1.2:g=-3.0,"
+    "equalizer=f=2900:t=q:w=1.2:g=2.6,"
+    "equalizer=f=6000:t=q:w=1.4:g=1.4,"
+    "acompressor=threshold=-16dB:ratio=1.6:attack=12:release=150:makeup=1.0,"
+    "loudnorm=I=-14.6:TP=-1.5:LRA=8"
+)
+
+# Vocal weight / formant chains (duration-preserving via rubberband) to separate characters cleanly without bass mud
 WEIGHT_FILTERS = {
     "neutral": "",
-    "warm": "equalizer=f=175:t=q:w=1.2:g=2.5,equalizer=f=4800:t=q:w=1.5:g=-2.5",
-    "heavy": "rubberband=pitch=0.87:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=145:t=q:w=1.1:g=4.5,equalizer=f=4400:t=q:w=1.4:g=-3.0",
-    "gruff": "rubberband=pitch=0.82:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=130:t=q:w=1.0:g=5.0,equalizer=f=2400:t=q:w=1.2:g=2.0",
-    "light": "rubberband=pitch=1.10:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=220:t=q:w=1.2:g=-2.0,equalizer=f=3200:t=q:w=1.2:g=2.2",
-    "cross_male": "rubberband=pitch=0.72:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=135:t=q:w=1.0:g=5.0,equalizer=f=4200:t=q:w=1.4:g=-3.5",
-    "cross_female": "rubberband=pitch=1.34:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=180:t=q:w=1.1:g=-4.5,equalizer=f=3000:t=q:w=1.3:g=2.5",
+    "warm": "highpass=f=95,equalizer=f=210:t=q:w=1.2:g=-1.5,equalizer=f=2800:t=q:w=1.2:g=1.8",
+    "bright_youth": "rubberband=pitch=1.15:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=220:t=q:w=1.2:g=-3.0,equalizer=f=3200:t=q:w=1.2:g=2.6",
+    "heavy": "rubberband=pitch=0.84:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=180:t=q:w=1.2:g=-1.5,equalizer=f=2400:t=q:w=1.2:g=2.0",
+    "gruff": "rubberband=pitch=0.79:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=170:t=q:w=1.1:g=-1.0,equalizer=f=2500:t=q:w=1.1:g=2.8",
+    "light": "rubberband=pitch=1.12:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=220:t=q:w=1.2:g=-3.0,equalizer=f=3200:t=q:w=1.2:g=2.4",
+    "cross_male": "rubberband=pitch=0.72:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=180:t=q:w=1.1:g=-1.0,equalizer=f=2400:t=q:w=1.2:g=2.2",
+    "cross_female": "rubberband=pitch=1.34:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=200:t=q:w=1.1:g=-4.5,equalizer=f=3100:t=q:w=1.3:g=2.8",
 }
+
+_DISTINCT_SPEAKER_WEIGHTS = ("heavy", "bright_youth", "gruff", "light")
 
 
 def decode_audio_to_f64(path: str, sr: int = SR, audio_filter: str = "") -> np.ndarray:
@@ -227,11 +297,44 @@ def fallback_word_timings(text: str, dur: float) -> list[dict]:
     return out
 
 
+def ensure_speaker_timbre_diversity(cfg: dict) -> dict[str, str]:
+    """Guarantees distinct speaking characters never share identical Edge voice + weight timbre."""
+    lang = cfg.get("lang", "id")
+    default_v = cfg.get("default_voice", "id_male" if lang == "id" else "en_male")
+    story_style = cfg.get("story_style", "casual_story")
+    used_profiles: dict[tuple[str, str], str] = {}
+    auto_weights: dict[str, str] = {}
+    rot_idx = 0
+    for line in cfg.get("lines", []):
+        sp = str(line.get("speaker", "narrator")).strip().lower()
+        voice, pros = resolve_voice(line, default_v, lang, story_style=story_style)
+        key = (voice, pros["weight"])
+        if sp in auto_weights:
+            continue
+        if key in used_profiles and used_profiles[key] != sp:
+            # Collision: assign a distinct formant-shifted character weight automatically
+            for _ in range(len(_DISTINCT_SPEAKER_WEIGHTS)):
+                cand = _DISTINCT_SPEAKER_WEIGHTS[rot_idx % len(_DISTINCT_SPEAKER_WEIGHTS)]
+                rot_idx += 1
+                if (voice, cand) not in used_profiles:
+                    auto_weights[sp] = cand
+                    used_profiles[(voice, cand)] = sp
+                    print(
+                        f"  [VOICE_DIVERSITY] Speaker '{sp}' collided with '{used_profiles[key]}' on {voice}/{pros['weight']} -> auto-shifted to weight='{cand}'",
+                        flush=True,
+                    )
+                    break
+        else:
+            used_profiles[key] = sp
+    return auto_weights
+
+
 async def run_edge(cfg: dict, out_wav: str, out_words: str):
     lang = cfg.get("lang", "id")
     default_v = cfg.get("default_voice", "id_male" if lang == "id" else "en_male")
     story_style = cfg.get("story_style", "casual_story")
     lines = cfg["lines"]
+    auto_weights = ensure_speaker_timbre_diversity(cfg)
 
     stems = []
     all_words = []
@@ -242,7 +345,11 @@ async def run_edge(cfg: dict, out_wav: str, out_words: str):
             text = line["text"].strip()
             if not text:
                 continue
-            voice, pros = resolve_voice(line, default_v, lang, story_style=story_style)
+            sp_key = str(line.get("speaker", "narrator")).strip().lower()
+            line_eff = dict(line)
+            if sp_key in auto_weights and "weight" not in line_eff:
+                line_eff["weight"] = auto_weights[sp_key]
+            voice, pros = resolve_voice(line_eff, default_v, lang, story_style=story_style)
             mp3_path = os.path.join(tmp, f"line_{idx:03d}.mp3")
             print(f"  [TTS {idx+1}/{len(lines)}] {voice} ({line.get('mood','narrate')}/{pros['weight']}): {text[:42]}...", flush=True)
             w_raw = await synth_edge_line(text, voice, pros["rate"], pros["pitch"], mp3_path)
@@ -295,7 +402,7 @@ async def run_edge(cfg: dict, out_wav: str, out_words: str):
 
     subprocess.run([
         "ffmpeg", "-v", "error", "-y", "-i", raw_wav,
-        "-af", "highpass=f=85,equalizer=f=175:t=q:w=1.2:g=2.0,equalizer=f=4800:t=q:w=1.5:g=-2.8,acompressor=threshold=-18dB:ratio=2.6:attack=8:release=110:makeup=2,loudnorm=I=-16:TP=-1.5:LRA=5",
+        "-af", MASTER_VOCAL_AF_EDGE,
         "-ac", "2", "-ar", str(SR), "-c:a", "pcm_s24le", out_wav,
     ], check=True)
     os.remove(raw_wav)
@@ -306,12 +413,21 @@ async def run_edge(cfg: dict, out_wav: str, out_words: str):
     print(f"TTS (edge) -> {out_wav} ({len(full)/SR:.2f}s), {len(all_words)} words -> {out_words}")
 
 
-def _el_fetch_line(text: str, voice_id: str, model_id: str, api_key: str) -> dict:
-    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps"
+def _el_fetch_line(
+    text: str,
+    voice_id: str,
+    model_id: str,
+    api_key: str,
+    mood: str = "narrate",
+    output_format: str = "mp3_44100_128",
+) -> dict:
+    qs = urllib.parse.urlencode({"output_format": output_format})
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps?{qs}"
+    settings = ELEVENLABS_MOOD_SETTINGS.get(mood, ELEVENLABS_MOOD_SETTINGS["narrate"])
     payload = json.dumps({
         "text": text,
         "model_id": model_id,
-        "output_format": "pcm_44100",
+        "voice_settings": settings,
     }).encode("utf-8")
     req = urllib.request.Request(url, data=payload, method="POST", headers={
         "xi-api-key": api_key,
@@ -321,17 +437,40 @@ def _el_fetch_line(text: str, voice_id: str, model_id: str, api_key: str) -> dic
         return json.loads(resp.read().decode("utf-8"))
 
 
+def _resolve_elevenlabs_voice_id(line: dict, cfg: dict, lang: str) -> str:
+    speaker = str(line.get("speaker", "narrator"))
+    default_key = cfg.get("default_voice", "id_male" if lang == "id" else "en_male")
+    v_key = str(line.get("voice") or default_key)
+    voice_map = cfg.get("elevenlabs_voices", {})
+    default_vid = cfg.get("elevenlabs_voice_id") or os.environ.get("ELEVENLABS_VOICE_ID", "")
+
+    cand = (
+        line.get("elevenlabs_voice_id")
+        or voice_map.get(speaker)
+        or voice_map.get(v_key)
+        or (ELEVENLABS_VOICES.get(v_key) or {}).get("id")
+        or default_vid
+        or (ELEVENLABS_VOICES.get(default_key) or {}).get("id")
+        or ELEVENLABS_VOICES["id_male" if lang == "id" else "en_male"]["id"]
+    )
+    if cand in ELEVENLABS_VOICES:
+        return ELEVENLABS_VOICES[cand]["id"]
+    return str(cand)
+
+
 def run_elevenlabs(cfg: dict, out_wav: str, out_words: str):
     import base64
 
+    load_local_dotenv()
     api_key = os.environ.get("ELEVENLABS_API_KEY")
     if not api_key:
-        raise RuntimeError("ELEVENLABS_API_KEY environment variable is required for --engine elevenlabs")
+        raise RuntimeError(
+            "ELEVENLABS_API_KEY is required for --engine elevenlabs (set in gitignored .env or environment)"
+        )
 
     lang = cfg.get("lang", "id")
-    default_vid = cfg.get("elevenlabs_voice_id", os.environ.get("ELEVENLABS_VOICE_ID", ""))
-    voice_map = cfg.get("elevenlabs_voices", {})
-    model_id = cfg.get("elevenlabs_model", "eleven_multilingual_v2" if lang == "id" else "eleven_v3")
+    model_id = cfg.get("elevenlabs_model", "eleven_multilingual_v2")
+    output_format = cfg.get("elevenlabs_output_format", "mp3_44100_128")
     story_style = cfg.get("story_style", "casual_story")
     lines = cfg["lines"]
 
@@ -345,30 +484,32 @@ def run_elevenlabs(cfg: dict, out_wav: str, out_words: str):
             if not text:
                 continue
             speaker = line.get("speaker", "narrator")
-            v_key = line.get("voice", cfg.get("default_voice", "id_male" if lang == "id" else "en_male"))
-            vid = (
-                line.get("elevenlabs_voice_id")
-                or voice_map.get(speaker)
-                or voice_map.get(v_key)
-                or default_vid
-            )
+            mood = line.get("mood", "narrate")
+            vid = _resolve_elevenlabs_voice_id(line, cfg, lang)
             if not vid:
-                raise RuntimeError(f"No ElevenLabs voice ID mapped for speaker={speaker!r} / voice={v_key!r}")
+                raise RuntimeError(f"No ElevenLabs voice ID mapped for speaker={speaker!r}")
 
             _, pros = resolve_voice(line, cfg.get("default_voice", ""), lang, story_style=story_style)
-            data = _el_fetch_line(text, vid, model_id, api_key)
+            print(f"  [EL {idx+1}/{len(lines)}] {speaker} ({vid[:8]}.../{mood}): {text[:44]}...", flush=True)
+            data = _el_fetch_line(text, vid, model_id, api_key, mood=mood, output_format=output_format)
             audio_bytes = base64.b64decode(data["audio_base64"])
-            raw_pcm = os.path.join(tmp, f"el_{idx:03d}.pcm")
-            tmp_wav = os.path.join(tmp, f"el_{idx:03d}.wav")
-            with open(raw_pcm, "wb") as f:
+            ext = "mp3" if output_format.startswith("mp3") else "pcm"
+            raw_file = os.path.join(tmp, f"el_{idx:03d}.{ext}")
+            with open(raw_file, "wb") as f:
                 f.write(audio_bytes)
-            subprocess.run([
-                "ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", "44100", "-ac", "1", "-i", raw_pcm,
-                "-ar", str(SR), tmp_wav,
-            ], check=True)
 
-            flt = WEIGHT_FILTERS.get(pros["weight"], "")
-            y_full = decode_audio_to_f64(tmp_wav, SR, audio_filter=flt)
+            # Only apply rubberband weight filter if explicitly requested in line (preserve authentic ElevenLabs timbres)
+            explicit_weight = line.get("weight")
+            flt = WEIGHT_FILTERS.get(explicit_weight, "") if explicit_weight else ""
+            if ext == "mp3":
+                y_full = decode_audio_to_f64(raw_file, SR, audio_filter=flt)
+            else:
+                tmp_wav = os.path.join(tmp, f"el_{idx:03d}.wav")
+                subprocess.run([
+                    "ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", "44100", "-ac", "1", "-i", raw_file,
+                    "-ar", str(SR), tmp_wav,
+                ], check=True)
+                y_full = decode_audio_to_f64(tmp_wav, SR, audio_filter=flt)
             idx_nz = np.where(np.abs(y_full) > 0.01)[0]
             pad = int(SR * 0.012)
             trim_a = max(0, int(idx_nz[0]) - pad) if len(idx_nz) else 0
@@ -429,7 +570,7 @@ def run_elevenlabs(cfg: dict, out_wav: str, out_words: str):
     wavfile.write(raw_wav, SR, (pcm * 32767.0).astype(np.int16))
     subprocess.run([
         "ffmpeg", "-v", "error", "-y", "-i", raw_wav,
-        "-af", "highpass=f=85,equalizer=f=175:t=q:w=1.2:g=1.8,equalizer=f=4800:t=q:w=1.5:g=-2.2,acompressor=threshold=-18dB:ratio=2.4:attack=8:release=110:makeup=2,loudnorm=I=-16:TP=-1.5:LRA=5",
+        "-af", MASTER_VOCAL_AF_EL,
         "-ac", "2", "-ar", str(SR), "-c:a", "pcm_s24le", out_wav,
     ], check=True)
     os.remove(raw_wav)

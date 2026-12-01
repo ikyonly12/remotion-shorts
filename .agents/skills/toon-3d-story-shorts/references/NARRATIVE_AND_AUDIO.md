@@ -16,32 +16,32 @@ Empirical standards for high-retention 1080x1920 30fps animated story shorts acr
 
 ---
 
-## 2. Camera, Motion, & Pattern Interrupts
-- **Continuous Motion**: Avoid frozen static camera holds. Within a single location beat, apply gentle continuous glides, subtle `pushK` push-ins, or damped handheld sway (`handheldSway()` in `src/core/camera.ts`).
-- **Motivated Camera Diversity**: Vary shot height and lens (`FOV 38°–68°`): elevated establishing crane, low foreground track/curb reveal (`lowRevealShot`), over-the-shoulder two-shot (`twoShotDialogue`), shallow-DOF reaction close-up (`cInf: 5.0–6.2`), and mild Dutch tension tilts (`dutchReactionShot`).
-- **Location / Time Transitions**: Cross-dissolve swiftly (`6–8` frames) via `ShotSpec.xfade`.
-- **Visual Micro-Beats (every 2–3s)**: Expression transitions, eye blinks (`blinkAt`), pose changes, prop swaps, mood shifts, or crisp `<CalloutOverlay />` emphasis.
+## 2. Camera, Motion, & Pattern Interrupts (`v2.1.0`)
+- **Continuous Motion & Optical Dissolves**: Avoid frozen static holds AND avoid jarring hard jump-cuts on every 1.5s sentence. Drive continuous motion inside every shot via `driftCam()`, `speakerCloseShot()`, `pushK`, and `handheldSway()`, and join beat/location changes with smooth `smoothDissolveShots()` (`xfade: 8–14` frames, `0.27–0.47s`, or `24f` for dream/underwater transitions).
+- **Framing Hierarchy**: Follow reference pacing (**~60%+ MCU/MS**, **~30% medium/two-shot**, **~10% wide establish**). Whenever a character speaks dialogue in their own voice, frame them via `speakerCloseShot()` + `speechLipAt()` lip-sync so viewers immediately identify the speaker.
+- **Visual Micro-Beats (every 2–3s)**: Expression transitions, phonetic lip-sync (`speechLipAt`), eye blinks (`blinkAt`), real locomotion (`locomotionPhase`), pose/vehicle action (`ride_bike`/`ride_moto`), or physical 3D analogy props (`createComicClockBoard3D`).
 
 ---
 
-## 3. Expressive TTS & Exact Word Timestamps
-- Never compress audio timing destructively via `atempo`. Instead, tune per-line phrasing, pauses, and pitch in `src/series/<slug>/voice/lines.json`.
-- Supported styles in `scripts/tts_engine.py`: `hook`, `narrate`, `amused`, `intense`, `soft`, `wonder`, `punchline`, `dialogue`.
-- **Edge Neural Voices (Free Tuning)**:
-  - Indonesian (`id`): `id-ID-ArdiNeural` (documentary/storyteller), `id-ID-GadisNeural` (warm narrator/dialogue).
-  - English (`en`): `en-US-AndrewMultilingualNeural` / `en-US-GuyNeural`, `en-US-AvaMultilingualNeural` / `en-US-JennyNeural`.
-- **Target Speech Rhythm**: Natural journalistic storytelling at ~`3.0–3.8 words/s` with tight inter-phrase gaps (`<= 0.50s` max dead air, verified by `check_and_render.py`).
+## 3. Expressive TTS, Multi-Speaker Timbre & Broadcast Vocal EQ (`v2.1.0`)
+- Never compress audio timing destructively via `atempo`. Instead, tune per-line phrasing, pauses, and distinct speaker weights in `src/series/<slug>/voice/lines.json`.
+- **Broadcast Vocal Clarity EQ (`tts_engine.py`)**: Raw Edge neural voices accumulate sub-250Hz chest mud (`~40% <250Hz`). `MASTER_VOCAL_AF_EDGE` applies `highpass=120Hz`, `-5.5 dB @ 185Hz` mud cut, `+4.2 dB @ 2.8kHz` conversational presence, `+2.4 dB @ 5.8kHz` air, and gentle `1.7:1` compression (`loudnorm I=-14.6:LRA=8`), lifting spectral centroid toward `2100–2500 Hz` and preserving lively vocal crest (`>= 15 dB`).
+- **Mandatory Multi-Speaker Separation**: Never give two distinct characters identical voice + weight. `ensure_speaker_timbre_diversity()` in `scripts/tts_engine.py` auto-shifts colliding Edge speakers onto distinct formant weights (`heavy`, `bright_youth`, `gruff`, `light`). In `--engine elevenlabs` production mode (reads `ELEVENLABS_API_KEY` silently from gitignored `.env`, outputs `mp3_44100_128` + exact character alignment), map distinct real native voice presets per role (`id_male`, `id_male_doc`, `id_male_alt`, `id_male_casual`, `id_male_young`, `id_female`, `id_female_alt`, `en_male`, `en_female`) so every character has an unmistakable natural timbre.
+- **Breathing & Comedic Pauses (`LRA 3.0–5.0 LU`)**: Include deliberate `0.20–0.45s` pauses around hooks, dialogue turns, and punchlines so loudness range breathes dynamically instead of flattening into a `1.8 LU` wall-of-sound.
 
 ---
 
-## 4. Word-Highlighted Subtitles (`src/core/Subtitles.tsx`)
+## 4. Word-Highlighted Subtitles & Persistent Watermark (`src/core/Subtitles.tsx`)
 - Render single rhythmic chunks of `2–4` words in lower-third safe zone (`bottomPx ~ 420` at `1080x1920`).
-- Current spoken word highlights in bright gold (`#FACC15`) against `#FFFFFF` bold condensed sans-serif with clean dark outline.
-- Keep `watermark` subtle below subtitles (never overlapping captions) and test horizontal margin safety with `node scripts/test_subtitles.mjs <words.json>`.
+- Current spoken word highlights in bright gold (`#FACC15`) against `#FFFFFF` bold sans with dark outline.
+- Watermark (`@handle`) renders independently of subtitle gaps (`if (!active && !watermark) return null`) pinned at a fixed `bottom` offset so it NEVER flickers or jumps during breath pauses or tail frames.
 
 ---
 
-## 5. Story-Adaptive Music & Broadcast Mastering (`scripts/audio_core/`)
-- Define narrative energy changes in `src/series/<slug>/audio/audio_plan.json` via **`sections[]`** (`hook`, `groove`, `drop`, `tense`, `peak`, `payoff`), matching `MoodRecipe.audioHint` (`ambienceTag`, `bgmDensity`, `suggestedBpm`).
-- Blend continuous ambience beds (forest morning, interior rain, storm rail wind, campfire crackle, city rooftop breeze) + timestamped foley events + reactive ducking (`-3 to -4 dB` under speech—music remains warm and audible, never muting to dead air).
-- Master output (`audio/mix.wav`) via `scripts/audio_core/hybrid_mix.py` to broadcast **`-14.2 LUFS`** integrated loudness and **`<= -1.0 dBTP`** true peak.
+## 5. Story-Adaptive Music, Headroom & Broadcast Mastering (`scripts/audio_core/`)
+- Define narrative energy changes in `src/series/<slug>/audio/audio_plan.json` via **`sections[]`** (`hook`, `groove`, `drop`, `tense`, `peak`, `payoff`), matching `MoodRecipe.audioHint`.
+- **Reference-Calibrated Headroom (`hybrid_mix.py`)**:
+  - Hero Voice: **`-14.6 LUFS`**
+  - BGM Bed: **`-24.5 LUFS`** in speech gaps, ducking **`-5.5 dB`** to **`~ -29.5..-30.0 LUFS`** under speech (**`14–16 dB` vocal-to-BGM SNR**, lifting warmly in comedic pauses without ever drowning dialogue).
+  - Continuous ambience loops (`loop: true`) automatically duck `-4.5 dB` during speech.
+- Master output (`audio/mix.wav`) via `scripts/audio_core/hybrid_mix.py` (`4x resample_poly` true-peak lookahead limiter) to broadcast **`-14.2 LUFS`** and strictly **`<= -1.0 dBTP`**.

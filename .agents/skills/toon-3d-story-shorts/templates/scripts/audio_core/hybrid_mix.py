@@ -15,7 +15,7 @@ import os
 import subprocess
 import sys
 import numpy as np
-from scipy import ndimage
+from scipy import ndimage, signal
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dsp import SR, ns, st, dbg, rng, write_wav, integrated, lra, true_peak, place, pan, fades
@@ -93,14 +93,23 @@ def synth_sfx_event(ev: dict) -> np.ndarray:
     return G.whoosh(0.25, r)
 
 
-def lookahead_limiter(x: np.ndarray, ceil_db: float = -1.0) -> np.ndarray:
+def lookahead_limiter(x: np.ndarray, ceil_db: float = -1.15) -> np.ndarray:
     ceil = 10.0 ** (ceil_db / 20.0)
-    peak = np.max(np.abs(x), axis=0)
-    win = int(0.004 * SR)
+    # Measure 4x oversampled inter-sample peaks so final true peak & AAC encode stay strictly <= -1.0 dBTP
+    os4 = signal.resample_poly(x, 4, 1, axis=1)
+    n = x.shape[1]
+    os4_peak = np.max(np.abs(os4[:, : n * 4]).reshape(x.shape[0], n, 4), axis=(0, 2))
+    sample_peak = np.max(np.abs(x), axis=0)
+    peak = np.maximum(sample_peak, os4_peak)
+    win = int(0.005 * SR)
     held = ndimage.maximum_filter1d(peak, size=win)
     gain_req = np.minimum(1.0, ceil / np.maximum(held, 1e-9))
-    smooth_g = ndimage.uniform_filter1d(gain_req, size=int(0.006 * SR))
-    return x * smooth_g
+    smooth_g = ndimage.uniform_filter1d(gain_req, size=int(0.007 * SR))
+    out = x * smooth_g
+    tp_cur = true_peak(out)
+    if tp_cur > -1.05:
+        out *= dbg(-1.05 - tp_cur)
+    return out
 
 
 def main():
@@ -122,10 +131,10 @@ def main():
     voice = np.zeros((2, n), dtype=np.float64)
     voice[:, : min(n, v_raw.shape[1])] = v_raw[:, :n]
 
-    # Normalize voice stem around -16 LUFS reference before layering
+    # Normalize voice stem around -14.6 LUFS hero reference (matches reference vocal clarity & headroom)
     lv = integrated(voice)
     if np.isfinite(lv):
-        voice *= dbg(-16.0 - lv)
+        voice *= dbg(-14.6 - lv)
 
     # Music bed: procedural genre score OR external music file
     music_cfg = plan.get("music", {})
@@ -143,14 +152,19 @@ def main():
             sections=music_cfg.get("sections"),
         )
 
+    spans = speech_spans(words)
     lm = integrated(music)
-    target_music_lufs = float(music_cfg.get("target_lufs", -23.5))
+    # Reference-calibrated BGM headroom: -24.5 LUFS in gaps ducking -5.5 dB -> ~ -29 to -30 LUFS under speech (~14-15 dB SNR)
+    target_music_lufs = float(music_cfg.get("target_lufs", -24.5))
+    duck_db = float(music_cfg.get("duck_db", -5.5))
     if np.isfinite(lm):
         music *= dbg(target_music_lufs - lm)
-    music *= duck_envelope(speech_spans(words), dur, depth_db=float(music_cfg.get("duck_db", -2.8)))
+    music *= duck_envelope(spans, dur, depth_db=duck_db)
 
-    # SFX + Freesound Foley stem
+    # SFX + Freesound Foley stem (continuous ambience loops also duck gently during speech)
+    amb_duck = duck_envelope(spans, dur, depth_db=-4.5)
     sfx = np.zeros((2, n), dtype=np.float64)
+    ambience = np.zeros((2, n), dtype=np.float64)
     for ev in plan.get("sfx", []):
         t0 = float(ev["t"])
         gain_db = float(ev.get("gain_db", -6.0))
@@ -161,32 +175,42 @@ def main():
                 cs = ns(float(ev.get("clip_start", 0.0)))
                 cd = ns(float(ev.get("clip_dur", dur)))
                 clip = clip[:, cs: cs + cd]
-            if ev.get("loop"):
+            is_loop = bool(ev.get("loop"))
+            if is_loop:
                 target_n = ns(float(ev["dur"])) if "dur" in ev else n
                 rep = int(np.ceil(target_n / max(1, clip.shape[1])))
                 clip = np.tile(clip, (1, rep))[:, :target_n]
             clip = fades(clip, fin=float(ev.get("fade_in", 0.03)), fout=float(ev.get("fade_out", 0.08)))
             c_peak = max(1e-6, float(np.max(np.abs(clip))))
             clip = clip / c_peak * dbg(gain_db)
-            place(sfx, clip, t0)
+            if is_loop:
+                place(ambience, clip, t0)
+            else:
+                place(sfx, clip, t0)
         else:
             mono = synth_sfx_event(ev)
             m_peak = max(1e-6, float(np.max(np.abs(mono))))
             clip = pan(mono / m_peak * dbg(gain_db), pan_pos)
             place(sfx, clip, t0)
 
-    # Combine & master to -14.2 LUFS / -1.0 dBTP
-    mix = voice + music + sfx
+    ambience *= amb_duck
+    # Combine & master to -14.2 LUFS / <= -1.0 dBTP (4x oversampled true-peak safe)
+    mix = voice + music + ambience + sfx
     l_mix = integrated(mix)
     target_lufs = float(plan.get("target_lufs", -14.2))
     if np.isfinite(l_mix):
         mix *= dbg(target_lufs - l_mix)
-    mix = lookahead_limiter(mix, ceil_db=-1.0)
+    mix = lookahead_limiter(mix, ceil_db=-1.15)
 
     out_dir = os.path.dirname(os.path.abspath(args.out))
     os.makedirs(out_dir, exist_ok=True)
     write_wav(args.out, mix, SR)
-    print(f"MIX -> {args.out} ({dur:.2f}s) | LUFS={integrated(mix):.2f} | LRA={lra(mix):.2f} | TP={true_peak(mix):.2f} dBTP")
+    l_v = integrated(voice)
+    l_m = integrated(music)
+    snr = (l_v - l_m) if (np.isfinite(l_v) and np.isfinite(l_m)) else 0.0
+    print(
+        f"MIX -> {args.out} ({dur:.2f}s) | LUFS={integrated(mix):.2f} | LRA={lra(mix):.2f} | TP={true_peak(mix):.2f} dBTP | Voice={l_v:.1f} | Music={l_m:.1f} (SNR={snr:.1f} dB)"
+    )
 
 
 if __name__ == "__main__":

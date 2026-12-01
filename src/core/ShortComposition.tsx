@@ -24,7 +24,7 @@ import { InkPass, NOINK, noInkFallback } from "./ink";
 import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
 import { PbrProfileId, PbrQualityProfile, resolvePbrProfile } from "./qualityProfile";
-import { ShotSpec, V3, evalDof, layersAt, DofStop } from "./camera";
+import { ShotSpec, V3, computeAutoDofCInf, evalDof, layersAt, DofStop } from "./camera";
 import { CalloutItem, CalloutOverlay, Subtitles, WordTiming } from "./Subtitles";
 
 export type RenderMode = "toon_ink" | "cinematic_pbr";
@@ -134,7 +134,7 @@ const InnerScene: React.FC<{
       bloom: makeBloom(renderMode),
       tone: new ToneMappingEffect({ mode: toneEnumOf(toneMapping) }),
       grade: new GradeEffect(GRADES.day, GRADE_STRENGTH.day),
-      grain: new GrainEffect({ amount: renderMode === "cinematic_pbr" ? 0.014 : 0.02, cellPx: 1.5 }),
+      grain: new GrainEffect({ amount: renderMode === "cinematic_pbr" ? 0.008 : 0.016, cellPx: 2.0 }),
     };
   }, [camera, scene, renderMode, toneMapping]);
 
@@ -185,12 +185,15 @@ const InnerScene: React.FC<{
   const d = evalDof(dofStops, f);
   cam.getWorldDirection(fwd);
   if (d.focus) fpt.set(...d.focus(f)); else fpt.copy(tgt);
-  fx.lens.focus = Math.max(0.3, fpt.sub(cam.position).dot(fwd));
-  fx.lens.cInf = d.cInf;
+  const focusDist = Math.max(0.3, fpt.sub(cam.position).dot(fwd));
+  fx.lens.focus = focusDist;
 
   const shot = shots.find((s) => s.id === shotId) ?? shots[0];
   if (renderMode === "cinematic_pbr") {
     const prof = resolveShotProfile?.(shotId) ?? resolvePbrProfile(shot.light, pbrProfile);
+    // Use explicit DofStop cInf if strong enough, else auto-derive thin-lens portrait bokeh from profile
+    const autoCInf = computeAutoDofCInf(focusDist, cam.fov, prof.post.defaultDofCInf);
+    fx.lens.cInf = d.cInf > 0.01 ? Math.max(d.cInf, autoCInf * 0.65) : autoCInf;
     const pg = prof.grade;
     const tag = fx.grade as unknown as { _pbrKey?: string };
     const gradeKey = `${prof.id}:${pg.params.tintS.join(",")}:${pg.params.sat.join(",")}:${pg.params.vig.join(",")}`;
@@ -201,7 +204,10 @@ const InnerScene: React.FC<{
     fx.grade.amount = pg.amount;
     fx.bloom.intensity = prof.post.bloomIntensity;
     fx.bloom.luminanceMaterial.threshold = prof.post.bloomThreshold;
+    fx.grain.amount = Math.min(0.012, prof.post.grainOpacity);
+    gl.toneMappingExposure = prof.post.exposure;
   } else {
+    fx.lens.cInf = d.cInf;
     gradeFor(fx.grade, shot.light);
   }
   fx.grain.seed = f;

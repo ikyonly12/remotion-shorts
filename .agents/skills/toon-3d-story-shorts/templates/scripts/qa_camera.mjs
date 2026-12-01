@@ -16,8 +16,34 @@ if (!arg) {
 const txt = fs.readFileSync(path.resolve(arg), "utf8");
 
 // Extract static sample points `pos: [x, y, z]` and `fov:` per shot key block inside CAM_KEYS
-const shotBlocks = [...txt.matchAll(/^\s*(\d+):\s*\[\s*\{[\s\S]*?pos:\s*\[([^\]]+)\][\s\S]*?look:\s*\[([^\]]+)\]/gm)];
-console.log(`[CAMERA QA] Parsed ${shotBlocks.length} shot camera keyframes from ${arg}`);
+const shotBlocks = [...txt.matchAll(/^\s*(\d+):\s*\[\s*\{[\s\S]*?pos:\s*\[([^\]]+)\][\s\S]*?look:\s*\[([^\]]+)\](?:[\s\S]*?fov:\s*([\d.]+))?/gm)];
+let sourceLabel = arg;
+let parsedEntries = shotBlocks.map((m) => ({
+  id: Number(m[1]),
+  posStr: m[2],
+  lookStr: m[3],
+  fov: m[4] ? Number(m[4]) : null,
+}));
+
+// Fallback: when story.ts delegates beat cameras dynamically from sibling breakdown.ts (`STORY_BEATS`), audit breakdown.ts directly
+if (parsedEntries.length === 0) {
+  const breakdownPath = path.join(path.dirname(path.resolve(arg)), "breakdown.ts");
+  if (fs.existsSync(breakdownPath)) {
+    const bTxt = fs.readFileSync(breakdownPath, "utf8");
+    const beatBlocks = [...bTxt.matchAll(/id:\s*(\d+)[\s\S]*?camera:\s*\{[^}]*pos:\s*\[([^\]]+)\][^}]*look:\s*\[([^\]]+)\][^}]*fov:\s*([\d.]+)/g)];
+    if (beatBlocks.length > 0) {
+      sourceLabel = breakdownPath;
+      parsedEntries = beatBlocks.map((m) => ({
+        id: Number(m[1]),
+        posStr: m[2],
+        lookStr: m[3],
+        fov: Number(m[4]),
+      }));
+    }
+  }
+}
+
+console.log(`[CAMERA QA] Parsed ${parsedEntries.length} shot camera keyframes from ${sourceLabel}`);
 
 const num = (expr) => {
   const m = expr.match(/-?\d+(\.\d+)?/);
@@ -25,18 +51,25 @@ const num = (expr) => {
 };
 const parseV3 = (s) => s.split(",").slice(0, 3).map((x) => num(x.trim()));
 
-const dirs = shotBlocks.map((m) => {
-  const id = Number(m[1]);
-  const pos = parseV3(m[2]);
-  const look = parseV3(m[3]);
+const dirs = parsedEntries.map((e) => {
+  const pos = parseV3(e.posStr);
+  const look = parseV3(e.lookStr);
   const dx = look[0] - pos[0];
   const dy = look[1] - pos[1];
   const dz = look[2] - pos[2];
   const len = Math.hypot(dx, dy, dz) || 1;
-  return { id, pos, look, dir: [dx / len, dy / len, dz / len] };
+  return { id: e.id, pos, look, fov: e.fov, dir: [dx / len, dy / len, dz / len] };
 });
 
 let warnings = 0;
+const fovs = dirs.map((d) => d.fov).filter((v) => v !== null && !Number.isNaN(v));
+if (fovs.length >= 3) {
+  const fovSpread = Math.max(...fovs) - Math.min(...fovs);
+  if (fovSpread < 12) {
+    console.warn(`[CAMERA WARN] Tight lens variety across film (FOV spread=${fovSpread.toFixed(1)}° < 12°). Mix wide establishing & tight CUs.`);
+    warnings++;
+  }
+}
 for (let i = 2; i < dirs.length; i++) {
   const a = dirs[i - 2];
   const b = dirs[i - 1];

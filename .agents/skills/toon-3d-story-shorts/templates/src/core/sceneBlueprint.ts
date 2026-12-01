@@ -9,6 +9,7 @@ import {
   SurfaceZone,
   extractHeroVisibilityTargets,
   isPointInCameraFrustum,
+  projectNdc,
   validateAndSnapProps,
 } from "./propContract";
 
@@ -21,6 +22,8 @@ export interface HorizonRequirement {
   biome: "forest_valley" | "urban_district" | "suburban_rail" | "coastal_bay" | "indoor_enclosed";
   /** Minimum rendered surrounding ground/environment radius in meters (>= 140m for any non-enclosed exterior). */
   terrainRadiusM: number;
+  /** World-space origin [x, y, z] of the horizon ring when the location is staged away from [0, 0, 0]. */
+  center?: V3;
 }
 
 export interface MaterialSwatch {
@@ -82,6 +85,27 @@ export interface MoodRecipe {
   };
 }
 
+export interface BeatActorMotion {
+  id: string;
+  mode: "walk" | "run" | "stand" | "sit" | "ride_bike" | "ride_moto";
+  from: V3;
+  to: V3;
+  durationSec: number;
+}
+
+export interface BeatDoorClearance {
+  actorId: string;
+  actorPos: V3;
+  doorHinge: V3;
+  doorWidth?: number;
+}
+
+export interface BeatActionAssetReq {
+  actionKeyword: string;
+  assetKind: string;
+  propId?: string;
+}
+
 export interface StoryBeat {
   id: number;
   label: string;
@@ -92,6 +116,17 @@ export interface StoryBeat {
   beatIntent?: string;
   /** Prop IDs mentioned/cued by narration/caption that MUST be visible inside this shot's frustum. */
   requiredInFrameProps?: string[];
+  /** Active speaking character metadata (enforces MCU/MS speaker framing on dialogue beats). */
+  speakingActor?: { id: string; pos: V3; isDialogue?: boolean; headHeight?: number };
+  /** Audio onset frame vs visual cut/reveal frame for tight <= 3f lead-in sync validation. */
+  audioCueFrame?: number;
+  visualCueFrame?: number;
+  /** Actor locomotion trajectories checked against stationary walk/pedal-in-place bugs. */
+  actorMotions?: BeatActorMotion[];
+  /** Door swing clearance checks preventing actors from intersecting opening door panels. */
+  doorClearances?: BeatDoorClearance[];
+  /** Explicit vehicle/tool actions requiring a concrete 3D/2D asset (blocks empty-handed substitution). */
+  requiredCoreAssets?: BeatActionAssetReq[];
 }
 
 export interface StoryBreakdown {
@@ -424,10 +459,30 @@ export function validateStoryBreakdown(breakdown: StoryBreakdown): BreakdownAudi
     if (!loc.hazardWatchlist.length) violations.push(`[LOCATION:${loc.id}] Missing hazardWatchlist notes`);
     if (!loc.horizon) {
       violations.push(`[HORIZON_GROUNDING] Location '${loc.id}' missing horizon requirement`);
-    } else if (loc.horizon.biome !== "indoor_enclosed" && loc.horizon.terrainRadiusM < 140) {
-      violations.push(
-        `[HORIZON_GROUNDING] Exterior '${loc.id}' terrainRadiusM=${loc.horizon.terrainRadiusM}m (< 140m minimum to prevent floating-island horizon cut)`,
-      );
+    } else if (loc.horizon.biome !== "indoor_enclosed") {
+      if (loc.horizon.terrainRadiusM < 140) {
+        violations.push(
+          `[HORIZON_GROUNDING] Exterior '${loc.id}' terrainRadiusM=${loc.horizon.terrainRadiusM}m (< 140m minimum to prevent floating-island horizon cut)`,
+        );
+      }
+      if (loc.heroProps.length > 0) {
+        const hx = loc.horizon.center?.[0] ?? 0;
+        const hz = loc.horizon.center?.[2] ?? 0;
+        const mx = loc.heroProps.reduce((s, p) => s + p.x, 0) / loc.heroProps.length;
+        const mz = loc.heroProps.reduce((s, p) => s + p.z, 0) / loc.heroProps.length;
+        const hDist = Math.hypot(mx - hx, mz - hz);
+        if (hDist > 32) {
+          if (loc.horizon.center) {
+            violations.push(
+              `[HORIZON_GROUNDING] Exterior '${loc.id}' hero props centered at (${mx.toFixed(1)}, ${mz.toFixed(1)}) diverge ${hDist.toFixed(1)}m (>32m) from horizon.center (${hx}, ${hz})`,
+            );
+          } else {
+            console.warn(
+              `[HORIZON_WARN] Exterior '${loc.id}' hero props at (${mx.toFixed(1)}, ${mz.toFixed(1)}) are ${hDist.toFixed(1)}m from origin — pass horizon.center in Breakdown & createHorizonEnvironment`,
+            );
+          }
+        }
+      }
     }
   }
 
@@ -463,6 +518,79 @@ export function validateStoryBreakdown(breakdown: StoryBreakdown): BreakdownAudi
               `[SCRIPT_VISUAL_MATCH] Beat ${beat.id} misses scripted anchor '${reqId}' at (${targetProp.x.toFixed(1)}, ${py.toFixed(1)}, ${targetProp.z.toFixed(1)}) inside active camera frustum`,
             );
           }
+        }
+      }
+    }
+
+    // Speaker Framing Gate: when a character speaks dialogue in their own voice, frame them in MCU/MS inside safe zone
+    if (beat.speakingActor?.isDialogue) {
+      const sp = beat.speakingActor;
+      const headPt: V3 = [sp.pos[0], sp.pos[1] + (sp.headHeight ?? 1.48), sp.pos[2]];
+      const ndc = projectNdc(headPt, beat.camera, 9 / 16);
+      const camDist = Math.hypot(
+        beat.camera.pos[0] - headPt[0],
+        beat.camera.pos[1] - headPt[1],
+        beat.camera.pos[2] - headPt[2],
+      );
+      if (!ndc.inFront || Math.abs(ndc.x) > 0.78 || Math.abs(ndc.y) > 0.85) {
+        violations.push(
+          `[SPEAKER_FRAMING] Beat ${beat.id} dialogue speaker '${sp.id}' falls outside safe MCU frame (ndc=[${ndc.x.toFixed(2)}, ${ndc.y.toFixed(2)}], inFront=${ndc.inFront})`,
+        );
+      }
+      if (camDist > 5.8 || beat.camera.fov > 54) {
+        violations.push(
+          `[SPEAKER_FRAMING] Beat ${beat.id} dialogue speaker '${sp.id}' framed too wide/far (dist=${camDist.toFixed(2)}m > 5.8m or fov=${beat.camera.fov} > 54) — use speakerCloseShot()`,
+        );
+      }
+    }
+
+    // Visual Cue Lead-In Gate: visual reveal must align within <= 3 frames (0.1s) of audio cue
+    if (beat.audioCueFrame !== undefined && beat.visualCueFrame !== undefined) {
+      const lag = Math.abs(beat.visualCueFrame - beat.audioCueFrame);
+      if (lag > 3) {
+        violations.push(
+          `[VISUAL_CUE_SYNC] Beat ${beat.id} visualCueFrame (${beat.visualCueFrame}) diverges ${lag}f (>3f) from audioCueFrame (${beat.audioCueFrame})`,
+        );
+      }
+    }
+
+    // Locomotion Gate: walking/running/riding poses over >= 0.4s must translate >= 0.20m in XZ (no walk-in-place)
+    if (beat.actorMotions?.length) {
+      for (const m of beat.actorMotions) {
+        if ((m.mode === "walk" || m.mode === "run" || m.mode === "ride_bike" || m.mode === "ride_moto") && m.durationSec >= 0.4) {
+          const moved = Math.hypot(m.to[0] - m.from[0], m.to[2] - m.from[2]);
+          if (moved < 0.2) {
+            violations.push(
+              `[LOCOMOTION] Beat ${beat.id} actor '${m.id}' in mode='${m.mode}' for ${m.durationSec.toFixed(2)}s moved only ${moved.toFixed(2)}m (<0.20m) — walk/pedal-in-place forbidden`,
+            );
+          }
+        }
+      }
+    }
+
+    // Door Swing Clearance Gate: actors must stand clear of door panel swing arc
+    if (beat.doorClearances?.length) {
+      for (const dc of beat.doorClearances) {
+        const minClear = (dc.doorWidth ?? 0.95) + 0.12;
+        const dist = Math.hypot(dc.actorPos[0] - dc.doorHinge[0], dc.actorPos[2] - dc.doorHinge[2]);
+        if (dist < minClear) {
+          violations.push(
+            `[DOOR_CLEARANCE] Beat ${beat.id} actor '${dc.actorId}' stands ${dist.toFixed(2)}m from door hinge (< ${minClear.toFixed(2)}m swing clearance)`,
+          );
+        }
+      }
+    }
+
+    // Action-to-Core-DB Gate: scripted vehicle/tool actions must reference a concrete prop in LocationBible
+    if (beat.requiredCoreAssets?.length) {
+      for (const req of beat.requiredCoreAssets) {
+        const matched = req.propId
+          ? allProps.some((p) => p.id === req.propId)
+          : allProps.some((p) => p.kind === req.assetKind);
+        if (!matched) {
+          violations.push(
+            `[ACTION_CORE_ASSET] Beat ${beat.id} action '${req.actionKeyword}' requires assetKind='${req.assetKind}'${req.propId ? ` (propId='${req.propId}')` : ""} missing in '${loc.id}' — build & promote reusable rig in src/core/`,
+          );
         }
       }
     }

@@ -33,11 +33,16 @@ All props in a `LocationBible` run through `validateAndSnapProps`:
 ## 3. Orthogonal `LocationBible x MoodRecipe` & Script-to-Visual Gate (`src/core/sceneBlueprint.ts`)
 - **Axis A (`LocationBible`)**: Contains ONLY spatial truth—`horizon`, `surfaces`, `hazardCorridors`, `heroProps`, `ambientProps`, `baseMaterialPalette`, `hazardWatchlist`. Zero hardcoded weather or camera moods.
 - **Axis B (`MoodInput` -> `synthesizeMoodRecipe`)**: Generates `lightKey`, `profile` (`PbrQualityProfile`), `particles[]`, and `audioHint` cleanly from `{ timeOfDay, weather, tone, indoor, underwater, hasWarmSource, hasSteamCue }`.
-- **Mandatory `validateStoryBreakdown(breakdown)` Gates**:
-  - `[HORIZON_GROUNDING]`: Fails any exterior location with `terrainRadiusM < 140`.
+- **Mandatory `validateStoryBreakdown(breakdown)` Gates (`v2.1.0`)**:
+  - `[HORIZON_GROUNDING]`: Fails any exterior location with `terrainRadiusM < 140` or `horizon.center` diverging `> 32m` from hero props.
   - `[CAMERA_DIVERSITY]`: Fails consecutive beats in the same location with near-identical camera pos/FOV (`dp < 0.35m && dfov < 4`).
   - `[SCRIPT_VISUAL_MATCH]`: Fails any beat whose `requiredInFrameProps[]` falls outside the active camera frustum (`isPointInCameraFrustum`).
-- Pass `resolveShotProfile={(shotId) => audit.synthesizedMoods[shotId]?.profile}` into `<ShortComposition />` so post-processing color grading (`fx.grade`) updates dynamically per shot via serialized `gradeKey`.
+  - `[SPEAKER_FRAMING]`: Dialogue beats (`speakingActor.isDialogue = true`) MUST frame the speaker in MCU/MS (`dist <= 5.8m`, `fov <= 54°`, head inside safe NDC `[±0.78, ±0.85]`) using `speakerCloseShot()`.
+  - `[VISUAL_CUE_SYNC]`: Visual reveal (`visualCueFrame`) must align within `<= 3f` (`0.1s`) of audio cue (`audioCueFrame`).
+  - `[LOCOMOTION]`: Any `walk` / `run` / `ride_bike` / `ride_moto` pose over `>= 0.4s` MUST translate `>= 0.20m` in XZ (use `locomotionPhase()` — zero walk-in-place).
+  - `[DOOR_CLEARANCE]`: Actors standing near animated doors must clear the door hinge swing radius (`doorWidth + 0.12m`).
+  - `[ACTION_CORE_ASSET]`: Scripted vehicle/tool actions (`ride_bike`, `ride_moto`, etc.) MUST reference an actual prop/rig (use `src/core/vehicles.ts` or build & promote a new reusable rig from scratch).
+- Pass `resolveShotProfile={(shotId) => audit.synthesizedMoods[shotId]?.profile}` into `<ShortComposition />` so post-processing color grading (`fx.grade`) and auto portrait DoF update dynamically per shot.
 
 ---
 
@@ -50,23 +55,27 @@ Drive scene weather via `createMoodAtmosphere(parent, bounds, mood.particles, op
 
 ---
 
-## 5. PBR Tone, Exposure, & Editorial Characters
-- **`ShortComposition`**: `renderMode="cinematic_pbr"`, `toneMapping="agx"`, `WorldNormalPass` + `SSAOEffect`, `LensBlur` (`cInf: 3.5–6.2` keyed in `DOF_STOPS`), bloom luminance threshold clamped `>= 1.25` (zero white paper blowout).
-- **Editorial 2D Characters (`src/core/toon.ts`, `src/core/cardshade.ts`)**: `setCardLook("editorial")`, `SKIN_EDITORIAL = "#f0eae0"`, proportional ink weight, synced rim/side tinting via `CHAR.uCharTint`, `CARD_K.uPbrRim`, and dynamic blinking (`blinkAt`). Never emit boxy geometry for indoor ceiling (`boxGeo(..., bottom = true)` on interior ceilings!).
+## 5. PBR Optical DoF, Lifted Film Blacks, Night Practicals & Editorial Characters (`v2.1.0`)
+- **`ShortComposition`**: `renderMode="cinematic_pbr"`, `toneMapping="agx"`, `WorldNormalPass` + `SSAOEffect`, thin-lens **`LensBlur`** driven automatically via `computeAutoDofCInf(focusDist, fov, prof.post.defaultDofCInf)` (`defaultDofCInf: 11.5–13.5`, targeting `bg/subj_lap` `DOF_RATIO ~0.35–0.65` on MCU/MS shots rather than flat `0.90–1.07`), soft film grain (`0.008`, `cellPx: 2.0`), and warm lifted-black film curves (`ky[0] = 0.022–0.032` so `dark<28 <= 8%` and night scenes never crush into neon black mud).
+- **Night Practicals & Visual Analogy Props (`src/core/practicals.ts`, `src/core/vehicles.ts`)**: Illuminate night/dusk streets with `createStringBokehLights()` and `createPracticalStreetLamp()` (warm glowing bokeh bulbs + balanced PointLights). For abstract time-skip/cognitive bias narration, anchor physical 3D props like `createComicClockBoard3D()`. For cycling/scooter beats, animate `createBicycleRig()` / `createMotorbikeRig()` synced via `setDistance(m)` + `getRiderWorldPos()`.
+- **Editorial 2D Characters, Lip-Sync & Locomotion (`src/core/toon.ts`, `src/core/cast.ts`, `src/core/cardshade.ts`)**: `setCardLook("editorial")`, `SKIN_EDITORIAL = "#f0eae0"`, proportional ink weight, synced rim/side tinting via `CHAR.uCharTint`, `CARD_K.uPbrRim`, dynamic blinking (`blinkAt`), phonetic word lip-sync (`speechLipAt(t, words, speaker)` -> `mouthOverride` + `headTilt`), `locomotionPhase()` (zero walk-in-place), and `ride_bike` / `ride_moto` poses.
 
 ---
 
-## 6. 12-Item Pre-Render Visual Inspection Checklist
+## 6. 15-Item Pre-Render Visual Inspection Checklist (`v2.1.0`)
 When reviewing the cloud-rendered `scale=1` contact sheet before launching 20-shard rendering:
-1. Continuous grounded horizon to fog distance on all exterior shots (zero floating islands / sky gaps under terrain).
-2. Real-world layout & safety logic intact (no buildings hugging tracks, gates facing roadways, desks facing boards).
-3. Scripted beat anchors visibly framed (`requiredInFrameProps` unobstructed in shot).
+1. Continuous grounded horizon to fog distance on all exterior shots (`horizon.center` aligned; zero floating islands / sky gaps under terrain).
+2. Real-world layout & safety logic intact (no buildings hugging tracks, gates facing roadways, doors clear of fences/actors).
+3. Scripted beat anchors visibly framed (`requiredInFrameProps` unobstructed in shot; visual reveals aligned `<= 3f` to audio cues).
 4. Zero white/bloom glare on signboards, posters, or paper characters (`CLIP% < 1.0%`).
-5. Handheld props proportional (`umbrella >= 2.0x` head width) and seated neatly in hands.
+5. Handheld props & vehicles proportional (`umbrella >= 2.0x` head width; bicycle/motorbike rigs physically present & ridden when scripted).
 6. Zero water clipping or terrace/pier overhang on props and actors.
-7. Zero foreground barrier/pole/rail occlusion slicing faces.
-8. Enclosed interiors have solid bottom-faced ceilings, architectural trim/wainscoting, and real window openings when looking out (no harsh white decal rectangles on walls).
+7. Zero foreground barrier/pole/rail/door-panel occlusion slicing faces or bodies.
+8. Enclosed interiors have solid bottom-faced ceilings, architectural trim/wainscoting, and real window openings when looking out.
 9. Atmosphere particles readable without obstructing faces (`steam` subtle, `rain_streaks` + `rain_splashes` crisp, `minCamDist` culling active).
-10. Strong silhouette separation between hero actors & signs (`ADJ_MAD >= 13`, `LUM_SPREAD` natural, `FLAT_CYAN% == 0%`).
-11. Varied camera angles & focal depths (`FOV 38°–68°`, crane/worm's-eye/OTS/CU diversity + readable DOF bokeh).
-12. Dynamic single-chunk lower-third subtitles clear of character faces and bottom gesture zone.
+10. Strong optical DoF separation (`DOF_RATIO <= 0.72` on MCU/MS shots; background clearly softer than hero subject).
+11. Lifted warm film contrast & night practicals (`dark<28 <= 8%`, zero dark neon oversaturation `SAT > 0.50`, warm bokeh lights in night exteriors).
+12. Varied continuous camera motion & smooth transitions (`driftCam`, `speakerCloseShot`, `smoothDissolveShots` `xfade: 8–14f`; MCU/MS >= 60% of timeline).
+13. Active speaker framed & lip-synced (`speechLipAt` mouth movement + `speakerCloseShot` on all character dialogue lines).
+14. Zero walk/pedal-in-place (`locomotionPhase` ties step/crank phase strictly to real XZ displacement).
+15. Persistent lower-third watermark + single-chunk word-highlighted subtitles (watermark stays visible across breath gaps and tail frames).

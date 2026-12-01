@@ -103,60 +103,67 @@ export const Subtitles: React.FC<{
     const chunks = useMemo(() => chunkWords(words, maxWords), [words, maxWords]);
     const active = chunks.find((c) => t >= c.start - 0.04 && t <= c.end + 0.14);
 
-    if (!active) return null;
+    if (!active && !watermark) return null;
 
-    const chunkStartFrame = Math.round(active.start * fps);
+    const chunkStartFrame = active ? Math.round(active.start * fps) : frame;
     const pop = spring({
       frame: Math.max(0, frame - chunkStartFrame),
       fps,
       config: { damping: 18, stiffness: 260, mass: 0.5 },
     });
     const scale = interpolate(pop, [0, 1], [0.92, 1.0]);
+    const wmBottomPx = Math.max(24, bottomPx - preset.wmFontSize - preset.wmTop - 14);
 
     return (
       <AbsoluteFill style={{ pointerEvents: "none", justifyContent: "flex-end", alignItems: "center", paddingBottom: bottomPx }}>
-        <div
-          style={{
-            transform: `scale(${scale})`,
-            maxWidth: 900,
-            padding: "0 44px",
-            textAlign: "center",
-            fontFamily: "'Inter', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif",
-            fontWeight: preset.fontWeight,
-            fontSize: resolvedFontSize,
-            lineHeight: 1.18,
-            letterSpacing: "0.01em",
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "center",
-            gap: preset.gap,
-          }}
-        >
-          {active.words.map((w, idx) => {
-            const isCurrent = t >= w.s - 0.03 && t <= w.e + 0.05;
-            const wordColor = isCurrent ? highlightColor : "#FFFFFF";
-            return (
-              <span
-                key={`${idx}-${w.s}`}
-                style={{
-                  color: wordColor,
-                  transform: isCurrent ? "scale(1.06)" : "scale(1)",
-                  display: "inline-block",
-                  padding: isCurrent ? "0 4px" : "0 1px",
-                  WebkitTextStroke: preset.WebkitTextStroke,
-                  paintOrder: "stroke fill",
-                  textShadow: preset.textShadow,
-                }}
-              >
-                {w.word}
-              </span>
-            );
-          })}
-        </div>
+        {active ? (
+          <div
+            style={{
+              transform: `scale(${scale})`,
+              maxWidth: 900,
+              padding: "0 44px",
+              textAlign: "center",
+              fontFamily: "'Inter', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif",
+              fontWeight: preset.fontWeight,
+              fontSize: resolvedFontSize,
+              lineHeight: 1.18,
+              letterSpacing: "0.01em",
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "center",
+              gap: preset.gap,
+            }}
+          >
+            {active.words.map((w, idx) => {
+              const isCurrent = t >= w.s - 0.03 && t <= w.e + 0.05;
+              const wordColor = isCurrent ? highlightColor : "#FFFFFF";
+              return (
+                <span
+                  key={`${idx}-${w.s}`}
+                  style={{
+                    color: wordColor,
+                    transform: isCurrent ? "scale(1.06)" : "scale(1)",
+                    display: "inline-block",
+                    padding: isCurrent ? "0 4px" : "0 1px",
+                    WebkitTextStroke: preset.WebkitTextStroke,
+                    paintOrder: "stroke fill",
+                    textShadow: preset.textShadow,
+                  }}
+                >
+                  {w.word}
+                </span>
+              );
+            })}
+          </div>
+        ) : null}
         {watermark ? (
           <div
             style={{
-              marginTop: preset.wmTop,
+              position: "absolute",
+              bottom: wmBottomPx,
+              left: 0,
+              right: 0,
+              textAlign: "center",
               fontFamily: "'Inter', system-ui, sans-serif",
               fontWeight: 700,
               fontSize: preset.wmFontSize,

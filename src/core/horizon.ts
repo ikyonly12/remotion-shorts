@@ -3,6 +3,7 @@
 // terrain, treeline/ridge silhouettes, and multi-tier city districts continuously out to the fog horizon (>= 200m).
 import * as THREE from "three";
 import { LoadedAssets } from "./assets";
+import { V3 } from "./camera";
 import { makePBRMat } from "./pbr";
 import { boxGeo, V } from "./props";
 
@@ -12,6 +13,8 @@ export interface HorizonOpts {
   key: string;
   biome: HorizonBiome;
   assets: LoadedAssets;
+  /** Optional world-space [x, y, z] origin for this horizon ring (default [0, 0, 0]). Match location center when staging outside origin! */
+  center?: V3;
   /** Y elevation of distant surrounding terrain base (default -0.18; e.g. -9.0 below elevated rooftops). */
   baseY?: number;
   /** Inner radius (meters) kept open around local center for forest_valley / suburban_rail rings. */
@@ -51,9 +54,11 @@ export function createHorizonEnvironment(opts: HorizonOpts): THREE.Group {
     corridorHalfW = 4.2,
     extendTrackAlongZ = false,
     warmCityLights = false,
+    center = [0, 0, 0],
   } = opts;
 
   const g = new THREE.Group();
+  g.position.set(center[0], center[1], center[2]);
 
   // 1. Continuous outer ground skirt out to `outerRadius` (leaves central arena open if groundColor differs, or underlays completely below baseY)
   const skirtMat = makePBRMat({

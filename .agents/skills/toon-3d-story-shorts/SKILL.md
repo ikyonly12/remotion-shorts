@@ -6,7 +6,7 @@ description: >-
   Remotion and Three.js.
 license: MIT
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   format: "1080x1920@30fps"
   render_mode: "cinematic_pbr"
 ---
@@ -55,17 +55,21 @@ Read [references/L1_QUALITY_CONTRACT.md](references/L1_QUALITY_CONTRACT.md) and 
 Design the episode cleanly along two orthogonal axes before writing 3D scene code:
 - **Axis A (`LocationBible`)**: Physical layout only—`horizon: { biome, terrainRadiusM: 220 }`, `surfaces: SurfaceZone[]`, `hazardCorridors`, `heroProps`, `ambientProps`, `baseMaterialPalette`, and `hazardWatchlist`. Snap props strictly inside solid `deck`/`terrace`/`ground` bounds using `snapOnSurface()`.
 - **Axis B (`MoodInput` → `MoodRecipe`)**: Synthesize lighting, fog, clouds/stars, color grade, puddle wetness, particles, and audio mood per beat dynamically from `{ timeOfDay, weather, tone, indoor, hasWarmSource, hasSteamCue }` using `synthesizeMoodRecipe()`.
-- **Script-to-Visual Lock**: For each `StoryBeat`, set `requiredInFrameProps` to the key visual objects cued by that beat's voice/subtitle lines (e.g., `["rain_window"]` for a window beat) and run `validateStoryBreakdown(BREAKDOWN)` + `node scripts/qa_breakdown.mjs src/series/<slug>/breakdown.ts`.
+- **Script-to-Visual & v2.1 Lock**: For each `StoryBeat`, populate `requiredInFrameProps`, `speakingActor` (`isDialogue: true` enforces MCU/MS framing via `speakerCloseShot()`), `audioCueFrame` / `visualCueFrame` (`<= 3f` tolerance), `actorMotions` (blocks walk/pedal-in-place via `locomotionPhase()`), `doorClearances`, and `requiredCoreAssets` (forces building missing vehicle/tool rigs from scratch into `src/core/`). Run `validateStoryBreakdown(BREAKDOWN)` + `node scripts/qa_breakdown.mjs src/series/<slug>/breakdown.ts`.
 
 ### 3. Expressive Voiceover & Mixed Score (`-14 LUFS`, 48 kHz)
-1. Author `src/series/<slug>/voice/lines.json` with phrase styles (`hook`, `narrate`, `amused`, `intense`, `soft`, `wonder`, `punchline`, `dialogue`) and natural pauses (never speed up artificially with `atempo`).
-2. Generate TTS + exact word timings:
+1. Author `src/series/<slug>/voice/lines.json` with phrase styles (`hook`, `narrate`, `amused`, `intense`, `soft`, `wonder`, `punchline`, `dialogue`), distinct speaker timbres (`ensure_speaker_timbre_diversity()` auto-separates Edge speaker collisions), and genuine comedic/narrative breathing pauses (`0.18–0.45s` on beat turns for `LRA >= 3.0 LU`; never crush with `atempo`).
+2. Generate clean broadcast-EQ TTS (`<250Hz` mud removed, `2.8kHz` presence lifted, `cent_hz ~2100–2500 Hz`) + exact word timings:
    ```bash
+   # Free tuning mode (Edge Neural + automatic formant speaker separation):
    python scripts/tts_engine.py src/series/<slug>/voice/lines.json --engine edge \
      --out-wav src/series/<slug>/voice/voice.wav --out-words src/series/<slug>/voice/words.json
-   # Switch to --engine elevenlabs only when user provides ELEVENLABS_API_KEY for final mastering
+   # Production mode (ElevenLabs multi-speaker native voices; reads ELEVENLABS_API_KEY from gitignored `.env`):
+   python scripts/tts_engine.py src/series/<slug>/voice/lines.json --engine elevenlabs \
+     --out-wav src/series/<slug>/voice/voice.wav --out-words src/series/<slug>/voice/words.json
    ```
-3. Source CC0/permissive SFX cleanly (e.g., using a Freesound skill/API or local procedural foley in `scripts/audio_core/sfx_gen.py`), author `src/series/<slug>/audio/audio_plan.json` with narrative `sections[]`, and master to `-14.2 LUFS` / `<= -1.0 dBTP`:
+   > **Secret Safety**: Store `ELEVENLABS_API_KEY` ONLY in gitignored `.env` (never commit keys into `lines.json`, `scripts/`, or workflows).
+3. Source CC0/permissive SFX cleanly (e.g., using a Freesound skill/API or local procedural foley in `scripts/audio_core/sfx_gen.py`), author `src/series/<slug>/audio/audio_plan.json` with narrative `sections[]`, and master to `-14.2 LUFS` / `<= -1.0 dBTP` (`Voice -14.6 LUFS`, `Music -24.5 LUFS` ducking `-5.5 dB` -> `~-30 LUFS` under speech, `SNR ~14–16 dB`, 4× oversampled true-peak limiter):
    ```bash
    python scripts/audio_core/hybrid_mix.py --plan src/series/<slug>/audio/audio_plan.json \
      --voice src/series/<slug>/voice/voice.wav --words src/series/<slug>/voice/words.json \
@@ -73,10 +77,10 @@ Design the episode cleanly along two orthogonal axes before writing 3D scene cod
    ```
 
 ### 4. Scene Assembly (`src/series/<slug>/world.ts`, `story.ts`, Composition)
-- **Visual Mode**: Use `<ShortComposition renderMode="cinematic_pbr" toneMapping="agx" resolveShotProfile={(id) => AUDIT.synthesizedMoods[id]?.profile} />` (`src/core/ShortComposition.tsx`).
-- **World Grounding & Dressing**: Load CC0 1K HDRIs/PBR via `preloadAssetPack()`, wrap every outdoor set in `createHorizonEnvironment()` (`220m`), reuse/customize kits in `src/core/dressing.ts` + organic foliage in `src/core/foliage.ts` (never spheres/cubes for canopies), and isolate per-world groups if multiple locations share a timeline.
-- **Atmosphere & Lighting**: Drive lighting through `applyPBRShotLighting(..., { profileOverride: mood.profile })` and spawn layered particles via `createMoodAtmosphere()` (`minCamDist >= 1.5–2.0m`, subtle low-opacity mug `steam`, glowing `embers`/`fireflies`, `rain_streaks` + `rain_splashes`).
-- **Editorial Characters & Signage**: Use `setCardLook("editorial")`, `SKIN_EDITORIAL`, `editorial: true`, canonical prop scales (`CANONICAL_PROP_SCALE`), and weathered matte signboards (`weathered: true`, bg `#b0a388`, `roughness: 0.9`). Protect sightlines with `resolveCameraOcclusion()` (`heroTargetsByBeat`).
+- **Visual Mode & Auto Portrait DoF**: Use `<ShortComposition renderMode="cinematic_pbr" toneMapping="agx" resolveShotProfile={(id) => AUDIT.synthesizedMoods[id]?.profile} />` (`src/core/ShortComposition.tsx`). v2.1 auto-computes thin-lens shallow bokeh (`computeAutoDofCInf`, target `DOF_RATIO ~0.35–0.65`) and lifted warm film blacks (`dark<28 <= 8%`). Use `smoothDissolveShots()` (`xfade: 8–14f`) and `driftCam()` / `speakerCloseShot()` instead of rapid hard-cut snaps.
+- **World Grounding & Dressing**: Load CC0 1K HDRIs/PBR via `preloadAssetPack()`, wrap every outdoor set in `createHorizonEnvironment()` (`220m`, aligned `center`), reuse/customize kits in `src/core/dressing.ts`, `src/core/vehicles.ts` (`createBicycleRig`, `createMotorbikeRig`), `src/core/practicals.ts` (`createStringBokehLights`, `createPracticalStreetLamp`, `createComicClockBoard3D`), and `src/core/foliage.ts`.
+- **Atmosphere & Lighting**: Drive lighting through `applyPBRShotLighting(..., { profileOverride: mood.profile })`, illuminate dusk/night streets with practical warm bokeh string lights (`createStringBokehLights`) so night luminance stays crisp without shadow crush, and spawn layered particles via `createMoodAtmosphere()` (`minCamDist >= 1.5–2.0m`).
+- **Editorial Characters, Lip-Sync & Locomotion**: Use `setCardLook("editorial")`, `SKIN_EDITORIAL`, `editorial: true`, phonetic lip-sync `speechLipAt(t, WORDS, speaker)` -> `mouthOverride` + `headTilt`, distance-locked `locomotionPhase()` (zero walk-in-place), `ride_bike` / `ride_moto` poses paired with `vehicles.ts` rigs, canonical prop scales (`CANONICAL_PROP_SCALE`), weathered matte signboards (`weathered: true`, bg `#b0a388`, `roughness: 0.9`), and `resolveCameraOcclusion()`.
 
 ### 5. Preflight QA, Cloud Stills Grid (`scale=1`), & Sharded Render
 1. Run full local static + deterministic verification:
@@ -87,16 +91,16 @@ Design the episode cleanly along two orthogonal axes before writing 3D scene cod
    ```bash
    gh workflow run render-stills.yml -f comp=<CompId> -f frames="30,150,300,450,600,900,1200,1500" -f scale=1
    ```
-3. Download artifacts, inspect metrics and visual grid (`qa_stills.py` + `build_contact_sheet.py`):
+3. Download artifacts, inspect metrics and visual grid (`qa_stills.py` checks `DOF`, `DARK%`, `WARM`, `SAT`, `CLIP%`, `ADJ_MAD` + `build_contact_sheet.py`):
    ```bash
    gh run download <run_id> -n stills -D out/qa/<slug>/stills
    python scripts/qa_stills.py out/qa/<slug>/stills
    python scripts/build_contact_sheet.py out/qa/<slug>/stills out/qa/<slug>/sheet.jpg --cols 5
    ```
-4. Visually inspect the rendered contact sheet and any suspect closeups against the 12-item checklist in [references/L1_QUALITY_CONTRACT.md](references/L1_QUALITY_CONTRACT.md). Only after **all visual, grounding, logic, and audio checks pass**, launch the 20-shard cloud render:
+4. Visually inspect the rendered contact sheet and any suspect closeups against the 15-item checklist in [references/L1_QUALITY_CONTRACT.md](references/L1_QUALITY_CONTRACT.md). Only after **all visual, grounding, logic, and audio checks pass**, launch the 20-shard cloud render (`crf=18` default yields crisp `~40–75 MB` output instead of `380 MB` bloat):
    ```bash
    gh workflow run render-sharded.yml -f comp=<CompId> -f frame_start=0 -f frame_end=<TOTAL_MINUS_1> \
-     -f scale=1 -f crf=16 -f shards=20 -f concurrency=2 \
+     -f scale=1 -f crf=18 -f shards=20 -f concurrency=2 \
      -f audio_path=src/series/<slug>/audio/mix.wav -f out_name=<slug>-1080p.mp4
    ```
-5. Download the stitched MP4 artifact and run `python scripts/short_qa.py` to confirm zero dropped frames and `-14 LUFS` broadcast loudness.
+5. Download the stitched MP4 artifact and run `python scripts/short_qa.py` to confirm zero dropped frames, `DOF` separation, `dark<28 <= 8%`, vocal spectral clarity, `LRA >= 2.8 LU`, and `-14 LUFS` / `<= -1.0 dBTP` broadcast loudness.

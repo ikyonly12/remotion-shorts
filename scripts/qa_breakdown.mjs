@@ -117,4 +117,28 @@ const missWindowRes = bp.validateStoryBreakdown({
 assert.equal(missWindowRes.valid, false);
 assert.ok(missWindowRes.violations.some((v) => v.includes("[SCRIPT_VISUAL_MATCH]")), "Expected [SCRIPT_VISUAL_MATCH] failure");
 
-console.log("[BREAKDOWN QA PASS] LocationBible x MoodRecipe, horizon grounding, real-world logic, & script-visual gates verified.");
+// Negative test 4: verify v2.1 gates ([SPEAKER_FRAMING], [VISUAL_CUE_SYNC], [LOCOMOTION], [DOOR_CLEARANCE], [ACTION_CORE_ASSET])
+const v21NegRes = bp.validateStoryBreakdown({
+  title: "v2.1 Gate Negative Checks",
+  locations: [calMod.CALIBRATION_BREAKDOWN.locations[0]],
+  beats: [
+    {
+      ...calMod.CALIBRATION_BEATS[0],
+      speakingActor: { id: "ujang", pos: [0, 0, -12], isDialogue: true },
+      audioCueFrame: 297,
+      visualCueFrame: 323,
+      actorMotions: [{ id: "ujang", mode: "walk", from: [-0.35, 0, 2], to: [-0.35, 0, 2.02], durationSec: 2.5 }],
+      doorClearances: [{ actorId: "marni", actorPos: [1.0, 0, 1.0], doorHinge: [1.2, 0, 1.3], doorWidth: 0.95 }],
+      requiredCoreAssets: [{ actionKeyword: "kayuh sepeda", assetKind: "bicycle", propId: "missing_bike" }],
+    },
+  ],
+});
+assert.equal(v21NegRes.valid, false);
+for (const tag of ["[SPEAKER_FRAMING]", "[VISUAL_CUE_SYNC]", "[LOCOMOTION]", "[DOOR_CLEARANCE]", "[ACTION_CORE_ASSET]"]) {
+  assert.ok(
+    v21NegRes.violations.some((v) => v.includes(tag)),
+    `Expected ${tag} failure, got:\n${v21NegRes.violations.join("\n")}`,
+  );
+}
+
+console.log("[BREAKDOWN QA PASS] LocationBible x MoodRecipe, horizon grounding, real-world logic, script-visual, & v2.1 speaker/sync/locomotion/door/asset gates verified.");

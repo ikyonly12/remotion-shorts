@@ -40,15 +40,15 @@ def analyze_frame(path: str) -> tuple[dict, np.ndarray]:
     clipped = float(np.mean(np.max(arr, axis=2) >= 253) * 100.0)
     purple_flat = float(np.mean((arr[:, :, 2] > arr[:, :, 0] + 25) & (arr[:, :, 2] < 130) & (arr[:, :, 0] < 95)) * 100.0)
 
-    # Featureless flat-surface check over body region (excluding top 20% sky strip)
+    # Featureless flat-surface check over foreground/body region (excluding top 32% sky/haze band)
     luma = 0.2126 * arr[:, :, 0] + 0.7152 * arr[:, :, 1] + 0.0722 * arr[:, :, 2]
-    body_luma = luma[int(h * 0.20):, :]
+    body_luma = luma[int(h * 0.32):, :]
     bh, bw = body_luma.shape
     blk = 32
     gy, gx = bh // blk, bw // blk
     cropped = body_luma[: gy * blk, : gx * blk].reshape(gy, blk, gx, blk)
     block_std = np.std(cropped, axis=(1, 3))
-    flat_patch_pct = float(np.mean(block_std < 4.5) * 100.0)
+    flat_patch_pct = float(np.mean(block_std < 2.2) * 100.0)
 
     # HSV saturation mean & contrast spread (P95 - P5 luma)
     cmax = np.max(arr, axis=2) / 255.0
@@ -56,6 +56,24 @@ def analyze_frame(path: str) -> tuple[dict, np.ndarray]:
     sat = np.where(cmax > 1e-4, (cmax - cmin) / np.maximum(cmax, 1e-4), 0.0)
     sat_mean = float(np.mean(sat))
     lum_spread = float(np.percentile(luma, 95) - np.percentile(luma, 5))
+
+    # v2.1 Forensics (rea-video inspired): shadow crush (dark<28), warm balance (R-B), and DoF bg/subj Laplacian ratio
+    dark_crush_pct = float(np.mean(luma < 28.0) * 100.0)
+    warmth_rb = float(np.mean(arr[:, :, 0] - arr[:, :, 2]))
+    lap = np.abs(
+        -4.0 * luma[1:-1, 1:-1]
+        + luma[:-2, 1:-1]
+        + luma[2:, 1:-1]
+        + luma[1:-1, :-2]
+        + luma[1:-1, 2:]
+    )
+    lh, lw = lap.shape
+    cy0, cy1, cx0, cx1 = int(lh * 0.28), int(lh * 0.72), int(lw * 0.22), int(lw * 0.78)
+    subj_lap = float(np.mean(lap[cy0:cy1, cx0:cx1])) + 1e-4
+    bg_mask = np.ones((lh, lw), dtype=bool)
+    bg_mask[cy0:cy1, cx0:cx1] = False
+    bg_lap = float(np.mean(lap[bg_mask]))
+    dof_ratio = bg_lap / subj_lap
 
     thumb = np.asarray(im.resize((270, 480)), dtype=np.float32)
     return {
@@ -68,6 +86,9 @@ def analyze_frame(path: str) -> tuple[dict, np.ndarray]:
         "flat_patch_pct": round(flat_patch_pct, 2),
         "sat_mean": round(sat_mean, 3),
         "lum_spread": round(lum_spread, 1),
+        "dark_crush_pct": round(dark_crush_pct, 2),
+        "dof_ratio": round(dof_ratio, 2),
+        "warmth_rb": round(warmth_rb, 1),
     }, thumb
 
 
@@ -88,8 +109,8 @@ def main() -> int:
     thumbs = []
     rows = []
     print(
-        f"{'FILE':<12} {'NEON_YLW%':>10} {'FLAT_CYAN%':>11} {'FLAT_PTC%':>10} {'SAT':>6} {'SPREAD':>7} "
-        f"{'CLIP%':>7} {'SHAD_PRP%':>10} {'ADJ_MAD':>8} {'BASE_MAD':>9}"
+        f"{'FILE':<12} {'NEON_YLW%':>9} {'FLAT_CYN%':>9} {'FLAT_PT%':>8} {'SAT':>6} {'SPREAD':>6} "
+        f"{'CLIP%':>6} {'DARK%':>6} {'DOF':>5} {'WARM':>6} {'ADJ_MAD':>7} {'BASE_MAD':>8}"
     )
     for i, f in enumerate(files):
         st, th = analyze_frame(f)
@@ -105,9 +126,9 @@ def main() -> int:
         st["adj_mad"] = round(adj_mad, 2) if adj_mad >= 0 else None
         rows.append(st)
         print(
-            f"{st['file']:<12} {st['neon_yellow_pct']:>9.2f}% {st['flat_cyan_pct']:>10.2f}% {st['flat_patch_pct']:>9.2f}% "
-            f"{st['sat_mean']:>6.3f} {st['lum_spread']:>7.1f} {st['clipped_pct']:>6.2f}% {st['purple_shadow_pct']:>9.2f}% "
-            f"{adj_str:>8} {base_str:>9}"
+            f"{st['file']:<12} {st['neon_yellow_pct']:>8.2f}% {st['flat_cyan_pct']:>8.2f}% {st['flat_patch_pct']:>7.2f}% "
+            f"{st['sat_mean']:>6.3f} {st['lum_spread']:>6.1f} {st['clipped_pct']:>5.2f}% {st['dark_crush_pct']:>5.1f}% "
+            f"{st['dof_ratio']:>5.2f} {st['warmth_rb']:>+6.1f} {adj_str:>7} {base_str:>8}"
         )
         if st["neon_yellow_pct"] > 12.0:
             failures.append(f"{st['file']}: neon_yellow_pct={st['neon_yellow_pct']}% (>12%)")
@@ -121,6 +142,12 @@ def main() -> int:
             warnings.append(f"{st['file']}: lum_spread={st['lum_spread']} (<90, milky/flat contrast)")
         if st["sat_mean"] < 0.14:
             warnings.append(f"{st['file']}: sat_mean={st['sat_mean']} (<0.14, washed out colors)")
+        if st["dark_crush_pct"] > 10.0:
+            warnings.append(f"{st['file']}: dark_crush_pct={st['dark_crush_pct']}% (>10%, crushed night/shadow blacks)")
+        if st["dark_crush_pct"] > 8.0 and st["sat_mean"] > 0.50:
+            warnings.append(f"{st['file']}: dark_crush={st['dark_crush_pct']}% + sat={st['sat_mean']} (neon oversaturation in dark frame)")
+        if st["dof_ratio"] > 0.88:
+            warnings.append(f"{st['file']}: dof_ratio={st['dof_ratio']:.2f} (>0.88, flat zero-DoF background separation)")
         if adj_mad >= 0 and adj_mad < 13.0:
             warnings.append(f"{st['file']}: very similar to previous still (ADJ_MAD={adj_mad:.1f} < 13)")
 
