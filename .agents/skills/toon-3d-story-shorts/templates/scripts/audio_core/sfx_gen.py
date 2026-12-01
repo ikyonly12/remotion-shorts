@@ -568,3 +568,60 @@ def stroll_step(r, scuff=0.5):
     tap = bp(nz, 700, 4000, 1) * np.exp(-t / 0.005) * 0.4
     sc = bp(nz, 400, 3000, 1) * np.clip(t / 0.02, 0, 1) * np.exp(-t / 0.07) * 0.25 * scuff
     return (heel * 0.7 + plank + tap + sc)
+
+
+# ================================================================ street, water pour, vehicles & night foley
+def water_pour(dur, r, splashy=1.0):
+    """bucket/hose water splashing continuously onto hard asphalt"""
+    n = ns(dur)
+    t = np.arange(n) / SR
+    env = np.sin(np.pi * np.clip(t / max(dur, 0.1), 0, 1)) ** 0.55
+    rush = bp(colored(n, r, 0.7), 350, 2900, 2) * (0.65 + 0.35 * smooth_noise(n, r, 6.0))
+    spray = hp(r.standard_normal(n), 2800) * (0.4 + 0.6 * smooth_noise(n, r, 14.0)) * 0.45 * splashy
+    y = (rush + spray) * env
+    # add crisp splash droplets
+    cnt = max(4, int(dur * 22))
+    for tm in r.uniform(0.05, max(0.08, dur - 0.08), cnt):
+        dl = r.uniform(0.025, 0.06)
+        td = tt(dl)
+        f0 = r.uniform(750, 2100)
+        drop = np.sin(phase(f0 * (1 + 0.85 * td / dl))) * np.exp(-td / 0.015) * 0.32
+        _place_mono(y, drop, tm)
+    return fades(y, 0.02, 0.08)
+
+
+def motorbike_pass(dur, r, brong=False, f_start=72.0, f_end=48.0):
+    """commuter motorbike or raspy 'knalpot brong' exhaust pass-by / deceleration"""
+    n = ns(dur)
+    t = np.arange(n) / SR
+    u = np.clip(t / max(dur, 0.1), 0, 1)
+    freq = f_start + (f_end - f_start) * (u ** 0.85) + 4.0 * np.sin(TAU * 3.2 * t)
+    ph = phase(freq)
+    eng = np.sin(ph) + 0.7 * np.sin(2 * ph) + 0.45 * np.sin(3 * ph)
+    if brong:
+        eng = np.tanh(eng * 2.4) + 0.55 * np.sin(4 * ph) + 0.35 * bp(r.standard_normal(n), 600, 2600, 1) * (0.5 + 0.5 * np.sin(ph))
+    eng = bp(eng, 65, 2200 if brong else 1200, 2)
+    env = np.sin(np.pi * u) ** 0.65
+    return fades(eng * env, 0.05, 0.14)
+
+
+def brake_screech(dur, r):
+    """sudden motorbike tire skid & brake squeal on wet/dry asphalt"""
+    n = ns(dur)
+    t = np.arange(n) / SR
+    u = np.clip(t / max(dur, 0.1), 0, 1)
+    f = 2450.0 - 950.0 * u + 120.0 * np.sin(TAU * 18 * t)
+    squeal = np.sin(phase(f)) * 0.55 + 0.35 * np.sin(phase(f * 1.48))
+    skid = bp(r.standard_normal(n), 900, 3800, 2) * 0.65
+    env = np.clip(t / 0.03, 0, 1) * ((1 - u) ** 0.7)
+    return fades((squeal * 0.65 + skid) * env, 0.01, 0.06)
+
+
+def flashlight_click(r):
+    """crisp plastic/metal flashlight switch snap"""
+    d = 0.09
+    t = tt(d)
+    nz = r.standard_normal(len(t))
+    c1 = bp(nz, 1800, 6200, 2) * np.exp(-t / 0.004)
+    c2 = modal(d, [(2400, 0.7, 0.014), (4200, 0.5, 0.009)], r)
+    return fades(c1 + c2 * 0.7, 0.001, 0.02)

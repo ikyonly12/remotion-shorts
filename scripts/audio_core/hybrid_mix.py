@@ -68,6 +68,23 @@ def synth_sfx_event(ev: dict) -> np.ndarray:
         return G.whoosh(dur, r, peak=float(ev.get("peak", 0.35)), f_lo=float(ev.get("f_lo", 350)), f_hi=float(ev.get("f_hi", 2200)))
     if kind == "splash":
         return G.splash_big(r)[: ns(max(0.4, dur))]
+    if kind == "water_pour":
+        return G.water_pour(dur, r, splashy=float(ev.get("splashy", 1.0)))
+    if kind == "motorbike":
+        return G.motorbike_pass(
+            dur, r,
+            brong=bool(ev.get("brong", False)),
+            f_start=float(ev.get("f_start", 72.0)),
+            f_end=float(ev.get("f_end", 48.0)),
+        )
+    if kind == "brake":
+        return G.brake_screech(dur, r)
+    if kind == "click":
+        return G.flashlight_click(r)
+    if kind == "crickets":
+        return G.crickets(dur, r, voices=int(ev.get("voices", 4)))
+    if kind == "birds":
+        return G.bird_chirps(dur, r, density=float(ev.get("density", 0.55)))
     if kind == "bubbles":
         return G.bubbles(dur, r, rate=float(ev.get("rate", 25.0)))
     if kind == "hammer":

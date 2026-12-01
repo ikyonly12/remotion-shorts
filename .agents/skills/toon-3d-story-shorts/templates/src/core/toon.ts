@@ -55,6 +55,9 @@ export type HeldProp =
   | { kind: "basket"; col?: string }
   | { kind: "book"; col?: string }
   | { kind: "skewer" }
+  | { kind: "bucket"; col?: string; tilt?: number; pouring?: boolean }
+  | { kind: "hose"; col?: string; spraying?: boolean }
+  | { kind: "flashlight"; on?: boolean; angle?: number }
   | { kind: "custom"; draw: (p: Pen, hx: number, hy: number, u: number) => void };
 
 /** Canonical relative 2D prop proportions anchored to character head width (`100 * u`). */
@@ -619,6 +622,64 @@ const drawHeldProp = (p: Pen, prop: HeldProp, hx: number, hy: number, u: number)
     p.band(Rh([[hx - 14 * u, hy + 6 * u], [hx + 36 * u, hy - 12 * u]]), "#8c6642", 4 * u, 1.5 * u, "round");
     const [nx, ny] = Rh([[hx + 56 * u, hy - 18 * u]])[0];
     p.ell(nx, ny, 24 * u, 11 * u, "rgba(210,232,244,0.35)", 2.5 * u, 0, 360, prop.angle ?? 15);
+  } else if (prop.kind === "bucket") {
+    const col = prop.col ?? "#2e6b8a";
+    const ang = rad(prop.tilt ?? 18);
+    const Rb = (pts: P2[]) => rotPts(pts, ang, hx, hy);
+    p.arc(hx + 4 * u, hy + 4 * u, 15 * u, 12 * u, 195, 345, 2.4 * u);
+    p.poly(
+      Rb([
+        [hx - 14 * u, hy + 6 * u],
+        [hx + 22 * u, hy + 6 * u],
+        [hx + 17 * u, hy + 38 * u],
+        [hx - 9 * u, hy + 38 * u],
+      ]),
+      col,
+      2.4 * u,
+    );
+    p.band(Rb([[hx - 15 * u, hy + 6 * u], [hx + 23 * u, hy + 6 * u]]), "#d4d8dc", 4 * u, 1.4 * u);
+    if (prop.pouring) {
+      const sp = Rb([
+        [hx + 20 * u, hy + 10 * u],
+        [hx + 44 * u, hy + 18 * u],
+        [hx + 58 * u, hy + 48 * u],
+        [hx + 42 * u, hy + 52 * u],
+        [hx + 30 * u, hy + 26 * u],
+      ]);
+      p.poly(sp, "rgba(154,218,248,0.85)", 1.6 * u);
+    }
+  } else if (prop.kind === "hose") {
+    const col = prop.col ?? "#3d8553";
+    p.band([[hx - 22 * u, hy + 26 * u], [hx - 4 * u, hy + 10 * u], [hx + 22 * u, hy - 2 * u]], col, 5.5 * u, 1.8 * u, "round");
+    p.poly(rrect(hx + 18 * u, hy - 7 * u, hx + 30 * u, hy + 3 * u, 2 * u), "#d4a638", 1.8 * u);
+    if (prop.spraying) {
+      p.poly(
+        [
+          [hx + 30 * u, hy - 2 * u],
+          [hx + 78 * u, hy - 14 * u],
+          [hx + 84 * u, hy + 14 * u],
+        ],
+        "rgba(166,226,252,0.75)",
+        1.4 * u,
+      );
+    }
+  } else if (prop.kind === "flashlight") {
+    const ang = rad(prop.angle ?? -8);
+    const Rf = (pts: P2[]) => rotPts(pts, ang, hx, hy);
+    p.poly(Rf(rrect(hx - 8 * u, hy - 6 * u, hx + 24 * u, hy + 6 * u, 3 * u)), "#2b2f38", 2.2 * u);
+    p.poly(Rf([[hx + 22 * u, hy - 9 * u], [hx + 30 * u, hy - 11 * u], [hx + 30 * u, hy + 11 * u], [hx + 22 * u, hy + 9 * u]]), "#c9a342", 2.0 * u);
+    if (prop.on !== false) {
+      p.poly(
+        Rf([
+          [hx + 30 * u, hy - 10 * u],
+          [hx + 108 * u, hy - 34 * u],
+          [hx + 108 * u, hy + 34 * u],
+          [hx + 30 * u, hy + 10 * u],
+        ]),
+        "rgba(255,238,168,0.34)",
+        0,
+      );
+    }
   } else if (prop.kind === "custom") {
     prop.draw(p, hx, hy, u);
   }

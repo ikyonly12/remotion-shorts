@@ -1,0 +1,151 @@
+{
+  "lang": "id",
+  "story_style": "village_gossip",
+  "default_voice": "id_male",
+  "elevenlabs_model": "eleven_multilingual_v2",
+  "elevenlabs_output_format": "mp3_44100_128",
+  "lines": [
+    {
+      "text": "Di kampung ini, tiap jam dua pagi saat langit cerah,",
+      "mood": "hook",
+      "pause": 0.18,
+      "speaker": "narator",
+      "voice": "id_male"
+    },
+    {
+      "text": "Pak Darman selalu keluar bawa ember, nyiram aspal depan rumahnya sampai basah kuyup.",
+      "mood": "amused",
+      "pause": 0.28,
+      "breath": true,
+      "speaker": "narator",
+      "voice": "id_male"
+    },
+    {
+      "text": "Suatu malam, Mas Raka yang baru pulang naik motor kaget lihat aspal mengilap.",
+      "mood": "narrate",
+      "pause": 0.18,
+      "speaker": "narator",
+      "voice": "id_male"
+    },
+    {
+      "text": "Lho Pak, langit bintang gini kok aspal disiram?!",
+      "mood": "dialogue",
+      "pause": 0.24,
+      "speaker": "raka",
+      "voice": "id_male_young"
+    },
+    {
+      "text": "Biar adem, Ka. Jalanan juga butuh mandi.",
+      "mood": "dialogue",
+      "pause": 0.32,
+      "speaker": "pak_darman",
+      "voice": "id_male_warm"
+    },
+    {
+      "text": "Besok paginya, satu kampung heboh di depan warung.",
+      "mood": "amused",
+      "pause": 0.18,
+      "speaker": "narator",
+      "voice": "id_male"
+    },
+    {
+      "text": "Jangan-jangan Pak Darman lagi ritual penglaris, atau nyari koin jatuh?!",
+      "mood": "dialogue",
+      "pause": 0.30,
+      "speaker": "bu_yati",
+      "voice": "id_female"
+    },
+    {
+      "text": "Malam berikutnya, Pak RT langsung turun bawa senter.",
+      "mood": "intense",
+      "pause": 0.18,
+      "speaker": "narator",
+      "voice": "id_male"
+    },
+    {
+      "text": "Pak Darman! Bukan kemarau, boros air tiap subuh nyiram jalan!",
+      "mood": "dialogue_deep",
+      "pause": 0.24,
+      "speaker": "pak_rt",
+      "voice": "id_male_alt"
+    },
+    {
+      "text": "Sabar, Pak RT. Tunggu di pos ronda, lihat jam tiga nanti.",
+      "mood": "dialogue",
+      "pause": 0.34,
+      "speaker": "pak_darman",
+      "voice": "id_male_warm"
+    },
+    {
+      "text": "Baru sebentar di pos ronda,",
+      "mood": "soft",
+      "pause": 0.24,
+      "speaker": "narator",
+      "voice": "id_male"
+    },
+    {
+      "text": "terdengar dua motor knalpot brong ngebut masuk tikungan!",
+      "mood": "intense",
+      "pause": 0.22,
+      "breath": true,
+      "speaker": "narator",
+      "voice": "id_male"
+    },
+    {
+      "text": "Biasanya mereka melompati polisi tidur ini sambil ngegas penuh.",
+      "mood": "narrate",
+      "pause": 0.20,
+      "speaker": "narator",
+      "voice": "id_male"
+    },
+    {
+      "text": "Tapi begitu lampu motor memantul terang di aspal basah depan polisi tidur,",
+      "mood": "wonder",
+      "pause": 0.24,
+      "speaker": "narator",
+      "voice": "id_male"
+    },
+    {
+      "text": "mereka langsung mengira itu oli atau banjir, lalu serentak ngerem pelan!",
+      "mood": "amused",
+      "pause": 0.32,
+      "speaker": "narator",
+      "voice": "id_male"
+    },
+    {
+      "text": "Lho, kok langsung pada pelan semua?!",
+      "mood": "dialogue_deep",
+      "pause": 0.24,
+      "speaker": "pak_rt",
+      "voice": "id_male_alt"
+    },
+    {
+      "text": "Iya, Pak. Daripada teriak marah, bikin mereka mikir licin jauh lebih ampuh.",
+      "mood": "dialogue",
+      "pause": 0.32,
+      "speaker": "pak_darman",
+      "voice": "id_male_warm"
+    },
+    {
+      "text": "Sejak malam itu, Pak RT nggak melarang lagi. Malah tiap jam dua pagi ikut keluar!",
+      "mood": "punchline",
+      "pause": 0.22,
+      "speaker": "narator",
+      "voice": "id_male"
+    },
+    {
+      "text": "Geser dikit, Pak Darman, biar saya bantu semprot pakai selang!",
+      "mood": "dialogue",
+      "pause": 0.24,
+      "speaker": "pak_rt",
+      "voice": "id_male_alt"
+    },
+    {
+      "text": "Biar kampung aman, aspal pun glowing tiap subuh.",
+      "mood": "punchline",
+      "pause": 0.45,
+      "speaker": "narator",
+      "voice": "id_male"
+    }
+  ]
+}

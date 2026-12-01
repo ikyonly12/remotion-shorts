@@ -1,0 +1,41 @@
+{
+  "duration": 66.5,
+  "target_lufs": -14.2,
+  "music": {
+    "genre": "village_folk_comedy",
+    "bpm": 112,
+    "seed": 91,
+    "target_lufs": -24.5,
+    "duck_db": -5.5,
+    "sections": [
+      { "start": 0.0, "end": 6.9, "energy": "hook" },
+      { "start": 6.9, "end": 15.3, "energy": "groove" },
+      { "start": 15.3, "end": 23.8, "energy": "groove" },
+      { "start": 23.8, "end": 32.8, "energy": "tense" },
+      { "start": 32.8, "end": 48.7, "energy": "peak" },
+      { "start": 48.7, "end": 55.6, "energy": "drop" },
+      { "start": 55.6, "end": 66.5, "energy": "payoff" }
+    ]
+  },
+  "sfx": [
+    { "t": 0.0, "kind": "crickets", "dur": 15.2, "voices": 4, "gain_db": -26.0, "pan": 0.1 },
+    { "t": 2.9, "kind": "water_pour", "dur": 2.2, "splashy": 1.15, "gain_db": -10.5, "pan": -0.1, "seed": 21 },
+    { "t": 5.2, "kind": "splash", "dur": 0.65, "gain_db": -11.0, "pan": 0.05, "seed": 22 },
+    { "t": 7.2, "kind": "motorbike", "dur": 2.8, "brong": false, "f_start": 82, "f_end": 44, "gain_db": -13.0, "pan": -0.2, "seed": 23 },
+    { "t": 9.8, "kind": "brake", "dur": 0.5, "gain_db": -14.0, "pan": 0.0, "seed": 24 },
+    { "t": 15.2, "kind": "whoosh", "dur": 0.35, "gain_db": -14.0, "pan": 0.0, "seed": 25 },
+    { "t": 15.4, "kind": "birds", "dur": 8.2, "density": 0.65, "gain_db": -25.0, "pan": 0.0, "seed": 26 },
+    { "t": 23.7, "kind": "whoosh", "dur": 0.36, "gain_db": -14.0, "pan": -0.15, "seed": 27 },
+    { "t": 23.8, "kind": "crickets", "dur": 42.5, "voices": 4, "gain_db": -27.0, "pan": -0.05, "seed": 28 },
+    { "t": 25.4, "kind": "click", "dur": 0.12, "gain_db": -10.0, "pan": 0.15, "seed": 29 },
+    { "t": 34.4, "kind": "motorbike", "dur": 3.0, "brong": true, "f_start": 108, "f_end": 124, "gain_db": -11.0, "pan": -0.35, "seed": 30 },
+    { "t": 37.2, "kind": "motorbike", "dur": 3.4, "brong": true, "f_start": 122, "f_end": 115, "gain_db": -10.5, "pan": 0.15, "seed": 31 },
+    { "t": 41.2, "kind": "sparkle", "dur": 0.55, "gain_db": -13.0, "pan": 0.0, "seed": 32 },
+    { "t": 45.2, "kind": "brake", "dur": 1.25, "gain_db": -9.5, "pan": 0.0, "seed": 33 },
+    { "t": 46.3, "kind": "motorbike", "dur": 2.2, "brong": false, "f_start": 62, "f_end": 42, "gain_db": -16.0, "pan": 0.25, "seed": 34 },
+    { "t": 48.7, "kind": "pop", "dur": 0.14, "freq": 560, "gain_db": -12.0, "pan": 0.0, "seed": 35 },
+    { "t": 55.6, "kind": "whoosh", "dur": 0.35, "gain_db": -14.0, "pan": 0.1, "seed": 36 },
+    { "t": 60.4, "kind": "water_pour", "dur": 3.6, "splashy": 1.3, "gain_db": -11.5, "pan": 0.15, "seed": 37 },
+    { "t": 63.8, "kind": "sparkle", "dur": 0.65, "gain_db": -12.0, "pan": 0.0, "seed": 38 }
+  ]
+}

@@ -102,15 +102,15 @@ ELEVENLABS_VOICES = {
 }
 
 ELEVENLABS_MOOD_SETTINGS = {
-    "hook": {"stability": 0.42, "similarity_boost": 0.78, "style": 0.32, "use_speaker_boost": True},
-    "narrate": {"stability": 0.52, "similarity_boost": 0.78, "style": 0.20, "use_speaker_boost": True},
-    "amused": {"stability": 0.40, "similarity_boost": 0.78, "style": 0.36, "use_speaker_boost": True},
-    "intense": {"stability": 0.36, "similarity_boost": 0.80, "style": 0.40, "use_speaker_boost": True},
-    "soft": {"stability": 0.62, "similarity_boost": 0.76, "style": 0.14, "use_speaker_boost": True},
-    "wonder": {"stability": 0.48, "similarity_boost": 0.78, "style": 0.28, "use_speaker_boost": True},
-    "punchline": {"stability": 0.42, "similarity_boost": 0.80, "style": 0.35, "use_speaker_boost": True},
-    "dialogue": {"stability": 0.38, "similarity_boost": 0.80, "style": 0.38, "use_speaker_boost": True},
-    "dialogue_deep": {"stability": 0.48, "similarity_boost": 0.80, "style": 0.28, "use_speaker_boost": True},
+    "hook": {"stability": 0.42, "similarity_boost": 0.78, "style": 0.32, "speed": 1.15, "use_speaker_boost": True},
+    "narrate": {"stability": 0.50, "similarity_boost": 0.78, "style": 0.22, "speed": 1.13, "use_speaker_boost": True},
+    "amused": {"stability": 0.40, "similarity_boost": 0.78, "style": 0.36, "speed": 1.15, "use_speaker_boost": True},
+    "intense": {"stability": 0.36, "similarity_boost": 0.80, "style": 0.40, "speed": 1.17, "use_speaker_boost": True},
+    "soft": {"stability": 0.60, "similarity_boost": 0.76, "style": 0.16, "speed": 1.07, "use_speaker_boost": True},
+    "wonder": {"stability": 0.48, "similarity_boost": 0.78, "style": 0.28, "speed": 1.11, "use_speaker_boost": True},
+    "punchline": {"stability": 0.42, "similarity_boost": 0.80, "style": 0.35, "speed": 1.14, "use_speaker_boost": True},
+    "dialogue": {"stability": 0.38, "similarity_boost": 0.80, "style": 0.38, "speed": 1.14, "use_speaker_boost": True},
+    "dialogue_deep": {"stability": 0.48, "similarity_boost": 0.80, "style": 0.28, "speed": 1.12, "use_speaker_boost": True},
 }
 
 # Story-genre baseline offsets so every story doesn't use the exact same cadence
