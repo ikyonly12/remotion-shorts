@@ -1520,3 +1520,562 @@ export function createRooftopTerraceKit(opts: RooftopTerraceKitOpts): THREE.Grou
 
   return g;
 }
+
+export interface VillageClockMonumentOpts {
+  key: string;
+  assets: LoadedAssets;
+  title?: string;
+  pedestalCol?: string;
+  pillarCol?: string;
+  accentCol?: string;
+  height?: number;
+}
+
+/**
+ * Village plaza clock monument (`Tugu Jam Kampung`) with weathered brick/concrete pedestal,
+ * matte parchment dial (`#b0a388`, zero glare), 3D animated hour/minute hands, and night dial illumination toggle.
+ */
+export function createVillageClockMonument(opts: VillageClockMonumentOpts): {
+  group: THREE.Group;
+  setTimeHands: (hoursFloat: number) => void;
+  setNightGlow: (night: boolean) => void;
+} {
+  const {
+    key,
+    assets,
+    title = "TUGU JAM",
+    pedestalCol = "#a86d54",
+    pillarCol = "#c7bca4",
+    accentCol = "#2e5240",
+    height = 3.15,
+  } = opts;
+  const g = new THREE.Group();
+
+  const stoneMat = makePBRMat({
+    key: `vclk_st_${key}`,
+    color: "#8f897d",
+    triplet: assets.pbr.chipped_concrete ? repPBR(assets.pbr.chipped_concrete, 1.5, 1.0) : null,
+    roughness: 0.93,
+    worldDirt: { bottomY: 0, topY: 0.75, color: "#3b4728", strength: 0.55 },
+  });
+  const brickMat = makePBRMat({
+    key: `vclk_bk_${key}`,
+    color: pedestalCol,
+    triplet: assets.pbr.brick_4 ? repPBR(assets.pbr.brick_4, 1.4, 1.2) : null,
+    roughness: 0.89,
+    worldDirt: { bottomY: 0, topY: 0.85, color: "#3d462b", strength: 0.45 },
+  });
+  const pillarMat = makePBRMat({
+    key: `vclk_pl_${key}`,
+    color: pillarCol,
+    triplet: assets.pbr.clay_plaster ? repPBR(assets.pbr.clay_plaster, 1.2, 2.0) : null,
+    roughness: 0.88,
+  });
+  const metalMat = makePBRMat({ key: `vclk_mt_${key}`, color: "#2b3036", roughness: 0.48, metalness: 0.65 });
+  const brassMat = makePBRMat({ key: `vclk_br_${key}`, color: "#9c7c3e", roughness: 0.36, metalness: 0.72 });
+
+  // Stepped pedestal + brick plinth + tapered column + clock crown cornice
+  const stepBase = new THREE.Mesh(boxGeo(V(-0.74, 0, -0.74), V(0.74, 0.22, 0.74), 0, true), stoneMat);
+  const brickBase = new THREE.Mesh(boxGeo(V(-0.56, 0.22, -0.56), V(0.56, 1.05, 0.56), 0, true), brickMat);
+  const capRing = new THREE.Mesh(boxGeo(V(-0.62, 1.05, -0.62), V(0.62, 1.18, 0.62), 0, true), stoneMat);
+  const colShaft = new THREE.Mesh(boxGeo(V(-0.36, 1.18, -0.36), V(0.36, height - 0.55, 0.36), 0, true), pillarMat);
+  const topCap = new THREE.Mesh(boxGeo(V(-0.52, height - 0.55, -0.52), V(0.52, height - 0.42, 0.52), 0, true), stoneMat);
+  const headBox = new THREE.Mesh(boxGeo(V(-0.46, height - 0.42, -0.38), V(0.46, height + 0.48, 0.38), 0, true), pillarMat);
+  const roofPyr = new THREE.Mesh(new THREE.ConeGeometry(0.64, 0.46, 4), metalMat);
+  roofPyr.rotation.y = Math.PI / 4;
+  roofPyr.position.set(0, height + 0.71, 0);
+  const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.03, 0.32, 8), brassMat);
+  spire.position.set(0, height + 1.05, 0);
+  for (const m of [stepBase, brickBase, capRing, colShaft, topCap, headBox, roofPyr, spire]) {
+    m.castShadow = m.receiveShadow = true;
+    g.add(m);
+  }
+
+  // Front weathered village plaque on pedestal
+  const plaque = createPBRWallPlaque(`vclk_pq_${key}`, [title], {
+    w: 0.84,
+    h: 0.34,
+    bg: "#b0a388",
+    accentBg: accentCol,
+    fontSize: 44,
+    frameCol: "#4f3a29",
+  });
+  plaque.position.set(0, 0.66, 0.57);
+  g.add(plaque);
+
+  // Matte parchment clock dial texture (never pure white, zero bloom blowout)
+  const dialTex = ctex(`vclk_dl_${key}`, 256, 256, (ctx) => {
+    ctx.fillStyle = "#b0a388";
+    ctx.beginPath();
+    ctx.arc(128, 128, 124, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#2b251f";
+    ctx.lineWidth = 8;
+    ctx.stroke();
+    // Subtle aged concentric ring
+    ctx.strokeStyle = "rgba(72, 58, 42, 0.35)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(128, 128, 92, 0, Math.PI * 2);
+    ctx.stroke();
+    // 12 radial ticks
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+      const r0 = i % 3 === 0 ? 84 : 96;
+      const r1 = 112;
+      ctx.strokeStyle = "#1f1b18";
+      ctx.lineWidth = i % 3 === 0 ? 6 : 3;
+      ctx.beginPath();
+      ctx.moveTo(128 + Math.cos(a) * r0, 128 + Math.sin(a) * r0);
+      ctx.lineTo(128 + Math.cos(a) * r1, 128 + Math.sin(a) * r1);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#1f1b18";
+    ctx.font = "900 28px 'Inter', system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("12", 128, 52);
+    ctx.fillText("3", 204, 128);
+    ctx.fillText("6", 128, 204);
+    ctx.fillText("9", 52, 128);
+  });
+
+  const dialMat = new THREE.MeshStandardMaterial({
+    map: dialTex,
+    color: "#ebe3d2",
+    roughness: 0.9,
+    metalness: 0.02,
+    emissive: "#ffd596",
+    emissiveMap: dialTex,
+    emissiveIntensity: 0.0,
+  });
+
+  const dialY = height + 0.04;
+  const dialR = 0.38;
+  const bezel = new THREE.Mesh(new THREE.TorusGeometry(dialR, 0.036, 10, 24), brassMat);
+  bezel.position.set(0, dialY, 0.39);
+  bezel.castShadow = true;
+  const dialFace = new THREE.Mesh(new THREE.CircleGeometry(dialR - 0.015, 24), dialMat);
+  dialFace.position.set(0, dialY, 0.395);
+  dialFace.layers.set(NOINK);
+  dialFace.receiveShadow = true;
+
+  // Back dial (simplified mirror face so side/reverse camera angles also read as a monument)
+  const backBezel = new THREE.Mesh(new THREE.TorusGeometry(dialR, 0.036, 10, 24), brassMat);
+  backBezel.position.set(0, dialY, -0.39);
+  const backDial = new THREE.Mesh(new THREE.CircleGeometry(dialR - 0.015, 24), dialMat);
+  backDial.rotation.y = Math.PI;
+  backDial.position.set(0, dialY, -0.395);
+  backDial.layers.set(NOINK);
+
+  // Pivoted 3D hands (`hourPivot`, `minPivot`) offset in +Z to avoid Z-fighting
+  const handMat = makePBRMat({ key: `vclk_hd_${key}`, color: "#1d1916", roughness: 0.45, metalness: 0.55 });
+  const redHandMat = makePBRMat({ key: `vclk_rhd_${key}`, color: "#8c2c24", roughness: 0.55, metalness: 0.25 });
+
+  const createHandSet = (zOff: number, dirZ: 1 | -1) => {
+    const hPiv = new THREE.Group();
+    hPiv.position.set(0, dialY, zOff);
+    const hMesh = new THREE.Mesh(boxGeo(V(-0.024, -0.03, -0.008), V(0.024, 0.20, 0.008), 0, true), handMat);
+    hPiv.add(hMesh);
+
+    const mPiv = new THREE.Group();
+    mPiv.position.set(0, dialY, zOff + dirZ * 0.016);
+    const mMesh = new THREE.Mesh(boxGeo(V(-0.016, -0.04, -0.007), V(0.016, 0.29, 0.007), 0, true), redHandMat);
+    mPiv.add(mMesh);
+
+    const capPin = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.036, 10), brassMat);
+    capPin.rotation.x = Math.PI / 2;
+    capPin.position.set(0, dialY, zOff + dirZ * 0.012);
+    return { hPiv, mPiv, capPin };
+  };
+
+  const frontHands = createHandSet(0.415, 1);
+  const backHands = createHandSet(-0.415, -1);
+  g.add(
+    bezel,
+    dialFace,
+    backBezel,
+    backDial,
+    frontHands.hPiv,
+    frontHands.mPiv,
+    frontHands.capPin,
+    backHands.hPiv,
+    backHands.mPiv,
+    backHands.capPin,
+  );
+
+  const setTimeHands = (hoursFloat: number) => {
+    const hAng = (hoursFloat / 12) * Math.PI * 2;
+    const mAng = hoursFloat * Math.PI * 2;
+    frontHands.hPiv.rotation.z = -hAng;
+    frontHands.mPiv.rotation.z = -mAng;
+    backHands.hPiv.rotation.z = hAng;
+    backHands.mPiv.rotation.z = mAng;
+  };
+  const setNightGlow = (night: boolean) => {
+    dialMat.emissiveIntensity = night ? 0.28 : 0.0;
+  };
+
+  setTimeHands(7.0);
+  return { group: g, setTimeHands, setNightGlow };
+}
+
+export interface WetMarketBoothOpts {
+  key: string;
+  assets: LoadedAssets;
+  title?: string;
+  canopyCol?: string;
+  stripeCol?: string;
+  woodCol?: string;
+}
+
+/**
+ * Indonesian wet-market produce & spice stall (`lapak pasar pagi`) with striped awning,
+ * woven baskets, hanging market scale, weathered sign, and `setClosed(closed)` state toggle.
+ */
+export function createWetMarketBooth(opts: WetMarketBoothOpts): {
+  group: THREE.Group;
+  setClosed: (closed: boolean) => void;
+  setBulbOn: (on: boolean) => void;
+} {
+  const {
+    key,
+    title = "LAPAK TERASI",
+    canopyCol = "#3a6953",
+    stripeCol = "#b5a88d",
+    woodCol = "#78573b",
+  } = opts;
+  const g = new THREE.Group();
+
+  const woodMat = makePBRMat({
+    key: `wmb_wd_${key}`,
+    color: woodCol,
+    triplet: canvasToPBRMaps(`wmb_wp_${key}`, rep(planksHD(), 2, 1)),
+    roughness: 0.87,
+    worldDirt: { bottomY: 0, topY: 0.55, color: "#363d26", strength: 0.45 },
+  });
+  const tarpTex = ctex(`wmb_tp_${key}`, 256, 256, (ctx) => {
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = i % 2 === 0 ? canopyCol : stripeCol;
+      ctx.fillRect(i * 32, 0, 32, 256);
+    }
+  });
+  const tarpMat = makePBRMat({
+    key: `wmb_tm_${key}`,
+    color: "#ebe3d5",
+    triplet: canvasToPBRMaps(`wmb_tmap_${key}`, tarpTex, { bumpStrength: 1.0, minRough: 0.72, maxRough: 0.94 }),
+    roughness: 0.86,
+    side: THREE.DoubleSide,
+  });
+
+  // Posts + counter table + tilted display shelf
+  for (const px of [-1.15, 1.15]) {
+    for (const pz of [-0.55, 0.55]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.052, 2.28, 8), woodMat);
+      post.position.set(px, 1.14, pz);
+      post.castShadow = post.receiveShadow = true;
+      g.add(post);
+    }
+  }
+  const deck = new THREE.Mesh(boxGeo(V(-1.18, 0.68, -0.58), V(1.18, 0.78, 0.58), 0, true), woodMat);
+  const frontApron = new THREE.Mesh(boxGeo(V(-1.14, 0.14, 0.50), V(1.14, 0.68, 0.56), 0, true), woodMat);
+  const canopy = new THREE.Mesh(boxGeo(V(-1.35, 2.24, -0.82), V(1.35, 2.31, 0.92), 0, true), tarpMat);
+  canopy.rotation.x = 0.16;
+  deck.castShadow = deck.receiveShadow = frontApron.castShadow = canopy.castShadow = true;
+  g.add(deck, frontApron, canopy);
+
+  const bannerTex = signBoardTex(`wmb_bn_${key}`, [title], {
+    w: 384,
+    h: 112,
+    bg: "#b0a388",
+    accentBg: canopyCol,
+    fontSize: 44,
+    weathered: true,
+  });
+  const banner = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.75, 0.34),
+    makePBRMat({ key: `wmb_bm_${key}`, color: "#e6dfd1", map: bannerTex, roughness: 0.9, metalness: 0.0 }),
+  );
+  banner.position.set(0, 2.04, 0.60);
+  banner.layers.set(NOINK);
+  g.add(banner);
+
+  const bulbMat = new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffd98a").multiplyScalar(1.35) });
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), bulbMat);
+  bulb.position.set(0, 2.12, 0.42);
+  bulb.layers.set(NOINK);
+  g.add(bulb);
+
+  // Active morning produce baskets, chilies, greens, terasi parcels & hanging scale
+  const produceGroup = new THREE.Group();
+  const basketMat = makePBRMat({ key: `wmb_bk_${key}`, color: "#9c7444", roughness: 0.9 });
+  const itemSpecs: Array<{ x: number; z: number; col: string }> = [
+    { x: -0.72, z: 0.12, col: "#4a7838" },
+    { x: -0.22, z: 0.14, col: "#a83d2c" },
+    { x: 0.28, z: 0.12, col: "#7a5136" },
+    { x: 0.76, z: 0.10, col: "#c28636" },
+  ];
+  for (const it of itemSpecs) {
+    const bakul = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.15, 0.16, 10), basketMat);
+    bakul.position.set(it.x, 0.86, it.z);
+    bakul.castShadow = true;
+    const mound = new THREE.Mesh(
+      new THREE.SphereGeometry(0.18, 9, 7),
+      makePBRMat({ key: `wmb_it_${key}_${it.col}`, color: it.col, roughness: 0.84 }),
+    );
+    mound.scale.set(1.0, 0.62, 1.0);
+    mound.position.set(it.x, 0.94, it.z);
+    mound.castShadow = true;
+    produceGroup.add(bakul, mound);
+  }
+  // Hanging brass balance scale on right post
+  const brassMat = makePBRMat({ key: `wmb_sc_${key}`, color: "#a8853e", roughness: 0.38, metalness: 0.72 });
+  const scaleHook = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.34, 6), brassMat);
+  scaleHook.position.set(0.95, 1.85, 0.52);
+  const scalePan = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.10, 0.04, 10), brassMat);
+  scalePan.position.set(0.95, 1.66, 0.52);
+  produceGroup.add(scaleHook, scalePan);
+  g.add(produceGroup);
+
+  // Closed midday state: tied canvas & empty stacked crates + matte "TUTUP" sign
+  const closedGroup = new THREE.Group();
+  closedGroup.visible = false;
+  const crateMat = makePBRMat({ key: `wmb_cr_${key}`, color: "#6b5038", roughness: 0.9 });
+  const c1 = new THREE.Mesh(boxGeo(V(-0.7, 0.78, -0.25), V(-0.15, 1.12, 0.25), 0, true), crateMat);
+  const c2 = new THREE.Mesh(boxGeo(V(-0.62, 1.12, -0.20), V(-0.20, 1.40, 0.20), 0, true), crateMat);
+  const closedTex = signBoardTex(`wmb_cls_${key}`, ["HABIS", "TUTUP"], {
+    w: 256,
+    h: 128,
+    bg: "#b0a388",
+    accentBg: "#7d352a",
+    fontSize: 42,
+    weathered: true,
+  });
+  const closedSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.74, 0.36),
+    makePBRMat({ key: `wmb_clm_${key}`, color: "#e6dfd1", map: closedTex, roughness: 0.9, metalness: 0.0 }),
+  );
+  closedSign.position.set(0.32, 1.05, 0.36);
+  closedSign.rotation.x = -0.25;
+  closedSign.layers.set(NOINK);
+  c1.castShadow = c2.castShadow = true;
+  closedGroup.add(c1, c2, closedSign);
+  g.add(closedGroup);
+
+  return {
+    group: g,
+    setClosed: (closed: boolean) => {
+      produceGroup.visible = !closed;
+      closedGroup.visible = closed;
+    },
+    setBulbOn: (on: boolean) => {
+      bulbMat.color.set("#ffd98a").multiplyScalar(on ? 1.55 : 0.35);
+    },
+  };
+}
+
+export interface TireRepairStandOpts {
+  key: string;
+  assets: LoadedAssets;
+  signTitle?: string;
+  roofCol?: string;
+  tankCol?: string;
+}
+
+/**
+ * Indonesian roadside tire repair kiosk (`Tambal Ban`) with corrugated lean-to roof, stacked rubber tires,
+ * wheeled air compressor + coiled hose, water leak-check tub, waiting bench & weathered signboard.
+ */
+export function createTireRepairStand(opts: TireRepairStandOpts): { group: THREE.Group } {
+  const { key, assets, signTitle = "TAMBAL BAN", roofCol = "#4f6070", tankCol = "#9e4132" } = opts;
+  const g = new THREE.Group();
+
+  const padMat = makePBRMat({
+    key: `trs_pd_${key}`,
+    color: "#8a857c",
+    triplet: assets.pbr.chipped_concrete ? repPBR(assets.pbr.chipped_concrete, 2, 1.5) : null,
+    roughness: 0.93,
+    worldDirt: { bottomY: 0, topY: 0.25, color: "#3d442e", strength: 0.45 },
+  });
+  const woodMat = makePBRMat({
+    key: `trs_wd_${key}`,
+    color: "#735339",
+    triplet: canvasToPBRMaps(`trs_wp_${key}`, rep(planksHD(), 2, 1)),
+    roughness: 0.87,
+  });
+  const roofMat = makePBRMat({ key: `trs_rf_${key}`, color: roofCol, roughness: 0.62, metalness: 0.42 });
+  const tireMat = makePBRMat({ key: `trs_tr_${key}`, color: "#222429", roughness: 0.89, metalness: 0.02 });
+  const tankMat = makePBRMat({ key: `trs_tk_${key}`, color: tankCol, roughness: 0.46, metalness: 0.32 });
+  const metalMat = makePBRMat({ key: `trs_mt_${key}`, color: "#575e66", roughness: 0.5, metalness: 0.65 });
+
+  // Concrete pad + lean-to posts + corrugated roof + wooden back screen
+  const pad = new THREE.Mesh(boxGeo(V(-1.75, 0, -1.05), V(1.75, 0.08, 1.05), 0, true), padMat);
+  pad.receiveShadow = true;
+  const backWall = new THREE.Mesh(boxGeo(V(-1.62, 0.08, -0.95), V(1.62, 1.85, -0.88), 0, true), woodMat);
+  backWall.castShadow = backWall.receiveShadow = true;
+  const roof = new THREE.Mesh(boxGeo(V(-1.82, 2.25, -1.12), V(1.82, 2.33, 1.12), 0, true), roofMat);
+  roof.rotation.x = 0.14;
+  roof.castShadow = roof.receiveShadow = true;
+  g.add(pad, backWall, roof);
+
+  for (const px of [-1.58, 1.58]) {
+    for (const pz of [-0.9, 0.9]) {
+      const h = pz < 0 ? 2.38 : 2.15;
+      const post = new THREE.Mesh(boxGeo(V(px - 0.045, 0.08, pz - 0.045), V(px + 0.045, h, pz + 0.045), 0, true), woodMat);
+      post.castShadow = true;
+      g.add(post);
+    }
+  }
+
+  // Corrugated roof ribs
+  for (let rx = -1.65; rx <= 1.65; rx += 0.33) {
+    const rib = new THREE.Mesh(boxGeo(V(rx - 0.02, 2.33, -1.08), V(rx + 0.02, 2.37, 1.08), 0, true), roofMat);
+    rib.rotation.x = 0.14;
+    g.add(rib);
+  }
+
+  // Weathered signboard
+  const signTex = signBoardTex(`trs_sg_${key}`, [signTitle, "ISI ANGIN"], {
+    w: 384,
+    h: 160,
+    bg: "#b0a388",
+    accentBg: "#2e4b6b",
+    fontSize: 44,
+    weathered: true,
+  });
+  const sign = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.45, 0.56),
+    makePBRMat({ key: `trs_sm_${key}`, color: "#e6dfd1", map: signTex, roughness: 0.9, metalness: 0.0 }),
+  );
+  sign.position.set(0, 1.88, 0.96);
+  sign.layers.set(NOINK);
+  g.add(sign);
+
+  // Stacked rubber tires on left rack + upright leaning tire
+  for (let i = 0; i < 4; i++) {
+    const t = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.085, 8, 18), tireMat);
+    t.rotation.x = Math.PI / 2;
+    t.position.set(-1.12, 0.16 + i * 0.16, -0.35);
+    t.castShadow = t.receiveShadow = true;
+    g.add(t);
+  }
+  const leanTire = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.09, 8, 18), tireMat);
+  leanTire.rotation.y = 0.35;
+  leanTire.rotation.z = 0.22;
+  leanTire.position.set(-1.32, 0.36, 0.45);
+  leanTire.castShadow = true;
+  g.add(leanTire);
+
+  // Air compressor cylinder tank on wheels + motor block + coiled air hose
+  const compX = 0.78;
+  const compZ = 0.25;
+  const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.68, 14), tankMat);
+  tank.rotation.z = Math.PI / 2;
+  tank.position.set(compX, 0.34, compZ);
+  tank.castShadow = tank.receiveShadow = true;
+  const motor = new THREE.Mesh(boxGeo(V(compX - 0.16, 0.50, compZ - 0.12), V(compX + 0.16, 0.72, compZ + 0.12), 0, true), metalMat);
+  motor.castShadow = true;
+  for (const wx of [compX - 0.24, compX + 0.24]) {
+    const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.05, 10), tireMat);
+    wh.rotation.x = Math.PI / 2;
+    wh.position.set(wx, 0.16, compZ + 0.14);
+    g.add(wh);
+  }
+  g.add(tank, motor);
+  createCatenaryCable(g, [compX + 0.25, 0.55, compZ], [compX - 0.35, 0.12, compZ + 0.48], {
+    sag: 0.18,
+    radius: 0.015,
+    color: "#1b1d22",
+  });
+
+  // Water leak-check tub (`bak cek bocor`)
+  const tub = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.26, 0.26, 12), metalMat);
+  tub.position.set(-0.22, 0.21, 0.32);
+  tub.castShadow = tub.receiveShadow = true;
+  const waterDisc = new THREE.Mesh(
+    new THREE.CircleGeometry(0.29, 14),
+    makePBRMat({ key: `trs_wt_${key}`, color: "#324c5c", roughness: 0.12, metalness: 0.15 }),
+  );
+  waterDisc.rotation.x = -Math.PI / 2;
+  waterDisc.position.set(-0.22, 0.345, 0.32);
+  g.add(tub, waterDisc);
+
+  // Wooden waiting bench on right/front side
+  const bench = new THREE.Mesh(boxGeo(V(0.15, 0.42, -0.78), V(1.32, 0.48, -0.36), 0, true), woodMat);
+  bench.castShadow = bench.receiveShadow = true;
+  for (const lx of [0.24, 1.22]) {
+    const leg = new THREE.Mesh(boxGeo(V(lx - 0.04, 0.08, -0.72), V(lx + 0.04, 0.42, -0.42), 0, true), woodMat);
+    leg.castShadow = true;
+    g.add(leg);
+  }
+  g.add(bench);
+
+  return { group: g };
+}
+
+export interface VillageBicycleOpts {
+  key: string;
+  frameCol?: string;
+  seatCol?: string;
+  withBasket?: boolean;
+}
+
+/** PBR Indonesian vintage village bicycle (`sepeda ontel`) with spoked wheels, curved handlebars, saddle & front basket. */
+export function createVillageBicycle(opts: VillageBicycleOpts): THREE.Group {
+  const { key, frameCol = "#2e5446", seatCol = "#5c3b24", withBasket = true } = opts;
+  const g = new THREE.Group();
+
+  const frameMat = makePBRMat({ key: `vbk_fr_${key}`, color: frameCol, roughness: 0.45, metalness: 0.45 });
+  const chromeMat = makePBRMat({ key: `vbk_ch_${key}`, color: "#a5acb3", roughness: 0.3, metalness: 0.78 });
+  const tireMat = makePBRMat({ key: `vbk_tr_${key}`, color: "#202226", roughness: 0.88 });
+  const seatMat = makePBRMat({ key: `vbk_st_${key}`, color: seatCol, roughness: 0.75 });
+  const basketMat = makePBRMat({ key: `vbk_bk_${key}`, color: "#967042", roughness: 0.88 });
+
+  for (const wz of [-0.52, 0.52]) {
+    const tire = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.032, 8, 20), tireMat);
+    tire.rotation.y = Math.PI / 2;
+    tire.position.set(0, 0.35, wz);
+    tire.castShadow = true;
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.09, 8), chromeMat);
+    hub.rotation.z = Math.PI / 2;
+    hub.position.set(0, 0.35, wz);
+    g.add(tire, hub);
+    for (let s = 0; s < 4; s++) {
+      const spk = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.60, 4), chromeMat);
+      spk.rotation.x = (s / 4) * Math.PI;
+      spk.position.set(0, 0.35, wz);
+      g.add(spk);
+    }
+  }
+
+  const tube = (a: V3, b: V3, r = 0.018, mat = frameMat) => {
+    const pA = new THREE.Vector3(...a);
+    const pB = new THREE.Vector3(...b);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, pA.distanceTo(pB), 8), mat);
+    m.position.copy(pA).add(pB).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pB.clone().sub(pA).normalize());
+    m.castShadow = true;
+    g.add(m);
+  };
+  tube([0, 0.35, -0.52], [0, 0.78, -0.14]);
+  tube([0, 0.35, -0.52], [0, 0.35, -0.08]);
+  tube([0, 0.35, -0.08], [0, 0.82, -0.14]);
+  tube([0, 0.35, -0.08], [0, 0.78, 0.38]);
+  tube([0, 0.78, -0.14], [0, 0.78, 0.38]);
+  tube([0, 0.35, 0.52], [0, 0.96, 0.34]);
+
+  const saddle = new THREE.Mesh(boxGeo(V(-0.08, 0.83, -0.24), V(0.08, 0.90, -0.05), 0, true), seatMat);
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.48, 8), chromeMat);
+  bar.rotation.z = Math.PI / 2;
+  bar.position.set(0, 0.97, 0.34);
+  const rearRack = new THREE.Mesh(boxGeo(V(-0.1, 0.71, -0.66), V(0.1, 0.75, -0.26), 0, true), chromeMat);
+  saddle.castShadow = rearRack.castShadow = true;
+  g.add(saddle, bar, rearRack);
+
+  if (withBasket) {
+    const basket = new THREE.Mesh(boxGeo(V(-0.15, 0.66, 0.42), V(0.15, 0.88, 0.64), 0, true), basketMat);
+    basket.castShadow = true;
+    g.add(basket);
+  }
+  return g;
+}

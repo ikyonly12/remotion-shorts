@@ -1,0 +1,132 @@
+{
+  "duration": 59.5,
+  "target_lufs": -14.2,
+  "music": {
+    "genre": "village_folk_comedy",
+    "bpm": 116,
+    "seed": 77,
+    "target_lufs": -23.0,
+    "duck_db": -2.8,
+    "sections": [
+      { "start": 0.0, "end": 3.83, "energy": "hook" },
+      { "start": 3.83, "end": 14.50, "energy": "groove" },
+      { "start": 14.50, "end": 23.03, "energy": "tense" },
+      { "start": 23.03, "end": 30.60, "energy": "groove" },
+      { "start": 30.60, "end": 43.67, "energy": "peak" },
+      { "start": 43.67, "end": 50.33, "energy": "drop" },
+      { "start": 50.33, "end": 59.60, "energy": "payoff" }
+    ]
+  },
+  "sfx": [
+    {
+      "t": 0.0,
+      "file": "src/series/kampung-bentar-doang/audio/sfx/177652_Thailand jungle calm morning heavy air tone +birds_preview-hq-mp3.mp3",
+      "dur": 23.2,
+      "loop": true,
+      "fade_in": 0.15,
+      "fade_out": 0.6,
+      "gain_db": -21.0
+    },
+    {
+      "t": 2.30,
+      "kind": "whoosh",
+      "dur": 0.35,
+      "gain_db": -8.5,
+      "pan": -0.15,
+      "seed": 11
+    },
+    {
+      "t": 2.35,
+      "file": "src/series/kampung-bentar-doang/audio/sfx/412750_ticking of the clock 02_preview-hq-mp3.mp3",
+      "clip_start": 0.0,
+      "clip_dur": 1.35,
+      "fade_in": 0.02,
+      "fade_out": 0.18,
+      "gain_db": -7.0
+    },
+    {
+      "t": 14.50,
+      "kind": "whoosh",
+      "dur": 0.40,
+      "gain_db": -7.5,
+      "pan": 0.2,
+      "seed": 12
+    },
+    {
+      "t": 14.60,
+      "file": "src/series/kampung-bentar-doang/audio/sfx/412750_ticking of the clock 02_preview-hq-mp3.mp3",
+      "clip_start": 0.3,
+      "clip_dur": 2.2,
+      "fade_in": 0.04,
+      "fade_out": 0.25,
+      "gain_db": -6.5
+    },
+    {
+      "t": 26.55,
+      "file": "src/series/kampung-bentar-doang/audio/sfx/521504_air_hiss_cola_smooth_loop_preview-hq-mp3.mp3",
+      "clip_start": 0.0,
+      "clip_dur": 1.45,
+      "fade_in": 0.05,
+      "fade_out": 0.25,
+      "gain_db": -12.0
+    },
+    {
+      "t": 31.10,
+      "kind": "whoosh",
+      "dur": 0.38,
+      "gain_db": -7.5,
+      "pan": -0.2,
+      "seed": 13
+    },
+    {
+      "t": 31.18,
+      "file": "src/series/kampung-bentar-doang/audio/sfx/412750_ticking of the clock 02_preview-hq-mp3.mp3",
+      "clip_start": 0.0,
+      "clip_dur": 1.6,
+      "fade_in": 0.02,
+      "fade_out": 0.2,
+      "gain_db": -7.5
+    },
+    {
+      "t": 41.15,
+      "kind": "whoosh",
+      "dur": 0.34,
+      "gain_db": -7.0,
+      "pan": 0.0,
+      "seed": 14
+    },
+    {
+      "t": 41.22,
+      "kind": "pop",
+      "freq": 380,
+      "gain_db": -7.5,
+      "pan": 0.0,
+      "seed": 15
+    },
+    {
+      "t": 41.40,
+      "file": "src/series/kampung-bentar-doang/audio/sfx/451566_crickets residential night suburbs6 short_preview-hq-mp3.mp3",
+      "dur": 18.1,
+      "loop": true,
+      "fade_in": 0.35,
+      "fade_out": 0.45,
+      "gain_db": -19.5
+    },
+    {
+      "t": 50.45,
+      "file": "src/series/kampung-bentar-doang/audio/sfx/244425_creaking-door-open01_preview-hq-mp3.mp3",
+      "clip_start": 0.0,
+      "clip_dur": 1.0,
+      "fade_in": 0.02,
+      "fade_out": 0.12,
+      "gain_db": -8.5
+    },
+    {
+      "t": 57.20,
+      "kind": "sparkle",
+      "gain_db": -10.5,
+      "pan": 0.15,
+      "seed": 16
+    }
+  ]
+}

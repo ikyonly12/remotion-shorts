@@ -148,10 +148,32 @@ export function createPBRHouse(opts: PBRHouseOpts): THREE.Group {
   if (door) {
     const doorX = -w * 0.22;
     const dRecess = new THREE.Mesh(boxGeo(V(doorX - 0.5, 0.05, 0.014), V(doorX + 0.5, 2.08, 0.05), 0, true), darkRecessMat);
-    const dPanel = new THREE.Mesh(boxGeo(V(doorX - 0.44, 0.06, 0.045), V(doorX + 0.44, 2.02, 0.095), 0, true), woodTrimMat);
+    const doorInteriorMat = new THREE.MeshStandardMaterial({
+      color: "#3d2a1c",
+      emissive: "#b87432",
+      emissiveIntensity: 0.0,
+      roughness: 0.9,
+    });
+    const dInterior = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 1.96), doorInteriorMat);
+    dInterior.name = "house_door_interior";
+    dInterior.position.set(doorX, 1.04, 0.052);
+    dInterior.layers.set(NOINK);
+
+    const doorPivot = new THREE.Group();
+    doorPivot.name = "house_door_pivot";
+    doorPivot.position.set(doorX - 0.44, 0, 0.07);
+    const dPanel = new THREE.Mesh(boxGeo(V(0, 0.06, -0.025), V(0.88, 2.02, 0.025), 0, true), woodTrimMat);
+    const dKnob = new THREE.Mesh(
+      new THREE.SphereGeometry(0.036, 8, 6),
+      makePBRMat({ key: `knob_${key}`, color: "#b8964e", roughness: 0.35, metalness: 0.72 }),
+    );
+    dKnob.position.set(0.76, 1.02, 0.042);
+    dPanel.castShadow = dPanel.receiveShadow = true;
+    doorPivot.add(dPanel, dKnob);
+
     const dStep = new THREE.Mesh(boxGeo(V(doorX - 0.62, 0.0, 0.02), V(doorX + 0.62, 0.12, 0.44), 0, true), sideMat);
-    dPanel.castShadow = dStep.castShadow = dStep.receiveShadow = true;
-    g.add(dRecess, dPanel, dStep);
+    dStep.castShadow = dStep.receiveShadow = true;
+    g.add(dRecess, dInterior, doorPivot, dStep);
   }
 
   // Gable roof with front/back slopes & side triangles
@@ -305,6 +327,7 @@ export function createPBRHouse(opts: PBRHouseOpts): THREE.Group {
       new THREE.SphereGeometry(0.075, 10, 8),
       new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffd891").multiplyScalar(1.65) }),
     );
+    bulb.name = "house_porch_bulb";
     bulb.position.set(0, 2.28, 0.86);
     bulb.layers.set(NOINK);
     g.add(bulb);

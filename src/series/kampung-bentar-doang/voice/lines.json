@@ -1,0 +1,210 @@
+{
+  "lang": "id",
+  "story_style": "village_gossip",
+  "default_voice": "id_male",
+  "lines": [
+    {
+      "text": "Di kampung ini, tiap kali kamu bilang bentar doang,",
+      "mood": "hook",
+      "weight": "warm",
+      "pause": 0.05,
+      "speaker": "narator"
+    },
+    {
+      "text": "matahari langsung loncat tiga jam!",
+      "mood": "intense",
+      "weight": "warm",
+      "pause": 0.12,
+      "breath": true,
+      "speaker": "narator"
+    },
+    {
+      "text": "Jam tujuh pagi, Bang Ujang pamit ke pasar cuma buat beli terasi.",
+      "mood": "narrate",
+      "weight": "warm",
+      "pause": 0.05,
+      "speaker": "narator"
+    },
+    {
+      "text": "Bu, aku ke pasar bentar doang kok!",
+      "mood": "dialogue",
+      "voice": "id_male_alt",
+      "weight": "light",
+      "rate": "+17%",
+      "pitch": "+2Hz",
+      "pause": 0.08,
+      "speaker": "ujang"
+    },
+    {
+      "text": "Di depan lapak Bu Ani, Ujang ketemu Mang Ojo lalu ikutan nimbrung ngobrol.",
+      "mood": "amused",
+      "weight": "warm",
+      "pause": 0.06,
+      "speaker": "narator"
+    },
+    {
+      "text": "Sebentar doang ngobrolnya Mang, sekalian nunggu kembalian!",
+      "mood": "dialogue",
+      "voice": "id_male_alt",
+      "weight": "light",
+      "rate": "+18%",
+      "pitch": "+3Hz",
+      "pause": 0.08,
+      "speaker": "ujang"
+    },
+    {
+      "text": "Seketika, wush!",
+      "mood": "intense",
+      "weight": "warm",
+      "pause": 0.04,
+      "speaker": "narator"
+    },
+    {
+      "text": "Jarum tugu jam berputar gila, dan langit langsung terik jam sepuluh!",
+      "mood": "intense",
+      "weight": "warm",
+      "pause": 0.10,
+      "breath": true,
+      "speaker": "narator"
+    },
+    {
+      "text": "Lapak sayur udah tutup semua, tinggal keranjang kosong!",
+      "mood": "amused",
+      "weight": "warm",
+      "pause": 0.07,
+      "speaker": "narator"
+    },
+    {
+      "text": "Waduh, kok udah siang bolong aja ini?!",
+      "mood": "dialogue",
+      "voice": "id_male_alt",
+      "weight": "light",
+      "rate": "+18%",
+      "pitch": "+4Hz",
+      "pause": 0.11,
+      "speaker": "ujang"
+    },
+    {
+      "text": "Pas pulang lewat bengkel tambal ban, ban sepeda Ujang malah kempes dikit.",
+      "mood": "narrate",
+      "weight": "warm",
+      "pause": 0.06,
+      "speaker": "narator"
+    },
+    {
+      "text": "Isi angin bentar doang ya Kang, cuma dua menit!",
+      "mood": "dialogue",
+      "voice": "id_male_alt",
+      "weight": "light",
+      "rate": "+18%",
+      "pitch": "+3Hz",
+      "pause": 0.07,
+      "speaker": "ujang"
+    },
+    {
+      "text": "Eh, jangan ngucap bentar doang, Mas!",
+      "mood": "dialogue_deep",
+      "voice": "id_male_alt",
+      "weight": "gruff",
+      "rate": "+14%",
+      "pitch": "-7Hz",
+      "pause": 0.07,
+      "speaker": "kang_ban"
+    },
+    {
+      "text": "Terlambat!",
+      "mood": "intense",
+      "weight": "warm",
+      "pause": 0.05,
+      "speaker": "narator"
+    },
+    {
+      "text": "Matahari langsung anjlok ke senja oranye jam lima sore!",
+      "mood": "intense",
+      "weight": "warm",
+      "pause": 0.12,
+      "breath": true,
+      "speaker": "narator"
+    },
+    {
+      "text": "Ujang makin panik, kayuh sepeda ngebut sampai gerbang halaman rumah.",
+      "mood": "narrate",
+      "weight": "warm",
+      "pause": 0.05,
+      "speaker": "narator"
+    },
+    {
+      "text": "Pas Mang Ojo nyapa lagi, mulutnya keceplosan:",
+      "mood": "narrate",
+      "weight": "warm",
+      "pause": 0.05,
+      "speaker": "narator"
+    },
+    {
+      "text": "Iya Mang, bentar doang, ini tinggal buka pintu!",
+      "mood": "dialogue",
+      "voice": "id_male_alt",
+      "weight": "light",
+      "rate": "+19%",
+      "pitch": "+3Hz",
+      "pause": 0.07,
+      "speaker": "ujang"
+    },
+    {
+      "text": "Blap!",
+      "mood": "intense",
+      "weight": "warm",
+      "pause": 0.05,
+      "speaker": "narator"
+    },
+    {
+      "text": "Seketika langit berubah malam gulita bertabur bintang!",
+      "mood": "intense",
+      "weight": "warm",
+      "pause": 0.12,
+      "breath": true,
+      "speaker": "narator"
+    },
+    {
+      "text": "Sebenarnya kutukan kampung ini mirip fenomena Planning Fallacy di kepala kita.",
+      "mood": "narrate",
+      "weight": "warm",
+      "pause": 0.06,
+      "speaker": "narator"
+    },
+    {
+      "text": "Otak selalu menghitung rencana versi mulus tanpa ngitung obrolan nyasar di jalan.",
+      "mood": "soft",
+      "weight": "warm",
+      "rate": "+11%",
+      "pause": 0.11,
+      "speaker": "narator"
+    },
+    {
+      "text": "Begitu pintu rumah terbuka, Bu Marni sudah berdiri pegang panci sayur dingin.",
+      "mood": "punchline",
+      "weight": "warm",
+      "pause": 0.08,
+      "speaker": "narator"
+    },
+    {
+      "text": "Beli terasi dari pagi, pulangnya bawa bintang malam?!",
+      "mood": "dialogue",
+      "voice": "id_female",
+      "weight": "light",
+      "rate": "+17%",
+      "pause": 0.08,
+      "speaker": "bu_marni"
+    },
+    {
+      "text": "Yang penting terasinya kebeli kan, Bu!",
+      "mood": "dialogue",
+      "voice": "id_male_alt",
+      "weight": "light",
+      "rate": "+19%",
+      "pitch": "+4Hz",
+      "pause": 0.18,
+      "speaker": "ujang"
+    }
+  ]
+}
