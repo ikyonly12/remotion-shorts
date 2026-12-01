@@ -251,8 +251,8 @@ export function createMotorbikeRig(opts: MotorbikeRigOpts): AnimatedVehicleRig {
   steerGroup.add(shield, cowl, bar, headlamp);
 
   for (const s of [-1, 1]) {
-    steerGroup.add(makeTube([s * 0.22, 1.1, -0.14], [s * 0.3, 1.26, -0.12], 0.008, chromeMat));
-    const mir = new THREE.Mesh(boxGeo(V(s * 0.25, 1.24, -0.15), V(s * 0.37, 1.32, -0.11), 0, true), darkMat);
+    steerGroup.add(makeTube([s * 0.22, 1.06, -0.14], [s * 0.37, 1.14, -0.12], 0.008, chromeMat));
+    const mir = new THREE.Mesh(boxGeo(V(s * 0.33, 1.12, -0.15), V(s * 0.44, 1.19, -0.11), 0, true), darkMat);
     steerGroup.add(mir);
   }
 

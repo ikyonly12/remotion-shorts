@@ -48,10 +48,10 @@ export const DOF_STOPS: DofStop[] = [
   { f: 459, cInf: 12.5, focus: () => [-0.35, 1.32, 70.6] },
   { f: 713, cInf: 13.5, focus: (f) => [pakRtInspectX(f), 1.38, pakRtInspectZ(f)] },
   { f: 891, cInf: 14.5, focus: () => [-1.95, 1.36, 0.75] },
-  { f: 984, cInf: 12.5, focus: () => [4.55, 1.55, -3.6] },
-  { f: 1117, cInf: 11.0, focus: (f) => [-0.6, 0.95, racer1Z(f)] },
+  { f: 984, cInf: 12.5, focus: () => [5.15, 1.6, -4.3] },
+  { f: 1117, cInf: 11.5, focus: (f) => [-0.6, 0.95, racer1Z(f)] },
   { f: 1211, cInf: 13.0, focus: (f) => [-0.45, 0.85, Math.min(4.2, Math.max(-2.5, racer1Z(f)))] },
-  { f: 1461, cInf: 13.8, focus: (f) => (f < 1524 ? [3.95, 1.68, -3.55] : [5.15, 1.66, -3.55]) },
+  { f: 1461, cInf: 13.8, focus: (f) => (f < 1524 ? [4.81, 1.62, -4.68] : [5.59, 1.62, -4.0]) },
   { f: 1668, cInf: 12.0, focus: () => [-0.35, 1.1, 0.75] },
   { f: 1802, cInf: 13.5, focus: () => [-0.15, 1.24, 0.78] },
 ];
@@ -79,11 +79,11 @@ export const pakRtInspectZ = (f: number): number => {
 };
 
 export const racer1Z = (f: number): number => {
-  if (f < 1117) return 26.0;
+  if (f < 1117) return 18.0;
   if (f < 1211) {
-    // Shot 8: high-speed roar z = 24 -> 6.8
+    // Shot 8: high-speed roar through lit kampung corridor z = 17.2 -> 6.8
     const u = clamp01((f - 1117) / 94);
-    return 24.0 + (6.8 - 24.0) * u;
+    return 17.2 + (6.8 - 17.2) * u;
   }
   if (f < 1345) {
     // Shot 9 first half: speeding into glare z = 6.8 -> 2.35 then slamming brakes!
@@ -123,12 +123,13 @@ export function cameraAt(shotId: number, f: number): Cam {
       const rz = rakaZ(f);
       const trackPhase = clamp01((f - 209) / 105);
       const talkPhase = clamp01((f - 315) / 80);
-      const camZ = rz + 3.2 - 0.55 * talkPhase;
-      const camX = 0.05 + 0.5 * trackPhase;
+      // Dynamic FRONT 3/4 tracking angle — shows scooter headlight, handlebars & Mas Raka talking face-on!
+      const camZ = rz - 3.05 + 0.38 * talkPhase;
+      const camX = -0.15 + 0.35 * trackPhase;
       c = {
-        pos: [camX + sw.dp[0], 1.48 - 0.05 * talkPhase + sw.dp[1], camZ + sw.dp[2]],
-        look: [1.15 + sw.dl[0], 1.38 + sw.dl[1], rz],
-        fov: 45 - 5 * talkPhase,
+        pos: [camX + sw.dp[0], 1.46 - 0.04 * talkPhase + sw.dp[1], camZ + sw.dp[2]],
+        look: [1.15 + sw.dl[0], 1.28 + sw.dl[1], rz],
+        fov: 44 - 4 * talkPhase,
         roll: 0,
       };
       break;
@@ -188,10 +189,11 @@ export function cameraAt(shotId: number, f: number): Cam {
     case 10: {
       const panDarman = clamp01((f - 1520) / 34);
       const s = panDarman * panDarman * (3 - 2 * panDarman);
-      const lookX = 3.95 + (5.05 - 3.95) * s;
+      const lookX = 4.81 + (5.54 - 4.81) * s;
+      const lookZ = -4.68 + (-4.04 - -4.68) * s;
       c = {
-        pos: [1.85 + 0.55 * s + sw.dp[0], 1.68 + sw.dp[1], -1.5 + 0.2 * u + sw.dp[2]],
-        look: [lookX + sw.dl[0], 1.66 + sw.dl[1], -3.55],
+        pos: [2.56 + 0.56 * s + sw.dp[0], 1.62 + sw.dp[1], -1.33 + 0.41 * s + 0.14 * u + sw.dp[2]],
+        look: [lookX + sw.dl[0], 1.56 + sw.dl[1], lookZ],
         fov: 41 - 2.5 * u,
         roll: 0,
       };

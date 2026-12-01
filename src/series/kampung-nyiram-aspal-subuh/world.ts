@@ -266,17 +266,19 @@ export function createKampungAspalWorld(): StoryWorld {
     accentCol: "#294d41",
   });
   rondaPost.group.position.set(4.9, 0, -4.0);
-  rondaPost.group.rotation.y = -Math.PI / 2 + 0.24;
+  rondaPost.group.rotation.y = -0.72;
   grpTikungan.add(rondaPost.group);
 
-  // Varied Kampung Houses lining both sides (warm porch bulbs on at night)
+  // Varied Kampung Houses lining both sides (warm porch bulbs on at night, full corridor through z=+22 for Shot 8)
   const houseConfigs = [
     { key: "darman", x: -5.8, z: -1.4, ry: Math.PI / 2, wall: "#cfc9b8", shut: "#2b5248", roof: "#9c563d", fence: false },
     { key: "left_far", x: -6.0, z: -10.8, ry: Math.PI / 2, wall: "#c8b79e", shut: "#4e3e34", roof: "#8a4d3b", fence: true },
     { key: "left_near", x: -5.9, z: 8.6, ry: Math.PI / 2, wall: "#d4c8b2", shut: "#3c5469", roof: "#a86246", fence: true },
+    { key: "left_south", x: -5.9, z: 17.6, ry: Math.PI / 2, wall: "#cbbda4", shut: "#3b594b", roof: "#94523b", fence: true },
     { key: "right_near", x: 6.1, z: 4.8, ry: -Math.PI / 2, wall: "#d2c3a8", shut: "#35594a", roof: "#96543a", fence: true },
     { key: "right_far", x: 6.0, z: -13.5, ry: -Math.PI / 2, wall: "#c7bdb0", shut: "#5c4534", roof: "#8f513b", fence: true },
     { key: "right_south", x: 6.1, z: 14.2, ry: -Math.PI / 2, wall: "#cdc2ae", shut: "#2f4e5c", roof: "#a15a40", fence: true },
+    { key: "right_south2", x: 6.1, z: 22.8, ry: -Math.PI / 2, wall: "#d1c4ad", shut: "#4a4035", roof: "#96533c", fence: true },
   ];
   for (const hc of houseConfigs) {
     const h = createPBRHouse({
@@ -306,12 +308,14 @@ export function createKampungAspalWorld(): StoryWorld {
       { from: [3.4, 4.45, -7.2], to: [-3.4, 4.45, -1.8], sag: 0.42, bulbs: 7 },
       { from: [-3.4, 4.45, -1.8], to: [3.4, 4.45, 2.6], sag: 0.44, bulbs: 7 },
       { from: [3.4, 4.45, 2.6], to: [-3.4, 4.45, 8.8], sag: 0.46, bulbs: 7 },
+      { from: [-3.4, 4.45, 8.8], to: [3.4, 4.45, 16.5], sag: 0.48, bulbs: 7 },
+      { from: [3.4, 4.45, 16.5], to: [-3.4, 4.45, 23.0], sag: 0.48, bulbs: 6 },
     ],
     bulbColor: "#ffe094",
     haloColor: "rgba(255, 194, 102, 0.45)",
     bulbRadius: 0.052,
     haloSize: 0.58,
-    maxPointLights: 3,
+    maxPointLights: 4,
     pointLightIntensity: 3.8,
     pointLightDistance: 15.0,
   });
@@ -321,6 +325,7 @@ export function createKampungAspalWorld(): StoryWorld {
     { key: "l1", x: 3.35, z: 0.65, ry: Math.PI },
     { key: "l2", x: -3.35, z: -7.6, ry: 0 },
     { key: "l3", x: -3.35, z: 10.2, ry: 0 },
+    { key: "l4", x: 3.35, z: 16.8, ry: Math.PI },
   ];
   const streetLamps = lampPositions.map((lp) => {
     const sl = createPracticalStreetLamp({
@@ -581,8 +586,9 @@ export function createKampungAspalWorld(): StoryWorld {
       const wetness = shotId === 1 ? 0.25 + 0.72 * clamp01((f - 66) / 135) : 0.96;
       speedBump.setWetness(wetness);
       const pouringNow = (shotId === 1 && f >= 72 && f <= 202) || (shotId === 12 && f >= 1812);
-      waterRig.setPour(pouringNow, (t * 1.45) % 1, shotId === 12 ? 1.25 : 1.0);
-      waterRig.group.position.set(shotId === 12 ? -0.95 : -2.15, 0, 0.82);
+      const pourOrigin: [number, number, number] = shotId === 12 ? [0.95, -0.08, 0.04] : [0.76, -0.04, -0.02];
+      waterRig.group.position.set(shotId === 12 ? -1.55 : -2.68, 0, 0.72);
+      waterRig.setPour(pouringNow, (t * 1.45) % 1, shotId === 12 ? 0.95 : 0.95, pourOrigin);
 
       // ---- SHOT 1: Pak Darman pouring bucket onto asphalt ----
       if (shotId === 1) {
@@ -765,9 +771,9 @@ export function createKampungAspalWorld(): StoryWorld {
               seed: 44,
               editorial: true,
             }),
-          x: 4.05,
+          x: 4.81,
           y: 0.44,
-          z: -3.55,
+          z: -4.68,
         });
         actors.push({
           key: `dar_ronda_${shotId}_${darExpr}_${lipDarman.mouth ?? "n"}_${blinkAt(t, 1)}`,
@@ -784,9 +790,9 @@ export function createKampungAspalWorld(): StoryWorld {
               seed: 11,
               editorial: true,
             }),
-          x: 5.15,
+          x: 5.59,
           y: 0.44,
-          z: -3.55,
+          z: -4.0,
         });
       }
 
@@ -794,8 +800,8 @@ export function createKampungAspalWorld(): StoryWorld {
       if (shotId === 8 || shotId === 9) {
         const z1 = racer1Z(f);
         const z2 = racer2Z(f);
-        const d1 = Math.max(0, 26.0 - z1);
-        const d2 = Math.max(0, 28.4 - z2);
+        const d1 = Math.max(0, 18.0 - z1);
+        const d2 = Math.max(0, 20.4 - z2);
 
         motoRacer1.group.visible = true;
         motoRacer1.group.position.set(-0.78, 0, z1);
@@ -987,9 +993,9 @@ export function createKampungAspalWorld(): StoryWorld {
             seed: 55,
             editorial: true,
           }),
-        x: -1.45,
+        x: -1.06,
         y: 0,
-        z: 71.15,
+        z: 71.0,
       });
     }
 

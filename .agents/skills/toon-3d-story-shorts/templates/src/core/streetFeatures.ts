@@ -150,7 +150,7 @@ export interface WaterSplashRigOpts {
 export function createWaterSplashRig(opts: WaterSplashRigOpts): {
   group: THREE.Group;
   bucket: THREE.Group;
-  setPour: (active: boolean, phase?: number, spread?: number) => void;
+  setPour: (active: boolean, phase?: number, spread?: number, originOffset?: [number, number, number]) => void;
 } {
   const {
     key,
@@ -222,9 +222,11 @@ export function createWaterSplashRig(opts: WaterSplashRigOpts): {
     drops.push(d);
   }
 
-  const setPour = (active: boolean, phase = 0, spread = 1.0) => {
+  const setPour = (active: boolean, phase = 0, spread = 1.0, originOffset: [number, number, number] = [0, 0, 0]) => {
+    const [ox, oy, oz] = originOffset;
     streamMesh.visible = active;
     if (active) {
+      streamMesh.position.set(ox, oy, oz);
       streamMesh.scale.set(spread, 0.92 + 0.12 * Math.sin(phase * Math.PI * 4), 1);
     }
     drops.forEach((d, idx) => {
@@ -233,7 +235,7 @@ export function createWaterSplashRig(opts: WaterSplashRigOpts): {
       const u = (phase + idx / drops.length) % 1;
       const ang = (idx / drops.length) * Math.PI * 2 + phase * 1.6;
       const rad = (0.12 + u * 0.65) * spread;
-      d.position.set(1.32 * spread + Math.cos(ang) * rad, 0.04 + Math.sin(u * Math.PI) * 0.34, 0.14 + Math.sin(ang) * rad);
+      d.position.set(ox + 1.32 * spread + Math.cos(ang) * rad, 0.04 + Math.sin(u * Math.PI) * 0.34, oz + 0.14 + Math.sin(ang) * rad);
       const sc = Math.max(0.2, 1.15 - u * 0.85);
       d.scale.setScalar(sc);
     });
@@ -365,13 +367,13 @@ export function createRondaGuardPost(opts: RondaGuardPostOpts): {
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), bulbMat);
   bulb.position.set(0, 2.18, 0.05);
   bulb.layers.set(NOINK);
-  const pl = new THREE.PointLight("#ffd085", 3.6, 11.0, 1.45);
+  const pl = new THREE.PointLight("#ffd085", 5.4, 13.0, 1.32);
   pl.position.set(0, 2.05, 0.1);
   group.add(bulb, pl);
 
   const setLampOn = (on: boolean) => {
     bulbMat.color.set(on ? "#ffe29a" : "#706d65");
-    pl.intensity = on ? 3.6 : 0;
+    pl.intensity = on ? 5.4 : 0;
   };
 
   return { group, setLampOn };
