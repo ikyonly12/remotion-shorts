@@ -1,7 +1,7 @@
 // Timeline, camera choreography, clock time-jump physics & DOF stops for
 // "Di Kampung Ini, Tiap Kamu Bilang 'Bentar Doang', Matahari Langsung Loncat Tiga Jam!".
 // Locked 1:1 to STORY_BEATS (breakdown.ts) and voice/words.json (200 words, 58.77s -> 1785 frames @ 30fps).
-import { Cam, CamKey, DofStop, Kick, ShotSpec, clamp01, evalCamKeys, evalKicks, handheldSway, pushK } from "../../core/camera";
+import { Cam, CamKey, DofStop, Kick, ShotSpec, clamp01, evalCamKeys, evalKicks, handheldSway } from "../../core/camera";
 import { CalloutItem } from "../../core/Subtitles";
 import { STORY_AUDIT, STORY_BEATS } from "./breakdown";
 
@@ -145,7 +145,7 @@ const makeBeatCamKey = (id: number): CamKey[] => {
             c.pos[2] + (dz / len) * k + sw.dp[2],
           ],
           look: [c.look[0] + sw.dl[0], c.look[1] + sw.dl[1], c.look[2]],
-          fov: pushK(c.fov, id === 6 || id === 14 ? 2.5 : -1.5, u),
+          fov: c.fov + (id === 6 || id === 14 ? 2.5 : -1.5) * u,
           roll: c.roll ?? 0,
         };
       },
