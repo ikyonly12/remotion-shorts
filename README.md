@@ -1,71 +1,54 @@
-# remotion-shorts
+# Toon 3D Story Shorts (`remotion-shorts`)
 
-Cartoon 3D story shorts (three.js + Remotion), built on the
-[`cartoon-3d-short` skill](https://github.com/mromidev/claude-animated-shorts)
-(MIT). The first short is **"The Bridge That Fell for a Song"** — 67 s, 2025 frames,
-1080x1920, 30 fps (`BridgeShort` in `src/videos/bridge/`).
+Code-driven **1080x1920 @ 30fps** vertical animated story shorts engine (**Remotion + Three.js PBR + Editorial 2D Characters + Python `-14 LUFS` Audio Mastering**), paired with a self-contained, cross-LLM installable skill package at [`.agents/skills/toon-3d-story-shorts/`](.agents/skills/toon-3d-story-shorts/SKILL.md).
 
-## Render locally
+---
 
-```console
-npm ci
-node scripts/render-still.mjs out/x_ 400 0.5   # one still, for look checks
-node scripts/render-ci.mjs                    # full render (env: FRAME_START, FRAME_END, SCALE, CRF, OUT)
+## Install & Use the Portable Skill Across Any LLM / Machine
+
+The entire L1 engine (`src/core/`), deterministic QA gates (`scripts/`), cloud workflows (`.github/workflows/`), and visual standards live inside **`.agents/skills/toon-3d-story-shorts/`** so anyone can install and use the exact tuned pipeline in their preferred coding agent:
+
+- **Antigravity / Gemini CLI / Codex CLI / Copilot CLI** *(native `.agents/skills/` discovery)*:
+  - Clone or copy `.agents/skills/toon-3d-story-shorts/` into your workspace `.agents/skills/` (or `~/.gemini/config/skills/` / `~/.agents/skills/`), or install with `npx skills add <your-repo-url> --skill toon-3d-story-shorts`.
+- **Claude Code**:
+  - Copy `.agents/skills/toon-3d-story-shorts/` into `.claude/skills/toon-3d-story-shorts/` (workspace) or `~/.claude/skills/toon-3d-story-shorts/` (global).
+- **Cursor / Windsurf / Generic Agent**:
+  - Add `.agents/skills/toon-3d-story-shorts/SKILL.md` to project rules/skills and follow **Step 0: Bootstrap Workspace**:
+    ```bash
+    python .agents/skills/toon-3d-story-shorts/scripts/bootstrap_workspace.py --target .
+    npm install
+    ```
+    This copies the full tuned L1 codebase, QA scripts, and GitHub Actions workflows into any new repository and downloads free CC0 1K **Poly Haven** HDRI/PBR assets into `public/pbr/`.
+
+---
+
+## Key L1 Quality Engine Architecture (`src/core/`)
+
+- **220m Infinite-Horizon Grounding (`src/core/horizon.ts`, `worldHelpers.ts`)**: `createHorizonEnvironment()` generates 360° rolling woodland valleys, rail embankment corridors, and multi-tier urban city districts out to fog saturation (`>= 140m`, default `220m`), combined with skybox below-horizon fade so exterior scenes never float over sky clouds.
+- **Orthogonal `LocationBible × MoodRecipe` (`src/core/sceneBlueprint.ts`)**: Separates physical surfaces, setback corridors, and props from `{ timeOfDay, weather, tone }` lighting, fog, particle emission, and color grading (`resolveShotProfile` in `ShortComposition.tsx`).
+- **Prop Placement & Real-World Logic Gates (`src/core/propContract.ts`)**: `validateAndSnapProps` + `validateStoryBreakdown` enforce surface containment (`snapOnSurface`), active rail/road setbacks (`HazardCorridor`), script-anchor frustum presence (`requiredInFrameProps`), matte weathered signboards (`#b0a388`, `roughness: 0.9`), and canonical prop sizing (`CANONICAL_PROP_SCALE`, umbrella `>= 2.0x` head width).
+- **Rich Dynamic Atmosphere (`src/core/atmosphere.ts`)**: Tapered rain streaks + ground `rain_splashes`, delicate `steam`, low `ground_mist`, bokeh `sunlit_dust`, flickering `embers`, and `fireflies` with near-camera lens culling (`minCamDist`).
+- **Reusable Parametric World Kits (`src/core/dressing.ts`, `foliage.ts`, `underwater.ts`, `pbrProps.ts`)**: Indexed in [`src/core/CATALOG.md`](src/core/CATALOG.md).
+
+---
+
+## Verification & Cloud Rendering Workflow
+
+Local development verifies code & contracts in seconds without local GPU rendering:
+
+```bash
+# 1. Static checks & deterministic QA gates
+npx tsc --noEmit
+npx eslint src/core src/calibration
+node scripts/qa_contract.mjs
+node scripts/qa_breakdown.mjs
+node scripts/test_subtitles.mjs
+python .agents/skills/toon-3d-story-shorts/scripts/sync_skill.py --check
+
+# 2. Automated episode preflight (TTS + -14 LUFS mix + QA gates)
+python -u scripts/check_and_render.py --slug <slug> --comp <CompId> --stage preflight
 ```
 
-Stills/rendering use the Playwright Chromium on this machine (or
-`npx remotion browser ensure` elsewhere) with SwiftShader
-software GL. `REMOTION_TMP` defaults to `./remotion-tmp`.
-
-## Render on GitHub Actions (free, fully automatic)
-
-The workflow `.github/workflows/render.yml` runs on `ubuntu-latest` (2 vCPUs, no
-GPU, SwiftShader). Trigger it from the repo's **Actions → Render short → Run
-workflow** and set the frame range, scale and CRF. The mp4 lands in the run's
-artifacts (kept 7 days).
-
-Free-tier math: private repos get 2,000 Actions minutes/month; public repos get
-unlimited minutes. A full 2,025-frame render is too big for one 6-hour job, so
-split it into shards (e.g. 20 runs of ~100 frames), then stitch:
-
-```console
-ffmpeg -f concat -safe 0 -i <(for f in part-*.mp4; do echo "file '$f'"; done) -c copy bridge-full.mp4
-```
-
-## Render sharded (fastest free way)
-
-The workflow `.github/workflows/render-sharded.yml` does the split + stitch for
-you: one matrix job per shard (each renders its own frame slice with one
-Chromium tab per CPU core), then a stitch job concatenates the mp4s with
-ffmpeg (`-c copy`, no re-encoding). Trigger it from **Actions → Render short
-(sharded)** and set the frame range, scale, CRF and shard count.
-
-- **Workers:** the Free plan runs **20 jobs at once**, so up to 20 shards run
-  in parallel (the default is 20). Sharding does not cost extra render minutes
-  (total CPU work is the same); each extra job only adds ~2 min of setup.
-- **Public = 2x CPU per job:** this repo is public, so its standard runner is
-  4 vCPU/16 GB (vs 2 vCPU/8 GB on a private repo) — plus unlimited minutes.
-- **Per-job tuning:** `scripts/render-ci.mjs` opens one browser tab per *two*
-  CPU cores (SwiftShader already multithreads inside one tab, so two tabs on a
-  2-core runner starve each other past Remotion's 33 s page timeout — the
-  first sharded run failed exactly this way) and raises the page-render
-  timeout to 120 s. It also passes `--disable-dev-shm-usage` so parallel
-  Chromium tabs don't crash on the runner's small shared memory.
-- **Artifact storage:** free tier gives 500 MB. The stitch job deletes shard
-  artifacts right after downloading them; the stitched video is kept 7 days.
-
-Audio (voice + SFX + music) is mixed separately per the skill and muxed in with
-ffmpeg afterwards; the Actions render is video-only for now.
-
-## Notes
-
-- **Composer fix:** the skill's `@react-three/postprocessing` `<EffectComposer>`
-  wrapper builds its composer in `useEffect`, but `@remotion/three` renders
-  stills with a single `advance()` tick that runs before that effect, so stills
-  came out blank. `src/videos/bridge/Bridge.tsx` builds the composer
-  imperatively in `useMemo` instead (same pass order, MSAA 4). The skill copy
-  itself was not changed.
-- **Kenney assets:** the Nature Kit `.glb` files (CC0, 15 of 26 models) are
-  committed under `public/bridge/kenney/` so CI renders work out of the box.
-  11 dressing props are not in the current Kenney kits and the loader skips
-  them.
+Full WebGL rendering runs cleanly on GitHub Actions (`ubuntu-latest`, SwiftShader):
+1. **Cloud Stills QA (`scale=1`)**: Dispatch `.github/workflows/render-stills.yml`, run `scripts/qa_stills.py` + `scripts/build_contact_sheet.py`, and inspect stills visually against `.agents/skills/toon-3d-story-shorts/references/L1_QUALITY_CONTRACT.md`.
+2. **20-Shard Production Render (`1080x1920`, 30 fps)**: Dispatch `.github/workflows/render-sharded.yml` (`20` shards × `2` tabs + `-14 LUFS` audio muxing), then validate the final MP4 with `python scripts/short_qa.py`.

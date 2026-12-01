@@ -1,0 +1,142 @@
+# Render short in parallel on GitHub Actions (up to 20 concurrent 4-vCPU runners x 2 Chromium tabs = 40 workers)
+# Automatically caches Remotion headless browser, stitches shards losslessly (-c copy), muxes audio stem if provided,
+# cleans up intermediate shard artifacts to save free-tier storage, and runs ffprobe verification.
+name: Render short (sharded 1080p)
+
+on:
+  workflow_dispatch:
+    inputs:
+      comp:
+        description: "Remotion Composition ID (e.g., Episode01)"
+        required: true
+        default: "BridgeShort"
+      frame_start:
+        description: "First frame (inclusive)"
+        required: true
+        default: "0"
+      frame_end:
+        description: "Last frame (inclusive)"
+        required: true
+        default: "1800"
+      scale:
+        description: "Render scale (1 = 1080x1920 final, 0.5 = 540x960 draft)"
+        required: true
+        default: "1"
+      crf:
+        description: "H.264 quality (lower = better, 16 = crisp)"
+        required: true
+        default: "16"
+      shards:
+        description: "Parallel runners (1-20; GitHub Free allows 20 concurrent jobs)"
+        required: true
+        default: "20"
+      concurrency:
+        description: "Chromium tabs per 4-vCPU runner (2 recommended for SwiftShader)"
+        required: false
+        default: "2"
+      audio_path:
+        description: "Optional repo path to mastered audio mix (e.g., src/series/ep01/audio/mix.wav)"
+        required: false
+        default: ""
+      out_name:
+        description: "Final stitched MP4 filename"
+        required: true
+        default: "final-1080p.mp4"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - id: plan
+        run: python3 -c "import json,os; n=max(1,min(20,int(os.environ['SHARDS']))); print('shards='+json.dumps(list(range(n))))" >> "$GITHUB_OUTPUT"
+        env:
+          SHARDS: ${{ inputs.shards }}
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Cache Remotion browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/remotion
+          key: remotion-browser-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Ensure headless Chrome for Remotion
+        run: npx remotion browser ensure
+      - name: Render shard
+        env:
+          COMP_ID: ${{ inputs.comp }}
+          FRAME_START: ${{ inputs.frame_start }}
+          FRAME_END: ${{ inputs.frame_end }}
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ inputs.shards }}
+          SCALE: ${{ inputs.scale }}
+          CRF: ${{ inputs.crf }}
+          CONCURRENCY: ${{ inputs.concurrency }}
+        run: node scripts/render-ci.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.shard }}
+          path: out/ci/part-*.mp4
+          retention-days: 1
+
+  stitch:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ inputs.audio_path != '' }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: true
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Concatenate shards and mux audio
+        env:
+          AUDIO_PATH: ${{ inputs.audio_path }}
+          OUT_NAME: ${{ inputs.out_name }}
+        run: |
+          cd parts
+          ls part-*.mp4 | sort -V | sed "s/^/file '/; s/$/'/" > list.txt
+          cat list.txt
+          ffmpeg -y -f concat -safe 0 -i list.txt -c copy "../video-only.mp4"
+          cd ..
+          if [ -n "$AUDIO_PATH" ] && [ -f "$AUDIO_PATH" ]; then
+            echo "Muxing audio from $AUDIO_PATH"
+            ffmpeg -y -i video-only.mp4 -i "$AUDIO_PATH" \
+              -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -ar 48000 -shortest "$OUT_NAME"
+          else
+            mv video-only.mp4 "$OUT_NAME"
+          fi
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,sample_rate:format=duration,size -of default=nw=1 "$OUT_NAME"
+      - name: Delete intermediate shard artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" \
+            -q '.artifacts[] | select(.name | startswith("part-")) | .id' \
+            | while read -r id; do gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stitched
+          path: ${{ inputs.out_name }}
+          retention-days: 7

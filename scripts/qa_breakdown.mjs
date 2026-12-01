@@ -47,25 +47,30 @@ function loadTsModule(relOrAbs) {
   return mod.exports;
 }
 
+const targetArg = process.argv[2] || "src/calibration/calibrationBreakdown.ts";
 const bp = loadTsModule("src/core/sceneBlueprint.ts");
-const cb = loadTsModule("src/calibration/calibrationBreakdown.ts");
+const cb = loadTsModule(targetArg);
 
-const audit = cb.CALIBRATION_AUDIT;
-console.log(`[BREAKDOWN AUDIT] "${cb.CALIBRATION_BREAKDOWN.title}" -> valid=${audit.valid}, violations=${audit.violations.length}`);
+const breakdown = cb.CALIBRATION_BREAKDOWN || cb.STORY_BREAKDOWN || cb.BREAKDOWN;
+assert.ok(breakdown, `Expected ${targetArg} to export CALIBRATION_BREAKDOWN, STORY_BREAKDOWN, or BREAKDOWN`);
+const audit = bp.validateStoryBreakdown(breakdown);
+const beats = breakdown.beats;
+console.log(`[BREAKDOWN AUDIT] "${breakdown.title}" (${targetArg}) -> valid=${audit.valid}, violations=${audit.violations.length}`);
 if (!audit.valid) {
   console.error(audit.violations.join("\n"));
 }
-assert.equal(audit.valid, true, "CALIBRATION_BREAKDOWN failed Prop Contract / Camera Diversity audit");
+assert.equal(audit.valid, true, `${targetArg} failed Prop Contract / Horizon Grounding / Script-Visual audit`);
 
-// Verify orthogonal mood synthesis differentiates all 5 world states
 const moods = audit.synthesizedMoods;
-assert.ok(moods[1].particles.some((p) => p.kind === "ground_mist"), "World A (dawn mist) must emit ground_mist");
-assert.ok(moods[3].input.indoor && moods[3].particles.some((p) => p.kind === "rain_streaks"), "World B (classroom rain) must emit rain_streaks");
-assert.ok(moods[5].profile.scatter.wetness > 0.8 && moods[5].particles.some((p) => p.kind === "rain_streaks"), "World C (dusk storm) must set high wetness + rain_streaks");
-assert.ok(moods[7].profile.scatter.stars > 0.7 && moods[7].particles.some((p) => p.kind === "embers") && moods[7].particles.some((p) => p.kind === "fireflies"), "World D (camp night) must emit stars + embers + fireflies");
-assert.ok(moods[9].particles.some((p) => p.kind === "steam") && moods[9].particles.some((p) => p.kind === "sunlit_dust"), "World E (rooftop breeze + steam) must emit steam + sunlit_dust");
+if (targetArg.endsWith("calibrationBreakdown.ts")) {
+  assert.ok(moods[1].particles.some((p) => p.kind === "ground_mist"), "World A (dawn mist) must emit ground_mist");
+  assert.ok(moods[3].input.indoor && moods[3].particles.some((p) => p.kind === "rain_streaks"), "World B (classroom rain) must emit rain_streaks");
+  assert.ok(moods[5].profile.scatter.wetness > 0.8 && moods[5].particles.some((p) => p.kind === "rain_streaks"), "World C (dusk storm) must set high wetness + rain_streaks");
+  assert.ok(moods[7].profile.scatter.stars > 0.7 && moods[7].particles.some((p) => p.kind === "embers") && moods[7].particles.some((p) => p.kind === "fireflies"), "World D (camp night) must emit stars + embers + fireflies");
+  assert.ok(moods[9].particles.some((p) => p.kind === "steam") && moods[9].particles.some((p) => p.kind === "sunlit_dust"), "World E (rooftop breeze + steam) must emit steam + sunlit_dust");
+}
 
-for (const beat of cb.CALIBRATION_BEATS) {
+for (const beat of beats) {
   const m = moods[beat.id];
   const pk = m.particles.map((p) => p.kind).join("+") || "none";
   console.log(
@@ -73,13 +78,16 @@ for (const beat of cb.CALIBRATION_BEATS) {
   );
 }
 
+// Negative checks always verify L1 blueprint gates regardless of which breakdown was passed
+const calMod = targetArg.endsWith("calibrationBreakdown.ts") ? cb : loadTsModule("src/calibration/calibrationBreakdown.ts");
+
 // Negative test 1: verify validateStoryBreakdown flags static duplicate cameras within same location
 const dupRes = bp.validateStoryBreakdown({
   title: "Bad Static Duplicate",
-  locations: [cb.CALIBRATION_BREAKDOWN.locations[0]],
+  locations: [calMod.CALIBRATION_BREAKDOWN.locations[0]],
   beats: [
-    cb.CALIBRATION_BEATS[0],
-    { ...cb.CALIBRATION_BEATS[0], id: 2, label: "Clone" },
+    calMod.CALIBRATION_BEATS[0],
+    { ...calMod.CALIBRATION_BEATS[0], id: 2, label: "Clone" },
   ],
 });
 assert.equal(dupRes.valid, false);
@@ -88,8 +96,8 @@ assert.ok(dupRes.violations.some((v) => v.includes("[CAMERA_DIVERSITY]")), "Expe
 // Negative test 2: verify [HORIZON_GROUNDING] catches floating-island exterior world (< 140m terrain)
 const clipHorizonRes = bp.validateStoryBreakdown({
   title: "Floating Island Horizon",
-  locations: [{ ...cb.CALIBRATION_BREAKDOWN.locations[0], horizon: { biome: "forest_valley", terrainRadiusM: 26 } }],
-  beats: [cb.CALIBRATION_BEATS[0]],
+  locations: [{ ...calMod.CALIBRATION_BREAKDOWN.locations[0], horizon: { biome: "forest_valley", terrainRadiusM: 26 } }],
+  beats: [calMod.CALIBRATION_BEATS[0]],
 });
 assert.equal(clipHorizonRes.valid, false);
 assert.ok(clipHorizonRes.violations.some((v) => v.includes("[HORIZON_GROUNDING]")), "Expected [HORIZON_GROUNDING] failure");
@@ -97,10 +105,10 @@ assert.ok(clipHorizonRes.violations.some((v) => v.includes("[HORIZON_GROUNDING]"
 // Negative test 3: verify [SCRIPT_VISUAL_MATCH] catches camera looking away from required script prop
 const missWindowRes = bp.validateStoryBreakdown({
   title: "Missing Window In Window Beat",
-  locations: [cb.CALIBRATION_BREAKDOWN.locations[1]],
+  locations: [calMod.CALIBRATION_BREAKDOWN.locations[1]],
   beats: [
     {
-      ...cb.CALIBRATION_BEATS[2],
+      ...calMod.CALIBRATION_BEATS[2],
       camera: { pos: [0, 1.5, 29.0], look: [-2.5, 1.5, 24.0], fov: 45, roll: 0 },
       requiredInFrameProps: ["rain_window"],
     },

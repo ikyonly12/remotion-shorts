@@ -1,0 +1,65 @@
+# Render short (GitHub Actions)
+#
+# Fully automatic: no GPU on the free runners, so frames render with SwiftShader
+# (software GL) — the same setup proven locally. Free tier: 2,000 Actions
+# minutes/month on private repos, unlimited on public repos. One ubuntu-latest
+# job has 2 vCPUs and a 6 h limit, so a full 2,025-frame 1080p render is split into
+# frame ranges (shards): run this workflow once per range, then stitch the parts
+# with ffmpeg (see README.md).
+name: Render short
+
+on:
+  workflow_dispatch:
+    inputs:
+      frame_start:
+        description: "First frame (0-based, 0-2024)"
+        required: false
+        default: "0"
+      frame_end:
+        description: "Last frame (inclusive)"
+        required: false
+        default: "59"
+      scale:
+        description: "Render scale (0.5 = 540x960 draft, 1 = 1080x1920 final)"
+        required: false
+        default: "0.5"
+      crf:
+        description: "H.264 CRF (lower = better quality)"
+        required: false
+        default: "16"
+      out_name:
+        description: "Output file name"
+        required: false
+        default: "bridge.mp4"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install headless Chrome for Remotion
+        run: npx remotion browser ensure
+
+      - name: Render
+        env:
+          FRAME_START: ${{ inputs.frame_start }}
+          FRAME_END: ${{ inputs.frame_end }}
+          SCALE: ${{ inputs.scale }}
+          CRF: ${{ inputs.crf }}
+          OUT: out/ci/${{ inputs.out_name }}
+        run: node scripts/render-ci.mjs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: render-${{ inputs.frame_start }}-${{ inputs.frame_end }}
+          path: out/ci/${{ inputs.out_name }}
+          retention-days: 7

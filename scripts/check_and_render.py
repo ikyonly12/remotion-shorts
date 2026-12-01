@@ -108,9 +108,15 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False) -> tuple[
 
     run(["node", "scripts/test_subtitles.mjs", words_json])
     run(["node", "scripts/qa_camera.mjs", os.path.join(ep_dir, "story.ts")])
+    run(["node", "scripts/qa_contract.mjs"])
+    breakdown_ts = os.path.join(ep_dir, "breakdown.ts")
+    if os.path.exists(breakdown_ts):
+        run(["node", "scripts/qa_breakdown.mjs", breakdown_ts])
+    else:
+        run(["node", "scripts/qa_breakdown.mjs"])
     run(["npx", "tsc", "--noEmit"])
     run(["npx", "eslint", "src/core", ep_dir, "src/Root.tsx"])
-    print("[PREFLIGHT PASS] TypeScript, ESLint, Subtitle CSS, Camera Diversity, TTS, & -14 LUFS verified!", flush=True)
+    print("[PREFLIGHT PASS] TypeScript, ESLint, Prop Contract, StoryBreakdown, Subtitle CSS, Camera Diversity, TTS, & -14 LUFS verified!", flush=True)
     return dur, int(round(dur * 30))
 
 
@@ -165,7 +171,9 @@ def main():
         os.makedirs(out_stills, exist_ok=True)
         run(["gh", "run", "download", run_id, "-n", "stills", "-D", out_stills])
         run([sys.executable, "scripts/qa_stills.py", out_stills])
-        print(f"[STILLS READY] QA passed & stills saved in {out_stills}", flush=True)
+        sheet_out = os.path.join("out", "qa", args.slug, f"sheet_{args.slug}.jpg")
+        run([sys.executable, "scripts/build_contact_sheet.py", out_stills, sheet_out, "--cols", "5"])
+        print(f"[STILLS READY] QA passed | stills: {out_stills} | grid: {sheet_out}", flush=True)
 
     if args.stage in ("render", "all"):
         out_name = f"{args.slug}-1080p.mp4"

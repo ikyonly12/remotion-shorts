@@ -666,7 +666,7 @@ export const CalibrationPBR: React.FC = () => (
     resolveShotProfile={(sid) => CALIBRATION_AUDIT.synthesizedMoods[sid]?.profile}
     words={TEST_WORDS}
     callouts={[]}
-    watermark="@kampung.stories"
+    watermark="@story.shorts"
     bgColor="#8ea6bf"
   />
 );
