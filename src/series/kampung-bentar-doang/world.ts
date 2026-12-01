@@ -344,19 +344,19 @@ export function createKampungBentarWorld(): StoryWorld {
   // LOCATION 2: LOC_BENGKEL_JALAN (Shots 8-11, z = 34..82)
   // ============================================================================
   const wBengkel = new THREE.Group();
-  wBengkel.add(
-    createHorizonEnvironment({
-      key: "kb_hz_bkl",
-      biome: "forest_valley",
-      assets,
-      innerClearR: 15,
-      outerRadius: 220,
-      corridorHalfW: 2.6,
-      foliageColor: "#436134",
-      ridgeColor: "#334739",
-      groundColor: "#4d5c3b",
-    }),
-  );
+  const hzBengkel = createHorizonEnvironment({
+    key: "kb_hz_bkl",
+    biome: "forest_valley",
+    assets,
+    innerClearR: 15,
+    outerRadius: 220,
+    corridorHalfW: 2.6,
+    foliageColor: "#436134",
+    ridgeColor: "#334739",
+    groundColor: "#4d5c3b",
+  });
+  hzBengkel.position.set(0, 0, 58);
+  wBengkel.add(hzBengkel);
 
   const vergeMat = makePBRMat({
     key: "kb_bk_verge",
@@ -399,20 +399,7 @@ export function createKampungBentarWorld(): StoryWorld {
   kiosBan.group.position.set(-3.55, 0.08, 57.5);
   kiosBan.group.rotation.y = Math.PI / 2;
 
-  // Dedicated foreground red compressor tank beside waiting edge for Beat 9 close-up
-  const heroCompG = new THREE.Group();
-  const tankMat = makePBRMat({ key: "kb_hcomp_t", color: "#9e4132", roughness: 0.46, metalness: 0.34 });
-  const darkMat = makePBRMat({ key: "kb_hcomp_d", color: "#272a30", roughness: 0.6, metalness: 0.55 });
-  const compTank = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.65, 14), tankMat);
-  compTank.rotation.z = Math.PI / 2;
-  compTank.position.set(0, 0.32, 0);
-  const compMotor = new THREE.Mesh(boxGeo(V(-0.14, 0.48, -0.11), V(0.14, 0.72, 0.11), 0, true), darkMat);
-  compTank.castShadow = compMotor.castShadow = true;
-  heroCompG.add(compTank, compMotor);
-  heroCompG.position.set(-2.35, 0.08, 59.6);
-  heroCompG.rotation.y = 0.4;
-
-  const papanBan = createPBRSignPost("kb_ban_sg", ["TAMBAL BAN", "ISI ANGIN"], {
+  const papanBan = createPBRSignPost("kb_ban_sg", ["BENGKEL JAYA", "ANGIN & BAN"], {
     w: 1.18,
     h: 0.58,
     postH: 0.98,
@@ -471,7 +458,6 @@ export function createKampungBentarWorld(): StoryWorld {
 
   wBengkel.add(
     kiosBan.group,
-    heroCompG,
     papanBan,
     sepedaBengkel,
     posSeberang,
@@ -489,20 +475,20 @@ export function createKampungBentarWorld(): StoryWorld {
   // LOCATION 3: LOC_HALAMAN_RUMAH (Shots 12-18, z = 94..144)
   // ============================================================================
   const wRumah = new THREE.Group();
-  wRumah.add(
-    createHorizonEnvironment({
-      key: "kb_hz_rmh",
-      biome: "suburban_rail",
-      assets,
-      innerClearR: 15,
-      outerRadius: 220,
-      corridorHalfW: 2.2,
-      foliageColor: "#2f472d",
-      ridgeColor: "#1f2b29",
-      groundColor: "#384231",
-      warmCityLights: true,
-    }),
-  );
+  const hzRumah = createHorizonEnvironment({
+    key: "kb_hz_rmh",
+    biome: "suburban_rail",
+    assets,
+    innerClearR: 15,
+    outerRadius: 220,
+    corridorHalfW: 2.2,
+    foliageColor: "#2f472d",
+    ridgeColor: "#1f2b29",
+    groundColor: "#384231",
+    warmCityLights: true,
+  });
+  hzRumah.position.set(0, 0, 118);
+  wRumah.add(hzRumah);
 
   const yardMat = makePBRMat({
     key: "kb_rm_yard",
@@ -539,7 +525,7 @@ export function createKampungBentarWorld(): StoryWorld {
     tileCol: "#5e4c3b",
     door: true,
     withVeranda: true,
-    withTileFence: true,
+    withTileFence: false,
     withBirdcage: true,
     withWarmLamp: true,
     withPipe: true,
@@ -668,11 +654,11 @@ export function createKampungBentarWorld(): StoryWorld {
     2: { targets: [[1.45, 3.15, -9.6], [1.45, 1.4, -9.6]], actorCards: [] },
     3: { targets: [[-0.35, HEAD_Y, -2.65], [-2.35, 1.4, -4.0]], actorCards: [[-0.35, 0.04, -2.65], [-1.28, 0.04, -3.55]] },
     4: { targets: [[-0.35, HEAD_Y, -2.65], [-1.28, HEAD_Y, -3.55]], actorCards: [[-0.35, 0.04, -2.65], [-1.28, 0.04, -3.55]] },
-    5: { targets: [[-0.35, HEAD_Y, -2.65], [0.42, HEAD_Y, -3.25], [1.45, 3.15, -9.6]], actorCards: [[-0.35, 0.04, -2.65], [0.42, 0.04, -3.25]] },
+    5: { targets: [[-0.42, HEAD_Y, -2.85], [0.58, HEAD_Y, -3.1], [1.45, 3.15, -9.6]], actorCards: [[-0.42, 0.04, -2.85], [0.58, 0.04, -3.1]] },
     6: { targets: [[1.45, 3.15, -9.6], [-2.35, 1.5, -4.0], [-0.48, HEAD_Y, -2.95]], actorCards: [[-0.48, 0.04, -2.95]] },
     7: { targets: [[-0.48, HEAD_Y, -2.95], [-2.35, 1.4, -4.0]], actorCards: [[-0.48, 0.04, -2.95]] },
     8: { targets: [[-1.55, HEAD_Y, 56.9], [-2.45, HEAD_Y, 57.6], [-1.65, 1.2, 54.2]], actorCards: [[-1.55, 0, 56.9], [-2.45, 0.08, 57.6]] },
-    9: { targets: [[-1.55, HEAD_Y, 56.9], [-2.45, HEAD_Y, 57.6], [-2.35, 0.45, 59.6]], actorCards: [[-1.55, 0, 56.9], [-2.45, 0.08, 57.6]] },
+    9: { targets: [[-1.55, HEAD_Y, 56.9], [-2.45, HEAD_Y, 57.6], [-3.3, 0.45, 56.72]], actorCards: [[-1.55, 0, 56.9], [-2.45, 0.08, 57.6]] },
     10: { targets: [[-2.45, HEAD_Y, 57.6], [-3.55, 1.6, 57.5]], actorCards: [[-2.45, 0.08, 57.6]] },
     11: { targets: [[-1.55, HEAD_Y, 56.9], [-1.65, 1.2, 54.2]], actorCards: [[-1.55, 0, 56.9]] },
     12: { targets: [[0.55, HEAD_Y, 119.4], [1.45, HEAD_Y, 119.1], [0.0, 2.0, 114.0]], actorCards: [[0.55, 0, 119.4], [1.45, 0, 119.1]] },
@@ -680,8 +666,8 @@ export function createKampungBentarWorld(): StoryWorld {
     14: { targets: [[-0.55, HEAD_Y, 118.2], [0.0, 2.3, 114.8]], actorCards: [[-0.55, 0, 118.2]] },
     15: { targets: [[-0.15, HEAD_Y + 0.22, 116.1], [2.05, 0.9, 116.5]], actorCards: [[-0.15, 0.22, 116.1]] },
     16: { targets: [[-0.15, HEAD_Y + 0.22, 116.1], [-1.18, 1.5, 114.2]], actorCards: [[-0.15, 0.22, 116.1]] },
-    17: { targets: [[-1.18, HEAD_Y + 0.22, 114.45], [-0.12, HEAD_Y + 0.22, 115.65]], actorCards: [[-1.18, 0.22, 114.45], [-0.12, 0.22, 115.65]] },
-    18: { targets: [[-1.18, HEAD_Y + 0.22, 114.45], [-0.12, HEAD_Y + 0.22, 115.65]], actorCards: [[-1.18, 0.22, 114.45], [-0.12, 0.22, 115.65]] },
+    17: { targets: [[-1.18, HEAD_Y + 0.22, 114.45], [-0.22, HEAD_Y + 0.22, 115.45]], actorCards: [[-1.18, 0.22, 114.45], [-0.22, 0.22, 115.45]] },
+    18: { targets: [[-1.18, HEAD_Y + 0.22, 114.45], [-0.22, HEAD_Y + 0.22, 115.45]], actorCards: [[-1.18, 0.22, 114.45], [-0.22, 0.22, 115.45]] },
   };
 
   const update = (shotId: number, frame: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene, gl?: THREE.WebGLRenderer): V3 => {
@@ -737,13 +723,14 @@ export function createKampungBentarWorld(): StoryWorld {
       }
       if (doorInterior) {
         const mat = doorInterior.material as THREE.MeshStandardMaterial;
-        mat.emissiveIntensity = isNight && openFrac > 0.05 ? 1.35 * openFrac : 0.0;
+        mat.emissive.set("#d4843a");
+        mat.emissiveIntensity = isNight && openFrac > 0.05 ? 0.78 * openFrac : 0.0;
       }
       if (porchBulb) {
         const bMat = porchBulb.material as THREE.MeshBasicMaterial;
-        bMat.color.set("#ffd891").multiplyScalar(isNight ? 1.8 : isDuskOrNight ? 1.15 : 0.35);
+        bMat.color.set("#ffd891").multiplyScalar(isNight ? 1.55 : isDuskOrNight ? 1.1 : 0.35);
       }
-      porchPointLight.intensity = isNight ? 8.2 : isDuskOrNight ? 2.8 : 0.0;
+      porchPointLight.intensity = isNight ? 4.8 : isDuskOrNight ? 2.2 : 0.0;
       porchPool.visible = isDuskOrNight;
       if (poleRumah.lampPool) poleRumah.lampPool.visible = isNight;
       if (poleRumah.bulbMat) poleRumah.bulbMat.color.set("#ffd88a").multiplyScalar(isNight ? 1.65 : 0.3);
@@ -826,16 +813,16 @@ export function createKampungBentarWorld(): StoryWorld {
       actors.push({
         key: `uj_5_${b1}`,
         draw: (p) => bodyFront(p, UJANG_OUTFIT, { expr: "laugh", mode: "stand", armPose: "point", blink: b1, look: 1, light: lAng, editorial: true }),
-        x: -0.35,
+        x: -0.42,
         y: 0.04,
-        z: -2.65,
+        z: -2.85,
       });
       actors.push({
         key: `ojo_5_${b2}`,
         draw: (p) => bodyFront(p, OJO_OUTFIT, { expr: "grin", mode: "stand", armPose: "akimbo", blink: b2, look: -1, light: lAng, editorial: true }),
-        x: 0.42,
+        x: 0.58,
         y: 0.04,
-        z: -3.25,
+        z: -3.1,
       });
     } else if (shotId === 6 || shotId === 7) {
       actors.push({
@@ -956,9 +943,9 @@ export function createKampungBentarWorld(): StoryWorld {
             light: lAng,
             editorial: true,
           }),
-        x: -0.12,
+        x: -0.22,
         y: 0.22,
-        z: 115.65,
+        z: 115.45,
       });
     }
 

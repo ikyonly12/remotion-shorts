@@ -60,7 +60,7 @@ export const CALLOUTS: CalloutItem[] = [
     title: "KUTUKAN KAMPUNG",
     subtitle: "BILANG 'BENTAR DOANG' = +3 JAM",
     xPct: 50,
-    yPct: 17,
+    yPct: 12,
     accent: "#d97706",
   },
   {
@@ -70,7 +70,7 @@ export const CALLOUTS: CalloutItem[] = [
     title: "07:00 → 10:00 WIB",
     subtitle: "PASAR LANGSUNG TUTUP",
     xPct: 50,
-    yPct: 17,
+    yPct: 12,
     accent: "#dc2626",
   },
   {
@@ -80,7 +80,7 @@ export const CALLOUTS: CalloutItem[] = [
     title: "13:00 → 17:00 WIB",
     subtitle: "LANGIT ANJLOK SENJA",
     xPct: 50,
-    yPct: 17,
+    yPct: 12,
     accent: "#ea580c",
   },
   {
@@ -90,7 +90,7 @@ export const CALLOUTS: CalloutItem[] = [
     title: "PLANNING FALLACY",
     subtitle: "Otak Meremehkan Gangguan di Jalan",
     xPct: 50,
-    yPct: 17,
+    yPct: 12,
     accent: "#38bdf8",
   },
 ];
