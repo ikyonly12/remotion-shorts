@@ -19,11 +19,18 @@ os.makedirs(out, exist_ok=True)
 run = lambda *a: subprocess.run(a, capture_output=True, text=True)
 R = []
 
-pr = json.loads(run("ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,sample_rate,channels:format=duration", "-of", "json", vid).stdout)
+pr = json.loads(run("ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,bit_rate,sample_rate,channels:format=duration,size,bit_rate", "-of", "json", vid).stdout)
 v = next(s for s in pr["streams"] if s["codec_type"] == "video")
 au = [s for s in pr["streams"] if s["codec_type"] == "audio"]
-R.append(f"SPECS {v['width']}x{v['height']} {v['r_frame_rate']} fps, {v.get('nb_frames')} frames, {float(pr['format']['duration']):.3f} s; audio: "
+size_mb = float(pr["format"].get("size", 0)) / (1024 * 1024)
+v_mbps = float(v.get("bit_rate") or pr["format"].get("bit_rate") or 0) / 1_000_000
+R.append(f"SPECS {v['width']}x{v['height']} {v['r_frame_rate']} fps, {v.get('nb_frames')} frames, {float(pr['format']['duration']):.3f} s, {size_mb:.2f} MB ({v_mbps:.2f} Mbps); audio: "
          + ", ".join(f"{s['codec_name']} {s['sample_rate']} Hz {s['channels']}ch" for s in au) if au else "NONE")
+enc_flags = []
+if size_mb > 58.0: enc_flags.append(f"SIZE_BLOAT({size_mb:.1f}MB>58MB)")
+if v_mbps > 7.5: enc_flags.append(f"BITRATE_BLOAT({v_mbps:.2f}Mbps>7.5Mbps)")
+if enc_flags:
+    R.append("ENCODING_FLAGS " + ", ".join(enc_flags))
 if au:
     e = run("ffmpeg", "-i", vid, "-map", "0:a:0", "-af", "ebur128=peak=true", "-f", "null", "-").stderr
     tail = e[e.rfind("Summary:"):]

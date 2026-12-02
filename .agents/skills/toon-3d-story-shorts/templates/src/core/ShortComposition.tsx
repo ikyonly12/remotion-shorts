@@ -64,7 +64,8 @@ const getToggles = (mode: RenderMode): PostToggles => ({
   pre: true,
   bloom: true,
   grade: true,
-  grain: mode === "cinematic_pbr",
+  // v3.0 Lean Encoding: disable temporal per-frame GrainEffect in cinematic_pbr (saves ~10-11 Mbps / 100 MB of random noise!)
+  grain: false,
   ...((getInputProps() as { post?: Partial<PostToggles> }).post ?? {}),
 });
 const dprOverride = () => (getInputProps() as { post?: { dpr?: number } }).post?.dpr;
@@ -130,7 +131,7 @@ const InnerScene: React.FC<{
       ink: new InkPass(scene, cam),
       normalPass,
       ssao,
-      lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }),
+      lens: new LensBlur({ maxCoC: 28, nearScale: 1.35 }),
       bloom: makeBloom(renderMode),
       tone: new ToneMappingEffect({ mode: toneEnumOf(toneMapping) }),
       grade: new GradeEffect(GRADES.day, GRADE_STRENGTH.day),

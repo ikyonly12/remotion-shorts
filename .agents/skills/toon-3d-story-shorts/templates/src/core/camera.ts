@@ -381,6 +381,112 @@ export function twoShotDialogue(opts: {
 }
 
 /**
+ * Dynamic Cinema Camera Grammar v3.0 Builders:
+ * Eliminates repetitive flat eye-level pushes with Dutch action tilts, foreground frame-within-frame
+ * depth layering, sweeping vertical crane/jib reveals, whip-pan mixes, and creative B-roll cutaways.
+ */
+export function dutchActionShot(opts: {
+  subject: V3;
+  offset?: V3;
+  rollDeg?: number;
+  fov?: number;
+  progress?: number;
+  push?: number;
+  t?: number;
+}): Cam {
+  const { subject, offset = [1.4, 0.25, 2.8], rollDeg = 6.5, fov = 48, progress = 0, push = 0.65, t = 0 } = opts;
+  const k = glide(progress);
+  const sw = handheldSway(t, 0.008);
+  const base: Cam = {
+    pos: [subject[0] + offset[0], subject[1] + offset[1], subject[2] + offset[2]],
+    look: [subject[0], subject[1] + 0.95, subject[2]],
+    fov: fov - 4.5 * k,
+    roll: ((rollDeg * (1 - 0.25 * k)) * Math.PI) / 180,
+  };
+  return driftCam(base, k, { push, side: offset[0] > 0 ? -0.35 : 0.35, fovDelta: 0, swayDp: sw.dp, swayDl: [sw.dl[0], sw.dl[1]] });
+}
+
+export function foregroundFrameShot(opts: {
+  foregroundProp: V3;
+  subject: V3;
+  sideShift?: number;
+  height?: number;
+  distPastFg?: number;
+  fov?: number;
+  progress?: number;
+  t?: number;
+}): Cam {
+  const { foregroundProp, subject, sideShift = 0.68, height = 1.25, distPastFg = 1.15, fov = 42, progress = 0, t = 0 } = opts;
+  const dx = subject[0] - foregroundProp[0];
+  const dz = subject[2] - foregroundProp[2];
+  const len = Math.hypot(dx, dz) || 1;
+  const fx = dx / len;
+  const fz = dz / len;
+  const rx = -fz;
+  const rz = fx;
+  const k = glide(progress);
+  const sw = handheldSway(t, 0.005);
+  const shift = sideShift * (1 - 0.28 * k);
+  return {
+    pos: [
+      foregroundProp[0] - fx * distPastFg + rx * shift + sw.dp[0],
+      height + sw.dp[1],
+      foregroundProp[2] - fz * distPastFg + rz * shift + sw.dp[2],
+    ],
+    look: [subject[0] + sw.dl[0], subject[1] + 1.18 + sw.dl[1], subject[2]],
+    fov: fov - 2.5 * k,
+    roll: 0,
+  };
+}
+
+export function craneSweepShot(opts: {
+  focusPoint: V3;
+  startPos: V3;
+  endPos: V3;
+  fovStart?: number;
+  fovEnd?: number;
+  progress: number;
+  t?: number;
+}): Cam {
+  const { focusPoint, startPos, endPos, fovStart = 58, fovEnd = 44, progress, t = 0 } = opts;
+  const k = glide(progress);
+  const sw = handheldSway(t, 0.005);
+  return {
+    pos: [lerp(startPos[0], endPos[0], k) + sw.dp[0], lerp(startPos[1], endPos[1], k) + sw.dp[1], lerp(startPos[2], endPos[2], k) + sw.dp[2]],
+    look: [focusPoint[0] + sw.dl[0], focusPoint[1] + sw.dl[1], focusPoint[2]],
+    fov: lerp(fovStart, fovEnd, k),
+    roll: 0,
+  };
+}
+
+export function whipPanMix(a: Cam, b: Cam, progress: number): Cam {
+  const k = clamp01(progress);
+  const s = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  const blurRoll = Math.sin(k * Math.PI) * 0.075;
+  const c = mixCam(a, b, s);
+  return { ...c, roll: c.roll + blurRoll };
+}
+
+export function cutawayBrollShot(opts: {
+  center: V3;
+  radius?: number;
+  height?: number;
+  arcStartRad?: number;
+  arcEndRad?: number;
+  fov?: number;
+  progress: number;
+}): Cam {
+  const { center, radius = 2.6, height = 1.05, arcStartRad = -0.35, arcEndRad = 0.35, fov = 38, progress } = opts;
+  const a = lerp(arcStartRad, arcEndRad, glide(progress));
+  return {
+    pos: [center[0] + Math.sin(a) * radius, center[1] + height, center[2] + Math.cos(a) * radius],
+    look: [center[0], center[1] + 0.45, center[2]],
+    fov: fov - 2.0 * progress,
+    roll: 0,
+  };
+}
+
+/**
  * Deterministic Three.js raycast occlusion resolver.
  * Verifies clear sightlines from `camPos` to every critical target (character heads AND signage centers)
  * against blocking 3D geometry AND active character cards (preventing characters standing over signs).

@@ -20,6 +20,7 @@ DIR_SYNC_MAP = [
     ("src/calibration", "src/calibration", {".ts", ".tsx"}),
     ("scripts", "scripts", {".py", ".mjs"}),
     (".github/workflows", "workflows", {".yml", ".yaml"}),
+    ("experience", "experience", {".json", ".jsonl", ".md"}),
 ]
 
 CONFIG_SYNC_FILES = [
@@ -32,6 +33,7 @@ CONFIG_SYNC_FILES = [
     (".gitignore", "config/.gitignore"),
     ("src/index.ts", "config/src_index.ts"),
     ("public/pbr/LICENSES.md", "config/pbr_LICENSES.md"),
+    ("public/models/MANIFEST.json", "config/models_MANIFEST.json"),
 ]
 
 

@@ -1,0 +1,36 @@
+{
+  "schema_version": "3.0.0",
+  "used_village_archetypes": [
+    { "episode": "kampung-bentar-doang", "archetype": "kampung_default_box", "time_of_day": "night_rain" },
+    { "episode": "kampung-nyiram-aspal-subuh", "archetype": "kampung_tikungan_malam_box", "time_of_day": "night_clear" }
+  ],
+  "available_village_archetypes": [
+    "gang_padat_kota",
+    "kampung_jawa_tradisional",
+    "perumahan_lama_80an",
+    "kampung_pesisir_panggung",
+    "desa_lereng_gunung"
+  ],
+  "used_time_moods": ["night_rain", "night_clear"],
+  "preferred_next_time_moods": ["golden_afternoon", "morning_mist", "overcast_breeze", "dusk_twilight"],
+  "used_hero_props": [
+    "bridge_crossing",
+    "rain_umbrella",
+    "speed_bump_wet",
+    "water_bucket_hose",
+    "pos_ronda_rt04"
+  ],
+  "used_story_hooks": [
+    "tetangga_bilang_bentar_doang",
+    "pak_darman_nyiram_aspal_jam_2_pagi"
+  ],
+  "used_voice_casts": {
+    "kampung-nyiram-aspal-subuh": {
+      "narator": "id_male",
+      "raka": "id_male_young",
+      "bu_yati": "id_female",
+      "pak_rt": "id_male_alt",
+      "pak_darman": "id_male_warm"
+    }
+  }
+}

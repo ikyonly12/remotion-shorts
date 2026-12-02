@@ -1,8 +1,8 @@
 // Generic, zero-hardcode 2D-in-3D billboard casting & pooling system.
 // Any story creates its own actors (ActorPlace[]) & effect cards (FxPlace[]) and passes them to stageScene().
 import * as THREE from "three";
-import { Pen, fxContact, speechLipAt, SpeechCue, SpokenWord } from "./toon";
-export { speechLipAt };
+import { Pen, fxContact, idleBreath, speechLipAt, SpeechCue, SpokenWord } from "./toon";
+export { idleBreath, speechLipAt };
 export type { SpeechCue, SpokenWord };
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
@@ -75,7 +75,7 @@ export class Actor {
       const rt = r.getRenderTarget();
       CARD_K.uPx.value = (rt ? rt.height : r.domElement.height) / 1920;
     };
-    this.mesh.castShadow = false;
+    this.mesh.castShadow = true;
     this.mesh.receiveShadow = true;
     this.mesh.visible = false;
     this.mesh.rotation.order = "YXZ";

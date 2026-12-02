@@ -121,11 +121,15 @@ jobs:
           ffmpeg -y -f concat -safe 0 -i list.txt -c copy "../video-only.mp4"
           cd ..
           if [ -n "$AUDIO_PATH" ] && [ -f "$AUDIO_PATH" ]; then
-            echo "Muxing audio from $AUDIO_PATH"
+            echo "Finalizing lean high-realism broadcast MP4 (<= 55 MB target) + muxing $AUDIO_PATH"
             ffmpeg -y -i video-only.mp4 -i "$AUDIO_PATH" \
-              -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -ar 48000 -shortest "$OUT_NAME"
+              -map 0:v:0 -map 1:a:0 \
+              -c:v libx264 -crf 20 -preset medium -maxrate 6800k -bufsize 13600k -pix_fmt yuv420p -movflags +faststart \
+              -c:a aac -b:a 128k -ar 48000 -shortest "$OUT_NAME"
           else
-            mv video-only.mp4 "$OUT_NAME"
+            ffmpeg -y -i video-only.mp4 \
+              -c:v libx264 -crf 20 -preset medium -maxrate 6800k -bufsize 13600k -pix_fmt yuv420p -movflags +faststart \
+              "$OUT_NAME"
           fi
           ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,sample_rate:format=duration,size -of default=nw=1 "$OUT_NAME"
       - name: Delete intermediate shard artifacts

@@ -1,0 +1,719 @@
+// Modular Non-Hardcoded Indonesian Regional Village & Building Architecture Generator (v3.0).
+// Eliminates repetitive identical houses across streets & episodes by providing:
+//   - 5 Regional Village Archetypes (gang_padat_kota, kampung_jawa_tradisional, perumahan_lama_80an,
+//     kampung_pesisir_panggung, desa_lereng_gunung)
+//   - 6 Distinct Modular Building Types (1F classic roster, 2F kontrakan, limasan Jawa, wooden stilt,
+//     warung shophouse, corner kiosk) with seeded widths/heights/roofs/numbers/posters/drop-wires
+//   - Seamless streetscape (damaged concrete / mossy gutter / house footbridges / coiled fiber cables /
+//     blue water gallons / shoe racks) + automatic CC0 Poly Haven glTF prop scattering!
+import * as THREE from "three";
+import { LoadedAssets, repPBR } from "./assets";
+import { placeCC0Model } from "./glbRegistry";
+import { NOINK } from "./ink";
+import { canvasToPBRMaps, makePBRMat } from "./pbr";
+import { facadeHD, planksHD, rep, roof } from "./paint";
+import { boxGeo, quad, V } from "./props";
+import { signBoardTex, tileWallHD } from "./textures";
+import { addUtilityCableBundle } from "./dressing";
+
+export type VillageArchetype =
+  | "gang_padat_kota"
+  | "kampung_jawa_tradisional"
+  | "perumahan_lama_80an"
+  | "kampung_pesisir_panggung"
+  | "desa_lereng_gunung";
+
+export type BuildingKind =
+  | "house_1f_classic"
+  | "house_2f_kontrakan"
+  | "house_limasan"
+  | "house_stilt_wood"
+  | "warung_shophouse"
+  | "corner_kiosk";
+
+function srnd(seed: number, k: number): number {
+  const x = Math.sin(seed * 127.1 + k * 311.7) * 43758.5453123;
+  return x - Math.floor(x);
+}
+
+/** Transparent-wire bamboo birdcage (no solid opaque cylinder!). */
+export function createDetailedBirdcage(key: string): THREE.Group {
+  const g = new THREE.Group();
+  const woodM = makePBRMat({ key: `bc_w_${key}`, color: "#9c7242", roughness: 0.78 });
+  const barM = makePBRMat({ key: `bc_b_${key}`, color: "#b68c54", roughness: 0.72 });
+  const birdM = makePBRMat({ key: `bc_bd_${key}`, color: "#d9b438", roughness: 0.62 });
+
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.15, 0.06, 12), woodM);
+  const topRing = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.012, 6, 14), woodM);
+  topRing.rotation.x = Math.PI / 2;
+  topRing.position.y = 0.34;
+  const midRing = topRing.clone();
+  midRing.position.y = 0.18;
+  const dome = new THREE.Mesh(new THREE.ConeGeometry(0.165, 0.12, 12), woodM);
+  dome.position.y = 0.40;
+  const hook = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.14, 6), woodM);
+  hook.position.y = 0.50;
+  g.add(base, topRing, midRing, dome, hook);
+
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.32, 4), barM);
+    bar.position.set(Math.cos(a) * 0.152, 0.18, Math.sin(a) * 0.152);
+    g.add(bar);
+  }
+  const perch = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.28, 6), woodM);
+  perch.rotation.z = Math.PI / 2;
+  perch.position.y = 0.13;
+  const bird = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 6), birdM);
+  bird.scale.set(1.25, 0.9, 0.85);
+  bird.position.set(0, 0.17, 0);
+  g.add(perch, bird);
+  return g;
+}
+
+/** Authentic Indonesian 19L blue water gallon (`galon air mineral`) for lived-in alley porches. */
+export function createWaterGallon(key: string): THREE.Group {
+  const g = new THREE.Group();
+  const jugMat = new THREE.MeshStandardMaterial({
+    color: "#3e8ec4",
+    roughness: 0.16,
+    metalness: 0.05,
+    transparent: true,
+    opacity: 0.78,
+  });
+  const capMat = makePBRMat({ key: `gal_c_${key}`, color: "#1d5491", roughness: 0.45 });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.135, 0.34, 14), jugMat);
+  body.position.y = 0.17;
+  body.castShadow = true;
+  const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.135, 0.11, 14), jugMat);
+  sh.position.y = 0.395;
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.038, 0.05, 10), capMat);
+  neck.position.y = 0.465;
+  g.add(body, sh, neck);
+  return g;
+}
+
+/** Authentic Indonesian utility pole with coiled black fiber-optic loops (`gulungan kabel tiang`). */
+export function createIndonesianUtilityPole(opts: {
+  key: string;
+  assets: LoadedAssets;
+  height?: number;
+  withStreetLamp?: boolean;
+  withCoils?: boolean;
+}): { group: THREE.Group; setLampOn: (on: boolean) => void } {
+  const { key, assets, height = 6.4, withStreetLamp = true, withCoils = true } = opts;
+  const group = new THREE.Group();
+  const concMat = makePBRMat({
+    key: `ipole_c_${key}`,
+    color: "#8f8b82",
+    triplet: assets.pbr.concrete_moss ? repPBR(assets.pbr.concrete_moss, 1, 4) : null,
+    roughness: 0.9,
+  });
+  const darkMat = makePBRMat({ key: `ipole_d_${key}`, color: "#25272b", roughness: 0.65, metalness: 0.4 });
+  const lampBulbMat = new THREE.MeshBasicMaterial({ color: "#ffe19e" });
+
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.135, height, 12), concMat);
+  pole.position.y = height / 2;
+  pole.castShadow = pole.receiveShadow = true;
+  group.add(pole);
+
+  // Double wooden/metal crossarms + ceramic insulators
+  for (const cy of [height - 0.55, height - 1.05]) {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.075, 0.075), darkMat);
+    arm.position.y = cy;
+    arm.castShadow = true;
+    group.add(arm);
+    for (const ix of [-0.46, -0.18, 0.18, 0.46]) {
+      const ins = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.035, 0.08, 8), concMat);
+      ins.position.set(ix, cy + 0.06, 0);
+      group.add(ins);
+    }
+  }
+
+  // Iconic Indonesian black coiled fiber-optic loops strapped mid-pole
+  if (withCoils) {
+    for (let i = 0; i < 3; i++) {
+      const coil = new THREE.Mesh(new THREE.TorusGeometry(0.24 + i * 0.025, 0.014, 6, 18), darkMat);
+      coil.position.set(0.11, height * 0.56 + i * 0.24, 0.05);
+      coil.rotation.y = 0.25 * (i - 1);
+      coil.castShadow = true;
+      group.add(coil);
+    }
+  }
+
+  let pl: THREE.PointLight | null = null;
+  if (withStreetLamp) {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, height - 1.45, 0),
+      new THREE.Vector3(0.45, height - 1.05, 0),
+      new THREE.Vector3(1.18, height - 1.12, 0),
+    ]);
+    const armPipe = new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.026, 8, false), darkMat);
+    armPipe.castShadow = true;
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.09, 0.20), darkMat);
+    head.position.set(1.24, height - 1.14, 0);
+    const bulb = new THREE.Mesh(new THREE.PlaneGeometry(0.30, 0.14), lampBulbMat);
+    bulb.rotation.x = Math.PI / 2;
+    bulb.position.set(1.24, height - 1.19, 0);
+    bulb.layers.set(NOINK);
+    pl = new THREE.PointLight("#ffd68c", 0, 14, 1.4);
+    pl.position.set(1.24, height - 1.35, 0);
+    group.add(armPipe, head, bulb, pl);
+  }
+
+  const setLampOn = (on: boolean) => {
+    lampBulbMat.color.set(on ? "#ffe4a3" : "#787a7e");
+    if (pl) pl.intensity = on ? 4.4 : 0;
+  };
+  return { group, setLampOn };
+}
+
+export interface ModularBuildingOpts {
+  key: string;
+  kind: BuildingKind;
+  assets: LoadedAssets;
+  seed: number;
+  wallCol?: string;
+  accentCol?: string;
+  roofCol?: string;
+  houseNumber?: string;
+  posterLines?: string[];
+  yearPlaque?: string;
+  withNightLamp?: boolean;
+}
+
+/**
+ * Generates one of 6 distinct Indonesian building archetypes with seeded proportions,
+ * real Poly Haven PBR maps (weathered plaster, mossy brick, planks, corrugated iron, checker tiles),
+ * house numbers, concrete ventilation rosters, PLN boxes, wall posters & porches.
+ */
+export function createModularBuilding(opts: ModularBuildingOpts): THREE.Group {
+  const {
+    key,
+    kind,
+    assets,
+    seed,
+    wallCol = "#d4cbb8",
+    accentCol = "#325849",
+    roofCol = "#a85c40",
+    houseNumber,
+    posterLines,
+    yearPlaque,
+    withNightLamp = false,
+  } = opts;
+
+  const g = new THREE.Group();
+  const r = (k: number) => srnd(seed, k);
+
+  const w = kind === "corner_kiosk" ? 3.2 + r(1) * 0.8 : kind === "house_2f_kontrakan" ? 5.6 + r(1) * 1.4 : 4.5 + r(1) * 1.7;
+  const h = kind === "house_2f_kontrakan" ? 6.1 + r(2) * 0.6 : kind === "corner_kiosk" ? 2.9 + r(2) * 0.4 : 3.55 + r(2) * 0.75;
+  const d = kind === "corner_kiosk" ? 3.2 : 4.2 + r(3) * 1.1;
+
+  const useBrick = kind === "house_limasan" || r(4) > 0.72;
+  const useWoodWall = kind === "house_stilt_wood";
+  const wallTri = useWoodWall
+    ? assets.pbr.brown_planks_05
+    : useBrick
+      ? assets.pbr.brick_moss_001 ?? assets.pbr.brick_4
+      : r(5) > 0.55
+        ? assets.pbr.blue_plaster_weathered ?? assets.pbr.clay_plaster
+        : assets.pbr.clay_plaster;
+
+  const wallMat = makePBRMat({
+    key: `mb_wl_${key}`,
+    color: useWoodWall ? "#c8ab88" : wallCol,
+    triplet: wallTri ? repPBR(wallTri, Math.max(1.5, w * 0.38), Math.max(1.2, h * 0.35)) : null,
+    roughness: 0.91,
+    normalScale: 1.2,
+    worldDirt: { bottomY: 0, topY: 1.25, color: "#3b442d", strength: 0.52, variation: 0.36 },
+  });
+
+  const woodMat = makePBRMat({
+    key: `mb_wd_${key}`,
+    color: "#6b4a2f",
+    triplet: assets.pbr.brown_planks_05 ? repPBR(assets.pbr.brown_planks_05, 1.2, 1.2) : canvasToPBRMaps(`mb_wp_${key}`, rep(planksHD(), 1, 1)),
+    roughness: 0.82,
+  });
+  const metalMat = makePBRMat({ key: `mb_mt_${key}`, color: "#2d3238", roughness: 0.52, metalness: 0.58 });
+  const corrMat = makePBRMat({
+    key: `mb_cr_${key}`,
+    color: kind === "house_stilt_wood" ? accentCol : "#8d959d",
+    triplet: assets.pbr.corrugated_iron ? repPBR(assets.pbr.corrugated_iron, 2.2, 1.4) : null,
+    roughness: 0.58,
+    metalness: 0.42,
+  });
+  const tileRoofMat = assets.pbr.clay_roof_tiles_02
+    ? makePBRMat({ key: `mb_rf_${key}`, color: roofCol, triplet: repPBR(assets.pbr.clay_roof_tiles_02, Math.max(3, Math.round(w * 0.85)), 3), roughness: 0.84, normalScale: 1.4 })
+    : makePBRMat({ key: `mb_rfp_${key}`, color: "#cfc5b8", triplet: canvasToPBRMaps(`mb_rft_${key}`, rep(roof(roofCol), 4, 3)), roughness: 0.84 });
+  const darkRecess = makePBRMat({ key: `mb_rc_${key}`, color: "#1d2229", roughness: 0.35, metalness: 0.15 });
+  const glassWin = new THREE.MeshStandardMaterial({ color: "#3d556b", roughness: 0.12, metalness: 0.25, envMapIntensity: 1.25 });
+  const checkerMat = makePBRMat({
+    key: `mb_ck_${key}`,
+    color: "#e2ddd0",
+    triplet: assets.pbr.checkered_pavement_tiles ? repPBR(assets.pbr.checkered_pavement_tiles, Math.max(2, w * 0.5), 1) : null,
+    roughness: 0.62,
+    worldDirt: { bottomY: 0, topY: 0.55, color: "#3e482e", strength: 0.44 },
+  });
+
+  // Elevated stilt base for coastal stilt houses, else mossy concrete plinth
+  const baseY = kind === "house_stilt_wood" ? 0.92 : 0.0;
+  if (kind === "house_stilt_wood") {
+    for (const px of [-w * 0.44, 0, w * 0.44]) {
+      for (const pz of [-d + 0.3, -d * 0.5, -0.25]) {
+        const stilt = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, baseY + 0.1, 8), woodMat);
+        stilt.position.set(px, baseY / 2, pz);
+        stilt.castShadow = true;
+        g.add(stilt);
+      }
+    }
+    const deck = new THREE.Mesh(boxGeo(V(-w / 2 - 0.1, baseY - 0.12, -d - 0.1), V(w / 2 + 0.1, baseY, 1.05), 0, true), woodMat);
+    deck.castShadow = deck.receiveShadow = true;
+    g.add(deck);
+    // Wooden entry steps
+    for (let s = 0; s < 3; s++) {
+      const step = new THREE.Mesh(boxGeo(V(-0.55, s * 0.28, 1.05 + (2 - s) * 0.24), V(0.55, (s + 1) * 0.28, 1.30 + (2 - s) * 0.24), 0, true), woodMat);
+      step.castShadow = step.receiveShadow = true;
+      g.add(step);
+    }
+  } else {
+    const plinth = new THREE.Mesh(
+      boxGeo(V(-w / 2 - 0.04, 0, -d - 0.04), V(w / 2 + 0.04, 0.34, 0.06), 0, true),
+      makePBRMat({ key: `mb_pl_${key}`, color: "#807e76", triplet: assets.pbr.concrete_moss ? repPBR(assets.pbr.concrete_moss, 2, 0.6) : null, roughness: 0.92 }),
+    );
+    plinth.castShadow = plinth.receiveShadow = true;
+    g.add(plinth);
+  }
+
+  // Main building volume
+  const body = new THREE.Mesh(boxGeo(V(-w / 2, baseY, -d), V(w / 2, baseY + h, 0), 0, true), wallMat);
+  body.castShadow = body.receiveShadow = true;
+  g.add(body);
+
+  // Subtle front plaster detail overlay (non-uniform weathered texture)
+  const facAlb = facadeHD(`mb_f_${key}`, w, h, { wall: wallCol, shutter: accentCol, door: false, timber: kind === "house_limasan", brick: useBrick });
+  const frontSkin = new THREE.Mesh(
+    quad(V(-w / 2, baseY, 0.012), V(w / 2, baseY, 0.012), V(w / 2, baseY + h, 0.012), V(-w / 2, baseY + h, 0.012)),
+    makePBRMat({ key: `mb_fs_${key}`, color: "#ece4d6", triplet: canvasToPBRMaps(`mb_fm_${key}`, facAlb, { bumpStrength: 1.8 }), roughness: 0.89, worldDirt: { bottomY: baseY, topY: baseY + 1.1, strength: 0.45 } }),
+  );
+  frontSkin.receiveShadow = true;
+  g.add(frontSkin);
+
+  // Lower ceramic tile dado band (`keramik catur bawah tembok` like ref_01/04/09!)
+  if (kind === "house_1f_classic" || kind === "house_2f_kontrakan") {
+    const dado = new THREE.Mesh(boxGeo(V(-w / 2 - 0.01, baseY + 0.28, 0.0), V(w / 2 + 0.01, baseY + 0.96, 0.032), 0, true), checkerMat);
+    dado.receiveShadow = true;
+    g.add(dado);
+  }
+
+  // Recessed Wooden Door + Concrete Ventilation Roster above Door + House Number Plate
+  const doorSide = r(6) > 0.5 ? -1 : 1;
+  const doorX = kind === "house_2f_kontrakan" ? -w * 0.25 : doorSide * w * 0.24;
+  const addDoorUnit = (dx: number, numLabel?: string) => {
+    const rec = new THREE.Mesh(boxGeo(V(dx - 0.48, baseY + 0.05, 0.012), V(dx + 0.48, baseY + 2.08, 0.06), 0, true), darkRecess);
+    const panel = new THREE.Mesh(boxGeo(V(dx - 0.43, baseY + 0.07, 0.03), V(dx + 0.43, baseY + 2.02, 0.08), 0, true), woodMat);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 6), makePBRMat({ key: `mb_kn_${key}_${dx}`, color: "#c9a44c", roughness: 0.3, metalness: 0.78 }));
+    knob.position.set(dx + 0.32, baseY + 1.02, 0.10);
+    // Iconic Indonesian concrete ventilation holes (`roster atas pintu`)
+    const roster = new THREE.Mesh(boxGeo(V(dx - 0.46, baseY + 2.12, 0.014), V(dx + 0.46, baseY + 2.38, 0.055), 0, true), darkRecess);
+    for (let rx = -0.34; rx <= 0.35; rx += 0.17) {
+      const rib = new THREE.Mesh(boxGeo(V(dx + rx - 0.025, baseY + 2.12, 0.02), V(dx + rx + 0.025, baseY + 2.38, 0.075), 0, true), wallMat);
+      g.add(rib);
+    }
+    panel.castShadow = panel.receiveShadow = true;
+    g.add(rec, panel, knob, roster);
+
+    if (numLabel) {
+      const nTex = signBoardTex(`mb_num_${key}_${numLabel}`, [numLabel], { w: 160, h: 80, bg: "#1c4a82", textCol: "#f5f2ea", fontSize: 40, weathered: false });
+      const nPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.13), new THREE.MeshStandardMaterial({ map: nTex, roughness: 0.65 }));
+      nPlate.position.set(dx + 0.58, baseY + 2.06, 0.042);
+      nPlate.layers.set(NOINK);
+      g.add(nPlate);
+    }
+  };
+  addDoorUnit(doorX, houseNumber);
+  if (kind === "house_2f_kontrakan") {
+    addDoorUnit(w * 0.24, houseNumber ? `${parseInt(houseNumber.replace(/\D/g, "") || "10", 10) + 2}` : "10");
+  }
+
+  // Recessed Barred Windows (ground floor + 2nd floor for kontrakan!)
+  const addWindow = (wx: number, wy: number, ww: number, wh: number) => {
+    const gl = new THREE.Mesh(boxGeo(V(wx - ww / 2, wy - wh / 2, 0.015), V(wx + ww / 2, wy + wh / 2, 0.055), 0, true), glassWin);
+    const top = new THREE.Mesh(boxGeo(V(wx - ww / 2 - 0.07, wy + wh / 2, 0.01), V(wx + ww / 2 + 0.07, wy + wh / 2 + 0.08, 0.14), 0, true), woodMat);
+    const bot = new THREE.Mesh(boxGeo(V(wx - ww / 2 - 0.08, wy - wh / 2 - 0.07, 0.01), V(wx + ww / 2 + 0.08, wy - wh / 2, 0.17), 0, true), woodMat);
+    g.add(gl, top, bot);
+    const bars = Math.max(3, Math.round(ww / 0.22));
+    for (let b = 0; b <= bars; b++) {
+      const bx = wx - ww / 2 + 0.06 + (b / bars) * (ww - 0.12);
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, wh - 0.04, 6), metalMat);
+      bar.position.set(bx, wy, 0.08);
+      g.add(bar);
+    }
+  };
+
+  if (kind === "warung_shophouse" || kind === "corner_kiosk") {
+    // Open counter window + corrugated awning + shop signboard
+    const cx = -doorSide * w * 0.16;
+    const counter = new THREE.Mesh(boxGeo(V(cx - 0.95, baseY + 0.85, 0.0), V(cx + 0.95, baseY + 0.96, 0.45), 0, true), woodMat);
+    const opening = new THREE.Mesh(boxGeo(V(cx - 0.92, baseY + 0.96, 0.015), V(cx + 0.92, baseY + 2.15, 0.06), 0, true), darkRecess);
+    const sTex = signBoardTex(`mb_shop_${key}`, posterLines ?? ["WARUNG SERBA ADA", "KOPI • ES • GORENGAN"], {
+      w: 512, h: 160, bg: "#d2c6ad", accentBg: accentCol, accentCol: "#f5eedc", textCol: "#231c17", weathered: true,
+    });
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w * 0.72, 2.5), 0.62), new THREE.MeshStandardMaterial({ map: sTex, roughness: 0.88 }));
+    sign.position.set(0, baseY + h - 0.55, 0.055);
+    sign.layers.set(NOINK);
+    counter.castShadow = counter.receiveShadow = true;
+    g.add(counter, opening, sign);
+  } else if (kind === "house_2f_kontrakan") {
+    addWindow(0, baseY + 1.55, 1.05, 1.15);
+    addWindow(-w * 0.24, baseY + 4.35, 1.28, 1.32);
+    addWindow(w * 0.24, baseY + 4.35, 1.28, 1.32);
+    // 2nd floor recessed molding ledge
+    const ledge = new THREE.Mesh(boxGeo(V(-w / 2 - 0.08, baseY + 3.12, -0.02), V(w / 2 + 0.08, baseY + 3.28, 0.34), 0, true), wallMat);
+    ledge.castShadow = ledge.receiveShadow = true;
+    g.add(ledge);
+  } else {
+    addWindow(-doorSide * w * 0.20, baseY + 1.58, 1.26, 1.14);
+  }
+
+  // Distinct Roof Silhouettes per Building Kind!
+  const yTop = baseY + h;
+  if (kind === "house_limasan") {
+    // Stepped Javanese Limasan two-tier clay hip roof
+    const lowerHip = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.82, 1.15, 4), tileRoofMat);
+    lowerHip.rotation.y = Math.PI / 4;
+    lowerHip.scale.set(w / Math.max(w, d) * 1.16, 1, d / Math.max(w, d) * 1.16);
+    lowerHip.position.set(0, yTop + 0.54, -d / 2);
+    const upperHip = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.52, 0.95, 4), tileRoofMat);
+    upperHip.rotation.y = Math.PI / 4;
+    upperHip.scale.set(w / Math.max(w, d) * 1.1, 1, d / Math.max(w, d) * 1.0);
+    upperHip.position.set(0, yTop + 1.35, -d / 2);
+    lowerHip.castShadow = upperHip.castShadow = true;
+    g.add(lowerHip, upperHip);
+  } else if (kind === "house_stilt_wood" || kind === "corner_kiosk" || kind === "house_2f_kontrakan") {
+    // Sloped corrugated zinc/iron roof with deep timber eaves
+    const mono = new THREE.Mesh(boxGeo(V(-w / 2 - 0.42, 0, -d - 0.45), V(w / 2 + 0.42, 0.14, 0.62), 0, true), corrMat);
+    mono.position.set(0, yTop + 0.26, 0);
+    mono.rotation.x = 0.14;
+    mono.castShadow = mono.receiveShadow = true;
+    g.add(mono);
+  } else {
+    // Classic 1980s Indonesian Front-Facing Gable Roof with Year Plaque & Roster Vent (`1987` like ref_09!)
+    const ridgeH = 1.48;
+    const over = 0.46;
+    const gShape = new THREE.Shape();
+    gShape.moveTo(-w / 2 - 0.04, 0);
+    gShape.lineTo(w / 2 + 0.04, 0);
+    gShape.lineTo(0, ridgeH);
+    gShape.closePath();
+    const gableWall = new THREE.Mesh(new THREE.ExtrudeGeometry(gShape, { depth: d, bevelEnabled: false }), wallMat);
+    gableWall.position.set(0, yTop - 0.02, -d);
+    gableWall.castShadow = gableWall.receiveShadow = true;
+    g.add(gableWall);
+
+    // Left & Right pitched tiled roof slabs meeting at ridge
+    const slopeLen = Math.hypot(w / 2 + over, ridgeH);
+    const slopeAng = Math.atan2(ridgeH, w / 2 + over);
+    for (const side of [-1, 1]) {
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(slopeLen + 0.12, 0.12, d + over * 2), tileRoofMat);
+      slab.position.set(side * (w / 4 + over / 2), yTop + ridgeH * 0.48, -d / 2);
+      slab.rotation.z = -side * slopeAng;
+      slab.castShadow = slab.receiveShadow = true;
+      g.add(slab);
+    }
+    // White-cream fascia bargeboard + iconic ventilation strip + year plaque ("1987")
+    const ventBar = new THREE.Mesh(boxGeo(V(-w * 0.28, yTop + 0.32, 0.01), V(w * 0.28, yTop + 0.56, 0.06), 0, true), darkRecess);
+    g.add(ventBar);
+    if (yearPlaque) {
+      const yTex = signBoardTex(`mb_yr_${key}`, [yearPlaque], { w: 180, h: 64, bg: "#d9d0bd", textCol: "#2b2520", fontSize: 38, weathered: true });
+      const yMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.20), new THREE.MeshStandardMaterial({ map: yTex, roughness: 0.9 }));
+      yMesh.position.set(0, yTop + 0.88, 0.025);
+      yMesh.layers.set(NOINK);
+      g.add(yMesh);
+    }
+  }
+
+  // Veranda Canopy + Optional Diamond Ceramic Tile Fence (clear of doorway!)
+  const hasAwning = kind !== "house_2f_kontrakan" || r(7) > 0.35;
+  if (hasAwning) {
+    const aw = new THREE.Mesh(boxGeo(V(-w / 2 - 0.12, baseY + 2.48, 0), V(w / 2 + 0.12, baseY + 2.57, 1.18), 0, true), corrMat);
+    aw.rotation.x = 0.14;
+    aw.castShadow = aw.receiveShadow = true;
+    g.add(aw);
+    for (const px of [-w / 2 + 0.22, w / 2 - 0.22]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.062, 2.38, 8), woodMat);
+      post.position.set(px, baseY + 1.19, 1.06);
+      post.castShadow = true;
+      g.add(post);
+    }
+  }
+
+  if (kind === "house_1f_classic" && r(8) > 0.28) {
+    const tileAlb = rep(tileWallHD(`mb_tf_${key}`, { line: accentCol, cols: 6, rows: 6 }), Math.max(2, Math.round(w / 1.3)), 1);
+    const fenceMat = makePBRMat({
+      key: `mb_tfm_${key}`,
+      color: "#ebe3d3",
+      triplet: canvasToPBRMaps(`mb_tfp_${key}`, tileAlb, { bumpStrength: 2.6, minRough: 0.35, maxRough: 0.85 }),
+      roughness: 0.72,
+      worldDirt: { bottomY: 0, topY: 0.55, color: "#3d4a2c", strength: 0.58 },
+    });
+    const fx0 = doorSide < 0 ? Math.max(-0.2, doorX + 0.78) : -w / 2;
+    const fx1 = doorSide < 0 ? w / 2 : Math.min(0.2, doorX - 0.78);
+    if (fx1 > fx0 + 0.4) {
+      const fence = new THREE.Mesh(boxGeo(V(fx0, baseY, 1.16), V(fx1, baseY + 0.94, 1.36), 0, true), fenceMat);
+      fence.castShadow = fence.receiveShadow = true;
+      g.add(fence);
+    }
+  }
+
+  // Wall Poster (`JADWAL RONDA` / `KETUA RT`) + Optional Hanging Birdcage + Porch Bulb
+  if (posterLines && kind !== "warung_shophouse" && kind !== "corner_kiosk") {
+    const pTex = signBoardTex(`mb_pst_${key}`, posterLines, { w: 256, h: 320, bg: "#dbd4c4", textCol: "#231e19", fontSize: 38, weathered: true });
+    const poster = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.54), new THREE.MeshStandardMaterial({ map: pTex, roughness: 0.92 }));
+    poster.position.set(doorX + (doorSide < 0 ? 0.92 : -0.92), baseY + 1.56, 0.032);
+    poster.layers.set(NOINK);
+    g.add(poster);
+  }
+  if (r(9) > 0.55 && hasAwning) {
+    const cage = createDetailedBirdcage(key);
+    cage.position.set(-doorSide * w * 0.24, baseY + 1.88, 0.86);
+    g.add(cage);
+  }
+  if (withNightLamp) {
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.068, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffd891").multiplyScalar(1.6) }));
+    bulb.position.set(doorX, baseY + 2.34, 0.55);
+    bulb.layers.set(NOINK);
+    g.add(bulb);
+  }
+
+  g.userData.buildingWidth = w;
+  g.userData.buildingHeight = baseY + h;
+  return g;
+}
+
+export interface VillageStreetOpts {
+  key: string;
+  archetype: VillageArchetype;
+  assets: LoadedAssets;
+  seed?: number;
+  lengthM?: number;
+  alleyWidthM?: number;
+  withDrainGutter?: boolean;
+  nightLampsOn?: boolean;
+}
+
+const ARCHETYPE_PALETTES: Record<
+  VillageArchetype,
+  { walls: string[]; accents: string[]; roofs: string[]; kinds: BuildingKind[]; roadPbr: string; roadCol: string }
+> = {
+  gang_padat_kota: {
+    walls: ["#cdc6b6", "#c4ccb8", "#d6ccb8", "#bec8cc", "#cfc4b2"],
+    accents: ["#2e5946", "#3a566b", "#5c4a38", "#355c54"],
+    roofs: ["#9e553b", "#8a4b36", "#7a533e"],
+    kinds: ["house_1f_classic", "house_2f_kontrakan", "warung_shophouse", "house_1f_classic", "house_2f_kontrakan"],
+    roadPbr: "concrete_floor_damaged_01",
+    roadCol: "#a29c90",
+  },
+  kampung_jawa_tradisional: {
+    walls: ["#d4c4a8", "#cbb89c", "#d9cdb6", "#c7b299"],
+    accents: ["#5e432c", "#2e5242", "#6e4c30"],
+    roofs: ["#a85a3a", "#944d34", "#b26342"],
+    kinds: ["house_limasan", "house_1f_classic", "warung_shophouse", "house_limasan", "corner_kiosk"],
+    roadPbr: "asphalt_02",
+    roadCol: "#7b7870",
+  },
+  perumahan_lama_80an: {
+    walls: ["#d8d2c4", "#cad4c8", "#dcd2bc", "#c8cfd4"],
+    accents: ["#2f6148", "#3b5870", "#735438"],
+    roofs: ["#a85c3e", "#8f4e38", "#9c563c"],
+    kinds: ["house_1f_classic", "house_1f_classic", "house_2f_kontrakan", "corner_kiosk"],
+    roadPbr: "concrete_floor_damaged_01",
+    roadCol: "#9c988e",
+  },
+  kampung_pesisir_panggung: {
+    walls: ["#cbb394", "#a8c0c4", "#d6c5a8", "#b8c7b8"],
+    accents: ["#2e6678", "#2d6b58", "#8f4e38"],
+    roofs: ["#7a8791", "#8c5442", "#58707d"],
+    kinds: ["house_stilt_wood", "house_stilt_wood", "warung_shophouse", "corner_kiosk"],
+    roadPbr: "brown_planks_05",
+    roadCol: "#9e8668",
+  },
+  desa_lereng_gunung: {
+    walls: ["#d2cbbd", "#c6c4b6", "#d8cebc", "#c2cabf"],
+    accents: ["#2d4f40", "#4d453b", "#3a5461"],
+    roofs: ["#8f4d36", "#6b737a", "#9c593e"],
+    kinds: ["house_limasan", "house_stilt_wood", "house_1f_classic", "corner_kiosk"],
+    roadPbr: "concrete_moss",
+    roadCol: "#8d8d82",
+  },
+};
+
+/**
+ * High-level Non-Hardcoded Indonesian Streetscape Builder (v3.0).
+ * Assembles an intimate lived-in village alley (3.2-4.2m wide) with varied multi-type buildings,
+ * cracked PBR concrete/asphalt, mossy drainage gutter + footbridges, coiled utility poles + cables,
+ * water gallons, and automatic CC0 Poly Haven glTF micro-clutter (AC units, PLN boxes, trash cans,
+ * potted tropical plants, wooden chairs/tables, streetlamps).
+ */
+export function createVillageStreet(opts: VillageStreetOpts): {
+  group: THREE.Group;
+  setNightLamps: (on: boolean) => void;
+} {
+  const {
+    key,
+    archetype,
+    assets,
+    seed = 42,
+    lengthM = 48,
+    alleyWidthM = 3.6,
+    withDrainGutter = true,
+    nightLampsOn = false,
+  } = opts;
+
+  const group = new THREE.Group();
+  const pal = ARCHETYPE_PALETTES[archetype];
+  const r = (k: number) => srnd(seed, k);
+
+  // 1. Intimate Textured Street Pavement (cracked concrete / asphalt / timber pier)
+  const roadTri = assets.pbr[pal.roadPbr] ?? assets.pbr.asphalt_02 ?? assets.pbr.chipped_concrete;
+  const roadMat = makePBRMat({
+    key: `vs_rd_${key}`,
+    color: pal.roadCol,
+    triplet: roadTri ? repPBR(roadTri, Math.max(1.5, alleyWidthM * 0.45), Math.max(6, lengthM * 0.35)) : null,
+    roughness: 0.86,
+    normalScale: 1.25,
+    worldDirt: { bottomY: -0.05, topY: 0.25, color: "#3d442d", strength: 0.38, variation: 0.45 },
+  });
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(alleyWidthM + 1.8, lengthM), roadMat);
+  road.rotation.x = -Math.PI / 2;
+  road.position.y = 0.006;
+  road.receiveShadow = true;
+  group.add(road);
+
+  // 2. Integrated Mossy Concrete Drain Gutter + Small House Footbridges (just like Mancing di Got!)
+  if (withDrainGutter) {
+    const gutterX = alleyWidthM * 0.5 + 0.34;
+    const mossMat = makePBRMat({
+      key: `vs_ms_${key}`,
+      color: "#7f8273",
+      triplet: assets.pbr.concrete_moss ? repPBR(assets.pbr.concrete_moss, 1.5, lengthM * 0.4) : null,
+      roughness: 0.9,
+    });
+    const waterMat = new THREE.MeshStandardMaterial({
+      color: "#3b5234",
+      roughness: 0.12,
+      metalness: 0.15,
+      envMapIntensity: 1.3,
+    });
+    const curbL = new THREE.Mesh(boxGeo(V(gutterX - 0.34, 0, -lengthM / 2), V(gutterX - 0.22, 0.14, lengthM / 2), 0, true), mossMat);
+    const curbR = new THREE.Mesh(boxGeo(V(gutterX + 0.22, 0, -lengthM / 2), V(gutterX + 0.34, 0.14, lengthM / 2), 0, true), mossMat);
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(0.44, lengthM), waterMat);
+    water.rotation.x = -Math.PI / 2;
+    water.position.set(gutterX, 0.025, 0);
+    curbL.castShadow = curbL.receiveShadow = curbR.castShadow = curbR.receiveShadow = true;
+    group.add(curbL, curbR, water);
+
+    for (let bz = -lengthM * 0.42; bz <= lengthM * 0.42; bz += 6.2) {
+      const bridge = new THREE.Mesh(boxGeo(V(gutterX - 0.36, 0.08, bz - 0.72), V(gutterX + 0.38, 0.16, bz + 0.72), 0, true), mossMat);
+      bridge.castShadow = bridge.receiveShadow = true;
+      group.add(bridge);
+    }
+  }
+
+  // 3. Asymmetric Non-Repeating Left & Right Buildings
+  const wallFaceDist = alleyWidthM * 0.5 + (withDrainGutter ? 2.15 : 1.55);
+  let idx = 0;
+  for (const side of [-1, 1] as const) {
+    let curZ = -lengthM * 0.44;
+    while (curZ < lengthM * 0.42) {
+      idx++;
+      const bSeed = seed * 31 + idx * 17;
+      const kind = pal.kinds[(idx + Math.floor(r(idx * 3) * pal.kinds.length)) % pal.kinds.length];
+      const bldg = createModularBuilding({
+        key: `${key}_b${idx}`,
+        kind,
+        assets,
+        seed: bSeed,
+        wallCol: pal.walls[idx % pal.walls.length],
+        accentCol: pal.accents[idx % pal.accents.length],
+        roofCol: pal.roofs[idx % pal.roofs.length],
+        houseNumber: `No. ${String(idx * 2).padStart(2, "0")}`,
+        yearPlaque: kind === "house_1f_classic" ? String(1982 + (idx % 12)) : undefined,
+        posterLines: idx % 3 === 0 ? ["JADWAL RONDA", `RT 0${(idx % 6) + 1}`] : undefined,
+        withNightLamp: nightLampsOn,
+      });
+      const bw = (bldg.userData.buildingWidth as number) || 5.2;
+      const zCenter = curZ + bw * 0.5;
+      bldg.position.set(side * wallFaceDist, 0, zCenter);
+      bldg.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+      group.add(bldg);
+
+      // Lived-in Porch Clutter: Blue Water Gallons + Real CC0 Poly Haven glTF Plants / AC / Utility Box / Trash Can / Chairs!
+      const porchX = side * (wallFaceDist - 1.05);
+      if (srnd(bSeed, 11) > 0.35) {
+        const gal = createWaterGallon(`${key}_g${idx}`);
+        gal.position.set(porchX, 0, zCenter - bw * 0.25);
+        group.add(gal);
+      }
+      if (assets.glbs.anthurium_botany_01 && idx % 2 === 0) {
+        group.add(placeCC0Model(assets.glbs.anthurium_botany_01, { pos: [porchX, 0, zCenter + bw * 0.26], targetHeight: 0.68, rotY: srnd(bSeed, 12) * 6 }));
+      } else if (assets.glbs.fern_02) {
+        group.add(placeCC0Model(assets.glbs.fern_02, { pos: [porchX, 0, zCenter + bw * 0.24], targetHeight: 0.52, rotY: srnd(bSeed, 13) * 6 }));
+      }
+      if (assets.glbs.exterior_aircon_unit && kind === "house_2f_kontrakan") {
+        group.add(placeCC0Model(assets.glbs.exterior_aircon_unit, {
+          pos: [side * (wallFaceDist - 0.16), 2.9, zCenter - 0.6],
+          rotY: side < 0 ? Math.PI / 2 : -Math.PI / 2,
+          targetHeight: 0.62,
+          snapToFloor: false,
+        }));
+      }
+      if (assets.glbs.utility_box_01 && idx % 3 === 1) {
+        group.add(placeCC0Model(assets.glbs.utility_box_01, {
+          pos: [side * (wallFaceDist - 0.14), 1.48, zCenter + 0.9],
+          rotY: side < 0 ? Math.PI / 2 : -Math.PI / 2,
+          targetHeight: 0.42,
+          snapToFloor: false,
+        }));
+      }
+      if (assets.glbs.metal_trash_can && idx % 4 === 2) {
+        group.add(placeCC0Model(assets.glbs.metal_trash_can, { pos: [side * (alleyWidthM * 0.5 + 0.05), 0, zCenter - bw * 0.35], targetHeight: 0.72, rotY: idx }));
+      }
+      if (assets.glbs.wooden_chair_01 && kind === "warung_shophouse") {
+        group.add(placeCC0Model(assets.glbs.wooden_chair_01, { pos: [porchX, 0, zCenter], targetHeight: 0.86, rotY: side < 0 ? 1.2 : -1.2 }));
+      }
+
+      curZ += bw + 0.45 + srnd(bSeed, 14) * 0.9;
+    }
+  }
+
+  // 4. Coiled Utility Poles + Multi-Strand Overhead Alley Cables + Street Manholes
+  const poles: Array<{ setLampOn: (on: boolean) => void }> = [];
+  const poleX = -(alleyWidthM * 0.5 + 0.42);
+  const poleZs: number[] = [];
+  for (let pz = -lengthM * 0.4; pz <= lengthM * 0.4; pz += 14.0) {
+    poleZs.push(pz);
+    const p = createIndonesianUtilityPole({
+      key: `${key}_p_${Math.round(pz)}`,
+      assets,
+      height: 6.4,
+      withStreetLamp: true,
+      withCoils: true,
+    });
+    p.group.position.set(poleX, 0, pz);
+    p.setLampOn(nightLampsOn);
+    group.add(p.group);
+    poles.push(p);
+  }
+  for (let i = 0; i < poleZs.length - 1; i++) {
+    addUtilityCableBundle(group, [poleX, 5.85, poleZs[i]], [poleX, 5.85, poleZs[i + 1]], { strands: 4, sag: 0.52 });
+    addUtilityCableBundle(group, [poleX, 5.35, poleZs[i]], [poleX + alleyWidthM + 1.4, 3.6, (poleZs[i] + poleZs[i + 1]) * 0.5], { strands: 2, sag: 0.35 });
+  }
+  if (assets.glbs.water_manhole_cover) {
+    group.add(placeCC0Model(assets.glbs.water_manhole_cover, { pos: [0.35, 0.012, 2.2], targetHeight: 0.04 }));
+  }
+
+  const setNightLamps = (on: boolean) => {
+    poles.forEach((p) => p.setLampOn(on));
+  };
+  return { group, setNightLamps };
+}

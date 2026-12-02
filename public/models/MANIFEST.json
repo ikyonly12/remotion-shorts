@@ -1,0 +1,116 @@
+{
+  "schema_version": "3.0.0",
+  "license": "CC0-1.0 (Poly Haven Public API)",
+  "models": {
+    "street_lamp_01": {
+      "path": "models/polyhaven/street_lamp_01/street_lamp_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 2166163
+    },
+    "exterior_aircon_unit": {
+      "path": "models/polyhaven/exterior_aircon_unit/exterior_aircon_unit_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 7667928
+    },
+    "utility_box_01": {
+      "path": "models/polyhaven/utility_box_01/utility_box_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 1977061
+    },
+    "metal_trash_can": {
+      "path": "models/polyhaven/metal_trash_can/metal_trash_can_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 4994983
+    },
+    "old_tyre": {
+      "path": "models/polyhaven/old_tyre/old_tyre_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 2237203
+    },
+    "Barrel_01": {
+      "path": "models/polyhaven/Barrel_01/Barrel_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 692947
+    },
+    "WoodenChair_01": {
+      "path": "models/polyhaven/WoodenChair_01/WoodenChair_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 1079531
+    },
+    "WoodenTable_01": {
+      "path": "models/polyhaven/WoodenTable_01/WoodenTable_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 554348
+    },
+    "caged_hanging_light": {
+      "path": "models/polyhaven/caged_hanging_light/caged_hanging_light_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 3066504
+    },
+    "water_manhole_cover": {
+      "path": "models/polyhaven/water_manhole_cover/water_manhole_cover_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 2333492
+    },
+    "anthurium_botany_01": {
+      "path": "models/polyhaven/anthurium_botany_01/anthurium_botany_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 3240341
+    },
+    "fern_02": {
+      "path": "models/polyhaven/fern_02/fern_02_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 1146361
+    },
+    "calathea_orbifolia_01": {
+      "path": "models/polyhaven/calathea_orbifolia_01/calathea_orbifolia_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 1876209
+    },
+    "Lantern_01": {
+      "path": "models/polyhaven/Lantern_01/Lantern_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 1420416
+    }
+  },
+  "pbr": [
+    "concrete_floor_damaged_01",
+    "concrete_moss",
+    "brick_moss_001",
+    "brown_planks_05",
+    "checkered_pavement_tiles",
+    "corrugated_iron"
+  ],
+  "hdris": [
+    "kiara_3_morning_1k.hdr",
+    "farmland_overcast_1k.hdr"
+  ]
+}

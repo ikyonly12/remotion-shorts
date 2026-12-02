@@ -1,0 +1,17 @@
+# Learning by Experience — Automatic Skill Evolution Log
+
+All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-render audits + human-in-the-loop critiques) are logged transparently below.
+
+## [2026-12-02] v3.0.0 — Initial Seed from Episodes #1 & #2 + Human Forensic Audit
+- **Episodes Indexed**:
+  - `kampung-bentar-doang` (`d5a12bd`): Composite `41.2/100` (Edge-TTS, LRA `1.8`, `dark<28=24.8%`, `dof=1.12`, walk-in-place, no vehicle rig).
+  - `kampung-nyiram-aspal-subuh` (`86f443f`): Composite `61.8/100` (**+20.6 pts**, ElevenLabs 5 voices, `LRA=3.9`, `low_mud=18.9%`, `dark<28=3.3%`, `SNR=15.3dB`, lip-sync + locomotion) — **promoted to Champion Benchmark (`61.8`)**.
+- **7 Human Critiques Auto-Converted into Hard Lessons (`L001..L008`)**:
+  1. `L001_VOICE_ARCHETYPE_FIT` (`w=1.00`): Banned calm/audiobook voices on angry/gossip/elderly roles; mandated Voice Archetype Casting Matrix with character voices (`Mama Mini`, `Arirang`, `Tigor`, `Alul`, `Dk Tirta`, `Ryan`, `Arsal`).
+  2. `L002_ZERO_TEMPORAL_GRAIN_SIZE_CAP` (`w=1.00`): Disabled temporal per-frame `GrainEffect` burning ~11 Mbps; enforced `<= 55 MB` & `<= 7.0 Mbps` on 60–70s 1080p renders.
+  3. `L003_NO_RAW_BOX_HERO_VEHICLES` (`w=1.00`): Banned raw `BoxGeometry` vehicles; mandated CC0 GLB/glTF downloads (`public/models/`) or sculpted `ExtrudeGeometry`/`LatheGeometry`/`TubeGeometry` + real PBR maps.
+  4. `L004_NON_REPETITIVE_VILLAGE_ARCHETYPE` (`w=1.00`): Banned identical hardcoded houses; enforced 5 rotating village archetypes + 6 distinct modular building types.
+  5. `L005_CHARACTER_ACTING_ZERO_STASIS` (`w=0.95`): Added 10 acting poses + continuous idle breathing + enabled real 2D->3D directional `castShadow`.
+  6. `L006_DYNAMIC_CAMERA_GRAMMAR_AND_CUTAWAY` (`w=0.95`): Enforced 16–24 shots across >= 4 angle families + mandatory 1+ creative cutaway/B-roll surprise shot.
+  7. `L007_LIVED_IN_WORLD_AND_AMBIENT_LIFE` (`w=0.90`): Enforced intimate 3.2–4.2m alley scale, CC0 micro-clutter, foreground framing, and ambient moving life.
+- **Next Episode Creative Mandate (Auto-Selected)**: Avoid night-only kampung (`night_rain`/`night_clear` used twice!); prioritize `golden_afternoon` or `morning_mist` + unused regional archetype (`gang_padat_kota` or `kampung_jawa_tradisional`) + `creative_world_cutaway` + `foreground_vehicle_or_fence_frame` + `ambient_animal_cameo`.

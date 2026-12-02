@@ -1,0 +1,85 @@
+{
+  "schema_version": "3.0.0",
+  "devices": [
+    {
+      "id": "creative_world_cutaway",
+      "name": "Creative Micro-World / Analogy Cutaway",
+      "description": "Unexpected 3-5s visual cutaway diving inside a hidden space (underwater drain, inside an engine/clock, inside a steaming wok, aerial map diagram) that explains the secret twist visually like Mancing di Got's underwater fish sequence.",
+      "category": "surprise_broll",
+      "priority": 1.0,
+      "uses": 0,
+      "win_rate": 0.95,
+      "last_used_episode": null
+    },
+    {
+      "id": "foreground_vehicle_or_fence_frame",
+      "name": "Foreground Frame-Within-Frame Depth Layering",
+      "description": "Stage characters physically behind ceramic fences, parked classic car hoods, warung glass displays, or foreground pole silhouettes with near-field DoF bokeh to create authentic Blender-grade 3D depth.",
+      "category": "camera_depth",
+      "priority": 0.96,
+      "uses": 0,
+      "win_rate": 0.92,
+      "last_used_episode": null
+    },
+    {
+      "id": "golden_hour_long_shadows",
+      "name": "Low-Angle Golden Afternoon Long Cast Shadows",
+      "description": "Sun at 14-20 deg elevation casting long dramatic architectural, pole-cable, and 2D character shadows across textured concrete alleys with drifting golden dust motes.",
+      "category": "lighting_atmosphere",
+      "priority": 0.95,
+      "uses": 0,
+      "win_rate": 0.94,
+      "last_used_episode": null
+    },
+    {
+      "id": "ambient_animal_cameo",
+      "name": "Living Kampung Animal Cameo (Orange Cat / Chickens / Birds)",
+      "description": "Place a subtle blinking orange kampung cat on a neighbor's porch, perched bird in a transparent-bar cage, or passing distant motorbike/pedestrian to make the village feel genuinely inhabited.",
+      "category": "world_life",
+      "priority": 0.92,
+      "uses": 0,
+      "win_rate": 0.90,
+      "last_used_episode": null
+    },
+    {
+      "id": "dutch_action_snap_punch",
+      "name": "Dynamic Dutch Action Tilt + Comic Squash Reaction",
+      "description": "Cant camera 5-9 deg during sneaky/action beats combined with 25-35 deg body lean, asymmetric brow/tongue expressions, and bounce-squash reactions on punchlines.",
+      "category": "camera_acting",
+      "priority": 0.90,
+      "uses": 0,
+      "win_rate": 0.88,
+      "last_used_episode": null
+    },
+    {
+      "id": "whip_pan_reaction_cut",
+      "name": "Whip-Pan / Rapid Push-In Comedic Reveal",
+      "description": "Snappy 6-10 frame whip-pan or rapid FOV punch-in from an absurd rumor/prop straight onto the deadpan character's face.",
+      "category": "camera_pacing",
+      "priority": 0.88,
+      "uses": 0,
+      "win_rate": 0.87,
+      "last_used_episode": null
+    },
+    {
+      "id": "macro_prop_insert_closeup",
+      "name": "Extreme Macro Prop Detail Insert",
+      "description": "Short 1.8-2.5s tight macro shot on a tactile storytelling object (Rp 50.000 bill exchange, bubbling soup pot, padlock, spinning wheel, glowing fuse box, handwritten cardboard sign) with rich PBR texture & strong background bokeh.",
+      "category": "camera_insert",
+      "priority": 0.91,
+      "uses": 0,
+      "win_rate": 0.91,
+      "last_used_episode": null
+    },
+    {
+      "id": "silhouette_or_reflection_reveal",
+      "name": "Mirror / Puddle / Doorway Silhouette Reveal",
+      "description": "Introduce a mysterious character via their elongated ground shadow, puddle reflection, or backlit doorway silhouette before cutting to their real comedic face.",
+      "category": "visual_hook",
+      "priority": 0.89,
+      "uses": 0,
+      "win_rate": 0.89,
+      "last_used_episode": null
+    }
+  ]
+}

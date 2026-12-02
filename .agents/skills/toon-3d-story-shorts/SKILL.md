@@ -6,28 +6,37 @@ description: >-
   Remotion and Three.js.
 license: MIT
 metadata:
-  version: "2.1.0"
+  version: "3.0.0"
   format: "1080x1920@30fps"
   render_mode: "cinematic_pbr"
+  learning_automation: "auto-evolve"
 ---
 
-# Toon 3D Story Shorts (`1080x1920`, `30 fps`)
+# Toon 3D Story Shorts (`1080x1920`, `30 fps`, Self-Evolving v3.0)
 
-Produce original vertical animated story shorts in a **2D-editorial-characters-in-3D-PBR-worlds** pipeline (Remotion + Three.js + Postprocessing + Python `-14 LUFS` audio mastering). This skill bundles the full tuned L1 engine (`templates/src/core/`), deterministic QA gates (`templates/scripts/`), and cloud rendering workflows (`templates/workflows/`).
+Produce original vertical animated story shorts in a **2D-editorial-characters-in-Blender-grade-3D-PBR-worlds** pipeline (Remotion + Three.js + Poly Haven CC0 glTF/PBR + Postprocessing + ElevenLabs Character Casting + Python `-14 LUFS` mastering + Automated **Learning by Experience**).
 
 ---
 
-## Step 0: Bootstrap Workspace (New or Outdated Repos)
+## Step 0: Pre-Production Experience Recall & CC0 Asset Check (MANDATORY FIRST STEP)
 
-If the target project is new or missing `src/core/horizon.ts`, `src/core/sceneBlueprint.ts`, or `scripts/qa_breakdown.mjs`, install the tuned engine into the project root before coding:
+Before writing a single word of script or scene code for a new episode, ALWAYS run **Pre-Production Recall** so the skill automatically loads all past episode benchmarks, weighted lessons, anti-repetition locks, and fresh Surprise & Delight recommendations:
 
 ```bash
-python <this-skill-dir>/scripts/bootstrap_workspace.py --target .
-npm install
+python scripts/learn_from_episode.py --mode recall --slug <new-slug>
 ```
 
-- `--target .` copies tuned L1 engine modules (`src/core/*`), deterministic QA/TTS/audio scripts (`scripts/*`), GitHub Actions CI workflows (`.github/workflows/*`), and starter configs (`package.json`, `tsconfig.json`, `eslint.config.mjs`, `remotion.config.ts`) without overwriting existing `src/series/` episodes.
-- By default it also downloads the 1K CC0 **Poly Haven** HDRIs and PBR texture sets into `public/pbr/` (pass `--skip-assets` in offline tests).
+- If a new episode needs real Blender-grade 3D props, PBR surfaces, or HDRIs not yet in `public/models/` or `public/pbr/`, download them automatically (100% CC0, zero API key) via:
+  ```bash
+  python scripts/fetch_cc0_assets.py --search "<keyword>" --type models
+  python scripts/fetch_cc0_assets.py --fetch-model <polyhaven_id>
+  python scripts/fetch_cc0_assets.py --install-pack kampung_v3
+  ```
+- If the target project is new or missing `src/core/architecture.ts`, `src/core/glbRegistry.ts`, or `scripts/learn_from_episode.py`, bootstrap first:
+  ```bash
+  python <this-skill-dir>/scripts/bootstrap_workspace.py --target .
+  npm install
+  ```
 
 ---
 
@@ -57,50 +66,44 @@ Design the episode cleanly along two orthogonal axes before writing 3D scene cod
 - **Axis B (`MoodInput` → `MoodRecipe`)**: Synthesize lighting, fog, clouds/stars, color grade, puddle wetness, particles, and audio mood per beat dynamically from `{ timeOfDay, weather, tone, indoor, hasWarmSource, hasSteamCue }` using `synthesizeMoodRecipe()`.
 - **Script-to-Visual & v2.1 Lock**: For each `StoryBeat`, populate `requiredInFrameProps`, `speakingActor` (`isDialogue: true` enforces MCU/MS framing via `speakerCloseShot()`), `audioCueFrame` / `visualCueFrame` (`<= 3f` tolerance), `actorMotions` (blocks walk/pedal-in-place via `locomotionPhase()`), `doorClearances`, and `requiredCoreAssets` (forces building missing vehicle/tool rigs from scratch into `src/core/`). Run `validateStoryBreakdown(BREAKDOWN)` + `node scripts/qa_breakdown.mjs src/series/<slug>/breakdown.ts`.
 
-### 3. Expressive Voiceover & Mixed Score (`-14 LUFS`, 48 kHz)
-1. Author `src/series/<slug>/voice/lines.json` with phrase styles (`hook`, `narrate`, `amused`, `intense`, `soft`, `wonder`, `punchline`, `dialogue`), distinct speaker timbres (`ensure_speaker_timbre_diversity()` auto-separates Edge speaker collisions), and genuine comedic/narrative breathing pauses (`0.18–0.45s` on beat turns for `LRA >= 3.0 LU`; never crush with `atempo`).
-2. Generate clean broadcast-EQ TTS (`<250Hz` mud removed, `2.8kHz` presence lifted, `cent_hz ~2100–2500 Hz`) + exact word timings:
+### 3. Multi-Voice Character Casting & Mixed Score (`-14 LUFS`, 48 kHz)
+1. Author `src/series/<slug>/voice/lines.json` using the **v3.0 Character Casting Matrix** (`scripts/tts_engine.py`): NEVER assign calm audiobook voices (`id_male_alt`/`id_male_warm`/`id_female`) to angry, gossip, elderly, or energetic dialogue. Use authentic Indonesian character voices synced to your ElevenLabs library (`--sync-character-voices`): `id_ibu_sepuh` (`Mama Mini`), `id_ibu_gosip` (`Arirang`), `id_bapak_tegas` (`Tigor`), `id_bapak_jawa` (`Alul`), `id_sesepuh_jawa` (`Dk Tirta`), `id_pemuda_enerjik` (`Ryan`), `id_warga_heboh` (`Arsal`), paired with expressive acting moods (`angry`, `gossip`, `shock`, `elder_chill`, `whisper_conspire`).
+2. Validate casting fit (`--check-casting`), then synthesize TTS + exact word timings:
    ```bash
-   # Free tuning mode (Edge Neural + automatic formant speaker separation):
-   python scripts/tts_engine.py src/series/<slug>/voice/lines.json --engine edge \
-     --out-wav src/series/<slug>/voice/voice.wav --out-words src/series/<slug>/voice/words.json
-   # Production mode (ElevenLabs multi-speaker native voices; reads ELEVENLABS_API_KEY from gitignored `.env`):
+   python scripts/tts_engine.py src/series/<slug>/voice/lines.json --check-casting
    python scripts/tts_engine.py src/series/<slug>/voice/lines.json --engine elevenlabs \
      --out-wav src/series/<slug>/voice/voice.wav --out-words src/series/<slug>/voice/words.json
    ```
    > **Secret Safety**: Store `ELEVENLABS_API_KEY` ONLY in gitignored `.env` (never commit keys into `lines.json`, `scripts/`, or workflows).
-3. Source CC0/permissive SFX cleanly (e.g., using a Freesound skill/API or local procedural foley in `scripts/audio_core/sfx_gen.py`), author `src/series/<slug>/audio/audio_plan.json` with narrative `sections[]`, and master to `-14.2 LUFS` / `<= -1.0 dBTP` (`Voice -14.6 LUFS`, `Music -24.5 LUFS` ducking `-5.5 dB` -> `~-30 LUFS` under speech, `SNR ~14–16 dB`, 4× oversampled true-peak limiter):
+3. Source CC0/permissive SFX cleanly (`freesound` or `scripts/audio_core/sfx_gen.py`), author `audio/audio_plan.json` with dynamic `sections[]`, and master to `-14.2 LUFS` / `<= -1.0 dBTP` (`SNR ~14–16 dB`):
    ```bash
    python scripts/audio_core/hybrid_mix.py --plan src/series/<slug>/audio/audio_plan.json \
      --voice src/series/<slug>/voice/voice.wav --words src/series/<slug>/voice/words.json \
      --out src/series/<slug>/audio/mix.wav
    ```
 
-### 4. Scene Assembly (`src/series/<slug>/world.ts`, `story.ts`, Composition)
-- **Visual Mode & Auto Portrait DoF**: Use `<ShortComposition renderMode="cinematic_pbr" toneMapping="agx" resolveShotProfile={(id) => AUDIT.synthesizedMoods[id]?.profile} />` (`src/core/ShortComposition.tsx`). v2.1 auto-computes thin-lens shallow bokeh (`computeAutoDofCInf`, target `DOF_RATIO ~0.35–0.65`) and lifted warm film blacks (`dark<28 <= 8%`). Use `smoothDissolveShots()` (`xfade: 8–14f`) and `driftCam()` / `speakerCloseShot()` instead of rapid hard-cut snaps.
-- **World Grounding & Dressing**: Load CC0 1K HDRIs/PBR via `preloadAssetPack()`, wrap every outdoor set in `createHorizonEnvironment()` (`220m`, aligned `center`), reuse/customize kits in `src/core/dressing.ts`, `src/core/vehicles.ts` (`createBicycleRig`, `createMotorbikeRig`), `src/core/practicals.ts` (`createStringBokehLights`, `createPracticalStreetLamp`, `createComicClockBoard3D`), and `src/core/foliage.ts`.
-- **Atmosphere & Lighting**: Drive lighting through `applyPBRShotLighting(..., { profileOverride: mood.profile })`, illuminate dusk/night streets with practical warm bokeh string lights (`createStringBokehLights`) so night luminance stays crisp without shadow crush, and spawn layered particles via `createMoodAtmosphere()` (`minCamDist >= 1.5–2.0m`).
-- **Editorial Characters, Lip-Sync & Locomotion**: Use `setCardLook("editorial")`, `SKIN_EDITORIAL`, `editorial: true`, phonetic lip-sync `speechLipAt(t, WORDS, speaker)` -> `mouthOverride` + `headTilt`, distance-locked `locomotionPhase()` (zero walk-in-place), `ride_bike` / `ride_moto` poses paired with `vehicles.ts` rigs, canonical prop scales (`CANONICAL_PROP_SCALE`), weathered matte signboards (`weathered: true`, bg `#b0a388`, `roughness: 0.9`), and `resolveCameraOcclusion()`.
+### 4. Blender-Grade World Building, Expressive Acting & Cinema Camera v3
+- **Non-Repetitive Regional Village World (`src/core/architecture.ts` + `src/core/glbRegistry.ts`)**: NEVER copy-paste identical `createPBRHouse` boxes across a street or across episodes. Select an unused `VillageArchetype` (`gang_padat_kota`, `kampung_jawa_tradisional`, `perumahan_lama_80an`, `kampung_pesisir_panggung`, `desa_lereng_gunung`) via `createVillageStreet()` mixing `>= 3` modular building types (1F classic roster, 2F kontrakan, limasan, wood stilt, warung shophouse, kiosk), intimate `3.2–4.2m` alley proportions, and real downloaded Poly Haven CC0 glTF props (`placeCC0Model`).
+- **Sculpted Vehicles & Ambient Life (`src/core/vehicles.ts` + `src/core/ambientLife.ts`)**: Use sculpted beveled `createMotorbikeRig`, `createClassicCarRig`, `createBicycleRig` (zero raw BoxGeometry slabs!) and breathe life into every scene with `createKampungCat`, `createSwayingLaundry`, and `createVolumetricLightCone`.
+- **2D-in-3D Character Integration & Zero-Stasis Acting (`src/core/cast.ts` + `src/core/toon.ts`)**: Every 2D editorial actor automatically casts a real directional 3D shadow (`castShadow = true` via alpha-tested `customDepthMaterial`). Drive expressive physical acting with `idleBreath(t, seed)` (0% frozen listeners!) + 13 `ArmPose` states (`arms_crossed`, `lean_work`, `two_hand_hold`, `gossip_whisper`, `shrug`, `head_scratch`, `hands_up_shock`, `facepalm`, `laugh_bounce`, `peek_lean`, `point`, `akimbo`, `idle`) + `speechLipAt()` + `locomotionPhase()`.
+- **Dynamic Cinema Camera Grammar v3 (`src/core/camera.ts`)**: Target `16–24` shots across `>= 4` distinct angle families (`corridorPerspectiveShot`, `lowRevealShot`, `dutchActionShot`, `foregroundFrameShot`, `overShoulderShot`, `macroInsertShot`, `craneSweepShot`, `whipPanMix`) PLUS at least **1 creative surprise Cutaway/B-Roll shot (`cutawayBrollShot`)**.
+- **Lean High-Realism Encoding**: Keep temporal per-frame `GrainEffect` OFF (`grain: false` default in `ShortComposition.tsx`) so 60–70s 1080p MP4s stay **`<= 55 MB` (`<= 7.0 Mbps`)** while cleaner and sharper.
 
-### 5. Preflight QA, Cloud Stills Grid (`scale=1`), & Sharded Render
+### 5. Preflight QA, Cloud Stills Grid, Sharded Render & Automatic Post-Episode Learning
 1. Run full local static + deterministic verification:
    ```bash
    python -u scripts/check_and_render.py --slug <slug> --comp <CompId> --stage preflight
    ```
-2. Commit and push to GitHub, then trigger Cloud Stills QA at full resolution (`scale=1`):
+2. Commit, run staged-diff secret audit (`0` secrets), push, run Cloud Stills QA (`render-stills.yml`, `scale=1`), inspect `sheet.jpg`, then launch Cloud 20-shard render (`render-sharded.yml`, lean broadcast pass `<= 55 MB`).
+3. Download the stitched MP4 and run `python scripts/short_qa.py <mp4> out/qa/<slug>/mp4_qa`.
+4. **MANDATORY Post-Episode Auto-Learning (Closes the Self-Evolving Loop)**:
    ```bash
-   gh workflow run render-stills.yml -f comp=<CompId> -f frames="30,150,300,450,600,900,1200,1500" -f scale=1
+   python scripts/learn_from_episode.py --mode learn --slug <slug> \
+     --mp4 out/final/<slug>/<slug>-1080p.mp4 --qa-dir out/qa/<slug>/mp4_qa \
+     --archetype <archetype> --time-mood <mood> --surprises "<dev1>,<dev2>" --auto-sync
    ```
-3. Download artifacts, inspect metrics and visual grid (`qa_stills.py` checks `DOF`, `DARK%`, `WARM`, `SAT`, `CLIP%`, `ADJ_MAD` + `build_contact_sheet.py`):
+   When the user gives critiques, immediately ingest them so the skill permanently evolves:
    ```bash
-   gh run download <run_id> -n stills -D out/qa/<slug>/stills
-   python scripts/qa_stills.py out/qa/<slug>/stills
-   python scripts/build_contact_sheet.py out/qa/<slug>/stills out/qa/<slug>/sheet.jpg --cols 5
+   python scripts/learn_from_episode.py --mode feedback --slug <slug> \
+     --category <cat> --severity critical --note "<critique>" --auto-sync
    ```
-4. Visually inspect the rendered contact sheet and any suspect closeups against the 15-item checklist in [references/L1_QUALITY_CONTRACT.md](references/L1_QUALITY_CONTRACT.md). Only after **all visual, grounding, logic, and audio checks pass**, launch the 20-shard cloud render (`crf=18` default yields crisp `~40–75 MB` output instead of `380 MB` bloat):
-   ```bash
-   gh workflow run render-sharded.yml -f comp=<CompId> -f frame_start=0 -f frame_end=<TOTAL_MINUS_1> \
-     -f scale=1 -f crf=18 -f shards=20 -f concurrency=2 \
-     -f audio_path=src/series/<slug>/audio/mix.wav -f out_name=<slug>-1080p.mp4
-   ```
-5. Download the stitched MP4 artifact and run `python scripts/short_qa.py` to confirm zero dropped frames, `DOF` separation, `dark<28 <= 8%`, vocal spectral clarity, `LRA >= 2.8 LU`, and `-14 LUFS` / `<= -1.0 dBTP` broadcast loudness.

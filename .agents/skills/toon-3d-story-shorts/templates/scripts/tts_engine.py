@@ -80,37 +80,63 @@ VOICE_PRESETS = {
     "en_female_bright": "en-US-AriaNeural",
 }
 
-# Verified ElevenLabs production voice personas (public voice IDs only; API key lives strictly in gitignored `.env`)
+# Verified ElevenLabs production voice personas with Character Archetype Metadata (v3.0 Casting Matrix).
+# Public voice IDs only; API key lives strictly in gitignored `.env`.
 ELEVENLABS_VOICES = {
-    # Bahasa Indonesia — distinct real native voices for narrator + multi-character comedy/documentary cast
-    "id_male": {"id": "R86jddkroI9bJwXFfjsr", "name": "Saos cocol - Expressive, Cheerful and Catchy"},
-    "id_male_doc": {"id": "W8aRyPTvOnlcvcu0uYX3", "name": "DQ - Documenter"},
-    "id_male_smooth": {"id": "HmwgE8AfbDbaZpgAi4Bn", "name": "Den - expressive, clear, smooth"},
-    "id_male_alt": {"id": "gQQvBatMocMgEreeSqHb", "name": "Baron - Calm & Mature"},
-    "id_male_casual": {"id": "Bwqn6cc0SdnxwdEP80mf", "name": "Lucky Adrian"},
-    "id_male_warm": {"id": "uzkxbhFCx9Ni2LANf1zB", "name": "Fikri - Warm & Steady Storyteller"},
-    "id_male_young": {"id": "c2RkS6PiHQTOV2e57rF5", "name": "Raihan - Collage Student"},
-    "id_male_energetic": {"id": "fHqaEXjP4DmuroXR1CwH", "name": "Misskiners - Energic, chill & clean"},
-    "id_female": {"id": "52LXmmR0nGnIcDs1TL3f", "name": "Anjani"},
-    "id_female_alt": {"id": "XfCZjUv5sDvo6hkmjV6d", "name": "Dhawa - Storytelling, Calm & Cinematic"},
+    # Bahasa Indonesia — Storytellers & Character Archetypes (age x gender x energy)
+    "id_male": {"id": "R86jddkroI9bJwXFfjsr", "name": "Saos cocol - Expressive Storyteller", "gender": "male", "age": "young", "energy": "expressive", "roles": ["narrator", "hook"]},
+    "id_male_doc": {"id": "W8aRyPTvOnlcvcu0uYX3", "name": "DQ - Documenter", "gender": "male", "age": "young", "energy": "confident", "roles": ["narrator", "doc"]},
+    "id_male_smooth": {"id": "HmwgE8AfbDbaZpgAi4Bn", "name": "Den - Expressive & Clear", "gender": "male", "age": "young", "energy": "energetic", "roles": ["narrator", "youth"]},
+    "id_male_alt": {"id": "gQQvBatMocMgEreeSqHb", "name": "Baron - Calm & Mature", "gender": "male", "age": "middle_aged", "energy": "calm", "roles": ["calm_adult"]},
+    "id_male_casual": {"id": "Bwqn6cc0SdnxwdEP80mf", "name": "Lucky Adrian - Casual Storyteller", "gender": "male", "age": "middle_aged", "energy": "expressive", "roles": ["narrator", "casual_adult"]},
+    "id_male_warm": {"id": "uzkxbhFCx9Ni2LANf1zB", "name": "Fikri - Warm & Steady Storyteller", "gender": "male", "age": "middle_aged", "energy": "calm", "roles": ["narrator", "calm_adult"]},
+    "id_male_young": {"id": "c2RkS6PiHQTOV2e57rF5", "name": "Raihan - College Student", "gender": "male", "age": "young", "energy": "casual", "roles": ["student", "youth"]},
+    "id_male_energetic": {"id": "fHqaEXjP4DmuroXR1CwH", "name": "Misskiners - Gen-Z Chill", "gender": "male", "age": "young", "energy": "casual", "roles": ["youth"]},
+    "id_female": {"id": "52LXmmR0nGnIcDs1TL3f", "name": "Anjani - Calm Young Female", "gender": "female", "age": "young", "energy": "calm", "roles": ["young_female", "narrator_female"]},
+    "id_female_alt": {"id": "XfCZjUv5sDvo6hkmjV6d", "name": "Dhawa - Soft Cinematic Female", "gender": "female", "age": "young", "energy": "calm", "roles": ["soft_female"]},
+    # v3.0 Authentic Indonesian Kampung Character Voices (Shared Library -> Added to Account)
+    "id_ibu_sepuh": {"id": "37ZTcFBU288KqDf2Y681", "name": "Mama Mini - Warm Husky Mother", "gender": "female", "age": "old", "energy": "expressive", "roles": ["ibu_warung", "emak", "elder_female"]},
+    "id_ibu_gosip": {"id": "GUayVlRERCW3lAyesWtW", "name": "Arirang - Playful & Bubbly", "gender": "female", "age": "middle_aged", "energy": "energetic", "roles": ["ibu_gosip", "ibu_warung", "excited_female"]},
+    "id_bapak_tegas": {"id": "sxYRUJ3RFLJ2dEsIEqsa", "name": "Tigor - Deep Masculine Crisp", "gender": "male", "age": "middle_aged", "energy": "stern", "roles": ["pak_rt", "angry_male", "authority"]},
+    "id_bapak_jawa": {"id": "4hS23Muwz8lyRmm6e832", "name": "Alul - Warm Javanese Bapak", "gender": "male", "age": "middle_aged", "energy": "warm", "roles": ["bapak_kampung", "elder_chill", "warga"]},
+    "id_sesepuh_jawa": {"id": "dgTSn4AlkvZkqa3gYPpC", "name": "Dk Tirta - Deep Javanese Elder", "gender": "male", "age": "old", "energy": "warm", "roles": ["sesepuh", "bapak_kampung", "wise_elder"]},
+    "id_pemuda_enerjik": {"id": "iFV5nnQxbIfbR6ypzV7J", "name": "Ryan - Spirited Energetic Youth", "gender": "male", "age": "young", "energy": "energetic", "roles": ["pemuda", "shock_youth", "racer"]},
+    "id_warga_heboh": {"id": "iosIJW5fLfXgUX0A76C9", "name": "Arsal - Fast & Excited Villager", "gender": "male", "age": "middle_aged", "energy": "energetic", "roles": ["warga_heboh", "gossip_male", "narrator_fast"]},
     # English — professional personas
-    "en_male": {"id": "c6SfcYrb2t09NHXiT80T", "name": "Jarnathan - Confident and Versatile"},
-    "en_male_alt": {"id": "l3OCvamakRoSUNIIz75n", "name": "Brad - Warm, Trusted Storyteller"},
-    "en_male_narrator": {"id": "Exv6tD1bSqqEOJlb8Ez7", "name": "Ben Chamsou - Narrator & Storyteller"},
-    "en_female": {"id": "DODLEQrClDo8wCz460ld", "name": "Lauren B - Friendly & Comforting"},
-    "en_female_alt": {"id": "r1KmysJdVYZjJCm4mL3b", "name": "Jessica - Playful, Bright, Warm"},
+    "en_male": {"id": "c6SfcYrb2t09NHXiT80T", "name": "Jarnathan - Confident and Versatile", "gender": "male", "age": "middle_aged", "energy": "expressive", "roles": ["narrator"]},
+    "en_male_alt": {"id": "l3OCvamakRoSUNIIz75n", "name": "Brad - Warm, Trusted Storyteller", "gender": "male", "age": "middle_aged", "energy": "warm", "roles": ["narrator", "elder"]},
+    "en_male_narrator": {"id": "Exv6tD1bSqqEOJlb8Ez7", "name": "Ben Chamsou - Narrator & Storyteller", "gender": "male", "age": "middle_aged", "energy": "calm", "roles": ["narrator"]},
+    "en_female": {"id": "DODLEQrClDo8wCz460ld", "name": "Lauren B - Friendly & Comforting", "gender": "female", "age": "middle_aged", "energy": "warm", "roles": ["female"]},
+    "en_female_alt": {"id": "r1KmysJdVYZjJCm4mL3b", "name": "Jessica - Playful, Bright, Warm", "gender": "female", "age": "young", "energy": "energetic", "roles": ["energetic_female"]},
 }
 
 ELEVENLABS_MOOD_SETTINGS = {
-    "hook": {"stability": 0.42, "similarity_boost": 0.78, "style": 0.32, "speed": 1.15, "use_speaker_boost": True},
-    "narrate": {"stability": 0.50, "similarity_boost": 0.78, "style": 0.22, "speed": 1.13, "use_speaker_boost": True},
-    "amused": {"stability": 0.40, "similarity_boost": 0.78, "style": 0.36, "speed": 1.15, "use_speaker_boost": True},
-    "intense": {"stability": 0.36, "similarity_boost": 0.80, "style": 0.40, "speed": 1.17, "use_speaker_boost": True},
-    "soft": {"stability": 0.60, "similarity_boost": 0.76, "style": 0.16, "speed": 1.07, "use_speaker_boost": True},
-    "wonder": {"stability": 0.48, "similarity_boost": 0.78, "style": 0.28, "speed": 1.11, "use_speaker_boost": True},
-    "punchline": {"stability": 0.42, "similarity_boost": 0.80, "style": 0.35, "speed": 1.14, "use_speaker_boost": True},
-    "dialogue": {"stability": 0.38, "similarity_boost": 0.80, "style": 0.38, "speed": 1.14, "use_speaker_boost": True},
-    "dialogue_deep": {"stability": 0.48, "similarity_boost": 0.80, "style": 0.28, "speed": 1.12, "use_speaker_boost": True},
+    "hook": {"stability": 0.36, "similarity_boost": 0.78, "style": 0.44, "speed": 1.14, "use_speaker_boost": True},
+    "narrate": {"stability": 0.46, "similarity_boost": 0.78, "style": 0.28, "speed": 1.12, "use_speaker_boost": True},
+    "amused": {"stability": 0.34, "similarity_boost": 0.78, "style": 0.48, "speed": 1.14, "use_speaker_boost": True},
+    "intense": {"stability": 0.30, "similarity_boost": 0.80, "style": 0.56, "speed": 1.16, "use_speaker_boost": True},
+    "soft": {"stability": 0.54, "similarity_boost": 0.76, "style": 0.20, "speed": 1.05, "use_speaker_boost": True},
+    "wonder": {"stability": 0.42, "similarity_boost": 0.78, "style": 0.36, "speed": 1.10, "use_speaker_boost": True},
+    "punchline": {"stability": 0.34, "similarity_boost": 0.80, "style": 0.50, "speed": 1.13, "use_speaker_boost": True},
+    "dialogue": {"stability": 0.34, "similarity_boost": 0.80, "style": 0.48, "speed": 1.11, "use_speaker_boost": True},
+    "dialogue_deep": {"stability": 0.40, "similarity_boost": 0.80, "style": 0.42, "speed": 1.08, "use_speaker_boost": True},
+    # v3.0 Expressive Character Acting Presets (high emotional range, age-matched speed!)
+    "angry": {"stability": 0.25, "similarity_boost": 0.82, "style": 0.72, "speed": 1.11, "use_speaker_boost": True},
+    "gossip": {"stability": 0.27, "similarity_boost": 0.80, "style": 0.68, "speed": 1.15, "use_speaker_boost": True},
+    "shock": {"stability": 0.26, "similarity_boost": 0.80, "style": 0.65, "speed": 1.14, "use_speaker_boost": True},
+    "elder_chill": {"stability": 0.44, "similarity_boost": 0.80, "style": 0.36, "speed": 1.03, "use_speaker_boost": True},
+    "whisper_conspire": {"stability": 0.48, "similarity_boost": 0.78, "style": 0.34, "speed": 1.04, "use_speaker_boost": True},
+}
+
+_HIGH_ENERGY_MOODS = {"angry", "gossip", "shock", "intense"}
+_SHARED_SYNC_TARGETS = {
+    "37ZTcFBU288KqDf2Y681": "Mama Mini (Ibu Kampung)",
+    "GUayVlRERCW3lAyesWtW": "Arirang (Ibu Gosip)",
+    "sxYRUJ3RFLJ2dEsIEqsa": "Tigor (Pak RT Tegas)",
+    "4hS23Muwz8lyRmm6e832": "Alul (Bapak Jawa Santai)",
+    "dgTSn4AlkvZkqa3gYPpC": "Dk Tirta (Sesepuh Jawa)",
+    "iFV5nnQxbIfbR6ypzV7J": "Ryan (Pemuda Enerjik)",
+    "iosIJW5fLfXgUX0A76C9": "Arsal (Warga Heboh)",
 }
 
 # Story-genre baseline offsets so every story doesn't use the exact same cadence
@@ -420,10 +446,13 @@ def _el_fetch_line(
     api_key: str,
     mood: str = "narrate",
     output_format: str = "mp3_44100_128",
+    override_settings: dict | None = None,
 ) -> dict:
     qs = urllib.parse.urlencode({"output_format": output_format})
     url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps?{qs}"
-    settings = ELEVENLABS_MOOD_SETTINGS.get(mood, ELEVENLABS_MOOD_SETTINGS["narrate"])
+    settings = dict(ELEVENLABS_MOOD_SETTINGS.get(mood, ELEVENLABS_MOOD_SETTINGS["narrate"]))
+    if override_settings:
+        settings.update(override_settings)
     payload = json.dumps({
         "text": text,
         "model_id": model_id,
@@ -491,7 +520,15 @@ def run_elevenlabs(cfg: dict, out_wav: str, out_words: str):
 
             _, pros = resolve_voice(line, cfg.get("default_voice", ""), lang, story_style=story_style)
             print(f"  [EL {idx+1}/{len(lines)}] {speaker} ({vid[:8]}.../{mood}): {text[:44]}...", flush=True)
-            data = _el_fetch_line(text, vid, model_id, api_key, mood=mood, output_format=output_format)
+            data = _el_fetch_line(
+                text,
+                vid,
+                model_id,
+                api_key,
+                mood=mood,
+                output_format=output_format,
+                override_settings=line.get("voice_settings"),
+            )
             audio_bytes = base64.b64decode(data["audio_base64"])
             ext = "mp3" if output_format.startswith("mp3") else "pcm"
             raw_file = os.path.join(tmp, f"el_{idx:03d}.{ext}")
@@ -580,18 +617,90 @@ def run_elevenlabs(cfg: dict, out_wav: str, out_words: str):
     print(f"TTS (elevenlabs) -> {out_wav} ({len(full)/SR:.2f}s), {len(all_words)} words -> {out_words}")
 
 
+def validate_voice_casting(cfg: dict) -> list[str]:
+    """[VOICE_CAST_FIT] Checks that high-emotion/character lines are never miscast onto calm audiobook voices."""
+    warnings: list[str] = []
+    default_key = cfg.get("default_voice", "id_male")
+    for idx, line in enumerate(cfg.get("lines", [])):
+        mood = str(line.get("mood", "narrate")).lower()
+        sp = str(line.get("speaker", "narrator")).lower()
+        v_key = str(line.get("voice") or default_key)
+        meta = ELEVENLABS_VOICES.get(v_key)
+        if not meta or sp in ("narrator", "narator"):
+            continue
+        if mood in _HIGH_ENERGY_MOODS and meta.get("energy") == "calm":
+            warnings.append(
+                f"Line #{idx+1} speaker={sp!r} mood={mood!r} uses calm voice {v_key!r} ({meta['name']}) — cast to id_bapak_tegas / id_ibu_gosip / id_pemuda_enerjik / id_warga_heboh!"
+            )
+    return warnings
+
+
+def sync_character_voices_to_account() -> int:
+    """Adds curated Indonesian character voices from ElevenLabs Shared Voice Library into account library."""
+    load_local_dotenv()
+    api_key = os.environ.get("ELEVENLABS_API_KEY")
+    if not api_key:
+        raise RuntimeError("ELEVENLABS_API_KEY is required in gitignored .env")
+    req_cur = urllib.request.Request("https://api.elevenlabs.io/v1/voices", headers={"xi-api-key": api_key})
+    cur = {v["voice_id"]: v["name"] for v in json.loads(urllib.request.urlopen(req_cur, timeout=20).read().decode()).get("voices", [])}
+    req_sh = urllib.request.Request("https://api.elevenlabs.io/v1/shared-voices?language=id&page_size=40", headers={"xi-api-key": api_key})
+    shared = {v["voice_id"]: v for v in json.loads(urllib.request.urlopen(req_sh, timeout=20).read().decode()).get("voices", [])}
+
+    added = 0
+    for vid, label in _SHARED_SYNC_TARGETS.items():
+        if vid in cur:
+            print(f"  [EL LIB OK] Already present: {vid} ({cur[vid]})")
+            continue
+        meta = shared.get(vid)
+        if not meta or not meta.get("public_owner_id"):
+            print(f"  [EL LIB SKIP] Not found in shared library page: {vid} ({label})")
+            continue
+        add_url = f"https://api.elevenlabs.io/v1/voices/add/{meta['public_owner_id']}/{vid}"
+        payload = json.dumps({"new_name": label, "bookmarked": True}).encode("utf-8")
+        try:
+            resp = urllib.request.urlopen(
+                urllib.request.Request(add_url, data=payload, method="POST", headers={"xi-api-key": api_key, "Content-Type": "application/json"}),
+                timeout=20,
+            )
+            res = json.loads(resp.read().decode("utf-8"))
+            print(f"  [EL LIB ADDED] {label} -> voice_id={res.get('voice_id', vid)}")
+            added += 1
+        except Exception as exc:
+            print(f"  [EL LIB WARN] Could not add {label} ({vid}): {exc}")
+    print(f"[EL CHARACTER SYNC DONE] Added {added} new character voices (total targets: {len(_SHARED_SYNC_TARGETS)})")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("input_json", help="Path to lines.json")
-    ap.add_argument("--out-wav", required=True)
-    ap.add_argument("--out-words", required=True)
+    ap.add_argument("input_json", nargs="?", help="Path to lines.json")
+    ap.add_argument("--out-wav", default="")
+    ap.add_argument("--out-words", default="")
     ap.add_argument("--engine", choices=["edge", "elevenlabs"], default="edge")
+    ap.add_argument("--sync-character-voices", action="store_true", help="Add v3.0 Indonesian character voices into ElevenLabs library")
+    ap.add_argument("--check-casting", action="store_true", help="Validate voice-character archetype fit without synthesizing")
     args = ap.parse_args()
+
+    if args.sync_character_voices:
+        sys.exit(sync_character_voices_to_account())
+
+    if not args.input_json:
+        ap.error("input_json is required unless --sync-character-voices is used")
+
+    with open(args.input_json, "r", encoding="utf-8-sig") as f:
+        cfg = json.load(f)
+
+    cast_warns = validate_voice_casting(cfg)
+    if cast_warns:
+        print("[VOICE_CAST_FIT WARNINGS]:", *cast_warns, sep="\n  ")
+        if args.check_casting:
+            sys.exit(1)
+    elif args.check_casting:
+        print("[VOICE_CAST_FIT PASS] All dialogue character voices match role & emotion.")
+        sys.exit(0)
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out_wav)), exist_ok=True)
     os.makedirs(os.path.dirname(os.path.abspath(args.out_words)), exist_ok=True)
-    with open(args.input_json, "r", encoding="utf-8-sig") as f:
-        cfg = json.load(f)
 
     if args.engine == "edge":
         asyncio.run(run_edge(cfg, args.out_wav, args.out_words))

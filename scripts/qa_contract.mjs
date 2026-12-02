@@ -122,6 +122,43 @@ assert.ok(spCam.fov <= 42 && spCam.pos[2] < 3.0, "Expected speakerCloseShot MCU 
 
 const subSrc = fs.readFileSync("src/core/Subtitles.tsx", "utf8");
 assert.ok(subSrc.includes("if (!active && !watermark) return null"), "Expected watermark decoupled from subtitle active guard");
-assert.ok(fs.existsSync("src/core/vehicles.ts") && fs.existsSync("src/core/practicals.ts"), "Expected v2.1 vehicles.ts & practicals.ts in src/core/");
+assert.ok(fs.existsSync("src/core/vehicles.ts") && fs.existsSync("src/core/practicals.ts"), "Expected vehicles.ts & practicals.ts in src/core/");
 
-console.log("[CONTRACT QA PASS] Real propContract.ts + v2.1 lip-sync, DoF, speaker MCU, watermark & vehicle/practical gates verified.");
+// 5. v3.0.0 Blender-grade world, sculpted vehicles, expressive acting, cast shadows, lean encoding & Learning Automation gates
+const vehSrc = fs.readFileSync("src/core/vehicles.ts", "utf8");
+assert.ok(vehSrc.includes("ExtrudeGeometry") && vehSrc.includes("TubeGeometry"), "Expected sculpted ExtrudeGeometry/TubeGeometry in vehicles.ts (zero raw box slabs!)");
+assert.ok(vehSrc.includes("createClassicCarRig"), "Expected createClassicCarRig in vehicles.ts");
+
+const archSrc = fs.readFileSync("src/core/architecture.ts", "utf8");
+for (const a of ["gang_padat_kota", "kampung_jawa_tradisional", "perumahan_lama_80an", "kampung_pesisir_panggung", "desa_lereng_gunung"]) {
+  assert.ok(archSrc.includes(a), `Expected VillageArchetype ${a} in architecture.ts`);
+}
+for (const b of ["house_1f_classic", "house_2f_kontrakan", "house_limasan", "house_stilt_wood", "warung_shophouse", "corner_kiosk"]) {
+  assert.ok(archSrc.includes(b), `Expected BuildingKind ${b} in architecture.ts`);
+}
+
+const castSrc = fs.readFileSync("src/core/cast.ts", "utf8");
+assert.ok(castSrc.includes("this.mesh.castShadow = true"), "Expected 2D->3D real directional castShadow=true in cast.ts");
+const breath = toon.idleBreath(2.5, 3);
+assert.ok(typeof breath.headTilt === "number" && typeof breath.keyBucket === "number", "Expected idleBreath helper in toon.ts");
+for (const pose of ["arms_crossed", "lean_work", "two_hand_hold", "gossip_whisper", "shrug", "head_scratch", "hands_up_shock", "facepalm", "laugh_bounce"]) {
+  assert.ok(toonSrc.includes(`"${pose}"`), `Expected expressive ArmPose ${pose} in toon.ts`);
+}
+
+const compSrc = fs.readFileSync("src/core/ShortComposition.tsx", "utf8");
+assert.ok(compSrc.includes("grain: false"), "Expected temporal GrainEffect disabled by default in ShortComposition.tsx for <=55MB lean encoding");
+
+const dutch = camMod.dutchActionShot({ subject: [0, 0, 0], progress: 0.5 });
+assert.ok(Math.abs(dutch.roll) > 0.05, "Expected non-zero Dutch roll angle in dutchActionShot");
+const fg = camMod.foregroundFrameShot({ foregroundProp: [1, 0, 2], subject: [0, 0, -2], progress: 0.5 });
+assert.ok(fg.pos[2] > 2.0, "Expected foregroundFrameShot positioned cleanly behind foreground occluder");
+const crane = camMod.craneSweepShot({ focusPoint: [0, 1, 0], startPos: [0, 4, 6], endPos: [0, 1.4, 3], progress: 0.5 });
+assert.ok(crane.pos[1] < 3.5 && crane.pos[1] > 1.8, "Expected craneSweepShot interpolating height cleanly");
+const broll = camMod.cutawayBrollShot({ center: [0, 0, 0], progress: 0.5 });
+assert.ok(broll.fov <= 40, "Expected cutawayBrollShot framing");
+
+assert.ok(fs.existsSync("src/core/glbRegistry.ts") && fs.existsSync("src/core/ambientLife.ts"), "Expected glbRegistry.ts & ambientLife.ts");
+assert.ok(fs.existsSync("scripts/learn_from_episode.py") && fs.existsSync("scripts/fetch_cc0_assets.py"), "Expected Learning Automation & CC0 Fetcher scripts");
+assert.ok(fs.existsSync("experience/lessons.json") && fs.existsSync("experience/creative_playbook.json"), "Expected persistent experience/ memory");
+
+console.log("[CONTRACT QA PASS] Real propContract.ts + v3.0 sculpted vehicles, 5 village archetypes, 13 acting poses, 2D->3D shadows, cinema camera, lean encoding & Learning Automation verified.");

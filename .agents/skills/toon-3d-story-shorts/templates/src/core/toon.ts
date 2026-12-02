@@ -530,6 +530,21 @@ const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number 
   kid: { a: 112, torso: 0.85, legs: 1.0, tw: 0.72 },
 };
 
+export type ArmPose =
+  | "idle"
+  | "point"
+  | "akimbo"
+  | "arms_crossed"
+  | "lean_work"
+  | "two_hand_hold"
+  | "gossip_whisper"
+  | "shrug"
+  | "head_scratch"
+  | "hands_up_shock"
+  | "facepalm"
+  | "laugh_bounce"
+  | "peek_lean";
+
 export type FrontOpts = {
   phase?: number;
   expr?: Expr;
@@ -542,7 +557,9 @@ export type FrontOpts = {
   tilt?: number;
   headTilt?: number;
   wave?: number;
-  armPose?: "idle" | "point" | "akimbo";
+  armPose?: ArmPose;
+  /** Continuous time/breath value (s) driving subtle organic idle breathing so listeners never freeze. */
+  breath?: number;
   light?: number;
   facing?: -1 | 0 | 1;
   seed?: number;
@@ -686,10 +703,22 @@ const drawHeldProp = (p: Pen, prop: HeldProp, hx: number, hy: number, u: number)
   p.dot(hx, hy, 5.5 * u);
 };
 
+/** Continuous organic breathing & micro-gesture idle so standing/listening characters never freeze dead. */
+export const idleBreath = (t: number, seed = 1) => {
+  const b = Math.sin(t * 2.15 + seed * 1.7);
+  const s = Math.sin(t * 0.95 + seed * 3.1);
+  return {
+    breath: t,
+    headTilt: Math.round((b * 1.8 + s * 1.4) * 10) / 10,
+    tilt: Math.round(s * 1.3 * 10) / 10,
+    keyBucket: Math.round(t * 6), // 6 Hz smooth micro-life updates without canvas pool thrash
+  };
+};
+
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
   const {
     phase = 0, expr = "neutral", mouthOverride, mode = "stand", look = 0, blink = false, lift = 55, prop = null,
-    tilt = 0, headTilt = 0, wave, armPose = "idle", light = DEF_LIGHT, facing = 0, seed = 1, shockLines = false,
+    tilt = 0, headTilt = 0, wave, armPose = "idle", breath, light = DEF_LIGHT, facing = 0, seed = 1, shockLines = false,
     editorial = false, outlineScale,
   } = opts;
   const olK = outlineScale ?? (editorial ? 0.56 : 1.0);
@@ -698,7 +727,12 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
   const riding = mode === "ride_bike" || mode === "ride_moto";
-  const bob = mode === "walk" ? 0.018 * tall * Math.cos(2 * two * phase) : mode === "ride_bike" ? 0.012 * tall * Math.cos(2 * two * phase) : 0;
+  const breathPulse = breath !== undefined ? Math.sin(breath * 2.2 + seed) : 0;
+  const laughBounce = armPose === "laugh_bounce" ? Math.abs(Math.sin((breath ?? phase * 3) * 7.5)) * 16 * u : 0;
+  const bob =
+    (mode === "walk" ? 0.018 * tall * Math.cos(2 * two * phase) : mode === "ride_bike" ? 0.012 * tall * Math.cos(2 * two * phase) : 0) +
+    breathPulse * 3.2 * u -
+    laughBounce;
   const crouchDrop = mode === "crouch" || mode === "kneel" ? 0.42 * HH : riding ? 0.24 * HH : 0;
   const torsoBot = mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob + crouchDrop;
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, hipY = torsoBot - 0.12 * HH;
@@ -755,7 +789,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
   }
 
   const sway = mode === "walk" ? 1.2 * Math.sin(two * phase) : 0;
-  const A = tilt + sway;
+  const poseLean = armPose === "lean_work" ? (facing || 1) * 20 : armPose === "peek_lean" ? (facing || 1) * 14 : 0;
+  const A = tilt + sway + poseLean + breathPulse * 0.9;
   p.rot = A ? [rad(A), 300, hipY] : null;
   const dress = !!o.dress && mode !== "sit" && mode !== "fall";
   const T: Blob = {
@@ -776,8 +811,31 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
     for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
   } else if (riding) {
     for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.22 * T.a + 10 * u), sh(side)[1] + 0.32 * HH], [tcx + side * (1.18 * T.a + 16 * u), sh(side)[1] + 0.58 * HH]], front: true });
-  } else if (mode === "fall") {
-    for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.15 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.3 * T.a + 24 * u), sh(side)[1] - 0.68 * HH]], front: false });
+  } else if (mode === "fall" || armPose === "hands_up_shock") {
+    for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.18 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.28 * T.a + 22 * u), sh(side)[1] - 0.68 * HH]], front: true });
+  } else if (armPose === "arms_crossed") {
+    // Classic smug/stern folded arms across chest (just like Pak RT in Mancing di Got!)
+    arms.push({ pts: [sh(-1), [tcx - 1.15 * T.a, chin + 0.55 * HH], [tcx + 0.38 * T.a, chin + 0.46 * HH]], front: true });
+    arms.push({ pts: [sh(1), [tcx + 1.15 * T.a, chin + 0.55 * HH], [tcx - 0.38 * T.a, chin + 0.44 * HH]], front: true });
+  } else if (armPose === "shrug") {
+    for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.28 * T.a + 8 * u), sh(side)[1] + 0.26 * HH], [tcx + side * (1.42 * T.a + 18 * u), sh(side)[1] - 0.08 * HH]], front: true });
+  } else if (armPose === "head_scratch") {
+    arms.push({ pts: hang(-1, 0), front: false });
+    arms.push({ pts: [sh(1), [tcx + 1.35 * T.a + 10 * u, chin - 0.1 * HH], [tcx + 0.42 * H.a, hc - 0.38 * H.b]], front: true });
+  } else if (armPose === "facepalm") {
+    arms.push({ pts: hang(-1, 0), front: false });
+    arms.push({ pts: [sh(1), [tcx + 1.15 * T.a, chin + 0.15 * HH], [tcx + 0.08 * H.a, hc + 0.05 * H.b]], front: true });
+  } else if (armPose === "gossip_whisper") {
+    arms.push({ pts: [sh(-1), [tcx - 1.2 * T.a, chin + 0.44 * HH], [tcx - 0.8 * T.a, hipY]], front: true });
+    arms.push({ pts: [sh(1), [tcx + 1.05 * T.a, chin + 0.2 * HH], [tcx + 0.28 * H.a, chin - 0.18 * H.b]], front: true });
+  } else if (armPose === "two_hand_hold" || armPose === "lean_work") {
+    const dir = facing || 1;
+    const tx = tcx + dir * (1.15 * T.a + 18 * u);
+    const ty = chin + 0.62 * HH;
+    arms.push({ pts: [sh(-1), [tcx + dir * 0.4 * T.a, chin + 0.55 * HH], [tx - dir * 10 * u, ty]], front: true });
+    arms.push({ pts: [sh(1), [tcx + dir * 0.9 * T.a, chin + 0.48 * HH], [tx, ty]], front: true });
+  } else if (armPose === "laugh_bounce") {
+    for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.24 * T.a + 8 * u), chin + 0.46 * HH], [tcx + side * (0.45 * T.a), chin + 0.68 * HH]], front: true });
   } else {
     arms.push(
       armPose === "akimbo"
