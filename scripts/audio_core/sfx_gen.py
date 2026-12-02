@@ -625,3 +625,85 @@ def flashlight_click(r):
     c1 = bp(nz, 1800, 6200, 2) * np.exp(-t / 0.004)
     c2 = modal(d, [(2400, 0.7, 0.014), (4200, 0.5, 0.009)], r)
     return fades(c1 + c2 * 0.7, 0.001, 0.02)
+
+
+# ================================================================ village PA horn, rooster, alarm & warung coffee foley
+def rooster_crow(r, cracked=False, pa_horn=True):
+    """4-syllable 'ku-ku-ru-yuuuk!' rooster crow; optional TOA PA horn resonance & comedic off-key voice crack"""
+    d = 1.65 if not cracked else 1.85
+    n = ns(d)
+    t = np.arange(n) / SR
+    # Syllable envelopes: ku (0.04-0.19), ku (0.22-0.38), ru (0.42-0.66), yuuuk (0.70-1.52)
+    env = np.zeros(n)
+    f0 = np.full(n, 460.0)
+    syls = [
+        (0.04, 0.19, 440.0, 520.0, 0.78),
+        (0.22, 0.38, 490.0, 610.0, 0.88),
+        (0.42, 0.66, 560.0, 740.0, 0.94),
+        (0.70, 1.50 if not cracked else 1.72, 760.0, 520.0, 1.0),
+    ]
+    for s0, s1, fa, fb, amp in syls:
+        m = (t >= s0) & (t <= s1)
+        u = (t[m] - s0) / max(1e-6, s1 - s0)
+        w = np.sin(np.pi * u) ** 0.55
+        if cracked and s0 > 0.65:
+            # Hilarious pitch jump + flutter squeak mid-crow!
+            pitch = fa + (fb - fa) * (u ** 0.7) + 420.0 * np.exp(-((u - 0.38) / 0.14) ** 2) - 190.0 * np.exp(-((u - 0.68) / 0.12) ** 2)
+            pitch += 38.0 * np.sin(TAU * 26.0 * t[m])
+            w *= (0.75 + 0.25 * np.sin(TAU * 18.0 * t[m]))
+        else:
+            pitch = fa + (fb - fa) * (u ** 1.15) + 18.0 * np.sin(TAU * 9.5 * t[m])
+        f0[m] = pitch
+        env[m] = np.maximum(env[m], w * amp)
+
+    ph = phase(f0)
+    # Rich saw-like glottal pulse + vocal formants
+    src = np.sin(ph) + 0.68 * np.sin(2 * ph) + 0.48 * np.sin(3 * ph) + 0.30 * np.sin(4 * ph) + 0.18 * np.sin(5 * ph)
+    src += 0.16 * bp(r.standard_normal(n), 900, 3400, 1)
+    y = bp(src, 550, 2600, 2) * 0.75 + bp(src, 1300, 3600, 2) * 0.55
+    y *= env
+    if pa_horn:
+        # Tinny TOA PA horn saturation + tight midrange bandpass + slight kampung echo
+        y = np.tanh(y * 2.1)
+        y = bp(y, 520, 3100, 2)
+        echo_d = int(0.115 * SR)
+        if echo_d < n:
+            y[echo_d:] += y[:-echo_d] * 0.22
+    return fades(y * 0.85, 0.015, 0.12)
+
+
+def megaphone_feedback(r, dur=0.45):
+    """TOA megaphone power switch click + brief 1.75kHz horn feedback whine"""
+    n = ns(dur)
+    t = np.arange(n) / SR
+    click = bp(r.standard_normal(n), 900, 4200, 2) * np.exp(-t / 0.008) * 0.9
+    f_whine = 1740.0 + 180.0 * np.exp(-t / 0.09) + 25.0 * np.sin(TAU * 12.0 * t)
+    whine = np.sin(phase(f_whine)) * np.clip((t - 0.03) / 0.05, 0, 1) * np.exp(-np.maximum(0, t - 0.08) / 0.13) * 0.42
+    static = bp(r.standard_normal(n), 600, 2800, 2) * 0.12 * np.exp(-t / 0.25)
+    return fades(np.tanh((click + whine + static) * 1.4), 0.003, 0.06)
+
+
+def alarm_ring(r, dur=1.15):
+    """classic twin-bell mechanical alarm clock rattling ring"""
+    n = ns(dur)
+    t = np.arange(n) / SR
+    strike = (0.5 + 0.5 * np.sin(TAU * 22.0 * t)) ** 2.2
+    bell = (
+        np.sin(TAU * 2380.0 * t) * 0.55
+        + np.sin(TAU * 3920.0 * t) * 0.42
+        + np.sin(TAU * 5460.0 * t) * 0.25
+        + bp(r.standard_normal(n), 2200, 7500, 1) * 0.18
+    )
+    gate = ((t % 0.42) < 0.30).astype(np.float64)
+    return fades(bell * strike * gate * 0.65, 0.01, 0.08)
+
+
+def kettle_steam(dur, r):
+    """warm warung boiling kettle hiss + gentle water bubbles"""
+    n = ns(dur)
+    t = np.arange(n) / SR
+    env = np.sin(np.pi * np.clip(t / max(dur, 0.1), 0, 1)) ** 0.45
+    hiss = bp(colored(n, r, 0.3), 1800, 6800, 2) * (0.7 + 0.3 * smooth_noise(n, r, 4.5)) * 0.42
+    whistle = np.sin(phase(2150.0 + 95.0 * smooth_noise(n, r, 1.8))) * 0.14 * env
+    y = (hiss + whistle) * env
+    return fades(y, 0.06, 0.14)

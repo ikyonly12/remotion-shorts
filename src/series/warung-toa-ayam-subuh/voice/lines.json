@@ -1,0 +1,135 @@
+{
+  "lang": "id",
+  "default_voice": "id_male",
+  "story_style": "village_gossip",
+  "lines": [
+    {
+      "text": "Tiap jam lima pagi, warga kampung ini selalu kaget dengar suara ayam jantan yang bikin kaca jendela bergetar!",
+      "mood": "hook",
+      "voice": "id_male",
+      "speaker": "narator",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.24
+    },
+    {
+      "text": "Anehnya, di rumah Mbah Karto nggak ada satu pun kandang ayam, ternyata itu cuma rekaman yang disetel lewat toa warungnya!",
+      "mood": "amused",
+      "voice": "id_male",
+      "speaker": "narator",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.16
+    },
+    {
+      "text": "Mbah, kok suara ayamnya tiap pagi ganti-ganti sih, kemarin malah agak fals!",
+      "mood": "gossip",
+      "voice": "id_ibu_sepuh",
+      "speaker": "bu_sri",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.12
+    },
+    {
+      "text": "Jangan-jangan ayamnya lagi serak ya, Mbah!",
+      "mood": "amused",
+      "voice": "id_warga_heboh",
+      "speaker": "pak_warga",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.14
+    },
+    {
+      "text": "Halah, biar kampung nggak sepi, Nduk, sekalian manasin kopi!",
+      "mood": "elder_chill",
+      "voice": "id_sesepuh_jawa",
+      "speaker": "mbah_karto",
+      "voice_settings": {"speed": 1.14},
+      "pause": 0.18
+    },
+    {
+      "text": "Tapi diam-diam, anak muda kampung sini justru ketagihan sama alarm anehnya Mbah Karto.",
+      "mood": "narrate",
+      "voice": "id_male",
+      "speaker": "narator",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.14
+    },
+    {
+      "text": "Di kamar sebelah, jam weker udah bunyi lima kali, tapi Bagas tetap nggak bangun-bangun.",
+      "mood": "amused",
+      "voice": "id_male",
+      "speaker": "narator",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.22
+    },
+    {
+      "text": "Waduh, ayam Mbah Karto udah nyanyi fals lagi, fix udah jam setengah enam nih!",
+      "mood": "shock",
+      "voice": "id_pemuda_enerjik",
+      "speaker": "bagas",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.18
+    },
+    {
+      "text": "Begitu dengar suara fals itu, satu kampung langsung melek terus buru-buru mampir ngopi panas di warung Mbah Karto.",
+      "mood": "wonder",
+      "voice": "id_male",
+      "speaker": "narator",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.14
+    },
+    {
+      "text": "Ternyata tiap suara ayam ada kodenya, kalau merdu berarti gorengan baru mateng, kalau fals berarti kopi tubruk tinggal dikit!",
+      "mood": "amused",
+      "voice": "id_male",
+      "speaker": "narator",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.14
+    },
+    {
+      "text": "Pantesan tiap ayam serak, bapak-bapak langsung lari sambil bawa gelas!",
+      "mood": "shock",
+      "voice": "id_warga_heboh",
+      "speaker": "pak_warga",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.22
+    },
+    {
+      "text": "Sampai suatu pagi, kampung mendadak sepi banget, ternyata Mbah Karto sendiri yang ketiduran di warung!",
+      "mood": "intense",
+      "voice": "id_male",
+      "speaker": "narator",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.16
+    },
+    {
+      "text": "Bukannya marah, warga sekampung malah kompak bawa corong kecil ke depan warung!",
+      "mood": "amused",
+      "voice": "id_male",
+      "speaker": "narator",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.14
+    },
+    {
+      "text": "Kukuruyuk, Mbah, kopinya udah ditunggu warga sekampung nih!",
+      "mood": "amused",
+      "voice": "id_pemuda_enerjik",
+      "speaker": "bagas",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.14
+    },
+    {
+      "text": "Lho, kok jadi kalian yang berkokok di depan warungku sih?!",
+      "mood": "shock",
+      "voice": "id_sesepuh_jawa",
+      "speaker": "mbah_karto",
+      "voice_settings": {"speed": 1.15},
+      "pause": 0.18
+    },
+    {
+      "text": "Sejak hari itu, kalau toa telat semenit aja, satu kampung langsung siap jadi ayam cadangan!",
+      "mood": "punchline",
+      "voice": "id_male",
+      "speaker": "narator",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.28
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "duration": 69.0,
+  "music": {
+    "genre": "village_folk_comedy",
+    "bpm": 114,
+    "seed": 303,
+    "gain_db": -16.2,
+    "duck_db": -4.2,
+    "sections": [
+      { "start": 0.0, "end": 5.3, "energy": "hook" },
+      { "start": 5.3, "end": 21.2, "energy": "groove" },
+      { "start": 21.2, "end": 28.6, "energy": "tense" },
+      { "start": 28.6, "end": 33.1, "energy": "peak" },
+      { "start": 33.1, "end": 48.2, "energy": "groove" },
+      { "start": 48.2, "end": 53.5, "energy": "drop" },
+      { "start": 53.5, "end": 63.9, "energy": "peak" },
+      { "start": 63.9, "end": 69.0, "energy": "payoff" }
+    ]
+  },
+  "sfx": [
+    { "t": 0.05, "kind": "birds", "dur": 12.0, "density": 0.42, "gain_db": -22.5, "pan": -0.25, "seed": 11 },
+    { "t": 0.55, "kind": "megaphone", "dur": 0.36, "gain_db": -15.5, "pan": 0.12, "seed": 12 },
+    { "t": 2.95, "kind": "rooster", "pa_horn": true, "gain_db": -12.5, "pan": 0.15, "seed": 13 },
+    { "t": 5.15, "kind": "whoosh", "dur": 0.28, "gain_db": -17.0, "pan": 0.0, "seed": 14 },
+    { "t": 7.60, "kind": "kettle", "dur": 2.8, "gain_db": -19.5, "pan": -0.2, "seed": 15 },
+    { "t": 11.00, "kind": "pop", "freq": 580, "gain_db": -16.5, "pan": -0.25, "seed": 16 },
+    { "t": 13.85, "kind": "rooster_fals", "pa_horn": true, "gain_db": -15.0, "pan": 0.25, "seed": 17 },
+    { "t": 17.20, "kind": "kettle", "dur": 2.6, "gain_db": -20.5, "pan": 0.1, "seed": 18 },
+    { "t": 21.15, "kind": "whoosh", "dur": 0.32, "gain_db": -16.0, "pan": 0.0, "seed": 19 },
+    { "t": 25.45, "kind": "alarm", "dur": 1.35, "gain_db": -13.5, "pan": 0.28, "seed": 20 },
+    { "t": 27.65, "kind": "rooster_fals", "pa_horn": true, "gain_db": -11.5, "pan": -0.18, "seed": 21 },
+    { "t": 28.72, "kind": "pop", "freq": 660, "gain_db": -15.0, "pan": 0.0, "seed": 22 },
+    { "t": 33.10, "kind": "whoosh", "dur": 0.28, "gain_db": -16.5, "pan": 0.0, "seed": 23 },
+    { "t": 33.40, "kind": "motorbike", "dur": 2.4, "brong": false, "f_start": 68, "f_end": 44, "gain_db": -16.5, "pan": -0.2, "seed": 24 },
+    { "t": 35.80, "kind": "kettle", "dur": 2.4, "gain_db": -19.5, "pan": 0.22, "seed": 25 },
+    { "t": 38.45, "kind": "sparkle", "gain_db": -15.0, "pan": 0.0, "seed": 26 },
+    { "t": 41.20, "kind": "rooster", "pa_horn": true, "gain_db": -15.5, "pan": -0.22, "seed": 27 },
+    { "t": 43.30, "kind": "rooster_fals", "pa_horn": true, "gain_db": -15.0, "pan": 0.22, "seed": 28 },
+    { "t": 48.20, "kind": "birds", "dur": 5.2, "density": 0.3, "gain_db": -22.0, "pan": 0.15, "seed": 29 },
+    { "t": 53.40, "kind": "whoosh", "dur": 0.30, "gain_db": -15.5, "pan": 0.0, "seed": 30 },
+    { "t": 56.55, "kind": "megaphone", "dur": 0.38, "gain_db": -14.5, "pan": -0.1, "seed": 31 },
+    { "t": 57.15, "kind": "pop", "freq": 620, "gain_db": -15.5, "pan": 0.0, "seed": 32 },
+    { "t": 60.35, "kind": "pop", "freq": 720, "gain_db": -14.5, "pan": 0.12, "seed": 33 },
+    { "t": 64.05, "kind": "sparkle", "gain_db": -14.5, "pan": 0.0, "seed": 34 },
+    { "t": 67.15, "kind": "rooster", "pa_horn": true, "gain_db": -13.0, "pan": 0.0, "seed": 35 }
+  ],
+  "ambience": []
+}

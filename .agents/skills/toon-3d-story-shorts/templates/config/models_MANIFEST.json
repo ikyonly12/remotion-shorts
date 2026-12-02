@@ -467,6 +467,30 @@
       "license": "CC0",
       "res": "1k",
       "bytes": 3610113
+    },
+    "CoffeeTable_01": {
+      "key": "coffeetable_01",
+      "path": "models/polyhaven/CoffeeTable_01/CoffeeTable_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 957812
+    },
+    "coffee_table_round_01": {
+      "key": "coffee_table_round_01",
+      "path": "models/polyhaven/coffee_table_round_01/coffee_table_round_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 1563153
+    },
+    "gothic_coffee_table": {
+      "key": "gothic_coffee_table",
+      "path": "models/polyhaven/gothic_coffee_table/gothic_coffee_table_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 3266715
     }
   },
   "pbr": [

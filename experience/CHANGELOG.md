@@ -15,3 +15,6 @@ All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-rend
   6. `L006_DYNAMIC_CAMERA_GRAMMAR_AND_CUTAWAY` (`w=0.95`): Enforced 16–24 shots across >= 4 angle families + mandatory 1+ creative cutaway/B-roll surprise shot.
   7. `L007_LIVED_IN_WORLD_AND_AMBIENT_LIFE` (`w=0.90`): Enforced intimate 3.2–4.2m alley scale, CC0 micro-clutter, foreground framing, and ambient moving life.
 - **Next Episode Creative Mandate (Auto-Selected)**: Avoid night-only kampung (`night_rain`/`night_clear` used twice!); prioritize `golden_afternoon` or `morning_mist` + unused regional archetype (`gang_padat_kota` or `kampung_jawa_tradisional`) + `creative_world_cutaway` + `foreground_vehicle_or_fence_frame` + `ambient_animal_cameo`.
+
+## [2026-12-02 23:19] Autonomous CC0 Asset Acquisition (`coffee mug cup bedroom pillow lamp radio`)
+- Auto-downloaded & registered into library: PolyHaven Model `CoffeeTable_01`, PolyHaven Model `coffee_table_round_01`, PolyHaven Model `gothic_coffee_table`

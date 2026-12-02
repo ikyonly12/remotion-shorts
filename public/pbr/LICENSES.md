@@ -100,3 +100,6 @@ All 1K PBR texture maps (`diff`, `nor_gl`, `rough`) and 1K `.hdr` environment ma
 - `decals/Leaking019C` — AmbientCG CC0 Photogrammetry Decal (`https://ambientcg.com/view?id=Leaking019C`)
 - `decals/RoadLines022A` — AmbientCG CC0 Photogrammetry Decal (`https://ambientcg.com/view?id=RoadLines022A`)
 - `decals/ManholeCover011` — AmbientCG CC0 Photogrammetry Decal (`https://ambientcg.com/view?id=ManholeCover011`)
+- `models/polyhaven/CoffeeTable_01` — Poly Haven CC0 3D Model (`https://polyhaven.com/a/CoffeeTable_01`)
+- `models/polyhaven/coffee_table_round_01` — Poly Haven CC0 3D Model (`https://polyhaven.com/a/coffee_table_round_01`)
+- `models/polyhaven/gothic_coffee_table` — Poly Haven CC0 3D Model (`https://polyhaven.com/a/gothic_coffee_table`)

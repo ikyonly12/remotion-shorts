@@ -36,6 +36,9 @@ function loadTsModule(relOrAbs) {
       const target = path.resolve(path.dirname(absPath), spec);
       if (fs.existsSync(target + ".ts")) return loadTsModule(target + ".ts");
       if (fs.existsSync(target + ".tsx")) return loadTsModule(target + ".tsx");
+      if (fs.existsSync(target) && target.endsWith(".json")) {
+        return JSON.parse(fs.readFileSync(target, "utf8"));
+      }
     }
     return require(spec);
   };

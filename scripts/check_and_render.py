@@ -46,7 +46,7 @@ CONTEXT_DOMAIN_RULES: dict[str, tuple[str, list[str]]] = {
     "sekolah": (r"\bsekolah\b|\bkelas\b|\bguru\b|\bmurid\b", ["school", "classroom", "schoolchair", "schooldesk", "chalkboard"]),
     "sungai_pantai": (r"\bdermaga\b|\bpantai\b|\bnelayan\b|\bperahu\b|\bsungai\b", ["pier", "boat", "canoe", "stilt", "water", "boulder", "coast"]),
     "sawah_kebun": (r"\bsawah\b|\bkebun\b|\bpetani\b|\bpanen\b|\bsaung\b", ["bamboo", "mud", "fern", "shrub", "boulder", "sawah", "saung", "limasan"]),
-    "proyek": (r"\bproyek\b|\brenovasi\b|\btukang\b|\bsemen\b", ["cement_bag", "barrier", "wetfloorsign", "generator", "hammer", "drill"]),
+    "proyek": (r"\bproyek\b|\brenovasi\b|\btukang bangunan\b|\bkuli\b|\bkonstruksi\b|\bsemen\b", ["cement_bag", "barrier", "wetfloorsign", "generator", "hammer", "drill"]),
 }
 
 

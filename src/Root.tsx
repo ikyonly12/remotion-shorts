@@ -5,6 +5,7 @@ import { PovDompetGajian, POV_DOMPET_FRAMES } from "./series/pov-dompet-gajian/P
 import { KampungPamerGenteng, KAMPUNG_GENTENG_FRAMES } from "./series/kampung-pamer-genteng/KampungPamerGenteng";
 import { KampungBentarDoang, KAMPUNG_BENTAR_FRAMES } from "./series/kampung-bentar-doang/KampungBentarDoang";
 import { KampungNyiramAspalSubuh, KAMPUNG_ASPAL_FRAMES } from "./series/kampung-nyiram-aspal-subuh/KampungNyiramAspalSubuh";
+import { WarungToaAyamSubuh, WARUNG_TOA_FRAMES } from "./series/warung-toa-ayam-subuh/WarungToaAyamSubuh";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 
 export const RemotionRoot: React.FC = () => {
@@ -54,6 +55,14 @@ export const RemotionRoot: React.FC = () => {
 				id="KampungNyiramAspalSubuh"
 				component={KampungNyiramAspalSubuh}
 				durationInFrames={KAMPUNG_ASPAL_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="WarungToaAyamSubuh"
+				component={WarungToaAyamSubuh}
+				durationInFrames={WARUNG_TOA_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}

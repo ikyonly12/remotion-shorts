@@ -81,6 +81,16 @@ def synth_sfx_event(ev: dict) -> np.ndarray:
         return G.brake_screech(dur, r)
     if kind == "click":
         return G.flashlight_click(r)
+    if kind == "rooster":
+        return G.rooster_crow(r, cracked=False, pa_horn=bool(ev.get("pa_horn", True)))
+    if kind == "rooster_fals":
+        return G.rooster_crow(r, cracked=True, pa_horn=bool(ev.get("pa_horn", True)))
+    if kind == "megaphone":
+        return G.megaphone_feedback(r, dur=max(0.25, dur))
+    if kind == "alarm":
+        return G.alarm_ring(r, dur=max(0.5, dur))
+    if kind == "kettle":
+        return G.kettle_steam(max(0.6, dur), r)
     if kind == "crickets":
         return G.crickets(dur, r, voices=int(ev.get("voices", 4)))
     if kind == "birds":

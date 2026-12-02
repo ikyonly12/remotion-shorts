@@ -678,8 +678,8 @@ export function createVillageStreet(opts: VillageStreetOpts): {
       if (assets.glbs.metal_trash_can && idx % 4 === 2) {
         group.add(placeCC0Model(assets.glbs.metal_trash_can, { pos: [side * (alleyWidthM * 0.5 + 0.05), 0, zCenter - bw * 0.35], targetHeight: 0.72, rotY: idx }));
       }
-      if (assets.glbs.wooden_chair_01 && kind === "warung_shophouse") {
-        group.add(placeCC0Model(assets.glbs.wooden_chair_01, { pos: [porchX, 0, zCenter], targetHeight: 0.86, rotY: side < 0 ? 1.2 : -1.2 }));
+      if (assets.glbs.woodenchair_01 && kind === "warung_shophouse") {
+        group.add(placeCC0Model(assets.glbs.woodenchair_01, { pos: [porchX, 0, zCenter], targetHeight: 0.86, rotY: side < 0 ? 1.2 : -1.2 }));
       }
 
       curZ += bw + 0.45 + srnd(bSeed, 14) * 0.9;
