@@ -18,3 +18,13 @@ All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-rend
 
 ## [2026-12-02 23:19] Autonomous CC0 Asset Acquisition (`coffee mug cup bedroom pillow lamp radio`)
 - Auto-downloaded & registered into library: PolyHaven Model `CoffeeTable_01`, PolyHaven Model `coffee_table_round_01`, PolyHaven Model `gothic_coffee_table`
+
+## [2026-12-03 01:23] Auto-Learn from Episode `warung-toa-ayam-subuh`
+- Evaluated `warung-toa-ayam-subuh`: Composite **80.5/100** (vs Champion `kampung-nyiram-aspal-subuh` `61.8/100` -> NEW CHAMPION!)
+- Metrics: size=33.94MB (3.98Mbps), LRA=4.3, dark=3.2%, DoF=0.9, camFams=10, archDiv=0.5
+- Boosted lesson `L004_NON_REPETITIVE_VILLAGE_ARCHETYPE` -> w=1.0 (recurrence x3)
+- Boosted lesson `L008_AUDIO_SPECTRUM_AND_DOF_PRECISION` -> w=0.85 (recurrence x3)
+- Playbook `creative_world_cutaway` uses=1, win_rate -> 0.965
+- Playbook `foreground_vehicle_or_fence_frame` uses=1, win_rate -> 0.944
+- Playbook `ambient_animal_cameo` uses=1, win_rate -> 0.93
+- Weaknesses detected: DoF bokeh separation still mild (native med=0.90 > 0.75); Architecture diversity low (0.50 < 0.70 — avoid hardcoded identical houses)

@@ -7,9 +7,9 @@
       "description": "Unexpected 3-5s visual cutaway diving inside a hidden space (underwater drain, inside an engine/clock, inside a steaming wok, aerial map diagram) that explains the secret twist visually like Mancing di Got's underwater fish sequence.",
       "category": "surprise_broll",
       "priority": 1.0,
-      "uses": 0,
-      "win_rate": 0.95,
-      "last_used_episode": null
+      "uses": 1,
+      "win_rate": 0.965,
+      "last_used_episode": "warung-toa-ayam-subuh"
     },
     {
       "id": "foreground_vehicle_or_fence_frame",
@@ -17,9 +17,9 @@
       "description": "Stage characters physically behind ceramic fences, parked classic car hoods, warung glass displays, or foreground pole silhouettes with near-field DoF bokeh to create authentic Blender-grade 3D depth.",
       "category": "camera_depth",
       "priority": 0.96,
-      "uses": 0,
-      "win_rate": 0.92,
-      "last_used_episode": null
+      "uses": 1,
+      "win_rate": 0.944,
+      "last_used_episode": "warung-toa-ayam-subuh"
     },
     {
       "id": "golden_hour_long_shadows",
@@ -37,16 +37,16 @@
       "description": "Place a subtle blinking orange kampung cat on a neighbor's porch, perched bird in a transparent-bar cage, or passing distant motorbike/pedestrian to make the village feel genuinely inhabited.",
       "category": "world_life",
       "priority": 0.92,
-      "uses": 0,
-      "win_rate": 0.90,
-      "last_used_episode": null
+      "uses": 1,
+      "win_rate": 0.93,
+      "last_used_episode": "warung-toa-ayam-subuh"
     },
     {
       "id": "dutch_action_snap_punch",
       "name": "Dynamic Dutch Action Tilt + Comic Squash Reaction",
       "description": "Cant camera 5-9 deg during sneaky/action beats combined with 25-35 deg body lean, asymmetric brow/tongue expressions, and bounce-squash reactions on punchlines.",
       "category": "camera_acting",
-      "priority": 0.90,
+      "priority": 0.9,
       "uses": 0,
       "win_rate": 0.88,
       "last_used_episode": null
