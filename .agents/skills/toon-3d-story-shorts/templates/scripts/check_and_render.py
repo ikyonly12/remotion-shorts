@@ -35,8 +35,9 @@ def ffprobe_duration(path: str) -> float:
     return float(out)
 
 
-# Frozen historical benchmark episodes (pre-v3.1) exempt from v3.1 anti-laziness new-episode gates
+# Frozen historical benchmark episodes (pre-v3.1 / pre-v3.2) exempt from retroactive novelty locks
 LEGACY_FROZEN_EPISODES = {"kampung-bentar-doang", "kampung-nyiram-aspal-subuh", "bridge", "town", "lampu"}
+PRE_V32_FROZEN_EPISODES = LEGACY_FROZEN_EPISODES | {"warung-toa-ayam-subuh"}
 
 # Script keyword -> expected contextual structure/prop tokens in world.ts or breakdown.ts
 CONTEXT_DOMAIN_RULES: dict[str, tuple[str, list[str]]] = {
@@ -140,9 +141,57 @@ def check_v3_anti_laziness_gates(slug: str, ep_dir: str, lines_json: str) -> Non
     if len(acting_poses) < 3:
         errors.append(f"[V3_CRAFT_HARD_GATE:ACTING_VARIETY] Only {len(acting_poses)} expressive ArmPose states used in world.ts ({sorted(acting_poses)}); need >= 3!")
 
+    # 6. v3.2 Systemic Prevention Hard Gates (enforced on ALL new episodes post-Ep #3!)
+    if slug not in PRE_V32_FROZEN_EPISODES:
+        # 6a. [V3.2_SIGNAGE_ANTI_CLONE]: Block cloned green-white signBoardTex without explicit SignStyle
+        if "signBoardTex(" in world_src and "style:" not in world_src:
+            errors.append(
+                "[V3.2_SIGNAGE_ANTI_CLONE] world.ts calls signBoardTex() without explicit `style:` (spanduk_warung / papan_kayu_cat / papan_kapur / seng_jadul / neon_box / poster_kertas) — identical green-white boards are forbidden!"
+            )
+        if "worldContext:" in bd_txt and "signStylesUsed:" not in bd_txt:
+            errors.append(
+                "[V3.2_SIGNAGE_ANTI_CLONE] breakdown.ts worldContext missing `signStylesUsed: [...]` — declare non-cloned signage styles explicitly!"
+            )
+
+        # 6b. [V3.2_ROAD_ZONING]: Any street world MUST use roadside zoning (`roadZoningApplied: true` + `hazardCorridors`)
+        if "createVillageStreet(" in world_src:
+            if "roadZoningApplied: true" not in bd_txt or "hazardCorridors:" not in bd_txt:
+                errors.append(
+                    "[V3.2_ROAD_ZONING] world.ts uses createVillageStreet() but breakdown.ts lacks `roadZoningApplied: true` + `hazardCorridors` — buildings MUST sit on roadside lots (use `reserveHeroLot`), NEVER mid-road!"
+                )
+
+        # 6c. [V3.2_PROP_CULTURAL_FIT]: Block Western cafe / crosswalk decals inside rural kampung archetypes
+        arch_m2 = re.search(r'villageArchetype\s*:\s*["\']([^"\']+)["\']', bd_txt)
+        arch_val = arch_m2.group(1) if arch_m2 else ""
+        if arch_val in ("kampung_jawa_tradisional", "desa_lereng_gunung", "kampung_pesisir_panggung"):
+            for bad_k, reason in (
+                ("coffeecart_01", "European espresso cart clashes with rural Indonesian kampung"),
+                ("roadlines022a", "Yellow highway crosswalk strips clash with rural kampung alley"),
+                ("gothic_coffee_table", "Gothic table clashes with rural Indonesian interior"),
+            ):
+                if bad_k in world_src:
+                    errors.append(f"[V3.2_PROP_CULTURAL_FIT] '{bad_k}' used in '{arch_val}' ({reason}) — swap for authentic local prop!")
+
+        # 6d. [V3.2_ROOM_NO_DOUBLE_FURNITURE]: Never stack CC0 sofa/table/TV on top of default living_room createPBRRoomKit!
+        if "createPBRRoomKit(" in world_src and any(k in world_src for k in ("sofa_01", "coffeetable_01", "television_01")):
+            if 'roomType: "empty_shell"' not in world_src and 'roomType: "bedroom"' not in world_src and "createPBRRoomShell(" not in world_src:
+                errors.append(
+                    "[V3.2_ROOM_NO_DOUBLE_FURNITURE] world.ts adds CC0 sofa/table/TV on default living_room createPBRRoomKit() — use `createPBRRoomShell({ roomType: \"empty_shell\" })` or `roomType: \"bedroom\"`!"
+                )
+
+        # 6e. [V3.2_ORGANIC_SFX_REALISM]: Commercial-safe CC0 SFX & nuanced real_world vs comedic_gag audit
+        plan_json_path = os.path.join(ep_dir, "audio", "audio_plan.json")
+        if os.path.exists(plan_json_path):
+            sfx_res = subprocess.run(
+                [sys.executable, "scripts/fetch_cc0_sfx.py", "--check-plan", plan_json_path, "--strict"],
+                capture_output=True, text=True,
+            )
+            if sfx_res.returncode != 0:
+                errors.append("[V3.2_ORGANIC_SFX_REALISM] " + (sfx_res.stdout.strip() or sfx_res.stderr.strip()))
+
     if errors:
-        raise RuntimeError("V3.1 ANTI-LAZINESS PREFLIGHT BLOCKED:\n  - " + "\n  - ".join(errors))
-    print(f"[ANTI-LAZINESS PASS] Ledger unique, Script-to-World fit, CC0/Decals active, Voice Casting OK, {len(used_fams)} camera families + cutaway, {len(acting_poses)} acting poses + idleBreath!", flush=True)
+        raise RuntimeError("V3.2 ANTI-LAZINESS & REALITY PREFLIGHT BLOCKED:\n  - " + "\n  - ".join(errors))
+    print(f"[ANTI-LAZINESS PASS] v3.2 Ledger, Road Zoning, Signage Anti-Clone, Cultural Fit, Room Shell, Organic/Comedic SFX, Voice Casting, {len(used_fams)} camera families & {len(acting_poses)} acting poses OK!", flush=True)
 
 
 def check_preflight(slug: str, comp: str, rebuild_audio: bool = False) -> tuple[float, int]:
@@ -219,6 +268,7 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False) -> tuple[
     run(["node", "scripts/test_subtitles.mjs", words_json])
     run(["node", "scripts/qa_camera.mjs", os.path.join(ep_dir, "story.ts")])
     run(["node", "scripts/qa_contract.mjs"])
+    run(["node", "scripts/qa_scene_physics.mjs"])
     breakdown_ts = os.path.join(ep_dir, "breakdown.ts")
     if os.path.exists(breakdown_ts):
         run(["node", "scripts/qa_breakdown.mjs", breakdown_ts])

@@ -44,8 +44,10 @@ export interface LocationBible {
   baseMaterialPalette: MaterialSwatch[];
   /** Physical occlusion / boundary / overhang risks explicit to this location. */
   hazardWatchlist: string[];
-  /** Real-world safety exclusion corridors (e.g., active rail track setback). */
+  /** Real-world safety exclusion corridors (e.g., active rail track or vehicle road carriageway setback). */
   hazardCorridors?: HazardCorridor[];
+  /** Synchronized world clock time (HH:MM, e.g. "05:30") shared across ALL wall & alarm clocks in this location. */
+  worldClockTime?: string;
 }
 
 export interface MoodParticleSpec {
@@ -127,9 +129,30 @@ export interface StoryBeat {
   doorClearances?: BeatDoorClearance[];
   /** Explicit vehicle/tool actions requiring a concrete 3D/2D asset (blocks empty-handed substitution). */
   requiredCoreAssets?: BeatActionAssetReq[];
+  /** Optional crossfade duration (frames); MUST be 0 on hard location changes to prevent 2D actor ghosting! */
+  xfade?: number;
+  /** Non-speaking visible actors checked against awkward half-face viewport edge cropping (`[EDGE_CROP_ACTOR]`). */
+  passiveActors?: Array<{ id: string; pos: V3; headHeight?: number }>;
+  /** Narrative character states in this beat (e.g. `{ mbah: "sleeping" }`) checked against premature background resets! */
+  characterStates?: Record<string, string>;
+  /** Longest continuous unchanged acting pose hold in this beat (seconds); speaking characters MUST stay <= 2.4s! */
+  maxSinglePoseSec?: number;
 }
 
-/** Script-first World Context Manifest (v3.1 Anti-LLM-Laziness Contract). */
+export interface CharacterStateTransition {
+  actorId: string;
+  fromState: string;
+  toState: string;
+  /** Beat ID where the trigger happens (actor MUST remain in `fromState` for beats strictly prior to this!). */
+  triggerBeatId: number;
+}
+
+export interface PropChronologySpec {
+  propId: string;
+  statesByBeat: Record<number, "absent" | "arriving" | "parked" | "departing">;
+}
+
+/** Script-first World Context Manifest (v3.2 Anti-LLM-Laziness & Reality Contract). */
 export interface WorldContextManifest {
   /** Narrative setting type derived strictly from SCRIPT.md (e.g., "bengkel_pinggir_jalan", "pasar_subuh", "gang_padat_kota"). */
   settingType: string;
@@ -145,6 +168,10 @@ export interface WorldContextManifest {
   newAssetsAdded: string[];
   /** Creative Playbook surprise devices used (must include >= 1 cutaway/visual surprise). */
   surpriseDevices: string[];
+  /** Explicit SignStyle variants used across episode signage (blocks identical green-white clones!). */
+  signStylesUsed?: string[];
+  /** Confirms street locations enforce Road Right-of-Way zoning (buildings sit on roadside lots, never mid-carriageway). */
+  roadZoningApplied?: boolean;
 }
 
 export interface StoryBreakdown {
@@ -153,6 +180,10 @@ export interface StoryBreakdown {
   beats: StoryBeat[];
   /** Mandatory on all v3.1+ episodes: enforces script-to-world context fit, anti-repetition & novelty quota. */
   worldContext?: WorldContextManifest;
+  /** Optional v3.2 character state continuity transitions (prevents sleeping actors waking early in background!). */
+  stateTransitions?: CharacterStateTransition[];
+  /** Optional v3.2 vehicle/prop chronological timelines (prevents vehicle teleportation across beats!). */
+  propTimelines?: PropChronologySpec[];
 }
 
 export interface BreakdownAuditResult {
@@ -483,6 +514,19 @@ export function validateStoryBreakdown(breakdown: StoryBreakdown): BreakdownAudi
     if (!wc.surpriseDevices?.length) {
       violations.push("[SURPRISE_QUOTA] worldContext.surpriseDevices must include >= 1 creative playbook device (e.g. creative_world_cutaway)");
     }
+    if (wc.signStylesUsed !== undefined) {
+      const uniqSigns = new Set(wc.signStylesUsed.filter(Boolean));
+      if (uniqSigns.size === 0 || (uniqSigns.size === 1 && uniqSigns.has("classic_enamel"))) {
+        violations.push("[SIGNAGE_VARIETY] worldContext.signStylesUsed cannot rely solely on default 'classic_enamel' green-white boards — use authentic SignStyle variants (spanduk_warung, papan_kayu_cat, papan_kapur, seng_jadul, neon_box, poster_kertas)");
+      }
+    }
+    if (wc.roadZoningApplied) {
+      for (const loc of breakdown.locations) {
+        if (loc.horizon.biome !== "indoor_enclosed" && (!loc.hazardCorridors || loc.hazardCorridors.length === 0)) {
+          violations.push(`[ROAD_RIGHT_OF_WAY] Exterior location '${loc.id}' enables roadZoningApplied but defines 0 hazardCorridors — attach street.zoning.roadCorridor!`);
+        }
+      }
+    }
   }
 
   for (const loc of breakdown.locations) {
@@ -634,6 +678,11 @@ export function validateStoryBreakdown(breakdown: StoryBreakdown): BreakdownAudi
     // Prevent stagnant duplicate camera angles within the same location across consecutive beats
     if (i > 0) {
       const prev = breakdown.beats[i - 1];
+      if (prev.locationId !== beat.locationId && (beat.xfade ?? 0) > 0) {
+        violations.push(
+          `[TRANSITION_GHOSTING] Beat ${beat.id} crosses locations ('${prev.locationId}' -> '${beat.locationId}') with xfade=${beat.xfade} > 0 — use hard cut (xfade: 0) to prevent 2D ghosting`,
+        );
+      }
       if (prev.locationId === beat.locationId) {
         const dp = Math.hypot(
           beat.camera.pos[0] - prev.camera.pos[0],
@@ -644,6 +693,61 @@ export function validateStoryBreakdown(breakdown: StoryBreakdown): BreakdownAudi
         if (dp < 0.35 && df < 4) {
           violations.push(
             `[CAMERA_DIVERSITY] Beat ${beat.id} repeats nearly identical camera from Beat ${prev.id} inside '${loc.id}' (dp=${dp.toFixed(2)}m, dfov=${df})`,
+          );
+        }
+      }
+    }
+
+    // Passive actor viewport edge-crop guard (v3.2 — prevents half-sliced heads on left/right screen edge)
+    if (beat.passiveActors?.length) {
+      for (const pa of beat.passiveActors) {
+        const headPt: V3 = [pa.pos[0], pa.pos[1] + (pa.headHeight ?? 1.46), pa.pos[2]];
+        const ndc = projectNdc(headPt, beat.camera, 9 / 16);
+        if (ndc.inFront && Math.abs(ndc.x) > 0.84 && Math.abs(ndc.x) < 1.06 && Math.abs(ndc.y) < 0.95) {
+          violations.push(
+            `[EDGE_CROP_ACTOR] Beat ${beat.id} passive actor '${pa.id}' is half-sliced at viewport edge (ndcX=${ndc.x.toFixed(2)}) — step inside (|ndcX|<=0.80) or clear outside`,
+          );
+        }
+      }
+    }
+
+    // Intra-shot single-pose freeze guard for speaking actors (v3.2 — prevents 4s frozen hands-up poses)
+    if (beat.speakingActor?.isDialogue && beat.maxSinglePoseSec !== undefined && beat.maxSinglePoseSec > 2.4) {
+      violations.push(
+        `[POSE_FREEZE] Beat ${beat.id} dialogue actor '${beat.speakingActor.id}' holds one static pose for ${beat.maxSinglePoseSec.toFixed(2)}s (>2.4s) — transition ArmPose mid-sentence!`,
+      );
+    }
+  }
+
+  // Character state continuity transitions across beats (v3.2 — prevents sleeping actors waking early in background!)
+  if (breakdown.stateTransitions?.length) {
+    for (const tr of breakdown.stateTransitions) {
+      for (const b of breakdown.beats) {
+        const st = b.characterStates?.[tr.actorId];
+        if (!st) continue;
+        if (b.id < tr.triggerBeatId && st === tr.toState) {
+          violations.push(
+            `[STATE_CONTINUITY] Actor '${tr.actorId}' enters '${tr.toState}' prematurely in Beat ${b.id} (trigger is Beat ${tr.triggerBeatId}; must remain '${tr.fromState}')`,
+          );
+        }
+      }
+    }
+  }
+
+  // Vehicle / hero prop chronological timeline guard (v3.2 — prevents vehicle already parked at destination before arriving!)
+  if (breakdown.propTimelines?.length) {
+    for (const pt of breakdown.propTimelines) {
+      const ids = Object.keys(pt.statesByBeat).map(Number).sort((a, b) => a - b);
+      let seenParkedAtDest = false;
+      let firstParkedId = -1;
+      for (const bid of ids) {
+        const st = pt.statesByBeat[bid];
+        if (st === "parked" && !seenParkedAtDest) {
+          seenParkedAtDest = true;
+          firstParkedId = bid;
+        } else if (st === "arriving" && seenParkedAtDest) {
+          violations.push(
+            `[PROP_CONTINUITY] Prop '${pt.propId}' is already 'parked' in Beat ${firstParkedId} BEFORE 'arriving' in Beat ${bid} (teleportation bug!)`,
           );
         }
       }

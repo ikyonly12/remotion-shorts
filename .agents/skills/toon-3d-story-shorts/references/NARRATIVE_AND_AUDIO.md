@@ -1,47 +1,52 @@
-# Narrative Pacing, Voiceover, Subtitle & Adaptive Score Guide
+# Narrative Pacing, Voiceover, Subtitle & Adaptive Score Guide (`v3.2.0`)
 
-Empirical standards for high-retention 1080x1920 30fps animated story shorts across English (`en`) and Bahasa Indonesia (`id`).
+Empirical standards for high-retention 1080×1920 30fps animated story shorts across English (`en`) and Bahasa Indonesia (`id`), safe for **commercial YouTube monetization**.
 
 ---
 
 ## 1. Story & Script Structure (`SCRIPT.md`)
-- **Runtime**: 50–75 seconds (`1500–2250` frames at `30 fps`), voice starting near frames `1–6` (no slow logo intros or trailing end cards).
-- **Narrative Formula (~160–220 spoken words)**:
-  1. **Hook (0–4s)**: Paradox, surprising historical origin, or prediction error immediately in sentence 1 (~10–16 words).
-  2. **Concrete Setting (1–2 lines)**: Named everyman or specific location/era cues, present tense.
-  3. **Escalation (3–5 beats)**: Short character reactions/dialogue lines, escalating absurdity or stakes.
-  4. **Mechanism Pivot ("You see," / "Ternyata,...")**: Reveal the true physics, design, biology, or psychology behind the mystery via an everyday visual analogy.
+- **Runtime**: 55–72 seconds (`1650–2160` frames at `30 fps`), voice starting near frames `1–6` (no slow logo intros or trailing end cards).
+- **Narrative Formula (~165–220 spoken words, pacing `>= 2.95 words/s`, `max_gap <= 0.45s`)**:
+  1. **Hook (0–4s)**: Paradox, surprising everyday quirk, or prediction error immediately in sentence 1 (~10–16 words).
+  2. **Concrete Setting (1–2 lines)**: Named everyman + specific regional/contextual place cues.
+  3. **Escalation (3–5 beats)**: Short expressive character dialogue turns + at least 1 **Creative World Cutaway** (e.g. bedroom, interior, close-up mechanism).
+  4. **Mechanism Pivot ("You see," / "Ternyata,...")**: Reveal the true reason/physics/comedy behind the quirk.
   5. **Callback / Ironic Payoff**: Crisp 1–2 sentence closing punchline tied back to the opening hook.
-- Ground any factual claims with source citations at the top of `SCRIPT.md`.
 
 ---
 
-## 2. Camera, Motion, & Pattern Interrupts (`v2.1.0`)
-- **Continuous Motion & Optical Dissolves**: Avoid frozen static holds AND avoid jarring hard jump-cuts on every 1.5s sentence. Drive continuous motion inside every shot via `driftCam()`, `speakerCloseShot()`, `pushK`, and `handheldSway()`, and join beat/location changes with smooth `smoothDissolveShots()` (`xfade: 8–14` frames, `0.27–0.47s`, or `24f` for dream/underwater transitions).
-- **Framing Hierarchy**: Follow reference pacing (**~60%+ MCU/MS**, **~30% medium/two-shot**, **~10% wide establish**). Whenever a character speaks dialogue in their own voice, frame them via `speakerCloseShot()` + `speechLipAt()` lip-sync so viewers immediately identify the speaker.
-- **Visual Micro-Beats (every 2–3s)**: Expression transitions, phonetic lip-sync (`speechLipAt`), eye blinks (`blinkAt`), real locomotion (`locomotionPhase`), pose/vehicle action (`ride_bike`/`ride_moto`), or physical 3D analogy props (`createComicClockBoard3D`).
+## 2. Camera Grammar v3, Transitions & Framing Hygiene (`v3.2.0`)
+- **Hard Cuts Across Locations (`xfade: 0`)**: NEVER use optical crossfade (`xfade > 0`) when changing physical locations (`sceneA !== sceneB`) or large camera angles (`> 60°`) — crossfading 2D actors across mismatched cameras causes distracting double-exposure ghosting (`[TRANSITION_GHOSTING]`). Reserve short dissolves (`4–6f`) strictly for gentle time-passage beats inside the same location.
+- **Whip-Pan Safety**: Ensure `whipPanMix` trajectory never passes directly through a foreground actor's head.
+- **Framing & Edge-Crop Hygiene**:
+  - Target `16–24` shots across `>= 4` distinct Camera Grammar v3 families (`craneSweepShot`, `corridorPerspectiveShot`, `lowRevealShot`, `dutchActionShot`, `foregroundFrameShot`, `overShoulderShot`, `macroInsertShot`, `speakerCloseShot`, `twoShotDialogue`, `cutawayBrollShot`).
+  - Keep hero props cleanly inside inner safe framing (`|ndcX| <= 0.72`) and check `passiveActors` against `[EDGE_CROP_ACTOR]` so bystander heads are never sliced in half at the screen border.
+  - Transition active speaking actor poses every **`<= 2.2s`** via `poseAtBeat()` (`[POSE_FREEZE]`).
 
 ---
 
-## 3. Expressive TTS, Multi-Speaker Timbre & Broadcast Vocal EQ (`v2.1.0`)
-- Never compress audio timing destructively via `atempo`. Instead, tune per-line phrasing, pauses, and distinct speaker weights in `src/series/<slug>/voice/lines.json`.
-- **Broadcast Vocal Clarity EQ (`tts_engine.py`)**: Raw Edge neural voices accumulate sub-250Hz chest mud (`~40% <250Hz`). `MASTER_VOCAL_AF_EDGE` applies `highpass=120Hz`, `-5.5 dB @ 185Hz` mud cut, `+4.2 dB @ 2.8kHz` conversational presence, `+2.4 dB @ 5.8kHz` air, and gentle `1.7:1` compression (`loudnorm I=-14.6:LRA=8`), lifting spectral centroid toward `2100–2500 Hz` and preserving lively vocal crest (`>= 15 dB`).
-- **Mandatory Multi-Speaker Separation**: Never give two distinct characters identical voice + weight. `ensure_speaker_timbre_diversity()` in `scripts/tts_engine.py` auto-shifts colliding Edge speakers onto distinct formant weights (`heavy`, `bright_youth`, `gruff`, `light`). In `--engine elevenlabs` production mode (reads `ELEVENLABS_API_KEY` silently from gitignored `.env`, outputs `mp3_44100_128` + exact character alignment), map distinct real native voice presets per role (`id_male`, `id_male_doc`, `id_male_alt`, `id_male_casual`, `id_male_young`, `id_female`, `id_female_alt`, `en_male`, `en_female`) so every character has an unmistakable natural timbre.
-- **Breathing & Comedic Pauses (`LRA 3.0–5.0 LU`)**: Include deliberate `0.20–0.45s` pauses around hooks, dialogue turns, and punchlines so loudness range breathes dynamically instead of flattening into a `1.8 LU` wall-of-sound.
+## 3. Expressive TTS, Voice Archetype Casting & Diegetic Voice DSP (`v3.2.0`)
+- Never apply destructive `atempo` speedup. Tune natural phrasing, pauses (`0.12–0.32s`), and avoid mid-phrase choppy commas before vocatives (e.g. write `"biar kampung nggak sepi Nduk"` instead of `"...sepi, Nduk,"` so TTS doesn't snap awkwardly).
+- **Mandatory Character Voice Archetype Matrix (`scripts/tts_engine.py --check-casting`)**:
+  - NEVER cast calm audiobook voices (`Baron`/`Fikri`/`Anjani`) onto high-emotion dialogue (`angry`, `gossip`, `shock`, `intense`) and NEVER give two different dialogue characters the same voice key.
+  - **Indonesian ElevenLabs Cast**: `id_male` (`Saos cocol`, narrator), `id_ibu_sepuh` (`Mama Mini`, warm husky mother), `id_ibu_gosip` (`Arirang`, bubbly gossip), `id_bapak_tegas` (`Tigor`, stern authority), `id_bapak_jawa` (`Alul`, warm Javanese bapak), `id_sesepuh_jawa` (`Dk Tirta` — **pair with `"weight": "elder_gravel"` and `speed <= 1.06` for genuine 65+ grandfather timbre!**), `id_pemuda_enerjik` (`Ryan`, youth), `id_warga_heboh` (`Arsal`, fast villager).
+- **Per-Line Diegetic Voice DSP Bus (`voice_fx` in `lines.json` → `words.json` → `hybrid_mix.py`)**:
+  - Whenever a character speaks through a **megaphone / TOA horn / phone / radio / from the next room**, set `"voice_fx": "megaphone" | "pa_horn" | "phone" | "radio" | "muffled_next_room" | "indoor_reverb"` directly on that line in `lines.json`! `hybrid_mix.py` automatically applies smooth acoustic bandpass + horn overdrive + slapback echo to that exact spoken span.
 
 ---
 
-## 4. Word-Highlighted Subtitles & Persistent Watermark (`src/core/Subtitles.tsx`)
-- Render single rhythmic chunks of `2–4` words in lower-third safe zone (`bottomPx ~ 420` at `1080x1920`).
-- Current spoken word highlights in bright gold (`#FACC15`) against `#FFFFFF` bold sans with dark outline.
-- Watermark (`@handle`) renders independently of subtitle gaps (`if (!active && !watermark) return null`) pinned at a fixed `bottom` offset so it NEVER flickers or jumps during breath pauses or tail frames.
+## 4. Word-Highlighted Subtitles & Clean Watermark Clearance (`src/core/Subtitles.tsx`)
+- Render rhythmic `2–4` word chunks in lower-third safe zone (`bottomPx ~ 420` at `1080×1920`), active word highlighted in gold (`#FACC15`) with heavy dark outline + soft halo drop shadow so text stays readable even over bright props.
+- Keep optional channel watermark (`watermark`) dropped cleanly below subtitle descenders (`wmTop: 34–36px`) and never hardcode an unrelated handle.
 
 ---
 
-## 5. Story-Adaptive Music, Headroom & Broadcast Mastering (`scripts/audio_core/`)
-- Define narrative energy changes in `src/series/<slug>/audio/audio_plan.json` via **`sections[]`** (`hook`, `groove`, `drop`, `tense`, `peak`, `payoff`), matching `MoodRecipe.audioHint`.
-- **Reference-Calibrated Headroom (`hybrid_mix.py`)**:
-  - Hero Voice: **`-14.6 LUFS`**
-  - BGM Bed: **`-24.5 LUFS`** in speech gaps, ducking **`-5.5 dB`** to **`~ -29.5..-30.0 LUFS`** under speech (**`14–16 dB` vocal-to-BGM SNR**, lifting warmly in comedic pauses without ever drowning dialogue).
-  - Continuous ambience loops (`loop: true`) automatically duck `-4.5 dB` during speech.
-- Master output (`audio/mix.wav`) via `scripts/audio_core/hybrid_mix.py` (`4x resample_poly` true-peak lookahead limiter) to broadcast **`-14.2 LUFS`** and strictly **`<= -1.0 dBTP`**.
+## 5. Commercial-Safe YouTube SFX (`real_world` vs `comedic_gag`) & Broadcast Mastering
+- **Commercial YouTube License Policy (`scripts/fetch_cc0_sfx.py`)**:
+  - **ALLOWED**: `CC0-1.0`, `Public-Domain`, `YouTube Audio Library`, `Royalty-Free Commercial`, or `CC-BY-4.0` (with mandatory credit in video description + `public/sfx/LICENSES.md`).
+  - **HARD-BLOCKED**: `CC-BY-NC` and `Sampling+`. Note that **Freesound's Free API Terms are non-commercial** — for automated commercial pipelines, prefer **Wikimedia Commons CC0/PD** (`python scripts/fetch_cc0_sfx.py --search-wikimedia "<query>"`) or manually imported CC0 commercial packs (`--import-file`) into `public/sfx/`.
+- **Nuanced Diegetic vs Comedic Gag Policy (`intent` in `audio_plan.json`)**:
+  - **`intent: "real_world"`**: Real live animals, mechanical twin-bell alarms, sizzling oil, real rain, vehicles, footsteps → **MUST use real commercial-safe CC0 recordings** (`public/sfx/`).
+  - **`intent: "comedic_gag" | "speaker_recording" | "cartoon_accent"`**: Deliberately fake/cracked speaker recordings (e.g. fake PA rooster playback), toy horns, cartoon pops/whooshes → **EXPLICITLY ALLOWED** as creative procedural/warped SFX!
+- **Broadcast Master Calibration (`scripts/audio_core/hybrid_mix.py`)**:
+  - Hero Voice: `-14.6 LUFS` | BGM Bed: `-24.5 LUFS` ducking `-5.5 dB` under speech (`SNR ~14–16 dB`) | Ambience loops duck `-4.5 dB` | Final Master: **`-14.2 LUFS`**, **`LRA 3.5–5.0 LU`**, **`<= -1.0 dBTP`** (`4×` oversampled limiter), `low<250Hz <= 22%`.

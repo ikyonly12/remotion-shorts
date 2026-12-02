@@ -131,10 +131,19 @@ def main() -> int:
     copied += copy_tree_clean(TEMPLATES_DIR / "src/calibration", target / "src/calibration")
     copied += copy_tree_clean(TEMPLATES_DIR / "scripts", target / "scripts")
     copied += copy_tree_clean(TEMPLATES_DIR / "workflows", target / ".github/workflows")
+    if (TEMPLATES_DIR / "experience").exists():
+        # Copy persistent Experience Brain (`lessons.json`, `anti_repetition_ledger.json`, `creative_playbook.json`, `episodes.jsonl`, `CHANGELOG.md`)
+        exp_dst = target / "experience"
+        if args.force_config or not exp_dst.exists():
+            copied += copy_tree_clean(TEMPLATES_DIR / "experience", exp_dst)
 
     cfg_map = [
         ("config/AGENTS.md", "AGENTS.md", True),
         ("config/pbr_LICENSES.md", "public/pbr/LICENSES.md", True),
+        ("config/models_MANIFEST.json", "public/models/MANIFEST.json", args.force_config),
+        ("config/models_CATALOG_INDEX.json", "public/models/CATALOG_INDEX.json", True),
+        ("config/sfx_MANIFEST.json", "public/sfx/MANIFEST.json", args.force_config),
+        ("config/sfx_LICENSES.md", "public/sfx/LICENSES.md", True),
         ("config/package.json", "package.json", args.force_config),
         ("config/tsconfig.json", "tsconfig.json", args.force_config),
         ("config/eslint.config.mjs", "eslint.config.mjs", args.force_config),
@@ -158,11 +167,13 @@ def main() -> int:
         copied += 1
 
     (target / "src/series").mkdir(parents=True, exist_ok=True)
-    print(f"[BOOTSTRAP] Installed/updated {copied} engine, script, workflow & config files into {target}")
+    (target / "public/sfx").mkdir(parents=True, exist_ok=True)
+    print(f"[BOOTSTRAP] Installed/updated {copied} v3.2 engine, script, experience, workflow & config files into {target}")
 
     if not args.skip_assets:
         fetched = download_polyhaven_assets(target)
         print(f"[ASSETS] Downloaded {fetched} missing Poly Haven CC0 files (existing files kept).")
+        print("[NEXT STEPS] Run:\n  npm install\n  python scripts/fetch_cc0_assets.py --build-index --install-pack tier1_full --register-ts\n  node scripts/qa_contract.mjs && node scripts/qa_scene_physics.mjs && node scripts/qa_breakdown.mjs")
     else:
         print("[ASSETS] Skipped asset download (--skip-assets).")
     return 0

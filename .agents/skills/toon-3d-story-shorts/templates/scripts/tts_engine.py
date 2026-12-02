@@ -186,6 +186,7 @@ WEIGHT_FILTERS = {
     "bright_youth": "rubberband=pitch=1.15:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=220:t=q:w=1.2:g=-3.0,equalizer=f=3200:t=q:w=1.2:g=2.6",
     "heavy": "rubberband=pitch=0.84:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=180:t=q:w=1.2:g=-1.5,equalizer=f=2400:t=q:w=1.2:g=2.0",
     "gruff": "rubberband=pitch=0.79:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=170:t=q:w=1.1:g=-1.0,equalizer=f=2500:t=q:w=1.1:g=2.8",
+    "elder_gravel": "rubberband=pitch=0.89:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=240:t=q:w=1.2:g=1.8,equalizer=f=1900:t=q:w=1.1:g=-1.5,equalizer=f=3400:t=q:w=1.3:g=2.2",
     "light": "rubberband=pitch=1.12:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=220:t=q:w=1.2:g=-3.0,equalizer=f=3200:t=q:w=1.2:g=2.4",
     "cross_male": "rubberband=pitch=0.72:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=180:t=q:w=1.1:g=-1.0,equalizer=f=2400:t=q:w=1.2:g=2.2",
     "cross_female": "rubberband=pitch=1.34:formant=shifted:pitchq=quality:transients=crisp,equalizer=f=200:t=q:w=1.1:g=-4.5,equalizer=f=3100:t=q:w=1.3:g=2.8",
@@ -396,16 +397,20 @@ async def run_edge(cfg: dict, out_wav: str, out_words: str):
                 trim_off_s = 0.0
 
             speaker = line.get("speaker", "narrator")
+            vfx = line.get("voice_fx")
             for w in w_raw:
                 ws = max(0.0, w["s"] - trim_off_s)
                 we = max(ws + 0.04, w["e"] - trim_off_s)
-                all_words.append({
+                rec = {
                     "word": w["word"],
                     "s": round(t_cursor + min(ws, line_dur), 4),
                     "e": round(t_cursor + min(we, line_dur), 4),
                     "speaker": speaker,
                     "mood": line.get("mood", "narrate"),
-                })
+                }
+                if vfx:
+                    rec["voice_fx"] = str(vfx)
+                all_words.append(rec)
 
             pause = float(line.get("pause", pros["pause"]))
             stems.append(y)
@@ -577,16 +582,20 @@ def run_elevenlabs(cfg: dict, out_wav: str, out_words: str):
                 line_words = fallback_word_timings(text, line_dur)
                 trim_off_s = 0.0
 
+            vfx = line.get("voice_fx")
             for w in line_words:
                 ws = max(0.0, float(w["s"]) - trim_off_s)
                 we = max(ws + 0.04, float(w["e"]) - trim_off_s)
-                all_words.append({
+                rec = {
                     "word": w["word"],
                     "s": round(t_cursor + min(ws, line_dur), 4),
                     "e": round(t_cursor + min(we, line_dur), 4),
                     "speaker": speaker,
                     "mood": line.get("mood", "narrate"),
-                })
+                }
+                if vfx:
+                    rec["voice_fx"] = str(vfx)
+                all_words.append(rec)
 
             pause = float(line.get("pause", pros["pause"]))
             stems.append(y)
@@ -618,9 +627,10 @@ def run_elevenlabs(cfg: dict, out_wav: str, out_words: str):
 
 
 def validate_voice_casting(cfg: dict) -> list[str]:
-    """[VOICE_CAST_FIT] Checks that high-emotion/character lines are never miscast onto calm audiobook voices."""
+    """[VOICE_CAST_FIT v3.2] Checks voice-archetype fit, distinct character casting, and elder age alignment."""
     warnings: list[str] = []
     default_key = cfg.get("default_voice", "id_male")
+    voice_to_speaker: dict[str, str] = {}
     for idx, line in enumerate(cfg.get("lines", [])):
         mood = str(line.get("mood", "narrate")).lower()
         sp = str(line.get("speaker", "narrator")).lower()
@@ -632,6 +642,17 @@ def validate_voice_casting(cfg: dict) -> list[str]:
             warnings.append(
                 f"Line #{idx+1} speaker={sp!r} mood={mood!r} uses calm voice {v_key!r} ({meta['name']}) — cast to id_bapak_tegas / id_ibu_gosip / id_pemuda_enerjik / id_warga_heboh!"
             )
+        if any(k in sp for k in ("mbah", "kakek", "eyang", "aki", "nenek", "opo", "opa", "oma")) and meta.get("age") == "young":
+            warnings.append(
+                f"Line #{idx+1} elder speaker={sp!r} uses young voice {v_key!r} — use id_sesepuh_jawa / id_ibu_sepuh (optionally weight='elder_gravel')!"
+            )
+        prev_sp = voice_to_speaker.get(v_key)
+        if prev_sp and prev_sp != sp:
+            warnings.append(
+                f"Line #{idx+1} speaker={sp!r} reuses identical voice {v_key!r} already cast to {prev_sp!r} — assign distinct voice personas for clear timbre contrast!"
+            )
+        else:
+            voice_to_speaker[v_key] = sp
     return warnings
 
 

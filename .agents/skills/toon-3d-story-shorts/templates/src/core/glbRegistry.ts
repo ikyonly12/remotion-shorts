@@ -90,6 +90,40 @@ export const CC0_DECALS: Record<string, { color: string; opacity?: string; norma
 export type CC0ModelKey = keyof typeof CC0_MODELS;
 export type CC0DecalKey = keyof typeof CC0_DECALS;
 
+/**
+ * Cultural & Setting Coherence Tags (v3.2):
+ * Prevents modern Western/cafe/highway assets (e.g. espresso `coffeecart_01`, `gothic_coffee_table`,
+ * `roadlines022a` crosswalk strips) from silently leaking into traditional rural Indonesian village worlds!
+ */
+export const CC0_RESTRICTED_CULTURE_TAGS: Partial<Record<CC0ModelKey | CC0DecalKey, { style: string; avoidIn: string[]; suggestion: string }>> = {
+  coffeecart_01: {
+    style: "western_cafe",
+    avoidIn: ["kampung_jawa_tradisional", "desa_lereng_gunung", "kampung_pesisir_panggung"],
+    suggestion: "Use createJavaneseWarungSaung / wooden_table_01 / gerobak instead of European espresso coffee cart in rural kampung.",
+  },
+  gothic_coffee_table: {
+    style: "western_classic",
+    avoidIn: ["kampung_jawa_tradisional", "gang_padat_kota", "kampung_pesisir_panggung"],
+    suggestion: "Use coffeetable_01 or woodentable_01 for authentic Indonesian interiors.",
+  },
+  roadlines022a: {
+    style: "urban_crosswalk_marking",
+    avoidIn: ["kampung_jawa_tradisional", "desa_lereng_gunung", "kampung_pesisir_panggung"],
+    suggestion: "Rural kampung alleys do not have yellow striped highway/guiding-block markings; use leaking012a/leaking017b/manholecover011.",
+  },
+};
+
+export function checkPropCulturalFit(keys: readonly string[], archetype: string): string[] {
+  const warnings: string[] = [];
+  for (const k of keys) {
+    const rule = CC0_RESTRICTED_CULTURE_TAGS[k as CC0ModelKey | CC0DecalKey];
+    if (rule && rule.avoidIn.includes(archetype)) {
+      warnings.push(`[PROP_CULTURAL_FIT] Asset '${k}' (${rule.style}) clashes with '${archetype}'. ${rule.suggestion}`);
+    }
+  }
+  return warnings;
+}
+
 /** Builds a glbs map ready to pass into `preloadAssetPack({ glbs: pickCC0Models([...]) })`. */
 export function pickCC0Models(keys: readonly CC0ModelKey[]): Record<string, string> {
   const out: Record<string, string> = {};
@@ -151,13 +185,24 @@ export function placeCC0Model(template: THREE.Object3D | undefined, opts: PlaceC
     m.castShadow = castShadow;
     m.receiveShadow = receiveShadow;
     if (noInk) m.layers.set(NOINK);
-    if (tint && m.material) {
-      const cloneMat = (mat: THREE.Material) => {
-        const cm = mat.clone() as THREE.MeshStandardMaterial;
-        if (cm.color) cm.color.multiply(tint);
+    if (m.material) {
+      const fixMat = (mat: THREE.Material) => {
+        const std = mat as THREE.MeshPhysicalMaterial;
+        const hasTransmission = typeof std.transmission === "number" && std.transmission > 0.2;
+        if (!tint && !hasTransmission) return mat;
+        const cm = mat.clone() as THREE.MeshPhysicalMaterial;
+        if (hasTransmission) {
+          // Without a dedicated transmission render pass, WebGL renders transmissive glass opaque black (e.g. alarm_clock_01)!
+          cm.transmission = 0;
+          cm.transparent = true;
+          cm.opacity = 0.24;
+          cm.roughness = 0.1;
+          cm.depthWrite = false;
+        }
+        if (tint && cm.color) cm.color.multiply(tint);
         return cm;
       };
-      m.material = Array.isArray(m.material) ? m.material.map(cloneMat) : cloneMat(m.material);
+      m.material = Array.isArray(m.material) ? m.material.map(fixMat) : fixMat(m.material);
     }
   });
 
@@ -177,5 +222,6 @@ export function placeCC0Model(template: THREE.Object3D | undefined, opts: PlaceC
   wrapper.add(clone);
   wrapper.position.set(pos[0], pos[1], pos[2]);
   wrapper.rotation.set(rotX, rotY, rotZ);
+  wrapper.userData.collider = { role: "cc0", width: size.x * s, height: size.y * s, depth: size.z * s };
   return wrapper;
 }

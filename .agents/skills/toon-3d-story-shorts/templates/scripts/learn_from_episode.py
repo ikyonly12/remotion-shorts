@@ -156,13 +156,17 @@ def _inspect_episode_code(slug: str) -> dict[str, Any]:
     info["camera_angle_families"] = len(fams)
     info["camera_families_list"] = fams
 
-    # Architecture diversity: modular building types / village archetype usage
+    # Architecture diversity: modular building types, village street archetypes & bespoke sculpted hero buildings (v3.2 fixed detector!)
     arch_hits = set(re.findall(
-        r"createVillageStreet|house_1f_classic|house_2f_kontrakan|house_limasan|house_stilt_wood|warung_shophouse|corner_kiosk",
+        r"createVillageStreet|createModularBuilding|createJavaneseWarungSaung|createPBRRoomShell|house_1f_classic|house_2f_kontrakan|house_limasan|house_stilt_wood|warung_shophouse|corner_kiosk",
         world_txt,
     ))
-    info["arch_diversity_score"] = round(min(1.0, len(arch_hits) / 4.0 + (0.25 if "createVillageStreet" in world_txt else 0.0)), 2)
-    info["uses_cc0_models"] = bool(re.search(r"placeGLB|preloadGLBPack|public/models|models/polyhaven", world_txt))
+    uses_street = "createVillageStreet" in world_txt
+    uses_clone_boxes = len(re.findall(r"\bcreatePBRHouse\s*\(", world_txt)) > 2
+    base_arch = 0.72 if (uses_street and not uses_clone_boxes) else 0.0
+    extra_arch = min(0.28, max(0, len(arch_hits) - (1 if uses_street else 0)) * 0.14)
+    info["arch_diversity_score"] = round(min(1.0, base_arch + extra_arch if uses_street else len(arch_hits) / 4.0), 2)
+    info["uses_cc0_models"] = bool(re.search(r"placeCC0Model|pickCC0Models|preloadCC0Models|placeGLB|preloadGLBPack|public/models|models/polyhaven", world_txt))
 
     # Expressive acting variety
     poses = set(re.findall(
@@ -386,6 +390,17 @@ def cmd_learn(
         _sync_skill()
 
     print(f"[LEARN PASS] Episode '{slug}' scored {score}/100 ({'NEW CHAMPION' if beat_champ else f'vs champ {prev_champ}'}). Weaknesses: {weaknesses or 'none'}")
+    print(
+        "[NEXT MANDATORY STEP — MULTIMODAL MP4 CRITIQUE (v3.2)]:\n"
+        f"  Open & watch '{mp4}' directly with your multimodal video+audio reader (NOT only static grids!) and inspect:\n"
+        "  1) Urban Spatial Logic (zero mid-road buildings, clean curbs/lots)\n"
+        "  2) Real-3D Collisions & Zero-Floating (lamps w/ cords, joined roofs, no double furniture, no prop inside display case)\n"
+        "  3) Signage Variety (zero cloned green-white metal boards; real illustrated room paintings)\n"
+        "  4) 2D-3D Character Physics (bodyBack when riding/facing away, attached hand sockets, grounded shadows, no 4s frozen poses)\n"
+        "  5) State & Prop Continuity (sleeping characters stay asleep until trigger; vehicles never teleport; clocks agree)\n"
+        "  6) Audio Realism & Commercial Safety (real CC0 recordings for real_world sounds, comedic_gag allowed, Voice DSP on megaphones/phones)\n"
+        "  7) Transitions & Subtitles (hard cuts across locations, crisp subtitle contrast, no half-sliced edge actors)"
+    )
     return 0
 
 

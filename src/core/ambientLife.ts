@@ -2,7 +2,8 @@
 // Volumetric Streetlamp / Flashlight Light Cones & Orbiting Night Motes — makes worlds feel genuinely inhabited.
 import * as THREE from "three";
 import { NOINK } from "./ink";
-import { makePBRMat } from "./pbr";
+import { ctex } from "./paint";
+import { canvasToPBRMaps, makePBRMat } from "./pbr";
 import { V3 } from "./camera";
 
 export interface KampungCatOpts {
@@ -12,19 +13,46 @@ export interface KampungCatOpts {
 }
 
 /**
- * Adorable seated 3D Kampung Cat (`kucing oren / belang`) with animated blinking eyes,
- * twitching ears & gently swaying curved tail — place on house porches, walls, or steps!
+ * Textured 3D Kampung Cat (`kucing oren / belang`, v3.2 PBR matte fur + tabby stripes + whiskers)
+ * with animated blinking eyes, twitching ears & swaying tail — blends organically into PBR environments!
  */
 export function createKampungCat(opts: KampungCatOpts): {
   group: THREE.Group;
   update: (t: number) => void;
 } {
-  const { key, furCol = "#d47d38", stripeCol = "#f0e2cc" } = opts;
+  const { key, furCol = "#c47131", stripeCol = "#e6d8c0" } = opts;
   const group = new THREE.Group();
-  const furM = makePBRMat({ key: `cat_f_${key}`, color: furCol, roughness: 0.84 });
-  const bellyM = makePBRMat({ key: `cat_b_${key}`, color: stripeCol, roughness: 0.86 });
+  const furTex = ctex(`cat_ft_${key}`, 256, 256, (c) => {
+    c.fillStyle = furCol;
+    c.fillRect(0, 0, 256, 256);
+    // Subtle dark tabby stripes & fine matte fur bristle strokes (eliminates smooth clay-plastic look!)
+    c.fillStyle = "rgba(65,28,8,0.28)";
+    for (let y = 14; y < 256; y += 34) {
+      c.beginPath();
+      c.moveTo(0, y);
+      c.quadraticCurveTo(128, y + 10, 256, y - 4);
+      c.lineTo(256, y + 10);
+      c.quadraticCurveTo(128, y + 20, 0, y + 12);
+      c.closePath();
+      c.fill();
+    }
+    for (let i = 0; i < 420; i++) {
+      const fx = (i * 73) % 256;
+      const fy = (i * 41) % 256;
+      c.fillStyle = i % 2 === 0 ? "rgba(255,235,205,0.12)" : "rgba(48,22,8,0.14)";
+      c.fillRect(fx, fy, 2, 7);
+    }
+  });
+  const furM = makePBRMat({
+    key: `cat_f_${key}`,
+    color: "#ffffff",
+    triplet: canvasToPBRMaps(`cat_fp_${key}`, furTex, { bumpStrength: 2.2, minRough: 0.88, maxRough: 0.98 }),
+    roughness: 0.94,
+  });
+  const bellyM = makePBRMat({ key: `cat_b_${key}`, color: stripeCol, roughness: 0.93 });
   const eyeM = new THREE.MeshBasicMaterial({ color: "#1c1a18" });
-  const noseM = makePBRMat({ key: `cat_n_${key}`, color: "#d67a7e", roughness: 0.6 });
+  const noseM = makePBRMat({ key: `cat_n_${key}`, color: "#c96e72", roughness: 0.72 });
+  const whiskM = new THREE.MeshBasicMaterial({ color: "#2b2420" });
 
   const torso = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), furM);
   torso.scale.set(0.85, 1.18, 0.92);
@@ -57,6 +85,14 @@ export function createKampungCat(opts: KampungCatOpts): {
   eyeL.position.set(-0.042, 0.018, 0.10);
   const eyeR = eyeL.clone();
   eyeR.position.x = 0.042;
+  for (const side of [-1, 1]) {
+    for (const dy of [-0.018, -0.028]) {
+      const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.002, 0.09, 4), whiskM);
+      wh.rotation.z = Math.PI / 2 + side * (dy * 4.5);
+      wh.position.set(side * 0.075, dy, 0.105);
+      headGrp.add(wh);
+    }
+  }
   headGrp.add(head, muzzle, nose, earL, earR, eyeL, eyeR);
 
   // Curved animated tail
@@ -115,14 +151,36 @@ export function createSwayingLaundry(opts: {
 
   const curve = new THREE.CatmullRomCurve3([a, mid, b]);
   const rope = new THREE.Mesh(
-    new THREE.TubeGeometry(curve, 16, 0.008, 6, false),
-    makePBRMat({ key: `lnd_r_${key}`, color: "#3d3a36", roughness: 0.9 }),
+    new THREE.TubeGeometry(curve, 18, 0.013, 6, false),
+    makePBRMat({ key: `lnd_r_${key}`, color: "#2d2a26", roughness: 0.9 }),
   );
   group.add(rope);
 
   const dir = b.clone().sub(a);
   const yaw = Math.atan2(dir.x, dir.z) + Math.PI / 2;
   const items: Array<{ pivot: THREE.Group; phase: number }> = [];
+  const pinMat = makePBRMat({ key: `lnd_p_${key}`, color: "#a67e4c", roughness: 0.8 });
+
+  // Build authentic Indonesian garment silhouettes (T-shirt w/ sleeves, shorts, sarong towel) instead of flat squares!
+  const makeGarmentGeo = (kind: number, w: number, h: number): THREE.ShapeGeometry => {
+    const sh = new THREE.Shape();
+    if (kind === 0) {
+      // T-shirt (`kaos`) with collar notch & short sleeves
+      sh.moveTo(-w * 0.28, 0); sh.lineTo(-w * 0.62, -h * 0.22); sh.lineTo(-w * 0.48, -h * 0.42);
+      sh.lineTo(-w * 0.32, -h * 0.32); sh.lineTo(-w * 0.34, -h); sh.lineTo(w * 0.34, -h);
+      sh.lineTo(w * 0.32, -h * 0.32); sh.lineTo(w * 0.48, -h * 0.42); sh.lineTo(w * 0.62, -h * 0.22);
+      sh.lineTo(w * 0.28, 0); sh.closePath();
+    } else if (kind === 1) {
+      // Shorts (`celana pendek`) with split legs
+      sh.moveTo(-w * 0.36, 0); sh.lineTo(-w * 0.42, -h * 0.78); sh.lineTo(-w * 0.06, -h * 0.78);
+      sh.lineTo(0, -h * 0.36); sh.lineTo(w * 0.06, -h * 0.78); sh.lineTo(w * 0.42, -h * 0.78);
+      sh.lineTo(w * 0.36, 0); sh.closePath();
+    } else {
+      // Slightly tapered draped towel / sarong
+      sh.moveTo(-w * 0.34, 0); sh.lineTo(-w * 0.38, -h); sh.lineTo(w * 0.38, -h); sh.lineTo(w * 0.34, 0); sh.closePath();
+    }
+    return new THREE.ShapeGeometry(sh);
+  };
 
   const n = colors.length;
   for (let i = 0; i < n; i++) {
@@ -132,13 +190,18 @@ export function createSwayingLaundry(opts: {
     pivot.position.copy(p);
     pivot.rotation.y = yaw;
 
-    const w = 0.34 + (i % 2) * 0.12;
-    const h = 0.44 + ((i + 1) % 3) * 0.12;
-    const clothM = makePBRMat({ key: `lnd_c_${key}_${i}`, color: colors[i], roughness: 0.92, side: THREE.DoubleSide });
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), clothM);
-    mesh.position.y = -h * 0.5;
+    const w = 0.42 + (i % 2) * 0.08;
+    const h = 0.44 + ((i + 1) % 3) * 0.09;
+    const clothM = makePBRMat({ key: `lnd_c_${key}_${i}`, color: colors[i], roughness: 0.94, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(makeGarmentGeo(i % 3, w, h), clothM);
     mesh.castShadow = true;
     pivot.add(mesh);
+    // 2 visible wooden clothespins (`jepit jemuran`) gripping the rope!
+    for (const px of [-w * 0.22, w * 0.22]) {
+      const pin = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.065, 0.024), pinMat);
+      pin.position.set(px, 0.015, 0);
+      pivot.add(pin);
+    }
     group.add(pivot);
     items.push({ pivot, phase: i * 1.1 });
   }

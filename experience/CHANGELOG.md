@@ -28,3 +28,11 @@ All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-rend
 - Playbook `foreground_vehicle_or_fence_frame` uses=1, win_rate -> 0.944
 - Playbook `ambient_animal_cameo` uses=1, win_rate -> 0.93
 - Weaknesses detected: DoF bokeh separation still mild (native med=0.90 > 0.75); Architecture diversity low (0.50 < 0.70 — avoid hardcoded identical houses)
+
+## [2026-12-03 02:45] Systemic Reality Engine Upgrade (`v3.2.0` — 15 Closed Failure Classes + Cross-LLM Portability)
+- Replaced single hardcoded green-white `signBoardTex` with 8-style Indonesian Signage Factory (`spanduk_warung`, `papan_kayu_cat`, `papan_kapur`, `seng_jadul`, `neon_box`, `poster_kertas`, `plang_rt_rw`, `classic_enamel`) + genuine illustrated `wallArtworkTex` + synced `clockFaceTexAt`.
+- Added Urban Spatial Zoning (`StreetZoning`, `reserveHeroLot`, `layout: "t_junction"`) in `architecture.ts` + fixed oversized `house_limasan` pyramid roof bounds + corded porch lamps.
+- Built headless real-3D `THREE.Box3` collision, road-ROW & zero-floating validator (`scripts/qa_scene_physics.mjs`).
+- Upgraded `toon.ts` / `cast.ts` / `lights.ts` / `dressing.ts` / `warungAudioProps.ts` / `ambientLife.ts` / `atmosphere.ts` / `Subtitles.tsx` / `glbRegistry.ts` (`bodyBack`, `sleep_lying`/`sleep_desk`, `poseAtBeat`, single-hand `propHand` fix, `attachPropToActorSocket`, grounded `groundY` blob shadow, `actorShadow=true` day/night/indoor, `createPBRRoomShell` bedroom/empty_shell, cultural coherence tags, auto transmission-glass fix, textured tabby cat & shaped laundry, indoor dust scale clamp).
+- Built commercial-YouTube-safe CC0/PD SFX bank (`scripts/fetch_cc0_sfx.py` + `public/sfx/` w/ 4 Wikimedia Commons PD/CC0 starter stems), nuanced `real_world` vs `comedic_gag` gate, and per-line Voice DSP bus (`megaphone`, `pa_horn`, `phone`, `muffled_next_room`, `elder_gravel`).
+- Added 9 permanent lessons (`L009–L017`), fixed `learn_from_episode.py` CC0/architecture detectors, upgraded `bootstrap_workspace.py` to copy `experience/` & `public/sfx/`, and authored model-agnostic `references/LLM_EXECUTION_PLAYBOOK.md` so any LLM reproduces v3.2 quality.

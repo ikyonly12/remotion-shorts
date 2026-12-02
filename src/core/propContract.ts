@@ -126,7 +126,9 @@ export function validateAndSnapProps(
   const { minClearance = 0.22, camSpec, silhouetteMarginNdc = 0.08, hazardCorridors = [] } = opts;
   const violations: string[] = [];
   const snapped: Array<PlacedPropSpec & { snappedY: number; surfaceId: string | null }> = [];
-  const defaultStructureKinds = new Set(["structure", "house", "shop", "stall"]);
+  const defaultStructureKinds = new Set([
+    "structure", "house", "shop", "stall", "warung", "building", "kiosk", "booth", "pos_ronda", "cart", "pole",
+  ]);
 
   for (const p of props) {
     // 1. Color explicit check
@@ -149,19 +151,21 @@ export function validateAndSnapProps(
       }
     }
 
-    // 2b. Real-world corridor setback logic (e.g., inhabited buildings/stalls never hugging active railway tracks)
+    // 2b. Real-world corridor setback logic (e.g., inhabited buildings/warungs never standing inside active roads or rails)
     for (const hc of hazardCorridors) {
       const coord = hc.axis === "x" ? p.x : p.z;
       const distFromAxis = Math.abs(coord - hc.centerCoord);
+      const isRoadCorridor = /road|street|alley|jalan|lane|highway|carriageway/i.test(hc.id);
       const kindBlocked = new Set(hc.blockedStructureKinds ?? defaultStructureKinds);
       if (kindBlocked.has(p.kind)) {
-        const reqSetback = hc.halfWidth + (hc.structureSetback ?? 3.2);
+        const reqSetback = hc.halfWidth + (hc.structureSetback ?? (isRoadCorridor ? 0.45 : 3.2));
         if (distFromAxis - p.radius < reqSetback) {
+          const tag = isRoadCorridor ? "[ROAD_RIGHT_OF_WAY]" : "[REAL_WORLD_LOGIC]";
           violations.push(
-            `[REAL_WORLD_LOGIC] Structure '${p.id}' (${p.kind}) too close to hazard '${hc.id}' (${(distFromAxis - p.radius).toFixed(2)}m < required ${reqSetback.toFixed(2)}m setback)`,
+            `${tag} Structure '${p.id}' (${p.kind}) intrudes into '${hc.id}' (${(distFromAxis - p.radius).toFixed(2)}m < required ${reqSetback.toFixed(2)}m clearance from center)`,
           );
         }
-      } else if (p.kind !== "barrier" && p.kind !== "sign" && distFromAxis < hc.halfWidth + p.radius * 0.5) {
+      } else if (p.kind !== "barrier" && p.kind !== "sign" && p.kind !== "vehicle" && distFromAxis < hc.halfWidth + p.radius * 0.5) {
         violations.push(
           `[HAZARD_ZONE] Prop '${p.id}' (${p.kind}) stands inside active corridor '${hc.id}' (dist=${distFromAxis.toFixed(2)}m < ${hc.halfWidth.toFixed(2)}m)`,
         );

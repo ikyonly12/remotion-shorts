@@ -166,4 +166,74 @@ for (const gate of ["[LEDGER_REPEAT_BLOCK]", "[SCRIPT_TO_WORLD_FIT]", "[NO_CLONE
   assert.ok(checkPy.includes(gate), `Expected v3.1 anti-laziness hard gate ${gate} in check_and_render.py`);
 }
 
-console.log("[CONTRACT QA PASS] Real propContract.ts + v3.1 sculpted vehicles, 5 village archetypes, 13 acting poses, 2D->3D shadows, decals, cinema camera, lean encoding, Learning Automation & 5 Anti-Laziness gates verified.");
+// 6. v3.2 Systemic Prevention & Reality Engine gates (15 closed failure classes!)
+for (const st of ["spanduk_warung", "papan_kayu_cat", "papan_kapur", "seng_jadul", "neon_box", "poster_kertas", "wallArtworkTex", "clockFaceTexAt"]) {
+  assert.ok(texSrc.includes(st), `Expected v3.2 multi-style signage/artwork symbol '${st}' in textures.ts`);
+}
+assert.ok(archSrc.includes("StreetZoning") && archSrc.includes("reserveHeroLot") && archSrc.includes("t_junction"), "Expected Urban StreetZoning & reserveHeroLot in architecture.ts");
+assert.ok(toonSrc.includes("export const bodyBack") && toonSrc.includes("export const poseAtBeat") && toonSrc.includes('"sleep_lying"') && toonSrc.includes('"sleep_desk"') && toonSrc.includes("propHand"), "Expected bodyBack, poseAtBeat, sleep modes & single-hand prop fix in toon.ts");
+assert.ok(castSrc.includes("getActorSocketWorldPos") && castSrc.includes("attachPropToActorSocket") && castSrc.includes("groundY"), "Expected 2D->3D hand sockets & grounded blob shadow in cast.ts");
+const lightsMod = loadTsModule("src/core/lights.ts");
+assert.equal(lightsMod.LIGHTS.day.actorShadow, true, "Expected actorShadow=true for daytime shots in lights.ts");
+assert.equal(lightsMod.LIGHTS.night.actorShadow, true, "Expected actorShadow=true for night shots in lights.ts");
+assert.equal(lightsMod.LIGHTS.indoor.actorShadow, true, "Expected actorShadow=true for indoor shots in lights.ts");
+const dressSrc = fs.readFileSync("src/core/dressing.ts", "utf8");
+assert.ok(dressSrc.includes("createPBRRoomShell") && dressSrc.includes('roomType === "bedroom"') && dressSrc.includes("wallArtworkTex"), "Expected bedroom/empty_shell room modes & real wall artwork in dressing.ts");
+const glbSrc = fs.readFileSync("src/core/glbRegistry.ts", "utf8");
+assert.ok(glbSrc.includes("CC0_RESTRICTED_CULTURE_TAGS") && glbSrc.includes("checkPropCulturalFit") && glbSrc.includes("hasTransmission"), "Expected cultural coherence tags & transmission glass auto-fix in glbRegistry.ts");
+const mixSrc = fs.readFileSync("scripts/audio_core/hybrid_mix.py", "utf8");
+assert.ok(mixSrc.includes("apply_voice_dsp_spans") && fs.existsSync("scripts/fetch_cc0_sfx.py") && fs.existsSync("scripts/qa_scene_physics.mjs"), "Expected Voice DSP bus, fetch_cc0_sfx.py & qa_scene_physics.mjs");
+
+// Verify propContract catches [ROAD_RIGHT_OF_WAY] for a warung placed mid-road!
+const roadBad = contract.validateAndSnapProps(
+  [{ id: "road_ground", kind: "ground", xMin: -20, xMax: 20, zMin: -20, zMax: 20, topY: 0 }],
+  [{ id: "mid_warung", role: "hero", kind: "warung", x: -0.4, z: -5.0, radius: 1.5, explicitColor: "#8c5438" }],
+  { hazardCorridors: [{ id: "road_main", axis: "x", centerCoord: 0, halfWidth: 2.0, structureSetback: 0.45 }] },
+);
+assert.ok(roadBad.violations.some((v) => v.includes("[ROAD_RIGHT_OF_WAY]")), "Expected [ROAD_RIGHT_OF_WAY] for mid-road warung");
+
+// Verify sceneBlueprint v3.2 gates catch [SIGNAGE_VARIETY], [EDGE_CROP_ACTOR], [POSE_FREEZE], [STATE_CONTINUITY], [PROP_CONTINUITY], [TRANSITION_GHOSTING]
+const bpMod = loadTsModule("src/core/sceneBlueprint.ts");
+const calMod = loadTsModule("src/calibration/calibrationBreakdown.ts");
+const v32Neg = bpMod.validateStoryBreakdown({
+  title: "v3.2 Systemic Negative Suite",
+  locations: [calMod.CALIBRATION_BREAKDOWN.locations[0], calMod.CALIBRATION_BREAKDOWN.locations[1]],
+  worldContext: {
+    settingType: "kampung",
+    villageArchetype: "kampung_jawa_tradisional",
+    primaryTimeMood: "morning_mist",
+    contextualStructures: ["warung"],
+    cc0AssetsUsed: ["woodenchair_01", "boombox"],
+    newAssetsAdded: ["warung"],
+    surpriseDevices: ["cutaway"],
+    signStylesUsed: ["classic_enamel"],
+    roadZoningApplied: true,
+  },
+  stateTransitions: [{ actorId: "mbah", fromState: "sleeping", toState: "awake", triggerBeatId: 2 }],
+  propTimelines: [{ propId: "moto_1", statesByBeat: { 1: "parked", 2: "arriving" } }],
+  beats: [
+    {
+      ...calMod.CALIBRATION_BEATS[0],
+      id: 1,
+      characterStates: { mbah: "awake" },
+      speakingActor: { id: "bagas", pos: [0, 0, -2], isDialogue: true },
+      maxSinglePoseSec: 4.2,
+      passiveActors: [{ id: "bu_sri", pos: [-1.15, 0, 2.0] }],
+    },
+    {
+      ...calMod.CALIBRATION_BEATS[2],
+      id: 2,
+      xfade: 8,
+      characterStates: { mbah: "awake" },
+    },
+  ],
+});
+const v32Joined = v32Neg.violations.join("\n");
+for (const tag of ["[SIGNAGE_VARIETY]", "[ROAD_RIGHT_OF_WAY]", "[TRANSITION_GHOSTING]", "[POSE_FREEZE]", "[STATE_CONTINUITY]", "[PROP_CONTINUITY]"]) {
+  assert.ok(v32Joined.includes(tag), `Expected v3.2 sceneBlueprint gate ${tag}, got:\n${v32Joined}`);
+}
+for (const g32 of ["[V3.2_SIGNAGE_ANTI_CLONE]", "[V3.2_ROAD_ZONING]", "[V3.2_PROP_CULTURAL_FIT]", "[V3.2_ROOM_NO_DOUBLE_FURNITURE]", "[V3.2_ORGANIC_SFX_REALISM]"]) {
+  assert.ok(checkPy.includes(g32), `Expected v3.2 hard gate ${g32} in check_and_render.py`);
+}
+
+console.log("[CONTRACT QA PASS] Real propContract.ts + v3.2 multi-style signage, Urban StreetZoning, bodyBack/sockets/shadows, bedroom shell, Voice DSP, commercial CC0 SFX, real-3D Box3 physics & ALL v3.2 Anti-Laziness gates verified.");

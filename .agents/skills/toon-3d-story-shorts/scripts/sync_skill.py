@@ -35,6 +35,8 @@ CONFIG_SYNC_FILES = [
     ("public/pbr/LICENSES.md", "config/pbr_LICENSES.md"),
     ("public/models/MANIFEST.json", "config/models_MANIFEST.json"),
     ("public/models/CATALOG_INDEX.json", "config/models_CATALOG_INDEX.json"),
+    ("public/sfx/MANIFEST.json", "config/sfx_MANIFEST.json"),
+    ("public/sfx/LICENSES.md", "config/sfx_LICENSES.md"),
 ]
 
 

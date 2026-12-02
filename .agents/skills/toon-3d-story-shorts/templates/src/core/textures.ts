@@ -137,19 +137,291 @@ export const plasterWallHD = (key = "plaster", base = "#d8d1be", trim = "#9c9482
     applyWeathering(g, 512, 512, r, { dampBottom: 0.28, moss: 14, specks: 110, streaks: 18 });
   });
 
-/** Crisp architectural sign / banner / notice board texture (optional weathered aged surface for PBR scenes). */
+export type SignStyle =
+  | "classic_enamel"
+  | "spanduk_warung"
+  | "papan_kayu_cat"
+  | "papan_kapur"
+  | "seng_jadul"
+  | "neon_box"
+  | "plang_rt_rw"
+  | "poster_kertas";
+
+function makeTexRng(seedKey: string): () => number {
+  let seed = 1337;
+  for (let c = 0; c < seedKey.length; c++) seed = (seed * 31 + seedKey.charCodeAt(c)) >>> 0;
+  return () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+
+/**
+ * Multi-Style Indonesian & Universal Architectural Signage Factory (v3.2 — Anti-Clone!).
+ * Supports 8 distinct sign materials & typographies (`spanduk_warung`, `papan_kayu_cat`,
+ * `papan_kapur`, `seng_jadul`, `neon_box`, `plang_rt_rw`, `poster_kertas`, `classic_enamel`)
+ * so no two shops, warungs, or episodes ever share identical green-white metal boards.
+ */
 export const signBoardTex = (
   key: string,
   lines: string[],
   opts: {
     w?: number; h?: number; bg?: string; border?: string; textCol?: string;
     accentBg?: string; accentCol?: string; fontSize?: number; weathered?: boolean;
+    style?: SignStyle;
   } = {},
 ) => {
-  const { w = 512, h = 256, bg = "#f6f0dc", border = "#2b2420", textCol = "#1f1b24", accentBg, accentCol = "#ffffff", fontSize = 54, weathered = false } = opts;
+  const {
+    w = 512,
+    h = 256,
+    bg = "#f6f0dc",
+    border = "#2b2420",
+    textCol = "#1f1b24",
+    accentBg,
+    accentCol = "#ffffff",
+    fontSize = 54,
+    weathered = false,
+    style = "classic_enamel",
+  } = opts;
   const dullLights = new Set(["#f6f0dc", "#ffffff", "#ebe2cb", "#efe5cf", "#e8dfc8", "#d9cdb6", "#d9cdb5", "#d6cab2", "#cfc2a5", "#c7bca2", "#c7bda4", "#c9bfa6"]);
   const resolvedBg = weathered && dullLights.has(bg.toLowerCase()) ? "#b0a388" : bg;
-  return ctex(key + (weathered ? "_w" : ""), w, h, (g) => {
+  const texKey = `${key}_${style}${weathered ? "_w" : ""}`;
+
+  return ctex(texKey, w, h, (g) => {
+    const rng = makeTexRng(texKey);
+
+    if (style === "spanduk_warung") {
+      // Authentic Indonesian vinyl/cloth warung banner (diagonal stripes, folded cloth shading, eyelets, expressive display font!)
+      const palettes: Array<[string, string, string, string]> = [
+        ["#c63d28", "#f0b429", "#fff7df", "#241610"], // Warm Pecel Lele crimson + golden mustard
+        ["#1e5684", "#e39b28", "#fff9e8", "#13293d"], // Cobalt blue + warm amber
+        ["#b85224", "#e6c15a", "#fdf6e3", "#2b1911"], // Terracotta burnt orange + cream gold
+        ["#6e2c3e", "#d99238", "#fff6e5", "#241219"], // Maroon + saffron
+      ];
+      const pal = palettes[Math.floor(rng() * palettes.length)];
+      const baseCol = bg !== "#f6f0dc" && !dullLights.has(bg.toLowerCase()) ? bg : pal[0];
+      const bandCol = accentBg ?? pal[1];
+      g.fillStyle = baseCol;
+      g.fillRect(0, 0, w, h);
+
+      // Sweeping diagonal bottom ribbon + accent corner slash
+      g.fillStyle = bandCol;
+      g.beginPath();
+      g.moveTo(0, h * 0.68);
+      g.quadraticCurveTo(w * 0.45, h * 0.56, w, h * 0.72);
+      g.lineTo(w, h);
+      g.lineTo(0, h);
+      g.closePath();
+      g.fill();
+
+      // Subtle vertical hanging cloth folds + weathered sun fade
+      for (let fx = 0; fx < w; fx += 26) {
+        const foldA = 0.04 + rng() * 0.05;
+        g.fillStyle = rng() > 0.5 ? `rgba(0,0,0,${foldA})` : `rgba(255,250,235,${foldA * 0.7})`;
+        g.fillRect(fx, 0, 12 + rng() * 14, h);
+      }
+      // Hem stitch border + brass rope eyelets along top & bottom edges
+      g.strokeStyle = "rgba(255,248,225,0.45)";
+      g.lineWidth = 3;
+      g.setLineDash([8, 6]);
+      g.strokeRect(10, 10, w - 20, h - 20);
+      g.setLineDash([]);
+      for (let gx = 24; gx <= w - 24; gx += Math.max(84, Math.round(w / 5))) {
+        for (const gy of [16, h - 16]) {
+          g.fillStyle = "#3a352f";
+          g.beginPath(); g.arc(gx, gy, 5.5, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = "#c4a468"; g.lineWidth = 2; g.stroke();
+        }
+      }
+      if (weathered) applyWeathering(g, w, h, rng, { dampBottom: 0.18, moss: 1, specks: 24, streaks: 5 });
+
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      lines.forEach((txt, i) => {
+        const isMain = i === 0;
+        const sz = isMain ? Math.round(fontSize * 1.06) : Math.round(fontSize * 0.72);
+        const yPos = isMain ? h * 0.36 : h * (0.79 + (i - 1) * 0.14);
+        g.font = isMain ? `900 italic ${sz}px 'Georgia', 'Trebuchet MS', serif` : `800 ${sz}px 'Trebuchet MS', sans-serif`;
+        g.lineWidth = isMain ? 7 : 4;
+        g.strokeStyle = pal[3];
+        g.strokeText(txt, w / 2, yPos, w * 0.88);
+        g.fillStyle = isMain ? pal[2] : pal[3];
+        g.fillText(txt, w / 2, yPos, w * 0.88);
+      });
+      return;
+    }
+
+    if (style === "papan_kayu_cat") {
+      // Hand-painted weathered dark teak wooden signboard (visible plank grain, hand-brushed warm chalk/white text, zero metal frame!)
+      const woodBase = bg !== "#f6f0dc" && !dullLights.has(bg.toLowerCase()) ? bg : "#5c3f28";
+      g.fillStyle = woodBase;
+      g.fillRect(0, 0, w, h);
+      // Horizontal timber plank seams & natural wood fibers
+      const planks = 4;
+      for (let p = 0; p < planks; p++) {
+        const py = (p / planks) * h;
+        g.fillStyle = p % 2 === 0 ? "rgba(255,230,190,0.05)" : "rgba(20,10,4,0.08)";
+        g.fillRect(0, py, w, h / planks);
+        g.fillStyle = "rgba(18,10,5,0.45)";
+        g.fillRect(0, py, w, 3);
+      }
+      for (let i = 0; i < 65; i++) {
+        g.fillStyle = rng() > 0.45 ? "rgba(35,20,10,0.14)" : "rgba(230,195,145,0.07)";
+        g.fillRect(0, rng() * h, w, 1.5 + rng() * 3.5);
+      }
+      if (weathered) applyWeathering(g, w, h, rng, { dampBottom: 0.25, moss: 2, specks: 35, streaks: 7 });
+
+      // Hand-brushed irregular paint underline + warm off-white brush lettering
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      const step = h / (lines.length + 1);
+      lines.forEach((txt, i) => {
+        const sz = i === 0 ? fontSize : Math.round(fontSize * 0.72);
+        g.font = i === 0 ? `800 ${sz}px 'Georgia', serif` : `700 ${sz}px 'Trebuchet MS', sans-serif`;
+        const col = i === 0 ? (accentCol || "#f2e7ce") : "#dfcaa0";
+        g.fillStyle = "rgba(18,10,4,0.55)";
+        g.fillText(txt, w / 2 + 3, step * (i + 1) + 3, w * 0.86);
+        g.fillStyle = col;
+        g.fillText(txt, w / 2, step * (i + 1), w * 0.86);
+      });
+      // Subtle painted flourish line
+      g.strokeStyle = "rgba(240,224,186,0.5)";
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(w * 0.16, h * 0.56);
+      g.lineTo(w * 0.84, h * 0.56);
+      g.stroke();
+      return;
+    }
+
+    if (style === "papan_kapur") {
+      // Dark charcoal slate chalkboard with hand-drawn chalk frame, smudges & chalk lettering
+      g.fillStyle = "#262b2c";
+      g.fillRect(0, 0, w, h);
+      // Soft chalk eraser dust clouds
+      for (let i = 0; i < 28; i++) {
+        const cx = rng() * w;
+        const cy = rng() * h;
+        const rad = 24 + rng() * 64;
+        const gr = g.createRadialGradient(cx, cy, 2, cx, cy, rad);
+        gr.addColorStop(0, "rgba(235,235,228,0.055)");
+        gr.addColorStop(1, "rgba(235,235,228,0)");
+        g.fillStyle = gr;
+        g.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+      }
+      // Wooden outer trim + inner dashed chalk rectangle
+      g.strokeStyle = "#6e4e32";
+      g.lineWidth = 14;
+      g.strokeRect(7, 7, w - 14, h - 14);
+      g.strokeStyle = "rgba(242,238,224,0.68)";
+      g.lineWidth = 2.5;
+      g.setLineDash([10, 7]);
+      g.strokeRect(24, 24, w - 48, h - 48);
+      g.setLineDash([]);
+
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      const step = h / (lines.length + 1);
+      lines.forEach((txt, i) => {
+        const sz = i === 0 ? fontSize : Math.round(fontSize * 0.74);
+        g.font = `700 italic ${sz}px 'Georgia', 'Comic Sans MS', serif`;
+        g.fillStyle = i === 0 ? "#f4ecd4" : "#e3c478";
+        g.fillText(txt, w / 2, step * (i + 1), w * 0.82);
+      });
+      return;
+    }
+
+    if (style === "seng_jadul") {
+      // Vintage rusted tin/enamel plate with corrugated ribs, double pinstripe & retro slab typography
+      const tinCols = ["#8c382c", "#2a4e6b", "#9e6e28", "#475940"];
+      const baseCol = bg !== "#f6f0dc" && !dullLights.has(bg.toLowerCase()) ? bg : tinCols[Math.floor(rng() * tinCols.length)];
+      g.fillStyle = baseCol;
+      g.fillRect(0, 0, w, h);
+      for (let sx = 0; sx < w; sx += 18) {
+        g.fillStyle = "rgba(0,0,0,0.06)";
+        g.fillRect(sx, 0, 6, h);
+        g.fillStyle = "rgba(255,248,232,0.04)";
+        g.fillRect(sx + 6, 0, 4, h);
+      }
+      // Rust flecks along edges
+      for (let i = 0; i < 48; i++) {
+        const edge = i % 4;
+        const rx = edge === 0 ? rng() * 28 : edge === 1 ? w - rng() * 28 : rng() * w;
+        const ry = edge === 2 ? rng() * 22 : edge === 3 ? h - rng() * 22 : rng() * h;
+        g.fillStyle = `rgba(92,42,18,${0.32 + rng() * 0.42})`;
+        g.beginPath(); g.arc(rx, ry, 3 + rng() * 11, 0, Math.PI * 2); g.fill();
+      }
+      g.strokeStyle = "#ede0c2";
+      g.lineWidth = 5;
+      g.strokeRect(14, 14, w - 28, h - 28);
+      g.lineWidth = 2;
+      g.strokeRect(23, 23, w - 46, h - 46);
+      if (weathered) applyWeathering(g, w, h, rng, { dampBottom: 0.22, moss: 1, specks: 40, streaks: 10 });
+
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      const step = h / (lines.length + 1);
+      lines.forEach((txt, i) => {
+        const sz = i === 0 ? fontSize : Math.round(fontSize * 0.72);
+        g.font = `900 ${sz}px 'Georgia', serif`;
+        g.fillStyle = i === 0 ? "#f7ebd0" : "#ebd4a0";
+        g.fillText(txt, w / 2, step * (i + 1), w * 0.84);
+      });
+      return;
+    }
+
+    if (style === "neon_box") {
+      // Modern acrylic shop lightbox with crisp colored trim and soft backlit interior glow
+      const glow = g.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, w * 0.6);
+      glow.addColorStop(0, "#f5f1e6");
+      glow.addColorStop(1, "#cfd4d8");
+      g.fillStyle = glow;
+      g.fillRect(0, 0, w, h);
+      const trim = accentBg ?? "#c9382b";
+      g.strokeStyle = trim;
+      g.lineWidth = 18;
+      g.strokeRect(9, 9, w - 18, h - 18);
+      g.fillStyle = trim;
+      g.fillRect(18, h - 42, w - 36, 24);
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      lines.forEach((txt, i) => {
+        const sz = i === 0 ? fontSize : Math.round(fontSize * 0.68);
+        g.font = `900 ${sz}px 'Inter', 'Segoe UI', sans-serif`;
+        g.fillStyle = i === 0 ? trim : "#1f242c";
+        g.fillText(txt, w / 2, i === 0 ? h * 0.36 : h * 0.66, w * 0.84);
+      });
+      return;
+    }
+
+    if (style === "poster_kertas") {
+      // Slightly yellowed paper flyer taped onto wall with masking tape strips (ideal for Jadwal Ronda / flyers!)
+      g.fillStyle = "#dfd5be";
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 36; i++) {
+        g.fillStyle = rng() > 0.5 ? "rgba(110,90,62,0.06)" : "rgba(255,252,240,0.08)";
+        g.fillRect(0, rng() * h, w, 4 + rng() * 14);
+      }
+      // Header ink stripe + masking tape strips on top corners
+      g.fillStyle = accentBg ?? "#9c382c";
+      g.fillRect(18, 22, w - 36, Math.round(h * 0.22));
+      g.fillStyle = "rgba(225,212,174,0.82)";
+      g.save(); g.translate(32, 16); g.rotate(-0.22); g.fillRect(-26, -10, 56, 20); g.restore();
+      g.save(); g.translate(w - 32, 16); g.rotate(0.22); g.fillRect(-26, -10, 56, 20); g.restore();
+      if (weathered) applyWeathering(g, w, h, rng, { dampBottom: 0.16, moss: 0, specks: 26, streaks: 4 });
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      lines.forEach((txt, i) => {
+        const sz = i === 0 ? Math.round(fontSize * 0.9) : Math.round(fontSize * 0.72);
+        g.font = `800 ${sz}px 'Inter', system-ui, sans-serif`;
+        g.fillStyle = i === 0 ? "#fbf5e8" : "#241e19";
+        const yPos = i === 0 ? 22 + h * 0.11 : h * 0.44 + (i - 1) * (h * 0.2);
+        g.fillText(txt, w / 2, yPos, w * 0.84);
+      });
+      return;
+    }
+
+    // Default `classic_enamel` & `plang_rt_rw` (kept strictly backward-compatible for legacy scenes & civic RT/RW plaques!)
     g.fillStyle = resolvedBg;
     g.fillRect(0, 0, w, h);
     if (accentBg) {
@@ -157,13 +429,6 @@ export const signBoardTex = (
       g.fillRect(0, 0, w, Math.round(h * 0.34));
     }
     if (weathered) {
-      // Aged wood/enamel brushing, edge grime, and rain patina so signs never glare white
-      let seed = 1337;
-      for (let c = 0; c < key.length; c++) seed = (seed * 31 + key.charCodeAt(c)) >>> 0;
-      const rng = () => {
-        seed = (seed * 1664525 + 1013904223) >>> 0;
-        return seed / 4294967296;
-      };
       for (let i = 0; i < 42; i++) {
         g.fillStyle = rng() > 0.5 ? "rgba(65,52,38,0.06)" : "rgba(255,248,225,0.05)";
         g.fillRect(0, rng() * h, w, 2 + rng() * 6);
@@ -190,6 +455,189 @@ export const signBoardTex = (
       g.fillStyle = accentBg && i === 0 ? accentCol : textCol;
       g.fillText(txt, w / 2, step * (i + 1), w * 0.88);
     });
+  });
+};
+
+export type WallArtTheme = "mountain_dawn" | "rice_terrace" | "coastal_boats" | "abstract_batik" | "wall_calendar";
+
+/**
+ * Illustrated Interior Wall Artwork Texture (v3.2 — NEVER uses street signboard templates for home paintings!).
+ * Paints genuine framed Indonesian scenery, batik geometry, or wall calendars for bedrooms & living rooms.
+ */
+export const wallArtworkTex = (
+  key: string,
+  theme: WallArtTheme = "mountain_dawn",
+  opts: { w?: number; h?: number; caption?: string } = {},
+) => {
+  const { w = 384, h = 288, caption } = opts;
+  return ctex(`wallart_${key}_${theme}`, w, h, (g) => {
+    // Outer wooden frame + cream passe-partout matting
+    g.fillStyle = "#523a25";
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = "#e6dcc8";
+    g.fillRect(14, 14, w - 28, h - 28);
+
+    const ix = 26, iy = 26, iw = w - 52, ih = h - 52;
+    g.save();
+    g.beginPath();
+    g.rect(ix, iy, iw, ih);
+    g.clip();
+
+    if (theme === "mountain_dawn" || theme === "rice_terrace") {
+      const sky = g.createLinearGradient(0, iy, 0, iy + ih * 0.65);
+      sky.addColorStop(0, theme === "mountain_dawn" ? "#5b7da1" : "#6ca0c4");
+      sky.addColorStop(0.55, "#dfa97a");
+      sky.addColorStop(1, "#f2d39c");
+      g.fillStyle = sky;
+      g.fillRect(ix, iy, iw, ih);
+
+      // Rising sun glow
+      g.fillStyle = "#fff1c2";
+      g.beginPath();
+      g.arc(ix + iw * 0.64, iy + ih * 0.42, ih * 0.14, 0, Math.PI * 2);
+      g.fill();
+
+      // Distant volcanic peaks (Merapi / Sunda silhouette)
+      g.fillStyle = "#5d6c75";
+      g.beginPath();
+      g.moveTo(ix, iy + ih * 0.66);
+      g.lineTo(ix + iw * 0.34, iy + ih * 0.28);
+      g.lineTo(ix + iw * 0.62, iy + ih * 0.62);
+      g.lineTo(ix + iw * 0.85, iy + ih * 0.36);
+      g.lineTo(ix + iw, iy + ih * 0.66);
+      g.closePath();
+      g.fill();
+
+      // Layered terraced green foreground hills
+      const hills = theme === "rice_terrace" ? ["#6d8e4b", "#517538", "#3d5e2b"] : ["#4a6845", "#355233"];
+      hills.forEach((hc, idx) => {
+        g.fillStyle = hc;
+        g.beginPath();
+        const base = iy + ih * (0.62 + idx * 0.13);
+        g.moveTo(ix, base);
+        g.quadraticCurveTo(ix + iw * (0.3 + idx * 0.2), base - ih * 0.1, ix + iw, base + ih * 0.04);
+        g.lineTo(ix + iw, iy + ih);
+        g.lineTo(ix, iy + ih);
+        g.closePath();
+        g.fill();
+      });
+    } else if (theme === "coastal_boats") {
+      const sky = g.createLinearGradient(0, iy, 0, iy + ih * 0.58);
+      sky.addColorStop(0, "#4c6a8e");
+      sky.addColorStop(1, "#e6a374");
+      g.fillStyle = sky;
+      g.fillRect(ix, iy, iw, ih * 0.58);
+      const sea = g.createLinearGradient(0, iy + ih * 0.58, 0, iy + ih);
+      sea.addColorStop(0, "#2f5f7a");
+      sea.addColorStop(1, "#1e3c52");
+      g.fillStyle = sea;
+      g.fillRect(ix, iy + ih * 0.58, iw, ih * 0.42);
+      // Traditional sailboat silhouette
+      g.fillStyle = "#241d18";
+      g.beginPath();
+      g.moveTo(ix + iw * 0.36, iy + ih * 0.68);
+      g.lineTo(ix + iw * 0.64, iy + ih * 0.68);
+      g.lineTo(ix + iw * 0.58, iy + ih * 0.74);
+      g.lineTo(ix + iw * 0.42, iy + ih * 0.74);
+      g.closePath();
+      g.fill();
+      g.fillStyle = "#f2e7d0";
+      g.beginPath();
+      g.moveTo(ix + iw * 0.5, iy + ih * 0.34);
+      g.lineTo(ix + iw * 0.62, iy + ih * 0.64);
+      g.lineTo(ix + iw * 0.5, iy + ih * 0.64);
+      g.closePath();
+      g.fill();
+    } else if (theme === "wall_calendar") {
+      g.fillStyle = "#f5efe1";
+      g.fillRect(ix, iy, iw, ih);
+      g.fillStyle = "#b53b2e";
+      g.fillRect(ix, iy, iw, ih * 0.28);
+      g.fillStyle = "#fff8eb";
+      g.font = `900 ${Math.round(ih * 0.14)}px 'Inter', sans-serif`;
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText(caption || "DESEMBER", ix + iw * 0.5, iy + ih * 0.14);
+      // Calendar date grid
+      const cols = 7, rows = 5;
+      const cw = (iw - 24) / cols;
+      const ch = (ih * 0.64) / rows;
+      g.font = `700 ${Math.round(ch * 0.48)}px 'Inter', sans-serif`;
+      let day = 1;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (day > 31) break;
+          g.fillStyle = c === 0 ? "#b8362a" : "#2b2724";
+          g.fillText(String(day++), ix + 12 + (c + 0.5) * cw, iy + ih * 0.34 + (r + 0.5) * ch);
+        }
+      }
+    } else {
+      // Abstract warm Javanese batik geometric art
+      g.fillStyle = "#3a291f";
+      g.fillRect(ix, iy, iw, ih);
+      drawTextilePattern(g, ix, iy, iw, ih, "parang", "#d9a854", "#8c5729");
+    }
+    g.restore();
+
+    if (caption && theme !== "wall_calendar") {
+      g.fillStyle = "rgba(42,32,22,0.72)";
+      g.font = "italic 600 13px 'Georgia', serif";
+      g.textAlign = "center";
+      g.fillText(caption, w * 0.5, h - 18);
+    }
+  });
+};
+
+/**
+ * Synchronized Analog Clock Face Texture (v3.2): ensures wall clocks & alarm clocks in the same scene
+ * ALWAYS display the exact same `timeHHMM` (e.g. "05:30") — eliminating world-clock contradictions!
+ */
+export const clockFaceTexAt = (
+  key: string,
+  timeHHMM = "05:30",
+  opts: { bg?: string; rim?: string; hand?: string; secondCol?: string } = {},
+) => {
+  const { bg = "#efe6d2", rim = "#2d251e", hand = "#1e1b18", secondCol = "#c4382b" } = opts;
+  const parts = timeHHMM.split(":").map((x) => parseInt(x, 10));
+  const hh = Number.isFinite(parts[0]) ? parts[0] % 12 : 5;
+  const mm = Number.isFinite(parts[1]) ? parts[1] % 60 : 30;
+  return ctex(`clk_${key}_${hh}_${mm}`, 256, 256, (c) => {
+    c.fillStyle = bg;
+    c.beginPath(); c.arc(128, 128, 122, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = rim;
+    c.lineWidth = 8;
+    c.stroke();
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+      c.strokeStyle = hand;
+      c.lineWidth = i % 3 === 0 ? 7 : 3;
+      c.beginPath();
+      c.moveTo(128 + Math.cos(a) * 90, 128 + Math.sin(a) * 90);
+      c.lineTo(128 + Math.cos(a) * 108, 128 + Math.sin(a) * 108);
+      c.stroke();
+    }
+    c.fillStyle = hand;
+    c.font = "bold 30px sans-serif";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText("12", 128, 56);
+    c.fillText("3", 200, 128);
+    c.fillText("6", 128, 200);
+    c.fillText("9", 56, 128);
+
+    const hAng = ((hh + mm / 60) / 12) * Math.PI * 2 - Math.PI / 2;
+    const mAng = (mm / 60) * Math.PI * 2 - Math.PI / 2;
+    c.strokeStyle = hand;
+    c.lineCap = "round";
+    c.lineWidth = 10;
+    c.beginPath(); c.moveTo(128, 128); c.lineTo(128 + Math.cos(hAng) * 60, 128 + Math.sin(hAng) * 60); c.stroke();
+    c.lineWidth = 6;
+    c.beginPath(); c.moveTo(128, 128); c.lineTo(128 + Math.cos(mAng) * 86, 128 + Math.sin(mAng) * 86); c.stroke();
+    c.strokeStyle = secondCol;
+    c.lineWidth = 3;
+    c.beginPath(); c.moveTo(128, 128); c.lineTo(186, 84); c.stroke();
+    c.fillStyle = secondCol;
+    c.beginPath(); c.arc(128, 128, 8, 0, Math.PI * 2); c.fill();
   });
 };
 

@@ -7,7 +7,7 @@ import { LoadedAssets, repPBR } from "./assets";
 import { NOINK } from "./ink";
 import { makePBRMat } from "./pbr";
 import { boxGeo, V } from "./props";
-import { signBoardTex } from "./textures";
+import { SignStyle, signBoardTex } from "./textures";
 
 export interface ToaSpeakerPoleOpts {
   key: string;
@@ -104,7 +104,7 @@ export function createToaSpeakerPole(opts: ToaSpeakerPoleOpts): {
   plug.position.set(0, 0, 0.18);
   hornHead.add(bracket, driver, bell, plug);
 
-  // 3 Animated 3D Comic Soundwave Rings pulsing outward along +Z when blasting!
+  // 3 Soft Semi-Translucent 3D Comic Soundwave Rings (v3.2: refined slender arcs so they never drown out subtitles!)
   const rings: Array<{ mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial }> = [];
   for (let i = 0; i < 3; i++) {
     const rMat = new THREE.MeshBasicMaterial({
@@ -114,7 +114,7 @@ export function createToaSpeakerPole(opts: ToaSpeakerPoleOpts): {
       depthWrite: false,
       side: THREE.DoubleSide,
     });
-    const rMesh = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.022, 8, 28), rMat);
+    const rMesh = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.011, 8, 28), rMat);
     rMesh.layers.set(NOINK);
     rMesh.visible = false;
     hornHead.add(rMesh);
@@ -131,10 +131,10 @@ export function createToaSpeakerPole(opts: ToaSpeakerPoleOpts): {
       r.mesh.visible = active;
       if (!active) return;
       const u = (phase + idx / rings.length) % 1;
-      const sc = 0.75 + u * 3.1;
-      r.mesh.position.set(0, 0, 0.36 + u * 1.45);
+      const sc = 0.7 + u * 2.2;
+      r.mesh.position.set(0, 0, 0.36 + u * 1.1);
       r.mesh.scale.setScalar(sc);
-      r.mat.opacity = Math.sin(u * Math.PI) * 0.78 * Math.min(1, intensity);
+      r.mat.opacity = Math.sin(u * Math.PI) * 0.42 * Math.min(1, intensity);
     });
   };
 
@@ -148,12 +148,15 @@ export interface JavaneseWarungSaungOpts {
   subtitle?: string;
   roofCol?: string;
   accentCol?: string;
+  /** Authentic Indonesian signage style (defaults to `"spanduk_warung"` — NEVER cloned green-white metal!). */
+  signStyle?: SignStyle;
 }
 
 /**
- * Traditional Javanese Roadside Coffee Warung (`Saung Warung Kopi Limasan`, v3.1).
+ * Traditional Javanese Roadside Coffee Warung (`Saung Warung Kopi Limasan`, v3.2 Zero-Floating Edition).
  * Uses real Poly Haven `bamboo_wall`, `brown_planks_05`, `brick_moss_001`, and `clay_roof_tiles_02`
- * PBR triplets + hanging coffee sachets (`rentengan`), glass snack jars, customer benches & warm lantern.
+ * PBR triplets + solidly joined Limasan two-tier roof, corded hanging lamp, strung coffee sachets,
+ * multi-piece gorengan tray, kerupuk-filled jars, wooden bench & authentic `spanduk_warung` banner.
  */
 export function createJavaneseWarungSaung(opts: JavaneseWarungSaungOpts): {
   group: THREE.Group;
@@ -165,7 +168,8 @@ export function createJavaneseWarungSaung(opts: JavaneseWarungSaungOpts): {
     title = "WARUNG KOPI MBAH KARTO",
     subtitle = "KOPI TUBRUK • PISANG GORENG",
     roofCol = "#a85a3a",
-    accentCol = "#2e5945",
+    accentCol = "#d9922b",
+    signStyle = "spanduk_warung",
   } = opts;
 
   const group = new THREE.Group();
@@ -197,12 +201,14 @@ export function createJavaneseWarungSaung(opts: JavaneseWarungSaungOpts): {
     normalScale: 1.4,
   });
   const glassMat = new THREE.MeshStandardMaterial({
-    color: "#e6f2f5",
+    color: "#eaf4f8",
     transparent: true,
-    opacity: 0.38,
-    roughness: 0.12,
-    metalness: 0.1,
+    opacity: 0.18,
+    roughness: 0.08,
+    metalness: 0.12,
+    depthWrite: false,
   });
+  const metalMat = makePBRMat({ key: `jws_mt_${key}`, color: "#2c3035", roughness: 0.48, metalness: 0.55 });
 
   // Raised mossy brick floor plinth (4.2m wide x 2.8m deep)
   const plinth = new THREE.Mesh(boxGeo(V(-2.15, 0, -1.45), V(2.15, 0.24, 1.45), 0, true), brickMat);
@@ -230,49 +236,93 @@ export function createJavaneseWarungSaung(opts: JavaneseWarungSaungOpts): {
   const backBeam = new THREE.Mesh(boxGeo(V(-2.15, 2.58, -1.34), V(2.15, 2.74, -1.18), 0, true), woodMat);
   group.add(frontBeam, backBeam);
 
-  // Stepped Javanese Limasan Two-Tier Clay Tile Roof
-  const lowerRoof = new THREE.Mesh(new THREE.ConeGeometry(3.35, 1.05, 4), roofMat);
-  lowerRoof.rotation.y = Math.PI / 4;
-  lowerRoof.scale.set(1.18, 1.0, 0.86);
+  // Solidly Joined Stepped Javanese Limasan Two-Tier Clay Tile Roof + Timber Collar (baked 45° pyramid = exact eave bounds, ZERO gap!)
+  const lowerGeo = new THREE.ConeGeometry(1.0, 1.05, 4);
+  lowerGeo.rotateY(Math.PI / 4);
+  const lowerRoof = new THREE.Mesh(lowerGeo, roofMat);
+  lowerRoof.scale.set(4.85 / Math.SQRT2, 1.0, 3.65 / Math.SQRT2);
   lowerRoof.position.set(0, 3.16, 0);
-  const upperRoof = new THREE.Mesh(new THREE.ConeGeometry(1.95, 0.85, 4), roofMat);
-  upperRoof.rotation.y = Math.PI / 4;
-  upperRoof.scale.set(1.12, 1.0, 0.78);
-  upperRoof.position.set(0, 3.92, 0);
-  lowerRoof.castShadow = upperRoof.castShadow = true;
-  group.add(lowerRoof, upperRoof);
+  const roofCollar = new THREE.Mesh(boxGeo(V(-1.35, 3.22, -0.95), V(1.35, 3.55, 0.95), 0, true), woodMat);
+  const upperGeo = new THREE.ConeGeometry(1.0, 0.96, 4);
+  upperGeo.rotateY(Math.PI / 4);
+  const upperRoof = new THREE.Mesh(upperGeo, roofMat);
+  upperRoof.scale.set(3.05 / Math.SQRT2, 1.0, 2.25 / Math.SQRT2);
+  upperRoof.position.set(0, 3.74, 0);
+  lowerRoof.castShadow = upperRoof.castShadow = roofCollar.castShadow = true;
+  group.add(lowerRoof, roofCollar, upperRoof);
 
-  // Wooden Serving Counter + Glass Gorengan Display Case + Ceramic Snack Jars (`toples kerupuk`)
+  // Wooden Serving Counter + Framed Glass Gorengan Display Case (filled w/ real multi-piece snacks!) + Kerupuk Jars
   const counter = new THREE.Mesh(boxGeo(V(-1.72, 0.24, 0.32), V(1.38, 1.08, 0.92), 0, true), woodMat);
   counter.castShadow = counter.receiveShadow = true;
-  const displayCase = new THREE.Mesh(boxGeo(V(-1.45, 1.08, 0.42), V(-0.25, 1.62, 0.88), 0, true), glassMat);
-  const snackMound = new THREE.Mesh(
-    new THREE.SphereGeometry(0.24, 12, 8),
-    makePBRMat({ key: `jws_gr_${key}`, color: "#d4923a", roughness: 0.72 }),
-  );
-  snackMound.scale.set(1.6, 0.55, 0.85);
-  snackMound.position.set(-0.85, 1.18, 0.65);
 
-  // 2 Classic Cylindrical Kerupuk Glass Jars with Red Lids (grouped on right side of counter so Mbah Karto stays 100% unobstructed!)
+  // Compact display case neatly on far-left corner (`x: -1.62..-0.72`) with timber frame rails + clean glass
+  const caseGrp = new THREE.Group();
+  caseGrp.userData.collider = { role: "display_case" };
+  const trayMat = makePBRMat({ key: `jws_tr_${key}`, color: "#9c968b", roughness: 0.42, metalness: 0.55 });
+  const tray = new THREE.Mesh(boxGeo(V(-1.58, 1.08, 0.44), V(-0.74, 1.12, 0.86), 0, true), trayMat);
+  const displayCase = new THREE.Mesh(boxGeo(V(-1.60, 1.12, 0.43), V(-0.72, 1.56, 0.87), 0, true), glassMat);
+  displayCase.layers.set(NOINK);
+  for (const fx of [-1.60, -0.72]) {
+    for (const fz of [0.43, 0.87]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.46, 0.025), woodMat);
+      post.position.set(fx, 1.33, fz);
+      caseGrp.add(post);
+    }
+  }
+  const caseTop = new THREE.Mesh(boxGeo(V(-1.62, 1.55, 0.42), V(-0.70, 1.58, 0.88), 0, true), woodMat);
+  // Multi-piece golden fried bananas (`pisang goreng`) & savory fritters (`bakwan`) instead of 1 plain blob!
+  const pisangMat = makePBRMat({ key: `jws_pg_${key}`, color: "#c97c2c", roughness: 0.78 });
+  const bakwanMat = makePBRMat({ key: `jws_bk_${key}`, color: "#b56928", roughness: 0.82 });
+  for (let i = 0; i < 8; i++) {
+    const row = Math.floor(i / 4);
+    const col = i % 4;
+    const piece = new THREE.Mesh(
+      row === 0 ? new THREE.CapsuleGeometry(0.042, 0.09, 4, 8) : new THREE.CylinderGeometry(0.055, 0.06, 0.036, 9),
+      row === 0 ? pisangMat : bakwanMat,
+    );
+    piece.rotation.set(row === 0 ? 0.15 : 0, col * 0.55, row === 0 ? Math.PI / 2 - 0.18 : 0.08);
+    piece.position.set(-1.46 + col * 0.19, 1.155 + (i % 2) * 0.025, 0.55 + row * 0.18);
+    caseGrp.add(piece);
+  }
+  caseGrp.add(tray, displayCase, caseTop);
+
+  // 2 Classic Cylindrical Kerupuk Glass Jars filled with bumpy warm-cream kerupuk crackers + Red Lids
   const lidMat = makePBRMat({ key: `jws_ld_${key}`, color: "#c23b2e", roughness: 0.48 });
-  for (const jx of [0.58, 0.94]) {
+  const krupukMat = makePBRMat({ key: `jws_kr_${key}`, color: "#e8d9b8", roughness: 0.88 });
+  for (const jx of [0.64, 0.98]) {
     const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.32, 12), glassMat);
-    jar.position.set(jx, 1.24, 0.65);
+    jar.position.set(jx, 1.24, 0.66);
+    jar.layers.set(NOINK);
     const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.042, 12), lidMat);
-    lid.position.set(jx, 1.42, 0.65);
+    lid.position.set(jx, 1.42, 0.66);
+    for (let k = 0; k < 5; k++) {
+      const kr = new THREE.Mesh(new THREE.DodecahedronGeometry(0.056, 0), krupukMat);
+      kr.position.set(jx + ((k % 2) - 0.5) * 0.04, 1.14 + k * 0.048, 0.66 + ((k % 3) - 1) * 0.02);
+      kr.rotation.set(k * 0.9, k * 1.3, 0);
+      group.add(kr);
+    }
     group.add(jar, lid);
   }
-  group.add(counter, displayCase, snackMound);
+  group.add(counter, caseGrp);
 
-  // Iconic Hanging Coffee Sachet Strips (`rentengan kopi sachet`) dangling cleanly under eaves on left/right wings
+  // Iconic Hanging Coffee Sachet Strips (`rentengan kopi sachet`) hung from a visible horizontal wire & strip backing!
+  const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 1.85, 6), metalMat);
+  wire.rotation.z = Math.PI / 2;
+  wire.position.set(-0.88, 2.22, 1.24);
+  group.add(wire);
   const sachetCols = ["#c94332", "#2d6b4e", "#d6a432", "#3b598a", "#9e4832"];
   for (let s = 0; s < 5; s++) {
     const sx = -1.55 + s * 0.34;
     const sMat = makePBRMat({ key: `jws_sc_${key}_${s}`, color: sachetCols[s], roughness: 0.42, metalness: 0.15 });
+    const stripBack = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.62, 0.006), metalMat);
+    stripBack.position.set(sx, 1.94, 1.23);
+    group.add(stripBack);
     for (let k = 0; k < 3; k++) {
       const pkt = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.135, 0.02), sMat);
       pkt.position.set(sx, 2.02 - k * 0.145, 1.24);
-      group.add(pkt);
+      const label = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.045, 0.024), krupukMat);
+      label.position.set(sx, 2.03 - k * 0.145, 1.24);
+      group.add(pkt, label);
     }
   }
 
@@ -286,33 +336,41 @@ export function createJavaneseWarungSaung(opts: JavaneseWarungSaungOpts): {
   }
   group.add(benchTop);
 
-  // Authentic Weathered Wooden Warung Signboard hung under front eaves
+  // Authentic Non-Hardcoded Warung Banner / Signboard hung cleanly with wooden frame battens under front eaves
   const signTex = signBoardTex(`jws_sgn_${key}`, [title, subtitle], {
     w: 640,
     h: 176,
-    bg: "#d4c8ae",
     accentBg: accentCol,
-    accentCol: "#f5eedc",
+    accentCol: "#fff5dc",
     textCol: "#231c16",
     fontSize: 44,
     weathered: true,
+    style: signStyle,
   });
+  const signFrame = new THREE.Mesh(boxGeo(V(-1.31, 2.0, 1.38), V(1.31, 2.68, 1.425), 0, true), woodMat);
   const sign = new THREE.Mesh(
     new THREE.PlaneGeometry(2.55, 0.64),
-    new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.9 }),
+    new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.88 }),
   );
   sign.position.set(0, 2.34, 1.44);
   sign.layers.set(NOINK);
-  group.add(sign);
+  group.add(signFrame, sign);
 
-  // Warm Interior Tungsten Bulb + Cozy Morning PointLight
+  // Warm Interior Tungsten Bulb with REAL Black Cord + Enamel Cone Shade anchored to Roof Beam (ZERO floating bulb!)
+  const cordLen = 0.46;
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, cordLen, 6), metalMat);
+  cord.position.set(0, 2.66 - cordLen * 0.5, 0.42);
+  const shade = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.085, 14), makePBRMat({ key: `jws_sh_${key}`, color: "#2d5944", roughness: 0.35, metalness: 0.45 }));
+  shade.position.set(0, 2.24, 0.42);
   const bulbMat = new THREE.MeshBasicMaterial({ color: "#ffe29a" });
-  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), bulbMat);
-  bulb.position.set(0, 2.26, 0.42);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), bulbMat);
+  bulb.position.set(0, 2.18, 0.42);
   bulb.layers.set(NOINK);
   const pl = new THREE.PointLight("#ffd082", 3.2, 10.5, 1.4);
-  pl.position.set(0, 2.15, 0.45);
-  group.add(bulb, pl);
+  pl.position.set(0, 2.12, 0.45);
+  group.add(cord, shade, bulb, pl);
+
+  group.userData.collider = { role: "building", kind: "warung_saung" };
 
   const setLampOn = (on: boolean) => {
     bulbMat.color.set(on ? "#ffe29a" : "#787670");

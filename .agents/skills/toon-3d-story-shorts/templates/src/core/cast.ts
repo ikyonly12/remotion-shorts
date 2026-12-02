@@ -131,7 +131,65 @@ export type ActorPlace = {
   roll?: number;
   shadow?: boolean;
   shadowSize?: number;
+  /** Supporting floor Y for contact blob shadow (v3.2 — keeps shadow grounded during jumps/riding!). */
+  groundY?: number;
 };
+
+export type ActorSocketKind = "rightHand" | "leftHand" | "mouth" | "headTop";
+
+/**
+ * Computes exact 3D world coordinates for a 2D editorial actor's hand/mouth/head socket (v3.2).
+ * Prevents handheld 3D props (megaphones, flashlights, mugs) from floating at guessed coordinates!
+ */
+export function getActorSocketWorldPos(
+  actorPos: [number, number, number],
+  socket: ActorSocketKind,
+  cam: THREE.Camera,
+  opts: { scale?: number; mirror?: boolean; forwardOffset?: number } = {},
+): [number, number, number] {
+  const { scale = 1, mirror = false, forwardOffset = 0.08 } = opts;
+  const camRight = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0).normalize();
+  const camFwd = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
+  camFwd.y = 0;
+  if (camFwd.lengthSq() > 1e-6) camFwd.normalize();
+  const sgn = mirror ? -1 : 1;
+
+  // Offsets in meters aligned to canonical 2D character proportions (`SU = 0.00216`, height ~1.72m)
+  let dx = 0;
+  let dy = 1.2;
+  let df = -forwardOffset;
+  if (socket === "rightHand") { dx = 0.34 * sgn * scale; dy = 1.18 * scale; }
+  else if (socket === "leftHand") { dx = -0.34 * sgn * scale; dy = 1.18 * scale; }
+  else if (socket === "mouth") { dx = 0.14 * sgn * scale; dy = 1.38 * scale; df = -(forwardOffset + 0.06); }
+  else if (socket === "headTop") { dx = 0; dy = 1.66 * scale; df = 0; }
+
+  return [
+    actorPos[0] + camRight.x * dx + camFwd.x * df,
+    actorPos[1] + dy,
+    actorPos[2] + camRight.z * dx + camFwd.z * df,
+  ];
+}
+
+/**
+ * Attaches & aims a 3D handheld prop (e.g. megaphone, flashlight, tool) directly to an actor's 2D->3D socket,
+ * oriented cleanly toward `aimTarget` so handheld props NEVER float detached or point backwards!
+ */
+export function attachPropToActorSocket(
+  propObj: THREE.Object3D,
+  actorPos: [number, number, number],
+  socket: ActorSocketKind,
+  cam: THREE.Camera,
+  opts: { scale?: number; mirror?: boolean; forwardOffset?: number; aimTarget?: [number, number, number]; rotOffsetY?: number } = {},
+): [number, number, number] {
+  const p = getActorSocketWorldPos(actorPos, socket, cam, opts);
+  propObj.position.set(p[0], p[1], p[2]);
+  if (opts.aimTarget) {
+    propObj.lookAt(opts.aimTarget[0], opts.aimTarget[1], opts.aimTarget[2]);
+    if (opts.rotOffsetY) propObj.rotateY(opts.rotOffsetY);
+  }
+  propObj.userData.mountedOn = `actor_socket:${socket}`;
+  return p;
+}
 
 export type FxPlace = {
   key: string;
@@ -237,12 +295,18 @@ export function stageScene(
     a.mesh.visible = true;
 
     if (p.shadow !== false) {
-      const sz = (p.shadowSize ?? 1.05) * sc;
-      fxList.push({
-        key: `blob|${bHex}`, cw: 128, ch: 128,
-        draw: (pen) => fxContact(pen, bHex),
-        x: p.x, y: p.y + 0.015, z: p.z, w: sz, h: sz * 0.72, flat: true,
-      });
+      // Ground contact blob shadow strictly at supporting floor `groundY` (shrinking naturally when jumping!)
+      const gY = p.groundY ?? 0;
+      const lift = Math.max(0, p.y - gY);
+      const liftScale = Math.max(0.42, 1 - lift * 0.45);
+      const sz = (p.shadowSize ?? 1.05) * sc * liftScale;
+      if (lift < 1.35) {
+        fxList.push({
+          key: `blob|${bHex}`, cw: 128, ch: 128,
+          draw: (pen) => fxContact(pen, bHex),
+          x: p.x, y: gY + 0.015, z: p.z, w: sz, h: sz * 0.72, flat: true,
+        });
+      }
     }
   });
   for (let i = actors.length; i < actorsPool.length; i++) actorsPool[i].mesh.visible = false;

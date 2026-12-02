@@ -25,14 +25,19 @@ export type DustHandle = {
   update: (t: number, camPos?: THREE.Vector3) => void;
 };
 
-/** Spawns gentle floating 3D bokeh dust motes across a bounding box with near-camera culling. */
+/** Spawns gentle floating 3D bokeh dust motes across a bounding box with near-camera culling & indoor scale safety (v3.2). */
 export function createDustMotes(
   parent: THREE.Object3D,
   count: number,
   bounds: { x: [number, number]; y: [number, number]; z: [number, number] },
-  opts: { size?: number; opacity?: number; color?: string; seed?: number; minCamDist?: number } = {},
+  opts: { size?: number; opacity?: number; color?: string; seed?: number; minCamDist?: number; indoor?: boolean } = {},
 ): DustHandle {
-  const { size = 0.045, opacity = 0.48, color = "#fff6db", seed = 17, minCamDist = 1.6 } = opts;
+  const isTightIndoor = opts.indoor ?? (bounds.x[1] - bounds.x[0] <= 7.0 && bounds.z[1] - bounds.z[0] <= 7.5);
+  const baseSize = opts.size ?? 0.045;
+  const size = isTightIndoor ? Math.min(baseSize, 0.016) : Math.min(baseSize, 0.055);
+  const baseOp = opts.opacity ?? 0.48;
+  const opacity = isTightIndoor ? Math.min(baseOp, 0.22) : baseOp;
+  const { color = "#fff6db", seed = 17, minCamDist = isTightIndoor ? 1.85 : 1.6 } = opts;
   const tex = makeBokehTex();
   const group = new THREE.Group();
   const items: { sp: THREE.Sprite; bx: number; by: number; bz: number; ph: number; spY: number; spX: number }[] = [];

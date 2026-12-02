@@ -120,6 +120,104 @@ def synth_sfx_event(ev: dict) -> np.ndarray:
     return G.whoosh(0.25, r)
 
 
+def _apply_dsp_chain(seg: np.ndarray, fx: str) -> np.ndarray:
+    """Applies diegetic acoustic Voice DSP (megaphone/PA horn, phone/radio, muffled next-room, indoor reverb)."""
+    fx = fx.strip().lower()
+    if seg.shape[1] < 32:
+        return seg
+    out = seg.copy()
+    nyq = SR * 0.5
+    if fx in ("megaphone", "pa_horn", "toa"):
+        sos = signal.butter(4, [420.0 / nyq, 3200.0 / nyq], btype="bandpass", output="sos")
+        peak_sos = signal.butter(2, [1300.0 / nyq, 2300.0 / nyq], btype="bandpass", output="sos")
+        for ch in range(out.shape[0]):
+            bp = signal.sosfilt(sos, out[ch])
+            pk = signal.sosfilt(peak_sos, bp)
+            driven = np.tanh((bp + 0.55 * pk) * 2.4) * 0.62
+            # Subtle outdoor horn slapback echo (68ms)
+            delay = int(0.068 * SR)
+            if len(driven) > delay:
+                echo = np.zeros_like(driven)
+                echo[delay:] = driven[:-delay] * 0.22
+                driven = driven + echo
+            out[ch] = driven
+    elif fx in ("phone", "radio"):
+        sos = signal.butter(4, [340.0 / nyq, 2900.0 / nyq], btype="bandpass", output="sos")
+        for ch in range(out.shape[0]):
+            out[ch] = np.tanh(signal.sosfilt(sos, out[ch]) * 1.9) * 0.65
+    elif fx in ("muffled", "muffled_next_room", "outside_muffled"):
+        sos = signal.butter(3, 620.0 / nyq, btype="lowpass", output="sos")
+        for ch in range(out.shape[0]):
+            lp = signal.sosfilt(sos, out[ch]) * 0.68
+            delay = int(0.032 * SR)
+            if len(lp) > delay:
+                lp[delay:] += lp[:-delay] * 0.18
+            out[ch] = lp
+    elif fx == "indoor_reverb":
+        taps = [(int(0.018 * SR), 0.16), (int(0.036 * SR), 0.11), (int(0.058 * SR), 0.07)]
+        for ch in range(out.shape[0]):
+            wet = out[ch].copy()
+            for d, g in taps:
+                if len(wet) > d:
+                    wet[d:] += out[ch][:-d] * g
+            out[ch] = wet * 0.92
+    # Match RMS energy gently to original speech so DSP never drops intelligibility
+    rms_in = float(np.sqrt(np.mean(seg ** 2)) + 1e-8)
+    rms_out = float(np.sqrt(np.mean(out ** 2)) + 1e-8)
+    out *= min(2.2, rms_in / rms_out)
+    return out
+
+
+def apply_voice_dsp_spans(voice: np.ndarray, words: list[dict], plan: dict) -> np.ndarray:
+    """Applies per-line/per-span Voice DSP from `words.json` (`voice_fx`) and `audio_plan.json` (`voice_fx[]`)."""
+    spans: list[tuple[float, float, str]] = []
+    # 1. Group contiguous words with matching `voice_fx`
+    cur_fx, cur_s, cur_e = None, 0.0, 0.0
+    for w in words:
+        wfx = w.get("voice_fx")
+        ws, we = float(w["s"]), float(w["e"])
+        if wfx:
+            if cur_fx == wfx and ws - cur_e < 0.45:
+                cur_e = max(cur_e, we)
+            else:
+                if cur_fx:
+                    spans.append((max(0.0, cur_s - 0.04), cur_e + 0.08, cur_fx))
+                cur_fx, cur_s, cur_e = str(wfx), ws, we
+        elif cur_fx:
+            spans.append((max(0.0, cur_s - 0.04), cur_e + 0.08, cur_fx))
+            cur_fx = None
+    if cur_fx:
+        spans.append((max(0.0, cur_s - 0.04), cur_e + 0.08, cur_fx))
+
+    # 2. Merge explicit `plan["voice_fx"]` overrides if present
+    for item in plan.get("voice_fx", []):
+        if item.get("fx"):
+            spans.append((float(item["start"]), float(item["end"]), str(item["fx"])))
+
+    if not spans:
+        return voice
+
+    out = voice.copy()
+    n = out.shape[1]
+    xf = int(0.025 * SR)
+    for s_sec, e_sec, fx in spans:
+        a = max(0, min(n, ns(s_sec)))
+        b = max(a, min(n, ns(e_sec)))
+        if b - a < 64:
+            continue
+        proc = _apply_dsp_chain(out[:, a:b], fx)
+        # Smooth crossfade edges so there are zero clicks
+        w_len = b - a
+        mask = np.ones(w_len, dtype=np.float64)
+        fl = min(xf, w_len // 3)
+        if fl > 1:
+            mask[:fl] = np.linspace(0.0, 1.0, fl)
+            mask[-fl:] = np.linspace(1.0, 0.0, fl)
+        out[:, a:b] = out[:, a:b] * (1.0 - mask) + proc * mask
+        print(f"  [VOICE DSP] Applied '{fx}' on {s_sec:.2f}s..{e_sec:.2f}s", flush=True)
+    return out
+
+
 def lookahead_limiter(x: np.ndarray, ceil_db: float = -1.15) -> np.ndarray:
     ceil = 10.0 ** (ceil_db / 20.0)
     # Measure 4x oversampled inter-sample peaks so final true peak & AAC encode stay strictly <= -1.0 dBTP
@@ -157,6 +255,9 @@ def main():
     v_raw = load_any_audio_stereo(args.voice, SR)
     voice = np.zeros((2, n), dtype=np.float64)
     voice[:, : min(n, v_raw.shape[1])] = v_raw[:, :n]
+
+    # Apply diegetic per-line Voice DSP (megaphone / PA horn / phone / muffled next room) before master normalization!
+    voice = apply_voice_dsp_spans(voice, words, plan)
 
     # Normalize voice stem around -14.6 LUFS hero reference (matches reference vocal clarity & headroom)
     lv = integrated(voice)

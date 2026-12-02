@@ -13,7 +13,7 @@ import { NOINK } from "./ink";
 import { canvasToPBRMaps, makePBRMat } from "./pbr";
 import { facadeHD, planksHD, rep, roof } from "./paint";
 import { boxGeo, quad, V } from "./props";
-import { signBoardTex, tileWallHD } from "./textures";
+import { SignStyle, signBoardTex, tileWallHD } from "./textures";
 import { addUtilityCableBundle } from "./dressing";
 
 export type VillageArchetype =
@@ -351,12 +351,22 @@ export function createModularBuilding(opts: ModularBuildingOpts): THREE.Group {
   };
 
   if (kind === "warung_shophouse" || kind === "corner_kiosk") {
-    // Open counter window + corrugated awning + shop signboard
+    // Open counter window + corrugated awning + non-cloned authentic Indonesian shop signage!
     const cx = -doorSide * w * 0.16;
     const counter = new THREE.Mesh(boxGeo(V(cx - 0.95, baseY + 0.85, 0.0), V(cx + 0.95, baseY + 0.96, 0.45), 0, true), woodMat);
     const opening = new THREE.Mesh(boxGeo(V(cx - 0.92, baseY + 0.96, 0.015), V(cx + 0.92, baseY + 2.15, 0.06), 0, true), darkRecess);
-    const sTex = signBoardTex(`mb_shop_${key}`, posterLines ?? ["WARUNG SERBA ADA", "KOPI • ES • GORENGAN"], {
-      w: 512, h: 160, bg: "#d2c6ad", accentBg: accentCol, accentCol: "#f5eedc", textCol: "#231c17", weathered: true,
+    const shopStyles: SignStyle[] = ["spanduk_warung", "papan_kayu_cat", "seng_jadul", "papan_kapur", "neon_box"];
+    const shopTitles: Array<[string, string]> = [
+      ["WARUNG BU TINI", "SARAPAN • ES TEH • JAJANAN"],
+      ["TOKO SEMBAKO JAYA", "BERAS • TELUR • GAS LPG"],
+      ["KEDAI KOPI SUBUH", "KOPI TUBRUK • PISANG GORENG"],
+      ["BENGKEL TAMBAL BAN", "ISI ANGIN • GANTI OLI"],
+      ["TOKO KELONTONG", "PULSA • AIR GALON • SNACK"],
+    ];
+    const pickedStyle = shopStyles[Math.abs(seed) % shopStyles.length];
+    const pickedTitle = posterLines ?? shopTitles[Math.abs(seed) % shopTitles.length];
+    const sTex = signBoardTex(`mb_shop_${key}`, pickedTitle, {
+      w: 512, h: 160, accentBg: accentCol, accentCol: "#f5eedc", textCol: "#231c17", weathered: true, style: pickedStyle,
     });
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w * 0.72, 2.5), 0.62), new THREE.MeshStandardMaterial({ map: sTex, roughness: 0.88 }));
     sign.position.set(0, baseY + h - 0.55, 0.055);
@@ -378,15 +388,17 @@ export function createModularBuilding(opts: ModularBuildingOpts): THREE.Group {
   // Distinct Roof Silhouettes per Building Kind!
   const yTop = baseY + h;
   if (kind === "house_limasan") {
-    // Stepped Javanese Limasan two-tier clay hip roof
-    const lowerHip = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.82, 1.15, 4), tileRoofMat);
-    lowerHip.rotation.y = Math.PI / 4;
-    lowerHip.scale.set(w / Math.max(w, d) * 1.16, 1, d / Math.max(w, d) * 1.16);
-    lowerHip.position.set(0, yTop + 0.54, -d / 2);
-    const upperHip = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.52, 0.95, 4), tileRoofMat);
-    upperHip.rotation.y = Math.PI / 4;
-    upperHip.scale.set(w / Math.max(w, d) * 1.1, 1, d / Math.max(w, d) * 1.0);
-    upperHip.position.set(0, yTop + 1.35, -d / 2);
+    // Stepped Javanese Limasan two-tier clay hip roof (baked 45° pyramid geometry for exact eaves & zero neighbor collision!)
+    const lowerGeo = new THREE.ConeGeometry(1.0, 1.05, 4);
+    lowerGeo.rotateY(Math.PI / 4);
+    const lowerHip = new THREE.Mesh(lowerGeo, tileRoofMat);
+    lowerHip.scale.set((w + 0.64) / Math.SQRT2, 1, (d + 0.68) / Math.SQRT2);
+    lowerHip.position.set(0, yTop + 0.50, -d / 2);
+    const upperGeo = new THREE.ConeGeometry(1.0, 0.88, 4);
+    upperGeo.rotateY(Math.PI / 4);
+    const upperHip = new THREE.Mesh(upperGeo, tileRoofMat);
+    upperHip.scale.set((w * 0.64) / Math.SQRT2, 1, (d * 0.62) / Math.SQRT2);
+    upperHip.position.set(0, yTop + 1.18, -d / 2);
     lowerHip.castShadow = upperHip.castShadow = true;
     g.add(lowerHip, upperHip);
   } else if (kind === "house_stilt_wood" || kind === "corner_kiosk" || kind === "house_2f_kontrakan") {
@@ -465,9 +477,11 @@ export function createModularBuilding(opts: ModularBuildingOpts): THREE.Group {
     }
   }
 
-  // Wall Poster (`JADWAL RONDA` / `KETUA RT`) + Optional Hanging Birdcage + Porch Bulb
+  // Wall Poster (`JADWAL RONDA` / `KETUA RT`) as authentic taped paper flyer + Optional Birdcage + Corded Porch Lamp
   if (posterLines && kind !== "warung_shophouse" && kind !== "corner_kiosk") {
-    const pTex = signBoardTex(`mb_pst_${key}`, posterLines, { w: 256, h: 320, bg: "#dbd4c4", textCol: "#231e19", fontSize: 38, weathered: true });
+    const pTex = signBoardTex(`mb_pst_${key}`, posterLines, {
+      w: 256, h: 320, bg: "#dbd4c4", accentBg: accentCol, textCol: "#231e19", fontSize: 36, weathered: true, style: "poster_kertas",
+    });
     const poster = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.54), new THREE.MeshStandardMaterial({ map: pTex, roughness: 0.92 }));
     poster.position.set(doorX + (doorSide < 0 ? 0.92 : -0.92), baseY + 1.56, 0.032);
     poster.layers.set(NOINK);
@@ -479,15 +493,46 @@ export function createModularBuilding(opts: ModularBuildingOpts): THREE.Group {
     g.add(cage);
   }
   if (withNightLamp) {
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.068, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffd891").multiplyScalar(1.6) }));
-    bulb.position.set(doorX, baseY + 2.34, 0.55);
+    // Structural drop-cord + enamel cone shade + bulb attached solidly to awning/wall (ZERO floating bulbs!)
+    const lampCord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.18, 6), metalMat);
+    lampCord.position.set(doorX, baseY + 2.46, 0.55);
+    const lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.07, 12), metalMat);
+    lampShade.position.set(doorX, baseY + 2.38, 0.55);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffd891").multiplyScalar(1.55) }));
+    bulb.position.set(doorX, baseY + 2.33, 0.55);
     bulb.layers.set(NOINK);
-    g.add(bulb);
+    g.add(lampCord, lampShade, bulb);
   }
 
   g.userData.buildingWidth = w;
   g.userData.buildingHeight = baseY + h;
+  g.userData.collider = { role: "building", kind };
   return g;
+}
+
+export interface HeroLotAnchor {
+  id: string;
+  side: "left" | "right" | "t_junction";
+  /** Safe lot center OUTSIDE the road carriageway (never blocks active asphalt!). */
+  pos: [number, number, number];
+  /** Rotation Y so building frontage faces directly toward the street. */
+  rotY: number;
+  /** Safe roadside shoulder / parking point right in front of the lot. */
+  curbPos: [number, number, number];
+  widthM: number;
+  depthM: number;
+}
+
+export interface StreetZoning {
+  alleyWidthM: number;
+  roadCorridor: {
+    id: string;
+    axis: "x" | "z";
+    centerCoord: number;
+    halfWidth: number;
+    structureSetback: number;
+  };
+  heroLots: HeroLotAnchor[];
 }
 
 export interface VillageStreetOpts {
@@ -499,6 +544,14 @@ export interface VillageStreetOpts {
   alleyWidthM?: number;
   withDrainGutter?: boolean;
   nightLampsOn?: boolean;
+  /** Urban layout: `"straight"` continuous alley or `"t_junction"` with proper front sidewalk/curb plaza. */
+  layout?: "straight" | "t_junction";
+  /** Reserves a real roadside building lot cleanly OUTSIDE the carriageway for the episode's hero warung/shop/house! */
+  reserveHeroLot?: {
+    side: "left" | "right" | "t_junction";
+    z: number;
+    width?: number;
+  };
 }
 
 const ARCHETYPE_PALETTES: Record<
@@ -557,6 +610,7 @@ const ARCHETYPE_PALETTES: Record<
 export function createVillageStreet(opts: VillageStreetOpts): {
   group: THREE.Group;
   setNightLamps: (on: boolean) => void;
+  zoning: StreetZoning;
 } {
   const {
     key,
@@ -567,6 +621,8 @@ export function createVillageStreet(opts: VillageStreetOpts): {
     alleyWidthM = 3.6,
     withDrainGutter = true,
     nightLampsOn = false,
+    layout = "straight",
+    reserveHeroLot,
   } = opts;
 
   const group = new THREE.Group();
@@ -619,12 +675,55 @@ export function createVillageStreet(opts: VillageStreetOpts): {
     }
   }
 
-  // 3. Asymmetric Non-Repeating Left & Right Buildings
+  // 3. Asymmetric Non-Repeating Left & Right Buildings (automatically reserving Hero Lots OUTSIDE the road ROW!)
   const wallFaceDist = alleyWidthM * 0.5 + (withDrainGutter ? 2.15 : 1.55);
+  const heroLots: HeroLotAnchor[] = [];
+  const resW = reserveHeroLot?.width ?? 6.2;
+
+  if (layout === "t_junction" || reserveHeroLot?.side === "t_junction") {
+    const tjZ = reserveHeroLot?.z ?? -lengthM * 0.38;
+    // Cross-street / raised sidewalk curb terrace cleanly terminating the road so T-junction hero buildings NEVER stand on asphalt!
+    const curbMat = makePBRMat({ key: `vs_tj_${key}`, color: "#9c9484", roughness: 0.9 });
+    const crossRoad = new THREE.Mesh(new THREE.PlaneGeometry(24, 4.4), roadMat);
+    crossRoad.rotation.x = -Math.PI / 2;
+    crossRoad.position.set(0, 0.008, tjZ + 2.8);
+    crossRoad.receiveShadow = true;
+    const plazaCurb = new THREE.Mesh(boxGeo(V(-6.5, 0, tjZ - 4.8), V(6.5, 0.14, tjZ + 0.6), 0, true), curbMat);
+    plazaCurb.castShadow = plazaCurb.receiveShadow = true;
+    group.add(crossRoad, plazaCurb);
+    heroLots.push({
+      id: "hero_lot_t_junction",
+      side: "t_junction",
+      pos: [0, 0.14, tjZ - 1.6],
+      rotY: 0,
+      curbPos: [1.85, 0.0, tjZ + 1.2],
+      widthM: resW,
+      depthM: 4.5,
+    });
+  }
+
   let idx = 0;
   for (const side of [-1, 1] as const) {
+    const sideLabel: "left" | "right" = side < 0 ? "left" : "right";
     let curZ = -lengthM * 0.44;
+    let lotRecorded = false;
     while (curZ < lengthM * 0.42) {
+      // Reserve an explicit open roadside lot if requested on this side
+      if (reserveHeroLot && reserveHeroLot.side === sideLabel && !lotRecorded && curZ + 2.6 >= reserveHeroLot.z - resW * 0.5) {
+        const lotZ = reserveHeroLot.z;
+        heroLots.push({
+          id: `hero_lot_${sideLabel}`,
+          side: sideLabel,
+          pos: [side * (wallFaceDist + 1.2), 0, lotZ],
+          rotY: side < 0 ? Math.PI / 2 : -Math.PI / 2,
+          curbPos: [side * (alleyWidthM * 0.5 + 0.65), 0, lotZ],
+          widthM: resW,
+          depthM: 4.2,
+        });
+        lotRecorded = true;
+        curZ = Math.max(curZ + resW + 0.6, lotZ + resW * 0.5 + 0.5);
+        continue;
+      }
       idx++;
       const bSeed = seed * 31 + idx * 17;
       const kind = pal.kinds[(idx + Math.floor(r(idx * 3) * pal.kinds.length)) % pal.kinds.length];
@@ -715,5 +814,17 @@ export function createVillageStreet(opts: VillageStreetOpts): {
   const setNightLamps = (on: boolean) => {
     poles.forEach((p) => p.setLampOn(on));
   };
-  return { group, setNightLamps };
+  const zoning: StreetZoning = {
+    alleyWidthM,
+    roadCorridor: {
+      id: `road_${key}`,
+      axis: "x",
+      centerCoord: 0,
+      halfWidth: alleyWidthM * 0.5,
+      structureSetback: withDrainGutter ? 0.55 : 0.35,
+    },
+    heroLots,
+  };
+  group.userData.zoning = zoning;
+  return { group, setNightLamps, zoning };
 }

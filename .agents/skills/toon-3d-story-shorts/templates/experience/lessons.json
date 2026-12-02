@@ -1,5 +1,5 @@
 {
-  "schema_version": "3.0.0",
+  "schema_version": "3.2.0",
   "updated_at": "2026-12-03",
   "champion_episode": "warung-toa-ayam-subuh",
   "champion_score": 80.5,
@@ -107,6 +107,116 @@
       ],
       "enforced_by_gate": "short_qa.py",
       "rule": "Maintain broadcast audio clarity (LUFS -14.2..-14.6, LRA 3.5-5.0, low<250Hz <= 22%, SNR >= 14.5 dB), shadow crush dark<28 <= 8%, and stronger optical bokeh separation (dof_bg_subj <= 0.72 native median by increasing foreground/background depth spread & cInf 14-18 on MCU)."
+    },
+    {
+      "id": "L009_NO_CLONED_GREEN_WHITE_SIGNBOARDS",
+      "category": "signage",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 3,
+      "origin_episodes": [
+        "kampung-bentar-doang",
+        "kampung-nyiram-aspal-subuh",
+        "warung-toa-ayam-subuh"
+      ],
+      "enforced_by_gate": "check_and_render.py:V3.2_SIGNAGE_ANTI_CLONE",
+      "rule": "NEVER reuse identical default green-white metal boards (#2e5945/#b0a388 + 4 rivets) across shops, warungs, or episodes, and NEVER use signBoardTex for home paintings! Always specify authentic SignStyle variants (spanduk_warung, papan_kayu_cat, papan_kapur, seng_jadul, neon_box, poster_kertas; plang_rt_rw ONLY for RT/RW civic boards) and wallArtworkTex() for interior paintings."
+    },
+    {
+      "id": "L010_URBAN_ROAD_RIGHT_OF_WAY_ZONING",
+      "category": "world_logic",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "warung-toa-ayam-subuh"
+      ],
+      "enforced_by_gate": "qa_scene_physics.mjs:ROAD_RIGHT_OF_WAY_3D",
+      "rule": "NEVER place a warung, house, kiosk, or building in the middle of an active road carriageway! Use createVillageStreet({ reserveHeroLot, layout }) so hero structures sit cleanly on roadside lots or behind a T-junction sidewalk curb, and pass street.zoning.roadCorridor into LocationBible.hazardCorridors."
+    },
+    {
+      "id": "L011_REAL_3D_COLLISION_AND_ZERO_FLOATING",
+      "category": "physics",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "warung-toa-ayam-subuh"
+      ],
+      "enforced_by_gate": "qa_scene_physics.mjs:REAL_3D_COLLISION",
+      "rule": "NEVER stack CC0 sofa/table/TV on top of default living_room createPBRRoomKit() — use createPBRRoomShell({ roomType: 'empty_shell' | 'bedroom' }). Never place kettles/props inside glass display cases, never leave floating bulbs without cords/shades or roof tiers with air gaps, and always verify with node scripts/qa_scene_physics.mjs."
+    },
+    {
+      "id": "L012_2D_3D_DIRECTION_SOCKETS_AND_SHADOWS",
+      "category": "acting",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "warung-toa-ayam-subuh"
+      ],
+      "enforced_by_gate": "qa_contract.mjs:v3.2",
+      "rule": "Use bodyBack() whenever characters ride vehicles away from camera or face buildings away from camera (with hat:'helmet' when riding moto). Use sleep_lying/sleep_desk for sleeping, attachPropToActorSocket() for 3D handheld props (megaphones/tools), groundY on ActorPlace so blob shadows never float on jumps, poseAtBeat() so dialogue poses transition <=2.2s, and keep actorShadow=true in daytime/indoor/night."
+    },
+    {
+      "id": "L013_STATE_PROP_AND_CLOCK_CONTINUITY",
+      "category": "continuity",
+      "severity": "high",
+      "weight": 0.95,
+      "recurrence": 1,
+      "origin_episodes": [
+        "warung-toa-ayam-subuh"
+      ],
+      "enforced_by_gate": "sceneBlueprint.ts:STATE_CONTINUITY",
+      "rule": "Track sleeping/holding/injured states in breakdown.stateTransitions so sleeping characters stay asleep in background shots until the wake trigger beat. Track moving vehicles in propTimelines (never already parked at destination before arriving!). Sync all room wall & alarm clocks via clockFaceTexAt(key, worldClockTime)."
+    },
+    {
+      "id": "L014_CULTURAL_PROP_COHERENCE_AND_SCALE",
+      "category": "world_realism",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "warung-toa-ayam-subuh"
+      ],
+      "enforced_by_gate": "check_and_render.py:V3.2_PROP_CULTURAL_FIT",
+      "rule": "Block culturally mismatched CC0 assets (e.g. Western espresso coffeecart_01, gothic_coffee_table, highway crosswalk roadlines022a) inside traditional Indonesian rural kampung archetypes. Clamp indoor createDustMotes size (<=0.016) so indoor dust never looks like giant snowballs, and verify transmission glass auto-fix in placeCC0Model()."
+    },
+    {
+      "id": "L015_COMMERCIAL_CC0_SFX_DIEGETIC_VS_GAG_AND_VOICE_DSP",
+      "category": "audio",
+      "severity": "high",
+      "weight": 0.95,
+      "recurrence": 1,
+      "origin_episodes": [
+        "warung-toa-ayam-subuh"
+      ],
+      "enforced_by_gate": "fetch_cc0_sfx.py:ORGANIC_SFX_REALISM",
+      "rule": "For commercial YouTube monetization, use ONLY CC0/Public-Domain/commercial-safe audio (NEVER CC-BY-NC or Sampling+, respect Freesound Free API non-commercial limits; prefer Wikimedia CC0/PD & public/sfx/). Distinguish source intent: real_world animals/alarms/cooking MUST use real CC0 recordings, while intentional fake/speaker recordings or cartoon gags (intent:'comedic_gag'|'speaker_recording') are explicitly allowed! Always apply voice_fx DSP ('megaphone'|'pa_horn'|'phone'|'muffled_next_room') when characters speak through horns/phones/walls."
+    },
+    {
+      "id": "L016_TRANSITION_FRAMING_AND_SUBTITLE_HYGIENE",
+      "category": "cinematography",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "warung-toa-ayam-subuh"
+      ],
+      "enforced_by_gate": "sceneBlueprint.ts:TRANSITION_GHOSTING",
+      "rule": "Use hard cut (xfade: 0) on location changes to prevent 2D actor ghosting; never whip-pan through a foreground actor's head; validate passiveActors against [EDGE_CROP_ACTOR]; keep comic fxBurst/fxSparkle clear of faces and yellow FX rings soft so gold #FACC15 subtitles remain 100% readable with clean watermark clearance."
+    },
+    {
+      "id": "L017_MANDATORY_MULTIMODAL_MP4_CRITIQUE",
+      "category": "qa_process",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "warung-toa-ayam-subuh"
+      ],
+      "enforced_by_gate": "SKILL.md:Stage6.5",
+      "rule": "NEVER declare an episode complete based solely on numeric short_qa metrics or static contact sheets! After cloud render completes, ALWAYS open the actual stitched MP4 with multimodal video+audio inspection (read_file on MP4) across all 7 dimensions (urban zoning, 3D collisions, signage variety, 2D-3D physics/sockets, state continuity, audio realism/Voice DSP, transitions/subtitles) and ingest any flaws via learn_from_episode.py --mode feedback."
     }
   ]
 }

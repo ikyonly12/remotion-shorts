@@ -11,7 +11,7 @@ import { canvasToPBRMaps, makePBRMat } from "./pbr";
 import { createPBRTVSet, createPBRWallPlaque } from "./pbrProps";
 import { planksHD, rep, ctex } from "./paint";
 import { boxGeo, createBucket, createPottedPlant, createWarmLightPool, V } from "./props";
-import { signBoardTex, tileWallHD } from "./textures";
+import { clockFaceTexAt, signBoardTex, tileWallHD, wallArtworkTex, WallArtTheme } from "./textures";
 
 export interface UtilityPoleOpts {
   key: string;
@@ -160,12 +160,19 @@ export interface PBRRoomKitOpts {
   tvTicker?: string;
   tvTheme?: MediaScreenTheme;
   zOffset?: number;
+  /** Room layout mode (v3.2): `"empty_shell"` prevents CC0 double-furniture; `"bedroom"` builds a real Indonesian bed+pillow+guling! */
+  roomType?: "living_room" | "bedroom" | "empty_shell";
+  /** Synchronized wall clock time (`"HH:MM"`, e.g. `"05:30"`) matching any bedside alarm clock in the scene! */
+  clockTime?: string;
+  /** Illustrated artwork theme (replaces hardcoded street-sign plaques inside homes!). */
+  artTheme?: WallArtTheme;
+  bedBlanketCol?: string;
 }
 
 /**
- * Lived-in cozy living room kit: painted two-tone plaster + wainscoting walls (no warehouse brick),
- * sofa w/ cushions, woven floor rug, 4-legged teak table w/ mugs & glass jar, curtained dusk window
- * casting real SpotLight warmth (zero flat white box planes), analog wall clock, framed art, & rattan lamp.
+ * Modular Indonesian Interior Room Builder (v3.2):
+ * Supports `"living_room"` (legacy default), `"bedroom"` (real teak bed frame + mattress + checkered blanket + pillow + bolster + nightstand),
+ * and `"empty_shell"` (bare plastered walls/floor/window/lighting/art/clock ready for 100% CC0 furniture with ZERO double-stacking!).
  */
 export function createPBRRoomKit(opts: PBRRoomKitOpts): THREE.Group {
   const {
@@ -178,6 +185,10 @@ export function createPBRRoomKit(opts: PBRRoomKitOpts): THREE.Group {
     tvTicker = "BERITA TERKINI DARI WARGA SEKITAR",
     tvTheme = "news",
     zOffset = 19,
+    roomType = "living_room",
+    clockTime = "05:30",
+    artTheme = "mountain_dawn",
+    bedBlanketCol = "#3c5f78",
   } = opts;
 
   const g = new THREE.Group();
@@ -261,24 +272,55 @@ export function createPBRRoomKit(opts: PBRRoomKitOpts): THREE.Group {
   rug.receiveShadow = true;
   g.add(rug);
 
-  // Cozy wooden-frame 2-seater sofa w/ fabric seat & throw cushions along left side
-  const sofaCushMat = makePBRMat({ key: `in_sf_${key}`, color: "#5e7264", roughness: 0.92 });
-  const pillowMat = makePBRMat({ key: `in_pw_${key}`, color: "#cf8b4e", roughness: 0.88 });
-  const sofaBase = new THREE.Mesh(boxGeo(V(-2.7, 0.14, z0 + 2.4), V(-1.75, 0.36, z0 + 4.45), 0, true), woodMat);
-  const sofaSeat = new THREE.Mesh(boxGeo(V(-2.62, 0.36, z0 + 2.52), V(-1.72, 0.5, z0 + 4.33), 0, true), sofaCushMat);
-  const sofaBack = new THREE.Mesh(boxGeo(V(-2.72, 0.36, z0 + 2.5), V(-2.5, 0.94, z0 + 4.35), 0, true), sofaCushMat);
-  for (const lz of [z0 + 2.42, z0 + 4.38]) {
-    const arm = new THREE.Mesh(boxGeo(V(-2.72, 0, lz - 0.06), V(-1.72, 0.66, lz + 0.06), 0, true), woodMat);
-    arm.castShadow = arm.receiveShadow = true;
-    g.add(arm);
-  }
-  const pil1 = new THREE.Mesh(boxGeo(V(-2.48, 0.5, z0 + 2.65), V(-2.24, 0.78, z0 + 2.98), 0, true), pillowMat);
-  pil1.rotation.z = -0.18;
-  const pil2 = new THREE.Mesh(boxGeo(V(-2.48, 0.5, z0 + 3.92), V(-2.24, 0.78, z0 + 4.25), 0, true), pillowMat);
-  pil2.rotation.z = -0.18;
-  for (const m of [sofaBase, sofaSeat, sofaBack, pil1, pil2]) {
-    m.castShadow = m.receiveShadow = true;
-    g.add(m);
+  // Furnishings gated strictly by `roomType` so `"empty_shell"` & `"bedroom"` NEVER double-stack sofas/tables/TVs!
+  if (roomType === "living_room") {
+    const sofaCushMat = makePBRMat({ key: `in_sf_${key}`, color: "#5e7264", roughness: 0.92 });
+    const pillowMat = makePBRMat({ key: `in_pw_${key}`, color: "#cf8b4e", roughness: 0.88 });
+    const sofaBase = new THREE.Mesh(boxGeo(V(-2.7, 0.14, z0 + 2.4), V(-1.75, 0.36, z0 + 4.45), 0, true), woodMat);
+    const sofaSeat = new THREE.Mesh(boxGeo(V(-2.62, 0.36, z0 + 2.52), V(-1.72, 0.5, z0 + 4.33), 0, true), sofaCushMat);
+    const sofaBack = new THREE.Mesh(boxGeo(V(-2.72, 0.36, z0 + 2.5), V(-2.5, 0.94, z0 + 4.35), 0, true), sofaCushMat);
+    for (const lz of [z0 + 2.42, z0 + 4.38]) {
+      const arm = new THREE.Mesh(boxGeo(V(-2.72, 0, lz - 0.06), V(-1.72, 0.66, lz + 0.06), 0, true), woodMat);
+      arm.castShadow = arm.receiveShadow = true;
+      g.add(arm);
+    }
+    const pil1 = new THREE.Mesh(boxGeo(V(-2.48, 0.5, z0 + 2.65), V(-2.24, 0.78, z0 + 2.98), 0, true), pillowMat);
+    pil1.rotation.z = -0.18;
+    const pil2 = new THREE.Mesh(boxGeo(V(-2.48, 0.5, z0 + 3.92), V(-2.24, 0.78, z0 + 4.25), 0, true), pillowMat);
+    pil2.rotation.z = -0.18;
+    for (const m of [sofaBase, sofaSeat, sofaBack, pil1, pil2]) {
+      m.castShadow = m.receiveShadow = true;
+      g.add(m);
+    }
+  } else if (roomType === "bedroom") {
+    // Authentic Indonesian Teak Bed Frame + Mattress + Blanket + Pillow + Bolster (`guling`) + Bedside Nightstand!
+    const bedGrp = new THREE.Group();
+    bedGrp.userData.collider = { role: "furniture", kind: "bed" };
+    const sheetMat = makePBRMat({ key: `in_sh_${key}`, color: "#e5decb", roughness: 0.92 });
+    const blankMat = makePBRMat({ key: `in_bl_${key}`, color: bedBlanketCol, roughness: 0.9 });
+    const pillowMat = makePBRMat({ key: `in_bp_${key}`, color: "#ebe4d3", roughness: 0.88 });
+    const bedFrame = new THREE.Mesh(boxGeo(V(-2.1, 0.14, z0 + 0.85), V(-0.15, 0.34, z0 + 3.05), 0, true), woodMat);
+    const headBoard = new THREE.Mesh(boxGeo(V(-2.14, 0.0, z0 + 0.76), V(-0.11, 1.18, z0 + 0.90), 0, true), woodMat);
+    const mattress = new THREE.Mesh(boxGeo(V(-2.02, 0.34, z0 + 0.92), V(-0.23, 0.56, z0 + 2.98), 0, true), sheetMat);
+    const blanket = new THREE.Mesh(boxGeo(V(-2.05, 0.55, z0 + 1.58), V(-0.2, 0.61, z0 + 3.01), 0, true), blankMat);
+    const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.14, 0.38), pillowMat);
+    pillow.position.set(-1.12, 0.62, z0 + 1.18);
+    pillow.rotation.x = 0.08;
+    const guling = new THREE.Mesh(new THREE.CapsuleGeometry(0.105, 0.68, 6, 12), pillowMat);
+    guling.rotation.x = Math.PI / 2;
+    guling.position.set(-0.62, 0.65, z0 + 1.95);
+    const nightStand = new THREE.Mesh(boxGeo(V(0.18, 0.0, z0 + 0.92), V(0.76, 0.54, z0 + 1.48), 0, true), woodMat);
+    for (const m of [bedFrame, headBoard, mattress, blanket, pillow, guling, nightStand]) {
+      m.castShadow = m.receiveShadow = true;
+      bedGrp.add(m);
+    }
+    for (const lx of [-2.06, -0.19]) {
+      for (const lz of [z0 + 0.88, z0 + 2.98]) {
+        const leg = new THREE.Mesh(boxGeo(V(lx - 0.04, 0, lz - 0.04), V(lx + 0.04, 0.16, lz + 0.04), 0, true), woodMat);
+        bedGrp.add(leg);
+      }
+    }
+    g.add(bedGrp);
   }
 
   // Curtained window on right wall casting a REAL Three.js SpotLight (NO rectangular fake light quads!)
@@ -320,23 +362,8 @@ export function createPBRRoomKit(opts: PBRRoomKitOpts): THREE.Group {
   const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.24, 10), makePBRMat({ key: `jar_${key}`, color: "#c98b59", roughness: 0.38 }));
   vase.position.set(-1.15, 2.31, z0 + 0.46);
 
-  // Analog round wall clock
-  const clockFaceTex = ctex(`in_clk_${key}`, 128, 128, (c) => {
-    c.fillStyle = "#e6dec8";
-    c.beginPath();
-    c.arc(64, 64, 60, 0, Math.PI * 2);
-    c.fill();
-    c.strokeStyle = "#3a2d22";
-    c.lineWidth = 6;
-    c.stroke();
-    c.lineWidth = 4;
-    c.beginPath();
-    c.moveTo(64, 64);
-    c.lineTo(64, 28);
-    c.moveTo(64, 64);
-    c.lineTo(92, 74);
-    c.stroke();
-  });
+  // Synchronized Analog Round Wall Clock (`clockFaceTexAt` matches bedroom alarm clock time!)
+  const clockFaceTex = clockFaceTexAt(`in_clk_${key}`, clockTime);
   const clockRim = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 18), baseMat);
   clockRim.rotation.x = Math.PI / 2;
   clockRim.position.set(0.25, 2.32, z0 + 0.34);
@@ -344,46 +371,53 @@ export function createPBRRoomKit(opts: PBRRoomKitOpts): THREE.Group {
   clockDial.position.set(0.25, 2.32, z0 + 0.365);
   clockDial.layers.set(NOINK);
 
-  const wallArt = createPBRWallPlaque(`art_${key}`, paintingTitle, { w: 0.84, h: 0.56, bg: "#d9cdb5", accentBg: "#426856", fontSize: 40 });
-  wallArt.position.set(-1.45, 1.56, z0 + 0.34);
-  // Decorative vertical wall panel trims & compact wall bookcase next to TV (zero flat blank wall)
+  // Genuine Illustrated Wall Artwork + Wall Calendar (ZERO green-white street signboard clones inside homes!)
+  const artTex = wallArtworkTex(`art_${key}`, artTheme, { caption: paintingTitle.join(" • ") });
+  const wallArt = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 0.62), new THREE.MeshStandardMaterial({ map: artTex, roughness: 0.72 }));
+  wallArt.position.set(-1.45, 1.58, z0 + 0.34);
+  wallArt.layers.set(NOINK);
   for (const mx of [-2.85, -0.58, 0.55]) {
     const strip = new THREE.Mesh(boxGeo(V(mx - 0.03, 1.1, z0 + 0.3), V(mx + 0.03, 3.65, z0 + 0.34), 0, true), baseMat);
     strip.castShadow = true;
     g.add(strip);
   }
-  const sideArt = createPBRWallPlaque(`art2_${key}`, ["DOA KELUARGA", "RUMAH DAMAI"], { w: 0.52, h: 0.42, bg: "#cfc2a6", accentBg: "#7d4636", fontSize: 32 });
+  const sideTex = wallArtworkTex(`art2_${key}`, roomType === "bedroom" ? "wall_calendar" : "abstract_batik", { caption: "DESEMBER" });
+  const sideArt = new THREE.Mesh(new THREE.PlaneGeometry(0.50, 0.44), new THREE.MeshStandardMaterial({ map: sideTex, roughness: 0.76 }));
   sideArt.position.set(-0.22, 1.62, z0 + 0.34);
+  sideArt.layers.set(NOINK);
   g.add(sideArt);
 
-  // Slender 4-legged teak coffee table + woven runner + terracotta mugs + snack jar + plate
-  const tblTop = new THREE.Mesh(boxGeo(V(-0.68, 0.42, z0 + 3.28), V(0.68, 0.47, z0 + 3.98), 0, true), woodMat);
-  tblTop.castShadow = tblTop.receiveShadow = true;
-  g.add(tblTop);
-  for (const lx of [-0.6, 0.6]) {
-    for (const lz of [z0 + 3.35, z0 + 3.91]) {
-      const leg = new THREE.Mesh(boxGeo(V(lx - 0.03, 0, lz - 0.03), V(lx + 0.03, 0.42, lz + 0.03), 0, true), woodMat);
-      leg.castShadow = true;
-      g.add(leg);
+  if (roomType === "living_room") {
+    // Slender 4-legged teak coffee table + woven runner + terracotta mugs + snack jar + plate + CRT TV
+    const tblTop = new THREE.Mesh(boxGeo(V(-0.68, 0.42, z0 + 3.28), V(0.68, 0.47, z0 + 3.98), 0, true), woodMat);
+    tblTop.castShadow = tblTop.receiveShadow = true;
+    g.add(tblTop);
+    for (const lx of [-0.6, 0.6]) {
+      for (const lz of [z0 + 3.35, z0 + 3.91]) {
+        const leg = new THREE.Mesh(boxGeo(V(lx - 0.03, 0, lz - 0.03), V(lx + 0.03, 0.42, lz + 0.03), 0, true), woodMat);
+        leg.castShadow = true;
+        g.add(leg);
+      }
     }
+    const runner = new THREE.Mesh(boxGeo(V(-0.56, 0.47, z0 + 3.5), V(0.56, 0.482, z0 + 3.76), 0, true), makePBRMat({ key: `run_${key}`, color: "#a8523d", roughness: 0.9 }));
+    const mugA = createBucket({ col: "#a85440", rTop: 0.055, rBot: 0.045, h: 0.1, handleLen: 0 });
+    mugA.position.set(-0.22, 0.482, z0 + 3.63);
+    const cookieJar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.085, 0.085, 0.16, 12),
+      makePBRMat({ key: `ckj_${key}`, color: "#d49b4a", roughness: 0.25, transparent: true, opacity: 0.72 }),
+    );
+    cookieJar.position.set(0.06, 0.56, z0 + 3.65);
+    const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.11, 0.025, 12), makePBRMat({ key: `plt_${key}`, color: "#cfc6b4", roughness: 0.35 }));
+    plate.position.set(0.32, 0.495, z0 + 3.62);
+    const inTV = createPBRTVSet({ key: `in_tv_${key}`, theme: tvTheme, headline: tvHeadline, ticker: tvTicker });
+    inTV.position.set(1.35, 0.0, z0 + 1.4);
+    inTV.rotation.y = -0.35;
+    g.add(runner, mugA, cookieJar, plate, inTV);
   }
-  const runner = new THREE.Mesh(boxGeo(V(-0.56, 0.47, z0 + 3.5), V(0.56, 0.482, z0 + 3.76), 0, true), makePBRMat({ key: `run_${key}`, color: "#a8523d", roughness: 0.9 }));
-  const mugA = createBucket({ col: "#a85440", rTop: 0.055, rBot: 0.045, h: 0.1, handleLen: 0 });
-  mugA.position.set(-0.22, 0.482, z0 + 3.63);
-  const cookieJar = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.085, 0.085, 0.16, 12),
-    makePBRMat({ key: `ckj_${key}`, color: "#d49b4a", roughness: 0.25, transparent: true, opacity: 0.72 }),
-  );
-  cookieJar.position.set(0.06, 0.56, z0 + 3.65);
-  const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.11, 0.025, 12), makePBRMat({ key: `plt_${key}`, color: "#cfc6b4", roughness: 0.35 }));
-  plate.position.set(0.32, 0.495, z0 + 3.62);
 
-  // Corner pot plant + TV set + woven hanging rattan pendant lamp
+  // Corner pot plant + woven hanging rattan pendant lamp (cord anchored solidly into ceiling!)
   const inPot = createPottedPlant({ potCol: "#96543a", leafCol: "#4f753e", scale: 0.92 });
   inPot.position.set(-2.55, 0.0, z0 + 1.05);
-  const inTV = createPBRTVSet({ key: `in_tv_${key}`, theme: tvTheme, headline: tvHeadline, ticker: tvTicker });
-  inTV.position.set(1.35, 0.0, z0 + 1.4);
-  inTV.rotation.y = -0.35;
 
   const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.85, 6), baseMat);
   cord.position.set(-0.1, 3.3, z0 + 3.6);
@@ -393,8 +427,13 @@ export function createPBRRoomKit(opts: PBRRoomKitOpts): THREE.Group {
   pBulb.position.set(-0.1, 2.75, z0 + 3.6);
   pBulb.layers.set(NOINK);
 
-  g.add(winGlow, wfT, wfB, wfM, rod, shelf, book1, book2, vase, clockRim, clockDial, wallArt, runner, mugA, cookieJar, plate, inPot, inTV, cord, lampShade, pBulb);
+  g.add(winGlow, wfT, wfB, wfM, rod, shelf, book1, book2, vase, clockRim, clockDial, wallArt, inPot, cord, lampShade, pBulb);
   return g;
+}
+
+/** Convenience v3.2 empty room shell (zero built-in sofa/TV/table — 100% collision-free for CC0 furniture!). */
+export function createPBRRoomShell(opts: Omit<PBRRoomKitOpts, "roomType"> & { roomType?: "empty_shell" | "bedroom" }): THREE.Group {
+  return createPBRRoomKit({ ...opts, roomType: opts.roomType ?? "empty_shell" });
 }
 
 /** Wooden footbridge deck + curved timber/bamboo railings + warm hanging lantern (for highland/river worlds). */

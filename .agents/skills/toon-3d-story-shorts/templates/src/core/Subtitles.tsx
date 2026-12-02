@@ -60,19 +60,19 @@ const SUBTITLE_PRESETS = {
     fontSize: 58,
     fontWeight: 900,
     gap: "14px 26px",
-    WebkitTextStroke: "10px #111318",
-    textShadow: "0 4px 12px rgba(0,0,0,0.65)",
-    wmFontSize: 28,
-    wmTop: 14,
+    WebkitTextStroke: "11px #0d1016",
+    textShadow: "0 5px 16px rgba(0,0,0,0.82), 0 0 18px rgba(0,0,0,0.55)",
+    wmFontSize: 24,
+    wmTop: 34,
   },
   editorial: {
     fontSize: 46,
     fontWeight: 800,
     gap: "10px 20px",
-    WebkitTextStroke: "5px #111318",
-    textShadow: "0 3px 8px rgba(0,0,0,0.7)",
-    wmFontSize: 22,
-    wmTop: 10,
+    WebkitTextStroke: "6px #0d1016",
+    textShadow: "0 4px 12px rgba(0,0,0,0.85), 0 0 14px rgba(0,0,0,0.52)",
+    wmFontSize: 20,
+    wmTop: 36,
   },
 } as const;
 
@@ -112,7 +112,7 @@ export const Subtitles: React.FC<{
       config: { damping: 18, stiffness: 260, mass: 0.5 },
     });
     const scale = interpolate(pop, [0, 1], [0.92, 1.0]);
-    const wmBottomPx = Math.max(24, bottomPx - preset.wmFontSize - preset.wmTop - 14);
+    const wmBottomPx = Math.max(36, bottomPx - preset.wmFontSize - preset.wmTop - 22);
 
     return (
       <AbsoluteFill style={{ pointerEvents: "none", justifyContent: "flex-end", alignItems: "center", paddingBottom: bottomPx }}>

@@ -549,11 +549,15 @@ export type FrontOpts = {
   phase?: number;
   expr?: Expr;
   mouthOverride?: MouthK;
-  mode?: "walk" | "stand" | "sit" | "crouch" | "fall" | "kneel" | "ride_bike" | "ride_moto";
+  mode?: "walk" | "stand" | "sit" | "crouch" | "fall" | "kneel" | "ride_bike" | "ride_moto" | "sleep_lying" | "sleep_desk";
   look?: number;
   blink?: boolean | number;
   lift?: number;
   prop?: HeldProp;
+  /** Which front hand holds `prop` (v3.2 fix — prevents duplicating single-hand mugs into both hands!). */
+  propHand?: "right" | "left" | "both";
+  /** Draw floating comic "Zzz" sleep cue when sleeping (`sleep_lying` / `sleep_desk`). */
+  zzz?: boolean;
   tilt?: number;
   headTilt?: number;
   wave?: number;
@@ -566,6 +570,24 @@ export type FrontOpts = {
   shockLines?: boolean;
   editorial?: boolean;
   outlineScale?: number;
+};
+
+/**
+ * Mid-sentence acting beat helper (v3.2): transitions a speaking character cleanly across poses
+ * every `<= 2.0s` so actors never stay frozen in a single gesture (e.g. 4s hands-up shock).
+ */
+export const poseAtBeat = (
+  t: number,
+  shotStartSec: number,
+  steps: Array<{ afterSec: number; pose: ArmPose; expr?: Expr }>,
+  fallback: ArmPose = "idle",
+): { pose: ArmPose; expr?: Expr } => {
+  const dt = Math.max(0, t - shotStartSec);
+  let cur: { pose: ArmPose; expr?: Expr } = { pose: fallback };
+  for (const s of steps) {
+    if (dt >= s.afterSec) cur = { pose: s.pose, expr: s.expr };
+  }
+  return cur;
 };
 
 const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
@@ -718,6 +740,7 @@ export const idleBreath = (t: number, seed = 1) => {
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
   const {
     phase = 0, expr = "neutral", mouthOverride, mode = "stand", look = 0, blink = false, lift = 55, prop = null,
+    propHand = "right", zzz = false,
     tilt = 0, headTilt = 0, wave, armPose = "idle", breath, light = DEF_LIGHT, facing = 0, seed = 1, shockLines = false,
     editorial = false, outlineScale,
   } = opts;
@@ -729,11 +752,50 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
   const riding = mode === "ride_bike" || mode === "ride_moto";
   const breathPulse = breath !== undefined ? Math.sin(breath * 2.2 + seed) : 0;
   const laughBounce = armPose === "laugh_bounce" ? Math.abs(Math.sin((breath ?? phase * 3) * 7.5)) * 16 * u : 0;
+
+  // Dedicated horizontal bed-sleep / desk-slump modes (v3.2 — genuine readable sleep posture!)
+  if (mode === "sleep_lying") {
+    const thickS = thickAngle(light), owS = 5 * u * olK;
+    const cy = 830 + breathPulse * 5 * u;
+    const bx0 = 165, bx1 = 445;
+    // Horizontal blanketed torso + folded blanket ridge
+    const bodyPts = rrect(bx0, cy - 58 * u, bx1, cy + 56 * u, 36 * u);
+    p.gradFill(bodyPts, o.jacket, mul(o.jacket, SH_CLOTH), light);
+    p.inkRing(bodyPts, owS, thickS);
+    // Resting head on pillow (left side) with peacefully shut eyes
+    const hx = 175, hy = cy - 18 * u;
+    const hp = blobPts(hx, hy, { ...H, rot: -0.25 });
+    p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
+    p.inkRing(hp, owS, thickS);
+    hatOn(p, o, hp, H, hx, hy, light, seed, 0, false);
+    faceFront(p, hx, hy, W, "smile_closed", 0, 0, 1, false, skin, o, "dash");
+    if (zzz) {
+      const g = p.g;
+      g.save();
+      g.fillStyle = "#eef4ff";
+      g.strokeStyle = INK;
+      g.lineWidth = 4 * u;
+      g.font = `900 ${Math.round(32 * u)}px 'Inter', sans-serif`;
+      const drift = ((breath ?? 0) * 18) % 24;
+      for (const [dx, dy, sc, ch] of [[52, -75 - drift, 0.72, "z"], [82, -118 - drift, 0.92, "Z"], [118, -165 - drift, 1.15, "Z"]] as const) {
+        g.save();
+        g.translate(hx + dx * u, hy + dy * u);
+        g.scale(sc, sc);
+        g.strokeText(ch, 0, 0);
+        g.fillText(ch, 0, 0);
+        g.restore();
+      }
+      g.restore();
+    }
+    return;
+  }
+
+  const isDeskSleep = mode === "sleep_desk";
   const bob =
     (mode === "walk" ? 0.018 * tall * Math.cos(2 * two * phase) : mode === "ride_bike" ? 0.012 * tall * Math.cos(2 * two * phase) : 0) +
     breathPulse * 3.2 * u -
     laughBounce;
-  const crouchDrop = mode === "crouch" || mode === "kneel" ? 0.42 * HH : riding ? 0.24 * HH : 0;
+  const crouchDrop = mode === "crouch" || mode === "kneel" ? 0.42 * HH : isDeskSleep ? 0.52 * HH : riding ? 0.24 * HH : 0;
   const torsoBot = mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob + crouchDrop;
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 5 * u * olK;
@@ -897,12 +959,20 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
     p.inkRing(tp, ow, thick);
   }
 
-  for (const a of arms) if (a.front) {
+  const frontArms = arms.filter((a) => a.front);
+  frontArms.forEach((a, idx) => {
     drawArm(a);
-    drawHeldProp(p, prop, a.pts[2][0], a.pts[2][1], u);
-  }
+    const shouldHold =
+      prop !== null &&
+      (propHand === "both" ||
+        (propHand === "left" && idx === 0) ||
+        (propHand === "right" && idx === frontArms.length - 1));
+    if (shouldHold) {
+      drawHeldProp(p, prop, a.pts[2][0], a.pts[2][1], u);
+    }
+  });
 
-  const Ah = A + headTilt, [cpx, cpy] = rotAbout([300, chin], rad(A), [300, hipY]);
+  const Ah = A + (isDeskSleep ? 24 : headTilt), [cpx, cpy] = rotAbout([300, chin], rad(A), [300, hipY]);
   p.rot = Ah ? [rad(Ah), 300, chin, cpx - 300, cpy - chin] : null;
   if (shockLines) {
     for (let i = 0; i < 7; i++) {
@@ -911,12 +981,163 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
     }
   }
   hatBehind(p, o, H, 300, hc, light, thick, ow, false);
-  const hp = blobPts(300, hc, H);
+  const hp = blobPts(300, isDeskSleep ? hc + 0.22 * HH : hc, H);
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
   p.inkRing(hp, ow, thick);
-  hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
+  hatOn(p, o, hp, H, 300, isDeskSleep ? hc + 0.22 * HH : hc, light, seed, facing, false);
   const brim = o.hat === "cap" || o.hat === "tophat" || o.hat === "peci";
-  faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o, mouthOverride);
+  faceFront(p, 300, isDeskSleep ? hc + 0.22 * HH : hc, W, isDeskSleep ? "smile_closed" : expr, facing, look, isDeskSleep ? 1 : lid, brim, skin, o, isDeskSleep ? "dash" : mouthOverride);
+  p.rot = null;
+  if ((isDeskSleep || zzz) && (zzz || isDeskSleep)) {
+    const g = p.g;
+    g.save();
+    g.fillStyle = "#eef4ff";
+    g.strokeStyle = INK;
+    g.lineWidth = 4 * u;
+    g.font = `900 ${Math.round(30 * u)}px 'Inter', sans-serif`;
+    const drift = ((breath ?? 0) * 16) % 22;
+    for (const [dx, dy, sc, ch] of [[72, -45 - drift, 0.72, "z"], [104, -90 - drift, 0.92, "Z"], [138, -138 - drift, 1.12, "Z"]] as const) {
+      g.save();
+      g.translate(300 + dx * u, hc + dy * u);
+      g.scale(sc, sc);
+      g.strokeText(ch, 0, 0);
+      g.fillText(ch, 0, 0);
+      g.restore();
+    }
+    g.restore();
+  }
+};
+
+export type BackOpts = {
+  phase?: number;
+  mode?: "walk" | "stand" | "sit" | "ride_bike" | "ride_moto";
+  armPose?: "idle" | "ride" | "point" | "megaphone_up" | "arms_up";
+  breath?: number;
+  tilt?: number;
+  light?: number;
+  seed?: number;
+  editorial?: boolean;
+  outlineScale?: number;
+};
+
+/**
+ * Rear / Back-Facing 2D Character Rig (v3.2):
+ * Use whenever a character rides a motorbike/bicycle AWAY from the camera (`-Z`) or faces a warung/building
+ * away from the camera, so characters NEVER stare sideways/backwards while riding or talking to a building!
+ */
+export const bodyBack = (p: Pen, o: Outfit, opts: BackOpts = {}) => {
+  const {
+    phase = 0, mode = "stand", armPose = "idle", breath, tilt = 0, light = DEF_LIGHT, seed = 1,
+    editorial = false, outlineScale,
+  } = opts;
+  const olK = outlineScale ?? (editorial ? 0.56 : 1.0);
+  p.ol = 12 * olK;
+  const Bd = BUILD[o.build ?? "adult"], two = Math.PI * 2;
+  const H = headBlob(seed, Bd.a, 0), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
+  const sole = 975, riding = mode === "ride_bike" || mode === "ride_moto";
+  const bp = breath !== undefined ? Math.sin(breath * 2.2 + seed) : 0;
+  const bob = (mode === "walk" ? 0.018 * (1 + Bd.torso + Bd.legs) * HH * Math.cos(2 * two * phase) : 0) + bp * 3 * u;
+  const crouchDrop = riding ? 0.24 * HH : 0;
+  const torsoBot = mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob + crouchDrop;
+  const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, hipY = torsoBot - 0.12 * HH;
+  const thick = thickAngle(light), ow = 5 * u * olK;
+  const legCol = mix(o.pants, INK, 0.55), armCol = mix(o.jacket, INK, 0.5), footCol = o.boots;
+  const legW = 5.8 * u * (editorial ? 0.85 : 1), footW = 7.5 * u;
+
+  p.rot = null;
+  if (riding) {
+    for (const side of [-1, 1]) {
+      const h: P2 = [300 + side * 22 * u, hipY];
+      const k: P2 = [300 + side * 44 * u, hipY + 0.34 * HH];
+      const f: P2 = [300 + side * 34 * u, sole - 26 * u];
+      p.stroke(curve(h, k, f), legW, legCol);
+      footStroke(p, [f[0] - side * 6 * u, f[1]], [f[0] + side * 6 * u, f[1]], footW, footCol);
+    }
+  } else {
+    const ph = mode === "walk" ? phase : 0;
+    for (const [side, off] of [[-1, 0], [1, 0.5]] as const) {
+      const s = mode === "walk" ? Math.max(0, Math.sin(two * (ph + off))) : 0;
+      const h: P2 = [300 + side * 14 * u, hipY];
+      const f: P2 = [300 + side * 16 * u, sole - 4 * u - s * 22 * u];
+      p.stroke([h, f], legW, legCol);
+      footStroke(p, [f[0] - 8 * u, f[1]], [f[0] + 8 * u, f[1]], footW, footCol);
+    }
+  }
+
+  p.rot = tilt ? [rad(tilt), 300, hipY, 0, 0] : null;
+  const T: Blob = { a: 0.5 * W * Bd.tw, b: 0.5 * (torsoBot - chin + 0.12 * HH), nTop: 2.3, nBot: 2.5, egg: 0.08, asym: 0, rot: 0, noise: 0.008, seed: seed + 1 };
+  const tcy = 0.5 * (chin + torsoBot), tp = blobPts(300, tcy, T);
+  const sh = (side: number): P2 => [300 + side * (T.a - 4 * u), chin + 0.24 * HH];
+
+  // Arms behind/to the sides reaching forward (to handlebars or raising megaphone toward building!)
+  for (const side of [-1, 1]) {
+    const S = sh(side);
+    let el: P2, ha: P2;
+    if (riding || armPose === "ride") {
+      el = [300 + side * (1.28 * T.a + 14 * u), S[1] + 0.26 * HH];
+      ha = [300 + side * (1.35 * T.a + 22 * u), S[1] + 0.42 * HH];
+    } else if (armPose === "megaphone_up" && side === 1) {
+      el = [300 + 1.32 * T.a, S[1] - 0.1 * HH];
+      ha = [300 + 0.95 * T.a, hc + 0.1 * HH];
+    } else if (armPose === "arms_up") {
+      el = [300 + side * 1.26 * T.a, S[1] - 0.25 * HH];
+      ha = [300 + side * 1.34 * T.a, S[1] - 0.65 * HH];
+    } else {
+      const sw = mode === "walk" ? Math.sin(two * phase) * side * 16 * u : 0;
+      el = [300 + side * (1.12 * T.a + 4 * u), S[1] + 0.48 * HH];
+      ha = [300 + side * (1.14 * T.a + 4 * u), chin + 1.02 * HH + sw];
+    }
+    p.stroke(curve(S, el, ha), 5.2 * u, armCol);
+    p.dot(ha[0], ha[1], 5.2 * u);
+  }
+
+  // Back of dress or jacket
+  if (o.dress) {
+    const D: Blob = { a: 0.5 * W * 0.98, b: 0.5 * ((sole - 0.35 * HH) - (chin - 0.2 * HH)), nTop: 2.0, nBot: 3.0, egg: 0.35, asym: 0, rot: 0, noise: 0.006, seed: seed + 9 };
+    const dp = blobPts(300, sole - 0.35 * HH - D.b, D);
+    p.gradFill(dp, o.dress, mul(o.dress, SH_CLOTH), light);
+    if (o.pattern && o.pattern !== "none") {
+      p.clip(dp, () => drawTextilePattern(p.g, 300 - D.a, sole - 0.35 * HH - 2 * D.b, 2 * D.a, 2 * D.b, o.pattern!, o.patternCol));
+    }
+    p.inkRing(dp, ow, thick);
+  } else {
+    p.gradFill(tp, o.jacket, mul(o.jacket, SH_CLOTH), light);
+    if (o.pattern && o.pattern !== "none") {
+      p.clip(tp, () => drawTextilePattern(p.g, 300 - T.a, tcy - T.b, 2 * T.a, 2 * T.b, o.pattern!, o.patternCol));
+    }
+    p.inkRing(tp, ow, thick);
+  }
+
+  // Back of Head + Hair / Helmet / Peci / Bonnet / Cap (NO eyes/mouth drawn on back!)
+  const hp = blobPts(300, hc, H);
+  const backHeadCol = o.hat === "helmet" ? (o.hatCol ?? "#2c4c6b") : (o.hair ?? "#25201e");
+  if (o.hat === "helmet") {
+    const helm = blobPts(300, hc - 0.04 * HH, { ...H, a: H.a * 1.12, b: H.b * 1.1 });
+    p.shadedFill(helm, backHeadCol, mul(backHeadCol, SH_FELT), light, H.a * 1.12);
+    p.band([[300 - H.a * 0.88, hc + 0.05 * HH], [300 + H.a * 0.88, hc + 0.05 * HH]], "#f0d480", 7 * u, 2 * u);
+    p.inkRing(helm, ow, thick);
+  } else if (o.hat === "bonnet") {
+    const bon = blobPts(300, hc, { ...H, a: H.a * 1.08, b: H.b * 1.06 });
+    p.shadedFill(bon, o.hatCol ?? "#e8d8b0", mul(o.hatCol ?? "#e8d8b0", SH_CLOTH), light, H.a);
+    p.inkRing(bon, ow, thick);
+  } else {
+    p.shadedFill(hp, backHeadCol, mul(backHeadCol, SH_FELT), light, H.a);
+    // Subtle skin nape at base of neck
+    p.ell(300, chin - 0.06 * HH, H.a * 0.42, H.b * 0.2, o.skin ?? SKIN_EDITORIAL, 2 * u);
+    p.inkRing(hp, ow, thick);
+    if (o.hat === "peci") {
+      const pc = rrect(300 - H.a * 0.72, hc - H.b * 1.15, 300 + H.a * 0.72, hc - H.b * 0.25, 10 * u);
+      p.gradFill(pc, o.hatCol ?? "#252429", "#121216", light);
+      p.inkRing(pc, ow * 0.85, thick);
+    } else if (o.hat === "cap") {
+      const cp = blobPts(300, hc - H.b * 0.32, { ...H, a: H.a * 1.04, b: H.b * 0.72 });
+      p.gradFill(cp, o.hatCol ?? "#324f42", mul(o.hatCol ?? "#324f42", SH_FELT), light);
+      p.inkRing(cp, ow * 0.85, thick);
+    }
+    if (o.hairStyle === "bun") {
+      p.ell(300, hc + 0.14 * HH, H.a * 0.34, H.b * 0.34, backHeadCol, ow * 0.85);
+    }
+  }
   p.rot = null;
 };
 
