@@ -34,6 +34,7 @@ CONFIG_SYNC_FILES = [
     ("src/index.ts", "config/src_index.ts"),
     ("public/pbr/LICENSES.md", "config/pbr_LICENSES.md"),
     ("public/models/MANIFEST.json", "config/models_MANIFEST.json"),
+    ("public/models/CATALOG_INDEX.json", "config/models_CATALOG_INDEX.json"),
 ]
 
 

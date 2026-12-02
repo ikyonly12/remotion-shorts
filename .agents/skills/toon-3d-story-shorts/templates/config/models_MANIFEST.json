@@ -1,5 +1,5 @@
 {
-  "schema_version": "3.0.0",
+  "schema_version": "3.1.0",
   "license": "CC0-1.0 (Poly Haven Public API)",
   "models": {
     "street_lamp_01": {
@@ -99,6 +99,374 @@
       "license": "CC0",
       "res": "1k",
       "bytes": 1420416
+    },
+    "rollershutter_door": {
+      "key": "rollershutter_door",
+      "path": "models/polyhaven/rollershutter_door/rollershutter_door_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 2342983
+    },
+    "rollershutter_window_01": {
+      "key": "rollershutter_window_01",
+      "path": "models/polyhaven/rollershutter_window_01/rollershutter_window_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 2236225
+    },
+    "modular_electricity_poles": {
+      "key": "modular_electricity_poles",
+      "path": "models/polyhaven/modular_electricity_poles/modular_electricity_poles_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 12423631
+    },
+    "modular_metal_gutter": {
+      "key": "modular_metal_gutter",
+      "path": "models/polyhaven/modular_metal_gutter/modular_metal_gutter_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 2213355
+    },
+    "modular_pipes_plastic_01": {
+      "key": "modular_pipes_plastic_01",
+      "path": "models/polyhaven/modular_pipes_plastic_01/modular_pipes_plastic_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 3120005
+    },
+    "modular_chainlink_fence": {
+      "key": "modular_chainlink_fence",
+      "path": "models/polyhaven/modular_chainlink_fence/modular_chainlink_fence_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 7292015
+    },
+    "large_iron_gate": {
+      "key": "large_iron_gate",
+      "path": "models/polyhaven/large_iron_gate/large_iron_gate_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 3128181
+    },
+    "modular_wooden_pier": {
+      "key": "modular_wooden_pier",
+      "path": "models/polyhaven/modular_wooden_pier/modular_wooden_pier_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 7841928
+    },
+    "concrete_road_barrier": {
+      "key": "concrete_road_barrier",
+      "path": "models/polyhaven/concrete_road_barrier/concrete_road_barrier_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 3750787
+    },
+    "modular_street_seating": {
+      "key": "modular_street_seating",
+      "path": "models/polyhaven/modular_street_seating/modular_street_seating_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 7617972
+    },
+    "covered_car": {
+      "key": "covered_car",
+      "path": "models/polyhaven/covered_car/covered_car_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 2349276
+    },
+    "street_lamp_02": {
+      "key": "street_lamp_02",
+      "path": "models/polyhaven/street_lamp_02/street_lamp_02_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 1870246
+    },
+    "security_light": {
+      "key": "security_light",
+      "path": "models/polyhaven/security_light/security_light_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 2390412
+    },
+    "flood_lights": {
+      "key": "flood_lights",
+      "path": "models/polyhaven/flood_lights/flood_lights_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 6883186
+    },
+    "industrial_wall_sconce": {
+      "key": "industrial_wall_sconce",
+      "path": "models/polyhaven/industrial_wall_sconce/industrial_wall_sconce_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 1841451
+    },
+    "mounted_fluorescent_lights": {
+      "key": "mounted_fluorescent_lights",
+      "path": "models/polyhaven/mounted_fluorescent_lights/mounted_fluorescent_lights_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 1864362
+    },
+    "security_camera_01": {
+      "key": "security_camera_01",
+      "path": "models/polyhaven/security_camera_01/security_camera_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 1759323
+    },
+    "CoffeeCart_01": {
+      "key": "coffeecart_01",
+      "path": "models/polyhaven/CoffeeCart_01/CoffeeCart_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 1835504
+    },
+    "CashRegister_01": {
+      "key": "cashregister_01",
+      "path": "models/polyhaven/CashRegister_01/CashRegister_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 1039472
+    },
+    "electric_stove": {
+      "key": "electric_stove",
+      "path": "models/polyhaven/electric_stove/electric_stove_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 2045696
+    },
+    "vintage_electric_kettle": {
+      "key": "vintage_electric_kettle",
+      "path": "models/polyhaven/vintage_electric_kettle/vintage_electric_kettle_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 2387109
+    },
+    "brass_pot_01": {
+      "key": "brass_pot_01",
+      "path": "models/polyhaven/brass_pot_01/brass_pot_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 1523474
+    },
+    "wooden_cutting_board": {
+      "key": "wooden_cutting_board",
+      "path": "models/polyhaven/wooden_cutting_board/wooden_cutting_board_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 1965772
+    },
+    "bananas": {
+      "key": "bananas",
+      "path": "models/polyhaven/bananas/bananas_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 2479500
+    },
+    "cardboard_box_01": {
+      "key": "cardboard_box_01",
+      "path": "models/polyhaven/cardboard_box_01/cardboard_box_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 2168437
+    },
+    "ceramic_pot": {
+      "key": "ceramic_pot",
+      "path": "models/polyhaven/ceramic_pot/ceramic_pot_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 1641542
+    },
+    "portable_generator": {
+      "key": "portable_generator",
+      "path": "models/polyhaven/portable_generator/portable_generator_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 3434440
+    },
+    "cement_bag": {
+      "key": "cement_bag",
+      "path": "models/polyhaven/cement_bag/cement_bag_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 1448049
+    },
+    "WetFloorSign_01": {
+      "key": "wetfloorsign_01",
+      "path": "models/polyhaven/WetFloorSign_01/WetFloorSign_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 266447
+    },
+    "Drill_01": {
+      "key": "drill_01",
+      "path": "models/polyhaven/Drill_01/Drill_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 501066
+    },
+    "adjustable_wrench": {
+      "key": "adjustable_wrench",
+      "path": "models/polyhaven/adjustable_wrench/adjustable_wrench_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 2642182
+    },
+    "cross_pein_hammer": {
+      "key": "cross_pein_hammer",
+      "path": "models/polyhaven/cross_pein_hammer/cross_pein_hammer_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 1508699
+    },
+    "Megaphone_01": {
+      "key": "megaphone_01",
+      "path": "models/polyhaven/Megaphone_01/Megaphone_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 776159
+    },
+    "Television_01": {
+      "key": "television_01",
+      "path": "models/polyhaven/Television_01/Television_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 531294
+    },
+    "boombox": {
+      "key": "boombox",
+      "path": "models/polyhaven/boombox/boombox_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 3068296
+    },
+    "ceiling_fan": {
+      "key": "ceiling_fan",
+      "path": "models/polyhaven/ceiling_fan/ceiling_fan_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 1872498
+    },
+    "alarm_clock_01": {
+      "key": "alarm_clock_01",
+      "path": "models/polyhaven/alarm_clock_01/alarm_clock_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 1657651
+    },
+    "Sofa_01": {
+      "key": "sofa_01",
+      "path": "models/polyhaven/Sofa_01/Sofa_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 517935
+    },
+    "WoodenTable_02": {
+      "key": "woodentable_02",
+      "path": "models/polyhaven/WoodenTable_02/WoodenTable_02_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 503309
+    },
+    "SchoolChair_01": {
+      "key": "schoolchair_01",
+      "path": "models/polyhaven/SchoolChair_01/SchoolChair_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 484723
+    },
+    "SchoolDesk_01": {
+      "key": "schooldesk_01",
+      "path": "models/polyhaven/SchoolDesk_01/SchoolDesk_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 421623
+    },
+    "shrub_01": {
+      "key": "shrub_01",
+      "path": "models/polyhaven/shrub_01/shrub_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 6877527
+    },
+    "grass_bermuda_01": {
+      "key": "grass_bermuda_01",
+      "path": "models/polyhaven/grass_bermuda_01/grass_bermuda_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 1450530
+    },
+    "moss_01": {
+      "key": "moss_01",
+      "path": "models/polyhaven/moss_01/moss_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 921103
+    },
+    "boulder_01": {
+      "key": "boulder_01",
+      "path": "models/polyhaven/boulder_01/boulder_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 5771986
+    },
+    "street_rat": {
+      "key": "street_rat",
+      "path": "models/polyhaven/street_rat/street_rat_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 3610113
     }
   },
   "pbr": [
@@ -107,10 +475,95 @@
     "brick_moss_001",
     "brown_planks_05",
     "checkered_pavement_tiles",
-    "corrugated_iron"
+    "corrugated_iron",
+    "bamboo_wall",
+    "bamboo_wall_02",
+    "asbestos_sheet",
+    "corrugated_iron_02",
+    "box_profile_metal_sheet",
+    "brick_pavement",
+    "grass_concrete_pavement",
+    "dirty_concrete",
+    "brown_mud_02"
   ],
   "hdris": [
     "kiara_3_morning_1k.hdr",
-    "farmland_overcast_1k.hdr"
-  ]
+    "farmland_overcast_1k.hdr",
+    "braustuble_alley_1k.hdr",
+    "german_town_street_1k.hdr",
+    "aarfontein_dusk_1k.hdr",
+    "approaching_storm_1k.hdr",
+    "comfy_cafe_1k.hdr",
+    "abandoned_workshop_1k.hdr"
+  ],
+  "decals": {
+    "Leaking012A": {
+      "key": "leaking012a",
+      "maps": {
+        "color": "decals/Leaking012A/color.jpg",
+        "normal": "decals/Leaking012A/normal.jpg",
+        "roughness": "decals/Leaking012A/roughness.jpg"
+      },
+      "source": "ambientcg",
+      "license": "CC0",
+      "bytes": 619794
+    },
+    "Leaking013A": {
+      "key": "leaking013a",
+      "maps": {
+        "color": "decals/Leaking013A/color.jpg",
+        "normal": "decals/Leaking013A/normal.jpg",
+        "roughness": "decals/Leaking013A/roughness.jpg"
+      },
+      "source": "ambientcg",
+      "license": "CC0",
+      "bytes": 144021
+    },
+    "Leaking017B": {
+      "key": "leaking017b",
+      "maps": {
+        "color": "decals/Leaking017B/color.jpg",
+        "normal": "decals/Leaking017B/normal.jpg",
+        "roughness": "decals/Leaking017B/roughness.jpg"
+      },
+      "source": "ambientcg",
+      "license": "CC0",
+      "bytes": 495912
+    },
+    "Leaking019C": {
+      "key": "leaking019c",
+      "maps": {
+        "color": "decals/Leaking019C/color.jpg",
+        "normal": "decals/Leaking019C/normal.jpg",
+        "roughness": "decals/Leaking019C/roughness.jpg"
+      },
+      "source": "ambientcg",
+      "license": "CC0",
+      "bytes": 470456
+    },
+    "RoadLines022A": {
+      "key": "roadlines022a",
+      "maps": {
+        "color": "decals/RoadLines022A/color.jpg",
+        "normal": "decals/RoadLines022A/normal.jpg",
+        "opacity": "decals/RoadLines022A/opacity.jpg",
+        "roughness": "decals/RoadLines022A/roughness.jpg"
+      },
+      "source": "ambientcg",
+      "license": "CC0",
+      "bytes": 2788321
+    },
+    "ManholeCover011": {
+      "key": "manholecover011",
+      "maps": {
+        "color": "decals/ManholeCover011/color.jpg",
+        "normal": "decals/ManholeCover011/normal.jpg",
+        "opacity": "decals/ManholeCover011/opacity.jpg",
+        "roughness": "decals/ManholeCover011/roughness.jpg"
+      },
+      "source": "ambientcg",
+      "license": "CC0",
+      "bytes": 3477486
+    }
+  }
 }

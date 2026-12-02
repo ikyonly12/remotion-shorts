@@ -6,36 +6,52 @@ description: >-
   Remotion and Three.js.
 license: MIT
 metadata:
-  version: "3.0.0"
+  version: "3.1.0"
   format: "1080x1920@30fps"
   render_mode: "cinematic_pbr"
   learning_automation: "auto-evolve"
+  asset_acquisition: "autonomous-cc0"
 ---
 
-# Toon 3D Story Shorts (`1080x1920`, `30 fps`, Self-Evolving v3.0)
+# Toon 3D Story Shorts (`1080x1920`, `30 fps`, Self-Evolving v3.1)
 
-Produce original vertical animated story shorts in a **2D-editorial-characters-in-Blender-grade-3D-PBR-worlds** pipeline (Remotion + Three.js + Poly Haven CC0 glTF/PBR + Postprocessing + ElevenLabs Character Casting + Python `-14 LUFS` mastering + Automated **Learning by Experience**).
+Produce original vertical animated story shorts in a **2D-editorial-characters-in-Blender-grade-3D-PBR-worlds** pipeline (Remotion + Three.js + Poly Haven & AmbientCG CC0 glTF/PBR/Decals + Postprocessing + ElevenLabs Character Casting + Python `-14 LUFS` mastering + Automated **Learning by Experience** + **Autonomous CC0 Asset Acquisition**).
 
 ---
 
-## Step 0: Pre-Production Experience Recall & CC0 Asset Check (MANDATORY FIRST STEP)
+## Step 0: Pre-Production Recall & Autonomous Asset Acquisition Decision Tree (MANDATORY)
 
-Before writing a single word of script or scene code for a new episode, ALWAYS run **Pre-Production Recall** so the skill automatically loads all past episode benchmarks, weighted lessons, anti-repetition locks, and fresh Surprise & Delight recommendations:
+Before writing a single line of 3D code for a new episode:
 
-```bash
-python scripts/learn_from_episode.py --mode recall --slug <new-slug>
-```
+1. **Run Experience Recall** (loads weighted lessons, anti-repetition locks & surprise recommendations):
+   ```bash
+   python scripts/learn_from_episode.py --mode recall --slug <new-slug>
+   ```
+2. **Write `SCRIPT.md` FIRST (NEVER design a story around existing library props!)** — extract the script's real setting (`settingType`), unique structures (`contextualStructures[]`), and hero props/surfaces/moods.
+3. **Autonomous Asset Acquisition Decision Tree** (for EVERY structure, prop, texture, or decal needed by the script):
+   - **Check Local Library First**: inspect `public/models/MANIFEST.json` (61+ installed Poly Haven glTFs, 21+ PBRs, 11+ HDRIs, 6+ AmbientCG Decals) and `src/core/CATALOG.md`.
+   - **Found Locally & Context Fits?** -> Reuse **ONLY with variation** (different archetype, palette, tint, layout, seed — NEVER copy-paste identical houses or last episode's archetype).
+   - **Missing Locally (New Story Context / Prop / Texture / Wall Decal)?** -> **IMMEDIATELY search & auto-download from the 2,773+ CC0 Poly Haven + AmbientCG Tier 2 Catalog** and auto-promote into TypeScript (`src/core/glbRegistry.ts`) + `experience/CHANGELOG.md`:
+     ```bash
+     # Search bilingual Indonesian/English across 2,773+ CC0 models, PBRs, HDRIs & Decals:
+     python scripts/fetch_cc0_assets.py --search "<kata kunci cerita>" --type models
+     # Autonomous one-shot acquire -> downloads missing CC0 assets, updates MANIFEST + LICENSES + glbRegistry.ts + CHANGELOG:
+     python scripts/fetch_cc0_assets.py --auto-acquire "<setting & hero keywords>" --max-models 3 --max-pbr 1 --max-decals 1
+     ```
+   - **Hyper-Specific Indonesian / Story Prop Not Found on Any CC0 API** (e.g., *gerobak mie ayam*, *becak*, *angkot*, *kentongan*, *motor matic*)? -> **Build Sculpted 3D From Scratch** (`ExtrudeGeometry`/`LatheGeometry`/`TubeGeometry` + Poly Haven PBR maps, ZERO raw BoxGeometry slabs!) -> promote generalized builder into `src/core/` -> document in `src/core/CATALOG.md` -> sync skill!
+4. **Hard Anti-Laziness Compiler Gates (`scripts/check_and_render.py --stage preflight`)**:
+   Every new episode is **hard-blocked (`exit 1`)** if it fails any of the 5 v3.1 gates:
+   - `[LEDGER_REPEAT_BLOCK]`: forbids missing `worldContext` or repeating `villageArchetype` / `(archetype, timeMood)` from the last 2 episodes.
+   - `[SCRIPT_TO_WORLD_FIT]`: scans `SCRIPT.md` setting domains (*bengkel, pasar, warung, sekolah, sungai/pantai, sawah/kebun, proyek*) and blocks generic fallback if `world.ts`/`breakdown.ts` lacks matching contextual structures/CC0 assets.
+   - `[NO_CLONE_HOUSES]`: blocks lazy `createPBRHouse()` clone loops — mandates `createVillageStreet()` / `createModularBuilding()` or bespoke contextual buildings.
+   - `[NOVELTY_AND_CC0_QUOTA]`: requires active `placeCC0Model()` / `createPBRDecal()` / `createVillageStreet()` AND `worldContext.newAssetsAdded.length >= 1`.
+   - `[V3_CRAFT_HARD_GATE]`: runs `tts_engine.py --check-casting`, requires `>= 4` Camera Grammar v3 angle families + `>= 1` `cutawayBrollShot`, and `idleBreath()` + `>= 3` expressive `ArmPose` states.
 
-- If a new episode needs real Blender-grade 3D props, PBR surfaces, or HDRIs not yet in `public/models/` or `public/pbr/`, download them automatically (100% CC0, zero API key) via:
-  ```bash
-  python scripts/fetch_cc0_assets.py --search "<keyword>" --type models
-  python scripts/fetch_cc0_assets.py --fetch-model <polyhaven_id>
-  python scripts/fetch_cc0_assets.py --install-pack kampung_v3
-  ```
-- If the target project is new or missing `src/core/architecture.ts`, `src/core/glbRegistry.ts`, or `scripts/learn_from_episode.py`, bootstrap first:
+- If bootstrapping a brand-new repository:
   ```bash
   python <this-skill-dir>/scripts/bootstrap_workspace.py --target .
   npm install
+  python scripts/fetch_cc0_assets.py --build-index --install-pack tier1_full --register-ts
   ```
 
 ---

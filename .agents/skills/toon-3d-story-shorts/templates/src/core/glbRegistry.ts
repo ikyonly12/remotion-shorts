@@ -1,27 +1,73 @@
-// Unified CC0 Blender-Grade GLTF/GLB Asset Registry & Auto-Grounded Placement Engine (v3.0).
-// Works seamlessly with `scripts/fetch_cc0_assets.py` (Poly Haven CC0 1K glTFs + Kenney CC0 GLBs).
-// Auto-snaps bounding box bottom to y=0, enables shadows, supports non-repetitive tint/scale/rotation variations.
+// AUTO-GENERATED & MAINTAINED BY `scripts/fetch_cc0_assets.py --register-ts` (v3.1.0).
+// Unified CC0 Blender-Grade GLTF/GLB & Decal Asset Registry + Auto-Grounded Placement Engine.
+// Total Registered Poly Haven Models: 60 | AmbientCG Decals: 6.
 import * as THREE from "three";
 import { loadGLB } from "./assets";
 import { NOINK } from "./ink";
 
 export const CC0_MODELS = {
-  // Poly Haven CC0 Blender-scanned / sculpted 1K glTF props & foliage
-  street_lamp_01: "models/polyhaven/street_lamp_01/street_lamp_01_1k.gltf",
-  exterior_aircon_unit: "models/polyhaven/exterior_aircon_unit/exterior_aircon_unit_1k.gltf",
-  utility_box_01: "models/polyhaven/utility_box_01/utility_box_01_1k.gltf",
-  metal_trash_can: "models/polyhaven/metal_trash_can/metal_trash_can_1k.gltf",
-  old_tyre: "models/polyhaven/old_tyre/old_tyre_1k.gltf",
+  // Poly Haven CC0 Blender-scanned / sculpted 1K glTF props, structures, appliances & tropical foliage
   barrel_01: "models/polyhaven/Barrel_01/Barrel_01_1k.gltf",
-  wooden_chair_01: "models/polyhaven/WoodenChair_01/WoodenChair_01_1k.gltf",
-  wooden_table_01: "models/polyhaven/WoodenTable_01/WoodenTable_01_1k.gltf",
-  caged_hanging_light: "models/polyhaven/caged_hanging_light/caged_hanging_light_1k.gltf",
-  water_manhole_cover: "models/polyhaven/water_manhole_cover/water_manhole_cover_1k.gltf",
-  anthurium_botany_01: "models/polyhaven/anthurium_botany_01/anthurium_botany_01_1k.gltf",
-  fern_02: "models/polyhaven/fern_02/fern_02_1k.gltf",
-  calathea_orbifolia_01: "models/polyhaven/calathea_orbifolia_01/calathea_orbifolia_01_1k.gltf",
+  cashregister_01: "models/polyhaven/CashRegister_01/CashRegister_01_1k.gltf",
+  coffeecart_01: "models/polyhaven/CoffeeCart_01/CoffeeCart_01_1k.gltf",
+  drill_01: "models/polyhaven/Drill_01/Drill_01_1k.gltf",
   lantern_01: "models/polyhaven/Lantern_01/Lantern_01_1k.gltf",
-  // Kenney CC0 nature & village props
+  megaphone_01: "models/polyhaven/Megaphone_01/Megaphone_01_1k.gltf",
+  schoolchair_01: "models/polyhaven/SchoolChair_01/SchoolChair_01_1k.gltf",
+  schooldesk_01: "models/polyhaven/SchoolDesk_01/SchoolDesk_01_1k.gltf",
+  sofa_01: "models/polyhaven/Sofa_01/Sofa_01_1k.gltf",
+  television_01: "models/polyhaven/Television_01/Television_01_1k.gltf",
+  wetfloorsign_01: "models/polyhaven/WetFloorSign_01/WetFloorSign_01_1k.gltf",
+  woodenchair_01: "models/polyhaven/WoodenChair_01/WoodenChair_01_1k.gltf",
+  woodentable_01: "models/polyhaven/WoodenTable_01/WoodenTable_01_1k.gltf",
+  woodentable_02: "models/polyhaven/WoodenTable_02/WoodenTable_02_1k.gltf",
+  adjustable_wrench: "models/polyhaven/adjustable_wrench/adjustable_wrench_1k.gltf",
+  alarm_clock_01: "models/polyhaven/alarm_clock_01/alarm_clock_01_1k.gltf",
+  anthurium_botany_01: "models/polyhaven/anthurium_botany_01/anthurium_botany_01_1k.gltf",
+  bananas: "models/polyhaven/bananas/bananas_1k.gltf",
+  boombox: "models/polyhaven/boombox/boombox_1k.gltf",
+  boulder_01: "models/polyhaven/boulder_01/boulder_01_1k.gltf",
+  brass_pot_01: "models/polyhaven/brass_pot_01/brass_pot_01_1k.gltf",
+  caged_hanging_light: "models/polyhaven/caged_hanging_light/caged_hanging_light_1k.gltf",
+  calathea_orbifolia_01: "models/polyhaven/calathea_orbifolia_01/calathea_orbifolia_01_1k.gltf",
+  cardboard_box_01: "models/polyhaven/cardboard_box_01/cardboard_box_01_1k.gltf",
+  ceiling_fan: "models/polyhaven/ceiling_fan/ceiling_fan_1k.gltf",
+  cement_bag: "models/polyhaven/cement_bag/cement_bag_1k.gltf",
+  ceramic_pot: "models/polyhaven/ceramic_pot/ceramic_pot_1k.gltf",
+  concrete_road_barrier: "models/polyhaven/concrete_road_barrier/concrete_road_barrier_1k.gltf",
+  covered_car: "models/polyhaven/covered_car/covered_car_1k.gltf",
+  cross_pein_hammer: "models/polyhaven/cross_pein_hammer/cross_pein_hammer_1k.gltf",
+  electric_stove: "models/polyhaven/electric_stove/electric_stove_1k.gltf",
+  exterior_aircon_unit: "models/polyhaven/exterior_aircon_unit/exterior_aircon_unit_1k.gltf",
+  fern_02: "models/polyhaven/fern_02/fern_02_1k.gltf",
+  flood_lights: "models/polyhaven/flood_lights/flood_lights_1k.gltf",
+  grass_bermuda_01: "models/polyhaven/grass_bermuda_01/grass_bermuda_01_1k.gltf",
+  industrial_wall_sconce: "models/polyhaven/industrial_wall_sconce/industrial_wall_sconce_1k.gltf",
+  large_iron_gate: "models/polyhaven/large_iron_gate/large_iron_gate_1k.gltf",
+  metal_trash_can: "models/polyhaven/metal_trash_can/metal_trash_can_1k.gltf",
+  modular_chainlink_fence: "models/polyhaven/modular_chainlink_fence/modular_chainlink_fence_1k.gltf",
+  modular_electricity_poles: "models/polyhaven/modular_electricity_poles/modular_electricity_poles_1k.gltf",
+  modular_metal_gutter: "models/polyhaven/modular_metal_gutter/modular_metal_gutter_1k.gltf",
+  modular_pipes_plastic_01: "models/polyhaven/modular_pipes_plastic_01/modular_pipes_plastic_01_1k.gltf",
+  modular_street_seating: "models/polyhaven/modular_street_seating/modular_street_seating_1k.gltf",
+  modular_wooden_pier: "models/polyhaven/modular_wooden_pier/modular_wooden_pier_1k.gltf",
+  moss_01: "models/polyhaven/moss_01/moss_01_1k.gltf",
+  mounted_fluorescent_lights: "models/polyhaven/mounted_fluorescent_lights/mounted_fluorescent_lights_1k.gltf",
+  old_tyre: "models/polyhaven/old_tyre/old_tyre_1k.gltf",
+  portable_generator: "models/polyhaven/portable_generator/portable_generator_1k.gltf",
+  rollershutter_door: "models/polyhaven/rollershutter_door/rollershutter_door_1k.gltf",
+  rollershutter_window_01: "models/polyhaven/rollershutter_window_01/rollershutter_window_01_1k.gltf",
+  security_camera_01: "models/polyhaven/security_camera_01/security_camera_01_1k.gltf",
+  security_light: "models/polyhaven/security_light/security_light_1k.gltf",
+  shrub_01: "models/polyhaven/shrub_01/shrub_01_1k.gltf",
+  street_lamp_01: "models/polyhaven/street_lamp_01/street_lamp_01_1k.gltf",
+  street_lamp_02: "models/polyhaven/street_lamp_02/street_lamp_02_1k.gltf",
+  street_rat: "models/polyhaven/street_rat/street_rat_1k.gltf",
+  utility_box_01: "models/polyhaven/utility_box_01/utility_box_01_1k.gltf",
+  vintage_electric_kettle: "models/polyhaven/vintage_electric_kettle/vintage_electric_kettle_1k.gltf",
+  water_manhole_cover: "models/polyhaven/water_manhole_cover/water_manhole_cover_1k.gltf",
+  wooden_cutting_board: "models/polyhaven/wooden_cutting_board/wooden_cutting_board_1k.gltf",
+  // Kenney CC0 lightweight far-background foliage & props
   kenney_tree_detailed: "bridge/kenney/tree_detailed.glb",
   kenney_tree_oak: "bridge/kenney/tree_oak.glb",
   kenney_bush_detailed: "bridge/kenney/plant_bushDetailed.glb",
@@ -29,7 +75,17 @@ export const CC0_MODELS = {
   kenney_canoe: "bridge/kenney/canoe.glb",
 } as const;
 
+export const CC0_DECALS: Record<string, { color: string; opacity?: string; normal?: string; roughness?: string }> = {
+  leaking012a: {"color": "decals/Leaking012A/color.jpg", "normal": "decals/Leaking012A/normal.jpg", "roughness": "decals/Leaking012A/roughness.jpg"},
+  leaking013a: {"color": "decals/Leaking013A/color.jpg", "normal": "decals/Leaking013A/normal.jpg", "roughness": "decals/Leaking013A/roughness.jpg"},
+  leaking017b: {"color": "decals/Leaking017B/color.jpg", "normal": "decals/Leaking017B/normal.jpg", "roughness": "decals/Leaking017B/roughness.jpg"},
+  leaking019c: {"color": "decals/Leaking019C/color.jpg", "normal": "decals/Leaking019C/normal.jpg", "roughness": "decals/Leaking019C/roughness.jpg"},
+  manholecover011: {"color": "decals/ManholeCover011/color.jpg", "normal": "decals/ManholeCover011/normal.jpg", "opacity": "decals/ManholeCover011/opacity.jpg", "roughness": "decals/ManholeCover011/roughness.jpg"},
+  roadlines022a: {"color": "decals/RoadLines022A/color.jpg", "normal": "decals/RoadLines022A/normal.jpg", "opacity": "decals/RoadLines022A/opacity.jpg", "roughness": "decals/RoadLines022A/roughness.jpg"},
+};
+
 export type CC0ModelKey = keyof typeof CC0_MODELS;
+export type CC0DecalKey = keyof typeof CC0_DECALS;
 
 /** Builds a glbs map ready to pass into `preloadAssetPack({ glbs: pickCC0Models([...]) })`. */
 export function pickCC0Models(keys: readonly CC0ModelKey[]): Record<string, string> {
@@ -102,7 +158,6 @@ export function placeCC0Model(template: THREE.Object3D | undefined, opts: PlaceC
     }
   });
 
-  // Measure native bounds before scaling so targetHeight & floor snap are exact
   clone.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(clone);
   const size = new THREE.Vector3();

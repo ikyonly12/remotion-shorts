@@ -129,10 +129,30 @@ export interface StoryBeat {
   requiredCoreAssets?: BeatActionAssetReq[];
 }
 
+/** Script-first World Context Manifest (v3.1 Anti-LLM-Laziness Contract). */
+export interface WorldContextManifest {
+  /** Narrative setting type derived strictly from SCRIPT.md (e.g., "bengkel_pinggir_jalan", "pasar_subuh", "gang_padat_kota"). */
+  settingType: string;
+  /** Regional architecture archetype chosen (must not repeat last 2 episodes in anti_repetition_ledger.json). */
+  villageArchetype: string;
+  /** Primary lighting/weather mood (e.g., "golden_afternoon", "morning_mist", "overcast_breeze"). */
+  primaryTimeMood: string;
+  /** Contextual buildings/structures tailored specifically to this script (zero generic box copy-paste). */
+  contextualStructures: string[];
+  /** CC0 Poly Haven / AmbientCG glTF models & decals actively placed in this episode. */
+  cc0AssetsUsed: string[];
+  /** Newly acquired CC0 assets or newly sculpted src/core/ builders introduced by this episode. */
+  newAssetsAdded: string[];
+  /** Creative Playbook surprise devices used (must include >= 1 cutaway/visual surprise). */
+  surpriseDevices: string[];
+}
+
 export interface StoryBreakdown {
   title: string;
   locations: LocationBible[];
   beats: StoryBeat[];
+  /** Mandatory on all v3.1+ episodes: enforces script-to-world context fit, anti-repetition & novelty quota. */
+  worldContext?: WorldContextManifest;
 }
 
 export interface BreakdownAuditResult {
@@ -447,6 +467,22 @@ export function validateStoryBreakdown(breakdown: StoryBreakdown): BreakdownAudi
   }
   if (!breakdown.beats.length) {
     violations.push("[BREAKDOWN] No StoryBeat definitions supplied");
+  }
+  if (breakdown.worldContext) {
+    const wc = breakdown.worldContext;
+    if (!wc.settingType.trim()) violations.push("[WORLD_CONTEXT_FIT] Missing worldContext.settingType");
+    if (!wc.contextualStructures?.length) {
+      violations.push("[WORLD_CONTEXT_FIT] worldContext.contextualStructures must list >= 1 script-specific building/structure");
+    }
+    if ((wc.cc0AssetsUsed?.length ?? 0) < 2) {
+      violations.push("[WORLD_CONTEXT_FIT] worldContext.cc0AssetsUsed must place >= 2 real CC0 Poly Haven/AmbientCG models or decals");
+    }
+    if (!wc.newAssetsAdded?.length) {
+      violations.push("[NOVELTY_QUOTA] worldContext.newAssetsAdded must include >= 1 newly acquired CC0 asset or newly sculpted core builder");
+    }
+    if (!wc.surpriseDevices?.length) {
+      violations.push("[SURPRISE_QUOTA] worldContext.surpriseDevices must include >= 1 creative playbook device (e.g. creative_world_cutaway)");
+    }
   }
 
   for (const loc of breakdown.locations) {

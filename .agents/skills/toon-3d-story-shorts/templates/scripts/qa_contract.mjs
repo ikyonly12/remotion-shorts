@@ -157,8 +157,13 @@ assert.ok(crane.pos[1] < 3.5 && crane.pos[1] > 1.8, "Expected craneSweepShot int
 const broll = camMod.cutawayBrollShot({ center: [0, 0, 0], progress: 0.5 });
 assert.ok(broll.fov <= 40, "Expected cutawayBrollShot framing");
 
-assert.ok(fs.existsSync("src/core/glbRegistry.ts") && fs.existsSync("src/core/ambientLife.ts"), "Expected glbRegistry.ts & ambientLife.ts");
+assert.ok(fs.existsSync("src/core/glbRegistry.ts") && fs.existsSync("src/core/ambientLife.ts") && fs.existsSync("src/core/decals.ts"), "Expected glbRegistry.ts, ambientLife.ts & decals.ts");
 assert.ok(fs.existsSync("scripts/learn_from_episode.py") && fs.existsSync("scripts/fetch_cc0_assets.py"), "Expected Learning Automation & CC0 Fetcher scripts");
 assert.ok(fs.existsSync("experience/lessons.json") && fs.existsSync("experience/creative_playbook.json"), "Expected persistent experience/ memory");
 
-console.log("[CONTRACT QA PASS] Real propContract.ts + v3.0 sculpted vehicles, 5 village archetypes, 13 acting poses, 2D->3D shadows, cinema camera, lean encoding & Learning Automation verified.");
+const checkPy = fs.readFileSync("scripts/check_and_render.py", "utf8");
+for (const gate of ["[LEDGER_REPEAT_BLOCK]", "[SCRIPT_TO_WORLD_FIT]", "[NO_CLONE_HOUSES]", "[NOVELTY_AND_CC0_QUOTA]", "[V3_CRAFT_HARD_GATE:CAMERA_ENTROPY]"]) {
+  assert.ok(checkPy.includes(gate), `Expected v3.1 anti-laziness hard gate ${gate} in check_and_render.py`);
+}
+
+console.log("[CONTRACT QA PASS] Real propContract.ts + v3.1 sculpted vehicles, 5 village archetypes, 13 acting poses, 2D->3D shadows, decals, cinema camera, lean encoding, Learning Automation & 5 Anti-Laziness gates verified.");

@@ -35,6 +35,116 @@ def ffprobe_duration(path: str) -> float:
     return float(out)
 
 
+# Frozen historical benchmark episodes (pre-v3.1) exempt from v3.1 anti-laziness new-episode gates
+LEGACY_FROZEN_EPISODES = {"kampung-bentar-doang", "kampung-nyiram-aspal-subuh", "bridge", "town", "lampu"}
+
+# Script keyword -> expected contextual structure/prop tokens in world.ts or breakdown.ts
+CONTEXT_DOMAIN_RULES: dict[str, tuple[str, list[str]]] = {
+    "bengkel": (r"\bbengkel\b|\btambal ban\b|\bmontir\b|\boli\b", ["wrench", "drill", "tyre", "generator", "bengkel", "workshop", "rollershutter", "barrel"]),
+    "pasar": (r"\bpasar\b|\blapak\b|\bsayur\b|\bpedagang\b", ["market", "stall", "bananas", "crate", "cardboard", "cart", "pasar", "cashregister"]),
+    "warung": (r"\bwarung\b|\bkedai\b|\bkopi\b|\bgorengan\b|\bbakso\b", ["warung", "coffeecart", "kettle", "stove", "stall", "cart", "wooden_chair", "wooden_table"]),
+    "sekolah": (r"\bsekolah\b|\bkelas\b|\bguru\b|\bmurid\b", ["school", "classroom", "schoolchair", "schooldesk", "chalkboard"]),
+    "sungai_pantai": (r"\bdermaga\b|\bpantai\b|\bnelayan\b|\bperahu\b|\bsungai\b", ["pier", "boat", "canoe", "stilt", "water", "boulder", "coast"]),
+    "sawah_kebun": (r"\bsawah\b|\bkebun\b|\bpetani\b|\bpanen\b|\bsaung\b", ["bamboo", "mud", "fern", "shrub", "boulder", "sawah", "saung", "limasan"]),
+    "proyek": (r"\bproyek\b|\brenovasi\b|\btukang\b|\bsemen\b", ["cement_bag", "barrier", "wetfloorsign", "generator", "hammer", "drill"]),
+}
+
+
+def check_v3_anti_laziness_gates(slug: str, ep_dir: str, lines_json: str) -> None:
+    """Enforces all 5 v3.1 Anti-LLM-Laziness Hard Blockers on every new episode (raises RuntimeError -> exit 1)."""
+    if slug in LEGACY_FROZEN_EPISODES:
+        print(f"[ANTI-LAZINESS] Legacy frozen benchmark '{slug}' — skipping v3.1 new-episode novelty locks.", flush=True)
+        return
+
+    script_txt = open(os.path.join(ep_dir, "SCRIPT.md"), "r", encoding="utf-8", errors="ignore").read().lower()
+    world_txt = open(os.path.join(ep_dir, "world.ts"), "r", encoding="utf-8", errors="ignore")
+    story_txt = open(os.path.join(ep_dir, "story.ts"), "r", encoding="utf-8", errors="ignore")
+    bd_path = os.path.join(ep_dir, "breakdown.ts")
+    bd_txt = open(bd_path, "r", encoding="utf-8", errors="ignore").read() if os.path.exists(bd_path) else ""
+    world_src = world_txt.read()
+    story_src = story_txt.read()
+    combined_lower = (world_src + "\n" + bd_txt).lower()
+
+    errors: list[str] = []
+
+    # 1. [LEDGER_REPEAT_BLOCK]: Require worldContext & forbid repeating last 2 episode archetypes
+    if "worldContext:" not in bd_txt:
+        errors.append("[LEDGER_REPEAT_BLOCK] breakdown.ts missing mandatory v3.1 `worldContext: { settingType, villageArchetype, primaryTimeMood, contextualStructures, cc0AssetsUsed, newAssetsAdded, surpriseDevices }`")
+    else:
+        arch_m = re.search(r'villageArchetype\s*:\s*["\']([^"\']+)["\']', bd_txt)
+        mood_m = re.search(r'primaryTimeMood\s*:\s*["\']([^"\']+)["\']', bd_txt)
+        cur_arch = arch_m.group(1) if arch_m else ""
+        cur_mood = mood_m.group(1) if mood_m else ""
+        ledger_path = os.path.join("experience", "anti_repetition_ledger.json")
+        if cur_arch and os.path.exists(ledger_path):
+            ledger = json.load(open(ledger_path, "r", encoding="utf-8"))
+            recent = ledger.get("used_village_archetypes", [])[-2:]
+            recent_arches = [r.get("archetype") for r in recent if r.get("episode") != slug]
+            if cur_arch in recent_arches:
+                errors.append(f"[LEDGER_REPEAT_BLOCK] villageArchetype={cur_arch!r} repeats one of the last 2 episodes ({recent_arches}) — pick an unused regional archetype!")
+            recent_pairs = [(r.get("archetype"), r.get("time_of_day")) for r in recent if r.get("episode") != slug]
+            if cur_mood and (cur_arch, cur_mood) in recent_pairs:
+                errors.append(f"[LEDGER_REPEAT_BLOCK] (archetype, time_mood)=({cur_arch!r}, {cur_mood!r}) repeats recent episode!")
+
+    # 2. [SCRIPT_TO_WORLD_FIT]: Dominant setting/domain keywords in SCRIPT.md MUST exist in world.ts/breakdown.ts
+    for domain, (pat, req_tokens) in CONTEXT_DOMAIN_RULES.items():
+        if len(re.findall(pat, script_txt)) >= 2:
+            if not any(tok in combined_lower for tok in req_tokens):
+                errors.append(
+                    f"[SCRIPT_TO_WORLD_FIT] SCRIPT.md strongly references domain '{domain}' but world.ts/breakdown.ts lacks matching contextual structures/CC0 assets ({req_tokens[:5]}) — run `fetch_cc0_assets.py --auto-acquire \"{domain}\"` or build bespoke set!"
+                )
+
+    # 3. [NO_CLONE_HOUSES]: Block lazy copy-pasting of createPBRHouse loops/clones
+    pbr_house_calls = len(re.findall(r"\bcreatePBRHouse\s*\(", world_src))
+    if pbr_house_calls > 2 or ("createPBRHouse" in world_src and "for (" in world_src and "createVillageStreet" not in world_src and "createModularBuilding" not in world_src):
+        errors.append(
+            "[NO_CLONE_HOUSES] world.ts uses cloned createPBRHouse() boxes! Use createVillageStreet() / createModularBuilding() with >= 3 varied building kinds or bespoke contextual architecture."
+        )
+
+    # 4. [NOVELTY_AND_CC0_QUOTA]: Require active CC0 Blender-grade models/decals in world.ts
+    uses_cc0 = bool(re.search(r"placeCC0Model|createPBRDecal|createVillageStreet|pickCC0Models", world_src))
+    if not uses_cc0:
+        errors.append(
+            "[NOVELTY_AND_CC0_QUOTA] world.ts uses zero CC0 Poly Haven models or AmbientCG decals — integrate placeCC0Model() / createPBRDecal() / createVillageStreet() or fetch new CC0 assets via fetch_cc0_assets.py --auto-acquire!"
+        )
+
+    # 5. [V3_CRAFT_HARD_GATE]: Voice casting fit + >=4 camera angle families + >=1 cutaway + acting poses & idleBreath
+    cast_res = subprocess.run([sys.executable, "scripts/tts_engine.py", lines_json, "--check-casting"], capture_output=True, text=True)
+    if cast_res.returncode != 0:
+        errors.append("[V3_CRAFT_HARD_GATE:VOICE_CAST_FIT] " + (cast_res.stdout.strip() or cast_res.stderr.strip()))
+
+    cam_families = [
+        ("high_leading", r"corridorPerspectiveShot"),
+        ("low_hero", r"lowRevealShot|lowForegroundShot"),
+        ("dutch", r"dutchActionShot|dutchReactionShot"),
+        ("foreground_frame", r"foregroundFrameShot"),
+        ("ots", r"overShoulderShot"),
+        ("macro", r"macroInsertShot"),
+        ("crane", r"craneSweepShot"),
+        ("whip_pan", r"whipPanMix"),
+        ("speaker_mcu", r"speakerCloseShot|twoShotDialogue"),
+        ("cutaway", r"cutawayBrollShot"),
+    ]
+    used_fams = [name for name, pat in cam_families if re.search(pat, story_src)]
+    if len(used_fams) < 4:
+        errors.append(f"[V3_CRAFT_HARD_GATE:CAMERA_ENTROPY] Only {len(used_fams)} camera grammar families used in story.ts ({used_fams}); need >= 4 distinct families!")
+    if "cutaway" not in used_fams and "cutaway" not in story_src.lower():
+        errors.append("[V3_CRAFT_HARD_GATE:CUTAWAY] Missing creative surprise Cutaway/B-roll shot (`cutawayBrollShot`) in story.ts!")
+
+    if "idleBreath" not in world_src:
+        errors.append("[V3_CRAFT_HARD_GATE:ZERO_STASIS] world.ts missing `idleBreath()` — listeners must never freeze dead!")
+    acting_poses = set(re.findall(
+        r"arms_crossed|lean_work|two_hand_hold|gossip_whisper|shrug|head_scratch|hands_up_shock|facepalm|laugh_bounce|peek_lean",
+        world_src,
+    ))
+    if len(acting_poses) < 3:
+        errors.append(f"[V3_CRAFT_HARD_GATE:ACTING_VARIETY] Only {len(acting_poses)} expressive ArmPose states used in world.ts ({sorted(acting_poses)}); need >= 3!")
+
+    if errors:
+        raise RuntimeError("V3.1 ANTI-LAZINESS PREFLIGHT BLOCKED:\n  - " + "\n  - ".join(errors))
+    print(f"[ANTI-LAZINESS PASS] Ledger unique, Script-to-World fit, CC0/Decals active, Voice Casting OK, {len(used_fams)} camera families + cutaway, {len(acting_poses)} acting poses + idleBreath!", flush=True)
+
+
 def check_preflight(slug: str, comp: str, rebuild_audio: bool = False) -> tuple[float, int]:
     ep_dir = os.path.join("src", "series", slug)
     lines_json = os.path.join(ep_dir, "voice", "lines.json")
@@ -114,9 +224,10 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False) -> tuple[
         run(["node", "scripts/qa_breakdown.mjs", breakdown_ts])
     else:
         run(["node", "scripts/qa_breakdown.mjs"])
+    check_v3_anti_laziness_gates(slug, ep_dir, lines_json)
     run(["npx", "tsc", "--noEmit"])
     run(["npx", "eslint", "src/core", ep_dir, "src/Root.tsx"])
-    print("[PREFLIGHT PASS] TypeScript, ESLint, Prop Contract, StoryBreakdown, Subtitle CSS, Camera Diversity, TTS, & -14 LUFS verified!", flush=True)
+    print("[PREFLIGHT PASS] TypeScript, ESLint, Prop Contract, StoryBreakdown, Anti-Laziness v3.1, Subtitle CSS, Camera Diversity, TTS, & -14 LUFS verified!", flush=True)
     return dur, int(round(dur * 30))
 
 
@@ -183,7 +294,7 @@ def main():
             "frame_start": "0",
             "frame_end": str(frame_end),
             "scale": "1",
-            "crf": "16",
+            "crf": "18",
             "shards": "20",
             "concurrency": "2",
             "audio_path": mix_rel,
