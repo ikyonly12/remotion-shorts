@@ -904,7 +904,7 @@ export function createKentonganWorld(): StoryWorld {
           ],
           "laugh_bounce",
         );
-        const jPos: [number, number, number] = [POS.masJokoNear[0] - 0.06, 0, POS.masJokoNear[2] + 0.58];
+        const jPos: [number, number, number] = [POS.masJokoNear[0] + 0.14, 0, POS.masJokoNear[2] + 0.71];
         actList.push(
           buildActor(`joko_s18_${jBeat.pose}`, MAS_JOKO, jPos, lAng, {
             expr: jBeat.expr ?? "grin",
@@ -917,7 +917,7 @@ export function createKentonganWorld(): StoryWorld {
           }),
         );
         heldBucketJoko.visible = true;
-        attachPropToActorSocket(heldBucketJoko, jPos, "rightHand", cam, { forwardOffset: 0.18, handY: 1.08, handX: 0.36 });
+        attachPropToActorSocket(heldBucketJoko, jPos, "rightHand", cam, { forwardOffset: 0.16, handY: 1.08, handX: 0.36 });
       } else {
         // Beat 19: Comic Finale — Doni facepalms by Pos Ronda while Mbah RT, Bu Lasmi & Mas Joko ALL raise wooden buckets!
         const dFin = poseAtBeat(
@@ -938,7 +938,7 @@ export function createKentonganWorld(): StoryWorld {
           ],
           "point",
         );
-        const jPos: [number, number, number] = [POS.masJokoNear[0] - 0.06, 0, POS.masJokoNear[2] + 0.58];
+        const jPos: [number, number, number] = [POS.masJokoNear[0] + 0.14, 0, POS.masJokoNear[2] + 0.71];
         actList.push(
           buildActor(`doni_fin_${dFin.pose}`, DONI, POS.doniIdle, lAngMir, {
             expr: dFin.expr ?? "nervous",

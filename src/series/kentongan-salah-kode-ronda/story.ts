@@ -56,7 +56,7 @@ export const POS = {
   gerobakFar: [-1.22, 0, -14.2] as V3,
   gerobakNear: [-1.22, 0, -7.2] as V3,
   masJokoFar: [-1.22, 0, -14.85] as V3,
-  masJokoNear: [-1.34, 0, -7.85] as V3,
+  masJokoNear: [-1.22, 0, -7.85] as V3,
   fgStool: [1.85, 0.45, -1.35] as V3,
   // Location B — Indoor Helmholtz Resonator Cutaway Workshop (`zOffset = 78`, enclosed `x=-3.1..2.8, z=78.3..86.5`)
   cutawayCenter: [0.0, 1.15, 81.4] as V3,
@@ -358,11 +358,11 @@ export const cameraForShot = (shotId: number, f: number): Cam => {
       );
       break;
     case 18:
-      // S18: Mas Joko replying cleanly from the open wok side of his fried-rice cart (`muffled_next_room` DSP) hoisting a wooden bucket!
+      // S18: Mas Joko centered cleanly between cart posts (localX=+0.11, clear of compact right-corner glass cabinet!) under full spanduk banner!
       cam = speakerCloseShot({
-        speakerBase: [POS.masJokoNear[0] - 0.06, 0, POS.masJokoNear[2] + 0.58],
+        speakerBase: [POS.masJokoNear[0] + 0.14, 0, POS.masJokoNear[2] + 0.71],
         headHeight: 1.44,
-        sideOffset: 0.72,
+        sideOffset: 0.92,
         dist: 2.75,
         fov: 42,
         progress: u,

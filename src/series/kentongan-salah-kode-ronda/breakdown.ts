@@ -425,7 +425,7 @@ const BEATS: StoryBeat[] = [
     mood: MOOD_DUSK_VILLAGE,
     camera: cameraForShot(18, midFrame(18)),
     beatIntent: "Mas Joko MCU behind glowing spanduk_warung fried-rice cart hoisting wooden water bucket (muffled_next_room DSP!).",
-    speakingActor: { id: "mas_joko", pos: [POS.masJokoNear[0] - 0.06, 0, POS.masJokoNear[2] + 0.58], isDialogue: true, headHeight: 1.44 },
+    speakingActor: { id: "mas_joko", pos: [POS.masJokoNear[0] + 0.14, 0, POS.masJokoNear[2] + 0.71], isDialogue: true, headHeight: 1.44 },
     requiredInFrameProps: ["gerobak_nasgor"],
     requiredCoreAssets: [{ actionKeyword: "gerobak nasi goreng", assetKind: "nasi_goreng_cart", propId: "gerobak_nasgor" }],
     xfade: xfadeOf(18),
