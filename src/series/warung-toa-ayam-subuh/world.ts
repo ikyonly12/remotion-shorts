@@ -41,7 +41,6 @@ import {
   bodyFront,
   bodySide,
   fxBurst,
-  fxCloud,
   fxSparkle,
 } from "../../core/toon";
 import { createMotorbikeRig } from "../../core/vehicles";
@@ -316,10 +315,10 @@ export function createWarungToaWorld(): StoryWorld {
 
   const laundry = createSwayingLaundry({
     key: "wta_laundry_top",
-    from: [-4.5, 4.15, 2.2],
-    to: [4.5, 4.05, 1.4],
+    from: [-4.6, 4.78, 4.6],
+    to: [4.6, 4.68, 4.1],
     colors: ["#c85042", "#3e6c8a", "#d8a83e", "#4e7c5a", "#e6dcc8"],
-    sag: 0.34,
+    sag: 0.32,
   });
   grpExterior.add(laundry.group);
 
@@ -398,13 +397,16 @@ export function createWarungToaWorld(): StoryWorld {
     createPBRDecal(cachedDecals.leaking017b, { pos: [2.75, 1.35, 81.9], rot: [0, -Math.PI / 2, 0], width: 1.15, height: 1.05, opacity: 0.45 }),
   );
 
-  // Animated Rattling Twin-Bell Alarm Clock (`alarm_clock_01`) sitting right on top of `coffeetable_01`!
+  // Animated Rattling Twin-Bell Alarm Clock (`alarm_clock_01`) rotated dial-forward toward camera on top of `coffeetable_01`!
   const alarmPivot = new THREE.Group();
   alarmPivot.position.set(...POS.alarmClock);
   if (assets.glbs.alarm_clock_01) {
-    alarmPivot.add(placeCC0Model(assets.glbs.alarm_clock_01, { pos: [0, 0, 0], targetHeight: 0.24, rotY: -0.32 }));
+    alarmPivot.add(placeCC0Model(assets.glbs.alarm_clock_01, { pos: [0, 0, 0], targetHeight: 0.24, rotY: Math.PI - 0.32 }));
   }
-  grpBedroom.add(alarmPivot);
+  // Soft warm morning ceiling fill light inside bedroom so wood/wainscoting shadows stay rich without black crush
+  const roomFill = new THREE.PointLight("#ffe8c4", 3.4, 12.0, 1.3);
+  roomFill.position.set(0.2, 2.85, 81.8);
+  grpBedroom.add(alarmPivot, roomFill);
 
   // Spinning Overhead Ceiling Fan (`ceiling_fan`)
   const fanPivot = new THREE.Group();
@@ -515,16 +517,16 @@ export function createWarungToaWorld(): StoryWorld {
         const cz = shotId === 16 ? bagasMarchZ(f) : -1.55;
         const bob = Math.sin(t * 7.5) * 0.03;
         if (crowdMegaphones[0]) {
-          crowdMegaphones[0].position.set(-0.05, 1.36 + bob, cz - 0.34);
-          crowdMegaphones[0].rotation.set(0.1, Math.PI, 0);
+          crowdMegaphones[0].position.set(0.32, 1.34 + bob, cz + 0.14);
+          crowdMegaphones[0].rotation.set(0.08, Math.PI * 0.72, 0);
         }
         if (crowdMegaphones[1]) {
-          crowdMegaphones[1].position.set(-1.12, 1.32 + bob * 0.8, cz + 0.35 - 0.3);
-          crowdMegaphones[1].rotation.set(0.08, Math.PI - 0.18, 0);
+          crowdMegaphones[1].position.set(-0.78, 1.32 + bob * 0.8, cz + 0.44);
+          crowdMegaphones[1].rotation.set(0.06, Math.PI * 0.85, 0);
         }
         if (crowdMegaphones[2]) {
-          crowdMegaphones[2].position.set(1.05, 1.34 + bob * 0.9, cz + 0.25 - 0.32);
-          crowdMegaphones[2].rotation.set(0.08, Math.PI + 0.18, 0);
+          crowdMegaphones[2].position.set(0.72, 1.34 + bob * 0.9, cz + 0.36);
+          crowdMegaphones[2].rotation.set(0.06, Math.PI * 1.15, 0);
         }
       }
     }
@@ -575,32 +577,19 @@ export function createWarungToaWorld(): StoryWorld {
         z: POS.bagasBed[2],
       });
 
-      // Comic snoring cloud when sleeping (Shot 8-9) & comic shock burst when blasted awake (Shot 10)!
-      if (!awake) {
-        fxs.push({
-          key: `zzz_rm_${Math.floor(t * 4)}`,
-          cw: 240,
-          ch: 160,
-          draw: (p) => fxCloud(p, Math.floor(t * 2)),
-          x: POS.bagasBed[0] + 0.34,
-          y: 1.56 + Math.sin(t * 2.2) * 0.08,
-          z: POS.bagasBed[2] + 0.18,
-          w: 0.44,
-          h: 0.28,
-          soft: true,
-        });
-      } else if (f < 910) {
+      // Comic shock burst placed cleanly BEHIND Bagas's head (z - 0.14) when blasted awake (Shot 10)!
+      if (awake && f < 912) {
         const bu = clamp01((f - 863) / 28);
         fxs.push({
           key: `burst_bagas_${Math.round(bu * 20)}`,
           cw: 260,
           ch: 260,
           draw: (p) => fxBurst(p, bu, "#ffe270", 12),
-          x: POS.bagasBed[0] + 0.1,
-          y: 1.65,
-          z: POS.bagasBed[2] + 0.25,
-          w: 0.95,
-          h: 0.95,
+          x: POS.bagasBed[0],
+          y: 1.56,
+          z: POS.bagasBed[2] - 0.14,
+          w: 1.05,
+          h: 1.05,
         });
       }
     } else {
@@ -655,26 +644,20 @@ export function createWarungToaWorld(): StoryWorld {
         z: POS.mbahBehindCounter[2],
       });
 
-      if (mbahSleeping) {
-        fxs.push({
-          key: `zzz_mbah_${Math.floor(t * 3)}`,
-          cw: 240,
-          ch: 160,
-          draw: (p) => fxCloud(p, Math.floor(t * 2) + 5),
-          x: POS.mbahBehindCounter[0] + 0.36,
-          y: 1.72 + Math.sin(t * 2.0) * 0.08,
-          z: POS.mbahBehindCounter[2] + 0.2,
-          w: 0.42,
-          h: 0.26,
-          soft: true,
-        });
-      }
-
       // 2. Bu Sri (Gossiping in Shots 5-7, chatting in Shots 11-14, marching w/ megaphone in Shots 16-19!)
       if (shotId >= 5 && shotId !== 15) {
         const sriWalk = shotId === 5 && f < 387;
         const sriMarch = shotId === 16;
-        const sriX = shotId === 5 ? buSriApproachX(f) : shotId >= 16 ? -1.12 : shotId >= 11 ? -1.65 : POS.buSriTalk[0];
+        const sriX =
+          shotId === 5
+            ? buSriApproachX(f)
+            : shotId === 7
+              ? -1.28
+              : shotId >= 16
+                ? -1.12
+                : shotId >= 11
+                  ? -1.65
+                  : POS.buSriTalk[0];
         const sriZ = sriMarch ? bagasMarchZ(f) + 0.35 : shotId >= 16 ? -1.2 : shotId >= 11 ? -2.4 : POS.buSriTalk[2];
         const walkLoc = sriWalk
           ? locomotionPhase([-1.45, -2.15], [-0.35, -2.15], clamp01((f - 332) / 55))

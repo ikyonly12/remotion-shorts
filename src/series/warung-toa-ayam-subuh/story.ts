@@ -36,11 +36,11 @@ export const WORDS = rawWords as SpokenWord[];
 // Canonical shared world anchors (Location A: loc_warung_jawa @ z=0 | Location B: loc_kamar_warga @ z=82)
 export const POS = {
   warungCenter: [-0.6, 0, -5.8] as V3,
-  warungSign: [-0.6, 2.52, -4.43] as V3,
+  warungSign: [-0.6, 2.34, -4.36] as V3,
   toaBase: [1.85, 0, -4.15] as V3,
   toaHorn: [1.85, 3.22, -3.95] as V3,
   boombox: [0.65, 1.12, -5.18] as V3,
-  coffeeCart: [-3.05, 0, -3.55] as V3,
+  coffeeCart: [-3.35, 0, -4.55] as V3,
   kettle: [-1.18, 1.12, -5.18] as V3,
   catBench: [-1.65, 0.54, -4.22] as V3,
   parkedMoto: [2.05, 0, 1.2] as V3,
@@ -175,16 +175,16 @@ export function baseCameraAt(shotId: number, f: number): Cam {
       return driftCam(
         fullCam(
           overShoulderShot({
-            anchor: [POS.buSriTalk[0] - 0.55, 0, POS.buSriTalk[2] + 0.15],
-            subject: [POS.mbahBehindCounter[0], 0.32, POS.mbahBehindCounter[2]],
+            anchor: [-1.18, 0, -1.95],
+            subject: [POS.mbahBehindCounter[0] + 0.08, 0.34, POS.mbahBehindCounter[2]],
             shoulderSide: 1,
-            distBack: 0.95,
-            height: 1.46,
-            fov: 42,
+            distBack: 1.05,
+            height: 1.48,
+            fov: 44,
           }),
         ),
         clamp01((f - 517) / 121),
-        { push: 0.25 },
+        { push: 0.28 },
       );
     case 8:
       return cutawayBrollShot({
@@ -223,27 +223,27 @@ export function baseCameraAt(shotId: number, f: number): Cam {
       return driftCam(
         fullCam(
           corridorPerspectiveShot({
-            target: [0.45, 1.15, mz],
-            posOffset: [-1.85, 0.35, 4.45],
-            lookOffset: [-0.45, 0.15, -4.4],
+            target: [0.72, 1.05, mz],
+            posOffset: [-0.92, 0.42, 4.15],
+            lookOffset: [-0.22, 0.14, -2.4],
             fov: 54,
           }),
         ),
         clamp01((f - 996) / 158),
-        { push: 0.65 },
+        { push: 0.55 },
       );
     }
     case 12:
       return driftCam(
         fullCam(
           macroInsertShot({
-            target: [-1.18, 1.25, -5.12],
-            offset: [-0.72, 0.28, 1.85],
-            fov: 40,
+            target: [-0.72, 1.24, -5.12],
+            offset: [0.18, 0.44, 2.25],
+            fov: 44,
           }),
         ),
         clamp01((f - 1154) / 102),
-        { push: 0.24, fovDelta: -2.0 },
+        { push: 0.22, fovDelta: -2.0 },
       );
     case 13:
       return twoShotDialogue({
@@ -268,11 +268,11 @@ export function baseCameraAt(shotId: number, f: number): Cam {
     case 15:
       return foregroundFrameShot({
         foregroundProp: [POS.catBench[0], POS.catBench[1] + 0.18, POS.catBench[2]],
-        subject: [-0.55, 0.45, -5.6],
-        sideShift: -0.22,
-        height: 1.26,
-        distPastFg: 2.35,
-        fov: 54,
+        subject: [-0.45, 0.5, -5.55],
+        sideShift: 0.42,
+        height: 1.28,
+        distPastFg: 2.25,
+        fov: 52,
         progress: clamp01((f - 1448) / 158),
         t,
       });
@@ -355,23 +355,23 @@ export const STORY_CAM_SNAPSHOTS: Record<number, Cam> = Object.fromEntries(
 
 // Dynamic optical DoF focus targets & bokeh blur strength (`cInf`: 12–21 for cinema-grade depth separation!)
 export const DOF_STOPS: DofStop[] = [
-  { f: 0, cInf: 11.0, focus: () => [-0.2, 1.85, -4.8] },
-  { f: 95, cInf: 20.0, focus: () => POS.toaHorn },
-  { f: 159, cInf: 15.0, focus: () => [-0.45, 1.3, -5.2] },
-  { f: 250, cInf: 13.5, focus: () => [-0.2, 1.25, -5.25] },
-  { f: 332, cInf: 18.0, focus: (f) => [buSriApproachX(f), 1.44, -2.15] },
-  { f: 470, cInf: 18.5, focus: () => [POS.pakWargaTalk[0], 1.46, POS.pakWargaTalk[2]] },
-  { f: 517, cInf: 16.5, focus: () => [POS.mbahBehindCounter[0], 1.48, POS.mbahBehindCounter[2]] },
-  { f: 638, cInf: 15.0, focus: () => [0.05, 0.95, 81.05] },
-  { f: 750, cInf: 21.0, focus: () => [POS.alarmClock[0], POS.alarmClock[1] + 0.14, POS.alarmClock[2]] },
-  { f: 863, cInf: 17.5, focus: () => [POS.bagasBed[0], 1.42, POS.bagasBed[2]] },
-  { f: 996, cInf: 12.5, focus: (f) => [0.82, 1.05, motoArriveZ(f)] },
-  { f: 1154, cInf: 19.5, focus: () => [-0.85, 1.28, -5.05] },
-  { f: 1256, cInf: 15.0, focus: () => [-0.65, 1.38, -4.2] },
-  { f: 1352, cInf: 18.0, focus: () => [1.05, 1.46, -2.15] },
-  { f: 1448, cInf: 16.0, focus: () => [POS.mbahBehindCounter[0], 1.15, POS.mbahBehindCounter[2]] },
-  { f: 1606, cInf: 14.5, focus: (f) => [0.0, 1.3, bagasMarchZ(f)] },
-  { f: 1720, cInf: 18.5, focus: () => [-0.05, 1.48, -1.55] },
-  { f: 1814, cInf: 18.0, focus: () => [POS.mbahBehindCounter[0], 1.56, POS.mbahBehindCounter[2]] },
-  { f: 1921, cInf: 11.5, focus: () => [-0.25, 1.45, -3.6] },
+  { f: 0, cInf: 13.5, focus: () => [-0.2, 1.85, -4.8] },
+  { f: 95, cInf: 22.0, focus: () => POS.toaHorn },
+  { f: 159, cInf: 18.0, focus: () => [-0.45, 1.3, -5.2] },
+  { f: 250, cInf: 17.5, focus: () => [-0.2, 1.25, -5.25] },
+  { f: 332, cInf: 20.0, focus: (f) => [buSriApproachX(f), 1.44, -2.15] },
+  { f: 470, cInf: 20.5, focus: () => [POS.pakWargaTalk[0], 1.46, POS.pakWargaTalk[2]] },
+  { f: 517, cInf: 19.5, focus: () => [POS.mbahBehindCounter[0], 1.48, POS.mbahBehindCounter[2]] },
+  { f: 638, cInf: 18.0, focus: () => [-0.25, 0.95, 80.5] },
+  { f: 750, cInf: 22.5, focus: () => [POS.alarmClock[0], POS.alarmClock[1] + 0.14, POS.alarmClock[2]] },
+  { f: 863, cInf: 19.0, focus: () => [POS.bagasBed[0], 1.42, POS.bagasBed[2]] },
+  { f: 996, cInf: 17.5, focus: (f) => [0.72, 1.05, motoArriveZ(f)] },
+  { f: 1154, cInf: 22.0, focus: () => [-0.72, 1.24, -5.12] },
+  { f: 1256, cInf: 18.0, focus: () => [-0.65, 1.38, -4.2] },
+  { f: 1352, cInf: 19.5, focus: () => [1.05, 1.46, -2.15] },
+  { f: 1448, cInf: 18.5, focus: () => [POS.mbahBehindCounter[0], 1.15, POS.mbahBehindCounter[2]] },
+  { f: 1606, cInf: 16.5, focus: (f) => [0.0, 1.3, bagasMarchZ(f)] },
+  { f: 1720, cInf: 20.0, focus: () => [-0.05, 1.48, -1.55] },
+  { f: 1814, cInf: 20.0, focus: () => [POS.mbahBehindCounter[0], 1.56, POS.mbahBehindCounter[2]] },
+  { f: 1921, cInf: 14.0, focus: () => [-0.25, 1.45, -3.6] },
 ];

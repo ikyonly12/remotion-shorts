@@ -252,25 +252,25 @@ export function createJavaneseWarungSaung(opts: JavaneseWarungSaungOpts): {
   snackMound.scale.set(1.6, 0.55, 0.85);
   snackMound.position.set(-0.85, 1.18, 0.65);
 
-  // 2 Classic Cylindrical Kerupuk Glass Jars with Red Lids
+  // 2 Classic Cylindrical Kerupuk Glass Jars with Red Lids (grouped on right side of counter so Mbah Karto stays 100% unobstructed!)
   const lidMat = makePBRMat({ key: `jws_ld_${key}`, color: "#c23b2e", roughness: 0.48 });
-  for (const jx of [0.18, 0.62]) {
-    const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.34, 12), glassMat);
-    jar.position.set(jx, 1.25, 0.65);
-    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.125, 0.045, 12), lidMat);
-    lid.position.set(jx, 1.44, 0.65);
+  for (const jx of [0.58, 0.94]) {
+    const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.32, 12), glassMat);
+    jar.position.set(jx, 1.24, 0.65);
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.042, 12), lidMat);
+    lid.position.set(jx, 1.42, 0.65);
     group.add(jar, lid);
   }
   group.add(counter, displayCase, snackMound);
 
-  // Iconic Hanging Coffee Sachet Strips (`rentengan kopi sachet`) dangling under front beam!
+  // Iconic Hanging Coffee Sachet Strips (`rentengan kopi sachet`) dangling cleanly under eaves on left/right wings
   const sachetCols = ["#c94332", "#2d6b4e", "#d6a432", "#3b598a", "#9e4832"];
   for (let s = 0; s < 5; s++) {
-    const sx = -1.35 + s * 0.42;
+    const sx = -1.55 + s * 0.34;
     const sMat = makePBRMat({ key: `jws_sc_${key}_${s}`, color: sachetCols[s], roughness: 0.42, metalness: 0.15 });
-    for (let k = 0; k < 4; k++) {
-      const pkt = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, 0.02), sMat);
-      pkt.position.set(sx, 2.42 - k * 0.155, 1.24);
+    for (let k = 0; k < 3; k++) {
+      const pkt = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.135, 0.02), sMat);
+      pkt.position.set(sx, 2.02 - k * 0.145, 1.24);
       group.add(pkt);
     }
   }
@@ -300,7 +300,7 @@ export function createJavaneseWarungSaung(opts: JavaneseWarungSaungOpts): {
     new THREE.PlaneGeometry(2.55, 0.64),
     new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.9 }),
   );
-  sign.position.set(0, 2.52, 1.37);
+  sign.position.set(0, 2.34, 1.44);
   sign.layers.set(NOINK);
   group.add(sign);
 
