@@ -39,3 +39,13 @@ All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-rend
 
 ## [2026-12-03 03:09] Autonomous CC0 Asset Acquisition (`wooden_bucket_01 wooden_stool_01 wooden_`)
 - Auto-downloaded & registered into library: PolyHaven Model `wooden_bucket_01`, PolyHaven Model `wooden_lantern_01`, PolyHaven Model `wooden_stool_01`
+
+## [2026-12-03 04:40] Auto-Learn from Episode `kentongan-salah-kode-ronda`
+- Evaluated `kentongan-salah-kode-ronda`: Composite **80.1/100** (vs Champion `warung-toa-ayam-subuh` `80.5/100` -> BELOW CHAMPION)
+- Metrics: size=29.93MB (3.24Mbps), LRA=5.7, dark=2.5%, DoF=1.12, camFams=10, archDiv=0.86
+- Boosted lesson `L008_AUDIO_SPECTRUM_AND_DOF_PRECISION` -> w=0.9 (recurrence x4)
+- Playbook `creative_world_cutaway` uses=2, win_rate -> 0.871
+- Playbook `golden_hour_long_shadows` uses=1, win_rate -> 0.853
+- Playbook `dutch_action_snap_punch` uses=1, win_rate -> 0.811
+- Playbook `macro_prop_insert_closeup` uses=1, win_rate -> 0.832
+- Weaknesses detected: DoF bokeh separation still mild (native med=1.12 > 0.75)

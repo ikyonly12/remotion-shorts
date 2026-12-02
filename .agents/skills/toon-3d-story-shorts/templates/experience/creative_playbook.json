@@ -7,9 +7,9 @@
       "description": "Unexpected 3-5s visual cutaway diving inside a hidden space (underwater drain, inside an engine/clock, inside a steaming wok, aerial map diagram) that explains the secret twist visually like Mancing di Got's underwater fish sequence.",
       "category": "surprise_broll",
       "priority": 1.0,
-      "uses": 1,
-      "win_rate": 0.965,
-      "last_used_episode": "warung-toa-ayam-subuh"
+      "uses": 2,
+      "win_rate": 0.871,
+      "last_used_episode": "kentongan-salah-kode-ronda"
     },
     {
       "id": "foreground_vehicle_or_fence_frame",
@@ -27,9 +27,9 @@
       "description": "Sun at 14-20 deg elevation casting long dramatic architectural, pole-cable, and 2D character shadows across textured concrete alleys with drifting golden dust motes.",
       "category": "lighting_atmosphere",
       "priority": 0.95,
-      "uses": 0,
-      "win_rate": 0.94,
-      "last_used_episode": null
+      "uses": 1,
+      "win_rate": 0.853,
+      "last_used_episode": "kentongan-salah-kode-ronda"
     },
     {
       "id": "ambient_animal_cameo",
@@ -47,9 +47,9 @@
       "description": "Cant camera 5-9 deg during sneaky/action beats combined with 25-35 deg body lean, asymmetric brow/tongue expressions, and bounce-squash reactions on punchlines.",
       "category": "camera_acting",
       "priority": 0.9,
-      "uses": 0,
-      "win_rate": 0.88,
-      "last_used_episode": null
+      "uses": 1,
+      "win_rate": 0.811,
+      "last_used_episode": "kentongan-salah-kode-ronda"
     },
     {
       "id": "whip_pan_reaction_cut",
@@ -67,9 +67,9 @@
       "description": "Short 1.8-2.5s tight macro shot on a tactile storytelling object (Rp 50.000 bill exchange, bubbling soup pot, padlock, spinning wheel, glowing fuse box, handwritten cardboard sign) with rich PBR texture & strong background bokeh.",
       "category": "camera_insert",
       "priority": 0.91,
-      "uses": 0,
-      "win_rate": 0.91,
-      "last_used_episode": null
+      "uses": 1,
+      "win_rate": 0.832,
+      "last_used_episode": "kentongan-salah-kode-ronda"
     },
     {
       "id": "silhouette_or_reflection_reveal",

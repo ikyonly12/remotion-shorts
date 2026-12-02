@@ -15,6 +15,11 @@
       "episode": "warung-toa-ayam-subuh",
       "archetype": "kampung_jawa_tradisional",
       "time_of_day": "morning_mist"
+    },
+    {
+      "episode": "kentongan-salah-kode-ronda",
+      "archetype": "desa_lereng_gunung",
+      "time_of_day": "dusk_twilight"
     }
   ],
   "available_village_archetypes": [
@@ -27,7 +32,8 @@
   "used_time_moods": [
     "night_rain",
     "night_clear",
-    "morning_mist"
+    "morning_mist",
+    "dusk_twilight"
   ],
   "preferred_next_time_moods": [
     "golden_afternoon",
@@ -45,7 +51,8 @@
   "used_story_hooks": [
     "tetangga_bilang_bentar_doang",
     "pak_darman_nyiram_aspal_jam_2_pagi",
-    "warung-toa-ayam-subuh"
+    "warung-toa-ayam-subuh",
+    "kentongan-salah-kode-ronda"
   ],
   "used_voice_casts": {
     "kampung-nyiram-aspal-subuh": {

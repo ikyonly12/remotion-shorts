@@ -98,12 +98,13 @@
       "id": "L008_AUDIO_SPECTRUM_AND_DOF_PRECISION",
       "category": "audio_visual",
       "severity": "medium",
-      "weight": 0.85,
-      "recurrence": 3,
+      "weight": 0.9,
+      "recurrence": 4,
       "origin_episodes": [
         "kampung-bentar-doang",
         "kampung-nyiram-aspal-subuh",
-        "warung-toa-ayam-subuh"
+        "warung-toa-ayam-subuh",
+        "kentongan-salah-kode-ronda"
       ],
       "enforced_by_gate": "short_qa.py",
       "rule": "Maintain broadcast audio clarity (LUFS -14.2..-14.6, LRA 3.5-5.0, low<250Hz <= 22%, SNR >= 14.5 dB), shadow crush dark<28 <= 8%, and stronger optical bokeh separation (dof_bg_subj <= 0.72 native median by increasing foreground/background depth spread & cInf 14-18 on MCU)."
@@ -217,6 +218,18 @@
       ],
       "enforced_by_gate": "SKILL.md:Stage6.5",
       "rule": "NEVER declare an episode complete based solely on numeric short_qa metrics or static contact sheets! After cloud render completes, ALWAYS open the actual stitched MP4 with multimodal video+audio inspection (read_file on MP4) across all 7 dimensions (urban zoning, 3D collisions, signage variety, 2D-3D physics/sockets, state continuity, audio realism/Voice DSP, transitions/subtitles) and ingest any flaws via learn_from_episode.py --mode feedback."
+    },
+    {
+      "id": "L018_DIALOGUE_SIGHTLINE_FOLIAGE_AND_HAND_SOCKET_HEIGHT",
+      "category": "cinematography",
+      "severity": "medium",
+      "weight": 0.85,
+      "recurrence": 1,
+      "origin_episodes": [
+        "kentongan-salah-kode-ronda"
+      ],
+      "enforced_by_gate": "cast.ts:attachPropToActorSocket + cloud still QA",
+      "rule": "Match attachPropToActorSocket({ handY }) to the actor's active arm height (~0.78m when walking/carrying down, ~1.08-1.14m when raising/pointing) or rest props grounded on floor/curb when hands go akimbo. Keep foreground tropical fronds >= 0.9m clear of two-shot dialogue torsos, use xfade: 0 when cutting from an actor shot to an actor-free macro insert inside the same room, and keep handheld striker mallets >= 0.34m from cylinder centers so swings never clip wood."
     }
   ]
 }
