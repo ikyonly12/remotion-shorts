@@ -707,3 +707,59 @@ def kettle_steam(dur, r):
     whistle = np.sin(phase(2150.0 + 95.0 * smooth_noise(n, r, 1.8))) * 0.14 * env
     y = (hiss + whistle) * env
     return fades(y, 0.06, 0.14)
+
+
+def kentongan_hit(r, f_helmholtz=395.0, hard=1.0):
+    """Physical modal Helmholtz hollow-bamboo kentongan strike (cavity resonance + slit overtones + wooden mallet slap + village echo)."""
+    dur = 0.48
+    n = ns(dur)
+    t = np.arange(n) / SR
+    # 1. Fundamental Helmholtz bamboo cavity mode (360-440Hz, decays organically in ~0.11s)
+    f0 = f_helmholtz * (1.0 + 0.045 * np.exp(-t / 0.009))
+    m1 = np.sin(phase(f0)) * np.exp(-t / 0.105) * 0.95
+    # 2. Hollow wooden wall inharmonic overtones (slit-drum acoustic spectrum: ~2.76x, 5.18x)
+    m2 = np.sin(TAU * (f_helmholtz * 2.76) * t + r.uniform(0, TAU)) * np.exp(-t / 0.042) * 0.46
+    m3 = np.sin(TAU * (f_helmholtz * 5.18) * t + r.uniform(0, TAU)) * np.exp(-t / 0.016) * 0.22
+    # 3. Crisp hardwood mallet impact transient
+    slap = bp(r.standard_normal(n), 1100, 4600, 2) * np.exp(-t / 0.005) * 0.72 * hard
+    y = (m1 + m2 + m3 + slap) * (0.85 + 0.15 * hard)
+    # 4. Subtle mountain-village dusk air slapback echo (125ms)
+    d1 = int(0.125 * SR)
+    if d1 < n:
+        y[d1:] += bp(y[:-d1], 280, 1900, 1) * 0.19
+    return fades(np.tanh(y * 1.15), 0.001, 0.04)
+
+
+def kentongan_pattern(r, pattern="titir", dur=2.2, f_helmholtz=395.0):
+    """Plays authentic traditional Javanese kentongan signal codes: 'titir', 'maling_2', 'dara_muluk', 'sambang', 'single'."""
+    if pattern == "titir":
+        # Urgent rapid non-stop fire/disaster alarm (0.145s interval!)
+        times = list(np.arange(0.02, max(0.3, dur - 0.15), 0.148))
+        vels = [0.85 + 0.15 * (i % 2) for i in range(len(times))]
+    elif pattern == "maling_2":
+        # Traditional 2-knock repeating theft signal: tok-tok ... tok-tok
+        times, vels = [], []
+        t0 = 0.02
+        while t0 < dur - 0.35:
+            times += [t0, t0 + 0.22]
+            vels += [0.95, 1.0]
+            t0 += 0.85
+    elif pattern == "dara_muluk":
+        # Traditional slowing-accelerating mourning code
+        times = [0.02, 0.42, 0.72, 0.94, 1.12, 1.38]
+        times = [tm for tm in times if tm < dur - 0.1]
+        vels = [0.95, 0.88, 0.78, 0.72, 0.68, 0.82][: len(times)]
+    elif pattern == "sambang":
+        # Calm slow all-clear patrol knock
+        times = list(np.arange(0.05, max(0.3, dur - 0.2), 0.72))
+        vels = [0.75] * len(times)
+    else:
+        times, vels = [0.02], [0.72]
+
+    out = np.zeros(ns(max(dur, (times[-1] if times else 0.0) + 0.55)))
+    for tm, vel in zip(times, vels):
+        f_jit = f_helmholtz * r.uniform(0.985, 1.015)
+        h = kentongan_hit(r, f_helmholtz=f_jit, hard=vel) * vel
+        k = ns(tm)
+        out[k: k + len(h)] += h[: max(0, len(out) - k)]
+    return fades(out, 0.002, 0.08)

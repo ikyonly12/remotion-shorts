@@ -33,6 +33,22 @@
       "creator": "NASA",
       "source_url": "https://commons.wikimedia.org/wiki/File:Listening_to_Raindrops_(1035382_-_heavy_loop).mp3",
       "added_at": "2026-12-03"
+    },
+    "dull_thud": {
+      "file": "public/sfx/village/dull_thud.ogg",
+      "category": "village",
+      "license": "Public-Domain",
+      "creator": "gregoryweir",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Dull_thud.ogg",
+      "added_at": "2026-12-03"
+    },
+    "footstep_gravel": {
+      "file": "public/sfx/village/footstep_gravel.mp3",
+      "category": "village",
+      "license": "CC-BY-4.0",
+      "creator": "Gravity Sound",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Footstep_on_Gravel_(Gravity_Sound).mp3",
+      "added_at": "2026-12-03"
     }
   }
 }

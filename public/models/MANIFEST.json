@@ -491,6 +491,30 @@
       "license": "CC0",
       "res": "1k",
       "bytes": 3266715
+    },
+    "wooden_bucket_01": {
+      "key": "wooden_bucket_01",
+      "path": "models/polyhaven/wooden_bucket_01/wooden_bucket_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 2331642
+    },
+    "wooden_lantern_01": {
+      "key": "wooden_lantern_01",
+      "path": "models/polyhaven/wooden_lantern_01/wooden_lantern_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 3768780
+    },
+    "wooden_stool_01": {
+      "key": "wooden_stool_01",
+      "path": "models/polyhaven/wooden_stool_01/wooden_stool_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 961720
     }
   },
   "pbr": [

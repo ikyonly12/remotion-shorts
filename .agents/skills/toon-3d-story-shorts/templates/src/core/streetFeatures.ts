@@ -6,7 +6,7 @@ import { NOINK } from "./ink";
 import { canvasToPBRMaps, makePBRMat } from "./pbr";
 import { planksHD, rep, roof } from "./paint";
 import { boxGeo, V } from "./props";
-import { signBoardTex } from "./textures";
+import { SignStyle, signBoardTex } from "./textures";
 
 export interface SpeedBumpCurveOpts {
   key: string;
@@ -252,11 +252,15 @@ export interface RondaGuardPostOpts {
   woodCol?: string;
   roofCol?: string;
   accentCol?: string;
+  /** Signboard visual style (`plang_rt_rw` default for official Pos Ronda notice boards). */
+  signStyle?: SignStyle;
+  /** Mount the simple built-in static kentongan (default true; set false when attaching `createKentonganAcousticRig`). */
+  withBuiltInKentongan?: boolean;
 }
 
 /**
- * Detailed PBR Indonesian Village Guard Post (`Pos Kamling / Pos Ronda`) with raised timber deck,
- * bamboo bench, hanging wooden kentongan slit-drum, weathered notice board & warm hanging lantern.
+ * Detailed PBR Indonesian Village Guard Post (`Pos Kamling / Pos Ronda`, v3.2 Zero-Floating Edition) with raised timber deck,
+ * bamboo bench, optional hanging wooden kentongan slit-drum, weathered notice board & corded enamel hanging lantern.
  */
 export function createRondaGuardPost(opts: RondaGuardPostOpts): {
   group: THREE.Group;
@@ -270,6 +274,8 @@ export function createRondaGuardPost(opts: RondaGuardPostOpts): {
     woodCol = "#6d4c32",
     roofCol = "#a85f42",
     accentCol = "#2e5446",
+    signStyle = "plang_rt_rw",
+    withBuiltInKentongan = true,
   } = opts;
 
   const group = new THREE.Group();
@@ -324,25 +330,31 @@ export function createRondaGuardPost(opts: RondaGuardPostOpts): {
   const beamBack = new THREE.Mesh(boxGeo(V(-1.32, 2.42, -0.96), V(1.32, 2.58, -0.82), 0, true), woodMat);
   group.add(beamFront, beamBack);
 
-  // Tiled hip roof
-  const roofCone = new THREE.Mesh(new THREE.ConeGeometry(2.22, 0.96, 4), roofMat);
-  roofCone.rotation.y = Math.PI / 4;
-  roofCone.scale.set(1.08, 1, 0.9);
-  roofCone.position.set(0, 3.02, 0);
+  // Baked 45° tiled hip roof (accurate AABB footprint 3.15m × 2.55m — prevents Box3 bloat & neighbor overlap!)
+  const hipGeo = new THREE.ConeGeometry(1, 0.92, 4);
+  hipGeo.rotateY(Math.PI / 4);
+  const roofCone = new THREE.Mesh(hipGeo, roofMat);
+  roofCone.scale.set(3.15 / Math.SQRT2, 1, 2.55 / Math.SQRT2);
+  roofCone.position.set(0, 2.98, 0);
   roofCone.castShadow = true;
   group.add(roofCone);
 
-  // Hanging wooden kentongan slit-drum + beater on right front corner
-  const kentoMat = makePBRMat({ key: `rgp_kt_${key}`, color: "#9c7244", roughness: 0.76 });
-  const kento = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.56, 10), kentoMat);
-  kento.position.set(0.95, 1.98, 0.88);
-  kento.castShadow = true;
-  const slit = new THREE.Mesh(
-    new THREE.BoxGeometry(0.03, 0.34, 0.04),
-    makePBRMat({ key: `rgp_sl_${key}`, color: "#231a12", roughness: 0.92 }),
-  );
-  slit.position.set(0.95, 1.98, 0.96);
-  group.add(kento, slit);
+  // Optional static hanging wooden kentongan slit-drum + braided rope (set `withBuiltInKentongan: false` to use animated rig!)
+  if (withBuiltInKentongan) {
+    const kentoMat = makePBRMat({ key: `rgp_kt_${key}`, color: "#9c7244", roughness: 0.76 });
+    const ropeMat = makePBRMat({ key: `rgp_rp_${key}`, color: "#735d3f", roughness: 0.92 });
+    const kRope = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.28, 6), ropeMat);
+    kRope.position.set(0.95, 2.34, 0.88);
+    const kento = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.56, 10), kentoMat);
+    kento.position.set(0.95, 1.98, 0.88);
+    kento.castShadow = true;
+    const slit = new THREE.Mesh(
+      new THREE.BoxGeometry(0.03, 0.34, 0.04),
+      makePBRMat({ key: `rgp_sl_${key}`, color: "#231a12", roughness: 0.92 }),
+    );
+    slit.position.set(0.95, 1.98, 0.96);
+    group.add(kRope, kento, slit);
+  }
 
   // Weathered matte RT signboard hung cleanly under front eaves
   const signTex = signBoardTex(`rgp_sign_${key}`, [title, subtitle], {
@@ -355,6 +367,7 @@ export function createRondaGuardPost(opts: RondaGuardPostOpts): {
     accentCol: "#f2ead8",
     fontSize: 44,
     weathered: true,
+    style: signStyle,
   });
   const signMat = new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.9, metalness: 0.0 });
   const signMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.52), signMat);
@@ -362,19 +375,27 @@ export function createRondaGuardPost(opts: RondaGuardPostOpts): {
   signMesh.layers.set(NOINK);
   group.add(signMesh);
 
-  // Warm hanging bulb + PointLight illuminating guard post at night
+  // Corded enamel hanging lantern anchored solidly from roof ceiling tie beam (ZERO floating bulb!)
+  const cordMat = makePBRMat({ key: `rgp_cd_${key}`, color: "#232528", roughness: 0.72, metalness: 0.35 });
+  const shadeMat = makePBRMat({ key: `rgp_sh_${key}`, color: "#2f4e42", roughness: 0.48, metalness: 0.32 });
+  const tieBeam = new THREE.Mesh(boxGeo(V(-1.18, 2.46, -0.04), V(1.18, 2.54, 0.06), 0, true), woodMat);
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.28, 6), cordMat);
+  cord.position.set(0, 2.35, 0.01);
+  const shade = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.08, 12, 1, true), shadeMat);
+  shade.position.set(0, 2.22, 0.01);
   const bulbMat = new THREE.MeshBasicMaterial({ color: "#ffe29a" });
-  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), bulbMat);
-  bulb.position.set(0, 2.18, 0.05);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.056, 10, 8), bulbMat);
+  bulb.position.set(0, 2.17, 0.01);
   bulb.layers.set(NOINK);
   const pl = new THREE.PointLight("#ffd085", 5.4, 13.0, 1.32);
-  pl.position.set(0, 2.05, 0.1);
-  group.add(bulb, pl);
+  pl.position.set(0, 2.05, 0.06);
+  group.add(tieBeam, cord, shade, bulb, pl);
 
   const setLampOn = (on: boolean) => {
     bulbMat.color.set(on ? "#ffe29a" : "#706d65");
     pl.intensity = on ? 5.4 : 0;
   };
 
+  group.userData.collider = { role: "building", kind: "pos_ronda" };
   return { group, setLampOn };
 }

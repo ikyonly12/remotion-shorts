@@ -91,6 +91,13 @@ def synth_sfx_event(ev: dict) -> np.ndarray:
         return G.alarm_ring(r, dur=max(0.5, dur))
     if kind == "kettle":
         return G.kettle_steam(max(0.6, dur), r)
+    if kind == "kentongan":
+        return G.kentongan_pattern(
+            r,
+            pattern=str(ev.get("pattern", "titir")),
+            dur=max(0.45, dur),
+            f_helmholtz=float(ev.get("freq", 395.0)),
+        )
     if kind == "crickets":
         return G.crickets(dur, r, voices=int(ev.get("voices", 4)))
     if kind == "birds":

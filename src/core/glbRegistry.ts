@@ -1,6 +1,6 @@
 // AUTO-GENERATED & MAINTAINED BY `scripts/fetch_cc0_assets.py --register-ts` (v3.1.0).
 // Unified CC0 Blender-Grade GLTF/GLB & Decal Asset Registry + Auto-Grounded Placement Engine.
-// Total Registered Poly Haven Models: 63 | AmbientCG Decals: 6.
+// Total Registered Poly Haven Models: 66 | AmbientCG Decals: 6.
 import * as THREE from "three";
 import { loadGLB } from "./assets";
 import { NOINK } from "./ink";
@@ -69,7 +69,10 @@ export const CC0_MODELS = {
   utility_box_01: "models/polyhaven/utility_box_01/utility_box_01_1k.gltf",
   vintage_electric_kettle: "models/polyhaven/vintage_electric_kettle/vintage_electric_kettle_1k.gltf",
   water_manhole_cover: "models/polyhaven/water_manhole_cover/water_manhole_cover_1k.gltf",
+  wooden_bucket_01: "models/polyhaven/wooden_bucket_01/wooden_bucket_01_1k.gltf",
   wooden_cutting_board: "models/polyhaven/wooden_cutting_board/wooden_cutting_board_1k.gltf",
+  wooden_lantern_01: "models/polyhaven/wooden_lantern_01/wooden_lantern_01_1k.gltf",
+  wooden_stool_01: "models/polyhaven/wooden_stool_01/wooden_stool_01_1k.gltf",
   // Kenney CC0 lightweight far-background foliage & props
   kenney_tree_detailed: "bridge/kenney/tree_detailed.glb",
   kenney_tree_oak: "bridge/kenney/tree_oak.glb",
@@ -192,7 +195,6 @@ export function placeCC0Model(template: THREE.Object3D | undefined, opts: PlaceC
         if (!tint && !hasTransmission) return mat;
         const cm = mat.clone() as THREE.MeshPhysicalMaterial;
         if (hasTransmission) {
-          // Without a dedicated transmission render pass, WebGL renders transmissive glass opaque black (e.g. alarm_clock_01)!
           cm.transmission = 0;
           cm.transparent = true;
           cm.opacity = 0.24;

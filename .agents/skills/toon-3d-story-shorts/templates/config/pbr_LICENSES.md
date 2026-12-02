@@ -103,3 +103,6 @@ All 1K PBR texture maps (`diff`, `nor_gl`, `rough`) and 1K `.hdr` environment ma
 - `models/polyhaven/CoffeeTable_01` — Poly Haven CC0 3D Model (`https://polyhaven.com/a/CoffeeTable_01`)
 - `models/polyhaven/coffee_table_round_01` — Poly Haven CC0 3D Model (`https://polyhaven.com/a/coffee_table_round_01`)
 - `models/polyhaven/gothic_coffee_table` — Poly Haven CC0 3D Model (`https://polyhaven.com/a/gothic_coffee_table`)
+- `models/polyhaven/wooden_bucket_01` — Poly Haven CC0 3D Model (`https://polyhaven.com/a/wooden_bucket_01`)
+- `models/polyhaven/wooden_lantern_01` — Poly Haven CC0 3D Model (`https://polyhaven.com/a/wooden_lantern_01`)
+- `models/polyhaven/wooden_stool_01` — Poly Haven CC0 3D Model (`https://polyhaven.com/a/wooden_stool_01`)

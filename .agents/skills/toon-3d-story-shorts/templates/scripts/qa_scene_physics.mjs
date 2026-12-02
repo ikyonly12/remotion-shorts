@@ -235,6 +235,44 @@ const bedAudit = auditThreeScenePhysics(bedRoom);
 assert.equal(bedAudit.violations.length, 0, `Expected 0 violations in bedroom room shell, got:\n${bedAudit.violations.join("\n")}`);
 assert.ok(bedAudit.colliderCount >= 1, "Expected real bed collider inside bedroom roomType");
 
+// Test 5: `desa_lereng_gunung` street + `createRondaGuardPost` on reserved hero lot + `createKentonganAcousticRig` + `createNasiGorengCartRig` + `createHelmholtzCutawayRig`!
+const sfMod = loadTsModule("src/core/streetFeatures.ts");
+const kentoMod = loadTsModule("src/core/kentonganProps.ts");
+const lerengScene = new THREE.Group();
+const lerengSt = arch.createVillageStreet({
+  key: "qa_lereng",
+  archetype: "desa_lereng_gunung",
+  assets: dummyAssets,
+  alleyWidthM: 4.0,
+  withDrainGutter: true,
+  reserveHeroLot: { side: "right", z: -4.2, width: 6.2 },
+});
+const ronda = sfMod.createRondaGuardPost({
+  key: "qa_ronda",
+  assets: dummyAssets,
+  signStyle: "plang_rt_rw",
+  withBuiltInKentongan: false,
+});
+ronda.group.position.set(4.75, 0, -4.2);
+ronda.group.rotation.y = -Math.PI / 2;
+const kRig = kentoMod.createKentonganAcousticRig({ key: "qa_kt" });
+kRig.group.position.set(0.82, 1.56, 0.92);
+kRig.group.userData.mountedOn = "pos_ronda_beam";
+ronda.group.add(kRig.group);
+const ngCart = kentoMod.createNasiGorengCartRig({ key: "qa_ng", assets: dummyAssets, signStyle: "spanduk_warung" });
+ngCart.group.position.set(-1.22, 0, -7.2);
+ngCart.group.rotation.y = Math.PI * 0.35;
+lerengScene.add(lerengSt.group, ronda.group, ngCart.group);
+const lerengAudit = auditThreeScenePhysics(lerengScene, { roadCorridor: lerengSt.zoning.roadCorridor });
+assert.equal(lerengAudit.violations.length, 0, `Expected 0 real-3D violations on desa_lereng_gunung Pos Ronda scene, got:\n${lerengAudit.violations.join("\n")}`);
+
+const cutRoom = dressing.createPBRRoomShell({ key: "qa_cut", assets: dummyAssets, roomType: "empty_shell", clockTime: "18:15", zOffset: 78 });
+const helmRig = kentoMod.createHelmholtzCutawayRig({ key: "qa_hc" });
+helmRig.group.position.set(0, 0, 81.4);
+cutRoom.add(helmRig.group);
+const cutAudit = auditThreeScenePhysics(cutRoom);
+assert.equal(cutAudit.violations.length, 0, `Expected 0 violations in Helmholtz cutaway room shell, got:\n${cutAudit.violations.join("\n")}`);
+
 console.log(
-  `[SCENE PHYSICS QA PASS] Real Three.js Box3 checks verified: roadside zoning (${goodAudit.colliderCount} colliders, 0 violations), negative [ROAD_RIGHT_OF_WAY_3D], [REAL_3D_COLLISION], [FLOATING_PROP_3D] & bedroom shell OK.`,
+  `[SCENE PHYSICS QA PASS] Real Three.js Box3 checks verified: roadside zoning (${goodAudit.colliderCount} colliders, 0 violations), desa_lereng_gunung Pos Ronda (${lerengAudit.colliderCount} colliders, 0 violations), Helmholtz cutaway (${cutAudit.colliderCount} colliders, 0 violations), negative [ROAD_RIGHT_OF_WAY_3D], [REAL_3D_COLLISION], [FLOATING_PROP_3D] & bedroom shell OK.`,
 );

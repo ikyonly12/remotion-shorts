@@ -1,0 +1,45 @@
+{
+  "duration": 74.2,
+  "music": {
+    "genre": "village_folk_comedy",
+    "bpm": 112,
+    "seed": 404,
+    "target_lufs": -24.5,
+    "duck_db": -5.5,
+    "sections": [
+      { "start": 0.0, "end": 9.6, "energy": "hook" },
+      { "start": 9.6, "end": 18.1, "energy": "groove" },
+      { "start": 18.1, "end": 29.8, "energy": "peak" },
+      { "start": 29.8, "end": 38.5, "energy": "tense" },
+      { "start": 38.5, "end": 49.7, "energy": "drop" },
+      { "start": 49.7, "end": 60.0, "energy": "groove" },
+      { "start": 60.0, "end": 69.3, "energy": "tense" },
+      { "start": 69.3, "end": 74.2, "energy": "payoff" }
+    ]
+  },
+  "sfx": [
+    { "t": 0.60, "kind": "kentongan", "pattern": "sambang", "dur": 1.6, "freq": 392, "gain_db": -13.5, "pan": 0.15, "intent": "stylized_sfx", "seed": 41 },
+    { "t": 6.40, "kind": "kentongan", "pattern": "titir", "dur": 1.1, "freq": 405, "gain_db": -14.5, "pan": -0.15, "intent": "stylized_sfx", "seed": 42 },
+    { "t": 9.65, "kind": "crickets", "dur": 10.5, "voices": 4, "gain_db": -24.0, "pan": -0.25, "intent": "stylized_sfx", "seed": 43 },
+    { "t": 13.80, "kind": "kettle", "dur": 2.4, "gain_db": -21.0, "pan": -0.35, "intent": "stylized_sfx", "seed": 44 },
+    { "t": 18.15, "kind": "kentongan", "pattern": "titir", "dur": 3.85, "freq": 398, "gain_db": -10.5, "pan": 0.12, "intent": "stylized_sfx", "seed": 45 },
+    { "t": 22.10, "kind": "pop", "freq": 640, "gain_db": -15.5, "pan": -0.2, "intent": "cartoon_accent", "seed": 46 },
+    { "t": 25.85, "file": "public/sfx/village/footstep_gravel.mp3", "gain_db": -14.5, "pan": -0.25, "intent": "real_world" },
+    { "t": 26.55, "file": "public/sfx/village/footstep_gravel.mp3", "gain_db": -14.0, "pan": 0.18, "intent": "real_world" },
+    { "t": 27.25, "file": "public/sfx/village/footstep_gravel.mp3", "gain_db": -13.5, "pan": -0.12, "intent": "real_world" },
+    { "t": 27.95, "file": "public/sfx/village/footstep_gravel.mp3", "gain_db": -13.0, "pan": 0.22, "intent": "real_world" },
+    { "t": 29.75, "file": "public/sfx/village/dull_thud.ogg", "gain_db": -13.5, "pan": 0.0, "intent": "real_world" },
+    { "t": 38.45, "kind": "whoosh", "dur": 0.28, "gain_db": -16.0, "pan": 0.0, "intent": "cartoon_accent", "seed": 47 },
+    { "t": 41.60, "kind": "kentongan", "pattern": "single", "dur": 0.7, "freq": 380, "gain_db": -12.0, "pan": 0.0, "intent": "stylized_sfx", "seed": 48 },
+    { "t": 45.40, "kind": "kentongan", "pattern": "single", "dur": 0.7, "freq": 372, "gain_db": -12.5, "pan": 0.0, "intent": "stylized_sfx", "seed": 49 },
+    { "t": 52.10, "kind": "kentongan", "pattern": "maling_2", "dur": 1.4, "freq": 395, "gain_db": -11.5, "pan": -0.2, "intent": "stylized_sfx", "seed": 50 },
+    { "t": 54.45, "kind": "kentongan", "pattern": "dara_muluk", "dur": 1.5, "freq": 385, "gain_db": -11.5, "pan": 0.0, "intent": "stylized_sfx", "seed": 51 },
+    { "t": 56.50, "kind": "kentongan", "pattern": "titir", "dur": 2.4, "freq": 405, "gain_db": -11.0, "pan": 0.2, "intent": "stylized_sfx", "seed": 52 },
+    { "t": 60.05, "kind": "whoosh", "dur": 0.26, "gain_db": -16.5, "pan": 0.0, "intent": "cartoon_accent", "seed": 53 },
+    { "t": 62.10, "kind": "kentongan", "pattern": "single", "dur": 0.6, "freq": 410, "gain_db": -17.5, "pan": 0.1, "intent": "stylized_sfx", "seed": 54 },
+    { "t": 65.10, "kind": "pop", "freq": 560, "gain_db": -16.0, "pan": -0.15, "intent": "cartoon_accent", "seed": 55 },
+    { "t": 69.40, "kind": "sparkle", "gain_db": -14.5, "pan": 0.0, "intent": "cartoon_accent", "seed": 56 },
+    { "t": 72.10, "file": "public/sfx/village/footstep_gravel.mp3", "gain_db": -15.0, "pan": 0.1, "intent": "real_world" }
+  ],
+  "ambience": []
+}

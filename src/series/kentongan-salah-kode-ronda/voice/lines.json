@@ -1,0 +1,130 @@
+{
+  "lang": "id",
+  "default_voice": "id_male",
+  "story_style": "village_gossip",
+  "lines": [
+    {
+      "text": "Sebelum ada grup WA RT, kampung di Jawa sudah punya notifikasi darurat cuma dari sepotong bambu!",
+      "mood": "hook",
+      "voice": "id_male",
+      "speaker": "narator",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.16
+    },
+    {
+      "text": "Tapi awas, kalau kamu salah mukul iramanya sekali saja, satu kampung langsung geger total!",
+      "mood": "intense",
+      "voice": "id_male",
+      "speaker": "narator",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.18
+    },
+    {
+      "text": "Suatu senja di desa lereng gunung, Doni si anak baru kelaparan berat nungguin gerobak nasi goreng.",
+      "mood": "narrate",
+      "voice": "id_male",
+      "speaker": "narator",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.12
+    },
+    {
+      "text": "Wah Mas Joko jauh banget, aku panggil pakai bambu pos ronda ini aja deh!",
+      "mood": "amused",
+      "voice": "id_pemuda_enerjik",
+      "speaker": "doni",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.12
+    },
+    {
+      "text": "Tanpa tahu aturannya, Doni malah mukul kentongan sekuat tenaga cepat tanpa henti!",
+      "mood": "intense",
+      "voice": "id_male",
+      "speaker": "narator",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.18
+    },
+    {
+      "text": "Waduh suara titir, kebakaran di mana nih, cepet bawa ember sama senter!",
+      "mood": "shock",
+      "voice": "id_ibu_gosip",
+      "speaker": "bu_lasmi",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.12
+    },
+    {
+      "text": "Dalam tiga puluh detik, warga langsung lari menuju pos ronda sambil bawa ember air!",
+      "mood": "intense",
+      "voice": "id_male",
+      "speaker": "narator",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.16
+    },
+    {
+      "text": "Lho Le mana apinya, kok kamu malah santai nunjuk gerobak nasi goreng?!",
+      "mood": "angry",
+      "voice": "id_sesepuh_jawa",
+      "weight": "elder_gravel",
+      "speaker": "mbah_rt",
+      "voice_settings": {"speed": 1.12},
+      "pause": 0.12
+    },
+    {
+      "text": "Loh Mbah, bukannya ini cuma bel panggil kampung biasa ya?",
+      "mood": "shock",
+      "voice": "id_pemuda_enerjik",
+      "speaker": "doni",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.16
+    },
+    {
+      "text": "Ternyata kentongan bambu bukan sekadar kayu bunyi, rongga dalamnya bekerja seperti tabung resonator Helmholtz!",
+      "mood": "wonder",
+      "voice": "id_male",
+      "speaker": "narator",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.14
+    },
+    {
+      "text": "Celah vertikalnya memperkuat gelombang frekuensi rendah, jadi bunyinya tembus kabut dan pepohonan jauh lebih kuat daripada teriakan!",
+      "mood": "narrate",
+      "voice": "id_male",
+      "speaker": "narator",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.14
+    },
+    {
+      "text": "Dan pukulannya ada sandinya Le, dua ketuk berarti maling, dara muluk berita duka, kalau cepat terus itu kode titir tanda kebakaran!",
+      "mood": "elder_chill",
+      "voice": "id_sesepuh_jawa",
+      "weight": "elder_gravel",
+      "speaker": "mbah_rt",
+      "voice_settings": {"speed": 1.14},
+      "pause": 0.18
+    },
+    {
+      "text": "Besok senjanya, Doni cuma berani ngetuk pelan sekali sambil bisik-bisik biar nggak bikin panik.",
+      "mood": "amused",
+      "voice": "id_male",
+      "speaker": "narator",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.14
+    },
+    {
+      "text": "Siap Mas Doni, nasi gorengnya bentar lagi, ini saya juga ikut bawa ember air buat jaga-jaga!",
+      "mood": "amused",
+      "voice": "id_warga_heboh",
+      "voice_fx": "muffled_next_room",
+      "speaker": "mas_joko",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.16
+    },
+    {
+      "text": "Sejak itu, setiap Doni mendekat ke pos ronda, satu kampung otomatis langsung siapin ember!",
+      "mood": "punchline",
+      "voice": "id_male",
+      "speaker": "narator",
+      "voice_settings": {"speed": 1.2},
+      "pause": 0.24
+    }
+  ]
+}
