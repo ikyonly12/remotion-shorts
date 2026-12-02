@@ -49,32 +49,32 @@ export const POS = {
   doniIdle: [2.85, 0, -3.55] as V3,
   doniStrike: [3.26, 0, -3.38] as V3,
   doniConfront: [2.95, 0, -3.48] as V3,
-  mbahConfront: [1.75, 0, -2.98] as V3,
+  mbahConfront: [1.68, 0, -2.95] as V3,
   buLasmiDoor: [-1.72, 0, -1.65] as V3,
-  buLasmiArrive: [0.95, 0, -2.35] as V3,
-  buLasmiFinale: [0.65, 0, -2.15] as V3,
+  buLasmiArrive: [0.72, 0, -2.35] as V3,
+  buLasmiFinale: [0.32, 0, -2.05] as V3,
   gerobakFar: [-1.22, 0, -14.2] as V3,
   gerobakNear: [-1.22, 0, -7.2] as V3,
   masJokoFar: [-1.22, 0, -14.85] as V3,
-  masJokoNear: [-1.22, 0, -7.85] as V3,
+  masJokoNear: [-1.34, 0, -7.85] as V3,
   fgStool: [1.85, 0.45, -1.35] as V3,
   // Location B — Indoor Helmholtz Resonator Cutaway Workshop (`zOffset = 78`, enclosed `x=-3.1..2.8, z=78.3..86.5`)
   cutawayCenter: [0.0, 1.15, 81.4] as V3,
   cutawayMaling: [-0.92, 2.08, 81.27] as V3,
   cutawayDara: [0.0, 2.08, 81.27] as V3,
   cutawayTitir: [0.92, 2.08, 81.27] as V3,
-  mbahCutaway: [-0.82, 0, 82.05] as V3,
+  mbahCutaway: [-0.95, 0, 82.22] as V3,
 };
 
 // Deterministic locomotion helpers (tied to real ground translation -> zero walk-in-place!)
 export const buLasmiSprintPos = (f: number): [number, number] => {
   const u = glide(clamp01((f - 773) / 118));
-  return [lerp(-1.45, 0.95, u), lerp(3.4, -2.35, u)];
+  return [lerp(-0.85, 0.72, u), lerp(2.2, -2.35, u)];
 };
 
 export const mbahSprintPos = (f: number): [number, number] => {
   const u = glide(clamp01((f - 778) / 114));
-  return [lerp(1.45, 1.75, u), lerp(2.8, -2.98, u)];
+  return [lerp(0.95, 1.68, u), lerp(1.9, -2.95, u)];
 };
 
 export const gerobakZAt = (f: number): number => {
@@ -206,20 +206,20 @@ export const cameraForShot = (shotId: number, f: number): Cam => {
       });
       break;
     case 7:
-      // S7: Dynamic corridor tracking shot behind sprinting villagers (`bodyBack()`) carrying buckets & lantern toward Pos Ronda!
+      // S7: Dynamic center-street corridor tracking shot keeping BOTH sprinting villagers (`bodyBack()`) cleanly inside 9:16 frame!
       {
-        const [bx, bz] = buLasmiSprintPos(f);
+        const [bx] = buLasmiSprintPos(f);
         cam = driftCam(
           fullCam(
             corridorPerspectiveShot({
-              target: [0.8, 1.05, Math.min(bz - 1.2, -1.5)],
-              posOffset: [-0.95, 0.28, 4.9 - u * 1.45],
-              lookOffset: [0.35, 0.12, -2.4],
-              fov: 52,
+              target: [0.45, 1.15, -2.8],
+              posOffset: [-0.35, 0.42, 8.25 - u * 1.35],
+              lookOffset: [0.0, 0.0, 0.0],
+              fov: 54,
             }),
           ),
           u,
-          { push: 0.55, side: (bx + 0.2) * 0.12, fovDelta: -2.0 },
+          { push: 0.45, side: bx * 0.08, fovDelta: -2.0 },
         );
       }
       break;
@@ -237,20 +237,20 @@ export const cameraForShot = (shotId: number, f: number): Cam => {
       });
       break;
     case 9:
-      // S9: Over-the-shoulder reveal from Mbah RT looking past Doni pointing toward Mas Joko's far fried-rice cart!
+      // S9: Clean angled reveal behind/beside Doni pointing straight down the village street toward Mas Joko's glowing fried-rice cart!
       cam = driftCam(
         fullCam(
           overShoulderShot({
-            anchor: [1.75, 0, -2.55],
-            subject: [1.95, 0.2, -5.2],
-            shoulderSide: -1,
-            distBack: 1.55,
-            height: 1.52,
-            fov: 46,
+            anchor: [3.25, 0, -2.15],
+            subject: [-0.35, 0.25, -10.8],
+            shoulderSide: 1,
+            distBack: 1.35,
+            height: 1.54,
+            fov: 52,
           }),
         ),
         u,
-        { push: 0.35, fovDelta: -2.5 },
+        { push: 0.42, fovDelta: -2.5 },
       );
       break;
     case 10:
@@ -258,7 +258,7 @@ export const cameraForShot = (shotId: number, f: number): Cam => {
       cam = twoShotDialogue({
         leftChar: POS.mbahConfront,
         rightChar: POS.doniConfront,
-        fov: 44,
+        fov: 46,
         minDist: 3.45,
         heightOffset: 1.25,
         t,
@@ -304,12 +304,12 @@ export const cameraForShot = (shotId: number, f: number): Cam => {
     case 14:
       // S14: Mbah RT standing inside studio explaining Code 1 (`2 KETUK = MALING`) beside glowing Helmholtz resonator
       cam = foregroundFrameShot({
-        foregroundProp: [-0.25, 0.55, 83.45],
-        subject: [-0.32, 0.22, 81.55],
-        sideShift: 0.25,
+        foregroundProp: [-0.35, 0.55, 83.45],
+        subject: [-0.46, 0.22, 81.55],
+        sideShift: 0.18,
         height: 1.46,
-        distPastFg: 1.75,
-        fov: 46,
+        distPastFg: 1.95,
+        fov: 48,
         progress: u,
         t,
       });
@@ -329,14 +329,14 @@ export const cameraForShot = (shotId: number, f: number): Cam => {
       );
       break;
     case 16:
-      // S16: Urgent Dutch Action close-up as `TITIR CEPAT • KEBAKARAN!` plaque flashes bright orange-gold!
+      // S16: Urgent Dutch Action close-up centering the ENTIRE `TITIR CEPAT • KEBAKARAN!` tin plaque + pulsing orange resonator!
       cam = dutchActionShot({
-        subject: [0.35, 0.65, 81.35],
-        offset: [0.22, 0.72, 2.85],
-        rollDeg: -5.5,
-        fov: 48,
+        subject: [0.56, 0.86, 81.32],
+        offset: [0.10, 0.78, 3.25],
+        rollDeg: -3.4,
+        fov: 50,
         progress: u,
-        push: 0.34,
+        push: 0.24,
         t,
       });
       break;
@@ -358,11 +358,11 @@ export const cameraForShot = (shotId: number, f: number): Cam => {
       );
       break;
     case 18:
-      // S18: Mas Joko replying from his glowing fried-rice cart (`muffled_next_room` DSP) hoisting a wooden bucket!
+      // S18: Mas Joko replying cleanly from the open wok side of his fried-rice cart (`muffled_next_room` DSP) hoisting a wooden bucket!
       cam = speakerCloseShot({
-        speakerBase: [POS.masJokoNear[0] + 0.18, 0, POS.masJokoNear[2] + 0.72],
+        speakerBase: [POS.masJokoNear[0] - 0.06, 0, POS.masJokoNear[2] + 0.58],
         headHeight: 1.44,
-        sideOffset: 0.92,
+        sideOffset: 0.72,
         dist: 2.75,
         fov: 42,
         progress: u,

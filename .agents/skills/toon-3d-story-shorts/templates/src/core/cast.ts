@@ -145,9 +145,9 @@ export function getActorSocketWorldPos(
   actorPos: [number, number, number],
   socket: ActorSocketKind,
   cam: THREE.Camera,
-  opts: { scale?: number; mirror?: boolean; forwardOffset?: number } = {},
+  opts: { scale?: number; mirror?: boolean; forwardOffset?: number; handY?: number; handX?: number } = {},
 ): [number, number, number] {
-  const { scale = 1, mirror = false, forwardOffset = 0.08 } = opts;
+  const { scale = 1, mirror = false, forwardOffset = 0.08, handY, handX } = opts;
   const camRight = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0).normalize();
   const camFwd = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
   camFwd.y = 0;
@@ -158,8 +158,8 @@ export function getActorSocketWorldPos(
   let dx = 0;
   let dy = 1.2;
   let df = -forwardOffset;
-  if (socket === "rightHand") { dx = 0.34 * sgn * scale; dy = 1.18 * scale; }
-  else if (socket === "leftHand") { dx = -0.34 * sgn * scale; dy = 1.18 * scale; }
+  if (socket === "rightHand") { dx = (handX ?? 0.34) * sgn * scale; dy = (handY ?? 1.14) * scale; }
+  else if (socket === "leftHand") { dx = -(handX ?? 0.34) * sgn * scale; dy = (handY ?? 1.14) * scale; }
   else if (socket === "mouth") { dx = 0.14 * sgn * scale; dy = 1.38 * scale; df = -(forwardOffset + 0.06); }
   else if (socket === "headTop") { dx = 0; dy = 1.66 * scale; df = 0; }
 
@@ -179,7 +179,7 @@ export function attachPropToActorSocket(
   actorPos: [number, number, number],
   socket: ActorSocketKind,
   cam: THREE.Camera,
-  opts: { scale?: number; mirror?: boolean; forwardOffset?: number; aimTarget?: [number, number, number]; rotOffsetY?: number } = {},
+  opts: { scale?: number; mirror?: boolean; forwardOffset?: number; handY?: number; handX?: number; aimTarget?: [number, number, number]; rotOffsetY?: number } = {},
 ): [number, number, number] {
   const p = getActorSocketWorldPos(actorPos, socket, cam, opts);
   propObj.position.set(p[0], p[1], p[2]);

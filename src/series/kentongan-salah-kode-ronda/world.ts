@@ -658,22 +658,25 @@ export function createKentonganWorld(): StoryWorld {
     } else {
       // ---- LOCATION A CAST STAGING BY BEAT ----
       if (shotId <= 4) {
-        // Beats 1–4: Doni hungry in front of Pos Ronda; Mas Joko far down street tending wok!
-        const dBeat = poseAtBeat(
-          t,
-          shotId === 4 ? SHOTS[3].a / FPS : SHOTS[2].a / FPS,
-          shotId === 4
-            ? [
-                { afterSec: 0.0, pose: "peek_lean", expr: "neutral" },
-                { afterSec: 1.75, pose: "point", expr: "grin" },
-              ]
-            : [
-                { afterSec: 0.0, pose: "idle", expr: "pained" },
-                { afterSec: 2.0, pose: "peek_lean", expr: "neutral" },
-                { afterSec: 4.0, pose: "head_scratch", expr: "nervous" },
-              ],
-          "idle",
-        );
+        // Beats 1–4: Doni neutral in Hook (Beats 1-2), hungry in Setup (Beat 3), plotting in Dialogue (Beat 4)!
+        const dBeat =
+          shotId <= 2
+            ? { pose: "idle" as ArmPose, expr: "neutral" as Expr }
+            : poseAtBeat(
+                t,
+                shotId === 4 ? SHOTS[3].a / FPS : SHOTS[2].a / FPS,
+                shotId === 4
+                  ? [
+                      { afterSec: 0.0, pose: "peek_lean", expr: "neutral" },
+                      { afterSec: 1.75, pose: "point", expr: "grin" },
+                    ]
+                  : [
+                      { afterSec: 0.0, pose: "idle", expr: "pained" },
+                      { afterSec: 2.0, pose: "peek_lean", expr: "neutral" },
+                      { afterSec: 4.0, pose: "head_scratch", expr: "nervous" },
+                    ],
+                "idle",
+              );
         actList.push(
           buildActor(`doni_s${shotId}_${dBeat.pose}`, DONI, POS.doniIdle, lAngMir, {
             expr: dBeat.expr ?? "neutral",
@@ -753,10 +756,10 @@ export function createKentonganWorld(): StoryWorld {
           forwardOffset: 0.14,
         });
       } else if (shotId === 7) {
-        // Beat 7: Bu Lasmi & Mbah RT sprint down the street AWAY from camera using `bodyBack()` + attached 3D bucket & lantern!
+        // Beat 7: Bu Lasmi & Mbah RT sprint down the street AWAY from camera using `bodyBack()` + lowered-hand 3D bucket & lantern!
         const uRun = clamp01((f - 773) / 118);
-        const lMove = locomotionPhase([-1.45, 3.4], [0.95, -2.35], uRun, 1.05);
-        const mMove = locomotionPhase([1.45, 2.8], [1.75, -2.98], uRun, 1.15);
+        const lMove = locomotionPhase([-0.85, 2.2], [0.72, -2.35], uRun, 1.05);
+        const mMove = locomotionPhase([0.95, 1.9], [1.68, -2.95], uRun, 1.15);
         const [bx, bz] = buLasmiSprintPos(f);
         const [mx, mz] = mbahSprintPos(f);
 
@@ -773,7 +776,7 @@ export function createKentonganWorld(): StoryWorld {
           buildActor(`mbah_run_${Math.round(mMove.phase * 8)}`, MBAH_RT, [mx, 0, mz], lAng, {
             back: true,
             backMode: "walk",
-            backArm: "arms_up",
+            backArm: "point",
             phase: mMove.phase,
             br: brMbah,
             tilt: 5,
@@ -790,11 +793,11 @@ export function createKentonganWorld(): StoryWorld {
           }),
         );
         heldBucketLasmi.visible = true;
-        attachPropToActorSocket(heldBucketLasmi, [bx, 0, bz], "rightHand", cam, { forwardOffset: 0.12 });
+        attachPropToActorSocket(heldBucketLasmi, [bx, 0, bz], "rightHand", cam, { forwardOffset: 0.12, handY: 0.78, handX: 0.36 });
         heldLanternMbah.visible = true;
-        attachPropToActorSocket(heldLanternMbah, [mx, 0, mz], "leftHand", cam, { forwardOffset: 0.12 });
+        attachPropToActorSocket(heldLanternMbah, [mx, 0, mz], "leftHand", cam, { forwardOffset: 0.12, handY: 0.82, handX: 0.36 });
       } else if (shotId >= 8 && shotId <= 10) {
-        // Beats 8–10: Mbah RT confronts Doni; Bu Lasmi watches holding bucket; Mas Joko pushes cart closer!
+        // Beats 8–10: Mbah RT sets his lantern on the curb & confronts Doni; Doni points straight at Mas Joko's cart!
         const mBeat = poseAtBeat(
           t,
           SHOTS[7].a / FPS,
@@ -849,19 +852,19 @@ export function createKentonganWorld(): StoryWorld {
             }),
           );
         }
-        if (shotId === 8) {
-          heldLanternMbah.visible = true;
-          attachPropToActorSocket(heldLanternMbah, POS.mbahConfront, "leftHand", cam, { forwardOffset: 0.12 });
-        }
+        // Mbah RT's lantern rests grounded on the curb beside him during confrontation (ZERO floating!)
+        heldLanternMbah.visible = true;
+        heldLanternMbah.position.set(1.22, 0.17, -2.75);
+        heldLanternMbah.rotation.set(0, 0.35, 0);
       } else if (shotId === 17) {
-        // Beat 17: Next dusk — Doni gingerly tiptoe-taps kentongan ONCE while whispering!
+        // Beat 17: Next dusk — Doni gingerly tiptoe-taps kentongan ONCE with clear reaching arm!
         const dBeat = poseAtBeat(
           t,
           SHOTS[16].a / FPS,
           [
             { afterSec: 0.0, pose: "peek_lean", expr: "nervous" },
-            { afterSec: 2.0, pose: "gossip_whisper", expr: "nervous" },
-            { afterSec: 3.8, pose: "peek_lean", expr: "smile" },
+            { afterSec: 1.8, pose: "point", expr: "nervous" },
+            { afterSec: 3.6, pose: "peek_lean", expr: "smile" },
           ],
           "peek_lean",
         );
@@ -891,7 +894,7 @@ export function createKentonganWorld(): StoryWorld {
           });
         }
       } else if (shotId === 18) {
-        // Beat 18: Mas Joko answers from glowing fried-rice cart hoisting a 3D wooden water bucket!
+        // Beat 18: Mas Joko answers cleanly from wok side of glowing fried-rice cart hoisting a 3D wooden water bucket!
         const jBeat = poseAtBeat(
           t,
           SHOTS[17].a / FPS,
@@ -901,7 +904,7 @@ export function createKentonganWorld(): StoryWorld {
           ],
           "laugh_bounce",
         );
-        const jPos: [number, number, number] = [POS.masJokoNear[0] + 0.18, 0, POS.masJokoNear[2] + 0.72];
+        const jPos: [number, number, number] = [POS.masJokoNear[0] - 0.06, 0, POS.masJokoNear[2] + 0.58];
         actList.push(
           buildActor(`joko_s18_${jBeat.pose}`, MAS_JOKO, jPos, lAng, {
             expr: jBeat.expr ?? "grin",
@@ -914,9 +917,9 @@ export function createKentonganWorld(): StoryWorld {
           }),
         );
         heldBucketJoko.visible = true;
-        attachPropToActorSocket(heldBucketJoko, jPos, "rightHand", cam, { forwardOffset: 0.16 });
+        attachPropToActorSocket(heldBucketJoko, jPos, "rightHand", cam, { forwardOffset: 0.18, handY: 1.08, handX: 0.36 });
       } else {
-        // Beat 19: Comic Finale — Doni facepalms by Pos Ronda while Mbah RT, Bu Lasmi & Mas Joko ALL hold wooden buckets!
+        // Beat 19: Comic Finale — Doni facepalms by Pos Ronda while Mbah RT, Bu Lasmi & Mas Joko ALL raise wooden buckets!
         const dFin = poseAtBeat(
           t,
           SHOTS[18].a / FPS,
@@ -930,12 +933,12 @@ export function createKentonganWorld(): StoryWorld {
           t,
           SHOTS[18].a / FPS,
           [
-            { afterSec: 0.0, pose: "akimbo", expr: "smug" },
+            { afterSec: 0.0, pose: "point", expr: "smug" },
             { afterSec: 2.0, pose: "laugh_bounce", expr: "grin" },
           ],
-          "akimbo",
+          "point",
         );
-        const jPos: [number, number, number] = [POS.masJokoNear[0] + 0.18, 0, POS.masJokoNear[2] + 0.72];
+        const jPos: [number, number, number] = [POS.masJokoNear[0] - 0.06, 0, POS.masJokoNear[2] + 0.58];
         actList.push(
           buildActor(`doni_fin_${dFin.pose}`, DONI, POS.doniIdle, lAngMir, {
             expr: dFin.expr ?? "nervous",
@@ -972,11 +975,11 @@ export function createKentonganWorld(): StoryWorld {
           }),
         );
         heldBucketLasmi.visible = true;
-        attachPropToActorSocket(heldBucketLasmi, POS.buLasmiFinale, "rightHand", cam, { forwardOffset: 0.14 });
+        attachPropToActorSocket(heldBucketLasmi, POS.buLasmiFinale, "rightHand", cam, { forwardOffset: 0.14, handY: 1.08, handX: 0.36 });
         heldBucketMbah.visible = true;
-        attachPropToActorSocket(heldBucketMbah, POS.mbahConfront, "rightHand", cam, { forwardOffset: 0.14 });
+        attachPropToActorSocket(heldBucketMbah, POS.mbahConfront, "rightHand", cam, { forwardOffset: 0.14, handY: 1.08, handX: 0.36 });
         heldBucketJoko.visible = true;
-        attachPropToActorSocket(heldBucketJoko, jPos, "rightHand", cam, { forwardOffset: 0.16 });
+        attachPropToActorSocket(heldBucketJoko, jPos, "rightHand", cam, { forwardOffset: 0.16, handY: 1.08, handX: 0.36 });
       }
     }
 

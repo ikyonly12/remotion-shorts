@@ -91,7 +91,7 @@ export function createKentonganAcousticRig(opts: KentonganRigOpts): {
       depthWrite: false,
       side: THREE.DoubleSide,
     });
-    const m = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.009, 8, 24), mat);
+    const m = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.0055, 8, 28), mat);
     m.layers.set(NOINK);
     m.position.set(0, kCenterY, 0.12);
     m.visible = false;
@@ -123,9 +123,9 @@ export function createKentonganAcousticRig(opts: KentonganRigOpts): {
       r.mesh.visible = active;
       if (!active) return;
       const u = (wavePhase * 0.55 + idx / rings.length) % 1;
-      r.mesh.position.z = 0.12 + u * 0.95;
-      r.mesh.scale.setScalar(0.75 + u * 2.4);
-      r.mat.opacity = Math.sin(u * Math.PI) * 0.38 * Math.min(1, hit);
+      r.mesh.position.z = 0.12 + u * 0.68;
+      r.mesh.scale.setScalar(0.7 + u * 1.85);
+      r.mat.opacity = Math.sin(u * Math.PI) * 0.28 * Math.min(1, hit);
     });
   };
 
@@ -198,18 +198,18 @@ export function createHelmholtzCutawayRig(opts: { key: string }): {
     cavityWaves.push({ mesh: ring, mat });
   }
 
-  // Radiating low-frequency propagation arcs projecting outward (+Z) from the cutaway slit
+  // Sleek radiating low-frequency propagation arcs projecting outward (+Z) from cutaway slit without blocking adjacent presenter!
   const outerArcs: Array<{ mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial }> = [];
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 3; i++) {
     const mat = new THREE.MeshBasicMaterial({
       color: "#ffd97d",
       transparent: true,
-      opacity: 0.4,
+      opacity: 0.24,
       depthWrite: false,
       side: THREE.DoubleSide,
     });
-    const arc = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.012, 8, 28), mat);
-    arc.position.set(0, 1.15, 0.32);
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.0065, 8, 32), mat);
+    arc.position.set(0, 1.15, 0.24);
     arc.layers.set(NOINK);
     group.add(arc);
     outerArcs.push({ mesh: arc, mat });
@@ -256,10 +256,10 @@ export function createHelmholtzCutawayRig(opts: { key: string }): {
 
     outerArcs.forEach((oa, idx) => {
       const u = (t * speed * 0.45 + idx / outerArcs.length) % 1;
-      oa.mesh.position.z = 0.28 + u * 1.15;
-      oa.mesh.scale.setScalar(0.65 + u * 1.75);
+      oa.mesh.position.z = 0.22 + u * 0.56;
+      oa.mesh.scale.setScalar(0.62 + u * 1.18);
       oa.mat.color.set(isUrgent ? "#ff9566" : "#ffd97d");
-      oa.mat.opacity = Math.sin(u * Math.PI) * 0.38;
+      oa.mat.opacity = Math.sin(u * Math.PI) * 0.24;
     });
 
     for (const pl of plaques) {
@@ -374,12 +374,12 @@ export function createNasiGorengCartRig(opts: NasiGorengCartOpts): {
   const burnerGlow = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.03, 12), new THREE.MeshBasicMaterial({ color: "#55a8ff" }));
   burnerGlow.position.set(-0.34, 1.135, 0.04);
   burnerGlow.layers.set(NOINK);
-  // Condiment display cabinet (`etalase telur & bumbu`)
-  const caseBox = new THREE.Mesh(boxGeo(V(0.08, 1.12, -0.34), V(0.62, 1.66, 0.36), 0, true), glassMat);
+  // Compact condiment display cabinet (`etalase telur & bumbu`) tucked cleanly to right corner so vendor face is NEVER occluded!
+  const caseBox = new THREE.Mesh(boxGeo(V(0.30, 1.12, -0.34), V(0.66, 1.48, 0.26), 0, true), glassMat);
   caseBox.layers.set(NOINK);
-  const riceMound = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), makePBRMat({ key: `ng_rc_${key}`, color: "#d49a52", roughness: 0.85 }));
-  riceMound.scale.set(1.2, 0.55, 1.0);
-  riceMound.position.set(0.35, 1.18, 0.0);
+  const riceMound = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), makePBRMat({ key: `ng_rc_${key}`, color: "#d49a52", roughness: 0.85 }));
+  riceMound.scale.set(1.15, 0.52, 0.95);
+  riceMound.position.set(0.48, 1.17, -0.02);
   group.add(wok, burnerGlow, caseBox, riceMound);
 
   // Authentic Vibrant `spanduk_warung` Cloth Banner wrapped across top front fascia!
