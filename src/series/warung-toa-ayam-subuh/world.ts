@@ -31,6 +31,8 @@ import { createPBRRoomKit } from "../../core/dressing";
 import { createOrganicBushCluster, createOrganicTreeCluster, createTropicalFrondCluster } from "../../core/foliage";
 import { CC0ModelKey, pickCC0Models, placeCC0Model } from "../../core/glbRegistry";
 import { createHorizonEnvironment } from "../../core/horizon";
+import { NOINK } from "../../core/ink";
+import { ctex } from "../../core/paint";
 import { StoryWorld } from "../../core/ShortComposition";
 import {
   ArmPose,
@@ -397,12 +399,69 @@ export function createWarungToaWorld(): StoryWorld {
     createPBRDecal(cachedDecals.leaking017b, { pos: [2.75, 1.35, 81.9], rot: [0, -Math.PI / 2, 0], width: 1.15, height: 1.05, opacity: 0.45 }),
   );
 
-  // Animated Rattling Twin-Bell Alarm Clock (`alarm_clock_01`) rotated dial-forward toward camera on top of `coffeetable_01`!
+  // Animated Rattling Twin-Bell Alarm Clock (`alarm_clock_01`) with crisp readable 05:30 vintage cream dial!
   const alarmPivot = new THREE.Group();
   alarmPivot.position.set(...POS.alarmClock);
   if (assets.glbs.alarm_clock_01) {
-    alarmPivot.add(placeCC0Model(assets.glbs.alarm_clock_01, { pos: [0, 0, 0], targetHeight: 0.24, rotY: Math.PI - 0.32 }));
+    alarmPivot.add(placeCC0Model(assets.glbs.alarm_clock_01, { pos: [0, 0, 0], targetHeight: 0.24, rotY: -0.32 }));
   }
+  const dialTex = ctex("wta_alarm_dial", 256, 256, (ctx) => {
+    ctx.fillStyle = "#f2ead6";
+    ctx.beginPath();
+    ctx.arc(128, 128, 122, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#2b2a28";
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+      ctx.strokeStyle = "#22201d";
+      ctx.lineWidth = i % 3 === 0 ? 7 : 3;
+      ctx.beginPath();
+      ctx.moveTo(128 + Math.cos(a) * 90, 128 + Math.sin(a) * 90);
+      ctx.lineTo(128 + Math.cos(a) * 108, 128 + Math.sin(a) * 108);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#1c1a18";
+    ctx.font = "bold 32px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("12", 128, 56);
+    ctx.fillText("3", 200, 128);
+    ctx.fillText("6", 128, 200);
+    ctx.fillText("9", 56, 128);
+    // Hands showing 05:30 subuh!
+    ctx.strokeStyle = "#1c1a18";
+    ctx.lineCap = "round";
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(128, 128);
+    ctx.lineTo(128 + Math.cos((5.5 / 12) * Math.PI * 2 - Math.PI / 2) * 62, 128 + Math.sin((5.5 / 12) * Math.PI * 2 - Math.PI / 2) * 62);
+    ctx.stroke();
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(128, 128);
+    ctx.lineTo(128, 206);
+    ctx.stroke();
+    ctx.strokeStyle = "#c4382b";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(128, 128);
+    ctx.lineTo(186, 84);
+    ctx.stroke();
+    ctx.fillStyle = "#c4382b";
+    ctx.beginPath();
+    ctx.arc(128, 128, 9, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  const dialDisc = new THREE.Mesh(
+    new THREE.CircleGeometry(0.072, 28),
+    new THREE.MeshBasicMaterial({ map: dialTex }),
+  );
+  dialDisc.position.set(-0.022, 0.098, 0.068);
+  dialDisc.rotation.y = -0.32;
+  dialDisc.layers.set(NOINK);
+  alarmPivot.add(dialDisc);
   // Soft warm morning ceiling fill light inside bedroom so wood/wainscoting shadows stay rich without black crush
   const roomFill = new THREE.PointLight("#ffe8c4", 3.4, 12.0, 1.3);
   roomFill.position.set(0.2, 2.85, 81.8);

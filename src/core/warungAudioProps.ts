@@ -216,9 +216,10 @@ export function createJavaneseWarungSaung(opts: JavaneseWarungSaungOpts): {
   backWall.castShadow = backWall.receiveShadow = leftWall.castShadow = rightWall.castShadow = true;
   group.add(backWall, leftWall, rightWall);
 
-  // 6 Sturdy Teak Timber Columns + Crossbeams
+  // 5 Sturdy Teak Timber Columns (open center front serving span so warung owner is never occluded!) + Crossbeams
   for (const px of [-1.96, 0, 1.96]) {
     for (const pz of [-1.26, 1.26]) {
+      if (px === 0 && pz > 0) continue;
       const col = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.078, 2.48, 8), woodMat);
       col.position.set(px, 0.24 + 1.24, pz);
       col.castShadow = col.receiveShadow = true;
