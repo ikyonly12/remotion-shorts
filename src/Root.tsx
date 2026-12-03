@@ -12,8 +12,6 @@ import { WrappedAudioTwinGang, WRAPPED_TWIN_FRAMES } from "./series/wrapped-audi
 import { DangdutTigaKampung, DANGDUT_TIGA_KAMPUNG_FRAMES } from "./series/dangdut-tiga-kampung/DangdutTigaKampung";
 import { UjiEkspresi, UJI_EKSPRESI_FRAMES } from "./series/uji-ekspresi/UjiEkspresi"; // TEMPORARY L034 calibration — delete with the folder
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
-// TEMPORARY L034 verification composition — remove after cloud-stills QA.
-import { TestSideDetail, TEST_SIDE_DETAIL_FRAMES } from "./series/test-side-detail/TestSideDetail";
 
 export const RemotionRoot: React.FC = () => {
 	return (
@@ -122,15 +120,5 @@ export const RemotionRoot: React.FC = () => {
 				width={1080}
 				height={1920}
 			/>
-			{/* TEMPORARY L034 verification composition — remove after cloud-stills QA. */}
-			<Composition
-				id="TestSideDetail"
-				component={TestSideDetail}
-				durationInFrames={TEST_SIDE_DETAIL_FRAMES}
-				fps={30}
-				width={1080}
-				height={1920}
-			/>
-		</>
 	);
 };
