@@ -1,6 +1,6 @@
 // AUTO-GENERATED & MAINTAINED BY `scripts/fetch_cc0_assets.py --register-ts` (v3.1.0).
 // Unified CC0 Blender-Grade GLTF/GLB & Decal Asset Registry + Auto-Grounded Placement Engine.
-// Total Registered Poly Haven Models: 66 | AmbientCG Decals: 6.
+// Total Registered Poly Haven Models: 69 | AmbientCG Decals: 6.
 import * as THREE from "three";
 import { loadGLB } from "./assets";
 import { NOINK } from "./ink";
@@ -9,6 +9,7 @@ export const CC0_MODELS = {
   // Poly Haven CC0 Blender-scanned / sculpted 1K glTF props, structures, appliances & tropical foliage
   barrel_01: "models/polyhaven/Barrel_01/Barrel_01_1k.gltf",
   cashregister_01: "models/polyhaven/CashRegister_01/CashRegister_01_1k.gltf",
+  classicnightstand_01: "models/polyhaven/ClassicNightstand_01/ClassicNightstand_01_1k.gltf",
   coffeecart_01: "models/polyhaven/CoffeeCart_01/CoffeeCart_01_1k.gltf",
   coffeetable_01: "models/polyhaven/CoffeeTable_01/CoffeeTable_01_1k.gltf",
   drill_01: "models/polyhaven/Drill_01/Drill_01_1k.gltf",
@@ -28,6 +29,7 @@ export const CC0_MODELS = {
   bananas: "models/polyhaven/bananas/bananas_1k.gltf",
   boombox: "models/polyhaven/boombox/boombox_1k.gltf",
   boulder_01: "models/polyhaven/boulder_01/boulder_01_1k.gltf",
+  brass_diya_lantern: "models/polyhaven/brass_diya_lantern/brass_diya_lantern_1k.gltf",
   brass_pot_01: "models/polyhaven/brass_pot_01/brass_pot_01_1k.gltf",
   caged_hanging_light: "models/polyhaven/caged_hanging_light/caged_hanging_light_1k.gltf",
   calathea_orbifolia_01: "models/polyhaven/calathea_orbifolia_01/calathea_orbifolia_01_1k.gltf",
@@ -45,6 +47,7 @@ export const CC0_MODELS = {
   flood_lights: "models/polyhaven/flood_lights/flood_lights_1k.gltf",
   gothic_coffee_table: "models/polyhaven/gothic_coffee_table/gothic_coffee_table_1k.gltf",
   grass_bermuda_01: "models/polyhaven/grass_bermuda_01/grass_bermuda_01_1k.gltf",
+  industrial_caged_sconce: "models/polyhaven/industrial_caged_sconce/industrial_caged_sconce_1k.gltf",
   industrial_wall_sconce: "models/polyhaven/industrial_wall_sconce/industrial_wall_sconce_1k.gltf",
   large_iron_gate: "models/polyhaven/large_iron_gate/large_iron_gate_1k.gltf",
   metal_trash_can: "models/polyhaven/metal_trash_can/metal_trash_can_1k.gltf",

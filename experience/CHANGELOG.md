@@ -66,3 +66,6 @@ All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-rend
 
 ## [2026-12-03 14:30] Human Feedback Ingested (`wrapped-akun-patungan-rt05` / subtitles_framing)
 - [HIGH] In Subtitles.tsx & architecture.ts, preserve generous safe vertical clearance below 2-line subtitles before @watermark (and safe top/bottom options), and route cross-alley utility cables cleanly to building eaves at y>=4.5m so wires never end mid-air or graze head height. -> `L_FB_SUBTITLES_FRAMING_IN_SUBTITLES_TSX_ARCHI`
+
+## [2026-12-03 11:28] Autonomous CC0 Asset Acquisition (`hajatan dangdut speaker kambing senja ma`)
+- Auto-downloaded & registered into library: PolyHaven Model `ClassicNightstand_01`, PolyHaven Model `brass_diya_lantern`, PolyHaven Model `industrial_caged_sconce`
