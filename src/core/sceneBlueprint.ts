@@ -131,6 +131,8 @@ export interface StoryBeat {
   requiredCoreAssets?: BeatActionAssetReq[];
   /** Optional crossfade duration (frames); MUST be 0 on hard location changes to prevent 2D actor ghosting! */
   xfade?: number;
+  /** Rule B declared shot transition (L040): "dissolve" exempts a declared cross-location xfade from [TRANSITION_GHOSTING]. */
+  transition?: "dissolve" | "cut";
   /** Non-speaking visible actors checked against awkward half-face viewport edge cropping (`[EDGE_CROP_ACTOR]`). */
   passiveActors?: Array<{ id: string; pos: V3; headHeight?: number }>;
   /** Narrative character states in this beat (e.g. `{ mbah: "sleeping" }`) checked against premature background resets! */
@@ -697,9 +699,9 @@ export function validateStoryBreakdown(breakdown: StoryBreakdown): BreakdownAudi
     // Prevent stagnant duplicate camera angles within the same location across consecutive beats
     if (i > 0) {
       const prev = breakdown.beats[i - 1];
-      if (prev.locationId !== beat.locationId && (beat.xfade ?? 0) > 0) {
+      if (prev.locationId !== beat.locationId && (beat.xfade ?? 0) > 0 && beat.transition !== "dissolve") {
         violations.push(
-          `[TRANSITION_GHOSTING] Beat ${beat.id} crosses locations ('${prev.locationId}' -> '${beat.locationId}') with xfade=${beat.xfade} > 0 — use hard cut (xfade: 0) to prevent 2D ghosting`,
+          `[TRANSITION_GHOSTING] Beat ${beat.id} crosses locations ('${prev.locationId}' -> '${beat.locationId}') with UNDECLARED xfade=${beat.xfade} > 0 — declare transition: "dissolve" (Rule B, L040) or use a hard cut (xfade: 0)`,
         );
       }
       if (prev.locationId === beat.locationId) {

@@ -1,7 +1,7 @@
 # Cross-LLM Execution Playbook (`v3.3.0` — Model-Agnostic Operating Manual)
 
 > **Audience**: ANY AI coding agent or LLM (Claude, GPT, Gemini, Cursor, Codex, Windsurf) running in a fresh session or brand-new repository.
-> **Purpose**: Guarantee that you produce **1080×1920 30fps Blender-grade PBR + Editorial 2D story shorts** matching our calibrated v3.3 standards (2D-welded handheld props, visible golden sunlight/god-rays, varied Indonesian architecture & crowds, Camera Grammar v3.3, zero green-white signs, & 100% clean commercial release) WITHOUT repeating any historical failure classes (`experience/lessons.json` `L001–L032`).
+> **Purpose**: Guarantee that you produce **1080×1920 30fps Blender-grade PBR + Editorial 2D story shorts** matching our calibrated v3.3 standards (2D-welded handheld props, visible golden sunlight/god-rays, varied Indonesian architecture & crowds, Camera Grammar v3.3, zero green-white signs, & 100% clean commercial release) WITHOUT repeating any historical failure classes (`experience/lessons.json` `L001–L040`).
 
 ---
 
@@ -17,7 +17,7 @@ python scripts/fetch_cc0_sfx.py --list
 node scripts/test_subtitles.mjs && node scripts/qa_contract.mjs && node scripts/qa_scene_physics.mjs && node scripts/qa_breakdown.mjs
 ```
 
-> **Self-Contained Clean Experience Brain!** `bootstrap_workspace.py` installs a 100% sanitized commercial `experience/` directory (all calibrated `L001–L032` rules & `creative_playbook.json` pre-loaded, empty `episodes.jsonl` & clean `anti_repetition_ledger.json`, ZERO private creator video leaks!). Anti-repetition works purely from each workspace's own `experience/anti_repetition_ledger.json` even if older `src/series/*` folders are removed!
+> **Self-Contained Clean Experience Brain!** `bootstrap_workspace.py` installs a 100% sanitized commercial `experience/` directory (all calibrated `L001–L040` rules & `creative_playbook.json` pre-loaded, empty `episodes.jsonl` & clean `anti_repetition_ledger.json`, ZERO private creator video leaks!). Anti-repetition works purely from each workspace's own `experience/anti_repetition_ledger.json` even if older `src/series/*` folders are removed!
 
 ---
 
@@ -39,6 +39,7 @@ heroWarung.group.rotation.y = lot.rotY;
 ```
 
 > **Bare side walls (L033, mechanism L035):** houses are detailed ONLY on the front face (z≈0) — the side faces (x=±w/2) and back are bare plaster. When you block a shot that looks along the gang or from the side, aim at a DETAILED front facade; a bare side wall filling the frame is a defect, not a background. If a house side is unavoidably exposed (next to a hero lot, a gap, or a street end), dress that side with `sideDetail: "both"` on `createVillageStreet` (or `"left"`/`"right"`/`"both"` on a single `createModularBuilding`) — it adds a barred side window + roster vent + checker dado + plaster lis, default `"none"` so shipped episodes are untouched. Never skip wall dressing with a bare "afraid it will float" excuse — anchor decals to facades whose positions come from `street.zoning` (`wallFaceDist` / `heroLots`).
+> **God-rays must be world-anchored on moving cameras (L037):** `rig.sunRays` follows the camera look target every frame by default (`godRaysAnchor: "camera"`) — on parallax/crane/orbit/crash-zoom shots the beams slide through rooftops and tent, read as diagonal smears over poles and signs, and are frozen in time. On any moving-camera golden/day shot pass `godRaysAnchor: "world"` (+ `godRaysShimmer` ≤ 0.25 with `godRaysTime` = frame/30) in the `world.ts` lighting opts. Never sandwich a single golden shot between night shots — dusk→night must be monotonic. Volumetric light cones (`createVolumetricLightCone`, L038) are gradient + Fresnel feathered — never ship a flat-opacity light shell.
 
 ### B. Multi-Style Signage & Interior Art (ZERO Green-White Boards — `plang_rt_rw` & `classic_enamel` DELETED!)
 ```ts
@@ -183,13 +184,16 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 | 15 | Vehicle already parked at destination before its arrival shot | `[PROP_CONTINUITY]` in `sceneBlueprint.ts` (`propTimelines`) |
 | 16 | Speaking actor frozen in one pose (`hands_up_shock`) for > 2.4s | `[POSE_FREEZE]` → use `poseAtBeat()` |
 | 17 | Western espresso cart / highway crosswalk strips in rural kampung | `[V3.2_PROP_CULTURAL_FIT]` + `checkPropCulturalFit()` |
-| 18 | Crossfade (`xfade > 0`) ghosting across location cuts or skipping MP4 critique | `[TRANSITION_GHOSTING]`, `[EDGE_CROP_ACTOR]`, & **Mandatory Stage 6.5 Multimodal MP4 Critique**! |
+| 18 | Jump cut across a location/subject change (no dissolve declared) or skipping MP4 critique | `[TRANSITION_JUMP_CUT]` (`scripts/qa_transitions.mjs`, L040), `[EDGE_CROP_ACTOR]`, & **Mandatory Stage 6.5 Multimodal MP4 Critique**! A declared 12f dissolve double-exposing 2D actors mid-blend is intended, not `[TRANSITION_GHOSTING]` — that tag now fires ONLY on an UNDECLARED `xfade > 0` across locations. |
 | 19 | Mirrored sign text — `DoubleSide` sign seen from the back with no backface clone | Add a backface clone (same texture, rotated PI, ~0.012m behind); NEVER rotate the whole group to fix one sign! |
 | 20 | `followTrackShot` on a stationary actor (`+ k*u` drift on a fixed `*_BASE`) | `[L023]` → `qa_camera.mjs:G1` HARD-FAILS preflight! Track the actor's TRUE position! |
 | 21 | Single-frame stills sampling for time-varying cameras (follow-track, crash-zoom, push-in, drift) | `[L029]` → Sample >= 2 frames per shot (u≈0.15 and u≈0.85); single mid-shot frames hide end-of-shot defects! |
 | 22 | Camera framing a bare house side wall — a giant blank plaster plane filling the frame | `[L033]`/`[L035]` → Houses are detailed ONLY on the front (z≈0); sides/back are bare plaster. Aim at a detailed front facade; dress any unavoidably exposed side with `sideDetail: "both"` on `createVillageStreet` (barred side window + roster + dado + lis); never skip wall dressing with a bare "afraid it will float" excuse — anchor decals to zoning-known facades! |
 | 23 | Hero/listener face frozen on ONE `expr` for a whole shot (poses cycle, eyes/brows/mouth never change) | `[L034]` → Change `expr` at least once per beat/dialogue clause via `exprAtBeat()` / `speakingExpr()` (+ `mouthOverride` from `speechLipAt` while speaking); ALWAYS forward the resolved `expr` into `bodyFront`/`bodySide` and include it in the actor Pool `key`! |
 | 24 | Speaking character's mouth does not match dialogue (frozen expr mouth while the voice speaks) | `[L036]` → `world.ts` MUST wire lip-sync for EVERY on-screen speaker: `lipSyncAt(t, WORDS, speaker)` (one call gives cue + cache `key` + `mouth`), `mouthOverride: lip.mouth`, and the mouth in the actor Pool `key` — a mouth missing from the key never visibly moves. Narrator is voice-only (exempt). `speechLipAt` returns closed mouth (`"dash"`) while idle and skips `"—"` tokens. Timing source of truth is `words.json` generated against the FINAL `voice.wav`. Gate: `node scripts/qa_lipsync.mjs src/series/<slug>` (hard-FAILS unwired speakers; grandfathered pre-lip-sync episodes warn only). |
+| 25 | Horizon building overlapping the street corridor — a flat windowless grey wall behind the hero lot / along the gang | `[L039]` → `createHorizonEnvironment` MUST test the building footprint (`|x| - w/2 < corridorHalfW`, 5.2 urban / 11.5 rail, with z-overlap), never the centre: a 12 m-wide building centred outside the corridor still straddles it (ep07 b8: centre x=6.24, w=11.6, spanned x 0.44..12.04). Skip invaders, never reposition — the rest of the skyline stays byte-identical. |
+| 26 | God-ray beams slide with the camera / read as diagonal smears over poles and signs / pop back on mid-night-sequence | `[L037]` → On moving-camera golden/day shots pass `godRaysAnchor: "world"` (+ `godRaysShimmer` ≤ 0.25, `godRaysTime` = frame/30) in `world.ts` lighting opts — default `"camera"` anchor re-centers the beam field on the look target every frame. Never sandwich one golden shot between night shots. Gates: `qa_camera.mjs:G7+G8` warn. |
+| 27 | Volumetric light cone reads as a solid translucent tent (hard rim ring + hard outline) | `[L038]` → Never ship a flat-opacity light shell: `createVolumetricLightCone` is gradient-textured (0 at apex, peak below source, 0 at base rim) + Fresnel silhouette-feathered. Any future volumetric shell MUST feather its edges AND its silhouette. |
 
 ---
 
@@ -203,16 +207,19 @@ python -u scripts/check_and_render.py --slug <slug> --comp <CompId> --stage pref
 ```
 `--stage preflight` automatically enforces:
 1. `test_subtitles.mjs` (0 overflows)
-2. `qa_camera.mjs` (lens spread & anti-repetition + ep07 framing gates — **G1 follow-track phantom FAILS preflight**, G2–G6 warn and force a stills verification)
-3. `qa_contract.mjs` (all L1 + v3.2 engine invariants)
-4. `qa_scene_physics.mjs` (real Three.js `Box3` road ROW, collision, zero-floating & bedroom shell)
-5. `qa_breakdown.mjs` (`LocationBible × MoodRecipe`, horizon, ROW, continuity, edge-crop, transition ghosting)
-6. All v3.1 + v3.2 Anti-Laziness Hard Blockers (`check_v3_anti_laziness_gates`)
-7. `npx tsc --noEmit` & `npx eslint`
+2. `qa_camera.mjs` (lens spread & anti-repetition + ep07 framing gates — **G1 follow-track phantom FAILS preflight**, G2–G8 warn and force a stills verification)
+3. `qa_occlusion.mjs` (analytic raycast gate — **O2 character-visibility FAILS preflight** when a house wall or a crowd dancer blocks the centre sightline to the main/speaking character; O1 bare-side-wall and O2 edge/pole blocks warn and force a stills verification)
+4. `qa_contract.mjs` (all L1 + v3.2 engine invariants)
+5. `qa_scene_physics.mjs` (real Three.js `Box3` road ROW, collision, zero-floating & bedroom shell)
+6. `qa_breakdown.mjs` (`LocationBible × MoodRecipe`, horizon, ROW, continuity, edge-crop, transition ghosting)
+7. All v3.1 + v3.2 Anti-Laziness Hard Blockers (`check_v3_anti_laziness_gates`)
+8. `npx tsc --noEmit` & `npx eslint`
 
 > **Cloud stills sampling (L029):** sample >= 2 stills per shot (u≈0.15 and u≈0.85) for every time-varying camera (follow-track, crash-zoom, push-in, drift, handheld). A single mid-shot frame cannot catch defects that only exist at the ends of a shot. After ANY world/camera fix, re-verify EVERY shot whose camera can see the changed object (L030) — never just the shot the fix was for.
 >
-> **Stills background-wall audit (L033/L035):** when reviewing stills, audit the BACKGROUND, not just the subject. Houses are detailed ONLY on the front face — a camera looking along the gang or from the side frames a bare plaster side wall. Flag any single blank plaster plane covering >~25% of the frame and re-block the shot (aim at a detailed front facade) or dress the exposed side with `sideDetail: "both"` on `createVillageStreet` before the cloud render.
+> **Stills background-wall audit (L033/L035):** when reviewing stills, audit the BACKGROUND, not just the subject. Houses are detailed ONLY on the front face — a camera looking along the gang or from the side frames a bare plaster side wall. Flag any single blank plaster plane covering >~25% of the frame and re-block the shot (aim at a detailed front facade) or dress the exposed side with `sideDetail: "both"` on `createVillageStreet` before the cloud render. A flat grey/brown plane WIDER than the house behind it, with no windows, roofline or setback, is a horizon invader (L039), not a house wall: do not "fix" it by dressing the house — verify the horizon spawn instead.
+>
+> **Stills god-ray audit (L037/L038):** when reviewing stills, audit the LIGHT, not just the subject. Sample every god-ray shot at u≈0.15 AND u≈0.85: the beams must sit on the SAME rooftop/pole in both stills (a beam that moved relative to the world means the anchor is wrong — use `godRaysAnchor: "world"`), no beam may wash a sign unreadable, and no beam top may fade in empty sky with no sun at its origin. A volumetric cone must show no rim ring or hard outline against the sky.
 >
 > **Stills face audit (L034):** when reviewing stills, audit the FACE, not just the pose. Sample >= 2 stills per dialogue shot and confirm the hero's/listener's eyes, brows, and mouth visibly differ between beats — a character whose pose cycles while the face stays identical is the defect, even if every pose gate passes.
 >
@@ -233,7 +240,7 @@ After GitHub Actions finishes `render-sharded.yml` and you run `scripts/short_qa
    4. **2D→3D Acting & Physics**: Correct facing (`bodyBack` when moving away), helmet on motorbike, handheld props anchored to sockets, grounded shadows, pose changes `<= 2.2s`?
    5. **Story State, Clock & Vehicle Continuity**: Sleeping actors stay asleep until wake beat, clocks agree, vehicles never teleport?
    6. **Audio Realism & Commercial Safety**: Commercial-safe CC0/PD audio for real-world sounds (`comedic_gag` clearly intentional), Voice DSP active on megaphones/phones/walls, elder voice sounds genuinely elder?
-   7. **Transitions, Framing & Subtitles**: Hard cuts across locations (no ghosting), no half-sliced edge actors, legible gold subtitles & clean watermark clearance?
+   7. **Transitions, Framing & Subtitles**: Cross-dissolve on every location/subject change (jump cut = defect), hard cut ONLY on same-subject size/angle change with camera movement, no half-sliced edge actors, legible gold subtitles & clean watermark clearance?
 3. Log metrics & any discovered flaws permanently into the shared Experience Brain:
    ```bash
    python -u scripts/learn_from_episode.py --mode learn --slug <slug> \
