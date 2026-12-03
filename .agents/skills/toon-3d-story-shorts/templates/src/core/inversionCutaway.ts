@@ -147,7 +147,10 @@ export function createInversionCutawayRig(opts: { key: string }): {
     textCol: "#dceefb",
     fontSize: 40,
   });
-  coldLabel.position.set(-0.95, 0.78, -0.16);
+  // L031: y 1.32 keeps the label inside the cold band (y 0.475-1.625) but ABOVE the
+  // wave-tube sweep (tubes cross y 0.6-1.15 here at z=0.12, in front of the label
+  // plane z=-0.16). At y 0.78 the treble/mid tubes crossed the label face.
+  coldLabel.position.set(-0.95, 1.32, -0.16);
   const warmLabel = makeLabel(`inv_wm_${key}`, ["UDARA HANGAT", "DI ATAS"], "poster_kertas", 0.8, 0.3, {
     bg: "#6e4a1c",
     accentBg: "#e09a3e",
@@ -202,9 +205,12 @@ export function createInversionCutawayRig(opts: { key: string }): {
     plaque.position.set(k.x, 0.62, 0.3);
     group.add(plaque);
   }
+  // L031: neon_box IGNORES bg/textCol for the main line — it draws the text in
+  // accentBg on a near-white radial glow. Pale #e09a3e was unreadable (white-on-
+  // pale-orange); dark rust #8a3d16 restores contrast. Never pass a pale accentBg here.
   const bassPlaque = makeLabel(`inv_bp_${key}`, ["BASS → SAMPAI KAMPUNG 3"], "neon_box", 1.15, 0.26, {
     bg: "#132033",
-    accentBg: "#e09a3e",
+    accentBg: "#8a3d16",
     textCol: "#fff3d6",
     fontSize: 38,
   });

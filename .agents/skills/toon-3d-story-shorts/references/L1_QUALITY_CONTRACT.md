@@ -70,12 +70,28 @@ When reviewing the cloud-rendered `scale=1` contact sheet before launching 20-sh
 4. Zero white/bloom glare on signboards, posters, or paper characters (`CLIP% < 1.0%`).
 5. Handheld props & vehicles proportional (`umbrella >= 2.0x` head width; bicycle/motorbike rigs physically present & ridden when scripted).
 6. Zero water clipping or terrace/pier overhang on props and actors.
-7. Zero foreground barrier/pole/rail/door-panel occlusion slicing faces or bodies.
+7. Zero foreground barrier/pole/rail/door-panel occlusion slicing faces or bodies (see §7 for the full framing rules).
 8. Enclosed interiors have solid bottom-faced ceilings, architectural trim/wainscoting, and real window openings when looking out.
 9. Atmosphere particles readable without obstructing faces (`steam` subtle, `rain_streaks` + `rain_splashes` crisp, `minCamDist` culling active).
 10. Strong optical DoF separation (`DOF_RATIO <= 0.72` on MCU/MS shots; background clearly softer than hero subject).
 11. Lifted warm film contrast & night practicals (`dark<28 <= 8%`, zero dark neon oversaturation `SAT > 0.50`, warm bokeh lights in night exteriors).
 12. Varied continuous camera motion & smooth transitions (`driftCam`, `speakerCloseShot`, `smoothDissolveShots` `xfade: 8–14f`; MCU/MS >= 60% of timeline).
-13. Active speaker framed & lip-synced (`speechLipAt` mouth movement + `speakerCloseShot` on all character dialogue lines).
+13. Active speaker framed & lip-synced (`speechLipAt` mouth movement + `speakerCloseShot` on all character dialogue lines; head + hat fully in frame at u=0 AND u=1, see §7).
 14. Zero walk/pedal-in-place (`locomotionPhase` ties step/crank phase strictly to real XZ displacement).
 15. Persistent lower-third watermark + single-chunk word-highlighted subtitles (watermark stays visible across breath gaps and tail frames).
+
+---
+
+## 7. Framing, Text & Time-Varying-Camera Rules (ep07, `v3.3.1`)
+Every rule below is a defect class that passed first-build stills and was caught only in later QA rounds. The static gates live in `scripts/qa_camera.mjs` (G1 hard-fails preflight; G2–G6 warn and force a stills verification); the rest is a build-time checklist.
+
+- **`[FOLLOW_TRACK]` (L023, `qa_camera.mjs:G1`)**: `followTrackShot` tracks a genuinely moving actor ONLY. Never add a `+ k*u` drift to a fixed `*_BASE` — the look point ends off a stationary actor and the speaker slides out of frame by u=1 while mid-shot stills still pass. Get shot life from `swayAmp`/handheld + squash + pose cycling instead.
+- **`[MACRO_COVERAGE]` (L024, `qa_camera.mjs:G2`)**: A macro is readable only when its identifying feature fills 40–80% of frame height. Aim at the feature (animal HEAD, whole cabinet + context), never the body center. Distance alone is not the rule (the 95/100 champion uses ~1m macros on phone screens) — verify every macro in stills.
+- **`[CRASH_ZOOM_END]` (L025, `qa_camera.mjs:G3`)**: Verify crash-zoom framing at u=0 AND u=1. A tight end fov + big pull crops the face at both edges at end state.
+- **`[OTS_CROWD]` (L026, `qa_camera.mjs:G4`)**: With a crowd between camera and subject, shoot OVER the crowd (`distBack >= 4.0`, `height >= 2.2`); never through it — a foreground head fills the frame as a giant blurred blob. A lone anchor passes at `distBack` 1.05–1.35, so the rule is conditional on the crowd in the corridor.
+- **`[SPEAKER_HEADWEAR]` (L027, `qa_camera.mjs:G5`)**: Speaker close-ups keep head AND hat fully inside the frame at u=0 AND u=1.
+- **`[SIGN_BACKFACE]` (L028)**: Every text plane must read correctly from EVERY camera that sees it. A `DoubleSide` `signBoardTex` plane renders mirrored from the back — add a backface clone (same texture, rotated PI around the sign's facing axis, offset ~0.012m behind). NEVER fix one mirrored sign by rotating its whole group/assembly: the group flip moves other objects out of frame and can put geometry across another shot's lens. Minimal-scope fix only: clone the sign, touch nothing else.
+- **`[SIGN_IN_FRAME]`**: Keep sign planes fully inside the frame — pull the camera back or shift the sign inward. Signs repeatedly cut at the frame edge ("HAJATAN PAK RT" / "GANG MELATI") read as a framing error, not a style choice; verify in stills.
+- **`[TWO_FRAME_SAMPLING]` (L029)**: Sample >= 2 stills per shot (u≈0.15 and u≈0.85) for every time-varying camera (follow-track, crash-zoom, push-in, drift, handheld). Single-frame sampling cannot catch defects that only exist at the ends of a shot. Static shots need 1 frame; moving cameras need 2.
+- **`[CUTAWAY_LABELS]` (L031)**: In `neon_box` plaques the main-line text color IS `accentBg` on a near-white glow — always pass a DARK `accentBg` (e.g. `#8a3d16`), never a pale one. Every cutaway label must clear the swept volume of moving elements (wave tubes, pulses) — place labels above the sweep or move the movers behind the label plane.
+- **`[FIX_IMPACT]` (L030)**: After ANY world/camera fix, re-verify EVERY shot whose camera can see the changed object — not just the shot the fix was for. A fix is done only when all affected shots are re-still-checked.

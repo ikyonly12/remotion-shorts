@@ -1,7 +1,7 @@
 # Cross-LLM Execution Playbook (`v3.3.0` — Model-Agnostic Operating Manual)
 
 > **Audience**: ANY AI coding agent or LLM (Claude, GPT, Gemini, Cursor, Codex, Windsurf) running in a fresh session or brand-new repository.
-> **Purpose**: Guarantee that you produce **1080×1920 30fps Blender-grade PBR + Editorial 2D story shorts** matching our calibrated v3.3 standards (2D-welded handheld props, visible golden sunlight/god-rays, varied Indonesian architecture & crowds, Camera Grammar v3.3, zero green-white signs, & 100% clean commercial release) WITHOUT repeating any historical failure classes (`experience/lessons.json` `L001–L022`).
+> **Purpose**: Guarantee that you produce **1080×1920 30fps Blender-grade PBR + Editorial 2D story shorts** matching our calibrated v3.3 standards (2D-welded handheld props, visible golden sunlight/god-rays, varied Indonesian architecture & crowds, Camera Grammar v3.3, zero green-white signs, & 100% clean commercial release) WITHOUT repeating any historical failure classes (`experience/lessons.json` `L001–L032`).
 
 ---
 
@@ -17,7 +17,7 @@ python scripts/fetch_cc0_sfx.py --list
 node scripts/test_subtitles.mjs && node scripts/qa_contract.mjs && node scripts/qa_scene_physics.mjs && node scripts/qa_breakdown.mjs
 ```
 
-> **Self-Contained Clean Experience Brain!** `bootstrap_workspace.py` installs a 100% sanitized commercial `experience/` directory (all calibrated `L001–L022` rules & `creative_playbook.json` pre-loaded, empty `episodes.jsonl` & clean `anti_repetition_ledger.json`, ZERO private creator video leaks!). Anti-repetition works purely from each workspace's own `experience/anti_repetition_ledger.json` even if older `src/series/*` folders are removed!
+> **Self-Contained Clean Experience Brain!** `bootstrap_workspace.py` installs a 100% sanitized commercial `experience/` directory (all calibrated `L001–L032` rules & `creative_playbook.json` pre-loaded, empty `episodes.jsonl` & clean `anti_repetition_ledger.json`, ZERO private creator video leaks!). Anti-repetition works purely from each workspace's own `experience/anti_repetition_ledger.json` even if older `src/series/*` folders are removed!
 
 ---
 
@@ -103,11 +103,24 @@ actors.push(...crowd);
 ### E. Camera Grammar v3.3 & Immersive Micro-World Cutaways (`camera.ts`)
 ```ts
 // Combine kinetic v3.3 moves with classic establishing/MCU framing + >= 1 immersive animated micro-world cutaway!
-crashZoomShot({ target: [0, 1.48, -3.2], fromPos: [0.4, 1.5, 0.8], fromFov: 54, toFov: 26, progress: u, t });
+crashZoomShot({ target: [0, 1.48, -3.2], fromPos: [0.4, 1.5, 0.8], fromFov: 54, toFov: 36, progress: u, t }); // toFov >= 34: verify the face stays fully in frame at u=1 (L025)!
 orbitArcShot({ center: [0, 1.25, -4.0], radius: 3.4, height: 1.55, startDeg: -36, endDeg: 32, progress: u, t });
 followTrackShot({ actorPos: [rx, 0, rz], offset: [1.4, 1.35, 2.7], lookOffset: [0, 1.15, -0.4], t });
 parallaxRevealShot({ subject: [0, 1.3, -4.5], startPos: [-2.1, 1.4, 0.6], endPos: [1.6, 1.4, 0.6], progress: u, t });
 rackFocusDof({ fromTarget: [0.8, 1.1, -1.2], toTarget: [0, 1.35, -7.5], startF: 360, endF: 405, cInf: 15.0 });
+```
+
+> **FOLLOW-TRACK RULE (L023, `qa_camera.mjs:G1` hard fail):** `followTrackShot` tracks a genuinely MOVING actor only. NEVER add a `+ k*u` drift to a fixed `*_BASE` — the look point ends off a stationary actor and the speaker slides out of frame by u=1 while mid-shot stills still pass. Track the actor's TRUE position; get shot life from `swayAmp`/handheld + squash + pose cycling instead.
+>
+> **MACRO / OTS FLOORS (L024, L026):** Aim every macro at the IDENTIFYING FEATURE (animal HEAD, whole cabinet + context) so it fills 40–80% of frame height — never the body center. With a crowd between camera and subject, shoot OVER it (`overShoulderShot` `distBack >= 4.0`, `height >= 2.2`); a lone anchor passes at `distBack` 1.05–1.35.
+>
+> **SIGN BACKFACE (L028):** A `DoubleSide` sign plane renders MIRRORED from the back. Always clone the sign for the back side — NEVER rotate the whole group/assembly to fix one sign (the flip moves other objects out of frame and can put geometry across another shot's lens):
+```ts
+// Backface clone: same texture, rotated PI around the sign's facing axis, ~0.012m behind the front face.
+const back = new THREE.Mesh(front.geometry, front.material);
+back.rotation.y = front.rotation.y + Math.PI;
+back.position.copy(front.position).add(new THREE.Vector3(0, 0, -0.012));
+signGroup.add(back);
 ```
 
 ### F. Interior Rooms Without Double-Furniture (`createPBRRoomShell`)
@@ -143,7 +156,7 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 
 ---
 
-## 2. 18-Item Forbidden Anti-Pattern Rejection Matrix (`v3.3.0`)
+## 2. 21-Item Forbidden Anti-Pattern Rejection Matrix (`v3.3.1`)
 
 | # | Forbidden Anti-Pattern | Automated Blocker / Fix |
 |---|---|---|
@@ -165,6 +178,9 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 | 16 | Speaking actor frozen in one pose (`hands_up_shock`) for > 2.4s | `[POSE_FREEZE]` → use `poseAtBeat()` |
 | 17 | Western espresso cart / highway crosswalk strips in rural kampung | `[V3.2_PROP_CULTURAL_FIT]` + `checkPropCulturalFit()` |
 | 18 | Crossfade (`xfade > 0`) ghosting across location cuts or skipping MP4 critique | `[TRANSITION_GHOSTING]`, `[EDGE_CROP_ACTOR]`, & **Mandatory Stage 6.5 Multimodal MP4 Critique**! |
+| 19 | Mirrored sign text — `DoubleSide` sign seen from the back with no backface clone | Add a backface clone (same texture, rotated PI, ~0.012m behind); NEVER rotate the whole group to fix one sign! |
+| 20 | `followTrackShot` on a stationary actor (`+ k*u` drift on a fixed `*_BASE`) | `[L023]` → `qa_camera.mjs:G1` HARD-FAILS preflight! Track the actor's TRUE position! |
+| 21 | Single-frame stills sampling for time-varying cameras (follow-track, crash-zoom, push-in, drift) | `[L029]` → Sample >= 2 frames per shot (u≈0.15 and u≈0.85); single mid-shot frames hide end-of-shot defects! |
 
 ---
 
@@ -178,12 +194,14 @@ python -u scripts/check_and_render.py --slug <slug> --comp <CompId> --stage pref
 ```
 `--stage preflight` automatically enforces:
 1. `test_subtitles.mjs` (0 overflows)
-2. `qa_camera.mjs` (lens spread & anti-repetition)
+2. `qa_camera.mjs` (lens spread & anti-repetition + ep07 framing gates — **G1 follow-track phantom FAILS preflight**, G2–G6 warn and force a stills verification)
 3. `qa_contract.mjs` (all L1 + v3.2 engine invariants)
 4. `qa_scene_physics.mjs` (real Three.js `Box3` road ROW, collision, zero-floating & bedroom shell)
 5. `qa_breakdown.mjs` (`LocationBible × MoodRecipe`, horizon, ROW, continuity, edge-crop, transition ghosting)
 6. All v3.1 + v3.2 Anti-Laziness Hard Blockers (`check_v3_anti_laziness_gates`)
 7. `npx tsc --noEmit` & `npx eslint`
+
+> **Cloud stills sampling (L029):** sample >= 2 stills per shot (u≈0.15 and u≈0.85) for every time-varying camera (follow-track, crash-zoom, push-in, drift, handheld). A single mid-shot frame cannot catch defects that only exist at the ends of a shot. After ANY world/camera fix, re-verify EVERY shot whose camera can see the changed object (L030) — never just the shot the fix was for.
 
 ---
 
@@ -206,3 +224,5 @@ After GitHub Actions finishes `render-sharded.yml` and you run `scripts/short_qa
      --archetype <archetype> --time-mood <mood> --surprises "<dev1>,<dev2>" --auto-sync
    ```
    If any visual/audio flaw is spotted, record it immediately with `--mode feedback --auto-sync` and report it honestly to the user!
+
+   > **CRITICAL (L032): `--mode learn` does NOT create lessons from QA defects** — it only computes the composite score and boosts 5 hardcoded lesson IDs. Every QA defect class MUST be recorded via `--mode feedback --slug <slug> --category <cat> --note "..." --severity high --auto-sync` BEFORE the episode is closed, or the defect class is never stored and will recur in the next episode.

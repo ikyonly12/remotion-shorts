@@ -303,6 +303,126 @@
       ],
       "enforced_by_gate": "human_feedback:subtitles_framing",
       "rule": "In Subtitles.tsx & architecture.ts, preserve generous safe vertical clearance below 2-line subtitles before @watermark (and safe top/bottom options), and route cross-alley utility cables cleanly to building eaves at y>=4.5m so wires never end mid-air or graze head height."
+    },
+    {
+      "id": "L023_FOLLOW_TRACK_ONLY_MOVING_ACTORS",
+      "category": "camera",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_camera.mjs:G1",
+      "rule": "followTrackShot MUST track a genuinely moving actor. NEVER add a `+ k*u` drift to a fixed *_BASE (stationary actor): the look point ends off the actor and the speaker slides out of frame by u=1 while mid-shot stills still pass. ep07 shot 12 drifted +0.6m in x / -0.4m in z on a stationary lead — punchline spoken off-screen f975-1053, caught only by final-video QA. Track the actor's TRUE position; get shot life from swayAmp/handheld + squash + pose cycling instead."
+    },
+    {
+      "id": "L024_MACRO_SUBJECT_COVERAGE",
+      "category": "camera",
+      "severity": "high",
+      "weight": 0.95,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_camera.mjs:G2 warn + cloud stills",
+      "rule": "A macro is readable only when its IDENTIFYING FEATURE fills 40-80% of frame height. Aim at the feature (animal HEAD, whole cabinet + context), never the body center. ep07: speaker macro at 2.2m/fov34 = unreadable black slabs; goat macro at 2.1m/fov34 aimed at the torso = torso blob; fixed at 2.6-2.9m/fov40 aimed at the head. Distance alone is NOT the rule — the 95/100 champion uses ~1m macros on phone screens — so verify every macro in stills, not by number."
+    },
+    {
+      "id": "L025_CRASH_ZOOM_END_STATE_FRAMING",
+      "category": "camera",
+      "severity": "high",
+      "weight": 0.95,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_camera.mjs:G3 warn + cloud stills",
+      "rule": "A crash zoom must be framed at BOTH ends: verify the face stays fully in frame at u=0 AND u=1. ep07 shot 6 (toFov 30 + pullFraction 0.28) cropped the face at both edges at end state; fixed at toFov 36 + pull 0.2. The toFov/pull combo alone is NOT a hard fail (other episodes pass at 30 + 0.28 on wider subjects) — the stills check at u=1 is the gate."
+    },
+    {
+      "id": "L026_OVER_SHOULDER_CROWD_CORRIDOR",
+      "category": "camera",
+      "severity": "high",
+      "weight": 0.95,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_camera.mjs:G4 warn + cloud stills",
+      "rule": "An over-the-shoulder shot with a CROWD between camera and subject needs distance AND height: shoot OVER the crowd (distBack >= 4.0, height >= 2.2), never through it. ep07 shot 8 failed at distBack 1.6 AND 3.2 — the foreground dancer's head filled the frame as a giant blurred blob; fixed at distBack 4.8 + height 2.5. A lone anchor passes at 1.05-1.35, so the rule is conditional on the crowd in the corridor — verify the foreground in stills."
+    },
+    {
+      "id": "L027_SPEAKER_CLOSEUP_HEAD_AND_HAT",
+      "category": "camera",
+      "severity": "high",
+      "weight": 0.95,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_camera.mjs:G5 warn + cloud stills",
+      "rule": "A speaker close-up must keep the head AND the hat fully inside the frame at u=0 AND u=1. ep07 shot 18 at dist 2.2 cropped the face and cut Pak RT's hat (f400/475/1760); fixed at dist 2.5. Verify headwear clearance in stills at both ends of the shot, not just mid-shot."
+    },
+    {
+      "id": "L028_SIGN_BACKFACE_CLONE_NEVER_GROUP_FLIP",
+      "category": "text_signs",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "LLM_EXECUTION_PLAYBOOK.md §1E + L1_QUALITY_CONTRACT.md §7",
+      "rule": "Every text plane must read correctly from EVERY camera that sees it. A DoubleSide signBoardTex plane renders MIRRORED from the back — always add a backface clone (same texture, rotated PI around the sign's facing axis, offset ~0.012m behind) so both sides read. NEVER fix one mirrored sign by rotating its whole group/assembly: ep07 R1 flipped the entire tent +PI, which moved the spanduk out of hero frames and put a curtain across the shot-11 lens — the fix itself regressed and had to be reverted in R2. Minimal-scope fix only: clone the sign, touch nothing else."
+    },
+    {
+      "id": "L029_TWO_FRAME_STILLS_SAMPLING",
+      "category": "qa_process",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "LLM_EXECUTION_PLAYBOOK.md §3 + L1_QUALITY_CONTRACT.md §6",
+      "rule": "Sample >= 2 stills per shot (u≈0.15 and u≈0.85) for every time-varying camera (follow-track, crash-zoom, push-in, drift, handheld). Single-frame sampling cannot catch defects that only exist at the ends of a shot: ep07 shot 12's phantom drift slid the lead out of frame only after f975, and the shot-6 crash-zoom crop only existed at u=1 — both passed their single mid-shot stills. Static shots need 1 frame; moving cameras need 2."
+    },
+    {
+      "id": "L030_FIX_IMPACT_REVERIFICATION",
+      "category": "qa_process",
+      "severity": "high",
+      "weight": 0.95,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "LLM_EXECUTION_PLAYBOOK.md §3",
+      "rule": "After ANY world/camera fix, re-verify EVERY shot whose camera can see the changed object — not just the shot the fix was for. ep07 R1's tent flip was verified only on the tent shots and silently broke shot 11 (curtain across the lens); the spanduk fix was verified only on its hero frame and moved the sign out of other frames. A fix is done only when all affected shots are re-still-checked."
+    },
+    {
+      "id": "L031_CUTAWAY_LABEL_CONTRAST_AND_CLEARANCE",
+      "category": "cutaway",
+      "severity": "high",
+      "weight": 0.95,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "src/core/inversionCutaway.ts",
+      "rule": "In inversionCutaway neon_box plaques, the MAIN-LINE text color IS accentBg drawn on a near-white radial glow — always pass a DARK accentBg (e.g. #8a3d16 dark rust), never a pale one (ep07 passed #e09a3e pale orange = white-on-pale-orange, unreadable). And every cutaway label must clear the SWEPT VOLUME of moving elements: ep07 'UDARA DINGIN' sat at the same height as the wave tubes (z=0.12 in front of the label plane) and the treble/mid tubes crossed its face. Place labels above the tube sweep or move the tubes behind the label plane."
+    },
+    {
+      "id": "L032_QA_DEFECTS_VIA_FEEDBACK_NOT_LEARN",
+      "category": "qa_process",
+      "severity": "high",
+      "weight": 0.95,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "LLM_EXECUTION_PLAYBOOK.md §4",
+      "rule": "`learn_from_episode.py --mode learn` does NOT create lessons from QA defects — it only scores and boosts 5 hardcoded lesson IDs. Every QA defect class MUST be recorded via `--mode feedback --slug <ep> --category <cat> --note \"...\" --severity high --auto-sync` BEFORE the episode is closed, or the defect class is never stored and will recur. ep07's entire R1/R2/final-QA defect set was never recorded because the team assumed --mode learn had done it."
     }
   ]
 }

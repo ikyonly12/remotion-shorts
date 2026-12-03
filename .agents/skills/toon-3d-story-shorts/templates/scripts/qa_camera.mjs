@@ -3,6 +3,19 @@
  * Deterministic Camera Diversity & Framing Validator for story timelines.
  * Scans story.ts for consecutive shots with nearly identical camera angle/position (e.g., 3x duplicate close-ups)
  * and checks DOF usage in cinematic_pbr compositions.
+ *
+ * v3.3.1 ep07 gates (L023-L027): static call-site checks that catch the
+ * exact defect classes found in cloud stills QA R1-R2 + final-video QA R1 of
+ * ep07 BEFORE any cloud render.
+ * CALIBRATION (validated against all 8 delivered episodes): only G1 is a
+ * hard FAIL — it flags a logic error (fake drift on a stationary actor),
+ * which no delivered episode contains. Numeric framing floors (macro
+ * distance, crash-zoom combo, OTS distance, MCU distance) are WARNINGS, not
+ * fails: delivered episodes pass at values below the ep07 failing numbers
+ * (e.g. the 95/100 champion uses 1.04m macros; ep06 uses toFov 30 + pull
+ * 0.28) because readability depends on SUBJECT SIZE and scene context, not
+ * on distance alone. Warnings force the build agent to verify the exact
+ * frame in stills instead of guessing.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -62,12 +75,31 @@ const dirs = parsedEntries.map((e) => {
 });
 
 let warnings = 0;
+let failures = 0;
+const fail = (msg) => {
+  console.error(`[CAMERA FAIL] ${msg}`);
+  failures++;
+};
+const warn = (msg) => {
+  console.warn(`[CAMERA WARN] ${msg}`);
+  warnings++;
+};
+
+// G0: a story with zero parseable camera keyframes makes the diversity
+// checks below vacuous. Older episodes declare cameras via function calls
+// (cameraForShot(N, ...), STORY_CAM_SNAPSHOTS[N]) instead of inline
+// {pos, look, fov} literals, so the static parser is blind to them —
+// warn, do not fail. The call-site gates (G1-G6) scan story.ts source
+// directly and still apply to those episodes.
+if (parsedEntries.length === 0) {
+  warn("No static camera keyframes parsed from story.ts CAM_KEYS nor breakdown.ts STORY_BEATS — diversity checks skipped (cameras likely declared via function calls). Call-site gates below still apply.");
+}
+
 const fovs = dirs.map((d) => d.fov).filter((v) => v !== null && !Number.isNaN(v));
 if (fovs.length >= 3) {
   const fovSpread = Math.max(...fovs) - Math.min(...fovs);
   if (fovSpread < 12) {
-    console.warn(`[CAMERA WARN] Tight lens variety across film (FOV spread=${fovSpread.toFixed(1)}° < 12°). Mix wide establishing & tight CUs.`);
-    warnings++;
+    warn(`Tight lens variety across film (FOV spread=${fovSpread.toFixed(1)}° < 12°). Mix wide establishing & tight CUs.`);
   }
 }
 for (let i = 2; i < dirs.length; i++) {
@@ -81,15 +113,116 @@ for (let i = 2; i < dirs.length; i++) {
   const angAB = (Math.acos(dotAB) * 180) / Math.PI;
   const angBC = (Math.acos(dotBC) * 180) / Math.PI;
   if (distAB < 1.1 && distBC < 1.1 && angAB < 14 && angBC < 14) {
-    console.warn(`[CAMERA WARN] Consecutive shots ${a.id}, ${b.id}, ${c.id} share nearly identical framing (<14 deg, <1.1m move). Vary angle!`);
-    warnings++;
+    warn(`Consecutive shots ${a.id}, ${b.id}, ${c.id} share nearly identical framing (<14 deg, <1.1m move). Vary angle!`);
   }
 }
 
 const cInfs = [...txt.matchAll(/cInf:\s*([\d.]+)/g)].map((m) => Number(m[1]));
 if (cInfs.length && Math.max(...cInfs) < 1.2) {
-  console.warn(`[CAMERA WARN] Max DOF cInf is ${Math.max(...cInfs)} (<1.2) -> depth of field blur will be imperceptible.`);
-  warnings++;
+  warn(`Max DOF cInf is ${Math.max(...cInfs)} (<1.2) -> depth of field blur will be imperceptible.`);
 }
 
-console.log(`[CAMERA QA DONE] warnings=${warnings}`);
+// ---- v3.3.1 ep07 call-site hard gates (L023-L027) ----
+// These scan the computed camera code in story.ts (cameraFor), NOT the
+// declared breakdown.ts cameras: the declared cameras are hand-kept static
+// approximations, while the render uses the computed ones — the shot-12
+// phantom drift lived ONLY in the computed code, so declared-data checks
+// (qa_breakdown [SPEAKER_FRAMING]) could never see it.
+
+// Split cameraFor into `case N:` blocks for per-shot call-site analysis.
+const caseBlocks = [...txt.matchAll(/case\s+(\d+):([\s\S]*?)(?=case\s+\d+:|default:|}$)/g)].map((m) => ({
+  id: Number(m[1]),
+  body: m[2],
+}));
+
+// G1 [L023] follow-track phantom: followTrackShot MUST track a genuinely
+// moving actor. A `+ k*u` drift applied to a fixed *_BASE (stationary actor)
+// moves the look point off the actor over the shot — the actor slides out of
+// frame by u=1 while single-frame stills (sampled mid-shot) still pass.
+// ep07 shot 12: ax = BASE + 0.6u / az = BASE - 0.4u, lead slid out f975-1053.
+for (const cb of caseBlocks) {
+  if (!cb.body.includes("followTrackShot")) continue;
+  const drift =
+    /_BASE\[\d\]\s*[+-]\s*[\d.]+\s*\*\s*(u|progress)\b/.test(cb.body) ||
+    /actorPos:\s*\[[^\]]*\*\s*(u|progress)\b/.test(cb.body);
+  if (drift) {
+    fail(`Shot ${cb.id}: followTrackShot tracks a PHANTOM — actorPos drifts with progress (u) on a fixed *_BASE, but the actor never moves from that base. The look point ends off the actor and the speaker slides out of frame by end of shot (ep07 shot 12: +0.6m). Track the actor's TRUE position; get shot life from swayAmp/handheld + squash + pose cycling instead. [L023]`);
+  }
+  // G6 [L023] lookOffset shove: a large lateral lookOffset moves the look
+  // point onto a NON-speaking character (ep07 shot 12: +0.65 put the look on
+  // warga2 while the speaking lead sat out of frame left).
+  const lo = cb.body.match(/lookOffset:\s*\[\s*(-?[\d.]+)/);
+  if (lo && Math.abs(Number(lo[1])) > 0.3) {
+    warn(`Shot ${cb.id}: followTrackShot lookOffset x=${lo[1]} (|x| > 0.3) — verify the look point still lands on the SPEAKING character, not a bystander. [L023]`);
+  }
+}
+
+// Helper: extract a flat helper-call opts block `name({ ... })` (no nested {}).
+const callBlock = (name) => {
+  const re = new RegExp(`${name}\\(\\{([\\s\\S]*?)\\}\\)`, "g");
+  return [...txt.matchAll(re)].map((m) => m[1]);
+};
+const numOpt = (body, key, fallback) => {
+  const m = body.match(new RegExp(`${key}:\\s*(-?[\\d.]+)`));
+  return m ? Number(m[1]) : fallback;
+};
+
+// G2 [L024] macro subject coverage: macroInsertShot with a too-close offset
+// or too-tight fov renders the subject as an unreadable slab/blob (ep07:
+// speaker 2.2m/fov34 = black slabs; goat 2.1m/fov34 = torso blob; fixed at
+// 2.6-2.9m/fov40; other episodes use 2.76m/fov48). Defaults in camera.ts
+// (offset |.|~1.55m, fov 34) are themselves too tight — always override.
+for (const body of callBlock("macroInsertShot")) {
+  const off = body.match(/offset:\s*\[([^\]]+)\]/);
+  const offLen = off ? Math.hypot(...off[1].split(",").slice(0, 3).map((x) => Number(x.trim()))) : 1.55;
+  const fov = numOpt(body, "fov", 34);
+  if (offLen < 2.5 || fov < 38) {
+    warn(`macroInsertShot offset |.|=${offLen.toFixed(2)}m fov=${fov} — close/tight macro. Readability depends on SUBJECT SIZE, not distance alone (the 95/100 champion uses ~1m macros on phone screens). Verify in stills that the identifying feature fills 40-80% of frame height and is recognizable (not a slab/blob); aim at the feature (animal HEAD, whole cabinet + context), never the body center. [L024]`);
+  }
+}
+
+// G3 [L025] crash-zoom end state: the failing combination is a tight end
+// fov AND a big pull (ep07 shot 6: toFov 30 + pull 0.28 cropped the face at
+// both edges; fixed at 36 + 0.2). Either value alone passed in other
+// episodes (toFov 30/31, pull 0.28 seen separately), so only the combo fails.
+for (const body of callBlock("crashZoomShot")) {
+  const toFov = numOpt(body, "toFov", 46);
+  const pull = numOpt(body, "pullFraction", 0);
+  if (toFov < 34 && pull > 0.22) {
+    warn(`crashZoomShot toFov=${toFov} + pullFraction=${pull} — tight end zoom + big pull. ep07 shot 6 cropped the face at both edges at this combo (fixed at 36 + 0.2); verify the face stays fully in frame at u=1 in stills. [L025]`);
+  } else if (toFov < 34 || pull > 0.25) {
+    warn(`crashZoomShot toFov=${toFov} pullFraction=${pull} — tight end zoom; verify the face stays fully in frame at u=1 in stills. [L025]`);
+  }
+}
+
+// G4 [L026] over-the-shoulder foreground: a close foreground head fills the
+// frame as a giant blurred blob (ep07 shot 8: distBack 1.6 AND 3.2 both
+// failed when crowd dancers stood between camera and subject; fixed at
+// distBack 4.8 + height 2.5, shooting OVER the crowd). Other episodes pass
+// at 1.05-1.35 with a lone anchor, so this stays a warning: verify the
+// foreground in stills, and with a crowd in the corridor use distBack >= 4.0
+// and height >= 2.2.
+for (const body of callBlock("overShoulderShot")) {
+  const distBack = numOpt(body, "distBack", 1.15);
+  const height = numOpt(body, "height", 1.48);
+  if (distBack < 2.5) {
+    warn(`overShoulderShot distBack=${distBack}m height=${height}m — foreground head may fill the frame as a giant blurred blob. Verify the foreground in stills; if a crowd stands between camera and subject, use distBack >= 4.0 and height >= 2.2 (shoot over the crowd). [L026]`);
+  }
+}
+
+// G5 [L027] speaker close-up headwear: a too-close MCU crops the face and
+// cuts the hat (ep07 shot 18: dist 2.2 cropped the face; fixed at 2.5.
+// Another episode passes at 2.35 with different fov/push, so this is a
+// warning, not a fail: keep head + hat fully in frame at u=0 and u=1).
+for (const body of callBlock("speakerCloseShot")) {
+  const dist = numOpt(body, "dist", 2.2);
+  if (dist < 2.4) {
+    warn(`speakerCloseShot dist=${dist}m — verify head + hat stay fully inside the frame at u=0 AND u=1 (ep07: dist 2.2 cropped the face and cut Pak RT's hat). [L027]`);
+  }
+}
+
+console.log(`[CAMERA QA DONE] warnings=${warnings} failures=${failures}`);
+if (failures > 0) {
+  console.error(`[CAMERA QA FAIL] ${failures} hard gate(s) failed — fix story.ts before cloud render.`);
+  process.exit(1);
+}
