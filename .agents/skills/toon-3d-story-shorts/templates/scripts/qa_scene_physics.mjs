@@ -286,6 +286,18 @@ perumScene.add(perumSt.group);
 const perumAudit = auditThreeScenePhysics(perumScene, { roadCorridor: perumSt.zoning.roadCorridor });
 assert.equal(perumAudit.violations.length, 0, `Expected 0 real-3D violations on perumahan_lama_80an street, got:\n${perumAudit.violations.join("\n")}`);
 
+// Test 7 (v3.3): `createWrappedPhoneDisplayRig` + `createAlgorithmCutawayRig` grounded with 0 Box3 violations!
+const wrapMod = loadTsModule("src/core/wrappedProps.ts");
+const wrapScene = new THREE.Group();
+const phoneRig = wrapMod.createWrappedPhoneDisplayRig({ key: "qa_wp" });
+phoneRig.setSlide(1, 0.5);
+const algoRig = wrapMod.createAlgorithmCutawayRig({ key: "qa_ac" });
+algoRig.group.position.set(0, 0, 80);
+algoRig.update(1.2);
+wrapScene.add(phoneRig.group, algoRig.group);
+const wrapAudit = auditThreeScenePhysics(wrapScene);
+assert.equal(wrapAudit.violations.length, 0, `Expected 0 violations on wrappedProps rigs, got:\n${wrapAudit.violations.join("\n")}`);
+
 console.log(
-  `[SCENE PHYSICS QA PASS] Real Three.js Box3 checks verified: roadside zoning (${goodAudit.colliderCount} colliders, 0 violations), desa_lereng_gunung Pos Ronda (${lerengAudit.colliderCount} colliders, 0 violations), perumahan_lama_80an (${perumAudit.colliderCount} colliders, 0 violations), Helmholtz cutaway (${cutAudit.colliderCount} colliders, 0 violations), negative [ROAD_RIGHT_OF_WAY_3D], [REAL_3D_COLLISION], [FLOATING_PROP_3D] & bedroom shell OK.`,
+  `[SCENE PHYSICS QA PASS] Real Three.js Box3 checks verified: roadside zoning (${goodAudit.colliderCount} colliders, 0 violations), desa_lereng_gunung Pos Ronda (${lerengAudit.colliderCount} colliders, 0 violations), perumahan_lama_80an (${perumAudit.colliderCount} colliders, 0 violations), wrappedProps (${wrapAudit.colliderCount} colliders, 0 violations), Helmholtz cutaway (${cutAudit.colliderCount} colliders, 0 violations), negative [ROAD_RIGHT_OF_WAY_3D], [REAL_3D_COLLISION], [FLOATING_PROP_3D] & bedroom shell OK.`,
 );

@@ -1,0 +1,142 @@
+{
+  "lang": "id",
+  "default_voice": "id_male",
+  "lines": [
+    {
+      "text": "Sore itu di RT lima, Dimas keluar rumah penuh gaya mau pamer Spotify Wrapped ke sekampung.",
+      "mood": "hook",
+      "speaker": "narrator",
+      "speed": 1.19,
+      "pause": 0.10
+    },
+    {
+      "text": "Liat nih warga, gue pasti masuk top satu persen musik indie!",
+      "mood": "amused",
+      "voice": "id_pemuda_enerjik",
+      "speaker": "dimas",
+      "speed": 1.18,
+      "pause": 0.10
+    },
+    {
+      "text": "Warga langsung mengerubungi teras warung Mas Agung buat ngintip layar hape Dimas.",
+      "mood": "narrate",
+      "speaker": "narrator",
+      "speed": 1.19,
+      "pause": 0.09
+    },
+    {
+      "text": "Tapi begitu slide pertama kebuka, semua langsung membeku.",
+      "mood": "intense",
+      "speaker": "narrator",
+      "speed": 1.18,
+      "pause": 0.12
+    },
+    {
+      "text": "Loh, kenapa artis nomor satu gue Koplo Orgen Tunggal Hajatan empat ratus jam?!",
+      "mood": "shock",
+      "voice": "id_pemuda_enerjik",
+      "speaker": "dimas",
+      "speed": 1.19,
+      "pause": 0.10
+    },
+    {
+      "text": "Hahaha! Indie dari mana Dim, itu mah playlist kondangan malam minggu!",
+      "mood": "gossip",
+      "voice": "id_ibu_gosip",
+      "speaker": "mbak_rina",
+      "speed": 1.18,
+      "pause": 0.10
+    },
+    {
+      "text": "Nggak mungkin! Ini pasti hape gue dibajak algoritma luar negeri!",
+      "mood": "angry",
+      "voice": "id_pemuda_enerjik",
+      "speaker": "dimas",
+      "speed": 1.18,
+      "pause": 0.10
+    },
+    {
+      "text": "Sori Dim, kemarin speaker warung gue login akun Family Plan patungan lu pas gorengan rame.",
+      "mood": "amused",
+      "voice": "id_warga_heboh",
+      "speaker": "mas_agung",
+      "speed": 1.19,
+      "pause": 0.10
+    },
+    {
+      "text": "Belum sempat protes, slide kedua muncul: Suara Hujan Tidur Bayi, hampir dua ratus jam.",
+      "mood": "amused",
+      "speaker": "narrator",
+      "speed": 1.19,
+      "pause": 0.10
+    },
+    {
+      "text": "Eh itu punya Ibu nak, kan kita patungan lima belas ribu buat ninaboboin cucu!",
+      "mood": "dialogue",
+      "voice": "id_ibu_sepuh",
+      "speaker": "bu_lilis",
+      "speed": 1.15,
+      "pause": 0.10
+    },
+    {
+      "text": "Begitulah lucunya fenomena Wrapped zaman sekarang. Di medsos semua berlomba pamer selera paling estetik.",
+      "mood": "wonder",
+      "speaker": "narrator",
+      "speed": 1.18,
+      "pause": 0.10
+    },
+    {
+      "text": "Padahal di balik server algoritma, satu akun patungan disambung enam rumah tetangga sekaligus.",
+      "mood": "narrate",
+      "speaker": "narrator",
+      "speed": 1.19,
+      "pause": 0.10
+    },
+    {
+      "text": "Lagu indie Dimas cuma dua belas menit, kalah telak sama koplo warung dan keroncong teras.",
+      "mood": "amused",
+      "speaker": "narrator",
+      "speed": 1.19,
+      "pause": 0.11
+    },
+    {
+      "text": "Yaudah deh, yang penting musik menyatukan warga! Gue ikhlas!",
+      "mood": "dialogue",
+      "voice": "id_pemuda_enerjik",
+      "speaker": "dimas",
+      "speed": 1.17,
+      "pause": 0.10
+    },
+    {
+      "text": "Dimas sok bijak, eh tiba-tiba slide pamungkas berbunyi dari hapenya.",
+      "mood": "intense",
+      "speaker": "narrator",
+      "speed": 1.19,
+      "pause": 0.10
+    },
+    {
+      "text": "Rekor pendengar jam dua pagi: Murottal dan suara jangkrik, sembilan puluh delapan hari berturut-turut!",
+      "mood": "punchline",
+      "speaker": "narrator",
+      "voice_fx": "phone",
+      "speed": 1.18,
+      "pause": 0.12
+    },
+    {
+      "text": "Woy Dimas! Pantesan tiap jadwal ronda lu ngorok terus di pos!",
+      "mood": "angry",
+      "voice": "id_bapak_tegas",
+      "speaker": "pak_rt",
+      "speed": 1.17,
+      "pause": 0.10
+    },
+    {
+      "text": "Ampun Pak RT, itu jangkrik asli bukan Spotify!",
+      "mood": "shock",
+      "voice": "id_pemuda_enerjik",
+      "speaker": "dimas",
+      "speed": 1.18,
+      "pause": 0.22
+    }
+  ]
+}

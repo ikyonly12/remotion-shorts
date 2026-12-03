@@ -1,0 +1,49 @@
+{
+  "duration": 71.0,
+  "bgm": {
+    "genre": "playful_quirky",
+    "bpm": 116,
+    "seed": 505,
+    "gain_db": -16.8,
+    "duck_db": -4.2,
+    "sections": [
+      { "start": 0.0, "end": 4.4, "energy": "hook" },
+      { "start": 4.4, "end": 10.8, "energy": "groove" },
+      { "start": 10.8, "end": 14.0, "energy": "drop" },
+      { "start": 14.0, "end": 29.3, "energy": "groove" },
+      { "start": 29.3, "end": 33.2, "energy": "tense" },
+      { "start": 33.2, "end": 43.3, "energy": "groove" },
+      { "start": 43.3, "end": 51.8, "energy": "peak" },
+      { "start": 51.8, "end": 58.7, "energy": "drop" },
+      { "start": 58.7, "end": 63.9, "energy": "tense" },
+      { "start": 63.9, "end": 71.0, "energy": "payoff" }
+    ]
+  },
+  "ambience": [
+    { "kind": "birds", "density": 0.35, "gain_db": -25.0, "start": 0.0, "end": 43.2, "intent": "stylized_sfx" },
+    { "kind": "birds", "density": 0.30, "gain_db": -26.0, "start": 51.8, "end": 71.0, "intent": "stylized_sfx" }
+  ],
+  "sfx": [
+    { "t": 0.3, "file": "public/sfx/village/footstep_gravel.mp3", "clip_dur": 1.6, "gain_db": -18.0, "intent": "real_world" },
+    { "t": 4.35, "kind": "sparkle", "gain_db": -15.5, "intent": "cartoon_accent" },
+    { "t": 7.20, "kind": "whoosh", "dur": 0.28, "gain_db": -16.5, "intent": "cartoon_accent" },
+    { "t": 10.80, "kind": "pop", "freq": 620, "gain_db": -14.0, "intent": "cartoon_accent" },
+    { "t": 13.30, "file": "public/sfx/village/dull_thud.ogg", "clip_dur": 0.55, "gain_db": -12.5, "intent": "real_world" },
+    { "t": 15.80, "kind": "pop", "freq": 460, "gain_db": -14.0, "intent": "cartoon_accent" },
+    { "t": 18.40, "kind": "whoosh", "dur": 0.25, "gain_db": -16.5, "intent": "cartoon_accent" },
+    { "t": 21.62, "file": "public/sfx/village/dull_thud.ogg", "clip_dur": 0.45, "gain_db": -14.5, "intent": "real_world" },
+    { "t": 25.38, "kind": "pop", "freq": 540, "gain_db": -15.5, "intent": "cartoon_accent" },
+    { "t": 29.35, "kind": "sparkle", "gain_db": -16.5, "intent": "cartoon_accent" },
+    { "t": 30.80, "file": "public/sfx/ambience/rain_drizzle_loop.mp3", "clip_dur": 2.4, "gain_db": -15.0, "intent": "speaker_recording" },
+    { "t": 38.10, "kind": "whoosh", "dur": 0.32, "gain_db": -16.5, "intent": "cartoon_accent" },
+    { "t": 43.25, "kind": "whoosh", "dur": 0.38, "f_lo": 420, "f_hi": 2800, "gain_db": -14.0, "intent": "cartoon_accent" },
+    { "t": 43.55, "kind": "sparkle", "gain_db": -15.0, "intent": "cartoon_accent" },
+    { "t": 47.65, "kind": "pop", "freq": 700, "gain_db": -15.0, "intent": "cartoon_accent" },
+    { "t": 51.75, "kind": "whoosh", "dur": 0.30, "gain_db": -15.5, "intent": "cartoon_accent" },
+    { "t": 57.20, "kind": "sparkle", "gain_db": -14.5, "intent": "cartoon_accent" },
+    { "t": 58.90, "kind": "crickets", "dur": 4.2, "voices": 4, "gain_db": -17.5, "intent": "speaker_recording" },
+    { "t": 63.85, "file": "public/sfx/village/dull_thud.ogg", "clip_dur": 0.55, "gain_db": -12.0, "intent": "real_world" },
+    { "t": 67.05, "kind": "whoosh", "dur": 0.28, "gain_db": -15.0, "intent": "cartoon_accent" },
+    { "t": 67.20, "file": "public/sfx/village/footstep_gravel.mp3", "clip_dur": 2.4, "gain_db": -15.5, "intent": "real_world" }
+  ]
+}

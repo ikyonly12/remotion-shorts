@@ -467,8 +467,16 @@ def _el_fetch_line(
         "xi-api-key": api_key,
         "Content-Type": "application/json",
     })
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    last_err: Exception | None = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=45) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except Exception as exc:
+            last_err = exc
+            if attempt < 2:
+                print(f"    [EL RETRY {attempt+1}/2] transient error ({exc}), retrying...", flush=True)
+    raise last_err if last_err else RuntimeError("ElevenLabs fetch failed")
 
 
 def _resolve_elevenlabs_voice_id(line: dict, cfg: dict, lang: str) -> str:
