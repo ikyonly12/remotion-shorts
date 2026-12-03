@@ -13,8 +13,6 @@ import { DangdutTigaKampung, DANGDUT_TIGA_KAMPUNG_FRAMES } from "./series/dangdu
 import { UjiEkspresi, UJI_EKSPRESI_FRAMES } from "./series/uji-ekspresi/UjiEkspresi"; // TEMPORARY L034 calibration — delete with the folder
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 // TEMPORARY L034 verification composition — remove after cloud-stills QA.
-// TEMPORARY L037/L038 verification composition — remove after cloud-stills QA.
-import { QaRayFix, QA_RAY_FIX_FRAMES } from "./series/qa-ray-fix/QaRayFix";
 
 export const RemotionRoot: React.FC = () => {
 	return (
@@ -119,15 +117,6 @@ export const RemotionRoot: React.FC = () => {
 				id="CalibrationPBR"
 				component={CalibrationPBR}
 				durationInFrames={CALIBRATION_PBR_FRAMES}
-				fps={30}
-				width={1080}
-				height={1920}
-			/>
-			{/* TEMPORARY L037/L038 verification composition — remove after cloud-stills QA. */}
-			<Composition
-				id="QaRayFix"
-				component={QaRayFix}
-				durationInFrames={QA_RAY_FIX_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}
