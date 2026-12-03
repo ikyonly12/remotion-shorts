@@ -1,0 +1,110 @@
+{
+ "slug": "gosip-tiga-kampung",
+ "title": "Gosip yang Diulang Tiga Kali Jadi Terasa Benar (Illusory Truth Effect)",
+ "archetype": "gang_padat_kota",
+ "mood": "golden_afternoon",
+ "duration": 57.22,
+ "target_lufs": -14.2,
+ "music": {
+  "genre": "village_folk_comedy",
+  "bpm": 112,
+  "seed": 42,
+  "target_lufs": -24.5,
+  "duck_db": -5.5,
+  "sections": [
+   {
+    "start": 0.0,
+    "end": 4.35,
+    "energy": "hook"
+   },
+   {
+    "start": 4.35,
+    "end": 27.14,
+    "energy": "groove"
+   },
+   {
+    "start": 27.14,
+    "end": 34.1,
+    "energy": "tense"
+   },
+   {
+    "start": 34.1,
+    "end": 47.96,
+    "energy": "peak"
+   },
+   {
+    "start": 47.96,
+    "end": 57.22,
+    "energy": "payoff"
+   }
+  ]
+ },
+ "sfx": [
+  {
+   "kind": "ambience",
+   "file": "public/sfx/ambience/warung_crowd_murmur.ogg",
+   "t": 0.0,
+   "dur": 57.22,
+   "loop": true,
+   "gain_db": -17.0,
+   "note": "Murmur kerumunan warung siang-sore, sepanjang episode — rekaman asli Public Domain, Wikimedia Commons, File:1 minute at the alexa mall in berlin.ogg oleh thore (pdsounds)"
+  },
+  {
+   "kind": "thud",
+   "intent": "escalation_beat",
+   "t": 18.84,
+   "gain_db": -13.0,
+   "seed": 21,
+   "note": "Eskalasi 1: sarung berubah jadi mobil (L4)"
+  },
+  {
+   "kind": "thud",
+   "intent": "escalation_beat",
+   "t": 26.61,
+   "gain_db": -13.0,
+   "seed": 22,
+   "note": "Eskalasi 2: mobil berubah jadi hadiah lotre (L6)"
+  },
+  {
+   "kind": "chime",
+   "file": "public/sfx/alarm/chat_notif_chime.ogg",
+   "t": 27.08,
+   "clip_dur": 2.0,
+   "gain_db": -10.0,
+   "pan": 0.15,
+   "note": "Notifikasi chat grup RT saat Pak Udin membacakan pesan (L7, voice_fx phone) — rekaman asli CC0 1.0, Wikimedia Commons, File:Airplane Chime Sound Effect.ogg oleh Sharelk"
+  },
+  {
+   "kind": "whoosh",
+   "dur": 0.6,
+   "t": 34.04,
+   "gain_db": -8.0,
+   "seed": 31,
+   "note": "Transisi masuk cutaway 3D meter kebenaran (L9 'Lihat ini')"
+  },
+  {
+   "kind": "sparkle",
+   "t": 36.92,
+   "gain_db": -13.0,
+   "seed": 32,
+   "note": "Kilau reveal meter kebenaran naik (L9 'meter kebenarannya naik')"
+  },
+  {
+   "kind": "whoosh",
+   "dur": 0.5,
+   "t": 38.3,
+   "gain_db": -9.0,
+   "seed": 43,
+   "note": "Transisi keluar cutaway ke penjelasan penelitian 1977 (L10)"
+  },
+  {
+   "kind": "pop",
+   "intent": "cartoon_accent",
+   "t": 56.75,
+   "gain_db": -8.0,
+   "seed": 51,
+   "note": "Aksen punchline penutup 'tapi katanya…' (L12)"
+  }
+ ],
+ "voice_fx": []
+}

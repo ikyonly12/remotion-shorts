@@ -10,6 +10,7 @@ import { KentonganSalahKodeRonda, KENTONGAN_RONDA_FRAMES } from "./series/kenton
 import { WrappedAkunPatunganRt05, WRAPPED_RT05_FRAMES } from "./series/wrapped-akun-patungan-rt05/WrappedAkunPatunganRt05";
 import { WrappedAudioTwinGang, WRAPPED_TWIN_FRAMES } from "./series/wrapped-audio-twin-gang/WrappedAudioTwinGang";
 import { DangdutTigaKampung, DANGDUT_TIGA_KAMPUNG_FRAMES } from "./series/dangdut-tiga-kampung/DangdutTigaKampung";
+import { GosipTigaKali, GOSIP_TIGA_KAMPUNG_FRAMES } from "./series/gosip-tiga-kampung/GosipTigaKali";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 
 export const RemotionRoot: React.FC = () => {
@@ -99,6 +100,14 @@ export const RemotionRoot: React.FC = () => {
 				id="DangdutTigaKampung"
 				component={DangdutTigaKampung}
 				durationInFrames={DANGDUT_TIGA_KAMPUNG_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="GosipTigaKali"
+				component={GosipTigaKali}
+				durationInFrames={GOSIP_TIGA_KAMPUNG_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}

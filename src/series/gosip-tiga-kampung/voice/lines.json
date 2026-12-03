@@ -1,1 +1,127 @@
-{"default_voice":"id_male_doc","lang":"id","lines":[{"mood":"hook","pause":0.09,"speaker":"narrator","text":"Gosip itu tidak perlu benar. Cukup diulang tiga kali. Satu kampung langsung percaya.","voice":"id_male_doc","voice_settings":{"speed":1.19}},{"mood":"narrate","pause":0.09,"speaker":"narrator","text":"Siang itu di warung Bu Siti di gang padat kota, gosip kecil lahir tanpa sengaja: Pak RT beli sarung baru.","voice":"id_male_doc","voice_settings":{"speed":1.16}},{"mood":"gossip","pause":0.09,"speaker":"bu_siti","text":"Eh, dengar-dengar Pak RT beli sarung baru! Mahal katanya, dari pasar kota!","voice":"id_ibu_gosip","voice_settings":{"speed":1.19}},{"mood":"narrate","pause":0.09,"speaker":"narrator","text":"Besoknya gosip itu sampai ke pos ronda, tapi sarungnya sudah berubah jadi mobil.","voice":"id_male_doc","voice_settings":{"speed":1.16}},{"mood":"gossip","pause":0.09,"speaker":"pak_udin","text":"Kata orang, Pak RT beli mobil! Cash, tidak kredit! Gila, kaya mendadak dia!","voice":"id_warga_heboh","voice_settings":{"speed":1.2}},{"mood":"narrate","pause":0.09,"speaker":"narrator","text":"Di grup RT, gosip itu diulang lagi, dan mobilnya berubah jadi hadiah lotre.","voice":"id_male_doc","voice_settings":{"speed":1.16}},{"mood":"dialogue","pause":0.09,"speaker":"pak_udin","text":"Di grup RT ada yang nulis: Pak RT menang lotre! Makanya mau nikah lagi!","voice":"id_warga_heboh","voice_fx":"phone","voice_settings":{"speed":1.19}},{"mood":"shock","pause":0.09,"speaker":"pak_rt","text":"Hmm, masa sih saya menang lotre? Kok saya sendiri baru dengar?","voice":"id_bapak_tegas","voice_settings":{"speed":1.18}},{"mood":"wonder","pause":0.09,"speaker":"narrator","text":"Lihat ini: kalimat yang sama diulang tiga kali, dan meter kebenarannya naik terus.","voice":"id_male_doc","voice_settings":{"speed":1.14}},{"mood":"narrate","pause":0.09,"speaker":"narrator","text":"Penelitian tahun 1977 membuktikan: kalimat yang diulang dinilai makin benar, dari 4,2 ke 4,7 — otak salah membaca kemudahan sebagai kebenaran.","voice":"id_male_doc","voice_settings":{"speed":1.16}},{"mood":"angry","pause":0.09,"speaker":"pak_rt","text":"Seminggu kemudian saya dituduh menang lotre, beli mobil, dan mau nikah lagi — padahal tidak satu pun benar!","voice":"id_bapak_tegas","voice_settings":{"speed":1.18}},{"mood":"punchline","pause":0.1,"speaker":"narrator","text":"Bu Siti protes: itu tidak benar! Warga menjawab: tapi katanya…","voice":"id_male_doc","voice_settings":{"speed":1.16}}]}
+{
+  "default_voice": "id_male_doc",
+  "lang": "id",
+  "lines": [
+    {
+      "mood": "hook",
+      "pause": 0.06,
+      "speaker": "narrator",
+      "text": "Gosip itu tidak perlu benar. Cukup diulang tiga kali. Satu kampung langsung percaya.",
+      "voice": "id_male_doc",
+      "voice_settings": {
+        "speed": 1.19
+      }
+    },
+    {
+      "mood": "narrate",
+      "pause": 0.06,
+      "speaker": "narrator",
+      "text": "Siang itu di warung Bu Siti di gang padat kota, gosip kecil lahir tanpa sengaja: Pak RT beli sarung baru.",
+      "voice": "id_male_doc",
+      "voice_settings": {
+        "speed": 1.16
+      }
+    },
+    {
+      "mood": "gossip",
+      "pause": 0.06,
+      "speaker": "bu_siti",
+      "text": "Eh, dengar-dengar Pak RT beli sarung baru! Mahal katanya, dari pasar kota!",
+      "voice": "id_ibu_gosip",
+      "voice_settings": {
+        "speed": 1.2
+      }
+    },
+    {
+      "mood": "narrate",
+      "pause": 0.06,
+      "speaker": "narrator",
+      "text": "Besoknya gosip itu sampai ke pos ronda, tapi sarungnya sudah berubah jadi mobil.",
+      "voice": "id_male_doc",
+      "voice_settings": {
+        "speed": 1.16
+      }
+    },
+    {
+      "mood": "gossip",
+      "pause": 0.06,
+      "speaker": "pak_udin",
+      "text": "Kata orang, Pak RT beli mobil! Cash, tidak kredit! Gila, kaya mendadak dia!",
+      "voice": "id_warga_heboh",
+      "voice_settings": {
+        "speed": 1.2
+      }
+    },
+    {
+      "mood": "narrate",
+      "pause": 0.06,
+      "speaker": "narrator",
+      "text": "Di grup RT, gosip itu diulang lagi, dan mobilnya berubah jadi hadiah lotre.",
+      "voice": "id_male_doc",
+      "voice_settings": {
+        "speed": 1.16
+      }
+    },
+    {
+      "mood": "dialogue",
+      "pause": 0.06,
+      "speaker": "pak_udin",
+      "text": "Di grup RT ada yang nulis: Pak RT menang lotre! Makanya mau nikah lagi!",
+      "voice": "id_warga_heboh",
+      "voice_fx": "phone",
+      "voice_settings": {
+        "speed": 1.19
+      }
+    },
+    {
+      "mood": "shock",
+      "pause": 0.06,
+      "speaker": "pak_rt",
+      "text": "Hmm, masa sih saya menang lotre? Kok saya sendiri baru dengar?",
+      "voice": "id_bapak_tegas",
+      "voice_settings": {
+        "speed": 1.18
+      }
+    },
+    {
+      "mood": "wonder",
+      "pause": 0.06,
+      "speaker": "narrator",
+      "text": "Lihat ini: kalimat yang sama diulang tiga kali, dan meter kebenarannya naik terus.",
+      "voice": "id_male_doc",
+      "voice_settings": {
+        "speed": 1.14
+      }
+    },
+    {
+      "mood": "narrate",
+      "pause": 0.06,
+      "speaker": "narrator",
+      "text": "Penelitian tahun 1977 membuktikan: kalimat yang diulang dinilai makin benar, dari 4,2 ke 4,7 — otak salah membaca kemudahan sebagai kebenaran.",
+      "voice": "id_male_doc",
+      "voice_settings": {
+        "speed": 1.2
+      }
+    },
+    {
+      "mood": "angry",
+      "pause": 0.06,
+      "speaker": "pak_rt",
+      "text": "Seminggu kemudian saya dituduh menang lotre, beli mobil, dan mau nikah lagi — padahal tidak satu pun benar!",
+      "voice": "id_bapak_tegas",
+      "voice_settings": {
+        "speed": 1.2
+      }
+    },
+    {
+      "mood": "punchline",
+      "pause": 0.06,
+      "speaker": "narrator",
+      "text": "Bu Siti protes: itu tidak benar! Warga menjawab: tapi katanya…",
+      "voice": "id_male_doc",
+      "voice_settings": {
+        "speed": 1.2
+      }
+    }
+  ]
+}

@@ -65,6 +65,22 @@
       "creator": "stephan",
       "source_url": "https://commons.wikimedia.org/wiki/File:Herd_of_goats_bleating.ogg",
       "added_at": "2026-12-03"
+    },
+    "warung_crowd_murmur": {
+      "file": "public/sfx/ambience/warung_crowd_murmur.ogg",
+      "category": "ambience",
+      "license": "Public-Domain",
+      "creator": "thore",
+      "source_url": "https://commons.wikimedia.org/wiki/File:1_minute_at_the_alexa_mall_in_berlin.ogg",
+      "added_at": "2026-12-03"
+    },
+    "chat_notif_chime": {
+      "file": "public/sfx/alarm/chat_notif_chime.ogg",
+      "category": "alarm",
+      "license": "CC0-1.0",
+      "creator": "Sharelk",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Airplane_Chime_Sound_Effect.ogg",
+      "added_at": "2026-12-03"
     }
   }
 }
