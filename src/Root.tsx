@@ -11,8 +11,6 @@ import { WrappedAkunPatunganRt05, WRAPPED_RT05_FRAMES } from "./series/wrapped-a
 import { WrappedAudioTwinGang, WRAPPED_TWIN_FRAMES } from "./series/wrapped-audio-twin-gang/WrappedAudioTwinGang";
 import { DangdutTigaKampung, DANGDUT_TIGA_KAMPUNG_FRAMES } from "./series/dangdut-tiga-kampung/DangdutTigaKampung";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
-// TEMPORARY Rule B verification composition — remove with src/series/rule-b-test/ after cloud-stills QA.
-import { RuleBTest, RULE_B_TEST_FRAMES } from "./series/rule-b-test/RuleBTest";
 // TEMPORARY L037/L038 verification composition — remove after cloud-stills QA.
 import { QaRayFix, QA_RAY_FIX_FRAMES } from "./series/qa-ray-fix/QaRayFix";
 
@@ -111,15 +109,6 @@ export const RemotionRoot: React.FC = () => {
 				id="CalibrationPBR"
 				component={CalibrationPBR}
 				durationInFrames={CALIBRATION_PBR_FRAMES}
-				fps={30}
-				width={1080}
-				height={1920}
-			/>
-			{/* TEMPORARY Rule B verification composition — remove after cloud-stills QA. */}
-			<Composition
-				id="RuleBTest"
-				component={RuleBTest}
-				durationInFrames={RULE_B_TEST_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}
