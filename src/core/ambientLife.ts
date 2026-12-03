@@ -217,6 +217,14 @@ export function createSwayingLaundry(opts: {
 /**
  * Volumetric additive light cone + orbiting motes (`cahaya lampu / senter + debu/laron`)
  * adding genuine Blender-style atmospheric depth beneath night streetlamps or afternoon shafts.
+ *
+ * L038: the cone is a hollow shell, so a flat-opacity material reads as a
+ * hard-edged solid tent: a bright rim ring at the apex and the base, and a
+ * hard silhouette cut where the shell ends against the sky. The cone therefore
+ * carries a vertical gradient alpha texture (0 at the apex, quick ramp to a
+ * mid-shaft peak, 0 at the wide base rim — brightest near the source, fading
+ * with distance) AND a Fresnel silhouette feather (alpha fades where the
+ * surface turns edge-on to the camera), so no rim or outline survives.
  */
 export function createVolumetricLightCone(opts: {
   pos: V3;
@@ -230,7 +238,22 @@ export function createVolumetricLightCone(opts: {
   const group = new THREE.Group();
   group.position.set(...pos);
 
+  // Vertical falloff texture: ConeGeometry UV v=1 is the apex (canvas top),
+  // v=0 the wide base rim (canvas bottom). Transparent at BOTH rims, peak
+  // just below the source, gentle dissipation toward the ground.
+  const coneTex = ctex("volConeGrad", 16, 128, (c) => {
+    const gr = c.createLinearGradient(0, 0, 0, 128);
+    gr.addColorStop(0.0, "rgba(255,255,255,0)");
+    gr.addColorStop(0.18, "rgba(255,255,255,0.9)");
+    gr.addColorStop(0.55, "rgba(255,255,255,0.62)");
+    gr.addColorStop(0.8, "rgba(255,255,255,0.3)");
+    gr.addColorStop(1.0, "rgba(255,255,255,0)");
+    c.fillStyle = gr;
+    c.fillRect(0, 0, 16, 128);
+  });
+
   const coneMat = new THREE.MeshBasicMaterial({
+    map: coneTex,
     color,
     transparent: true,
     opacity,
@@ -238,6 +261,22 @@ export function createVolumetricLightCone(opts: {
     side: THREE.DoubleSide,
     blending: THREE.AdditiveBlending,
   });
+  // Fresnel silhouette feather (L038): fade alpha where the cone surface is
+  // edge-on to the camera, so the shell's outline never draws a hard line.
+  coneMat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vConeNor; varying vec3 vConeView;")
+      .replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nvConeNor = normalize(normalMatrix * normal);\nvConeView = (modelViewMatrix * vec4(position, 1.0)).xyz;",
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vConeNor; varying vec3 vConeView;")
+      .replace(
+        "#include <map_fragment>",
+        "#include <map_fragment>\nfloat coneFacing = abs(dot(normalize(vConeNor), normalize(-vConeView)));\ndiffuseColor.a *= smoothstep(0.0, 0.5, coneFacing);",
+      );
+  };
   const cone = new THREE.Mesh(new THREE.ConeGeometry(bottomRadius, height, 18, 1, true), coneMat);
   cone.position.y = -height * 0.5;
   cone.layers.set(NOINK);

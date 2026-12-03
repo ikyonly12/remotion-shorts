@@ -277,6 +277,7 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
 
     run(["node", "scripts/test_subtitles.mjs", words_json])
     run(["node", "scripts/qa_camera.mjs", os.path.join(ep_dir, "story.ts")])
+    run(["node", "scripts/qa_occlusion.mjs", os.path.join(ep_dir, "story.ts")])
     run(["node", "scripts/qa_contract.mjs"])
     run(["node", "scripts/qa_scene_physics.mjs"])
     breakdown_ts = os.path.join(ep_dir, "breakdown.ts")
