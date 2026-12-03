@@ -10,8 +10,11 @@ import { KentonganSalahKodeRonda, KENTONGAN_RONDA_FRAMES } from "./series/kenton
 import { WrappedAkunPatunganRt05, WRAPPED_RT05_FRAMES } from "./series/wrapped-akun-patungan-rt05/WrappedAkunPatunganRt05";
 import { WrappedAudioTwinGang, WRAPPED_TWIN_FRAMES } from "./series/wrapped-audio-twin-gang/WrappedAudioTwinGang";
 import { DangdutTigaKampung, DANGDUT_TIGA_KAMPUNG_FRAMES } from "./series/dangdut-tiga-kampung/DangdutTigaKampung";
+import { LipsyncTestQa, LIPSYNC_TEST_QA_FRAMES } from "./series/lipsync-test-qa/LipsyncTestQa"; // TEMPORARY L034 verification — delete with the folder
 import { UjiEkspresi, UJI_EKSPRESI_FRAMES } from "./series/uji-ekspresi/UjiEkspresi"; // TEMPORARY L034 calibration — delete with the folder
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
+// TEMPORARY L034 verification composition — remove after cloud-stills QA.
+import { TestSideDetail, TEST_SIDE_DETAIL_FRAMES } from "./series/test-side-detail/TestSideDetail";
 
 export const RemotionRoot: React.FC = () => {
 	return (
@@ -105,6 +108,14 @@ export const RemotionRoot: React.FC = () => {
 				height={1920}
 			/>
 			<Composition
+				id="LipsyncTestQa"
+				component={LipsyncTestQa}
+				durationInFrames={LIPSYNC_TEST_QA_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
 				id="UjiEkspresi"
 				component={UjiEkspresi}
 				durationInFrames={UJI_EKSPRESI_FRAMES}
@@ -116,6 +127,15 @@ export const RemotionRoot: React.FC = () => {
 				id="CalibrationPBR"
 				component={CalibrationPBR}
 				durationInFrames={CALIBRATION_PBR_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			{/* TEMPORARY L034 verification composition — remove after cloud-stills QA. */}
+			<Composition
+				id="TestSideDetail"
+				component={TestSideDetail}
+				durationInFrames={TEST_SIDE_DETAIL_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}
