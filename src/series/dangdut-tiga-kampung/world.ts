@@ -517,6 +517,14 @@ function createGangGapura(key: string): THREE.Group {
   sign.position.set(0, 2.72, GAPURA_Z);
   sign.layers.set(NOINK);
   g.add(sign);
+  // QA R1: back face so the sign reads correctly from Kampung Sebelah too
+  // (DoubleSide back face renders mirrored — "GANG MELATI" was reversed in
+  // the shot-8 OTS at f595). Same trick as makeNeonBoxSign's backFace.
+  const backSign = sign.clone();
+  backSign.position.set(0, 2.72, GAPURA_Z - 0.012);
+  backSign.rotation.y = Math.PI;
+  backSign.layers.set(NOINK);
+  g.add(backSign);
   const wireMat = makePBRMat({ key: `gp_wr_${key}`, color: "#2b2b2e", roughness: 0.6, metalness: 0.4 });
   for (const wx of [-0.7, 0.7]) {
     const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.28, 6), wireMat);
@@ -657,7 +665,11 @@ export function createDangdutWorld(): StoryWorld {
   const lot = street.zoning.heroLots[0];
   const tent = createHajatanTent("dg_tent");
   tent.position.set(...lot.pos);
-  tent.rotation.y = lot.rotY;
+  // QA R1: +PI so the spanduk banner + curtains face the street (+z). With
+  // lot.rotY alone the banner sat on the far side and its DoubleSide back
+  // face rendered the text MIRRORED from every street camera (f0/f65/f241/
+  // f1594). Tent shell/poles/ridge are symmetric under this rotation.
+  tent.rotation.y = lot.rotY + Math.PI;
   root.add(tent);
 
   // Birdcage hanging from the tent ridge pole (real mount point, zero floating).
@@ -771,6 +783,10 @@ export function createDangdutWorld(): StoryWorld {
   // 9. Isolated 3D inversion cutaway chamber (z = 140).
   const cutawayRig = createInversionCutawayRig({ key: "dg_cut" });
   cutawayRig.group.position.set(...CUTAWAY_ORIGIN);
+  // QA R1: 0.85 so the 3.3 m diorama + side labels fit the 9:16 frame —
+  // UDARA DINGIN / UDARA HANGAT / title / Kampung plaques were all clipped
+  // at f1121/f1238/f1353/f1453. (Cutaway cameras in story.ts pulled back too.)
+  cutawayRig.group.scale.setScalar(0.85);
   root.add(cutawayRig.group);
 
   // Dusk golden dust + night fireflies across the gang.
@@ -786,6 +802,10 @@ export function createDangdutWorld(): StoryWorld {
 
   // Crowd: near-tent dancers + far-end Kampung Sebelah dancers + 2 background.
   // Dancing arm poses cycle with time (<= 1.4 s per pose) so the crowd never freezes.
+  // QA R1: f2 (0.55, -18.1) -> (-1.9, -19.2): she stood dead-centre 1.25 m
+  // from the shot-10/12 lenses and her face filled f779/f997, hiding the
+  // subject. b2 (2.6, 0.6) -> (3.4, -11.0): he stood in the shot-19 camera
+  // corridor and was sliced at the right edge at f1848.
   const crowdBase: Array<{
     id: string; x: number; z: number; armPose: ArmPose; facing: "front" | "back" | "side"; dance: boolean;
   }> = [
@@ -794,11 +814,11 @@ export function createDangdutWorld(): StoryWorld {
     { id: "n3", x: -2.0, z: -8.4, armPose: "gossip_whisper", facing: "side", dance: true },
     { id: "n4", x: 2.6, z: -9.8, armPose: "laugh_bounce", facing: "front", dance: true },
     { id: "f1", x: -1.15, z: -17.4, armPose: "laugh_bounce", facing: "front", dance: true },
-    { id: "f2", x: 0.55, z: -18.1, armPose: "two_hand_hold", facing: "front", dance: true },
+    { id: "f2", x: -1.9, z: -19.2, armPose: "two_hand_hold", facing: "front", dance: true },
     { id: "f3", x: -0.6, z: -19.8, armPose: "gossip_whisper", facing: "front", dance: true },
     { id: "f4", x: 1.5, z: -20.6, armPose: "laugh_bounce", facing: "front", dance: true },
     { id: "b1", x: -2.1, z: 1.2, armPose: "arms_crossed", facing: "back", dance: false },
-    { id: "b2", x: 2.6, z: 0.6, armPose: "idle", facing: "front", dance: false },
+    { id: "b2", x: 3.4, z: -11.0, armPose: "idle", facing: "front", dance: false },
   ];
   const DANCE_POSES: ArmPose[] = ["laugh_bounce", "two_hand_hold", "gossip_whisper", "shrug"];
 

@@ -165,8 +165,10 @@ export function cameraFor(shotId: number, f: number): Cam {
       });
     case 3:
       // Crane sweep high above the Pak RT tent as dusk settles.
+      // QA R1: focus pulled left so Pak RT stays inside the 9:16 frame
+      // (was at the left edge, half out of frame at f241).
       return craneSweepShot({
-        focusPoint: [4.6, 1.2, -4.6],
+        focusPoint: [3.9, 1.2, -4.3],
         startPos: [0.2, 4.2, 0.5],
         endPos: [1.4, 2.2, -0.6],
         progress: u,
@@ -176,12 +178,14 @@ export function cameraFor(shotId: number, f: number): Cam {
       });
     case 4:
       // Macro insert: woofer stack pulsing with the 120 BPM bass.
+      // QA R1: pulled back (was 2.2 m / fov 34 — cabinets filled the whole
+      // frame as unreadable black slabs at f329).
       return driftCam(
         fullCam(
           macroInsertShot({
             target: [SPEAKER_POS[0], 1.0, SPEAKER_POS[2]],
-            offset: [-1.25, 0.1, 1.8],
-            fov: 34,
+            offset: [-1.9, 0.35, 2.9],
+            fov: 40,
           }),
         ),
         u,
@@ -200,12 +204,14 @@ export function cameraFor(shotId: number, f: number): Cam {
       });
     case 6:
       // Crash zoom on "Bass-nya dijamin nendang sampai ke ujung gang!"
+      // QA R1: eased end zoom (was toFov 30 / pull 0.28 — face cropped at
+      // both edges at f476).
       return crashZoomShot({
         target: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]],
         fromPos: [2.0, 1.5, -0.9],
         fromFov: 54,
-        toFov: 30,
-        pullFraction: 0.28,
+        toFov: 36,
+        pullFraction: 0.2,
         progress: u,
         snapEndU: 0.22,
         rollDeg: 3.8,
@@ -221,13 +227,15 @@ export function cameraFor(shotId: number, f: number): Cam {
       });
     case 8:
       // Over the shoulder of Warga: the dangdut comes from behind the gapura.
+      // QA R1: distBack 1.6 -> 3.2 (foreground heads filled the frame edges
+      // as giant blurred blobs at f595; gapura/alley unreadable).
       return driftCam(
         fullCam(
           overShoulderShot({
             anchor: WARGA_LEAD_BASE,
             subject: [0, 0, -7.5],
             shoulderSide: -1,
-            distBack: 1.6,
+            distBack: 3.2,
             height: 1.6,
             fov: 42,
           }),
@@ -237,12 +245,14 @@ export function cameraFor(shotId: number, f: number): Cam {
       );
     case 9:
       // Macro insert: the neighbour's goat nodding along to the bass (120 BPM).
+      // QA R1: pulled back + aimed higher (was 2.1 m on the body centre —
+      // torso filled the frame as a beige blob, head/neck out of frame f679).
       return driftCam(
         fullCam(
           macroInsertShot({
-            target: [GOAT_POS[0], 0.75, GOAT_POS[2]],
-            offset: [-1.3, 0.2, 1.6],
-            fov: 34,
+            target: [GOAT_POS[0], 0.8, GOAT_POS[2]],
+            offset: [-1.9, 0.25, 2.6],
+            fov: 40,
           }),
         ),
         u,
@@ -250,9 +260,12 @@ export function cameraFor(shotId: number, f: number): Cam {
       );
     case 10:
       // Dutch reaction: warga laughing at the dancing goat.
+      // QA R1: flipped to the other side (sideOffset +2.05 put crowd dancer
+      // f2 dead-centre 1.25 m from the lens — her face filled f779, subject
+      // invisible). f2 also moved in world.ts so this angle stays clean.
       return dutchReactionShot({
         subjectHead: [WARGA_LEAD_BASE[0], 1.4, WARGA_LEAD_BASE[2]],
-        sideOffset: 2.05,
+        sideOffset: -2.05,
         dist: 1.0,
         fov: 38,
         rollDeg: 3.4,
@@ -260,10 +273,13 @@ export function cameraFor(shotId: number, f: number): Cam {
       });
     case 11:
       // Speaker close-up from the other side: Pak RT confused, guests multiplying.
+      // QA R1: sideOffset 1.05 -> 1.9, dist 2.1 -> 2.3 (a tent bamboo pole at
+      // (3.0, -2.05) sat exactly on the sightline and sliced Pak RT's face
+      // in half at f886).
       return speakerCloseShot({
         speakerBase: PAK_RT_BASE,
-        sideOffset: 1.05,
-        dist: 2.1,
+        sideOffset: 1.9,
+        dist: 2.3,
         fov: 36,
         progress: u,
         push: 0.25,
@@ -284,51 +300,62 @@ export function cameraFor(shotId: number, f: number): Cam {
     }
     case 13:
       // Cutaway B-roll orbit: cold air below, warm air above, waves bending.
+      // QA R1: radius 4.6 -> 5.4, fov 46 -> 50 (side labels UDARA DINGIN /
+      // UDARA HANGAT were clipped at both frame edges at f1121; rig also
+      // scaled 0.85 in world.ts).
       return cutawayBrollShot({
         center: CUTAWAY_CORE,
-        radius: 4.6,
+        radius: 5.4,
         height: 0.55,
         arcStartRad: -0.35,
         arcEndRad: 0.15,
-        fov: 46,
+        fov: 50,
         progress: u,
       });
     case 14:
       // Low reveal inside the chamber: waves rise, bend, and return to earth.
+      // QA R1: pulled back (camOffset z 3.8 -> 5.2, fov 44 -> 48 — Kampung
+      // plaques were cut off at the bottom edge at f1238).
       return lowRevealShot({
         subject: CUTAWAY_CORE,
-        camOffset: [1.9, 0, 3.8],
+        camOffset: [2.5, 0, 5.2],
         height: 0.85,
-        fov: 44,
+        fov: 48,
         rollDeg: -2.3,
         progress: u,
       });
     case 15:
       // Cutaway B-roll orbit: bass travels farthest — pulse reaches Kampung 3.
+      // QA R1: radius 4.4 -> 5.2, fov 42 -> 48 (title + side labels clipped
+      // at f1353).
       return cutawayBrollShot({
         center: [0.2, 1.0, CUTAWAY_Z],
-        radius: 4.4,
+        radius: 5.2,
         height: 0.6,
         arcStartRad: 0.3,
         arcEndRad: 0.62,
-        fov: 42,
+        fov: 48,
         progress: u,
       });
     case 16:
       // Crane sweep above the three kampungs: bass heard for kilometres.
+      // QA R1: pulled back (was z 144.8 -> 142.6 — title missing, Kampung 3
+      // plaque clipped at the right edge at f1453).
       return craneSweepShot({
         focusPoint: [0, 1.1, CUTAWAY_Z],
-        startPos: [-1.2, 2.9, 144.8],
-        endPos: [0.6, 1.7, 142.6],
+        startPos: [-1.6, 3.2, 146.2],
+        endPos: [1.0, 2.2, 144.6],
         progress: u,
-        fovStart: 48,
-        fovEnd: 44,
+        fovStart: 50,
+        fovEnd: 46,
         t,
       });
     case 17:
       // Orbit arc back to the gang: not mystical — temperature inversion.
+      // QA R1: orbit centre [4.4, -4.4] -> [3.6, -4.0] (Pak RT was half out
+      // of the left edge at f1594).
       return orbitArcShot({
-        center: [4.4, 0, -4.4],
+        center: [3.6, 0, -4.0],
         radius: 6.28,
         height: 2.4,
         startDeg: -52.7,
@@ -340,13 +367,15 @@ export function cameraFor(shotId: number, f: number): Cam {
       });
     case 18:
       // Speaker close-up: punchline — the hajatan officially has three kampungs.
+      // QA R1: dist 2.2 -> 2.5, push 0.25 -> 0.2 (face cropped at both edges
+      // at f1758).
       return speakerCloseShot({
         speakerBase: PAK_RT_BASE,
         sideOffset: -1.05,
-        dist: 2.2,
+        dist: 2.5,
         fov: 35,
         progress: u,
-        push: 0.25,
+        push: 0.2,
         t,
       });
     case 19:

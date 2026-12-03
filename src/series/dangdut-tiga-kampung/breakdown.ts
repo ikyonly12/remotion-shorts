@@ -140,7 +140,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 3, label: "Setting — Crane di Atas Tenda Hajatan", locationId: "hajatan_gang", mood: DUSK,
-    camera: { pos: [0.2, 4.2, 0.5], look: [4.6, 1.2, -4.6], fov: 52, roll: 0 },
+    camera: { pos: [0.2, 4.2, 0.5], look: [3.9, 1.2, -4.3], fov: 52, roll: 0 },
     beatIntent: "Senja di gang padat kota; tenda hajatan di depan rumah Pak RT",
     requiredInFrameProps: ["tenda_hajatan"],
     passiveActors: [{ id: "pak_rt", pos: PAK_RT_BASE }],
@@ -149,7 +149,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 4, label: "Setting — Macro Tumpukan Speaker Sound System", locationId: "hajatan_gang", mood: DUSK,
-    camera: { pos: [1.5, 1.1, -4.6], look: [2.75, 1.0, -6.4], fov: 34, roll: 0 },
+    camera: { pos: [0.85, 1.35, -3.5], look: [2.75, 1.0, -6.4], fov: 40, roll: 0 },
     beatIntent: "Sound system sudah dipanaskan sejak magrib — woofer berdenyut ikut bass",
     requiredInFrameProps: ["speaker_stack"],
     requiredCoreAssets: [{ actionKeyword: "sound system dipanaskan", assetKind: "speaker_stack", propId: "speaker_stack" }],
@@ -167,7 +167,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 6, label: "Crash Zoom — Bass Nendang Sampai Ujung Gang", locationId: "hajatan_gang", mood: DUSK_TENSE,
-    camera: { pos: [2.0, 1.5, -0.9], look: [2.55, 1.45, -3.7], fov: 30, roll: 0.05 },
+    camera: { pos: [2.0, 1.5, -0.9], look: [2.55, 1.45, -3.7], fov: 36, roll: 0.05 },
     beatIntent: "Crash zoom menegaskan kesombongan Pak RT soal bass",
     speakingActor: { id: "pak_rt", pos: PAK_RT_BASE, isDialogue: true },
     maxSinglePoseSec: 1.4,
@@ -185,7 +185,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 8, label: "Over Shoulder — Warga Menatap ke Arah Hajatan", locationId: "kampung_sebelah", mood: NIGHT_JOY,
-    camera: { pos: [-0.35, 1.6, -17.0], look: [0.3, 1.3, -7.5], fov: 42, roll: 0 },
+    camera: { pos: [0.0, 1.6, -21.8], look: [0.3, 1.3, -7.5], fov: 42, roll: 0 },
     beatIntent: "Dari bahu warga: suara dangdut datang dari balik gapura, dari hajatan Pak RT",
     requiredInFrameProps: ["gapura_gang"],
     xfade: 6,
@@ -193,7 +193,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 9, label: "Macro — Kambing Mengangguk Ikut Bass", locationId: "kampung_sebelah", mood: NIGHT_JOY,
-    camera: { pos: [1.3, 0.95, -17.9], look: [2.6, 0.75, -19.5], fov: 34, roll: 0 },
+    camera: { pos: [0.7, 1.05, -16.9], look: [2.6, 0.8, -19.5], fov: 40, roll: 0 },
     beatIntent: "Visual joke: kambing tetangga mengangguk-angguk mengikuti bass",
     requiredInFrameProps: ["kambing_tetangga"],
     requiredCoreAssets: [{ actionKeyword: "kambing mengangguk ikut bass", assetKind: "goat", propId: "kambing_tetangga" }],
@@ -202,7 +202,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 10, label: "Dutch — Warga Ngakak Lihat Kambing Joget", locationId: "kampung_sebelah", mood: NIGHT_JOY,
-    camera: { pos: [1.7, 1.5, -17.6], look: [-0.35, 1.4, -18.6], fov: 38, roll: 0.06 },
+    camera: { pos: [-2.4, 1.5, -17.6], look: [-0.35, 1.4, -18.6], fov: 38, roll: 0.06 },
     beatIntent: "Reaksi warga: kambing jadi penonton paling setia",
     passiveActors: [{ id: "warga_sebelah", pos: WARGA_LEAD_BASE }],
     xfade: 6,
@@ -210,7 +210,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 11, label: "Pak RT — Kok Tamu Saya Nambah dari Kampung Sebelah?", locationId: "hajatan_gang", mood: DUSK_TENSE,
-    camera: { pos: [3.6, 1.42, -1.9], look: [2.55, 1.42, -3.7], fov: 36, roll: 0 },
+    camera: { pos: [4.45, 1.42, -1.4], look: [2.55, 1.42, -3.7], fov: 36, roll: 0 },
     beatIntent: "Pak RT bingung: suara dari mana, kok tamu nambah",
     speakingActor: { id: "pak_rt", pos: PAK_RT_BASE, isDialogue: true },
     maxSinglePoseSec: 1.7,
@@ -228,7 +228,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 13, label: "Cutaway 3D — Inversi Suhu Membelokkan Suara", locationId: "cutaway_inversi", mood: CUTAWAY_NIGHT,
-    camera: { pos: [-1.6, 1.9, 144.6], look: [0, 1.35, 140], fov: 46, roll: 0 },
+    camera: { pos: [-1.85, 1.9, 145.1], look: [0, 1.35, 140], fov: 50, roll: 0 },
     beatIntent: "Cutaway: malam hari, udara dingin di bawah, hangat di atas; gelombang membelok kembali ke tanah",
     requiredInFrameProps: ["inversi_cutaway"],
     requiredCoreAssets: [{ actionKeyword: "gelombang suara membelok karena inversi suhu", assetKind: "cutaway_rig", propId: "inversi_cutaway" }],
@@ -237,7 +237,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 14, label: "Cutaway 3D — Low Reveal Lengkung Gelombang", locationId: "cutaway_inversi", mood: CUTAWAY_NIGHT,
-    camera: { pos: [1.9, 0.85, 143.8], look: [-0.3, 1.5, 139.6], fov: 44, roll: -0.04 },
+    camera: { pos: [2.5, 0.85, 145.2], look: [-0.3, 1.5, 139.6], fov: 48, roll: -0.04 },
     beatIntent: "Sudut rendah: gelombang naik ke lapisan hangat lalu membelok turun",
     requiredInFrameProps: ["inversi_cutaway"],
     xfade: 6,
@@ -245,7 +245,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 15, label: "Cutaway 3D — Bass Merambat Paling Jauh", locationId: "cutaway_inversi", mood: CUTAWAY_NIGHT,
-    camera: { pos: [1.4, 1.6, 144.4], look: [0.2, 1.0, 139.8], fov: 42, roll: 0 },
+    camera: { pos: [1.7, 1.6, 145.0], look: [0.2, 1.0, 139.8], fov: 48, roll: 0 },
     beatIntent: "Cutaway: bass (frekuensi rendah) paling sedikit diserap udara, sampai Kampung 3",
     requiredInFrameProps: ["inversi_cutaway"],
     xfade: 0,
@@ -253,7 +253,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 16, label: "Cutaway 3D — Crane di Atas Tiga Kampung", locationId: "cutaway_inversi", mood: CUTAWAY_NIGHT,
-    camera: { pos: [-1.2, 2.9, 144.8], look: [0, 1.1, 140], fov: 48, roll: 0 },
+    camera: { pos: [-1.6, 3.2, 146.2], look: [0, 1.1, 140], fov: 50, roll: 0 },
     beatIntent: "Crane menutup cutaway: bass bisa terdengar sampai berkilo-kilometer",
     requiredInFrameProps: ["inversi_cutaway"],
     xfade: 6,
@@ -261,7 +261,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 17, label: "Pivot — Orbit Kembali ke Gang Hajatan", locationId: "hajatan_gang", mood: NIGHT_WARM,
-    camera: { pos: [-0.6, 2.4, -0.6], look: [4.4, 1.3, -4.4], fov: 48, roll: 0 },
+    camera: { pos: [-1.4, 2.4, -0.2], look: [3.6, 1.3, -4.0], fov: 48, roll: 0 },
     beatIntent: "Pivot: bukan mistis, bukan undangan gaib — ini inversi suhu",
     requiredInFrameProps: ["tenda_hajatan"],
     passiveActors: [{ id: "pak_rt", pos: PAK_RT_BASE }],
@@ -270,7 +270,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 18, label: "Callback — Hajatan Resmi Punya Penonton Tiga Kampung", locationId: "hajatan_gang", mood: NIGHT_WARM,
-    camera: { pos: [1.5, 1.45, -1.5], look: [2.55, 1.42, -3.7], fov: 35, roll: 0 },
+    camera: { pos: [1.5, 1.45, -1.2], look: [2.55, 1.42, -3.7], fov: 35, roll: 0 },
     beatIntent: "Punchline Pak RT: resmi tiga kampung — yang penting jangan minta berkat dua kali",
     speakingActor: { id: "pak_rt", pos: PAK_RT_BASE, isDialogue: true },
     maxSinglePoseSec: 1.6,
