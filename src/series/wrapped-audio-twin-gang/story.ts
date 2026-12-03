@@ -20,7 +20,6 @@ import {
   lowRevealShot,
   macroInsertShot,
   orbitArcShot,
-  overShoulderShot,
   parallaxRevealShot,
   rackFocusDof,
   shotAt,
@@ -43,7 +42,7 @@ export const CUTAWAY_RIGHT_NODE: V3 = [0.86, 1.24, 140.25];
 
 export const BU_RATNA_TERAS_BASE: V3 = [-1.62, 0, -11.35];
 export const REZA_TERAS_BASE: V3 = [0.22, 0, -10.95];
-export const BIMO_TERAS_BASE: V3 = [1.05, 0, -11.55];
+export const BIMO_TERAS_BASE: V3 = [1.34, 0, -11.78];
 export const BANG_OPIK_BASE: V3 = [-0.95, 0, -12.35];
 
 /** Live sprint positions during the climax chase down the urban gang (`f >= 1524`, `t >= 50.8s`). */
@@ -65,26 +64,26 @@ export function buRatnaChasePos(t: number): V3 {
 }
 
 export const SHOTS: ShotSpec[] = [
-  { id: 1, a: 0, b: 135, light: "day", scene: "warung_gang", subject: "warung_group", sunAz: 10, sunEl: 22, xfade: 0 },
-  { id: 2, a: 135, b: 228, light: "day", scene: "warung_gang", subject: "reza", transition: "dissolve", dissolveFrames: 10, sunAz: 12, sunEl: 22 },
-  { id: 3, a: 228, b: 318, light: "day", scene: "warung_gang", subject: "reza", transition: "cut", sunAz: 10, sunEl: 23 },
-  { id: 4, a: 318, b: 430, light: "day", scene: "warung_gang", subject: "bimo", transition: "dissolve", dissolveFrames: 10, sunAz: 12, sunEl: 22 },
-  { id: 5, a: 430, b: 505, light: "day", scene: "warung_gang", subject: "wrapped_phone", transition: "dissolve", dissolveFrames: 10, sunAz: 8, sunEl: 24 },
-  { id: 6, a: 505, b: 564, light: "day", scene: "warung_gang", subject: "reza", transition: "dissolve", dissolveFrames: 8, sunAz: 14, sunEl: 21 },
-  { id: 7, a: 564, b: 638, light: "day", scene: "warung_gang", subject: "mba_sari", transition: "dissolve", dissolveFrames: 10, sunAz: 12, sunEl: 22 },
-  { id: 8, a: 638, b: 712, light: "day", scene: "warung_gang", subject: "mba_sari", transition: "cut", sunAz: 10, sunEl: 23 },
+  { id: 1, a: 0, b: 135, light: "day", scene: "warung_gang", subject: "warung_group", sunAz: 16, sunEl: 17, xfade: 0 },
+  { id: 2, a: 135, b: 228, light: "day", scene: "warung_gang", subject: "reza", transition: "dissolve", dissolveFrames: 10, sunAz: 16, sunEl: 17 },
+  { id: 3, a: 228, b: 318, light: "day", scene: "warung_gang", subject: "reza", transition: "cut", sunAz: 15, sunEl: 18 },
+  { id: 4, a: 318, b: 430, light: "day", scene: "warung_gang", subject: "bimo", transition: "dissolve", dissolveFrames: 10, sunAz: 16, sunEl: 17 },
+  { id: 5, a: 430, b: 505, light: "day", scene: "warung_gang", subject: "wrapped_phone", transition: "dissolve", dissolveFrames: 10, sunAz: 12, sunEl: 19 },
+  { id: 6, a: 505, b: 564, light: "day", scene: "warung_gang", subject: "reza", transition: "dissolve", dissolveFrames: 8, sunAz: 16, sunEl: 17 },
+  { id: 7, a: 564, b: 638, light: "day", scene: "warung_gang", subject: "mba_sari", transition: "dissolve", dissolveFrames: 10, sunAz: 16, sunEl: 17 },
+  { id: 8, a: 638, b: 712, light: "day", scene: "warung_gang", subject: "mba_sari", transition: "cut", sunAz: 15, sunEl: 18 },
   { id: 9, a: 712, b: 825, light: "day", scene: "cutaway_audio_twin", subject: "cutaway", transition: "dissolve", dissolveFrames: 12, sunAz: 0, sunEl: 32 },
   { id: 10, a: 825, b: 938, light: "day", scene: "cutaway_audio_twin", subject: "cutaway", transition: "cut", sunAz: 10, sunEl: 30 },
   { id: 11, a: 938, b: 1056, light: "day", scene: "cutaway_audio_twin", subject: "cutaway", transition: "cut", sunAz: -10, sunEl: 32 },
-  { id: 12, a: 1056, b: 1156, light: "day", scene: "teras_kos", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 12, sunAz: 12, sunEl: 22 },
-  { id: 13, a: 1156, b: 1238, light: "day", scene: "teras_kos", subject: "bu_ratna", transition: "cut", sunAz: 14, sunEl: 21 },
-  { id: 14, a: 1238, b: 1344, light: "day", scene: "teras_kos", subject: "bimo", transition: "dissolve", dissolveFrames: 10, sunAz: 10, sunEl: 22 },
-  { id: 15, a: 1344, b: 1424, light: "day", scene: "teras_kos", subject: "bang_opik", transition: "dissolve", dissolveFrames: 10, sunAz: 8, sunEl: 22 },
-  { id: 16, a: 1424, b: 1524, light: "day", scene: "teras_kos", subject: "reza", transition: "dissolve", dissolveFrames: 8, sunAz: 12, sunEl: 22 },
-  { id: 17, a: 1524, b: 1616, light: "day", scene: "teras_kos", subject: "reza", transition: "cut", sunAz: 10, sunEl: 22 },
-  { id: 18, a: 1616, b: 1708, light: "day", scene: "teras_kos", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 8, sunAz: 16, sunEl: 24 },
-  { id: 19, a: 1708, b: 1792, light: "day", scene: "teras_kos", subject: "gang_chase", transition: "dissolve", dissolveFrames: 10, sunAz: 10, sunEl: 23 },
-  { id: 20, a: 1792, b: TOTAL, light: "day", scene: "teras_kos", subject: "gang_chase", transition: "cut", sunAz: 10, sunEl: 24 },
+  { id: 12, a: 1056, b: 1156, light: "day", scene: "teras_kos", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 12, sunAz: 16, sunEl: 17 },
+  { id: 13, a: 1156, b: 1238, light: "day", scene: "teras_kos", subject: "bu_ratna", transition: "cut", sunAz: 16, sunEl: 17 },
+  { id: 14, a: 1238, b: 1344, light: "day", scene: "teras_kos", subject: "bimo", transition: "dissolve", dissolveFrames: 10, sunAz: 15, sunEl: 17 },
+  { id: 15, a: 1344, b: 1424, light: "day", scene: "teras_kos", subject: "bang_opik", transition: "dissolve", dissolveFrames: 10, sunAz: 14, sunEl: 18 },
+  { id: 16, a: 1424, b: 1524, light: "day", scene: "teras_kos", subject: "reza", transition: "dissolve", dissolveFrames: 8, sunAz: 16, sunEl: 17 },
+  { id: 17, a: 1524, b: 1616, light: "day", scene: "teras_kos", subject: "reza", transition: "cut", sunAz: 16, sunEl: 17 },
+  { id: 18, a: 1616, b: 1708, light: "day", scene: "teras_kos", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 8, sunAz: 16, sunEl: 18 },
+  { id: 19, a: 1708, b: 1792, light: "day", scene: "teras_kos", subject: "gang_chase", transition: "dissolve", dissolveFrames: 10, sunAz: 16, sunEl: 17 },
+  { id: 20, a: 1792, b: TOTAL, light: "day", scene: "teras_kos", subject: "gang_chase", transition: "cut", sunAz: 16, sunEl: 18 },
 ];
 
 export const KICKS: Kick[] = [
@@ -162,16 +161,16 @@ export function evalCam(f: number): Cam {
         t,
       });
     case 4:
-      return fullCam(
-        overShoulderShot({
-          anchor: REZA_WARUNG_BASE,
-          subject: BIMO_WARUNG_BASE,
-          shoulderSide: -1,
-          distBack: 2.15 - glide(u) * 0.25,
-          height: 1.62,
-          fov: 40,
-        }),
-      );
+      return speakerCloseShot({
+        speakerBase: BIMO_WARUNG_BASE,
+        headHeight: 1.44,
+        sideOffset: -0.42,
+        dist: 2.75,
+        fov: 38,
+        progress: u,
+        push: 0.20,
+        t,
+      });
     case 5:
       return driftCam(
         fullCam(
@@ -250,11 +249,11 @@ export function evalCam(f: number): Cam {
       });
     case 12:
       return foregroundFrameShot({
-        foregroundProp: [-1.25, 1.12, -8.55],
+        foregroundProp: [-1.55, 1.05, -8.35],
         subject: [-1.18, 1.24, -11.35],
-        sideShift: 0.38,
-        height: 1.38,
-        distPastFg: 2.75,
+        sideShift: 0.42,
+        height: 1.42,
+        distPastFg: 2.55,
         fov: 54,
         progress: u,
         t,

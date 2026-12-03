@@ -441,7 +441,7 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
   wrgMenuSign.rotation.y = -0.82;
   outdoorGroup.add(wrgMenuSign);
 
-  const neonWifi = makeNeonBoxSign("tw_wifi", ["WIFI GANG 08", "NONTON WRAPPED"], "#1ed760");
+  const neonWifi = makeNeonBoxSign("tw_wifi", ["WIFI GANG 08", "NONTON WRAPPED"], "#0284c7");
   neonWifi.position.set(2.88, 0, -5.65);
   neonWifi.rotation.y = -0.42;
   outdoorGroup.add(neonWifi);
@@ -449,14 +449,14 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
   const kosSign = createPBRSignPost("tw_kos_sign", ["KOS BERKAH LT.1-2", "WAJIB BAYAR TEPAT"], {
     w: 0.88,
     h: 0.54,
-    postH: 1.38,
+    postH: 1.85,
     bg: "#5c3f28",
     accentBg: "#8a293c",
     textCol: "#efe6d0",
     fontSize: 36,
   });
-  kosSign.position.set(-2.16, 0, -12.05);
-  kosSign.rotation.y = 0.45;
+  kosSign.position.set(-2.02, 0, -11.95);
+  kosSign.rotation.y = 0.44;
   outdoorGroup.add(kosSign);
 
   const houseNum = makeHouseNumberPlaque("tw_hn", ["KOS NO. 08", "GANG MELATI"]);
@@ -471,7 +471,7 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
     accentBg: "#8a293c",
     textCol: "#221d1a",
   });
-  kosPoster.position.set(-2.22, 1.32, -10.85);
+  kosPoster.position.set(-2.22, 1.38, -13.15);
   kosPoster.rotation.y = Math.PI * 0.42;
   outdoorGroup.add(kosPoster);
 
@@ -502,8 +502,8 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
   outdoorGroup.add(acGrp);
 
   const bikeRig = createBicycleRig({ key: "tw_bike", frameCol: "#2d6a88", withBasket: true });
-  bikeRig.group.position.set(-1.35, 0, -8.55);
-  bikeRig.group.rotation.y = Math.PI * 0.42;
+  bikeRig.group.position.set(-1.58, 0, -8.35);
+  bikeRig.group.rotation.y = 1.22;
   outdoorGroup.add(bikeRig.group);
 
   // 3. Isolated 3D Audio Twin Vector Matcher Cutaway Chamber (`z = 140`)
@@ -575,10 +575,10 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
       : {
           ...prof,
           fog: { ...prof.fog, density: 0.0052, color: "#dce7f2" },
-          envIntensity: 0.85,
-          sun: { ...prof.sun, intensity: 3.1, color: "#fff2d8" },
+          envIntensity: 0.86,
+          sun: { ...prof.sun, intensity: 3.2, color: "#ffefd0" },
           hemi: { ...prof.hemi, intensity: 0.56 },
-          scatter: { ...prof.scatter, sunGlowCol: "#fff3d6", sunGlowStr: 0.55 },
+          scatter: { ...prof.scatter, sunGlowCol: "#ffe6a8", sunGlowStr: 0.72 },
         };
 
     const sunDir = applyPBRShotLighting(sky, shot.id, shot.light, camSpec, cam, scene, {
@@ -587,13 +587,13 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
       hdriTex: isCutaway ? assets.hdris.night : assets.hdris.day,
       profileOverride,
       sunMode: "world",
-      sunAz: shot.sunAz ?? 10,
-      sunEl: shot.sunEl ?? 22,
-      godRaysOpacity: isCutaway ? 0 : 0.22,
+      sunAz: shot.sunAz ?? 16,
+      sunEl: shot.sunEl ?? 17,
+      godRaysOpacity: isCutaway ? 0 : 0.34,
       godRaysAnchor: "world",
       godRaysShimmer: 0.14,
       godRaysTime: t,
-      sunFlareOpacity: isCutaway ? 0 : 0.30,
+      sunFlareOpacity: isCutaway ? 0 : 0.42,
       hideClouds: isCutaway,
     });
 

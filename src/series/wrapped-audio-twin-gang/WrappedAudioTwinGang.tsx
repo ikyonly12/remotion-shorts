@@ -24,8 +24,8 @@ const CALLOUTS: CalloutItem[] = [
   },
   {
     id: "pantura_0300",
-    startSec: 15.2,
-    endSec: 18.7,
+    startSec: 17.0,
+    endSec: 19.6,
     yPct: 10,
     title: "03.00 SUBUH: DANGDUT PANTURA",
     subtitle: "TOP #1 • 418 JAM FULL BASS",
@@ -66,10 +66,10 @@ function resolveTwinShotProfile(shotId: number): PbrQualityProfile | undefined {
   return {
     ...prof,
     fog: { ...prof.fog, density: 0.0052, color: "#dce7f2" },
-    envIntensity: 0.85,
-    sun: { ...prof.sun, intensity: 3.1, color: "#fff2d8" },
+    envIntensity: 0.86,
+    sun: { ...prof.sun, intensity: 3.2, color: "#ffefd0" },
     hemi: { ...prof.hemi, intensity: 0.56 },
-    scatter: { ...prof.scatter, sunGlowCol: "#fff3d6", sunGlowStr: 0.55 },
+    scatter: { ...prof.scatter, sunGlowCol: "#ffe6a8", sunGlowStr: 0.72 },
   };
 }
 
