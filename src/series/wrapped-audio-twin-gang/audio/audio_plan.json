@@ -1,0 +1,109 @@
+{
+  "duration": 62.5,
+  "target_lufs": -14.2,
+  "music": {
+    "genre": "investigative_pulse",
+    "bpm": 116,
+    "seed": 2026,
+    "target_lufs": -24.0,
+    "duck_db": -5.5
+  },
+  "sfx": [
+    {
+      "t": 0.35,
+      "file": "public/sfx/animal/rooster_real.ogg",
+      "clip_start": 0.0,
+      "clip_dur": 2.2,
+      "gain_db": -18.5,
+      "pan": -0.45,
+      "fade_in": 0.08,
+      "fade_out": 0.35
+    },
+    {
+      "t": 3.55,
+      "kind": "pop",
+      "freq": 620,
+      "intent": "comedic_gag",
+      "gain_db": -11.5,
+      "pan": 0.15
+    },
+    {
+      "t": 13.70,
+      "kind": "whoosh",
+      "dur": 0.24,
+      "intent": "comedic_gag",
+      "gain_db": -11.0,
+      "pan": 0.0
+    },
+    {
+      "t": 16.05,
+      "kind": "pop",
+      "freq": 780,
+      "intent": "speaker_recording",
+      "gain_db": -10.5,
+      "pan": 0.0
+    },
+    {
+      "t": 23.62,
+      "kind": "whoosh",
+      "dur": 0.32,
+      "intent": "comedic_gag",
+      "gain_db": -9.5,
+      "pan": 0.0
+    },
+    {
+      "t": 29.10,
+      "kind": "sparkle",
+      "dur": 0.55,
+      "intent": "stylized_sfx",
+      "gain_db": -11.0,
+      "pan": 0.0
+    },
+    {
+      "t": 34.85,
+      "file": "public/sfx/village/door_creak.ogg",
+      "clip_start": 0.1,
+      "clip_dur": 1.4,
+      "gain_db": -12.0,
+      "pan": 0.25,
+      "fade_in": 0.04,
+      "fade_out": 0.2
+    },
+    {
+      "t": 38.55,
+      "file": "public/sfx/village/dull_thud.ogg",
+      "clip_start": 0.0,
+      "clip_dur": 0.65,
+      "gain_db": -11.0,
+      "pan": 0.2,
+      "fade_in": 0.01,
+      "fade_out": 0.12
+    },
+    {
+      "t": 41.35,
+      "kind": "pop",
+      "freq": 460,
+      "intent": "comedic_gag",
+      "gain_db": -11.5,
+      "pan": -0.25
+    },
+    {
+      "t": 51.18,
+      "kind": "whoosh",
+      "dur": 0.28,
+      "intent": "comedic_gag",
+      "gain_db": -9.5,
+      "pan": 0.0
+    },
+    {
+      "t": 51.40,
+      "file": "public/sfx/village/footstep_gravel.mp3",
+      "clip_start": 0.0,
+      "clip_dur": 5.0,
+      "gain_db": -10.5,
+      "pan": 0.0,
+      "fade_in": 0.06,
+      "fade_out": 0.45
+    }
+  ]
+}

@@ -14,6 +14,10 @@ export interface WrappedSlideText {
   titleLines: string[];
   highlight: string;
   footer?: string;
+  bgTop?: string;
+  bgBot?: string;
+  accent?: string;
+  motif?: "rings" | "radar" | "vinyl" | "moon" | "wave";
 }
 
 export interface AlgorithmNodeSpec {
@@ -213,6 +217,105 @@ function makeWrappedSlideTex(key: string, slide: WrappedSlideIndex): THREE.Canva
   });
 }
 
+function makeCustomWrappedSlideTex(
+  key: string,
+  slide: WrappedSlideIndex,
+  spec: WrappedSlideText,
+): THREE.CanvasTexture {
+  return ctex(`wrapped_slide_${key}_${slide}_custom`, 512, 896, (g) => {
+    const W = 512;
+    const H = 896;
+    const accent = spec.accent ?? "#1ed760";
+    const bgTop = spec.bgTop ?? "#112430";
+    const bgBot = spec.bgBot ?? "#0b1322";
+
+    const bg = g.createLinearGradient(0, 0, W * 0.4, H);
+    bg.addColorStop(0, bgTop);
+    bg.addColorStop(1, bgBot);
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+
+    const motif = spec.motif ?? "rings";
+    if (motif === "radar") {
+      for (let i = 0; i < 5; i++) {
+        g.strokeStyle = i === 0 ? accent : "rgba(30,215,96,0.28)";
+        g.lineWidth = i === 0 ? 5 : 3;
+        g.beginPath();
+        g.arc(W / 2, 330, 56 + i * 42, 0, Math.PI * 2);
+        g.stroke();
+      }
+      g.strokeStyle = "rgba(255,255,255,0.16)";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(W / 2, 130); g.lineTo(W / 2, 530);
+      g.moveTo(56, 330); g.lineTo(W - 56, 330);
+      g.stroke();
+      // Nearby match blip dot + user center dot
+      g.fillStyle = "#1ed760";
+      g.beginPath(); g.arc(W / 2, 330, 14, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#f43f5e";
+      g.beginPath(); g.arc(W / 2 + 64, 294, 16, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#fde047";
+      g.lineWidth = 4;
+      g.stroke();
+    } else if (motif === "wave") {
+      for (let b = 0; b < 13; b++) {
+        const amp = 46 + Math.abs(Math.sin(b * 0.85)) * 130;
+        g.fillStyle = b % 2 === 0 ? accent : "rgba(250,204,21,0.75)";
+        g.fillRect(46 + b * 33, 332 - amp / 2, 20, amp);
+      }
+    } else if (motif === "vinyl") {
+      g.fillStyle = "#14101a";
+      g.beginPath(); g.arc(W / 2, 318, 120, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = accent; g.lineWidth = 6; g.stroke();
+      g.fillStyle = accent;
+      g.beginPath(); g.arc(W / 2, 318, 42, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#fff";
+      g.beginPath(); g.arc(W / 2, 318, 12, 0, Math.PI * 2); g.fill();
+    } else {
+      for (let i = 0; i < 6; i++) {
+        g.strokeStyle = i % 2 === 0 ? "rgba(30,215,96,0.34)" : "rgba(250,204,21,0.22)";
+        g.lineWidth = 7 - i * 0.7;
+        g.beginPath();
+        g.arc(W * 0.5, 340, 62 + i * 40, 0, Math.PI * 2);
+        g.stroke();
+      }
+    }
+
+    if (spec.badge) {
+      g.fillStyle = accent;
+      g.fillRect(48, 76, W - 96, 60);
+      g.textAlign = "center";
+      g.font = "900 30px 'Inter', 'Segoe UI', sans-serif";
+      g.fillStyle = "#0b141a";
+      g.fillText(spec.badge, W / 2, 117, W - 116);
+    }
+
+    g.textAlign = "center";
+    const titleStartY = spec.titleLines.length >= 2 ? 495 : 525;
+    g.font = "900 44px 'Inter', 'Segoe UI', sans-serif";
+    g.fillStyle = "#ffffff";
+    spec.titleLines.forEach((line, idx) => {
+      g.fillText(line, W / 2, titleStartY + idx * 54, W - 64);
+    });
+
+    g.fillStyle = "#0e1320";
+    g.fillRect(46, 616, W - 92, 116);
+    g.strokeStyle = accent;
+    g.lineWidth = 5;
+    g.strokeRect(46, 616, W - 92, 116);
+    g.font = "900 50px 'Inter', 'Segoe UI', sans-serif";
+    g.fillStyle = accent;
+    g.fillText(spec.highlight, W / 2, 692, W - 116);
+
+    if (spec.footer) {
+      g.font = "800 26px 'Inter', 'Segoe UI', sans-serif";
+      g.fillStyle = "#e2e8f0";
+      g.fillText(spec.footer, W / 2, 792, W - 72);
+    }
+  });
+}
+
 export interface WrappedPhoneDisplayRig {
   group: THREE.Group;
   setSlide: (slide: WrappedSlideIndex, t?: number) => void;
@@ -221,9 +324,14 @@ export interface WrappedPhoneDisplayRig {
 /**
  * Sculpted 3D Beveled Smartphone Display Rig (`v3.3`) for clear macro insert reveals.
  * Mounted on an angled wooden phone dock so it never floats when resting on a warung table!
+ * Accepts optional custom `slides` specs so any Wrapped theme story can swap OLED screens.
  */
-export function createWrappedPhoneDisplayRig(opts: { key: string; scale?: number }): WrappedPhoneDisplayRig {
-  const { key, scale = 1.0 } = opts;
+export function createWrappedPhoneDisplayRig(opts: {
+  key: string;
+  scale?: number;
+  slides?: WrappedSlideText[];
+}): WrappedPhoneDisplayRig {
+  const { key, scale = 1.0, slides: customSlides } = opts;
   const group = new THREE.Group();
   group.name = `wrapped_phone_${key}`;
 
@@ -264,13 +372,13 @@ export function createWrappedPhoneDisplayRig(opts: { key: string; scale?: number
   btn.position.set(pw / 2 + 0.005, 0.06, 0);
   phonePivot.add(btn);
 
-  // Emissive OLED screen with 4 pre-baked slide textures
-  const slides: THREE.CanvasTexture[] = [
-    makeWrappedSlideTex(key, 0),
-    makeWrappedSlideTex(key, 1),
-    makeWrappedSlideTex(key, 2),
-    makeWrappedSlideTex(key, 3),
-  ];
+  // Emissive OLED screen with 4 pre-baked slide textures (custom or default)
+  const slideIndices: WrappedSlideIndex[] = [0, 1, 2, 3];
+  const slides: THREE.CanvasTexture[] = slideIndices.map((idx) =>
+    customSlides?.[idx]
+      ? makeCustomWrappedSlideTex(key, idx, customSlides[idx])
+      : makeWrappedSlideTex(key, idx),
+  );
   const screenMat = new THREE.MeshBasicMaterial({ map: slides[0] });
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(pw - 0.022, ph - 0.032), screenMat);
   screen.position.set(0, 0, 0.0165);
@@ -500,6 +608,218 @@ export function createAlgorithmCutawayRig(opts: {
     for (const pkt of packets) {
       const u = (t * pkt.speed + pkt.offset) % 1;
       pkt.curve.getPointAt(u, pkt.mesh.position);
+    }
+  };
+
+  return { group, update };
+}
+
+export interface AudioTwinNodeSpec {
+  tag: string;
+  subLabel: string;
+  statLabel: string;
+  color: string;
+}
+
+export interface AudioTwinCutawayOpts {
+  key: string;
+  headerTitle?: string;
+  headerSubtitle?: string;
+  matchPctLabel?: string;
+  distanceBadge?: string;
+  leftNode?: AudioTwinNodeSpec;
+  rightNode?: AudioTwinNodeSpec;
+  bars?: Array<{ label: string; pct: number; color: string }>;
+}
+
+export interface AudioTwinCutawayRig {
+  group: THREE.Group;
+  update: (t: number) => void;
+}
+
+/**
+ * Immersive 3D Micro-World Cutaway (`v3.3`): Audio Twin Acoustic Vector Matcher Chamber.
+ * Placed inside an isolated twilight-radar chamber (`Box3.min.y >= 0`) comparing two user
+ * listening vector profiles streaming glowing frequency orbs into a central match diamond,
+ * plus synchronized late-night hour equalizer columns. Reusable & zero story hardcoding!
+ */
+export function createAudioTwinCutawayRig(opts: AudioTwinCutawayOpts): AudioTwinCutawayRig {
+  const {
+    key,
+    headerTitle = "AUDIO TWIN MATCHER",
+    headerSubtitle = "COSINE SIMILARITY VECTOR",
+    matchPctLabel = "99% TWIN!",
+    distanceBadge = "RADIUS: 8 METER",
+    leftNode = { tag: "PROFIL A", subLabel: "INDIE 2%", statLabel: "KOPLO 03:00 • 98%", color: "#1ed760" },
+    rightNode = { tag: "PROFIL B", subLabel: "TETANGGA?", statLabel: "KOPLO 03:00 • 99%", color: "#f43f5e" },
+    bars = [
+      { label: "22:00", pct: 48, color: "#38bdf8" },
+      { label: "00:00", pct: 76, color: "#facc15" },
+      { label: "02:00", pct: 95, color: "#1ed760" },
+      { label: "03:00", pct: 99, color: "#f43f5e" },
+    ],
+  } = opts;
+
+  const group = new THREE.Group();
+  group.name = `audio_twin_cutaway_${key}`;
+
+  // 1. Luminous twilight-radar chamber backdrop & concentric radar floor grid
+  const chamber = new THREE.Mesh(
+    new THREE.BoxGeometry(16, 10, 14),
+    new THREE.MeshBasicMaterial({ color: "#1b2b48", side: THREE.BackSide }),
+  );
+  chamber.position.set(0, 4.9, 0);
+  chamber.layers.set(NOINK);
+  group.add(chamber);
+
+  const radarTex = ctex(`at_radar_${key}`, 512, 512, (g) => {
+    g.fillStyle = "#16243d";
+    g.fillRect(0, 0, 512, 512);
+    g.strokeStyle = "rgba(30,215,96,0.28)";
+    g.lineWidth = 3;
+    for (let p = 0; p <= 512; p += 64) {
+      g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 512); g.stroke();
+      g.beginPath(); g.moveTo(0, p); g.lineTo(512, p); g.stroke();
+    }
+    for (let r = 64; r <= 240; r += 58) {
+      g.strokeStyle = r === 180 ? "rgba(244,63,94,0.45)" : "rgba(56,189,248,0.32)";
+      g.lineWidth = 4;
+      g.beginPath(); g.arc(256, 256, r, 0, Math.PI * 2); g.stroke();
+    }
+  });
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(14, 12),
+    new THREE.MeshBasicMaterial({ map: radarTex }),
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = 0.01;
+  floor.layers.set(NOINK);
+  group.add(floor);
+
+  // 2. Central Match Pedestal + Twin-Helix Hologram Core
+  const pedMat = makePBRMat({ key: `at_pd_${key}`, color: "#2d4062", roughness: 0.4, metalness: 0.5 });
+  const centerPed = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.84, 0.32, 8), pedMat);
+  centerPed.position.set(0, 0.16, 0);
+  centerPed.layers.set(NOINK);
+  group.add(centerPed);
+
+  const matchCore = new THREE.Group();
+  matchCore.position.set(0, 1.32, 0);
+  const diamond = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.32, 0),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color("#1ed760").multiplyScalar(1.25) }),
+  );
+  const ringOuter = new THREE.Mesh(
+    new THREE.TorusGeometry(0.56, 0.026, 10, 32),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color("#f43f5e").multiplyScalar(1.22) }),
+  );
+  const ringInner = new THREE.Mesh(
+    new THREE.TorusGeometry(0.42, 0.02, 10, 28),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color("#fde047").multiplyScalar(1.2) }),
+  );
+  diamond.layers.set(NOINK);
+  ringOuter.layers.set(NOINK);
+  ringInner.layers.set(NOINK);
+  matchCore.add(diamond, ringOuter, ringInner);
+  group.add(matchCore);
+
+  // Match percentage + header plaques (sized cleanly for 9:16 framing)
+  const hdrTex = makeNodeLabelTex(`${key}_at_hdr`, headerTitle, headerSubtitle, "#1ed760");
+  const hdrPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.38, 0.68), new THREE.MeshBasicMaterial({ map: hdrTex }));
+  hdrPlane.position.set(0, 3.12, -1.65);
+  hdrPlane.layers.set(NOINK);
+  group.add(hdrPlane);
+
+  const matchTex = makeNodeLabelTex(`${key}_at_match`, matchPctLabel, distanceBadge, "#f43f5e");
+  const matchPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.56, 0.48), new THREE.MeshBasicMaterial({ map: matchTex }));
+  matchPlane.position.set(0, 2.24, 0.08);
+  matchPlane.layers.set(NOINK);
+  group.add(matchPlane);
+
+  // 3. Left & Right Profile Hologram Nodes + Pulsing Equalizer Orbs
+  const specs: Array<{ spec: AudioTwinNodeSpec; x: number; z: number }> = [
+    { spec: leftNode, x: -1.16, z: 0.25 },
+    { spec: rightNode, x: 1.16, z: 0.25 },
+  ];
+  const nodeSpinners: THREE.Mesh[] = [];
+  const orbs: Array<{ mesh: THREE.Mesh; curve: THREE.CatmullRomCurve3; speed: number; phase: number }> = [];
+
+  specs.forEach(({ spec, x, z }, idx) => {
+    const col = new THREE.Color(spec.color);
+    const glowMat = new THREE.MeshBasicMaterial({ color: col.clone().multiplyScalar(1.2) });
+
+    const tower = new THREE.Group();
+    tower.position.set(x, 0, z);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.44, 0.26, 8), pedMat);
+    base.position.y = 0.13;
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.14, 0.66, 10), pedMat);
+    pillar.position.y = 0.59;
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.06, 20), glowMat);
+    disc.rotation.x = Math.PI / 2;
+    disc.position.y = 1.16;
+    base.layers.set(NOINK);
+    pillar.layers.set(NOINK);
+    disc.layers.set(NOINK);
+    nodeSpinners.push(disc);
+
+    const lblTex = makeNodeLabelTex(`${key}_at_n${idx}`, `${spec.tag} • ${spec.subLabel}`, spec.statLabel, spec.color);
+    const lbl = new THREE.Mesh(new THREE.PlaneGeometry(1.24, 0.42), new THREE.MeshBasicMaterial({ map: lblTex }));
+    lbl.position.set(0, 1.72, 0);
+    lbl.layers.set(NOINK);
+    tower.add(base, pillar, disc, lbl);
+    group.add(tower);
+
+    const p0 = new THREE.Vector3(x, 1.16, z);
+    const p1 = new THREE.Vector3(x * 0.5, 1.62 + idx * 0.18, z * 0.4);
+    const p2 = new THREE.Vector3(0, 1.32, 0);
+    const curve = new THREE.CatmullRomCurve3([p0, p1, p2]);
+    const tube = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 20, 0.026, 6, false),
+      new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85 }),
+    );
+    tube.layers.set(NOINK);
+    group.add(tube);
+
+    for (let k = 0; k < 3; k++) {
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.068, 8, 6), glowMat);
+      orb.layers.set(NOINK);
+      group.add(orb);
+      orbs.push({ mesh: orb, curve, speed: 0.72, phase: k / 3 + idx * 0.2 });
+    }
+  });
+
+  // 4. Late-Night Synchronized Waveform Columns in Background (`z = -2.2`)
+  bars.forEach((b, bi) => {
+    const bh = Math.max(0.24, (b.pct / 100) * 1.95);
+    const bx = -1.05 + bi * 0.70;
+    const barMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(b.color).multiplyScalar(1.2) });
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.32, bh, 0.24), barMat);
+    bar.position.set(bx, bh / 2, -2.25);
+    bar.layers.set(NOINK);
+    group.add(bar);
+  });
+
+  const pLight = new THREE.PointLight("#86efac", 6.2, 16, 1.0);
+  pLight.position.set(0, 3.4, 2.2);
+  const pRim = new THREE.PointLight("#f472b6", 3.0, 12, 1.0);
+  pRim.position.set(1.8, 2.4, 1.6);
+  group.add(pLight, pRim);
+
+  group.userData.collider = { role: "cutaway_stage", kind: "audio_twin_cutaway" };
+
+  const update = (t: number) => {
+    diamond.rotation.y = t * 1.9;
+    diamond.rotation.z = Math.sin(t * 1.2) * 0.25;
+    ringOuter.rotation.x = t * 1.1;
+    ringOuter.rotation.y = t * 0.65;
+    ringInner.rotation.y = -t * 1.4;
+    ringInner.rotation.z = Math.cos(t * 0.9) * 0.4;
+    nodeSpinners.forEach((sp, si) => {
+      sp.rotation.z = t * (si % 2 === 0 ? 1.8 : -1.8);
+    });
+    for (const o of orbs) {
+      const u = (t * o.speed + o.phase) % 1;
+      o.curve.getPointAt(u, o.mesh.position);
     }
   };
 

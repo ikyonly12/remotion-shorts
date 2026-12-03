@@ -6,6 +6,7 @@ Non-commercial (`CC-BY-NC`) and `Sampling+` files are hard-blocked.
 | ID | Category | License | Creator | Source URL | File |
 |---|---|---|---|---|---|
 | `alarm_twin_bell` | alarm | **CC0-1.0** | Yoo-toob-FX | https://commons.wikimedia.org/wiki/File:Mechanical_Clock_Ring_(Directory.Audio).mp3 | `public/sfx/alarm/alarm_twin_bell.mp3` |
+| `door_creak` | village | **Public-Domain** | stephan | https://commons.wikimedia.org/wiki/File:Door_handle_creaking.ogg | `public/sfx/village/door_creak.ogg` |
 | `dull_thud` | village | **Public-Domain** | gregoryweir | https://commons.wikimedia.org/wiki/File:Dull_thud.ogg | `public/sfx/village/dull_thud.ogg` |
 | `footstep_gravel` | village | **CC-BY-4.0** | Gravity Sound | https://commons.wikimedia.org/wiki/File:Footstep_on_Gravel_(Gravity_Sound).mp3 | `public/sfx/village/footstep_gravel.mp3` |
 | `rain_drizzle_loop` | ambience | **Public-Domain** | NASA | https://commons.wikimedia.org/wiki/File:Listening_to_Raindrops_(1035382_-_drizzle_loop).mp3 | `public/sfx/ambience/rain_drizzle_loop.mp3` |

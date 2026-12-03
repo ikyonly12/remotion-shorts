@@ -49,6 +49,14 @@
       "creator": "Gravity Sound",
       "source_url": "https://commons.wikimedia.org/wiki/File:Footstep_on_Gravel_(Gravity_Sound).mp3",
       "added_at": "2026-12-03"
+    },
+    "door_creak": {
+      "file": "public/sfx/village/door_creak.ogg",
+      "category": "village",
+      "license": "Public-Domain",
+      "creator": "stephan",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Door_handle_creaking.ogg",
+      "added_at": "2026-12-03"
     }
   }
 }

@@ -1,0 +1,98 @@
+{
+  "lang": "id",
+  "default_voice": "id_male_doc",
+  "story_style": "casual_story",
+  "lines": [
+    {
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "mood": "hook",
+      "pause": 0.12,
+      "text": "Pagi mendung di gang sempit kosan, Reza heboh pamer fitur baru Spotify Wrapped: Audio Twin!"
+    },
+    {
+      "speaker": "reza",
+      "voice": "id_pemuda_enerjik",
+      "mood": "amused",
+      "pause": 0.12,
+      "text": "Gila Bim, kecocokan musik gue tembus sembilan puluh sembilan persen! Pasti cewek skena indie radius delapan meter!"
+    },
+    {
+      "speaker": "bimo",
+      "voice": "id_warga_heboh",
+      "mood": "dialogue",
+      "pause": 0.11,
+      "text": "Busyet, sedekat itu? Coba geser layarnya, lihat jam putar terbanyaknya!"
+    },
+    {
+      "speaker": "reza",
+      "voice": "id_pemuda_enerjik",
+      "mood": "intense",
+      "pause": 0.12,
+      "text": "Bentaran, gue buka... Hah?! Jam tiga subuh: Dangdut Pantura sama Senam Jantung?!"
+    },
+    {
+      "speaker": "mba_sari",
+      "voice": "id_ibu_gosip",
+      "mood": "dialogue",
+      "pause": 0.14,
+      "text": "Lho Mas, jam tiga subuh kosan masih sepi. Suara begitu mah keluarnya dari ruang bawah!"
+    },
+    {
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "mood": "narrate",
+      "pause": 0.10,
+      "text": "Begini cara algoritma Audio Twin bekerja. Saat Reza tertidur pulas pakai headset, getaran bass dari lantai bawah ikut terekam mikrofon!"
+    },
+    {
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "mood": "wonder",
+      "pause": 0.15,
+      "text": "Grafik vektor langsung mengunci frekuensi tengah malam, hingga dua profil dianggap kembar identik!"
+    },
+    {
+      "speaker": "bu_ratna",
+      "voice": "id_ibu_sepuh",
+      "mood": "intense",
+      "pause": 0.12,
+      "text": "Lho Reza, kok daftar lagu Ibu nyambung ke HP kamu? Sekalian sini, mana uang kos yang nunggak dua bulan?!"
+    },
+    {
+      "speaker": "bimo",
+      "voice": "id_warga_heboh",
+      "mood": "punchline",
+      "pause": 0.10,
+      "text": "Mampus, kembaran musik sembilan puluh sembilan persen ternyata Ibu Kos sendiri!"
+    },
+    {
+      "speaker": "bang_opik",
+      "voice": "id_bapak_tegas",
+      "mood": "amused",
+      "pause": 0.12,
+      "text": "Keren Za, tinggal bikin konser senam subuh bareng di halaman!"
+    },
+    {
+      "speaker": "reza",
+      "voice": "id_pemuda_enerjik",
+      "mood": "intense",
+      "pause": 0.10,
+      "text": "Waduh, ini bukan jodoh algoritma, tapi surat tagihan berjalan! Cabut dulu!"
+    },
+    {
+      "speaker": "bu_ratna",
+      "voice": "id_ibu_sepuh",
+      "mood": "intense",
+      "pause": 0.12,
+      "text": "Hei Reza, jangan lari! Sapu ini lebih kencang dari musik indiemu!"
+    },
+    {
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "mood": "punchline",
+      "pause": 0.25,
+      "text": "Pelajaran hari ini: jangan bangga pamer Audio Twin sebelum cek tetangga bawah, daripada dikejar sapu ibu kos!"
+    }
+  ]
+}

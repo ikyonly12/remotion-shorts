@@ -286,15 +286,23 @@ perumScene.add(perumSt.group);
 const perumAudit = auditThreeScenePhysics(perumScene, { roadCorridor: perumSt.zoning.roadCorridor });
 assert.equal(perumAudit.violations.length, 0, `Expected 0 real-3D violations on perumahan_lama_80an street, got:\n${perumAudit.violations.join("\n")}`);
 
-// Test 7 (v3.3): `createWrappedPhoneDisplayRig` + `createAlgorithmCutawayRig` grounded with 0 Box3 violations!
+// Test 7 (v3.3): `createWrappedPhoneDisplayRig` + `createAlgorithmCutawayRig` + `createAudioTwinCutawayRig` grounded with 0 Box3 violations!
 const wrapMod = loadTsModule("src/core/wrappedProps.ts");
 const wrapScene = new THREE.Group();
-const phoneRig = wrapMod.createWrappedPhoneDisplayRig({ key: "qa_wp" });
-phoneRig.setSlide(1, 0.5);
+const phoneRig = wrapMod.createWrappedPhoneDisplayRig({
+  key: "qa_wp",
+  slides: [
+    { badge: "TEST", titleLines: ["LINE A"], highlight: "99%", motif: "radar" },
+  ],
+});
+phoneRig.setSlide(0, 0.5);
 const algoRig = wrapMod.createAlgorithmCutawayRig({ key: "qa_ac" });
 algoRig.group.position.set(0, 0, 80);
 algoRig.update(1.2);
-wrapScene.add(phoneRig.group, algoRig.group);
+const twinRig = wrapMod.createAudioTwinCutawayRig({ key: "qa_at" });
+twinRig.group.position.set(0, 0, 140);
+twinRig.update(1.2);
+wrapScene.add(phoneRig.group, algoRig.group, twinRig.group);
 const wrapAudit = auditThreeScenePhysics(wrapScene);
 assert.equal(wrapAudit.violations.length, 0, `Expected 0 violations on wrappedProps rigs, got:\n${wrapAudit.violations.join("\n")}`);
 

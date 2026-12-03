@@ -8,6 +8,7 @@ import { KampungNyiramAspalSubuh, KAMPUNG_ASPAL_FRAMES } from "./series/kampung-
 import { WarungToaAyamSubuh, WARUNG_TOA_FRAMES } from "./series/warung-toa-ayam-subuh/WarungToaAyamSubuh";
 import { KentonganSalahKodeRonda, KENTONGAN_RONDA_FRAMES } from "./series/kentongan-salah-kode-ronda/KentonganSalahKodeRonda";
 import { WrappedAkunPatunganRt05, WRAPPED_RT05_FRAMES } from "./series/wrapped-akun-patungan-rt05/WrappedAkunPatunganRt05";
+import { WrappedAudioTwinGang, WRAPPED_TWIN_FRAMES } from "./series/wrapped-audio-twin-gang/WrappedAudioTwinGang";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 
 export const RemotionRoot: React.FC = () => {
@@ -81,6 +82,14 @@ export const RemotionRoot: React.FC = () => {
 				id="WrappedAkunPatunganRt05"
 				component={WrappedAkunPatunganRt05}
 				durationInFrames={WRAPPED_RT05_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="WrappedAudioTwinGang"
+				component={WrappedAudioTwinGang}
+				durationInFrames={WRAPPED_TWIN_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}
