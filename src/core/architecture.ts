@@ -794,6 +794,7 @@ export function createVillageStreet(opts: VillageStreetOpts): {
   }
 
   let idx = 0;
+  const rightHouseAnchors: Array<{ z: number; wallX: number; eaveY: number }> = [];
   for (const side of [-1, 1] as const) {
     const sideLabel: "left" | "right" = side < 0 ? "left" : "right";
     let curZ = -lengthM * 0.44;
@@ -868,6 +869,9 @@ export function createVillageStreet(opts: VillageStreetOpts): {
       bldg.position.set(side * wallFaceDist, 0, zCenter);
       bldg.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
       group.add(bldg);
+      if (side === 1) {
+        rightHouseAnchors.push({ z: zCenter, wallX: wallFaceDist, eaveY: Math.max(4.45, Math.min(5.1, ((bldg.userData.buildingHeight as number) || 4.4) + 0.25)) });
+      }
 
       // Lived-in Porch Clutter: Blue Water Gallons + Real CC0 Poly Haven glTF Plants / AC / Utility Box / Trash Can / Chairs!
       const porchX = side * (wallFaceDist - 1.05);
@@ -927,8 +931,18 @@ export function createVillageStreet(opts: VillageStreetOpts): {
     poles.push(p);
   }
   for (let i = 0; i < poleZs.length - 1; i++) {
-    addUtilityCableBundle(group, [poleX, 5.85, poleZs[i]], [poleX, 5.85, poleZs[i + 1]], { strands: 4, sag: 0.52 });
-    addUtilityCableBundle(group, [poleX, 5.35, poleZs[i]], [poleX + alleyWidthM + 1.4, 3.6, (poleZs[i] + poleZs[i + 1]) * 0.5], { strands: 2, sag: 0.35 });
+    addUtilityCableBundle(group, [poleX, 5.85, poleZs[i]], [poleX, 5.85, poleZs[i + 1]], { strands: 4, sag: 0.42 });
+    const midZ = (poleZs[i] + poleZs[i + 1]) * 0.5;
+    // Anchor cross-alley drop wires strictly to real right-side house eaves at y >= 4.45m (zero mid-air termination or low head tangency!)
+    const targetBldg = rightHouseAnchors.find((bh) => Math.abs(bh.z - midZ) <= 4.2);
+    if (targetBldg) {
+      addUtilityCableBundle(
+        group,
+        [poleX, 5.45, poleZs[i]],
+        [targetBldg.wallX, targetBldg.eaveY, targetBldg.z],
+        { strands: 2, sag: 0.20, coiled: false },
+      );
+    }
   }
   if (assets.glbs.water_manhole_cover) {
     group.add(placeCC0Model(assets.glbs.water_manhole_cover, { pos: [0.35, 0.012, 2.2], targetHeight: 0.04 }));

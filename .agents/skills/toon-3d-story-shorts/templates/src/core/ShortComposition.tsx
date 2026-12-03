@@ -25,7 +25,7 @@ import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
 import { PbrProfileId, PbrQualityProfile, resolvePbrProfile } from "./qualityProfile";
 import { ShotSpec, V3, computeAutoDofCInf, evalDof, layersAt, DofStop } from "./camera";
-import { CalloutItem, CalloutOverlay, Subtitles, WordTiming } from "./Subtitles";
+import { CalloutItem, CalloutOverlay, Subtitles, WatermarkPlacement, WordTiming } from "./Subtitles";
 
 export type RenderMode = "toon_ink" | "cinematic_pbr";
 export type ToneMode = "neutral" | "aces" | "agx";
@@ -274,6 +274,8 @@ export const ShortComposition: React.FC<{
   subtitleBottomPx?: number;
   subtitleStyle?: "bold" | "editorial";
   watermark?: string;
+  watermarkPlacement?: WatermarkPlacement;
+  watermarkBottomPx?: number;
 }> = ({
   shots,
   dofStops,
@@ -292,6 +294,8 @@ export const ShortComposition: React.FC<{
   subtitleBottomPx = 420,
   subtitleStyle = renderMode === "cinematic_pbr" ? "editorial" : "bold",
   watermark,
+  watermarkPlacement,
+  watermarkBottomPx,
 }) => {
     const f = useCurrentFrame();
     const [assetsReady, setAssetsReady] = useState(!waitForAssets);
@@ -339,7 +343,14 @@ export const ShortComposition: React.FC<{
         {flash > 0 ? <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} /> : null}
         {callouts && callouts.length > 0 ? <CalloutOverlay items={callouts} /> : null}
         {words && words.length > 0 ? (
-          <Subtitles words={words} bottomPx={subtitleBottomPx} watermark={watermark} subtitleStyle={subtitleStyle} />
+          <Subtitles
+            words={words}
+            bottomPx={subtitleBottomPx}
+            watermark={watermark}
+            subtitleStyle={subtitleStyle}
+            watermarkPlacement={watermarkPlacement}
+            watermarkBottomPx={watermarkBottomPx}
+          />
         ) : null}
         {audioSrc ? <Audio src={audioSrc} /> : null}
       </AbsoluteFill>

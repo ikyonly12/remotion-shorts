@@ -9,6 +9,23 @@ import { ctex } from "./paint";
 
 export type WrappedSlideIndex = 0 | 1 | 2 | 3;
 
+export interface WrappedSlideText {
+  badge?: string;
+  titleLines: string[];
+  highlight: string;
+  footer?: string;
+}
+
+export interface AlgorithmNodeSpec {
+  id: string;
+  title: string;
+  stat: string;
+  col: string;
+  pos: [number, number, number];
+  hours: number;
+  minor?: boolean;
+}
+
 function roundedRectShape(w: number, h: number, r: number): THREE.Shape {
   const s = new THREE.Shape();
   const x = -w / 2;
@@ -186,12 +203,12 @@ function makeWrappedSlideTex(key: string, slide: WrappedSlideIndex): THREE.Canva
       g.strokeStyle = "#facc15";
       g.lineWidth = 5;
       g.strokeRect(44, 590, W - 88, 124);
-      g.font = "900 50px 'Inter', 'Segoe UI', sans-serif";
+      g.font = "900 44px 'Inter', 'Segoe UI', sans-serif";
       g.fillStyle = "#facc15";
-      g.fillText("98 HARI STREAK!", W / 2, 672);
+      g.fillText("98 HARI STREAK!", W / 2, 668, W - 120);
       g.font = "700 25px 'Inter', 'Segoe UI', sans-serif";
       g.fillStyle = "#86efac";
-      g.fillText("LOKASI: POS RONDA RT 05", W / 2, 796);
+      g.fillText("LOKASI: POS RONDA", W / 2, 796);
     }
   });
 }
@@ -309,13 +326,23 @@ export interface AlgorithmCutawayRig {
 }
 
 /**
- * Immersive 3D Micro-World Cutaway (`v3.3`): "SERVER ALGORITMA WRAPPED RT 05".
- * Houses an enclosed dark-indigo cyber-stage where 6 glowing neighbor house nodes stream
+ * Immersive 3D Micro-World Cutaway (`v3.3`): Streaming Family-Plan Server Cutaway.
+ * Houses an enclosed dark-indigo cyber-stage where neighbor house nodes stream
  * animated neon data packets along 3D TubeGeometry fiber-optic splines into a central
  * spinning Family Plan Router Core + dramatic 3D glowing hours comparison bar chart!
  */
-export function createAlgorithmCutawayRig(opts: { key: string }): AlgorithmCutawayRig {
-  const { key } = opts;
+export function createAlgorithmCutawayRig(opts: {
+  key: string;
+  headerTitle?: string;
+  headerSubtitle?: string;
+  nodes?: AlgorithmNodeSpec[];
+}): AlgorithmCutawayRig {
+  const {
+    key,
+    headerTitle = "FAMILY PLAN WARGA",
+    headerSubtitle = "Rp15.000 / 6 RUMAH",
+    nodes: customNodes,
+  } = opts;
   const group = new THREE.Group();
   group.name = `algo_cutaway_${key}`;
 
@@ -377,20 +404,20 @@ export function createAlgorithmCutawayRig(opts: { key: string }): AlgorithmCutaw
   routerGroup.add(core, ringA, ringB);
 
   // Floating title banner sized strictly for 9:16 portrait framing (100% uncropped!)
-  const hdrTex = makeNodeLabelTex(`${key}_hdr`, "FAMILY PLAN RT 05", "Rp15.000 / 6 RUMAH", "#1ed760");
+  const hdrTex = makeNodeLabelTex(`${key}_hdr`, headerTitle, headerSubtitle, "#1ed760");
   const hdrPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.35, 0.68), new THREE.MeshBasicMaterial({ map: hdrTex }));
   hdrPlane.position.set(0, 3.18, -1.65);
   hdrPlane.layers.set(NOINK);
   group.add(hdrPlane);
 
   // 3. Six Glowing Neighbor House Nodes compactly arranged for 9:16 vertical readability!
-  const nodes: Array<{ id: string; title: string; stat: string; col: string; pos: [number, number, number]; hours: number }> = [
-    { id: "warung", title: "WARUNG AGUNG", stat: "KOPLO 412 JAM", col: "#ff4f87", pos: [-1.35, 0.45, -1.05], hours: 412 },
-    { id: "lilis", title: "BU LILIS", stat: "HUJAN 186 JAM", col: "#38bdf8", pos: [1.35, 0.45, -1.05], hours: 186 },
-    { id: "pakrt", title: "PAK RT", stat: "KERONCONG 94J", col: "#facc15", pos: [-1.25, 0.45, 1.15], hours: 94 },
-    { id: "rina", title: "MBAK RINA", stat: "DANGDUT 78J", col: "#fb923c", pos: [1.25, 0.45, 1.15], hours: 78 },
+  const nodes: AlgorithmNodeSpec[] = customNodes ?? [
+    { id: "warung", title: "WARUNG KOPI", stat: "KOPLO 412 JAM", col: "#ff4f87", pos: [-1.35, 0.45, -1.05], hours: 412 },
+    { id: "tetangga_a", title: "TETANGGA A", stat: "HUJAN 186 JAM", col: "#38bdf8", pos: [1.35, 0.45, -1.05], hours: 186 },
+    { id: "ketua_blok", title: "KETUA BLOK", stat: "KERONCONG 94J", col: "#facc15", pos: [-1.25, 0.45, 1.15], hours: 94 },
+    { id: "tetangga_b", title: "TETANGGA B", stat: "DANGDUT 78J", col: "#fb923c", pos: [1.25, 0.45, 1.15], hours: 78 },
     { id: "ronda", title: "POS RONDA", stat: "JANGKRIK 98H", col: "#a78bfa", pos: [-0.88, 0.45, -2.35], hours: 68 },
-    { id: "dimas", title: "KAMAR DIMAS", stat: "INDIE 12 MNT", col: "#1ed760", pos: [0.88, 0.45, -2.35], hours: 10 },
+    { id: "kamar", title: "KAMAR UTAMA", stat: "INDIE 12 MNT", col: "#1ed760", pos: [0.88, 0.45, -2.35], hours: 10, minor: true },
   ];
 
   const packets: Array<{ mesh: THREE.Mesh; curve: THREE.CatmullRomCurve3; speed: number; offset: number }> = [];
@@ -430,20 +457,21 @@ export function createAlgorithmCutawayRig(opts: { key: string }): AlgorithmCutaw
     const midPt = new THREE.Vector3(nx * 0.5, 1.65 + (ni % 2) * 0.28, nz * 0.5);
     const endPt = new THREE.Vector3(0, 1.25, 0);
     const curve = new THREE.CatmullRomCurve3([startPt, midPt, endPt]);
+    const isMinor = Boolean(nd.minor);
     const tube = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, 20, nd.id === "dimas" ? 0.015 : 0.028, 6, false),
-      new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: nd.id === "dimas" ? 0.55 : 0.82 }),
+      new THREE.TubeGeometry(curve, 20, isMinor ? 0.015 : 0.028, 6, false),
+      new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: isMinor ? 0.55 : 0.82 }),
     );
     tube.layers.set(NOINK);
     group.add(tube);
 
     // Animated glowing data packet orbs racing from neighbor houses to router!
-    const pktCount = nd.id === "warung" ? 3 : nd.id === "dimas" ? 1 : 2;
+    const pktCount = nd.hours >= 300 ? 3 : isMinor ? 1 : 2;
     for (let k = 0; k < pktCount; k++) {
-      const orb = new THREE.Mesh(new THREE.SphereGeometry(nd.id === "dimas" ? 0.042 : 0.075, 8, 6), glowMat);
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(isMinor ? 0.042 : 0.075, 8, 6), glowMat);
       orb.layers.set(NOINK);
       group.add(orb);
-      packets.push({ mesh: orb, curve, speed: nd.id === "dimas" ? 0.28 : 0.65 + (ni % 3) * 0.14, offset: k / pktCount + ni * 0.13 });
+      packets.push({ mesh: orb, curve, speed: isMinor ? 0.28 : 0.65 + (ni % 3) * 0.14, offset: k / pktCount + ni * 0.13 });
     }
 
     // Background 3D Bar-Chart Pillar comparing KOPLO 412h vs INDIE 12m (compact width [-1.35..+1.35] for 9:16!)

@@ -8,7 +8,7 @@
       "category": "surprise_broll",
       "priority": 1.0,
       "uses": 0,
-      "win_rate": 0.871,
+      "win_rate": 0.91,
       "last_used_episode": null
     },
     {
@@ -18,7 +18,7 @@
       "category": "camera_depth",
       "priority": 0.96,
       "uses": 0,
-      "win_rate": 0.944,
+      "win_rate": 0.961,
       "last_used_episode": null
     },
     {
@@ -58,7 +58,7 @@
       "category": "camera_pacing",
       "priority": 0.88,
       "uses": 0,
-      "win_rate": 0.87,
+      "win_rate": 0.909,
       "last_used_episode": null
     },
     {
@@ -78,7 +78,7 @@
       "category": "visual_hook",
       "priority": 0.89,
       "uses": 0,
-      "win_rate": 0.89,
+      "win_rate": 0.923,
       "last_used_episode": null
     }
   ]

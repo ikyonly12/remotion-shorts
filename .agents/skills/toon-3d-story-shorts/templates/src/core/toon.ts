@@ -1234,9 +1234,13 @@ export const bodyBack = (p: Pen, o: Outfit, opts: BackOpts = {}) => {
     } else if (armPose === "megaphone_up" && side === 1) {
       el = [300 + 1.32 * T.a, S[1] - 0.1 * HH];
       ha = [300 + 0.95 * T.a, hc + 0.1 * HH];
+    } else if (armPose === "point" && side === 1) {
+      el = [300 + 1.38 * T.a, S[1] + 0.02 * HH];
+      ha = [300 + 1.72 * T.a + 18 * u, S[1] - 0.12 * HH];
     } else if (armPose === "arms_up") {
-      el = [300 + side * 1.26 * T.a, S[1] - 0.25 * HH];
-      ha = [300 + side * 1.34 * T.a, S[1] - 0.65 * HH];
+      const flail = running ? Math.sin(two * phase) * side * 9 * u : 0;
+      el = [300 + side * 1.26 * T.a, S[1] - 0.25 * HH + flail * 0.4];
+      ha = [300 + side * 1.34 * T.a + flail * 0.4, S[1] - 0.65 * HH + flail];
     } else {
       const sw = running ? Math.sin(two * phase) * side * 26 * u : mode === "walk" ? Math.sin(two * phase) * side * 16 * u : 0;
       el = [300 + side * (1.14 * T.a + 5 * u), S[1] + (running ? 0.40 : 0.48) * HH];
@@ -1295,9 +1299,22 @@ export const bodyBack = (p: Pen, o: Outfit, opts: BackOpts = {}) => {
     p.shadedFill(bon, o.hatCol ?? "#e8d8b0", mul(o.hatCol ?? "#e8d8b0", SH_CLOTH), light, H.a);
     p.inkRing(bon, ow, thick);
   } else {
+    // Subtle shaded nape tucked cleanly beneath the hairline & collar (never an oval inside the back skull!)
+    if (o.collar) {
+      p.poly(
+        [
+          [300 - H.a * 0.28, chin - 0.01 * HH],
+          [300 + H.a * 0.28, chin - 0.01 * HH],
+          [300 + H.a * 0.18, chin + 0.065 * HH],
+          [300 - H.a * 0.18, chin + 0.065 * HH],
+        ],
+        o.collar,
+        1.8 * u,
+      );
+    }
+    const napeCol = mul(o.skin ?? SKIN_EDITORIAL, SH_SKIN);
+    p.poly(rrect(300 - H.a * 0.17, chin - 0.04 * HH, 300 + H.a * 0.17, chin + 0.036 * HH, 4.5 * u), napeCol, ow * 0.35);
     p.shadedFill(hp, backHeadCol, mul(backHeadCol, SH_FELT), light, H.a);
-    // Subtle skin nape at base of neck
-    p.ell(300, chin - 0.06 * HH, H.a * 0.42, H.b * 0.2, o.skin ?? SKIN_EDITORIAL, 2 * u);
     p.inkRing(hp, ow, thick);
     if (o.hat === "peci") {
       const pc = rrect(300 - H.a * 0.72, hc - H.b * 1.15, 300 + H.a * 0.72, hc - H.b * 0.25, 10 * u);

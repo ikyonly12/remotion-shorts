@@ -25,6 +25,7 @@ function loadTsModule(relPath) {
     compilerOptions: {
       module: ts.ModuleKind.CommonJS,
       target: ts.ScriptTarget.ES2022,
+      jsx: ts.JsxEmit.React,
       esModuleInterop: true,
     },
   });
@@ -303,4 +304,29 @@ const subTestSrc = fs.readFileSync("scripts/test_subtitles.mjs", "utf8");
 assert.ok(!checkPy.includes("LEGACY_FROZEN_EPISODES") && !checkPy.includes("PRE_V32_FROZEN_EPISODES"), "Hardcoded private episode allowlists must not exist in scripts/check_and_render.py!");
 assert.ok(!subTestSrc.includes("src/series/"), "Hardcoded src/series/ fallback path must not exist in scripts/test_subtitles.mjs!");
 
-console.log("[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd, Camera Grammar v3.3, real-3D Box3 physics & clean commercial release gates verified.");
+// 7g. v3.3.1 Post-Ep05 Engine Tunings: bodyBack nape, crowd outfit deduplication, safe watermark clearance, & eave-anchored cross cables!
+assert.ok(!toonSrc.includes("p.ell(300, chin - 0.06 * HH"), "bodyBack() MUST NOT draw thick-outlined skin oval inside lower back skull");
+assert.ok(toonSrc.includes("napeCol") && toonSrc.includes('armPose === "point"'), "Expected clean shaded nape + point armPose in bodyBack()");
+
+const twinCrowd = castMod.createVillageCrowd(
+  Array.from({ length: 12 }, (_, i) => ({ id: `dedup_${i}`, x: i * 0.8 - 4, z: -5 })),
+  1.2,
+  0.4,
+  30,
+  {
+    avoidOutfits: [{ jacket: "#dfd4be", hat: "peci", scarf: "#7a3e32", pattern: "plaid" }],
+    excludeKeys: ["hijab_sage_parang"],
+  },
+);
+assert.ok(!twinCrowd.some((a) => a.key.includes("peci_plaid_sarung")), "avoidOutfits MUST filter out matching twin peci+plaid+scarf outfit from crowd");
+assert.ok(!twinCrowd.some((a) => a.key.includes("hijab_sage_parang")), "excludeKeys MUST exclude specified crowd outfit key");
+
+const subMod = loadTsModule("src/core/Subtitles.tsx");
+const wmEd = subMod.resolveWatermarkPosition({ bottomPx: 420, wmFontSize: 20, wmGap: 84, placement: "below" });
+assert.equal(wmEd.mode, "bottom");
+assert.ok(420 - (wmEd.bottomPx + 27) >= 84, `Expected >=84px clearance between subtitle and watermark, got ${420 - (wmEd.bottomPx + 27)}`);
+const wmTight = subMod.resolveWatermarkPosition({ bottomPx: 90, wmFontSize: 24, wmGap: 88, placement: "below" });
+assert.equal(wmTight.mode, "top", "Low bottomPx must automatically relocate watermark to top safe margin to avoid subtitle collision");
+assert.ok(archSrc.includes("rightHouseAnchors") && !archSrc.includes("[poleX + alleyWidthM + 1.4, 3.6"), "Cross-alley utility cables must anchor to real building eaves (>=4.45m) instead of hanging at 3.6m");
+
+console.log("[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics & clean commercial release gates verified.");

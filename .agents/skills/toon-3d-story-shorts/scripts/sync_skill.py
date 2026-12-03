@@ -24,9 +24,18 @@ PRIVATE_RELEASE_DENYLIST = (
     "kentongan-salah-kode-ronda",
     "kampung-pamer-genteng",
     "pov-dompet-gajian",
+    "wrapped-akun-patungan-rt05",
     "pak_darman",
     "warung_bu_yati",
     "tetangga_bilang_bentar_doang",
+    "dimas",
+    "mas_agung",
+    "mas agung",
+    "warung agung",
+    "mbak_rina",
+    "mbak rina",
+    "bu_lilis",
+    "bu lilis",
 )
 
 SAN_CHANGELOG = """# Learning by Experience — Automatic Skill Evolution Log (Commercial Clean Baseline)

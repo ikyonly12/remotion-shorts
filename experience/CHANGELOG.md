@@ -49,3 +49,20 @@ All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-rend
 - Playbook `dutch_action_snap_punch` uses=1, win_rate -> 0.811
 - Playbook `macro_prop_insert_closeup` uses=1, win_rate -> 0.832
 - Weaknesses detected: DoF bokeh separation still mild (native med=1.12 > 0.75)
+
+## [2026-12-03 14:22] Auto-Learn from Episode `wrapped-akun-patungan-rt05`
+- Evaluated `wrapped-akun-patungan-rt05`: Composite **95.0/100** (vs Champion `warung-toa-ayam-subuh` `80.5/100` -> NEW CHAMPION!)
+- Metrics: size=32.34MB (3.68Mbps), LRA=4.4, dark=3.5%, DoF=0.66, camFams=12, archDiv=1.0
+- Playbook `creative_world_cutaway` uses=3, win_rate -> 0.91
+- Playbook `foreground_vehicle_or_fence_frame` uses=2, win_rate -> 0.961
+- Playbook `whip_pan_reaction_cut` uses=1, win_rate -> 0.909
+- Playbook `silhouette_or_reflection_reveal` uses=1, win_rate -> 0.923
+
+## [2026-12-03 14:30] Human Feedback Ingested (`wrapped-akun-patungan-rt05` / acting)
+- [HIGH] In bodyBack() (src/core/toon.ts), never draw a thick-outlined skin ellipse inside the lower back skull (chin - 0.06*HH); tuck a subtle thin shaded nape below the hairline/collar so fleeing characters never look like an open mouth on the back of the head. -> `L_FB_ACTING_IN_BODYBACK_SRC_CORE`
+
+## [2026-12-03 14:30] Human Feedback Ingested (`wrapped-akun-patungan-rt05` / crowd)
+- [HIGH] In createVillageCrowd() (src/core/cast.ts), always deduplicate/exclude hero cast outfits via avoidOutfits or excludeKeys so background villagers never wear identical twin hats, scarves, and patterns next to lead characters. -> `L_FB_CROWD_IN_CREATEVILLAGECROWD`
+
+## [2026-12-03 14:30] Human Feedback Ingested (`wrapped-akun-patungan-rt05` / subtitles_framing)
+- [HIGH] In Subtitles.tsx & architecture.ts, preserve generous safe vertical clearance below 2-line subtitles before @watermark (and safe top/bottom options), and route cross-alley utility cables cleanly to building eaves at y>=4.5m so wires never end mid-air or graze head height. -> `L_FB_SUBTITLES_FRAMING_IN_SUBTITLES_TSX_ARCHI`

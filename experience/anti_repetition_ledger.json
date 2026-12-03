@@ -20,6 +20,18 @@
       "episode": "kentongan-salah-kode-ronda",
       "archetype": "desa_lereng_gunung",
       "time_of_day": "dusk_twilight"
+    },
+    {
+      "episode": "wrapped-akun-patungan-rt05",
+      "archetype": "perumahan_lama_80an",
+      "time_of_day": "golden_afternoon",
+      "sign_styles": [
+        "papan_kayu_cat",
+        "plat_nomor_rumah",
+        "poster_kertas",
+        "spanduk_warung"
+      ],
+      "uses_crowd": true
     }
   ],
   "available_village_archetypes": [
@@ -33,7 +45,8 @@
     "night_rain",
     "night_clear",
     "morning_mist",
-    "dusk_twilight"
+    "dusk_twilight",
+    "golden_afternoon"
   ],
   "preferred_next_time_moods": [
     "golden_afternoon",
@@ -52,7 +65,8 @@
     "tetangga_bilang_bentar_doang",
     "pak_darman_nyiram_aspal_jam_2_pagi",
     "warung-toa-ayam-subuh",
-    "kentongan-salah-kode-ronda"
+    "kentongan-salah-kode-ronda",
+    "wrapped-akun-patungan-rt05"
   ],
   "used_voice_casts": {
     "kampung-nyiram-aspal-subuh": {

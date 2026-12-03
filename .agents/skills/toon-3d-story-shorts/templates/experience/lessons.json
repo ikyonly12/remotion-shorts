@@ -267,6 +267,42 @@
       ],
       "enforced_by_gate": "sync_skill.py:scan_private_release_leaks",
       "rule": "Combine Camera Grammar v3.3 kinetic moves (crashZoomShot, orbitArcShot, followTrackShot, parallaxRevealShot, rackFocusDof) with energetic character animation (mode:'run', squash impulse, tongue_focus/jaw_drop/eye_roll) and immersive micro-world cutaways. NEVER leak private creator episode slugs/titles into scripts/ or .agents/skills/ — anti-repetition MUST rely strictly on each workspace's self-contained experience/anti_repetition_ledger.json."
+    },
+    {
+      "id": "L_FB_ACTING_IN_BODYBACK_SRC_CORE",
+      "category": "acting",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "human_feedback:acting",
+      "rule": "In bodyBack() (src/core/toon.ts), never draw a thick-outlined skin ellipse inside the lower back skull (chin - 0.06*HH); tuck a subtle thin shaded nape below the hairline/collar so fleeing characters never look like an open mouth on the back of the head."
+    },
+    {
+      "id": "L_FB_CROWD_IN_CREATEVILLAGECROWD",
+      "category": "crowd",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "human_feedback:crowd",
+      "rule": "In createVillageCrowd() (src/core/cast.ts), always deduplicate/exclude hero cast outfits via avoidOutfits or excludeKeys so background villagers never wear identical twin hats, scarves, and patterns next to lead characters."
+    },
+    {
+      "id": "L_FB_SUBTITLES_FRAMING_IN_SUBTITLES_TSX_ARCHI",
+      "category": "subtitles_framing",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "human_feedback:subtitles_framing",
+      "rule": "In Subtitles.tsx & architecture.ts, preserve generous safe vertical clearance below 2-line subtitles before @watermark (and safe top/bottom options), and route cross-alley utility cables cleanly to building eaves at y>=4.5m so wires never end mid-air or graze head height."
     }
   ]
 }

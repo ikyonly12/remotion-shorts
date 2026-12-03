@@ -63,7 +63,7 @@ const SUBTITLE_PRESETS = {
     WebkitTextStroke: "11px #0d1016",
     textShadow: "0 5px 16px rgba(0,0,0,0.82), 0 0 18px rgba(0,0,0,0.55)",
     wmFontSize: 24,
-    wmTop: 34,
+    wmGap: 88,
   },
   editorial: {
     fontSize: 46,
@@ -72,9 +72,54 @@ const SUBTITLE_PRESETS = {
     WebkitTextStroke: "6px #0d1016",
     textShadow: "0 4px 12px rgba(0,0,0,0.85), 0 0 14px rgba(0,0,0,0.52)",
     wmFontSize: 20,
-    wmTop: 36,
+    wmGap: 84,
   },
 } as const;
+
+export type WatermarkPlacement = "below" | "bottom_safe" | "top_left" | "top_right" | "top_center";
+
+export function resolveWatermarkPosition(opts: {
+  bottomPx: number;
+  wmFontSize: number;
+  wmGap: number;
+  placement?: WatermarkPlacement;
+  watermarkBottomPx?: number;
+}): {
+  mode: "bottom" | "top";
+  bottomPx?: number;
+  topPx?: number;
+  leftPx: number;
+  rightPx: number;
+  textAlign: "left" | "center" | "right";
+} {
+  const { bottomPx, wmFontSize, wmGap, placement = "below", watermarkBottomPx } = opts;
+  const wmBoxH = Math.ceil(wmFontSize * 1.35);
+
+  if (placement === "top_left") {
+    return { mode: "top", topPx: 72, leftPx: 48, rightPx: 48, textAlign: "left" };
+  }
+  if (placement === "top_right") {
+    return { mode: "top", topPx: 72, leftPx: 48, rightPx: 48, textAlign: "right" };
+  }
+  if (placement === "top_center") {
+    return { mode: "top", topPx: 72, leftPx: 0, rightPx: 0, textAlign: "center" };
+  }
+  if (placement === "bottom_safe") {
+    const safeBot = watermarkBottomPx ?? 56;
+    if (bottomPx - (safeBot + wmBoxH) >= wmGap) {
+      return { mode: "bottom", bottomPx: safeBot, leftPx: 0, rightPx: 0, textAlign: "center" };
+    }
+    return { mode: "top", topPx: 72, leftPx: 48, rightPx: 48, textAlign: "right" };
+  }
+
+  // Default `"below"`: always enforce generous clearance (`>= wmGap`) below the bottom subtitle line;
+  // if `bottomPx` sits too low in frame for safe clearance below, automatically relocate to top-right safe area!
+  const targetBot = watermarkBottomPx ?? bottomPx - wmBoxH - wmGap;
+  if (targetBot >= 56 && bottomPx - (targetBot + wmBoxH) >= wmGap) {
+    return { mode: "bottom", bottomPx: targetBot, leftPx: 0, rightPx: 0, textAlign: "center" };
+  }
+  return { mode: "top", topPx: 72, leftPx: 48, rightPx: 48, textAlign: "right" };
+}
 
 export const Subtitles: React.FC<{
   words: WordTiming[];
@@ -84,6 +129,8 @@ export const Subtitles: React.FC<{
   highlightColor?: string;
   watermark?: string;
   subtitleStyle?: "bold" | "editorial";
+  watermarkPlacement?: WatermarkPlacement;
+  watermarkBottomPx?: number;
 }> = ({
   words,
   maxWords = 3,
@@ -92,6 +139,8 @@ export const Subtitles: React.FC<{
   highlightColor = "#FACC15",
   watermark,
   subtitleStyle = "bold",
+  watermarkPlacement = "below",
+  watermarkBottomPx,
 }) => {
     const isEd = subtitleStyle === "editorial";
     const preset = SUBTITLE_PRESETS[subtitleStyle];
@@ -112,7 +161,13 @@ export const Subtitles: React.FC<{
       config: { damping: 18, stiffness: 260, mass: 0.5 },
     });
     const scale = interpolate(pop, [0, 1], [0.92, 1.0]);
-    const wmBottomPx = Math.max(36, bottomPx - preset.wmFontSize - preset.wmTop - 22);
+    const wmPos = resolveWatermarkPosition({
+      bottomPx,
+      wmFontSize: preset.wmFontSize,
+      wmGap: preset.wmGap,
+      placement: watermarkPlacement,
+      watermarkBottomPx,
+    });
 
     return (
       <AbsoluteFill style={{ pointerEvents: "none", justifyContent: "flex-end", alignItems: "center", paddingBottom: bottomPx }}>
@@ -120,6 +175,7 @@ export const Subtitles: React.FC<{
           <div
             style={{
               transform: `scale(${scale})`,
+              transformOrigin: "center bottom",
               maxWidth: 900,
               padding: "0 44px",
               textAlign: "center",
@@ -160,10 +216,10 @@ export const Subtitles: React.FC<{
           <div
             style={{
               position: "absolute",
-              bottom: wmBottomPx,
-              left: 0,
-              right: 0,
-              textAlign: "center",
+              ...(wmPos.mode === "bottom" ? { bottom: wmPos.bottomPx } : { top: wmPos.topPx }),
+              left: wmPos.leftPx,
+              right: wmPos.rightPx,
+              textAlign: wmPos.textAlign,
               fontFamily: "'Inter', system-ui, sans-serif",
               fontWeight: 700,
               fontSize: preset.wmFontSize,

@@ -363,31 +363,122 @@ export interface CrowdVillagerSpec {
   groundY?: number;
 }
 
-const CROWD_OUTFIT_BANK: Outfit[] = [
-  { jacket: "#4b7b6b", pants: "#2b303a", boots: "#382b24", hat: "hijab", hatCol: "#c98b78", dress: "#538273", pattern: "parang", patternCol: "#d8c49a", build: "adult" },
-  { jacket: "#d6c8ad", pants: "#3a3532", boots: "#2a231f", hat: "peci", hatCol: "#1f1f24", scarf: "#7d4536", pattern: "plaid", patternCol: "#8a7558", build: "adult" },
-  { jacket: "#68829e", pants: "#2f3845", boots: "#35302c", hat: "cap", hatCol: "#8f3f32", pattern: "stripes", patternCol: "#d8e0e8", build: "adult" },
-  { jacket: "#c9855a", pants: "#3d332c", boots: "#2e241d", hat: "hijab", hatCol: "#486b7a", dress: "#c27d55", pattern: "dots", patternCol: "#f2e4ce", build: "stout" },
-  { jacket: "#7a8c62", pants: "#3d372e", boots: "#453324", hat: "caping", hatCol: "#caa566", scarf: "#e2dcc8", build: "adult" },
-  { jacket: "#b85c52", pants: "#2e3542", boots: "#242228", hat: "none", hair: "#211d1b", hairStyle: "bun", build: "adult" },
-  { jacket: "#4f6d82", pants: "#2c3138", boots: "#362b22", hat: "none", hair: "#26211e", pattern: "plaid", patternCol: "#2b4252", build: "kid" },
-  { jacket: "#d4ae6a", pants: "#383430", boots: "#2e2620", hat: "hijab", hatCol: "#7d546a", dress: "#c9a362", build: "adult" },
+export interface VillageCrowdOpts {
+  /** Hero/cast outfits to avoid cloning in background villagers (auto-filters close hat/scarf/color/pattern twins!). */
+  avoidOutfits?: readonly Partial<Outfit>[];
+  /** Specific crowd preset keys, hats, or pattern keys to exclude (e.g., ["peci_plaid_sarung", "peci"]). */
+  excludeKeys?: readonly string[];
+}
+
+interface CrowdOutfitEntry {
+  key: string;
+  outfit: Outfit;
+}
+
+const CROWD_OUTFIT_BANK: CrowdOutfitEntry[] = [
+  {
+    key: "hijab_sage_parang",
+    outfit: { jacket: "#4b7b6b", pants: "#2b303a", boots: "#382b24", hat: "hijab", hatCol: "#c98b78", dress: "#538273", pattern: "parang", patternCol: "#d8c49a", build: "adult" },
+  },
+  {
+    key: "peci_plaid_sarung",
+    outfit: { jacket: "#d6c8ad", pants: "#3a3532", boots: "#2a231f", hat: "peci", hatCol: "#1f1f24", scarf: "#7d4536", pattern: "plaid", patternCol: "#8a7558", build: "adult" },
+  },
+  {
+    key: "cap_denim_stripes",
+    outfit: { jacket: "#68829e", pants: "#2f3845", boots: "#35302c", hat: "cap", hatCol: "#8f3f32", pattern: "stripes", patternCol: "#d8e0e8", build: "adult" },
+  },
+  {
+    key: "hijab_terracotta_dots",
+    outfit: { jacket: "#c9855a", pants: "#3d332c", boots: "#2e241d", hat: "hijab", hatCol: "#486b7a", dress: "#c27d55", pattern: "dots", patternCol: "#f2e4ce", build: "stout" },
+  },
+  {
+    key: "caping_olive_towel",
+    outfit: { jacket: "#7a8c62", pants: "#3d372e", boots: "#453324", hat: "caping", hatCol: "#caa566", scarf: "#e2dcc8", build: "adult" },
+  },
+  {
+    key: "bun_crimson",
+    outfit: { jacket: "#b85c52", pants: "#2e3542", boots: "#242228", hat: "none", hair: "#211d1b", hairStyle: "bun", build: "adult" },
+  },
+  {
+    key: "kid_navy_plaid",
+    outfit: { jacket: "#4f6d82", pants: "#2c3138", boots: "#362b22", hat: "none", hair: "#26211e", pattern: "plaid", patternCol: "#2b4252", build: "kid" },
+  },
+  {
+    key: "hijab_mustard_plum",
+    outfit: { jacket: "#d4ae6a", pants: "#383430", boots: "#2e2620", hat: "hijab", hatCol: "#7d546a", dress: "#c9a362", build: "adult" },
+  },
+  {
+    key: "short_teal_scales",
+    outfit: { jacket: "#3d6f7a", pants: "#2b323b", boots: "#2e2620", hat: "none", hair: "#1f1a18", hairStyle: "short", pattern: "scales", patternCol: "#b6d2cf", build: "adult" },
+  },
+  {
+    key: "bob_ochre_collar",
+    outfit: { jacket: "#b67f45", pants: "#35302c", boots: "#29221d", hat: "none", hair: "#241d1a", hairStyle: "bob", collar: "#ede3ce", build: "adult" },
+  },
+  {
+    key: "cap_forest_plain",
+    outfit: { jacket: "#527256", pants: "#2e3338", boots: "#352b22", hat: "cap", hatCol: "#394e68", collar: "#e8dfc8", build: "stout" },
+  },
+  {
+    key: "peci_indigo_batik",
+    outfit: { jacket: "#354b6e", pants: "#262930", boots: "#211c18", hat: "peci", hatCol: "#1d1c22", pattern: "parang", patternCol: "#c8b58a", build: "adult" },
+  },
 ];
+
+function hexRgbDist(a?: string, b?: string): number {
+  if (!a || !b || !a.startsWith("#") || !b.startsWith("#") || a.length < 7 || b.length < 7) return 999;
+  const pa = parseInt(a.slice(1, 7), 16);
+  const pb = parseInt(b.slice(1, 7), 16);
+  if (Number.isNaN(pa) || Number.isNaN(pb)) return 999;
+  const dr = ((pa >> 16) & 255) - ((pb >> 16) & 255);
+  const dg = ((pa >> 8) & 255) - ((pb >> 8) & 255);
+  const db = (pa & 255) - (pb & 255);
+  return Math.hypot(dr, dg, db);
+}
+
+function isOutfitTooSimilar(candidate: Outfit, avoid: Partial<Outfit>): boolean {
+  const cHat = candidate.hat ?? "none";
+  const aHat = avoid.hat ?? "none";
+  const sameHat = cHat === aHat;
+  const jacketClose = hexRgbDist(candidate.jacket, avoid.jacket) < 95;
+  const dressClose = Boolean(candidate.dress && avoid.dress && hexRgbDist(candidate.dress, avoid.dress) < 95);
+  const hatColClose = hexRgbDist(candidate.hatCol, avoid.hatCol) < 85;
+  const scarfMatch = Boolean(candidate.scarf && avoid.scarf);
+  const patternMatch = Boolean(candidate.pattern && candidate.pattern !== "none" && candidate.pattern === avoid.pattern);
+
+  if (sameHat && (jacketClose || dressClose || scarfMatch)) return true;
+  if (sameHat && patternMatch && (cHat === "peci" || cHat === "hijab" || hatColClose)) return true;
+  if (jacketClose && (scarfMatch || (patternMatch && (!avoid.hat || sameHat)))) return true;
+  return false;
+}
 
 /**
  * Reusable Indonesian Village Crowd Builder (v3.3 — breaks the 4-character ceiling!).
  * Rapidly populates market/warung/ronda/street crowd scenes with 4–12+ varied animated villagers
  * featuring hijabs, pecis, caps, caping, sarung scarves, subtle breathing, blinking, and 2D-welded props.
+ * Supports `opts.avoidOutfits` / `opts.excludeKeys` to prevent twin outfits next to hero cast members!
  */
 export function createVillageCrowd(
   specs: CrowdVillagerSpec[],
   t: number,
   lightAngle: number,
   fps = 30,
+  opts: VillageCrowdOpts = {},
 ): ActorPlace[] {
+  const excludeSet = new Set((opts.excludeKeys ?? []).map((k) => k.toLowerCase()));
+  const avoidOutfits = opts.avoidOutfits ?? [];
+  const filtered = CROWD_OUTFIT_BANK.filter((entry) => {
+    if (excludeSet.has(entry.key.toLowerCase())) return false;
+    if (entry.outfit.hat && excludeSet.has(String(entry.outfit.hat).toLowerCase())) return false;
+    if (entry.outfit.pattern && excludeSet.has(String(entry.outfit.pattern).toLowerCase())) return false;
+    return !avoidOutfits.some((av) => isOutfitTooSimilar(entry.outfit, av));
+  });
+  const poolBank = filtered.length > 0 ? filtered : CROWD_OUTFIT_BANK;
+
   return specs.map((sp, i) => {
-    const base = CROWD_OUTFIT_BANK[i % CROWD_OUTFIT_BANK.length];
-    const outfit: Outfit = { ...base, ...(sp.outfit ?? {}) };
+    const entry = poolBank[i % poolBank.length];
+    const outfit: Outfit = { ...entry.outfit, ...(sp.outfit ?? {}) };
     const seed = 100 + i * 37;
     const blink = blinkAt(t, seed, fps);
     const breath = idleBreath(t, seed);
@@ -400,7 +491,8 @@ export function createVillageCrowd(
     const look = sp.look ?? 0;
     const qPh = Math.round(phase * 12);
     const qBr = breath.keyBucket;
-    const key = `crowd_${sp.id}_${facing}_${mode}_${expr}_${armPose}_${prop ?? "n"}_b${blink}_p${qPh}_r${qBr}`;
+    const propTag = prop ? prop.kind : "n";
+    const key = `crowd_${sp.id}_${entry.key}_${facing}_${mode}_${expr}_${armPose}_${propTag}_b${blink}_p${qPh}_r${qBr}`;
 
     const draw = (p: Pen) => {
       if (facing === "back") {
@@ -408,6 +500,7 @@ export function createVillageCrowd(
           mode,
           phase,
           prop,
+          tilt: breath.tilt,
           breath: t,
           light: lightAngle,
           seed,
@@ -420,6 +513,7 @@ export function createVillageCrowd(
           expr,
           blink,
           prop,
+          tilt: breath.tilt,
           light: lightAngle,
           seed,
           editorial: true,
@@ -433,6 +527,8 @@ export function createVillageCrowd(
           blink,
           prop,
           look,
+          tilt: breath.tilt,
+          headTilt: breath.headTilt,
           breath: t,
           light: lightAngle,
           seed,

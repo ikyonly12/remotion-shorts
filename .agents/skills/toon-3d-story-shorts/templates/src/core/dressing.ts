@@ -99,11 +99,13 @@ export function addUtilityCableBundle(
   }
   if (coiled) {
     const ringMat = makePBRMat({ key: "cable_coil", color: "#191b20", roughness: 0.75 });
-    const coil = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.018, 7, 16), ringMat);
-    const t = 0.22;
+    const coilR = 0.15;
+    const coil = new THREE.Mesh(new THREE.TorusGeometry(coilR, 0.015, 7, 16), ringMat);
+    const t = 0.16;
+    const wireY = a[1] + (b[1] - a[1]) * t - 4 * t * (1 - t) * sag;
     coil.position.set(
       a[0] + (b[0] - a[0]) * t,
-      a[1] + (b[1] - a[1]) * t - sag * 0.55 - 0.18,
+      wireY - coilR,
       a[2] + (b[2] - a[2]) * t,
     );
     coil.rotation.y = Math.atan2(b[2] - a[2], b[0] - a[0]);
