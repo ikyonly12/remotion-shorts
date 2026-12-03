@@ -82,7 +82,7 @@ When reviewing the cloud-rendered `scale=1` contact sheet before launching 20-sh
 
 ---
 
-## 7. Framing, Text & Time-Varying-Camera Rules (ep07, `v3.3.1`)
+## 7. Framing, Text & Time-Varying-Camera Rules (ep07, `v3.3.2`)
 Every rule below is a defect class that passed first-build stills and was caught only in later QA rounds. The static gates live in `scripts/qa_camera.mjs` (G1 hard-fails preflight; G2–G6 warn and force a stills verification); the rest is a build-time checklist.
 
 - **`[FOLLOW_TRACK]` (L023, `qa_camera.mjs:G1`)**: `followTrackShot` tracks a genuinely moving actor ONLY. Never add a `+ k*u` drift to a fixed `*_BASE` — the look point ends off a stationary actor and the speaker slides out of frame by u=1 while mid-shot stills still pass. Get shot life from `swayAmp`/handheld + squash + pose cycling instead.
@@ -95,3 +95,4 @@ Every rule below is a defect class that passed first-build stills and was caught
 - **`[TWO_FRAME_SAMPLING]` (L029)**: Sample >= 2 stills per shot (u≈0.15 and u≈0.85) for every time-varying camera (follow-track, crash-zoom, push-in, drift, handheld). Single-frame sampling cannot catch defects that only exist at the ends of a shot. Static shots need 1 frame; moving cameras need 2.
 - **`[CUTAWAY_LABELS]` (L031)**: In `neon_box` plaques the main-line text color IS `accentBg` on a near-white glow — always pass a DARK `accentBg` (e.g. `#8a3d16`), never a pale one. Every cutaway label must clear the swept volume of moving elements (wave tubes, pulses) — place labels above the sweep or move the movers behind the label plane.
 - **`[FIX_IMPACT]` (L030)**: After ANY world/camera fix, re-verify EVERY shot whose camera can see the changed object — not just the shot the fix was for. A fix is done only when all affected shots are re-still-checked.
+- **`[BARE_SIDE_WALL]` (L033)**: A house is detailed ONLY on its front face — the body is one plain-plaster box and every detail (door, windows, roster, dado, posters, lamps) sits at z≈0 facing the street; the side faces (x=±w/2) and back are bare plaster. NEVER frame a bare side wall: when blocking a shot that looks along the gang or from the side, aim at a DETAILED front facade, or shift the camera/subject/angle until the background is a front, a dressed set, or the street vista itself. If a house side is unavoidably exposed (next to a hero lot, a gap, or a street end), that side MUST be dressed (side window / trim / poster / plants). NEVER skip wall dressing with a bare "afraid it will float" excuse — anchor decals to facades whose positions come from street zoning (`wallFaceDist` / `heroLots`), or dress the side structurally. In stills QA, audit the BACKGROUND, not just the subject: flag any single blank plaster plane covering >~25% of the frame.

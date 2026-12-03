@@ -38,6 +38,8 @@ heroWarung.group.rotation.y = lot.rotY;
 // Pass `street.zoning.roadCorridor` directly into `LocationBible.hazardCorridors` in `breakdown.ts`!
 ```
 
+> **Bare side walls (L033):** houses are detailed ONLY on the front face (z≈0) — the side faces (x=±w/2) and back are bare plaster. When you block a shot that looks along the gang or from the side, aim at a DETAILED front facade; a bare side wall filling the frame is a defect, not a background. If a house side is unavoidably exposed (next to a hero lot, a gap, or a street end), dress that side (side window / trim / poster / plants). Never skip wall dressing with a bare "afraid it will float" excuse — anchor decals to facades whose positions come from `street.zoning` (`wallFaceDist` / `heroLots`).
+
 ### B. Multi-Style Signage & Interior Art (ZERO Green-White Boards — `plang_rt_rw` & `classic_enamel` DELETED!)
 ```ts
 // 1. Always pass explicit authentic `style:` matching the real-world object:
@@ -156,7 +158,7 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 
 ---
 
-## 2. 21-Item Forbidden Anti-Pattern Rejection Matrix (`v3.3.1`)
+## 2. 22-Item Forbidden Anti-Pattern Rejection Matrix (`v3.3.2`)
 
 | # | Forbidden Anti-Pattern | Automated Blocker / Fix |
 |---|---|---|
@@ -181,6 +183,7 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 | 19 | Mirrored sign text — `DoubleSide` sign seen from the back with no backface clone | Add a backface clone (same texture, rotated PI, ~0.012m behind); NEVER rotate the whole group to fix one sign! |
 | 20 | `followTrackShot` on a stationary actor (`+ k*u` drift on a fixed `*_BASE`) | `[L023]` → `qa_camera.mjs:G1` HARD-FAILS preflight! Track the actor's TRUE position! |
 | 21 | Single-frame stills sampling for time-varying cameras (follow-track, crash-zoom, push-in, drift) | `[L029]` → Sample >= 2 frames per shot (u≈0.15 and u≈0.85); single mid-shot frames hide end-of-shot defects! |
+| 22 | Camera framing a bare house side wall — a giant blank plaster plane filling the frame | `[L033]` → Houses are detailed ONLY on the front (z≈0); sides/back are bare plaster. Aim at a detailed front facade; dress any unavoidably exposed side (side window / trim / poster / plants); never skip wall dressing with a bare "afraid it will float" excuse — anchor decals to zoning-known facades! |
 
 ---
 
@@ -202,6 +205,8 @@ python -u scripts/check_and_render.py --slug <slug> --comp <CompId> --stage pref
 7. `npx tsc --noEmit` & `npx eslint`
 
 > **Cloud stills sampling (L029):** sample >= 2 stills per shot (u≈0.15 and u≈0.85) for every time-varying camera (follow-track, crash-zoom, push-in, drift, handheld). A single mid-shot frame cannot catch defects that only exist at the ends of a shot. After ANY world/camera fix, re-verify EVERY shot whose camera can see the changed object (L030) — never just the shot the fix was for.
+>
+> **Stills background-wall audit (L033):** when reviewing stills, audit the BACKGROUND, not just the subject. Houses are detailed ONLY on the front face — a camera looking along the gang or from the side frames a bare plaster side wall. Flag any single blank plaster plane covering >~25% of the frame and re-block the shot (aim at a detailed front facade) or dress the exposed side before the cloud render.
 
 ---
 

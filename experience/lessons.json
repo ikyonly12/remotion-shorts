@@ -436,6 +436,18 @@
       ],
       "enforced_by_gate": "LLM_EXECUTION_PLAYBOOK.md §4",
       "rule": "`learn_from_episode.py --mode learn` does NOT create lessons from QA defects — it only scores and boosts 5 hardcoded lesson IDs. Every QA defect class MUST be recorded via `--mode feedback --slug <ep> --category <cat> --note \"...\" --severity high --auto-sync` BEFORE the episode is closed, or the defect class is never stored and will recur. ep07's entire R1/R2/final-QA defect set was never recorded because the team assumed --mode learn had done it."
+    },
+    {
+      "id": "L033_BARE_HOUSE_SIDE_WALLS_NEVER_IN_FRAME",
+      "category": "world",
+      "severity": "high",
+      "weight": 0.95,
+      "recurrence": 1,
+      "origin_episodes": [
+        "dangdut-tiga-kampung"
+      ],
+      "enforced_by_gate": "L1_QUALITY_CONTRACT.md §7 + LLM_EXECUTION_PLAYBOOK.md §3 (stills background-wall audit)",
+      "rule": "A house is detailed ONLY on its front face. In architecture.ts the house body is ONE box in plain plaster (wallMat, ~4.5-7.4m wide x 3.5-6.7m tall x 4.2-5.3m deep) and every detail — frontSkin facadeHD, door, windows, roster, dado, posters, lamps — sits at z≈0 facing the street; the side faces (x=±w/2) and the back (z=-d) are bare plaster with NOTHING on them. Any camera looking along the street (down the z axis) or from the side therefore frames a giant blank grey/beige/brown wall: ep07 showed it at f3/f10/f52 (grey wall behind tent + speakers), f17 (peach + dark walls behind the crowd) and f66 (beige side wall filling the whole right half of the frame) — the single most visible defect the user spotted after delivery. RULES: (a) when blocking a shot that looks along the gang or from the side, aim the camera at a DETAILED front facade, never at a bare side — shift the camera, the subject, or the angle until the background is a front, a dressed set, or the street vista itself; (b) if a house side is unavoidably exposed to a camera (next to a hero lot, a gap, or a street end), that side MUST be dressed (side window / trim / poster / plants) — never leave it blank; (c) NEVER skip wall dressing with a bare 'afraid it will float' excuse: ep07 skipped all wall decals because seeded facade gaps made fixed decals a floating risk, and the result was naked walls in half the shots — anchor decals to facades whose positions come from street zoning (wallFaceDist / heroLots), or dress the side structurally. In stills QA, audit the BACKGROUND, not just the subject: flag any single blank plaster plane covering >~25% of the frame."
     }
   ]
 }
