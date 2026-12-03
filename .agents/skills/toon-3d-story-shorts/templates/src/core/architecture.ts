@@ -33,6 +33,20 @@ export type BuildingKind =
   | "warung_shophouse"
   | "corner_kiosk";
 
+/**
+ * Opt-in side dressing for house side walls (L034).
+ * Houses are detailed ONLY on the front face by default (L033): the side
+ * faces (x=±w/2) are bare plaster. `sideDetail` dresses a side ONLY when an
+ * episode opts in — i.e. a camera will actually see it (next to a hero lot,
+ * a gap, or a street end). DEFAULT `"none"` adds ZERO meshes, so every
+ * shipped episode renders byte-identical. `"left"` = the x=-w/2 face,
+ * `"right"` = the x=+w/2 face (as seen from the front); `"both"` = both.
+ * At street level prefer `"both"`: left- and right-row houses are mirrored,
+ * so a single `"left"`/`"right"` would dress opposite z-facing sides on the
+ * two rows — only `"both"` guarantees every camera-facing side is dressed.
+ */
+export type HouseSideDetail = "none" | "left" | "right" | "both";
+
 function srnd(seed: number, k: number): number {
   const x = Math.sin(seed * 127.1 + k * 311.7) * 43758.5453123;
   return x - Math.floor(x);
@@ -182,6 +196,8 @@ export interface ModularBuildingOpts {
   posterLines?: string[];
   yearPlaque?: string;
   withNightLamp?: boolean;
+  /** Opt-in dressed side wall(s) — see `HouseSideDetail`. Default `"none"`. */
+  sideDetail?: HouseSideDetail;
 }
 
 /**
@@ -202,6 +218,7 @@ export function createModularBuilding(opts: ModularBuildingOpts): THREE.Group {
     posterLines,
     yearPlaque,
     withNightLamp = false,
+    sideDetail = "none",
   } = opts;
 
   const g = new THREE.Group();
@@ -459,6 +476,70 @@ export function createModularBuilding(opts: ModularBuildingOpts): THREE.Group {
     addWindow(-doorSide * w * 0.20, baseY + 1.58, 1.26, 1.14);
   }
 
+  // v3.3.3 (L034): OPT-IN conditional side detail — dressed house side walls.
+  // Runs ONLY when `sideDetail` is set; default "none" adds zero meshes so
+  // all shipped episodes render identically. Each dressed side gets four
+  // elements, all built from the same materials as the front (glassWin /
+  // woodMat / metalMat / darkRecess / checkerMat / wallMat — no new assets):
+  // a barred side window at mid-depth (one per floor), a roster vent strip
+  // high on the wall toward the front, a checker-tile dado band along the
+  // base (keramik bawah tembok wraps the corner on real houses), and a
+  // horizontal plaster lis breaking up the blank upper wall. All protrusions
+  // stay <= 0.17 m out from the wall — inside the 0.45 m minimum gap between
+  // neighbouring houses — and everything sits at z < 0, clear of the front
+  // awning/posts/veranda (all at z >= 0).
+  if (sideDetail !== "none") {
+    const dressSide = (sx: 1 | -1) => {
+      // Outward x-range [near, far] for a thin box hugging the side wall.
+      const xOut = (a: number, b: number): [number, number] =>
+        sx > 0 ? [w / 2 + a, w / 2 + b] : [-w / 2 - b, -w / 2 - a];
+      // Barred side window, same recipe as the front windows (`along` = its
+      // world z centre, mid-depth so it never meets the front dressing).
+      const addSideWindow = (along: number, wy: number, ww: number, wh: number) => {
+        const [gx0, gx1] = xOut(0.005, 0.045);
+        const gl = new THREE.Mesh(boxGeo(V(gx0, wy - wh / 2, along - ww / 2), V(gx1, wy + wh / 2, along + ww / 2), 0, true), glassWin);
+        const [tx0, tx1] = xOut(0.01, 0.14);
+        const top = new THREE.Mesh(boxGeo(V(tx0, wy + wh / 2, along - ww / 2 - 0.07), V(tx1, wy + wh / 2 + 0.08, along + ww / 2 + 0.07), 0, true), woodMat);
+        const [bx0, bx1] = xOut(0.01, 0.17);
+        const bot = new THREE.Mesh(boxGeo(V(bx0, wy - wh / 2 - 0.07, along - ww / 2 - 0.08), V(bx1, wy - wh / 2, along + ww / 2 + 0.08), 0, true), woodMat);
+        g.add(gl, top, bot);
+        const bars = Math.max(3, Math.round(ww / 0.22));
+        const barX = sx * (w / 2 + 0.08);
+        for (let b = 0; b <= bars; b++) {
+          const bz = along - ww / 2 + 0.06 + (b / bars) * (ww - 0.12);
+          const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, wh - 0.04, 6), metalMat);
+          bar.position.set(barX, wy, bz);
+          g.add(bar);
+        }
+      };
+      addSideWindow(-d * 0.5, baseY + 1.58, 0.95, 1.05);
+      if (isTwoFloor) addSideWindow(-d * 0.5, baseY + 4.35, 1.1, 1.15);
+      // Roster vent strip high on the side toward the front — same dark
+      // recess + ribs recipe as the roster above the front door.
+      const [rx0, rx1] = xOut(0.014, 0.055);
+      const rosterY = baseY + h - 0.55;
+      const roster = new THREE.Mesh(boxGeo(V(rx0, rosterY, -1.31), V(rx1, rosterY + 0.26, -0.39), 0, true), darkRecess);
+      g.add(roster);
+      for (let rz = -1.19; rz <= -0.5; rz += 0.17) {
+        const [ribx0, ribx1] = xOut(0.02, 0.075);
+        const rib = new THREE.Mesh(boxGeo(V(ribx0, rosterY, rz - 0.025), V(ribx1, rosterY + 0.26, rz + 0.025), 0, true), wallMat);
+        g.add(rib);
+      }
+      // Checker-tile dado band along the side base.
+      const [dx0, dx1] = xOut(-0.01, 0.032);
+      const dado = new THREE.Mesh(boxGeo(V(dx0, baseY + 0.28, -d + 0.05), V(dx1, baseY + 0.96, -0.05), 0, true), checkerMat);
+      dado.receiveShadow = true;
+      g.add(dado);
+      // Horizontal plaster lis/trim band across the upper side wall.
+      const [lx0, lx1] = xOut(0.0, 0.06);
+      const lis = new THREE.Mesh(boxGeo(V(lx0, baseY + 2.62, -d + 0.1), V(lx1, baseY + 2.74, -0.1), 0, true), wallMat);
+      lis.castShadow = lis.receiveShadow = true;
+      g.add(lis);
+    };
+    if (sideDetail === "left" || sideDetail === "both") dressSide(-1);
+    if (sideDetail === "right" || sideDetail === "both") dressSide(1);
+  }
+
   // Distinct Roof Silhouettes per Building Kind!
   const yTop = baseY + h;
   if (kind === "house_limasan") {
@@ -634,6 +715,10 @@ export interface VillageStreetOpts {
     z: number;
     width?: number;
   };
+  /** Opt-in dressed side wall(s) on every house in the street — see
+   * `HouseSideDetail`. Default `"none"`: the street renders exactly as
+   * before. Prefer `"both"` (rows are mirrored — see `HouseSideDetail`). */
+  sideDetail?: HouseSideDetail;
 }
 
 const ARCHETYPE_PALETTES: Record<
@@ -715,6 +800,7 @@ export function createVillageStreet(opts: VillageStreetOpts): {
     nightLampsOn = false,
     layout = "straight",
     reserveHeroLot,
+    sideDetail = "none",
   } = opts;
 
   const group = new THREE.Group();
@@ -863,6 +949,7 @@ export function createVillageStreet(opts: VillageStreetOpts): {
         yearPlaque: kind === "house_1f_classic" ? String(1982 + (idx % 12)) : undefined,
         posterLines: idx % 3 === 0 ? ["JADWAL RONDA", `RT 0${(idx % 6) + 1}`] : undefined,
         withNightLamp: nightLampsOn,
+        sideDetail,
       });
       const bw = (bldg.userData.buildingWidth as number) || 5.2;
       const zCenter = curZ + bw * 0.5;
