@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Rule B Transition QA gate (user 2026-12-03 22:44 WIB; lesson L037).
+ * Rule B Transition QA gate (user 2026-12-03 22:44 WIB; lesson L040).
  * Flags a JUMP CUT on a location/subject change: two consecutive shots whose
  * `scene` (or, when both declare it, `subject`) differs, but whose incoming
  * cut is a hard cut — no `transition: "dissolve"`, no legacy `xfade > 0`.

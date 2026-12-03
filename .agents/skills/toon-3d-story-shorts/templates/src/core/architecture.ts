@@ -34,7 +34,7 @@ export type BuildingKind =
   | "corner_kiosk";
 
 /**
- * Opt-in side dressing for house side walls (L034).
+ * Opt-in side dressing for house side walls (L035).
  * Houses are detailed ONLY on the front face by default (L033): the side
  * faces (x=±w/2) are bare plaster. `sideDetail` dresses a side ONLY when an
  * episode opts in — i.e. a camera will actually see it (next to a hero lot,
@@ -476,7 +476,7 @@ export function createModularBuilding(opts: ModularBuildingOpts): THREE.Group {
     addWindow(-doorSide * w * 0.20, baseY + 1.58, 1.26, 1.14);
   }
 
-  // v3.3.3 (L034): OPT-IN conditional side detail — dressed house side walls.
+  // v3.3.3 (L035): OPT-IN conditional side detail — dressed house side walls.
   // Runs ONLY when `sideDetail` is set; default "none" adds zero meshes so
   // all shipped episodes render identically. Each dressed side gets four
   // elements, all built from the same materials as the front (glassWin /

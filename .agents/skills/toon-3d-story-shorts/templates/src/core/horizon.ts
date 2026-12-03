@@ -180,14 +180,25 @@ export function createHorizonEnvironment(opts: HorizonOpts): THREE.Group {
         : 24 + detRand(i, 2, 89) * 60;
       const x = Math.cos(a) * ringR;
       const z = Math.sin(a) * ringR - 14;
-      // Strict domain safety rule: NEVER place houses/buildings adjacent to active track corridor
-      if (Math.abs(x) < (biome === "suburban_rail" ? 11.5 : 5.2) && z > -75 && z < 22) continue;
-
+      // Footprint dimensions FIRST: the corridor guard below must test the
+      // building's footprint, not its centre (see L039).
       const w = 5.5 + detRand(i, 3, 89) * 6.5;
       const d = 5.5 + detRand(i, 4, 89) * 6.5;
       const h = biome === "urban_district"
         ? 5.2 + detRand(i, 5, 89) * 10.8 // Lower & varied buildings visible below & alongside rooftop horizon
         : 3.4 + detRand(i, 5, 89) * 3.8;
+      // [L039] Footprint-aware corridor guard: NEVER place a horizon building
+      // whose FOOTPRINT overlaps the street/track corridor (|x| < 5.2 urban,
+      // 11.5 rail, z -75..22). The old centre-only test (|x| < 5.2) let wide
+      // buildings straddle the corridor — e.g. ep07 b8 (i=8, centre x=6.24,
+      // w=11.6) spanned x 0.44..12.04 and hid house #9's dressed side behind
+      // a blank grey wall. Skipping (not repositioning) keeps every other
+      // building's deterministic detRand placement byte-identical.
+      const corridorHalfW = biome === "suburban_rail" ? 11.5 : 5.2;
+      const footprintInCorridor =
+        Math.abs(x) - w / 2 < corridorHalfW && z + d / 2 > -75 && z - d / 2 < 22;
+      if (footprintInCorridor) continue;
+
       const b = new THREE.Mesh(boxGeo(V(-w / 2, baseY, -d / 2), V(w / 2, baseY + h, d / 2), 0, false), bMats[i % bMats.length]);
       b.position.set(x, 0, z);
       b.castShadow = b.receiveShadow = true;
