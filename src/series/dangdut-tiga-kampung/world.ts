@@ -3,15 +3,17 @@
 // sound travelling down the gang to Kampung Sebelah, plus the isolated 3D
 // temperature-inversion cutaway chamber (z = 140).
 //
-// TIMING STATUS — NO FINAL FRAME TIMING IN THIS FILE:
-// `voice/words.json` does not exist yet (voice step blocked on the ElevenLabs
-// key), so there is no `story.ts` / `SHOTS` / `evalCam()` to import. This
-// world therefore drives ALL acting and prop animation from absolute time
-// `t = f / FPS` with pose cycles <= 1.7 s (L005: nobody frozen > 2.5 s) and
-// lights each shot from its static breakdown camera + mood. `story.ts` will
-// later replace the absolute-time pose cycles with word-timed `speechLipAt`
-// lipsync and shot-relative `poseAtBeat` steps — the hero builders, rigs and
-// landmark constants in this file are already final and must not move.
+// TIMING STATUS — CAMERA NOW WIRED TO `story.ts`:
+// `story.ts` has landed with the final `SHOTS` table (20 shots, 2053f),
+// `cameraFor()` / `evalCam()`, `SHOT_BEATS`, `KICKS` and `DOF_STOPS`.
+// This world therefore drives its camera + lighting from the dynamic
+// `story.ts` camera (via `cameraFor(shotId, f)` + final `KICKS`), while
+// acting and prop animation still run from absolute time `t = f / FPS`
+// with pose cycles <= 1.7 s (L005: nobody frozen > 2.5 s). `story.ts`
+// will later replace the absolute-time pose cycles with word-timed
+// `speechLipAt` lipsync and shot-relative `poseAtBeat` steps — the hero
+// builders, rigs and landmark constants in this file are already final
+// and must not move.
 import * as THREE from "three";
 import { LoadedAssets, preloadAssetPack } from "../../core/assets";
 import { createVillageStreet, createDetailedBirdcage } from "../../core/architecture";
@@ -56,7 +58,7 @@ import { createMotorbikeRig } from "../../core/vehicles";
 import { createToaSpeakerPole } from "../../core/warungAudioProps";
 import { applyPBRShotLighting, createSkyRig } from "../../core/worldHelpers";
 import { StoryWorld } from "../../core/ShortComposition";
-import { FPS, V3, evalKicks, Kick } from "../../core/camera";
+import { Cam, FPS, V3, evalKicks } from "../../core/camera";
 import {
   CUTAWAY_ORIGIN,
   GAPURA_Z,
@@ -69,6 +71,7 @@ import {
   WARGA2_TENT_BASE,
   WARGA_LEAD_BASE,
 } from "./breakdown";
+import { cameraFor, KICKS } from "./story";
 
 // ---------------------------------------------------------------------------
 // Cast outfits — Pak RT must read instantly as the host; the crowd generator
@@ -117,9 +120,8 @@ const OUTFIT_WARGA2: Outfit = {
 const HERO_OUTFITS: Outfit[] = [OUTFIT_PAK_RT, OUTFIT_WARGA_LEAD, OUTFIT_WARGA2];
 
 // Bass pulse of dangdut koplo (~120 BPM) drives woofer cones, goat nods and
-// dancer squash alike. Camera kicks are empty until story.ts lands (TODO).
+// dancer squash alike. Camera kicks are the final `KICKS` from `story.ts`.
 const BASS_HZ = 2.0;
-const KICKS: Kick[] = [];
 
 // ---------------------------------------------------------------------------
 // Asset loading (CC0: dusk HDRI + night HDRI + 3 freshly auto-acquired models)
@@ -809,12 +811,16 @@ export function createDangdutWorld(): StoryWorld {
     const isCutaway = beat.locationId === "cutaway_inversi";
     const isNight = beat.mood.timeOfDay === "night" || isCutaway;
     const light: LightKey = isCutaway ? "night" : beat.mood.timeOfDay === "dusk" ? "golden" : "night";
-    // Static breakdown camera drives lighting until story.ts supplies evalCam().
-    const camSpec = {
-      pos: [beat.camera.pos[0] + kx, beat.camera.pos[1] + ky, beat.camera.pos[2]] as V3,
-      look: beat.camera.look,
-      fov: beat.camera.fov,
-      roll: beat.camera.roll,
+    // Dynamic camera from `story.ts`: `cameraFor(shotId, f)` animates all 20
+    // shots (12 camera families); `evalCam(f)` resolves the same camera by
+    // frame (`cameraFor(shotAt(SHOTS, f).id, f)`). Bass kicks from `story.ts`
+    // shake the camera position on impact frames.
+    const baseCam = cameraFor(shotId, f);
+    const camSpec: Cam = {
+      pos: [baseCam.pos[0] + kx, baseCam.pos[1] + ky, baseCam.pos[2]],
+      look: baseCam.look,
+      fov: baseCam.fov,
+      roll: baseCam.roll,
     };
 
     const mood = synthesizeMoodRecipe(beat.mood);

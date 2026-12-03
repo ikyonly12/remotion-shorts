@@ -1,0 +1,190 @@
+{
+ "archetype": "gang_padat_kota",
+ "duration": 68.42,
+ "mood": "dusk_twilight",
+ "music": {
+  "bpm": 112,
+  "duck_db": -5.5,
+  "genre": "village_folk_comedy",
+  "sections": [
+   {
+    "start": 0.0,
+    "end": 6.12,
+    "energy": "hook"
+   },
+   {
+    "start": 6.12,
+    "end": 35.1,
+    "energy": "groove"
+   },
+   {
+    "start": 35.1,
+    "end": 42.52,
+    "energy": "tense"
+   },
+   {
+    "start": 42.52,
+    "end": 49.4,
+    "energy": "peak"
+   },
+   {
+    "start": 49.4,
+    "end": 68.42,
+    "energy": "payoff"
+   }
+  ],
+  "seed": 42,
+  "target_lufs": -24.5
+ },
+ "sfx": [
+  {
+   "dur": 62.42,
+   "gain_db": -17.0,
+   "kind": "crickets",
+   "note": "Ambiens jangkrik senja->malam, mulai saat beat setting (Senja di gang...) sampai akhir",
+   "seed": 7,
+   "t": 6.0,
+   "voices": 4
+  },
+  {
+   "gain_db": -9.0,
+   "intent": "speaker_recording",
+   "kind": "thud",
+   "note": "Denyut bass hajatan saat Pak RT pamer 'Bass-nya dijamin nendang' (16.07)",
+   "seed": 11,
+   "t": 15.43
+  },
+  {
+   "gain_db": -10.0,
+   "intent": "speaker_recording",
+   "kind": "thud",
+   "note": "Denyut bass ke-2, irama dangdut dari sound system hajatan",
+   "seed": 12,
+   "t": 15.98
+  },
+  {
+   "gain_db": -10.0,
+   "intent": "speaker_recording",
+   "kind": "thud",
+   "note": "Denyut bass ke-3",
+   "seed": 13,
+   "t": 16.53
+  },
+  {
+   "gain_db": -13.0,
+   "intent": "speaker_recording",
+   "kind": "thud",
+   "note": "Bass dangdut terdengar dari kejauhan saat warga bertanya 'kok dangdutnya kedengeran sampai sini?' \u2014 lebih pelan = jauh",
+   "seed": 14,
+   "t": 17.66
+  },
+  {
+   "gain_db": -14.0,
+   "intent": "speaker_recording",
+   "kind": "thud",
+   "note": "Denyut bass jauh ke-2",
+   "seed": 15,
+   "t": 18.21
+  },
+  {
+   "gain_db": -14.0,
+   "intent": "speaker_recording",
+   "kind": "thud",
+   "note": "Denyut bass jauh ke-3",
+   "seed": 16,
+   "t": 18.76
+  },
+  {
+   "clip_dur": 2.8,
+   "clip_start": 2.8,
+   "file": "public/sfx/animal/goat_bleat.ogg",
+   "gain_db": -10.0,
+   "kind": "goat",
+   "note": "Kambing tetangga (beat 5, 'kambing' di 25.64) \u2014 rekaman asli CC0 Public Domain, Wikimedia Commons, File:Herd_of_goats_bleating.ogg oleh stephan",
+   "pan": 0.25,
+   "t": 23.37
+  },
+  {
+   "gain_db": -15.0,
+   "intent": "comedic_gag",
+   "kind": "thud",
+   "note": "Kambing mengangguk-angguk mengikuti bass (26.61-27.25) \u2014 anggukan 1, gag komedi",
+   "seed": 21,
+   "t": 24.58
+  },
+  {
+   "gain_db": -15.0,
+   "intent": "comedic_gag",
+   "kind": "thud",
+   "note": "Kambing mengangguk-angguk mengikuti bass \u2014 anggukan 2",
+   "seed": 22,
+   "t": 25.08
+  },
+  {
+   "dur": 0.6,
+   "gain_db": -8.0,
+   "kind": "whoosh",
+   "note": "Transisi masuk Creative World Cutaway 3D inversi suhu (38.11 'Lihat ini')",
+   "seed": 31,
+   "t": 34.94
+  },
+  {
+   "gain_db": -13.0,
+   "kind": "sparkle",
+   "note": "Kilau reveal dunia 3D cutaway inversi suhu",
+   "seed": 32,
+   "t": 35.59
+  },
+  {
+   "gain_db": -11.0,
+   "intent": "speaker_recording",
+   "kind": "thud",
+   "note": "Bass merambat paling jauh (46.48 'Dan bass paling jauh jalannya')",
+   "seed": 41,
+   "t": 42.97
+  },
+  {
+   "gain_db": -11.0,
+   "intent": "speaker_recording",
+   "kind": "thud",
+   "note": "Bass bisa terdengar sampai berkilo-kilometer (50.83)",
+   "seed": 42,
+   "t": 48.63
+  },
+  {
+   "dur": 0.5,
+   "gain_db": -9.0,
+   "kind": "whoosh",
+   "note": "Transisi keluar cutaway ke pivot penjelasan (53.17 'Ternyata bukan mistis')",
+   "seed": 43,
+   "t": 49.35
+  },
+  {
+   "gain_db": -8.0,
+   "intent": "cartoon_accent",
+   "kind": "pop",
+   "note": "Aksen punchline callback 'penonton tiga kampung' (63.99-64.64)",
+   "seed": 51,
+   "t": 59.51
+  },
+  {
+   "gain_db": -12.0,
+   "intent": "speaker_recording",
+   "kind": "thud",
+   "note": "Denyut bass penutup di moral 'bass pasti ikut mengundang mereka' (71.53)",
+   "seed": 52,
+   "t": 67.57
+  }
+ ],
+ "slug": "dangdut-tiga-kampung",
+ "target_lufs": -14.2,
+ "title": "Kenapa Bass Dangdut Hajatan Kedengeran Sampai Tiga Kampung",
+ "voice_fx": [
+  {
+   "start": 32.73,
+   "end": 35.01,
+   "fx": "outside_muffled",
+   "note": "Warga kampung sebelah beat 7 (joget dari rumah saja) \u2014 remapped to new voice timings"
+  }
+ ]
+}
