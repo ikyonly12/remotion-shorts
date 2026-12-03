@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { LoadedAssets, preloadAssetPack } from "../../core/assets";
-import { createVillageStreet, createDetailedBirdcage } from "../../core/architecture";
+import { createVillageStreet, createDetailedBirdcage, createModularBuilding } from "../../core/architecture";
 import { createKampungCat, createSwayingLaundry } from "../../core/ambientLife";
 import { createCatenaryCable, createMoodAtmosphere } from "../../core/atmosphere";
 import {
@@ -284,8 +284,12 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
   const assets: LoadedAssets = loadedPack?.assets ?? { hdris: {}, pbr: {}, glbs: {} };
   const decals: Record<string, LoadedDecalMaps> = loadedPack?.decals ?? {};
 
+  const outdoorGroup = new THREE.Group();
+  outdoorGroup.name = "outdoor_gang_stage";
+  root.add(outdoorGroup);
+
   const sky = createSkyRig(root, { shadowRange: 28, withClouds: true });
-  root.add(
+  outdoorGroup.add(
     createHorizonEnvironment({
       key: "tw_hor",
       biome: "urban_district",
@@ -296,22 +300,52 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
     }),
   );
 
-  // 1. Gang Padat Kota urban street with reserved right lot for Warung Kopi Pojok
+  // 1. Gang Padat Kota urban street w/ dressed side walls (`sideDetail: "both"` L035) + lengthM=52 clean lot spacing
   const street = createVillageStreet({
     key: "tw_gang",
     archetype: "gang_padat_kota",
     assets,
     seed: 202606,
-    lengthM: 46,
+    lengthM: 52,
     withDrainGutter: true,
     nightLampsOn: false,
     layout: "straight",
     reserveHeroLot: { side: "right", z: -4.25, width: 5.8 },
+    sideDetail: "both",
   });
-  root.add(street.group);
+  outdoorGroup.add(street.group);
+
+  // Far T-junction urban house & lush foliage backdrop closing the alley end (`z = -28..-32`) so climax sprints never end in void
+  const endCapPavement = new THREE.Mesh(
+    new THREE.BoxGeometry(14, 0.08, 6.5),
+    makePBRMat({ key: "tw_end_pv", color: "#5c626a", roughness: 0.86 }),
+  );
+  endCapPavement.position.set(0, -0.02, -29.2);
+  endCapPavement.receiveShadow = true;
+  outdoorGroup.add(endCapPavement);
+
+  for (const [bx, bWall, bAcc, bKind] of [
+    [-3.95, "#e5d9c6", "#3c5c75", "house_1f_classic"],
+    [3.65, "#cfe0d6", "#7a4e36", "house_2f_balkon"],
+  ] as const) {
+    const endHouse = createModularBuilding({
+      key: `tw_end_${bx}`,
+      kind: bKind,
+      assets,
+      seed: bx < 0 ? 901 : 902,
+      wallCol: bWall,
+      accentCol: bAcc,
+      roofCol: "#824b3a",
+      sideDetail: "both",
+    });
+    endHouse.position.set(bx, 0, -31.8);
+    endHouse.rotation.y = 0;
+    outdoorGroup.add(endHouse);
+  }
+  outdoorGroup.add(placeCC0Model(assets.glbs.anthurium_botany_01, { pos: [-0.25, 0, -30.5], targetHeight: 1.25 }));
 
   // Subtle damp overcast urban alley weathering decals
-  root.add(
+  outdoorGroup.add(
     createPBRDecal(decals.Leaking013A, {
       pos: [-2.35, 0.85, -10.4],
       rot: [0, Math.PI / 2, 0],
@@ -320,7 +354,7 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
       opacity: 0.65,
     }),
   );
-  root.add(
+  outdoorGroup.add(
     createPBRDecal(decals.ManholeCover011, {
       pos: [-0.35, 0.012, -7.2],
       rot: [-Math.PI / 2, 0, 0],
@@ -331,26 +365,26 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
   );
 
   // Overhead gang utility catenary cables (>4.4m high so zero head tangency!)
-  createCatenaryCable(root, [-2.55, 4.75, -2.5], [2.55, 4.7, -5.0], { sag: 0.34, color: "#1d2229", radius: 0.014 });
-  createCatenaryCable(root, [-2.55, 4.85, -9.2], [2.55, 4.8, -13.0], { sag: 0.38, color: "#1d2229", radius: 0.014 });
-  createCatenaryCable(root, [-2.55, 4.65, -16.8], [2.55, 4.65, -19.2], { sag: 0.35, color: "#1d2229", radius: 0.014 });
+  createCatenaryCable(outdoorGroup, [-2.55, 4.75, -2.5], [2.55, 4.7, -5.0], { sag: 0.34, color: "#1d2229", radius: 0.014 });
+  createCatenaryCable(outdoorGroup, [-2.55, 4.85, -9.2], [2.55, 4.8, -13.0], { sag: 0.38, color: "#1d2229", radius: 0.014 });
+  createCatenaryCable(outdoorGroup, [-2.55, 4.65, -16.8], [2.55, 4.65, -19.2], { sag: 0.35, color: "#1d2229", radius: 0.014 });
 
   // Hanging birdcage on Kos 2nd balcony edge & swaying laundry well above street level
   const birdcage = createDetailedBirdcage("tw_cage");
   birdcage.position.set(-2.15, 2.35, -12.1);
-  root.add(birdcage);
+  outdoorGroup.add(birdcage);
   const laundry = createSwayingLaundry({
     key: "tw_laundry",
     from: [-2.35, 3.25, -13.5],
     to: [2.35, 3.2, -13.9],
   });
-  root.add(laundry.group);
+  outdoorGroup.add(laundry.group);
 
   // Kampung cat lounging quietly near warung steps
   const cat = createKampungCat({ key: "tw_cat" });
   cat.group.position.set(3.48, 0, -2.95);
   cat.group.rotation.y = -0.95;
-  root.add(cat.group);
+  outdoorGroup.add(cat.group);
 
   // 2. Hero Warung Kopi Pojok inside reserved right roadside lot
   const lot = street.zoning.heroLots[0];
@@ -366,12 +400,12 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
   warung.group.position.set(...lot.pos);
   warung.group.rotation.y = lot.rotY;
   warung.setLampOn(true);
-  root.add(warung.group);
+  outdoorGroup.add(warung.group);
 
   // Foreground roadside customer woodentable_02 + chairs + kettle + beveled Wrapped Phone Display Rig
-  root.add(placeCC0Model(assets.glbs.woodentable_02, { pos: [2.52, 0, -4.10], targetHeight: 0.74, rotY: 0.14 }));
-  root.add(placeCC0Model(assets.glbs.woodenchair_01, { pos: [2.56, 0, -4.82], targetHeight: 0.80, rotY: 0.18 }));
-  root.add(placeCC0Model(assets.glbs.wooden_stool_01, { pos: [1.96, 0, -4.46], targetHeight: 0.48 }));
+  outdoorGroup.add(placeCC0Model(assets.glbs.woodentable_02, { pos: [2.52, 0, -4.10], targetHeight: 0.74, rotY: 0.14 }));
+  outdoorGroup.add(placeCC0Model(assets.glbs.woodenchair_01, { pos: [2.56, 0, -4.82], targetHeight: 0.80, rotY: 0.18 }));
+  outdoorGroup.add(placeCC0Model(assets.glbs.wooden_stool_01, { pos: [1.96, 0, -4.46], targetHeight: 0.48 }));
 
   const kettleGrp = placeCC0Model(assets.glbs.vintage_electric_kettle, {
     pos: [2.94, 0.74, -4.28],
@@ -380,7 +414,7 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
     snapToFloor: false,
   });
   kettleGrp.userData.mountedOn = "warung_table";
-  root.add(kettleGrp);
+  outdoorGroup.add(kettleGrp);
 
   const phoneRig = createWrappedPhoneDisplayRig({
     key: "tw_ph",
@@ -390,44 +424,45 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
   phoneRig.group.position.set(2.20, 0.74, -3.72);
   phoneRig.group.rotation.y = 0.06;
   phoneRig.group.userData.mountedOn = "warung_table";
-  root.add(phoneRig.group);
+  outdoorGroup.add(phoneRig.group);
 
   // Signage variety (`spanduk_warung` on warung + `papan_kayu_cat`, `neon_box`, `poster_kertas`, `plat_nomor_rumah`)
   const wrgMenuSign = createPBRSignPost("tw_menu", ["KOPI TUBRUK", "ES TEH MANIS"], {
-    w: 0.92,
-    h: 0.56,
+    w: 0.90,
+    h: 0.54,
     postH: 1.15,
     bg: "#4a3322",
     accentBg: "#b85c38",
     textCol: "#f2e7ce",
     fontSize: 42,
   });
-  wrgMenuSign.position.set(2.96, 0, -2.55);
-  wrgMenuSign.rotation.y = -0.45;
-  root.add(wrgMenuSign);
+  // Positioned tight along the warung front corner so Shots 7 & 8 toward Mbak Sari remain 100% unobstructed
+  wrgMenuSign.position.set(3.82, 0, -2.35);
+  wrgMenuSign.rotation.y = -0.82;
+  outdoorGroup.add(wrgMenuSign);
 
   const neonWifi = makeNeonBoxSign("tw_wifi", ["WIFI GANG 08", "NONTON WRAPPED"], "#1ed760");
   neonWifi.position.set(2.88, 0, -5.65);
   neonWifi.rotation.y = -0.42;
-  root.add(neonWifi);
+  outdoorGroup.add(neonWifi);
 
   const kosSign = createPBRSignPost("tw_kos_sign", ["KOS BERKAH LT.1-2", "WAJIB BAYAR TEPAT"], {
-    w: 1.15,
-    h: 0.62,
-    postH: 1.42,
+    w: 0.88,
+    h: 0.54,
+    postH: 1.38,
     bg: "#5c3f28",
     accentBg: "#8a293c",
     textCol: "#efe6d0",
-    fontSize: 40,
+    fontSize: 36,
   });
-  kosSign.position.set(-2.35, 0, -9.85);
-  kosSign.rotation.y = 0.62;
-  root.add(kosSign);
+  kosSign.position.set(-2.16, 0, -12.05);
+  kosSign.rotation.y = 0.45;
+  outdoorGroup.add(kosSign);
 
   const houseNum = makeHouseNumberPlaque("tw_hn", ["KOS NO. 08", "GANG MELATI"]);
   houseNum.position.set(-2.22, 1.85, -10.85);
   houseNum.rotation.y = Math.PI * 0.42;
-  root.add(houseNum);
+  outdoorGroup.add(houseNum);
 
   const kosPoster = createPBRWallPlaque("tw_poster", ["PERHATIAN!", "NUNGGAK = SAPU"], {
     w: 0.64,
@@ -438,18 +473,24 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
   });
   kosPoster.position.set(-2.22, 1.32, -10.85);
   kosPoster.rotation.y = Math.PI * 0.42;
-  root.add(kosPoster);
+  outdoorGroup.add(kosPoster);
 
   // Contextual urban clutter, greenery, AC unit, utility box, trash can & parked bicycle (`teras_bicycle`)
   const clutter = createStreetClutterCluster("tw_clut", assets);
   clutter.position.set(2.15, 0, -6.1);
-  root.add(clutter);
+  outdoorGroup.add(clutter);
 
-  root.add(placeCC0Model(assets.glbs.utility_box_01, { pos: [-2.18, 0, -3.4], targetHeight: 1.2, rotY: Math.PI / 2 }));
-  root.add(placeCC0Model(assets.glbs.metal_trash_can, { pos: [2.28, 0, -5.45], targetHeight: 0.72 }));
-  root.add(placeCC0Model(assets.glbs.anthurium_botany_01, { pos: [2.02, 0, -2.85], targetHeight: 0.68 }));
-  root.add(placeCC0Model(assets.glbs.calathea_orbifolia_01, { pos: [-2.18, 0, -10.1], targetHeight: 0.78 }));
-  root.add(placeCC0Model(assets.glbs.fern_02, { pos: [-2.12, 0, -12.8], targetHeight: 0.62 }));
+  outdoorGroup.add(placeCC0Model(assets.glbs.utility_box_01, { pos: [-2.18, 0, -3.4], targetHeight: 1.2, rotY: Math.PI / 2 }));
+  outdoorGroup.add(placeCC0Model(assets.glbs.metal_trash_can, { pos: [2.28, 0, -5.45], targetHeight: 0.72 }));
+  outdoorGroup.add(placeCC0Model(assets.glbs.anthurium_botany_01, { pos: [2.02, 0, -2.85], targetHeight: 0.68 }));
+  outdoorGroup.add(placeCC0Model(assets.glbs.calathea_orbifolia_01, { pos: [-2.25, 0, -9.55], targetHeight: 0.78 }));
+  outdoorGroup.add(placeCC0Model(assets.glbs.fern_02, { pos: [-2.12, 0, -12.8], targetHeight: 0.62 }));
+
+  const farBike = createBicycleRig({ key: "tw_far_bike", frameCol: "#7c3f2e", withBasket: false });
+  farBike.group.position.set(-2.05, 0, -25.4);
+  farBike.group.rotation.y = 0.28;
+  outdoorGroup.add(farBike.group);
+  outdoorGroup.add(placeCC0Model(assets.glbs.fern_02, { pos: [2.08, 0, -26.2], targetHeight: 0.75 }));
 
   const acGrp = placeCC0Model(assets.glbs.exterior_aircon_unit, {
     pos: [-2.35, 2.55, -11.4],
@@ -458,12 +499,12 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
     snapToFloor: false,
   });
   acGrp.userData.mountedOn = "kos_wall";
-  root.add(acGrp);
+  outdoorGroup.add(acGrp);
 
   const bikeRig = createBicycleRig({ key: "tw_bike", frameCol: "#2d6a88", withBasket: true });
   bikeRig.group.position.set(-1.35, 0, -8.55);
   bikeRig.group.rotation.y = Math.PI * 0.42;
-  root.add(bikeRig.group);
+  outdoorGroup.add(bikeRig.group);
 
   // 3. Isolated 3D Audio Twin Vector Matcher Cutaway Chamber (`z = 140`)
   const cutawayRig = createAudioTwinCutawayRig({
@@ -486,7 +527,7 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
 
   // Gentle breeze backlit dust motes for overcast morning street
   const atmo = createMoodAtmosphere(
-    root,
+    outdoorGroup,
     { x: [-5, 5], y: [0.4, 3.8], z: [-26, 2] },
     [{ kind: "sunlit_dust", count: 72, color: "#fff4dd", opacity: 0.42, size: 0.052, speed: 0.32, minY: 0.4, maxY: 3.6 }],
     { minCamDist: 1.8 },
@@ -494,10 +535,10 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
 
   // Crowd villager placements along roadside shoulders (non-cloning outfits via `avoidOutfits`)
   const crowdSpecs = [
-    { id: "c1", x: -2.05, z: -6.8, armPose: "arms_crossed" as ArmPose, facing: "front" as const },
-    { id: "c2", x: 2.35, z: -8.9, armPose: "gossip_whisper" as ArmPose, facing: "front" as const, prop: { kind: "plastic_bag" as const, contents: "groceries" as const } },
-    { id: "c3", x: 2.25, z: -13.6, armPose: "idle" as ArmPose, facing: "front" as const, prop: { kind: "phone" as const } },
-    { id: "c4", x: -2.02, z: -16.4, armPose: "lean_work" as ArmPose, facing: "side" as const, prop: { kind: "coffee" as const } },
+    { id: "c1", x: -2.05, z: -6.4, armPose: "arms_crossed" as ArmPose, facing: "front" as const },
+    { id: "c2", x: 2.45, z: -8.8, armPose: "gossip_whisper" as ArmPose, facing: "front" as const, prop: { kind: "plastic_bag" as const, contents: "groceries" as const } },
+    { id: "c3", x: 2.35, z: -14.2, armPose: "idle" as ArmPose, facing: "front" as const, prop: { kind: "phone" as const } },
+    { id: "c4", x: 2.22, z: -16.2, armPose: "lean_work" as ArmPose, facing: "side" as const, prop: { kind: "coffee" as const } },
     { id: "c5", x: 2.15, z: -18.2, armPose: "laugh_bounce" as ArmPose, facing: "front" as const },
     { id: "c6", x: -2.10, z: -21.5, armPose: "two_hand_hold" as ArmPose, facing: "front" as const, prop: { kind: "basket" as const } },
     { id: "c7", x: 2.20, z: 2.4, armPose: "idle" as ArmPose, facing: "back" as const },
@@ -522,6 +563,8 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
     const mood = synthesizeMoodRecipe(beat.mood);
     const prof = mood.profile;
     const isCutaway = shot.scene === "cutaway_audio_twin";
+    outdoorGroup.visible = !isCutaway;
+    cutawayRig.group.visible = isCutaway;
 
     const profileOverride = isCutaway
       ? {
@@ -531,10 +574,11 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
         }
       : {
           ...prof,
-          envIntensity: 0.78,
-          sun: { ...prof.sun, intensity: 2.05, color: "#fff6e6" },
-          hemi: { ...prof.hemi, intensity: 0.50 },
-          scatter: { ...prof.scatter, sunGlowCol: "#fff4de", sunGlowStr: 0.28 },
+          fog: { ...prof.fog, density: 0.0052, color: "#dce7f2" },
+          envIntensity: 0.85,
+          sun: { ...prof.sun, intensity: 3.1, color: "#fff2d8" },
+          hemi: { ...prof.hemi, intensity: 0.56 },
+          scatter: { ...prof.scatter, sunGlowCol: "#fff3d6", sunGlowStr: 0.55 },
         };
 
     const sunDir = applyPBRShotLighting(sky, shot.id, shot.light, camSpec, cam, scene, {
@@ -543,10 +587,13 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
       hdriTex: isCutaway ? assets.hdris.night : assets.hdris.day,
       profileOverride,
       sunMode: "world",
-      sunAz: shot.sunAz ?? 22,
-      sunEl: shot.sunEl ?? 24,
-      godRaysOpacity: isCutaway ? 0 : 0.14,
-      sunFlareOpacity: isCutaway ? 0 : 0.22,
+      sunAz: shot.sunAz ?? 10,
+      sunEl: shot.sunEl ?? 22,
+      godRaysOpacity: isCutaway ? 0 : 0.22,
+      godRaysAnchor: "world",
+      godRaysShimmer: 0.14,
+      godRaysTime: t,
+      sunFlareOpacity: isCutaway ? 0 : 0.30,
       hideClouds: isCutaway,
     });
 
@@ -677,7 +724,7 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
           makeHero("reza", REZA_WARUNG_BASE[0], REZA_WARUNG_BASE[2], OUTFIT_REZA, {
             expr: rezaExpr,
             armPose: t >= 15.8 ? "hands_up_shock" : rezaStep.pose,
-            prop: { kind: "phone" },
+            prop: null, // Single hero 3D Wrapped phone sits on the warung table (no duplicate hand phone!)
             look: 0.35,
             squash: t >= 15.95 && t < 16.35 ? 0.14 : rezaStep.squash,
           }),
@@ -740,9 +787,14 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
           { afterSec: 2.7, pose: "head_scratch" },
         ]);
 
+        const buExpr: Expr = t >= 51.6 ? "jaw_drop" : "stern";
+        const rezaTerasExpr: Expr = t >= 47.4 && t < 50.8 ? "tongue_focus" : "shock";
+        const bimoTerasExpr: Expr = t >= 41.8 && t < 43.2 ? "laugh" : t >= 41.0 ? "grin" : "smug";
+        const opikTerasExpr: Expr = t >= 45.2 && t < 46.5 ? "laugh" : "grin";
+
         actors.push(
           makeHero("bu_ratna", bPos[0], bPos[2], OUTFIT_BU_RATNA, {
-            expr: t >= 38.4 ? "pained" : "stern",
+            expr: buExpr,
             armPose: buStep.pose,
             prop: { kind: "broom", angle: isChasing ? Math.sin(t * 9) * 0.45 : -0.25 },
             facing: ratnaFacing,
@@ -752,7 +804,7 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
             look: 0.35,
           }),
           makeHero("reza", rPos[0], rPos[2], OUTFIT_REZA, {
-            expr: t >= 47.4 ? "tongue_focus" : "shock",
+            expr: rezaTerasExpr,
             armPose: rezaStep.pose,
             prop: { kind: "phone" },
             facing: rezaFacing,
@@ -762,7 +814,7 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
             look: -0.25,
           }),
           makeHero("bimo", BIMO_TERAS_BASE[0], BIMO_TERAS_BASE[2], OUTFIT_BIMO, {
-            expr: t >= 41.2 ? "laugh" : "grin",
+            expr: bimoTerasExpr,
             armPose: bimoStep.pose,
             prop: { kind: "coffee" },
             mirror: true,
@@ -770,7 +822,7 @@ export function createWrappedAudioTwinWorld(): StoryWorld {
             squash: bimoStep.squash,
           }),
           makeHero("bang_opik", BANG_OPIK_BASE[0], BANG_OPIK_BASE[2], OUTFIT_BANG_OPIK, {
-            expr: t >= 44.8 ? "laugh" : "grin",
+            expr: opikTerasExpr,
             armPose: opikStep.pose,
             prop: null,
             look: 0.3,

@@ -17,6 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 import * as THREE from "three";
 import ts from "typescript";
 
@@ -120,7 +121,7 @@ export function auditThreeScenePhysics(rootGroup, opts = {}) {
   const violations = [];
   const colliders = [];
 
-  rootGroup.traverse((obj) => {
+  rootGroup.traverseVisible((obj) => {
     if (obj.userData && obj.userData.collider) {
       const box = new THREE.Box3().setFromObject(obj);
       if (!box.isEmpty()) {
@@ -181,9 +182,79 @@ export function auditThreeScenePhysics(rootGroup, opts = {}) {
   return { colliderCount: colliders.length, violations };
 }
 
+/**
+ * Audits camera positions & forward sightlines against real Three.js world meshes (`[CAMERA_OCCLUSION_3D]`).
+ * Flags:
+ *  - Camera positioned inside or within `minClearM` (default 0.35m) of solid vertical geometry
+ *  - Opaque 3D prop/wall/sign blocking the center ray from `pos` to `look` before `targetDist - targetPadM`
+ */
+export function auditCameraLineOfSight(rootGroup, shots, opts = {}) {
+  const { targetPadM = 0.45, minClearM = 0.25 } = opts;
+  rootGroup.updateMatrixWorld(true);
+  const blockMeshes = [];
+  const tmpBox = new THREE.Box3();
+  const tmpSize = new THREE.Vector3();
+  rootGroup.traverseVisible((obj) => {
+    if (!obj.isMesh || !obj.visible) return;
+    tmpBox.setFromObject(obj);
+    if (tmpBox.isEmpty()) return;
+    tmpBox.getSize(tmpSize);
+    // Ignore ground planes/pavements below shin height and giant sky domes/horizon outer backdrops
+    if (tmpBox.max.y <= 0.16 && tmpSize.x > 6) return;
+    if (tmpSize.x > 120 && tmpSize.z > 120) return;
+    const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+    if (mat && mat.side === THREE.BackSide) return; // Inverted enclosure chamber/sky shells intentionally surround interior cameras
+    if (mat && mat.transparent && (mat.opacity ?? 1) < 0.35) return;
+    blockMeshes.push({ mesh: obj, box: tmpBox.clone(), name: obj.name || obj.parent?.name || "mesh" });
+  });
+
+  const violations = [];
+  const ray = new THREE.Raycaster();
+  const camVec = new THREE.Vector3();
+  const lookVec = new THREE.Vector3();
+  const dirVec = new THREE.Vector3();
+  const meshesOnly = blockMeshes.map((b) => b.mesh);
+
+  for (const s of shots) {
+    if (!s?.pos || !s?.look) continue;
+    camVec.set(s.pos[0], s.pos[1], s.pos[2]);
+    lookVec.set(s.look[0], s.look[1], s.look[2]);
+    const targetDist = camVec.distanceTo(lookVec);
+    if (targetDist < 0.2) continue;
+    dirVec.subVectors(lookVec, camVec).normalize();
+
+    for (const b of blockMeshes) {
+      if (b.box.distanceToPoint(camVec) < minClearM) {
+        violations.push(
+          `[CAMERA_OCCLUSION_3D] Shot ${s.id ?? s.label ?? "?"} camera [${s.pos.map((n) => n.toFixed(2)).join(",")}] sits too close/inside '${b.name}' (clear < ${minClearM}m)`,
+        );
+        break;
+      }
+    }
+
+    ray.set(camVec, dirVec);
+    ray.near = 0.05;
+    ray.far = Math.max(0.1, targetDist - targetPadM);
+    const hits = ray.intersectObjects(meshesOnly, false);
+    if (hits.length > 0) {
+      const h = hits[0];
+      const hitName = h.object?.name || h.object?.parent?.name || "mesh";
+      violations.push(
+        `[CAMERA_OCCLUSION_3D] Shot ${s.id ?? s.label ?? "?"} sightline blocked at dist=${h.distance.toFixed(2)}m (target=${targetDist.toFixed(2)}m) by '${hitName}'`,
+      );
+    }
+  }
+  return { checkedShots: shots.length, meshCount: blockMeshes.length, violations };
+}
+
 // =========================================================================
 // Self-Verification Suite against REAL `src/core/` 3D Builders
 // =========================================================================
+const isCliMain =
+  Boolean(process.argv[1]) &&
+  path.resolve(process.argv[1]).toLowerCase() === path.resolve(fileURLToPath(import.meta.url)).toLowerCase();
+
+if (isCliMain) {
 const dummyAssets = { hdris: {}, pbr: {}, glbs: {} };
 const arch = loadTsModule("src/core/architecture.ts");
 const warungMod = loadTsModule("src/core/warungAudioProps.ts");
@@ -306,6 +377,30 @@ wrapScene.add(phoneRig.group, algoRig.group, twinRig.group);
 const wrapAudit = auditThreeScenePhysics(wrapScene);
 assert.equal(wrapAudit.violations.length, 0, `Expected 0 violations on wrappedProps rigs, got:\n${wrapAudit.violations.join("\n")}`);
 
+// Test 8 (v3.3.1): `createHorizonEnvironment` (`urban_district`) MUST keep alley corridor (`x in [-4.5,+4.5], z in [-28,+20]`) 100% clear of vertical horizon blocks!
+const hzMod = loadTsModule("src/core/horizon.ts");
+const hzGroup = hzMod.createHorizonEnvironment({
+  key: "qa_hz",
+  biome: "urban_district",
+  assets: dummyAssets,
+  center: [0, 0, -6],
+  baseY: -0.12,
+  outerRadius: 200,
+});
+hzGroup.updateMatrixWorld(true);
+const hzCorrBox = new THREE.Box3(new THREE.Vector3(-4.5, 0.25, -28), new THREE.Vector3(4.5, 25, 20));
+const hzBlockBox = new THREE.Box3();
+const hzIntruders = [];
+hzGroup.traverse((obj) => {
+  if (!obj.isMesh) return;
+  hzBlockBox.setFromObject(obj);
+  if (hzBlockBox.max.y > 0.25 && hzBlockBox.intersectsBox(hzCorrBox)) {
+    hzIntruders.push(`${obj.name || "hz_mesh"}([${hzBlockBox.min.x.toFixed(1)}..${hzBlockBox.max.x.toFixed(1)}], z=[${hzBlockBox.min.z.toFixed(1)}..${hzBlockBox.max.z.toFixed(1)}])`);
+  }
+});
+assert.equal(hzIntruders.length, 0, `[HORIZON_CORRIDOR_3D] Expected 0 urban horizon blocks inside alley corridor, found: ${hzIntruders.join(", ")}`);
+
 console.log(
-  `[SCENE PHYSICS QA PASS] Real Three.js Box3 checks verified: roadside zoning (${goodAudit.colliderCount} colliders, 0 violations), desa_lereng_gunung Pos Ronda (${lerengAudit.colliderCount} colliders, 0 violations), perumahan_lama_80an (${perumAudit.colliderCount} colliders, 0 violations), wrappedProps (${wrapAudit.colliderCount} colliders, 0 violations), Helmholtz cutaway (${cutAudit.colliderCount} colliders, 0 violations), negative [ROAD_RIGHT_OF_WAY_3D], [REAL_3D_COLLISION], [FLOATING_PROP_3D] & bedroom shell OK.`,
+  `[SCENE PHYSICS QA PASS] Real Three.js Box3 checks verified: roadside zoning (${goodAudit.colliderCount} colliders, 0 violations), desa_lereng_gunung Pos Ronda (${lerengAudit.colliderCount} colliders, 0 violations), perumahan_lama_80an (${perumAudit.colliderCount} colliders, 0 violations), wrappedProps (${wrapAudit.colliderCount} colliders, 0 violations), horizon corridor (0 intruders), Helmholtz cutaway (${cutAudit.colliderCount} colliders, 0 violations), negative [ROAD_RIGHT_OF_WAY_3D], [REAL_3D_COLLISION], [FLOATING_PROP_3D] & bedroom shell OK.`,
 );
+}

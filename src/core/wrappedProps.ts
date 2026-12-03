@@ -300,18 +300,18 @@ function makeCustomWrappedSlideTex(
     });
 
     g.fillStyle = "#0e1320";
-    g.fillRect(46, 616, W - 92, 116);
+    g.fillRect(46, 594, W - 92, 102);
     g.strokeStyle = accent;
     g.lineWidth = 5;
-    g.strokeRect(46, 616, W - 92, 116);
-    g.font = "900 50px 'Inter', 'Segoe UI', sans-serif";
+    g.strokeRect(46, 594, W - 92, 102);
+    g.font = "900 48px 'Inter', 'Segoe UI', sans-serif";
     g.fillStyle = accent;
-    g.fillText(spec.highlight, W / 2, 692, W - 116);
+    g.fillText(spec.highlight, W / 2, 662, W - 116);
 
     if (spec.footer) {
-      g.font = "800 26px 'Inter', 'Segoe UI', sans-serif";
+      g.font = "800 25px 'Inter', 'Segoe UI', sans-serif";
       g.fillStyle = "#e2e8f0";
-      g.fillText(spec.footer, W / 2, 792, W - 72);
+      g.fillText(spec.footer, W / 2, 748, W - 72);
     }
   });
 }
@@ -731,15 +731,15 @@ export function createAudioTwinCutawayRig(opts: AudioTwinCutawayOpts): AudioTwin
   group.add(hdrPlane);
 
   const matchTex = makeNodeLabelTex(`${key}_at_match`, matchPctLabel, distanceBadge, "#f43f5e");
-  const matchPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.56, 0.48), new THREE.MeshBasicMaterial({ map: matchTex }));
-  matchPlane.position.set(0, 2.24, 0.08);
+  const matchPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 0.44), new THREE.MeshBasicMaterial({ map: matchTex }));
+  matchPlane.position.set(0, 2.22, 0.08);
   matchPlane.layers.set(NOINK);
   group.add(matchPlane);
 
-  // 3. Left & Right Profile Hologram Nodes + Pulsing Equalizer Orbs
+  // 3. Left & Right Profile Hologram Nodes compactly placed for 9:16 portrait safety (`±0.86m`, uncropped!)
   const specs: Array<{ spec: AudioTwinNodeSpec; x: number; z: number }> = [
-    { spec: leftNode, x: -1.16, z: 0.25 },
-    { spec: rightNode, x: 1.16, z: 0.25 },
+    { spec: leftNode, x: -0.86, z: 0.25 },
+    { spec: rightNode, x: 0.86, z: 0.25 },
   ];
   const nodeSpinners: THREE.Mesh[] = [];
   const orbs: Array<{ mesh: THREE.Mesh; curve: THREE.CatmullRomCurve3; speed: number; phase: number }> = [];
@@ -750,11 +750,11 @@ export function createAudioTwinCutawayRig(opts: AudioTwinCutawayOpts): AudioTwin
 
     const tower = new THREE.Group();
     tower.position.set(x, 0, z);
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.44, 0.26, 8), pedMat);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.26, 8), pedMat);
     base.position.y = 0.13;
-    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.14, 0.66, 10), pedMat);
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.66, 10), pedMat);
     pillar.position.y = 0.59;
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.06, 20), glowMat);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.06, 20), glowMat);
     disc.rotation.x = Math.PI / 2;
     disc.position.y = 1.16;
     base.layers.set(NOINK);
@@ -763,8 +763,8 @@ export function createAudioTwinCutawayRig(opts: AudioTwinCutawayOpts): AudioTwin
     nodeSpinners.push(disc);
 
     const lblTex = makeNodeLabelTex(`${key}_at_n${idx}`, `${spec.tag} • ${spec.subLabel}`, spec.statLabel, spec.color);
-    const lbl = new THREE.Mesh(new THREE.PlaneGeometry(1.24, 0.42), new THREE.MeshBasicMaterial({ map: lblTex }));
-    lbl.position.set(0, 1.72, 0);
+    const lbl = new THREE.Mesh(new THREE.PlaneGeometry(1.04, 0.36), new THREE.MeshBasicMaterial({ map: lblTex }));
+    lbl.position.set(0, 1.70, 0);
     lbl.layers.set(NOINK);
     tower.add(base, pillar, disc, lbl);
     group.add(tower);
@@ -791,7 +791,7 @@ export function createAudioTwinCutawayRig(opts: AudioTwinCutawayOpts): AudioTwin
   // 4. Late-Night Synchronized Waveform Columns in Background (`z = -2.2`)
   bars.forEach((b, bi) => {
     const bh = Math.max(0.24, (b.pct / 100) * 1.95);
-    const bx = -1.05 + bi * 0.70;
+    const bx = -0.84 + bi * 0.56;
     const barMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(b.color).multiplyScalar(1.2) });
     const bar = new THREE.Mesh(new THREE.BoxGeometry(0.32, bh, 0.24), barMat);
     bar.position.set(bx, bh / 2, -2.25);

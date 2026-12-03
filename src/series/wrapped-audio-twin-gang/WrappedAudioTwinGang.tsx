@@ -17,6 +17,7 @@ const CALLOUTS: CalloutItem[] = [
     id: "twin_hook",
     startSec: 3.2,
     endSec: 6.8,
+    yPct: 10,
     title: "AUDIO TWIN 99%",
     subtitle: "WRAPPED 2026 • GANG MELATI",
     accent: "#1ed760",
@@ -25,6 +26,7 @@ const CALLOUTS: CalloutItem[] = [
     id: "pantura_0300",
     startSec: 15.2,
     endSec: 18.7,
+    yPct: 10,
     title: "03.00 SUBUH: DANGDUT PANTURA",
     subtitle: "TOP #1 • 418 JAM FULL BASS",
     accent: "#f43f5e",
@@ -33,6 +35,7 @@ const CALLOUTS: CalloutItem[] = [
     id: "vector_matcher",
     startSec: 24.2,
     endSec: 30.3,
+    yPct: 10,
     title: "VECTOR MATCHER 3D",
     subtitle: "SINYAL MIC TEMBUS LANTAI",
     accent: "#38bdf8",
@@ -41,6 +44,7 @@ const CALLOUTS: CalloutItem[] = [
     id: "ibu_kos_reveal",
     startSec: 38.7,
     endSec: 43.2,
+    yPct: 10,
     title: "TWIST: KEMBARAN = IBU KOS!",
     subtitle: "BONUS TAGIHAN NUNGGAK 2 BLN",
     accent: "#facc15",
@@ -61,10 +65,11 @@ function resolveTwinShotProfile(shotId: number): PbrQualityProfile | undefined {
   }
   return {
     ...prof,
-    envIntensity: 0.78,
-    sun: { ...prof.sun, intensity: 2.05, color: "#fff6e6" },
-    hemi: { ...prof.hemi, intensity: 0.50 },
-    scatter: { ...prof.scatter, sunGlowCol: "#fff4de", sunGlowStr: 0.28 },
+    fog: { ...prof.fog, density: 0.0052, color: "#dce7f2" },
+    envIntensity: 0.85,
+    sun: { ...prof.sun, intensity: 3.1, color: "#fff2d8" },
+    hemi: { ...prof.hemi, intensity: 0.56 },
+    scatter: { ...prof.scatter, sunGlowCol: "#fff3d6", sunGlowStr: 0.55 },
   };
 }
 
@@ -83,11 +88,12 @@ export const WrappedAudioTwinGang: React.FC = () => {
       words={WORDS}
       callouts={CALLOUTS}
       audioSrc={mixAudio}
-      bgColor="#c5d1dc"
+      bgColor="#cfe0ef"
       subtitleStyle="editorial"
       subtitleBottomPx={420}
       watermark="@cerita.kampung"
       watermarkPlacement="below"
+      transitionRule="rule-b"
     />
   );
 };
