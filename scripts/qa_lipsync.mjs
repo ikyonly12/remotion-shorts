@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Lip-sync QA gate (L034 — ep07 root cause: mouth never matched dialogue).
+ * Lip-sync QA gate (L036 — ep07 root cause: mouth never matched dialogue).
  *
  * ep07 shipped with a frozen mouth because its `world.ts` NEVER called
  * `speechLipAt` at all (the header comment even says lip-sync "will later
