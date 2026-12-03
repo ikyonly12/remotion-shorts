@@ -300,8 +300,15 @@ export function cameraFor(shotId: number, f: number): Cam {
       // QA R3: lookOffset x 0.65 -> 0 (R2 f997 framed warga2 dead-centre
       // while the speaking lead sat out of frame left — the +0.65 offset
       // pushed the look point onto her).
-      const ax = WARGA_LEAD_BASE[0] + 0.6 * u;
-      const az = WARGA_LEAD_BASE[2] - 0.4 * u;
+      // FINAL VIDEO QA R1: the old ax/az drift (+0.6 x / -0.4 z over the
+      // shot) tracked a PHANTOM — the lead never moves from
+      // WARGA_LEAD_BASE (world.ts places him fixed), so the look point
+      // ended 0.6 m right of him and he slid out of frame left for
+      // ~f975-1053 (punchline "Kami siap joget..." spoken off-screen).
+      // Track his TRUE stationary base; the shot keeps its life from
+      // handheld sway + bass squash + pose cycling, not from a fake dolly.
+      const ax = WARGA_LEAD_BASE[0];
+      const az = WARGA_LEAD_BASE[2];
       return followTrackShot({
         actorPos: [ax, 0, az],
         offset: [0.45, 1.5, 2.2],
