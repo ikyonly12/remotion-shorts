@@ -265,14 +265,35 @@ export type SpeechCue = { speaking: boolean; mouth?: MouthK; headNodDeg: number;
 /**
  * Deterministic word/syllable lip-sync & speaking micro-choreography from words.json timestamps.
  * Pass `speaker` to isolate one character's dialogue lines; omit to react to any active word.
+ *
+ * L034 (ep07 root cause — mouth never matched dialogue): `world.ts` of
+ * dangdut-tiga-kampung never called this at all, so every speaking character
+ * kept its frozen per-shot `expr` mouth (grin/laugh/shock) while the voice
+ * spoke. Two defects inside this function made the mismatch worse wherever
+ * it WAS wired, fixed here at the root:
+ *  1. Idle returned `mouth: undefined`, so call sites passing
+ *     `mouthOverride: lip.mouth` fell back to the expr's mouth — an open
+ *     grin/laugh frozen on the face during pauses and between words. Idle
+ *     now always returns `mouth: "dash"` (lips closed), so a wired mouth is
+ *     closed whenever its speaker is silent. Call sites that deliberately
+ *     want the expr mouth while idle must keep passing
+ *     `lip.speaking ? lip.mouth : undefined` (wrapped-akun pattern).
+ *  2. Punctuation-only tokens (the standalone "—" in words.json) counted as
+ *     speech and moved the mouth during a pause. Tokens with no alphanumeric
+ *     content are now skipped entirely.
+ * Timing source of truth: `words.json` as generated against the FINAL
+ * voice.wav (ep07: last word ends 68.33 s, voice.wav 68.417 s) — never
+ * re-derive timing from shot/beat tables or a stale words.json.
  */
 export function speechLipAt(t: number, words: readonly SpokenWord[], speaker?: string): SpeechCue {
-  if (!words.length) return { speaking: false, headNodDeg: 0 };
+  if (!words.length) return { speaking: false, mouth: "dash", headNodDeg: 0 };
   const active = words.find((w) => {
     if (speaker && w.speaker && w.speaker !== speaker) return false;
+    // L034: punctuation-only tokens ("—") are pauses, not speech.
+    if (!w.word.replace(/[^a-z0-9]/gi, "")) return false;
     return t >= w.s - 0.02 && t <= w.e + 0.03;
   });
-  if (!active) return { speaking: false, headNodDeg: 0 };
+  if (!active) return { speaking: false, mouth: "dash", headNodDeg: 0 };
 
   const clean = active.word.toLowerCase().replace(/[^a-z0-9]/g, "");
   const dur = Math.max(0.08, active.e - active.s);
@@ -629,6 +650,49 @@ export const poseAtBeat = (
   const squash = since < 0.28 ? Math.sin((since / 0.28) * Math.PI) * 0.055 : 0;
   return { pose: cur.pose, expr: cur.expr, blend, squash };
 };
+
+export type ExprStep = { afterSec: number; expr: Expr };
+
+/**
+ * Per-beat expression resolver (v3.3.1, L034): the face counterpart of `poseAtBeat`.
+ * Returns the last step whose `afterSec` has passed (deterministic, shot-relative time),
+ * so eyes/brows/mouth change WITH the acting beat instead of staying frozen at one
+ * per-shot constant. Steps switch hard at the beat boundary — same grammar as the
+ * repo's hard cuts (`xfade: 0`); there is no morph/blendshape crossfade because faces
+ * are Canvas2D pen drawings, not meshes (see L034). Default fallback is `neutral`,
+ * and episodes that never call this render exactly as before (FACE table untouched).
+ * The caller's actor `key` MUST include the resolved expr (like `makeHero` does) or
+ * the Pool serves the stale cached face.
+ */
+export const exprAtBeat = (
+  t: number,
+  shotStartSec: number,
+  steps: ExprStep[],
+  fallback: Expr = "neutral",
+): Expr => {
+  const dt = Math.max(0, t - shotStartSec);
+  let cur: Expr = fallback;
+  for (const s of steps) {
+    if (dt >= s.afterSec) cur = s.expr;
+  }
+  return cur;
+};
+
+/**
+ * Dialogue-driven expression (v3.3.1, L034): `speaking` expr while this speaker's
+ * words are active in `words.json`, `idle` expr otherwise. Generalizes the hand-rolled
+ * `speechLipAt(...).speaking ? ... : ...` ternary previously inlined per episode.
+ * NOTE: this swaps eyes/brows/base mouth only — while speaking, ALSO pass
+ * `speechLipAt(t, words, speaker).mouth` as `mouthOverride` so the mouth itself
+ * follows syllables instead of sitting on the base `FACE[expr].mouth`.
+ */
+export const speakingExpr = (
+  t: number,
+  words: readonly SpokenWord[],
+  speaker: string,
+  speaking: Expr,
+  idle: Expr = "neutral",
+): Expr => (speechLipAt(t, words, speaker).speaking ? speaking : idle);
 
 const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
   if (col !== INK) p.stroke([a, b], w + 3, INK);

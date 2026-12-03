@@ -86,15 +86,19 @@ bodyFront(p, OUTFIT_HERO, {
 bodyBack(p, { ...OUTFIT_RIDER, hat: "helmet" }, { mode: "ride_moto", armPose: "ride", breath: t, light: lA, editorial: true });
 
 // 3. Speaking character posing -> smooth pose transitions <= 2.2s via `poseAtBeat()` (returns `{ pose, expr, squash, blend }`!):
+//    ALWAYS forward the returned `expr` into `bodyFront`/`bodySide` — a cycle helper that returns
+//    pose+squash only freezes the face for the whole shot (L034: ep07 shipped exactly this bug).
+//    For scripted face beats use `exprAtBeat(t, shotStartSec, [{ afterSec: 0, expr: "shock" }, ...])`;
+//    for dialogue use `speakingExpr(t, WORDS, id, "grin", "neutral")` + `mouthOverride: speechLipAt(t, WORDS, id).mouth`.
 const act = poseAtBeat(t, shotStartSec, [
   { afterSec: 0.0, pose: "hands_up_shock", expr: "shock" },
   { afterSec: 1.6, pose: "head_scratch", expr: "nervous" },
-  { afterSec: 3.1, pose: "point", expr: "amused" },
+  { afterSec: 3.1, pose: "point", expr: "grin" },
 ]);
 
 // 4. Vary cast size naturally (2–6+ speaking roles) & populate crowd scenes w/ `createVillageCrowd()` (4–10+ villagers w/ hijabs, pecis, caping, 2D props!):
 const crowd = createVillageCrowd([
-  { id: "w1", x: -2.1, z: -5.2, expr: "curious", prop: { kind: "plastic_bag" } },
+  { id: "w1", x: -2.1, z: -5.2, expr: "shock", prop: { kind: "plastic_bag" } },
   { id: "w2", x: 1.9, z: -6.4, facing: "back", mode: "walk", phase: t * 1.4 },
   { id: "w3", x: -1.4, z: -8.0, expr: "laugh", armPose: "gossip_whisper" },
   { id: "w4", x: 2.3, z: -7.5, expr: "shock", prop: { kind: "lantern", lit: true } },
@@ -158,7 +162,7 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 
 ---
 
-## 2. 22-Item Forbidden Anti-Pattern Rejection Matrix (`v3.3.2`)
+## 2. 23-Item Forbidden Anti-Pattern Rejection Matrix (`v3.3.2`)
 
 | # | Forbidden Anti-Pattern | Automated Blocker / Fix |
 |---|---|---|
@@ -184,6 +188,7 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 | 20 | `followTrackShot` on a stationary actor (`+ k*u` drift on a fixed `*_BASE`) | `[L023]` → `qa_camera.mjs:G1` HARD-FAILS preflight! Track the actor's TRUE position! |
 | 21 | Single-frame stills sampling for time-varying cameras (follow-track, crash-zoom, push-in, drift) | `[L029]` → Sample >= 2 frames per shot (u≈0.15 and u≈0.85); single mid-shot frames hide end-of-shot defects! |
 | 22 | Camera framing a bare house side wall — a giant blank plaster plane filling the frame | `[L033]` → Houses are detailed ONLY on the front (z≈0); sides/back are bare plaster. Aim at a detailed front facade; dress any unavoidably exposed side (side window / trim / poster / plants); never skip wall dressing with a bare "afraid it will float" excuse — anchor decals to zoning-known facades! |
+| 23 | Hero/listener face frozen on ONE `expr` for a whole shot (poses cycle, eyes/brows/mouth never change) | `[L034]` → Change `expr` at least once per beat/dialogue clause via `exprAtBeat()` / `speakingExpr()` (+ `mouthOverride` from `speechLipAt` while speaking); ALWAYS forward the resolved `expr` into `bodyFront`/`bodySide` and include it in the actor Pool `key`! |
 
 ---
 
@@ -207,6 +212,8 @@ python -u scripts/check_and_render.py --slug <slug> --comp <CompId> --stage pref
 > **Cloud stills sampling (L029):** sample >= 2 stills per shot (u≈0.15 and u≈0.85) for every time-varying camera (follow-track, crash-zoom, push-in, drift, handheld). A single mid-shot frame cannot catch defects that only exist at the ends of a shot. After ANY world/camera fix, re-verify EVERY shot whose camera can see the changed object (L030) — never just the shot the fix was for.
 >
 > **Stills background-wall audit (L033):** when reviewing stills, audit the BACKGROUND, not just the subject. Houses are detailed ONLY on the front face — a camera looking along the gang or from the side frames a bare plaster side wall. Flag any single blank plaster plane covering >~25% of the frame and re-block the shot (aim at a detailed front facade) or dress the exposed side before the cloud render.
+>
+> **Stills face audit (L034):** when reviewing stills, audit the FACE, not just the pose. Sample >= 2 stills per dialogue shot and confirm the hero's/listener's eyes, brows, and mouth visibly differ between beats — a character whose pose cycles while the face stays identical is the defect, even if every pose gate passes.
 
 ---
 

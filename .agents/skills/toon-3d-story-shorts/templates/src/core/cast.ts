@@ -4,6 +4,7 @@ import * as THREE from "three";
 import {
   ArmPose,
   Expr,
+  ExprStep,
   HeldProp,
   Outfit,
   Pen,
@@ -12,12 +13,38 @@ import {
   bodyBack,
   bodyFront,
   bodySide,
+  exprAtBeat,
   fxContact,
   idleBreath,
+  speakingExpr,
   speechLipAt,
 } from "./toon";
-export { idleBreath, speechLipAt };
-export type { SpeechCue, SpokenWord };
+export { exprAtBeat, idleBreath, speakingExpr, speechLipAt };
+
+/**
+ * L034 — one-call lip-sync wiring for episode worlds. ep07 failed because its
+ * world wired NONE of the three places a lip-sync needs: the `speechLipAt`
+ * call itself, the actor cache `key` (Pool reuses a texture while the key is
+ * unchanged, so a mouth that is not in the key NEVER visibly moves), and
+ * `mouthOverride` on the body draw. Future worlds must use this helper so
+ * the three cannot drift apart again:
+ *   const lip = lipSyncAt(t, WORDS, "pak_rt");
+ *   key: `pak_rt_${lip.key}_...`            // key changes whenever the mouth does
+ *   mouthOverride: lip.mouth               // closed ("dash") while idle, viseme while speaking
+ *   headTilt: lip.cue.headNodDeg
+ * `qa_lipsync.mjs` hard-fails any non-grandfathered episode whose world.ts
+ * calls neither `speechLipAt` nor `lipSyncAt` for a speaking on-screen
+ * character. Narrator (voice-only, no body) is exempt by design.
+ */
+export function lipSyncAt(
+  t: number,
+  words: readonly SpokenWord[],
+  speaker?: string,
+): { cue: SpeechCue; key: string; mouth: SpeechCue["mouth"] } {
+  const cue = speechLipAt(t, words, speaker);
+  return { cue, key: cue.speaking ? (cue.mouth ?? "s") : "0", mouth: cue.mouth };
+}
+export type { ExprStep, SpeechCue, SpokenWord };
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 import { LIGHTS, LightKey } from "./lights";
