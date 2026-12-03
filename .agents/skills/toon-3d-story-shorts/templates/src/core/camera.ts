@@ -20,7 +20,32 @@ export type ShotSpec = {
   sunAz?: number;
   sunEl?: number;
   xfade?: number;
+  /**
+   * Rule B (user 2026-12-03 22:44 WIB) — declared per-cut transition.
+   * - `"dissolve"`: cross-dissolve into this shot (location/subject change).
+   *   Length is `dissolveFrames ?? RULE_B_DEFAULT_DISSOLVE_FRAMES`.
+   * - `"cut"`: hard cut into this shot, paired with camera movement inside
+   *   the shot itself (same subject, only shot size and/or angle changes).
+   * Absent = legacy: the explicit `xfade` (if any) decides, exactly as
+   * before — old episodes render identically without this field.
+   */
+  transition?: ShotTransition;
+  /** Cross-dissolve length in frames for `transition: "dissolve"` (4–30 sane). */
+  dissolveFrames?: number;
+  /**
+   * Main subject of the shot (free label, e.g. `"pak_rt"`). Used ONLY by
+   * the Rule B QA gate (`scripts/qa_transitions.mjs`): a subject change
+   * between consecutive shots requires a dissolve even when `scene` is
+   * unchanged. Leave unset when the shot has no single main subject.
+   */
+  subject?: string;
 };
+
+/** Rule B (user 2026-12-03 22:44 WIB) — per-cut transition declaration. */
+export type ShotTransition = "dissolve" | "cut";
+
+/** Default cross-dissolve length (frames @30fps = 0.4s), matching the 8–12f dissolves already used by shipped episodes. */
+export const RULE_B_DEFAULT_DISSOLVE_FRAMES = 12;
 
 export const FPS = 30;
 export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
@@ -145,6 +170,88 @@ export const computeAutoDofCInf = (focusDist: number, fov: number, baseCInf = 12
 /** Injects default optical cross-dissolves (xfade frames) on beat/scene boundaries so transitions flow smoothly instead of hard-popping. */
 export const smoothDissolveShots = (shots: ShotSpec[], defaultXfade = 8): ShotSpec[] =>
   shots.map((s, idx) => (idx === 0 || s.xfade !== undefined ? s : { ...s, xfade: defaultXfade }));
+
+// ---------------- Rule B transitions (user 2026-12-03 22:44 WIB) ----------------
+// Location/subject change = cross-dissolve; same subject with only a shot-size
+// and/or angle change = hard cut + camera movement inside the incoming shot.
+// The dissolve itself reuses the existing `xfade`/`layersAt` crossfade — this
+// layer only DECLARES which cut gets which treatment, so episodes that never
+// declare `transition` (and never call this) render byte-identically to before.
+
+/** True when the boundary into `shot` (from `prev`) changes location or main subject. */
+export const isLocationOrSubjectChange = (prev: ShotSpec, shot: ShotSpec): boolean => {
+  if (prev.scene !== undefined && shot.scene !== undefined && prev.scene !== shot.scene) return true;
+  if (prev.subject !== undefined && shot.subject !== undefined && prev.subject !== shot.subject) return true;
+  return false;
+};
+
+/** Effective cross-dissolve length (frames) for the boundary into `shot`: > 0 = dissolve, 0 = hard cut. */
+export const effectiveXfade = (shot: ShotSpec): number => {
+  if (shot.transition === "dissolve") return shot.dissolveFrames ?? RULE_B_DEFAULT_DISSOLVE_FRAMES;
+  if (shot.transition === "cut") return 0;
+  return shot.xfade ?? 0;
+};
+
+/**
+ * Resolves declared Rule B transitions into concrete `xfade` values the
+ * existing `layersAt` crossfade understands. Pure — returns a new array.
+ * Precedence per shot (index 0 has no incoming cut and is left untouched):
+ *   1. explicit `transition`: `"dissolve"` -> `dissolveFrames ?? 12`;
+ *      `"cut"` -> `0` (camera movement lives in the shot's own camera).
+ *   2. explicit legacy `xfade` (kept verbatim — old optical dissolves survive).
+ *   3. derived from `scene`/`subject`: location/subject change -> dissolve
+ *      (default 12f); same location + subject -> hard cut (`0`).
+ * Episodes opt in by passing the result (or `transitionRule="rule-b"` on
+ * `ShortComposition`); episodes that never call this are untouched.
+ */
+export const resolveShotTransitions = (
+  shots: ShotSpec[],
+  defaultDissolveFrames: number = RULE_B_DEFAULT_DISSOLVE_FRAMES,
+): ShotSpec[] =>
+  shots.map((s, idx) => {
+    if (idx === 0) return { ...s };
+    if (s.transition === "dissolve") return { ...s, xfade: s.dissolveFrames ?? defaultDissolveFrames };
+    if (s.transition === "cut") return { ...s, xfade: 0 };
+    if (s.xfade !== undefined) return { ...s };
+    return { ...s, xfade: isLocationOrSubjectChange(shots[idx - 1], s) ? defaultDissolveFrames : 0 };
+  });
+
+/**
+ * Static Rule B audit of a shot list. A `[TRANSITION_JUMP_CUT]` violation is
+ * a location/subject change whose incoming cut is a hard cut (no dissolve);
+ * a declared `transition: "cut"` on such a boundary is the same violation,
+ * stated explicitly. `dissolveFrames` outside 4–30f and a `transition` on
+ * shot 1 (no incoming cut) are warnings only. A legacy `xfade > 0` counts
+ * as a dissolve — only hard cuts are flagged.
+ */
+export const validateShotTransitions = (shots: ShotSpec[]): { violations: string[]; warnings: string[] } => {
+  const violations: string[] = [];
+  const warnings: string[] = [];
+  shots.forEach((s, idx) => {
+    if (s.dissolveFrames !== undefined && (s.dissolveFrames < 4 || s.dissolveFrames > 30)) {
+      warnings.push(
+        `[TRANSITION_DISSOLVE_LENGTH] Shot ${s.id}: dissolveFrames=${s.dissolveFrames} outside the sane 4–30f range — use 12f (0.4s) unless the beat genuinely needs longer/shorter.`,
+      );
+    }
+    if (idx === 0) {
+      if (s.transition !== undefined) {
+        warnings.push(`[TRANSITION_FIRST_SHOT] Shot ${s.id}: transition "${s.transition}" declared on the first shot — there is no incoming cut, so it is ignored.`);
+      }
+      return;
+    }
+    const prev = shots[idx - 1];
+    if (!isLocationOrSubjectChange(prev, s)) return;
+    const what =
+      prev.scene !== undefined && s.scene !== undefined && prev.scene !== s.scene
+        ? `location '${prev.scene}' -> '${s.scene}'`
+        : `subject '${prev.subject}' -> '${s.subject}'`;
+    if (effectiveXfade(s) > 0) return;
+    violations.push(
+      `[TRANSITION_JUMP_CUT] Shot ${s.id} changes ${what} but cuts in hard (transition: ${s.transition ?? "undeclared"}, xfade: ${s.xfade ?? 0}) — Rule B requires a cross-dissolve here (transition: "dissolve", ${RULE_B_DEFAULT_DISSOLVE_FRAMES}f). A hard cut is only allowed when the camera stays on the SAME subject and only the shot size and/or angle changes.`,
+    );
+  });
+  return { violations, warnings };
+};
 
 // ---------------- Semantic Perspective & Shot Diversity Builders ----------------
 // Encourages 3-layer corridor depth (foreground frame, hero midground, vanishing background) instead of flat wall-facing shots.

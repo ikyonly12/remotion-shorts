@@ -88,6 +88,8 @@ export type SkyRig = {
   sunHalo: THREE.Sprite;
   /** v3.3 Volumetric diagonal sunbeam god-ray shafts piercing rooftops/alleyways in golden/daylight shots. */
   sunRays: THREE.Group;
+  /** Per-shot frozen world anchor for god-rays when `godRaysAnchor: "world"` (L037): beams stay fixed in the world instead of sliding with the camera target. */
+  rayAnchorCache: Map<number, { pos: THREE.Vector3; quat: THREE.Quaternion }>;
   /** v3.3 Soft directional warm sun-glare bloom & optical secondary flare orb when facing sunlight. */
   sunFlare: THREE.Sprite;
   sunFlareOrb: THREE.Sprite;
@@ -276,6 +278,7 @@ export function createSkyRig(root: THREE.Object3D, opts: { shadowRange?: number;
     sunDisc,
     sunHalo,
     sunRays,
+    rayAnchorCache: new Map(),
     sunFlare,
     sunFlareOrb,
     clouds,
@@ -294,8 +297,32 @@ export type ShotLightingOpts = {
   /** Override 3D volumetric god-ray beam opacity (0 disables shafts; default auto-tuned for golden/day exteriors). */
   godRaysOpacity?: number;
   disableGodRays?: boolean;
+  /**
+   * Where the god-ray field is anchored (L037). "camera" (default): the beam
+   * field is re-centered on the camera look target every frame — legacy
+   * behaviour, pixel-identical for shipped episodes. "world": the field is
+   * frozen at the shot's first-frame anchor, so the beams stay fixed in the
+   * world like real light instead of sliding through rooftops/tent during
+   * camera moves (parallax/crane/orbit/crash-zoom) and jumping on cuts.
+   */
+  godRaysAnchor?: "camera" | "world";
+  /**
+   * Subtle temporal shimmer amplitude for god-rays (0 = default, frozen
+   * beams). Multiplies each beam's opacity by (1 + amp * sin(t*0.7 + i*1.3));
+   * needs `godRaysTime`. Keep <= 0.25 — it is shimmer, not flicker.
+   */
+  godRaysShimmer?: number;
+  /** Absolute time in seconds for `godRaysShimmer` (usually frame / 30). */
+  godRaysTime?: number;
   /** Override directional warm sun lens-flare opacity when camera faces sun. */
   sunFlareOpacity?: number;
+};
+
+/** Per-beam shimmer factor for god-rays (L037): 1 when shimmer is off or no time is supplied. */
+const rayShimmerFactor = (opts: ShotLightingOpts, beamIdx: number): number => {
+  const amp = opts.godRaysShimmer ?? 0;
+  if (amp <= 0 || opts.godRaysTime === undefined) return 1;
+  return 1 + amp * Math.sin(opts.godRaysTime * 0.7 + beamIdx * 1.3);
 };
 
 export function applyShotLighting(
@@ -432,15 +459,34 @@ export function applyShotLighting(
   const raysActive = rayOp > 0.004 && !opts.hideClouds && (light === "golden" || light === "day");
   rig.sunRays.visible = raysActive;
   if (raysActive) {
-    rig.sunRays.position.set(tgt[0] + sunDir.x * 2.5, Math.max(0.2, tgt[1]), tgt[2] + sunDir.z * 2.5);
-    // Align local +Y axis of light-shaft planes with sunDir so beams slant physically from sun toward ground!
+    // L037: default "camera" anchor re-centers the beam field on the moving
+    // look target every frame (legacy — beams slide with the camera and jump
+    // on cuts). "world" freezes the field at the shot's first-frame anchor
+    // so beams stay fixed in the world like real sunlight.
     const up = new THREE.Vector3(0, 1, 0);
-    rig.sunRays.quaternion.setFromUnitVectors(up, sunDir);
+    if (opts.godRaysAnchor === "world") {
+      let anchor = rig.rayAnchorCache.get(shotId);
+      if (!anchor) {
+        anchor = {
+          pos: new THREE.Vector3(tgt[0] + sunDir.x * 2.5, Math.max(0.2, tgt[1]), tgt[2] + sunDir.z * 2.5),
+          quat: new THREE.Quaternion().setFromUnitVectors(up, sunDir),
+        };
+        rig.rayAnchorCache.set(shotId, anchor);
+      }
+      rig.sunRays.position.copy(anchor.pos);
+      rig.sunRays.quaternion.copy(anchor.quat);
+    } else {
+      rig.sunRays.position.set(tgt[0] + sunDir.x * 2.5, Math.max(0.2, tgt[1]), tgt[2] + sunDir.z * 2.5);
+      // Align local +Y axis of light-shaft planes with sunDir so beams slant physically from sun toward ground!
+      rig.sunRays.quaternion.setFromUnitVectors(up, sunDir);
+    }
     const rayColor = light === "golden" ? "#ffc97c" : "#fff1cf";
+    let beamIdx = 0;
     for (const child of rig.sunRays.children) {
       const mat = (child as THREE.Mesh).material as THREE.MeshBasicMaterial;
       mat.color.set(rayColor);
-      mat.opacity = rayOp * (0.7 + 0.45 * clamp01(sunFacing + 0.35));
+      mat.opacity = rayOp * (0.7 + 0.45 * clamp01(sunFacing + 0.35)) * rayShimmerFactor(opts, beamIdx);
+      beamIdx++;
     }
   }
 
@@ -575,10 +621,12 @@ export function applyPBRShotLighting(
   rig.sunRays.visible = pbrSunny && (opts.godRaysOpacity ?? 1) > 0.004;
   if (rig.sunRays.visible) {
     const rayBase = opts.godRaysOpacity ?? (0.06 + prof.scatter.sunGlowStr * 0.16);
+    let beamIdx = 0;
     for (const child of rig.sunRays.children) {
       const mat = (child as THREE.Mesh).material as THREE.MeshBasicMaterial;
       mat.color.set(prof.scatter.sunGlowCol);
-      mat.opacity = rayBase;
+      mat.opacity = rayBase * rayShimmerFactor(opts, beamIdx);
+      beamIdx++;
     }
   }
   if (!pbrSunny) {

@@ -221,6 +221,71 @@ for (const body of callBlock("speakerCloseShot")) {
   }
 }
 
+// ---- v3.3.1 ep07 call-site gates (L037): god-ray defects ----
+// The ep07 light-ray defect was NOT in createSunShafts /
+// createVolumetricLightCone (neither is used by that episode) but in
+// rig.sunRays (worldHelpers.ts createSkyRig): 10 crossed additive planes
+// re-centered on the camera look target every frame, frozen in time, with
+// no source anchoring. In the final video they read as giant diagonal
+// smears with a visible straight edge washing over the utility pole and
+// the GANG MELATI sign (shot 2, t≈4.3-6.1s), sliding through the tent
+// during crane/parallax moves, and popping back on in shot 11 (golden,
+// t=27.7-31.4s) in the middle of the night sequence after the sun set.
+
+// Parse the SHOTS table light sequence (`{ id: N, ..., light: "golden" }`).
+const shotLights = [...txt.matchAll(/\{\s*id:\s*(\d+)[^}]*?light:\s*"(\w+)"/g)].map((m) => ({
+  id: Number(m[1]),
+  light: m[2],
+}));
+
+// G7 [L037] sun-continuity pop: a golden/day shot SANDWICHED between night
+// shots means the sun — and its god-rays — come back for one shot after
+// already setting, then vanish again. ep07 shot 11 (golden, t=27.7-31.4s)
+// sits between night shots 7-10 and 12-20: the golden haze + rays snap on
+// for one shot, then off again. Warning, not fail: a dawn sequence
+// (night→golden, sun stays up) or a golden finale is legitimate — only
+// the sandwiched pop is flagged — and even that can be an intentional
+// flashback; verify in stills that the pop is intentional.
+{
+  const isNight = (l) => l === "night";
+  const isSunlit = (l) => l === "golden" || l === "day";
+  for (let i = 0; i < shotLights.length; i++) {
+    const s = shotLights[i];
+    if (!isSunlit(s.light)) continue;
+    const nightBefore = shotLights.slice(0, i).some((x) => isNight(x.light));
+    const nightAfter = shotLights.slice(i + 1).some((x) => isNight(x.light));
+    if (nightBefore && nightAfter) {
+      warn(`Shot ${s.id}: light "${s.light}" is sandwiched between night shots — the sun already set, so golden god-rays will pop on for one shot mid-night-sequence, then off again (ep07 shot 11: golden at t=27.7-31.4s between night shots). Keep the shot night, or make the dusk→night transition monotonic. [L037]`);
+    }
+  }
+}
+
+// G8 [L037] camera-anchored god-rays on a moving camera: with the default
+// godRaysAnchor ("camera") the beam field follows the look target, so on
+// parallax/crane/orbit/crash-zoom/follow-track golden shots the beams slide
+// through rooftops and tent instead of staying fixed to the sky (ep07
+// shots 1-3). Pass godRaysAnchor: "world" in the world.ts lighting opts,
+// or verify the beams at u=0 AND u=1 in stills.
+{
+  const worldPath = path.join(path.dirname(path.resolve(arg)), "world.ts");
+  if (fs.existsSync(worldPath) && shotLights.length > 0) {
+    const wTxt = fs.readFileSync(worldPath, "utf8");
+    const usesGodRays = wTxt.includes("godRaysOpacity") && !/disableGodRays:\s*true/.test(wTxt);
+    const hasWorldAnchor = /godRaysAnchor:\s*"world"/.test(wTxt);
+    if (usesGodRays && !hasWorldAnchor) {
+      const movingRe = /(parallaxRevealShot|craneSweepShot|orbitArcShot|crashZoomShot|followTrackShot)/;
+      const lightById = new Map(shotLights.map((s) => [s.id, s.light]));
+      const sliding = caseBlocks
+        .filter((cb) => movingRe.test(cb.body))
+        .map((cb) => cb.id)
+        .filter((id) => lightById.get(id) === "golden" || lightById.get(id) === "day");
+      if (sliding.length > 0) {
+        warn(`God-rays use the default camera anchor on moving-camera golden shots [${sliding.join(", ")}] — the beam field follows the camera look target and slides through rooftops/tent during the move (ep07 shots 1-3). Pass godRaysAnchor: "world" (+ godRaysShimmer/godRaysTime for a living beam) in world.ts, or verify the beams at u=0 AND u=1 in stills. [L037]`);
+      }
+    }
+  }
+}
+
 console.log(`[CAMERA QA DONE] warnings=${warnings} failures=${failures}`);
 if (failures > 0) {
   console.error(`[CAMERA QA FAIL] ${failures} hard gate(s) failed — fix story.ts before cloud render.`);

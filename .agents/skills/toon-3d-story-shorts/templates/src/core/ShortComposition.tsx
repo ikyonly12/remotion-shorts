@@ -24,7 +24,7 @@ import { InkPass, NOINK, noInkFallback } from "./ink";
 import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
 import { PbrProfileId, PbrQualityProfile, resolvePbrProfile } from "./qualityProfile";
-import { ShotSpec, V3, computeAutoDofCInf, evalDof, layersAt, DofStop } from "./camera";
+import { ShotSpec, V3, computeAutoDofCInf, evalDof, layersAt, resolveShotTransitions, DofStop } from "./camera";
 import { CalloutItem, CalloutOverlay, Subtitles, WatermarkPlacement, WordTiming } from "./Subtitles";
 
 export type RenderMode = "toon_ink" | "cinematic_pbr";
@@ -276,6 +276,15 @@ export const ShortComposition: React.FC<{
   watermark?: string;
   watermarkPlacement?: WatermarkPlacement;
   watermarkBottomPx?: number;
+  /**
+   * Rule B (user 2026-12-03 22:44 WIB): `"rule-b"` resolves each shot's
+   * declared `transition` (`"dissolve"` on location/subject change,
+   * `"cut"` + camera movement on same-subject size/angle change) into the
+   * `xfade` crossfade `layersAt` already renders. Omitted (default) =
+   * legacy behaviour: `shots` are used exactly as declared, so shipped
+   * episodes render identically.
+   */
+  transitionRule?: "rule-b";
 }> = ({
   shots,
   dofStops,
@@ -296,10 +305,18 @@ export const ShortComposition: React.FC<{
   watermark,
   watermarkPlacement,
   watermarkBottomPx,
+  transitionRule,
 }) => {
     const f = useCurrentFrame();
     const [assetsReady, setAssetsReady] = useState(!waitForAssets);
     const [delayHandle] = useState(() => (waitForAssets ? delayRender("ShortComposition assets") : null));
+
+    // Rule B opt-in: resolve declared transitions once per shot list.
+    // Default (no transitionRule) uses `shots` verbatim — legacy rendering.
+    const effShots = useMemo(
+      () => (transitionRule === "rule-b" ? resolveShotTransitions(shots) : shots),
+      [shots, transitionRule],
+    );
 
     useEffect(() => {
       if (!waitForAssets || assetsReady) return;
@@ -325,12 +342,12 @@ export const ShortComposition: React.FC<{
 
     return (
       <AbsoluteFill style={{ background: bgColor }}>
-        {layersAt(shots, f).map((l, i) => (
+        {layersAt(effShots, f).map((l, i) => (
           <ShotCanvas
             key={i ? "over" : "base"}
             shotId={l.id}
             alpha={l.alpha}
-            shots={shots}
+            shots={effShots}
             dofStops={dofStops}
             createWorld={createWorld}
             renderMode={renderMode}
