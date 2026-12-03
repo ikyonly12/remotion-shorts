@@ -36,6 +36,13 @@ PRIVATE_RELEASE_DENYLIST = (
     "mbak rina",
     "bu_lilis",
     "bu lilis",
+    "wrapped-audio-twin-gang",
+    "bu_ratna",
+    "bu ratna",
+    "mba_sari",
+    "mbak sari",
+    "bang_opik",
+    "bang opik",
 )
 
 SAN_CHANGELOG = """# Learning by Experience — Automatic Skill Evolution Log (Commercial Clean Baseline)

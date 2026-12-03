@@ -73,3 +73,13 @@ All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-rend
 ## [2026-12-03 14:27] Auto-Learn from Episode `dangdut-tiga-kampung`
 - Evaluated `dangdut-tiga-kampung`: Composite **89.2/100** (vs Champion `wrapped-akun-patungan-rt05` `95.0/100` -> BELOW CHAMPION)
 - Metrics: size=25.95MB (3.04Mbps), LRA=2.6, dark=1.8%, DoF=0.71, camFams=12, archDiv=0.72
+
+## [2026-12-04 02:07] Auto-Learn from Episode `wrapped-audio-twin-gang`
+- Evaluated `wrapped-audio-twin-gang`: Composite **92.0/100** (vs Champion `wrapped-akun-patungan-rt05` `95.0/100` -> BELOW CHAMPION)
+- Metrics: size=30.16MB (3.91Mbps), LRA=4.0, dark=6.2%, DoF=0.85, camFams=11, archDiv=1.0
+- Boosted lesson `L008_AUDIO_SPECTRUM_AND_DOF_PRECISION` -> w=0.95 (recurrence x5)
+- Playbook `creative_world_cutaway` uses=4, win_rate -> 0.832
+- Playbook `foreground_vehicle_or_fence_frame` uses=3, win_rate -> 0.868
+- Playbook `ambient_animal_cameo` uses=2, win_rate -> 0.846
+- Playbook `whip_pan_reaction_cut` uses=2, win_rate -> 0.831
+- Weaknesses detected: DoF bokeh separation still mild (native med=0.85 > 0.75)

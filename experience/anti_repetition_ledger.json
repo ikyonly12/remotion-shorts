@@ -45,6 +45,19 @@
         "spanduk_warung"
       ],
       "uses_crowd": true
+    },
+    {
+      "episode": "wrapped-audio-twin-gang",
+      "archetype": "gang_padat_kota",
+      "time_of_day": "overcast_breeze",
+      "sign_styles": [
+        "neon_box",
+        "papan_kayu_cat",
+        "plat_nomor_rumah",
+        "poster_kertas",
+        "spanduk_warung"
+      ],
+      "uses_crowd": true
     }
   ],
   "available_village_archetypes": [
@@ -59,7 +72,8 @@
     "night_clear",
     "morning_mist",
     "dusk_twilight",
-    "golden_afternoon"
+    "golden_afternoon",
+    "overcast_breeze"
   ],
   "preferred_next_time_moods": [
     "golden_afternoon",
@@ -80,7 +94,8 @@
     "warung-toa-ayam-subuh",
     "kentongan-salah-kode-ronda",
     "wrapped-akun-patungan-rt05",
-    "dangdut-tiga-kampung"
+    "dangdut-tiga-kampung",
+    "wrapped-audio-twin-gang"
   ],
   "used_voice_casts": {
     "kampung-nyiram-aspal-subuh": {

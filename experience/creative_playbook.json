@@ -7,9 +7,9 @@
       "description": "Unexpected 3-5s visual cutaway diving inside a hidden space (underwater drain, inside an engine/clock, inside a steaming wok, aerial map diagram) that explains the secret twist visually like Mancing di Got's underwater fish sequence.",
       "category": "surprise_broll",
       "priority": 1.0,
-      "uses": 3,
-      "win_rate": 0.91,
-      "last_used_episode": "wrapped-akun-patungan-rt05"
+      "uses": 4,
+      "win_rate": 0.832,
+      "last_used_episode": "wrapped-audio-twin-gang"
     },
     {
       "id": "foreground_vehicle_or_fence_frame",
@@ -17,9 +17,9 @@
       "description": "Stage characters physically behind ceramic fences, parked classic car hoods, warung glass displays, or foreground pole silhouettes with near-field DoF bokeh to create authentic Blender-grade 3D depth.",
       "category": "camera_depth",
       "priority": 0.96,
-      "uses": 2,
-      "win_rate": 0.961,
-      "last_used_episode": "wrapped-akun-patungan-rt05"
+      "uses": 3,
+      "win_rate": 0.868,
+      "last_used_episode": "wrapped-audio-twin-gang"
     },
     {
       "id": "golden_hour_long_shadows",
@@ -37,9 +37,9 @@
       "description": "Place a subtle blinking orange kampung cat on a neighbor's porch, perched bird in a transparent-bar cage, or passing distant motorbike/pedestrian to make the village feel genuinely inhabited.",
       "category": "world_life",
       "priority": 0.92,
-      "uses": 1,
-      "win_rate": 0.93,
-      "last_used_episode": "warung-toa-ayam-subuh"
+      "uses": 2,
+      "win_rate": 0.846,
+      "last_used_episode": "wrapped-audio-twin-gang"
     },
     {
       "id": "dutch_action_snap_punch",
@@ -57,9 +57,9 @@
       "description": "Snappy 6-10 frame whip-pan or rapid FOV punch-in from an absurd rumor/prop straight onto the deadpan character's face.",
       "category": "camera_pacing",
       "priority": 0.88,
-      "uses": 1,
-      "win_rate": 0.909,
-      "last_used_episode": "wrapped-akun-patungan-rt05"
+      "uses": 2,
+      "win_rate": 0.831,
+      "last_used_episode": "wrapped-audio-twin-gang"
     },
     {
       "id": "macro_prop_insert_closeup",
