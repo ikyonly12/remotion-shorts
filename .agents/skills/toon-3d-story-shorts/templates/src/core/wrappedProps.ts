@@ -319,11 +319,9 @@ export function createAlgorithmCutawayRig(opts: { key: string }): AlgorithmCutaw
   const group = new THREE.Group();
   group.name = `algo_cutaway_${key}`;
 
-  // 1. Dark indigo cyber-chamber backdrop enclosure + luminous data floor grid (zero sky bleed!)
-  const chamberMat = new THREE.MeshStandardMaterial({
-    color: "#091020",
-    roughness: 0.92,
-    metalness: 0.1,
+  // 1. Luminous twilight-indigo cyber-chamber backdrop enclosure + bright neon data floor grid (zero dark-crush <28!)
+  const chamberMat = new THREE.MeshBasicMaterial({
+    color: "#223458",
     side: THREE.BackSide,
   });
   const chamber = new THREE.Mesh(new THREE.BoxGeometry(16, 10, 14), chamberMat);
@@ -332,10 +330,10 @@ export function createAlgorithmCutawayRig(opts: { key: string }): AlgorithmCutaw
   group.add(chamber);
 
   const floorTex = ctex(`alg_grid_${key}`, 512, 512, (g) => {
-    g.fillStyle = "#0b1426";
+    g.fillStyle = "#1d2f52";
     g.fillRect(0, 0, 512, 512);
-    g.strokeStyle = "rgba(30,215,96,0.22)";
-    g.lineWidth = 3;
+    g.strokeStyle = "rgba(56,232,128,0.34)";
+    g.lineWidth = 4;
     for (let p = 0; p <= 512; p += 64) {
       g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 512); g.stroke();
       g.beginPath(); g.moveTo(0, p); g.lineTo(512, p); g.stroke();
@@ -353,46 +351,46 @@ export function createAlgorithmCutawayRig(opts: { key: string }): AlgorithmCutaw
   group.add(floor);
 
   // 2. Central Pedestal + Spinning Family Plan Router Core
-  const pedMat = makePBRMat({ key: `alg_pd_${key}`, color: "#1a2538", roughness: 0.35, metalness: 0.7 });
-  const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.18, 0.42, 20), pedMat);
-  ped.position.set(0, 0.21, 0);
+  const pedMat = makePBRMat({ key: `alg_pd_${key}`, color: "#324668", roughness: 0.42, metalness: 0.45 });
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.94, 0.36, 20), pedMat);
+  ped.position.set(0, 0.18, 0);
   ped.layers.set(NOINK);
   group.add(ped);
 
   const routerGroup = new THREE.Group();
-  routerGroup.position.set(0, 1.38, 0);
+  routerGroup.position.set(0, 1.25, 0);
   group.add(routerGroup);
 
-  const coreMat = new THREE.MeshBasicMaterial({ color: new THREE.Color("#1ed760").multiplyScalar(1.35) });
-  const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), coreMat);
+  const coreMat = new THREE.MeshBasicMaterial({ color: new THREE.Color("#1ed760").multiplyScalar(1.25) });
+  const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0), coreMat);
   core.layers.set(NOINK);
   const ringA = new THREE.Mesh(
-    new THREE.TorusGeometry(0.68, 0.028, 10, 32),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color("#facc15").multiplyScalar(1.25) }),
+    new THREE.TorusGeometry(0.58, 0.025, 10, 32),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color("#facc15").multiplyScalar(1.2) }),
   );
   const ringB = new THREE.Mesh(
-    new THREE.TorusGeometry(0.86, 0.022, 10, 32),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color("#38bdf8").multiplyScalar(1.2) }),
+    new THREE.TorusGeometry(0.74, 0.02, 10, 32),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color("#38bdf8").multiplyScalar(1.18) }),
   );
   ringA.layers.set(NOINK);
   ringB.layers.set(NOINK);
   routerGroup.add(core, ringA, ringB);
 
-  // Floating title banner right above router
-  const hdrTex = makeNodeLabelTex(`${key}_hdr`, "AKUN FAMILY PLAN RT 05", "PATUNGAN Rp15.000 / 6 RUMAH", "#1ed760");
-  const hdrPlane = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.92), new THREE.MeshBasicMaterial({ map: hdrTex }));
-  hdrPlane.position.set(0, 3.62, -1.8);
+  // Floating title banner sized strictly for 9:16 portrait framing (100% uncropped!)
+  const hdrTex = makeNodeLabelTex(`${key}_hdr`, "FAMILY PLAN RT 05", "Rp15.000 / 6 RUMAH", "#1ed760");
+  const hdrPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.35, 0.68), new THREE.MeshBasicMaterial({ map: hdrTex }));
+  hdrPlane.position.set(0, 3.18, -1.65);
   hdrPlane.layers.set(NOINK);
   group.add(hdrPlane);
 
-  // 3. Six Glowing Neighbor House Nodes + Fiber-Optic Splines + Animated Data Packets!
+  // 3. Six Glowing Neighbor House Nodes compactly arranged for 9:16 vertical readability!
   const nodes: Array<{ id: string; title: string; stat: string; col: string; pos: [number, number, number]; hours: number }> = [
-    { id: "warung", title: "WARUNG AGUNG", stat: "KOPLO 412 JAM", col: "#ff4f87", pos: [-2.6, 0.55, -1.4], hours: 412 },
-    { id: "lilis", title: "RUMAH BU LILIS", stat: "HUJAN BAYI 186 JAM", col: "#38bdf8", pos: [2.6, 0.55, -1.4], hours: 186 },
-    { id: "pakrt", title: "TERAS PAK RT", stat: "KERONCONG 94 JAM", col: "#facc15", pos: [-2.4, 0.55, 1.35], hours: 94 },
-    { id: "rina", title: "SALON MBAK RINA", stat: "DANGDUT 78 JAM", col: "#fb923c", pos: [2.4, 0.55, 1.35], hours: 78 },
-    { id: "ronda", title: "POS RONDA", stat: "JANGKRIK 98 HARI", col: "#a78bfa", pos: [-1.45, 0.55, -2.65], hours: 68 },
-    { id: "dimas", title: "KAMAR DIMAS", stat: "INDIE 12 MENIT", col: "#1ed760", pos: [1.45, 0.55, -2.65], hours: 8 },
+    { id: "warung", title: "WARUNG AGUNG", stat: "KOPLO 412 JAM", col: "#ff4f87", pos: [-1.35, 0.45, -1.05], hours: 412 },
+    { id: "lilis", title: "BU LILIS", stat: "HUJAN 186 JAM", col: "#38bdf8", pos: [1.35, 0.45, -1.05], hours: 186 },
+    { id: "pakrt", title: "PAK RT", stat: "KERONCONG 94J", col: "#facc15", pos: [-1.25, 0.45, 1.15], hours: 94 },
+    { id: "rina", title: "MBAK RINA", stat: "DANGDUT 78J", col: "#fb923c", pos: [1.25, 0.45, 1.15], hours: 78 },
+    { id: "ronda", title: "POS RONDA", stat: "JANGKRIK 98H", col: "#a78bfa", pos: [-0.88, 0.45, -2.35], hours: 68 },
+    { id: "dimas", title: "KAMAR DIMAS", stat: "INDIE 12 MNT", col: "#1ed760", pos: [0.88, 0.45, -2.35], hours: 10 },
   ];
 
   const packets: Array<{ mesh: THREE.Mesh; curve: THREE.CatmullRomCurve3; speed: number; offset: number }> = [];
@@ -401,40 +399,40 @@ export function createAlgorithmCutawayRig(opts: { key: string }): AlgorithmCutaw
     const nd = nodes[ni];
     const [nx, ny, nz] = nd.pos;
     const accent = new THREE.Color(nd.col);
-    const houseMat = new THREE.MeshStandardMaterial({ color: "#1c2a42", roughness: 0.45, metalness: 0.45 });
-    const glowMat = new THREE.MeshBasicMaterial({ color: accent.clone().multiplyScalar(1.25) });
+    const houseMat = new THREE.MeshStandardMaterial({ color: "#344a72", roughness: 0.45, metalness: 0.35 });
+    const glowMat = new THREE.MeshBasicMaterial({ color: accent.clone().multiplyScalar(1.2) });
 
     // Miniature 3D stylized neighbor house node (box + pitched roof + glowing window!)
     const hGrp = new THREE.Group();
     hGrp.position.set(nx, 0, nz);
-    const hBase = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.56, 0.62), houseMat);
-    hBase.position.y = 0.28;
-    const hRoof = new THREE.Mesh(new THREE.ConeGeometry(0.56, 0.36, 4), glowMat);
+    const hBase = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.46, 0.50), houseMat);
+    hBase.position.y = 0.23;
+    const hRoof = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.30, 4), glowMat);
     hRoof.rotation.y = Math.PI / 4;
-    hRoof.position.y = 0.74;
-    const hWin = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.22), glowMat);
-    hWin.position.set(0, 0.30, 0.315);
+    hRoof.position.y = 0.61;
+    const hWin = new THREE.Mesh(new THREE.PlaneGeometry(0.20, 0.18), glowMat);
+    hWin.position.set(0, 0.24, 0.255);
     hBase.layers.set(NOINK);
     hRoof.layers.set(NOINK);
     hWin.layers.set(NOINK);
     hGrp.add(hBase, hRoof, hWin);
 
-    // Floating crisp neon stat tag above house
+    // Floating crisp neon stat tag above house (compact 1.08m width so left/right labels NEVER crop in 9:16!)
     const lTex = makeNodeLabelTex(`${key}_${nd.id}`, nd.title, nd.stat, nd.col);
-    const lbl = new THREE.Mesh(new THREE.PlaneGeometry(1.58, 0.52), new THREE.MeshBasicMaterial({ map: lTex }));
-    lbl.position.set(0, 1.32, 0);
+    const lbl = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 0.36), new THREE.MeshBasicMaterial({ map: lTex }));
+    lbl.position.set(0, 1.08, 0);
     lbl.layers.set(NOINK);
     hGrp.add(lbl);
     group.add(hGrp);
 
     // Curved glowing fiber-optic spline streaming from house roof straight into central Family Plan router!
-    const startPt = new THREE.Vector3(nx, ny + 0.32, nz);
-    const midPt = new THREE.Vector3(nx * 0.5, 1.85 + (ni % 2) * 0.35, nz * 0.5);
-    const endPt = new THREE.Vector3(0, 1.38, 0);
+    const startPt = new THREE.Vector3(nx, ny + 0.26, nz);
+    const midPt = new THREE.Vector3(nx * 0.5, 1.65 + (ni % 2) * 0.28, nz * 0.5);
+    const endPt = new THREE.Vector3(0, 1.25, 0);
     const curve = new THREE.CatmullRomCurve3([startPt, midPt, endPt]);
     const tube = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, 20, nd.id === "dimas" ? 0.015 : 0.032, 6, false),
-      new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: nd.id === "dimas" ? 0.45 : 0.78 }),
+      new THREE.TubeGeometry(curve, 20, nd.id === "dimas" ? 0.015 : 0.028, 6, false),
+      new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: nd.id === "dimas" ? 0.55 : 0.82 }),
     );
     tube.layers.set(NOINK);
     group.add(tube);
@@ -442,24 +440,24 @@ export function createAlgorithmCutawayRig(opts: { key: string }): AlgorithmCutaw
     // Animated glowing data packet orbs racing from neighbor houses to router!
     const pktCount = nd.id === "warung" ? 3 : nd.id === "dimas" ? 1 : 2;
     for (let k = 0; k < pktCount; k++) {
-      const orb = new THREE.Mesh(new THREE.SphereGeometry(nd.id === "dimas" ? 0.045 : 0.085, 8, 6), glowMat);
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(nd.id === "dimas" ? 0.042 : 0.075, 8, 6), glowMat);
       orb.layers.set(NOINK);
       group.add(orb);
       packets.push({ mesh: orb, curve, speed: nd.id === "dimas" ? 0.28 : 0.65 + (ni % 3) * 0.14, offset: k / pktCount + ni * 0.13 });
     }
 
-    // Background 3D Bar-Chart Pillar comparing KOPLO 412h vs INDIE 12m!
-    const barH = Math.max(0.08, (nd.hours / 412) * 2.15);
-    const bx = -2.25 + ni * 0.90;
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.46, barH, 0.32), glowMat);
-    bar.position.set(bx, barH / 2, -3.75);
+    // Background 3D Bar-Chart Pillar comparing KOPLO 412h vs INDIE 12m (compact width [-1.35..+1.35] for 9:16!)
+    const barH = Math.max(0.10, (nd.hours / 412) * 1.95);
+    const bx = -1.35 + ni * 0.54;
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.32, barH, 0.24), glowMat);
+    bar.position.set(bx, barH / 2, -3.25);
     bar.layers.set(NOINK);
     group.add(bar);
   }
 
-  // Subtle internal cyan-emerald point light for metallic reflections
-  const pLight = new THREE.PointLight("#4ade80", 4.5, 12, 1.2);
-  pLight.position.set(0, 2.8, 1.5);
+  // Balanced cyber-chamber ambient glow so pedestal & houses never crush to black
+  const pLight = new THREE.PointLight("#7dd3fc", 6.5, 16, 1.0);
+  pLight.position.set(0, 3.4, 2.2);
   group.add(pLight);
 
   group.userData.collider = { role: "cutaway_stage", kind: "algorithm_cutaway" };

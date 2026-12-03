@@ -40,20 +40,20 @@ export const CUTAWAY_Z = 80;
 
 export const DIMAS_HOME_POS: V3 = [1.55, 0, -4.35];
 export const MAS_AGUNG_POS: V3 = [3.35, 0, -4.15];
-export const MBAK_RINA_POS: V3 = [-0.75, 0, -4.85];
-export const BU_LILIS_POS: V3 = [0.45, 0, -6.25];
-export const PAK_RT_POS: V3 = [-1.15, 0, -3.15];
+export const MBAK_RINA_POS: V3 = [-0.55, 0, -4.95];
+export const BU_LILIS_POS: V3 = [-1.95, 0, -6.55];
+export const PAK_RT_POS: V3 = [-2.05, 0, -3.15];
 export const PAK_RT_ANGRY_POS: V3 = [0.25, 0, -4.25];
 
-/** Computes Dimas's real XZ position across all 19 shots (walking out in Shot 1, sprinting away in Shot 19!). */
+/** Computes Dimas's real XZ position across all 19 shots (walking out clear of Pak RT in Shot 1, sprinting down clear center lane in Shot 19!). */
 export function dimasPosAt(f: number): V3 {
   if (f < 133) {
     const u = clamp01(f / 122);
-    return [-2.65 + (1.55 - -2.65) * u, 0, -1.65 + (-4.35 - -1.65) * u];
+    return [-0.35 + (1.55 - -0.35) * u, 0, -1.45 + (-4.35 - -1.45) * u];
   }
   if (f >= 2013) {
     const u = clamp01((f - 2013) / (TOTAL - 2013));
-    return [1.55 + (-0.35 - 1.55) * u, 0, -4.35 + (-14.2 - -4.35) * u];
+    return [1.25 + (0.05 - 1.25) * u, 0, -4.65 + (-14.5 - -4.65) * u];
   }
   return DIMAS_HOME_POS;
 }
@@ -141,64 +141,64 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 2:
       return speakerCloseShot({ speakerBase: DIMAS_HOME_POS, sideOffset: -0.25, dist: 2.55, fov: 40, progress: u, push: 0.3, t });
     case 3:
-      // v3.3 Curved 3D orbital arc framing Warung Mas Agung + Dimas + gathering village crowd!
+      // v3.3 Curved 3D orbital arc framing FULL "KOPI TERAS MAS AGUNG" banner + Dimas + crowd!
       return orbitArcShot({
-        center: [2.85, 0.0, -4.45],
-        radius: 5.4,
-        height: 1.75,
-        startDeg: -72,
-        endDeg: -34,
+        center: [3.25, 0.0, -4.35],
+        radius: 6.1,
+        height: 1.78,
+        startDeg: -74,
+        endDeg: -38,
         progress: u,
-        fov: 54,
-        lookYOffset: 1.32,
+        fov: 56,
+        lookYOffset: 1.42,
         t,
       });
     case 4:
-      // Macro insert onto 3D beveled OLED phone display (Slide #0 -> Slide #1 anticipation)
+      // Macro insert onto 3D beveled OLED phone display (upper-65% framing — ZERO edge clip & ZERO subtitle overlap!)
       return driftCam(
         fullCam(
           macroInsertShot({
-            target: [PHONE_DOCK_POS[0], PHONE_DOCK_POS[1] + 0.255, PHONE_DOCK_POS[2]],
-            offset: [-0.32, 0.06, 0.72],
-            fov: 34,
+            target: [PHONE_DOCK_POS[0], PHONE_DOCK_POS[1] + 0.16, PHONE_DOCK_POS[2]],
+            offset: [-0.46, 0.06, 0.98],
+            fov: 35,
           }),
         ),
         u,
-        { push: 0.14, fovDelta: -2.2 },
+        { push: 0.10, fovDelta: -1.6 },
       );
     case 5:
-      // v3.3 Explosive comedic Crash-Zoom snap onto Dimas's jaw_drop shock!
+      // v3.3 Explosive comedic Crash-Zoom snap onto Dimas's jaw_drop shock (keeps whole head + 2D phone framed!)
       return crashZoomShot({
-        target: [DIMAS_HOME_POS[0], 1.48, DIMAS_HOME_POS[2]],
-        fromPos: [DIMAS_HOME_POS[0] - 0.55, 1.55, DIMAS_HOME_POS[2] + 3.1],
+        target: [DIMAS_HOME_POS[0], 1.42, DIMAS_HOME_POS[2]],
+        fromPos: [DIMAS_HOME_POS[0] - 0.55, 1.52, DIMAS_HOME_POS[2] + 3.25],
         fromFov: 54,
-        toFov: 28,
-        pullFraction: 0.32,
+        toFov: 34,
+        pullFraction: 0.28,
         progress: u,
         snapEndU: 0.22,
-        rollDeg: 4.2,
+        rollDeg: 3.8,
         t,
       });
     case 6:
-      // Macro insert Slide #1: "KOPLO ORGEN TUNGGAL HAJATAN — 412 JAM!"
+      // Macro insert Slide #1: "KOPLO ORGEN TUNGGAL HAJATAN — 412 JAM!" cleanly framed above lower-third subtitles!
       return driftCam(
         fullCam(
           macroInsertShot({
-            target: [PHONE_DOCK_POS[0], PHONE_DOCK_POS[1] + 0.255, PHONE_DOCK_POS[2]],
-            offset: [-0.26, 0.04, 0.62],
-            fov: 31,
-            roll: -0.05,
+            target: [PHONE_DOCK_POS[0], PHONE_DOCK_POS[1] + 0.16, PHONE_DOCK_POS[2]],
+            offset: [-0.44, 0.05, 0.94],
+            fov: 34,
+            roll: -0.04,
           }),
         ),
         u,
-        { push: 0.08, fovDelta: -1.5 },
+        { push: 0.07, fovDelta: -1.2 },
       );
     case 7:
-      // v3.3 Lateral Parallax Reveal sliding past ceramic foreground fence onto laughing Mbak Rina!
+      // v3.3 Lateral Parallax Reveal cleanly clear of Pak RT (`x = -2.05`), framing laughing Mbak Rina!
       return parallaxRevealShot({
         subject: [MBAK_RINA_POS[0], 1.38, MBAK_RINA_POS[2]],
-        startPos: [MBAK_RINA_POS[0] - 1.35, 1.42, MBAK_RINA_POS[2] + 2.75],
-        endPos: [MBAK_RINA_POS[0] + 0.55, 1.44, MBAK_RINA_POS[2] + 2.45],
+        startPos: [MBAK_RINA_POS[0] + 0.25, 1.42, MBAK_RINA_POS[2] + 2.55],
+        endPos: [MBAK_RINA_POS[0] + 1.15, 1.44, MBAK_RINA_POS[2] + 2.35],
         progress: u,
         fov: 42,
         t,
@@ -224,22 +224,22 @@ export function cameraFor(shotId: number, f: number): Cam {
         t,
       });
     case 10:
-      // Macro insert Slide #2: "SUARA HUJAN TIDUR BAYI — 186 JAM" (paired with Rack Focus DoF!)
+      // Macro insert Slide #2: "SUARA HUJAN TIDUR BAYI — 186 JAM" cleanly above subtitles!
       return driftCam(
         fullCam(
           macroInsertShot({
-            target: [PHONE_DOCK_POS[0], PHONE_DOCK_POS[1] + 0.255, PHONE_DOCK_POS[2]],
-            offset: [-0.28, 0.05, 0.66],
-            fov: 32,
+            target: [PHONE_DOCK_POS[0], PHONE_DOCK_POS[1] + 0.16, PHONE_DOCK_POS[2]],
+            offset: [-0.45, 0.05, 0.96],
+            fov: 34,
           }),
         ),
         u,
-        { push: 0.1, side: -0.08, fovDelta: -1.5 },
+        { push: 0.08, side: -0.06, fovDelta: -1.2 },
       );
     case 11:
       return speakerCloseShot({
         speakerBase: BU_LILIS_POS,
-        sideOffset: 0.35,
+        sideOffset: 0.55,
         dist: 2.55,
         fov: 40,
         progress: u,
@@ -258,27 +258,27 @@ export function cameraFor(shotId: number, f: number): Cam {
         t,
       });
     case 13:
-      // Immersive 3D Micro-World Cutaway Shot A: diagonal angle cleanly separating Router Core & 3D Bar Chart!
+      // Immersive 3D Micro-World Cutaway Shot A: wide portrait framing showing FULL header + 6 neighbor nodes + router!
       return cutawayBrollShot({
-        center: [0, 1.05, CUTAWAY_Z - 0.6],
-        radius: 5.2,
-        height: 2.05,
-        arcStartRad: 0.28,
-        arcEndRad: 0.62,
-        fov: 52,
+        center: [0, 1.35, CUTAWAY_Z - 0.75],
+        radius: 6.4,
+        height: 1.95,
+        arcStartRad: 0.16,
+        arcEndRad: 0.34,
+        fov: 56,
         progress: u,
       });
     case 14:
-      // Immersive 3D Micro-World Cutaway Shot B: Wide-enough portrait orbit framing ALL 3D comparison bars (KOPLO 412h vs INDIE 12m)!
+      // Immersive 3D Micro-World Cutaway Shot B: wide portrait orbit framing ALL 3D comparison bars + header!
       return orbitArcShot({
-        center: [-0.35, 0.0, CUTAWAY_Z - 2.2],
-        radius: 5.5,
-        height: 1.95,
-        startDeg: -22,
-        endDeg: 24,
+        center: [0.0, 0.0, CUTAWAY_Z - 1.45],
+        radius: 6.2,
+        height: 2.05,
+        startDeg: -18,
+        endDeg: 18,
         progress: u,
-        fov: 54,
-        lookYOffset: 1.35,
+        fov: 56,
+        lookYOffset: 1.42,
         t,
       });
     case 15:
@@ -307,18 +307,18 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.35, fovDelta: -2.0 },
       );
     case 17:
-      // Macro insert Slide #3: "REKOR JAM 02.00 PAGI: MUROTTAL & SUARA JANGKRIK — 98 HARI STREAK!"
+      // Macro insert Slide #3: "REKOR JAM 02.00 PAGI: MUROTTAL & SUARA JANGKRIK — 98 HARI STREAK!" cleanly above subtitles!
       return driftCam(
         fullCam(
           macroInsertShot({
-            target: [PHONE_DOCK_POS[0], PHONE_DOCK_POS[1] + 0.255, PHONE_DOCK_POS[2]],
-            offset: [-0.26, 0.04, 0.62],
-            fov: 31,
-            roll: 0.03,
+            target: [PHONE_DOCK_POS[0], PHONE_DOCK_POS[1] + 0.16, PHONE_DOCK_POS[2]],
+            offset: [-0.44, 0.05, 0.94],
+            fov: 34,
+            roll: 0.02,
           }),
         ),
         u,
-        { push: 0.1, fovDelta: -2.0 },
+        { push: 0.08, fovDelta: -1.4 },
       );
     case 18:
       return dutchActionShot({
@@ -330,11 +330,11 @@ export function cameraFor(shotId: number, f: number): Cam {
         t,
       });
     default: {
-      // Shot 19: Live tracking dolly chasing Dimas sprinting away (`mode: "run"` + `bodyBack()`) into golden afternoon sun!
+      // Shot 19: Live tracking dolly chasing Dimas down clear open center road into golden sunset!
       const d = dimasPosAt(f);
       return followTrackShot({
         actorPos: d,
-        offset: [0.45, 1.42, 3.65],
+        offset: [0.35, 1.42, 3.25],
         lookOffset: [0, 1.18, -2.0],
         fov: 52,
         swayAmp: 0.012,

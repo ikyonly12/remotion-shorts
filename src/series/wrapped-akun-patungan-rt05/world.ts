@@ -83,7 +83,7 @@ export async function waitForWrappedAssets(): Promise<void> {
     }),
     preloadCC0Models([
       "boombox",
-      "woodenchair_01",
+      "wooden_stool_01",
       "woodentable_01",
       "woodentable_02",
       "vintage_electric_kettle",
@@ -216,9 +216,9 @@ export function createWrappedWorld(): StoryWorld {
   if (assets.glbs.woodentable_02) {
     root.add(placeCC0Model(assets.glbs.woodentable_02, { pos: [PHONE_DOCK_POS[0], 0, PHONE_DOCK_POS[2]], targetHeight: 0.77, rotY: 0.2 }));
   }
-  if (assets.glbs.woodenchair_01) {
-    root.add(placeCC0Model(assets.glbs.woodenchair_01, { pos: [2.55, 0, -3.55], targetHeight: 0.85, rotY: -1.2 }));
-    root.add(placeCC0Model(assets.glbs.woodenchair_01, { pos: [3.25, 0, -5.85], targetHeight: 0.85, rotY: -0.4 }));
+  if (assets.glbs.wooden_stool_01) {
+    root.add(placeCC0Model(assets.glbs.wooden_stool_01, { pos: [2.62, 0, -3.55], targetHeight: 0.48, rotY: -0.6 }));
+    root.add(placeCC0Model(assets.glbs.wooden_stool_01, { pos: [3.25, 0, -5.85], targetHeight: 0.48, rotY: 0.4 }));
   }
   if (assets.glbs.calathea_orbifolia_01) {
     root.add(placeCC0Model(assets.glbs.calathea_orbifolia_01, { pos: [4.05, 0, -1.65], targetHeight: 0.72, rotY: 0.8 }));
@@ -350,7 +350,7 @@ export function createWrappedWorld(): StoryWorld {
       const dimBlink = blinkAt(t, 11, FPS);
 
       if (shotId === 1) {
-        const loc = locomotionPhase([-2.65, -1.65], [DIMAS_HOME_POS[0], DIMAS_HOME_POS[2]], clamp01(frame / 122), 1.15);
+        const loc = locomotionPhase([-0.35, -1.45], [DIMAS_HOME_POS[0], DIMAS_HOME_POS[2]], clamp01(frame / 122), 1.15);
         actors.push({
           key: `dim_s1_${Math.round(loc.phase * 14)}_${dimBlink}`,
           draw: (p) =>
@@ -374,8 +374,8 @@ export function createWrappedWorld(): StoryWorld {
           shadow: true,
         });
       } else if (shotId === 19) {
-        // Shot 19: Dimas sprints AWAY down golden street in `mode: "run"` + `bodyBack()` + 2D-welded phone!
-        const loc = locomotionPhase([DIMAS_HOME_POS[0], DIMAS_HOME_POS[2]], [-0.35, -14.2], clamp01((frame - 2013) / (TOTAL - 2013)), 1.45);
+        // Shot 19: Dimas sprints AWAY down open center golden street in `mode: "run"` + `bodyBack()` + 2D-welded phone!
+        const loc = locomotionPhase([1.25, -4.65], [0.05, -14.5], clamp01((frame - 2013) / (TOTAL - 2013)), 1.45);
         actors.push({
           key: `dim_run_${Math.round(loc.phase * 16)}`,
           draw: (p) =>
@@ -665,20 +665,20 @@ export function createWrappedWorld(): StoryWorld {
         }
       }
 
-      // ---- 7 Animated Background Villagers (`createVillageCrowd` — lively Indonesian perumahan!) ----
+      // ---- 7 Animated Background Villagers (`createVillageCrowd` — parked along BOTH sidewalks, keeping center sprint lane clear!) ----
       if (!isMacroPhone) {
         const w3RunU = shotId === 3 ? clamp01((frame - 218) / 95) : shotId > 3 ? 1 : 0;
-        const w3Z = -10.4 + 3.1 * w3RunU;
-        const w5WalkZ = -11.5 - ((t * 0.45) % 8.5);
+        const w3Z = -10.8 + 2.6 * w3RunU;
+        const w5WalkZ = -12.5 - ((t * 0.45) % 8.5);
         const crowd = createVillageCrowd(
           [
-            { id: "w1", x: -1.85, z: -7.1, expr: shotId >= 6 ? "laugh" : "smile", armPose: "gossip_whisper", prop: { kind: "plastic_bag" } },
-            { id: "w2", x: 2.55, z: -7.6, expr: shotId >= 6 ? "grin" : "smile", armPose: "arms_crossed" },
-            { id: "w3", x: -0.35, z: w3Z, mode: shotId === 3 && w3RunU < 0.95 ? "run" : "stand", phase: w3RunU * 3.8, expr: "shock", prop: { kind: "phone" } },
+            { id: "w1", x: -2.05, z: -8.6, expr: shotId >= 6 ? "laugh" : "smile", armPose: "gossip_whisper", prop: { kind: "plastic_bag" } },
+            { id: "w2", x: 2.45, z: -7.6, expr: shotId >= 6 ? "grin" : "smile", armPose: "arms_crossed" },
+            { id: "w3", x: 1.95, z: w3Z, mode: shotId === 3 && w3RunU < 0.95 ? "run" : "stand", phase: w3RunU * 3.8, expr: "shock", prop: { kind: "phone" } },
             { id: "w4", x: 2.85, z: -1.3, expr: "grin", armPose: "idle", prop: { kind: "plastic_bag", col: "#4a8c68" } },
-            { id: "w5", x: -1.45, z: w5WalkZ, facing: "back", mode: "walk", phase: t * 1.15 },
-            { id: "w6", x: 1.75, z: -9.8, expr: "laugh", armPose: "laugh_bounce" },
-            { id: "w7", x: -1.65, z: -0.8, expr: "smile", armPose: "peek_lean", prop: { kind: "phone" } },
+            { id: "w5", x: -1.75, z: w5WalkZ, facing: "back", mode: "walk", phase: t * 1.15 },
+            { id: "w6", x: 1.85, z: -10.4, expr: "laugh", armPose: "laugh_bounce" },
+            { id: "w7", x: -1.95, z: -0.6, expr: "smile", armPose: "peek_lean", prop: { kind: "phone" } },
           ],
           t,
           lA,

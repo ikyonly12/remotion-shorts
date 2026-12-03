@@ -74,12 +74,12 @@ export const LOCATIONS: LocationBible[] = [
       { id: "cyber_floor", kind: "interior_floor", xMin: -8, xMax: 8, zMin: CUTAWAY_Z - 7, zMax: CUTAWAY_Z + 7, topY: 0 },
     ],
     heroProps: [
-      { id: "family_plan_router", role: "hero", kind: "prop", x: 0, z: CUTAWAY_Z, radius: 0.95, height: 2.2, explicitColor: "#1ed760" },
-      { id: "hours_bar_chart", role: "hero", kind: "prop", x: -1.65, z: CUTAWAY_Z - 3.75, radius: 0.65, height: 2.2, explicitColor: "#ff4f87" },
+      { id: "family_plan_router", role: "hero", kind: "prop", x: 0, z: CUTAWAY_Z, radius: 0.78, height: 2.0, explicitColor: "#1ed760" },
+      { id: "hours_bar_chart", role: "hero", kind: "prop", x: -1.35, z: CUTAWAY_Z - 3.25, radius: 0.45, height: 2.0, explicitColor: "#ff4f87" },
     ],
     ambientProps: [
-      { id: "node_warung", role: "ambient", kind: "prop", x: -2.6, z: CUTAWAY_Z - 1.4, radius: 0.35, height: 1.4, explicitColor: "#ff4f87" },
-      { id: "node_lilis", role: "ambient", kind: "prop", x: 2.6, z: CUTAWAY_Z - 1.4, radius: 0.35, height: 1.4, explicitColor: "#38bdf8" },
+      { id: "node_warung", role: "ambient", kind: "prop", x: -1.35, z: CUTAWAY_Z - 1.05, radius: 0.32, height: 1.1, explicitColor: "#ff4f87" },
+      { id: "node_lilis", role: "ambient", kind: "prop", x: 1.35, z: CUTAWAY_Z - 1.05, radius: 0.32, height: 1.1, explicitColor: "#38bdf8" },
     ],
     baseMaterialPalette: [
       { id: "cyber_indigo", albedoHex: "#0b1426", roughness: 0.92 },
@@ -282,7 +282,7 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
     ],
     cc0AssetsUsed: [
       "boombox",
-      "woodenchair_01",
+      "wooden_stool_01",
       "woodentable_01",
       "woodentable_02",
       "vintage_electric_kettle",
