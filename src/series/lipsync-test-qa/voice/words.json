@@ -1,0 +1,189 @@
+[
+  {
+    "word": "Tenang,",
+    "s": 0.0215,
+    "e": 0.4697,
+    "speaker": "pak_rt",
+    "mood": "dialogue"
+  },
+  {
+    "word": "sound",
+    "s": 0.5867,
+    "e": 0.7957,
+    "speaker": "pak_rt",
+    "mood": "dialogue"
+  },
+  {
+    "word": "saya",
+    "s": 0.8297,
+    "e": 1.1787,
+    "speaker": "pak_rt",
+    "mood": "dialogue"
+  },
+  {
+    "word": "paling",
+    "s": 1.2597,
+    "e": 1.5847,
+    "speaker": "pak_rt",
+    "mood": "dialogue"
+  },
+  {
+    "word": "kencang",
+    "s": 1.6197,
+    "e": 1.8977,
+    "speaker": "pak_rt",
+    "mood": "dialogue"
+  },
+  {
+    "word": "se-RT!",
+    "s": 1.9447,
+    "e": 2.5487,
+    "speaker": "pak_rt",
+    "mood": "dialogue"
+  },
+  {
+    "word": "Bass-nya",
+    "s": 2.7337,
+    "e": 3.0937,
+    "speaker": "pak_rt",
+    "mood": "dialogue"
+  },
+  {
+    "word": "dijamin",
+    "s": 3.1287,
+    "e": 3.4307,
+    "speaker": "pak_rt",
+    "mood": "dialogue"
+  },
+  {
+    "word": "nendang",
+    "s": 3.4537,
+    "e": 3.7557,
+    "speaker": "pak_rt",
+    "mood": "dialogue"
+  },
+  {
+    "word": "sampai",
+    "s": 3.8257,
+    "e": 4.1277,
+    "speaker": "pak_rt",
+    "mood": "dialogue"
+  },
+  {
+    "word": "ke",
+    "s": 4.1617,
+    "e": 4.2197,
+    "speaker": "pak_rt",
+    "mood": "dialogue"
+  },
+  {
+    "word": "ujung",
+    "s": 4.2547,
+    "e": 4.4877,
+    "speaker": "pak_rt",
+    "mood": "dialogue"
+  },
+  {
+    "word": "gang!",
+    "s": 4.5457,
+    "e": 4.9133,
+    "speaker": "pak_rt",
+    "mood": "dialogue"
+  },
+  {
+    "word": "Lho,",
+    "s": 5.0033,
+    "e": 5.1388,
+    "speaker": "warga_sebelah",
+    "mood": "shock",
+    "voice_fx": "outside_muffled"
+  },
+  {
+    "word": "kok",
+    "s": 5.1618,
+    "e": 5.2658,
+    "speaker": "warga_sebelah",
+    "mood": "shock",
+    "voice_fx": "outside_muffled"
+  },
+  {
+    "word": "dangdutnya",
+    "s": 5.3008,
+    "e": 5.6258,
+    "speaker": "warga_sebelah",
+    "mood": "shock",
+    "voice_fx": "outside_muffled"
+  },
+  {
+    "word": "kedengeran",
+    "s": 5.6608,
+    "e": 6.0208,
+    "speaker": "warga_sebelah",
+    "mood": "shock",
+    "voice_fx": "outside_muffled"
+  },
+  {
+    "word": "sampai",
+    "s": 6.0558,
+    "e": 6.2418,
+    "speaker": "warga_sebelah",
+    "mood": "shock",
+    "voice_fx": "outside_muffled"
+  },
+  {
+    "word": "sini?",
+    "s": 6.2648,
+    "e": 6.6248,
+    "speaker": "warga_sebelah",
+    "mood": "shock",
+    "voice_fx": "outside_muffled"
+  },
+  {
+    "word": "Ayo",
+    "s": 6.6598,
+    "e": 6.8688,
+    "speaker": "warga_sebelah",
+    "mood": "shock",
+    "voice_fx": "outside_muffled"
+  },
+  {
+    "word": "joget,",
+    "s": 6.9148,
+    "e": 7.2978,
+    "speaker": "warga_sebelah",
+    "mood": "shock",
+    "voice_fx": "outside_muffled"
+  },
+  {
+    "word": "gratis",
+    "s": 7.4718,
+    "e": 7.7858,
+    "speaker": "warga_sebelah",
+    "mood": "shock",
+    "voice_fx": "outside_muffled"
+  },
+  {
+    "word": "tidak",
+    "s": 7.8088,
+    "e": 8.0058,
+    "speaker": "warga_sebelah",
+    "mood": "shock",
+    "voice_fx": "outside_muffled"
+  },
+  {
+    "word": "usah",
+    "s": 8.0298,
+    "e": 8.1918,
+    "speaker": "warga_sebelah",
+    "mood": "shock",
+    "voice_fx": "outside_muffled"
+  },
+  {
+    "word": "kondangan!",
+    "s": 8.2268,
+    "e": 8.9287,
+    "speaker": "warga_sebelah",
+    "mood": "shock",
+    "voice_fx": "outside_muffled"
+  }
+]

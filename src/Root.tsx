@@ -10,6 +10,7 @@ import { KentonganSalahKodeRonda, KENTONGAN_RONDA_FRAMES } from "./series/kenton
 import { WrappedAkunPatunganRt05, WRAPPED_RT05_FRAMES } from "./series/wrapped-akun-patungan-rt05/WrappedAkunPatunganRt05";
 import { WrappedAudioTwinGang, WRAPPED_TWIN_FRAMES } from "./series/wrapped-audio-twin-gang/WrappedAudioTwinGang";
 import { DangdutTigaKampung, DANGDUT_TIGA_KAMPUNG_FRAMES } from "./series/dangdut-tiga-kampung/DangdutTigaKampung";
+import { LipsyncTestQa, LIPSYNC_TEST_QA_FRAMES } from "./series/lipsync-test-qa/LipsyncTestQa"; // TEMPORARY L036 verification — delete with the folder
 import { UjiEkspresi, UJI_EKSPRESI_FRAMES } from "./series/uji-ekspresi/UjiEkspresi"; // TEMPORARY L034 calibration — delete with the folder
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 // TEMPORARY L034 verification composition — remove after cloud-stills QA.
@@ -102,6 +103,14 @@ export const RemotionRoot: React.FC = () => {
 				id="DangdutTigaKampung"
 				component={DangdutTigaKampung}
 				durationInFrames={DANGDUT_TIGA_KAMPUNG_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="LipsyncTestQa"
+				component={LipsyncTestQa}
+				durationInFrames={LIPSYNC_TEST_QA_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}
