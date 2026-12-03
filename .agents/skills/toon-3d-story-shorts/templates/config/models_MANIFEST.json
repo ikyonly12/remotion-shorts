@@ -515,6 +515,30 @@
       "license": "CC0",
       "res": "1k",
       "bytes": 961720
+    },
+    "ClassicNightstand_01": {
+      "key": "classicnightstand_01",
+      "path": "models/polyhaven/ClassicNightstand_01/ClassicNightstand_01_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 444940
+    },
+    "brass_diya_lantern": {
+      "key": "brass_diya_lantern",
+      "path": "models/polyhaven/brass_diya_lantern/brass_diya_lantern_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 1969803
+    },
+    "industrial_caged_sconce": {
+      "key": "industrial_caged_sconce",
+      "path": "models/polyhaven/industrial_caged_sconce/industrial_caged_sconce_1k.gltf",
+      "source": "polyhaven",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 3125535
     }
   },
   "pbr": [

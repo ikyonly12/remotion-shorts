@@ -69,3 +69,7 @@ All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-rend
 
 ## [2026-12-03 11:28] Autonomous CC0 Asset Acquisition (`hajatan dangdut speaker kambing senja ma`)
 - Auto-downloaded & registered into library: PolyHaven Model `ClassicNightstand_01`, PolyHaven Model `brass_diya_lantern`, PolyHaven Model `industrial_caged_sconce`
+
+## [2026-12-03 14:27] Auto-Learn from Episode `dangdut-tiga-kampung`
+- Evaluated `dangdut-tiga-kampung`: Composite **89.2/100** (vs Champion `wrapped-akun-patungan-rt05` `95.0/100` -> BELOW CHAMPION)
+- Metrics: size=25.95MB (3.04Mbps), LRA=2.6, dark=1.8%, DoF=0.71, camFams=12, archDiv=0.72

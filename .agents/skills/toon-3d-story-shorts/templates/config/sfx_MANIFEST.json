@@ -57,6 +57,14 @@
       "creator": "stephan",
       "source_url": "https://commons.wikimedia.org/wiki/File:Door_handle_creaking.ogg",
       "added_at": "2026-12-03"
+    },
+    "goat_bleat": {
+      "file": "public/sfx/animal/goat_bleat.ogg",
+      "category": "animal",
+      "license": "Public-Domain",
+      "creator": "stephan",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Herd_of_goats_bleating.ogg",
+      "added_at": "2026-12-03"
     }
   }
 }
