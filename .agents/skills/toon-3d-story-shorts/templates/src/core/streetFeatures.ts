@@ -252,15 +252,15 @@ export interface RondaGuardPostOpts {
   woodCol?: string;
   roofCol?: string;
   accentCol?: string;
-  /** Signboard visual style (`plang_rt_rw` default for official Pos Ronda notice boards). */
-  signStyle?: SignStyle;
+  /** Signboard visual style (default `papan_kayu_cat` — handcrafted weathered teak wood; green-white boards deleted in v3.3!). */
+  signStyle?: SignStyle | (string & {});
   /** Mount the simple built-in static kentongan (default true; set false when attaching `createKentonganAcousticRig`). */
   withBuiltInKentongan?: boolean;
 }
 
 /**
- * Detailed PBR Indonesian Village Guard Post (`Pos Kamling / Pos Ronda`, v3.2 Zero-Floating Edition) with raised timber deck,
- * bamboo bench, optional hanging wooden kentongan slit-drum, weathered notice board & corded enamel hanging lantern.
+ * Detailed PBR Indonesian Village Guard Post (`Pos Kamling / Pos Ronda`, v3.3 Handcrafted Edition) with raised timber deck,
+ * bamboo bench, optional hanging wooden kentongan slit-drum, carved wooden signboard & corded enamel hanging lantern.
  */
 export function createRondaGuardPost(opts: RondaGuardPostOpts): {
   group: THREE.Group;
@@ -273,8 +273,8 @@ export function createRondaGuardPost(opts: RondaGuardPostOpts): {
     subtitle = "JAGA MALAM",
     woodCol = "#6d4c32",
     roofCol = "#a85f42",
-    accentCol = "#2e5446",
-    signStyle = "plang_rt_rw",
+    accentCol = "#5c3f28",
+    signStyle = "papan_kayu_cat",
     withBuiltInKentongan = true,
   } = opts;
 

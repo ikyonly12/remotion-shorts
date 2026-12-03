@@ -9,9 +9,9 @@ Enforces Zero-Local-Rendering policy:
 5. Optionally triggers 20-shard `render-sharded.yml` -> downloads stitched 1080p MP4 -> runs `scripts/short_qa.py`
 
 Usage:
-  python scripts/check_and_render.py --slug pov-dompet-gajian --comp PovDompetGajian --stage preflight
-  python scripts/check_and_render.py --slug pov-dompet-gajian --comp PovDompetGajian --stage stills --frames 60,420,900,1320,1680
-  python scripts/check_and_render.py --slug pov-dompet-gajian --comp PovDompetGajian --stage render --frame-end 1800
+  python scripts/check_and_render.py --slug ep01-sample --comp Ep01Sample --stage preflight
+  python scripts/check_and_render.py --slug ep01-sample --comp Ep01Sample --stage stills --frames 60,420,900,1320,1680
+  python scripts/check_and_render.py --slug ep01-sample --comp Ep01Sample --stage render --frame-end 1800
 """
 import argparse
 import json
@@ -35,9 +35,8 @@ def ffprobe_duration(path: str) -> float:
     return float(out)
 
 
-# Frozen historical benchmark episodes (pre-v3.1 / pre-v3.2) exempt from retroactive novelty locks
-LEGACY_FROZEN_EPISODES = {"kampung-bentar-doang", "kampung-nyiram-aspal-subuh", "bridge", "town", "lampu"}
-PRE_V32_FROZEN_EPISODES = LEGACY_FROZEN_EPISODES | {"warung-toa-ayam-subuh"}
+# Built-in core sample slugs (if any) — legacy user episodes should pass `--legacy` explicitly rather than hardcoding private slugs!
+LEGACY_BUILTINS = {"bridge", "town", "lampu"}
 
 # Script keyword -> expected contextual structure/prop tokens in world.ts or breakdown.ts
 CONTEXT_DOMAIN_RULES: dict[str, tuple[str, list[str]]] = {
@@ -51,10 +50,10 @@ CONTEXT_DOMAIN_RULES: dict[str, tuple[str, list[str]]] = {
 }
 
 
-def check_v3_anti_laziness_gates(slug: str, ep_dir: str, lines_json: str) -> None:
-    """Enforces all 5 v3.1 Anti-LLM-Laziness Hard Blockers on every new episode (raises RuntimeError -> exit 1)."""
-    if slug in LEGACY_FROZEN_EPISODES:
-        print(f"[ANTI-LAZINESS] Legacy frozen benchmark '{slug}' — skipping v3.1 new-episode novelty locks.", flush=True)
+def check_v3_anti_laziness_gates(slug: str, ep_dir: str, lines_json: str, legacy: bool = False) -> None:
+    """Enforces all v3.1 + v3.2 + v3.3 Anti-LLM-Laziness & Cinematic Realism Hard Blockers on every new episode."""
+    if legacy or slug in LEGACY_BUILTINS:
+        print(f"[ANTI-LAZINESS] Legacy episode mode ('{slug}') — skipping v3.3 new-episode novelty locks.", flush=True)
         return
 
     script_txt = open(os.path.join(ep_dir, "SCRIPT.md"), "r", encoding="utf-8", errors="ignore").read().lower()
@@ -118,11 +117,13 @@ def check_v3_anti_laziness_gates(slug: str, ep_dir: str, lines_json: str) -> Non
         ("high_leading", r"corridorPerspectiveShot"),
         ("low_hero", r"lowRevealShot|lowForegroundShot"),
         ("dutch", r"dutchActionShot|dutchReactionShot"),
-        ("foreground_frame", r"foregroundFrameShot"),
+        ("foreground_frame", r"foregroundFrameShot|parallaxRevealShot"),
         ("ots", r"overShoulderShot"),
         ("macro", r"macroInsertShot"),
         ("crane", r"craneSweepShot"),
-        ("whip_pan", r"whipPanMix"),
+        ("whip_pan", r"whipPanMix|crashZoomShot"),
+        ("orbit_arc", r"orbitArcShot"),
+        ("follow_track", r"followTrackShot"),
         ("speaker_mcu", r"speakerCloseShot|twoShotDialogue"),
         ("cutaway", r"cutawayBrollShot"),
     ]
@@ -141,60 +142,69 @@ def check_v3_anti_laziness_gates(slug: str, ep_dir: str, lines_json: str) -> Non
     if len(acting_poses) < 3:
         errors.append(f"[V3_CRAFT_HARD_GATE:ACTING_VARIETY] Only {len(acting_poses)} expressive ArmPose states used in world.ts ({sorted(acting_poses)}); need >= 3!")
 
-    # 6. v3.2 Systemic Prevention Hard Gates (enforced on ALL new episodes post-Ep #3!)
-    if slug not in PRE_V32_FROZEN_EPISODES:
-        # 6a. [V3.2_SIGNAGE_ANTI_CLONE]: Block cloned green-white signBoardTex without explicit SignStyle
-        if "signBoardTex(" in world_src and "style:" not in world_src:
+    # 6. v3.2 + v3.3 Systemic Prevention Hard Gates (enforced on ALL new episodes!)
+    # 6a. [V3.2_SIGNAGE_ANTI_CLONE] & [V3.3_NO_GREEN_WHITE_SIGN]: Ban legacy green-white boards permanently!
+    if "signBoardTex(" in world_src and "style:" not in world_src:
+        errors.append(
+            "[V3.2_SIGNAGE_ANTI_CLONE] world.ts calls signBoardTex() without explicit `style:` (spanduk_warung / papan_kayu_cat / papan_kapur / seng_jadul / neon_box / poster_kertas / plat_nomor_rumah) — identical boards are forbidden!"
+        )
+    if re.search(r'["\'](plang_rt_rw|classic_enamel)["\']', world_src + "\n" + bd_txt):
+        errors.append(
+            "[V3.3_NO_GREEN_WHITE_SIGN] Legacy green-white sign style ('plang_rt_rw' / 'classic_enamel') is permanently banned in v3.3 — use papan_kayu_cat, spanduk_warung, poster_kertas, plat_nomor_rumah, papan_kapur, seng_jadul, or neon_box!"
+        )
+    if "worldContext:" in bd_txt and "signStylesUsed:" not in bd_txt:
+        errors.append(
+            "[V3.2_SIGNAGE_ANTI_CLONE] breakdown.ts worldContext missing `signStylesUsed: [...]` — declare non-cloned signage styles explicitly!"
+        )
+
+    # 6b. [V3.2_ROAD_ZONING]: Any street world MUST use roadside zoning (`roadZoningApplied: true` + `hazardCorridors`)
+    if "createVillageStreet(" in world_src:
+        if "roadZoningApplied: true" not in bd_txt or "hazardCorridors:" not in bd_txt:
             errors.append(
-                "[V3.2_SIGNAGE_ANTI_CLONE] world.ts calls signBoardTex() without explicit `style:` (spanduk_warung / papan_kayu_cat / papan_kapur / seng_jadul / neon_box / poster_kertas) — identical green-white boards are forbidden!"
+                "[V3.2_ROAD_ZONING] world.ts uses createVillageStreet() but breakdown.ts lacks `roadZoningApplied: true` + `hazardCorridors` — buildings MUST sit on roadside lots (use `reserveHeroLot`), NEVER mid-road!"
             )
-        if "worldContext:" in bd_txt and "signStylesUsed:" not in bd_txt:
+
+    # 6c. [V3.2_PROP_CULTURAL_FIT]: Block Western cafe / crosswalk decals inside rural kampung archetypes
+    arch_m2 = re.search(r'villageArchetype\s*:\s*["\']([^"\']+)["\']', bd_txt)
+    arch_val = arch_m2.group(1) if arch_m2 else ""
+    if arch_val in ("kampung_jawa_tradisional", "desa_lereng_gunung", "kampung_pesisir_panggung"):
+        for bad_k, reason in (
+            ("coffeecart_01", "European espresso cart clashes with rural Indonesian kampung"),
+            ("roadlines022a", "Yellow highway crosswalk strips clash with rural kampung alley"),
+            ("gothic_coffee_table", "Gothic table clashes with rural Indonesian interior"),
+        ):
+            if bad_k in world_src:
+                errors.append(f"[V3.2_PROP_CULTURAL_FIT] '{bad_k}' used in '{arch_val}' ({reason}) — swap for authentic local prop!")
+
+    # 6d. [V3.2_ROOM_NO_DOUBLE_FURNITURE]: Never stack CC0 sofa/table/TV on top of default living_room createPBRRoomKit!
+    if "createPBRRoomKit(" in world_src and any(k in world_src for k in ("sofa_01", "coffeetable_01", "television_01")):
+        if 'roomType: "empty_shell"' not in world_src and 'roomType: "bedroom"' not in world_src and "createPBRRoomShell(" not in world_src:
             errors.append(
-                "[V3.2_SIGNAGE_ANTI_CLONE] breakdown.ts worldContext missing `signStylesUsed: [...]` — declare non-cloned signage styles explicitly!"
+                "[V3.2_ROOM_NO_DOUBLE_FURNITURE] world.ts adds CC0 sofa/table/TV on default living_room createPBRRoomKit() — use `createPBRRoomShell({ roomType: \"empty_shell\" })` or `roomType: \"bedroom\"`!"
             )
 
-        # 6b. [V3.2_ROAD_ZONING]: Any street world MUST use roadside zoning (`roadZoningApplied: true` + `hazardCorridors`)
-        if "createVillageStreet(" in world_src:
-            if "roadZoningApplied: true" not in bd_txt or "hazardCorridors:" not in bd_txt:
-                errors.append(
-                    "[V3.2_ROAD_ZONING] world.ts uses createVillageStreet() but breakdown.ts lacks `roadZoningApplied: true` + `hazardCorridors` — buildings MUST sit on roadside lots (use `reserveHeroLot`), NEVER mid-road!"
-                )
+    # 6e. [V3.2_ORGANIC_SFX_REALISM]: Commercial-safe CC0 SFX & nuanced real_world vs comedic_gag audit
+    plan_json_path = os.path.join(ep_dir, "audio", "audio_plan.json")
+    if os.path.exists(plan_json_path):
+        sfx_res = subprocess.run(
+            [sys.executable, "scripts/fetch_cc0_sfx.py", "--check-plan", plan_json_path, "--strict"],
+            capture_output=True, text=True,
+        )
+        if sfx_res.returncode != 0:
+            errors.append("[V3.2_ORGANIC_SFX_REALISM] " + (sfx_res.stdout.strip() or sfx_res.stderr.strip()))
 
-        # 6c. [V3.2_PROP_CULTURAL_FIT]: Block Western cafe / crosswalk decals inside rural kampung archetypes
-        arch_m2 = re.search(r'villageArchetype\s*:\s*["\']([^"\']+)["\']', bd_txt)
-        arch_val = arch_m2.group(1) if arch_m2 else ""
-        if arch_val in ("kampung_jawa_tradisional", "desa_lereng_gunung", "kampung_pesisir_panggung"):
-            for bad_k, reason in (
-                ("coffeecart_01", "European espresso cart clashes with rural Indonesian kampung"),
-                ("roadlines022a", "Yellow highway crosswalk strips clash with rural kampung alley"),
-                ("gothic_coffee_table", "Gothic table clashes with rural Indonesian interior"),
-            ):
-                if bad_k in world_src:
-                    errors.append(f"[V3.2_PROP_CULTURAL_FIT] '{bad_k}' used in '{arch_val}' ({reason}) — swap for authentic local prop!")
-
-        # 6d. [V3.2_ROOM_NO_DOUBLE_FURNITURE]: Never stack CC0 sofa/table/TV on top of default living_room createPBRRoomKit!
-        if "createPBRRoomKit(" in world_src and any(k in world_src for k in ("sofa_01", "coffeetable_01", "television_01")):
-            if 'roomType: "empty_shell"' not in world_src and 'roomType: "bedroom"' not in world_src and "createPBRRoomShell(" not in world_src:
-                errors.append(
-                    "[V3.2_ROOM_NO_DOUBLE_FURNITURE] world.ts adds CC0 sofa/table/TV on default living_room createPBRRoomKit() — use `createPBRRoomShell({ roomType: \"empty_shell\" })` or `roomType: \"bedroom\"`!"
-                )
-
-        # 6e. [V3.2_ORGANIC_SFX_REALISM]: Commercial-safe CC0 SFX & nuanced real_world vs comedic_gag audit
-        plan_json_path = os.path.join(ep_dir, "audio", "audio_plan.json")
-        if os.path.exists(plan_json_path):
-            sfx_res = subprocess.run(
-                [sys.executable, "scripts/fetch_cc0_sfx.py", "--check-plan", plan_json_path, "--strict"],
-                capture_output=True, text=True,
-            )
-            if sfx_res.returncode != 0:
-                errors.append("[V3.2_ORGANIC_SFX_REALISM] " + (sfx_res.stdout.strip() or sfx_res.stderr.strip()))
+    # 6f. [V3.3_HANDHELD_2D_ONLY]: ALL character-held / interactive props MUST be 2D-welded (`HeldProp` in toon.ts), ZERO 3D floating socket props!
+    if "attachPropToActorSocket(" in world_src:
+        errors.append(
+            "[V3.3_HANDHELD_2D_ONLY] world.ts uses deprecated 3D `attachPropToActorSocket()` — ALL character-held props (bucket, megaphone, lantern, mallet, broom, bag, tray, spatula, rod) MUST be drawn in 2D via `HeldProp` in `toon.ts` (`bodyFront`/`bodySide`/`bodyBack`) so they stay 100% hand-welded with zero floating!"
+        )
 
     if errors:
-        raise RuntimeError("V3.2 ANTI-LAZINESS & REALITY PREFLIGHT BLOCKED:\n  - " + "\n  - ".join(errors))
-    print(f"[ANTI-LAZINESS PASS] v3.2 Ledger, Road Zoning, Signage Anti-Clone, Cultural Fit, Room Shell, Organic/Comedic SFX, Voice Casting, {len(used_fams)} camera families & {len(acting_poses)} acting poses OK!", flush=True)
+        raise RuntimeError("V3.3 ANTI-LAZINESS & REALITY PREFLIGHT BLOCKED:\n  - " + "\n  - ".join(errors))
+    print(f"[ANTI-LAZINESS PASS] v3.3 Ledger, 2D-Welded Props, Zero Green-White Signs, Road Zoning, Cultural Fit, Room Shell, Organic/Comedic SFX, Voice Casting, {len(used_fams)} camera families & {len(acting_poses)} acting poses OK!", flush=True)
 
 
-def check_preflight(slug: str, comp: str, rebuild_audio: bool = False) -> tuple[float, int]:
+def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: bool = False) -> tuple[float, int]:
     ep_dir = os.path.join("src", "series", slug)
     lines_json = os.path.join(ep_dir, "voice", "lines.json")
     voice_wav = os.path.join(ep_dir, "voice", "voice.wav")
@@ -274,10 +284,10 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False) -> tuple[
         run(["node", "scripts/qa_breakdown.mjs", breakdown_ts])
     else:
         run(["node", "scripts/qa_breakdown.mjs"])
-    check_v3_anti_laziness_gates(slug, ep_dir, lines_json)
+    check_v3_anti_laziness_gates(slug, ep_dir, lines_json, legacy=legacy)
     run(["npx", "tsc", "--noEmit"])
     run(["npx", "eslint", "src/core", ep_dir, "src/Root.tsx"])
-    print("[PREFLIGHT PASS] TypeScript, ESLint, Prop Contract, StoryBreakdown, Anti-Laziness v3.1, Subtitle CSS, Camera Diversity, TTS, & -14 LUFS verified!", flush=True)
+    print("[PREFLIGHT PASS] TypeScript, ESLint, Prop Contract, StoryBreakdown, Anti-Laziness v3.3, Subtitle CSS, Camera Diversity, TTS, & -14 LUFS verified!", flush=True)
     return dur, int(round(dur * 30))
 
 
@@ -317,9 +327,10 @@ def main():
     ap.add_argument("--frames", default="30,360,780,1200,1620")
     ap.add_argument("--frame-end", type=int, default=0)
     ap.add_argument("--rebuild-audio", action="store_true")
+    ap.add_argument("--legacy", action="store_true", help="Exempt frozen historical pre-v3.3 episode from new-episode novelty locks")
     args = ap.parse_args()
 
-    dur, total_frames = check_preflight(args.slug, args.comp, rebuild_audio=args.rebuild_audio)
+    dur, total_frames = check_preflight(args.slug, args.comp, rebuild_audio=args.rebuild_audio, legacy=args.legacy)
     frame_end = args.frame_end if args.frame_end > 0 else total_frames - 1
 
     if args.stage in ("stills", "all"):

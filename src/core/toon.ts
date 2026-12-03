@@ -16,7 +16,7 @@ const SH_FELT: C3 = [0.62, 0.62, 0.7];
 
 export type P2 = [number, number];
 export type Build = "adult" | "stout" | "kid";
-export type HatKind = "none" | "hair" | "cap" | "peci" | "tophat" | "bonnet" | "helmet" | "headband";
+export type HatKind = "none" | "hair" | "cap" | "peci" | "tophat" | "bonnet" | "helmet" | "headband" | "hijab" | "caping";
 export type HairStyle = "short" | "wavy" | "bob" | "bun" | "sidepart" | "bald";
 export type GlassesKind = "none" | "round" | "sunglasses" | "rect";
 
@@ -35,6 +35,7 @@ export type Outfit = {
   stubble?: boolean;
   apron?: string;
   collar?: string;
+  scarf?: string;
   dress?: string;
   belt?: string | null;
   buttons?: string;
@@ -51,13 +52,20 @@ export type HeldProp =
   | { kind: "scoop"; col?: string; angle?: number }
   | { kind: "net"; angle?: number; fishCount?: number }
   | { kind: "umbrella"; col?: string }
-  | { kind: "lantern"; col?: string }
+  | { kind: "lantern"; col?: string; lit?: boolean }
   | { kind: "basket"; col?: string }
   | { kind: "book"; col?: string }
   | { kind: "skewer" }
-  | { kind: "bucket"; col?: string; tilt?: number; pouring?: boolean }
+  | { kind: "bucket"; col?: string; tilt?: number; pouring?: boolean; wood?: boolean; water?: boolean }
   | { kind: "hose"; col?: string; spraying?: boolean }
   | { kind: "flashlight"; on?: boolean; angle?: number }
+  | { kind: "megaphone"; col?: string; active?: boolean; angle?: number }
+  | { kind: "mallet"; col?: string; swing?: number }
+  | { kind: "broom"; col?: string; angle?: number }
+  | { kind: "spatula"; angle?: number }
+  | { kind: "plastic_bag"; col?: string; contents?: "fish" | "groceries" }
+  | { kind: "tray"; col?: string }
+  | { kind: "fishing_rod"; angle?: number }
   | { kind: "custom"; draw: (p: Pen, hx: number, hy: number, u: number) => void };
 
 /** Canonical relative 2D prop proportions anchored to character head width (`100 * u`). */
@@ -247,7 +255,7 @@ export const thickAngle = (light: number) => Math.atan2(-Math.sin(light) + 0.8, 
 const DEF_LIGHT = rad(-120);
 
 export type Expr = "neutral" | "stern" | "grin" | "laugh" | "whistle" | "nervous" | "shock" | "relief" | "relief_open" | "dazed"
-  | "pained" | "smile" | "smile_closed" | "lick" | "smug";
+  | "pained" | "smile" | "smile_closed" | "lick" | "smug" | "tongue_focus" | "jaw_drop" | "eye_roll";
 type EyeK = "dot" | "small" | "lid" | "slit" | "happy" | "dash" | "squeeze" | "shock" | "shockHalf" | "spiral";
 export type MouthK = "dash" | "frown" | "smirk" | "smile" | "smileWide" | "grin" | "laugh" | "o" | "O" | "wave" | "teeth" | "lick";
 
@@ -311,6 +319,9 @@ const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: Mou
   smile_closed: { eye: ["happy", "happy"], brow: [0, -1], mouth: "smile" },
   lick: { eye: ["dot", "dot"], brow: [0, -1], mouth: "lick" },
   smug: { eye: ["lid", "slit"], brow: [2, -3], mouth: "smirk" },
+  tongue_focus: { eye: ["lid", "lid"], brow: [2, -1], mouth: "lick" },
+  jaw_drop: { eye: ["shock", "shock"], brow: [-8, -7], mouth: "O" },
+  eye_roll: { eye: ["slit", "slit"], brow: [-4, -3], mouth: "dash" },
 };
 
 const halfLid = (k: EyeK): EyeK => (k === "dot" || k === "small" ? "lid" : k === "lid" ? "slit" : k === "shock" ? "shockHalf" : k);
@@ -438,7 +449,13 @@ const hatBehind = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: nu
     p.shadedFill(bb, "#e9cf8f", mul("#e9cf8f", SH_CLOTH), light, H.a * 1.17);
     p.inkRing(bb, ow * 0.85, thick);
   }
-  if (o.hairStyle === "bun") {
+  if (o.hat === "hijab") {
+    const hCol = o.hatCol ?? "#4b7b6b";
+    const hb = blobPts(cx - (side ? 8 : 0) * (H.a / 50), hc + 0.14 * H.b, { ...H, a: H.a * 1.18, b: H.b * 1.32, asym: 0, egg: 0.22, seed: H.seed + 5 });
+    p.shadedFill(hb, hCol, mul(hCol, SH_CLOTH), light, H.a * 1.18);
+    p.inkRing(hb, ow * 0.9, thick);
+  }
+  if (o.hairStyle === "bun" && o.hat !== "hijab") {
     p.ell(cx - (side ? 42 : 0) * (H.a / 100), hc - H.b * 1.02, H.a * 0.28, H.a * 0.24, o.hair ?? "#2e2422", ow * 0.85);
   }
 };
@@ -521,6 +538,21 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     const [bx, by] = R([[cx + (side ? 6 * u : 0), crown + 0.16 * HH]])[0];
     p.arc(bx, by, 0.5 * W, 0.2 * HH, 200, 340, 7 * u, "#d6b46a");
     p.arc(bx, by, 0.5 * W + 3.5 * u, 0.2 * HH + 3.5 * u, 200, 340, 1.2 * u);
+  } else if (o.hat === "hijab") {
+    const hCol = o.hatCol ?? "#4b7b6b";
+    // Neat folded forehead band framing the face cleanly
+    p.arc(cx, hc - 0.04 * HH, 0.54 * W, 0.52 * HH, 195, 345, 11 * u, hCol);
+    p.arc(cx, hc - 0.04 * HH, 0.54 * W + 4.5 * u, 0.52 * HH + 4.5 * u, 195, 345, ow * 0.6);
+  } else if (o.hat === "caping") {
+    // Authentic Indonesian conical woven bamboo farmer hat (`caping`)
+    const capCol = o.hatCol ?? "#c9a66b";
+    const yb = crown + 0.24 * HH;
+    const cone = R([[cx - 0.88 * W, yb + 4 * u], [cx, crown - 0.34 * HH], [cx + 0.88 * W, yb + 4 * u]]);
+    p.shadedFill(cone, capCol, mul(capCol, SH_FELT), light, 0.88 * W, 0.38);
+    p.poly(cone, null, ow);
+    for (const f of [0.35, 0.65]) {
+      p.stroke(R([[cx - 0.84 * W * f, yb - (1 - f) * 0.56 * HH], [cx + 0.84 * W * f, yb - (1 - f) * 0.56 * HH]]), 1.5 * u, shade(capCol, 0.72));
+    }
   }
 };
 
@@ -549,15 +581,18 @@ export type FrontOpts = {
   phase?: number;
   expr?: Expr;
   mouthOverride?: MouthK;
-  mode?: "walk" | "stand" | "sit" | "crouch" | "fall" | "kneel" | "ride_bike" | "ride_moto" | "sleep_lying" | "sleep_desk";
+  mode?: "walk" | "run" | "stand" | "sit" | "crouch" | "fall" | "kneel" | "ride_bike" | "ride_moto" | "sleep_lying" | "sleep_desk";
   look?: number;
   blink?: boolean | number;
   lift?: number;
+  /** 2D prop welded directly to the character's hand/wrist pixel coordinates (v3.3 — zero floating 3D props!). */
   prop?: HeldProp;
-  /** Which front hand holds `prop` (v3.2 fix — prevents duplicating single-hand mugs into both hands!). */
+  /** Which front hand holds `prop` (prevents duplicating single-hand props into both hands). */
   propHand?: "right" | "left" | "both";
   /** Draw floating comic "Zzz" sleep cue when sleeping (`sleep_lying` / `sleep_desk`). */
   zzz?: boolean;
+  /** Organic squash & stretch impulse (`-0.2` squat .. `+0.2` stretched bounce on shock/jump/laugh). */
+  squash?: number;
   tilt?: number;
   headTilt?: number;
   wave?: number;
@@ -573,21 +608,26 @@ export type FrontOpts = {
 };
 
 /**
- * Mid-sentence acting beat helper (v3.2): transitions a speaking character cleanly across poses
- * every `<= 2.0s` so actors never stay frozen in a single gesture (e.g. 4s hands-up shock).
+ * Mid-sentence acting beat helper (v3.3): transitions a speaking character cleanly across poses
+ * every `<= 2.0s` AND returns smooth ease-out `blend` (0..1) + subtle `headBump` impulse so poses
+ * feel organically cushioned instead of snapping abruptly in 1 frame!
  */
 export const poseAtBeat = (
   t: number,
   shotStartSec: number,
   steps: Array<{ afterSec: number; pose: ArmPose; expr?: Expr }>,
   fallback: ArmPose = "idle",
-): { pose: ArmPose; expr?: Expr } => {
+): { pose: ArmPose; expr?: Expr; blend: number; squash: number } => {
   const dt = Math.max(0, t - shotStartSec);
-  let cur: { pose: ArmPose; expr?: Expr } = { pose: fallback };
+  let cur: { afterSec: number; pose: ArmPose; expr?: Expr } = { afterSec: 0, pose: fallback };
   for (const s of steps) {
-    if (dt >= s.afterSec) cur = { pose: s.pose, expr: s.expr };
+    if (dt >= s.afterSec) cur = s;
   }
-  return cur;
+  const since = Math.max(0, dt - cur.afterSec);
+  const blend = clamp(since / 0.24, 0, 1);
+  // Brief elastic settle pulse right when entering a new acting gesture (zero stiffness!)
+  const squash = since < 0.28 ? Math.sin((since / 0.28) * Math.PI) * 0.055 : 0;
+  return { pose: cur.pose, expr: cur.expr, blend, squash };
 };
 
 const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
@@ -634,10 +674,20 @@ const drawHeldProp = (p: Pen, prop: HeldProp, hx: number, hy: number, u: number)
     p.dot(hx + 28 * u, hy - 28 * u, 7.5 * u, "#c97a46");
     p.dot(hx + 34 * u, hy - 34 * u, 5.5 * u, "#d49a52");
   } else if (prop.kind === "lantern") {
-    const col = prop.col ?? "#f2bd62";
-    p.band([[hx, hy + 4 * u], [hx + 6 * u, hy + 18 * u]], "#3c393e", 2.8 * u, 1.0 * u, "round");
-    p.poly(rrect(hx - 6 * u, hy + 18 * u, hx + 18 * u, hy + 46 * u, 4 * u), col, 2.2 * u);
-    p.ell(hx + 6 * u, hy + 32 * u, 6 * u, 8 * u, "#fff2c2", 0);
+    const col = prop.col ?? "#785130";
+    const lit = prop.lit !== false;
+    // Authentic carved Indonesian wooden lantern hanging naturally from fist `(hx, hy)`
+    p.arc(hx + 2 * u, hy + 8 * u, 11 * u, 10 * u, 180, 360, 2.6 * u);
+    p.poly(rrect(hx - 12 * u, hy + 14 * u, hx + 16 * u, hy + 20 * u, 2 * u), shade(col, 0.8), 2.0 * u);
+    p.poly(rrect(hx - 10 * u, hy + 20 * u, hx + 14 * u, hy + 48 * u, 2 * u), lit ? "#ffdf96" : "#b8b0a0", 2.2 * u);
+    // Wooden vertical frame mullions
+    p.stroke([[hx - 10 * u, hy + 20 * u], [hx - 10 * u, hy + 48 * u]], 3.2 * u, col);
+    p.stroke([[hx + 14 * u, hy + 20 * u], [hx + 14 * u, hy + 48 * u]], 3.2 * u, col);
+    p.poly(rrect(hx - 13 * u, hy + 46 * u, hx + 17 * u, hy + 52 * u, 2 * u), shade(col, 0.8), 2.0 * u);
+    if (lit) {
+      p.ell(hx + 2 * u, hy + 34 * u, 6.5 * u, 9.5 * u, "#fff7d6", 0);
+      p.ell(hx + 2 * u, hy + 34 * u, 20 * u, 20 * u, "rgba(255,214,122,0.22)", 0);
+    }
   } else if (prop.kind === "basket") {
     const col = prop.col ?? "#9e7646";
     p.poly([[hx - 18 * u, hy], [hx + 22 * u, hy], [hx + 16 * u, hy + 26 * u], [hx - 12 * u, hy + 26 * u]], col, 2.2 * u);
@@ -662,31 +712,95 @@ const drawHeldProp = (p: Pen, prop: HeldProp, hx: number, hy: number, u: number)
     const [nx, ny] = Rh([[hx + 56 * u, hy - 18 * u]])[0];
     p.ell(nx, ny, 24 * u, 11 * u, "rgba(210,232,244,0.35)", 2.5 * u, 0, 360, prop.angle ?? 15);
   } else if (prop.kind === "bucket") {
-    const col = prop.col ?? "#2e6b8a";
-    const ang = rad(prop.tilt ?? 18);
+    const col = prop.col ?? (prop.wood ? "#7d5330" : "#2e6b8a");
+    const ang = rad(prop.tilt ?? 8);
     const Rb = (pts: P2[]) => rotPts(pts, ang, hx, hy);
-    p.arc(hx + 4 * u, hy + 4 * u, 15 * u, 12 * u, 195, 345, 2.4 * u);
+    // Wire handle looped cleanly directly through fist `(hx, hy)`!
+    p.arc(hx + 2 * u, hy + 12 * u, 16 * u, 14 * u, 185, 355, 2.6 * u);
     p.poly(
       Rb([
-        [hx - 14 * u, hy + 6 * u],
-        [hx + 22 * u, hy + 6 * u],
-        [hx + 17 * u, hy + 38 * u],
-        [hx - 9 * u, hy + 38 * u],
+        [hx - 16 * u, hy + 14 * u],
+        [hx + 20 * u, hy + 14 * u],
+        [hx + 15 * u, hy + 48 * u],
+        [hx - 11 * u, hy + 48 * u],
       ]),
       col,
       2.4 * u,
     );
-    p.band(Rb([[hx - 15 * u, hy + 6 * u], [hx + 23 * u, hy + 6 * u]]), "#d4d8dc", 4 * u, 1.4 * u);
+    if (prop.wood) {
+      // Wooden stave seams + dual forged iron hoops!
+      for (const sx of [-5, 2, 9]) {
+        p.stroke(Rb([[hx + sx * u, hy + 15 * u], [hx + (sx * 0.85) * u, hy + 47 * u]]), 1.5 * u, shade(col, 0.65));
+      }
+      p.band(Rb([[hx - 16 * u, hy + 21 * u], [hx + 19 * u, hy + 21 * u]]), "#3c3e42", 3.4 * u, 1.2 * u);
+      p.band(Rb([[hx - 13 * u, hy + 40 * u], [hx + 16 * u, hy + 40 * u]]), "#3c3e42", 3.4 * u, 1.2 * u);
+    } else {
+      p.band(Rb([[hx - 17 * u, hy + 14 * u], [hx + 21 * u, hy + 14 * u]]), "#d4d8dc", 4 * u, 1.4 * u);
+    }
+    if (prop.water) {
+      p.ell(hx + 2 * u, hy + 15 * u, 15 * u, 3.6 * u, "#66b8e0", 1.2 * u);
+    }
     if (prop.pouring) {
       const sp = Rb([
-        [hx + 20 * u, hy + 10 * u],
-        [hx + 44 * u, hy + 18 * u],
-        [hx + 58 * u, hy + 48 * u],
-        [hx + 42 * u, hy + 52 * u],
-        [hx + 30 * u, hy + 26 * u],
+        [hx + 18 * u, hy + 16 * u],
+        [hx + 44 * u, hy + 24 * u],
+        [hx + 58 * u, hy + 54 * u],
+        [hx + 42 * u, hy + 58 * u],
+        [hx + 28 * u, hy + 32 * u],
       ]);
       p.poly(sp, "rgba(154,218,248,0.85)", 1.6 * u);
     }
+  } else if (prop.kind === "megaphone") {
+    const col = prop.col ?? "#e3dfd2";
+    const ang = rad(prop.angle ?? -12);
+    const Rm = (pts: P2[]) => rotPts(pts, ang, hx, hy);
+    // Pistol grip welded to hand + speaker rear cap + flared megaphone cone + optional subtle sound arcs!
+    p.band(Rm([[hx, hy + 12 * u], [hx + 4 * u, hy - 4 * u]]), "#32363d", 5.5 * u, 1.6 * u, "round");
+    p.poly(Rm([[hx - 12 * u, hy - 14 * u], [hx + 10 * u, hy - 14 * u], [hx + 10 * u, hy + 2 * u], [hx - 12 * u, hy + 2 * u]]), "#c94336", 2.2 * u);
+    p.poly(Rm([[hx + 8 * u, hy - 15 * u], [hx + 42 * u, hy - 28 * u], [hx + 42 * u, hy + 16 * u], [hx + 8 * u, hy + 3 * u]]), col, 2.4 * u);
+    p.ell(Rm([[hx + 42 * u, hy - 6 * u]])[0][0], Rm([[hx + 42 * u, hy - 6 * u]])[0][1], 5 * u, 21 * u, "#2e3138", 2.0 * u, 0, 360, prop.angle ?? -12);
+    if (prop.active) {
+      for (const r of [14, 24]) {
+        p.arc(hx + 48 * u, hy - 10 * u, r * u, r * 1.15 * u, -45, 45, 2.8 * u, "#ffd970");
+      }
+    }
+  } else if (prop.kind === "mallet") {
+    const ang = rad(prop.swing ?? -28);
+    const Rm = (pts: P2[]) => rotPts(pts, ang, hx, hy);
+    p.band(Rm([[hx - 4 * u, hy + 10 * u], [hx + 2 * u, hy - 34 * u]]), "#6e4928", 4.6 * u, 1.4 * u, "round");
+    p.poly(Rm(rrect(hx - 8 * u, hy - 46 * u, hx + 14 * u, hy - 32 * u, 3 * u)), prop.col ?? "#9e7342", 2.2 * u);
+  } else if (prop.kind === "broom") {
+    const ang = rad(prop.angle ?? 16);
+    const Rb = (pts: P2[]) => rotPts(pts, ang, hx, hy);
+    p.band(Rb([[hx, hy - 44 * u], [hx, hy + 56 * u]]), "#8a623c", 4.0 * u, 1.3 * u, "round");
+    p.poly(Rb([[hx - 10 * u, hy + 54 * u], [hx + 10 * u, hy + 54 * u], [hx + 20 * u, hy + 88 * u], [hx - 20 * u, hy + 88 * u]]), prop.col ?? "#b89658", 2.2 * u);
+  } else if (prop.kind === "spatula") {
+    const ang = rad(prop.angle ?? -22);
+    const Rs = (pts: P2[]) => rotPts(pts, ang, hx, hy);
+    p.band(Rs([[hx - 4 * u, hy + 8 * u], [hx + 34 * u, hy - 22 * u]]), "#8a929a", 3.2 * u, 1.1 * u, "round");
+    p.poly(Rs([[hx + 30 * u, hy - 26 * u], [hx + 48 * u, hy - 34 * u], [hx + 52 * u, hy - 20 * u], [hx + 34 * u, hy - 14 * u]]), "#b8c0c8", 2.0 * u);
+  } else if (prop.kind === "plastic_bag") {
+    const col = prop.col ?? "rgba(225,240,250,0.72)";
+    p.arc(hx, hy + 10 * u, 10 * u, 10 * u, 180, 360, 2.2 * u);
+    p.poly([[hx - 14 * u, hy + 12 * u], [hx + 14 * u, hy + 12 * u], [hx + 20 * u, hy + 44 * u], [hx - 20 * u, hy + 44 * u]], col, 2.2 * u);
+    if (prop.contents === "fish") {
+      p.ell(hx - 4 * u, hy + 34 * u, 6 * u, 3.5 * u, "#f29a38", 1.2 * u);
+      p.ell(hx + 7 * u, hy + 31 * u, 5 * u, 3 * u, "#3ea8e8", 1.2 * u);
+    } else {
+      p.ell(hx - 4 * u, hy + 34 * u, 7 * u, 5 * u, "#5e8f48", 1.2 * u);
+      p.ell(hx + 6 * u, hy + 33 * u, 6 * u, 4.5 * u, "#d46a3a", 1.2 * u);
+    }
+  } else if (prop.kind === "tray") {
+    const col = prop.col ?? "#825c39";
+    p.poly([[hx - 26 * u, hy - 2 * u], [hx + 30 * u, hy - 2 * u], [hx + 24 * u, hy + 6 * u], [hx - 20 * u, hy + 6 * u]], col, 2.2 * u);
+    p.poly(rrect(hx - 12 * u, hy - 18 * u, hx + 2 * u, hy - 2 * u, 2 * u), "#d8cfc0", 1.8 * u);
+    p.poly(rrect(hx + 8 * u, hy - 15 * u, hx + 20 * u, hy - 2 * u, 2 * u), "#c28642", 1.8 * u);
+  } else if (prop.kind === "fishing_rod") {
+    const ang = rad(prop.angle ?? -28);
+    const Rr = (pts: P2[]) => rotPts(pts, ang, hx, hy);
+    const tip = Rr([[hx + 95 * u, hy - 55 * u]])[0];
+    p.band(Rr([[hx - 8 * u, hy + 8 * u], [hx + 95 * u, hy - 55 * u]]), "#9c7c44", 3.4 * u, 1.2 * u, "round");
+    p.stroke([tip, [tip[0], tip[1] + 95 * u]], 1.4 * u, "rgba(235,242,248,0.8)");
   } else if (prop.kind === "hose") {
     const col = prop.col ?? "#3d8553";
     p.band([[hx - 22 * u, hy + 26 * u], [hx - 4 * u, hy + 10 * u], [hx + 22 * u, hy - 2 * u]], col, 5.5 * u, 1.8 * u, "round");
@@ -740,12 +854,19 @@ export const idleBreath = (t: number, seed = 1) => {
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
   const {
     phase = 0, expr = "neutral", mouthOverride, mode = "stand", look = 0, blink = false, lift = 55, prop = null,
-    propHand = "right", zzz = false,
+    propHand = "right", zzz = false, squash = 0,
     tilt = 0, headTilt = 0, wave, armPose = "idle", breath, light = DEF_LIGHT, facing = 0, seed = 1, shockLines = false,
     editorial = false, outlineScale,
   } = opts;
   const olK = outlineScale ?? (editorial ? 0.56 : 1.0);
   p.ol = 12 * olK;
+  const sq = clamp(squash, -0.22, 0.22);
+  if (Math.abs(sq) > 0.002) {
+    p.g.save();
+    p.g.translate(300, 975);
+    p.g.scale(1 - sq * 0.6, 1 + sq);
+    p.g.translate(-300, -975);
+  }
   const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? (editorial ? SKIN_EDITORIAL : SKIN), two = Math.PI * 2, lid = lidOf(blink);
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
@@ -791,8 +912,15 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
   }
 
   const isDeskSleep = mode === "sleep_desk";
+  const running = mode === "run";
   const bob =
-    (mode === "walk" ? 0.018 * tall * Math.cos(2 * two * phase) : mode === "ride_bike" ? 0.012 * tall * Math.cos(2 * two * phase) : 0) +
+    (running
+      ? 0.044 * tall * Math.abs(Math.sin(two * phase))
+      : mode === "walk"
+        ? 0.018 * tall * Math.cos(2 * two * phase)
+        : mode === "ride_bike"
+          ? 0.012 * tall * Math.cos(2 * two * phase)
+          : 0) +
     breathPulse * 3.2 * u -
     laughBounce;
   const crouchDrop = mode === "crouch" || mode === "kneel" ? 0.42 * HH : isDeskSleep ? 0.52 * HH : riding ? 0.24 * HH : 0;
@@ -840,18 +968,24 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
       footStroke(p, [fx - side * 3 * u, fy], [fx + side * 12 * u, fy + u], footW, footCol);
     }
   } else {
-    const L = mode === "walk" ? lift * 0.65 : 0;
+    const L = running ? lift * 1.15 : mode === "walk" ? lift * 0.65 : 0;
     for (const [side, ph] of [[-1, 0], [1, 0.5]] as const) {
-      const up = Math.max(0, Math.sin(two * (phase + ph))) * L;
-      const hx = 300 + side * 15 * u, fx = 300 + side * 22 * u, fy = sole - 4 * u - up;
-      const k: P2 = [(hx + fx) / 2 + side * (1.5 * u + up * 0.16), (hipY + fy) / 2 - up * 0.08];
+      const sVal = Math.sin(two * (phase + ph));
+      const up = Math.max(0, sVal) * L;
+      const strideX = running ? Math.cos(two * (phase + ph)) * 24 * u : 0;
+      const hx = 300 + side * 15 * u, fx = 300 + side * 22 * u + strideX, fy = sole - 4 * u - up;
+      const kneeBend = running ? 18 * u + up * 0.35 : 1.5 * u + up * 0.16;
+      const k: P2 = [(hx + fx) / 2 + side * kneeBend, (hipY + fy) / 2 - up * (running ? 0.22 : 0.08)];
       p.stroke(curve([hx, hipY], k, [fx, fy]), legW, legCol);
-      footStroke(p, [fx - side * 3 * u, fy], [fx + side * 13 * u, fy + 0.5 * u], footW, footCol);
+      footStroke(p, [fx - side * 3 * u, fy], [fx + side * 13 * u, fy + (running ? -up * 0.08 : 0.5 * u)], footW, footCol);
+      if (running && sVal < -0.55) {
+        p.ell(fx - side * 14 * u, sole - 6 * u, 11 * u, 5 * u, "rgba(225,214,192,0.45)", 0);
+      }
     }
   }
 
-  const sway = mode === "walk" ? 1.2 * Math.sin(two * phase) : 0;
-  const poseLean = armPose === "lean_work" ? (facing || 1) * 20 : armPose === "peek_lean" ? (facing || 1) * 14 : 0;
+  const sway = running ? 3.2 * Math.sin(two * phase) : mode === "walk" ? 1.2 * Math.sin(two * phase) : 0;
+  const poseLean = armPose === "lean_work" ? (facing || 1) * 20 : armPose === "peek_lean" ? (facing || 1) * 14 : running ? (facing || 1) * 10 : 0;
   const A = tilt + sway + poseLean + breathPulse * 0.9;
   p.rot = A ? [rad(A), 300, hipY] : null;
   const dress = !!o.dress && mode !== "sit" && mode !== "fall";
@@ -939,6 +1073,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
       if (o.collar) {
         p.poly([[tcx - 16 * u, chin], [tcx + 16 * u, chin], [tcx, chin + 22 * u]], o.collar, 2 * u);
       }
+      if (o.scarf) {
+        // Iconic Indonesian shoulder sarung / towel draped around neck (`sarung kalung` / `handuk bahu`)
+        p.band([[tcx - T.a * 0.55, chin + 4 * u], [tcx, chin + 18 * u], [tcx + T.a * 0.55, chin + 4 * u]], o.scarf, 12 * u, 2.2 * u, "round");
+        p.poly(rrect(tcx + T.a * 0.24, chin + 12 * u, tcx + T.a * 0.58, chin + 0.56 * HH, 4 * u), o.scarf, 2.0 * u);
+      }
       if (o.apron) {
         // Tailored shaded waist apron + slender straps (never a flat white unshaded torso block)
         const apPts = rrect(tcx - T.a * 0.72, chin + 0.44 * HH, tcx + T.a * 0.72, torsoBot + 0.04 * HH, 5 * u);
@@ -1006,12 +1145,16 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
     }
     g.restore();
   }
+  if (Math.abs(sq) > 0.002) p.g.restore();
 };
 
 export type BackOpts = {
   phase?: number;
-  mode?: "walk" | "stand" | "sit" | "ride_bike" | "ride_moto";
+  mode?: "walk" | "run" | "stand" | "sit" | "ride_bike" | "ride_moto";
   armPose?: "idle" | "ride" | "point" | "megaphone_up" | "arms_up";
+  /** 2D prop welded directly onto rear character hand (v3.3 — zero floating 3D buckets/lanterns when running away!). */
+  prop?: HeldProp;
+  propHand?: "right" | "left" | "both";
   breath?: number;
   tilt?: number;
   light?: number;
@@ -1021,22 +1164,27 @@ export type BackOpts = {
 };
 
 /**
- * Rear / Back-Facing 2D Character Rig (v3.2):
- * Use whenever a character rides a motorbike/bicycle AWAY from the camera (`-Z`) or faces a warung/building
- * away from the camera, so characters NEVER stare sideways/backwards while riding or talking to a building!
+ * Rear / Back-Facing 2D Character Rig (v3.3 — supports `run`, `hijab`/`caping`, & 2D-welded `HeldProp`!).
+ * Use whenever a character walks/runs/rides AWAY from the camera (`-Z`) or faces a building away from camera.
  */
 export const bodyBack = (p: Pen, o: Outfit, opts: BackOpts = {}) => {
   const {
-    phase = 0, mode = "stand", armPose = "idle", breath, tilt = 0, light = DEF_LIGHT, seed = 1,
+    phase = 0, mode = "stand", armPose = "idle", prop = null, propHand = "right", breath, tilt = 0, light = DEF_LIGHT, seed = 1,
     editorial = false, outlineScale,
   } = opts;
   const olK = outlineScale ?? (editorial ? 0.56 : 1.0);
   p.ol = 12 * olK;
   const Bd = BUILD[o.build ?? "adult"], two = Math.PI * 2;
   const H = headBlob(seed, Bd.a, 0), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
-  const sole = 975, riding = mode === "ride_bike" || mode === "ride_moto";
+  const sole = 975, riding = mode === "ride_bike" || mode === "ride_moto", running = mode === "run";
   const bp = breath !== undefined ? Math.sin(breath * 2.2 + seed) : 0;
-  const bob = (mode === "walk" ? 0.018 * (1 + Bd.torso + Bd.legs) * HH * Math.cos(2 * two * phase) : 0) + bp * 3 * u;
+  const bob =
+    (running
+      ? 0.042 * (1 + Bd.torso + Bd.legs) * HH * Math.abs(Math.sin(two * phase))
+      : mode === "walk"
+        ? 0.018 * (1 + Bd.torso + Bd.legs) * HH * Math.cos(2 * two * phase)
+        : 0) +
+    bp * 3 * u;
   const crouchDrop = riding ? 0.24 * HH : 0;
   const torsoBot = mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob + crouchDrop;
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, hipY = torsoBot - 0.12 * HH;
@@ -1054,22 +1202,29 @@ export const bodyBack = (p: Pen, o: Outfit, opts: BackOpts = {}) => {
       footStroke(p, [f[0] - side * 6 * u, f[1]], [f[0] + side * 6 * u, f[1]], footW, footCol);
     }
   } else {
-    const ph = mode === "walk" ? phase : 0;
+    const ph = mode === "walk" || running ? phase : 0;
+    const liftAmp = running ? 36 * u : 22 * u;
     for (const [side, off] of [[-1, 0], [1, 0.5]] as const) {
-      const s = mode === "walk" ? Math.max(0, Math.sin(two * (ph + off))) : 0;
+      const rawS = mode === "walk" || running ? Math.sin(two * (ph + off)) : 0;
+      const s = Math.max(0, rawS);
       const h: P2 = [300 + side * 14 * u, hipY];
-      const f: P2 = [300 + side * 16 * u, sole - 4 * u - s * 22 * u];
-      p.stroke([h, f], legW, legCol);
+      const k: P2 = [300 + side * (16 + (running ? s * 10 : 0)) * u, (hipY + sole) * 0.5 - s * liftAmp * 0.45];
+      const f: P2 = [300 + side * 16 * u, sole - 4 * u - s * liftAmp];
+      p.stroke(curve(h, k, f), legW, legCol);
       footStroke(p, [f[0] - 8 * u, f[1]], [f[0] + 8 * u, f[1]], footW, footCol);
+      if (running && rawS < -0.55) {
+        p.ell(f[0], sole - 4 * u, 10 * u, 4.5 * u, "rgba(225,214,192,0.45)", 0);
+      }
     }
   }
 
-  p.rot = tilt ? [rad(tilt), 300, hipY, 0, 0] : null;
+  const runLean = running ? 4.5 * Math.sin(two * phase) : 0;
+  p.rot = tilt || runLean ? [rad(tilt + runLean), 300, hipY, 0, 0] : null;
   const T: Blob = { a: 0.5 * W * Bd.tw, b: 0.5 * (torsoBot - chin + 0.12 * HH), nTop: 2.3, nBot: 2.5, egg: 0.08, asym: 0, rot: 0, noise: 0.008, seed: seed + 1 };
   const tcy = 0.5 * (chin + torsoBot), tp = blobPts(300, tcy, T);
   const sh = (side: number): P2 => [300 + side * (T.a - 4 * u), chin + 0.24 * HH];
 
-  // Arms behind/to the sides reaching forward (to handlebars or raising megaphone toward building!)
+  // Arms behind/to the sides + 2D welded `HeldProp` on left/right/both rear hands!
   for (const side of [-1, 1]) {
     const S = sh(side);
     let el: P2, ha: P2;
@@ -1083,12 +1238,19 @@ export const bodyBack = (p: Pen, o: Outfit, opts: BackOpts = {}) => {
       el = [300 + side * 1.26 * T.a, S[1] - 0.25 * HH];
       ha = [300 + side * 1.34 * T.a, S[1] - 0.65 * HH];
     } else {
-      const sw = mode === "walk" ? Math.sin(two * phase) * side * 16 * u : 0;
-      el = [300 + side * (1.12 * T.a + 4 * u), S[1] + 0.48 * HH];
-      ha = [300 + side * (1.14 * T.a + 4 * u), chin + 1.02 * HH + sw];
+      const sw = running ? Math.sin(two * phase) * side * 26 * u : mode === "walk" ? Math.sin(two * phase) * side * 16 * u : 0;
+      el = [300 + side * (1.14 * T.a + 5 * u), S[1] + (running ? 0.40 : 0.48) * HH];
+      ha = [300 + side * (1.18 * T.a + 6 * u), chin + (running ? 0.88 : 1.02) * HH + sw];
     }
     p.stroke(curve(S, el, ha), 5.2 * u, armCol);
-    p.dot(ha[0], ha[1], 5.2 * u);
+    const shouldHold =
+      prop !== null &&
+      (propHand === "both" || (propHand === "left" && side === -1) || (propHand === "right" && side === 1));
+    if (shouldHold) {
+      drawHeldProp(p, prop, ha[0], ha[1], u);
+    } else {
+      p.dot(ha[0], ha[1], 5.2 * u);
+    }
   }
 
   // Back of dress or jacket
@@ -1116,6 +1278,18 @@ export const bodyBack = (p: Pen, o: Outfit, opts: BackOpts = {}) => {
     p.shadedFill(helm, backHeadCol, mul(backHeadCol, SH_FELT), light, H.a * 1.12);
     p.band([[300 - H.a * 0.88, hc + 0.05 * HH], [300 + H.a * 0.88, hc + 0.05 * HH]], "#f0d480", 7 * u, 2 * u);
     p.inkRing(helm, ow, thick);
+  } else if (o.hat === "hijab") {
+    const hCol = o.hatCol ?? "#4b7b6b";
+    const hj = blobPts(300, hc + 0.12 * H.b, { ...H, a: H.a * 1.18, b: H.b * 1.32, egg: 0.22 });
+    p.shadedFill(hj, hCol, mul(hCol, SH_CLOTH), light, H.a * 1.18);
+    p.inkRing(hj, ow, thick);
+  } else if (o.hat === "caping") {
+    const capCol = o.hatCol ?? "#c9a66b";
+    p.shadedFill(hp, backHeadCol, mul(backHeadCol, SH_FELT), light, H.a);
+    p.inkRing(hp, ow, thick);
+    const cone: P2[] = [[300 - 0.88 * W, hc - 0.18 * HH], [300, hc - 0.84 * HH], [300 + 0.88 * W, hc - 0.18 * HH]];
+    p.shadedFill(cone, capCol, mul(capCol, SH_FELT), light, 0.88 * W, 0.38);
+    p.poly(cone, null, ow);
   } else if (o.hat === "bonnet") {
     const bon = blobPts(300, hc, { ...H, a: H.a * 1.08, b: H.b * 1.06 });
     p.shadedFill(bon, o.hatCol ?? "#e8d8b0", mul(o.hatCol ?? "#e8d8b0", SH_CLOTH), light, H.a);
@@ -1142,7 +1316,7 @@ export const bodyBack = (p: Pen, o: Outfit, opts: BackOpts = {}) => {
 };
 
 export type SideOpts = {
-  phase?: number; expr?: Expr; mouthOverride?: MouthK; mode?: "walk" | "stand" | "ride_bike" | "ride_moto"; blink?: boolean | number; stride?: number; light?: number; seed?: number; prop?: HeldProp; tilt?: number;
+  phase?: number; expr?: Expr; mouthOverride?: MouthK; mode?: "walk" | "run" | "stand" | "ride_bike" | "ride_moto"; blink?: boolean | number; stride?: number; light?: number; seed?: number; prop?: HeldProp; tilt?: number;
   editorial?: boolean; outlineScale?: number;
 };
 
@@ -1166,8 +1340,9 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts = {}) => {
   const legs: LegS[] = [];
   let hipY = ankY - legLen * 0.995, lean = tilt, nearFwd = 0;
 
-  if (mode === "walk") {
-    const S = 320 * stride, liftH = 38;
+  if (mode === "walk" || mode === "run") {
+    const running = mode === "run";
+    const S = (running ? 410 : 320) * stride, liftH = running ? 76 : 38;
     const st = (ph: number) => {
       const c = (((phase + ph) % 1) + 1) % 1;
       if (c < 0.5) { const s = c / 0.5; return { x: S / 2 - S * s, h: 0, stance: true, s }; }
@@ -1175,11 +1350,11 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts = {}) => {
       return { x: -S / 2 + S * s - (S / Math.PI) * Math.sin(2 * Math.PI * s), h: liftH * Math.sin(Math.PI * s), stance: false, s };
     };
     const nL = st(0), fL = st(0.5), stance = nL.stance ? nL : fL;
-    const Leff = legLen * (1 - 0.03 * Math.sin(Math.PI * stance.s));
-    hipY = ankY - Math.sqrt(Math.max(1, Leff * Leff - stance.x * stance.x));
+    const Leff = legLen * (1 - (running ? 0.085 : 0.03) * Math.sin(Math.PI * stance.s));
+    hipY = ankY - Math.sqrt(Math.max(1, Leff * Leff - Math.min(stance.x * stance.x, Leff * Leff * 0.85)));
     for (const [L, near] of [[fL, false], [nL, true]] as const)
-      legs.push({ ank: [300 + L.x, ankY - L.h], pitch: L.stance ? 0 : rad(30 * Math.sin(Math.PI * L.s) * (1 - 1.6 * L.s)), near });
-    lean += 3 + 2 * Math.cos(4 * Math.PI * phase);
+      legs.push({ ank: [300 + L.x, ankY - L.h], pitch: L.stance ? 0 : rad((running ? 42 : 30) * Math.sin(Math.PI * L.s) * (1 - 1.6 * L.s)), near });
+    lean += (running ? 11 : 3) + (running ? 3.5 : 2) * Math.cos(4 * Math.PI * phase);
     nearFwd = nL.x / (S / 2);
   } else if (mode === "ride_bike") {
     // Seated on saddle with circular IK crankset pedaling synced to `phase`
@@ -1227,15 +1402,16 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts = {}) => {
     return [S, e, [e[0] + Math.sin(a2) * aLen * 0.5, e[1] + Math.cos(a2) * aLen * 0.5]];
   };
   const ridingSide = mode === "ride_bike" || mode === "ride_moto";
+  const armSwingDeg = mode === "run" ? 48 : 30;
   const near: [P2, P2, P2] = ridingSide
     ? [S, [S[0] + 24 * u, S[1] + 22 * u], [S[0] + 54 * u, S[1] + (mode === "ride_bike" ? 18 : 10) * u]]
     : prop
       ? [S, [S[0] + 22 * u, S[1] + 24 * u], [S[0] + 42 * u, S[1] + 28 * u]]
-      : swingArm(rad(-30) * nearFwd);
+      : swingArm(rad(-armSwingDeg) * nearFwd);
   const far: [P2, P2, P2] | null = ridingSide
     ? [S, [S[0] + 28 * u, S[1] + 18 * u], [S[0] + 58 * u, S[1] + (mode === "ride_bike" ? 14 : 6) * u]]
-    : mode === "walk"
-      ? swingArm(rad(30) * nearFwd)
+    : mode === "walk" || mode === "run"
+      ? swingArm(rad(armSwingDeg) * nearFwd)
       : null;
   if (far) { p.stroke(curve(far[0], far[1], far[2]), 5.2 * u, farArm); p.dot(far[2][0], far[2][1], 5.5 * u); }
   p.gradFill(tp, o.jacket, mul(o.jacket, SH_CLOTH), light);

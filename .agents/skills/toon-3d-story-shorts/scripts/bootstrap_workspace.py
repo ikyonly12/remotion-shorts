@@ -168,7 +168,7 @@ def main() -> int:
 
     (target / "src/series").mkdir(parents=True, exist_ok=True)
     (target / "public/sfx").mkdir(parents=True, exist_ok=True)
-    print(f"[BOOTSTRAP] Installed/updated {copied} v3.2 engine, script, experience, workflow & config files into {target}")
+    print(f"[BOOTSTRAP] Installed/updated {copied} v3.3 engine, script, clean experience, workflow & config files into {target}")
 
     if not args.skip_assets:
         fetched = download_polyhaven_assets(target)

@@ -1,7 +1,21 @@
 // Generic, zero-hardcode 2D-in-3D billboard casting & pooling system.
 // Any story creates its own actors (ActorPlace[]) & effect cards (FxPlace[]) and passes them to stageScene().
 import * as THREE from "three";
-import { Pen, fxContact, idleBreath, speechLipAt, SpeechCue, SpokenWord } from "./toon";
+import {
+  ArmPose,
+  Expr,
+  HeldProp,
+  Outfit,
+  Pen,
+  SpeechCue,
+  SpokenWord,
+  bodyBack,
+  bodyFront,
+  bodySide,
+  fxContact,
+  idleBreath,
+  speechLipAt,
+} from "./toon";
 export { idleBreath, speechLipAt };
 export type { SpeechCue, SpokenWord };
 import { NOINK } from "./ink";
@@ -171,8 +185,9 @@ export function getActorSocketWorldPos(
 }
 
 /**
- * Attaches & aims a 3D handheld prop (e.g. megaphone, flashlight, tool) directly to an actor's 2D->3D socket,
- * oriented cleanly toward `aimTarget` so handheld props NEVER float detached or point backwards!
+ * @deprecated v3.3 Policy: ALL character-held / interactive props (buckets, megaphones, lanterns, tools, bags)
+ * MUST be drawn in 2D inside `toon.ts` (`HeldProp` on `bodyFront` / `bodySide` / `bodyBack`) so they stay
+ * 100% pixel-welded to the actor's hand/wrist with ZERO floating! Retained only for frozen legacy episodes.
  */
 export function attachPropToActorSocket(
   propObj: THREE.Object3D,
@@ -326,4 +341,116 @@ export function stageScene(
   pool.flush();
   for (let i = 0; i < actors.length; i++) actorsPool[i].bind();
   for (let i = 0; i < fxList.length; i++) fxsPool[i].bind();
+}
+
+export interface CrowdVillagerSpec {
+  id: string;
+  x: number;
+  y?: number;
+  z: number;
+  /** Optional outfit overrides; unspecified fields are filled with varied authentic Indonesian village wardrobe! */
+  outfit?: Partial<Outfit>;
+  facing?: "front" | "back" | "side";
+  mirror?: boolean;
+  scale?: number;
+  mode?: "stand" | "walk" | "run";
+  phase?: number;
+  expr?: Expr;
+  armPose?: ArmPose;
+  /** Optional 2D-welded handheld prop (e.g., plastic_bag, lantern, broom, mug, phone, bucket). */
+  prop?: HeldProp;
+  look?: number;
+  groundY?: number;
+}
+
+const CROWD_OUTFIT_BANK: Outfit[] = [
+  { jacket: "#4b7b6b", pants: "#2b303a", boots: "#382b24", hat: "hijab", hatCol: "#c98b78", dress: "#538273", pattern: "parang", patternCol: "#d8c49a", build: "adult" },
+  { jacket: "#d6c8ad", pants: "#3a3532", boots: "#2a231f", hat: "peci", hatCol: "#1f1f24", scarf: "#7d4536", pattern: "plaid", patternCol: "#8a7558", build: "adult" },
+  { jacket: "#68829e", pants: "#2f3845", boots: "#35302c", hat: "cap", hatCol: "#8f3f32", pattern: "stripes", patternCol: "#d8e0e8", build: "adult" },
+  { jacket: "#c9855a", pants: "#3d332c", boots: "#2e241d", hat: "hijab", hatCol: "#486b7a", dress: "#c27d55", pattern: "dots", patternCol: "#f2e4ce", build: "stout" },
+  { jacket: "#7a8c62", pants: "#3d372e", boots: "#453324", hat: "caping", hatCol: "#caa566", scarf: "#e2dcc8", build: "adult" },
+  { jacket: "#b85c52", pants: "#2e3542", boots: "#242228", hat: "none", hair: "#211d1b", hairStyle: "bun", build: "adult" },
+  { jacket: "#4f6d82", pants: "#2c3138", boots: "#362b22", hat: "none", hair: "#26211e", pattern: "plaid", patternCol: "#2b4252", build: "kid" },
+  { jacket: "#d4ae6a", pants: "#383430", boots: "#2e2620", hat: "hijab", hatCol: "#7d546a", dress: "#c9a362", build: "adult" },
+];
+
+/**
+ * Reusable Indonesian Village Crowd Builder (v3.3 — breaks the 4-character ceiling!).
+ * Rapidly populates market/warung/ronda/street crowd scenes with 4–12+ varied animated villagers
+ * featuring hijabs, pecis, caps, caping, sarung scarves, subtle breathing, blinking, and 2D-welded props.
+ */
+export function createVillageCrowd(
+  specs: CrowdVillagerSpec[],
+  t: number,
+  lightAngle: number,
+  fps = 30,
+): ActorPlace[] {
+  return specs.map((sp, i) => {
+    const base = CROWD_OUTFIT_BANK[i % CROWD_OUTFIT_BANK.length];
+    const outfit: Outfit = { ...base, ...(sp.outfit ?? {}) };
+    const seed = 100 + i * 37;
+    const blink = blinkAt(t, seed, fps);
+    const breath = idleBreath(t, seed);
+    const facing = sp.facing ?? "front";
+    const expr = sp.expr ?? "neutral";
+    const armPose = sp.armPose ?? "idle";
+    const mode = sp.mode ?? "stand";
+    const phase = sp.phase ?? 0;
+    const prop = sp.prop ?? null;
+    const look = sp.look ?? 0;
+    const qPh = Math.round(phase * 12);
+    const qBr = breath.keyBucket;
+    const key = `crowd_${sp.id}_${facing}_${mode}_${expr}_${armPose}_${prop ?? "n"}_b${blink}_p${qPh}_r${qBr}`;
+
+    const draw = (p: Pen) => {
+      if (facing === "back") {
+        bodyBack(p, outfit, {
+          mode,
+          phase,
+          prop,
+          breath: t,
+          light: lightAngle,
+          seed,
+          editorial: true,
+        });
+      } else if (facing === "side") {
+        bodySide(p, outfit, {
+          mode,
+          phase,
+          expr,
+          blink,
+          prop,
+          light: lightAngle,
+          seed,
+          editorial: true,
+        });
+      } else {
+        bodyFront(p, outfit, {
+          mode,
+          phase,
+          expr,
+          armPose,
+          blink,
+          prop,
+          look,
+          breath: t,
+          light: lightAngle,
+          seed,
+          editorial: true,
+        });
+      }
+    };
+
+    return {
+      key,
+      draw,
+      x: sp.x,
+      y: sp.y ?? 0,
+      z: sp.z,
+      scale: sp.scale ?? (outfit.build === "kid" ? 0.78 : 0.96 + (i % 3) * 0.03),
+      mirror: sp.mirror ?? i % 2 === 1,
+      groundY: sp.groundY ?? 0,
+      shadow: true,
+    };
+  });
 }

@@ -236,4 +236,71 @@ for (const g32 of ["[V3.2_SIGNAGE_ANTI_CLONE]", "[V3.2_ROAD_ZONING]", "[V3.2_PRO
   assert.ok(checkPy.includes(g32), `Expected v3.2 hard gate ${g32} in check_and_render.py`);
 }
 
-console.log("[CONTRACT QA PASS] Real propContract.ts + v3.2 multi-style signage, Urban StreetZoning, bodyBack/sockets/shadows, bedroom shell, Voice DSP, commercial CC0 SFX, real-3D Box3 physics & ALL v3.2 Anti-Laziness gates verified.");
+// 7. v3.3.0 Cinematic Realism, 2D-Welded Props, Visible Sunlight/God-Rays, Varied Architecture, Crowd, Camera Grammar & Clean Commercial Release
+// 7a. Legacy green-white boards permanently removed from SignStyle & blocked by both sceneBlueprint.ts and check_and_render.py!
+const signStyleDecl = texSrc.match(/export type SignStyle\s*=[\s\S]*?;/)?.[0] || "";
+assert.ok(!signStyleDecl.includes('"plang_rt_rw"') && !signStyleDecl.includes('"classic_enamel"'), "plang_rt_rw and classic_enamel MUST be removed from SignStyle in textures.ts");
+assert.ok(signStyleDecl.includes('"plat_nomor_rumah"'), "Expected plat_nomor_rumah in SignStyle");
+const plangBad = bpMod.validateStoryBreakdown({
+  title: "Plang Ban Test",
+  locations: [calMod.CALIBRATION_BREAKDOWN.locations[0]],
+  worldContext: {
+    settingType: "kampung",
+    villageArchetype: "perumahan_lama_80an",
+    primaryTimeMood: "golden_afternoon",
+    contextualStructures: ["pos_ronda"],
+    cc0AssetsUsed: ["woodenchair_01", "boombox"],
+    newAssetsAdded: ["pos_ronda"],
+    surpriseDevices: ["cutaway"],
+    signStylesUsed: ["plang_rt_rw"],
+  },
+  beats: [calMod.CALIBRATION_BEATS[0]],
+});
+assert.ok(plangBad.violations.some((v) => v.includes("[SIGNAGE_VARIETY]")), "Expected validateStoryBreakdown to reject plang_rt_rw");
+
+// 7b. 2D-Welded Handheld Props + Run/Squash/Hijab/Caping/Expressions in toon.ts & bodyBack prop support
+for (const tok of ['kind: "megaphone"', 'kind: "mallet"', 'kind: "broom"', 'kind: "spatula"', 'kind: "plastic_bag"', 'kind: "tray"', 'kind: "fishing_rod"', '"hijab"', '"caping"', '"tongue_focus"', '"jaw_drop"', '"eye_roll"', 'mode === "run"']) {
+  assert.ok(toonSrc.includes(tok), `Expected v3.3 2D prop/acting token ${tok} in toon.ts`);
+}
+assert.ok(checkPy.includes("[V3.3_NO_GREEN_WHITE_SIGN]") && checkPy.includes("[V3.3_HANDHELD_2D_ONLY]"), "Expected v3.3 hard gates in check_and_render.py");
+
+// 7c. Visible Golden/Senja Sunlight, Volumetric God-Rays & Sun Flare in worldHelpers.ts & sceneBlueprint.ts
+const whSrc = fs.readFileSync("src/core/worldHelpers.ts", "utf8");
+for (const tok of ["sunRays", "sunFlare", "sunFlareOrb", 'sunMode?: "camera" | "world"', "sunRayTex", "sunFlareTex"]) {
+  assert.ok(whSrc.includes(tok), `Expected v3.3 sunlight/god-ray token '${tok}' in worldHelpers.ts`);
+}
+const duskRecipe = bpMod.synthesizeMoodRecipe({ timeOfDay: "dusk", weather: "breeze", tone: "warm" });
+assert.ok(duskRecipe.profile.sun.intensity >= 4.0 && duskRecipe.profile.scatter.sunGlowStr >= 0.8, `Expected warm sunlit dusk recipe (sun=${duskRecipe.profile.sun.intensity}, glow=${duskRecipe.profile.scatter.sunGlowStr})`);
+
+// 7d. Varied Indonesian Architecture (`house_perumahan_kluster`, `house_2f_balkon`) + Village Crowd (`createVillageCrowd`)
+assert.ok(archSrc.includes('"house_perumahan_kluster"') && archSrc.includes('"house_2f_balkon"') && archSrc.includes("openGardenChance"), "Expected v3.3 architecture kinds & open garden gaps in architecture.ts");
+assert.ok(castSrc.includes("export function createVillageCrowd"), "Expected createVillageCrowd in cast.ts");
+if (typeof globalThis.document === "undefined") {
+  globalThis.document = { createElement: () => ({ width: 2, height: 2, getContext: () => ({}) }) };
+}
+const castMod = loadTsModule("src/core/cast.ts");
+const crowdActors = castMod.createVillageCrowd(
+  Array.from({ length: 6 }, (_, i) => ({ id: `w${i}`, x: i * 1.2 - 3, z: -4, prop: i === 0 ? { kind: "plastic_bag" } : null })),
+  1.5,
+  0.4,
+);
+assert.equal(crowdActors.length, 6, "Expected createVillageCrowd to generate 6 animated villagers");
+
+// 7e. Camera Grammar v3.3 (crashZoomShot, orbitArcShot, followTrackShot, parallaxRevealShot, rackFocusDof)
+const cz = camMod.crashZoomShot({ target: [0, 1.4, -2], fromPos: [0.5, 1.5, 2], progress: 0.5 });
+assert.ok(cz.fov < 35, `Expected crashZoomShot tight FOV (<35), got ${cz.fov}`);
+const oa = camMod.orbitArcShot({ center: [0, 1.2, -2], radius: 3.0, startDeg: -35, endDeg: 35, progress: 0.5 });
+assert.ok(Math.abs(oa.pos[0]) < 0.2 && oa.pos[2] > 0.5, "Expected orbitArcShot mid-arc position");
+const ft = camMod.followTrackShot({ actorPos: [1.0, 0, -5.0], t: 1.0 });
+assert.ok(ft.look[2] < -5.0, "Expected followTrackShot leading actor");
+const pr = camMod.parallaxRevealShot({ subject: [0, 1.3, -4], startPos: [-2, 1.4, 1], endPos: [2, 1.4, 1], progress: 0.5 });
+assert.ok(Math.abs(pr.pos[0]) < 0.1, "Expected parallaxRevealShot mid-slide");
+const rf = camMod.rackFocusDof({ fromTarget: [0, 1, 0], toTarget: [0, 1, -10], startF: 100, endF: 130 });
+assert.ok(rf.focus && Math.abs(rf.focus(115)[2] - -5) < 0.5, "Expected rackFocusDof smooth midpoint pull");
+
+// 7f. Clean Commercial Release hygiene: ZERO hardcoded private episode allowlists or src/series fallback paths in scripts/!
+const subTestSrc = fs.readFileSync("scripts/test_subtitles.mjs", "utf8");
+assert.ok(!checkPy.includes("LEGACY_FROZEN_EPISODES") && !checkPy.includes("PRE_V32_FROZEN_EPISODES"), "Hardcoded private episode allowlists must not exist in scripts/check_and_render.py!");
+assert.ok(!subTestSrc.includes("src/series/"), "Hardcoded src/series/ fallback path must not exist in scripts/test_subtitles.mjs!");
+
+console.log("[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd, Camera Grammar v3.3, real-3D Box3 physics & clean commercial release gates verified.");

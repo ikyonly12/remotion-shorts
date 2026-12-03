@@ -1,18 +1,17 @@
 {
-  "schema_version": "3.2.0",
+  "schema_version": "3.3.0",
   "updated_at": "2026-12-03",
-  "champion_episode": "warung-toa-ayam-subuh",
-  "champion_score": 80.5,
+  "champion_episode": null,
+  "champion_score": 0.0,
   "lessons": [
     {
       "id": "L001_VOICE_ARCHETYPE_FIT",
       "category": "voice",
       "severity": "critical",
       "weight": 1.0,
-      "recurrence": 2,
+      "recurrence": 1,
       "origin_episodes": [
-        "kampung-bentar-doang",
-        "kampung-nyiram-aspal-subuh"
+        "engine_calibration"
       ],
       "enforced_by_gate": "qa_voice_casting",
       "rule": "NEVER cast calm/audiobook narrative voices (Baron/Fikri/Anjani calm) onto angry, gossip, elderly, or energetic village dialogue. Always use the Voice Archetype Casting Matrix (Mama Mini / Arirang / Tigor / Alul / Dk Tirta / Ryan / Arsal) with per-emotion stability (0.25-0.34 for high emotion) & style (0.55-0.75) and age-matched speed."
@@ -24,7 +23,7 @@
       "weight": 1.0,
       "recurrence": 1,
       "origin_episodes": [
-        "kampung-nyiram-aspal-subuh"
+        "engine_calibration"
       ],
       "enforced_by_gate": "short_qa.py:SIZE_MB_CAP",
       "rule": "DISABLE temporal per-frame GrainEffect in cinematic_pbr (it burns ~10-11 Mbps of uncompressible random noise and bloats MP4 to 150 MB!). Final 60-70s 1080p MP4 MUST stay <= 55 MB and <= 7.0 Mbps via crf=20 + -maxrate 6800k -bufsize 13600k + AAC 128k."
@@ -34,10 +33,9 @@
       "category": "assets",
       "severity": "critical",
       "weight": 1.0,
-      "recurrence": 2,
+      "recurrence": 1,
       "origin_episodes": [
-        "kampung-bentar-doang",
-        "kampung-nyiram-aspal-subuh"
+        "engine_calibration"
       ],
       "enforced_by_gate": "qa_contract.mjs:SCULPTED_ASSET_TIER",
       "rule": "NEVER build hero vehicles (motorbike, car, cart, bicycle) or hero street props from raw flat BoxGeometry slabs. Use downloaded CC0 Blender-grade GLB/glTF models (public/models/) or sculpted ExtrudeGeometry/LatheGeometry/TubeGeometry rigs with real PBR normal/roughness maps."
@@ -47,11 +45,9 @@
       "category": "world",
       "severity": "critical",
       "weight": 1.0,
-      "recurrence": 3,
+      "recurrence": 1,
       "origin_episodes": [
-        "kampung-bentar-doang",
-        "kampung-nyiram-aspal-subuh",
-        "warung-toa-ayam-subuh"
+        "engine_calibration"
       ],
       "enforced_by_gate": "qa_breakdown.mjs:ARCH_DIVERSITY",
       "rule": "NEVER reuse identical hardcoded createPBRHouse(w:5.5,h:4.1) boxes across a street or across episodes. Every episode MUST select an unused regional village archetype (gang_padat_kota, kampung_jawa_tradisional, perumahan_lama_80an, kampung_pesisir_panggung, desa_lereng_gunung) and mix >= 3 distinct building types (1F, 2F kontrakan, limasan, warung/kiosk, stilt) with varied footprints, roof styles, and heights."
@@ -61,10 +57,9 @@
       "category": "acting",
       "severity": "high",
       "weight": 0.95,
-      "recurrence": 2,
+      "recurrence": 1,
       "origin_episodes": [
-        "kampung-bentar-doang",
-        "kampung-nyiram-aspal-subuh"
+        "engine_calibration"
       ],
       "enforced_by_gate": "qa_breakdown.mjs:ACTING_VARIETY",
       "rule": "No visible character may stay frozen for > 2.5s. Apply continuous subtle breathing/idle sway + change physical gestures/poses across beats (arms_crossed, lean_work, two_hand_hold, gossip_whisper, shrug, head_scratch, hands_up_shock, laugh_bounce) AND enable real 2D->3D directional castShadow so characters ground physically into the 3D street."
@@ -74,10 +69,9 @@
       "category": "camera",
       "severity": "high",
       "weight": 0.95,
-      "recurrence": 2,
+      "recurrence": 1,
       "origin_episodes": [
-        "kampung-bentar-doang",
-        "kampung-nyiram-aspal-subuh"
+        "engine_calibration"
       ],
       "enforced_by_gate": "qa_camera.mjs:CAMERA_ENTROPY",
       "rule": "Never rely on repetitive eye-level driftCam pushes. Every 60-70s episode MUST contain 16-24 shots across >= 4 distinct angle families (high leading-line, low hero upward, Dutch action tilt, foreground frame-within-frame, OTS, macro detail insert, crane sweep) PLUS at least 1 creative surprise Cutaway/B-roll shot."
@@ -89,7 +83,7 @@
       "weight": 0.9,
       "recurrence": 1,
       "origin_episodes": [
-        "kampung-nyiram-aspal-subuh"
+        "engine_calibration"
       ],
       "enforced_by_gate": "qa_breakdown.mjs:LIVED_IN_DENSITY",
       "rule": "Build intimate 3.2-4.2m Indonesian alley proportions (not sterile 6m highways). Dress every visible street with CC0 3D micro-clutter (utility poles + coiled fiber cables, PLN boxes, water gallons, potted ferns/anthurium, trash cans, house number plaques, wall posters) + ambient moving life (kampung cat, swaying laundry/leaves, volumetric light cones, drifting dust motes) + foreground occlusion depth."
@@ -99,12 +93,9 @@
       "category": "audio_visual",
       "severity": "medium",
       "weight": 0.9,
-      "recurrence": 4,
+      "recurrence": 1,
       "origin_episodes": [
-        "kampung-bentar-doang",
-        "kampung-nyiram-aspal-subuh",
-        "warung-toa-ayam-subuh",
-        "kentongan-salah-kode-ronda"
+        "engine_calibration"
       ],
       "enforced_by_gate": "short_qa.py",
       "rule": "Maintain broadcast audio clarity (LUFS -14.2..-14.6, LRA 3.5-5.0, low<250Hz <= 22%, SNR >= 14.5 dB), shadow crush dark<28 <= 8%, and stronger optical bokeh separation (dof_bg_subj <= 0.72 native median by increasing foreground/background depth spread & cInf 14-18 on MCU)."
@@ -114,14 +105,12 @@
       "category": "signage",
       "severity": "critical",
       "weight": 1.0,
-      "recurrence": 3,
+      "recurrence": 1,
       "origin_episodes": [
-        "kampung-bentar-doang",
-        "kampung-nyiram-aspal-subuh",
-        "warung-toa-ayam-subuh"
+        "engine_calibration"
       ],
-      "enforced_by_gate": "check_and_render.py:V3.2_SIGNAGE_ANTI_CLONE",
-      "rule": "NEVER reuse identical default green-white metal boards (#2e5945/#b0a388 + 4 rivets) across shops, warungs, or episodes, and NEVER use signBoardTex for home paintings! Always specify authentic SignStyle variants (spanduk_warung, papan_kayu_cat, papan_kapur, seng_jadul, neon_box, poster_kertas; plang_rt_rw ONLY for RT/RW civic boards) and wallArtworkTex() for interior paintings."
+      "enforced_by_gate": "check_and_render.py:V3.3_NO_GREEN_WHITE_SIGN",
+      "rule": "PERMANENTLY BANNED: Legacy green-white boards ('plang_rt_rw' and 'classic_enamel') are deleted from the library and hard-blocked. Always specify authentic Indonesian SignStyle variants (papan_kayu_cat, spanduk_warung, papan_kapur, seng_jadul, neon_box, poster_kertas, plat_nomor_rumah) and wallArtworkTex() for interior paintings."
     },
     {
       "id": "L010_URBAN_ROAD_RIGHT_OF_WAY_ZONING",
@@ -130,7 +119,7 @@
       "weight": 1.0,
       "recurrence": 1,
       "origin_episodes": [
-        "warung-toa-ayam-subuh"
+        "engine_calibration"
       ],
       "enforced_by_gate": "qa_scene_physics.mjs:ROAD_RIGHT_OF_WAY_3D",
       "rule": "NEVER place a warung, house, kiosk, or building in the middle of an active road carriageway! Use createVillageStreet({ reserveHeroLot, layout }) so hero structures sit cleanly on roadside lots or behind a T-junction sidewalk curb, and pass street.zoning.roadCorridor into LocationBible.hazardCorridors."
@@ -142,7 +131,7 @@
       "weight": 1.0,
       "recurrence": 1,
       "origin_episodes": [
-        "warung-toa-ayam-subuh"
+        "engine_calibration"
       ],
       "enforced_by_gate": "qa_scene_physics.mjs:REAL_3D_COLLISION",
       "rule": "NEVER stack CC0 sofa/table/TV on top of default living_room createPBRRoomKit() — use createPBRRoomShell({ roomType: 'empty_shell' | 'bedroom' }). Never place kettles/props inside glass display cases, never leave floating bulbs without cords/shades or roof tiers with air gaps, and always verify with node scripts/qa_scene_physics.mjs."
@@ -154,10 +143,10 @@
       "weight": 1.0,
       "recurrence": 1,
       "origin_episodes": [
-        "warung-toa-ayam-subuh"
+        "engine_calibration"
       ],
-      "enforced_by_gate": "qa_contract.mjs:v3.2",
-      "rule": "Use bodyBack() whenever characters ride vehicles away from camera or face buildings away from camera (with hat:'helmet' when riding moto). Use sleep_lying/sleep_desk for sleeping, attachPropToActorSocket() for 3D handheld props (megaphones/tools), groundY on ActorPlace so blob shadows never float on jumps, poseAtBeat() so dialogue poses transition <=2.2s, and keep actorShadow=true in daytime/indoor/night."
+      "enforced_by_gate": "qa_contract.mjs:v3.3",
+      "rule": "Use bodyBack() whenever characters walk/run/ride away from camera or face buildings away from camera (with hat:'helmet' on motorbikes). Use sleep_lying/sleep_desk for sleeping, 2D-welded HeldProp inside toon.ts (NEVER 3D attachPropToActorSocket!), groundY on ActorPlace so blob shadows never float on jumps, poseAtBeat() with smooth easing (<=2.2s pose hold), and keep actorShadow=true in daytime/indoor/night."
     },
     {
       "id": "L013_STATE_PROP_AND_CLOCK_CONTINUITY",
@@ -166,7 +155,7 @@
       "weight": 0.95,
       "recurrence": 1,
       "origin_episodes": [
-        "warung-toa-ayam-subuh"
+        "engine_calibration"
       ],
       "enforced_by_gate": "sceneBlueprint.ts:STATE_CONTINUITY",
       "rule": "Track sleeping/holding/injured states in breakdown.stateTransitions so sleeping characters stay asleep in background shots until the wake trigger beat. Track moving vehicles in propTimelines (never already parked at destination before arriving!). Sync all room wall & alarm clocks via clockFaceTexAt(key, worldClockTime)."
@@ -178,7 +167,7 @@
       "weight": 0.9,
       "recurrence": 1,
       "origin_episodes": [
-        "warung-toa-ayam-subuh"
+        "engine_calibration"
       ],
       "enforced_by_gate": "check_and_render.py:V3.2_PROP_CULTURAL_FIT",
       "rule": "Block culturally mismatched CC0 assets (e.g. Western espresso coffeecart_01, gothic_coffee_table, highway crosswalk roadlines022a) inside traditional Indonesian rural kampung archetypes. Clamp indoor createDustMotes size (<=0.016) so indoor dust never looks like giant snowballs, and verify transmission glass auto-fix in placeCC0Model()."
@@ -190,7 +179,7 @@
       "weight": 0.95,
       "recurrence": 1,
       "origin_episodes": [
-        "warung-toa-ayam-subuh"
+        "engine_calibration"
       ],
       "enforced_by_gate": "fetch_cc0_sfx.py:ORGANIC_SFX_REALISM",
       "rule": "For commercial YouTube monetization, use ONLY CC0/Public-Domain/commercial-safe audio (NEVER CC-BY-NC or Sampling+, respect Freesound Free API non-commercial limits; prefer Wikimedia CC0/PD & public/sfx/). Distinguish source intent: real_world animals/alarms/cooking MUST use real CC0 recordings, while intentional fake/speaker recordings or cartoon gags (intent:'comedic_gag'|'speaker_recording') are explicitly allowed! Always apply voice_fx DSP ('megaphone'|'pa_horn'|'phone'|'muffled_next_room') when characters speak through horns/phones/walls."
@@ -202,7 +191,7 @@
       "weight": 0.9,
       "recurrence": 1,
       "origin_episodes": [
-        "warung-toa-ayam-subuh"
+        "engine_calibration"
       ],
       "enforced_by_gate": "sceneBlueprint.ts:TRANSITION_GHOSTING",
       "rule": "Use hard cut (xfade: 0) on location changes to prevent 2D actor ghosting; never whip-pan through a foreground actor's head; validate passiveActors against [EDGE_CROP_ACTOR]; keep comic fxBurst/fxSparkle clear of faces and yellow FX rings soft so gold #FACC15 subtitles remain 100% readable with clean watermark clearance."
@@ -214,7 +203,7 @@
       "weight": 1.0,
       "recurrence": 1,
       "origin_episodes": [
-        "warung-toa-ayam-subuh"
+        "engine_calibration"
       ],
       "enforced_by_gate": "SKILL.md:Stage6.5",
       "rule": "NEVER declare an episode complete based solely on numeric short_qa metrics or static contact sheets! After cloud render completes, ALWAYS open the actual stitched MP4 with multimodal video+audio inspection (read_file on MP4) across all 7 dimensions (urban zoning, 3D collisions, signage variety, 2D-3D physics/sockets, state continuity, audio realism/Voice DSP, transitions/subtitles) and ingest any flaws via learn_from_episode.py --mode feedback."
@@ -226,10 +215,58 @@
       "weight": 0.85,
       "recurrence": 1,
       "origin_episodes": [
-        "kentongan-salah-kode-ronda"
+        "engine_calibration"
       ],
       "enforced_by_gate": "cast.ts:attachPropToActorSocket + cloud still QA",
-      "rule": "Match attachPropToActorSocket({ handY }) to the actor's active arm height (~0.78m when walking/carrying down, ~1.08-1.14m when raising/pointing) or rest props grounded on floor/curb when hands go akimbo. Keep foreground tropical fronds >= 0.9m clear of two-shot dialogue torsos, use xfade: 0 when cutting from an actor shot to an actor-free macro insert inside the same room, and keep handheld striker mallets >= 0.34m from cylinder centers so swings never clip wood."
+      "rule": "Keep foreground tropical fronds >= 0.9m clear of two-shot dialogue torsos, use xfade: 0 when cutting from an actor shot to an actor-free macro insert inside the same room, and keep stationary prop clearances tight so swings never clip wood."
+    },
+    {
+      "id": "L019_2D_WELDED_HANDHELD_PROPS_ONLY",
+      "category": "acting",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "check_and_render.py:V3.3_HANDHELD_2D_ONLY",
+      "rule": "ALL character-held or interactive handheld props (bucket, megaphone/toa, lantern, mallet, broom, spatula, plastic_bag, tray, fishing_rod, mug, umbrella, phone) MUST be drawn in 2D inside src/core/toon.ts (`HeldProp` on bodyFront/bodySide/bodyBack) welded directly to wrist pixel coordinates (ZERO 3D floating socket props!). Keep 3D PBR/CC0 strictly for grounded/world props."
+    },
+    {
+      "id": "L020_VISIBLE_SUNLIGHT_GODRAYS_AND_CRISP_SHADOWS",
+      "category": "lighting",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_contract.mjs:v3.3",
+      "rule": "Golden hour, dawn, and senja exteriors MUST display visible golden sunlight, diagonal 3D volumetric god-rays (rig.sunRays), warm directional sun glare (rig.sunFlare), painterly wispy clouds (cloudHD), and crisp diagonal shadows (shadowRange ~28m, darkened contact blobs). Place sun ahead/diagonal (az -28..+28 deg, el 12..22 deg) or use sunMode:'world' — NEVER let dusk/senja default to muddy grey-purple overcast!"
+    },
+    {
+      "id": "L021_VARIED_CAST_CROWDS_AND_INDONESIAN_ARCHITECTURE",
+      "category": "world",
+      "severity": "high",
+      "weight": 0.95,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_contract.mjs:v3.3",
+      "rule": "Vary speaking cast size naturally per story (2-6+ roles — NEVER lock every script to 4 characters!) and populate busy streets/warung/market beats with 4-10 background villagers via createVillageCrowd() (hijab, peci, cap, caping, scarf). Break brown-brick box monotony using pastel plastered facades, house_perumahan_kluster (carport + pillars + ceramic/iron fence), house_2f_balkon, and open hillside garden gaps."
+    },
+    {
+      "id": "L022_CAMERA_GRAMMAR_V33_AND_COMMERCIAL_RELEASE_HYGIENE",
+      "category": "cinematography",
+      "severity": "high",
+      "weight": 0.95,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "sync_skill.py:scan_private_release_leaks",
+      "rule": "Combine Camera Grammar v3.3 kinetic moves (crashZoomShot, orbitArcShot, followTrackShot, parallaxRevealShot, rackFocusDof) with energetic character animation (mode:'run', squash impulse, tongue_focus/jaw_drop/eye_roll) and immersive micro-world cutaways. NEVER leak private creator episode slugs/titles into scripts/ or .agents/skills/ — anti-repetition MUST rely strictly on each workspace's self-contained experience/anti_repetition_ledger.json."
     }
   ]
 }

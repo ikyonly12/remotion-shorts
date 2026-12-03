@@ -1,5 +1,5 @@
 {
-  "schema_version": "3.2.0",
+  "schema_version": "3.3.0",
   "updated_at": "2026-12-03",
   "champion_episode": "warung-toa-ayam-subuh",
   "champion_score": 80.5,
@@ -120,8 +120,8 @@
         "kampung-nyiram-aspal-subuh",
         "warung-toa-ayam-subuh"
       ],
-      "enforced_by_gate": "check_and_render.py:V3.2_SIGNAGE_ANTI_CLONE",
-      "rule": "NEVER reuse identical default green-white metal boards (#2e5945/#b0a388 + 4 rivets) across shops, warungs, or episodes, and NEVER use signBoardTex for home paintings! Always specify authentic SignStyle variants (spanduk_warung, papan_kayu_cat, papan_kapur, seng_jadul, neon_box, poster_kertas; plang_rt_rw ONLY for RT/RW civic boards) and wallArtworkTex() for interior paintings."
+      "enforced_by_gate": "check_and_render.py:V3.3_NO_GREEN_WHITE_SIGN",
+      "rule": "PERMANENTLY BANNED: Legacy green-white boards ('plang_rt_rw' and 'classic_enamel') are deleted from the library and hard-blocked. Always specify authentic Indonesian SignStyle variants (papan_kayu_cat, spanduk_warung, papan_kapur, seng_jadul, neon_box, poster_kertas, plat_nomor_rumah) and wallArtworkTex() for interior paintings."
     },
     {
       "id": "L010_URBAN_ROAD_RIGHT_OF_WAY_ZONING",
@@ -156,8 +156,8 @@
       "origin_episodes": [
         "warung-toa-ayam-subuh"
       ],
-      "enforced_by_gate": "qa_contract.mjs:v3.2",
-      "rule": "Use bodyBack() whenever characters ride vehicles away from camera or face buildings away from camera (with hat:'helmet' when riding moto). Use sleep_lying/sleep_desk for sleeping, attachPropToActorSocket() for 3D handheld props (megaphones/tools), groundY on ActorPlace so blob shadows never float on jumps, poseAtBeat() so dialogue poses transition <=2.2s, and keep actorShadow=true in daytime/indoor/night."
+      "enforced_by_gate": "qa_contract.mjs:v3.3",
+      "rule": "Use bodyBack() whenever characters walk/run/ride away from camera or face buildings away from camera (with hat:'helmet' on motorbikes). Use sleep_lying/sleep_desk for sleeping, 2D-welded HeldProp inside toon.ts (NEVER 3D attachPropToActorSocket!), groundY on ActorPlace so blob shadows never float on jumps, poseAtBeat() with smooth easing (<=2.2s pose hold), and keep actorShadow=true in daytime/indoor/night."
     },
     {
       "id": "L013_STATE_PROP_AND_CLOCK_CONTINUITY",
@@ -229,7 +229,57 @@
         "kentongan-salah-kode-ronda"
       ],
       "enforced_by_gate": "cast.ts:attachPropToActorSocket + cloud still QA",
-      "rule": "Match attachPropToActorSocket({ handY }) to the actor's active arm height (~0.78m when walking/carrying down, ~1.08-1.14m when raising/pointing) or rest props grounded on floor/curb when hands go akimbo. Keep foreground tropical fronds >= 0.9m clear of two-shot dialogue torsos, use xfade: 0 when cutting from an actor shot to an actor-free macro insert inside the same room, and keep handheld striker mallets >= 0.34m from cylinder centers so swings never clip wood."
+      "rule": "Keep foreground tropical fronds >= 0.9m clear of two-shot dialogue torsos, use xfade: 0 when cutting from an actor shot to an actor-free macro insert inside the same room, and keep stationary prop clearances tight so swings never clip wood."
+    },
+    {
+      "id": "L019_2D_WELDED_HANDHELD_PROPS_ONLY",
+      "category": "acting",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "warung-toa-ayam-subuh",
+        "kentongan-salah-kode-ronda"
+      ],
+      "enforced_by_gate": "check_and_render.py:V3.3_HANDHELD_2D_ONLY",
+      "rule": "ALL character-held or interactive handheld props (bucket, megaphone/toa, lantern, mallet, broom, spatula, plastic_bag, tray, fishing_rod, mug, umbrella, phone) MUST be drawn in 2D inside src/core/toon.ts (`HeldProp` on bodyFront/bodySide/bodyBack) welded directly to wrist pixel coordinates (ZERO 3D floating socket props!). Keep 3D PBR/CC0 strictly for grounded/world props."
+    },
+    {
+      "id": "L020_VISIBLE_SUNLIGHT_GODRAYS_AND_CRISP_SHADOWS",
+      "category": "lighting",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "warung-toa-ayam-subuh",
+        "kentongan-salah-kode-ronda"
+      ],
+      "enforced_by_gate": "qa_contract.mjs:v3.3",
+      "rule": "Golden hour, dawn, and senja exteriors MUST display visible golden sunlight, diagonal 3D volumetric god-rays (rig.sunRays), warm directional sun glare (rig.sunFlare), painterly wispy clouds (cloudHD), and crisp diagonal shadows (shadowRange ~28m, darkened contact blobs). Place sun ahead/diagonal (az -28..+28 deg, el 12..22 deg) or use sunMode:'world' — NEVER let dusk/senja default to muddy grey-purple overcast!"
+    },
+    {
+      "id": "L021_VARIED_CAST_CROWDS_AND_INDONESIAN_ARCHITECTURE",
+      "category": "world",
+      "severity": "high",
+      "weight": 0.95,
+      "recurrence": 1,
+      "origin_episodes": [
+        "kentongan-salah-kode-ronda"
+      ],
+      "enforced_by_gate": "qa_contract.mjs:v3.3",
+      "rule": "Vary speaking cast size naturally per story (2-6+ roles — NEVER lock every script to 4 characters!) and populate busy streets/warung/market beats with 4-10 background villagers via createVillageCrowd() (hijab, peci, cap, caping, scarf). Break brown-brick box monotony using pastel plastered facades, house_perumahan_kluster (carport + pillars + ceramic/iron fence), house_2f_balkon, and open hillside garden gaps."
+    },
+    {
+      "id": "L022_CAMERA_GRAMMAR_V33_AND_COMMERCIAL_RELEASE_HYGIENE",
+      "category": "cinematography",
+      "severity": "high",
+      "weight": 0.95,
+      "recurrence": 1,
+      "origin_episodes": [
+        "kentongan-salah-kode-ronda"
+      ],
+      "enforced_by_gate": "sync_skill.py:scan_private_release_leaks",
+      "rule": "Combine Camera Grammar v3.3 kinetic moves (crashZoomShot, orbitArcShot, followTrackShot, parallaxRevealShot, rackFocusDof) with energetic character animation (mode:'run', squash impulse, tongue_focus/jaw_drop/eye_roll) and immersive micro-world cutaways. NEVER leak private creator episode slugs/titles into scripts/ or .agents/skills/ — anti-repetition MUST rely strictly on each workspace's self-contained experience/anti_repetition_ledger.json."
     }
   ]
 }

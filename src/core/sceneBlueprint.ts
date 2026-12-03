@@ -247,41 +247,51 @@ export function synthesizeMoodRecipe(input: MoodInput): MoodRecipe {
   const prof = cloneProfile(PBR_PROFILES[baseId]);
   const particles: MoodParticleSpec[] = [];
 
-  // 1. Time-of-day modulation
+  // 1. Time-of-day modulation (v3.3: luminous sunlit golden/dawn/dusk skies — never premature dark/overcast!)
   if (input.timeOfDay === "dawn") {
-    prof.sun.color = "#ffd099";
+    prof.sun.color = "#ffd094";
     prof.sun.defaultEl = 14;
-    prof.sun.intensity = input.weather === "mist" ? 3.15 : 3.45;
-    prof.hemi.skyColor = "#9cc0db";
-    prof.hemi.groundColor = "#424f3c";
-    prof.hemi.intensity = 0.54;
+    prof.sun.defaultAzOffset = 20;
+    prof.sun.intensity = input.weather === "mist" ? 3.65 : 4.05;
+    prof.hemi.skyColor = "#a2c6e6";
+    prof.hemi.groundColor = "#5a5642";
+    prof.hemi.intensity = 0.44;
     prof.fog.type = "exp2";
-    prof.fog.color = "#c8d4d4";
-    prof.fog.density = input.weather === "mist" ? 0.015 : 0.012;
-    prof.sky.c = ["#e0cbb4", "#98b8cf", "#5b86ab", "#33587d", "#1d3552"];
-    prof.sky.cloudColor = "#f5dcc4";
-    prof.scatter.sunGlowCol = "#ffd9a8";
-    prof.scatter.horizonWarm = 0.36;
-    prof.cardLight = { tint: "#fcead6", shade: "#4d5e59", rimColor: "#ffcf96", rimStrength: 0.36 };
+    prof.fog.color = "#d6d9d4";
+    prof.fog.density = input.weather === "mist" ? 0.014 : 0.011;
+    prof.sky.c = ["#f6dab8", "#c2d4e8", "#74a4d2", "#3e72ac", "#224678"];
+    prof.sky.cloudColor = "#ffebd2";
+    prof.sky.cloudOpacity = 0.84;
+    prof.scatter.sunGlowCol = "#ffd9a2";
+    prof.scatter.sunGlowStr = 0.78;
+    prof.scatter.horizonWarm = 0.46;
+    prof.cardLight = { tint: "#fff0dc", shade: "#455b60", rimColor: "#ffd292", rimStrength: 0.50 };
   } else if (input.timeOfDay === "dusk") {
-    prof.sun.color = input.weather === "storm" ? "#d6b88e" : "#e8926a";
-    prof.sun.defaultEl = 12;
-    prof.sun.intensity = input.weather === "storm" ? 2.15 : 2.6;
-    prof.hemi.skyColor = input.weather === "storm" ? "#607080" : "#7078a8";
-    prof.hemi.groundColor = "#383430";
-    prof.hemi.intensity = 0.50;
+    const stormy = input.weather === "storm" || input.weather === "rain";
+    prof.sun.color = stormy ? "#d6b88e" : "#ffb468";
+    prof.sun.defaultEl = 14;
+    prof.sun.defaultAzOffset = 18;
+    prof.sun.intensity = stormy ? 2.15 : 4.35;
+    prof.hemi.skyColor = stormy ? "#607080" : "#92b0e0";
+    prof.hemi.groundColor = stormy ? "#383430" : "#b5744a";
+    prof.hemi.intensity = stormy ? 0.50 : 0.34;
     prof.fog.type = "exp2";
-    prof.fog.color = input.weather === "storm" ? "#464f59" : "#6c6378";
-    prof.fog.density = input.weather === "storm" ? 0.024 : 0.018;
-    prof.sky.c = input.weather === "storm"
+    prof.fog.color = stormy ? "#464f59" : "#d8b290";
+    prof.fog.density = stormy ? 0.024 : 0.0125;
+    prof.sky.c = stormy
       ? ["#525c69", "#424d5c", "#323c4a", "#232c38", "#171d26"]
-      : ["#df8966", "#8c6980", "#4f4b6e", "#2d3052", "#181d38"];
-    prof.sky.cloudColor = input.weather === "storm" ? "#636b78" : "#c78377";
-    prof.sky.cloudOpacity = input.weather === "storm" ? 0.85 : 0.72;
-    prof.scatter.stars = input.weather === "storm" ? 0.0 : 0.28;
-    if (input.weather === "storm") {
+      : ["#ffd498", "#f0a974", "#9888b8", "#4d6ba0", "#264378"];
+    prof.sky.cloudColor = stormy ? "#636b78" : "#ffdcb0";
+    prof.sky.cloudOpacity = stormy ? 0.85 : 0.84;
+    prof.scatter.sunGlowCol = stormy ? "#c8b090" : "#ffc278";
+    prof.scatter.sunGlowStr = stormy ? 0.14 : 0.86;
+    prof.scatter.horizonWarm = stormy ? 0.08 : 0.56;
+    prof.scatter.stars = stormy ? 0.0 : 0.04;
+    if (stormy) {
       prof.grade.params.tintS = [-0.002, -0.002];
       prof.cardLight = { tint: "#e3e8ed", shade: "#3f4650", rimColor: "#9eb8d6", rimStrength: 0.36 };
+    } else {
+      prof.cardLight = { tint: "#ffe0ba", shade: "#3b5268", rimColor: "#ffd694", rimStrength: 0.60 };
     }
   } else if (input.timeOfDay === "night") {
     prof.envIntensity = input.hasWarmSource ? 0.30 : 0.24;
@@ -297,9 +307,16 @@ export function synthesizeMoodRecipe(input: MoodInput): MoodRecipe {
       prof.grade.params.tintH = [0.004, 0.007];
     }
   } else if (input.timeOfDay === "golden" && !input.indoor) {
-    prof.sky.c = ["#e8be8c", "#98b8d6", "#5085ba", "#2e5a92", "#1b3a66"];
-    prof.sky.cloudColor = "#ffe2ba";
-    prof.sky.cloudOpacity = 0.76;
+    prof.sun.intensity = 4.4;
+    prof.sun.defaultEl = 17;
+    prof.sun.defaultAzOffset = 18;
+    prof.sky.c = ["#ffdaaa", "#e2c8b0", "#7baade", "#3e78c8", "#224e94"];
+    prof.sky.cloudColor = "#ffe8c6";
+    prof.sky.cloudOpacity = 0.84;
+    prof.scatter.sunGlowCol = "#ffc478";
+    prof.scatter.sunGlowStr = 0.85;
+    prof.scatter.horizonWarm = 0.48;
+    prof.cardLight = { tint: "#ffe0be", shade: "#385a6a", rimColor: "#ffdf9e", rimStrength: 0.58 };
     prof.fog.type = "exp2";
     prof.fog.density = Math.max(0.011, prof.fog.density);
   }
@@ -516,8 +533,10 @@ export function validateStoryBreakdown(breakdown: StoryBreakdown): BreakdownAudi
     }
     if (wc.signStylesUsed !== undefined) {
       const uniqSigns = new Set(wc.signStylesUsed.filter(Boolean));
-      if (uniqSigns.size === 0 || (uniqSigns.size === 1 && uniqSigns.has("classic_enamel"))) {
-        violations.push("[SIGNAGE_VARIETY] worldContext.signStylesUsed cannot rely solely on default 'classic_enamel' green-white boards — use authentic SignStyle variants (spanduk_warung, papan_kayu_cat, papan_kapur, seng_jadul, neon_box, poster_kertas)");
+      if (uniqSigns.has("plang_rt_rw") || uniqSigns.has("classic_enamel")) {
+        violations.push("[SIGNAGE_VARIETY] Legacy green-white boards ('plang_rt_rw' / 'classic_enamel') are permanently removed in v3.3 — use authentic Indonesian styles (papan_kayu_cat, spanduk_warung, papan_kapur, seng_jadul, neon_box, poster_kertas, plat_nomor_rumah)");
+      } else if (uniqSigns.size === 0) {
+        violations.push("[SIGNAGE_VARIETY] worldContext.signStylesUsed must declare >= 1 authentic SignStyle (papan_kayu_cat, spanduk_warung, papan_kapur, seng_jadul, neon_box, poster_kertas, plat_nomor_rumah)");
       }
     }
     if (wc.roadZoningApplied) {

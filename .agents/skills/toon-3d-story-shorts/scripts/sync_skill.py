@@ -7,6 +7,7 @@ Usage:
   python .agents/skills/toon-3d-story-shorts/scripts/sync_skill.py --update --sync-global
 """
 import argparse
+import json
 import pathlib
 import shutil
 import sys
@@ -14,6 +15,120 @@ import sys
 SKILL_DIR = pathlib.Path(__file__).resolve().parent.parent
 DEFAULT_REPO = SKILL_DIR.parent.parent.parent
 TEMPLATES_DIR = SKILL_DIR / "templates"
+
+# Private creator episode identifiers that MUST NEVER leak into the commercial/distributable skill package!
+PRIVATE_RELEASE_DENYLIST = (
+    "kampung-bentar-doang",
+    "kampung-nyiram-aspal-subuh",
+    "warung-toa-ayam-subuh",
+    "kentongan-salah-kode-ronda",
+    "kampung-pamer-genteng",
+    "pov-dompet-gajian",
+    "pak_darman",
+    "warung_bu_yati",
+    "tetangga_bilang_bentar_doang",
+)
+
+SAN_CHANGELOG = """# Learning by Experience — Automatic Skill Evolution Log (Commercial Clean Baseline)
+
+This workspace starts with a clean, self-contained `experience/` ledger pre-loaded with all calibrated
+`v3.3.0` engineering lessons (`lessons.json`) and creative surprise devices (`creative_playbook.json`).
+Every episode you produce in this repository automatically records its own metrics, anti-repetition
+fingerprint, and learned weight updates here via `scripts/learn_from_episode.py`.
+
+## [v3.3.0] Clean Engine Baseline Initialized
+- Calibrated L1 PBR + Editorial 2D engine, 2D-welded handheld props, volumetric sunlight/god-rays,
+  varied Indonesian architecture (`perumahan_lama_80an`, `house_2f_balkon`, `house_perumahan_kluster`),
+  village crowd builder, Camera Grammar v3.3, real-3D Box3 physics QA, and commercial-safe CC0 SFX.
+"""
+
+
+def sanitize_experience_bytes(rel_name: str, raw: bytes) -> bytes:
+    """Produces a 100% commercial-release sanitized template for experience/* (zero private creator episodes!)."""
+    if rel_name == "episodes.jsonl":
+        return b""
+    if rel_name == "CHANGELOG.md":
+        return SAN_CHANGELOG.encode("utf-8")
+    if rel_name == "anti_repetition_ledger.json":
+        data = json.loads(raw.decode("utf-8"))
+        clean = {
+            "schema_version": "3.3.0",
+            "used_village_archetypes": [],
+            "available_village_archetypes": data.get(
+                "available_village_archetypes",
+                [
+                    "gang_padat_kota",
+                    "kampung_jawa_tradisional",
+                    "perumahan_lama_80an",
+                    "kampung_pesisir_panggung",
+                    "desa_lereng_gunung",
+                ],
+            ),
+            "used_time_moods": [],
+            "preferred_next_time_moods": data.get(
+                "preferred_next_time_moods",
+                ["golden_afternoon", "morning_mist", "overcast_breeze", "dusk_twilight"],
+            ),
+            "used_hero_props": [],
+            "used_story_hooks": [],
+            "used_voice_casts": {},
+        }
+        return (json.dumps(clean, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    if rel_name == "lessons.json":
+        data = json.loads(raw.decode("utf-8"))
+        clean_lessons = []
+        for ls in data.get("lessons", []):
+            item = dict(ls)
+            item["origin_episodes"] = ["engine_calibration"]
+            item["recurrence"] = 1
+            clean_lessons.append(item)
+        clean = {
+            "schema_version": data.get("schema_version", "3.3.0"),
+            "updated_at": data.get("updated_at", "2026-12-03"),
+            "champion_episode": None,
+            "champion_score": 0.0,
+            "lessons": clean_lessons,
+        }
+        return (json.dumps(clean, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    if rel_name == "creative_playbook.json":
+        data = json.loads(raw.decode("utf-8"))
+        clean_devs = []
+        for dev in data.get("devices", []):
+            item = dict(dev)
+            item["uses"] = 0
+            item["last_used_episode"] = None
+            clean_devs.append(item)
+        clean = {
+            "schema_version": data.get("schema_version", "3.3.0"),
+            "devices": clean_devs,
+        }
+        return (json.dumps(clean, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    return raw
+
+
+def expected_template_bytes(repo: pathlib.Path, src_f: pathlib.Path, dst_f: pathlib.Path) -> bytes:
+    raw = norm_bytes(src_f)
+    try:
+        rel_exp = dst_f.relative_to(TEMPLATES_DIR / "experience")
+        return sanitize_experience_bytes(rel_exp.as_posix(), raw)
+    except ValueError:
+        return raw
+
+
+def scan_private_release_leaks() -> list[str]:
+    """Audits EVERY file inside the distributable skill directory for private episode slugs/names."""
+    leaks: list[str] = []
+    self_path = pathlib.Path(__file__).resolve()
+    for f in sorted(SKILL_DIR.rglob("*")):
+        if not f.is_file() or "__pycache__" in f.parts or f.resolve() == self_path:
+            continue
+        if f.suffix not in {".ts", ".tsx", ".py", ".mjs", ".js", ".json", ".jsonl", ".md", ".yml", ".yaml"}:
+            continue
+        txt = f.read_text(encoding="utf-8", errors="ignore").lower()
+        for tok in PRIVATE_RELEASE_DENYLIST:
+            if tok in txt:
+                leaks.append(f"PRIVATE LEAK '{tok}' found in {f.relative_to(SKILL_DIR)}")
+    return leaks
 
 DIR_SYNC_MAP = [
     ("src/core", "src/core", {".ts", ".tsx", ".md"}),
@@ -77,8 +192,8 @@ def do_update(repo: pathlib.Path) -> int:
     pairs = iter_repo_pairs(repo)
     for src_f, dst_f in pairs:
         dst_f.parent.mkdir(parents=True, exist_ok=True)
-        dst_f.write_bytes(norm_bytes(src_f))
-    print(f"[SYNC UPDATE] Copied {len(pairs)} files into {TEMPLATES_DIR.relative_to(repo)}")
+        dst_f.write_bytes(expected_template_bytes(repo, src_f, dst_f))
+    print(f"[SYNC UPDATE] Copied {len(pairs)} files (with sanitized commercial templates/experience/) into {TEMPLATES_DIR.relative_to(repo)}")
     return 0
 
 
@@ -90,7 +205,7 @@ def do_check(repo: pathlib.Path) -> int:
     for src_f, dst_f in pairs:
         if not dst_f.exists():
             diffs.append(f"MISSING in templates: {dst_f.relative_to(SKILL_DIR)}")
-        elif norm_bytes(src_f) != norm_bytes(dst_f):
+        elif expected_template_bytes(repo, src_f, dst_f) != norm_bytes(dst_f):
             diffs.append(f"DRIFT: {src_f.relative_to(repo)} != {dst_f.relative_to(SKILL_DIR)}")
 
     if TEMPLATES_DIR.exists():
@@ -98,10 +213,14 @@ def do_check(repo: pathlib.Path) -> int:
             if existing.is_file() and existing.resolve() not in expected_dsts:
                 diffs.append(f"STALE template file: {existing.relative_to(SKILL_DIR)}")
 
+    leaks = scan_private_release_leaks()
+    if leaks:
+        diffs.extend(leaks)
+
     if diffs:
         print("[SYNC CHECK FAIL]", *diffs, sep="\n  ")
         return 1
-    print(f"[SYNC CHECK PASS] All {len(pairs)} L1 engine/script/config/reference files match repo with zero drift.")
+    print(f"[SYNC CHECK PASS] All {len(pairs)} L1 engine/script/config/reference files match repo with zero drift AND 0 private release leaks.")
     return 0
 
 

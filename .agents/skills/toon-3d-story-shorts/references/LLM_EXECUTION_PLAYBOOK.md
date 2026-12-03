@@ -1,11 +1,11 @@
-# Cross-LLM Execution Playbook (`v3.2.0` — Model-Agnostic Operating Manual)
+# Cross-LLM Execution Playbook (`v3.3.0` — Model-Agnostic Operating Manual)
 
 > **Audience**: ANY AI coding agent or LLM (Claude, GPT, Gemini, Cursor, Codex, Windsurf) running in a fresh session or brand-new repository.
-> **Purpose**: Guarantee that you produce **1080×1920 30fps Blender-grade PBR + Editorial 2D story shorts** matching our calibrated v3.2 standards WITHOUT repeating any of the 15 historical failure classes (`experience/lessons.json` `L001–L017`).
+> **Purpose**: Guarantee that you produce **1080×1920 30fps Blender-grade PBR + Editorial 2D story shorts** matching our calibrated v3.3 standards (2D-welded handheld props, visible golden sunlight/god-rays, varied Indonesian architecture & crowds, Camera Grammar v3.3, zero green-white signs, & 100% clean commercial release) WITHOUT repeating any historical failure classes (`experience/lessons.json` `L001–L022`).
 
 ---
 
-## 0. Bootstrapping a Brand-New Repository (Zero Prior Context)
+## 0. Bootstrapping a Brand-New Repository (Zero Prior Context & Clean Commercial Baseline)
 
 If the current repository does NOT yet contain `src/core/`, `scripts/`, and `experience/`:
 
@@ -14,24 +14,23 @@ python <this-skill-dir>/scripts/bootstrap_workspace.py --target .
 npm install
 python scripts/fetch_cc0_assets.py --build-index --install-pack tier1_full --register-ts
 python scripts/fetch_cc0_sfx.py --list
-node scripts/qa_contract.mjs && node scripts/qa_scene_physics.mjs && node scripts/qa_breakdown.mjs
+node scripts/test_subtitles.mjs && node scripts/qa_contract.mjs && node scripts/qa_scene_physics.mjs && node scripts/qa_breakdown.mjs
 ```
 
-> **Never skip `experience/lessons.json`!** `bootstrap_workspace.py` copies the entire `experience/` memory bank (`episodes.jsonl`, `lessons.json`, `anti_repetition_ledger.json`, `creative_playbook.json`, `CHANGELOG.md`) into the new workspace so you inherit every lesson from day 1.
+> **Self-Contained Clean Experience Brain!** `bootstrap_workspace.py` installs a 100% sanitized commercial `experience/` directory (all calibrated `L001–L022` rules & `creative_playbook.json` pre-loaded, empty `episodes.jsonl` & clean `anti_repetition_ledger.json`, ZERO private creator video leaks!). Anti-repetition works purely from each workspace's own `experience/anti_repetition_ledger.json` even if older `src/series/*` folders are removed!
 
 ---
 
-## 1. Golden API Cheat Sheet (Copy-Paste Correct Patterns!)
+## 1. Golden API Cheat Sheet (Copy-Paste Correct v3.3 Patterns!)
 
-### A. Urban Street Zoning (NEVER Place a Building in the Middle of a Road!)
+### A. Urban Street Zoning & Varied Architecture (NEVER Place a Building Mid-Road!)
 ```ts
 const street = createVillageStreet({
   key: "ep_st",
-  archetype: "perumahan_lama_80an", // Pick an UNUSED archetype from `learn_from_episode.py --mode recall`!
-  assets,
-  alleyWidthM: 4.0,
-  layout: "straight", // or "t_junction" when hero shop faces approaching camera down an alley!
-  reserveHeroLot: { side: "right", z: -4.0, width: 5.5 },
+  archetype: "perumahan_lama_80an", // Pick UNUSED archetype from `learn_from_episode.py --mode recall`!
+  assets,                           // `perumahan_lama_80an` automatically builds wider 4.6m street + carports + 2F balconies!
+  layout: "straight",               // or "t_junction" when hero shop faces approaching camera down an alley!
+  reserveHeroLot: { side: "right", z: -4.0, width: 5.8 },
 });
 const lot = street.zoning.heroLots[0];
 heroWarung.group.position.set(...lot.pos);
@@ -39,52 +38,85 @@ heroWarung.group.rotation.y = lot.rotY;
 // Pass `street.zoning.roadCorridor` directly into `LocationBible.hazardCorridors` in `breakdown.ts`!
 ```
 
-### B. Multi-Style Signage & Interior Wall Artwork (ZERO Cloned Green-White Metal Boards!)
+### B. Multi-Style Signage & Interior Art (ZERO Green-White Boards — `plang_rt_rw` & `classic_enamel` DELETED!)
 ```ts
-// 1. Always pass explicit non-cloned `style:` matching the real-world object:
+// 1. Always pass explicit authentic `style:` matching the real-world object:
 const shopTex = signBoardTex("ep_warung_sign", ["WARUNG SOTO PAK DHE", "BUKA 05.30 • SOTO AYAM"], {
-  style: "spanduk_warung", // Options: "spanduk_warung" | "papan_kayu_cat" | "papan_kapur" | "seng_jadul" | "neon_box" | "poster_kertas" | "plang_rt_rw" (RT/RW ONLY!)
+  style: "spanduk_warung", // Valid v3.3 styles: "spanduk_warung" | "papan_kayu_cat" | "papan_kapur" | "seng_jadul" | "neon_box" | "poster_kertas" | "plat_nomor_rumah"
   weathered: true,
 });
 
 // 2. NEVER use signBoardTex for room paintings! Use `wallArtworkTex()` + synced `clockFaceTexAt()`:
 const artTex = wallArtworkTex("room_art_1", "rice_terrace", { caption: "PAGI DI DESA" });
-const clockTex = clockFaceTexAt("room_clk", "05:30"); // Same HH:MM as bedroom alarm clock!
+const clockTex = clockFaceTexAt("room_clk", "05:30");
 ```
 
-### C. Interior Rooms Without Double-Furniture (`createPBRRoomShell`)
+### C. Visible Golden Sunlight, Volumetric God-Rays & Crisp Shadows (`worldHelpers.ts`)
 ```ts
-// If placing CC0 furniture (sofa_01, coffeetable_01, television_01), ALWAYS use `empty_shell`:
-const room = createPBRRoomShell({ key: "ep_room", assets, roomType: "empty_shell", clockTime: "05:30", zOffset: 80 });
-// If story says "bedroom / kamar tidur", ALWAYS use `roomType: "bedroom"` (real bed + pillow + guling + nightstand!):
-const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom", clockTime: "05:30", zOffset: 80 });
+// Use `sunMode: "world"` for physically consistent alley sunlight, or place camera-relative sun ahead-diagonal (`sunAz: -24..+24`, `sunEl: 12..20`)!
+// Volumetric god-ray light shafts (`rig.sunRays`), warm sun flare (`rig.sunFlare`), & painterly wispy `cloudHD` activate automatically on golden/dawn/dusk/clear exteriors!
+const sunDir = applyPBRShotLighting(skyRig, shot.id, mood.lightKey, camSpec, camera, scene, {
+  gl,
+  hdriTex: assets.hdris[mood.profile.hdri],
+  profileOverride: mood.profile,
+  sunMode: "world",
+  sunAz: 18,
+  sunEl: 15,
+  godRaysOpacity: 0.18,
+});
 ```
 
-### D. 2D→3D Character Direction, Sockets, Grounded Shadows & Anti-Freeze Acting
+### D. 2D-Welded Handheld Props, Dynamic Crowds, Sprint/Squash & Direction Realism (ZERO Floating 3D Props!)
 ```ts
-// 1. Riding away from camera (`-Z`) or talking toward a building (`-Z`) -> use `bodyBack()` + `hat: "helmet"` on moto!
-bodyBack(p, { ...OUTFIT_RIDER, hat: "helmet", hatCol: "#2b5972" }, { mode: "ride_moto", armPose: "ride", breath: t, light: lA, editorial: true });
+// 1. ALL handheld/interactive props MUST be 2D-welded via `HeldProp` inside `bodyFront`/`bodySide`/`bodyBack`!
+//    NEVER use deprecated 3D `attachPropToActorSocket()` on new episodes!
+bodyFront(p, OUTFIT_HERO, {
+  mode: "run", // Dynamic sprint w/ bent knees & dust puffs!
+  phase: stepPhase,
+  expr: "jaw_drop", // New v3.3 expressions: "tongue_focus" | "jaw_drop" | "eye_roll"
+  prop: { kind: "bucket", wood: true, water: true, tilt: -0.25 }, // Also: megaphone, lantern, mallet, broom, spatula, plastic_bag, tray, fishing_rod!
+  propHand: "right",
+  squash: impactSquash, // 0.12 bounce on landings/reactions!
+  breath: t, light: lA, editorial: true,
+});
 
-// 2. Sleeping in bed or slumped on a warung counter -> use real sleep postures w/ Zzz:
-bodyFront(p, OUTFIT_MBAH, { mode: "sleep_desk", zzz: true, breath: t, light: lA, editorial: true });
+// 2. Running/riding away from camera (`-Z`) or facing building away -> use `bodyBack()` (supports `prop`, `mode: "run"`, `hijab`, `caping`!):
+bodyBack(p, { ...OUTFIT_RIDER, hat: "helmet" }, { mode: "ride_moto", armPose: "ride", breath: t, light: lA, editorial: true });
 
-// 3. Speaking character posing -> transition poses every <= 2.2s (NEVER freeze 4s in hands_up_shock!):
+// 3. Speaking character posing -> smooth pose transitions <= 2.2s via `poseAtBeat()` (returns `{ pose, expr, squash, blend }`!):
 const act = poseAtBeat(t, shotStartSec, [
   { afterSec: 0.0, pose: "hands_up_shock", expr: "shock" },
   { afterSec: 1.6, pose: "head_scratch", expr: "nervous" },
   { afterSec: 3.1, pose: "point", expr: "amused" },
 ]);
 
-// 4. Holding a 3D prop (megaphone, flashlight, tool) -> attach via 2D->3D socket, NEVER guess XYZ!
-attachPropToActorSocket(megaphoneObj, [bx, 0, bz], "mouth", cam, { aimTarget: warungPos, rotOffsetY: Math.PI });
-
-// 5. Always pass `groundY` on ActorPlace when jumping/riding so contact blob shadow stays on the floor!
-actors.push({ key: "...", draw: ..., x: bx, y: jumpY, z: bz, groundY: 0 });
-
-// 6. Single-hand held 2D prop (e.g. coffee mug) -> defaults to `propHand: "right"` (never duplicates into both hands!).
+// 4. Vary cast size naturally (2–6+ speaking roles) & populate crowd scenes w/ `createVillageCrowd()` (4–10+ villagers w/ hijabs, pecis, caping, 2D props!):
+const crowd = createVillageCrowd([
+  { id: "w1", x: -2.1, z: -5.2, expr: "curious", prop: { kind: "plastic_bag" } },
+  { id: "w2", x: 1.9, z: -6.4, facing: "back", mode: "walk", phase: t * 1.4 },
+  { id: "w3", x: -1.4, z: -8.0, expr: "laugh", armPose: "gossip_whisper" },
+  { id: "w4", x: 2.3, z: -7.5, expr: "shock", prop: { kind: "lantern", lit: true } },
+], t, lA);
+actors.push(...crowd);
 ```
 
-### E. Commercial-Safe YouTube Audio, Diegetic vs Comedic Gag & Voice DSP
+### E. Camera Grammar v3.3 & Immersive Micro-World Cutaways (`camera.ts`)
+```ts
+// Combine kinetic v3.3 moves with classic establishing/MCU framing + >= 1 immersive animated micro-world cutaway!
+crashZoomShot({ target: [0, 1.48, -3.2], fromPos: [0.4, 1.5, 0.8], fromFov: 54, toFov: 26, progress: u, t });
+orbitArcShot({ center: [0, 1.25, -4.0], radius: 3.4, height: 1.55, startDeg: -36, endDeg: 32, progress: u, t });
+followTrackShot({ actorPos: [rx, 0, rz], offset: [1.4, 1.35, 2.7], lookOffset: [0, 1.15, -0.4], t });
+parallaxRevealShot({ subject: [0, 1.3, -4.5], startPos: [-2.1, 1.4, 0.6], endPos: [1.6, 1.4, 0.6], progress: u, t });
+rackFocusDof({ fromTarget: [0.8, 1.1, -1.2], toTarget: [0, 1.35, -7.5], startF: 360, endF: 405, cInf: 15.0 });
+```
+
+### F. Interior Rooms Without Double-Furniture (`createPBRRoomShell`)
+```ts
+const room = createPBRRoomShell({ key: "ep_room", assets, roomType: "empty_shell", clockTime: "05:30", zOffset: 80 });
+const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom", clockTime: "05:30", zOffset: 80 });
+```
+
+### G. Commercial-Safe YouTube Audio, Diegetic vs Comedic Gag & Voice DSP
 ```json
 // In `voice/lines.json`:
 {
@@ -111,25 +143,28 @@ actors.push({ key: "...", draw: ..., x: bx, y: jumpY, z: bz, groundY: 0 });
 
 ---
 
-## 2. 15-Item Forbidden Anti-Pattern Rejection Matrix
+## 2. 18-Item Forbidden Anti-Pattern Rejection Matrix (`v3.3.0`)
 
 | # | Forbidden Anti-Pattern | Automated Blocker / Fix |
 |---|---|---|
-| 1 | Identical green-white metal boards (`#2e5945`/`#b0a388`) everywhere | `[V3.2_SIGNAGE_ANTI_CLONE]` → pass explicit `SignStyle` + `wallArtworkTex()` |
-| 2 | Warung / building sitting in the middle of a road | `[ROAD_RIGHT_OF_WAY]` & `[ROAD_RIGHT_OF_WAY_3D]` → use `reserveHeroLot` / `t_junction` |
-| 3 | CC0 sofa/table/TV stacked on default living-room `createPBRRoomKit` | `[V3.2_ROOM_NO_DOUBLE_FURNITURE]` → use `createPBRRoomShell({ roomType: "empty_shell" \| "bedroom" })` |
-| 4 | Kettle/props clipping inside display case or unmounted floating props | `[REAL_3D_COLLISION]` & `[FLOATING_PROP_3D]` in `qa_scene_physics.mjs` |
-| 5 | Floating lightbulbs w/o cords, detached Limasan roof tier, unstrung sachets | Fixed structurally in `warungAudioProps.ts` & `architecture.ts` |
-| 6 | Riding motorbike sideways/backwards without helmet | Use `bodyBack()` + `hat: "helmet"` when riding away from camera |
-| 7 | Floating 3D handheld props (megaphones/tools) at guessed XYZ | Always use `attachPropToActorSocket()` in `cast.ts` |
-| 8 | Two identical coffee mugs drawn in both hands | Fixed in `toon.ts` via `propHand` (default `"right"`) |
-| 9 | Missing 2D→3D shadows in daytime/indoor or blob shadow flying on jump | Fixed in `lights.ts` (`actorShadow: true`) & `cast.ts` (`groundY`) |
-| 10 | Sleeping actor snapping awake early in background before wake trigger | `[STATE_CONTINUITY]` in `sceneBlueprint.ts` (`stateTransitions`) |
-| 11 | Vehicle already parked at destination before its arrival shot | `[PROP_CONTINUITY]` in `sceneBlueprint.ts` (`propTimelines`) |
-| 12 | Speaking actor frozen in one pose (`hands_up_shock`) for > 2.4s | `[POSE_FREEZE]` → use `poseAtBeat()` |
-| 13 | Western espresso cart / highway crosswalk strips in rural kampung | `[V3.2_PROP_CULTURAL_FIT]` + `checkPropCulturalFit()` |
-| 14 | Crossfade (`xfade > 0`) ghosting across location cuts or half-sliced edge actors | `[TRANSITION_GHOSTING]` & `[EDGE_CROP_ACTOR]` in `sceneBlueprint.ts` |
-| 15 | Declaring episode done without watching/listening to final MP4 | **Mandatory Stage 6.5 Multimodal MP4 Critique** below! |
+| 1 | Legacy green-white boards (`plang_rt_rw` / `classic_enamel`) anywhere | `[V3.3_NO_GREEN_WHITE_SIGN]` → deleted from library; use `papan_kayu_cat`, `spanduk_warung`, `poster_kertas`, `plat_nomor_rumah`, etc. |
+| 2 | 3D floating handheld props (`attachPropToActorSocket`) | `[V3.3_HANDHELD_2D_ONLY]` → ALL handheld props MUST be 2D-welded via `HeldProp` in `toon.ts`! |
+| 3 | Dark overcast golden/senja skies with hidden sun | `worldHelpers.ts` (`sunRays`, `sunFlare`, `sunMode: "world"`) + luminous `dusk`/`dawn`/`golden` profiles! |
+| 4 | Hardcoded 4-character casts or empty lifeless crowd scenes | Vary speaking cast (2–6+ roles) + populate lively streets with `createVillageCrowd()`! |
+| 5 | Repetitive dark brown-brick boxes on every street | `architecture.ts` pastel plaster + `house_perumahan_kluster` + `house_2f_balkon` + open hillside garden gaps! |
+| 6 | Private episode slugs leaked into `scripts/` or `.agents/skills/` | `sync_skill.py` auto-sanitizes `templates/experience/` + runs `scan_private_release_leaks()`! |
+| 7 | Warung / building sitting in the middle of a road | `[ROAD_RIGHT_OF_WAY]` & `[ROAD_RIGHT_OF_WAY_3D]` → use `reserveHeroLot` / `t_junction` |
+| 8 | CC0 sofa/table/TV stacked on default living-room `createPBRRoomKit` | `[V3.2_ROOM_NO_DOUBLE_FURNITURE]` → use `createPBRRoomShell({ roomType: "empty_shell" \| "bedroom" })` |
+| 9 | Kettle/props clipping inside display case or unmounted floating props | `[REAL_3D_COLLISION]` & `[FLOATING_PROP_3D]` in `qa_scene_physics.mjs` |
+| 10 | Floating lightbulbs w/o cords, detached Limasan roof tier, unstrung sachets | Fixed structurally in `warungAudioProps.ts` & `architecture.ts` |
+| 11 | Riding motorbike sideways/backwards without helmet | Use `bodyBack()` + `hat: "helmet"` when riding away from camera |
+| 12 | Two identical coffee mugs drawn in both hands | Fixed in `toon.ts` via `propHand` (default `"right"`) |
+| 13 | Missing 2D→3D shadows in daytime/indoor or blob shadow flying on jump | Fixed in `lights.ts` (`actorShadow: true`, darkened `blob`) & `cast.ts` (`groundY`) |
+| 14 | Sleeping actor snapping awake early in background before wake trigger | `[STATE_CONTINUITY]` in `sceneBlueprint.ts` (`stateTransitions`) |
+| 15 | Vehicle already parked at destination before its arrival shot | `[PROP_CONTINUITY]` in `sceneBlueprint.ts` (`propTimelines`) |
+| 16 | Speaking actor frozen in one pose (`hands_up_shock`) for > 2.4s | `[POSE_FREEZE]` → use `poseAtBeat()` |
+| 17 | Western espresso cart / highway crosswalk strips in rural kampung | `[V3.2_PROP_CULTURAL_FIT]` + `checkPropCulturalFit()` |
+| 18 | Crossfade (`xfade > 0`) ghosting across location cuts or skipping MP4 critique | `[TRANSITION_GHOSTING]`, `[EDGE_CROP_ACTOR]`, & **Mandatory Stage 6.5 Multimodal MP4 Critique**! |
 
 ---
 

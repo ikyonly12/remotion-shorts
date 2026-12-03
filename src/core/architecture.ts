@@ -26,6 +26,8 @@ export type VillageArchetype =
 export type BuildingKind =
   | "house_1f_classic"
   | "house_2f_kontrakan"
+  | "house_2f_balkon"
+  | "house_perumahan_kluster"
   | "house_limasan"
   | "house_stilt_wood"
   | "warung_shophouse"
@@ -205,11 +207,20 @@ export function createModularBuilding(opts: ModularBuildingOpts): THREE.Group {
   const g = new THREE.Group();
   const r = (k: number) => srnd(seed, k);
 
-  const w = kind === "corner_kiosk" ? 3.2 + r(1) * 0.8 : kind === "house_2f_kontrakan" ? 5.6 + r(1) * 1.4 : 4.5 + r(1) * 1.7;
-  const h = kind === "house_2f_kontrakan" ? 6.1 + r(2) * 0.6 : kind === "corner_kiosk" ? 2.9 + r(2) * 0.4 : 3.55 + r(2) * 0.75;
+  const isTwoFloor = kind === "house_2f_kontrakan" || kind === "house_2f_balkon";
+  const w =
+    kind === "corner_kiosk"
+      ? 3.2 + r(1) * 0.8
+      : kind === "house_perumahan_kluster"
+        ? 6.0 + r(1) * 1.4
+        : isTwoFloor
+          ? 5.6 + r(1) * 1.4
+          : 4.5 + r(1) * 1.7;
+  const h = isTwoFloor ? 6.1 + r(2) * 0.6 : kind === "corner_kiosk" ? 2.9 + r(2) * 0.4 : 3.55 + r(2) * 0.75;
   const d = kind === "corner_kiosk" ? 3.2 : 4.2 + r(3) * 1.1;
 
-  const useBrick = kind === "house_limasan" || r(4) > 0.72;
+  // v3.3: Keep brick rare & intentional (never force dark uniform brick onto every limasan/house!)
+  const useBrick = kind !== "house_perumahan_kluster" && kind !== "house_2f_balkon" && r(4) > 0.85;
   const useWoodWall = kind === "house_stilt_wood";
   const wallTri = useWoodWall
     ? assets.pbr.brown_planks_05
@@ -223,9 +234,9 @@ export function createModularBuilding(opts: ModularBuildingOpts): THREE.Group {
     key: `mb_wl_${key}`,
     color: useWoodWall ? "#c8ab88" : wallCol,
     triplet: wallTri ? repPBR(wallTri, Math.max(1.5, w * 0.38), Math.max(1.2, h * 0.35)) : null,
-    roughness: 0.91,
-    normalScale: 1.2,
-    worldDirt: { bottomY: 0, topY: 1.25, color: "#3b442d", strength: 0.52, variation: 0.36 },
+    roughness: 0.90,
+    normalScale: 1.15,
+    worldDirt: { bottomY: 0, topY: 1.1, color: "#424a32", strength: 0.38, variation: 0.32 },
   });
 
   const woodMat = makePBRMat({
@@ -323,8 +334,16 @@ export function createModularBuilding(opts: ModularBuildingOpts): THREE.Group {
     g.add(rec, panel, knob, roster);
 
     if (numLabel) {
-      const nTex = signBoardTex(`mb_num_${key}_${numLabel}`, [numLabel], { w: 160, h: 80, bg: "#1c4a82", textCol: "#f5f2ea", fontSize: 40, weathered: false });
-      const nPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.13), new THREE.MeshStandardMaterial({ map: nTex, roughness: 0.65 }));
+      const nTex = signBoardTex(`mb_num_${key}_${numLabel}`, [numLabel], {
+        w: 180,
+        h: 88,
+        style: "plat_nomor_rumah",
+        bg: "#1e4b82",
+        textCol: "#f5f2ea",
+        fontSize: 40,
+        weathered: false,
+      });
+      const nPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.14), new THREE.MeshStandardMaterial({ map: nTex, roughness: 0.58 }));
       nPlate.position.set(dx + 0.58, baseY + 2.06, 0.042);
       nPlate.layers.set(NOINK);
       g.add(nPlate);
@@ -381,6 +400,61 @@ export function createModularBuilding(opts: ModularBuildingOpts): THREE.Group {
     const ledge = new THREE.Mesh(boxGeo(V(-w / 2 - 0.08, baseY + 3.12, -0.02), V(w / 2 + 0.08, baseY + 3.28, 0.34), 0, true), wallMat);
     ledge.castShadow = ledge.receiveShadow = true;
     g.add(ledge);
+  } else if (kind === "house_2f_balkon") {
+    // Modern/1990s Indonesian 2-story house with projecting concrete balcony, iron balustrade & upper sliding glass door!
+    addWindow(-doorSide * w * 0.22, baseY + 1.56, 1.42, 1.22);
+    addWindow(-w * 0.22, baseY + 4.42, 1.32, 1.38);
+    // Upper sliding glass balcony door on right half
+    const bDoor = new THREE.Mesh(boxGeo(V(w * 0.08, baseY + 3.30, 0.015), V(w * 0.36, baseY + 5.15, 0.06), 0, true), glassWin);
+    const bFrame = new THREE.Mesh(boxGeo(V(w * 0.21, baseY + 3.30, 0.03), V(w * 0.23, baseY + 5.15, 0.08), 0, true), metalMat);
+    const slab = new THREE.Mesh(boxGeo(V(-w / 2 + 0.1, baseY + 3.12, 0), V(w / 2 - 0.1, baseY + 3.30, 1.18), 0, true), wallMat);
+    slab.castShadow = slab.receiveShadow = true;
+    g.add(bDoor, bFrame, slab);
+    // Balcony black iron railing & vertical spindles
+    const topRail = new THREE.Mesh(boxGeo(V(-w / 2 + 0.14, baseY + 4.18, 1.10), V(w / 2 - 0.14, baseY + 4.24, 1.16), 0, true), metalMat);
+    const sideRailL = new THREE.Mesh(boxGeo(V(-w / 2 + 0.14, baseY + 4.18, 0.02), V(-w / 2 + 0.20, baseY + 4.24, 1.16), 0, true), metalMat);
+    const sideRailR = new THREE.Mesh(boxGeo(V(w / 2 - 0.20, baseY + 4.18, 0.02), V(w / 2 - 0.14, baseY + 4.24, 1.16), 0, true), metalMat);
+    g.add(topRail, sideRailL, sideRailR);
+    for (let rx = -w / 2 + 0.26; rx <= w / 2 - 0.24; rx += 0.32) {
+      const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.90, 6), metalMat);
+      sp.position.set(rx, baseY + 3.74, 1.13);
+      g.add(sp);
+    }
+  } else if (kind === "house_perumahan_kluster") {
+    // Classic Indonesian residential Perumahan house: wide terrace bay window + twin veranda pillars + steel carport + sliding iron gate!
+    addWindow(-doorSide * w * 0.18, baseY + 1.56, 1.65, 1.24);
+    const accentTrim = makePBRMat({ key: `mb_ptrim_${key}`, color: accentCol, roughness: 0.78 });
+    // Twin plastered veranda pillars flanking front porch (strictly within 1.66m yard setback, clear of road!)
+    for (const px of [-w * 0.42, w * 0.06]) {
+      const pil = new THREE.Mesh(boxGeo(V(px - 0.13, baseY, 0.96), V(px + 0.13, baseY + 2.68, 1.22), 0, true), accentTrim);
+      pil.castShadow = pil.receiveShadow = true;
+      g.add(pil);
+    }
+    // Concrete carport slab + corrugated poly/metal carport canopy on opposite side
+    const cpX0 = w * 0.08;
+    const cpX1 = w * 0.50;
+    const cpRoof = new THREE.Mesh(boxGeo(V(cpX0, baseY + 2.52, 0.0), V(cpX1, baseY + 2.60, 1.60), 0, true), corrMat);
+    cpRoof.rotation.x = 0.08;
+    cpRoof.castShadow = cpRoof.receiveShadow = true;
+    const cpPost = new THREE.Mesh(new THREE.BoxGeometry(0.09, 2.52, 0.09), metalMat);
+    cpPost.position.set(cpX1 - 0.08, baseY + 1.26, 1.50);
+    cpPost.castShadow = true;
+    g.add(cpRoof, cpPost);
+    // Low perumahan masonry fence + sliding black wrought-iron gate across front yard!
+    const lowWall = new THREE.Mesh(boxGeo(V(-w / 2, baseY, 1.44), V(w * 0.05, baseY + 0.88, 1.62), 0, true), checkerMat);
+    const capWall = new THREE.Mesh(boxGeo(V(-w / 2 - 0.02, baseY + 0.88, 1.42), V(w * 0.07, baseY + 0.96, 1.65), 0, true), accentTrim);
+    lowWall.castShadow = lowWall.receiveShadow = true;
+    g.add(lowWall, capWall);
+    // Sliding iron gate bars in front of carport
+    const gTop = new THREE.Mesh(boxGeo(V(w * 0.08, baseY + 1.28, 1.50), V(w * 0.48, baseY + 1.34, 1.56), 0, true), metalMat);
+    const gBot = new THREE.Mesh(boxGeo(V(w * 0.08, baseY + 0.12, 1.50), V(w * 0.48, baseY + 0.18, 1.56), 0, true), metalMat);
+    g.add(gTop, gBot);
+    for (let gx = w * 0.12; gx <= w * 0.46; gx += 0.22) {
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.14, 6), metalMat);
+      bar.position.set(gx, baseY + 0.73, 1.53);
+      bar.castShadow = true;
+      g.add(bar);
+    }
   } else {
     addWindow(-doorSide * w * 0.20, baseY + 1.58, 1.26, 1.14);
   }
@@ -436,7 +510,15 @@ export function createModularBuilding(opts: ModularBuildingOpts): THREE.Group {
     const ventBar = new THREE.Mesh(boxGeo(V(-w * 0.28, yTop + 0.32, 0.01), V(w * 0.28, yTop + 0.56, 0.06), 0, true), darkRecess);
     g.add(ventBar);
     if (yearPlaque) {
-      const yTex = signBoardTex(`mb_yr_${key}`, [yearPlaque], { w: 180, h: 64, bg: "#d9d0bd", textCol: "#2b2520", fontSize: 38, weathered: true });
+      const yTex = signBoardTex(`mb_yr_${key}`, [yearPlaque], {
+        w: 180,
+        h: 64,
+        style: "papan_kayu_cat",
+        bg: "#d9d0bd",
+        textCol: "#2b2520",
+        fontSize: 38,
+        weathered: true,
+      });
       const yMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.20), new THREE.MeshStandardMaterial({ map: yTex, roughness: 0.9 }));
       yMesh.position.set(0, yTop + 0.88, 0.025);
       yMesh.layers.set(NOINK);
@@ -445,7 +527,7 @@ export function createModularBuilding(opts: ModularBuildingOpts): THREE.Group {
   }
 
   // Veranda Canopy + Optional Diamond Ceramic Tile Fence (clear of doorway!)
-  const hasAwning = kind !== "house_2f_kontrakan" || r(7) > 0.35;
+  const hasAwning = kind !== "house_2f_kontrakan" && kind !== "house_2f_balkon" && kind !== "house_perumahan_kluster";
   if (hasAwning) {
     const aw = new THREE.Mesh(boxGeo(V(-w / 2 - 0.12, baseY + 2.48, 0), V(w / 2 + 0.12, baseY + 2.57, 1.18), 0, true), corrMat);
     aw.rotation.x = 0.14;
@@ -556,47 +638,57 @@ export interface VillageStreetOpts {
 
 const ARCHETYPE_PALETTES: Record<
   VillageArchetype,
-  { walls: string[]; accents: string[]; roofs: string[]; kinds: BuildingKind[]; roadPbr: string; roadCol: string }
+  { walls: string[]; accents: string[]; roofs: string[]; kinds: BuildingKind[]; roadPbr: string; roadCol: string; defaultWidthM: number; openGardenChance: number }
 > = {
   gang_padat_kota: {
-    walls: ["#cdc6b6", "#c4ccb8", "#d6ccb8", "#bec8cc", "#cfc4b2"],
-    accents: ["#2e5946", "#3a566b", "#5c4a38", "#355c54"],
-    roofs: ["#9e553b", "#8a4b36", "#7a533e"],
-    kinds: ["house_1f_classic", "house_2f_kontrakan", "warung_shophouse", "house_1f_classic", "house_2f_kontrakan"],
+    walls: ["#e8e0d2", "#cde0d4", "#eddcc2", "#cad9e6", "#e6d2c4"],
+    accents: ["#3c5c75", "#7a4e36", "#46685e", "#8f523b"],
+    roofs: ["#a85a3e", "#924f38", "#7d5540"],
+    kinds: ["house_1f_classic", "house_2f_balkon", "warung_shophouse", "house_2f_kontrakan", "house_1f_classic"],
     roadPbr: "concrete_floor_damaged_01",
-    roadCol: "#a29c90",
+    roadCol: "#a8a296",
+    defaultWidthM: 3.6,
+    openGardenChance: 0.0,
   },
   kampung_jawa_tradisional: {
-    walls: ["#d4c4a8", "#cbb89c", "#d9cdb6", "#c7b299"],
-    accents: ["#5e432c", "#2e5242", "#6e4c30"],
-    roofs: ["#a85a3a", "#944d34", "#b26342"],
+    walls: ["#eee4cf", "#e2d3b8", "#d2decb", "#e8d6b4", "#dfd4c4"],
+    accents: ["#694a30", "#7c4c34", "#4f6548", "#8a623c"],
+    roofs: ["#b25e3c", "#9c5136", "#ba6844"],
     kinds: ["house_limasan", "house_1f_classic", "warung_shophouse", "house_limasan", "corner_kiosk"],
     roadPbr: "asphalt_02",
-    roadCol: "#7b7870",
+    roadCol: "#807d75",
+    defaultWidthM: 3.9,
+    openGardenChance: 0.14,
   },
   perumahan_lama_80an: {
-    walls: ["#d8d2c4", "#cad4c8", "#dcd2bc", "#c8cfd4"],
-    accents: ["#2f6148", "#3b5870", "#735438"],
-    roofs: ["#a85c3e", "#8f4e38", "#9c563c"],
-    kinds: ["house_1f_classic", "house_1f_classic", "house_2f_kontrakan", "corner_kiosk"],
+    walls: ["#f0e8d8", "#d0e2d5", "#ede0bc", "#cde0ec", "#ecd3c2"],
+    accents: ["#3a5d78", "#7a583b", "#496c59", "#8c523c"],
+    roofs: ["#b05f40", "#965139", "#a35a3e"],
+    kinds: ["house_perumahan_kluster", "house_2f_balkon", "house_1f_classic", "house_perumahan_kluster", "corner_kiosk"],
     roadPbr: "concrete_floor_damaged_01",
-    roadCol: "#9c988e",
+    roadCol: "#a6a298",
+    defaultWidthM: 4.6,
+    openGardenChance: 0.08,
   },
   kampung_pesisir_panggung: {
-    walls: ["#cbb394", "#a8c0c4", "#d6c5a8", "#b8c7b8"],
-    accents: ["#2e6678", "#2d6b58", "#8f4e38"],
-    roofs: ["#7a8791", "#8c5442", "#58707d"],
+    walls: ["#dfd0b4", "#b8d6dc", "#eadbc2", "#c8dccb"],
+    accents: ["#2d6a80", "#8f523a", "#4e6d7a"],
+    roofs: ["#7a8b96", "#965844", "#5c7584"],
     kinds: ["house_stilt_wood", "house_stilt_wood", "warung_shophouse", "corner_kiosk"],
     roadPbr: "brown_planks_05",
-    roadCol: "#9e8668",
+    roadCol: "#a88f70",
+    defaultWidthM: 3.7,
+    openGardenChance: 0.18,
   },
   desa_lereng_gunung: {
-    walls: ["#d2cbbd", "#c6c4b6", "#d8cebc", "#c2cabf"],
-    accents: ["#2d4f40", "#4d453b", "#3a5461"],
-    roofs: ["#8f4d36", "#6b737a", "#9c593e"],
-    kinds: ["house_limasan", "house_stilt_wood", "house_1f_classic", "corner_kiosk"],
+    walls: ["#ece5d6", "#d2ded4", "#e6dbc6", "#cedae2"],
+    accents: ["#5e4b3c", "#3e5b6a", "#78533b", "#4a6552"],
+    roofs: ["#9c543a", "#6e7a82", "#a86042"],
+    kinds: ["house_limasan", "house_stilt_wood", "house_1f_classic", "house_2f_balkon", "corner_kiosk"],
     roadPbr: "concrete_moss",
-    roadCol: "#8d8d82",
+    roadCol: "#949488",
+    defaultWidthM: 4.1,
+    openGardenChance: 0.28,
   },
 };
 
@@ -612,13 +704,13 @@ export function createVillageStreet(opts: VillageStreetOpts): {
   setNightLamps: (on: boolean) => void;
   zoning: StreetZoning;
 } {
+  const pal = ARCHETYPE_PALETTES[opts.archetype];
   const {
     key,
-    archetype,
     assets,
     seed = 42,
     lengthM = 48,
-    alleyWidthM = 3.6,
+    alleyWidthM = pal.defaultWidthM,
     withDrainGutter = true,
     nightLampsOn = false,
     layout = "straight",
@@ -626,7 +718,6 @@ export function createVillageStreet(opts: VillageStreetOpts): {
   } = opts;
 
   const group = new THREE.Group();
-  const pal = ARCHETYPE_PALETTES[archetype];
   const r = (k: number) => srnd(seed, k);
 
   // 1. Intimate Textured Street Pavement (cracked concrete / asphalt / timber pier)
@@ -726,6 +817,38 @@ export function createVillageStreet(opts: VillageStreetOpts): {
       }
       idx++;
       const bSeed = seed * 31 + idx * 17;
+      // v3.3 Spatial Morphology: open hillside garden / stone retaining wall breaks corridor monotony in rural/suburban archetypes!
+      if (pal.openGardenChance > 0 && idx > 1 && srnd(bSeed, 19) < pal.openGardenChance) {
+        const gapW = 4.2 + srnd(bSeed, 20) * 2.2;
+        const zMid = curZ + gapW * 0.5;
+        const stoneMat = makePBRMat({
+          key: `${key}_stw_${idx}`,
+          color: "#888479",
+          triplet: assets.pbr.concrete_moss ? repPBR(assets.pbr.concrete_moss, 2, 0.8) : null,
+          roughness: 0.92,
+        });
+        const lowTerrace = new THREE.Mesh(
+          boxGeo(V(side * (wallFaceDist - 0.15) - 0.28, 0, zMid - gapW * 0.48), V(side * (wallFaceDist - 0.15) + 0.28, 0.72, zMid + gapW * 0.48), 0, true),
+          stoneMat,
+        );
+        lowTerrace.castShadow = lowTerrace.receiveShadow = true;
+        group.add(lowTerrace);
+        const foliagePool = [assets.glbs.anthurium_botany_01, assets.glbs.fern_02].filter(Boolean);
+        for (let fi = 0; fi < 3; fi++) {
+          const glb = foliagePool[fi % foliagePool.length];
+          if (glb) {
+            group.add(
+              placeCC0Model(glb, {
+                pos: [side * (wallFaceDist + 0.65 + (fi % 2) * 0.7), 0, zMid + (fi - 1) * 1.15],
+                targetHeight: 0.85 + srnd(bSeed, 21 + fi) * 0.55,
+                rotY: srnd(bSeed, 25 + fi) * 6.28,
+              }),
+            );
+          }
+        }
+        curZ += gapW + 0.6;
+        continue;
+      }
       const kind = pal.kinds[(idx + Math.floor(r(idx * 3) * pal.kinds.length)) % pal.kinds.length];
       const bldg = createModularBuilding({
         key: `${key}_b${idx}`,
@@ -758,7 +881,7 @@ export function createVillageStreet(opts: VillageStreetOpts): {
       } else if (assets.glbs.fern_02) {
         group.add(placeCC0Model(assets.glbs.fern_02, { pos: [porchX, 0, zCenter + bw * 0.24], targetHeight: 0.52, rotY: srnd(bSeed, 13) * 6 }));
       }
-      if (assets.glbs.exterior_aircon_unit && kind === "house_2f_kontrakan") {
+      if (assets.glbs.exterior_aircon_unit && (kind === "house_2f_kontrakan" || kind === "house_2f_balkon")) {
         group.add(placeCC0Model(assets.glbs.exterior_aircon_unit, {
           pos: [side * (wallFaceDist - 0.16), 2.9, zCenter - 0.6],
           rotY: side < 0 ? Math.PI / 2 : -Math.PI / 2,

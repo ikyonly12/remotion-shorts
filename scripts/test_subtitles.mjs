@@ -18,9 +18,21 @@ const effectiveClearance = colGapPx - strokePx - scaleOverhangPx;
 console.log(`[SUBTITLE CSS] colGap=${colGapPx}px stroke=${strokePx}px scaleOverhang=${scaleOverhangPx}px -> minClearance=${effectiveClearance}px`);
 assert.ok(effectiveClearance >= 8, `Word gap too tight (${effectiveClearance}px < 8px) — words risk touching!`);
 
-// 2. Verify chunkWords logic on target words.json (defaults to kampung-pamer-genteng if omitted)
-const wordsPath = process.argv[2] || "src/series/kampung-pamer-genteng/voice/words.json";
-const words = JSON.parse(fs.readFileSync(wordsPath, "utf8").replace(/^\uFEFF/, ""));
+// 2. Verify chunkWords logic on target words.json (or built-in synthetic 66-word sample for clean buyer repos!)
+const SAMPLE_WORDS = [
+  "Sore", "itu", "matahari", "mulai", "turun", "di", "ujung", "gang.",
+  "Warga", "satu", "per", "satu", "keluar", "dari", "teras", "rumah.",
+  "Ada", "yang", "membawa", "ember", "air,", "ada", "yang", "menenteng", "sapu.",
+  "Semua", "bertanya-tanya,", "kenapa", "lampu", "pos", "ronda", "menyala", "lebih", "awal?",
+  "Ternyata", "ada", "aturan", "unik", "yang", "jarang", "diketahui", "orang", "kota.",
+  "Bukan", "sekadar", "kebiasaan", "lama,", "melainkan", "cara", "sederhana", "menjaga", "keamanan.",
+  "Dari", "ujung", "jalan", "sampai", "warung,", "semua", "langsung", "paham", "tanpa", "perlu", "berteriak", "keras.",
+].map((word, idx) => ({ word, s: Number((idx * 0.34).toFixed(2)), e: Number((idx * 0.34 + 0.28).toFixed(2)) }));
+
+const wordsPath = process.argv[2];
+const words = wordsPath
+  ? JSON.parse(fs.readFileSync(wordsPath, "utf8").replace(/^\uFEFF/, ""))
+  : SAMPLE_WORDS;
 const maxWords = 3;
 const maxChars = 22;
 const chunks = [];

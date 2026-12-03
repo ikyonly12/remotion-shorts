@@ -6,32 +6,33 @@ description: >-
   Remotion and Three.js.
 license: MIT
 metadata:
-  version: "3.2.0"
+  version: "3.3.0"
   format: "1080x1920@30fps"
   render_mode: "cinematic_pbr"
   learning_automation: "auto-evolve"
   asset_acquisition: "autonomous-cc0"
   cross_llm_portable: "true"
+  commercial_clean: "true"
 ---
 
-# Toon 3D Story Shorts (`1080×1920`, `30 fps`, Systemic Reality Engine v3.2)
+# Toon 3D Story Shorts (`1080×1920`, `30 fps`, Cinematic Realism Engine v3.3)
 
-Produce original vertical animated story shorts in a **2D-editorial-characters-in-Blender-grade-3D-PBR-worlds** pipeline (Remotion + Three.js + Poly Haven & AmbientCG CC0 glTF/PBR/Decals + Commercial-Safe CC0 SFX + Voice DSP + ElevenLabs Character Casting + Python `-14.2 LUFS` mastering + Real-3D `Box3` Physics QA + Automated **Learning by Experience** + Mandatory **Multimodal MP4 Critique**).
+Produce original vertical animated story shorts in a **2D-editorial-characters-in-Blender-grade-3D-PBR-worlds** pipeline (Remotion + Three.js + Volumetric Sunlight/God-Rays + 2D-Welded Handheld Props + Poly Haven & AmbientCG CC0 glTF/PBR/Decals + Commercial-Safe CC0 SFX + Voice DSP + ElevenLabs Character Casting + Python `-14.2 LUFS` mastering + Real-3D `Box3` Physics QA + Automated **Learning by Experience** + Mandatory **Multimodal MP4 Critique**).
 
 > **CRITICAL FOR ANY LLM IN A NEW SESSION OR NEW REPOSITORY**:
-> Read [references/LLM_EXECUTION_PLAYBOOK.md](references/LLM_EXECUTION_PLAYBOOK.md) FIRST! It contains exact bootstrap commands, copy-pasteable v3.2 API patterns, the 15-item anti-pattern rejection table, and the exact exit-code-0 preflight + multimodal MP4 critique protocol.
+> Read [references/LLM_EXECUTION_PLAYBOOK.md](references/LLM_EXECUTION_PLAYBOOK.md) FIRST! It contains exact bootstrap commands, copy-pasteable v3.3 API patterns, the anti-pattern rejection matrix, and the exact exit-code-0 preflight + multimodal MP4 critique protocol.
 
 ---
 
 ## Step 0: Bootstrap (If New Repo), Experience Recall & Autonomous Asset Acquisition
 
-1. **If bootstrapping a brand-new repository** (copies `src/core/`, `scripts/`, `experience/`, `workflows/`, `public/models/` & `public/sfx/` manifests, and configs):
+1. **If bootstrapping a brand-new repository** (copies `src/core/`, `scripts/`, clean sanitized `experience/`, `workflows/`, `public/models/` & `public/sfx/` manifests, and configs — ZERO private creator episodes!):
    ```bash
    python <this-skill-dir>/scripts/bootstrap_workspace.py --target .
    npm install
    python scripts/fetch_cc0_assets.py --build-index --install-pack tier1_full --register-ts
    ```
-2. **Run Experience Recall FIRST** (prints active weighted lessons `L001–L017`, forbidden archetype/mood repeats & creative surprise recommendations):
+2. **Run Experience Recall FIRST** (prints active weighted lessons `L001–L022`, self-contained anti-repetition history from `experience/anti_repetition_ledger.json`, & creative surprise recommendations — NEVER peek at old `src/series/*` folders!):
    ```bash
    python scripts/learn_from_episode.py --mode recall --slug <new-slug>
    ```
@@ -51,18 +52,21 @@ Produce original vertical animated story shorts in a **2D-editorial-characters-i
 
 ---
 
-## Non-Negotiable Production & Systemic Prevention Rules (`v3.2.0`)
+## Non-Negotiable Production & Cinematic Realism Rules (`v3.3.0`)
 
 1. **Zero Local WebGL Rendering**: NEVER run `renderStill`, `renderMedia`, `remotion render`, `remotion studio`, or `scripts/render-still.mjs` locally. All WebGL stills (`render-stills.yml`, `scale=1`) and full 1080p renders (`render-sharded.yml`, 20 shards × 2 tabs, `grain: false`, `<= 55 MB`) execute on GitHub Actions.
-2. **Strict Per-Episode Folder Isolation**: Every new episode lives solely in `src/series/<slug>/` (`SCRIPT.md`, `breakdown.ts`, `story.ts`, `world.ts`, `voice/`, `audio/`). Never edit or overwrite previous episodes (`src/videos/*`, older `src/series/*`). Only register the new `<Composition>` in `src/Root.tsx`.
-3. **Zero Cloned Green-White Signboards (`[V3.2_SIGNAGE_ANTI_CLONE]`)**: ALWAYS pass explicit `style` to `signBoardTex()` (`spanduk_warung`, `papan_kayu_cat`, `papan_kapur`, `seng_jadul`, `neon_box`, `poster_kertas`; `plang_rt_rw` strictly for civic RT/RW boards). Use `wallArtworkTex()` for interior paintings and `clockFaceTexAt(key, worldClockTime)` so all clocks agree!
-4. **Urban Road Right-of-Way Zoning (`[ROAD_RIGHT_OF_WAY]` & `[ROAD_RIGHT_OF_WAY_3D]`)**: NEVER place buildings/warungs/kiosks in the middle of an active road carriageway! Use `createVillageStreet({ reserveHeroLot, layout })` and bind `street.zoning.roadCorridor` into `LocationBible.hazardCorridors` (`roadZoningApplied: true`).
-5. **Real-3D Collision, Room Shell & Zero-Floating (`scripts/qa_scene_physics.mjs`)**: Use `createPBRRoomShell({ roomType: "empty_shell" | "bedroom" })` so CC0 furniture never double-stacks and bedrooms have real beds; ensure zero floating bulbs/roofs/sachets, realistic indoor dust sizes (`<= 0.016`), and zero props inside display cases.
-6. **2D→3D Character Realism & Continuity**:
-   - Use `bodyBack()` whenever riding away from camera (`hat: "helmet"` on motorbikes) or facing buildings away from camera.
-   - Use `sleep_lying` / `sleep_desk` for sleeping, `attachPropToActorSocket()` for handheld 3D props (megaphones/tools), `poseAtBeat()` (`<= 2.2s` pose hold), `groundY` for grounded blob shadows, `actorShadow: true` across day/night/indoor, and `stateTransitions` + `propTimelines` in `breakdown.ts` so sleeping actors stay asleep in background shots and vehicles never teleport!
-   - Use hard cuts (`xfade: 0`) across location changes (`[TRANSITION_GHOSTING]`) and validate `passiveActors` against `[EDGE_CROP_ACTOR]`.
-7. **Bilingual Flexibility (`en` | `id`)**: Match the user's language across narration, dialogue, signage, and `Subtitles.tsx`.
+2. **Strict Per-Episode Folder Isolation & Clean Commercial Packaging**: Every new episode lives solely in `src/series/<slug>/`. Never edit previous episodes (`src/videos/*`, older `src/series/*`), never peek at old `src/series/*` folders for anti-repetition (rely solely on `experience/anti_repetition_ledger.json`), and never put private episode slugs in `scripts/` or `.agents/skills/`.
+3. **2D-Welded Handheld Props ONLY (`[V3.3_HANDHELD_2D_ONLY]`)**: ALL props held or interacted with by a character (`bucket`, `megaphone`, `lantern`, `mallet`, `broom`, `spatula`, `plastic_bag`, `tray`, `fishing_rod`, `umbrella`, `coffee`, `phone`) MUST be drawn in 2D via `HeldProp` inside `src/core/toon.ts` (`bodyFront`/`bodySide`/`bodyBack`) welded directly to wrist pixel coordinates! NEVER use deprecated 3D `attachPropToActorSocket()` on new episodes. Only stationary/world/grounded props remain 3D PBR/CC0.
+4. **Visible Golden Sunlight, Volumetric God-Rays & Crisp Shadows**: Golden/dawn/senja exteriors MUST show clear warm directional sunlight (`rig.sunRays` volumetric god-ray shafts + `rig.sunFlare` warm glare + painterly wispy `cloudHD` + tight `shadowRange=28m` + darkened contact blob shadows). Position sun visibly ahead/diagonal (`sunAz: -28..+28`, `sunEl: 12..22`, or `sunMode: "world"`) — NEVER default senja to dark grey-purple overcast!
+5. **Zero Green-White Signboards (`[V3.3_NO_GREEN_WHITE_SIGN]`)**: Legacy green-white boards (`plang_rt_rw` and `classic_enamel`) are permanently deleted and hard-blocked. ALWAYS pass explicit authentic `style` (`papan_kayu_cat`, `spanduk_warung`, `papan_kapur`, `seng_jadul`, `neon_box`, `poster_kertas`, `plat_nomor_rumah`) to `signBoardTex()`, `wallArtworkTex()` for interior paintings, and `clockFaceTexAt(key, worldClockTime)` for synced clocks.
+6. **Varied Architecture, Road Zoning & Dynamic Cast/Crowds**:
+   - NEVER place buildings/warungs mid-road (`createVillageStreet({ reserveHeroLot, layout })` + `hazardCorridors`, `roadZoningApplied: true`).
+   - Break brown-brick box monotony with pastel plaster facades, `house_perumahan_kluster`, `house_2f_balkon`, and open hillside garden gaps.
+   - Vary speaking cast size naturally per story (2–6+ roles — NEVER lock every episode to 4 characters!) and populate busy streets/markets with `createVillageCrowd()` (4–12 villagers w/ hijabs, pecis, caps, caping, scarves).
+7. **Kinetic Character Acting, Camera Grammar v3.3 & Real-3D Physics (`qa_scene_physics.mjs`)**:
+   - Use `createPBRRoomShell({ roomType: "empty_shell" | "bedroom" })`, `bodyBack()` (when moving/facing away + `hat: "helmet"` on moto), `mode: "run"`, `squash`, `poseAtBeat()` (`<= 2.2s`), `groundY` blob shadows, `actorShadow: true`, `stateTransitions`, `propTimelines`, and hard cuts (`xfade: 0`) across locations.
+   - Use Camera Grammar v3.3 (`crashZoomShot`, `orbitArcShot`, `followTrackShot`, `parallaxRevealShot`, `rackFocusDof`) + immersive animated micro-world cutaways (`cutawayBrollShot`) rather than static flat diagrams.
+8. **Bilingual Flexibility (`en` | `id`)**: Match the user's language across narration, dialogue, signage, and `Subtitles.tsx`.
 
 ---
 

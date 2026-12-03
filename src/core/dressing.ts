@@ -527,7 +527,7 @@ export function createMarketStall(opts: { key: string; assets: LoadedAssets; can
     basket.castShadow = true;
     g.add(basket);
   }
-  const bannerTex = signBoardTex(`mst_bn_${key}`, [title], { w: 384, h: 128, bg: "#b2a489", accentBg: canopyCol, fontSize: 46, weathered: true });
+  const bannerTex = signBoardTex(`mst_bn_${key}`, [title], { w: 384, h: 128, accentBg: canopyCol, fontSize: 46, weathered: true, style: "spanduk_warung" });
   const banner = new THREE.Mesh(
     new THREE.PlaneGeometry(1.75, 0.38),
     makePBRMat({ key: `mst_bm_${key}`, color: "#e6dfd1", map: bannerTex, roughness: 0.9, metalness: 0.0 }),
@@ -572,7 +572,7 @@ export function createShopfrontUnit(opts: { key: string; assets: LoadedAssets; w
   );
   awning.rotation.x = 0.14;
   awning.castShadow = true;
-  const signTex = signBoardTex(`sh_sg_${key}`, [signTitle], { w: 512, h: 128, bg: "#b5a88f", accentBg: "#8a362a", fontSize: 48, weathered: true });
+  const signTex = signBoardTex(`sh_sg_${key}`, [signTitle], { w: 512, h: 128, accentBg: "#8a362a", fontSize: 48, weathered: true, style: "seng_jadul" });
   const signMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(3.2, 0.62),
     makePBRMat({ key: `sh_sm_${key}`, color: "#e8e0cf", map: signTex, roughness: 0.88, metalness: 0.0 }),
@@ -923,12 +923,10 @@ export function createClassroomKit(opts: ClassroomKitOpts): { group: THREE.Group
     w: 512,
     h: 256,
     bg: "#263d33",
-    accentBg: "#21362d",
-    textCol: "#dbd9cc",
     accentCol: "#e6c98a",
-    border: "#4f3a29",
     fontSize: 30,
     weathered: true,
+    style: "papan_kapur",
   });
   const boardFrame = new THREE.Mesh(boxGeo(V(-1.75, 1.28, -3.51), V(1.75, 2.78, -3.44), 0, true), woodMat);
   const boardFace = new THREE.Mesh(
@@ -1219,7 +1217,7 @@ export function createRailroadCrossingKit(opts: RailroadCrossingKitOpts): THREE.
   const beaconL = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color("#e83d2c").multiplyScalar(1.35) }));
   beaconL.position.set(-2.59, 2.6, -3.42);
   beaconL.layers.set(NOINK);
-  const signTex = signBoardTex(`rr_sg_${key}`, [signText], { w: 400, h: 120, bg: "#b0a388", accentBg: "#8a3228", fontSize: 42, weathered: true });
+  const signTex = signBoardTex(`rr_sg_${key}`, [signText], { w: 400, h: 120, style: "seng_jadul", bg: "#b0a388", accentBg: "#8a3228", fontSize: 42, weathered: true });
   const crossbuck = new THREE.Mesh(
     new THREE.PlaneGeometry(1.15, 0.34),
     makePBRMat({ key: `rr_cb_${key}`, color: "#e6dfd1", map: signTex, roughness: 0.9, metalness: 0.0 }),
@@ -1826,10 +1824,10 @@ export function createWetMarketBooth(opts: WetMarketBoothOpts): {
   const bannerTex = signBoardTex(`wmb_bn_${key}`, [title], {
     w: 384,
     h: 112,
-    bg: "#b0a388",
     accentBg: canopyCol,
     fontSize: 44,
     weathered: true,
+    style: "spanduk_warung",
   });
   const banner = new THREE.Mesh(
     new THREE.PlaneGeometry(1.75, 0.34),
@@ -1885,10 +1883,10 @@ export function createWetMarketBooth(opts: WetMarketBoothOpts): {
   const closedTex = signBoardTex(`wmb_cls_${key}`, ["HABIS", "TUTUP"], {
     w: 256,
     h: 128,
-    bg: "#b0a388",
     accentBg: "#7d352a",
     fontSize: 42,
     weathered: true,
+    style: "papan_kayu_cat",
   });
   const closedSign = new THREE.Mesh(
     new THREE.PlaneGeometry(0.74, 0.36),
@@ -1977,10 +1975,10 @@ export function createTireRepairStand(opts: TireRepairStandOpts): { group: THREE
   const signTex = signBoardTex(`trs_sg_${key}`, [signTitle, "ISI ANGIN"], {
     w: 384,
     h: 160,
-    bg: "#b0a388",
     accentBg: "#2e4b6b",
     fontSize: 44,
     weathered: true,
+    style: "seng_jadul",
   });
   const sign = new THREE.Mesh(
     new THREE.PlaneGeometry(1.45, 0.56),

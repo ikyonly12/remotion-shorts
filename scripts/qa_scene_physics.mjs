@@ -250,7 +250,7 @@ const lerengSt = arch.createVillageStreet({
 const ronda = sfMod.createRondaGuardPost({
   key: "qa_ronda",
   assets: dummyAssets,
-  signStyle: "plang_rt_rw",
+  signStyle: "papan_kayu_cat",
   withBuiltInKentongan: false,
 });
 ronda.group.position.set(4.75, 0, -4.2);
@@ -273,6 +273,19 @@ cutRoom.add(helmRig.group);
 const cutAudit = auditThreeScenePhysics(cutRoom);
 assert.equal(cutAudit.violations.length, 0, `Expected 0 violations in Helmholtz cutaway room shell, got:\n${cutAudit.violations.join("\n")}`);
 
+// Test 6 (v3.3): `perumahan_lama_80an` street w/ `house_perumahan_kluster` + `house_2f_balkon` -> wider road & 0 Box3 collisions!
+const perumScene = new THREE.Group();
+const perumSt = arch.createVillageStreet({
+  key: "qa_perum",
+  archetype: "perumahan_lama_80an",
+  assets: dummyAssets,
+  reserveHeroLot: { side: "left", z: -3.5, width: 6.0 },
+});
+assert.ok(perumSt.zoning.alleyWidthM >= 4.4, `Expected wider residential road (>= 4.4m) on perumahan_lama_80an, got ${perumSt.zoning.alleyWidthM}`);
+perumScene.add(perumSt.group);
+const perumAudit = auditThreeScenePhysics(perumScene, { roadCorridor: perumSt.zoning.roadCorridor });
+assert.equal(perumAudit.violations.length, 0, `Expected 0 real-3D violations on perumahan_lama_80an street, got:\n${perumAudit.violations.join("\n")}`);
+
 console.log(
-  `[SCENE PHYSICS QA PASS] Real Three.js Box3 checks verified: roadside zoning (${goodAudit.colliderCount} colliders, 0 violations), desa_lereng_gunung Pos Ronda (${lerengAudit.colliderCount} colliders, 0 violations), Helmholtz cutaway (${cutAudit.colliderCount} colliders, 0 violations), negative [ROAD_RIGHT_OF_WAY_3D], [REAL_3D_COLLISION], [FLOATING_PROP_3D] & bedroom shell OK.`,
+  `[SCENE PHYSICS QA PASS] Real Three.js Box3 checks verified: roadside zoning (${goodAudit.colliderCount} colliders, 0 violations), desa_lereng_gunung Pos Ronda (${lerengAudit.colliderCount} colliders, 0 violations), perumahan_lama_80an (${perumAudit.colliderCount} colliders, 0 violations), Helmholtz cutaway (${cutAudit.colliderCount} colliders, 0 violations), negative [ROAD_RIGHT_OF_WAY_3D], [REAL_3D_COLLISION], [FLOATING_PROP_3D] & bedroom shell OK.`,
 );

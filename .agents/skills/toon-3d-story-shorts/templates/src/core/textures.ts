@@ -138,14 +138,13 @@ export const plasterWallHD = (key = "plaster", base = "#d8d1be", trim = "#9c9482
   });
 
 export type SignStyle =
-  | "classic_enamel"
   | "spanduk_warung"
   | "papan_kayu_cat"
   | "papan_kapur"
   | "seng_jadul"
   | "neon_box"
-  | "plang_rt_rw"
-  | "poster_kertas";
+  | "poster_kertas"
+  | "plat_nomor_rumah";
 
 function makeTexRng(seedKey: string): () => number {
   let seed = 1337;
@@ -157,10 +156,10 @@ function makeTexRng(seedKey: string): () => number {
 }
 
 /**
- * Multi-Style Indonesian & Universal Architectural Signage Factory (v3.2 — Anti-Clone!).
- * Supports 8 distinct sign materials & typographies (`spanduk_warung`, `papan_kayu_cat`,
- * `papan_kapur`, `seng_jadul`, `neon_box`, `plang_rt_rw`, `poster_kertas`, `classic_enamel`)
- * so no two shops, warungs, or episodes ever share identical green-white metal boards.
+ * Multi-Style Indonesian & Universal Architectural Signage Factory (v3.3 — ZERO Green-White Boards!).
+ * Supports 7 authentic handcrafted & architectural sign styles (`spanduk_warung`, `papan_kayu_cat`,
+ * `papan_kapur`, `seng_jadul`, `neon_box`, `poster_kertas`, `plat_nomor_rumah`). Legacy/removed
+ * green-white metal boards are permanently deleted from the library!
  */
 export const signBoardTex = (
   key: string,
@@ -168,29 +167,33 @@ export const signBoardTex = (
   opts: {
     w?: number; h?: number; bg?: string; border?: string; textCol?: string;
     accentBg?: string; accentCol?: string; fontSize?: number; weathered?: boolean;
-    style?: SignStyle;
+    style?: SignStyle | (string & {});
   } = {},
 ) => {
   const {
     w = 512,
     h = 256,
-    bg = "#f6f0dc",
-    border = "#2b2420",
-    textCol = "#1f1b24",
+    bg = "#5c3f28",
     accentBg,
-    accentCol = "#ffffff",
+    accentCol = "#f2e7ce",
     fontSize = 54,
     weathered = false,
-    style = "classic_enamel",
+    style = "papan_kayu_cat",
   } = opts;
-  const dullLights = new Set(["#f6f0dc", "#ffffff", "#ebe2cb", "#efe5cf", "#e8dfc8", "#d9cdb6", "#d9cdb5", "#d6cab2", "#cfc2a5", "#c7bca2", "#c7bda4", "#c9bfa6"]);
+  const dullLights = new Set(["#f6f0dc", "#ffffff", "#ebe2cb", "#efe5cf", "#e8dfc8", "#d9cdb6", "#d9cdb5", "#d6cab2", "#cfc2a5", "#c7bca2", "#c7bda4", "#c9bfa6", "#c9bea6", "#b2a489", "#b5a88f", "#b0a388"]);
+  // Matte PBR anti-bloom clamp for weathered light paper/flyer signboards
   const resolvedBg = weathered && dullLights.has(bg.toLowerCase()) ? "#b0a388" : bg;
-  const texKey = `${key}_${style}${weathered ? "_w" : ""}`;
+  // Redirect any legacy/removed green-white style cleanly to handcrafted weathered teak `papan_kayu_cat`
+  const validStyles = new Set<string>([
+    "spanduk_warung", "papan_kayu_cat", "papan_kapur", "seng_jadul", "neon_box", "poster_kertas", "plat_nomor_rumah",
+  ]);
+  const resolvedStyle = validStyles.has(style) ? style : "papan_kayu_cat";
+  const texKey = `${key}_${resolvedStyle}${weathered ? "_w" : ""}`;
 
   return ctex(texKey, w, h, (g) => {
     const rng = makeTexRng(texKey);
 
-    if (style === "spanduk_warung") {
+    if (resolvedStyle === "spanduk_warung") {
       // Authentic Indonesian vinyl/cloth warung banner (diagonal stripes, folded cloth shading, eyelets, expressive display font!)
       const palettes: Array<[string, string, string, string]> = [
         ["#c63d28", "#f0b429", "#fff7df", "#241610"], // Warm Pecel Lele crimson + golden mustard
@@ -251,50 +254,7 @@ export const signBoardTex = (
       return;
     }
 
-    if (style === "papan_kayu_cat") {
-      // Hand-painted weathered dark teak wooden signboard (visible plank grain, hand-brushed warm chalk/white text, zero metal frame!)
-      const woodBase = bg !== "#f6f0dc" && !dullLights.has(bg.toLowerCase()) ? bg : "#5c3f28";
-      g.fillStyle = woodBase;
-      g.fillRect(0, 0, w, h);
-      // Horizontal timber plank seams & natural wood fibers
-      const planks = 4;
-      for (let p = 0; p < planks; p++) {
-        const py = (p / planks) * h;
-        g.fillStyle = p % 2 === 0 ? "rgba(255,230,190,0.05)" : "rgba(20,10,4,0.08)";
-        g.fillRect(0, py, w, h / planks);
-        g.fillStyle = "rgba(18,10,5,0.45)";
-        g.fillRect(0, py, w, 3);
-      }
-      for (let i = 0; i < 65; i++) {
-        g.fillStyle = rng() > 0.45 ? "rgba(35,20,10,0.14)" : "rgba(230,195,145,0.07)";
-        g.fillRect(0, rng() * h, w, 1.5 + rng() * 3.5);
-      }
-      if (weathered) applyWeathering(g, w, h, rng, { dampBottom: 0.25, moss: 2, specks: 35, streaks: 7 });
-
-      // Hand-brushed irregular paint underline + warm off-white brush lettering
-      g.textAlign = "center";
-      g.textBaseline = "middle";
-      const step = h / (lines.length + 1);
-      lines.forEach((txt, i) => {
-        const sz = i === 0 ? fontSize : Math.round(fontSize * 0.72);
-        g.font = i === 0 ? `800 ${sz}px 'Georgia', serif` : `700 ${sz}px 'Trebuchet MS', sans-serif`;
-        const col = i === 0 ? (accentCol || "#f2e7ce") : "#dfcaa0";
-        g.fillStyle = "rgba(18,10,4,0.55)";
-        g.fillText(txt, w / 2 + 3, step * (i + 1) + 3, w * 0.86);
-        g.fillStyle = col;
-        g.fillText(txt, w / 2, step * (i + 1), w * 0.86);
-      });
-      // Subtle painted flourish line
-      g.strokeStyle = "rgba(240,224,186,0.5)";
-      g.lineWidth = 3;
-      g.beginPath();
-      g.moveTo(w * 0.16, h * 0.56);
-      g.lineTo(w * 0.84, h * 0.56);
-      g.stroke();
-      return;
-    }
-
-    if (style === "papan_kapur") {
+    if (resolvedStyle === "papan_kapur") {
       // Dark charcoal slate chalkboard with hand-drawn chalk frame, smudges & chalk lettering
       g.fillStyle = "#262b2c";
       g.fillRect(0, 0, w, h);
@@ -331,7 +291,7 @@ export const signBoardTex = (
       return;
     }
 
-    if (style === "seng_jadul") {
+    if (resolvedStyle === "seng_jadul") {
       // Vintage rusted tin/enamel plate with corrugated ribs, double pinstripe & retro slab typography
       const tinCols = ["#8c382c", "#2a4e6b", "#9e6e28", "#475940"];
       const baseCol = bg !== "#f6f0dc" && !dullLights.has(bg.toLowerCase()) ? bg : tinCols[Math.floor(rng() * tinCols.length)];
@@ -370,7 +330,7 @@ export const signBoardTex = (
       return;
     }
 
-    if (style === "neon_box") {
+    if (resolvedStyle === "neon_box") {
       // Modern acrylic shop lightbox with crisp colored trim and soft backlit interior glow
       const glow = g.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, w * 0.6);
       glow.addColorStop(0, "#f5f1e6");
@@ -394,9 +354,9 @@ export const signBoardTex = (
       return;
     }
 
-    if (style === "poster_kertas") {
-      // Slightly yellowed paper flyer taped onto wall with masking tape strips (ideal for Jadwal Ronda / flyers!)
-      g.fillStyle = "#dfd5be";
+    if (resolvedStyle === "poster_kertas") {
+      // Slightly yellowed paper flyer taped onto wall with masking tape strips (clamped matte when weathered!)
+      g.fillStyle = weathered ? (dullLights.has(bg.toLowerCase()) ? resolvedBg : "#c9bfa6") : "#dfd5be";
       g.fillRect(0, 0, w, h);
       for (let i = 0; i < 36; i++) {
         g.fillStyle = rng() > 0.5 ? "rgba(110,90,62,0.06)" : "rgba(255,252,240,0.08)";
@@ -421,40 +381,78 @@ export const signBoardTex = (
       return;
     }
 
-    // Default `classic_enamel` & `plang_rt_rw` (kept strictly backward-compatible for legacy scenes & civic RT/RW plaques!)
-    g.fillStyle = resolvedBg;
+    if (resolvedStyle === "plat_nomor_rumah") {
+      // Authentic Indonesian dark cobalt-blue enamel house/RT address plate (`No. 12`, `KETUA RT 05`)
+      const plateBg = bg !== "#5c3f28" && !dullLights.has(bg.toLowerCase()) ? bg : "#1a3f73";
+      g.fillStyle = plateBg;
+      g.fillRect(0, 0, w, h);
+      g.strokeStyle = "#eef2f6";
+      g.lineWidth = Math.max(4, Math.round(h * 0.045));
+      g.strokeRect(10, 10, w - 20, h - 20);
+      for (const [bx, by] of [[22, h / 2], [w - 22, h / 2]]) {
+        g.fillStyle = "#c8cfd8";
+        g.beginPath(); g.arc(bx, by, 5, 0, Math.PI * 2); g.fill();
+      }
+      if (weathered) applyWeathering(g, w, h, rng, { dampBottom: 0.14, moss: 0, specks: 18, streaks: 3 });
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      const step = h / (lines.length + 1);
+      lines.forEach((txt, i) => {
+        const sz = i === 0 ? fontSize : Math.round(fontSize * 0.72);
+        g.font = `900 ${sz}px 'Inter', 'Segoe UI', sans-serif`;
+        g.fillStyle = "#f4f6f8";
+        g.fillText(txt, w / 2, step * (i + 1), w * 0.82);
+      });
+      return;
+    }
+
+    // Default `papan_kayu_cat`: Hand-painted weathered Indonesian teak/cedar wooden signboard (ZERO green-white metal boards!)
+    const woodTones = ["#5c3f28", "#4d3121", "#6b4c32", "#755639"];
+    const woodBase = bg !== "#5c3f28" && !dullLights.has(bg.toLowerCase()) ? bg : woodTones[Math.floor(rng() * woodTones.length)];
+    g.fillStyle = woodBase;
     g.fillRect(0, 0, w, h);
-    if (accentBg) {
-      g.fillStyle = accentBg;
-      g.fillRect(0, 0, w, Math.round(h * 0.34));
+    const planks = 4;
+    for (let p = 0; p < planks; p++) {
+      const py = (p / planks) * h;
+      g.fillStyle = p % 2 === 0 ? "rgba(255,230,190,0.06)" : "rgba(20,10,4,0.09)";
+      g.fillRect(0, py, w, h / planks);
+      g.fillStyle = "rgba(18,10,5,0.48)";
+      g.fillRect(0, py, w, 3);
     }
-    if (weathered) {
-      for (let i = 0; i < 42; i++) {
-        g.fillStyle = rng() > 0.5 ? "rgba(65,52,38,0.06)" : "rgba(255,248,225,0.05)";
-        g.fillRect(0, rng() * h, w, 2 + rng() * 6);
-      }
-      applyWeathering(g, w, h, rng, { dampBottom: 0.24, moss: 2, specks: 45, streaks: 9 });
+    for (let i = 0; i < 65; i++) {
+      g.fillStyle = rng() > 0.45 ? "rgba(35,20,10,0.14)" : "rgba(230,195,145,0.08)";
+      g.fillRect(0, rng() * h, w, 1.5 + rng() * 3.5);
     }
-    g.strokeStyle = border;
-    g.lineWidth = Math.max(8, Math.round(w * 0.02));
-    g.strokeRect(g.lineWidth / 2, g.lineWidth / 2, w - g.lineWidth, h - g.lineWidth);
-    if (weathered) {
-      for (const [bx, by] of [[18, 18], [w - 18, 18], [18, h - 18], [w - 18, h - 18]]) {
-        g.fillStyle = "#48423d";
-        g.beginPath();
-        g.arc(bx, by, 5, 0, Math.PI * 2);
-        g.fill();
-      }
+    // Recessed carved border trim & rusty iron nail heads
+    g.strokeStyle = "rgba(240,224,186,0.34)";
+    g.lineWidth = 4;
+    g.strokeRect(12, 12, w - 24, h - 24);
+    for (const [bx, by] of [[24, 24], [w - 24, 24], [24, h - 24], [w - 24, h - 24]]) {
+      g.fillStyle = "#32261e";
+      g.beginPath(); g.arc(bx, by, 4.5, 0, Math.PI * 2); g.fill();
     }
+    if (weathered) applyWeathering(g, w, h, rng, { dampBottom: 0.25, moss: 2, specks: 35, streaks: 7 });
+
     g.textAlign = "center";
     g.textBaseline = "middle";
     const step = h / (lines.length + 1);
     lines.forEach((txt, i) => {
-      const sz = i === 0 ? fontSize : Math.round(fontSize * 0.78);
-      g.font = `900 ${sz}px 'Inter', 'Segoe UI', system-ui, sans-serif`;
-      g.fillStyle = accentBg && i === 0 ? accentCol : textCol;
-      g.fillText(txt, w / 2, step * (i + 1), w * 0.88);
+      const sz = i === 0 ? fontSize : Math.round(fontSize * 0.72);
+      g.font = i === 0 ? `800 ${sz}px 'Georgia', serif` : `700 ${sz}px 'Trebuchet MS', sans-serif`;
+      const col = i === 0 ? (accentCol || "#f2e7ce") : "#dfcaa0";
+      g.fillStyle = "rgba(18,10,4,0.55)";
+      g.fillText(txt, w / 2 + 3, step * (i + 1) + 3, w * 0.86);
+      g.fillStyle = col;
+      g.fillText(txt, w / 2, step * (i + 1), w * 0.86);
     });
+    if (lines.length >= 2) {
+      g.strokeStyle = "rgba(240,224,186,0.48)";
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(w * 0.16, h * 0.54);
+      g.lineTo(w * 0.84, h * 0.54);
+      g.stroke();
+    }
   });
 };
 

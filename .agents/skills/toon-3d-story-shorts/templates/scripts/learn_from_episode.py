@@ -139,16 +139,18 @@ def _inspect_episode_code(slug: str) -> dict[str, Any]:
     bd_txt = (ep_dir / "breakdown.ts").read_text(encoding="utf-8", errors="ignore") if (ep_dir / "breakdown.ts").exists() else ""
 
     info["shot_count"] = len(re.findall(r"\{\s*id:\s*\d+\s*,\s*a:", story_txt))
-    # Detect camera grammar families used
+    # Detect camera grammar families used (v3.3 includes crashZoom, orbitArc, followTrack, parallaxReveal)
     cam_tokens = [
         ("high_leading", r"corridorPerspectiveShot|high|pitch"),
         ("low_hero", r"lowRevealShot|lowForegroundShot"),
         ("dutch", r"dutchActionShot|dutchReactionShot|rollDeg"),
-        ("foreground_frame", r"foregroundFrameShot"),
+        ("foreground_frame", r"foregroundFrameShot|parallaxRevealShot"),
         ("ots", r"overShoulderShot"),
         ("macro", r"macroInsertShot"),
         ("crane", r"craneSweepShot"),
-        ("whip_pan", r"whipPan|whip_pan"),
+        ("whip_pan", r"whipPan|whip_pan|crashZoomShot"),
+        ("orbit_arc", r"orbitArcShot"),
+        ("follow_track", r"followTrackShot"),
         ("cutaway", r"cutawayBrollShot|cutaway"),
         ("speaker_mcu", r"speakerCloseShot|twoShotDialogue"),
     ]
@@ -156,9 +158,9 @@ def _inspect_episode_code(slug: str) -> dict[str, Any]:
     info["camera_angle_families"] = len(fams)
     info["camera_families_list"] = fams
 
-    # Architecture diversity: modular building types, village street archetypes & bespoke sculpted hero buildings (v3.2 fixed detector!)
+    # Architecture diversity: modular building types, village street archetypes & bespoke sculpted hero buildings (v3.3)
     arch_hits = set(re.findall(
-        r"createVillageStreet|createModularBuilding|createJavaneseWarungSaung|createPBRRoomShell|house_1f_classic|house_2f_kontrakan|house_limasan|house_stilt_wood|warung_shophouse|corner_kiosk",
+        r"createVillageStreet|createModularBuilding|createJavaneseWarungSaung|createPBRRoomShell|house_1f_classic|house_2f_kontrakan|house_2f_balkon|house_perumahan_kluster|house_limasan|house_stilt_wood|warung_shophouse|corner_kiosk",
         world_txt,
     ))
     uses_street = "createVillageStreet" in world_txt
@@ -167,6 +169,11 @@ def _inspect_episode_code(slug: str) -> dict[str, Any]:
     extra_arch = min(0.28, max(0, len(arch_hits) - (1 if uses_street else 0)) * 0.14)
     info["arch_diversity_score"] = round(min(1.0, base_arch + extra_arch if uses_street else len(arch_hits) / 4.0), 2)
     info["uses_cc0_models"] = bool(re.search(r"placeCC0Model|pickCC0Models|preloadCC0Models|placeGLB|preloadGLBPack|public/models|models/polyhaven", world_txt))
+    info["uses_crowd"] = "createVillageCrowd" in world_txt
+    info["sign_styles_found"] = sorted(set(re.findall(
+        r"spanduk_warung|papan_kayu_cat|papan_kapur|seng_jadul|neon_box|poster_kertas|plat_nomor_rumah",
+        world_txt + "\n" + bd_txt,
+    )))
 
     # Expressive acting variety
     poses = set(re.findall(
@@ -267,17 +274,19 @@ def cmd_recall(slug: str) -> int:
         key=lambda d: (-(float(d.get("priority", 0.5)) * float(d.get("win_rate", 0.8)) / (1.0 + 0.35 * int(d.get("uses", 0))))),
     )
 
+    champ_name = lessons_db.get("champion_episode") or "(none yet — first episode sets benchmark!)"
+    used_hooks = ledger.get("used_story_hooks", [])[-5:]
     print("=" * 78)
-    print(f"PRE-PRODUCTION INTELLIGENCE BRIEF (Learning by Experience v3.0) -> '{slug}'")
-    print(f"Episodes Learned: {len(episodes)} | Champion: {lessons_db.get('champion_episode')} ({lessons_db.get('champion_score')}/100)")
+    print(f"PRE-PRODUCTION INTELLIGENCE BRIEF (Learning by Experience v3.3) -> '{slug}'")
+    print(f"Episodes Learned: {len(episodes)} | Champion: {champ_name} ({lessons_db.get('champion_score', 0.0)}/100)")
     print("=" * 78)
-    print("\n[1] MANDATORY ANTI-REPETITION SELECTIONS (NEVER RECYCLE LAST VILLAGE/MOOD):")
+    print("\n[1] MANDATORY ANTI-REPETITION SELECTIONS (SELF-CONTAINED IN experience/anti_repetition_ledger.json):")
     print(f"  - Recommended Unused Village Archetypes : {', '.join(avail_arch[:3])}")
     print(f"  - Recommended Unused Time/Weather Moods : {', '.join(next_moods[:3])}")
-    print(f"  - Forbidden Story Hooks Already Used    : {', '.join(ledger.get('used_story_hooks', [])[-5:])}")
+    print(f"  - Forbidden Story Hooks Already Used    : {', '.join(used_hooks) if used_hooks else '(none yet — clean slate!)'}")
 
     print("\n[2] TOP ACTIVE WEIGHTED LESSONS (AUTO-EVOLVED FROM PAST EPISODES + FEEDBACK):")
-    for ls in top_lessons[:8]:
+    for ls in top_lessons[:12]:
         print(f"  - [{ls['severity'].upper()} w={ls['weight']:.2f} x{ls.get('recurrence',1)}] {ls['id']}: {ls['rule']}")
 
     print("\n[3] RECOMMENDED SURPRISE & DELIGHT DEVICES (PICK >= 2 FOR THIS EPISODE):")
@@ -343,11 +352,13 @@ def cmd_learn(
     lessons_db["updated_at"] = datetime.date.today().isoformat()
     _save_json(LESSONS_FILE, lessons_db)
 
-    # Update Anti-Repetition Ledger
+    # Update Anti-Repetition Ledger (self-contained so anti-repetition works even when old src/series/* folders are deleted!)
     ledger.setdefault("used_village_archetypes", []).append({
         "episode": slug,
         "archetype": archetype,
         "time_of_day": time_mood,
+        "sign_styles": metrics.get("sign_styles_found", []),
+        "uses_crowd": bool(metrics.get("uses_crowd", False)),
     })
     if time_mood and time_mood not in ledger.get("used_time_moods", []):
         ledger.setdefault("used_time_moods", []).append(time_mood)
@@ -391,15 +402,15 @@ def cmd_learn(
 
     print(f"[LEARN PASS] Episode '{slug}' scored {score}/100 ({'NEW CHAMPION' if beat_champ else f'vs champ {prev_champ}'}). Weaknesses: {weaknesses or 'none'}")
     print(
-        "[NEXT MANDATORY STEP — MULTIMODAL MP4 CRITIQUE (v3.2)]:\n"
+        "[NEXT MANDATORY STEP — MULTIMODAL MP4 CRITIQUE (v3.3)]:\n"
         f"  Open & watch '{mp4}' directly with your multimodal video+audio reader (NOT only static grids!) and inspect:\n"
-        "  1) Urban Spatial Logic (zero mid-road buildings, clean curbs/lots)\n"
-        "  2) Real-3D Collisions & Zero-Floating (lamps w/ cords, joined roofs, no double furniture, no prop inside display case)\n"
-        "  3) Signage Variety (zero cloned green-white metal boards; real illustrated room paintings)\n"
-        "  4) 2D-3D Character Physics (bodyBack when riding/facing away, attached hand sockets, grounded shadows, no 4s frozen poses)\n"
-        "  5) State & Prop Continuity (sleeping characters stay asleep until trigger; vehicles never teleport; clocks agree)\n"
+        "  1) Urban Spatial Logic & Varied Architecture (zero mid-road buildings, diverse plaster/perumahan/balcony facades, open garden gaps)\n"
+        "  2) 2D-Welded Handheld Props & Zero-Floating (ALL buckets/megaphones/lanterns/tools drawn 2D on hands, zero 3D floating socket props!)\n"
+        "  3) Visible Sunlight, God-Rays & Crisp Shadows (luminous golden/senja light shafts + warm flare + painterly wispy clouds, not dark overcast!)\n"
+        "  4) Zero Green-White Signboards (zero plang_rt_rw/classic_enamel; authentic wood/banner/chalk/blue-number plates & illustrated art)\n"
+        "  5) 2D-3D Acting, Crowd Diversity & Continuity (bodyBack when moving away, run/squash animation, varied cast size + village crowds, state/clock sync)\n"
         "  6) Audio Realism & Commercial Safety (real CC0 recordings for real_world sounds, comedic_gag allowed, Voice DSP on megaphones/phones)\n"
-        "  7) Transitions & Subtitles (hard cuts across locations, crisp subtitle contrast, no half-sliced edge actors)"
+        "  7) Camera Grammar v3.3, Transitions & Subtitles (crashZoom/orbitArc/followTrack/parallaxReveal, hard cuts across locations, clean subtitles)"
     )
     return 0
 

@@ -1,51 +1,11 @@
-# Learning by Experience — Automatic Skill Evolution Log
+# Learning by Experience — Automatic Skill Evolution Log (Commercial Clean Baseline)
 
-All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-render audits + human-in-the-loop critiques) are logged transparently below.
+This workspace starts with a clean, self-contained `experience/` ledger pre-loaded with all calibrated
+`v3.3.0` engineering lessons (`lessons.json`) and creative surprise devices (`creative_playbook.json`).
+Every episode you produce in this repository automatically records its own metrics, anti-repetition
+fingerprint, and learned weight updates here via `scripts/learn_from_episode.py`.
 
-## [2026-12-02] v3.0.0 — Initial Seed from Episodes #1 & #2 + Human Forensic Audit
-- **Episodes Indexed**:
-  - `kampung-bentar-doang` (`d5a12bd`): Composite `41.2/100` (Edge-TTS, LRA `1.8`, `dark<28=24.8%`, `dof=1.12`, walk-in-place, no vehicle rig).
-  - `kampung-nyiram-aspal-subuh` (`86f443f`): Composite `61.8/100` (**+20.6 pts**, ElevenLabs 5 voices, `LRA=3.9`, `low_mud=18.9%`, `dark<28=3.3%`, `SNR=15.3dB`, lip-sync + locomotion) — **promoted to Champion Benchmark (`61.8`)**.
-- **7 Human Critiques Auto-Converted into Hard Lessons (`L001..L008`)**:
-  1. `L001_VOICE_ARCHETYPE_FIT` (`w=1.00`): Banned calm/audiobook voices on angry/gossip/elderly roles; mandated Voice Archetype Casting Matrix with character voices (`Mama Mini`, `Arirang`, `Tigor`, `Alul`, `Dk Tirta`, `Ryan`, `Arsal`).
-  2. `L002_ZERO_TEMPORAL_GRAIN_SIZE_CAP` (`w=1.00`): Disabled temporal per-frame `GrainEffect` burning ~11 Mbps; enforced `<= 55 MB` & `<= 7.0 Mbps` on 60–70s 1080p renders.
-  3. `L003_NO_RAW_BOX_HERO_VEHICLES` (`w=1.00`): Banned raw `BoxGeometry` vehicles; mandated CC0 GLB/glTF downloads (`public/models/`) or sculpted `ExtrudeGeometry`/`LatheGeometry`/`TubeGeometry` + real PBR maps.
-  4. `L004_NON_REPETITIVE_VILLAGE_ARCHETYPE` (`w=1.00`): Banned identical hardcoded houses; enforced 5 rotating village archetypes + 6 distinct modular building types.
-  5. `L005_CHARACTER_ACTING_ZERO_STASIS` (`w=0.95`): Added 10 acting poses + continuous idle breathing + enabled real 2D->3D directional `castShadow`.
-  6. `L006_DYNAMIC_CAMERA_GRAMMAR_AND_CUTAWAY` (`w=0.95`): Enforced 16–24 shots across >= 4 angle families + mandatory 1+ creative cutaway/B-roll surprise shot.
-  7. `L007_LIVED_IN_WORLD_AND_AMBIENT_LIFE` (`w=0.90`): Enforced intimate 3.2–4.2m alley scale, CC0 micro-clutter, foreground framing, and ambient moving life.
-- **Next Episode Creative Mandate (Auto-Selected)**: Avoid night-only kampung (`night_rain`/`night_clear` used twice!); prioritize `golden_afternoon` or `morning_mist` + unused regional archetype (`gang_padat_kota` or `kampung_jawa_tradisional`) + `creative_world_cutaway` + `foreground_vehicle_or_fence_frame` + `ambient_animal_cameo`.
-
-## [2026-12-02 23:19] Autonomous CC0 Asset Acquisition (`coffee mug cup bedroom pillow lamp radio`)
-- Auto-downloaded & registered into library: PolyHaven Model `CoffeeTable_01`, PolyHaven Model `coffee_table_round_01`, PolyHaven Model `gothic_coffee_table`
-
-## [2026-12-03 01:23] Auto-Learn from Episode `warung-toa-ayam-subuh`
-- Evaluated `warung-toa-ayam-subuh`: Composite **80.5/100** (vs Champion `kampung-nyiram-aspal-subuh` `61.8/100` -> NEW CHAMPION!)
-- Metrics: size=33.94MB (3.98Mbps), LRA=4.3, dark=3.2%, DoF=0.9, camFams=10, archDiv=0.5
-- Boosted lesson `L004_NON_REPETITIVE_VILLAGE_ARCHETYPE` -> w=1.0 (recurrence x3)
-- Boosted lesson `L008_AUDIO_SPECTRUM_AND_DOF_PRECISION` -> w=0.85 (recurrence x3)
-- Playbook `creative_world_cutaway` uses=1, win_rate -> 0.965
-- Playbook `foreground_vehicle_or_fence_frame` uses=1, win_rate -> 0.944
-- Playbook `ambient_animal_cameo` uses=1, win_rate -> 0.93
-- Weaknesses detected: DoF bokeh separation still mild (native med=0.90 > 0.75); Architecture diversity low (0.50 < 0.70 — avoid hardcoded identical houses)
-
-## [2026-12-03 02:45] Systemic Reality Engine Upgrade (`v3.2.0` — 15 Closed Failure Classes + Cross-LLM Portability)
-- Replaced single hardcoded green-white `signBoardTex` with 8-style Indonesian Signage Factory (`spanduk_warung`, `papan_kayu_cat`, `papan_kapur`, `seng_jadul`, `neon_box`, `poster_kertas`, `plang_rt_rw`, `classic_enamel`) + genuine illustrated `wallArtworkTex` + synced `clockFaceTexAt`.
-- Added Urban Spatial Zoning (`StreetZoning`, `reserveHeroLot`, `layout: "t_junction"`) in `architecture.ts` + fixed oversized `house_limasan` pyramid roof bounds + corded porch lamps.
-- Built headless real-3D `THREE.Box3` collision, road-ROW & zero-floating validator (`scripts/qa_scene_physics.mjs`).
-- Upgraded `toon.ts` / `cast.ts` / `lights.ts` / `dressing.ts` / `warungAudioProps.ts` / `ambientLife.ts` / `atmosphere.ts` / `Subtitles.tsx` / `glbRegistry.ts` (`bodyBack`, `sleep_lying`/`sleep_desk`, `poseAtBeat`, single-hand `propHand` fix, `attachPropToActorSocket`, grounded `groundY` blob shadow, `actorShadow=true` day/night/indoor, `createPBRRoomShell` bedroom/empty_shell, cultural coherence tags, auto transmission-glass fix, textured tabby cat & shaped laundry, indoor dust scale clamp).
-- Built commercial-YouTube-safe CC0/PD SFX bank (`scripts/fetch_cc0_sfx.py` + `public/sfx/` w/ 4 Wikimedia Commons PD/CC0 starter stems), nuanced `real_world` vs `comedic_gag` gate, and per-line Voice DSP bus (`megaphone`, `pa_horn`, `phone`, `muffled_next_room`, `elder_gravel`).
-- Added 9 permanent lessons (`L009–L017`), fixed `learn_from_episode.py` CC0/architecture detectors, upgraded `bootstrap_workspace.py` to copy `experience/` & `public/sfx/`, and authored model-agnostic `references/LLM_EXECUTION_PLAYBOOK.md` so any LLM reproduces v3.2 quality.
-
-## [2026-12-03 03:09] Autonomous CC0 Asset Acquisition (`wooden_bucket_01 wooden_stool_01 wooden_`)
-- Auto-downloaded & registered into library: PolyHaven Model `wooden_bucket_01`, PolyHaven Model `wooden_lantern_01`, PolyHaven Model `wooden_stool_01`
-
-## [2026-12-03 04:40] Auto-Learn from Episode `kentongan-salah-kode-ronda`
-- Evaluated `kentongan-salah-kode-ronda`: Composite **80.1/100** (vs Champion `warung-toa-ayam-subuh` `80.5/100` -> BELOW CHAMPION)
-- Metrics: size=29.93MB (3.24Mbps), LRA=5.7, dark=2.5%, DoF=1.12, camFams=10, archDiv=0.86
-- Boosted lesson `L008_AUDIO_SPECTRUM_AND_DOF_PRECISION` -> w=0.9 (recurrence x4)
-- Playbook `creative_world_cutaway` uses=2, win_rate -> 0.871
-- Playbook `golden_hour_long_shadows` uses=1, win_rate -> 0.853
-- Playbook `dutch_action_snap_punch` uses=1, win_rate -> 0.811
-- Playbook `macro_prop_insert_closeup` uses=1, win_rate -> 0.832
-- Weaknesses detected: DoF bokeh separation still mild (native med=1.12 > 0.75)
+## [v3.3.0] Clean Engine Baseline Initialized
+- Calibrated L1 PBR + Editorial 2D engine, 2D-welded handheld props, volumetric sunlight/god-rays,
+  varied Indonesian architecture (`perumahan_lama_80an`, `house_2f_balkon`, `house_perumahan_kluster`),
+  village crowd builder, Camera Grammar v3.3, real-3D Box3 physics QA, and commercial-safe CC0 SFX.

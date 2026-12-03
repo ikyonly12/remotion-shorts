@@ -664,30 +664,70 @@ export const waterFar = () => waterMarks("far", 220, 30);  // ~2.5 % crest + gli
  *  Golden: use CLOUD_GOLD instead of multiplying the white sprite by #ffd6b8 (a tint cannot make the cool belly). */
 export const CLOUD_DAY = { lit: "#fbf8f1", mid: "#e1e5f3", shade: "#c3cbe9" };
 export const CLOUD_GOLD = { lit: "#ffd2a8", mid: "#f2a08f", shade: "#a98fc4" };
+/** Painterly Indonesian stratocumulus cloud wisp (v3.3 — stretched feathered cloud banks & sunlit cirrus streaks, never round cartoon circles!). */
 export const cloudHD = (seed: number, pal = CLOUD_DAY) => ctex(`cloudHD_${pal.lit}_${seed}`, 1024, 512, (g) => {
-  const r = rng(seed * 7919 + 17); // own seed: ctex keys of equal length would otherwise share shapes
-  const W = 1024, H = 512, base = 400;
-  const n = 6 + Math.floor(r() * 4), lobes: { x: number; y: number; r: number }[] = [];
-  for (let i = 0; i < n; i++) { // main row, biggest in the middle
-    const t = (i + 0.5) / n, rad = (60 + 110 * Math.sin(Math.PI * t) ** 0.8) * U(r, 0.75, 1.15);
-    lobes.push({ x: 150 + t * 724 + U(r, -30, 30), y: base - rad * U(r, 0.35, 0.65), r: rad });
+  const r = rng(seed * 7919 + 17);
+  const W = 1024, H = 512, base = 372;
+  type Puff = { x: number; y: number; rx: number; ry: number; rot: number };
+  const puffs: Puff[] = [];
+  // Main stretched stratocumulus bank (wider horizontally than tall for natural tropical sky)
+  const n = 10 + Math.floor(r() * 5);
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n;
+    const arch = Math.sin(Math.PI * t) ** 0.75;
+    const rx = (75 + 95 * arch) * U(r, 0.75, 1.18);
+    const ry = rx * U(r, 0.34, 0.56);
+    puffs.push({
+      x: 105 + t * 814 + U(r, -28, 28),
+      y: base - ry * U(r, 0.45, 0.95) - arch * U(r, 12, 46),
+      rx,
+      ry,
+      rot: U(r, -0.14, 0.14),
+    });
   }
-  for (let i = 0; i < Math.floor(n / 2); i++) { // crown
-    const t = U(r, 0.25, 0.75), rad = U(r, 60, 110);
-    lobes.push({ x: 150 + t * 724, y: base - 150 - rad * U(r, 0.3, 0.7), r: rad });
+  // Delicate sunlit upper crown tufts & wind-swept horizontal wisps
+  for (let i = 0; i < 6; i++) {
+    const t = U(r, 0.16, 0.84);
+    const rx = U(r, 56, 118);
+    puffs.push({
+      x: 110 + t * 804,
+      y: base - U(r, 72, 138),
+      rx,
+      ry: rx * U(r, 0.28, 0.48),
+      rot: U(r, -0.18, 0.18),
+    });
   }
-  const layer = (dx: number, dy: number, k: number, col: string, blur: number) => {
-    g.save(); g.filter = `blur(${blur}px)`; g.fillStyle = col; g.beginPath();
-    for (const l of lobes) { const x = l.x + dx * l.r, y = l.y + dy * l.r; g.moveTo(x + l.r * k, y); g.arc(x, y, l.r * k, 0, TAU); }
-    g.fill(); g.restore();
+  // Long trailing cirrus streaks flanking the cloud deck
+  for (let i = 0; i < 5; i++) {
+    puffs.push({
+      x: U(r, 140, 880),
+      y: base - U(r, 15, 110),
+      rx: U(r, 110, 195),
+      ry: U(r, 14, 28),
+      rot: U(r, -0.07, 0.07),
+    });
+  }
+  const drawLayer = (dx: number, dy: number, kx: number, ky: number, col: string, blur: number, alpha: number) => {
+    g.save();
+    g.globalAlpha = alpha;
+    g.filter = `blur(${blur}px)`;
+    g.fillStyle = col;
+    for (const p of puffs) {
+      g.beginPath();
+      g.ellipse(p.x + dx * p.rx, p.y + dy * p.ry, Math.max(4, p.rx * kx), Math.max(3, p.ry * ky), p.rot, 0, TAU);
+      g.fill();
+    }
+    g.restore();
   };
-  layer(0, 0, 1.0, pal.shade, 6);         // silhouette in the underside tone
-  layer(-0.04, -0.12, 0.9, pal.mid, 8);   // mid band
-  layer(-0.1, -0.26, 0.72, pal.lit, 10);  // sunlit crown, offset up-left
-  g.globalCompositeOperation = "destination-in"; // flat, soft bottom
-  const m = g.createLinearGradient(0, base - 18, 0, base + 6);
-  m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(1, "rgba(0,0,0,0)");
-  g.fillStyle = m; g.fillRect(0, 0, W, H);
+  drawLayer(0.02, 0.08, 1.04, 1.0, pal.shade, 14, 0.82);   // feathered cool underside
+  drawLayer(-0.04, -0.10, 0.92, 0.86, pal.mid, 12, 0.90); // soft mid body
+  drawLayer(-0.10, -0.26, 0.78, 0.66, pal.lit, 10, 0.96); // bright sunlit upper crown
+  g.globalCompositeOperation = "destination-in";
+  const m = g.createLinearGradient(0, base - 42, 0, base + 22);
+  m.addColorStop(0, "rgba(0,0,0,1)");
+  m.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = m;
+  g.fillRect(0, 0, W, H);
   g.globalCompositeOperation = "source-over";
 });
 

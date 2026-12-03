@@ -609,7 +609,7 @@ export function createPosRonda(opts: { key?: string; label?: string; roofCol?: s
   kentongan.position.set(1.05, 1.85, 0.88);
   const sign = new THREE.Mesh(
     new THREE.PlaneGeometry(1.75, 0.36),
-    new THREE.MeshBasicMaterial({ map: signBoardTex(key, [label], { bg: "#f6f0dc", accentBg: "#2e6d50", textCol: "#1f1b24", fontSize: 54 }) }),
+    new THREE.MeshBasicMaterial({ map: signBoardTex(key, [label], { bg: "#5c3f28", accentCol: "#f5ebd4", fontSize: 54, style: "papan_kayu_cat" }) }),
   );
   sign.position.set(0, 2.48, 1.26);
   sign.layers.set(NOINK);

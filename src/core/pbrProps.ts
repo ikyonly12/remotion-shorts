@@ -438,6 +438,7 @@ export function createPBRWarungCart(opts: {
   const bannerTex = signBoardTex(`wcart_bn_${key}`, subtitle ? [title, subtitle] : [title], {
     w: 512,
     h: 192,
+    style: "spanduk_warung",
     bg: "#d6cab0",
     accentBg: roofCol,
     textCol: "#231e1b",
@@ -523,7 +524,7 @@ export function createPBRSignPost(
     fontSize?: number;
   } = {},
 ): THREE.Group {
-  const { w = 1.4, h = 0.78, postH = 1.35, bg = "#c9bfa6", accentBg = "#2f5742", accentCol = "#efe6d0", textCol = "#221e1b", fontSize = 52 } = opts;
+  const { w = 1.4, h = 0.78, postH = 1.35, bg = "#5c3f28", accentBg = "#7a4a2a", accentCol = "#efe6d0", textCol = "#221e1b", fontSize = 52 } = opts;
   const g = new THREE.Group();
   const postMat = makePBRMat({
     key: `pbr_sp_p_${key}`,
@@ -533,7 +534,7 @@ export function createPBRSignPost(
     worldDirt: { bottomY: 0, topY: 0.65, color: "#343b24", strength: 0.58 },
   });
   const frameMat = makePBRMat({ key: `pbr_sp_f_${key}`, color: "#57402c", roughness: 0.84 });
-  const signTex = signBoardTex(key, lines, { bg, accentBg, accentCol, textCol, fontSize, weathered: true });
+  const signTex = signBoardTex(key, lines, { bg, accentBg, accentCol, textCol, fontSize, weathered: true, style: "papan_kayu_cat" });
   const signMaps = canvasToPBRMaps(`pbr_sp_m_${key}`, signTex, { bumpStrength: 1.4, minRough: 0.62, maxRough: 0.92 });
   const faceMat = makePBRMat({
     key: `pbr_sp_tx_${key}`,
@@ -570,7 +571,7 @@ export function createPBRWallPlaque(
   const { w = 0.72, h = 0.54, bg = "#d6cab2", accentBg = "#78362a", textCol = "#221d1a", fontSize = 44, frameCol = "#5c402a" } = opts;
   const g = new THREE.Group();
   const frameMat = makePBRMat({ key: `pbr_wp_f_${key}`, color: frameCol, roughness: 0.72 });
-  const tex = signBoardTex(key, lines, { w: 384, h: 288, bg, accentBg, textCol, fontSize, weathered: true });
+  const tex = signBoardTex(key, lines, { w: 384, h: 288, bg, accentBg, textCol, fontSize, weathered: true, style: "poster_kertas" });
   const faceMat = makePBRMat({
     key: `pbr_wp_m_${key}`,
     color: "#ffffff",

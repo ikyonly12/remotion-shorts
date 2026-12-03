@@ -575,3 +575,183 @@ export function resolveCameraOcclusion(
   }
   return bestPos;
 }
+
+// ---------------- Camera Grammar v3.3 — Dynamic Cinematic Motion Primitives ----------------
+
+/**
+ * Explosive comedic/shock crash-zoom snap (v3.3): rapidly whips FOV & camera forward onto a reaction face
+ * over a short snap window (default 7 frames) with subtle roll punch & elastic settle.
+ */
+export function crashZoomShot(opts: {
+  target: V3;
+  fromPos: V3;
+  fromFov?: number;
+  toFov?: number;
+  pullFraction?: number;
+  progress: number;
+  snapEndU?: number;
+  rollDeg?: number;
+  t?: number;
+}): Cam {
+  const {
+    target,
+    fromPos,
+    fromFov = 54,
+    toFov = 28,
+    pullFraction = 0.28,
+    progress,
+    snapEndU = 0.24,
+    rollDeg = 3.2,
+    t = 0,
+  } = opts;
+  const u = clamp01(progress);
+  const snapU = clamp01(u / Math.max(0.05, snapEndU));
+  // Fast cubic-out snap + subtle 4% damped overshoot settle
+  const overshoot = snapU < 1 ? easeOut(snapU) : 1 + 0.04 * Math.exp(-(u - snapEndU) * 9) * Math.sin((u - snapEndU) * 28);
+  const k = clamp01(overshoot);
+  const sw = handheldSway(t, 0.005);
+  const pos = dollyTo(fromPos, target, pullFraction * k);
+  return {
+    pos: [pos[0] + sw.dp[0], pos[1] + sw.dp[1], pos[2] + sw.dp[2]],
+    look: [target[0] + sw.dl[0], target[1] + sw.dl[1], target[2]],
+    fov: lerp(fromFov, toFov, overshoot),
+    roll: ((rollDeg * k) * Math.PI) / 180,
+  };
+}
+
+/**
+ * Smooth 3D horizontal arc orbit around a hero subject/crowd (v3.3): breaks static front-on framing
+ * with curved spatial parallax around a focal point.
+ */
+export function orbitArcShot(opts: {
+  center: V3;
+  radius: number;
+  height?: number;
+  startDeg: number;
+  endDeg: number;
+  progress: number;
+  fov?: number;
+  lookYOffset?: number;
+  t?: number;
+}): Cam {
+  const {
+    center,
+    radius,
+    height = 1.65,
+    startDeg,
+    endDeg,
+    progress,
+    fov = 44,
+    lookYOffset = 0,
+    t = 0,
+  } = opts;
+  const ang = (lerp(startDeg, endDeg, glide(progress)) * Math.PI) / 180;
+  const sw = handheldSway(t, 0.005);
+  return {
+    pos: [
+      center[0] + Math.sin(ang) * radius + sw.dp[0],
+      center[1] + height + sw.dp[1],
+      center[2] + Math.cos(ang) * radius + sw.dp[2],
+    ],
+    look: [center[0] + sw.dl[0], center[1] + lookYOffset + sw.dl[1], center[2]],
+    fov,
+    roll: 0,
+  };
+}
+
+/**
+ * Live actor tracking dolly (v3.3): smoothly tracks alongside, ahead of, or trailing a walking, running,
+ * or motorbike-riding actor with natural lead anticipation and handheld motion.
+ */
+export function followTrackShot(opts: {
+  actorPos: V3;
+  offset?: V3;
+  lookOffset?: V3;
+  fov?: number;
+  rollDeg?: number;
+  swayAmp?: number;
+  t?: number;
+}): Cam {
+  const {
+    actorPos,
+    offset = [1.45, 1.38, 2.85],
+    lookOffset = [0, 1.15, -0.35],
+    fov = 46,
+    rollDeg = 0,
+    swayAmp = 0.011,
+    t = 0,
+  } = opts;
+  const sw = handheldSway(t, swayAmp);
+  return {
+    pos: [
+      actorPos[0] + offset[0] + sw.dp[0],
+      actorPos[1] + offset[1] + sw.dp[1],
+      actorPos[2] + offset[2] + sw.dp[2],
+    ],
+    look: [
+      actorPos[0] + lookOffset[0] + sw.dl[0],
+      actorPos[1] + lookOffset[1] + sw.dl[1],
+      actorPos[2] + lookOffset[2],
+    ],
+    fov,
+    roll: (rollDeg * Math.PI) / 180,
+  };
+}
+
+/**
+ * Foreground-occluder lateral parallax reveal (v3.3): slides camera laterally past a foreground pillar,
+ * fence, or foliage silhouette while locked onto the midground reveal subject.
+ */
+export function parallaxRevealShot(opts: {
+  subject: V3;
+  startPos: V3;
+  endPos: V3;
+  progress: number;
+  fov?: number;
+  lookDrift?: V3;
+  t?: number;
+}): Cam {
+  const { subject, startPos, endPos, progress, fov = 44, lookDrift = [0, 0, 0], t = 0 } = opts;
+  const k = glide(progress);
+  const sw = handheldSway(t, 0.005);
+  return {
+    pos: [
+      lerp(startPos[0], endPos[0], k) + sw.dp[0],
+      lerp(startPos[1], endPos[1], k) + sw.dp[1],
+      lerp(startPos[2], endPos[2], k) + sw.dp[2],
+    ],
+    look: [
+      subject[0] + lookDrift[0] * k + sw.dl[0],
+      subject[1] + lookDrift[1] * k + sw.dl[1],
+      subject[2] + lookDrift[2] * k,
+    ],
+    fov,
+    roll: 0,
+  };
+}
+
+/**
+ * Smooth temporal Depth-of-Field Rack Focus (v3.3): pulls sharp focal plane from foreground prop/actor
+ * (`fromTarget`) to background reveal (`toTarget`) cleanly between `startF` and `endF`.
+ */
+export function rackFocusDof(opts: {
+  fromTarget: V3;
+  toTarget: V3;
+  startF: number;
+  endF: number;
+  cInf?: number;
+}): DofStop {
+  const { fromTarget, toTarget, startF, endF, cInf = 14.5 } = opts;
+  return {
+    f: startF,
+    cInf,
+    focus: (f: number): V3 => {
+      const k = glide((f - startF) / Math.max(1, endF - startF));
+      return [
+        lerp(fromTarget[0], toTarget[0], k),
+        lerp(fromTarget[1], toTarget[1], k),
+        lerp(fromTarget[2], toTarget[2], k),
+      ];
+    },
+  };
+}

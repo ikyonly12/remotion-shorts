@@ -34,6 +34,49 @@ const haloTex = () =>
     g.putImageData(im, 0, 0);
   });
 
+/** Soft feathered volumetric god-ray light-shaft texture (zero hard polygon edges, fades cleanly along all 4 sides). */
+const sunRayTex = () =>
+  ctex("sunGodRay", 128, 512, (g) => {
+    const im = g.createImageData(128, 512);
+    for (let y = 0; y < 512; y++) {
+      const v = y / 511; // 0 = upper sky source, 1 = ground dissipation
+      // Smooth envelope: ramps in near source (0..0.18), lingers across mid-shaft, feathers softly to 0 near ground
+      const yFade = Math.sin(Math.min(1, v / 0.22) * (Math.PI / 2)) * Math.pow(1 - v, 1.45);
+      for (let x = 0; x < 128; x++) {
+        const nx = (x - 63.5) / 63.5; // -1..+1 across beam width
+        const xFade = Math.exp(-((nx / 0.42) ** 2)) * (1 - clamp01((Math.abs(nx) - 0.72) / 0.28));
+        // Subtle fine filament streaks inside the beam so shafts read like real sunlit dust beams
+        const streak = 0.76 + 0.24 * Math.sin(nx * 14.0 + 0.7) * Math.cos(nx * 6.5);
+        const a = clamp01(xFade * yFade * streak);
+        const i = (y * 128 + x) * 4;
+        im.data[i] = 255;
+        im.data[i + 1] = 240;
+        im.data[i + 2] = 205;
+        im.data[i + 3] = Math.round(255 * a);
+      }
+    }
+    g.putImageData(im, 0, 0);
+  });
+
+/** Soft warm directional sun-glare / lens-flare orb (subtle warm optical scatter when camera faces golden sun). */
+const sunFlareTex = () =>
+  ctex("sunLensFlare", 256, 256, (g) => {
+    const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    gr.addColorStop(0.0, "rgba(255,244,218,0.82)");
+    gr.addColorStop(0.24, "rgba(255,204,132,0.42)");
+    gr.addColorStop(0.55, "rgba(255,168,94,0.14)");
+    gr.addColorStop(0.82, "rgba(255,150,82,0.04)");
+    gr.addColorStop(1.0, "rgba(255,140,70,0.0)");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 256, 256);
+    // Faint warm outer optical ring (subtle photographic bloom, never cartoon rainbow!)
+    g.strokeStyle = "rgba(255,214,158,0.12)";
+    g.lineWidth = 6;
+    g.beginPath();
+    g.arc(128, 128, 86, 0, Math.PI * 2);
+    g.stroke();
+  });
+
 export type SkyRig = {
   hemi: THREE.HemisphereLight;
   sun: THREE.DirectionalLight;
@@ -43,13 +86,18 @@ export type SkyRig = {
   fog: THREE.Fog;
   sunDisc: THREE.Sprite;
   sunHalo: THREE.Sprite;
+  /** v3.3 Volumetric diagonal sunbeam god-ray shafts piercing rooftops/alleyways in golden/daylight shots. */
+  sunRays: THREE.Group;
+  /** v3.3 Soft directional warm sun-glare bloom & optical secondary flare orb when facing sunlight. */
+  sunFlare: THREE.Sprite;
+  sunFlareOrb: THREE.Sprite;
   clouds: THREE.Mesh[];
   cloudMaps: Record<LightKey, THREE.Texture[]>;
   sunCache: Map<number, THREE.Vector3>;
 };
 
 export function createSkyRig(root: THREE.Object3D, opts: { shadowRange?: number; withClouds?: boolean } = {}): SkyRig {
-  const { shadowRange = 46, withClouds = true } = opts;
+  const { shadowRange = 28, withClouds = true } = opts;
   const skyMat = new THREE.ShaderMaterial({
     uniforms: {
       c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() },
@@ -102,9 +150,87 @@ export function createSkyRig(root: THREE.Object3D, opts: { shadowRange?: number;
   root.add(sky);
 
   const sunDisc = new THREE.Sprite(new THREE.SpriteMaterial({ map: discTex(), color: new THREE.Color(6.0, 4.4, 2.4), fog: false, depthWrite: false }));
-  const sunHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: new THREE.Color(1, 1, 1), fog: false, depthWrite: false, depthTest: true, transparent: true, blending: THREE.AdditiveBlending }));
-  sunDisc.renderOrder = -0.5; sunHalo.renderOrder = 5;
-  for (const m of [sunDisc, sunHalo]) { m.frustumCulled = false; m.layers.set(NOINK); root.add(m); }
+  const sunHalo = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: haloTex(),
+      color: new THREE.Color("#ffba70"),
+      fog: false,
+      depthWrite: false,
+      depthTest: false,
+      transparent: true,
+      opacity: 0.42,
+      blending: THREE.AdditiveBlending,
+    }),
+  );
+  const sunFlare = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: sunFlareTex(),
+      color: new THREE.Color("#ffd08e"),
+      fog: false,
+      depthWrite: false,
+      depthTest: false,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+    }),
+  );
+  const sunFlareOrb = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: sunFlareTex(),
+      color: new THREE.Color("#ffb56e"),
+      fog: false,
+      depthWrite: false,
+      depthTest: false,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+    }),
+  );
+  sunDisc.renderOrder = -0.5;
+  sunHalo.renderOrder = 5;
+  sunFlare.renderOrder = 6;
+  sunFlareOrb.renderOrder = 6;
+  for (const m of [sunDisc, sunHalo, sunFlare, sunFlareOrb]) {
+    m.frustumCulled = false;
+    m.layers.set(NOINK);
+    root.add(m);
+  }
+
+  // 3D Volumetric God-Ray Sunbeam Shafts (5 softly staggered crossed planes oriented along sun direction)
+  const sunRays = new THREE.Group();
+  sunRays.name = "sun_god_rays";
+  const rayMap = sunRayTex();
+  const rayOffsets: Array<[number, number, number, number, number]> = [
+    [-3.4, 0.2, -3.2, 4.4, 20.0],
+    [-1.2, 0.4, -1.6, 5.2, 22.0],
+    [1.1, 0.1, -4.4, 4.8, 21.0],
+    [3.2, 0.3, -2.0, 4.2, 19.5],
+    [0.0, 0.5, -7.2, 6.2, 24.0],
+  ];
+  for (let ri = 0; ri < rayOffsets.length; ri++) {
+    const [ox, oy, oz, rw, rh] = rayOffsets[ri];
+    for (const rotY of [0, Math.PI * 0.42]) {
+      const mat = new THREE.MeshBasicMaterial({
+        map: rayMap,
+        color: new THREE.Color("#ffcf86"),
+        transparent: true,
+        opacity: 0.14,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        fog: false,
+      });
+      const beam = new THREE.Mesh(new THREE.PlaneGeometry(rw, rh), mat);
+      beam.position.set(ox, oy + rh * 0.28, oz);
+      beam.rotation.y = rotY + ri * 0.25;
+      beam.layers.set(NOINK);
+      beam.renderOrder = 4;
+      beam.frustumCulled = false;
+      sunRays.add(beam);
+    }
+  }
+  sunRays.visible = false;
+  root.add(sunRays);
 
   const hemi = new THREE.HemisphereLight("#cfe6ff", "#6c5c8c", 1.1);
   const sun = new THREE.DirectionalLight("#fff0d6", 2.6);
@@ -140,8 +266,37 @@ export function createSkyRig(root: THREE.Object3D, opts: { shadowRange?: number;
     }
   }
 
-  return { hemi, sun, fill, sky, skyMat, fog: new THREE.Fog("#bccbec", 25, 420), sunDisc, sunHalo, clouds, cloudMaps, sunCache: new Map() };
+  return {
+    hemi,
+    sun,
+    fill,
+    sky,
+    skyMat,
+    fog: new THREE.Fog("#bccbec", 25, 420),
+    sunDisc,
+    sunHalo,
+    sunRays,
+    sunFlare,
+    sunFlareOrb,
+    clouds,
+    cloudMaps,
+    sunCache: new Map(),
+  };
 }
+
+export type ShotLightingOpts = {
+  sunAz?: number;
+  sunEl?: number;
+  /** "camera" (default): sunAz relative to camera forward; "world": absolute world azimuth (0° = -Z, +90° = +X). */
+  sunMode?: "camera" | "world";
+  cloudDir?: number;
+  hideClouds?: boolean;
+  /** Override 3D volumetric god-ray beam opacity (0 disables shafts; default auto-tuned for golden/day exteriors). */
+  godRaysOpacity?: number;
+  disableGodRays?: boolean;
+  /** Override directional warm sun lens-flare opacity when camera faces sun. */
+  sunFlareOpacity?: number;
+};
 
 export function applyShotLighting(
   rig: SkyRig,
@@ -150,7 +305,7 @@ export function applyShotLighting(
   camSpec: Cam,
   cam: THREE.PerspectiveCamera,
   scene: THREE.Scene,
-  opts: { sunAz?: number; sunEl?: number; cloudDir?: number; hideClouds?: boolean } = {},
+  opts: ShotLightingOpts = {},
 ): THREE.Vector3 {
   const L = LIGHTS[light], lk = LOOK[light];
   const fogC = untone(L.fog);
@@ -205,16 +360,25 @@ export function applyShotLighting(
   // Compute or reuse frozen sun direction for this shot
   let sunDir = rig.sunCache.get(shotId);
   if (!sunDir) {
-    const fw = new THREE.Vector3(...camSpec.look).sub(new THREE.Vector3(...camSpec.pos));
-    fw.y = 0;
-    if (fw.lengthSq() < 1e-6) fw.set(0, 0, -1);
-    fw.normalize();
-    const rt = new THREE.Vector3().crossVectors(fw, new THREE.Vector3(0, 1, 0)).normalize();
     const az = rad(opts.sunAz ?? L.az), el = rad(opts.sunEl ?? L.el);
-    sunDir = fw.multiplyScalar(Math.cos(az) * Math.cos(el))
-      .addScaledVector(rt, Math.sin(az) * Math.cos(el))
-      .addScaledVector(new THREE.Vector3(0, 1, 0), Math.sin(el))
-      .normalize();
+    if (opts.sunMode === "world") {
+      // Absolute world-space sun direction (az = 0° points toward -Z down standard village road, +90° toward +X)
+      sunDir = new THREE.Vector3(
+        Math.sin(az) * Math.cos(el),
+        Math.sin(el),
+        -Math.cos(az) * Math.cos(el),
+      ).normalize();
+    } else {
+      const fw = new THREE.Vector3(...camSpec.look).sub(new THREE.Vector3(...camSpec.pos));
+      fw.y = 0;
+      if (fw.lengthSq() < 1e-6) fw.set(0, 0, -1);
+      fw.normalize();
+      const rt = new THREE.Vector3().crossVectors(fw, new THREE.Vector3(0, 1, 0)).normalize();
+      sunDir = fw.multiplyScalar(Math.cos(az) * Math.cos(el))
+        .addScaledVector(rt, Math.sin(az) * Math.cos(el))
+        .addScaledVector(new THREE.Vector3(0, 1, 0), Math.sin(el))
+        .normalize();
+    }
     rig.sunCache.set(shotId, sunDir);
   }
 
@@ -223,15 +387,61 @@ export function applyShotLighting(
   rig.sun.position.set(tgt[0] + sunDir.x * 90, tgt[1] + sunDir.y * 90, tgt[2] + sunDir.z * 90);
   rig.sun.target.updateMatrixWorld();
 
-  const hasDisc = L.sunDisc !== "#000000";
-  rig.sunDisc.visible = rig.sunHalo.visible = hasDisc;
+  const camFwd = new THREE.Vector3(...camSpec.look).sub(cam.position).normalize();
+  const sunFacing = camFwd.dot(sunDir);
+  const hasDisc = L.sunDisc !== "#000000" && !opts.hideClouds;
+  rig.sunDisc.visible = hasDisc;
+  rig.sunHalo.visible = hasDisc && sunFacing > 0.05;
   if (hasDisc) {
     const sp = cam.position.clone().addScaledVector(sunDir, 900);
     rig.sunDisc.position.copy(sp);
-    rig.sunDisc.scale.setScalar(84);
+    rig.sunDisc.scale.setScalar(light === "golden" ? 96 : 64);
     rig.sunHalo.position.copy(cam.position).addScaledVector(sunDir, 700);
-    rig.sunHalo.scale.setScalar(620);
-    (rig.sunHalo.material as THREE.SpriteMaterial).color.set("#ffab68");
+    rig.sunHalo.scale.setScalar(light === "golden" ? 720 : 480);
+    const haloMat = rig.sunHalo.material as THREE.SpriteMaterial;
+    haloMat.color.set(light === "golden" ? "#ffb86c" : "#ffe6b8");
+    haloMat.opacity = clamp01(sunFacing) * (light === "golden" ? 0.44 : 0.24);
+  }
+
+  // v3.3 Directional warm lens flare & secondary optical orb when camera looks into golden/daylight sun
+  const flareAllowed = hasDisc && sunFacing > 0.22 && light !== "night" && light !== "indoor" && light !== "underwater";
+  const flareBase = opts.sunFlareOpacity ?? (light === "golden" ? 0.34 : 0.16);
+  rig.sunFlare.visible = flareAllowed && flareBase > 0.005;
+  rig.sunFlareOrb.visible = flareAllowed && sunFacing > 0.48 && flareBase > 0.005;
+  if (rig.sunFlare.visible) {
+    const str = clamp01((sunFacing - 0.22) / 0.65) * flareBase;
+    rig.sunFlare.position.copy(cam.position).addScaledVector(sunDir, 45);
+    rig.sunFlare.scale.setScalar(light === "golden" ? 24 : 16);
+    const fm = rig.sunFlare.material as THREE.SpriteMaterial;
+    fm.color.set(light === "golden" ? "#ffcb82" : "#ffefd2");
+    fm.opacity = str;
+    if (rig.sunFlareOrb.visible) {
+      // Opposite lower-quadrant optical reflection orb (mirroring natural cinema lens flare, ref 00:11)
+      const reflectDir = camFwd.clone().multiplyScalar(2.0).sub(sunDir).normalize();
+      rig.sunFlareOrb.position.copy(cam.position).addScaledVector(reflectDir, 18);
+      rig.sunFlareOrb.scale.setScalar(5.8);
+      const om = rig.sunFlareOrb.material as THREE.SpriteMaterial;
+      om.color.set(light === "golden" ? "#ffae62" : "#ffdba4");
+      om.opacity = str * 0.48;
+    }
+  }
+
+  // v3.3 3D Volumetric God-Ray Sunbeam Shafts slanted along sunDir piercing over hero village street
+  const defaultRayOp = light === "golden" ? 0.17 : light === "day" ? 0.095 : 0;
+  const rayOp = opts.disableGodRays ? 0 : (opts.godRaysOpacity ?? defaultRayOp);
+  const raysActive = rayOp > 0.004 && !opts.hideClouds && (light === "golden" || light === "day");
+  rig.sunRays.visible = raysActive;
+  if (raysActive) {
+    rig.sunRays.position.set(tgt[0] + sunDir.x * 2.5, Math.max(0.2, tgt[1]), tgt[2] + sunDir.z * 2.5);
+    // Align local +Y axis of light-shaft planes with sunDir so beams slant physically from sun toward ground!
+    const up = new THREE.Vector3(0, 1, 0);
+    rig.sunRays.quaternion.setFromUnitVectors(up, sunDir);
+    const rayColor = light === "golden" ? "#ffc97c" : "#fff1cf";
+    for (const child of rig.sunRays.children) {
+      const mat = (child as THREE.Mesh).material as THREE.MeshBasicMaterial;
+      mat.color.set(rayColor);
+      mat.opacity = rayOp * (0.7 + 0.45 * clamp01(sunFacing + 0.35));
+    }
   }
 
   rig.sky.position.copy(cam.position);
@@ -247,11 +457,7 @@ export function applyShotLighting(
   return sunDir;
 }
 
-export type PBRLightingOpts = {
-  sunAz?: number;
-  sunEl?: number;
-  cloudDir?: number;
-  hideClouds?: boolean;
+export type PBRLightingOpts = ShotLightingOpts & {
   gl?: THREE.WebGLRenderer;
   hdriKey?: string;
   hdriTex?: THREE.DataTexture | null;
@@ -278,7 +484,10 @@ export function applyPBRShotLighting(
   opts: PBRLightingOpts = {},
 ): THREE.Vector3 {
   const prof = opts.profileOverride ?? resolvePbrProfile(light, opts.profile);
-  const sunDir = applyShotLighting(rig, shotId, light, camSpec, cam, scene, opts);
+  const sunDir = applyShotLighting(rig, shotId, light, camSpec, cam, scene, {
+    ...opts,
+    sunEl: opts.sunEl ?? prof.sun.defaultEl,
+  });
   const {
     gl,
     hdriKey = light,
@@ -360,6 +569,22 @@ export function applyPBRShotLighting(
   // Keep secondary sky fill very subtle so shadow cavities retain deep contrast
   rig.fill.color.set(prof.hemi.skyColor);
   rig.fill.intensity = light === "night" || light === "moody" ? 0.14 : 0.08;
+
+  // Sync god-ray & flare tint to active PBR profile scatter (disables automatically on overcast/night/indoor)
+  const pbrSunny = !opts.hideClouds && !opts.disableGodRays && prof.scatter.sunGlowStr >= 0.24 && light !== "night" && light !== "indoor" && light !== "underwater";
+  rig.sunRays.visible = pbrSunny && (opts.godRaysOpacity ?? 1) > 0.004;
+  if (rig.sunRays.visible) {
+    const rayBase = opts.godRaysOpacity ?? (0.06 + prof.scatter.sunGlowStr * 0.16);
+    for (const child of rig.sunRays.children) {
+      const mat = (child as THREE.Mesh).material as THREE.MeshBasicMaterial;
+      mat.color.set(prof.scatter.sunGlowCol);
+      mat.opacity = rayBase;
+    }
+  }
+  if (!pbrSunny) {
+    rig.sunFlare.visible = false;
+    rig.sunFlareOrb.visible = false;
+  }
 
   // Smooth exponential horizon haze for distance depth without washing out foreground
   if (prof.fog.type === "exp2" && fogDensity > 0) {
