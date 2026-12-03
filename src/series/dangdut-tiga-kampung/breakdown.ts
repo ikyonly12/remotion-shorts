@@ -176,7 +176,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 7, label: "Warga Sebelah — Kok Kedengeran Sampai Sini?", locationId: "kampung_sebelah", mood: NIGHT_JOY,
-    camera: { pos: [0.0, 1.5, -15.7], look: [-0.35, 1.35, -18.6], fov: 40, roll: 0 },
+    camera: { pos: [-1.3, 1.5, -14.8], look: [0.25, 1.35, -19.0], fov: 46, roll: 0 },
     beatIntent: "Warga kampung sebelah kaget lalu joget: gratis, tidak usah kondangan",
     speakingActor: { id: "warga_sebelah", pos: WARGA_LEAD_BASE, isDialogue: true },
     maxSinglePoseSec: 1.7,
@@ -185,7 +185,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 8, label: "Over Shoulder — Warga Menatap ke Arah Hajatan", locationId: "kampung_sebelah", mood: NIGHT_JOY,
-    camera: { pos: [0.0, 1.6, -21.8], look: [0.3, 1.3, -7.5], fov: 42, roll: 0 },
+    camera: { pos: [-0.1, 2.5, -23.4], look: [0.3, 1.3, -7.5], fov: 42, roll: 0 },
     beatIntent: "Dari bahu warga: suara dangdut datang dari balik gapura, dari hajatan Pak RT",
     requiredInFrameProps: ["gapura_gang"],
     xfade: 6,

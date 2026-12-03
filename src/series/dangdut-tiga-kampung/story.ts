@@ -57,7 +57,6 @@ import {
   SPEAKER_POS,
   TENT_POS,
   WARGA2_TENT_BASE,
-  WARGA2_BASE,
   WARGA_LEAD_BASE,
 } from "./breakdown";
 import rawWords from "./voice/words.json";
@@ -219,24 +218,35 @@ export function cameraFor(shotId: number, f: number): Cam {
       });
     case 7:
       // Two-shot dialogue: warga lead + warga2, shocked then dancing.
-      return twoShotDialogue({
-        leftChar: WARGA_LEAD_BASE,
-        rightChar: WARGA2_BASE,
-        fov: 40,
-        t,
-      });
+      // QA R3: explicit front-left camera (twoShotDialogue centred the pair
+      // on the street axis, where a far-end house wall on the right half-hid
+      // warga2 at f535 in R1/R2). Framing from the front-left keeps both
+      // dancers clear of that wall.
+      return driftCam(
+        fullCam({
+          pos: [-1.3, 1.5, -14.8],
+          look: [0.25, 1.35, -19.0],
+          fov: 46,
+        }),
+        u,
+        { push: 0.15, fovDelta: -1.0 },
+      );
     case 8:
       // Over the shoulder of Warga: the dangdut comes from behind the gapura.
       // QA R1: distBack 1.6 -> 3.2 (foreground heads filled the frame edges
       // as giant blurred blobs at f595; gapura/alley unreadable).
+      // QA R3: distBack 3.2 -> 4.8, height 1.6 -> 2.5 (R2 f595 still showed
+      // one giant blurred foreground face + a foreground wall; shooting
+      // higher and further back drops the dancers to the lower third and
+      // opens the alley + gapura).
       return driftCam(
         fullCam(
           overShoulderShot({
             anchor: WARGA_LEAD_BASE,
             subject: [0, 0, -7.5],
             shoulderSide: -1,
-            distBack: 3.2,
-            height: 1.6,
+            distBack: 4.8,
+            height: 2.5,
             fov: 42,
           }),
         ),
@@ -287,12 +297,15 @@ export function cameraFor(shotId: number, f: number): Cam {
       });
     case 12: {
       // Follow track: warga dancing, asking for another hajatan tomorrow.
+      // QA R3: lookOffset x 0.65 -> 0 (R2 f997 framed warga2 dead-centre
+      // while the speaking lead sat out of frame left — the +0.65 offset
+      // pushed the look point onto her).
       const ax = WARGA_LEAD_BASE[0] + 0.6 * u;
       const az = WARGA_LEAD_BASE[2] - 0.4 * u;
       return followTrackShot({
         actorPos: [ax, 0, az],
         offset: [0.45, 1.5, 2.2],
-        lookOffset: [0.65, 1.3, -0.2],
+        lookOffset: [0, 1.3, -0.2],
         fov: 44,
         swayAmp: 0.012,
         t,

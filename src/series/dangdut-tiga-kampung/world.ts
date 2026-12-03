@@ -261,6 +261,18 @@ function createHajatanTent(key: string): THREE.Group {
   banner.rotation.y = -Math.PI / 2;
   banner.layers.set(NOINK);
   g.add(banner);
+  // QA R2: back face so the spanduk reads correctly from the street side too.
+  // The banner's front faces the far end of the gang, so street cameras see
+  // its DoubleSide back, which renders MIRRORED ("HAJATAN PAK RT" reversed
+  // in R1 f0/f65/f241/f1594). Rotating the whole tent instead (R1 attempt)
+  // moved the banner + curtains out of the hero shots and put a curtain
+  // across the shot-11 lens (R2 f886: frame full of stripes) — reverted.
+  // Same trick as the gapura sign backface / neon-box backFace.
+  const bannerBack = banner.clone();
+  bannerBack.position.set(-2.168, 2.0, 0);
+  bannerBack.rotation.y = Math.PI / 2;
+  bannerBack.layers.set(NOINK);
+  g.add(bannerBack);
   const wireMat = makePBRMat({ key: `tn_wr_${key}`, color: "#2b2b2e", roughness: 0.6, metalness: 0.4 });
   for (const wz of [-1.1, 1.1]) {
     const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 6), wireMat);
@@ -665,11 +677,10 @@ export function createDangdutWorld(): StoryWorld {
   const lot = street.zoning.heroLots[0];
   const tent = createHajatanTent("dg_tent");
   tent.position.set(...lot.pos);
-  // QA R1: +PI so the spanduk banner + curtains face the street (+z). With
-  // lot.rotY alone the banner sat on the far side and its DoubleSide back
-  // face rendered the text MIRRORED from every street camera (f0/f65/f241/
-  // f1594). Tent shell/poles/ridge are symmetric under this rotation.
-  tent.rotation.y = lot.rotY + Math.PI;
+  // QA R2: back to lot.rotY — the R1 "+PI so the banner faces the street"
+  // experiment is reverted (banner/curtains left the hero frames, curtain
+  // blocked shot 11). Mirrored text is fixed by the banner backface instead.
+  tent.rotation.y = lot.rotY;
   root.add(tent);
 
   // Birdcage hanging from the tent ridge pole (real mount point, zero floating).
