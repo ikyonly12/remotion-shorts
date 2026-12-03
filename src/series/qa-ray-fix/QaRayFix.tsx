@@ -14,8 +14,8 @@ const SHOTS: ShotSpec[] = [
 ];
 
 const DOF_STOPS: DofStop[] = [
-  { f: 0, cInf: 3.6, focus: () => [-6.2, 2.0, -8.0] },
-  { f: 60, cInf: 3.6, focus: () => [-6.2, 2.0, -8.0] },
+  { f: 0, cInf: 3.6, focus: () => [0.3, 2.0, -7.0] },
+  { f: 60, cInf: 3.6, focus: () => [0.3, 2.0, -7.0] },
 ];
 
 export const QaRayFix: React.FC = () => (
