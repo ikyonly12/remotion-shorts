@@ -38,7 +38,7 @@ heroWarung.group.rotation.y = lot.rotY;
 // Pass `street.zoning.roadCorridor` directly into `LocationBible.hazardCorridors` in `breakdown.ts`!
 ```
 
-> **Bare side walls (L033):** houses are detailed ONLY on the front face (z≈0) — the side faces (x=±w/2) and back are bare plaster. When you block a shot that looks along the gang or from the side, aim at a DETAILED front facade; a bare side wall filling the frame is a defect, not a background. If a house side is unavoidably exposed (next to a hero lot, a gap, or a street end), dress that side (side window / trim / poster / plants). Never skip wall dressing with a bare "afraid it will float" excuse — anchor decals to facades whose positions come from `street.zoning` (`wallFaceDist` / `heroLots`).
+> **Bare side walls (L033, mechanism L035):** houses are detailed ONLY on the front face (z≈0) — the side faces (x=±w/2) and back are bare plaster. When you block a shot that looks along the gang or from the side, aim at a DETAILED front facade; a bare side wall filling the frame is a defect, not a background. If a house side is unavoidably exposed (next to a hero lot, a gap, or a street end), dress that side with `sideDetail: "both"` on `createVillageStreet` (or `"left"`/`"right"`/`"both"` on a single `createModularBuilding`) — it adds a barred side window + roster vent + checker dado + plaster lis, default `"none"` so shipped episodes are untouched. Never skip wall dressing with a bare "afraid it will float" excuse — anchor decals to facades whose positions come from `street.zoning` (`wallFaceDist` / `heroLots`).
 
 ### B. Multi-Style Signage & Interior Art (ZERO Green-White Boards — `plang_rt_rw` & `classic_enamel` DELETED!)
 ```ts
@@ -162,7 +162,7 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 
 ---
 
-## 2. 23-Item Forbidden Anti-Pattern Rejection Matrix (`v3.3.2`)
+## 2. 23-Item Forbidden Anti-Pattern Rejection Matrix (`v3.3.3`)
 
 | # | Forbidden Anti-Pattern | Automated Blocker / Fix |
 |---|---|---|
@@ -187,8 +187,9 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 | 19 | Mirrored sign text — `DoubleSide` sign seen from the back with no backface clone | Add a backface clone (same texture, rotated PI, ~0.012m behind); NEVER rotate the whole group to fix one sign! |
 | 20 | `followTrackShot` on a stationary actor (`+ k*u` drift on a fixed `*_BASE`) | `[L023]` → `qa_camera.mjs:G1` HARD-FAILS preflight! Track the actor's TRUE position! |
 | 21 | Single-frame stills sampling for time-varying cameras (follow-track, crash-zoom, push-in, drift) | `[L029]` → Sample >= 2 frames per shot (u≈0.15 and u≈0.85); single mid-shot frames hide end-of-shot defects! |
-| 22 | Camera framing a bare house side wall — a giant blank plaster plane filling the frame | `[L033]` → Houses are detailed ONLY on the front (z≈0); sides/back are bare plaster. Aim at a detailed front facade; dress any unavoidably exposed side (side window / trim / poster / plants); never skip wall dressing with a bare "afraid it will float" excuse — anchor decals to zoning-known facades! |
+| 22 | Camera framing a bare house side wall — a giant blank plaster plane filling the frame | `[L033]`/`[L035]` → Houses are detailed ONLY on the front (z≈0); sides/back are bare plaster. Aim at a detailed front facade; dress any unavoidably exposed side with `sideDetail: "both"` on `createVillageStreet` (barred side window + roster + dado + lis); never skip wall dressing with a bare "afraid it will float" excuse — anchor decals to zoning-known facades! |
 | 23 | Hero/listener face frozen on ONE `expr` for a whole shot (poses cycle, eyes/brows/mouth never change) | `[L034]` → Change `expr` at least once per beat/dialogue clause via `exprAtBeat()` / `speakingExpr()` (+ `mouthOverride` from `speechLipAt` while speaking); ALWAYS forward the resolved `expr` into `bodyFront`/`bodySide` and include it in the actor Pool `key`! |
+| 24 | Speaking character's mouth does not match dialogue (frozen expr mouth while the voice speaks) | `[L036]` → `world.ts` MUST wire lip-sync for EVERY on-screen speaker: `lipSyncAt(t, WORDS, speaker)` (one call gives cue + cache `key` + `mouth`), `mouthOverride: lip.mouth`, and the mouth in the actor Pool `key` — a mouth missing from the key never visibly moves. Narrator is voice-only (exempt). `speechLipAt` returns closed mouth (`"dash"`) while idle and skips `"—"` tokens. Timing source of truth is `words.json` generated against the FINAL `voice.wav`. Gate: `node scripts/qa_lipsync.mjs src/series/<slug>` (hard-FAILS unwired speakers; grandfathered pre-lip-sync episodes warn only). |
 
 ---
 
@@ -211,9 +212,13 @@ python -u scripts/check_and_render.py --slug <slug> --comp <CompId> --stage pref
 
 > **Cloud stills sampling (L029):** sample >= 2 stills per shot (u≈0.15 and u≈0.85) for every time-varying camera (follow-track, crash-zoom, push-in, drift, handheld). A single mid-shot frame cannot catch defects that only exist at the ends of a shot. After ANY world/camera fix, re-verify EVERY shot whose camera can see the changed object (L030) — never just the shot the fix was for.
 >
-> **Stills background-wall audit (L033):** when reviewing stills, audit the BACKGROUND, not just the subject. Houses are detailed ONLY on the front face — a camera looking along the gang or from the side frames a bare plaster side wall. Flag any single blank plaster plane covering >~25% of the frame and re-block the shot (aim at a detailed front facade) or dress the exposed side before the cloud render.
+> **Stills background-wall audit (L033/L035):** when reviewing stills, audit the BACKGROUND, not just the subject. Houses are detailed ONLY on the front face — a camera looking along the gang or from the side frames a bare plaster side wall. Flag any single blank plaster plane covering >~25% of the frame and re-block the shot (aim at a detailed front facade) or dress the exposed side with `sideDetail: "both"` on `createVillageStreet` before the cloud render.
 >
 > **Stills face audit (L034):** when reviewing stills, audit the FACE, not just the pose. Sample >= 2 stills per dialogue shot and confirm the hero's/listener's eyes, brows, and mouth visibly differ between beats — a character whose pose cycles while the face stays identical is the defect, even if every pose gate passes.
+>
+> **Lip-sync gate (L036):** before the cloud render, run `node scripts/qa_lipsync.mjs src/series/<slug>` — it anchors `words.json` to the FINAL `voice.wav` by audio energy (silent word intervals and speech inside inter-word gaps hard-fail), samples the REAL `speechLipAt` mid-word (mouth must open) and mid-gap (mouth must close), and statically checks all three wirings per on-screen speaker (call + `mouthOverride` + mouth in the Pool `key`). An unwired speaker FAILS preflight.
+>
+> **Stills mouth audit (L036):** when reviewing stills, audit the MOUTH against the word being spoken. Sample one still mid-word (mouth must be OPEN, shape following the vowel) and one still in a pause between words (mouth must be CLOSED) per dialogue shot — a mouth that is open in the pause, or identical in both stills, is the defect even if the face otherwise changes.
 
 ---
 

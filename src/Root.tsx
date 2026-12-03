@@ -11,7 +11,6 @@ import { WrappedAkunPatunganRt05, WRAPPED_RT05_FRAMES } from "./series/wrapped-a
 import { WrappedAudioTwinGang, WRAPPED_TWIN_FRAMES } from "./series/wrapped-audio-twin-gang/WrappedAudioTwinGang";
 import { DangdutTigaKampung, DANGDUT_TIGA_KAMPUNG_FRAMES } from "./series/dangdut-tiga-kampung/DangdutTigaKampung";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
-// TEMPORARY L034 verification composition — remove after cloud-stills QA.
 
 export const RemotionRoot: React.FC = () => {
 	return (
