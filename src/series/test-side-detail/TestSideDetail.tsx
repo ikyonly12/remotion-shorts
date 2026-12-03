@@ -1,4 +1,4 @@
-// TEMPORARY verification composition for L034 (`sideDetail` opt-in) — NOT a
+// TEMPORARY verification composition for L035 (`sideDetail` opt-in) — NOT a
 // shipped episode. DELETE after cloud-stills verification.
 import React from "react";
 import { DofStop, ShotSpec } from "../../core/camera";
