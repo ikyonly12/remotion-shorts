@@ -158,7 +158,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 4, label: "Kerumunan Heboh di Plaza", locationId: "warung_dan_plaza", mood: DUSK_TENSE,
-    camera: { pos: [0, 1.9, 0.5], look: [0, 1.3, 8.5], fov: 54, roll: 0 },
+    camera: { pos: [3.0, 1.4, 7.2], look: [1.9, 1.45, 4.5], fov: 40, roll: 0 },
     beatIntent: "Warga berkerumun di plaza, kalkulator di tangan, teriak seperti harga naik lima puluh ribu",
     passiveActors: [{ id: "mas_bagus", pos: MAS_BAGUS_BASE }],
     xfade: 0,
@@ -193,7 +193,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 8, label: "Rapat Darurat Sampai Tengah Malam", locationId: "warung_dan_plaza", mood: DUSK_TENSE,
-    camera: { pos: [0.75, 4.85, 0], look: [0, 1.0, 8.5], fov: 53, roll: 0 },
+    camera: { pos: [0.75, 2.7, 3.25], look: [0, 1.2, 8.0], fov: 48, roll: 0 },
     beatIntent: "Rapat darurat digelar: satu kampung membahas lima ratus rupiah sampai tengah malam",
     passiveActors: [{ id: "pak_rt", pos: PAK_RT_RAPAT_BASE }],
     xfade: 0,

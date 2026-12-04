@@ -111,13 +111,13 @@ export const DOF_STOPS: DofStop[] = [
   { f: 260, cInf: 15.5, focus: () => [HARGA_SIGN_POS[0], 1.35, HARGA_SIGN_POS[2]] },
   { f: 377, cInf: 15.0, focus: () => [BU_SITI_BASE[0], 1.45, BU_SITI_BASE[2]] },
   { f: 435, cInf: 15.0, focus: () => [MAS_BAGUS_BASE[0], 1.45, MAS_BAGUS_BASE[2]] },
-  { f: 505, cInf: 10.5, focus: () => [0, 1.3, 8.5] },
+  { f: 505, cInf: 10.5, focus: () => [1.9, 1.35, 4.5] },
   { f: 647, cInf: 14.5, focus: () => [MAS_BAGUS_BASE[0], 1.45, MAS_BAGUS_BASE[2]] },
   { f: 696, cInf: 14.0, focus: () => [MAS_BAGUS_BASE[0], 1.45, MAS_BAGUS_BASE[2]] },
   { f: 740, cInf: 14.0, focus: () => [WARGA_MOGOK_BASE[0], 1.45, WARGA_MOGOK_BASE[2]] },
   { f: 826, cInf: 14.0, focus: () => [WARGA_MOGOK_BASE[0], 1.45, WARGA_MOGOK_BASE[2]] },
   { f: 909, cInf: 14.5, focus: () => [PAK_RT_RAPAT_BASE[0], 1.45, PAK_RT_RAPAT_BASE[2]] },
-  { f: 1043, cInf: 10.5, focus: () => [0, 1.0, 8.5] },
+  { f: 1043, cInf: 10.5, focus: () => [0, 1.2, 8.0] },
   { f: 1091, cInf: 12.5, focus: () => [PAK_RT_RAPAT_BASE[0], 1.45, PAK_RT_RAPAT_BASE[2]] },
   { f: 1179, cInf: 12.5, focus: () => [0, 1.35, 6.1] },
   { f: 1238, cInf: 10.5, focus: () => [-0.55, 1.5, CUTAWAY_CORE[2]] },
@@ -215,19 +215,22 @@ export function cameraFor(shotId: number, f: number): Cam {
         t,
       });
     case 7:
-      // Lateral parallax across the plaza: the calculator crowd fills the
-      // widened plaza, kalkulators raised. R1: the crane version flew
-      // INTO the crowd (end z 4.5 = q1's z) while looking over their
-      // heads — every member fell below the frame and the shot was dark
-      // blurred asphalt. Parallax at y 1.9, z 0.5 (south of the crowd)
-      // keeps all five members in frame. Every crowd hero keeps >= 0.8 m
-      // lateral separation (L045).
-      return parallaxRevealShot({
-        subject: [0, 1.3, 8.5],
-        startPos: [-3.0, 1.9, 0.5],
-        endPos: [3.0, 1.9, 0.5],
+      // Close-up of crowd member q1 raising his calculator — "kalkulator
+      // di tangan". R1 replaced the crane with a parallax, but the still
+      // proved the REAL defect is contrast, not geometry: the plaza road
+      // is in the eastern houses' shadow (low northern sun = backlit
+      // subjects), so mid-tone crowd bodies vanish against dark asphalt
+      // at any wide angle (verified: body-region pixels == road pixels,
+      // mean 49.6 vs 50.1). A 2.8 m close-up makes the figure + calculator
+      // unmistakable regardless of backdrop. R2 (exception to the 1-round
+      // cap — R1 fixed the wrong root cause; see learn pass L109).
+      return speakerCloseShot({
+        speakerBase: [1.9, 0, 4.5],
+        sideOffset: 1.2,
+        dist: 2.8,
+        fov: 40,
         progress: u,
-        fov: 54,
+        push: 0.2,
         t,
       });
     case 8:
@@ -294,19 +297,20 @@ export function cameraFor(shotId: number, f: number): Cam {
         t,
       });
     case 13:
-      // High crane over the rapat circle: warga in a ring around Pak RT,
-      // warung lamps on, dusk sky. R1: the old crane flew into the crowd
-      // and looked over their heads — Pak RT's head floated alone in a
-      // dark void. The camera now stays south of the crowd (z <= 1.0),
-      // 4.2-5.5 m up, looking down ~23 deg at the circle centre, so the
-      // whole ring stays in frame. Never on a bare house side (L033).
+      // Low close crane over the rapat circle: Pak RT leads, ring behind.
+      // R1 pulled the crane back/high, but the still still showed only
+      // Pak RT's HEAD — same contrast defect as S7 (dark batik on dark
+      // shadowed asphalt at 8 m). R2 brings the crane LOW and CLOSE
+      // (2.2-3.2 m up, ending 4.5 m from Pak RT) so he spans ~18% of
+      // frame height with the ring readable behind him. Never on a bare
+      // house side (L033).
       return craneSweepShot({
-        focusPoint: [0, 1.0, 8.5],
-        startPos: [1.0, 5.5, -1.0],
-        endPos: [0.5, 4.2, 1.0],
+        focusPoint: [0, 1.2, 8.0],
+        startPos: [0.5, 3.2, 2.0],
+        endPos: [1.0, 2.2, 4.5],
         progress: u,
-        fovStart: 56,
-        fovEnd: 50,
+        fovStart: 50,
+        fovEnd: 46,
         t,
       });
     case 14:

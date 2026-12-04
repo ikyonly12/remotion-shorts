@@ -879,7 +879,9 @@ export function createGorenganWorld(): StoryWorld {
       }
 
       if (shotId === 7) {
-        // Crane over the plaza: the calculator crowd fills the widened plaza.
+        // Close-up on crowd member q1 (calculator up): the plaza crowd fills
+        // the background behind him. R2: wide plaza angles hide mid-tone
+        // bodies against shadowed asphalt — only a close-up reads.
         actors.push(
           makeHero("mas_bagus", MAS_BAGUS_BASE[0], MAS_BAGUS_BASE[2], OUTFIT_MAS_BAGUS, {
             steps: [
