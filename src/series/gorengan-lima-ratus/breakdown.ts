@@ -14,19 +14,26 @@ import { V3 } from "../../core/camera";
 // ---------------------------------------------------------------------------
 // Shared world landmarks (single source of truth — world.ts imports these).
 // Kampung Jawa Tradisional: 5.0 m carriageway (|x| <= 2.5), plaza widened
-// to |x| <= 3.9 at z -20..-8, hero lot on the right for Warung Gorengan
-// Bu Siti (lot centre x = 5.85 = plaza-leg halfWidth 2.5 + 2.15 + 1.2),
+// to |x| <= 3.9 at z 2..14, hero lot on the right for Warung Gorengan
+// Bu Siti (lot centre x = 5.85 = entry-leg halfWidth 2.5 + 2.15 + 1.2),
 // rapat darurat circle in the plaza, price sign on the lot edge.
+// ROOT CAUSE (stills run 47377004212): the builder records a hero lot ONLY
+// on the ENTRY leg (legs[0]) — with plazaAt -14 the lot z=-4 sat on leg_b,
+// heroLots[0] was undefined and the cloud render crashed reading
+// `.pos`, AND street houses could have been built inside the lot. The
+// plaza now sits SOUTH (plazaAt +8, z 2..14) so the lot z=-4 is on the
+// entry leg (z -23..2) and the reservation fires. Never put a hero lot on
+// a non-entry leg of a multi-leg street.
 // ---------------------------------------------------------------------------
 export const BU_SITI_BASE: V3 = [4.2, 0, -3.6];
 export const PAK_RT_WARUNG_BASE: V3 = [1.7, 0, -3.1];
 export const MAS_BAGUS_BASE: V3 = [0.9, 0, -5.2];
 export const WARGA_MOGOK_BASE: V3 = [-2.6, 0, -6.5];
-export const PAK_RT_RAPAT_BASE: V3 = [0.5, 0, -14.0];
-export const WARGA_RAPAT_BASE: V3 = [-0.7, 0, -15.0];
-export const WARGA_RAPAT2_BASE: V3 = [2.1, 0, -15.9];
-export const WARGA_LEGA_BASE: V3 = [-0.9, 0, -12.6];
-export const WARGA_LEGA2_BASE: V3 = [0.9, 0, -13.4];
+export const PAK_RT_RAPAT_BASE: V3 = [0.5, 0, 8.0];
+export const WARGA_RAPAT_BASE: V3 = [-0.7, 0, 9.0];
+export const WARGA_RAPAT2_BASE: V3 = [2.1, 0, 9.3];
+export const WARGA_LEGA_BASE: V3 = [-0.9, 0, 6.5];
+export const WARGA_LEGA2_BASE: V3 = [0.9, 0, 5.8];
 // L041: standalone 3D macro subject (NOT *_BASE — the G9 gate only treats
 // *_BASE constants as heroes). Gorengan plate centre on the warung counter
 // (counter top 1.08 m + plate centre 0.03 m); declared macro:true with
@@ -151,7 +158,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 4, label: "Kerumunan Heboh di Plaza", locationId: "warung_dan_plaza", mood: DUSK_TENSE,
-    camera: { pos: [0.6, 4.6, -6.0], look: [0, 1.2, -13.0], fov: 52, roll: 0 },
+    camera: { pos: [0.6, 4.6, 1.0], look: [0, 1.2, 8.0], fov: 52, roll: 0 },
     beatIntent: "Warga berkerumun di plaza, kalkulator di tangan, teriak seperti harga naik lima puluh ribu",
     passiveActors: [{ id: "mas_bagus", pos: MAS_BAGUS_BASE }],
     xfade: 0,
@@ -177,7 +184,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 7, label: "Pak RT — Rapat Darurat RT Malam Ini!", locationId: "warung_dan_plaza", mood: DUSK_TENSE,
-    camera: { pos: [2.8, 1.5, -11.2], look: [0.5, 1.45, -14.0], fov: 44, roll: 0 },
+    camera: { pos: [2.8, 1.5, 10.6], look: [0.5, 1.45, 8.0], fov: 44, roll: 0 },
     beatIntent: "Pak RT berdiri di tengah plaza: tenang! rapat darurat RT malam ini, gara-gara gorengan!",
     speakingActor: { id: "pak_rt", pos: PAK_RT_RAPAT_BASE, isDialogue: true },
     maxSinglePoseSec: 1.7,
@@ -186,7 +193,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 8, label: "Rapat Darurat Sampai Tengah Malam", locationId: "warung_dan_plaza", mood: DUSK_TENSE,
-    camera: { pos: [0.6, 4.6, -8.0], look: [0.5, 1.2, -14.5], fov: 52, roll: 0 },
+    camera: { pos: [0.6, 4.6, 2.0], look: [0.3, 1.2, 8.5], fov: 52, roll: 0 },
     beatIntent: "Rapat darurat digelar: satu kampung membahas lima ratus rupiah sampai tengah malam",
     passiveActors: [{ id: "pak_rt", pos: PAK_RT_RAPAT_BASE }],
     xfade: 0,
@@ -256,7 +263,7 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
     villageArchetype: "kampung_jawa_tradisional",
     primaryTimeMood: "dusk_twilight",
     contextualStructures: [
-      "kampung_jawa_tradisional 5.0 m asphalt road with a widened PLAZA (z -20..-8, |x| <= 3.9) in front of the warung (house_limasan + house_1f_classic + warung_shophouse + corner_kiosk, sideDetail both)",
+      "kampung_jawa_tradisional 5.0 m asphalt road with a widened PLAZA (z 2..14, |x| <= 3.9) south of the warung (house_limasan + house_1f_classic + warung_shophouse + corner_kiosk, sideDetail both)",
       "Warung Gorengan Bu Siti on the reserved right roadside lot (Javanese saung + spanduk_warung banner + gorengan etalase + standalone 3D gorengan plate macro on the counter + papan_harga Rp1.500 signpost)",
       "Plaza kerumunan warga bawa kalkulator (2D-welded calculator props) + rapat darurat RT circle + warung lamps on at dusk",
       "Vista house_limasan closing the street-end vista behind the plaza (dressed front, never empty fog)",

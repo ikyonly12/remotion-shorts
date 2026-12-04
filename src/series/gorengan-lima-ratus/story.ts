@@ -111,15 +111,15 @@ export const DOF_STOPS: DofStop[] = [
   { f: 260, cInf: 15.5, focus: () => [HARGA_SIGN_POS[0], 1.35, HARGA_SIGN_POS[2]] },
   { f: 377, cInf: 15.0, focus: () => [BU_SITI_BASE[0], 1.45, BU_SITI_BASE[2]] },
   { f: 435, cInf: 15.0, focus: () => [MAS_BAGUS_BASE[0], 1.45, MAS_BAGUS_BASE[2]] },
-  { f: 505, cInf: 10.5, focus: () => [0, 1.2, -13.0] },
+  { f: 505, cInf: 10.5, focus: () => [0, 1.2, 8.0] },
   { f: 647, cInf: 14.5, focus: () => [MAS_BAGUS_BASE[0], 1.45, MAS_BAGUS_BASE[2]] },
   { f: 696, cInf: 14.0, focus: () => [MAS_BAGUS_BASE[0], 1.45, MAS_BAGUS_BASE[2]] },
   { f: 740, cInf: 14.0, focus: () => [WARGA_MOGOK_BASE[0], 1.45, WARGA_MOGOK_BASE[2]] },
   { f: 826, cInf: 14.0, focus: () => [WARGA_MOGOK_BASE[0], 1.45, WARGA_MOGOK_BASE[2]] },
   { f: 909, cInf: 14.5, focus: () => [PAK_RT_RAPAT_BASE[0], 1.45, PAK_RT_RAPAT_BASE[2]] },
-  { f: 1043, cInf: 10.5, focus: () => [0.3, 1.2, -14.5] },
+  { f: 1043, cInf: 10.5, focus: () => [0.3, 1.2, 8.5] },
   { f: 1091, cInf: 12.5, focus: () => [PAK_RT_RAPAT_BASE[0], 1.45, PAK_RT_RAPAT_BASE[2]] },
-  { f: 1179, cInf: 12.5, focus: () => [0, 1.35, -13.0] },
+  { f: 1179, cInf: 12.5, focus: () => [0, 1.35, 6.1] },
   { f: 1238, cInf: 10.5, focus: () => [-0.55, 1.5, CUTAWAY_CORE[2]] },
   { f: 1350, cInf: 12.0, focus: () => [1.15, 1.5, CUTAWAY_CORE[2]] },
   { f: 1410, cInf: 10.0, focus: () => [1.1, 1.1, CUTAWAY_CORE[2]] },
@@ -215,9 +215,9 @@ export function cameraFor(shotId: number, f: number): Cam {
       // plaza, kalkulators raised. Every crowd hero keeps >= 0.8 m
       // lateral separation (L045).
       return craneSweepShot({
-        focusPoint: [0, 1.2, -13.0],
-        startPos: [0.6, 4.6, -6.0],
-        endPos: [1.4, 2.4, -9.5],
+        focusPoint: [0, 1.2, 8.0],
+        startPos: [0.6, 4.6, 1.0],
+        endPos: [1.4, 2.4, 4.5],
         progress: u,
         fovStart: 52,
         fovEnd: 46,
@@ -291,9 +291,9 @@ export function cameraFor(shotId: number, f: number): Cam {
       // around Pak RT, warung lamps on, dusk sky. Focus on the circle
       // centre, never on a bare house side (L033).
       return craneSweepShot({
-        focusPoint: [0.3, 1.2, -14.5],
-        startPos: [0.6, 4.6, -8.0],
-        endPos: [1.4, 2.4, -11.0],
+        focusPoint: [0.3, 1.2, 8.5],
+        startPos: [0.6, 4.6, 2.0],
+        endPos: [1.4, 2.4, 5.0],
         progress: u,
         fovStart: 52,
         fovEnd: 46,

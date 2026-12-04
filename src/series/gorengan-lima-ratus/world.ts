@@ -429,9 +429,13 @@ export function createGorenganWorld(): StoryWorld {
   );
 
   // 1. Kampung Jawa Tradisional PLAZA street (5.0 m carriageway, plaza
-  //    widened to |x| <= 3.9 at z -20..-8) with reserved hero lot for
+  //    widened to |x| <= 3.9 at z 2..14) with reserved hero lot for
   //    Warung Gorengan Bu Siti. NO gutter (opt-in default false, L061) —
-  //    never a ditch in front of the hero warung lot. L033/L035:
+  //    never a ditch in front of the hero warung lot. The plaza sits
+  //    SOUTH (plazaAt +8) so the lot z=-4 is on the ENTRY leg — the
+  //    builder records hero lots ONLY on legs[0]; a lot on a later leg
+  //    leaves heroLots empty and crashes the render on `.pos` (stills
+  //    run 47377004212). L033/L035:
   //    `sideDetail: "both"` dresses every house side the cameras can see
   //    (down-the-plaza shots), so no bare plaster side wall ever fills a frame.
   const street = createVillageStreet({
@@ -444,7 +448,7 @@ export function createGorenganWorld(): StoryWorld {
     layout: "plaza",
     plazaLenM: 12,
     plazaExtraM: 2.8,
-    plazaAt: -14,
+    plazaAt: 8,
     reserveHeroLot: { side: "right", z: -4.0, width: 6.0 },
     sideDetail: "both",
   });
@@ -549,7 +553,7 @@ export function createGorenganWorld(): StoryWorld {
   // never grey), plus thin steam over the gorengan plate.
   const atmo = createMoodAtmosphere(
     root,
-    { x: [-5, 5], y: [0.4, 4.0], z: [-26, 2] },
+    { x: [-5, 5], y: [0.4, 4.0], z: [-26, 16] },
     [
       { kind: "ground_mist", count: 20, color: "#d8c9a8", opacity: 0.18, size: 2.8, speed: 0.16, minY: 0.08, maxY: 0.72 },
       { kind: "sunlit_dust", count: 110, color: "#ffe4ad", opacity: 0.62, size: 0.085, speed: 0.26, minY: 0.4, maxY: 3.6 },
@@ -568,11 +572,11 @@ export function createGorenganWorld(): StoryWorld {
   const plazaBase: Array<{
     id: string; x: number; z: number; armPose: ArmPose; facing: "front" | "back" | "side"; prop: HeldProp;
   }> = [
-    { id: "q1", x: 1.9, z: -11.5, armPose: "two_hand_hold", facing: "front", prop: KALKULATOR_PROP },
-    { id: "q2", x: 2.3, z: -14.5, armPose: "two_hand_hold", facing: "front", prop: KALKULATOR_PROP },
-    { id: "q3", x: -2.6, z: -16.0, armPose: "two_hand_hold", facing: "front", prop: { kind: "plastic_bag", contents: "groceries" } },
-    { id: "q4", x: -1.6, z: -18.0, armPose: "two_hand_hold", facing: "front", prop: { kind: "bucket", wood: true, water: false } },
-    { id: "q5", x: 1.8, z: -18.2, armPose: "two_hand_hold", facing: "front", prop: BUNGKUS_PROP },
+    { id: "q1", x: 1.9, z: 4.5, armPose: "two_hand_hold", facing: "front", prop: KALKULATOR_PROP },
+    { id: "q2", x: 2.3, z: 7.5, armPose: "two_hand_hold", facing: "front", prop: KALKULATOR_PROP },
+    { id: "q3", x: -2.6, z: 9.5, armPose: "two_hand_hold", facing: "front", prop: { kind: "plastic_bag", contents: "groceries" } },
+    { id: "q4", x: -1.6, z: 11.5, armPose: "two_hand_hold", facing: "front", prop: { kind: "bucket", wood: true, water: false } },
+    { id: "q5", x: 1.8, z: 12.5, armPose: "two_hand_hold", facing: "front", prop: BUNGKUS_PROP },
   ];
   const PLAZA_EXPRS: Expr[] = ["neutral", "grin", "laugh"];
 
@@ -970,8 +974,8 @@ export function createGorenganWorld(): StoryWorld {
         actors.push(
           ...createVillageCrowd(
             [
-              { id: "w6", x: -2.4, z: -12.8, facing: "front", armPose: "two_hand_hold", expr: "neutral" },
-              { id: "w7", x: 2.6, z: -12.4, facing: "front", armPose: "laugh_bounce", expr: "grin" },
+              { id: "w6", x: -2.4, z: 5.5, facing: "front", armPose: "two_hand_hold", expr: "neutral" },
+              { id: "w7", x: 2.6, z: 6.0, facing: "front", armPose: "laugh_bounce", expr: "grin" },
             ],
             t,
             lightAngle,
