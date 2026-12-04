@@ -50,6 +50,7 @@ import {
   DANI_CRASH_STOP_BASE,
   HIHU_BESPOKE_ARCHETYPE,
   HIHU_STREET_SEED,
+  MOTO_DANI_CRASH_POS,
   MOTO_PARKIR_POS,
   POLISI_TIDUR_POS,
   SIGN_POLISI_TIDUR_POS,
@@ -219,10 +220,10 @@ export function createHihuWorld(): StoryWorld {
   bumpSign.rotation.y = 0.38;
   wStreet.add(bumpSign);
 
-  // Commercial decals along asphalt road
-  if (decals.roadlines022a) {
+  // Clean weathering decal (no oversized yellow zebra box over manhole!)
+  if (decals.leaking013a) {
     wStreet.add(
-      createPBRDecal(decals.roadlines022a, { pos: [0, 0.011, 2.2], rot: [-Math.PI / 2, 0, 0], width: 2.2, height: 1.2, opacity: 0.8 }),
+      createPBRDecal(decals.leaking013a, { pos: [0.65, 0.011, 2.3], rot: [-Math.PI / 2, 0, 0.4], width: 1.4, height: 1.1, opacity: 0.42 }),
     );
   }
   if (decals.manholecover011) {
@@ -252,6 +253,7 @@ export function createHihuWorld(): StoryWorld {
     seatCol: "#26282e",
     plateText: "B 4127 HHU",
   });
+  motoDani.group.position.set(...MOTO_DANI_CRASH_POS);
   wStreet.add(motoDani.group);
 
   const motoParkir = createMotorbikeRig({
@@ -265,8 +267,8 @@ export function createHihuWorld(): StoryWorld {
   motoParkir.setKickstand?.(1.0);
   wStreet.add(motoParkir.group);
 
-  // Overhead banner/laundry strung cleanly above eaves between opposite shophouses
-  const laundry = createSwayingLaundry({ key: "hh_lnd", from: [-4.5, 4.3, -12.5], to: [4.5, 4.25, -13.0] });
+  // Overhead banner/laundry strung high cleanly above eaves (never bisecting heads!)
+  const laundry = createSwayingLaundry({ key: "hh_lnd", from: [-4.5, 4.7, -12.5], to: [4.5, 4.65, -13.0] });
   wStreet.add(laundry.group);
 
   // Audited literal CC0 props strictly matching `breakdown.ts` (ground-checked against regStreet!)
@@ -290,16 +292,43 @@ export function createHihuWorld(): StoryWorld {
   root.add(wStreet);
 
   // ============================================================================
-  // LOCATION 2: `loc_cutaway_trust_issue` (Isolated Studio Cutaway — L090)
+  // LOCATION 2: `loc_cutaway_trust_issue` (Illuminated Studio Workbench — L090)
   // ============================================================================
   const wCutaway = new THREE.Group();
-  const studioFloorMat = new THREE.MeshStandardMaterial({ color: "#191f28", roughness: 0.88, metalness: 0.1 });
+  const studioFloorMat = new THREE.MeshStandardMaterial({ color: "#354457", roughness: 0.82, metalness: 0.14 });
   const studioFloor = new THREE.Mesh(new THREE.CircleGeometry(14, 36), studioFloorMat);
   studioFloor.rotation.x = -Math.PI / 2;
   studioFloor.receiveShadow = true;
   wCutaway.add(studioFloor);
 
-  const studioBackMat = new THREE.MeshBasicMaterial({ color: "#121720", side: THREE.BackSide });
+  // Subtle architectural drafting blueprint backdrop wall + crisp slate dome (eliminates black crush!)
+  const gridTex = (() => {
+    const cv = document.createElement("canvas");
+    cv.width = 512;
+    cv.height = 512;
+    const g = cv.getContext("2d")!;
+    g.fillStyle = "#263344";
+    g.fillRect(0, 0, 512, 512);
+    g.strokeStyle = "rgba(156, 196, 232, 0.16)";
+    g.lineWidth = 2;
+    for (let p = 0; p <= 512; p += 64) {
+      g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 512); g.stroke();
+      g.beginPath(); g.moveTo(0, p); g.lineTo(512, p); g.stroke();
+    }
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(3, 2);
+    return t;
+  })();
+  const studioWall = new THREE.Mesh(
+    new THREE.PlaneGeometry(14, 8),
+    new THREE.MeshBasicMaterial({ map: gridTex }),
+  );
+  studioWall.position.set(0, 3.2, -2.4);
+  wCutaway.add(studioWall);
+
+  const studioBackMat = new THREE.MeshBasicMaterial({ color: "#283546", side: THREE.BackSide });
   const studioDome = new THREE.Mesh(new THREE.SphereGeometry(24, 24, 16), studioBackMat);
   wCutaway.add(studioDome);
 
@@ -340,15 +369,18 @@ export function createHihuWorld(): StoryWorld {
     if (inCutaway) {
       applyPBRShotLighting(rig, shotId, "day", camSpec, cam, scene, {
         sunAz: -18,
-        sunEl: 26,
+        sunEl: 34,
         hideClouds: true,
         disableGodRays: true,
         gl,
         hdriTex: assets.hdris.studio ?? assets.hdris.golden,
         profileOverride: {
           ...STORY_AUDIT.synthesizedMoods[10].profile,
-          fog: { ...STORY_AUDIT.synthesizedMoods[10].profile.fog, density: 0.002 },
-          post: { ...STORY_AUDIT.synthesizedMoods[10].profile.post, bloomThreshold: 1.05, bloomIntensity: 0.24, exposure: 1.05 },
+          sun: { ...STORY_AUDIT.synthesizedMoods[10].profile.sun, intensity: 2.8, color: "#fff3df" },
+          hemi: { ...STORY_AUDIT.synthesizedMoods[10].profile.hemi, intensity: 0.85 },
+          envIntensity: 0.92,
+          fog: { ...STORY_AUDIT.synthesizedMoods[10].profile.fog, density: 0.001, color: "#283546" },
+          post: { ...STORY_AUDIT.synthesizedMoods[10].profile.post, bloomThreshold: 1.05, bloomIntensity: 0.22, exposure: 1.18 },
         },
       });
       const ctPhase = clamp((frame - 625) / (1223 - 625), 0, 1);
@@ -396,6 +428,7 @@ export function createHihuWorld(): StoryWorld {
     let daniPose: ArmPose = "idle";
     let daniExpr: Expr = "neutral";
     let daniWave: number | undefined;
+    let daniShockLines = false;
     let daniUseBack = shotId === 9;
 
     if (shotId >= 4 && shotId <= 6) {
@@ -424,13 +457,14 @@ export function createHihuWorld(): StoryWorld {
       );
       daniPose = "arms_crossed";
     } else if (shotId === 17) {
-      daniExpr = "grin";
+      daniExpr = "laugh";
       daniPose = "idle";
       daniWave = Math.sin(t * 7.5);
     } else if (shotId >= 18) {
       daniPos = [DANI_CRASH_STOP_BASE[0], 0, DANI_CRASH_STOP_BASE[2]];
       daniMode = "stand";
       daniUseBack = false;
+      daniShockLines = shotId === 18;
       daniPose =
         shotId === 18
           ? "hands_up_shock"
@@ -490,7 +524,7 @@ export function createHihuWorld(): StoryWorld {
             ]).pose;
     const rioExpr: Expr =
       shotId === 16
-        ? speakingExpr(t, WORDS, "bang_rio", "shock", "stern")
+        ? speakingExpr(t, WORDS, "bang_rio", "shock", "shock")
         : shotId >= 18
           ? "nervous"
           : "smile";
@@ -531,6 +565,7 @@ export function createHihuWorld(): StoryWorld {
               look: 0.2,
               headTilt: brDani.headTilt + lipDani.cue.headNodDeg,
               breath: brDani.breath,
+              shockLines: daniShockLines,
               light: lAng,
               seed: 11,
             });
@@ -593,7 +628,7 @@ export function createHihuWorld(): StoryWorld {
     // Background roadside customers/pedestrians cleanly outside camera sightlines (`avoidOutfits` deduplication!)
     const crowd = createVillageCrowd(
       [
-        { id: "w1", x: 4.55, z: -6.1, facing: "front", armPose: "idle", expr: shotId === 7 ? "laugh" : "smile", prop: { kind: "coffee" } },
+        { id: "w1", x: 4.85, z: -6.9, facing: "front", armPose: "idle", expr: shotId === 7 ? "laugh" : "smile", prop: { kind: "coffee" } },
         { id: "w2", x: -3.78, z: -8.6, facing: "front", armPose: "arms_crossed", expr: "smile", prop: { kind: "plastic_bag", contents: "groceries" } },
         { id: "w3", x: -3.85, z: -15.2, mode: "walk", facing: "front", phase: (t * 0.55) % 1, expr: "neutral" },
         { id: "w4", x: 3.92, z: -14.8, facing: "front", armPose: "gossip_whisper", expr: "smile", prop: { kind: "phone" } },

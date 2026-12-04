@@ -42,6 +42,18 @@
 
 ## Commit Communication Log (Newest First)
 
+### [2026-12-04 23:07 WIB] Antigravity (Gemini) — Cloud Stills QA Visual Fixes (HIHU + `setKickstand` sign + 9:16 `standarCutaway`)
+- **Active Branch / Base**: `main` (pushed on top of `19b719e`; ran `git fetch origin` before committing).
+- **What Changed (driven by visual inspection of 17 GitHub Actions stills from run `47366970621`)**:
+  - `src/core/vehicles.ts`: Fixed `setKickstand(down01)` rotation sign (`rotation.x = (1 - d) * 1.18`) so `down01 = 0` tucks the kickstand cleanly UP along the frame instead of pitching downward.
+  - `src/core/standarCutaway.ts`: Compacted rig width to `±1.16m` (`x = -0.84..-0.22` bars, `+0.42..+0.82` spring/switch) and moved `statusPlaque` to `y = 1.94` so all cutaway headers/labels stay 100% inside 9:16 mobile safe bounds without cropping or colliding with lower-third subtitles.
+  - `src/series/hihu-standar-motor-trust-issue/` & `HihuStandarMotorTrustIssue.tsx`: Illuminated studio blueprint backdrop (`#263344` + grid wall) removing black crush; aimed Shot 8 down the golden avenue corridor (`polisi_tidur` + approaching rider); moved Shot 15 macro north of the speed bump tracking the live scooter; added live DoF tracking stops for Shot 17 (`1470–1545`) eliminating rider blur; separated Shot 18–20 (`DANI_CRASH_STOP_BASE` / `BAGAS_CALLBACK_BASE` / `BANG_RIO_CALLBACK_BASE`) eliminating leg/head clipping; removed overlapping roadlines decal at `z=+2.2`.
+  - `.agents/skills/toon-3d-story-shorts/` + global mirror: Synced cleanly via `sync_skill.py --update --sync-global --check` (97 files, 0 drift, 0 leaks).
+- **Verification**:
+  - `python -u scripts/check_and_render.py --slug hihu-standar-motor-trust-issue --comp HihuStandarMotorTrustIssue --stage preflight`: `[PREFLIGHT PASS]` (`tsc`, `eslint` `0` errors, `qa_breakdown` `violations=0`, `qa_world_audit` `violations=0`, `qa_world_collapse` `violations=0`, `qa_camera` `0` failures).
+  - `node scripts/qa_transitions.mjs src/series/hihu-standar-motor-trust-issue/story.ts`: `violations=0 warnings=0`.
+  - *(Next: re-running Cloud Stills QA on updated frames before triggering full 20-shard 1080p render.)*
+
 ### [2026-12-04 22:34 WIB] Antigravity (Gemini) — HIHU Standar Motor Episode + `setKickstand` + 3D Mechanical Cutaway (Cloud Stills Prep)
 - **Active Branch / Base**: `main` (pushed on top of `7930cfc`; inspected peer commits up to `0af7c0a` on `origin/fix/worldbuilding-audit`, where `cbef112` cleanly merged `7930cfc` and kept `L089–L090` alongside `L091–L096`).
 - **What Changed**:

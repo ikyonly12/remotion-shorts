@@ -8,16 +8,17 @@ export const HIHU_BESPOKE_ARCHETYPE = "simpang_aspal_niaga" as const;
 export const HIHU_STREET_SEED = createSeedFromStoryTag("hihu-standar-motor-trust-issue-simpang-v1"); // 497667
 
 // Audited ground-truth actor staging bases (exported for qa_world_audit & qa_camera corroboration)
-export const BAGAS_WARUNG_BASE: V3 = [3.75, 0, -4.9];
-export const BANG_RIO_BASE: V3 = [4.45, 0, -3.45];
-export const DANI_CHECK_STOP_BASE: V3 = [-0.42, 0, -3.65];
-export const DANI_CRASH_STOP_BASE: V3 = [-0.85, 0, 0.15];
-export const BAGAS_CALLBACK_BASE: V3 = [0.75, 0, -0.05];
-export const BANG_RIO_CALLBACK_BASE: V3 = [1.05, 0, -0.85];
+export const BAGAS_WARUNG_BASE: V3 = [3.55, 0, -4.55];
+export const BANG_RIO_BASE: V3 = [3.75, 0, -3.15];
+export const DANI_CHECK_STOP_BASE: V3 = [0.25, 0, -3.75];
+export const DANI_CRASH_STOP_BASE: V3 = [-0.08, 0, 0.05];
+export const MOTO_DANI_CRASH_POS: V3 = [-0.85, 0, 0.15];
+export const BAGAS_CALLBACK_BASE: V3 = [0.95, 0, -0.45];
+export const BANG_RIO_CALLBACK_BASE: V3 = [1.45, 0, -0.35];
 
 // Standalone 3D macro targets (>= 0.5m from any static *_BASE per L041)
 export const KICKSTAND_PRANK_UP_POS: V3 = [-1.22, 0.22, -4.15];
-export const KICKSTAND_DROP_MACRO_POS: V3 = [-1.03, 0.16, -2.45];
+export const KICKSTAND_DROP_MACRO_POS: V3 = [-1.05, 0.20, -3.45];
 export const POLISI_TIDUR_POS: V3 = [0, 0, -1.6];
 
 // Hero warung lot anchor (`computeStreetSurfaceZones` for alleyWidthM=5.2 -> wallFaceDist=4.75 -> lotX=5.95)
@@ -96,9 +97,9 @@ export const LOC_SIMPANG_POLISI_TIDUR: LocationBible = {
       id: "moto_dani",
       role: "hero",
       kind: "vehicle",
-      x: DANI_CRASH_STOP_BASE[0],
+      x: MOTO_DANI_CRASH_POS[0],
       y: 0,
-      z: DANI_CRASH_STOP_BASE[2],
+      z: MOTO_DANI_CRASH_POS[2],
       radius: 0.55,
       height: 1.05,
       explicitColor: "#c43e2d",
@@ -239,7 +240,7 @@ export const LOC_CUTAWAY_TRUST_ISSUE: LocationBible = {
       id: "cutaway_trust_bars",
       role: "hero",
       kind: "cutaway_sub",
-      x: -0.82,
+      x: -0.55,
       y: 0,
       z: 0,
       radius: 0.1,
@@ -251,7 +252,7 @@ export const LOC_CUTAWAY_TRUST_ISSUE: LocationBible = {
       id: "cutaway_switch_pivot",
       role: "hero",
       kind: "cutaway_sub",
-      x: 0.92,
+      x: 0.56,
       y: 0,
       z: 0,
       radius: 0.1,
@@ -333,7 +334,7 @@ export const STORY_BEATS: StoryBeat[] = [
     label: "Two-Shot Canggung Setelah Cek Kosong",
     locationId: "loc_simpang_polisi_tidur",
     mood: GOLDEN_MOOD,
-    camera: { pos: [0.4, 1.55, 0.8], look: [1.35, 1.15, -4.2], fov: 50, roll: 0 },
+    camera: { pos: [1.9, 1.44, 5.65], look: [1.9, 1.38, -4.15], fov: 50, roll: 0 },
     beatIntent: "Balanced wide framing connecting Dani on road with pranksters across at warung",
     requiredInFrameProps: [],
     passiveActors: [{ id: "dani", pos: DANI_CHECK_STOP_BASE }, { id: "bagas", pos: BAGAS_WARUNG_BASE }],
@@ -355,7 +356,7 @@ export const STORY_BEATS: StoryBeat[] = [
     label: "Eskalasi Sore Lain — Prank Diulang Lagi",
     locationId: "loc_simpang_polisi_tidur",
     mood: GOLDEN_MOOD,
-    camera: { pos: [-1.2, 3.25, 3.8], look: [1.5, 1.1, -4.5], fov: 50, roll: 0 },
+    camera: { pos: [0.45, 1.48, 2.2], look: [-0.35, 0.85, -6.5], fov: 50, roll: 0 },
     beatIntent: "High corridor perspective tracking repeat scooter commute past warung",
     requiredInFrameProps: ["polisi_tidur"],
     actorMotions: [{ id: "dani", mode: "ride_moto", from: [-0.85, 0, -11.0], to: [-0.85, 0, -6.8], durationSec: 2.8 }],
@@ -387,7 +388,7 @@ export const STORY_BEATS: StoryBeat[] = [
     label: "Cutaway Left Bay — Grafik Alarm Palsu 1x -> 3x Abai",
     locationId: "loc_cutaway_trust_issue",
     mood: CUTAWAY_MOOD,
-    camera: { pos: [-0.82, 1.48, 3.15], look: [-0.82, 1.38, 0], fov: 38, roll: 0 },
+    camera: { pos: [-0.55, 1.43, 3.0], look: [-0.54, 1.38, 0], fov: 40, roll: 0 },
     beatIntent: "Parallax focus on false-alarm desensitization bars decaying into red",
     requiredInFrameProps: ["cutaway_trust_bars"],
     transition: "dissolve",
@@ -397,7 +398,7 @@ export const STORY_BEATS: StoryBeat[] = [
     label: "Cutaway Right Bay — Per Kendor & Standar Jatuh",
     locationId: "loc_cutaway_trust_issue",
     mood: CUTAWAY_MOOD,
-    camera: { pos: [0.85, 1.45, 3.1], look: [0.82, 1.32, 0], fov: 38, roll: 0 },
+    camera: { pos: [0.56, 1.60, 2.95], look: [0.54, 1.43, 0], fov: 42, roll: 0 },
     beatIntent: "Orbital arc revealing stretched coil spring and dropping steel kickstand pivot",
     requiredInFrameProps: ["cutaway_switch_pivot"],
     transition: "dissolve",
@@ -407,7 +408,7 @@ export const STORY_BEATS: StoryBeat[] = [
     label: "Cutaway Switch — Sensor Side Stand Switch Cut Off",
     locationId: "loc_cutaway_trust_issue",
     mood: CUTAWAY_MOOD,
-    camera: { pos: [1.05, 1.42, 2.35], look: [0.98, 1.32, 0], fov: 34, roll: 0 },
+    camera: { pos: [0.58, 1.58, 3.1], look: [0.60, 1.56, 0.04], fov: 38, roll: 0 },
     beatIntent: "Crash-zoom highlight on red Side Stand Switch cutting ignition orb red",
     requiredInFrameProps: ["cutaway_switch_pivot"],
     transition: "dissolve",
@@ -420,7 +421,7 @@ export const STORY_BEATS: StoryBeat[] = [
     camera: { pos: [2.2, 3.4, 2.0], look: [-0.5, 0.9, -4.8], fov: 46, roll: 0 },
     beatIntent: "Crane sweep back into street world as Dani approaches speed bump",
     requiredInFrameProps: ["polisi_tidur"],
-    actorMotions: [{ id: "dani", mode: "ride_moto", from: [-0.85, 0, -9.5], to: [-0.85, 0, -4.8], durationSec: 2.7 }],
+    actorMotions: [{ id: "dani", mode: "ride_moto", from: [-0.85, 0, -8.2], to: [-0.85, 0, -4.2], durationSec: 2.7 }],
     transition: "dissolve",
   },
   {
@@ -428,8 +429,8 @@ export const STORY_BEATS: StoryBeat[] = [
     label: "Macro Klimaks — Standar Beneran Jatuh Sebelum Polisi Tidur",
     locationId: "loc_simpang_polisi_tidur",
     mood: GOLDEN_MOOD,
-    camera: { pos: [-2.85, 0.44, -0.35], look: KICKSTAND_DROP_MACRO_POS, fov: 44, roll: 0 },
-    beatIntent: "Extreme macro tracking kickstand arm dropping toward asphalt ahead of speed bump",
+    camera: { pos: [-2.55, 0.42, -2.05], look: KICKSTAND_DROP_MACRO_POS, fov: 40, roll: 0 },
+    beatIntent: "Extreme macro tracking kickstand arm dropping toward asphalt north of speed bump",
     requiredInFrameProps: [],
     transition: "dissolve",
   },
@@ -438,7 +439,7 @@ export const STORY_BEATS: StoryBeat[] = [
     label: "Bang Rio Teriak Peringatan Asli dari Warung",
     locationId: "loc_simpang_polisi_tidur",
     mood: GOLDEN_MOOD,
-    camera: { pos: [1.95, 1.48, -2.55], look: [4.45, 1.32, -3.45], fov: 38, roll: 0 },
+    camera: { pos: [1.55, 1.52, -2.05], look: [3.75, 1.32, -3.15], fov: 38, roll: 0 },
     beatIntent: "Crash-zoom on Bang Rio waving frantically with urgent genuine warning",
     speakingActor: { id: "bang_rio", pos: BANG_RIO_BASE, isDialogue: true },
     maxSinglePoseSec: 1.8,
@@ -460,7 +461,7 @@ export const STORY_BEATS: StoryBeat[] = [
     label: "Klak! Standar Nyangkut & Mesin Mati Mendadak",
     locationId: "loc_simpang_polisi_tidur",
     mood: GOLDEN_MOOD,
-    camera: { pos: [0.95, 1.38, 2.85], look: [-0.75, 1.05, 0.05], fov: 42, roll: -0.14 },
+    camera: { pos: [1.10, 1.47, 3.15], look: [-0.45, 1.10, 0.10], fov: 44, roll: -0.14 },
     beatIntent: "Dutch snap as scooter dies past speed bump and Dani drops jaw in shock",
     requiredInFrameProps: ["moto_dani"],
     speakingActor: { id: "dani", pos: DANI_CRASH_STOP_BASE, isDialogue: true },
@@ -472,7 +473,7 @@ export const STORY_BEATS: StoryBeat[] = [
     label: "Callback: Bukan HIHU Beneran Bang!",
     locationId: "loc_simpang_polisi_tidur",
     mood: GOLDEN_MOOD,
-    camera: { pos: [0.15, 1.52, 5.55], look: [0.05, 1.15, -0.15], fov: 50, roll: 0 },
+    camera: { pos: [0.45, 1.48, 5.20], look: [0.35, 1.15, -0.15], fov: 54, roll: 0 },
     beatIntent: "Two-shot framing Dani slumped beside stalled bike and Bagas + Bang Rio running over",
     requiredInFrameProps: ["moto_dani"],
     speakingActor: { id: "bagas", pos: BAGAS_CALLBACK_BASE, isDialogue: true },
