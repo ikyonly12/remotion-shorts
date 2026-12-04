@@ -357,20 +357,33 @@ export function cameraFor(shotId: number, f: number): Cam {
       // axis). The two neighbours sit on OPPOSITE sides of the rig, so
       // only a tighter lens clears both: fov 36 -> 24, aim y 1.38 -> 1.34
       // (aiming HIGHER pushes the bottle base out the bottom — verified).
-      // Re-projected: jar1 left edge +1.08..+1.22, b3 right edge
-      // -1.04..-1.17, rig 68-76% of frame height, bottle base -0.74..-0.82,
-      // sack top +0.62..+0.70 at u=0/0.5/1. The counter spill disc falls
-      // out of frame at fov 24 (accepted: stream + kunyit carry the beat).
+      // R3 FIX (m1, same round — R3 stills): fov 24 cleared jar + b3 but
+      // CUT THE SACK at the left edge. Second projector bug: the sack's
+      // world position had been computed by adding its rig-local offset
+      // UNROTATED — the warung's rotY -pi/2 maps rig-local (dx,dz) to
+      // world (-dz,dx), so the sack truly sits at (4.84,1.465,-3.89),
+      // 0.21 m east / 0.17 m north of the old model. The corrected model
+      // reproduces the R2 AND R3 stills exactly. The sack and b3 share
+      // latitude (z -3.89) but differ in depth, so only parallax
+      // separates them: closer camera (offset -1.10, dist ~1.3 m) +
+      // southerly approach (off z 0.65) + target z -3.79 + fov 27 +
+      // gentle drift (push 0.02, fovDelta -0.4). Re-projected at
+      // u=0/0.5/1: sack north edge -0.72..-0.75, GULA label north edge
+      // -0.86..-0.89, b3 right edge -1.03..-1.07, jar1 left edge
+      // +1.04..+1.08, rig 77-79% of frame height, bottle base -0.85..-0.88.
+      // Trade-off: the kunyit pieces + spill disc fall out of frame at
+      // this framing (accepted — the bottle label still reads
+      // "JAMU KUNYIT ASLI"; the pour + sack + bottle carry the beat).
       return driftCam(
         fullCam(
           macroInsertShot({
-            target: [SUGAR_POUR_POS[0], 1.34, SUGAR_POUR_POS[2]],
-            offset: [-1.55, 0.22, 0.30],
-            fov: 24,
+            target: [SUGAR_POUR_POS[0], 1.34, -3.79],
+            offset: [-1.10, 0.22, 0.65],
+            fov: 27,
           }),
         ),
         u,
-        { push: 0.08, fovDelta: -1.2 },
+        { push: 0.02, fovDelta: -0.4 },
       );
     case 15:
       // Two-shot bridge back on the street: two villagers who drank the jamu

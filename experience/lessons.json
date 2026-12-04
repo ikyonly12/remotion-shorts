@@ -785,7 +785,7 @@
         "jamu-air-gula"
       ],
       "enforced_by_gate": "human_feedback:framing",
-      "rule": "A prop whose CENTRE is out of frame can still intrude: ep09 S14's kerupuk jar sat 17 deg off-axis (centre ndc_x 1.72) yet its 0.23 m body slashed the right edge, red lid and all. Framing checks must project the prop's FULL EXTENT (centre +/- half-size), not its centre point — a centre just outside the edge with a wide body still reads as 'cut at the edge'. Rotate the approach angle (not just pull back) to clear it. R2 ADDENDUM (ep09 S14): the first fix FAILED verification because the projector measured the jar's extent along the VIEW axis instead of the CAMERA-RIGHT axis — the jar's true left edge was at ndc +0.72 (in frame) while the wrong-axis measurement said +1.22 (out). A cylinder's cross-section perpendicular to the view is what intrudes; always project the extent on the camera-right axis (for an east-looking camera, the world-z extent), and re-verify in pixels after any camera move."
+      "rule": "A prop whose CENTRE is out of frame can still intrude: ep09 S14's kerupuk jar sat 17 deg off-axis (centre ndc_x 1.72) yet its 0.23 m body slashed the right edge, red lid and all. Framing checks must project the prop's FULL EXTENT (centre +/- half-size), not its centre point — a centre just outside the edge with a wide body still reads as 'cut at the edge'. Rotate the approach angle (not just pull back) to clear it. R2 ADDENDUM (ep09 S14): the first fix FAILED verification because the projector measured the jar's extent along the VIEW axis instead of the CAMERA-RIGHT axis — the jar's true left edge was at ndc +0.72 (in frame) while the wrong-axis measurement said +1.22 (out). A cylinder's cross-section perpendicular to the view is what intrudes; always project the extent on the camera-right axis (for an east-looking camera, the world-z extent), and re-verify in pixels after any camera move. R3 ADDENDUM (ep09 S14): a second projector bug — the sack's world position was computed by adding its rig-local offset UNROTATED. A rig inside a rotated group (warung rotY -pi/2) maps local (dx,dz) to world (-dz,dx); the sack truly sat 0.21 m east / 0.17 m north of the model, so the fov-24 'fix' cut the sack at the left edge while the model claimed it whole. Always apply the group's rotation when converting local offsets to world, and VALIDATE the projector against a rendered still (the corrected model reproduced the R2 and R3 stills exactly) before trusting its verdicts."
     },
     {
       "id": "L055_POUR_TARGET_MUST_BE_IN_FRAME",
@@ -833,7 +833,19 @@
         "jamu-air-gula"
       ],
       "enforced_by_gate": "human_feedback:framing",
-      "rule": "When a macro subject has neighbours on BOTH sides (ep09 S14: kerupuk jar right, etalase bottle left), shifting the camera clears one side and drags the other in — only a tighter lens (fov 36 -> 24, verified by projection at u=0/0.5/1) clears both, at the cost of a taller subject (rig 68-76% of frame height, still within L024's 40-80%) and losing peripheral dressing (the spill disc fell out of frame). Aim the look target LOW (y 1.34, not 1.42) so the subject's base keeps its bottom margin — aiming higher pushes the base out the bottom edge."
+      "rule": "When a macro subject has neighbours on BOTH sides (ep09 S14: kerupuk jar right, etalase bottle left), shifting the camera clears one side and drags the other in — only a tighter lens (fov 36 -> 24, verified by projection at u=0/0.5/1) clears both, at the cost of a taller subject (rig 68-76% of frame height, still within L024's 40-80%) and losing peripheral dressing (the spill disc fell out of frame). Aim the look target LOW (y 1.34, not 1.42) so the subject's base keeps its bottom margin — aiming higher pushes the base out the bottom edge. R3 ADDENDUM: when the two neighbours share latitude with the subject but differ in DEPTH (ep09 S14: sack and etalase bottle b3 both at z -3.89, sack 0.26 m deeper), only PARALLAX separates them — a closer camera (offset -1.10 vs -1.55) plus a southerly approach and a north-shifted target (z -3.79) put the sack's north edge at -0.72..-0.75, the GULA label at -0.86..-0.89, b3 at -1.03..-1.07 and jar1 at +1.04..+1.08 (fov 27, gentle drift). The trade-off: the kunyit pieces + spill disc fall out of frame — accepted when the bottle label still names them."
+    },
+    {
+      "id": "L060_BELT_MIRROR_SIGN_IS_CAMERA_SIDE_DEPENDENT",
+      "category": "cutaway",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "jamu-air-gula"
+      ],
+      "enforced_by_gate": "human_feedback:framing",
+      "rule": "A cylinder sentence belt's texture-flip sign is CAMERA-SIDE-dependent, not a universal constant: from the south orbit (ep09 S16, camera z~144 looking north) screen-right = increasing cylinder theta = increasing u, so repeat.x = -1 renders the text MIRRORED and +1 reads correctly. The ep08 -1 flip was correct for ep08's opposite-side orbit; copying it blindly made ep09 S16's belt read 'NYERI REDA' backwards in the R3 stills. Derive the sign from the actual orbit side (camera position vs cylinder axis) and verify the belt reads correctly in pixels from that orbit — never trust a flip sign carried over from another episode's camera."
     }
   ]
 }

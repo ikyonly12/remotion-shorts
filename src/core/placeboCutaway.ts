@@ -8,9 +8,12 @@
 //
 // D2 (ep08, CRITICAL): the sentence belt text MUST read correctly, never
 // mirrored. The belt material is FrontSide + fully opaque (L042) AND the
-// texture is flipped with `tex.repeat.x = -1` — the ep08 shipped video
-// proved FrontSide alone still mirrors on a cylinder (its UVs run
-// right-to-left across the front arc), so the flip is the actual fix.
+// texture needs a flip — the ep08 shipped video proved FrontSide alone
+// still mirrors on a cylinder (its UVs run right-to-left across the front
+// arc), so the flip is the actual fix. WHICH WAY the flip goes depends on
+// which side the camera orbits (L060): ep08's orbit needed -1; this rig's
+// south orbit (S16) needs +1 — verified in R3 stills, where -1 rendered
+// "NYERI REDA" backwards.
 // Every other label is FrontSide + opaque too. Follows the established
 // cutaway-rig pattern (`createGossipTruthMeterRig`): grounded plinth,
 // open-front diorama, animated elements via `update(t)` — no flat diagram.
@@ -51,10 +54,19 @@ function makeLabel(
 
 /**
  * Rotating sentence belt around the brain pedestal.
- * D2: FrontSide + opaque (L042) AND `tex.repeat.x = -1` — a cylinder's
+ * D2: FrontSide + opaque (L042) AND a texture flip — a cylinder's
  * front-arc UVs mirror the text, so the texture must be flipped to read
  * correctly. Verified pattern: ep08's belt shipped mirrored with
  * FrontSide alone; the flip is the known fix.
+ * R3 FIX (ep09 S16, same round — R3 stills): the belt read MIRRORED
+ * ("NYERI REDA" backwards) from the S16 camera. Root cause: the flip's
+ * sign is CAMERA-SIDE-dependent, not universal. The S16 camera orbits
+ * SOUTH of the rig (cutawayBrollShot arc 0.15-0.40, camera z ~144,
+ * looking north): from the south, screen-right = increasing cylinder
+ * theta = increasing u, so repeat.x = -1 mirrors the text and +1 reads
+ * it correctly. The ep08 -1 flip was correct for ep08's opposite-side
+ * orbit; for this rig's south orbit the sign is +1. The belt is out of
+ * frame in S17/S18, so the flip affects only S16. Lesson L060.
  */
 function makePlaceboBelt(key: string): { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial } {
   const tex = ctex(`pb_belt_${key}`, 1024, 128, (g) => {
@@ -67,8 +79,9 @@ function makePlaceboBelt(key: string): { mesh: THREE.Mesh; mat: THREE.MeshBasicM
     for (let i = 0; i < 3; i++) g.fillText("HARAPAN • ENDORFIN • NYERI REDA  •  ", 170 + i * 341, 66);
   });
   tex.wrapS = THREE.RepeatWrapping;
-  // D2: flip the texture so the front arc reads left-to-right.
-  tex.repeat.x = -1;
+  // D2: south-orbit camera reads the belt correctly with repeat.x = +1
+  // (see R3 note above); -1 mirrors it from this side.
+  tex.repeat.x = 1;
   const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.FrontSide, transparent: false, opacity: 1 });
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.3, 48, 1, true), mat);
   mesh.castShadow = true;
