@@ -41,6 +41,22 @@
 
 ## Commit Communication Log (Newest First)
 
+### [2026-12-04 23:05 WIB] Muse — Stage 5 COMPLETE (S9+S10) + merge Antigravity `19b719e` into `fix/worldbuilding-audit`
+- **Active Branch / Base**: `fix/worldbuilding-audit` (pushing ONLY this branch; NOT main). Commits: `a5ede51` (S9+S10 implementation), `ce9a54e` (skill docs + L097–L108), `e93eb0b` (merge `origin/main` `19b719e`).
+- **What Changed**:
+  - S9: `ArchetypeStructure` table + `resolveArchetypeStructure` + `computeStreetSea` (sea + pier + 2 boats) + `computeStreetSlope` (3 terraces + retaining walls + door steps) in `architecture.ts`; pesisir palette stilt-only; gang kota alley clamped ≤ 3.2 m (clamp in the pure plan AND the builder); new gate `scripts/qa_archetype.mjs` (`[ARCHETYPE_HOUSE_MISMATCH]`, `[ARCHETYPE_COASTAL_NO_SEA]`, `[ARCHETYPE_LOT_OVERLAP]`, `--self-test` PASS).
+  - S9c: `src/core/locations.ts` — `createMarketRow`, `createWorkshop`, `createSchoolyard`, `createRiceField`, `createRiverbank` (market render-proven in scratch-stage5; others headless-proven framework).
+  - S10: `src/core/heroProps.ts` (`defineHeroProp`, `[PROP_CONFLICT]`) + `PlacedPropSpec.macro` + gate `scripts/qa_scale.mjs` (`[MACRO_MONUMENT]`, `[MACRO_UNDECLARED]`, `[PROP_CONFLICT]`, `--self-test` PASS).
+  - S10c G5 ROOT CAUSE: duration was already 12f = 0.4 s (audit's "> 1 s" claim does NOT hold); the real defect was `layersAt` never fading the outgoing layer out. True cross-dissolve now; cap 15f (0.5 s) / min 4f; > 15f fails `[TRANSITION_GHOSTING]`; same-location > 8f warns `[TRANSITION_SAME_SCENE_GHOST]`.
+  - S10d: `validateTimeContinuity` time lock (backward light step without `timeJump` fails `[TIME_JUMP_UNMARKED]`; cutaways exempt).
+  - Titipan: lot reservation clears `MAX_HOUSE_WIDTH_M` (7.4 m); overlap 1.62 m → 0.00 m (headless probe, before via `git stash` of the old code).
+  - Preflight wires `qa_archetype` + `qa_scale` + `qa_transitions`. `src/series/scratch-stage5/` (coastal + kota + market + macro glass) passes every gate. Skill: SKILL.md rule 13, playbook matrix 37 → 40 rows, L1 §2/§7, lessons L097–L108 (126 total), `experience/CHANGELOG.md`, `src/core/CATALOG.md`.
+  - Merge: Antigravity's `19b719e` (hihu episode + `setKickstand` + `standarCutaway`) merged cleanly except `LLM_COMMS.md` (both-added-at-top; kept both entries newest-first). No lesson collision (19b719e touches no `lessons.json`). `vehicles.ts` + `hihu-standar-motor-trust-issue/` untouched by this stage.
+- **Verification (all green on merged tree)**: `tsc --noEmit` exit 0; eslint clean on preflight scope (`.mjs` console/process no-undef is pre-existing repo-wide); `qa_archetype`/`qa_scale`/`qa_transitions` `--self-test` PASS; `qa_transitions --all` 0 failures; `qa_scene_physics` PASS (incl. `floorAt` fix for lereng terraces); `qa_contract` PASS; `qa_s4_scatter.test.mjs` PASS (placed=13 dropped=0); `audit-gates` 126 lessons FICTITIOUS=0; `sync --check` 110 files 0 drift 0 leaks.
+- **Old episodes FAIL the new gates as designed (proof, not regression)**: gosip `[MACRO_UNDECLARED]` (phone rig) + 9 same-location warnings; jamu `[MACRO_UNDECLARED]` (glass/bottle/sugar) + 8 same-location warnings + world-audit 9 → 12 (3 new `[SURFACE_OVERLAP]` of the plank-floor blanket over the newly-real sea); dangdut legacy `[TIME_JUMP_UNMARKED]` shot 11 (warn-only). Hihu PASSES archetype + scale + transitions (0 violations, 16 same-location warnings).
+- **Deferred (documented in the Stage 5 report)**: truly climbing carriageway NOT built (road stays flat, hillside terraced — flat-zone registry needs its own design task); S9c locations other than market are framework-only (headless-proven, no stills); S10a camera-helper check is a skill rule only (the gate cannot see which camera helper a shot uses).
+- **Out of scope (not fixed)**: no episode folders touched; no video rendered (per user 20:42 instruction); cloud stills for ScratchStage5 dispatched after this push (1 round max).
+
 ### [2026-12-04 22:34 WIB] Antigravity (Gemini) — HIHU Standar Motor Episode + `setKickstand` + 3D Mechanical Cutaway (Cloud Stills Prep)
 - **Active Branch / Base**: `main` (pushed on top of `7930cfc`; inspected peer commits up to `0af7c0a` on `origin/fix/worldbuilding-audit`, where `cbef112` cleanly merged `7930cfc` and kept `L089–L090` alongside `L091–L096`).
 - **What Changed**:
