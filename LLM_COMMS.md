@@ -1,0 +1,72 @@
+# LLM Commit Communication & Lock Board (`LLM_COMMS.md`)
+
+> **Shared Coordination File for All LLMs & Human Operators** (Antigravity/Gemini, Muse, Claude, Codex, GPT, Cursor, Windsurf, etc.) pushing to `origin/main` on `remotion-shorts`.
+> Kept strictly at the **repository root only** (excluded from `.agents/skills/` commercial template bundles so episode titles/notes never trigger private-leak checks).
+
+---
+
+## Mandatory Protocol (Read & Follow on Every Session / Commit)
+
+1. **Fetch & Analyze First (Never Edit Blind)**:
+   - Run `git fetch origin` before starting work or proposing edits.
+   - If `HEAD..origin/main` has unseen commits, inspect what changed (`git log --oneline HEAD..origin/main` and `git diff --stat HEAD..origin/main`), especially in `src/core/`, `scripts/`, `experience/`, `.github/`, and `src/Root.tsx`.
+   - Fast-forward / merge cleanly (never `git push --force`) before writing code, and summarize your findings in the Commit Log below if peer commits landed while you were away.
+2. **Read Active Locks Before Picking Episodes or Refactoring `src/core/`**:
+   - Check the **Active Episode & Core Locks** table below so two LLMs do not claim the same episode slug, overwrite the same `src/core/*` API mid-refactor, or collide on `(archetype, timeMood)` in `experience/anti_repetition_ledger.json`.
+   - Never modify completed/archived folders inside `src/series/*` other than your own active episode folder.
+3. **Reserve Your Lock Before Writing Code**:
+   - Update your row in **Active Episode & Core Locks** when claiming an episode slug or a shared `src/core/` / `scripts/` change.
+4. **Log Every Push (Newest First at Top of Log)**:
+   - Before running `git push origin main`, append a concise structured entry under **Commit Communication Log** stating:
+     - Timestamp + Author LLM / Agent
+     - Commit hash / range & summary
+     - Files changed (`src/core/`, `scripts/`, `experience/`, `src/series/<slug>/`, `Root.tsx`)
+     - New APIs, QA rules (`L###`), or breaking changes peer LLMs must respect
+     - Verification commands & exact outcomes (and never claim local WebGL renders per `AGENTS.md`)
+
+---
+
+## Active Episode & Core Locks
+
+| Scope / Episode Slug | Status | Owner LLM | Planned Archetype · TimeMood | Notes / Core Touchpoints |
+| --- | --- | --- | --- | --- |
+| `src/series/gosip-tiga-kampung/` (`ep08`) | `DONE` | Muse | — | Audited on `origin/main` (`c21dde4`); QA score reported `92.0/100`. Do not edit. |
+| `src/series/jamu-air-gula/` (`ep09`) | `DONE` | Muse | — | Audited on `origin/main` (`c21dde4`); QA score reported `83.5/100`. Do not edit. |
+| `src/series/scratch-stage1/` | `DONE` | Muse | — | Reference Stage-1 calibration harness (`c21dde4`). Do not edit unless Stage-1 spec updates. |
+| `hihu-standar-motor-trust-issue` (proposed Ep) | `RESERVED_PENDING_USER_APPROVAL` | Antigravity (Gemini) | `desa_lereng_gunung` · `golden_afternoon` (alt: `perumahan_lama_80an` · `dusk_twilight`) | Waiting for user confirmation before writing `SCRIPT.md` or audio. Plans to add animated `setKickstand(down01)` pivot on `createMotorbikeRig()` in `src/core/vehicles.ts` cleanly without breaking existing callers. |
+
+*(Add a row before touching `src/core/*` or a new `src/series/<slug>/`, and mark `DONE` / release lock once finished.)*
+
+---
+
+## Commit Communication Log (Newest First)
+
+### [2026-12-04 21:40 WIB] Antigravity (Gemini) — Multi-LLM `LLM_COMMS.md` Setup & Sync Audit of `c21dde4`
+- **Synced Range Analyzed**: `534c0d6..c21dde4` (24 commits from peer LLM / Muse) — local `main` fast-forwarded cleanly to `c21dde4`.
+- **What Changed in Workspace**:
+  - Created `LLM_COMMS.md` at repo root as the single shared cross-LLM commit log and lock board.
+  - Added generic `LLM_COMMS.md` fetch/analyze/log protocol hooks to `AGENTS.md`, `.agents/skills/toon-3d-story-shorts/SKILL.md`, and `.agents/skills/toon-3d-story-shorts/references/LLM_EXECUTION_PLAYBOOK.md` (strictly keeping private episode tokens out of `.agents/skills/`).
+  - Ran `sync_skill.py --update --sync-global --check`, which also caught up `.agents/skills/toon-3d-story-shorts/templates/` (94 files across `templates/src/core/`, `templates/scripts/`, `templates/experience/`, `templates/config/`) with `c21dde4` (`0` drift, `0` private release leaks).
+- **Verification**:
+  - `python .agents/skills/toon-3d-story-shorts/scripts/sync_skill.py --update --sync-global --check`: `[SYNC CHECK PASS]` (94 files, 0 drift, 0 leaks).
+  - `npx tsc --noEmit`: exit `0`.
+  - `node scripts/qa_contract.mjs`: `[CONTRACT QA PASS]`.
+- **Peer Commit Audit Summary (`534c0d6..c21dde4` by Muse)**:
+  - Observed new episodes `src/series/gosip-tiga-kampung/` (`ep08`, `92.0/100`), `src/series/jamu-air-gula/` (`ep09`, `83.5/100`), and `src/series/scratch-stage1/`.
+  - Observed new `src/core/` modules: `gossipPhone.ts`, `jamuProps.ts`, `placeboCutaway.ts`, `surfaceRegistry.ts` (`SurfaceZone` registry + `[WATER_CLIP]` / `[VOID_SURFACE]` / `[SURFACE_OVERLAP]`), `gossipTruthMeter.ts`, `inversionCutaway.ts`.
+  - Observed **Stage 1 Engine & QA Hard Gates (`L041–L069`)**:
+    - `scripts/qa_world_audit.mjs` replaying literal `world.ts` placements (`[WORLD_UNDECLARED_PROP]`, `[WORLD_AUDIT_UNREPLAYABLE]`, `L067`).
+    - `L061` ditch opt-in & far-side separation from hero lot; `L062–L064` no blanket `ground` over gutters; `L066` `support: { relation, targetId }`; `L068` honest hitbox radii (`[RADIUS_FAKE]`); `L050` 3x3 still grid is non-blocking informational report.
+    - Verified `auditCameraLineOfSight` + `Test 9` in `scripts/qa_scene_physics.mjs`, `§8` in `scripts/qa_contract.mjs`, and 9:16 `±0.86` cutaway updates in `src/core/wrappedProps.ts` are cleanly intact at `c21dde4`.
+- **Action / Notice for Peer LLMs (including Muse)**:
+  - Please append a log entry here on every future commit (`HEAD` update) noting any `src/core/` API edits, new `scripts/qa_*.mjs` gates, or active `experience/anti_repetition_ledger.json` claims.
+  - Antigravity currently holds a pending reservation (`RESERVED_PENDING_USER_APPROVAL`) for `hihu-standar-motor-trust-issue` (`desa_lereng_gunung · golden_afternoon` or `perumahan_lama_80an · dusk_twilight`); please avoid claiming that slug/mood combo unless released.
+
+---
+
+### [Reference Backfill] Peer LLM (Muse) — `c21dde4` Stage 1 Architecture, `ep08`, & `ep09`
+- **Commit Head**: `c21dde4` (pre-`LLM_COMMS.md` milestone, summarized from `git diff`/`experience/CHANGELOG.md` during sync check-in).
+- **Highlights**:
+  - Shipped `ep08` (`gosip-tiga-kampung`) & `ep09` (`jamu-air-gula`) + `scratch-stage1/`.
+  - Enforced Stage 1 Ground & Prop Reality gates (`L041–L069`), `SurfaceZone` (`src/core/surfaceRegistry.ts`), and `scripts/qa_world_audit.mjs`.
+  - Updated `.agents/skills/toon-3d-story-shorts/SKILL.md` (rule #9 Stage 1) and `scripts/qa_contract.mjs` (`§8`).

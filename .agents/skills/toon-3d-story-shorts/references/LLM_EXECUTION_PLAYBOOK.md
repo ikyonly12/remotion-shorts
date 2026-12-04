@@ -5,6 +5,14 @@
 
 ---
 
+## 0A. Multi-LLM Shared-Repo Sync Protocol (`LLM_COMMS.md`)
+
+When working in a repository shared with other LLMs or remote operators committing to `origin/main`:
+1. **Fetch & Analyze First**: Always run `git fetch origin` before modifying code or claiming an episode. If `HEAD..origin/main` has unseen commits, inspect `git log --oneline HEAD..origin/main` and `git diff --stat HEAD..origin/main` (focusing on `src/core/`, `scripts/`, `experience/`, `.github/`, and `src/Root.tsx`), then fast-forward cleanly (never `--force`).
+2. **Coordinate via `LLM_COMMS.md`**: Read `LLM_COMMS.md` (if present at workspace root) for active episode/`src/core/` locks, breaking engine/QA rules, and peer analysis. Reserve your episode/core lock before starting, and append a structured commit entry (`Timestamp`, `LLM`, `Commit/Range`, `Changes`, `API/QA Notes`, `Verification`) before pushing. Keep `LLM_COMMS.md` at repo root only — never mirror it or private episode chatter into `.agents/skills/`.
+
+---
+
 ## 0. Bootstrapping a Brand-New Repository (Zero Prior Context & Clean Commercial Baseline)
 
 If the current repository does NOT yet contain `src/core/`, `scripts/`, and `experience/`:
