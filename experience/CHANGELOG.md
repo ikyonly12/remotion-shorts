@@ -231,3 +231,22 @@ All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-rend
 
 ## [2026-12-04 13:28] Human Feedback Ingested (`jamu-air-gula` / qa-audio)
 - [LOW] AUDIO (clean): correlation vs mix.wav 1.0038 at lag 0, loudness -14.3 LUFS (target -14.2), LRA 2.3 LU, peak -1.0 dBFS, no silences, no black/frozen frames. FLAT_LRA flag (2.3 < 2.8) is informational only — same as render #1. No audio defect. -> `L_FB_QA_AUDIO_AUDIO_CLEAN_CORRELATI`
+
+## [2026-12-04 18:09] QA Defect Draft Lessons (`gorengan-lima-ratus`)
+- Drafted 9 lesson(s) from /home/hatch/workspace/repos/remotion-shorts/qa/gorengan-lima-ratus/defects.json: L109_QA_DEFECT_ENTRY_LEG_HERO_LOT, L110_QA_DEFECT_MACRO_WRONG_SUBJECT, L111_QA_DEFECT_CRANE_INTO_CROWD, L112_QA_DEFECT_DARK_ON_DARK_PLAZA, L113_QA_DEFECT_CUTAWAY_LABEL_CROPPED, L114_QA_DEFECT_SUBTITLE_LABEL_COLLISION, L115_QA_DEFECT_CUTAWAY_CHAMBER_TREES, L116_QA_DEFECT_PRICE_SIGN_STALE, L117_QA_DEFECT_SNAP_POSE_POPS
+
+## [2026-12-04 18:09] Auto-Learn from Episode `gorengan-lima-ratus`
+- Evaluated `gorengan-lima-ratus`: Composite **87.0/100** (vs Champion `wrapped-akun-patungan-rt05` `95.0/100` -> BELOW CHAMPION)
+- Metrics: size=25.87MB (3.39Mbps), LRA=2.4, dark=1.2%, DoF=0.63, camFams=10, archDiv=1.0
+- Multimodal critique Dimensi 1: Dimensi 1 = 8.0/10 (>= 7.0)
+- Promoted draft defect lesson `L109_QA_DEFECT_ENTRY_LEG_HERO_LOT` (class ENTRY_LEG_HERO_LOT) to active
+- Promoted draft defect lesson `L110_QA_DEFECT_MACRO_WRONG_SUBJECT` (class MACRO_WRONG_SUBJECT) to active
+- Promoted draft defect lesson `L111_QA_DEFECT_CRANE_INTO_CROWD` (class CRANE_INTO_CROWD) to active
+- Promoted draft defect lesson `L112_QA_DEFECT_DARK_ON_DARK_PLAZA` (class DARK_ON_DARK_PLAZA) to active
+- Promoted draft defect lesson `L113_QA_DEFECT_CUTAWAY_LABEL_CROPPED` (class CUTAWAY_LABEL_CROPPED) to active
+- Promoted draft defect lesson `L114_QA_DEFECT_SUBTITLE_LABEL_COLLISION` (class SUBTITLE_LABEL_COLLISION) to active
+- Promoted draft defect lesson `L115_QA_DEFECT_CUTAWAY_CHAMBER_TREES` (class CUTAWAY_CHAMBER_TREES) to active
+- Promoted draft defect lesson `L116_QA_DEFECT_PRICE_SIGN_STALE` (class PRICE_SIGN_STALE) to active
+- Promoted draft defect lesson `L117_QA_DEFECT_SNAP_POSE_POPS` (class SNAP_POSE_POPS) to active
+- Playbook `creative_world_cutaway` uses=5, win_rate -> 0.777
+- Playbook `macro_prop_insert_closeup` uses=2, win_rate -> 0.777

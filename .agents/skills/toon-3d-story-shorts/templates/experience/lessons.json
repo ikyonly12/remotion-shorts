@@ -1517,6 +1517,141 @@
       ],
       "enforced_by_gate": "src/core/propContract.ts validateAndSnapProps [SILHOUETTE]",
       "rule": "A prop explicitly supported by another (on-top-of / inside / attached-to) is EXEMPT from [SILHOUETTE] against its carrier: a glass on its table shares the table's silhouette column by definition — stacking IS the support relation, not a visual merge. Only unrelated hero props must stay >= 0.08 NDC apart. The canonical case is a macro glass on a lot table in a close-up shot."
+    },
+    {
+      "id": "L109_QA_DEFECT_ENTRY_LEG_HERO_LOT",
+      "category": "qa_defect",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa/gorengan-lima-ratus/defects.json",
+      "rule": "QA defect class 'ENTRY_LEG_HERO_LOT': Hero lot on a non-entry leg of a multi-leg street leaves street.zoning.heroLots empty: createVillageStreet records hero lots ONLY on legs[0]. With plazaAt -14 the lot z=-4 sat on leg_b, so heroLots[0] was undefined and the cloud render crashed reading '.pos' (render-stills run 47377004212). Headless gates did NOT catch it — qa_world_audit replays the surface plan, which DOES record the lot; only the real builder's heroLots array was empty. Fix: plaza moved south (plazaAt +8) so the lot sits on the entry leg. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "ENTRY_LEG_HERO_LOT",
+      "qa_evidence": "Hero lot on a non-entry leg of a multi-leg street leaves street.zoning.heroLots empty: createVillageStreet records hero lots ONLY on legs[0]. With plazaAt -14 the lot z=-4 sat on leg_b, so heroLots[0] was undefined and the cloud render crashed reading '.pos' (render-stills run 47377004212). Headless gates did NOT catch it — qa_world_audit replays the surface plan, which DOES record the lot; only the real builder's heroLots array was empty. Fix: plaza moved south (plazaAt +8) so the lot sits on the entry leg."
+    },
+    {
+      "id": "L110_QA_DEFECT_MACRO_WRONG_SUBJECT",
+      "category": "qa_defect",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa/gorengan-lima-ratus/defects.json",
+      "rule": "QA defect class 'MACRO_WRONG_SUBJECT': S4 macro framed the saung BANNER ('AHAL') instead of the price sign: the signpost stood glued to the saung west face (x 4.2 vs face x 4.4) and the 0.95 m / fov-30 macro covered only ~20% of the 1.5 m board. Fix: sign to lot north edge [4.2,-6.8] facing south-west (rot -0.75), camera 3.5 m away in the street, fov 44 — whole board fits. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "MACRO_WRONG_SUBJECT",
+      "qa_evidence": "S4 macro framed the saung BANNER ('AHAL') instead of the price sign: the signpost stood glued to the saung west face (x 4.2 vs face x 4.4) and the 0.95 m / fov-30 macro covered only ~20% of the 1.5 m board. Fix: sign to lot north edge [4.2,-6.8] facing south-west (rot -0.75), camera 3.5 m away in the street, fov 44 — whole board fits."
+    },
+    {
+      "id": "L111_QA_DEFECT_CRANE_INTO_CROWD",
+      "category": "qa_defect",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa/gorengan-lima-ratus/defects.json",
+      "rule": "QA defect class 'CRANE_INTO_CROWD': S7/S13 cranes flew INTO the crowd (end z 4.5 = q1's z) while looking over their heads at y 1.2 — every member fell below the frame and the shots were dark blurred asphalt (S7) / Pak RT's head floating alone (S13). Fix attempt 1 (pull back + higher crane) failed; the real cause was contrast, see DARK_ON_DARK_PLAZA. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "CRANE_INTO_CROWD",
+      "qa_evidence": "S7/S13 cranes flew INTO the crowd (end z 4.5 = q1's z) while looking over their heads at y 1.2 — every member fell below the frame and the shots were dark blurred asphalt (S7) / Pak RT's head floating alone (S13). Fix attempt 1 (pull back + higher crane) failed; the real cause was contrast, see DARK_ON_DARK_PLAZA."
+    },
+    {
+      "id": "L112_QA_DEFECT_DARK_ON_DARK_PLAZA",
+      "category": "qa_defect",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa/gorengan-lima-ratus/defects.json",
+      "rule": "QA defect class 'DARK_ON_DARK_PLAZA': Plaza road sits in the eastern houses' shadow (low northern sun = backlit subjects), so mid-tone crowd bodies vanish against dark asphalt at any wide angle. Verified by pixel stats on s_1067.jpg: body region under Pak RT's head is statistically identical to empty road (mean 49.6 vs 50.1, flat column means, no silhouette even at 2.2x brightness + 1.6x contrast). Camera geometry changes (R1 parallax, R2 low crane) did NOT fix it. Only eye-level close-ups work (S7 q1 close-up, S13 warga_rapat2 close-up) because they put bright houses/sky behind the subject instead of the road. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "DARK_ON_DARK_PLAZA",
+      "qa_evidence": "Plaza road sits in the eastern houses' shadow (low northern sun = backlit subjects), so mid-tone crowd bodies vanish against dark asphalt at any wide angle. Verified by pixel stats on s_1067.jpg: body region under Pak RT's head is statistically identical to empty road (mean 49.6 vs 50.1, flat column means, no silhouette even at 2.2x brightness + 1.6x contrast). Camera geometry changes (R1 parallax, R2 low crane) did NOT fix it. Only eye-level close-ups work (S7 q1 close-up, S13 warga_rapat2 close-up) because they put bright houses/sky behind the subject instead of the road."
+    },
+    {
+      "id": "L113_QA_DEFECT_CUTAWAY_LABEL_CROPPED",
+      "category": "qa_defect",
+      "severity": "medium",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa/gorengan-lima-ratus/defects.json",
+      "rule": "QA defect class 'CUTAWAY_LABEL_CROPPED': Cutaway slices too close: S16 RUGI label cut at the left edge; S17/S18 UNTUNG label filled the whole frame; x2 label never visible. Fix: slices re-centred + pulled back (S16 r5.0, S17 r6.4, S18 r8.0, fov 50-54) and x2 label narrowed 2.3 -> 1.9 m. All labels read fully in the final mp4. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "CUTAWAY_LABEL_CROPPED",
+      "qa_evidence": "Cutaway slices too close: S16 RUGI label cut at the left edge; S17/S18 UNTUNG label filled the whole frame; x2 label never visible. Fix: slices re-centred + pulled back (S16 r5.0, S17 r6.4, S18 r8.0, fov 50-54) and x2 label narrowed 2.3 -> 1.9 m. All labels read fully in the final mp4."
+    },
+    {
+      "id": "L114_QA_DEFECT_SUBTITLE_LABEL_COLLISION",
+      "category": "qa_defect",
+      "severity": "low",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa/gorengan-lima-ratus/defects.json",
+      "rule": "QA defect class 'SUBTITLE_LABEL_COLLISION': S17 subtitle 'menyebutnya loss' overlaps the small OTAK label at the bottom of the cutaway frame. Residual in the shipped video. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "SUBTITLE_LABEL_COLLISION",
+      "qa_evidence": "S17 subtitle 'menyebutnya loss' overlaps the small OTAK label at the bottom of the cutaway frame. Residual in the shipped video."
+    },
+    {
+      "id": "L115_QA_DEFECT_CUTAWAY_CHAMBER_TREES",
+      "category": "qa_defect",
+      "severity": "low",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa/gorengan-lima-ratus/defects.json",
+      "rule": "QA defect class 'CUTAWAY_CHAMBER_TREES': Village trees visible behind the cutaway rig — the indoor_enclosed chamber horizon is not fully isolated from the village. Residual in the shipped video. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "CUTAWAY_CHAMBER_TREES",
+      "qa_evidence": "Village trees visible behind the cutaway rig — the indoor_enclosed chamber horizon is not fully isolated from the village. Residual in the shipped video."
+    },
+    {
+      "id": "L116_QA_DEFECT_PRICE_SIGN_STALE",
+      "category": "qa_defect",
+      "severity": "low",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa/gorengan-lima-ratus/defects.json",
+      "rule": "QA defect class 'PRICE_SIGN_STALE': Price sign still reads 'GORENGAN Rp1.500' in S19 after the narration says Bu Siti lowered the price by Rp500. Static prop never updated for the story beat. Residual in the shipped video. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "PRICE_SIGN_STALE",
+      "qa_evidence": "Price sign still reads 'GORENGAN Rp1.500' in S19 after the narration says Bu Siti lowered the price by Rp500. Static prop never updated for the story beat. Residual in the shipped video."
+    },
+    {
+      "id": "L117_QA_DEFECT_SNAP_POSE_POPS",
+      "category": "qa_defect",
+      "severity": "low",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa/gorengan-lima-ratus/defects.json",
+      "rule": "QA defect class 'SNAP_POSE_POPS': 1-frame pose snaps visible as frame-diff pops in the final mp4 (f717-720 crash-zoom, f976-984 S12 pose step, f1830-1833 end). Same class as ep09 residuals. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "SNAP_POSE_POPS",
+      "qa_evidence": "1-frame pose snaps visible as frame-diff pops in the final mp4 (f717-720 crash-zoom, f976-984 S12 pose step, f1830-1833 end). Same class as ep09 residuals."
     }
   ]
 }

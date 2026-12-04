@@ -7,9 +7,9 @@
       "description": "Unexpected 3-5s visual cutaway diving inside a hidden space (underwater drain, inside an engine/clock, inside a steaming wok, aerial map diagram) that explains the secret twist visually like Mancing di Got's underwater fish sequence.",
       "category": "surprise_broll",
       "priority": 1.0,
-      "uses": 4,
-      "win_rate": 0.832,
-      "last_used_episode": "wrapped-audio-twin-gang"
+      "uses": 5,
+      "win_rate": 0.777,
+      "last_used_episode": "gorengan-lima-ratus"
     },
     {
       "id": "foreground_vehicle_or_fence_frame",
@@ -67,9 +67,9 @@
       "description": "Short 1.8-2.5s tight macro shot on a tactile storytelling object (Rp 50.000 bill exchange, bubbling soup pot, padlock, spinning wheel, glowing fuse box, handwritten cardboard sign) with rich PBR texture & strong background bokeh.",
       "category": "camera_insert",
       "priority": 0.91,
-      "uses": 1,
-      "win_rate": 0.832,
-      "last_used_episode": "kentongan-salah-kode-ronda"
+      "uses": 2,
+      "win_rate": 0.777,
+      "last_used_episode": "gorengan-lima-ratus"
     },
     {
       "id": "silhouette_or_reflection_reveal",

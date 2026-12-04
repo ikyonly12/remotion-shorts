@@ -1,0 +1,24 @@
+{
+  "episode_id": "gorengan-lima-ratus",
+  "date": "2026-12-04",
+  "mp4": "out/final/gorengan-lima-ratus/gorengan-lima-ratus-1080p.mp4",
+  "dimensions": {
+    "dim1": 8.0,
+    "dim2": 8.0,
+    "dim3": 8.5,
+    "dim4": 8.0,
+    "dim5": 8.0,
+    "dim6": 8.5,
+    "dim7": 8.0
+  },
+  "notes": {
+    "dim1": "Warung on its lot, plaza widened, dry frontage, no gutter, houses on lots; minus: village trees visible behind the cutaway rig (chamber not fully isolated).",
+    "dim2": "No colliding/floating props; pans hang from strings, brain on pillar, labels are mounted plaques; minus: x2 label sits at the frame edge in the S16 slice.",
+    "dim3": "Wood price sign, warung banner, 4 distinct cutaway labels, laundry, sachets; zero green-white boards.",
+    "dim4": "Expressions cycle well (laugh/shock/grin/neutral), calculators welded, poses <=2.2s, grounded shadows; minus: 1-frame snap poses (pops f717-720, f976-984) and q1 calculator small at chest in early S7 frames.",
+    "dim5": "Dusk consistent; cutaway night is intentional; minus: price sign still reads Rp1.500 in S19 after narration says the price dropped.",
+    "dim6": "4 distinct voices, CC0 SFX, -14.3 LUFS, audio correlation 0.999 vs mix, no silences; minus: FLAT_LRA flag (2.4 LU).",
+    "dim7": "Dissolves on location changes, cuts only same-subject; subtitles legible gold karaoke; minus: S17 subtitle overlaps the small OTAK label; S18 labels touch frame edges."
+  },
+  "dim1_blocked": false
+}

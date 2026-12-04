@@ -867,6 +867,100 @@
           "jacket": "#7a6a3e"
         }
       ]
+    },
+    {
+      "episode": "gorengan-lima-ratus",
+      "archetype": "kampung_jawa_tradisional",
+      "time_of_day": "dusk_twilight",
+      "mood": "dusk_twilight",
+      "sign_styles": [
+        "neon_box",
+        "papan_kayu_cat",
+        "plat_nomor_rumah",
+        "poster_kertas",
+        "spanduk_warung"
+      ],
+      "uses_crowd": true,
+      "street_seed": 20261205,
+      "street_layout": "plaza",
+      "street_length_m": 46,
+      "street_alley_width_m": 5,
+      "street_gutter": false,
+      "hero_lot": {
+        "side": "right",
+        "z": -4,
+        "width": 6
+      },
+      "set_hash": "ac68e03eeb2ab03b",
+      "dressing": [
+        {
+          "template": "anthurium_botany_01",
+          "x": -4.4,
+          "z": -19.5
+        },
+        {
+          "template": "anthurium_botany_01",
+          "x": -4.4,
+          "z": -7.2
+        },
+        {
+          "template": "anthurium_botany_01",
+          "x": 4.3,
+          "z": -1.6
+        },
+        {
+          "template": "fern_02",
+          "x": 4.4,
+          "z": -12.5
+        },
+        {
+          "template": "metal_trash_can",
+          "x": 3.1,
+          "z": -2
+        },
+        {
+          "template": "metal_trash_can",
+          "x": 4.4,
+          "z": -18.6
+        },
+        {
+          "template": "street_lamp_02",
+          "x": 4.4,
+          "z": -10.5
+        }
+      ],
+      "cast": [
+        {
+          "role": "warga_lega",
+          "outfit": "91ae7cb2042f",
+          "hat": "cap",
+          "jacket": "#6b7a4a"
+        },
+        {
+          "role": "warga_lega2",
+          "outfit": "9b97aeae56ef",
+          "hat": "hijab",
+          "jacket": "#4f6d82"
+        },
+        {
+          "role": "warga_mogok",
+          "outfit": "84c97f61241c",
+          "hat": "caping",
+          "jacket": "#5a6e8a"
+        },
+        {
+          "role": "warga_rapat",
+          "outfit": "f49c74d40fdf",
+          "hat": "cap",
+          "jacket": "#8a5a2e"
+        },
+        {
+          "role": "warga_rapat2",
+          "outfit": "814d04afa1ab",
+          "hat": "peci",
+          "jacket": "#a85a4a"
+        }
+      ]
     }
   ],
   "available_village_archetypes": [
@@ -906,7 +1000,8 @@
     "dangdut-tiga-kampung",
     "wrapped-audio-twin-gang",
     "gosip-tiga-kampung",
-    "jamu-air-gula"
+    "jamu-air-gula",
+    "gorengan-lima-ratus"
   ],
   "used_voice_casts": {
     "kampung-nyiram-aspal-subuh": {
