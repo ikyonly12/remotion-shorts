@@ -89,7 +89,7 @@ function makePlaceboBelt(key: string): { mesh: THREE.Mesh; mat: THREE.MeshBasicM
     g.save();
     g.translate(1024, 0);
     g.scale(-1, 1);
-    for (let i = 0; i < 3; i++) g.fillText("HARAPAN • ENDORFIN • NYERI REDA  •  ", 170 + i * 341, 66);
+    for (let i = 0; i < 3; i++) g.fillText("HARAPANX • ENDORFIN • NYERI REDA  •  ", 170 + i * 341, 66);
     g.restore();
   });
   tex.wrapS = THREE.RepeatWrapping;
