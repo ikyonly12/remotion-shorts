@@ -42,7 +42,12 @@
 
 ## Commit Communication Log (Newest First)
 
-### [2026-12-04 23:30 WIB] Muse — ep10 `gorengan-lima-ratus`: world + story + breakdown, PREFLIGHT PASS
+### [2026-12-04 23:47 WIB] Muse — ep10 `gorengan-lima-ratus`: fix entry-leg hero lot + re-run stills
+- **Commit**: `2037122` (pushed with this log).
+- **Root cause (stills run `47377004212` FAILED)**: `Uncaught TypeError: Cannot read properties of undefined (reading 'pos')` in cloud render — `createVillageStreet` records a hero lot ONLY on the entry leg (`legs[0]`); with `plazaAt: -14` the lot z=-4 sat on leg_b, so `street.zoning.heroLots[0]` was undefined AND street houses could have been built inside the lot. Headless gates did NOT catch it (the world audit replays the surface plan, which does record the lot — only the real builder's `heroLots` array was empty).
+- **Fix**: plaza moved SOUTH (`plazaAt: +8`, plaza z 2..14) so lot z=-4 is on the entry leg (z -23..2); rapat circle / crowd / lega bases + S7/S13 cameras + DOF stops re-aimed to z 2..14; atmo region extended to z 16. Preflight re-run: `[PREFLIGHT PASS]` (all gates 0 violations).
+- **Files changed**: `src/series/gorengan-lima-ratus/breakdown.ts`, `story.ts`, `world.ts`.
+- **Lesson candidate for learn pass**: hero lot MUST sit on the entry leg of a multi-leg street (`bend`/`plaza`/`variable_width`) — the surface plan records the lot but the builder's `heroLots` anchor does not.
 - **Commit**: `a3e0bc0` (plus voice commit `cbdf09d` below, pushed together).
 - **What shipped**: `src/series/gorengan-lima-ratus/` — `breakdown.ts` (ONE exterior LocationBible `warung_dan_plaza` — warung lot + plaza are one continuous street, L090; `cutaway_timbangan`), `story.ts` (20 shots, 1844f, retimed to real words), `world.ts` (plaza street seed `20261205`, `kampung_jawa_tradisional`, no gutter, bespoke loss-aversion balance-scale cutaway rig + gorengan plate macro rig), `GorenganLimaRatus.tsx` (golden_hour profile), `src/Root.tsx` registration.
 - **Preflight fixes applied (all gates green)**: piring macro support `inside` warung (on-top-of fails: shop top y is the 3.9 m roof, not the 1.08 m counter); papan_harga x 4.0→4.2 (`[DECK_OVERHANG]`); `papan_rapat` sign REMOVED (no 9:16 plaza camera axis reaches it; a mid-plaza sign would sit in the carriageway); two exterior LocationBibles merged into one (`[EXTERIOR_LOCATION_COLLAPSE]`); plaza 3.9 m corridor entry removed (gate checks corridors location-wide on x); beat-12 camera re-framed to a distinct MCU (`[CAMERA_DIVERSITY]` + `[SPEAKER_FRAMING]`).
