@@ -141,3 +141,36 @@ All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-rend
 
 ## [2026-12-04 07:04] Human Feedback Ingested (`gosip-tiga-kampung` / background)
 - [LOW] Never leave a large plain white side wall in the top-left of a follow-track shot: S6 upper-left was bare white plaster. Dress exposed sides or re-angle the track so the background is a dressed facade. -> `L_FB_BACKGROUND_NEVER_LEAVE_A_LARGE_PLAI`
+
+## [2026-12-04 13:27] Auto-Learn from Episode `jamu-air-gula`
+- Evaluated `jamu-air-gula`: Composite **83.5/100** (vs Champion `wrapped-akun-patungan-rt05` `95.0/100` -> BELOW CHAMPION)
+- Metrics: size=29.59MB (3.73Mbps), LRA=2.3, dark=2.0%, DoF=0.86, camFams=10, archDiv=1.0
+- Boosted lesson `L008_AUDIO_SPECTRUM_AND_DOF_PRECISION` -> w=1.0 (recurrence x7)
+- Weaknesses detected: DoF bokeh separation still mild (native med=0.86 > 0.75)
+
+## [2026-12-04 13:27] Human Feedback Ingested (`jamu-air-gula` / qa-belt-text)
+- [CRITICAL] QA-FINAL belt saga: the S16 sentence belt was NEVER mirrored — high-mag glyph inspection of the R3 full video (f1225/f1245) shows 'HARAPAN' with NORMAL glyphs (R bowl-left, P bowl-left, N diagonal TL-BR), and the shipped ep08 video likewise reads 'PAK RT MENANG LOTRE' correctly. The 'mirror' was a misread of small stills (twice: ep08 R1, ep09 QA-final) plus a biased image-correlation test that preferred mirrored templates even for correctly-reading text. Every flip applied on that misread (repeat.x=-1 in b9ed9c7, canvas-mirror in d5d47ba, red-belt probe f727b30) renders MIRRORED; b9ed9c7 vs d5d47ba stills are pixel-identical (both apply exactly one mirror). FINAL RULE: cylinder sentence belts are drawn NORMALLY with repeat.x=1, NO flip of any kind; verify belt text ONLY by high-magnification glyph inspection (E spine side, R bowl side, N diagonal) — never small stills, never correlation scores, never UV-direction reasoning. L060 corrected a third and final time; recovery commit 5eec66d restored the exact 3314e69 belt code, verified by scale-1 cloud stills (47335909730/47335918128) and the clean re-render 47336395028. -> `L_FB_QA_BELT_TEXT_QA_FINAL_BELT_SAGA_THE`
+
+## [2026-12-04 13:28] Human Feedback Ingested (`jamu-air-gula` / qa-macro-liquid)
+- [MEDIUM] RESIDUAL D2 (ships as-is): S5 macro liquid still pale caramel, not vivid jamu yellow; steam barely reads. Glass ~42% of frame OK, bubbles + sediment visible OK. Root: liquid material color/saturation too pale and steam particle opacity too low at macro distance. Next episode with a drink macro: use a saturated amber-yellow liquid color and denser/larger steam wisps verified in a scale-1 still before the fix round. -> `L_FB_QA_MACRO_LIQUID_RESIDUAL_D2_SHIPS_AS_IS`
+
+## [2026-12-04 13:28] Human Feedback Ingested (`jamu-air-gula` / qa-staging-blocked)
+- [MEDIUM] RESIDUAL S13 (ships as-is, intentional staging): Bu Siti's face ~50% covered by the foreground blur partition in the 'ketahuan' peek-a-boo shot. The beat is her peeking/hiding, so partial cover serves the joke, but it violates the literal 'character must never be blocked' rule. Rule going forward: a peek-a-boo beat must keep the face's key features (both eyes + mouth) readable in the visible half, or stage the peek from a gap rather than behind a solid partition. -> `L_FB_QA_STAGING_BLOCKED_RESIDUAL_S13_SHIPS_AS_I`
+
+## [2026-12-04 13:28] Human Feedback Ingested (`jamu-air-gula` / qa-subtitle-overlap)
+- [LOW] RESIDUAL S14 (ships as-is): karaoke subtitle 'Tidak ada ramuan' overlaps the jamu bottle label, covering 'JAMU' in 'JAMU KUNYIT ASLI'; red bottle-lid sliver ~10px at the right frame edge. Next episode: keep lower-third subtitles clear of labeled hero props, or shift the bottle left in the S14 framing. -> `L_FB_QA_SUBTITLE_OVERLAP_RESIDUAL_S14_SHIPS_AS_I`
+
+## [2026-12-04 13:28] Human Feedback Ingested (`jamu-air-gula` / qa-label-sliver)
+- [LOW] RESIDUAL S16/S17 (ships as-is): LEVINE 1978 plaque leaves a ~15-20px sliver at the frame corner (top-right in S16, top-left in S17). Next episode: plaque/label framing must clear the frame edge by a full label width or be fully out of frame — a sliver reads as a mistake, not a crop. -> `L_FB_QA_LABEL_SLIVER_RESIDUAL_S16_S17_SHIPS`
+
+## [2026-12-04 13:28] Human Feedback Ingested (`jamu-air-gula` / qa-pose-snap)
+- [LOW] MINOR (ships as-is): 1-frame expression/pose snaps at f95 (S2), f421 (S6), f688 (S9, arms teleport — most visible). Root: pose/state transitions snapping in a single frame instead of easing over 2-3 frames. Next episode: ease pose changes over >=3 frames at shot-internal beat boundaries. -> `L_FB_QA_POSE_SNAP_MINOR_SHIPS_AS_IS_1_F`
+
+## [2026-12-04 13:28] Human Feedback Ingested (`jamu-air-gula` / qa-framing-crop)
+- [LOW] MINOR (ships as-is): S3 Bu Siti half-cut at the right frame edge; S4 Pak RT hat top cropped; S8/S9 white 'glass' prop reads as a flat card. Next episode: keep speaking characters fully inside the frame with headroom, and give the glass prop a visible rim/thickness so it reads as a 3D vessel, not a card. -> `L_FB_QA_FRAMING_CROP_MINOR_SHIPS_AS_IS_S3`
+
+## [2026-12-04 13:28] Human Feedback Ingested (`jamu-air-gula` / qa-dof)
+- [LOW] WEAKNESS from learn-pass metrics: DoF bokeh separation still mild (native med=0.86 > 0.75 target). Next episode: strengthen background defocus separation between subject and background in depth-heavy shots. -> `L_FB_QA_DOF_WEAKNESS_FROM_LEARN_PASS`
+
+## [2026-12-04 13:28] Human Feedback Ingested (`jamu-air-gula` / qa-audio)
+- [LOW] AUDIO (clean): correlation vs mix.wav 1.0038 at lag 0, loudness -14.3 LUFS (target -14.2), LRA 2.3 LU, peak -1.0 dBFS, no silences, no black/frozen frames. FLAT_LRA flag (2.3 < 2.8) is informational only — same as render #1. No audio defect. -> `L_FB_QA_AUDIO_AUDIO_CLEAN_CORRELATI`

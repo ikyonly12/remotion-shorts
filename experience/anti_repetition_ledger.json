@@ -71,6 +71,19 @@
         "spanduk_warung"
       ],
       "uses_crowd": true
+    },
+    {
+      "episode": "jamu-air-gula",
+      "archetype": "unknown",
+      "time_of_day": "golden_afternoon",
+      "sign_styles": [
+        "neon_box",
+        "papan_kayu_cat",
+        "plat_nomor_rumah",
+        "poster_kertas",
+        "spanduk_warung"
+      ],
+      "uses_crowd": true
     }
   ],
   "available_village_archetypes": [
@@ -109,7 +122,8 @@
     "wrapped-akun-patungan-rt05",
     "dangdut-tiga-kampung",
     "wrapped-audio-twin-gang",
-    "gosip-tiga-kampung"
+    "gosip-tiga-kampung",
+    "jamu-air-gula"
   ],
   "used_voice_casts": {
     "kampung-nyiram-aspal-subuh": {
