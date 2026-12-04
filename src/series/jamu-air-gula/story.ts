@@ -1,15 +1,12 @@
 // Story timeline, 20 dynamic Camera Grammar v3.3 shots, rack-focus DoF stops,
 // & impact kicks for "Jamu Air Gula Pak RT (Efek Placebo)"
-// (`jamu-air-gula`, 62.40s @ 30fps = 1872f).
+// (`jamu-air-gula`, 64.07s @ 30fps = 1922f).
 //
-// TIMING: `voice/words.json` is now the REAL ElevenLabs timing (voice
-// agent, commit 792552d — 183 words, last word ends 63.996 s, voice 64.06 s),
-// restored over the earlier estimate from `voice/estimate_words.py`
-// (62.0 s). BUT the frame table below (shot boundaries, kicks, DoF stops)
-// is still locked to the OLD estimate (TOTAL 1872f = 62.40 s) — the retime
-// pass must re-lock it to the real timings and extend TOTAL to ~1920f+,
-// otherwise the last ~1.6 s of voice is cut off. Shot order, camera
-// families, framing, transitions and moods are FINAL.
+// TIMING: `voice/words.json` is the REAL ElevenLabs timing (voice agent,
+// commit 792552d — 183 words, last word ends 63.996 s, voice 64.056 s).
+// RETIMED (this pass): the frame table below (shot boundaries, kicks, DoF
+// stops) is re-locked word-by-word to the real timings — TOTAL 1922f =
+// ceil(64.056375 s x 30), so the full voice + mix fit with no truncation.
 // Every shot starts on the first word of its phrase and ends on the next
 // shot's first word, so inter-beat pauses ride on the outgoing shot's tail.
 // Two-shot beats split at a clause boundary (see SHOT_BEATS):
@@ -69,7 +66,7 @@ import {
 } from "./breakdown";
 import rawWords from "./voice/words.json";
 
-export const TOTAL = 1872; // 62.40s @ 30fps (ESTIMATED timing — see header)
+export const TOTAL = 1922; // 64.07s @ 30fps (REAL voice timing — ceil(64.056375s x 30))
 export const TOTAL_FRAMES = TOTAL;
 export const WORDS = rawWords as WordTiming[];
 
@@ -87,31 +84,31 @@ const SUN_EL = 16;
 
 export const SHOTS: ShotSpec[] = [
   { id: 1, a: 0, b: 66, light: "day", scene: "warung_jamu_bu_siti", subject: "warung_jamu_bu_siti", sunAz: SUN_AZ, sunEl: SUN_EL },
-  { id: 2, a: 66, b: 131, light: "day", scene: "warung_jamu_bu_siti", subject: "bu_siti", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
-  { id: 3, a: 131, b: 233, light: "day", scene: "teras_pak_rt", subject: "pak_rt", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
-  { id: 4, a: 233, b: 296, light: "day", scene: "teras_pak_rt", subject: "pak_rt", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "cut" },
-  { id: 5, a: 296, b: 359, light: "day", scene: "teras_pak_rt", subject: "gelas_jamu", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
-  { id: 6, a: 359, b: 416, light: "day", scene: "teras_pak_rt", subject: "bu_siti", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
-  { id: 7, a: 416, b: 580, light: "day", scene: "jalan_panggung", subject: "pak_rt", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
-  { id: 8, a: 580, b: 613, light: "day", scene: "jalan_panggung", subject: "pak_rt", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
-  { id: 9, a: 613, b: 710, light: "day", scene: "jalan_panggung", subject: "pak_rt", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "cut" },
-  { id: 10, a: 710, b: 789, light: "day", scene: "jalan_panggung", subject: "antrean_warga", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
-  { id: 11, a: 789, b: 895, light: "day", scene: "jalan_panggung", subject: "antrean_warga", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "cut" },
-  { id: 12, a: 895, b: 1015, light: "day", scene: "jalan_panggung", subject: "pak_udin", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
-  { id: 13, a: 1015, b: 1104, light: "day", scene: "warung_jamu_bu_siti", subject: "bu_siti", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
-  { id: 14, a: 1104, b: 1160, light: "day", scene: "warung_jamu_bu_siti", subject: "gula_jamu", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
-  { id: 15, a: 1160, b: 1238, light: "day", scene: "jalan_panggung", subject: "warga_lega", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
-  { id: 16, a: 1238, b: 1286, light: "night", scene: "cutaway_placebo", subject: "otak_endorfin", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
-  { id: 17, a: 1286, b: 1397, light: "night", scene: "cutaway_placebo", subject: "reseptor_opioid", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
-  { id: 18, a: 1397, b: 1524, light: "night", scene: "cutaway_placebo", subject: "reseptor_opioid", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "cut" },
-  { id: 19, a: 1524, b: 1750, light: "day", scene: "teras_pak_rt", subject: "pak_rt", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
-  { id: 20, a: 1750, b: TOTAL, light: "day", scene: "warung_jamu_bu_siti", subject: "warung_jamu_bu_siti", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
+  { id: 2, a: 66, b: 123, light: "day", scene: "warung_jamu_bu_siti", subject: "bu_siti", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
+  { id: 3, a: 123, b: 239, light: "day", scene: "teras_pak_rt", subject: "pak_rt", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
+  { id: 4, a: 239, b: 305, light: "day", scene: "teras_pak_rt", subject: "pak_rt", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "cut" },
+  { id: 5, a: 305, b: 382, light: "day", scene: "teras_pak_rt", subject: "gelas_jamu", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
+  { id: 6, a: 382, b: 442, light: "day", scene: "teras_pak_rt", subject: "bu_siti", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
+  { id: 7, a: 442, b: 591, light: "day", scene: "jalan_panggung", subject: "pak_rt", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
+  { id: 8, a: 591, b: 621, light: "day", scene: "jalan_panggung", subject: "pak_rt", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
+  { id: 9, a: 621, b: 704, light: "day", scene: "jalan_panggung", subject: "pak_rt", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "cut" },
+  { id: 10, a: 704, b: 773, light: "day", scene: "jalan_panggung", subject: "antrean_warga", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
+  { id: 11, a: 773, b: 869, light: "day", scene: "jalan_panggung", subject: "antrean_warga", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "cut" },
+  { id: 12, a: 869, b: 961, light: "day", scene: "jalan_panggung", subject: "pak_udin", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
+  { id: 13, a: 961, b: 1062, light: "day", scene: "warung_jamu_bu_siti", subject: "bu_siti", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
+  { id: 14, a: 1062, b: 1110, light: "day", scene: "warung_jamu_bu_siti", subject: "gula_jamu", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
+  { id: 15, a: 1110, b: 1201, light: "day", scene: "jalan_panggung", subject: "warga_lega", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
+  { id: 16, a: 1201, b: 1250, light: "night", scene: "cutaway_placebo", subject: "otak_endorfin", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
+  { id: 17, a: 1250, b: 1382, light: "night", scene: "cutaway_placebo", subject: "reseptor_opioid", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
+  { id: 18, a: 1382, b: 1554, light: "night", scene: "cutaway_placebo", subject: "reseptor_opioid", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "cut" },
+  { id: 19, a: 1554, b: 1801, light: "day", scene: "teras_pak_rt", subject: "pak_rt", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
+  { id: 20, a: 1801, b: TOTAL, light: "day", scene: "warung_jamu_bu_siti", subject: "warung_jamu_bu_siti", sunAz: SUN_AZ, sunEl: SUN_EL, transition: "dissolve", dissolveFrames: 12 },
 ];
 
 export const KICKS: Kick[] = [
-  { t: 21.57, amp: 0.05, dur: 7 }, // Crash zoom: "Jamu Bu Siti memang sakti!"
-  { t: 30.98, amp: 0.04, dur: 6 }, // Dutch: "jamu buat motor mogok ada tidak?"
-  { t: 61.63, amp: 0.045, dur: 7 }, // Callback crane: "ah, langsung enakan."
+  { t: 21.47, amp: 0.05, dur: 7 }, // Crash zoom: "Jamu Bu Siti memang sakti!" (sakti! @ 21.466s)
+  { t: 29.91, amp: 0.04, dur: 6 }, // Dutch: "jamu buat motor mogok ada tidak?" (mogok @ 29.907s)
+  { t: 63.64, amp: 0.045, dur: 7 }, // Callback crane: "ah, langsung enakan." (enakan. @ 63.643s)
 ];
 
 /** Pak RT's true walking position during shot 7 (L023: the follow-track
@@ -129,24 +126,24 @@ export function rtWalkPos(f: number): [number, number, number] {
 export const DOF_STOPS: DofStop[] = [
   { f: 0, cInf: 11.0, focus: () => [4.0, 1.5, -4.0] },
   { f: 66, cInf: 14.5, focus: () => [BU_SITI_BASE[0], 1.45, BU_SITI_BASE[2]] },
-  { f: 131, cInf: 10.5, focus: () => [-2.3, 1.2, -11.3] },
-  { f: 233, cInf: 15.5, focus: () => [PAK_RT_TERAS_BASE[0], 1.45, PAK_RT_TERAS_BASE[2]] },
-  { f: 296, cInf: 15.0, focus: () => [JAMU_GLASS_POS[0], JAMU_GLASS_POS[1], JAMU_GLASS_POS[2]] },
-  { f: 359, cInf: 15.0, focus: () => [BU_SITI_TERAS_BASE[0], 1.45, BU_SITI_TERAS_BASE[2]] },
-  { f: 416, cInf: 14.0, focus: (f) => { const p = rtWalkPos(f); return [p[0], 1.35, p[2]]; } },
-  { f: 580, cInf: 14.5, focus: () => [PAK_RT_GANG_BASE[0], 1.45, PAK_RT_GANG_BASE[2]] },
-  { f: 613, cInf: 14.0, focus: () => [PAK_RT_GANG_BASE[0], 1.45, PAK_RT_GANG_BASE[2]] },
-  { f: 710, cInf: 10.5, focus: () => [0, 1.2, -17.5] },
-  { f: 789, cInf: 12.5, focus: () => [0.65, 1.35, -15.75] },
-  { f: 895, cInf: 14.0, focus: () => [PAK_UDIN_BASE[0], 1.45, PAK_UDIN_BASE[2]] },
-  { f: 1015, cInf: 14.5, focus: () => [BU_SITI_WARUNG_BASE[0], 1.45, BU_SITI_WARUNG_BASE[2]] },
-  { f: 1104, cInf: 15.5, focus: () => [SUGAR_POUR_POS[0], SUGAR_POUR_POS[1], SUGAR_POUR_POS[2]] },
-  { f: 1160, cInf: 12.5, focus: () => [0, 1.35, -17.4] },
-  { f: 1238, cInf: 10.5, focus: () => [CUTAWAY_CORE[0], 1.35, CUTAWAY_CORE[2]] },
-  { f: 1286, cInf: 12.0, focus: () => [CUTAWAY_CORE[0], 1.5, CUTAWAY_CORE[2]] },
-  { f: 1397, cInf: 10.0, focus: () => [CUTAWAY_CORE[0], 1.1, CUTAWAY_CORE[2]] },
-  { f: 1524, cInf: 14.5, focus: () => [PAK_RT_TERAS_BASE[0], 1.05, PAK_RT_TERAS_BASE[2]] },
-  { f: 1750, cInf: 10.5, focus: () => [2.6, 1.1, -3.8] },
+  { f: 123, cInf: 10.5, focus: () => [-2.3, 1.2, -11.3] },
+  { f: 239, cInf: 15.5, focus: () => [PAK_RT_TERAS_BASE[0], 1.45, PAK_RT_TERAS_BASE[2]] },
+  { f: 305, cInf: 15.0, focus: () => [JAMU_GLASS_POS[0], JAMU_GLASS_POS[1], JAMU_GLASS_POS[2]] },
+  { f: 382, cInf: 15.0, focus: () => [BU_SITI_TERAS_BASE[0], 1.45, BU_SITI_TERAS_BASE[2]] },
+  { f: 442, cInf: 14.0, focus: (f) => { const p = rtWalkPos(f); return [p[0], 1.35, p[2]]; } },
+  { f: 591, cInf: 14.5, focus: () => [PAK_RT_GANG_BASE[0], 1.45, PAK_RT_GANG_BASE[2]] },
+  { f: 621, cInf: 14.0, focus: () => [PAK_RT_GANG_BASE[0], 1.45, PAK_RT_GANG_BASE[2]] },
+  { f: 704, cInf: 10.5, focus: () => [0, 1.2, -17.5] },
+  { f: 773, cInf: 12.5, focus: () => [0.65, 1.35, -15.75] },
+  { f: 869, cInf: 14.0, focus: () => [PAK_UDIN_BASE[0], 1.45, PAK_UDIN_BASE[2]] },
+  { f: 961, cInf: 14.5, focus: () => [BU_SITI_WARUNG_BASE[0], 1.45, BU_SITI_WARUNG_BASE[2]] },
+  { f: 1062, cInf: 15.5, focus: () => [SUGAR_POUR_POS[0], SUGAR_POUR_POS[1], SUGAR_POUR_POS[2]] },
+  { f: 1110, cInf: 12.5, focus: () => [0, 1.35, -17.4] },
+  { f: 1201, cInf: 10.5, focus: () => [CUTAWAY_CORE[0], 1.35, CUTAWAY_CORE[2]] },
+  { f: 1250, cInf: 12.0, focus: () => [CUTAWAY_CORE[0], 1.5, CUTAWAY_CORE[2]] },
+  { f: 1382, cInf: 10.0, focus: () => [CUTAWAY_CORE[0], 1.1, CUTAWAY_CORE[2]] },
+  { f: 1554, cInf: 14.5, focus: () => [PAK_RT_TERAS_BASE[0], 1.05, PAK_RT_TERAS_BASE[2]] },
+  { f: 1801, cInf: 10.5, focus: () => [2.6, 1.1, -3.8] },
 ];
 
 export function cameraFor(shotId: number, f: number): Cam {

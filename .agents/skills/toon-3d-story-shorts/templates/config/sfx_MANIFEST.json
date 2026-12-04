@@ -81,6 +81,14 @@
       "creator": "Sharelk",
       "source_url": "https://commons.wikimedia.org/wiki/File:Airplane_Chime_Sound_Effect.ogg",
       "added_at": "2026-12-03"
+    },
+    "jamu_pour_tea": {
+      "file": "public/sfx/kitchen/jamu_pour_tea.ogg",
+      "category": "kitchen",
+      "license": "Public-Domain",
+      "creator": "chocoholic",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Pouring_iced_tea.ogg",
+      "added_at": "2026-12-04"
     }
   }
 }

@@ -5,15 +5,12 @@ import { synthesizeMoodRecipe } from "../../core/sceneBlueprint";
 import { STORY_BEATS } from "./breakdown";
 import { DOF_STOPS, SHOTS, SHOT_BEATS, TOTAL_FRAMES, WORDS } from "./story";
 import { createJamuWorld, waitJamuAssets } from "./world";
+import mixAudio from "./audio/mix.wav";
 
-// NOTE: `audio/mix.wav` has landed (voice agent, commit 792552d, 64.06 s)
-// but `audioSrc` is still omitted: the composition is 1872f (62.40 s,
-// locked to the old ESTIMATED words.json) while the real voice runs to
-// 63.996 s — wiring audio now would truncate the mix. The retime pass
-// extends TOTAL_FRAMES to the real voice and re-locks the shot boundaries,
-// then wires `audioSrc`. `WORDS` below is the REAL ElevenLabs timing
-// (voice/words.json restored from 792552d); only story.ts's frame table is
-// still estimate-locked.
+// NOTE: `audio/mix.wav` is wired (64.06 s, −14.23 LUFS) — TOTAL_FRAMES is
+// 1922f = 64.07 s (retimed to the REAL words.json), so the mix fits with
+// no truncation. `WORDS` is the REAL ElevenLabs timing (183 words, last
+// word ends 63.996 s).
 
 export const JAMU_AIR_GULA_FRAMES = TOTAL_FRAMES;
 
@@ -52,6 +49,7 @@ export const JamuAirGula: React.FC = () => (
     resolveShotProfile={resolveJamuShotProfile}
     subtitleStyle="editorial"
     words={WORDS}
+    audioSrc={mixAudio}
     watermark="@cerita.kampung"
     subtitleBottomPx={420}
     transitionRule="rule-b"

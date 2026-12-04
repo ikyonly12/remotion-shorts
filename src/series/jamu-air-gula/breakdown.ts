@@ -1,11 +1,10 @@
 // Jamu Air Gula Pak RT — StoryBreakdown (v3.3).
 // World + shot plan only. NO final frame timing here: `audioCueFrame` /
 // `visualCueFrame` are deliberately omitted — they live in `story.ts`,
-// whose shot table is locked to the ESTIMATED `voice/words.json` (183 words,
-// ~62.0 s, TOTAL 1872f). The voice agent replaces words.json with real
-// ElevenLabs timings and the retime pass re-locks story.ts; shot cameras
-// below are static grammar framings (the positions `story.ts`' `evalCam()`
-// will animate from); do NOT treat them as locked frame ranges.
+// whose shot table is locked to the REAL `voice/words.json` (183 words,
+// 64.06 s, TOTAL 1922f; retimed from the earlier 62.0 s estimate). Shot
+// cameras below are static grammar framings (the positions `story.ts`'
+// `evalCam()` will animate from); do NOT treat them as locked frame ranges.
 import { LocationBible, StoryBeat, StoryBreakdown } from "../../core/sceneBlueprint";
 import { V3 } from "../../core/camera";
 
