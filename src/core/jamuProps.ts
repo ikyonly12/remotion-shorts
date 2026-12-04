@@ -1,0 +1,231 @@
+// Jamu props (v3.3) — sculpted 3D hero props for the jamu-air-gula episode.
+// All grounded/world props (bottles, glass, sugar pour) live here as real 3D;
+// anything a character HOLDS is 2D-welded in `toon.ts` via HeldProp (L019)
+// and never built here. The macro subjects (shots 5 + 14) are standalone
+// 3D rigs with their own world positions (L041) — never a point on an
+// actor's body.
+import * as THREE from "three";
+import { NOINK } from "./ink";
+import { ctex } from "./paint";
+import { makePBRMat } from "./pbr";
+import { boxGeo, V } from "./props";
+
+/** Small helper: a cylinder stretched between two points. */
+function tubeBetween(a: V3, b: V3, r: number, mat: THREE.Material): THREE.Mesh {
+  const va = new THREE.Vector3(...a);
+  const vb = new THREE.Vector3(...b);
+  const dir = vb.clone().sub(va);
+  const len = dir.length();
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 8), mat);
+  mesh.position.copy(va).addScaledVector(dir, 0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  mesh.castShadow = true;
+  return mesh;
+}
+
+type V3 = [number, number, number];
+
+/** Label texture for a jamu bottle ("JAMU KUNYIT" on cream paper). */
+function jamuLabelTex(key: string, line1: string, line2: string): THREE.CanvasTexture {
+  return ctex(`jm_lb_${key}`, 256, 160, (g) => {
+    g.fillStyle = "#f2e7c8";
+    g.fillRect(0, 0, 256, 160);
+    g.fillStyle = "#8a3d16";
+    g.fillRect(0, 0, 256, 26);
+    g.fillRect(0, 134, 256, 26);
+    g.fillStyle = "#2b2118";
+    g.font = "bold 44px sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(line1, 128, 66);
+    g.font = "bold 30px sans-serif";
+    g.fillStyle = "#7a4a1e";
+    g.fillText(line2, 128, 108);
+  });
+}
+
+/**
+ * One sculpted jamu bottle (LatheGeometry — never a raw box slab, L003):
+ * amber glass + yellow jamu liquid + paper label + (optional) cap.
+ * Origin at the bottle base; total height ~0.33 m.
+ */
+export function createJamuBottleRig(opts: {
+  key: string;
+  label1?: string;
+  label2?: string;
+  capped?: boolean;
+}): { group: THREE.Group } {
+  const { key, label1 = "JAMU", label2 = "KUNYIT ASLI", capped = true } = opts;
+  const group = new THREE.Group();
+
+  const glassMat = new THREE.MeshStandardMaterial({
+    color: "#9a6a24",
+    roughness: 0.16,
+    metalness: 0.05,
+    transparent: true,
+    opacity: 0.88,
+  });
+  const liquidMat = new THREE.MeshStandardMaterial({ color: "#e8a81c", roughness: 0.35 });
+  const capMat = makePBRMat({ key: `jm_cp_${key}`, color: "#7a2e2e", roughness: 0.5 });
+
+  const profile: Array<[number, number]> = [
+    [0.001, 0], [0.05, 0], [0.058, 0.01], [0.06, 0.05], [0.06, 0.18],
+    [0.05, 0.22], [0.028, 0.26], [0.022, 0.27], [0.022, 0.3], [0.026, 0.305], [0.026, 0.315],
+  ];
+  const pts = profile.map(([x, y]) => new THREE.Vector2(x, y));
+  const body = new THREE.Mesh(new THREE.LatheGeometry(pts, 20), glassMat);
+  body.castShadow = true;
+  group.add(body);
+
+  const liquidPts = profile
+    .filter(([, y]) => y <= 0.23)
+    .map(([x, y]) => new THREE.Vector2(Math.max(0.001, x - 0.006), y));
+  liquidPts.push(new THREE.Vector2(0.001, 0.23));
+  const liquid = new THREE.Mesh(new THREE.LatheGeometry(liquidPts, 16), liquidMat);
+  group.add(liquid);
+
+  if (capped) {
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.035, 12), capMat);
+    cap.position.set(0, 0.325, 0);
+    cap.castShadow = true;
+    group.add(cap);
+  }
+
+  // FrontSide paper label — reads correctly from the front, never mirrored.
+  const label = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.1, 0.0625),
+    new THREE.MeshBasicMaterial({ map: jamuLabelTex(key, label1, label2), side: THREE.FrontSide, transparent: false }),
+  );
+  label.position.set(0, 0.12, 0.0615);
+  label.layers.set(NOINK);
+  group.add(label);
+
+  return { group };
+}
+
+/**
+ * Etalase: a wooden tray with a row of jamu bottles, labels facing +z.
+ * Origin at the tray bottom centre; caller places it on a counter/shelf.
+ */
+export function createJamuEtalase(opts: { key: string; count?: number }): { group: THREE.Group } {
+  const { key, count = 4 } = opts;
+  const group = new THREE.Group();
+  const woodMat = makePBRMat({ key: `jm_et_${key}`, color: "#7a5838", roughness: 0.82 });
+  const tray = new THREE.Mesh(boxGeo(V(-0.31, 0, -0.08), V(0.31, 0.03, 0.08), 0, true), woodMat);
+  tray.castShadow = tray.receiveShadow = true;
+  group.add(tray);
+  const labels: Array<[string, string]> = [
+    ["JAMU", "KUNYIT ASLI"],
+    ["JAMU", "BERAS KENCUR"],
+    ["JAMU", "KUNYIT ASAM"],
+    ["JAMU", "TEMULAWAK"],
+  ];
+  for (let i = 0; i < count; i++) {
+    const b = createJamuBottleRig({ key: `${key}_b${i}`, label1: labels[i % labels.length][0], label2: labels[i % labels.length][1] });
+    b.group.position.set(-0.21 + i * 0.14, 0.03, 0);
+    group.add(b.group);
+  }
+  return { group };
+}
+
+/**
+ * Standalone 3D glass of jamu (L041 macro subject): glass + yellow liquid +
+ * turmeric sediment at the bottom + rising bubbles, on a wooden saucer.
+ * Origin at the saucer bottom; glass centre ≈ y 0.08.
+ */
+export function createJamuGlassRig(opts: { key: string }): { group: THREE.Group } {
+  const { key } = opts;
+  const group = new THREE.Group();
+  const woodMat = makePBRMat({ key: `jm_gs_${key}`, color: "#6b4a2f", roughness: 0.8 });
+  const saucer = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.06, 0.015, 20), woodMat);
+  saucer.position.set(0, 0.0075, 0);
+  saucer.castShadow = saucer.receiveShadow = true;
+  group.add(saucer);
+
+  const glassMat = new THREE.MeshStandardMaterial({
+    color: "#dfeaf2",
+    roughness: 0.08,
+    metalness: 0.05,
+    transparent: true,
+    opacity: 0.32,
+    depthWrite: false,
+  });
+  const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.11, 20, 1, true), glassMat);
+  glass.position.set(0, 0.07, 0);
+  glass.layers.set(NOINK);
+  group.add(glass);
+  const glassBottom = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.006, 20), glassMat);
+  glassBottom.position.set(0, 0.018, 0);
+  group.add(glassBottom);
+
+  // Yellow jamu liquid + darker turmeric sediment settled at the bottom.
+  const liquidMat = new THREE.MeshStandardMaterial({ color: "#e9b10f", roughness: 0.3 });
+  const liquid = new THREE.Mesh(new THREE.CylinderGeometry(0.041, 0.038, 0.085, 20), liquidMat);
+  liquid.position.set(0, 0.06, 0);
+  group.add(liquid);
+  const sedimentMat = new THREE.MeshStandardMaterial({ color: "#b97a08", roughness: 0.6 });
+  const sediment = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.008, 20), sedimentMat);
+  sediment.position.set(0, 0.022, 0);
+  group.add(sediment);
+
+  // A few tiny bubbles rising through the liquid (the "freshly poured" read).
+  const bubbleMat = new THREE.MeshBasicMaterial({ color: "#fff3c4", transparent: true, opacity: 0.9 });
+  for (const [bx, by, br] of [[-0.015, 0.05, 0.006], [0.012, 0.07, 0.008], [0.0, 0.09, 0.005]] as Array<[number, number, number]>) {
+    const bubble = new THREE.Mesh(new THREE.SphereGeometry(br, 8, 6), bubbleMat);
+    bubble.position.set(bx, by, 0);
+    group.add(bubble);
+  }
+  return { group };
+}
+
+/**
+ * Sugar-pour rig (shot 14 macro subject): an open jamu bottle, a canvas
+ * sugar sack propped leaning above it with a white sugar stream pouring
+ * into the mouth, spilled sugar + turmeric pieces beside it.
+ * Origin at the counter surface under the bottle.
+ */
+export function createSugarPourRig(opts: { key: string }): { group: THREE.Group } {
+  const { key } = opts;
+  const group = new THREE.Group();
+
+  const bottle = createJamuBottleRig({ key: `${key}_bt`, capped: false });
+  group.add(bottle.group);
+
+  const sackMat = makePBRMat({ key: `jm_sk_${key}`, color: "#e8ddc0", roughness: 0.95 });
+  const tieMat = makePBRMat({ key: `jm_sk2_${key}`, color: "#a8875a", roughness: 0.9 });
+  // Canvas sack leaning on a small wooden wedge above-left of the mouth.
+  const wedge = new THREE.Mesh(boxGeo(V(-0.24, 0, -0.05), V(-0.1, 0.16, 0.05), 0, true), tieMat);
+  wedge.castShadow = true;
+  group.add(wedge);
+  const sack = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), sackMat);
+  sack.scale.set(1, 1.25, 0.75);
+  sack.position.set(-0.17, 0.44, -0.02);
+  sack.rotation.z = 0.85;
+  sack.castShadow = true;
+  group.add(sack);
+  const tie = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.07, 8), tieMat);
+  tie.position.set(-0.1, 0.52, -0.02);
+  tie.rotation.z = -0.7;
+  group.add(tie);
+
+  // White sugar stream from the sack mouth down into the bottle mouth.
+  const sugarMat = new THREE.MeshStandardMaterial({ color: "#f6f2e8", roughness: 0.9 });
+  group.add(tubeBetween([-0.105, 0.4, -0.01], [0, 0.315, 0], 0.011, sugarMat));
+  const heap = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.02, 12), sugarMat);
+  heap.position.set(0, 0.325, 0);
+  group.add(heap);
+
+  // Spilled sugar beside the bottle + turmeric root pieces ("kunyit di samping").
+  const spill = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.004, 14), sugarMat);
+  spill.position.set(0.1, 0.002, 0.07);
+  group.add(spill);
+  const kunyitMat = makePBRMat({ key: `jm_kn_${key}`, color: "#c97a1a", roughness: 0.75 });
+  for (const [kx, kz, rot] of [[0.16, -0.05, 0.4], [0.19, -0.01, 1.2]] as Array<[number, number, number]>) {
+    const root = new THREE.Mesh(new THREE.CapsuleGeometry(0.016, 0.05, 4, 8), kunyitMat);
+    root.position.set(kx, 0.018, kz);
+    root.rotation.set(Math.PI / 2 - 0.15, 0, rot);
+    root.castShadow = true;
+    group.add(root);
+  }
+  return { group };
+}

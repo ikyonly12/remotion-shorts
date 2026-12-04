@@ -11,6 +11,7 @@ import { WrappedAkunPatunganRt05, WRAPPED_RT05_FRAMES } from "./series/wrapped-a
 import { WrappedAudioTwinGang, WRAPPED_TWIN_FRAMES } from "./series/wrapped-audio-twin-gang/WrappedAudioTwinGang";
 import { DangdutTigaKampung, DANGDUT_TIGA_KAMPUNG_FRAMES } from "./series/dangdut-tiga-kampung/DangdutTigaKampung";
 import { GosipTigaKali, GOSIP_TIGA_KAMPUNG_FRAMES } from "./series/gosip-tiga-kampung/GosipTigaKali";
+import { JamuAirGula, JAMU_AIR_GULA_FRAMES } from "./series/jamu-air-gula/JamuAirGula";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 
 export const RemotionRoot: React.FC = () => {
@@ -108,6 +109,14 @@ export const RemotionRoot: React.FC = () => {
 				id="GosipTigaKali"
 				component={GosipTigaKali}
 				durationInFrames={GOSIP_TIGA_KAMPUNG_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="JamuAirGula"
+				component={JamuAirGula}
+				durationInFrames={JAMU_AIR_GULA_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}
