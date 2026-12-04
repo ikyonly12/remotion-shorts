@@ -58,6 +58,9 @@ function episodeEntry(slug, closeRec) {
     episode: slug,
     archetype: closeRec?.village_archetype ?? "unknown",
     time_of_day: closeRec?.time_mood ?? "unknown",
+    // Canonical fingerprint field (mirrors time_of_day; the novelty gate
+    // reads `mood`, check_and_render.py reads `time_of_day`).
+    mood: closeRec?.time_mood ?? "unknown",
     sign_styles: [],
     uses_crowd: Boolean(closeRec?.metrics?.uses_crowd),
     street_seed: null,
@@ -81,6 +84,7 @@ function episodeEntry(slug, closeRec) {
         const fp = parseEpisodeFingerprint(breakdown, worldTxt);
         entry.archetype = fp.archetype ?? entry.archetype;
         entry.time_of_day = fp.mood ?? entry.time_of_day;
+        entry.mood = fp.mood ?? entry.mood;
         entry.sign_styles = fp.sign_styles ?? [];
         entry.street_seed = fp.street_seed;
         entry.street_layout = fp.street_layout;
@@ -138,6 +142,7 @@ const rows = ordered.map((slug) => {
   if (old) {
     if ((!row.archetype || row.archetype === "unknown") && old.archetype) row.archetype = old.archetype;
     if ((!row.time_of_day || row.time_of_day === "unknown") && old.time_of_day) row.time_of_day = old.time_of_day;
+    if ((!row.mood || row.mood === "unknown") && (old.mood ?? old.time_of_day)) row.mood = old.mood ?? old.time_of_day;
     if (!row.sign_styles?.length && old.sign_styles?.length) row.sign_styles = old.sign_styles;
   }
   return row;

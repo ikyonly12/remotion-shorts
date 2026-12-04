@@ -139,7 +139,8 @@ export function parseEpisodeFingerprint(breakdown, worldTxt) {
 }
 
 export function computeSetHash(fp) {
-  const { set_hash: _ignored, ...rest } = fp;
+  const rest = { ...fp };
+  delete rest.set_hash; // the hash must not hash itself
   return sha(canon(rest)).slice(0, 16);
 }
 
@@ -181,7 +182,13 @@ export function checkNovelty({ slug, breakdown, worldTxt, ledger }) {
   const violations = [];
   const warnings = [];
   const fp = parseEpisodeFingerprint(breakdown, worldTxt);
-  const entries = (ledger?.used_village_archetypes ?? []).filter((e) => e.episode !== slug);
+  // Ledger rows predate the fingerprint schema: they store the mood as
+  // `time_of_day`, while fingerprints use `mood`. Normalise once here so
+  // the +0.10 mood component of setSimilarity actually fires (before
+  // this fix it silently never did — `e.mood` was always undefined).
+  const entries = (ledger?.used_village_archetypes ?? [])
+    .filter((e) => e.episode !== slug)
+    .map((e) => ({ ...e, mood: e.mood ?? e.time_of_day ?? null }));
   if (!ledger) {
     warnings.push("[NOVELTY_NO_LEDGER] No ledger found — history checks skipped (the gate is blind without a baseline).");
     return { violations, warnings, fingerprint: fp };

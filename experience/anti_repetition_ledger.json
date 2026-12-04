@@ -5,6 +5,7 @@
       "episode": "kampung-pamer-genteng",
       "archetype": "unknown",
       "time_of_day": "unknown",
+      "mood": "unknown",
       "sign_styles": [],
       "uses_crowd": false,
       "street_seed": null,
@@ -21,6 +22,7 @@
       "episode": "pov-dompet-gajian",
       "archetype": "unknown",
       "time_of_day": "unknown",
+      "mood": "unknown",
       "sign_styles": [],
       "uses_crowd": false,
       "street_seed": null,
@@ -37,6 +39,7 @@
       "episode": "kampung-bentar-doang",
       "archetype": "kampung_default_box",
       "time_of_day": "night_rain",
+      "mood": "night_rain",
       "sign_styles": [],
       "uses_crowd": false,
       "street_seed": null,
@@ -53,6 +56,7 @@
       "episode": "kampung-nyiram-aspal-subuh",
       "archetype": "kampung_tikungan_malam_box",
       "time_of_day": "night_clear",
+      "mood": "night_clear",
       "sign_styles": [],
       "uses_crowd": false,
       "street_seed": null,
@@ -112,6 +116,7 @@
       "episode": "warung-toa-ayam-subuh",
       "archetype": "kampung_jawa_tradisional",
       "time_of_day": "morning_mist",
+      "mood": "morning_mist",
       "sign_styles": [],
       "uses_crowd": false,
       "street_seed": 303,
@@ -239,6 +244,7 @@
       "episode": "kentongan-salah-kode-ronda",
       "archetype": "desa_lereng_gunung",
       "time_of_day": "dusk_twilight",
+      "mood": "dusk_twilight",
       "sign_styles": [
         "papan_kapur",
         "papan_kayu_cat",
@@ -337,6 +343,7 @@
       "episode": "wrapped-akun-patungan-rt05",
       "archetype": "perumahan_lama_80an",
       "time_of_day": "golden_afternoon",
+      "mood": "golden_afternoon",
       "sign_styles": [
         "papan_kayu_cat",
         "plat_nomor_rumah",
@@ -424,6 +431,7 @@
       "episode": "dangdut-tiga-kampung",
       "archetype": "gang_padat_kota",
       "time_of_day": "dusk_twilight",
+      "mood": "dusk_twilight",
       "sign_styles": [
         "neon_box",
         "papan_kayu_cat",
@@ -520,6 +528,7 @@
       "episode": "wrapped-audio-twin-gang",
       "archetype": "gang_padat_kota",
       "time_of_day": "overcast_breeze",
+      "mood": "overcast_breeze",
       "sign_styles": [
         "neon_box",
         "papan_kayu_cat",
@@ -638,6 +647,7 @@
       "episode": "gosip-tiga-kampung",
       "archetype": "gang_padat_kota",
       "time_of_day": "golden_afternoon",
+      "mood": "golden_afternoon",
       "sign_styles": [
         "neon_box",
         "papan_kayu_cat",
@@ -757,6 +767,7 @@
       "episode": "jamu-air-gula",
       "archetype": "kampung_pesisir_panggung",
       "time_of_day": "morning_mist",
+      "mood": "morning_mist",
       "sign_styles": [
         "neon_box",
         "papan_kayu_cat",

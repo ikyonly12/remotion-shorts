@@ -519,6 +519,7 @@ def cmd_learn(
         "episode": slug,
         "archetype": archetype,
         "time_of_day": time_mood,
+        "mood": time_mood,  # Stage 3 (S5c): canonical fingerprint field (the novelty gate reads `mood`; `time_of_day` is kept for check_and_render.py compat)
         "sign_styles": metrics.get("sign_styles_found", []),
         "uses_crowd": bool(metrics.get("uses_crowd", False)),
         "street_seed": fp.get("street_seed"),
