@@ -2,6 +2,10 @@
 
 This workspace (`remotion-shorts`) uses the **Toon 3D Story Shorts v3.3** self-evolving pipeline (`toon-3d-story-shorts` skill), rendered via **Remotion + Three.js (`@remotion/three`) + React Three Fiber + Postprocessing** and mastered via Python audio stems (`-14.2 LUFS`, 48 kHz, commercial-safe CC0 SFX + Voice DSP).
 
+## Multi-LLM Git Commit Communication (`LLM_COMMS.md`)
+- **Mandatory Pull-Analyze-Log Loop**: Multiple LLMs and operators may commit concurrently to `origin/main`. Before editing any file or starting a new episode, run `git fetch origin`, inspect unseen remote commits (`git log --oneline HEAD..origin/main`), analyze changes (especially `src/core/`, `scripts/`, `experience/`, and `src/Root.tsx`), fast-forward/merge cleanly (never `--force`), and read `LLM_COMMS.md` (if present at workspace root) for active locks and peer handoffs.
+- **Per-Commit Check-In**: Before committing/pushing (`git push origin main`), update `LLM_COMMS.md` (if present in the workspace) with your LLM/agent name, commit range/summary, files touched, locks claimed/released, breaking API/QA notes, and verification results. Keep `LLM_COMMS.md` at repo root only — NEVER copy private episode slugs or lock chatter into `.agents/skills/`.
+
 ## Strict Pipeline Isolation & Cloud-Only Rendering
 - **Zero Local Rendering (MANDATORY)**: NEVER run `renderStill`, `renderMedia`, `remotion render`, `remotion studio`, or `scripts/render-still.mjs` locally on this machine. Local checks are strictly limited to lightweight static/headless verification (`npx tsc --noEmit`, `npx eslint`, `node scripts/qa_contract.mjs`, `node scripts/qa_scene_physics.mjs`, `node scripts/qa_breakdown.mjs`, `node scripts/qa_occlusion.mjs <story.ts>`, `python scripts/fetch_cc0_sfx.py`, Python TTS/audio stem generation).
 - **Cloud Rendering & Cloud Still QA**: All WebGL/Three.js rendering (both keyframe stills via `.github/workflows/render-stills.yml` and full `1080×1920` video via `.github/workflows/render-sharded.yml` with `20` shards × `2` tabs = `40` parallel Chromium workers) MUST execute on GitHub Actions.
