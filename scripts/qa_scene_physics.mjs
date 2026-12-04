@@ -116,7 +116,7 @@ function boxOverlapRatio(a, b) {
  *  - `[FLOATING_PROP_3D]`: unmounted grounded colliders floating > 0.05m above ground
  */
 export function auditThreeScenePhysics(rootGroup, opts = {}) {
-  const { roadCorridor = null, floorY = 0, maxOverlap = 0.12 } = opts;
+  const { roadCorridor = null, floorY = 0, maxOverlap = 0.12, floorAt = null } = opts;
   rootGroup.updateMatrixWorld(true);
   const violations = [];
   const colliders = [];
@@ -169,12 +169,19 @@ export function auditThreeScenePhysics(rootGroup, opts = {}) {
   }
 
   // 3. Grounding / Zero-Floating check
+  // Stage 5 (S9a): a flat `floorY` is wrong on stepped ground — a lereng
+  // house stands ON its terrace (0.55/1.10/1.65 m), not floating above
+  // y=0. Callers on stepped terrain pass `floorAt(x, z)` (resolved from
+  // the street's own surface zones); flat scenes keep the floorY default.
   for (const c of colliders) {
     if (c.obj.userData.mountedOn) continue;
     if (c.meta.role === "display_case") continue; // mounted on counter
-    if (c.box.min.y > floorY + 0.05) {
+    const cx = (c.box.min.x + c.box.max.x) / 2;
+    const cz = (c.box.min.z + c.box.max.z) / 2;
+    const floor = floorAt ? floorAt(cx, cz) : floorY;
+    if (c.box.min.y > floor + 0.05) {
       violations.push(
-        `[FLOATING_PROP_3D] Unmounted collider '${c.name}' floats at minY=${c.box.min.y.toFixed(2)}m (floorY=${floorY.toFixed(2)}m)`,
+        `[FLOATING_PROP_3D] Unmounted collider '${c.name}' floats at minY=${c.box.min.y.toFixed(2)}m (floorY=${floor.toFixed(2)}m)`,
       );
     }
   }
@@ -334,7 +341,17 @@ const ngCart = kentoMod.createNasiGorengCartRig({ key: "qa_ng", assets: dummyAss
 ngCart.group.position.set(-1.22, 0, -7.2);
 ngCart.group.rotation.y = Math.PI * 0.35;
 lerengScene.add(lerengSt.group, ronda.group, ngCart.group);
-const lerengAudit = auditThreeScenePhysics(lerengScene, { roadCorridor: lerengSt.zoning.roadCorridor });
+// Stage 5 (S9a): the lereng street is stepped — houses stand on terrace
+// levels, so the floor under each collider is resolved from the street's
+// own surface zones (terrace topY), not the flat y=0 default.
+const lerengSurf = loadTsModule("src/core/propContract.ts");
+const lerengAudit = auditThreeScenePhysics(lerengScene, {
+  roadCorridor: lerengSt.zoning.roadCorridor,
+  floorAt: (x, z) => {
+    const surf = lerengSurf.resolveSurfaceAt(lerengSt.surfaces, x, z);
+    return surf ? surf.topY : 0;
+  },
+});
 assert.equal(lerengAudit.violations.length, 0, `Expected 0 real-3D violations on desa_lereng_gunung Pos Ronda scene, got:\n${lerengAudit.violations.join("\n")}`);
 
 const cutRoom = dressing.createPBRRoomShell({ key: "qa_cut", assets: dummyAssets, roomType: "empty_shell", clockTime: "18:15", zOffset: 78 });
@@ -416,18 +433,24 @@ const epSt = arch.createVillageStreet({
   reserveHeroLot: { side: "right", z: -4.0, width: 6.0 },
 });
 const epWater = epSt.surfaces.filter((z) => z.kind === "water");
-assert.equal(epWater.length, 1, `Expected exactly 1 water zone on the real-episode street, got ${epWater.length}`);
-assert.ok(epWater[0].xMax < 0, `Gutter must be on the LEFT (far from the right hero lot), got water x=[${epWater[0].xMin.toFixed(2)}..${epWater[0].xMax.toFixed(2)}]`);
+// Stage 5 (S9a): a pesisir street builds TWO water zones — the opted-in
+// gutter (narrow strip) AND the sea (the archetype's structure). The
+// gutter is the narrow one; the sea is the wide one west of the street.
+assert.equal(epWater.length, 2, `Expected exactly 2 water zones (gutter + sea) on the real-episode street, got ${epWater.length}`);
+const epGutter = epWater.reduce((a, b) => (a.xMax - a.xMin < b.xMax - b.xMin ? a : b));
+const epSea = epWater.find((z) => z !== epGutter);
+assert.ok(epGutter.xMax < 0, `Gutter must be on the LEFT (far from the right hero lot), got water x=[${epGutter.xMin.toFixed(2)}..${epGutter.xMax.toFixed(2)}]`);
+assert.ok(epSea.xMax <= -13, `Sea must be WEST of the street (xMax <= -13), got sea x=[${epSea.xMin.toFixed(2)}..${epSea.xMax.toFixed(2)}]`);
 const epContract = loadTsModule("src/core/propContract.ts");
 const epRegistry = loadTsModule("src/core/surfaceRegistry.ts");
 const epReg = epRegistry.registryFromZones(epSt.surfaces);
-const oldGutterX = -((epWater[0].xMin + epWater[0].xMax) / 2);
+const oldGutterX = -((epGutter.xMin + epGutter.xMax) / 2);
 const oldStrip = epContract.resolveSurfaceAt(epSt.surfaces, oldGutterX, -4);
 assert.ok(oldStrip && oldStrip.kind !== "water", `Old right-side gutter strip x=${oldGutterX.toFixed(2)} must now be dry, got ${oldStrip?.kind ?? "no surface"}`);
 const glbMod = loadTsModule("src/core/glbRegistry.ts");
 const dummyMesh = () => new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.9, 0.5), new THREE.MeshBasicMaterial());
 assert.throws(
-  () => glbMod.placeCC0Model(dummyMesh(), { pos: [(epWater[0].xMin + epWater[0].xMax) / 2, 0, -4], targetHeight: 0.9, surfaceRegistry: epReg, label: "qa_stool_in_gutter" }),
+  () => glbMod.placeCC0Model(dummyMesh(), { pos: [(epGutter.xMin + epGutter.xMax) / 2, 0, -4], targetHeight: 0.9, surfaceRegistry: epReg, label: "qa_stool_in_gutter" }),
   /WATER_CLIP/,
   "Placing a prop in the real-episode gutter water must throw [WATER_CLIP]",
 );

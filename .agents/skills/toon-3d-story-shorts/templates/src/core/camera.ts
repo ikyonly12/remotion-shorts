@@ -30,8 +30,17 @@ export type ShotSpec = {
    * before — old episodes render identically without this field.
    */
   transition?: ShotTransition;
-  /** Cross-dissolve length in frames for `transition: "dissolve"` (4–30 sane). */
+  /** Cross-dissolve length in frames for `transition: "dissolve"` (4–15 sane; >15 fails `[TRANSITION_GHOSTING]`, S10c). */
   dissolveFrames?: number;
+  /**
+   * Stage 5 (S10d) — explicit time-jump marker. Set `true` on the incoming
+   * shot when the story clock genuinely moves (e.g. "keesokan harinya",
+   * "menjelang magrib") AND the narration says so. Without it, the
+   * timeline lock (`validateTimeContinuity`) forbids the light stepping
+   * backwards (night → golden) — one story-time, one light mood, unless
+   * the script marks the jump.
+   */
+  timeJump?: boolean;
   /**
    * Main subject of the shot (free label, e.g. `"pak_rt"`). Used ONLY by
    * the Rule B QA gate (`scripts/qa_transitions.mjs`): a subject change
@@ -46,6 +55,35 @@ export type ShotTransition = "dissolve" | "cut";
 
 /** Default cross-dissolve length (frames @30fps = 0.4s), matching the 8–12f dissolves already used by shipped episodes. */
 export const RULE_B_DEFAULT_DISSOLVE_FRAMES = 12;
+
+/**
+ * Stage 5 (S10c) — hard cap on cross-dissolve length: 15f = 0.5s @30fps.
+ * Root-cause trace of audit G5 ("dissolve hantu", ep08): the duration
+ * parameter was ALREADY 12f (0.4s) — `RULE_B_DEFAULT_DISSOLVE_FRAMES`,
+ * `dissolveFrames: 12` in ep08 story.ts, resolved to `xfade: 12` and a
+ * 12-frame window in `layersAt`. The audit's ">1 dtk" is NOT supported by
+ * the evidence once frame times are corrected: the two frames cited as
+ * "1 s apart" (f_002 / x_3s, f_008 / x_15s) are both INSIDE the same
+ * 12-frame window — proven by the subtitles ("Satu kampung langsung"
+ * only starts at frame 87, `words.json` s=2.8891; "dari pasar kota!"
+ * s=14.4098, inside the window into shot 6 at frame 450). The frame
+ * extraction timestamps in the audit were ~1 s off.
+ *
+ * The REAL defect is in `layersAt` below: it never faded the OUTGOING
+ * layer out (`alpha: 1` for the whole window) while the incoming ramped
+ * 0→1 on top — a fade-in over a static frame, not a cross-fade. At
+ * mid-dissolve the composite is 100% outgoing + ~55% incoming (1.55×
+ * brightness, double image), and when the two shots show the SAME person
+ * at very different scales (ep08 shot 1 wide → shot 2 close-up of Bu
+ * Siti) her face appears twice — the "wajah ganda transparan" reading.
+ * `layersAt` now fades the outgoing out (`1 - smooth(u)`) — a true
+ * cross-dissolve. The validator also hard-fails any dissolve longer than
+ * this cap (`[TRANSITION_GHOSTING]`): the old 4–30f "sane" range let a
+ * 30f (1.0 s) fade-in-over-static through with only a warning.
+ */
+export const RULE_B_DISSOLVE_MAX_FRAMES = 15;
+/** Minimum dissolve length (frames) — shorter than this reads as a pop, not a dissolve. */
+export const RULE_B_DISSOLVE_MIN_FRAMES = 4;
 
 export const FPS = 30;
 export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
@@ -134,7 +172,15 @@ export const evalKicks = (kicks: Kick[], f: number, fps = FPS): [number, number]
 export const shotAt = (shots: ShotSpec[], f: number): ShotSpec =>
   shots.find((s) => f >= s.a && f < s.b) ?? shots[shots.length - 1];
 
-/** Returns base shot layer + optional cross-dissolve incoming layer when shot.xfade is set (smoothstep alpha). */
+/**
+ * Returns base shot layer + optional cross-dissolve incoming layer when shot.xfade is set.
+ * Stage 5 (S10c, G5 root fix): a TRUE cross-dissolve — the outgoing layer
+ * fades OUT (`1 - smooth(u)`) as the incoming fades IN (`smooth(u)`), so
+ * mid-dissolve the composite is 1.0× brightness, not 1.55×. The old code
+ * kept the outgoing at `alpha: 1` for the whole window (fade-in over a
+ * static frame), which is what made ep08's wide→close-up of the same
+ * person read as a transparent double face ("hantu").
+ */
 export const layersAt = (shots: ShotSpec[], f: number): { id: number; alpha: number }[] => {
   for (let i = 1; i < shots.length; i++) {
     const s = shots[i];
@@ -142,7 +188,7 @@ export const layersAt = (shots: ShotSpec[], f: number): { id: number; alpha: num
     if (x > 0 && f >= s.a - x / 2 && f < s.a + x / 2) {
       const u = (f - (s.a - x / 2) + 1) / (x + 1);
       return [
-        { id: shots[i - 1].id, alpha: 1 },
+        { id: shots[i - 1].id, alpha: 1 - smooth(u) },
         { id: s.id, alpha: smooth(u) },
       ];
     }
@@ -220,17 +266,35 @@ export const resolveShotTransitions = (
  * Static Rule B audit of a shot list. A `[TRANSITION_JUMP_CUT]` violation is
  * a location/subject change whose incoming cut is a hard cut (no dissolve);
  * a declared `transition: "cut"` on such a boundary is the same violation,
- * stated explicitly. `dissolveFrames` outside 4–30f and a `transition` on
- * shot 1 (no incoming cut) are warnings only. A legacy `xfade > 0` counts
- * as a dissolve — only hard cuts are flagged.
+ * stated explicitly. Stage 5 (S10c): a dissolve longer than
+ * `RULE_B_DISSOLVE_MAX_FRAMES` (15f = 0.5s) is a `[TRANSITION_GHOSTING]`
+ * violation — the old 4–30f "sane" range let a 1.0 s dissolve through with
+ * only a warning, and a 30f fade-in-over-static is exactly the G5 ghost.
+ * A same-location dissolve longer than 8f is a warning only
+ * (`[TRANSITION_SAME_SCENE_GHOST]`): the two shots share most of their
+ * content, so a long blend doubles it — prefer ≤8f there. A `transition`
+ * on shot 1 (no incoming cut) is a warning only. A legacy `xfade > 0`
+ * counts as a dissolve — only hard cuts are flagged.
  */
 export const validateShotTransitions = (shots: ShotSpec[]): { violations: string[]; warnings: string[] } => {
   const violations: string[] = [];
   const warnings: string[] = [];
   shots.forEach((s, idx) => {
-    if (s.dissolveFrames !== undefined && (s.dissolveFrames < 4 || s.dissolveFrames > 30)) {
-      warnings.push(
-        `[TRANSITION_DISSOLVE_LENGTH] Shot ${s.id}: dissolveFrames=${s.dissolveFrames} outside the sane 4–30f range — use 12f (0.4s) unless the beat genuinely needs longer/shorter.`,
+    const eff = effectiveXfade(s);
+    if (s.dissolveFrames !== undefined && (s.dissolveFrames < RULE_B_DISSOLVE_MIN_FRAMES || s.dissolveFrames > RULE_B_DISSOLVE_MAX_FRAMES)) {
+      if (s.dissolveFrames > RULE_B_DISSOLVE_MAX_FRAMES) {
+        violations.push(
+          `[TRANSITION_GHOSTING] Shot ${s.id}: dissolveFrames=${s.dissolveFrames} exceeds the ${RULE_B_DISSOLVE_MAX_FRAMES}f (0.5s) cap — a dissolve this long shows both shots at once and reads as a ghost face (audit G5). Use ${RULE_B_DEFAULT_DISSOLVE_FRAMES}f (0.4s) unless the beat genuinely needs shorter.`,
+        );
+      } else {
+        warnings.push(
+          `[TRANSITION_DISSOLVE_LENGTH] Shot ${s.id}: dissolveFrames=${s.dissolveFrames} below the sane ${RULE_B_DISSOLVE_MIN_FRAMES}f minimum — this short reads as a pop, not a dissolve. Use ${RULE_B_DEFAULT_DISSOLVE_FRAMES}f (0.4s).`,
+        );
+      }
+    } else if (s.transition === undefined && (s.xfade ?? 0) > RULE_B_DISSOLVE_MAX_FRAMES) {
+      // Legacy undeclared xfade over the cap — same ghost, no declaration to blame.
+      violations.push(
+        `[TRANSITION_GHOSTING] Shot ${s.id}: legacy xfade=${s.xfade} exceeds the ${RULE_B_DISSOLVE_MAX_FRAMES}f (0.5s) cap — a dissolve this long shows both shots at once and reads as a ghost face (audit G5). Declare transition: "dissolve" with dissolveFrames ${RULE_B_DEFAULT_DISSOLVE_FRAMES}.`,
       );
     }
     if (idx === 0) {
@@ -240,16 +304,70 @@ export const validateShotTransitions = (shots: ShotSpec[]): { violations: string
       return;
     }
     const prev = shots[idx - 1];
+    // Same-location dissolve: the two shots share most of their content,
+    // so a long blend doubles it (ep08 shot 1 wide → shot 2 close-up of
+    // the same Bu Siti, G5). Warn above 8f; the hard cap above still applies.
+    if (
+      eff > 8 &&
+      prev.scene !== undefined &&
+      s.scene !== undefined &&
+      prev.scene === s.scene
+    ) {
+      warnings.push(
+        `[TRANSITION_SAME_SCENE_GHOST] Shot ${s.id}: same-location dissolve ('${s.scene}') of ${eff}f — the two shots overlap heavily, so a long blend doubles faces/props (audit G5). Prefer ≤8f for a same-location dissolve, or a hard cut when only the shot size/angle changes.`,
+      );
+    }
     if (!isLocationOrSubjectChange(prev, s)) return;
     const what =
       prev.scene !== undefined && s.scene !== undefined && prev.scene !== s.scene
         ? `location '${prev.scene}' -> '${s.scene}'`
         : `subject '${prev.subject}' -> '${s.subject}'`;
-    if (effectiveXfade(s) > 0) return;
+    if (eff > 0) return;
     violations.push(
       `[TRANSITION_JUMP_CUT] Shot ${s.id} changes ${what} but cuts in hard (transition: ${s.transition ?? "undeclared"}, xfade: ${s.xfade ?? 0}) — Rule B requires a cross-dissolve here (transition: "dissolve", ${RULE_B_DEFAULT_DISSOLVE_FRAMES}f). A hard cut is only allowed when the camera stays on the SAME subject and only the shot size and/or angle changes.`,
     );
   });
+  return { violations, warnings };
+};
+
+// ---------------- Stage 5 (S10d) — one story-time, one light mood ----------------
+// Audit G14 (ep08): warung siang terang → gang sore keemasan → cutaway
+// senja kusam → konfrontasi terang lagi, with no time marker in the
+// script. One timeline = one light mood; the light may only move FORWARD
+// in story time (day → golden → night) unless the incoming shot declares
+// `timeJump: true` (and the narration says the clock moved).
+//
+// Atemporal lights are exempt: `indoor` (no sun), `underwater` (a
+// different world), `moody` (a stylistic grade, not a time of day).
+// Cutaway/diagram scenes are exempt too — a diorama is not in story
+// time, its `light` is a style choice (`scene` containing "cutaway").
+
+/** Story-time order of the sun-driven lights; atemporal lights are absent. */
+export const TIME_ORDER: Partial<Record<LightKey, number>> = { day: 0, golden: 1, night: 2 };
+
+export const isCutawayScene = (scene?: string): boolean =>
+  scene !== undefined && scene.toLowerCase().includes("cutaway");
+
+export const validateTimeContinuity = (shots: ShotSpec[]): { violations: string[]; warnings: string[] } => {
+  const violations: string[] = [];
+  const warnings: string[] = [];
+  for (let i = 1; i < shots.length; i++) {
+    const prev = shots[i - 1];
+    const s = shots[i];
+    const prevT = TIME_ORDER[prev.light];
+    const curT = TIME_ORDER[s.light];
+    if (prevT === undefined || curT === undefined) continue; // atemporal light on either side
+    if (isCutawayScene(prev.scene) || isCutawayScene(s.scene)) continue; // dioramas are not in story time
+    if (curT < prevT && !s.timeJump) {
+      violations.push(
+        `[TIME_JUMP_UNMARKED] Shot ${s.id}: light steps BACKWARDS in story time ('${prev.light}' -> '${s.light}') with no time marker — one timeline, one light mood (audit G14). Either keep the '${prev.light}' mood, or declare timeJump: true on this shot AND say the clock moved in the narration (e.g. "keesokan harinya", "menjelang magrib").`,
+      );
+    } else if (curT > prevT + 1 && !s.timeJump) {
+      warnings.push(
+        `[TIME_SKIP_UNMARKED] Shot ${s.id}: light skips a whole time of day ('${prev.light}' -> '${s.light}') with no timeJump marker — the audience feels the jump even when it moves forward. Declare timeJump: true (and narrate it) when the story really skips ahead.`,
+      );
+    }
+  }
   return { violations, warnings };
 };
 

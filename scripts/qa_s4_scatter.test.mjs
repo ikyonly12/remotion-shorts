@@ -171,16 +171,19 @@ const street = arch.createVillageStreet({
   },
 });
 assert.ok(street.scatterReport.placed.length > 0, "Test street must place porch/garden plants");
-// The filter CORRECTLY drops the one porch plant the old builder put
-// inside the hero-lot keep-out (anthurium at (3.05, -6.58): the house
-// before the lot ends 1.62 m inside the lot's z-span, so its porch
-// plant crowds the lot front — exactly the audit's ep09 complaint of
-// plants drowning the warung terrace). The drop is the fix working, not
-// a failure: every placed plant must be legal, every drop reasoned.
+// Stage 5 (lot-margin titipan): the house before the hero lot used to
+// end 1.62 m INSIDE the lot's z-span (the old 2.6 m lot trigger fired
+// too late), so its porch plant crowded the lot front and the filter
+// CORRECTLY dropped it (that drop was the old expectation: exactly 1).
+// The trigger now clears the widest house (MAX_HOUSE_WIDTH_M = 7.4 m),
+// the house ends before the lot, and its porch plant is placed legally
+// — ZERO drops on this street. A drop here would mean the lot fix
+// regressed; the [ARCHETYPE_LOT_OVERLAP] gate check in
+// `qa_archetype.mjs` guards the same invariant headlessly.
 assert.equal(
   street.scatterReport.dropped.length,
-  1,
-  `Test street scatter must drop exactly the lot-crowding plant, dropped:\n${street.scatterReport.dropped.map((d) => `  - ${d.species} (${d.x.toFixed(2)}, ${d.z.toFixed(2)}) ${d.reason}`).join("\n")}`,
+  0,
+  `Test street scatter must drop nothing (the lot fix keeps every porch plant legal), dropped:\n${street.scatterReport.dropped.map((d) => `  - ${d.species} (${d.x.toFixed(2)}, ${d.z.toFixed(2)}) ${d.reason}`).join("\n")}`,
 );
 assert.ok(
   street.scatterReport.dropped.every((d) => /\[KEEPOUT\]|\[PLANT_SPECIES\]/.test(d.reason)),

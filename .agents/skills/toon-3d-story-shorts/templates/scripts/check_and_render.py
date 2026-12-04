@@ -326,10 +326,21 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     # as the previous episode, same dressing block, same hero outfits).
     if os.path.exists(breakdown_ts) and os.path.exists(world_ts):
         run(["node", "scripts/qa_set_novelty.mjs", slug, breakdown_ts, world_ts])
+    # S9/S10 (Stage 5): the archetype-structure gate (a pesisir street
+    # builds its sea, no heavy house on a stilt deck, no house overlapping
+    # a hero lot) and the scale gate (macro convention + one prop = one
+    # definition) run on the same pair. The transitions gate runs on the
+    # story table: the 15f dissolve cap + ghosting check (S10c) and the
+    # time lock (S10d) are hard failures for Rule-B episodes, legacy
+    # warnings otherwise.
+    if os.path.exists(breakdown_ts) and os.path.exists(world_ts):
+        run(["node", "scripts/qa_archetype.mjs", breakdown_ts, world_ts])
+        run(["node", "scripts/qa_scale.mjs", breakdown_ts, world_ts])
+    run(["node", "scripts/qa_transitions.mjs", os.path.join(ep_dir, "story.ts")])
     check_v3_anti_laziness_gates(slug, ep_dir, lines_json, legacy=legacy)
     run(["npx", "tsc", "--noEmit"])
     run(["npx", "eslint", "src/core", ep_dir, "src/Root.tsx"])
-    print("[PREFLIGHT PASS] TypeScript, ESLint, Prop Contract, StoryBreakdown, World Audit, Set Logic, World Collapse Guard, Anti-Laziness v3.3, Subtitle CSS, Camera Diversity, TTS, & -14 LUFS verified!", flush=True)
+    print("[PREFLIGHT PASS] TypeScript, ESLint, Prop Contract, StoryBreakdown, World Audit, Set Logic, World Collapse Guard, Archetype Structure, Scale, Transitions, Anti-Laziness v3.3, Subtitle CSS, Camera Diversity, TTS, & -14 LUFS verified!", flush=True)
     return dur, int(round(dur * 30))
 
 

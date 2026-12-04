@@ -57,6 +57,135 @@ export type BuildingKind =
   | "corner_kiosk";
 
 /**
+ * Stage 5 (S9a/S9b) — an archetype is a STRUCTURE, not a palette (audit
+ * M9). Before this stage an archetype only picked colours + house kinds
+ * (`ARCHETYPE_PALETTES`): ep09's `kampung_pesisir_panggung` changed the
+ * road texture and `openGardenChance` and nothing else — a "pesisir"
+ * with no sea, a plank deck under heavy brick houses, a floating
+ * village that reads as a mistake (audit J6). Every archetype now
+ * declares what it IS, geometrically:
+ *
+ * - `terrain`: `"flat"` (ordinary street) | `"stilt_deck"` (the whole
+ *   street is a raised plank deck over water — houses MUST be stilt
+ *   houses, a heavy brick house on a deck is a contradiction) |
+ *   `"slope"` (hillside: the uphill house row steps up in terraces) |
+ *   `"narrow"` (dense urban alley: carriageway clamped to ≤3.2 m,
+ *   two-storey shophouses).
+ * - `houseKinds`: the ONLY street-built house kinds this structure can
+ *   carry. A palette (built-in or bespoke `customPalette`, L089) whose
+ *   `kinds` list anything else is rejected — by the builder
+ *   (`[ARCHETYPE_STRUCTURE]`, thrown) and by the preflight gate
+ *   (`qa_archetype.mjs`, `[ARCHETYPE_HOUSE_MISMATCH]`). Episode-built
+ *   hero buildings (a warung on its own lot) are NOT street-built and
+ *   are judged by the set-logic gate instead.
+ * - `requiresWater`: `"sea"` (pesisir) | `"river"` | `null`. The builder
+ *   constructs the water itself (a pesisir street BUILDS its sea — it
+ *   cannot exist without one) and registers it as a `water` zone; the
+ *   gate separately fails a `coastal_bay` horizon with no sea anywhere
+ *   (`[ARCHETYPE_COASTAL_NO_SEA]`).
+ * - `features`: the structural set-pieces the builder constructs for
+ *   this terrain (recorded on `group.userData.archetypeStructure` and
+ *   asserted headlessly by the gate — if the code that builds them is
+ *   ever deleted, the gate fails instead of silently shipping a flat
+ *   street).
+ */
+export type ArchetypeTerrain = "flat" | "stilt_deck" | "slope" | "narrow";
+
+export interface ArchetypeStructure {
+  terrain: ArchetypeTerrain;
+  houseKinds: BuildingKind[];
+  requiresWater: "sea" | "river" | null;
+  features: string[];
+}
+
+/** Heavy ground-based house kinds — they need solid earth under them, never a stilt deck. */
+export const HEAVY_GROUND_KINDS: BuildingKind[] = [
+  "house_1f_classic",
+  "house_2f_kontrakan",
+  "house_2f_balkon",
+  "house_perumahan_kluster",
+  "house_limasan",
+  "warung_shophouse",
+  "corner_kiosk",
+];
+
+/** The only kind that may stand on a stilt deck: a house built on stilts. */
+export const STILT_KINDS: BuildingKind[] = ["house_stilt_wood"];
+
+/**
+ * Structural identity of every built-in archetype (S9a). A bespoke
+ * archetype id (L089) falls back to the flat structure — it must still
+ * declare its own structure explicitly if it wants sea / slope / narrow
+ * (see `defineBespokeStreetSetting` + the skill rule; the gate fails a
+ * bespoke coastal setting with no sea the same way).
+ */
+export const ARCHETYPE_STRUCTURES: Record<string, ArchetypeStructure> = {
+  gang_padat_kota: {
+    terrain: "narrow",
+    houseKinds: ["house_2f_balkon", "house_2f_kontrakan", "warung_shophouse", "house_1f_classic", "house_perumahan_kluster"],
+    requiresWater: null,
+    features: ["narrow_alley", "two_storey_ruko"],
+  },
+  kampung_jawa_tradisional: {
+    terrain: "flat",
+    houseKinds: ["house_limasan", "house_1f_classic", "warung_shophouse", "corner_kiosk"],
+    requiresWater: null,
+    features: [],
+  },
+  perumahan_lama_80an: {
+    terrain: "flat",
+    houseKinds: ["house_perumahan_kluster", "house_2f_balkon", "house_1f_classic", "corner_kiosk"],
+    requiresWater: null,
+    features: [],
+  },
+  kampung_pesisir_panggung: {
+    terrain: "stilt_deck",
+    houseKinds: ["house_stilt_wood"],
+    requiresWater: "sea",
+    features: ["sea", "stilt_houses", "pier", "boats"],
+  },
+  desa_lereng_gunung: {
+    terrain: "slope",
+    houseKinds: ["house_limasan", "house_stilt_wood", "house_1f_classic", "house_2f_balkon", "corner_kiosk"],
+    requiresWater: null,
+    features: ["stepped_terraces", "retaining_walls", "door_steps"],
+  },
+};
+
+export function resolveArchetypeStructure(archetype: string): ArchetypeStructure {
+  return (
+    ARCHETYPE_STRUCTURES[archetype] ?? {
+      terrain: "flat",
+      houseKinds: [...HEAVY_GROUND_KINDS, ...STILT_KINDS],
+      requiresWater: null,
+      features: [],
+    }
+  );
+}
+
+/**
+ * Validate a resolved street palette against its archetype's structure
+ * (S9b). Returns the offending kinds (empty = consistent). The builder
+ * throws on a non-empty result; the preflight gate reports it as
+ * `[ARCHETYPE_HOUSE_MISMATCH]` without building anything.
+ */
+export function archetypeHouseMismatches(archetype: string, kinds: BuildingKind[]): BuildingKind[] {
+  const allowed = new Set(resolveArchetypeStructure(archetype).houseKinds);
+  return kinds.filter((k) => !allowed.has(k));
+}
+
+/**
+ * Maximum street-built house width in metres, over all kinds
+ * (`createModularBuilding`): `house_perumahan_kluster` 6.0 + 1.4 = 7.4 m
+ * (two-floor 5.6 + 1.4 = 7.0, the rest ≤ 6.2, kiosk ≤ 4.0). The hero-lot
+ * reservation trigger MUST use at least this (see the lot loop below):
+ * the old hardcoded 2.6 m let a house starting just before the lot span
+ * 1.62 m INTO it (Stage 5 titipan — the audit's ep09 complaint). The
+ * same bound also covers a garden gap (max width 6.4 m < 7.4 m).
+ */
+export const MAX_HOUSE_WIDTH_M = 7.4;
+
+/**
  * Opt-in side dressing for house side walls (L035).
  * Houses are detailed ONLY on the front face by default (L033): the side
  * faces (x=±w/2) are bare plaster. `sideDetail` dresses a side ONLY when an
@@ -1031,7 +1160,13 @@ const ARCHETYPE_PALETTES: Record<string, StreetPaletteSpec> = {
     walls: ["#dfd0b4", "#b8d6dc", "#eadbc2", "#c8dccb"],
     accents: ["#2d6a80", "#8f523a", "#4e6d7a"],
     roofs: ["#7a8b96", "#965844", "#5c7584"],
-    kinds: ["house_stilt_wood", "house_stilt_wood", "warung_shophouse", "corner_kiosk"],
+    // Stage 5 (S9b): ONLY stilt houses — a pesisir street is a deck over
+    // water, and a heavy ground house (warung_shophouse / kiosk / brick)
+    // on it is the audit-J6 contradiction. The old list mixed in
+    // `warung_shophouse` + `corner_kiosk`, which is how ep09 got brick
+    // houses on a plank deck. The hero warung is episode-built on its
+    // own lot, not a street house — it is unaffected by this list.
+    kinds: ["house_stilt_wood", "house_stilt_wood", "house_stilt_wood"],
     roadPbr: "brown_planks_05",
     roadCol: "#a88f70",
     defaultWidthM: 3.7,
@@ -1124,10 +1259,138 @@ export interface StreetSurfacePlan {
   /** The resolved legs (Stage 3, S1a) — the builder lays meshes along these. */
   legs: StreetLeg[];
   layoutPlan: StreetLayoutPlan;
+  /** Stage 5 (S9a): sea + pier for a stilt-deck street (nulls otherwise). */
+  sea: StreetSeaPlan;
+  /** Stage 5 (S9a): hillside terraces for a slope street (null otherwise). */
+  slope: StreetSlopePlan | null;
 }
 
 /** Half-width (m) of the packed-earth ground plane the street lays under the house rows (S3a). */
 export const STREET_GROUND_HALF = 13;
+
+/** Sea surface Y for a pesisir street (S9a): above the horizon disc (-0.24), below the street ground (-0.02). */
+export const SEA_TOP_Y = -0.1;
+/** Pier deck Y (S9a): a raised plank walkway over the sea, walkable. */
+export const PIER_DECK_TOP_Y = 0.35;
+/** Hillside terrace rise per step (S9a): 3 steps × 0.55 m = 1.65 m total. */
+export const SLOPE_TERRACE_STEP_M = 0.55;
+export const SLOPE_TERRACE_LEVELS = 3;
+
+export interface StreetSeaPlan {
+  sea: SurfaceZone | null;
+  pier: SurfaceZone | null;
+  pierZ: number;
+}
+
+/**
+ * Pure sea + pier plan for a stilt-deck street (Stage 5, S9a). The sea is
+ * WEST of the street ground plane (x -60..-13); the pier runs from the
+ * road edge out over the sea at the street end FURTHEST from the hero
+ * lot, so it never crosses the lot. The builder meshes exactly these
+ * bounds; the gate replays them from the street call alone.
+ */
+export function computeStreetSea(
+  key: string,
+  archetype: string,
+  lengthM: number,
+  roadEdge: number,
+  reserveHeroLot?: { side: "left" | "right" | "t_junction"; z: number; width?: number },
+): StreetSeaPlan {
+  const structure = resolveArchetypeStructure(archetype);
+  if (structure.terrain !== "stilt_deck" || structure.requiresWater !== "sea") {
+    return { sea: null, pier: null, pierZ: 0 };
+  }
+  const lotZ = reserveHeroLot?.z ?? null;
+  const pierZ = lotZ !== null && lotZ > 0 ? -lengthM * 0.3 : lengthM * 0.3;
+  return {
+    sea: {
+      id: `${key}_sea`,
+      kind: "water",
+      xMin: -60,
+      xMax: -STREET_GROUND_HALF,
+      zMin: -lengthM / 2 - 10,
+      zMax: lengthM / 2 + 10,
+      topY: SEA_TOP_Y,
+    },
+    pier: {
+      id: `${key}_pier_deck`,
+      kind: "deck",
+      xMin: -20,
+      xMax: -roadEdge,
+      zMin: pierZ - 1.2,
+      zMax: pierZ + 1.2,
+      topY: PIER_DECK_TOP_Y,
+    },
+    pierZ,
+  };
+}
+
+export interface StreetSlopePlan {
+  zones: SurfaceZone[];
+  /**
+   * Ground level for a house front at along-leg coordinate z: 0.55 / 1.10 /
+   * 1.65 m rising toward the far (-z) end, 0 inside a carved-out hero lot
+   * (a hillside lot is a flat pad cut into the slope — the warung sits at
+   * road level there, never sunk under a terrace).
+   */
+  levelAt: (z: number) => number;
+}
+
+/**
+ * Pure hillside-terrace plan for a slope street (Stage 5, S9a). Three
+ * stepped stone terraces on the UPHILL (left, -x) side, one per third of
+ * the entry leg, rising toward the far end. The builder meshes exactly
+ * these boxes and raises the uphill houses onto them (with door steps);
+ * the gate replays the zones from the street call alone. A hero lot on
+ * the uphill side is carved OUT of the terraces (flat pad, level 0).
+ */
+export function computeStreetSlope(
+  key: string,
+  entryLeg: StreetLeg,
+  wallFaceDist: number,
+  reserveHeroLot?: { side: "left" | "right" | "t_junction"; z: number; width?: number },
+): StreetSlopePlan {
+  const legLen = entryLeg.to - entryLeg.from;
+  const segLen = legLen / SLOPE_TERRACE_LEVELS;
+  const xMin = -(wallFaceDist + 5.5);
+  const xMax = -(wallFaceDist - 0.3);
+  const lotSpan =
+    reserveHeroLot?.side === "left"
+      ? { z0: reserveHeroLot.z - (reserveHeroLot.width ?? 6.2) / 2, z1: reserveHeroLot.z + (reserveHeroLot.width ?? 6.2) / 2 }
+      : null;
+  const zones: SurfaceZone[] = [];
+  for (let i = 0; i < SLOPE_TERRACE_LEVELS; i++) {
+    // Segment i runs from the NEAR (+z) end: i=0 is the lowest terrace.
+    const s0 = entryLeg.to - (i + 1) * segLen;
+    const s1 = entryLeg.to - i * segLen;
+    const level = SLOPE_TERRACE_STEP_M * (i + 1);
+    // Carve the hero lot out of the terrace (flat pad, no terrace here).
+    const pieces: Array<[number, number]> = [];
+    if (lotSpan && lotSpan.z0 < s1 && lotSpan.z1 > s0) {
+      if (lotSpan.z0 > s0) pieces.push([s0, lotSpan.z0]);
+      if (lotSpan.z1 < s1) pieces.push([lotSpan.z1, s1]);
+    } else {
+      pieces.push([s0, s1]);
+    }
+    pieces.forEach(([z0, z1], pi) => {
+      zones.push({
+        id: `${key}_terrace_${i}${pieces.length > 1 ? `_${pi}` : ""}`,
+        kind: "terrace",
+        xMin,
+        xMax,
+        zMin: z0,
+        zMax: z1,
+        topY: level,
+      });
+    });
+  }
+  const levelAt = (z: number): number => {
+    if (lotSpan && z >= lotSpan.z0 && z <= lotSpan.z1) return 0;
+    const idx = Math.min(SLOPE_TERRACE_LEVELS - 1, Math.max(0, Math.floor((entryLeg.to - z) / segLen)));
+    return SLOPE_TERRACE_STEP_M * (idx + 1);
+  };
+  return { zones, levelAt };
+}
 
 /**
  * Pure surface plan for a village street (Stage 1, S3a — L062).
@@ -1152,7 +1415,16 @@ export const STREET_GROUND_HALF = 13;
 export function computeStreetSurfaceZones(opts: StreetSurfaceOpts): StreetSurfacePlan {
   const pal = resolveStreetPalette(opts.archetype, opts.customPalette, opts.alleyWidthM ?? 4.4);
   const lengthM = opts.lengthM ?? 48;
-  const alleyWidthM = opts.alleyWidthM ?? pal.defaultWidthM;
+  // Stage 5 (S9a): the narrow-alley clamp lives HERE, in the pure plan —
+  // the builder (`createVillageStreet`) applies the same clamp, and the
+  // two must agree exactly: a plan that replayed 4.6 m while the builder
+  // meshed 3.2 m would check the wrong ground (the S3d divergence the
+  // plan exists to prevent). A "gang kota" is ≤3.2 m, plan and mesh alike.
+  const structure = resolveArchetypeStructure(opts.archetype);
+  const alleyWidthM =
+    structure.terrain === "narrow"
+      ? Math.min(opts.alleyWidthM ?? pal.defaultWidthM, 3.2)
+      : (opts.alleyWidthM ?? pal.defaultWidthM);
   const withDrainGutter = opts.withDrainGutter ?? false;
   const reserveHeroLot = opts.reserveHeroLot;
   const layout = opts.layout ?? "straight";
@@ -1263,6 +1535,20 @@ export function computeStreetSurfaceZones(opts: StreetSurfaceOpts): StreetSurfac
     zones.push({ id: `${key}_endcap_terrace`, kind: "terrace", xMin: -3, xMax: 3, zMin: lengthM / 2 + 0.5, zMax: lengthM / 2 + 4.5, topY: 0 });
   }
 
+  // Stage 5 (S9a): structural water + hillside terraces are part of the
+  // pure plan, so the gate replays exactly the geometry the builder lays
+  // down. The sea touches the ground strip at x=-13 exactly (zero
+  // overlap, so the ground/water clip below leaves both alone); the pier
+  // deck overlaps sea + ground by design (a solid deck over water —
+  // `resolveSurfaceAt` prioritises deck, so a prop on the pier resolves
+  // to the pier, not the sea below it).
+  const seaPlan = computeStreetSea(key, opts.archetype, lengthM, roadEdge, reserveHeroLot);
+  if (seaPlan.sea) zones.push(seaPlan.sea);
+  if (seaPlan.pier) zones.push(seaPlan.pier);
+  const slopePlan: StreetSlopePlan | null =
+    structure.terrain === "slope" ? computeStreetSlope(key, entryLeg, wallFaceDist, reserveHeroLot) : null;
+  if (slopePlan) zones.push(...slopePlan.zones);
+
   // S1a fix: a ground strip must never swallow a water zone. Adjacent
   // Z-legs' ground strips overhang ±2 m past their leg span, and a WIDER
   // neighbour (plaza leg, variable-width segment) puts its gutter INSIDE
@@ -1314,7 +1600,43 @@ export function computeStreetSurfaceZones(opts: StreetSurfaceOpts): StreetSurfac
     zones.push({ id: `${key}_lot_${reserveHeroLot.side}`, kind: "terrace", xMin: lotX - 2.1, xMax: lotX + 2.1, zMin: lotZ - resW / 2, zMax: lotZ + resW / 2, topY: 0 });
   }
 
-  return { zones, gutterSide, gutterX, roadEdge, wallFaceDist, heroLots, legs: plan.legs, layoutPlan: plan };
+  return { zones, gutterSide, gutterX, roadEdge, wallFaceDist, heroLots, legs: plan.legs, layoutPlan: plan, sea: seaPlan, slope: slopePlan };
+}
+
+/**
+ * Minimal procedural fishing boat (Stage 5, S9a — pesisir set-piece).
+ * A flattened half-cylinder hull (reads as a canoe/perahu from any
+ * street distance) + two seat thwarts + a mast. No assets needed; the
+ * boat floats on the street's sea (`onWater` by construction — the
+ * builder places it directly, never through `placeCC0Model`).
+ */
+export function createSimpleBoat(opts: { key: string; hullCol?: string; lengthM?: number }): THREE.Group {
+  const { key, hullCol = "#7a4a28", lengthM: boatLen = 3.4 } = opts;
+  const g = new THREE.Group();
+  g.name = key;
+  const hullMat = makePBRMat({ key: `${key}_hull`, color: hullCol, roughness: 0.85 });
+  // Half-cylinder shell, pre-rotated by geometry transforms (unambiguous
+  // order): rotateZ(-90°) turns the open half upward (bowl), rotateY(90°)
+  // lays the axis along Z, then flatten vertically. Rim at y≈+0.33,
+  // keel at y≈0 — the boat floats with its keel at the waterline.
+  const hullGeo = new THREE.CylinderGeometry(0.55, 0.55, boatLen, 10, 1, false, 0, Math.PI);
+  hullGeo.rotateZ(-Math.PI / 2);
+  hullGeo.rotateY(Math.PI / 2);
+  hullGeo.scale(1, 0.6, 1);
+  const hull = new THREE.Mesh(hullGeo, hullMat);
+  hull.position.y = 0.33;
+  hull.castShadow = true;
+  g.add(hull);
+  const seatMat = makePBRMat({ key: `${key}_seat`, color: "#5d3a20", roughness: 0.9 });
+  for (const sz of [-boatLen * 0.28, boatLen * 0.28]) {
+    const seat = new THREE.Mesh(boxGeo(V(-0.5, 0.05, sz - 0.12), V(0.5, 0.14, sz + 0.12), 0, true), seatMat);
+    g.add(seat);
+  }
+  const mastMat = makePBRMat({ key: `${key}_mast`, color: "#4a3423", roughness: 0.9 });
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 2.2, 6), mastMat);
+  mast.position.set(0, 1.2, 0);
+  g.add(mast);
+  return g;
 }
 
 /**
@@ -1351,6 +1673,20 @@ export function createVillageStreet(opts: VillageStreetOpts): {
     placed: Array<{ species: string; x: number; z: number; source: "porch" | "garden_gap" }>;
     dropped: Array<{ species: string; x: number; z: number; source: "porch" | "garden_gap"; reason: string }>;
   };
+  /**
+   * Structural identity of this street (Stage 5, S9a): archetype, terrain,
+   * promised features, sea/pier zone ids, terrace count, effective alley
+   * width. Also on `group.userData.archetypeStructure` for headless QA.
+   */
+  structure: {
+    archetype: string;
+    terrain: ArchetypeTerrain;
+    features: string[];
+    seaZoneId: string | null;
+    pierZoneId: string | null;
+    terraceLevels: number;
+    alleyWidthM: number;
+  };
 } {
   const pal = resolveStreetPalette(opts.archetype, opts.customPalette, opts.alleyWidthM ?? 4.4);
   const {
@@ -1358,7 +1694,7 @@ export function createVillageStreet(opts: VillageStreetOpts): {
     assets,
     seed = 42,
     lengthM = 48,
-    alleyWidthM = pal.defaultWidthM,
+    alleyWidthM: rawAlleyWidthM = pal.defaultWidthM,
     withDrainGutter = false,
     nightLampsOn = false,
     layout = "straight",
@@ -1373,6 +1709,26 @@ export function createVillageStreet(opts: VillageStreetOpts): {
     plazaExtraM,
     customPalette,
   } = opts;
+
+  // Stage 5 (S9a/S9b): the archetype is a structure, not a palette.
+  const structure = resolveArchetypeStructure(opts.archetype);
+  // S9b: the builder REJECTS a palette whose house kinds contradict the
+  // archetype's structure — a heavy ground house on a stilt deck, a
+  // bungalow row in a narrow ruko alley. Fail loudly at build time; the
+  // preflight gate (`qa_archetype.mjs`) reports the same combination
+  // statically, without building anything. A bespoke `customPalette`
+  // (L089) is checked the same way — bespoke colours, not bespoke physics.
+  const kindMismatches = archetypeHouseMismatches(opts.archetype, pal.kinds);
+  if (kindMismatches.length) {
+    throw new Error(
+      `[ARCHETYPE_STRUCTURE] Street '${key}' (archetype '${opts.archetype}', ${structure.terrain}): house kind(s) ${kindMismatches.join(", ")} cannot stand in this structure — allowed: ${structure.houseKinds.join(", ")}. A heavy ground house on a stilt deck (audit J6) or a bungalow row in a narrow ruko alley is a contradiction, not a variation. Fix the palette kinds (or pick the archetype that fits them).`,
+    );
+  }
+  // S9a: a narrow-alley archetype clamps the carriageway to ≤ 3.2 m — a
+  // "gang kota" that is 4.6 m wide is not a gang. The clamp is silent by
+  // design (the palette default already fits); an episode that passes a
+  // wider explicit width gets the gang width, not an error.
+  const alleyWidthM = structure.terrain === "narrow" ? Math.min(rawAlleyWidthM, 3.2) : rawAlleyWidthM;
 
   const group = new THREE.Group();
   const r = (k: number) => srnd(seed, k);
@@ -1522,6 +1878,79 @@ export function createVillageStreet(opts: VillageStreetOpts): {
     }
   }
 
+  // Stage 5 (S9a): a pesisir street BUILDS its sea — a "pesisir" with no
+  // sea is the audit-M9 contradiction, so the water is not optional
+  // dressing the episode may forget: the street constructs it, registers
+  // it as a `water` zone (same id/bounds as the pure plan — the single
+  // source of truth), and puts a pier + boats on it. The sea plane sits
+  // at SEA_TOP_Y (-0.1), above the horizon disc (-0.24).
+  if (plan.sea.sea) {
+    const sea = plan.sea.sea;
+    createWaterFeature(registry, {
+      id: sea.id,
+      xMin: sea.xMin,
+      xMax: sea.xMax,
+      zMin: sea.zMin,
+      zMax: sea.zMax,
+      topY: sea.topY,
+    });
+    const seaMat = new THREE.MeshStandardMaterial({ color: "#2e6b7a", roughness: 0.22, metalness: 0.08 });
+    const seaMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(sea.xMax - sea.xMin, sea.zMax - sea.zMin),
+      seaMat,
+    );
+    seaMesh.rotation.x = -Math.PI / 2;
+    seaMesh.position.set((sea.xMin + sea.xMax) / 2, SEA_TOP_Y, (sea.zMin + sea.zMax) / 2);
+    seaMesh.receiveShadow = true;
+    group.add(seaMesh);
+  }
+  if (plan.sea.pier) {
+    const pier = plan.sea.pier;
+    const pierMat = makePBRMat({ key: `vs_pier_${key}`, color: "#8a6b45", roughness: 0.9 });
+    const deck = new THREE.Mesh(
+      boxGeo(V(pier.xMin, 0.14, pier.zMin), V(pier.xMax, PIER_DECK_TOP_Y, pier.zMax), 0, true),
+      pierMat,
+    );
+    deck.castShadow = deck.receiveShadow = true;
+    group.add(deck);
+    const postMat = makePBRMat({ key: `vs_pierpost_${key}`, color: "#5d4630", roughness: 0.92 });
+    for (let px = pier.xMin + 1.5; px <= pier.xMax - 0.5; px += 3.0) {
+      for (const pz of [pier.zMin + 0.35, pier.zMax - 0.35]) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.6, 6), postMat);
+        post.position.set(px, 0.05, pz);
+        group.add(post);
+      }
+    }
+    // Two moored boats: one at the pier end, one further out on the sea.
+    const boat1 = createSimpleBoat({ key: `${key}_boat1`, hullCol: "#7a4a28" });
+    boat1.position.set(-22, SEA_TOP_Y, plan.sea.pierZ);
+    boat1.rotation.y = 0.35;
+    group.add(boat1);
+    const boat2 = createSimpleBoat({ key: `${key}_boat2`, hullCol: "#33555e", lengthM: 2.8 });
+    boat2.position.set(-30, SEA_TOP_Y, plan.sea.pierZ - 14);
+    boat2.rotation.y = -0.5;
+    group.add(boat2);
+  }
+
+  // Stage 5 (S9a): hillside terraces — stepped stone platforms on the
+  // uphill (left) side, one per third of the street, rising toward the
+  // far end. Meshed exactly from the pure plan (same ids/bounds as the
+  // registered `terrace` zones); the house loop below raises the uphill
+  // houses onto them.
+  if (plan.slope) {
+    const stoneMat = makePBRMat({
+      key: `vs_trc_${key}`,
+      color: "#888479",
+      triplet: assets.pbr.concrete_moss ? repPBR(assets.pbr.concrete_moss, 2, 0.8) : null,
+      roughness: 0.92,
+    });
+    for (const t of plan.slope.zones) {
+      const terrace = new THREE.Mesh(boxGeo(V(t.xMin, 0, t.zMin), V(t.xMax, t.topY, t.zMax), 0, true), stoneMat);
+      terrace.castShadow = terrace.receiveShadow = true;
+      group.add(terrace);
+    }
+  }
+
   // Stage 3 (S1a): plaza sitting pad + dead-end turnaround / end-cap.
   if (plan.layoutPlan.plaza) {
     const { zCenter, halfLen, extraHalf } = plan.layoutPlan.plaza;
@@ -1615,7 +2044,15 @@ export function createVillageStreet(opts: VillageStreetOpts): {
         // Reserve an explicit open roadside lot if requested on this side.
         // Hero lots live on the ENTRY leg only (the lot's z is a main-leg
         // coordinate); a side leg never records one.
-        if (leg === entryLeg && reserveHeroLot && reserveHeroLot.side === sideLabel && !lotRecorded && curS + 2.6 >= reserveHeroLot.z - resW * 0.5) {
+        if (leg === entryLeg && reserveHeroLot && reserveHeroLot.side === sideLabel && !lotRecorded && curS + MAX_HOUSE_WIDTH_M >= reserveHeroLot.z - resW * 0.5) {
+          // Stage 5 titipan (audit ep09): the old trigger used a hardcoded
+          // 2.6 m margin — a house starting just before the lot (its width
+          // is 5–7.4 m) spanned 1.62 m INTO the lot before the reservation
+          // fired (right house z [-10.38,-5.38] vs lot [-7,-1]). The trigger
+          // must clear the WIDEST house that could start here
+          // (MAX_HOUSE_WIDTH_M = 7.4 m); the same bound covers a garden
+          // gap (max 6.4 m). Reserving early leaves a short empty stretch
+          // at worst — never a house inside the hero lot.
           const lotZ = reserveHeroLot.z;
           heroLots.push({
             id: `hero_lot_${sideLabel}`,
@@ -1709,13 +2146,35 @@ export function createVillageStreet(opts: VillageStreetOpts): {
         const bw = (bldg.userData.buildingWidth as number) || 5.2;
         const sCenter = curS + bw * 0.5;
         const [bx, bz] = legPoint(leg, sCenter, side * wfd);
-        bldg.position.set(bx, 0, bz);
+        // Stage 5 (S9a): on a slope street the UPHILL (left) row steps up
+        // in terraces — the house sits on its terrace level (0.55/1.10/
+        // 1.65 m toward the far end), 0 inside a carved-out hero lot.
+        // The downhill row and every side leg stay at road level.
+        const baseY = plan.slope && leg === entryLeg && side === -1 ? plan.slope.levelAt(sCenter) : 0;
+        bldg.position.set(bx, baseY, bz);
         bldg.rotation.y = legFacingRotY(leg, side);
         group.add(bldg);
+        if (baseY > 0) {
+          // Door steps: 3 stone steps from the road up to the raised door
+          // (the porch strip is at road level; without steps the door
+          // floats 0.55–1.65 m above the walkway). Steps run from the wall
+          // face toward the road, landing at the road edge.
+          const stepMat = makePBRMat({ key: `${key}_stp_${idx}`, color: "#8d887a", roughness: 0.92 });
+          const [, doorSz] = legPoint(leg, sCenter, side * wfd);
+          for (let k = 0; k < 3; k++) {
+            const topY = baseY * (1 - (k + 1) / 4);
+            const step = new THREE.Mesh(
+              legBox(leg, doorSz - 0.55, doorSz + 0.55, side * (wfd - k * 0.35), side * (wfd - (k + 1) * 0.35), 0, topY),
+              stepMat,
+            );
+            step.castShadow = step.receiveShadow = true;
+            group.add(step);
+          }
+        }
         // Cable drop-wire anchors live on the main Z run only — an X-leg
         // house's eave is not on any pole line.
         if (leg.axis === "z") {
-          const anchor = { x: bx, z: bz, eaveY: Math.max(4.45, Math.min(5.1, ((bldg.userData.buildingHeight as number) || 4.4) + 0.25)) };
+          const anchor = { x: bx, z: bz, eaveY: Math.max(4.45, Math.min(5.1, ((bldg.userData.buildingHeight as number) || 4.4) + 0.25 + baseY)) };
           if (side === 1) rightHouseAnchors.push(anchor);
           else leftHouseAnchors.push(anchor);
         }
@@ -1924,5 +2383,19 @@ export function createVillageStreet(opts: VillageStreetOpts): {
   // and the scatter audit trail ride on the group for stills QA / debug.
   group.userData.keepOut = keepOutZones;
   group.userData.scatterReport = scatterReport;
-  return { group, setNightLamps, zoning, surfaces: registry.zones, keepOut: keepOutZones, scatterReport };
+  // Stage 5 (S9a): the structural identity of this street, as data — the
+  // archetype gate (`qa_archetype.mjs`) builds the street headlessly and
+  // asserts these features exist, so a deleted boat/pier/terrace fails
+  // preflight instead of silently shipping a flat street.
+  const archetypeStructure = {
+    archetype: opts.archetype,
+    terrain: structure.terrain,
+    features: structure.features,
+    seaZoneId: plan.sea.sea ? plan.sea.sea.id : null,
+    pierZoneId: plan.sea.pier ? plan.sea.pier.id : null,
+    terraceLevels: plan.slope ? plan.slope.zones.length : 0,
+    alleyWidthM,
+  };
+  group.userData.archetypeStructure = archetypeStructure;
+  return { group, setNightLamps, zoning, surfaces: registry.zones, keepOut: keepOutZones, scatterReport, structure: archetypeStructure };
 }
