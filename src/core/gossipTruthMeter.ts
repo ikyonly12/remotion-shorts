@@ -50,25 +50,23 @@ function makeSentenceBelt(key: string): { mesh: THREE.Mesh; mat: THREE.MeshBasic
     g.textAlign = "center";
     g.textBaseline = "middle";
     // Phrase 3x around the belt so it reads from every orbit angle.
-    // D2: draw the phrase MIRRORED into the canvas — a FrontSide open
-    // cylinder shows its texture mirrored from outside, so the texels
-    // must be pre-mirrored to read correctly. (tex.repeat.x is a no-op
-    // for belt text in this pipeline: ep09 QA-final proved pixel-diff
-    // between repeat.x=+1 and -1 renders ~identical — never rely on the
-    // texture flip; bake the mirror into the canvas. See placeboCutaway.)
-    g.save();
-    g.translate(1024, 0);
-    g.scale(-1, 1);
+    // D2: the phrase is drawn NORMALLY (no canvas mirror, no texture flip).
+    // Verified in pixels: the shipped ep08 video reads "PAK RT MENANG
+    // LOTRE" correctly with normal glyphs (E spine-left, R bowl-left, N
+    // diagonal TL-BR, B bowls-right), and every mirror attempt (-1 in
+    // b9ed9c7, canvas-mirror in d5d47ba) renders MIRRORED. The ep08 "D2
+    // mirrored" record was a misread of small stills — do NOT "fix" this.
     for (let i = 0; i < 3; i++) g.fillText("PAK RT MENANG LOTRE  •  ", 170 + i * 341, 66);
-    g.restore();
   });
   tex.wrapS = THREE.RepeatWrapping;
   // L042: FrontSide + opaque. DoubleSide + transparent rendered the FAR
   // side of the belt THROUGH the near side, so its text appeared mirrored
   // on top of the near-side text (gosip S13/S15 R1: "PAK RT MENANG LOTRE"
-  // unreadable). FrontSide alone culls the far side — but the front arc
-  // still shows the texture mirrored, so the phrase is drawn pre-mirrored
-  // into the canvas above; repeat.x stays 1 (the flip is a no-op here).
+  // unreadable). FrontSide alone culls the far side — and the front arc
+  // reads correctly with NO flip (repeat.x = 1, normal canvas), verified
+  // by high-mag glyph inspection of the shipped ep08 video. If a future
+  // still seems to show mirrored text, verify with high-mag glyphs (E
+  // spine side, R bowl side, N diagonal) before touching this code.
   tex.repeat.x = 1;
   const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.FrontSide, transparent: false, opacity: 1 });
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, 0.34, 48, 1, true), mat);

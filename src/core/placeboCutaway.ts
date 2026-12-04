@@ -7,18 +7,19 @@
 // the receptor and the glow dies (Levine dkk. 1978, shots 17–18).
 //
 // D2 (ep08, CRITICAL): the sentence belt text MUST read correctly, never
-// mirrored. The belt material is FrontSide + fully opaque (L042) AND the
-// texture needs a flip — the ep08 shipped video proved FrontSide alone
-// still mirrors on a cylinder (its UVs run right-to-left across the front
-// arc), so the flip is the actual fix. HOW the flip is applied matters:
-// tex.repeat.x is a NO-OP in this pipeline — pixel-diff between the +1
-// (full video) and -1 (cloud stills) renders of f1225 is ~identical
-// (mean abs diff 10.6 vs 76.5 for a true mirror), so NEITHER flip sign
-// changes the pixels. The working fix (QA-final, verified in cloud stills)
-// is to draw the text MIRRORED into the canvas itself (translate+scale(-1,1)
-// around the fillText calls) and leave repeat.x = 1. L060 corrected twice:
-// first the "camera-side-dependent sign" theory, then the "-1 universally"
-// claim — both wrong in pixels; bake the mirror into the texels.
+// mirrored. The belt material is FrontSide + fully opaque (L042) and the
+// phrase is drawn NORMALLY with repeat.x = 1 — NO flip of any kind. The
+// old "cylinder UVs mirror the text, flip it" lore is FALSE in pixels:
+// high-magnification glyph inspection of the R3 full video (f1225/f1245)
+// shows "HARAPAN" with NORMAL glyphs (R bowl-left, P bowl-left, N diagonal
+// TL-BR), and the shipped ep08 video reads "PAK RT MENANG LOTRE" correctly
+// too. The "mirror" diagnoses (ep08 R1, ep09 R3, ep09 QA-final) were
+// misreads of small stills; every flip applied on that misread (-1 in
+// b9ed9c7, canvas-mirror in d5d47ba, red-belt probe f727b30) renders
+// MIRRORED instead. RULE: belt text is drawn NORMALLY with repeat.x = 1;
+// verify ONLY by high-mag glyph inspection (E spine side, R bowl side, N
+// diagonal), never small stills or image correlation (both misled QA
+// twice). See L060 (corrected, final).
 // Every other label is FrontSide + opaque too. Follows the established
 // cutaway-rig pattern (`createGossipTruthMeterRig`): grounded plinth,
 // open-front diorama, animated elements via `update(t)` — no flat diagram.
@@ -59,48 +60,46 @@ function makeLabel(
 
 /**
  * Rotating sentence belt around the brain pedestal.
- * D2: FrontSide + opaque (L042) AND a texture flip — a cylinder's
- * front-arc UVs mirror the text, so the texture must be flipped to read
- * correctly. Verified pattern: ep08's belt shipped mirrored with
- * FrontSide alone; the flip is the known fix.
+ * D2: FrontSide + opaque (L042) and NO flip of any kind — the phrase is
+ * drawn normally with repeat.x = 1. The old "cylinder UVs mirror the text,
+ * flip it" lore is FALSE in pixels: the R3 full video reads "HARAPAN"
+ * correctly with normal glyphs, and every flip (-1, canvas-mirror) renders
+ * mirrored. The "mirror" diagnoses (ep08 R1, ep09 R3, ep09 QA-final) were
+ * misreads of small stills; verify ONLY by high-mag glyph inspection.
  * R3 FIX (ep09 S16, same round — R3 stills): the belt read MIRRORED
  * ("NYERI REDA" backwards) from the S16 camera. The R3 agent flipped
- * repeat.x to +1 on a "camera-side-dependent sign" theory (L060).
- * QA-FINAL: the full video from that commit STILL showed the belt
- * mirrored throughout S16 — and flipping back to -1 (b9ed9c7) changed
- * NOTHING in pixels (pixel-diff +1 vs -1 at f1225: mean abs diff 10.6,
- * vs 76.5 for a true mirror). tex.repeat.x is a no-op for belt text in
- * this pipeline. The working fix: draw the phrase MIRRORED into the
- * canvas (translate+scale(-1,1)) with repeat.x = 1, verified by post-fix
- * cloud stills. L060 corrected (see lessons.json).
+ * repeat.x to +1 on a "camera-side-dependent sign" theory (L060) — and
+ * the full video from that commit reads CORRECTLY (high-mag glyph
+ * inspection: "HARAPAN" normal R/P/N). The R3 fix was RIGHT; the QA-final
+ * "still mirrored" finding was a MISREAD of small stills (same trap as
+ * ep08 R1). The QA-final flips that followed (-1 in b9ed9c7, canvas-mirror
+ * in d5d47ba, red-belt probe f727b30) each render MIRRORED — verified by
+ * high-mag glyphs (E spine-right, R bowl-right) and by pixel-diff
+ * (b9ed9c7 vs d5d47ba stills identical: both apply exactly one mirror).
+ * CORRECT STATE, restored here: normal canvas + repeat.x = 1. L060
+ * corrected (see lessons.json).
  */
 function makePlaceboBelt(key: string): { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial } {
   const tex = ctex(`pb_belt_${key}`, 1024, 128, (g) => {
-    g.fillStyle = "#ff0000";
+    g.fillStyle = "#241d16";
     g.fillRect(0, 0, 1024, 128);
     g.fillStyle = "#ffd98a";
     g.font = "bold 52px sans-serif";
     g.textAlign = "center";
     g.textBaseline = "middle";
-    // D2: draw the phrase MIRRORED into the canvas — a FrontSide open
-    // cylinder shows its texture mirrored from outside, so the texels
-    // must be pre-mirrored to read correctly. (tex.repeat.x is a no-op
-    // for belt text in this pipeline — see the note at repeat.x below.)
-    g.save();
-    g.translate(1024, 0);
-    g.scale(-1, 1);
-    for (let i = 0; i < 3; i++) g.fillText("HARAPANX • ENDORFIN • NYERI REDAX  •  ", 170 + i * 341, 66);
-    g.restore();
+    // D2: the phrase is drawn NORMALLY (no canvas mirror, no texture flip).
+    // Verified in pixels: the R3 full video reads "HARAPAN" correctly with
+    // normal glyphs, and every mirror attempt (-1, canvas-mirror) renders
+    // mirrored. Do NOT "fix" this — see the header note and L060.
+    for (let i = 0; i < 3; i++) g.fillText("HARAPAN • ENDORFIN • NYERI REDA  •  ", 170 + i * 341, 66);
   });
   tex.wrapS = THREE.RepeatWrapping;
-  // D2: draw the phrase MIRRORED into the canvas (translate+scale(-1,1) in
-  // the draw callback above) and leave repeat.x = 1. A FrontSide open
-  // cylinder shows its texture mirrored from outside; the canvas must be
-  // pre-mirrored to read correctly. tex.repeat.x does NOT fix this here —
-  // pixel-diff between repeat.x=+1 (full video) and -1 (cloud stills) at
-  // f1225 is ~identical (mean abs diff 10.6 vs 76.5 for a true mirror),
-  // so either flip sign is a no-op in this pipeline. Verified by post-fix
-  // cloud stills f1225/f1240.
+  // D2: NO flip. repeat.x = 1 and the canvas is drawn normally — the belt
+  // reads correctly like this (R3 video, high-mag glyph inspection). The
+  // ep08 "FrontSide mirrors the text" lore and both QA-final flips were
+  // misreads; any mirror applied here renders mirrored. If a future still
+  // seems to show mirrored text, verify with high-mag glyph inspection
+  // (E spine side, R bowl side, N diagonal) before touching this code.
   tex.repeat.x = 1;
   const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.FrontSide, transparent: false, opacity: 1 });
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.3, 48, 1, true), mat);
