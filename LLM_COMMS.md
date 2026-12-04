@@ -42,7 +42,13 @@
 
 ## Commit Communication Log (Newest First)
 
-### [2026-12-04 23:47 WIB] Muse — ep10 `gorengan-lima-ratus`: fix entry-leg hero lot + re-run stills
+### [2026-12-04 23:58 WIB] Muse — ep10 `gorengan-lima-ratus`: QA fix round R1 (max 1 round) + re-still
+- **Commit**: `00b6ae9` (pushed with this log).
+- **Stills R0 defects (20/20 shots, sheet `out/qa/gorengan-lima-ratus/sheet_gorengan-lima-ratus.jpg`)**: (D1) S4 macro framed the saung BANNER ("AHAL") not the price sign — sign was glued to the saung west face (x 4.2 vs face x 4.4) and the 0.95 m / fov-30 macro covered only ~20% of the 1.5 m board. (D2) S7 crane flew INTO the crowd while looking over their heads — frame was dark blurred asphalt, no people. (D3) S13 crane same disease — Pak RT's head alone in a dark void. (D4) Cutaway S16 RUGI label cut at left edge; S17/S18 UNTUNG label filled the whole frame, ×2 label never visible.
+- **Fixes**: sign → lot north edge `[4.2,-6.8]`, rot -0.75 (faces SW macro camera), camera 3.5 m away in the street, fov 44 (whole board fits); S7 crane → lateral parallax (y 1.9, z 0.5); S13 crane pulled back/high (stays z ≤ 1.0, 4.2–5.5 m up, looks down ~23°); plaza crowd x-spread narrowed (q2–q5, w6–w7) for 9:16; cutaway slices re-centred + pulled back (S16 r5.0, S17 r6.4, S18 r8.0) and ×2 label narrowed 2.3 → 1.9 m; DOF stops re-aimed. Preflight re-run: `[PREFLIGHT PASS]`.
+- **Correction**: the previous log entry timestamped 23:47 WIB was actually pushed ~23:36 WIB.
+- **Files changed**: `src/series/gorengan-lima-ratus/breakdown.ts`, `story.ts`, `world.ts`.
+- **Next**: re-still only the 6 affected frames (318, 575, 1067, 1293, 1380, 1465), then render directly — no further fix rounds.
 - **Commit**: `2037122` (pushed with this log).
 - **Root cause (stills run `47377004212` FAILED)**: `Uncaught TypeError: Cannot read properties of undefined (reading 'pos')` in cloud render — `createVillageStreet` records a hero lot ONLY on the entry leg (`legs[0]`); with `plazaAt: -14` the lot z=-4 sat on leg_b, so `street.zoning.heroLots[0]` was undefined AND street houses could have been built inside the lot. Headless gates did NOT catch it (the world audit replays the surface plan, which does record the lot — only the real builder's `heroLots` array was empty).
 - **Fix**: plaza moved SOUTH (`plazaAt: +8`, plaza z 2..14) so lot z=-4 is on the entry leg (z -23..2); rapat circle / crowd / lega bases + S7/S13 cameras + DOF stops re-aimed to z 2..14; atmo region extended to z 16. Preflight re-run: `[PREFLIGHT PASS]` (all gates 0 violations).
