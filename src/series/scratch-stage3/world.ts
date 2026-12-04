@@ -56,19 +56,26 @@ function registryFor(zones: SurfaceZone[], oz: number) {
 
 function camForShot(shotId: number): Cam {
   if (shotId === 2) {
-    // Plaza B: pulled back + wide (fov 70) so the warung (right), the
-    // widened road and the sitting pad (left) all fit the 9:16 frame.
-    // Plaza centre is z = -64 (world).
-    return { pos: [2, 5, -90], look: [2, 1, -64], fov: 70, roll: 0 };
+    // Plaza B: elevated oblique (y=10) + wide (fov 70) so the warung
+    // (right), the widened road and the sitting pad (left) all fit the
+    // 9:16 frame. Plaza centre is z = -64 (world). The first attempt
+    // (ground-level, fov 50) hid the plaza behind a pole and the warung
+    // outside the frame — a layout proof shot must show the SHAPE.
+    return { pos: [0, 10, -92], look: [0.5, 0, -62], fov: 70, roll: 0 };
   }
   if (shotId === 3) {
-    // Dead end C: straight down the street at the turnaround + end-cap
-    // building (z = -117.5), warung C on the right foreground.
-    return { pos: [1, 5, -160], look: [2, 1, -130], fov: 65, roll: 0 };
+    // Dead end C: from beyond the south end, on the road axis, high
+    // enough (y=7) to clear the end houses' roofs — straight down the
+    // street at the turnaround + end-cap building (z = -117.5), warung C
+    // on the right foreground.
+    return { pos: [0, 7, -166], look: [0, 1, -128], fov: 60, roll: 0 };
   }
-  // Bend A: wide + pulled back so the warung (z = -4), the corner
-  // (z = +6.55) and the side leg (to x = +17.2) all fit the frame.
-  return { pos: [-6, 5, -16], look: [5, 1, 4], fov: 65, roll: 0 };
+  // Bend A: elevated oblique (y=11) over the road axis so the sightline
+  // to the side leg clears the house roofs — warung (z = -4), corner
+  // (z = +6.55) and side leg (to x = +17.2) all in frame. The first
+  // attempt (x=-6, y=5) sat INSIDE the west house row and the frame was
+  // 90% roof.
+  return { pos: [0, 11, -20], look: [6, 0, 3], fov: 65, roll: 0 };
 }
 
 export function createScratchWorld(): StoryWorld {
