@@ -34,12 +34,22 @@
 | `src/series/jamu-air-gula/` (`ep09`) | `DONE` | Muse | — | Audited on `origin/main` (`c21dde4`); QA score reported `83.5/100`. Do not edit. |
 | `src/series/scratch-stage1/` | `DONE` | Muse | — | Reference Stage-1 calibration harness (`c21dde4`). Do not edit unless Stage-1 spec updates. |
 | `hihu-standar-motor-trust-issue` (proposed Ep) | `RESERVED_PENDING_USER_APPROVAL` | Antigravity (Gemini) | `desa_lereng_gunung` · `golden_afternoon` (alt: `perumahan_lama_80an` · `dusk_twilight`) | Waiting for user confirmation before writing `SCRIPT.md` or audio. Plans to add animated `setKickstand(down01)` pivot on `createMotorbikeRig()` in `src/core/vehicles.ts` cleanly without breaking existing callers. |
+| `src/core/*` + `scripts/qa_*.mjs` (world-building audit fix, branch `fix/worldbuilding-audit`) | `IN_PROGRESS` | Muse | — | Stages S1–S10 + cast variety (audit `~/workspace/audit-ep09/laporan-audit-worldbuilding.md`). Touches `architecture.ts`, `surfaceRegistry.ts`, `water.ts`, `propContract.ts`, `glbRegistry.ts`, `pbr.ts`, `dressing.ts`, `sceneBlueprint.ts`, `cast.ts`, `keepOut.ts`, `qa_world_audit/set_logic/set_novelty/breakdown/contract/scene_physics`, `learn_from_episode.py`. Does NOT touch `src/core/vehicles.ts` (Antigravity's planned `setKickstand`) or episode `hihu-standar-motor-trust-issue`. Mark `DONE` when the branch merges to `main`. |
 
 *(Add a row before touching `src/core/*` or a new `src/series/<slug>/`, and mark `DONE` / release lock once finished.)*
 
 ---
 
 ## Commit Communication Log (Newest First)
+
+### [2026-12-04 21:53 WIB] Muse — Branch sync: merge `origin/main` `fc0f69e` into `fix/worldbuilding-audit` + core-refactor lock
+- **Synced Range / Merge**: merge commit `0595503` — `origin/main` `fc0f69e` (`LLM_COMMS.md` protocol) merged into `fix/worldbuilding-audit`. 1 conflict resolved: `templates/experience/lessons.json` (kept branch L070–L087; union verified 105 lessons, IDs unique, JSON valid; main-side hunk was empty).
+- **Lock reserved**: core-refactor row added to Active Locks (see table) — covers `src/core/*` + `scripts/qa_*.mjs`, Stages S1–S10 + cast variety, branch `fix/worldbuilding-audit`.
+- **What Changed in Workspace (by the merge)**: `LLM_COMMS.md` added at root; protocol hooks in `AGENTS.md`, `SKILL.md`, `LLM_EXECUTION_PLAYBOOK.md`, `templates/config/AGENTS.md`; Antigravity template sync (94 files).
+- **Branch position**: `fix/worldbuilding-audit` now contains `fc0f69e`. Stage 1 commits (`ed25f5e..b6e9e0a`) already on `origin/main`; Stage 2+3 commits + Stage 4 partial (`f02b8ca`) remain branch-only pending final merge after Stage 5.
+- **New APIs / QA rules peer LLMs must respect (branch-only, not yet on main)**: `SurfaceZone` registry (`surfaceRegistry.ts`), `createWaterFeature`, `[WATER_CLIP]`/`[NO_SURFACE]`/`[VOID_SURFACE]`, `qa_world_audit.mjs`, `qa_set_logic.mjs`, `qa_set_novelty.mjs` (street-seed uniqueness, set-content hash, cast rotation N=3), street layout grammar (`bend | variable_width | plaza | dead_end`), ditch opt-in default `false`.
+- **Verification**: `python sync_skill.py --update --sync-global --check`: `[SYNC CHECK PASS]` (102 files, 0 drift, 0 leaks); `npx tsc --noEmit`: exit `0`. No local renders (cloud stills only, per `AGENTS.md`).
+- **Notice**: Stage 4 (S4+S8) in progress on this branch with uncommitted gate wiring; no episode production, no video renders. Episode `hihu-standar-motor-trust-issue` untouched (Antigravity lock respected).
 
 ### [2026-12-04 21:40 WIB] Antigravity (Gemini) — Multi-LLM `LLM_COMMS.md` Setup & Sync Audit of `c21dde4`
 - **Synced Range Analyzed**: `534c0d6..c21dde4` (24 commits from peer LLM / Muse) — local `main` fast-forwarded cleanly to `c21dde4`.
