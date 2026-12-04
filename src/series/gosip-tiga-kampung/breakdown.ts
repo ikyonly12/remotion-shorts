@@ -18,12 +18,32 @@ export const PAK_UDIN_WALK_START: V3 = [0.2, 0, -10.5];
 export const PAK_UDIN_WALK_END: V3 = [-0.6, 0, -18.2];
 export const PAK_UDIN_RONDA_BASE: V3 = [-0.6, 0, -18.2];
 export const WARGA_RONDA_BASE: V3 = [0.6, 0, -18.9];
-export const WARGA2_RONDA_BASE: V3 = [0.2, 0, -20.2];
+// L045: warga2 stood at [0.2, -20.2] — nearly directly behind warga_ronda
+// [0.6, -18.9] from the S8 dutch camera, 3/5 body rays blocked (caught by
+// the new O2-HERO gate). Moved 0.3 m left so he clears warga on every
+// pos-ronda camera (S7 two-shot, S8 dutch, S10 speaker close-up).
+export const WARGA2_RONDA_BASE: V3 = [-0.1, 0, -20.2];
 export const PAK_RT_TERAS_BASE: V3 = [-2.3, 0, -11.3];
 export const PAK_RT_BALAI_BASE: V3 = [0, 0, -22.9];
 export const BU_SITI_BALAI_BASE: V3 = [-0.7, 0, -22.5];
 export const PAK_UDIN_BALAI_BASE: V3 = [0.7, 0, -22.5];
-export const WARGA_LOTRE_BASE: V3 = [0.3, 0, -23.6];
+// L045 (gosip S17 R1): warga lotre stood at [0.3, -23.6] — directly behind
+// Pak RT [0, -22.9] on the S17 camera axis, ~70% hidden with his koran
+// invisible. Moved 1.3 m to the right and 0.8 m forward: clear lateral
+// separation from BOTH Pak RT and Pak Udin on every balai camera (S17
+// two-shot, S18 crash zoom, S19 speaker close-up, S20 crane).
+export const WARGA_LOTRE_BASE: V3 = [1.6, 0, -22.8];
+// L041: standalone 3D chat-phone dock for the S9 macro (screen centre) +
+// the stool it sits on. The phone faces the macro camera from the
+// front-right (the macro approaches from +x); the stool stands on the
+// RIGHT SHOULDER (|x| = 2.15 > the 1.8 m carriageway half-width) at
+// z=-16.0 — 1.47 m from the trash can, on the opposite side of the street
+// from the pos-ronda sign / kentongan / lamp cluster, so it never merges
+// with them in any beat camera (the first two placements on the left
+// shoulder failed qa_breakdown [HAZARD_ZONE] then [SILHOUETTE] ndcDx
+// 0.025 from the beat-4 camera). Clear of the S7/S8/S10/S11 sightlines.
+export const PHONE_DOCK_POS: V3 = [2.15, 0.705, -16.0];
+export const PHONE_STOOL_POS: V3 = [2.15, 0, -16.0];
 export const KENTONGAN_POS: V3 = [-2.75, 0, -20.6];
 export const WARUNG_LOT_Z = -4.0;
 export const CAT_POS: V3 = [3.3, 0, -2.2];
@@ -72,6 +92,7 @@ export const LOCATIONS: LocationBible[] = [
     heroProps: [
       { id: "kentongan_pos", role: "hero", kind: "instrument", x: -2.75, y: 0, z: -20.6, radius: 0.35, height: 1.6, explicitColor: "#b89a5a" },
       { id: "papan_pos_ronda", role: "hero", kind: "sign", x: -2.7, y: 0, z: -18.2, radius: 0.3, height: 1.9, explicitColor: "#5c3f28" },
+      { id: "hp_grup_rt_dock", role: "hero", kind: "prop", x: PHONE_DOCK_POS[0], y: PHONE_DOCK_POS[1], z: PHONE_DOCK_POS[2], radius: 0.3, height: 0.5, explicitColor: "#232830" },
     ],
     ambientProps: [
       { id: "lampu_jalan_ujung", role: "ambient", kind: "street_lamp", x: -2.45, y: 0, z: -16.2, radius: 0.18, height: 3.4, explicitColor: "#3a4048" },
@@ -84,6 +105,7 @@ export const LOCATIONS: LocationBible[] = [
     hazardWatchlist: [
       "Kentongan rig + papan pos ronda stand on the left shoulder (|x| >= 2.45), clear of the 1.8 m half-width carriageway",
       "Street lamp post at x=-2.45 stands beyond the gutter, clear of the carriageway",
+      "Phone stool at x=+2.15, z=-16.0 stands on the right shoulder, clear of the 1.8 m half-width carriageway, 1.47 m from the trash can, on the opposite side from the pos-ronda sign/kentongan/lamp cluster, and of the S7/S8/S10/S11 sightlines (verified: outside the two-shot + speaker-close frame edges)",
       "Pak Udin walks the carriageway on foot only — gang closed to vehicles during gossip hour",
     ],
     hazardCorridors: [{ id: "gang_carriageway_jauh", axis: "x", centerCoord: 0, halfWidth: 1.8 }],
@@ -122,9 +144,15 @@ export const LOCATIONS: LocationBible[] = [
     surfaces: [
       { id: "street_floor_balai", kind: "ground", topY: 0, xMin: -25, xMax: 25, zMin: -30, zMax: 30 },
     ],
-    // No "balai building" prop: the confrontation happens in the open
-    // street-end plaza, and any structure-kind prop at x~0 would intrude
-    // into the carriageway corridor (the plaza IS the location anchor).
+    // L043/M6 (gosip S17 R1): the confrontation played against foggy pale
+    // horizon — no balai facade existed, only a sign + chairs in an open
+    // plaza. A dressed balai hall now closes the street-end vista behind
+    // the group (front faces +z toward the plaza cameras). It is NOT listed
+    // in heroProps: like the street houses it is set dressing, and the
+    // corridor check is 2D (x only) — a centred street-end hall would
+    // always trip [HAZARD_ZONE] even though it stands 5 m past the plaza.
+    // It lives in world.ts (createModularBuilding) + worldContext below,
+    // and qa_occlusion picks it up via parseStandaloneBuildings.
     heroProps: [
       { id: "papan_balai", role: "hero", kind: "sign", x: 2.6, y: 0, z: -23.6, radius: 0.3, height: 1.9, explicitColor: "#5c3f28" },
     ],
@@ -137,8 +165,9 @@ export const LOCATIONS: LocationBible[] = [
       { id: "balai_kayu", albedoHex: "#7a4e36", roughness: 0.8 },
     ],
     hazardWatchlist: [
-      "Balai group stands in the street-end plaza (z=-22.5..-23.6), clear of the carriageway; cameras look at the group against the street-end vista, never a bare side wall",
+      "Balai group stands in the street-end plaza (z=-22.5..-23.6), clear of the carriageway; cameras look at the group against the dressed balai hall facade (z=-28), never a bare side wall or empty fog",
       "Balai signpost + chairs stand on the shoulders/plaza edge (|x| >= 2.4), clear of the group sightline",
+      "Balai hall front plane is at z=-28, 5 m behind the group — no actor or crowd card stands inside it",
     ],
     hazardCorridors: [{ id: "gang_carriageway_balai", axis: "x", centerCoord: 0, halfWidth: 1.8 }],
   },
@@ -218,7 +247,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 6, label: "Telepon Rusak 2 — Macro HP Grup RT, Mobil Jadi Lotre", locationId: "pos_ronda", mood: GOLDEN,
-    camera: { pos: [-1.15, 1.45, -17.25], look: [-0.6, 1.15, -18.2], fov: 38, roll: 0 },
+    camera: { pos: [2.61, 0.77, -15.02], look: [2.15, 0.705, -16.0], fov: 35, roll: 0 },
     beatIntent: "Macro layar HP: chat grup RT, teks 'mobil' terhapus lalu tertulis 'LOTRE'",
     xfade: 0,
     characterStates: { pak_udin: "heboh_ronda" },
@@ -305,8 +334,9 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
       "Warung Bu Siti on the reserved right roadside lot (Javanese saung + spanduk_warung banner + kerupuk jars + etalase)",
       "Pos ronda at the far end of the gang (sculpted kentongan rig + papan_kayu_cat sign)",
       "Teras rumah Pak RT on the left terrace (detailed house front behind the speaker, never a bare side wall)",
-      "Balai Warga RT 05 street-end plaza (confrontation group + papan_kayu_cat sign + wooden chairs)",
+      "Balai Warga RT 05 street-end plaza (confrontation group + papan_kayu_cat sign + wooden chairs + dressed balai hall closing the vista)",
       "3D Gossip Truth Meter Cutaway Chamber (rotating sentence belt + 3-level truth meter + Hasher 1977 score graph 4,2 -> 4,6 -> 4,7)",
+      "3D chat phone on a wooden stool at the pos ronda (S9 macro subject — GRUP RT 05, mobil struck through, LOTRE highlighted)",
     ],
     cc0AssetsUsed: [
       "street_lamp_02",
@@ -319,6 +349,7 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
     ],
     newAssetsAdded: [
       "createGossipTruthMeterRig (src/core/gossipTruthMeter.ts)",
+      "createGossipChatPhoneRig (src/core/gossipPhone.ts)",
       "woodenchair_01",
     ],
     surpriseDevices: ["creative_world_cutaway", "ambient_animal_cameo", "golden_hour_long_shadows", "silhouette_or_reflection_reveal"],

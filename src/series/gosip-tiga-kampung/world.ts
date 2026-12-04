@@ -15,7 +15,7 @@
 // live, so lip-sync activates the moment words arrive with no world change.
 import * as THREE from "three";
 import { LoadedAssets, preloadAssetPack } from "../../core/assets";
-import { createVillageStreet } from "../../core/architecture";
+import { createModularBuilding, createVillageStreet } from "../../core/architecture";
 import { createKampungCat, createSwayingLaundry } from "../../core/ambientLife";
 import { createCatenaryCable, createMoodAtmosphere } from "../../core/atmosphere";
 import {
@@ -33,6 +33,7 @@ import {
 } from "../../core/cast";
 import { LoadedDecalMaps, createPBRDecal, preloadDecals } from "../../core/decals";
 import { createStreetClutterCluster } from "../../core/dressing";
+import { createGossipChatPhoneRig } from "../../core/gossipPhone";
 import { createGossipTruthMeterRig } from "../../core/gossipTruthMeter";
 import { createHorizonEnvironment } from "../../core/horizon";
 import { CC0_MODELS, placeCC0Model } from "../../core/glbRegistry";
@@ -69,6 +70,7 @@ import {
   PAK_UDIN_RONDA_BASE,
   PAK_UDIN_WALK_END,
   PAK_UDIN_WALK_START,
+  PHONE_STOOL_POS,
   STORY_BEATS,
   WARGA2_RONDA_BASE,
   WARGA_LOTRE_BASE,
@@ -171,39 +173,77 @@ const HERO_OUTFITS: Outfit[] = [
 // the wrist — never a 3D socket prop.
 // ---------------------------------------------------------------------------
 const SARUNG_PROP: HeldProp = {
+  // L046/D6: the first build drew the sarung 36u wide — at MCU distance it
+  // read as a sliver at the frame edge. 1.7x larger + the more frontal S4
+  // camera (sideOffset -0.6) keeps the gossip-v1 object visible in frame.
   kind: "custom",
   draw: (p: Pen, hx: number, hy: number, u: number) => {
     p.poly(
-      [[hx - 18 * u, hy - 8 * u], [hx + 18 * u, hy - 8 * u], [hx + 18 * u, hy + 12 * u], [hx - 18 * u, hy + 12 * u]],
+      [[hx - 30 * u, hy - 14 * u], [hx + 30 * u, hy - 14 * u], [hx + 30 * u, hy + 20 * u], [hx - 30 * u, hy + 20 * u]],
       "#8a2f4e",
       2 * u,
     );
-    p.stroke([[hx - 10 * u, hy - 8 * u], [hx - 10 * u, hy + 12 * u]], 1.6 * u, "#d9a24e");
-    p.stroke([[hx + 6 * u, hy - 8 * u], [hx + 6 * u, hy + 12 * u]], 1.6 * u, "#d9a24e");
-    p.stroke([[hx - 18 * u, hy + 2 * u], [hx + 18 * u, hy + 2 * u]], 1.4 * u, "#e2d5bd");
+    p.stroke([[hx - 17 * u, hy - 14 * u], [hx - 17 * u, hy + 20 * u]], 1.6 * u, "#d9a24e");
+    p.stroke([[hx + 10 * u, hy - 14 * u], [hx + 10 * u, hy + 20 * u]], 1.6 * u, "#d9a24e");
+    p.stroke([[hx - 30 * u, hy + 3 * u], [hx + 30 * u, hy + 3 * u]], 1.4 * u, "#e2d5bd");
   },
 };
 
 const KUNCI_MOBIL_PROP: HeldProp = {
+  // L046/M3: the first build drew the keys ~14u — a 2 px dot at two-shot
+  // distance (S7 R1). 2x larger, with a bigger red fob, so the gossip-v2
+  // object reads at S7/S17 distances.
   kind: "custom",
   draw: (p: Pen, hx: number, hy: number, u: number) => {
-    p.arc(hx, hy - 8 * u, 6 * u, 6 * u, 0, 360, 2 * u);
-    p.stroke([[hx + 4 * u, hy - 2 * u], [hx + 14 * u, hy + 8 * u]], 2.2 * u, "#c8ccd4");
-    p.stroke([[hx + 9 * u, hy + 3 * u], [hx + 13 * u, hy + 1 * u]], 1.6 * u, "#c8ccd4");
-    p.dot(hx + 16 * u, hy + 10 * u, 3 * u, "#c63d28");
+    p.arc(hx, hy - 14 * u, 11 * u, 11 * u, 0, 360, 2 * u);
+    p.stroke([[hx + 7 * u, hy - 4 * u], [hx + 24 * u, hy + 14 * u]], 2.2 * u, "#c8ccd4");
+    p.stroke([[hx + 15 * u, hy + 5 * u], [hx + 22 * u, hy + 2 * u]], 1.6 * u, "#c8ccd4");
+    p.dot(hx + 27 * u, hy + 17 * u, 5 * u, "#c63d28");
   },
 };
 
 const DOMPET_PROP: HeldProp = {
+  // L046/M5: the first build drew the wallet 32u, closed, dark brown — at
+  // S12 distance it was invisible against Pak RT's dark outfit (R1: no
+  // wallet anywhere in frame). 2x larger and OPEN (pale empty interior +
+  // gold clasp) so the empty wallet reads even at the raised hand.
   kind: "custom",
   draw: (p: Pen, hx: number, hy: number, u: number) => {
     p.poly(
-      [[hx - 16 * u, hy - 10 * u], [hx + 16 * u, hy - 10 * u], [hx + 16 * u, hy + 10 * u], [hx - 16 * u, hy + 10 * u]],
+      [[hx - 26 * u, hy - 16 * u], [hx + 26 * u, hy - 16 * u], [hx + 26 * u, hy + 16 * u], [hx - 26 * u, hy + 16 * u]],
       "#6b4a2f",
       2 * u,
     );
-    p.stroke([[hx - 16 * u, hy, ], [hx + 16 * u, hy]], 1.6 * u, "#a8825a");
-    p.dot(hx + 10 * u, hy + 5 * u, 2.4 * u, "#d9a24e");
+    p.poly(
+      [[hx - 21 * u, hy - 11 * u], [hx + 21 * u, hy - 11 * u], [hx + 21 * u, hy + 11 * u], [hx - 21 * u, hy + 11 * u]],
+      "#e8d9b0",
+      1 * u,
+    );
+    p.stroke([[hx - 21 * u, hy, ], [hx + 21 * u, hy]], 1.6 * u, "#a8825a");
+    p.dot(hx + 15 * u, hy + 6 * u, 3 * u, "#d9a24e");
+  },
+};
+
+// L046/D5: the lotre newspaper the blue warga holds — the first build used
+// the generic `book` prop (32u, dark cover), invisible at two-shot distance
+// and hidden behind Pak RT. A large white koran with a dark headline block
+// and a red LOTRE band, at the warga's now-separated position.
+const KORAN_PROP: HeldProp = {
+  kind: "custom",
+  draw: (p: Pen, hx: number, hy: number, u: number) => {
+    p.poly(
+      [[hx - 24 * u, hy - 20 * u], [hx + 24 * u, hy - 20 * u], [hx + 24 * u, hy + 18 * u], [hx - 24 * u, hy + 18 * u]],
+      "#f2ead2",
+      2 * u,
+    );
+    p.poly(
+      [[hx - 24 * u, hy - 20 * u], [hx + 24 * u, hy - 20 * u], [hx + 24 * u, hy - 8 * u], [hx - 24 * u, hy - 8 * u]],
+      "#c63d28",
+      0,
+    );
+    p.stroke([[hx - 19 * u, hy - 2 * u], [hx + 19 * u, hy - 2 * u]], 2 * u, "#1f242c");
+    p.stroke([[hx - 19 * u, hy + 4 * u], [hx + 19 * u, hy + 4 * u]], 2 * u, "#1f242c");
+    p.stroke([[hx - 19 * u, hy + 10 * u], [hx + 6 * u, hy + 10 * u]], 2 * u, "#1f242c");
   },
 };
 
@@ -359,6 +399,17 @@ export function createGosipWorld(): StoryWorld {
   rondaSign.rotation.y = 0.4;
   root.add(rondaSign);
 
+  // L041/D1: the S9 macro subject — a standalone 3D chat phone on a wooden
+  // stool at the pos ronda, screen facing the macro camera (rotY +0.35
+  // turns the +z screen normal toward the front-right approach). The stool
+  // top is at 0.45 m; the rig's dock base sits on it (minY = 0 in rig
+  // space), so the screen centre lands exactly on PHONE_DOCK_POS.
+  root.add(placeCC0Model(assets.glbs.wooden_stool_01, { pos: [PHONE_STOOL_POS[0], 0, PHONE_STOOL_POS[2]], targetHeight: 0.45, rotY: 0.6 }));
+  const chatPhone = createGossipChatPhoneRig({ key: "gs_chatphone" });
+  chatPhone.group.position.set(PHONE_STOOL_POS[0], 0.45, PHONE_STOOL_POS[2]);
+  chatPhone.group.rotation.y = 0.35;
+  root.add(chatPhone.group);
+
   // 4. Balai warga street-end plaza: papan_kayu_cat sign + wooden chairs.
   const balaiSign = createPBRSignPost("gs_balai", ["BALAI WARGA", "RT 05 • GOTONG ROYONG"], {
     w: 1.3,
@@ -374,6 +425,28 @@ export function createGosipWorld(): StoryWorld {
   root.add(balaiSign);
   root.add(placeCC0Model(assets.glbs.woodenchair_01, { pos: [2.2, 0, -22.2], targetHeight: 0.9, rotY: -0.7 }));
   root.add(placeCC0Model(assets.glbs.woodenchair_01, { pos: [-2.5, 0, -23.4], targetHeight: 0.9, rotY: 0.9 }));
+
+  // L043/M6: the balai hall closing the street-end vista — a dressed
+  // 1-floor front (door, windows, roster, posterLines "BALAI WARGA / RT 05")
+  // facing +z toward the plaza cameras. Position is the front-bottom centre
+  // (local z=0 is the front plane), so the facade stands at z=-28, ~5 m
+  // behind the confrontation group: the S17/S19/S20 background is a real
+  // building, not foggy pale horizon. Written as separate position/rotation
+  // statements so qa_occlusion's parseStandaloneBuildings picks it up.
+  const balaiHall = createModularBuilding({
+    key: "gs_balai_hall",
+    kind: "house_1f_classic",
+    assets,
+    seed: 777,
+    wallCol: "#e8dcc4",
+    accentCol: "#7a4e36",
+    roofCol: "#a85a3e",
+    posterLines: ["BALAI WARGA", "RT 05"],
+    sideDetail: "both",
+  });
+  balaiHall.position.set(0, 0, -28);
+  balaiHall.rotation.y = 0;
+  root.add(balaiHall);
 
   // 5. CC0 dressing — all grounded or explicitly mounted.
   const clutter = createStreetClutterCluster("gs_clut", assets);
@@ -408,15 +481,20 @@ export function createGosipWorld(): StoryWorld {
   // Crowd: warung listeners + pos ronda onlookers + balai background.
   // Kept OUT of every camera corridor (see story.ts comments) and out of the
   // OTS foreground. Expr cycles every ~1.6 s so the crowd never freezes (L034).
+  // L046/M3: the first build parked w3/w4 at (±1.5..2.2, -21.2..-21.6) — right
+  // on the S7 two-shot frame edges, so a warga was cut in half at the left
+  // edge and another at the right. The back row now stands at z=-24.6,
+  // fully inside the S7 frame as distant background and outside the S17
+  // frame entirely; w5/w6 moved to x=±2.2 for the same reason.
   const crowdBase: Array<{
     id: string; x: number; z: number; armPose: ArmPose; facing: "front" | "back" | "side";
   }> = [
     { id: "w1", x: -1.5, z: -5.8, armPose: "gossip_whisper", facing: "front" },
     { id: "w2", x: -2.0, z: -7.0, armPose: "two_hand_hold", facing: "front" },
-    { id: "w3", x: 1.5, z: -21.2, armPose: "laugh_bounce", facing: "front" },
-    { id: "w4", x: -2.2, z: -21.6, armPose: "gossip_whisper", facing: "front" },
-    { id: "w5", x: -2.4, z: -24.2, armPose: "two_hand_hold", facing: "front" },
-    { id: "w6", x: 2.4, z: -24.4, armPose: "arms_crossed", facing: "front" },
+    { id: "w3", x: 1.3, z: -24.6, armPose: "laugh_bounce", facing: "front" },
+    { id: "w4", x: -1.4, z: -24.6, armPose: "gossip_whisper", facing: "front" },
+    { id: "w5", x: -2.2, z: -24.6, armPose: "two_hand_hold", facing: "front" },
+    { id: "w6", x: 2.2, z: -24.6, armPose: "arms_crossed", facing: "front" },
   ];
   const CROWD_EXPRS: Expr[] = ["laugh", "grin", "neutral"];
 
@@ -593,7 +671,15 @@ export function createGosipWorld(): StoryWorld {
               : shotId === 3
                 ? [{ afterSec: 0, pose: "point" as ArmPose, expr: "smug" as Expr }, { afterSec: 1.8, pose: "two_hand_hold" as ArmPose, expr: "grin" as Expr }, { afterSec: 3.6, pose: "gossip_whisper" as ArmPose, expr: "grin" as Expr }, { afterSec: 5.0, pose: "laugh_bounce" as ArmPose, expr: "laugh" as Expr }]
                 : shotId === 4
-                  ? [{ afterSec: 0, pose: "point" as ArmPose, expr: "grin" as Expr }, { afterSec: 1.2, pose: "two_hand_hold" as ArmPose, expr: "laugh" as Expr }]
+                  // L048/M2: the first build switched grin -> laugh at 1.2 s,
+                  // so the S4 QA sample (f350 = 11.67 s, the 0.03 s gap
+                  // before "sarung") caught squint `laugh` eyes + a
+                  // correctly-closed lip-sync mouth — reading as an ambiguous
+                  // grimace, not a proud show-off. The switch now lands at
+                  // 2.2 s, so the sample frame shows open-eyed `grin`; the
+                  // beat-3 expr change (grin -> laugh) still happens, in
+                  // shot 5.
+                  ? [{ afterSec: 0, pose: "point" as ArmPose, expr: "grin" as Expr }, { afterSec: 2.2, pose: "two_hand_hold" as ArmPose, expr: "laugh" as Expr }]
                   : [{ afterSec: 0, pose: "hands_up_shock" as ArmPose, expr: "grin" as Expr }, { afterSec: 1.0, pose: "laugh_bounce" as ArmPose, expr: "laugh" as Expr }];
         const ibuSteps =
           shotId === 1
@@ -717,8 +803,13 @@ export function createGosipWorld(): StoryWorld {
           makeHero("pak_rt", PAK_RT_TERAS_BASE[0], PAK_RT_TERAS_BASE[2], OUTFIT_PAK_RT, {
             steps: [
               { afterSec: 0, pose: "head_scratch" as ArmPose, expr: "dazed" as Expr },
-              { afterSec: 1.8, pose: "shrug" as ArmPose, expr: "nervous" as Expr },
-              { afterSec: 3.0, pose: "hands_up_shock" as ArmPose, expr: "nervous" as Expr },
+              // L046/M5: the first build held head_scratch until 1.8 s, so the
+              // S12 QA sample (f975 = 1.67 s into the shot) caught the wallet
+              // at the raised hand, hidden by the peci — no wallet visible.
+              // The shrug at 1.5 s puts the open wallet at the lowered hand
+              // for the sample frame; the head-scratch still opens the beat.
+              { afterSec: 1.5, pose: "shrug" as ArmPose, expr: "dazed" as Expr },
+              { afterSec: 2.8, pose: "hands_up_shock" as ArmPose, expr: "nervous" as Expr },
             ],
             prop: DOMPET_PROP,
             lip: lipPakRt,
@@ -784,7 +875,7 @@ export function createGosipWorld(): StoryWorld {
           }),
           makeHero("warga_lotre", WARGA_LOTRE_BASE[0], WARGA_LOTRE_BASE[2], OUTFIT_WARGA_LOTRE, {
             steps: lotreSteps,
-            prop: shotId === 17 ? { kind: "book", col: "#d8cfb8" } : null,
+            prop: shotId === 17 ? KORAN_PROP : null,
             look: 0.2,
           }),
         );

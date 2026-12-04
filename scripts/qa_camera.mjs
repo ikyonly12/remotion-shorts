@@ -286,6 +286,88 @@ const shotLights = [...txt.matchAll(/\{\s*id:\s*(\d+)[^}]*?light:\s*"(\w+)"/g)].
   }
 }
 
+// G9 [L041] macro aimed at an actor: a macroInsertShot whose target sits
+// on a hero actor's base (XZ < 0.5 m) frames the actor's 2D card, not the
+// prop — the card is ~200u tall and a 2D-welded phone is ~26u, so the macro
+// fills with the actor's face/torso and the prop is never seen (gosip S9
+// R1: target = Pak Udin's chest, result = extreme close-up of his face, no
+// phone). Macros MUST target a standalone 3D prop (phone dock, speaker
+// stack, animal, instrument) with its own world position. Hard FAIL: the
+// defect is structural, not a framing nuance — no distance/fov tweak can
+// rescue a macro aimed at a card.
+{
+  const bPath = path.join(path.dirname(path.resolve(arg)), "breakdown.ts");
+  const constMap = new Map();
+  for (const f of [path.resolve(arg), bPath]) {
+    if (!fs.existsSync(f)) continue;
+    const fTxt = fs.readFileSync(f, "utf8");
+    for (const m of fTxt.matchAll(/export const\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?::[^=]+)?=\s*\[\s*([^;\]]+)\]/g)) {
+      const parts = m[2].split(",").slice(0, 3).map((x) => Number(x.trim()));
+      if (parts.length === 3 && parts.every((v) => !Number.isNaN(v))) constMap.set(m[1], parts);
+    }
+  }
+  const heroBases = [];
+  if (fs.existsSync(bPath)) {
+    const bTxt = fs.readFileSync(bPath, "utf8");
+    for (const m of bTxt.matchAll(/export const\s+([A-Za-z_][A-Za-z0-9_]*_BASE)\s*(?::[^=]+)?=\s*\[\s*([^;\]]+)\]/g)) {
+      const parts = m[2].split(",").slice(0, 3).map((x) => Number(x.trim()));
+      if (parts.length === 3 && parts.every((v) => !Number.isNaN(v))) heroBases.push({ name: m[1], pos: parts });
+    }
+  }
+  // Balanced-bracket scan: the target array may hold `NAME[0]` items, so a
+  // plain `[^\]]+` match would stop at the first inner `]`.
+  const balancedArray = (src, fromIdx) => {
+    const open = src.indexOf("[", fromIdx);
+    if (open < 0) return null;
+    let depth = 0;
+    for (let i = open; i < src.length; i++) {
+      if (src[i] === "[") depth++;
+      else if (src[i] === "]") {
+        depth--;
+        if (depth === 0) return src.slice(open + 1, i);
+      }
+    }
+    return null;
+  };
+  const resolveVec = (inner) => {
+    const items = [];
+    let depth = 0;
+    let cur = "";
+    for (const ch of inner) {
+      if (ch === "[") depth++;
+      if (ch === "]") depth--;
+      if (ch === "," && depth === 0) {
+        items.push(cur.trim());
+        cur = "";
+      } else cur += ch;
+    }
+    if (cur.trim()) items.push(cur.trim());
+    const vec = items.slice(0, 3).map((it) => {
+      const idxM = it.match(/^([A-Za-z_][A-Za-z0-9_]*)\[(\d)\]$/);
+      if (idxM && constMap.has(idxM[1])) return constMap.get(idxM[1])[Number(idxM[2])];
+      const v = Number(it);
+      return Number.isNaN(v) ? null : v;
+    });
+    return vec.some((v) => v === null) ? null : vec;
+  };
+  for (const cb of caseBlocks) {
+    if (!cb.body.includes("macroInsertShot")) continue;
+    const tIdx = cb.body.indexOf("target:");
+    if (tIdx < 0) continue;
+    const inner = balancedArray(cb.body, tIdx);
+    const target = inner ? resolveVec(inner) : null;
+    if (!target) continue;
+    for (const hb of heroBases) {
+      const d = Math.hypot(target[0] - hb.pos[0], target[2] - hb.pos[2]);
+      if (d < 0.5) {
+        fail(
+          `Shot ${cb.id}: macroInsertShot targets [${target.map((v) => v.toFixed(2)).join(", ")}] — ${d.toFixed(2)}m (XZ) from hero base ${hb.name} [${hb.pos.join(", ")}]. A macro aimed at an actor frames the 2D character card, not the prop (gosip S9: extreme close-up of the face, no phone). Target a standalone 3D prop with its own world position instead (phone dock, speaker stack, animal). [L041]`,
+        );
+      }
+    }
+  }
+}
+
 console.log(`[CAMERA QA DONE] warnings=${warnings} failures=${failures}`);
 if (failures > 0) {
   console.error(`[CAMERA QA FAIL] ${failures} hard gate(s) failed — fix story.ts before cloud render.`);

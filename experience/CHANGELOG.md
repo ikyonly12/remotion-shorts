@@ -2,6 +2,19 @@
 
 All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-render audits + human-in-the-loop critiques) are logged transparently below.
 
+## [2026-12-04] Fix Round R1 — Stills QA FAIL (`gosip-tiga-kampung`, run 47168376931)
+- Stills QA verdict FAIL: 6 defects + 7 minors. One fix round, root-cause fixes + new hard gates:
+  - `L041_MACRO_TARGETS_STANDALONE_3D_PROP` (critical): S9 macro aimed at the actor's chest showed an extreme close-up of the face, no phone — macros must target a standalone 3D prop (docked chat phone on a stool); gate `qa_camera.mjs` G9 hard-fails macro targets < 0.5 m XZ from any hero base.
+  - `L042_CUTAWAY_BELT_TEXT_SINGLE_SIDED_OPAQUE` (critical): ring text mirrored through a DoubleSide + transparent belt — belt material now FrontSide + opaque.
+  - `L043_CUTAWAY_PORTRAIT_SLICE_FRAMING` (high): 4.2 m rig in 9:16 left ~40% top empty — cutaways now frame a slice per shot, look centred on the rig.
+  - `L044_SIDE_DRESSING_TOWARD_FRONT_UPPER_VENT` (high): side windows moved toward the front (along=-d*0.28) + 1-floor upper vent window; S6 blank side wall fixed in `architecture.ts dressSide`.
+  - `L045_HERO_VS_HERO_LATERAL_SEPARATION` (critical): S17 blue warga ~70% hidden behind Pak RT; gate `qa_occlusion.mjs` O2-HERO ray-tests 5 rays per staged hero (>= 3/5 blocked = FAIL). Also caught a latent S8 warga2 occlusion (fixed by moving the base 0.3 m left).
+  - `L046_HERO_PROP_LEGIBILITY_SCALE` (high): hero props ~2x larger + high-contrast (sarung 60u, key + red fob, open pale wallet, custom koran with red masthead).
+  - `L047_CUTAWAY_DATA_GRAPHICS_VISIBLY_STEPPED` (high): graph bars 0.55/0.85/1.15 (was 0.84/0.92/0.94) + dark `papan_kayu_cat` value labels 0.36 m, graph as shot subject.
+  - `L048_FROZEN_FRAME_EXPR_LEGIBILITY` (medium): squint `laugh` + closed gap mouth reads ambiguous in a still — grin held through the S4 sample frame (switch at 2.2 s).
+- New world elements: standalone 3D chat-phone dock on the right shoulder (x=+2.15, z=-16.0) + dressed balai hall closing the street-end vista behind the S17 confrontation.
+- Gates verified green after the fix: preflight PASS (tsc, ESLint, contract, physics, breakdown, anti-laziness, subtitles, camera diversity, TTS, -14 LUFS), `qa_camera` 0 fail / 2 warn, `qa_occlusion` 0 fail / 4 warn, `qa_transitions` 0/0, `qa_lipsync` 0 fail / 1 warn. New gates verified to FAIL on the pre-fix code (negative control via stash).
+
 ## [2026-12-02] v3.0.0 — Initial Seed from Episodes #1 & #2 + Human Forensic Audit
 - **Episodes Indexed**:
   - `kampung-bentar-doang` (`d5a12bd`): Composite `41.2/100` (Edge-TTS, LRA `1.8`, `dark<28=24.8%`, `dof=1.12`, walk-in-place, no vehicle rig).

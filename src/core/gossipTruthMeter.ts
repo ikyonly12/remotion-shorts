@@ -53,7 +53,13 @@ function makeSentenceBelt(key: string): { mesh: THREE.Mesh; mat: THREE.MeshBasic
     for (let i = 0; i < 3; i++) g.fillText("PAK RT MENANG LOTRE  •  ", 170 + i * 341, 66);
   });
   tex.wrapS = THREE.RepeatWrapping;
-  const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
+  // L042: FrontSide + opaque. DoubleSide + transparent rendered the FAR
+  // side of the belt THROUGH the near side, so its text appeared mirrored
+  // on top of the near-side text (gosip S13/S15 R1: "PAK RT MENANG LOTRE"
+  // unreadable). With FrontSide only the outside surface facing the camera
+  // renders — its UVs run left-to-right across the front arc, so the phrase
+  // reads correctly; the far side is culled, never mirrored through.
+  const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.FrontSide, transparent: false, opacity: 1 });
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, 0.34, 48, 1, true), mat);
   mesh.castShadow = true;
   return { mesh, mat };
@@ -82,25 +88,32 @@ export function createGossipTruthMeterRig(opts: { key: string }): {
   // Mini-gapura frame carrying the labels ABOVE the belt sweep (L031: every
   // cutaway label must clear the swept volume of moving elements — the belt
   // top is y=1.35, so labels sit at y>=2.5 on the beam, never in its path).
-  const postGeo = new THREE.CylinderGeometry(0.05, 0.06, 2.9, 8);
+  // L043: the beam/labels were at y=2.92/2.62 while the S13/S15 cameras
+  // looked at y=1.8 — the beam cut across the upper third and the top 40%
+  // of frame was empty. Beam + labels raised so a rig-centred camera
+  // (look y≈1.5) puts the beam near the top edge, not mid-frame.
+  const postGeo = new THREE.CylinderGeometry(0.05, 0.06, 3.05, 8);
   for (const px of [-1.95, 1.95]) {
     const post = new THREE.Mesh(postGeo, poleMat);
-    post.position.set(px, 1.45, -0.45);
+    post.position.set(px, 1.52, -0.45);
     post.castShadow = true;
     group.add(post);
   }
   const beam = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.12, 0.1), teakMat);
-  beam.position.set(0, 2.92, -0.45);
+  beam.position.set(0, 3.02, -0.45);
   beam.castShadow = true;
   group.add(beam);
 
-  const titleLabel = makeLabel(`gtm_tt_${key}`, ["GOSIP DIULANG 3×", "MAKIN SERING, MAKIN TERASA BENAR"], "papan_kayu_cat", 1.7, 0.42, {
+  // L043/M1: the title was 1.7 m wide at x=-0.95 (spans -1.8..-0.1) — its
+  // left edge was cut in the S13/S15 portrait slices. Narrowed to 1.45 m
+  // and centred on the belt+meter slice.
+  const titleLabel = makeLabel(`gtm_tt_${key}`, ["GOSIP DIULANG 3×", "MAKIN SERING, MAKIN TERASA BENAR"], "papan_kayu_cat", 1.45, 0.42, {
     bg: "#4a3423",
     accentBg: "#d9a24e",
     textCol: "#f2e7ce",
     fontSize: 38,
   });
-  titleLabel.position.set(-0.95, 2.62, -0.38);
+  titleLabel.position.set(-0.85, 2.72, -0.38);
   group.add(titleLabel);
   // L031: neon_box draws its main line in accentBg on a near-white glow —
   // always a DARK accentBg (pale #e09a3e was unreadable in ep07).
@@ -110,7 +123,7 @@ export function createGossipTruthMeterRig(opts: { key: string }): {
     textCol: "#fff3d6",
     fontSize: 42,
   });
-  hasherLabel.position.set(0.95, 2.62, -0.38);
+  hasherLabel.position.set(0.95, 2.72, -0.38);
   group.add(hasherLabel);
 
   // Vertical truth-meter column (left of the belt, clear of its sweep):
@@ -136,13 +149,16 @@ export function createGossipTruthMeterRig(opts: { key: string }): {
     group.add(seg);
     meterMats.push(m);
   }
-  const meterLabel = makeLabel(`gtm_mt_${key}`, ["METER", "KEBENARAN"], "poster_kertas", 0.62, 0.26, {
+  // L047: poster_kertas renders light paper — at 0.62 m wide the two-line
+  // label read as a blank white card in stills. Dark papan_kayu_cat with
+  // cream text stays readable at small sizes.
+  const meterLabel = makeLabel(`gtm_mt_${key}`, ["METER", "KEBENARAN"], "papan_kayu_cat", 0.55, 0.26, {
     bg: "#2b2f38",
     accentBg: "#8a93a6",
     textCol: "#f2ead2",
     fontSize: 40,
   });
-  meterLabel.position.set(-1.35, 2.32, 0.32);
+  meterLabel.position.set(-1.3, 2.32, 0.32);
   group.add(meterLabel);
 
   // Rotating sentence belt around the central pole.
@@ -167,29 +183,36 @@ export function createGossipTruthMeterRig(opts: { key: string }): {
   group.add(pulse);
 
   // Score graph (right of the belt, clear of its sweep): bars 4,2 / 4,6 / 4,7.
+  // L047: the old heights (score * 0.2 = 0.84 / 0.92 / 0.94) were nearly
+  // identical, so the "rising" trend was invisible, and the 0.3 m
+  // poster_kertas value labels read as blank white cards. Heights are now
+  // visibly stepped (0.55 / 0.85 / 1.15 — last bar 2x the first), bars sit
+  // closer together inside the S15 portrait slice, and value labels are
+  // larger, dark papan_kayu_cat, high-contrast.
   const SCORES = [4.2, 4.6, 4.7];
+  const BAR_HEIGHTS = [0.55, 0.85, 1.15];
   const barMats: THREE.MeshStandardMaterial[] = [];
   for (let i = 0; i < 3; i++) {
-    const h = SCORES[i] * 0.2; // 0.84 / 0.92 / 0.94
+    const h = BAR_HEIGHTS[i];
     const m = new THREE.MeshStandardMaterial({
-      color: "#3a2c14",
+      color: "#241a10",
       emissive: "#ffcf7d",
       emissiveIntensity: 0.05,
       roughness: 0.4,
       metalness: 0.1,
     });
     const bar = new THREE.Mesh(new THREE.BoxGeometry(0.3, h, 0.2), m);
-    bar.position.set(1.32 + i * 0.34, 0.5 + h / 2, 0.35);
+    bar.position.set(1.28 + i * 0.32, 0.5 + h / 2, 0.35);
     bar.castShadow = true;
     group.add(bar);
     barMats.push(m);
-    const valLabel = makeLabel(`gtm_v${i}_${key}`, [SCORES[i].toFixed(1).replace(".", ",")], "poster_kertas", 0.3, 0.14, {
+    const valLabel = makeLabel(`gtm_v${i}_${key}`, [SCORES[i].toFixed(1).replace(".", ",")], "papan_kayu_cat", 0.36, 0.18, {
       bg: "#2b2f38",
       accentBg: "#8a93a6",
       textCol: "#ffe9c4",
-      fontSize: 44,
+      fontSize: 50,
     });
-    valLabel.position.set(1.32 + i * 0.34, 0.5 + h + 0.12, 0.46);
+    valLabel.position.set(1.28 + i * 0.32, 0.5 + h + 0.14, 0.46);
     group.add(valLabel);
   }
 
@@ -204,7 +227,6 @@ export function createGossipTruthMeterRig(opts: { key: string }): {
     beltGroup.rotation.y = t * 0.45;
     tmpCol.copy(dimCol).lerp(brightCol, 0.25 + 0.75 * cycleU);
     belt.mat.color.copy(tmpCol);
-    belt.mat.opacity = 0.7 + 0.3 * cycleU;
     for (let i = 0; i < 3; i++) {
       const on = level > i;
       meterMats[i].emissiveIntensity = on ? 1.3 : 0.05;

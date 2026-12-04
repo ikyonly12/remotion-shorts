@@ -519,6 +519,102 @@
       ],
       "enforced_by_gate": "scripts/qa_transitions.mjs",
       "rule": "RULE B (user 2026-12-03 22:44 WIB, SUPERSEDES the location-cut clause of L016_TRANSITION_FRAMING_AND_SUBTITLE_HYGIENE — the rest of L016, whip-pan safety / EDGE_CROP / FX-subtitle hygiene, stays valid): a location or main-subject change between consecutive shots uses a CROSS-DISSOLVE, never a jump cut. A hard cut is allowed ONLY when the camera stays on the SAME subject and only the shot size and/or camera angle changes, paired with camera movement inside the incoming shot. Mechanism: ShotSpec.transition ('dissolve' | 'cut') + dissolveFrames (default 12f) + subject label in story.ts, resolved by resolveShotTransitions() in src/core/camera.ts (legacy explicit xfade preserved verbatim; undeclared boundaries derive dissolve on scene/subject change, cut otherwise) and enabled per composition with transitionRule=\"rule-b\" on ShortComposition — without the opt-in, shipped episodes render identically. Declare scene: on EVERY shot and subject: wherever one subject dominates, or the gate is blind to the change. GATE: node scripts/qa_transitions.mjs <story.ts> hard-FAILS [TRANSITION_JUMP_CUT] on opted-in episodes; pre-Rule-B episodes (no transition: declared anywhere) are grandfathered to WARN, exit 0 — never a hardcoded episode slug list, which would be a private-release leak in the skill templates. CALIBRATION: passes all 8 delivered episodes as legacy warnings (the current episode: 7 jump cuts; three episodes: 2 each; two episodes: 0 because their legacy xfade>0 already dissolves; three episodes declare no scene: so no change is detectable — new episodes MUST label scene:); --strict fails legacy too; --self-test proves the real layersAt dissolve blends mid-cut (2 layers, alpha ~0.5) and the same-subject cut switches in 1 frame. In stills QA, sample the dissolve window itself (mid-blend frame must show BOTH shots mixed) and the frames either side of a same-subject cut. NOTE: a 12f dissolve briefly double-exposes 2D actors — intended standard dissolve look, NOT [TRANSITION_GHOSTING]; that tag now fires only on an UNDECLARED xfade>0 across locations."
+    },
+    {
+      "id": "L041_MACRO_TARGETS_STANDALONE_3D_PROP",
+      "category": "camera",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_camera.mjs G9 (macro target >= 0.5 m XZ from any hero *_BASE)",
+      "rule": "A macroInsertShot MUST target a standalone 3D prop with its own world position (docked phone, speaker stack, animal head), NEVER a point on an actor's body. The 2D character card is ~200u tall and a welded handheld prop is only ~16-26u, so a macro aimed at an actor's chest fills the frame with the actor: ep08 S9 aimed at the chest point and produced an extreme close-up of the face with the head cut at the top edge and no phone anywhere. RULE: build the macro subject as a grounded 3D rig (e.g. a chat phone on a stool dock, screen facing the camera) and aim the macro at its screen centre; keep the subject's identifying feature at 40-80% of frame height (fov ~35, ~1.1 m). Gate G9 hard-fails any macro target within 0.5 m (XZ) of a hero base constant. A macro on an actor is a defect, not a style choice."
+    },
+    {
+      "id": "L042_CUTAWAY_BELT_TEXT_SINGLE_SIDED_OPAQUE",
+      "category": "world",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "stills QA (cutaway ring text legibility)",
+      "rule": "Text wrapped around a 3D ring/belt MUST use a single-sided, fully opaque material (THREE.FrontSide, transparent: false, opacity: 1). A DoubleSide + transparent belt lets the far side's text show through the near side mirrored — ep08 S13/S15 ring text read mirrored on the near side and the episode's key sentence was unreadable (verified with a 2x crop zoom, not a far-side effect). UV analysis: CylinderGeometry u increases toward +x across the front arc and the texture is drawn left-to-right, so the near-side outside surface reads correctly once the mirrored far side is culled. If a still still shows mirrored text after this fix, flip the texture with tex.repeat.x = -1. Never ship a cutaway whose ring text has not been read in a still."
+    },
+    {
+      "id": "L043_CUTAWAY_PORTRAIT_SLICE_FRAMING",
+      "category": "camera",
+      "severity": "high",
+      "weight": 0.95,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "stills QA (cutaway top emptiness)",
+      "rule": "A cutaway rig wider than ~4 m CANNOT be framed whole in a 9:16 portrait frame: fitting the width needs ~4.7-5.0 m of vertical coverage against a ~3.0 m rig, so ~40% of the frame is structurally empty — ep08 S13/S15 left the top 40% empty and piled the rig in the bottom half, with the gapura beam crossing the upper third. RULE: frame a SLICE of the rig per shot (belt+meter slice, graph slice), centre the look on the slice (look y at the rig centre ~1.5 m, never above it), and keep the slice's subject large in frame (radius ~5.0, fov 48-50). Do not widen the camera to 'fit everything' — that is exactly what creates the empty top. Verify in stills that no more than ~15% of the frame top is empty."
+    },
+    {
+      "id": "L044_SIDE_DRESSING_TOWARD_FRONT_UPPER_VENT",
+      "category": "world",
+      "severity": "high",
+      "weight": 0.95,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_occlusion.mjs O1 + stills QA",
+      "rule": "Side dressing on house sides MUST sit toward the FRONT of the face and cover the upper band, or the side still reads as a blank white wall in a follow-track frame. ep08 S6: the left-row house side filled the top-left of the frame as bare plaster because the side window sat at mid-depth (along=-d*0.5, landing on the far half of the face) and 1-floor sides had no dressing above the lis (y 2.74..h). RULE (architecture.ts dressSide): place side windows at along=-d*0.28, pull the roster strip toward the front (local z -1.05..-0.13), and give 1-floor sides a small vent window at baseY+2.38 (0.75x0.45, spanning 2.16..2.60, clearing the main window top 2.10 and the lis 2.62). The occlusion gate counts a face as DRESSED if any dressing exists, so it cannot catch partial coverage — verify dressed sides in stills, never trust the gate alone for this class."
+    },
+    {
+      "id": "L045_HERO_VS_HERO_LATERAL_SEPARATION",
+      "category": "camera",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_occlusion.mjs O2-HERO (5 rays per hero, >=3/5 blocked = FAIL, 2/5 = WARN)",
+      "rule": "Two staged heroes MUST be laterally separated by >= 0.8 m from the camera axis, or the rear hero is hidden behind the front one — ep08 S17 staged the blue warga at [0.3, -23.6] directly behind Pak RT [0, -22.9] on the confrontation camera axis and he was ~70% covered, koran invisible. RULE: never place a hero directly behind another hero on the shot's camera axis; offset the rear hero laterally (>= 0.8 m) or re-block the shot. The old qa_occlusion only modelled crowd cards and only ray-tested the look point, so heroes behind the look point were invisible to it — O2-HERO now ray-tests 5 rays across every staged hero's body (centre + +/-0.125/+/-0.25 m) against other hero cards and walls. A green O1 gate never implied heroes were visible; O2-HERO is the Rule A gate for heroes."
+    },
+    {
+      "id": "L046_HERO_PROP_LEGIBILITY_SCALE",
+      "category": "props",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "stills QA (hero prop visible at QA sample frame)",
+      "rule": "A hero prop that carries story meaning MUST be large and high-contrast enough to read at the QA sample frame, or it is invisible. ep08 R1: the car key was ~14u (too small to read as a key), the sarung 36u wide was cut at the frame edge, the wallet 32u closed and dark brown was hidden by the raised hand, and the generic dark book stood in for a lotre newspaper. RULE: scale story props ~2x the first-build size (sarung 60u, key ring 11u + red fob, wallet open with pale interior + gold clasp, koran as a custom white paper with red masthead band + dark headline strokes), frame the prop inside the shot (not at the edge), and schedule the holding hand LOW at the QA sample frame (head_scratch until 1.8 s hid the wallet behind the peci at f975 — move the reveal earlier). Verify every hero prop is identifiable in its sample still."
+    },
+    {
+      "id": "L047_CUTAWAY_DATA_GRAPHICS_VISIBLY_STEPPED",
+      "category": "world",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "stills QA (graph rise + value labels legible)",
+      "rule": "A data graphic in a cutaway MUST show its change visibly: bar heights visibly stepped (last >= 2x first) and value labels >= 0.34 m on a dark high-contrast label style, framed as the shot subject. ep08 S15: bar heights 0.84/0.92/0.94 (scores 4.2/4.6/4.7 x 0.2) were nearly identical so no rise was visible, and the 0.3 m value labels on light paper read as blank white cards cut at the frame edge. RULE: decouple bar heights from raw values (0.55/0.85/1.15 for the same scores), use papan_kayu_cat labels 0.36x0.18 m fontSize 50 placed above each bar, and give the graph its own slice shot centred on it. A chart whose values cannot be read in a still is set dressing, not evidence."
+    },
+    {
+      "id": "L048_FROZEN_FRAME_EXPR_LEGIBILITY",
+      "category": "acting",
+      "severity": "medium",
+      "weight": 0.8,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "stills QA (hero expr readable at sample frame)",
+      "rule": "A hero expression MUST read unambiguously in a frozen still at the QA sample frame: a squint-eyes expression (laugh) combined with a correctly-closed lip-sync mouth (a 0.034 s inter-word gap) reads as ambiguous/angry in a still even though the video is correct. ep08 S4 switched grin -> laugh at 1.2 s, so f350 caught squint eyes + closed mouth and Bu Siti's expression was flagged ambiguous. RULE: keep hero expressions eye-open (grin) at QA sample frames and schedule expression switches after the sample frame (grin held through f350, switch at 2.2 s). The lip-sync gate passes a closed mouth in a gap — the stills QA does not — so plan expressions against the sample frame, not just the beat."
     }
   ]
 }

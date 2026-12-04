@@ -57,6 +57,7 @@ import {
   PAK_UDIN_RONDA_BASE,
   PAK_UDIN_WALK_END,
   PAK_UDIN_WALK_START,
+  PHONE_DOCK_POS,
   WARGA_RONDA_BASE,
 } from "./breakdown";
 import rawWords from "./voice/words.json";
@@ -127,13 +128,13 @@ export const DOF_STOPS: DofStop[] = [
   { f: 450, cInf: 14.0, focus: (f) => { const p = udinWalkPos(f); return [p[0], 1.35, p[2]]; } },
   { f: 580, cInf: 12.5, focus: () => [0, 1.35, -18.55] },
   { f: 648, cInf: 14.0, focus: () => [PAK_UDIN_RONDA_BASE[0], 1.45, PAK_UDIN_RONDA_BASE[2]] },
-  { f: 682, cInf: 15.5, focus: () => [PAK_UDIN_RONDA_BASE[0], 1.15, PAK_UDIN_RONDA_BASE[2]] },
+  { f: 682, cInf: 15.5, focus: () => [PHONE_DOCK_POS[0], PHONE_DOCK_POS[1], PHONE_DOCK_POS[2]] },
   { f: 814, cInf: 14.5, focus: () => [PAK_UDIN_RONDA_BASE[0], 1.45, PAK_UDIN_RONDA_BASE[2]] },
   { f: 887, cInf: 14.0, focus: () => [PAK_UDIN_RONDA_BASE[0], 1.45, PAK_UDIN_RONDA_BASE[2]] },
   { f: 925, cInf: 14.5, focus: () => [PAK_RT_TERAS_BASE[0], 1.45, PAK_RT_TERAS_BASE[2]] },
   { f: 1023, cInf: 10.5, focus: () => [CUTAWAY_CORE[0], 1.35, CUTAWAY_CORE[2]] },
   { f: 1102, cInf: 12.0, focus: () => [CUTAWAY_CORE[0], 1.5, CUTAWAY_CORE[2]] },
-  { f: 1151, cInf: 11.0, focus: () => [0.95, 0.75, CUTAWAY_Z] },
+  { f: 1151, cInf: 11.0, focus: () => [1.6, 0.9, CUTAWAY_Z] },
   { f: 1371, cInf: 10.0, focus: () => [CUTAWAY_CORE[0], 1.1, CUTAWAY_CORE[2]] },
   { f: 1439, cInf: 12.5, focus: () => [0, 1.35, -22.7] },
   { f: 1565, cInf: 14.5, focus: () => [PAK_RT_BALAI_BASE[0], 1.45, PAK_RT_BALAI_BASE[2]] },
@@ -180,12 +181,16 @@ export function cameraFor(shotId: number, f: number): Cam {
         t,
       });
     case 4:
-      // Speaker close-up: Bu Siti shows off the sarung — MCU, dist 2.5 (L027:
-      // head + kerudung fully in frame at u=0 AND u=1).
+      // Speaker close-up: Bu Siti shows off the sarung — MCU, dist 2.6 (L027:
+      // head + kerudung fully in frame at u=0 AND u=1). L046/D6: the first
+      // build used sideOffset -1.2, which pushed her pointing hand + the
+      // sarung prop off the right frame edge (R1: a sliver of red at the
+      // edge). More frontal (-0.6) + enlarged sarung prop keeps the prop
+      // inside the frame.
       return speakerCloseShot({
         speakerBase: BU_SITI_BASE,
-        sideOffset: -1.2,
-        dist: 2.5,
+        sideOffset: -0.6,
+        dist: 2.6,
         fov: 36,
         progress: u,
         push: 0.2,
@@ -239,20 +244,26 @@ export function cameraFor(shotId: number, f: number): Cam {
         t,
       });
     case 9:
-      // Macro insert: the RT-group phone screen — "mobil" erased, "LOTRE"
-      // written in. L024: a phone screen is small, so this macro is CLOSE
-      // (~1.15 m, fov 38) like the 95/100 champion's ~1 m phone macros;
-      // verify the screen + text fill 40-80% of frame height in stills.
+      // Macro insert: the RT-group chat phone — a STANDALONE 3D phone on a
+      // dock (L041), NOT the 2D phone welded to Pak Udin's hand. The first
+      // build aimed this macro at the actor's chest ([-0.6, 1.15, -18.2],
+      // offset 1.14 m) and the actor card filled the frame — extreme
+      // close-up of Pak Udin's face, no phone anywhere (R1 D1). The docked
+      // phone is 0.44 m tall at ~1.1 m, fov 35 — the screen fills ~60% of
+      // frame height (L024), same geometry as the champion's phone macros.
+      // The macro approaches from +x (offset +0.46) — the dock stands on
+      // the right shoulder, so nothing (lamp, sign, trash can) intrudes
+      // into the narrow macro frame.
       return driftCam(
         fullCam(
           macroInsertShot({
-            target: [PAK_UDIN_RONDA_BASE[0], 1.15, PAK_UDIN_RONDA_BASE[2]],
-            offset: [-0.55, 0.3, 0.95],
-            fov: 38,
+            target: [PHONE_DOCK_POS[0], PHONE_DOCK_POS[1], PHONE_DOCK_POS[2]],
+            offset: [0.46, 0.06, 0.98],
+            fov: 35,
           }),
         ),
         u,
-        { push: 0.05, fovDelta: -1.0 },
+        { push: 0.1, fovDelta: -1.6 },
       );
     case 10:
       // Speaker close-up: Pak Udin reads the phone — HP 2D-welded in hand (L019).
@@ -297,9 +308,15 @@ export function cameraFor(shotId: number, f: number): Cam {
       });
     case 13:
       // Cutaway B-roll orbit: the sentence belt turns, the truth meter climbs.
+      // L043/D3: the first build orbited the WHOLE 4.2 m rig from 5.4 m with
+      // look y=1.8 — a 9:16 frame cannot fit a wide rig whole, so the rig
+      // sat in the bottom half with ~40% empty top (and the gapura beam cut
+      // across the upper third). Portrait cutaways frame a SLICE: this shot
+      // is the belt + meter slice (centre x=-0.35, look y=1.5 = rig centre),
+      // so the rig fills the frame vertically with the beam near the top edge.
       return cutawayBrollShot({
-        center: CUTAWAY_CORE,
-        radius: 5.4,
+        center: [-0.35, 1.05, CUTAWAY_Z],
+        radius: 5.0,
         height: 0.55,
         arcStartRad: -0.35,
         arcEndRad: 0.15,
@@ -308,25 +325,30 @@ export function cameraFor(shotId: number, f: number): Cam {
       });
     case 14:
       // Orbit arc continues around the meter at full level 3, sentence glaring.
+      // L043: reframed like S13 (radius 5.2, look y=1.7) instead of the
+      // first build's high orbit (look y=2.65) that cropped the rig.
       return orbitArcShot({
         center: CUTAWAY_CORE,
-        radius: 4.6,
-        height: 1.6,
+        radius: 5.2,
+        height: 1.2,
         startDeg: -30,
         endDeg: 25,
         progress: u,
         fov: 48,
-        lookYOffset: 1.3,
+        lookYOffset: 0.35,
         t,
       });
     case 15:
       // Cutaway B-roll orbit: HASHER 1977 + graph 4,2 -> 4,6 -> 4,7 lights up.
+      // L043/D4: the first build centred the whole rig, so the graph sat at
+      // the right frame edge as a cut-off white card. This shot is the
+      // GRAPH slice (centre x=+0.85): graph + HASHER label + belt, all inside.
       return cutawayBrollShot({
-        center: [0.2, 1.0, CUTAWAY_Z],
-        radius: 5.2,
-        height: 0.6,
-        arcStartRad: 0.3,
-        arcEndRad: 0.62,
+        center: [0.85, 1.05, CUTAWAY_Z],
+        radius: 5.0,
+        height: 0.55,
+        arcStartRad: 0.25,
+        arcEndRad: 0.55,
         fov: 48,
         progress: u,
       });

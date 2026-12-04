@@ -50,6 +50,14 @@
  *           blocker on an EDGE ray warns. A background character partly
  *           blocked is a warn, never a fail — only the look-point subject
  *           (the main / speaking character) can fail O2.
+ *        O2-HERO [HERO_OCCLUSION] (L045) — one STAGED HERO hidden behind
+ *           another hero: 5 rays across each staged hero's body (centre +
+ *           +/-0.125/0.25 m); one other hero (or a wall) blocking >= 3/5
+ *           hard-FAILS, 2/5 warns. The old gate modelled only crowd cards,
+ *           so a hero standing directly behind another hero on the camera
+ *           axis passed O2 while ~70% hidden in the render (gosip S17 R1).
+ *           Back-facing heroes (an intentional OTS shoulder) never count
+ *           as blockers.
  *
  * CALIBRATION (validated against all 8 delivered episodes): O1 is a
  * WARNING, not a hard fail — the same lesson as `qa_camera.mjs` G2-G6.
@@ -513,6 +521,66 @@ function parseCrowdCards(worldTxt) {
   return cards;
 }
 
+// Hero actor cards (L045): `makeHero("id", BASE[0], BASE[2], OUTFIT, {...})`
+// calls inside `if (shotId ...)` blocks, with the base resolved from the
+// sibling breakdown.ts. The old gate modelled ONLY crowd cards, so a hero
+// standing directly behind another hero on the camera axis was invisible
+// to it — gosip S17 shipped warga_lotre ~70% hidden behind Pak RT with
+// O2 green. A hero card is the same 0.55 m x 1.75 m billboard as a crowd
+// card; `facing: "back"` cards (an intentional OTS foreground shoulder)
+// never count as blockers. Calls with a dynamic position (e.g. a walking
+// actor's `ap[0], ap[2]`) are skipped — the base is not a constant.
+function parseHeroCards(worldTxt, worldDir) {
+  const ifBlocks = [];
+  const ifRe = /if\s*\((shotId[^)]*)\)\s*\{/g;
+  let m;
+  while ((m = ifRe.exec(worldTxt)) !== null) {
+    const cond = m[1];
+    const shots = new Set();
+    for (const em of cond.matchAll(/shotId\s*===\s*(\d+)/g)) shots.add(Number(em[1]));
+    const rangeM = cond.match(/shotId\s*>=\s*(\d+)\s*&&\s*shotId\s*<=\s*(\d+)/);
+    if (rangeM) for (let s = Number(rangeM[1]); s <= Number(rangeM[2]); s++) shots.add(s);
+    if (shots.size === 0) continue;
+    const openIdx = worldTxt.indexOf("{", m.index);
+    const block = openIdx >= 0 ? balancedBlock(worldTxt, openIdx) : null;
+    if (!block) continue;
+    ifBlocks.push({ shots, start: openIdx, end: openIdx + block.length });
+  }
+  const balancedParens = (src, fromIdx) => {
+    const open = src.indexOf("(", fromIdx);
+    if (open < 0) return null;
+    let depth = 0;
+    for (let i = open; i < src.length; i++) {
+      if (src[i] === "(") depth++;
+      else if (src[i] === ")") {
+        depth--;
+        if (depth === 0) return src.slice(open + 1, i);
+      }
+    }
+    return null;
+  };
+  const byShot = new Map();
+  const heroRe = /makeHero\(\s*"([^"]+)",\s*([A-Z][A-Z0-9_]*)\[0\],\s*[A-Z][A-Z0-9_]*\[2\]/g;
+  while ((m = heroRe.exec(worldTxt)) !== null) {
+    // Smallest enclosing `if (shotId ...)` block wins (nested conditions).
+    let best = null;
+    for (const b of ifBlocks) {
+      if (m.index >= b.start && m.index < b.end && (!best || b.end - b.start < best.end - best.start)) best = b;
+    }
+    if (!best) continue;
+    const pos = resolveConstPos(worldDir, m[2]);
+    if (!pos) continue;
+    const callTxt = balancedParens(worldTxt, m.index) ?? "";
+    const facingM = callTxt.match(/facing:\s*"(back|front|side)"/);
+    const hero = { id: m[1], x: pos[0], z: pos[2], back: facingM?.[1] === "back" };
+    for (const s of best.shots) {
+      if (!byShot.has(s)) byShot.set(s, []);
+      byShot.get(s).push(hero);
+    }
+  }
+  return byShot;
+}
+
 // Resolve a `...CONST` spread position from the sibling breakdown.ts
 // (`export const NAME ... = [x, y, z]`).
 function resolveConstPos(worldDir, name) {
@@ -584,6 +652,7 @@ console.log(`[OCCLUSION QA] ${samples.length} camera samples from ${source} (${s
 
 let boxes = [];
 let crowdCards = [];
+let heroCardsByShot = new Map();
 let streetNote = "";
 if (fs.existsSync(worldPath)) {
   const worldTxt = fs.readFileSync(worldPath, "utf8");
@@ -592,8 +661,9 @@ if (fs.existsSync(worldPath)) {
   boxes.push(...parseStandaloneBuildings(worldTxt));
   boxes.push(...parseHeroPosts(worldTxt, path.dirname(worldPath)));
   crowdCards = parseCrowdCards(worldTxt);
+  heroCardsByShot = parseHeroCards(worldTxt, path.dirname(worldPath));
   streetNote = streets.map((s) => `${s.key}: ${s.archetype} seed=${s.seed} L=${s.lengthM}m alley=${s.alleyWidthM}m wallFace=${(s.alleyWidthM * 0.5 + (s.withDrainGutter ? 2.15 : 1.55)).toFixed(2)}m lot=${s.reserveHeroLot ? `${s.reserveHeroLot.side}@z=${s.reserveHeroLot.z}` : "none"} sideDetail=${s.sideDetail} offset=[${s.offset.join(",")}]`).join(" | ");
-  console.log(`[OCCLUSION QA] Geometry: ${boxes.filter((b) => b.kind === "house").length} houses + ${boxes.filter((b) => b.kind === "pole").length} poles + ${crowdCards.length} crowd cards. ${streetNote || "(no createVillageStreet call found)"}`);
+  console.log(`[OCCLUSION QA] Geometry: ${boxes.filter((b) => b.kind === "house").length} houses + ${boxes.filter((b) => b.kind === "pole").length} poles + ${crowdCards.length} crowd cards + ${[...heroCardsByShot.values()].flat().length} hero cards. ${streetNote || "(no createVillageStreet call found)"}`);
 } else {
   console.log(`[OCCLUSION QA] No world.ts at ${worldPath} — geometry unavailable, raycast skipped.`);
 }
@@ -714,6 +784,52 @@ if (samples.length === 0) {
       warn(
         `O1 [BARE_SIDE_WALL] ${tag} — bare side/back wall covers ${(bareFrac * 100).toFixed(0)}% of frame (single plane ${(worstPlane * 100).toFixed(0)}% [${worstKey}]). Verify the exact frame in stills: reframe onto a detailed front facade or dress the exposed side (L033).`,
       );
+    }
+    // ---- O2-HERO [HERO_OCCLUSION] (L045) — one hero hidden behind another ----
+    // The centre/edge sightline checks above only test rays to the LOOK
+    // point; they cannot see a background hero standing behind a foreground
+    // hero (both are past the look point). Cast 5 rays across each staged
+    // hero's body (centre + ±0.125/±0.25 m lateral): if ONE other hero (or
+    // a wall) blocks >= 3/5 of them, that hero is substantially hidden in
+    // the render — hard FAIL. 2/5 warns (partial overlap worth a stills
+    // check). Back-facing heroes (an intentional OTS shoulder) never count
+    // as blockers.
+    {
+      const heroes = heroCardsByShot.get(s.shot) ?? [];
+      for (const h of heroes) {
+        const blockers = new Map();
+        for (const off of [-0.25, -0.125, 0, 0.125, 0.25]) {
+          const target = [h.x + right[0] * off, 0.9, h.z + right[2] * off];
+          const dir = norm(sub(target, s.pos));
+          const dist = len(sub(target, s.pos));
+          const hit = nearestHit(s.pos, dir, boxes);
+          if (hit && hit.t < dist - 0.1) {
+            const k = `wall ${hit.face} ${hit.box.id}`;
+            blockers.set(k, (blockers.get(k) ?? 0) + 1);
+            continue;
+          }
+          for (const o of heroes) {
+            if (o === h || o.back) continue;
+            const t = billboardHitT(s.pos, dir, o.x, o.z, 0.275, 0.875, 0.875);
+            if (t !== null && t < dist - 0.1) {
+              const k = `hero ${o.id} at (${o.x}, ${o.z})`;
+              blockers.set(k, (blockers.get(k) ?? 0) + 1);
+              break;
+            }
+          }
+        }
+        for (const [label, count] of blockers) {
+          if (count >= 3) {
+            fail(
+              `O2 [HERO_OCCLUSION] ${tag} — hero ${h.id} at (${h.x}, ${h.z}) is HIDDEN behind ${label} (${count}/5 body rays blocked). Rule A: every staged hero must be visible — offset the hidden hero laterally (>= 0.8 m) from the hero in front of it. [L045]`,
+            );
+          } else if (count >= 2) {
+            warn(
+              `O2 [HERO_OCCLUSION] ${tag} — hero ${h.id} at (${h.x}, ${h.z}) is partly behind ${label} (${count}/5 body rays blocked). Verify in stills the hero is fully visible. [L045]`,
+            );
+          }
+        }
+      }
     }
     if (centreBlock) {
       if (centreBlock.kind === "wall" || centreBlock.kind === "crowd") {

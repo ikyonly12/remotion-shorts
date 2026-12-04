@@ -481,10 +481,14 @@ export function createModularBuilding(opts: ModularBuildingOpts): THREE.Group {
   // all shipped episodes render identically. Each dressed side gets four
   // elements, all built from the same materials as the front (glassWin /
   // woodMat / metalMat / darkRecess / checkerMat / wallMat — no new assets):
-  // a barred side window at mid-depth (one per floor), a roster vent strip
-  // high on the wall toward the front, a checker-tile dado band along the
-  // base (keramik bawah tembok wraps the corner on real houses), and a
-  // horizontal plaster lis breaking up the blank upper wall. All protrusions
+  // a barred side window at mid-height (one per floor; 1-floor sides add a
+  // small vent window above it), a roster vent strip high on the wall
+  // toward the front, a checker-tile dado band along the base (keramik bawah
+  // tembok wraps the corner on real houses), and a horizontal plaster lis
+  // breaking up the blank upper wall. L044: windows/roster sit toward the
+  // FRONT of the side (along = -d*0.28), because a camera looking along the
+  // gang sees the near half of the side — mid-depth dressing lands on the
+  // far half and the near half stays blank. All protrusions
   // stay <= 0.17 m out from the wall — inside the 0.45 m minimum gap between
   // neighbouring houses — and everything sits at z < 0, clear of the front
   // awning/posts/veranda (all at z >= 0).
@@ -512,15 +516,29 @@ export function createModularBuilding(opts: ModularBuildingOpts): THREE.Group {
           g.add(bar);
         }
       };
-      addSideWindow(-d * 0.5, baseY + 1.58, 0.95, 1.05);
-      if (isTwoFloor) addSideWindow(-d * 0.5, baseY + 4.35, 1.1, 1.15);
+      // L044: the side window used to sit at mid-depth (along = -d*0.5),
+      // which lands on the FAR half of the street-facing side — the half a
+      // down-the-gang camera actually sees (the near half, by the front
+      // corner) had only the thin lis/dado bands, and a 1-floor side had
+      // NO dressing at all in the whole band above the lis (y 2.74..h):
+      // gosip S6 R1 showed exactly that as a big blank white upper wall.
+      // Windows/roster now sit toward the FRONT of the side (along =
+      // -d*0.28, still clear of the front awning/posts at z >= 0), and
+      // 1-floor sides get a small upper vent window in the blank band.
+      addSideWindow(-d * 0.28, baseY + 1.58, 0.95, 1.05);
+      if (isTwoFloor) addSideWindow(-d * 0.28, baseY + 4.35, 1.1, 1.15);
+      // 1-floor sides: a small vent window in the gap between the main
+      // window top (2.10) and the lis (2.62) — without it the whole band
+      // above the lis reads as one blank plaster plane from a close oblique
+      // camera (gosip S6 R1). Centred at 2.38 so it clears both (2.16..2.60).
+      else addSideWindow(-d * 0.28, baseY + 2.38, 0.75, 0.45);
       // Roster vent strip high on the side toward the front — same dark
       // recess + ribs recipe as the roster above the front door.
       const [rx0, rx1] = xOut(0.014, 0.055);
       const rosterY = baseY + h - 0.55;
-      const roster = new THREE.Mesh(boxGeo(V(rx0, rosterY, -1.31), V(rx1, rosterY + 0.26, -0.39), 0, true), darkRecess);
+      const roster = new THREE.Mesh(boxGeo(V(rx0, rosterY, -1.05), V(rx1, rosterY + 0.26, -0.13), 0, true), darkRecess);
       g.add(roster);
-      for (let rz = -1.19; rz <= -0.5; rz += 0.17) {
+      for (let rz = -0.93; rz <= -0.24; rz += 0.17) {
         const [ribx0, ribx1] = xOut(0.02, 0.075);
         const rib = new THREE.Mesh(boxGeo(V(ribx0, rosterY, rz - 0.025), V(ribx1, rosterY + 0.26, rz + 0.025), 0, true), wallMat);
         g.add(rib);
