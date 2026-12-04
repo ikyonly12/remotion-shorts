@@ -76,7 +76,7 @@ function makeLabel(
  */
 function makePlaceboBelt(key: string): { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial } {
   const tex = ctex(`pb_belt_${key}`, 1024, 128, (g) => {
-    g.fillStyle = "#241d16";
+    g.fillStyle = "#ff0000";
     g.fillRect(0, 0, 1024, 128);
     g.fillStyle = "#ffd98a";
     g.font = "bold 52px sans-serif";
@@ -89,7 +89,7 @@ function makePlaceboBelt(key: string): { mesh: THREE.Mesh; mat: THREE.MeshBasicM
     g.save();
     g.translate(1024, 0);
     g.scale(-1, 1);
-    for (let i = 0; i < 3; i++) g.fillText("HARAPANX • ENDORFIN • NYERI REDA  •  ", 170 + i * 341, 66);
+    for (let i = 0; i < 3; i++) g.fillText("HARAPANX • ENDORFIN • NYERI REDAX  •  ", 170 + i * 341, 66);
     g.restore();
   });
   tex.wrapS = THREE.RepeatWrapping;
