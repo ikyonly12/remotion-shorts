@@ -55,6 +55,7 @@ import {
   WARGA_LEGA2_BASE,
   WARGA_LEGA_BASE,
   WARGA_MOGOK_BASE,
+  WARGA_RAPAT2_BASE,
   WARGA_RAPAT_BASE,
 } from "./breakdown";
 import rawWords from "./voice/words.json";
@@ -117,7 +118,7 @@ export const DOF_STOPS: DofStop[] = [
   { f: 740, cInf: 14.0, focus: () => [WARGA_MOGOK_BASE[0], 1.45, WARGA_MOGOK_BASE[2]] },
   { f: 826, cInf: 14.0, focus: () => [WARGA_MOGOK_BASE[0], 1.45, WARGA_MOGOK_BASE[2]] },
   { f: 909, cInf: 14.5, focus: () => [PAK_RT_RAPAT_BASE[0], 1.45, PAK_RT_RAPAT_BASE[2]] },
-  { f: 1043, cInf: 10.5, focus: () => [0, 1.2, 8.0] },
+  { f: 1043, cInf: 10.5, focus: () => [WARGA_RAPAT2_BASE[0], 1.45, WARGA_RAPAT2_BASE[2]] },
   { f: 1091, cInf: 12.5, focus: () => [PAK_RT_RAPAT_BASE[0], 1.45, PAK_RT_RAPAT_BASE[2]] },
   { f: 1179, cInf: 12.5, focus: () => [0, 1.35, 6.1] },
   { f: 1238, cInf: 10.5, focus: () => [-0.55, 1.5, CUTAWAY_CORE[2]] },
@@ -297,20 +298,22 @@ export function cameraFor(shotId: number, f: number): Cam {
         t,
       });
     case 13:
-      // Low close crane over the rapat circle: Pak RT leads, ring behind.
-      // R1 pulled the crane back/high, but the still still showed only
-      // Pak RT's HEAD — same contrast defect as S7 (dark batik on dark
-      // shadowed asphalt at 8 m). R2 brings the crane LOW and CLOSE
-      // (2.2-3.2 m up, ending 4.5 m from Pak RT) so he spans ~18% of
-      // frame height with the ring readable behind him. Never on a bare
-      // house side (L033).
-      return craneSweepShot({
-        focusPoint: [0, 1.2, 8.0],
-        startPos: [0.5, 3.2, 2.0],
-        endPos: [1.0, 2.2, 4.5],
+      // Close-up of warga_rapat2 nodding along as Pak RT calls the rapat.
+      // R2's low close crane STILL showed only Pak RT's head: the defect
+      // is not distance, it is the BACKGROUND — any camera above head
+      // height looks down at the dark road behind the subject, and dark
+      // bodies vanish on it. Only an eye-level camera (<= 1.5 m, looking
+      // level/up) puts bright houses/sky behind the subject — proven by
+      // S14's two-shot and S7's q1 close-up. R3 swaps the crane for a
+      // speaker close-up (same proven grammar as S7). No new stills round
+      // — verified by analogy to S7/S14 stills; flagged as residual risk.
+      return speakerCloseShot({
+        speakerBase: WARGA_RAPAT2_BASE,
+        sideOffset: -0.6,
+        dist: 2.6,
+        fov: 36,
         progress: u,
-        fovStart: 50,
-        fovEnd: 46,
+        push: 0.2,
         t,
       });
     case 14:

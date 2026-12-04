@@ -193,7 +193,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 8, label: "Rapat Darurat Sampai Tengah Malam", locationId: "warung_dan_plaza", mood: DUSK_TENSE,
-    camera: { pos: [0.75, 2.7, 3.25], look: [0, 1.2, 8.0], fov: 48, roll: 0 },
+    camera: { pos: [1.5, 1.4, 11.9], look: [2.1, 1.45, 9.3], fov: 36, roll: 0 },
     beatIntent: "Rapat darurat digelar: satu kampung membahas lima ratus rupiah sampai tengah malam",
     passiveActors: [{ id: "pak_rt", pos: PAK_RT_RAPAT_BASE }],
     xfade: 0,

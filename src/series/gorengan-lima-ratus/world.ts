@@ -75,6 +75,7 @@ import {
   WARGA_LEGA2_BASE,
   WARGA_LEGA_BASE,
   WARGA_MOGOK_BASE,
+  WARGA_RAPAT2_BASE,
   WARGA_RAPAT_BASE,
 } from "./breakdown";
 import { KICKS, SHOT_BEATS, SHOTS, WORDS, cameraFor } from "./story";
@@ -140,12 +141,29 @@ const OUTFIT_WARGA_LEGA2: Outfit = {
   build: "adult",
 };
 
+// R3: second rapat villager (S13 close-up subject) — terracotta + peci,
+// distinct from warga_rapat (brown stripes + cap) and all heroes.
+const OUTFIT_WARGA_RAPAT2: Outfit = {
+  jacket: "#a85a4a",
+  pattern: "dots",
+  patternCol: "#f2e4ce",
+  pants: "#2e2a26",
+  boots: "#241d18",
+  skin: "#e6b896",
+  hair: "#1c191d",
+  hairStyle: "sidepart",
+  hat: "peci",
+  hatCol: "#1f1f24",
+  build: "adult",
+};
+
 const HERO_OUTFITS: Outfit[] = [
   OUTFIT_BU_SITI,
   OUTFIT_PAK_RT,
   OUTFIT_MAS_BAGUS,
   OUTFIT_WARGA_MOGOK,
   OUTFIT_WARGA_RAPAT,
+  OUTFIT_WARGA_RAPAT2,
   OUTFIT_WARGA_LEGA,
   OUTFIT_WARGA_LEGA2,
 ];
@@ -960,7 +978,8 @@ export function createGorenganWorld(): StoryWorld {
       }
 
       if (shotId === 13) {
-        // Rapat circle crane: Pak RT leads, plaza crowd in a ring.
+        // Rapat circle: Pak RT leads, plaza crowd in a ring, warga_rapat2
+        // (R3 close-up subject) nods along beside him.
         actors.push(
           makeHero("pak_rt", PAK_RT_RAPAT_BASE[0], PAK_RT_RAPAT_BASE[2], OUTFIT_PAK_RT, {
             steps: [
@@ -970,6 +989,14 @@ export function createGorenganWorld(): StoryWorld {
             prop: null,
             look: 0.2,
             scale: 1.02,
+          }),
+          makeHero("warga_rapat2", WARGA_RAPAT2_BASE[0], WARGA_RAPAT2_BASE[2], OUTFIT_WARGA_RAPAT2, {
+            steps: [
+              { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "neutral" as Expr },
+              { afterSec: 0.8, pose: "laugh_bounce" as ArmPose, expr: "grin" as Expr },
+            ],
+            prop: null,
+            look: -0.2,
           }),
         );
         actors.push(...plazaCrowd());
