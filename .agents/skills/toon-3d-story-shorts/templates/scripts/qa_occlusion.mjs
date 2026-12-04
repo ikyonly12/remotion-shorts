@@ -307,7 +307,8 @@ function parseStreets(worldTxt) {
     }
     const lengthM = numField("lengthM") ?? 48;
     const alleyWidthM = numField("alleyWidthM") ?? pal.defaultWidthM;
-    const withDrainGutter = boolField("withDrainGutter", true);
+    // Default is FALSE since Stage 1 (S2a): a street has no gutter unless opted in.
+    const withDrainGutter = boolField("withDrainGutter", false);
     let reserveHeroLot = null;
     const lotM = block.match(/reserveHeroLot:\s*\{([^}]*)\}/);
     if (lotM) {
@@ -394,7 +395,10 @@ function buildBoxes(streets) {
   const boxes = [];
   for (const st of streets) {
     const pal = PALETTES[st.archetype];
-    const wallFaceDist = st.alleyWidthM * 0.5 + (st.withDrainGutter ? 2.15 : 1.55);
+    // Stage 1: the house setback is alleyWidthM/2 + 2.15 ALWAYS, gutter or
+    // not — the old no-gutter 1.55 let building fronts project into the
+    // road (the gutter-on 2.15 only masked it). Must match architecture.ts.
+    const wallFaceDist = st.alleyWidthM * 0.5 + 2.15;
     const resW = st.reserveHeroLot?.width ?? 6.2;
     const [ox, , oz] = st.offset;
     let idx = 0;
@@ -662,7 +666,7 @@ if (fs.existsSync(worldPath)) {
   boxes.push(...parseHeroPosts(worldTxt, path.dirname(worldPath)));
   crowdCards = parseCrowdCards(worldTxt);
   heroCardsByShot = parseHeroCards(worldTxt, path.dirname(worldPath));
-  streetNote = streets.map((s) => `${s.key}: ${s.archetype} seed=${s.seed} L=${s.lengthM}m alley=${s.alleyWidthM}m wallFace=${(s.alleyWidthM * 0.5 + (s.withDrainGutter ? 2.15 : 1.55)).toFixed(2)}m lot=${s.reserveHeroLot ? `${s.reserveHeroLot.side}@z=${s.reserveHeroLot.z}` : "none"} sideDetail=${s.sideDetail} offset=[${s.offset.join(",")}]`).join(" | ");
+  streetNote = streets.map((s) => `${s.key}: ${s.archetype} seed=${s.seed} L=${s.lengthM}m alley=${s.alleyWidthM}m wallFace=${(s.alleyWidthM * 0.5 + 2.15).toFixed(2)}m lot=${s.reserveHeroLot ? `${s.reserveHeroLot.side}@z=${s.reserveHeroLot.z}` : "none"} sideDetail=${s.sideDetail} offset=[${s.offset.join(",")}]`).join(" | ");
   console.log(`[OCCLUSION QA] Geometry: ${boxes.filter((b) => b.kind === "house").length} houses + ${boxes.filter((b) => b.kind === "pole").length} poles + ${crowdCards.length} crowd cards + ${[...heroCardsByShot.values()].flat().length} hero cards. ${streetNote || "(no createVillageStreet call found)"}`);
 } else {
   console.log(`[OCCLUSION QA] No world.ts at ${worldPath} — geometry unavailable, raycast skipped.`);

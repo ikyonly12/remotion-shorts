@@ -400,6 +400,42 @@ hzGroup.traverse((obj) => {
 });
 assert.equal(hzIntruders.length, 0, `[HORIZON_CORRIDOR_3D] Expected 0 urban horizon blocks inside alley corridor, found: ${hzIntruders.join(", ")}`);
 
+// Test 9 (S6e, Stage 1): REAL-EPISODE scenario — a shipped episode's exact
+// street params (stilt-village archetype, seed 20261204, 52 m, gutter
+// opted in, hero lot on the RIGHT). The gates must run on this real data:
+// the gutter lands on the LEFT (far side), the OLD right-side gutter
+// strip is now dry road, placing a prop in the new water strip throws
+// [WATER_CLIP], and placing one on the hero lot succeeds.
+const epSt = arch.createVillageStreet({
+  key: "qa_ep_street",
+  archetype: "kampung_pesisir_panggung",
+  assets: dummyAssets,
+  seed: 20261204,
+  lengthM: 52,
+  withDrainGutter: true,
+  reserveHeroLot: { side: "right", z: -4.0, width: 6.0 },
+});
+const epWater = epSt.surfaces.filter((z) => z.kind === "water");
+assert.equal(epWater.length, 1, `Expected exactly 1 water zone on the real-episode street, got ${epWater.length}`);
+assert.ok(epWater[0].xMax < 0, `Gutter must be on the LEFT (far from the right hero lot), got water x=[${epWater[0].xMin.toFixed(2)}..${epWater[0].xMax.toFixed(2)}]`);
+const epContract = loadTsModule("src/core/propContract.ts");
+const epRegistry = loadTsModule("src/core/surfaceRegistry.ts");
+const epReg = epRegistry.registryFromZones(epSt.surfaces);
+const oldGutterX = -((epWater[0].xMin + epWater[0].xMax) / 2);
+const oldStrip = epContract.resolveSurfaceAt(epSt.surfaces, oldGutterX, -4);
+assert.ok(oldStrip && oldStrip.kind !== "water", `Old right-side gutter strip x=${oldGutterX.toFixed(2)} must now be dry, got ${oldStrip?.kind ?? "no surface"}`);
+const glbMod = loadTsModule("src/core/glbRegistry.ts");
+const dummyMesh = () => new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.9, 0.5), new THREE.MeshBasicMaterial());
+assert.throws(
+  () => glbMod.placeCC0Model(dummyMesh(), { pos: [(epWater[0].xMin + epWater[0].xMax) / 2, 0, -4], targetHeight: 0.9, surfaceRegistry: epReg, label: "qa_stool_in_gutter" }),
+  /WATER_CLIP/,
+  "Placing a prop in the real-episode gutter water must throw [WATER_CLIP]",
+);
+const epLot = epSt.zoning.heroLots[0];
+const lotProp = glbMod.placeCC0Model(dummyMesh(), { pos: [epLot.pos[0], 0, epLot.pos[2]], targetHeight: 0.9, surfaceRegistry: epReg, label: "qa_stool_on_lot" });
+assert.ok(lotProp && lotProp.isObject3D, "Placing a prop on the real-episode hero lot must succeed");
+console.log(`[SCENE PHYSICS QA] real-episode street: water x=[${epWater[0].xMin.toFixed(2)}..${epWater[0].xMax.toFixed(2)}] (left), old strip x=${oldGutterX.toFixed(2)} resolves ${oldStrip.kind}, [WATER_CLIP] throws on water, lot placement OK`);
+
 console.log(
   `[SCENE PHYSICS QA PASS] Real Three.js Box3 checks verified: roadside zoning (${goodAudit.colliderCount} colliders, 0 violations), desa_lereng_gunung Pos Ronda (${lerengAudit.colliderCount} colliders, 0 violations), perumahan_lama_80an (${perumAudit.colliderCount} colliders, 0 violations), wrappedProps (${wrapAudit.colliderCount} colliders, 0 violations), horizon corridor (0 intruders), Helmholtz cutaway (${cutAudit.colliderCount} colliders, 0 violations), negative [ROAD_RIGHT_OF_WAY_3D], [REAL_3D_COLLISION], [FLOATING_PROP_3D] & bedroom shell OK.`,
 );

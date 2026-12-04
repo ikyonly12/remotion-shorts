@@ -27,6 +27,13 @@ All props in a `LocationBible` run through `validateAndSnapProps`:
    - Standard held props include `umbrella`, `lantern`, `basket`, `book`, `skewer`, `coffee`, `net`.
 5. **`[COLOR]` Matte Signage Standard (`src/core/textures.ts`, `src/core/pbrProps.ts`)**:
    - Never pass unlit pure white `#ffffff` / `#f6f0dc` signboard faces under PBR HDRI light. Pass `weathered: true` to `signBoardTex()` (clamps pale grounds to `#b0a388`) and configure sign faces with `roughness: 0.88–0.92`, `metalness: 0.0–0.02`, and `layers.set(NOINK)`.
+6. **`[SURFACE_OVERLAP]` (L064, Stage 1)**: A `ground` zone that overlaps a registered `water` zone fails — the water zone must be declared and the ground split around it. A blanket ground zone (e.g. a 50×60 m `street_floor`) makes `[WATER_CLIP]` structurally impossible and is itself the defect.
+7. **`[RADIUS_FAKE]` & support relations (L066, L068, Stage 1)**:
+   - A declared radius must match the real footprint: pass `actualFootprint: { width, depth }` (from `placeCC0Model`'s collider) and the validator rejects radius `< 0.5x` or `> 3x` the real half-extent as `[RADIUS_FAKE]`.
+   - A prop that stands on / in / attached to another declares `support: { relation: "on-top-of" | "inside" | "attached-to", targetId }` — the carrier must exist in the same location, the prop must sit inside the carrier footprint, and an on-top-of prop must rest on the carrier top (`y >= top - 0.2m`). Supported pairs are exempt from pairwise `[CLEARANCE]` against their carrier. A missing target fails `[SUPPORT_TARGET]`; a floating claim fails `[SUPPORT_ON_TOP]` / `[SUPPORT_INSIDE]` / `[SUPPORT_ATTACHED]`.
+8. **Gutter & surface rules (L061–L063, Stage 1)**:
+   - `withDrainGutter` defaults to `false` — a street with no explicit opt-in has NO gutter. A gutter is appropriate only on an ordinary kampung road, away from the warung door / hero lot / staging area; NEVER in front of a warung, a door, or the hero lot. When opted in, the builder puts it on the FAR side from `reserveHeroLot` (hero lot right → gutter left); house setback is `alleyWidthM/2 + 2.15` ALWAYS, gutter or not.
+   - Water is data: every water surface is registered as a `SurfaceZone` `kind: "water"` through `createWaterFeature`, and `createVillageStreet` returns its full surface list. Every placement (`placeCC0Model`, `createInstancedGLBCluster`) calls `resolveSurfaceAt(x, z)` and REJECTS (throws `[WATER_CLIP]` / `[NO_SURFACE]` / `[VOID_SURFACE]`) on water, void, or no surface — never silently accept raw XZ. Reuse a street's surfaces with `registryFromZones(street.surfaces)`.
 
 ---
 
@@ -42,6 +49,10 @@ All props in a `LocationBible` run through `validateAndSnapProps`:
   - `[LOCOMOTION]`: Any `walk` / `run` / `ride_bike` / `ride_moto` pose over `>= 0.4s` MUST translate `>= 0.20m` in XZ (use `locomotionPhase()` — zero walk-in-place).
   - `[DOOR_CLEARANCE]`: Actors standing near animated doors must clear the door hinge swing radius (`doorWidth + 0.12m`).
   - `[ACTION_CORE_ASSET]`: Scripted vehicle/tool actions (`ride_bike`, `ride_moto`, etc.) MUST reference an actual prop/rig (use `src/core/vehicles.ts` or build & promote a new reusable rig from scratch).
+  - `[SURFACE_OVERLAP]` (L064, Stage 1): Fails any location whose `ground` zone overlaps a registered `water` zone.
+  - `[RADIUS_FAKE]` (L068, Stage 1): Fails a declared radius `< 0.5x` or `> 3x` the real half-extent from `actualFootprint`.
+  - `[SUPPORT_TARGET]` / `[SUPPORT_ON_TOP]` / `[SUPPORT_INSIDE]` / `[SUPPORT_ATTACHED]` (L066, Stage 1): Fails a support claim with a missing carrier, a prop outside the carrier footprint, or an on-top-of prop sitting below the carrier top.
+- **Hard preflight gates (L065, L067, Stage 1)**: `validateStoryBreakdown` AND the world audit (`scripts/qa_world_audit.mjs`) BOTH run in `check_and_render.py:check_preflight` for every episode — the world audit replays the REAL `createVillageStreet` geometry from `world.ts` and fails `[WATER_CLIP]` / `[NO_SURFACE]` / `[SURFACE_OVERLAP]` / `[WORLD_UNDECLARED_PROP]` (and `[WORLD_AUDIT_UNREPLAYABLE]` when a street cannot be replayed). A breakdown that passes `validateStoryBreakdown` can still fail the world audit — both must be green. Use literal numbers for `.group.position.set(...)` so the audit can replay the street.
 - Pass `resolveShotProfile={(shotId) => audit.synthesizedMoods[shotId]?.profile}` into `<ShortComposition />` so post-processing color grading (`fx.grade`) and auto portrait DoF update dynamically per shot.
 
 ---
@@ -79,6 +90,9 @@ When reviewing the cloud-rendered `scale=1` contact sheet before launching 20-sh
 13. Active speaker framed & lip-synced (`speechLipAt` mouth movement + `speakerCloseShot` on all character dialogue lines; head + hat fully in frame at u=0 AND u=1, see §7).
 14. Zero walk/pedal-in-place (`locomotionPhase` ties step/crank phase strictly to real XZ displacement).
 15. Persistent lower-third watermark + single-chunk word-highlighted subtitles (watermark stays visible across breath gaps and tail frames).
+16. No gutter in front of the warung / hero lot (Stage 1, L061): default build has NO gutter; an opted-in gutter sits on the FAR side from the hero lot — verify in stills that the warung frontage is dry ground and the gutter (if any) is on the opposite side.
+17. No prop on water or void, every `world.ts` prop declared in the breakdown, no blanket ground zones (Stage 1, L062–L064, L067): the world audit (`qa_world_audit.mjs`) is green — a prop in the gutter, a lamp on the curb void, or a `street_floor` blanket over the water all fail it.
+18. Support relations declared for every on-top / inside / attached prop and radii matching real footprints (Stage 1, L066, L068): a glass on a table declares `support: on-top-of`; a faked radius fails `[RADIUS_FAKE]`.
 
 ---
 

@@ -2,6 +2,20 @@
 
 All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-render audits + human-in-the-loop critiques) are logged transparently below.
 
+## [2026-12-04] Stage 1 — World-building fix S2+S3+S6 (ditch opt-in, surface registry, hard validation gates)
+- World-building audit of ep09 found the ditch, water and validation systems were paper safeguards: `withDrainGutter` defaulted `true` on the hero-lot side in 7/7 episodes, no core function could answer "what is under (x,z)?", and `validateStoryBreakdown` never ran on ep07–09. Root-cause fixes + new hard gates (lessons L061–L069):
+  - `L061_DITCH_OPT_IN_FAR_FROM_HERO_LOT` (critical): gutter defaults `false`; when opted in it goes on the far side from `reserveHeroLot`. House setback is now `alleyWidthM/2 + 2.15` ALWAYS (the old no-gutter 1.55 let building fronts project into the road — exposed by flipping the default, fixed in `architecture.ts`).
+  - `L062_WATER_IS_DATA_REGISTER_EVERY_SURFACE` (critical): one `createWaterFeature` entry point registers every water surface as `kind: "water"`; `createVillageStreet` returns its full surface list; a ground plane mesh now exists under the house rows (no mesh-less void).
+  - `L063_GROUND_CHECK_REJECTS_WATER_AND_VOID` (critical): `placeCC0Model` / `createInstancedGLBCluster` resolve the surface and throw `[WATER_CLIP]` / `[NO_SURFACE]` / `[VOID_SURFACE]` on water/void/no-surface; downward `raycastGroundY` is the second layer.
+  - `L064_NO_BLANKET_GROUND_ZONES` (critical): a `ground` zone overlapping registered water fails `[SURFACE_OVERLAP]` — the 50×60 m `street_floor` blanket that swallowed the gutter is now a hard fail.
+  - `L065_VALIDATE_BREAKDOWN_IS_A_HARD_PREFLIGHT_GATE` (critical): `validateStoryBreakdown` + the new world audit (`qa_world_audit.mjs`) both run in `check_preflight`; jamu passes the first and fails the second with 9 violations — the two gates are complementary, not redundant.
+  - `L066_SUPPORT_RELATIONS_ON_TOP_OF_INSIDE_ATTACHED_TO` (high): `support: { relation, targetId }` for on-top/inside/attached props (exempt from `[CLEARANCE]` vs carrier); the jamu glass+bottle "deliberately NOT separate audit props" exemption no longer exists.
+  - `L067_WORLD_AUDIT_READS_REAL_WORLD_TS` (critical): the audit replays the real `createVillageStreet` geometry from `world.ts`; an unreplayable street (non-literal group offset) fails `[WORLD_AUDIT_UNREPLAYABLE]` instead of silently skipping (a NaN offset once made a whole street invisible to every check while the audit printed PASS).
+  - `L068_RADIUS_MUST_MATCH_REAL_FOOTPRINT` (high): declared radius must match `actualFootprint` — the twin table's 0.14 m fake radius fails `[RADIUS_FAKE]`.
+  - `L069_REAL_EPISODE_SCENARIOS_IN_QA` (high): `qa_contract` §8 + `qa_scene_physics` Test 9 run real-episode scenarios alongside synthetic self-tests.
+- Also repaired the committed `experience/lessons.json`: the ep09 agent's L060 rule text (commit `5eec66d`) contained 3 unescaped double quotes (`"HARAPAN"`, `"PAK RT MENANG LOTRE"`, `"mirror"`) making the whole file invalid JSON — escaped them (no content change) so the file parses and `sync_skill.py` can run.
+- Gates verified: scratch pair passes (`qa_breakdown` valid, `qa_world_audit` 0 violations); jamu 9, gosip 11, dangdut 8 world-audit violations (expected FAILs — the gates working); `qa_breakdown` tests 5–7, `qa_contract` §8, `qa_scene_physics` Test 9 all green; `tsc` clean; preflight lint scope clean.
+
 ## [2026-12-04] Fix Round R1 — Stills QA FAIL (`gosip-tiga-kampung`, run 47168376931)
 - Stills QA verdict FAIL: 6 defects + 7 minors. One fix round, root-cause fixes + new hard gates:
   - `L041_MACRO_TARGETS_STANDALONE_3D_PROP` (critical): S9 macro aimed at the actor's chest showed an extreme close-up of the face, no phone — macros must target a standalone 3D prop (docked chat phone on a stool); gate `qa_camera.mjs` G9 hard-fails macro targets < 0.5 m XZ from any hero base.

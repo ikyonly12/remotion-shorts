@@ -5,20 +5,62 @@ import { NOINK } from "./ink";
 import { twoTone, untone, LFB } from "./shade";
 import { waterNear, waterFar } from "./paint";
 import { LOOK, LightKey } from "./lights";
+import { SurfaceZone } from "./propContract";
+import { SurfaceRegistry } from "./surfaceRegistry";
 
 export type SurfaceWaterHandle = {
   mesh: THREE.Mesh;
   update: (t: number, light: LightKey, rippleCenter?: [number, number], ripplePhase?: number) => void;
 };
 
+/**
+ * Unified water registration (Stage 1, S2d/S3a — L062). The repo used to
+ * have THREE water sources that did not know each other — the street gutter
+ * (`architecture.ts`), `createStreetDrainageChannel` (`dressing.ts`), and
+ * free `createSurfaceWater` (`water.ts`) — and NONE of them registered a
+ * surface, so `[WATER_CLIP]` could never fire. Every water feature MUST go
+ * through this function: it registers the `kind: "water"` zone in the
+ * registry (so `resolveSurfaceAt` / `checkPlacement` can see it) and
+ * returns the zone. Pass `registry: null` ONLY for legacy callers that
+ * predate the registry — new builders must pass the street/world registry.
+ * The water `mesh` itself is built by the caller (gutter plane, channel
+ * bed, shader surface) and is optional here; registration is the point.
+ */
+export interface WaterFeatureSpec {
+  id: string;
+  xMin: number;
+  xMax: number;
+  zMin: number;
+  zMax: number;
+  /** Y of the water top surface (default 0). */
+  topY?: number;
+}
+
+export function createWaterFeature(
+  registry: SurfaceRegistry | null | undefined,
+  spec: WaterFeatureSpec,
+): SurfaceZone {
+  const zone: SurfaceZone = {
+    id: spec.id,
+    kind: "water",
+    xMin: spec.xMin,
+    xMax: spec.xMax,
+    zMin: spec.zMin,
+    zMax: spec.zMax,
+    topY: spec.topY ?? 0,
+  };
+  registry?.register(zone);
+  return zone;
+}
+
 /** Creates a stylized water surface with drifting wave marks, animated concentric ripples, and optional transparency. */
 export function createSurfaceWater(
   width: number,
   length: number,
   y: number,
-  opts: { transparent?: boolean; opacity?: number; center?: [number, number] } = {},
+  opts: { transparent?: boolean; opacity?: number; center?: [number, number]; registry?: SurfaceRegistry | null; zoneId?: string } = {},
 ): SurfaceWaterHandle {
-  const { transparent = true, opacity = 0.78, center = [0, 0] } = opts;
+  const { transparent = true, opacity = 0.78, center = [0, 0], registry = null, zoneId = "surface_water" } = opts;
   const wNear = waterNear();
   const wFar = waterFar();
   for (const t of [wNear, wFar]) { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 16; t.needsUpdate = true; }
@@ -92,6 +134,18 @@ export function createSurfaceWater(
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.set(center[0], y, center[1]);
   mesh.receiveShadow = true;
+
+  // S3a: a free water surface is water DATA, not just a mesh — register it
+  // so props can never be placed on it unnoticed. Legacy callers without a
+  // registry keep the old behaviour (registered nowhere).
+  createWaterFeature(registry, {
+    id: zoneId,
+    xMin: center[0] - width / 2,
+    xMax: center[0] + width / 2,
+    zMin: center[1] - length / 2,
+    zMax: center[1] + length / 2,
+    topY: y,
+  });
 
   const update = (t: number, light: LightKey, rippleCenter?: [number, number], ripplePhase = 0) => {
     const w = LOOK[light].water;

@@ -329,4 +329,55 @@ const wmTight = subMod.resolveWatermarkPosition({ bottomPx: 90, wmFontSize: 24, 
 assert.equal(wmTight.mode, "top", "Low bottomPx must automatically relocate watermark to top safe margin to avoid subtitle collision");
 assert.ok(archSrc.includes("rightHouseAnchors") && !archSrc.includes("[poleX + alleyWidthM + 1.4, 3.6"), "Cross-alley utility cables must anchor to real building eaves (>=4.45m) instead of hanging at 3.6m");
 
-console.log("[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics & clean commercial release gates verified.");
+// 8. S6e — real-episode scenario: the world audit runs on a REAL
+// breakdown + world.ts pair, not synthetic data. The scratch pair
+// (src/series/scratch-stage1/) is the passing fixture: two real streets
+// replayed through computeStreetSurfaceZones, 8 literal placements,
+// 10 declared props, 0 violations. A deliberately-broken copy (blanket
+// ground over street B's gutter water) must FAIL with [SURFACE_OVERLAP].
+// Optional: REAL_EPISODE_DIR=<dir holding breakdown.ts + world.ts> audits
+// a shipped episode and asserts the gate FIRES on its real defects
+// (expected FAIL = gate working, e.g. blanket street_floor + props in
+// the new far-side gutter). No episode path is hardcoded here — the dir
+// comes from the environment, so no private slug leaks into this script.
+const worldAuditMod = await import("./qa_world_audit.mjs");
+const scratchBdMod = loadTsModule("src/series/scratch-stage1/breakdown.ts");
+const scratchBd = scratchBdMod.STORY_BREAKDOWN || scratchBdMod.BREAKDOWN;
+assert.ok(scratchBd, "Expected the scratch breakdown to export STORY_BREAKDOWN");
+const scratchWorldTxt = fs.readFileSync("src/series/scratch-stage1/world.ts", "utf8");
+const scratchRes = worldAuditMod.auditWorldVsBreakdown(scratchBd, scratchBdMod, scratchWorldTxt);
+assert.equal(scratchRes.streets, 2, "Expected the scratch world to replay 2 real streets");
+assert.equal(scratchRes.violations.length, 0, `Scratch pair must pass the world audit, got:\n${scratchRes.violations.join("\n")}`);
+console.log(`[WORLD AUDIT QA] scratch pair: ${scratchRes.streets} streets, ${scratchRes.literals} literals, ${scratchRes.props} props, 0 violations`);
+
+// Broken copy: blanket ground over street B's water zone.
+const brokenBd = structuredClone(scratchBd);
+brokenBd.locations[1].surfaces = brokenBd.locations[1].surfaces.map((s) =>
+  s.kind === "ground" ? { ...s, xMin: -13, xMax: 13, zMin: -92, zMax: -48 } : s,
+);
+const brokenRes = worldAuditMod.auditWorldVsBreakdown(brokenBd, scratchBdMod, scratchWorldTxt);
+assert.ok(brokenRes.violations.length > 0, "Broken scratch pair must FAIL the world audit");
+assert.ok(
+  brokenRes.violations.some((v) => v.includes("[SURFACE_OVERLAP]")),
+  `Expected [SURFACE_OVERLAP] on the broken pair, got:\n${brokenRes.violations.join("\n")}`,
+);
+
+if (process.env.REAL_EPISODE_DIR) {
+  const epDir = process.env.REAL_EPISODE_DIR;
+  const epBdMod = loadTsModule(`${epDir}/breakdown.ts`);
+  const epBd = epBdMod.STORY_BREAKDOWN || epBdMod.BREAKDOWN;
+  assert.ok(epBd, `Expected ${epDir}/breakdown.ts to export STORY_BREAKDOWN`);
+  const epWorldTxt = fs.readFileSync(`${epDir}/world.ts`, "utf8");
+  const epRes = worldAuditMod.auditWorldVsBreakdown(epBd, epBdMod, epWorldTxt);
+  assert.ok(
+    epRes.violations.length > 0,
+    `REAL_EPISODE_DIR=${epDir} unexpectedly PASSED the world audit — the gate must fire on shipped-episode defects`,
+  );
+  assert.ok(
+    epRes.violations.some((v) => v.includes("[SURFACE_OVERLAP]") || v.includes("[WATER_CLIP]")),
+    `Expected [SURFACE_OVERLAP]/[WATER_CLIP] on ${epDir}, got:\n${epRes.violations.join("\n")}`,
+  );
+  console.log(`[WORLD AUDIT QA] ${epDir}: gate fired on shipped data (${epRes.violations.length} violations, ${epRes.warnings.length} warnings) as expected`);
+}
+
+console.log("[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics, clean commercial release gates & §8 real-episode world audit verified.");

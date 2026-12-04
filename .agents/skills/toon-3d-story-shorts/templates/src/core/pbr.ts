@@ -3,6 +3,7 @@
 // automatic world-Y bottom damp/moss grime injection, and 1-draw-call GLB InstancedMesh scattering.
 import * as THREE from "three";
 import { PBRMapTriplet } from "./assets";
+import { SurfaceRegistry } from "./surfaceRegistry";
 
 export type WorldDirtOpts = {
   bottomY?: number;
@@ -257,11 +258,55 @@ export type InstanceSpec = {
 export function createInstancedGLBCluster(
   glbScene: THREE.Group,
   items: InstanceSpec[],
-  opts: { desaturate?: number; roughness?: number; castShadow?: boolean; receiveShadow?: boolean } = {},
+  opts: {
+    desaturate?: number;
+    roughness?: number;
+    castShadow?: boolean;
+    receiveShadow?: boolean;
+    /**
+     * Surface registry to ground-check every instance against (Stage 1,
+     * S3b, L063). Behaviour when a registry is passed (chosen per call):
+     * - `"drop"` (default): instances over water / void / unregistered
+     *   ground are SKIPPED and listed in a `console.warn` — bulk scatter
+     *   must not nuke a whole build over one bad seed, but the drop is
+     *   always logged so it cannot hide.
+     * - `"reject"`: the first bad instance throws `[WATER_CLIP]` /
+     *   `[VOID_SURFACE]` / `[NO_SURFACE]`, like `placeCC0Model`.
+     * - `"off"`: no check (legacy callers without a registry).
+     */
+    surfaceRegistry?: SurfaceRegistry;
+    surfaceCheck?: "drop" | "reject" | "off";
+  } = {},
 ): THREE.Group {
-  const { desaturate = 0.25, roughness = 0.85, castShadow = true, receiveShadow = true } = opts;
+  const { desaturate = 0.25, roughness = 0.85, castShadow = true, receiveShadow = true, surfaceRegistry, surfaceCheck } = opts;
   const group = new THREE.Group();
   if (!items.length) return group;
+
+  // S3b: ground-check the scatter BEFORE instancing. A plant in the gutter
+  // is the exact defect class the audit found (anthurium growing out of
+  // the water strip) — it must never be instanced.
+  let keptItems = items;
+  const checkMode = surfaceCheck ?? (surfaceRegistry ? "drop" : "off");
+  if (surfaceRegistry && checkMode !== "off") {
+    const dropped: Array<{ pos: [number, number, number]; reason: string }> = [];
+    keptItems = items.filter((it) => {
+      try {
+        surfaceRegistry.checkPlacement({ id: "instanced_scatter", x: it.pos[0], z: it.pos[2] });
+        return true;
+      } catch (err) {
+        if (checkMode === "reject") throw err;
+        dropped.push({ pos: it.pos, reason: err instanceof Error ? err.message.split("\n")[0] : String(err) });
+        return false;
+      }
+    });
+    if (dropped.length) {
+      console.warn(
+        `[SURFACE_DROP] createInstancedGLBCluster dropped ${dropped.length}/${items.length} instances over water/void/unregistered ground:\n` +
+          dropped.map((d) => `  - (${d.pos[0].toFixed(2)}, ${d.pos[2].toFixed(2)}): ${d.reason}`).join("\n"),
+      );
+    }
+    if (!keptItems.length) return group;
+  }
 
   const dummy = new THREE.Object3D();
   const baseCol = new THREE.Color();
@@ -280,7 +325,7 @@ export function createInstancedGLBCluster(
     baseCol.setHSL(hsl.h, hsl.s * (1.0 - desaturate), Math.min(0.75, hsl.l * 0.92));
 
     const mat = new THREE.MeshStandardMaterial({
-      color: items.some((x) => x.tint) ? "#ffffff" : baseCol,
+      color: keptItems.some((x) => x.tint) ? "#ffffff" : baseCol,
       map: stdSrc?.map ?? null,
       roughness,
       metalness: 0.0,
@@ -289,11 +334,11 @@ export function createInstancedGLBCluster(
 
     const geom = mesh.geometry.clone();
     geom.applyMatrix4(mesh.matrixWorld);
-    const im = new THREE.InstancedMesh(geom, mat, items.length);
+    const im = new THREE.InstancedMesh(geom, mat, keptItems.length);
     im.castShadow = castShadow;
     im.receiveShadow = receiveShadow;
 
-    items.forEach((it, idx) => {
+    keptItems.forEach((it, idx) => {
       dummy.position.set(it.pos[0], it.pos[1], it.pos[2]);
       dummy.rotation.set(0, it.rotY ?? 0, 0);
       if (Array.isArray(it.scale)) {

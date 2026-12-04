@@ -845,7 +845,129 @@
         "jamu-air-gula"
       ],
       "enforced_by_gate": "human_feedback:framing",
-      "rule": "A cylinder sentence belt's texture-flip sign is CAMERA-SIDE-dependent, not a universal constant: from the south orbit (ep09 S16, camera z~144 looking north) screen-right = increasing cylinder theta = increasing u, so repeat.x = -1 renders the text MIRRORED and +1 reads correctly. The ep08 -1 flip was correct for ep08's opposite-side orbit; copying it blindly made ep09 S16's belt read 'NYERI REDA' backwards in the R3 stills. Derive the sign from the actual orbit side (camera position vs cylinder axis) and verify the belt reads correctly in pixels from that orbit — never trust a flip sign carried over from another episode's camera. QA-FINAL ADDENDUM (ep09 S16, full-video QA): this rule is WRONG in pixels and is hereby corrected. The R3 flip to repeat.x = +1 was shipped on this theory, and the full cloud render from that commit still shows the belt MIRRORED ('HARAPAN • ENDORFIN • NYERI REDA' backwards) at f1210/f1225/f1245 — the entire S16. A FrontSide open cylinder's front-arc UVs run right-to-left as seen from outside on EVERY orbit side, so repeat.x = -1 is the correction universally (ep08's orbit and ep09 S16's south orbit alike). Never derive a texture-flip sign from orbit-side reasoning; flip -1 and verify with a POST-FIX still from the actual shot camera before shipping. SECOND QA-FINAL CORRECTION (ep09 S16): the '-1 universally' claim above is ALSO wrong — flipping back to -1 (b9ed9c7) changed NOTHING in pixels (pixel-diff between the +1 full video and -1 cloud stills at f1225: mean abs diff 10.6, vs 76.5 for a true mirror). tex.repeat.x is a NO-OP for belt text in this pipeline; neither flip sign changes the render. The working fix is to draw the phrase MIRRORED into the canvas itself (g.translate(1024,0); g.scale(-1,1) around the fillText calls) with repeat.x = 1, verified by post-fix cloud stills. Rule going forward: for cylinder sentence belts, NEVER rely on texture.repeat to fix mirroring — bake the mirror into the texels and verify in pixels from the actual shot camera. THIRD QA-FINAL CORRECTION (ep09 S16): BOTH preceding corrections were wrong — the belt was NEVER mirrored. High-magnification glyph inspection of the R3 full video (f1225/f1245) shows "HARAPAN" with NORMAL glyphs (R bowl-left, P bowl-left, N diagonal TL-BR), and the shipped ep08 video likewise reads "PAK RT MENANG LOTRE" correctly (normal E/R/N/B). The "mirror" was a misread of small stills — twice (ep08 R1, ep09 QA-final) — and a biased image-correlation test that preferred mirrored templates even for correctly-reading text. Every flip applied on that misread (-1 in b9ed9c7, canvas-mirror in d5d47ba, red-belt probe f727b30) renders MIRRORED; b9ed9c7 vs d5d47ba stills are pixel-identical because both apply exactly one mirror. FINAL RULE: cylinder sentence belts are drawn NORMALLY with repeat.x = 1 and NO flip of any kind; verify belt text ONLY by high-magnification glyph inspection (E spine side, R bowl side, N diagonal) and NEVER by small stills, correlation scores, or reasoning about UV direction."
+      "rule": "A cylinder sentence belt's texture-flip sign is CAMERA-SIDE-dependent, not a universal constant: from the south orbit (ep09 S16, camera z~144 looking north) screen-right = increasing cylinder theta = increasing u, so repeat.x = -1 renders the text MIRRORED and +1 reads correctly. The ep08 -1 flip was correct for ep08's opposite-side orbit; copying it blindly made ep09 S16's belt read 'NYERI REDA' backwards in the R3 stills. Derive the sign from the actual orbit side (camera position vs cylinder axis) and verify the belt reads correctly in pixels from that orbit — never trust a flip sign carried over from another episode's camera. QA-FINAL ADDENDUM (ep09 S16, full-video QA): this rule is WRONG in pixels and is hereby corrected. The R3 flip to repeat.x = +1 was shipped on this theory, and the full cloud render from that commit still shows the belt MIRRORED ('HARAPAN • ENDORFIN • NYERI REDA' backwards) at f1210/f1225/f1245 — the entire S16. A FrontSide open cylinder's front-arc UVs run right-to-left as seen from outside on EVERY orbit side, so repeat.x = -1 is the correction universally (ep08's orbit and ep09 S16's south orbit alike). Never derive a texture-flip sign from orbit-side reasoning; flip -1 and verify with a POST-FIX still from the actual shot camera before shipping. SECOND QA-FINAL CORRECTION (ep09 S16): the '-1 universally' claim above is ALSO wrong — flipping back to -1 (b9ed9c7) changed NOTHING in pixels (pixel-diff between the +1 full video and -1 cloud stills at f1225: mean abs diff 10.6, vs 76.5 for a true mirror). tex.repeat.x is a NO-OP for belt text in this pipeline; neither flip sign changes the render. The working fix is to draw the phrase MIRRORED into the canvas itself (g.translate(1024,0); g.scale(-1,1) around the fillText calls) with repeat.x = 1, verified by post-fix cloud stills. Rule going forward: for cylinder sentence belts, NEVER rely on texture.repeat to fix mirroring — bake the mirror into the texels and verify in pixels from the actual shot camera. THIRD QA-FINAL CORRECTION (ep09 S16): BOTH preceding corrections were wrong — the belt was NEVER mirrored. High-magnification glyph inspection of the R3 full video (f1225/f1245) shows \"HARAPAN\" with NORMAL glyphs (R bowl-left, P bowl-left, N diagonal TL-BR), and the shipped ep08 video likewise reads \"PAK RT MENANG LOTRE\" correctly (normal E/R/N/B). The \"mirror\" was a misread of small stills — twice (ep08 R1, ep09 QA-final) — and a biased image-correlation test that preferred mirrored templates even for correctly-reading text. Every flip applied on that misread (-1 in b9ed9c7, canvas-mirror in d5d47ba, red-belt probe f727b30) renders MIRRORED; b9ed9c7 vs d5d47ba stills are pixel-identical because both apply exactly one mirror. FINAL RULE: cylinder sentence belts are drawn NORMALLY with repeat.x = 1 and NO flip of any kind; verify belt text ONLY by high-magnification glyph inspection (E spine side, R bowl side, N diagonal) and NEVER by small stills, correlation scores, or reasoning about UV direction."
+    },
+    {
+      "id": "L061_DITCH_OPT_IN_FAR_FROM_HERO_LOT",
+      "category": "world",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "jamu-air-gula",
+        "gosip-tiga-kampung",
+        "dangdut-tiga-kampung"
+      ],
+      "enforced_by_gate": "architecture.ts:createVillageStreet (gutterSide) + qa_scene_physics.mjs:Test 9",
+      "rule": "A drainage gutter is OPT-IN, never default: withDrainGutter defaults to false, and a street with no explicit opt-in has NO gutter at all. When opted in, the gutter MUST go on the far side from reserveHeroLot (hero lot right -> gutter left) — never in front of the warung, never in front of a door, never in the staging area. The old default (true, always right-side) put the ditch on the same side as the hero lot in 7/7 episodes, so every warung frontage had water at its doorstep and every copy-paste dressing coordinate (fern x=-2.15, utility box x=-2.2) landed in the water once the gutter moved. House setback is alleyWidthM/2 + 2.15 ALWAYS, gutter or not — the old no-gutter 1.55 let building fronts project into the road."
+    },
+    {
+      "id": "L062_WATER_IS_DATA_REGISTER_EVERY_SURFACE",
+      "category": "world_logic",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "jamu-air-gula",
+        "gosip-tiga-kampung",
+        "dangdut-tiga-kampung"
+      ],
+      "enforced_by_gate": "water.ts:createWaterFeature + surfaceRegistry.ts + qa_world_audit.mjs",
+      "rule": "Water is DATA, not just a mesh: every water surface must be registered as a SurfaceZone kind 'water' through the single createWaterFeature entry point (street gutter, createStreetDrainageChannel, createSurfaceWater all go through it), and createVillageStreet must return its full surface list. Unregistered water is invisible to every gate — that is exactly how the gutter survived 7 episodes: the mesh existed, no zone did, so [WATER_CLIP] could never fire. A ground plane mesh must also exist under the house rows (no mesh-less void strips behind the gutter)."
+    },
+    {
+      "id": "L063_GROUND_CHECK_REJECTS_WATER_AND_VOID",
+      "category": "physics",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "jamu-air-gula",
+        "gosip-tiga-kampung",
+        "dangdut-tiga-kampung"
+      ],
+      "enforced_by_gate": "glbRegistry.ts:placeCC0Model [WATER_CLIP]/[NO_SURFACE]/[VOID_SURFACE] + pbr.ts:createInstancedGLBCluster",
+      "rule": "Every placement must call resolveSurfaceAt(x, z) and REJECT (throw a named error) when the surface is water, void, or absent — never silently accept raw XZ and never silently shift the object. placeCC0Model throws [WATER_CLIP] / [NO_SURFACE] / [VOID_SURFACE] before doing any asset work; createInstancedGLBCluster drops bad instances (default) or throws with surfaceCheck 'reject', and warns listing every dropped instance. A downward raycast ground-check (raycastGroundY) is the second layer: an object must have real ground under it, not just a zone claim. The old behaviour (snap-Y only, XZ accepted raw) shipped a stool literally inside the gutter water plane."
+    },
+    {
+      "id": "L064_NO_BLANKET_GROUND_ZONES",
+      "category": "world",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "jamu-air-gula",
+        "gosip-tiga-kampung",
+        "dangdut-tiga-kampung"
+      ],
+      "enforced_by_gate": "sceneBlueprint.ts:validateStoryBreakdown [SURFACE_OVERLAP] + qa_world_audit.mjs check (c)",
+      "rule": "NEVER declare a giant blanket ground zone (the gosip 'street_floor' 50x60 m kind 'ground') that swallows the gutter: declare the water zone and split the ground around it, with each zone matching the real geometry it covers. Any ground zone overlapping a registered water zone fails [SURFACE_OVERLAP] — in the breakdown validator when the water is declared in the same location, and in the world audit against the REAL street water. A blanket makes [WATER_CLIP] structurally impossible, which is why the gutter defect class survived every earlier gate."
+    },
+    {
+      "id": "L065_VALIDATE_BREAKDOWN_IS_A_HARD_PREFLIGHT_GATE",
+      "category": "qa_process",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "jamu-air-gula",
+        "gosip-tiga-kampung",
+        "dangdut-tiga-kampung"
+      ],
+      "enforced_by_gate": "check_and_render.py:check_preflight + qa_world_audit.mjs",
+      "rule": "validateStoryBreakdown AND the world audit are HARD preflight gates for every episode — both run in check_preflight (qa_breakdown, then qa_world_audit on the real world.ts), and no episode ships without them. The two gates are complementary, not redundant: the jamu breakdown PASSES validateStoryBreakdown (valid=true) because it never declares water, yet FAILS the world audit with 9 violations — the blanket ground and the props in the far-side gutter are only visible against the real street geometry. A breakdown that passes the first gate and skips the second has passed nothing. If world.ts is missing, preflight fails closed."
+    },
+    {
+      "id": "L066_SUPPORT_RELATIONS_ON_TOP_OF_INSIDE_ATTACHED_TO",
+      "category": "props",
+      "severity": "high",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "jamu-air-gula"
+      ],
+      "enforced_by_gate": "propContract.ts:validateAndSnapProps [SUPPORT_ON_TOP]/[SUPPORT_INSIDE]/[SUPPORT_ATTACHED] + qa_breakdown.mjs:test 7",
+      "rule": "A prop that stands ON, IN, or ATTACHED TO another prop must declare support { relation: 'on-top-of' | 'inside' | 'attached-to', targetId } — the carrier must exist in the same location, the prop must sit inside the carrier footprint, and an on-top-of prop must rest on the carrier top (y >= top - 0.2). Supported pairs are exempt from pairwise [CLEARANCE] against their carrier, because a glass on a table can never pass a clearance check against the table it stands on. This removes the old excuse for leaving small props undeclared (jamu's glass+bottle were 'deliberately NOT separate audit props' — that exemption no longer exists). A missing target fails [SUPPORT_TARGET]; a floating claim fails [SUPPORT_ON_TOP]/[SUPPORT_INSIDE]/[SUPPORT_ATTACHED]."
+    },
+    {
+      "id": "L067_WORLD_AUDIT_READS_REAL_WORLD_TS",
+      "category": "qa_process",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "jamu-air-gula",
+        "gosip-tiga-kampung",
+        "dangdut-tiga-kampung"
+      ],
+      "enforced_by_gate": "qa_world_audit.mjs + qa_contract.mjs:section 8",
+      "rule": "The world audit reads the REAL world.ts, never just the breakdown declarations: it replays every createVillageStreet call through the real computeStreetSurfaceZones (with the real seed, archetype, gutter opt-in and hero lot), checks every declared prop AND every literal placeCC0Model position against the replayed zones, flags ground blankets against real water, requires every literal prop to be declared ([WORLD_UNDECLARED_PROP]), and warns on declared props with no matching object ([WORLD_BREAKDOWN_DRIFT], warning only — crowd markers and signposts built by other builders are the known exceptions). A street whose geometry cannot be replayed from the source text — non-literal group offset, missing archetype/seed — fails [WORLD_AUDIT_UNREPLAYABLE] instead of being silently skipped: a NaN offset once made a whole street invisible to every check while the audit printed PASS."
+    },
+    {
+      "id": "L068_RADIUS_MUST_MATCH_REAL_FOOTPRINT",
+      "category": "props",
+      "severity": "high",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "wrapped-audio-twin-gang"
+      ],
+      "enforced_by_gate": "propContract.ts:validateAndSnapProps [RADIUS_FAKE] + qa_breakdown.mjs:test 6",
+      "rule": "A declared prop radius must match the object's REAL bounding box: pass actualFootprint { width, depth } (from placeCC0Model's collider) and the validator rejects radius < 0.5x the real half-extent or > 3x it as [RADIUS_FAKE]. The twin table declared radius 0.14 m for a ~1.0 m-wide table, which defeated CLEARANCE and let table legs stand in water. Declare the real radius, not a shrunk one that makes overlaps disappear on paper."
+    },
+    {
+      "id": "L069_REAL_EPISODE_SCENARIOS_IN_QA",
+      "category": "qa_process",
+      "severity": "high",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "jamu-air-gula",
+        "gosip-tiga-kampung",
+        "dangdut-tiga-kampung"
+      ],
+      "enforced_by_gate": "qa_contract.mjs:section 8 + qa_scene_physics.mjs:Test 9",
+      "rule": "qa_contract and qa_scene_physics must each run a REAL-EPISODE scenario in addition to synthetic self-tests, so the gates are proven on real data, not just fixtures: qa_contract §8 runs the world audit on a real breakdown+world pair (the scratch pair passes with 0 violations; a broken copy fails [SURFACE_OVERLAP]; REAL_EPISODE_DIR audits a shipped episode and asserts the gate fires), and qa_scene_physics Test 9 builds a shipped episode's exact street params and proves the gutter lands far-side, the old strip is dry road, and a prop in the water throws [WATER_CLIP]. When a shipped episode FAILS a new gate, that is the gate working — record it as evidence, never weaken the gate to make old data pass."
     }
   ]
 }
