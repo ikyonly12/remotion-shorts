@@ -35,8 +35,8 @@
     },
     {
       "episode": "dangdut-tiga-kampung",
-      "archetype": "unknown",
-      "time_of_day": "golden_afternoon",
+      "archetype": "gang_padat_kota",
+      "time_of_day": "dusk_twilight",
       "sign_styles": [
         "neon_box",
         "papan_kayu_cat",

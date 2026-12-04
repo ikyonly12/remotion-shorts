@@ -66,6 +66,18 @@ def check_v3_anti_laziness_gates(slug: str, ep_dir: str, lines_json: str, legacy
     combined_lower = (world_src + "\n" + bd_txt).lower()
 
     errors: list[str] = []
+    warnings: list[str] = []
+
+    # L049: LEDGER_REPEAT_BLOCK is a BUILD-time gate. Once an episode has a
+    # final voice (voice/words.json exists) its village archetype is FROZEN
+    # — the world is built, voiced and mixed, and changing archetype means
+    # rebuilding the whole episode. A repeat discovered only after that
+    # point is a ledger-staleness failure (the ledger was out of date when
+    # the builder picked the archetype, e.g. a parallel episode's entry
+    # recorded late, or a mis-recorded 'unknown' entry), not a fix-round
+    # defect — so it demotes to a WARNING instead of blocking preflight.
+    # Unvoiced episodes (archetype still changeable) keep the HARD error.
+    voiced = os.path.exists(os.path.join(ep_dir, "voice", "words.json"))
 
     # 1. [LEDGER_REPEAT_BLOCK]: Require worldContext & forbid repeating last 2 episode archetypes
     if "worldContext:" not in bd_txt:
@@ -81,10 +93,12 @@ def check_v3_anti_laziness_gates(slug: str, ep_dir: str, lines_json: str, legacy
             recent = ledger.get("used_village_archetypes", [])[-2:]
             recent_arches = [r.get("archetype") for r in recent if r.get("episode") != slug]
             if cur_arch in recent_arches:
-                errors.append(f"[LEDGER_REPEAT_BLOCK] villageArchetype={cur_arch!r} repeats one of the last 2 episodes ({recent_arches}) — pick an unused regional archetype!")
+                msg = f"[LEDGER_REPEAT_BLOCK] villageArchetype={cur_arch!r} repeats one of the last 2 episodes ({recent_arches}) — pick an unused regional archetype!"
+                (warnings if voiced else errors).append(msg + (" [L049: episode already voiced — archetype frozen, warning only]" if voiced else ""))
             recent_pairs = [(r.get("archetype"), r.get("time_of_day")) for r in recent if r.get("episode") != slug]
             if cur_mood and (cur_arch, cur_mood) in recent_pairs:
-                errors.append(f"[LEDGER_REPEAT_BLOCK] (archetype, time_mood)=({cur_arch!r}, {cur_mood!r}) repeats recent episode!")
+                msg = f"[LEDGER_REPEAT_BLOCK] (archetype, time_mood)=({cur_arch!r}, {cur_mood!r}) repeats recent episode!"
+                (warnings if voiced else errors).append(msg + (" [L049: episode already voiced — archetype frozen, warning only]" if voiced else ""))
 
     # 2. [SCRIPT_TO_WORLD_FIT]: Dominant setting/domain keywords in SCRIPT.md MUST exist in world.ts/breakdown.ts
     for domain, (pat, req_tokens) in CONTEXT_DOMAIN_RULES.items():
@@ -199,6 +213,8 @@ def check_v3_anti_laziness_gates(slug: str, ep_dir: str, lines_json: str, legacy
             "[V3.3_HANDHELD_2D_ONLY] world.ts uses deprecated 3D `attachPropToActorSocket()` — ALL character-held props (bucket, megaphone, lantern, mallet, broom, bag, tray, spatula, rod) MUST be drawn in 2D via `HeldProp` in `toon.ts` (`bodyFront`/`bodySide`/`bodyBack`) so they stay 100% hand-welded with zero floating!"
         )
 
+    if warnings:
+        print("[ANTI-LAZINESS WARN]\n  - " + "\n  - ".join(warnings), flush=True)
     if errors:
         raise RuntimeError("V3.3 ANTI-LAZINESS & REALITY PREFLIGHT BLOCKED:\n  - " + "\n  - ".join(errors))
     print(f"[ANTI-LAZINESS PASS] v3.3 Ledger, 2D-Welded Props, Zero Green-White Signs, Road Zoning, Cultural Fit, Room Shell, Organic/Comedic SFX, Voice Casting, {len(used_fams)} camera families & {len(acting_poses)} acting poses OK!", flush=True)

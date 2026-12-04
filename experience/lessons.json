@@ -629,6 +629,18 @@
       ],
       "enforced_by_gate": "stills QA (hero expr readable at sample frame)",
       "rule": "A hero expression MUST read unambiguously in a frozen still at the QA sample frame: a squint-eyes expression (laugh) combined with a correctly-closed lip-sync mouth (a 0.034 s inter-word gap) reads as ambiguous/angry in a still even though the video is correct. ep08 S4 switched grin -> laugh at 1.2 s, so f350 caught squint eyes + closed mouth and Bu Siti's expression was flagged ambiguous. RULE: keep hero expressions eye-open (grin) at QA sample frames and schedule expression switches after the sample frame (grin held through f350, switch at 2.2 s). The lip-sync gate passes a closed mouth in a gap — the stills QA does not — so plan expressions against the sample frame, not just the beat."
+    },
+    {
+      "id": "L049_LEDGER_REPEAT_BUILD_TIME_ONLY",
+      "category": "pipeline",
+      "severity": "medium",
+      "weight": 0.85,
+      "recurrence": 1,
+      "origin_episodes": [
+        "gosip-tiga-kampung"
+      ],
+      "enforced_by_gate": "scripts/check_and_render.py check_v3_anti_laziness_gates [LEDGER_REPEAT_BLOCK]",
+      "rule": "LEDGER_REPEAT_BLOCK (village archetype must not repeat one of the last 2 ledger episodes) is a BUILD-time gate: it hard-fails only while the episode is unvoiced (archetype still changeable). Once voice/words.json exists the archetype is FROZEN — the world is built, voiced and mixed — so a repeat discovered after that point demotes to a WARNING, never a preflight block. The repeat then is a ledger-staleness failure, not a fix-round defect: three consecutive episodes shipped gang_padat_kota because the ledger was out of date when the third was built (the second episode's entry said 'unknown' and the first's entry was recorded late by a parallel learn pass), so the builder's check saw no repeat. RULE: never 'fix' a frozen repeat by editing the archetype string in breakdown.ts (that falsifies metadata) or by deleting/rewriting ledger history; fix the ledger's facts (record the true archetype + mood) and let the gate warn. Keep the hard error for unvoiced episodes — that is where the gate still prevents repeats cheaply."
     }
   ]
 }

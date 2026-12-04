@@ -163,7 +163,7 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 
 ---
 
-## 2. 33-Item Forbidden Anti-Pattern Rejection Matrix (`v3.3.3`)
+## 2. 34-Item Forbidden Anti-Pattern Rejection Matrix (`v3.3.3`)
 
 | # | Forbidden Anti-Pattern | Automated Blocker / Fix |
 |---|---|---|
@@ -200,6 +200,7 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 | 31 | Hero staged directly behind another hero on the camera axis (~70% covered) | `[L045]` → Lateral separation ≥ 0.8 m from the camera axis, or re-block the shot. Gate `qa_occlusion.mjs:O2-HERO` ray-tests 5 rays per hero (≥ 3/5 blocked = FAIL). A green O1 gate never implied heroes were visible! |
 | 32 | Story-critical hero prop too small / dark / edge-cut / generic to read in a still | `[L046]` → Scale hero props ~2× (sarung 60u, key + red fob, open pale wallet, custom koran with red masthead), frame inside the shot, hand LOW at the sample frame. Verify every hero prop in its sample still! |
 | 33 | Cutaway data graphic with near-identical bars + pale labels — no visible change | `[L047]` → Bar heights visibly stepped (last ≥ 2× first; decouple from raw values), value labels ≥ 0.34 m on dark `papan_kayu_cat`, graph as the shot subject. |
+| 34 | Dodging `LEDGER_REPEAT_BLOCK` by editing the `villageArchetype` string in `breakdown.ts` or deleting/rewriting ledger history | `[L049]` → The archetype string must match the built world, and the ledger must record facts. The repeat check is a BUILD-time gate: it hard-fails unvoiced episodes and warns only once `voice/words.json` exists (archetype frozen). Fix stale ledger facts instead; never falsify metadata to make a gate green! |
 
 ---
 
