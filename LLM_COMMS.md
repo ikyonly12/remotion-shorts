@@ -42,7 +42,17 @@
 
 ## Commit Communication Log (Newest First)
 
-### [2026-12-04 23:13 WIB] Muse — LOCK RESERVED: episode 10 `gorengan-lima-ratus` (loss aversion)
+### [2026-12-04 23:30 WIB] Muse — ep10 `gorengan-lima-ratus`: world + story + breakdown, PREFLIGHT PASS
+- **Commit**: `a3e0bc0` (plus voice commit `cbdf09d` below, pushed together).
+- **What shipped**: `src/series/gorengan-lima-ratus/` — `breakdown.ts` (ONE exterior LocationBible `warung_dan_plaza` — warung lot + plaza are one continuous street, L090; `cutaway_timbangan`), `story.ts` (20 shots, 1844f, retimed to real words), `world.ts` (plaza street seed `20261205`, `kampung_jawa_tradisional`, no gutter, bespoke loss-aversion balance-scale cutaway rig + gorengan plate macro rig), `GorenganLimaRatus.tsx` (golden_hour profile), `src/Root.tsx` registration.
+- **Preflight fixes applied (all gates green)**: piring macro support `inside` warung (on-top-of fails: shop top y is the 3.9 m roof, not the 1.08 m counter); papan_harga x 4.0→4.2 (`[DECK_OVERHANG]`); `papan_rapat` sign REMOVED (no 9:16 plaza camera axis reaches it; a mid-plaza sign would sit in the carriageway); two exterior LocationBibles merged into one (`[EXTERIOR_LOCATION_COLLAPSE]`); plaza 3.9 m corridor entry removed (gate checks corridors location-wide on x); beat-12 camera re-framed to a distinct MCU (`[CAMERA_DIVERSITY]` + `[SPEAKER_FRAMING]`).
+- **Verification**: `python scripts/check_and_render.py --slug gorengan-lima-ratus --comp GorenganLimaRatus --stage preflight` → `[PREFLIGHT PASS]` (tsc 0, eslint 0 errors / 19 pre-existing flicker warnings in core, breakdown 0 violations, world audit 0, set logic 0, collapse 0, archetype/scale/transitions 0). Voice 183 words / 61.46 s / 2.98 w/s, mix −14.20 LUFS.
+- **Notice**: Antigravity lock untouched (`hihu-standar-motor-trust-issue`, `src/core/vehicles.ts`).
+
+### [2026-12-04 23:14 WIB] Muse — ep10 `gorengan-lima-ratus`: script + ElevenLabs voice + mix
+- **Commit**: `cbdf09d`. 183-word script (loss aversion, Kahneman & Tversky 1979, "sekitar dua kali lipat"; cabai Rp91.550/kg), 12 lines ElevenLabs direct path (`tts_engine.py --engine elevenlabs`, speeds ≤1.20, no MCP), voice 61.46 s / 2.98 w/s / max gap 0.37 s, mix −14.20 LUFS via `hybrid_mix.py`, SFX audit PASS (10 events, all CC0/PD).
+- **Files changed**: `src/series/gorengan-lima-ratus/SCRIPT.md`, `voice/lines.json`, `voice/voice.wav`, `voice/words.json`, `audio/audio_plan.json`, `audio/mix.wav`.
+- **Verification**: `--check-casting` `[VOICE_CAST_FIT PASS]`; mix `LUFS=-14.20 LRA=2.36 TP=-1.05 dBTP`.
 - **Lock**: `src/series/gorengan-lima-ratus/` (`ep10`) `IN_PROGRESS`. Archetype `kampung_jawa_tradisional` · mood `dusk_twilight` (both unused in last 2 episodes per ledger; recall recommends `kampung_jawa_tradisional` + `dusk_twilight`). Slug verified free in `experience/anti_repetition_ledger.json` (no clash with used slugs/hooks). Street seed `20261205` (unique), layout `plaza`, gutter opt-in default `false` (no gutter in front of hero warung lot).
 - **Files changed**: `LLM_COMMS.md` only (lock row + this log entry).
 - **Verification**: `git fetch origin` (HEAD == origin/main `686744f`, no unseen commits); ledger checked via `learn_from_episode.py --mode recall --slug gorengan-lima-ratus`.
