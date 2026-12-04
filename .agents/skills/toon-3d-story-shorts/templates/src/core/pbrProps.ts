@@ -5,6 +5,9 @@ import * as THREE from "three";
 import { LoadedAssets, MediaScreenTheme, createMediaScreenTex, repPBR } from "./assets";
 import { NOINK } from "./ink";
 import { createCurvedGrassTuftMesh } from "./foliage";
+import { filterPlantSpecs } from "./plantSpecies";
+import type { SurfaceRegistry } from "./surfaceRegistry";
+import type { KeepOutZone } from "./keepOut";
 import { canvasToPBRMaps, InstanceSpec, makePBRMat } from "./pbr";
 import { facadeHD, planksHD, rep, roof } from "./paint";
 import { boxGeo, quad, V } from "./props";
@@ -486,8 +489,26 @@ export function createPBRWarungCart(opts: {
   return g;
 }
 
-/** Instanced non-cubic curved multi-blade grass & weed tufts scattered along selokan gutter edges and cracks. */
-export function scatterPBRGutterWeeds(_assets: LoadedAssets, zStart: number, zEnd: number, xs: number[]): THREE.Group {
+/**
+ * Instanced non-cubic curved multi-blade grass & weed tufts scattered along selokan gutter edges and cracks.
+ *
+ * Stage 4 (S4d): the audit (M4) proved this scattered one tuft every
+ * 0.92 m with NO surface check — weeds grew from the water itself.
+ * `opts.surfaceRegistry` / `opts.keepOutZones` wire it to the registry:
+ * tufts are `grass_tuft` (land, soil only), so any tuft over water /
+ * road / keep-out is DROPPED and logged as `[PLANT_DROP]`. Callers
+ * without a registry keep the legacy behaviour (shipped episodes are
+ * untouched) — new episodes MUST pass the street registry. Weeds belong
+ * on the SOIL strip beside the gutter, never in the water or on the
+ * carriageway.
+ */
+export function scatterPBRGutterWeeds(
+  _assets: LoadedAssets,
+  zStart: number,
+  zEnd: number,
+  xs: number[],
+  opts: { surfaceRegistry?: SurfaceRegistry; keepOutZones?: KeepOutZone[] } = {},
+): THREE.Group {
   const g = new THREE.Group();
   const specs: InstanceSpec[] = [];
   let idx = 0;
@@ -503,6 +524,22 @@ export function scatterPBRGutterWeeds(_assets: LoadedAssets, zStart: number, zEn
         tint: idx % 3 === 0 ? "#8da355" : idx % 3 === 1 ? "#a2ba64" : "#6c8642",
       });
     }
+  }
+  if (opts.surfaceRegistry || opts.keepOutZones) {
+    const { kept, dropped } = filterPlantSpecs(specs, {
+      surfaceRegistry: opts.surfaceRegistry,
+      keepOutZones: opts.keepOutZones,
+      species: "grass_tuft",
+    });
+    if (dropped.length) {
+      console.warn(
+        `[PLANT_DROP] scatterPBRGutterWeeds dropped ${dropped.length}/${specs.length} weed tufts over keep-out / wrong surface:\n` +
+          dropped.map((d) => `  - (${d.pos[0].toFixed(2)}, ${d.pos[2].toFixed(2)}): ${d.reason}`).join("\n"),
+      );
+    }
+    if (!kept.length) return g;
+    g.add(createCurvedGrassTuftMesh(kept, { height: 0.34 }));
+    return g;
   }
   g.add(createCurvedGrassTuftMesh(specs, { height: 0.34 }));
   return g;

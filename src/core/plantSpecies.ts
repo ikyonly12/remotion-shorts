@@ -126,6 +126,11 @@ export function speciesById(id: string | null | undefined): PlantSpecies {
 export function speciesForTemplate(tpl: string | null | undefined): string | null {
   const t = (tpl ?? "").toLowerCase();
   if (!t) return null;
+  // Lamp trap (Stage 4 fix): "street_lamp_02" contains "tree"
+  // ("s-TREE-t") — a lamp post is road furniture, not a plant. The
+  // lamp guard runs BEFORE any plant token can match, or every
+  // street lamp in the repo maps to species "tree".
+  if (t.includes("lamp")) return null;
   if (t.includes("anthurium")) return "anthurium";
   if (t.includes("fern")) return "fern";
   if (t.includes("reed") || t.includes("eceng") || t.includes("teratai") || t.includes("lotus")) return "reed";

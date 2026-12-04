@@ -37,6 +37,18 @@
  *      A warung with water between its door and the road (audit J1/G3:
  *      "customers must wade to the counter") FAILS. The lot centre itself
  *      must also resolve to a solid surface.
+ *   6. `[SET_KEEPOUT]` / `[SET_KEEPOUT_COVERAGE]` (Stage 4, S4a) — a
+ *      plant / furniture inside a replayed keep-out zone (carriageway,
+ *      gutter lip, staging corridor) FAILS; a street that replays
+ *      WITHOUT a zone its geometry requires (road always, gutter when
+ *      the gutter is on, hero lot + staging when a lot exists) FAILS
+ *      coverage. The hero-lot zone is enforced at RUNTIME only (the
+ *      builder's scatter filter) — the gate does not forbid the lot's
+ *      own deliberate dressing. Plant surface rules come from the one
+ *      species table (`src/core/plantSpecies.ts`): land plants grow
+ *      from soil bare or from a pot on built surfaces, never from
+ *      water / road / void; water plants (`reed`) grow ONLY in water.
+ *      Staging positions are NOT keep-out checked (people act there).
  *
  * Data sources (same replay as the world audit — no duplicated math):
  * - Streets: `parseStreets` + `replayStreets` from `qa_world_audit.mjs`
@@ -49,12 +61,21 @@
  * KNOWN LIMITS (honest): auto-scatter plants/furniture placed by the
  * street builder itself (`architecture.ts` porch plants, garden gaps,
  * `scatterPBRGutterWeeds`) are invisible here — they are never declared
- * in the breakdown and never appear as `placeCC0Model` literals. Making
- * scatter checkable needs keep-out zones (Stage 4 / S4). What this gate
- * DOES see is every declared prop, every staged character, and every
+ * in the breakdown and never appear as `placeCC0Model` literals. They
+ * are enforced at RUNTIME instead (Stage 4 / S4): the builder filters
+ * its own scatter through `filterPlantSpecs` (keep-out + species) and
+ * reports every placement / drop in `createVillageStreet`'s
+ * `scatterReport` — see `scripts/qa_s4_scatter.test.mjs`, which builds
+ * a street headlessly and proves its scatter complies. What this gate
+ * DOES see is every declared prop, every staged character, every
  * literal `placeCC0Model` placement in world.ts (classified by its
- * template name: `anthurium_botany_01` / `fern_02` are plants,
- * `woodentable_01` / `wooden_stool_01` are furniture).
+ * template name), and — since Stage 4 — every replayed keep-out zone
+ * (`[SET_KEEPOUT]` / `[SET_KEEPOUT_COVERAGE]` below).
+ *
+ * Plant rules come from ONE table (`src/core/plantSpecies.ts`) shared
+ * with the scatterers — the gate does not re-invent them. A species the
+ * table does not know falls back to generic land-plant rules (soil bare,
+ * pot on built surfaces, never water / road / void).
  *
  * Usage:
  *   node scripts/qa_set_logic.mjs <breakdown.ts> <world.ts>
@@ -75,15 +96,22 @@ const ACCESS_HALF_WIDTH_M = 1.2;
 
 const PLANT_TOKENS = [
   "plant", "fern", "anthurium", "tree", "shrub", "weed", "grass", "palm",
-  "bush", "flower", "bamboo", "sprout", "tunas", "tanaman",
+  "bush", "flower", "bamboo", "sprout", "tunas", "tanaman", "reed",
 ];
 const FURNITURE_KINDS = new Set([
   "table", "chair", "bench", "stool", "crate", "bed", "sofa", "desk",
   "shelf", "furniture", "cabinet", "meja", "kursi", "bangku",
 ]);
 
-const isPlant = (p) =>
-  PLANT_TOKENS.some((t) => (p.kind ?? "").toLowerCase().includes(t) || (p.id ?? "").toLowerCase().includes(t));
+const isPlant = (p) => {
+  // Lamp trap (Stage 4 fix): kind "street_lamp" contains "tree"
+  // ("s-TREE-t") — a lamp post is road furniture, not a plant. The
+  // lamp guard runs BEFORE the token check, or the gosip/jamu lamp
+  // (`lampu_jalan_ujung`, on the gutter lip by design) misfires as a
+  // plant in [SET_PLANT_SURFACE] / [SET_KEEPOUT].
+  if (/lamp/i.test(p.kind ?? "") || /lamp/i.test(p.id ?? "")) return false;
+  return PLANT_TOKENS.some((t) => (p.kind ?? "").toLowerCase().includes(t) || (p.id ?? "").toLowerCase().includes(t));
+};
 const isPotted = (p) => /pot|potted|planter/i.test(p.id ?? "") || /pot|potted|planter/i.test(p.kind ?? "");
 const isFurniture = (p) => FURNITURE_KINDS.has((p.kind ?? "").toLowerCase());
 
@@ -109,6 +137,7 @@ function parseStagingBases(worldTxt) {
 export function auditSetLogic(breakdown, breakdownModule, worldTxt, mods = {}) {
   const arch = mods.arch ?? loadTsModule("src/core/architecture.ts");
   const contract = mods.contract ?? loadTsModule("src/core/propContract.ts");
+  const plantSpecies = mods.plantSpecies ?? loadTsModule("src/core/plantSpecies.ts");
   const violations = [];
   const warnings = [];
 
@@ -120,6 +149,41 @@ export function auditSetLogic(breakdown, breakdownModule, worldTxt, mods = {}) {
     warnings.push(`[SET_UNREPLAYABLE_STREET] ${reason}`);
   }
   const replayed = replayStreets(streets.streets, arch);
+
+  // Stage 4 (S4a): the replayed keep-out zones (road / gutter / hero
+  // lot / staging — door zones are builder-only and NOT replayed, see
+  // `src/core/keepOut.ts`). [SET_KEEPOUT] fires for a scatter-class
+  // object (plant / furniture) inside one; [SET_KEEPOUT_COVERAGE]
+  // fires when a street replays WITHOUT a zone its geometry requires
+  // (a tripwire: the zones are computed from the plan, so a missing one
+  // means the plan or the computation regressed).
+  const keepOut = replayed.flatMap((st) => st.keepOut ?? []);
+  for (const st of replayed) {
+    const ko = st.keepOut ?? [];
+    const reasons = new Set(ko.map((k) => k.reason));
+    if (!reasons.has("road")) {
+      violations.push(
+        `[SET_KEEPOUT_COVERAGE] Street '${st.key}' replays with NO road keep-out zone — every leg's carriageway must be keep-out, or scatter can land in the road.`,
+      );
+    }
+    if (st.gutterX !== null && !reasons.has("gutter")) {
+      violations.push(
+        `[SET_KEEPOUT_COVERAGE] Street '${st.key}' has a gutter (x=${st.gutterX.toFixed(2)}) but NO gutter keep-out zone — scatter can land in / on the lip of the ditch.`,
+      );
+    }
+    for (const lot of st.heroLots) {
+      if (!reasons.has("hero_lot")) {
+        violations.push(
+          `[SET_KEEPOUT_COVERAGE] Street '${st.key}' has hero lot '${lot.id}' but NO hero-lot keep-out zone — scatter can crowd the hero's stage.`,
+        );
+      }
+      if (lot.side !== "t_junction" && !reasons.has("staging")) {
+        violations.push(
+          `[SET_KEEPOUT_COVERAGE] Street '${st.key}' has hero lot '${lot.id}' but NO staging-corridor keep-out zone — scatter can block the dry-land walk to the lot.`,
+        );
+      }
+    }
+  }
 
   // All water / void zones the gate knows: replayed street zones + every
   // water/void surface the episode declares in its own breakdown.
@@ -152,51 +216,78 @@ export function auditSetLogic(breakdown, breakdownModule, worldTxt, mods = {}) {
   // literal world.ts placements (classified from their template name).
   // A literal has no `support`/`onWater` metadata, so it is always
   // checked as a bare object standing on the ground.
+  //
+  // Stage 4 (S4a/S4b): the plant rule is read from the ONE species
+  // table (`src/core/plantSpecies.ts`) — the same table the scatterers
+  // enforce at runtime. A declared prop may name its species
+  // explicitly (`species: "reed"`); otherwise the species is derived
+  // from kind/id (literals: from the template name).
+  //
+  // Precedence is deliberate — one violation per placement, the most
+  // specific diagnosis first:
+  //   1. water / void (the surface itself is wrong — a plant growing
+  //      from the gutter, furniture standing in a pond);
+  //   2. species-vs-surface (a bare plant on a deck / tile / terrace,
+  //      a pot blocking the carriageway);
+  //   3. keep-out (the surface is fine but the PLACE is forbidden: a
+  //      pot on the soil of the staging corridor blocking the walk to
+  //      the lot, a plant on the gutter lip where no zone resolves).
+  // The keep-out scope split: `road` / `gutter` / `staging` apply to
+  // plants AND furniture; `hero_lot` is enforced at RUNTIME only (the
+  // builder's scatter filter), NOT by this gate — the lot is the
+  // episode's own stage and its deliberate dressing (the warung's
+  // table, chairs, a potted plant) belongs there, bounded instead by
+  // the species rule and `[DENSITY_QUOTA]`. Staging positions are NOT
+  // keep-out checked (people act there); vehicles / signs are NOT
+  // checked (they belong on/near roads).
   const checkKindRules = (p) => {
     const waterHit = allWater.find((w) => inRect(p.x, p.z, w));
     const voidHit = allVoid.find((v) => inRect(p.x, p.z, v));
     if (isPlant(p)) {
+      const speciesId = p.species ?? plantSpecies.speciesForTemplate(p.kind) ?? plantSpecies.speciesForTemplate(p.id);
+      const potted = isPotted(p);
       if (waterHit) {
-        violations.push(
-          `[SET_PLANT_SURFACE] Plant '${p.id}' [${p.locationId}] at (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) grows out of water zone '${waterHit.id}' — land plants never grow from a gutter / pond. Move it onto soil, or declare it a water plant (onWater: true).`,
-        );
-      } else if (voidHit) {
+        const check = plantSpecies.checkPlantPlacement(speciesId, { ...waterHit, kind: "water" }, { potted });
+        if (!check.ok) {
+          violations.push(
+            `[SET_PLANT_SURFACE] Plant '${p.id}' [${p.locationId}] at (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) ${check.reason}.`,
+          );
+        }
+        return;
+      }
+      if (voidHit) {
         violations.push(
           `[SET_PLANT_SURFACE] Plant '${p.id}' [${p.locationId}] at (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) grows out of void zone '${voidHit.id}' — there is no floor there.`,
         );
-      } else {
+        return;
+      }
+      {
         const surf = solidAt(p.x, p.z, p.locationId);
-        const kind = surf?.kind;
-        if (kind === "road") {
-          // A `road` zone is carriageway + 0.9 m shoulder (roadEdge =
-          // alleyWidthM/2 + 0.9). A BARE plant "sprouts" from pavement
-          // anywhere on it; a POTTED plant is fine on the shoulder but
-          // blocks traffic in the carriageway proper.
+        // No surface at all: the world audit owns [NO_SURFACE] — but
+        // the keep-out check below still applies (the gutter lip has
+        // no zone and must still reject a plant).
+        if (surf) {
+        // Road-shoulder nuance (kept from the old rule): a potted plant
+        // is allowed on the shoulder, never in the carriageway proper.
+        // The species table decides the rest (deck / tile / terrace
+        // need a pot; soil is always fine; a water plant on land fails).
+        let roadShoulder = false;
+        if (surf.kind === "road") {
           const street = replayed.find((st) =>
             st.zones.some((z) => z.kind === "road" && z.id === surf.id),
           );
           const inCarriageway = street
             ? Math.abs(p.x - street.offset[0]) <= street.roadEdge - 0.9
             : true; // no street to measure against: assume the worst
-          if (!isPotted(p) || inCarriageway) {
-            violations.push(
-              isPotted(p)
-                ? `[SET_PLANT_SURFACE] Potted plant '${p.id}' [${p.locationId}] at (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) stands in the carriageway ('${surf.id}') — a pot in the middle of the road blocks traffic. Move it onto the shoulder / ground.`
-                : `[SET_PLANT_SURFACE] Plant '${p.id}' [${p.locationId}] at (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) grows through the paved road ('${surf.id}') — plants do not sprout from a road people walk and ride on.`,
-            );
-          }
-        } else if (kind === "deck" && !isPotted(p)) {
+          roadShoulder = !inCarriageway;
+        }
+        const check = plantSpecies.checkPlantPlacement(speciesId, surf, { potted, roadShoulder });
+        if (!check.ok) {
           violations.push(
-            `[SET_PLANT_SURFACE] Plant '${p.id}' [${p.locationId}] at (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) grows through the plank deck ('${surf.id}') without a pot — a bare land plant cannot sprout from wooden planks. Put it in a pot (id/kind containing 'pot') or move it onto soil.`,
+            `[SET_PLANT_SURFACE] Plant '${p.id}' [${p.locationId}] at (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) ${check.reason}.`,
           );
-        } else if (kind === "interior_floor" && !isPotted(p)) {
-          violations.push(
-            `[SET_PLANT_SURFACE] Plant '${p.id}' [${p.locationId}] at (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) grows out of the indoor floor ('${surf.id}') without a pot — tiled indoor floors do not sprout wild plants. Put it in a pot or move it outside onto soil.`,
-          );
-        } else if (kind === "terrace" && !isPotted(p)) {
-          violations.push(
-            `[SET_PLANT_SURFACE] Plant '${p.id}' [${p.locationId}] at (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) grows out of the terrace floor ('${surf.id}') without a pot — a built terrace is not soil. Put it in a pot or move it onto soil.`,
-          );
+          return;
+        }
         }
       }
     } else if (isFurniture(p)) {
@@ -204,11 +295,27 @@ export function auditSetLogic(breakdown, breakdownModule, worldTxt, mods = {}) {
         violations.push(
           `[SET_FURNITURE_WATER] Furniture '${p.id}' (${p.kind}) [${p.locationId}] at (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) stands in water zone '${waterHit.id}' — a bench / table / chair in the gutter is a defect, not dressing. Move it onto dry ground.`,
         );
-      } else if (voidHit) {
+        return;
+      }
+      if (voidHit) {
         violations.push(
           `[SET_FURNITURE_VOID] Furniture '${p.id}' (${p.kind}) [${p.locationId}] at (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) stands over void zone '${voidHit.id}' — there is no floor under it.`,
         );
+        return;
       }
+    } else {
+      return;
+    }
+    // (3) Keep-out — reached only when the surface rules passed: the
+    // surface is fine, but the place is forbidden. A point can sit in
+    // several zones at once (the staging corridor runs through the lot
+    // itself), so any NON-lot zone wins: the hero_lot skip applies only
+    // when the lot is the ONLY zone covering the point.
+    const koHit = keepOut.find((k) => k.reason !== "hero_lot" && p.x >= k.xMin && p.x <= k.xMax && p.z >= k.zMin && p.z <= k.zMax);
+    if (koHit) {
+      violations.push(
+        `[SET_KEEPOUT] ${isPlant(p) ? "Plant" : "Furniture"} '${p.id}' [${p.locationId}] at (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) sits inside keep-out zone '${koHit.id}' (${koHit.reason}) — the surface is fine but the place is forbidden (carriageway, gutter lip, or the staging corridor to the lot). Move it onto open soil outside every keep-out zone.`,
+      );
     }
   };
 
@@ -259,6 +366,10 @@ export function auditSetLogic(breakdown, breakdownModule, worldTxt, mods = {}) {
     checkKindRules({
       id: `world.ts:${lit.line} ${lit.template}`,
       kind,
+      // Stage 4 (S4b): the literal's template names its species
+      // (`anthurium_botany_01` → anthurium, `reed_*` → reed) — the
+      // species table, not the bare kind, decides the surface rule.
+      species: plantSpecies.speciesForTemplate(lit.template ?? ""),
       x: lit.x,
       z: lit.z,
       locationId: "world.ts literal",

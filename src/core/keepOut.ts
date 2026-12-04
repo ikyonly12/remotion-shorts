@@ -10,7 +10,14 @@
 // A keep-out zone is DATA, not a comment: scatterers consult it
 // (`filterPlantSpecs` in `plantSpecies.ts` drops anything inside one)
 // and the set-logic gate replays it (`[SET_KEEPOUT]`,
-// `[SET_KEEPOUT_COVERAGE]` in `scripts/qa_set_logic.mjs`).
+// `[SET_KEEPOUT_COVERAGE]` in `scripts/qa_set_logic.mjs`) — with one
+// deliberate split: the gate enforces road / gutter / staging, while
+// the hero-lot zone is RUNTIME-only. The gate cannot tell builder
+// scatter from the lot's deliberate dressing (the warung's own table,
+// chairs, a potted plant), so forbidding the lot in the gate would
+// forbid the lot's own furniture. The lot's dressing is bounded instead
+// by the species rule (bare plants fail on a terrace) and the density
+// quota (`[DENSITY_QUOTA]`).
 //
 // Two layers, by construction:
 // - PLAN-DERIVED zones (this module, pure): road carriageway, gutter

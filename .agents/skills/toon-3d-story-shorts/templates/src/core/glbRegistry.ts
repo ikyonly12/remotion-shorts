@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { loadGLB } from "./assets";
 import { NOINK } from "./ink";
 import { SurfaceRegistry } from "./surfaceRegistry";
+import { checkPlantPlacement, isPottedPlant } from "./plantSpecies";
 
 export const CC0_MODELS = {
   // Poly Haven CC0 Blender-scanned / sculpted 1K glTF props, structures, appliances & tropical foliage
@@ -177,6 +178,17 @@ export interface PlaceCC0Opts {
   label?: string;
   /** `true` when this object genuinely belongs in/on water (a boat, a buoy). Default false. */
   onWater?: boolean;
+  /**
+   * Plant species id for plant placements (Stage 4, S4b, L089 — see
+   * `src/core/plantSpecies.ts`). When a `surfaceRegistry` is present,
+   * the species is ALSO checked against the resolved surface and the
+   * placement is REJECTED (throws `[PLANT_SPECIES]`) when the species
+   * may not grow there — a land plant on water / road / deck / tile, or
+   * a water plant on dry land. Omit for non-plants.
+   */
+  species?: string;
+  /** True when this plant stands in a pot / planter (allows built surfaces for pottable species). Defaults to a `pot|planter` test on `label`. */
+  potted?: boolean;
 }
 
 /**
@@ -200,6 +212,8 @@ export function placeCC0Model(template: THREE.Object3D | undefined, opts: PlaceC
     surfaceRegistry,
     label = "cc0",
     onWater = false,
+    species,
+    potted,
   } = opts;
 
   // S3b ground-check: the position is checked BEFORE any asset work — a bad
@@ -207,6 +221,20 @@ export function placeCC0Model(template: THREE.Object3D | undefined, opts: PlaceC
   // props (snapToFloor: false) stand on no ground and skip the check.
   if (surfaceRegistry && snapToFloor) {
     surfaceRegistry.checkPlacement({ id: label, x: pos[0], z: pos[2], onWater });
+  }
+
+  // S4b species check: a plant placement is ALSO checked against the
+  // species table — the ground check alone cannot tell a land plant on a
+  // plank deck from a potted one, or a water plant on dry soil from a
+  // land plant. Throws `[PLANT_SPECIES]` (same reject-not-shift rule).
+  if (surfaceRegistry && snapToFloor && species) {
+    const zone = surfaceRegistry.resolve(pos[0], pos[2], onWater);
+    const check = checkPlantPlacement(species, zone, {
+      potted: potted ?? isPottedPlant(label, undefined),
+    });
+    if (!check.ok) {
+      throw new Error(`[PLANT_SPECIES] Plant '${label}' (species '${species}') at (${pos[0].toFixed(2)}, ${pos[2].toFixed(2)}): ${check.reason}`);
+    }
   }
 
   if (!template) return wrapper;

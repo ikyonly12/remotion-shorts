@@ -14,6 +14,7 @@
  */
 import assert from "node:assert/strict";
 import { auditSetLogic } from "./qa_set_logic.mjs";
+import { loadTsModule } from "./qa_world_audit.mjs";
 
 // One replayable street: kampung_jawa_tradisional, lengthM 40, gutter
 // OPTED IN, hero lot RIGHT → gutter on the LEFT (x ≈ -2.29, water
@@ -123,11 +124,13 @@ check("bare plant on road fails [SET_PLANT_SURFACE]", () => {
   expectViolation(auditSetLogic(bd, BASE_MODULE, WORLD_TXT), "[SET_PLANT_SURFACE]", "plant-on-road");
 });
 
-// 6. Potted plant on a deck is fine (the pot is the soil).
+// 6. Potted plant on a deck is fine (the pot is the soil) — but the pot
+// must sit OFF the carriageway: the deck spans the road, so x=0 would be
+// inside the road keep-out; x=2.55 is on the deck, on the shoulder edge.
 check("potted plant on deck passes", () => {
   const bd = baseBreakdown();
   bd.locations[0].surfaces.push({ id: "plank_deck", kind: "deck", xMin: -2.85, xMax: 2.85, zMin: -20, zMax: 20, topY: 0.05 });
-  bd.locations[0].ambientProps.push({ id: "pot_fern_deck", role: "ambient", kind: "plant", x: 0, y: 0, z: 0, radius: 0.2, height: 0.6, explicitColor: "#2e6b34" });
+  bd.locations[0].ambientProps.push({ id: "pot_fern_deck", role: "ambient", kind: "plant", x: 2.55, y: 0, z: 0, radius: 0.2, height: 0.6, explicitColor: "#2e6b34" });
   const res = auditSetLogic(bd, BASE_MODULE, WORLD_TXT);
   assert.equal(res.violations.length, 0, `Potted plant on deck must pass, got:\n${res.violations.join("\n")}`);
 });
@@ -237,4 +240,59 @@ check("literal matching a declared prop is not double-reported", () => {
   assert.equal(res.violations.length, 0, `Declared potted shoulder plant + matching literal must pass, got:\n${res.violations.join("\n")}`);
 });
 
-console.log(`[SET LOGIC SELF-TEST PASS] ${passed}/20 controls behaved as expected.`);
+// 21. Potted plant blocking the staging corridor to the lot: the surface
+// (terrace) is fine for a pot, but the PLACE is forbidden.
+check("potted plant in staging corridor fails [SET_KEEPOUT]", () => {
+  const bd = baseBreakdown();
+  bd.locations[0].ambientProps.push({ id: "pot_staging", role: "ambient", kind: "plant", x: 4.0, y: 0, z: -4, radius: 0.2, height: 0.6, explicitColor: "#2e6b34" });
+  expectViolation(auditSetLogic(bd, BASE_MODULE, WORLD_TXT), "[SET_KEEPOUT]", "pot-in-staging");
+});
+
+// 22. Bench in the staging corridor blocks the walk to the lot.
+check("bench in staging corridor fails [SET_KEEPOUT]", () => {
+  const bd = baseBreakdown();
+  bd.locations[0].ambientProps.push({ id: "bangku_staging", role: "ambient", kind: "bench", x: 4.0, y: 0, z: -4, radius: 0.5, height: 0.45, explicitColor: "#6b4a2c" });
+  expectViolation(auditSetLogic(bd, BASE_MODULE, WORLD_TXT), "[SET_KEEPOUT]", "bench-in-staging");
+});
+
+// 23. Plant on the gutter lip: no surface resolves there, so the species
+// check has nothing to say — the keep-out check is the diagnosis.
+check("plant on gutter lip fails [SET_KEEPOUT]", () => {
+  const bd = baseBreakdown();
+  bd.locations[0].ambientProps.push({ id: "weed_lip", role: "ambient", kind: "plant", x: -2.6, y: 0, z: -4, radius: 0.2, height: 0.5, explicitColor: "#2e6b34" });
+  expectViolation(auditSetLogic(bd, BASE_MODULE, WORLD_TXT), "[SET_KEEPOUT]", "plant-on-lip");
+});
+
+// 24. Keep-out coverage tripwire: a street that computes NO keep-out
+// zones at all must fail — the zones are the gate's own evidence.
+check("street with no keep-out zones fails [SET_KEEPOUT_COVERAGE]", () => {
+  const realArch = loadTsModule("src/core/architecture.ts");
+  const stubArch = { ...realArch, computeStreetKeepOutZones: () => [] };
+  const res = auditSetLogic(baseBreakdown(), BASE_MODULE, WORLD_TXT, { arch: stubArch });
+  expectViolation(res, "[SET_KEEPOUT_COVERAGE]", "no-keepout-zones");
+});
+
+// 25. Lamp trap (Stage 4 fix): kind "street_lamp" contains "tree"
+// ("s-TREE-t") — a lamp post is road furniture, NOT a plant. The
+// gosip/jamu lamp stands ON the gutter lip by design (its base is the
+// street edge); it must not misfire as a plant in [SET_PLANT_SURFACE]
+// or [SET_KEEPOUT]. The lamp sits at x=-2.6 — inside the gutter
+// keep-out (lip) but OUTSIDE the declared water, so the generic water
+// check stays silent and only the plant trap could fire.
+check("street_lamp on gutter lip is not a plant (no violation)", () => {
+  const bd = baseBreakdown();
+  bd.locations[0].ambientProps.push({ id: "lampu_jalan_ujung", role: "ambient", kind: "street_lamp", x: -2.6, y: 0, z: -16.2, radius: 0.18, height: 3.4, explicitColor: "#3a4048" });
+  const res = auditSetLogic(bd, BASE_MODULE, WORLD_TXT);
+  assert.equal(res.violations.length, 0, `A street lamp must not be classified as a plant, got:\n${res.violations.join("\n")}`);
+});
+
+// 26. Same trap, literal form: a `street_lamp_02` literal on the gutter
+// lip must classify as "no kind the gate checks" (kindFromTemplate null),
+// not as a plant literal.
+check("street_lamp_02 literal on gutter lip is not a plant literal", () => {
+  const world = `${WORLD_TXT}\nroot.add(placeCC0Model(assets.glbs.street_lamp_02, { pos: [-2.6, 0, -16.2], targetHeight: 3.4, rotY: 0.3 }));\n`;
+  const res = auditSetLogic(baseBreakdown(), BASE_MODULE, world);
+  assert.equal(res.violations.length, 0, `A street-lamp literal must not be classified as a plant, got:\n${res.violations.join("\n")}`);
+});
+
+console.log(`[SET LOGIC SELF-TEST PASS] ${passed}/26 controls behaved as expected.`);

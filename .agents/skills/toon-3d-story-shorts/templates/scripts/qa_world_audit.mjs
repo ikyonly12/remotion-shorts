@@ -251,7 +251,7 @@ function parsePlaceCC0Literals(worldTxt) {
 
 const PLANT_TEMPLATE_TOKENS = [
   "plant", "fern", "anthurium", "tree", "shrub", "weed", "grass", "palm",
-  "bush", "flower", "bamboo", "sprout",
+  "bush", "flower", "bamboo", "sprout", "reed",
 ];
 const FURNITURE_TEMPLATE_KINDS = [
   "table", "chair", "bench", "stool", "crate", "bed", "sofa", "desk",
@@ -262,6 +262,12 @@ const FURNITURE_TEMPLATE_KINDS = [
 export function kindFromTemplate(tpl) {
   const t = (tpl ?? "").toLowerCase();
   if (!t) return null;
+  // Lamp trap (Stage 4 fix): "street_lamp_02" contains "tree"
+  // ("s-TREE-t") — a lamp post is road furniture, not a plant. The
+  // lamp guard runs BEFORE the plant-token check, or every street
+  // lamp literal in the repo classifies as a plant (gosip/jamu
+  // `lampu_jalan_ujung` false positive).
+  if (t.includes("lamp")) return null;
   if (PLANT_TEMPLATE_TOKENS.some((tok) => t.includes(tok))) return "plant";
   for (const k of FURNITURE_TEMPLATE_KINDS) {
     if (t.includes(k)) return k;
@@ -298,7 +304,16 @@ export function replayStreets(streets, arch) {
     const [ox, , oz] = st.offset;
     const zones = plan.zones.map((z) => ({ ...z, xMin: z.xMin + ox, xMax: z.xMax + ox, zMin: z.zMin + oz, zMax: z.zMax + oz }));
     const heroLots = plan.heroLots.map((h) => ({ ...h, pos: [h.pos[0] + ox, h.pos[1], h.pos[2] + oz] }));
-    replayed.push({ ...st, zones, heroLots, gutterSide: plan.gutterSide, gutterX: plan.gutterX === null ? null : plan.gutterX + ox, roadEdge: plan.roadEdge });
+    // Stage 4 (S4a): the plan-derived keep-out zones (road / gutter /
+    // hero lot / staging), offset like the zones — the set-logic gate
+    // checks declared / literal plants against them ([SET_KEEPOUT]).
+    // Door zones are builder-only (the pure plan has no house positions)
+    // and are NOT replayed here; the runtime filter enforces them.
+    const keepOut = (arch.computeStreetKeepOutZones
+      ? arch.computeStreetKeepOutZones(plan)
+      : []
+    ).map((k) => ({ ...k, xMin: k.xMin + ox, xMax: k.xMax + ox, zMin: k.zMin + oz, zMax: k.zMax + oz }));
+    replayed.push({ ...st, zones, heroLots, gutterSide: plan.gutterSide, gutterX: plan.gutterX === null ? null : plan.gutterX + ox, roadEdge: plan.roadEdge, keepOut });
   }
   return replayed;
 }
