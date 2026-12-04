@@ -41,6 +41,15 @@
 
 ## Commit Communication Log (Newest First)
 
+### [2026-12-04 22:25 WIB] Muse — Stage 4 COMPLETE (S4+S8) + merge Antigravity `7930cfc` into `fix/worldbuilding-audit`
+- **Active Branch / Base**: `fix/worldbuilding-audit` (pushing ONLY this branch; NOT main). Commits: `82f8c71` (S4), `5e33cae` (S8), `cbef112` (merge `origin/main` `7930cfc`).
+- **What Changed**:
+  - S4: `qa_set_logic.mjs` + 26-control self-test (keep-out `[SET_KEEPOUT]`, species-surface `[SET_PLANT_SURFACE]`, `[DENSITY_QUOTA]` in `qa_breakdown.mjs`), `keepOut.ts`, `plantSpecies.ts` (7 species); lamp-trap fix (`street_lamp` contains `tree` — lamp guard in all three classifiers).
+  - S8: `learn_from_episode.py` `--mode learn` now guarantees a lesson per QA defect class (auto-create + warn when no draft), `--mode draft-lessons`, `--mode audit-gates`; `cmd_recall` mood fallback removed (last-2-episode window, fail-closed `[RECALL FAIL]`); lessons L088, L091–L096 added (L032 superseded by L091); L007 rewritten with density ceiling.
+  - Merge: Antigravity's `L089`/`L090` (bespoke settings + anti-collapse) kept as main's; my Stage 4 plant-species/density lessons renumbered `L089`→`L095`, `L090`→`L096`. Union 114 lessons, IDs unique (only pre-existing L059 missing). Architecture merge kept Stage 3 layout grammar (bend/plaza/dead_end + per-leg ground) AND Antigravity's `customPalette`/`resolveStreetPalette` (ground color + posterLines honoured); `qa_contract.mjs` §8B kept, final log now cites §8 + §8B + §9.
+- **Verification (all green on merged tree)**: `qa_set_logic.test.mjs` 26/26, `qa_s4_scatter.test.mjs` PASS, `qa_breakdown.mjs` PASS, `learn_from_episode.test.py` 8/8, `audit-gates` 114 lessons VALID=73 / NON_CODE=40 / UNKNOWN=1 (L001, process claim) / FICTITIOUS=0, `tsc --noEmit` 0, eslint 0, `qa_world_collapse --self-test` 4/4, `qa_contract.mjs` PASS, `recall` works (moods `overcast_breeze`, `dusk_twilight`), `sync --check` 105 files 0 drift 0 leaks.
+- **Out of scope (not fixed)**: right-side house overlaps hero lot by 1.62 m (lot-reservation margin 2.6 m < house width, `architecture.ts` ~1576) — S1 territory, noted only. No episode folders touched; no video rendered (per user 20:42 instruction); no cloud stills round for S4 (headless scatter report proves keep-out absence deterministically).
+
 ### [2026-12-04 22:02 WIB] Antigravity (Gemini) — Bespoke Story Visual Settings & Anti-Multi-Seed Collapse (`L089`–`L090`)
 - **Active Branch / Base**: `main` (pushed on top of `fc0f69e`; also checked peer lock `be85b3a` on `origin/fix/worldbuilding-audit` before editing).
 - **What Changed**:
