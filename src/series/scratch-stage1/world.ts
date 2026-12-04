@@ -55,9 +55,11 @@ function camForShot(shotId: number): Cam {
     // Pulled back + left so the far-side (left) gutter is in frame.
     return { pos: [-0.8, 2.4, -60.5], look: [3.5, 1.2, -74], fov: 42, roll: 0 };
   }
-  // Raised + pulled back: the first framing sat too low, so DoF-blurred
-  // road filled 2/3 of the frame and the warung read small and cropped.
-  return { pos: [0.2, 2.6, 10.5], look: [4.8, 1.5, -4], fov: 42, roll: 0 };
+  // Shot down the road axis from mid-road (y=1.7/z=7.5, then y=2.6/z=10.5)
+  // puts 14 m of DoF-blurred asphalt across the bottom 2/3 of the frame.
+  // Shoot the warung from the road's east side, close and near-level
+  // instead: the warung fills the frame and the dry road runs behind it.
+  return { pos: [3.5, 2.0, 1.5], look: [5.3, 1.6, -4], fov: 42, roll: 0 };
 }
 
 export function createScratchWorld(): StoryWorld {

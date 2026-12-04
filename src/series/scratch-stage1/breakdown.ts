@@ -83,7 +83,7 @@ const BEATS: StoryBeat[] = [
     id: 1,
     label: "Street A — no gutter, dry warung frontage",
     locationId: "street_a",
-    camera: { pos: [0.2, 2.6, 10.5], look: [4.8, 1.5, -4], fov: 42, roll: 0 },
+    camera: { pos: [3.5, 2.0, 1.5], look: [5.3, 1.6, -4], fov: 42, roll: 0 },
     mood: MORNING_MIST,
     requiredInFrameProps: ["warung_a"],
   },

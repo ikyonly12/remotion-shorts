@@ -11,7 +11,7 @@ const SHOTS = [
 ];
 
 const DOF_STOPS = [
-  { f: 0, cInf: 2.0, focus: () => [4.8, 1.5, -4] as [number, number, number] },
+  { f: 0, cInf: 2.0, focus: () => [5.3, 1.6, -4] as [number, number, number] },
   { f: 60, cInf: 2.0, focus: () => [3.5, 1.2, -74] as [number, number, number] },
 ];
 
