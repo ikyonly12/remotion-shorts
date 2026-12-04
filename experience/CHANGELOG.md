@@ -97,3 +97,33 @@ All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-rend
 - Playbook `ambient_animal_cameo` uses=2, win_rate -> 0.846
 - Playbook `whip_pan_reaction_cut` uses=2, win_rate -> 0.831
 - Weaknesses detected: DoF bokeh separation still mild (native med=0.85 > 0.75)
+
+## [2026-12-04 07:04] Auto-Learn from Episode `gosip-tiga-kampung`
+- Evaluated `gosip-tiga-kampung`: Composite **92.0/100** (vs Champion `wrapped-akun-patungan-rt05` `95.0/100` -> BELOW CHAMPION)
+- Metrics: size=25.52MB (3.6Mbps), LRA=3.6, dark=2.1%, DoF=0.8, camFams=12, archDiv=1.0
+- Boosted lesson `L008_AUDIO_SPECTRUM_AND_DOF_PRECISION` -> w=1.0 (recurrence x6)
+- Playbook `golden_hour_long_shadows` uses=2, win_rate -> 0.792
+- Playbook `ambient_animal_cameo` uses=3, win_rate -> 0.787
+- Playbook `silhouette_or_reflection_reveal` uses=2, win_rate -> 0.841
+- Weaknesses detected: DoF bokeh separation still mild (native med=0.80 > 0.75)
+
+## [2026-12-04 07:04] Human Feedback Ingested (`gosip-tiga-kampung` / cutaway)
+- [CRITICAL] In makeSentenceBelt (src/core/gossipTruthMeter.ts), the sentence-belt texture must read correctly from the cutaway camera side: flip it (tex.repeat.x = -1) so 'PAK RT MENANG LOTRE' is never mirrored on the far side of the ring; S13/S14/S16 shipped mirrored and unreadable. Verify belt legibility at the actual cutaway camera angle in stills QA before render. -> `L_FB_CUTAWAY_IN_MAKESENTENCEBELT_SRC`
+
+## [2026-12-04 07:04] Human Feedback Ingested (`gosip-tiga-kampung` / camera)
+- [HIGH] In overShoulder shots the foreground character head/back must sit at the frame edge (max 25 percent width) and never overlap the subject face: S11 shipped with the foreground head covering Pak Udin right eye for the whole 1.27s shot. qa_camera must check subject-face visibility in OTS framing. -> `L_FB_CAMERA_IN_OVERSHOULDER_SHOTS_TH`
+
+## [2026-12-04 07:04] Human Feedback Ingested (`gosip-tiga-kampung` / framing)
+- [MEDIUM] Cutaway slice framing must fill the top of the 9:16 frame: S13-S16 top 35-45 percent was empty brown gradient. Tighten slice centre/radius or add a top element so no cutaway shot leaves more than 15 percent empty headroom. -> `L_FB_FRAMING_CUTAWAY_SLICE_FRAMING_MU`
+
+## [2026-12-04 07:04] Human Feedback Ingested (`gosip-tiga-kampung` / staging)
+- [MEDIUM] In confrontation shots every hero with a prop must be fully in frame with the prop legible: S17 blue resident at the right edge was half-hidden behind Pak Udin and the lottery newspaper was unreadable. Keep 0.8m lateral separation and verify the prop, not just the character. -> `L_FB_STAGING_IN_CONFRONTATION_SHOTS_E`
+
+## [2026-12-04 07:04] Human Feedback Ingested (`gosip-tiga-kampung` / framing)
+- [LOW] Keep sign plaques fully inside the frame: S13/S15 'GOSIP DIULANG 3x' plaque was cut at the left edge and partly hidden behind the meter pole. Shift the slice centre or shrink radius until the whole plaque reads. -> `L_FB_FRAMING_KEEP_SIGN_PLAQUES_FULLY`
+
+## [2026-12-04 07:04] Human Feedback Ingested (`gosip-tiga-kampung` / framing)
+- [LOW] Hero props must be fully in frame or fully out: S4 sarung showed only as a red sliver at the right edge. Reframe so the prop is whole or remove it from the shot. -> `L_FB_FRAMING_HERO_PROPS_MUST_BE_FULLY`
+
+## [2026-12-04 07:04] Human Feedback Ingested (`gosip-tiga-kampung` / background)
+- [LOW] Never leave a large plain white side wall in the top-left of a follow-track shot: S6 upper-left was bare white plaster. Dress exposed sides or re-angle the track so the background is a dressed facade. -> `L_FB_BACKGROUND_NEVER_LEAVE_A_LARGE_PLAI`

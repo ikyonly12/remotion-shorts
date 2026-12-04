@@ -27,9 +27,9 @@
       "description": "Sun at 14-20 deg elevation casting long dramatic architectural, pole-cable, and 2D character shadows across textured concrete alleys with drifting golden dust motes.",
       "category": "lighting_atmosphere",
       "priority": 0.95,
-      "uses": 1,
-      "win_rate": 0.853,
-      "last_used_episode": "kentongan-salah-kode-ronda"
+      "uses": 2,
+      "win_rate": 0.792,
+      "last_used_episode": "gosip-tiga-kampung"
     },
     {
       "id": "ambient_animal_cameo",
@@ -37,9 +37,9 @@
       "description": "Place a subtle blinking orange kampung cat on a neighbor's porch, perched bird in a transparent-bar cage, or passing distant motorbike/pedestrian to make the village feel genuinely inhabited.",
       "category": "world_life",
       "priority": 0.92,
-      "uses": 2,
-      "win_rate": 0.846,
-      "last_used_episode": "wrapped-audio-twin-gang"
+      "uses": 3,
+      "win_rate": 0.787,
+      "last_used_episode": "gosip-tiga-kampung"
     },
     {
       "id": "dutch_action_snap_punch",
@@ -77,9 +77,9 @@
       "description": "Introduce a mysterious character via their elongated ground shadow, puddle reflection, or backlit doorway silhouette before cutting to their real comedic face.",
       "category": "visual_hook",
       "priority": 0.89,
-      "uses": 1,
-      "win_rate": 0.923,
-      "last_used_episode": "wrapped-akun-patungan-rt05"
+      "uses": 2,
+      "win_rate": 0.841,
+      "last_used_episode": "gosip-tiga-kampung"
     }
   ]
 }

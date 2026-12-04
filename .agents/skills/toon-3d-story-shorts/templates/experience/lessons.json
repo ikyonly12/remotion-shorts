@@ -92,7 +92,7 @@
       "id": "L008_AUDIO_SPECTRUM_AND_DOF_PRECISION",
       "category": "audio_visual",
       "severity": "medium",
-      "weight": 0.95,
+      "weight": 1.0,
       "recurrence": 1,
       "origin_episodes": [
         "engine_calibration"
@@ -627,6 +627,90 @@
       ],
       "enforced_by_gate": "scripts/check_and_render.py check_v3_anti_laziness_gates [LEDGER_REPEAT_BLOCK]",
       "rule": "LEDGER_REPEAT_BLOCK (village archetype must not repeat one of the last 2 ledger episodes) is a BUILD-time gate: it hard-fails only while the episode is unvoiced (archetype still changeable). Once voice/words.json exists the archetype is FROZEN — the world is built, voiced and mixed — so a repeat discovered after that point demotes to a WARNING, never a preflight block. The repeat then is a ledger-staleness failure, not a fix-round defect: three consecutive episodes shipped gang_padat_kota because the ledger was out of date when the third was built (the second episode's entry said 'unknown' and the first's entry was recorded late by a parallel learn pass), so the builder's check saw no repeat. RULE: never 'fix' a frozen repeat by editing the archetype string in breakdown.ts (that falsifies metadata) or by deleting/rewriting ledger history; fix the ledger's facts (record the true archetype + mood) and let the gate warn. Keep the hard error for unvoiced episodes — that is where the gate still prevents repeats cheaply."
+    },
+    {
+      "id": "L_FB_CUTAWAY_IN_MAKESENTENCEBELT_SRC",
+      "category": "cutaway",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "human_feedback:cutaway",
+      "rule": "In makeSentenceBelt (src/core/gossipTruthMeter.ts), the sentence-belt texture must read correctly from the cutaway camera side: flip it (tex.repeat.x = -1) so 'PAK RT MENANG LOTRE' is never mirrored on the far side of the ring; S13/S14/S16 shipped mirrored and unreadable. Verify belt legibility at the actual cutaway camera angle in stills QA before render."
+    },
+    {
+      "id": "L_FB_CAMERA_IN_OVERSHOULDER_SHOTS_TH",
+      "category": "camera",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "human_feedback:camera",
+      "rule": "In overShoulder shots the foreground character head/back must sit at the frame edge (max 25 percent width) and never overlap the subject face: S11 shipped with the foreground head covering Pak Udin right eye for the whole 1.27s shot. qa_camera must check subject-face visibility in OTS framing."
+    },
+    {
+      "id": "L_FB_FRAMING_CUTAWAY_SLICE_FRAMING_MU",
+      "category": "framing",
+      "severity": "medium",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "human_feedback:framing",
+      "rule": "Cutaway slice framing must fill the top of the 9:16 frame: S13-S16 top 35-45 percent was empty brown gradient. Tighten slice centre/radius or add a top element so no cutaway shot leaves more than 15 percent empty headroom."
+    },
+    {
+      "id": "L_FB_STAGING_IN_CONFRONTATION_SHOTS_E",
+      "category": "staging",
+      "severity": "medium",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "human_feedback:staging",
+      "rule": "In confrontation shots every hero with a prop must be fully in frame with the prop legible: S17 blue resident at the right edge was half-hidden behind Pak Udin and the lottery newspaper was unreadable. Keep 0.8m lateral separation and verify the prop, not just the character."
+    },
+    {
+      "id": "L_FB_FRAMING_KEEP_SIGN_PLAQUES_FULLY",
+      "category": "framing",
+      "severity": "low",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "human_feedback:framing",
+      "rule": "Keep sign plaques fully inside the frame: S13/S15 'GOSIP DIULANG 3x' plaque was cut at the left edge and partly hidden behind the meter pole. Shift the slice centre or shrink radius until the whole plaque reads."
+    },
+    {
+      "id": "L_FB_FRAMING_HERO_PROPS_MUST_BE_FULLY",
+      "category": "framing",
+      "severity": "low",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "human_feedback:framing",
+      "rule": "Hero props must be fully in frame or fully out: S4 sarung showed only as a red sliver at the right edge. Reframe so the prop is whole or remove it from the shot."
+    },
+    {
+      "id": "L_FB_BACKGROUND_NEVER_LEAVE_A_LARGE_PLAI",
+      "category": "background",
+      "severity": "low",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "human_feedback:background",
+      "rule": "Never leave a large plain white side wall in the top-left of a follow-track shot: S6 upper-left was bare white plaster. Dress exposed sides or re-angle the track so the background is a dressed facade."
     }
   ]
 }

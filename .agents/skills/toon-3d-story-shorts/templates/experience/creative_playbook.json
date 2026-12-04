@@ -28,7 +28,7 @@
       "category": "lighting_atmosphere",
       "priority": 0.95,
       "uses": 0,
-      "win_rate": 0.853,
+      "win_rate": 0.792,
       "last_used_episode": null
     },
     {
@@ -38,7 +38,7 @@
       "category": "world_life",
       "priority": 0.92,
       "uses": 0,
-      "win_rate": 0.846,
+      "win_rate": 0.787,
       "last_used_episode": null
     },
     {
@@ -78,7 +78,7 @@
       "category": "visual_hook",
       "priority": 0.89,
       "uses": 0,
-      "win_rate": 0.923,
+      "win_rate": 0.841,
       "last_used_episode": null
     }
   ]
