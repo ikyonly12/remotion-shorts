@@ -1,0 +1,134 @@
+{
+  "slug": "hihu-standar-motor-trust-issue",
+  "title": "Tragedi HIHU: Prank Standar Motor yang Bikin Trust Issue",
+  "archetype": "simpang_aspal_niaga",
+  "mood": "golden_afternoon",
+  "duration": 60.8,
+  "target_lufs": -14.2,
+  "music": {
+    "genre": "investigative_pulse",
+    "bpm": 116,
+    "seed": 20261241,
+    "target_lufs": -24.5,
+    "duck_db": -5.5,
+    "sections": [
+      { "start": 0.0, "end": 4.7, "energy": "hook" },
+      { "start": 4.7, "end": 20.83, "energy": "groove" },
+      { "start": 20.83, "end": 40.77, "energy": "tense" },
+      { "start": 40.77, "end": 53.47, "energy": "peak" },
+      { "start": 53.47, "end": 60.8, "energy": "payoff" }
+    ]
+  },
+  "sfx": [
+    {
+      "t": 0.0,
+      "dur": 60.8,
+      "file": "public/sfx/ambience/street_roadside_loop.ogg",
+      "kind": "ambience",
+      "loop": true,
+      "gain_db": -20.5,
+      "note": "Suasana jalan raya pinggir kota — Public Domain Wikimedia Commons File:Sunday_in_the_city_street_noise1.ogg (cori)"
+    },
+    {
+      "t": 0.35,
+      "clip_dur": 3.6,
+      "file": "public/sfx/vehicle/motorbike_real.ogg",
+      "kind": "motorbike",
+      "gain_db": -12.0,
+      "note": "Motor Dani melintas santai di hook — Public Domain Wikimedia Commons File:Motorbike_1.ogg (ezwa)"
+    },
+    {
+      "t": 7.35,
+      "dur": 0.45,
+      "kind": "brake",
+      "intent": "cartoon_accent",
+      "gain_db": -11.5,
+      "seed": 11,
+      "note": "Rem mendadak saat Dani panik cek standar"
+    },
+    {
+      "t": 13.67,
+      "kind": "pop",
+      "freq": 560,
+      "intent": "cartoon_accent",
+      "gain_db": -7.5,
+      "seed": 12,
+      "note": "Aksen punchline HIHU prank pertama"
+    },
+    {
+      "t": 18.2,
+      "clip_dur": 2.1,
+      "file": "public/sfx/vehicle/motorbike_rev.ogg",
+      "kind": "motorbike",
+      "gain_db": -10.5,
+      "note": "Dani cuek tancap gas mengabaikan teriakan kedua — Public Domain Wikimedia Commons File:Motorbike_2.ogg (ezwa)"
+    },
+    {
+      "t": 20.8,
+      "dur": 0.55,
+      "kind": "whoosh",
+      "intent": "cartoon_accent",
+      "gain_db": -8.5,
+      "seed": 21,
+      "note": "Transisi masuk 3D cutaway mekanisme trust issue"
+    },
+    {
+      "t": 37.8,
+      "kind": "click",
+      "intent": "cartoon_accent",
+      "gain_db": -7.0,
+      "seed": 22,
+      "note": "Bunyi sakelar Side Stand Switch memutus pengapian di cutaway"
+    },
+    {
+      "t": 40.75,
+      "dur": 0.55,
+      "kind": "whoosh",
+      "intent": "cartoon_accent",
+      "gain_db": -8.5,
+      "seed": 23,
+      "note": "Transisi kembali ke simpang jalan saat standar benar-benar turun"
+    },
+    {
+      "t": 42.8,
+      "clip_dur": 2.6,
+      "file": "public/sfx/vehicle/motorbike_real.ogg",
+      "kind": "motorbike",
+      "gain_db": -11.0,
+      "note": "Laju motor mendekati polisi tidur — Public Domain Wikimedia Commons File:Motorbike_1.ogg (ezwa)"
+    },
+    {
+      "t": 44.3,
+      "kind": "thud",
+      "intent": "cartoon_accent",
+      "gain_db": -10.0,
+      "seed": 31,
+      "note": "Hentakan standar jatuh menyentuh aspal"
+    },
+    {
+      "t": 51.8,
+      "kind": "thud",
+      "intent": "cartoon_accent",
+      "gain_db": -6.5,
+      "seed": 32,
+      "note": "Benturan standar di polisi tidur + Side Stand Switch memutus mesin"
+    },
+    {
+      "t": 51.9,
+      "kind": "click",
+      "intent": "cartoon_accent",
+      "gain_db": -6.0,
+      "seed": 33,
+      "note": "Mesin motor matic mati mendadak"
+    },
+    {
+      "t": 55.45,
+      "kind": "sparkle",
+      "intent": "cartoon_accent",
+      "gain_db": -12.0,
+      "seed": 41,
+      "note": "Highlight moral trust issue penutup"
+    }
+  ],
+  "voice_fx": []
+}

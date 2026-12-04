@@ -1,0 +1,102 @@
+{
+  "default_voice": "id_male_doc",
+  "lang": "id",
+  "lines": [
+    {
+      "mood": "hook",
+      "pause": 0.05,
+      "speaker": "narrator",
+      "text": "Pernah lagi naik motor santai, tiba-tiba diteriaki orang kalau standar motormu masih turun?",
+      "voice": "id_male_doc",
+      "voice_settings": { "speed": 1.19 }
+    },
+    {
+      "mood": "gossip",
+      "pause": 0.05,
+      "speaker": "bagas",
+      "text": "Mas, Mas! Standar sampingnya belum naik tuh, nyangkut nanti!",
+      "voice": "id_warga_heboh",
+      "voice_settings": { "speed": 1.2 }
+    },
+    {
+      "mood": "narrate",
+      "pause": 0.05,
+      "speaker": "narrator",
+      "text": "Dani langsung mengerem pelan, menoleh ke bawah, lalu mengayunkan kaki kiri menginjak angin. Padahal standarnya sudah naik rapat.",
+      "voice": "id_male_doc",
+      "voice_settings": { "speed": 1.19 }
+    },
+    {
+      "mood": "excited",
+      "pause": 0.06,
+      "speaker": "bagas",
+      "text": "HIHUUU! Kena prank lagi, Mas!",
+      "voice": "id_warga_heboh",
+      "voice_settings": { "speed": 1.2, "style": 0.68 }
+    },
+    {
+      "mood": "narrate",
+      "pause": 0.06,
+      "speaker": "narrator",
+      "text": "Besoknya diulang lagi di warung yang sama. Lama-lama Dani muak, tiap diteriaki langsung tancap gas tanpa menoleh.",
+      "voice": "id_male_doc",
+      "voice_settings": { "speed": 1.19 }
+    },
+    {
+      "mood": "wonder",
+      "pause": 0.05,
+      "speaker": "narrator",
+      "text": "Sekali dua kali memang lucu. Tapi di balik candaan HIHU, muncul jebakan psikologis: efek alarm palsu alias trust issue.",
+      "voice": "id_male_doc",
+      "voice_settings": { "speed": 1.18 }
+    },
+    {
+      "mood": "narrate",
+      "pause": 0.06,
+      "speaker": "narrator",
+      "text": "Saat otak terlalu sering dibohongi peringatan palsu, respons waspada turun drastis. Padahal jika per standar sudah mulai kendor dan terhentak polisi tidur, standar bisa jatuh sendiri. Di motor matic modern, sensor Side Stand Switch langsung memutus pengapian mendadak!",
+      "voice": "id_male_doc",
+      "voice_settings": { "speed": 1.19 }
+    },
+    {
+      "mood": "narrate",
+      "pause": 0.05,
+      "speaker": "narrator",
+      "text": "Dan sore itu di depan polisi tidur, besi standar motor Dani benar-benar turun menyentuh aspal.",
+      "voice": "id_male_doc",
+      "voice_settings": { "speed": 1.19 }
+    },
+    {
+      "mood": "angry",
+      "pause": 0.05,
+      "speaker": "bang_rio",
+      "text": "Woi Dani, awas berhenti! Kali ini beneran turun standarmu!",
+      "voice": "id_bapak_tegas",
+      "voice_settings": { "speed": 1.2, "stability": 0.3 }
+    },
+    {
+      "mood": "amused",
+      "pause": 0.06,
+      "speaker": "dani",
+      "text": "Ah HIHU lagi kan? Nggak mempan kali ini Bang, loh kok mesinnya langsung mati?!",
+      "voice": "id_pemuda_enerjik",
+      "voice_settings": { "speed": 1.2, "style": 0.65 }
+    },
+    {
+      "mood": "punchline",
+      "pause": 0.06,
+      "speaker": "bagas",
+      "text": "Nah, yang barusan itu beneran bukan HIHU, Bang!",
+      "voice": "id_warga_heboh",
+      "voice_settings": { "speed": 1.19 }
+    },
+    {
+      "mood": "punchline",
+      "pause": 0.05,
+      "speaker": "narrator",
+      "text": "Ketika alarm palsu terus diulang jadi hiburan, peringatan yang asli pun berakhir dikira candaan.",
+      "voice": "id_male_doc",
+      "voice_settings": { "speed": 1.18 }
+    }
+  ]
+}

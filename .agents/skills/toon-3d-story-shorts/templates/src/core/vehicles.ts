@@ -14,6 +14,7 @@ export interface AnimatedVehicleRig {
   crank?: THREE.Group;
   headlampMat?: THREE.MeshBasicMaterial;
   setDistance: (meters: number, steerRad?: number) => { phase: number; wheelRad: number };
+  setKickstand?: (down01: number) => void;
   setLampOn: (on: boolean) => void;
   getRiderWorldPos: (out?: V3) => V3;
 }
@@ -478,8 +479,19 @@ export function createMotorbikeRig(opts: MotorbikeRigOpts): AnimatedVehicleRig {
   tailCap.rotation.x = Math.PI / 2 - 0.22;
   tailCap.position.set(0.24, 0.46, -0.91);
 
-  // Side kickstand
-  const kickstand = makeTube([-0.14, 0.27, -0.18], [-0.22, 0.05, -0.30], 0.011, darkMat);
+  // Articulated Side Kickstand Pivot + Return Spring + Side Stand Switch housing (`L089` / HIHU rig support)
+  // Default pivot angle (0,0,0) keeps the leg at exact legacy world coords [-0.14,0.27,-0.18]->[-0.22,0.05,-0.30].
+  const kickstandPivot = new THREE.Group();
+  kickstandPivot.position.set(-0.14, 0.27, -0.18);
+  const kickstand = makeTube([0, 0, 0], [-0.08, -0.22, -0.12], 0.011, darkMat);
+  const kickFoot = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.014, 0.058), chromeMat);
+  kickFoot.position.set(-0.08, -0.22, -0.12);
+  const kickSpring = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.09, 8), chromeMat);
+  kickSpring.position.set(-0.025, -0.055, -0.035);
+  kickSpring.rotation.set(0.42, 0, -0.35);
+  const sideSwitch = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.042, 0.046), makePBRMat({ key: `mb_sw_${key}`, color: "#c93b2b", roughness: 0.45 }));
+  sideSwitch.position.set(0.012, 0.016, 0.015);
+  kickstandPivot.add(kickstand, kickFoot, kickSpring, sideSwitch);
 
   // Wrap-around taillight + authentic Indonesian rear license plate
   const tail = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 8), tailMat);
@@ -500,7 +512,7 @@ export function createMotorbikeRig(opts: MotorbikeRigOpts): AnimatedVehicleRig {
   plate.rotation.x = 0.22;
   plate.position.set(0, 0.48, -0.92);
 
-  group.add(steerGroup, chassis, deck, seat, grabRail, exhaustPipe, muffler, heatShield, tailCap, kickstand, tail, plate);
+  group.add(steerGroup, chassis, deck, seat, grabRail, exhaustPipe, muffler, heatShield, tailCap, kickstandPivot, tail, plate);
 
   const setDistance = (meters: number, steerRad = 0) => {
     const wheelRad = meters / Math.max(0.1, wheelR);
@@ -508,6 +520,13 @@ export function createMotorbikeRig(opts: MotorbikeRigOpts): AnimatedVehicleRig {
     rearWheel.rotation.x = wheelRad;
     steerGroup.rotation.y = Math.max(-0.4, Math.min(0.4, steerRad));
     return { phase: meters / (2 * Math.PI * wheelR), wheelRad };
+  };
+
+  /** Animates the side kickstand: `0` = safely retracted tucked horizontally, `1` = dropped down / touching asphalt. */
+  const setKickstand = (down01: number) => {
+    const d = Math.max(0, Math.min(1.08, down01));
+    kickstandPivot.rotation.x = -(1 - d) * 1.32;
+    kickstandPivot.rotation.z = (1 - d) * 0.22;
   };
 
   const setLampOn = (on: boolean) => {
@@ -523,7 +542,7 @@ export function createMotorbikeRig(opts: MotorbikeRigOpts): AnimatedVehicleRig {
     return res;
   };
 
-  return { group, frontWheel, rearWheel, headlampMat, setDistance, setLampOn, getRiderWorldPos };
+  return { group, frontWheel, rearWheel, headlampMat, setDistance, setKickstand, setLampOn, getRiderWorldPos };
 }
 
 export interface ClassicCarRigOpts {
