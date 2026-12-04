@@ -56,9 +56,12 @@ function makeSentenceBelt(key: string): { mesh: THREE.Mesh; mat: THREE.MeshBasic
   // L042: FrontSide + opaque. DoubleSide + transparent rendered the FAR
   // side of the belt THROUGH the near side, so its text appeared mirrored
   // on top of the near-side text (gosip S13/S15 R1: "PAK RT MENANG LOTRE"
-  // unreadable). With FrontSide only the outside surface facing the camera
-  // renders — its UVs run left-to-right across the front arc, so the phrase
-  // reads correctly; the far side is culled, never mirrored through.
+  // unreadable). FrontSide alone culls the far side — but the front arc's
+  // UVs still run right-to-left as seen from outside, so the texture
+  // MUST also be flipped with repeat.x = -1 (ep08 shipped mirrored
+  // without it; ep09 QA-final proved the flip sign is NOT orbit-dependent
+  // — the R3 +1 "south orbit" theory still rendered mirrored in pixels).
+  tex.repeat.x = -1;
   const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.FrontSide, transparent: false, opacity: 1 });
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, 0.34, 48, 1, true), mat);
   mesh.castShadow = true;
