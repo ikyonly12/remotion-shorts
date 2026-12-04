@@ -15,6 +15,7 @@ import { JamuAirGula, JAMU_AIR_GULA_FRAMES } from "./series/jamu-air-gula/JamuAi
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 import { ScratchStage1 } from "./series/scratch-stage1/ScratchStage1";
 import { ScratchStage2 } from "./series/scratch-stage2/ScratchStage2";
+import { ScratchStage3 } from "./series/scratch-stage3/ScratchStage3";
 
 export const RemotionRoot: React.FC = () => {
 	return (
@@ -145,6 +146,15 @@ export const RemotionRoot: React.FC = () => {
 				id="ScratchStage2"
 				component={ScratchStage2}
 				durationInFrames={120}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			{/* Stage 3 scratch (S1a layout-grammar proof — NOT an episode) */}
+			<Composition
+				id="ScratchStage3"
+				component={ScratchStage3}
+				durationInFrames={180}
 				fps={30}
 				width={1080}
 				height={1920}

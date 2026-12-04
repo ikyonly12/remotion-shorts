@@ -1184,11 +1184,16 @@ export function computeStreetSurfaceZones(opts: StreetSurfaceOpts): StreetSurfac
   if (plan.plaza) {
     // Plaza sitting pad: a raised terrace on the side opposite the hero
     // lot (or the right side with no lot) — the widened road alone would
-    // read as "just a wide road", the pad makes it a plaza.
+    // read as "just a wide road", the pad makes it a plaza. The pad sits
+    // OUTSIDE the widened road: its inner edge is the PLAZA leg's road
+    // edge (plaza halfWidth + 0.9), NOT the entry leg's — using the entry
+    // leg's 1.95 m put the pad over the plaza gutter (water x [-3.67,
+    // -3.23]) and any chair on it failed [SET_FURNITURE_WATER].
     const { zCenter, halfLen, extraHalf } = plan.plaza;
+    const plazaLeg = plan.legs.find((l) => l.id === "leg_plaza") ?? entryLeg;
     const padSide = reserveHeroLot?.side === "left" ? 1 : -1;
-    const padInner = padSide * (entryLeg.halfWidth + 0.9);
-    const padOuter = padSide * (entryLeg.halfWidth + 0.9 + extraHalf);
+    const padInner = padSide * (plazaLeg.halfWidth + 0.9);
+    const padOuter = padSide * (plazaLeg.halfWidth + 0.9 + extraHalf);
     zones.push({
       id: `${key}_plaza_pad`,
       kind: "terrace",
@@ -1203,6 +1208,34 @@ export function computeStreetSurfaceZones(opts: StreetSurfaceOpts): StreetSurfac
     // Cul-de-sac turnaround square + the end-cap building's terrace.
     zones.push({ id: `${key}_road_turnaround`, kind: "road", xMin: -3.5, xMax: 3.5, zMin: lengthM / 2 - 7, zMax: lengthM / 2 + 0.5, topY: 0.006 });
     zones.push({ id: `${key}_endcap_terrace`, kind: "terrace", xMin: -3, xMax: 3, zMin: lengthM / 2 + 0.5, zMax: lengthM / 2 + 4.5, topY: 0 });
+  }
+
+  // S1a fix: a ground strip must never swallow a water zone. Adjacent
+  // Z-legs' ground strips overhang ±2 m past their leg span, and a WIDER
+  // neighbour (plaza leg, variable-width segment) puts its gutter INSIDE
+  // that overhang — plaza water x [-3.67,-3.23] vs leg_a ground xMax
+  // -2.85, overlapping 0.9 m². That is the same blanket-over-water
+  // defect [SURFACE_OVERLAP] the S3d gate was built to catch, generated
+  // by the street builder itself. Clip each ground strip at the water's
+  // nearest edge. The overlap can only sit in the ±2 m overhang, i.e. at
+  // one end of the strip, so a one-sided clip along the strip's long axis
+  // always removes it (the water extends past the strip's end; the
+  // neighbouring leg's own ground covers the far side).
+  for (const g of zones) {
+    if (g.kind !== "ground") continue;
+    for (const w of zones) {
+      if (w.kind !== "water") continue;
+      const xOverlap = Math.min(g.xMax, w.xMax) - Math.max(g.xMin, w.xMin);
+      const zOverlap = Math.min(g.zMax, w.zMax) - Math.max(g.zMin, w.zMin);
+      if (xOverlap <= 0 || zOverlap <= 0) continue;
+      if (g.zMax - g.zMin >= g.xMax - g.xMin) {
+        if (w.zMin > g.zMin && w.zMin < g.zMax) g.zMax = w.zMin;
+        else if (w.zMax > g.zMin && w.zMax < g.zMax) g.zMin = w.zMax;
+      } else {
+        if (w.xMin > g.xMin && w.xMin < g.xMax) g.xMax = w.xMin;
+        else if (w.xMax > g.xMin && w.xMax < g.xMax) g.xMin = w.xMax;
+      }
+    }
   }
 
   const heroLots: StreetSurfacePlan["heroLots"] = [];
@@ -1408,9 +1441,12 @@ export function createVillageStreet(opts: VillageStreetOpts): {
   // Stage 3 (S1a): plaza sitting pad + dead-end turnaround / end-cap.
   if (plan.layoutPlan.plaza) {
     const { zCenter, halfLen, extraHalf } = plan.layoutPlan.plaza;
+    // Same rule as the zone above: outside the WIDENED road (plaza leg),
+    // never over the plaza gutter.
+    const plazaLeg = legs.find((l) => l.id === "leg_plaza") ?? entryLeg;
     const padSide = reserveHeroLot?.side === "left" ? 1 : -1;
-    const padInner = padSide * (entryLeg.halfWidth + 0.9);
-    const padOuter = padSide * (entryLeg.halfWidth + 0.9 + extraHalf);
+    const padInner = padSide * (plazaLeg.halfWidth + 0.9);
+    const padOuter = padSide * (plazaLeg.halfWidth + 0.9 + extraHalf);
     const padMat = makePBRMat({ key: `vs_plz_${key}`, color: "#9c9484", roughness: 0.9 });
     const pad = new THREE.Mesh(
       boxGeo(V(Math.min(padInner, padOuter), 0, zCenter - halfLen), V(Math.max(padInner, padOuter), 0.14, zCenter + halfLen), 0, true),
