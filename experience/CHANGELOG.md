@@ -2,6 +2,13 @@
 
 All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-render audits + human-in-the-loop critiques) are logged transparently below.
 
+## [2026-12-04 22:00] Bespoke Story Visual Settings & Anti-Multi-Seed World Collapse (`L089`–`L090`)
+- Enforced mandatory per-story bespoke visual settings + anti-collapse guard (`scripts/qa_world_collapse.mjs`):
+  - Added `StreetPaletteSpec`, `registerBespokeStreetPalette`, `resolveStreetPalette`, and `customPalette` opt-in on `createVillageStreet` / `computeStreetSurfaceZones` in `src/core/architecture.ts` (backward-compatible with all shipped presets).
+  - Created `src/core/storyWorldSettings.ts` with `createSeedFromStoryTag`, `defineBespokeStreetSetting`, and sculpted PBR `createRoadsideSpeedBump`.
+  - Added `scripts/qa_world_collapse.mjs` (wired into `scripts/check_and_render.py` preflight and `scripts/qa_contract.mjs` `§8B`) enforcing `[DUPLICATE_IN_EPISODE_SEED]`, `[TEMPLATE_SEED_COPY]`, `[STREET_SPATIAL_COLLAPSE]`, `[MULTI_HORIZON_COLLAPSE]`, `[EXTERIOR_LOCATION_COLLAPSE]`, and `[SETTING_DOMAIN_MIX_COLLAPSE]`.
+  - Documented `L089_BESPOKE_STORY_SETTING_AND_UNIQUE_SEED` and `L090_ANTI_MULTI_SEED_WORLD_COLLAPSE` across `AGENTS.md`, `SKILL.md`, `LLM_EXECUTION_PLAYBOOK.md`, and `experience/lessons.json` (preserving `L070–L088` IDs cleanly for peer merge).
+
 ## [2026-12-04] Stage 1 — World-building fix S2+S3+S6 (ditch opt-in, surface registry, hard validation gates)
 - World-building audit of ep09 found the ditch, water and validation systems were paper safeguards: `withDrainGutter` defaulted `true` on the hero-lot side in 7/7 episodes, no core function could answer "what is under (x,z)?", and `validateStoryBreakdown` never ran on ep07–09. Root-cause fixes + new hard gates (lessons L061–L069):
   - `L061_DITCH_OPT_IN_FAR_FROM_HERO_LOT` (critical): gutter defaults `false`; when opted in it goes on the far side from `reserveHeroLot`. House setback is now `alleyWidthM/2 + 2.15` ALWAYS (the old no-gutter 1.55 let building fronts project into the road — exposed by flipping the default, fixed in `architecture.ts`).

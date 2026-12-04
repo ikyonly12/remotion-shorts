@@ -76,6 +76,10 @@ Produce original vertical animated story shorts in a **2D-editorial-characters-i
    - **Support relations & honest radii (L066, L068)**: a prop on/in/attached to another declares `support: { relation: "on-top-of" | "inside" | "attached-to", targetId }` (supported pairs are exempt from `[CLEARANCE]` against their carrier). A declared radius must match the real footprint (`actualFootprint`) — a faked radius fails `[RADIUS_FAKE]`.
    - **Validation is a hard gate (L065, L067, L069)**: `validateStoryBreakdown` + the world audit (`qa_world_audit.mjs`, which replays the REAL `world.ts` street geometry) both run in preflight for every episode; a breakdown that passes the first can still fail the second. Use literal numbers for `.group.position.set(...)` — a non-literal offset makes the street unreplayable and fails `[WORLD_AUDIT_UNREPLAYABLE]`.
 
+> **Bespoke Story Setting, Unique Seed & Anti-Multi-Seed Collapse (`L089–L090`)**:
+> - **Never Copy Template Seeds (`L089`)**: Every new video MUST create a **story-tailored visual setting + unique fresh seed** (`createSeedFromStoryTag` + `defineBespokeStreetSetting` / `customPalette` in `src/core/storyWorldSettings.ts`) rather than reusing boilerplate `seed` (`42`, `505`, `20261204`) or forcing a specialized narrative (e.g., roadside mechanic / busy intersection) into an unsuited residential template.
+> - **Zero 2-Seed / 2-Horizon Collapse (`L090`)**: Never merge two distinct settings/seeds (e.g., commercial workshop and residential housing) into overlapping XZ street footprints or co-visible `createHorizonEnvironment()` rings. Separate locations in XZ OR isolate each distinct setting's `THREE.Group` + horizon inside mutually exclusive shot `.visible` switches (`qa_world_collapse.mjs` hard-fails `[DUPLICATE_IN_EPISODE_SEED]`, `[TEMPLATE_SEED_COPY]`, `[STREET_SPATIAL_COLLAPSE]`, `[MULTI_HORIZON_COLLAPSE]`, `[EXTERIOR_LOCATION_COLLAPSE]`, `[SETTING_DOMAIN_MIX_COLLAPSE]`).
+
 ---
 
 ## End-to-End Production Workflow

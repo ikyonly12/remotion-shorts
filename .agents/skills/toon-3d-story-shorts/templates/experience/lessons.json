@@ -1047,6 +1047,30 @@
       ],
       "enforced_by_gate": "human_feedback:qa-audio",
       "rule": "AUDIO (clean): correlation vs mix.wav 1.0038 at lag 0, loudness -14.3 LUFS (target -14.2), LRA 2.3 LU, peak -1.0 dBFS, no silences, no black/frozen frames. FLAT_LRA flag (2.3 < 2.8) is informational only — same as render #1. No audio defect."
+    },
+    {
+      "id": "L089_BESPOKE_STORY_SETTING_AND_UNIQUE_SEED",
+      "category": "world",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_world_collapse.mjs:TEMPLATE_SEED_COPY",
+      "rule": "NEVER reuse a boilerplate street seed or force a story into an unsuited preset template. Every new episode MUST author a story-fitted visual setting (`defineBespokeStreetSetting` / `customPalette` in `src/core/storyWorldSettings.ts`) and derive a unique fresh `seed` (`createSeedFromStoryTag(...)`) matching its narrative geography."
+    },
+    {
+      "id": "L090_ANTI_MULTI_SEED_WORLD_COLLAPSE",
+      "category": "world_logic",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_world_collapse.mjs:STREET_SPATIAL_COLLAPSE",
+      "rule": "NEVER collapse two different setting seeds (e.g., a commercial workshop/bengkel and a residential housing street) into overlapping XZ coordinates or concurrently visible `createHorizonEnvironment()` rings. Multi-street / multi-horizon episodes MUST enforce unique seeds per street, non-overlapping world coordinates, OR mutually exclusive per-shot `.visible` location groups."
     }
   ]
 }

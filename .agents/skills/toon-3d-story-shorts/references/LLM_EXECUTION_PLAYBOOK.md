@@ -31,19 +31,40 @@ node scripts/test_subtitles.mjs && node scripts/qa_contract.mjs && node scripts/
 
 ## 1. Golden API Cheat Sheet (Copy-Paste Correct v3.3 Patterns!)
 
-### A. Urban Street Zoning & Varied Architecture (NEVER Place a Building Mid-Road!)
+### A. Urban Street Zoning & Story-Fitted Visual Settings (`L089–L090` — Never Copy Templates or Collapse Two Seeds!)
 ```ts
+// 1. Derive a UNIQUE story seed + bespoke setting palette (`src/core/storyWorldSettings.ts`, L089)
+//    NEVER copy an old episode's `seed` or cram a specialized setting into a mismatched template!
+const bespokePal = defineBespokeStreetSetting({
+  id: "ep_bespoke_setting",
+  description: "Story-matched commercial roadside asphalt corridor",
+  walls: ["#e5dfd1", "#cfd9df", "#e4cfb8", "#d2dbd0"],
+  accents: ["#3f586e", "#874b34", "#4a6656"],
+  roofs: ["#5f676e", "#94543b", "#78533f"],
+  kinds: ["warung_shophouse", "corner_kiosk", "house_2f_balkon"],
+  roadPbr: "asphalt_02",
+  roadCol: "#52565c",
+  defaultWidthM: 5.2,
+  openGardenChance: 0.08,
+  posterLines: null,
+});
 const street = createVillageStreet({
   key: "ep_st",
-  archetype: "perumahan_lama_80an", // Pick UNUSED archetype from `learn_from_episode.py --mode recall`!
-  assets,                           // `perumahan_lama_80an` automatically builds wider 4.6m street + carports + 2F balconies!
-  layout: "straight",               // or "t_junction" when hero shop faces approaching camera down an alley!
-  reserveHeroLot: { side: "right", z: -4.0, width: 5.8 },
+  archetype: "ep_bespoke_setting",
+  customPalette: bespokePal,
+  seed: createSeedFromStoryTag("ep-slug-location"), // Unique per story & per street!
+  alleyWidthM: 5.2,
+  assets,
+  layout: "straight",
+  reserveHeroLot: { side: "right", z: -4.0, width: 6.0 },
+  sideDetail: "both",
 });
 const lot = street.zoning.heroLots[0];
 heroWarung.group.position.set(...lot.pos);
 heroWarung.group.rotation.y = lot.rotY;
 // Pass `street.zoning.roadCorridor` directly into `LocationBible.hazardCorridors` in `breakdown.ts`!
+// Multi-location guard (L090): if your story uses 2+ streets or 2+ createHorizonEnvironment() rings
+// (e.g. workshop + residential), wrap EACH inside its own THREE.Group toggled exclusively via `.visible`!
 ```
 
 > **Bare side walls (L033, mechanism L035):** houses are detailed ONLY on the front face (z≈0) — the side faces (x=±w/2) and back are bare plaster. When you block a shot that looks along the gang or from the side, aim at a DETAILED front facade; a bare side wall filling the frame is a defect, not a background. If a house side is unavoidably exposed (next to a hero lot, a gap, or a street end), dress that side with `sideDetail: "both"` on `createVillageStreet` (or `"left"`/`"right"`/`"both"` on a single `createModularBuilding`) — it adds a barred side window + roster vent + checker dado + plaster lis, default `"none"` so shipped episodes are untouched. Never skip wall dressing with a bare "afraid it will float" excuse — anchor decals to facades whose positions come from `street.zoning` (`wallFaceDist` / `heroLots`).
