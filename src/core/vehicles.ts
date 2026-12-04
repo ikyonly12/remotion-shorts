@@ -525,8 +525,8 @@ export function createMotorbikeRig(opts: MotorbikeRigOpts): AnimatedVehicleRig {
   /** Animates the side kickstand: `0` = safely retracted tucked horizontally, `1` = dropped down / touching asphalt. */
   const setKickstand = (down01: number) => {
     const d = Math.max(0, Math.min(1.08, down01));
-    kickstandPivot.rotation.x = -(1 - d) * 1.32;
-    kickstandPivot.rotation.z = (1 - d) * 0.22;
+    kickstandPivot.rotation.x = (1 - d) * 1.18;
+    kickstandPivot.rotation.z = (1 - d) * 0.14;
   };
 
   const setLampOn = (on: boolean) => {

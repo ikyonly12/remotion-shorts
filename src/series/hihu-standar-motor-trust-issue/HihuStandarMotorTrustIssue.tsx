@@ -17,8 +17,11 @@ function resolveHihuShotProfile(shotId: number): PbrQualityProfile | undefined {
   if (shot.scene === "cutaway_trust") {
     return {
       ...prof,
-      fog: { ...prof.fog, density: 0.002 },
-      post: { ...prof.post, bloomThreshold: 1.05, bloomIntensity: 0.24, exposure: 1.05 },
+      envIntensity: 0.92,
+      sun: { ...prof.sun, intensity: 2.8, color: "#fff3df" },
+      hemi: { ...prof.hemi, intensity: 0.85 },
+      fog: { ...prof.fog, density: 0.001, color: "#283546" },
+      post: { ...prof.post, bloomThreshold: 1.05, bloomIntensity: 0.22, exposure: 1.18 },
     };
   }
   return {

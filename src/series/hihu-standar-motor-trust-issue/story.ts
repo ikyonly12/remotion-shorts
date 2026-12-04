@@ -28,7 +28,6 @@ import {
   BANG_RIO_BASE,
   DANI_CHECK_STOP_BASE,
   DANI_CRASH_STOP_BASE,
-  KICKSTAND_DROP_MACRO_POS,
   KICKSTAND_PRANK_UP_POS,
 } from "./breakdown";
 
@@ -47,24 +46,24 @@ export const WORDS: WordTiming[] = (rawWords as Array<{ word: string; s: number;
 export const SHOTS: ShotSpec[] = [
   { id: 1, a: 0, b: 75, scene: "street_main", subject: "dani_moto", light: "golden" }, // Follow
   { id: 2, a: 75, b: 141, scene: "street_main", subject: "dani_moto", light: "golden", transition: "cut" }, // Low
-  { id: 3, a: 141, b: 218, scene: "street_main", subject: "bagas_warung", light: "golden", transition: "dissolve" }, // MCU
-  { id: 4, a: 218, b: 288, scene: "street_main", subject: "dani_check", light: "golden", transition: "dissolve" }, // OTS
-  { id: 5, a: 288, b: 357, scene: "street_main", subject: "kickstand_up", light: "golden", transition: "dissolve" }, // Macro
-  { id: 6, a: 357, b: 410, scene: "street_main", subject: "dani_warung_pair", light: "golden", transition: "dissolve" }, // TwoShot
-  { id: 7, a: 410, b: 447, scene: "street_main", subject: "bagas_hihu", light: "golden", transition: "dissolve" }, // Dutch
-  { id: 8, a: 447, b: 525, scene: "street_main", subject: "road_repeat", light: "golden", transition: "dissolve" }, // Corridor
-  { id: 9, a: 525, b: 625, scene: "street_main", subject: "dani_ignore", light: "golden", transition: "dissolve" }, // Follow
-  { id: 10, a: 625, b: 760, scene: "cutaway_trust", subject: "cutaway_overview", light: "day", transition: "dissolve" }, // Cutaway
-  { id: 11, a: 760, b: 955, scene: "cutaway_trust", subject: "cutaway_bars", light: "day", transition: "dissolve" }, // Parallax
-  { id: 12, a: 955, b: 1104, scene: "cutaway_trust", subject: "cutaway_spring", light: "day", transition: "dissolve" }, // Orbit
-  { id: 13, a: 1104, b: 1223, scene: "cutaway_trust", subject: "cutaway_switch", light: "day", transition: "dissolve" }, // CrashZoom
-  { id: 14, a: 1223, b: 1300, scene: "street_main", subject: "climax_approach", light: "golden", transition: "dissolve" }, // Crane
-  { id: 15, a: 1300, b: 1369, scene: "street_main", subject: "kickstand_real_drop", light: "golden", transition: "dissolve" }, // Macro
-  { id: 16, a: 1369, b: 1462, scene: "street_main", subject: "bang_rio_warn", light: "golden", transition: "dissolve" }, // CrashZoom
-  { id: 17, a: 1462, b: 1556, scene: "street_main", subject: "dani_smug", light: "golden", transition: "dissolve" }, // Follow
-  { id: 18, a: 1556, b: 1604, scene: "street_main", subject: "dani_stall", light: "golden", transition: "dissolve" }, // Dutch
-  { id: 19, a: 1604, b: 1665, scene: "street_main", subject: "callback_trio", light: "golden", transition: "dissolve" }, // TwoShot
-  { id: 20, a: 1665, b: 1824, scene: "street_main", subject: "outro_street", light: "golden", transition: "dissolve" }, // Crane
+  { id: 3, a: 141, b: 218, scene: "street_main", subject: "bagas_warung", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // MCU
+  { id: 4, a: 218, b: 288, scene: "street_main", subject: "dani_check", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // OTS
+  { id: 5, a: 288, b: 357, scene: "street_main", subject: "kickstand_up", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // Macro
+  { id: 6, a: 357, b: 410, scene: "street_main", subject: "dani_warung_pair", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // TwoShot
+  { id: 7, a: 410, b: 447, scene: "street_main", subject: "bagas_hihu", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // Dutch
+  { id: 8, a: 447, b: 525, scene: "street_main", subject: "road_repeat", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // Corridor
+  { id: 9, a: 525, b: 625, scene: "street_main", subject: "dani_ignore", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // Follow
+  { id: 10, a: 625, b: 760, scene: "cutaway_trust", subject: "cutaway_overview", light: "day", transition: "dissolve", dissolveFrames: 12 }, // Cutaway
+  { id: 11, a: 760, b: 955, scene: "cutaway_trust", subject: "cutaway_bars", light: "day", transition: "dissolve", dissolveFrames: 6 }, // Parallax
+  { id: 12, a: 955, b: 1104, scene: "cutaway_trust", subject: "cutaway_spring", light: "day", transition: "dissolve", dissolveFrames: 6 }, // Orbit
+  { id: 13, a: 1104, b: 1223, scene: "cutaway_trust", subject: "cutaway_switch", light: "day", transition: "dissolve", dissolveFrames: 6 }, // CrashZoom
+  { id: 14, a: 1223, b: 1300, scene: "street_main", subject: "climax_approach", light: "golden", transition: "dissolve", dissolveFrames: 12 }, // Crane
+  { id: 15, a: 1300, b: 1369, scene: "street_main", subject: "kickstand_real_drop", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // Macro
+  { id: 16, a: 1369, b: 1462, scene: "street_main", subject: "bang_rio_warn", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // CrashZoom
+  { id: 17, a: 1462, b: 1556, scene: "street_main", subject: "dani_smug", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // Follow
+  { id: 18, a: 1556, b: 1604, scene: "street_main", subject: "dani_stall", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // Dutch
+  { id: 19, a: 1604, b: 1665, scene: "street_main", subject: "callback_trio", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // TwoShot
+  { id: 20, a: 1665, b: 1824, scene: "street_main", subject: "outro_street", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // Crane
 ];
 
 export const SHOT_BEATS: Record<number, number> = Object.fromEntries(SHOTS.map((s) => [s.id, s.id]));
@@ -74,16 +73,19 @@ export const DOF_STOPS: DofStop[] = [
   { f: 175, cInf: 12.5, focus: () => [BAGAS_WARUNG_BASE[0], 1.35, BAGAS_WARUNG_BASE[2]] },
   { f: 320, cInf: 15.0, focus: () => KICKSTAND_PRANK_UP_POS },
   { f: 428, cInf: 12.0, focus: () => [BAGAS_WARUNG_BASE[0], 1.35, BAGAS_WARUNG_BASE[2]] },
+  { f: 485, cInf: 13.0, focus: () => { const m = daniScooterPosAt(485); return [m.x, 1.0, m.z]; } },
   { f: 575, cInf: 12.0, focus: () => [-0.85, 1.0, -3.5] },
-  { f: 690, cInf: 11.5, focus: () => [0, 1.3, 0] },
-  { f: 860, cInf: 13.0, focus: () => [-0.82, 1.38, 0] },
-  { f: 1030, cInf: 13.0, focus: () => [0.82, 1.32, 0] },
-  { f: 1165, cInf: 14.5, focus: () => [0.98, 1.32, 0] },
-  { f: 1335, cInf: 15.5, focus: () => KICKSTAND_DROP_MACRO_POS },
+  { f: 690, cInf: 14.5, focus: () => [0, 1.35, 0] },
+  { f: 860, cInf: 14.0, focus: () => [-0.54, 1.38, 0] },
+  { f: 1030, cInf: 14.0, focus: () => [0.54, 1.38, 0] },
+  { f: 1165, cInf: 15.0, focus: () => [0.60, 1.56, 0.04] },
+  { f: 1335, cInf: 15.5, focus: () => { const m = daniScooterPosAt(1335); return [m.x - 0.16, 0.22, m.z - 0.20]; } },
   { f: 1415, cInf: 12.5, focus: () => [BANG_RIO_BASE[0], 1.35, BANG_RIO_BASE[2]] },
+  { f: 1470, cInf: 14.0, focus: (f) => { const m = daniScooterPosAt(f); return [m.x, 1.0, m.z]; } },
+  { f: 1545, cInf: 14.0, focus: (f) => { const m = daniScooterPosAt(f); return [m.x, 1.0, m.z]; } },
   { f: 1580, cInf: 13.5, focus: () => [DANI_CRASH_STOP_BASE[0], 1.15, DANI_CRASH_STOP_BASE[2]] },
-  { f: 1635, cInf: 11.5, focus: () => [0.2, 1.2, 0] },
-  { f: 1740, cInf: 11.0, focus: () => [0.6, 1.0, -1.6] },
+  { f: 1635, cInf: 12.5, focus: () => [0.45, 1.2, -0.15] },
+  { f: 1740, cInf: 12.0, focus: () => [0.6, 1.0, -1.6] },
 ];
 
 /** Deterministic scooter world Z trajectory across the story timeline (returns meters along +Z road). */
@@ -106,20 +108,20 @@ export function daniScooterPosAt(frame: number): { x: number; z: number; yaw: nu
     const z = -11.0 + u * 11.8;
     return { x: -0.85, z, yaw: 0, steer: 0, kickDown01: 0, bumpY: 0, lampOn: true, odemeters: 10 + u * 11.8 };
   }
-  // Beat 14-15 (f1223..1369): climax ride approaching speed bump; loose spring drops kickstand sharply around f1300!
+  // Beat 14-15 (f1223..1369): climax ride approaching speed bump; loose spring drops kickstand cleanly ahead of bump!
   if (frame < 1369) {
     const u = clamp((frame - 1223) / 146, 0, 1);
-    const z = -9.5 + u * 7.25; // lands near z = -2.25 so kickstand pivot is at z = -2.45 in macro!
+    const z = -8.2 + u * 5.15; // lands at z = -3.05 (north of speed bump at -1.6!)
     const kickU = clamp((frame - 1300) / 26, 0, 1);
-    return { x: -0.85, z, yaw: 0, steer: 0, kickDown01: ss(kickU) * 0.95, bumpY: 0, lampOn: true, odemeters: 24 + u * 7.25 };
+    return { x: -0.85, z, yaw: 0, steer: 0, kickDown01: 0.05 + ss(kickU) * 0.93, bumpY: 0, lampOn: true, odemeters: 24 + u * 5.15 };
   }
-  // Beat 16-17 (f1369..1556): riding over speed bump at z=-1.6 smugly waving!
+  // Beat 16-17 (f1369..1556): riding over speed bump at z=-1.6 smugly!
   if (frame < 1556) {
     const u = clamp((frame - 1369) / 187, 0, 1);
-    const z = -3.4 + u * 3.1; // z = -3.4 -> -0.3
+    const z = -3.05 + u * 2.85; // z = -3.05 -> -0.20
     const dBump = Math.abs(z - -1.6);
     const bumpY = dBump < 0.45 ? Math.cos((dBump / 0.45) * (Math.PI / 2)) * 0.085 : 0;
-    return { x: -0.85, z, yaw: 0, steer: Math.sin(u * 5) * 0.03, kickDown01: 0.96, bumpY, lampOn: true, odemeters: 31 + u * 3.1 };
+    return { x: -0.85, z, yaw: 0, steer: Math.sin(u * 5) * 0.03, kickDown01: 0.98, bumpY, lampOn: true, odemeters: 29.15 + u * 2.85 };
   }
   // Beat 18-20 (f1556..1824): Side Stand Switch kills ignition at f1558! Bike wobbles crooked to dead stop at +0.15
   const stopU = clamp((frame - 1556) / 26, 0, 1);
@@ -183,8 +185,8 @@ export function cameraFor(shot: ShotSpec, frame: number): Cam {
         fullCam(
           macroInsertShot({
             target: KICKSTAND_PRANK_UP_POS,
-            offset: [-1.85, 0.34, 1.8],
-            fov: 38,
+            offset: [-2.05, 0.34, 1.95],
+            fov: 40,
           }),
         ),
         u,
@@ -195,8 +197,8 @@ export function cameraFor(shot: ShotSpec, frame: number): Cam {
         twoShotDialogue({
           leftChar: DANI_CHECK_STOP_BASE,
           rightChar: BAGAS_WARUNG_BASE,
-          fov: 48,
-          minDist: 5.0,
+          fov: 50,
+          minDist: 4.8,
           heightOffset: 1.38,
           t,
         }),
@@ -206,25 +208,20 @@ export function cameraFor(shot: ShotSpec, frame: number): Cam {
     case 7:
       return dutchActionShot({
         subject: [BAGAS_WARUNG_BASE[0], 0.33, BAGAS_WARUNG_BASE[2]],
-        offset: [-2.4, 1.15, 1.35],
+        offset: [-2.25, 1.15, 1.35],
         rollDeg: 7.5,
         progress: u,
         push: 0.35,
-        fov: 39,
+        fov: 40,
         t,
       });
     case 8:
-      return driftCam(
-        fullCam(
-          corridorPerspectiveShot({
-            target: [0.25, 1.15, moto.z],
-            posOffset: [1.95, 2.0, 2.2],
-            lookOffset: [-0.25, 0, -1.2],
-            fov: 50,
-          }),
-        ),
-        u,
-        { push: 0.85, fovDelta: -2.0 },
+      return fullCam(
+        corridorPerspectiveShot({
+          target: [-0.35, 0.85, moto.z],
+          posOffset: [0.80 - 0.25 * u, 0.63, 2.2 + 0.45 * u - moto.z],
+          fov: 50,
+        }),
       );
     case 9:
       return followTrackShot({
@@ -237,40 +234,41 @@ export function cameraFor(shot: ShotSpec, frame: number): Cam {
       });
     case 10:
       return cutawayBrollShot({
-        center: [0, 0.85, 0],
-        radius: 4.15,
-        height: 0.68,
-        arcStartRad: -0.22,
-        arcEndRad: 0.12,
+        center: [0, 1.05, 0],
+        radius: 4.85,
+        height: 0.42,
+        arcStartRad: -0.18,
+        arcEndRad: 0.14,
         progress: u,
-        fov: 40,
+        fov: 44,
       });
     case 11:
       return parallaxRevealShot({
-        subject: [-0.82, 1.38, 0],
-        startPos: [-1.35, 1.48, 3.25],
-        endPos: [-0.45, 1.48, 3.1],
+        subject: [-0.54, 1.38, 0],
+        startPos: [-0.88, 1.44, 3.08],
+        endPos: [-0.22, 1.42, 2.98],
         progress: u,
-        fov: 38,
+        fov: 40,
       });
     case 12:
       return orbitArcShot({
-        center: [0.82, 1.3, 0],
-        radius: 3.15,
-        startDeg: -14,
-        endDeg: 18,
-        height: 1.45,
+        center: [0.54, 1.38, 0],
+        radius: 2.95,
+        startDeg: -12,
+        endDeg: 14,
+        height: 0.22,
+        lookYOffset: 0.05,
         progress: u,
-        fov: 38,
+        fov: 42,
       });
     case 13:
       return crashZoomShot({
-        target: [0.98, 1.34, 0],
-        fromPos: [1.15, 1.44, 2.7],
+        target: [0.60, 1.56, 0.04],
+        fromPos: [0.56, 1.58, 3.1],
         progress: u,
         fromFov: 44,
-        toFov: 35,
-        pullFraction: 0.16,
+        toFov: 38,
+        pullFraction: 0.18,
       });
     case 14:
       return craneSweepShot({
@@ -286,21 +284,21 @@ export function cameraFor(shot: ShotSpec, frame: number): Cam {
       return driftCam(
         fullCam(
           macroInsertShot({
-            target: KICKSTAND_DROP_MACRO_POS,
-            offset: [-1.85, 0.34, 1.85],
+            target: [moto.x - 0.16, 0.20, moto.z - 0.22],
+            offset: [-1.38, 0.28, 1.28],
             fov: 38,
           }),
         ),
         u,
-        { push: 0.14, side: 0.04, fovDelta: -1.5 },
+        { push: 0.12, side: 0.04, fovDelta: -1.5 },
       );
     case 16:
       return crashZoomShot({
         target: [BANG_RIO_BASE[0], 1.34, BANG_RIO_BASE[2]],
-        fromPos: [1.8, 1.52, -2.5],
+        fromPos: [1.55, 1.52, -2.05],
         progress: u,
         fromFov: 46,
-        toFov: 36,
+        toFov: 38,
         pullFraction: 0.18,
       });
     case 17:
@@ -314,28 +312,28 @@ export function cameraFor(shot: ShotSpec, frame: number): Cam {
       });
     case 18:
       return dutchActionShot({
-        subject: [-0.75, 0.1, 0.05],
-        offset: [1.7, 1.28, 2.8],
+        subject: [-0.45, 0.15, 0.10],
+        offset: [1.55, 1.32, 3.05],
         rollDeg: -8.0,
         progress: u,
         push: 0.45,
-        fov: 42,
+        fov: 44,
         t,
       });
     case 19:
       return {
-        pos: [0.15 - 0.16 * u, 1.52, 5.55 - 0.25 * u],
-        look: [0.05, 1.15, -0.15],
-        fov: 50,
+        pos: [0.45 - 0.12 * u, 1.48, 5.20 - 0.20 * u],
+        look: [0.35, 1.15, -0.15],
+        fov: 54,
         roll: 0,
       };
     default:
       return craneSweepShot({
-        focusPoint: [1.4, 1.0, -2.5],
-        startPos: [-2.6, 2.1, 5.8],
-        endPos: [-3.2, 2.9, 7.6],
+        focusPoint: [1.1, 1.0, -2.4],
+        startPos: [-2.4, 2.1, 5.6],
+        endPos: [-2.9, 2.6, 7.1],
         progress: u,
-        fovStart: 54,
+        fovStart: 52,
         fovEnd: 48,
         t,
       });

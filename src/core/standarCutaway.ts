@@ -50,51 +50,51 @@ export function createStandarTrustCutawayRig(opts: { key: string }): {
   const frameMat = makePBRMat({ key: `stc_fr_${key}`, color: "#1d2229", roughness: 0.42, metalness: 0.65 });
   const chromeMat = makePBRMat({ key: `stc_cr_${key}`, color: "#c2c9d1", roughness: 0.25, metalness: 0.88 });
 
-  // Solid base plinth seated at y = 0 (3.6m wide x 1.25m deep — fits portrait slice tightly!)
-  const plinth = new THREE.Mesh(boxGeo(V(-1.8, 0, -0.62), V(1.8, 0.36, 0.62), 0, true), plinthMat);
+  // Compact 9:16 portrait plinth seated at y = 0 (2.32m wide — banners fit 100% inside mobile portrait!)
+  const plinth = new THREE.Mesh(boxGeo(V(-1.16, 0, -0.56), V(1.16, 0.36, 0.56), 0, true), plinthMat);
   plinth.castShadow = plinth.receiveShadow = true;
-  const deck = new THREE.Mesh(boxGeo(V(-1.72, 0.36, -0.54), V(1.72, 0.44, 0.54), 0, true), stageMat);
+  const deck = new THREE.Mesh(boxGeo(V(-1.10, 0.36, -0.48), V(1.10, 0.44, 0.48), 0, true), stageMat);
   deck.castShadow = deck.receiveShadow = true;
   group.add(plinth, deck);
 
-  // Back frame gantry keeping overhead plaques compact inside 9:16 top frame (top y = 2.68m)
-  for (const px of [-1.62, 0, 1.62]) {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.052, 2.28, 10), frameMat);
-    post.position.set(px, 1.56, -0.44);
+  // Back frame gantry keeping overhead plaques compact inside 9:16 safe zone
+  for (const px of [-1.08, 0, 1.08]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.044, 2.24, 10), frameMat);
+    post.position.set(px, 1.56, -0.40);
     post.castShadow = true;
     group.add(post);
   }
-  const topBeam = new THREE.Mesh(new THREE.BoxGeometry(3.48, 0.11, 0.1), frameMat);
-  topBeam.position.set(0, 2.64, -0.44);
+  const topBeam = new THREE.Mesh(new THREE.BoxGeometry(2.36, 0.10, 0.09), frameMat);
+  topBeam.position.set(0, 2.64, -0.40);
   topBeam.castShadow = true;
   group.add(topBeam);
 
   // Header plaques clearly separated left (psychology) vs right (mechanical switch)
-  const leftTitle = makePlaque(`stc_lt_${key}`, ["EFEK ALARM PALSU", "PRANK BERULANG = CUEK"], "neon_box", 1.38, 0.40, {
+  const leftTitle = makePlaque(`stc_lt_${key}`, ["EFEK ALARM PALSU", "PRANK BERULANG = CUEK"], "neon_box", 0.96, 0.30, {
     bg: "#1f2836",
     accentBg: "#e09f3e",
-    fontSize: 38,
+    fontSize: 40,
   });
-  leftTitle.position.set(-0.82, 2.38, -0.36);
+  leftTitle.position.set(-0.54, 2.38, -0.32);
   group.add(leftTitle);
 
-  const rightTitle = makePlaque(`stc_rt_${key}`, ["SIDE STAND SWITCH", "PER KENDUR = CUT OFF"], "neon_box", 1.38, 0.40, {
+  const rightTitle = makePlaque(`stc_rt_${key}`, ["SIDE STAND SWITCH", "PER KENDUR = CUT OFF"], "neon_box", 0.96, 0.30, {
     bg: "#261f22",
     accentBg: "#d6453a",
-    fontSize: 38,
+    fontSize: 40,
   });
-  rightTitle.position.set(0.82, 2.38, -0.36);
+  rightTitle.position.set(0.54, 2.38, -0.32);
   group.add(rightTitle);
 
-  // ---- LEFT BAY: 3-STEP TRUST DECAY GRAPH (visibly stepped 1.36 -> 0.84 -> 0.36 + color ramp) ----
-  const barHeights = [1.36, 0.84, 0.36];
+  // ---- LEFT BAY: 3-STEP TRUST DECAY GRAPH (visibly stepped 1.32 -> 0.82 -> 0.36 + color ramp) ----
+  const barHeights = [1.32, 0.82, 0.36];
   const barColors = ["#49b665", "#e2a43b", "#dc4438"];
   const barLabels = ["1x KAGET", "2x RAGU", "3x ABAI!"];
   const bars: THREE.Mesh[] = [];
   const barMats: THREE.MeshStandardMaterial[] = [];
 
   for (let i = 0; i < 3; i++) {
-    const bx = -1.24 + i * 0.42;
+    const bx = -0.84 + i * 0.31;
     const h = barHeights[i];
     const mat = new THREE.MeshStandardMaterial({
       color: barColors[i],
@@ -102,54 +102,53 @@ export function createStandarTrustCutawayRig(opts: { key: string }): {
       emissiveIntensity: 0.15,
       roughness: 0.38,
     });
-    const m = new THREE.Mesh(new THREE.BoxGeometry(0.28, h, 0.24), mat);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.22, h, 0.20), mat);
     m.position.set(bx, 0.44 + h * 0.5, 0.0);
     m.castShadow = m.receiveShadow = true;
     group.add(m);
     bars.push(m);
     barMats.push(mat);
 
-    const lbl = makePlaque(`stc_bl_${key}_${i}`, [barLabels[i]], "papan_kayu_cat", 0.38, 0.16, {
+    const lbl = makePlaque(`stc_bl_${key}_${i}`, [barLabels[i]], "papan_kayu_cat", 0.30, 0.14, {
       bg: "#181d24",
       accentBg: barColors[i],
       textCol: "#f7f3e8",
       fontSize: 44,
     });
-    lbl.position.set(bx, 0.44 + h + 0.14, 0.08);
+    lbl.position.set(bx, 0.44 + h + 0.13, 0.06);
     group.add(lbl);
   }
 
   // ---- RIGHT BAY: SCULPTED KICKSTAND PIVOT + COIL SPRING + SIDE STAND SWITCH + IGNITION BULB ----
   const bracketPivot = new THREE.Group();
-  bracketPivot.position.set(0.74, 1.32, -0.10);
-  const frameStub = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.16, 0.18), frameMat);
-  frameStub.position.set(0, 0.10, -0.04);
+  bracketPivot.position.set(0.42, 1.38, -0.10);
+  const frameStub = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.14, 0.16), frameMat);
+  frameStub.position.set(0.56, 1.48, -0.14);
   frameStub.castShadow = true;
   group.add(frameStub);
-  frameStub.position.set(0.84, 1.42, -0.14);
 
   // Articulated kickstand bar
-  const legGeo = new THREE.CylinderGeometry(0.036, 0.045, 0.78, 12);
-  legGeo.translate(0, -0.39, 0);
+  const legGeo = new THREE.CylinderGeometry(0.032, 0.04, 0.68, 12);
+  legGeo.translate(0, -0.34, 0);
   const legMat = makePBRMat({ key: `stc_lg_${key}`, color: "#2b323c", roughness: 0.35, metalness: 0.72 });
   const legMesh = new THREE.Mesh(legGeo, legMat);
-  const padMesh = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 0.16), chromeMat);
-  padMesh.position.set(0, -0.78, 0);
+  const padMesh = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.036, 0.14), chromeMat);
+  padMesh.position.set(0, -0.68, 0);
   bracketPivot.add(legMesh, padMesh);
   group.add(bracketPivot);
 
   // Visible coil spring connecting frame to leg
-  const springCoil = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.34, 12), chromeMat);
-  springCoil.position.set(0.58, 1.18, -0.02);
+  const springCoil = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.28, 12), chromeMat);
+  springCoil.position.set(0.28, 1.24, -0.02);
   springCoil.rotation.z = -0.62;
   group.add(springCoil);
 
   // Glowing Side Stand Switch sensor box + ignition spark indicator orb
   const switchBody = new THREE.Mesh(
-    new THREE.BoxGeometry(0.22, 0.16, 0.18),
+    new THREE.BoxGeometry(0.19, 0.14, 0.16),
     makePBRMat({ key: `stc_sw_${key}`, color: "#9c2f27", roughness: 0.4 }),
   );
-  switchBody.position.set(0.74, 1.42, 0.04);
+  switchBody.position.set(0.42, 1.48, 0.04);
   group.add(switchBody);
 
   const sparkOrbMat = new THREE.MeshStandardMaterial({
@@ -158,17 +157,18 @@ export function createStandarTrustCutawayRig(opts: { key: string }): {
     emissiveIntensity: 1.4,
     roughness: 0.25,
   });
-  const sparkOrb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), sparkOrbMat);
-  sparkOrb.position.set(1.24, 1.44, 0.06);
+  const sparkOrb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), sparkOrbMat);
+  sparkOrb.position.set(0.82, 1.50, 0.06);
   group.add(sparkOrb);
 
-  const statusPlaque = makePlaque(`stc_sts_${key}`, ["MESIN MATI OTOMATIS", "SAAT STANDAR TURUN"], "seng_jadul", 0.92, 0.28, {
+  // Mounted above switch/bulb (y = 1.94) so it NEVER collides with lower-third subtitles!
+  const statusPlaque = makePlaque(`stc_sts_${key}`, ["MESIN MATI OTOMATIS", "SAAT STANDAR TURUN"], "seng_jadul", 0.84, 0.25, {
     bg: "#2b1616",
     accentBg: "#d6453a",
     textCol: "#ffe9cc",
     fontSize: 40,
   });
-  statusPlaque.position.set(0.86, 0.62, 0.20);
+  statusPlaque.position.set(0.56, 1.94, 0.04);
   group.add(statusPlaque);
 
   const update = (phase01: number) => {

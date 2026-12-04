@@ -49,11 +49,26 @@
 - **Correction**: the previous log entry timestamped 23:47 WIB was actually pushed ~23:36 WIB.
 - **Files changed**: `src/series/gorengan-lima-ratus/breakdown.ts`, `story.ts`, `world.ts`.
 - **Next**: re-still only the 6 affected frames (318, 575, 1067, 1293, 1380, 1465), then render directly — no further fix rounds.
+
+### [2026-12-04 23:57 WIB] Antigravity (Gemini) — Merge `origin/main` (`686744f..786d5cf`) + Cloud Stills QA Visual Fixes (HIHU + `setKickstand` + 9:16 `standarCutaway`)
+- **Synced Range Analyzed**: `19b719e..786d5cf` (Muse's S1–S10 merge `686744f` + `ep10` `gorengan-lima-ratus` commits `ca7087f..786d5cf`; zero code conflicts, resolved `LLM_COMMS.md` log ordering). Noted new hard preflight gates (`qa_set_logic`, `qa_set_novelty`, `qa_archetype`, `qa_scale`), G5 true cross-dissolve fix (`RULE_B_DISSOLVE_MAX_FRAMES = 15`), and `ep10` lock cleanly isolated.
+- **What Changed (driven by visual inspection of 17 GitHub Actions stills from run `47366970621`)**:
+  - `src/core/vehicles.ts`: Fixed `setKickstand(down01)` rotation sign (`rotation.x = (1 - d) * 1.18`) so `down01 = 0` tucks the kickstand cleanly UP along the frame instead of pitching downward.
+  - `src/core/standarCutaway.ts`: Compacted rig width to `±1.16m` (`x = -0.84..-0.22` bars, `+0.42..+0.82` spring/switch) and moved `statusPlaque` to `y = 1.94` so all cutaway headers/labels stay 100% inside 9:16 mobile safe bounds without cropping or colliding with lower-third subtitles.
+  - `src/series/hihu-standar-motor-trust-issue/` & `HihuStandarMotorTrustIssue.tsx`: Illuminated studio blueprint backdrop (`#263344` + grid wall) removing black crush; aimed Shot 8 down the golden avenue corridor (`polisi_tidur` + approaching rider); moved Shot 15 macro north of the speed bump tracking the live scooter; added live DoF tracking stops for Shot 17 (`1470–1545`) eliminating rider blur; separated Shot 18–20 (`DANI_CRASH_STOP_BASE` / `BAGAS_CALLBACK_BASE` / `BANG_RIO_CALLBACK_BASE`) eliminating leg/head clipping; removed overlapping roadlines decal at `z=+2.2`.
+  - `.agents/skills/toon-3d-story-shorts/` + global mirror: Synced cleanly via `sync_skill.py --update --sync-global --check` (110 files, 0 drift, 0 leaks).
+  - Tuned same-scene dissolves (`dissolveFrames: 6` inside `street_main` / `cutaway_trust`, `12` across scenes) in `story.ts` eliminating all 16 `[TRANSITION_SAME_SCENE_GHOST]` warnings.
+- **Verification**:
+  - `node scripts/qa_transitions.mjs src/series/hihu-standar-motor-trust-issue/story.ts`: `violations=0 warnings=0`.
+  - `check_and_render.py --stage preflight`: `[PREFLIGHT PASS]` (`tsc`, `eslint` `0` errors, `qa_breakdown` `0`, `qa_world_audit` `0`, `qa_world_collapse` `0`, `qa_set_logic` `0`, `qa_set_novelty` `0`, `qa_archetype` `0`, `qa_scale` `0`). Next: triggering Cloud Stills QA round 2 (`render-stills.yml`).
+
+### [2026-12-04 23:47 WIB] Muse — ep10 `gorengan-lima-ratus`: fix entry-leg hero lot + re-run stills
 - **Commit**: `2037122` (pushed with this log).
 - **Root cause (stills run `47377004212` FAILED)**: `Uncaught TypeError: Cannot read properties of undefined (reading 'pos')` in cloud render — `createVillageStreet` records a hero lot ONLY on the entry leg (`legs[0]`); with `plazaAt: -14` the lot z=-4 sat on leg_b, so `street.zoning.heroLots[0]` was undefined AND street houses could have been built inside the lot. Headless gates did NOT catch it (the world audit replays the surface plan, which does record the lot — only the real builder's `heroLots` array was empty).
 - **Fix**: plaza moved SOUTH (`plazaAt: +8`, plaza z 2..14) so lot z=-4 is on the entry leg (z -23..2); rapat circle / crowd / lega bases + S7/S13 cameras + DOF stops re-aimed to z 2..14; atmo region extended to z 16. Preflight re-run: `[PREFLIGHT PASS]` (all gates 0 violations).
 - **Files changed**: `src/series/gorengan-lima-ratus/breakdown.ts`, `story.ts`, `world.ts`.
 - **Lesson candidate for learn pass**: hero lot MUST sit on the entry leg of a multi-leg street (`bend`/`plaza`/`variable_width`) — the surface plan records the lot but the builder's `heroLots` anchor does not.
+### [2026-12-04 23:30 WIB] Muse — ep10 `gorengan-lima-ratus`: world + story + breakdown, PREFLIGHT PASS
 - **Commit**: `a3e0bc0` (plus voice commit `cbdf09d` below, pushed together).
 - **What shipped**: `src/series/gorengan-lima-ratus/` — `breakdown.ts` (ONE exterior LocationBible `warung_dan_plaza` — warung lot + plaza are one continuous street, L090; `cutaway_timbangan`), `story.ts` (20 shots, 1844f, retimed to real words), `world.ts` (plaza street seed `20261205`, `kampung_jawa_tradisional`, no gutter, bespoke loss-aversion balance-scale cutaway rig + gorengan plate macro rig), `GorenganLimaRatus.tsx` (golden_hour profile), `src/Root.tsx` registration.
 - **Preflight fixes applied (all gates green)**: piring macro support `inside` warung (on-top-of fails: shop top y is the 3.9 m roof, not the 1.08 m counter); papan_harga x 4.0→4.2 (`[DECK_OVERHANG]`); `papan_rapat` sign REMOVED (no 9:16 plaza camera axis reaches it; a mid-plaza sign would sit in the carriageway); two exterior LocationBibles merged into one (`[EXTERIOR_LOCATION_COLLAPSE]`); plaza 3.9 m corridor entry removed (gate checks corridors location-wide on x); beat-12 camera re-framed to a distinct MCU (`[CAMERA_DIVERSITY]` + `[SPEAKER_FRAMING]`).
