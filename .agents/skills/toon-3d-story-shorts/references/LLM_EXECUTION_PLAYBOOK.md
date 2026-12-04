@@ -21,24 +21,68 @@ node scripts/test_subtitles.mjs && node scripts/qa_contract.mjs && node scripts/
 
 ---
 
-## 1. Golden API Cheat Sheet (Copy-Paste Correct v3.3 Patterns!)
+## 1. Golden API Cheat Sheet (v3.3 Patterns — CHOOSE, Never Copy!)
+
+> **Stage 3 (L078–L081, L087): there is NO single correct street pattern to copy.** The old title of this section said "Copy-Paste Correct" and gave one street snippet — three shipped episodes copied it byte-for-byte (same seed, same dressing block, same hero outfits, 48% identical lines). Pick ONE of the three patterns below that fits the story's geography, change the seed, generate the dressing from that seed, and rotate the cast. The novelty gate (`scripts/qa_set_novelty.mjs`, hard preflight gate) rejects a repeated street seed, a copied dressing block (>= 4 identical template+x+z triples), a too-similar set (similarity >= 0.60), and a repeated hero outfit — all as hard fails.
 
 ### A. Urban Street Zoning & Varied Architecture (NEVER Place a Building Mid-Road!)
+
+**Pattern 1 — wide straight street, morning market (layout `"straight"`):**
 ```ts
 const street = createVillageStreet({
   key: "ep_st",
-  archetype: "perumahan_lama_80an", // Pick UNUSED archetype from `learn_from_episode.py --mode recall`!
-  assets,                           // `perumahan_lama_80an` automatically builds wider 4.6m street + carports + 2F balconies!
-  layout: "straight",               // or "t_junction" when hero shop faces approaching camera down an alley!
+  archetype: "kampung_jawa_tradisional", // Pick UNUSED archetype from `learn_from_episode.py --mode recall`!
+  assets,
+  seed: 20261220,                        // FRESH seed every episode — never reuse one!
+  lengthM: 52,
+  alleyWidthM: 5.2,                      // wide: market stalls + becak pass each other
+  layout: "straight",
   reserveHeroLot: { side: "right", z: -4.0, width: 5.8 },
 });
+```
+
+**Pattern 2 — bending street + plaza, dusk gossip (layout `"bend"` + `"plaza"`):**
+```ts
+const street = createVillageStreet({
+  key: "ep_st",
+  archetype: "perumahan_lama_80an",
+  assets,
+  seed: 20261221,                        // fresh seed — bend/plaza params derive from it
+  lengthM: 44,
+  layout: "bend",                        // road turns at a seed-derived z, side leg along X
+  bendDir: "left",                       // or omit: derived from the seed
+  reserveHeroLot: { side: "left", z: -6.0, width: 6.4 },
+});
+// A second street further down the road gives the plaza:
+// createVillageStreet({ ..., layout: "plaza", plazaLenM: 12, plazaExtraM: 1.4, ... })
+// — widened mid-section + raised sitting-pad terrace opposite the hero lot.
+```
+
+**Pattern 3 — dead-end alley, night patrol (layout `"dead_end"`):**
+```ts
+const street = createVillageStreet({
+  key: "ep_st",
+  archetype: "desa_lereng_gunung",
+  assets,
+  seed: 20261222,
+  lengthM: 36,
+  alleyWidthM: 3.2,                      // narrow: intimate 3.2 m alley, not a highway
+  layout: "dead_end",                    // turnaround square + end-cap building facing down the street
+  withDrainGutter: false,                // no gutter on a patrol alley (ditch opt-in, L061)
+  reserveHeroLot: { side: "right", z: -2.0, width: 5.2 },
+});
+```
+```ts
 const lot = street.zoning.heroLots[0];
 heroWarung.group.position.set(...lot.pos);
 heroWarung.group.rotation.y = lot.rotY;
 // Pass `street.zoning.roadCorridor` directly into `LocationBible.hazardCorridors` in `breakdown.ts`!
+// Write every createVillageStreet call out in full: the gates replay the street from the call
+// text alone, so a shared-opts spread hides archetype/seed and makes the street UNREPLAYABLE.
 ```
 
 > **Bare side walls (L033, mechanism L035):** houses are detailed ONLY on the front face (z≈0) — the side faces (x=±w/2) and back are bare plaster. When you block a shot that looks along the gang or from the side, aim at a DETAILED front facade; a bare side wall filling the frame is a defect, not a background. If a house side is unavoidably exposed (next to a hero lot, a gap, or a street end), dress that side with `sideDetail: "both"` on `createVillageStreet` (or `"left"`/`"right"`/`"both"` on a single `createModularBuilding`) — it adds a barred side window + roster vent + checker dado + plaster lis, default `"none"` so shipped episodes are untouched. Never skip wall dressing with a bare "afraid it will float" excuse — anchor decals to facades whose positions come from `street.zoning` (`wallFaceDist` / `heroLots`).
+> **Dressing is generated from the episode seed, NEVER copied between episodes (Stage 3, L080–L081):** a dressing block copied from an earlier episode fails the novelty gate `[DRESSING_COPY]` (>= 4 identical template+x+z triples) and usually also `[SET_TOO_SIMILAR]`. Generate pot/bin/chair/lamp positions from the new seed (vary x/z by metres, not centimetres), and never paste a `placeCC0Model` block from another episode's `world.ts`. The same rule covers cast: a hero outfit reused from the previous episode fails `[CAST_OUTFIT_REPEAT]` — pick an unworn preset from `cast.ts` `HERO_OUTFIT_PRESETS` (L087, rotation window N=3).
 > **Ditch opt-in + water is data (Stage 1, L061–L064):** `withDrainGutter` defaults to `false` — do NOT copy-paste `withDrainGutter: true` from old episodes. A gutter belongs only on an ordinary kampung road, away from the warung door / hero lot / staging area, and when opted in the builder puts it on the FAR side from `reserveHeroLot` (hero lot right → gutter left). NEVER copy dressing coordinates from an old episode: the old fern/utility-box coords (x≈−2.2) now sit in the gutter water and `placeCC0Model` throws `[WATER_CLIP]` on them. Every water surface is a registered `SurfaceZone` (`kind: "water"`); every placement goes through the street's registry (`registryFromZones(street.surfaces)`) and is ground-checked — water / void / no-surface REJECTS. In `breakdown.ts`, declare the water zone and split the ground around it — NEVER a giant blanket `ground` zone (`[SURFACE_OVERLAP]`). The world audit (`qa_world_audit.mjs`, hard preflight gate) replays the REAL `world.ts` street geometry: a prop the breakdown never declares fails `[WORLD_UNDECLARED_PROP]`, and a street group offset MUST use literal numbers (`.group.position.set(0, 0, -70)`) or the audit fails `[WORLD_AUDIT_UNREPLAYABLE]`.
 > **God-rays must be world-anchored on moving cameras (L037):** `rig.sunRays` follows the camera look target every frame by default (`godRaysAnchor: "camera"`) — on parallax/crane/orbit/crash-zoom shots the beams slide through rooftops and tent, read as diagonal smears over poles and signs, and are frozen in time. On any moving-camera golden/day shot pass `godRaysAnchor: "world"` (+ `godRaysShimmer` ≤ 0.25 with `godRaysTime` = frame/30) in the `world.ts` lighting opts. Never sandwich a single golden shot between night shots — dusk→night must be monotonic. Volumetric light cones (`createVolumetricLightCone`, L038) are gradient + Fresnel feathered — never ship a flat-opacity light shell.
 
