@@ -52,9 +52,12 @@ const STREET_B_OFFSET: V3 = [0, 0, -70];
 
 function camForShot(shotId: number): Cam {
   if (shotId === 2) {
-    return { pos: [0.2, 1.7, -62.5], look: [5.0, 1.3, -74], fov: 42, roll: 0 };
+    // Pulled back + left so the far-side (left) gutter is in frame.
+    return { pos: [-0.8, 2.4, -60.5], look: [3.5, 1.2, -74], fov: 42, roll: 0 };
   }
-  return { pos: [0.2, 1.7, 7.5], look: [5.0, 1.3, -4], fov: 42, roll: 0 };
+  // Raised + pulled back: the first framing sat too low, so DoF-blurred
+  // road filled 2/3 of the frame and the warung read small and cropped.
+  return { pos: [0.2, 2.6, 10.5], look: [4.8, 1.5, -4], fov: 42, roll: 0 };
 }
 
 export function createScratchWorld(): StoryWorld {
