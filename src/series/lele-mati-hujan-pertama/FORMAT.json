@@ -1,0 +1,14 @@
+{
+  "slug": "lele-mati-hujan-pertama",
+  "channel": "cerita.kampung",
+  "date": "2026-12-05",
+  "format": "cold_open_rewind",
+  "hook_type": "result_first",
+  "ending_type": "twist_reversal",
+  "look": "monsoon_cool_rain",
+  "world_domain": "riverbank",
+  "narration": "narrator_vo",
+  "narrator_voice": "id_male",
+  "recurring_roles": [],
+  "series_part": null
+}

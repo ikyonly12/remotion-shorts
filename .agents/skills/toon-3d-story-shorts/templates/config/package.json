@@ -38,7 +38,8 @@
     "audit:repetition": "node scripts/audit_repetition.mjs",
     "plan": "node scripts/plan_episode.mjs",
     "upload": "node uploader/cli.mjs",
-    "test:uploader": "node --test uploader/test/uploader.test.mjs"
+    "test:uploader": "node --test uploader/test/uploader.test.mjs uploader/desktop/test/desktop.test.mjs",
+    "uploader:app": "npm --prefix uploader/desktop start"
   },
   "allowScripts": {
     "esbuild": false

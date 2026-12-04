@@ -1,0 +1,22 @@
+{
+  "_doc": "Shared pronunciation lexicon for scripts/pronounce.py: how a written token is SPOKEN by an Indonesian voice. Subtitles keep the written form; only the engine is sent the spoken form. Keys with no space are case-sensitive for ALL-CAPS acronyms (RT) and case-insensitive for words; keys with a space are matched case-insensitively as a phrase. Numbers, Rp amounts, percentages and decimals are converted automatically (terbilang) — do not list them. Add terms as you meet misread words; a per-episode `pronounce` object in lines.json overrides this file.",
+  "terms": {
+    "RT": "er té",
+    "RW": "er wé",
+    "HP": "ha pé",
+    "TV": "té vé",
+    "ATM": "a té èm",
+    "OK": "o ké",
+    "WiFi": "wai fai",
+    "TOA": "toa",
+    "ojol": "ojol",
+    "kg": "kilo",
+    "km": "kilometer",
+    "loss aversion": "los aversyen",
+    "anchoring": "ankoring",
+    "placebo": "plasébo",
+    "trust issue": "trast isyu",
+    "viral": "virel",
+    "online": "onlain"
+  }
+}

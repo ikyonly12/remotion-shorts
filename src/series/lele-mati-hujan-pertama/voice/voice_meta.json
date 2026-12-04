@@ -1,0 +1,282 @@
+{
+  "engine": "elevenlabs",
+  "model": "eleven_multilingual_v2",
+  "direction_version": 2,
+  "config_sha": "8045456d8dd26b826ab4b588ec6ac0727f47929ae65a722a3f5481e06afc3290",
+  "lines_sha": "86115e38e2fab591d58eaca8df3aaacfdcf1cf955d9ef8461f8a82b458b0bd34",
+  "generated_at": "2026-12-04T21:48:57.180821+00:00",
+  "pronounced_as": [
+    "Namanya ternover, Pak. Tanpa sirkulasi, kolam bisa kehabisan oksigen. Solusinya sederhana: putar airnya.",
+    "Jimat Mbah Karto: sebuah kipas angin bekas, delapan puluh lima ribu rupiah, memutar air semalaman."
+  ],
+  "lines": [
+    {
+      "line": 0,
+      "speaker": "narrator",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "emotion": "hook_punchy",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Membuka dengan yakin, seolah semua orang sudah tahu penyebabnya.",
+      "pause_before": 0.06,
+      "beats": [],
+      "settings": {
+        "stability": 0.36,
+        "similarity_boost": 0.78,
+        "style": 0.46,
+        "speed": 1.2,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 1,
+      "speaker": "bu_narti",
+      "voice": "id_ibu_gosip",
+      "voice_id": "GUayVlRERCW3lAyesWtW",
+      "emotion": "gossip_hush",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Gosip yang ditahan tapi bersemangat, merasa paling benar.",
+      "pause_before": 0.1,
+      "beats": [],
+      "settings": {
+        "stability": 0.43,
+        "similarity_boost": 0.78,
+        "style": 0.4,
+        "speed": 1.178,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 2,
+      "speaker": "pak_bambang",
+      "voice": "id_bapak_jawa",
+      "voice_id": "4hS23Muwz8lyRmm6e832",
+      "emotion": "panic",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Panik dan hampir menangis melihat tabungannya mengambang.",
+      "pause_before": 0.05,
+      "beats": [],
+      "settings": {
+        "stability": 0.32,
+        "similarity_boost": 0.78,
+        "style": 0.58,
+        "speed": 1.2,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 3,
+      "speaker": "narrator",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "emotion": "sarcastic",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Menyindir halus usaha yang kelihatan serius tapi tidak menyelesaikan apa pun.",
+      "pause_before": 0.12,
+      "beats": [],
+      "settings": {
+        "stability": 0.36,
+        "similarity_boost": 0.78,
+        "style": 0.52,
+        "speed": 1.1,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 4,
+      "speaker": "narrator",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "emotion": "neutral_narration",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Memundurkan cerita dengan hangat, menyimpan sentilan di kalimat terakhir.",
+      "pause_before": 0.1,
+      "beats": [
+        0.3
+      ],
+      "settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.78,
+        "style": 0.22,
+        "speed": 1.12,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 5,
+      "speaker": "narrator",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "emotion": "amused",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Geli melihat satu kampung menunjuk orang yang paling tidak bersalah.",
+      "pause_before": 0.1,
+      "beats": [],
+      "settings": {
+        "stability": 0.36,
+        "similarity_boost": 0.78,
+        "style": 0.46,
+        "speed": 1.15,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 6,
+      "speaker": "bu_narti",
+      "voice": "id_ibu_gosip",
+      "voice_id": "GUayVlRERCW3lAyesWtW",
+      "emotion": "sarcastic",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Menyindir tajam, yakin menemukan bukti.",
+      "pause_before": 0.12,
+      "beats": [],
+      "settings": {
+        "stability": 0.34,
+        "similarity_boost": 0.78,
+        "style": 0.56,
+        "speed": 1.122,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 7,
+      "speaker": "mbah_karto",
+      "voice": "id_sesepuh_jawa",
+      "voice_id": "dgTSn4AlkvZkqa3gYPpC",
+      "emotion": "elder_wise",
+      "energy": 2,
+      "pace": "normal",
+      "intent": "Santai dan tenang, tidak terpancing tuduhan.",
+      "pause_before": 0.18,
+      "beats": [],
+      "settings": {
+        "stability": 0.48,
+        "similarity_boost": 0.78,
+        "style": 0.3,
+        "speed": 1.0,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 8,
+      "speaker": "narrator",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "emotion": "wonder_awe",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Takjub pelan saat fakta sederhana membongkar mitos.",
+      "pause_before": 0.2,
+      "beats": [],
+      "settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.78,
+        "style": 0.3,
+        "speed": 1.04,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 9,
+      "speaker": "narrator",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "emotion": "explain_calm",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Menjelaskan akibatnya dengan tenang dan jelas.",
+      "pause_before": 0.12,
+      "beats": [],
+      "settings": {
+        "stability": 0.56,
+        "similarity_boost": 0.78,
+        "style": 0.18,
+        "speed": 1.08,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 10,
+      "speaker": "mas_jali",
+      "voice": "id_male_young",
+      "voice_id": "c2RkS6PiHQTOV2e57rF5",
+      "emotion": "explain_calm",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Menjelaskan seperti penyuluh yang sabar menghadapi kepanikan.",
+      "pause_before": 0.12,
+      "beats": [],
+      "settings": {
+        "stability": 0.56,
+        "similarity_boost": 0.78,
+        "style": 0.18,
+        "speed": 1.08,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 11,
+      "speaker": "pak_bambang",
+      "voice": "id_bapak_jawa",
+      "voice_id": "4hS23Muwz8lyRmm6e832",
+      "emotion": "realization",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Sadar pelan bahwa musuhnya hanya cuaca.",
+      "pause_before": 0.3,
+      "beats": [],
+      "settings": {
+        "stability": 0.4,
+        "similarity_boost": 0.78,
+        "style": 0.42,
+        "speed": 1.007,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 12,
+      "speaker": "narrator",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "emotion": "deadpan",
+      "energy": 2,
+      "pace": "normal",
+      "intent": "Datar disengaja karena kontras dengan kehebohan tadi.",
+      "pause_before": 0.25,
+      "beats": [],
+      "settings": {
+        "stability": 0.64,
+        "similarity_boost": 0.78,
+        "style": 0.06,
+        "speed": 1.019,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 13,
+      "speaker": "bu_narti",
+      "voice": "id_ibu_gosip",
+      "voice_id": "GUayVlRERCW3lAyesWtW",
+      "emotion": "cheerful_casual",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Berbalik arah total, penutup yang polos dan lucu.",
+      "pause_before": 0.08,
+      "beats": [],
+      "settings": {
+        "stability": 0.42,
+        "similarity_boost": 0.78,
+        "style": 0.38,
+        "speed": 1.163,
+        "use_speaker_boost": true
+      }
+    }
+  ]
+}

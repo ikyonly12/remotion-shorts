@@ -1,0 +1,349 @@
+{
+  "_doc": "Voice Direction v2 — the ONLY place where 'how a line should sound' is defined. An authoring LLM writes INTENT per line (emotion + energy + pace + a one-sentence intent); scripts/voice_direction.py COMPILES that into engine settings, so every LLM produces the same voice for the same direction. Engine knobs (voice_settings, speed, rate, pitch, weight, mood) are forbidden in lines.json v2. Measured motivation: docs/AUDIT_2026-12-05.md (narrator mood labels were audibly identical; a flat 1.14-1.20 on every line; unknown moods silently became 'narrate'). TEMPO: not a fixed number. Shorts live on a middle-to-fast delivery (listening tests on this channel rejected both a ~2.4 words/s dragging delivery and a flat 1.2x one); the authoring LLM sets tempo per line from the narration (emotion/energy/pace), the gate only rejects extremes.",
+  "version": 2,
+  "limits": {
+    "speed_min": 0.95,
+    "speed_max": 1.2,
+    "intent_min_chars": 12,
+    "intent_min_words": 3,
+    "pause_max_s": 1.2,
+    "beat_min_s": 0.1,
+    "beat_max_s": 1.0,
+    "beat_default_s": 0.3,
+    "max_beats_per_line": 2,
+    "min_distinct_emotions_episode": 4,
+    "min_distinct_emotions_narrator": 3,
+    "max_share_same_emotion": 0.6,
+    "intent_min_unique_share": 0.8
+  },
+  "engine": {
+    "elevenlabs": {
+      "default_model": "eleven_multilingual_v2",
+      "allowed_models": [
+        "eleven_multilingual_v2"
+      ],
+      "similarity_boost": 0.78,
+      "use_speaker_boost": true,
+      "stability_min": 0.32,
+      "stability_max": 0.8,
+      "style_max": 0.58,
+      "_doc": "Floors/caps exist for ARTICULATION: stacking low stability + high style + max speed (energy 4-5 on panic/excited) measurably risks slurred/misread words; expressiveness must come from contrast, not from extremes."
+    }
+  },
+  "pace_factor": {
+    "slower": 0.9,
+    "slow": 0.95,
+    "normal": 1.0,
+    "fast": 1.05,
+    "faster": 1.1
+  },
+  "energy": {
+    "_doc": "energy 1 (very low) .. 5 (very high), 3 = neutral. Applied around the emotion's base values.",
+    "speed_per_step": 0.02,
+    "style_per_step": 0.04,
+    "stability_per_step": -0.02
+  },
+  "allowed_line_keys": [
+    "text",
+    "speaker",
+    "voice",
+    "emotion",
+    "energy",
+    "pace",
+    "intent",
+    "pause_before",
+    "voice_fx",
+    "breath"
+  ],
+  "allowed_top_keys": [
+    "direction_version",
+    "lang",
+    "default_voice",
+    "elevenlabs_model",
+    "elevenlabs_output_format",
+    "lines",
+    "pronounce"
+  ],
+  "forbidden_line_keys": [
+    "voice_settings",
+    "speed",
+    "rate",
+    "pitch",
+    "weight",
+    "mood",
+    "pause",
+    "elevenlabs_voice_id"
+  ],
+  "emotions": {
+    "neutral_narration": {
+      "arousal": "mid",
+      "use": "Narator bercerita hangat dan jelas: menyampaikan kejadian.",
+      "stability": 0.5,
+      "style": 0.22,
+      "speed": 1.12,
+      "pause_before": 0.1,
+      "legacy_mood": "narrate"
+    },
+    "hook_punchy": {
+      "arousal": "high",
+      "use": "Kalimat pembuka yang menyambar perhatian; yakin dan tajam.",
+      "stability": 0.38,
+      "style": 0.42,
+      "speed": 1.18,
+      "pause_before": 0.06,
+      "legacy_mood": "hook"
+    },
+    "curious": {
+      "arousal": "mid",
+      "use": "Heran, bertanya-tanya, membuka misteri; nada naik di akhir.",
+      "stability": 0.42,
+      "style": 0.32,
+      "speed": 1.1,
+      "pause_before": 0.12,
+      "legacy_mood": "wonder"
+    },
+    "wonder_awe": {
+      "arousal": "low",
+      "use": "Takjub ketika fakta mengejutkan terungkap; melambat memberi ruang.",
+      "stability": 0.5,
+      "style": 0.3,
+      "speed": 1.04,
+      "pause_before": 0.2,
+      "legacy_mood": "wonder"
+    },
+    "explain_calm": {
+      "arousal": "low",
+      "use": "Menjelaskan sains/fakta dengan tenang, rapi, tidak terburu-buru.",
+      "stability": 0.56,
+      "style": 0.18,
+      "speed": 1.08,
+      "pause_before": 0.12,
+      "legacy_mood": "narrate"
+    },
+    "amused": {
+      "arousal": "mid",
+      "use": "Geli, menahan tawa melihat kekacauan.",
+      "stability": 0.36,
+      "style": 0.46,
+      "speed": 1.15,
+      "pause_before": 0.1,
+      "legacy_mood": "amused"
+    },
+    "deadpan": {
+      "arousal": "low",
+      "use": "Datar disengaja; lucu karena kontras. Lebih lambat, jeda sebelum kalimat.",
+      "stability": 0.62,
+      "style": 0.1,
+      "speed": 1.04,
+      "pause_before": 0.25,
+      "legacy_mood": "punchline"
+    },
+    "sarcastic": {
+      "arousal": "mid",
+      "use": "Menyindir; naik-turun nada jelas, senyum terdengar.",
+      "stability": 0.36,
+      "style": 0.52,
+      "speed": 1.1,
+      "pause_before": 0.12,
+      "legacy_mood": "punchline"
+    },
+    "realization": {
+      "arousal": "mid",
+      "use": "Sadar mendadak (aha, 'loh, ternyata saya sendiri'); jeda lalu turun.",
+      "stability": 0.4,
+      "style": 0.42,
+      "speed": 1.06,
+      "pause_before": 0.25,
+      "legacy_mood": "punchline"
+    },
+    "panic": {
+      "arousal": "high",
+      "use": "Panik/kaget, napas pendek, cepat dan tinggi.",
+      "stability": 0.28,
+      "style": 0.62,
+      "speed": 1.2,
+      "pause_before": 0.05,
+      "legacy_mood": "shock"
+    },
+    "angry": {
+      "arousal": "high",
+      "use": "Marah atau membentak; tekanan kuat.",
+      "stability": 0.26,
+      "style": 0.7,
+      "speed": 1.17,
+      "pause_before": 0.06,
+      "legacy_mood": "angry"
+    },
+    "excited": {
+      "arousal": "high",
+      "use": "Antusias, bersemangat, volume naik.",
+      "stability": 0.3,
+      "style": 0.58,
+      "speed": 1.2,
+      "pause_before": 0.05,
+      "legacy_mood": "intense"
+    },
+    "gossip_hush": {
+      "arousal": "mid",
+      "use": "Gosip setengah berbisik, antusias tapi ditahan.",
+      "stability": 0.45,
+      "style": 0.36,
+      "speed": 1.1,
+      "pause_before": 0.1,
+      "legacy_mood": "gossip"
+    },
+    "tender_soft": {
+      "arousal": "low",
+      "use": "Lembut, hangat, pelan.",
+      "stability": 0.58,
+      "style": 0.2,
+      "speed": 1.02,
+      "pause_before": 0.2,
+      "legacy_mood": "soft"
+    },
+    "rueful": {
+      "arousal": "low",
+      "use": "Getir, pasrah, menyesal.",
+      "stability": 0.56,
+      "style": 0.28,
+      "speed": 1.0,
+      "pause_before": 0.22,
+      "legacy_mood": "soft"
+    },
+    "authority": {
+      "arousal": "mid",
+      "use": "Tegas memerintah/menenangkan massa; berat dan mantap.",
+      "stability": 0.4,
+      "style": 0.46,
+      "speed": 1.12,
+      "pause_before": 0.08,
+      "legacy_mood": "dialogue_deep"
+    },
+    "elder_wise": {
+      "arousal": "low",
+      "use": "Orang tua yang santai dan bijak; pelan dan berat.",
+      "stability": 0.46,
+      "style": 0.34,
+      "speed": 1.02,
+      "pause_before": 0.18,
+      "legacy_mood": "elder_chill"
+    },
+    "whisper_conspire": {
+      "arousal": "low",
+      "use": "Bisik rahasia/persekongkolan.",
+      "stability": 0.5,
+      "style": 0.32,
+      "speed": 1.04,
+      "pause_before": 0.18,
+      "legacy_mood": "whisper_conspire"
+    },
+    "cheerful_casual": {
+      "arousal": "mid",
+      "use": "Obrolan sehari-hari yang ramah (dialog biasa).",
+      "stability": 0.44,
+      "style": 0.34,
+      "speed": 1.14,
+      "pause_before": 0.08,
+      "legacy_mood": "dialogue"
+    }
+  },
+  "legacy_mood_map": {
+    "_doc": "Used ONLY to measure old (pre-v2) episodes in qa_voice_acting.py --legacy-report. Never accepted in v2 lines.",
+    "hook": [
+      "hook_punchy",
+      3
+    ],
+    "narrate": [
+      "neutral_narration",
+      3
+    ],
+    "amused": [
+      "amused",
+      3
+    ],
+    "intense": [
+      "excited",
+      4
+    ],
+    "soft": [
+      "tender_soft",
+      2
+    ],
+    "wonder": [
+      "wonder_awe",
+      3
+    ],
+    "punchline": [
+      "sarcastic",
+      3
+    ],
+    "dialogue": [
+      "cheerful_casual",
+      3
+    ],
+    "dialogue_deep": [
+      "authority",
+      3
+    ],
+    "angry": [
+      "angry",
+      4
+    ],
+    "gossip": [
+      "gossip_hush",
+      4
+    ],
+    "shock": [
+      "panic",
+      4
+    ],
+    "elder_chill": [
+      "elder_wise",
+      2
+    ],
+    "whisper_conspire": [
+      "whisper_conspire",
+      2
+    ],
+    "excited": [
+      "excited",
+      4
+    ]
+  },
+  "voice_calibration": {
+    "_doc": "Per-voice speed multiplier, filled from listening tests (A/B). 1.0 when absent.",
+    "id_male_doc": {
+      "speed_mult": 1.0
+    },
+    "id_male_casual": {
+      "speed_mult": 1.0,
+      "note": "MEASURED 2026-12-05: only 1.89 words/s at speed 1.15 (id_male/id_male_doc/id_male_smooth: 2.6-2.84). Too slow to narrate a short; use it for characters, not as the narrator."
+    }
+  },
+  "cast": {
+    "_doc": "Locked casting. A recurring character ALWAYS has the same voice in every episode; a line that names another voice fails [VOICE_CAST_LOCK]. Non-recurring speakers must name a voice, distinct from every other speaker in the episode. Narrator voice comes from the channel's narrator_pool (config/channels.json) or default_voice.",
+    "narrator_default": "id_male_doc",
+    "recurring": {
+      "pak_rt": "id_bapak_tegas",
+      "bu_siti": "id_ibu_gosip",
+      "pak_udin": "id_warga_heboh",
+      "bagas": "id_pemuda_enerjik"
+    }
+  },
+  "acting_gate": {
+    "_doc": "Thresholds for scripts/qa_voice_acting.py (measured from words.json timing + voice.wav). Tempo is NOT prescribed: only extreme rates fail (wps_min/wps_max); wps_warn_* is a soft advisory band. The story decides the tempo per line (emotion/energy/pace).",
+    "wps_min": 2.3,
+    "wps_max": 3.8,
+    "max_gap_s": 0.8,
+    "emotion_rate_spread_fail": 0.1,
+    "emotion_rate_spread_warn": 0.14,
+    "min_emotions_for_spread": 3,
+    "pace_slow_ratio_warn": 0.97,
+    "pace_fast_ratio_warn": 1.02,
+    "pause_honored_ratio": 0.7,
+    "pause_tolerance_s": 0.04,
+    "max_runtime_s": 72,
+    "wps_warn_min": 2.6,
+    "wps_warn_max": 3.4
+  }
+}

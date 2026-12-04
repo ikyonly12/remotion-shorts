@@ -445,4 +445,18 @@ for (const [script, args] of [["scripts/qa_channels.mjs", []], ["scripts/qa_stor
 ${r.stdout}
 ${r.stderr}`);
 }
-console.log("[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics, clean commercial release gates, §8 real-episode world audit, §8B bespoke setting / anti-collapse & §9 real-episode set-logic audit & §10 channel styles / look bible / story variety verified.");
+
+// §11 Voice Direction v2 (config/voice_direction.json): validator + compiler negative controls, directed synthesis
+// (offline fake ElevenLabs, zero credits) and the audio acting gate.
+const pyBin = process.platform === "win32" ? "python" : "python3";
+for (const script of ["scripts/voice_direction.py", "scripts/pronounce.py", "scripts/tts_directed.py", "scripts/qa_voice_acting.py"]) {
+  const r = childProc.spawnSync(pyBin, [script, "--self-test"], { encoding: "utf8" });
+  assert.equal(r.status, 0, `${script} --self-test failed:
+${r.stdout}
+${r.stderr}`);
+}
+const shotRes = childProc.spawnSync(process.execPath, ["scripts/qa_shot_contrast.mjs", "--self-test"], { encoding: "utf8" });
+assert.equal(shotRes.status, 0, `qa_shot_contrast --self-test failed:
+${shotRes.stdout}
+${shotRes.stderr}`);
+console.log("[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics, clean commercial release gates, §8 real-episode world audit, §8B bespoke setting / anti-collapse & §9 real-episode set-logic audit §10 channel styles / look bible / story variety & §11 Voice Direction v2 (validator, compiler, directed synthesis, pronunciation layer, audio acting gate, shot-contrast gate) verified.");

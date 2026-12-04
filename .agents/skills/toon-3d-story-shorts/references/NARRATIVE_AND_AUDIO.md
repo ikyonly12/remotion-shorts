@@ -26,6 +26,7 @@ Empirical standards for high-retention 1080×1920 30fps animated story shorts ac
 ---
 
 ## 3. Expressive TTS, Voice Archetype Casting & Diegetic Voice DSP (`v3.2.0`)
+> **Voice Direction v2 supersedes the per-line `mood` / `speed` / `weight` / `voice_settings` fields below for every new episode** — see [VOICE_DIRECTION.md](VOICE_DIRECTION.md). Write `emotion` + `energy` + `pace` + `intent`; the compiler sets the engine values, the casting is locked, and `qa_voice_acting.py` checks the audio. The rules below still describe frozen pre-v2 episodes (and `voice_fx`, which v2 keeps).
 - Never apply destructive `atempo` speedup. Tune natural phrasing, pauses (`0.12–0.32s`), and avoid mid-phrase choppy commas before vocatives (e.g. write `"biar kampung nggak sepi Nduk"` instead of `"...sepi, Nduk,"` so TTS doesn't snap awkwardly).
 - **Mandatory Character Voice Archetype Matrix (`scripts/tts_engine.py --check-casting`)**:
   - NEVER cast calm audiobook voices (`Baron`/`Fikri`/`Anjani`) onto high-emotion dialogue (`angry`, `gossip`, `shock`, `intense`) and NEVER give two different dialogue characters the same voice key.

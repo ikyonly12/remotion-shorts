@@ -1,0 +1,14 @@
+{"archetype":"kampung_kolam_hujan","duration":63.0,"mood":"dawn_rain","music":{"bpm":104,"duck_db":-5.5,"genre":"playful_quirky","sections":[{"end":5.2,"energy":"hook","start":0.0},{"end":17.66,"energy":"groove","start":5.2},{"end":22.93,"energy":"tense","start":17.66},{"end":34.3,"energy":"peak","start":22.93},{"end":44.8,"energy":"tense","start":34.3},{"end":54.8,"energy":"groove","start":44.8},{"end":63.1,"energy":"payoff","start":54.8}]},"seed":11,"sfx":[
+{"clip_dur":2.6,"file":"public/sfx/animal/rooster_real.ogg","gain_db":-17.0,"kind":"rooster","note":"Ayam jago subuh di hook (L0 'Subuh.') - rekaman asli Public Domain","t":0.0},
+{"dur":17.7,"file":"public/sfx/ambience/rain_drizzle_loop.mp3","fade_in":0.4,"fade_out":1.2,"gain_db":-27.0,"kind":"ambience","loop":true,"note":"Sisa gerimis dan tetes air subuh pasca-hujan (hook + dukun)","t":0.0},
+{"gain_db":-12.0,"intent":"escalation_beat","kind":"thud","note":"Aksen 'ini santet!' (L0)","seed":12,"t":4.67},
+{"dur":0.6,"gain_db":-9.0,"kind":"whoosh","note":"Transisi rewind ke malam hujan (L4)","seed":13,"t":17.35},
+{"dur":5.9,"file":"public/sfx/ambience/rain_heavy_loop.mp3","fade_in":0.5,"fade_out":1.0,"gain_db":-15.0,"kind":"ambience","loop":true,"note":"Hujan deras malam flashback (L4 'hujan pertama')","t":17.6},
+{"gain_db":-9.0,"intent":"cartoon_accent","kind":"pop","note":"Punchline deadpan 'Kolamnya tidak.' (L4)","seed":14,"t":22.4},
+{"dur":11.4,"file":"public/sfx/ambience/warung_crowd_murmur.ogg","fade_in":0.6,"fade_out":0.8,"gain_db":-22.0,"kind":"ambience","loop":true,"note":"Murmur warga bergosip pagi hari (L5-L7)","t":22.9},
+{"dur":0.6,"gain_db":-8.0,"kind":"whoosh","note":"Masuk cutaway irisan kolam 3D (L8)","seed":15,"t":33.95},
+{"dur":2.6,"gain_db":-16.0,"kind":"bubbles","note":"Gelembung terakhir lele megap-megap (L9 'kehabisan napas')","rate":9,"seed":16,"t":42.3},
+{"dur":0.5,"gain_db":-9.0,"kind":"whoosh","note":"Keluar cutaway ke Mas Jali (L10)","seed":17,"t":44.55},
+{"gain_db":-13.0,"kind":"sparkle","note":"Reveal kipas jimat (L12 'sebuah kipas angin bekas')","seed":18,"t":56.1},
+{"gain_db":-8.0,"intent":"cartoon_accent","kind":"pop","note":"Aksen penutup 'beli kipasnya di mana?' (L13)","seed":19,"t":62.75}
+],"slug":"lele-mati-hujan-pertama","target_lufs":-14.2,"title":"Tujuh Ratus Lele Mati Subuh Itu, Satu Kampung Bilang Santet","voice_fx":[]}

@@ -708,6 +708,7 @@ def main():
     ap.add_argument("--engine", choices=["edge", "elevenlabs"], default="edge")
     ap.add_argument("--sync-character-voices", action="store_true", help="Add v3.0 Indonesian character voices into ElevenLabs library")
     ap.add_argument("--check-casting", action="store_true", help="Validate voice-character archetype fit without synthesizing")
+    ap.add_argument("--check-direction", action="store_true", help="Validate Voice Direction v2 (config/voice_direction.json) without synthesizing")
     args = ap.parse_args()
 
     if args.sync_character_voices:
@@ -718,6 +719,29 @@ def main():
 
     with open(args.input_json, "r", encoding="utf-8-sig") as f:
         cfg = json.load(f)
+
+    if cfg.get("direction_version") == 2:
+        # Voice Direction v2: one validator, one compiler, ElevenLabs only. Edge is never a silent fallback.
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import voice_direction as VD
+
+        if args.check_casting or args.check_direction:
+            sys.exit(VD.cmd_check(args.input_json))
+        if args.engine == "edge":
+            sys.exit("[VOICE_ENGINE_EDGE_FORBIDDEN] lines.json is Voice Direction v2: use --engine elevenlabs (Edge TTS cannot perform the directed emotions).")
+        if not args.out_wav or not args.out_words:
+            ap.error("--out-wav and --out-words are required to synthesize")
+        import tts_directed
+
+        _, slug = VD.resolve_input(args.input_json)
+        try:
+            tts_directed.synth_directed(cfg, args.input_json, args.out_wav, args.out_words, slug=slug)
+        except RuntimeError as exc:
+            sys.exit(str(exc))
+        return
+
+    if args.check_direction:
+        sys.exit("[VOICE_DIRECTION_VERSION] this lines.json is legacy (no direction_version: 2); see `python scripts/voice_direction.py --brief`")
 
     cast_warns = validate_voice_casting(cfg)
     if cast_warns:

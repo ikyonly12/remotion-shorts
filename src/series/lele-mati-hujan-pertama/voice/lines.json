@@ -1,0 +1,130 @@
+{
+  "direction_version": 2,
+  "lang": "id",
+  "default_voice": "id_male",
+  "pronounce": {
+    "turnover": "ternover"
+  },
+  "lines": [
+    {
+      "text": "Subuh. Tujuh ratus lele Pak Bambang terapung, perut ke atas. Satu kampung sepakat: ini santet!",
+      "speaker": "narrator",
+      "emotion": "hook_punchy",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Membuka dengan yakin, seolah semua orang sudah tahu penyebabnya."
+    },
+    {
+      "text": "Saya sudah bilang! Kemarin ada orang lewat, matanya melirik kolam. Lirikannya jahat!",
+      "speaker": "bu_narti",
+      "emotion": "gossip_hush",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Gosip yang ditahan tapi bersemangat, merasa paling benar.",
+      "voice": "id_ibu_gosip"
+    },
+    {
+      "text": "Tujuh ratus ekor, Bu! Itu tabungan sekolah anak saya!",
+      "speaker": "pak_bambang",
+      "emotion": "panic",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Panik dan hampir menangis melihat tabungannya mengambang.",
+      "voice": "id_bapak_jawa"
+    },
+    {
+      "text": "Dukun pun dipanggil. Kemenyan dibakar, mantra dibaca keras-keras. Lele tetap mengambang.",
+      "speaker": "narrator",
+      "emotion": "sarcastic",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Menyindir halus usaha yang kelihatan serius tapi tidak menyelesaikan apa pun."
+    },
+    {
+      "text": "Semalam sebelumnya, hujan pertama setelah empat bulan kemarau. Pak Bambang tidur nyenyak. [beat 0.3] Kolamnya tidak.",
+      "speaker": "narrator",
+      "emotion": "neutral_narration",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Memundurkan cerita dengan hangat, menyimpan sentilan di kalimat terakhir."
+    },
+    {
+      "text": "Pagi itu tuduhan menyebar lebih cepat dari air hujan. Tersangka utama: Mbah Karto, yang kolamnya justru selamat.",
+      "speaker": "narrator",
+      "emotion": "amused",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Geli melihat satu kampung menunjuk orang yang paling tidak bersalah."
+    },
+    {
+      "text": "Selamat sendirian? Pasti ada jimatnya!",
+      "speaker": "bu_narti",
+      "emotion": "sarcastic",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Menyindir tajam, yakin menemukan bukti.",
+      "voice": "id_ibu_gosip"
+    },
+    {
+      "text": "Silakan lihat sendiri, Nduk. Jimatnya ada di kolam saya.",
+      "speaker": "mbah_karto",
+      "emotion": "elder_wise",
+      "energy": 2,
+      "pace": "normal",
+      "intent": "Santai dan tenang, tidak terpancing tuduhan.",
+      "voice": "id_sesepuh_jawa"
+    },
+    {
+      "text": "Padahal penyebabnya fisika. Hujan dingin mendinginkan air permukaan, jadi lebih berat dan tenggelam.",
+      "speaker": "narrator",
+      "emotion": "wonder_awe",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Takjub pelan saat fakta sederhana membongkar mitos."
+    },
+    {
+      "text": "Air dasar yang miskin oksigen terdorong naik. Lele pun kehabisan napas dalam hitungan jam.",
+      "speaker": "narrator",
+      "emotion": "explain_calm",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Menjelaskan akibatnya dengan tenang dan jelas."
+    },
+    {
+      "text": "Namanya turnover, Pak. Tanpa sirkulasi, kolam bisa kehabisan oksigen. Solusinya sederhana: putar airnya.",
+      "speaker": "mas_jali",
+      "emotion": "explain_calm",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Menjelaskan seperti penyuluh yang sabar menghadapi kepanikan.",
+      "voice": "id_male_young"
+    },
+    {
+      "text": "Jadi bukan santet? Cuma hujan?",
+      "speaker": "pak_bambang",
+      "emotion": "realization",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Sadar pelan bahwa musuhnya hanya cuaca.",
+      "pause_before": 0.3,
+      "voice": "id_bapak_jawa"
+    },
+    {
+      "text": "Jimat Mbah Karto: sebuah kipas angin bekas, Rp85.000, memutar air semalaman.",
+      "speaker": "narrator",
+      "emotion": "deadpan",
+      "energy": 2,
+      "pace": "normal",
+      "intent": "Datar disengaja karena kontras dengan kehebohan tadi."
+    },
+    {
+      "text": "Mbah, beli kipasnya di mana?",
+      "speaker": "bu_narti",
+      "emotion": "cheerful_casual",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Berbalik arah total, penutup yang polos dan lucu.",
+      "voice": "id_ibu_gosip"
+    }
+  ]
+}

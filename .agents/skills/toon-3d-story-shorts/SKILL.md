@@ -124,15 +124,17 @@ Read [references/LLM_EXECUTION_PLAYBOOK.md](references/LLM_EXECUTION_PLAYBOOK.md
 1. **Script (`src/series/<slug>/SCRIPT.md`)**: 55–72s (~165–220 words), punchy hook → escalation → cutaway → twist/mechanism → callback payoff.
 2. **Voice & Mix (`-14.2 LUFS`, 48 kHz)**:
    ```bash
-   python scripts/tts_engine.py src/series/<slug>/voice/lines.json --check-casting
+   python scripts/voice_direction.py --brief   # Voice Direction v2: write emotion/energy/pace/intent per line (never speed/voice_settings)
+   python scripts/tts_engine.py src/series/<slug>/voice/lines.json --check-direction
    python scripts/tts_engine.py src/series/<slug>/voice/lines.json --engine elevenlabs \
      --out-wav src/series/<slug>/voice/voice.wav --out-words src/series/<slug>/voice/words.json
+   python scripts/qa_voice_acting.py <slug>   # audio acting gate (tempo spread, pauses, pace, runtime)
    python scripts/fetch_cc0_sfx.py --check-plan src/series/<slug>/audio/audio_plan.json --strict
    python scripts/audio_core/hybrid_mix.py --plan src/series/<slug>/audio/audio_plan.json \
      --voice src/series/<slug>/voice/voice.wav --words src/series/<slug>/voice/words.json \
      --out src/series/<slug>/audio/mix.wav
    ```
-   > Keep `ELEVENLABS_API_KEY` strictly in gitignored `.env`. Use `voice_fx` (`megaphone`/`pa_horn`/`phone`/`muffled_next_room`) on lines spoken through horns/phones/walls, and `weight: "elder_gravel"` for 65+ elders.
+   > Keep `ELEVENLABS_API_KEY` strictly in gitignored `.env`. Use `voice_fx` (`megaphone`/`pa_horn`/`phone`/`muffled_next_room`) on lines spoken through horns/phones/walls; 65+ elders use `emotion: "elder_wise"`. New episodes MUST follow [references/VOICE_DIRECTION.md](references/VOICE_DIRECTION.md) (`direction_version: 2`, locked cast, no Edge fallback, no raw engine knobs); the pre-v2 `mood`/`weight`/`speed` format only applies to frozen legacy episodes.
 3. **Pre-Production Master Blueprint + Orthogonal Breakdown + 3D World + Cinema Camera v3** (`BLUEPRINT.md`, `breakdown.ts`, `story.ts`, `world.ts`, `<Comp>.tsx`, register in `src/Root.tsx`):
    - Author `BLUEPRINT.md` first (`node scripts/qa_blueprint.mjs src/series/<slug>`) locking exact frame-by-frame sync of speakers, silent closed-mouth rules (`dash`), physical sightline actions, transitions, and `DOF_STOPS` at every scene cut before building scenes.
    - `LocationBible` (with `horizon.terrainRadiusM >= 200`, `hazardCorridors`, `worldClockTime`) × `MoodRecipe`, plus `worldContext` (`signStylesUsed`, `roadZoningApplied`), `stateTransitions`, `propTimelines`, `passiveActors`, `maxSinglePoseSec`.

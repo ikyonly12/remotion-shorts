@@ -77,7 +77,7 @@ const brief = {
   },
   look: { id: look, palette: lookSpec.palette, best_for: lookSpec.best_for, wire: `withLook(resolveShotProfile, "${look}") or <ShortComposition channel="${ch.id}" look="${look}" />` },
   world: { domain: world, builder: BUILDERS[world] },
-  audio: { narrator_voice: narrator, tts_speed: ch.voice.speed, music_mood: ch.audio.music_mood, sfx_tags: ch.audio.sfx_tags },
+  audio: { narrator_voice: narrator, voice_direction: "lines.json must be Voice Direction v2 (emotion/energy/pace/intent per line) — never write speed/voice_settings; run `python scripts/voice_direction.py --brief`", music_mood: ch.audio.music_mood, sfx_tags: ch.audio.sfx_tags },
   never_write_these_roles: allowed.bannedRoles,
   also_blocked_right_now: { formats: ch.formats.filter((f) => !allowed.formats.includes(f)), looks: ch.looks.allowed.filter((l) => !allowed.looks.includes(l)), previous_episode: allowed.previous },
 };
@@ -104,7 +104,7 @@ HOOK        ${hook}  — ${cfg.formatsCfg.hook_types[hook]}
 ENDING      ${ending}  — ${cfg.formatsCfg.ending_types[ending]}
 LOOK        ${look}  palette ${lookSpec.palette.join(" ")}
 WORLD       ${world}  → ${BUILDERS[world]}
-NARRATION   ${fmt.narration}${narrator ? `  voice ${narrator} (speed ${r(ch.voice.speed)})` : ""}
+NARRATION   ${fmt.narration}${narrator ? `  voice ${narrator} (direct per line: voice_direction.py --brief)` : ""}
 
 HARD NUMBERS (the gate measures these from voice/lines.json + story.ts)
   voice lines ${r(fmt.beats)} · shots ${r(fmt.shots)} · runtime ${r(brief.hard_numbers.runtime_s)} s · locations ${r(fmt.locations)}

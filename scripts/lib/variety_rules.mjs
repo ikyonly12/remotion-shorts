@@ -162,7 +162,7 @@ export function evaluate(cfg, history, candidate, measured) {
       if (!within(measured.durationS, fmt.runtime_s, 3)) E("STRUCTURE_RUNTIME", `${measured.durationS}s; ${fmt.id} wants ${fmt.runtime_s.join("-")}s`);
       if (!within(measured.durationS, ch.pacing.runtime_s, 3)) E("CHANNEL_RUNTIME", `${measured.durationS}s; ${ch.id} runs ${ch.pacing.runtime_s.join("-")}s`);
     }
-    if (measured.meanShotS != null && !within(measured.meanShotS, ch.pacing.mean_shot_s, 0.4)) E("CHANNEL_PACING", `mean shot ${measured.meanShotS}s; ${ch.id} cuts every ${ch.pacing.mean_shot_s.join("-")}s`);
+    if (measured.meanShotS != null && !within(measured.meanShotS, ch.pacing.mean_shot_s, 0.2)) E("CHANNEL_PACING", `mean shot ${measured.meanShotS}s; ${ch.id} cuts every ${ch.pacing.mean_shot_s.join("-")}s`);
     if (measured.wordsPerS != null && !within(measured.wordsPerS, ch.pacing.words_per_s, 0.35)) W("CHANNEL_WPS", `${measured.wordsPerS} words/s; ${ch.id} speaks ${ch.pacing.words_per_s.join("-")}`);
     if (measured.shots) {
       if (!within(measured.locations, fmt.locations)) E("STRUCTURE_LOCATIONS", `${measured.locations} distinct locations; ${fmt.id} wants ${fmt.locations.join("-")}`);

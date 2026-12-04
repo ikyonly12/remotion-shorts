@@ -13,6 +13,7 @@ import { DangdutTigaKampung, DANGDUT_TIGA_KAMPUNG_FRAMES } from "./series/dangdu
 import { GosipTigaKali, GOSIP_TIGA_KAMPUNG_FRAMES } from "./series/gosip-tiga-kampung/GosipTigaKali";
 import { JamuAirGula, JAMU_AIR_GULA_FRAMES } from "./series/jamu-air-gula/JamuAirGula";
 import { GorenganLimaRatus, GORENGAN_LIMA_RATUS_FRAMES } from "./series/gorengan-lima-ratus/GorenganLimaRatus";
+import { LeleMatiHujanPertama, LELE_MATI_HUJAN_PERTAMA_FRAMES } from "./series/lele-mati-hujan-pertama/LeleMatiHujanPertama";
 import { HihuStandarMotorTrustIssue, HIHU_STANDAR_MOTOR_FRAMES } from "./series/hihu-standar-motor-trust-issue/HihuStandarMotorTrustIssue";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 import { ScratchStage1 } from "./series/scratch-stage1/ScratchStage1";
@@ -131,6 +132,14 @@ export const RemotionRoot: React.FC = () => {
 				id="GorenganLimaRatus"
 				component={GorenganLimaRatus}
 				durationInFrames={GORENGAN_LIMA_RATUS_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="LeleMatiHujanPertama"
+				component={LeleMatiHujanPertama}
+				durationInFrames={LELE_MATI_HUJAN_PERTAMA_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}

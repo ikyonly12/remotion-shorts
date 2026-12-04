@@ -1,0 +1,366 @@
+#!/usr/bin/env python3
+"""Acting gate — checks the AUDIO, not just the script: does the delivery follow the direction?
+
+Measured from words.json timing (reliable) and voice.wav pitch (advisory only):
+  [ACTING_ENGINE]        v2 audio must come from ElevenLabs directed synthesis (voice_meta.json)
+  [ACTING_STALE_AUDIO]   voice_meta.json lines_sha != current lines.json (audio no longer matches the script)
+  [ACTING_WPS]           overall speech rate outside the band (too rushed OR too slow)
+  [ACTING_RUNTIME]       speech runs past the runtime cap -> shorten the script, never speed the voice up
+  [ACTING_GAP]           a silence longer than allowed (dead air)
+  [ACTING_PAUSE]         a declared pause_before / [beat] is missing from the timeline
+  [ACTING_FLAT_EMOTION]  the narrator's different emotions are not audibly different in tempo (the engine ignores the direction)
+  [ACTING_PACE]          slow/fast lines are not slower/faster than normal lines (fail on wrong sign, warn when weak)
+  [ACTING_F0]            advisory: high-arousal lines show no more pitch movement than low-arousal ones
+
+  python scripts/qa_voice_acting.py <slug>                 # gate a v2 episode (exit 1 on any error)
+  python scripts/qa_voice_acting.py <slug> --report        # same, never fails (diagnostic)
+  python scripts/qa_voice_acting.py --legacy-report        # measure every pre-v2 episode (old moods mapped), never fails
+  python scripts/qa_voice_acting.py --self-test
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import statistics
+import sys
+
+import numpy as np
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import voice_direction as VD  # noqa: E402
+
+ROOT = VD.ROOT
+GAP_LINE = 0.3  # a silence > this inside a legacy run starts a new line
+
+
+def _f0_track(y: np.ndarray, sr: int, fmin=70, fmax=400, frame=0.04, hop=0.01) -> np.ndarray:
+    n, h = int(sr * frame), int(sr * hop)
+    lo, hi = int(sr / fmax), int(sr / fmin)
+    out = []
+    for i in range(0, len(y) - n, h):
+        x = y[i:i + n] - y[i:i + n].mean()
+        if np.sqrt((x ** 2).mean()) < 0.01:
+            continue
+        ac = np.correlate(x, x, "full")[n - 1:]
+        if ac[0] <= 0:
+            continue
+        seg = ac[lo:hi]
+        k = int(np.argmax(seg))
+        if seg[k] / ac[0] > 0.45:
+            out.append(sr / (lo + k))
+    return np.array(out)
+
+
+def _load_wav16k(path: pathlib.Path) -> tuple[np.ndarray, int]:
+    from scipy.io import wavfile
+    from scipy.signal import resample_poly
+
+    sr, y = wavfile.read(str(path))
+    y = y.astype(np.float64)
+    if y.ndim > 1:
+        y = y.mean(axis=1)
+    y /= max(1e-9, np.abs(y).max())
+    return resample_poly(y, 16000, sr), 16000
+
+
+def _group_lines(words: list[dict], v2: bool) -> list[dict]:
+    segs: list[dict] = []
+    for w in words:
+        sp = w.get("speaker", "narrator")
+        key = w["line"] if v2 and "line" in w else None
+        cur = segs[-1] if segs else None
+        same = cur and ((key is not None and cur["line"] == key) or (key is None and cur["speaker"] == sp and cur["mood"] == w.get("mood") and w["s"] - cur["e"] < GAP_LINE))
+        if same:
+            cur["e"] = w["e"]
+            cur["words"].append(w)
+        else:
+            segs.append({"line": key if key is not None else len(segs), "speaker": sp, "mood": w.get("mood", "narrate"), "emotion": w.get("emotion"),
+                         "s": w["s"], "e": w["e"], "words": [w]})
+    for sg in segs:
+        ws = sg["words"]
+        inner = sum(max(0.0, ws[i + 1]["s"] - ws[i]["e"]) for i in range(len(ws) - 1) if ws[i + 1]["s"] - ws[i]["e"] > 0.25)
+        sg["n"] = len(ws)
+        sg["speech_s"] = max(0.05, (sg["e"] - sg["s"]) - inner)
+        # letters/s, not words/s: word length varies a lot between lines and would masquerade as "tempo".
+        sg["rate"] = sum(len(w.get("word", "")) for w in ws) / sg["speech_s"]
+    return segs
+
+
+def evaluate(voice_dir: pathlib.Path, *, legacy: bool = False, f0: bool = True, dcfg: dict | None = None) -> tuple[list[str], list[str], dict]:
+    dcfg = dcfg or VD.load_config()
+    g = dcfg["acting_gate"]
+    errors: list[str] = []
+    warns: list[str] = []
+    lines_path, words_path, wav_path = voice_dir / "lines.json", voice_dir / "words.json", voice_dir / "voice.wav"
+    words = json.loads(words_path.read_text(encoding="utf-8-sig"))
+    ep = json.loads(lines_path.read_text(encoding="utf-8-sig"))
+    v2 = VD.is_v2(ep) and not legacy
+    meta = None
+    if v2:
+        mp = voice_dir / "voice_meta.json"
+        if not mp.exists():
+            errors.append("[ACTING_ENGINE] voice_meta.json missing — run `python scripts/tts_engine.py <lines.json> --engine elevenlabs --out-wav … --out-words …` (v2 audio is never produced by Edge)")
+        else:
+            meta = json.loads(mp.read_text(encoding="utf-8"))
+            if meta.get("engine") != "elevenlabs" or meta.get("direction_version") != 2:
+                errors.append(f"[ACTING_ENGINE] voice_meta says engine={meta.get('engine')!r} direction_version={meta.get('direction_version')!r}; v2 requires elevenlabs + 2")
+            if meta.get("lines_sha") != VD.sha256_file(lines_path):
+                errors.append("[ACTING_STALE_AUDIO] lines.json changed after the audio was generated — regenerate the voice")
+            if meta.get("config_sha") != VD.sha256_file(VD.CONFIG_PATH):
+                warns.append("[ACTING_STALE_AUDIO] config/voice_direction.json changed since this audio was generated (compiled settings may differ now)")
+
+    segs = _group_lines(words, v2)
+    start, end = float(words[0]["s"]), float(words[-1]["e"])
+    wps = len(words) / max(0.1, end - start)
+    gaps = [float(words[i]["s"]) - float(words[i - 1]["e"]) for i in range(1, len(words))]
+    max_gap = max(gaps, default=0.0)
+    stats: dict = {"words": len(words), "lines": len(segs), "wps": round(wps, 2), "max_gap": round(max_gap, 2), "end_s": round(end, 1)}
+
+    if not legacy:
+        if wps > g["wps_max"]:
+            errors.append(f"[ACTING_WPS] {wps:.2f} words/s > {g['wps_max']} — rushed. Shorten the text or add pauses; the compiler already caps speed at {dcfg['limits']['speed_max']}")
+        if wps < g["wps_min"]:
+            errors.append(f"[ACTING_WPS] {wps:.2f} words/s < {g['wps_min']} — dragging; trim pauses or lengthen the lines")
+        elif wps < g["wps_warn_min"]:
+            warns.append(f"[ACTING_WPS] {wps:.2f} words/s is on the slow side (soft band {g['wps_warn_min']}-{g['wps_warn_max']}); fine only if the story needs the weight — shorts die when they drag")
+        elif wps > g["wps_warn_max"]:
+            warns.append(f"[ACTING_WPS] {wps:.2f} words/s is on the fast side (soft band {g['wps_warn_min']}-{g['wps_warn_max']}); check articulation by ear")
+        if end > g["max_runtime_s"]:
+            errors.append(f"[ACTING_RUNTIME] speech ends at {end:.1f}s > {g['max_runtime_s']}s — cut words from the script; do not speed the voice up")
+        if max_gap > g["max_gap_s"]:
+            errors.append(f"[ACTING_GAP] {max_gap:.2f}s of silence > {g['max_gap_s']}s")
+
+    # emotion tempo spread — narrator (v2: declared emotion; legacy: mapped from the old mood label)
+    def emo_of(sg):
+        if v2 and sg.get("emotion"):
+            return sg["emotion"]
+        return dcfg["legacy_mood_map"].get(sg["mood"], ["neutral_narration", 3])[0]
+    nar = [sg for sg in segs if sg["speaker"] in ("narrator", "narator")]
+    groups: dict[str, list[float]] = {}
+    for sg in nar:
+        groups.setdefault(emo_of(sg), []).append(sg["rate"])
+    if len(groups) >= g["min_emotions_for_spread"]:
+        med = {k: statistics.median(v) for k, v in groups.items()}
+        spread = (max(med.values()) - min(med.values())) / statistics.median([sg["rate"] for sg in nar])
+        stats["narrator_emotion_rate_spread"] = round(spread, 3)
+        stats["narrator_emotion_medians"] = {k: round(v, 2) for k, v in med.items()}
+        if spread < g["emotion_rate_spread_fail"]:
+            (warns if legacy else errors).append(f"[ACTING_FLAT_EMOTION] narrator emotions differ by only {spread:.0%} in tempo ({', '.join(f'{k} {v:.2f}' for k, v in med.items())} words/s); need ≥ {g['emotion_rate_spread_fail']:.0%}")
+        elif spread < g["emotion_rate_spread_warn"]:
+            warns.append(f"[ACTING_FLAT_EMOTION] narrator emotion tempo spread {spread:.0%} is weak (target ≥ {g['emotion_rate_spread_warn']:.0%})")
+    else:
+        stats["narrator_emotion_rate_spread"] = None
+
+    if v2 and meta:
+        by_line = {m["line"]: m for m in meta["lines"]}
+        # declared pauses present in the timeline
+        for sg in segs[1:]:
+            m = by_line.get(sg["line"])
+            prev = segs[segs.index(sg) - 1]
+            if not m or m["pause_before"] < 0.2:
+                continue
+            measured = float(sg["s"]) - float(prev["e"])
+            need = m["pause_before"] * g["pause_honored_ratio"] - g["pause_tolerance_s"]
+            if measured < need:
+                errors.append(f"[ACTING_PAUSE] line #{sg['line'] + 1}: pause_before {m['pause_before']}s declared, {measured:.2f}s measured")
+        for sg in segs:
+            m = by_line.get(sg["line"])
+            if not m or not m["beats"]:
+                continue
+            ws = sg["words"]
+            inner = [float(ws[i + 1]["s"]) - float(ws[i]["e"]) for i in range(len(ws) - 1)]
+            if not inner or max(inner) < min(m["beats"]) * g["pause_honored_ratio"] - g["pause_tolerance_s"]:
+                errors.append(f"[ACTING_PAUSE] line #{sg['line'] + 1}: [beat {min(m['beats'])}] declared, longest in-line silence {max(inner, default=0):.2f}s")
+        # pace direction
+        rate_by = {"slow": [], "normal": [], "fast": []}
+        for sg in segs:
+            m = by_line.get(sg["line"])
+            if m:
+                rate_by[m["pace"]].append(sg["rate"])
+        mn = statistics.median(rate_by["normal"]) if rate_by["normal"] else None
+        for pace, thr, sign in (("slow", g["pace_slow_ratio_warn"], -1), ("fast", g["pace_fast_ratio_warn"], 1)):
+            if mn and len(rate_by[pace]) >= 2 and len(rate_by["normal"]) >= 2:
+                ratio = statistics.median(rate_by[pace]) / mn
+                stats[f"pace_{pace}_ratio"] = round(ratio, 3)
+                wrong = ratio >= 1.0 if sign < 0 else ratio <= 1.0
+                weak = ratio > thr if sign < 0 else ratio < thr
+                if wrong:
+                    errors.append(f"[ACTING_PACE] '{pace}' lines are not {'slower' if sign < 0 else 'faster'} than normal (ratio {ratio:.2f})")
+                elif weak:
+                    warns.append(f"[ACTING_PACE] '{pace}' lines only {ratio:.2f}× normal tempo (expected {'≤' if sign < 0 else '≥'} {thr})")
+
+    # advisory pitch movement (crude autocorrelation tracker; never fails)
+    if f0 and wav_path.exists() and meta:
+        y, sr = _load_wav16k(wav_path)
+        ar = {"high": [], "low": []}
+        by_line = {m["line"]: m for m in meta["lines"]}
+        per_voice: dict[str, list[tuple[float, str]]] = {}
+        for sg in segs:
+            m = by_line.get(sg["line"])
+            f = _f0_track(y[int(sg["s"] * sr):int(sg["e"] * sr)], sr)
+            if m and len(f) > 15:
+                per_voice.setdefault(m["voice"], []).append((float(np.std(12 * np.log2(f / np.median(f)))), dcfg["emotions"][m["emotion"]]["arousal"]))
+        for vals in per_voice.values():
+            base = statistics.median([v for v, _ in vals])
+            for v, a in vals:
+                if a in ar and base > 0:
+                    ar[a].append(v / base)
+        if len(ar["high"]) >= 3 and len(ar["low"]) >= 3:
+            ratio = statistics.mean(ar["high"]) / statistics.mean(ar["low"])
+            stats["f0_high_vs_low"] = round(ratio, 2)
+            if ratio < 1.05:
+                warns.append(f"[ACTING_F0] high-arousal lines move pitch only {ratio:.2f}× the low-arousal ones (advisory; check by ear)")
+    return errors, warns, stats
+
+
+def _voice_dir(arg: str) -> pathlib.Path:
+    p = pathlib.Path(arg)
+    return p if (p / "lines.json").exists() else ROOT / "src" / "series" / arg / "voice"
+
+
+def cmd_gate(arg: str, report_only: bool) -> int:
+    vd = _voice_dir(arg)
+    errors, warns, stats = evaluate(vd)
+    print(f"[ACTING] {vd.parent.name}: {json.dumps(stats, ensure_ascii=False)}")
+    for w in warns:
+        print("  WARN " + w)
+    if errors:
+        print("[ACTING FAIL]" if not report_only else "[ACTING REPORT — would fail]")
+        for e in errors:
+            print("  " + e)
+        return 0 if report_only else 1
+    print("[ACTING PASS] the delivery follows the direction (tempo spread, pauses, pace, runtime, speed band)")
+    return 0
+
+
+def cmd_legacy_report() -> int:
+    dcfg = VD.load_config()
+    legacy = VD.legacy_slugs()
+    rows = []
+    for d in sorted((ROOT / "src" / "series").glob("*/voice/voice.wav")):
+        slug = d.parent.parent.name
+        if slug not in legacy:
+            continue
+        try:
+            _, warns, st = evaluate(d.parent, legacy=True, f0=False, dcfg=dcfg)
+        except Exception as exc:  # noqa: BLE001 - diagnostic tool must keep going
+            rows.append((slug, f"error: {exc}", "", ""))
+            continue
+        sp = st.get("narrator_emotion_rate_spread")
+        g = dcfg["acting_gate"]
+        verdict = "n/a" if sp is None else "FLAT (v2 would fail)" if sp < g["emotion_rate_spread_fail"] else "weak (v2 warns)" if sp < g["emotion_rate_spread_warn"] else "ok"
+        rows.append((slug, f"{st['wps']:.2f}", "n/a" if sp is None else f"{sp:.0%}", verdict))
+    print(f"{'episode (pre-v2)':36} {'words/s':>8} {'narrator emotion tempo spread':>30}  verdict (v2 needs ≥ {dcfg['acting_gate']['emotion_rate_spread_fail']:.0%})")
+    for r in rows:
+        print(f"{r[0]:36} {r[1]:>8} {r[2]:>30}  {r[3]}")
+    return 0
+
+
+# ───────────────────────────── self-test ─────────────────────────────
+def self_test() -> int:
+    import copy
+    import os
+    import tempfile
+
+    import tts_directed as TD
+
+    dcfg = VD.load_config()
+    base = VD._baseline()
+    base["elevenlabs_output_format"] = "pcm_44100"
+
+    def build(d: str, ep: dict, fetch) -> pathlib.Path:
+        vd = pathlib.Path(d) / "voice"
+        vd.mkdir()
+        (vd / "lines.json").write_text(json.dumps(ep), encoding="utf-8")
+        TD.synth_directed(ep, str(vd / "lines.json"), str(vd / "voice.wav"), str(vd / "words.json"), fetch=fetch, dcfg=dcfg)
+        return vd
+
+    def tags(errs):
+        return {e.split("]")[0] + "]" for e in errs}
+
+    import contextlib
+    import io
+
+    with contextlib.redirect_stdout(io.StringIO()):
+        with tempfile.TemporaryDirectory() as d1, tempfile.TemporaryDirectory() as d2, tempfile.TemporaryDirectory() as d3, tempfile.TemporaryDirectory() as d4, tempfile.TemporaryDirectory() as d5:
+            good = build(d1, base, TD.fake_fetch_factory())
+            e, w, st = evaluate(good, f0=True)
+            assert not e, f"directed episode must pass, got {e}"
+            assert st["narrator_emotion_rate_spread"] and st["narrator_emotion_rate_spread"] >= dcfg["acting_gate"]["emotion_rate_spread_fail"], st
+            good_spread = st["narrator_emotion_rate_spread"]
+
+            # engine ignores speed -> every emotion sounds the same -> the exact failure we measured in real episodes
+            def ignores_speed(text, vid, settings):
+                return TD.fake_fetch_factory()(text, vid, {**settings, "speed": 1.0})
+            flat = build(d2, base, ignores_speed)
+            e, _, st = evaluate(flat)
+            # the fake engine has a small content-dependent floor, so the robust control is RELATIVE: speed ignored => the spread collapses
+            assert st["narrator_emotion_rate_spread"] < 0.6 * good_spread, (e, st, good_spread)
+
+            # rushed (way too fast)
+            e, _, st = evaluate(build(d3, base, TD.fake_fetch_factory(sec_per_char=0.03)))
+            assert "[ACTING_WPS]" in tags(e), (e, st)
+
+            # too long -> shorten script, don't speed up
+            long_ep = copy.deepcopy(base)
+            long_ep["lines"] = [{**ln, "intent": f"{ln['intent']} (bagian {k + 1})"} for k in range(3) for ln in long_ep["lines"]]
+            e, _, st = evaluate(build(d4, long_ep, TD.fake_fetch_factory(sec_per_char=0.09)))
+            assert "[ACTING_RUNTIME]" in tags(e) or "[ACTING_WPS]" in tags(e), (e, st)
+
+            # stale audio: script edited after synthesis
+            (good / "lines.json").write_text(json.dumps({**base, "lines": base["lines"][:-1]}), encoding="utf-8")
+            e, _, _ = evaluate(good, f0=False)
+            assert "[ACTING_STALE_AUDIO]" in tags(e)
+            (good / "lines.json").write_text(json.dumps(base), encoding="utf-8")
+            assert not evaluate(good, f0=False)[0]
+
+            # declared pause removed from the timeline
+            words = json.loads((good / "words.json").read_text(encoding="utf-8"))
+            last = max(w["line"] for w in words)
+            prev_end = max(w["e"] for w in words if w["line"] == last - 1)
+            shift = next(w["s"] for w in words if w["line"] == last) - prev_end - 0.02
+            for w in words:
+                if w["line"] == last:
+                    w["s"] -= shift
+                    w["e"] -= shift
+            (good / "words.json").write_text(json.dumps(words), encoding="utf-8")
+            assert "[ACTING_PAUSE]" in tags(evaluate(good, f0=False)[0])
+
+            # missing / wrong engine meta
+            meta = json.loads((good / "voice_meta.json").read_text(encoding="utf-8"))
+            meta["engine"] = "edge"
+            (good / "voice_meta.json").write_text(json.dumps(meta), encoding="utf-8")
+            assert "[ACTING_ENGINE]" in tags(evaluate(good, f0=False)[0])
+            (good / "voice_meta.json").unlink()
+            assert "[ACTING_ENGINE]" in tags(evaluate(good, f0=False)[0])
+
+            # pace direction wrong: slow/fast swapped in what the engine actually received
+            swapped = copy.deepcopy(base)
+            for ln in swapped["lines"]:
+                ln["pace"] = {"slow": "fast", "fast": "slow"}.get(ln.get("pace", "normal"), ln.get("pace", "normal"))
+            swapped["lines"][1]["pace"] = "slow"
+            swapped["lines"][3]["pace"] = "slow"
+            # the fake engine speeds up what was declared slow -> measured opposite of declared
+            def inverted(text, vid, settings):
+                return TD.fake_fetch_factory()(text, vid, {**settings, "speed": round(2.0 - settings["speed"], 3)})
+            e, _, st = evaluate(build(d5, swapped, inverted))
+            assert "[ACTING_PACE]" in tags(e) or "[ACTING_FLAT_EMOTION]" in tags(e), (e, st)
+    print("[ACTING GATE SELF-TEST PASS] directed audio passes; engine-ignores-direction (spread collapses), rushed, too long, stale audio, missing pause, wrong engine meta and inverted pace each fail with their own tag.")
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    if not argv or argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    if argv[0] == "--self-test":
+        return self_test()
+    if argv[0] == "--legacy-report":
+        return cmd_legacy_report()
+    return cmd_gate(argv[0], "--report" in argv)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

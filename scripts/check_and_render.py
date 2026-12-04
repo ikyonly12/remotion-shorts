@@ -243,23 +243,54 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     if f'id="{comp}"' not in root_tsx and f"id='{comp}'" not in root_tsx:
         raise RuntimeError(f"Composition '{comp}' is not registered in src/Root.tsx")
 
-    if rebuild_audio or not os.path.exists(voice_wav) or not os.path.exists(words_json) or os.path.getsize(voice_wav) < 1024:
+    # Voice Direction v2 (config/voice_direction.json): every non-legacy episode is directed per line (emotion/energy/pace/intent),
+    # compiled deterministically, and synthesized with ElevenLabs only. The legacy path below is frozen for pre-v2 episodes.
+    import voice_direction as VD
+
+    voice_legacy = legacy or slug in LEGACY_BUILTINS or slug in VD.legacy_slugs()
+    ep_lines = json.load(open(lines_json, "r", encoding="utf-8-sig"))
+    voice_v2 = VD.is_v2(ep_lines)
+    if not voice_v2 and not voice_legacy:
+        raise RuntimeError(
+            "[VOICE_DIRECTION_VERSION] lines.json is not Voice Direction v2. New episodes must use direction_version 2 "
+            "(per-line emotion/energy/pace/intent). See .agents/skills/toon-3d-story-shorts/references/VOICE_DIRECTION.md "
+            "and run `python scripts/voice_direction.py --brief`."
+        )
+    if voice_v2:
+        vd_res = subprocess.run([sys.executable, "scripts/voice_direction.py", "check", lines_json], capture_output=True, text=True, encoding="utf-8")
+        if vd_res.returncode != 0:
+            raise RuntimeError("[VOICE_DIRECTION] " + (vd_res.stdout.strip() or vd_res.stderr.strip()))
+        meta_json = os.path.join(ep_dir, "voice", "voice_meta.json")
+        absent = [p for p in (voice_wav, words_json, meta_json) if not os.path.exists(p)]
+        if rebuild_audio or absent:
+            # Never synthesize implicitly: it spends ElevenLabs credits and must never fall back to Edge.
+            raise RuntimeError(
+                "[VOICE_NOT_GENERATED] Voice Direction v2 audio is generated explicitly (ElevenLabs credits), never during preflight:\n"
+                f"  python scripts/tts_engine.py {lines_json} --engine elevenlabs --out-wav {voice_wav} --out-words {words_json}"
+                + (f"\n  missing: {absent}" if absent else "")
+            )
+    elif rebuild_audio or not os.path.exists(voice_wav) or not os.path.exists(words_json) or os.path.getsize(voice_wav) < 1024:
         run([sys.executable, "scripts/tts_engine.py", lines_json, "--engine", "edge", "--out-wav", voice_wav, "--out-words", words_json])
 
     words = json.load(open(words_json, "r", encoding="utf-8-sig"))
     if len(words) < 10:
         raise RuntimeError(f"words.json too short ({len(words)} words)")
 
-    # Pacing & natural-rhythm gate (compare against reference 3.0+ words/sec & max dead-air gap)
     speech_span = max(0.1, float(words[-1]["e"]) - float(words[0]["s"]))
     wps = len(words) / speech_span
     max_gap = max((float(words[i]["s"]) - float(words[i - 1]["e"]) for i in range(1, len(words))), default=0.0)
     speakers = sorted({w.get("speaker", "narrator") for w in words})
     print(f"[CHECK PACING] {wps:.2f} words/s | max_gap={max_gap:.2f}s | speakers={speakers}", flush=True)
-    if wps < 2.85:
-        raise RuntimeError(f"Speech pacing too slow/robotic ({wps:.2f} words/s < 2.85). Tighten pauses or lines.json prosody.")
-    if max_gap > 0.55:
-        raise RuntimeError(f"Dead air gap detected in voiceover ({max_gap:.2f}s > 0.55s). Trim pause in lines.json.")
+    if voice_v2:
+        # Acting gate: audio must follow the direction (tempo spread per emotion, declared pauses, pace, runtime, speed band).
+        # The old "wps >= 2.85 / gap <= 0.55" gate is gone for v2: it rewarded speeding the voice up until everything sounded rushed.
+        run([sys.executable, "scripts/qa_voice_acting.py", slug])
+    else:
+        # Legacy pacing gate (frozen): reference 3.0+ words/sec & max dead-air gap
+        if wps < 2.85:
+            raise RuntimeError(f"Speech pacing too slow/robotic ({wps:.2f} words/s < 2.85). Tighten pauses or lines.json prosody.")
+        if max_gap > 0.55:
+            raise RuntimeError(f"Dead air gap detected in voiceover ({max_gap:.2f}s > 0.55s). Trim pause in lines.json.")
 
     # Shot pacing gate (no long static > 5.0s shots without cuts/reframes)
     story_txt = open(os.path.join(ep_dir, "story.ts"), "r", encoding="utf-8").read()
@@ -352,10 +383,12 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     else:
         print("[STORY VARIETY SKIP] --legacy exempt", flush=True)
     run(["node", "scripts/qa_lipsync.mjs", ep_dir] + (["--grandfathered"] if legacy else []))
+    # Shot-contrast gate: every same-scene cut must change shot size or camera angle clearly (a cut that is not felt reads as a broken video).
+    run(["node", "scripts/qa_shot_contrast.mjs", ep_dir.replace("\\", "/").rstrip("/") + "/story.ts"] + (["--grandfathered"] if legacy else []))
     check_v3_anti_laziness_gates(slug, ep_dir, lines_json, legacy=legacy)
     run(["npx", "tsc", "--noEmit"])
     run(["npx", "eslint", "src/core", ep_dir, "src/Root.tsx"])
-    print("[PREFLIGHT PASS] TypeScript, ESLint, Blueprint, Lipsync, Prop Contract, StoryBreakdown, World Audit, Set Logic, World Collapse Guard, Archetype Structure, Scale, Transitions, Anti-Laziness v3.3, Subtitle CSS, Camera Diversity, Story Variety, TTS, & -14 LUFS verified!", flush=True)
+    print("[PREFLIGHT PASS] TypeScript, ESLint, Blueprint, Lipsync, Prop Contract, StoryBreakdown, World Audit, Set Logic, World Collapse Guard, Archetype Structure, Scale, Transitions, Anti-Laziness v3.3, Subtitle CSS, Camera Diversity, Shot Contrast, Story Variety, TTS, & -14 LUFS verified!", flush=True)
     return dur, int(round(dur * 30))
 
 
