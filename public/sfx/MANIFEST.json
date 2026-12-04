@@ -89,6 +89,30 @@
       "creator": "chocoholic",
       "source_url": "https://commons.wikimedia.org/wiki/File:Pouring_iced_tea.ogg",
       "added_at": "2026-12-04"
+    },
+    "motorbike_real": {
+      "file": "public/sfx/vehicle/motorbike_real.ogg",
+      "category": "vehicle",
+      "license": "Public-Domain",
+      "creator": "ezwa",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Motorbike_1.ogg",
+      "added_at": "2026-12-04"
+    },
+    "motorbike_rev": {
+      "file": "public/sfx/vehicle/motorbike_rev.ogg",
+      "category": "vehicle",
+      "license": "Public-Domain",
+      "creator": "ezwa",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Motorbike_2.ogg",
+      "added_at": "2026-12-04"
+    },
+    "street_roadside_loop": {
+      "file": "public/sfx/ambience/street_roadside_loop.ogg",
+      "category": "ambience",
+      "license": "Public-Domain",
+      "creator": "cori",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Sunday_in_the_city_street_noise1.ogg",
+      "added_at": "2026-12-04"
     }
   }
 }

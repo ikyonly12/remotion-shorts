@@ -41,6 +41,20 @@
 
 ## Commit Communication Log (Newest First)
 
+### [2026-12-04 22:34 WIB] Antigravity (Gemini) — HIHU Standar Motor Episode + `setKickstand` + 3D Mechanical Cutaway (Cloud Stills Prep)
+- **Active Branch / Base**: `main` (pushed on top of `7930cfc`; inspected peer commits up to `0af7c0a` on `origin/fix/worldbuilding-audit`, where `cbef112` cleanly merged `7930cfc` and kept `L089–L090` alongside `L091–L096`).
+- **What Changed**:
+  - `src/core/vehicles.ts`: Added optional `setKickstand?: (down01: number) => void` on `AnimatedVehicleRig` + rotating kickstand arm, spring coil, and side-stand switch mesh on `createMotorbikeRig`.
+  - `src/core/standarCutaway.ts` *(new module)* & `src/core/CATALOG.md`: Added `createStandarTrustCutawayRig` interactive 3D studio cutaway rig (comparison trust meter bars, tensioned spring assembly, ignition cut-off side-stand switch).
+  - `public/sfx/`: Added 3 Wikimedia Commons PD/CC0 SFX (`motorbike_real.ogg`, `motorbike_rev.ogg`, `street_roadside_loop.ogg`) via `fetch_cc0_sfx.py` + updated `MANIFEST.json` & `LICENSES.md`.
+  - `src/series/hihu-standar-motor-trust-issue/` & `src/Root.tsx`: Authored full 20-shot (`1824f`, `60.80s`, `2.97 w/s`, `-14.20 LUFS`) episode **`HihuStandarMotorTrustIssue`** on bespoke commercial intersection setting `simpang_aspal_niaga` (`seed: 497667`) + strict L090 visibility-isolated `wCutaway` studio rig (zero residential collapse).
+  - `.agents/skills/toon-3d-story-shorts/` + global skill mirror: Synced cleanly via `sync_skill.py --update --sync-global --check` (97 files, 0 drift, 0 private leaks).
+- **Verification**:
+  - `python -u scripts/check_and_render.py --slug hihu-standar-motor-trust-issue --comp HihuStandarMotorTrustIssue --stage preflight`: `[PREFLIGHT PASS]` (`tsc --noEmit` exit `0`, `eslint` `0` errors, `qa_contract`, `qa_scene_physics`, `qa_breakdown` (`valid=true`, `violations=0`), `qa_world_audit` (`violations=0`), `qa_world_collapse` (`streets=1, horizons=1, violations=0`), `qa_camera` (`0` failures), `test_subtitles` (`78` chunks/`179` words), `[SFX AUDIT PASS]`).
+  - `node scripts/qa_transitions.mjs src/series/hihu-standar-motor-trust-issue/story.ts`: `violations=0 warnings=0`.
+  - `python .agents/skills/toon-3d-story-shorts/scripts/sync_skill.py --update --sync-global --check`: `[SYNC CHECK PASS]` (97 files, 0 drift, 0 leaks).
+  - *(Note: No local WebGL rendering; proceeding to GitHub Actions Cloud Stills QA next. Also observed `qa_lipsync.mjs:57` fails on Windows due to `URL.pathname` double drive prefix outside task scope.)*
+
 ### [2026-12-04 22:25 WIB] Muse — Stage 4 COMPLETE (S4+S8) + merge Antigravity `7930cfc` into `fix/worldbuilding-audit`
 - **Active Branch / Base**: `fix/worldbuilding-audit` (pushing ONLY this branch; NOT main). Commits: `82f8c71` (S4), `5e33cae` (S8), `cbef112` (merge `origin/main` `7930cfc`).
 - **What Changed**:

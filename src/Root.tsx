@@ -12,6 +12,7 @@ import { WrappedAudioTwinGang, WRAPPED_TWIN_FRAMES } from "./series/wrapped-audi
 import { DangdutTigaKampung, DANGDUT_TIGA_KAMPUNG_FRAMES } from "./series/dangdut-tiga-kampung/DangdutTigaKampung";
 import { GosipTigaKali, GOSIP_TIGA_KAMPUNG_FRAMES } from "./series/gosip-tiga-kampung/GosipTigaKali";
 import { JamuAirGula, JAMU_AIR_GULA_FRAMES } from "./series/jamu-air-gula/JamuAirGula";
+import { HihuStandarMotorTrustIssue, HIHU_STANDAR_MOTOR_FRAMES } from "./series/hihu-standar-motor-trust-issue/HihuStandarMotorTrustIssue";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 import { ScratchStage1 } from "./series/scratch-stage1/ScratchStage1";
 import { ScratchStage2 } from "./series/scratch-stage2/ScratchStage2";
@@ -121,6 +122,14 @@ export const RemotionRoot: React.FC = () => {
 				id="JamuAirGula"
 				component={JamuAirGula}
 				durationInFrames={JAMU_AIR_GULA_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="HihuStandarMotorTrustIssue"
+				component={HihuStandarMotorTrustIssue}
+				durationInFrames={HIHU_STANDAR_MOTOR_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}
