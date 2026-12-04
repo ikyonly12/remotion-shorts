@@ -144,4 +144,96 @@ for (const tag of ["[SPEAKER_FRAMING]", "[VISUAL_CUE_SYNC]", "[LOCOMOTION]", "[D
   );
 }
 
+// Negative test 5 (S3d): verify [SURFACE_OVERLAP] catches a blanket ground
+// zone swallowing a registered water zone (the gosip/jamu street_floor bug)
+const blanketRes = bp.validateStoryBreakdown({
+  title: "Blanket Ground Over Water",
+  locations: [
+    {
+      ...calMod.CALIBRATION_BREAKDOWN.locations[0],
+      surfaces: [
+        { id: "blanket_floor", kind: "ground", xMin: -10, xMax: 10, zMin: -20, zMax: 0, topY: 0 },
+        { id: "gutter_water", kind: "water", xMin: -2.5, xMax: -2.0, zMin: -20, zMax: 0, topY: 0.02 },
+      ],
+    },
+  ],
+  beats: [calMod.CALIBRATION_BEATS[0]],
+});
+assert.equal(blanketRes.valid, false);
+assert.ok(blanketRes.violations.some((v) => v.includes("[SURFACE_OVERLAP]")), "Expected [SURFACE_OVERLAP] failure");
+
+// Negative test 6 (S6d): verify [RADIUS_FAKE] catches a declared radius far
+// below the object's real footprint (the twin table: 0.14 m declared, ~1.0 m real)
+const fakeRadiusRes = bp.validateStoryBreakdown({
+  title: "Fake Radius Twin Table",
+  locations: [
+    {
+      ...calMod.CALIBRATION_BREAKDOWN.locations[0],
+      heroProps: [
+        ...calMod.CALIBRATION_BREAKDOWN.locations[0].heroProps,
+        { id: "twin_table", role: "hero", kind: "table", x: 3.5, y: 0, z: -16, radius: 0.14, height: 0.72, explicitColor: "#7a5838", actualFootprint: { width: 1.0, depth: 1.0 } },
+      ],
+    },
+  ],
+  beats: [calMod.CALIBRATION_BEATS[0]],
+});
+assert.equal(fakeRadiusRes.valid, false);
+assert.ok(fakeRadiusRes.violations.some((v) => v.includes("[RADIUS_FAKE]")), "Expected [RADIUS_FAKE] failure");
+// Same table with the honest radius must pass — the gate rejects fakes, not tables
+const honestRadiusRes = bp.validateStoryBreakdown({
+  title: "Honest Radius Table",
+  locations: [
+    {
+      ...calMod.CALIBRATION_BREAKDOWN.locations[0],
+      heroProps: [
+        ...calMod.CALIBRATION_BREAKDOWN.locations[0].heroProps,
+        { id: "twin_table", role: "hero", kind: "table", x: 3.5, y: 0, z: -16, radius: 0.5, height: 0.72, explicitColor: "#7a5838", actualFootprint: { width: 1.0, depth: 1.0 } },
+      ],
+    },
+  ],
+  beats: [calMod.CALIBRATION_BEATS[0]],
+});
+assert.equal(honestRadiusRes.valid, true, `Honest radius must pass, got:\n${honestRadiusRes.violations.join("\n")}`);
+
+// Negative test 7 (S6b): support relations — a glass on a table.
+// (a) Without support the glass fails [CLEARANCE] against the table.
+// (b) With `support: { relation: "on-top-of", targetId }` it passes.
+// (c) With support but sitting below the table top it fails [SUPPORT_ON_TOP].
+const tableLoc = {
+  id: "loc_table_test",
+  name: "Support Relation Test",
+  horizon: { biome: "forest_valley", terrainRadiusM: 200, center: [0, 0, 0] },
+  surfaces: [{ id: "test_floor", kind: "ground", xMin: -5, xMax: 5, zMin: -5, zMax: 5, topY: 0 }],
+  heroProps: [
+    { id: "test_table", role: "hero", kind: "table", x: 0, y: 0, z: 0, radius: 0.5, height: 0.72, explicitColor: "#7a5838" },
+  ],
+  ambientProps: [],
+  baseMaterialPalette: [{ id: "test_wood", albedoHex: "#7a5838", roughness: 0.85 }],
+  hazardWatchlist: ["support test"],
+};
+const tableBeat = { ...calMod.CALIBRATION_BEATS[0], id: 1, label: "Support test", locationId: "loc_table_test", requiredInFrameProps: [] };
+const glassNoSupport = { id: "test_glass", role: "hero", kind: "glass", x: 0.16, y: 0.72, z: 0, radius: 0.08, height: 0.14, explicitColor: "#cfe3f2" };
+const glassOnTable = { ...glassNoSupport, support: { relation: "on-top-of", targetId: "test_table" } };
+const glassSunk = { ...glassOnTable, y: 0 };
+const noSupportRes = bp.validateStoryBreakdown({
+  title: "Glass Without Support",
+  locations: [{ ...tableLoc, heroProps: [...tableLoc.heroProps, glassNoSupport] }],
+  beats: [tableBeat],
+});
+assert.equal(noSupportRes.valid, false);
+assert.ok(noSupportRes.violations.some((v) => v.includes("[CLEARANCE]")), "Expected [CLEARANCE] failure for unsupported glass on table");
+const onTableRes = bp.validateStoryBreakdown({
+  title: "Glass On Table",
+  locations: [{ ...tableLoc, heroProps: [...tableLoc.heroProps, glassOnTable] }],
+  beats: [tableBeat],
+});
+assert.equal(onTableRes.valid, true, `Supported glass on table must pass, got:\n${onTableRes.violations.join("\n")}`);
+const sunkRes = bp.validateStoryBreakdown({
+  title: "Glass Sunk In Table",
+  locations: [{ ...tableLoc, heroProps: [...tableLoc.heroProps, glassSunk] }],
+  beats: [tableBeat],
+});
+assert.equal(sunkRes.valid, false);
+assert.ok(sunkRes.violations.some((v) => v.includes("[SUPPORT_ON_TOP]")), "Expected [SUPPORT_ON_TOP] failure for glass below table top");
+
 console.log("[BREAKDOWN QA PASS] LocationBible x MoodRecipe, horizon grounding, real-world logic, script-visual, & v2.1 speaker/sync/locomotion/door/asset gates verified.");

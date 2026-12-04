@@ -107,6 +107,10 @@ export function createScratchWorld(): StoryWorld {
 
   // Street B — gutter OPTED IN, hero lot on the RIGHT: the gutter must land
   // on the LEFT. The group is offset -70 in z; placements use world coords.
+  // NOTE: the group offset MUST be literal numbers — qa_world_audit.mjs
+  // replays the street from the source text and cannot resolve a spread
+  // const (an unparseable offset makes the whole street unreplayable and
+  // the audit FAILS loudly instead of silently skipping it).
   const streetB = createVillageStreet({
     key: "sc_b",
     archetype: "kampung_jawa_tradisional",
@@ -117,7 +121,7 @@ export function createScratchWorld(): StoryWorld {
     reserveHeroLot: { side: "right", z: -4.0, width: 6.0 },
     sideDetail: "both",
   });
-  streetB.group.position.set(...STREET_B_OFFSET);
+  streetB.group.position.set(0, 0, -70);
   root.add(streetB.group);
   const regB = registryFromZones(shiftZones(streetB.surfaces, STREET_B_OFFSET[0], STREET_B_OFFSET[2]));
   const lotB = streetB.zoning.heroLots[0];
