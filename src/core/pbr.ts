@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { PBRMapTriplet } from "./assets";
 import { SurfaceRegistry } from "./surfaceRegistry";
+import { isInKeepOut, type KeepOutZone } from "./keepOut";
 
 export type WorldDirtOpts = {
   bottomY?: number;
@@ -276,9 +277,16 @@ export function createInstancedGLBCluster(
      */
     surfaceRegistry?: SurfaceRegistry;
     surfaceCheck?: "drop" | "reject" | "off";
+    /**
+     * Keep-out zones to drop instances from (Stage 4, S4a, L088).
+     * Checked together with the surface registry in `"drop"` mode (and
+     * before the surface check in `"reject"` mode, throwing `[KEEPOUT]`).
+     * Omit = no keep-out check (legacy callers).
+     */
+    keepOutZones?: KeepOutZone[];
   } = {},
 ): THREE.Group {
-  const { desaturate = 0.25, roughness = 0.85, castShadow = true, receiveShadow = true, surfaceRegistry, surfaceCheck } = opts;
+  const { desaturate = 0.25, roughness = 0.85, castShadow = true, receiveShadow = true, surfaceRegistry, surfaceCheck, keepOutZones } = opts;
   const group = new THREE.Group();
   if (!items.length) return group;
 
@@ -286,12 +294,19 @@ export function createInstancedGLBCluster(
   // is the exact defect class the audit found (anthurium growing out of
   // the water strip) — it must never be instanced.
   let keptItems = items;
-  const checkMode = surfaceCheck ?? (surfaceRegistry ? "drop" : "off");
-  if (surfaceRegistry && checkMode !== "off") {
+  const checkMode = surfaceCheck ?? (surfaceRegistry || keepOutZones ? "drop" : "off");
+  if ((surfaceRegistry || keepOutZones) && checkMode !== "off") {
     const dropped: Array<{ pos: [number, number, number]; reason: string }> = [];
     keptItems = items.filter((it) => {
       try {
-        surfaceRegistry.checkPlacement({ id: "instanced_scatter", x: it.pos[0], z: it.pos[2] });
+        // Stage 4 (S4a): keep-out runs before the surface check — a
+        // scatter inside the hero lot / road / staging / door / gutter
+        // is forbidden whatever surface it stands on.
+        const ko = keepOutZones ? isInKeepOut(keepOutZones, it.pos[0], it.pos[2]) : null;
+        if (ko) {
+          throw new Error(`[KEEPOUT] inside keep-out zone '${ko.id}' (${ko.reason})`);
+        }
+        if (surfaceRegistry) surfaceRegistry.checkPlacement({ id: "instanced_scatter", x: it.pos[0], z: it.pos[2] });
         return true;
       } catch (err) {
         if (checkMode === "reject") throw err;

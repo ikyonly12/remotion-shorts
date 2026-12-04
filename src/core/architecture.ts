@@ -18,6 +18,11 @@ import { addUtilityCableBundle } from "./dressing";
 import { SurfaceZone } from "./propContract";
 import { SurfaceRegistry, createSurfaceRegistry } from "./surfaceRegistry";
 import { createWaterFeature } from "./water";
+import { KeepOutZone, computeStreetKeepOutZones, doorKeepOutZone } from "./keepOut";
+import { filterPlantSpecs } from "./plantSpecies";
+
+/** Re-exported so headless gates (`qa_world_audit.mjs` → `replayStreets`) can compute keep-out zones from a replayed surface plan without importing a second module. */
+export { computeStreetKeepOutZones } from "./keepOut";
 
 export type VillageArchetype =
   | "gang_padat_kota"
@@ -1277,6 +1282,27 @@ export function createVillageStreet(opts: VillageStreetOpts): {
   zoning: StreetZoning;
   /** Every surface this street built, as data (S3a): road, gutter water, ground, hero-lot terraces. Pass it to `placeCC0Model` / `createInstancedGLBCluster` as the registry so nothing can be placed on water or void. */
   surfaces: SurfaceZone[];
+  /**
+   * Every keep-out zone for this street (Stage 4, S4a): plan-derived
+   * (road / gutter / hero lot / staging) PLUS one door zone per house
+   * front, appended while the house loop builds. Pass it to scatterers
+   * (`filterPlantSpecs`, foliage builders, `createInstancedGLBCluster`)
+   * so auto-scatter never lands in the carriageway, the gutter lip,
+   * the hero lot, the staging corridor, or a door swing.
+   */
+  keepOut: KeepOutZone[];
+  /**
+   * Audit trail of the street's OWN auto-scatter (Stage 4, S4a):
+   * every porch / garden-gap plant placed, and every candidate dropped
+   * by the keep-out / species filter (with reason). The gate cannot
+   * replay builder scatter from `world.ts` text, so this report is the
+   * evidence that the builder's scatter complied — read it in stills QA
+   * (`group.userData.scatterReport` carries the same object).
+   */
+  scatterReport: {
+    placed: Array<{ species: string; x: number; z: number; source: "porch" | "garden_gap" }>;
+    dropped: Array<{ species: string; x: number; z: number; source: "porch" | "garden_gap"; reason: string }>;
+  };
 } {
   const pal = ARCHETYPE_PALETTES[opts.archetype];
   const {
@@ -1322,6 +1348,15 @@ export function createVillageStreet(opts: VillageStreetOpts): {
     registry.register(z);
   }
   const { gutterX, gutterSide } = plan;
+  // Stage 4 (S4a): keep-out zones for this street — plan-derived (road /
+  // gutter / hero lot / staging) now; one door zone per house front is
+  // appended by the house loop below (the pure plan does not know house
+  // positions). The porch / garden-gap scatter filters against this list.
+  const keepOutZones: KeepOutZone[] = computeStreetKeepOutZones(plan);
+  const scatterReport: {
+    placed: Array<{ species: string; x: number; z: number; source: "porch" | "garden_gap" }>;
+    dropped: Array<{ species: string; x: number; z: number; source: "porch" | "garden_gap"; reason: string }>;
+  } = { placed: [], dropped: [] };
   // Gutter side sign (far from the hero lot) — per-leg gutter X is
   // derived from the leg half-width, same rule as the surface plan.
   const gutterSideSign = gutterSide === "left" ? -1 : 1;
@@ -1565,19 +1600,37 @@ export function createVillageStreet(opts: VillageStreetOpts): {
           lowTerrace.castShadow = lowTerrace.receiveShadow = true;
           group.add(lowTerrace);
           const foliagePool = [assets.glbs.anthurium_botany_01, assets.glbs.fern_02].filter(Boolean);
+          // Stage 4 (S4a/S4b): garden-gap plants are FILTERED, not
+          // blindly placed — the old code planted 3 per gap from the
+          // seed with no keep-out / species check. A candidate inside a
+          // keep-out zone or on a wrong surface is SKIPPED (dropped +
+          // logged in `scatterReport`), never planted. (Both species
+          // share identical rules — land, soil bare, pot on built
+          // surfaces — so the filter result is the same either way.)
           for (let fi = 0; fi < 3; fi++) {
             const glb = foliagePool[fi % foliagePool.length];
-            if (glb) {
-              const [fx, fz] = legPoint(leg, sMid + (fi - 1) * 1.15, side * (wfd + 0.65 + (fi % 2) * 0.7));
-              group.add(
-                placeCC0Model(glb, {
-                  pos: [fx, 0, fz],
-                  targetHeight: 0.85 + srnd(bSeed, 21 + fi) * 0.55,
-                  rotY: srnd(bSeed, 25 + fi) * 6.28,
-                  surfaceRegistry: registry,
-                }),
-              );
+            if (!glb) continue;
+            const species = fi % 2 === 0 ? "anthurium" : "fern";
+            const [fx, fz] = legPoint(leg, sMid + (fi - 1) * 1.15, side * (wfd + 0.65 + (fi % 2) * 0.7));
+            const { kept, dropped } = filterPlantSpecs([{ pos: [fx, 0, fz] }], {
+              surfaceRegistry: registry,
+              keepOutZones,
+              species,
+            });
+            if (!kept.length) {
+              scatterReport.dropped.push({ species, x: fx, z: fz, source: "garden_gap", reason: dropped[0]?.reason ?? "filtered" });
+              continue;
             }
+            group.add(
+              placeCC0Model(glb, {
+                pos: [fx, 0, fz],
+                targetHeight: 0.85 + srnd(bSeed, 21 + fi) * 0.55,
+                rotY: srnd(bSeed, 25 + fi) * 6.28,
+                surfaceRegistry: registry,
+                species,
+              }),
+            );
+            scatterReport.placed.push({ species, x: fx, z: fz, source: "garden_gap" });
           }
           curS += gapW + 0.6;
           continue;
@@ -1619,12 +1672,61 @@ export function createVillageStreet(opts: VillageStreetOpts): {
           gal.position.set(gx0, 0, gz0);
           group.add(gal);
         }
+        // Stage 4 (S4a): door swing zone for THIS house front — appended
+        // to the street's keep-out list while the loop builds (the pure
+        // plan cannot know house positions). The porch plant below is
+        // filtered against it: a plant must never block the walkway to a
+        // door. `outward` points from the wall face toward the road;
+        // `along` runs along the leg.
+        const [doorCx, doorCz] = legPoint(leg, sCenter, side * wfd);
+        keepOutZones.push(
+          doorKeepOutZone(
+            `keepout_door_${key}_b${idx}`,
+            [doorCx, doorCz],
+            leg.axis === "z" ? [-side, 0] : [0, -side],
+            leg.axis === "z" ? [0, 1] : [1, 0],
+          ),
+        );
         const [px1, pz1] = legPoint(leg, sCenter + bw * 0.26, porchLat);
         const [px2, pz2] = legPoint(leg, sCenter + bw * 0.24, porchLat);
-        if (assets.glbs.anthurium_botany_01 && idx % 2 === 0) {
-          group.add(placeCC0Model(assets.glbs.anthurium_botany_01, { pos: [px1, 0, pz1], targetHeight: 0.68, rotY: srnd(bSeed, 12) * 6, surfaceRegistry: registry }));
-        } else if (assets.glbs.fern_02) {
-          group.add(placeCC0Model(assets.glbs.fern_02, { pos: [px2, 0, pz2], targetHeight: 0.52, rotY: srnd(bSeed, 13) * 6, surfaceRegistry: registry }));
+        // Stage 4 (S4a/S4b): the porch plant is FILTERED (keep-out +
+        // species) instead of blindly placed — the old code planted one
+        // per house from the seed with no exclusion check. A dropped
+        // candidate is skipped and logged in `scatterReport`, never
+        // planted; a kept one is placed with its species so
+        // `placeCC0Model` re-checks it. The pick keeps the old fallback
+        // (even house without anthurium gets a fern; odd house gets a
+        // fern or nothing).
+        const porchPick =
+          idx % 2 === 0
+            ? assets.glbs.anthurium_botany_01
+              ? { glb: assets.glbs.anthurium_botany_01, species: "anthurium", x: px1, z: pz1, h: 0.68, seedK: 12 }
+              : assets.glbs.fern_02
+                ? { glb: assets.glbs.fern_02, species: "fern", x: px2, z: pz2, h: 0.52, seedK: 13 }
+                : null
+            : assets.glbs.fern_02
+              ? { glb: assets.glbs.fern_02, species: "fern", x: px2, z: pz2, h: 0.52, seedK: 13 }
+              : null;
+        if (porchPick) {
+          const { kept, dropped } = filterPlantSpecs([{ pos: [porchPick.x, 0, porchPick.z] }], {
+            surfaceRegistry: registry,
+            keepOutZones,
+            species: porchPick.species,
+          });
+          if (!kept.length) {
+            scatterReport.dropped.push({ species: porchPick.species, x: porchPick.x, z: porchPick.z, source: "porch", reason: dropped[0]?.reason ?? "filtered" });
+          } else {
+            group.add(
+              placeCC0Model(porchPick.glb, {
+                pos: [porchPick.x, 0, porchPick.z],
+                targetHeight: porchPick.h,
+                rotY: srnd(bSeed, porchPick.seedK) * 6,
+                surfaceRegistry: registry,
+                species: porchPick.species,
+              }),
+            );
+            scatterReport.placed.push({ species: porchPick.species, x: porchPick.x, z: porchPick.z, source: "porch" });
+          }
         }
         const [ax, az] = legPoint(leg, sCenter - 0.6, side * (wfd - 0.16));
         if (assets.glbs.exterior_aircon_unit && (kind === "house_2f_kontrakan" || kind === "house_2f_balkon")) {
@@ -1762,5 +1864,9 @@ export function createVillageStreet(opts: VillageStreetOpts): {
   };
   group.userData.zoning = zoning;
   group.userData.surfaces = registry.zones;
-  return { group, setNightLamps, zoning, surfaces: registry.zones };
+  // Stage 4 (S4a): the keep-out list (plan zones + per-house door zones)
+  // and the scatter audit trail ride on the group for stills QA / debug.
+  group.userData.keepOut = keepOutZones;
+  group.userData.scatterReport = scatterReport;
+  return { group, setNightLamps, zoning, surfaces: registry.zones, keepOut: keepOutZones, scatterReport };
 }

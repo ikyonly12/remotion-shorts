@@ -4,6 +4,48 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { InstanceSpec } from "./pbr";
 import { ctex } from "./paint";
+import { filterPlantSpecs, type PlantSpec } from "./plantSpecies";
+import type { SurfaceRegistry } from "./surfaceRegistry";
+import type { KeepOutZone } from "./keepOut";
+
+/**
+ * Scatter filter options, shared by every foliage builder below
+ * (Stage 4, S4d — L088/L089). When a `surfaceRegistry` and/or
+ * `keepOutZones` are passed, specs that fail the species / surface /
+ * keep-out rules are DROPPED (and logged as `[PLANT_DROP]`) instead of
+ * instanced — a plant in the gutter is the exact defect class the audit
+ * found. With neither passed, the builder keeps its legacy behaviour
+ * (shipped episodes call without them and render unchanged).
+ */
+export interface FoliageScatterOpts {
+  surfaceRegistry?: SurfaceRegistry;
+  keepOutZones?: KeepOutZone[];
+  /** Species of this batch — defaults per builder (tree / shrub / banana / grass_tuft). */
+  species?: string;
+  /** True when this batch genuinely belongs in/on water (water species only). */
+  onWater?: boolean;
+  /** True when every spec in this batch stands in a pot / planter. */
+  potted?: boolean;
+}
+
+function filterSpecs(specs: InstanceSpec[], opts: FoliageScatterOpts, defaultSpecies: string): InstanceSpec[] {
+  const { surfaceRegistry, keepOutZones, species, onWater, potted } = opts;
+  if (!surfaceRegistry && !keepOutZones) return specs;
+  const { kept, dropped } = filterPlantSpecs(specs as PlantSpec[], {
+    surfaceRegistry,
+    keepOutZones,
+    species: species ?? defaultSpecies,
+    onWater,
+    potted,
+  });
+  if (dropped.length) {
+    console.warn(
+      `[PLANT_DROP] Dropped ${dropped.length}/${specs.length} foliage instances (species '${species ?? defaultSpecies}') over keep-out / wrong surface:\n` +
+        dropped.map((d) => `  - (${d.pos[0].toFixed(2)}, ${d.pos[2].toFixed(2)}): ${d.reason}`).join("\n"),
+    );
+  }
+  return kept as InstanceSpec[];
+}
 
 function mulberry32(seed: number) {
   let a = seed >>> 0;
@@ -155,9 +197,11 @@ function buildCrownCardsGeometry(cardCount: number, radiusX: number, radiusY: nu
 /** Instanced semi-realistic branching tropical/kampung trees with alpha-cutout leaf cluster crowns (zero cubes). */
 export function createOrganicTreeCluster(
   specs: InstanceSpec[],
-  opts: { radiusX?: number; radiusY?: number; baseY?: number; cards?: number } = {},
+  opts: { radiusX?: number; radiusY?: number; baseY?: number; cards?: number } & FoliageScatterOpts = {},
 ): THREE.Group {
   const group = new THREE.Group();
+  const filtered = filterSpecs(specs, opts, "tree");
+  specs = filtered;
   if (!specs.length) return group;
   const { radiusX = 1.15, radiusY = 0.95, baseY = 2.75, cards = 28 } = opts;
 
@@ -208,8 +252,10 @@ export function createOrganicTreeCluster(
 }
 
 /** Instanced semi-realistic roadside bushes & leafy garden shrubs (crossed foliage cards, zero blocky spheres). */
-export function createOrganicBushCluster(specs: InstanceSpec[], opts: { cards?: number } = {}): THREE.Group {
+export function createOrganicBushCluster(specs: InstanceSpec[], opts: { cards?: number } & FoliageScatterOpts = {}): THREE.Group {
   const group = new THREE.Group();
+  const filtered = filterSpecs(specs, opts, "shrub");
+  specs = filtered;
   if (!specs.length) return group;
 
   const bushGeo = buildCrownCardsGeometry(opts.cards ?? 16, 0.52, 0.42, 0.36, 8821);
@@ -300,7 +346,9 @@ function buildCurvedGrassTuftGeometry(blades = 11, height = 0.28, seed = 3107): 
 }
 
 /** Instanced curved tapered weed/grass tufts along drainage edges, house plinths, and cracks. */
-export function createCurvedGrassTuftMesh(specs: InstanceSpec[], opts: { height?: number } = {}): THREE.InstancedMesh {
+export function createCurvedGrassTuftMesh(specs: InstanceSpec[], opts: { height?: number } & FoliageScatterOpts = {}): THREE.InstancedMesh {
+  const filtered = filterSpecs(specs, opts, "grass_tuft");
+  specs = filtered;
   const geo = buildCurvedGrassTuftGeometry(11, opts.height ?? 0.3, 3107);
   const mat = new THREE.MeshStandardMaterial({
     vertexColors: true,
@@ -368,8 +416,10 @@ function buildFrondBladeGeo(seed = 5023): THREE.BufferGeometry {
 }
 
 /** Instanced arched tropical/banana frond clumps for riversides, gardens, and rural scenery. */
-export function createTropicalFrondCluster(specs: InstanceSpec[]): THREE.Group {
+export function createTropicalFrondCluster(specs: InstanceSpec[], opts: FoliageScatterOpts = {}): THREE.Group {
   const group = new THREE.Group();
+  const filtered = filterSpecs(specs, opts, "banana");
+  specs = filtered;
   if (!specs.length) return group;
   const geo = buildFrondBladeGeo(5023);
   const mat = new THREE.MeshStandardMaterial({

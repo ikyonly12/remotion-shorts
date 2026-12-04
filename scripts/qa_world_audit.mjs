@@ -298,7 +298,16 @@ export function replayStreets(streets, arch) {
     const [ox, , oz] = st.offset;
     const zones = plan.zones.map((z) => ({ ...z, xMin: z.xMin + ox, xMax: z.xMax + ox, zMin: z.zMin + oz, zMax: z.zMax + oz }));
     const heroLots = plan.heroLots.map((h) => ({ ...h, pos: [h.pos[0] + ox, h.pos[1], h.pos[2] + oz] }));
-    replayed.push({ ...st, zones, heroLots, gutterSide: plan.gutterSide, gutterX: plan.gutterX === null ? null : plan.gutterX + ox, roadEdge: plan.roadEdge });
+    // Stage 4 (S4a): the plan-derived keep-out zones (road / gutter /
+    // hero lot / staging), offset like the zones — the set-logic gate
+    // checks declared / literal plants against them ([SET_KEEPOUT]).
+    // Door zones are builder-only (the pure plan has no house positions)
+    // and are NOT replayed here; the runtime filter enforces them.
+    const keepOut = (arch.computeStreetKeepOutZones
+      ? arch.computeStreetKeepOutZones(plan)
+      : []
+    ).map((k) => ({ ...k, xMin: k.xMin + ox, xMax: k.xMax + ox, zMin: k.zMin + oz, zMax: k.zMax + oz }));
+    replayed.push({ ...st, zones, heroLots, gutterSide: plan.gutterSide, gutterX: plan.gutterX === null ? null : plan.gutterX + ox, roadEdge: plan.roadEdge, keepOut });
   }
   return replayed;
 }
