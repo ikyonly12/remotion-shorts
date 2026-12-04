@@ -25,7 +25,7 @@
       "origin_episodes": [
         "engine_calibration"
       ],
-      "enforced_by_gate": "short_qa.py:SIZE_MB_CAP",
+      "enforced_by_gate": "scripts/short_qa.py SIZE_BLOAT + scripts/learn_from_episode.py compute_composite_score (size budget <= 55 MB / <= 7.0 Mbps, soft — points, not a hard gate)",
       "rule": "DISABLE temporal per-frame GrainEffect in cinematic_pbr (it burns ~10-11 Mbps of uncompressible random noise and bloats MP4 to 150 MB!). Final 60-70s 1080p MP4 MUST stay <= 55 MB and <= 7.0 Mbps via crf=20 + -maxrate 6800k -bufsize 13600k + AAC 128k."
     },
     {
@@ -37,7 +37,7 @@
       "origin_episodes": [
         "engine_calibration"
       ],
-      "enforced_by_gate": "qa_contract.mjs:SCULPTED_ASSET_TIER",
+      "enforced_by_gate": "scripts/qa_contract.mjs:ExtrudeGeometry (sculpted-vehicle assertion: vehicles.ts must use ExtrudeGeometry + TubeGeometry, zero raw box slabs)",
       "rule": "NEVER build hero vehicles (motorbike, car, cart, bicycle) or hero street props from raw flat BoxGeometry slabs. Use downloaded CC0 Blender-grade GLB/glTF models (public/models/) or sculpted ExtrudeGeometry/LatheGeometry/TubeGeometry rigs with real PBR normal/roughness maps."
     },
     {
@@ -61,7 +61,7 @@
       "origin_episodes": [
         "engine_calibration"
       ],
-      "enforced_by_gate": "qa_breakdown.mjs:ACTING_VARIETY",
+      "enforced_by_gate": "scripts/check_and_render.py [V3_CRAFT_HARD_GATE:ACTING_VARIETY]",
       "rule": "No visible character may stay frozen for > 2.5s. Apply continuous subtle breathing/idle sway + change physical gestures/poses across beats (arms_crossed, lean_work, two_hand_hold, gossip_whisper, shrug, head_scratch, hands_up_shock, laugh_bounce) AND enable real 2D->3D directional castShadow so characters ground physically into the 3D street."
     },
     {
@@ -73,7 +73,7 @@
       "origin_episodes": [
         "engine_calibration"
       ],
-      "enforced_by_gate": "qa_camera.mjs:CAMERA_ENTROPY",
+      "enforced_by_gate": "scripts/check_and_render.py [V3_CRAFT_HARD_GATE:CAMERA_ENTROPY]",
       "rule": "Never rely on repetitive eye-level driftCam pushes. Every 60-70s episode MUST contain 16-24 shots across >= 4 distinct angle families (high leading-line, low hero upward, Dutch action tilt, foreground frame-within-frame, OTS, macro detail insert, crane sweep) PLUS at least 1 creative surprise Cutaway/B-roll shot."
     },
     {
@@ -85,8 +85,8 @@
       "origin_episodes": [
         "engine_calibration"
       ],
-      "enforced_by_gate": "scripts/qa_breakdown.mjs checkEpisodeDiversity [LIVED_IN_DENSITY] (real since Stage 3, L086)",
-      "rule": "Build intimate 3.2-4.2m Indonesian alley proportions (not sterile 6m highways). Dress every visible street with CC0 3D micro-clutter (utility poles + coiled fiber cables, PLN boxes, water gallons, potted ferns/anthurium, trash cans, house number plaques, wall posters) + ambient moving life (kampung cat, swaying laundry/leaves, volumetric light cones, drifting dust motes) + foreground occlusion depth. ENFORCED FOR REAL since Stage 3 (L086): scripts/qa_breakdown.mjs checkEpisodeDiversity fails [LIVED_IN_DENSITY] when any exterior location declares 0 ambient props, or the episode declares fewer than 6 ambient props in total (calibrated below every shipped episode: ep07 14, ep08 11, ep09 8)."
+      "enforced_by_gate": "scripts/qa_breakdown.mjs checkEpisodeDiversity [LIVED_IN_DENSITY] + [DENSITY_QUOTA] (real since Stage 3, L086; ceiling since Stage 4, L090)",
+      "rule": "Build intimate 3.2-4.2m Indonesian alley proportions (not sterile 6m highways). Dress ONLY where the script / location justifies it, within the density quota — never 'every visible street': the floor is >= 1 ambient prop per exterior location and >= 6 per episode ([LIVED_IN_DENSITY]), the ceiling is <= 12 per location and <= 20 per episode ([DENSITY_QUOTA]). Dressing is CC0 3D micro-clutter (utility poles + coiled fiber cables, PLN boxes, water gallons, potted ferns/anthurium, trash cans, house number plaques, wall posters) + ambient moving life (kampung cat, swaying laundry/leaves, volumetric light cones, drifting dust motes) + foreground occlusion depth — placed where the story puts them, not to fill the street. Rewritten Stage 4 (S4c/L090): the old 'dress every visible street' order is what buried the ep09 warung terrace under foliage the script never asked for."
     },
     {
       "id": "L008_AUDIO_SPECTRUM_AND_DOF_PRECISION",
@@ -422,7 +422,9 @@
         "engine_calibration"
       ],
       "enforced_by_gate": "LLM_EXECUTION_PLAYBOOK.md §4",
-      "rule": "`learn_from_episode.py --mode learn` does NOT create lessons from QA defects — it only scores and boosts 5 hardcoded lesson IDs. Every QA defect class MUST be recorded via `--mode feedback --slug <ep> --category <cat> --note \"...\" --severity high --auto-sync` BEFORE the episode is closed, or the defect class is never stored and will recur. ep07's entire R1/R2/final-QA defect set was never recorded because the team assumed --mode learn had done it."
+      "rule": "`learn_from_episode.py --mode learn` does NOT create lessons from QA defects — it only scores and boosts 5 hardcoded lesson IDs. Every QA defect class MUST be recorded via `--mode feedback --slug <ep> --category <cat> --note \"...\" --severity high --auto-sync` BEFORE the episode is closed, or the defect class is never stored and will recur. ep07's entire R1/R2/final-QA defect set was never recorded because the team assumed --mode learn had done it.",
+      "status": "superseded",
+      "superseded_by": "L091_QA_DEFECTS_BECOME_LESSONS"
     },
     {
       "id": "L033_BARE_HOUSE_SIDE_WALLS_NEVER_IN_FRAME",
@@ -1263,6 +1265,90 @@
       ],
       "enforced_by_gate": "scripts/qa_set_novelty.mjs [CAST_OUTFIT_REPEAT] / [CAST_NOVELTY_QUOTA]",
       "rule": "Cast rotates: a new episode MUST use a cast/outfit combination unused in the last N=3 episodes, and the same character must NEVER appear in the same outfit in consecutive episodes. Three consecutive shipped episodes used byte-identical hero outfits for the same three characters (same jacket/hat/hair values, only the role names changed for the crowd). The novelty gate hard-fails [CAST_OUTFIT_REPEAT] when any hero wears the same outfit fingerprint as the previous episode — under a renamed role too, because an outfit is an identity — and hard-fails [CAST_NOVELTY_QUOTA] when NO hero outfit is new in the last 3 episodes. Six genuinely different hero presets live in src/core/cast.ts HERO_OUTFIT_PRESETS (caping+stout, headband+wavy hair+glasses, mustard kebaya, white songkok+indigo batik+moustache, bob+glasses, bald+grey moustache) plus 6 new crowd outfits (bank now 18) — pick a preset that has not been worn, do not recolor an old one."
+    },
+    {
+      "id": "L088_KEEPOUT_ZONES_FOR_SCATTER",
+      "category": "world",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "src/core/keepOut.ts computeStreetKeepOutZones + scripts/qa_set_logic.mjs [SET_KEEPOUT] / [SET_KEEPOUT_COVERAGE]",
+      "rule": "Auto-scatter NEVER lands inside a keep-out zone — road carriageway, gutter (+0.15 m lip), hero lot (+0.8 m), staging corridor to the lot (+-1.2 m), or a door swing. The street builder filters its own scatter through filterPlantSpecs (drop + log in scatterReport) and the set-logic gate replays the plan-derived zones ([SET_KEEPOUT] / [SET_KEEPOUT_COVERAGE]); the hero-lot zone is runtime-only, because the lot's own deliberate dressing belongs there."
+    },
+    {
+      "id": "L089_PLANT_SPECIES_SURFACE_RULES",
+      "category": "world",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "src/core/plantSpecies.ts checkPlantPlacement + scripts/qa_set_logic.mjs [SET_PLANT_SURFACE]",
+      "rule": "Plants obey ONE species table (7 species: anthurium, fern, banana, tree, shrub, grass_tuft, reed): land plants grow from soil bare or from a pot on a built surface (terrace / deck / interior floor) — never from water, void, road or plank deck; water plants (reed) grow ONLY in water, never on dry land. The builder and the gate read the same table — a rule cannot drift between them. (A lamp is not a plant: 'street_lamp' contains 'tree' — the classifiers guard the lamp token first.)"
+    },
+    {
+      "id": "L090_DENSITY_QUOTA_CEILING",
+      "category": "world",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_breakdown.mjs checkEpisodeDiversity [DENSITY_QUOTA]",
+      "rule": "Dress only where the script / location justifies it, within the density quota: at most 12 ambient props per location and 20 per episode. The floor ([LIVED_IN_DENSITY]: >= 1 per exterior location, >= 6 per episode) keeps streets lived-in; the ceiling keeps them from drowning in clutter the script never asked for (audit ep09: the warung terrace buried under foliage)."
+    },
+    {
+      "id": "L091_QA_DEFECTS_BECOME_LESSONS",
+      "category": "qa_process",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/learn_from_episode.py --mode learn + --mode draft-lessons",
+      "rule": "Every QA defect class MUST end the episode close as a lesson (supersedes L032). --mode learn promotes the class's draft lesson, boosts its active lesson, or creates one on the spot — no defect class survives the close unrecorded. Defect classes come from the episode's defects file (qa/<slug>/defects.json): gate violation tags and stills-QA classes, never invented per episode."
+    },
+    {
+      "id": "L092_DRAFT_LESSONS_BEFORE_CLOSE",
+      "category": "qa_process",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/learn_from_episode.py --mode draft-lessons",
+      "rule": "QA final writes qa/<slug>/defects.json (one entry per defect class: class, severity, detail, source) and runs --mode draft-lessons, which proposes one draft lesson per class for human review before the close. Re-running is a no-op for covered classes. --mode learn then promotes the drafts at close."
+    },
+    {
+      "id": "L093_GATE_CLAIM_AUDIT",
+      "category": "qa_process",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/learn_from_episode.py --mode audit-gates",
+      "rule": "Every lesson's enforced_by_gate claim is verified against the code, periodically and after any lesson edit: a claimed [TOKEN] must exist in the claimed script, a claimed --mode must exist, human_feedback:* is valid by design. A fictitious claim (a gate that exists nowhere — the L004/L007 class, caught 2026-12-04: SIZE_MB_CAP, SCULPTED_ASSET_TIER, ACTING_VARIETY, CAMERA_ENTROPY cited the wrong file or nothing at all) fails the audit until the claim is corrected to the real enforcement point or the gate is implemented for real."
+    },
+    {
+      "id": "L094_RECALL_MOOD_FAIL_CLOSED",
+      "category": "pipeline",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/learn_from_episode.py --mode recall [RECALL FAIL]",
+      "rule": "--mode recall FAILS CLOSED when no time-of-day mood is available in the last-2-episode window — it never silently falls back to ['golden_afternoon'], the single most-overused mood. Add a new time mood to the ledger catalog instead of shipping a repeat. (Same principle as S5b/L083 for archetypes; the window is the last 2 episodes because with 4 preferred moods an all-history window is exhausted permanently.)"
     }
   ]
 }

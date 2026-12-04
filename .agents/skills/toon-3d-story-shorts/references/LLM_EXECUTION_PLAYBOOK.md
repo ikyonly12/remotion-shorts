@@ -313,6 +313,7 @@ After GitHub Actions finishes `render-sharded.yml` and you run `scripts/short_qa
 3. Log metrics & any discovered flaws permanently into the shared Experience Brain:
    ```bash
    python -u scripts/learn_from_episode.py --mode critique --slug <slug> --scores <scores.json>
+   python -u scripts/learn_from_episode.py --mode draft-lessons --slug <slug>
    python -u scripts/learn_from_episode.py --mode learn --slug <slug> \
      --mp4 out/final/<slug>/<slug>-1080p.mp4 --qa-dir out/qa/<slug>/mp4_qa \
      --archetype <archetype> --time-mood <mood> --surprises "<dev1>,<dev2>" --auto-sync
@@ -325,6 +326,6 @@ After GitHub Actions finishes `render-sharded.yml` and you run `scripts/short_qa
    > A low D1 is never a warning to note and ship past — fix it in the fix round, record the lesson, then close. `--mode learn` also refuses when NO critique record exists at all (fail closed — an unscored episode cannot prove its spatial logic is sound).
    If any visual/audio flaw is spotted, record it immediately with `--mode feedback --auto-sync` and report it honestly to the user!
 
-   > **CRITICAL (L032): `--mode learn` does NOT create lessons from QA defects** — it only computes the composite score and boosts 5 hardcoded lesson IDs. Every QA defect class MUST be recorded via `--mode feedback --slug <slug> --category <cat> --note "..." --severity high --auto-sync` BEFORE the episode is closed, or the defect class is never stored and will recur in the next episode.
+   > **CRITICAL (L091–L092, Stage 4 — supersedes L032): QA defect classes MUST become lessons.** L032 ("`--mode learn` does NOT create lessons from QA defects") is SUPERSEDED. QA final writes `qa/<slug>/defects.json` — one entry per defect class (`class`, `severity`, `detail`, `source`: a gate tag like `[SET_KEEPOUT]` or a stills class like `MIRROR_TEXT`) — and runs `--mode draft-lessons` to propose one DRAFT lesson per class for review BEFORE the close. `--mode learn` then promotes the drafts, boosts an existing active lesson for a recurring class, or creates the lesson on the spot. No defect class survives the close unrecorded — that is how the mirror-text class stopped recurring only after it was finally recorded.
 
    > **CRITICAL (L050): the 3×3 stills QA grid is a live-log report, NOT a gate.** After sending the grid to the user, NEVER stop to wait for a verdict — the user already waived approval (grid → 1 fix round → full cloud render, directly). ep08 lost ~11.5 h because the coordinator stopped after the grid and waited until the user complained. The only valid stops are hard technical blockers, reported immediately.

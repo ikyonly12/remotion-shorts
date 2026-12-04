@@ -88,6 +88,13 @@ Produce original vertical animated story shorts in a **2D-editorial-characters-i
    - **No voice demotion (L084)**: `[LEDGER_REPEAT_BLOCK]` is ALWAYS a hard error in `check_and_render.py`, voiced or not. A repeat discovered after voicing blocks preflight — fix the ledger facts and rebuild the world.
    - **Real diversity gates (L085–L086)**: `[ARCH_DIVERSITY]` (archetype not in last 2 + >= 3 distinct `contextualStructures`) and `[LIVED_IN_DENSITY]` (>= 1 ambient prop per exterior location, >= 6 total) are real checks in `scripts/qa_breakdown.mjs` — the tags used to be claimed while existing nowhere.
    - **Cast rotation, N=3 (L087)**: a new episode MUST use a cast/outfit combination unused in the last 3 episodes; the same character must never wear the same outfit in consecutive episodes. The novelty gate hard-fails `[CAST_OUTFIT_REPEAT]` (same outfit fingerprint as the previous episode, under a renamed role too) and `[CAST_NOVELTY_QUOTA]` (no hero outfit new in the last 3). Pick an unworn preset from `src/core/cast.ts` `HERO_OUTFIT_PRESETS` — do not recolor an old outfit.
+12. **Keep-Out Zones, Plant Species & Density Quota; QA Defects Become Lessons — Stage 4 (L088–L094)**:
+   - **Keep-out zones (L088)**: auto-scatter NEVER lands in a keep-out zone — road carriageway, gutter (+0.15 m lip), hero lot (+0.8 m), staging corridor to the lot (±1.2 m), door swing. The builder filters its own scatter (`filterPlantSpecs`, drop + log in `scatterReport`); the set-logic gate replays the plan-derived zones (`[SET_KEEPOUT]` / `[SET_KEEPOUT_COVERAGE]`). The hero-lot zone is runtime-only — the lot's own deliberate dressing belongs there.
+   - **Plant species (L089)**: plants obey ONE species table (`src/core/plantSpecies.ts`, 7 species): land plants grow from soil bare or from a pot on a built surface — never from water, void, road or plank deck; water plants (`reed`) grow ONLY in water. The builder and the gate read the same table. (A lamp is not a plant: `street_lamp` contains `tree` — the classifiers guard the lamp token first.)
+   - **Density quota (L090)**: L007 rewritten — dress ONLY where the script / location justifies it: `<= 12` ambient props per location, `<= 20` per episode (`[DENSITY_QUOTA]` ceiling to the `[LIVED_IN_DENSITY]` floor). The old "dress every visible street" order is what buried the ep09 warung terrace under foliage the script never asked for.
+   - **QA defects become lessons (L091–L092)**: L032 is SUPERSEDED — `--mode learn` DOES create lessons from QA defects now. QA final writes `qa/<slug>/defects.json` (one entry per defect class: `class`, `severity`, `detail`, `source` — gate tags like `[SET_KEEPOUT]` or stills classes like `MIRROR_TEXT`) and runs `learn_from_episode.py --mode draft-lessons`, which proposes one DRAFT lesson per class for review. `--mode learn` (the close step) then promotes the drafts, boosts an existing active lesson for a recurring class, or creates the lesson on the spot — no defect class survives the close unrecorded.
+   - **Gate-claim audit (L093)**: `learn_from_episode.py --mode audit-gates` verifies every lesson's `enforced_by_gate` claim against the code — a claimed `[TOKEN]` must exist in the claimed script. Run it periodically and after any lesson edit; a fictitious claim fails until corrected to the real enforcement point (or the gate is implemented for real).
+   - **Recall mood fail-closed (L094)**: `--mode recall` FAILS CLOSED (`[RECALL FAIL]`, exit 1) when no time mood is available in the last-2-episode window — never a silent `["golden_afternoon"]` fallback. Add a new time mood to the ledger catalog instead of shipping a repeat.
 
 ---
 
@@ -124,6 +131,11 @@ Read [references/LLM_EXECUTION_PLAYBOOK.md](references/LLM_EXECUTION_PLAYBOOK.md
      python scripts/learn_from_episode.py --mode critique --slug <slug> --scores <scores.json>
      ```
      (`scores.json`: `{"dimensions": {"dim1": 8, ..., "dim7": 7}, "notes": {"dim1": "..."}, "mp4": "out/final/<slug>/<slug>-1080p.mp4"}`.) Dimensi 1 below 7/10 blocks the close — `--mode learn` refuses until a `--mode feedback --category spatial_logic` lesson for the episode exists.
+   - **Write the QA defects file and draft its lessons BEFORE closing** (L091–L092): every defect class found in final QA (gate violations + stills defects) goes into `qa/<slug>/defects.json` — `{"episode": "<slug>", "defects": [{"class": "SET_KEEPOUT", "severity": "high", "detail": "...", "source": "qa_set_logic"}]}` — then:
+     ```bash
+     python scripts/learn_from_episode.py --mode draft-lessons --slug <slug>
+     ```
+     This proposes one DRAFT lesson per defect class for review. `--mode learn` then promotes the drafts at close (and creates the lesson itself for any class with no draft) — no defect class survives the close unrecorded.
    - Run auto-learning & sync the skill so every LLM & repo inherits the upgrade:
      ```bash
      python scripts/learn_from_episode.py --mode learn --slug <slug> \
