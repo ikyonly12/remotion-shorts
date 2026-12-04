@@ -235,7 +235,7 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 
 ---
 
-## 2. 37-Item Forbidden Anti-Pattern Rejection Matrix (`v3.3.3`)
+## 2. 40-Item Forbidden Anti-Pattern Rejection Matrix (`v3.3.3`)
 
 | # | Forbidden Anti-Pattern | Automated Blocker / Fix |
 |---|---|---|
@@ -256,7 +256,7 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 | 15 | Vehicle already parked at destination before its arrival shot | `[PROP_CONTINUITY]` in `sceneBlueprint.ts` (`propTimelines`) |
 | 16 | Speaking actor frozen in one pose (`hands_up_shock`) for > 2.4s | `[POSE_FREEZE]` → use `poseAtBeat()` |
 | 17 | Western espresso cart / highway crosswalk strips in rural kampung | `[V3.2_PROP_CULTURAL_FIT]` + `checkPropCulturalFit()` |
-| 18 | Jump cut across a location/subject change (no dissolve declared) or skipping MP4 critique | `[TRANSITION_JUMP_CUT]` (`scripts/qa_transitions.mjs`, L040), `[EDGE_CROP_ACTOR]`, & **Mandatory Stage 6.5 Multimodal MP4 Critique**! A declared 12f dissolve double-exposing 2D actors mid-blend is intended, not `[TRANSITION_GHOSTING]` — that tag now fires ONLY on an UNDECLARED `xfade > 0` across locations. |
+| 18 | Jump cut across a location/subject change (no dissolve declared) or skipping MP4 critique | `[TRANSITION_JUMP_CUT]` (`scripts/qa_transitions.mjs`, L040), `[EDGE_CROP_ACTOR]`, & **Mandatory Stage 6.5 Multimodal MP4 Critique**! A declared 12f dissolve double-exposing 2D actors mid-blend is intended, not `[TRANSITION_GHOSTING]` — that tag fires on a declared dissolve `> 15f` (0.5 s cap, L103) or an UNDECLARED `xfade > 15f` across locations. Same-location dissolve `> 8f` warns `[TRANSITION_SAME_SCENE_GHOST]` (L104). |
 | 19 | Mirrored sign text — `DoubleSide` sign seen from the back with no backface clone | Add a backface clone (same texture, rotated PI, ~0.012m behind); NEVER rotate the whole group to fix one sign! |
 | 20 | `followTrackShot` on a stationary actor (`+ k*u` drift on a fixed `*_BASE`) | `[L023]` → `qa_camera.mjs:G1` HARD-FAILS preflight! Track the actor's TRUE position! |
 | 21 | Single-frame stills sampling for time-varying cameras (follow-track, crash-zoom, push-in, drift) | `[L029]` → Sample >= 2 frames per shot (u≈0.15 and u≈0.85); single mid-shot frames hide end-of-shot defects! |
@@ -276,6 +276,9 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 | 35 | Land plant growing from water / road / plank deck / indoor tile (anthurium in the gutter, sprout through the deck) | `[SET_PLANT_SURFACE]` (`qa_set_logic.mjs`, L071) → plants grow from SOIL or from a POT only; a potted plant is allowed on the shoulder, never in the carriageway, never in water! |
 | 36 | Bench / table / chair / crate standing in water or over a void; character staged in / on the gutter; hero lot with no dry-land access from the road | `[SET_FURNITURE_WATER]` / `[SET_FURNITURE_VOID]` / `[SET_CHARACTER_GUTTER]` / `[SET_LOT_ACCESS]` (`qa_set_logic.mjs`, L072–L074) → hard-fail preflight! |
 | 37 | QA grid without a comparison frame vs the previous episode, or missing the callback beat; Dimensi 1 < 7/10 closed without a `spatial_logic` follow-up | `[COMPARE FAIL]` / `[COVERAGE FAIL]` (`build_contact_sheet.py`, L076) → the grid build FAILS; `[DIM1 BLOCK]` (`learn_from_episode.py`, L077) → `--mode learn` REFUSES to close the episode! |
+| 38 | Archetype that changes only palette/kinds (pesisir without a sea, brick house on a stilt deck, house overlapping the hero lot) | `[ARCHETYPE_HOUSE_MISMATCH]` / `[ARCHETYPE_COASTAL_NO_SEA]` / `[ARCHETYPE_LOT_OVERLAP]` (`scripts/qa_archetype.mjs`, L097–L099, L106) → an archetype MUST change structure (sea + pier + boats, terraces, clamped alley); a `coastal_bay` horizon with no sea anywhere FAILS! |
+| 39 | Macro model (giant phone / glass) standing freestanding in the road, or a macro rig built in `world.ts` but declared nowhere; the same hero prop with a different shape/colour/size in another shot | `[MACRO_MONUMENT]` / `[MACRO_UNDECLARED]` / `[PROP_CONFLICT]` (`scripts/qa_scale.mjs`, L101–L102) → declare `macro: true` + a `support` relation, and define the prop ONCE via `defineHeroProp(id, …)`! |
+| 40 | Light mood jumping backwards in story time (night → golden) with no time marker in the script | `[TIME_JUMP_UNMARKED]` (`scripts/qa_transitions.mjs`, L105) → one timeline, one light mood; declare `timeJump: true` on the shot AND say the clock moved in the narration! Cutaway/diagram scenes are exempt. |
 
 ---
 
@@ -295,9 +298,14 @@ python -u scripts/check_and_render.py --slug <slug> --comp <CompId> --stage pref
 5. `qa_scene_physics.mjs` (real Three.js `Box3` road ROW, collision, zero-floating & bedroom shell)
 6. `qa_breakdown.mjs` (`LocationBible × MoodRecipe`, horizon, ROW, continuity, edge-crop, transition ghosting)
 7. `qa_world_audit.mjs` (**world audit HARD-FAILS preflight** — replays the REAL `createVillageStreet` geometry from `world.ts`; a prop on water/void, a blanket ground zone, or an undeclared prop fails)
-8. `qa_set_logic.mjs` (**set-logic gate HARD-FAILS preflight**, L070–L074 — plant-vs-surface, furniture-vs-water/void, character staging vs gutter, dry-land access to every hero lot; a plant in the gutter, a bench on water, a character staged in the ditch, or a warung without dry access fails)
-9. All v3.1 + v3.2 Anti-Laziness Hard Blockers (`check_v3_anti_laziness_gates`)
-10. `npx tsc --noEmit` & `npx eslint`
+8. `qa_world_collapse.mjs` (**world-collapse guard HARD-FAILS preflight** — unique seeds, bespoke-setting hygiene, zero spatial/horizon collapse)
+9. `qa_set_logic.mjs` (**set-logic gate HARD-FAILS preflight**, L070–L074 — plant-vs-surface, furniture-vs-water/void, character staging vs gutter, dry-land access to every hero lot; a plant in the gutter, a bench on water, a character staged in the ditch, or a warung without dry access fails)
+10. `qa_set_novelty.mjs` (**set-novelty gate HARD-FAILS preflight**, L078–L087 — seed uniqueness, dressing copy, set-content hash/similarity, cast rotation N=3)
+11. `qa_archetype.mjs` (**archetype-structure gate HARD-FAILS preflight**, L097–L099, L106 — a heavy house on a stilt deck, a `coastal_bay` horizon with no sea, or a house overlapping a hero lot fails; proven by `src/series/scratch-stage5/` which passes all gates)
+12. `qa_scale.mjs` (**scale gate HARD-FAILS preflight**, L101–L102 — a macro model freestanding in the carriageway, an undeclared macro rig, or two conflicting `defineHeroProp` definitions for one id fails)
+13. `qa_transitions.mjs` (**transitions + time-lock gate HARD-FAILS preflight for Rule-B episodes**, L040, L103–L105 — a declared dissolve `> 15f` (0.5 s) or a legacy `xfade > 15f` fails `[TRANSITION_GHOSTING]`; a backward light step without `timeJump: true` fails `[TIME_JUMP_UNMARKED]`; same-location dissolve `> 8f` warns `[TRANSITION_SAME_SCENE_GHOST]`; legacy episodes warn only)
+14. All v3.1 + v3.2 Anti-Laziness Hard Blockers (`check_v3_anti_laziness_gates`)
+15. `npx tsc --noEmit` & `npx eslint`
 
 > **Cloud stills sampling (L029):** sample >= 2 stills per shot (u≈0.15 and u≈0.85) for every time-varying camera (follow-track, crash-zoom, push-in, drift, handheld). A single mid-shot frame cannot catch defects that only exist at the ends of a shot. After ANY world/camera fix, re-verify EVERY shot whose camera can see the changed object (L030) — never just the shot the fix was for.
 >

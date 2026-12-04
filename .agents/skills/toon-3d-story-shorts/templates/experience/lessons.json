@@ -1373,6 +1373,150 @@
       ],
       "enforced_by_gate": "scripts/learn_from_episode.py --mode recall [RECALL FAIL]",
       "rule": "--mode recall FAILS CLOSED when no time-of-day mood is available in the last-2-episode window — it never silently falls back to ['golden_afternoon'], the single most-overused mood. Add a new time mood to the ledger catalog instead of shipping a repeat. (Same principle as S5b/L083 for archetypes; the window is the last 2 episodes because with 4 preferred moods an all-history window is exhausted permanently.)"
+    },
+    {
+      "id": "L097_ARCHETYPE_STRUCTURE_NOT_PALETTE",
+      "category": "world",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_archetype.mjs [ARCHETYPE_HOUSE_MISMATCH]",
+      "rule": "An archetype MUST change STRUCTURE, not just palette/kinds: pesisir builds a real sea + stilt houses + pier + boats (computeStreetSea), lereng builds stepped uphill terraces + retaining walls + door steps (computeStreetSlope), gang kota clamps its alley to <= 3.2 m. A new archetype that only changes road colour, house kinds and openGardenChance is the ep09 defect (kampung_pesisir_panggung with no sea) — the builder must add geometry, and the archetype gate must fail a palette-only archetype."
+    },
+    {
+      "id": "L098_HEAVY_HOUSE_NEVER_ON_STILT_DECK",
+      "category": "world",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_archetype.mjs [ARCHETYPE_HOUSE_MISMATCH]",
+      "rule": "A heavy brick/stone house (house_brick_stone, house_1f_classic, house_2f_balkon, house_perumahan_kluster, corner_kiosk, warung_shophouse) must NEVER stand on a stilt deck (terrain stilt_deck) — a pesisir street uses stilt kinds only (house_stilt_wood). The builder throws [ARCHETYPE_STRUCTURE] on a mismatched palette and the archetype gate fails it statically; a bespoke archetype falls back to flat terrain, never to a deck."
+    },
+    {
+      "id": "L099_COASTAL_BAY_REQUIRES_SEA",
+      "category": "world",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_archetype.mjs [ARCHETYPE_COASTAL_NO_SEA]",
+      "rule": "A coastal_bay horizon MUST have a sea somewhere in the world: a pesisir street (which builds its sea), a sea water feature, or a sea surface zone in the breakdown. A 'pesisir' with only a recoloured ground disc is the audit's M9 defect — the biome used to change nothing but the ground colour (#445735). The gate fails a coastal horizon with no sea; the builder's sea spans x -60..-13 with topY -0.1 and a pier deck from the road edge to x=-20."
+    },
+    {
+      "id": "L100_LOCATIONS_BEYOND_THE_STREET",
+      "category": "world",
+      "severity": "medium",
+      "weight": 0.7,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "skill rule (src/core/locations.ts)",
+      "rule": "Episodes must not always return to the same street: src/core/locations.ts ships createMarketRow, createWorkshop, createSchoolyard, createRiceField and createRiverbank — plain-colour PBR builders returning { group, surfaces } in WORLD coordinates with water zones registered. The market row is render-proven (scratch-stage5); the other four are headless-proven framework builders — use them and verify the new ones in stills before relying on them for a hero location."
+    },
+    {
+      "id": "L101_MACRO_IS_A_CLOSEUP_NOT_A_MONUMENT",
+      "category": "scale",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_scale.mjs [MACRO_MONUMENT] [MACRO_UNDECLARED]",
+      "rule": "A macro model (phone, glass, cutaway prop) MUST declare macro: true in the breakdown with a support relation (on a table, on a dock, in a hand) — NEVER freestanding in the carriageway, where it reads as a 1.5 m monument (audit G2: the giant HP in the middle of the gang). A macro inside the carriageway fails [MACRO_MONUMENT]; a macro rig built in world.ts but declared nowhere fails [MACRO_UNDECLARED]. The subject fills the frame because the CAMERA is close (macroInsertShot), not because the model is huge."
+    },
+    {
+      "id": "L102_ONE_PROP_ONE_DEFINITION",
+      "category": "scale",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_scale.mjs [PROP_CONFLICT]",
+      "rule": "One prop = one definition: a hero prop that appears in more than one shot is defined ONCE via defineHeroProp(id, { kind, shape, colorHex, heightM }) in world.ts (src/core/heroProps.ts). The same id with a different kind/shape/colour/size throws [PROP_CONFLICT] at build time; an identical re-definition is a no-op. The jamu glass changed shape/colour between shots (J9) because two rigs were built with no shared definition — that is the defect this kills. The scale gate also flags conflicting defineHeroProp literals statically."
+    },
+    {
+      "id": "L103_DISSOLVE_TRUE_CROSS_FADE_MAX_15F",
+      "category": "transitions",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_transitions.mjs [TRANSITION_GHOSTING]",
+      "rule": "A dissolve is a TRUE cross-dissolve: layersAt fades the OUTGOING layer out (alpha 1 - smooth(u)) while the incoming fades in (smooth(u)), alphas summing to 1.0 — and it is capped at RULE_B_DISSOLVE_MAX_FRAMES = 15 (0.5 s, min 4f). ROOT-CAUSE CORRECTION: the audit's G5 'dissolve > 1 s' claim does NOT hold — the duration parameter was already 12f = 0.4 s; the real defect was that layersAt never faded the outgoing layer out (alpha stuck at 1), a fade-in over a static frame with mid-dissolve composite 1.55x brightness and a ghost double face. A declared dissolve > 15f or a legacy xfade > 15f hard-fails [TRANSITION_GHOSTING]."
+    },
+    {
+      "id": "L104_SAME_LOCATION_DISSOLVE_MAX_8F",
+      "category": "transitions",
+      "severity": "medium",
+      "weight": 0.7,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "src/core/camera.ts validateShotTransitions [TRANSITION_SAME_SCENE_GHOST] (surfaced by scripts/qa_transitions.mjs)",
+      "rule": "A same-location dissolve longer than 8f warns [TRANSITION_SAME_SCENE_GHOST]: the two shots overlap heavily, so a long blend doubles faces/props (the shipped ep08/ep09 12f same-location dissolves are exactly this pattern). Prefer <= 8f for a same-location dissolve, or a hard cut when only the shot size/angle changes. The 12f default is legal across locations (Rule B); the warning is the nudge, not a fail."
+    },
+    {
+      "id": "L105_TIME_LOCK_ONE_TIMELINE_ONE_LIGHT",
+      "category": "transitions",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_transitions.mjs [TIME_JUMP_UNMARKED]",
+      "rule": "One timeline, one light mood: validateTimeContinuity (camera.ts) hard-fails [TIME_JUMP_UNMARKED] on a BACKWARD light step (night -> golden) with no timeJump: true on the shot, and warns [TIME_SKIP_UNMARKED] on a forward skip > 1 level without a marker. Cutaway/diagram scenes are exempt (dioramas are not in story time); indoor/underwater/moody lights are atemporal. A timeJump must ALSO be said in the narration ('keesokan harinya', 'menjelang magrib'). Light order: day (0) -> golden (1) -> night (2)."
+    },
+    {
+      "id": "L106_LOT_MARGIN_CLEARS_WIDEST_HOUSE",
+      "category": "world",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_archetype.mjs [ARCHETYPE_LOT_OVERLAP]",
+      "rule": "The hero-lot reservation trigger in createVillageStreet must clear MAX_HOUSE_WIDTH_M (7.4 m) — the old 2.6 m trigger let a house end 1.62 m INSIDE the hero lot (house x=4.10, z=[-10.38,-5.38] vs lot z=[-7,-1]). Before: overlap 1.62 m, scatter dropped 1 lot-crowding plant; after: overlap 0.00 m, 0 drops. Reserving early leaves a short empty stretch at worst (the next house simply starts after the lot) — an empty stretch is ground, an overlap is a defect. Enforced by [ARCHETYPE_LOT_OVERLAP]."
+    },
+    {
+      "id": "L107_STEPPED_GROUND_FLOOR_FOLLOWS_TERRAIN",
+      "category": "world",
+      "severity": "medium",
+      "weight": 0.7,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_scene_physics.mjs [FLOATING_PROP_3D]",
+      "rule": "The scene-physics grounding check resolves the floor per collider from the street's surface zones (floorAt(x, z) -> terrace topY), never a flat y=0: a lereng house standing on its 0.55/1.10/1.65 m terrace is NOT floating. A flat floorY on stepped ground false-fails every raised house as [FLOATING_PROP_3D]. Pass floorAt from the street's own surfaces (resolveSurfaceAt prefers terrace over ground); flat scenes keep the y=0 default."
+    },
+    {
+      "id": "L108_SUPPORT_PAIR_EXEMPT_FROM_SILHOUETTE",
+      "category": "scale",
+      "severity": "medium",
+      "weight": 0.7,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "src/core/propContract.ts validateAndSnapProps [SILHOUETTE]",
+      "rule": "A prop explicitly supported by another (on-top-of / inside / attached-to) is EXEMPT from [SILHOUETTE] against its carrier: a glass on its table shares the table's silhouette column by definition — stacking IS the support relation, not a visual merge. Only unrelated hero props must stay >= 0.08 NDC apart. The canonical case is a macro glass on a lot table in a close-up shot."
     }
   ]
 }
