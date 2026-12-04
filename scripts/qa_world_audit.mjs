@@ -168,6 +168,30 @@ function parseStreets(worldTxt) {
     const alleyWidthM = numField("alleyWidthM") ?? null;
     // Default is FALSE since Stage 1 (S2): a street has no gutter unless opted in.
     const withDrainGutter = boolField("withDrainGutter", false);
+    // Stage 3 (S1a): layout parameters are seed-derived when omitted, so
+    // the replay MUST use the same seed — and any explicit override in the
+    // call must be parsed too, or the replayed zones diverge from the real
+    // geometry (a bend replayed as straight would check the wrong ground).
+    const arrField = (key) => {
+      // No regex here on purpose: the escaping layers in this file make
+      // a bracket pattern unreadable — scan for `key: [...]` literally.
+      const start = block.indexOf(`${key}:`);
+      if (start < 0) return null;
+      const open = block.indexOf("[", start);
+      const close = open < 0 ? -1 : block.indexOf("]", open);
+      if (open < 0 || close < 0) return null;
+      const nums = block.slice(open + 1, close).split(",").map((x) => Number(x.trim())).filter((n) => !Number.isNaN(n));
+      return nums.length ? nums : null;
+    };
+    const layoutOpts = {
+      bendDir: str("bendDir") ?? undefined,
+      bendAt: numField("bendAt") ?? undefined,
+      bendLegM: numField("bendLegM") ?? undefined,
+      widthProfile: arrField("widthProfile") ?? undefined,
+      plazaAt: numField("plazaAt") ?? undefined,
+      plazaLenM: numField("plazaLenM") ?? undefined,
+      plazaExtraM: numField("plazaExtraM") ?? undefined,
+    };
     let reserveHeroLot = null;
     const lotM = block.match(/reserveHeroLot:\s*\{([^}]*)\}/);
     if (lotM) {
@@ -202,6 +226,7 @@ function parseStreets(worldTxt) {
       withDrainGutter,
       reserveHeroLot,
       layout: str("layout") || "straight",
+      ...layoutOpts,
       offset,
     });
   }
@@ -256,11 +281,19 @@ export function replayStreets(streets, arch) {
     const plan = arch.computeStreetSurfaceZones({
       key: st.key,
       archetype: st.archetype,
+      seed: st.seed,
       alleyWidthM: st.alleyWidthM ?? undefined,
       lengthM: st.lengthM,
       withDrainGutter: st.withDrainGutter,
       reserveHeroLot: st.reserveHeroLot ?? undefined,
       layout: st.layout,
+      bendDir: st.bendDir,
+      bendAt: st.bendAt,
+      bendLegM: st.bendLegM,
+      widthProfile: st.widthProfile,
+      plazaAt: st.plazaAt,
+      plazaLenM: st.plazaLenM,
+      plazaExtraM: st.plazaExtraM,
     });
     const [ox, , oz] = st.offset;
     const zones = plan.zones.map((z) => ({ ...z, xMin: z.xMin + ox, xMax: z.xMax + ox, zMin: z.zMin + oz, zMax: z.zMax + oz }));
@@ -312,8 +345,11 @@ export function auditWorldVsBreakdown(breakdown, breakdownModule, worldTxt, mods
   // Replay each street into real zones (offset by the street-group position).
   const replayed = replayStreets(replayableStreets, arch);
 
+  // Stage 3 (S1a): the footprint is the union of the replayed zones — a
+  // `"bend"` street reaches ~22 m along X, far outside the old fixed
+  // ±13.5 m box, and props on the side leg must still be checked.
   const inStreetFootprint = (x, z, st) =>
-    Math.abs(x - st.offset[0]) <= 13.5 && Math.abs(z - st.offset[2]) <= st.lengthM / 2 + 2.5;
+    st.zones.some((zn) => x >= zn.xMin - 0.5 && x <= zn.xMax + 0.5 && z >= zn.zMin - 0.5 && z <= zn.zMax + 0.5);
 
   const resolveReal = (x, z, st) => contract.resolveSurfaceAt(st.zones, x, z, false);
 
