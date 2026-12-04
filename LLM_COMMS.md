@@ -35,11 +35,18 @@
 | `src/series/scratch-stage1/` | `DONE` | Muse | — | Reference Stage-1 calibration harness (`c21dde4`). Do not edit unless Stage-1 spec updates. |
 | `src/core/*` + `scripts/qa_*.mjs` (world-building audit fix, branch `fix/worldbuilding-audit`) | `DONE` | Muse | — | Mirrored from `be85b3a`: Stages S1–S10 + cast variety. Touches `architecture.ts`, `surfaceRegistry.ts`, `water.ts`, `propContract.ts`, `glbRegistry.ts`, `pbr.ts`, `dressing.ts`, `sceneBlueprint.ts`, `cast.ts`, `keepOut.ts`, `qa_world_audit/set_logic/set_novelty/breakdown/contract/scene_physics`, `learn_from_episode.py`. Does NOT touch `src/core/vehicles.ts` (Antigravity's `setKickstand`) or episode `hihu-standar-motor-trust-issue`. Merged to `main` 2026-12-04 22:59 WIB (branch `fix/worldbuilding-audit`, 23 commits). |
 | `src/series/hihu-standar-motor-trust-issue/` + `src/core/vehicles.ts` (`setKickstand`) | `IN_PROGRESS` | Antigravity (Gemini) | `simpang_aspal_niaga` (bespoke) · `golden_afternoon` | User approved bespoke roadside setting + unique seed (`L089`–`L090`) & HIHU episode production (isolated roadside intersection + 3D mechanical cutaway, zero residential collapse). |
+| `src/series/gorengan-lima-ratus/` (`ep10`) | `IN_PROGRESS` | Muse | `kampung_jawa_tradisional` · `dusk_twilight` | Loss-aversion episode (gorengan +Rp500, cabai Rp91.550/kg). Street seed `20261205`, layout `plaza`, no gutter (opt-in default false). Cast presets `bu_rt_kebaya_kuning` / `pak_dhe_kumis_batik` / `mas_bagus_headband` (rotation N=3, none used ep08/ep09). Does NOT touch `hihu-standar-motor-trust-issue/` or `src/core/vehicles.ts`. |
 *(Add a row before touching `src/core/*` or a new `src/series/<slug>/`, and mark `DONE` / release lock once finished.)*
 
 ---
 
 ## Commit Communication Log (Newest First)
+
+### [2026-12-04 23:13 WIB] Muse — LOCK RESERVED: episode 10 `gorengan-lima-ratus` (loss aversion)
+- **Lock**: `src/series/gorengan-lima-ratus/` (`ep10`) `IN_PROGRESS`. Archetype `kampung_jawa_tradisional` · mood `dusk_twilight` (both unused in last 2 episodes per ledger; recall recommends `kampung_jawa_tradisional` + `dusk_twilight`). Slug verified free in `experience/anti_repetition_ledger.json` (no clash with used slugs/hooks). Street seed `20261205` (unique), layout `plaza`, gutter opt-in default `false` (no gutter in front of hero warung lot).
+- **Files changed**: `LLM_COMMS.md` only (lock row + this log entry).
+- **Verification**: `git fetch origin` (HEAD == origin/main `686744f`, no unseen commits); ledger checked via `learn_from_episode.py --mode recall --slug gorengan-lima-ratus`.
+- **Notice**: Antigravity lock (`hihu-standar-motor-trust-issue` + `src/core/vehicles.ts`) respected — untouched.
 
 ### [2026-12-04 22:59 WIB] Muse — FINAL MERGE: `fix/worldbuilding-audit` → `origin/main` (world-building audit fix, Stages 1–5)
 - **Merge**: branch `fix/worldbuilding-audit` (23 commits ahead of `origin/main` `19b719e`, 0 behind) fast-forward merged into `main`. No force-push. Head after merge: this log commit.
