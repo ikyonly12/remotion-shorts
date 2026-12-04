@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { loadGLB } from "./assets";
 import { NOINK } from "./ink";
+import { SurfaceRegistry } from "./surfaceRegistry";
 
 export const CC0_MODELS = {
   // Poly Haven CC0 Blender-scanned / sculpted 1K glTF props, structures, appliances & tropical foliage
@@ -159,6 +160,23 @@ export interface PlaceCC0Opts {
   castShadow?: boolean;
   receiveShadow?: boolean;
   noInk?: boolean;
+  /**
+   * Surface registry to ground-check this placement against (Stage 1, S3b,
+   * L063). When provided, the (x, z) is resolved through
+   * `registry.checkPlacement` and the placement is REJECTED (throws
+   * `[WATER_CLIP]` / `[VOID_SURFACE]` / `[NO_SURFACE]`) when the ground
+   * under it is water, void, or unregistered. Reject — not silent shifting —
+   * is the chosen behaviour: a builder error must fail preflight loudly.
+   * Wall-mounted props (`snapToFloor: false`) skip the check: they hang on
+   * a wall, they do not stand on the ground. Callers without a registry
+   * keep the old behaviour (no check) — pass the street/world registry
+   * whenever one exists.
+   */
+  surfaceRegistry?: SurfaceRegistry;
+  /** Human-readable label for ground-check errors (default `cc0`). */
+  label?: string;
+  /** `true` when this object genuinely belongs in/on water (a boat, a buoy). Default false. */
+  onWater?: boolean;
 }
 
 /**
@@ -167,7 +185,6 @@ export interface PlaceCC0Opts {
  */
 export function placeCC0Model(template: THREE.Object3D | undefined, opts: PlaceCC0Opts = {}): THREE.Group {
   const wrapper = new THREE.Group();
-  if (!template) return wrapper;
   const {
     pos = [0, 0, 0],
     rotY = 0,
@@ -180,7 +197,19 @@ export function placeCC0Model(template: THREE.Object3D | undefined, opts: PlaceC
     castShadow = true,
     receiveShadow = true,
     noInk = false,
+    surfaceRegistry,
+    label = "cc0",
+    onWater = false,
   } = opts;
+
+  // S3b ground-check: the position is checked BEFORE any asset work — a bad
+  // (x, z) is wrong whether or not the GLB template loaded. Wall-mounted
+  // props (snapToFloor: false) stand on no ground and skip the check.
+  if (surfaceRegistry && snapToFloor) {
+    surfaceRegistry.checkPlacement({ id: label, x: pos[0], z: pos[2], onWater });
+  }
+
+  if (!template) return wrapper;
 
   const clone = template.clone(true);
   const tint = tintHex ? new THREE.Color(tintHex) : null;

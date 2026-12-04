@@ -12,6 +12,7 @@ import {
   projectNdc,
   validateAndSnapProps,
 } from "./propContract";
+import { findGroundWaterOverlaps } from "./surfaceRegistry";
 
 export type TimeOfDay = "dawn" | "morning" | "midday" | "golden" | "dusk" | "night";
 export type WeatherKind = "clear" | "mist" | "overcast" | "rain" | "storm" | "breeze";
@@ -556,6 +557,16 @@ export function validateStoryBreakdown(breakdown: StoryBreakdown): BreakdownAudi
     }
     locMap.set(loc.id, loc);
     if (!loc.surfaces.length) violations.push(`[LOCATION:${loc.id}] Missing SurfaceZone list`);
+    // S3d (L064): a `ground` zone that overlaps a `water` zone is a blanket
+    // that swallows the water — `resolveSurfaceAt` prefers ground, so a
+    // prop standing in the gutter resolves to "ground" and [WATER_CLIP]
+    // can never fire (the gosip `street_floor` 50×60 m blanket did exactly
+    // this). Split the ground around the water instead of blanketing it.
+    for (const ov of findGroundWaterOverlaps(loc.surfaces)) {
+      violations.push(
+        `[SURFACE_OVERLAP] Location '${loc.id}': ground zone '${ov.ground.id}' overlaps water zone '${ov.water.id}' by ${ov.overlapArea.toFixed(1)} m² — a ground blanket must never swallow water; declare the water zone and split the ground around it (see L064)`,
+      );
+    }
     if (!loc.baseMaterialPalette.length) violations.push(`[LOCATION:${loc.id}] Missing baseMaterialPalette`);
     if (!loc.hazardWatchlist.length) violations.push(`[LOCATION:${loc.id}] Missing hazardWatchlist notes`);
     if (!loc.horizon) {

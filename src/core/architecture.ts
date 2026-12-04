@@ -15,6 +15,9 @@ import { facadeHD, planksHD, rep, roof } from "./paint";
 import { boxGeo, quad, V } from "./props";
 import { SignStyle, signBoardTex, tileWallHD } from "./textures";
 import { addUtilityCableBundle } from "./dressing";
+import { SurfaceZone } from "./propContract";
+import { SurfaceRegistry, createSurfaceRegistry } from "./surfaceRegistry";
+import { createWaterFeature } from "./water";
 
 export type VillageArchetype =
   | "gang_padat_kota"
@@ -723,6 +726,15 @@ export interface VillageStreetOpts {
   seed?: number;
   lengthM?: number;
   alleyWidthM?: number;
+  /**
+   * Opt-in drainage gutter (S2, L061). DEFAULT `false`: a street has NO
+   * gutter unless the episode explicitly asks for one — the old default
+   * `true` put a 0.44 m water strip in front of every hero warung (the lot
+   * is always on the right, the gutter was always on the right). When `true`,
+   * the builder puts the gutter on the side FAR from `reserveHeroLot`
+   * (never in front of the hero lot / warung door / staging area), and
+   * `computeStreetSurfaceZones` registers it as a `water` zone.
+   */
   withDrainGutter?: boolean;
   nightLampsOn?: boolean;
   /** Urban layout: `"straight"` continuous alley or `"t_junction"` with proper front sidewalk/curb plaza. */
@@ -795,6 +807,122 @@ const ARCHETYPE_PALETTES: Record<
   },
 };
 
+export interface StreetSurfaceOpts {
+  key: string;
+  archetype: VillageArchetype;
+  alleyWidthM?: number;
+  lengthM?: number;
+  withDrainGutter?: boolean;
+  reserveHeroLot?: {
+    side: "left" | "right" | "t_junction";
+    z: number;
+    width?: number;
+  };
+  /** Urban layout: `"straight"` continuous alley or `"t_junction"` with proper front sidewalk/curb plaza. */
+  layout?: "straight" | "t_junction";
+}
+
+export interface StreetSurfacePlan {
+  zones: SurfaceZone[];
+  /** Which side the gutter ended up on (null when no gutter — the default). */
+  gutterSide: "left" | "right" | null;
+  gutterX: number | null;
+  roadEdge: number;
+  wallFaceDist: number;
+  heroLots: Array<{
+    id: string;
+    side: "left" | "right" | "t_junction";
+    pos: [number, number, number];
+    widthM: number;
+    depthM: number;
+  }>;
+}
+
+/** Half-width (m) of the packed-earth ground plane the street lays under the house rows (S3a). */
+export const STREET_GROUND_HALF = 13;
+
+/**
+ * Pure surface plan for a village street (Stage 1, S3a — L062).
+ *
+ * The SINGLE source of truth for "what is under (x, z)?" on a street, used
+ * by `createVillageStreet` itself AND by headless QA (`qa_world_audit.mjs`)
+ * so the gate replays the exact same geometry the builder lays down — no
+ * duplicated palette math in scripts.
+ *
+ * Zones mirror the meshes the builder creates, nothing more:
+ * - `road`: the carriageway plane, SPLIT around the gutter corridor when a
+ *   gutter is on (the road mesh physically continues under the water, but
+ *   as data the gutter strip is not road — a prop there is in the water).
+ * - `water`: the gutter strip itself (via `createWaterFeature` semantics).
+ * - `ground`: packed-earth strips beyond the road edge (the ground-plane
+ *   mesh the builder lays under the house rows — the old code left this
+ *   strip a mesh-less void, so bench legs hung over nothing).
+ * - `terrace`: hero-lot pads and the T-junction plaza curb.
+ * Ground strips NEVER overlap the water strip: a `ground` blanket over
+ * water is exactly what made `[WATER_CLIP]` un-fireable (S3d).
+ */
+export function computeStreetSurfaceZones(opts: StreetSurfaceOpts): StreetSurfacePlan {
+  const pal = ARCHETYPE_PALETTES[opts.archetype];
+  const lengthM = opts.lengthM ?? 48;
+  const alleyWidthM = opts.alleyWidthM ?? pal.defaultWidthM;
+  const withDrainGutter = opts.withDrainGutter ?? false;
+  const reserveHeroLot = opts.reserveHeroLot;
+  const layout = opts.layout ?? "straight";
+  const key = opts.key;
+  const roadEdge = alleyWidthM / 2 + 0.9;
+  // House setback is INDEPENDENT of the gutter: every building kind
+  // projects a porch roof / eaves / carport / stilt stair 0.63–1.80 m in
+  // FRONT of its wall face (measured: house_perumahan_kluster 1.80 m,
+  // house_stilt_wood 1.78 m), so the wall face must sit 2.15 m beyond the
+  // road half-width or the projection lands in the carriageway. The old
+  // no-gutter setback (1.55) only "worked" because the gutter-on 2.15
+  // masked it — flipping the gutter default to off exposed
+  // [ROAD_RIGHT_OF_WAY_3D] intrusions on perumahan streets.
+  const wallFaceDist = alleyWidthM / 2 + 2.15;
+  const zExt = lengthM / 2 + 2;
+  const resW = reserveHeroLot?.width ?? 6.2;
+
+  // S2b: the gutter NEVER sits on the hero lot's side. A hero lot on the
+  // right pushes the gutter to the left (and vice versa); with no hero lot
+  // the gutter stays on the legacy right side.
+  const gutterSide: "left" | "right" | null = !withDrainGutter
+    ? null
+    : reserveHeroLot?.side === "right"
+      ? "left"
+      : "right";
+  const gutterX = gutterSide === null ? null : (gutterSide === "right" ? 1 : -1) * (alleyWidthM / 2 + 0.34);
+
+  const zones: SurfaceZone[] = [];
+  if (gutterX === null) {
+    zones.push({ id: `${key}_road`, kind: "road", xMin: -roadEdge, xMax: roadEdge, zMin: -lengthM / 2, zMax: lengthM / 2, topY: 0.006 });
+  } else {
+    zones.push({ id: `${key}_road_a`, kind: "road", xMin: -roadEdge, xMax: gutterX - 0.34, zMin: -lengthM / 2, zMax: lengthM / 2, topY: 0.006 });
+    zones.push({ id: `${key}_road_b`, kind: "road", xMin: gutterX + 0.34, xMax: roadEdge, zMin: -lengthM / 2, zMax: lengthM / 2, topY: 0.006 });
+    zones.push({ id: `${key}_gutter_water`, kind: "water", xMin: gutterX - 0.22, xMax: gutterX + 0.22, zMin: -lengthM / 2, zMax: lengthM / 2, topY: 0.025 });
+  }
+  zones.push({ id: `${key}_ground_west`, kind: "ground", xMin: -STREET_GROUND_HALF, xMax: -roadEdge, zMin: -zExt, zMax: zExt, topY: -0.02 });
+  zones.push({ id: `${key}_ground_east`, kind: "ground", xMin: roadEdge, xMax: STREET_GROUND_HALF, zMin: -zExt, zMax: zExt, topY: -0.02 });
+
+  const heroLots: StreetSurfacePlan["heroLots"] = [];
+  if (layout === "t_junction" || reserveHeroLot?.side === "t_junction") {
+    const tjZ = reserveHeroLot?.z ?? -lengthM * 0.38;
+    heroLots.push({ id: "hero_lot_t_junction", side: "t_junction", pos: [0, 0.14, tjZ - 1.6], widthM: resW, depthM: 4.5 });
+    zones.push({ id: `${key}_lot_t_junction`, kind: "terrace", xMin: -resW / 2, xMax: resW / 2, zMin: tjZ - 1.6 - 2.25, zMax: tjZ - 1.6 + 2.25, topY: 0.14 });
+    zones.push({ id: `${key}_cross_road`, kind: "road", xMin: -12, xMax: 12, zMin: tjZ + 0.6, zMax: tjZ + 5.0, topY: 0.008 });
+    zones.push({ id: `${key}_plaza_terrace`, kind: "terrace", xMin: -6.5, xMax: 6.5, zMin: tjZ - 4.8, zMax: tjZ + 0.6, topY: 0.14 });
+  }
+  if (reserveHeroLot && (reserveHeroLot.side === "left" || reserveHeroLot.side === "right")) {
+    const sideSign = reserveHeroLot.side === "right" ? 1 : -1;
+    const lotX = sideSign * (wallFaceDist + 1.2);
+    const lotZ = reserveHeroLot.z;
+    heroLots.push({ id: `hero_lot_${reserveHeroLot.side}`, side: reserveHeroLot.side, pos: [lotX, 0, lotZ], widthM: resW, depthM: 4.2 });
+    // Lot width runs ALONG the street (z), depth runs outward (x).
+    zones.push({ id: `${key}_lot_${reserveHeroLot.side}`, kind: "terrace", xMin: lotX - 2.1, xMax: lotX + 2.1, zMin: lotZ - resW / 2, zMax: lotZ + resW / 2, topY: 0 });
+  }
+
+  return { zones, gutterSide, gutterX, roadEdge, wallFaceDist, heroLots };
+}
+
 /**
  * High-level Non-Hardcoded Indonesian Streetscape Builder (v3.0).
  * Assembles an intimate lived-in village alley (3.2-4.2m wide) with varied multi-type buildings,
@@ -806,6 +934,8 @@ export function createVillageStreet(opts: VillageStreetOpts): {
   group: THREE.Group;
   setNightLamps: (on: boolean) => void;
   zoning: StreetZoning;
+  /** Every surface this street built, as data (S3a): road, gutter water, ground, hero-lot terraces. Pass it to `placeCC0Model` / `createInstancedGLBCluster` as the registry so nothing can be placed on water or void. */
+  surfaces: SurfaceZone[];
 } {
   const pal = ARCHETYPE_PALETTES[opts.archetype];
   const {
@@ -814,7 +944,7 @@ export function createVillageStreet(opts: VillageStreetOpts): {
     seed = 42,
     lengthM = 48,
     alleyWidthM = pal.defaultWidthM,
-    withDrainGutter = true,
+    withDrainGutter = false,
     nightLampsOn = false,
     layout = "straight",
     reserveHeroLot,
@@ -823,6 +953,19 @@ export function createVillageStreet(opts: VillageStreetOpts): {
 
   const group = new THREE.Group();
   const r = (k: number) => srnd(seed, k);
+
+  // S3a: the street's surface plan is computed ONCE, from the same inputs
+  // the meshes use, and every surface the builder creates is registered.
+  // `surfaces` is the ground truth `qa_world_audit.mjs` replays headlessly.
+  const plan = computeStreetSurfaceZones({ key, archetype: opts.archetype, alleyWidthM, lengthM, withDrainGutter, reserveHeroLot, layout });
+  const registry: SurfaceRegistry = createSurfaceRegistry();
+  for (const z of plan.zones) {
+    // The water zone is registered below via createWaterFeature (S2d) —
+    // same id and bounds, single source of truth for all three water types.
+    if (z.kind === "water") continue;
+    registry.register(z);
+  }
+  const { gutterX } = plan;
 
   // 1. Intimate Textured Street Pavement (cracked concrete / asphalt / timber pier)
   const roadTri = assets.pbr[pal.roadPbr] ?? assets.pbr.asphalt_02 ?? assets.pbr.chipped_concrete;
@@ -840,20 +983,42 @@ export function createVillageStreet(opts: VillageStreetOpts): {
   road.receiveShadow = true;
   group.add(road);
 
+  // S3a: packed-earth ground plane under the house rows. The old builder
+  // left the strip between the road edge and the house fronts a mesh-less
+  // void (only the horizon disc at y=-0.24) — bench legs and porch plants
+  // hung over nothing, and the registry could not honestly call it ground.
+  // A muted dirt tone; the houses occlude its side edges, the street-end
+  // vista occludes its far edge.
+  const groundMat = makePBRMat({ key: `vs_gnd_${key}`, color: "#77694f", roughness: 0.96 });
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(STREET_GROUND_HALF * 2, lengthM + 4), groundMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.02;
+  ground.receiveShadow = true;
+  group.add(ground);
+
   // 2. Integrated Mossy Concrete Drain Gutter + Small House Footbridges (just like Mancing di Got!)
-  if (withDrainGutter) {
-    const gutterX = alleyWidthM * 0.5 + 0.34;
-    const mossMat = makePBRMat({
-      key: `vs_ms_${key}`,
-      color: "#7f8273",
-      triplet: assets.pbr.concrete_moss ? repPBR(assets.pbr.concrete_moss, 1.5, lengthM * 0.4) : null,
-      roughness: 0.9,
+  // S2: opt-in only (default false), and ALWAYS on the side FAR from the
+  // hero lot — never in front of the warung door (see computeStreetSurfaceZones).
+  if (withDrainGutter && gutterX !== null) {
+    createWaterFeature(registry, {
+      id: `${key}_gutter_water`,
+      xMin: gutterX - 0.22,
+      xMax: gutterX + 0.22,
+      zMin: -lengthM / 2,
+      zMax: lengthM / 2,
+      topY: 0.025,
     });
     const waterMat = new THREE.MeshStandardMaterial({
       color: "#3b5234",
       roughness: 0.12,
       metalness: 0.15,
       envMapIntensity: 1.3,
+    });
+    const mossMat = makePBRMat({
+      key: `vs_ms_${key}`,
+      color: "#7f8273",
+      triplet: assets.pbr.concrete_moss ? repPBR(assets.pbr.concrete_moss, 1.5, lengthM * 0.4) : null,
+      roughness: 0.9,
     });
     const curbL = new THREE.Mesh(boxGeo(V(gutterX - 0.34, 0, -lengthM / 2), V(gutterX - 0.22, 0.14, lengthM / 2), 0, true), mossMat);
     const curbR = new THREE.Mesh(boxGeo(V(gutterX + 0.22, 0, -lengthM / 2), V(gutterX + 0.34, 0.14, lengthM / 2), 0, true), mossMat);
@@ -871,7 +1036,9 @@ export function createVillageStreet(opts: VillageStreetOpts): {
   }
 
   // 3. Asymmetric Non-Repeating Left & Right Buildings (automatically reserving Hero Lots OUTSIDE the road ROW!)
-  const wallFaceDist = alleyWidthM * 0.5 + (withDrainGutter ? 2.15 : 1.55);
+  // Setback is gutter-independent (see computeStreetSurfaceZones): every
+  // building kind projects up to 1.80 m in front of its wall face.
+  const wallFaceDist = alleyWidthM * 0.5 + 2.15;
   const heroLots: HeroLotAnchor[] = [];
   const resW = reserveHeroLot?.width ?? 6.2;
 
@@ -899,6 +1066,7 @@ export function createVillageStreet(opts: VillageStreetOpts): {
 
   let idx = 0;
   const rightHouseAnchors: Array<{ z: number; wallX: number; eaveY: number }> = [];
+  const leftHouseAnchors: Array<{ z: number; wallX: number; eaveY: number }> = [];
   for (const side of [-1, 1] as const) {
     const sideLabel: "left" | "right" = side < 0 ? "left" : "right";
     let curZ = -lengthM * 0.44;
@@ -947,6 +1115,7 @@ export function createVillageStreet(opts: VillageStreetOpts): {
                 pos: [side * (wallFaceDist + 0.65 + (fi % 2) * 0.7), 0, zMid + (fi - 1) * 1.15],
                 targetHeight: 0.85 + srnd(bSeed, 21 + fi) * 0.55,
                 rotY: srnd(bSeed, 25 + fi) * 6.28,
+                surfaceRegistry: registry,
               }),
             );
           }
@@ -975,7 +1144,9 @@ export function createVillageStreet(opts: VillageStreetOpts): {
       bldg.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
       group.add(bldg);
       if (side === 1) {
-        rightHouseAnchors.push({ z: zCenter, wallX: wallFaceDist, eaveY: Math.max(4.45, Math.min(5.1, ((bldg.userData.buildingHeight as number) || 4.4) + 0.25)) });
+        rightHouseAnchors.push({ z: zCenter, wallX: side * wallFaceDist, eaveY: Math.max(4.45, Math.min(5.1, ((bldg.userData.buildingHeight as number) || 4.4) + 0.25)) });
+      } else {
+        leftHouseAnchors.push({ z: zCenter, wallX: side * wallFaceDist, eaveY: Math.max(4.45, Math.min(5.1, ((bldg.userData.buildingHeight as number) || 4.4) + 0.25)) });
       }
 
       // Lived-in Porch Clutter: Blue Water Gallons + Real CC0 Poly Haven glTF Plants / AC / Utility Box / Trash Can / Chairs!
@@ -986,9 +1157,9 @@ export function createVillageStreet(opts: VillageStreetOpts): {
         group.add(gal);
       }
       if (assets.glbs.anthurium_botany_01 && idx % 2 === 0) {
-        group.add(placeCC0Model(assets.glbs.anthurium_botany_01, { pos: [porchX, 0, zCenter + bw * 0.26], targetHeight: 0.68, rotY: srnd(bSeed, 12) * 6 }));
+        group.add(placeCC0Model(assets.glbs.anthurium_botany_01, { pos: [porchX, 0, zCenter + bw * 0.26], targetHeight: 0.68, rotY: srnd(bSeed, 12) * 6, surfaceRegistry: registry }));
       } else if (assets.glbs.fern_02) {
-        group.add(placeCC0Model(assets.glbs.fern_02, { pos: [porchX, 0, zCenter + bw * 0.24], targetHeight: 0.52, rotY: srnd(bSeed, 13) * 6 }));
+        group.add(placeCC0Model(assets.glbs.fern_02, { pos: [porchX, 0, zCenter + bw * 0.24], targetHeight: 0.52, rotY: srnd(bSeed, 13) * 6, surfaceRegistry: registry }));
       }
       if (assets.glbs.exterior_aircon_unit && (kind === "house_2f_kontrakan" || kind === "house_2f_balkon")) {
         group.add(placeCC0Model(assets.glbs.exterior_aircon_unit, {
@@ -996,6 +1167,7 @@ export function createVillageStreet(opts: VillageStreetOpts): {
           rotY: side < 0 ? Math.PI / 2 : -Math.PI / 2,
           targetHeight: 0.62,
           snapToFloor: false,
+          surfaceRegistry: registry,
         }));
       }
       if (assets.glbs.utility_box_01 && idx % 3 === 1) {
@@ -1004,13 +1176,21 @@ export function createVillageStreet(opts: VillageStreetOpts): {
           rotY: side < 0 ? Math.PI / 2 : -Math.PI / 2,
           targetHeight: 0.42,
           snapToFloor: false,
+          surfaceRegistry: registry,
         }));
       }
       if (assets.glbs.metal_trash_can && idx % 4 === 2) {
-        group.add(placeCC0Model(assets.glbs.metal_trash_can, { pos: [side * (alleyWidthM * 0.5 + 0.05), 0, zCenter - bw * 0.35], targetHeight: 0.72, rotY: idx }));
+        // S3b: the old spot (road edge, alleyWidthM/2+0.05) sat ON the gutter
+        // curb on the gutter side — the can's footprint overlapped the water
+        // strip. On the gutter side it now stands just past the outer curb
+        // (gutterX+0.55, on the road shoulder); elsewhere it keeps the old spot.
+        const trashX = gutterX !== null && Math.sign(side) === Math.sign(gutterX)
+          ? side * (Math.abs(gutterX) + 0.55)
+          : side * (alleyWidthM * 0.5 + 0.05);
+        group.add(placeCC0Model(assets.glbs.metal_trash_can, { pos: [trashX, 0, zCenter - bw * 0.35], targetHeight: 0.72, rotY: idx, surfaceRegistry: registry }));
       }
       if (assets.glbs.woodenchair_01 && kind === "warung_shophouse") {
-        group.add(placeCC0Model(assets.glbs.woodenchair_01, { pos: [porchX, 0, zCenter], targetHeight: 0.86, rotY: side < 0 ? 1.2 : -1.2 }));
+        group.add(placeCC0Model(assets.glbs.woodenchair_01, { pos: [porchX, 0, zCenter], targetHeight: 0.86, rotY: side < 0 ? 1.2 : -1.2, surfaceRegistry: registry }));
       }
 
       curZ += bw + 0.45 + srnd(bSeed, 14) * 0.9;
@@ -1019,7 +1199,10 @@ export function createVillageStreet(opts: VillageStreetOpts): {
 
   // 4. Coiled Utility Poles + Multi-Strand Overhead Alley Cables + Street Manholes
   const poles: Array<{ setLampOn: (on: boolean) => void }> = [];
-  const poleX = -(alleyWidthM * 0.5 + 0.42);
+  // S2b: poles stand on the side OPPOSITE the gutter — a pole planted in the
+  // gutter corridor would stand in water. Legacy position is the left side.
+  const poleSide = gutterX !== null && gutterX < 0 ? 1 : -1;
+  const poleX = poleSide * (alleyWidthM * 0.5 + 0.42);
   const poleZs: number[] = [];
   for (let pz = -lengthM * 0.4; pz <= lengthM * 0.4; pz += 14.0) {
     poleZs.push(pz);
@@ -1038,8 +1221,10 @@ export function createVillageStreet(opts: VillageStreetOpts): {
   for (let i = 0; i < poleZs.length - 1; i++) {
     addUtilityCableBundle(group, [poleX, 5.85, poleZs[i]], [poleX, 5.85, poleZs[i + 1]], { strands: 4, sag: 0.42 });
     const midZ = (poleZs[i] + poleZs[i + 1]) * 0.5;
-    // Anchor cross-alley drop wires strictly to real right-side house eaves at y >= 4.45m (zero mid-air termination or low head tangency!)
-    const targetBldg = rightHouseAnchors.find((bh) => Math.abs(bh.z - midZ) <= 4.2);
+    // Anchor cross-alley drop wires strictly to real house eaves on the side
+    // OPPOSITE the poles at y >= 4.45m (zero mid-air termination or low head tangency!)
+    const anchorRow = poleSide === 1 ? leftHouseAnchors : rightHouseAnchors;
+    const targetBldg = anchorRow.find((bh) => Math.abs(bh.z - midZ) <= 4.2);
     if (targetBldg) {
       addUtilityCableBundle(
         group,
@@ -1050,7 +1235,7 @@ export function createVillageStreet(opts: VillageStreetOpts): {
     }
   }
   if (assets.glbs.water_manhole_cover) {
-    group.add(placeCC0Model(assets.glbs.water_manhole_cover, { pos: [0.35, 0.012, 2.2], targetHeight: 0.04 }));
+    group.add(placeCC0Model(assets.glbs.water_manhole_cover, { pos: [0.35, 0.012, 2.2], targetHeight: 0.04, surfaceRegistry: registry }));
   }
 
   const setNightLamps = (on: boolean) => {
@@ -1068,5 +1253,6 @@ export function createVillageStreet(opts: VillageStreetOpts): {
     heroLots,
   };
   group.userData.zoning = zoning;
-  return { group, setNightLamps, zoning };
+  group.userData.surfaces = registry.zones;
+  return { group, setNightLamps, zoning, surfaces: registry.zones };
 }

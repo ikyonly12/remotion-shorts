@@ -3,7 +3,12 @@
 import * as THREE from "three";
 import { Cam, V3 } from "./camera";
 
-export type SurfaceKind = "ground" | "deck" | "interior_floor" | "terrace" | "water";
+export type SurfaceKind = "ground" | "deck" | "interior_floor" | "terrace" | "water" | "road" | "void";
+// `road`: drivable carriageway (a solid surface, but NOT a place to stand a
+// warung/stall — see HazardCorridor). `void`: a KNOWN hole with no floor
+// (open stairwell, un-floored strip behind a gutter) — nothing may be
+// placed on it. Both were missing, so the registry could not tell a road
+// from dirt or a hole from ground (Stage 1, S3a).
 
 export interface SurfaceZone {
   id: string;
@@ -28,6 +33,34 @@ export interface PlacedPropSpec {
   onWater?: boolean;
   /** Optional relative scale vs canonical character head width (`1.0 = headWidth`). */
   scaleVsHead?: number;
+  /**
+   * Support relation (S6b, L066): how this prop is physically carried.
+   * - `"on-top-of"`: stands ON another prop (glass on a table, bottle on a
+   *   bench) — its (x, z) must sit inside the target's footprint and its y
+   *   must sit on the target's top.
+   * - `"inside"`: contained by another prop (fruit in a basket, clothes in
+   *   a cupboard) — its centre must sit inside the target's footprint.
+   * - `"attached-to"`: fixed to another prop (sign nailed to a wall, lamp
+   *   hung under a roof) — its centre must sit within the target's radius
+   *   plus a small margin.
+   * A prop WITH a support relation is exempt from pairwise `[CLEARANCE]`
+   * against its support target — that exemption is exactly what the old
+   * contract lacked, and why episode builders used to leave on-top props
+   * undeclared ("validateAndSnapProps has no on-top concept", jamu
+   * breakdown.ts:96-100). Declare the relation; do not omit the prop.
+   */
+  support?: { relation: "on-top-of" | "inside" | "attached-to"; targetId: string };
+  /**
+   * Real measured footprint of the placed object, in metres (S6d, L068).
+   * Take it from the object's real collider, e.g.
+   * `placeCC0Model(...).userData.collider` (`{ width, depth }`). The
+   * validator rejects a declared `radius` far below the real half-extent —
+   * the twin table was declared `radius: 0.14` while its real footprint is
+   * ~1.0 m wide, which let it "pass" clearance checks while its legs stood
+   * in the gutter. Omit only when no real object exists yet (the check is
+   * skipped, not faked).
+   */
+  actualFootprint?: { width: number; depth: number };
   visibilityPriority?: number;
   criticalPoints?: V3[];
 }
@@ -63,11 +96,13 @@ export function resolveSurfaceAt(
   if (onWater) {
     return inside.find((s) => s.kind === "water") ?? inside[0];
   }
-  const priority: SurfaceKind[] = ["deck", "terrace", "interior_floor", "ground"];
+  const priority: SurfaceKind[] = ["deck", "terrace", "interior_floor", "road", "ground"];
   for (const k of priority) {
     const match = inside.find((s) => s.kind === k);
     if (match) return match;
   }
+  // Fallback: the only zone(s) here are water/void — return the first so the
+  // caller can report [WATER_CLIP] / [VOID_SURFACE] instead of [SURFACE].
   return inside[0];
 }
 
@@ -111,9 +146,14 @@ export function isPointInCameraFrustum(pt: V3, cam: Cam, aspect = 9 / 16, maxAbs
 }
 
 /**
- * Audits & snaps props against 5 Prop Placement Contract rules:
+ * Audits & snaps props against Prop Placement Contract rules:
  * 1) Explicit non-default-white color check
  * 2) Surface containment & exact surface Y anchoring (prevents water/railing clipping)
+ * 2a) Support relations (`on-top-of` / `inside` / `attached-to`, S6b) — the
+ *     carrier must exist, the prop must sit on/in it, and the pair is then
+ *     exempt from pairwise CLEARANCE (a glass ON a table is not an overlap)
+ * 2c) Radius honesty vs the real measured footprint (S6d) — fake-small
+ *     radii (twin table 0.14 m for a ~1 m table) are rejected
  * 3) World-space clearance + active camera silhouette horizontal separation
  * 4) Canonical prop scale ratio validation (e.g. handheld umbrella >= 1.9x head)
  * 5) Critical visibility point extraction for anti-occlusion camera routing
@@ -147,6 +187,54 @@ export function validateAndSnapProps(
       if (p.x - p.radius < surf.xMin - 0.02 || p.x + p.radius > surf.xMax + 0.02) {
         violations.push(
           `[DECK_OVERHANG] '${p.id}' (x=${p.x.toFixed(2)}, r=${p.radius.toFixed(2)}) overhangs ${surf.id} [${surf.xMin}..${surf.xMax}]`,
+        );
+      }
+    }
+
+    // 2a. Support relation (S6b): a prop that stands ON / IN / ATTACHED TO
+    // another prop must name a real target, sit inside its footprint, and
+    // (for on-top-of) rest on its top. Without this, on-top props were left
+    // undeclared because pairwise CLEARANCE could never pass them.
+    if (p.support) {
+      const target = props.find((q) => q.id === p.support!.targetId);
+      if (!target) {
+        violations.push(`[SUPPORT_TARGET] '${p.id}' declares support '${p.support.relation}' on unknown target '${p.support.targetId}' — the carrying prop must be declared in the same location`);
+      } else {
+        const distXZ = Math.hypot(p.x - target.x, p.z - target.z);
+        if (p.support.relation === "on-top-of") {
+          if (distXZ > target.radius + p.radius) {
+            violations.push(`[SUPPORT_ON_TOP] '${p.id}' claims to stand on '${target.id}' but its centre is ${distXZ.toFixed(2)}m away (target radius ${target.radius.toFixed(2)}m + own radius ${p.radius.toFixed(2)}m) — it would float beside the ${target.kind}, not on it`);
+          }
+          const targetTop = (target.y ?? 0) + (target.height ?? 0);
+          if ((target.height ?? 0) > 0 && (p.y ?? 0) < targetTop - 0.2) {
+            violations.push(`[SUPPORT_ON_TOP] '${p.id}' claims to stand on '${target.id}' (top y=${targetTop.toFixed(2)}m) but sits at y=${(p.y ?? 0).toFixed(2)}m — inside/below the carrier, not on it`);
+          }
+        } else if (p.support.relation === "inside") {
+          if (distXZ > target.radius) {
+            violations.push(`[SUPPORT_INSIDE] '${p.id}' claims to be inside '${target.id}' but its centre is ${distXZ.toFixed(2)}m from the carrier centre (radius ${target.radius.toFixed(2)}m) — it sticks out of the ${target.kind}`);
+          }
+        } else if (distXZ > target.radius + p.radius + 0.2) {
+          violations.push(`[SUPPORT_ATTACHED] '${p.id}' claims to be attached to '${target.id}' but sits ${distXZ.toFixed(2)}m away (max ${(
+            target.radius + p.radius + 0.2
+          ).toFixed(2)}m) — it floats unattached`);
+        }
+      }
+    }
+
+    // 2c. Radius honesty (S6d): a declared radius far below the object's
+    // REAL measured footprint is a fake radius that defeats CLEARANCE and
+    // lets table legs stand in water. The twin table declared 0.14 m for a
+    // ~1.0 m-wide table. Reject radius < half the real half-extent, or
+    // radius > 3x the real half-extent (fake-big hides overlaps).
+    if (p.actualFootprint) {
+      const realHalf = Math.max(p.actualFootprint.width, p.actualFootprint.depth) / 2;
+      if (realHalf > 0.01 && p.radius < realHalf * 0.5) {
+        violations.push(
+          `[RADIUS_FAKE] '${p.id}' declares radius=${p.radius.toFixed(2)}m but its real footprint is ${p.actualFootprint.width.toFixed(2)}x${p.actualFootprint.depth.toFixed(2)}m (half-extent ${realHalf.toFixed(2)}m) — declare the real radius, not a shrunk one`,
+        );
+      } else if (realHalf > 0.01 && p.radius > realHalf * 3) {
+        violations.push(
+          `[RADIUS_FAKE] '${p.id}' declares radius=${p.radius.toFixed(2)}m but its real footprint is only ${p.actualFootprint.width.toFixed(2)}x${p.actualFootprint.depth.toFixed(2)}m (half-extent ${realHalf.toFixed(2)}m) — an inflated radius swallows neighbours`,
         );
       }
     }
@@ -185,13 +273,19 @@ export function validateAndSnapProps(
   }
 
   // 3. Pairwise world-space XZ clearance + camera silhouette anti-welding check
+  // A prop that is SUPPORTED by another (glass on a table) is exempt from
+  // CLEARANCE against its carrier — the support check above already proves
+  // it sits on the carrier; without the exemption an on-top prop could
+  // never pass (S6b).
+  const isSupportedPair = (a: PlacedPropSpec, b: PlacedPropSpec): boolean =>
+    a.support?.targetId === b.id || b.support?.targetId === a.id;
   for (let i = 0; i < snapped.length; i++) {
     for (let j = i + 1; j < snapped.length; j++) {
       const a = snapped[i];
       const b = snapped[j];
       const distXZ = Math.hypot(a.x - b.x, a.z - b.z);
       const reqDist = a.radius + b.radius + minClearance;
-      if (distXZ < reqDist) {
+      if (!isSupportedPair(a, b) && distXZ < reqDist) {
         violations.push(
           `[CLEARANCE] '${a.id}' and '${b.id}' overlap in XZ (dist=${distXZ.toFixed(2)}m < required ${reqDist.toFixed(2)}m)`,
         );

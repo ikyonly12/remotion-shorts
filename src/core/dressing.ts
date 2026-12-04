@@ -12,6 +12,8 @@ import { createPBRTVSet, createPBRWallPlaque } from "./pbrProps";
 import { planksHD, rep, ctex } from "./paint";
 import { boxGeo, createBucket, createPottedPlant, createWarmLightPool, V } from "./props";
 import { clockFaceTexAt, signBoardTex, tileWallHD, wallArtworkTex, WallArtTheme } from "./textures";
+import { SurfaceRegistry } from "./surfaceRegistry";
+import { createWaterFeature } from "./water";
 
 export interface UtilityPoleOpts {
   key: string;
@@ -617,14 +619,34 @@ export interface DrainageChannelOpts {
   zEnd?: number;
   bridgeZs?: number[];
   withPipes?: boolean;
+  /**
+   * Surface registry to register this channel's water with (Stage 1, S2d,
+   * L062). A drainage channel IS water data: its footprint (including the
+   * curbs) registers as a `kind: "water"` zone so no prop can be placed
+   * over it. No new water mesh is added — the bed is already wet-looking
+   * concrete below curb level, so legacy callers render identically.
+   * Pass the street/world registry whenever one exists.
+   */
+  surfaceRegistry?: SurfaceRegistry;
 }
 
 /** Realistic sloped concrete drainage channel (selokan) with cracked curbs, footbridges, and protruding drainpipes. */
 export function createStreetDrainageChannel(opts: DrainageChannelOpts): THREE.Group {
-  const { key, assets, xCenter, width = 0.72, zStart = -38, zEnd = 10, bridgeZs = [-21, -13, -5.2, 2.5], withPipes = true } = opts;
+  const { key, assets, xCenter, width = 0.72, zStart = -38, zEnd = 10, bridgeZs = [-21, -13, -5.2, 2.5], withPipes = true, surfaceRegistry } = opts;
   const g = new THREE.Group();
   const len = zEnd - zStart;
   const hw = width / 2;
+
+  // S2d/S3a: the channel footprint is water, registered through the same
+  // createWaterFeature every other water source uses.
+  createWaterFeature(surfaceRegistry, {
+    id: `drainage_${key}`,
+    xMin: xCenter - hw - 0.14,
+    xMax: xCenter + hw + 0.14,
+    zMin: zStart,
+    zMax: zEnd,
+    topY: 0.14,
+  });
 
   const curbMat = makePBRMat({
     key: `dr_curb_${key}`,
