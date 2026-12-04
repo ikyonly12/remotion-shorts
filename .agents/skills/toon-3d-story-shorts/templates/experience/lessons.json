@@ -49,8 +49,8 @@
       "origin_episodes": [
         "engine_calibration"
       ],
-      "enforced_by_gate": "qa_breakdown.mjs:ARCH_DIVERSITY",
-      "rule": "NEVER reuse identical hardcoded createPBRHouse(w:5.5,h:4.1) boxes across a street or across episodes. Every episode MUST select an unused regional village archetype (gang_padat_kota, kampung_jawa_tradisional, perumahan_lama_80an, kampung_pesisir_panggung, desa_lereng_gunung) and mix >= 3 distinct building types (1F, 2F kontrakan, limasan, warung/kiosk, stilt) with varied footprints, roof styles, and heights."
+      "enforced_by_gate": "scripts/qa_breakdown.mjs checkEpisodeDiversity [ARCH_DIVERSITY] (real since Stage 3, L085)",
+      "rule": "NEVER reuse identical hardcoded createPBRHouse(w:5.5,h:4.1) boxes across a street or across episodes. Every episode MUST select an unused regional village archetype (gang_padat_kota, kampung_jawa_tradisional, perumahan_lama_80an, kampung_pesisir_panggung, desa_lereng_gunung) and mix >= 3 distinct building types (1F, 2F kontrakan, limasan, warung/kiosk, stilt) with varied footprints, roof styles, and heights. ENFORCED FOR REAL since Stage 3 (L085): scripts/qa_breakdown.mjs checkEpisodeDiversity fails [ARCH_DIVERSITY] when the archetype repeats either of the last 2 ledger episodes OR contextualStructures lists fewer than 3 distinct structures — the tag used to be claimed here while grep proved it existed nowhere."
     },
     {
       "id": "L005_CHARACTER_ACTING_ZERO_STASIS",
@@ -85,8 +85,8 @@
       "origin_episodes": [
         "engine_calibration"
       ],
-      "enforced_by_gate": "qa_breakdown.mjs:LIVED_IN_DENSITY",
-      "rule": "Build intimate 3.2-4.2m Indonesian alley proportions (not sterile 6m highways). Dress every visible street with CC0 3D micro-clutter (utility poles + coiled fiber cables, PLN boxes, water gallons, potted ferns/anthurium, trash cans, house number plaques, wall posters) + ambient moving life (kampung cat, swaying laundry/leaves, volumetric light cones, drifting dust motes) + foreground occlusion depth."
+      "enforced_by_gate": "scripts/qa_breakdown.mjs checkEpisodeDiversity [LIVED_IN_DENSITY] (real since Stage 3, L086)",
+      "rule": "Build intimate 3.2-4.2m Indonesian alley proportions (not sterile 6m highways). Dress every visible street with CC0 3D micro-clutter (utility poles + coiled fiber cables, PLN boxes, water gallons, potted ferns/anthurium, trash cans, house number plaques, wall posters) + ambient moving life (kampung cat, swaying laundry/leaves, volumetric light cones, drifting dust motes) + foreground occlusion depth. ENFORCED FOR REAL since Stage 3 (L086): scripts/qa_breakdown.mjs checkEpisodeDiversity fails [LIVED_IN_DENSITY] when any exterior location declares 0 ambient props, or the episode declares fewer than 6 ambient props in total (calibrated below every shipped episode: ep07 14, ep08 11, ep09 8)."
     },
     {
       "id": "L008_AUDIO_SPECTRUM_AND_DOF_PRECISION",
@@ -625,8 +625,8 @@
       "origin_episodes": [
         "engine_calibration"
       ],
-      "enforced_by_gate": "scripts/check_and_render.py check_v3_anti_laziness_gates [LEDGER_REPEAT_BLOCK]",
-      "rule": "LEDGER_REPEAT_BLOCK (village archetype must not repeat one of the last 2 ledger episodes) is a BUILD-time gate: it hard-fails only while the episode is unvoiced (archetype still changeable). Once voice/words.json exists the archetype is FROZEN — the world is built, voiced and mixed — so a repeat discovered after that point demotes to a WARNING, never a preflight block. The repeat then is a ledger-staleness failure, not a fix-round defect: three consecutive episodes shipped gang_padat_kota because the ledger was out of date when the third was built (the second episode's entry said 'unknown' and the first's entry was recorded late by a parallel learn pass), so the builder's check saw no repeat. RULE: never 'fix' a frozen repeat by editing the archetype string in breakdown.ts (that falsifies metadata) or by deleting/rewriting ledger history; fix the ledger's facts (record the true archetype + mood) and let the gate warn. Keep the hard error for unvoiced episodes — that is where the gate still prevents repeats cheaply."
+      "enforced_by_gate": "scripts/check_and_render.py check_v3_anti_laziness_gates [LEDGER_REPEAT_BLOCK] (always a hard error since Stage 3, L084)",
+      "rule": "LEDGER_REPEAT_BLOCK (village archetype must not repeat one of the last 2 ledger episodes, and the (archetype, time_mood) pair must not repeat) is a BUILD-time gate and is ALWAYS a hard error — voiced or not. The old rule demoted it to a WARNING once voice/words.json existed ('archetype is FROZEN'); that demotion is REMOVED since Stage 3 (L084) because it is exactly how one archetype shipped 3 episodes in a row: the repeat was discovered after voicing and waved through. A repeat discovered late is a ledger-staleness failure that must BLOCK preflight (fix the ledger entry / rebuild the world) — never a warning. History kept for context: the 3-in-a-row happened because the ledger was out of date when the third episode was built (the second episode's entry said 'unknown' and the first's entry was recorded late by a parallel learn pass), so the builder's check saw no repeat — which is why the ledger baseline is now filled from all shipped episodes (L082) instead of starting empty. RULE: never 'fix' a repeat by editing the archetype string in breakdown.ts (that falsifies metadata) or by deleting/rewriting ledger history; fix the ledger's facts (record the true archetype + mood) and rebuild the world with an unused archetype."
     },
     {
       "id": "L_FB_CUTAWAY_IN_MAKESENTENCEBELT_SRC",
@@ -1143,6 +1143,126 @@
       ],
       "enforced_by_gate": "learn_from_episode.py --mode critique + --mode learn close gate (L077)",
       "rule": "The multimodal critique's Dimensi 1 'Urban Spatial Logic' below 7/10 BLOCKS closing the episode. Record all 7 dimension scores with learn_from_episode.py --mode critique BEFORE --mode learn (learn is the close step and requires the critique record — a missing record fails closed). D1 < 7 saves the record but exits 2; --mode learn then refuses until a spatial_logic feedback lesson for the episode exists in lessons.json (and the finding is fixed in the fix round). Threshold 7.0 calibrated: ep07 scored 9/10, ep08 8/10, ep09's gutter would score ~4-5. A low D1 is never a warning to note and ship past."
+    },
+    {
+      "id": "L078_STREET_LAYOUT_GRAMMAR",
+      "category": "world",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_world_audit.mjs + scripts/qa_set_logic.mjs (replay via computeStreetSurfaceZones); proof fixture src/series/scratch-stage3/",
+      "rule": "createVillageStreet layout is a real geometry grammar, not a label: straight | bend | variable_width | plaza | dead_end | t_junction. A new layout MUST change legs and SurfaceZones — bend turns the road axis (side leg along X), variable_width changes the width per third, plaza widens a section and adds a raised sitting-pad terrace, dead_end ends in a turnaround square + end-cap building facing down the street. Every layout parameter an episode does not pass explicitly is derived deterministically from the street seed (bend/plaza params included), so the gates replay the exact geometry from the call text alone — which is why world.ts calls must be written out in full (a shared-opts spread hides archetype/seed from the parser and makes the street UNREPLAYABLE). Two root rules the grammar taught: the plaza pad sits OUTSIDE the widened road (plaza-leg halfWidth + 0.9), never over the plaza gutter; and ground strips are clipped at the water's edge, so a wider neighbour's gutter is never swallowed by an adjacent leg's +/-2 m overhang. All 6 layouts verified with 0 ground/water overlaps."
+    },
+    {
+      "id": "L079_STREET_SEED_UNIQUE",
+      "category": "world",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_set_novelty.mjs [STREET_SEED_REPEAT]",
+      "rule": "The street seed MUST be unique across ALL earlier episodes — a repeated seed IS a repeated street (same house kinds, garden gaps, bend/plaza parameters), because every layout parameter derives from it. Two consecutive shipped episodes shared seed 20261204 and shipped the same street twice. The novelty gate hard-fails [STREET_SEED_REPEAT] when the seed matches any earlier ledger row. Pick a fresh seed per episode; never reuse a date or a round number that collides with an earlier episode."
+    },
+    {
+      "id": "L080_DRESSING_FROM_SEED_NO_COPY",
+      "category": "world",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_set_novelty.mjs [DRESSING_COPY]",
+      "rule": "CC0 dressing MUST be generated from the episode seed or placed on new coordinates — never copied block-for-block from an earlier episode. Three consecutive shipped episodes shared the same 8-line dressing block byte-for-byte (5-8 identical template+x+z triples). The novelty gate hard-fails [DRESSING_COPY] when >= 4 identical (template, x, z) triples are shared with any ONE earlier episode. Moving one prop does not fix a copied block; regenerate the dressing from the new seed."
+    },
+    {
+      "id": "L081_SET_CONTENT_HASH_GATE",
+      "category": "world",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_set_novelty.mjs [SET_HASH_REPEAT] / [SET_TOO_SIMILAR]",
+      "rule": "The novelty gate compares SET CONTENT, not labels: each episode fingerprints layout + archetype + street seed/length/width/gutter/hero-lot + mood + sign styles + dressing triples + cast outfits into a sha256 set hash, stored per episode in the ledger. An exact hash match hard-fails [SET_HASH_REPEAT]; a weighted similarity >= 0.60 hard-fails [SET_TOO_SIMILAR] (same archetype +0.25, same layout +0.20, same mood +0.10, dressing Jaccard x0.30, shared cast outfit +0.15). Changing the archetype string while keeping the same street, dressing and cast still fails — change the set, not the label."
+    },
+    {
+      "id": "L082_LEDGER_BASELINE_FILLED",
+      "category": "pipeline",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/build_ledger_baseline.mjs + scripts/qa_set_novelty.mjs (reads experience/anti_repetition_ledger.json)",
+      "rule": "The anti-repetition ledger baseline is FILLED from all shipped episode folders (11 rows, schema 3.1.0: archetype, mood/time_of_day, street seed/layout/length/width/gutter/hero-lot, set hash, dressing triples, cast outfit fingerprints) — never started from empty. An empty baseline made every gate blind: the first episodes after the wipe could repeat anything and the ledger would call it new. Rebuild the baseline with scripts/build_ledger_baseline.mjs whenever episodes are added outside the learn pass; the learn pass records the same fingerprint fields for every newly closed episode (street_seed, street_layout, set_hash, dressing, cast). Undated folders that predate the learn pass sort FIRST (chronologically oldest), never last, or they poison the gate's 'previous episode' lookups."
+    },
+    {
+      "id": "L083_RECALL_FAIL_CLOSED",
+      "category": "pipeline",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/learn_from_episode.py --mode recall [RECALL FAIL]",
+      "rule": "learn_from_episode.py --mode recall FAILS CLOSED: when no village archetype is available it prints [RECALL FAIL] to stderr and exits 1 — it NEVER falls back to the single most-overused archetype. The old fallback silently recommended the archetype that had already shipped 3x in a row whenever nothing was 'unused in history'. The recommendation window is the last 2 episodes (the same window the gates enforce), not all history: with 5 archetypes and 11 episodes 'never used' is exhausted, so recall recommends archetypes unused in the last 2. If every catalog entry was just used, add a new regional archetype to the catalog instead of shipping a repeat."
+    },
+    {
+      "id": "L084_NO_VOICE_DEMOTION",
+      "category": "pipeline",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/check_and_render.py check_v3_anti_laziness_gates [LEDGER_REPEAT_BLOCK] (always hard error)",
+      "rule": "[LEDGER_REPEAT_BLOCK] is ALWAYS a hard error — voiced or not. The old code demoted an archetype repeat (and a repeated (archetype, mood) pair) to a warning once voice/words.json existed, on the theory that the archetype was frozen after voicing; that demotion shipped one archetype 3 episodes in a row. There is no `voiced` branch in check_v3_anti_laziness_gates anymore on purpose. A repeat discovered after voicing blocks preflight: fix the ledger facts and rebuild the world, or pick the episode up as a new archetype — never wave it through as a warning."
+    },
+    {
+      "id": "L085_ARCH_DIVERSITY_REAL_GATE",
+      "category": "world",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_breakdown.mjs checkEpisodeDiversity [ARCH_DIVERSITY]",
+      "rule": "[ARCH_DIVERSITY] is a REAL gate now (scripts/qa_breakdown.mjs checkEpisodeDiversity): the episode's villageArchetype must not repeat either of the last 2 ledger episodes, AND worldContext.contextualStructures must list >= 3 DISTINCT script-specific structures (1F, 2F kontrakan, limasan, warung/kiosk, stilt) with varied footprints, roofs and heights. The lesson used to claim this tag while grep proved it existed nowhere in the code; the claim is now true. Proof on real episodes: the two most recent same-archetype episodes FAIL it, the fresh-archetype episode PASSES it."
+    },
+    {
+      "id": "L086_LIVED_IN_DENSITY_REAL_GATE",
+      "category": "world",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_breakdown.mjs checkEpisodeDiversity [LIVED_IN_DENSITY]",
+      "rule": "[LIVED_IN_DENSITY] is a REAL gate now (scripts/qa_breakdown.mjs checkEpisodeDiversity): every exterior location must declare >= 1 ambient prop, and the episode must declare >= 6 ambient props in total. The lesson used to claim this tag while grep proved it existed nowhere in the code; the claim is now true. Floors are calibrated BELOW every shipped episode (14 / 11 / 8 ambient props total, every street location >= 1), so the gate catches empty streets, not real ones. Dress the street with real CC0 micro-clutter (pots, bins, chairs, lamps, signs), not an empty road."
+    },
+    {
+      "id": "L087_CAST_ROTATION_N3",
+      "category": "world",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_set_novelty.mjs [CAST_OUTFIT_REPEAT] / [CAST_NOVELTY_QUOTA]",
+      "rule": "Cast rotates: a new episode MUST use a cast/outfit combination unused in the last N=3 episodes, and the same character must NEVER appear in the same outfit in consecutive episodes. Three consecutive shipped episodes used byte-identical hero outfits for the same three characters (same jacket/hat/hair values, only the role names changed for the crowd). The novelty gate hard-fails [CAST_OUTFIT_REPEAT] when any hero wears the same outfit fingerprint as the previous episode — under a renamed role too, because an outfit is an identity — and hard-fails [CAST_NOVELTY_QUOTA] when NO hero outfit is new in the last 3 episodes. Six genuinely different hero presets live in src/core/cast.ts HERO_OUTFIT_PRESETS (caping+stout, headband+wavy hair+glasses, mustard kebaya, white songkok+indigo batik+moustache, bob+glasses, bald+grey moustache) plus 6 new crowd outfits (bank now 18) — pick a preset that has not been worn, do not recolor an old one."
     }
   ]
 }

@@ -69,16 +69,17 @@ def check_v3_anti_laziness_gates(slug: str, ep_dir: str, lines_json: str, legacy
     errors: list[str] = []
     warnings: list[str] = []
 
-    # L049: LEDGER_REPEAT_BLOCK is a BUILD-time gate. Once an episode has a
-    # final voice (voice/words.json exists) its village archetype is FROZEN
-    # — the world is built, voiced and mixed, and changing archetype means
-    # rebuilding the whole episode. A repeat discovered only after that
-    # point is a ledger-staleness failure (the ledger was out of date when
-    # the builder picked the archetype, e.g. a parallel episode's entry
-    # recorded late, or a mis-recorded 'unknown' entry), not a fix-round
-    # defect — so it demotes to a WARNING instead of blocking preflight.
-    # Unvoiced episodes (archetype still changeable) keep the HARD error.
-    voiced = os.path.exists(os.path.join(ep_dir, "voice", "words.json"))
+    # L049 (corrected Stage 3, S5d/L084): [LEDGER_REPEAT_BLOCK] is a
+    # BUILD-time gate and it is ALWAYS a hard error — the old code demoted
+    # it to a warning once the episode had a voice (voice/words.json
+    # exists, "archetype is FROZEN"). That demotion is exactly how
+    # gang_padat_kota shipped 3x in a row: the repeat was discovered
+    # after voicing and waved through. A repeat discovered late is a
+    # ledger-staleness failure that must BLOCK preflight (fix the ledger
+    # entry / rebuild the world) — never a warning. Voiced or not, a
+    # repeated archetype or (archetype, mood) pair is a hard fail.
+    # (The `voiced` variable is gone on purpose: nothing in this function
+    # may branch on it anymore.)
 
     # 1. [LEDGER_REPEAT_BLOCK]: Require worldContext & forbid repeating last 2 episode archetypes
     if "worldContext:" not in bd_txt:
@@ -94,12 +95,10 @@ def check_v3_anti_laziness_gates(slug: str, ep_dir: str, lines_json: str, legacy
             recent = ledger.get("used_village_archetypes", [])[-2:]
             recent_arches = [r.get("archetype") for r in recent if r.get("episode") != slug]
             if cur_arch in recent_arches:
-                msg = f"[LEDGER_REPEAT_BLOCK] villageArchetype={cur_arch!r} repeats one of the last 2 episodes ({recent_arches}) — pick an unused regional archetype!"
-                (warnings if voiced else errors).append(msg + (" [L049: episode already voiced — archetype frozen, warning only]" if voiced else ""))
+                errors.append(f"[LEDGER_REPEAT_BLOCK] villageArchetype={cur_arch!r} repeats one of the last 2 episodes ({recent_arches}) — pick an unused regional archetype!")
             recent_pairs = [(r.get("archetype"), r.get("time_of_day")) for r in recent if r.get("episode") != slug]
             if cur_mood and (cur_arch, cur_mood) in recent_pairs:
-                msg = f"[LEDGER_REPEAT_BLOCK] (archetype, time_mood)=({cur_arch!r}, {cur_mood!r}) repeats recent episode!"
-                (warnings if voiced else errors).append(msg + (" [L049: episode already voiced — archetype frozen, warning only]" if voiced else ""))
+                errors.append(f"[LEDGER_REPEAT_BLOCK] (archetype, time_mood)=({cur_arch!r}, {cur_mood!r}) repeats recent episode!")
 
     # 2. [SCRIPT_TO_WORLD_FIT]: Dominant setting/domain keywords in SCRIPT.md MUST exist in world.ts/breakdown.ts
     for domain, (pat, req_tokens) in CONTEXT_DOMAIN_RULES.items():
@@ -319,6 +318,13 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     # (a character staged in the gutter, a plant on the plank deck).
     if os.path.exists(breakdown_ts) and os.path.exists(world_ts):
         run(["node", "scripts/qa_set_logic.mjs", breakdown_ts, world_ts])
+    # S1/S5 (Stage 3): the set-novelty gate runs on the same pair — seed
+    # uniqueness, dressing copy, set-content hash/similarity, cast
+    # rotation and 3-in-a-row archetype. A breakdown that passes the
+    # world audit and the set-logic gate can still fail here (same seed
+    # as the previous episode, same dressing block, same hero outfits).
+    if os.path.exists(breakdown_ts) and os.path.exists(world_ts):
+        run(["node", "scripts/qa_set_novelty.mjs", slug, breakdown_ts, world_ts])
     check_v3_anti_laziness_gates(slug, ep_dir, lines_json, legacy=legacy)
     run(["npx", "tsc", "--noEmit"])
     run(["npx", "eslint", "src/core", ep_dir, "src/Root.tsx"])
