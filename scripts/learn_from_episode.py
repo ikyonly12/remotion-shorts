@@ -21,6 +21,21 @@ more diverse, and more creatively surprising with every produced episode:
        - `experience/CHANGELOG.md` (transparent evolution audit log)
      and optionally runs `sync_skill.py --update --sync-global --check`.
 
+     `--mode learn` is the episode CLOSE step, and it enforces the S7 Dimensi 1
+     rule (L077): it REFUSES to close an episode whose recorded multimodal
+     critique (see `--mode critique`) scores Dimensi 1 "Urban Spatial Logic"
+     below 7/10, unless a `spatial_logic` feedback lesson for the episode
+     exists in `lessons.json`. A low D1 is a hard block, not a warning.
+
+  2b. Multimodal Critique Record (`--mode critique --slug <slug> --scores <file.json>`):
+     Records the agent's 7-dimension scores from watching the stitched MP4
+     (playbook §4) into `experience/critiques/<slug>.json`. Scores file:
+     {"dimensions": {"dim1": 8, ..., "dim7": 7}, "notes": {"dim1": "..."},
+      "mp4": "out/final/<slug>/<slug>-1080p.mp4"}. Dimensi 1 below 7/10
+     saves the record but exits 2 with a hard block: the episode may NOT
+     be closed until the finding is recorded via `--mode feedback
+     --category spatial_logic` (and fixed in the fix round).
+
   3. Human Feedback Ingestion (`--mode feedback --slug <slug> --category <cat> --note "..."`):
      Records user critiques directly into `episodes.jsonl`, creates or boosts an
      enforceable lesson in `lessons.json`, appends to `CHANGELOG.md`, and syncs.
@@ -43,7 +58,18 @@ LESSONS_FILE = EXP_DIR / "lessons.json"
 LEDGER_FILE = EXP_DIR / "anti_repetition_ledger.json"
 PLAYBOOK_FILE = EXP_DIR / "creative_playbook.json"
 CHANGELOG_FILE = EXP_DIR / "CHANGELOG.md"
+CRITIQUES_DIR = EXP_DIR / "critiques"
 SYNC_SCRIPT = REPO / ".agents/skills/toon-3d-story-shorts/scripts/sync_skill.py"
+
+# S7 (L077): Dimensi 1 "Urban Spatial Logic" (0-10) below this score is a
+# HARD block on closing the episode. Calibration: ep07 scored 9/10, ep08
+# 8/10; ep09's gutter (seller standing IN the ditch, bench + cat + plants
+# in the water, warung without dry access) would score ~4-5. Below 7
+# means spatial-logic defects a viewer would notice — the episode may
+# not be closed until the finding is recorded as a spatial_logic
+# feedback lesson (and fixed in the fix round).
+DIM1_MIN_SCORE = 7.0
+DIMENSION_KEYS = [f"dim{i}" for i in range(1, 8)]
 
 
 def _load_json(path: pathlib.Path, default: Any) -> Any:
@@ -300,6 +326,91 @@ def cmd_recall(slug: str) -> int:
     return 0
 
 
+def cmd_critique(slug: str, scores_path: pathlib.Path) -> int:
+    """Records the 7-dimension multimodal critique (playbook §4) for an episode.
+
+    Scores file schema:
+      {"dimensions": {"dim1": 8, "dim2": 7, ..., "dim7": 7},
+       "notes": {"dim1": "warung frontage dry, one bare side wall in shot 6"},
+       "mp4": "out/final/<slug>/<slug>-1080p.mp4"}
+    Returns 0 when Dimensi 1 is at/above the threshold, 2 when it is
+    below (the record is still saved — the block is the point, and the
+    follow-up must be able to reference the recorded score).
+    """
+    data = json.loads(scores_path.read_text(encoding="utf-8"))
+    dims = data.get("dimensions", {})
+    missing = [k for k in DIMENSION_KEYS if k not in dims]
+    if missing:
+        print(f"[CRITIQUE FAIL] scores file {scores_path} is missing dimensions: {missing} — all 7 dimensions (dim1..dim7) must be scored 0-10.", file=sys.stderr)
+        return 2
+    bad = [k for k in DIMENSION_KEYS if not isinstance(dims[k], (int, float)) or not 0 <= float(dims[k]) <= 10]
+    if bad:
+        print(f"[CRITIQUE FAIL] dimensions must be numbers 0-10, bad: {bad}", file=sys.stderr)
+        return 2
+    notes = data.get("notes", {})
+    record = {
+        "episode_id": slug,
+        "date": datetime.date.today().isoformat(),
+        "mp4": data.get("mp4", ""),
+        "dimensions": {k: float(dims[k]) for k in DIMENSION_KEYS},
+        "notes": {k: str(v) for k, v in notes.items() if k in DIMENSION_KEYS},
+        "dim1_blocked": float(dims["dim1"]) < DIM1_MIN_SCORE,
+    }
+    CRITIQUES_DIR.mkdir(parents=True, exist_ok=True)
+    _save_json(CRITIQUES_DIR / f"{slug}.json", record)
+    dim1 = float(dims["dim1"])
+    print(f"[CRITIQUE RECORDED] '{slug}': " + ", ".join(f"{k}={dims[k]}" for k in DIMENSION_KEYS) + f" -> {CRITIQUES_DIR / f'{slug}.json'}")
+    if dim1 < DIM1_MIN_SCORE:
+        print(
+            f"[DIM1 BLOCK] Dimensi 1 'Urban Spatial Logic' = {dim1}/10 < {DIM1_MIN_SCORE} — this episode may NOT be closed. "
+            f"Record the finding before closing:\n"
+            f"  python scripts/learn_from_episode.py --mode feedback --slug {slug} --category spatial_logic "
+            f"--note \"<what is spatially wrong, where, and the fix>\" --severity high --auto-sync\n"
+            f"(--mode learn will refuse until that lesson exists.)",
+            file=sys.stderr,
+        )
+        return 2
+    print(f"[DIM1 OK] Dimensi 1 = {dim1}/10 (>= {DIM1_MIN_SCORE}) — episode may be closed by --mode learn.")
+    return 0
+
+
+def _dim1_close_check(slug: str) -> tuple[bool, str]:
+    """S7 close gate (L077): is this episode allowed to be closed?
+
+    Returns (True, note) when the recorded Dimensi 1 is at/above the
+    threshold, or below it but resolved by a `spatial_logic` feedback
+    lesson for this episode; (False, reason) otherwise. A missing
+    critique record fails closed — an unscored episode cannot prove its
+    spatial logic is sound.
+    """
+    critique_path = CRITIQUES_DIR / f"{slug}.json"
+    if not critique_path.exists():
+        return False, (
+            f"No multimodal critique recorded for '{slug}' ({critique_path} missing) — "
+            f"watch the stitched MP4 (playbook §4) and record all 7 dimension scores first:\n"
+            f"  python scripts/learn_from_episode.py --mode critique --slug {slug} --scores <scores.json>\n"
+            f"(--mode learn is the episode CLOSE step and requires the critique record.)"
+        )
+    critique = _load_json(critique_path, {})
+    dim1 = float(critique.get("dimensions", {}).get("dim1", 0))
+    if dim1 >= DIM1_MIN_SCORE:
+        return True, f"Dimensi 1 = {dim1}/10 (>= {DIM1_MIN_SCORE})"
+    lessons_db = _load_json(LESSONS_FILE, {"lessons": []})
+    resolving = [
+        ls["id"] for ls in lessons_db.get("lessons", [])
+        if ls.get("category") == "spatial_logic" and slug in (ls.get("origin_episodes") or [])
+    ]
+    if resolving:
+        return True, f"Dimensi 1 = {dim1}/10 (< {DIM1_MIN_SCORE}) but resolved by feedback lesson(s): {', '.join(resolving)}"
+    return False, (
+        f"Dimensi 1 'Urban Spatial Logic' = {dim1}/10 < {DIM1_MIN_SCORE} for '{slug}' and no "
+        f"`spatial_logic` feedback lesson exists for this episode — the episode may NOT be closed. "
+        f"Record the finding (and fix it in the fix round) first:\n"
+        f"  python scripts/learn_from_episode.py --mode feedback --slug {slug} --category spatial_logic "
+        f"--note \"<what is spatially wrong, where, and the fix>\" --severity high --auto-sync"
+    )
+
+
 def cmd_learn(
     slug: str,
     mp4: pathlib.Path,
@@ -309,6 +420,13 @@ def cmd_learn(
     surprises: list[str],
     auto_sync: bool,
 ) -> int:
+    # S7 (L077): the close gate runs FIRST, before any writes — a
+    # blocked episode must not get a composite score, a ledger entry,
+    # or a changelog line pretending it closed cleanly.
+    dim1_ok, dim1_note = _dim1_close_check(slug)
+    if not dim1_ok:
+        print(f"[LEARN BLOCKED] {dim1_note}", file=sys.stderr)
+        return 1
     metrics = {}
     if mp4.exists():
         metrics.update(_probe_mp4(mp4))
@@ -325,6 +443,7 @@ def cmd_learn(
     changelog_bullets = [
         f"Evaluated `{slug}`: Composite **{score}/100** (vs Champion `{lessons_db.get('champion_episode')}` `{prev_champ}/100` -> {'NEW CHAMPION!' if beat_champ else 'BELOW CHAMPION'})",
         f"Metrics: size={metrics.get('size_mb')}MB ({metrics.get('video_mbps')}Mbps), LRA={metrics.get('lra')}, dark={metrics.get('dark_crush_med')}%, DoF={metrics.get('dof_bg_subj')}, camFams={metrics.get('camera_angle_families')}, archDiv={metrics.get('arch_diversity_score')}",
+        f"Multimodal critique Dimensi 1: {dim1_note}",
     ]
 
     # Auto-update champion & lesson weights
@@ -402,7 +521,7 @@ def cmd_learn(
 
     print(f"[LEARN PASS] Episode '{slug}' scored {score}/100 ({'NEW CHAMPION' if beat_champ else f'vs champ {prev_champ}'}). Weaknesses: {weaknesses or 'none'}")
     print(
-        "[NEXT MANDATORY STEP — MULTIMODAL MP4 CRITIQUE (v3.3)]:\n"
+        "[NEXT MANDATORY STEP — MULTIMODAL MP4 CRITIQUE (v3.3, S7/L077)]:\n"
         f"  Open & watch '{mp4}' directly with your multimodal video+audio reader (NOT only static grids!) and inspect:\n"
         "  1) Urban Spatial Logic & Varied Architecture (zero mid-road buildings, diverse plaster/perumahan/balcony facades, open garden gaps)\n"
         "  2) 2D-Welded Handheld Props & Zero-Floating (ALL buckets/megaphones/lanterns/tools drawn 2D on hands, zero 3D floating socket props!)\n"
@@ -410,7 +529,11 @@ def cmd_learn(
         "  4) Zero Green-White Signboards (zero plang_rt_rw/classic_enamel; authentic wood/banner/chalk/blue-number plates & illustrated art)\n"
         "  5) 2D-3D Acting, Crowd Diversity & Continuity (bodyBack when moving away, run/squash animation, varied cast size + village crowds, state/clock sync)\n"
         "  6) Audio Realism & Commercial Safety (real CC0 recordings for real_world sounds, comedic_gag allowed, Voice DSP on megaphones/phones)\n"
-        "  7) Camera Grammar v3.3, Transitions & Subtitles (crashZoom/orbitArc/followTrack/parallaxReveal, Rule B cross-dissolve on location/subject change, hard cut only on same-subject size/angle change with camera movement, clean subtitles)"
+        "  7) Camera Grammar v3.3, Transitions & Subtitles (crashZoom/orbitArc/followTrack/parallaxReveal, Rule B cross-dissolve on location/subject change, hard cut only on same-subject size/angle change with camera movement, clean subtitles)\n"
+        "  Then RECORD the scores BEFORE closing the episode:\n"
+        f"    python scripts/learn_from_episode.py --mode critique --slug {slug} --scores <scores.json>\n"
+        f"  (scores.json: {{\"dimensions\": {{\"dim1\": 8, ..., \"dim7\": 7}}, \"notes\": {{\"dim1\": \"...\"}}, \"mp4\": \"{mp4}\"}})\n"
+        f"  Dimensi 1 < {DIM1_MIN_SCORE}/10 BLOCKS the close: --mode learn refuses until a --mode feedback --category spatial_logic lesson for this episode exists."
     )
     return 0
 
@@ -434,12 +557,14 @@ def cmd_feedback(slug: str, category: str, note: str, severity: str, auto_sync: 
     if auto_sync:
         _sync_skill()
     print(f"[FEEDBACK LEARNED] Added {slug_id} ({severity}) and logged to experience/CHANGELOG.md")
+    if category == "spatial_logic":
+        print(f"[DIM1] This spatial_logic lesson resolves the Dimensi 1 close block for '{slug}' — --mode learn may now close the episode (after the fix round).")
     return 0
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Self-Evolving Learning by Experience Engine (v3.0)")
-    ap.add_argument("--mode", choices=["recall", "learn", "feedback"], required=True)
+    ap.add_argument("--mode", choices=["recall", "learn", "feedback", "critique"], required=True)
     ap.add_argument("--slug", required=True)
     ap.add_argument("--mp4", default="")
     ap.add_argument("--qa-dir", default="")
@@ -449,11 +574,17 @@ def main() -> int:
     ap.add_argument("--category", default="general")
     ap.add_argument("--severity", default="high", choices=["critical", "high", "medium", "low"])
     ap.add_argument("--note", default="")
+    ap.add_argument("--scores", default="", help="Path to the 7-dimension critique scores JSON (for --mode critique)")
     ap.add_argument("--auto-sync", action="store_true")
     args = ap.parse_args()
 
     if args.mode == "recall":
         return cmd_recall(args.slug)
+    if args.mode == "critique":
+        if not args.scores:
+            print("[CRITIQUE FAIL] --mode critique requires --scores <scores.json>", file=sys.stderr)
+            return 2
+        return cmd_critique(args.slug, pathlib.Path(args.scores))
     if args.mode == "learn":
         surprises = [s.strip() for s in args.surprises.split(",") if s.strip()]
         return cmd_learn(

@@ -61,6 +61,12 @@ fingerprint, and learned weight updates here via `scripts/learn_from_episode.py`
 
 def sanitize_experience_bytes(rel_name: str, raw: bytes) -> bytes:
     """Produces a 100% commercial-release sanitized template for experience/* (zero private creator episodes!)."""
+    if rel_name.startswith("critiques/"):
+        # S7: multimodal critique records are per-workspace private records
+        # (episode slug + reviewer notes) — they are never distributed.
+        # iter_repo_pairs excludes them too; this is the belt-and-braces
+        # guard so a stray critiques file can never ship a private slug.
+        return b""
     if rel_name == "episodes.jsonl":
         return b""
     if rel_name == "CHANGELOG.md":
@@ -187,6 +193,9 @@ def iter_repo_pairs(repo: pathlib.Path) -> list[tuple[pathlib.Path, pathlib.Path
             if not f.is_file():
                 continue
             if "__pycache__" in f.parts or f.suffix not in exts:
+                continue
+            if src_rel == "experience" and "critiques" in f.parts:
+                # S7: per-workspace private critique records — never synced.
                 continue
             rel = f.relative_to(src_root)
             pairs.append((f, dst_root / rel))
