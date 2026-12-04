@@ -147,7 +147,9 @@ export function createJamuGlassRig(opts: { key: string }): { group: THREE.Group 
     roughness: 0.08,
     metalness: 0.05,
     transparent: true,
-    opacity: 0.32,
+    // R1 FIX (D2): opacity 0.32 washed the yellow liquid to pale cream.
+    // 0.16 lets the saturated liquid read through the glass wall.
+    opacity: 0.16,
     depthWrite: false,
   });
   const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.11, 20, 1, true), glassMat);
@@ -159,21 +161,59 @@ export function createJamuGlassRig(opts: { key: string }): { group: THREE.Group 
   group.add(glassBottom);
 
   // Yellow jamu liquid + darker turmeric sediment settled at the bottom.
-  const liquidMat = new THREE.MeshStandardMaterial({ color: "#e9b10f", roughness: 0.3 });
-  const liquid = new THREE.Mesh(new THREE.CylinderGeometry(0.041, 0.038, 0.085, 20), liquidMat);
-  liquid.position.set(0, 0.06, 0);
+  // R1 FIX (D2): three stacked causes made the drink read as pale cream
+  // with no sediment/bubbles/steam visible —
+  //   1. the liquid was a flat #e9b10f under bright morning sun + bloom;
+  //      it is now deeper #d98f00 with a warm emissive lift so it stays
+  //      yellow jamu under the key light;
+  //   2. the sediment (0.008 tall) sat ENTIRELY inside the opaque liquid
+  //      cylinder, so it was invisible by construction. The liquid is now
+  //      shorter (spans 0.037..0.101) and the sediment taller (0.015..0.039),
+  //      so a dark turmeric band shows BELOW the liquid line;
+  //   3. the bubbles were 0.005-0.008 m — sub-pixel at macro distance.
+  //      They are now 0.008-0.013 m, five of them, at varied depths.
+  const liquidMat = new THREE.MeshStandardMaterial({
+    color: "#d98f00",
+    emissive: "#6e4a00",
+    emissiveIntensity: 0.5,
+    roughness: 0.25,
+  });
+  const liquid = new THREE.Mesh(new THREE.CylinderGeometry(0.041, 0.038, 0.064, 20), liquidMat);
+  liquid.position.set(0, 0.069, 0);
   group.add(liquid);
-  const sedimentMat = new THREE.MeshStandardMaterial({ color: "#b97a08", roughness: 0.6 });
-  const sediment = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.008, 20), sedimentMat);
-  sediment.position.set(0, 0.022, 0);
+  const sedimentMat = new THREE.MeshStandardMaterial({ color: "#8a5a06", roughness: 0.6 });
+  const sediment = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.024, 20), sedimentMat);
+  sediment.position.set(0, 0.027, 0);
   group.add(sediment);
 
   // A few tiny bubbles rising through the liquid (the "freshly poured" read).
-  const bubbleMat = new THREE.MeshBasicMaterial({ color: "#fff3c4", transparent: true, opacity: 0.9 });
-  for (const [bx, by, br] of [[-0.015, 0.05, 0.006], [0.012, 0.07, 0.008], [0.0, 0.09, 0.005]] as Array<[number, number, number]>) {
+  const bubbleMat = new THREE.MeshBasicMaterial({ color: "#fff0b0", transparent: true, opacity: 0.95 });
+  for (const [bx, by, br, bz] of [
+    [-0.015, 0.05, 0.01, 0.008],
+    [0.012, 0.065, 0.013, -0.01],
+    [0.0, 0.085, 0.009, 0.012],
+    [0.018, 0.05, 0.008, -0.005],
+    [-0.008, 0.095, 0.011, 0.0],
+  ] as Array<[number, number, number, number]>) {
     const bubble = new THREE.Mesh(new THREE.SphereGeometry(br, 8, 6), bubbleMat);
-    bubble.position.set(bx, by, 0);
+    bubble.position.set(bx, by, bz);
     group.add(bubble);
+  }
+
+  // Thin steam wisps above the rim (R1 FIX D2): the atmosphere steam is
+  // culled within 1.8 m of the camera, so at the 0.43 m macro distance no
+  // steam was visible at all. These rig-local wisps read as "uap" in the
+  // macro and as a faint curl in wide shots.
+  const steamMat = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.28, depthWrite: false });
+  for (const [sx, sy, sr, sh, tilt] of [
+    [-0.012, 0.17, 0.014, 0.09, 0.12],
+    [0.01, 0.19, 0.011, 0.11, -0.15],
+    [0.0, 0.22, 0.009, 0.08, 0.06],
+  ] as Array<[number, number, number, number, number]>) {
+    const wisp = new THREE.Mesh(new THREE.ConeGeometry(sr, sh, 8), steamMat);
+    wisp.position.set(sx, sy, 0);
+    wisp.rotation.z = tilt;
+    group.add(wisp);
   }
   return { group };
 }
@@ -194,23 +234,59 @@ export function createSugarPourRig(opts: { key: string }): { group: THREE.Group 
   const sackMat = makePBRMat({ key: `jm_sk_${key}`, color: "#e8ddc0", roughness: 0.95 });
   const tieMat = makePBRMat({ key: `jm_sk2_${key}`, color: "#a8875a", roughness: 0.9 });
   // Canvas sack leaning on a small wooden wedge above-left of the mouth.
-  const wedge = new THREE.Mesh(boxGeo(V(-0.24, 0, -0.05), V(-0.1, 0.16, 0.05), 0, true), tieMat);
+  // R1 FIX (m1): the old sack (centre y 0.44, bottom 0.334) FLOATED 0.17 m
+  // above the 0.16 m wedge — a featureless white blob cut at the frame top,
+  // which is why it read as abstract. The wedge is now 0.30 tall and the
+  // sack rests ON it (bottom 0.30), flatter (scale y 1.0) and less tilted,
+  // with a "GULA" paper tag on its camera-facing (+z) side so it reads as
+  // a sugar bag, not a blob.
+  const wedge = new THREE.Mesh(boxGeo(V(-0.24, 0, -0.05), V(-0.1, 0.3, 0.05), 0, true), tieMat);
   wedge.castShadow = true;
   group.add(wedge);
   const sack = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), sackMat);
-  sack.scale.set(1, 1.25, 0.75);
-  sack.position.set(-0.17, 0.44, -0.02);
-  sack.rotation.z = 0.85;
+  sack.scale.set(1.15, 1.0, 0.8);
+  sack.position.set(-0.19, 0.385, -0.02);
+  sack.rotation.z = 0.55;
   sack.castShadow = true;
   group.add(sack);
+  const gulaTex = ctex(`jm_gl_${key}`, 128, 64, (g) => {
+    g.fillStyle = "#f2e7c8";
+    g.fillRect(0, 0, 128, 64);
+    g.fillStyle = "#2b2118";
+    g.font = "bold 34px sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText("GULA", 64, 34);
+  });
+  const gulaLabel = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.09, 0.045),
+    new THREE.MeshBasicMaterial({ map: gulaTex, side: THREE.FrontSide, transparent: false }),
+  );
+  gulaLabel.position.set(-0.19, 0.385, 0.052);
+  gulaLabel.rotation.y = 0.15;
+  gulaLabel.layers.set(NOINK);
+  group.add(gulaLabel);
   const tie = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.07, 8), tieMat);
-  tie.position.set(-0.1, 0.52, -0.02);
+  tie.position.set(-0.12, 0.47, -0.02);
   tie.rotation.z = -0.7;
   group.add(tie);
 
   // White sugar stream from the sack mouth down into the bottle mouth.
+  // R1 FIX (m1): the old 0.011-radius tube read as a solid white stick, so
+  // "no sugar flow was visible". The stream is now thinner (0.008) with
+  // falling sugar grains (dots) along its path, so it reads as pouring.
   const sugarMat = new THREE.MeshStandardMaterial({ color: "#f6f2e8", roughness: 0.9 });
-  group.add(tubeBetween([-0.105, 0.4, -0.01], [0, 0.315, 0], 0.011, sugarMat));
+  group.add(tubeBetween([-0.1, 0.42, -0.01], [0, 0.315, 0], 0.008, sugarMat));
+  for (const [gx, gy, gz, gr] of [
+    [-0.075, 0.4, -0.005, 0.005],
+    [-0.05, 0.375, 0.005, 0.004],
+    [-0.028, 0.35, -0.008, 0.005],
+    [-0.008, 0.33, 0.003, 0.004],
+  ] as Array<[number, number, number, number]>) {
+    const grain = new THREE.Mesh(new THREE.SphereGeometry(gr, 6, 5), sugarMat);
+    grain.position.set(gx, gy, gz);
+    group.add(grain);
+  }
   const heap = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.02, 12), sugarMat);
   heap.position.set(0, 0.325, 0);
   group.add(heap);

@@ -738,6 +738,90 @@
       ],
       "enforced_by_gate": "coordinator brief: delivery flow (live log)",
       "rule": "After the 3x3 stills QA grid is sent to the user, NEVER stop to wait for a user verdict - the user already waived approval for this step (delivery rule 2026-12-04: grid -> 1 fix round -> full cloud render, directly). The grid is a live-log report, not a gate. Proceed immediately to the single fix round, then straight to the full cloud render. ep08 lost ~11.5 h of idle time because the coordinator stopped after sending the grid at 01:05 WIB and waited for a verdict until the user complained at 12:46 WIB. The only valid stop points are hard technical blockers (failed run, missing credential) - and even then report immediately, never sit silent. A coordinator that goes quiet after the grid has failed its brief."
+    },
+    {
+      "id": "L051_MACRO_SIZE_NOT_DISTANCE",
+      "category": "camera",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "jamu-air-gula"
+      ],
+      "enforced_by_gate": "human_feedback:framing + qa_camera G2 warn",
+      "rule": "Macro framing is judged by SUBJECT SIZE (40-80% of frame height, L024), never by distance alone: ep09 S5 rendered the 0.11 m jamu glass at ~17% of frame height from a 1.08 m macro offset (the default ~1.5 m macro offsets are for metre-scale subjects, not 0.11 m props). A 0.11 m prop needs a ~0.43 m push-in to reach 40-54%. Always project the subject's real height through the camera (dist x tan(fov/2)) before locking a macro offset, and verify the percentage in stills."
+    },
+    {
+      "id": "L052_FOREGROUND_TABLE_ON_SIGHTLINE",
+      "category": "framing",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "jamu-air-gula"
+      ],
+      "enforced_by_gate": "human_feedback:framing",
+      "rule": "Never stage a table (or any waist-high prop) on the camera-to-subject sightline in front of a seated subject: ep09 S19's table stood 1.9 m from the camera on the sightline and filled the bottom 45% of the frame as an opaque DoF blur band, hiding the bottle entirely (21.6 deg off-axis) and covering the torso. Fix by shooting ALONG the table-to-subject axis (camera due south of the table, looking slightly down) so the table reads as a tabletop with the prop on it, and split the DoF focus between prop and face instead of face-only."
+    },
+    {
+      "id": "L053_CUTAWAY_NEIGHBOUR_LABEL_HALF_IN",
+      "category": "cutaway",
+      "severity": "high",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "jamu-air-gula"
+      ],
+      "enforced_by_gate": "human_feedback:framing",
+      "rule": "A cutaway slice camera must push the NEIGHBOUR slice's label FULLY out of frame, never half-in: ep09 S17 left the brain title label half-cut at the left edge ('...AS ENDORFIN / ...PAMIN') while its own labels were fine, and S16/S18 had the same class (LEVINE half-cut / receptor on the frame edge). Rig labels are ~1.45 m wide on a 4.2 m rig, so slice centres must be offset (and the orbit centred on the slice subject, not the rig centre) until the neighbour label is fully out at u=0 AND u=1 — verify by projecting the neighbour label's edges, not just the subject's."
+    },
+    {
+      "id": "L054_PROP_BODY_INTRUDES_PAST_CENTRE",
+      "category": "framing",
+      "severity": "high",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "jamu-air-gula"
+      ],
+      "enforced_by_gate": "human_feedback:framing",
+      "rule": "A prop whose CENTRE is out of frame can still intrude: ep09 S14's kerupuk jar sat 17 deg off-axis (centre ndc_x 1.72) yet its 0.23 m body slashed the right edge, red lid and all. Framing checks must project the prop's FULL EXTENT (centre +/- half-size), not its centre point — a centre just outside the edge with a wide body still reads as 'cut at the edge'. Rotate the approach angle (not just pull back) to clear it."
+    },
+    {
+      "id": "L055_POUR_TARGET_MUST_BE_IN_FRAME",
+      "category": "framing",
+      "severity": "high",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "jamu-air-gula"
+      ],
+      "enforced_by_gate": "human_feedback:framing",
+      "rule": "A pouring shot is broken if the receiving glass is not in frame: ep09 S2 showed Bu Siti pouring from the teko with no glass visible — the bench glass sat 1.05 m lateral (23 deg off-axis) from a look locked on her. A lowReveal/speaker look locked on the pourer cannot include a 1 m-offset target; shift the look subject to the pourer-target midpoint (or pull back + widen) and verify the target's projection at u=0/0.5/1."
+    },
+    {
+      "id": "L056_CROWD_ON_HERO_SIGHTLINE",
+      "category": "crowd",
+      "severity": "high",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "jamu-air-gula"
+      ],
+      "enforced_by_gate": "human_feedback:framing + qa_occlusion O2",
+      "rule": "Queue/crowd members must be checked against the TWO-SHOT camera's hero sightlines, not just pairwise spacing: ep09 S11 q2 (denim outfit) stood at ndc_x 0.33, 0.08 left of the front-warga hero's head (~70% hidden behind him), and q4 sat 0.15 right of Pak RT's head (half hidden) — both passed the >=0.8 m lateral-separation rule yet hid behind heroes on camera. Project every crowd card onto each shot's hero rays (camera -> hero, extended) and move any card within ~0.3 m of a ray."
+    },
+    {
+      "id": "L057_SEDIMENT_INSIDE_OPAQUE_LIQUID_INVISIBLE",
+      "category": "props",
+      "severity": "high",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "jamu-air-gula"
+      ],
+      "enforced_by_gate": "human_feedback:props",
+      "rule": "A detail hidden INSIDE an opaque mesh is invisible by construction, no matter how carefully modelled: ep09 S5's turmeric sediment (0.008 tall) sat entirely inside the opaque liquid cylinder, the 0.005-0.008 m bubbles were sub-pixel at macro distance, and the atmosphere steam is culled within 1.8 m of the camera so no steam showed at the 0.43 m macro. Make sediment a visible band BELOW the liquid line (shorten the liquid, thicken the sediment), size bubbles for the shooting distance (0.008-0.013 m), give the liquid a warm emissive lift so it stays yellow under the key light, and put macro-visible steam wisps on the rig itself."
     }
   ]
 }

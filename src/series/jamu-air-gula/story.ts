@@ -124,7 +124,7 @@ export function rtWalkPos(f: number): [number, number, number] {
 }
 
 export const DOF_STOPS: DofStop[] = [
-  { f: 0, cInf: 11.0, focus: () => [4.0, 1.5, -4.0] },
+  { f: 0, cInf: 11.0, focus: () => [3.1, 1.5, -4.0] },
   { f: 66, cInf: 14.5, focus: () => [BU_SITI_BASE[0], 1.45, BU_SITI_BASE[2]] },
   { f: 123, cInf: 10.5, focus: () => [-2.3, 1.2, -11.3] },
   { f: 239, cInf: 15.5, focus: () => [PAK_RT_TERAS_BASE[0], 1.45, PAK_RT_TERAS_BASE[2]] },
@@ -139,11 +139,15 @@ export const DOF_STOPS: DofStop[] = [
   { f: 961, cInf: 14.5, focus: () => [BU_SITI_WARUNG_BASE[0], 1.45, BU_SITI_WARUNG_BASE[2]] },
   { f: 1062, cInf: 15.5, focus: () => [SUGAR_POUR_POS[0], SUGAR_POUR_POS[1], SUGAR_POUR_POS[2]] },
   { f: 1110, cInf: 12.5, focus: () => [0, 1.35, -17.4] },
-  { f: 1201, cInf: 10.5, focus: () => [CUTAWAY_CORE[0], 1.35, CUTAWAY_CORE[2]] },
-  { f: 1250, cInf: 12.0, focus: () => [CUTAWAY_CORE[0], 1.5, CUTAWAY_CORE[2]] },
-  { f: 1382, cInf: 10.0, focus: () => [CUTAWAY_CORE[0], 1.1, CUTAWAY_CORE[2]] },
-  { f: 1554, cInf: 14.5, focus: () => [PAK_RT_TERAS_BASE[0], 1.05, PAK_RT_TERAS_BASE[2]] },
-  { f: 1801, cInf: 10.5, focus: () => [2.6, 1.1, -3.8] },
+  { f: 1201, cInf: 10.5, focus: () => [-0.55, 1.5, CUTAWAY_CORE[2]] },
+  { f: 1250, cInf: 12.0, focus: () => [1.15, 1.5, CUTAWAY_CORE[2]] },
+  { f: 1382, cInf: 10.0, focus: () => [1.1, 1.1, CUTAWAY_CORE[2]] },
+  // R1 FIX (D1): S19 focus sits BETWEEN the table bottle and Pak RT's face
+  // ([-2.2,0.95,-10.6], cInf 11.0) so the bottle is recognisable instead of
+  // a blur smear, while the face stays sharp — the old face-only focus
+  // (cInf 14.5) left the 1.35 m-distant bottle fully defocused.
+  { f: 1554, cInf: 11.0, focus: () => [-2.2, 0.95, -10.6] },
+  { f: 1801, cInf: 10.5, focus: () => [2.9, 1.15, -3.8] },
 ];
 
 export function cameraFor(shotId: number, f: number): Cam {
@@ -155,23 +159,32 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 1:
       // Parallax reveal: lateral slide past the plank-road foreground onto
       // Warung Jamu Bu Siti — bottles on the etalase, Pak RT sipping jamu.
+      // R1 FIX (D3): the old subject x=4.0 put Pak RT (x=1.7) at ndc -0.99,
+      // half out of frame left. Subject x=3.1 + fov 54 + pulled-back slide
+      // keeps BOTH heroes whole at u=0/0.5/1 with the sign inside (verified
+      // by projection: Pak RT head -0.36..-0.54, sign near +0.57..+0.67).
       return parallaxRevealShot({
-        subject: [4.0, 1.5, -4.0],
-        startPos: [-0.9, 1.9, 2.2],
-        endPos: [0.4, 1.85, 1.4],
+        subject: [3.1, 1.5, -4.0],
+        startPos: [-1.3, 2.0, 3.0],
+        endPos: [0.0, 1.9, 2.2],
         progress: u,
-        fov: 50,
+        fov: 54,
         t,
       });
     case 2:
       // Low reveal: Bu Siti pours yellow jamu from the teko into the glass
       // on the bench — thin steam rising. Camera from the street front-left
       // so the warung saung never blocks her; glass whole in frame (D6).
+      // R1 FIX (D6): the old look locked on Bu Siti put the bench glass
+      // (1.05 m lateral, 23 deg off-axis) OUT of frame right. The look
+      // subject is now the Bu Siti <-> glass midpoint [2.95,0,-3.55] with
+      // a pulled-back/wider camera, so pourer AND pour target share the
+      // frame (verified by projection at u=0/0.5/1).
       return lowRevealShot({
-        subject: BU_SITI_BASE,
-        camOffset: [-0.9, 0, 2.6],
-        height: 0.7,
-        fov: 46,
+        subject: [2.95, 0, -3.55],
+        camOffset: [-1.2, 0, 3.4],
+        height: 0.8,
+        fov: 50,
         rollDeg: 0,
         progress: u,
       });
@@ -204,11 +217,16 @@ export function cameraFor(shotId: number, f: number): Cam {
       // Macro insert: the standalone 3D jamu glass on the teras table (L041)
       // — turmeric sediment at the bottom, bubbles rising, thin steam.
       // The glass is 1.07 m from Pak RT and 1.76 m from Bu Siti (G9).
+      // R1 FIX (D2): the old 1.08 m offset rendered the 0.11 m glass at
+      // ~17% of frame height (L024 wants 40-80%) in pale cream, with the
+      // teras bottle slashing the right edge. Push-in to 0.43 m puts the
+      // glass at 40/46/54% of frame height (u=0/0.5/1) and the bottle
+      // fully out of frame (verified by projection).
       return driftCam(
         fullCam(
           macroInsertShot({
             target: [JAMU_GLASS_POS[0], JAMU_GLASS_POS[1], JAMU_GLASS_POS[2]],
-            offset: [0.46, 0.06, 0.98],
+            offset: [0.17, 0.10, 0.38],
             fov: 35,
           }),
         ),
@@ -296,11 +314,16 @@ export function cameraFor(shotId: number, f: number): Cam {
       // end — "jamu buat motor mogok ada tidak?" — dutch tilt + squash
       // (surprise device). The motorbike rig sits in frame to his left;
       // Bu Siti gapes in the background, a warga stifles a laugh.
+      // R1 FIX (m2): the old sideOffset 1.3 / dist 2.7 put Bu Siti
+      // (1.9,-22.8, 2 m behind Pak Udin on the view axis) at ndc_x 1.17 —
+      // a cut sliver at the right edge. A more frontal, pulled-back dutch
+      // (sideOffset 0.4, dist 3.2, fov 48) puts her at ndc_x 0.5, whole,
+      // with the motor at -0.39 and w7 visible left of Pak Udin.
       return dutchReactionShot({
         subjectHead: [PAK_UDIN_BASE[0], 1.48, PAK_UDIN_BASE[2]],
-        sideOffset: 1.3,
-        dist: 2.7,
-        fov: 44,
+        sideOffset: 0.4,
+        dist: 3.2,
+        fov: 48,
         rollDeg: 3.4,
         t,
       });
@@ -321,16 +344,22 @@ export function cameraFor(shotId: number, f: number): Cam {
       // Macro insert: the standalone 3D sugar-pour rig on the counter (L041)
       // — sugar streaming into the bottle mouth, turmeric beside it. The
       // rig is 0.81 m from Bu Siti's warung base (G9).
+      // R1 FIX (m1): the old 1.08 m camera cut the sugar sack at the top
+      // (sack top ndc_y 1.21) and let the kerupuk jar intrude at the right
+      // edge (centre 17 deg off-axis, body sliver in frame). Pull back to
+      // 1.59 m on a more westerly approach, aim at the rig mid-height
+      // (y 1.38): sack whole (top +0.6), rig 53-57% of frame height, jar
+      // fully out at u=0/0.5/1 (verified by projection).
       return driftCam(
         fullCam(
           macroInsertShot({
-            target: [SUGAR_POUR_POS[0], SUGAR_POUR_POS[1], SUGAR_POUR_POS[2]],
-            offset: [-0.98, 0.06, 0.46],
-            fov: 35,
+            target: [SUGAR_POUR_POS[0], 1.38, SUGAR_POUR_POS[2]],
+            offset: [-1.55, 0.22, 0.30],
+            fov: 36,
           }),
         ),
         u,
-        { push: 0.1, fovDelta: -1.6 },
+        { push: 0.08, fovDelta: -1.2 },
       );
     case 15:
       // Two-shot bridge back on the street: two villagers who drank the jamu
@@ -345,14 +374,19 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 16:
       // Cutaway B-roll orbit: the brain slice — glowing brain, endorphin /
       // dopamine bubbles flowing to the aching body. L043/D3: a SLICE, not
-      // the whole 4.2 m rig (look y=1.5 = rig centre, radius 5.0, fov 50).
+      // the whole 4.2 m rig (look y=1.6 = rig centre, radius 4.4, fov 48).
+      // R1 FIX (D5 class, neighbour label): radius 5.0 left ~20% empty
+      // gradient above the beam and let the LEVINE label half-cut in from
+      // the right. Eastern arc (0.15->0.40) + tighter radius pushes the
+      // neighbour label fully out while the title, brain, belt, Parkinson
+      // label and body figure all stay in (verified by projection).
       return cutawayBrollShot({
-        center: [-0.4, 1.05, CUTAWAY_Z],
-        radius: 5.0,
+        center: [-0.55, 1.15, CUTAWAY_Z],
+        radius: 4.4,
         height: 0.55,
-        arcStartRad: -0.35,
-        arcEndRad: 0.15,
-        fov: 50,
+        arcStartRad: 0.15,
+        arcEndRad: 0.40,
+        fov: 48,
         progress: u,
       });
     case 17:
@@ -360,54 +394,77 @@ export function cameraFor(shotId: number, f: number): Cam {
       // receptor diagram, endorphin docking and lighting it. D2: belt/label
       // text FrontSide + opaque + tex.repeat.x = -1, never mirrored. M1:
       // labels centred on the slice with margin from the frame edges. D3:
-      // SLICE framing, look y=1.5.
+      // SLICE framing, look y=1.7.
+      // R1 FIX (D4+D5): the old centre x=0.9 / radius 5.0 left the brain
+      // title label half-cut at the left edge ("...AS ENDORFIN / ...PAMIN",
+      // title_r ndc -0.57) and ~25% empty gradient above LEVINE 1978.
+      // Centre x=1.15 / radius 4.3 puts the title fully out, LEVINE at
+      // -0.55..+0.39, NALOXONE at +0.54, beam top at +0.72 — the top band
+      // is filled (verified by projection at u=0/0.5/1).
       return cutawayBrollShot({
-        center: [0.9, 1.05, CUTAWAY_Z],
-        radius: 5.0,
+        center: [1.15, 1.25, CUTAWAY_Z],
+        radius: 4.3,
         height: 0.55,
         arcStartRad: 0.25,
         arcEndRad: 0.55,
-        fov: 48,
+        fov: 44,
         progress: u,
       });
     case 18:
       // Orbit arc continues around the receptor as naloxone arrives and the
       // glow dies. Same subject, angle changes + orbit moves (cut, Rule B).
+      // R1 FIX (D5 class + receptor off-frame): the old orbit centred on
+      // the RIG centre [0,1.35,140] put the receptor cup at ndc_x ~0.99 —
+      // on the very edge — and the same ~20% empty top as S17. The orbit
+      // now centres on the receptor [1.1,1.35,140] (radius 4.2, look y 1.9,
+      // fov 46): cup, LEVINE, ENDORFIN, NALOXONE and the receptor label all
+      // stay in frame, beam top at +0.62 (verified by projection).
       return orbitArcShot({
-        center: CUTAWAY_CORE,
-        radius: 5.2,
+        center: [1.1, 1.35, CUTAWAY_Z],
+        radius: 4.2,
         height: 1.2,
         startDeg: -30,
         endDeg: 25,
         progress: u,
-        fov: 48,
-        lookYOffset: 0.35,
+        fov: 46,
+        lookYOffset: 0.55,
         t,
       });
     case 19:
-      // Speaker close-up: Pak RT sits calm on the terrace, nodding seriously
+      // Honesty beat: Pak RT sits calm on the terrace, nodding seriously
       // at the honesty beat; the jamu bottle rests on the table beside him,
       // no longer raised like a relic. Seated head is lower (headHeight 1.05).
-      return speakerCloseShot({
-        speakerBase: PAK_RT_TERAS_BASE,
-        headHeight: 1.05,
-        sideOffset: 1.6,
-        dist: 2.5,
-        fov: 36,
-        progress: u,
-        push: 0.2,
-        t,
-      });
+      // R1 FIX (D1, CRITICAL): the old speakerCloseShot (sideOffset 1.6,
+      // dist 2.5, headHeight 1.05) put the camera at (-0.72,0.97,-8.85)
+      // looking across the table: the tabletop 1.9 m from the camera filled
+      // the bottom 45% of the frame as an opaque blur band, and the bottle
+      // (21.6 deg off-axis) never entered the frame at all. The camera now
+      // sits DUE SOUTH of the table (-2.2,1.6,-8.3) on the table->subject
+      // axis, looking slightly down at Pak RT: the tabletop reads as a
+      // tabletop in the lower frame WITH the bottle (ndc +0.5) and the
+      // glass (ndc -0.26) on it, and the sightline to his torso passes
+      // 0.34 m above the table top, so nothing covers him (verified by
+      // projection at u=0/0.5/1; head + peci whole, serious expr kept).
+      return driftCam(
+        fullCam({ pos: [-2.2, 1.6, -8.3], look: [-2.25, 0.95, -10.9], fov: 42 }),
+        u,
+        { push: 0.12, fovDelta: -1.0 },
+      );
     default: {
       // Shot 20: crane lifts away from the warung as Pak RT sips his jamu
       // with relief and the warung stays busy behind him.
+      // R1 FIX (m4): the old endPos (0.2,2.2,-0.6) / fovEnd 46 let the
+      // "WARUNG JAMU BU SITI" sign's near end (ndc_x 1.22) and the cat
+      // (1.14) exit the frame right by u=1. Focus x 2.9 + wider fov
+      // (56->56) + an endPos that stays further south (0.4,2.6,1.4) hold
+      // the sign (0.81) and the cat (0.72) inside at u=0/0.5/1.
       return craneSweepShot({
-        focusPoint: [2.6, 1.2, -3.8],
-        startPos: [0.8, 4.8, 2.0],
-        endPos: [0.2, 2.2, -0.6],
+        focusPoint: [2.9, 1.25, -3.8],
+        startPos: [1.2, 5.0, 2.8],
+        endPos: [0.4, 2.6, 1.4],
         progress: u,
-        fovStart: 52,
-        fovEnd: 46,
+        fovStart: 56,
+        fovEnd: 56,
         t,
       });
     }

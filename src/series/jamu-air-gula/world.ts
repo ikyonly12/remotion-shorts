@@ -232,8 +232,10 @@ const TEKO_PROP: HeldProp = {
       "#8a5a3a",
       2 * u,
     );
-    p.stroke([[hx + 28 * u, hy + 8 * u], [hx + 30 * u, hy + 34 * u]], 2.4 * u, "#e9b10f");
-    p.dot(hx + 30 * u, hy + 40 * u, 2.5 * u, "#e9b10f");
+    p.stroke([[hx + 28 * u, hy + 8 * u], [hx + 30 * u, hy + 34 * u]], 3.4 * u, "#e9b10f");
+    p.stroke([[hx + 32 * u, hy + 10 * u], [hx + 34 * u, hy + 34 * u]], 2.2 * u, "#f2c531");
+    p.dot(hx + 30 * u, hy + 40 * u, 3.2 * u, "#e9b10f");
+    p.dot(hx + 35 * u, hy + 38 * u, 2.2 * u, "#f2c531");
     p.arc(hx - 18 * u, hy - 6 * u, 8 * u, 8 * u, 0, 360, 2 * u);
   },
 };
@@ -374,6 +376,18 @@ export function createJamuWorld(): StoryWorld {
   });
   root.add(laundry.group);
 
+  // R1 FIX (m3): a second laundry line across the street-end vista house
+  // (z=-24, y~3.9) dresses its wide pale upper facade in the queue shots
+  // (S10 crane / S11 two-shot), where the bare 2F wall filled the top of
+  // the frame. It hangs above every hero head (look y <= 1.5) and clears
+  // all sightlines.
+  const laundry2 = createSwayingLaundry({
+    key: "jm_laundry2",
+    from: [-3.9, 3.9, -24.0],
+    to: [3.9, 3.85, -24.4],
+  });
+  root.add(laundry2.group);
+
   // Orange kampung cat lounging on the warung terrace edge (surprise device).
   const cat = createKampungCat({ key: "jm_cat", furCol: "#c47131" });
   cat.group.position.set(3.3, 0, -2.2);
@@ -512,9 +526,15 @@ export function createJamuWorld(): StoryWorld {
     id: string; x: number; z: number; armPose: ArmPose; facing: "front" | "back" | "side"; prop: HeldProp;
   }> = [
     { id: "q1", x: 1.9, z: -13.8, armPose: "two_hand_hold", facing: "front", prop: { kind: "bucket", wood: true, water: false } },
-    { id: "q2", x: 1.2, z: -17.6, armPose: "two_hand_hold", facing: "front", prop: JERIKEN_PROP },
+    // R1 FIX (m3): q2 (denim/blue) sat at ndc_x 0.33 in S11, 0.08 left of
+    // the front-warga hero's head — ~70% hidden behind him. Moved east to
+    // (2.1,-18.0) so he reads whole at the queue's right edge (ndc 0.83).
+    { id: "q2", x: 2.1, z: -18.0, armPose: "two_hand_hold", facing: "front", prop: JERIKEN_PROP },
     { id: "q3", x: -0.9, z: -18.8, armPose: "two_hand_hold", facing: "front", prop: { kind: "bucket", wood: true, water: false } },
-    { id: "q4", x: 0.2, z: -20.4, armPose: "two_hand_hold", facing: "front", prop: JERIKEN_PROP },
+    // R1 FIX (m3): q4 sat at ndc_x -0.19 in S11, 0.15 right of Pak RT's
+    // head — half hidden behind him. Moved west to (-1.6,-20.6), clear of
+    // both hero sightlines and >= 1.3 m from q3/q5.
+    { id: "q4", x: -1.6, z: -20.6, armPose: "two_hand_hold", facing: "front", prop: JERIKEN_PROP },
     { id: "q5", x: -0.7, z: -21.6, armPose: "two_hand_hold", facing: "front", prop: { kind: "plastic_bag", contents: "groceries" } },
   ];
   const QUEUE_EXPRS: Expr[] = ["neutral", "grin", "laugh"];
@@ -569,6 +589,7 @@ export function createJamuWorld(): StoryWorld {
 
     cutawayRig.update(t);
     laundry.update(t);
+    laundry2.update(t);
     cat.update(t);
     atmo.update(t, cam.position);
     steamTeras.update(t, cam.position);
@@ -892,7 +913,11 @@ export function createJamuWorld(): StoryWorld {
         actors.push(
           makeHero("pak_udin", PAK_UDIN_BASE[0], PAK_UDIN_BASE[2], OUTFIT_PAK_UDIN, {
             steps: [
-              { afterSec: 0, pose: "point" as ArmPose, expr: "nervous" as Expr },
+              // R1 FIX (m2): "nervous" (small eyes + wave mouth, lip-synced)
+              // read as a cheerful grin — "jamu buat motor mogok" sounded
+              // happy, not pleading. "pained" (squeeze/lid eyes, teeth
+              // mouth) reads worried/begging; the shock step at 2.0 s stays.
+              { afterSec: 0, pose: "point" as ArmPose, expr: "pained" as Expr },
               { afterSec: 2.0, pose: "hands_up_shock" as ArmPose, expr: "shock" as Expr },
             ],
             prop: null,
@@ -912,9 +937,12 @@ export function createJamuWorld(): StoryWorld {
         // The warga stifling a laugh behind them is a BACKGROUND villager,
         // not a staged hero: as a crowd card he cannot hide behind Pak Udin
         // on the O2-HERO gate (a hero at [0.7,-22.4] was 5/5 rays blocked).
+        // R1 FIX (m2): w7 sat at (1.9,-23.0), exactly behind Bu Siti
+        // (1.9,-22.8) on the S12 axis — invisible. Moved to (0.6,-23.2),
+        // visible laughing left of Pak Udin (ndc_x -0.42).
         actors.push(
           ...createVillageCrowd(
-            [{ id: "w7", x: 1.9, z: -23.0, facing: "front", armPose: "laugh_bounce", expr: "laugh" }],
+            [{ id: "w7", x: 0.6, z: -23.2, facing: "front", armPose: "laugh_bounce", expr: "laugh" }],
             t,
             lightAngle,
             FPS,
