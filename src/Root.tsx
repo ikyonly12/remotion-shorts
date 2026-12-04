@@ -13,6 +13,7 @@ import { DangdutTigaKampung, DANGDUT_TIGA_KAMPUNG_FRAMES } from "./series/dangdu
 import { GosipTigaKali, GOSIP_TIGA_KAMPUNG_FRAMES } from "./series/gosip-tiga-kampung/GosipTigaKali";
 import { JamuAirGula, JAMU_AIR_GULA_FRAMES } from "./series/jamu-air-gula/JamuAirGula";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
+import { ScratchStage1 } from "./series/scratch-stage1/ScratchStage1";
 
 export const RemotionRoot: React.FC = () => {
 	return (
@@ -125,6 +126,15 @@ export const RemotionRoot: React.FC = () => {
 				id="CalibrationPBR"
 				component={CalibrationPBR}
 				durationInFrames={CALIBRATION_PBR_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			{/* Stage 1 scratch (S2/S3 visual proof — NOT an episode) */}
+			<Composition
+				id="ScratchStage1"
+				component={ScratchStage1}
+				durationInFrames={120}
 				fps={30}
 				width={1080}
 				height={1920}

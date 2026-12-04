@@ -123,6 +123,18 @@ export interface GroundWaterOverlap {
 }
 
 /**
+ * Builds a registry from an existing zone list — the episode pattern for
+ * reusing a street's surfaces: `registryFromZones(street.surfaces)`, then
+ * pass the registry to `placeCC0Model` / `createInstancedGLBCluster` so
+ * every episode placement is ground-checked against the real street.
+ */
+export function registryFromZones(zones: SurfaceZone[]): SurfaceRegistry {
+  const registry = createSurfaceRegistry();
+  for (const z of zones) registry.register(z);
+  return registry;
+}
+
+/**
  * Finds every `ground` zone that swallows a `water` zone (S3d). A ground
  * blanket such as `street_floor` 50×60 m makes `[WATER_CLIP]` un-fireable:
  * `resolveSurfaceAt` prefers `ground` over `water`, so a prop standing in
