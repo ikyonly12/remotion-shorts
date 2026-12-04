@@ -10,11 +10,15 @@
 // mirrored. The belt material is FrontSide + fully opaque (L042) AND the
 // texture needs a flip — the ep08 shipped video proved FrontSide alone
 // still mirrors on a cylinder (its UVs run right-to-left across the front
-// arc), so the flip is the actual fix. The flip is repeat.x = -1 on EVERY
-// orbit: the R3 "camera-side-dependent sign" theory (L060) flipped this
-// rig to +1 for its south orbit (S16) and the full video still rendered
-// "HARAPAN • ENDORFIN • NYERI REDA" backwards throughout S16 — L060 was
-// wrong in pixels and is corrected in lessons.json. -1, verified post-fix.
+// arc), so the flip is the actual fix. HOW the flip is applied matters:
+// tex.repeat.x is a NO-OP in this pipeline — pixel-diff between the +1
+// (full video) and -1 (cloud stills) renders of f1225 is ~identical
+// (mean abs diff 10.6 vs 76.5 for a true mirror), so NEITHER flip sign
+// changes the pixels. The working fix (QA-final, verified in cloud stills)
+// is to draw the text MIRRORED into the canvas itself (translate+scale(-1,1)
+// around the fillText calls) and leave repeat.x = 1. L060 corrected twice:
+// first the "camera-side-dependent sign" theory, then the "-1 universally"
+// claim — both wrong in pixels; bake the mirror into the texels.
 // Every other label is FrontSide + opaque too. Follows the established
 // cutaway-rig pattern (`createGossipTruthMeterRig`): grounded plinth,
 // open-front diorama, animated elements via `update(t)` — no flat diagram.
@@ -61,15 +65,14 @@ function makeLabel(
  * FrontSide alone; the flip is the known fix.
  * R3 FIX (ep09 S16, same round — R3 stills): the belt read MIRRORED
  * ("NYERI REDA" backwards) from the S16 camera. The R3 agent flipped
- * repeat.x to +1 on a "camera-side-dependent sign" theory (L060) — but
- * the FULL VIDEO rendered from that commit still shows the belt MIRRORED
- * at f1210/f1225/f1245, so the theory is WRONG in pixels: a FrontSide
- * cylinder's front-arc UVs run right-to-left as seen from outside,
- * whichever side the camera orbits from, and repeat.x = -1 is the
- * correction on both orbits (ep08's opposite-side orbit and ep09 S16's
- * south orbit alike). QA-final fix: flip back to -1 and verify with a
- * POST-FIX cloud still from the actual S16 camera — never ship a text
- * flip on reasoning alone. L060 corrected (see lessons.json).
+ * repeat.x to +1 on a "camera-side-dependent sign" theory (L060).
+ * QA-FINAL: the full video from that commit STILL showed the belt
+ * mirrored throughout S16 — and flipping back to -1 (b9ed9c7) changed
+ * NOTHING in pixels (pixel-diff +1 vs -1 at f1225: mean abs diff 10.6,
+ * vs 76.5 for a true mirror). tex.repeat.x is a no-op for belt text in
+ * this pipeline. The working fix: draw the phrase MIRRORED into the
+ * canvas (translate+scale(-1,1)) with repeat.x = 1, verified by post-fix
+ * cloud stills. L060 corrected (see lessons.json).
  */
 function makePlaceboBelt(key: string): { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial } {
   const tex = ctex(`pb_belt_${key}`, 1024, 128, (g) => {
@@ -79,17 +82,26 @@ function makePlaceboBelt(key: string): { mesh: THREE.Mesh; mat: THREE.MeshBasicM
     g.font = "bold 52px sans-serif";
     g.textAlign = "center";
     g.textBaseline = "middle";
+    // D2: draw the phrase MIRRORED into the canvas — a FrontSide open
+    // cylinder shows its texture mirrored from outside, so the texels
+    // must be pre-mirrored to read correctly. (tex.repeat.x is a no-op
+    // for belt text in this pipeline — see the note at repeat.x below.)
+    g.save();
+    g.translate(1024, 0);
+    g.scale(-1, 1);
     for (let i = 0; i < 3; i++) g.fillText("HARAPAN • ENDORFIN • NYERI REDA  •  ", 170 + i * 341, 66);
+    g.restore();
   });
   tex.wrapS = THREE.RepeatWrapping;
-  // D2: the front-arc UVs of a FrontSide open cylinder run right-to-left
-  // as seen from outside, so the texture MUST be flipped with
-  // repeat.x = -1 or the text reads mirrored. QA-final proof (ep09):
-  // the R3 "camera-side-dependent sign" theory flipped this to +1 and
-  // the full video still showed "HARAPAN • ENDORFIN • NYERI REDA"
-  // backwards throughout S16 — the sign is NOT orbit-dependent; -1 is
-  // correct from either side. Verified with a post-fix cloud still.
-  tex.repeat.x = -1;
+  // D2: draw the phrase MIRRORED into the canvas (translate+scale(-1,1) in
+  // the draw callback above) and leave repeat.x = 1. A FrontSide open
+  // cylinder shows its texture mirrored from outside; the canvas must be
+  // pre-mirrored to read correctly. tex.repeat.x does NOT fix this here —
+  // pixel-diff between repeat.x=+1 (full video) and -1 (cloud stills) at
+  // f1225 is ~identical (mean abs diff 10.6 vs 76.5 for a true mirror),
+  // so either flip sign is a no-op in this pipeline. Verified by post-fix
+  // cloud stills f1225/f1240.
+  tex.repeat.x = 1;
   const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.FrontSide, transparent: false, opacity: 1 });
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.3, 48, 1, true), mat);
   mesh.castShadow = true;

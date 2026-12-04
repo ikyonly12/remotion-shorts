@@ -50,18 +50,26 @@ function makeSentenceBelt(key: string): { mesh: THREE.Mesh; mat: THREE.MeshBasic
     g.textAlign = "center";
     g.textBaseline = "middle";
     // Phrase 3x around the belt so it reads from every orbit angle.
+    // D2: draw the phrase MIRRORED into the canvas — a FrontSide open
+    // cylinder shows its texture mirrored from outside, so the texels
+    // must be pre-mirrored to read correctly. (tex.repeat.x is a no-op
+    // for belt text in this pipeline: ep09 QA-final proved pixel-diff
+    // between repeat.x=+1 and -1 renders ~identical — never rely on the
+    // texture flip; bake the mirror into the canvas. See placeboCutaway.)
+    g.save();
+    g.translate(1024, 0);
+    g.scale(-1, 1);
     for (let i = 0; i < 3; i++) g.fillText("PAK RT MENANG LOTRE  •  ", 170 + i * 341, 66);
+    g.restore();
   });
   tex.wrapS = THREE.RepeatWrapping;
   // L042: FrontSide + opaque. DoubleSide + transparent rendered the FAR
   // side of the belt THROUGH the near side, so its text appeared mirrored
   // on top of the near-side text (gosip S13/S15 R1: "PAK RT MENANG LOTRE"
-  // unreadable). FrontSide alone culls the far side — but the front arc's
-  // UVs still run right-to-left as seen from outside, so the texture
-  // MUST also be flipped with repeat.x = -1 (ep08 shipped mirrored
-  // without it; ep09 QA-final proved the flip sign is NOT orbit-dependent
-  // — the R3 +1 "south orbit" theory still rendered mirrored in pixels).
-  tex.repeat.x = -1;
+  // unreadable). FrontSide alone culls the far side — but the front arc
+  // still shows the texture mirrored, so the phrase is drawn pre-mirrored
+  // into the canvas above; repeat.x stays 1 (the flip is a no-op here).
+  tex.repeat.x = 1;
   const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.FrontSide, transparent: false, opacity: 1 });
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, 0.34, 48, 1, true), mat);
   mesh.castShadow = true;
