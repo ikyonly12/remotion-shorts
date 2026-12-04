@@ -46,24 +46,24 @@ export const WORDS: WordTiming[] = (rawWords as Array<{ word: string; s: number;
 export const SHOTS: ShotSpec[] = [
   { id: 1, a: 0, b: 75, scene: "street_main", subject: "dani_moto", light: "golden" }, // Follow
   { id: 2, a: 75, b: 141, scene: "street_main", subject: "dani_moto", light: "golden", transition: "cut" }, // Low
-  { id: 3, a: 141, b: 218, scene: "street_main", subject: "bagas_warung", light: "golden", transition: "dissolve" }, // MCU
-  { id: 4, a: 218, b: 288, scene: "street_main", subject: "dani_check", light: "golden", transition: "dissolve" }, // OTS
-  { id: 5, a: 288, b: 357, scene: "street_main", subject: "kickstand_up", light: "golden", transition: "dissolve" }, // Macro
-  { id: 6, a: 357, b: 410, scene: "street_main", subject: "dani_warung_pair", light: "golden", transition: "dissolve" }, // TwoShot
-  { id: 7, a: 410, b: 447, scene: "street_main", subject: "bagas_hihu", light: "golden", transition: "dissolve" }, // Dutch
-  { id: 8, a: 447, b: 525, scene: "street_main", subject: "road_repeat", light: "golden", transition: "dissolve" }, // Corridor
-  { id: 9, a: 525, b: 625, scene: "street_main", subject: "dani_ignore", light: "golden", transition: "dissolve" }, // Follow
-  { id: 10, a: 625, b: 760, scene: "cutaway_trust", subject: "cutaway_overview", light: "day", transition: "dissolve" }, // Cutaway
-  { id: 11, a: 760, b: 955, scene: "cutaway_trust", subject: "cutaway_bars", light: "day", transition: "dissolve" }, // Parallax
-  { id: 12, a: 955, b: 1104, scene: "cutaway_trust", subject: "cutaway_spring", light: "day", transition: "dissolve" }, // Orbit
-  { id: 13, a: 1104, b: 1223, scene: "cutaway_trust", subject: "cutaway_switch", light: "day", transition: "dissolve" }, // CrashZoom
-  { id: 14, a: 1223, b: 1300, scene: "street_main", subject: "climax_approach", light: "golden", transition: "dissolve" }, // Crane
-  { id: 15, a: 1300, b: 1369, scene: "street_main", subject: "kickstand_real_drop", light: "golden", transition: "dissolve" }, // Macro
-  { id: 16, a: 1369, b: 1462, scene: "street_main", subject: "bang_rio_warn", light: "golden", transition: "dissolve" }, // CrashZoom
-  { id: 17, a: 1462, b: 1556, scene: "street_main", subject: "dani_smug", light: "golden", transition: "dissolve" }, // Follow
-  { id: 18, a: 1556, b: 1604, scene: "street_main", subject: "dani_stall", light: "golden", transition: "dissolve" }, // Dutch
-  { id: 19, a: 1604, b: 1665, scene: "street_main", subject: "callback_trio", light: "golden", transition: "dissolve" }, // TwoShot
-  { id: 20, a: 1665, b: 1824, scene: "street_main", subject: "outro_street", light: "golden", transition: "dissolve" }, // Crane
+  { id: 3, a: 141, b: 218, scene: "street_main", subject: "bagas_warung", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // MCU
+  { id: 4, a: 218, b: 288, scene: "street_main", subject: "dani_check", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // OTS
+  { id: 5, a: 288, b: 357, scene: "street_main", subject: "kickstand_up", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // Macro
+  { id: 6, a: 357, b: 410, scene: "street_main", subject: "dani_warung_pair", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // TwoShot
+  { id: 7, a: 410, b: 447, scene: "street_main", subject: "bagas_hihu", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // Dutch
+  { id: 8, a: 447, b: 525, scene: "street_main", subject: "road_repeat", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // Corridor
+  { id: 9, a: 525, b: 625, scene: "street_main", subject: "dani_ignore", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // Follow
+  { id: 10, a: 625, b: 760, scene: "cutaway_trust", subject: "cutaway_overview", light: "day", transition: "dissolve", dissolveFrames: 12 }, // Cutaway
+  { id: 11, a: 760, b: 955, scene: "cutaway_trust", subject: "cutaway_bars", light: "day", transition: "dissolve", dissolveFrames: 6 }, // Parallax
+  { id: 12, a: 955, b: 1104, scene: "cutaway_trust", subject: "cutaway_spring", light: "day", transition: "dissolve", dissolveFrames: 6 }, // Orbit
+  { id: 13, a: 1104, b: 1223, scene: "cutaway_trust", subject: "cutaway_switch", light: "day", transition: "dissolve", dissolveFrames: 6 }, // CrashZoom
+  { id: 14, a: 1223, b: 1300, scene: "street_main", subject: "climax_approach", light: "golden", transition: "dissolve", dissolveFrames: 12 }, // Crane
+  { id: 15, a: 1300, b: 1369, scene: "street_main", subject: "kickstand_real_drop", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // Macro
+  { id: 16, a: 1369, b: 1462, scene: "street_main", subject: "bang_rio_warn", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // CrashZoom
+  { id: 17, a: 1462, b: 1556, scene: "street_main", subject: "dani_smug", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // Follow
+  { id: 18, a: 1556, b: 1604, scene: "street_main", subject: "dani_stall", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // Dutch
+  { id: 19, a: 1604, b: 1665, scene: "street_main", subject: "callback_trio", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // TwoShot
+  { id: 20, a: 1665, b: 1824, scene: "street_main", subject: "outro_street", light: "golden", transition: "dissolve", dissolveFrames: 6 }, // Crane
 ];
 
 export const SHOT_BEATS: Record<number, number> = Object.fromEntries(SHOTS.map((s) => [s.id, s.id]));

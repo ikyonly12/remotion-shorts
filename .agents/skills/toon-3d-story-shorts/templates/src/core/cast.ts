@@ -402,6 +402,70 @@ interface CrowdOutfitEntry {
   outfit: Outfit;
 }
 
+/**
+ * Hero outfit presets (Stage 3, cast variety — L087). The shipped
+ * episodes dressed the SAME three heroes in byte-identical outfits
+ * (Bu Siti hijab maroon, Pak RT peci parang maroon, Pak Udin cap yellow)
+ * three episodes running — viewers recognise the cast before the story
+ * starts. A new episode MUST pick its heroes from presets NOT used in
+ * the last 3 episodes (see the cast-rotation rule in SKILL.md), and a
+ * recurring character MUST NOT wear the same outfit two episodes in a
+ * row (enforced by `qa_set_novelty.mjs` `[CAST_OUTFIT_REPEAT]` /
+ * `[CAST_NOVELTY_QUOTA]`). Each preset below is a genuinely different
+ * face — different hat/hair/glasses/moustache/build, not a recolour:
+ * caping + stout, headband + wavy hair + round glasses, white songkok +
+ * indigo batik + moustache, bob + round glasses, bald + grey moustache.
+ * Copy the preset into the episode's own `OUTFIT_*` const (so the
+ * episode stays self-contained) and record it in the ledger.
+ */
+export interface HeroOutfitPreset {
+  /** Human-readable role for the preset (e.g. "mbok_darmi"). */
+  role: string;
+  outfit: Outfit;
+  /** What makes this face different from every shipped hero. */
+  note: string;
+}
+
+export const HERO_OUTFIT_PRESETS: Record<string, HeroOutfitPreset> = {
+  mbok_darmi_caping: {
+    role: "mbok_darmi",
+    outfit: { jacket: "#8a6d3b", dress: "#a8814f", pants: "#3a3532", boots: "#2a231f", skin: "#e6b896", hat: "caping", hatCol: "#caa566", scarf: "#d8c49a", build: "stout" },
+    note: "Caping + stout build + earthy kebaya — no shipped hero wears a caping.",
+  },
+  mas_bagus_headband: {
+    role: "mas_bagus",
+    outfit: { jacket: "#5a7a3a", pants: "#2e2a26", boots: "#241d18", skin: "#e8b98d", hair: "#1c191d", hairStyle: "wavy", hat: "headband", hatCol: "#3a5a7a", glasses: "round", build: "adult" },
+    note: "Headband + wavy hair + round glasses — the only bespectacled young hero.",
+  },
+  bu_rt_kebaya_kuning: {
+    role: "bu_rt",
+    outfit: { jacket: "#d4a017", dress: "#e8c85a", pants: "#3a3532", boots: "#2a231f", skin: "#e6b896", hat: "hijab", hatCol: "#8a6d1f", pattern: "dots", patternCol: "#f2e4ce", collar: "#ede3ce", build: "adult" },
+    note: "Mustard kebaya + dotted hijab — a hijab hero in a palette no shipped episode used.",
+  },
+  pak_dhe_kumis_batik: {
+    role: "pak_dhe",
+    outfit: { jacket: "#4a3a6e", pattern: "parang", patternCol: "#c8b58a", collar: "#e2d5bd", pants: "#2e2a26", boots: "#241d18", skin: "#e8b98d", hair: "#1c191d", hairStyle: "sidepart", hat: "peci", hatCol: "#e8e2d2", moustache: "#1e1a18", stubble: true, build: "stout" },
+    note: "White songkok + indigo batik + moustache + stubble — the peci hero in the opposite palette from Pak RT.",
+  },
+  neng_sari_bob_kacamata: {
+    role: "neng_sari",
+    outfit: { jacket: "#7a4a6e", dress: "#8a5a7a", pants: "#35302c", boots: "#29221d", skin: "#f0d0b8", hair: "#241d1a", hairStyle: "bob", glasses: "round", collar: "#ede3ce", build: "adult" },
+    note: "Bob haircut + round glasses, no hat — a young face unlike any shipped hero.",
+  },
+  pak_tua_botak_sarung: {
+    role: "pak_tua",
+    outfit: { jacket: "#6e3a2e", pattern: "plaid", patternCol: "#8a7558", pants: "#2e2a26", boots: "#2a231f", skin: "#dfb189", hairStyle: "bald", hat: "none", moustache: "#e8e2d2", scarf: "#c9a362", build: "stout" },
+    note: "Bald + grey moustache + plaid sarung scarf — the elder face the cast never had.",
+  },
+};
+
+/** Returns a COPY of a hero preset outfit (mutating the episode const must never mutate the bank). */
+export function heroOutfitPreset(key: string): Outfit {
+  const preset = HERO_OUTFIT_PRESETS[key];
+  if (!preset) throw new Error(`[CAST] Unknown hero outfit preset '${key}' — pick one of: ${Object.keys(HERO_OUTFIT_PRESETS).join(", ")}`);
+  return { ...preset.outfit };
+}
+
 const CROWD_OUTFIT_BANK: CrowdOutfitEntry[] = [
   {
     key: "hijab_sage_parang",
@@ -450,6 +514,33 @@ const CROWD_OUTFIT_BANK: CrowdOutfitEntry[] = [
   {
     key: "peci_indigo_batik",
     outfit: { jacket: "#354b6e", pants: "#262930", boots: "#211c18", hat: "peci", hatCol: "#1d1c22", pattern: "parang", patternCol: "#c8b58a", build: "adult" },
+  },
+  // Stage 3 (L087) — six more crowd faces so background villagers stop
+  // recycling the same twelve outfits: white songkok, blue mega-mendung
+  // hijab, caping farmer, grey-bun glasses, red-shirt kid, plaid sarung.
+  {
+    key: "hijab_biru_mega",
+    outfit: { jacket: "#3a5a7a", pants: "#2f3845", boots: "#35302c", hat: "hijab", hatCol: "#2e4a6e", dress: "#46688a", pattern: "scales", patternCol: "#b6d2cf", build: "adult" },
+  },
+  {
+    key: "songkok_putih_lurik",
+    outfit: { jacket: "#d8cdb2", pants: "#3a3532", boots: "#2a231f", hat: "peci", hatCol: "#e8e2d2", scarf: "#7d4536", pattern: "stripes", patternCol: "#8a7558", build: "adult" },
+  },
+  {
+    key: "caping_batik_tani",
+    outfit: { jacket: "#6b7a4a", pants: "#3d372e", boots: "#453324", hat: "caping", hatCol: "#caa566", scarf: "#b85c52", build: "adult" },
+  },
+  {
+    key: "bun_abu_kacamata",
+    outfit: { jacket: "#7a6a5a", pants: "#2e3542", boots: "#242228", hat: "none", hair: "#3a3532", hairStyle: "bun", glasses: "rect", build: "adult" },
+  },
+  {
+    key: "kid_merah_kaos",
+    outfit: { jacket: "#b83a2e", pants: "#2c3138", boots: "#362b22", hat: "none", hair: "#26211e", hairStyle: "short", pattern: "dots", patternCol: "#f2e4ce", build: "kid" },
+  },
+  {
+    key: "stout_sarung_kotak",
+    outfit: { jacket: "#5a4a6e", pants: "#262930", boots: "#211c18", hat: "peci", hatCol: "#1d1c22", pattern: "plaid", patternCol: "#c8b58a", scarf: "#2b303a", build: "stout" },
   },
 ];
 

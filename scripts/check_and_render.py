@@ -14,6 +14,7 @@ Usage:
   python scripts/check_and_render.py --slug ep01-sample --comp Ep01Sample --stage render --frame-end 1800
 """
 import argparse
+import glob
 import json
 import os
 import re
@@ -68,16 +69,17 @@ def check_v3_anti_laziness_gates(slug: str, ep_dir: str, lines_json: str, legacy
     errors: list[str] = []
     warnings: list[str] = []
 
-    # L049: LEDGER_REPEAT_BLOCK is a BUILD-time gate. Once an episode has a
-    # final voice (voice/words.json exists) its village archetype is FROZEN
-    # — the world is built, voiced and mixed, and changing archetype means
-    # rebuilding the whole episode. A repeat discovered only after that
-    # point is a ledger-staleness failure (the ledger was out of date when
-    # the builder picked the archetype, e.g. a parallel episode's entry
-    # recorded late, or a mis-recorded 'unknown' entry), not a fix-round
-    # defect — so it demotes to a WARNING instead of blocking preflight.
-    # Unvoiced episodes (archetype still changeable) keep the HARD error.
-    voiced = os.path.exists(os.path.join(ep_dir, "voice", "words.json"))
+    # L049 (corrected Stage 3, S5d/L084): [LEDGER_REPEAT_BLOCK] is a
+    # BUILD-time gate and it is ALWAYS a hard error — the old code demoted
+    # it to a warning once the episode had a voice (voice/words.json
+    # exists, "archetype is FROZEN"). That demotion is exactly how
+    # gang_padat_kota shipped 3x in a row: the repeat was discovered
+    # after voicing and waved through. A repeat discovered late is a
+    # ledger-staleness failure that must BLOCK preflight (fix the ledger
+    # entry / rebuild the world) — never a warning. Voiced or not, a
+    # repeated archetype or (archetype, mood) pair is a hard fail.
+    # (The `voiced` variable is gone on purpose: nothing in this function
+    # may branch on it anymore.)
 
     # 1. [LEDGER_REPEAT_BLOCK]: Require worldContext & forbid repeating last 2 episode archetypes
     if "worldContext:" not in bd_txt:
@@ -93,12 +95,10 @@ def check_v3_anti_laziness_gates(slug: str, ep_dir: str, lines_json: str, legacy
             recent = ledger.get("used_village_archetypes", [])[-2:]
             recent_arches = [r.get("archetype") for r in recent if r.get("episode") != slug]
             if cur_arch in recent_arches:
-                msg = f"[LEDGER_REPEAT_BLOCK] villageArchetype={cur_arch!r} repeats one of the last 2 episodes ({recent_arches}) — pick an unused regional archetype!"
-                (warnings if voiced else errors).append(msg + (" [L049: episode already voiced — archetype frozen, warning only]" if voiced else ""))
+                errors.append(f"[LEDGER_REPEAT_BLOCK] villageArchetype={cur_arch!r} repeats one of the last 2 episodes ({recent_arches}) — pick an unused regional archetype!")
             recent_pairs = [(r.get("archetype"), r.get("time_of_day")) for r in recent if r.get("episode") != slug]
             if cur_mood and (cur_arch, cur_mood) in recent_pairs:
-                msg = f"[LEDGER_REPEAT_BLOCK] (archetype, time_mood)=({cur_arch!r}, {cur_mood!r}) repeats recent episode!"
-                (warnings if voiced else errors).append(msg + (" [L049: episode already voiced — archetype frozen, warning only]" if voiced else ""))
+                errors.append(f"[LEDGER_REPEAT_BLOCK] (archetype, time_mood)=({cur_arch!r}, {cur_mood!r}) repeats recent episode!")
 
     # 2. [SCRIPT_TO_WORLD_FIT]: Dominant setting/domain keywords in SCRIPT.md MUST exist in world.ts/breakdown.ts
     for domain, (pat, req_tokens) in CONTEXT_DOMAIN_RULES.items():
@@ -312,11 +312,68 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
         run(["node", "scripts/qa_world_collapse.mjs", breakdown_ts, world_ts, "--slug", slug])
     elif os.path.exists(breakdown_ts):
         raise RuntimeError(f"World audit cannot run: {ep_dir} has breakdown.ts but no world.ts — every episode needs a real world.ts to audit against")
+    # S7 (Stage 2): the set-logic gate runs on the same pair — semantic
+    # checks the world audit cannot do (plant-vs-surface, furniture-vs-
+    # water, character staging vs gutter, dry-land access to every hero
+    # lot). A breakdown that passes the world audit can still fail here
+    # (a character staged in the gutter, a plant on the plank deck).
+    if os.path.exists(breakdown_ts) and os.path.exists(world_ts):
+        run(["node", "scripts/qa_set_logic.mjs", breakdown_ts, world_ts])
+    # S1/S5 (Stage 3): the set-novelty gate runs on the same pair — seed
+    # uniqueness, dressing copy, set-content hash/similarity, cast
+    # rotation and 3-in-a-row archetype. A breakdown that passes the
+    # world audit and the set-logic gate can still fail here (same seed
+    # as the previous episode, same dressing block, same hero outfits).
+    if os.path.exists(breakdown_ts) and os.path.exists(world_ts):
+        run(["node", "scripts/qa_set_novelty.mjs", slug, breakdown_ts, world_ts])
+    # S9/S10 (Stage 5): the archetype-structure gate (a pesisir street
+    # builds its sea, no heavy house on a stilt deck, no house overlapping
+    # a hero lot) and the scale gate (macro convention + one prop = one
+    # definition) run on the same pair. The transitions gate runs on the
+    # story table: the 15f dissolve cap + ghosting check (S10c) and the
+    # time lock (S10d) are hard failures for Rule-B episodes, legacy
+    # warnings otherwise.
+    if os.path.exists(breakdown_ts) and os.path.exists(world_ts):
+        run(["node", "scripts/qa_archetype.mjs", breakdown_ts, world_ts])
+        run(["node", "scripts/qa_scale.mjs", breakdown_ts, world_ts])
+    run(["node", "scripts/qa_transitions.mjs", os.path.join(ep_dir, "story.ts")])
     check_v3_anti_laziness_gates(slug, ep_dir, lines_json, legacy=legacy)
     run(["npx", "tsc", "--noEmit"])
     run(["npx", "eslint", "src/core", ep_dir, "src/Root.tsx"])
-    print("[PREFLIGHT PASS] TypeScript, ESLint, Prop Contract, StoryBreakdown, World Audit, World Collapse Guard, Anti-Laziness v3.3, Subtitle CSS, Camera Diversity, TTS, & -14 LUFS verified!", flush=True)
+    print("[PREFLIGHT PASS] TypeScript, ESLint, Prop Contract, StoryBreakdown, World Audit, Set Logic, World Collapse Guard, Archetype Structure, Scale, Transitions, Anti-Laziness v3.3, Subtitle CSS, Camera Diversity, TTS, & -14 LUFS verified!", flush=True)
     return dur, int(round(dur * 30))
+
+
+def resolve_prev_episode(slug: str):
+    """Previous shipped episode (S7 comparison frame): the last entry in
+    experience/episodes.jsonl that is not this slug, with local stills +
+    story.ts. Returns (prev_slug, stills_dir, story_path) or None when
+    there is no previous episode or its stills are unavailable locally
+    (first episode, or out/qa cleaned) — the caller then warns instead
+    of enforcing the comparison frame at sheet-build time (the stills
+    checklist still requires a comparison verdict before render)."""
+    eps_path = os.path.join("experience", "episodes.jsonl")
+    if not os.path.exists(eps_path):
+        return None
+    prev = None
+    for line in open(eps_path, encoding="utf-8"):
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            rec = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if rec.get("episode_id") and rec["episode_id"] != slug:
+            prev = rec["episode_id"]
+    if not prev:
+        return None
+    stills_dir = os.path.join("out", "qa", prev, "stills")
+    story_path = os.path.join("src", "series", prev, "story.ts")
+    if not os.path.isdir(stills_dir) or not glob.glob(os.path.join(stills_dir, "*.jpg")) or not os.path.exists(story_path):
+        print(f"[COMPARE] Previous episode '{prev}' found but its local stills/story are unavailable — build the grid with an explicit --compare frame before presenting it as QA.", flush=True)
+        return None
+    return prev, stills_dir, story_path
 
 
 def trigger_and_wait_workflow(workflow: str, fields: dict[str, str], poll_sec: int = 12) -> str:
@@ -371,11 +428,45 @@ def main():
         os.makedirs(out_stills, exist_ok=True)
         run(["gh", "run", "download", run_id, "-n", "stills", "-D", out_stills])
         run([sys.executable, "scripts/qa_stills.py", out_stills])
+        # S7 (L076): the grid must cover EVERY shot including the callback
+        # beat, and carry 1 comparison frame vs the previous episode.
+        # --require-compare + coverage FAIL the sheet build when either is
+        # missing — re-run render-stills with frames inside the listed
+        # ranges, then rebuild the sheet.
+        ep_dir = os.path.join("src", "series", args.slug)
         sheet_out = os.path.join("out", "qa", args.slug, f"sheet_{args.slug}.jpg")
-        run([sys.executable, "scripts/build_contact_sheet.py", out_stills, sheet_out, "--cols", "5"])
-        print(f"[STILLS READY] QA passed | stills: {out_stills} | grid: {sheet_out}", flush=True)
+        sheet_cmd = [sys.executable, "scripts/build_contact_sheet.py", out_stills, sheet_out, "--cols", "5",
+                     "--story", os.path.join(ep_dir, "story.ts"),
+                     "--breakdown", os.path.join(ep_dir, "breakdown.ts")]
+        prev = resolve_prev_episode(args.slug)
+        if prev:
+            prev_slug, prev_stills, prev_story = prev
+            sheet_cmd += ["--require-compare", "--prev-stills", prev_stills, "--prev-story", prev_story]
+            print(f"[COMPARE] Grid requires 1 comparison frame from previous episode '{prev_slug}'", flush=True)
+        else:
+            print("[COMPARE] No previous episode with local stills — grid built WITHOUT a comparison frame; add one explicitly (--compare) before presenting the grid as QA.", flush=True)
+        run(sheet_cmd)
+        # S7 (L075): generate the structured per-location stills checklist
+        # for the reviewer to fill after looking at the grid.
+        checklist_path = os.path.join("out", "qa", args.slug, "stills_checklist.json")
+        run(["node", "scripts/qa_stills_checklist.mjs", "init",
+             "--breakdown", os.path.join(ep_dir, "breakdown.ts"),
+             "--story", os.path.join(ep_dir, "story.ts"),
+             "--slug", args.slug, "--out", checklist_path])
+        print(f"[STILLS READY] QA passed | stills: {out_stills} | grid: {sheet_out} | checklist: {checklist_path}", flush=True)
 
     if args.stage in ("render", "all"):
+        # S7 (L075): the stills checklist is a HARD gate before the
+        # 20-shard render — it must exist, be complete (every check has a
+        # verdict + verifying frame), and be green (no FAIL verdicts).
+        # A FAIL verdict means: fix round, re-still, update the verdict.
+        checklist_path = os.path.join("out", "qa", args.slug, "stills_checklist.json")
+        if not os.path.exists(checklist_path):
+            raise RuntimeError(
+                f"Stills checklist missing: {checklist_path} — run the stills stage and fill one verdict + frame per check "
+                f"(scripts/qa_stills_checklist.mjs) before rendering"
+            )
+        run(["node", "scripts/qa_stills_checklist.mjs", "check", checklist_path])
         out_name = f"{args.slug}-1080p.mp4"
         mix_rel = f"src/series/{args.slug}/audio/mix.wav"
         run_id = trigger_and_wait_workflow("render-sharded.yml", {

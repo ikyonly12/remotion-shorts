@@ -51,6 +51,18 @@ export interface PlacedPropSpec {
    */
   support?: { relation: "on-top-of" | "inside" | "attached-to"; targetId: string };
   /**
+   * Stage 5 (S10a) — MACRO flag: this prop is a MAGNIFIED model built
+   * for a close-up (`macroInsertShot`), not a real-world object at this
+   * size. A macro prop MUST have a `support` relation (in a hand, on a
+   * table/stool/dock — never freestanding in the road) and MUST be shot
+   * only by a macro close-up: a 1.5 m phone standing in the middle of
+   * the gang reads as a monument, not a phone (audit G2). The scale gate
+   * (`qa_scale.mjs`) fails a macro prop in the road corridor
+   * (`[MACRO_MONUMENT]`) and a known macro rig that was never declared
+   * macro (`[MACRO_UNDECLARED]`).
+   */
+  macro?: boolean;
+  /**
    * Real measured footprint of the placed object, in metres (S6d, L068).
    * Take it from the object's real collider, e.g.
    * `placeCC0Model(...).userData.collider` (`{ width, depth }`). The
@@ -291,6 +303,12 @@ export function validateAndSnapProps(
         );
       }
       if (camSpec && a.role === "hero" && b.role === "hero") {
+        // Stage 5 (S10b): a prop that is explicitly SUPPORTED by the other
+        // (a glass on-top-of its table) is SUPPOSED to share the support's
+        // silhouette column — stacking is the definition of support, not a
+        // visual merge. Only unrelated hero props must stay separated.
+        const isSupportPair = a.support?.targetId === b.id || b.support?.targetId === a.id;
+        if (isSupportPair) continue;
         const pa = projectNdc([a.x, a.snappedY + (a.height ?? 1.2) * 0.65, a.z], camSpec);
         const pb = projectNdc([b.x, b.snappedY + (b.height ?? 1.2) * 0.65, b.z], camSpec);
         if (pa.inFront && pb.inFront && Math.abs(pa.x) < 0.95 && Math.abs(pb.x) < 0.95) {

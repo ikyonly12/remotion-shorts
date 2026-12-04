@@ -362,22 +362,51 @@ assert.ok(
   `Expected [SURFACE_OVERLAP] on the broken pair, got:\n${brokenRes.violations.join("\n")}`,
 );
 
+// 9. S7 — real-episode scenario for the set-logic gate: the scratch
+// Stage 2 pair passes (1 street, 2 staging bases on dry ground, 1 hero
+// lot with dry-land access); a deliberately-broken copy (a plant in the
+// gutter water) must FAIL with [SET_PLANT_SURFACE]; REAL_EPISODE_DIR
+// audits a shipped episode and asserts the gate FIRES on its real
+// defects (expected FAIL = gate working, e.g. fern in the gutter or a
+// character staged in the ditch).
+const setLogicMod = await import("./qa_set_logic.mjs");
+const scratch2BdMod = loadTsModule("src/series/scratch-stage2/breakdown.ts");
+const scratch2Bd = scratch2BdMod.STORY_BREAKDOWN || scratch2BdMod.BREAKDOWN;
+assert.ok(scratch2Bd, "Expected the scratch-stage2 breakdown to export STORY_BREAKDOWN");
+const scratch2WorldTxt = fs.readFileSync("src/series/scratch-stage2/world.ts", "utf8");
+const scratch2Res = setLogicMod.auditSetLogic(scratch2Bd, scratch2BdMod, scratch2WorldTxt);
+assert.equal(scratch2Res.streets, 1, "Expected the scratch-stage2 world to replay 1 real street");
+assert.equal(scratch2Res.staging, 2, "Expected 2 staging bases in the scratch-stage2 breakdown");
+assert.equal(scratch2Res.heroLots, 1, "Expected 1 hero lot in the scratch-stage2 street");
+assert.equal(scratch2Res.violations.length, 0, `Scratch-stage2 pair must pass the set-logic audit, got:\n${scratch2Res.violations.join("\n")}`);
+console.log(`[SET LOGIC QA] scratch-stage2 pair: ${scratch2Res.streets} street, ${scratch2Res.props} props, ${scratch2Res.literals} literals, ${scratch2Res.staging} staging positions, ${scratch2Res.heroLots} hero lot, 0 violations`);
+
+// Broken copy: a fern planted in the gutter water.
+const broken2Bd = structuredClone(scratch2Bd);
+broken2Bd.locations[0].ambientProps.push({ id: "fern_gutter_broken", role: "ambient", kind: "plant", x: -2.29, y: 0, z: -4, radius: 0.2, height: 0.6, explicitColor: "#2e6b34" });
+const broken2Res = setLogicMod.auditSetLogic(broken2Bd, scratch2BdMod, scratch2WorldTxt);
+assert.ok(broken2Res.violations.length > 0, "Broken scratch-stage2 pair must FAIL the set-logic audit");
+assert.ok(
+  broken2Res.violations.some((v) => v.includes("[SET_PLANT_SURFACE]")),
+  `Expected [SET_PLANT_SURFACE] on the broken pair, got:\n${broken2Res.violations.join("\n")}`,
+);
+
 if (process.env.REAL_EPISODE_DIR) {
   const epDir = process.env.REAL_EPISODE_DIR;
   const epBdMod = loadTsModule(`${epDir}/breakdown.ts`);
   const epBd = epBdMod.STORY_BREAKDOWN || epBdMod.BREAKDOWN;
   assert.ok(epBd, `Expected ${epDir}/breakdown.ts to export STORY_BREAKDOWN`);
   const epWorldTxt = fs.readFileSync(`${epDir}/world.ts`, "utf8");
-  const epRes = worldAuditMod.auditWorldVsBreakdown(epBd, epBdMod, epWorldTxt);
+  const epSetRes = setLogicMod.auditSetLogic(epBd, epBdMod, epWorldTxt);
   assert.ok(
-    epRes.violations.length > 0,
-    `REAL_EPISODE_DIR=${epDir} unexpectedly PASSED the world audit — the gate must fire on shipped-episode defects`,
+    epSetRes.violations.length > 0,
+    `REAL_EPISODE_DIR=${epDir} unexpectedly PASSED the set-logic audit — the gate must fire on shipped-episode defects`,
   );
   assert.ok(
-    epRes.violations.some((v) => v.includes("[SURFACE_OVERLAP]") || v.includes("[WATER_CLIP]")),
-    `Expected [SURFACE_OVERLAP]/[WATER_CLIP] on ${epDir}, got:\n${epRes.violations.join("\n")}`,
+    epSetRes.violations.some((v) => v.includes("[SET_PLANT_SURFACE]") || v.includes("[SET_CHARACTER_GUTTER]") || v.includes("[SET_LOT_ACCESS]")),
+    `Expected [SET_PLANT_SURFACE]/[SET_CHARACTER_GUTTER]/[SET_LOT_ACCESS] on ${epDir}, got:\n${epSetRes.violations.join("\n")}`,
   );
-  console.log(`[WORLD AUDIT QA] ${epDir}: gate fired on shipped data (${epRes.violations.length} violations, ${epRes.warnings.length} warnings) as expected`);
+  console.log(`[SET LOGIC QA] ${epDir}: gate fired on shipped data (${epSetRes.violations.length} violations) as expected`);
 }
 
 // 8B. L089–L090 — Bespoke Story Settings & Anti-Multi-Seed Collapse guard
@@ -408,4 +437,4 @@ const collapseMod = await import("./qa_world_collapse.mjs");
 const collapseRes = collapseMod.runCollapseSelfTests();
 assert.equal(collapseRes.passed, 4, "Expected all 4 world-collapse guard controls to pass");
 
-console.log("[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics, clean commercial release gates, §8 real-episode world audit & §8B bespoke setting / anti-collapse verified.");
+console.log("[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics, clean commercial release gates, §8 real-episode world audit, §8B bespoke setting / anti-collapse & §9 real-episode set-logic audit verified.");

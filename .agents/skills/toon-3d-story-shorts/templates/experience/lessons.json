@@ -25,7 +25,7 @@
       "origin_episodes": [
         "engine_calibration"
       ],
-      "enforced_by_gate": "short_qa.py:SIZE_MB_CAP",
+      "enforced_by_gate": "scripts/short_qa.py SIZE_BLOAT + scripts/learn_from_episode.py compute_composite_score (size budget <= 55 MB / <= 7.0 Mbps, soft — points, not a hard gate)",
       "rule": "DISABLE temporal per-frame GrainEffect in cinematic_pbr (it burns ~10-11 Mbps of uncompressible random noise and bloats MP4 to 150 MB!). Final 60-70s 1080p MP4 MUST stay <= 55 MB and <= 7.0 Mbps via crf=20 + -maxrate 6800k -bufsize 13600k + AAC 128k."
     },
     {
@@ -37,7 +37,7 @@
       "origin_episodes": [
         "engine_calibration"
       ],
-      "enforced_by_gate": "qa_contract.mjs:SCULPTED_ASSET_TIER",
+      "enforced_by_gate": "scripts/qa_contract.mjs:ExtrudeGeometry (sculpted-vehicle assertion: vehicles.ts must use ExtrudeGeometry + TubeGeometry, zero raw box slabs)",
       "rule": "NEVER build hero vehicles (motorbike, car, cart, bicycle) or hero street props from raw flat BoxGeometry slabs. Use downloaded CC0 Blender-grade GLB/glTF models (public/models/) or sculpted ExtrudeGeometry/LatheGeometry/TubeGeometry rigs with real PBR normal/roughness maps."
     },
     {
@@ -49,8 +49,8 @@
       "origin_episodes": [
         "engine_calibration"
       ],
-      "enforced_by_gate": "qa_breakdown.mjs:ARCH_DIVERSITY",
-      "rule": "NEVER reuse identical hardcoded createPBRHouse(w:5.5,h:4.1) boxes across a street or across episodes. Every episode MUST select an unused regional village archetype (gang_padat_kota, kampung_jawa_tradisional, perumahan_lama_80an, kampung_pesisir_panggung, desa_lereng_gunung) and mix >= 3 distinct building types (1F, 2F kontrakan, limasan, warung/kiosk, stilt) with varied footprints, roof styles, and heights."
+      "enforced_by_gate": "scripts/qa_breakdown.mjs checkEpisodeDiversity [ARCH_DIVERSITY] (real since Stage 3, L085)",
+      "rule": "NEVER reuse identical hardcoded createPBRHouse(w:5.5,h:4.1) boxes across a street or across episodes. Every episode MUST select an unused regional village archetype (gang_padat_kota, kampung_jawa_tradisional, perumahan_lama_80an, kampung_pesisir_panggung, desa_lereng_gunung) and mix >= 3 distinct building types (1F, 2F kontrakan, limasan, warung/kiosk, stilt) with varied footprints, roof styles, and heights. ENFORCED FOR REAL since Stage 3 (L085): scripts/qa_breakdown.mjs checkEpisodeDiversity fails [ARCH_DIVERSITY] when the archetype repeats either of the last 2 ledger episodes OR contextualStructures lists fewer than 3 distinct structures — the tag used to be claimed here while grep proved it existed nowhere."
     },
     {
       "id": "L005_CHARACTER_ACTING_ZERO_STASIS",
@@ -61,7 +61,7 @@
       "origin_episodes": [
         "engine_calibration"
       ],
-      "enforced_by_gate": "qa_breakdown.mjs:ACTING_VARIETY",
+      "enforced_by_gate": "scripts/check_and_render.py [V3_CRAFT_HARD_GATE:ACTING_VARIETY]",
       "rule": "No visible character may stay frozen for > 2.5s. Apply continuous subtle breathing/idle sway + change physical gestures/poses across beats (arms_crossed, lean_work, two_hand_hold, gossip_whisper, shrug, head_scratch, hands_up_shock, laugh_bounce) AND enable real 2D->3D directional castShadow so characters ground physically into the 3D street."
     },
     {
@@ -73,7 +73,7 @@
       "origin_episodes": [
         "engine_calibration"
       ],
-      "enforced_by_gate": "qa_camera.mjs:CAMERA_ENTROPY",
+      "enforced_by_gate": "scripts/check_and_render.py [V3_CRAFT_HARD_GATE:CAMERA_ENTROPY]",
       "rule": "Never rely on repetitive eye-level driftCam pushes. Every 60-70s episode MUST contain 16-24 shots across >= 4 distinct angle families (high leading-line, low hero upward, Dutch action tilt, foreground frame-within-frame, OTS, macro detail insert, crane sweep) PLUS at least 1 creative surprise Cutaway/B-roll shot."
     },
     {
@@ -85,8 +85,8 @@
       "origin_episodes": [
         "engine_calibration"
       ],
-      "enforced_by_gate": "qa_breakdown.mjs:LIVED_IN_DENSITY",
-      "rule": "Build intimate 3.2-4.2m Indonesian alley proportions (not sterile 6m highways). Dress every visible street with CC0 3D micro-clutter (utility poles + coiled fiber cables, PLN boxes, water gallons, potted ferns/anthurium, trash cans, house number plaques, wall posters) + ambient moving life (kampung cat, swaying laundry/leaves, volumetric light cones, drifting dust motes) + foreground occlusion depth."
+      "enforced_by_gate": "scripts/qa_breakdown.mjs checkEpisodeDiversity [LIVED_IN_DENSITY] + [DENSITY_QUOTA] (real since Stage 3, L086; ceiling since Stage 4, L096)",
+      "rule": "Build intimate 3.2-4.2m Indonesian alley proportions (not sterile 6m highways). Dress ONLY where the script / location justifies it, within the density quota — never 'every visible street': the floor is >= 1 ambient prop per exterior location and >= 6 per episode ([LIVED_IN_DENSITY]), the ceiling is <= 12 per location and <= 20 per episode ([DENSITY_QUOTA]). Dressing is CC0 3D micro-clutter (utility poles + coiled fiber cables, PLN boxes, water gallons, potted ferns/anthurium, trash cans, house number plaques, wall posters) + ambient moving life (kampung cat, swaying laundry/leaves, volumetric light cones, drifting dust motes) + foreground occlusion depth — placed where the story puts them, not to fill the street. Rewritten Stage 4 (S4c/L096): the old 'dress every visible street' order is what buried the ep09 warung terrace under foliage the script never asked for."
     },
     {
       "id": "L008_AUDIO_SPECTRUM_AND_DOF_PRECISION",
@@ -422,7 +422,9 @@
         "engine_calibration"
       ],
       "enforced_by_gate": "LLM_EXECUTION_PLAYBOOK.md §4",
-      "rule": "`learn_from_episode.py --mode learn` does NOT create lessons from QA defects — it only scores and boosts 5 hardcoded lesson IDs. Every QA defect class MUST be recorded via `--mode feedback --slug <ep> --category <cat> --note \"...\" --severity high --auto-sync` BEFORE the episode is closed, or the defect class is never stored and will recur. ep07's entire R1/R2/final-QA defect set was never recorded because the team assumed --mode learn had done it."
+      "rule": "`learn_from_episode.py --mode learn` does NOT create lessons from QA defects — it only scores and boosts 5 hardcoded lesson IDs. Every QA defect class MUST be recorded via `--mode feedback --slug <ep> --category <cat> --note \"...\" --severity high --auto-sync` BEFORE the episode is closed, or the defect class is never stored and will recur. ep07's entire R1/R2/final-QA defect set was never recorded because the team assumed --mode learn had done it.",
+      "status": "superseded",
+      "superseded_by": "L091_QA_DEFECTS_BECOME_LESSONS"
     },
     {
       "id": "L033_BARE_HOUSE_SIDE_WALLS_NEVER_IN_FRAME",
@@ -625,8 +627,8 @@
       "origin_episodes": [
         "engine_calibration"
       ],
-      "enforced_by_gate": "scripts/check_and_render.py check_v3_anti_laziness_gates [LEDGER_REPEAT_BLOCK]",
-      "rule": "LEDGER_REPEAT_BLOCK (village archetype must not repeat one of the last 2 ledger episodes) is a BUILD-time gate: it hard-fails only while the episode is unvoiced (archetype still changeable). Once voice/words.json exists the archetype is FROZEN — the world is built, voiced and mixed — so a repeat discovered after that point demotes to a WARNING, never a preflight block. The repeat then is a ledger-staleness failure, not a fix-round defect: three consecutive episodes shipped gang_padat_kota because the ledger was out of date when the third was built (the second episode's entry said 'unknown' and the first's entry was recorded late by a parallel learn pass), so the builder's check saw no repeat. RULE: never 'fix' a frozen repeat by editing the archetype string in breakdown.ts (that falsifies metadata) or by deleting/rewriting ledger history; fix the ledger's facts (record the true archetype + mood) and let the gate warn. Keep the hard error for unvoiced episodes — that is where the gate still prevents repeats cheaply."
+      "enforced_by_gate": "scripts/check_and_render.py check_v3_anti_laziness_gates [LEDGER_REPEAT_BLOCK] (always a hard error since Stage 3, L084)",
+      "rule": "LEDGER_REPEAT_BLOCK (village archetype must not repeat one of the last 2 ledger episodes, and the (archetype, time_mood) pair must not repeat) is a BUILD-time gate and is ALWAYS a hard error — voiced or not. The old rule demoted it to a WARNING once voice/words.json existed ('archetype is FROZEN'); that demotion is REMOVED since Stage 3 (L084) because it is exactly how one archetype shipped 3 episodes in a row: the repeat was discovered after voicing and waved through. A repeat discovered late is a ledger-staleness failure that must BLOCK preflight (fix the ledger entry / rebuild the world) — never a warning. History kept for context: the 3-in-a-row happened because the ledger was out of date when the third episode was built (the second episode's entry said 'unknown' and the first's entry was recorded late by a parallel learn pass), so the builder's check saw no repeat — which is why the ledger baseline is now filled from all shipped episodes (L082) instead of starting empty. RULE: never 'fix' a repeat by editing the archetype string in breakdown.ts (that falsifies metadata) or by deleting/rewriting ledger history; fix the ledger's facts (record the true archetype + mood) and rebuild the world with an unused archetype."
     },
     {
       "id": "L_FB_CUTAWAY_IN_MAKESENTENCEBELT_SRC",
@@ -1071,6 +1073,450 @@
       ],
       "enforced_by_gate": "qa_world_collapse.mjs:STREET_SPATIAL_COLLAPSE",
       "rule": "NEVER collapse two different setting seeds (e.g., a commercial workshop/bengkel and a residential housing street) into overlapping XZ coordinates or concurrently visible `createHorizonEnvironment()` rings. Multi-street / multi-horizon episodes MUST enforce unique seeds per street, non-overlapping world coordinates, OR mutually exclusive per-shot `.visible` location groups."
+    },
+    {
+      "id": "L070_SET_LOGIC_GATE_QA_SET_LOGIC",
+      "category": "world_logic",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_set_logic.mjs + check_and_render.py:check_preflight + qa_contract.mjs:section 9",
+      "rule": "A set-logic gate (scripts/qa_set_logic.mjs) runs in preflight on every episode's real breakdown+world pair, after the world audit: it checks what objects ARE, not just where they are — [SET_PLANT_SURFACE] (land plant on water/road/plank deck/indoor tile/terrace without a pot; potted plants allowed on the shoulder, never in the carriageway), [SET_FURNITURE_WATER]/[SET_FURNITURE_VOID] (bench/table/chair/crate on water or void), [SET_WATER_PROP]/[SET_VOID_PROP] (any prop on episode-declared water/void), [SET_CHARACTER_GUTTER] (a staged *_BASE in the gutter water or on its 0.15 m concrete lip), [SET_LOT_ACCESS] (dry-land corridor road-centre -> hero lot, bridged crossings allowed). Literal placeCC0Model placements are classified by template name (anthurium/fern -> plant, woodentable/stool -> furniture) so undeclared dressing is checked too; a literal within 0.75 m of a declared prop is the same object and is not double-reported. The gate reuses the world audit's street replay (replayStreets) — no duplicated geometry math. Proof: scratch-stage2 passes with 0 violations; jamu/gosip/dangdut fail (fern in the gutter, Pak RT staged in the ditch) — shipped episodes failing a new gate is the gate working, never a reason to weaken it."
+    },
+    {
+      "id": "L071_PLANT_SURFACE_RULES",
+      "category": "world_logic",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_set_logic.mjs:[SET_PLANT_SURFACE]",
+      "rule": "A land plant grows from SOIL or from a POT — never from water, road, plank deck, indoor tile, or a built terrace. Bare plants on those surfaces fail [SET_PLANT_SURFACE]; a potted plant (id/kind containing 'pot'/'potted'/'planter') is allowed on deck/terrace/interior_floor and on the road shoulder, but never in the carriageway proper (|x| <= alleyWidthM/2) and never in water. Full per-species rules (which species live in water, which need pots) are Stage 4/S4; this rule is the surface half. Declare plants in the breakdown with their real kind; a plant placed only in world.ts is still checked via its template name."
+    },
+    {
+      "id": "L072_FURNITURE_NEVER_ON_WATER_OR_VOID",
+      "category": "world_logic",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_set_logic.mjs:[SET_FURNITURE_WATER]/[SET_FURNITURE_VOID]",
+      "rule": "A bench, table, chair, stool, or crate never stands in water or over a void — not in the gutter, not in a pond, not over an unfloored strip. [SET_FURNITURE_WATER]/[SET_FURNITURE_VOID] fail preflight. Furniture with a support relation (on-top-of/inside/attached-to) is checked against its carrier, not the ground — declare the relation instead of leaving the prop undeclared."
+    },
+    {
+      "id": "L073_CHARACTER_NEVER_ON_GUTTER_LIP",
+      "category": "world_logic",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_set_logic.mjs:[SET_CHARACTER_GUTTER]",
+      "rule": "A staged character never stands in the gutter water or balances on its 0.12 m concrete lip (0.15 m around the water zone) — serving customers or gossiping from the ditch edge is a defect, not staging. [SET_CHARACTER_GUTTER] fails preflight. Declare every staging position as an exported '*_BASE' const in breakdown.ts so staging is auditable; without bases the check warns [SET_NO_STAGING] and runs on zero positions."
+    },
+    {
+      "id": "L074_HERO_LOT_MUST_HAVE_LAND_ACCESS",
+      "category": "world_logic",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_set_logic.mjs:[SET_LOT_ACCESS]",
+      "rule": "Every hero lot must be reachable on dry land from the road: the corridor road-centre -> lot front must not cross a water zone unless a footbridge (builder bridges every 6.2 m) or a deck/terrace spanning the water covers the crossing. A warung whose customers must wade to the counter fails [SET_LOT_ACCESS]. The lot centre itself must resolve to a solid surface."
+    },
+    {
+      "id": "L075_STILLS_CHECKLIST_PER_LOCATION",
+      "category": "qa_process",
+      "severity": "high",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_stills_checklist.mjs + check_and_render.py render stage",
+      "rule": "Stills QA is a STRUCTURED checklist per location, not free-text review: scripts/qa_stills_checklist.mjs init generates one section per breakdown location (warung/gang/teras/cutaway/balai/interior/generic) with concrete must-see/must-not-see checks (water in front of the hero lot, plants on the wrong surface, furniture on water/void, blocked characters, lot access, readable text, hero-prop consistency) plus a comparison-frame verdict and callback-beat coverage. The reviewer fills one verdict + verifying still frame per check; check exits 1 unless complete and green. The checklist is a HARD gate before the 20-shard render — a FAIL verdict means fix round, re-still, update the verdict. Never present a grid as QA without a filled checklist."
+    },
+    {
+      "id": "L076_GRID_COMPARISON_FRAME_AND_CALLBACK_COVERAGE",
+      "category": "qa_process",
+      "severity": "high",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "build_contact_sheet.py --require-compare/--story/--breakdown + qa_stills_checklist.mjs grid.comparison",
+      "rule": "Every QA grid carries exactly 1 comparison frame from the previous episode (same location if possible — the script auto-picks it by matching the dominant scene) and covers EVERY shot including the callback beat. build_contact_sheet.py --require-compare fails the build without a comparison frame, and --story + --breakdown fail it when any shot — or the callback beat's shots — has no still in its frame range (ep08's 9-slot grid never covered beat 12, the callback). The comparison verdict is recorded in the stills checklist: 'fail' (too similar — set/characters/dressing repeat the previous episode) blocks the render until re-dressed or explicitly accepted by the user, noted in the verdict."
+    },
+    {
+      "id": "L077_DIM1_LOW_SCORE_BLOCKS_CLOSE",
+      "category": "qa_process",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "learn_from_episode.py --mode critique + --mode learn close gate (L077)",
+      "rule": "The multimodal critique's Dimensi 1 'Urban Spatial Logic' below 7/10 BLOCKS closing the episode. Record all 7 dimension scores with learn_from_episode.py --mode critique BEFORE --mode learn (learn is the close step and requires the critique record — a missing record fails closed). D1 < 7 saves the record but exits 2; --mode learn then refuses until a spatial_logic feedback lesson for the episode exists in lessons.json (and the finding is fixed in the fix round). Threshold 7.0 calibrated: ep07 scored 9/10, ep08 8/10, ep09's gutter would score ~4-5. A low D1 is never a warning to note and ship past."
+    },
+    {
+      "id": "L078_STREET_LAYOUT_GRAMMAR",
+      "category": "world",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_world_audit.mjs + scripts/qa_set_logic.mjs (replay via computeStreetSurfaceZones); proof fixture src/series/scratch-stage3/",
+      "rule": "createVillageStreet layout is a real geometry grammar, not a label: straight | bend | variable_width | plaza | dead_end | t_junction. A new layout MUST change legs and SurfaceZones — bend turns the road axis (side leg along X), variable_width changes the width per third, plaza widens a section and adds a raised sitting-pad terrace, dead_end ends in a turnaround square + end-cap building facing down the street. Every layout parameter an episode does not pass explicitly is derived deterministically from the street seed (bend/plaza params included), so the gates replay the exact geometry from the call text alone — which is why world.ts calls must be written out in full (a shared-opts spread hides archetype/seed from the parser and makes the street UNREPLAYABLE). Two root rules the grammar taught: the plaza pad sits OUTSIDE the widened road (plaza-leg halfWidth + 0.9), never over the plaza gutter; and ground strips are clipped at the water's edge, so a wider neighbour's gutter is never swallowed by an adjacent leg's +/-2 m overhang. All 6 layouts verified with 0 ground/water overlaps."
+    },
+    {
+      "id": "L079_STREET_SEED_UNIQUE",
+      "category": "world",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_set_novelty.mjs [STREET_SEED_REPEAT]",
+      "rule": "The street seed MUST be unique across ALL earlier episodes — a repeated seed IS a repeated street (same house kinds, garden gaps, bend/plaza parameters), because every layout parameter derives from it. Two consecutive shipped episodes shared seed 20261204 and shipped the same street twice. The novelty gate hard-fails [STREET_SEED_REPEAT] when the seed matches any earlier ledger row. Pick a fresh seed per episode; never reuse a date or a round number that collides with an earlier episode."
+    },
+    {
+      "id": "L080_DRESSING_FROM_SEED_NO_COPY",
+      "category": "world",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_set_novelty.mjs [DRESSING_COPY]",
+      "rule": "CC0 dressing MUST be generated from the episode seed or placed on new coordinates — never copied block-for-block from an earlier episode. Three consecutive shipped episodes shared the same 8-line dressing block byte-for-byte (5-8 identical template+x+z triples). The novelty gate hard-fails [DRESSING_COPY] when >= 4 identical (template, x, z) triples are shared with any ONE earlier episode. Moving one prop does not fix a copied block; regenerate the dressing from the new seed."
+    },
+    {
+      "id": "L081_SET_CONTENT_HASH_GATE",
+      "category": "world",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_set_novelty.mjs [SET_HASH_REPEAT] / [SET_TOO_SIMILAR]",
+      "rule": "The novelty gate compares SET CONTENT, not labels: each episode fingerprints layout + archetype + street seed/length/width/gutter/hero-lot + mood + sign styles + dressing triples + cast outfits into a sha256 set hash, stored per episode in the ledger. An exact hash match hard-fails [SET_HASH_REPEAT]; a weighted similarity >= 0.60 hard-fails [SET_TOO_SIMILAR] (same archetype +0.25, same layout +0.20, same mood +0.10, dressing Jaccard x0.30, shared cast outfit +0.15). Changing the archetype string while keeping the same street, dressing and cast still fails — change the set, not the label."
+    },
+    {
+      "id": "L082_LEDGER_BASELINE_FILLED",
+      "category": "pipeline",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/build_ledger_baseline.mjs + scripts/qa_set_novelty.mjs (reads experience/anti_repetition_ledger.json)",
+      "rule": "The anti-repetition ledger baseline is FILLED from all shipped episode folders (11 rows, schema 3.1.0: archetype, mood/time_of_day, street seed/layout/length/width/gutter/hero-lot, set hash, dressing triples, cast outfit fingerprints) — never started from empty. An empty baseline made every gate blind: the first episodes after the wipe could repeat anything and the ledger would call it new. Rebuild the baseline with scripts/build_ledger_baseline.mjs whenever episodes are added outside the learn pass; the learn pass records the same fingerprint fields for every newly closed episode (street_seed, street_layout, set_hash, dressing, cast). Undated folders that predate the learn pass sort FIRST (chronologically oldest), never last, or they poison the gate's 'previous episode' lookups."
+    },
+    {
+      "id": "L083_RECALL_FAIL_CLOSED",
+      "category": "pipeline",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/learn_from_episode.py --mode recall [RECALL FAIL]",
+      "rule": "learn_from_episode.py --mode recall FAILS CLOSED: when no village archetype is available it prints [RECALL FAIL] to stderr and exits 1 — it NEVER falls back to the single most-overused archetype. The old fallback silently recommended the archetype that had already shipped 3x in a row whenever nothing was 'unused in history'. The recommendation window is the last 2 episodes (the same window the gates enforce), not all history: with 5 archetypes and 11 episodes 'never used' is exhausted, so recall recommends archetypes unused in the last 2. If every catalog entry was just used, add a new regional archetype to the catalog instead of shipping a repeat."
+    },
+    {
+      "id": "L084_NO_VOICE_DEMOTION",
+      "category": "pipeline",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/check_and_render.py check_v3_anti_laziness_gates [LEDGER_REPEAT_BLOCK] (always hard error)",
+      "rule": "[LEDGER_REPEAT_BLOCK] is ALWAYS a hard error — voiced or not. The old code demoted an archetype repeat (and a repeated (archetype, mood) pair) to a warning once voice/words.json existed, on the theory that the archetype was frozen after voicing; that demotion shipped one archetype 3 episodes in a row. There is no `voiced` branch in check_v3_anti_laziness_gates anymore on purpose. A repeat discovered after voicing blocks preflight: fix the ledger facts and rebuild the world, or pick the episode up as a new archetype — never wave it through as a warning."
+    },
+    {
+      "id": "L085_ARCH_DIVERSITY_REAL_GATE",
+      "category": "world",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_breakdown.mjs checkEpisodeDiversity [ARCH_DIVERSITY]",
+      "rule": "[ARCH_DIVERSITY] is a REAL gate now (scripts/qa_breakdown.mjs checkEpisodeDiversity): the episode's villageArchetype must not repeat either of the last 2 ledger episodes, AND worldContext.contextualStructures must list >= 3 DISTINCT script-specific structures (1F, 2F kontrakan, limasan, warung/kiosk, stilt) with varied footprints, roofs and heights. The lesson used to claim this tag while grep proved it existed nowhere in the code; the claim is now true. Proof on real episodes: the two most recent same-archetype episodes FAIL it, the fresh-archetype episode PASSES it."
+    },
+    {
+      "id": "L086_LIVED_IN_DENSITY_REAL_GATE",
+      "category": "world",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_breakdown.mjs checkEpisodeDiversity [LIVED_IN_DENSITY]",
+      "rule": "[LIVED_IN_DENSITY] is a REAL gate now (scripts/qa_breakdown.mjs checkEpisodeDiversity): every exterior location must declare >= 1 ambient prop, and the episode must declare >= 6 ambient props in total. The lesson used to claim this tag while grep proved it existed nowhere in the code; the claim is now true. Floors are calibrated BELOW every shipped episode (14 / 11 / 8 ambient props total, every street location >= 1), so the gate catches empty streets, not real ones. Dress the street with real CC0 micro-clutter (pots, bins, chairs, lamps, signs), not an empty road."
+    },
+    {
+      "id": "L087_CAST_ROTATION_N3",
+      "category": "world",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_set_novelty.mjs [CAST_OUTFIT_REPEAT] / [CAST_NOVELTY_QUOTA]",
+      "rule": "Cast rotates: a new episode MUST use a cast/outfit combination unused in the last N=3 episodes, and the same character must NEVER appear in the same outfit in consecutive episodes. Three consecutive shipped episodes used byte-identical hero outfits for the same three characters (same jacket/hat/hair values, only the role names changed for the crowd). The novelty gate hard-fails [CAST_OUTFIT_REPEAT] when any hero wears the same outfit fingerprint as the previous episode — under a renamed role too, because an outfit is an identity — and hard-fails [CAST_NOVELTY_QUOTA] when NO hero outfit is new in the last 3 episodes. Six genuinely different hero presets live in src/core/cast.ts HERO_OUTFIT_PRESETS (caping+stout, headband+wavy hair+glasses, mustard kebaya, white songkok+indigo batik+moustache, bob+glasses, bald+grey moustache) plus 6 new crowd outfits (bank now 18) — pick a preset that has not been worn, do not recolor an old one."
+    },
+    {
+      "id": "L088_KEEPOUT_ZONES_FOR_SCATTER",
+      "category": "world",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "src/core/keepOut.ts computeStreetKeepOutZones + scripts/qa_set_logic.mjs [SET_KEEPOUT] / [SET_KEEPOUT_COVERAGE]",
+      "rule": "Auto-scatter NEVER lands inside a keep-out zone — road carriageway, gutter (+0.15 m lip), hero lot (+0.8 m), staging corridor to the lot (+-1.2 m), or a door swing. The street builder filters its own scatter through filterPlantSpecs (drop + log in scatterReport) and the set-logic gate replays the plan-derived zones ([SET_KEEPOUT] / [SET_KEEPOUT_COVERAGE]); the hero-lot zone is runtime-only, because the lot's own deliberate dressing belongs there."
+    },
+    {
+      "id": "L095_PLANT_SPECIES_SURFACE_RULES",
+      "category": "world",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "src/core/plantSpecies.ts checkPlantPlacement + scripts/qa_set_logic.mjs [SET_PLANT_SURFACE]",
+      "rule": "Plants obey ONE species table (7 species: anthurium, fern, banana, tree, shrub, grass_tuft, reed): land plants grow from soil bare or from a pot on a built surface (terrace / deck / interior floor) — never from water, void, road or plank deck; water plants (reed) grow ONLY in water, never on dry land. The builder and the gate read the same table — a rule cannot drift between them. (A lamp is not a plant: 'street_lamp' contains 'tree' — the classifiers guard the lamp token first.)"
+    },
+    {
+      "id": "L096_DENSITY_QUOTA_CEILING",
+      "category": "world",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_breakdown.mjs checkEpisodeDiversity [DENSITY_QUOTA]",
+      "rule": "Dress only where the script / location justifies it, within the density quota: at most 12 ambient props per location and 20 per episode. The floor ([LIVED_IN_DENSITY]: >= 1 per exterior location, >= 6 per episode) keeps streets lived-in; the ceiling keeps them from drowning in clutter the script never asked for (audit ep09: the warung terrace buried under foliage)."
+    },
+    {
+      "id": "L091_QA_DEFECTS_BECOME_LESSONS",
+      "category": "qa_process",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/learn_from_episode.py --mode learn + --mode draft-lessons",
+      "rule": "Every QA defect class MUST end the episode close as a lesson (supersedes L032). --mode learn promotes the class's draft lesson, boosts its active lesson, or creates one on the spot — no defect class survives the close unrecorded. Defect classes come from the episode's defects file (qa/<slug>/defects.json): gate violation tags and stills-QA classes, never invented per episode."
+    },
+    {
+      "id": "L092_DRAFT_LESSONS_BEFORE_CLOSE",
+      "category": "qa_process",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/learn_from_episode.py --mode draft-lessons",
+      "rule": "QA final writes qa/<slug>/defects.json (one entry per defect class: class, severity, detail, source) and runs --mode draft-lessons, which proposes one draft lesson per class for human review before the close. Re-running is a no-op for covered classes. --mode learn then promotes the drafts at close."
+    },
+    {
+      "id": "L093_GATE_CLAIM_AUDIT",
+      "category": "qa_process",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/learn_from_episode.py --mode audit-gates",
+      "rule": "Every lesson's enforced_by_gate claim is verified against the code, periodically and after any lesson edit: a claimed [TOKEN] must exist in the claimed script, a claimed --mode must exist, human_feedback:* is valid by design. A fictitious claim (a gate that exists nowhere — the L004/L007 class, caught 2026-12-04: SIZE_MB_CAP, SCULPTED_ASSET_TIER, ACTING_VARIETY, CAMERA_ENTROPY cited the wrong file or nothing at all) fails the audit until the claim is corrected to the real enforcement point or the gate is implemented for real."
+    },
+    {
+      "id": "L094_RECALL_MOOD_FAIL_CLOSED",
+      "category": "pipeline",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/learn_from_episode.py --mode recall [RECALL FAIL]",
+      "rule": "--mode recall FAILS CLOSED when no time-of-day mood is available in the last-2-episode window — it never silently falls back to ['golden_afternoon'], the single most-overused mood. Add a new time mood to the ledger catalog instead of shipping a repeat. (Same principle as S5b/L083 for archetypes; the window is the last 2 episodes because with 4 preferred moods an all-history window is exhausted permanently.)"
+    },
+    {
+      "id": "L097_ARCHETYPE_STRUCTURE_NOT_PALETTE",
+      "category": "world",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_archetype.mjs [ARCHETYPE_HOUSE_MISMATCH]",
+      "rule": "An archetype MUST change STRUCTURE, not just palette/kinds: pesisir builds a real sea + stilt houses + pier + boats (computeStreetSea), lereng builds stepped uphill terraces + retaining walls + door steps (computeStreetSlope), gang kota clamps its alley to <= 3.2 m. A new archetype that only changes road colour, house kinds and openGardenChance is the ep09 defect (kampung_pesisir_panggung with no sea) — the builder must add geometry, and the archetype gate must fail a palette-only archetype."
+    },
+    {
+      "id": "L098_HEAVY_HOUSE_NEVER_ON_STILT_DECK",
+      "category": "world",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_archetype.mjs [ARCHETYPE_HOUSE_MISMATCH]",
+      "rule": "A heavy brick/stone house (house_brick_stone, house_1f_classic, house_2f_balkon, house_perumahan_kluster, corner_kiosk, warung_shophouse) must NEVER stand on a stilt deck (terrain stilt_deck) — a pesisir street uses stilt kinds only (house_stilt_wood). The builder throws [ARCHETYPE_STRUCTURE] on a mismatched palette and the archetype gate fails it statically; a bespoke archetype falls back to flat terrain, never to a deck."
+    },
+    {
+      "id": "L099_COASTAL_BAY_REQUIRES_SEA",
+      "category": "world",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_archetype.mjs [ARCHETYPE_COASTAL_NO_SEA]",
+      "rule": "A coastal_bay horizon MUST have a sea somewhere in the world: a pesisir street (which builds its sea), a sea water feature, or a sea surface zone in the breakdown. A 'pesisir' with only a recoloured ground disc is the audit's M9 defect — the biome used to change nothing but the ground colour (#445735). The gate fails a coastal horizon with no sea; the builder's sea spans x -60..-13 with topY -0.1 and a pier deck from the road edge to x=-20."
+    },
+    {
+      "id": "L100_LOCATIONS_BEYOND_THE_STREET",
+      "category": "world",
+      "severity": "medium",
+      "weight": 0.7,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "skill rule (src/core/locations.ts)",
+      "rule": "Episodes must not always return to the same street: src/core/locations.ts ships createMarketRow, createWorkshop, createSchoolyard, createRiceField and createRiverbank — plain-colour PBR builders returning { group, surfaces } in WORLD coordinates with water zones registered. The market row is render-proven (scratch-stage5); the other four are headless-proven framework builders — use them and verify the new ones in stills before relying on them for a hero location."
+    },
+    {
+      "id": "L101_MACRO_IS_A_CLOSEUP_NOT_A_MONUMENT",
+      "category": "scale",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_scale.mjs [MACRO_MONUMENT] [MACRO_UNDECLARED]",
+      "rule": "A macro model (phone, glass, cutaway prop) MUST declare macro: true in the breakdown with a support relation (on a table, on a dock, in a hand) — NEVER freestanding in the carriageway, where it reads as a 1.5 m monument (audit G2: the giant HP in the middle of the gang). A macro inside the carriageway fails [MACRO_MONUMENT]; a macro rig built in world.ts but declared nowhere fails [MACRO_UNDECLARED]. The subject fills the frame because the CAMERA is close (macroInsertShot), not because the model is huge."
+    },
+    {
+      "id": "L102_ONE_PROP_ONE_DEFINITION",
+      "category": "scale",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_scale.mjs [PROP_CONFLICT]",
+      "rule": "One prop = one definition: a hero prop that appears in more than one shot is defined ONCE via defineHeroProp(id, { kind, shape, colorHex, heightM }) in world.ts (src/core/heroProps.ts). The same id with a different kind/shape/colour/size throws [PROP_CONFLICT] at build time; an identical re-definition is a no-op. The jamu glass changed shape/colour between shots (J9) because two rigs were built with no shared definition — that is the defect this kills. The scale gate also flags conflicting defineHeroProp literals statically."
+    },
+    {
+      "id": "L103_DISSOLVE_TRUE_CROSS_FADE_MAX_15F",
+      "category": "transitions",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_transitions.mjs [TRANSITION_GHOSTING]",
+      "rule": "A dissolve is a TRUE cross-dissolve: layersAt fades the OUTGOING layer out (alpha 1 - smooth(u)) while the incoming fades in (smooth(u)), alphas summing to 1.0 — and it is capped at RULE_B_DISSOLVE_MAX_FRAMES = 15 (0.5 s, min 4f). ROOT-CAUSE CORRECTION: the audit's G5 'dissolve > 1 s' claim does NOT hold — the duration parameter was already 12f = 0.4 s; the real defect was that layersAt never faded the outgoing layer out (alpha stuck at 1), a fade-in over a static frame with mid-dissolve composite 1.55x brightness and a ghost double face. A declared dissolve > 15f or a legacy xfade > 15f hard-fails [TRANSITION_GHOSTING]."
+    },
+    {
+      "id": "L104_SAME_LOCATION_DISSOLVE_MAX_8F",
+      "category": "transitions",
+      "severity": "medium",
+      "weight": 0.7,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "src/core/camera.ts validateShotTransitions [TRANSITION_SAME_SCENE_GHOST] (surfaced by scripts/qa_transitions.mjs)",
+      "rule": "A same-location dissolve longer than 8f warns [TRANSITION_SAME_SCENE_GHOST]: the two shots overlap heavily, so a long blend doubles faces/props (the shipped ep08/ep09 12f same-location dissolves are exactly this pattern). Prefer <= 8f for a same-location dissolve, or a hard cut when only the shot size/angle changes. The 12f default is legal across locations (Rule B); the warning is the nudge, not a fail."
+    },
+    {
+      "id": "L105_TIME_LOCK_ONE_TIMELINE_ONE_LIGHT",
+      "category": "transitions",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_transitions.mjs [TIME_JUMP_UNMARKED]",
+      "rule": "One timeline, one light mood: validateTimeContinuity (camera.ts) hard-fails [TIME_JUMP_UNMARKED] on a BACKWARD light step (night -> golden) with no timeJump: true on the shot, and warns [TIME_SKIP_UNMARKED] on a forward skip > 1 level without a marker. Cutaway/diagram scenes are exempt (dioramas are not in story time); indoor/underwater/moody lights are atemporal. A timeJump must ALSO be said in the narration ('keesokan harinya', 'menjelang magrib'). Light order: day (0) -> golden (1) -> night (2)."
+    },
+    {
+      "id": "L106_LOT_MARGIN_CLEARS_WIDEST_HOUSE",
+      "category": "world",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_archetype.mjs [ARCHETYPE_LOT_OVERLAP]",
+      "rule": "The hero-lot reservation trigger in createVillageStreet must clear MAX_HOUSE_WIDTH_M (7.4 m) — the old 2.6 m trigger let a house end 1.62 m INSIDE the hero lot (house x=4.10, z=[-10.38,-5.38] vs lot z=[-7,-1]). Before: overlap 1.62 m, scatter dropped 1 lot-crowding plant; after: overlap 0.00 m, 0 drops. Reserving early leaves a short empty stretch at worst (the next house simply starts after the lot) — an empty stretch is ground, an overlap is a defect. Enforced by [ARCHETYPE_LOT_OVERLAP]."
+    },
+    {
+      "id": "L107_STEPPED_GROUND_FLOOR_FOLLOWS_TERRAIN",
+      "category": "world",
+      "severity": "medium",
+      "weight": 0.7,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_scene_physics.mjs [FLOATING_PROP_3D]",
+      "rule": "The scene-physics grounding check resolves the floor per collider from the street's surface zones (floorAt(x, z) -> terrace topY), never a flat y=0: a lereng house standing on its 0.55/1.10/1.65 m terrace is NOT floating. A flat floorY on stepped ground false-fails every raised house as [FLOATING_PROP_3D]. Pass floorAt from the street's own surfaces (resolveSurfaceAt prefers terrace over ground); flat scenes keep the y=0 default."
+    },
+    {
+      "id": "L108_SUPPORT_PAIR_EXEMPT_FROM_SILHOUETTE",
+      "category": "scale",
+      "severity": "medium",
+      "weight": 0.7,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "src/core/propContract.ts validateAndSnapProps [SILHOUETTE]",
+      "rule": "A prop explicitly supported by another (on-top-of / inside / attached-to) is EXEMPT from [SILHOUETTE] against its carrier: a glass on its table shares the table's silhouette column by definition — stacking IS the support relation, not a visual merge. Only unrelated hero props must stay >= 0.08 NDC apart. The canonical case is a macro glass on a lot table in a close-up shot."
     }
   ]
 }

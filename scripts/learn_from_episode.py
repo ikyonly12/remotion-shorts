@@ -21,6 +21,48 @@ more diverse, and more creatively surprising with every produced episode:
        - `experience/CHANGELOG.md` (transparent evolution audit log)
      and optionally runs `sync_skill.py --update --sync-global --check`.
 
+     `--mode learn` is the episode CLOSE step, and it enforces the S7 Dimensi 1
+     rule (L077): it REFUSES to close an episode whose recorded multimodal
+     critique (see `--mode critique`) scores Dimensi 1 "Urban Spatial Logic"
+     below 7/10, unless a `spatial_logic` feedback lesson for the episode
+     exists in `lessons.json`. A low D1 is a hard block, not a warning.
+
+     S8 (Stage 4, L091–L092): `--mode learn` ALSO learns from QA defects.
+     The old L032 exception ("learn does NOT create lessons from QA defects")
+     is SUPERSEDED — every QA defect class recorded for the episode
+     (`qa/<slug>/defects.json`, `--defects`, or `<qa-dir>/defects.json`)
+     MUST end the close as a lesson: a draft lesson for the class is
+     PROMOTED to active, an existing active lesson for the class is
+     BOOSTED (recurrence +1), and a class with no lesson at all gets one
+     CREATED on the spot. No defect class survives the close unrecorded.
+
+  2b. Multimodal Critique Record (`--mode critique --slug <slug> --scores <file.json>`):
+     Records the agent's 7-dimension scores from watching the stitched MP4
+     (playbook §4) into `experience/critiques/<slug>.json`. Scores file:
+     {"dimensions": {"dim1": 8, ..., "dim7": 7}, "notes": {"dim1": "..."},
+      "mp4": "out/final/<slug>/<slug>-1080p.mp4"}. Dimensi 1 below 7/10
+     saves the record but exits 2 with a hard block: the episode may NOT
+     be closed until the finding is recorded via `--mode feedback
+     --category spatial_logic` (and fixed in the fix round).
+
+  2c. QA Defect Draft Lessons (`--mode draft-lessons --slug <slug>`):
+     The QA-final step (L092, S8b). Reads the episode's QA defects file
+     (`qa/<slug>/defects.json`, `--defects`, or `<qa-dir>/defects.json` —
+     one entry per defect class, see DEFECTS_FILE_SCHEMA below) and
+     proposes one DRAFT lesson per defect class (`"status": "draft"`) in
+     `lessons.json`, so a human can review the rule before the close.
+     Re-running it is a no-op for classes already covered (draft or
+     active). `--mode learn` then promotes the drafts at close; a class
+     with no draft still gets its lesson created by learn itself (S8a).
+
+  2d. Gate-Claim Audit (`--mode audit-gates`):
+     Verifies every lesson's `enforced_by_gate` claim against the code
+     (L093, S8c): a claimed `[TOKEN]` must exist in the claimed script,
+     a claimed `--mode` must exist in this file, a `human_feedback:*`
+     claim is valid by design. Fictitious claims (the L004/L007 class:
+     tags that existed nowhere) are printed as FICTITIOUS and the audit
+     exits 1. Run it periodically and after any lesson edit.
+
   3. Human Feedback Ingestion (`--mode feedback --slug <slug> --category <cat> --note "..."`):
      Records user critiques directly into `episodes.jsonl`, creates or boosts an
      enforceable lesson in `lessons.json`, appends to `CHANGELOG.md`, and syncs.
@@ -43,7 +85,289 @@ LESSONS_FILE = EXP_DIR / "lessons.json"
 LEDGER_FILE = EXP_DIR / "anti_repetition_ledger.json"
 PLAYBOOK_FILE = EXP_DIR / "creative_playbook.json"
 CHANGELOG_FILE = EXP_DIR / "CHANGELOG.md"
+CRITIQUES_DIR = EXP_DIR / "critiques"
 SYNC_SCRIPT = REPO / ".agents/skills/toon-3d-story-shorts/scripts/sync_skill.py"
+
+# S7 (L077): Dimensi 1 "Urban Spatial Logic" (0-10) below this score is a
+# HARD block on closing the episode. Calibration: ep07 scored 9/10, ep08
+# 8/10; ep09's gutter (seller standing IN the ditch, bench + cat + plants
+# in the water, warung without dry access) would score ~4-5. Below 7
+# means spatial-logic defects a viewer would notice — the episode may
+# not be closed until the finding is recorded as a spatial_logic
+# feedback lesson (and fixed in the fix round).
+DIM1_MIN_SCORE = 7.0
+DIMENSION_KEYS = [f"dim{i}" for i in range(1, 8)]
+
+# ---------------------------------------------------------------------------
+# S8 (Stage 4, L091–L093): QA defect classes become lessons.
+#
+# A "QA defect class" is a stable code for one KIND of defect, taken from
+# a source that already exists — never invented per episode:
+#   - a gate violation tag: [SET_KEEPOUT], [SET_PLANT_SURFACE],
+#     [WATER_CLIP], [DENSITY_QUOTA], ... (scripts/qa_*.mjs)
+#   - a stills-QA / multimodal-critique class: MIRROR_TEXT,
+#     OCCLUDED_CHARACTER, BARE_SIDE_WALL, FLOATING_PROP, ...
+#   - a QA-final-report class, written down as one of the above.
+# The canonical source is the episode's defects file (DEFECTS_FILE_SCHEMA):
+#   qa/<slug>/defects.json
+#   {"episode": "<slug>", "defects": [
+#     {"class": "SET_KEEPOUT", "severity": "high",
+#      "detail": "potted plant in the staging corridor at (4.0, -4)",
+#      "source": "qa_set_logic"},
+#     {"class": "MIRROR_TEXT", "severity": "critical",
+#      "detail": "belt 'HARAPAN' reads mirrored in the cutaway",
+#      "source": "stills_qa"}]}
+# `class` may be written with brackets ("[SET_KEEPOUT]") — they are
+# stripped. `source` names the gate script (qa_set_logic, qa_breakdown,
+# qa_world_audit, qa_set_novelty, qa_contract, qa_scene_physics,
+# qa_camera, qa_occlusion) or "stills_qa" / "critique" / "qa_final".
+# Unknown classes are NOT rejected: they become a lesson whose rule is
+# the entry's detail (and should be refined via --mode feedback).
+# ---------------------------------------------------------------------------
+DEFECTS_FILE_SCHEMA = "qa/<slug>/defects.json"
+
+# Gate script short names (defects-file `source`) -> live script path.
+DEFECT_SOURCE_SCRIPTS = {
+    "qa_set_logic": "scripts/qa_set_logic.mjs",
+    "qa_breakdown": "scripts/qa_breakdown.mjs",
+    "qa_world_audit": "scripts/qa_world_audit.mjs",
+    "qa_set_novelty": "scripts/qa_set_novelty.mjs",
+    "qa_contract": "scripts/qa_contract.mjs",
+    "qa_scene_physics": "scripts/qa_scene_physics.mjs",
+    "qa_camera": "scripts/qa_camera.mjs",
+    "qa_occlusion": "scripts/qa_occlusion.mjs",
+}
+
+# class -> (category, default severity, canonical rule). The rule is
+# deliberately episode-independent: the same class recurring in a later
+# episode BOOSTS this one lesson instead of minting a duplicate.
+DEFECT_CLASS_RULES: dict[str, dict[str, str]] = {
+    # --- gate violation tags ---
+    "SET_KEEPOUT": {"category": "world", "severity": "high",
+        "rule": "Never place scatter, plants or furniture inside a keep-out zone — carriageway, gutter lip, staging corridor to the hero lot, or door swing. The surface may be fine; the place is forbidden."},
+    "SET_KEEPOUT_COVERAGE": {"category": "world", "severity": "critical",
+        "rule": "Every replayed street MUST compute its keep-out zones (road always; gutter when the gutter is on; hero lot + staging when a lot exists) — a street with no zones means the plan or the computation regressed, and scatter has nowhere forbidden."},
+    "SET_PLANT_SURFACE": {"category": "world", "severity": "high",
+        "rule": "Land plants grow from soil bare, or from a pot on a built surface (terrace / deck / interior floor) — never from water, void, road, plank deck or indoor tile without a pot. Water plants (reed) grow ONLY in water, never on dry land."},
+    "SET_FURNITURE_WATER": {"category": "world", "severity": "high",
+        "rule": "Furniture (bench / table / chair / stool / crate) NEVER stands in water — a bench in the gutter is a defect, not dressing. Move it onto dry ground."},
+    "SET_FURNITURE_VOID": {"category": "world", "severity": "high",
+        "rule": "Furniture NEVER stands over a void — there must be a floor under it."},
+    "SET_WATER_PROP": {"category": "world", "severity": "high",
+        "rule": "No prop stands in episode-declared water unless it is genuinely aquatic (onWater: true)."},
+    "SET_VOID_PROP": {"category": "world", "severity": "high",
+        "rule": "No prop stands over episode-declared void — there is no floor there."},
+    "SET_CHARACTER_GUTTER": {"category": "world", "severity": "critical",
+        "rule": "A staged character NEVER stands in the gutter water or on its concrete lip — nobody serves customers or gossips while standing in the ditch."},
+    "SET_LOT_ACCESS": {"category": "world", "severity": "critical",
+        "rule": "Every hero lot MUST be reachable on dry land from the road — a warung with water between its door and the road cannot be visited. Bridge the crossing, or move the water / the lot."},
+    "WATER_CLIP": {"category": "world", "severity": "critical",
+        "rule": "No prop may clip the street gutter water — the water zone is data, and anything inside it is a defect, not dressing."},
+    "NO_SURFACE": {"category": "world", "severity": "high",
+        "rule": "Every placed prop MUST resolve to a registered surface — a prop over nothing is a prop over a void."},
+    "VOID_SURFACE": {"category": "world", "severity": "high",
+        "rule": "Nothing stands over a void zone — the floor must exist before the prop does."},
+    "SURFACE_OVERLAP": {"category": "world", "severity": "medium",
+        "rule": "Surface zones must not overlap in contradictory ways — one point, one surface."},
+    "DENSITY_QUOTA": {"category": "world", "severity": "high",
+        "rule": "Dress only where the script / location justifies it: at most 12 ambient props per location, 20 per episode — a street drowned in clutter reads as hoarding, not lived-in."},
+    "ARCH_DIVERSITY": {"category": "world", "severity": "high",
+        "rule": "A new episode MUST NOT repeat the village archetype of either of the last 2 episodes, and must mix >= 3 distinct building / structure types."},
+    "LIVED_IN_DENSITY": {"category": "world", "severity": "medium",
+        "rule": "Every exterior location declares >= 1 ambient prop and the episode >= 6 in total — a lived-in street needs real micro-clutter, not an empty road."},
+    "RADIUS_FAKE": {"category": "world", "severity": "high",
+        "rule": "Prop hitbox radii MUST be honest — measured from the real bounding box, never a small fake number that lets collisions pass."},
+    "WORLD_UNDECLARED_PROP": {"category": "world", "severity": "high",
+        "rule": "Every prop visible in world.ts MUST be declared in breakdown.ts — an undeclared prop is invisible to every declaration-based gate."},
+    "WORLD_AUDIT_UNREPLAYABLE": {"category": "world", "severity": "critical",
+        "rule": "Every street in world.ts MUST be replayable by the world audit — an unreplayable street cannot be checked at all."},
+    "STREET_SEED_REPEAT": {"category": "world", "severity": "critical",
+        "rule": "The street seed MUST be unique across ALL earlier episodes — a repeated seed IS a repeated street."},
+    "SET_HASH_REPEAT": {"category": "world", "severity": "critical",
+        "rule": "The set-content hash MUST NOT repeat an earlier episode — same layout + archetype + dressing + cast is the same set, whatever the label says."},
+    "DRESSING_COPY": {"category": "world", "severity": "high",
+        "rule": "CC0 dressing MUST be generated from the episode seed or placed on new coordinates — never copied block-for-block from an earlier episode."},
+    "CAST_OUTFIT_REPEAT": {"category": "world", "severity": "high",
+        "rule": "Cast / outfit combinations rotate: a new episode MUST use a combination unused in the last 3 episodes."},
+    "LEDGER_REPEAT_BLOCK": {"category": "pipeline", "severity": "critical",
+        "rule": "An archetype repeat inside the anti-repetition window is ALWAYS a hard error — voiced or not, never demoted to a warning."},
+    # --- stills-QA / multimodal-critique classes ---
+    "MIRROR_TEXT": {"category": "world", "severity": "critical",
+        "rule": "Text that faces the camera MUST read correctly — verify belt / sign text by high-magnification glyph inspection, never by a small still; a mirrored key phrase is a critical defect."},
+    "OCCLUDED_CHARACTER": {"category": "camera", "severity": "high",
+        "rule": "A speaking character must NEVER be blocked by another character, prop, sign or foreground object — the camera must see the speaker."},
+    "BARE_SIDE_WALL": {"category": "world", "severity": "medium",
+        "rule": "A camera must never frame a bare house side — exposed sides are dressed, or the shot is reframed."},
+    "FLOATING_PROP": {"category": "world", "severity": "high",
+        "rule": "Every prop must be supported — nothing floats, hovers, or hangs without a visible support or a hand holding it."},
+    "SCALE_INCONSISTENT": {"category": "world", "severity": "high",
+        "rule": "One prop = one definition: the same prop keeps its shape, colour and scale across every shot — no giant phone monuments, no glass that changes form."},
+    "GHOST_DISSOLVE": {"category": "camera", "severity": "medium",
+        "rule": "A cross-dissolve is short (<= 0.5 s) — a long dissolve leaves a transparent double face that reads as a ghost."},
+    "LIPSYNC_MISMATCH": {"category": "acting", "severity": "high",
+        "rule": "Mouth movement MUST match the dialogue — a frozen mouth over a minute of speech is a defect, not a style."},
+    "STATIC_EXPRESSION": {"category": "acting", "severity": "medium",
+        "rule": "Faces move — expressions change with the beat; a character that never changes expression reads as a statue."},
+    "PROP_INCONSISTENT": {"category": "world", "severity": "medium",
+        "rule": "The same prop keeps its identity across shots — it does not change shape, colour or function between cuts."},
+    "LIGHTING_INCONSISTENT": {"category": "world", "severity": "medium",
+        "rule": "One story timeline = one lighting mood — the light must not jump noon to dusk and back without a story reason."},
+}
+
+
+# Gate tags (enforced by a scripts/qa_*.mjs gate) vs stills/critique
+# classes (enforced by human review). The split decides the
+# `enforced_by_gate` claim a defect lesson carries — a gate tag with a
+# gate source claims the real script + [TOKEN]; a stills class claims
+# human_feedback:stills_qa; anything else claims the defects file
+# itself (audit-gates lists it UNKNOWN until a human points it at the
+# real gate — never a made-up script claim).
+GATE_TAG_CLASSES = frozenset([
+    "SET_KEEPOUT", "SET_KEEPOUT_COVERAGE", "SET_PLANT_SURFACE",
+    "SET_FURNITURE_WATER", "SET_FURNITURE_VOID", "SET_WATER_PROP",
+    "SET_VOID_PROP", "SET_CHARACTER_GUTTER", "SET_LOT_ACCESS",
+    "WATER_CLIP", "NO_SURFACE", "VOID_SURFACE", "SURFACE_OVERLAP",
+    "DENSITY_QUOTA", "ARCH_DIVERSITY", "LIVED_IN_DENSITY", "RADIUS_FAKE",
+    "WORLD_UNDECLARED_PROP", "WORLD_AUDIT_UNREPLAYABLE",
+    "STREET_SEED_REPEAT", "SET_HASH_REPEAT", "DRESSING_COPY",
+    "CAST_OUTFIT_REPEAT", "LEDGER_REPEAT_BLOCK",
+])
+STILLS_CLASSES = frozenset([
+    "MIRROR_TEXT", "OCCLUDED_CHARACTER", "BARE_SIDE_WALL", "FLOATING_PROP",
+    "SCALE_INCONSISTENT", "GHOST_DISSOLVE", "LIPSYNC_MISMATCH",
+    "STATIC_EXPRESSION", "PROP_INCONSISTENT", "LIGHTING_INCONSISTENT",
+])
+
+
+def _normalize_defect_class(raw: str) -> str:
+    """'SET_KEEPOUT', '[SET_KEEPOUT]', 'set_keepout' -> 'SET_KEEPOUT'."""
+    return re.sub(r"[^A-Z0-9]+", "_", (raw or "").strip().upper().strip("[]")).strip("_")
+
+
+def _resolve_defects_file(slug: str, defects_arg: str, qa_dir: str) -> pathlib.Path | None:
+    """First existing defects file wins: --defects, then <qa-dir>/defects.json,
+    then qa/<slug>/defects.json. None = no defect record for this episode."""
+    candidates: list[pathlib.Path] = []
+    if defects_arg:
+        candidates.append(pathlib.Path(defects_arg))
+    if qa_dir:
+        candidates.append(pathlib.Path(qa_dir) / "defects.json")
+    candidates.append(REPO / "qa" / slug / "defects.json")
+    for c in candidates:
+        if c.exists():
+            return c
+    return None
+
+
+def _load_qa_defects(slug: str, defects_arg: str, qa_dir: str) -> tuple[list[dict[str, Any]], pathlib.Path | None]:
+    """Loads the episode's defect classes (deduped by class, first entry
+    wins). Returns ([defects], source path) — ([], None) when no defects
+    file exists. A malformed file is a hard error: a defect record the
+    close step cannot read is worse than no record at all."""
+    path = _resolve_defects_file(slug, defects_arg, qa_dir)
+    if path is None:
+        return [], None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    raw_list = data.get("defects", []) if isinstance(data, dict) else data
+    defects: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for entry in raw_list:
+        if not isinstance(entry, dict):
+            continue
+        cls = _normalize_defect_class(entry.get("class") or entry.get("code") or entry.get("tag") or "")
+        if not cls or cls in seen:
+            continue
+        seen.add(cls)
+        defects.append({
+            "class": cls,
+            "severity": str(entry.get("severity") or "high").lower(),
+            "detail": str(entry.get("detail") or ""),
+            "source": str(entry.get("source") or ""),
+        })
+    return defects, path
+
+
+def _next_lesson_number(lessons: list[dict[str, Any]]) -> int:
+    nums = [int(m.group(1)) for ls in lessons if (m := re.match(r"L(\d+)_", ls.get("id", "")))]
+    return (max(nums) + 1) if nums else 1
+
+
+def _defect_lesson_id(number: int, cls: str) -> str:
+    return f"L{number:03d}_QA_DEFECT_{_normalize_defect_class(cls)}"
+
+
+def _find_defect_lesson(lessons: list[dict[str, Any]], cls: str) -> dict[str, Any] | None:
+    """The lesson for a defect class, if one exists (draft or active —
+    a lesson without a `status` field counts as active, as all pre-S8
+    lessons do)."""
+    for ls in lessons:
+        if ls.get("defect_class") == cls:
+            return ls
+    return None
+
+
+def _is_active_lesson(ls: dict[str, Any]) -> bool:
+    return ls.get("status") not in ("draft", "superseded")
+
+
+def _defect_enforced_by_gate(cls: str, source: str, slug: str) -> str:
+    """The `enforced_by_gate` claim for a defect lesson: the real gate
+    script + [TOKEN] when the class is a gate tag, `human_feedback:*`
+    when it is a stills/critique class (human review is the enforcer),
+    else the defects file itself (audit-gates lists it UNKNOWN — a human
+    must point it at the real gate)."""
+    script = DEFECT_SOURCE_SCRIPTS.get(source)
+    if script and cls in GATE_TAG_CLASSES:
+        return f"{script} [{cls}]"
+    if cls in STILLS_CLASSES:
+        return "human_feedback:stills_qa"
+    return f"qa/{slug}/defects.json"
+
+
+def _defect_lesson_fields(cls: str, defect: dict[str, Any]) -> tuple[str, str, str]:
+    """(category, severity, rule) for a defect class. Unknown classes get
+    their rule from the entry's detail — the class is recorded, and the
+    wording is refined later via --mode feedback."""
+    known = DEFECT_CLASS_RULES.get(cls)
+    if known:
+        severity = defect.get("severity") if defect.get("severity") in ("critical", "high", "medium", "low") else known["severity"]
+        return known["category"], severity, known["rule"]
+    detail = defect.get("detail") or ""
+    rule = (f"QA defect class '{cls}': {detail} — fix the root cause and refine this rule via --mode feedback."
+            if detail else
+            f"QA defect class '{cls}' — recorded by --mode learn from the episode's defects file; fix the root cause and refine this rule via --mode feedback.")
+    return "qa_defect", defect.get("severity") or "high", rule
+
+
+def _new_defect_lesson(lessons_db: dict[str, Any], slug: str, defect: dict[str, Any], status: str) -> dict[str, Any]:
+    """Mints the lesson for one defect class (next L-number, draft or
+    active). Caller appends it to lessons_db['lessons']."""
+    cls = defect["class"]
+    category, severity, rule = _defect_lesson_fields(cls, defect)
+    lesson: dict[str, Any] = {
+        "id": _defect_lesson_id(_next_lesson_number(lessons_db.get("lessons", [])), cls),
+        "category": category,
+        "severity": severity,
+        "weight": 1.0 if severity == "critical" else 0.9,
+        "recurrence": 1,
+        "origin_episodes": [slug],
+        "enforced_by_gate": _defect_enforced_by_gate(cls, defect.get("source", ""), slug),
+        "rule": rule,
+        "status": status,
+        "defect_class": cls,
+    }
+    if defect.get("detail"):
+        lesson["qa_evidence"] = defect["detail"]
+    if status == "draft":
+        lesson["draft_for_episode"] = slug
+    return lesson
+
+
+def _boost_defect_lesson(ls: dict[str, Any], slug: str) -> None:
+    ls["recurrence"] = int(ls.get("recurrence", 1)) + 1
+    ls["weight"] = round(min(1.0, float(ls.get("weight", 0.8)) + 0.05), 2)
+    if slug not in ls.get("origin_episodes", []):
+        ls.setdefault("origin_episodes", []).append(slug)
 
 
 def _load_json(path: pathlib.Path, default: Any) -> Any:
@@ -253,18 +577,60 @@ def cmd_recall(slug: str) -> int:
     playbook = _load_json(PLAYBOOK_FILE, {"devices": []})
     episodes = _load_episodes()
 
-    used_arch = {e.get("archetype") for e in ledger.get("used_village_archetypes", [])}
-    avail_arch = [a for a in ledger.get("available_village_archetypes", []) if a not in used_arch]
+    # Anti-repetition window = the last 2 episodes (the same window the
+    # gates enforce: an archetype is "used up" only while it is recent).
+    # With 5 archetypes and 11 episodes, "never used in history" is
+    # exhausted — recommending from all-history would always be empty.
+    recent_arch = {e.get("archetype") for e in ledger.get("used_village_archetypes", [])[-2:]}
+    avail_arch = [a for a in ledger.get("available_village_archetypes", []) if a not in recent_arch]
     if not avail_arch:
-        avail_arch = ledger.get("available_village_archetypes", ["gang_padat_kota"])
+        # S5b (L083): FAIL CLOSED. The old fallback silently recommended
+        # ["gang_padat_kota"] — the single most-overused archetype (3x in
+        # a row: dangdut, wrapped-audio, gosip) — whenever nothing was
+        # "unused". A recall with no recommendable archetype means the
+        # archetype catalog is empty or every entry was just used; guessing
+        # the most-cliched one is worse than stopping. Fix the catalog
+        # (add a new regional archetype) instead of shipping a repeat.
+        print(
+            "[RECALL FAIL] No village archetype is available: every entry in "
+            "`available_village_archetypes` was used in the last 2 episodes, or the "
+            "catalog is empty. Refusing to fall back to 'gang_padat_kota' (S5b/L083) — "
+            "add a new regional archetype to the ledger catalog first.",
+            file=sys.stderr,
+        )
+        return 1
 
-    used_moods = set(ledger.get("used_time_moods", []))
-    next_moods = [m for m in ledger.get("preferred_next_time_moods", []) if m not in used_moods] or ["golden_afternoon"]
+    used_moods = {
+        (e.get("mood") or e.get("time_of_day"))
+        for e in ledger.get("used_village_archetypes", [])[-2:]
+    }
+    next_moods = [m for m in ledger.get("preferred_next_time_moods", []) if m not in used_moods]
+    if not next_moods:
+        # S8d (L094): FAIL CLOSED, same principle as the archetype
+        # fallback (S5b/L083). The old fallback silently recommended
+        # ["golden_afternoon"] — the single most-overused mood — whenever
+        # nothing was "unused". The window is the last 2 episodes, like
+        # archetypes: with 4 preferred moods and 11+ episodes, an
+        # all-history window would be exhausted permanently (every
+        # preferred mood is already used somewhere in history) and recall
+        # would brick itself. A recall with no recommendable mood means
+        # the mood catalog needs a new entry; guessing the most-cliched
+        # one is worse than stopping.
+        print(
+            "[RECALL FAIL] No time-of-day mood is available: every entry in "
+            "`preferred_next_time_moods` was used in the last 2 episodes. "
+            "Refusing to fall back to 'golden_afternoon' (S8d/L094) — add a "
+            "new time mood to the ledger catalog first.",
+            file=sys.stderr,
+        )
+        return 1
 
-    # Sort lessons by severity + weight
+    # Sort lessons by severity + weight (drafts and superseded lessons
+    # are not active rules — a draft is a proposal, a superseded lesson
+    # is history — so neither is briefed as a rule to follow).
     sev_rank = {"critical": 3, "high": 2, "medium": 1, "low": 0}
     top_lessons = sorted(
-        lessons_db.get("lessons", []),
+        [ls for ls in lessons_db.get("lessons", []) if _is_active_lesson(ls)],
         key=lambda x: (-sev_rank.get(x.get("severity", "low"), 0), -float(x.get("weight", 0.5))),
     )
 
@@ -300,6 +666,111 @@ def cmd_recall(slug: str) -> int:
     return 0
 
 
+def cmd_critique(slug: str, scores_path: pathlib.Path) -> int:
+    """Records the 7-dimension multimodal critique (playbook §4) for an episode.
+
+    Scores file schema:
+      {"dimensions": {"dim1": 8, "dim2": 7, ..., "dim7": 7},
+       "notes": {"dim1": "warung frontage dry, one bare side wall in shot 6"},
+       "mp4": "out/final/<slug>/<slug>-1080p.mp4"}
+    Returns 0 when Dimensi 1 is at/above the threshold, 2 when it is
+    below (the record is still saved — the block is the point, and the
+    follow-up must be able to reference the recorded score).
+    """
+    data = json.loads(scores_path.read_text(encoding="utf-8"))
+    dims = data.get("dimensions", {})
+    missing = [k for k in DIMENSION_KEYS if k not in dims]
+    if missing:
+        print(f"[CRITIQUE FAIL] scores file {scores_path} is missing dimensions: {missing} — all 7 dimensions (dim1..dim7) must be scored 0-10.", file=sys.stderr)
+        return 2
+    bad = [k for k in DIMENSION_KEYS if not isinstance(dims[k], (int, float)) or not 0 <= float(dims[k]) <= 10]
+    if bad:
+        print(f"[CRITIQUE FAIL] dimensions must be numbers 0-10, bad: {bad}", file=sys.stderr)
+        return 2
+    notes = data.get("notes", {})
+    record = {
+        "episode_id": slug,
+        "date": datetime.date.today().isoformat(),
+        "mp4": data.get("mp4", ""),
+        "dimensions": {k: float(dims[k]) for k in DIMENSION_KEYS},
+        "notes": {k: str(v) for k, v in notes.items() if k in DIMENSION_KEYS},
+        "dim1_blocked": float(dims["dim1"]) < DIM1_MIN_SCORE,
+    }
+    CRITIQUES_DIR.mkdir(parents=True, exist_ok=True)
+    _save_json(CRITIQUES_DIR / f"{slug}.json", record)
+    dim1 = float(dims["dim1"])
+    print(f"[CRITIQUE RECORDED] '{slug}': " + ", ".join(f"{k}={dims[k]}" for k in DIMENSION_KEYS) + f" -> {CRITIQUES_DIR / f'{slug}.json'}")
+    if dim1 < DIM1_MIN_SCORE:
+        print(
+            f"[DIM1 BLOCK] Dimensi 1 'Urban Spatial Logic' = {dim1}/10 < {DIM1_MIN_SCORE} — this episode may NOT be closed. "
+            f"Record the finding before closing:\n"
+            f"  python scripts/learn_from_episode.py --mode feedback --slug {slug} --category spatial_logic "
+            f"--note \"<what is spatially wrong, where, and the fix>\" --severity high --auto-sync\n"
+            f"(--mode learn will refuse until that lesson exists.)",
+            file=sys.stderr,
+        )
+        return 2
+    print(f"[DIM1 OK] Dimensi 1 = {dim1}/10 (>= {DIM1_MIN_SCORE}) — episode may be closed by --mode learn.")
+    return 0
+
+
+def _dim1_close_check(slug: str) -> tuple[bool, str]:
+    """S7 close gate (L077): is this episode allowed to be closed?
+
+    Returns (True, note) when the recorded Dimensi 1 is at/above the
+    threshold, or below it but resolved by a `spatial_logic` feedback
+    lesson for this episode; (False, reason) otherwise. A missing
+    critique record fails closed — an unscored episode cannot prove its
+    spatial logic is sound.
+    """
+    critique_path = CRITIQUES_DIR / f"{slug}.json"
+    if not critique_path.exists():
+        return False, (
+            f"No multimodal critique recorded for '{slug}' ({critique_path} missing) — "
+            f"watch the stitched MP4 (playbook §4) and record all 7 dimension scores first:\n"
+            f"  python scripts/learn_from_episode.py --mode critique --slug {slug} --scores <scores.json>\n"
+            f"(--mode learn is the episode CLOSE step and requires the critique record.)"
+        )
+    critique = _load_json(critique_path, {})
+    dim1 = float(critique.get("dimensions", {}).get("dim1", 0))
+    if dim1 >= DIM1_MIN_SCORE:
+        return True, f"Dimensi 1 = {dim1}/10 (>= {DIM1_MIN_SCORE})"
+    lessons_db = _load_json(LESSONS_FILE, {"lessons": []})
+    resolving = [
+        ls["id"] for ls in lessons_db.get("lessons", [])
+        if ls.get("category") == "spatial_logic" and slug in (ls.get("origin_episodes") or [])
+    ]
+    if resolving:
+        return True, f"Dimensi 1 = {dim1}/10 (< {DIM1_MIN_SCORE}) but resolved by feedback lesson(s): {', '.join(resolving)}"
+    return False, (
+        f"Dimensi 1 'Urban Spatial Logic' = {dim1}/10 < {DIM1_MIN_SCORE} for '{slug}' and no "
+        f"`spatial_logic` feedback lesson exists for this episode — the episode may NOT be closed. "
+        f"Record the finding (and fix it in the fix round) first:\n"
+        f"  python scripts/learn_from_episode.py --mode feedback --slug {slug} --category spatial_logic "
+        f"--note \"<what is spatially wrong, where, and the fix>\" --severity high --auto-sync"
+    )
+
+
+def _episode_fingerprint(slug: str) -> dict[str, Any]:
+    """Runs the set-novelty gate's --fingerprint for one episode (Stage 3,
+    S5c): street seed/layout, dressing triples, cast outfits, set hash.
+    Returns {} when the episode has no breakdown/world to fingerprint
+    (non-street episode) — the caller records what it can, never a fake."""
+    ep_dir = REPO / "src" / "series" / slug
+    bd = ep_dir / "breakdown.ts"
+    world = ep_dir / "world.ts"
+    if not bd.exists() or not world.exists():
+        return {}
+    try:
+        out = subprocess.check_output(
+            ["node", "scripts/qa_set_novelty.mjs", "--fingerprint", str(bd), str(world)],
+            text=True, stderr=subprocess.DEVNULL, cwd=str(REPO),
+        )
+        return json.loads(out)
+    except (subprocess.CalledProcessError, json.JSONDecodeError, OSError):
+        return {}
+
+
 def cmd_learn(
     slug: str,
     mp4: pathlib.Path,
@@ -308,7 +779,15 @@ def cmd_learn(
     time_mood: str,
     surprises: list[str],
     auto_sync: bool,
+    defects_arg: str = "",
 ) -> int:
+    # S7 (L077): the close gate runs FIRST, before any writes — a
+    # blocked episode must not get a composite score, a ledger entry,
+    # or a changelog line pretending it closed cleanly.
+    dim1_ok, dim1_note = _dim1_close_check(slug)
+    if not dim1_ok:
+        print(f"[LEARN BLOCKED] {dim1_note}", file=sys.stderr)
+        return 1
     metrics = {}
     if mp4.exists():
         metrics.update(_probe_mp4(mp4))
@@ -325,7 +804,48 @@ def cmd_learn(
     changelog_bullets = [
         f"Evaluated `{slug}`: Composite **{score}/100** (vs Champion `{lessons_db.get('champion_episode')}` `{prev_champ}/100` -> {'NEW CHAMPION!' if beat_champ else 'BELOW CHAMPION'})",
         f"Metrics: size={metrics.get('size_mb')}MB ({metrics.get('video_mbps')}Mbps), LRA={metrics.get('lra')}, dark={metrics.get('dark_crush_med')}%, DoF={metrics.get('dof_bg_subj')}, camFams={metrics.get('camera_angle_families')}, archDiv={metrics.get('arch_diversity_score')}",
+        f"Multimodal critique Dimensi 1: {dim1_note}",
     ]
+
+    # S8a (L091): learn from QA defects — the L032 exception is gone.
+    # Every defect class recorded for this episode MUST end the close as
+    # a lesson: promote its draft, boost its active lesson, or create
+    # one on the spot. A class with no draft is created with a warning
+    # (QA final should run --mode draft-lessons first so the rule is
+    # reviewed before close) — but it is NEVER dropped silently.
+    defects, defects_path = _load_qa_defects(slug, defects_arg, qa_dir)
+    if defects_path is None:
+        changelog_bullets.append(
+            "QA defects: no defects file found (qa/<slug>/defects.json, --defects, or <qa-dir>/defects.json) — "
+            "no defect lessons created; QA final must write the file."
+        )
+        print("[LEARN DEFECTS] No defects file found — no defect lessons created (QA final must write qa/<slug>/defects.json).")
+    else:
+        promoted = created = boosted = 0
+        for defect in defects:
+            cls = defect["class"]
+            existing = _find_defect_lesson(lessons_db.get("lessons", []), cls)
+            if existing and _is_active_lesson(existing):
+                _boost_defect_lesson(existing, slug)
+                boosted += 1
+                changelog_bullets.append(f"Boosted defect lesson `{existing['id']}` (class {cls}) -> w={existing['weight']} (recurrence x{existing['recurrence']})")
+            elif existing:  # a draft: promote it to an active lesson
+                existing["status"] = "active"
+                existing.pop("draft_for_episode", None)
+                if slug not in existing.get("origin_episodes", []):
+                    existing.setdefault("origin_episodes", []).append(slug)
+                promoted += 1
+                changelog_bullets.append(f"Promoted draft defect lesson `{existing['id']}` (class {cls}) to active")
+            else:  # no lesson at all: create one now (S8a guarantee)
+                lesson = _new_defect_lesson(lessons_db, slug, defect, "active")
+                lessons_db.setdefault("lessons", []).append(lesson)
+                created += 1
+                changelog_bullets.append(
+                    f"Created defect lesson `{lesson['id']}` (class {cls}) at close — NO draft existed; "
+                    f"QA final should run --mode draft-lessons first so defects are reviewed before close"
+                )
+        print(f"[LEARN DEFECTS] {defects_path}: {len(defects)} defect class(es) — {promoted} promoted, {created} created, {boosted} boosted.")
+
 
     # Auto-update champion & lesson weights
     if beat_champ:
@@ -353,12 +873,27 @@ def cmd_learn(
     _save_json(LESSONS_FILE, lessons_db)
 
     # Update Anti-Repetition Ledger (self-contained so anti-repetition works even when old src/series/* folders are deleted!)
+    # Stage 3 (S5c): the entry now records the SET FINGERPRINT, not just
+    # the label — street seed/layout, dressing triples, cast outfits and
+    # the content hash, so the next episode's novelty gate compares
+    # content against content.
+    fp = _episode_fingerprint(slug)
     ledger.setdefault("used_village_archetypes", []).append({
         "episode": slug,
         "archetype": archetype,
         "time_of_day": time_mood,
+        "mood": time_mood,  # Stage 3 (S5c): canonical fingerprint field (the novelty gate reads `mood`; `time_of_day` is kept for check_and_render.py compat)
         "sign_styles": metrics.get("sign_styles_found", []),
         "uses_crowd": bool(metrics.get("uses_crowd", False)),
+        "street_seed": fp.get("street_seed"),
+        "street_layout": fp.get("street_layout"),
+        "street_length_m": fp.get("street_length_m"),
+        "street_alley_width_m": fp.get("street_alley_width_m"),
+        "street_gutter": fp.get("street_gutter", False),
+        "hero_lot": fp.get("hero_lot"),
+        "set_hash": fp.get("set_hash"),
+        "dressing": fp.get("dressing", []),
+        "cast": fp.get("cast", []),
     })
     if time_mood and time_mood not in ledger.get("used_time_moods", []):
         ledger.setdefault("used_time_moods", []).append(time_mood)
@@ -402,7 +937,7 @@ def cmd_learn(
 
     print(f"[LEARN PASS] Episode '{slug}' scored {score}/100 ({'NEW CHAMPION' if beat_champ else f'vs champ {prev_champ}'}). Weaknesses: {weaknesses or 'none'}")
     print(
-        "[NEXT MANDATORY STEP — MULTIMODAL MP4 CRITIQUE (v3.3)]:\n"
+        "[NEXT MANDATORY STEP — MULTIMODAL MP4 CRITIQUE (v3.3, S7/L077)]:\n"
         f"  Open & watch '{mp4}' directly with your multimodal video+audio reader (NOT only static grids!) and inspect:\n"
         "  1) Urban Spatial Logic & Varied Architecture (zero mid-road buildings, diverse plaster/perumahan/balcony facades, open garden gaps)\n"
         "  2) 2D-Welded Handheld Props & Zero-Floating (ALL buckets/megaphones/lanterns/tools drawn 2D on hands, zero 3D floating socket props!)\n"
@@ -410,7 +945,11 @@ def cmd_learn(
         "  4) Zero Green-White Signboards (zero plang_rt_rw/classic_enamel; authentic wood/banner/chalk/blue-number plates & illustrated art)\n"
         "  5) 2D-3D Acting, Crowd Diversity & Continuity (bodyBack when moving away, run/squash animation, varied cast size + village crowds, state/clock sync)\n"
         "  6) Audio Realism & Commercial Safety (real CC0 recordings for real_world sounds, comedic_gag allowed, Voice DSP on megaphones/phones)\n"
-        "  7) Camera Grammar v3.3, Transitions & Subtitles (crashZoom/orbitArc/followTrack/parallaxReveal, Rule B cross-dissolve on location/subject change, hard cut only on same-subject size/angle change with camera movement, clean subtitles)"
+        "  7) Camera Grammar v3.3, Transitions & Subtitles (crashZoom/orbitArc/followTrack/parallaxReveal, Rule B cross-dissolve on location/subject change, hard cut only on same-subject size/angle change with camera movement, clean subtitles)\n"
+        "  Then RECORD the scores BEFORE closing the episode:\n"
+        f"    python scripts/learn_from_episode.py --mode critique --slug {slug} --scores <scores.json>\n"
+        f"  (scores.json: {{\"dimensions\": {{\"dim1\": 8, ..., \"dim7\": 7}}, \"notes\": {{\"dim1\": \"...\"}}, \"mp4\": \"{mp4}\"}})\n"
+        f"  Dimensi 1 < {DIM1_MIN_SCORE}/10 BLOCKS the close: --mode learn refuses until a --mode feedback --category spatial_logic lesson for this episode exists."
     )
     return 0
 
@@ -434,26 +973,209 @@ def cmd_feedback(slug: str, category: str, note: str, severity: str, auto_sync: 
     if auto_sync:
         _sync_skill()
     print(f"[FEEDBACK LEARNED] Added {slug_id} ({severity}) and logged to experience/CHANGELOG.md")
+    if category == "spatial_logic":
+        print(f"[DIM1] This spatial_logic lesson resolves the Dimensi 1 close block for '{slug}' — --mode learn may now close the episode (after the fix round).")
+    return 0
+
+
+def cmd_draft_lessons(slug: str, defects_arg: str, qa_dir: str, auto_sync: bool) -> int:
+    """S8b (L092): the QA-final step. Proposes one DRAFT lesson per QA
+    defect class so a human can review the rule before the close.
+    Classes already covered by a draft or active lesson are skipped
+    (re-running is a no-op). `--mode learn` promotes the drafts at
+    close; a class with no draft still gets its lesson created by learn
+    itself, so this step is the review point, not a second gate."""
+    defects, path = _load_qa_defects(slug, defects_arg, qa_dir)
+    if path is None:
+        print(
+            f"[DRAFT LESSONS] No defects file found for '{slug}' "
+            f"(looked for --defects, <qa-dir>/defects.json, qa/{slug}/defects.json) — "
+            f"nothing to draft. QA final must write {DEFECTS_FILE_SCHEMA} first.",
+        )
+        return 0
+    lessons_db = _load_json(LESSONS_FILE, {"schema_version": "3.0.0", "lessons": []})
+    created: list[str] = []
+    skipped: list[str] = []
+    for defect in defects:
+        existing = _find_defect_lesson(lessons_db.get("lessons", []), defect["class"])
+        if existing:
+            skipped.append(f"{defect['class']} (already covered by {existing['id']}, status {existing.get('status', 'active')})")
+            print(f"[DRAFT SKIP] {defect['class']} already covered by {existing['id']} ({existing.get('status', 'active')}) — no duplicate draft.")
+            continue
+        lesson = _new_defect_lesson(lessons_db, slug, defect, "draft")
+        lessons_db.setdefault("lessons", []).append(lesson)
+        created.append(lesson["id"])
+        print(f"[DRAFT LESSON] {lesson['id']} ({lesson['severity']}) — {lesson['rule'][:110]}")
+    lessons_db["updated_at"] = datetime.date.today().isoformat()
+    _save_json(LESSONS_FILE, lessons_db)
+    _append_changelog(
+        f"QA Defect Draft Lessons (`{slug}`)",
+        [f"Drafted {len(created)} lesson(s) from {path}: {', '.join(created) or '(none)' }"]
+        + ([f"Skipped (already covered): {'; '.join(skipped)}"] if skipped else []),
+    )
+    if auto_sync:
+        _sync_skill()
+    print(f"[DRAFT LESSONS DONE] {len(created)} draft(s) created, {len(skipped)} skipped — review them in experience/lessons.json, then close with --mode learn (it promotes the drafts).")
+    return 0
+
+
+def _verify_gate_claim(claim: str) -> tuple[str, str]:
+    """Verifies one `enforced_by_gate` claim against the code (S8c/L093).
+
+    Returns (verdict, detail); verdicts:
+      VALID      — every claimed file exists and every claimed token /
+                   identifier is found in at least one referenced file
+                   (code or doc — a contract tag like [HORIZON_CORRIDOR]
+                   lives in L1, its enforcement in the code).
+      NON_CODE   — `human_feedback:*` or stills-QA / human-review
+                   enforcement by design.
+      VALID_DOC  — a documentation reference whose file exists (not
+                   code-verifiable, but not fictitious).
+      NO_CLAIM   — the lesson claims no gate at all.
+      FICTITIOUS — a claimed file / token / --mode does not exist.
+      UNKNOWN    — no file / mode / human-feedback pattern to check.
+    """
+    if "human_feedback:" in claim:
+        return ("NON_CODE", "human enforcement (feedback lesson), not a code gate")
+    if re.search(r"stills QA|cloud still|coordinator brief|human review", claim, re.IGNORECASE):
+        return ("NON_CODE", "human enforcement (stills QA / review), not a code gate")
+    m = re.search(r"learn_from_episode\.py\s+--mode\s+([a-z-]+)", claim)
+    if m:
+        mode = m.group(1)
+        if mode in {"recall", "learn", "feedback", "critique", "draft-lessons", "audit-gates"}:
+            return ("VALID", f"--mode {mode} exists in learn_from_episode.py")
+        return ("FICTITIOUS", f"--mode {mode} does not exist in learn_from_episode.py")
+    skill_root = REPO / ".agents/skills/toon-3d-story-shorts"
+
+    def _resolve_file(name: str) -> pathlib.Path | None:
+        """A claimed file, wherever it lives: live scripts/ and src/,
+        or the skill package's scripts/ (sync_skill.py)."""
+        for cand in (REPO / name, REPO / "scripts" / name, REPO / "src/core" / name,
+                     skill_root / "scripts" / name):
+            if cand.exists():
+                return cand
+        return None
+
+    files = re.findall(r"((?:scripts|src)/[A-Za-z0-9_./-]+\.(?:mjs|py|ts))", claim)
+    resolved: dict[str, pathlib.Path] = {}
+    for f in files:
+        p = _resolve_file(f)
+        if p is None:
+            return ("FICTITIOUS", f"{f} does not exist")
+        resolved[f] = p
+    for bare in re.findall(r"\b([A-Za-z0-9_-]+\.(?:mjs|py|ts))\b", claim):
+        if bare in resolved:
+            continue
+        p = _resolve_file(bare)
+        if p is not None:
+            resolved[bare] = p
+    docs = re.findall(r"([A-Za-z0-9_./-]+\.md)\b", claim)
+    doc_paths: list[pathlib.Path] = []
+    for d in docs:
+        base = d.split("/")[-1]
+        for cand in (REPO / d, skill_root / d, skill_root / "references" / base):
+            if cand.exists():
+                doc_paths.append(cand)
+                break
+        else:
+            return ("FICTITIOUS", f"{d} does not exist")
+    tokens: list[str] = []
+    for bracket in re.findall(r"\[([A-Z][A-Z0-9_:]*)\]", claim):
+        # "[V3_CRAFT_HARD_GATE:ACTING_VARIETY]" names TWO tokens: the
+        # gate family and the sub-gate — both must exist.
+        tokens.extend(t for t in bracket.split(":") if t)
+    # Identifiers named right after a file path ("file.ts:funcName",
+    # "file.mjs checkFoo") — but only CODE-like ones (camelCase or
+    # snake_case): plain prose after a path ("horizon.ts footprint
+    # guard") is not an identifier.
+    idents: list[str] = []
+    for f in list(resolved):
+        for mm in re.finditer(re.escape(f) + r"[:\s]+([A-Za-z_][A-Za-z0-9_]*)", claim):
+            tok = mm.group(1)
+            if (re.search(r"[A-Z]", tok) or "_" in tok) and tok not in tokens and tok not in idents:
+                idents.append(tok)
+    if resolved or doc_paths:
+        need = tokens + idents
+        if need:
+            haystacks = [p.read_text(encoding="utf-8", errors="ignore") for p in list(resolved.values()) + doc_paths]
+            # A token is satisfied when found in ANY referenced file:
+            # a claim cites several enforcement points, and a token
+            # belongs to one of them (e.g. [SUPPORT_INSIDE] lives in
+            # propContract.ts, not in qa_breakdown.mjs — both cited).
+            missing = [t for t in need if not any(t in h for h in haystacks)]
+            if missing:
+                return ("FICTITIOUS", f"no referenced file contains {', '.join(missing)}")
+        return ("VALID", f"{', '.join(resolved) or '(doc only)'}" + (f" + {', '.join(need)}" if need else ""))
+    if docs:
+        return ("VALID_DOC", "documentation reference (not code-verifiable)")
+    return ("UNKNOWN", "no file / mode / human-feedback pattern found — review manually")
+
+
+def cmd_audit_gates() -> int:
+    """S8c (L093): audits every lesson's `enforced_by_gate` claim.
+    Prints one line per lesson + a summary. Exit 1 when any claim is
+    FICTITIOUS (a gate that exists nowhere); UNKNOWN claims are listed
+    for manual review but do not fail the run."""
+    lessons_db = _load_json(LESSONS_FILE, {"lessons": []})
+    verdicts: dict[str, int] = {}
+    fictitious: list[tuple[str, str, str]] = []
+    for ls in lessons_db.get("lessons", []):
+        claim = (ls.get("enforced_by_gate") or "").strip()
+        if not claim:
+            verdict, detail = "NO_CLAIM", "no enforced_by_gate claim — nothing to verify"
+        else:
+            verdict, detail = _verify_gate_claim(claim)
+        verdicts[verdict] = verdicts.get(verdict, 0) + 1
+        mark = {"VALID": "ok", "NON_CODE": "ok", "VALID_DOC": "ok", "NO_CLAIM": "--",
+                "FICTITIOUS": "FAIL", "UNKNOWN": "??"}.get(verdict, "??")
+        print(f"[{mark}] {ls['id']}: {verdict} — {detail}  (claim: {claim[:100] or '(none)'})")
+        if verdict == "FICTITIOUS":
+            fictitious.append((ls["id"], claim, detail))
+    total = sum(verdicts.values())
+    print(
+        f"[GATE AUDIT] {total} lesson(s): "
+        + ", ".join(f"{k}={v}" for k, v in sorted(verdicts.items()))
+    )
+    if fictitious:
+        print("[GATE AUDIT FAIL] Fictitious gate claims (fix the claim or implement the gate):", file=sys.stderr)
+        for lid, claim, detail in fictitious:
+            print(f"  - {lid}: {detail} (claim: {claim})", file=sys.stderr)
+        return 1
+    print("[GATE AUDIT PASS] No fictitious gate claims.")
     return 0
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Self-Evolving Learning by Experience Engine (v3.0)")
-    ap.add_argument("--mode", choices=["recall", "learn", "feedback"], required=True)
-    ap.add_argument("--slug", required=True)
+    ap.add_argument("--mode", choices=["recall", "learn", "feedback", "critique", "draft-lessons", "audit-gates"], required=True)
+    ap.add_argument("--slug", default="")
     ap.add_argument("--mp4", default="")
     ap.add_argument("--qa-dir", default="")
+    ap.add_argument("--defects", default="", help="Path to the episode's QA defects file (JSON, see DEFECTS_FILE_SCHEMA in this script). Overrides <qa-dir>/defects.json and qa/<slug>/defects.json.")
     ap.add_argument("--archetype", default="unknown")
     ap.add_argument("--time-mood", default="golden_afternoon")
     ap.add_argument("--surprises", default="", help="Comma-separated creative_playbook device IDs")
     ap.add_argument("--category", default="general")
     ap.add_argument("--severity", default="high", choices=["critical", "high", "medium", "low"])
     ap.add_argument("--note", default="")
+    ap.add_argument("--scores", default="", help="Path to the 7-dimension critique scores JSON (for --mode critique)")
     ap.add_argument("--auto-sync", action="store_true")
     args = ap.parse_args()
 
+    if args.mode == "audit-gates":
+        return cmd_audit_gates()
+    if not args.slug:
+        print(f"[{args.mode.upper()} FAIL] --slug <slug> is required for --mode {args.mode}", file=sys.stderr)
+        return 2
     if args.mode == "recall":
         return cmd_recall(args.slug)
+    if args.mode == "draft-lessons":
+        return cmd_draft_lessons(args.slug, args.defects, args.qa_dir, args.auto_sync)
+    if args.mode == "critique":
+        if not args.scores:
+            print("[CRITIQUE FAIL] --mode critique requires --scores <scores.json>", file=sys.stderr)
+            return 2
+        return cmd_critique(args.slug, pathlib.Path(args.scores))
     if args.mode == "learn":
         surprises = [s.strip() for s in args.surprises.split(",") if s.strip()]
         return cmd_learn(
@@ -464,6 +1186,7 @@ def main() -> int:
             args.time_mood,
             surprises,
             args.auto_sync,
+            args.defects,
         )
     return cmd_feedback(args.slug, args.category, args.note, args.severity, args.auto_sync)
 

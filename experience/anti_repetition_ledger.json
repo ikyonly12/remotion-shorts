@@ -1,42 +1,437 @@
 {
-  "schema_version": "3.0.0",
+  "schema_version": "3.1.0",
   "used_village_archetypes": [
+    {
+      "episode": "kampung-pamer-genteng",
+      "archetype": "unknown",
+      "time_of_day": "unknown",
+      "mood": "unknown",
+      "sign_styles": [],
+      "uses_crowd": false,
+      "street_seed": null,
+      "street_layout": null,
+      "street_length_m": null,
+      "street_alley_width_m": null,
+      "street_gutter": false,
+      "hero_lot": null,
+      "set_hash": null,
+      "dressing": [],
+      "cast": []
+    },
+    {
+      "episode": "pov-dompet-gajian",
+      "archetype": "unknown",
+      "time_of_day": "unknown",
+      "mood": "unknown",
+      "sign_styles": [],
+      "uses_crowd": false,
+      "street_seed": null,
+      "street_layout": null,
+      "street_length_m": null,
+      "street_alley_width_m": null,
+      "street_gutter": false,
+      "hero_lot": null,
+      "set_hash": null,
+      "dressing": [],
+      "cast": []
+    },
     {
       "episode": "kampung-bentar-doang",
       "archetype": "kampung_default_box",
-      "time_of_day": "night_rain"
+      "time_of_day": "night_rain",
+      "mood": "night_rain",
+      "sign_styles": [],
+      "uses_crowd": false,
+      "street_seed": null,
+      "street_layout": null,
+      "street_length_m": null,
+      "street_alley_width_m": null,
+      "street_gutter": false,
+      "hero_lot": null,
+      "set_hash": "0f301f598ecf3a11",
+      "dressing": [],
+      "cast": []
     },
     {
       "episode": "kampung-nyiram-aspal-subuh",
       "archetype": "kampung_tikungan_malam_box",
-      "time_of_day": "night_clear"
+      "time_of_day": "night_clear",
+      "mood": "night_clear",
+      "sign_styles": [],
+      "uses_crowd": false,
+      "street_seed": null,
+      "street_layout": null,
+      "street_length_m": null,
+      "street_alley_width_m": null,
+      "street_gutter": false,
+      "hero_lot": null,
+      "set_hash": "ee7d0feb89565b3c",
+      "dressing": [],
+      "cast": [
+        {
+          "role": "bu_yati",
+          "outfit": "c8995d80b129",
+          "hat": "hair",
+          "jacket": "#b5523b"
+        },
+        {
+          "role": "darman",
+          "outfit": "c954beff82c8",
+          "hat": "peci",
+          "jacket": "#4f6b5a"
+        },
+        {
+          "role": "neighbor",
+          "outfit": "322ba0d342ab",
+          "hat": "cap",
+          "jacket": "#5b6e49"
+        },
+        {
+          "role": "pak_rt",
+          "outfit": "84ebb9b37b66",
+          "hat": "peci",
+          "jacket": "#9c7435"
+        },
+        {
+          "role": "racer_1",
+          "outfit": "e94af1b017eb",
+          "hat": "helmet",
+          "jacket": "#a33329"
+        },
+        {
+          "role": "racer_2",
+          "outfit": "fca260b98231",
+          "hat": "helmet",
+          "jacket": "#a8792c"
+        },
+        {
+          "role": "raka",
+          "outfit": "c3900e9562ab",
+          "hat": "hair",
+          "jacket": "#304f73"
+        }
+      ]
     },
     {
       "episode": "warung-toa-ayam-subuh",
       "archetype": "kampung_jawa_tradisional",
-      "time_of_day": "morning_mist"
+      "time_of_day": "morning_mist",
+      "mood": "morning_mist",
+      "sign_styles": [],
+      "uses_crowd": false,
+      "street_seed": 303,
+      "street_layout": "straight",
+      "street_length_m": 46,
+      "street_alley_width_m": 5.2,
+      "street_gutter": true,
+      "hero_lot": null,
+      "set_hash": "c6db3a996127c42e",
+      "dressing": [
+        {
+          "template": "alarm_clock_01",
+          "x": 0,
+          "z": 0
+        },
+        {
+          "template": "anthurium_botany_01",
+          "x": 2.08,
+          "z": 82.4
+        },
+        {
+          "template": "bananas",
+          "x": -1.52,
+          "z": -5.16
+        },
+        {
+          "template": "boombox",
+          "x": 0.65,
+          "z": -5.18
+        },
+        {
+          "template": "ceiling_fan",
+          "x": 0,
+          "z": 0
+        },
+        {
+          "template": "coffeecart_01",
+          "x": 0.65,
+          "z": -5.18
+        },
+        {
+          "template": "coffeetable_01",
+          "x": 0.48,
+          "z": 81.1
+        },
+        {
+          "template": "lantern_01",
+          "x": 0.76,
+          "z": 81.25
+        },
+        {
+          "template": "lantern_01",
+          "x": 1.32,
+          "z": -4.92
+        },
+        {
+          "template": "megaphone_01",
+          "x": 0,
+          "z": -2
+        },
+        {
+          "template": "sofa_01",
+          "x": -1.15,
+          "z": 79.35
+        },
+        {
+          "template": "television_01",
+          "x": 1.65,
+          "z": 79.15
+        },
+        {
+          "template": "vintage_electric_kettle",
+          "x": -1.18,
+          "z": -5.18
+        },
+        {
+          "template": "wooden_cutting_board",
+          "x": -1.52,
+          "z": -5.16
+        },
+        {
+          "template": "woodenchair_01",
+          "x": 1.38,
+          "z": -1.55
+        },
+        {
+          "template": "woodenchair_01",
+          "x": 2.42,
+          "z": -1.45
+        },
+        {
+          "template": "woodentable_01",
+          "x": 1.95,
+          "z": -1.6
+        }
+      ],
+      "cast": [
+        {
+          "role": "bagas",
+          "outfit": "1c42ee600258",
+          "hat": "hair",
+          "jacket": "#3c688a"
+        },
+        {
+          "role": "bu_sri",
+          "outfit": "a9619c4f26f4",
+          "hat": "bonnet",
+          "jacket": "#a84a3e"
+        },
+        {
+          "role": "mbah_karto",
+          "outfit": "7106c6fb3134",
+          "hat": "peci",
+          "jacket": "#5e6f4a"
+        },
+        {
+          "role": "pak_warga",
+          "outfit": "620d17f8951b",
+          "hat": "cap",
+          "jacket": "#b87a3d"
+        }
+      ]
     },
     {
       "episode": "kentongan-salah-kode-ronda",
       "archetype": "desa_lereng_gunung",
-      "time_of_day": "dusk_twilight"
+      "time_of_day": "dusk_twilight",
+      "mood": "dusk_twilight",
+      "sign_styles": [
+        "papan_kapur",
+        "papan_kayu_cat",
+        "plang_rt_rw",
+        "poster_kertas",
+        "seng_jadul",
+        "spanduk_warung"
+      ],
+      "uses_crowd": false,
+      "street_seed": 404,
+      "street_layout": "straight",
+      "street_length_m": 48,
+      "street_alley_width_m": 4,
+      "street_gutter": true,
+      "hero_lot": {
+        "side": "right",
+        "z": -4.2,
+        "width": 6.2
+      },
+      "set_hash": "79523c2c59fedc43",
+      "dressing": [
+        {
+          "template": "anthurium_botany_01",
+          "x": 2.15,
+          "z": 79.35
+        },
+        {
+          "template": "boulder_01",
+          "x": -3.35,
+          "z": -9.4
+        },
+        {
+          "template": "boulder_01",
+          "x": 3.65,
+          "z": -0.6
+        },
+        {
+          "template": "fern_02",
+          "x": -2.25,
+          "z": 79.45
+        },
+        {
+          "template": "grass_bermuda_01",
+          "x": -4.12,
+          "z": -2.8
+        },
+        {
+          "template": "shrub_01",
+          "x": 3.2,
+          "z": 2.2
+        },
+        {
+          "template": "wooden_bucket_01",
+          "x": 0,
+          "z": 0
+        },
+        {
+          "template": "wooden_bucket_01",
+          "x": 2.05,
+          "z": 81.1
+        },
+        {
+          "template": "wooden_bucket_01",
+          "x": 3.35,
+          "z": -2.05
+        },
+        {
+          "template": "wooden_lantern_01",
+          "x": -2.05,
+          "z": 81.1
+        },
+        {
+          "template": "wooden_lantern_01",
+          "x": -0.88,
+          "z": 0.58
+        },
+        {
+          "template": "wooden_lantern_01",
+          "x": 0,
+          "z": 0
+        },
+        {
+          "template": "wooden_stool_01",
+          "x": -2.05,
+          "z": 81.1
+        },
+        {
+          "template": "wooden_stool_01",
+          "x": 3.25,
+          "z": -6.15
+        }
+      ],
+      "cast": []
     },
     {
       "episode": "wrapped-akun-patungan-rt05",
       "archetype": "perumahan_lama_80an",
       "time_of_day": "golden_afternoon",
+      "mood": "golden_afternoon",
       "sign_styles": [
         "papan_kayu_cat",
         "plat_nomor_rumah",
         "poster_kertas",
         "spanduk_warung"
       ],
-      "uses_crowd": true
+      "uses_crowd": true,
+      "street_seed": 505,
+      "street_layout": "straight",
+      "street_length_m": 52,
+      "street_alley_width_m": null,
+      "street_gutter": true,
+      "hero_lot": {
+        "side": "right",
+        "z": -4.2,
+        "width": 6.4
+      },
+      "set_hash": "9944e5a960b7aabe",
+      "dressing": [
+        {
+          "template": "boombox",
+          "x": 2.62,
+          "z": -3.55
+        },
+        {
+          "template": "calathea_orbifolia_01",
+          "x": 4.05,
+          "z": -1.65
+        },
+        {
+          "template": "vintage_electric_kettle",
+          "x": 4.75,
+          "z": -3.2
+        },
+        {
+          "template": "wooden_stool_01",
+          "x": 2.62,
+          "z": -3.55
+        },
+        {
+          "template": "wooden_stool_01",
+          "x": 3.25,
+          "z": -5.85
+        },
+        {
+          "template": "woodentable_02",
+          "x": 2.62,
+          "z": -3.55
+        }
+      ],
+      "cast": [
+        {
+          "role": "bu_lilis",
+          "outfit": "d7c19428cfc9",
+          "hat": "hijab",
+          "jacket": "#6b8468"
+        },
+        {
+          "role": "dimas",
+          "outfit": "d17e6d99337e",
+          "hat": null,
+          "jacket": "#5e6e48"
+        },
+        {
+          "role": "mas_agung",
+          "outfit": "b7c0883306a4",
+          "hat": "cap",
+          "jacket": "#486882"
+        },
+        {
+          "role": "mbak_rina",
+          "outfit": "2a7a5bab89a0",
+          "hat": "hijab",
+          "jacket": "#d47d64"
+        },
+        {
+          "role": "pak_rt",
+          "outfit": "547e443836a7",
+          "hat": "peci",
+          "jacket": "#dfd4be"
+        }
+      ]
     },
     {
       "episode": "dangdut-tiga-kampung",
       "archetype": "gang_padat_kota",
       "time_of_day": "dusk_twilight",
+      "mood": "dusk_twilight",
       "sign_styles": [
         "neon_box",
         "papan_kayu_cat",
@@ -44,12 +439,96 @@
         "poster_kertas",
         "spanduk_warung"
       ],
-      "uses_crowd": true
+      "uses_crowd": true,
+      "street_seed": 20261203,
+      "street_layout": "straight",
+      "street_length_m": 52,
+      "street_alley_width_m": null,
+      "street_gutter": true,
+      "hero_lot": {
+        "side": "right",
+        "z": -4.25,
+        "width": 6
+      },
+      "set_hash": "9c6849329c2176ba",
+      "dressing": [
+        {
+          "template": "anthurium_botany_01",
+          "x": 2.55,
+          "z": -1.2
+        },
+        {
+          "template": "boombox",
+          "x": 4.1,
+          "z": -1.9
+        },
+        {
+          "template": "brass_diya_lantern",
+          "x": 3.35,
+          "z": -3.3
+        },
+        {
+          "template": "classicnightstand_01",
+          "x": 3.6,
+          "z": -1.9
+        },
+        {
+          "template": "fern_02",
+          "x": -2.15,
+          "z": -12.8
+        },
+        {
+          "template": "flood_lights",
+          "x": 3.1,
+          "z": -7.9
+        },
+        {
+          "template": "industrial_caged_sconce",
+          "x": 2.55,
+          "z": -13.9
+        },
+        {
+          "template": "metal_trash_can",
+          "x": 2.6,
+          "z": -8.8
+        },
+        {
+          "template": "street_lamp_02",
+          "x": -2.45,
+          "z": -16.2
+        },
+        {
+          "template": "utility_box_01",
+          "x": -2.2,
+          "z": -3.4
+        }
+      ],
+      "cast": [
+        {
+          "role": "pak_rt",
+          "outfit": "030592de6287",
+          "hat": "peci",
+          "jacket": "#7a2e2e"
+        },
+        {
+          "role": "warga2",
+          "outfit": "d951a15c5dd4",
+          "hat": "hijab",
+          "jacket": "#2f6e4f"
+        },
+        {
+          "role": "warga_lead",
+          "outfit": "25dd07b4ea76",
+          "hat": "cap",
+          "jacket": "#e0a92e"
+        }
+      ]
     },
     {
       "episode": "wrapped-audio-twin-gang",
       "archetype": "gang_padat_kota",
       "time_of_day": "overcast_breeze",
+      "mood": "overcast_breeze",
       "sign_styles": [
         "neon_box",
         "papan_kayu_cat",
@@ -57,12 +536,118 @@
         "poster_kertas",
         "spanduk_warung"
       ],
-      "uses_crowd": true
+      "uses_crowd": true,
+      "street_seed": 202606,
+      "street_layout": "straight",
+      "street_length_m": 52,
+      "street_alley_width_m": null,
+      "street_gutter": true,
+      "hero_lot": {
+        "side": "right",
+        "z": -4.25,
+        "width": 5.8
+      },
+      "set_hash": "8956aa3c1ce32563",
+      "dressing": [
+        {
+          "template": "anthurium_botany_01",
+          "x": -0.25,
+          "z": -30.5
+        },
+        {
+          "template": "anthurium_botany_01",
+          "x": 2.02,
+          "z": -2.85
+        },
+        {
+          "template": "calathea_orbifolia_01",
+          "x": -2.25,
+          "z": -9.55
+        },
+        {
+          "template": "exterior_aircon_unit",
+          "x": -2.35,
+          "z": -11.4
+        },
+        {
+          "template": "fern_02",
+          "x": -2.12,
+          "z": -12.8
+        },
+        {
+          "template": "fern_02",
+          "x": 2.08,
+          "z": -26.2
+        },
+        {
+          "template": "metal_trash_can",
+          "x": 2.28,
+          "z": -5.45
+        },
+        {
+          "template": "utility_box_01",
+          "x": -2.18,
+          "z": -3.4
+        },
+        {
+          "template": "vintage_electric_kettle",
+          "x": 2.94,
+          "z": -4.28
+        },
+        {
+          "template": "wooden_stool_01",
+          "x": 1.96,
+          "z": -4.46
+        },
+        {
+          "template": "woodenchair_01",
+          "x": 2.56,
+          "z": -4.82
+        },
+        {
+          "template": "woodentable_02",
+          "x": 2.52,
+          "z": -4.1
+        }
+      ],
+      "cast": [
+        {
+          "role": "bang_opik",
+          "outfit": "d4b645ba32ac",
+          "hat": "cap",
+          "jacket": "#246b47"
+        },
+        {
+          "role": "bimo",
+          "outfit": "2c88fac64ed7",
+          "hat": "cap",
+          "jacket": "#d89a2c"
+        },
+        {
+          "role": "bu_ratna",
+          "outfit": "2674aa72a3a8",
+          "hat": "hijab",
+          "jacket": "#8a293c"
+        },
+        {
+          "role": "mba_sari",
+          "outfit": "b98781a34463",
+          "hat": "hijab",
+          "jacket": "#1b6e64"
+        },
+        {
+          "role": "reza",
+          "outfit": "d4bc7e8ae2d8",
+          "hat": null,
+          "jacket": "#2a3342"
+        }
+      ]
     },
     {
       "episode": "gosip-tiga-kampung",
       "archetype": "gang_padat_kota",
       "time_of_day": "golden_afternoon",
+      "mood": "golden_afternoon",
       "sign_styles": [
         "neon_box",
         "papan_kayu_cat",
@@ -70,12 +655,119 @@
         "poster_kertas",
         "spanduk_warung"
       ],
-      "uses_crowd": true
+      "uses_crowd": true,
+      "street_seed": 20261204,
+      "street_layout": "straight",
+      "street_length_m": 52,
+      "street_alley_width_m": null,
+      "street_gutter": true,
+      "hero_lot": {
+        "side": "right",
+        "z": -4,
+        "width": 6
+      },
+      "set_hash": "2af1c827d6ac6f02",
+      "dressing": [
+        {
+          "template": "anthurium_botany_01",
+          "x": -3.3,
+          "z": -10.6
+        },
+        {
+          "template": "anthurium_botany_01",
+          "x": 2.55,
+          "z": -1.2
+        },
+        {
+          "template": "fern_02",
+          "x": -3.3,
+          "z": -12
+        },
+        {
+          "template": "fern_02",
+          "x": -2.15,
+          "z": -12.8
+        },
+        {
+          "template": "metal_trash_can",
+          "x": 2.6,
+          "z": -17.4
+        },
+        {
+          "template": "metal_trash_can",
+          "x": 2.6,
+          "z": -8.8
+        },
+        {
+          "template": "street_lamp_02",
+          "x": -2.45,
+          "z": -16.2
+        },
+        {
+          "template": "utility_box_01",
+          "x": -2.2,
+          "z": -3.4
+        },
+        {
+          "template": "wooden_stool_01",
+          "x": 3.4,
+          "z": -5.2
+        },
+        {
+          "template": "woodenchair_01",
+          "x": -2.5,
+          "z": -23.4
+        },
+        {
+          "template": "woodenchair_01",
+          "x": 2.2,
+          "z": -22.2
+        }
+      ],
+      "cast": [
+        {
+          "role": "bu_siti",
+          "outfit": "ad73b97b75d5",
+          "hat": "hijab",
+          "jacket": "#a83a5a"
+        },
+        {
+          "role": "ibu2",
+          "outfit": "d951a15c5dd4",
+          "hat": "hijab",
+          "jacket": "#2f6e4f"
+        },
+        {
+          "role": "pak_rt",
+          "outfit": "030592de6287",
+          "hat": "peci",
+          "jacket": "#7a2e2e"
+        },
+        {
+          "role": "pak_udin",
+          "outfit": "25dd07b4ea76",
+          "hat": "cap",
+          "jacket": "#e0a92e"
+        },
+        {
+          "role": "warga_lotre",
+          "outfit": "9b2d19bf515d",
+          "hat": "cap",
+          "jacket": "#3c5c75"
+        },
+        {
+          "role": "warga_ronda",
+          "outfit": "57e4eb7c2587",
+          "hat": "peci",
+          "jacket": "#46685e"
+        }
+      ]
     },
     {
       "episode": "jamu-air-gula",
-      "archetype": "unknown",
-      "time_of_day": "golden_afternoon",
+      "archetype": "kampung_pesisir_panggung",
+      "time_of_day": "morning_mist",
+      "mood": "morning_mist",
       "sign_styles": [
         "neon_box",
         "papan_kayu_cat",
@@ -83,7 +775,98 @@
         "poster_kertas",
         "spanduk_warung"
       ],
-      "uses_crowd": true
+      "uses_crowd": true,
+      "street_seed": 20261204,
+      "street_layout": "straight",
+      "street_length_m": 52,
+      "street_alley_width_m": null,
+      "street_gutter": true,
+      "hero_lot": {
+        "side": "right",
+        "z": -4,
+        "width": 6
+      },
+      "set_hash": "42da8df483b7b267",
+      "dressing": [
+        {
+          "template": "anthurium_botany_01",
+          "x": -3.3,
+          "z": -10.6
+        },
+        {
+          "template": "anthurium_botany_01",
+          "x": 2.55,
+          "z": -1.2
+        },
+        {
+          "template": "fern_02",
+          "x": -3.3,
+          "z": -12
+        },
+        {
+          "template": "fern_02",
+          "x": -2.15,
+          "z": -12.8
+        },
+        {
+          "template": "metal_trash_can",
+          "x": 2.6,
+          "z": -17.4
+        },
+        {
+          "template": "metal_trash_can",
+          "x": 2.6,
+          "z": -8.8
+        },
+        {
+          "template": "street_lamp_02",
+          "x": -2.45,
+          "z": -16.2
+        },
+        {
+          "template": "utility_box_01",
+          "x": -2.2,
+          "z": -3.4
+        }
+      ],
+      "cast": [
+        {
+          "role": "bu_siti",
+          "outfit": "ad73b97b75d5",
+          "hat": "hijab",
+          "jacket": "#a83a5a"
+        },
+        {
+          "role": "pak_rt",
+          "outfit": "030592de6287",
+          "hat": "peci",
+          "jacket": "#7a2e2e"
+        },
+        {
+          "role": "pak_udin",
+          "outfit": "25dd07b4ea76",
+          "hat": "cap",
+          "jacket": "#e0a92e"
+        },
+        {
+          "role": "warga_antre",
+          "outfit": "57e4eb7c2587",
+          "hat": "peci",
+          "jacket": "#46685e"
+        },
+        {
+          "role": "warga_lega",
+          "outfit": "9b2d19bf515d",
+          "hat": "cap",
+          "jacket": "#3c5c75"
+        },
+        {
+          "role": "warga_lega2",
+          "outfit": "07b73c9fc102",
+          "hat": "peci",
+          "jacket": "#7a6a3e"
+        }
+      ]
     }
   ],
   "available_village_archetypes": [

@@ -15,6 +15,9 @@ import { JamuAirGula, JAMU_AIR_GULA_FRAMES } from "./series/jamu-air-gula/JamuAi
 import { HihuStandarMotorTrustIssue, HIHU_STANDAR_MOTOR_FRAMES } from "./series/hihu-standar-motor-trust-issue/HihuStandarMotorTrustIssue";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 import { ScratchStage1 } from "./series/scratch-stage1/ScratchStage1";
+import { ScratchStage2 } from "./series/scratch-stage2/ScratchStage2";
+import { ScratchStage3 } from "./series/scratch-stage3/ScratchStage3";
+import { ScratchStage5 } from "./series/scratch-stage5/ScratchStage5";
 
 export const RemotionRoot: React.FC = () => {
 	return (
@@ -144,6 +147,33 @@ export const RemotionRoot: React.FC = () => {
 				id="ScratchStage1"
 				component={ScratchStage1}
 				durationInFrames={120}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			{/* Stage 2 scratch (S7 set-logic proof — NOT an episode) */}
+			<Composition
+				id="ScratchStage2"
+				component={ScratchStage2}
+				durationInFrames={120}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			{/* Stage 3 scratch (S1a layout-grammar proof — NOT an episode) */}
+			<Composition
+				id="ScratchStage3"
+				component={ScratchStage3}
+				durationInFrames={180}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			{/* Stage 5 scratch (S9/S10 structure + scale proof — NOT an episode) */}
+			<Composition
+				id="ScratchStage5"
+				component={ScratchStage5}
+				durationInFrames={150}
 				fps={30}
 				width={1080}
 				height={1920}

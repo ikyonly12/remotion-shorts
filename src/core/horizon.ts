@@ -6,6 +6,7 @@ import { LoadedAssets } from "./assets";
 import { V3 } from "./camera";
 import { makePBRMat } from "./pbr";
 import { boxGeo, V } from "./props";
+import type { KeepOutZone } from "./keepOut";
 
 export type HorizonBiome = "forest_valley" | "urban_district" | "suburban_rail" | "coastal_bay";
 
@@ -30,6 +31,16 @@ export interface HorizonOpts {
   extendTrackAlongZ?: boolean;
   /** True when exterior scenes have warm practical night/dusk streetlights on distant buildings. */
   warmCityLights?: boolean;
+  /**
+   * Keep-out zones (Stage 4, S4d — L088) in WORLD coordinates: horizon
+   * trees / shrubs whose world position (local + `center`) falls inside
+   * one are SKIPPED, not planted. With the default centre the trees sit
+   * 22 m+ out, so normally nothing is skipped — the guard exists for
+   * horizon rings centred near a street / staging area, where the old
+   * code (guard L039, buildings only) let trees and shrubs invade the
+   * street corridor. Omit = legacy behaviour.
+   */
+  keepOut?: KeepOutZone[];
 }
 
 function detRand(i: number, k: number, seed = 17): number {
@@ -55,7 +66,15 @@ export function createHorizonEnvironment(opts: HorizonOpts): THREE.Group {
     extendTrackAlongZ = false,
     warmCityLights = false,
     center = [0, 0, 0],
+    keepOut = [],
   } = opts;
+
+  // Stage 4 (S4d): keep-out guard for the far scatter — a tree / shrub
+  // whose WORLD position (local + centre) falls in a keep-out zone is
+  // skipped. The corridor guards below stay (they are the local
+  // road/track rule); this is the street-level rule on top of them.
+  const inKeepOut = (x: number, z: number): boolean =>
+    keepOut.some((k) => x >= k.xMin && x <= k.xMax && z >= k.zMin && z <= k.zMax);
 
   const g = new THREE.Group();
   g.position.set(center[0], center[1], center[2]);
@@ -114,6 +133,9 @@ export function createHorizonEnvironment(opts: HorizonOpts): THREE.Group {
       const z = Math.sin(a) * r - 18;
       // Preserve foreground road/track corridor open near center
       if (Math.abs(x) < corridorHalfW + 1.8 && z > -105 && z < 28) continue;
+      // Stage 4 (S4d): never plant a horizon tree inside a keep-out zone
+      // (world coordinates = local + centre).
+      if (inKeepOut(x + center[0], z + center[2])) continue;
       treeSpecs.push({
         x,
         z,
@@ -156,6 +178,8 @@ export function createHorizonEnvironment(opts: HorizonOpts): THREE.Group {
       const x = Math.cos(a) * r;
       const z = Math.sin(a) * r - 18;
       if (Math.abs(x) < corridorHalfW + 3.0 && z > -65 && z < 20) continue;
+      // Stage 4 (S4d): same keep-out guard as the trees above.
+      if (inKeepOut(x + center[0], z + center[2])) continue;
       const mound = new THREE.Mesh(hillGeo, shrubBandMat);
       mound.scale.set(14 + (i % 3) * 4, 2.6 + (i % 2) * 1.4, 10 + (i % 4) * 3);
       mound.position.set(x, baseY - 0.2, z);

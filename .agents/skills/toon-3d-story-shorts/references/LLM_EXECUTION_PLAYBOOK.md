@@ -29,9 +29,13 @@ node scripts/test_subtitles.mjs && node scripts/qa_contract.mjs && node scripts/
 
 ---
 
-## 1. Golden API Cheat Sheet (Copy-Paste Correct v3.3 Patterns!)
+## 1. Golden API Cheat Sheet (v3.3 Patterns — CHOOSE, Never Copy!)
 
-### A. Urban Street Zoning & Story-Fitted Visual Settings (`L089–L090` — Never Copy Templates or Collapse Two Seeds!)
+> **Stage 3 (L078–L081, L087): there is NO single correct street pattern to copy.** The old title of this section said "Copy-Paste Correct" and gave one street snippet — three shipped episodes copied it byte-for-byte (same seed, same dressing block, same hero outfits, 48% identical lines). Pick ONE of the three patterns below that fits the story's geography, change the seed, generate the dressing from that seed, and rotate the cast. The novelty gate (`scripts/qa_set_novelty.mjs`, hard preflight gate) rejects a repeated street seed, a copied dressing block (>= 4 identical template+x+z triples), a too-similar set (similarity >= 0.60), and a repeated hero outfit — all as hard fails.
+
+### A. Urban Street Zoning & Varied Architecture — Story-Fitted Visual Settings (`L089–L090`, NEVER Place a Building Mid-Road!)
+
+**Pattern 1 — wide straight street, morning market (layout `"straight"`):**
 ```ts
 // 1. Derive a UNIQUE story seed + bespoke setting palette (`src/core/storyWorldSettings.ts`, L089)
 //    NEVER copy an old episode's `seed` or cram a specialized setting into a mismatched template!
@@ -50,24 +54,62 @@ const bespokePal = defineBespokeStreetSetting({
 });
 const street = createVillageStreet({
   key: "ep_st",
-  archetype: "ep_bespoke_setting",
+  archetype: "ep_bespoke_setting", // bespoke setting above — pick UNUSED archetype from `learn_from_episode.py --mode recall`!
   customPalette: bespokePal,
-  seed: createSeedFromStoryTag("ep-slug-location"), // Unique per story & per street!
-  alleyWidthM: 5.2,
   assets,
+  seed: createSeedFromStoryTag("ep-slug-location"), // Unique per story & per street!
+  lengthM: 52,
+  alleyWidthM: 5.2,                      // wide: market stalls + becak pass each other
   layout: "straight",
   reserveHeroLot: { side: "right", z: -4.0, width: 6.0 },
   sideDetail: "both",
 });
+```
+
+**Pattern 2 — bending street + plaza, dusk gossip (layout `"bend"` + `"plaza"`):**
+```ts
+const street = createVillageStreet({
+  key: "ep_st",
+  archetype: "perumahan_lama_80an",
+  assets,
+  seed: 20261221,                        // fresh seed — bend/plaza params derive from it
+  lengthM: 44,
+  layout: "bend",                        // road turns at a seed-derived z, side leg along X
+  bendDir: "left",                       // or omit: derived from the seed
+  reserveHeroLot: { side: "left", z: -6.0, width: 6.4 },
+});
+// A second street further down the road gives the plaza:
+// createVillageStreet({ ..., layout: "plaza", plazaLenM: 12, plazaExtraM: 1.4, ... })
+// — widened mid-section + raised sitting-pad terrace opposite the hero lot.
+```
+
+**Pattern 3 — dead-end alley, night patrol (layout `"dead_end"`):**
+```ts
+const street = createVillageStreet({
+  key: "ep_st",
+  archetype: "desa_lereng_gunung",
+  assets,
+  seed: 20261222,
+  lengthM: 36,
+  alleyWidthM: 3.2,                      // narrow: intimate 3.2 m alley, not a highway
+  layout: "dead_end",                    // turnaround square + end-cap building facing down the street
+  withDrainGutter: false,                // no gutter on a patrol alley (ditch opt-in, L061)
+  reserveHeroLot: { side: "right", z: -2.0, width: 5.2 },
+});
+```
+```ts
 const lot = street.zoning.heroLots[0];
 heroWarung.group.position.set(...lot.pos);
 heroWarung.group.rotation.y = lot.rotY;
 // Pass `street.zoning.roadCorridor` directly into `LocationBible.hazardCorridors` in `breakdown.ts`!
+// Write every createVillageStreet call out in full: the gates replay the street from the call
+// text alone, so a shared-opts spread hides archetype/seed and makes the street UNREPLAYABLE.
 // Multi-location guard (L090): if your story uses 2+ streets or 2+ createHorizonEnvironment() rings
 // (e.g. workshop + residential), wrap EACH inside its own THREE.Group toggled exclusively via `.visible`!
 ```
 
 > **Bare side walls (L033, mechanism L035):** houses are detailed ONLY on the front face (z≈0) — the side faces (x=±w/2) and back are bare plaster. When you block a shot that looks along the gang or from the side, aim at a DETAILED front facade; a bare side wall filling the frame is a defect, not a background. If a house side is unavoidably exposed (next to a hero lot, a gap, or a street end), dress that side with `sideDetail: "both"` on `createVillageStreet` (or `"left"`/`"right"`/`"both"` on a single `createModularBuilding`) — it adds a barred side window + roster vent + checker dado + plaster lis, default `"none"` so shipped episodes are untouched. Never skip wall dressing with a bare "afraid it will float" excuse — anchor decals to facades whose positions come from `street.zoning` (`wallFaceDist` / `heroLots`).
+> **Dressing is generated from the episode seed, NEVER copied between episodes (Stage 3, L080–L081):** a dressing block copied from an earlier episode fails the novelty gate `[DRESSING_COPY]` (>= 4 identical template+x+z triples) and usually also `[SET_TOO_SIMILAR]`. Generate pot/bin/chair/lamp positions from the new seed (vary x/z by metres, not centimetres), and never paste a `placeCC0Model` block from another episode's `world.ts`. The same rule covers cast: a hero outfit reused from the previous episode fails `[CAST_OUTFIT_REPEAT]` — pick an unworn preset from `cast.ts` `HERO_OUTFIT_PRESETS` (L087, rotation window N=3).
 > **Ditch opt-in + water is data (Stage 1, L061–L064):** `withDrainGutter` defaults to `false` — do NOT copy-paste `withDrainGutter: true` from old episodes. A gutter belongs only on an ordinary kampung road, away from the warung door / hero lot / staging area, and when opted in the builder puts it on the FAR side from `reserveHeroLot` (hero lot right → gutter left). NEVER copy dressing coordinates from an old episode: the old fern/utility-box coords (x≈−2.2) now sit in the gutter water and `placeCC0Model` throws `[WATER_CLIP]` on them. Every water surface is a registered `SurfaceZone` (`kind: "water"`); every placement goes through the street's registry (`registryFromZones(street.surfaces)`) and is ground-checked — water / void / no-surface REJECTS. In `breakdown.ts`, declare the water zone and split the ground around it — NEVER a giant blanket `ground` zone (`[SURFACE_OVERLAP]`). The world audit (`qa_world_audit.mjs`, hard preflight gate) replays the REAL `world.ts` street geometry: a prop the breakdown never declares fails `[WORLD_UNDECLARED_PROP]`, and a street group offset MUST use literal numbers (`.group.position.set(0, 0, -70)`) or the audit fails `[WORLD_AUDIT_UNREPLAYABLE]`.
 > **God-rays must be world-anchored on moving cameras (L037):** `rig.sunRays` follows the camera look target every frame by default (`godRaysAnchor: "camera"`) — on parallax/crane/orbit/crash-zoom shots the beams slide through rooftops and tent, read as diagonal smears over poles and signs, and are frozen in time. On any moving-camera golden/day shot pass `godRaysAnchor: "world"` (+ `godRaysShimmer` ≤ 0.25 with `godRaysTime` = frame/30) in the `world.ts` lighting opts. Never sandwich a single golden shot between night shots — dusk→night must be monotonic. Volumetric light cones (`createVolumetricLightCone`, L038) are gradient + Fresnel feathered — never ship a flat-opacity light shell.
 
@@ -193,7 +235,7 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 
 ---
 
-## 2. 34-Item Forbidden Anti-Pattern Rejection Matrix (`v3.3.3`)
+## 2. 40-Item Forbidden Anti-Pattern Rejection Matrix (`v3.3.3`)
 
 | # | Forbidden Anti-Pattern | Automated Blocker / Fix |
 |---|---|---|
@@ -214,7 +256,7 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 | 15 | Vehicle already parked at destination before its arrival shot | `[PROP_CONTINUITY]` in `sceneBlueprint.ts` (`propTimelines`) |
 | 16 | Speaking actor frozen in one pose (`hands_up_shock`) for > 2.4s | `[POSE_FREEZE]` → use `poseAtBeat()` |
 | 17 | Western espresso cart / highway crosswalk strips in rural kampung | `[V3.2_PROP_CULTURAL_FIT]` + `checkPropCulturalFit()` |
-| 18 | Jump cut across a location/subject change (no dissolve declared) or skipping MP4 critique | `[TRANSITION_JUMP_CUT]` (`scripts/qa_transitions.mjs`, L040), `[EDGE_CROP_ACTOR]`, & **Mandatory Stage 6.5 Multimodal MP4 Critique**! A declared 12f dissolve double-exposing 2D actors mid-blend is intended, not `[TRANSITION_GHOSTING]` — that tag now fires ONLY on an UNDECLARED `xfade > 0` across locations. |
+| 18 | Jump cut across a location/subject change (no dissolve declared) or skipping MP4 critique | `[TRANSITION_JUMP_CUT]` (`scripts/qa_transitions.mjs`, L040), `[EDGE_CROP_ACTOR]`, & **Mandatory Stage 6.5 Multimodal MP4 Critique**! A declared 12f dissolve double-exposing 2D actors mid-blend is intended, not `[TRANSITION_GHOSTING]` — that tag fires on a declared dissolve `> 15f` (0.5 s cap, L103) or an UNDECLARED `xfade > 15f` across locations. Same-location dissolve `> 8f` warns `[TRANSITION_SAME_SCENE_GHOST]` (L104). |
 | 19 | Mirrored sign text — `DoubleSide` sign seen from the back with no backface clone | Add a backface clone (same texture, rotated PI, ~0.012m behind); NEVER rotate the whole group to fix one sign! |
 | 20 | `followTrackShot` on a stationary actor (`+ k*u` drift on a fixed `*_BASE`) | `[L023]` → `qa_camera.mjs:G1` HARD-FAILS preflight! Track the actor's TRUE position! |
 | 21 | Single-frame stills sampling for time-varying cameras (follow-track, crash-zoom, push-in, drift) | `[L029]` → Sample >= 2 frames per shot (u≈0.15 and u≈0.85); single mid-shot frames hide end-of-shot defects! |
@@ -231,6 +273,12 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 | 32 | Story-critical hero prop too small / dark / edge-cut / generic to read in a still | `[L046]` → Scale hero props ~2× (sarung 60u, key + red fob, open pale wallet, custom koran with red masthead), frame inside the shot, hand LOW at the sample frame. Verify every hero prop in its sample still! |
 | 33 | Cutaway data graphic with near-identical bars + pale labels — no visible change | `[L047]` → Bar heights visibly stepped (last ≥ 2× first; decouple from raw values), value labels ≥ 0.34 m on dark `papan_kayu_cat`, graph as the shot subject. |
 | 34 | Dodging `LEDGER_REPEAT_BLOCK` by editing the `villageArchetype` string in `breakdown.ts` or deleting/rewriting ledger history | `[L049]` → The archetype string must match the built world, and the ledger must record facts. The repeat check is a BUILD-time gate: it hard-fails unvoiced episodes and warns only once `voice/words.json` exists (archetype frozen). Fix stale ledger facts instead; never falsify metadata to make a gate green! |
+| 35 | Land plant growing from water / road / plank deck / indoor tile (anthurium in the gutter, sprout through the deck) | `[SET_PLANT_SURFACE]` (`qa_set_logic.mjs`, L071) → plants grow from SOIL or from a POT only; a potted plant is allowed on the shoulder, never in the carriageway, never in water! |
+| 36 | Bench / table / chair / crate standing in water or over a void; character staged in / on the gutter; hero lot with no dry-land access from the road | `[SET_FURNITURE_WATER]` / `[SET_FURNITURE_VOID]` / `[SET_CHARACTER_GUTTER]` / `[SET_LOT_ACCESS]` (`qa_set_logic.mjs`, L072–L074) → hard-fail preflight! |
+| 37 | QA grid without a comparison frame vs the previous episode, or missing the callback beat; Dimensi 1 < 7/10 closed without a `spatial_logic` follow-up | `[COMPARE FAIL]` / `[COVERAGE FAIL]` (`build_contact_sheet.py`, L076) → the grid build FAILS; `[DIM1 BLOCK]` (`learn_from_episode.py`, L077) → `--mode learn` REFUSES to close the episode! |
+| 38 | Archetype that changes only palette/kinds (pesisir without a sea, brick house on a stilt deck, house overlapping the hero lot) | `[ARCHETYPE_HOUSE_MISMATCH]` / `[ARCHETYPE_COASTAL_NO_SEA]` / `[ARCHETYPE_LOT_OVERLAP]` (`scripts/qa_archetype.mjs`, L097–L099, L106) → an archetype MUST change structure (sea + pier + boats, terraces, clamped alley); a `coastal_bay` horizon with no sea anywhere FAILS! |
+| 39 | Macro model (giant phone / glass) standing freestanding in the road, or a macro rig built in `world.ts` but declared nowhere; the same hero prop with a different shape/colour/size in another shot | `[MACRO_MONUMENT]` / `[MACRO_UNDECLARED]` / `[PROP_CONFLICT]` (`scripts/qa_scale.mjs`, L101–L102) → declare `macro: true` + a `support` relation, and define the prop ONCE via `defineHeroProp(id, …)`! |
+| 40 | Light mood jumping backwards in story time (night → golden) with no time marker in the script | `[TIME_JUMP_UNMARKED]` (`scripts/qa_transitions.mjs`, L105) → one timeline, one light mood; declare `timeJump: true` on the shot AND say the clock moved in the narration! Cutaway/diagram scenes are exempt. |
 
 ---
 
@@ -249,10 +297,21 @@ python -u scripts/check_and_render.py --slug <slug> --comp <CompId> --stage pref
 4. `qa_contract.mjs` (all L1 + v3.2 engine invariants)
 5. `qa_scene_physics.mjs` (real Three.js `Box3` road ROW, collision, zero-floating & bedroom shell)
 6. `qa_breakdown.mjs` (`LocationBible × MoodRecipe`, horizon, ROW, continuity, edge-crop, transition ghosting)
-7. All v3.1 + v3.2 Anti-Laziness Hard Blockers (`check_v3_anti_laziness_gates`)
-8. `npx tsc --noEmit` & `npx eslint`
+7. `qa_world_audit.mjs` (**world audit HARD-FAILS preflight** — replays the REAL `createVillageStreet` geometry from `world.ts`; a prop on water/void, a blanket ground zone, or an undeclared prop fails)
+8. `qa_world_collapse.mjs` (**world-collapse guard HARD-FAILS preflight** — unique seeds, bespoke-setting hygiene, zero spatial/horizon collapse)
+9. `qa_set_logic.mjs` (**set-logic gate HARD-FAILS preflight**, L070–L074 — plant-vs-surface, furniture-vs-water/void, character staging vs gutter, dry-land access to every hero lot; a plant in the gutter, a bench on water, a character staged in the ditch, or a warung without dry access fails)
+10. `qa_set_novelty.mjs` (**set-novelty gate HARD-FAILS preflight**, L078–L087 — seed uniqueness, dressing copy, set-content hash/similarity, cast rotation N=3)
+11. `qa_archetype.mjs` (**archetype-structure gate HARD-FAILS preflight**, L097–L099, L106 — a heavy house on a stilt deck, a `coastal_bay` horizon with no sea, or a house overlapping a hero lot fails; proven by `src/series/scratch-stage5/` which passes all gates)
+12. `qa_scale.mjs` (**scale gate HARD-FAILS preflight**, L101–L102 — a macro model freestanding in the carriageway, an undeclared macro rig, or two conflicting `defineHeroProp` definitions for one id fails)
+13. `qa_transitions.mjs` (**transitions + time-lock gate HARD-FAILS preflight for Rule-B episodes**, L040, L103–L105 — a declared dissolve `> 15f` (0.5 s) or a legacy `xfade > 15f` fails `[TRANSITION_GHOSTING]`; a backward light step without `timeJump: true` fails `[TIME_JUMP_UNMARKED]`; same-location dissolve `> 8f` warns `[TRANSITION_SAME_SCENE_GHOST]`; legacy episodes warn only)
+14. All v3.1 + v3.2 Anti-Laziness Hard Blockers (`check_v3_anti_laziness_gates`)
+15. `npx tsc --noEmit` & `npx eslint`
 
 > **Cloud stills sampling (L029):** sample >= 2 stills per shot (u≈0.15 and u≈0.85) for every time-varying camera (follow-track, crash-zoom, push-in, drift, handheld). A single mid-shot frame cannot catch defects that only exist at the ends of a shot. After ANY world/camera fix, re-verify EVERY shot whose camera can see the changed object (L030) — never just the shot the fix was for.
+>
+> **Stills set-logic checklist (L075):** stills QA is a STRUCTURED checklist per location, not free-text review. The stills stage generates it (`out/qa/<slug>/stills_checklist.json` — one section per breakdown location: warung / gang / teras / cutaway / balai / interior, each with concrete must-see / must-not-see checks from L1 §6A). Fill one verdict + the still frame it was verified on per check after reviewing the grid; a `fail` verdict needs a note. The checklist is a HARD gate before the 20-shard render (`check` must be complete AND green) — a fail means fix round, re-still, update the verdict. Never present a grid as QA without a filled checklist.
+>
+> **Grid comparison frame + callback coverage (L076):** every QA grid carries exactly 1 comparison frame from the previous episode (same location if possible — `build_contact_sheet.py --prev-stills` + `--prev-story` auto-picks it by matching the dominant scene; `--require-compare` FAILS the build without one) and covers EVERY shot including the callback beat (`--story` + `--breakdown` FAIL the build when any shot — or the callback beat's shots — has no still in its frame range; ep08's 9-slot grid never covered beat 12, the callback). Sample >= 1 frame per shot (mid-shot), 2 for time-varying cameras — the old 5-frame default does NOT cover a 20-shot episode. Record the comparison verdict in the checklist: `fail` (too similar to the previous episode) blocks the render until the set is re-dressed or the user explicitly accepts the similarity, noted in the verdict.
 >
 > **Stills background-wall audit (L033/L035):** when reviewing stills, audit the BACKGROUND, not just the subject. Houses are detailed ONLY on the front face — a camera looking along the gang or from the side frames a bare plaster side wall. Flag any single blank plaster plane covering >~25% of the frame and re-block the shot (aim at a detailed front facade) or dress the exposed side with `sideDetail: "both"` on `createVillageStreet` before the cloud render. A flat grey/brown plane WIDER than the house behind it, with no windows, roofline or setback, is a horizon invader (L039), not a house wall: do not "fix" it by dressing the house — verify the horizon spawn instead.
 >
@@ -280,12 +339,20 @@ After GitHub Actions finishes `render-sharded.yml` and you run `scripts/short_qa
    7. **Transitions, Framing & Subtitles**: Cross-dissolve on every location/subject change (jump cut = defect), hard cut ONLY on same-subject size/angle change with camera movement, no half-sliced edge actors, legible gold subtitles & clean watermark clearance?
 3. Log metrics & any discovered flaws permanently into the shared Experience Brain:
    ```bash
+   python -u scripts/learn_from_episode.py --mode critique --slug <slug> --scores <scores.json>
+   python -u scripts/learn_from_episode.py --mode draft-lessons --slug <slug>
    python -u scripts/learn_from_episode.py --mode learn --slug <slug> \
      --mp4 out/final/<slug>/<slug>-1080p.mp4 --qa-dir out/qa/<slug>/mp4_qa \
      --archetype <archetype> --time-mood <mood> --surprises "<dev1>,<dev2>" --auto-sync
    ```
+   (`scores.json`: `{"dimensions": {"dim1": 8, "dim2": 7, "dim3": 7, "dim4": 8, "dim5": 9, "dim6": 8, "dim7": 7}, "notes": {"dim1": "..."}, "mp4": "out/final/<slug>/<slug>-1080p.mp4"}` — one score 0–10 per dimension + a note per dimension where you saw something.)
+   > **CRITICAL (L077): Dimensi 1 below 7/10 BLOCKS closing the episode.** `--mode critique` records the scores; if Dimensi 1 "Urban Spatial Logic" is below 7/10 it exits 2 with a hard block, and `--mode learn` (the close step) REFUSES until a `spatial_logic` feedback lesson for the episode exists:
+   > ```bash
+   > python -u scripts/learn_from_episode.py --mode feedback --slug <slug> --category spatial_logic --note "<what is spatially wrong, where, and the fix>" --severity high --auto-sync
+   > ```
+   > A low D1 is never a warning to note and ship past — fix it in the fix round, record the lesson, then close. `--mode learn` also refuses when NO critique record exists at all (fail closed — an unscored episode cannot prove its spatial logic is sound).
    If any visual/audio flaw is spotted, record it immediately with `--mode feedback --auto-sync` and report it honestly to the user!
 
-   > **CRITICAL (L032): `--mode learn` does NOT create lessons from QA defects** — it only computes the composite score and boosts 5 hardcoded lesson IDs. Every QA defect class MUST be recorded via `--mode feedback --slug <slug> --category <cat> --note "..." --severity high --auto-sync` BEFORE the episode is closed, or the defect class is never stored and will recur in the next episode.
+   > **CRITICAL (L091–L092, Stage 4 — supersedes L032): QA defect classes MUST become lessons.** L032 ("`--mode learn` does NOT create lessons from QA defects") is SUPERSEDED. QA final writes `qa/<slug>/defects.json` — one entry per defect class (`class`, `severity`, `detail`, `source`: a gate tag like `[SET_KEEPOUT]` or a stills class like `MIRROR_TEXT`) — and runs `--mode draft-lessons` to propose one DRAFT lesson per class for review BEFORE the close. `--mode learn` then promotes the drafts, boosts an existing active lesson for a recurring class, or creates the lesson on the spot. No defect class survives the close unrecorded — that is how the mirror-text class stopped recurring only after it was finally recorded.
 
    > **CRITICAL (L050): the 3×3 stills QA grid is a live-log report, NOT a gate.** After sending the grid to the user, NEVER stop to wait for a verdict — the user already waived approval (grid → 1 fix round → full cloud render, directly). ep08 lost ~11.5 h because the coordinator stopped after the grid and waited until the user complained. The only valid stops are hard technical blockers, reported immediately.

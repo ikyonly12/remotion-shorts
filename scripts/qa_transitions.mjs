@@ -26,6 +26,11 @@
  * `--self-test` runs the resolver + `layersAt` against the real `camera.ts`
  * on a synthetic 3-shot timeline (dissolve blends mid-cut, hard cut switches
  * in one frame, legacy `xfade` is preserved) — the no-render functional proof.
+ * Stage 5 (S10c/S10d): the self-test also proves the TRUE cross-dissolve
+ * (outgoing fades OUT, not stuck at alpha 1 — the G5 "hantu" root cause),
+ * the 15f (0.5s) dissolve cap (`[TRANSITION_GHOSTING]`), and the time
+ * lock (`validateTimeContinuity`: light may only move forward in story
+ * time unless the incoming shot declares `timeJump: true`).
  *
  * Usage:
  *   node scripts/qa_transitions.mjs <story.ts path> [--strict] [--grandfathered]
@@ -133,6 +138,8 @@ function parseShots(txt) {
           id: numField(body, "id"),
           scene: strField(body, "scene"),
           subject: strField(body, "subject"),
+          light: strField(body, "light"),
+          timeJump: /timeJump:\s*true/.test(body) ? true : undefined,
           transition: strField(body, "transition"),
           dissolveFrames: numField(body, "dissolveFrames"),
           xfade: numField(body, "xfade"),
@@ -187,7 +194,12 @@ function selfTest(cam) {
   const mid = cam.layersAt(resolved, 40);
   assert.equal(mid.length, 2, `expected 2 layers mid-dissolve, got ${JSON.stringify(mid)}`);
   assert.ok(mid[1].alpha > 0.2 && mid[1].alpha < 0.8, `incoming alpha mid-dissolve should be ~0.5, got ${mid[1].alpha}`);
-  assert.equal(mid[0].alpha, 1, "outgoing layer stays opaque during the dissolve");
+  // Stage 5 (S10c, G5 root fix): a TRUE cross-dissolve — the outgoing
+  // layer fades OUT as the incoming fades in (old code kept it at alpha 1,
+  // a fade-in over a static frame = the "ghost face"). Mid-dissolve the
+  // two alphas must sum to ~1.0, not ~1.5.
+  assert.ok(mid[0].alpha > 0.2 && mid[0].alpha < 0.8, `outgoing alpha mid-dissolve should be ~0.5, got ${mid[0].alpha}`);
+  assert.ok(Math.abs(mid[0].alpha + mid[1].alpha - 1) < 0.05, `cross-dissolve alphas must sum to 1.0, got ${mid[0].alpha + mid[1].alpha}`);
   // Pure frames on either side: exactly one layer.
   assert.equal(cam.layersAt(resolved, 33).length, 1, "f33 (before window) must be a single layer");
   assert.equal(cam.layersAt(resolved, 46).length, 1, "f46 (after window) must be a single layer");
@@ -217,6 +229,38 @@ function selfTest(cam) {
   assert.ok(bad.violations[0].includes("[TRANSITION_JUMP_CUT]"), "violation must carry the [TRANSITION_JUMP_CUT] tag");
   const good = cam.validateShotTransitions(shots);
   assert.equal(good.violations.length, 0, `declared dissolve + same-subject cut must pass, got ${good.violations}`);
+  // Stage 5 (S10c): a dissolve over the 15f (0.5s) cap is a hard ghosting violation.
+  const tooLong = cam.validateShotTransitions([
+    { id: 1, a: 0, b: 40, light: "golden", scene: "loc_a" },
+    { id: 2, a: 40, b: 80, light: "golden", scene: "loc_b", transition: "dissolve", dissolveFrames: 30 },
+  ]);
+  assert.ok(tooLong.violations.some((v) => v.includes("[TRANSITION_GHOSTING]")), `30f dissolve must violate [TRANSITION_GHOSTING], got: ${tooLong.violations.join(" | ")}`);
+  const legacyLong = cam.validateShotTransitions([
+    { id: 1, a: 0, b: 40, light: "golden", scene: "loc_a" },
+    { id: 2, a: 40, b: 80, light: "golden", scene: "loc_b", xfade: 24 },
+  ]);
+  assert.ok(legacyLong.violations.some((v) => v.includes("[TRANSITION_GHOSTING]")), `legacy xfade=24 must violate [TRANSITION_GHOSTING], got: ${legacyLong.violations.join(" | ")}`);
+  // Stage 5 (S10d): the time lock — light steps backwards without a marker.
+  const timeBad = cam.validateTimeContinuity([
+    { id: 1, a: 0, b: 40, light: "night", scene: "loc_a" },
+    { id: 2, a: 40, b: 80, light: "golden", scene: "loc_b" },
+  ]);
+  assert.ok(timeBad.violations.some((v) => v.includes("[TIME_JUMP_UNMARKED]")), `night -> golden without timeJump must violate [TIME_JUMP_UNMARKED], got: ${timeBad.violations.join(" | ")}`);
+  const timeMarked = cam.validateTimeContinuity([
+    { id: 1, a: 0, b: 40, light: "night", scene: "loc_a" },
+    { id: 2, a: 40, b: 80, light: "golden", scene: "loc_b", timeJump: true },
+  ]);
+  assert.equal(timeMarked.violations.length, 0, `night -> golden WITH timeJump must pass, got: ${timeMarked.violations.join(" | ")}`);
+  const timeForward = cam.validateTimeContinuity([
+    { id: 1, a: 0, b: 40, light: "golden", scene: "loc_a" },
+    { id: 2, a: 40, b: 80, light: "night", scene: "loc_b" },
+  ]);
+  assert.equal(timeForward.violations.length, 0, `golden -> night (forward) must pass, got: ${timeForward.violations.join(" | ")}`);
+  const timeCutaway = cam.validateTimeContinuity([
+    { id: 1, a: 0, b: 40, light: "night", scene: "cutaway_gosip" },
+    { id: 2, a: 40, b: 80, light: "golden", scene: "loc_b" },
+  ]);
+  assert.equal(timeCutaway.violations.length, 0, `cutaway scenes are exempt from the time lock, got: ${timeCutaway.violations.join(" | ")}`);
   console.log("[TRANSITIONS SELF-TEST PASS] dissolve blends mid-cut (2 layers, alpha ~0.5), cut switches in 1 frame, legacy xfade preserved, derivation + validator correct.");
 }
 
@@ -232,24 +276,32 @@ function auditEpisode(cam, storyPath, { strict, grandfathered }) {
   }
   const optIn = detectOptIn(storyPath, txt);
   const { violations, warnings } = cam.validateShotTransitions(shots);
+  // Stage 5 (S10d): the time lock runs on the same shot table — a light
+  // that steps backwards without a `timeJump` marker is a hard violation
+  // for opted-in episodes, a legacy warning otherwise (same rule as jump
+  // cuts above). Cutaway scenes and atemporal lights are exempt inside
+  // `validateTimeContinuity`.
+  const time = cam.validateTimeContinuity ? cam.validateTimeContinuity(shots) : { violations: [], warnings: [] };
+  const allViolations = [...violations, ...time.violations];
+  const allWarnings = [...warnings, ...time.warnings];
   const changes = shots.slice(1).filter((s, i) => cam.isLocationOrSubjectChange(shots[i], s)).length;
   const labelled = shots.filter((s) => s.scene !== undefined).length;
   console.log(
     `[TRANSITIONS QA] ${slug}: ${shots.length} shots, ${changes} location/subject change(s), ` +
       `${labelled}/${shots.length} shots carry a scene label, opted-in=${optIn ? "yes (" + optIn + ")" : "no (pre-Rule-B legacy)"}, ` +
-      `violations=${violations.length} warnings=${warnings.length}`,
+      `violations=${allViolations.length} warnings=${allWarnings.length}`,
   );
   if (labelled === 0) {
     console.warn(`[TRANSITIONS WARN] ${slug}: no shot declares \`scene:\` — location changes are invisible to this gate. New episodes MUST label every shot's scene (and subject where one dominates).`);
   }
-  for (const w of warnings) console.warn(`[TRANSITIONS WARN] ${slug}: ${w}`);
-  if (violations.length === 0) return { failures: 0, warnings: warnings.length };
+  for (const w of allWarnings) console.warn(`[TRANSITIONS WARN] ${slug}: ${w}`);
+  if (allViolations.length === 0) return { failures: 0, warnings: allWarnings.length };
   const hardFail = strict || (optIn !== null && !grandfathered);
-  for (const v of violations) {
+  for (const v of allViolations) {
     if (hardFail) console.error(`[TRANSITIONS FAIL] ${slug}: ${v}`);
     else console.warn(`[TRANSITION LEGACY] ${slug}: ${v} — built under the pre-Rule-B hard-cut rule: WARN only, not a failure. (Pass --strict to fail legacy episodes too.)`);
   }
-  return { failures: hardFail ? violations.length : 0, warnings: warnings.length + (hardFail ? 0 : violations.length) };
+  return { failures: hardFail ? allViolations.length : 0, warnings: allWarnings.length + (hardFail ? 0 : allViolations.length) };
 }
 
 // ---------- CLI ----------
