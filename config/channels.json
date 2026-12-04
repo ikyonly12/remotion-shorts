@@ -1,0 +1,686 @@
+{
+  "schema_version": "1.0.0",
+  "_doc": "Channel Style registry — ONE source of truth read by (a) src/core/channels.ts -> ShortComposition (subtitles, chrome, look), (b) scripts/plan_episode.mjs + qa_story_variety.mjs (allowed formats/looks/worlds/voices/pacing), (c) uploader/ (platform accounts, caption + posting-slot templates). A channel is a brand: its own palette (looks), caption design, pacing, voice pool, story formats, world domains and publishing targets. cerita.kampung is the shipped channel; the other four are NEW and their names/handles are PLACEHOLDERS — edit `display_name` / `handle` / niche freely, nothing else depends on the spelling.",
+  "channels": [
+    {
+      "id": "cerita.kampung",
+      "display_name": "Cerita Kampung",
+      "handle": "@cerita.kampung",
+      "status": "live",
+      "niche": "Sains & psikologi sehari-hari lewat komedi warga kampung (warung, ronda, RT).",
+      "language": "id",
+      "looks": {
+        "default": "golden_warm",
+        "allowed": [
+          "golden_warm",
+          "fresh_green_daylight",
+          "monsoon_cool_rain",
+          "teal_orange_cinema",
+          "sodium_vapor_night"
+        ]
+      },
+      "formats": [
+        "cold_open_rewind",
+        "countdown_vignettes",
+        "mockumentary_confessionals",
+        "one_take_chase",
+        "pov_object_voice",
+        "slice_of_life_no_moral",
+        "what_if_branches",
+        "live_experiment",
+        "micro_series_cliffhanger",
+        "paradox_explainer"
+      ],
+      "world_domains": [
+        "street_kampung",
+        "market",
+        "workshop",
+        "school",
+        "rice_field",
+        "riverbank",
+        "interior",
+        "roadside_commerce"
+      ],
+      "pacing": {
+        "runtime_s": [
+          50,
+          70
+        ],
+        "mean_shot_s": [
+          2.8,
+          3.8
+        ],
+        "words_per_s": [
+          2.9,
+          3.3
+        ]
+      },
+      "voice": {
+        "narrator_pool": [
+          "id_male_doc",
+          "id_male",
+          "id_male_warm",
+          "id_male_casual"
+        ],
+        "speed": [
+          1.12,
+          1.2
+        ]
+      },
+      "subtitle": {
+        "preset": "editorial",
+        "font_family": "'Inter','Plus Jakarta Sans','Segoe UI',system-ui,sans-serif",
+        "font_size": 46,
+        "font_weight": 800,
+        "uppercase": false,
+        "letter_spacing_em": 0.01,
+        "text_color": "#FFFFFF",
+        "highlight_color": "#FACC15",
+        "stroke_px": 6,
+        "stroke_color": "#0d1016",
+        "box": null,
+        "max_words": 3,
+        "max_chars": 22,
+        "anim": "pop",
+        "bottom_px": 420
+      },
+      "chrome": {
+        "frame": "none",
+        "progress": null,
+        "badge": null,
+        "intro_s": 0,
+        "outro_s": 0,
+        "outro_text": ""
+      },
+      "audio": {
+        "music_mood": "warm_acoustic",
+        "sfx_tags": [
+          "village",
+          "warung",
+          "animal",
+          "vehicle"
+        ],
+        "duck_db": -14
+      },
+      "publish": {
+        "timezone": "Asia/Jakarta",
+        "slots": [
+          "12:15",
+          "18:30"
+        ],
+        "title_template": "{title} #shorts",
+        "caption_template": "{hook}\n\n{hashtags}",
+        "hashtags": [
+          "#ceritakampung",
+          "#fakta",
+          "#psikologi",
+          "#animasi",
+          "#shorts"
+        ],
+        "platforms": [
+          {
+            "platform": "youtube_shorts",
+            "account_ref": "CERITA_KAMPUNG_YT"
+          },
+          {
+            "platform": "tiktok",
+            "account_ref": "CERITA_KAMPUNG_TT"
+          },
+          {
+            "platform": "instagram_reels",
+            "account_ref": "CERITA_KAMPUNG_IG"
+          },
+          {
+            "platform": "facebook_reels",
+            "account_ref": "CERITA_KAMPUNG_FB"
+          }
+        ],
+        "privacy": "private",
+        "made_for_kids": false,
+        "ai_disclosure": true
+      }
+    },
+    {
+      "id": "kota.neon",
+      "display_name": "Kota Neon",
+      "handle": "@kota.neon",
+      "status": "new",
+      "niche": "Fakta teknologi & perilaku anak kota malam: ojol, kos, commuter, notifikasi. Cepat, gelap, berkilau.",
+      "language": "id",
+      "looks": {
+        "default": "neon_nocturne",
+        "allowed": [
+          "neon_nocturne",
+          "sodium_vapor_night",
+          "teal_orange_cinema"
+        ]
+      },
+      "formats": [
+        "cold_open_rewind",
+        "countdown_vignettes",
+        "one_take_chase",
+        "chat_letter_voiceover",
+        "split_screen_ab",
+        "what_if_branches"
+      ],
+      "world_domains": [
+        "roadside_commerce",
+        "street_kampung",
+        "interior",
+        "multi_stop_route",
+        "abstract_stage"
+      ],
+      "pacing": {
+        "runtime_s": [
+          34,
+          52
+        ],
+        "mean_shot_s": [
+          1.9,
+          2.7
+        ],
+        "words_per_s": [
+          3.3,
+          3.9
+        ]
+      },
+      "voice": {
+        "narrator_pool": [
+          "id_male_smooth",
+          "id_male_energetic",
+          "id_male_young"
+        ],
+        "speed": [
+          1.16,
+          1.26
+        ]
+      },
+      "subtitle": {
+        "preset": "custom",
+        "font_family": "'Montserrat','Inter','Arial Black',system-ui,sans-serif",
+        "font_size": 64,
+        "font_weight": 900,
+        "uppercase": true,
+        "letter_spacing_em": 0.02,
+        "text_color": "#F8F0FF",
+        "highlight_color": "#00E5FF",
+        "stroke_px": 10,
+        "stroke_color": "#150A3A",
+        "box": null,
+        "max_words": 2,
+        "max_chars": 16,
+        "anim": "bounce",
+        "bottom_px": 470
+      },
+      "chrome": {
+        "frame": "scanlines",
+        "progress": {
+          "position": "top",
+          "color": "#FF2E93",
+          "height_px": 8
+        },
+        "badge": {
+          "text": "KOTA NEON",
+          "bg": "#FF2E93",
+          "fg": "#150A3A",
+          "position": "top_left"
+        },
+        "intro_s": 0.9,
+        "outro_s": 1.8,
+        "outro_text": "Follow @kota.neon"
+      },
+      "audio": {
+        "music_mood": "synthwave_low",
+        "sfx_tags": [
+          "vehicle",
+          "alarm",
+          "ambience"
+        ],
+        "duck_db": -16
+      },
+      "publish": {
+        "timezone": "Asia/Jakarta",
+        "slots": [
+          "19:30",
+          "22:00"
+        ],
+        "title_template": "{title} | Kota Neon #shorts",
+        "caption_template": "{hook}\n\n{hashtags}",
+        "hashtags": [
+          "#kotaneon",
+          "#fakta",
+          "#teknologi",
+          "#anakkota",
+          "#shorts"
+        ],
+        "platforms": [
+          {
+            "platform": "youtube_shorts",
+            "account_ref": "KOTA_NEON_YT"
+          },
+          {
+            "platform": "tiktok",
+            "account_ref": "KOTA_NEON_TT"
+          },
+          {
+            "platform": "instagram_reels",
+            "account_ref": "KOTA_NEON_IG"
+          }
+        ],
+        "privacy": "private",
+        "made_for_kids": false,
+        "ai_disclosure": true
+      }
+    },
+    {
+      "id": "misteri.pelan",
+      "display_name": "Misteri Pelan",
+      "handle": "@misteri.pelan",
+      "status": "new",
+      "niche": "Legenda, kejadian aneh, dan 'kok bisa' yang dijelaskan masuk akal. Pelan, dingin, sinematik.",
+      "language": "id",
+      "looks": {
+        "default": "noir_green_ink",
+        "allowed": [
+          "noir_green_ink",
+          "monsoon_cool_rain",
+          "sodium_vapor_night"
+        ]
+      },
+      "formats": [
+        "cold_open_rewind",
+        "mockumentary_confessionals",
+        "chat_letter_voiceover",
+        "myth_trial",
+        "micro_series_cliffhanger",
+        "slice_of_life_no_moral"
+      ],
+      "world_domains": [
+        "rice_field",
+        "riverbank",
+        "interior",
+        "street_kampung",
+        "workshop"
+      ],
+      "pacing": {
+        "runtime_s": [
+          48,
+          74
+        ],
+        "mean_shot_s": [
+          3.6,
+          5.2
+        ],
+        "words_per_s": [
+          2.3,
+          2.9
+        ]
+      },
+      "voice": {
+        "narrator_pool": [
+          "id_male_alt",
+          "id_male_warm",
+          "id_sesepuh_jawa"
+        ],
+        "speed": [
+          0.98,
+          1.08
+        ]
+      },
+      "subtitle": {
+        "preset": "custom",
+        "font_family": "'Courier Prime','JetBrains Mono','Courier New',monospace",
+        "font_size": 40,
+        "font_weight": 700,
+        "uppercase": false,
+        "letter_spacing_em": 0.04,
+        "text_color": "#E9F1EC",
+        "highlight_color": "#9FD8C0",
+        "stroke_px": 0,
+        "stroke_color": "#000000",
+        "box": {
+          "bg": "rgba(5,10,8,0.62)",
+          "radius_px": 6,
+          "pad_x": 22,
+          "pad_y": 10
+        },
+        "max_words": 4,
+        "max_chars": 28,
+        "anim": "typewriter",
+        "bottom_px": 380
+      },
+      "chrome": {
+        "frame": "letterbox",
+        "progress": null,
+        "badge": {
+          "text": "MISTERI PELAN",
+          "bg": "rgba(5,10,8,0.7)",
+          "fg": "#9FD8C0",
+          "position": "top_center"
+        },
+        "intro_s": 1.2,
+        "outro_s": 2.2,
+        "outro_text": "Besok malam, satu lagi · @misteri.pelan"
+      },
+      "audio": {
+        "music_mood": "drone_sparse",
+        "sfx_tags": [
+          "ambience",
+          "animal",
+          "village"
+        ],
+        "duck_db": -12
+      },
+      "publish": {
+        "timezone": "Asia/Jakarta",
+        "slots": [
+          "20:30",
+          "21:45"
+        ],
+        "title_template": "{title} — Misteri Pelan",
+        "caption_template": "{hook}\n\nPart ini berdasarkan fakta yang bisa dicek.\n\n{hashtags}",
+        "hashtags": [
+          "#misteripelan",
+          "#legenda",
+          "#misteri",
+          "#faktaunik",
+          "#shorts"
+        ],
+        "platforms": [
+          {
+            "platform": "youtube_shorts",
+            "account_ref": "MISTERI_PELAN_YT"
+          },
+          {
+            "platform": "tiktok",
+            "account_ref": "MISTERI_PELAN_TT"
+          },
+          {
+            "platform": "facebook_reels",
+            "account_ref": "MISTERI_PELAN_FB"
+          }
+        ],
+        "privacy": "private",
+        "made_for_kids": false,
+        "ai_disclosure": true
+      }
+    },
+    {
+      "id": "dunia.mini",
+      "display_name": "Dunia Mini",
+      "handle": "@dunia.mini",
+      "status": "new",
+      "niche": "Sains untuk anak 5–10 tahun dan orang tuanya: eksperimen, 'bagaimana kalau', benda bisa bicara. Terang, lembut, jelas.",
+      "language": "id",
+      "looks": {
+        "default": "pastel_high_key",
+        "allowed": [
+          "pastel_high_key",
+          "fresh_green_daylight"
+        ]
+      },
+      "formats": [
+        "live_experiment",
+        "what_if_branches",
+        "countdown_vignettes",
+        "pov_object_voice",
+        "slice_of_life_no_moral"
+      ],
+      "world_domains": [
+        "school",
+        "interior",
+        "rice_field",
+        "abstract_stage",
+        "market"
+      ],
+      "pacing": {
+        "runtime_s": [
+          38,
+          58
+        ],
+        "mean_shot_s": [
+          2.4,
+          3.4
+        ],
+        "words_per_s": [
+          2.5,
+          3.1
+        ]
+      },
+      "voice": {
+        "narrator_pool": [
+          "id_female",
+          "id_female_alt",
+          "id_male_smooth"
+        ],
+        "speed": [
+          1.04,
+          1.14
+        ]
+      },
+      "subtitle": {
+        "preset": "custom",
+        "font_family": "'Baloo 2','Fredoka','Nunito','Arial Rounded MT Bold',system-ui,sans-serif",
+        "font_size": 62,
+        "font_weight": 800,
+        "uppercase": false,
+        "letter_spacing_em": 0,
+        "text_color": "#3b2a5a",
+        "highlight_color": "#ff5d8f",
+        "stroke_px": 0,
+        "stroke_color": "#ffffff",
+        "box": {
+          "bg": "rgba(255,255,255,0.94)",
+          "radius_px": 34,
+          "pad_x": 30,
+          "pad_y": 14
+        },
+        "max_words": 3,
+        "max_chars": 20,
+        "anim": "bounce",
+        "bottom_px": 440
+      },
+      "chrome": {
+        "frame": "rounded_border",
+        "progress": {
+          "position": "bottom",
+          "color": "#ffd166",
+          "height_px": 14
+        },
+        "badge": {
+          "text": "DUNIA MINI",
+          "bg": "#ffd166",
+          "fg": "#3b2a5a",
+          "position": "top_left"
+        },
+        "intro_s": 0.8,
+        "outro_s": 2,
+        "outro_text": "Besok ada percobaan baru! @dunia.mini"
+      },
+      "audio": {
+        "music_mood": "playful_ukulele",
+        "sfx_tags": [
+          "animal",
+          "kitchen",
+          "alarm"
+        ],
+        "duck_db": -15
+      },
+      "publish": {
+        "timezone": "Asia/Jakarta",
+        "slots": [
+          "07:00",
+          "16:00"
+        ],
+        "title_template": "{title} | Dunia Mini",
+        "caption_template": "{hook}\n\nCoba bareng orang tua ya!\n\n{hashtags}",
+        "hashtags": [
+          "#duniamini",
+          "#sainsanak",
+          "#edukasianak",
+          "#belajarseru",
+          "#shorts"
+        ],
+        "platforms": [
+          {
+            "platform": "youtube_shorts",
+            "account_ref": "DUNIA_MINI_YT"
+          },
+          {
+            "platform": "tiktok",
+            "account_ref": "DUNIA_MINI_TT"
+          },
+          {
+            "platform": "instagram_reels",
+            "account_ref": "DUNIA_MINI_IG"
+          },
+          {
+            "platform": "facebook_reels",
+            "account_ref": "DUNIA_MINI_FB"
+          }
+        ],
+        "privacy": "private",
+        "made_for_kids": true,
+        "ai_disclosure": true
+      }
+    },
+    {
+      "id": "duit.santai",
+      "display_name": "Duit Santai",
+      "handle": "@duit.santai",
+      "status": "new",
+      "niche": "Literasi uang & ekonomi harian tanpa ceramah: harga, cicilan, inflasi, kebiasaan belanja. Bersih, rapi, berdata.",
+      "language": "id",
+      "looks": {
+        "default": "paper_flat_ledger",
+        "allowed": [
+          "paper_flat_ledger",
+          "teal_orange_cinema",
+          "fresh_green_daylight"
+        ]
+      },
+      "formats": [
+        "shrinking_journey",
+        "split_screen_ab",
+        "myth_trial",
+        "live_experiment",
+        "what_if_branches",
+        "countdown_vignettes"
+      ],
+      "world_domains": [
+        "abstract_stage",
+        "market",
+        "interior",
+        "workshop",
+        "multi_stop_route"
+      ],
+      "pacing": {
+        "runtime_s": [
+          40,
+          62
+        ],
+        "mean_shot_s": [
+          2.7,
+          3.7
+        ],
+        "words_per_s": [
+          2.8,
+          3.3
+        ]
+      },
+      "voice": {
+        "narrator_pool": [
+          "id_male_casual",
+          "id_male_warm",
+          "id_female_alt"
+        ],
+        "speed": [
+          1.08,
+          1.16
+        ]
+      },
+      "subtitle": {
+        "preset": "custom",
+        "font_family": "'Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif",
+        "font_size": 48,
+        "font_weight": 800,
+        "uppercase": false,
+        "letter_spacing_em": 0,
+        "text_color": "#FFFFFF",
+        "highlight_color": "#FCA311",
+        "stroke_px": 0,
+        "stroke_color": "#000000",
+        "box": {
+          "bg": "rgba(20,33,61,0.92)",
+          "radius_px": 12,
+          "pad_x": 24,
+          "pad_y": 12
+        },
+        "max_words": 4,
+        "max_chars": 26,
+        "anim": "slide_up",
+        "bottom_px": 400
+      },
+      "chrome": {
+        "frame": "none",
+        "progress": {
+          "position": "bottom",
+          "color": "#FCA311",
+          "height_px": 10
+        },
+        "badge": {
+          "text": "RP",
+          "bg": "#FCA311",
+          "fg": "#14213d",
+          "position": "top_right"
+        },
+        "intro_s": 0.7,
+        "outro_s": 1.8,
+        "outro_text": "Simpan videonya · @duit.santai"
+      },
+      "audio": {
+        "music_mood": "lofi_clean",
+        "sfx_tags": [
+          "kitchen",
+          "alarm",
+          "ambience"
+        ],
+        "duck_db": -15
+      },
+      "publish": {
+        "timezone": "Asia/Jakarta",
+        "slots": [
+          "06:45",
+          "12:30",
+          "20:00"
+        ],
+        "title_template": "{title} | Duit Santai",
+        "caption_template": "{hook}\n\nBukan nasihat keuangan — hanya contoh umum.\n\n{hashtags}",
+        "hashtags": [
+          "#duitsantai",
+          "#literasikeuangan",
+          "#uang",
+          "#ekonomi",
+          "#shorts"
+        ],
+        "platforms": [
+          {
+            "platform": "youtube_shorts",
+            "account_ref": "DUIT_SANTAI_YT"
+          },
+          {
+            "platform": "tiktok",
+            "account_ref": "DUIT_SANTAI_TT"
+          },
+          {
+            "platform": "instagram_reels",
+            "account_ref": "DUIT_SANTAI_IG"
+          }
+        ],
+        "privacy": "private",
+        "made_for_kids": false,
+        "ai_disclosure": true
+      }
+    }
+  ]
+}

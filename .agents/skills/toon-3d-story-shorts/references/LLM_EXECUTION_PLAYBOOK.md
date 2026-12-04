@@ -155,6 +155,10 @@ bodyFront(p, OUTFIT_HERO, {
   breath: t, light: lA, editorial: true,
 });
 
+//    Seated motorbike acting (L120 — NEVER teleport rider to mode: "stand" mid-ride!):
+//    Use legKickLeft (0..1.2), lookDown: true, wave, armPose: "point" | "hands_up_shock" while mode === "ride_moto"!
+bodyFront(p, OUTFIT_RIDER, { mode: "ride_moto", legKickLeft: 0.95, lookDown: true, expr: "nervous", mouthOverride: lip.mouth, breath: t, light: lA, editorial: true });
+
 // 2. Running/riding away from camera (`-Z`) or facing building away -> use `bodyBack()` (supports `prop`, `mode: "run"`, `hijab`, `caping`!):
 bodyBack(p, { ...OUTFIT_RIDER, hat: "helmet" }, { mode: "ride_moto", armPose: "ride", breath: t, light: lA, editorial: true });
 
@@ -279,6 +283,10 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 | 38 | Archetype that changes only palette/kinds (pesisir without a sea, brick house on a stilt deck, house overlapping the hero lot) | `[ARCHETYPE_HOUSE_MISMATCH]` / `[ARCHETYPE_COASTAL_NO_SEA]` / `[ARCHETYPE_LOT_OVERLAP]` (`scripts/qa_archetype.mjs`, L097–L099, L106) → an archetype MUST change structure (sea + pier + boats, terraces, clamped alley); a `coastal_bay` horizon with no sea anywhere FAILS! |
 | 39 | Macro model (giant phone / glass) standing freestanding in the road, or a macro rig built in `world.ts` but declared nowhere; the same hero prop with a different shape/colour/size in another shot | `[MACRO_MONUMENT]` / `[MACRO_UNDECLARED]` / `[PROP_CONFLICT]` (`scripts/qa_scale.mjs`, L101–L102) → declare `macro: true` + a `support` relation, and define the prop ONCE via `defineHeroProp(id, …)`! |
 | 40 | Light mood jumping backwards in story time (night → golden) with no time marker in the script | `[TIME_JUMP_UNMARKED]` (`scripts/qa_transitions.mjs`, L105) → one timeline, one light mood; declare `timeJump: true` on the shot AND say the clock moved in the narration! Cutaway/diagram scenes are exempt. |
+| 41 | Diving into `world.ts`/`story.ts` with no shot-by-shot speaker/action/DoF blueprint | `[BLUEPRINT_MISSING]` / `[BLUEPRINT_INCOMPLETE]` / `[BLUEPRINT_SPEAKER_OMISSION]` (`scripts/qa_blueprint.mjs`, L118) → author `BLUEPRINT.md` Shot Synchronization Matrix before building scenes! |
+| 42 | Off-screen narrator or dialogue from actor A causing actor B's mouth to flap | `[LIPSYNC_SPEAKER_STRIPPED]` / `[LIPSYNC_CROSS_TALK]` (`scripts/qa_lipsync.mjs`, L119) → preserve `speaker` in `WordTiming`/`WORDS`; untagged or foreign lines stay strictly silent (`mouth: "dash"`). |
+| 43 | Teleporting rider from `ride_moto` to distant `stand`, or riding with eyes squeezed shut | `[ACTOR_DISMOUNT_TELEPORT]` (`sceneBlueprint.ts`, L120) → use `legKickLeft`, `lookDown`, `wave`, `hands_up_shock` seated on scooter, keep eye-open `expr` while driving, and dismount `<= 0.90m` from stopped bike. |
+| 44 | Scene cut (`street` ↔ `cutaway`) stays blurred for 2–3 s waiting for next `DofStop` | `[DOF_SCENE_CUT_BLUR]` (`scripts/qa_camera.mjs:G10`, L121) → add a `DofStop` within `[shot.a - 5 .. shot.a + 18]` aiming at the new scene's hero target! |
 
 ---
 
@@ -304,8 +312,11 @@ python -u scripts/check_and_render.py --slug <slug> --comp <CompId> --stage pref
 11. `qa_archetype.mjs` (**archetype-structure gate HARD-FAILS preflight**, L097–L099, L106 — a heavy house on a stilt deck, a `coastal_bay` horizon with no sea, or a house overlapping a hero lot fails; proven by `src/series/scratch-stage5/` which passes all gates)
 12. `qa_scale.mjs` (**scale gate HARD-FAILS preflight**, L101–L102 — a macro model freestanding in the carriageway, an undeclared macro rig, or two conflicting `defineHeroProp` definitions for one id fails)
 13. `qa_transitions.mjs` (**transitions + time-lock gate HARD-FAILS preflight for Rule-B episodes**, L040, L103–L105 — a declared dissolve `> 15f` (0.5 s) or a legacy `xfade > 15f` fails `[TRANSITION_GHOSTING]`; a backward light step without `timeJump: true` fails `[TIME_JUMP_UNMARKED]`; same-location dissolve `> 8f` warns `[TRANSITION_SAME_SCENE_GHOST]`; legacy episodes warn only)
-14. All v3.1 + v3.2 Anti-Laziness Hard Blockers (`check_v3_anti_laziness_gates`)
-15. `npx tsc --noEmit` & `npx eslint`
+14. `qa_blueprint.mjs` (**L118 pre-production blueprint gate HARD-FAILS preflight** when `BLUEPRINT.md` is missing or omits shot frame ranges / active speakers / non-speaker closed-mouth rules / Camera+DoF targets)
+15. `qa_lipsync.mjs` (**L036 + L119 HARD-FAILS preflight** on `words.json` audio drift, stripped `WORDS` `speaker` tags `[LIPSYNC_SPEAKER_STRIPPED]`, or cross-talk `[LIPSYNC_CROSS_TALK]`)
+16. All v3.1 + v3.2 Anti-Laziness Hard Blockers (`check_v3_anti_laziness_gates`)
+17. `npx tsc --noEmit` & `npx eslint`
+> Check `gh run list --limit 5` BEFORE dispatching heavy cloud renders (`render-stills.yml` / `render-sharded.yml`) so parallel LLMs never collide on GitHub Actions runners.
 
 > **Cloud stills sampling (L029):** sample >= 2 stills per shot (u≈0.15 and u≈0.85) for every time-varying camera (follow-track, crash-zoom, push-in, drift, handheld). A single mid-shot frame cannot catch defects that only exist at the ends of a shot. After ANY world/camera fix, re-verify EVERY shot whose camera can see the changed object (L030) — never just the shot the fix was for.
 >

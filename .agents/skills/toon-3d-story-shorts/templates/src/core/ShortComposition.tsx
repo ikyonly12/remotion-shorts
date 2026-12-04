@@ -26,6 +26,9 @@ import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
 import { PbrProfileId, PbrQualityProfile, resolvePbrProfile } from "./qualityProfile";
 import { ShotSpec, V3, computeAutoDofCInf, evalDof, layersAt, resolveShotTransitions, DofStop } from "./camera";
 import { CalloutItem, CalloutOverlay, Subtitles, WatermarkPlacement, WordTiming } from "./Subtitles";
+import { ChannelChrome } from "./ChannelChrome";
+import { getChannel } from "./channels";
+import { LookSpec, applyLook, resolveLook } from "./looks";
 
 export type RenderMode = "toon_ink" | "cinematic_pbr";
 export type ToneMode = "neutral" | "aces" | "agx";
@@ -102,7 +105,8 @@ const InnerScene: React.FC<{
   exposure: number;
   pbrProfile?: PbrProfileId;
   resolveShotProfile?: (shotId: number) => PbrQualityProfile | undefined;
-}> = ({ shotId, shots, dofStops, createWorld, renderMode, toneMapping, exposure, pbrProfile, resolveShotProfile }) => {
+  lookSpec?: LookSpec;
+}> = ({ shotId, shots, dofStops, createWorld, renderMode, toneMapping, exposure, pbrProfile, resolveShotProfile, lookSpec }) => {
   const f = useCurrentFrame();
   const { camera, scene, gl } = useThree();
   const world = useMemo(() => createWorld(), [createWorld]);
@@ -191,13 +195,15 @@ const InnerScene: React.FC<{
 
   const shot = shots.find((s) => s.id === shotId) ?? shots[0];
   if (renderMode === "cinematic_pbr") {
-    const prof = resolveShotProfile?.(shotId) ?? resolvePbrProfile(shot.light, pbrProfile);
+    const baseProf = resolveShotProfile?.(shotId) ?? resolvePbrProfile(shot.light, pbrProfile);
+    // Look Bible (config/looks.json): re-colours the resolved profile. undefined / golden_warm = identity.
+    const prof = lookSpec ? applyLook(baseProf, lookSpec) : baseProf;
     // Use explicit DofStop cInf if strong enough, else auto-derive thin-lens portrait bokeh from profile
     const autoCInf = computeAutoDofCInf(focusDist, cam.fov, prof.post.defaultDofCInf);
     fx.lens.cInf = d.cInf > 0.01 ? Math.max(d.cInf, autoCInf * 0.65) : autoCInf;
     const pg = prof.grade;
     const tag = fx.grade as unknown as { _pbrKey?: string };
-    const gradeKey = `${prof.id}:${pg.params.tintS.join(",")}:${pg.params.sat.join(",")}:${pg.params.vig.join(",")}`;
+    const gradeKey = `${prof.id}:${pg.params.tintS.join(",")}:${pg.params.tintM.join(",")}:${pg.params.tintH.join(",")}:${pg.params.sat.join(",")}:${pg.params.vig.join(",")}:${pg.params.ky.join(",")}`;
     if (tag._pbrKey !== gradeKey) {
       fx.grade.set(pg.params);
       tag._pbrKey = gradeKey;
@@ -227,7 +233,8 @@ const ShotCanvas: React.FC<{
   exposure: number;
   pbrProfile?: PbrProfileId;
   resolveShotProfile?: (shotId: number) => PbrQualityProfile | undefined;
-}> = ({ shotId, alpha, shots, dofStops, createWorld, renderMode, toneMapping, exposure, pbrProfile, resolveShotProfile }) => (
+  lookSpec?: LookSpec;
+}> = ({ shotId, alpha, shots, dofStops, createWorld, renderMode, toneMapping, exposure, pbrProfile, resolveShotProfile, lookSpec }) => (
   <AbsoluteFill style={{ opacity: alpha }}>
     <ThreeCanvas
       width={1080}
@@ -251,6 +258,7 @@ const ShotCanvas: React.FC<{
         exposure={exposure}
         pbrProfile={pbrProfile}
         resolveShotProfile={resolveShotProfile}
+        lookSpec={lookSpec}
       />
     </ThreeCanvas>
   </AbsoluteFill>
@@ -285,6 +293,14 @@ export const ShortComposition: React.FC<{
    * episodes render identically.
    */
   transitionRule?: "rule-b";
+  /**
+   * Channel Style id from config/channels.json (e.g. "kota.neon"). Supplies the caption design, chrome
+   * (frame / progress / badge / intro / outro), default Look and watermark handle. Explicit props below
+   * still win. Omitted = legacy behaviour, shipped episodes render identically.
+   */
+  channel?: string;
+  /** Look Bible id (config/looks.json). Overrides the channel's default look. "golden_warm" = identity. */
+  look?: string;
 }> = ({
   shots,
   dofStops,
@@ -300,14 +316,21 @@ export const ShortComposition: React.FC<{
   flashAt = -1,
   audioSrc,
   bgColor = "#cfe3f2",
-  subtitleBottomPx = 420,
+  subtitleBottomPx,
   subtitleStyle = renderMode === "cinematic_pbr" ? "editorial" : "bold",
   watermark,
   watermarkPlacement,
   watermarkBottomPx,
   transitionRule,
+  channel,
+  look,
 }) => {
     const f = useCurrentFrame();
+    const channelStyle = useMemo(() => (channel ? getChannel(channel) : undefined), [channel]);
+    const lookSpec = useMemo(
+      () => (look || channelStyle ? resolveLook(look ?? channelStyle?.looks.default) : undefined),
+      [look, channelStyle],
+    );
     const [assetsReady, setAssetsReady] = useState(!waitForAssets);
     const [delayHandle] = useState(() => (waitForAssets ? delayRender("ShortComposition assets") : null));
 
@@ -355,18 +378,21 @@ export const ShortComposition: React.FC<{
             exposure={exposure}
             pbrProfile={pbrProfile}
             resolveShotProfile={resolveShotProfile}
+            lookSpec={lookSpec}
           />
         ))}
         {flash > 0 ? <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} /> : null}
         {callouts && callouts.length > 0 ? <CalloutOverlay items={callouts} /> : null}
+        {channelStyle ? <ChannelChrome channel={channelStyle} /> : null}
         {words && words.length > 0 ? (
           <Subtitles
             words={words}
-            bottomPx={subtitleBottomPx}
-            watermark={watermark}
+            bottomPx={subtitleBottomPx ?? channelStyle?.subtitle.bottom_px ?? 420}
+            watermark={watermark ?? channelStyle?.handle}
             subtitleStyle={subtitleStyle}
             watermarkPlacement={watermarkPlacement}
             watermarkBottomPx={watermarkBottomPx}
+            captionStyle={channelStyle?.subtitle}
           />
         ) : null}
         {audioSrc ? <Audio src={audioSrc} /> : null}

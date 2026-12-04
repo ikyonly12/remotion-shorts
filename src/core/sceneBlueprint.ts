@@ -90,7 +90,7 @@ export interface MoodRecipe {
 
 export interface BeatActorMotion {
   id: string;
-  mode: "walk" | "run" | "stand" | "sit" | "ride_bike" | "ride_moto";
+  mode: "walk" | "run" | "stand" | "sit" | "crouch" | "ride_bike" | "ride_moto";
   from: V3;
   to: V3;
   durationSec: number;
@@ -134,6 +134,8 @@ export interface StoryBeat {
   xfade?: number;
   /** Rule B declared shot transition (L040): "dissolve" exempts a declared cross-location xfade from [TRANSITION_GHOSTING]. */
   transition?: "dissolve" | "cut";
+  /** Explicit chronological time jump flag (L105: allows backward lighting shifts like night -> golden when spoken). */
+  timeJump?: boolean;
   /** Non-speaking visible actors checked against awkward half-face viewport edge cropping (`[EDGE_CROP_ACTOR]`). */
   passiveActors?: Array<{ id: string; pos: V3; headHeight?: number }>;
   /** Narrative character states in this beat (e.g. `{ mbah: "sleeping" }`) checked against premature background resets! */
@@ -782,6 +784,24 @@ export function validateStoryBreakdown(breakdown: StoryBreakdown): BreakdownAudi
             `[PROP_CONTINUITY] Prop '${pt.propId}' is already 'parked' in Beat ${firstParkedId} BEFORE 'arriving' in Beat ${bid} (teleportation bug!)`,
           );
         }
+      }
+    }
+  }
+
+  // Vehicle dismount continuity guard (L120): never teleport an actor off a moving ride_moto/ride_bike into distant `stand`/`crouch`/`walk`
+  for (let i = 1; i < breakdown.beats.length; i++) {
+    const prev = breakdown.beats[i - 1];
+    const beat = breakdown.beats[i];
+    if (prev.locationId !== beat.locationId || beat.timeJump) continue;
+    for (const m of beat.actorMotions ?? []) {
+      if (m.mode !== "stand" && m.mode !== "crouch" && m.mode !== "walk") continue;
+      const pm = (prev.actorMotions ?? []).find((x) => x.id === m.id && (x.mode === "ride_moto" || x.mode === "ride_bike"));
+      if (!pm) continue;
+      const jumpDist = Math.hypot(m.from[0] - pm.to[0], m.from[2] - pm.to[2]);
+      if (jumpDist > 0.9) {
+        violations.push(
+          `[ACTOR_DISMOUNT_TELEPORT] Beat ${beat.id}: actor '${m.id}' switches from '${pm.mode}' ending at (${pm.to[0].toFixed(2)}, ${pm.to[2].toFixed(2)}) in Beat ${prev.id} to '${m.mode}' at (${m.from[0].toFixed(2)}, ${m.from[2].toFixed(2)}) — ${jumpDist.toFixed(2)}m (>0.90m) instant teleport! Keep actor next to stopped vehicle (<=0.90m) or execute action seated with legKickLeft/armPose (L120).`,
+        );
       }
     }
   }

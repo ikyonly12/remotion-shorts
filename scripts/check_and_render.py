@@ -337,10 +337,25 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
         run(["node", "scripts/qa_archetype.mjs", breakdown_ts, world_ts])
         run(["node", "scripts/qa_scale.mjs", breakdown_ts, world_ts])
     run(["node", "scripts/qa_transitions.mjs", os.path.join(ep_dir, "story.ts")])
+    blueprint_md = os.path.join(ep_dir, "BLUEPRINT.md")
+    if os.path.exists(blueprint_md):
+        run(["node", "scripts/qa_blueprint.mjs", ep_dir])
+    elif not legacy:
+        raise RuntimeError(f"[BLUEPRINT_MISSING] Missing {blueprint_md} — L118 requires a complete BLUEPRINT.md Shot Synchronization Matrix before building/rendering a non-legacy episode!")
+    else:
+        print(f"[BLUEPRINT SKIP] {blueprint_md} absent (--legacy exempt)", flush=True)
+    # Story-variety gate (config/story_formats.json + config/channels.json): the episode must declare a FORMAT.json
+    # and differ in SHAPE (format / hook / ending / look / world / narrator / cast) from the channel's recent episodes.
+    # Episodes classified as legacy in config/story_formats.json are exempt inside the gate itself.
+    if not legacy:
+        run(["node", "scripts/qa_story_variety.mjs", slug])
+    else:
+        print("[STORY VARIETY SKIP] --legacy exempt", flush=True)
+    run(["node", "scripts/qa_lipsync.mjs", ep_dir] + (["--grandfathered"] if legacy else []))
     check_v3_anti_laziness_gates(slug, ep_dir, lines_json, legacy=legacy)
     run(["npx", "tsc", "--noEmit"])
     run(["npx", "eslint", "src/core", ep_dir, "src/Root.tsx"])
-    print("[PREFLIGHT PASS] TypeScript, ESLint, Prop Contract, StoryBreakdown, World Audit, Set Logic, World Collapse Guard, Archetype Structure, Scale, Transitions, Anti-Laziness v3.3, Subtitle CSS, Camera Diversity, TTS, & -14 LUFS verified!", flush=True)
+    print("[PREFLIGHT PASS] TypeScript, ESLint, Blueprint, Lipsync, Prop Contract, StoryBreakdown, World Audit, Set Logic, World Collapse Guard, Archetype Structure, Scale, Transitions, Anti-Laziness v3.3, Subtitle CSS, Camera Diversity, Story Variety, TTS, & -14 LUFS verified!", flush=True)
     return dur, int(round(dur * 30))
 
 
@@ -390,10 +405,20 @@ def trigger_and_wait_workflow(workflow: str, fields: dict[str, str], poll_sec: i
     run_id = str(info["databaseId"])
     print(f"[GH ACTIONS] Started {workflow} run_id={run_id} ({info['url']})", flush=True)
 
+    gh_err = 0
     while True:
-        cur = json.loads(subprocess.check_output(
-            ["gh", "run", "view", run_id, "--json", "status,conclusion,url"], text=True
-        ))
+        try:
+            cur = json.loads(subprocess.check_output(
+                ["gh", "run", "view", run_id, "--json", "status,conclusion,url"], text=True
+            ))
+            gh_err = 0
+        except (subprocess.CalledProcessError, json.JSONDecodeError) as exc:
+            gh_err += 1
+            print(f"[GH ACTIONS WARN] transient poll error ({gh_err}/5) on run {run_id}: {exc}", flush=True)
+            if gh_err >= 5:
+                raise
+            time.sleep(poll_sec)
+            continue
         status = cur["status"]
         conclusion = cur.get("conclusion")
         print(f"[GH ACTIONS] run {run_id}: status={status} conclusion={conclusion}", flush=True)

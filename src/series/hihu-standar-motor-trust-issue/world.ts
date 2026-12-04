@@ -33,6 +33,7 @@ import {
   bodyBack,
   bodyFront,
   exprAtBeat,
+  fxBurst,
   idleBreath,
   poseAtBeat,
   speakingExpr,
@@ -46,7 +47,6 @@ import {
   BANG_RIO_BASE,
   BANG_RIO_CALLBACK_BASE,
   CUTAWAY_RIG_POS,
-  DANI_CHECK_STOP_BASE,
   DANI_CRASH_STOP_BASE,
   HIHU_BESPOKE_ARCHETYPE,
   HIHU_STREET_SEED,
@@ -343,8 +343,6 @@ export function createHihuWorld(): StoryWorld {
   const fxsPool: Fx[] = [];
   root.updateMatrixWorld(true);
 
-  const daniStandingShots = new Set([4, 5, 6, 18, 19, 20]);
-
   const update = (shotId: number, frame: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene, gl?: THREE.WebGLRenderer): V3 => {
     const shot = SHOTS.find((s) => s.id === shotId) ?? SHOTS[0];
     const t = frame / FPS;
@@ -355,10 +353,10 @@ export function createHihuWorld(): StoryWorld {
     wCutaway.visible = inCutaway;
 
     let camSpec: Cam = cameraFor(shot, frame);
-    if (!inCutaway && shotId !== 5 && shotId !== 15 && shotId !== 4) {
+    if (!inCutaway && shotId !== 4 && shotId !== 5 && shotId !== 15) {
       camSpec = {
         ...camSpec,
-        pos: resolveCameraOcclusion(camSpec.pos, camSpec.look, [[3.75, 1.4, -4.9], [-0.85, 1.0, 0]], blockers, {
+        pos: resolveCameraOcclusion(camSpec.pos, camSpec.look, [[3.55, 1.35, -4.55], [-0.85, 1.0, 0]], blockers, {
           stepSide: 0.28,
           maxTries: 5,
           actorRadius: 0.45,
@@ -424,58 +422,108 @@ export function createHihuWorld(): StoryWorld {
     // Expressive acting states & micro-poses (<= 2.0s hold)
     let daniPos: V3 = [m.x, m.bumpY + 0.16, m.z - 0.24];
     let daniYaw = m.yaw;
-    let daniMode: "stand" | "ride_moto" = "ride_moto";
+    let daniMode: "stand" | "crouch" | "ride_moto" = "ride_moto";
     let daniPose: ArmPose = "idle";
     let daniExpr: Expr = "neutral";
     let daniWave: number | undefined;
+    let daniTilt = 0;
+    let daniLook = 0.2;
+    let daniFacing: -1 | 0 | 1 = 0;
+    let daniLookDown = false;
+    let daniLegKickLeft: number | undefined;
     let daniShockLines = false;
     let daniUseBack = shotId === 9;
 
     if (shotId >= 4 && shotId <= 6) {
-      daniPos = [DANI_CHECK_STOP_BASE[0], 0, DANI_CHECK_STOP_BASE[2]];
-      daniYaw = -Math.PI / 2;
-      daniMode = "stand";
+      // L120: Stay seated ON scooter checking kickstand & kicking empty air with left boot (ZERO stand teleport!)
+      daniMode = "ride_moto";
       daniUseBack = false;
-      daniPose =
-        shotId === 5
-          ? "point"
-          : poseAtBeat(t, shotStartSec, [
-              { afterSec: 0, pose: "head_scratch" },
-              { afterSec: 0.95, pose: "shrug" },
-              { afterSec: 1.85, pose: "arms_crossed" },
-            ]).pose;
-      daniExpr = shotId === 4 ? "shock" : "stern";
+      daniTilt = shotId === 9 ? -10 : 0;
+      if (shotId === 4) {
+        daniLookDown = frame >= 245;
+        daniLook = 0.7;
+        daniFacing = 1;
+        daniExpr = exprAtBeat(
+          t,
+          shotStartSec,
+          [
+            { afterSec: 0, expr: "nervous" },
+            { afterSec: 1.15, expr: "stern" },
+          ],
+          "nervous",
+        );
+      } else if (shotId === 5) {
+        // Double outward left-boot kick swinging cleanly into air above tucked kickstand (f292..357)
+        const ku = clamp((frame - 294) / 60, 0, 1);
+        const kickWave = Math.max(0, Math.sin(ku * Math.PI * 2.2));
+        daniLegKickLeft = Math.round(kickWave * 10) / 10; // quantized for clean pool cache keys
+        daniLookDown = true;
+        daniFacing = -1;
+        daniExpr = "stern";
+      } else {
+        // Shot 6: staring back sternly across road toward warung
+        daniFacing = 1;
+        daniLook = 0.85;
+        daniExpr = "stern";
+      }
     } else if (shotId === 8 || shotId === 9) {
       daniExpr = exprAtBeat(
         t,
         shotStartSec,
         [
           { afterSec: 0, expr: "stern" },
-          { afterSec: 1.6, expr: "eye_roll" },
+          { afterSec: 1.5, expr: "eye_roll" },
         ],
         "stern",
       );
-      daniPose = "arms_crossed";
-    } else if (shotId === 17) {
-      daniExpr = "laugh";
+      daniTilt = shotId === 9 ? -10 : 0;
       daniPose = "idle";
-      daniWave = Math.sin(t * 7.5);
-    } else if (shotId >= 18) {
-      daniPos = [DANI_CRASH_STOP_BASE[0], 0, DANI_CRASH_STOP_BASE[2]];
-      daniMode = "stand";
-      daniUseBack = false;
-      daniShockLines = shotId === 18;
-      daniPose =
-        shotId === 18
-          ? "hands_up_shock"
-          : poseAtBeat(t, shotStartSec, [
-              { afterSec: 0, pose: "facepalm" },
-              { afterSec: 1.0, pose: "shrug" },
-              { afterSec: 1.9, pose: "head_scratch" },
-            ]).pose;
-      daniExpr = shotId === 18 ? "jaw_drop" : speakingExpr(t, WORDS, "dani", "shock", "dazed");
-    } else if (shotId === 1 || shotId === 2 || shotId === 14 || shotId === 15) {
+    } else if (shotId === 16) {
       daniExpr = "smile";
+      daniPose = "idle";
+    } else if (shotId === 17) {
+      // L048 + L120: Keep eyes OPEN (smug/smile, NOT squint laugh) while driving & waving smugly!
+      daniExpr = speakingExpr(t, WORDS, "dani", "smug", "smile");
+      daniPose = "idle";
+      daniWave = Math.round(Math.sin(t * 7.5) * 4) / 4;
+      daniFacing = 1;
+      daniLook = 0.5;
+    } else if (shotId === 18) {
+      // L120: Stay seated ON stalling bike as ignition dies and throw BOTH hands up in shock!
+      daniMode = "ride_moto";
+      daniUseBack = false;
+      daniShockLines = true;
+      daniPose = "hands_up_shock";
+      daniExpr = speakingExpr(t, WORDS, "dani", "jaw_drop", "shock");
+    } else if (shotId >= 19) {
+      // Dismount cleanly right alongside stopped scooter (0.70m <= 0.90m, L120)
+      daniPos = [DANI_CRASH_STOP_BASE[0], 0, DANI_CRASH_STOP_BASE[2]];
+      daniYaw = -0.35;
+      daniMode = shotId === 19 ? "crouch" : "stand";
+      daniUseBack = false;
+      daniPose =
+        shotId === 19
+          ? "facepalm"
+          : poseAtBeat(t, shotStartSec, [
+              { afterSec: 0, pose: "shrug" },
+              { afterSec: 1.8, pose: "facepalm" },
+              { afterSec: 3.6, pose: "head_scratch" },
+            ]).pose;
+      daniExpr =
+        shotId === 19
+          ? "dazed"
+          : exprAtBeat(
+              t,
+              shotStartSec,
+              [
+                { afterSec: 0, expr: "dazed" },
+                { afterSec: 2.2, expr: "pained" },
+              ],
+              "dazed",
+            );
+      daniFacing = -1;
+    } else if (shotId === 1 || shotId === 2 || shotId === 3 || shotId === 7 || shotId === 14 || shotId === 15) {
+      daniExpr = shotId === 7 ? "stern" : "smile";
       daniPose = "idle";
     }
 
@@ -488,54 +536,77 @@ export function createHihuWorld(): StoryWorld {
           ])
         : shotId === 7
           ? poseAtBeat(t, shotStartSec, [
-              { afterSec: 0, pose: "laugh_bounce" },
-              { afterSec: 0.85, pose: "point" },
+              { afterSec: 0, pose: "point" },
+              { afterSec: 0.75, pose: "laugh_bounce" },
             ])
-          : shotId === 19
+          : shotId === 8
             ? poseAtBeat(t, shotStartSec, [
-                { afterSec: 0, pose: "shrug" },
-                { afterSec: 1.15, pose: "point" },
+                { afterSec: 0, pose: "point" },
+                { afterSec: 1.2, pose: "shrug" },
               ])
-            : poseAtBeat(t, shotStartSec, [
-                { afterSec: 0, pose: "arms_crossed" },
-                { afterSec: 1.4, pose: "gossip_whisper" },
-              ]);
+            : shotId === 19
+              ? poseAtBeat(t, shotStartSec, [
+                  { afterSec: 0, pose: "point" },
+                  { afterSec: 1.15, pose: "shrug" },
+                ])
+              : shotId === 20
+                ? poseAtBeat(t, shotStartSec, [
+                    { afterSec: 0, pose: "head_scratch" },
+                    { afterSec: 2.0, pose: "shrug" },
+                  ])
+                : poseAtBeat(t, shotStartSec, [
+                    { afterSec: 0, pose: "arms_crossed" },
+                    { afterSec: 1.4, pose: "gossip_whisper" },
+                  ]);
     const bagasPose: ArmPose = bagasPoseInfo.pose;
-    const bagasWave = shotId === 3 && t - shotStartSec >= 1.25 ? Math.sin(t * 8.0) : undefined;
+    const bagasWave = shotId === 3 && t - shotStartSec >= 1.25 ? Math.round(Math.sin(t * 8.0) * 4) / 4 : undefined;
     const bagasExpr: Expr =
       shotId === 7
-        ? "laugh"
-        : shotId === 19
-          ? speakingExpr(t, WORDS, "bagas", "grin", "smile")
-          : speakingExpr(t, WORDS, "bagas", "grin", "smile");
+        ? speakingExpr(t, WORDS, "bagas", "grin", "grin") // L048: keep eyes OPEN while shouting HIHUUU!
+        : shotId === 16 || shotId === 18
+          ? "shock"
+          : shotId === 20
+            ? exprAtBeat(t, shotStartSec, [{ afterSec: 0, expr: "nervous" }, { afterSec: 2.2, expr: "pained" }], "nervous")
+            : speakingExpr(t, WORDS, "bagas", "grin", shotId === 6 ? "smug" : "smile");
 
     const rioBase: V3 = shotId >= 19 ? BANG_RIO_CALLBACK_BASE : BANG_RIO_BASE;
     const rioPose: ArmPose =
       shotId === 16
         ? poseAtBeat(t, shotStartSec, [
             { afterSec: 0, pose: "hands_up_shock" },
-            { afterSec: 1.15, pose: "point" },
+            { afterSec: 1.0, pose: "point" },
           ]).pose
         : shotId === 19
           ? "head_scratch"
-          : poseAtBeat(t, shotStartSec, [
-              { afterSec: 0, pose: "akimbo" },
-              { afterSec: 1.5, pose: "arms_crossed" },
-            ]).pose;
+          : shotId === 20
+            ? poseAtBeat(t, shotStartSec, [
+                { afterSec: 0, pose: "arms_crossed" },
+                { afterSec: 2.2, pose: "shrug" },
+              ]).pose
+            : poseAtBeat(t, shotStartSec, [
+                { afterSec: 0, pose: "akimbo" },
+                { afterSec: 1.5, pose: "arms_crossed" },
+              ]).pose;
     const rioExpr: Expr =
       shotId === 16
         ? speakingExpr(t, WORDS, "bang_rio", "shock", "shock")
-        : shotId >= 18
-          ? "nervous"
-          : "smile";
+        : shotId === 7
+          ? "grin"
+          : shotId >= 19
+            ? exprAtBeat(t, shotStartSec, [{ afterSec: 0, expr: "nervous" }, { afterSec: 2.0, expr: "stern" }], "nervous")
+            : shotId === 18
+              ? "shock"
+              : "smile";
 
     const brDani = idleBreath(t, 1);
     const brBagas = idleBreath(t, 2);
     const brRio = idleBreath(t, 3);
+    const kickKey = daniLegKickLeft ? daniLegKickLeft.toFixed(1) : "0";
+    const waveKey = daniWave !== undefined ? daniWave.toFixed(1) : "n";
 
     const actors: Parameters<typeof stageScene>[6] = [
       {
-        key: `dani_${daniUseBack ? "b" : "f"}_${shotId}_${daniPose}_${daniExpr}_${lipDani.key}_r${brDani.keyBucket}`,
+        key: `dani_${daniUseBack ? "b" : "f"}_${shotId}_${daniMode}_${daniPose}_${daniExpr}_${lipDani.key}_k${kickKey}_ld${daniLookDown ? 1 : 0}_w${waveKey}_r${brDani.keyBucket}`,
         x: daniPos[0],
         y: daniPos[1],
         z: daniPos[2],
@@ -548,6 +619,7 @@ export function createHihuWorld(): StoryWorld {
               phase: (t * 2) % 1,
               mode: "ride_moto",
               armPose: "ride",
+              tilt: daniTilt,
               breath: brDani.breath,
               light: lAng,
               seed: 11,
@@ -561,8 +633,11 @@ export function createHihuWorld(): StoryWorld {
               expr: daniExpr,
               blink: bDani,
               mouthOverride: lipDani.mouth,
-              facing: daniStandingShots.has(shotId) ? -1 : 0,
-              look: 0.2,
+              facing: daniFacing,
+              look: daniLook,
+              lookDown: daniLookDown,
+              legKickLeft: daniLegKickLeft,
+              tilt: daniTilt,
               headTilt: brDani.headTilt + lipDani.cue.headNodDeg,
               breath: brDani.breath,
               shockLines: daniShockLines,
@@ -573,7 +648,7 @@ export function createHihuWorld(): StoryWorld {
         },
       },
       {
-        key: `bagas_${shotId}_${bagasPose}_${bagasExpr}_${lipBagas.key}_r${brBagas.keyBucket}`,
+        key: `bagas_${shotId}_${bagasPose}_${bagasExpr}_${lipBagas.key}_bw${bagasWave ?? "n"}_r${brBagas.keyBucket}`,
         x: bagasBase[0],
         y: bagasBase[1],
         z: bagasBase[2],
@@ -625,6 +700,24 @@ export function createHihuWorld(): StoryWorld {
       },
     ];
 
+    // Asphalt scrape sparks right as kickstand strikes road in Shot 15 & Shot 18!
+    const fxs: Parameters<typeof stageScene>[7] = [];
+    if (frame >= 1338 && frame <= 1368) {
+      const su = clamp((frame - 1338) / 30, 0, 1);
+      fxs.push({
+        key: `scrape_spk_${Math.floor(su * 8)}`,
+        cw: 500,
+        ch: 500,
+        x: m.x - 0.16,
+        y: 0.24,
+        z: m.z - 0.20,
+        w: 0.48,
+        h: 0.48,
+        soft: true,
+        draw: (p) => fxBurst(p, (su * 2) % 1, "#ffbe45", 10, 30, 210),
+      });
+    }
+
     // Background roadside customers/pedestrians cleanly outside camera sightlines (`avoidOutfits` deduplication!)
     const crowd = createVillageCrowd(
       [
@@ -641,7 +734,7 @@ export function createHihuWorld(): StoryWorld {
     );
     actors.push(...crowd);
 
-    stageScene(root, pool, actorsPool, fxsPool, cam, "golden", actors, []);
+    stageScene(root, pool, actorsPool, fxsPool, cam, "golden", actors, fxs);
     return camSpec.look;
   };
 

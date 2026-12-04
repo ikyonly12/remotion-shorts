@@ -1,0 +1,209 @@
+{
+  "schema_version": "1.0.0",
+  "_doc": "Story FORMAT library. A format is the SHAPE of an episode (how it opens, how it moves through places, where the explanation lives, how it ends) — independent of topic. The 2026-12 audit found ep06-ep11 all share ONE shape (paradox hook -> 12 voice lines -> 20 shots -> one cutaway at 55-70% -> moral/callback), so topic changed but the video did not. Every new episode declares exactly one format in src/series/<slug>/FORMAT.json; scripts/qa_story_variety.mjs enforces it.",
+  "hook_types": {
+    "paradox": "Two facts that should not coexist, said flat.",
+    "result_first": "Open on the outcome, then rewind.",
+    "question": "A direct question the viewer cannot not answer.",
+    "number_shock": "A specific, surprising number or price.",
+    "cold_dialogue": "Drop mid-conversation, no narrator.",
+    "visual_only": "First 2 s have no voice: an image that raises a question.",
+    "claim_challenge": "State a popular belief, promise to test it.",
+    "countdown": "Announce the ranked list and its stakes."
+  },
+  "ending_types": {
+    "moral_line": "Narrator states the lesson.",
+    "callback": "Last beat re-stages the hook with the new meaning.",
+    "cliffhanger": "Unresolved, points at the next episode.",
+    "twist_reversal": "Last 3 s flip who was right.",
+    "open_question": "Leave the viewer a question to answer in comments.",
+    "deadpan_button": "One dry visual/line gag, no explanation.",
+    "loop_to_hook": "Last frame is the first frame; seamless loop."
+  },
+  "world_domains": {
+    "street_kampung": "Residential/kampung street or alley (the current default — overused).",
+    "market": "Pasar / stalls / crowds (core/locations.ts createMarketRow).",
+    "workshop": "Bengkel / tukang / small factory (createWorkshop).",
+    "school": "Schoolyard / classroom (createSchoolyard).",
+    "rice_field": "Sawah / terraces / dusk fields (createRiceField).",
+    "riverbank": "Sungai / jembatan / tepi air (createRiverbank).",
+    "interior": "Room shell: kos, kitchen, shop interior (createPBRRoomShell).",
+    "roadside_commerce": "Simpang / ruko / jalan niaga (defineBespokeStreetSetting).",
+    "abstract_stage": "Non-place: infographic stage, void, diorama, paper-cut set.",
+    "multi_stop_route": "Route across 3+ domains in one episode."
+  },
+  "formats": [
+    {
+      "id": "paradox_explainer",
+      "name": "Paradox + Explainer Cutaway (the legacy template)",
+      "summary": "Hook paradox -> setup -> 2 dialogue beats -> escalation -> ONE cutaway that explains the science -> callback + moral. Shipped 9 times in a row; kept only so the legacy episodes classify. Hard-limited by the variety gate (never twice inside the last 4 episodes of a channel).",
+      "legacy": true,
+      "beats": [11, 13], "shots": [18, 21], "runtime_s": [55, 70],
+      "locations": [1, 3], "cutaway": { "policy": "single_mid", "count": [1, 1], "start_at": [0.5, 0.72] },
+      "narration": "narrator_vo", "cast": [3, 6],
+      "hook_types": ["paradox", "number_shock", "question"], "ending_types": ["callback", "moral_line"],
+      "world_domains": ["street_kampung", "roadside_commerce", "market"]
+    },
+    {
+      "id": "cold_open_rewind",
+      "name": "Cold Open + Rewind",
+      "summary": "Start on the consequence (a smashed sign, an empty chair), then 'tiga jam sebelumnya' and walk to it. The reveal is WHY, shown on location; no separate explainer studio.",
+      "beats": [9, 14], "shots": [14, 22], "runtime_s": [45, 68],
+      "locations": [2, 4], "cutaway": { "policy": "inline_overlay", "count": [0, 2], "start_at": [0.3, 0.8] },
+      "narration": "narrator_vo", "cast": [2, 5],
+      "hook_types": ["result_first", "visual_only", "cold_dialogue"], "ending_types": ["twist_reversal", "loop_to_hook", "deadpan_button"],
+      "world_domains": ["street_kampung", "market", "workshop", "school", "riverbank", "interior"]
+    },
+    {
+      "id": "countdown_vignettes",
+      "name": "Ranked Countdown of Vignettes",
+      "summary": "'5 kebiasaan…' — each item is its own 7-10 s mini-scene in a DIFFERENT place with a big number card. No recurring set, no recurring cast. Fastest cuts of any format.",
+      "beats": [6, 9], "shots": [14, 24], "runtime_s": [40, 62],
+      "locations": [4, 6], "cutaway": { "policy": "none", "count": [0, 0], "start_at": [0, 0] },
+      "narration": "narrator_vo", "cast": [4, 8],
+      "hook_types": ["countdown", "number_shock", "claim_challenge"], "ending_types": ["open_question", "moral_line", "deadpan_button"],
+      "world_domains": ["multi_stop_route", "market", "workshop", "school", "rice_field", "riverbank", "interior"]
+    },
+    {
+      "id": "split_screen_ab",
+      "name": "Split-Screen A/B (before-after, myth-fact, rich-poor)",
+      "summary": "Two worlds shown simultaneously (top/bottom halves or alternating 1.5 s cuts) acting the same script with one variable different; the difference IS the lesson.",
+      "beats": [8, 12], "shots": [12, 20], "runtime_s": [40, 62],
+      "locations": [2, 2], "cutaway": { "policy": "none", "count": [0, 0], "start_at": [0, 0] },
+      "narration": "narrator_vo", "cast": [2, 4],
+      "hook_types": ["claim_challenge", "question", "visual_only"], "ending_types": ["twist_reversal", "moral_line", "open_question"],
+      "world_domains": ["interior", "abstract_stage", "roadside_commerce", "street_kampung"]
+    },
+    {
+      "id": "mockumentary_confessionals",
+      "name": "Mockumentary Confessionals",
+      "summary": "No god-narrator. Characters talk straight to camera (static medium close-up, sofa/bench), interleaved with reenactment B-roll. Each speaker has an unreliable version of the same event.",
+      "beats": [10, 16], "shots": [16, 26], "runtime_s": [50, 74],
+      "locations": [2, 4], "cutaway": { "policy": "interleaved", "count": [3, 6], "start_at": [0.15, 0.9] },
+      "narration": "dialogue_only", "cast": [3, 6],
+      "hook_types": ["cold_dialogue", "paradox", "claim_challenge"], "ending_types": ["twist_reversal", "deadpan_button", "open_question"],
+      "world_domains": ["interior", "street_kampung", "market", "workshop"]
+    },
+    {
+      "id": "myth_trial",
+      "name": "Myth on Trial",
+      "summary": "A popular belief is 'tried': claims called as witnesses, evidence cards, verdict stamp (BENAR / MITOS / TERGANTUNG). Staged on a single abstract stage; characters are witnesses.",
+      "beats": [8, 12], "shots": [12, 20], "runtime_s": [42, 64],
+      "locations": [1, 2], "cutaway": { "policy": "none", "count": [0, 0], "start_at": [0, 0] },
+      "narration": "narrator_vo", "cast": [3, 5],
+      "hook_types": ["claim_challenge", "question", "paradox"], "ending_types": ["twist_reversal", "moral_line", "open_question"],
+      "world_domains": ["abstract_stage", "interior", "school"]
+    },
+    {
+      "id": "one_take_chase",
+      "name": "Momentum Chase / Route",
+      "summary": "The camera follows ONE moving subject (a runaway ayam, a dropped phone, an ojol) through 3+ places without stopping; dialogue is shouted in passing. The explanation arrives as the subject is caught.",
+      "beats": [7, 11], "shots": [10, 18], "runtime_s": [38, 58],
+      "locations": [3, 5], "cutaway": { "policy": "none", "count": [0, 0], "start_at": [0, 0] },
+      "narration": "narrator_vo", "cast": [3, 6],
+      "hook_types": ["visual_only", "cold_dialogue", "result_first"], "ending_types": ["deadpan_button", "twist_reversal", "loop_to_hook"],
+      "world_domains": ["multi_stop_route", "market", "street_kampung", "riverbank", "rice_field"]
+    },
+    {
+      "id": "pov_object_voice",
+      "name": "POV / Object Speaks",
+      "summary": "First-person camera or an inanimate object narrates (dompet, kentongan, jam dinding). One narrator voice that is NOT the channel narrator; no separate human cast needed.",
+      "beats": [8, 13], "shots": [12, 20], "runtime_s": [40, 62],
+      "locations": [1, 3], "cutaway": { "policy": "inline_overlay", "count": [0, 2], "start_at": [0.4, 0.8] },
+      "narration": "first_person", "cast": [1, 3],
+      "hook_types": ["visual_only", "paradox", "cold_dialogue"], "ending_types": ["deadpan_button", "twist_reversal", "loop_to_hook"],
+      "world_domains": ["interior", "workshop", "market", "abstract_stage"]
+    },
+    {
+      "id": "live_experiment",
+      "name": "Live Experiment (hypothesis -> trials -> result)",
+      "summary": "'Kita coba!' — a hypothesis card, three escalating trials staged as repeatable rounds, result chart as the payoff. Explanation is the experiment itself, not a lecture.",
+      "beats": [8, 12], "shots": [14, 22], "runtime_s": [44, 66],
+      "locations": [1, 3], "cutaway": { "policy": "interleaved", "count": [2, 4], "start_at": [0.35, 0.9] },
+      "narration": "narrator_vo", "cast": [2, 4],
+      "hook_types": ["claim_challenge", "question", "number_shock"], "ending_types": ["twist_reversal", "moral_line", "callback"],
+      "world_domains": ["workshop", "school", "interior", "abstract_stage", "market"]
+    },
+    {
+      "id": "chat_letter_voiceover",
+      "name": "Message / Letter Voice-over",
+      "summary": "A voice reads a chat thread or a letter; bubbles appear as 3D/2D cards over calm, slow environmental shots (rain on a window, a lamp). Quietest format; relies on subtitle + sound design.",
+      "beats": [6, 10], "shots": [10, 16], "runtime_s": [42, 64],
+      "locations": [1, 3], "cutaway": { "policy": "inline_overlay", "count": [2, 6], "start_at": [0.1, 0.9] },
+      "narration": "first_person", "cast": [1, 3],
+      "hook_types": ["cold_dialogue", "visual_only", "question"], "ending_types": ["open_question", "cliffhanger", "deadpan_button"],
+      "world_domains": ["interior", "rice_field", "riverbank", "street_kampung"]
+    },
+    {
+      "id": "what_if_branches",
+      "name": "What-If Branches",
+      "summary": "Replay the SAME 8-second scene 2-3 times with one variable changed (what if nobody lied / what if the price went up 10x). Same staging, different result; branch labels on screen.",
+      "beats": [8, 12], "shots": [14, 22], "runtime_s": [44, 66],
+      "locations": [1, 2], "cutaway": { "policy": "none", "count": [0, 0], "start_at": [0, 0] },
+      "narration": "narrator_vo", "cast": [2, 4],
+      "hook_types": ["question", "claim_challenge", "paradox"], "ending_types": ["twist_reversal", "open_question", "moral_line"],
+      "world_domains": ["street_kampung", "market", "interior", "roadside_commerce"]
+    },
+    {
+      "id": "shrinking_journey",
+      "name": "Shrinking Journey (follow the coin / signal / drop)",
+      "summary": "Camera rides an object through a system (a Rp5.000 note: warung -> pengepul -> bank -> pabrik). The 'cutaway' IS the episode: macro worlds, one per stop.",
+      "beats": [7, 11], "shots": [12, 20], "runtime_s": [42, 64],
+      "locations": [3, 5], "cutaway": { "policy": "interleaved", "count": [3, 6], "start_at": [0.1, 0.9] },
+      "narration": "narrator_vo", "cast": [1, 4],
+      "hook_types": ["number_shock", "visual_only", "question"], "ending_types": ["loop_to_hook", "callback", "twist_reversal"],
+      "world_domains": ["multi_stop_route", "abstract_stage", "market", "workshop"]
+    },
+    {
+      "id": "slice_of_life_no_moral",
+      "name": "Slice of Life — No Moral",
+      "summary": "A funny, observed 40-50 s vignette with NO explainer and NO moral line. Teaches nothing; earns the follow by being true. Intentionally breaks the 'every short has a lesson' template.",
+      "beats": [6, 10], "shots": [10, 18], "runtime_s": [32, 52],
+      "locations": [1, 2], "cutaway": { "policy": "none", "count": [0, 0], "start_at": [0, 0] },
+      "narration": "dialogue_only", "cast": [2, 4],
+      "hook_types": ["cold_dialogue", "visual_only", "paradox"], "ending_types": ["deadpan_button", "loop_to_hook", "twist_reversal"],
+      "world_domains": ["street_kampung", "market", "interior", "school", "workshop", "rice_field", "riverbank"]
+    },
+    {
+      "id": "micro_series_cliffhanger",
+      "name": "Micro-series Part N (cliffhanger)",
+      "summary": "A 3-part arc across three uploads; each part is 35-50 s and ends unresolved with a 'Part N+1' card. Retention-focused; shares cast and world on purpose (the ONLY format allowed to).",
+      "beats": [7, 11], "shots": [12, 18], "runtime_s": [35, 52],
+      "locations": [1, 3], "cutaway": { "policy": "none", "count": [0, 1], "start_at": [0.4, 0.8] },
+      "narration": "narrator_vo", "cast": [2, 5],
+      "hook_types": ["cold_dialogue", "result_first", "question"], "ending_types": ["cliffhanger"],
+      "world_domains": ["street_kampung", "interior", "market", "workshop", "school", "riverbank", "rice_field", "roadside_commerce"],
+      "allows_recurring_cast": true
+    }
+  ],
+  "rules": {
+    "format_window": 2,
+    "legacy_format_window": 4,
+    "hook_window": 1,
+    "ending_window": 2,
+    "look_window": 2,
+    "world_domain_window": 1,
+    "recurring_role_max_in_last": { "window": 5, "max": 2 },
+    "template_similarity_fail": 0.60,
+    "template_similarity_warn": 0.50,
+    "similarity_compare_last": 3
+  },
+  "legacy": {
+    "_doc": "Episodes shipped (or in flight) before this gate existed. Classified, never edited. They feed history so the NEXT episode must differ from them; they are exempt from the format-declaration requirement.",
+    "default_channel": "cerita.kampung",
+    "episodes": [
+      "pov-dompet-gajian", "kampung-pamer-genteng", "kampung-bentar-doang", "kampung-nyiram-aspal-subuh",
+      "warung-toa-ayam-subuh", "kentongan-salah-kode-ronda", "wrapped-akun-patungan-rt05", "dangdut-tiga-kampung",
+      "wrapped-audio-twin-gang", "gosip-tiga-kampung", "jamu-air-gula", "gorengan-lima-ratus",
+      "hihu-standar-motor-trust-issue"
+    ],
+    "meta": {
+      "gorengan-lima-ratus": { "format": "paradox_explainer", "hook": "number_shock", "ending": "callback", "look": "golden_warm", "world": "street_kampung" },
+      "jamu-air-gula": { "format": "paradox_explainer", "hook": "paradox", "ending": "moral_line", "look": "golden_warm", "world": "street_kampung" },
+      "gosip-tiga-kampung": { "format": "paradox_explainer", "hook": "paradox", "ending": "callback", "look": "golden_warm", "world": "street_kampung" },
+      "dangdut-tiga-kampung": { "format": "paradox_explainer", "hook": "paradox", "ending": "moral_line", "look": "golden_warm", "world": "street_kampung" },
+      "wrapped-audio-twin-gang": { "format": "paradox_explainer", "hook": "number_shock", "ending": "callback", "look": "golden_warm", "world": "street_kampung" },
+      "hihu-standar-motor-trust-issue": { "format": "paradox_explainer", "hook": "question", "ending": "callback", "look": "golden_warm", "world": "roadside_commerce" }
+    }
+  }
+}

@@ -368,6 +368,40 @@ const shotLights = [...txt.matchAll(/\{\s*id:\s*(\d+)[^}]*?light:\s*"(\w+)"/g)].
   }
 }
 
+// G10 [L121] [DOF_SCENE_CUT_BLUR]: when a shot switches `scene` (e.g.
+// cutaway <-> outdoor street), DOF_STOPS MUST place a fresh focus stop right
+// at the incoming cut `[shot.a - 5 .. shot.a + 18]`. Otherwise the lens stays
+// focused at the previous scene's depth for 2-3 seconds, blurring the cut!
+{
+  const shotsDecl = txt.search(/SHOTS[^=]*=/);
+  const dofDecl = txt.search(/DOF_STOPS[^=]*=/);
+  if (shotsDecl !== -1 && dofDecl !== -1) {
+    const dofSlice = txt.slice(dofDecl);
+    const dofFrames = [...dofSlice.matchAll(/\{\s*f:\s*(\d+)/g)].map((m) => Number(m[1]));
+    const shotsSlice = txt.slice(shotsDecl, dofDecl > shotsDecl ? dofDecl : txt.length);
+    const sceneShots = [...shotsSlice.matchAll(/\{\s*id:\s*(\d+)[^}]*?a:\s*(\d+)[^}]*?scene:\s*["']([^"']+)["']/g)].map((m) => ({
+      id: Number(m[1]),
+      a: Number(m[2]),
+      scene: m[3],
+    }));
+    if (dofFrames.length >= 2 && sceneShots.length >= 2) {
+      sceneShots.sort((x, y) => x.id - y.id);
+      for (let i = 1; i < sceneShots.length; i++) {
+        const prev = sceneShots[i - 1];
+        const cur = sceneShots[i];
+        if (prev.scene === cur.scene) continue;
+        const hasStop = dofFrames.some((f) => f >= cur.a - 5 && f <= cur.a + 18);
+        if (!hasStop) {
+          const nearest = dofFrames.reduce((best, f) => (Math.abs(f - cur.a) < Math.abs(best - cur.a) ? f : best), dofFrames[0]);
+          fail(
+            `[DOF_SCENE_CUT_BLUR] Shot ${cur.id} (f=${cur.a}) switches scene ('${prev.scene}' -> '${cur.scene}') with NO DofStop within [${cur.a - 5}..${cur.a + 18}] (nearest stop f=${nearest}). Add a DofStop at f=${cur.a} in DOF_STOPS aiming at the new scene's hero subject! [L121]`,
+          );
+        }
+      }
+    }
+  }
+}
+
 console.log(`[CAMERA QA DONE] warnings=${warnings} failures=${failures}`);
 if (failures > 0) {
   console.error(`[CAMERA QA FAIL] ${failures} hard gate(s) failed — fix story.ts before cloud render.`);

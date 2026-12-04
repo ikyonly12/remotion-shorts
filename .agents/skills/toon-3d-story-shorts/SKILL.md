@@ -105,6 +105,11 @@ Produce original vertical animated story shorts in a **2D-editorial-characters-i
    - **Lot margin clears the widest house (L106)**: the hero-lot reservation trigger in `createVillageStreet` must clear `MAX_HOUSE_WIDTH_M` (7.4 m) — the old 2.6 m trigger let a house end 1.62 m INSIDE the lot. Before: overlap 1.62 m, scatter dropped 1 plant; after: overlap 0.00 m, 0 drops. Enforced by `[ARCHETYPE_LOT_OVERLAP]`.
    - **Stepped ground needs a stepped floor (L107)**: the scene-physics grounding check resolves the floor per collider from the street's surface zones (`floorAt(x, z)` → terrace `topY`), never a flat y=0 — a lereng house standing on its terrace is NOT floating.
    - **Support pairs are exempt from `[SILHOUETTE]` (L108)**: a prop on-top-of its support shares the support's silhouette column by definition — the check skips support pairs (a glass on its table is the canonical case).
+14. **Pre-Production Master Blueprint, Multi-Speaker Lip-Sync Isolation, Motorbike Acting & Scene-Cut DoF (`L118–L121`)**:
+   - **Pre-Production Shot Synchronization Matrix (`L118`)**: After story approval (`SCRIPT.md` + `voice/words.json`), author `src/series/<slug>/BLUEPRINT.md` mapping every shot ID, frame window, active speaker/narration, physical visual action + sightlines, closed-mouth rules (`dash`) for non-speakers, and Camera + Transition + DoF focus target. Preflight enforces `scripts/qa_blueprint.mjs` (`[BLUEPRINT_MISSING]` / `[BLUEPRINT_INCOMPLETE]` / `[BLUEPRINT_SPEAKER_OMISSION]`).
+   - **Zero Narrator/Foreign-Speaker Mouth Leak (`L119`)**: Never strip `speaker` when exporting `WORDS` in `story.ts` (keep `WordTiming.speaker`). In `toon.ts` `speechLipAt`, tagged speaker timelines reject untagged/foreign/narrator words strictly. Enforced by `scripts/qa_lipsync.mjs` (`[LIPSYNC_SPEAKER_STRIPPED]` + `[LIPSYNC_CROSS_TALK]`).
+   - **Seated Motorbike Acting & Zero Dismount Teleport (`L120`)**: Use `legKickLeft` / `lookDown` / `wave` / `point` / `hands_up_shock` inside `bodyFront`/`bodySide` while `mode === "ride_moto"` instead of teleporting riders to `mode: "stand"`. `sceneBlueprint.ts` enforces `[ACTOR_DISMOUNT_TELEPORT]`.
+   - **Fresh `DofStop` on Scene Cuts (`L121`)**: Whenever a shot switches `scene` (e.g., street ↔ cutaway), `DOF_STOPS` MUST declare a focus stop within `[shot.a - 5 .. shot.a + 18]` — enforced by `scripts/qa_camera.mjs` G10 (`[DOF_SCENE_CUT_BLUR]`).
 
 > **Bespoke Story Setting, Unique Seed & Anti-Multi-Seed Collapse (`L089–L090`)**:
 > - **Never Copy Template Seeds (`L089`)**: Every new video MUST create a **story-tailored visual setting + unique fresh seed** (`createSeedFromStoryTag` + `defineBespokeStreetSetting` / `customPalette` in `src/core/storyWorldSettings.ts`) rather than reusing boilerplate `seed` (`42`, `505`, `20261204`) or forcing a specialized narrative (e.g., roadside mechanic / busy intersection) into an unsuited residential template.
@@ -128,7 +133,8 @@ Read [references/LLM_EXECUTION_PLAYBOOK.md](references/LLM_EXECUTION_PLAYBOOK.md
      --out src/series/<slug>/audio/mix.wav
    ```
    > Keep `ELEVENLABS_API_KEY` strictly in gitignored `.env`. Use `voice_fx` (`megaphone`/`pa_horn`/`phone`/`muffled_next_room`) on lines spoken through horns/phones/walls, and `weight: "elder_gravel"` for 65+ elders.
-3. **Orthogonal Breakdown + 3D World + Cinema Camera v3** (`breakdown.ts`, `story.ts`, `world.ts`, `<Comp>.tsx`, register in `src/Root.tsx`):
+3. **Pre-Production Master Blueprint + Orthogonal Breakdown + 3D World + Cinema Camera v3** (`BLUEPRINT.md`, `breakdown.ts`, `story.ts`, `world.ts`, `<Comp>.tsx`, register in `src/Root.tsx`):
+   - Author `BLUEPRINT.md` first (`node scripts/qa_blueprint.mjs src/series/<slug>`) locking exact frame-by-frame sync of speakers, silent closed-mouth rules (`dash`), physical sightline actions, transitions, and `DOF_STOPS` at every scene cut before building scenes.
    - `LocationBible` (with `horizon.terrainRadiusM >= 200`, `hazardCorridors`, `worldClockTime`) × `MoodRecipe`, plus `worldContext` (`signStylesUsed`, `roadZoningApplied`), `stateTransitions`, `propTimelines`, `passiveActors`, `maxSinglePoseSec`.
    - `16–24` shots across `>= 4` Camera Grammar v3 families + `>= 1` `cutawayBrollShot`.
 4. **Full Preflight Gate (ALL v3.1 + v3.2 Blockers Must Exit 0!)**:
@@ -136,7 +142,7 @@ Read [references/LLM_EXECUTION_PLAYBOOK.md](references/LLM_EXECUTION_PLAYBOOK.md
    python -u scripts/check_and_render.py --slug <slug> --comp <CompId> --stage preflight
    ```
 5. **Cloud Stills QA → Cloud 20-Shard 1080p Render → `short_qa.py`**:
-   Commit (0 secrets), push, run `render-stills.yml` (`scale=1`), inspect `sheet.jpg`, fix any visual flaws, then run `render-sharded.yml` (`<= 55 MB`), download stitched MP4, and run `python scripts/short_qa.py <mp4> out/qa/<slug>/mp4_qa`.
+   Commit (0 secrets), push, check `gh run list --limit 5` (NEVER overlap an active peer `render-sharded.yml`), run `render-stills.yml` (`scale=1`), inspect `sheet.jpg`, fix any visual flaws, then run `render-sharded.yml` (`<= 55 MB`), download stitched MP4, and run `python scripts/short_qa.py <mp4> out/qa/<slug>/mp4_qa`.
    - The stills stage builds the grid with a **1-frame comparison vs the previous episode** and **coverage of every shot including the callback beat** (L076) and generates the **structured per-location stills checklist** (`out/qa/<slug>/stills_checklist.json`, L075) — fill one verdict + verifying frame per check after reviewing the grid. The checklist must be complete and green before the render stage will run.
 6. **MANDATORY Stage 6.5 — Multimodal MP4 Critique & Post-Episode Auto-Learn**:
    - **Open the stitched MP4 directly** via multimodal `read_file` (watch full video + listen to full audio — NEVER rely on metrics/grids alone!) and audit all 7 dimensions in [references/LLM_EXECUTION_PLAYBOOK.md](references/LLM_EXECUTION_PLAYBOOK.md#4-mandatory-stage-65-multimodal-mp4-critique-never-skip).

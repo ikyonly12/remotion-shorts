@@ -1,0 +1,203 @@
+// Story-variety rules shared by the gate (qa_story_variety.mjs) and the planner (plan_episode.mjs).
+// Pure functions over data; `buildHistory` is the only part that touches the file system.
+import fs from "node:fs";
+import path from "node:path";
+import { isNarratorKey, jaccard, measureEpisode, readJson, templateSimilarity } from "./episode_metrics.mjs";
+
+export function loadConfig(root) {
+  return {
+    channels: readJson(path.join(root, "config", "channels.json")).channels,
+    formatsCfg: readJson(path.join(root, "config", "story_formats.json")),
+    looks: readJson(path.join(root, "config", "looks.json")).looks,
+  };
+}
+
+/**
+ * Chronological history of every episode (legacy first, in the order listed in config/story_formats.json,
+ * then FORMAT.json episodes by `date`, ties by slug). Each entry carries declared meta (FORMAT.json or the
+ * legacy classification) and measured metrics when story.ts + voice/lines.json exist.
+ */
+export function buildHistory(root, cfg, { excludeSlug } = {}) {
+  const series = path.join(root, "src", "series");
+  const legacy = cfg.formatsCfg.legacy;
+  const entries = [];
+  legacy.episodes.forEach((slug, i) => {
+    if (slug === excludeSlug || !fs.existsSync(path.join(series, slug))) return;
+    const meta = legacy.meta[slug] ?? {};
+    const m = measureEpisode(series, slug);
+    entries.push({
+      slug, channel: legacy.default_channel, order: i, legacy: true, date: "0000-00-00",
+      format: meta.format ?? null, hook: meta.hook ?? null, ending: meta.ending ?? null,
+      look: meta.look ?? null, world: meta.world ?? null,
+      narratorVoice: m?.narratorVoice ?? null, roles: m?.roles ?? [], roleVoices: m?.roleVoices ?? [], recurringRoles: [], metrics: m,
+    });
+  });
+  const fresh = [];
+  if (fs.existsSync(series)) {
+    for (const slug of fs.readdirSync(series)) {
+      if (slug === excludeSlug || slug.startsWith("scratch") || legacy.episodes.includes(slug)) continue;
+      const fp = path.join(series, slug, "FORMAT.json");
+      if (!fs.existsSync(fp)) continue;
+      const f = readJson(fp);
+      if (!f) continue;
+      const m = measureEpisode(series, slug);
+      fresh.push({
+        slug, channel: f.channel, legacy: false, date: f.date ?? "9999-99-99",
+        format: f.format, hook: f.hook_type, ending: f.ending_type, look: f.look, world: f.world_domain,
+        narratorVoice: f.narrator_voice ?? m?.narratorVoice ?? null, roles: m?.roles ?? [], roleVoices: m?.roleVoices ?? [],
+        recurringRoles: f.recurring_roles ?? [], metrics: m,
+      });
+    }
+  }
+  fresh.sort((a, b) => (a.date === b.date ? a.slug.localeCompare(b.slug) : a.date < b.date ? -1 : 1));
+  return [...entries, ...fresh];
+}
+
+const lastN = (hist, channel, n) => hist.filter((h) => h.channel === channel).slice(-n);
+
+/** What a NEW episode on `channelId` is allowed to pick right now. Used by the planner and by tests. */
+export function allowedChoices(cfg, channelId, history) {
+  const ch = cfg.channels.find((c) => c.id === channelId);
+  if (!ch) throw new Error(`[CHANNEL_UNKNOWN] ${channelId}`);
+  const R = cfg.formatsCfg.rules;
+  const fmtById = Object.fromEntries(cfg.formatsCfg.formats.map((f) => [f.id, f]));
+  const mine = history.filter((h) => h.channel === channelId);
+  const recent = (n) => mine.slice(-n);
+  const prev = mine[mine.length - 1];
+
+  const formats = ch.formats.filter((fid) => {
+    const f = fmtById[fid];
+    const w = f.legacy ? R.legacy_format_window : R.format_window;
+    return !recent(w).some((h) => h.format === fid);
+  });
+  const looks = ch.looks.allowed.filter((l) => !recent(R.look_window).some((h) => h.look === l));
+  const worlds = ch.world_domains.filter((w) => !(prev && prev.world === w));
+  const narrators = ch.voice.narrator_pool.filter((v) => !(prev && prev.narratorVoice === v));
+  const roleWin = recent(R.recurring_role_max_in_last.window);
+  const roleCount = {};
+  for (const h of roleWin) for (const r of new Set(h.roles)) roleCount[r] = (roleCount[r] || 0) + 1;
+  const bannedRoles = Object.entries(roleCount).filter(([, n]) => n >= R.recurring_role_max_in_last.max).map(([r]) => r).sort();
+  const lastHook = recent(R.hook_window).map((h) => h.hook).filter(Boolean);
+  const lastEnd = recent(R.ending_window).map((h) => h.ending).filter(Boolean);
+  const perFormat = {};
+  for (const fid of formats) {
+    const f = fmtById[fid];
+    perFormat[fid] = {
+      hooks: f.hook_types.filter((h) => !lastHook.includes(h)),
+      endings: f.ending_types.filter((e) => !lastEnd.includes(e)),
+      worlds: f.world_domains.filter((w) => worlds.includes(w)),
+    };
+  }
+  return { channel: ch, formats: formats.filter((f) => perFormat[f].hooks.length && perFormat[f].endings.length && perFormat[f].worlds.length), looks, worlds, narrators, bannedRoles, perFormat, previous: prev?.slug ?? null };
+}
+
+/**
+ * Evaluate one candidate. `candidate` = FORMAT.json fields + `slug`; `measured` = measureEpisode() or null
+ * (pre-production). Returns { errors, warnings } with stable [TAGS].
+ */
+export function evaluate(cfg, history, candidate, measured) {
+  const errors = [], warnings = [];
+  const E = (tag, msg) => errors.push(`[${tag}] ${msg}`);
+  const W = (tag, msg) => warnings.push(`[${tag}] ${msg}`);
+  const R = cfg.formatsCfg.rules;
+  const ch = cfg.channels.find((c) => c.id === candidate.channel);
+  if (!ch) { E("CHANNEL_UNKNOWN", `channel "${candidate.channel}" not in config/channels.json`); return { errors, warnings }; }
+  const fmt = cfg.formatsCfg.formats.find((f) => f.id === candidate.format);
+  if (!fmt) { E("FORMAT_UNKNOWN", `format "${candidate.format}" not in config/story_formats.json`); return { errors, warnings }; }
+  if (!ch.formats.includes(fmt.id)) E("FORMAT_NOT_FOR_CHANNEL", `${ch.id} does not run format ${fmt.id} (allowed: ${ch.formats.join(", ")})`);
+
+  const mine = history.filter((h) => h.channel === ch.id);
+  const recent = (n) => mine.slice(-n);
+  const prev = mine[mine.length - 1];
+  const isSeriesPart = Number(candidate.series_part) >= 2 && fmt.allows_recurring_cast;
+
+  // 1. format window
+  const win = fmt.legacy ? R.legacy_format_window : R.format_window;
+  const clash = recent(win).find((h) => h.format === fmt.id);
+  if (clash && !isSeriesPart) E("FORMAT_REPEAT", `format ${fmt.id} already used by ${clash.slug} inside the last ${win} episodes of ${ch.id}`);
+
+  // 2. hook / ending validity + windows
+  if (!fmt.hook_types.includes(candidate.hook_type)) E("FORMAT_HOOK_MISMATCH", `hook "${candidate.hook_type}" is not valid for ${fmt.id} (${fmt.hook_types.join(", ")})`);
+  if (!fmt.ending_types.includes(candidate.ending_type)) E("FORMAT_ENDING_MISMATCH", `ending "${candidate.ending_type}" is not valid for ${fmt.id} (${fmt.ending_types.join(", ")})`);
+  const hookClash = recent(R.hook_window).find((h) => h.hook === candidate.hook_type);
+  if (hookClash) E("HOOK_REPEAT", `hook type ${candidate.hook_type} already opened ${hookClash.slug}`);
+  const endClash = recent(R.ending_window).find((h) => h.ending === candidate.ending_type);
+  if (endClash && !isSeriesPart) E("ENDING_REPEAT", `ending type ${candidate.ending_type} already closed ${endClash.slug} (last ${R.ending_window})`);
+
+  // 3. look
+  if (!ch.looks.allowed.includes(candidate.look)) E("LOOK_NOT_FOR_CHANNEL", `look ${candidate.look} not allowed on ${ch.id} (${ch.looks.allowed.join(", ")})`);
+  const lookClash = recent(R.look_window).find((h) => h.look === candidate.look);
+  if (lookClash) E("LOOK_REPEAT", `look ${candidate.look} already used by ${lookClash.slug} inside the last ${R.look_window} episodes — the colour script must change`);
+
+  // 4. world domain
+  if (!ch.world_domains.includes(candidate.world_domain)) E("WORLD_NOT_FOR_CHANNEL", `world ${candidate.world_domain} not allowed on ${ch.id}`);
+  if (!fmt.world_domains.includes(candidate.world_domain)) E("WORLD_NOT_FOR_FORMAT", `world ${candidate.world_domain} does not suit ${fmt.id} (${fmt.world_domains.join(", ")})`);
+  if (prev && prev.world === candidate.world_domain && !isSeriesPart) E("WORLD_REPEAT", `world domain ${candidate.world_domain} was also the previous episode's (${prev.slug})`);
+
+  // 5. narrator voice
+  const narrated = fmt.narration === "narrator_vo";
+  if (narrated) {
+    if (!ch.voice.narrator_pool.includes(candidate.narrator_voice)) E("NARRATOR_NOT_IN_POOL", `narrator ${candidate.narrator_voice} is not in ${ch.id}'s pool (${ch.voice.narrator_pool.join(", ")})`);
+    if (prev && prev.narratorVoice && prev.narratorVoice === candidate.narrator_voice) E("NARRATOR_VOICE_REPEAT", `narrator ${candidate.narrator_voice} also narrated ${prev.slug}`);
+  }
+
+  // 6. recurring roles
+  const recurring = candidate.recurring_roles ?? [];
+  if (recurring.length > 1) E("RECURRING_ROLES_TOO_MANY", `at most ONE deliberate series regular, got ${recurring.length} (${recurring.join(", ")})`);
+  if (measured) {
+    const roleWin = recent(R.recurring_role_max_in_last.window);
+    for (const r of measured.roles) {
+      const n = roleWin.filter((h) => h.roles.includes(r)).length;
+      if (n >= R.recurring_role_max_in_last.max && !recurring.includes(r) && !isSeriesPart) {
+        E("ROLE_OVERUSED", `role "${r}" already appears in ${n} of the last ${roleWin.length} ${ch.id} episodes; invent a new character or declare it in FORMAT.json recurring_roles (max 1)`);
+      }
+    }
+    for (const r of recurring) if (!measured.roles.includes(r)) W("RECURRING_ROLE_ABSENT", `declared recurring role "${r}" has no lines in voice/lines.json`);
+
+    // 7. measured structure vs format + channel
+    const within = (v, [lo, hi], tol = 0) => v >= lo - tol && v <= hi + tol;
+    if (!within(measured.beats, fmt.beats, 1)) E("STRUCTURE_BEATS", `${measured.beats} voice lines; ${fmt.id} wants ${fmt.beats.join("-")}`);
+    if (measured.shots && !within(measured.shots, fmt.shots, 1)) E("STRUCTURE_SHOTS", `${measured.shots} shots; ${fmt.id} wants ${fmt.shots.join("-")}`);
+    if (measured.durationS != null) {
+      if (!within(measured.durationS, fmt.runtime_s, 3)) E("STRUCTURE_RUNTIME", `${measured.durationS}s; ${fmt.id} wants ${fmt.runtime_s.join("-")}s`);
+      if (!within(measured.durationS, ch.pacing.runtime_s, 3)) E("CHANNEL_RUNTIME", `${measured.durationS}s; ${ch.id} runs ${ch.pacing.runtime_s.join("-")}s`);
+    }
+    if (measured.meanShotS != null && !within(measured.meanShotS, ch.pacing.mean_shot_s, 0.4)) E("CHANNEL_PACING", `mean shot ${measured.meanShotS}s; ${ch.id} cuts every ${ch.pacing.mean_shot_s.join("-")}s`);
+    if (measured.wordsPerS != null && !within(measured.wordsPerS, ch.pacing.words_per_s, 0.35)) W("CHANNEL_WPS", `${measured.wordsPerS} words/s; ${ch.id} speaks ${ch.pacing.words_per_s.join("-")}`);
+    if (measured.shots) {
+      if (!within(measured.locations, fmt.locations)) E("STRUCTURE_LOCATIONS", `${measured.locations} distinct locations; ${fmt.id} wants ${fmt.locations.join("-")}`);
+      const cut = fmt.cutaway;
+      if (!within(measured.cutawayBlocks, cut.count)) E("STRUCTURE_CUTAWAY", `${measured.cutawayBlocks} cutaway block(s); ${fmt.id} wants ${cut.count.join("-")} (${cut.policy})`);
+      if (cut.policy === "single_mid" && measured.cutawayStart != null && !within(measured.cutawayStart, cut.start_at, 0.05)) W("STRUCTURE_CUTAWAY_POS", `cutaway starts at ${measured.cutawayStart}; ${fmt.id} wants ${cut.start_at.join("-")}`);
+    }
+    if (!within(measured.roles.length + (measured.hasNarrator ? 1 : 0), [fmt.cast[0], fmt.cast[1] + 1])) W("STRUCTURE_CAST", `${measured.roles.length} speaking roles; ${fmt.id} suggests ${fmt.cast.join("-")}`);
+    if (fmt.narration === "dialogue_only" && measured.hasNarrator) E("STRUCTURE_NARRATOR", `${fmt.id} is dialogue_only but voice/lines.json has a narrator line`);
+    if (fmt.narration === "narrator_vo" && !measured.hasNarrator) E("STRUCTURE_NARRATOR", `${fmt.id} needs a narrator voice line`);
+    if (narrated && measured.narratorVoice && measured.narratorVoice !== candidate.narrator_voice) E("NARRATOR_MISMATCH", `FORMAT.json says ${candidate.narrator_voice} but voice/lines.json narrator is ${measured.narratorVoice}`);
+
+    // 8. template similarity vs the last 3 of this channel + the last 6 overall (channels must feel different)
+    const cmp = (list, failAt, warnAt, scope) => {
+      for (const h of list) {
+        if (!h.metrics || !measured.shots || !h.metrics.shots) continue;
+        const s = templateSimilarity(measured, h.metrics);
+        if (s.score >= failAt) E("TEMPLATE_TOO_SIMILAR", `${scope}: ${s.score.toFixed(2)} vs ${h.slug} (>= ${failAt}) — same template, different topic`);
+        else if (s.score >= warnAt) W("TEMPLATE_SIMILAR", `${scope}: ${s.score.toFixed(2)} vs ${h.slug}`);
+      }
+    };
+    cmp(recent(R.similarity_compare_last), R.template_similarity_fail, R.template_similarity_warn, `${ch.id} history`);
+    cmp(history.filter((h) => h.channel !== ch.id).slice(-6), R.template_similarity_fail + 0.1, R.template_similarity_fail, "cross-channel");
+    // identical voice casting block
+    if (prev?.roleVoices?.length >= 3 && measured.roleVoices.length >= 3 && jaccard(prev.roleVoices, measured.roleVoices) === 1) {
+      W("CAST_VOICE_BLOCK_REPEAT", `speaking-role voices are identical to ${prev.slug}`);
+    }
+  }
+  return { errors, warnings };
+}
+
+/** Declaration-only validity of a FORMAT.json object. */
+export function validateDeclaration(f) {
+  const miss = ["slug", "channel", "date", "format", "hook_type", "ending_type", "look", "world_domain"].filter((k) => !f?.[k]);
+  return miss.map((k) => `[FORMAT_FIELD_MISSING] FORMAT.json lacks "${k}"`);
+}
+
+export { isNarratorKey };

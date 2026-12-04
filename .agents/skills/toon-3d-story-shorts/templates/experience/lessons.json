@@ -1652,6 +1652,54 @@
       "status": "active",
       "defect_class": "SNAP_POSE_POPS",
       "qa_evidence": "1-frame pose snaps visible as frame-diff pops in the final mp4 (f717-720 crash-zoom, f976-984 S12 pose step, f1830-1833 end). Same class as ep09 residuals."
+    },
+    {
+      "id": "L118_PREPRODUCTION_BLUEPRINT_SYNC_MATRIX",
+      "category": "workflow",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_blueprint.mjs [BLUEPRINT_INCOMPLETE]",
+      "rule": "After story approval, SCRIPT.md, and voice/words.json, the LLM MUST author src/series/<slug>/BLUEPRINT.md (Shot Synchronization Matrix mapping Shot | Time/Frames | Speaker & Spoken Words | Subject & Sightline Action | Mouths Closed Rule | Camera, Transition & DoF Target) and pass qa_blueprint.mjs BEFORE coding world.ts or story.ts. Prevents wasted tokens and chaotic audio-visual desync."
+    },
+    {
+      "id": "L119_STRICT_SPEAKER_ISOLATION_LIPSYNC",
+      "category": "acting",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_lipsync.mjs [LIPSYNC_CROSS_TALK]",
+      "rule": "WordTiming in Subtitles.tsx MUST retain optional speaker?: string, and story.ts MUST NEVER strip speaker when exporting WORDS from words.json. In toon.ts speechLipAt, whenever ANY word carries a speaker tag, untagged/foreign/narrator words MUST return speaking=false and closed mouth='dash' for every non-speaking on-screen actor. Enforced by qa_lipsync.mjs [LIPSYNC_SPEAKER_STRIPPED] and [LIPSYNC_CROSS_TALK]."
+    },
+    {
+      "id": "L120_MOTORBIKE_ACTING_ZERO_TELEPORT",
+      "category": "acting",
+      "severity": "high",
+      "weight": 0.95,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "src/core/sceneBlueprint.ts validateStoryBreakdown [ACTOR_DISMOUNT_TELEPORT]",
+      "rule": "Never teleport a motorbike/bicycle rider from mode='ride_moto' to distant mode='stand' to mimic kicking air, glancing down, waving, or reacting in shock. Execute seated legKickLeft/lookDown/wave/point/hands_up_shock in toon.ts bodyFront/bodySide, keep eye-open expressions while driving, and always align dismounts <= 0.90m next to the stopped vehicle."
+    },
+    {
+      "id": "L121_DOF_STOP_ON_EVERY_SCENE_CUT",
+      "category": "camera",
+      "severity": "high",
+      "weight": 0.95,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_camera.mjs [DOF_SCENE_CUT_BLUR]",
+      "rule": "Whenever consecutive shots switch scene (e.g. outdoor street <-> 3D cutaway), DOF_STOPS in story.ts MUST include a fresh DofStop within [shot.a - 5 .. shot.a + 18] targeting the new scene's focal depth so the camera never stays blurred at the previous scene's focus distance."
     }
   ]
 }

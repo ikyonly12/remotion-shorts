@@ -49,12 +49,13 @@ process.noDeprecation = true;
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { createRequire } from "node:module";
 import ts from "typescript";
 
 const require = createRequire(import.meta.url);
-const REPO = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OPEN_MOUTHS = new Set(["smile", "smileWide", "grin", "laugh", "o", "O", "teeth", "lick"]);
 // L036: NO hardcoded episode slugs in this file — sync_skill.py copies it into
 // the distributable skill templates, where any shipped-episode slug is a
@@ -126,6 +127,31 @@ const rms = (s, sr, a, b) => {
 };
 const normTok = (w) => w.toLowerCase().replace(/[^a-z0-9—]/g, "");
 
+function loadStoryWords(storyPath) {
+  if (!fs.existsSync(storyPath)) return null;
+  const absStory = path.resolve(storyPath);
+  try {
+    const src = fs.readFileSync(absStory, "utf8");
+    const rawMatch = src.match(/import\s+(\w+)\s+from\s+["']([^"']*words\.json)["']/);
+    if (!rawMatch) return null;
+    const jsonPath = path.resolve(path.dirname(absStory), rawMatch[2]);
+    if (!fs.existsSync(jsonPath)) return null;
+    const rawWords = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+    const wordsDecl = src.match(/export\s+const\s+WORDS[^=]*=\s*([\s\S]*?);\s*(?=\n|$)/);
+    if (!wordsDecl) return null;
+    const exprTs = `${rawMatch[1]} = ${JSON.stringify(rawWords)}; const WORDS = ${wordsDecl[1]};`;
+    const { outputText } = ts.transpileModule(exprTs, {
+      fileName: "story-words.ts",
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
+    });
+    const sandbox = { result: null };
+    new vm.Script(`var ${outputText}\nresult = WORDS;`, { filename: absStory }).runInNewContext(sandbox);
+    return Array.isArray(sandbox.result) ? sandbox.result : null;
+  } catch {
+    return null;
+  }
+}
+
 function checkEpisode(dir) {
   const slug = path.basename(path.resolve(dir));
   const failures = [], warnings = [];
@@ -159,13 +185,46 @@ function checkEpisode(dir) {
   }
 
   // B. Dynamic sampling of the REAL speechLipAt.
+  const storyPath = path.join(dir, "story.ts");
+  const storyWords = loadStoryWords(storyPath);
+  const distinctSpeakers = [...new Set(realWords.map((w) => w.speaker).filter(Boolean))];
+  if (storyWords && distinctSpeakers.length >= 1) {
+    const preserved = storyWords.some((w) => typeof w.speaker === "string" && w.speaker.length > 0);
+    if (!preserved) {
+      fail(
+        `[LIPSYNC_SPEAKER_STRIPPED] story.ts stripped \`speaker\` when exporting WORDS from words.json (${distinctSpeakers.length} speaker tag(s) in words.json lost) — non-speaking characters will mouth every narrator & foreign dialogue line! Preserve \`speaker\` in WordTiming & story.ts WORDS. [L119]`,
+      );
+    }
+  }
+  const evalWords = storyWords ?? words;
+  const nonNarratorSpeakers = distinctSpeakers.filter((s) => !/^narr?ator$/.test(s));
+  const crossTalkReported = new Set();
   let noOpen = 0, noMove = 0, gapSpeaking = 0, gapOpen = 0;
   for (const w of realWords) {
     const dur = w.e - w.s;
+    if (dur < 0.08) continue;
+    const mid = (w.s + w.e) / 2;
+    if (w.speaker) {
+      for (const sp of nonNarratorSpeakers) {
+        if (sp === w.speaker) continue;
+        const concurrent = realWords.some((o) => o.speaker === sp && mid >= o.s - 0.03 && mid <= o.e + 0.03);
+        if (concurrent) continue;
+        const silentCheck = speechLipAt(mid, evalWords, sp);
+        if (silentCheck.speaking || silentCheck.mouth !== "dash") {
+          const pairKey = `${sp}<-${w.speaker}`;
+          if (!crossTalkReported.has(pairKey)) {
+            crossTalkReported.add(pairKey);
+            fail(
+              `[LIPSYNC_CROSS_TALK] At ${mid.toFixed(2)}s (${w.speaker} speaks "${w.word}"), non-speaking character "${sp}" has speaking=${silentCheck.speaking} mouth="${silentCheck.mouth}" instead of closed "dash" — narrator/other lines make silent characters flap mouths! [L119]`,
+            );
+          }
+        }
+      }
+    }
     if (dur < 0.15) continue;
     const mouths = new Set(); let open = 0, speaking = 0;
     for (let k = 0; k < 5; k++) {
-      const c = speechLipAt(w.s + 0.02 + (dur - 0.04) * (k / 4), words, w.speaker);
+      const c = speechLipAt(w.s + 0.02 + (dur - 0.04) * (k / 4), evalWords, w.speaker);
       if (c.speaking) speaking++;
       if (c.mouth && OPEN_MOUTHS.has(c.mouth)) open++;
       if (c.mouth) mouths.add(c.mouth);

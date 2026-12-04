@@ -12,3 +12,7 @@ savefromins_com_*.mp4
 **/__pycache__/
 **/_cache/
 *.pyc
+
+# Auto-uploader secrets + runtime state
+uploader/.env.uploader
+uploader/state/

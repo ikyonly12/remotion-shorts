@@ -1,0 +1,1281 @@
+{
+  "generatedBy": "scripts/audit_repetition.mjs",
+  "camFns": [
+    "crashZoomShot",
+    "orbitArcShot",
+    "followTrackShot",
+    "parallaxRevealShot",
+    "rackFocusDof",
+    "craneSweepShot",
+    "macroInsertShot",
+    "dutchReactionShot",
+    "lowRevealShot",
+    "speakerCloseShot",
+    "twoShotDialogue",
+    "cutawayBrollShot",
+    "fullCam",
+    "driftCam",
+    "overShoulderShot",
+    "whipPanMix"
+  ],
+  "episodes": [
+    {
+      "slug": "warung-toa-ayam-subuh",
+      "beats": 16,
+      "words": 213,
+      "shots": 19,
+      "durationS": null,
+      "meanShotS": null,
+      "scenes": 2,
+      "dominantScene": "loc_kamar_warga",
+      "dominantShare": null,
+      "cutawayShots": 0,
+      "cutawayShare": 0,
+      "cutawayStart": null,
+      "camCalls": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        3,
+        2,
+        1,
+        4,
+        1,
+        1,
+        5,
+        5,
+        1,
+        1
+      ],
+      "narratorVoice": "id_male",
+      "roleVoices": [
+        "id_ibu_sepuh",
+        "id_warga_heboh",
+        "id_sesepuh_jawa",
+        "id_pemuda_enerjik"
+      ],
+      "roles": [
+        "bu_sri",
+        "pak_warga",
+        "mbah_karto",
+        "bagas"
+      ],
+      "avgSpeed": 1.19,
+      "hookWords": "Tiap jam lima",
+      "lastSpeaker": "narator",
+      "lastMood": "punchline"
+    },
+    {
+      "slug": "kentongan-salah-kode-ronda",
+      "beats": 15,
+      "words": 216,
+      "shots": 19,
+      "durationS": 74.2,
+      "meanShotS": 3.91,
+      "scenes": 2,
+      "dominantScene": "loc_pos_ronda_lereng",
+      "dominantShare": 0.71,
+      "cutawayShots": 6,
+      "cutawayShare": 0.29,
+      "cutawayStart": 0.52,
+      "camCalls": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        3,
+        1,
+        1,
+        4,
+        1,
+        1,
+        6,
+        7,
+        2,
+        1
+      ],
+      "narratorVoice": "id_male",
+      "roleVoices": [
+        "id_pemuda_enerjik",
+        "id_ibu_gosip",
+        "id_sesepuh_jawa",
+        "id_warga_heboh"
+      ],
+      "roles": [
+        "doni",
+        "bu_lasmi",
+        "mbah_rt",
+        "mas_joko"
+      ],
+      "avgSpeed": 1.19,
+      "hookWords": "Sebelum ada grup",
+      "lastSpeaker": "narator",
+      "lastMood": "punchline"
+    },
+    {
+      "slug": "wrapped-akun-patungan-rt05",
+      "beats": 18,
+      "words": 218,
+      "shots": 19,
+      "durationS": 71,
+      "meanShotS": 3.74,
+      "scenes": 2,
+      "dominantScene": "perumahan",
+      "dominantShare": 0.88,
+      "cutawayShots": 2,
+      "cutawayShare": 0.12,
+      "cutawayStart": 0.61,
+      "camCalls": [
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        4,
+        1,
+        1,
+        4,
+        0,
+        1,
+        6,
+        6,
+        1,
+        0
+      ],
+      "narratorVoice": "id_male",
+      "roleVoices": [
+        "id_pemuda_enerjik",
+        "id_ibu_gosip",
+        "id_warga_heboh",
+        "id_ibu_sepuh",
+        "id_bapak_tegas"
+      ],
+      "roles": [
+        "dimas",
+        "mbak_rina",
+        "mas_agung",
+        "bu_lilis",
+        "pak_rt"
+      ],
+      "avgSpeed": null,
+      "hookWords": "Sore itu di",
+      "lastSpeaker": "dimas",
+      "lastMood": "shock"
+    },
+    {
+      "slug": "dangdut-tiga-kampung",
+      "beats": 12,
+      "words": 203,
+      "shots": 20,
+      "durationS": 68.4,
+      "meanShotS": 3.42,
+      "scenes": 3,
+      "dominantScene": "hajatan_gang",
+      "dominantShare": 0.55,
+      "cutawayShots": 4,
+      "cutawayShare": 0.21,
+      "cutawayStart": 0.51,
+      "camCalls": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        2,
+        1,
+        4,
+        3,
+        2,
+        3,
+        4,
+        4,
+        1,
+        0
+      ],
+      "narratorVoice": "id_male_doc",
+      "roleVoices": [
+        "id_bapak_tegas",
+        "id_warga_heboh"
+      ],
+      "roles": [
+        "pak_rt",
+        "warga_sebelah"
+      ],
+      "avgSpeed": 1.17,
+      "hookWords": "Hajatan Pak RT",
+      "lastSpeaker": "narrator",
+      "lastMood": "narrate"
+    },
+    {
+      "slug": "wrapped-audio-twin-gang",
+      "beats": 13,
+      "words": 181,
+      "shots": 20,
+      "durationS": 62.5,
+      "meanShotS": 3.13,
+      "scenes": 3,
+      "dominantScene": "teras_kos",
+      "dominantShare": 0.44,
+      "cutawayShots": 3,
+      "cutawayShare": 0.18,
+      "cutawayStart": 0.38,
+      "camCalls": [
+        2,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        1,
+        5,
+        0,
+        1,
+        3,
+        1,
+        0,
+        0
+      ],
+      "narratorVoice": "id_male_doc",
+      "roleVoices": [
+        "id_pemuda_enerjik",
+        "id_warga_heboh",
+        "id_ibu_gosip",
+        "id_ibu_sepuh",
+        "id_bapak_tegas"
+      ],
+      "roles": [
+        "reza",
+        "bimo",
+        "mba_sari",
+        "bu_ratna",
+        "bang_opik"
+      ],
+      "avgSpeed": null,
+      "hookWords": "Pagi mendung di",
+      "lastSpeaker": "narrator",
+      "lastMood": "punchline"
+    },
+    {
+      "slug": "gosip-tiga-kampung",
+      "beats": 12,
+      "words": 171,
+      "shots": 20,
+      "durationS": 57.2,
+      "meanShotS": 2.86,
+      "scenes": 5,
+      "dominantScene": "pos_ronda",
+      "dominantShare": 0.28,
+      "cutawayShots": 4,
+      "cutawayShare": 0.24,
+      "cutawayStart": 0.6,
+      "camCalls": [
+        2,
+        2,
+        1,
+        1,
+        0,
+        2,
+        1,
+        1,
+        4,
+        4,
+        2,
+        3,
+        2,
+        2,
+        1,
+        0
+      ],
+      "narratorVoice": "id_male_doc",
+      "roleVoices": [
+        "id_ibu_gosip",
+        "id_warga_heboh",
+        "id_bapak_tegas"
+      ],
+      "roles": [
+        "bu_siti",
+        "pak_udin",
+        "pak_rt"
+      ],
+      "avgSpeed": 1.18,
+      "hookWords": "Gosip itu tidak",
+      "lastSpeaker": "narrator",
+      "lastMood": "punchline"
+    },
+    {
+      "slug": "jamu-air-gula",
+      "beats": 12,
+      "words": 183,
+      "shots": 20,
+      "durationS": 64.1,
+      "meanShotS": 3.2,
+      "scenes": 4,
+      "dominantScene": "jalan_panggung",
+      "dominantShare": 0.32,
+      "cutawayShots": 3,
+      "cutawayShare": 0.18,
+      "cutawayStart": 0.62,
+      "camCalls": [
+        1,
+        2,
+        1,
+        1,
+        0,
+        3,
+        2,
+        1,
+        2,
+        5,
+        2,
+        3,
+        3,
+        3,
+        0,
+        0
+      ],
+      "narratorVoice": "id_male_doc",
+      "roleVoices": [
+        "id_ibu_gosip",
+        "id_bapak_tegas",
+        "id_warga_heboh"
+      ],
+      "roles": [
+        "bu_siti",
+        "pak_rt",
+        "pak_udin"
+      ],
+      "avgSpeed": 1.18,
+      "hookWords": "Pak RT sembuh",
+      "lastSpeaker": "pak_rt",
+      "lastMood": "punchline"
+    },
+    {
+      "slug": "gorengan-lima-ratus",
+      "beats": 12,
+      "words": 183,
+      "shots": 20,
+      "durationS": 61.5,
+      "meanShotS": 3.07,
+      "scenes": 2,
+      "dominantScene": "warung_dan_plaza",
+      "dominantShare": 0.84,
+      "cutawayShots": 3,
+      "cutawayShare": 0.15,
+      "cutawayStart": 0.67,
+      "camCalls": [
+        1,
+        1,
+        0,
+        1,
+        0,
+        2,
+        1,
+        1,
+        2,
+        7,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0
+      ],
+      "narratorVoice": "id_male_doc",
+      "roleVoices": [
+        "id_ibu_gosip",
+        "id_warga_heboh",
+        "id_bapak_tegas"
+      ],
+      "roles": [
+        "bu_siti",
+        "mas_bagus",
+        "pak_rt"
+      ],
+      "avgSpeed": 1.18,
+      "hookWords": "Gorengan naik lima",
+      "lastSpeaker": "pak_rt",
+      "lastMood": "punchline"
+    },
+    {
+      "slug": "hihu-standar-motor-trust-issue",
+      "beats": 12,
+      "words": 179,
+      "shots": 20,
+      "durationS": 60.8,
+      "meanShotS": 3.04,
+      "scenes": 2,
+      "dominantScene": "street_main",
+      "dominantShare": 0.67,
+      "cutawayShots": 4,
+      "cutawayShare": 0.33,
+      "cutawayStart": 0.34,
+      "camCalls": [
+        2,
+        1,
+        3,
+        1,
+        1,
+        2,
+        2,
+        0,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        1,
+        0
+      ],
+      "narratorVoice": "id_male_doc",
+      "roleVoices": [
+        "id_warga_heboh",
+        "id_bapak_tegas",
+        "id_pemuda_enerjik"
+      ],
+      "roles": [
+        "bagas",
+        "bang_rio",
+        "dani"
+      ],
+      "avgSpeed": 1.19,
+      "hookWords": "Pernah lagi naik",
+      "lastSpeaker": "narrator",
+      "lastMood": "punchline"
+    },
+    {
+      "slug": "kampung-bentar-doang",
+      "beats": 25,
+      "words": 200,
+      "shots": 0,
+      "durationS": 59.5,
+      "meanShotS": null,
+      "scenes": 0,
+      "dominantShare": 0,
+      "cutawayShots": 0,
+      "cutawayShare": 0,
+      "cutawayStart": null,
+      "camCalls": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "narratorVoice": "id_male",
+      "roleVoices": [
+        "id_male_alt",
+        "id_male_alt",
+        "id_female"
+      ],
+      "roles": [
+        "ujang",
+        "kang_ban",
+        "bu_marni"
+      ],
+      "avgSpeed": null,
+      "hookWords": "Di kampung ini,",
+      "lastSpeaker": "ujang",
+      "lastMood": "dialogue"
+    },
+    {
+      "slug": "kampung-nyiram-aspal-subuh",
+      "beats": 20,
+      "words": 194,
+      "shots": 12,
+      "durationS": null,
+      "meanShotS": null,
+      "scenes": 2,
+      "dominantScene": "loc_warung_pagi",
+      "dominantShare": null,
+      "cutawayShots": 0,
+      "cutawayShare": 0,
+      "cutawayStart": null,
+      "camCalls": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        3,
+        0,
+        0,
+        0,
+        5,
+        0,
+        0
+      ],
+      "narratorVoice": "id_male",
+      "roleVoices": [
+        "id_male_young",
+        "id_male_warm",
+        "id_female",
+        "id_male_alt"
+      ],
+      "roles": [
+        "raka",
+        "pak_darman",
+        "bu_yati",
+        "pak_rt"
+      ],
+      "avgSpeed": null,
+      "hookWords": "Di kampung ini,",
+      "lastSpeaker": "narator",
+      "lastMood": "punchline"
+    },
+    {
+      "slug": "kampung-pamer-genteng",
+      "beats": 24,
+      "words": 196,
+      "shots": 0,
+      "durationS": 61.5,
+      "meanShotS": null,
+      "scenes": 0,
+      "dominantShare": 0,
+      "cutawayShots": 0,
+      "cutawayShare": 0,
+      "cutawayStart": null,
+      "camCalls": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "narratorVoice": "id_male",
+      "roleVoices": [
+        "id_male_alt",
+        "id_female",
+        "id_male_alt"
+      ],
+      "roles": [
+        "somad",
+        "bu_siti",
+        "pak_rt"
+      ],
+      "avgSpeed": null,
+      "hookWords": "Di kampung ini,",
+      "lastSpeaker": "bu_siti",
+      "lastMood": "dialogue"
+    },
+    {
+      "slug": "pov-dompet-gajian",
+      "beats": 17,
+      "words": 160,
+      "shots": 0,
+      "durationS": 64.4,
+      "meanShotS": null,
+      "scenes": 0,
+      "dominantShare": 0,
+      "cutawayShots": 0,
+      "cutawayShare": 0,
+      "cutawayStart": null,
+      "camCalls": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "narratorVoice": null,
+      "roleVoices": [
+        "id_male",
+        "id_male_alt",
+        "id_female"
+      ],
+      "roles": [
+        "dompet",
+        "budi",
+        "kasir"
+      ],
+      "avgSpeed": null,
+      "hookWords": "Setiap tanggal dua",
+      "lastSpeaker": "dompet",
+      "lastMood": "punchline"
+    }
+  ],
+  "recurring": [
+    [
+      "pak_rt",
+      7
+    ],
+    [
+      "bu_siti",
+      4
+    ],
+    [
+      "bagas",
+      2
+    ],
+    [
+      "pak_udin",
+      2
+    ]
+  ],
+  "narrators": {
+    "id_male": 6,
+    "id_male_doc": 6,
+    "null": 1
+  },
+  "pairs": [
+    {
+      "a": "jamu-air-gula",
+      "b": "gorengan-lima-ratus",
+      "score": 0.85,
+      "parts": {
+        "beats": 1,
+        "shots": 1,
+        "runtime": 1,
+        "cutawayPos": 1,
+        "oneLocation": 0,
+        "camera": 0.9309833391855565,
+        "narrator": 1,
+        "roleVoices": 1,
+        "roles": 0.5,
+        "speed": 1
+      }
+    },
+    {
+      "a": "gosip-tiga-kampung",
+      "b": "gorengan-lima-ratus",
+      "score": 0.84,
+      "parts": {
+        "beats": 1,
+        "shots": 1,
+        "runtime": 1,
+        "cutawayPos": 1,
+        "oneLocation": 0,
+        "camera": 0.879664438186246,
+        "narrator": 1,
+        "roleVoices": 1,
+        "roles": 0.5,
+        "speed": 1
+      }
+    },
+    {
+      "a": "gosip-tiga-kampung",
+      "b": "jamu-air-gula",
+      "score": 0.81,
+      "parts": {
+        "beats": 1,
+        "shots": 1,
+        "runtime": 0,
+        "cutawayPos": 1,
+        "oneLocation": 0,
+        "camera": 0.9296222517045284,
+        "narrator": 1,
+        "roleVoices": 1,
+        "roles": 1,
+        "speed": 1
+      }
+    },
+    {
+      "a": "dangdut-tiga-kampung",
+      "b": "jamu-air-gula",
+      "score": 0.79,
+      "parts": {
+        "beats": 1,
+        "shots": 1,
+        "runtime": 1,
+        "cutawayPos": 1,
+        "oneLocation": 0,
+        "camera": 0.9250931726772973,
+        "narrator": 1,
+        "roleVoices": 0.6666666666666666,
+        "roles": 0.25,
+        "speed": 1
+      }
+    },
+    {
+      "a": "dangdut-tiga-kampung",
+      "b": "gosip-tiga-kampung",
+      "score": 0.72,
+      "parts": {
+        "beats": 1,
+        "shots": 1,
+        "runtime": 0,
+        "cutawayPos": 1,
+        "oneLocation": 0,
+        "camera": 0.9101780887092489,
+        "narrator": 1,
+        "roleVoices": 0.6666666666666666,
+        "roles": 0.25,
+        "speed": 1
+      }
+    },
+    {
+      "a": "wrapped-audio-twin-gang",
+      "b": "hihu-standar-motor-trust-issue",
+      "score": 0.7,
+      "parts": {
+        "beats": 1,
+        "shots": 1,
+        "runtime": 1,
+        "cutawayPos": 1,
+        "oneLocation": 0,
+        "camera": 0.6783559614750908,
+        "narrator": 1,
+        "roleVoices": 0.6,
+        "roles": 0,
+        "speed": 0
+      }
+    },
+    {
+      "a": "kentongan-salah-kode-ronda",
+      "b": "wrapped-akun-patungan-rt05",
+      "score": 0.69,
+      "parts": {
+        "beats": 0,
+        "shots": 1,
+        "runtime": 1,
+        "cutawayPos": 1,
+        "oneLocation": 1,
+        "camera": 0.9452234092780889,
+        "narrator": 1,
+        "roleVoices": 0.5,
+        "roles": 0,
+        "speed": 0
+      }
+    },
+    {
+      "a": "jamu-air-gula",
+      "b": "hihu-standar-motor-trust-issue",
+      "score": 0.63,
+      "parts": {
+        "beats": 1,
+        "shots": 1,
+        "runtime": 1,
+        "cutawayPos": 0,
+        "oneLocation": 0,
+        "camera": 0.7682212795973759,
+        "narrator": 1,
+        "roleVoices": 0.5,
+        "roles": 0,
+        "speed": 1
+      }
+    },
+    {
+      "a": "wrapped-audio-twin-gang",
+      "b": "jamu-air-gula",
+      "score": 0.62,
+      "parts": {
+        "beats": 1,
+        "shots": 1,
+        "runtime": 1,
+        "cutawayPos": 0,
+        "oneLocation": 0,
+        "camera": 0.8830215713766958,
+        "narrator": 1,
+        "roleVoices": 0.6,
+        "roles": 0,
+        "speed": 0
+      }
+    },
+    {
+      "a": "wrapped-audio-twin-gang",
+      "b": "gorengan-lima-ratus",
+      "score": 0.62,
+      "parts": {
+        "beats": 1,
+        "shots": 1,
+        "runtime": 1,
+        "cutawayPos": 0,
+        "oneLocation": 0,
+        "camera": 0.8848451656428336,
+        "narrator": 1,
+        "roleVoices": 0.6,
+        "roles": 0,
+        "speed": 0
+      }
+    },
+    {
+      "a": "gosip-tiga-kampung",
+      "b": "hihu-standar-motor-trust-issue",
+      "score": 0.62,
+      "parts": {
+        "beats": 1,
+        "shots": 1,
+        "runtime": 1,
+        "cutawayPos": 0,
+        "oneLocation": 0,
+        "camera": 0.7039533729502659,
+        "narrator": 1,
+        "roleVoices": 0.5,
+        "roles": 0,
+        "speed": 1
+      }
+    },
+    {
+      "a": "wrapped-audio-twin-gang",
+      "b": "gosip-tiga-kampung",
+      "score": 0.61,
+      "parts": {
+        "beats": 1,
+        "shots": 1,
+        "runtime": 1,
+        "cutawayPos": 0,
+        "oneLocation": 0,
+        "camera": 0.8232218629196946,
+        "narrator": 1,
+        "roleVoices": 0.6,
+        "roles": 0,
+        "speed": 0
+      }
+    },
+    {
+      "a": "warung-toa-ayam-subuh",
+      "b": "kentongan-salah-kode-ronda",
+      "score": 0.6,
+      "parts": {
+        "beats": 1,
+        "shots": 1,
+        "runtime": 0,
+        "cutawayPos": 0,
+        "oneLocation": 0,
+        "camera": 0.9731236802019037,
+        "narrator": 1,
+        "roleVoices": 0.6,
+        "roles": 0,
+        "speed": 1
+      }
+    },
+    {
+      "a": "dangdut-tiga-kampung",
+      "b": "gorengan-lima-ratus",
+      "score": 0.6,
+      "parts": {
+        "beats": 1,
+        "shots": 1,
+        "runtime": 0,
+        "cutawayPos": 0,
+        "oneLocation": 0,
+        "camera": 0.7932606696964324,
+        "narrator": 1,
+        "roleVoices": 0.6666666666666666,
+        "roles": 0.25,
+        "speed": 1
+      }
+    },
+    {
+      "a": "gorengan-lima-ratus",
+      "b": "hihu-standar-motor-trust-issue",
+      "score": 0.6,
+      "parts": {
+        "beats": 1,
+        "shots": 1,
+        "runtime": 1,
+        "cutawayPos": 0,
+        "oneLocation": 0,
+        "camera": 0.565395552819034,
+        "narrator": 1,
+        "roleVoices": 0.5,
+        "roles": 0,
+        "speed": 1
+      }
+    },
+    {
+      "a": "dangdut-tiga-kampung",
+      "b": "hihu-standar-motor-trust-issue",
+      "score": 0.59,
+      "parts": {
+        "beats": 1,
+        "shots": 1,
+        "runtime": 0,
+        "cutawayPos": 0,
+        "oneLocation": 0,
+        "camera": 0.8450114077310071,
+        "narrator": 1,
+        "roleVoices": 0.6666666666666666,
+        "roles": 0,
+        "speed": 1
+      }
+    },
+    {
+      "a": "dangdut-tiga-kampung",
+      "b": "wrapped-audio-twin-gang",
+      "score": 0.58,
+      "parts": {
+        "beats": 1,
+        "shots": 1,
+        "runtime": 1,
+        "cutawayPos": 0,
+        "oneLocation": 0,
+        "camera": 0.7665695441245899,
+        "narrator": 1,
+        "roleVoices": 0.4,
+        "roles": 0,
+        "speed": 0
+      }
+    },
+    {
+      "a": "wrapped-akun-patungan-rt05",
+      "b": "gorengan-lima-ratus",
+      "score": 0.53,
+      "parts": {
+        "beats": 0,
+        "shots": 1,
+        "runtime": 0,
+        "cutawayPos": 1,
+        "oneLocation": 1,
+        "camera": 0.7013496272071492,
+        "narrator": 0,
+        "roleVoices": 0.6,
+        "roles": 0.14285714285714285,
+        "speed": 0
+      }
+    },
+    {
+      "a": "kentongan-salah-kode-ronda",
+      "b": "dangdut-tiga-kampung",
+      "score": 0.49,
+      "parts": {
+        "beats": 0,
+        "shots": 1,
+        "runtime": 1,
+        "cutawayPos": 1,
+        "oneLocation": 0,
+        "camera": 0.7971167975920695,
+        "narrator": 0,
+        "roleVoices": 0.2,
+        "roles": 0,
+        "speed": 1
+      }
+    },
+    {
+      "a": "wrapped-akun-patungan-rt05",
+      "b": "dangdut-tiga-kampung",
+      "score": 0.49,
+      "parts": {
+        "beats": 0,
+        "shots": 1,
+        "runtime": 1,
+        "cutawayPos": 1,
+        "oneLocation": 0,
+        "camera": 0.8166584397024209,
+        "narrator": 0,
+        "roleVoices": 0.4,
+        "roles": 0.16666666666666666,
+        "speed": 0
+      }
+    },
+    {
+      "a": "kentongan-salah-kode-ronda",
+      "b": "jamu-air-gula",
+      "score": 0.44,
+      "parts": {
+        "beats": 0,
+        "shots": 1,
+        "runtime": 0,
+        "cutawayPos": 1,
+        "oneLocation": 0,
+        "camera": 0.7708687846369005,
+        "narrator": 0,
+        "roleVoices": 0.4,
+        "roles": 0,
+        "speed": 1
+      }
+    },
+    {
+      "a": "wrapped-akun-patungan-rt05",
+      "b": "jamu-air-gula",
+      "score": 0.44,
+      "parts": {
+        "beats": 0,
+        "shots": 1,
+        "runtime": 0,
+        "cutawayPos": 1,
+        "oneLocation": 0,
+        "camera": 0.821778068481821,
+        "narrator": 0,
+        "roleVoices": 0.6,
+        "roles": 0.14285714285714285,
+        "speed": 0
+      }
+    },
+    {
+      "a": "kentongan-salah-kode-ronda",
+      "b": "gorengan-lima-ratus",
+      "score": 0.43,
+      "parts": {
+        "beats": 0,
+        "shots": 1,
+        "runtime": 0,
+        "cutawayPos": 0,
+        "oneLocation": 1,
+        "camera": 0.6821910402406466,
+        "narrator": 0,
+        "roleVoices": 0.4,
+        "roles": 0,
+        "speed": 1
+      }
+    },
+    {
+      "a": "kentongan-salah-kode-ronda",
+      "b": "gosip-tiga-kampung",
+      "score": 0.42,
+      "parts": {
+        "beats": 0,
+        "shots": 1,
+        "runtime": 0,
+        "cutawayPos": 1,
+        "oneLocation": 0,
+        "camera": 0.6437427761961776,
+        "narrator": 0,
+        "roleVoices": 0.4,
+        "roles": 0,
+        "speed": 1
+      }
+    },
+    {
+      "a": "wrapped-akun-patungan-rt05",
+      "b": "gosip-tiga-kampung",
+      "score": 0.42,
+      "parts": {
+        "beats": 0,
+        "shots": 1,
+        "runtime": 0,
+        "cutawayPos": 1,
+        "oneLocation": 0,
+        "camera": 0.6961432213383857,
+        "narrator": 0,
+        "roleVoices": 0.6,
+        "roles": 0.14285714285714285,
+        "speed": 0
+      }
+    },
+    {
+      "a": "warung-toa-ayam-subuh",
+      "b": "wrapped-akun-patungan-rt05",
+      "score": 0.4,
+      "parts": {
+        "beats": 0,
+        "shots": 1,
+        "runtime": 0,
+        "cutawayPos": 0,
+        "oneLocation": 0,
+        "camera": 0.9362446269827142,
+        "narrator": 1,
+        "roleVoices": 0.5,
+        "roles": 0,
+        "speed": 0
+      }
+    },
+    {
+      "a": "wrapped-akun-patungan-rt05",
+      "b": "wrapped-audio-twin-gang",
+      "score": 0.36,
+      "parts": {
+        "beats": 0,
+        "shots": 1,
+        "runtime": 0,
+        "cutawayPos": 0,
+        "oneLocation": 0,
+        "camera": 0.7714542762891773,
+        "narrator": 0,
+        "roleVoices": 1,
+        "roles": 0,
+        "speed": 0
+      }
+    },
+    {
+      "a": "warung-toa-ayam-subuh",
+      "b": "hihu-standar-motor-trust-issue",
+      "score": 0.35,
+      "parts": {
+        "beats": 0,
+        "shots": 1,
+        "runtime": 0,
+        "cutawayPos": 0,
+        "oneLocation": 0,
+        "camera": 0.7916290811272905,
+        "narrator": 0,
+        "roleVoices": 0.4,
+        "roles": 0.16666666666666666,
+        "speed": 1
+      }
+    },
+    {
+      "a": "kentongan-salah-kode-ronda",
+      "b": "hihu-standar-motor-trust-issue",
+      "score": 0.34,
+      "parts": {
+        "beats": 0,
+        "shots": 1,
+        "runtime": 0,
+        "cutawayPos": 0,
+        "oneLocation": 0,
+        "camera": 0.8064799043160181,
+        "narrator": 0,
+        "roleVoices": 0.4,
+        "roles": 0,
+        "speed": 1
+      }
+    },
+    {
+      "a": "wrapped-akun-patungan-rt05",
+      "b": "hihu-standar-motor-trust-issue",
+      "score": 0.33,
+      "parts": {
+        "beats": 0,
+        "shots": 1,
+        "runtime": 0,
+        "cutawayPos": 0,
+        "oneLocation": 0,
+        "camera": 0.8759390165484031,
+        "narrator": 0,
+        "roleVoices": 0.6,
+        "roles": 0,
+        "speed": 0
+      }
+    },
+    {
+      "a": "warung-toa-ayam-subuh",
+      "b": "dangdut-tiga-kampung",
+      "score": 0.32,
+      "parts": {
+        "beats": 0,
+        "shots": 1,
+        "runtime": 0,
+        "cutawayPos": 0,
+        "oneLocation": 0,
+        "camera": 0.8442428660460971,
+        "narrator": 0,
+        "roleVoices": 0.2,
+        "roles": 0,
+        "speed": 1
+      }
+    },
+    {
+      "a": "warung-toa-ayam-subuh",
+      "b": "jamu-air-gula",
+      "score": 0.32,
+      "parts": {
+        "beats": 0,
+        "shots": 1,
+        "runtime": 0,
+        "cutawayPos": 0,
+        "oneLocation": 0,
+        "camera": 0.8409583811804633,
+        "narrator": 0,
+        "roleVoices": 0.16666666666666666,
+        "roles": 0,
+        "speed": 1
+      }
+    },
+    {
+      "a": "warung-toa-ayam-subuh",
+      "b": "gorengan-lima-ratus",
+      "score": 0.31,
+      "parts": {
+        "beats": 0,
+        "shots": 1,
+        "runtime": 0,
+        "cutawayPos": 0,
+        "oneLocation": 0,
+        "camera": 0.7604171655967964,
+        "narrator": 0,
+        "roleVoices": 0.16666666666666666,
+        "roles": 0,
+        "speed": 1
+      }
+    },
+    {
+      "a": "warung-toa-ayam-subuh",
+      "b": "wrapped-audio-twin-gang",
+      "score": 0.3,
+      "parts": {
+        "beats": 0,
+        "shots": 1,
+        "runtime": 0,
+        "cutawayPos": 0,
+        "oneLocation": 0,
+        "camera": 0.7483368055104992,
+        "narrator": 0,
+        "roleVoices": 0.5,
+        "roles": 0,
+        "speed": 0
+      }
+    },
+    {
+      "a": "warung-toa-ayam-subuh",
+      "b": "gosip-tiga-kampung",
+      "score": 0.3,
+      "parts": {
+        "beats": 0,
+        "shots": 1,
+        "runtime": 0,
+        "cutawayPos": 0,
+        "oneLocation": 0,
+        "camera": 0.7007648882267351,
+        "narrator": 0,
+        "roleVoices": 0.16666666666666666,
+        "roles": 0,
+        "speed": 1
+      }
+    },
+    {
+      "a": "kentongan-salah-kode-ronda",
+      "b": "wrapped-audio-twin-gang",
+      "score": 0.29,
+      "parts": {
+        "beats": 0,
+        "shots": 1,
+        "runtime": 0,
+        "cutawayPos": 0,
+        "oneLocation": 0,
+        "camera": 0.6529286250990105,
+        "narrator": 0,
+        "roleVoices": 0.5,
+        "roles": 0,
+        "speed": 0
+      }
+    }
+  ],
+  "meanTemplateSimilarity": 0.521
+}

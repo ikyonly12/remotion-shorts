@@ -32,7 +32,13 @@
     "dev": "remotion studio",
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
-    "lint": "eslint src && tsc"
+    "lint": "eslint src && tsc",
+    "qa:channels": "node scripts/qa_channels.mjs",
+    "qa:variety": "node scripts/qa_story_variety.mjs",
+    "audit:repetition": "node scripts/audit_repetition.mjs",
+    "plan": "node scripts/plan_episode.mjs",
+    "upload": "node uploader/cli.mjs",
+    "test:uploader": "node --test uploader/test/uploader.test.mjs"
   },
   "allowScripts": {
     "esbuild": false

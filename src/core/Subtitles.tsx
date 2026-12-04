@@ -3,11 +3,14 @@
 // currently spoken word highlighted in #FACC15, safely above mobile UI margins.
 import React, { useMemo } from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import type { CaptionStyle } from "./channels";
 
 export type WordTiming = {
   word: string;
   s: number;
   e: number;
+  speaker?: string;
+  mood?: string;
 };
 
 export type PhraseChunk = {
@@ -131,6 +134,12 @@ export const Subtitles: React.FC<{
   subtitleStyle?: "bold" | "editorial";
   watermarkPlacement?: WatermarkPlacement;
   watermarkBottomPx?: number;
+  /**
+   * Channel caption design (config/channels.json). `preset: "bold" | "editorial"` keeps the legacy look
+   * (only chunking + highlight come from the channel); `preset: "custom"` drives font, case, stroke, box
+   * and entrance animation. Omitted = byte-identical legacy behaviour.
+   */
+  captionStyle?: CaptionStyle;
 }> = ({
   words,
   maxWords = 3,
@@ -141,15 +150,23 @@ export const Subtitles: React.FC<{
   subtitleStyle = "bold",
   watermarkPlacement = "below",
   watermarkBottomPx,
+  captionStyle,
 }) => {
-    const isEd = subtitleStyle === "editorial";
-    const preset = SUBTITLE_PRESETS[subtitleStyle];
-    const resolvedFontSize = fontSize ?? preset.fontSize;
+    const custom = captionStyle && captionStyle.preset === "custom" ? captionStyle : null;
+    const styleKey: "bold" | "editorial" =
+      captionStyle && captionStyle.preset !== "custom" ? captionStyle.preset : subtitleStyle;
+    const isEd = styleKey === "editorial";
+    const preset = SUBTITLE_PRESETS[styleKey];
+    const effMaxWords = captionStyle ? captionStyle.max_words : maxWords;
+    const effMaxChars = captionStyle ? captionStyle.max_chars : 22;
+    const effHighlight = captionStyle ? captionStyle.highlight_color : highlightColor;
+    const resolvedFontSize = fontSize ?? custom?.font_size ?? preset.fontSize;
+    const anim = custom?.anim ?? "pop";
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
     const t = frame / fps;
 
-    const chunks = useMemo(() => chunkWords(words, maxWords), [words, maxWords]);
+    const chunks = useMemo(() => chunkWords(words, effMaxWords, effMaxChars), [words, effMaxWords, effMaxChars]);
     const active = chunks.find((c) => t >= c.start - 0.04 && t <= c.end + 0.14);
 
     if (!active && !watermark) return null;
@@ -158,9 +175,19 @@ export const Subtitles: React.FC<{
     const pop = spring({
       frame: Math.max(0, frame - chunkStartFrame),
       fps,
-      config: { damping: 18, stiffness: 260, mass: 0.5 },
+      config:
+        anim === "bounce"
+          ? { damping: 9, stiffness: 240, mass: 0.6 }
+          : { damping: 18, stiffness: 260, mass: 0.5 },
     });
-    const scale = interpolate(pop, [0, 1], [0.92, 1.0]);
+    const popClamped = Math.min(1, Math.max(0, pop));
+    let enter: React.CSSProperties;
+    if (anim === "none" || anim === "typewriter") enter = { transform: "scale(1)" };
+    else if (anim === "slide_up") enter = { transform: `translateY(${(1 - popClamped) * 44}px)`, opacity: Math.min(1, popClamped * 1.5) };
+    else if (anim === "fade") enter = { transform: "scale(1)", opacity: popClamped };
+    else if (anim === "bounce") enter = { transform: `scale(${interpolate(pop, [0, 1], [0.62, 1.0])})` };
+    else enter = { transform: `scale(${interpolate(pop, [0, 1], [0.92, 1.0])})` };
+
     const wmPos = resolveWatermarkPosition({
       bottomPx,
       wmFontSize: preset.wmFontSize,
@@ -169,21 +196,31 @@ export const Subtitles: React.FC<{
       watermarkBottomPx,
     });
 
+    const wordStroke = custom
+      ? custom.stroke_px > 0 ? `${custom.stroke_px}px ${custom.stroke_color}` : undefined
+      : preset.WebkitTextStroke;
+    const wordShadow = custom
+      ? custom.box ? "none" : custom.stroke_px > 0 ? preset.textShadow : "0 3px 10px rgba(0,0,0,0.55)"
+      : preset.textShadow;
+    const baseText = custom?.text_color ?? "#FFFFFF";
+
     return (
       <AbsoluteFill style={{ pointerEvents: "none", justifyContent: "flex-end", alignItems: "center", paddingBottom: bottomPx }}>
         {active ? (
           <div
             style={{
-              transform: `scale(${scale})`,
+              ...enter,
               transformOrigin: "center bottom",
               maxWidth: 900,
-              padding: "0 44px",
+              padding: custom?.box ? `${custom.box.pad_y}px ${custom.box.pad_x}px` : "0 44px",
+              ...(custom?.box ? { background: custom.box.bg, borderRadius: custom.box.radius_px } : {}),
               textAlign: "center",
-              fontFamily: "'Inter', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif",
-              fontWeight: preset.fontWeight,
+              fontFamily: custom?.font_family ?? "'Inter', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif",
+              fontWeight: custom?.font_weight ?? preset.fontWeight,
               fontSize: resolvedFontSize,
               lineHeight: 1.18,
-              letterSpacing: "0.01em",
+              letterSpacing: custom ? `${custom.letter_spacing_em}em` : "0.01em",
+              textTransform: custom?.uppercase ? "uppercase" : "none",
               display: "flex",
               flexWrap: "wrap",
               justifyContent: "center",
@@ -192,7 +229,8 @@ export const Subtitles: React.FC<{
           >
             {active.words.map((w, idx) => {
               const isCurrent = t >= w.s - 0.03 && t <= w.e + 0.05;
-              const wordColor = isCurrent ? highlightColor : "#FFFFFF";
+              const wordColor = isCurrent ? effHighlight : baseText;
+              const hidden = anim === "typewriter" && t < w.s - 0.02;
               return (
                 <span
                   key={`${idx}-${w.s}`}
@@ -201,9 +239,10 @@ export const Subtitles: React.FC<{
                     transform: isCurrent ? "scale(1.06)" : "scale(1)",
                     display: "inline-block",
                     padding: isCurrent ? "0 4px" : "0 1px",
-                    WebkitTextStroke: preset.WebkitTextStroke,
+                    WebkitTextStroke: wordStroke,
                     paintOrder: "stroke fill",
-                    textShadow: preset.textShadow,
+                    textShadow: wordShadow,
+                    visibility: hidden ? "hidden" : "visible",
                   }}
                 >
                   {w.word}

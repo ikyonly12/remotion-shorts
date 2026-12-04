@@ -374,6 +374,32 @@ assert.equal(
   `Expected 2 [DENSITY_QUOTA] failures (per-location 13 > 12 + total 21 > 20), got:\n${quotaViol.join("\n")}`,
 );
 
+// Negative test 9 (L120): [ACTOR_DISMOUNT_TELEPORT] must fire when a rider teleports >0.9m off a vehicle, and pass at <=0.5m next to stopped bike.
+const locA = calMod.CALIBRATION_BREAKDOWN.locations[0];
+const ridingBeat = {
+  ...calMod.CALIBRATION_BEATS[0],
+  id: 1,
+  locationId: locA.id,
+  requiredInFrameProps: [],
+  actorMotions: [{ id: "rider_a", mode: "ride_moto", from: [0, 0, -2], to: [0, 0, -4], durationSec: 1.5 }],
+};
+const teleportDismount = {
+  ...calMod.CALIBRATION_BEATS[1],
+  id: 2,
+  locationId: locA.id,
+  requiredInFrameProps: [],
+  actorMotions: [{ id: "rider_a", mode: "stand", from: [2.2, 0, -4], to: [2.2, 0, -4], durationSec: 1.0 }],
+};
+const validDismount = {
+  ...teleportDismount,
+  actorMotions: [{ id: "rider_a", mode: "crouch", from: [-0.45, 0, -4.1], to: [-0.45, 0, -4.1], durationSec: 1.0 }],
+};
+const dismountBadRes = bp.validateStoryBreakdown({ title: "Teleport Dismount", locations: [locA], beats: [ridingBeat, teleportDismount] });
+assert.equal(dismountBadRes.valid, false);
+assert.ok(dismountBadRes.violations.some((v) => v.includes("[ACTOR_DISMOUNT_TELEPORT]")), "Expected [ACTOR_DISMOUNT_TELEPORT] failure");
+const dismountOkRes = bp.validateStoryBreakdown({ title: "Clean Dismount", locations: [locA], beats: [ridingBeat, validDismount] });
+assert.equal(dismountOkRes.valid, true, `Clean adjacent dismount must pass, got:\n${dismountOkRes.violations.join("\n")}`);
+
 // Stage 3 (S5e): run the diversity gates on REAL episode breakdowns.
 // Only when the target is src/series/<slug>/breakdown.ts (not the
 // calibration breakdown, not scratch fixtures). Missing ledger file =

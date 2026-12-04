@@ -52,3 +52,12 @@ python -u scripts/check_and_render.py --slug <slug> --comp <CompId> --stage pref
 Full WebGL rendering runs cleanly on GitHub Actions (`ubuntu-latest`, SwiftShader):
 1. **Cloud Stills QA (`scale=1`)**: Dispatch `.github/workflows/render-stills.yml`, run `scripts/qa_stills.py` + `scripts/build_contact_sheet.py`, and inspect stills visually against `.agents/skills/toon-3d-story-shorts/references/L1_QUALITY_CONTRACT.md`.
 2. **20-Shard Production Render (`1080x1920`, 30 fps)**: Dispatch `.github/workflows/render-sharded.yml` (`20` shards × `2` tabs + `-14 LUFS` audio muxing), then validate the final MP4 with `python scripts/short_qa.py`.
+
+## Channels, Story Formats & Auto-Uploader
+
+Five channel brands (`config/channels.json`), 14 story formats (`config/story_formats.json`) and nine looks
+(`config/looks.json`) keep episodes from converging on one template. Plan a new episode with
+`npm run plan -- --channel kota.neon --slug <slug>`, then `npm run qa:variety -- <slug>` must pass before preflight.
+`npm run audit:repetition` and `python scripts/audit_palette.py` measure how repetitive the back catalogue is
+(findings: `docs/AUDIT_2026-12-05.md`). The uploader (`npm run upload -- doctor`) is documented in
+`uploader/README.md`; it is dry-run by default and uses official platform APIs only.

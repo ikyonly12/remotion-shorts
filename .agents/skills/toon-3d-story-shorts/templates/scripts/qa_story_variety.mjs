@@ -1,0 +1,151 @@
+#!/usr/bin/env node
+/**
+ * Story-variety gate — stops "same video, different topic".
+ *
+ * The 2026-12 audit (scripts/audit_repetition.mjs) measured pairwise TEMPLATE similarity up to 0.85 between
+ * consecutive episodes: identical 12-beat / 20-shot skeleton, one cutaway at 60-70%, the same three recurring
+ * roles, the same narrator + role voice map, the same warm look. The older anti-repetition gates compared
+ * archetype / seed / outfit labels; none looked at the SHAPE of the episode. This one does.
+ *
+ *   node scripts/qa_story_variety.mjs <slug>        gate one episode (needs src/series/<slug>/FORMAT.json)
+ *   node scripts/qa_story_variety.mjs --history     print each channel's history + what is allowed next
+ *   node scripts/qa_story_variety.mjs --self-test   negative controls for every tag (no files needed)
+ *
+ * Tags (hard unless noted): FORMAT_UNDECLARED FORMAT_UNKNOWN FORMAT_NOT_FOR_CHANNEL FORMAT_REPEAT
+ * FORMAT_HOOK_MISMATCH FORMAT_ENDING_MISMATCH HOOK_REPEAT ENDING_REPEAT LOOK_NOT_FOR_CHANNEL LOOK_REPEAT
+ * WORLD_NOT_FOR_CHANNEL WORLD_NOT_FOR_FORMAT WORLD_REPEAT NARRATOR_NOT_IN_POOL NARRATOR_VOICE_REPEAT
+ * NARRATOR_MISMATCH RECURRING_ROLES_TOO_MANY ROLE_OVERUSED STRUCTURE_{BEATS,SHOTS,RUNTIME,LOCATIONS,CUTAWAY,
+ * NARRATOR} CHANNEL_{RUNTIME,PACING} TEMPLATE_TOO_SIMILAR | warnings: TEMPLATE_SIMILAR CHANNEL_WPS
+ * STRUCTURE_CAST STRUCTURE_CUTAWAY_POS CAST_VOICE_BLOCK_REPEAT RECURRING_ROLE_ABSENT
+ *
+ * Episodes listed under legacy.episodes in config/story_formats.json are classified, never gated (they feed
+ * history so the NEXT episode must differ from them). Any other src/series/<slug> without FORMAT.json fails
+ * FORMAT_UNDECLARED, so the gate cannot be dodged by omission.
+ */
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { measureEpisode, readJson } from "./lib/episode_metrics.mjs";
+import { allowedChoices, buildHistory, evaluate, loadConfig, validateDeclaration } from "./lib/variety_rules.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SERIES = path.join(ROOT, "src", "series");
+
+function selfTest() {
+  const cfg = loadConfig(ROOT);
+  const mk = (over = {}) => ({
+    slug: "x", channel: "kota.neon", date: "2026-12-06", format: "cold_open_rewind", hook_type: "result_first", ending_type: "twist_reversal",
+    look: "neon_nocturne", world_domain: "street_kampung", narration: "narrator_vo", narrator_voice: "id_male_smooth", recurring_roles: [], ...over,
+  });
+  const meas = (over = {}) => ({
+    slug: "x", beats: 11, words: 150, shots: 17, durationS: 44, meanShotS: 2.6, wordsPerS: 3.4, scenes: 3, locations: 3, dominantScene: "a",
+    dominantShare: 0.4, cutawayShots: 2, cutawayBlocks: 1, cutawayShare: 0.1, cutawayStart: 0.5, camCalls: [2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    narratorVoice: "id_male_smooth", hasNarrator: true, roleVoices: ["id_warga_heboh", "id_pemuda_enerjik"], roles: ["rafi", "sinta"], avgSpeed: 1.2, ...over,
+  });
+  const past = (o) => ({ channel: "kota.neon", legacy: false, date: "2026-12-01", roles: [], roleVoices: [], recurringRoles: [], metrics: null, narratorVoice: null, ...o });
+  const tags = (r) => r.errors.map((e) => e.match(/^\[([A-Z_]+)\]/)[1]);
+  const run = (hist, cand, m = meas()) => evaluate(cfg, hist, cand, m);
+
+  // clean baseline passes
+  const clean = run([], mk());
+  assert.deepEqual(clean.errors, [], "clean candidate must pass: " + clean.errors.join(" | "));
+
+  // each control must raise exactly its tag
+  const ctl = [
+    ["FORMAT_REPEAT", [past({ slug: "p", format: "cold_open_rewind", hook: "visual_only", ending: "loop_to_hook", look: "sodium_vapor_night", world: "interior", narratorVoice: "id_male_young" })], mk()],
+    ["HOOK_REPEAT", [past({ slug: "p", format: "split_screen_ab", hook: "result_first", ending: "open_question", look: "sodium_vapor_night", world: "interior", narratorVoice: "id_male_young" })], mk()],
+    ["ENDING_REPEAT", [past({ slug: "p", format: "split_screen_ab", hook: "question", ending: "twist_reversal", look: "sodium_vapor_night", world: "interior", narratorVoice: "id_male_young" })], mk()],
+    ["LOOK_REPEAT", [past({ slug: "p", format: "split_screen_ab", hook: "question", ending: "open_question", look: "neon_nocturne", world: "interior", narratorVoice: "id_male_young" })], mk()],
+    ["WORLD_REPEAT", [past({ slug: "p", format: "split_screen_ab", hook: "question", ending: "open_question", look: "sodium_vapor_night", world: "street_kampung", narratorVoice: "id_male_young" })], mk()],
+    ["NARRATOR_VOICE_REPEAT", [past({ slug: "p", format: "split_screen_ab", hook: "question", ending: "open_question", look: "sodium_vapor_night", world: "interior", narratorVoice: "id_male_smooth" })], mk()],
+    ["FORMAT_NOT_FOR_CHANNEL", [], mk({ format: "myth_trial", hook_type: "claim_challenge", ending_type: "moral_line", world_domain: "interior" })],
+    ["FORMAT_HOOK_MISMATCH", [], mk({ hook_type: "countdown" })],
+    ["FORMAT_ENDING_MISMATCH", [], mk({ ending_type: "moral_line" })],
+    ["LOOK_NOT_FOR_CHANNEL", [], mk({ look: "pastel_high_key" })],
+    ["WORLD_NOT_FOR_CHANNEL", [], mk({ world_domain: "rice_field" })],
+    ["NARRATOR_NOT_IN_POOL", [], mk({ narrator_voice: "id_ibu_sepuh" })],
+    ["RECURRING_ROLES_TOO_MANY", [], mk({ recurring_roles: ["a", "b"] })],
+  ];
+  for (const [tag, hist, cand] of ctl) {
+    const r = run(hist, cand);
+    assert(tags(r).includes(tag), `control ${tag} did not fire (got: ${tags(r).join(", ") || "nothing"})`);
+  }
+  // measured controls
+  const mctl = [
+    ["STRUCTURE_BEATS", meas({ beats: 12 + 6 })],
+    ["STRUCTURE_SHOTS", meas({ shots: 40 })],
+    ["STRUCTURE_RUNTIME", meas({ durationS: 90 })],
+    ["CHANNEL_PACING", meas({ meanShotS: 5.5 })],
+    ["STRUCTURE_LOCATIONS", meas({ locations: 1 })],
+    ["STRUCTURE_CUTAWAY", meas({ cutawayBlocks: 5 })],
+    ["NARRATOR_MISMATCH", meas({ narratorVoice: "id_male_young" })],
+  ];
+  for (const [tag, m] of mctl) {
+    const r = run([], mk(), m);
+    assert(tags(r).includes(tag), `measured control ${tag} did not fire (got: ${tags(r).join(", ") || "nothing"})`);
+  }
+  // ROLE_OVERUSED: a role in 2 of the last 5 -> third use blocked unless declared recurring
+  const hist = [1, 2].map((i) => past({ slug: `h${i}`, format: i === 1 ? "split_screen_ab" : "countdown_vignettes", hook: i === 1 ? "question" : "number_shock", ending: i === 1 ? "open_question" : "moral_line", look: i === 1 ? "teal_orange_cinema" : "sodium_vapor_night", world: i === 1 ? "interior" : "multi_stop_route", narratorVoice: i === 1 ? "id_male_young" : "id_male_energetic", roles: ["rafi"] }));
+  assert(tags(run(hist, mk(), meas({ roles: ["rafi", "sinta"] }))).includes("ROLE_OVERUSED"), "control ROLE_OVERUSED did not fire");
+  assert(!tags(run(hist, mk({ recurring_roles: ["rafi"] }), meas({ roles: ["rafi", "sinta"] }))).includes("ROLE_OVERUSED"), "declared series regular must be allowed");
+  // TEMPLATE_TOO_SIMILAR: a clone of the previous episode's shape
+  const cloneM = meas();
+  const hClone = [past({ slug: "clone", format: "split_screen_ab", hook: "question", ending: "open_question", look: "sodium_vapor_night", world: "interior", narratorVoice: "id_male_young", metrics: { ...cloneM, narratorVoice: "id_male_smooth" }, roleVoices: cloneM.roleVoices, roles: cloneM.roles })];
+  assert(tags(run(hClone, mk(), cloneM)).includes("TEMPLATE_TOO_SIMILAR"), "control TEMPLATE_TOO_SIMILAR did not fire");
+  // validateDeclaration
+  assert(validateDeclaration({ slug: "x" }).length >= 5, "declaration validator must flag missing fields");
+  // allowedChoices never offers a blocked option
+  const ac = allowedChoices(cfg, "kota.neon", hClone);
+  assert(!ac.formats.includes("split_screen_ab"), "allowedChoices offered a format inside the window");
+  assert(!ac.looks.includes("sodium_vapor_night"), "allowedChoices offered a look inside the window");
+  console.log("[STORY VARIETY SELF-TEST PASS] 13 declaration controls + 7 measured controls + role/template/series-regular/allowed-choices checks.");
+}
+
+function printHistory(cfg) {
+  const hist = buildHistory(ROOT, cfg);
+  for (const ch of cfg.channels) {
+    const mine = hist.filter((h) => h.channel === ch.id);
+    console.log(`\n=== ${ch.id} (${ch.status}) — ${mine.length} episode(s) ===`);
+    for (const h of mine.slice(-6)) console.log(" ", h.slug.padEnd(34), (h.format ?? "?").padEnd(26), (h.hook ?? "?").padEnd(14), (h.ending ?? "?").padEnd(14), (h.look ?? "?").padEnd(20), h.world ?? "?");
+    const a = allowedChoices(cfg, ch.id, hist);
+    console.log("  next allowed formats :", a.formats.join(", ") || "(none)");
+    console.log("  next allowed looks   :", a.looks.join(", ") || "(none)");
+    console.log("  next allowed worlds  :", a.worlds.join(", "));
+    console.log("  next narrator voices :", a.narrators.join(", "));
+    console.log("  banned roles (>=2/5) :", a.bannedRoles.join(", ") || "none");
+  }
+}
+
+const arg = process.argv[2];
+if (!arg) { console.error("Usage: node scripts/qa_story_variety.mjs <slug>|--history|--self-test"); process.exit(2); }
+if (arg === "--self-test") { selfTest(); process.exit(0); }
+const cfg = loadConfig(ROOT);
+if (arg === "--history") { printHistory(cfg); process.exit(0); }
+
+const slug = path.basename(arg.replace(/[\\/]+$/, ""));
+const dir = path.join(SERIES, slug);
+if (!fs.existsSync(dir)) { console.error(`[STORY VARIETY] no such episode folder ${dir}`); process.exit(2); }
+if (cfg.formatsCfg.legacy.episodes.includes(slug)) {
+  console.log(`[STORY VARIETY] ${slug} is a classified legacy episode — not gated (it feeds history for the next episode).`);
+  process.exit(0);
+}
+const fp = path.join(dir, "FORMAT.json");
+if (!fs.existsSync(fp)) {
+  console.error(`[FORMAT_UNDECLARED] ${path.relative(ROOT, dir)}/FORMAT.json is missing. Run: node scripts/plan_episode.mjs --channel <id> --slug ${slug}`);
+  process.exit(1);
+}
+const decl = readJson(fp);
+const declErrors = validateDeclaration({ ...decl, slug });
+if (declErrors.length) { console.error(declErrors.join("\n")); process.exit(1); }
+const history = buildHistory(ROOT, cfg, { excludeSlug: slug });
+const measured = measureEpisode(SERIES, slug);
+const { errors, warnings } = evaluate(cfg, history, { ...decl, slug }, measured);
+console.log(`[STORY VARIETY] ${slug} · channel ${decl.channel} · format ${decl.format} · look ${decl.look} · ${measured ? "structure measured" : "pre-production (declaration only — story.ts/voice not written yet)"}`);
+for (const w of warnings) console.log("  WARN", w);
+if (errors.length) {
+  for (const e of errors) console.error("  FAIL", e);
+  console.error(`\n[STORY VARIETY FAIL] ${errors.length} violation(s). Fix the episode or re-plan: node scripts/plan_episode.mjs --channel ${decl.channel}`);
+  process.exit(1);
+}
+console.log("[STORY VARIETY PASS]");

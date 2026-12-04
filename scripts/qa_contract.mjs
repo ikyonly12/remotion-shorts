@@ -437,4 +437,12 @@ const collapseMod = await import("./qa_world_collapse.mjs");
 const collapseRes = collapseMod.runCollapseSelfTests();
 assert.equal(collapseRes.passed, 4, "Expected all 4 world-collapse guard controls to pass");
 
-console.log("[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics, clean commercial release gates, §8 real-episode world audit, §8B bespoke setting / anti-collapse & §9 real-episode set-logic audit verified.");
+// §10 Channel Styles + Look Bible + Story Variety (config/*.json is the single source of truth)
+const childProc = await import("node:child_process");
+for (const [script, args] of [["scripts/qa_channels.mjs", []], ["scripts/qa_story_variety.mjs", ["--self-test"]]]) {
+  const r = childProc.spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+  assert.equal(r.status, 0, `${script} failed:
+${r.stdout}
+${r.stderr}`);
+}
+console.log("[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics, clean commercial release gates, §8 real-episode world audit, §8B bespoke setting / anti-collapse & §9 real-episode set-logic audit & §10 channel styles / look bible / story variety verified.");

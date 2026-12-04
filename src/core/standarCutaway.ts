@@ -127,14 +127,16 @@ export function createStandarTrustCutawayRig(opts: { key: string }): {
   frameStub.castShadow = true;
   group.add(frameStub);
 
-  // Articulated kickstand bar
+  // Articulated kickstand bar + cam tab tripping switch plunger
   const legGeo = new THREE.CylinderGeometry(0.032, 0.04, 0.68, 12);
   legGeo.translate(0, -0.34, 0);
   const legMat = makePBRMat({ key: `stc_lg_${key}`, color: "#2b323c", roughness: 0.35, metalness: 0.72 });
   const legMesh = new THREE.Mesh(legGeo, legMat);
   const padMesh = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.036, 0.14), chromeMat);
   padMesh.position.set(0, -0.68, 0);
-  bracketPivot.add(legMesh, padMesh);
+  const camTab = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.05, 0.06), chromeMat);
+  camTab.position.set(0.05, 0.04, 0.03);
+  bracketPivot.add(legMesh, padMesh, camTab);
   group.add(bracketPivot);
 
   // Visible coil spring connecting frame to leg
@@ -143,13 +145,63 @@ export function createStandarTrustCutawayRig(opts: { key: string }): {
   springCoil.rotation.z = -0.62;
   group.add(springCoil);
 
-  // Glowing Side Stand Switch sensor box + ignition spark indicator orb
+  // Glowing Side Stand Switch sensor box + mechanical plunger + breaker contact + ignition spark indicator orb
   const switchBody = new THREE.Mesh(
     new THREE.BoxGeometry(0.19, 0.14, 0.16),
     makePBRMat({ key: `stc_sw_${key}`, color: "#9c2f27", roughness: 0.4 }),
   );
   switchBody.position.set(0.42, 1.48, 0.04);
   group.add(switchBody);
+
+  const plungerMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.11, 10), chromeMat);
+  plungerMesh.position.set(0.32, 1.44, 0.04);
+  plungerMesh.rotation.z = Math.PI * 0.5;
+  group.add(plungerMesh);
+
+  // Ignition circuit copper wire + articulated contact arm (opens gap clearly on cut-off) + travelling current pulse
+  const wireLiveMat = new THREE.MeshStandardMaterial({
+    color: "#3dd66e",
+    emissive: "#28b856",
+    emissiveIntensity: 0.9,
+    roughness: 0.3,
+  });
+  const wirePre = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.14, 10), wireLiveMat);
+  wirePre.rotation.z = Math.PI * 0.5;
+  wirePre.position.set(0.55, 1.49, 0.06);
+  group.add(wirePre);
+
+  const breakerPivot = new THREE.Group();
+  breakerPivot.position.set(0.61, 1.49, 0.06);
+  const breakerGeo = new THREE.CylinderGeometry(0.015, 0.015, 0.13, 10);
+  breakerGeo.rotateZ(-Math.PI * 0.5);
+  breakerGeo.translate(0.065, 0, 0);
+  const breakerMat = new THREE.MeshStandardMaterial({
+    color: "#ffe178",
+    emissive: "#ffbe3b",
+    emissiveIntensity: 0.95,
+    roughness: 0.28,
+  });
+  const breakerArm = new THREE.Mesh(breakerGeo, breakerMat);
+  breakerPivot.add(breakerArm);
+  group.add(breakerPivot);
+
+  const wirePostMat = new THREE.MeshStandardMaterial({
+    color: "#3dd66e",
+    emissive: "#28b856",
+    emissiveIntensity: 0.9,
+    roughness: 0.3,
+  });
+  const wirePost = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.12, 10), wirePostMat);
+  wirePost.rotation.z = Math.PI * 0.5;
+  wirePost.position.set(0.76, 1.49, 0.06);
+  group.add(wirePost);
+
+  const pulseBead = new THREE.Mesh(
+    new THREE.SphereGeometry(0.028, 12, 10),
+    new THREE.MeshStandardMaterial({ color: "#b6ffd0", emissive: "#5cff9c", emissiveIntensity: 1.8, roughness: 0.2 }),
+  );
+  pulseBead.position.set(0.55, 1.49, 0.08);
+  group.add(pulseBead);
 
   const sparkOrbMat = new THREE.MeshStandardMaterial({
     color: "#3dd66e",
@@ -158,8 +210,18 @@ export function createStandarTrustCutawayRig(opts: { key: string }): {
     roughness: 0.25,
   });
   const sparkOrb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), sparkOrbMat);
-  sparkOrb.position.set(0.82, 1.50, 0.06);
+  sparkOrb.position.set(0.86, 1.50, 0.06);
   group.add(sparkOrb);
+
+  // Lower right circuit state badge (mounted clearly right below sparkOrb, high above ground/subtitles)
+  const circuitPlaque = makePlaque(`stc_circ_${key}`, ["ARUS API: ON -> PUTUS"], "papan_kayu_cat", 0.62, 0.15, {
+    bg: "#1b242c",
+    accentBg: "#3dd66e",
+    textCol: "#f4efe0",
+    fontSize: 38,
+  });
+  circuitPlaque.position.set(0.72, 1.24, 0.05);
+  group.add(circuitPlaque);
 
   // Mounted above switch/bulb (y = 1.94) so it NEVER collides with lower-third subtitles!
   const statusPlaque = makePlaque(`stc_sts_${key}`, ["MESIN MATI OTOMATIS", "SAAT STANDAR TURUN"], "seng_jadul", 0.84, 0.25, {
@@ -181,17 +243,28 @@ export function createStandarTrustCutawayRig(opts: { key: string }): {
       const pulse = active && i === 2 ? 1.0 + Math.sin(u * 24) * 0.05 : 1.0;
       bars[i].scale.y = pulse;
     }
-    // Right kickstand drops sharply between u = 0.45..0.78 (1.28 rad = tucked -> 0.12 rad = dropped!)
+    // Right kickstand drops sharply between u = 0.42..0.74 (1.26 rad = tucked -> 0.08 rad = dropped!)
     const dropU = Math.max(0, Math.min(1, (u - 0.42) / 0.32));
     const smoothDrop = dropU * dropU * (3 - 2 * dropU);
     bracketPivot.rotation.z = -1.18 * (1 - smoothDrop) - 0.08;
     // Spring stretches visibly as stand drops
     springCoil.scale.y = 0.85 + smoothDrop * 0.42;
-    // Ignition spark cuts out to danger red at dropU > 0.5
+    plungerMesh.position.x = 0.32 - smoothDrop * 0.05;
+    // Ignition circuit physically opens contact arm + kills pulse flow across gap when dropped
+    const openFrac = Math.max(0, Math.min(1, (smoothDrop - 0.42) / 0.25));
+    breakerPivot.rotation.z = openFrac * 0.78;
     const cutOff = smoothDrop > 0.55;
+    breakerMat.color.set(cutOff ? "#ff685c" : "#ffe178");
+    breakerMat.emissive.set(cutOff ? "#e82b1e" : "#ffbe3b");
+    wirePostMat.color.set(cutOff ? "#424952" : "#3dd66e");
+    wirePostMat.emissive.set(cutOff ? "#16181c" : "#28b856");
+    wirePostMat.emissiveIntensity = cutOff ? 0.04 : 0.9;
+    pulseBead.visible = !cutOff;
+    pulseBead.position.x = 0.49 + ((u * 4.5) % 1) * 0.36;
+    // Ignition spark cuts out to danger red at dropU > 0.55
     sparkOrbMat.color.set(cutOff ? "#e8382c" : "#3dd66e");
     sparkOrbMat.emissive.set(cutOff ? "#d92218" : "#28b856");
-    sparkOrbMat.emissiveIntensity = cutOff ? 1.85 : 1.1;
+    sparkOrbMat.emissiveIntensity = cutOff ? (0.55 + Math.max(0, Math.sin(u * 36)) * 1.15) : 1.25;
   };
 
   return { group, update };
