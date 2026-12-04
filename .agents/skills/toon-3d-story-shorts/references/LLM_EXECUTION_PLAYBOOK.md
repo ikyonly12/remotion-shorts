@@ -257,3 +257,5 @@ After GitHub Actions finishes `render-sharded.yml` and you run `scripts/short_qa
    If any visual/audio flaw is spotted, record it immediately with `--mode feedback --auto-sync` and report it honestly to the user!
 
    > **CRITICAL (L032): `--mode learn` does NOT create lessons from QA defects** — it only computes the composite score and boosts 5 hardcoded lesson IDs. Every QA defect class MUST be recorded via `--mode feedback --slug <slug> --category <cat> --note "..." --severity high --auto-sync` BEFORE the episode is closed, or the defect class is never stored and will recur in the next episode.
+
+   > **CRITICAL (L050): the 3×3 stills QA grid is a live-log report, NOT a gate.** After sending the grid to the user, NEVER stop to wait for a verdict — the user already waived approval (grid → 1 fix round → full cloud render, directly). ep08 lost ~11.5 h because the coordinator stopped after the grid and waited until the user complained. The only valid stops are hard technical blockers, reported immediately.

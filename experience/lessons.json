@@ -726,6 +726,18 @@
       ],
       "enforced_by_gate": "human_feedback:background",
       "rule": "Never leave a large plain white side wall in the top-left of a follow-track shot: S6 upper-left was bare white plaster. Dress exposed sides or re-angle the track so the background is a dressed facade."
+    },
+    {
+      "id": "L050_QA_GRID_IS_NOT_A_GATE",
+      "category": "pipeline",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "gosip-tiga-kampung"
+      ],
+      "enforced_by_gate": "coordinator brief: delivery flow (live log)",
+      "rule": "After the 3x3 stills QA grid is sent to the user, NEVER stop to wait for a user verdict - the user already waived approval for this step (delivery rule 2026-12-04: grid -> 1 fix round -> full cloud render, directly). The grid is a live-log report, not a gate. Proceed immediately to the single fix round, then straight to the full cloud render. ep08 lost ~11.5 h of idle time because the coordinator stopped after sending the grid at 01:05 WIB and waited for a verdict until the user complained at 12:46 WIB. The only valid stop points are hard technical blockers (failed run, missing credential) - and even then report immediately, never sit silent. A coordinator that goes quiet after the grid has failed its brief."
     }
   ]
 }
