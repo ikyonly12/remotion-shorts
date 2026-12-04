@@ -279,10 +279,28 @@ def cmd_recall(slug: str) -> int:
     playbook = _load_json(PLAYBOOK_FILE, {"devices": []})
     episodes = _load_episodes()
 
-    used_arch = {e.get("archetype") for e in ledger.get("used_village_archetypes", [])}
-    avail_arch = [a for a in ledger.get("available_village_archetypes", []) if a not in used_arch]
+    # Anti-repetition window = the last 2 episodes (the same window the
+    # gates enforce: an archetype is "used up" only while it is recent).
+    # With 5 archetypes and 11 episodes, "never used in history" is
+    # exhausted — recommending from all-history would always be empty.
+    recent_arch = {e.get("archetype") for e in ledger.get("used_village_archetypes", [])[-2:]}
+    avail_arch = [a for a in ledger.get("available_village_archetypes", []) if a not in recent_arch]
     if not avail_arch:
-        avail_arch = ledger.get("available_village_archetypes", ["gang_padat_kota"])
+        # S5b (L083): FAIL CLOSED. The old fallback silently recommended
+        # ["gang_padat_kota"] — the single most-overused archetype (3x in
+        # a row: dangdut, wrapped-audio, gosip) — whenever nothing was
+        # "unused". A recall with no recommendable archetype means the
+        # archetype catalog is empty or every entry was just used; guessing
+        # the most-cliched one is worse than stopping. Fix the catalog
+        # (add a new regional archetype) instead of shipping a repeat.
+        print(
+            "[RECALL FAIL] No village archetype is available: every entry in "
+            "`available_village_archetypes` was used in the last 2 episodes, or the "
+            "catalog is empty. Refusing to fall back to 'gang_padat_kota' (S5b/L083) — "
+            "add a new regional archetype to the ledger catalog first.",
+            file=sys.stderr,
+        )
+        return 1
 
     used_moods = set(ledger.get("used_time_moods", []))
     next_moods = [m for m in ledger.get("preferred_next_time_moods", []) if m not in used_moods] or ["golden_afternoon"]
@@ -411,6 +429,26 @@ def _dim1_close_check(slug: str) -> tuple[bool, str]:
     )
 
 
+def _episode_fingerprint(slug: str) -> dict[str, Any]:
+    """Runs the set-novelty gate's --fingerprint for one episode (Stage 3,
+    S5c): street seed/layout, dressing triples, cast outfits, set hash.
+    Returns {} when the episode has no breakdown/world to fingerprint
+    (non-street episode) — the caller records what it can, never a fake."""
+    ep_dir = REPO / "src" / "series" / slug
+    bd = ep_dir / "breakdown.ts"
+    world = ep_dir / "world.ts"
+    if not bd.exists() or not world.exists():
+        return {}
+    try:
+        out = subprocess.check_output(
+            ["node", "scripts/qa_set_novelty.mjs", "--fingerprint", str(bd), str(world)],
+            text=True, stderr=subprocess.DEVNULL, cwd=str(REPO),
+        )
+        return json.loads(out)
+    except (subprocess.CalledProcessError, json.JSONDecodeError, OSError):
+        return {}
+
+
 def cmd_learn(
     slug: str,
     mp4: pathlib.Path,
@@ -472,12 +510,26 @@ def cmd_learn(
     _save_json(LESSONS_FILE, lessons_db)
 
     # Update Anti-Repetition Ledger (self-contained so anti-repetition works even when old src/series/* folders are deleted!)
+    # Stage 3 (S5c): the entry now records the SET FINGERPRINT, not just
+    # the label — street seed/layout, dressing triples, cast outfits and
+    # the content hash, so the next episode's novelty gate compares
+    # content against content.
+    fp = _episode_fingerprint(slug)
     ledger.setdefault("used_village_archetypes", []).append({
         "episode": slug,
         "archetype": archetype,
         "time_of_day": time_mood,
         "sign_styles": metrics.get("sign_styles_found", []),
         "uses_crowd": bool(metrics.get("uses_crowd", False)),
+        "street_seed": fp.get("street_seed"),
+        "street_layout": fp.get("street_layout"),
+        "street_length_m": fp.get("street_length_m"),
+        "street_alley_width_m": fp.get("street_alley_width_m"),
+        "street_gutter": fp.get("street_gutter", False),
+        "hero_lot": fp.get("hero_lot"),
+        "set_hash": fp.get("set_hash"),
+        "dressing": fp.get("dressing", []),
+        "cast": fp.get("cast", []),
     })
     if time_mood and time_mood not in ledger.get("used_time_moods", []):
         ledger.setdefault("used_time_moods", []).append(time_mood)

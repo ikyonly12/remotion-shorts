@@ -56,6 +56,66 @@ const cb = loadTsModule(targetArg);
 
 const breakdown = cb.CALIBRATION_BREAKDOWN || cb.STORY_BREAKDOWN || cb.BREAKDOWN;
 assert.ok(breakdown, `Expected ${targetArg} to export CALIBRATION_BREAKDOWN, STORY_BREAKDOWN, or BREAKDOWN`);
+
+/**
+ * Real `[ARCH_DIVERSITY]` + `[LIVED_IN_DENSITY]` gates (Stage 3, S5e —
+ * L085/L086). L004/L007 USED TO CLAIM these tags while grep proved
+ * neither existed anywhere in the code; they now exist here, in this
+ * file, exactly as claimed:
+ *
+ * - `[ARCH_DIVERSITY]` (L004): the episode's villageArchetype must not
+ *   repeat either of the last 2 ledger episodes, AND
+ *   `worldContext.contextualStructures` must list >= 3 DISTINCT
+ *   script-specific structures (the "mix >= 3 building types" half of
+ *   the rule — the archetype half alone is a label check).
+ * - `[LIVED_IN_DENSITY]` (L007): every exterior location must declare
+ *   >= 1 ambient prop, and the episode >= 6 ambient props in total.
+ *   Calibrated on shipped episodes (ep07: 14, ep08: 11, ep09: 8 total;
+ *   every street location >= 1) — the floor is below every shipped
+ *   episode, so it catches empty streets, not real ones.
+ *
+ * Pure function (ledger injected) so the negative tests below can run it
+ * hermetically. The CLI only calls it for real episode breakdowns
+ * (`src/series/<slug>/breakdown.ts`, not scratch fixtures, not the
+ * calibration breakdown).
+ */
+export function checkEpisodeDiversity(breakdown, slug, ledger) {
+  const violations = [];
+  const wc = breakdown.worldContext;
+  if (!wc) return violations;
+  const entries = (ledger?.used_village_archetypes ?? []).filter((e) => e.episode !== slug);
+  const arch = wc.villageArchetype;
+  if (arch) {
+    const recent = entries.slice(-2).map((e) => e.archetype);
+    if (recent.includes(arch)) {
+      violations.push(
+        `[ARCH_DIVERSITY] villageArchetype=${arch} repeats one of the last 2 episodes (${recent.join(", ")}) — pick an unused regional archetype!`,
+      );
+    }
+    const structures = new Set((wc.contextualStructures ?? []).filter(Boolean));
+    if (structures.size < 3) {
+      violations.push(
+        `[ARCH_DIVERSITY] worldContext.contextualStructures lists only ${structures.size} distinct structure(s) — mix >= 3 distinct building/structure types (1F, 2F kontrakan, limasan, warung/kiosk, stilt) with varied footprints, roofs and heights.`,
+      );
+    }
+  }
+  let totalAmbient = 0;
+  for (const loc of breakdown.locations ?? []) {
+    const n = (loc.ambientProps ?? []).length;
+    totalAmbient += n;
+    if (loc.horizon?.biome !== "indoor_enclosed" && n < 1) {
+      violations.push(
+        `[LIVED_IN_DENSITY] Location '${loc.id}' declares 0 ambient props — a lived-in street needs >= 1 ambient prop per exterior location (pot, bin, chair, lamp, sign).`,
+      );
+    }
+  }
+  if (totalAmbient < 6) {
+    violations.push(
+      `[LIVED_IN_DENSITY] Episode declares only ${totalAmbient} ambient props in total (< 6) — dress the street with real CC0 micro-clutter, not an empty road.`,
+    );
+  }
+  return violations;
+}
 const audit = bp.validateStoryBreakdown(breakdown);
 const beats = breakdown.beats;
 console.log(`[BREAKDOWN AUDIT] "${breakdown.title}" (${targetArg}) -> valid=${audit.valid}, violations=${audit.violations.length}`);
@@ -235,5 +295,65 @@ const sunkRes = bp.validateStoryBreakdown({
 });
 assert.equal(sunkRes.valid, false);
 assert.ok(sunkRes.violations.some((v) => v.includes("[SUPPORT_ON_TOP]")), "Expected [SUPPORT_ON_TOP] failure for glass below table top");
+
+// Negative test 8 (S5e, L085/L086): [ARCH_DIVERSITY] + [LIVED_IN_DENSITY]
+// are REAL now — a synthetic episode that repeats the last-2 archetype,
+// lists 1 contextual structure, and dresses 2 locations with only 2
+// ambient props must fail on BOTH tags; the fixed version must pass.
+const inlineLedger = { used_village_archetypes: [
+  { episode: "prev-a", archetype: "gang_padat_kota" },
+  { episode: "prev-b", archetype: "kampung_jawa_tradisional" },
+] };
+const staleBreakdown = {
+  worldContext: {
+    villageArchetype: "gang_padat_kota",
+    contextualStructures: ["kontrakan_1F"],
+  },
+  locations: [
+    { id: "loc_street", horizon: { biome: "kampung_pagi" }, ambientProps: [{ id: "p1" }] },
+    { id: "loc_warung", horizon: { biome: "kampung_pagi" }, ambientProps: [{ id: "p2" }] },
+  ],
+};
+const staleViol = checkEpisodeDiversity(staleBreakdown, "test-next", inlineLedger);
+assert.ok(staleViol.some((v) => v.includes("[ARCH_DIVERSITY]")), `Expected [ARCH_DIVERSITY] failure, got:\n${staleViol.join("\n")}`);
+assert.ok(staleViol.some((v) => v.includes("[LIVED_IN_DENSITY]")), `Expected [LIVED_IN_DENSITY] failure, got:\n${staleViol.join("\n")}`);
+const freshBreakdown = {
+  worldContext: {
+    villageArchetype: "kampung_pesisir_panggung",
+    contextualStructures: ["rumah_panggung", "warung_kopi", "jembatan_kayu", "perahu_nelayan"],
+  },
+  locations: [
+    { id: "loc_street", horizon: { biome: "kampung_pagi" }, ambientProps: [{ id: "p1" }, { id: "p2" }, { id: "p3" }] },
+    { id: "loc_warung", horizon: { biome: "kampung_pagi" }, ambientProps: [{ id: "p4" }, { id: "p5" }, { id: "p6" }] },
+  ],
+};
+assert.deepEqual(
+  checkEpisodeDiversity(freshBreakdown, "test-next", inlineLedger),
+  [],
+  "A fresh archetype + 4 distinct structures + 6 ambient props must pass both diversity gates",
+);
+
+// Stage 3 (S5e): run the diversity gates on REAL episode breakdowns.
+// Only when the target is src/series/<slug>/breakdown.ts (not the
+// calibration breakdown, not scratch fixtures). Missing ledger file =
+// skip with a warning (the gate must not fail a build over a missing
+// ledger — the novelty gate enforces the same rules with a hard fail
+// when the ledger exists).
+const episodeMatch = targetArg.match(/src\/series\/([^/]+)\/breakdown\.ts$/);
+if (episodeMatch && !episodeMatch[1].startsWith("scratch-")) {
+  const ledgerPath = path.resolve("experience/anti_repetition_ledger.json");
+  if (fs.existsSync(ledgerPath)) {
+    const ledger = JSON.parse(fs.readFileSync(ledgerPath, "utf8"));
+    const diversityViolations = checkEpisodeDiversity(breakdown, episodeMatch[1], ledger);
+    for (const v of diversityViolations) console.error(v);
+    assert.equal(
+      diversityViolations.length,
+      0,
+      `${episodeMatch[1]} failed the episode-diversity gates (${diversityViolations.length} violation(s))`,
+    );
+  } else {
+    console.warn(`[DIVERSITY SKIP] Ledger not found at ${ledgerPath} — diversity gates skipped.`);
+  }
+}
 
 console.log("[BREAKDOWN QA PASS] LocationBible x MoodRecipe, horizon grounding, real-world logic, script-visual, & v2.1 speaker/sync/locomotion/door/asset gates verified.");
