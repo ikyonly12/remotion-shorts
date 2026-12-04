@@ -311,10 +311,17 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
         run(["node", "scripts/qa_world_audit.mjs", breakdown_ts, world_ts])
     elif os.path.exists(breakdown_ts):
         raise RuntimeError(f"World audit cannot run: {ep_dir} has breakdown.ts but no world.ts — every episode needs a real world.ts to audit against")
+    # S7 (Stage 2): the set-logic gate runs on the same pair — semantic
+    # checks the world audit cannot do (plant-vs-surface, furniture-vs-
+    # water, character staging vs gutter, dry-land access to every hero
+    # lot). A breakdown that passes the world audit can still fail here
+    # (a character staged in the gutter, a plant on the plank deck).
+    if os.path.exists(breakdown_ts) and os.path.exists(world_ts):
+        run(["node", "scripts/qa_set_logic.mjs", breakdown_ts, world_ts])
     check_v3_anti_laziness_gates(slug, ep_dir, lines_json, legacy=legacy)
     run(["npx", "tsc", "--noEmit"])
     run(["npx", "eslint", "src/core", ep_dir, "src/Root.tsx"])
-    print("[PREFLIGHT PASS] TypeScript, ESLint, Prop Contract, StoryBreakdown, World Audit, Anti-Laziness v3.3, Subtitle CSS, Camera Diversity, TTS, & -14 LUFS verified!", flush=True)
+    print("[PREFLIGHT PASS] TypeScript, ESLint, Prop Contract, StoryBreakdown, World Audit, Set Logic, Anti-Laziness v3.3, Subtitle CSS, Camera Diversity, TTS, & -14 LUFS verified!", flush=True)
     return dur, int(round(dur * 30))
 
 

@@ -14,6 +14,7 @@ import { GosipTigaKali, GOSIP_TIGA_KAMPUNG_FRAMES } from "./series/gosip-tiga-ka
 import { JamuAirGula, JAMU_AIR_GULA_FRAMES } from "./series/jamu-air-gula/JamuAirGula";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 import { ScratchStage1 } from "./series/scratch-stage1/ScratchStage1";
+import { ScratchStage2 } from "./series/scratch-stage2/ScratchStage2";
 
 export const RemotionRoot: React.FC = () => {
 	return (
@@ -134,6 +135,15 @@ export const RemotionRoot: React.FC = () => {
 			<Composition
 				id="ScratchStage1"
 				component={ScratchStage1}
+				durationInFrames={120}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			{/* Stage 2 scratch (S7 set-logic proof — NOT an episode) */}
+			<Composition
+				id="ScratchStage2"
+				component={ScratchStage2}
 				durationInFrames={120}
 				fps={30}
 				width={1080}

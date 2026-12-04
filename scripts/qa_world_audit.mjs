@@ -208,7 +208,7 @@ function parseStreets(worldTxt) {
   return { streets, unreplayable };
 }
 
-/** Literal `placeCC0Model(<tpl>, { pos: [x, y, z], ... })` positions in world.ts (identifier-based pos is skipped — it comes from a breakdown const, which corroborates by construction). */
+/** Literal `placeCC0Model(<tpl>, { pos: [x, y, z], ... })` positions in world.ts (identifier-based pos is skipped — it comes from a breakdown const, which corroborates by construction). `template` is the CC0 model key (`anthurium_botany_01`, `woodentable_01`, …) when the call passes `assets.glbs.<key>` / `CC0_MODELS.<key>` — `qa_set_logic.mjs` classifies literals by it. */
 function parsePlaceCC0Literals(worldTxt) {
   const out = [];
   const callRe = /placeCC0Model\s*\(/g;
@@ -217,11 +217,60 @@ function parsePlaceCC0Literals(worldTxt) {
     const slice = worldTxt.slice(m.index, m.index + 600);
     const pm = slice.match(/pos:\s*\[\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\]/);
     if (!pm) continue;
+    const tm = slice.match(/(?:assets\.glbs|CC0_MODELS)\.(\w+)/);
     const line = worldTxt.slice(0, m.index).split("\n").length;
-    out.push({ x: Number(pm[1]), y: Number(pm[2]), z: Number(pm[3]), line });
+    out.push({ x: Number(pm[1]), y: Number(pm[2]), z: Number(pm[3]), line, template: tm ? tm[1] : null });
   }
   return out;
 }
+
+const PLANT_TEMPLATE_TOKENS = [
+  "plant", "fern", "anthurium", "tree", "shrub", "weed", "grass", "palm",
+  "bush", "flower", "bamboo", "sprout",
+];
+const FURNITURE_TEMPLATE_KINDS = [
+  "table", "chair", "bench", "stool", "crate", "bed", "sofa", "desk",
+  "shelf", "cabinet",
+];
+
+/** Classifies a CC0 template key as a plant / furniture kind for the set-logic gate (`qa_set_logic.mjs`); null when the template carries no kind the gate checks (bins, lamps, utility boxes). */
+export function kindFromTemplate(tpl) {
+  const t = (tpl ?? "").toLowerCase();
+  if (!t) return null;
+  if (PLANT_TEMPLATE_TOKENS.some((tok) => t.includes(tok))) return "plant";
+  for (const k of FURNITURE_TEMPLATE_KINDS) {
+    if (t.includes(k)) return k;
+  }
+  return null;
+}
+
+/**
+ * Replays every parsed street into real surface zones (offset by the
+ * street-group position) via the real `computeStreetSurfaceZones` from
+ * `src/core/architecture.ts`. Exported so `qa_set_logic.mjs` (S7) replays
+ * the EXACT same geometry instead of duplicating the street math.
+ */
+export function replayStreets(streets, arch) {
+  const replayed = [];
+  for (const st of streets) {
+    const plan = arch.computeStreetSurfaceZones({
+      key: st.key,
+      archetype: st.archetype,
+      alleyWidthM: st.alleyWidthM ?? undefined,
+      lengthM: st.lengthM,
+      withDrainGutter: st.withDrainGutter,
+      reserveHeroLot: st.reserveHeroLot ?? undefined,
+      layout: st.layout,
+    });
+    const [ox, , oz] = st.offset;
+    const zones = plan.zones.map((z) => ({ ...z, xMin: z.xMin + ox, xMax: z.xMax + ox, zMin: z.zMin + oz, zMax: z.zMax + oz }));
+    const heroLots = plan.heroLots.map((h) => ({ ...h, pos: [h.pos[0] + ox, h.pos[1], h.pos[2] + oz] }));
+    replayed.push({ ...st, zones, heroLots, gutterSide: plan.gutterSide, gutterX: plan.gutterX === null ? null : plan.gutterX + ox, roadEdge: plan.roadEdge });
+  }
+  return replayed;
+}
+
+export { loadTsModule, parseStreets, parsePlaceCC0Literals };
 
 const STRUCTURE_KINDS = new Set([
   "structure", "house", "shop", "stall", "warung", "building", "kiosk", "booth", "pos_ronda", "cart", "pole",
@@ -261,22 +310,7 @@ export function auditWorldVsBreakdown(breakdown, breakdownModule, worldTxt, mods
   }
 
   // Replay each street into real zones (offset by the street-group position).
-  const replayed = [];
-  for (const st of replayableStreets) {
-    const plan = arch.computeStreetSurfaceZones({
-      key: st.key,
-      archetype: st.archetype,
-      alleyWidthM: st.alleyWidthM ?? undefined,
-      lengthM: st.lengthM,
-      withDrainGutter: st.withDrainGutter,
-      reserveHeroLot: st.reserveHeroLot ?? undefined,
-      layout: st.layout,
-    });
-    const [ox, , oz] = st.offset;
-    const zones = plan.zones.map((z) => ({ ...z, xMin: z.xMin + ox, xMax: z.xMax + ox, zMin: z.zMin + oz, zMax: z.zMax + oz }));
-    const heroLots = plan.heroLots.map((h) => ({ ...h, pos: [h.pos[0] + ox, h.pos[1], h.pos[2] + oz] }));
-    replayed.push({ ...st, zones, heroLots, gutterSide: plan.gutterSide, gutterX: plan.gutterX === null ? null : plan.gutterX + ox });
-  }
+  const replayed = replayStreets(replayableStreets, arch);
 
   const inStreetFootprint = (x, z, st) =>
     Math.abs(x - st.offset[0]) <= 13.5 && Math.abs(z - st.offset[2]) <= st.lengthM / 2 + 2.5;
