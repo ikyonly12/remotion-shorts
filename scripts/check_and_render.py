@@ -14,6 +14,7 @@ Usage:
   python scripts/check_and_render.py --slug ep01-sample --comp Ep01Sample --stage render --frame-end 1800
 """
 import argparse
+import glob
 import json
 import os
 import re
@@ -325,6 +326,38 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     return dur, int(round(dur * 30))
 
 
+def resolve_prev_episode(slug: str):
+    """Previous shipped episode (S7 comparison frame): the last entry in
+    experience/episodes.jsonl that is not this slug, with local stills +
+    story.ts. Returns (prev_slug, stills_dir, story_path) or None when
+    there is no previous episode or its stills are unavailable locally
+    (first episode, or out/qa cleaned) — the caller then warns instead
+    of enforcing the comparison frame at sheet-build time (the stills
+    checklist still requires a comparison verdict before render)."""
+    eps_path = os.path.join("experience", "episodes.jsonl")
+    if not os.path.exists(eps_path):
+        return None
+    prev = None
+    for line in open(eps_path, encoding="utf-8"):
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            rec = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if rec.get("episode_id") and rec["episode_id"] != slug:
+            prev = rec["episode_id"]
+    if not prev:
+        return None
+    stills_dir = os.path.join("out", "qa", prev, "stills")
+    story_path = os.path.join("src", "series", prev, "story.ts")
+    if not os.path.isdir(stills_dir) or not glob.glob(os.path.join(stills_dir, "*.jpg")) or not os.path.exists(story_path):
+        print(f"[COMPARE] Previous episode '{prev}' found but its local stills/story are unavailable — build the grid with an explicit --compare frame before presenting it as QA.", flush=True)
+        return None
+    return prev, stills_dir, story_path
+
+
 def trigger_and_wait_workflow(workflow: str, fields: dict[str, str], poll_sec: int = 12) -> str:
     cmd = ["gh", "workflow", "run", workflow]
     for k, v in fields.items():
@@ -377,11 +410,45 @@ def main():
         os.makedirs(out_stills, exist_ok=True)
         run(["gh", "run", "download", run_id, "-n", "stills", "-D", out_stills])
         run([sys.executable, "scripts/qa_stills.py", out_stills])
+        # S7 (L076): the grid must cover EVERY shot including the callback
+        # beat, and carry 1 comparison frame vs the previous episode.
+        # --require-compare + coverage FAIL the sheet build when either is
+        # missing — re-run render-stills with frames inside the listed
+        # ranges, then rebuild the sheet.
+        ep_dir = os.path.join("src", "series", args.slug)
         sheet_out = os.path.join("out", "qa", args.slug, f"sheet_{args.slug}.jpg")
-        run([sys.executable, "scripts/build_contact_sheet.py", out_stills, sheet_out, "--cols", "5"])
-        print(f"[STILLS READY] QA passed | stills: {out_stills} | grid: {sheet_out}", flush=True)
+        sheet_cmd = [sys.executable, "scripts/build_contact_sheet.py", out_stills, sheet_out, "--cols", "5",
+                     "--story", os.path.join(ep_dir, "story.ts"),
+                     "--breakdown", os.path.join(ep_dir, "breakdown.ts")]
+        prev = resolve_prev_episode(args.slug)
+        if prev:
+            prev_slug, prev_stills, prev_story = prev
+            sheet_cmd += ["--require-compare", "--prev-stills", prev_stills, "--prev-story", prev_story]
+            print(f"[COMPARE] Grid requires 1 comparison frame from previous episode '{prev_slug}'", flush=True)
+        else:
+            print("[COMPARE] No previous episode with local stills — grid built WITHOUT a comparison frame; add one explicitly (--compare) before presenting the grid as QA.", flush=True)
+        run(sheet_cmd)
+        # S7 (L075): generate the structured per-location stills checklist
+        # for the reviewer to fill after looking at the grid.
+        checklist_path = os.path.join("out", "qa", args.slug, "stills_checklist.json")
+        run(["node", "scripts/qa_stills_checklist.mjs", "init",
+             "--breakdown", os.path.join(ep_dir, "breakdown.ts"),
+             "--story", os.path.join(ep_dir, "story.ts"),
+             "--slug", args.slug, "--out", checklist_path])
+        print(f"[STILLS READY] QA passed | stills: {out_stills} | grid: {sheet_out} | checklist: {checklist_path}", flush=True)
 
     if args.stage in ("render", "all"):
+        # S7 (L075): the stills checklist is a HARD gate before the
+        # 20-shard render — it must exist, be complete (every check has a
+        # verdict + verifying frame), and be green (no FAIL verdicts).
+        # A FAIL verdict means: fix round, re-still, update the verdict.
+        checklist_path = os.path.join("out", "qa", args.slug, "stills_checklist.json")
+        if not os.path.exists(checklist_path):
+            raise RuntimeError(
+                f"Stills checklist missing: {checklist_path} — run the stills stage and fill one verdict + frame per check "
+                f"(scripts/qa_stills_checklist.mjs) before rendering"
+            )
+        run(["node", "scripts/qa_stills_checklist.mjs", "check", checklist_path])
         out_name = f"{args.slug}-1080p.mp4"
         mix_rel = f"src/series/{args.slug}/audio/mix.wav"
         run_id = trigger_and_wait_workflow("render-sharded.yml", {
