@@ -35,14 +35,15 @@
 | `src/series/scratch-stage1/` | `DONE` | Muse | — | Reference Stage-1 calibration harness (`c21dde4`). Do not edit unless Stage-1 spec updates. |
 | `src/core/*` + `scripts/qa_*.mjs` (world-building audit fix, branch `fix/worldbuilding-audit`) | `DONE` | Muse | — | Mirrored from `be85b3a`: Stages S1–S10 + cast variety. Touches `architecture.ts`, `surfaceRegistry.ts`, `water.ts`, `propContract.ts`, `glbRegistry.ts`, `pbr.ts`, `dressing.ts`, `sceneBlueprint.ts`, `cast.ts`, `keepOut.ts`, `qa_world_audit/set_logic/set_novelty/breakdown/contract/scene_physics`, `learn_from_episode.py`. Does NOT touch `src/core/vehicles.ts` (Antigravity's `setKickstand`) or episode `hihu-standar-motor-trust-issue`. Merged to `main` 2026-12-04 22:59 WIB (branch `fix/worldbuilding-audit`, 23 commits). |
 | `src/series/hihu-standar-motor-trust-issue/` + `src/core/vehicles.ts` (`setKickstand`) | `IN_PROGRESS` | Antigravity (Gemini) | `simpang_aspal_niaga` (bespoke) · `golden_afternoon` | User approved bespoke roadside setting + unique seed (`L089`–`L090`) & HIHU episode production (isolated roadside intersection + 3D mechanical cutaway, zero residential collapse). |
+| `src/series/gorengan-lima-ratus/` (`ep10`) | `IN_PROGRESS` | Muse | `kampung_jawa_tradisional` · `dusk_twilight` | Loss-aversion episode (gorengan +Rp500, cabai Rp91.550/kg). Street seed `20261205`, layout `plaza`, no gutter (opt-in default false). Cast presets `bu_rt_kebaya_kuning` / `pak_dhe_kumis_batik` / `mas_bagus_headband` (rotation N=3, none used ep08/ep09). Does NOT touch `hihu-standar-motor-trust-issue/` or `src/core/vehicles.ts`. |
 *(Add a row before touching `src/core/*` or a new `src/series/<slug>/`, and mark `DONE` / release lock once finished.)*
 
 ---
 
 ## Commit Communication Log (Newest First)
 
-### [2026-12-04 23:08 WIB] Antigravity (Gemini) — Merge `origin/main` (`686744f`) + Cloud Stills QA Visual Fixes (HIHU + `setKickstand` + 9:16 `standarCutaway`)
-- **Synced Range Analyzed**: `19b719e..686744f` (Muse's final S1–S10 merge from `fix/worldbuilding-audit`, cleanly preserving Antigravity's `19b719e`, `setKickstand`, and `standarCutaway`; zero code conflicts, resolved `LLM_COMMS.md` log ordering). Noted new hard preflight gates (`qa_set_logic`, `qa_set_novelty`, `qa_archetype`, `qa_scale`), G5 true cross-dissolve fix (`RULE_B_DISSOLVE_MAX_FRAMES = 15`), and 7.4m lot-margin fix.
+### [2026-12-04 23:57 WIB] Antigravity (Gemini) — Merge `origin/main` (`686744f..786d5cf`) + Cloud Stills QA Visual Fixes (HIHU + `setKickstand` + 9:16 `standarCutaway`)
+- **Synced Range Analyzed**: `19b719e..786d5cf` (Muse's S1–S10 merge `686744f` + `ep10` `gorengan-lima-ratus` commits `ca7087f..786d5cf`; zero code conflicts, resolved `LLM_COMMS.md` log ordering). Noted new hard preflight gates (`qa_set_logic`, `qa_set_novelty`, `qa_archetype`, `qa_scale`), G5 true cross-dissolve fix (`RULE_B_DISSOLVE_MAX_FRAMES = 15`), and `ep10` lock cleanly isolated.
 - **What Changed (driven by visual inspection of 17 GitHub Actions stills from run `47366970621`)**:
   - `src/core/vehicles.ts`: Fixed `setKickstand(down01)` rotation sign (`rotation.x = (1 - d) * 1.18`) so `down01 = 0` tucks the kickstand cleanly UP along the frame instead of pitching downward.
   - `src/core/standarCutaway.ts`: Compacted rig width to `±1.16m` (`x = -0.84..-0.22` bars, `+0.42..+0.82` spring/switch) and moved `statusPlaque` to `y = 1.94` so all cutaway headers/labels stay 100% inside 9:16 mobile safe bounds without cropping or colliding with lower-third subtitles.
@@ -52,6 +53,27 @@
 - **Verification**:
   - `node scripts/qa_transitions.mjs src/series/hihu-standar-motor-trust-issue/story.ts`: `violations=0 warnings=0`.
   - `check_and_render.py --stage preflight`: `[PREFLIGHT PASS]` (`tsc`, `eslint` `0` errors, `qa_breakdown` `0`, `qa_world_audit` `0`, `qa_world_collapse` `0`, `qa_set_logic` `0`, `qa_set_novelty` `0`, `qa_archetype` `0`, `qa_scale` `0`). Next: triggering Cloud Stills QA round 2 (`render-stills.yml`).
+
+### [2026-12-04 23:47 WIB] Muse — ep10 `gorengan-lima-ratus`: fix entry-leg hero lot + re-run stills
+- **Commit**: `2037122` (pushed with this log).
+- **Root cause (stills run `47377004212` FAILED)**: `Uncaught TypeError: Cannot read properties of undefined (reading 'pos')` in cloud render — `createVillageStreet` records a hero lot ONLY on the entry leg (`legs[0]`); with `plazaAt: -14` the lot z=-4 sat on leg_b, so `street.zoning.heroLots[0]` was undefined AND street houses could have been built inside the lot. Headless gates did NOT catch it (the world audit replays the surface plan, which does record the lot — only the real builder's `heroLots` array was empty).
+- **Fix**: plaza moved SOUTH (`plazaAt: +8`, plaza z 2..14) so lot z=-4 is on the entry leg (z -23..2); rapat circle / crowd / lega bases + S7/S13 cameras + DOF stops re-aimed to z 2..14; atmo region extended to z 16. Preflight re-run: `[PREFLIGHT PASS]` (all gates 0 violations).
+- **Files changed**: `src/series/gorengan-lima-ratus/breakdown.ts`, `story.ts`, `world.ts`.
+- **Lesson candidate for learn pass**: hero lot MUST sit on the entry leg of a multi-leg street (`bend`/`plaza`/`variable_width`) — the surface plan records the lot but the builder's `heroLots` anchor does not.
+- **Commit**: `a3e0bc0` (plus voice commit `cbdf09d` below, pushed together).
+- **What shipped**: `src/series/gorengan-lima-ratus/` — `breakdown.ts` (ONE exterior LocationBible `warung_dan_plaza` — warung lot + plaza are one continuous street, L090; `cutaway_timbangan`), `story.ts` (20 shots, 1844f, retimed to real words), `world.ts` (plaza street seed `20261205`, `kampung_jawa_tradisional`, no gutter, bespoke loss-aversion balance-scale cutaway rig + gorengan plate macro rig), `GorenganLimaRatus.tsx` (golden_hour profile), `src/Root.tsx` registration.
+- **Preflight fixes applied (all gates green)**: piring macro support `inside` warung (on-top-of fails: shop top y is the 3.9 m roof, not the 1.08 m counter); papan_harga x 4.0→4.2 (`[DECK_OVERHANG]`); `papan_rapat` sign REMOVED (no 9:16 plaza camera axis reaches it; a mid-plaza sign would sit in the carriageway); two exterior LocationBibles merged into one (`[EXTERIOR_LOCATION_COLLAPSE]`); plaza 3.9 m corridor entry removed (gate checks corridors location-wide on x); beat-12 camera re-framed to a distinct MCU (`[CAMERA_DIVERSITY]` + `[SPEAKER_FRAMING]`).
+- **Verification**: `python scripts/check_and_render.py --slug gorengan-lima-ratus --comp GorenganLimaRatus --stage preflight` → `[PREFLIGHT PASS]` (tsc 0, eslint 0 errors / 19 pre-existing flicker warnings in core, breakdown 0 violations, world audit 0, set logic 0, collapse 0, archetype/scale/transitions 0). Voice 183 words / 61.46 s / 2.98 w/s, mix −14.20 LUFS.
+- **Notice**: Antigravity lock untouched (`hihu-standar-motor-trust-issue`, `src/core/vehicles.ts`).
+
+### [2026-12-04 23:14 WIB] Muse — ep10 `gorengan-lima-ratus`: script + ElevenLabs voice + mix
+- **Commit**: `cbdf09d`. 183-word script (loss aversion, Kahneman & Tversky 1979, "sekitar dua kali lipat"; cabai Rp91.550/kg), 12 lines ElevenLabs direct path (`tts_engine.py --engine elevenlabs`, speeds ≤1.20, no MCP), voice 61.46 s / 2.98 w/s / max gap 0.37 s, mix −14.20 LUFS via `hybrid_mix.py`, SFX audit PASS (10 events, all CC0/PD).
+- **Files changed**: `src/series/gorengan-lima-ratus/SCRIPT.md`, `voice/lines.json`, `voice/voice.wav`, `voice/words.json`, `audio/audio_plan.json`, `audio/mix.wav`.
+- **Verification**: `--check-casting` `[VOICE_CAST_FIT PASS]`; mix `LUFS=-14.20 LRA=2.36 TP=-1.05 dBTP`.
+- **Lock**: `src/series/gorengan-lima-ratus/` (`ep10`) `IN_PROGRESS`. Archetype `kampung_jawa_tradisional` · mood `dusk_twilight` (both unused in last 2 episodes per ledger; recall recommends `kampung_jawa_tradisional` + `dusk_twilight`). Slug verified free in `experience/anti_repetition_ledger.json` (no clash with used slugs/hooks). Street seed `20261205` (unique), layout `plaza`, gutter opt-in default `false` (no gutter in front of hero warung lot).
+- **Files changed**: `LLM_COMMS.md` only (lock row + this log entry).
+- **Verification**: `git fetch origin` (HEAD == origin/main `686744f`, no unseen commits); ledger checked via `learn_from_episode.py --mode recall --slug gorengan-lima-ratus`.
+- **Notice**: Antigravity lock (`hihu-standar-motor-trust-issue` + `src/core/vehicles.ts`) respected — untouched.
 
 ### [2026-12-04 22:59 WIB] Muse — FINAL MERGE: `fix/worldbuilding-audit` → `origin/main` (world-building audit fix, Stages 1–5)
 - **Merge**: branch `fix/worldbuilding-audit` (23 commits ahead of `origin/main` `19b719e`, 0 behind) fast-forward merged into `main`. No force-push. Head after merge: this log commit.
