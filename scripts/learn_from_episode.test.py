@@ -148,12 +148,15 @@ def main() -> int:
         _write_episode(root, SLUG_NODRAFT, True, DEFECTS_NODRAFT)
         _write_episode(root, SLUG_NOCRITIQUE, False, DEFECTS_DRAFT)
 
-        # 0. Baseline data: L032 superseded, L088-L094 present.
+        # 0. Baseline data: L032 superseded, L088 + L091-L096 present
+        # (L089/L090 are Antigravity's bespoke-setting/anti-collapse lessons
+        # on main; the Stage 4 plant-species/density lessons renumbered to
+        # L095/L096 at the merge with origin/main 7930cfc).
         def t0():
             assert any(ls["id"].startswith("L032_") and ls.get("status") == "superseded" for ls in lessons(root)), "L032 must be superseded"
-            for n in range(88, 95):
+            for n in list(range(88, 89)) + list(range(91, 97)):
                 assert any(ls["id"].startswith(f"L{n:03d}_") for ls in lessons(root)), f"L{n:03d} missing"
-        check("baseline: L032 superseded, L088-L094 present", t0)
+        check("baseline: L032 superseded, L088 + L091-L096 present", t0)
 
         # 1. draft-lessons creates one draft per class (bracket normalized).
         def t1():

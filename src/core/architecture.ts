@@ -29,7 +29,22 @@ export type VillageArchetype =
   | "kampung_jawa_tradisional"
   | "perumahan_lama_80an"
   | "kampung_pesisir_panggung"
-  | "desa_lereng_gunung";
+  | "desa_lereng_gunung"
+  | (string & {});
+
+export interface StreetPaletteSpec {
+  walls: string[];
+  accents: string[];
+  roofs: string[];
+  kinds: BuildingKind[];
+  roadPbr: string;
+  roadCol: string;
+  defaultWidthM: number;
+  openGardenChance: number;
+  groundCol?: string;
+  /** Custom poster text on roadside walls, or `null` to omit residential ronda posters (e.g. commercial/roadside corridors). */
+  posterLines?: [string, string] | null;
+}
 
 export type BuildingKind =
   | "house_1f_classic"
@@ -977,12 +992,11 @@ export interface VillageStreetOpts {
    * `HouseSideDetail`. Default `"none"`: the street renders exactly as
    * before. Prefer `"both"` (rows are mirrored — see `HouseSideDetail`). */
   sideDetail?: HouseSideDetail;
+  /** Story-specific visual setting palette (`L089`) so each episode can author bespoke colors, road material, width & building mix instead of forcing a generic preset template. */
+  customPalette?: StreetPaletteSpec;
 }
 
-const ARCHETYPE_PALETTES: Record<
-  VillageArchetype,
-  { walls: string[]; accents: string[]; roofs: string[]; kinds: BuildingKind[]; roadPbr: string; roadCol: string; defaultWidthM: number; openGardenChance: number }
-> = {
+const ARCHETYPE_PALETTES: Record<string, StreetPaletteSpec> = {
   gang_padat_kota: {
     walls: ["#e8e0d2", "#cde0d4", "#eddcc2", "#cad9e6", "#e6d2c4"],
     accents: ["#3c5c75", "#7a4e36", "#46685e", "#8f523b"],
@@ -1035,6 +1049,38 @@ const ARCHETYPE_PALETTES: Record<
   },
 };
 
+const BESPOKE_ARCHETYPE_PALETTES = new Map<string, StreetPaletteSpec>();
+
+/** Register a story-specific street palette at runtime without mutating built-in presets (`L089`). */
+export function registerBespokeStreetPalette(archetypeId: string, spec: StreetPaletteSpec): StreetPaletteSpec {
+  BESPOKE_ARCHETYPE_PALETTES.set(archetypeId, spec);
+  return spec;
+}
+
+/** Resolve built-in, runtime-registered, or inline custom street palette with deterministic width fallback for headless QA replay. */
+export function resolveStreetPalette(
+  archetype: string,
+  customPalette?: StreetPaletteSpec,
+  fallbackWidthM = 4.4,
+): StreetPaletteSpec {
+  if (customPalette) return customPalette;
+  const reg = BESPOKE_ARCHETYPE_PALETTES.get(archetype);
+  if (reg) return reg;
+  const base = ARCHETYPE_PALETTES[archetype];
+  if (base) return base;
+  return {
+    walls: ["#e8e0d2", "#d8d4c8", "#cad6dc", "#e2ceb8"],
+    accents: ["#3f586e", "#784f36", "#4b6b59"],
+    roofs: ["#7a5442", "#5d6870", "#96583e"],
+    kinds: ["warung_shophouse", "corner_kiosk", "house_2f_balkon", "house_1f_classic"],
+    roadPbr: "asphalt_02",
+    roadCol: "#5f6368",
+    defaultWidthM: fallbackWidthM,
+    openGardenChance: 0.08,
+    posterLines: null,
+  };
+}
+
 export interface StreetSurfaceOpts {
   key: string;
   archetype: VillageArchetype;
@@ -1057,6 +1103,8 @@ export interface StreetSurfaceOpts {
   plazaAt?: number;
   plazaLenM?: number;
   plazaExtraM?: number;
+  /** Optional custom visual setting palette (passed automatically by `createVillageStreet`). */
+  customPalette?: StreetPaletteSpec;
 }
 
 export interface StreetSurfacePlan {
@@ -1102,7 +1150,7 @@ export const STREET_GROUND_HALF = 13;
  * water is exactly what made `[WATER_CLIP]` un-fireable (S3d).
  */
 export function computeStreetSurfaceZones(opts: StreetSurfaceOpts): StreetSurfacePlan {
-  const pal = ARCHETYPE_PALETTES[opts.archetype];
+  const pal = resolveStreetPalette(opts.archetype, opts.customPalette, opts.alleyWidthM ?? 4.4);
   const lengthM = opts.lengthM ?? 48;
   const alleyWidthM = opts.alleyWidthM ?? pal.defaultWidthM;
   const withDrainGutter = opts.withDrainGutter ?? false;
@@ -1304,7 +1352,7 @@ export function createVillageStreet(opts: VillageStreetOpts): {
     dropped: Array<{ species: string; x: number; z: number; source: "porch" | "garden_gap"; reason: string }>;
   };
 } {
-  const pal = ARCHETYPE_PALETTES[opts.archetype];
+  const pal = resolveStreetPalette(opts.archetype, opts.customPalette, opts.alleyWidthM ?? 4.4);
   const {
     key,
     assets,
@@ -1323,6 +1371,7 @@ export function createVillageStreet(opts: VillageStreetOpts): {
     plazaAt,
     plazaLenM,
     plazaExtraM,
+    customPalette,
   } = opts;
 
   const group = new THREE.Group();
@@ -1336,7 +1385,7 @@ export function createVillageStreet(opts: VillageStreetOpts): {
   // `"plaza"` / `"dead_end"` street is genuinely shaped by its layout.
   const plan = computeStreetSurfaceZones({
     key, archetype: opts.archetype, alleyWidthM, lengthM, withDrainGutter, reserveHeroLot, layout,
-    seed, bendDir, bendAt, bendLegM, widthProfile, plazaAt, plazaLenM, plazaExtraM,
+    seed, bendDir, bendAt, bendLegM, widthProfile, plazaAt, plazaLenM, plazaExtraM, customPalette,
   });
   const legs = plan.legs;
   const entryLeg = legs[0];
@@ -1409,7 +1458,7 @@ export function createVillageStreet(opts: VillageStreetOpts): {
   // A muted dirt tone; the houses occlude its side edges, the street-end
   // vista occludes its far edge. One plane per leg (same union as the
   // registered ground zones).
-  const groundMat = makePBRMat({ key: `vs_gnd_${key}`, color: "#77694f", roughness: 0.96 });
+  const groundMat = makePBRMat({ key: `vs_gnd_${key}`, color: pal.groundCol ?? "#77694f", roughness: 0.96 });
   for (const leg of legs) {
     const legLen = leg.to - leg.from;
     const legMid = (leg.from + leg.to) / 2;
@@ -1646,7 +1695,14 @@ export function createVillageStreet(opts: VillageStreetOpts): {
           roofCol: pal.roofs[idx % pal.roofs.length],
           houseNumber: `No. ${String(idx * 2).padStart(2, "0")}`,
           yearPlaque: kind === "house_1f_classic" ? String(1982 + (idx % 12)) : undefined,
-          posterLines: idx % 3 === 0 ? ["JADWAL RONDA", `RT 0${(idx % 6) + 1}`] : undefined,
+          posterLines:
+            pal.posterLines === null
+              ? undefined
+              : pal.posterLines
+                ? (idx % 3 === 0 ? pal.posterLines : undefined)
+                : idx % 3 === 0
+                  ? ["JADWAL RONDA", `RT 0${(idx % 6) + 1}`]
+                  : undefined,
           withNightLamp: nightLampsOn,
           sideDetail,
         });

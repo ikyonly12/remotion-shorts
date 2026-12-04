@@ -33,19 +33,36 @@ node scripts/test_subtitles.mjs && node scripts/qa_contract.mjs && node scripts/
 
 > **Stage 3 (L078–L081, L087): there is NO single correct street pattern to copy.** The old title of this section said "Copy-Paste Correct" and gave one street snippet — three shipped episodes copied it byte-for-byte (same seed, same dressing block, same hero outfits, 48% identical lines). Pick ONE of the three patterns below that fits the story's geography, change the seed, generate the dressing from that seed, and rotate the cast. The novelty gate (`scripts/qa_set_novelty.mjs`, hard preflight gate) rejects a repeated street seed, a copied dressing block (>= 4 identical template+x+z triples), a too-similar set (similarity >= 0.60), and a repeated hero outfit — all as hard fails.
 
-### A. Urban Street Zoning & Varied Architecture (NEVER Place a Building Mid-Road!)
+### A. Urban Street Zoning & Varied Architecture — Story-Fitted Visual Settings (`L089–L090`, NEVER Place a Building Mid-Road!)
 
 **Pattern 1 — wide straight street, morning market (layout `"straight"`):**
 ```ts
+// 1. Derive a UNIQUE story seed + bespoke setting palette (`src/core/storyWorldSettings.ts`, L089)
+//    NEVER copy an old episode's `seed` or cram a specialized setting into a mismatched template!
+const bespokePal = defineBespokeStreetSetting({
+  id: "ep_bespoke_setting",
+  description: "Story-matched commercial roadside asphalt corridor",
+  walls: ["#e5dfd1", "#cfd9df", "#e4cfb8", "#d2dbd0"],
+  accents: ["#3f586e", "#874b34", "#4a6656"],
+  roofs: ["#5f676e", "#94543b", "#78533f"],
+  kinds: ["warung_shophouse", "corner_kiosk", "house_2f_balkon"],
+  roadPbr: "asphalt_02",
+  roadCol: "#52565c",
+  defaultWidthM: 5.2,
+  openGardenChance: 0.08,
+  posterLines: null,
+});
 const street = createVillageStreet({
   key: "ep_st",
-  archetype: "kampung_jawa_tradisional", // Pick UNUSED archetype from `learn_from_episode.py --mode recall`!
+  archetype: "ep_bespoke_setting", // bespoke setting above — pick UNUSED archetype from `learn_from_episode.py --mode recall`!
+  customPalette: bespokePal,
   assets,
-  seed: 20261220,                        // FRESH seed every episode — never reuse one!
+  seed: createSeedFromStoryTag("ep-slug-location"), // Unique per story & per street!
   lengthM: 52,
   alleyWidthM: 5.2,                      // wide: market stalls + becak pass each other
   layout: "straight",
-  reserveHeroLot: { side: "right", z: -4.0, width: 5.8 },
+  reserveHeroLot: { side: "right", z: -4.0, width: 6.0 },
+  sideDetail: "both",
 });
 ```
 
@@ -87,6 +104,8 @@ heroWarung.group.rotation.y = lot.rotY;
 // Pass `street.zoning.roadCorridor` directly into `LocationBible.hazardCorridors` in `breakdown.ts`!
 // Write every createVillageStreet call out in full: the gates replay the street from the call
 // text alone, so a shared-opts spread hides archetype/seed and makes the street UNREPLAYABLE.
+// Multi-location guard (L090): if your story uses 2+ streets or 2+ createHorizonEnvironment() rings
+// (e.g. workshop + residential), wrap EACH inside its own THREE.Group toggled exclusively via `.visible`!
 ```
 
 > **Bare side walls (L033, mechanism L035):** houses are detailed ONLY on the front face (z≈0) — the side faces (x=±w/2) and back are bare plaster. When you block a shot that looks along the gang or from the side, aim at a DETAILED front facade; a bare side wall filling the frame is a defect, not a background. If a house side is unavoidably exposed (next to a hero lot, a gap, or a street end), dress that side with `sideDetail: "both"` on `createVillageStreet` (or `"left"`/`"right"`/`"both"` on a single `createModularBuilding`) — it adds a barred side window + roster vent + checker dado + plaster lis, default `"none"` so shipped episodes are untouched. Never skip wall dressing with a bare "afraid it will float" excuse — anchor decals to facades whose positions come from `street.zoning` (`wallFaceDist` / `heroLots`).

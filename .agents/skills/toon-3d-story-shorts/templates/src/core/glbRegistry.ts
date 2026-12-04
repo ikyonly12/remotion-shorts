@@ -179,7 +179,7 @@ export interface PlaceCC0Opts {
   /** `true` when this object genuinely belongs in/on water (a boat, a buoy). Default false. */
   onWater?: boolean;
   /**
-   * Plant species id for plant placements (Stage 4, S4b, L089 — see
+   * Plant species id for plant placements (Stage 4, S4b, L095 — see
    * `src/core/plantSpecies.ts`). When a `surfaceRegistry` is present,
    * the species is ALSO checked against the resolved surface and the
    * placement is REJECTED (throws `[PLANT_SPECIES]`) when the species

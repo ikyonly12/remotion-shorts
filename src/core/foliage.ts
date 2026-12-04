@@ -10,7 +10,7 @@ import type { KeepOutZone } from "./keepOut";
 
 /**
  * Scatter filter options, shared by every foliage builder below
- * (Stage 4, S4d — L088/L089). When a `surfaceRegistry` and/or
+ * (Stage 4, S4d — L088/L095). When a `surfaceRegistry` and/or
  * `keepOutZones` are passed, specs that fail the species / surface /
  * keep-out rules are DROPPED (and logged as `[PLANT_DROP]`) instead of
  * instanced — a plant in the gutter is the exact defect class the audit

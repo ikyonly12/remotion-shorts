@@ -1,4 +1,4 @@
-// Plant species registry (Stage 4, S4b — L089).
+// Plant species registry (Stage 4, S4b — L095).
 //
 // The audit (2026-12-04, M4) proved the repo grew plants from impossible
 // places — anthurium out of the gutter water (J3), sprouts through the

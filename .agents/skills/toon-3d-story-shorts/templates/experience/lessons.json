@@ -85,8 +85,8 @@
       "origin_episodes": [
         "engine_calibration"
       ],
-      "enforced_by_gate": "scripts/qa_breakdown.mjs checkEpisodeDiversity [LIVED_IN_DENSITY] + [DENSITY_QUOTA] (real since Stage 3, L086; ceiling since Stage 4, L090)",
-      "rule": "Build intimate 3.2-4.2m Indonesian alley proportions (not sterile 6m highways). Dress ONLY where the script / location justifies it, within the density quota — never 'every visible street': the floor is >= 1 ambient prop per exterior location and >= 6 per episode ([LIVED_IN_DENSITY]), the ceiling is <= 12 per location and <= 20 per episode ([DENSITY_QUOTA]). Dressing is CC0 3D micro-clutter (utility poles + coiled fiber cables, PLN boxes, water gallons, potted ferns/anthurium, trash cans, house number plaques, wall posters) + ambient moving life (kampung cat, swaying laundry/leaves, volumetric light cones, drifting dust motes) + foreground occlusion depth — placed where the story puts them, not to fill the street. Rewritten Stage 4 (S4c/L090): the old 'dress every visible street' order is what buried the ep09 warung terrace under foliage the script never asked for."
+      "enforced_by_gate": "scripts/qa_breakdown.mjs checkEpisodeDiversity [LIVED_IN_DENSITY] + [DENSITY_QUOTA] (real since Stage 3, L086; ceiling since Stage 4, L096)",
+      "rule": "Build intimate 3.2-4.2m Indonesian alley proportions (not sterile 6m highways). Dress ONLY where the script / location justifies it, within the density quota — never 'every visible street': the floor is >= 1 ambient prop per exterior location and >= 6 per episode ([LIVED_IN_DENSITY]), the ceiling is <= 12 per location and <= 20 per episode ([DENSITY_QUOTA]). Dressing is CC0 3D micro-clutter (utility poles + coiled fiber cables, PLN boxes, water gallons, potted ferns/anthurium, trash cans, house number plaques, wall posters) + ambient moving life (kampung cat, swaying laundry/leaves, volumetric light cones, drifting dust motes) + foreground occlusion depth — placed where the story puts them, not to fill the street. Rewritten Stage 4 (S4c/L096): the old 'dress every visible street' order is what buried the ep09 warung terrace under foliage the script never asked for."
     },
     {
       "id": "L008_AUDIO_SPECTRUM_AND_DOF_PRECISION",
@@ -1051,6 +1051,30 @@
       "rule": "AUDIO (clean): correlation vs mix.wav 1.0038 at lag 0, loudness -14.3 LUFS (target -14.2), LRA 2.3 LU, peak -1.0 dBFS, no silences, no black/frozen frames. FLAT_LRA flag (2.3 < 2.8) is informational only — same as render #1. No audio defect."
     },
     {
+      "id": "L089_BESPOKE_STORY_SETTING_AND_UNIQUE_SEED",
+      "category": "world",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_world_collapse.mjs:TEMPLATE_SEED_COPY",
+      "rule": "NEVER reuse a boilerplate street seed or force a story into an unsuited preset template. Every new episode MUST author a story-fitted visual setting (`defineBespokeStreetSetting` / `customPalette` in `src/core/storyWorldSettings.ts`) and derive a unique fresh `seed` (`createSeedFromStoryTag(...)`) matching its narrative geography."
+    },
+    {
+      "id": "L090_ANTI_MULTI_SEED_WORLD_COLLAPSE",
+      "category": "world_logic",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_world_collapse.mjs:STREET_SPATIAL_COLLAPSE",
+      "rule": "NEVER collapse two different setting seeds (e.g., a commercial workshop/bengkel and a residential housing street) into overlapping XZ coordinates or concurrently visible `createHorizonEnvironment()` rings. Multi-street / multi-horizon episodes MUST enforce unique seeds per street, non-overlapping world coordinates, OR mutually exclusive per-shot `.visible` location groups."
+    },
+    {
       "id": "L070_SET_LOGIC_GATE_QA_SET_LOGIC",
       "category": "world_logic",
       "severity": "critical",
@@ -1279,7 +1303,7 @@
       "rule": "Auto-scatter NEVER lands inside a keep-out zone — road carriageway, gutter (+0.15 m lip), hero lot (+0.8 m), staging corridor to the lot (+-1.2 m), or a door swing. The street builder filters its own scatter through filterPlantSpecs (drop + log in scatterReport) and the set-logic gate replays the plan-derived zones ([SET_KEEPOUT] / [SET_KEEPOUT_COVERAGE]); the hero-lot zone is runtime-only, because the lot's own deliberate dressing belongs there."
     },
     {
-      "id": "L089_PLANT_SPECIES_SURFACE_RULES",
+      "id": "L095_PLANT_SPECIES_SURFACE_RULES",
       "category": "world",
       "severity": "critical",
       "weight": 1.0,
@@ -1291,7 +1315,7 @@
       "rule": "Plants obey ONE species table (7 species: anthurium, fern, banana, tree, shrub, grass_tuft, reed): land plants grow from soil bare or from a pot on a built surface (terrace / deck / interior floor) — never from water, void, road or plank deck; water plants (reed) grow ONLY in water, never on dry land. The builder and the gate read the same table — a rule cannot drift between them. (A lamp is not a plant: 'street_lamp' contains 'tree' — the classifiers guard the lamp token first.)"
     },
     {
-      "id": "L090_DENSITY_QUOTA_CEILING",
+      "id": "L096_DENSITY_QUOTA_CEILING",
       "category": "world",
       "severity": "high",
       "weight": 0.9,

@@ -409,4 +409,32 @@ if (process.env.REAL_EPISODE_DIR) {
   console.log(`[SET LOGIC QA] ${epDir}: gate fired on shipped data (${epSetRes.violations.length} violations) as expected`);
 }
 
-console.log("[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics, clean commercial release gates, §8 real-episode world audit & §9 real-episode set-logic audit verified.");
+// 8B. L089–L090 — Bespoke Story Settings & Anti-Multi-Seed Collapse guard
+const storySettingsMod = loadTsModule("src/core/storyWorldSettings.ts");
+const seedA = storySettingsMod.createSeedFromStoryTag("custom-story-alpha");
+const seedB = storySettingsMod.createSeedFromStoryTag("custom-story-beta");
+assert.ok(seedA >= 100000 && seedB >= 100000 && seedA !== seedB, "Expected deterministic unique seeds from story tags");
+const archMod = loadTsModule("src/core/architecture.ts");
+const bespokePlan = archMod.computeStreetSurfaceZones({
+  key: "bespoke_test",
+  archetype: "bespoke_roadside_test",
+  alleyWidthM: 5.2,
+  lengthM: 44,
+  customPalette: {
+    walls: ["#ded8cc", "#c9d4da", "#e0ccb8"],
+    accents: ["#3f5568", "#7a4d34"],
+    roofs: ["#5f6870", "#8d523a"],
+    kinds: ["warung_shophouse", "corner_kiosk"],
+    roadPbr: "asphalt_02",
+    roadCol: "#565a60",
+    defaultWidthM: 5.2,
+    openGardenChance: 0.1,
+    posterLines: null,
+  },
+});
+assert.ok(bespokePlan.roadEdge > 3.0, "Expected customPalette street plan to compute wide roadside corridor cleanly");
+const collapseMod = await import("./qa_world_collapse.mjs");
+const collapseRes = collapseMod.runCollapseSelfTests();
+assert.equal(collapseRes.passed, 4, "Expected all 4 world-collapse guard controls to pass");
+
+console.log("[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics, clean commercial release gates, §8 real-episode world audit, §8B bespoke setting / anti-collapse & §9 real-episode set-logic audit verified.");

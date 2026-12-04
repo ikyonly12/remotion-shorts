@@ -73,7 +73,7 @@ assert.ok(breakdown, `Expected ${targetArg} to export CALIBRATION_BREAKDOWN, STO
  *   Calibrated on shipped episodes (ep07: 14, ep08: 11, ep09: 8 total;
  *   every street location >= 1) — the floor is below every shipped
  *   episode, so it catches empty streets, not real ones.
- * - `[DENSITY_QUOTA]` (L007 as rewritten, Stage 4 / S4c — L090): the
+ * - `[DENSITY_QUOTA]` (L007 as rewritten, Stage 4 / S4c — L096): the
  *   ceiling to match the floor. Dressing is justified by the
  *   script/location, never by filling every street: no location declares
  *   > 12 ambient props, no episode > 20 in total. Calibrated ABOVE
@@ -115,7 +115,7 @@ export function checkEpisodeDiversity(breakdown, slug, ledger) {
         `[LIVED_IN_DENSITY] Location '${loc.id}' declares 0 ambient props — a lived-in street needs >= 1 ambient prop per exterior location (pot, bin, chair, lamp, sign).`,
       );
     }
-    // Stage 4 (S4c, L090): the ceiling. A location drowned in clutter
+    // Stage 4 (S4c, L096): the ceiling. A location drowned in clutter
     // reads as hoarding, not lived-in — the audit's ep09 terrace was
     // buried under foliage the script never asked for.
     if (n > 12) {
@@ -353,7 +353,7 @@ assert.deepEqual(
   "A fresh archetype + 4 distinct structures + 6 ambient props must pass both diversity gates",
 );
 
-// Negative test 8b (Stage 4, S4c — L090): [DENSITY_QUOTA] is the ceiling
+// Negative test 8b (Stage 4, S4c — L096): [DENSITY_QUOTA] is the ceiling
 // to [LIVED_IN_DENSITY]'s floor — a location with 13 ambient props and
 // an episode with 21 total must fail BOTH branches, while the fresh
 // breakdown above (6 total) passes the ceiling.
