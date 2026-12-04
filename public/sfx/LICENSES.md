@@ -11,6 +11,7 @@ Non-commercial (`CC-BY-NC`) and `Sampling+` files are hard-blocked.
 | `dull_thud` | village | **Public-Domain** | gregoryweir | https://commons.wikimedia.org/wiki/File:Dull_thud.ogg | `public/sfx/village/dull_thud.ogg` |
 | `footstep_gravel` | village | **CC-BY-4.0** | Gravity Sound | https://commons.wikimedia.org/wiki/File:Footstep_on_Gravel_(Gravity_Sound).mp3 | `public/sfx/village/footstep_gravel.mp3` |
 | `goat_bleat` | animal | **Public-Domain** | stephan | https://commons.wikimedia.org/wiki/File:Herd_of_goats_bleating.ogg | `public/sfx/animal/goat_bleat.ogg` |
+| `jamu_pour_tea` | kitchen | **Public-Domain** | chocoholic | https://commons.wikimedia.org/wiki/File:Pouring_iced_tea.ogg | `public/sfx/kitchen/jamu_pour_tea.ogg` |
 | `rain_drizzle_loop` | ambience | **Public-Domain** | NASA | https://commons.wikimedia.org/wiki/File:Listening_to_Raindrops_(1035382_-_drizzle_loop).mp3 | `public/sfx/ambience/rain_drizzle_loop.mp3` |
 | `rain_heavy_loop` | ambience | **Public-Domain** | NASA | https://commons.wikimedia.org/wiki/File:Listening_to_Raindrops_(1035382_-_heavy_loop).mp3 | `public/sfx/ambience/rain_heavy_loop.mp3` |
 | `rooster_real` | animal | **Public-Domain** | alys (Wikimedia Commons) | https://commons.wikimedia.org/wiki/File:Medium_rooster_crowing.ogg | `public/sfx/animal/rooster_real.ogg` |
