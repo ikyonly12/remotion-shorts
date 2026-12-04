@@ -164,7 +164,7 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 
 ---
 
-## 2. 34-Item Forbidden Anti-Pattern Rejection Matrix (`v3.3.3`)
+## 2. 37-Item Forbidden Anti-Pattern Rejection Matrix (`v3.3.3`)
 
 | # | Forbidden Anti-Pattern | Automated Blocker / Fix |
 |---|---|---|
@@ -202,6 +202,9 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 | 32 | Story-critical hero prop too small / dark / edge-cut / generic to read in a still | `[L046]` → Scale hero props ~2× (sarung 60u, key + red fob, open pale wallet, custom koran with red masthead), frame inside the shot, hand LOW at the sample frame. Verify every hero prop in its sample still! |
 | 33 | Cutaway data graphic with near-identical bars + pale labels — no visible change | `[L047]` → Bar heights visibly stepped (last ≥ 2× first; decouple from raw values), value labels ≥ 0.34 m on dark `papan_kayu_cat`, graph as the shot subject. |
 | 34 | Dodging `LEDGER_REPEAT_BLOCK` by editing the `villageArchetype` string in `breakdown.ts` or deleting/rewriting ledger history | `[L049]` → The archetype string must match the built world, and the ledger must record facts. The repeat check is a BUILD-time gate: it hard-fails unvoiced episodes and warns only once `voice/words.json` exists (archetype frozen). Fix stale ledger facts instead; never falsify metadata to make a gate green! |
+| 35 | Land plant growing from water / road / plank deck / indoor tile (anthurium in the gutter, sprout through the deck) | `[SET_PLANT_SURFACE]` (`qa_set_logic.mjs`, L071) → plants grow from SOIL or from a POT only; a potted plant is allowed on the shoulder, never in the carriageway, never in water! |
+| 36 | Bench / table / chair / crate standing in water or over a void; character staged in / on the gutter; hero lot with no dry-land access from the road | `[SET_FURNITURE_WATER]` / `[SET_FURNITURE_VOID]` / `[SET_CHARACTER_GUTTER]` / `[SET_LOT_ACCESS]` (`qa_set_logic.mjs`, L072–L074) → hard-fail preflight! |
+| 37 | QA grid without a comparison frame vs the previous episode, or missing the callback beat; Dimensi 1 < 7/10 closed without a `spatial_logic` follow-up | `[COMPARE FAIL]` / `[COVERAGE FAIL]` (`build_contact_sheet.py`, L076) → the grid build FAILS; `[DIM1 BLOCK]` (`learn_from_episode.py`, L077) → `--mode learn` REFUSES to close the episode! |
 
 ---
 
@@ -220,10 +223,16 @@ python -u scripts/check_and_render.py --slug <slug> --comp <CompId> --stage pref
 4. `qa_contract.mjs` (all L1 + v3.2 engine invariants)
 5. `qa_scene_physics.mjs` (real Three.js `Box3` road ROW, collision, zero-floating & bedroom shell)
 6. `qa_breakdown.mjs` (`LocationBible × MoodRecipe`, horizon, ROW, continuity, edge-crop, transition ghosting)
-7. All v3.1 + v3.2 Anti-Laziness Hard Blockers (`check_v3_anti_laziness_gates`)
-8. `npx tsc --noEmit` & `npx eslint`
+7. `qa_world_audit.mjs` (**world audit HARD-FAILS preflight** — replays the REAL `createVillageStreet` geometry from `world.ts`; a prop on water/void, a blanket ground zone, or an undeclared prop fails)
+8. `qa_set_logic.mjs` (**set-logic gate HARD-FAILS preflight**, L070–L074 — plant-vs-surface, furniture-vs-water/void, character staging vs gutter, dry-land access to every hero lot; a plant in the gutter, a bench on water, a character staged in the ditch, or a warung without dry access fails)
+9. All v3.1 + v3.2 Anti-Laziness Hard Blockers (`check_v3_anti_laziness_gates`)
+10. `npx tsc --noEmit` & `npx eslint`
 
 > **Cloud stills sampling (L029):** sample >= 2 stills per shot (u≈0.15 and u≈0.85) for every time-varying camera (follow-track, crash-zoom, push-in, drift, handheld). A single mid-shot frame cannot catch defects that only exist at the ends of a shot. After ANY world/camera fix, re-verify EVERY shot whose camera can see the changed object (L030) — never just the shot the fix was for.
+>
+> **Stills set-logic checklist (L075):** stills QA is a STRUCTURED checklist per location, not free-text review. The stills stage generates it (`out/qa/<slug>/stills_checklist.json` — one section per breakdown location: warung / gang / teras / cutaway / balai / interior, each with concrete must-see / must-not-see checks from L1 §6A). Fill one verdict + the still frame it was verified on per check after reviewing the grid; a `fail` verdict needs a note. The checklist is a HARD gate before the 20-shard render (`check` must be complete AND green) — a fail means fix round, re-still, update the verdict. Never present a grid as QA without a filled checklist.
+>
+> **Grid comparison frame + callback coverage (L076):** every QA grid carries exactly 1 comparison frame from the previous episode (same location if possible — `build_contact_sheet.py --prev-stills` + `--prev-story` auto-picks it by matching the dominant scene; `--require-compare` FAILS the build without one) and covers EVERY shot including the callback beat (`--story` + `--breakdown` FAIL the build when any shot — or the callback beat's shots — has no still in its frame range; ep08's 9-slot grid never covered beat 12, the callback). Sample >= 1 frame per shot (mid-shot), 2 for time-varying cameras — the old 5-frame default does NOT cover a 20-shot episode. Record the comparison verdict in the checklist: `fail` (too similar to the previous episode) blocks the render until the set is re-dressed or the user explicitly accepts the similarity, noted in the verdict.
 >
 > **Stills background-wall audit (L033/L035):** when reviewing stills, audit the BACKGROUND, not just the subject. Houses are detailed ONLY on the front face — a camera looking along the gang or from the side frames a bare plaster side wall. Flag any single blank plaster plane covering >~25% of the frame and re-block the shot (aim at a detailed front facade) or dress the exposed side with `sideDetail: "both"` on `createVillageStreet` before the cloud render. A flat grey/brown plane WIDER than the house behind it, with no windows, roofline or setback, is a horizon invader (L039), not a house wall: do not "fix" it by dressing the house — verify the horizon spawn instead.
 >
@@ -251,10 +260,17 @@ After GitHub Actions finishes `render-sharded.yml` and you run `scripts/short_qa
    7. **Transitions, Framing & Subtitles**: Cross-dissolve on every location/subject change (jump cut = defect), hard cut ONLY on same-subject size/angle change with camera movement, no half-sliced edge actors, legible gold subtitles & clean watermark clearance?
 3. Log metrics & any discovered flaws permanently into the shared Experience Brain:
    ```bash
+   python -u scripts/learn_from_episode.py --mode critique --slug <slug> --scores <scores.json>
    python -u scripts/learn_from_episode.py --mode learn --slug <slug> \
      --mp4 out/final/<slug>/<slug>-1080p.mp4 --qa-dir out/qa/<slug>/mp4_qa \
      --archetype <archetype> --time-mood <mood> --surprises "<dev1>,<dev2>" --auto-sync
    ```
+   (`scores.json`: `{"dimensions": {"dim1": 8, "dim2": 7, "dim3": 7, "dim4": 8, "dim5": 9, "dim6": 8, "dim7": 7}, "notes": {"dim1": "..."}, "mp4": "out/final/<slug>/<slug>-1080p.mp4"}` — one score 0–10 per dimension + a note per dimension where you saw something.)
+   > **CRITICAL (L077): Dimensi 1 below 7/10 BLOCKS closing the episode.** `--mode critique` records the scores; if Dimensi 1 "Urban Spatial Logic" is below 7/10 it exits 2 with a hard block, and `--mode learn` (the close step) REFUSES until a `spatial_logic` feedback lesson for the episode exists:
+   > ```bash
+   > python -u scripts/learn_from_episode.py --mode feedback --slug <slug> --category spatial_logic --note "<what is spatially wrong, where, and the fix>" --severity high --auto-sync
+   > ```
+   > A low D1 is never a warning to note and ship past — fix it in the fix round, record the lesson, then close. `--mode learn` also refuses when NO critique record exists at all (fail closed — an unscored episode cannot prove its spatial logic is sound).
    If any visual/audio flaw is spotted, record it immediately with `--mode feedback --auto-sync` and report it honestly to the user!
 
    > **CRITICAL (L032): `--mode learn` does NOT create lessons from QA defects** — it only computes the composite score and boosts 5 hardcoded lesson IDs. Every QA defect class MUST be recorded via `--mode feedback --slug <slug> --category <cat> --note "..." --severity high --auto-sync` BEFORE the episode is closed, or the defect class is never stored and will recur in the next episode.

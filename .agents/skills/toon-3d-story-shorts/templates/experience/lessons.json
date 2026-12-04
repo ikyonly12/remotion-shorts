@@ -939,6 +939,210 @@
       ],
       "enforced_by_gate": "qa_contract.mjs:section 8 + qa_scene_physics.mjs:Test 9",
       "rule": "qa_contract and qa_scene_physics must each run a REAL-EPISODE scenario in addition to synthetic self-tests, so the gates are proven on real data, not just fixtures: qa_contract §8 runs the world audit on a real breakdown+world pair (the scratch pair passes with 0 violations; a broken copy fails [SURFACE_OVERLAP]; REAL_EPISODE_DIR audits a shipped episode and asserts the gate fires), and qa_scene_physics Test 9 builds a shipped episode's exact street params and proves the gutter lands far-side, the old strip is dry road, and a prop in the water throws [WATER_CLIP]. When a shipped episode FAILS a new gate, that is the gate working — record it as evidence, never weaken the gate to make old data pass."
+    },
+    {
+      "id": "L_FB_QA_BELT_TEXT_QA_FINAL_BELT_SAGA_THE",
+      "category": "qa-belt-text",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "human_feedback:qa-belt-text",
+      "rule": "QA-FINAL belt saga: the S16 sentence belt was NEVER mirrored — high-mag glyph inspection of the R3 full video (f1225/f1245) shows 'HARAPAN' with NORMAL glyphs (R bowl-left, P bowl-left, N diagonal TL-BR), and the shipped ep08 video likewise reads 'PAK RT MENANG LOTRE' correctly. The 'mirror' was a misread of small stills (twice: ep08 R1, ep09 QA-final) plus a biased image-correlation test that preferred mirrored templates even for correctly-reading text. Every flip applied on that misread (repeat.x=-1 in b9ed9c7, canvas-mirror in d5d47ba, red-belt probe f727b30) renders MIRRORED; b9ed9c7 vs d5d47ba stills are pixel-identical (both apply exactly one mirror). FINAL RULE: cylinder sentence belts are drawn NORMALLY with repeat.x=1, NO flip of any kind; verify belt text ONLY by high-magnification glyph inspection (E spine side, R bowl side, N diagonal) — never small stills, never correlation scores, never UV-direction reasoning. L060 corrected a third and final time; recovery commit 5eec66d restored the exact 3314e69 belt code, verified by scale-1 cloud stills (47335909730/47335918128) and the clean re-render 47336395028."
+    },
+    {
+      "id": "L_FB_QA_MACRO_LIQUID_RESIDUAL_D2_SHIPS_AS_IS",
+      "category": "qa-macro-liquid",
+      "severity": "medium",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "human_feedback:qa-macro-liquid",
+      "rule": "RESIDUAL D2 (ships as-is): S5 macro liquid still pale caramel, not vivid jamu yellow; steam barely reads. Glass ~42% of frame OK, bubbles + sediment visible OK. Root: liquid material color/saturation too pale and steam particle opacity too low at macro distance. Next episode with a drink macro: use a saturated amber-yellow liquid color and denser/larger steam wisps verified in a scale-1 still before the fix round."
+    },
+    {
+      "id": "L_FB_QA_STAGING_BLOCKED_RESIDUAL_S13_SHIPS_AS_I",
+      "category": "qa-staging-blocked",
+      "severity": "medium",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "human_feedback:qa-staging-blocked",
+      "rule": "RESIDUAL S13 (ships as-is, intentional staging): Bu Siti's face ~50% covered by the foreground blur partition in the 'ketahuan' peek-a-boo shot. The beat is her peeking/hiding, so partial cover serves the joke, but it violates the literal 'character must never be blocked' rule. Rule going forward: a peek-a-boo beat must keep the face's key features (both eyes + mouth) readable in the visible half, or stage the peek from a gap rather than behind a solid partition."
+    },
+    {
+      "id": "L_FB_QA_SUBTITLE_OVERLAP_RESIDUAL_S14_SHIPS_AS_I",
+      "category": "qa-subtitle-overlap",
+      "severity": "low",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "human_feedback:qa-subtitle-overlap",
+      "rule": "RESIDUAL S14 (ships as-is): karaoke subtitle 'Tidak ada ramuan' overlaps the jamu bottle label, covering 'JAMU' in 'JAMU KUNYIT ASLI'; red bottle-lid sliver ~10px at the right frame edge. Next episode: keep lower-third subtitles clear of labeled hero props, or shift the bottle left in the S14 framing."
+    },
+    {
+      "id": "L_FB_QA_LABEL_SLIVER_RESIDUAL_S16_S17_SHIPS",
+      "category": "qa-label-sliver",
+      "severity": "low",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "human_feedback:qa-label-sliver",
+      "rule": "RESIDUAL S16/S17 (ships as-is): LEVINE 1978 plaque leaves a ~15-20px sliver at the frame corner (top-right in S16, top-left in S17). Next episode: plaque/label framing must clear the frame edge by a full label width or be fully out of frame — a sliver reads as a mistake, not a crop."
+    },
+    {
+      "id": "L_FB_QA_POSE_SNAP_MINOR_SHIPS_AS_IS_1_F",
+      "category": "qa-pose-snap",
+      "severity": "low",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "human_feedback:qa-pose-snap",
+      "rule": "MINOR (ships as-is): 1-frame expression/pose snaps at f95 (S2), f421 (S6), f688 (S9, arms teleport — most visible). Root: pose/state transitions snapping in a single frame instead of easing over 2-3 frames. Next episode: ease pose changes over >=3 frames at shot-internal beat boundaries."
+    },
+    {
+      "id": "L_FB_QA_FRAMING_CROP_MINOR_SHIPS_AS_IS_S3",
+      "category": "qa-framing-crop",
+      "severity": "low",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "human_feedback:qa-framing-crop",
+      "rule": "MINOR (ships as-is): S3 Bu Siti half-cut at the right frame edge; S4 Pak RT hat top cropped; S8/S9 white 'glass' prop reads as a flat card. Next episode: keep speaking characters fully inside the frame with headroom, and give the glass prop a visible rim/thickness so it reads as a 3D vessel, not a card."
+    },
+    {
+      "id": "L_FB_QA_DOF_WEAKNESS_FROM_LEARN_PASS",
+      "category": "qa-dof",
+      "severity": "low",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "human_feedback:qa-dof",
+      "rule": "WEAKNESS from learn-pass metrics: DoF bokeh separation still mild (native med=0.86 > 0.75 target). Next episode: strengthen background defocus separation between subject and background in depth-heavy shots."
+    },
+    {
+      "id": "L_FB_QA_AUDIO_AUDIO_CLEAN_CORRELATI",
+      "category": "qa-audio",
+      "severity": "low",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "human_feedback:qa-audio",
+      "rule": "AUDIO (clean): correlation vs mix.wav 1.0038 at lag 0, loudness -14.3 LUFS (target -14.2), LRA 2.3 LU, peak -1.0 dBFS, no silences, no black/frozen frames. FLAT_LRA flag (2.3 < 2.8) is informational only — same as render #1. No audio defect."
+    },
+    {
+      "id": "L070_SET_LOGIC_GATE_QA_SET_LOGIC",
+      "category": "world_logic",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_set_logic.mjs + check_and_render.py:check_preflight + qa_contract.mjs:section 9",
+      "rule": "A set-logic gate (scripts/qa_set_logic.mjs) runs in preflight on every episode's real breakdown+world pair, after the world audit: it checks what objects ARE, not just where they are — [SET_PLANT_SURFACE] (land plant on water/road/plank deck/indoor tile/terrace without a pot; potted plants allowed on the shoulder, never in the carriageway), [SET_FURNITURE_WATER]/[SET_FURNITURE_VOID] (bench/table/chair/crate on water or void), [SET_WATER_PROP]/[SET_VOID_PROP] (any prop on episode-declared water/void), [SET_CHARACTER_GUTTER] (a staged *_BASE in the gutter water or on its 0.15 m concrete lip), [SET_LOT_ACCESS] (dry-land corridor road-centre -> hero lot, bridged crossings allowed). Literal placeCC0Model placements are classified by template name (anthurium/fern -> plant, woodentable/stool -> furniture) so undeclared dressing is checked too; a literal within 0.75 m of a declared prop is the same object and is not double-reported. The gate reuses the world audit's street replay (replayStreets) — no duplicated geometry math. Proof: scratch-stage2 passes with 0 violations; jamu/gosip/dangdut fail (fern in the gutter, Pak RT staged in the ditch) — shipped episodes failing a new gate is the gate working, never a reason to weaken it."
+    },
+    {
+      "id": "L071_PLANT_SURFACE_RULES",
+      "category": "world_logic",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_set_logic.mjs:[SET_PLANT_SURFACE]",
+      "rule": "A land plant grows from SOIL or from a POT — never from water, road, plank deck, indoor tile, or a built terrace. Bare plants on those surfaces fail [SET_PLANT_SURFACE]; a potted plant (id/kind containing 'pot'/'potted'/'planter') is allowed on deck/terrace/interior_floor and on the road shoulder, but never in the carriageway proper (|x| <= alleyWidthM/2) and never in water. Full per-species rules (which species live in water, which need pots) are Stage 4/S4; this rule is the surface half. Declare plants in the breakdown with their real kind; a plant placed only in world.ts is still checked via its template name."
+    },
+    {
+      "id": "L072_FURNITURE_NEVER_ON_WATER_OR_VOID",
+      "category": "world_logic",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_set_logic.mjs:[SET_FURNITURE_WATER]/[SET_FURNITURE_VOID]",
+      "rule": "A bench, table, chair, stool, or crate never stands in water or over a void — not in the gutter, not in a pond, not over an unfloored strip. [SET_FURNITURE_WATER]/[SET_FURNITURE_VOID] fail preflight. Furniture with a support relation (on-top-of/inside/attached-to) is checked against its carrier, not the ground — declare the relation instead of leaving the prop undeclared."
+    },
+    {
+      "id": "L073_CHARACTER_NEVER_ON_GUTTER_LIP",
+      "category": "world_logic",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_set_logic.mjs:[SET_CHARACTER_GUTTER]",
+      "rule": "A staged character never stands in the gutter water or balances on its 0.12 m concrete lip (0.15 m around the water zone) — serving customers or gossiping from the ditch edge is a defect, not staging. [SET_CHARACTER_GUTTER] fails preflight. Declare every staging position as an exported '*_BASE' const in breakdown.ts so staging is auditable; without bases the check warns [SET_NO_STAGING] and runs on zero positions."
+    },
+    {
+      "id": "L074_HERO_LOT_MUST_HAVE_LAND_ACCESS",
+      "category": "world_logic",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_set_logic.mjs:[SET_LOT_ACCESS]",
+      "rule": "Every hero lot must be reachable on dry land from the road: the corridor road-centre -> lot front must not cross a water zone unless a footbridge (builder bridges every 6.2 m) or a deck/terrace spanning the water covers the crossing. A warung whose customers must wade to the counter fails [SET_LOT_ACCESS]. The lot centre itself must resolve to a solid surface."
+    },
+    {
+      "id": "L075_STILLS_CHECKLIST_PER_LOCATION",
+      "category": "qa_process",
+      "severity": "high",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa_stills_checklist.mjs + check_and_render.py render stage",
+      "rule": "Stills QA is a STRUCTURED checklist per location, not free-text review: scripts/qa_stills_checklist.mjs init generates one section per breakdown location (warung/gang/teras/cutaway/balai/interior/generic) with concrete must-see/must-not-see checks (water in front of the hero lot, plants on the wrong surface, furniture on water/void, blocked characters, lot access, readable text, hero-prop consistency) plus a comparison-frame verdict and callback-beat coverage. The reviewer fills one verdict + verifying still frame per check; check exits 1 unless complete and green. The checklist is a HARD gate before the 20-shard render — a FAIL verdict means fix round, re-still, update the verdict. Never present a grid as QA without a filled checklist."
+    },
+    {
+      "id": "L076_GRID_COMPARISON_FRAME_AND_CALLBACK_COVERAGE",
+      "category": "qa_process",
+      "severity": "high",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "build_contact_sheet.py --require-compare/--story/--breakdown + qa_stills_checklist.mjs grid.comparison",
+      "rule": "Every QA grid carries exactly 1 comparison frame from the previous episode (same location if possible — the script auto-picks it by matching the dominant scene) and covers EVERY shot including the callback beat. build_contact_sheet.py --require-compare fails the build without a comparison frame, and --story + --breakdown fail it when any shot — or the callback beat's shots — has no still in its frame range (ep08's 9-slot grid never covered beat 12, the callback). The comparison verdict is recorded in the stills checklist: 'fail' (too similar — set/characters/dressing repeat the previous episode) blocks the render until re-dressed or explicitly accepted by the user, noted in the verdict."
+    },
+    {
+      "id": "L077_DIM1_LOW_SCORE_BLOCKS_CLOSE",
+      "category": "qa_process",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "learn_from_episode.py --mode critique + --mode learn close gate (L077)",
+      "rule": "The multimodal critique's Dimensi 1 'Urban Spatial Logic' below 7/10 BLOCKS closing the episode. Record all 7 dimension scores with learn_from_episode.py --mode critique BEFORE --mode learn (learn is the close step and requires the critique record — a missing record fails closed). D1 < 7 saves the record but exits 2; --mode learn then refuses until a spatial_logic feedback lesson for the episode exists in lessons.json (and the finding is fixed in the fix round). Threshold 7.0 calibrated: ep07 scored 9/10, ep08 8/10, ep09's gutter would score ~4-5. A low D1 is never a warning to note and ship past."
     }
   ]
 }

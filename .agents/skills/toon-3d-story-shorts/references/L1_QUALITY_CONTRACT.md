@@ -34,6 +34,13 @@ All props in a `LocationBible` run through `validateAndSnapProps`:
 8. **Gutter & surface rules (L061–L063, Stage 1)**:
    - `withDrainGutter` defaults to `false` — a street with no explicit opt-in has NO gutter. A gutter is appropriate only on an ordinary kampung road, away from the warung door / hero lot / staging area; NEVER in front of a warung, a door, or the hero lot. When opted in, the builder puts it on the FAR side from `reserveHeroLot` (hero lot right → gutter left); house setback is `alleyWidthM/2 + 2.15` ALWAYS, gutter or not.
    - Water is data: every water surface is registered as a `SurfaceZone` `kind: "water"` through `createWaterFeature`, and `createVillageStreet` returns its full surface list. Every placement (`placeCC0Model`, `createInstancedGLBCluster`) calls `resolveSurfaceAt(x, z)` and REJECTS (throws `[WATER_CLIP]` / `[NO_SURFACE]` / `[VOID_SURFACE]`) on water, void, or no surface — never silently accept raw XZ. Reuse a street's surfaces with `registryFromZones(street.surfaces)`.
+9. **Set-logic rules (L070–L074, Stage 2)**:
+   - No land plant on `water` / `road` / `deck` (plank) / `interior_floor` / `terrace` without a pot; a potted plant is allowed on the shoulder, never in the carriageway, never in water.
+   - No bench / table / chair / crate / bed / sofa / desk / shelf / cabinet on `water` or `void`.
+   - No staged character (`*_BASE`) in the gutter water or on its 0.15 m concrete lip.
+   - Every hero lot must have dry-land access from the road (corridor road-centre → lot front), unless a footbridge or a deck/terrace spanning the water covers the crossing; the lot centre must resolve to a solid surface.
+   - A prop that is `support`-ed (on-top-of / inside / attached-to) is checked against its carrier, not the ground — declare the relation.
+   Enforced by `scripts/qa_set_logic.mjs` (preflight, after the world audit).
 
 ---
 
@@ -52,7 +59,7 @@ All props in a `LocationBible` run through `validateAndSnapProps`:
   - `[SURFACE_OVERLAP]` (L064, Stage 1): Fails any location whose `ground` zone overlaps a registered `water` zone.
   - `[RADIUS_FAKE]` (L068, Stage 1): Fails a declared radius `< 0.5x` or `> 3x` the real half-extent from `actualFootprint`.
   - `[SUPPORT_TARGET]` / `[SUPPORT_ON_TOP]` / `[SUPPORT_INSIDE]` / `[SUPPORT_ATTACHED]` (L066, Stage 1): Fails a support claim with a missing carrier, a prop outside the carrier footprint, or an on-top-of prop sitting below the carrier top.
-- **Hard preflight gates (L065, L067, Stage 1)**: `validateStoryBreakdown` AND the world audit (`scripts/qa_world_audit.mjs`) BOTH run in `check_and_render.py:check_preflight` for every episode — the world audit replays the REAL `createVillageStreet` geometry from `world.ts` and fails `[WATER_CLIP]` / `[NO_SURFACE]` / `[SURFACE_OVERLAP]` / `[WORLD_UNDECLARED_PROP]` (and `[WORLD_AUDIT_UNREPLAYABLE]` when a street cannot be replayed). A breakdown that passes `validateStoryBreakdown` can still fail the world audit — both must be green. Use literal numbers for `.group.position.set(...)` so the audit can replay the street.
+- **Hard preflight gates (L065, L067, L070, Stage 1–2)**: `validateStoryBreakdown` AND the world audit (`scripts/qa_world_audit.mjs`) AND the set-logic gate (`scripts/qa_set_logic.mjs`, L070–L074) ALL run in `check_and_render.py:check_preflight` for every episode — the world audit replays the REAL `createVillageStreet` geometry from `world.ts` and fails `[WATER_CLIP]` / `[NO_SURFACE]` / `[SURFACE_OVERLAP]` / `[WORLD_UNDECLARED_PROP]` (and `[WORLD_AUDIT_UNREPLAYABLE]` when a street cannot be replayed); the set-logic gate fails `[SET_PLANT_SURFACE]` / `[SET_FURNITURE_WATER]` / `[SET_FURNITURE_VOID]` / `[SET_WATER_PROP]` / `[SET_VOID_PROP]` / `[SET_CHARACTER_GUTTER]` / `[SET_CHARACTER_VOID]` / `[SET_LOT_ACCESS]`. A breakdown that passes `validateStoryBreakdown` can still fail either gate — all three must be green. Use literal numbers for `.group.position.set(...)` so the audit can replay the street.
 - Pass `resolveShotProfile={(shotId) => audit.synthesizedMoods[shotId]?.profile}` into `<ShortComposition />` so post-processing color grading (`fx.grade`) and auto portrait DoF update dynamically per shot.
 
 ---
@@ -73,8 +80,8 @@ Drive scene weather via `createMoodAtmosphere(parent, bounds, mood.particles, op
 
 ---
 
-## 6. 15-Item Pre-Render Visual Inspection Checklist (`v2.1.0`)
-When reviewing the cloud-rendered `scale=1` contact sheet before launching 20-shard rendering:
+## 6. Pre-Render Visual Inspection Checklist (`v2.1.0`)
+When reviewing the cloud-rendered `scale=1` contact sheet before launching 20-shard rendering, use the STRUCTURED per-location checklist (§6A, L075) — the numbered items below are its general spine; the per-location checks in §6A are what the reviewer actually fills in, one verdict + verifying still frame per check:
 1. Continuous grounded horizon to fog distance on all exterior shots (`horizon.center` aligned; zero floating islands / sky gaps under terrain).
 2. Real-world layout & safety logic intact (no buildings hugging tracks, gates facing roadways, doors clear of fences/actors).
 3. Scripted beat anchors visibly framed (`requiredInFrameProps` unobstructed in shot; visual reveals aligned `<= 3f` to audio cues).
@@ -93,6 +100,22 @@ When reviewing the cloud-rendered `scale=1` contact sheet before launching 20-sh
 16. No gutter in front of the warung / hero lot (Stage 1, L061): default build has NO gutter; an opted-in gutter sits on the FAR side from the hero lot — verify in stills that the warung frontage is dry ground and the gutter (if any) is on the opposite side.
 17. No prop on water or void, every `world.ts` prop declared in the breakdown, no blanket ground zones (Stage 1, L062–L064, L067): the world audit (`qa_world_audit.mjs`) is green — a prop in the gutter, a lamp on the curb void, or a `street_floor` blanket over the water all fail it.
 18. Support relations declared for every on-top / inside / attached prop and radii matching real footprints (Stage 1, L066, L068): a glass on a table declares `support: on-top-of`; a faked radius fails `[RADIUS_FAKE]`.
+19. Set-logic visible in stills (Stage 2, L070–L074): no plant growing from water / road / plank deck / indoor tile, no bench or table on water, no character staged in or on the gutter, dry-land access from the road to every hero lot visible in at least one still. A geometrically valid but spatially absurd set still fails.
+
+### 6A. Structured Set-Logic Stills Checklist — Per Location (L075–L076, Stage 2)
+Free-text stills review is FORBIDDEN — the stills stage generates `out/qa/<slug>/stills_checklist.json` from the episode's own breakdown (`scripts/qa_stills_checklist.mjs init`), and the reviewer fills one verdict (`pass` / `fail`) + the still frame it was verified on per check. `qa_stills_checklist.mjs check` hard-gates the 20-shard render: it exits 1 unless the checklist is COMPLETE (every check has a verdict + frame; every `fail` carries a note) and GREEN (no `fail` verdicts). A fail verdict means fix round, re-still, update the verdict.
+
+| Location kind | Must see (pass) | Must NOT see (fail) |
+|---|---|---|
+| **Every location** | All text readable, not mirrored; every hero fully visible (not blocked); hero props consistent with the previous shot | Mirrored / unreadable text; a blocked hero; a hero prop that changes mid-scene |
+| **Warung / shop** | Full warung sign in frame; dry ground in front of the counter; customers standing on dry land | Gutter or water in front of the lot; customers wading; sign cut at the frame edge |
+| **Gang / street** | No bare side wall filling > 25% of the frame; every exposed side dressed; lot access visible | A blank plaster side wall; a plant on the road carriageway; furniture on water / void |
+| **Teras / porch** | Dry terrace, characters on the terrace not on the gutter lip | A character staged in the gutter or on its lip; a plant on the terrace without a pot |
+| **Cutaway** | Top of frame not empty > 15%; labels legible; data bars visibly stepped; no floating objects | Empty top third; tiny / pale labels; flat bars; a floating object |
+| **Balai / hall** | Full hall sign; crowd visible; hero lot access from the road | Water / void under furniture; blocked hero |
+| **Interior** | Solid ceiling, trim / wainscoting, real window openings when looking out | A void under furniture; a plant on indoor tile without a pot |
+
+Grid rules (L076): the grid carries exactly 1 comparison frame from the previous episode (same location if possible; red-bordered, labelled `COMPARE`) and covers EVERY shot including the callback beat — `build_contact_sheet.py --require-compare --story <story.ts> --breakdown <bd.ts>` fails the build otherwise. The comparison verdict lives in the checklist (`grid.comparison`): `fail` = the set / characters / dressing are too similar to the previous episode — re-dress, or record the user's explicit acceptance in the verdict note before the render may proceed. A grid without a comparison frame or without callback coverage is not QA.
 
 ---
 

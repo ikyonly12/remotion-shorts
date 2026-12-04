@@ -73,6 +73,11 @@ Produce original vertical animated story shorts in a **2D-editorial-characters-i
    - **No blanket ground zones (L064)**: never declare a giant `ground` zone that swallows the gutter — declare the water zone and split the ground around it. A ground zone overlapping registered water fails `[SURFACE_OVERLAP]`.
    - **Support relations & honest radii (L066, L068)**: a prop on/in/attached to another declares `support: { relation: "on-top-of" | "inside" | "attached-to", targetId }` (supported pairs are exempt from `[CLEARANCE]` against their carrier). A declared radius must match the real footprint (`actualFootprint`) — a faked radius fails `[RADIUS_FAKE]`.
    - **Validation is a hard gate (L065, L067, L069)**: `validateStoryBreakdown` + the world audit (`qa_world_audit.mjs`, which replays the REAL `world.ts` street geometry) both run in preflight for every episode; a breakdown that passes the first can still fail the second. Use literal numbers for `.group.position.set(...)` — a non-literal offset makes the street unreplayable and fails `[WORLD_AUDIT_UNREPLAYABLE]`.
+10. **Set-Logic Gate, Structured Stills Checklist, Grid Comparison + Callback Coverage, Dimensi 1 Block — Stage 2 (L070–L077)**:
+   - **Set-logic gate (L070–L074)**: `qa_set_logic.mjs` runs in preflight after the world audit and checks what objects ARE, not just where they are — `[SET_PLANT_SURFACE]` (a land plant on water / road / plank deck / indoor tile / terrace without a pot; a potted plant is allowed on the shoulder, never in the carriageway), `[SET_FURNITURE_WATER]` / `[SET_FURNITURE_VOID]` (bench / table / chair / crate on water or void), `[SET_CHARACTER_GUTTER]` (a staged `*_BASE` in the gutter water or on its 0.15 m lip), `[SET_LOT_ACCESS]` (dry-land corridor road-centre → hero lot, bridged crossings allowed). Declare every staging position as an exported `*_BASE` const in `breakdown.ts`; a plant / furniture literal placed only in `world.ts` is still checked via its template name.
+   - **Stills checklist (L075)**: stills QA is a STRUCTURED checklist per location, not free-text review — `qa_stills_checklist.mjs init` generates it in the stills stage (one section per breakdown location + comparison-frame verdict + callback-beat coverage) and `check` hard-gates the 20-shard render: it must be complete (one verdict + verifying still frame per check, note on every fail) and green (no fail verdicts). A fail verdict means fix round, re-still, update the verdict.
+   - **Grid comparison + callback coverage (L076)**: every QA grid carries exactly 1 comparison frame from the previous episode (`build_contact_sheet.py --require-compare`, auto-picked by matching the dominant scene) and covers EVERY shot including the callback beat (`--story` + `--breakdown` fail the build when any shot — or the callback — has no still).
+   - **Dimensi 1 block (L077)**: record the 7-dimension multimodal scores with `learn_from_episode.py --mode critique --scores <scores.json>` BEFORE `--mode learn`. Dimensi 1 "Urban Spatial Logic" below 7/10 BLOCKS closing the episode — `--mode learn` refuses until a `--mode feedback --category spatial_logic` lesson for the episode exists.
 
 ---
 
@@ -101,8 +106,14 @@ Read [references/LLM_EXECUTION_PLAYBOOK.md](references/LLM_EXECUTION_PLAYBOOK.md
    ```
 5. **Cloud Stills QA → Cloud 20-Shard 1080p Render → `short_qa.py`**:
    Commit (0 secrets), push, run `render-stills.yml` (`scale=1`), inspect `sheet.jpg`, fix any visual flaws, then run `render-sharded.yml` (`<= 55 MB`), download stitched MP4, and run `python scripts/short_qa.py <mp4> out/qa/<slug>/mp4_qa`.
+   - The stills stage builds the grid with a **1-frame comparison vs the previous episode** and **coverage of every shot including the callback beat** (L076) and generates the **structured per-location stills checklist** (`out/qa/<slug>/stills_checklist.json`, L075) — fill one verdict + verifying frame per check after reviewing the grid. The checklist must be complete and green before the render stage will run.
 6. **MANDATORY Stage 6.5 — Multimodal MP4 Critique & Post-Episode Auto-Learn**:
    - **Open the stitched MP4 directly** via multimodal `read_file` (watch full video + listen to full audio — NEVER rely on metrics/grids alone!) and audit all 7 dimensions in [references/LLM_EXECUTION_PLAYBOOK.md](references/LLM_EXECUTION_PLAYBOOK.md#4-mandatory-stage-65-multimodal-mp4-critique-never-skip).
+   - **Record the critique scores BEFORE closing the episode** (L077):
+     ```bash
+     python scripts/learn_from_episode.py --mode critique --slug <slug> --scores <scores.json>
+     ```
+     (`scores.json`: `{"dimensions": {"dim1": 8, ..., "dim7": 7}, "notes": {"dim1": "..."}, "mp4": "out/final/<slug>/<slug>-1080p.mp4"}`.) Dimensi 1 below 7/10 blocks the close — `--mode learn` refuses until a `--mode feedback --category spatial_logic` lesson for the episode exists.
    - Run auto-learning & sync the skill so every LLM & repo inherits the upgrade:
      ```bash
      python scripts/learn_from_episode.py --mode learn --slug <slug> \
