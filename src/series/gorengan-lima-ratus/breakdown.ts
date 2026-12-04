@@ -39,7 +39,7 @@ export const WARGA_LEGA2_BASE: V3 = [0.9, 0, 5.8];
 // (counter top 1.08 m + plate centre 0.03 m); declared macro:true with
 // support on-top-of the warung in the location below (L101).
 export const GORENGAN_PLATE_POS: V3 = [5.47, 1.11, -3.7];
-export const HARGA_SIGN_POS: V3 = [4.2, 0, -5.8];
+export const HARGA_SIGN_POS: V3 = [4.2, 0, -6.8];
 export const WARUNG_LOT_Z = -4.0;
 export const CUTAWAY_ORIGIN: V3 = [0, 0, 140];
 export const CUTAWAY_CORE: V3 = [0, 1.35, 140];
@@ -158,7 +158,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 4, label: "Kerumunan Heboh di Plaza", locationId: "warung_dan_plaza", mood: DUSK_TENSE,
-    camera: { pos: [0.6, 4.6, 1.0], look: [0, 1.2, 8.0], fov: 52, roll: 0 },
+    camera: { pos: [0, 1.9, 0.5], look: [0, 1.3, 8.5], fov: 54, roll: 0 },
     beatIntent: "Warga berkerumun di plaza, kalkulator di tangan, teriak seperti harga naik lima puluh ribu",
     passiveActors: [{ id: "mas_bagus", pos: MAS_BAGUS_BASE }],
     xfade: 0,
@@ -193,7 +193,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 8, label: "Rapat Darurat Sampai Tengah Malam", locationId: "warung_dan_plaza", mood: DUSK_TENSE,
-    camera: { pos: [0.6, 4.6, 2.0], look: [0.3, 1.2, 8.5], fov: 52, roll: 0 },
+    camera: { pos: [0.75, 4.85, 0], look: [0, 1.0, 8.5], fov: 53, roll: 0 },
     beatIntent: "Rapat darurat digelar: satu kampung membahas lima ratus rupiah sampai tengah malam",
     passiveActors: [{ id: "pak_rt", pos: PAK_RT_RAPAT_BASE }],
     xfade: 0,

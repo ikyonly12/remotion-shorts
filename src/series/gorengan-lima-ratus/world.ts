@@ -354,7 +354,7 @@ function createLossAversionScaleRig(opts: { key: string }): {
   };
   mkLabel("gr_lbl_rugi", ["RUGI Rp500"], 1.5, 0.55, -1.48, 1.62, 0.62);
   mkLabel("gr_lbl_untung", ["UNTUNG Rp500"], 1.5, 0.55, 1.48, 2.1, 0.62);
-  mkLabel("gr_lbl_x2", ["×2 LEBIH BERAT"], 2.3, 0.62, 0, 3.15, 0.62, "#a8382c");
+  mkLabel("gr_lbl_x2", ["×2 LEBIH BERAT"], 1.9, 0.62, 0, 3.15, 0.62, "#a8382c");
   mkLabel("gr_lbl_otak", ["OTAK"], 0.8, 0.4, 0, 1.02, 0.62);
   const update = (t: number): void => {
     beamGroup.rotation.z = tilt + Math.sin(t * 0.8) * 0.012;
@@ -514,7 +514,7 @@ export function createGorenganWorld(): StoryWorld {
     fontSize: 40,
   });
   hargaSign.position.set(HARGA_SIGN_POS[0], 0, HARGA_SIGN_POS[2]);
-  hargaSign.rotation.y = 0.35;
+  hargaSign.rotation.y = -0.75;
   root.add(hargaSign);
   // 4. Limasan vista house closing the street-end vista behind the plaza
   //    (L004: the limasan building type; dressed front faces +z toward the
@@ -573,10 +573,10 @@ export function createGorenganWorld(): StoryWorld {
     id: string; x: number; z: number; armPose: ArmPose; facing: "front" | "back" | "side"; prop: HeldProp;
   }> = [
     { id: "q1", x: 1.9, z: 4.5, armPose: "two_hand_hold", facing: "front", prop: KALKULATOR_PROP },
-    { id: "q2", x: 2.3, z: 7.5, armPose: "two_hand_hold", facing: "front", prop: KALKULATOR_PROP },
-    { id: "q3", x: -2.6, z: 9.5, armPose: "two_hand_hold", facing: "front", prop: { kind: "plastic_bag", contents: "groceries" } },
-    { id: "q4", x: -1.6, z: 11.5, armPose: "two_hand_hold", facing: "front", prop: { kind: "bucket", wood: true, water: false } },
-    { id: "q5", x: 1.8, z: 12.5, armPose: "two_hand_hold", facing: "front", prop: BUNGKUS_PROP },
+    { id: "q2", x: 1.8, z: 7.5, armPose: "two_hand_hold", facing: "front", prop: KALKULATOR_PROP },
+    { id: "q3", x: -1.6, z: 9.5, armPose: "two_hand_hold", facing: "front", prop: { kind: "plastic_bag", contents: "groceries" } },
+    { id: "q4", x: -1.3, z: 11.5, armPose: "two_hand_hold", facing: "front", prop: { kind: "bucket", wood: true, water: false } },
+    { id: "q5", x: 1.4, z: 12.5, armPose: "two_hand_hold", facing: "front", prop: BUNGKUS_PROP },
   ];
   const PLAZA_EXPRS: Expr[] = ["neutral", "grin", "laugh"];
 
@@ -974,8 +974,8 @@ export function createGorenganWorld(): StoryWorld {
         actors.push(
           ...createVillageCrowd(
             [
-              { id: "w6", x: -2.4, z: 5.5, facing: "front", armPose: "two_hand_hold", expr: "neutral" },
-              { id: "w7", x: 2.6, z: 6.0, facing: "front", armPose: "laugh_bounce", expr: "grin" },
+              { id: "w6", x: -1.9, z: 5.5, facing: "front", armPose: "two_hand_hold", expr: "neutral" },
+              { id: "w7", x: 2.1, z: 6.0, facing: "front", armPose: "laugh_bounce", expr: "grin" },
             ],
             t,
             lightAngle,

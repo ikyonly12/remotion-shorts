@@ -111,13 +111,13 @@ export const DOF_STOPS: DofStop[] = [
   { f: 260, cInf: 15.5, focus: () => [HARGA_SIGN_POS[0], 1.35, HARGA_SIGN_POS[2]] },
   { f: 377, cInf: 15.0, focus: () => [BU_SITI_BASE[0], 1.45, BU_SITI_BASE[2]] },
   { f: 435, cInf: 15.0, focus: () => [MAS_BAGUS_BASE[0], 1.45, MAS_BAGUS_BASE[2]] },
-  { f: 505, cInf: 10.5, focus: () => [0, 1.2, 8.0] },
+  { f: 505, cInf: 10.5, focus: () => [0, 1.3, 8.5] },
   { f: 647, cInf: 14.5, focus: () => [MAS_BAGUS_BASE[0], 1.45, MAS_BAGUS_BASE[2]] },
   { f: 696, cInf: 14.0, focus: () => [MAS_BAGUS_BASE[0], 1.45, MAS_BAGUS_BASE[2]] },
   { f: 740, cInf: 14.0, focus: () => [WARGA_MOGOK_BASE[0], 1.45, WARGA_MOGOK_BASE[2]] },
   { f: 826, cInf: 14.0, focus: () => [WARGA_MOGOK_BASE[0], 1.45, WARGA_MOGOK_BASE[2]] },
   { f: 909, cInf: 14.5, focus: () => [PAK_RT_RAPAT_BASE[0], 1.45, PAK_RT_RAPAT_BASE[2]] },
-  { f: 1043, cInf: 10.5, focus: () => [0.3, 1.2, 8.5] },
+  { f: 1043, cInf: 10.5, focus: () => [0, 1.0, 8.5] },
   { f: 1091, cInf: 12.5, focus: () => [PAK_RT_RAPAT_BASE[0], 1.45, PAK_RT_RAPAT_BASE[2]] },
   { f: 1179, cInf: 12.5, focus: () => [0, 1.35, 6.1] },
   { f: 1238, cInf: 10.5, focus: () => [-0.55, 1.5, CUTAWAY_CORE[2]] },
@@ -171,15 +171,19 @@ export function cameraFor(shotId: number, f: number): Cam {
         t,
       });
     case 4:
-      // Macro insert: the papan_harga signpost — "GORENGAN Rp1.500" fills
-      // 40-80% of frame height (L024). Camera due south of the sign so its
-      // FrontSide face reads normally, never mirrored (L060).
+      // Medium shot of the papan_harga signpost — "GORENGAN Rp1.500" fills
+      // the frame (L024). R1: the sign was glued to the saung west face
+      // (x 4.2 vs face x 4.4) and the 0.95 m / fov-30 macro framed the
+      // saung BANNER ("AHAL") instead of the sign. The sign now stands at
+      // the lot north edge [4.2,-6.8] facing south-west (rot -0.75) and the
+      // camera sits 3.5 m away in the street so the whole 1.5 m board
+      // fits at fov 44. Face reads normally, never mirrored (L060).
       return driftCam(
         fullCam(
           macroInsertShot({
-            target: [HARGA_SIGN_POS[0], 1.35, HARGA_SIGN_POS[2]],
-            offset: [0.3, 0.1, 0.9],
-            fov: 30,
+            target: [HARGA_SIGN_POS[0], 1.43, HARGA_SIGN_POS[2]],
+            offset: [-2.4, 0.12, 2.6],
+            fov: 44,
           }),
         ),
         u,
@@ -211,16 +215,19 @@ export function cameraFor(shotId: number, f: number): Cam {
         t,
       });
     case 7:
-      // Crane over the plaza: the calculator crowd fills the widened
-      // plaza, kalkulators raised. Every crowd hero keeps >= 0.8 m
+      // Lateral parallax across the plaza: the calculator crowd fills the
+      // widened plaza, kalkulators raised. R1: the crane version flew
+      // INTO the crowd (end z 4.5 = q1's z) while looking over their
+      // heads — every member fell below the frame and the shot was dark
+      // blurred asphalt. Parallax at y 1.9, z 0.5 (south of the crowd)
+      // keeps all five members in frame. Every crowd hero keeps >= 0.8 m
       // lateral separation (L045).
-      return craneSweepShot({
-        focusPoint: [0, 1.2, 8.0],
-        startPos: [0.6, 4.6, 1.0],
-        endPos: [1.4, 2.4, 4.5],
+      return parallaxRevealShot({
+        subject: [0, 1.3, 8.5],
+        startPos: [-3.0, 1.9, 0.5],
+        endPos: [3.0, 1.9, 0.5],
         progress: u,
-        fovStart: 52,
-        fovEnd: 46,
+        fov: 54,
         t,
       });
     case 8:
@@ -287,16 +294,19 @@ export function cameraFor(shotId: number, f: number): Cam {
         t,
       });
     case 13:
-      // Crane over the rapat circle: warga seated/standing in a ring
-      // around Pak RT, warung lamps on, dusk sky. Focus on the circle
-      // centre, never on a bare house side (L033).
+      // High crane over the rapat circle: warga in a ring around Pak RT,
+      // warung lamps on, dusk sky. R1: the old crane flew into the crowd
+      // and looked over their heads — Pak RT's head floated alone in a
+      // dark void. The camera now stays south of the crowd (z <= 1.0),
+      // 4.2-5.5 m up, looking down ~23 deg at the circle centre, so the
+      // whole ring stays in frame. Never on a bare house side (L033).
       return craneSweepShot({
-        focusPoint: [0.3, 1.2, 8.5],
-        startPos: [0.6, 4.6, 2.0],
-        endPos: [1.4, 2.4, 5.0],
+        focusPoint: [0, 1.0, 8.5],
+        startPos: [1.0, 5.5, -1.0],
+        endPos: [0.5, 4.2, 1.0],
         progress: u,
-        fovStart: 52,
-        fovEnd: 46,
+        fovStart: 56,
+        fovEnd: 50,
         t,
       });
     case 14:
@@ -323,12 +333,12 @@ export function cameraFor(shotId: number, f: number): Cam {
       // beam tilted down to the RUGI Rp500 pan (2 blocks), the brain
       // glowing at the fulcrum. L043/D3: a SLICE, not the whole rig.
       return cutawayBrollShot({
-        center: [-0.55, 1.15, CUTAWAY_Z],
-        radius: 4.4,
-        height: 0.55,
-        arcStartRad: 0.15,
-        arcEndRad: 0.40,
-        fov: 48,
+        center: [-1.4, 1.7, CUTAWAY_Z],
+        radius: 5.0,
+        height: 0.45,
+        arcStartRad: -0.1,
+        arcEndRad: 0.15,
+        fov: 50,
         progress: u,
       });
     case 17:
@@ -336,26 +346,26 @@ export function cameraFor(shotId: number, f: number): Cam {
       // label, the single UNTUNG block riding high, the two RUGI blocks
       // weighing the beam down. Labels centred with margin (M1).
       return cutawayBrollShot({
-        center: [1.15, 1.25, CUTAWAY_Z],
-        radius: 4.3,
-        height: 0.55,
-        arcStartRad: 0.25,
-        arcEndRad: 0.55,
-        fov: 44,
+        center: [0.6, 2.0, CUTAWAY_Z],
+        radius: 6.4,
+        height: 0.45,
+        arcStartRad: -0.12,
+        arcEndRad: 0.12,
+        fov: 52,
         progress: u,
       });
     case 18:
       // Orbit arc continues around the scale as the beam settles fully
       // tilted. Same subject, angle changes + orbit moves (cut, Rule B).
       return orbitArcShot({
-        center: [1.1, 1.35, CUTAWAY_Z],
-        radius: 4.2,
-        height: 1.2,
-        startDeg: -30,
-        endDeg: 25,
+        center: [0, 2.0, CUTAWAY_Z],
+        radius: 8.0,
+        height: 0.6,
+        startDeg: -25,
+        endDeg: 20,
         progress: u,
-        fov: 46,
-        lookYOffset: 0.55,
+        fov: 54,
+        lookYOffset: 0.3,
         t,
       });
     case 19:
