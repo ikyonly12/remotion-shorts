@@ -347,15 +347,26 @@ export function cameraFor(shotId: number, f: number): Cam {
       // R1 FIX (m1): the old 1.08 m camera cut the sugar sack at the top
       // (sack top ndc_y 1.21) and let the kerupuk jar intrude at the right
       // edge (centre 17 deg off-axis, body sliver in frame). Pull back to
-      // 1.59 m on a more westerly approach, aim at the rig mid-height
-      // (y 1.38): sack whole (top +0.6), rig 53-57% of frame height, jar
-      // fully out at u=0/0.5/1 (verified by projection).
+      // 1.59 m on a more westerly approach, aim at the rig mid-height.
+      // R2 FIX (m1, same round — R2 stills): the R2 still STILL showed
+      // jar1 cut at the right edge AND etalase bottle b3 (TEMULAWAK) cut
+      // at the left edge. Root cause: the projector had modelled jar1's
+      // extent along the VIEW axis instead of the camera-right axis, so
+      // its true left edge (ndc +0.72) was missed (L054: centre-out does
+      // not mean body-out — verify the FULL extent on the camera-right
+      // axis). The two neighbours sit on OPPOSITE sides of the rig, so
+      // only a tighter lens clears both: fov 36 -> 24, aim y 1.38 -> 1.34
+      // (aiming HIGHER pushes the bottle base out the bottom — verified).
+      // Re-projected: jar1 left edge +1.08..+1.22, b3 right edge
+      // -1.04..-1.17, rig 68-76% of frame height, bottle base -0.74..-0.82,
+      // sack top +0.62..+0.70 at u=0/0.5/1. The counter spill disc falls
+      // out of frame at fov 24 (accepted: stream + kunyit carry the beat).
       return driftCam(
         fullCam(
           macroInsertShot({
-            target: [SUGAR_POUR_POS[0], 1.38, SUGAR_POUR_POS[2]],
+            target: [SUGAR_POUR_POS[0], 1.34, SUGAR_POUR_POS[2]],
             offset: [-1.55, 0.22, 0.30],
-            fov: 36,
+            fov: 24,
           }),
         ),
         u,

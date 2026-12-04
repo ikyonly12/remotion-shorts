@@ -148,8 +148,11 @@ export function createJamuGlassRig(opts: { key: string }): { group: THREE.Group 
     metalness: 0.05,
     transparent: true,
     // R1 FIX (D2): opacity 0.32 washed the yellow liquid to pale cream.
-    // 0.16 lets the saturated liquid read through the glass wall.
-    opacity: 0.16,
+    // R2 FIX (D2, same round — R2 stills): the R2 pixels measured the
+    // liquid body at RGB (226,194,147) — still pale peach. The wash comes
+    // from the pale glass wall + sun/bloom, so the wall thins further
+    // (0.16 -> 0.10) and the liquid darkens (see below).
+    opacity: 0.10,
     depthWrite: false,
   });
   const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.11, 20, 1, true), glassMat);
@@ -172,28 +175,40 @@ export function createJamuGlassRig(opts: { key: string }): { group: THREE.Group 
   //      so a dark turmeric band shows BELOW the liquid line;
   //   3. the bubbles were 0.005-0.008 m — sub-pixel at macro distance.
   //      They are now 0.008-0.013 m, five of them, at varied depths.
+  // R2 FIX (D2, same round — R2 stills measured the liquid body at RGB
+  // (226,194,147), still pale peach, and NO bubble visible): the wash is
+  // additive (glass wall + sun + bloom lift G by ~+50 and B by ~+150),
+  // so the liquid darkens to #a86e00 with a dimmer emissive, the sediment
+  // darkens to #6e4204 (it rendered grey-taupe at (150,132,120)), and —
+  // the real bubble bug — the R1 bubbles sat FULLY INSIDE the opaque
+  // liquid cylinder (radial extent <= 0.033 < liquid radius 0.038), so
+  // they were invisible by construction, the same L057 class as the
+  // sediment. The bubbles now CLING TO THE GLASS WALL (radial extent
+  // 0.042-0.043 > liquid radius) with one resting ON the liquid surface,
+  // so they must render.
   const liquidMat = new THREE.MeshStandardMaterial({
-    color: "#d98f00",
-    emissive: "#6e4a00",
-    emissiveIntensity: 0.5,
-    roughness: 0.25,
+    color: "#a86e00",
+    emissive: "#3a2200",
+    emissiveIntensity: 0.4,
+    roughness: 0.2,
   });
   const liquid = new THREE.Mesh(new THREE.CylinderGeometry(0.041, 0.038, 0.064, 20), liquidMat);
   liquid.position.set(0, 0.069, 0);
   group.add(liquid);
-  const sedimentMat = new THREE.MeshStandardMaterial({ color: "#8a5a06", roughness: 0.6 });
+  const sedimentMat = new THREE.MeshStandardMaterial({ color: "#6e4204", roughness: 0.6 });
   const sediment = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.024, 20), sedimentMat);
   sediment.position.set(0, 0.027, 0);
   group.add(sediment);
 
   // A few tiny bubbles rising through the liquid (the "freshly poured" read).
+  // Positions cling to the glass wall / rest on the surface (see R2 note).
   const bubbleMat = new THREE.MeshBasicMaterial({ color: "#fff0b0", transparent: true, opacity: 0.95 });
   for (const [bx, by, br, bz] of [
-    [-0.015, 0.05, 0.01, 0.008],
-    [0.012, 0.065, 0.013, -0.01],
-    [0.0, 0.085, 0.009, 0.012],
-    [0.018, 0.05, 0.008, -0.005],
-    [-0.008, 0.095, 0.011, 0.0],
+    [-0.03, 0.05, 0.011, 0.008],
+    [0.028, 0.065, 0.012, -0.014],
+    [0.005, 0.085, 0.01, 0.033],
+    [0.032, 0.05, 0.009, 0.006],
+    [0.0, 0.102, 0.012, 0.0],
   ] as Array<[number, number, number, number]>) {
     const bubble = new THREE.Mesh(new THREE.SphereGeometry(br, 8, 6), bubbleMat);
     bubble.position.set(bx, by, bz);
@@ -204,11 +219,13 @@ export function createJamuGlassRig(opts: { key: string }): { group: THREE.Group 
   // culled within 1.8 m of the camera, so at the 0.43 m macro distance no
   // steam was visible at all. These rig-local wisps read as "uap" in the
   // macro and as a faint curl in wide shots.
-  const steamMat = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.28, depthWrite: false });
+  // R2 FIX: the R1 wisps (opacity 0.28, r <= 0.014) were sub-visible at
+  // 0.5 render scale — wider (r <= 0.018) and more opaque (0.45).
+  const steamMat = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.45, depthWrite: false });
   for (const [sx, sy, sr, sh, tilt] of [
-    [-0.012, 0.17, 0.014, 0.09, 0.12],
-    [0.01, 0.19, 0.011, 0.11, -0.15],
-    [0.0, 0.22, 0.009, 0.08, 0.06],
+    [-0.012, 0.17, 0.018, 0.1, 0.12],
+    [0.01, 0.19, 0.015, 0.12, -0.15],
+    [0.0, 0.22, 0.012, 0.09, 0.06],
   ] as Array<[number, number, number, number, number]>) {
     const wisp = new THREE.Mesh(new THREE.ConeGeometry(sr, sh, 8), steamMat);
     wisp.position.set(sx, sy, 0);

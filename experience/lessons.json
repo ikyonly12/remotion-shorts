@@ -785,7 +785,7 @@
         "jamu-air-gula"
       ],
       "enforced_by_gate": "human_feedback:framing",
-      "rule": "A prop whose CENTRE is out of frame can still intrude: ep09 S14's kerupuk jar sat 17 deg off-axis (centre ndc_x 1.72) yet its 0.23 m body slashed the right edge, red lid and all. Framing checks must project the prop's FULL EXTENT (centre +/- half-size), not its centre point — a centre just outside the edge with a wide body still reads as 'cut at the edge'. Rotate the approach angle (not just pull back) to clear it."
+      "rule": "A prop whose CENTRE is out of frame can still intrude: ep09 S14's kerupuk jar sat 17 deg off-axis (centre ndc_x 1.72) yet its 0.23 m body slashed the right edge, red lid and all. Framing checks must project the prop's FULL EXTENT (centre +/- half-size), not its centre point — a centre just outside the edge with a wide body still reads as 'cut at the edge'. Rotate the approach angle (not just pull back) to clear it. R2 ADDENDUM (ep09 S14): the first fix FAILED verification because the projector measured the jar's extent along the VIEW axis instead of the CAMERA-RIGHT axis — the jar's true left edge was at ndc +0.72 (in frame) while the wrong-axis measurement said +1.22 (out). A cylinder's cross-section perpendicular to the view is what intrudes; always project the extent on the camera-right axis (for an east-looking camera, the world-z extent), and re-verify in pixels after any camera move."
     },
     {
       "id": "L055_POUR_TARGET_MUST_BE_IN_FRAME",
@@ -821,7 +821,19 @@
         "jamu-air-gula"
       ],
       "enforced_by_gate": "human_feedback:props",
-      "rule": "A detail hidden INSIDE an opaque mesh is invisible by construction, no matter how carefully modelled: ep09 S5's turmeric sediment (0.008 tall) sat entirely inside the opaque liquid cylinder, the 0.005-0.008 m bubbles were sub-pixel at macro distance, and the atmosphere steam is culled within 1.8 m of the camera so no steam showed at the 0.43 m macro. Make sediment a visible band BELOW the liquid line (shorten the liquid, thicken the sediment), size bubbles for the shooting distance (0.008-0.013 m), give the liquid a warm emissive lift so it stays yellow under the key light, and put macro-visible steam wisps on the rig itself."
+      "rule": "A detail hidden INSIDE an opaque mesh is invisible by construction, no matter how carefully modelled: ep09 S5's turmeric sediment (0.008 tall) sat entirely inside the opaque liquid cylinder, the 0.005-0.008 m bubbles were sub-pixel at macro distance, and the atmosphere steam is culled within 1.8 m of the camera so no steam showed at the 0.43 m macro. Make sediment a visible band BELOW the liquid line (shorten the liquid, thicken the sediment), size bubbles for the shooting distance (0.008-0.013 m), give the liquid a warm emissive lift so it stays yellow under the key light, and put macro-visible steam wisps on the rig itself. R2 ADDENDUM: the R1 bubble fix repeated the same class — bubbles sized 0.008-0.013 m but placed FULLY INSIDE the opaque liquid cylinder (radial extent <= 0.033 < liquid radius 0.038) were invisible in the R2 still. Bubbles must CLING TO THE GLASS WALL (radial extent > liquid radius) or rest ON the liquid surface to render at all. Same check for any detail inside an opaque mesh: if centre + size does not cross the host surface, it does not exist on screen."
+    },
+    {
+      "id": "L058_MACRO_PELLET_NEIGHBOURS_BOTH_SIDES",
+      "category": "framing",
+      "severity": "high",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "jamu-air-gula"
+      ],
+      "enforced_by_gate": "human_feedback:framing",
+      "rule": "When a macro subject has neighbours on BOTH sides (ep09 S14: kerupuk jar right, etalase bottle left), shifting the camera clears one side and drags the other in — only a tighter lens (fov 36 -> 24, verified by projection at u=0/0.5/1) clears both, at the cost of a taller subject (rig 68-76% of frame height, still within L024's 40-80%) and losing peripheral dressing (the spill disc fell out of frame). Aim the look target LOW (y 1.34, not 1.42) so the subject's base keeps its bottom margin — aiming higher pushes the base out the bottom edge."
     }
   ]
 }
