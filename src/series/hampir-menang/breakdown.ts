@@ -14,7 +14,7 @@ import { V3 } from "../../core/camera";
 
 // ---------------------------------------------------------------------------
 // Shared world landmarks (single source of truth — world.ts imports these).
-// kampung_pangkalan_ojek: 5.0 m carriageway (|x| <= 2.5), jalan membelok
+// ks_kampung_betawi_pinggir_kota_27945 (L124 SitePlan): 3.5 m carriageway (|x| <= 1.75), jalan membelok
 // ke kiri di z = 6 (bendAt 6, side leg 16 m ke -X), hero lot kanan untuk
 // shelter warung kopi pangkalan (lot centre x = 5.85 = entry-leg halfWidth
 // 2.5 + 2.15 + 1.2), papan skor di tepi lot utara, motor parkir di bahu.
@@ -25,9 +25,9 @@ import { V3 } from "../../core/camera";
 // ---------------------------------------------------------------------------
 export const BAGAS_BASE: V3 = [4.6, 0, -3.4];
 export const PAK_RT_BASE: V3 = [1.8, 0, -2.4];
-export const NENG_SARI_BASE: V3 = [5.6, 0, -6.4];
+export const NENG_SARI_BASE: V3 = [6.4, 0, -1.2]; // FIX R1b: was [5.0,-1.2] — in the S9 two-shot she stood 0.4 m lateral from Bagas on the same sightline and blocked 2/5 of his body rays (qa_occlusion O2). Now 1.8 m lateral east of him, south of the shelter, 2.7 m from motor_bagas, 1.0 m south of the bench.
 export const WARGA_SKOR_BASE: V3 = [0.6, 0, -5.8];
-export const WARGA_RAYA_BASE: V3 = [0.2, 0, 1.2];
+export const WARGA_RAYA_BASE: V3 = [0.7, 0, 1.2]; // FIX R1b: was [0.2,1.2] — half-sliced at the crane's left edge (ndcX -0.97, EDGE_CROP_ACTOR); +0.5 m east lands him clearly inside (ndcX 0.49-0.68) without touching the S19 two-shot geometry much
 export const WARGA_RAYA2_BASE: V3 = [-1.4, 0, 2.4];
 // L041: standalone 3D macro subject — papan skor signpost on the lot
 // north edge (NOT *_BASE — the G9 gate only treats *_BASE constants as
@@ -78,7 +78,7 @@ export const LOCATIONS: LocationBible[] = [
       "Shelter warung kopi sits on the reserved right roadside lot (x=5.85), never on the 5.0 m carriageway",
       "Papan skor + pots stand on the lot / shoulders (|x| >= 3.2), clear of the carriageway and the lot-access corridor",
       "Parked motorbikes stand on the lot shoulder (|x| >= 3.7), kickstands down, clear of the carriageway",
-      "Crowd + celebration circle stand on the road shoulders and the bend mouth (|x| <= 2.5 is road here by design — people on foot, no moving vehicles in these beats)",
+      "Crowd + celebration circle stand on the road shoulders and the bend mouth (|x| <= 1.75 is road here by design — people on foot, no moving vehicles in these beats)",
       "Lamp + pots stand on the street shoulders (|x| >= 4.5), clear of the carriageway",
       "Celebration circle keeps >= 0.8 m lateral separation between heroes (D5); nobody blocks Bagas on the callback cameras",
     ],
@@ -148,7 +148,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 4, label: "Pinjam + Teguran — HP Neng Sari, Jangan Main Begituan Terus", locationId: "pangkalan_ojek", mood: GOLDEN_TENSE,
-    camera: { pos: [4.4, 1.5, -3.2], look: [5.6, 1.45, -6.4], fov: 36, roll: 0 },
+    camera: { pos: [5.8, 1.5, 1.4], look: [6.4, 1.45, -1.2], fov: 36, roll: 0 },
     beatIntent: "HP disita, Bagas pinjam HP Neng Sari — sekali lagi katanya pasti menang; Neng Sari menegur: jangan dipakai main begituan terus, nanti ketagihan!",
     speakingActor: { id: "neng_sari", pos: NENG_SARI_BASE, isDialogue: true },
     maxSinglePoseSec: 1.7,
@@ -174,7 +174,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 7, label: "Jangkar Berita — Sopir JakLingko Dipecat Permanen", locationId: "pangkalan_ojek", mood: GOLDEN_TENSE,
-    camera: { pos: [0.0, 1.7, 1.6], look: [4.6, 1.3, -3.4], fov: 48, roll: 0 },
+    camera: { pos: [0.0, 1.7, 1.6], look: [3.6, 1.3, -3.2], fov: 48, roll: 0 },
     beatIntent: "Sopir JakLingko rute 33 dipecat permanen 4 Desember karena diduga main slot sambil nyetir — Bagas menatap HP dengan wajah tegang",
     passiveActors: [{ id: "bagas", pos: BAGAS_BASE }],
     xfade: 0,
@@ -182,7 +182,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 8, label: "Callback — Menang Rp50.000, Sekampung Merayakan", locationId: "pangkalan_ojek", mood: GOLDEN_JOY,
-    camera: { pos: [0.6, 2.6, 3.6], look: [0.0, 1.35, 1.2], fov: 56, roll: 0 },
+    camera: { pos: [0.8, 2.2, 2.8], look: [2.2, 1.35, -1.0], fov: 56, roll: 0 }, // FIX R1b: crane end pushed in (see story.ts)
     beatIntent: "Akhirnya Bagas menang juga, lima puluh ribu rupiah — sekampung ikut merayakan di mulut tikungan",
     passiveActors: [{ id: "bagas", pos: BAGAS_BASE }, { id: "warga_raya", pos: WARGA_RAYA_BASE }],
     xfade: 0,
@@ -222,11 +222,11 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
     { propId: "otak_near_miss_rig", statesByBeat: Object.fromEntries(STORY_BEATS.map((b) => [b.id, "parked"])) },
   ],
   worldContext: {
-    settingType: "kampung_pangkalan_ojek",
-    villageArchetype: "kampung_pangkalan_ojek",
+    settingType: "ks_kampung_betawi_pinggir_kota_27945", // L124 SitePlan
+    villageArchetype: "ks_kampung_betawi_pinggir_kota_27945", // L124 SitePlan (was kampung_pangkalan_ojek pre-L124)
     primaryTimeMood: "golden_sore",
     contextualStructures: [
-      "kampung_pangkalan_ojek BEND street (5.0 m asphalt carriageway, bend left at z=6, 16 m side leg to -X; warung_shophouse + corner_kiosk + house_1f_classic + house_2f_balkon, sideDetail both)",
+      "ks_kampung_betawi_pinggir_kota_27945 BEND street (3.5 m asphalt carriageway, bend left at z=6, 16 m side leg to -X; warung_shophouse + corner_kiosk + house_1f_classic + house_2f_balkon, sideDetail both; L124 SitePlan seed 527945, edges houses|houses, hero lot right)",
       "Pangkalan ojek shelter on the reserved right roadside lot (Javanese saung warung kopi + spanduk_warung banner 'PANGKALAN OJEK RT 05' + bench + 2 parked motorbikes with kickstands down)",
       "Papan skor kayu 'HAMPIR MENANG: 47' signpost on the lot north edge (S7 macro subject)",
       "Bend-mouth celebration circle at the street bend (z 0..3) with warga crowd + warung kopi confetti",

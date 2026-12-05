@@ -113,7 +113,7 @@ export const DOF_STOPS: DofStop[] = [
   { f: 128, cInf: 10.5, focus: () => [4.6, 1.25, -4.0] },
   { f: 195, cInf: 15.0, focus: () => [BAGAS_BASE[0], 1.45, BAGAS_BASE[2]] },
   { f: 258, cInf: 14.0, focus: () => [BAGAS_BASE[0], 1.45, BAGAS_BASE[2]] },
-  { f: 371, cInf: 12.5, focus: () => [2.6, 1.3, -6.4] },
+  { f: 371, cInf: 12.5, focus: () => [2.2, 1.3, -6.2] },
   { f: 438, cInf: 15.5, focus: () => [PAPAN_SKOR_POS[0], 1.35, PAPAN_SKOR_POS[2]] },
   { f: 494, cInf: 14.5, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
   { f: 587, cInf: 12.5, focus: () => [4.75, 1.45, -4.3] },
@@ -125,7 +125,7 @@ export const DOF_STOPS: DofStop[] = [
   { f: 1272, cInf: 10.0, focus: () => [CUTAWAY_GRAPH[0], 1.1, CUTAWAY_GRAPH[2]] },
   { f: 1359, cInf: 12.5, focus: () => [4.6, 1.4, -3.4] },
   { f: 1490, cInf: 14.0, focus: () => [BAGAS_BASE[0], 1.45, BAGAS_BASE[2]] },
-  { f: 1552, cInf: 10.5, focus: () => [0.0, 1.35, 1.2] },
+  { f: 1552, cInf: 10.5, focus: () => [2.2, 1.35, -1.0] },
   { f: 1630, cInf: 14.0, focus: () => [WARGA_RAYA_BASE[0], 1.45, WARGA_RAYA_BASE[2]] },
   { f: 1673, cInf: 12.5, focus: () => [BAGAS_BASE[0], 1.3, BAGAS_BASE[2]] },
   { f: 1774, cInf: 11.0, focus: () => [BAGAS_BASE[0], 1.45, BAGAS_BASE[2]] },
@@ -155,7 +155,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       // front-left so the shelter never blocks him.
       return lowRevealShot({
         subject: [4.6, 0, -3.4],
-        camOffset: [-1.6, 0, 3.0],
+        camOffset: [-2.4, 0, 1.6], // FIX R1: was [-1.6,0,3.0] — parked motor 1.7 m from the lens filled half the frame (s_87)
         height: 0.8,
         fov: 50,
         rollDeg: 0,
@@ -205,7 +205,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       // Drift wide on the scoreboard corner: warga_skor points at the
       // "HAMPIR MENANG: 47" board while Bagas beams behind him.
       return driftCam(
-        fullCam({ pos: [1.4, 1.7, -2.0], look: [2.6, 1.25, -6.4], fov: 52 }),
+        fullCam({ pos: [-0.6, 1.9, -0.2], look: [1.8, 1.3, -6.0], fov: 60 }), // FIX R1: was [1.4,1.7,-2.0]/fov 52 — warga_skor + papan both outside the frame (s_404)
         u,
         { push: 0.12, fovDelta: -1.0 },
       );
@@ -278,24 +278,24 @@ export function cameraFor(shotId: number, f: number): Cam {
       // the glowing brain, the "HAMPIR MENANG" path lighting up.
       // L043: a SLICE, not the whole rig.
       return cutawayBrollShot({
-        center: [-0.9, 1.7, CUTAWAY_Z],
-        radius: 5.0,
-        height: 0.45,
-        arcStartRad: -0.1,
-        arcEndRad: 0.15,
-        fov: 50,
+        center: [-0.7, 1.8, CUTAWAY_Z], // FIX R1: was [-0.9,1.7]/r5.0/fov 50 — HAMPIR + MENANG plaques cut mid-word at both edges (s_1006)
+        radius: 5.5,
+        height: 0.25,
+        arcStartRad: -0.05,
+        arcEndRad: 0.08,
+        fov: 56,
         progress: u,
       });
     case 13:
       // Cutaway B-roll orbit: the labels slice — "STRIATUM + INSULA",
       // both paths converging on the same glowing reward centre.
       return cutawayBrollShot({
-        center: [0.3, 2.0, CUTAWAY_Z],
-        radius: 6.4,
-        height: 0.45,
-        arcStartRad: -0.12,
-        arcEndRad: 0.12,
-        fov: 52,
+        center: [0.0, 1.9, CUTAWAY_Z], // FIX R1: was [0.3,2.0]/r6.4/fov 52 — plaques cut at both edges, subtitle over STRIATUM (s_1123)
+        radius: 7.5,
+        height: 0.25,
+        arcStartRad: -0.05,
+        arcEndRad: 0.05,
+        fov: 60,
         progress: u,
       });
     case 14:
@@ -318,7 +318,8 @@ export function cameraFor(shotId: number, f: number): Cam {
       // visibly upward — "makin kalah, makin pengin main lagi" (L047).
       // Subject changes (brain -> graph), so Rule B needs a dissolve 8f.
       return orbitArcShot({
-        center: [1.55, 1.1, CUTAWAY_Z],
+        center: [1.7, 1.1, CUTAWAY_Z], // FIX R1: graph plaque re-centered at x 1.45 in the rig re-layout
+
         radius: 5.5,
         height: 0.5,
         startDeg: -20,
@@ -332,7 +333,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       // Wide drift back on the pangkalan: Bagas tense at the bench, phone
       // down, his parked motor idle — the news beat lands on a still street.
       return driftCam(
-        fullCam({ pos: [0.0, 1.7, 1.6], look: [4.6, 1.3, -3.4], fov: 48 }),
+        fullCam({ pos: [0.0, 1.7, 1.6], look: [3.6, 1.3, -3.2], fov: 48 }), // FIX R1: was look [4.6,1.3,-3.4] — Pak RT outside the frame (s_1424)
         u,
         { push: 0.12, fovDelta: -1.0 },
       );
@@ -352,9 +353,9 @@ export function cameraFor(shotId: number, f: number): Cam {
       // Celebration crane: the bend mouth fills with warga as Bagas jumps
       // with his phone — "Akhirnya Bagas menang juga, lima puluh ribu!"
       return craneSweepShot({
-        focusPoint: [0.0, 1.35, 1.2],
-        startPos: [1.6, 5.0, 5.2],
-        endPos: [0.6, 2.6, 3.6],
+        focusPoint: [2.2, 1.35, -1.0], // FIX R1: was [0,1.35,1.2] — crane framed an empty street + house wall, Bagas out of frame (s_1591)
+        startPos: [0.4, 4.2, 5.6],
+        endPos: [0.8, 2.2, 2.8], // FIX R1b: was [-0.2,2.4,4.4] — crane end framed the same size as S19's two-shot (SHOT_TOO_SIMILAR 1.00); tighter push-in on Bagas gives a 1.45x size step
         progress: u,
         fovStart: 56,
         fovEnd: 56,
@@ -383,9 +384,9 @@ export function cameraFor(shotId: number, f: number): Cam {
       // behind the bend — "Hampir menang itu bukan menang, otakmu ditipu."
       return lowRevealShot({
         subject: [4.6, 0, -3.4],
-        camOffset: [1.8, 0, 2.6],
+        camOffset: [-3.4, 0, 0.6], // FIX R1b: was [-2.2,0,1.8]/fov 48 — S20->S21 cut not felt (angle 17 deg, size 1.03); west-southwest + fov 36 gives a 46 deg angle step
         height: 0.9,
-        fov: 48,
+        fov: 36,
         rollDeg: 0,
         progress: u,
       });
