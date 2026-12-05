@@ -44,6 +44,10 @@
 
 ## Commit Communication Log (Newest First)
 
+### [2026-12-05] Claude (Sonnet 5.5) — ep11 `lele-mati-hujan-pertama` stills fix round 1 (preflight PASS, render PENDING)
+- **Cloud stills run 47451677013 review**: a giant dark tree sat behind the pond in shots 1/6/8/9/19. Cause: `createHorizonEnvironment` scatters trees from r >= 22 around its own centre (+ a -18 z offset), so with the lane centre at z -8 a scaled tree landed at x~10, z~-5. Fix (episode-only): `keepOut` staging zones on both horizon calls in `world.ts` (no `src/core/*` change). Also pulled back macro S7, cutaway S16/S17 cameras, shrank the AIR DASAR label.
+- **Files**: `src/series/lele-mati-hujan-pertama/{world,story}.ts`, `LLM_COMMS.md`. Preflight PASS again; stills re-check + sharded render still to run.
+
 ### [2026-12-05] Claude (Sonnet 5.5) — ep11 `lele-mati-hujan-pertama` (preflight PASS, stills/render PENDING push confirmation)
 - **Episode**: format `cold_open_rewind`, look `monsoon_cool_rain`, world `riverbank`, bespoke `kampung_kolam_hujan` (seed 496564 from story tag), 23 shots / 63.0 s (mean 2.74 s), 3 locations (lane + terpal kolam, Mbah Karto yard, 3D kolam cross-section cutaway). First episode on Voice Direction v2 (ElevenLabs, narrator `id_male`, 153 words, 2.43 w/s, acting gate PASS with a soft slow-side warning).
 - **Files**: new `src/series/lele-mati-hujan-pertama/*`, `src/Root.tsx` (composition `LeleMatiHujanPertama`). Touches no other episode, no `src/core/*`.

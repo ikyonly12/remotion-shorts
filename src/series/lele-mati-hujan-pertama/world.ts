@@ -576,7 +576,7 @@ function createKolamSliceRig(opts: { key: string; geo: THREE.BufferGeometry }): 
     return m;
   };
   const lblCold = mkLabel("lk_lbl_dingin", ["AIR DINGIN"], 1.5, 0.46, -0.2, 3.62, 0.5, "#2c4f6a");
-  const lblBottom = mkLabel("lk_lbl_dasar", ["AIR DASAR"], 1.4, 0.44, -0.3, 0.66, 0.55, "#3a2a1f");
+  const lblBottom = mkLabel("lk_lbl_dasar", ["AIR DASAR"], 1.0, 0.32, -0.55, 0.5, 0.55, "#3a2a1f");
   const lblOxy = mkLabel("lk_lbl_oksigen", ["OKSIGEN"], 1.0, 0.34, 0.85, 1.05, 0.62, "#3a2a1f");
 
   const swimPos = (i: number, t: number): { x: number; z: number; ang: number } => {
@@ -705,7 +705,7 @@ export function createLeleWorld(): StoryWorld {
   lane.name = "scene_jalan_kolam";
   root.add(lane);
   lane.add(
-    createHorizonEnvironment({ key: "lk_hor_lane", biome: "forest_valley", assets, center: [0, 0, -8], baseY: -0.18, outerRadius: 200 }),
+    createHorizonEnvironment({ key: "lk_hor_lane", biome: "forest_valley", assets, center: [0, 0, -8], baseY: -0.18, outerRadius: 200, keepOut: [{ id: "lane_stage", reason: "staging", xMin: -30, xMax: 30, zMin: -45, zMax: 22 }] }),
   );
   const street = createVillageStreet({
     key: "lk_gang",
@@ -790,7 +790,7 @@ export function createLeleWorld(): StoryWorld {
   yard.name = "scene_halaman_karto";
   root.add(yard);
   yard.add(
-    createHorizonEnvironment({ key: "lk_hor_yard", biome: "forest_valley", assets, center: [0, 0, YARD_Z - 4], baseY: -0.18, outerRadius: 200 }),
+    createHorizonEnvironment({ key: "lk_hor_yard", biome: "forest_valley", assets, center: [0, 0, YARD_Z - 4], baseY: -0.18, outerRadius: 200, keepOut: [{ id: "yard_stage", reason: "staging", xMin: -30, xMax: 30, zMin: YARD_Z - 30, zMax: YARD_Z + 12 }] }),
   );
   const yardGround = new THREE.Mesh(new THREE.PlaneGeometry(30, 28), makePBRMat({ key: "lk_yard_gnd", color: "#7a6d58", roughness: 0.94 }));
   yardGround.rotation.x = -Math.PI / 2;

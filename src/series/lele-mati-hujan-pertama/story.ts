@@ -151,7 +151,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       return orbitArcShot({ center: [DUKUN_BASE[0], 1.2, DUKUN_BASE[2]], radius: 2.9, height: 0.35, startDeg: -40, endDeg: 15, progress: u, fov: 42, lookYOffset: 0.0, t });
     case 7:
       // Macro on the nearest floating lele while kemenyan smoke drifts past.
-      return driftCam(fullCam(macroInsertShot({ target: [5.0, 0.42, -3.2], offset: [-0.55, 0.3, 0.75], fov: 34 })), u, { push: 0.04, fovDelta: -0.5 });
+      return driftCam(fullCam(macroInsertShot({ target: [5.0, 0.42, -3.2], offset: [-0.95, 0.6, 1.5], fov: 38 })), u, { push: 0.04, fovDelta: -0.5 });
     case 8:
       // Night rain crane down from the roofs to the pond.
       return craneSweepShot({ focusPoint: [5.4, 0.5, -4.0], startPos: [-1.0, 6.2, 3.0], endPos: [1.4, 2.2, 0.6], progress: u, fovStart: 58, fovEnd: 56, t });
@@ -177,10 +177,10 @@ export function cameraFor(shotId: number, f: number): Cam {
       return orbitArcShot({ center: [0, 1.7, CUTAWAY_Z], radius: 4.2, height: 0.4, startDeg: 38, endDeg: 18, progress: u, fov: 50, lookYOffset: 0.0, t });
     case 16:
       // Low push-in from the left: the dark bottom layer swells upward.
-      return driftCam(fullCam({ pos: [-2.6, 0.55, CUTAWAY_Z + 2.6], look: [0, 1.1, CUTAWAY_Z], fov: 52 }), u, { push: 0.7, fovDelta: -2.0 });
+      return driftCam(fullCam({ pos: [-2.8, 0.7, CUTAWAY_Z + 3.6], look: [0, 1.2, CUTAWAY_Z], fov: 52 }), u, { push: 0.6, fovDelta: -2.0 });
     case 17:
       // Medium front: lele gasp at the surface, the gauge needle falls.
-      return driftCam(fullCam({ pos: [0.3, 2.0, CUTAWAY_Z + 3.2], look: [0.2, 2.1, CUTAWAY_Z], fov: 46 }), u, { push: 0.5, fovDelta: -2.0 });
+      return driftCam(fullCam({ pos: [0.3, 1.9, CUTAWAY_Z + 5.2], look: [0.3, 1.9, CUTAWAY_Z], fov: 48 }), u, { push: 0.5, fovDelta: -2.0 });
     case 18:
       return speakerCloseShot({ speakerBase: JALI_BASE, sideOffset: -0.6, dist: 2.4, fov: 36, progress: u, push: 0.15, t });
     case 19:
