@@ -1,6 +1,6 @@
 {
   "schema_version": "3.3.0",
-  "updated_at": "2026-12-06",
+  "updated_at": "2026-12-05",
   "champion_episode": "wrapped-akun-patungan-rt05",
   "champion_score": 95.0,
   "lessons": [
@@ -1648,11 +1648,12 @@
       "id": "L113_QA_DEFECT_CUTAWAY_LABEL_CROPPED",
       "category": "qa_defect",
       "severity": "medium",
-      "weight": 0.95,
-      "recurrence": 2,
+      "weight": 1.0,
+      "recurrence": 3,
       "origin_episodes": [
         "gorengan-lima-ratus",
-        "hampir-menang"
+        "hampir-menang",
+        "harbolnas-duabelas-duabelas"
       ],
       "enforced_by_gate": "qa/gorengan-lima-ratus/defects.json",
       "rule": "QA defect class 'CUTAWAY_LABEL_CROPPED': Cutaway slices too close: S16 RUGI label cut at the left edge; S17/S18 UNTUNG label filled the whole frame; x2 label never visible. Fix: slices re-centred + pulled back (S16 r5.0, S17 r6.4, S18 r8.0, fov 50-54) and x2 label narrowed 2.3 -> 1.9 m. All labels read fully in the final mp4. — fix the root cause and refine this rule via --mode feedback.",
@@ -1710,11 +1711,12 @@
       "id": "L117_QA_DEFECT_SNAP_POSE_POPS",
       "category": "qa_defect",
       "severity": "low",
-      "weight": 0.95,
-      "recurrence": 2,
+      "weight": 1.0,
+      "recurrence": 3,
       "origin_episodes": [
         "gorengan-lima-ratus",
-        "hampir-menang"
+        "hampir-menang",
+        "harbolnas-duabelas-duabelas"
       ],
       "enforced_by_gate": "qa/gorengan-lima-ratus/defects.json",
       "rule": "QA defect class 'SNAP_POSE_POPS': 1-frame pose snaps visible as frame-diff pops in the final mp4 (f717-720 crash-zoom, f976-984 S12 pose step, f1830-1833 end). Same class as ep09 residuals. — fix the root cause and refine this rule via --mode feedback.",
@@ -2267,12 +2269,13 @@
       "id": "L153_EDU_LABEL_MIN_SIZE",
       "category": "world_building",
       "severity": "high",
-      "weight": 0.9,
-      "recurrence": 5,
+      "weight": 0.95,
+      "recurrence": 6,
       "origin_episodes": [
         "jamu-air-gula",
         "gosip-tiga-kampung",
-        "dangdut-tiga-kampung"
+        "dangdut-tiga-kampung",
+        "harbolnas-duabelas-duabelas"
       ],
       "enforced_by_gate": "scripts/qa_edu_cutaway.mjs [EDU_LABEL_TOO_SMALL]",
       "rule": "Every cutaway label MUST be at least 0.5 m wide AND fontSize >= 40 (title labels fontSize >= 50). L047's 0.36 m value labels are SUPERSEDED — they were still unreadable in pixels (a shipped episode's 4,2/4,6/4,7 graph values read as blank white cards). Title fontSize 34-38 is too small for a main label. A label the viewer cannot read in a 540 px still is set dressing, not evidence — make it bigger or delete it. Keep labels out of the subtitle band (bottom 25% of frame) and off the portrait frame edges.",
@@ -2332,6 +2335,81 @@
       "defect_class": "EDU_MECHANISM_STATIC",
       "qa_evidence": "Edu audit 2026-12-06: gorengan beam tilt ±0.012 rad (update() only pulses the brain); hampir-menang update() only pulses brain emissive/scale — tubes, bars, labels all static. Gate calibration: both fail [EDU_MECHANISM_STATIC]; the three rigs with travelling bubbles/pulses or stepping meters pass.",
       "gate_change": "scripts/qa_edu_cutaway.mjs (commit 829e020, branch fix/edu-visual-redesign: [EDU_MECHANISM_STATIC] — update(t) motion analysis + --self-test)"
+    },
+    {
+      "id": "L157_QA_DEFECT_HERO_PROP_CROPPED",
+      "category": "qa_defect",
+      "severity": "medium",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "harbolnas-duabelas-duabelas"
+      ],
+      "enforced_by_gate": "qa/harbolnas-duabelas-duabelas/defects.json",
+      "rule": "QA defect class 'HERO_PROP_CROPPED': S19 left garment cut at the left edge in all 3 R1 stills. Fix (commit 64338a4): recenter subject to [-0.2,1.5,140], lookDrift 0.7->0.35, wide end back to z=148.4, DofStop f1458 focus updated. Verified whole in the final mp4 (f1500: all three garments + price tags in frame). Root cause: edu rig framed for the centre garment and never checked at the wide end. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "HERO_PROP_CROPPED",
+      "qa_evidence": "S19 left garment cut at the left edge in all 3 R1 stills. Fix (commit 64338a4): recenter subject to [-0.2,1.5,140], lookDrift 0.7->0.35, wide end back to z=148.4, DofStop f1458 focus updated. Verified whole in the final mp4 (f1500: all three garments + price tags in frame). Root cause: edu rig framed for the centre garment and never checked at the wide end."
+    },
+    {
+      "id": "L158_QA_DEFECT_KNEEL_READS_STANDING",
+      "category": "qa_defect",
+      "severity": "medium",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "harbolnas-duabelas-duabelas"
+      ],
+      "enforced_by_gate": "qa/harbolnas-duabelas-duabelas/defects.json",
+      "rule": "QA defect class 'KNEEL_READS_STANDING': S7 'sujud syukur': kneel read as standing (0.42*HH drop, straight legs) in R1 stills. Fix (commit 64338a4, toon.ts kneel branch only): crouchDrop 1.0*HH + knees-on-ground legs (crouch unchanged; only harbolnas uses kneel). Root cause: the kneel pose reused the crouch drop value, which is a half-crouch, not a kneel. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "KNEEL_READS_STANDING",
+      "qa_evidence": "S7 'sujud syukur': kneel read as standing (0.42*HH drop, straight legs) in R1 stills. Fix (commit 64338a4, toon.ts kneel branch only): crouchDrop 1.0*HH + knees-on-ground legs (crouch unchanged; only harbolnas uses kneel). Root cause: the kneel pose reused the crouch drop value, which is a half-crouch, not a kneel."
+    },
+    {
+      "id": "L159_QA_DEFECT_MIRROR_REFLECTION_BURIED",
+      "category": "qa_defect",
+      "severity": "medium",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "harbolnas-duabelas-duabelas"
+      ],
+      "enforced_by_gate": "qa/harbolnas-duabelas-duabelas/defects.json",
+      "rule": "QA defect class 'MIRROR_REFLECTION_BURIED': Mirror dull-jacket reflection was buried inside the solid frame box (frame front +0.02, jacket z=-0.01) -> blank brown board in R1 stills. Fix (commit 64338a4): jacket/sleeves to z=0.035, glass to z=0.055. Root cause: reflection plane and frame front were coplanar; the reflection lost the z-fight. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "MIRROR_REFLECTION_BURIED",
+      "qa_evidence": "Mirror dull-jacket reflection was buried inside the solid frame box (frame front +0.02, jacket z=-0.01) -> blank brown board in R1 stills. Fix (commit 64338a4): jacket/sleeves to z=0.035, glass to z=0.055. Root cause: reflection plane and frame front were coplanar; the reflection lost the z-fight."
+    },
+    {
+      "id": "L160_QA_DEFECT_CUTAWAY_TOP_VOID",
+      "category": "qa_defect",
+      "severity": "low",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "harbolnas-duabelas-duabelas"
+      ],
+      "enforced_by_gate": "qa/harbolnas-duabelas-duabelas/defects.json",
+      "rule": "QA defect class 'CUTAWAY_TOP_VOID': S17 Diderot board in the final mp4 (f1310): top ~40% of the 9:16 frame is empty beige backdrop above the rig — the R1 pull-back that fit the title2 label created the void. Same pattern as L_FB_FRAMING_CUTAWAY_SLICE_FRAMING_MU (top 35-45% empty). Fix: tighten the slice centre / fill the top band (raise the rig, hang a sign or string lights into the upper band) instead of only pulling the dolly back. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "CUTAWAY_TOP_VOID",
+      "qa_evidence": "S17 Diderot board in the final mp4 (f1310): top ~40% of the 9:16 frame is empty beige backdrop above the rig — the R1 pull-back that fit the title2 label created the void. Same pattern as L_FB_FRAMING_CUTAWAY_SLICE_FRAMING_MU (top 35-45% empty). Fix: tighten the slice centre / fill the top band (raise the rig, hang a sign or string lights into the upper band) instead of only pulling the dolly back."
+    },
+    {
+      "id": "L161_QA_DEFECT_PACING_BELOW_SPEC",
+      "category": "qa_defect",
+      "severity": "medium",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "harbolnas-duabelas-duabelas"
+      ],
+      "enforced_by_gate": "qa/harbolnas-duabelas-duabelas/defects.json",
+      "rule": "QA defect class 'PACING_BELOW_SPEC': Delivered 2.52 words/s vs the brief spec >=2.95 w/s (176 words / 69.75 s); qa_voice_acting WARN [ACTING_WPS] + qa_story_variety WARN [CHANNEL_WPS] (channel band 2.9-3.3). Preflight passed with warnings and the episode shipped as-is. Fix: treat the brief pacing floor as a hard spec — re-time (cut words) or re-TTS when w/s lands below the target band; do not ship on a warning. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "PACING_BELOW_SPEC",
+      "qa_evidence": "Delivered 2.52 words/s vs the brief spec >=2.95 w/s (176 words / 69.75 s); qa_voice_acting WARN [ACTING_WPS] + qa_story_variety WARN [CHANNEL_WPS] (channel band 2.9-3.3). Preflight passed with warnings and the episode shipped as-is. Fix: treat the brief pacing floor as a hard spec — re-time (cut words) or re-TTS when w/s lands below the target band; do not ship on a warning."
     }
   ]
 }

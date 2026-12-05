@@ -8,7 +8,7 @@
       "category": "surprise_broll",
       "priority": 1.0,
       "uses": 0,
-      "win_rate": 0.777,
+      "win_rate": 0.739,
       "last_used_episode": null
     },
     {
@@ -68,7 +68,7 @@
       "category": "camera_insert",
       "priority": 0.91,
       "uses": 0,
-      "win_rate": 0.777,
+      "win_rate": 0.739,
       "last_used_episode": null
     },
     {

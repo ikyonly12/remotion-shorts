@@ -280,3 +280,22 @@ All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-rend
 - Ledger wiring DONE (clean): `node scripts/qa_floor_plan.mjs --fingerprint <slug>` (new CLI mode, stdout = JSON only) + `learn_from_episode.py --mode learn` records `floor_plan` (hero/vista/staging/axis/feature) in `experience/anti_repetition_ledger.json` via `_episode_fingerprint`; a failed probe drops only the `floor_plan` key, never the entry. Verified read-only on hampir-menang + gorengan-lima-ratus (fingerprints parse; `_episode_fingerprint` returns `floor_plan` alongside `site`/`hero_lot`). NOT wired: `plan_site.mjs` does not yet read `floor_plan` from the ledger (it still reads staging from episode `site.ts` files) — consuming it is a TODO for Tahap 5.
 - TODO (recorded, not implemented): dedicated `crossAxisShot` helper in `src/core/camera.ts` — the playbook documents the `parallaxRevealShot` flipped-axis pattern and the TODO; no helper was created in Tahap 4.
 - Verifikasi: `npx tsc --noEmit` bersih; `npx eslint` pada file yang disentuh = pelanggaran pre-existing saja (lihat laporan); `qa_contract` PASS; `qa_site_plan --self-test` PASS; `qa_floor_plan --self-test` PASS; `audit-gates` VALID untuk ke-10 lessons baru (catatan jujur: audit KESELURUHAN masih exit 1 pada baseline — 123 lessons lama gagal di bawah aturan L141 yang diperketat, sudah begitu di HEAD sebelum Tahap 4; bukan regresi Tahap 4 dan di luar lingkup perbaikan ini); `sync_skill.py --update --sync-global --check` 0 drift 0 leaks; `git status` 0 file `src/series/*` berubah. No episode folders touched, no render.
+
+## [2026-12-05 20:38] QA Defect Draft Lessons (`harbolnas-duabelas-duabelas`)
+- Drafted 5 lesson(s) from /home/hatch/workspace/repos/remotion-shorts/qa/harbolnas-duabelas-duabelas/defects.json: L157_QA_DEFECT_HERO_PROP_CROPPED, L158_QA_DEFECT_KNEEL_READS_STANDING, L159_QA_DEFECT_MIRROR_REFLECTION_BURIED, L160_QA_DEFECT_CUTAWAY_TOP_VOID, L161_QA_DEFECT_PACING_BELOW_SPEC
+- Skipped (already covered): CUTAWAY_LABEL_CROPPED (already covered by L113_QA_DEFECT_CUTAWAY_LABEL_CROPPED, status active); SNAP_POSE_POPS (already covered by L117_QA_DEFECT_SNAP_POSE_POPS, status active); EDU_LABEL_TOO_SMALL (already covered by L153_EDU_LABEL_MIN_SIZE, status active)
+
+## [2026-12-05 20:38] Auto-Learn from Episode `harbolnas-duabelas-duabelas`
+- Evaluated `harbolnas-duabelas-duabelas`: Composite **87.0/100** (vs Champion `wrapped-akun-patungan-rt05` `95.0/100` -> BELOW CHAMPION)
+- Metrics: size=32.51MB (3.77Mbps), LRA=3.9, dark=17.9%, DoF=0.57, camFams=9, archDiv=1.0
+- Multimodal critique Dimensi 1: Dimensi 1 = 8.5/10 (>= 7.0)
+- Boosted defect lesson `L113_QA_DEFECT_CUTAWAY_LABEL_CROPPED` (class CUTAWAY_LABEL_CROPPED) -> w=1.0 (recurrence x3)
+- Promoted draft defect lesson `L157_QA_DEFECT_HERO_PROP_CROPPED` (class HERO_PROP_CROPPED) to active
+- Promoted draft defect lesson `L158_QA_DEFECT_KNEEL_READS_STANDING` (class KNEEL_READS_STANDING) to active
+- Promoted draft defect lesson `L159_QA_DEFECT_MIRROR_REFLECTION_BURIED` (class MIRROR_REFLECTION_BURIED) to active
+- Boosted defect lesson `L117_QA_DEFECT_SNAP_POSE_POPS` (class SNAP_POSE_POPS) -> w=1.0 (recurrence x3)
+- Boosted defect lesson `L153_EDU_LABEL_MIN_SIZE` (class EDU_LABEL_TOO_SMALL) -> w=0.95 (recurrence x6)
+- Promoted draft defect lesson `L160_QA_DEFECT_CUTAWAY_TOP_VOID` (class CUTAWAY_TOP_VOID) to active
+- Promoted draft defect lesson `L161_QA_DEFECT_PACING_BELOW_SPEC` (class PACING_BELOW_SPEC) to active
+- Playbook `creative_world_cutaway` uses=6, win_rate -> 0.739
+- Playbook `macro_prop_insert_closeup` uses=3, win_rate -> 0.739
