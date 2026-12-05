@@ -53,6 +53,11 @@
 
 ## Commit Communication Log (Newest First)
 
+### [2026-12-06 ~01:20 WIB] Claude (Opus 5.5) — paper-world 3D look-dev T001-T010 on branch `lab/paperworld3d` (NOT main)
+- Pushed ONLY branch `lab/paperworld3d` (user OK) so cloud stills can run; `main` untouched until the style is locked. Jobs: 8 `render-stills.yml` runs on that ref, sequential, none in parallel with a peer render.
+- Look file `config/looks.json` engine_looks.paper_diorama3d now: lift .14, saturation 1.45 + warm tints, exposure 1.15 (wired via PaperExposureEffect), vignette 0, grain .004, fibre .16, glow #ff9a3c, night grade tint. Log: `docs/style_lab/paperworld/TUNING_LOG.md`.
+- New checks: [SWEEP_DEAD_PARAM] (L146), [PAPER_FACE_BURIED] (L147), framing contract [PAPER_HERO_SCALE]/[PAPER_SUBJECT_*] (L144), [PAPER_CARD_TEXT_FIT] warning. Grid not green (night/transition fail) -> clip mode stays blocked.
+
 ### [2026-12-05 ~23:50 WIB] Claude (Opus 5.5) — paper-world 3D engine v0.1 + style-lab workflow gaps closed (LOCAL commits, not pushed)
 - Engine: `src/core/paperWorld.ts` (fibre texture, extruded paper with cream cut edges, shapes, house/tree/stack/label card, lights, PaperGradeEffect; ALL numbers from `config/looks.json` -> `engine_looks.paper_diorama3d`), `src/core/paperPuppet.ts` (hinged puppet, back hair piece, swappable mouths, wrist-welded flat props). Fixture `PaperLabFixture` (Root.tsx) = `src/lab/paperworld/{PaperLab.tsx,scene.json}`: 7 fixed probes.
 - Workflow: `render-stills.yml` input `sweep` (+ `render-still.mjs` SWEEP env, `scripts/sweep_sheet.py`) — L142. `check_and_render.py --stage lab-stills|clip --lab <id> [--ref <branch>]`; `render-sharded.yml` `checklist_green` is now a choice false|true|clip, clip limited to <= 180 frames/no audio/<= 4 shards [CLIP_TOO_LONG] — L143. Stitch step deletes only its OWN run's `part-*` artifacts (fixes the parallel-render artifact wipe reported in the hampir-menang entry).
