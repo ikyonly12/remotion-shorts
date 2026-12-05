@@ -1,0 +1,8 @@
+{
+ "_doc": "T011 (the only T job; plan + pre-registered predictions: docs/style_lab/paperworld/T011_PLAN.md). Look file UNCHANGED in every variant. A_ctrl = fixture A (control vs T010 ngrade_a). B = fixture B (new story, six worlds) with set colours chosen by the albedo model. B_alt = same B geometry with intuitive colours (tests the model on colours it did not choose; B vs B_alt isolates the palette, A vs B_alt the staging).",
+ "variants": [
+  { "id": "A_ctrl", "props": {} },
+  { "id": "B", "props": { "fixture": "B" } },
+  { "id": "B_alt", "props": { "fixture": "B", "palette": "alt" } }
+ ]
+}

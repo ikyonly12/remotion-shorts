@@ -3,13 +3,12 @@
 // frame and checks the hero puppet with geometry only: head inside the frame, not hidden behind set pieces,
 // facing the camera unless the shot says facing "away". Prints one JSON line.
 import * as THREE from "three";
-import { createPaperLabWorld, PAPER_LAB_PROBES } from "./PaperLab";
+import { createPaperLabWorld, PAPER_LAB_PROBES, PAPER_LAB_SCENES } from "./PaperLab";
 import { resolvePaperLook } from "../../core/paperWorld";
-import sceneJson from "./scene.json";
 
 type Finding = { code: string; where: string; what: string; fix: string };
 type FrameSpec = { hero_h?: [number, number]; subjects?: string[]; whole?: string[] };
-const scene = sceneJson as unknown as { segment_frames: number; shots: { id: number; probe: string; cast: { facing?: string }[]; frame?: FrameSpec }[] };
+type SceneShape = { segment_frames: number; shots: { id: number; probe: string; cast: { facing?: string }[]; frame?: FrameSpec }[] };
 
 /** Screen-space box (NDC) of an object's world bounding box. */
 function ndcBox(o: THREE.Object3D, cam: THREE.Camera) {
@@ -22,9 +21,10 @@ function ndcBox(o: THREE.Object3D, cam: THREE.Camera) {
   return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), box: b };
 }
 
-export function runFraming(): { findings: Finding[]; rows: unknown[] } {
+export function runFraming(fixture = "A"): { findings: Finding[]; rows: unknown[] } {
+  const scene = PAPER_LAB_SCENES[fixture] as unknown as SceneShape;
   const look = resolvePaperLook();
-  const world = createPaperLabWorld(look);
+  const world = createPaperLabWorld(look, fixture);
   const cam = new THREE.PerspectiveCamera(look.camera.fov, 1080 / 1920, 0.05, 120);
   const findings: Finding[] = [];
   const rows: unknown[] = [];
@@ -40,7 +40,7 @@ export function runFraming(): { findings: Finding[]; rows: unknown[] } {
     const headC = new THREE.Vector3(0, 0.2, 0).applyMatrix4(head.matrixWorld);
     const feet = new THREE.Vector3().setFromMatrixPosition(puppet.matrixWorld);
     const ndcH = headC.clone().project(cam), ndcF = feet.clone().project(cam);
-    const where = `${p.probe} f${p.frame}`;
+    const where = `${fixture === "A" ? "" : `fixture ${fixture} `}${p.probe} f${p.frame}`;
     if (!Number.isFinite(cam.position.x + cam.position.y + cam.position.z)) findings.push({ code: "PAPER_CAMERA_NAN", where, what: "camera position not finite", fix: "fix scene.json camera" });
     const inFrame = Math.abs(ndcH.x) < 0.88 && Math.abs(ndcH.y) < 0.9 && ndcH.z < 1;
     // wide shots may keep the hero small, but the head must still be in frame
@@ -94,11 +94,44 @@ export function runFraming(): { findings: Finding[]; rows: unknown[] } {
       }
       if (clear / n < 0.6) findings.push({ code: "PAPER_SUBJECT_OCCLUDED", where, what: `"${name}" visible at ${clear}/${n} sample points`, fix: "move the camera off the hero's back / the blocker so the subject reads" });
     }
-    rows.push({ probe: p.probe, hero_h: +heroH.toFixed(2), frame: p.frame, head_ndc: [+ndcH.x.toFixed(2), +ndcH.y.toFixed(2)], feet_ndc: [+ndcF.x.toFixed(2), +ndcF.y.toFixed(2)], head_screen_h: +(Math.abs(new THREE.Vector3(0, 0.4, 0).applyMatrix4(head.matrixWorld).project(cam).y - new THREE.Vector3(0, 0, 0).applyMatrix4(head.matrixWorld).project(cam).y) / 2).toFixed(3), facing_dot: +dot.toFixed(2), blocker });
+    rows.push({ fixture, probe: p.probe, hero_h: +heroH.toFixed(2), frame: p.frame, head_ndc: [+ndcH.x.toFixed(2), +ndcH.y.toFixed(2)], feet_ndc: [+ndcF.x.toFixed(2), +ndcF.y.toFixed(2)], head_screen_h: +(Math.abs(new THREE.Vector3(0, 0.4, 0).applyMatrix4(head.matrixWorld).project(cam).y - new THREE.Vector3(0, 0, 0).applyMatrix4(head.matrixWorld).project(cam).y) / 2).toFixed(3), facing_dot: +dot.toFixed(2), blocker });
   }
   world.dispose();
-  findings.push(...faceLayering());
+  if (fixture === "A") findings.push(...faceLayering());
   return { findings, rows };
+}
+
+/** Albedo map per probe (no lights, no grade): first visible mesh hit per pixel ray, its material colour (+ emissive).
+ * Feeds .agents/skills/style-lab/scripts/albedo_model.py, which is calibrated on real renders and predicts what a
+ * set's colours will look like BEFORE a cloud job is spent. */
+export function runAlbedo(fixture: string, palette = "model", w = 36, h = 64): { probe: string; frame: number; w: number; h: number; rgb: string[] }[] {
+  const look = resolvePaperLook();
+  const world = createPaperLabWorld(look, fixture, palette);
+  const cam = new THREE.PerspectiveCamera(look.camera.fov, 1080 / 1920, 0.05, 120);
+  const ray = new THREE.Raycaster();
+  const visibleChain = (o: THREE.Object3D | null): boolean => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+  const out = [];
+  for (const p of PAPER_LAB_PROBES) {
+    world.update(p.frame, cam);
+    world.root.updateMatrixWorld(true);
+    cam.updateMatrixWorld(true);
+    const meshes: THREE.Object3D[] = [];
+    world.root.traverse((o) => { if ((o as THREE.Mesh).isMesh && visibleChain(o)) meshes.push(o); });
+    const rgb: string[] = [];
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      ray.setFromCamera(new THREE.Vector2(((i + 0.5) / w) * 2 - 1, 1 - ((j + 0.5) / h) * 2), cam);
+      const hit = ray.intersectObjects(meshes, false)[0];
+      if (!hit) { rgb.push("000000"); continue; }
+      const m = (hit.object as THREE.Mesh).material;
+      const mat = (Array.isArray(m) ? m[hit.face?.materialIndex ?? 0] ?? m[0] : m) as THREE.MeshStandardMaterial;
+      const c = mat.color ? mat.color.clone() : new THREE.Color(1, 1, 1);
+      if (mat.emissive && mat.emissiveIntensity > 0) c.add(mat.emissive.clone().multiplyScalar(Math.min(1, mat.emissiveIntensity * 0.05)));
+      rgb.push(new THREE.Color(Math.min(1, c.r), Math.min(1, c.g), Math.min(1, c.b)).getHexString());
+    }
+    out.push({ probe: p.probe, frame: p.frame, w, h, rgb });
+  }
+  world.dispose();
+  return out;
 }
 
 /** [PAPER_FACE_BURIED]: at every extrusion thickness the look file may use, each face cut-out must sit in front of
@@ -129,3 +162,4 @@ export function faceLayering(): Finding[] {
   }
   return out;
 }
+export { PAPER_LAB_SCENES } from "./PaperLab";

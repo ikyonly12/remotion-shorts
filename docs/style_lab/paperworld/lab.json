@@ -3,17 +3,41 @@
   "style": "paperworld3d",
   "comp": "PaperLabFixture",
   "scene": "src/lab/paperworld/scene.json",
+  "extra_scenes": {
+    "B": "src/lab/paperworld/scene_b.json"
+  },
   "look_file": "config/looks.json#engine_looks.paper_diorama3d",
   "ref_frames": "docs/style_lab/paperworld/ref_frames",
   "grid_status": "docs/style_lab/paperworld/grid_status.json",
   "probes": [
-    { "probe": "01_hero_closeup", "frame": 30 },
-    { "probe": "02_wide_world", "frame": 90 },
-    { "probe": "03_interior", "frame": 150 },
-    { "probe": "04_night", "frame": 210 },
-    { "probe": "05_transition", "frame": 270 },
-    { "probe": "06_card", "frame": 330 },
-    { "probe": "07_loop", "frame": 419 }
+    {
+      "probe": "01_hero_closeup",
+      "frame": 30
+    },
+    {
+      "probe": "02_wide_world",
+      "frame": 90
+    },
+    {
+      "probe": "03_interior",
+      "frame": 150
+    },
+    {
+      "probe": "04_night",
+      "frame": 210
+    },
+    {
+      "probe": "05_transition",
+      "frame": 270
+    },
+    {
+      "probe": "06_card",
+      "frame": 330
+    },
+    {
+      "probe": "07_loop",
+      "frame": 419
+    }
   ],
   "clip_max_seconds": 6
 }

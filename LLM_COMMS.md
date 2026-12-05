@@ -53,6 +53,12 @@
 
 ## Commit Communication Log (Newest First)
 
+### [2026-12-06 ~02:00 WIB] Claude (Opus 5.5) — paper-world 3D T011 (evidence-first) on branch `lab/paperworld3d` (NOT main)
+- New read-only tools `.agents/skills/style-lab/scripts/{gap_audit,albedo_model,regrade}.py` (+ TUNING_LOOP.md §0b): measured that T001-T010's gap is mostly set design, that grade/exposure/tone-mapper numbers are at their optimum (exact offline simulation, validated on real T004/T010 variants), so no look change in T011.
+- Fixture B (`src/lab/paperworld/{fixtureB.ts,scene_b.json}`, prop `fixture: "B"`, `palette: "model"|"alt"`): new story, six places, two puppets; same probe frames. `lab.json extra_scenes`; `qa_paperworld` checks it (+ `grade.tone` enum, self-test 10); `qa_paperlab_framing` checks A and B (14 probes) and dumps albedo maps (`--albedo`). `grade.tone` = "aces" (unchanged behaviour).
+- ONE stills job (sweep `docs/style_lab/paperworld/sweeps/T011_fixtureB_design.json`: A_ctrl, B, B_alt); predictions written before it in `docs/style_lab/paperworld/T011_PLAN.md`.
+- Not merged with the 26 new `origin/main` commits (peer render-sharded.yml/AGENTS.md/lessons changes): the lab branch only runs render-stills; merge happens at the style lock.
+
 ### [2026-12-06 ~01:20 WIB] Claude (Opus 5.5) — paper-world 3D look-dev T001-T010 on branch `lab/paperworld3d` (NOT main)
 - Pushed ONLY branch `lab/paperworld3d` (user OK) so cloud stills can run; `main` untouched until the style is locked. Jobs: 8 `render-stills.yml` runs on that ref, sequential, none in parallel with a peer render.
 - Look file `config/looks.json` engine_looks.paper_diorama3d now: lift .14, saturation 1.45 + warm tints, exposure 1.15 (wired via PaperExposureEffect), vignette 0, grain .004, fibre .16, glow #ff9a3c, night grade tint. Log: `docs/style_lab/paperworld/TUNING_LOG.md`.

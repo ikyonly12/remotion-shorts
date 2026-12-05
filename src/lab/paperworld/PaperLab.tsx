@@ -14,6 +14,8 @@ import {
 } from "../../core/paperWorld";
 import { createPaperPuppet, paperEnvelope } from "../../core/paperPuppet";
 import sceneJson from "./scene.json";
+import sceneBJson from "./scene_b.json";
+import { createFixtureBWorld } from "./fixtureB";
 
 type V3 = [number, number, number];
 type CastRow = { who: string; pos: number[]; yaw: number; mode: string; mouth?: string; talking?: boolean; armR?: number };
@@ -28,6 +30,13 @@ export const PAPER_LAB_SEG = SCENE.segment_frames;
 export const PAPER_LAB_FRAMES = SCENE.shots.length * SCENE.segment_frames;
 /** Fixed probe frames (mid-segment; the loop probe is the last frame). Never change between tuning iterations. */
 export const PAPER_LAB_PROBES = SCENE.shots.map((s, i) => ({ probe: s.probe, frame: i === SCENE.shots.length - 1 ? PAPER_LAB_FRAMES - 1 : i * PAPER_LAB_SEG + PAPER_LAB_SEG / 2 }));
+/** Fixtures: A = scene.json (tin kampung), B = scene_b.json (a different story and worlds, same probe frames so one
+ * sweep job renders both and the probes pair with the same reference frames). */
+export const PAPER_LAB_SCENES: Record<string, typeof SCENE> = { A: SCENE, B: sceneBJson as unknown as typeof SCENE };
+for (const [id, sc] of Object.entries(PAPER_LAB_SCENES)) {
+  const same = sc.segment_frames === SCENE.segment_frames && sc.shots.length === SCENE.shots.length && sc.shots.every((s, i) => s.probe === SCENE.shots[i].probe);
+  if (!same) throw new Error(`[PAPER_FIXTURE_PROBES] fixture ${id}: shots/probes/segment_frames must equal fixture A (probe frames are shared)`);
+}
 
 const smooth = (u: number) => u * u * (3 - 2 * u);
 const lerp3 = (a: number[], b: number[], u: number) => new THREE.Vector3(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u);
@@ -263,7 +272,9 @@ function buildInterior(kit: PaperKit) {
   return g;
 }
 
-export function createPaperLabWorld(look: PaperLook): World {
+export function createPaperLabWorld(look: PaperLook, fixture = "A", palette = "model"): World {
+  if (fixture === "B") return createFixtureBWorld(look, PAPER_LAB_SCENES.B as never, palette);
+  if (fixture !== "A") throw new Error(`[PAPER_FIXTURE_UNKNOWN] "${fixture}" (A | B)`);
   const kit = createPaperKit(look);
   const root = new THREE.Group();
   const lights = createPaperLights(look);
@@ -331,10 +342,10 @@ export function createPaperLabWorld(look: PaperLook): World {
 }
 
 // ------------------------------------------------------------------ render (Remotion + R3F + postprocessing)
-const Inner: React.FC<{ look: PaperLook }> = ({ look }) => {
+const Inner: React.FC<{ look: PaperLook; fixture: string; palette: string }> = ({ look, fixture, palette }) => {
   const frame = useCurrentFrame();
   const { camera, scene, gl } = useThree();
-  const world = useMemo(() => createPaperLabWorld(look), [look]);
+  const world = useMemo(() => createPaperLabWorld(look, fixture, palette), [look, fixture, palette]);
   const fx = useMemo(() => {
     const bloom = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: look.bloom.intensity, luminanceThreshold: look.bloom.threshold, luminanceSmoothing: look.bloom.smoothing, mipmapBlur: true });
     const grade = new PaperGradeEffect();
@@ -344,7 +355,7 @@ const Inner: React.FC<{ look: PaperLook }> = ({ look }) => {
     return {
       lens: new LensBlur({ maxCoC: look.dof.max_coc, nearScale: look.dof.near_scale }),
       bloom, grade, exposure,
-      tone: new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }),
+      tone: new ToneMappingEffect({ mode: { aces: ToneMappingMode.ACES_FILMIC, neutral: ToneMappingMode.NEUTRAL, agx: ToneMappingMode.AGX }[look.grade.tone] }),
       grain: new GrainEffect({ amount: look.grain.amount, cellPx: look.grain.cell_px }),
     };
   }, [look]);
@@ -377,9 +388,9 @@ const Inner: React.FC<{ look: PaperLook }> = ({ look }) => {
   return <primitive object={world.root} dispose={null} />;
 };
 
-export type PaperLabProps = { look?: DeepPartial<PaperLook>; variant?: string };
+export type PaperLabProps = { look?: DeepPartial<PaperLook>; variant?: string; fixture?: "A" | "B"; palette?: "model" | "alt" };
 
-export const PaperLabFixture: React.FC<PaperLabProps> = ({ look: override }) => {
+export const PaperLabFixture: React.FC<PaperLabProps> = ({ look: override, fixture = "A", palette = "model" }) => {
   const look = useMemo(() => resolvePaperLook(override), [override]);
   const { width, height } = useVideoConfig();
   return (
@@ -392,7 +403,7 @@ export const PaperLabFixture: React.FC<PaperLabProps> = ({ look: override }) => 
         onCreated={({ gl }) => { gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; }}
         camera={{ fov: look.camera.fov, near: 0.05, far: 120 }}
       >
-        <Inner look={look} />
+        <Inner look={look} fixture={fixture} palette={palette} />
       </ThreeCanvas>
     </AbsoluteFill>
   );

@@ -20,7 +20,7 @@ export type PaperLook = {
     night: { key_color: string; key_intensity: number; fill_sky: string; fill_ground: string; fill_intensity: number; practical_color: string; practical_intensity: number };
     glow: { color: string; intensity: number; light: number };
   };
-  grade: { lift: number; gamma: number; gain: number; saturation: number; warm_shadows: number[]; warm_highlights: number[]; exposure: number; night_tint: number[]; night_exposure: number };
+  grade: { lift: number; gamma: number; gain: number; saturation: number; warm_shadows: number[]; warm_highlights: number[]; exposure: number; night_tint: number[]; night_exposure: number; tone: "aces" | "neutral" | "agx" };
   dof: { c_inf: number; max_coc: number; near_scale: number };
   bloom: { intensity: number; threshold: number; smoothing: number };
   vignette: { strength: number; softness: number };

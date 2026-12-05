@@ -44,6 +44,7 @@ export function checkLook(look, lock) {
     if (typeof v !== "number" || !Number.isFinite(v) || v < lo || v > hi)
       out.push({ code: "PAPER_LOOK_SCHEMA", where: k, what: `value ${JSON.stringify(v)} not a number in [${lo}, ${hi}]`, fix: `set ${k} inside its range` });
   }
+  if (!["aces", "neutral", "agx"].includes(look.grade?.tone)) out.push({ code: "PAPER_LOOK_SCHEMA", where: "grade.tone", what: `tone mapper ${JSON.stringify(look.grade?.tone)}`, fix: "aces | neutral | agx (three.js tone mappers, simulated offline by style-lab regrade.py)" });
   for (const k of COLORS) if (!/^#[0-9a-f]{6}$/i.test(get(look, k) ?? "")) out.push({ code: "PAPER_LOOK_SCHEMA", where: k, what: "not a #rrggbb colour", fix: "use #rrggbb" });
   for (const k of VEC3) { const v = get(look, k); if (!Array.isArray(v) || v.length !== 3 || v.some((x) => typeof x !== "number" || Math.abs(x) > 0.2)) out.push({ code: "PAPER_LOOK_SCHEMA", where: k, what: "needs 3 numbers |x| <= 0.2", fix: "fix the vector" }); }
   if (look.status === "LOCKED") {
@@ -93,7 +94,14 @@ function runAll(labId) {
   const scene = J(lab.scene);
   const grid = J(lab.grid_status);
   const refExists = (p) => fs.existsSync(path.join(ROOT, lab.ref_frames, `${p}.png`));
-  return [...checkLook(look, lock), ...checkScene(scene), ...checkLab(lab, scene, refExists, grid)];
+  // extra fixtures (other stories / worlds) share the probe frames: each must pass the scene schema and give the same probes
+  const extra = Object.entries(lab.extra_scenes ?? {}).flatMap(([id, f]) => {
+    const sc = J(f);
+    const drift = JSON.stringify(expectedProbes(sc)) !== JSON.stringify(lab.probes)
+      ? [{ code: "PAPER_PROBES_DRIFT", where: `fixture ${id} (${f})`, what: "its probes/frames differ from lab.json probes", fix: "same shot count, probe names and segment_frames as fixture A" }] : [];
+    return [...checkScene(sc).map((x) => ({ ...x, where: `fixture ${id} ${x.where}` })), ...drift];
+  });
+  return [...checkLook(look, lock), ...checkScene(scene), ...checkLab(lab, scene, refExists, grid), ...extra];
 }
 
 function selfTest() {
@@ -106,6 +114,7 @@ function selfTest() {
   const cases = [
     ["PAPER_LOOK_SCHEMA", () => { const l = clone(look); delete l.dof.c_inf; return checkLook(l, null); }],
     ["PAPER_LOOK_SCHEMA", () => { const l = clone(look); l.grade.saturation = 9; return checkLook(l, null); }],
+    ["PAPER_LOOK_SCHEMA", () => { const l = clone(look); l.grade.tone = "filmic"; return checkLook(l, null); }],
     ["PAPER_LOOK_LOCKED", () => { const l = clone(look); l.status = "LOCKED"; return checkLook(l, { sha256: "0" }); }],
     ["PAPER_SCENE_SCHEMA", () => { const s = clone(scene); s.shots[1].place = "nowhere"; return checkScene(s); }],
     ["PAPER_SCENE_SCHEMA", () => { const s = clone(scene); s.shots[2].time = "dusk"; return checkScene(s); }],

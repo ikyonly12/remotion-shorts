@@ -29,7 +29,18 @@ await build({
   external: ["remotion", "@remotion/three", "@react-three/fiber", "react", "react/jsx-runtime"],
 });
 const mod = await import(pathToFileURL(out).href);
-const { findings, rows } = mod.runFraming();
+const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
+if (arg("--albedo")) {
+  // albedo maps per probe for scripts in .agents/skills/style-lab/scripts/albedo_model.py (no render, no lights)
+  const fx = arg("--fixture") ?? "A";
+  fs.writeFileSync(arg("--albedo"), JSON.stringify(mod.runAlbedo(fx, arg("--palette") ?? "model")));
+  fs.rmSync(out, { force: true });
+  console.log(`[PAPERLAB ALBEDO] fixture ${fx} -> ${arg("--albedo")}`);
+  process.exit(0);
+}
+// every fixture (A = scene.json, B = scene_b.json ...) shares the probe frames and must pass the same contract
+const findings = [], rows = [];
+for (const fx of Object.keys(mod.PAPER_LAB_SCENES ?? { A: 1 })) { const r = mod.runFraming(fx); findings.push(...r.findings); rows.push(...r.rows); }
 fs.rmSync(out, { force: true });
 if (process.argv.includes("--json")) console.log(JSON.stringify(rows, null, 1));
 for (const f of findings) console.log(`${f.code} ${f.where}: ${f.what}\n  FIX: ${f.fix}`);

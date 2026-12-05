@@ -15,6 +15,21 @@ model (or the user) can continue from the log. The loop works one dimension at a
    are like-for-like.
 4. Baseline: run the metrics once, save JSON, write the first row of `TUNING_LOG.md`.
 
+## 0b. Before ANY cloud iteration: find where the gap is (no guessing)
+Learned on paperworld3d T001-T010: ten cloud iterations of grade/light numbers moved the picture only 19-60 % of the
+way, because most of the gap was in the SET, not in the look. Run these first; they read files only, no render:
+1. `gap_audit.py --ref <ref_frames> --ours <probes> [--before <older probes>]`: per probe, how much a perfect global
+   grade could close (grade_share), how far the set's colours are from the reference palette (palette_gap), and how
+   far past iterations really moved (moved). If the probes need grade shifts in OPPOSITE directions (one bluer, one
+   warmer), no global grade can fit them: change the sets/staging, not the look.
+2. `regrade.py` (when the grade is the last colour step, as in paperworld3d): any grade / exposure / tone-mapper
+   change is simulated exactly on frames already rendered (`--validate` against one real variant first, then
+   `--optimise`). Grade numbers are tuned HERE, never in a cloud sweep.
+3. `albedo_model.py` (needs an albedo dump of the fixture, e.g. `qa_paperlab_framing.mjs --albedo`): fits set colour
+   -> rendered colour on real renders, checks itself leave-one-probe-out, predicts a new set's render and, inverted,
+   tells which paper colour gives a target render colour. Design sets with it, then render once to confirm.
+Write the predictions in the plan BEFORE the cloud job; the job confirms or refutes them.
+
 ## 1. Dimensions, tools, order (highest gap first; re-rank from the baseline numbers)
 | dimension | what the viewer sees | metric / tool | parameter group |
 |---|---|---|---|
