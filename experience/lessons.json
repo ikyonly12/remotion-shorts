@@ -2261,7 +2261,7 @@
       "status": "active",
       "defect_class": "EDU_VOID_BACKDROP",
       "qa_evidence": "Edu audit 2026-12-06 (~/workspace/harbolnas/edu-redesign.md): frames at 540x960 from all 5 shipped videos — jamu S16-S18, gorengan S16-S18, hampir-menang S12-S15, gosip S13-S16 show an empty beige void behind the rig; only the inversion rig has a sky panel + air bands. Gate calibration: 4/5 episodes fail [EDU_VOID_BACKDROP], the backdrop episode passes.",
-      "gate_change": "scripts/qa_edu_cutaway.mjs (branch fix/edu-visual-redesign: [EDU_VOID_BACKDROP] — wide sky/backdrop/band mesh check + --self-test)"
+      "gate_change": "scripts/qa_edu_cutaway.mjs (commit 829e020, branch fix/edu-visual-redesign: [EDU_VOID_BACKDROP] — wide sky/backdrop/band mesh check + --self-test)"
     },
     {
       "id": "L153_EDU_LABEL_MIN_SIZE",
@@ -2279,7 +2279,7 @@
       "status": "active",
       "defect_class": "EDU_LABEL_TOO_SMALL",
       "qa_evidence": "Edu audit 2026-12-06: jamu title fontSize 38 + Parkinson label 34 (cut at frame edge, hit by subtitle); gosip value labels 0.36 m unreadable + title fontSize 38 cut at left edge; dangdut kampung plaques 0.42 m unreadable + bass plaque fontSize 38. Gate calibration: 3/5 episodes fail [EDU_LABEL_TOO_SMALL].",
-      "gate_change": "scripts/qa_edu_cutaway.mjs (branch fix/edu-visual-redesign: [EDU_LABEL_TOO_SMALL] — label width/fontSize parse + --self-test)"
+      "gate_change": "scripts/qa_edu_cutaway.mjs (commit 829e020, branch fix/edu-visual-redesign: [EDU_LABEL_TOO_SMALL] — label width/fontSize parse + --self-test)"
     },
     {
       "id": "L154_EDU_BELT_NEVER_FLIPPED",
@@ -2296,7 +2296,7 @@
       "status": "active",
       "defect_class": "EDU_BELT_FLIPPED",
       "qa_evidence": "Edu audit 2026-12-06: a shipped episode's sentence belt still reads as reversed fragments ('...PAANG') from some orbit angles despite L060's repeat.x = 1 fix in code. Gate check strips comments before matching so prose about the fix cannot false-positive (first calibration run caught exactly that).",
-      "gate_change": "scripts/qa_edu_cutaway.mjs (branch fix/edu-visual-redesign: [EDU_BELT_FLIPPED] — comment-stripped repeat.x/scale scan + --self-test)"
+      "gate_change": "scripts/qa_edu_cutaway.mjs (commit 829e020, branch fix/edu-visual-redesign: [EDU_BELT_FLIPPED] — comment-stripped repeat.x/scale scan + --self-test)"
     },
     {
       "id": "L155_EDU_BRAIN_NEEDS_READABLE_DETAIL",
@@ -2314,7 +2314,7 @@
       "status": "active",
       "defect_class": "EDU_BRAIN_FLAT_SPHERE",
       "qa_evidence": "Edu audit 2026-12-06: jamu brain = sphere + 3 gyri tubes r=0.035 colour #c96a4e on brain #e07856 (ΔRGB 39) — invisible in every extracted frame, reads as a peach egg; gorengan + hampir-menang brains = bare spheres, no gyri at all. Gate calibration: 3/3 brain rigs fail [EDU_BRAIN_FLAT_SPHERE]; brain-less rigs skip the token.",
-      "gate_change": "scripts/qa_edu_cutaway.mjs (branch fix/edu-visual-redesign: [EDU_BRAIN_FLAT_SPHERE] — sphere + gyri radius/colour-contrast check + --self-test)"
+      "gate_change": "scripts/qa_edu_cutaway.mjs (commit 829e020, branch fix/edu-visual-redesign: [EDU_BRAIN_FLAT_SPHERE] — sphere + gyri radius/colour-contrast check + --self-test)"
     },
     {
       "id": "L156_EDU_MECHANISM_MUST_MOVE",
@@ -2331,7 +2331,7 @@
       "status": "active",
       "defect_class": "EDU_MECHANISM_STATIC",
       "qa_evidence": "Edu audit 2026-12-06: gorengan beam tilt ±0.012 rad (update() only pulses the brain); hampir-menang update() only pulses brain emissive/scale — tubes, bars, labels all static. Gate calibration: both fail [EDU_MECHANISM_STATIC]; the three rigs with travelling bubbles/pulses or stepping meters pass.",
-      "gate_change": "scripts/qa_edu_cutaway.mjs (branch fix/edu-visual-redesign: [EDU_MECHANISM_STATIC] — update(t) motion analysis + --self-test)"
+      "gate_change": "scripts/qa_edu_cutaway.mjs (commit 829e020, branch fix/edu-visual-redesign: [EDU_MECHANISM_STATIC] — update(t) motion analysis + --self-test)"
     }
   ]
 }
