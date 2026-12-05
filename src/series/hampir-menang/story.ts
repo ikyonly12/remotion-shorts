@@ -234,8 +234,18 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 6:
       // Drift wide on the scoreboard corner: warga_skor points at the
       // "HAMPIR MENANG: 47" board while Bagas beams behind him.
+      // FIX OPSI-A (S6): the R1 camera ([-0.6,1.9,-0.2] look [1.8,1.3,-6.0]
+      // fov 60) put the board's right edge at ndc x ≈ +0.90 — inside the
+      // static gate's 0.96 limit, so the gate passed, but the "7" of "47"
+      // still read as cut at the frame edge in s_404. Re-centred + pulled
+      // back + widened: camera east/south to [0.6,1.9,0.3], look
+      // [2.4,1.35,-6.2], fov 64. Measured with projectNdc on the real face
+      // corners (w 1.5, face y 1.26..1.88): board right edge ndc x ≤ 0.69
+      // and warga_skor head box ≤ 0.88 across f371–437 — the whole board
+      // ("HAMPIR MENANG: 47", both rows) + the pointing warga in frame.
+      // Board NOT moved (S7 macro frames the same board and stays clean).
       return driftCam(
-        fullCam({ pos: [-0.6, 1.9, -0.2], look: [1.8, 1.3, -6.0], fov: 60 }), // FIX R1: was [1.4,1.7,-2.0]/fov 52 — warga_skor + papan both outside the frame (s_404)
+        fullCam({ pos: [0.6, 1.9, 0.3], look: [2.4, 1.35, -6.2], fov: 64 }),
         u,
         { push: 0.12, fovDelta: -1.0 },
       );
