@@ -1,0 +1,10 @@
+{
+  "_doc": "T002 tone: grade.exposure x grade.lift (one parameter group). base = current look file (control).",
+  "variants": [
+    { "id": "base", "props": {} },
+    { "id": "e125_l10", "props": { "look": { "grade": { "exposure": 1.25, "lift": 0.10 } } } },
+    { "id": "e140_l10", "props": { "look": { "grade": { "exposure": 1.4, "lift": 0.10 } } } },
+    { "id": "e125_l14", "props": { "look": { "grade": { "exposure": 1.25, "lift": 0.14 } } } },
+    { "id": "e140_l14", "props": { "look": { "grade": { "exposure": 1.4, "lift": 0.14 } } } }
+  ]
+}

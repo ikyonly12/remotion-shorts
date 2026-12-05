@@ -333,19 +333,27 @@ export function labelCard(kit: PaperKit, plain: string, accent: string, w = 1.6,
   c.fillStyle = "#f6f0e2"; c.fillRect(0, 0, cv.width, cv.height);
   c.fillStyle = "#c2473a"; c.fillRect(0, 0, cv.width, cv.height * 0.07);
   c.textBaseline = "middle";
-  c.font = `700 ${Math.round(cv.height * 0.3)}px "DejaVu Sans", Arial, sans-serif`;
+  // fit: plain (sans caps, tracked) + accent (serif italic); shrink both until the line fits 86 % of the card, so a
+  // wider fallback font on the render machine can never push letters off the card ([PAPER_CARD_TEXT_FIT] in logs)
   const tracked = plain.split("").join(" ");
-  const wPlain = c.measureText(tracked).width;
-  c.font = `italic 400 ${Math.round(cv.height * 0.58)}px "DejaVu Serif", Georgia, serif`;
-  const wAcc = c.measureText(accent).width;
-  const gap = cv.height * 0.18;
-  let x = (cv.width - wPlain - gap - wAcc) / 2;
+  let k = 1;
+  const sansPx = () => Math.round(cv.height * 0.3 * k), serifPx = () => Math.round(cv.height * 0.58 * k);
+  const measure = () => {
+    c.font = `700 ${sansPx()}px "DejaVu Sans", Arial, sans-serif`;
+    const a = c.measureText(tracked).width;
+    c.font = `italic 400 ${serifPx()}px "DejaVu Serif", Georgia, serif`;
+    return { a, b: c.measureText(accent).width, gap: cv.height * 0.16 * k };
+  };
+  let m = measure();
+  while (m.a + m.gap + m.b > cv.width * 0.86 && k > 0.3) { k *= 0.94; m = measure(); }
+  if (k < 1) console.warn(`[PAPER_CARD_TEXT_FIT] "${plain} ${accent}" scaled to ${(k * 100).toFixed(0)} % to fit the card`);
+  let x = (cv.width - m.a - m.gap - m.b) / 2;
   c.fillStyle = "#2b2a28";
-  c.font = `700 ${Math.round(cv.height * 0.3)}px "DejaVu Sans", Arial, sans-serif`;
+  c.font = `700 ${sansPx()}px "DejaVu Sans", Arial, sans-serif`;
   c.fillText(tracked, x, cv.height * 0.58);
-  x += wPlain + gap;
+  x += m.a + m.gap;
   c.fillStyle = "#c2473a";
-  c.font = `italic 400 ${Math.round(cv.height * 0.58)}px "DejaVu Serif", Georgia, serif`;
+  c.font = `italic 400 ${serifPx()}px "DejaVu Serif", Georgia, serif`;
   c.fillText(accent, x, cv.height * 0.52);
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace;
