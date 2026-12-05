@@ -83,6 +83,12 @@
 - **Verifikasi (static only, tanpa render):** YAML parse OK; `bash -n` OK untuk semua blok `run:` job stitch; struktur: checklist-gate/plan/render identik HEAD, urutan upload-stitched SEBELUM delete; grep: tidak ada lagi pola list repo-wide `actions/artifacts?per_page`; filter jq teruji pada payload contoh (hanya id `part-*` lolos, `stitched`/`other` tidak); perintah ffprobe persis workflow teruji pada mp4 yang sudah ada (639 frame: range cocok → PASS, range +1 frame → FAIL seperti dirancang, output kosong → guard trip).
 - **Files**: `.github/workflows/render-sharded.yml`, `LLM_COMMS.md` (entri ini). Lock harbolnas-duabelas-duabelas tetap IN_PROGRESS (milik produksi ini).
 
+### [2026-12-06 ~00:41 WIB] Muse — MERGED workflow fix render-sharded.yml ke main (stitch bug, lock harbolnas tetap IN_PROGRESS)
+- **Merge**: `86b5d22` (merge --no-ff `fix/render-stitch-bug` → main; bersih, tanpa konflik; main tidak bergerak selama kerja). Fix `034091e` + log `7082992` (worker A).
+- **What changed**: `.github/workflows/render-sharded.yml` (+45/−7, hanya job stitch): delete part-* kini run-scoped (`actions/runs/${{ github.run_id }}/artifacts` + filter `part-*`, best-effort `|| true`); upload `stitched` dipindah SEBELUM delete; assert baru `[STITCH_FRAME_ASSERT]` — ffprobe `-count_frames` pada video-only.mp4 DAN file final harus == frame_end − frame_start + 1, bila tidak job gagal `[STITCH_FRAME_SHORT]`. Job checklist-gate/plan/render identik HEAD.
+- **Verification (koordinator)**: YAML parse OK pasca-merge; jobs checklist-gate/plan/render/stitch lengkap; grep: 0 pola delete repo-wide tersisa; run-scoped endpoint terkonfirmasi di diff.
+- **Note**: render berikutnya (harbolnas) akan memakai workflow yang sudah diperbaiki ini. Worker B (edu) + C (script) masih jalan di branch masing-masing; merge mereka menyusul dengan keep-both bila LLM_COMMS.md konflik.
+
 ### [2026-12-06 ~00:30 WIB] Muse — Production start harbolnas-duabelas-duabelas (lock reserved)
 - **Why**: user picked topic 2 (Harbolnas 12.12 + Diderot effect) 00:24 WIB; production coordinator spawned 00:28 WIB; ETA promised ~04.00–04.30 WIB.
 - **Lock**: new row `src/series/harbolnas-duabelas-duabelas/` IN_PROGRESS (pasar malam · blue_moon_night). Slug `harbolnas-duabelas-duabelas`, no episode numbering.
