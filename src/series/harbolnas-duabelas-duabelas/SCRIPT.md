@@ -24,29 +24,29 @@ Pak RT beli casing HP diskon 99% jam 00.00. Casing baru terpasang, HP-nya mendad
 
 Efek Diderot — McCracken 1988 (Culture and Consumption); esai Diderot 1769 "Regrets on Parting with My Old Dressing Gown"; Patrick & Hagtvedt 2011 (aesthetic incongruity). Satu barang baru membuat semua barang di sekitarnya terlihat salah → rantai belanja. Narasi edukasi ada di line 10–11 (Bu Ratna, confessional, tajam dan singkat).
 
-## Naskah (14 line, 206 kata)
+## Naskah (14 line, 176 kata)
 
 > Semua angka dieja penuh (bukan "99%" / "12.12") supaya hitungan kata = kata yang diucapkan.
 
 | # | Pembicara | Teks |
 | --- | --- | --- |
 | 1 | pak_rt | Jam dua belas malam, sekampung begadang. Bukan ronda, nungguin diskon sembilan puluh sembilan persen! |
-| 2 | bu_ratna | Harbolnas dua belas dua belas, warung saya tengah malam penuh. Yang beli kopi nol, yang nunduk lihat HP semua. |
-| 3 | pak_rt | Saya incar casing HP. Harganya tinggal satu persen. Jari saya gemetar, bukan karena murah, karena takut kehabisan! |
-| 4 | bang_jali | Katanya sih casing. Tapi Pak RT itu bayar sambil berdiri, sambil teriak, sambil sujud syukur. |
-| 5 | pak_rt | Casing sampai, saya pasang. Terus HP saya kelihatan tua. Padahal kemarin masih gagah. |
-| 6 | bu_ratna | Itu mata sudah pindah standar. Barang baru satu, yang lama semua mendadak salah. |
-| 7 | pak_rt | Saya beli baju baru. Terus rumah saya kelihatan kusam. Rumah saya, lho. |
-| 8 | bang_jali | Jam tiga pagi dia masih di balai desa. Bawa meteran, ngukur atap. Atap balai desa, diukur! |
-| 9 | pak_rt | Balai desa itu wajah kampung. Kalau kusam, ya saya renovasi. Pakai voucher semua, hemat. |
-| 10 | bu_ratna | Namanya Efek Diderot. Tahun tujuh belas enam sembilan, Diderot dapat jubah baru, terus semua isi rumahnya dia ganti. |
+| 2 | bu_ratna | Harbolnas, warung saya tengah malam penuh. Yang beli kopi nol, yang nunduk lihat HP semua. |
+| 3 | pak_rt | Saya incar casing HP. Harganya tinggal satu persen. Jari saya gemetar, karena takut kehabisan! |
+| 4 | bang_jali | Katanya sih casing. Tapi Pak RT itu bayar sambil sujud syukur. |
+| 5 | pak_rt | Casing sampai, saya pasang. HP saya kelihatan tua. Padahal kemarin masih gagah. |
+| 6 | bu_ratna | Itu mata sudah pindah standar. Barang baru satu, yang lama mendadak salah. |
+| 7 | pak_rt | Saya beli baju baru. Rumah saya kelihatan kusam. Rumah saya, lho. |
+| 8 | bang_jali | Jam tiga pagi, bawa meteran, ngukur atap balai desa. Diukur! |
+| 9 | pak_rt | Balai desa itu wajah kampung. Saya renovasi. Pakai voucher semua, hemat. |
+| 10 | bu_ratna | Namanya Efek Diderot. Tahun tujuh belas enam sembilan, Diderot dapat jubah baru, semua isi rumahnya diganti. |
 | 11 | bu_ratna | Satu barang baru masuk, semua barang lama kelihatan salah. Bukan barangnya yang rusak, standarnya. |
-| 12 | pak_rt | Pagi-pagi kurir datang. Bawa kardus segede lemari. Saya buka, saya diam. Semua ukurannya salah. |
-| 13 | bang_jali | Casingnya buat HP orang lain. Bajunya kekecilan. Catnya pink. Pink! |
-| 14 | pak_rt | Saya simpan semua di lemari, biar kompak, sama-sama tidak terpakai. Cek lemari kalian, barangkali kalian juga kena. |
+| 12 | pak_rt | Kurir datang. Bawa kardus segede lemari. Saya buka, saya diam. Semua ukurannya salah. |
+| 13 | bang_jali | Casingnya buat HP orang lain. Catnya pink. Pink! |
+| 14 | pak_rt | Saya simpan semua di lemari, sama-sama tidak terpakai. Cek lemari kalian, barangkali kalian juga kena. |
 
-**Hitungan kata:** 14+19+17+15+13+13+12+16+14+18+14+14+10+17 = **206 kata** (tanda [beat] bukan kata yang diucapkan).
-Pada ~69–70 dtk → **~2,94–2,99 kata/dtk**. (Durasi final mengikuti voice.wav hasil ElevenLabs; bila melewati 72 dtk, potong kata — JANGAN percepat voice.)
+**Hitungan kata:** 14+15+14+11+12+12+11+10+11+16+14+13+8+15 = **176 kata** (potong 30 kata dari 206, 2026-12-06 — keputusan koordinator; hitungan 178 di brief awal keliru 2 kata, yang benar 176 sesuai teks final).
+**Aktual voice (re-TTS pasca-potong, ElevenLabs directed v2):** 176 kata / 69,75 dtk (2092 frame @30fps) → **2,52 kata/dtk**. Target pacing ≥2,95 TIDAK tercapai — delivery ElevenLabs di cap speed 1,20 + jeda antar-kata membuat 2,95 tidak tercapai secara matematis (speech murni 176 kata saja sudah 58,63 dtk; 176/58,63 = 3,00 kata/dtk tanpa jeda sama sekali). Jeda di-trim (bukan voice dipercepat): gap total 15,71 → 11,12 dtk, max_gap 0,55 → 0,36 dtk, jeda antar-line ≤0,36 dtk (L14 0,36 dtk — pause_before 0,5 dtk dipertahankan ≥0,31 dtk sesuai gate). `qa_voice_acting` **PASS** (hanya WARN lunak: wps 2,52 di bawah soft band 2,6–3,4; di atas batas keras 2,3). Durasi 69,75 dtk masuk target 60–80 dtk.
 
 ## Retention Plan (wajib — ditandai di script & BLUEPRINT.md)
 
@@ -87,12 +87,12 @@ Riset terverifikasi: 50–60% drop-off terjadi di 3 dtk pertama; janji hook haru
 
 ### Tanpa dead air & akhir re-watch
 
-- Dialog mengalir terus; jeda hanya [beat] ≤0,45 dtk di dalam line (S12) dan pause_before 0,5 dtk sebelum button akhir.
-- **[REWATCH]** S24 (deadpan button): "Coba cek lemari kalian, barangkali kalian juga kena." — penonton disuruh memeriksa lemari sendiri = alasan re-watch/save, bukan fade.
+- Dialog mengalir terus; [beat] dihapus saat potong kata 2026-12-06; jeda antar-line ≤0,36 dtk (pause_before 0,5 dtk sebelum button akhir dipertahankan 0,36 dtk), jeda antar-kata di-trim (maks 0,36 dtk, tanpa dead air).
+- **[REWATCH]** S24 (deadpan button): "Cek lemari kalian, barangkali kalian juga kena." — penonton disuruh memeriksa lemari sendiri = alasan re-watch/save, bukan fade.
 
 ## Blok edukasi (narasi + visual)
 
-- **Narasi (line 10–11, Bu Ratna):** tajam, singkat, dua kalimat fakta + satu kalimat mekanisme. "Namanya Efek Diderot. Tahun tujuh belas enam sembilan, Diderot dapat jubah baru, terus semua isi rumahnya dia ganti. Satu barang baru masuk, semua barang lama kelihatan salah. Bukan barangnya yang rusak, standarnya."
+- **Narasi (line 10–11, Bu Ratna):** tajam, singkat, dua kalimat fakta + satu kalimat mekanisme. "Namanya Efek Diderot. Tahun tujuh belas enam sembilan, Diderot dapat jubah baru, semua isi rumahnya diganti. Satu barang baru masuk, semua barang lama kelihatan salah. Bukan barangnya yang rusak, standarnya."
 - **Visual:** visual per edu-redesign spec (`~/workspace/harbolnas/edu-redesign.md`, worker paralel). Shot plan blok ini fleksibel: S17 cutaway diorama 1769 + S19 cutaway rantai barang. JANGAN mendesain visual edukasi sendiri di sini — tim audit sedang mendesain ulang total; file edu-redesign belum ada saat script ini ditulis, dan script TIDAK memblokir menunggunya.
 
 ## Dunia (requirement untuk worker world/story)

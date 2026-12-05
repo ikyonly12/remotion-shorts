@@ -1,1 +1,99 @@
-{"_note":"ESTIMASI PRE-VOICE. duration + waktu SFX dihitung dari naskah (206 kata, ~3,0 kata/dtk). voice/words.json BELUM ADA karena ElevenLabs menolak generasi (payment_issue 401). Setelah voice dibuat: ganti duration dengan durasi voice.wav sebenarnya, geser waktu SFX mengikuti words.json, lalu jalankan hybrid_mix.py.","duration":70.2,"music":{"bpm":112,"duck_db":-5.5,"genre":"village_folk_comedy","seed":1212,"target_lufs":-24.5},"sfx":[{"dur":8.0,"gain_db":-14.0,"kind":"crickets","seed":11,"t":0.5},{"dur":0.35,"gain_db":-6.0,"kind":"whoosh","seed":12,"t":8.0},{"dur":0.14,"gain_db":-8.0,"kind":"pop","seed":13,"t":13.5},{"dur":0.35,"gain_db":-8.0,"kind":"click","seed":14,"t":15.5},{"dur":0.4,"gain_db":-6.0,"kind":"whoosh","seed":15,"t":24.0},{"dur":5.0,"gain_db":-14.0,"kind":"crickets","seed":16,"t":34.6},{"dur":0.4,"gain_db":-6.0,"kind":"whoosh","seed":17,"t":37.5},{"dur":0.3,"gain_db":-9.0,"kind":"hammer","seed":18,"t":42.0},{"dur":0.4,"gain_db":-6.0,"kind":"whoosh","seed":19,"t":44.6},{"dur":0.55,"gain_db":-10.0,"kind":"sparkle","seed":20,"t":48.0},{"dur":0.4,"gain_db":-6.0,"kind":"whoosh","seed":21,"t":55.6},{"dur":0.5,"gain_db":-5.0,"kind":"thud","seed":22,"t":57.0}],"target_lufs":-14.2,"voice_fx":[]}
+{
+  "_note": "POST-VOICE (re-TTS pasca-potong kata 2026-12-06): duration = durasi voice.wav sebenarnya 69.75 dtk (176 kata, jeda di-trim: gap total 15.71 -> 11.12 dtk, max_gap 0.36). Waktu SFX dipetakan ke kata/jeda yang sama di words.json baru (trimmed).",
+  "duration": 69.75,
+  "music": {
+    "bpm": 112,
+    "duck_db": -5.5,
+    "genre": "village_folk_comedy",
+    "seed": 1212,
+    "target_lufs": -24.5
+  },
+  "sfx": [
+    {
+      "dur": 8.0,
+      "gain_db": -14.0,
+      "kind": "crickets",
+      "seed": 11,
+      "t": 0.5
+    },
+    {
+      "dur": 0.35,
+      "gain_db": -6.0,
+      "kind": "whoosh",
+      "seed": 12,
+      "t": 7.42
+    },
+    {
+      "dur": 0.14,
+      "gain_db": -8.0,
+      "kind": "pop",
+      "seed": 13,
+      "t": 12.9
+    },
+    {
+      "dur": 0.35,
+      "gain_db": -8.0,
+      "kind": "click",
+      "seed": 14,
+      "t": 14.83
+    },
+    {
+      "dur": 0.4,
+      "gain_db": -6.0,
+      "kind": "whoosh",
+      "seed": 15,
+      "t": 22.86
+    },
+    {
+      "dur": 5.0,
+      "gain_db": -14.0,
+      "kind": "crickets",
+      "seed": 16,
+      "t": 32.83
+    },
+    {
+      "dur": 0.4,
+      "gain_db": -6.0,
+      "kind": "whoosh",
+      "seed": 17,
+      "t": 35.67
+    },
+    {
+      "dur": 0.3,
+      "gain_db": -9.0,
+      "kind": "hammer",
+      "seed": 18,
+      "t": 40.19
+    },
+    {
+      "dur": 0.4,
+      "gain_db": -6.0,
+      "kind": "whoosh",
+      "seed": 19,
+      "t": 42.7
+    },
+    {
+      "dur": 0.55,
+      "gain_db": -10.0,
+      "kind": "sparkle",
+      "seed": 20,
+      "t": 45.44
+    },
+    {
+      "dur": 0.4,
+      "gain_db": -6.0,
+      "kind": "whoosh",
+      "seed": 21,
+      "t": 52.06
+    },
+    {
+      "dur": 0.5,
+      "gain_db": -5.0,
+      "kind": "thud",
+      "seed": 22,
+      "t": 53.47
+    }
+  ],
+  "target_lufs": -14.2,
+  "voice_fx": []
+}
