@@ -1,0 +1,16 @@
+{
+  "name": "sosmed-uploader-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Aplikasi desktop Windows lokal untuk mengunggah video ke YouTube Shorts, TikTok, Instagram Reels dan Facebook Reels.",
+  "main": "main.mjs",
+  "type": "module",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/desktop.test.mjs",
+    "pack": "node scripts/pack.mjs"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0"
+  }
+}

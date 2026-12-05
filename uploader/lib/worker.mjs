@@ -47,8 +47,10 @@ export async function runDue({ queue, channels, env, fetch, sleep, nowMs = Date.
       const finish = (patch) => { setT((x) => Object.assign(x, patch, { log: log.lines.slice(-20) })); queue.update(due.id, (j) => { j.status = summarize(j); }); };
 
       const miss = missingEnv(t.platform, t.account_ref, env);
+      if (miss.length && dryRun) { log(`DRY-RUN ${t.platform}/${t.account_ref}: WOULD FAIL [MISSING_CREDENTIALS] ${miss.join(", ")} — target stays pending`); setT((x) => { x.lastDryRun = new Date(nowMs).toISOString(); }); results.push([due.id, t.platform, "dry-run"]); continue; }
       if (miss.length) { log(`[MISSING_CREDENTIALS] set ${miss.join(", ")}`); finish({ status: "failed", error: `[MISSING_CREDENTIALS] ${miss.join(", ")}` }); results.push([due.id, t.platform, "failed"]); continue; }
       const problems = validateMedia(due.media, t.platform);
+      if (problems.length && dryRun) { log(`DRY-RUN ${t.platform}/${t.account_ref}: WOULD FAIL [MEDIA_INVALID] ${problems.join("; ")} — target stays pending`); setT((x) => { x.lastDryRun = new Date(nowMs).toISOString(); }); results.push([due.id, t.platform, "dry-run"]); continue; }
       if (problems.length) { log(`[MEDIA_INVALID] ${problems.join("; ")}`); finish({ status: "failed", error: `[MEDIA_INVALID] ${problems.join("; ")}` }); results.push([due.id, t.platform, "failed"]); continue; }
 
       const post = buildForPlatform(t.platform, channel, { title: due.title, hook: due.hook, extraTags: due.extraTags ?? [] });
