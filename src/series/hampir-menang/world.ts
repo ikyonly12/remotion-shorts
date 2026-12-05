@@ -580,16 +580,30 @@ export function createHampirMenangWorld(): StoryWorld {
     { minCamDist: 1.8, steamOrigin: [5.85, 1.2, -4.0] },
   );
 
-  // Bend-mouth celebration crowd (shots 18-19) + warung background crowd.
+  // Bend-mouth celebration crowd (shot 18 only) + warung background crowd.
   // D5: every crowd member keeps >= 0.8 m lateral from the hero in front.
+  // FIX R1b-3 (crowd pocket): the R1b-2 arc (x 0.5..3.12, z -1.8..-0.38)
+  // sat ON the centre sightlines of S8/S14/S20/S21 — qa_occlusion tests
+  // crowd cards against EVERY shot, so the arc failed 11 centre checks
+  // (q3 blocked S8+S14, q5 blocked S20, q1 blocked S21). The new pocket
+  // is the lot's north edge + ditch mouth, computed clear of ALL 54 street
+  // centre segments (min clearance per member, qa_occlusion card half-width
+  // is 0.275 m): q1 0.71 m, q2 1.11 m, q3 0.45 m, q4 0.50 m, q5 0.55 m.
+  // All five stay out of the shelter plinth (x 2.95..7.25, z -5.45..-2.55),
+  // the ditch water (x 1.95..2.65, z -12..-3; q5 stands 0.1 m north of its
+  // end, on dry ground), the motors and the counter. In S18 they read as
+  // a spread cluster: Bagas at ndcX -0.26, crowd at -0.84 / +0.42 / +0.63 /
+  // +0.74 / +0.82 (q5 far left by the ditch, the rest along the warung's
+  // north edge). Residual: the right-hand three overlap bodies somewhat
+  // (a real crowd cluster); q4/q5 still trip edge-only warns in S3/S18.
   const bendBase: Array<{
     id: string; x: number; z: number; armPose: ArmPose; facing: "front" | "back" | "side"; prop: HeldProp | null;
   }> = [
-    { id: "q1", x: -0.6, z: 1.2, armPose: "two_hand_hold", facing: "front", prop: null }, // FIX R1b: was [1.4,1.0] — dead on the S18 crane sightline, blocked the centre (qa_occlusion FAIL)
-    { id: "q2", x: -1.8, z: 2.0, armPose: "two_hand_hold", facing: "front", prop: { kind: "plastic_bag", contents: "groceries" } },
-    { id: "q3", x: 1.8, z: 3.0, armPose: "two_hand_hold", facing: "front", prop: null },
-    { id: "q4", x: -2.2, z: 3.8, armPose: "two_hand_hold", facing: "front", prop: { kind: "bucket", wood: true, water: false } },
-    { id: "q5", x: 3.4, z: 0.6, armPose: "two_hand_hold", facing: "front", prop: PHONE_PROP }, // FIX R1b: was [2.6,0.2] — edge-blocked the S18 subject (qa_occlusion O2)
+    { id: "q1", x: 6.0, z: -2.2, armPose: "two_hand_hold", facing: "front", prop: null }, // FIX R1b-3: was [1.0,-1.8] — dead on the S21 centre sightline (and S2/S16 edges); now lot north edge, 0.71 m clear of every centre ray, 1.02 m from q2
+    { id: "q2", x: 7.1, z: -2.0, armPose: "two_hand_hold", facing: "front", prop: { kind: "plastic_bag", contents: "groceries" } }, // FIX R1b-3: was [0.5,-1.0] — on the S2 edge ray; now lot north-east corner, 1.11 m clear, 1.0 m from Neng Sari's base (she is not in S18)
+    { id: "q3", x: 4.6, z: -1.0, armPose: "two_hand_hold", facing: "front", prop: null }, // FIX R1b-3: was [1.46,-0.38] — blocked the S8 + S14 centre sightlines; now lot north strip, 0.45 m clear, 0.72 m from the anthurium, 0.98 m from moto1
+    { id: "q4", x: 3.5, z: -0.6, armPose: "two_hand_hold", facing: "front", prop: { kind: "bucket", wood: true, water: false } }, // FIX R1b-3: was [2.34,-0.38] — same re-pocketing; now in the gap between the lot's north edge and house #6, 0.50 m clear, 1.17 m from q3
+    { id: "q5", x: 2.1, z: -2.9, armPose: "two_hand_hold", facing: "front", prop: PHONE_PROP }, // FIX R1b-3: was [3.12,-1.16] — dead on the S20 centre sightline; now at the ditch mouth (0.1 m north of the water's end, dry ground), 0.55 m clear, far-left in the S18 frame (ndcX -0.84)
   ];
   const BEND_EXPRS: Expr[] = ["neutral", "grin", "laugh"];
 
@@ -1037,7 +1051,9 @@ export function createHampirMenangWorld(): StoryWorld {
       }
 
       if (shotId === 18) {
-        // Celebration crane: Bagas jumps with his phone, bend crowd cheers.
+        // Celebration drift (was crane): Bagas jumps with his phone, the
+        // pangkalan crowd cheers — FIX R1b (L124 fallout): the crane's south
+        // path could not see Bagas through the #9/#6 house corridor.
         actors.push(
           makeHero("bagas", BAGAS_BASE[0], BAGAS_BASE[2], OUTFIT_BAGAS, {
             steps: [
@@ -1091,7 +1107,9 @@ export function createHampirMenangWorld(): StoryWorld {
       }
 
       if (shotId === 21) {
-        // Low reveal: Bagas + scoreboard as the sun drops behind the bend.
+        // Drift (was low reveal): Bagas + scoreboard as the sun drops
+        // behind the bend — FIX R1b (L124 fallout): the low reveal's
+        // sightline ran through the shelter counter + kerupuk jars.
         actors.push(
           makeHero("bagas", BAGAS_BASE[0], BAGAS_BASE[2], OUTFIT_BAGAS, {
             steps: [

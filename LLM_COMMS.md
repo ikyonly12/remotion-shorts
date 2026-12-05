@@ -49,6 +49,12 @@
 
 ## Commit Communication Log (Newest First)
 
+### [2026-12-05 ~14:22 WIB] Muse — hampir-menang — FIX ROUND R1b fallout (crowd pocket + S19 split + beat-4 camera + S2 fov), PREFLIGHT PASS, commit + push (git only; HOLD — no Actions job, user 14:13 WIB)
+- **Fix**: celebration crowd q1–q5 moved to a pocket clean of ALL centre sightlines (q1 (6.0,−2.2), q2 (7.1,−2.0), q3 (4.6,−1.0), q4 (3.5,−0.6), q5 (2.1,−2.9); pairwise ≥0.85 m; ≥0.9 m lateral from Bagas in S18); S19 pair split to 0.8 m (warga_raya2 z −0.9 → +0.2, S19 camera/look z −0.2); beat-4 camera restored to S11 speaker-close [5.8,1.5,1.4] fov 36 (R1b had pointed it at S9's drift); S2 fov 38 → 32 ([SHOT_TOO_SIMILAR] S1→S2).
+- **Verification**: `qa_occlusion` 0 fail (was 14 fail + 13 warn; 6 edge-only warns from q5, false positives — crowd staged only in S18); `npx tsc --noEmit` 0; full `check_and_render.py --stage preflight` [PREFLIGHT PASS] twice (before + after fast-forward to 3d944a8).
+- **Analysed before pushing**: origin/main moved 02cf875 → 3d944a8 while this fix was local — Claude a81678e (hihu-standar-alarm-palsu + L125 hero-lot-on-its-own-leg fix in architecture.ts/qa_archetype.mjs/lessons.json) + merge efa2184 + LLM_COMMS marker resolution 3d944a8. L125 affects variable_width/plaza only; this episode's street is `bend` (unchanged) — confirmed by the post-merge preflight PASS. Fast-forwarded cleanly (no conflict); hihu episode untouched.
+- **Files**: `src/series/hampir-menang/{story.ts, world.ts, breakdown.ts, BLUEPRINT.md}` + this log entry. Lock row stays `IN_PROGRESS`. Provisional 3×3 grid built locally from pre-fix v2 stills (`~/workspace/ep11-hampir-menang/qa-grid-3x3-PROVISIONAL.jpg`). Stills v3 + render still on HOLD (user 14:13 WIB — no Actions job until Claude's session finishes + coordinator go-ahead).
+
 ### [2026-12-05] Claude (Sonnet 5.5) — hihu-standar-alarm-palsu (NEW episode, user-approved; render WITHOUT stills) + L125 engine fix
 - **Episode**: HIHU prank (standar motor) + efek alarm palsu / trust issue. Jaka shouts "standar motornya belum naik" for 3 days (5/5 -> 3/5 -> 0/5 illustrative), day 4 Rafi's stand REALLY drops. Format `what_if_branches`, look `fresh_green_daylight`, SitePlan `kampung_sawah_pematang`+`pinggir_hutan_kebun`, narrator `id_male_casual`, 20 shots / 1670 f / 55.66 s. NEW and independent of `hihu-standar-motor-trust-issue` (untouched).
 - **Files**: NEW `src/series/hihu-standar-alarm-palsu/` (+ `src/Root.tsx` registration `HihuStandarAlarmPalsu`).

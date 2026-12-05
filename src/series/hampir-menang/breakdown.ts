@@ -27,8 +27,8 @@ export const BAGAS_BASE: V3 = [4.6, 0, -3.4];
 export const PAK_RT_BASE: V3 = [1.8, 0, -2.4];
 export const NENG_SARI_BASE: V3 = [6.4, 0, -1.2]; // FIX R1b: was [5.0,-1.2] — in the S9 two-shot she stood 0.4 m lateral from Bagas on the same sightline and blocked 2/5 of his body rays (qa_occlusion O2). Now 1.8 m lateral east of him, south of the shelter, 2.7 m from motor_bagas, 1.0 m south of the bench.
 export const WARGA_SKOR_BASE: V3 = [0.6, 0, -5.8];
-export const WARGA_RAYA_BASE: V3 = [0.7, 0, 1.2]; // FIX R1b: was [0.2,1.2] — half-sliced at the crane's left edge (ndcX -0.97, EDGE_CROP_ACTOR); +0.5 m east lands him clearly inside (ndcX 0.49-0.68) without touching the S19 two-shot geometry much
-export const WARGA_RAYA2_BASE: V3 = [-1.4, 0, 2.4];
+export const WARGA_RAYA_BASE: V3 = [0.7, 0, -0.6]; // FIX R1b (L124 fallout): was [0.7,1.2] — the S19 two-shot sightline from the south ran through house #9's solid mass (z>=1); the pair moved north of z=1 and the two-shot now shoots from the west (see story.ts S19)
+export const WARGA_RAYA2_BASE: V3 = [-1.4, 0, 0.2]; // FIX R1b-3: was [-1.4,-0.9] — from the west S19 camera the pair was only 0.3 m apart laterally (raya z -0.6 vs raya2 z -0.9), so raya hid 3/5 behind raya2 ([HERO_OCCLUSION]); now 0.8 m apart (raya 0.4 m south of the z -0.2 camera axis, raya2 0.4 m north), camera + look re-aimed to the new midpoint (see story.ts S19)
 // L041: standalone 3D macro subject — papan skor signpost on the lot
 // north edge (NOT *_BASE — the G9 gate only treats *_BASE constants as
 // heroes). Board centre ~1.35 m up; declared hero prop kind "sign".
@@ -121,7 +121,7 @@ export const STORY_BEATS: StoryBeat[] = [
   // B4 = pinjam+teguran (S9-11), B6 = interlude+graph (S14-15).
   {
     id: 1, label: "Hook + Setting — Kalah 47 Kali, Tukang Ojek Main Game", locationId: "pangkalan_ojek", mood: GOLDEN_TENSE,
-    camera: { pos: [-1.3, 2.0, 3.0], look: [4.6, 1.5, -4.0], fov: 54, roll: 0 },
+    camera: { pos: [-1.0, 2.2, 0.5], look: [4.6, 1.5, -4.0], fov: 54, roll: 0 }, // FIX R1b (L124 fallout): was [-1.3,2.0,3.0] — inside house #9 (see story.ts S1)
     beatIntent: "Narrator hook + setting: dia kalah 47 kali tapi yakin tinggal sekali lagi; Bagas tukang ojek main game di HP sambil nunggu penumpang",
     requiredInFrameProps: ["shelter_warung_kopi"],
     passiveActors: [{ id: "bagas", pos: BAGAS_BASE }],
@@ -148,7 +148,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 4, label: "Pinjam + Teguran — HP Neng Sari, Jangan Main Begituan Terus", locationId: "pangkalan_ojek", mood: GOLDEN_TENSE,
-    camera: { pos: [5.8, 1.5, 1.4], look: [6.4, 1.45, -1.2], fov: 36, roll: 0 },
+    camera: { pos: [5.8, 1.5, 1.4], look: [6.4, 1.45, -1.2], fov: 36, roll: 0 }, // S11's speaker-close camera, NOT S9's two-shot: beat 4's speakingActor is Neng Sari (she speaks in S11) and the [SPEAKER_FRAMING] gate checks the beat camera against the dialogue speaker (dist <= 5.8 m, fov <= 54). R1b pointed this at S9's west drift ([-1.5,1.6,-2.0], fov 56, 7.94 m from her) and broke the gate; restored.
     beatIntent: "HP disita, Bagas pinjam HP Neng Sari — sekali lagi katanya pasti menang; Neng Sari menegur: jangan dipakai main begituan terus, nanti ketagihan!",
     speakingActor: { id: "neng_sari", pos: NENG_SARI_BASE, isDialogue: true },
     maxSinglePoseSec: 1.7,
@@ -174,7 +174,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 7, label: "Jangkar Berita — Sopir JakLingko Dipecat Permanen", locationId: "pangkalan_ojek", mood: GOLDEN_TENSE,
-    camera: { pos: [0.0, 1.7, 1.6], look: [3.6, 1.3, -3.2], fov: 48, roll: 0 },
+    camera: { pos: [0.0, 1.7, -0.5], look: [3.6, 1.3, -3.2], fov: 48, roll: 0 }, // FIX R1b (L124 fallout): was [0.0,1.7,1.6] — inside house #9 (see story.ts S16)
     beatIntent: "Sopir JakLingko rute 33 dipecat permanen 4 Desember karena diduga main slot sambil nyetir — Bagas menatap HP dengan wajah tegang",
     passiveActors: [{ id: "bagas", pos: BAGAS_BASE }],
     xfade: 0,
@@ -182,7 +182,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 8, label: "Callback — Menang Rp50.000, Sekampung Merayakan", locationId: "pangkalan_ojek", mood: GOLDEN_JOY,
-    camera: { pos: [0.8, 2.2, 2.8], look: [2.2, 1.35, -1.0], fov: 56, roll: 0 }, // FIX R1b: crane end pushed in (see story.ts)
+    camera: { pos: [-1.5, 2.2, 0.5], look: [2.5, 1.35, -1.6], fov: 60, roll: 0 }, // FIX R1b-2: was [0.5,2.2,0.8]/look [2.2,1.35,-1.5] — that camera sat INSIDE #9's east bamboo fence (x 0.41..0.57, z 0.2..1.45); moved west of the fence, crowd re-arced facing it (see story.ts S18)
     beatIntent: "Akhirnya Bagas menang juga, lima puluh ribu rupiah — sekampung ikut merayakan di mulut tikungan",
     passiveActors: [{ id: "bagas", pos: BAGAS_BASE }, { id: "warga_raya", pos: WARGA_RAYA_BASE }],
     xfade: 0,

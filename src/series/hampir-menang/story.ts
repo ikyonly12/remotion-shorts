@@ -42,7 +42,6 @@ import {
   parallaxRevealShot,
   shotAt,
   speakerCloseShot,
-  twoShotDialogue,
 } from "../../core/camera";
 import { WordTiming } from "../../core/Subtitles";
 import {
@@ -52,7 +51,6 @@ import {
   NENG_SARI_BASE,
   PAK_RT_BASE,
   PAPAN_SKOR_POS,
-  WARGA_RAYA2_BASE,
   WARGA_RAYA_BASE,
 } from "./breakdown";
 import rawWords from "./voice/words.json";
@@ -116,7 +114,7 @@ export const DOF_STOPS: DofStop[] = [
   { f: 371, cInf: 12.5, focus: () => [2.2, 1.3, -6.2] },
   { f: 438, cInf: 15.5, focus: () => [PAPAN_SKOR_POS[0], 1.35, PAPAN_SKOR_POS[2]] },
   { f: 494, cInf: 14.5, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
-  { f: 587, cInf: 12.5, focus: () => [4.75, 1.45, -4.3] },
+  { f: 587, cInf: 12.5, focus: () => [5.5, 1.45, -2.3] }, // FIX R1b: was [4.75,1.45,-4.3] — S9 pair mid moved north with Neng Sari
   { f: 675, cInf: 14.0, focus: () => [BAGAS_BASE[0], 1.45, BAGAS_BASE[2]] },
   { f: 741, cInf: 14.5, focus: () => [NENG_SARI_BASE[0], 1.45, NENG_SARI_BASE[2]] },
   { f: 933, cInf: 10.5, focus: () => [-0.7, 1.6, CUTAWAY_CORE[2]] },
@@ -125,7 +123,7 @@ export const DOF_STOPS: DofStop[] = [
   { f: 1272, cInf: 10.0, focus: () => [CUTAWAY_GRAPH[0], 1.1, CUTAWAY_GRAPH[2]] },
   { f: 1359, cInf: 12.5, focus: () => [4.6, 1.4, -3.4] },
   { f: 1490, cInf: 14.0, focus: () => [BAGAS_BASE[0], 1.45, BAGAS_BASE[2]] },
-  { f: 1552, cInf: 10.5, focus: () => [2.2, 1.35, -1.0] },
+  { f: 1552, cInf: 10.5, focus: () => [2.5, 1.35, -1.6] }, // FIX R1b-2: was [2.2,1.35,-1.5] — S18 celebration centre moved with the crowd arc + west camera
   { f: 1630, cInf: 14.0, focus: () => [WARGA_RAYA_BASE[0], 1.45, WARGA_RAYA_BASE[2]] },
   { f: 1673, cInf: 12.5, focus: () => [BAGAS_BASE[0], 1.3, BAGAS_BASE[2]] },
   { f: 1774, cInf: 11.0, focus: () => [BAGAS_BASE[0], 1.45, BAGAS_BASE[2]] },
@@ -143,24 +141,28 @@ export function cameraFor(shotId: number, f: number): Cam {
       // parked, golden rays through the shelter roof gap.
       return parallaxRevealShot({
         subject: [4.6, 1.5, -4.0],
-        startPos: [-1.3, 2.0, 3.0],
-        endPos: [0.0, 1.9, 2.2],
+        startPos: [-1.0, 2.2, 0.5], // FIX R1b (L124 fallout): was [-1.3,2.0,3.0] — camera sat INSIDE house #9 (side-leg house, x[-6.93,0.94] z[-2.93,3.28], on the road at the bend mouth); raycast blocked at 0.61 m (s_24). New path slides NORTH of the house's solid mass (z>=1) on the road's west edge.
+        endPos: [0.2, 2.0, -0.3],
         progress: u,
         fov: 54,
         t,
       });
     case 2:
-      // Low reveal: Bagas on the bench at golden sore, phone in hand,
-      // shelter + warung kopi behind him. Camera from the street
-      // front-left so the shelter never blocks him.
-      return lowRevealShot({
-        subject: [4.6, 0, -3.4],
-        camOffset: [-2.4, 0, 1.6], // FIX R1: was [-1.6,0,3.0] — parked motor 1.7 m from the lens filled half the frame (s_87)
-        height: 0.8,
-        fov: 50,
-        rollDeg: 0,
-        progress: u,
-      });
+      // Drift from the street front-left, eye level: Bagas on the bench at
+      // golden sore, phone in hand, shelter + warung kopi behind him.
+      // FIX R1b (L124 fallout): was lowReveal (cam [2.2,0.8,-1.8]) — the
+      // low sightline ran straight through the shelter counter + kerupuk
+      // jars (lot shifted west with the 3.5 m alley); raycast blocked at
+      // 2.25 m (s_87). Eye-level drift passes over the jars (~1.5 m top).
+      // FIX R1b-3: fov 38 -> 32 — the drift sits at nearly S1's end
+      // distance/angle, so the S1->S2 cut read as no cut at all
+      // ([SHOT_TOO_SIMILAR]: size x1.25, angle 5 deg). The tighter fov
+      // pushes the size step to ~x1.5, so the cut is felt.
+      return driftCam(
+        fullCam({ pos: [-1.0, 1.7, 0.5], look: [4.6, 1.3, -3.4], fov: 32 }),
+        u,
+        { push: 0.1, fovDelta: -1.0 },
+      );
     case 3:
       // Crane sweep over the pangkalan: shelter "PANGKALAN OJEK RT 05" +
       // parked motorbikes + Bagas waiting. Background is the detailed
@@ -239,15 +241,19 @@ export function cameraFor(shotId: number, f: number): Cam {
         t,
       });
     case 9:
-      // Two-shot: Bagas pleads to Neng Sari for her phone while Pak RT
-      // shakes his head behind them. NOT over-shoulder (D7) — both faces
-      // fully visible.
-      return twoShotDialogue({
-        leftChar: BAGAS_BASE,
-        rightChar: NENG_SARI_BASE,
-        fov: 46,
-        t,
-      });
+      // Two-shot from the WEST, eye level: Bagas pleads to Neng Sari for
+      // her phone while Pak RT shakes his head behind them. NOT
+      // over-shoulder (D7) — both faces fully visible.
+      // FIX R1b (L124 fallout): was twoShotDialogue (camera [5.5,1.24,4.14]
+      // south) — the sightline ran through house #6 (x[2.37,7.51]
+      // z[-0.82,3.79], the east house south of the lot); raycast blocked at
+      // 2.71 m, frame was pure wall blur (s_631). West drift stays north of
+      // both houses #6 and #9 (sightline at z -2.0..-2.3).
+      return driftCam(
+        fullCam({ pos: [-1.5, 1.6, -2.0], look: [5.0, 1.3, -2.3], fov: 56 }),
+        u,
+        { push: 0.08, fovDelta: -1.0 },
+      );
     case 10:
       // Speaker close-up: Bagas, phone #2 in hand — "Sekali lagi,
       // katanya, pasti menang" — same subject as S9, angle change + push
@@ -333,7 +339,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       // Wide drift back on the pangkalan: Bagas tense at the bench, phone
       // down, his parked motor idle — the news beat lands on a still street.
       return driftCam(
-        fullCam({ pos: [0.0, 1.7, 1.6], look: [3.6, 1.3, -3.2], fov: 48 }), // FIX R1: was look [4.6,1.3,-3.4] — Pak RT outside the frame (s_1424)
+        fullCam({ pos: [0.0, 1.7, -0.5], look: [3.6, 1.3, -3.2], fov: 48 }), // FIX R1b (L124 fallout): was pos [0.0,1.7,1.6] — camera sat INSIDE house #9 (solid mass z>=1); raycast blocked at 0.62 m, frame was a featureless dark blur (s_1424). Moved north of the house; Pak RT/Bagas angles re-checked (-9.7 deg / +4.6 deg, inside the 14 deg half-FOV)
         u,
         { push: 0.12, fovDelta: -1.0 },
       );
@@ -350,26 +356,37 @@ export function cameraFor(shotId: number, f: number): Cam {
         t,
       });
     case 18:
-      // Celebration crane: the bend mouth fills with warga as Bagas jumps
+      // Celebration drift: the pangkalan fills with warga as Bagas jumps
       // with his phone — "Akhirnya Bagas menang juga, lima puluh ribu!"
-      return craneSweepShot({
-        focusPoint: [2.2, 1.35, -1.0], // FIX R1: was [0,1.35,1.2] — crane framed an empty street + house wall, Bagas out of frame (s_1591)
-        startPos: [0.4, 4.2, 5.6],
-        endPos: [0.8, 2.2, 2.8], // FIX R1b: was [-0.2,2.4,4.4] — crane end framed the same size as S19's two-shot (SHOT_TOO_SIMILAR 1.00); tighter push-in on Bagas gives a 1.45x size step
-        progress: u,
-        fovStart: 56,
-        fovEnd: 56,
-        t,
-      });
+      // FIX R1b (L124 fallout): was craneSweep (path z 2.8..5.6, south) —
+      // no camera south of the bend mouth can see Bagas: the sightline must
+      // thread a 1.43 m corridor between house #9 (solid mass z>=1) and
+      // house #6, and the eastward angle across the 4.1 m band is too steep
+      // (raycast: Bagas sightline blocked by #6 at 4.05 m, s_1591).
+      // FIX R1b-2: the first drift position [0.5,2.2,0.8] sat INSIDE #9's
+      // east bamboo fence (x 0.41..0.57, z 0.2..1.45, two tiers to y 5.01)
+      // — raycast blocked at 0.00-0.05 m on most rays. Moved west of the
+      // fence; the crowd moved east into a shallow arc facing the camera so
+      // all five + Bagas fit the 60 deg frame.
+      return driftCam(
+        fullCam({ pos: [-1.5, 2.2, 0.5], look: [2.5, 1.35, -1.6], fov: 60 }),
+        u,
+        { push: 0.1, fovDelta: -1.0 },
+      );
     case 19:
-      // Two-shot: the celebrating warga laugh along — subject changes
-      // (celebration wide -> warga pair), so Rule B needs a dissolve 8f.
-      return twoShotDialogue({
-        leftChar: WARGA_RAYA_BASE,
-        rightChar: WARGA_RAYA2_BASE,
-        fov: 46,
-        t,
-      });
+      // Two-shot from the WEST, eye level: the celebrating warga laugh
+      // along — subject changes (celebration wide -> warga pair), so Rule B
+      // needs a dissolve 8f.
+      // FIX R1b-3: was camera/look z -0.75 — the pair was only 0.3 m apart
+      // laterally on that axis (raya z -0.6, raya2 z -0.9), so raya hid
+      // 3/5 behind raya2 ([HERO_OCCLUSION]); raya2 moved to z +0.2, so the
+      // pair is now 0.8 m apart around the new z -0.2 axis (raya 0.4 m
+      // south, raya2 0.4 m north), both inside the 60 deg frame.
+      return driftCam(
+        fullCam({ pos: [-3.5, 1.6, -0.2], look: [-0.35, 1.3, -0.2], fov: 60 }),
+        u,
+        { push: 0.08, fovDelta: -1.0 },
+      );
     default: {
       if (shotId === 20) {
         // Moral drift: Bagas stares at his empty wallet, grin fading —
@@ -380,16 +397,17 @@ export function cameraFor(shotId: number, f: number): Cam {
           { push: 0.12, fovDelta: -1.0 },
         );
       }
-      // Shot 21: low reveal up at Bagas + the scoreboard as the sun drops
+      // Shot 21: drift up at Bagas + the scoreboard as the sun drops
       // behind the bend — "Hampir menang itu bukan menang, otakmu ditipu."
-      return lowRevealShot({
-        subject: [4.6, 0, -3.4],
-        camOffset: [-3.4, 0, 0.6], // FIX R1b: was [-2.2,0,1.8]/fov 48 — S20->S21 cut not felt (angle 17 deg, size 1.03); west-southwest + fov 36 gives a 46 deg angle step
-        height: 0.9,
-        fov: 36,
-        rollDeg: 0,
-        progress: u,
-      });
+      // FIX R1b (L124 fallout): was lowReveal (cam [1.35,0.9,-2.83]) — same
+      // counter/jars block as S2 (raycast 2.87 m, s_1831). Eye-level drift
+      // from the west-southwest passes over the jars; fov 38 + 32.6 deg
+      // angle step vs S20 keeps the cut felt.
+      return driftCam(
+        fullCam({ pos: [-2.0, 1.8, -0.5], look: [4.6, 1.3, -3.4], fov: 38 }),
+        u,
+        { push: 0.1, fovDelta: -1.0 },
+      );
     }
   }
 }
