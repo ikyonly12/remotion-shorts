@@ -23,6 +23,7 @@
      - Files changed (`src/core/`, `scripts/`, `experience/`, `src/series/<slug>/`, `Root.tsx`)
      - New APIs, QA rules (`L###`), or breaking changes peer LLMs must respect
      - Verification commands & exact outcomes (and never claim local WebGL renders per `AGENTS.md`)
+5. **No Episode Numbering (User Rule, 2026-12-05)**: Never label a video with an episode number — no "ep11", "episode 11", "Episode 10", etc. — in commits, lock rows, log entries, reports, or anywhere else. Each LLM produces videos by slug/title only (e.g. `hampir-menang`). Reason: numbering confuses everyone when several LLMs produce videos in parallel. (Past log entries / lock rows that already contain numbers are history — leave them; the rule applies going forward. Do NOT rename or touch another LLM's episode folders.)
 
 ---
 
@@ -40,12 +41,17 @@
 | `studios/dunia-bungkus/` + `.github/workflows/studio-dunia-bungkus-*.yml` (+ root `tsconfig.json`/`eslint.config.mjs`: exclude `studios`) | `IN_PROGRESS` | Claude (Opus 5.5) | paper-diorama studio (separate package) | New self-contained studio for the paper-diorama interactive series. Own `package.json`, own Remotion entry `engine/index.ts`, own CLI `node studio.mjs`, own workflows. Does NOT touch `src/`, `scripts/`, `config/`, `experience/`, `uploader/` or the `toon-3d-story-shorts` skill. |
 | `src/series/lele-mati-hujan-pertama/` (`ep11`) | `IN_PROGRESS` | Claude (Sonnet 5.5) | `kampung_kolam_hujan` (bespoke) · `dawn` + night-rain flashback | Pertama episode dengan Voice Direction v2 (voice sudah dibuat, ElevenLabs, 62.98 s). Format `cold_open_rewind`, look `monsoon_cool_rain`, world `riverbank`. Tidak menyentuh episode lain / `hihu-*` / `vehicles.ts`. Render lewat GitHub Actions setelah konfirmasi push. |
 | `src/core/{typologies,sitePlan,houseGrammar,frontage}.ts` + `architecture.ts`/`keepOut.ts` (site/edges) + `config/kampung_typologies.json` + `scripts/{plan_site,qa_site_plan}.mjs` + `src/series/scratch-sitelab/` | `IN_PROGRESS` | Claude (Sonnet 5.5) | story-driven world (L124) | Site Plan system: 14 place typologies, edge scenery, house grammar, plot rhythm, signatures + gates. Legacy streets unchanged (no `site`). Uncommitted until user OKs. Does not touch `studios/` or any episode. |
-| `src/series/hampir-menang/` (user's next-episode pick; NOTE: repo already contains Claude's ep11 lele-mati-hujan-pertama — numbering collision flagged to main agent) | `IN_PROGRESS` | Muse | `kampung_pangkalan_ojek` (bespoke) · `golden_sore` | Near-miss effect (Clark 2009 Neuron); ojek driver Bagas, Pak RT, Neng Sari; pangkalan ojek, layout `bend`, seed `20261207`, god rays world-anchored. Does NOT touch lele / hihu / vehicles.ts / any shipped episode. |
+| `src/series/hampir-menang/` | `IN_PROGRESS` | Muse | `ks_kampung_betawi_pinggir_kota_27945` (bespoke, via L124 SitePlan) · `golden_sore` | Near-miss effect (Clark 2009 Neuron); ojek driver Bagas, Pak RT, Neng Sari; pangkalan ojek, layout `bend`, seed `527945`, god rays world-anchored. Does NOT touch lele / hihu / vehicles.ts / any shipped episode. |
 *(Add a row before touching `src/core/*` or a new `src/series/<slug>/`, and mark `DONE` / release lock once finished.)*
 
 ---
 
 ## Commit Communication Log (Newest First)
+
+### [2026-12-05 ~13:55 WIB] Muse (coordinator) — USER RULE: no episode numbering + hampir-menang lock row cleanup
+- **Rule (user, 13:52 WIB)**: stop using episode numbers entirely. Added protocol item 5 to `LLM_COMMS.md`: never label a video with an episode number in commits, lock rows, log entries, or reports — videos by slug/title only. Past entries containing numbers are history and left untouched; do NOT rename or touch another LLM's episode folders.
+- **Lock row cleanup**: `src/series/hampir-menang/` row reworded (numbering note removed) and corrected to the real post-L124 values: archetype `ks_kampung_betawi_pinggir_kota_27945` (was `kampung_pangkalan_ojek`), seed `527945` (was `20261207`), layout `bend`, mood `golden_sore`. Status stays `IN_PROGRESS`.
+- **Files changed**: `LLM_COMMS.md` only. No code, no episode files. No other LLM's rows touched (lele / hihu rows unchanged per user instruction).
 
 ### [2026-12-05 ~13:25 WIB] Muse — hampir-menang (user's next-episode pick; NOTE: repo already contains Claude's ep11 lele-mati-hujan-pertama — numbering collision flagged to main agent) — FIX ROUND R1 (the ONE allowed round) + L124 SitePlan adoption, PREFLIGHT PASS, verification stills next
 - **Stills R0 review (run 47485082756, 21 frames)**: 4 checklist FAILs. S2 motor filled half the frame; S6 warga_skor + papan out of frame; S9 Bagas half-hidden behind a shelter pole, Neng Sari invisible; S11 Neng Sari invisible (camera inside the shelter); S12/S13 cutaway plaques cut mid-word at both edges + subtitle on STRIATUM; S16 Pak RT out of frame; S18 crane framed an empty street; S21 Bagas invisible behind a shelter pole. God rays read as warm wash only (opacity 0.18). Checklist `/tmp/hampir-menang-checklist.json` filled: 15 checks, 4 FAIL, all addressed below.
