@@ -809,8 +809,15 @@ def _dim1_close_check(slug: str) -> tuple[bool, str]:
 def _episode_fingerprint(slug: str) -> dict[str, Any]:
     """Runs the set-novelty gate's --fingerprint for one episode (Stage 3,
     S5c): street seed/layout, dressing triples, cast outfits, set hash.
-    Returns {} when the episode has no breakdown/world to fingerprint
-    (non-street episode) — the caller records what it can, never a fake."""
+    Tahap 4 (L142): also runs qa_floor_plan.mjs --fingerprint and merges
+    the floor-plan fingerprint (hero lot side+z-bucket, vista, staging
+    zone, axis, feature) under `floor_plan` — the durable denah record
+    the next episode's plan_site avoids even when the episode folder
+    lives on another machine. Returns {} when the episode has no
+    breakdown/world to fingerprint (non-street episode) — the caller
+    records what it can, never a fake. A failed floor-plan probe only
+    drops the `floor_plan` key, never the whole entry.
+    """
     ep_dir = REPO / "src" / "series" / slug
     bd = ep_dir / "breakdown.ts"
     world = ep_dir / "world.ts"
@@ -821,9 +828,20 @@ def _episode_fingerprint(slug: str) -> dict[str, Any]:
             ["node", "scripts/qa_set_novelty.mjs", "--fingerprint", str(bd), str(world)],
             text=True, stderr=subprocess.DEVNULL, cwd=str(REPO),
         )
-        return json.loads(out)
+        fp = json.loads(out)
     except (subprocess.CalledProcessError, json.JSONDecodeError, OSError):
         return {}
+    try:
+        out = subprocess.check_output(
+            ["node", "scripts/qa_floor_plan.mjs", "--fingerprint", slug],
+            text=True, stderr=subprocess.DEVNULL, cwd=str(REPO),
+        )
+        floor_fp = json.loads(out)
+    except (subprocess.CalledProcessError, json.JSONDecodeError, OSError):
+        floor_fp = None
+    if floor_fp:
+        fp["floor_plan"] = floor_fp
+    return fp
 
 
 def cmd_learn(
@@ -946,6 +964,12 @@ def cmd_learn(
         "street_alley_width_m": fp.get("street_alley_width_m"),
         "street_gutter": fp.get("street_gutter", False),
         "hero_lot": fp.get("hero_lot"),
+        # Tahap 4 (L142): the floor-plan fingerprint (hero side+z-bucket,
+        # vista, staging zone, axis, feature) — the durable denah record
+        # the next plan_site roll avoids. None when the probe could not
+        # fingerprint this episode (same None-tolerant pattern as the
+        # street_seed / site fields above).
+        "floor_plan": fp.get("floor_plan"),
         "set_hash": fp.get("set_hash"),
         "dressing": fp.get("dressing", []),
         "cast": fp.get("cast", []),
