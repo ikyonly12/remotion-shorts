@@ -1,0 +1,80 @@
+{
+ "luma_p1": {
+  "dimension": "tone",
+  "ours": 45.375,
+  "ref": 60.75,
+  "ok": true
+ },
+ "luma_p50": {
+  "dimension": "tone",
+  "ours": 164.375,
+  "ref": 161.875,
+  "ok": true
+ },
+ "luma_p99": {
+  "dimension": "tone",
+  "ours": 231.125,
+  "ref": 211.0,
+  "ok": false
+ },
+ "contrast_std": {
+  "dimension": "tone",
+  "ours": 51.3131,
+  "ref": 36.8487,
+  "ok": false
+ },
+ "saturation": {
+  "dimension": "colour",
+  "ours": 0.4528,
+  "ref": 0.421,
+  "ok": true
+ },
+ "warmth": {
+  "dimension": "colour",
+  "ours": 0.2852,
+  "ref": 0.2629,
+  "ok": true
+ },
+ "palette_overlap": {
+  "dimension": "colour",
+  "ours": 0.6218,
+  "ref": 1.0,
+  "ok": true
+ },
+ "sharpness": {
+  "dimension": "detail",
+  "ours": 998.7308,
+  "ref": 180.1721,
+  "ok": false
+ },
+ "edge_density": {
+  "dimension": "detail",
+  "ours": 0.0738,
+  "ref": 0.0427,
+  "ok": false
+ },
+ "depth_ratio": {
+  "dimension": "depth",
+  "ours": 3.2909,
+  "ref": 2.8986,
+  "ok": true
+ },
+ "vignette": {
+  "dimension": "light",
+  "ours": 0.8249,
+  "ref": 1.0406,
+  "ok": false
+ },
+ "highlight_share": {
+  "dimension": "light",
+  "ours": 0.0095,
+  "ref": 0.0115,
+  "ok": true
+ },
+ "grain": {
+  "dimension": "grain",
+  "ours": 4.1797,
+  "ref": 1.3542,
+  "ok": false
+ }
+}

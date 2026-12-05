@@ -1,0 +1,16 @@
+{
+ "file": "01-kotak-pos-kosong.mp4",
+ "fps": 24.0,
+ "duration_s": 67.17,
+ "sampled_hz": 12.0,
+ "motion_energy": 3.648,
+ "flow_pct_w_s": 3.132,
+ "camera_pct_w_s": 2.012,
+ "parallax": 0.936,
+ "cut_rate_per_s": 0.089,
+ "mean_shot_s": 9.6,
+ "static_share": 0.0,
+ "luma_p1": 41,
+ "luma_p50": 162,
+ "luma_p99": 246
+}

@@ -1,0 +1,16 @@
+{
+ "file": "galeri-motion-paperworld (1) (1).mp4",
+ "fps": 60.0,
+ "duration_s": 30.0,
+ "sampled_hz": 12.0,
+ "motion_energy": 15.549,
+ "flow_pct_w_s": 29.698,
+ "camera_pct_w_s": 18.092,
+ "parallax": 0.931,
+ "cut_rate_per_s": 0.067,
+ "mean_shot_s": 10.0,
+ "static_share": 0.006,
+ "luma_p1": 32,
+ "luma_p50": 153,
+ "luma_p99": 237
+}
