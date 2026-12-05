@@ -234,8 +234,18 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 6:
       // Drift wide on the scoreboard corner: warga_skor points at the
       // "HAMPIR MENANG: 47" board while Bagas beams behind him.
+      // FIX OPSI-A (S6): the R1 camera ([-0.6,1.9,-0.2] look [1.8,1.3,-6.0]
+      // fov 60) put the board's right edge at ndc x ≈ +0.90 — inside the
+      // static gate's 0.96 limit, so the gate passed, but the "7" of "47"
+      // still read as cut at the frame edge in s_404. Re-centred + pulled
+      // back + widened: camera east/south to [0.6,1.9,0.3], look
+      // [2.4,1.35,-6.2], fov 64. Measured with projectNdc on the real face
+      // corners (w 1.5, face y 1.26..1.88): board right edge ndc x ≤ 0.69
+      // and warga_skor head box ≤ 0.88 across f371–437 — the whole board
+      // ("HAMPIR MENANG: 47", both rows) + the pointing warga in frame.
+      // Board NOT moved (S7 macro frames the same board and stays clean).
       return driftCam(
-        fullCam({ pos: [-0.6, 1.9, -0.2], look: [1.8, 1.3, -6.0], fov: 60 }), // FIX R1: was [1.4,1.7,-2.0]/fov 52 — warga_skor + papan both outside the frame (s_404)
+        fullCam({ pos: [0.6, 1.9, 0.3], look: [2.4, 1.35, -6.2], fov: 64 }),
         u,
         { push: 0.12, fovDelta: -1.0 },
       );
@@ -334,12 +344,25 @@ export function cameraFor(shotId: number, f: number): Cam {
       // Cutaway B-roll orbit: the HAMPIR MENANG slice of the brain rig —
       // the glowing brain, the "HAMPIR MENANG" path lighting up.
       // L043: a SLICE, not the whole rig.
+      // FIX S12 (checklist): center y 1.8 -> 1.35 + radius 5.5 -> 7.0
+      // + arc -0.05..0.08 -> -0.05..0.55.
+      // Static projection (fov 56, aspect 9:16) at the old values put the
+      // MENANG plaque's right edge at ndcX +1.13 (cut: "MENANG BENERA[N]")
+      // and the STRIATUM plaque at screenY 0.69-0.82, on top of the
+      // subtitle band (bottomPx 420 -> ~0.72-0.79). New values: worst
+      // plaque |ndcX| 0.84 across u 0..1, STRIATUM screenY 0.58-0.68
+      // (clears the subtitle band by ~0.04), top plaques ndcY <= 0.53.
+      // The wider arc is also required by qa_shot_contrast: the pull-back
+      // alone left S12->S13 at size x1.21 / angle 7 deg (WEAK); ending
+      // the orbit at 0.55 rad puts the S12 end camera 34 deg off the S13
+      // start camera, clearing the 30 deg angle floor. No plaque moved,
+      // so S13/S15 framing is untouched.
       return cutawayBrollShot({
-        center: [-0.7, 1.8, CUTAWAY_Z], // FIX R1: was [-0.9,1.7]/r5.0/fov 50 — HAMPIR + MENANG plaques cut mid-word at both edges (s_1006)
-        radius: 5.5,
+        center: [-0.7, 1.35, CUTAWAY_Z], // FIX S12: was [-0.7,1.8]/r5.5/arc 0.08 — MENANG plaque cut at right edge, subtitle over STRIATUM (s_1006)
+        radius: 7.0,
         height: 0.25,
         arcStartRad: -0.05,
-        arcEndRad: 0.08,
+        arcEndRad: 0.55,
         fov: 56,
         progress: u,
       });

@@ -20,7 +20,7 @@ closed mouth (`dash`) for the whole shot (L119).
 | S3 | 128–195 | narrator | Bagas waiting, phone in lap; crane over shelter + motors | Bagas: closed | craneSweep, fov 56 / dissolve 8f / DoF f128 shelter |
 | S4 | 195–258 | narrator | Bagas MCU, phone raised to chest, eyes on screen | Bagas: closed | speakerClose, fov 40 / dissolve 8f / DoF f195 Bagas |
 | S5 | 258–371 | **bagas** | Bagas thrusts phone up, jaw drops, eyes wide at camera | No other speakers on screen — Bagas speaks; everyone else absent, mouths closed (dash) | crashZoom toFov 36 / **cut** / DoF f258 Bagas |
-| S6 | 371–438 | narrator | Warga_skor points at papan skor, whole board in frame; Bagas beams off-frame right | Both: closed | driftCam wide from the street south, fov 60 / dissolve 8f / DoF f371 warga/papan |
+| S6 | 371–438 | narrator | Warga_skor points at papan skor, whole board in frame; Bagas beams off-frame right | Both: closed | driftCam wide from the street south, pos [0.6,1.9,0.3] look [2.4,1.35,-6.2] fov 64 (OPSI-A: board right edge ndc ≤ 0.69, warga head ≤ 0.88) / dissolve 8f / DoF f371 warga/papan |
 | S7 | 438–494 | narrator | Papan skor "HAMPIR MENANG: 47" alone, no actors | No actors on screen — nobody to move a mouth (dash N/A) | macroInsert, fov 44 / dissolve 8f / DoF f438 papan |
 | S8 | 494–587 | **pak_rt** | Pak RT points at Bagas, snatches toward his phone; Bagas flinches | Bagas: closed (listener) | speakerClose, fov 36 / dissolve 8f / DoF f494 Pak RT |
 | S9 | 587–675 | narrator | Bagas pleads to Neng Sari, both hands up; Neng Sari holds her phone back (she now stands south of the shelter, clear sightline) | Both: closed | driftCam two-shot from the WEST (south sightline blocked by house #6), fov 56 / dissolve 8f / DoF f587 pair [5.5,1.45,-2.3] |

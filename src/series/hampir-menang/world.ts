@@ -890,11 +890,19 @@ export function createHampirMenangWorld(): StoryWorld {
 
       if (shotId === 6) {
         // Warga_skor points at the papan skor; Bagas beams behind him.
+        // FIX OPSI-A (S6, narrator_mouth_closed): S6 is narrator-voiced
+        // (BLUEPRINT: "Both: closed") but warga_skor ran grin -> laugh and
+        // Bagas smug -> grin — open dmouth mouths (grin/laugh) that read as
+        // talking/laughing during narration in s_404. Both now use
+        // smile_closed (mouth "smile" = closed arc) the whole shot; the
+        // laugh_bounce body motion stays, so the chuckle energy survives
+        // with a strictly closed mouth. No gate touched — the rule was
+        // already correct, the staging violated it.
         actors.push(
           makeHero("warga_skor", WARGA_SKOR_BASE[0], WARGA_SKOR_BASE[2], OUTFIT_WARGA_SKOR, {
             steps: [
-              { afterSec: 0, pose: "point" as ArmPose, expr: "grin" as Expr },
-              { afterSec: 1.0, pose: "laugh_bounce" as ArmPose, expr: "laugh" as Expr },
+              { afterSec: 0, pose: "point" as ArmPose, expr: "smile_closed" as Expr },
+              { afterSec: 1.0, pose: "laugh_bounce" as ArmPose, expr: "smile_closed" as Expr },
             ],
             prop: null,
             look: -0.2,
@@ -902,7 +910,7 @@ export function createHampirMenangWorld(): StoryWorld {
           makeHero("bagas", BAGAS_BASE[0], BAGAS_BASE[2], OUTFIT_BAGAS, {
             steps: [
               { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "smug" as Expr },
-              { afterSec: 1.2, pose: "hands_up_shock" as ArmPose, expr: "grin" as Expr },
+              { afterSec: 1.2, pose: "hands_up_shock" as ArmPose, expr: "smile_closed" as Expr },
             ],
             prop: PHONE_PROP,
             mirror: true,
