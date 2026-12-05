@@ -157,7 +157,7 @@ export const DOF_STOPS: DofStop[] = [
   { f: 1179, cInf: 11.0, focus: () => [4.6, 1.5, -14.0] },
   { f: 1233, cInf: 10.5, focus: () => [-1.1, 1.5, CUTAWAY_Z] },
   { f: 1401, cInf: 14.0, focus: () => [BU_RATNA_BASE[0], 1.45, BU_RATNA_BASE[2]] },
-  { f: 1458, cInf: 11.0, focus: () => [0.2, 1.5, CUTAWAY_Z] },
+  { f: 1458, cInf: 11.0, focus: () => [-0.2, 1.5, CUTAWAY_Z] }, // STILLS FIX R1: S19 subject recentered
   { f: 1641, cInf: 11.0, focus: () => [KURIR_BASE[0], 0.9, KURIR_BASE[2]] },
   { f: 1722, cInf: 13.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
   { f: 1816, cInf: 14.0, focus: () => [BANG_JALI_BASE[0], 1.45, BANG_JALI_BASE[2]] },
@@ -286,12 +286,17 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 17:
       // S17 cutaway E1->E2: dolly-in on the Diderot rack — hero jacket
       // warm, old items still dull; first price tag flips mid-shot.
+      // STILLS FIX R1 (checklist fail: title2 "SEMUA JADI KELIHATAN SALAH"
+      // cut at the right frame edge at the dolly end, f1392): pull the
+      // dolly end back + widen fov + drift the look right/up so the 1.9 m
+      // title2 AND the hero jacket (left edge -1.85) both fit at the end.
       return parallaxRevealShot({
         subject: [-1.1, 1.5, CUTAWAY_Z],
         startPos: [-3.4, 1.9, 145.2],
-        endPos: [-1.6, 1.5, 143.6],
+        endPos: [-1.9, 1.7, 144.4],
         progress: u,
-        fov: 48,
+        fov: 56,
+        lookDrift: [0.65, 0.4, 0],
         t,
       });
     case 18:
@@ -300,13 +305,17 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 19:
       // S19 cutaway E3->E4: pull-back ending wide on the mirror — the
       // contagion has spread, reflection dulls, titles cross-fade in.
+      // STILLS FIX R1 (checklist fail: left garment cut at the left edge
+      // in all 3 S19 stills, f1631): recenter the subject left, cut the
+      // rightward look drift and pull the wide end back so the whole
+      // rack (-1.85..+1.85) + mirror (right edge 2.23) fit at the end.
       return parallaxRevealShot({
-        subject: [0.2, 1.5, CUTAWAY_Z],
-        startPos: [-2.8, 2.2, 144.6],
-        endPos: [0.5, 2.0, 147.0],
+        subject: [-0.2, 1.5, CUTAWAY_Z],
+        startPos: [-3.0, 2.2, 145.0],
+        endPos: [0.5, 2.0, 148.4],
         progress: u,
         fov: 50,
-        lookDrift: [0.7, 0, 0],
+        lookDrift: [0.35, 0, 0],
         t,
       });
     case 20:

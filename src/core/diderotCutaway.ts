@@ -374,18 +374,23 @@ export function createDiderotChainRig(opts: { key: string }): {
   jacketMat.emissive = new THREE.Color("#1d3a5c");
 
   // Mirror (right end): frame + glass + dull "before" reflection that fades.
+  // STILLS FIX R1: the dull-jacket reflection was BURIED inside the solid
+  // frame box (frame front face z=+0.02, jacket at z=-0.01) so the mirror
+  // read as a blank brown board in every S19 still. Jacket/sleeves now
+  // sit between the frame front and the glass; glass moved forward to
+  // stay in front of them.
   const mirror = new THREE.Group();
   const mirrorFrame = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.86, 0.04), teakMat);
   const mirrorGlass = new THREE.Mesh(
     new THREE.PlaneGeometry(0.5, 0.8),
     new THREE.MeshStandardMaterial({ color: "#9ecfff", metalness: 0.9, roughness: 0.12, transparent: true, opacity: 0.35 }),
   );
-  mirrorGlass.position.z = 0.025;
+  mirrorGlass.position.z = 0.055;
   const dullJacketMat = new THREE.MeshStandardMaterial({ color: "#5a5a60", roughness: 0.95, transparent: true, opacity: 1 });
   const dullJacket = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.5, 0.03), dullJacketMat);
-  dullJacket.position.set(0, 0.02, -0.01);
+  dullJacket.position.set(0, 0.02, 0.035);
   const dullSleeves = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.08, 0.03), dullJacketMat);
-  dullSleeves.position.set(0, 0.22, -0.01);
+  dullSleeves.position.set(0, 0.22, 0.035);
   mirror.add(mirrorFrame, mirrorGlass, dullJacket, dullSleeves);
   mirror.position.set(1.95, 1.3, 0.1);
   for (const lx of [-0.2, 0.2]) {
