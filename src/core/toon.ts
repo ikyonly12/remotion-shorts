@@ -617,8 +617,8 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     }
     if (o.gender === "female") {
       // hair framing the face under the cone (a caping hides the crown, so without this she reads bald/male)
-      if (side) p.ell(cx - 0.14 * W, hc + 0.1 * HH, 0.2 * W, 0.34 * HH, hairCol, ow);
-      else for (const sgn of [-1, 1]) p.ell(cx + sgn * 0.45 * W, hc - 0.02 * HH, 0.1 * W, 0.3 * HH, hairCol, ow);
+      if (side) p.ell(cx - 0.2 * W, hc + 0.06 * HH, 0.12 * W, 0.2 * HH, hairCol, ow);
+      else for (const sgn of [-1, 1]) p.ell(cx + sgn * 0.5 * W, hc + 0.04 * HH, 0.045 * W, 0.17 * HH, hairCol, ow * 0.8);
     }
   }
 };

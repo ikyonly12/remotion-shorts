@@ -174,11 +174,12 @@ const BUILDERS: Record<FarFieldKind, Builder> = {
     const h = 9 + r(1) * 6, lean = (r(2) - 0.5) * 0.18;
     const parts: Part[] = [{ geo: cyl(0.26, 0.14, h, 5), m: mat4(0, 0, 0, 1, 1, 1, 0, lean) }];
     const tx = -Math.sin(lean) * h, ty = Math.cos(lean) * h;
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2 + r(3);
-      // each frond = drooping thin triangle, rotated around the crown
-      const g = tri(0.9, 5.2).rotateZ(Math.PI / 2 + (i % 2 ? 0.35 : -0.15));
-      parts.push({ geo: g, m: mat4(tx, ty, 0, 1, 1, 1, a, 0) });
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2 + r(3);
+      // each frond = a long triangle that leaves the crown sideways and DROOPS (a flat radial star reads as a snowflake)
+      const droop = 0.55 + (i % 3) * 0.28;
+      const g = tri(1.25, 5.6 + (i % 2) * 0.8).rotateZ(-Math.PI / 2 - droop);
+      parts.push({ geo: g, m: mat4(tx, ty - 0.1, 0, 1, 1, 1, a, 0) });
     }
     parts.push({ geo: blob(0.5, 0.5, 0.5), m: mat4(tx, ty - 0.3, 0) });
     return { parts, height: h + 2 };
@@ -327,7 +328,7 @@ function layerColor(fog: THREE.Color, t: number, out: THREE.Color): THREE.Color 
   let l: number;
   if (_hsl.l < 0.09) l = _hsl.l + step * 0.9; // night: pale moonlit cut-outs (windows glow on top)
   else l = Math.min(_hsl.l - step, _hsl.l * (0.5 + 0.36 * t));
-  return out.setHSL(_hsl.h, Math.min(0.5, _hsl.s * 0.9 + 0.04), Math.max(0.02, Math.min(0.97, l)), THREE.SRGBColorSpace);
+  return out.setHSL(_hsl.h, Math.min(0.3, _hsl.s * 0.5 + 0.02), Math.max(0.02, Math.min(0.97, l)), THREE.SRGBColorSpace);
 }
 
 const FAR_MATS = new Set<THREE.MeshBasicMaterial>();
