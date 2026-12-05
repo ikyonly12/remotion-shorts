@@ -1,9 +1,8 @@
 // Harbolnas Duabelas-Duabelas — StoryBreakdown (v3.3).
 // World + shot plan only. NO final frame timing here: `audioCueFrame` /
-// `visualCueFrame` live in `story.ts`, whose shot table is locked to the
-// BLUEPRINT's PRE-VOICE estimates (f0–f2105, ~70.2 s) — `voice/words.json`
-// does NOT exist yet (ElevenLabs billing blocked), so every frame number
-// in story.ts is an estimate to be re-locked from the real words.json.
+// `visualCueFrame` live in `story.ts`, whose shot table is RETIMED to the
+// REAL `voice/words.json` (176 words, last word ends 69.7505 s; TOTAL
+// 2092f = 69.75 s @ 30fps).
 //
 // kampung_pasar_tradisional + kampung_tepi_kali (SitePlan v2, seed 238172,
 // fingerprint d739eefc) x blue_moon_night: pasar malam Harbolnas jam 00.00

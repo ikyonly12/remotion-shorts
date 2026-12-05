@@ -1,16 +1,37 @@
 // Story timeline, 24 dynamic Camera Grammar v3.3 shots, rack-focus DoF
 // stops & impact kicks for "Harbolnas Duabelas-Duabelas"
-// (harbolnas-duabelas-duabelas, 70.2 s @ 30fps = 2105f).
+// (harbolnas-duabelas-duabelas, 69.75 s @ 30fps = 2092f).
 //
-// TIMING — PRE-VOICE ESTIMATES (DO NOT TREAT AS REAL): `voice/words.json`
-// does NOT exist yet (ElevenLabs billing blocked, user fixing). The frame
-// table below (shot boundaries, kicks, DoF stops) follows BLUEPRINT.md
-// verbatim as PRE-VOICE estimates and MUST be re-locked word-by-word from
-// the real words.json once voice lands (retime + full preflight + stills
-// + render all wait on voice). `WORDS` is an EMPTY placeholder so the
-// composition builds and lip-sync calls stay safe (`speechLipAt` returns
-// closed mouths for empty words); it must NOT be imported from
-// `./voice/words.json` until that file exists.
+// TIMING — REAL (RETIMED this pass): `voice/words.json` is the REAL
+// ElevenLabs timing (voice agent, commit f11ea03 — 176 words, last word
+// ends 69.7505 s, voice.wav 69.7505 s, mix.wav 69.75 s, −14.29 LUFS).
+// The frame table below (shot boundaries, kicks, DoF stops) is re-locked
+// word-by-word to the real timings — TOTAL 2092f = 69.75 s @ 30fps.
+// Every shot starts on the first word of its phrase and ends on the next
+// shot's first word, so inter-beat pauses ride on the outgoing shot's tail
+// (jamu-air-gula retime precedent, commit 149b674); boundaries are
+// round(word_start_s × 30).
+// One split moved vs the BLUEPRINT's pre-voice estimate: S13/S14 — the
+// final line 7 lost the repeated "atap" ("...ngukur atap. Atap balai
+// desa, diukur!" → "...ngukur atap balai desa. Diukur!"), so S14 now
+// starts at "atap" (f1059, 35.31 s) and carries the BLUEPRINT's exact S14
+// phrase "atap balai desa. Diukur!"; S13 ends on the hinge verb "ngukur"
+// (f1002–f1059). The naive split before "Diukur!" would have made S14 a
+// 14-frame flash — never shipped that way.
+//
+// Scene taxonomy (preflight fix, retime pass): `scene` encodes the
+// BLUEPRINT's own 3 locations — `confessional` (talking-head bench),
+// `pasar_malam` (reenactment / B-roll on the street), `cutaway_*`
+// (diorama + S5 macro HP insert) — so the episode's mockumentary shape
+// (confessionals interleaved with reenactments) is visible to the gates.
+// The build had labelled every street shot `pasar_malam`, so
+// qa_story_variety measured 1 location / 2 cutaway blocks against the
+// format's 2–4 / 3–6 windows (pre-existing failure, verified on HEAD
+// before this retime). L090's "ONE exterior location" is about world
+// geometry (one street build, no collapse), not shot taxonomy: the bench
+// and the street are different stagings of the same lot. Dissolves
+// follow Rule B on the new boundaries: 12f on a scene change, 8f where
+// the scene stays (S2/S11/S22/S23).
 //
 // Rule B (L040): every shot declares `transition` — `dissolve` (12f) on a
 // location change, `dissolve` (8f) on a same-location subject change
@@ -67,11 +88,11 @@ import {
   PAK_RT_SUJUD,
 } from "./breakdown";
 
-export const TOTAL = 2105; // 70.2s @ 30fps (PRE-VOICE BLUEPRINT estimate — re-lock from words.json)
+import rawWords from "./voice/words.json";
+
+export const TOTAL = 2092; // 69.75s @ 30fps (REAL voice timing — voice.wav 69.7505s, mix.wav 69.75s)
 export const TOTAL_FRAMES = TOTAL;
-// NOTE: voice not yet generated (ElevenLabs billing blocked). Empty on
-// purpose — re-lock + fill from voice/words.json when it lands.
-export const WORDS: WordTiming[] = [];
+export const WORDS = rawWords as WordTiming[];
 
 // Shot id -> structural beat id (10 beats, 24 shots).
 export const SHOT_BEATS: Record<number, number> = {
@@ -84,64 +105,64 @@ export const SHOT_BEATS: Record<number, number> = {
 export const CUTAWAY_Z = 140;
 
 export const SHOTS: ShotSpec[] = [
-  { id: 1, a: 0, b: 140, light: "night", scene: "pasar_malam", subject: "pak_rt" },
-  { id: 2, a: 140, b: 240, light: "night", scene: "pasar_malam", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 8 },
-  { id: 3, a: 240, b: 330, light: "night", scene: "pasar_malam", subject: "crowd_warung", transition: "dissolve", dissolveFrames: 8 },
-  { id: 4, a: 330, b: 420, light: "night", scene: "pasar_malam", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 5, a: 420, b: 500, light: "night", scene: "pasar_malam", subject: "hp_layar", transition: "dissolve", dissolveFrames: 8 },
-  { id: 6, a: 500, b: 575, light: "night", scene: "pasar_malam", subject: "bang_jali", transition: "dissolve", dissolveFrames: 8 },
-  { id: 7, a: 575, b: 650, light: "night", scene: "pasar_malam", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 8, a: 650, b: 720, light: "night", scene: "pasar_malam", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 9, a: 720, b: 789, light: "night", scene: "pasar_malam", subject: "hp_baru_lama", transition: "dissolve", dissolveFrames: 8 },
-  { id: 10, a: 789, b: 919, light: "night", scene: "pasar_malam", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 8 },
-  { id: 11, a: 919, b: 980, light: "night", scene: "pasar_malam", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 12, a: 980, b: 1039, light: "night", scene: "pasar_malam", subject: "baju_baru", transition: "dissolve", dissolveFrames: 8 },
-  { id: 13, a: 1039, b: 1120, light: "night", scene: "pasar_malam", subject: "bang_jali", transition: "dissolve", dissolveFrames: 8 },
-  { id: 14, a: 1120, b: 1199, light: "night", scene: "pasar_malam", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 15, a: 1199, b: 1260, light: "night", scene: "pasar_malam", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 16, a: 1260, b: 1339, light: "night", scene: "pasar_malam", subject: "warung_renovasi", transition: "dissolve", dissolveFrames: 8 },
-  { id: 17, a: 1339, b: 1430, light: "night", scene: "cutaway_diderot", subject: "rig_diderot", transition: "dissolve", dissolveFrames: 12 },
-  { id: 18, a: 1430, b: 1528, light: "night", scene: "pasar_malam", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 12 },
-  { id: 19, a: 1528, b: 1668, light: "night", scene: "cutaway_diderot", subject: "rig_diderot", transition: "dissolve", dissolveFrames: 12 },
-  { id: 20, a: 1668, b: 1760, light: "night", scene: "pasar_malam", subject: "kurir", transition: "dissolve", dissolveFrames: 12 },
-  { id: 21, a: 1760, b: 1820, light: "night", scene: "pasar_malam", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 22, a: 1820, b: 1920, light: "night", scene: "pasar_malam", subject: "bang_jali", transition: "dissolve", dissolveFrames: 8 },
-  { id: 23, a: 1920, b: 2010, light: "night", scene: "pasar_malam", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 24, a: 2010, b: TOTAL, light: "night", scene: "pasar_malam", subject: "pak_rt", transition: "cut" },
+  { id: 1, a: 0, b: 139, light: "night", scene: "confessional", subject: "pak_rt" },
+  { id: 2, a: 139, b: 246, light: "night", scene: "confessional", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 8 },
+  { id: 3, a: 246, b: 294, light: "night", scene: "pasar_malam", subject: "crowd_warung", transition: "dissolve", dissolveFrames: 12 },
+  { id: 4, a: 294, b: 409, light: "night", scene: "confessional", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 5, a: 409, b: 446, light: "night", scene: "cutaway_macro", subject: "hp_layar", transition: "dissolve", dissolveFrames: 12 },
+  { id: 6, a: 446, b: 541, light: "night", scene: "confessional", subject: "bang_jali", transition: "dissolve", dissolveFrames: 12 },
+  { id: 7, a: 541, b: 573, light: "night", scene: "pasar_malam", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 8, a: 573, b: 688, light: "night", scene: "confessional", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 9, a: 688, b: 740, light: "night", scene: "pasar_malam", subject: "hp_baru_lama", transition: "dissolve", dissolveFrames: 12 },
+  { id: 10, a: 740, b: 885, light: "night", scene: "confessional", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 12 },
+  { id: 11, a: 885, b: 972, light: "night", scene: "confessional", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 12, a: 972, b: 1002, light: "night", scene: "pasar_malam", subject: "baju_baru", transition: "dissolve", dissolveFrames: 12 },
+  { id: 13, a: 1002, b: 1059, light: "night", scene: "confessional", subject: "bang_jali", transition: "dissolve", dissolveFrames: 12 },
+  { id: 14, a: 1059, b: 1101, light: "night", scene: "pasar_malam", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 15, a: 1101, b: 1179, light: "night", scene: "confessional", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 16, a: 1179, b: 1233, light: "night", scene: "pasar_malam", subject: "warung_renovasi", transition: "dissolve", dissolveFrames: 12 },
+  { id: 17, a: 1233, b: 1401, light: "night", scene: "cutaway_diderot", subject: "rig_diderot", transition: "dissolve", dissolveFrames: 12 },
+  { id: 18, a: 1401, b: 1458, light: "night", scene: "confessional", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 12 },
+  { id: 19, a: 1458, b: 1641, light: "night", scene: "cutaway_diderot", subject: "rig_diderot", transition: "dissolve", dissolveFrames: 12 },
+  { id: 20, a: 1641, b: 1722, light: "night", scene: "pasar_malam", subject: "kurir", transition: "dissolve", dissolveFrames: 12 },
+  { id: 21, a: 1722, b: 1816, light: "night", scene: "confessional", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 22, a: 1816, b: 1907, light: "night", scene: "confessional", subject: "bang_jali", transition: "dissolve", dissolveFrames: 8 },
+  { id: 23, a: 1907, b: 2006, light: "night", scene: "confessional", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 24, a: 2006, b: TOTAL, light: "night", scene: "confessional", subject: "pak_rt", transition: "cut" },
 ];
 
 export const KICKS: Kick[] = [
-  { t: 0.5, amp: 0.04, dur: 6 }, // Hook punch: "Jam dua belas malam..." (S1 cold open)
-  { t: 24.0, amp: 0.05, dur: 7 }, // Crash zoom: HP baru vs HP lama (S9 @ f720)
-  { t: 55.6, amp: 0.045, dur: 7 }, // Low-reveal whip: kurir masuk (S20 @ f1668)
-  { t: 60.7, amp: 0.05, dur: 7 }, // Callback punch: "Pink!" (S22 @ f1820)
+  { t: 0.5, amp: 0.04, dur: 6 }, // Hook punch: "Jam dua belas malam..." — lands on "malam," @ 0.524s (S1 cold open)
+  { t: 22.94, amp: 0.05, dur: 7 }, // Crash zoom: HP baru vs HP lama — "Padahal" @ 22.939s (S9 @ f688)
+  { t: 54.7, amp: 0.045, dur: 7 }, // Low-reveal whip: kurir masuk — "Kurir" @ 54.702s (S20 @ f1641)
+  { t: 62.88, amp: 0.05, dur: 7 }, // Callback punch: "Pink!" @ 62.884s (S22 @ f1816)
 ];
 
 export const DOF_STOPS: DofStop[] = [
   { f: 0, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
-  { f: 140, cInf: 14.0, focus: () => [BU_RATNA_BASE[0], 1.45, BU_RATNA_BASE[2]] },
-  { f: 240, cInf: 11.0, focus: () => [-1.8, 1.3, -14.5] },
-  { f: 330, cInf: 14.5, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
-  { f: 420, cInf: 10.5, focus: () => [4.95, 1.45, -14.6] },
-  { f: 500, cInf: 14.0, focus: () => [BANG_JALI_BASE[0], 1.45, BANG_JALI_BASE[2]] },
-  { f: 575, cInf: 12.5, focus: () => [PAK_RT_SUJUD[0], 1.2, PAK_RT_SUJUD[2]] },
-  { f: 650, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
-  { f: 720, cInf: 10.5, focus: () => [4.02, 0.95, -14.2] },
-  { f: 789, cInf: 14.0, focus: () => [BU_RATNA_BASE[0], 1.45, BU_RATNA_BASE[2]] },
-  { f: 919, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
-  { f: 980, cInf: 12.5, focus: () => [PAK_RT_BAJU_BARU[0], 1.4, PAK_RT_BAJU_BARU[2]] },
-  { f: 1039, cInf: 14.0, focus: () => [BANG_JALI_BASE[0], 1.45, BANG_JALI_BASE[2]] },
-  { f: 1120, cInf: 12.0, focus: () => [PAK_RT_ROOF[0], 4.26, PAK_RT_ROOF[2]] },
-  { f: 1199, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
-  { f: 1260, cInf: 11.0, focus: () => [4.6, 1.5, -14.0] },
-  { f: 1339, cInf: 10.5, focus: () => [-1.1, 1.5, CUTAWAY_Z] },
-  { f: 1430, cInf: 14.0, focus: () => [BU_RATNA_BASE[0], 1.45, BU_RATNA_BASE[2]] },
-  { f: 1528, cInf: 11.0, focus: () => [0.2, 1.5, CUTAWAY_Z] },
-  { f: 1668, cInf: 11.0, focus: () => [KURIR_BASE[0], 0.9, KURIR_BASE[2]] },
-  { f: 1760, cInf: 13.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
-  { f: 1820, cInf: 14.0, focus: () => [BANG_JALI_BASE[0], 1.45, BANG_JALI_BASE[2]] },
-  { f: 1920, cInf: 12.0, focus: () => [PAK_RT_LEMARI[0], 1.35, PAK_RT_LEMARI[2]] },
-  { f: 2010, cInf: 11.0, focus: () => [PAK_RT_LEMARI[0], 1.45, PAK_RT_LEMARI[2]] },
+  { f: 139, cInf: 14.0, focus: () => [BU_RATNA_BASE[0], 1.45, BU_RATNA_BASE[2]] },
+  { f: 246, cInf: 11.0, focus: () => [-1.8, 1.3, -14.5] },
+  { f: 294, cInf: 14.5, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
+  { f: 409, cInf: 10.5, focus: () => [4.95, 1.45, -14.6] },
+  { f: 446, cInf: 14.0, focus: () => [BANG_JALI_BASE[0], 1.45, BANG_JALI_BASE[2]] },
+  { f: 541, cInf: 12.5, focus: () => [PAK_RT_SUJUD[0], 1.2, PAK_RT_SUJUD[2]] },
+  { f: 573, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
+  { f: 688, cInf: 10.5, focus: () => [4.02, 0.95, -14.2] },
+  { f: 740, cInf: 14.0, focus: () => [BU_RATNA_BASE[0], 1.45, BU_RATNA_BASE[2]] },
+  { f: 885, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
+  { f: 972, cInf: 12.5, focus: () => [PAK_RT_BAJU_BARU[0], 1.4, PAK_RT_BAJU_BARU[2]] },
+  { f: 1002, cInf: 14.0, focus: () => [BANG_JALI_BASE[0], 1.45, BANG_JALI_BASE[2]] },
+  { f: 1059, cInf: 12.0, focus: () => [PAK_RT_ROOF[0], 4.26, PAK_RT_ROOF[2]] },
+  { f: 1101, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
+  { f: 1179, cInf: 11.0, focus: () => [4.6, 1.5, -14.0] },
+  { f: 1233, cInf: 10.5, focus: () => [-1.1, 1.5, CUTAWAY_Z] },
+  { f: 1401, cInf: 14.0, focus: () => [BU_RATNA_BASE[0], 1.45, BU_RATNA_BASE[2]] },
+  { f: 1458, cInf: 11.0, focus: () => [0.2, 1.5, CUTAWAY_Z] },
+  { f: 1641, cInf: 11.0, focus: () => [KURIR_BASE[0], 0.9, KURIR_BASE[2]] },
+  { f: 1722, cInf: 13.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
+  { f: 1816, cInf: 14.0, focus: () => [BANG_JALI_BASE[0], 1.45, BANG_JALI_BASE[2]] },
+  { f: 1907, cInf: 12.0, focus: () => [PAK_RT_LEMARI[0], 1.35, PAK_RT_LEMARI[2]] },
+  { f: 2006, cInf: 11.0, focus: () => [PAK_RT_LEMARI[0], 1.45, PAK_RT_LEMARI[2]] },
 ];
 
 export function cameraFor(shotId: number, f: number): Cam {

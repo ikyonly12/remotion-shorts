@@ -5,13 +5,13 @@ import { synthesizeMoodRecipe } from "../../core/sceneBlueprint";
 import { STORY_BEATS } from "./breakdown";
 import { DOF_STOPS, SHOTS, SHOT_BEATS, TOTAL_FRAMES, WORDS } from "./story";
 import { createHarbolnasDuabelasDuabelasWorld, waitHarbolnasDuabelasDuabelasAssets } from "./world";
+import mixAudio from "./audio/mix.wav";
 
-// NOTE — PRE-VOICE: `voice/words.json` does NOT exist yet (ElevenLabs
-// billing blocked, user fixing), so there is NO `audio/mix.wav` and
-// `WORDS` is an empty placeholder. TOTAL_FRAMES (2105f = 70.2 s) is the
-// BLUEPRINT estimate — re-lock from the real words.json, wire the mix,
-// and update this note when voice lands. The composition intentionally
-// omits `audioSrc` (it is optional in ShortComposition).
+// NOTE: `audio/mix.wav` is wired (69.75 s, −14.29 LUFS) — TOTAL_FRAMES is
+// 2092f = 69.75 s (retimed to the REAL words.json), so the mix fits.
+// `WORDS` is the REAL ElevenLabs timing (176 words, last word ends
+// 69.7505 s). Pacing 2.52 w/s (target 2.95 not met mathematically —
+// accepted by coordinator decision; voice was NOT sped up).
 export const HARBOLNAS_DUABELAS_DUABELAS_FRAMES = TOTAL_FRAMES;
 
 function resolveHarbolnasDuabelasDuabelasShotProfile(shotId: number): PbrQualityProfile | undefined {
@@ -52,6 +52,7 @@ export const HarbolnasDuabelasDuabelas: React.FC = () => (
     resolveShotProfile={resolveHarbolnasDuabelasDuabelasShotProfile}
     subtitleStyle="editorial"
     words={WORDS}
+    audioSrc={mixAudio}
     watermark="@cerita.kampung"
     subtitleBottomPx={420}
     transitionRule="rule-b"
