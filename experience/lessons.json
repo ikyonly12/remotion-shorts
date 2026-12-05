@@ -2127,6 +2127,20 @@
       "rule": "Continuity is checked on the scene DATA (normalized board), never by eye: a named/speaking character is drawn or declared off_screen, moving vehicles have riders, time only moves forward per place unless a time transition, props/costumes keep state unless an event/change is declared, travellers keep screen direction, place changes never hard-cut, loops end on the opening composition. Each style adds an adapter to the board; the rules stay engine-independent.",
       "qa_evidence": "A character the narration was about vanished from a shot (empty bicycle) and no gate noticed: continuity was left to the eye (style-lab WORKFLOW_AUDIT.md).",
       "gate_change": "scripts/qa_continuity.mjs (adapter adaptPaperScene + checkBoard, --self-test 8 broken + 3 declared + clean); scripts/check_and_render.py lab stages run it"
+    },
+    {
+      "id": "L146_SWEEP_DEAD_PARAM",
+      "category": "pipeline",
+      "severity": "major",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [],
+      "status": "active",
+      "defect_class": "SWEEP_DEAD_PARAM",
+      "enforced_by_gate": "scripts/check_and_render.py --stage lab-stills [SWEEP_DEAD_PARAM]",
+      "rule": "A look parameter that does not change pixels is a bug, not a tuning result: every sweep compares variant pairs with different props and fails when they render identical pixels. postprocessing's ToneMappingEffect ignores renderer.toneMappingExposure, so exposure is applied by its own effect before tone mapping.",
+      "qa_evidence": "Paper-world sweep T002: grade.exposure 1.25 and 1.4 produced byte-identical probes (mean |diff| 0.000); the parameter had never been wired.",
+      "gate_change": "scripts/check_and_render.py (lab_dead_params, [SWEEP_DEAD_PARAM]); src/core/paperWorld.ts PaperExposureEffect; src/lab/paperworld/PaperLab.tsx"
     }
   ]
 }

@@ -9,7 +9,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { BloomEffect, BlendFunction, EffectComposer, EffectPass, RenderPass, ToneMappingEffect, ToneMappingMode } from "postprocessing";
 import { LensBlur, GrainEffect } from "../../core/lensblur";
 import {
-  DeepPartial, PaperGradeEffect, PaperKit, PaperLook, arch, archHole, circle, createPaperKit, createPaperLights, labelCard,
+  DeepPartial, PaperExposureEffect, PaperGradeEffect, PaperKit, PaperLook, arch, archHole, circle, createPaperKit, createPaperLights, labelCard,
   paperHouse, paperTree, polygon, puffs, rectHole, resolvePaperLook, ring, roundRect, star, stackSheets,
 } from "../../core/paperWorld";
 import { createPaperPuppet, paperEnvelope } from "../../core/paperPuppet";
@@ -338,9 +338,11 @@ const Inner: React.FC<{ look: PaperLook }> = ({ look }) => {
     const bloom = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: look.bloom.intensity, luminanceThreshold: look.bloom.threshold, luminanceSmoothing: look.bloom.smoothing, mipmapBlur: true });
     const grade = new PaperGradeEffect();
     grade.apply(look);
+    const exposure = new PaperExposureEffect();
+    exposure.exposure = look.grade.exposure;
     return {
       lens: new LensBlur({ maxCoC: look.dof.max_coc, nearScale: look.dof.near_scale }),
-      bloom, grade,
+      bloom, grade, exposure,
       tone: new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }),
       grain: new GrainEffect({ amount: look.grain.amount, cellPx: look.grain.cell_px }),
     };
@@ -350,14 +352,13 @@ const Inner: React.FC<{ look: PaperLook }> = ({ look }) => {
     c.addPass(new RenderPass(scene, camera));
     c.addPass(new EffectPass(camera, fx.lens.pre));
     c.addPass(new EffectPass(camera, fx.lens.main));
-    c.addPass(new EffectPass(camera, fx.bloom, fx.tone, fx.grade, fx.grain));
+    c.addPass(new EffectPass(camera, fx.exposure, fx.bloom, fx.tone, fx.grade, fx.grain));
     const s = new THREE.Vector2();
     gl.getSize(s);
     c.setSize(s.x, s.y);
     return c;
   }, [gl, scene, camera, fx]);
   useEffect(() => () => { composer.dispose(); world.dispose(); }, [composer, world]);
-  useEffect(() => { gl.toneMappingExposure = look.grade.exposure; }, [gl, look]);
   const size = useRef({ w: -1, h: -1 });
   useFrame((_, delta) => {
     const s = new THREE.Vector2();

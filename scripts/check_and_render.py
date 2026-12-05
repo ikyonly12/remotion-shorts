@@ -569,6 +569,55 @@ def lab_probe_dirs(cfg: dict, stills: str, out_dir: str) -> None:
     print(f"[LAB PROBES] {os.path.join(out_dir, 'probes')}", flush=True)
 
 
+def lab_measure(cfg: dict, out_dir: str) -> None:
+    """look_compare.py per variant vs the paired reference frames; one table (metric -> value per variant, ref, band
+    verdict) so a sweep is decided from one screen. JSON per variant in out_dir/look_<variant>.json."""
+    tool = os.path.join(".agents", "skills", "style-lab", "scripts", "look_compare.py")
+    pdir = os.path.join(out_dir, "probes")
+    res = {}
+    for v in sorted(os.listdir(pdir)):
+        js = os.path.join(out_dir, f"look_{v}.json")
+        subprocess.run([sys.executable, tool, "--ref", cfg["ref_frames"], "--ours", os.path.join(pdir, v), "--json", js],
+                       capture_output=True, text=True)
+        with open(js, encoding="utf-8") as fh:
+            res[v] = json.load(fh)
+    rows = {}
+    for v, r in res.items():
+        for name, m in r.items():
+            rows.setdefault((m["dimension"], name), {"ref": m["ref"]})[v] = (m["ours"], "OK" if m["ok"] else "X")
+    vs = list(res)
+    print("metric".ljust(24) + "ref".rjust(9) + "".join(v[:11].rjust(12) for v in vs), flush=True)
+    for (d, m), row in rows.items():
+        cells = "".join((f"{row[v][0]:.3g}" + ("" if row[v][1].strip() == "OK" else "*")).rjust(12) for v in vs)
+        print(f"{d[:6]} {m}".ljust(24) + f"{row['ref']:.3g}".rjust(9) + cells, flush=True)
+    print("(* = outside band)", flush=True)
+
+
+def lab_dead_params(sweep: str, out_dir: str) -> None:
+    """[SWEEP_DEAD_PARAM] two variants with DIFFERENT props but the same pixels = a parameter the renderer ignores."""
+    import numpy as np
+    from PIL import Image
+    with open(sweep, encoding="utf-8") as fh:
+        variants = {v["id"]: json.dumps(v.get("props", {}), sort_keys=True) for v in json.load(fh)["variants"]}
+    pdir = os.path.join(out_dir, "probes")
+    imgs = {v: [np.asarray(Image.open(os.path.join(pdir, v, f)).convert("L"), dtype=np.float32) for f in sorted(os.listdir(os.path.join(pdir, v)))]
+            for v in variants if os.path.isdir(os.path.join(pdir, v))}
+    dead = []
+    ids = list(imgs)
+    for i in range(len(ids)):
+        for j in range(i + 1, len(ids)):
+            a, b = ids[i], ids[j]
+            if variants[a] == variants[b]:
+                continue
+            diff = max(float(np.abs(x - y).mean()) for x, y in zip(imgs[a], imgs[b]))
+            if diff < 0.3:
+                dead.append(f"{a} == {b} (max mean |diff| {diff:.3f})")
+    if dead:
+        raise RuntimeError("[SWEEP_DEAD_PARAM] variants with different props rendered the same pixels: " + "; ".join(dead) +
+                           ". FIX: the differing parameter is not wired into the renderer; wire it (and re-run), never tune a dead knob")
+    print("[SWEEP_LIVE] every variant pair with different props differs in pixels", flush=True)
+
+
 def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames: str | None) -> None:
     cfg = lab_config(lab)
     run(["node", "scripts/qa_paperworld.mjs"])
@@ -589,6 +638,9 @@ def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames:
     sheet = os.path.join(out_dir, "sheet.jpg")
     run([sys.executable, "scripts/sweep_sheet.py", stills, sheet, "--ref-dir", cfg["ref_frames"]])
     lab_probe_dirs(cfg, stills, out_dir)
+    lab_measure(cfg, out_dir)
+    if sweep:
+        lab_dead_params(sweep, out_dir)
     with open(os.path.join(out_dir, "lab_trigger.json"), "w", encoding="utf-8") as fh:
         json.dump({"via": "scripts/check_and_render.py --stage lab-stills", "lab": lab, "run_id": run_id, "ref": ref,
                    "sweep": sweep, "frames": frames_arg, "scale": scale, "wall_s": round(time.time() - t0)}, fh, indent=2)

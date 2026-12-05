@@ -1,0 +1,11 @@
+{
+  "_doc": "T003 colour (grade group): saturation x warm tints after T002 (lift 0.14). e115 proves exposure is live after the PaperExposureEffect fix.",
+  "variants": [
+    { "id": "base", "props": {} },
+    { "id": "s125", "props": { "look": { "grade": { "saturation": 1.25 } } } },
+    { "id": "s145", "props": { "look": { "grade": { "saturation": 1.45 } } } },
+    { "id": "s125_w", "props": { "look": { "grade": { "saturation": 1.25, "warm_shadows": [0.03, 0.01, -0.03], "warm_highlights": [0.045, 0.015, -0.055] } } } },
+    { "id": "s145_w", "props": { "look": { "grade": { "saturation": 1.45, "warm_shadows": [0.03, 0.01, -0.03], "warm_highlights": [0.045, 0.015, -0.055] } } } },
+    { "id": "e115", "props": { "look": { "grade": { "exposure": 1.15 } } } }
+  ]
+}

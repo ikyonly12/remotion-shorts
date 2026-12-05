@@ -399,6 +399,19 @@ export function createPaperLights(look: PaperLook): PaperLights {
   return { group, key, fill, set };
 }
 
+// ---------------------------------------------------------------- exposure (linear, BEFORE tone mapping)
+// postprocessing's ToneMappingEffect ignores renderer.toneMappingExposure, so exposure is its own effect
+// (found by sweep T002: exposure 1.25 and 1.4 rendered identical pixels -> [SWEEP_DEAD_PARAM]).
+export class PaperExposureEffect extends Effect {
+  constructor() {
+    super("PaperExposureEffect", /* glsl */ `uniform float exposure;
+void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) { outputColor = vec4(inputColor.rgb * exposure, inputColor.a); }`, {
+      blendFunction: BlendFunction.NORMAL, uniforms: new Map<string, Uniform>([["exposure", new Uniform(1)]]),
+    });
+  }
+  set exposure(v: number) { this.uniforms.get("exposure")!.value = v; }
+}
+
 // ---------------------------------------------------------------- grade (after tone mapping, display space)
 const gradeFrag = /* glsl */ `
 uniform float lift; uniform float gamma; uniform float gain; uniform float sat;
