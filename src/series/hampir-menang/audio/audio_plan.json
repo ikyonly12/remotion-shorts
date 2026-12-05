@@ -1,0 +1,114 @@
+{
+ "duration": 62.92,
+ "music": {
+  "bpm": 112,
+  "duck_db": -5.5,
+  "genre": "village_folk_comedy",
+  "sections": [
+   {
+    "end": 8.55,
+    "energy": "hook",
+    "start": 0.0
+   },
+   {
+    "end": 19.47,
+    "energy": "groove",
+    "start": 8.55
+   },
+   {
+    "end": 31.1,
+    "energy": "peak",
+    "start": 19.47
+   },
+   {
+    "end": 51.66,
+    "energy": "tense",
+    "start": 31.1
+   },
+   {
+    "end": 62.92,
+    "energy": "payoff",
+    "start": 51.66
+   }
+  ]
+ },
+ "seed": 47,
+ "sfx": [
+  {
+   "dur": 62.92,
+   "file": "public/sfx/ambience/street_roadside_loop.ogg",
+   "gain_db": -17.0,
+   "kind": "ambience",
+   "loop": true,
+   "note": "Ambience pangkalan ojek sore, sepanjang episode — rekaman asli Public Domain",
+   "t": 0.0
+  },
+  {
+   "clip_dur": 2.0,
+   "file": "public/sfx/alarm/chat_notif_chime.ogg",
+   "gain_db": -13.0,
+   "kind": "chime",
+   "note": "Bunyi HP Bagas saat hampir menang (L1 'Tuh!')",
+   "t": 8.6
+  },
+  {
+   "gain_db": -13.0,
+   "intent": "escalation_beat",
+   "kind": "thud",
+   "note": "Eskalasi 1: Pak RT menyita HP (L3)",
+   "seed": 21,
+   "t": 16.47
+  },
+  {
+   "clip_dur": 2.0,
+   "file": "public/sfx/alarm/chat_notif_chime.ogg",
+   "gain_db": -12.0,
+   "kind": "chime",
+   "note": "HP Neng Sari dipinjam Bagas (L5)",
+   "t": 24.72
+  },
+  {
+   "dur": 0.6,
+   "gain_db": -8.0,
+   "kind": "whoosh",
+   "note": "Transisi masuk cutaway 3D otak (L6 'Padahal otaknya...')",
+   "seed": 31,
+   "t": 31.1
+  },
+  {
+   "gain_db": -13.0,
+   "kind": "sparkle",
+   "note": "Kilau reveal batang keinginan naik (L6 'makin pengin main lagi')",
+   "seed": 32,
+   "t": 37.26
+  },
+  {
+   "dur": 0.5,
+   "gain_db": -9.0,
+   "kind": "whoosh",
+   "note": "Transisi keluar cutaway ke jangkar berita JakLingko (L7)",
+   "seed": 43,
+   "t": 45.31
+  },
+  {
+   "clip_dur": 1.5,
+   "file": "public/sfx/vehicle/motorbike_rev.ogg",
+   "gain_db": -14.0,
+   "kind": "motorbike_rev",
+   "note": "Motor Bagas dinyalakan saat perayaan callback (L8)",
+   "t": 51.76
+  },
+  {
+   "gain_db": -8.0,
+   "intent": "cartoon_accent",
+   "kind": "pop",
+   "note": "Aksen punchline penutup 'otakmu ditipu' (L9)",
+   "seed": 51,
+   "t": 62.5
+  }
+ ],
+ "slug": "hampir-menang",
+ "target_lufs": -14.2,
+ "title": "Hampir Menang (Near-Miss Effect)",
+ "voice_fx": []
+}

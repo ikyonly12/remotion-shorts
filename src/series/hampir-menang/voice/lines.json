@@ -1,0 +1,95 @@
+{
+  "default_voice": "id_male_doc",
+  "direction_version": 2,
+  "lang": "id",
+  "lines": [
+    {
+      "emotion": "hook_punchy",
+      "energy": 4,
+      "intent": "Membuka dengan angka yang mengejutkan lalu langsung mengenalkan tokoh dan pangkalan — satu tarikan napas hook yang cepat dan tajam, tanpa jeda antar kalimat.",
+      "pace": "fast",
+      "speaker": "narrator",
+      "text": "Dia kalah empat puluh tujuh kali! Tapi dia yakin tinggal sekali lagi, karena hampir menang. Namanya Bagas, tukang ojek di pangkalan. Sambil nunggu penumpang, dia main game di HP."
+    },
+    {
+      "emotion": "excited",
+      "energy": 5,
+      "intent": "Bagas girang bukan main, membanggakan kekalahan seolah piala yang baru dimenangkan.",
+      "pace": "fast",
+      "speaker": "bagas",
+      "text": "Tuh! Hampir menang lagi! Tiga kali hampir menang, itu namanya prestasi!"
+    },
+    {
+      "emotion": "amused",
+      "energy": 3,
+      "intent": "Menahan tawa melihat kekonyolan warga yang ikut-ikutan merayakan kekalahan.",
+      "pace": "normal",
+      "speaker": "narrator",
+      "text": "Warga sampai bikin papan skor di pangkalan: hampir menang, empat puluh tujuh kali."
+    },
+    {
+      "emotion": "angry",
+      "energy": 4,
+      "intent": "Pak RT membentak tegas sebagai penegak aturan, memotong kegirangan Bagas seketika.",
+      "pace": "fast",
+      "speaker": "pak_rt",
+      "text": "Bagas! HP-nya saya sita! Nunggu penumpang kok main judi!"
+    },
+    {
+      "emotion": "sarcastic",
+      "energy": 3,
+      "intent": "Menyindir keras kepala Bagas yang tidak belajar apa-apa dari HP yang disita.",
+      "pace": "slow",
+      "speaker": "narrator",
+      "text": "HP disita, Bagas pinjam HP Neng Sari. Sekali lagi, katanya, pasti menang."
+    },
+    {
+      "emotion": "sarcastic",
+      "energy": 3,
+      "intent": "Neng Sari menegur setengah bercanda, khawatir tapi tidak mau terdengar menggurui.",
+      "pace": "normal",
+      "speaker": "neng_sari",
+      "text": "Mas, HP saya jangan dipakai main begituan terus! Nanti ketagihan!",
+      "voice": "id_female"
+    },
+    {
+      "emotion": "explain_calm",
+      "energy": 3,
+      "intent": "Berbelok ke sains dengan tenang dan rapi: otak ditipu, pusat hadiah yang sama menyala, keinginan bermain naik tiap hampir menang.",
+      "pace": "slow",
+      "speaker": "narrator",
+      "text": "Padahal otaknya sedang ditipu. Peneliti Clark tahun dua ribu sembilan menemukan, hampir menang menyalakan striatum dan insula. Itu pusat hadiah yang sama seperti saat menang beneran. Makanya makin kalah, makin pengin main lagi."
+    },
+    {
+      "emotion": "neutral_narration",
+      "energy": 3,
+      "intent": "Menyampaikan jangkar berita dengan nada serius, menunjukkan akibat nyatanya.",
+      "pace": "normal",
+      "speaker": "narrator",
+      "text": "Sampai ada sopir JakLingko rute tiga puluh tiga, dipecat permanen empat Desember karena diduga main slot sambil nyetir."
+    },
+    {
+      "emotion": "amused",
+      "energy": 4,
+      "intent": "Perayaan yang terdengar meriah tapi sebenarnya ironis, tempo naik sejenak.",
+      "pace": "fast",
+      "speaker": "narrator",
+      "text": "Akhirnya Bagas menang juga, lima puluh ribu rupiah. Sekampung ikut merayakan."
+    },
+    {
+      "emotion": "deadpan",
+      "energy": 2,
+      "intent": "Moral penutup yang datar dan menusuk, memperlambat tempo supaya ironinya mendarat.",
+      "pace": "slow",
+      "speaker": "narrator",
+      "text": "Menang lima puluh ribu, setelah kalah lima ratus ribu. Itu bukan menang. Hampir menang itu bukan menang, otakmu ditipu."
+    }
+  ],
+  "pronounce": {
+    "Clark": "klark",
+    "JakLingko": "jak lingko",
+    "Neuron": "neuron",
+    "insula": "insula",
+    "striatum": "striatum"
+  }
+}
