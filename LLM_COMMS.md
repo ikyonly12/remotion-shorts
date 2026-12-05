@@ -44,6 +44,9 @@
 
 ## Commit Communication Log (Newest First)
 
+### [2026-12-05] Claude (Sonnet 5.5) — ep11 `lele-mati-hujan-pertama` RENDERED (cloud run 47456467863)
+- Sharded render 20x2 OK: 1080x1920, 63.00 s, 29.6 MB / 3.80 Mbps, -14.4 LUFS / -1.1 dBFS, no black/frozen frames, no silences (`short_qa.py`). Fix-round stills (run 47455717738) verified the horizon-tree removal. Not yet done: `learn_from_episode.py --mode learn --auto-sync` + `sync_skill.py --check`; lock `ep11` stays `IN_PROGRESS` until then (user has not yet judged the voice tempo by ear).
+
 ### [2026-12-05] Claude (Sonnet 5.5) — ep11 `lele-mati-hujan-pertama` stills fix round 1 (preflight PASS, render PENDING)
 - **Cloud stills run 47451677013 review**: a giant dark tree sat behind the pond in shots 1/6/8/9/19. Cause: `createHorizonEnvironment` scatters trees from r >= 22 around its own centre (+ a -18 z offset), so with the lane centre at z -8 a scaled tree landed at x~10, z~-5. Fix (episode-only): `keepOut` staging zones on both horizon calls in `world.ts` (no `src/core/*` change). Also pulled back macro S7, cutaway S16/S17 cameras, shrank the AIR DASAR label.
 - **Files**: `src/series/lele-mati-hujan-pertama/{world,story}.ts`, `LLM_COMMS.md`. Preflight PASS again; stills re-check + sharded render still to run.
