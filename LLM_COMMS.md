@@ -77,6 +77,13 @@
 
 ## Commit Communication Log (Newest First)
 
+### [2026-12-06 ~00:51 WIB] Muse — MERGED episode branch harbolnas-duabelas-duabelas ke main (script + blueprint; VOICE BLOCKED: ElevenLabs payment_issue)
+- **Merge**: `458f9af` (merge --no-ff `episode/harbolnas-duabelas-duabelas` → main; konflik hanya LLM_COMMS.md, keep-both newest-first: 00:46, 00:45, 00:42, 00:41, 00:40). Script `f4b0752` (worker C).
+- **What changed**: `src/series/harbolnas-duabelas-duabelas/{SCRIPT.md, BLUEPRINT.md, FORMAT.json, voice/lines.json, audio/audio_plan.json}` (baru).
+- **Verification (koordinator)**: 0 conflict marker; `tsc` exit 0; `qa_blueprint` PASS (24 shot); `qa_story_variety` PASS (declaration-only).
+- **⛔ BLOCKER (terverifikasi koordinator, independen dari worker)**: ElevenLabs TTS → HTTP 401 `payment_issue` ("Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage."); GET /v1/voices → 200 (key valid). Hanya user bisa memperbaiki dengan menyelesaikan invoice ElevenLabs terbaru. Edge TTS dilarang. Voice/mix/words.json BELUM ADA — Fase 2 (world+story) jalan paralel tanpa voice; retime + preflight penuh + stills + render menunggu voice.
+- **Next**: Phase-2 world+story worker (branch `episode/harbolnas-duabelas-duabelas-world`).
+
 ### [2026-12-06 ~00:46 WIB] Muse — MERGED edu-visual-redesign ke main (gate + lessons L152–L156, lock harbolnas tetap IN_PROGRESS)
 - **Merge**: `f967523` (merge --no-ff `fix/edu-visual-redesign` → main; konflik hanya LLM_COMMS.md, diselesaikan keep-both newest-first: 00:42 edu, 00:41 merge workflow, 00:40 fix workflow). Implementasi `829e020` + log `48fde8a` (worker B).
 - **What changed**: gate baru `scripts/qa_edu_cutaway.mjs` (`[EDU_VOID_BACKDROP]` `[EDU_LABEL_TOO_SMALL]` `[EDU_BELT_FLIPPED]` `[EDU_BRAIN_FLAT_SPHERE]` `[EDU_MECHANISM_STATIC]`, wired ke preflight setelah `qa_camera`); lessons L152–L156; playbook rows 46–50 + koreksi L042/L047 (lore `repeat.x = -1` dihapus, ambang label 0.36 m → 0.5 m); L1 contract 5 token; 3 checks cutaway di `qa_stills_checklist.mjs`; template mirrors. Desain baru Diderot "LEMARI MENULAR" di `~/workspace/harbolnas/edu-redesign.md` (dibaca worker world/story).
