@@ -2,11 +2,11 @@
  "shots": {
   "0": {
    "stats": {
-    "luma_p1": 45.32600784301758,
-    "luma_p50": 170.7578125,
+    "luma_p1": 45.32461929321289,
+    "luma_p50": 170.82366943359375,
     "luma_p99": 232.86788940429688,
-    "luma_std": 54.051963806152344,
-    "saturation": 0.3910693990559187,
+    "luma_std": 54.05378723144531,
+    "saturation": 0.3909657467925442,
     "burnt": 0.0,
     "glow_scale": 1.0,
     "haze": 0.099,
@@ -15,7 +15,7 @@
    "problems": [],
    "hero_view": "3q",
    "cards": 1,
-   "file": "grid3\\shot_01.png"
+   "file": "grid1\\shot_01.png"
   },
   "1": {
    "stats": {
@@ -39,32 +39,32 @@
    ],
    "hero_view": null,
    "cards": 0,
-   "file": "grid3\\shot_02.png"
+   "file": "grid1\\shot_02.png"
   },
   "2": {
    "stats": {
-    "luma_p1": 46.88139343261719,
-    "luma_p50": 169.27294921875,
-    "luma_p99": 229.44981384277344,
-    "luma_std": 53.14295959472656,
-    "saturation": 0.43956377087872184,
+    "luma_p1": 46.87545394897461,
+    "luma_p50": 169.2904510498047,
+    "luma_p99": 229.24574279785156,
+    "luma_std": 52.91923904418945,
+    "saturation": 0.439562015855725,
     "burnt": 0.0,
     "glow_scale": 1.0,
     "haze": 0.062,
-    "sharp_cells": 0.7272727272727273
+    "sharp_cells": 0.7575757575757576
    },
    "problems": [],
    "hero_view": "3q",
    "cards": 0,
-   "file": "grid3\\shot_03.png"
+   "file": "grid1\\shot_03.png"
   },
   "3": {
    "stats": {
-    "luma_p1": 48.60880661010742,
-    "luma_p50": 169.58763122558594,
+    "luma_p1": 48.31129455566406,
+    "luma_p50": 169.72354125976562,
     "luma_p99": 231.37445068359375,
-    "luma_std": 52.92509078979492,
-    "saturation": 0.41025932734204795,
+    "luma_std": 53.159141540527344,
+    "saturation": 0.4095003479786976,
     "burnt": 0.0,
     "glow_scale": 1.0,
     "haze": 0.095,
@@ -73,32 +73,32 @@
    "problems": [],
    "hero_view": "side",
    "cards": 0,
-   "file": "grid3\\shot_04.png"
+   "file": "grid1\\shot_04.png"
   },
   "4": {
    "stats": {
-    "luma_p1": 49.24229049682617,
-    "luma_p50": 179.23428344726562,
-    "luma_p99": 231.39813232421875,
-    "luma_std": 53.16945266723633,
-    "saturation": 0.45652497125393365,
+    "luma_p1": 49.21959686279297,
+    "luma_p50": 179.2184600830078,
+    "luma_p99": 231.32540893554688,
+    "luma_std": 52.898475646972656,
+    "saturation": 0.4567402414669572,
     "burnt": 0.0,
     "glow_scale": 1.0,
     "haze": 0.084,
-    "sharp_cells": 0.6363636363636364
+    "sharp_cells": 0.6515151515151515
    },
    "problems": [],
    "hero_view": "front",
    "cards": 0,
-   "file": "grid3\\shot_05.png"
+   "file": "grid1\\shot_05.png"
   },
   "5": {
    "stats": {
-    "luma_p1": 42.58568572998047,
-    "luma_p50": 178.01336669921875,
-    "luma_p99": 227.79464721679688,
-    "luma_std": 50.34886169433594,
-    "saturation": 0.43347852366255146,
+    "luma_p1": 37.611263275146484,
+    "luma_p50": 177.80657958984375,
+    "luma_p99": 227.7994842529297,
+    "luma_std": 53.07565689086914,
+    "saturation": 0.43101633230452674,
     "burnt": 0.0,
     "glow_scale": 1.0,
     "haze": 0.133,
@@ -107,24 +107,24 @@
    "problems": [],
    "hero_view": "front",
    "cards": 0,
-   "file": "grid3\\shot_06.png"
+   "file": "grid1\\shot_06.png"
   },
   "6": {
    "stats": {
-    "luma_p1": 52.97024917602539,
-    "luma_p50": 182.53176879882812,
-    "luma_p99": 228.33395385742188,
-    "luma_std": 49.64913558959961,
-    "saturation": 0.4193616633381748,
+    "luma_p1": 53.09870910644531,
+    "luma_p50": 181.80345153808594,
+    "luma_p99": 224.2058563232422,
+    "luma_std": 48.43897247314453,
+    "saturation": 0.4211918270394578,
     "burnt": 0.0,
     "glow_scale": 1.0,
-    "haze": 0.148,
-    "sharp_cells": 0.48484848484848486
+    "haze": 0.123,
+    "sharp_cells": 0.5
    },
    "problems": [],
    "hero_view": "3q",
    "cards": 0,
-   "file": "grid3\\shot_07.png"
+   "file": "grid1\\shot_07.png"
   },
   "7": {
    "stats": {
@@ -141,7 +141,7 @@
    "problems": [],
    "hero_view": null,
    "cards": 0,
-   "file": "grid3\\shot_08.png"
+   "file": "grid1\\shot_08.png"
   },
   "8": {
    "stats": {
@@ -165,24 +165,24 @@
    ],
    "hero_view": null,
    "cards": 0,
-   "file": "grid3\\shot_09.png"
+   "file": "grid1\\shot_09.png"
   },
   "9": {
    "stats": {
-    "luma_p1": 28.779190063476562,
-    "luma_p50": 98.99797058105469,
-    "luma_p99": 184.0194854736328,
-    "luma_std": 36.18226623535156,
-    "saturation": 0.7129164019002663,
+    "luma_p1": 28.781190872192383,
+    "luma_p50": 98.98420715332031,
+    "luma_p99": 183.89642333984375,
+    "luma_std": 35.0355224609375,
+    "saturation": 0.710959573953038,
     "burnt": 0.0,
     "glow_scale": 1.0,
-    "haze": 0.254,
+    "haze": 0.229,
     "sharp_cells": 0.5606060606060606
    },
    "problems": [],
    "hero_view": "3q",
    "cards": 0,
-   "file": "grid3\\shot_10.png"
+   "file": "grid1\\shot_10.png"
   },
   "10": {
    "stats": {
@@ -199,15 +199,15 @@
    "problems": [],
    "hero_view": null,
    "cards": 0,
-   "file": "grid3\\shot_11.png"
+   "file": "grid1\\shot_11.png"
   },
   "11": {
    "stats": {
     "luma_p1": 45.06053161621094,
-    "luma_p50": 171.89532470703125,
+    "luma_p50": 171.97027587890625,
     "luma_p99": 232.86788940429688,
-    "luma_std": 53.86457443237305,
-    "saturation": 0.3866739893488259,
+    "luma_std": 53.86692810058594,
+    "saturation": 0.386566297506657,
     "burnt": 0.0,
     "glow_scale": 1.0,
     "haze": 0.099,
@@ -216,7 +216,7 @@
    "problems": [],
    "hero_view": "3q",
    "cards": 3,
-   "file": "grid3\\shot_12.png"
+   "file": "grid1\\shot_12.png"
   }
  },
  "board": []

@@ -31,8 +31,14 @@ class ScenePainter:
 
     def __init__(self, S):
         self.S = S
+        self.clip = None    # while set (the head), no part casts a shadow onto this area
+        self.shield = False  # while True (the head), every part is shielded from glow/bloom as one unit
 
     def part(self, m, c, h=3.0, **kw):
+        if self.clip is not None:
+            kw.setdefault('shadow_clip', self.clip)
+        if self.shield:     # the face alone was shielded before: glow washed the hair next to it and left a grey "shadow" patch
+            self.S.mark_readable(np.clip(m, 0, 1) * 0.9)
         self.S.paper(m, c, h=h, **kw)
 
     def ink(self, m, c, alpha=1.0):
@@ -350,6 +356,15 @@ def actor(S, ap, x, foot, s=1.0, view='front', facing=1, arms='down', expr='neut
             pt.part(M().rr(bx - 12 * s, top_y + 54 * s, bx + 12 * s, top_y + 84 * s, 4 * s).get(), '#d9a640', h=1.5)
 
     def draw_head():
+        pt.shield = not pt.mask_only
+        try:
+            _draw_head()
+        finally:
+            if not pt.mask_only:
+                pt.clip = None
+                pt.shield = False
+
+    def _draw_head():
         hcol = hair.get('color', '#2a1608')
         hs = hair.get('style', 'short')
         rx = r * {'front': 1.0, '3q': 0.96, 'side': 0.92, 'back': 1.0}[view]
@@ -379,6 +394,10 @@ def actor(S, ap, x, foot, s=1.0, view='front', facing=1, arms='down', expr='neut
             pt.part(M().oval(ex_ - 0.96 * rx, hc[1] + 0.15 * r, 0.16 * r, 0.2 * r).oval(ex_ + 0.96 * rx, hc[1] + 0.15 * r, 0.16 * r, 0.2 * r).get(), skin, h=2)
         head = M().oval(hc[0], hc[1], rx, r * 0.97).get()
         pt.part(head, skin, h=5, thick=3)
+        # a face is never shadowed by its own hair, fringe or hat (it reads as a dirty smudge on paper):
+        # from here on every head part keeps its shadow OFF the head and only casts it onto the background
+        if not pt.mask_only:
+            pt.clip = head
         if view == 'side':
             pt.part(M().oval(hc[0] + f * 0.97 * r, hc[1] + 0.24 * r, 0.13 * r, 0.12 * r).get(), skin, h=1.5)
         # hair cap with a curved hairline (never a flat cut)

@@ -44,6 +44,17 @@
       "gate": "previz-qa",
       "gate_change": "studio/lib/storyboard.mjs FPS + render.mjs verify",
       "status": "enforced"
+    },
+    {
+      "id": "L005",
+      "ts": "2026-12-05T12:53:41.380Z",
+      "by": "claude-sonnet-5-5",
+      "code": "FACE_SHADOW",
+      "what": "hair/fringe cast a shadow on faces and glow washed hair next to a shielded face, leaving a grey smudge on the forehead",
+      "fix": "head parts never shadow the head and are glow-shielded as one unit",
+      "gate": "previz-qa",
+      "gate_change": "previz/rig.py ScenePainter.clip/shield + paper.py shadow_clip",
+      "status": "enforced"
     }
   ]
 }

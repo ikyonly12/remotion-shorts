@@ -22,6 +22,8 @@ export function run() {
     if (!doc.includes(c)) r.fail("QA_CODE_UNDOCUMENTED", "studio/explain/previz.md", `${c} has no entry in "QA codes and what to change"`, "add one line saying what to change");
   }
   for (const c of FIXTURE_CODES) if (!fx.includes(`expect ${c}`) && !fx.includes(c)) r.fail("QA_FIXTURE_GAP", "previz/fixtures/bad_board.json", `no shot is meant to trigger ${c}`, `add a shot whose caption says "expect ${c}"`);
+  const rig = read("previz", "rig.py");   // a face is never shadowed by its own hair/hat, and head parts are shielded from glow as one unit
+  if (!/shadow_clip/.test(rig) || !/pt\.shield\s*=\s*not pt\.mask_only/.test(rig)) r.fail("FACE_SHADOW_GUARD", "previz/rig.py", "head parts no longer keep their shadow off the face / are no longer shielded together", "restore ScenePainter.clip (shadow_clip) and pt.shield in draw_head");
   if (FPS !== 24) r.fail("FPS_DRIFT", "studio/lib/storyboard.mjs", `FPS is ${FPS}, the studio frame rate is 24`, "set FPS = 24 (and unique_fps 12)");
   const rv = read("studio", "commands", "render.mjs");
   if (!/24\) > 0\.01/.test(rv)) r.fail("FPS_DRIFT", "studio/commands/render.mjs", "render verification does not check 24 fps", "verify() must compare the stream fps with 24");

@@ -267,7 +267,7 @@ class Scene:
             np.maximum(c, a, out=c)
 
     # ---- layers
-    def paper(self, mask, color, h=2.0, grain=0.035, thick=2.2, shadow=0.55, flat=False, alpha=1.0):
+    def paper(self, mask, color, h=2.0, grain=0.035, thick=2.2, shadow=0.55, flat=False, alpha=1.0, shadow_clip=None):
         color = hexc(color) if isinstance(color, str) else np.asarray(color, np.float32)
         self.seed += 1
         a_full = np.clip(mask, 0, 1) * alpha
@@ -289,6 +289,8 @@ class Scene:
 
         if hk > 0.05 and shadow > 0:
             sh = cv2.GaussianBlur(sh_(a, self.light[0] * hk * 2.4, self.light[1] * hk * 2.4), (0, 0), 1.0 + hk * 0.8)
+            if shadow_clip is not None:   # e.g. the face: hair and hats never cast a shadow onto it
+                sh = sh * (1 - np.clip(shadow_clip[y0:y1, x0:x1], 0, 1))
             k = (sh * shadow)[..., None]
             img = img * (1 - k) + img * SHADOW * 1.25 * k
         if tk > 0.05:

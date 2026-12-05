@@ -52,6 +52,11 @@
 
 ## Commit Communication Log (Newest First)
 
+### [2026-12-05] Claude (Sonnet 5.5) — studios/dunia-bungkus ONLY — face shading removed (git only; no render)
+- Fix: hair/fringe/hats no longer cast a shadow onto the face (`shadow_clip` in `previz/paper.py`, `ScenePainter.clip` in `previz/rig.py`), and the whole head is glow-shielded as one unit (before, only the face was shielded, so glow washed the hair next to it and left a grey smudge on the forehead). Guard: gate `previz-qa` (FACE_SHADOW_GUARD) + enforced studio lesson L005.
+- Files: `studios/dunia-bungkus/previz/{paper,rig}.py`, `studio/gates/previz-qa.mjs`, `experience/lessons.json`, `docs/style_lab/dunia_bungkus/grid1/`. Nothing outside the studio.
+- Verification: `node studio.mjs gates` ALL PASS, `selftest` 73/73, grid re-rendered, every shot QA PASS.
+
 ### [2026-12-05] Claude (Sonnet 5.5) — studios/dunia-bungkus ONLY — light/atmosphere retune after user feedback (git only; no render)
 - Why: the first glow cap + pull-back made the storyboard grid look unlit. Retuned in the painter grade: looser glow cap, warm/cool key light, sun shafts (`previz.rays` in `library/looks/*.json`), warm rim light, stronger ground shadows; faces/letters/calendars still protected; exposure and focus gates unchanged.
 - Files: `studios/dunia-bungkus/previz/{paper,props,rig}.py`, `library/looks/*.json`, `studio/explain/previz.md` (+ regenerated agent files), `docs/style_lab/dunia_bungkus/grid1/`. Nothing outside the studio.
