@@ -1,0 +1,61 @@
+{
+ "_doc": "T008 confirm combined look after T004-T007 (base) + material (fibre, edge) + dof, one group per variant.",
+ "variants": [
+  {
+   "id": "base",
+   "props": {}
+  },
+  {
+   "id": "fibre16",
+   "props": {
+    "look": {
+     "fibre": {
+      "strength": 0.16,
+      "bump": 0.016
+     }
+    }
+   }
+  },
+  {
+   "id": "fibre06",
+   "props": {
+    "look": {
+     "fibre": {
+      "strength": 0.06,
+      "bump": 0.006
+     }
+    }
+   }
+  },
+  {
+   "id": "edge16",
+   "props": {
+    "look": {
+     "edge": {
+      "depth_scale": 1.6
+     }
+    }
+   }
+  },
+  {
+   "id": "dof14",
+   "props": {
+    "look": {
+     "dof": {
+      "c_inf": 14
+     }
+    }
+   }
+  },
+  {
+   "id": "dof05",
+   "props": {
+    "look": {
+     "dof": {
+      "c_inf": 5
+     }
+    }
+   }
+  }
+ ]
+}
