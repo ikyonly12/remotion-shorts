@@ -480,4 +480,14 @@ for (const [script, args] of [["scripts/qa_far_field.mjs", ["--self-test"]], ["s
 ${r.stdout}
 ${r.stderr}`);
 }
-console.log("[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics, clean commercial release gates, §8 real-episode world audit, §8B bespoke setting / anti-collapse & §9 real-episode set-logic audit §10 channel styles / look bible / story variety & §11 Voice Direction v2 (validator, compiler, directed synthesis, pronunciation layer, audio acting gate, shot-contrast gate) & §12 far-field silhouettes + cast-gender coherence & §13 site-plan typologies / house grammar / edges verified.");
+// §14 (P8) Floor-plan fingerprint gate: the denah itself must vary — hero lot z, vista, staging zone,
+// bend/plaza feature and camera axis vs the last site-planned episodes; the bend must be filmed;
+// shot 1 must not be copy-pasted. (qa_site_plan --self-test re-runs here so §14 alone proves both
+// halves of the floor-plan system: the v2 plan rolls and the gate that audits it.)
+for (const [script, args] of [["scripts/qa_floor_plan.mjs", ["--self-test"]], ["scripts/qa_site_plan.mjs", ["--self-test"]]]) {
+  const r = childProc.spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+  assert.equal(r.status, 0, `${script} ${args.join(" ")} failed:
+${r.stdout}
+${r.stderr}`);
+}
+console.log("[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics, clean commercial release gates, §8 real-episode world audit, §8B bespoke setting / anti-collapse & §9 real-episode set-logic audit §10 channel styles / look bible / story variety & §11 Voice Direction v2 (validator, compiler, directed synthesis, pronunciation layer, audio acting gate, shot-contrast gate) & §12 far-field silhouettes + cast-gender coherence & §13 site-plan typologies / house grammar / edges & §14 floor-plan fingerprint gate (denah similarity, bend filmed, cross-axis, S1 copy-paste) verified.");

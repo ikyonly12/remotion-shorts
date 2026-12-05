@@ -61,7 +61,7 @@ const street = createVillageStreet({
   lengthM: 52,
   alleyWidthM: 5.2,                      // wide: market stalls + becak pass each other
   layout: "straight",
-  reserveHeroLot: { side: "right", z: -4.0, width: 6.0 },
+  reserveHeroLot: { side: "right", z: -9.5, width: 6.0 }, // z comes VERBATIM from SITE_PLAN.street.heroLotZ (rolled bucket, never hand-picked, never -4 — see L1 §2 item 12)
   sideDetail: "both",
 });
 ```
@@ -76,7 +76,7 @@ const street = createVillageStreet({
   lengthM: 44,
   layout: "bend",                        // road turns at a seed-derived z, side leg along X
   bendDir: "left",                       // or omit: derived from the seed
-  reserveHeroLot: { side: "left", z: -6.0, width: 6.4 },
+  reserveHeroLot: { side: "left", z: -8.8, width: 6.4 }, // z from SITE_PLAN.street.heroLotZ (rolled bucket, never -4)
 });
 // A second street further down the road gives the plaza:
 // createVillageStreet({ ..., layout: "plaza", plazaLenM: 12, plazaExtraM: 1.4, ... })
@@ -94,7 +94,7 @@ const street = createVillageStreet({
   alleyWidthM: 3.2,                      // narrow: intimate 3.2 m alley, not a highway
   layout: "dead_end",                    // turnaround square + end-cap building facing down the street
   withDrainGutter: false,                // no gutter on a patrol alley (ditch opt-in, L061)
-  reserveHeroLot: { side: "right", z: -2.0, width: 5.2 },
+  reserveHeroLot: { side: "right", z: -7.2, width: 5.2 }, // z from SITE_PLAN.street.heroLotZ (rolled bucket, never -4)
 });
 ```
 ```ts
@@ -183,6 +183,9 @@ const crowd = createVillageCrowd([
 actors.push(...crowd);
 ```
 
+> **Larangan kloning mentah (P6, L148):** Objek sejenis TIDAK BOLEH diulang mentah — dua warga, dua rumah, dua warung, dua motor, dua gerobak yang posisinya, rotasinya, warnanya, DAN skalanya sama persis adalah klon; penonton mengenalinya sebelum ceritanya mulai. Aturan praktis: untuk tiap kelompok objek sejenis, variasikan MINIMAL 2 dari 4 ini antar objek: **posisi** (jangan di grid rapi), **rotasi** (yaw berbeda, jangan semua menghadap kamera), **warna** (palet berbeda, bukan sekadar terang-gelap), **skala** (0.9–1.1, anak 0.78). Crowd (`createVillageCrowd`): variasikan `facing` / `mode` / `expr` / `armPose` / `prop` antar figuran — kombinasi (outfit+rambut+pose) harus ≥90% unik dalam 20 figuran. Perhatian: bank outfit hanya berisi 18 entri, jadi di atas 18 figuran keunikan HANYA bisa datang dari variasi pose/prop yang ditulis author — bank saja tidak cukup. Rumah (`houseGrammar`): uji `[SAMEY]` yang sudah ada tetap berlaku (kombinasi atap/dinding/fasad/lantai harus bervariasi per jalan). Penegakan: self-test `node scripts/qa_site_plan.mjs --self-test` (§7 P6: varied-18 18/18, varied-20 ≥18/20, kontrol sensitivitas cloned-24 ≤19/24). TIDAK ADA gate per-episode untuk kloning — terlalu rapuh untuk teks statis; yang menegakkan di episode adalah aturan ini + checklist stills (`no_visible_twins`).
+```
+
 ### E. Camera Grammar v3.3 & Immersive Micro-World Cutaways (`camera.ts`)
 ```ts
 // Combine kinetic v3.3 moves with classic establishing/MCU framing + >= 1 immersive animated micro-world cutaway!
@@ -205,6 +208,32 @@ back.rotation.y = front.rotation.y + Math.PI;
 back.position.copy(front.position).add(new THREE.Vector3(0, 0, -0.012));
 signGroup.add(back);
 ```
+
+### Camera plan per layout (P9 — film the denah, don't just label it; L142–L146, L150)
+
+A layout the cameras never visit is an unbuilt feature — `scripts/qa_floor_plan.mjs` fails it `[BEND_UNFILMED]` / `[LAYOUT_FEATURE_UNFILMED]`. Plan at least one shot per row before writing `story.ts`:
+
+| Layout | Minimum camera plan (≥1 shot) | Gate |
+|---|---|---|
+| `bend` | ≥1 shot standing in the side leg, or looking into the side leg from the main leg | `[BEND_UNFILMED]` |
+| `plaza` | Staging 360° — ≥1 shot from inside the plaza looking out + ≥1 looking in | `[LAYOUT_FEATURE_UNFILMED]` |
+| `dead_end` | ≥1 shot from the closed end (turnaround) looking back out down the street | `[LAYOUT_FEATURE_UNFILMED]` |
+| `t_junction` | ≥1 shot travelling along the cross-street (camera on the cross arm) | `[LAYOUT_FEATURE_UNFILMED]` |
+| `variable_width` | ≥1 shot in the narrow segment + ≥1 in the wide segment | — (no feature check; cross-axis still required) |
+| `straight` | At least 1 cross-axis shot (below) | `[NO_CROSS_AXIS]` |
+
+Every layout also needs ≥1 cross-axis shot and a shot 1 that is not a copy of a previous episode's shot 1 (`[NO_CROSS_AXIS]`, `[S1_COPY_PASTE]`).
+
+> **Pola `crossAxisEstablishing` — kamera dari ujung utara memandang selatan / dari timur memandang barat.** There is NO dedicated `crossAxisShot` helper yet — do NOT invent one inline and do NOT create a new camera file for it. Use the existing `parallaxRevealShot` with the axis flipped: camera at the north end, subject to the south, lateral drift across the street:
+```ts
+// Cross-axis establishing: camera at the NORTH end looking SOUTH down the street
+// (the reverse of the usual south-camera-looking-north opening — this is what
+// [NO_CROSS_AXIS] requires at least once per episode).
+parallaxRevealShot({ subject: [0, 1.3, -6], startPos: [1.8, 1.6, -20], endPos: [-1.8, 1.6, -20], progress: u, t });
+// Across the street (east camera looking west at the opposite row):
+parallaxRevealShot({ subject: [-4.5, 1.3, -8], startPos: [4.5, 1.7, -6.5], endPos: [4.5, 1.7, -9.5], progress: u, t });
+```
+> **TODO (Tahap 4 — dicatat, BUKAN diimplementasikan):** bila pola di atas terbukti kikuk di episode nyata, a future stage may add ONE helper `crossAxisShot` in `src/core/camera.ts` next to `parallaxRevealShot` (same file — never a new file without reason), and this section must then be rewritten to use it. Until then the `parallaxRevealShot` pattern above is the rule.
 
 ### F. Interior Rooms Without Double-Furniture (`createPBRRoomShell`)
 ```ts
@@ -287,6 +316,7 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 | 42 | Off-screen narrator or dialogue from actor A causing actor B's mouth to flap | `[LIPSYNC_SPEAKER_STRIPPED]` / `[LIPSYNC_CROSS_TALK]` (`scripts/qa_lipsync.mjs`, L119) → preserve `speaker` in `WordTiming`/`WORDS`; untagged or foreign lines stay strictly silent (`mouth: "dash"`). |
 | 43 | Teleporting rider from `ride_moto` to distant `stand`, or riding with eyes squeezed shut | `[ACTOR_DISMOUNT_TELEPORT]` (`sceneBlueprint.ts`, L120) → use `legKickLeft`, `lookDown`, `wave`, `hands_up_shock` seated on scooter, keep eye-open `expr` while driving, and dismount `<= 0.90m` from stopped bike. |
 | 44 | Scene cut (`street` ↔ `cutaway`) stays blurred for 2–3 s waiting for next `DofStop` | `[DOF_SCENE_CUT_BLUR]` (`scripts/qa_camera.mjs:G10`, L121) → add a `DofStop` within `[shot.a - 5 .. shot.a + 18]` aiming at the new scene's hero target! |
+| 45 | Same-kind objects / crowd members cloned raw (same position + rotation + colour + scale; two villagers with the same outfit+hair+pose side by side) | `[CLONE]` self-test (`scripts/qa_site_plan.mjs --self-test` §7, L148) + stills checklist `no_visible_twins` → vary ≥2 of position / rotation / colour / scale per group; crowd (outfit+hair+pose) ≥90% unique in 20 figurants (vary `facing` / `mode` / `expr` / `armPose` / `prop` — the 18-entry outfit bank alone cannot do it above 18 figurants)! |
 
 ---
 
@@ -314,7 +344,7 @@ python -u scripts/check_and_render.py --slug <slug> --comp <CompId> --stage pref
 12. `qa_scale.mjs` (**scale gate HARD-FAILS preflight**, L101–L102 — a macro model freestanding in the carriageway, an undeclared macro rig, or two conflicting `defineHeroProp` definitions for one id fails)
 13. `qa_transitions.mjs` (**transitions + time-lock gate HARD-FAILS preflight for Rule-B episodes**, L040, L103–L105 — a declared dissolve `> 15f` (0.5 s) or a legacy `xfade > 15f` fails `[TRANSITION_GHOSTING]`; a backward light step without `timeJump: true` fails `[TIME_JUMP_UNMARKED]`; same-location dissolve `> 8f` warns `[TRANSITION_SAME_SCENE_GHOST]`; legacy episodes warn only)
 13b. `qa_far_field.mjs` + `qa_cast_gender.mjs` (**L122/L123 HARD-FAIL preflight for new episodes**): every `createHorizonEnvironment` call carries `setting:`/`farField:{theme,landmarks}` (the far background must show story-fitting silhouettes, never bare fog; `farField:false` forbidden) and every speaking hero `Outfit` declares `gender` matching the voice model (+ speaker-id prefix). Self-tests: `node scripts/qa_far_field.mjs --self-test`, `node scripts/qa_cast_gender.mjs --self-test`.
-13c. `plan_site.mjs` → `qa_site_plan.mjs` (**L124 HARD-FAIL preflight for new episodes**): run `node scripts/plan_site.mjs --slug <slug> --brief "..."` BEFORE `world.ts`, paste the `SITE_PLAN.md` literals into `createVillageStreet({ ..., site: SITE_PLAN })`, build the 3 `sig_<id>` signatures and show them in shots. Drift/tampering/missing signatures fail; `qa_set_novelty` fails `[TYPOLOGY_REPEAT]` and `[WORLD_TOO_SIMILAR]` (>= 0.55). A different place = a different typology, edges and house DNA, never a recoloured copy of the previous street.
+13c. `plan_site.mjs` → `qa_site_plan.mjs` (**L124 HARD-FAIL preflight for new episodes**): run `node scripts/plan_site.mjs --slug <slug> --brief "..."` BEFORE `world.ts`, paste the `SITE_PLAN.md` literals into `createVillageStreet({ ..., site: SITE_PLAN })`, build the 3 `sig_<id>` signatures and show them in shots. Drift/tampering/missing signatures fail; `qa_set_novelty` fails `[TYPOLOGY_REPEAT]` and `[WORLD_TOO_SIMILAR]` (>= 0.55). A different place = a different typology, edges and house DNA, never a recoloured copy of the previous street. Plus `node scripts/qa_floor_plan.mjs <slug>` (**L142–L146, L150 HARD-FAIL preflight for new episodes**, runs right after `qa_site_plan`): the denah itself must vary — `[FLOOR_PLAN_TOO_SIMILAR]` (≥ 0.60 vs the last 6 site-planned episodes), `[BEND_UNFILMED]` / `[LAYOUT_FEATURE_UNFILMED]` (film the bend / plaza / dead end / cross-street — see the per-layout camera table in §1E), `[NO_CROSS_AXIS]` (≥1 shot looking south or east-west), `[S1_COPY_PASTE]` (shot 1 must not copy a previous episode's shot 1). Legacy slugs in `config/gate_baselines.json` → `floor_plan` are report-only.
 14. `qa_blueprint.mjs` (**L118 pre-production blueprint gate HARD-FAILS preflight** when `BLUEPRINT.md` is missing or omits shot frame ranges / active speakers / non-speaker closed-mouth rules / Camera+DoF targets)
 15. `qa_lipsync.mjs` (**L036 + L119 HARD-FAILS preflight** on `words.json` audio drift, stripped `WORDS` `speaker` tags `[LIPSYNC_SPEAKER_STRIPPED]`, or cross-talk `[LIPSYNC_CROSS_TALK]`)
 16. All v3.1 + v3.2 Anti-Laziness Hard Blockers (`check_v3_anti_laziness_gates`)

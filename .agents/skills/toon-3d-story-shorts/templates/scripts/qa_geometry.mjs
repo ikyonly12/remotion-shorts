@@ -616,3 +616,121 @@ export function buildModel(worldPath) {
   rootGroup.updateMatrixWorld(true);
   return result;
 }
+
+// ---- P4 (Tahap 3 spike) — depth buckets from the replayed geometry ----
+// A cheap ray-vs-AABB depth probe: for each camera sample, cast a small
+// grid of rays through the frame (same fov/aspect as the vertical video)
+// and bucket the NEAREST box hit per ray into near (<2.5 m) / mid
+// (2.5–8 m) / far (>8 m) / miss (no box hit — sky, fog, or unmodelled
+// space). Aggregated per shot.
+//
+// WHY AABBs, not real-mesh raycasts: `model.boxes` is the per-mesh
+// replay from `buildModel` (one box per structural mesh, not one merged
+// AABB per house), so the nearest-box distance is a good proxy for the
+// first surface — and it is ~1000x cheaper than a THREE.Raycaster sweep
+// over every triangle, which matters for a preflight gate over ~100
+// samples. The trade-off is honest and bounded: an AABB face sits at or
+// in front of its true surface, so a bucket can only err toward NEARER,
+// never toward inventing a far layer that is not there; a ray that
+// passes a hollow shell's box but misses its triangles counts a hit
+// the render would not show. The spike verdict (see the Tahap 3 report)
+// decides whether this probe is reliable enough to become a gate.
+// `model.boxes` empty (no street replayed) yields all-miss — callers
+// MUST fail closed on an empty model themselves, never read "flat"
+// as "clear".
+
+function rayBoxDistance(origin, dir, box) {
+  let tmin = 0;
+  let tmax = Infinity;
+  for (let i = 0; i < 3; i++) {
+    const o = origin[i];
+    const d = dir[i];
+    const mn = box.min[i];
+    const mx = box.max[i];
+    if (Math.abs(d) < 1e-9) {
+      if (o < mn || o > mx) return Infinity;
+    } else {
+      let t1 = (mn - o) / d;
+      let t2 = (mx - o) / d;
+      if (t1 > t2) { const t = t1; t1 = t2; t2 = t; }
+      if (t1 > tmin) tmin = t1;
+      if (t2 < tmax) tmax = t2;
+      if (tmin > tmax) return Infinity;
+    }
+  }
+  return tmin;
+}
+
+const DEPTH_GRID = [-0.8, -0.4, 0, 0.4, 0.8];
+
+/**
+ * @param model `{ boxes }` from `buildModel()` (or any `{ boxes: [...] }` with `{min:[3],max:[3]}`).
+ * @param samples `[{ shot, frame?, pos:[x,y,z], look:[x,y,z], fov? }]` — the same sampler
+ *   `qa_sightline.mjs` uses (execute the story's own `cameraFor` evaluator).
+ * @param opts `{ nearM=2.5, midM=8, aspect=9/16, grid=DEPTH_GRID }`.
+ * @returns `{ shots: [{ shot, nSamples, near, mid, far, miss, filled, hasNear, flat }], totals }`
+ *   where `filled` counts the near/mid/far buckets with ≥1 hit and `flat`
+ *   is the CANDIDATE rule `filled < 3 || !hasNear` — a candidate only,
+ *   not a gate verdict (see the Tahap 3 spike report for whether it holds).
+ */
+export function depthBuckets(model, samples, opts = {}) {
+  const nearM = opts.nearM ?? 2.5;
+  const midM = opts.midM ?? 8;
+  const aspect = opts.aspect ?? (9 / 16);
+  const grid = opts.grid ?? DEPTH_GRID;
+  const boxes = model?.boxes ?? [];
+  const byShot = new Map();
+  for (const s of samples ?? []) {
+    if (!byShot.has(s.shot)) byShot.set(s.shot, []);
+    byShot.get(s.shot).push(s);
+  }
+  const shots = [];
+  const totals = { near: 0, mid: 0, far: 0, miss: 0, flatShots: 0 };
+  for (const [shot, list] of byShot) {
+    const agg = { shot, nSamples: list.length, near: 0, mid: 0, far: 0, miss: 0 };
+    for (const s of list) {
+      const pos = s.pos;
+      const fwd = [s.look[0] - pos[0], s.look[1] - pos[1], s.look[2] - pos[2]];
+      const fl = Math.hypot(fwd[0], fwd[1], fwd[2]) || 1;
+      fwd[0] /= fl; fwd[1] /= fl; fwd[2] /= fl;
+      // right = normalize(cross(fwd, up0=[0,1,0])), up = cross(right, fwd)
+      let right = [-fwd[2], 0, fwd[0]];
+      const rl = Math.hypot(right[0], right[1], right[2]);
+      right = rl < 0.5 ? [1, 0, 0] : [right[0] / rl, right[1] / rl, right[2] / rl];
+      const up = [
+        right[1] * fwd[2] - right[2] * fwd[1],
+        right[2] * fwd[0] - right[0] * fwd[2],
+        right[0] * fwd[1] - right[1] * fwd[0],
+      ];
+      const tanV = Math.tan(((s.fov ?? 46) * Math.PI / 180) / 2);
+      const tanH = tanV * aspect;
+      for (const u of grid) {
+        for (const v of grid) {
+          const dir = [
+            fwd[0] + right[0] * u * tanH + up[0] * v * tanV,
+            fwd[1] + right[1] * u * tanH + up[1] * v * tanV,
+            fwd[2] + right[2] * u * tanH + up[2] * v * tanV,
+          ];
+          const dl = Math.hypot(dir[0], dir[1], dir[2]) || 1;
+          dir[0] /= dl; dir[1] /= dl; dir[2] /= dl;
+          let best = Infinity;
+          for (const b of boxes) {
+            const t = rayBoxDistance(pos, dir, b);
+            if (t < best) best = t;
+          }
+          if (best === Infinity) agg.miss++;
+          else if (best < nearM) agg.near++;
+          else if (best < midM) agg.mid++;
+          else agg.far++;
+        }
+      }
+    }
+    const filled = (agg.near > 0 ? 1 : 0) + (agg.mid > 0 ? 1 : 0) + (agg.far > 0 ? 1 : 0);
+    const hasNear = agg.near > 0;
+    const flat = filled < 3 || !hasNear;
+    totals.near += agg.near; totals.mid += agg.mid; totals.far += agg.far; totals.miss += agg.miss;
+    if (flat) totals.flatShots++;
+    shots.push({ ...agg, filled, hasNear, flat });
+  }
+  return { shots, totals };
+}

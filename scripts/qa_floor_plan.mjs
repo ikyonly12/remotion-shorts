@@ -628,6 +628,20 @@ if (isCliMain) {
   const args = process.argv.slice(2);
   if (args.includes("--self-test")) {
     selfTest();
+  } else if (args.includes("--fingerprint")) {
+    // Machine-readable floor-plan fingerprint for learn_from_episode.py
+    // (--mode learn records it in the anti-repetition ledger under
+    // `floor_plan`, so the next roll can avoid the last denah even when
+    // the episode folder lives on another machine). Prints ONLY JSON on
+    // stdout so the caller can json.loads it; warnings go to stderr.
+    // Exit 0 even when the fingerprint is null (no parseable street) —
+    // a missing fingerprint must never break the episode close.
+    const slug = args.find((a) => !a.startsWith("--"));
+    if (!slug) {
+      console.error("Usage: node scripts/qa_floor_plan.mjs --fingerprint <slug>");
+      process.exit(2);
+    }
+    console.log(JSON.stringify(floorPlanFingerprint(slug)));
   } else {
     const slug = args.find((a) => !a.startsWith("--"));
     if (!slug) {

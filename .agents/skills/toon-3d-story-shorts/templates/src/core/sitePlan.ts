@@ -13,6 +13,11 @@
 // `src/series/<slug>/site.ts` and `scripts/qa_site_plan.mjs` re-rolls it to detect hand edits. Geometry that the
 // surface/keep-out gates replay from `world.ts` text (archetype, seed, lengthM, alleyWidthM, layout, edges, hero side)
 // is emitted as plain literals in `plan.street` and MUST be pasted verbatim into `createVillageStreet({...})`.
+//
+// v2 (floor plan as a parameter): `plan.street` also carries `heroLotZ` (rolled z bucket, never -4), `vista`
+// (off-centre north-end house, or open far-field), `staging` (the zone the main action is staged in) and
+// `lightPair` (warm vs cool motivated light). All four roll from SEPARATE RNG streams, so every v1 field is
+// byte-identical for the same input — `downgradeToV1` strips the v2 fields and recomputes the v1 fingerprint.
 import type { StreetLayout, StreetPaletteSpec } from "./architecture";
 import {
   EDGE_KINDS,
@@ -41,6 +46,10 @@ export interface SitePlanInput {
   avoidTypologies?: string[];
   /** Layouts used by the most recent episodes — avoided when the typology offers an alternative. */
   avoidLayouts?: string[];
+  /** Hero-lot z values used by recent episodes — the rolled hero z bucket must differ from every one of these. */
+  avoidHeroZ?: number[];
+  /** Staging zones used by recent episodes — the rolled staging zone must differ from every one of these. */
+  avoidStaging?: string[];
   /** Which side the hero lot (warung / key house) sits on; `auto` = seed-derived. Always a `houses` side. */
   heroSide?: "left" | "right" | "auto";
 }
@@ -57,10 +66,19 @@ export interface SitePlanStreet {
   heroLotSide: "left" | "right";
   /** Only for `layout: "bend"`: the turn direction (always away from an open edge). Paste it as `bendDir: "<left|right>"`. */
   bendDir?: "left" | "right";
+  // --- v2 fields (absent on v1 plans; always present on v2 plans) ---
+  /** z of the hero lot (metres, relative to street centre) — rolled from a bucket, never the old -4 hardcode. */
+  heroLotZ?: number;
+  /** What closes the north end of the street: a house off-centre, or open far-field (no house at all). */
+  vista?: { x: number; z: number; mode: "house" | "open" };
+  /** The patch where the episode's main action is staged. */
+  staging?: { zone: "north" | "mid" | "south" | "plaza" | "bend" };
+  /** The motivated light pair the episode must build as visible `light_warm_*` / `light_cool_*` objects. */
+  lightPair?: { warm: string; cool: string };
 }
 
 export interface SitePlan {
-  version: 1;
+  version: 1 | 2;
   /** FNV hash of config/kampung_typologies.json at roll time. */
   library: string;
   input: SitePlanInput;
@@ -190,6 +208,148 @@ function topKey(w: Weighted): string {
   return Object.entries(w).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "none";
 }
 
+// --- SitePlan v2: floor plan as a parameter -----------------------------------------------------------
+// Every new roll below uses its OWN mulberry32 stream, seeded from the story tag XOR a per-field salt.
+// The main RNG stream (and its roll order) is NEVER touched, so every v1 field stays byte-identical for
+// the same input — `downgradeToV1` below can prove it.
+const saltInt = (salt: string): number => parseInt(fnv(salt), 16);
+const v2rng = (seed: number, salt: string): (() => number) => mulberry32((seed ^ saltInt(salt)) >>> 0);
+const slugify = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** Hero-lot z buckets, as fractions of half the street length (rounded to 0.5 m). -4 is deliberately absent. */
+const HERO_Z_FRACTIONS = [-0.65, -0.4, -0.15, 0.08];
+function rollHeroLotZ(lengthM: number, rng: () => number, avoid: number[] = []): number {
+  const half = lengthM / 2;
+  const buckets = HERO_Z_FRACTIONS.map((f) => {
+    let z = round(f * half, 0.5);
+    if (Math.abs(z + 4) < 0.01) z = -3.5; // a long street could round a bucket onto the legacy -4 hardcode; never re-emit it
+    return fix(z, 1);
+  });
+  const free = buckets.filter((z) => !avoid.some((a) => Math.abs(a - z) < 0.01));
+  if (free.length) return free[Math.floor(rng() * free.length)];
+  // Every bucket avoided (cannot happen with one previous episode): take the bucket farthest from the avoided set.
+  return buckets.reduce((best, z) => {
+    const d = Math.min(...avoid.map((a) => Math.abs(a - z)));
+    const bd = Math.min(...avoid.map((a) => Math.abs(a - best)));
+    return d > bd ? z : best;
+  });
+}
+
+/** Vista x buckets — NEVER 0 (the old centred vista house). */
+const VISTA_XS = [-8, -6, 6, 8];
+/** Far-field themes whose north end may stay open (sawah / kali); every other theme gets a vista house. */
+const OPEN_VISTA_THEMES = ["sawah", "sungai"];
+function rollVista(lengthM: number, rng: () => number, farFieldTheme: string): { x: number; z: number; mode: "house" | "open" } {
+  const x = VISTA_XS[Math.floor(rng() * VISTA_XS.length)];
+  const mode: "house" | "open" = OPEN_VISTA_THEMES.includes(farFieldTheme) && rng() < 0.25 ? "open" : "house";
+  return { x, z: fix(-(lengthM / 2 + 5), 1), mode };
+}
+
+/** Staging-zone options per layout — the main action patch moves with the floor plan. */
+const STAGING_BY_LAYOUT: Record<StreetLayout, Array<"north" | "mid" | "south" | "plaza" | "bend">> = {
+  bend: ["bend", "north", "mid"],
+  plaza: ["plaza", "mid", "north"],
+  dead_end: ["north", "mid"],
+  t_junction: ["mid", "south"],
+  straight: ["north", "mid", "south"],
+  variable_width: ["north", "mid", "south"],
+};
+function rollStagingZone(layout: StreetLayout, rng: () => number, avoid: string[] = []): "north" | "mid" | "south" | "plaza" | "bend" {
+  const options = STAGING_BY_LAYOUT[layout];
+  const free = options.filter((z) => !avoid.includes(z));
+  const pool = free.length ? free : options;
+  return pool[Math.floor(rng() * pool.length)];
+}
+
+/**
+ * Motivated light pairs (warm vs cool) per typology — kampung sources only, never casino.
+ * `world.ts` must build both as visible objects named `light_warm_*` / `light_cool_*`.
+ */
+export const LIGHT_PAIRS: Record<string, Array<{ warm: string; cool: string }>> = {
+  kampung_tepi_kali: [
+    { warm: "lampu minyak di saung", cool: "kabut pagi di atas kali" },
+    { warm: "obor bambu di tepi kali", cool: "cahaya bulan di air kali" },
+  ],
+  kampung_sawah_pematang: [
+    { warm: "lampu minyak di saung", cool: "kabut pagi biru" },
+    { warm: "lampu petromak di gubuk", cool: "langit senja ungu" },
+  ],
+  kampung_pesisir_nelayan: [
+    { warm: "lampu perahu", cool: "cahaya bulan di air" },
+    { warm: "lampu minyak di dermaga", cool: "kabut laut pagi" },
+  ],
+  gang_padat_kota: [
+    { warm: "lampu warung kuning", cool: "langit senja ungu" },
+    { warm: "lampu neon warung", cool: "cahaya bulan di sela atap" },
+  ],
+  kampung_jawa_pekarangan: [
+    { warm: "lampu minyak di pendapa", cool: "kabut pagi biru" },
+    { warm: "obor di gapura", cool: "cahaya bulan di halaman" },
+  ],
+  perumahan_klaster_tua: [
+    { warm: "lampu teras kuning", cool: "langit senja ungu" },
+    { warm: "lampu jalan oranye", cool: "cahaya bulan di aspal" },
+  ],
+  desa_lereng_terasering: [
+    { warm: "lampu minyak di gubuk lereng", cool: "kabut pagi di lembah" },
+    { warm: "obor bambu di pematang", cool: "cahaya bulan di terasering" },
+  ],
+  kampung_pinggir_rel: [
+    { warm: "lampu warung kuning", cool: "langit senja ungu" },
+    { warm: "lampu pos ronda", cool: "cahaya bulan di rel" },
+  ],
+  kampung_sentra_usaha: [
+    { warm: "lampu warung kuning", cool: "langit senja ungu" },
+    { warm: "lampu bengkel pijar", cool: "kabut pagi biru" },
+  ],
+  kampung_pesantren_masjid: [
+    { warm: "lampu minyak di serambi masjid", cool: "cahaya bulan di kubah" },
+    { warm: "lampu gantung mushola", cool: "kabut pagi biru" },
+  ],
+  kampung_lapangan_voli: [
+    { warm: "lampu sorot lapangan", cool: "cahaya bulan di lapangan" },
+    { warm: "lampu warung kuning", cool: "langit senja ungu" },
+  ],
+  kampung_pinggir_hutan_kebun: [
+    { warm: "obor bambu di kebun", cool: "kabut pagi di pepohonan" },
+    { warm: "lampu minyak di saung", cool: "cahaya bulan di antara pohon" },
+  ],
+  kampung_pasar_tradisional: [
+    { warm: "lampu warung kuning", cool: "kabut pagi biru" },
+    { warm: "lampu petromak los pasar", cool: "langit senja ungu" },
+  ],
+  kampung_betawi_pinggir_kota: [
+    { warm: "lampu warung kuning", cool: "langit senja ungu" },
+    { warm: "lampu minyak di teras", cool: "cahaya bulan di kali kecil" },
+  ],
+};
+const FALLBACK_LIGHT_PAIR = { warm: "lampu warung kuning", cool: "kabut pagi biru" };
+function rollLightPair(typologyId: string, rng: () => number): { warm: string; cool: string } {
+  const pairs = LIGHT_PAIRS[typologyId] ?? [FALLBACK_LIGHT_PAIR];
+  return pairs[Math.floor(rng() * pairs.length)];
+}
+
+/**
+ * Strip every v2 field (and v2-only input) from a plan and recompute the v1 fingerprint with the same
+ * fingerprint function. A v2 re-roll of a v1 input downgrades to EXACTLY the stored v1 plan — so the
+ * audit can never fail `[SITE_PLAN_TAMPERED]` on a legacy episode because of this change.
+ */
+export function downgradeToV1(plan: SitePlan): SitePlan {
+  const streetV1 = { ...plan.street };
+  delete streetV1.heroLotZ;
+  delete streetV1.vista;
+  delete streetV1.staging;
+  delete streetV1.lightPair;
+  const inputV1 = { ...plan.input };
+  delete inputV1.avoidHeroZ;
+  delete inputV1.avoidStaging;
+  const morphologyV1 = plan.morphology.filter((t) => !/^(hero|vista|staging|light):/.test(t));
+  const out: SitePlan = { ...plan, version: 1, input: inputV1, street: streetV1, morphology: morphologyV1, fingerprint: "" };
+  out.fingerprint = fnv(JSON.stringify({ ...out, fingerprint: "" }));
+  return out;
+}
+
+
 /** Rolls a unique, deterministic SitePlan. Throws `[SITE_PLAN]` for an unknown typology / impossible request. */
 export function planSite(input: SitePlanInput): SitePlan {
   const tag = input.tag?.trim();
@@ -314,6 +474,11 @@ export function planSite(input: SitePlanInput): SitePlan {
   const signatures = [...sigPool.slice(0, secondary ? 2 : 3), ...(secondary ? shuffle(secondary.signatures, rng).slice(0, 1) : [])];
 
   const archetype = primary.structure ?? `ks_${primaryId}_${seed % 100000}`;
+  // v2 floor plan — separate RNG streams per field (the main `rng` above is untouched, so v1 output is identical).
+  const heroLotZ = rollHeroLotZ(lengthM, v2rng(seed, "hero-z"), input.avoidHeroZ ?? []);
+  const vista = rollVista(lengthM, v2rng(seed, "vista"), primary.farField);
+  const staging = { zone: rollStagingZone(layout, v2rng(seed, "staging"), input.avoidStaging ?? []) };
+  const lightPair = rollLightPair(primaryId, v2rng(seed, "light"));
   const street: SitePlanStreet = {
     archetype,
     seed,
@@ -324,6 +489,10 @@ export function planSite(input: SitePlanInput): SitePlan {
     edgeRight: edge.right,
     heroLotSide,
     ...(bendDir ? { bendDir } : {}),
+    heroLotZ,
+    vista,
+    staging,
+    lightPair,
   };
   const morphology = [
     `typology:${primaryId}`,
@@ -334,10 +503,14 @@ export function planSite(input: SitePlanInput): SitePlan {
     `wall:${topKey(grammar.wall)}`,
     `facade:${topKey(grammar.facade)}`,
     `floors:${topKey(grammar.floors)}`,
+    `hero:${heroLotSide}:${heroLotZ}`,
+    `vista:${vista.mode === "open" ? "open" : vista.x}`,
+    `staging:${staging.zone}`,
+    `light:${slugify(lightPair.warm)}`,
     ...signatures.map((s) => `sig:${s}`),
   ];
   const plan: SitePlan = {
-    version: 1,
+    version: 2,
     library: typologyLibraryHash(),
     input: { ...input, tag },
     seed,
@@ -357,7 +530,7 @@ export function planSite(input: SitePlanInput): SitePlan {
   return plan;
 }
 
-/** Morphology similarity (0..1) between two plans/fingerprints' tag lists — same typology 0.3, same layout 0.1, same edges 0.15, shared signatures up to 0.2, shared house DNA up to 0.25. */
+/** Morphology similarity (0..1) between two plans/fingerprints' tag lists — same typology 0.3, same layout 0.1, same edges 0.15, same hero lot (side + z-bucket) 0.25, shared signatures up to 0.2, shared house DNA up to 0.25. */
 export function siteSimilarity(a: string[], b: string[]): { score: number; reasons: string[] } {
   const has = (arr: string[], pre: string): string | undefined => arr.find((t) => t.startsWith(pre));
   let score = 0;
@@ -372,6 +545,7 @@ export function siteSimilarity(a: string[], b: string[]): { score: number; reaso
   same("typology:", 0.3, "same typology");
   same("layout:", 0.1, "same layout");
   same("edges:", 0.15, "same edges");
+  same("hero:", 0.25, "same hero lot");
   const sa = a.filter((t) => t.startsWith("sig:"));
   const sb = new Set(b.filter((t) => t.startsWith("sig:")));
   const shared = sa.filter((t) => sb.has(t)).length;
