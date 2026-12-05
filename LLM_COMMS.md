@@ -76,6 +76,13 @@
 
 ## Commit Communication Log (Newest First)
 
+### [2026-12-06 ~00:40 WIB] Muse — Workflow fix render-sharded.yml stitch bug (branch `fix/render-stitch-bug`, FASE 1 worker A harbolnas-duabelas-duabelas)
+- **Fix commit:** `034091e` — stitch cleanup scoped to this run + frame-count assert. Branch `fix/render-stitch-bug` (based on origin/main `7782ec5`, main tidak bergerak saat kerja — fetch sebelum push, tanpa rebase/force-push; merge diputuskan koordinator).
+- **Bug (terbukti revisi hampir-menang 2026-12-05):** stitch menghapus artefak `part-*` REPO-WIDE tanpa filter run — 5 run paralel saling menghapus (2 gagal delete 404, 2 "success" padahal short 16/156 dan 508/535 frame).
+- **Perubahan (hanya job `stitch`, `.github/workflows/render-sharded.yml`):** (a) delete memakai endpoint run-scoped `GET /repos/{owner}/{repo}/actions/runs/{run_id}/artifacts` (terkonfirmasi di docs GitHub) + filter nama `part-*`, dipindah SETELAH upload `stitched`, tiap delete best-effort (`|| true` + warning) — gagal hapus tidak merusak run; (b) `[STITCH_FRAME_ASSERT]`: `ffprobe -count_frames` pada `video-only.mp4` DAN file final harus == `frame_end − frame_start + 1`, bila tidak job gagal `[STITCH_FRAME_SHORT]` (guard non-numerik ikut fail). Job `checklist-gate`, `plan`, `render` TIDAK berubah (dibuktikan diff vs HEAD); workflow lain, episode, studios, vehicles.ts tidak disentuh. Tanpa render.
+- **Verifikasi (static only, tanpa render):** YAML parse OK; `bash -n` OK untuk semua blok `run:` job stitch; struktur: checklist-gate/plan/render identik HEAD, urutan upload-stitched SEBELUM delete; grep: tidak ada lagi pola list repo-wide `actions/artifacts?per_page`; filter jq teruji pada payload contoh (hanya id `part-*` lolos, `stitched`/`other` tidak); perintah ffprobe persis workflow teruji pada mp4 yang sudah ada (639 frame: range cocok → PASS, range +1 frame → FAIL seperti dirancang, output kosong → guard trip).
+- **Files**: `.github/workflows/render-sharded.yml`, `LLM_COMMS.md` (entri ini). Lock harbolnas-duabelas-duabelas tetap IN_PROGRESS (milik produksi ini).
+
 ### [2026-12-06 ~00:30 WIB] Muse — Production start harbolnas-duabelas-duabelas (lock reserved)
 - **Why**: user picked topic 2 (Harbolnas 12.12 + Diderot effect) 00:24 WIB; production coordinator spawned 00:28 WIB; ETA promised ~04.00–04.30 WIB.
 - **Lock**: new row `src/series/harbolnas-duabelas-duabelas/` IN_PROGRESS (pasar malam · blue_moon_night). Slug `harbolnas-duabelas-duabelas`, no episode numbering.
