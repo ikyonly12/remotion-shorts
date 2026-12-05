@@ -7,7 +7,8 @@ voice_id of a character that already has an episode. Within a cohort no two char
 swapping one is allowed only before its first episode.
 
 `node studio.mjs voice` generates one clip per beat (cached by text+voice, a re-run costs nothing when nothing
-changed), reads ELEVENLABS_API_KEY from the environment (or a gitignored `studios/dunia-bungkus/.env` line
-`ELEVENLABS_API_KEY=...`), and writes `voice/words.json`. Numbers/Rp/times are spoken correctly by
+changed), reads the key from the gitignored `studios/dunia-bungkus/.env` line `ELEVENLABS_API_KEY=...` FIRST, else from the
+ELEVENLABS_API_KEY environment variable (the file wins, so a stale shell variable cannot break a good key). Never print or
+commit it; to rotate it, edit that one line. `node studio.mjs voice --check` proves the key works (spends at most 3 characters), and writes `voice/words.json`. Numbers/Rp/times are spoken correctly by
 `studio/lib/pronounce.mjs` while subtitles keep the written text. `--dry` shows what would be sent; `--force`
 regenerates. Cost control: 1 episode ≈ 600-900 characters.

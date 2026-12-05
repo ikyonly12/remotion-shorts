@@ -6,8 +6,6 @@ This folder (`studios/dunia-bungkus/`) is a self-contained paper-diorama Shorts 
 
 **Start: `cd studios/dunia-bungkus && node studio.mjs status`** then follow `node studio.mjs next`. Topics: `node studio.mjs explain`.
 
-# workflow — what ANY model does, in order
-
 You can be Claude, GPT, Gemini, a local model or a human. Everything is in files and one CLI.
 Read nothing else first. Run these from `studios/dunia-bungkus`:
 
@@ -19,7 +17,7 @@ Read nothing else first. Run these from `studios/dunia-bungkus`:
 4. `node studio.mjs next`                          always tells you the single next command for YOUR claim
 5. the stages, each leaves a marker file; `next` shows which one is open:
    script   write episode.json                 `explain script`
-   voice    ElevenLabs per beat + word timings `node studio.mjs voice`   (key: ELEVENLABS_API_KEY env var)
+   voice    ElevenLabs per beat + word timings `node studio.mjs voice`   (key: studio .env, else ELEVENLABS_API_KEY; test: `voice --check`)
    shots    write storyboard.json, QA once     `explain storyboard`, `node studio.mjs shots`
    compile  timeline (frame-exact)             `node studio.mjs compile`
    mix      music-box bed + foley, -14 LUFS    `node studio.mjs mix`

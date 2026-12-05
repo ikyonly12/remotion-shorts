@@ -44,6 +44,10 @@ function studioKey() {
   return m ? m[1].replace(/^["']|["']$/g, "") : null;
 }
 
+/** Which key wins: the studio's own .env first (it is what the owner put here for this studio), then the shell variable.
+ *  A stale ELEVENLABS_API_KEY left in Windows' user variables used to beat a good .env and made every new session fail with 401. */
+export const apiKey = () => studioKey() ?? process.env.ELEVENLABS_API_KEY ?? null;
+
 async function synth(key, v, text) {
   const url = `https://api.elevenlabs.io/v1/text-to-speech/${v.voice_id}/with-timestamps?output_format=mp3_44100_128`;
   const body = { text, model_id: v.model_id ?? "eleven_multilingual_v2", voice_settings: { stability: v.stability ?? 0.5, similarity_boost: v.similarity_boost ?? 0.75, style: v.style ?? 0.2, use_speaker_boost: true } };
@@ -74,8 +78,39 @@ export function alignWords(tokens, spokenText, al) {
   return out;
 }
 
+/** `voice --check`: asks ElevenLabs who the key belongs to (read-only, spends no credit) and prints plan + characters left. */
+async function checkKey() {
+  const key = apiKey();
+  if (!key) die("VOICE_NO_KEY", "ELEVENLABS_API_KEY is not set in this shell", "PowerShell: $env:ELEVENLABS_API_KEY = '<key>'  (this shell only), then run this command in the SAME shell");
+  const res = await fetch("https://api.elevenlabs.io/v1/user", { headers: { "xi-api-key": key } });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok && res.status === 401 && body.detail?.status === "missing_permissions") {
+    // a restricted key (text-to-speech only) cannot read the account: prove it can speak instead (3 characters)
+    const v = voiceOf("narrator");
+    if (!v) die("VOICE_NO_VOICE", "library/voices/narrator.json is missing", "restore the narrator voice");
+    try {
+      await synth(key, v, "Ya.");
+    } catch (e) {
+      die("VOICE_KEY_REJECTED", e.message, "give the key the Text to Speech permission (or create a new one)");
+    }
+    console.log("✓ key accepted for text-to-speech (restricted key: plan and balance are not readable, that is fine). Probe cost: 3 characters.");
+    return true;
+  }
+  if (!res.ok) {
+    const d = body.detail ?? {};
+    die("VOICE_KEY_REJECTED", `ElevenLabs HTTP ${res.status}: ${d.status ?? ""} ${d.message ?? ""}`.trim(), res.status === 401 ? "create a new key at elevenlabs.io (API Keys) and set it in this shell; a key that was revoked or regenerated stops working" : "see the message above");
+  }
+  const sub = body.subscription ?? {};
+  const left = (sub.character_limit ?? 0) - (sub.character_count ?? 0);
+  console.log(`✓ key accepted: plan ${sub.tier ?? "?"}, ${sub.character_count ?? "?"}/${sub.character_limit ?? "?"} characters used, ${left} left`);
+  const resets = sub.next_character_count_reset_unix;
+  if (resets) console.log(`  resets ${new Date(resets * 1000).toISOString().slice(0, 10)}`);
+  return true;
+}
+
 export async function voice(argv) {
-  const args = parseArgs(argv, ["dry", "force"]);
+  const args = parseArgs(argv, ["dry", "force", "check"]);
+  if (args.check) return checkKey();
   const r = resolveUnit(args, holderOf(args));
   if (r.error) die("VOICE_NONE", r.error, r.fix);
   const ep = findEpisode(r.arc, r.n);
@@ -102,7 +137,7 @@ export async function voice(argv) {
     for (const p of plan) console.log(`  ${String(p.i).padStart(2)} ${p.speaker.padEnd(14)} ${p.text}`);
     return true;
   }
-  const key = process.env.ELEVENLABS_API_KEY ?? studioKey();
+  const key = apiKey();
   if (need.length && !key) die("VOICE_NO_KEY", "ELEVENLABS_API_KEY is not set (environment or studios/dunia-bungkus/.env)", "set it for this shell only, e.g. PowerShell: $env:ELEVENLABS_API_KEY = '<key>'   (never write it into a file in this repo)");
   for (const p of need) {
     process.stdout.write(`  generating beat ${p.i} (${p.speaker}) ... `);

@@ -52,6 +52,11 @@
 
 ## Commit Communication Log (Newest First)
 
+### [2026-12-05] Claude (Sonnet 5.5) — studios/dunia-bungkus ONLY — ElevenLabs key lookup order + `voice --check` (git only)
+- The studio now reads its key from the gitignored `studios/dunia-bungkus/.env` FIRST, then `ELEVENLABS_API_KEY`. Reason: a stale shell/user variable beat a good `.env` and every new session got 401. The key itself is never committed (ignored by `studios/dunia-bungkus/.gitignore` and root `.gitignore`); other machines/LLMs set their own in their own `.env`.
+- New: `node studio.mjs voice --check` (proves the key can speak; 3 characters; works for text-to-speech-only keys). Docs: `explain voice`, `workflow` (+ regenerated agent files).
+- Verification: `node studio.mjs gates` ALL PASS, `selftest` 73/73, `voice --check` accepted with the stale variable still present.
+
 ### [2026-12-05] Claude (Sonnet 5.5) — studios/dunia-bungkus ONLY — face shading removed (git only; no render)
 - Fix: hair/fringe/hats no longer cast a shadow onto the face (`shadow_clip` in `previz/paper.py`, `ScenePainter.clip` in `previz/rig.py`), and the whole head is glow-shielded as one unit (before, only the face was shielded, so glow washed the hair next to it and left a grey smudge on the forehead). Guard: gate `previz-qa` (FACE_SHADOW_GUARD) + enforced studio lesson L005.
 - Files: `studios/dunia-bungkus/previz/{paper,rig}.py`, `studio/gates/previz-qa.mjs`, `experience/lessons.json`, `docs/style_lab/dunia_bungkus/grid1/`. Nothing outside the studio.
