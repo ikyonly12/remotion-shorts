@@ -10,6 +10,7 @@ Reference benchmark: `ref_bench_galeri.json` · Baseline 2,5D: `baseline_25d_ben
 | T001 | 2026-12-05 | baseline 3D berpasangan (engine v0.1.0, 7 probe, run 47543467327) | - | - | tone p1 16 vs 43 LOW, p50 110 vs 141 LOW, p99 201 vs 213 OK, kontras 53 vs 44 OK; saturasi 0,36 vs 0,46 LOW; warmth 0,10 vs 0,19 LOW; sharpness/edge OK; depth 3,9 vs 3,5 OK; vinyet 0,87 vs 1,11 LOW; grain 3,3 vs 1,8 HIGH | - | Claude |
 
 | T002 | 2026-12-05 | tone | hitam terangkat + exposure naik membawa p1/p50 ke pita | grade.lift 0.05 -> 0.14 (exposure 1.25/1.4: MATI, lihat catatan) | p1 16 -> 38,9 (ref 43, OK); p50 110 -> 123 (ref 141, OK); kontras 52,9 -> 47,4 OK; saturasi 0,36 -> 0,27 (sudah LOW sebelumnya) | SIMPAN lift 0.14; exposure = bug | Claude |
+| T003 | 2026-12-06 | colour | saturasi + tint hangat mengembalikan warna yang hilang karena lift | grade.saturation 1.0 -> 1.45; warm_shadows [0.015,0,-0.02] -> [0.03,0.01,-0.03]; warm_highlights [0.02,0.008,-0.03] -> [0.045,0.015,-0.055] | saturasi 0,27 -> 0,365 (ref 0,46, OK); warmth 0,087 -> 0,13 (ref 0,19, OK); tone tetap OK | SIMPAN (mata: lebih hangat, lebih dekat ref) | Claude |
 Catatan:
 - Baseline membandingkan frame sampel merata dari dua video berbeda isi; angka detail/grain dipengaruhi kompresi referensi (540x960, ~1 Mbps). Baseline berpasangan (probe vs frame referensi sejenis) dibuat saat set probe 3D ada.
 - Urutan dimensi dari baseline: motion (9x terlalu lambat), light (vignette, kontras), tone, material, grain.
@@ -19,3 +20,4 @@ Catatan:
 - F001 (perbaikan fixture, bukan look): run pertama 47542716175 (engine mentah) memperlihatkan tokoh 97 % tinggi frame di close-up, portal tertutup kepala, kartu terpotong. Jadi cek `[PAPER_HERO_SCALE]` `[PAPER_SUBJECT_CROPPED]` `[PAPER_SUBJECT_OCCLUDED]` (qa_paperlab_framing) lalu kamera/posisi diperbaiki. Teks kartu meluber di font Linux: auto-fit `[PAPER_CARD_TEXT_FIT]`.
 - Waktu nyata: job still 7 probe = 156-203 s dinding (~10 s/still di runner, sisanya npm ci + bundle).
 - T002 (run 47544207977, 8 min dinding untuk 6 varian x 7 probe): `grade.exposure` tidak berefek (piksel identik) karena ToneMappingEffect postprocessing mengabaikan `toneMappingExposure`. Perbaikan: `PaperExposureEffect` (linear, sebelum tone map). Cek baru `[SWEEP_DEAD_PARAM]` (check_and_render lab stage) menangkap kasus ini pada data T002. Mata: varian lift 0.14 lebih pucat/susu; saturasi jadi iterasi berikut.
+- T003 (run 47545581059, 9 min dinding): exposure terbukti hidup lagi (e115: p50 123 -> 130).

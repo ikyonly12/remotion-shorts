@@ -1,0 +1,70 @@
+{
+ "_doc": "T004-T007 in one job, ONE group changed per variant (decided per dimension): vignette, grain, bloom, exposure. Base = look after T003.",
+ "variants": [
+  {
+   "id": "base",
+   "props": {}
+  },
+  {
+   "id": "vig12",
+   "props": {
+    "look": {
+     "vignette": {
+      "strength": 0.12
+     }
+    }
+   }
+  },
+  {
+   "id": "vig00",
+   "props": {
+    "look": {
+     "vignette": {
+      "strength": 0.0
+     }
+    }
+   }
+  },
+  {
+   "id": "grain04",
+   "props": {
+    "look": {
+     "grain": {
+      "amount": 0.004
+     }
+    }
+   }
+  },
+  {
+   "id": "grain00",
+   "props": {
+    "look": {
+     "grain": {
+      "amount": 0.0
+     }
+    }
+   }
+  },
+  {
+   "id": "bloom_lo",
+   "props": {
+    "look": {
+     "bloom": {
+      "threshold": 0.6,
+      "intensity": 0.6
+     }
+    }
+   }
+  },
+  {
+   "id": "exp115",
+   "props": {
+    "look": {
+     "grade": {
+      "exposure": 1.15
+     }
+    }
+   }
+  }
+ ]
+}
