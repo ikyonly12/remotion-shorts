@@ -15,6 +15,8 @@ creates `content/arcs/<slug>/arc.json` (status: draft) and `plan.json` from the 
 - a household container as the world (tin, rantang, lunch box, jar, ...): `library/containers/containers.json`.
 - cast: a lead + 3 supporting; within one cohort every lead differs in gender or age, container and voice
   (`arc-variety` gate). Only the voices in the account exist: check `node studio.mjs explain voice`.
+- set `"genre"` (haru, hangat, lucu, konyol or tegang): it decides how the narrator speaks (sad = slow, calm, deep;
+  funny/silly = fast). The narrator's gender follows the lead's gender; `activate-arc` assigns it (`explain voice`).
 - plan the 7 days first; write episodes later from the plan.
 
-Gates: `node studio.mjs gates` (schema, story-format, schedule, plan, arc-variety, library-ref, no-hardcode, isolation).
+Gates: `node studio.mjs gates` (schema, story-format, schedule, plan, arc-variety, library-ref, no-hardcode, narrator, isolation).

@@ -10,6 +10,7 @@ import { die } from "../lib/report.mjs";
 import { readJson, readJsonOrNull, writeJson } from "../lib/json.mjs";
 import { loadArc, loadSchedule } from "../lib/content.mjs";
 import { GATES } from "../gates/index.mjs";
+import { GENRES, pickNarrator, narratorOf, leadGender } from "../lib/narrators.mjs";
 
 const tpl = (name) => readJsonOrNull(path.join(P.templates, `${name}.json`));
 const fill = (obj, map) => JSON.parse(JSON.stringify(obj).replace(/<([a-z-]+)>/g, (m, k) => (map[k] ?? m)));
@@ -79,8 +80,13 @@ export async function activateArc(argv) {
   const schedBefore = fs.readFileSync(P.schedule, "utf8");
   writeJson(path.join(P.arcs, arc.id, "arc.json"), live);
   writeJson(P.schedule, sched);
+  // the narrator follows the lead's gender; the cohort is now known, so pick a free voice of that gender
+  if (GENRES.includes(live.genre) && !(narratorOf(live) && narratorOf(live).gender === leadGender(live))) {
+    const pick = pickNarrator(live);
+    if (pick) { live.narrator = pick.id; writeJson(path.join(P.arcs, arc.id, "arc.json"), live); console.log(`narrator: lead ${leadGender(live)} -> ${pick.id} (${pick.name})`); }
+  }
   let ok = true;
-  for (const g of ["schema", "story-format", "schedule", "plan", "arc-variety", "library-ref", "no-hardcode"]) ok = GATES[g].run().print() && ok;
+  for (const g of ["schema", "story-format", "schedule", "plan", "arc-variety", "library-ref", "no-hardcode", "narrator"]) ok = GATES[g].run().print() && ok;
   if (!ok) {
     fs.writeFileSync(path.join(P.arcs, arc.id, "arc.json"), before);
     fs.writeFileSync(P.schedule, schedBefore);

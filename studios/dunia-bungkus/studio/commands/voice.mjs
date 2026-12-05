@@ -11,7 +11,8 @@ import { P } from "../lib/paths.mjs";
 import { parseArgs, holderOf } from "../lib/args.mjs";
 import { die } from "../lib/report.mjs";
 import { writeJson, readJsonOrNull } from "../lib/json.mjs";
-import { loadEpisode, loadBible } from "../lib/content.mjs";
+import { loadEpisode, loadBible, loadArc } from "../lib/content.mjs";
+import { narratorVoice, loadPool } from "../lib/narrators.mjs";
 import { resolveUnit } from "../lib/ops.mjs";
 import { epFiles, findEpisode, voiceOf } from "../lib/storyboard.mjs";
 import { tokenize } from "../lib/pronounce.mjs";
@@ -50,7 +51,7 @@ export const apiKey = () => studioKey() ?? process.env.ELEVENLABS_API_KEY ?? nul
 
 async function synth(key, v, text) {
   const url = `https://api.elevenlabs.io/v1/text-to-speech/${v.voice_id}/with-timestamps?output_format=mp3_44100_128`;
-  const body = { text, model_id: v.model_id ?? "eleven_multilingual_v2", voice_settings: { stability: v.stability ?? 0.5, similarity_boost: v.similarity_boost ?? 0.75, style: v.style ?? 0.2, use_speaker_boost: true } };
+  const body = { text, model_id: v.model_id ?? "eleven_multilingual_v2", voice_settings: { stability: v.stability ?? 0.5, similarity_boost: v.similarity_boost ?? 0.75, style: v.style ?? 0.2, use_speaker_boost: true, ...(v.speed ? { speed: v.speed } : {}) } };
   for (let attempt = 1; attempt <= 3; attempt++) {
     const res = await fetch(url, { method: "POST", headers: { "xi-api-key": key, "content-type": "application/json" }, body: JSON.stringify(body) });
     if (res.ok) return res.json();
@@ -86,8 +87,8 @@ async function checkKey() {
   const body = await res.json().catch(() => ({}));
   if (!res.ok && res.status === 401 && body.detail?.status === "missing_permissions") {
     // a restricted key (text-to-speech only) cannot read the account: prove it can speak instead (3 characters)
-    const v = voiceOf("narrator");
-    if (!v) die("VOICE_NO_VOICE", "library/voices/narrator.json is missing", "restore the narrator voice");
+    const v = { voice_id: loadPool()[0]?.voice_id, model_id: "eleven_multilingual_v2" };
+    if (!v.voice_id) die("VOICE_NO_VOICE", "library/voices/narrators.json has no voices", "restore the narrator pool");
     try {
       await synth(key, v, "Ya.");
     } catch (e) {
@@ -119,14 +120,18 @@ export async function voice(argv) {
   const episode = loadEpisode(ep);
   if (!episode?.beats) die("VOICE_NO_SCRIPT", "episode.json is missing", "finish the script stage first");
 
+  const arc = loadArc(r.arc);
   const plan = episode.beats.map((b, i) => {
-    const v = voiceOf(b.speaker);
-    if (!v) die("VOICE_NO_VOICE", `beat ${i}: speaker "${b.speaker}" has no voice`, b.speaker === "narrator" ? "library/voices/narrator.json is missing" : `content/characters/${b.speaker}/voice.json is missing`);
+    // characters keep their LOCKED voice; the narrator is the arc's narrator (gender follows the lead) and its
+    // delivery follows the arc genre x this beat's emotion (sad story: slow, calm, deep; funny story: fast, bright)
+    const v = b.speaker === "narrator" ? narratorVoice(arc, b.emotion) : voiceOf(b.speaker);
+    if (v?.error) die("VOICE_NARRATOR", `beat ${i}: ${v.error}`, v.fix);
+    if (!v) die("VOICE_NO_VOICE", `beat ${i}: speaker "${b.speaker}" has no voice`, `content/characters/${b.speaker}/voice.json is missing`);
     const bible = loadBible(b.speaker);
     if (bible && v.gender && bible.gender && v.gender !== bible.gender) die("VOICE_GENDER_MISMATCH", `${b.speaker}: character is ${bible.gender} but the voice is ${v.gender}`, "pick a voice of the character's gender in voice.json before spending any credit");
     const tokens = tokenize(b.line);
     const text = tokens.map((t) => t.spoken).join(" ");
-    const hash = crypto.createHash("sha1").update(JSON.stringify([text, v.voice_id, v.model_id, v.stability, v.similarity_boost, v.style])).digest("hex").slice(0, 12);
+    const hash = crypto.createHash("sha1").update(JSON.stringify([text, v.voice_id, v.model_id, v.stability, v.similarity_boost, v.style, v.speed ?? null])).digest("hex").slice(0, 12);
     return { i, speaker: b.speaker, line: b.line, tokens, text, v, hash };
   });
   const chars = plan.reduce((a, p) => a + p.text.length, 0);
@@ -134,7 +139,8 @@ export async function voice(argv) {
   const need = plan.filter((p) => args.force || readJsonOrNull(path.join(f.beatsDir, `${String(p.i).padStart(2, "0")}.json`))?.hash !== p.hash);
   console.log(`voice: ${plan.length} beats, ${chars} characters, ${need.length} to generate (${plan.length - need.length} cached)`);
   if (args.dry) {
-    for (const p of plan) console.log(`  ${String(p.i).padStart(2)} ${p.speaker.padEnd(14)} ${p.text}`);
+    for (const p of plan) console.log(`  ${String(p.i).padStart(2)} ${p.speaker.padEnd(14)} ${p.text}${p.v.profile ? `
+     ↳ narrator ${p.v.narrator} (${p.v.gender}) · ${p.v.profile} · speed ${p.v.speed} stability ${p.v.stability} style ${p.v.style}` : ""}`);
     return true;
   }
   const key = apiKey();

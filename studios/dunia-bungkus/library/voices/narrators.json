@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "about": "The narrator follows the LEAD: a female lead gets a female narrator, a male lead a male one (rule enforced by gate `narrator` and by `voice`). One narrator voice per arc, locked in arc.json; inside a cohort no two arcs share a narrator and no narrator is a speaking character's voice. Genders are checked against the account with `node studio.mjs narrator verify`.",
+  "pool": [
+    { "id": "dhawa", "voice_id": "XfCZjUv5sDvo6hkmjV6d", "name": "Dhawa - Storytelling", "gender": "female", "native": true, "tones": ["haru", "hangat"], "note": "native Indonesian; free only in cohorts where no character speaks with it" },
+    { "id": "lily", "voice_id": "pFZP5JQG7iQjIQuC4Bku", "name": "Lily - Velvety Actress", "gender": "female", "native": false, "tones": ["haru", "tegang"], "note": "premade, non-native accent; deep and slow, good for sad stories" },
+    { "id": "sarah", "voice_id": "EXAVITQu4vr4xnSDxMaL", "name": "Sarah - Mature, Reassuring", "gender": "female", "native": false, "tones": ["haru", "hangat"], "note": "premade, non-native accent; warm and calm" },
+    { "id": "alice", "voice_id": "Xb7hH8MSUJpSbSDYk0k2", "name": "Alice - Clear, Engaging", "gender": "female", "native": false, "tones": ["hangat", "tegang"], "note": "premade, non-native accent" },
+    { "id": "matilda", "voice_id": "XrExE9yKIg1WjnnlVkGX", "name": "Matilda - Knowledgable, Upbeat", "gender": "female", "native": false, "tones": ["lucu", "hangat"], "note": "premade, non-native accent; upbeat" },
+    { "id": "laura", "voice_id": "FGY2WhTYpPnrIDTdsKH5", "name": "Laura - Enthusiast, Quirky", "gender": "female", "native": false, "tones": ["lucu", "konyol"], "note": "premade, non-native accent; quirky" },
+    { "id": "fikri", "voice_id": "uzkxbhFCx9Ni2LANf1zB", "name": "Fikri - Warm & Steady", "gender": "male", "native": true, "tones": ["haru", "hangat"], "note": "native Indonesian; calm and steady" },
+    { "id": "samsul", "voice_id": "AfkBqzsATOuueGnLAvJi", "name": "Samsul - Warm & Clear", "gender": "male", "native": true, "tones": ["haru", "hangat"], "note": "native Indonesian; gentle" },
+    { "id": "dq", "voice_id": "W8aRyPTvOnlcvcu0uYX3", "name": "DQ - Documenter", "gender": "male", "native": true, "tones": ["hangat", "tegang"], "note": "native Indonesian; confident documentary voice" },
+    { "id": "daniel-tirta", "voice_id": "sP5bt42ct9Nnx2v7uMAj", "name": "Daniel Tirta - Baca Naskah", "gender": "male", "native": true, "tones": ["lucu", "hangat"], "note": "native Indonesian; casual reader" },
+    { "id": "misskiners", "voice_id": "fHqaEXjP4DmuroXR1CwH", "name": "Misskiners - Energic", "gender": "male", "native": true, "tones": ["lucu", "konyol"], "note": "native Indonesian; energetic" }
+  ]
+}

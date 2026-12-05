@@ -110,6 +110,21 @@
         "pattern": "^[a-z][a-z0-9-]{2,40}$"
       },
       "description": "characters from completed arcs allowed to appear briefly"
+    },
+    "genre": {
+      "enum": [
+        "haru",
+        "hangat",
+        "lucu",
+        "konyol",
+        "tegang"
+      ],
+      "description": "how the story feels: it sets how the narrator speaks (haru = slow, calm, deep; lucu/konyol = fast and bright). Source of truth: library/voices/delivery.json"
+    },
+    "narrator": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,40}$",
+      "description": "narrator voice id from library/voices/narrators.json; set by `node studio.mjs narrator assign`; its gender must equal the lead's"
     }
   }
 }

@@ -9,6 +9,7 @@ import * as plan from "./plan.mjs";
 import * as arcVariety from "./arc-variety.mjs";
 import * as libraryRef from "./library-ref.mjs";
 import * as agentFiles from "./agent-files.mjs";
+import * as narratorGate from "./narrator.mjs";
 import * as previzQa from "./previz-qa.mjs";
 
 export const GATES = {
@@ -20,6 +21,7 @@ export const GATES = {
   "arc-variety": { run: arcVariety.run, about: "the 3 videos of a day differ: lead, container, voice, plan shape; containers rotate between cohorts" },
   "library-ref": { run: libraryRef.run, about: "worlds use only containers, props and set kinds that exist in library/ and are drawn by the painter" },
   "agent-files": { run: agentFiles.run, about: "AGENTS.md / CLAUDE.md / GEMINI.md / .cursorrules match the generator (source: studio/explain/workflow.md)" },
+  narrator: { run: narratorGate.run, about: "narrator follows the lead's gender and the story genre; one per arc, none shared in a cohort; delivery table complete" },
   "previz-qa": { run: previzQa.run, about: "painter QA codes (focus, exposure, text-on-paper...) exist, are documented and have a regression fixture; fps is 24 everywhere" },
   "no-hardcode": { run: noHardcode.run, about: "engine/, library/, studio/ contain no story names, ids, colours or episode paths" },
 };

@@ -32,9 +32,8 @@ export function epFiles(ep) {
 
 export const findEpisode = (arcId, n) => episodesOf(arcId).find((e) => e.number === n) ?? null;
 
-/** Voice settings of a speaker: a character's own voice.json, or the narrator's. */
+/** Voice settings of a CHARACTER (its own voice.json). The narrator is per arc and per beat: lib/narrators.mjs narratorVoice(). */
 export function voiceOf(id) {
-  if (id === "narrator") return readJsonOrNull(path.join(P.library, "voices", "narrator.json"));
   return loadVoice(id);
 }
 

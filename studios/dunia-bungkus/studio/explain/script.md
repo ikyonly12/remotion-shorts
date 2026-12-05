@@ -19,6 +19,9 @@ next character).
 ## numbers
 - 8-12 beats, ~80-105 spoken words in total (35 s). More than 110 words will not fit: cut, never rush.
 - one beat = one sentence or two short ones, max 200 characters. Narrator beats use speaker "narrator".
+- write narrator lines to the arc's genre: `haru` = short, quiet, concrete images, room to breathe; `lucu`/`konyol` =
+  quick, playful lines (the voice will be fast). The beat's `emotion` shifts the delivery inside the genre. Gender and
+  voice are fixed by the system; never name or describe the narrator voice in the script.
 - speakers are character ids from the BRIEF cast; the LEAD speaks in at least 3 beats.
 - options: label <= 32 chars, an ACTION the character can do on screen tomorrow; consequence <= 200 chars; both
   options move toward the goal, each with a different price; declare `default` (tie / no votes). Take the options

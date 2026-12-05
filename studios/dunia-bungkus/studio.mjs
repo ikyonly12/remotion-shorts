@@ -21,6 +21,7 @@ import { mix } from "./studio/commands/mix.mjs";
 import { render } from "./studio/commands/render.mjs";
 import { newArc, activateArc } from "./studio/commands/newarc.mjs";
 import { learn } from "./studio/commands/learn.mjs";
+import { narrator } from "./studio/commands/narrator.mjs";
 import { publishKit } from "./studio/commands/publishkit.mjs";
 import { agentFiles } from "./studio/commands/gen-agent-files.mjs";
 import { GATES, runGates } from "./studio/gates/index.mjs";
@@ -45,6 +46,7 @@ const COMMANDS = {
   "activate-arc": { about: "gate + activate a draft arc and put it in a lane: --id <slug> --cohort <id> --lane <slot>", run: (args) => activateArc(args) },
   learn: { about: "record a lesson in experience/lessons.json: learn --code <CODE> --what .. --fix .. [--gate <name>]", run: (args) => learn(args) },
   "agent-files": { about: "regenerate AGENTS.md / CLAUDE.md / GEMINI.md / .cursorrules from studio/explain/workflow.md", run: (args) => agentFiles(args) },
+  narrator: { about: "narrator follows the lead's gender and the story genre: narrator [show|assign|verify]", run: (args) => narrator(args) },
   "publish-kit": { about: "write publish.md: title, caption, pinned A/B comment, hashtags", run: (args) => publishKit(args) },
   doctor: { about: "check this machine has what the studio needs", run: () => doctor().print() },
   gates: { about: "run every gate", run: () => runGates([]) },

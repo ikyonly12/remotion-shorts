@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "about": "How the NARRATOR speaks. Each beat's delivery = the arc's genre blended with the beat's emotion (characters keep their locked voice settings). Sad or touching story: slow, calm, deep. Funny or silly story: fast and bright. Edit numbers here, never in an episode. speed is ElevenLabs voice_settings.speed (0.7-1.2).",
+  "blend": { "genre": 0.5, "emotion": 0.5 },
+  "profiles": {
+    "tenang_dalam": { "stability": 0.8, "style": 0.05, "speed": 0.86, "feel": "pelan, tenang, mendalam" },
+    "hangat_pelan": { "stability": 0.68, "style": 0.15, "speed": 0.92, "feel": "hangat, tenang, sedikit lambat" },
+    "ceria": { "stability": 0.48, "style": 0.38, "speed": 1.04, "feel": "cerah, bersemangat ringan" },
+    "kocak_cepat": { "stability": 0.32, "style": 0.6, "speed": 1.14, "feel": "cepat, lincah, jenaka" },
+    "tegang": { "stability": 0.58, "style": 0.28, "speed": 1.0, "feel": "menahan napas, mendesak" }
+  },
+  "genre": { "haru": "tenang_dalam", "hangat": "hangat_pelan", "lucu": "kocak_cepat", "konyol": "kocak_cepat", "tegang": "tegang" },
+  "emotion": {
+    "sad": "tenang_dalam", "lonely": "tenang_dalam", "tired": "tenang_dalam",
+    "calm": "hangat_pelan", "hopeful": "hangat_pelan", "proud": "hangat_pelan",
+    "curious": "ceria", "happy": "ceria", "excited": "kocak_cepat",
+    "worried": "tegang"
+  }
+}

@@ -55,6 +55,17 @@
       "gate": "previz-qa",
       "gate_change": "previz/rig.py ScenePainter.clip/shield + paper.py shadow_clip",
       "status": "enforced"
+    },
+    {
+      "id": "L006",
+      "ts": "2026-12-05T13:32:29.005Z",
+      "by": "unknown",
+      "code": "NARRATOR_RULES",
+      "what": "The narrator voice was one fixed male-or-unknown voice with a mislabelled gender, and spoke at one pace whatever the story (sad and funny alike).",
+      "fix": "Narrator gender follows the lead (female lead -> female voice, male -> male); delivery follows arc genre blended with beat emotion (sad = slow calm deep, funny/silly = fast). Pool in library/voices/narrators.json, numbers in delivery.json, one narrator per arc, none shared in a cohort.",
+      "gate": "narrator",
+      "gate_change": "studio/gates/narrator.mjs",
+      "status": "enforced"
     }
   ]
 }
