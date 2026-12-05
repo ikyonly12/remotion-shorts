@@ -8,7 +8,7 @@ import { readJsonOrNull, writeJson } from "./json.mjs";
 import { loadArc, loadBible, loadWorld, loadEpisode, episodesOf, loadVoice } from "./content.mjs";
 import { loadFormat } from "./ops.mjs";
 
-export const FPS = 30;
+export const FPS = 24;
 export const TRANSITIONS = ["cut", "dissolve", "paper_wipe"];
 export const SFX_KINDS = ["paper", "tick", "chime", "knock", "step", "pop", "rustle", "clink"];
 
@@ -188,7 +188,7 @@ export function buildTimeline(arcId, ep) {
   const { shots: _drop, ...boardNoShots } = rb.board;
   return {
     timeline: {
-      version: 1, fps: FPS, unique_fps: 15, width: 1080, height: 1920, render_scale: rb.board.audio?.render_scale ?? 0.75, crf: 19,
+      version: 1, fps: FPS, unique_fps: 12, width: 1080, height: 1920, render_scale: rb.board.audio?.render_scale ?? 0.75, crf: 19,
       total_frames: total, duration_s: +(total / FPS).toFixed(3), arc: arcId, episode: ep.number,
       board: boardNoShots, words, beats, subs: subtitleGroups(words),
       sfx: tlShots.flatMap((s) => s.sfx), audio: { mood: episode.canon_updates?.mood ?? "calm", ...rb.board.audio },

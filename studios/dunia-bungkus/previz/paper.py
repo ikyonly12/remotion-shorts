@@ -36,6 +36,37 @@ def font(alias, size_px):
     return _font_cache[key]
 
 
+_probe = ImageDraw.Draw(Image.new('L', (8, 8)))
+
+
+def text_w(alias, size, txt):
+    """Width of `txt` in WORLD units at font size `size` (world). Zoom independent."""
+    for f in FONT_CANDIDATES[alias]:
+        if os.path.exists(f):
+            return _probe.textlength(txt, font=ImageFont.truetype(f, 200)) / 200.0 * size
+    raise SystemExit(f'[FONT_MISSING] no font for "{alias}". FIX: install one of {FONT_CANDIDATES[alias]}')
+
+
+def fit_text(alias, txt, size, max_w, min_size=10):
+    """Largest size <= `size` at which `txt` is at most `max_w` wide (world units)."""
+    w = text_w(alias, size, txt)
+    return size if w <= max_w else max(min_size, size * max_w / w)
+
+
+def wrap_text(alias, txt, size, max_w):
+    """Greedy word wrap. A single word wider than max_w stays on its own line (fit_text shrinks it)."""
+    out, cur = [], ''
+    for word in txt.split(' '):
+        trial = (cur + ' ' + word).strip()
+        if cur and text_w(alias, size, trial) > max_w:
+            out.append(cur)
+            cur = word
+        else:
+            cur = trial
+    out.append(cur)
+    return out
+
+
 def hexc(h):
     h = h.lstrip('#')
     return np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)], np.float32)
@@ -215,10 +246,13 @@ class Scene:
         self.captures = []      # stack of capture buffers (coverage of a group of layers)
         self.texts = []         # (mask, kind, label) for legibility QA
         self.notes = []         # QA facts registered by components
+        self.blur_sig = {}      # tracked name -> cumulative blur sigma (screen px) it received from depth of field
 
     # ---- QA hooks
     def track(self, name, mask, kind, **meta):
         self.tracked[name] = {'mask': mask.copy(), 'cover': np.zeros((H, W), np.float32), 'kind': kind, 'meta': meta}
+        if kind == 'face':   # lights never wash a face out: the face is what the viewer reads first
+            np.maximum(self.readable, np.clip(mask, 0, 1) * 0.9, out=self.readable)
 
     def begin_capture(self):
         self.captures.append(np.zeros((H, W), np.float32))
@@ -241,7 +275,7 @@ class Scene:
         if len(ys) == 0:
             return
         self._coverage(a_full)
-        hk, tk = LZ(h), LZ(thick)
+        hk, tk = LZ(h * getattr(self, 'hmul', 1.0)), LZ(thick)
         pad = int(abs(hk) * 2.6 + 3 * (1.2 + hk * 0.9) + tk * 2 + 12)
         y0, y1 = max(ys.min() - pad, 0), min(ys.max() + pad + 1, H)
         x0, x1 = max(xs.min() - pad, 0), min(xs.max() + pad + 1, W)
@@ -276,8 +310,16 @@ class Scene:
     def ink(self, mask, color, alpha=1.0):
         self.paper(mask, color, h=0, thick=0, flat=True, alpha=alpha, grain=0.02)
 
-    def text_ink(self, mask, color, label, kind='world', alpha=1.0):
-        """In-world text: registered for legibility QA and protected from glow wash."""
+    def text_ink(self, mask, color, label, kind='world', alpha=1.0, within=None):
+        """In-world text: registered for legibility QA and protected from glow wash.
+        `within` = the mask of the surface the text is written on (paper, card, sign). Text that
+        would cross its edge is measured (QA TEXT_OVERFLOW) and clipped, so it can never be drawn
+        outside its paper; props fit the text first so the clip normally removes nothing."""
+        if within is not None:
+            tot = float(mask.sum())
+            if tot > 1e-3:
+                self.notes.append({'kind': 'text_overflow', 'label': label, 'over': 1 - float((mask * np.clip(within, 0, 1)).sum()) / tot})
+            mask = mask * np.clip(within, 0, 1)
         self.ink(mask, color, alpha)
         self.texts.append((mask.copy(), kind, label))
         if kind == 'world':
@@ -309,9 +351,24 @@ class Scene:
         self.darken(blur(M().ell(cx, y, rx, ry).get(), 9), amt)
 
     def dof(self, sigma_world):
+        """Blur everything drawn so far (the layers BEHIND the focus plane)."""
         s = LZ(sigma_world) * 2
         if s > 0.1:
             self.img = cv2.GaussianBlur(self.img, (0, 0), s)
+            for n in self.tracked:
+                self.blur_sig[n] = float(np.hypot(self.blur_sig.get(n, 0.0), s))
+
+    def blur_since(self, before, sigma_world, names_before):
+        """Blur what was drawn since `before` (a layer IN FRONT of the focus plane): its pixels and its shadow."""
+        s = LZ(sigma_world) * 2
+        if s <= 0.1:
+            return
+        d = np.abs(self.img - before).max(-1)
+        m = np.clip(cv2.GaussianBlur(np.clip(d * 40, 0, 1), (0, 0), s * 0.7) * 1.4, 0, 1)[..., None]
+        self.img = self.img * (1 - m) + cv2.GaussianBlur(self.img, (0, 0), s) * m
+        for n in self.tracked:
+            if n not in names_before:
+                self.blur_sig[n] = float(np.hypot(self.blur_sig.get(n, 0.0), s))
 
     def glow(self, x, y, rx, ry, strength=0.6, color='#ffc56a'):
         sx, sy = to_screen(x, y)
@@ -350,24 +407,57 @@ def luma(img):
     return (img @ np.array([.299, .587, .114], np.float32)) * 255
 
 
-def grade(S, look, key=(980, 300)):
-    """Linear lighting + glows + bloom, then tonemap with AUTO EXPOSURE to the look's
-    luma_p50 window, so no shot comes out washed or muddy whatever the set colours are."""
-    pv = look['previz']
+CLIP_MAX = 0.010      # share of the frame that may be burnt out (all channels ~white) before the glows are pulled back
+FACE_MAX = 212        # mean luma (0..255) a face may reach before the glows are pulled back
+
+
+def exposure_report(S, img):
+    """Burnt-out share of the frame and the brightest face. Used by grade() (auto-fix) and qa.py (gate)."""
+    L = luma(img)
+    burnt = (img.min(-1) >= 0.97) & (L >= 244)
+    faces = {}
+    for n, t in S.tracked.items():
+        if t['kind'] == 'face':
+            m = t['mask'] > 0.5
+            if m.sum() > 20:
+                faces[n] = {'mean': float(L[m].mean()), 'burnt': float(burnt[m].mean())}
+    return {'clip': float(burnt.mean()), 'faces': faces,
+            'face_max': max([f['mean'] for f in faces.values()], default=0.0)}
+
+
+GLOW_CAP = 0.85       # most a pile of glows may add to the light on any pixel (gain, not exposure)
+HAZE_LEVEL = 0.30     # gain above which a pixel counts as "inside a light wash"
+HAZE_MAX = 0.32       # share of the frame that may sit inside a wash before the glows are pulled back
+
+
+def _lit(S, pv, key, gs):
+    """Returns (linear light, haze share). Glows are summed and SOFT-CAPPED (GLOW_CAP): two lamps on one spot can
+    no longer multiply into a burnt blob, and a big glow reaches a tint, not a flood."""
     lin = np.clip(S.img, 0, 4) ** 2.2
     kl = 0.42 + 0.78 * np.clip(1 - np.hypot((SX - key[0]) / 1500, (SY - key[1]) / 2100), 0, 1)
     lin *= kl[..., None] * np.array(pv['key_tint'], np.float32)
     lin += np.array(pv['ambient'], np.float32)
     protect = 1 - 0.85 * cv2.GaussianBlur(S.readable, (0, 0), 4 * K)
+    gain = np.zeros_like(lin)
+    flat = np.zeros_like(lin)
+    shrink = 0.5 + 0.5 * min(gs, 1.0)
     for (x, y, rx, ry, st, c) in S.glows:
-        g = np.exp(-(((SX - x) / rx) ** 2 + ((SY - y) / ry) ** 2)) * protect
+        g = np.exp(-(((SX - x) / (rx * shrink)) ** 2 + ((SY - y) / (ry * shrink)) ** 2)) * protect
         col = hexc(c) ** 2.2
-        lin = lin * (1 + st * 1.6 * g[..., None] * col) + g[..., None] * col * st * 0.25
+        gain += (st * gs * 1.6) * g[..., None] * col
+        flat += g[..., None] * col * (st * gs * 0.25)
+    gain = GLOW_CAP * (1 - np.exp(-gain / GLOW_CAP))
+    flat = GLOW_CAP * 0.3 * (1 - np.exp(-flat / (GLOW_CAP * 0.3)))
+    lin = lin * (1 + gain) + flat
+    haze = float((gain.max(-1) > HAZE_LEVEL).mean())
     lum = lin @ np.array([.2126, .7152, .0722], np.float32)
     bright = lin * (np.clip((lum - 0.75) / 0.4, 0, 1) * protect)[..., None]
     # bloom spreads from bright neighbours onto readable surfaces too: protect it there as well
-    bloom = (cv2.GaussianBlur(bright, (0, 0), 14 * K) * 0.45 + cv2.GaussianBlur(bright, (0, 0), 52 * K) * 0.6) * np.array([1, .82, .55], np.float32)
-    lin = lin + bloom * protect[..., None]
+    bloom = (cv2.GaussianBlur(bright, (0, 0), 14 * K) * 0.45 + cv2.GaussianBlur(bright, (0, 0), 52 * K) * 0.6) * np.array([1, .82, .55], np.float32) * min(gs, 1.0)
+    return lin + bloom * protect[..., None], haze
+
+
+def _expose(lin, look, pv):
     lo, hi = look['grade_targets']['luma_p50']
     target = (lo + hi) / 2
     exposure = pv.get('exposure', 1.05)
@@ -385,12 +475,29 @@ def grade(S, look, key=(980, 300)):
         want = (b_lo + b_hi) / 2 / 255
         cur = p1 / 255
         p50n = float(np.percentile(luma(img), 50)) / 255
-        # levels that move p1 to `want` and keep p50 where auto-exposure put it
         k = (p50n - want) / max(p50n - cur, 1e-3)
-        # move luminance only: stretching RGB would also pump saturation
         Ln = luma(img) / 255
         img = np.clip(img + (np.clip((Ln - cur) * k + want, 0, 1) - Ln)[..., None], 0, 1)
+    return img, exposure
+
+
+def grade(S, look, key=(980, 300)):
+    """Linear lighting + glows + bloom, then tonemap with AUTO EXPOSURE to the look's luma_p50 window.
+    Messy / burnt light is corrected here, not in the episode: faces are protected from glow and bloom,
+    and when the frame still burns out (more than CLIP_MAX white) or a face goes brighter than FACE_MAX the
+    glows and bloom are pulled back step by step. qa.py then gates whatever survives (LOOK_OVEREXPOSED)."""
+    pv = look['previz']
+    gs = 1.0
+    for _ in range(6):
+        lin, haze = _lit(S, pv, key, gs)
+        img, exposure = _expose(lin, look, pv)
+        rep = exposure_report(S, img)
+        if (rep['clip'] <= CLIP_MAX and rep['face_max'] <= FACE_MAX and haze <= HAZE_MAX) or not S.glows or gs <= 0.3:
+            break
+        gs *= 0.78
     S.exposure_used = exposure
+    S.glow_scale = gs
+    S.haze = haze
     return img
 
 

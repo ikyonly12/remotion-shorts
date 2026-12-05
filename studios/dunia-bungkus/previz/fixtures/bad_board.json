@@ -1,24 +1,249 @@
 {
-  "title": "QA regression fixture (must FAIL)",
-  "subtitle": "repeats the defects of the first concept storyboards on purpose",
-  "card_budget": 5,
-  "cast": {
-    "a": { "body": "elder", "skin": "#e8b98f", "hair": { "style": "sanggul", "color": "#cfc8bd" },
-           "top": { "style": "kebaya", "color": "#a8464a" }, "bottom": { "style": "jarik", "color": "#7a4b2a" } }
+ "title": "QA regression fixture (must FAIL)",
+ "subtitle": "repeats the defects of the first concept storyboards on purpose",
+ "card_budget": 5,
+ "cast": {
+  "a": {
+   "body": "elder",
+   "skin": "#e8b98f",
+   "hair": {
+    "style": "sanggul",
+    "color": "#cfc8bd"
+   },
+   "top": {
+    "style": "kebaya",
+    "color": "#a8464a"
+   },
+   "bottom": {
+    "style": "jarik",
+    "color": "#7a4b2a"
+   }
+  }
+ },
+ "shots": [
+  {
+   "title": "CARD UNDER CAPTION BAR",
+   "caption": "expect UI_SAFE_ZONE",
+   "size": "medium",
+   "hero": "a",
+   "items": [
+    {
+     "type": "wall_room",
+     "z": 0
+    },
+    {
+     "type": "actor",
+     "z": 50,
+     "who": "a",
+     "x": 540,
+     "foot": 1800
+    }
+   ],
+   "ui": [
+    {
+     "parts": [
+      [
+       "one",
+       "bold",
+       40
+      ]
+     ],
+     "y": 1700
+    },
+    {
+     "parts": [
+      [
+       "two",
+       "bold",
+       40
+      ]
+     ],
+     "y": 200
+    },
+    {
+     "parts": [
+      [
+       "three",
+       "bold",
+       40
+      ]
+     ],
+     "y": 400
+    }
+   ]
   },
-  "shots": [
-    { "title": "CARD UNDER CAPTION BAR", "caption": "expect UI_SAFE_ZONE", "size": "medium", "hero": "a",
-      "items": [ { "type": "wall_room", "z": 0 }, { "type": "actor", "z": 50, "who": "a", "x": 540, "foot": 1800 } ],
-      "ui": [ { "parts": [["one", "bold", 40]], "y": 1700 }, { "parts": [["two", "bold", 40]], "y": 200 }, { "parts": [["three", "bold", 40]], "y": 400 } ] },
-    { "title": "TABLE OVER FACE", "caption": "expect FACE_OCCLUDED + SEATED_NO_SEAT", "size": "medium", "hero": "a",
-      "items": [ { "type": "wall_room", "z": 0 }, { "type": "actor", "z": 30, "who": "a", "x": 540, "foot": 1800, "seated": true },
-                 { "type": "table", "z": 40, "y": 900 } ],
-      "ui": [ { "parts": [["four", "bold", 40]], "y": 200 }, { "parts": [["five", "bold", 40]], "y": 600 }, { "parts": [["six", "bold", 40]], "y": 1300 } ] },
-    { "title": "CARD ON HAIR, HIDDEN HANDS", "caption": "expect UI_OVER_HEAD + HAND_HIDDEN", "size": "close", "hero": "a",
-      "camera": { "zoom": 1.6, "center": [540, 1250] },
-      "items": [ { "type": "wall_room", "z": 0, "floor_y": 1500 },
-                 { "type": "actor", "z": 50, "who": "a", "x": 540, "foot": 1900, "view": "front",
-                   "hold": { "at": [540, 1330], "item": { "type": "envelope", "w": 520, "h": 330 } } } ],
-      "ui": [ { "parts": [["seven", "bold", 40]], "y": 170 } ] }
-  ]
+  {
+   "title": "TABLE OVER FACE",
+   "caption": "expect FACE_OCCLUDED + SEATED_NO_SEAT",
+   "size": "medium",
+   "hero": "a",
+   "items": [
+    {
+     "type": "wall_room",
+     "z": 0
+    },
+    {
+     "type": "actor",
+     "z": 30,
+     "who": "a",
+     "x": 540,
+     "foot": 1800,
+     "seated": true
+    },
+    {
+     "type": "table",
+     "z": 40,
+     "y": 900
+    }
+   ],
+   "ui": [
+    {
+     "parts": [
+      [
+       "four",
+       "bold",
+       40
+      ]
+     ],
+     "y": 200
+    },
+    {
+     "parts": [
+      [
+       "five",
+       "bold",
+       40
+      ]
+     ],
+     "y": 600
+    },
+    {
+     "parts": [
+      [
+       "six",
+       "bold",
+       40
+      ]
+     ],
+     "y": 1300
+    }
+   ]
+  },
+  {
+   "title": "CARD ON HAIR, HIDDEN HANDS",
+   "caption": "expect UI_OVER_HEAD + HAND_HIDDEN",
+   "size": "close",
+   "hero": "a",
+   "camera": {
+    "zoom": 1.6,
+    "center": [
+     540,
+     1250
+    ]
+   },
+   "items": [
+    {
+     "type": "wall_room",
+     "z": 0,
+     "floor_y": 1500
+    },
+    {
+     "type": "actor",
+     "z": 50,
+     "who": "a",
+     "x": 540,
+     "foot": 1900,
+     "view": "front",
+     "hold": {
+      "at": [
+       540,
+       1330
+      ],
+      "item": {
+       "type": "envelope",
+       "w": 520,
+       "h": 330
+      }
+     }
+    }
+   ],
+   "ui": [
+    {
+     "parts": [
+      [
+       "seven",
+       "bold",
+       40
+      ]
+     ],
+     "y": 170
+    }
+   ]
+  },
+  {
+   "title": "READABLE TEXT BEHIND THE HERO",
+   "caption": "expect FOCUS_MISS",
+   "size": "medium",
+   "hero": "a",
+   "items": [
+    {
+     "type": "wall_room",
+     "z": 0,
+     "floor_y": 1500
+    },
+    {
+     "type": "letter",
+     "z": 5,
+     "box": [
+      100,
+      500,
+      520,
+      900
+     ],
+     "lines": [
+      "Untuk Kamu"
+     ],
+     "size": 40,
+     "seal": false
+    },
+    {
+     "type": "actor",
+     "z": 30,
+     "who": "a",
+     "x": 700,
+     "foot": 1800,
+     "s": 0.9
+    }
+   ],
+   "focus_z": 30,
+   "dof": 3.0
+  },
+  {
+   "title": "WORD WIDER THAN ITS PAPER",
+   "caption": "expect TEXT_OVERFLOW",
+   "size": "insert",
+   "items": [
+    {
+     "type": "wall_room",
+     "z": 0,
+     "floor_y": 1500
+    },
+    {
+     "type": "letter",
+     "z": 5,
+     "box": [
+      300,
+      600,
+      520,
+      820
+     ],
+     "lines": [
+      "Supercalifragilisticexpialidocious_panjang_sekali_bukan_main"
+     ],
+     "size": 60,
+     "seal": false
+    }
+   ]
+  }
+ ]
 }

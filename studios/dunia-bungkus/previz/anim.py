@@ -64,6 +64,40 @@ def mouth_at(words, who, t):
     return 0.0
 
 
+def _back(t):
+    c1 = 1.70158
+    c3 = c1 + 1
+    return 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2
+
+
+def _blinking(t, who):
+    """A blink every ~3.3 s (different phase per character), 4 frames long."""
+    ph = (zlib.crc32(str(who).encode()) % 1000) / 1000.0 * 3.3
+    return ((t + ph) % 3.3) < 0.13
+
+
+_NO_POP = {'sky', 'wall_room', 'mist', 'glow', 'sun', 'moon', 'honest_shadow'}
+
+
+def _popup(s, t_in):
+    """Pop-up book build: every piece of paper rises and unfolds into place, back to front.
+    shot.popup = {dur: 0.9, stagger: 0.07, rise: 140, t0: 0}. Pieces appear in z order."""
+    pu = s.get('popup')
+    if not pu or t_in is None:
+        return
+    dur, stag, rise, t0 = pu.get('dur', 0.9), pu.get('stagger', 0.07), pu.get('rise', 140), pu.get('t0', 0.0)
+    pieces = sorted([it for it in s['items'] if it.get('type') not in _NO_POP and 'xf' not in it], key=lambda i: i.get('z', 0))
+    for rank, it in enumerate(pieces):
+        k = (t_in - t0 - rank * stag) / dur
+        if k >= 1:
+            continue
+        if k <= 0:
+            it['xf'] = {'s': 0.001, 'dy': rise}
+            continue
+        e = _back(k)
+        it['xf'] = {'s': max(0.001, e), 'dy': rise * (1 - ease(k, 'out'))}
+
+
 # ------------------------------------------------------------------ shot at time u
 def _apply_tweens(it, u):
     for tw in it.get('tween', []):
@@ -81,7 +115,7 @@ def _apply_tweens(it, u):
     it.pop('keys', None)
 
 
-def shot_at(board, shot, u, t_abs, words, frame_no):
+def shot_at(board, shot, u, t_abs, words, frame_no, t_in=None):
     """Resolve the storyboard shot into the static shot dict for time u (0..1 of the shot)."""
     s = copy.deepcopy(shot)
     cam = s.get('camera', {})
@@ -98,10 +132,13 @@ def shot_at(board, shot, u, t_abs, words, frame_no):
     s['camera'] = c0
     s.pop('camera_to', None)
     idle = s.get('idle', True)
+    _popup(s, t_in)
     for it in s['items']:
         _apply_tweens(it, u)
         if it.get('type') == 'actor':
             who = it.get('who')
+            if _blinking(t_abs, who):
+                it['blink'] = True
             m = mouth_at(words, who, t_abs)
             if m > 0.04:
                 it['mouth'] = m
@@ -129,8 +166,12 @@ def draw_subtitles(img, subs, t, K=None):
     size = int(66 * K)
     f = paper.font('sans_bold', size)
     words = g['words']
-    # break into at most 2 lines by width
+    # break into lines by width; a word wider than the caption area shrinks the whole caption so nothing leaves the frame
     maxw = int(920 * K)
+    widest = max(dr.textlength(w['w'], font=f) for w in words)
+    if widest > maxw:
+        size = max(int(24 * K), int(size * maxw / widest))
+        f = paper.font('sans_bold', size)
     lines, cur, curw = [], [], 0
     sp = dr.textlength(' ', font=f)
     for i, w in enumerate(words):
@@ -189,12 +230,12 @@ def blend(kind, a, b, p):
 
 # ------------------------------------------------------------------ the frame
 def render_frame(tl, shot_idx, f):
-    """Frame f (absolute, 30 fps grid) of shot `shot_idx` of the timeline -> float RGB (H,W,3). No transition."""
+    """Frame f (absolute, 24 fps grid) of shot `shot_idx` of the timeline -> float RGB (H,W,3). No transition."""
     sh = tl['shots'][shot_idx]
     a, b = sh['a'], sh['b']
     u = (f - a) / max(1, (b - a - 1))
     t_abs = f / tl['fps']
-    shot = shot_at(tl['board'], sh['shot'], max(0.0, min(1.0, u)), t_abs, tl['words'], f)
+    shot = shot_at(tl['board'], sh['shot'], max(0.0, min(1.0, u)), t_abs, tl['words'], f, t_in=(f - a) / tl['fps'])
     paper.GRAIN_SEED[0] = 1000 + f
     S, _look = stage.render_shot(tl['board'], shot, None)
     return S.final

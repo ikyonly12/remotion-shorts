@@ -100,7 +100,7 @@ function verify(f, ep, id) {
   const size = Number(p.format.size);
   if (!v || v.width !== 1080 || v.height !== 1920) bad.push(`size ${v?.width}x${v?.height}, need 1080x1920`);
   const [n, d] = (v?.r_frame_rate ?? "0/1").split("/").map(Number);
-  if (Math.abs(n / d - 30) > 0.01) bad.push(`fps ${(n / d).toFixed(2)}, need 30`);
+  if (Math.abs(n / d - 24) > 0.01) bad.push(`fps ${(n / d).toFixed(2)}, need 24`);
   if (Math.abs(dur - tl.duration_s) > 0.25) bad.push(`duration ${dur.toFixed(2)} s, timeline says ${tl.duration_s} s (a shard is missing or cut short)`);
   if (!a) bad.push("no audio stream");
   else if (Number(a.sample_rate) !== 48000) bad.push(`audio ${a.sample_rate} Hz, need 48000`);
@@ -114,7 +114,7 @@ function verify(f, ep, id) {
   }
   fs.mkdirSync(path.dirname(f.renderOk), { recursive: true });
   writeJson(f.renderOk, { run_id: id, mp4: path.relative(P.root, f.mp4).split(path.sep).join("/"), duration_s: +dur.toFixed(2), size_mb: +(size / 1048576).toFixed(1), checked: new Date().toISOString() });
-  console.log(`✓ render OK: ${path.relative(P.root, f.mp4)}  ${dur.toFixed(1)} s, ${(size / 1048576).toFixed(1)} MB, 1080x1920 30 fps, audio 48 kHz`);
+  console.log(`✓ render OK: ${path.relative(P.root, f.mp4)}  ${dur.toFixed(1)} s, ${(size / 1048576).toFixed(1)} MB, 1080x1920 24 fps, audio 48 kHz`);
   console.log("  open the mp4 and watch it once, then: node studio.mjs close");
   return true;
 }

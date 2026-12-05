@@ -4,7 +4,7 @@ Story text (names, letters) always arrives through p; no prop knows a story.
 """
 import numpy as np
 import cv2
-from paper import M, hexc, blur, shift, rotate_about, world_grid, push, pop, LZ, K, W, H
+from paper import M, hexc, blur, shift, rotate_about, world_grid, push, pop, LZ, K, W, H, text_w, fit_text, wrap_text
 
 REG = {}
 ANCHORS = {}
@@ -345,7 +345,10 @@ def calendar(S, p, ctx):
     x, y = p['x'], p['y']
     S.paper(M().rr(x, y, x + 150, y + 190, 4).get(), '#f4ecd8', h=4)
     S.ink(M().rr(x, y, x + 150, y + 44, 4).get(), '#b8352a')
-    S.text_ink(M().text(x + 75, y + 32, g(p, 'month', 'DES'), 'sans_bold', 26, anchor='ms').get(), '#f4ecd8', 'calendar', 'decor')
+    month = str(g(p, 'month', 'DES'))
+    S.text_ink(M().text(x + 75, y + 32, month, 'sans_bold', fit_text('sans_bold', month, 26, 120), anchor='ms').get(), '#f4ecd8', 'calendar', 'decor',
+               within=M().rr(x + 6, y + 2, x + 144, y + 44, 3).get())
+    S.mark_readable(M().rr(x, y, x + 150, y + 190, 4).get())   # a calendar is read, not lit: glows must not wash it
     gr = M()
     for i in range(20):
         gr.rr(x + 14 + (i % 5) * 26, y + 60 + (i // 5) * 30, x + 30 + (i % 5) * 26, y + 74 + (i // 5) * 30, 2)
@@ -522,8 +525,11 @@ def envelope(S, p, ctx):
     if g(p, 'to'):
         # text_role "read": the viewer must read it (QA: legible + uncovered); "decor": texture only
         # centred: hands grip the envelope at its edges (+-0.4 w), so the address stays clear of thumbs
-        S.text_ink(R(M().text(cx, y0 + h * 0.66, p['to'], 'hand', h * 0.17, anchor='ms').get()), '#2a2622', p['to'],
-                   'world' if g(p, 'text_role', 'read') == 'read' else 'decor')
+        # the address is FITTED to the paper (never wider than 70% of it) and clipped to the inside of the sheet
+        sz = fit_text('hand', p['to'], h * 0.17, w * 0.70, min_size=h * 0.07)
+        S.text_ink(R(M().text(cx, y0 + h * 0.66, p['to'], 'hand', sz, anchor='ms').get()), '#2a2622', p['to'],
+                   'world' if g(p, 'text_role', 'read') == 'read' else 'decor',
+                   within=R(M().rr(x0 + 9, y0 + 9, x0 + w - 9, y0 + h - 9, 2).get()))
     S.mark_readable(sheet)
 
 
@@ -540,10 +546,27 @@ def letter(S, p, ctx):
         yy = y0 + 160 + i * lh
         rule.line([(x0 + 20, yy + 12), (x1 - 30, yy + 12 + tilt * 30 * (x1 - x0) / (x1 - x0))], 2)
     S.ink(rule.get() * sheet, '#9ab0c4', 0.6)
-    size = g(p, 'size', 52)
-    for i, t in enumerate(p.get('lines', [])):
+    # The writing is FITTED to the sheet: wrapped to the width of the paper at this tilt, shrunk (size and line
+    # height together) until every line fits above the bottom margin, rotated with the ruled lines, and
+    # clipped to the inside of the sheet. If it still cannot fit, qa.py fails TEXT_OVERFLOW.
+    size0 = g(p, 'size', 52)
+    max_w = (x1 - max(0, tilt) * 25) - (x0 + 50 + max(0, -tilt) * 15) - 34
+    slope = float(np.degrees(np.arctan2(tilt * 30, x1 - x0)))
+    src = [t for t in p.get('lines', [])]
+    for f in np.arange(1.0, 0.5, -0.05):
+        size, lh_f = size0 * f, lh * f
+        rows = []
+        for t in src:
+            rows += wrap_text('hand', t, size, max_w) if t else ['']
+        rows_max = int((y1 - 46 - (y0 + 160)) / lh_f) + 1
+        if len(rows) <= rows_max and all(text_w('hand', size, r) <= max_w for r in rows):
+            break
+    inner = M().poly([(x0 + 14, y0 + 14), (x1 - 14, y0 + tilt * 30 + 14), (x1 - tilt * 25 - 14, y1 - 14), (x0 - tilt * 15 + 14, y1 - tilt * 25 - 14)]).get()
+    for i, t in enumerate(rows):
         if t:
-            S.text_ink(M().text(x0 + 50, y0 + 160 + i * lh, t, 'hand', size).get(), '#2a2622', t, 'world')
+            yy = y0 + 160 + i * lh_f
+            m = M().text(x0 + 50, yy, t, 'hand', size).get()
+            S.text_ink(rotate_about(m, x0 + 50, yy, slope) if abs(slope) > 0.05 else m, '#2a2622', t, 'world', within=inner)
     if g(p, 'seal', True):
         S.paper(M().ell(x1 - 150, y1 - 180, 60, 52).get(), '#b8352a', h=3, thick=2)
     S.mark_readable(sheet)

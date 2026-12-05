@@ -17,6 +17,10 @@ Per shot                                    | origin of the rule
   UI_OVER_HEAD   card sits on head/hair/bun   | hook card touching Mbah's hair
   SEATED_NO_SEAT seated actor without a seat  | Mbah floating at the night table
   HAND_HIDDEN    grip hand hidden by its prop | hands reading as stubs under an envelope
+  FOCUS_MISS     hero face / readable text blurred, or the whole frame blurred | focus plane in front of the subject
+  LOOK_OVEREXPOSED burnt-out share / face too bright | glow washing faces and paper
+  TEXT_OVERFLOW  writing crosses the edge of its paper/card | letter lines running past the sheet
+  UI_TEXT_TOO_LONG card text shrunk below 60%  | unreadable tiny card
 Storyboard
   UI_CARD_BUDGET <= 5 cards per video         | too much on-screen text
   VIEW_MONOTONY  hero not front-facing in >60%| every character always faces camera
@@ -25,7 +29,7 @@ Storyboard
 """
 import numpy as np
 import cv2
-from paper import luma, K
+from paper import luma, K, exposure_report
 from ui import SAFE
 
 HERO_MIN = {'wide': 0.14, 'medium': 0.32, 'close': 0.45, 'insert': 0.0}
@@ -50,6 +54,47 @@ def check_shot(S, look, shot):
         if not lo <= v <= hi:
             (fail if k == 'luma_p50' else warn)('LOOK_LUMA', f'{k}={v:.2f} outside {lo}..{hi} ({look["id"]})',
                                                  'change set colours/light or the shot look; exposure is already automatic')
+
+    # ---- exposure: the grade already pulled the glows back; whatever still burns out is a failure
+    rep = exposure_report(S, S.world_img)
+    stats['burnt'] = rep['clip']
+    stats['glow_scale'] = round(float(getattr(S, 'glow_scale', 1.0)), 2)
+    if rep['clip'] > 0.03:
+        fail('LOOK_OVEREXPOSED', f'{rep["clip"]:.1%} of the frame is burnt out (glow scale had to drop to {stats["glow_scale"]})',
+             'lower the "strength" of the glow items / move the lamp glow off the subject; do not stack several glows on one area')
+    stats['haze'] = round(float(getattr(S, 'haze', 0.0)), 3)
+    if stats['haze'] > 0.45:
+        fail('LOOK_OVEREXPOSED', f'{stats["haze"]:.0%} of the frame sits inside a light wash even after the glows were pulled back',
+             'shrink the glow items ("rx"/"ry" under ~450) or remove one: a lamp prop already adds its own glow')
+    for n, f in rep['faces'].items():
+        if f['mean'] > 225 or f['burnt'] > 0.06:
+            fail('LOOK_OVEREXPOSED', f'{n.split(":", 1)[-1]} face is washed out (mean luma {f["mean"]:.0f}, {f["burnt"]:.0%} burnt)',
+                 'move the glow away from the face or lower its strength; faces are protected but a glow centred on one still blows it')
+
+    # ---- focus: the subject must be sharp, and something must be sharp
+    foc = next((n for n in S.notes if n['kind'] == 'focus'), None)
+    hero_who = next((n['who'] for n in S.notes if n['kind'] == 'hero'), None)
+    soft = 1.4 * K          # screen px of blur sigma at which a face/readable text visibly loses focus
+    for n, sg in S.blur_sig.items():
+        t = S.tracked.get(n)
+        if not t or sg < soft:
+            continue
+        if t['kind'] == 'face' and t['meta'].get('who') == hero_who:
+            fail('FOCUS_MISS', f'{hero_who} (the hero) is out of focus (blur {sg / K:.1f}px)',
+                 f'the focus plane ({foc and foc["plane"]}) is in front of the hero: set "focus_z" <= the hero z, or "focus": false')
+        elif t['kind'] == 'text' and t['mask'].sum() > 10:
+            fail('FOCUS_MISS', f'readable text "{n.split(":", 2)[-1][:28]}" is blurred (blur {sg / K:.1f}px)',
+                 'put "focus_on": "<id of that item>" on the shot, or mark the text role "decor" if it is meant to be background')
+    if foc and foc['plane'] is not None and foc['dof'] > 0:
+        gray = cv2.cvtColor((S.world_img * 255).astype(np.uint8), cv2.COLOR_RGB2GRAY)
+        lap = cv2.Laplacian(gray, cv2.CV_32F)
+        h_, w_ = lap.shape
+        cell = max(8, h_ // 12)
+        sharp = [float(np.abs(lap[y:y + cell, x:x + cell]).mean()) for y in range(0, h_ - cell, cell) for x in range(0, w_ - cell, cell)]
+        stats['sharp_cells'] = float(np.mean([v > 1.2 for v in sharp]))
+        if stats['sharp_cells'] < 0.04:
+            fail('FOCUS_MISS', 'nothing in the frame is in focus (the whole picture is soft)',
+                 'the focus plane is above every layer: lower "focus_z" to the subject z, or reduce "dof"')
 
     lum = _rel_lum(S.final)
     for mask, kind, label in S.texts:
@@ -89,6 +134,8 @@ def check_shot(S, look, shot):
     for n in S.notes:
         if n['kind'] == 'ui_card':
             x0, y0, x1, y1 = n['rect']
+            if n.get('shrunk', 1.0) < 0.6:
+                fail('UI_TEXT_TOO_LONG', f'card "{n["text"][:24]}" had to shrink to {n["shrunk"]:.0%} to fit', 'shorten the card text or split it into two cards')
             if y0 < SAFE['top'] or y1 > SAFE['bottom'] or x0 < SAFE['left'] or x1 > SAFE['right']:
                 fail('UI_SAFE_ZONE', f'card "{n["text"][:24]}" at y {y0:.0f}..{y1:.0f}', f'keep cards between y {SAFE["top"]} and {SAFE["bottom"]} (Shorts UI covers the rest)')
             for fm in faces:
@@ -99,6 +146,8 @@ def check_shot(S, look, shot):
                 ov = float((hm * n['mask']).sum()) / max(float(hm.sum()), 1)
                 if ov > 0.03:
                     fail('UI_OVER_HEAD', f'card "{n["text"][:24]}" sits on {ov:.0%} of {who}\'s head/hair', 'move the card (y) or reframe (camera.center) so there is clear space above the head')
+        elif n['kind'] == 'text_overflow' and n['over'] > 0.01:
+            fail('TEXT_OVERFLOW', f'"{n["label"][:30]}" runs {n["over"]:.0%} past the edge of its paper', 'shorten the text, enlarge the paper (w/h or box), or lower "size"; props fit the text, this one cannot fit at all')
         elif n['kind'] == 'seated_no_seat':
             fail('SEATED_NO_SEAT', f'{n["who"]} is "seated" but sits on nothing', 'add a seat item with an "id" (chair, rattan_chair, bicycle...) and give the actor "sit_on": "@<id>" (or "sit_on": "floor" for lesehan)')
         elif n['kind'] == 'hand_hidden' and n['hidden'] > 0.6:

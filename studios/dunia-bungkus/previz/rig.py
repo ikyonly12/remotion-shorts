@@ -123,7 +123,7 @@ def hip_height(B, foot, seated, seat_y=None):
 
 def actor(S, ap, x, foot, s=1.0, view='front', facing=1, arms='down', expr='neutral', look=0.0, seated=False,
           targets=None, leg_targets=None, hand_poses=None, hold_draw=None, head_drop=0.0, ground=True, name='actor',
-          painter=None, seat_y=None, mouth=None):
+          painter=None, seat_y=None, mouth=None, blink=None):
     """Draw (or, with a MaskPainter, silhouette) one character. Returns anchors."""
     if view not in VIEWS:
         raise ValueError(f'[RIG_VIEW] "{view}" FIX: one of {VIEWS}')
@@ -452,7 +452,9 @@ def actor(S, ap, x, foot, s=1.0, view='front', facing=1, arms='down', expr='neut
         line_c = '#2a1a10'
         brow_c = hair.get('color', '#2a1608') if not elder else '#8a8278'
         for ex, wsc in eyes:
-            if expr == 'smile':
+            if blink:
+                pt.ink(M().line([(ex - 0.12 * r * wsc, ey + 0.03 * r), (ex + 0.12 * r * wsc, ey + 0.03 * r)], 7 * s).get(), line_c)
+            elif expr == 'smile':
                 pt.ink(M().arc(ex, ey + 0.04 * r, 0.15 * r * wsc, 0.11 * r, 200, 340, 7 * s).get(), line_c)
             else:
                 big = {'hope': 0.12, 'surprised': 0.13, 'sad': 0.085, 'neutral': 0.1, 'happy': 0.1, 'longing': 0.095}[expr]

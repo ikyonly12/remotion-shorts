@@ -6,6 +6,8 @@ This folder (`studios/dunia-bungkus/`) is a self-contained paper-diorama Shorts 
 
 **Start: `cd studios/dunia-bungkus && node studio.mjs status`** then follow `node studio.mjs next`. Topics: `node studio.mjs explain`.
 
+# workflow — what ANY model does, in order
+
 You can be Claude, GPT, Gemini, a local model or a human. Everything is in files and one CLI.
 Read nothing else first. Run these from `studios/dunia-bungkus`:
 
@@ -23,6 +25,7 @@ Read nothing else first. Run these from `studios/dunia-bungkus`:
    mix      music-box bed + foley, -14 LUFS    `node studio.mjs mix`
    render   cloud only, 16 shards              `node studio.mjs render`, then `render --fetch`
    close    canon + ledger + release claim     `node studio.mjs close`
+   (optional) `node studio.mjs publish-kit`   title, caption, PINNED A/B comment, hashtags -> publish.md
 6. `node studio.mjs sync push --yes`               hand over your work (commits ONLY the studio folder)
 7. after publishing: the viewers vote in the comments; whoever runs next: `node studio.mjs vote --arc <id> --comments <file>`
    (or `--none` for the default). The next episode of that arc stays locked ("WAITING FOR VOTES") until then.
@@ -30,6 +33,8 @@ Read nothing else first. Run these from `studios/dunia-bungkus`:
 ## the schedule
 3 videos a day = 3 lanes (pagi 07:00, siang 12:00, malam 19:00 WIB). One cohort = 3 arcs = 3 characters, each
 finishing in exactly 7 days (day 7 = finale). `node studio.mjs board` shows today and what is late.
+Look of the world: paper layers have depth (z). The camera parallaxes by z, `popup` builds the set like a pop-up book,
+`explain storyboard` and `explain previz` list every prop and motion field.
 A new cohort needs 3 new arcs: `node studio.mjs new-arc --id <slug> --lead <char-id> ...` (see `explain arc`).
 
 ## rules that never bend

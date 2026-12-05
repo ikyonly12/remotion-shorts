@@ -1,6 +1,6 @@
 """Shard renderer: timeline.json frames [--first, --last) -> one mp4 (video only).
 
-Looks: the painter makes 15 unique frames per second; each is shown twice at 30 fps
+Looks: the painter makes 12 unique frames per second; each is shown twice at 24 fps
 ("on twos", like a filmed miniature). Frames are a pure function of (timeline, frame number),
 so any shard can run on any machine and the stitched result is seamless.
 
@@ -55,7 +55,7 @@ def main():
         tl = json.load(f)
     last = tl['total_frames'] if a.last is None else min(a.last, tl['total_frames'])
     fps = tl['fps']
-    step = max(1, round(fps / tl.get('unique_fps', 15)))
+    step = max(1, round(fps / tl.get("unique_fps", 12)))
     frames = unique_frames(a.first - (a.first % step), last, step)
     t0 = time.time()
     import cv2

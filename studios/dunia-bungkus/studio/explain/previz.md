@@ -10,11 +10,18 @@ for one episode. If a problem needs new drawing, add it to `previz/` as a reusab
 { "title", "subtitle", "look": "paper_diorama", "card_budget": 5,
   "cast": { "<id>": <appearance> },          # same shape as bible.json "appearance"
   "shots": [ { "title", "caption", "size": wide|medium|close|insert, "hero": "<cast id>",
-               "look"?, "camera"?: {"zoom", "center": [x,y]}, "focus_z"?, "dof"?, "key"?: [x,y], "light"?: [dx,dy],
+               "look"?, "camera"?: {"zoom", "center": [x,y]}, "focus_z"?, "focus_on"?: "<item id>", "focus"?: false, "dof"?, "dof_span"?, "key"?: [x,y], "light"?: [dx,dy],
                "items": [ {"type", "z", ...params} ], "ui"?: [card] } ] }
 ```
 World canvas is 1080 x 1920 (y down). Items draw in `z` order: bigger z = closer to camera.
-Items with z < `focus_z` are blurred once (depth of field).
+Depth of field: the focus plane is `focus_z`, but the focal subject (the hero actor, or the item named by `focus_on`) is
+ALWAYS in focus: a `focus_z` above its z is pulled down to it. Layers behind the plane get softer in steps (farther =
+softer, `dof` is the strength, `dof_span` how deep the falloff goes), layers well in front of it (z > plane + 14, e.g.
+grass and leaves) are soft too. A `"size": "close"` shot with a hero focuses on the hero by itself; `"focus": false`
+turns depth of field off. Readable text must stay sharp: if it sits behind the hero, use `focus_on` or role "decor".
+Lighting is corrected by the grade, not by you: glows are summed and capped, faces and calendars/letters/envelopes are
+protected, and when a frame still washes out the glows are pulled back. Keep glow items small (`rx`/`ry` < ~450).
+Text written on paper (letter lines, envelope address, calendar month) is auto-wrapped and shrunk to fit its sheet.
 
 ## appearance (cast)
 `body` elder|adult|kid · `skin` · `hair` {style sanggul|short|pigtails, color, accent}
@@ -69,6 +76,10 @@ HAND_HIDDEN grip hand/forearm hidden behind the held prop -> drop "at" (waist de
 [SEAT_Z] seat drawn in front of its sitter -> seat z lower than the actor
 HERO_SIZE -> camera.zoom up or bigger s ; CONTAINER_FILL -> author tin contents wider/taller
 HONEST_SHADOW too faint -> strength up, lighter wall ; HOLD_OUT_OF_REACH -> actor closer to the prop
+FOCUS_MISS hero face or readable text blurred / whole frame soft -> focus_z <= subject z, focus_on, or "focus": false
+LOOK_OVEREXPOSED burnt-out frame, washed face or a frame-wide glow wash -> smaller/weaker glow items, one glow per area
+TEXT_OVERFLOW writing runs past its paper -> shorter text, bigger paper (w/h or box), smaller size
+UI_TEXT_TOO_LONG card text shrank below 60% to fit -> shorter text or two cards
 UI_CARD_BUDGET / VIEW_MONOTONY (>60% front) / SIZE_VARIETY (<3 sizes) / LOOP (last shot unlike first)
 
 ## Motion (used by the video, ignored by `previz` stills)

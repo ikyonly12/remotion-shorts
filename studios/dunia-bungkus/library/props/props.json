@@ -43,6 +43,14 @@
     "money": "banknotes and coins, loose or stacked",
     "kresek": "clear plastic bag, translucent",
     "awning": "market stall canopy with scalloped edge",
-    "kite": "paper kite with a tail"
+    "kite": "paper kite with a tail",
+    "rooftops": "far row of small kampung houses",
+    "palm": "coconut palm of paper segments and fronds",
+    "pole": "tiang listrik with sagging wires",
+    "bunting": "string of paper pennants",
+    "leaves_fg": "big foreground leaves from a frame edge (high z, blurred, fastest parallax)",
+    "grass_fg": "paper grass strip with optional flowers",
+    "sunbeam": "soft warm god-rays",
+    "rim_front": "the container's rolled lip across the bottom of the frame"
   }
 }

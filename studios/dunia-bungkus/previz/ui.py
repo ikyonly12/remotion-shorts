@@ -28,8 +28,9 @@ def draw_card(S, card, look):
     pad, h = card.get('pad', 46), card.get('h', 150)
     widths = _measure(parts)
     total = sum(widths) + pad * 2
+    shrunk = 1.0
     if total > MAX_CARD_W:
-        f = (MAX_CARD_W - pad * 2) / sum(widths)
+        f = shrunk = (MAX_CARD_W - pad * 2) / sum(widths)
         parts = [(t, st, size * f) for t, st, size in parts]
         widths = [w * f for w in widths]
         h = max(96, h * (0.6 + 0.4 * f))
@@ -47,7 +48,10 @@ def draw_card(S, card, look):
     for (t, st, size), w in zip(parts, widths):
         fam, role = STYLES[st]
         m = R(M().text(xc, y + h * 0.68, t, fam, size).get())
-        S.ink(m, ui[role])
-        S.texts.append((m, 'ui', t.strip()))
+        tot = float(m.sum())
+        if tot > 1e-3:
+            S.notes.append({'kind': 'text_overflow', 'label': t.strip(), 'over': 1 - float((m * cm).sum()) / tot})
+        S.ink(m * cm, ui[role])
+        S.texts.append((m * cm, 'ui', t.strip()))
         xc += w
-    S.notes.append({'kind': 'ui_card', 'rect': rect, 'mask': cm, 'text': ''.join(p[0] for p in parts)})
+    S.notes.append({'kind': 'ui_card', 'rect': rect, 'mask': cm, 'text': ''.join(p[0] for p in parts), 'shrunk': shrunk})

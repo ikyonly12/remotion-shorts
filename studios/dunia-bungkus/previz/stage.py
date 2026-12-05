@@ -96,7 +96,7 @@ def _actor(S, it, cast, ids, ctx, hero):
     rig.actor(S, ap, x, foot, s, view=view, facing=it.get('facing', 1), arms=it.get('arms', 'down'),
               expr=it.get('expr', 'neutral'), look=it.get('look', 0.0), seated=seated, targets=targets,
               leg_targets=leg_targets, hand_poses=hand_poses, hold_draw=hold_draw, head_drop=it.get('head_drop', 0.0),
-              ground=it.get('ground', True), name=who, seat_y=seat_y, mouth=it.get('mouth'))
+              ground=it.get('ground', True), name=who, seat_y=seat_y, mouth=it.get('mouth'), blink=it.get('blink'))
     if is_hero:
         cov = S.end_capture()
         S.notes.append({'kind': 'hero', 'who': who, 'mask': cov, 'view': view})
@@ -127,13 +127,41 @@ def _honest_shadow(S, it, cast, ctx):
     S.notes.append({'kind': 'honest_shadow', 'mask': sil})
 
 
+def _layer_xf(it, ctx):
+    """Parallax + dolly: a layer nearer than the reference depth moves more when the camera moves,
+    a farther one less. Static camera => identity, so stills are unchanged. Top level only."""
+    cam = ctx.get('cam')
+    if not cam or cam['depth'] is False:
+        return None
+    d = cam['depth']
+    zref = d.get('zref', cam['zref'])
+    span = float(d.get('span', 40))
+    f = max(-1.5, min(1.5, (it.get('z', 0) - zref) / span))
+    s = 1 + (cam['z'] - 1) * float(d.get('dolly', 0.22)) * f
+    pan = float(d.get('pan', 0.35))
+    tx = cam['cx'] * (1 - s) + (cam['cx'] - 540) * pan * (-f)
+    ty = cam['cy'] * (1 - s) + (cam['cy'] - 960) * pan * (-f)
+    if abs(s - 1) < 1e-4 and abs(tx) < 1e-3 and abs(ty) < 1e-3:
+        return None
+    return (s, tx, ty)
+
+
+def _item_xf(it):
+    """Pop-up / slide of ONE item (set by anim.py `popup` / item `appear`): scale about a base point + rise."""
+    xf = it.get('xf')
+    if not xf:
+        return None
+    px, py = xf.get('pivot') or [it.get('x', it.get('x0', 540)), it.get('foot', it.get('base', it.get('y', it.get('rim_y', 1100))))]
+    s = max(0.001, xf.get('s', 1.0))
+    return (s, px * (1 - s), py * (1 - s) + xf.get('dy', 0.0))
+
+
 def render_items(S, items, ctx):
     ids = ctx['ids']
     for it in items:
         if 'id' in it:
             ids[it['id']] = it
-    focus = ctx.get('focus_z')
-    blurred = ctx.get('blurred', True)
+    cuts = ctx.get('cuts') or []
     # a seat someone sits on is drawn in two layers: back (backrest, seat) at its own z,
     # front (armrests, front legs) right after the sitter, so the sitter is IN the chair
     sat_on = {}
@@ -145,10 +173,56 @@ def render_items(S, items, ctx):
                 ids[sid].setdefault('view', {'back': 'front'}.get(it.get('view', 'front'), it.get('view', 'front')))
                 ids[sid].setdefault('facing', it.get('facing', 1))
     for it in sorted(items, key=lambda i: i.get('z', 0)):
-        if focus is not None and not blurred and it.get('z', 0) >= focus:
-            S.dof(ctx['dof'])
-            ctx['blurred'] = blurred = True
+        z = it.get('z', 0)
+        while cuts and ctx['cut_i'] < len(cuts) and z >= cuts[ctx['cut_i']][0]:
+            S.dof(cuts[ctx['cut_i']][1])      # the layers behind the focus plane get softer in steps
+            ctx['cut_i'] += 1
+        fg = ctx.get('fg_z') is not None and z > ctx['fg_z']
+        if fg:
+            before, names = S.img.copy(), set(S.tracked)
         t = it['type']
+        lx, ix = _layer_xf(it, ctx), _item_xf(it)
+        if lx:
+            push(*lx)
+        if ix:
+            push(*ix)
+        S.hmul = 1.0 + max(0.0, min(it.get('z', 0), 60)) / 36.0   # nearer paper floats higher: longer, softer gap shadow
+        _draw_item(S, it, t, ids, ctx, sat_on)
+        if ix:
+            pop()
+        if lx:
+            pop()
+        if fg:                                 # something between the lens and the focus plane: soft too
+            S.blur_since(before, ctx['dof'] * 0.8 * min(1.0, 0.4 + (z - ctx['fg_z']) / ctx['span']), names)
+    S.hmul = 1.0
+
+
+def focus_plan(shot):
+    """Where the focus plane sits. The focal subject (the hero actor, or the item named by "focus_on") is ALWAYS
+    in focus: a requested focus_z above its z is pulled down to it, so a shot can never focus in front of its
+    own subject. close/insert-free defaults: a "close" shot with a hero focuses on the hero without being asked
+    (set "focus": false to switch depth of field off)."""
+    items = shot['items']
+    zs = [i.get('z', 20) for i in items if i.get('type') == 'actor' and i.get('who') == shot.get('hero')]
+    fo = shot.get('focus_on')
+    if fo:
+        fz = [i.get('z', 0) for i in items if i.get('id') == fo]
+        if not fz:
+            raise SystemExit(f'[FOCUS_ON] "{fo}" is not an item id in this shot. FIX: give the item an "id" or fix "focus_on"')
+        zs = fz + zs
+    req = shot.get('focus_z')
+    if shot.get('focus') is False:
+        return {'plane': None, 'requested': req, 'focal': min(zs) if zs else None}
+    if req is None and shot.get('size') == 'close' and zs:
+        req = min(zs)
+    if req is None:
+        return {'plane': None, 'requested': None, 'focal': min(zs) if zs else None}
+    plane = min([req] + zs)
+    return {'plane': plane, 'requested': shot.get('focus_z'), 'focal': min(zs) if zs else None}
+
+
+def _draw_item(S, it, t, ids, ctx, sat_on):
+    if True:
         if t == 'actor':
             _actor(S, it, ctx['cast'], ids, ctx, ctx.get('hero'))
             seat_id = it['sit_on'][1:].split('.', 1)[0] if it.get('seated') and isinstance(it.get('sit_on'), str) and it['sit_on'].startswith('@') else None
@@ -177,12 +251,23 @@ def render_shot(board, shot, out=None):
     z = cam.get('zoom', 1.0)
     cx, cy = cam.get('center', [540, 960])
     push(z, 540 - cx * z, 960 - cy * z)
+    hero_z = next((i.get('z', 20) for i in shot['items'] if i.get('type') == 'actor' and i.get('who') == shot.get('hero')), 20)
+    fp = focus_plan(shot)
+    plane, dof, span, tol = fp['plane'], shot.get('dof', 1.6), float(shot.get('dof_span', 24)), float(shot.get('focus_tol', 4))
+    cuts, fg_z = [], None
+    if plane is not None and dof > 0:
+        c3 = plane - tol                       # everything from here up to the plane stays sharp
+        cuts = [(c3 - span * 2 / 3, dof * 0.70), (c3 - span / 3, dof * 0.60), (c3, dof * 0.35)]
+        fg_z = plane + float(shot.get('fg_gap', 14))
+    S.notes.append({'kind': 'focus', **fp, 'dof': dof if plane is not None else 0})
     ctx = {'cast': board['cast'], 'ids': {}, 'hero': shot.get('hero'), 'render_items': None,
-           'focus_z': shot.get('focus_z'), 'dof': shot.get('dof', 1.6), 'blurred': shot.get('focus_z') is None}
-    ctx['render_items'] = lambda S_, items, c: render_items(S_, items, {**c, 'focus_z': None, 'blurred': True, 'ids': c['ids']})
+           'cam': {'z': z, 'cx': cx, 'cy': cy, 'zref': plane if plane is not None else hero_z, 'depth': shot.get('depth', {})},
+           'focus_z': plane, 'dof': dof, 'span': span, 'cuts': cuts, 'cut_i': 0, 'fg_z': fg_z}
+    ctx['render_items'] = lambda S_, items, c: render_items(S_, items, {**c, 'focus_z': None, 'cuts': [], 'fg_z': None, 'ids': c['ids'], 'cam': None})
     render_items(S, shot['items'], ctx)
-    if not ctx['blurred']:
-        S.dof(ctx['dof'])
+    while ctx['cut_i'] < len(cuts):
+        S.dof(cuts[ctx['cut_i']][1])
+        ctx['cut_i'] += 1
     reset_xf()
     world = grade(S, look, key=tuple(shot.get('key', (980, 300))))
     S.world_img = world.copy()

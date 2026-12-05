@@ -292,3 +292,167 @@ def kite(S, p, ctx):
         q = pts[3 + i * 5]
         S.paper(M().poly([(q[0] - 24 * s, q[1] - 12 * s), (q[0], q[1]), (q[0] - 24 * s, q[1] + 12 * s)]).get(), '#d94f3a' if i % 2 else '#f4e3b0', h=2)
         S.paper(M().poly([(q[0] + 24 * s, q[1] - 12 * s), (q[0], q[1]), (q[0] + 24 * s, q[1] + 12 * s)]).get(), '#d94f3a' if i % 2 else '#f4e3b0', h=2)
+
+
+# ------------------------------------------------------------------ depth dressing: layers that make a flat set read as a diorama
+@prop('rooftops')
+def rooftops(S, p, ctx):
+    """A far row of small kampung houses (a skyline of cut paper) so the background is never an empty wall."""
+    x0, x1, base = g(p, 'x0', -100), g(p, 'x1', 1200), p['base']
+    r = np.random.default_rng(g(p, 'seed', 3))
+    walls = g(p, 'walls', ['#efe0bb', '#e3cfa0', '#d9c39a', '#f2e6c8'])
+    roofs = g(p, 'roofs', ['#9a4a2a', '#b8603a', '#7d3b25', '#a85a34'])
+    s = g(p, 's', 1.0)
+    x = x0
+    while x < x1:
+        w, h = r.uniform(110, 190) * s, r.uniform(70, 130) * s
+        wall, roof = walls[int(r.integers(0, len(walls)))], roofs[int(r.integers(0, len(roofs)))]
+        S.paper(M().rr(x, base - h, x + w, base).get(), wall, h=g(p, 'h', 3), thick=1.6)
+        rh = r.uniform(40, 70) * s
+        S.paper(M().poly([(x - 12 * s, base - h), (x + w + 12 * s, base - h), (x + w * 0.78, base - h - rh), (x + w * 0.22, base - h - rh)]).get(), roof, h=g(p, 'h', 3) + 1, thick=1.6)
+        for k in range(int(r.integers(1, 3))):
+            wx = x + w * (0.2 + 0.4 * k + r.uniform(0, 0.1))
+            S.ink(M().rr(wx, base - h * 0.7, wx + 20 * s, base - h * 0.35).get(), '#5a4632', 0.8)
+        x += w + r.uniform(8, 50) * s
+
+
+@prop('palm')
+def palm(S, p, ctx):
+    """Coconut palm: curved trunk of stacked segments and a crown of paper fronds."""
+    x, base, s = p['x'], p['base'], g(p, 's', 1.0)
+    lean = g(p, 'lean', 40)
+    r = np.random.default_rng(g(p, 'seed', 9))
+    top = (x + lean * s, base - 520 * s)
+    segs = 9
+    for i in range(segs):
+        t0, t1 = i / segs, (i + 1) / segs
+        a = (x + lean * s * t0 * t0, base - 520 * s * t0)
+        b = (x + lean * s * t1 * t1, base - 520 * s * t1)
+        wd = (20 - 8 * t0) * s
+        S.paper(M().poly([(a[0] - wd, a[1]), (a[0] + wd, a[1]), (b[0] + wd * 0.9, b[1]), (b[0] - wd * 0.9, b[1])]).get(), '#8a6240' if i % 2 else '#7a5236', h=4, thick=1.4)
+    leaf = g(p, 'leaf', ['#3f7a52', '#5c9a62'])
+    for k in range(9):
+        ang = np.radians(-170 + k * 20 + r.uniform(-6, 6))
+        L = r.uniform(190, 260) * s
+        ex, ey = top[0] + np.cos(ang) * L, top[1] + np.sin(ang) * L * 0.55 + 70 * s * abs(np.cos(ang))
+        mx, my = (top[0] + ex) / 2, top[1] + (ey - top[1]) * 0.35 - 40 * s
+        S.paper(M().poly([top, (mx, my - 22 * s), (ex, ey), (mx, my + 18 * s)]).get(), leaf[k % 2], h=5 + k % 2, thick=1.6)
+    S.paper(M().ell(top[0], top[1] + 8 * s, 22 * s, 18 * s).get(), '#6e4a2c', h=5)
+
+
+@prop('pole')
+def pole(S, p, ctx):
+    """Tiang listrik with a crossbar and two sagging wires: unmistakably Indonesian street."""
+    x, base, s = p['x'], p['base'], g(p, 's', 1.0)
+    top = base - 560 * s
+    S.paper(M().rr(x - 11 * s, top, x + 11 * s, base).get(), '#6b5a48', h=5, thick=2)
+    S.paper(M().rr(x - 90 * s, top + 30 * s, x + 90 * s, top + 46 * s).get(), '#5a4a3a', h=5, thick=1.6)
+    for dx in (-80, -30, 30, 80):
+        S.paper(M().ell(x + dx * s, top + 26 * s, 8 * s, 8 * s).get(), '#d8d2c2', h=3, thick=1)
+    wx0, wx1 = g(p, 'wire_to', [x - 700, x + 700])
+    for dx, dy in ((-80, 0), (-30, 14), (30, 14), (80, 0)):
+        pts = [(x + dx * s + (wx1 - x) * t if t > 0.5 else x + dx * s + (wx0 - x) * (1 - t * 2) * 0.0, 0) for t in (0,)]
+        for side, ex in ((-1, wx0), (1, wx1)):
+            seg = []
+            for k in range(0, 21):
+                t = k / 20
+                xx = x + dx * s + (ex - x - dx * s) * t
+                yy = top + 26 * s + dy * s + 70 * s * np.sin(np.pi * t)
+                seg.append((xx, yy))
+            S.ink(M().line(seg, 2.4).get(), '#2a2420', 0.85)
+
+
+@prop('bunting')
+def bunting(S, p, ctx):
+    """Paper pennants on a string (kampung celebration flags)."""
+    x0, x1, y, sag = p['x0'], p['x1'], p['y'], g(p, 'sag', 60)
+    cols = g(p, 'colors', ['#c9433a', '#e8b84a', '#5f8f78', '#3f6a9a', '#f1e2c4'])
+    n = g(p, 'n', 12)
+    pts = [(x0 + (x1 - x0) * k / 40, y + sag * np.sin(np.pi * k / 40)) for k in range(41)]
+    S.ink(M().line(pts, 2.6).get(), '#4a3a2a', 0.9)
+    for i in range(n):
+        t = (i + 0.5) / n
+        xx = x0 + (x1 - x0) * t
+        yy = y + sag * np.sin(np.pi * t)
+        wd = (x1 - x0) / n * 0.38
+        S.paper(M().poly([(xx - wd, yy), (xx + wd, yy), (xx, yy + wd * 1.7)]).get(), cols[i % len(cols)], h=3, thick=1.2)
+
+
+@prop('leaves_fg')
+def leaves_fg(S, p, ctx):
+    """Big foreground leaves hanging in from one frame edge. Give it a high z: depth of field blurs it and
+    parallax moves it fastest, which is what sells the depth."""
+    side, y0, s = g(p, 'side', 'left'), g(p, 'y', 300), g(p, 's', 1.0)
+    r = np.random.default_rng(g(p, 'seed', 4))
+    cols = g(p, 'colors', ['#2f6a48', '#3f8458', '#5aa06a'])
+    sign = 1 if side == 'left' else -1
+    x_edge = -40 if side == 'left' else 1120
+    for i in range(g(p, 'n', 5)):
+        ang = np.radians(r.uniform(-25, 55)) if side == 'left' else np.radians(180 - r.uniform(-25, 55))
+        L = r.uniform(300, 520) * s
+        sx, sy = x_edge, y0 + i * 70 * s + r.uniform(-30, 30)
+        ex, ey = sx + np.cos(ang) * L, sy + np.sin(ang) * L
+        mx, my = (sx + ex) / 2, (sy + ey) / 2
+        nx, ny = -np.sin(ang), np.cos(ang)
+        wd = L * 0.2
+        leaf = M().poly([(sx, sy), (mx + nx * wd, my + ny * wd), (ex, ey), (mx - nx * wd, my - ny * wd)])
+        S.paper(leaf.get(), cols[i % len(cols)], h=10, thick=3)
+        S.ink(M().line([(sx, sy), (ex, ey)], 3).get(), '#1f4a33', 0.35)
+
+
+@prop('grass_fg')
+def grass_fg(S, p, ctx):
+    """A strip of paper grass blades along the bottom of a layer (with optional flowers)."""
+    x0, x1, base = g(p, 'x0', -50), g(p, 'x1', 1130), p['base']
+    r = np.random.default_rng(g(p, 'seed', 6))
+    cols = g(p, 'colors', ['#4f8f58', '#6aa860', '#3d7a50'])
+    bl = g(p, 'h', 120)
+    for ci, c in enumerate(cols):
+        m = M()
+        x = x0 + r.uniform(0, 20)
+        while x < x1:
+            hh = bl * r.uniform(0.5, 1.15)
+            lean = r.uniform(-24, 24)
+            m.poly([(x - 9, base), (x + 9, base), (x + lean, base - hh)])
+            x += r.uniform(14, 26)
+        S.paper(m.get(), c, h=5 + ci * 2, thick=1.4)
+    fl = g(p, 'flowers', None)
+    if fl:
+        m = M()
+        for _ in range(g(p, 'nf', 10)):
+            fx, fy = r.uniform(x0, x1), base - bl * r.uniform(0.7, 1.1)
+            for k in range(5):
+                t = k / 5 * 2 * np.pi
+                m.ell(fx + np.cos(t) * 11, fy + np.sin(t) * 11, 8, 8)
+        S.paper(m.get(), fl, h=4, thick=1.2)
+
+
+@prop('sunbeam')
+def sunbeam(S, p, ctx):
+    """Soft god-rays: translucent diagonal paper strips of warm light."""
+    ox, oy = g(p, 'x', 900), g(p, 'y', -100)
+    n = g(p, 'n', 5)
+    for i in range(n):
+        spread = (i - (n - 1) / 2) * 120
+        w = 60 + (i % 3) * 30
+        S.ink(M().poly([(ox - 10, oy), (ox + 10, oy), (ox + spread * 2.4 + w, oy + 1900), (ox + spread * 2.4 - w, oy + 1900)]).get(), g(p, 'color', '#fff1c4'), g(p, 'alpha', 0.13))
+
+
+@prop('rim_front')
+def rim_front(S, p, ctx):
+    """The tin's rolled lip across the BOTTOM of the frame when the camera is inside the tin: the world is
+    seen over the edge, so the container stays present in every shot."""
+    y, c, metal = g(p, 'y', 1700), g(p, 'color', '#2f5e86'), g(p, 'metal', '#c9cfcc')
+    S.paper(M().rr(-60, y, 1140, 2100).get(), c, h=14, thick=6)
+    S.ink(M().rr(-60, y - 10, 1140, y + 22).get(), metal, 0.95)
+    S.ink(M().rr(-60, y - 6, 1140, y + 2).get(), '#ffffff', 0.5)
+    S.ink(M().rr(-60, y + 22, 1140, y + 34).get(), '#000000', 0.22)
+    band, motif = g(p, 'band', '#e9dcbc'), g(p, 'motif', '#b8352a')
+    S.ink(M().rr(-60, y + 90, 1140, y + 230).get(), band)
+    fl = M()
+    for i in range(-1, 9):
+        fx, fy = 80 + i * 130, y + 160
+        for k in range(5):
+            t = k / 5 * 2 * np.pi
+            fl.ell(fx + np.cos(t) * 22, fy + np.sin(t) * 22, 16, 16)
+    S.ink(fl.get(), motif, 0.95)

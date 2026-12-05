@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "lessons": [
+    {
+      "id": "L001",
+      "ts": "2026-12-05T12:28:44.980Z",
+      "by": "claude-sonnet-5-5",
+      "code": "FOCUS_MISS",
+      "what": "focus_z in front of the hero blurred the subject; readable text behind the hero was soft",
+      "fix": "the focal subject is always in focus (focus_z clamps to it); banded depth falloff; readable text uses focus_on",
+      "gate": "previz-qa",
+      "gate_change": "previz/stage.py focus_plan + previz/qa.py FOCUS_MISS + fixture bad_board shot 4",
+      "status": "enforced"
+    },
+    {
+      "id": "L002",
+      "ts": "2026-12-05T12:28:45.400Z",
+      "by": "claude-sonnet-5-5",
+      "code": "LOOK_OVEREXPOSED",
+      "what": "stacked glows multiplied into burnt blobs and floods; faces and calendars washed out",
+      "fix": "glows are summed and soft-capped; faces and readable paper protected; the grade pulls glows back on clip/haze/face luma",
+      "gate": "previz-qa",
+      "gate_change": "previz/paper.py _lit/grade + previz/qa.py LOOK_OVEREXPOSED",
+      "status": "enforced"
+    },
+    {
+      "id": "L003",
+      "ts": "2026-12-05T12:28:45.814Z",
+      "by": "claude-sonnet-5-5",
+      "code": "TEXT_OVERFLOW",
+      "what": "letter lines and addresses ran past the edge of their paper",
+      "fix": "text is wrapped/shrunk to the sheet, clipped to it, and measured (TEXT_OVERFLOW)",
+      "gate": "previz-qa",
+      "gate_change": "previz/props.py letter/envelope/calendar + paper.text_ink within + qa.py TEXT_OVERFLOW",
+      "status": "enforced"
+    },
+    {
+      "id": "L004",
+      "ts": "2026-12-05T12:28:46.490Z",
+      "by": "claude-sonnet-5-5",
+      "code": "FPS",
+      "what": "studio frame rate chosen 24, not 30/60",
+      "fix": "FPS=24, unique_fps=12 (on twos); one source of truth in storyboard.mjs",
+      "gate": "previz-qa",
+      "gate_change": "studio/lib/storyboard.mjs FPS + render.mjs verify",
+      "status": "enforced"
+    }
+  ]
+}
