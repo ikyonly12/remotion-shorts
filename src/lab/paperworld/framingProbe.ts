@@ -8,7 +8,19 @@ import { resolvePaperLook } from "../../core/paperWorld";
 import sceneJson from "./scene.json";
 
 type Finding = { code: string; where: string; what: string; fix: string };
-const scene = sceneJson as unknown as { segment_frames: number; shots: { id: number; probe: string; cast: { facing?: string }[] }[] };
+type FrameSpec = { hero_h?: [number, number]; subjects?: string[]; whole?: string[] };
+const scene = sceneJson as unknown as { segment_frames: number; shots: { id: number; probe: string; cast: { facing?: string }[]; frame?: FrameSpec }[] };
+
+/** Screen-space box (NDC) of an object's world bounding box. */
+function ndcBox(o: THREE.Object3D, cam: THREE.Camera) {
+  const b = new THREE.Box3().setFromObject(o, true);
+  const xs: number[] = [], ys: number[] = [];
+  for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) {
+    const p = new THREE.Vector3(x, y, z).project(cam);
+    xs.push(p.x); ys.push(p.y);
+  }
+  return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), box: b };
+}
 
 export function runFraming(): { findings: Finding[]; rows: unknown[] } {
   const look = resolvePaperLook();
@@ -51,7 +63,38 @@ export function runFraming(): { findings: Finding[]; rows: unknown[] } {
     const away = shot.cast[0]?.facing === "away";
     if (!away && dot < 0.25) findings.push({ code: "PAPER_FACING", where, what: `hero turned away from camera (dot ${dot.toFixed(2)}) but shot is not facing "away"`, fix: "set yaw toward the camera or declare facing: away" });
     if (away && dot > -0.25) findings.push({ code: "PAPER_FACING", where, what: `shot says facing away but hero faces camera (dot ${dot.toFixed(2)})`, fix: "fix yaw" });
-    rows.push({ probe: p.probe, frame: p.frame, head_ndc: [+ndcH.x.toFixed(2), +ndcH.y.toFixed(2)], feet_ndc: [+ndcF.x.toFixed(2), +ndcF.y.toFixed(2)], head_screen_h: +(Math.abs(new THREE.Vector3(0, 0.4, 0).applyMatrix4(head.matrixWorld).project(cam).y - new THREE.Vector3(0, 0, 0).applyMatrix4(head.matrixWorld).project(cam).y) / 2).toFixed(3), facing_dot: +dot.toFixed(2), blocker });
+    // per-probe framing contract from scene.json "frame"
+    const spec = shot.frame ?? {};
+    const pb = ndcBox(puppet, cam);
+    const heroH = (Math.min(pb.y1, 1) - Math.max(pb.y0, -1)) / 2;
+    if (spec.hero_h && (heroH < spec.hero_h[0] || heroH > spec.hero_h[1])) findings.push({ code: "PAPER_HERO_SCALE", where, what: `hero fills ${(heroH * 100).toFixed(0)} % of frame height, band ${spec.hero_h.map((x) => x * 100).join("-")} %`, fix: "move the camera in/out (scene.json camera) until the hero size is in its band" });
+    for (const name of spec.whole ?? []) {
+      const o = world.root.getObjectByName(name);
+      if (!o) { findings.push({ code: "PAPER_SUBJECT_MISSING", where, what: `no object "${name}"`, fix: "name the object in the fixture" }); continue; }
+      const nb = ndcBox(o, cam);
+      if (nb.x0 < -0.97 || nb.x1 > 0.97 || nb.y0 < -0.97 || nb.y1 > 0.97) findings.push({ code: "PAPER_SUBJECT_CROPPED", where, what: `"${name}" cut by the frame edge (ndc x ${nb.x0.toFixed(2)}..${nb.x1.toFixed(2)}, y ${nb.y0.toFixed(2)}..${nb.y1.toFixed(2)})`, fix: "pull the camera back or move the object; it must be whole" });
+    }
+    for (const name of spec.subjects ?? []) {
+      const o = world.root.getObjectByName(name);
+      if (!o) { findings.push({ code: "PAPER_SUBJECT_MISSING", where, what: `no object "${name}"`, fix: "name the object in the fixture" }); continue; }
+      const b = new THREE.Box3().setFromObject(o, true);
+      const c = b.getCenter(new THREE.Vector3()), h = b.getSize(new THREE.Vector3()).multiplyScalar(0.3);
+      let clear = 0, n = 0;
+      for (const [dx, dy] of [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        const pt = c.clone().add(new THREE.Vector3(dx * h.x, dy * h.y, 0));
+        const nd = pt.clone().project(cam);
+        n++;
+        if (Math.abs(nd.x) > 1 || Math.abs(nd.y) > 1 || nd.z > 1) continue;
+        ray.set(cam.position, pt.clone().sub(cam.position).normalize());
+        ray.far = pt.distanceTo(cam.position) + 0.5;
+        const hh = ray.intersectObject(world.root, true).filter((x) => visibleChain(x.object) && (x.object as THREE.Mesh).isMesh);
+        let mine = false;
+        if (hh.length) for (let q: THREE.Object3D | null = hh[0].object; q; q = q.parent) if (q === o) mine = true;
+        if (mine) clear++;
+      }
+      if (clear / n < 0.6) findings.push({ code: "PAPER_SUBJECT_OCCLUDED", where, what: `"${name}" visible at ${clear}/${n} sample points`, fix: "move the camera off the hero's back / the blocker so the subject reads" });
+    }
+    rows.push({ probe: p.probe, hero_h: +heroH.toFixed(2), frame: p.frame, head_ndc: [+ndcH.x.toFixed(2), +ndcH.y.toFixed(2)], feet_ndc: [+ndcF.x.toFixed(2), +ndcF.y.toFixed(2)], head_screen_h: +(Math.abs(new THREE.Vector3(0, 0.4, 0).applyMatrix4(head.matrixWorld).project(cam).y - new THREE.Vector3(0, 0, 0).applyMatrix4(head.matrixWorld).project(cam).y) / 2).toFixed(3), facing_dot: +dot.toFixed(2), blocker });
   }
   world.dispose();
   return { findings, rows };

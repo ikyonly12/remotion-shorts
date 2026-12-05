@@ -1,72 +1,624 @@
 {
-  "_doc": "Paper-world 3D FIXTURE scene (style-lab rule 2: never produce an episode to test the system). Engine-independent data: the renderer (PaperLab.tsx) and the continuity adapter (scripts/qa_continuity.mjs) read the same file. One shot = one probe segment of segment_frames frames; the probe frame of each shot is fixed and never changes between tuning iterations.",
+  "_doc": "Paper-world 3D FIXTURE scene (style-lab rule 2: never produce an episode to test the system). Engine-independent data: the renderer (PaperLab.tsx) and the continuity adapter (scripts/qa_continuity.mjs) read the same file. One shot = one probe segment of segment_frames frames; the probe frame of each shot is fixed and never changes between tuning iterations. Each shot's `frame` is its framing contract, checked on geometry by scripts/qa_paperlab_framing.mjs: hero_h = band of the hero's height as a fraction of frame height, whole = objects that must be entirely in frame, subjects = objects that must be visible (>= 60 % of sample rays reach them).",
   "fps": 30,
   "segment_frames": 60,
   "loop": true,
   "places": {
-    "tin_kampung": { "centre": [0, 0, 0], "anchors": { "mailbox": [1.15, 0, 2.3], "portal": [0, 0, -4.6], "lamp_a": [1.25, 0, 0.5], "lamp_b": [-1.25, 0, -2.2], "tree": [-1.7, 0, 3.0] } },
-    "interior": { "centre": [40, 0, 0], "anchors": { "table": [40.9, 0, -1.0], "window": [40, 0, -2] } }
+    "tin_kampung": {
+      "centre": [
+        0,
+        0,
+        0
+      ],
+      "anchors": {
+        "mailbox": [
+          1.15,
+          0,
+          1.0
+        ],
+        "portal": [
+          0,
+          0,
+          -4.6
+        ],
+        "lamp_a": [
+          1.25,
+          0,
+          0.5
+        ],
+        "lamp_b": [
+          -1.25,
+          0,
+          -2.2
+        ],
+        "tree": [
+          -1.7,
+          0,
+          3.0
+        ]
+      }
+    },
+    "interior": {
+      "centre": [
+        40,
+        0,
+        0
+      ],
+      "anchors": {
+        "table": [
+          40.9,
+          0,
+          -1.0
+        ],
+        "window": [
+          40,
+          0,
+          -2
+        ]
+      }
+    }
   },
   "cast": [
-    { "id": "kid", "names": ["kid", "anak"], "costume": "default" }
+    {
+      "id": "kid",
+      "names": [
+        "kid",
+        "anak"
+      ],
+      "costume": "default"
+    }
   ],
   "props": [
-    { "id": "letter", "initial": "sealed" },
-    { "id": "mailbox", "initial": "closed" }
+    {
+      "id": "letter",
+      "initial": "sealed"
+    },
+    {
+      "id": "mailbox",
+      "initial": "closed"
+    }
   ],
   "beats": [
-    { "id": 1, "speaker": "narrator", "names": ["kid"], "shots": [1, 2] },
-    { "id": 2, "speaker": "kid", "names": [], "shots": [3] },
-    { "id": 3, "speaker": "narrator", "names": ["kid"], "shots": [4, 5] },
-    { "id": 4, "speaker": "narrator", "names": [], "shots": [6, 7] }
+    {
+      "id": 1,
+      "speaker": "narrator",
+      "names": [
+        "kid"
+      ],
+      "shots": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 2,
+      "speaker": "kid",
+      "names": [],
+      "shots": [
+        3
+      ]
+    },
+    {
+      "id": 3,
+      "speaker": "narrator",
+      "names": [
+        "kid"
+      ],
+      "shots": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": 4,
+      "speaker": "narrator",
+      "names": [],
+      "shots": [
+        6,
+        7
+      ]
+    }
   ],
   "shots": [
     {
-      "id": 1, "probe": "01_hero_closeup", "place": "tin_kampung", "time": "day", "transition": "none",
-      "cast": [{ "who": "kid", "costume": "default", "pos": [0.35, 0, 2.45], "yaw": 0.25, "mode": "stand", "mouth": "smile", "armR": 0.9 }],
-      "props": [{ "id": "letter", "state": "sealed", "holder": "kid" }, { "id": "mailbox", "state": "closed" }],
-      "camera": { "from": { "pos": [1.05, 1.2, 4.75], "look": [0.35, 1.0, 2.45] }, "to": { "pos": [0.85, 1.15, 4.45], "look": [0.35, 1.0, 2.45] } }
+      "id": 1,
+      "probe": "01_hero_closeup",
+      "place": "tin_kampung",
+      "time": "day",
+      "transition": "none",
+      "cast": [
+        {
+          "who": "kid",
+          "costume": "default",
+          "pos": [
+            0.35,
+            0,
+            1.15
+          ],
+          "yaw": 0.25,
+          "mode": "stand",
+          "mouth": "smile",
+          "armR": 0.9
+        }
+      ],
+      "props": [
+        {
+          "id": "letter",
+          "state": "sealed",
+          "holder": "kid"
+        },
+        {
+          "id": "mailbox",
+          "state": "closed"
+        }
+      ],
+      "camera": {
+        "from": {
+          "pos": [
+            1.585,
+            1.353,
+            5.206
+          ],
+          "look": [
+            0.35,
+            1.0,
+            1.15
+          ]
+        },
+        "to": {
+          "pos": [
+            1.232,
+            1.265,
+            4.677
+          ],
+          "look": [
+            0.35,
+            1.0,
+            1.15
+          ]
+        }
+      },
+      "frame": {
+        "hero_h": [
+          0.4,
+          0.7
+        ]
+      }
     },
     {
-      "id": 2, "probe": "02_wide_world", "place": "tin_kampung", "time": "day", "transition": "scale_change",
-      "cast": [{ "who": "kid", "costume": "default", "pos": [0.1, 0, 1.2], "yaw": 3.14, "mode": "walk", "facing": "away", "mouth": "smile" }],
-      "props": [{ "id": "letter", "state": "sealed", "holder": "kid" }, { "id": "mailbox", "state": "closed" }],
-      "camera": { "from": { "pos": [8.5, 10.5, 12.5], "look": [0, 0.6, -0.4] }, "to": { "pos": [7.4, 9.4, 10.8], "look": [0, 0.6, -0.4] } }
+      "id": 2,
+      "probe": "02_wide_world",
+      "place": "tin_kampung",
+      "time": "day",
+      "transition": "scale_change",
+      "cast": [
+        {
+          "who": "kid",
+          "costume": "default",
+          "pos": [
+            0.1,
+            0,
+            1.2
+          ],
+          "yaw": 3.14,
+          "mode": "walk",
+          "facing": "away",
+          "mouth": "smile"
+        }
+      ],
+      "props": [
+        {
+          "id": "letter",
+          "state": "sealed",
+          "holder": "kid"
+        },
+        {
+          "id": "mailbox",
+          "state": "closed"
+        }
+      ],
+      "camera": {
+        "from": {
+          "pos": [
+            15.111,
+            18.2,
+            22.533
+          ],
+          "look": [
+            0,
+            0.6,
+            -0.4
+          ]
+        },
+        "to": {
+          "pos": [
+            13.156,
+            16.244,
+            19.511
+          ],
+          "look": [
+            0,
+            0.6,
+            -0.4
+          ]
+        }
+      },
+      "frame": {
+        "hero_h": [
+          0.03,
+          0.15
+        ],
+        "whole": [
+          "mailbox",
+          "portal"
+        ]
+      }
     },
     {
-      "id": 3, "probe": "03_interior", "place": "interior", "time": "day", "transition": "push_through",
-      "cast": [{ "who": "kid", "costume": "default", "pos": [40.1, 0, -0.5], "yaw": 0.35, "mode": "stand", "mouth": "o", "talking": true, "armR": 1.1 }],
-      "props": [{ "id": "letter", "state": "open", "holder": "kid" }],
-      "events": [{ "at": "start", "prop": "letter", "to": "open" }],
-      "camera": { "from": { "pos": [41.9, 1.55, 3.1], "look": [40.25, 0.95, -0.8] }, "to": { "pos": [41.5, 1.5, 2.75], "look": [40.25, 0.95, -0.8] } }
+      "id": 3,
+      "probe": "03_interior",
+      "place": "interior",
+      "time": "day",
+      "transition": "push_through",
+      "cast": [
+        {
+          "who": "kid",
+          "costume": "default",
+          "pos": [
+            40.1,
+            0,
+            -0.5
+          ],
+          "yaw": 0.35,
+          "mode": "stand",
+          "mouth": "o",
+          "talking": true,
+          "armR": 1.1
+        }
+      ],
+      "props": [
+        {
+          "id": "letter",
+          "state": "open",
+          "holder": "kid"
+        }
+      ],
+      "events": [
+        {
+          "at": "start",
+          "prop": "letter",
+          "to": "open"
+        }
+      ],
+      "camera": {
+        "from": {
+          "pos": [
+            42.817,
+            1.883,
+            5.267
+          ],
+          "look": [
+            40.25,
+            0.95,
+            -0.8
+          ]
+        },
+        "to": {
+          "pos": [
+            42.194,
+            1.806,
+            4.722
+          ],
+          "look": [
+            40.25,
+            0.95,
+            -0.8
+          ]
+        }
+      },
+      "frame": {
+        "hero_h": [
+          0.3,
+          0.6
+        ]
+      }
     },
     {
-      "id": 4, "probe": "04_night", "place": "tin_kampung", "time": "night", "transition": "push_through",
-      "cast": [{ "who": "kid", "costume": "default", "pos": [0.75, 0, 0.75], "yaw": 0.4, "mode": "stand", "mouth": "flat" }],
-      "props": [{ "id": "letter", "state": "open", "holder": "kid" }, { "id": "mailbox", "state": "closed" }],
-      "camera": { "from": { "pos": [2.45, 1.35, 3.75], "look": [0.75, 1.05, 0.2] }, "to": { "pos": [2.15, 1.3, 3.35], "look": [0.75, 1.05, 0.2] } }
+      "id": 4,
+      "probe": "04_night",
+      "place": "tin_kampung",
+      "time": "night",
+      "transition": "push_through",
+      "cast": [
+        {
+          "who": "kid",
+          "costume": "default",
+          "pos": [
+            0.75,
+            0,
+            -0.75
+          ],
+          "yaw": 0.4,
+          "mode": "stand",
+          "mouth": "flat"
+        }
+      ],
+      "props": [
+        {
+          "id": "letter",
+          "state": "open",
+          "holder": "kid"
+        },
+        {
+          "id": "mailbox",
+          "state": "closed"
+        }
+      ],
+      "camera": {
+        "from": {
+          "pos": [
+            -0.2,
+            1.55,
+            4.3
+          ],
+          "look": [
+            0.75,
+            1.05,
+            -1.3
+          ]
+        },
+        "to": {
+          "pos": [
+            -0.05,
+            1.47,
+            3.7
+          ],
+          "look": [
+            0.75,
+            1.05,
+            -1.3
+          ]
+        }
+      },
+      "frame": {
+        "hero_h": [
+          0.3,
+          0.6
+        ]
+      }
     },
     {
-      "id": 5, "probe": "05_transition", "place": "tin_kampung", "time": "night", "transition": "cut", "door_glow": 1,
-      "cast": [{ "who": "kid", "costume": "default", "pos": [0.05, 0, -3.7], "yaw": 3.14, "mode": "walk", "facing": "away", "mouth": "flat" }],
-      "props": [{ "id": "letter", "state": "open", "holder": "kid" }, { "id": "mailbox", "state": "closed" }],
-      "camera": { "from": { "pos": [0, 1.45, -0.9], "look": [0, 1.15, -6] }, "to": { "pos": [0, 1.15, -4.35], "look": [0, 1.15, -6] } },
-      "flash": { "from_u": 0.35, "to_u": 0.95, "max": 0.9 }
+      "id": 5,
+      "probe": "05_transition",
+      "place": "tin_kampung",
+      "time": "night",
+      "transition": "cut",
+      "door_glow": 1,
+      "cast": [
+        {
+          "who": "kid",
+          "costume": "default",
+          "pos": [
+            0.5,
+            0,
+            -3.4
+          ],
+          "yaw": 3.14,
+          "mode": "walk",
+          "facing": "away",
+          "mouth": "flat"
+        }
+      ],
+      "props": [
+        {
+          "id": "letter",
+          "state": "open",
+          "holder": "kid"
+        },
+        {
+          "id": "mailbox",
+          "state": "closed"
+        }
+      ],
+      "camera": {
+        "from": {
+          "pos": [
+            -1.344,
+            1.868,
+            5.384
+          ],
+          "look": [
+            0,
+            1.1,
+            -4.6
+          ]
+        },
+        "to": {
+          "pos": [
+            -0.672,
+            1.388,
+            0.008
+          ],
+          "look": [
+            0,
+            1.1,
+            -4.6
+          ]
+        }
+      },
+      "flash": {
+        "from_u": 0.35,
+        "to_u": 0.95,
+        "max": 0.9
+      },
+      "frame": {
+        "hero_h": [
+          0.2,
+          0.55
+        ],
+        "subjects": [
+          "portal"
+        ]
+      }
     },
     {
-      "id": 6, "probe": "06_card", "place": "tin_kampung", "time": "day", "transition": "push_through", "card": { "plain": "KOTAK POS", "accent": "kosong" },
-      "cast": [{ "who": "kid", "costume": "default", "pos": [0.45, 0, 1.25], "yaw": -0.25, "mode": "stand", "mouth": "o" }],
-      "props": [{ "id": "letter", "state": "open", "holder": "kid" }, { "id": "mailbox", "state": "open" }],
-      "events": [{ "at": "start", "prop": "mailbox", "to": "open" }],
-      "camera": { "from": { "pos": [-0.4, 1.7, 4.4], "look": [0.3, 1.45, 1.4] }, "to": { "pos": [-0.25, 1.6, 4.0], "look": [0.3, 1.45, 1.4] } }
+      "id": 6,
+      "probe": "06_card",
+      "place": "tin_kampung",
+      "time": "day",
+      "transition": "push_through",
+      "card": {
+        "plain": "KOTAK POS",
+        "accent": "kosong"
+      },
+      "cast": [
+        {
+          "who": "kid",
+          "costume": "default",
+          "pos": [
+            0.45,
+            0,
+            -1.1
+          ],
+          "yaw": -0.25,
+          "mode": "stand",
+          "mouth": "o"
+        }
+      ],
+      "props": [
+        {
+          "id": "letter",
+          "state": "open",
+          "holder": "kid"
+        },
+        {
+          "id": "mailbox",
+          "state": "open"
+        }
+      ],
+      "events": [
+        {
+          "at": "start",
+          "prop": "mailbox",
+          "to": "open"
+        }
+      ],
+      "camera": {
+        "from": {
+          "pos": [
+            -0.583,
+            1.93,
+            5.657
+          ],
+          "look": [
+            0.25,
+            1.4,
+            -0.4
+          ]
+        },
+        "to": {
+          "pos": [
+            -0.431,
+            1.854,
+            5.051
+          ],
+          "look": [
+            0.25,
+            1.4,
+            -0.4
+          ]
+        }
+      },
+      "frame": {
+        "hero_h": [
+          0.2,
+          0.5
+        ],
+        "whole": [
+          "card"
+        ],
+        "subjects": [
+          "card"
+        ]
+      }
     },
     {
-      "id": 7, "probe": "07_loop", "place": "tin_kampung", "time": "day", "transition": "loop",
-      "cast": [{ "who": "kid", "costume": "default", "pos": [0.35, 0, 2.45], "yaw": 0.25, "mode": "stand", "mouth": "smile", "armR": 0.9 }],
-      "props": [{ "id": "letter", "state": "sealed", "holder": "kid" }, { "id": "mailbox", "state": "closed" }],
-      "events": [{ "at": "start", "prop": "letter", "to": "sealed" }, { "at": "start", "prop": "mailbox", "to": "closed" }],
+      "id": 7,
+      "probe": "07_loop",
+      "place": "tin_kampung",
+      "time": "day",
+      "transition": "loop",
+      "cast": [
+        {
+          "who": "kid",
+          "costume": "default",
+          "pos": [
+            0.35,
+            0,
+            1.15
+          ],
+          "yaw": 0.25,
+          "mode": "stand",
+          "mouth": "smile",
+          "armR": 0.9
+        }
+      ],
+      "props": [
+        {
+          "id": "letter",
+          "state": "sealed",
+          "holder": "kid"
+        },
+        {
+          "id": "mailbox",
+          "state": "closed"
+        }
+      ],
+      "events": [
+        {
+          "at": "start",
+          "prop": "letter",
+          "to": "sealed"
+        },
+        {
+          "at": "start",
+          "prop": "mailbox",
+          "to": "closed"
+        }
+      ],
       "loop_of": 1,
-      "camera": { "from": { "pos": [7.4, 9.4, 10.8], "look": [0, 0.6, -0.4] }, "to": { "pos": [1.05, 1.2, 4.75], "look": [0.35, 1.0, 2.45] } }
+      "camera": {
+        "from": {
+          "pos": [
+            7.4,
+            9.4,
+            10.8
+          ],
+          "look": [
+            0,
+            0.6,
+            -0.4
+          ]
+        },
+        "to": {
+          "pos": [
+            1.585,
+            1.353,
+            5.206
+          ],
+          "look": [
+            0.35,
+            1.0,
+            1.15
+          ]
+        }
+      },
+      "frame": {
+        "hero_h": [
+          0.4,
+          0.7
+        ]
+      }
     }
   ]
 }

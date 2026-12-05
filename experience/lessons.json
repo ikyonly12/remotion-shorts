@@ -2109,10 +2109,10 @@
       "id": "L144_PAPERWORLD_T0_GATE",
       "severity": "major",
       "defect_class": "PAPER_LOOK_SCHEMA",
-      "enforced_by_gate": "scripts/qa_paperworld.mjs [PAPER_LOOK_SCHEMA] [PAPER_LOOK_LOCKED] [PAPER_SCENE_SCHEMA] [PAPER_PROBES_DRIFT] [PAPER_REF_FRAME_MISSING] [PAPER_GRID_SCHEMA] + scripts/qa_paperlab_framing.mjs [PAPER_HERO_OFFFRAME] [PAPER_HERO_OCCLUDED] [PAPER_FACING]",
+      "enforced_by_gate": "scripts/qa_paperworld.mjs [PAPER_LOOK_SCHEMA] [PAPER_LOOK_LOCKED] [PAPER_SCENE_SCHEMA] [PAPER_PROBES_DRIFT] [PAPER_REF_FRAME_MISSING] [PAPER_GRID_SCHEMA] + scripts/qa_paperlab_framing.mjs [PAPER_HERO_OFFFRAME] [PAPER_HERO_OCCLUDED] [PAPER_FACING] [PAPER_HERO_SCALE] [PAPER_SUBJECT_CROPPED] [PAPER_SUBJECT_OCCLUDED]",
       "rule": "Paper-world look parameters live ONLY in config/looks.json engine_looks.paper_diorama3d (unknown override keys throw [PAPER_LOOK_UNKNOWN_KEY] at render); probes never move between iterations; every probe has a paired reference frame; a LOCKED look cannot change without a new version.",
       "qa_evidence": "Tuning without a fixed probe set and a single parameter file makes before/after numbers incomparable (TUNING_LOOP.md section 0).",
-      "gate_change": "scripts/qa_paperworld.mjs (+ --self-test 9 cases); src/core/paperWorld.ts resolvePaperLook; scripts/qa_paperlab_framing.mjs + src/lab/paperworld/framingProbe.ts (real world built in Node, geometry-only framing/occlusion/facing per probe; caught the card probe aiming off the hero before any cloud job)"
+      "gate_change": "scripts/qa_paperworld.mjs (+ --self-test 9 cases); src/core/paperWorld.ts resolvePaperLook; scripts/qa_paperlab_framing.mjs + src/lab/paperworld/framingProbe.ts (real world built in Node, geometry-only framing/occlusion/facing per probe; caught the card probe aiming off the hero before any cloud job); framing contract per shot (scene.json frame.hero_h/whole/subjects) after the first cloud probe sheet showed the hero filling 97 % of a close-up, the portal hidden behind the hero's head and the label card cut by the frame"
     },
     {
       "id": "L145_CONTINUITY_ON_DATA",

@@ -554,6 +554,21 @@ def no_render_running() -> None:
         raise RuntimeError(f"[RENDER_BUSY] render run(s) active: {busy}. FIX: wait; parallel renders delete each other's artifacts")
 
 
+def lab_probe_dirs(cfg: dict, stills: str, out_dir: str) -> None:
+    """Copy stills to probes/<variant>/<probe>.jpg so look_compare.py pairs them with ref_frames/<probe>.png by
+    sorted name (raw names s_30, s_150 ... sort in the wrong order)."""
+    import shutil
+    by_frame = {p["frame"]: p["probe"] for p in cfg["probes"]}
+    for f in os.listdir(stills):
+        m = re.match(r"^s_(?:(.+)_f)?(\d+)\.jpg$", f)
+        if not m or int(m.group(2)) not in by_frame:
+            continue
+        d = os.path.join(out_dir, "probes", m.group(1) or "base")
+        os.makedirs(d, exist_ok=True)
+        shutil.copy(os.path.join(stills, f), os.path.join(d, by_frame[int(m.group(2))] + ".jpg"))
+    print(f"[LAB PROBES] {os.path.join(out_dir, 'probes')}", flush=True)
+
+
 def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames: str | None) -> None:
     cfg = lab_config(lab)
     run(["node", "scripts/qa_paperworld.mjs"])
@@ -573,6 +588,7 @@ def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames:
     run(["gh", "run", "download", run_id, "-n", "stills", "-D", stills])
     sheet = os.path.join(out_dir, "sheet.jpg")
     run([sys.executable, "scripts/sweep_sheet.py", stills, sheet, "--ref-dir", cfg["ref_frames"]])
+    lab_probe_dirs(cfg, stills, out_dir)
     with open(os.path.join(out_dir, "lab_trigger.json"), "w", encoding="utf-8") as fh:
         json.dump({"via": "scripts/check_and_render.py --stage lab-stills", "lab": lab, "run_id": run_id, "ref": ref,
                    "sweep": sweep, "frames": frames_arg, "scale": scale, "wall_s": round(time.time() - t0)}, fh, indent=2)

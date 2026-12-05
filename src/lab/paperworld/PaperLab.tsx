@@ -146,7 +146,8 @@ function buildTinKampung(kit: PaperKit) {
   const doorPiece = kit.extrude(arch(0.4, 0.4, 0.2, 0), 0.02, "#d9a441");
   mbDoor.add(doorPiece);
   mb.add(mbDoor);
-  mb.position.set(1.15, 0.1, 2.3); mb.rotation.y = -0.5;
+  mb.position.set(1.15, 0.1, 1.0); mb.rotation.y = -0.5;
+  mb.name = "mailbox";
   g.add(mb);
   // lamp posts with practical lights (night)
   const practicals: THREE.PointLight[] = [];
@@ -179,9 +180,11 @@ function buildTinKampung(kit: PaperKit) {
   portalLight.position.set(0, 1.0, 0.6);
   portal.add(portalLight);
   portal.position.set(0, 0.1, -4.6);
+  portal.name = "portal";
   g.add(portal);
-  const card = labelCard(kit, "KOTAK POS", "kosong");
-  card.position.set(0.15, 2.05, 1.5);
+  const card = labelCard(kit, "KOTAK POS", "kosong", 1.0, 0.27);
+  card.name = "card";
+  card.position.set(0.1, 2.0, 1.6);
   g.add(card);
 
   return {
