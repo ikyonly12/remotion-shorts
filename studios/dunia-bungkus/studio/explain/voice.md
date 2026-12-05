@@ -13,6 +13,9 @@ commit it; to rotate it, edit that one line. `node studio.mjs voice --check` pro
 `studio/lib/pronounce.mjs` while subtitles keep the written text. `--dry` shows what would be sent; `--force`
 regenerates. Cost control: 1 episode ≈ 600-900 characters.
 
+## ONLY native Indonesian voices (gate `narrator`: `NARRATOR_NOT_NATIVE`, `VOICE_NOT_INDONESIAN`)
+Every voice we use for Bahasa Indonesia (narrator pool and every character) must be a NATIVE Indonesian voice: its ElevenLabs `language` is `id` (Voice Library, verified id-ID). `node studio.mjs narrator verify` checks each one against ElevenLabs. ElevenLabs is the only engine: no Edge/Google/other TTS anywhere in this studio. The narrator is also a clearly DIFFERENT voice from every character (never the same voice or the same timbre as the lead): soft and warm for a sad story.
+
 ## the narrator (two rules, enforced by gate `narrator`)
 1. GENDER FOLLOWS THE LEAD. Female lead -> female narrator, male lead -> male narrator. The arc stores its narrator as
    `"narrator": "<pool id>"` in arc.json. `node studio.mjs narrator assign` picks it (native Indonesian voice first, then
@@ -23,7 +26,7 @@ regenerates. Cost control: 1 episode ≈ 600-900 characters.
    Each narrator beat is spoken with the genre profile blended 50/50 with the beat's `emotion`
    (`library/voices/delivery.json`): sad story = slow, calm, deep (speed ~0.86); funny or silly story = fast and bright
    (speed ~1.14); in between are warm-slow, cheerful and tense. Change numbers only in delivery.json, never per episode.
-   Slow narration makes the voice longer: after `voice`, check the episode stays inside 25-40 s; cut words, never speed up.
+   Slow narration makes the voice longer: after `voice`, check the episode stays inside 60-70 s; cut words, never speed up.
 
 The same pace also drives the camera, the characters, the cuts and the music: `node studio.mjs explain tempo`.
 

@@ -77,6 +77,39 @@
       "gate": "tempo",
       "gate_change": "studio/gates/tempo.mjs",
       "status": "enforced"
+    },
+    {
+      "id": "L008",
+      "ts": "2026-12-05T15:19:37.623Z",
+      "by": "claude-sonnet-5-5",
+      "code": "VOICE_NATIVE_ONLY",
+      "what": "Voices were chosen without checking they are native Indonesian speakers, and the narrator could sound like a character.",
+      "fix": "Narrator pool holds only native id voices (native:true); every character voice must have language id; narrator verify checks every voice against ElevenLabs; ElevenLabs is the only TTS.",
+      "gate": "narrator",
+      "gate_change": "studio/gates/narrator.mjs",
+      "status": "enforced"
+    },
+    {
+      "id": "L009",
+      "ts": "2026-12-05T15:19:38.061Z",
+      "by": "claude-sonnet-5-5",
+      "code": "MOTION_FLAT",
+      "what": "Day-1 video was flat: ~30x less motion than the reference (frame diff ~1 vs 5-10), hand-typed camera framing was messy, no world opening, transitions did not move the world.",
+      "fix": "Motion v2 (previz/motion.py): auto framing frame{on,size}, move presets, living world, speech acting, zoom_through/slide transitions; tempo gate requires camera travel and system framing; format opens inside the container world and runs 60-70 s.",
+      "gate": "tempo",
+      "gate_change": "studio/lib/tempo.mjs",
+      "status": "enforced"
+    },
+    {
+      "id": "L010",
+      "ts": "2026-12-05T15:19:38.500Z",
+      "by": "claude-sonnet-5-5",
+      "code": "OPENING_WORLD",
+      "what": "Episodes opened straight on the character with no introduction of the character's world.",
+      "fix": "Opening formula: shot 1 = container with the little world (camera moving), shot 2 = lead via zoom_through, lead named within 4 beats, last shot loops back to the container.",
+      "gate": "story-format",
+      "gate_change": "studio/lib/storyboard.mjs",
+      "status": "enforced"
     }
   ]
 }

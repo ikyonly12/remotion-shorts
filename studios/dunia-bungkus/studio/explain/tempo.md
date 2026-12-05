@@ -17,6 +17,8 @@ pulls against itself:
 | music-box | bpm x0.9, only calm/sad moods | bpm x1.15, only happy/excited moods |
 | faces | no happy face on a sad line | no sad face on a happy line |
 
+Slow does NOT mean still: `min_zoom`/`min_pan` in tempo.json are the least a shot's camera may travel (`T_CAM_STATIC`), and every shot with a character is framed by the system (`frame`, `T_FRAMING_BY_HAND`). Moves, framing, transitions and the living world are described in `explain storyboard` (Motion v2).
+
 Between the anchors the limits are interpolated, so a sad line inside a funny story is a little gentler and an excited
 line inside a sad story a little livelier. Defaults are applied by the system (handheld, camera ease, breathing, transition
 length, music bpm): omit them in the storyboard and it already matches. If you set something yourself, `shots` and

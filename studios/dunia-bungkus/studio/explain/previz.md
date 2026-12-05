@@ -58,7 +58,7 @@ mailbox_inside{color,slot[x0,x1]} spider_web{x,y,r,start} dry_leaf{x,y,s,rot} (w
 envelope{x,y,w,h,rot,to,text_role read|decor} (the address is texture, not readable, when the envelope is under ~200 px high: make it bigger to have it read) letter{box[x0,y0,x1,y1],lines[],size,line_h,tilt,seal}
 letter_stack{x,base,count,w,labels} open_box{box} tin{x,rim_y,rx,color,band,motif,lid,lid_side,contents[]}
 rantang{x,rim_y,rx,contents[]} kotak_bekal{x,rim_y,rx,contents[]} (containers, like tin) gear{x,y,r,teeth,color} alarm_clock{x,y,s,time}
-sandal{x,y,s,color,worn} money{x,y,w,h,kind} kresek{x,y,s} awning{x0,x1,y,h,color} kite{x,y,s,color}
+phone{x,y,s,rot,cracked,lit} sandal{x,y,s,color,worn} money{x,y,w,h,kind} kresek{x,y,s} awning{x0,x1,y,h,color} kite{x,y,s,color}
 `tin.contents` are items in the tin's own frame: x -500..500 across the rim, y 0 = back rim, up is negative.
 
 ## ui card (max `card_budget` per video, default 5)
@@ -89,4 +89,5 @@ Same shot data, plus: `camera_to` {zoom,center,ease,t0,t1} (move from `camera` t
 [{t,set:{expr:"sad",arms:"up"}}] (discrete change from t on). Eases: linear in out inout soft.
 The mouth opens ONLY while a word tagged with that character's own speaker id is spoken (narrator never
 moves a mouth). `mouth` (0..1) can be set by hand on an actor to test an open mouth in a still.
+Motion v2 (the video, see `previz/motion.py`): `frame {on,size,shift}` (auto framing), `move` (push_in, pull_out, pan_l, pan_r, rise, drop, drift, track, orbit, whip), `camera_path`, `frame_to`, `locked`, `motes`, transitions `zoom_through|slide_l|slide_r|whip_l` (+ `transition_center`). Characters breathe and gesture while they speak; clouds, trees and glows move by themselves. The stills (`previz`) render the camera at the middle of the move.
 Full storyboard rules for an episode: `node studio.mjs explain storyboard`.
