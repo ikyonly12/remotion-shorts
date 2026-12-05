@@ -163,6 +163,18 @@ assert.ok(fs.existsSync("src/core/glbRegistry.ts") && fs.existsSync("src/core/am
 assert.ok(fs.existsSync("scripts/learn_from_episode.py") && fs.existsSync("scripts/fetch_cc0_assets.py"), "Expected Learning Automation & CC0 Fetcher scripts");
 assert.ok(fs.existsSync("experience/lessons.json") && fs.existsSync("experience/creative_playbook.json"), "Expected persistent experience/ memory");
 
+// L131 (camera/framing/occlusion root-cause fix): the occlusion gate
+// must run on the REAL builder replay (qa_geometry.mjs) and the real-3D
+// sightline gate (qa_sightline.mjs) must be wired into preflight —
+// auditCameraLineOfSight was never called with episode data before.
+assert.ok(fs.existsSync("scripts/qa_geometry.mjs") && fs.existsSync("scripts/qa_sightline.mjs"), "Expected qa_geometry.mjs (real-builder replay) & qa_sightline.mjs (real-3D sightline gate)");
+assert.ok(fs.readFileSync("scripts/check_and_render.py", "utf8").includes("qa_sightline.mjs"), "Expected check_and_render.py preflight to run qa_sightline.mjs");
+const occSrc = fs.readFileSync("scripts/qa_occlusion.mjs", "utf8");
+assert.ok(occSrc.includes("[OCCLUSION_MODEL_EMPTY]") && occSrc.includes("buildModel"), "Expected qa_occlusion.mjs to fail closed on an empty/unreplayable geometry model via buildModel()");
+assert.ok(occSrc.includes("[OCCLUSION_FACE]"), "Expected qa_occlusion.mjs face-region rays ([OCCLUSION_FACE])");
+const sightSrc = fs.readFileSync("scripts/qa_sightline.mjs", "utf8");
+assert.ok(sightSrc.includes("auditCameraLineOfSight") && sightSrc.includes("targetPadM: 0.1"), "Expected qa_sightline.mjs to call auditCameraLineOfSight with a tight targetPadM");
+
 const checkPy = fs.readFileSync("scripts/check_and_render.py", "utf8");
 for (const gate of ["[LEDGER_REPEAT_BLOCK]", "[SCRIPT_TO_WORLD_FIT]", "[NO_CLONE_HOUSES]", "[NOVELTY_AND_CC0_QUOTA]", "[V3_CRAFT_HARD_GATE:CAMERA_ENTROPY]"]) {
   assert.ok(checkPy.includes(gate), `Expected v3.1 anti-laziness hard gate ${gate} in check_and_render.py`);

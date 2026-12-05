@@ -39,7 +39,7 @@ import { loadTsModule } from "./qa_world_audit.mjs";
 // ---- per-location check table (L1 §6A) ----
 const COMMON_CHECKS = [
   { id: "text_readable", must: "see", text: "All text / signs in frame read correctly — not mirrored, not cut at the frame edge." },
-  { id: "hero_visible", must: "see", text: "Speaking / hero character fully visible — not blocked by any prop, sign, wall, or crowd member." },
+  { id: "hero_visible", must: "see", text: "Speaking / hero character's WHOLE FACE visible — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member. A single visible eye or a half-face does NOT pass (hampir-menang: 6 of 7 'pass' verdicts were wrong on this lax reading). Per-shot verdicts below enforce this per shot, not per location." },
   { id: "hero_prop_consistent", must: "see", text: "Hero prop (if any in this location) has the same shape / colour / scale as in the other shots." },
   { id: "narrator_mouth_closed", must: "not-see", text: "During any narrator voiceover line or breath gap between dialogue words, NO on-screen character has an open/talking mouth (all non-speaking mouths strictly closed 'dash')." },
   { id: "narration_action_visible", must: "see", text: "Every physical verb spoken in narration/dialogue (e.g. kicking air, looking down at kickstand, dismounting, pointing at victim) is explicitly performed on screen in that beat's frame (no empty bike or teleported standing pose)." },
@@ -126,10 +126,52 @@ function cmdInit(args) {
     callback = { beat: cbBeat.id, label: cbBeat.label, covered: false, frame: null };
   }
 
+  // L131 (task F): per-SHOT hero/subject checks. The old checklist only
+  // had per-LOCATION checks, so a location could "pass" while 6 of its 7
+  // shots were defective (hampir-menang: 14 defective shots, 5 clean —
+  // a location verdict cannot express that). Every shot gets exactly one
+  // check, verified on a still FROM THAT SHOT (frame inside [a..b]):
+  //   actor subject  -> hero_visible: WHOLE face (both eyes + mouth +
+  //     chin), head not cropped at the frame edge, face not covered.
+  //   sign/prop subject -> subject_visible: the whole board/prop in
+  //     frame, text not cut at the edge (hampir-menang S6 shipped
+  //     "HAMPIR MENANG: 4[7]" under a location-level pass).
+  const shots = [];
+  if (storyPath) {
+    try {
+      const storyMod = loadTsModule(storyPath);
+      const storyShots = Array.isArray(storyMod.SHOTS) ? storyMod.SHOTS : [];
+      const actorIds = new Set();
+      for (const b of breakdown.beats ?? []) {
+        if (b.speakingActor?.id) actorIds.add(b.speakingActor.id);
+        for (const pa of b.passiveActors ?? []) if (pa.id) actorIds.add(pa.id);
+      }
+      const propKinds = new Map();
+      for (const loc of breakdown.locations ?? []) {
+        for (const pr of [...(loc.heroProps ?? []), ...(loc.ambientProps ?? [])]) propKinds.set(pr.id, pr.kind);
+      }
+      for (const sh of storyShots) {
+        const isActor = actorIds.has(sh.subject);
+        const kind = propKinds.get(sh.subject);
+        shots.push({
+          id: sh.id, a: sh.a, b: sh.b, subject: sh.subject ?? "",
+          checks: [
+            isActor
+              ? { id: "hero_visible", must: "see", text: `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.`, verdict: null, frame: null, note: "" }
+              : { id: "subject_visible", must: "see", text: `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'${kind ? `, kind ${kind}` : ""}): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.`, verdict: null, frame: null, note: "" },
+          ],
+        });
+      }
+    } catch (e) {
+      console.warn(`[STILLS CHECKLIST WARN] Per-shot checks skipped: could not load story.ts (${e.message}) — location checks only.`);
+    }
+  }
+
   const checklist = {
     slug,
     generated_from: { breakdown: breakdownPath, story: storyPath ?? null, generated_at: new Date().toISOString() },
     locations,
+    shots,
     grid: {
       comparison: { required: true, verdict: null, frame: null, prev_episode: null, note: "1 comparison frame vs the previous episode (same location if possible): verdict pass = set/characters/dressing read as different, fail = too similar (cliche) — note what repeats." },
     },
@@ -139,17 +181,64 @@ function cmdInit(args) {
   fs.writeFileSync(path.resolve(outPath), JSON.stringify(checklist, null, 2) + "\n", "utf8");
   const total = locations.reduce((n, l) => n + l.checks.length, 0);
   console.log(
-    `[STILLS CHECKLIST] Generated ${outPath} for '${slug}': ${locations.length} location(s), ${total} checks${callback.beat ? `, callback beat ${callback.beat}` : ", no callback beat found"} — fill one verdict + frame per check after reviewing the cloud stills.`,
+    `[STILLS CHECKLIST] [STILLS_COVERAGE] Generated ${outPath} for '${slug}': ${locations.length} location(s), ${total} location checks, ${shots.length} per-shot check(s)${callback.beat ? `, callback beat ${callback.beat}` : ", no callback beat found"} — fill one verdict + frame per check after reviewing the cloud stills.`,
   );
   return 0;
 }
 
+// L131: a cited frame number is not proof — the still file must exist
+// in --stills-dir AND be >= 1080 px wide (the old check trusted the
+// number alone, so a 540 px still or a missing file passed). JPEG SOF
+// (and PNG IHDR) parsing, no dependencies.
+function stillDims(filePath) {
+  const buf = fs.readFileSync(filePath);
+  if (buf.length > 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
+    return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+  }
+  if (buf.length < 4 || buf[0] !== 0xff || buf[1] !== 0xd8) return null;
+  let off = 2;
+  while (off + 9 < buf.length) {
+    if (buf[off] !== 0xff) return null;
+    const marker = buf[off + 1];
+    const len = buf.readUInt16BE(off + 2);
+    if (marker >= 0xc0 && marker <= 0xc3 && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+      return { h: buf.readUInt16BE(off + 5), w: buf.readUInt16BE(off + 7) };
+    }
+    off += 2 + len;
+  }
+  return null;
+}
+
 function cmdCheck(args) {
   const file = args._[0];
-  assert.ok(file, "Usage: qa_stills_checklist.mjs check <checklist.json>");
+  assert.ok(file, "Usage: qa_stills_checklist.mjs check <checklist.json> [--stills-dir <dir>]");
   const data = JSON.parse(fs.readFileSync(path.resolve(file), "utf8"));
   const problems = [];
   const fails = [];
+  // --stills-dir: index stills by frame number (files are <frame>.jpg).
+  let stillsByFrame = null;
+  const stillsDir = args["--stills-dir"];
+  if (stillsDir) {
+    stillsByFrame = new Map();
+    for (const f of fs.readdirSync(path.resolve(stillsDir))) {
+      const m = f.match(/^(\d+)\.(?:jpg|jpeg|png)$/i);
+      if (m) stillsByFrame.set(Number(m[1]), path.join(path.resolve(stillsDir), f));
+    }
+  }
+  const verifyFrame = (frame, where) => {
+    if (!stillsByFrame) return;
+    const fp = stillsByFrame.get(frame);
+    if (!fp) {
+      problems.push(`${where}: cited frame f=${frame} has NO still file in ${stillsDir} — re-run render-stills with this frame, then re-review`);
+      return;
+    }
+    const dims = stillDims(fp);
+    if (!dims) {
+      problems.push(`${where}: still ${path.basename(fp)} is unreadable (not a JPEG/PNG) — re-render the still`);
+    } else if (dims.w < 1080) {
+      problems.push(`${where}: still ${path.basename(fp)} is only ${dims.w}x${dims.h} — stills must be >= 1080 px wide (540 px stills hid the S16 belt misreading and the S6 board clip)`);
+    }
+  };
   for (const loc of data.locations ?? []) {
     for (const c of loc.checks ?? []) {
       if (c.verdict !== "pass" && c.verdict !== "fail") {
@@ -161,6 +250,39 @@ function cmdCheck(args) {
       }
       if (c.verdict === "fail") fails.push(`[${loc.id}] ${c.id} (f=${c.frame}): ${c.note}`);
     }
+  }
+  // L131: per-shot verdicts — the frame MUST lie inside the shot's own
+  // range (a still from another shot proves nothing about this shot).
+  let shotTotal = 0;
+  let shotDone = 0;
+  for (const sh of data.shots ?? []) {
+    for (const c of sh.checks ?? []) {
+      shotTotal += 1;
+      if (c.verdict !== "pass" && c.verdict !== "fail") {
+        problems.push(`[shot ${sh.id}] ${c.id}: no verdict (fill pass/fail after reviewing a still from THIS shot, f ${sh.a}–${sh.b})`);
+      } else if (!Number.isInteger(c.frame) || c.frame < 0) {
+        problems.push(`[shot ${sh.id}] ${c.id}: verdict '${c.verdict}' without the still frame it was verified on`);
+      } else if (c.frame < sh.a || c.frame > sh.b) {
+        problems.push(`[shot ${sh.id}] ${c.id}: cited frame f=${c.frame} is OUTSIDE this shot's range f ${sh.a}–${sh.b} — verify on a still from this shot, not another one`);
+      } else {
+        verifyFrame(c.frame, `[shot ${sh.id}] ${c.id}`);
+      }
+      if (c.verdict === "fail" && !(c.note ?? "").trim()) {
+        problems.push(`[shot ${sh.id}] ${c.id}: verdict 'fail' without a note describing the defect`);
+      }
+      if (c.verdict === "pass" || c.verdict === "fail") shotDone += 1;
+      if (c.verdict === "fail") fails.push(`[shot ${sh.id}] ${c.id} (f=${c.frame}): ${c.note}`);
+    }
+  }
+  // The location-level cited frames get the same file/resolution proof.
+  if (stillsByFrame) {
+    for (const loc of data.locations ?? []) {
+      for (const c of loc.checks ?? []) {
+        if (Number.isInteger(c.frame) && c.frame >= 0) verifyFrame(c.frame, `[${loc.id}] ${c.id}`);
+      }
+    }
+    if (Number.isInteger(data.grid?.comparison?.frame)) verifyFrame(data.grid.comparison.frame, "[grid] comparison frame");
+    if (Number.isInteger(data.callback?.frame)) verifyFrame(data.callback.frame, "[callback]");
   }
   const cmp = data.grid?.comparison;
   if (cmp?.required) {
@@ -182,14 +304,14 @@ function cmdCheck(args) {
   const total = (data.locations ?? []).reduce((n, l) => n + (l.checks ?? []).length, 0);
   const done = (data.locations ?? []).reduce((n, l) => n + (l.checks ?? []).filter((c) => c.verdict === "pass" || c.verdict === "fail").length, 0);
   if (problems.length) {
-    console.error(`[STILLS CHECKLIST INCOMPLETE] ${file}: ${done}/${total} checks filled, ${problems.length} problem(s):\n  - ${problems.join("\n  - ")}`);
+    console.error(`[STILLS CHECKLIST INCOMPLETE] ${file}: ${done}/${total} location checks + ${shotDone}/${shotTotal} per-shot checks filled, ${problems.length} problem(s):\n  - ${problems.join("\n  - ")}`);
     return 1;
   }
   if (fails.length) {
-    console.error(`[STILLS CHECKLIST FAIL] ${file}: ${done}/${total} checks filled, but ${fails.length} FAIL verdict(s) — fix round required, then re-still and update the verdicts:\n  - ${fails.join("\n  - ")}`);
+    console.error(`[STILLS CHECKLIST FAIL] ${file}: ${done}/${total} location checks + ${shotDone}/${shotTotal} per-shot checks filled, but ${fails.length} FAIL verdict(s) — fix round required, then re-still and update the verdicts:\n  - ${fails.join("\n  - ")}`);
     return 1;
   }
-  console.log(`[STILLS CHECKLIST PASS] ${file}: ${done}/${total} checks pass, comparison frame reviewed, callback beat covered.`);
+  console.log(`[STILLS CHECKLIST PASS] ${file}: ${done}/${total} location checks + ${shotDone}/${shotTotal} per-shot checks pass, comparison frame reviewed, callback beat covered.`);
   return 0;
 }
 

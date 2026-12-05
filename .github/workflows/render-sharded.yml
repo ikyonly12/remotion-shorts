@@ -42,9 +42,31 @@ on:
         description: "Final stitched MP4 filename"
         required: true
         default: "final-1080p.mp4"
+      checklist_green:
+        description: "Set to true ONLY by scripts/check_and_render.py --stage render AFTER the stills checklist check passes (node scripts/qa_stills_checklist.mjs check --stills-dir ...). Direct `gh workflow run` dispatches MUST leave this false — the checklist-gate job below will fail the run. L131: the almost-menang render ran with 3 FAIL verdicts still in the checklist because it was dispatched directly, bypassing the gate."
+        required: true
+        type: boolean
+        default: false
 
 jobs:
+  # L131 (task G): the checklist hard gate INSIDE the workflow. A direct
+  # `gh workflow run render-sharded.yml` without checklist_green=true
+  # fails here before any shard renders — the bypass that shipped
+  # almost-menang with 3 FAIL checklist verdicts is closed at the
+  # workflow level, not just by convention.
+  checklist-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a green stills checklist
+        run: |
+          if [ "${{ inputs.checklist_green }}" != "true" ]; then
+            echo "::error::[CHECKLIST_BYPASS] checklist_green is not true — this render was NOT triggered by scripts/check_and_render.py --stage render after a green stills checklist. Run the stills stage, fill every checklist verdict (pass), then render via check_and_render.py --stage render. Direct workflow dispatches are no longer a legitimate render path."
+            exit 1
+          fi
+          echo "checklist_green=true — render triggered via check_and_render.py after a green stills checklist."
+
   plan:
+    needs: checklist-gate
     runs-on: ubuntu-latest
     outputs:
       shards: ${{ steps.plan.outputs.shards }}

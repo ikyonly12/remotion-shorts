@@ -423,4 +423,152 @@ if (episodeMatch && !episodeMatch[1].startsWith("scratch-")) {
   }
 }
 
+
+// L131 (camera/framing/occlusion root-cause fix, task E): the old
+// qa_breakdown only projected SINGLE POINTS through the beat's declared
+// camera (speaker head point, prop centre point) — no occlusion, no
+// extent, no second character. Almost-menang shipped a clipped
+// scoreboard (S6: "HAMPIR MENANG: 4[7]") and half-cropped partners
+// while every point-projection passed. These extra checks run ONLY for
+// real episode breakdowns (src/series/<slug>/breakdown.ts with a sibling
+// story.ts) and use the REAL computed story cameras (u=0/0.5/1 per shot):
+//   [SPEAKER_FRAMING_BOX] — the shot subject's HEAD BOX (eyes +/-0.11 m,
+//     crown +0.27 m, chin -0.22 m), not a point, not a dist number.
+//   [PASSIVE_FRAMING_BOX] — a passive partner whose head CENTRE is in
+//     frame but whose head-box CORNER is out: half-cropped at the edge.
+//     (A partner fully out of frame is a framing choice, not a defect.)
+//   [SCRIPT_VISUAL_MATCH_EXTENT] — a sign/board that is the shot's
+//     subject must be FULLY in frame: all four board corners (real
+//     w/h/postH from qa_geometry's sign replay, NOT the breakdown's
+//     radius — hampir-menang declares radius 0.3 m for a 1.5 m board).
+// The calibration breakdown and scratch fixtures skip this block, so
+// the calibration run and the negative tests below are unaffected.
+if (episodeMatch && !episodeMatch[1].startsWith("scratch-")) {
+  const storyPath = path.join(path.dirname(path.resolve(targetArg)), "story.ts");
+  if (fs.existsSync(storyPath)) {
+    try {
+      const { buildModel } = await import("./qa_geometry.mjs");
+      const pc = loadTsModule("src/core/propContract.ts");
+      const projectNdc = pc.projectNdc;
+      const storyMod = loadTsModule(storyPath);
+      const shots = Array.isArray(storyMod.SHOTS) ? storyMod.SHOTS : null;
+      const shotEval = storyMod.cameraFor || storyMod.cameraForShot || storyMod.cameraAt || storyMod.camAt || storyMod.baseCameraAt || null;
+      const frameEval = typeof storyMod.evalCam === "function" ? storyMod.evalCam : null;
+      const shotBeats = storyMod.SHOT_BEATS || null;
+      const beatById = new Map((breakdown.beats || []).map((b) => [b.id, b]));
+      const allProps = [];
+      for (const loc of breakdown.locations || []) {
+        for (const pr of [...(loc.heroProps || []), ...(loc.ambientProps || [])]) allProps.push(pr);
+      }
+      const model = buildModel(path.join(path.dirname(path.resolve(targetArg)), "world.ts"));
+      const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+      const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const normV = (a) => {
+        const l = Math.hypot(a[0], a[1], a[2]) || 1;
+        return [a[0] / l, a[1] / l, a[2] / l];
+      };
+      const inFrame = (ndc, lim = 0.96) => ndc.inFront && Math.abs(ndc.x) <= lim && Math.abs(ndc.y) <= lim;
+      const headCorners = (actor, camRight) => {
+        const headY = actor.pos[1] + (actor.headHeight ?? 1.48);
+        const head = [actor.pos[0], headY, actor.pos[2]];
+        const corners = [];
+        for (const sgn of [-1, 1]) {
+          for (const dy of [0.27, -0.22]) {
+            corners.push([head[0] + camRight[0] * 0.11 * sgn, head[1] + dy, head[2] + camRight[2] * 0.11 * sgn]);
+          }
+        }
+        return { head, corners };
+      };
+      const evViolations = [];
+      if (shots && (shotEval || frameEval) && shotBeats && typeof projectNdc === "function") {
+        for (const sh of shots) {
+          const beat = beatById.get(shotBeats[sh.id]);
+          if (!beat) continue;
+          const span = Math.max(1, sh.b - sh.a);
+          const frames = [...new Set([sh.a, Math.floor((sh.a + sh.b) / 2), Math.max(sh.a, sh.b - 1)])];
+          for (const f of frames) {
+            let cam = null;
+            try {
+              cam = shotEval ? shotEval(sh.id, f) : frameEval(f);
+            } catch { cam = null; }
+            if (!cam || !Array.isArray(cam.pos) || !Array.isArray(cam.look)) continue;
+            const u = span ? ((f - sh.a) / span).toFixed(2) : "0";
+            const camObj = { pos: cam.pos, look: cam.look, fov: cam.fov ?? 46 };
+            const fwd = normV(sub(cam.look, cam.pos));
+            let right = normV(cross(fwd, [0, 1, 0]));
+            if (Math.hypot(right[0], right[1], right[2]) < 0.5) right = [1, 0, 0];
+            // 1. Speaker head box (subject == speaking actor).
+            if (beat.speakingActor?.isDialogue && beat.speakingActor.id === sh.subject) {
+              const { corners } = headCorners(beat.speakingActor, right);
+              for (const c of corners) {
+                const ndc = projectNdc(c, camObj, 9 / 16);
+                if (!inFrame(ndc)) {
+                  evViolations.push(`[SPEAKER_FRAMING_BOX] Shot ${sh.id} (u=${u}, f=${f}): speaker '${beat.speakingActor.id}' head box leaves the frame — corner ndc=(${ndc.x.toFixed(2)}, ${ndc.y.toFixed(2)}) inFront=${ndc.inFront} (limit |ndc| <= 0.96). [L131]`);
+                  break;
+                }
+              }
+            }
+            // 2. Passive partner half-cropped at the frame edge.
+            for (const pa of beat.passiveActors || []) {
+              const { head, corners } = headCorners(pa, right);
+              const centreNdc = projectNdc(head, camObj, 9 / 16);
+              if (!inFrame(centreNdc)) continue; // fully out = framing choice
+              for (const c of corners) {
+                const ndc = projectNdc(c, camObj, 9 / 16);
+                if (!inFrame(ndc)) {
+                  evViolations.push(`[PASSIVE_FRAMING_BOX] Shot ${sh.id} (u=${u}, f=${f}): passive partner '${pa.id}' head centre is in frame but a head-box corner is out — corner ndc=(${ndc.x.toFixed(2)}, ${ndc.y.toFixed(2)}). The partner is half-cropped at the frame edge. [L131]`);
+                  break;
+                }
+              }
+            }
+            // 3. Sign/board subject extent (real board dims from the model).
+            const subjProp = allProps.find((pr) => pr.id === sh.subject && pr.kind === "sign");
+            if (subjProp) {
+              const signBox = model.boxes.find(
+                (b) => b.id.startsWith("sign:") && b.board && Math.hypot((b.min[0] + b.max[0]) / 2 - subjProp.x, (b.min[2] + b.max[2]) / 2 - subjProp.z) < 1.5,
+              );
+              if (!signBox) {
+                console.warn(`[BREAKDOWN WARN] Shot ${sh.id}: sign subject '${sh.subject}' has no sign box in the geometry model — extent check skipped (see qa_occlusion fail-closed for the model gap).`);
+              } else {
+                const bd = signBox.board;
+                const n = signBox.frontNormal || [0, 0, 1];
+                const bRight = normV([-n[2], 0, n[0]]);
+                const midY = bd.postH + bd.h / 2;
+                const centre = [bd.pos[0], midY, bd.pos[2]];
+                const boardCorners = [];
+                for (const sgn of [-1, 1]) {
+                  for (const dy of [bd.h / 2, -bd.h / 2]) {
+                    boardCorners.push([bd.pos[0] + bRight[0] * (bd.w / 2) * sgn, midY + dy, bd.pos[2] + bRight[2] * (bd.w / 2) * sgn]);
+                  }
+                }
+                const centreNdc = projectNdc(centre, camObj, 9 / 16);
+                if (!inFrame(centreNdc)) {
+                  evViolations.push(`[SCRIPT_VISUAL_MATCH_EXTENT] Shot ${sh.id} (u=${u}, f=${f}): sign subject '${sh.subject}' board centre is OUT of frame (ndc=(${centreNdc.x.toFixed(2)}, ${centreNdc.y.toFixed(2)})) — the board the shot is about is not visible. [L131]`);
+                } else {
+                  for (const c of boardCorners) {
+                    const ndc = projectNdc(c, camObj, 9 / 16);
+                    if (!inFrame(ndc)) {
+                      evViolations.push(`[SCRIPT_VISUAL_MATCH_EXTENT] Shot ${sh.id} (u=${u}, f=${f}): sign subject '${sh.subject}' board is CLIPPED — corner ndc=(${ndc.x.toFixed(2)}, ${ndc.y.toFixed(2)}) outside |ndc| <= 0.96 while the centre is in frame. The board's text is cut at the frame edge (hampir-menang S6 shipped "HAMPIR MENANG: 4[7]"). [L131]`);
+                      break;
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      } else {
+        console.warn(`[BREAKDOWN WARN] Real-camera framing checks skipped: needs executable story evaluator + SHOT_BEATS + projectNdc (shots=${shots ? shots.length : 0}, evaluator=${Boolean(shotEval || frameEval)}, shotBeats=${Boolean(shotBeats)}).`);
+      }
+      for (const v of evViolations) console.error(v);
+      assert.equal(evViolations.length, 0, `${episodeMatch[1]} failed the real-camera framing/extent checks (${evViolations.length} violation(s))`);
+    } catch (e) {
+      if (e instanceof assert.AssertionError) throw e;
+      console.warn(`[BREAKDOWN WARN] Real-camera framing checks skipped: ${e.message}`);
+    }
+  } else {
+    console.warn(`[BREAKDOWN SKIP] No sibling story.ts next to ${targetArg} — real-camera framing checks skipped.`);
+  }
+}
+
 console.log("[BREAKDOWN QA PASS] LocationBible x MoodRecipe, horizon grounding, real-world logic, script-visual, & v2.1 speaker/sync/locomotion/door/asset gates verified.");

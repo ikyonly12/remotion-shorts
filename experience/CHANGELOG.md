@@ -269,3 +269,6 @@ All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-rend
 - Promoted draft defect lesson `L130_QA_DEFECT_CUTAWAY_BRAIN_SMOOTH` (class CUTAWAY_BRAIN_SMOOTH) to active
 - Boosted lesson `L008_AUDIO_SPECTRUM_AND_DOF_PRECISION` -> w=1.0 (recurrence x8)
 - Weaknesses detected: DoF bokeh separation still mild (native med=1.07 > 0.75)
+
+## [2026-12-05 09:11] QA Defect Draft Lessons (`hampir-menang`)
+- Drafted 11 lesson(s) from qa/hampir-menang/defects-camera-rootcause.json: L131_QA_DEFECT_OCCLUSION_MODEL_EMPTY, L132_QA_DEFECT_OCCLUSION_FACE, L133_QA_DEFECT_CAMERA_OCCLUSION_3D, L134_QA_DEFECT_SIGHTLINE_MODEL_EMPTY, L135_QA_DEFECT_CAMERA_HEAD_CROP, L136_QA_DEFECT_SPEAKER_FRAMING_BOX, L137_QA_DEFECT_PASSIVE_FRAMING_BOX, L138_QA_DEFECT_SCRIPT_VISUAL_MATCH_EXTENT, L139_QA_DEFECT_STILLS_COVERAGE, L140_QA_DEFECT_CHECKLIST_BYPASS, L141_QA_DEFECT_LESSON_UNENFORCED

@@ -7,15 +7,21 @@
  * v3.3.1 ep07 gates (L023-L027): static call-site checks that catch the
  * exact defect classes found in cloud stills QA R1-R2 + final-video QA R1 of
  * ep07 BEFORE any cloud render.
- * CALIBRATION (validated against all 8 delivered episodes): only G1 is a
- * hard FAIL — it flags a logic error (fake drift on a stationary actor),
- * which no delivered episode contains. Numeric framing floors (macro
- * distance, crash-zoom combo, OTS distance, MCU distance) are WARNINGS, not
- * fails: delivered episodes pass at values below the ep07 failing numbers
- * (e.g. the 95/100 champion uses 1.04m macros; ep06 uses toFov 30 + pull
- * 0.28) because readability depends on SUBJECT SIZE and scene context, not
- * on distance alone. Warnings force the build agent to verify the exact
- * frame in stills instead of guessing.
+ * CALIBRATION (validated against all 8 delivered episodes): G1, G3-combo,
+ * G9, G10 and G11 are hard FAILs. G1 flags a logic error (fake drift on a
+ * stationary actor). G3-combo (tight end fov + big pull) crops the face at
+ * u=1 — a structural defect, not a nuance (L131: it was a warning and the
+ * face crop shipped anyway). Numeric framing floors (macro distance, OTS
+ * distance, MCU distance) stay WARNINGS: delivered episodes pass at values
+ * below the ep07 failing numbers (e.g. the 95/100 champion uses 1.04m
+ * macros; ep06 uses toFov 30 + pull 0.28) because readability depends on
+ * SUBJECT SIZE and scene context, not on distance alone. Warnings force
+ * the build agent to verify the exact frame in stills instead of guessing.
+ * G11 (L131) is geometric, not numeric: it executes the story's own
+ * camera evaluator and projects the speaker's HEAD BOX (not a single
+ * point, not a distance number) at u=0/0.5/1 — the L027 rule as
+ * CORRECTED (dist alone never guaranteed a whole head in frame:
+ * hampir-menang S10/S17 at dist 2.8 shipped with 0% face visible).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -135,25 +141,48 @@ const caseBlocks = [...txt.matchAll(/case\s+(\d+):([\s\S]*?)(?=case\s+\d+:|defau
   body: m[2],
 }));
 
+// L131: shots living in the `default:` block (hampir-menang shots 20/21)
+// were NEVER scanned by G1/G6/G9 — caseBlocks stops at `default:`.
+// Attribute every helper call to its shot by the nearest preceding
+// `case N:` or `shotId === N` marker in the source, so default-block
+// shots are gated exactly like case shots.
+const shotMarkers = [
+  ...[...txt.matchAll(/case\s+(\d+)\s*:/g)].map((m) => ({ index: m.index, id: Number(m[1]) })),
+  ...[...txt.matchAll(/shotId\s*===\s*(\d+)/g)].map((m) => ({ index: m.index, id: Number(m[1]) })),
+].sort((a, b) => a.index - b.index);
+const shotOf = (index) => {
+  let id = null;
+  for (const mk of shotMarkers) {
+    if (mk.index <= index) id = mk.id;
+    else break;
+  }
+  return id;
+};
+// Helper-call bodies with their shot id: `name({ ... })` (no nested {}).
+const callBlockAt = (name) => {
+  const re = new RegExp(`${name}\\(\\{([\\s\\S]*?)\\}\\)`, "g");
+  return [...txt.matchAll(re)].map((m) => ({ shot: shotOf(m.index), body: m[1] }));
+};
+
 // G1 [L023] follow-track phantom: followTrackShot MUST track a genuinely
 // moving actor. A `+ k*u` drift applied to a fixed *_BASE (stationary actor)
 // moves the look point off the actor over the shot — the actor slides out of
 // frame by u=1 while single-frame stills (sampled mid-shot) still pass.
 // ep07 shot 12: ax = BASE + 0.6u / az = BASE - 0.4u, lead slid out f975-1053.
-for (const cb of caseBlocks) {
-  if (!cb.body.includes("followTrackShot")) continue;
+for (const cb of callBlockAt("followTrackShot")) {
+  const body = cb.body;
   const drift =
-    /_BASE\[\d\]\s*[+-]\s*[\d.]+\s*\*\s*(u|progress)\b/.test(cb.body) ||
-    /actorPos:\s*\[[^\]]*\*\s*(u|progress)\b/.test(cb.body);
+    /_BASE\[\d\]\s*[+-]\s*[\d.]+\s*\*\s*(u|progress)\b/.test(body) ||
+    /actorPos:\s*\[[^\]]*\*\s*(u|progress)\b/.test(body);
   if (drift) {
-    fail(`Shot ${cb.id}: followTrackShot tracks a PHANTOM — actorPos drifts with progress (u) on a fixed *_BASE, but the actor never moves from that base. The look point ends off the actor and the speaker slides out of frame by end of shot (ep07 shot 12: +0.6m). Track the actor's TRUE position; get shot life from swayAmp/handheld + squash + pose cycling instead. [L023]`);
+    fail(`Shot ${cb.shot ?? "?"}: followTrackShot tracks a PHANTOM — actorPos drifts with progress (u) on a fixed *_BASE, but the actor never moves from that base. The look point ends off the actor and the speaker slides out of frame by end of shot (ep07 shot 12: +0.6m). Track the actor's TRUE position; get shot life from swayAmp/handheld + squash + pose cycling instead. [L023]`);
   }
   // G6 [L023] lookOffset shove: a large lateral lookOffset moves the look
   // point onto a NON-speaking character (ep07 shot 12: +0.65 put the look on
   // warga2 while the speaking lead sat out of frame left).
-  const lo = cb.body.match(/lookOffset:\s*\[\s*(-?[\d.]+)/);
+  const lo = body.match(/lookOffset:\s*\[\s*(-?[\d.]+)/);
   if (lo && Math.abs(Number(lo[1])) > 0.3) {
-    warn(`Shot ${cb.id}: followTrackShot lookOffset x=${lo[1]} (|x| > 0.3) — verify the look point still lands on the SPEAKING character, not a bystander. [L023]`);
+    warn(`Shot ${cb.shot ?? "?"}: followTrackShot lookOffset x=${lo[1]} (|x| > 0.3) — verify the look point still lands on the SPEAKING character, not a bystander. [L023]`);
   }
 }
 
@@ -189,7 +218,10 @@ for (const body of callBlock("crashZoomShot")) {
   const toFov = numOpt(body, "toFov", 46);
   const pull = numOpt(body, "pullFraction", 0);
   if (toFov < 34 && pull > 0.22) {
-    warn(`crashZoomShot toFov=${toFov} + pullFraction=${pull} — tight end zoom + big pull. ep07 shot 6 cropped the face at both edges at this combo (fixed at 36 + 0.2); verify the face stays fully in frame at u=1 in stills. [L025]`);
+    // L131: hard FAIL now — the combo crops the face at u=1 by
+    // construction, and as a warning it shipped anyway (the "verify in
+    // stills" escape never caught it: stills sampled u≈0.5).
+    fail(`crashZoomShot toFov=${toFov} + pullFraction=${pull} — tight end zoom + big pull. ep07 shot 6 cropped the face at both edges at this combo (fixed at 36 + 0.2); the face cannot stay fully in frame at u=1. Loosen toFov >= 34 or pullFraction <= 0.22. [L025]`);
   } else if (toFov < 34 || pull > 0.25) {
     warn(`crashZoomShot toFov=${toFov} pullFraction=${pull} — tight end zoom; verify the face stays fully in frame at u=1 in stills. [L025]`);
   }
@@ -210,14 +242,19 @@ for (const body of callBlock("overShoulderShot")) {
   }
 }
 
-// G5 [L027] speaker close-up headwear: a too-close MCU crops the face and
-// cuts the hat (ep07 shot 18: dist 2.2 cropped the face; fixed at 2.5.
-// Another episode passes at 2.35 with different fov/push, so this is a
-// warning, not a fail: keep head + hat fully in frame at u=0 and u=1).
-for (const body of callBlock("speakerCloseShot")) {
-  const dist = numOpt(body, "dist", 2.2);
+// G5 [L027, CORRECTED L131] speaker close-up headwear: a too-close MCU
+// crops the face and cuts the hat (ep07 shot 18: dist 2.2 cropped the
+// face; fixed at 2.5). The old lesson text ("head + cap fully in frame
+// at u=0 AND u=1") is TRUE as a goal but FALSE as a dist rule: dist
+// alone never enforced it — hampir-menang S10/S17 at dist 2.8 shipped
+// with 0% face visible (camera behind the counter side panel, +0.6
+// sideOffset). The ENFORCEMENT is G11 below (geometric head-box
+// projection at u=0/0.5/1); this numeric check stays a warning, and its
+// text must not be read as "dist >= 2.4 means the head fits".
+for (const cb of callBlockAt("speakerCloseShot")) {
+  const dist = numOpt(cb.body, "dist", 2.2);
   if (dist < 2.4) {
-    warn(`speakerCloseShot dist=${dist}m — verify head + hat stay fully inside the frame at u=0 AND u=1 (ep07: dist 2.2 cropped the face and cut Pak RT's hat). [L027]`);
+    warn(`Shot ${cb.shot ?? "?"}: speakerCloseShot dist=${dist}m — a close MCU risks cropping the face / cutting the hat (ep07: dist 2.2). G11 enforces the corrected rule geometrically (head box at u=0/0.5/1); dist >= 2.4 alone does NOT prove the head fits. [L027]`);
   }
 }
 
@@ -350,8 +387,7 @@ const shotLights = [...txt.matchAll(/\{\s*id:\s*(\d+)[^}]*?light:\s*"(\w+)"/g)].
     });
     return vec.some((v) => v === null) ? null : vec;
   };
-  for (const cb of caseBlocks) {
-    if (!cb.body.includes("macroInsertShot")) continue;
+  for (const cb of callBlockAt("macroInsertShot")) {
     const tIdx = cb.body.indexOf("target:");
     if (tIdx < 0) continue;
     const inner = balancedArray(cb.body, tIdx);
@@ -361,7 +397,7 @@ const shotLights = [...txt.matchAll(/\{\s*id:\s*(\d+)[^}]*?light:\s*"(\w+)"/g)].
       const d = Math.hypot(target[0] - hb.pos[0], target[2] - hb.pos[2]);
       if (d < 0.5) {
         fail(
-          `Shot ${cb.id}: macroInsertShot targets [${target.map((v) => v.toFixed(2)).join(", ")}] — ${d.toFixed(2)}m (XZ) from hero base ${hb.name} [${hb.pos.join(", ")}]. A macro aimed at an actor frames the 2D character card, not the prop (gosip S9: extreme close-up of the face, no phone). Target a standalone 3D prop with its own world position instead (phone dock, speaker stack, animal). [L041]`,
+          `Shot ${cb.shot ?? "?"}: macroInsertShot targets [${target.map((v) => v.toFixed(2)).join(", ")}] — ${d.toFixed(2)}m (XZ) from hero base ${hb.name} [${hb.pos.join(", ")}]. A macro aimed at an actor frames the 2D character card, not the prop (gosip S9: extreme close-up of the face, no phone). Target a standalone 3D prop with its own world position instead (phone dock, speaker stack, animal). [L041]`,
         );
       }
     }
@@ -400,6 +436,103 @@ const shotLights = [...txt.matchAll(/\{\s*id:\s*(\d+)[^}]*?light:\s*"(\w+)"/g)].
       }
     }
   }
+}
+
+
+// G11 [L131] GEOMETRIC HEAD-BOX CHECK (the L027 rule as CORRECTED):
+// execute the story's own camera evaluator, sample u=0/0.5/1, and project
+// the SHOT SUBJECT's HEAD BOX (eyes +/-0.11 m lateral, crown +0.27 m,
+// chin -0.22 m around the head point) to NDC with the REAL projectNdc
+// from src/core/propContract.ts. A numeric dist can never prove a whole
+// head in frame (hampir-menang S10/S17: dist 2.8, 0% face visible — the
+// camera sat behind the counter side panel). FAIL [CAMERA_HEAD_CROP] if
+// any head-box corner leaves |ndc| <= 0.98 or goes behind the camera at
+// any sampled u.
+// SUBJECT, not speaker: the checked actor is SHOTS[].subject — the beat's
+// speakingActor may be a voiceover for a prop shot (hampir-menang S6/S7:
+// subject = papan_skor, speaker Bagas speaks off-camera; checking him
+// would false-fail a clean shot). If the shot's subject is a prop/scene
+// (scoreboard, shelter, cutaway), G11 skips the shot — occlusion of the
+// subject there is qa_occlusion / qa_sightline's job, not framing's.
+// KNOWN LIMIT (proven on hampir-menang S4, do NOT "fix" by widening the
+// margin): the analytic head point stays centred (ndc 0.13) while the
+// RENDERED head exits the right edge at f254 (frame_0254.jpg) — because
+// the 2D drawing leans: beat 1 switches to pose `lean_work` mid-shot
+// (world.ts:860), and bodyFront tilts the whole figure 20 deg
+// (toon.ts:1115), shifting the drawn head ~0.5 m laterally while the
+// analytic point never moves. The jar in the same frames projects to
+// within 0.02 of its rendered position, so the camera is correct — the
+// DRAWING moves. No projection gate can catch a lean crop; its
+// enforcement is the stills stage (task F: moving-camera shots get
+// frames at u≈0.05 and u≈0.95, every shot ≥ 1 still).
+try {
+  const { loadTsModule } = await import("./qa_geometry.mjs");
+  const storyMod = loadTsModule(path.resolve(arg));
+  const shots = Array.isArray(storyMod.SHOTS) ? storyMod.SHOTS : null;
+  const shotEval = storyMod.cameraFor || storyMod.cameraForShot || storyMod.cameraAt || storyMod.camAt || storyMod.baseCameraAt || null;
+  const frameEval = typeof storyMod.evalCam === "function" ? storyMod.evalCam : null;
+  const beatsPath = path.join(path.dirname(path.resolve(arg)), "breakdown.ts");
+  const beats = fs.existsSync(beatsPath) ? (loadTsModule(beatsPath).STORY_BEATS || loadTsModule(beatsPath).BEATS || null) : null;
+  const shotBeats = storyMod.SHOT_BEATS || null;
+  const pc = loadTsModule(path.resolve("src/core/propContract.ts"));
+  const projectNdc = pc.projectNdc;
+  if (!shots || !(shotEval || frameEval) || !beats || !shotBeats || typeof projectNdc !== "function") {
+    warn(`[CAMERA G11] skipped: needs executable story evaluator + SHOT_BEATS + breakdown.ts STORY_BEATS + projectNdc (shots=${shots ? shots.length : 0}, evaluator=${Boolean(shotEval || frameEval)}, beats=${Boolean(beats)}, shotBeats=${Boolean(shotBeats)}).`);
+  } else {
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const normV = (a) => {
+      const l = Math.hypot(a[0], a[1], a[2]) || 1;
+      return [a[0] / l, a[1] / l, a[2] / l];
+    };
+    const beatById = new Map(beats.map((b) => [b.id, b]));
+    for (const sh of shots) {
+      const beat = beatById.get(shotBeats[sh.id]);
+      if (!beat || typeof sh.subject !== "string") continue;
+      const actors = new Map();
+      if (beat.speakingActor) actors.set(beat.speakingActor.id, beat.speakingActor);
+      for (const pa of beat.passiveActors || []) actors.set(pa.id, pa);
+      const actor = actors.get(sh.subject);
+      if (!actor) continue; // prop/scene subject — not a framing check
+      const headY = actor.pos[1] + (actor.headHeight ?? 1.48);
+      const head = [actor.pos[0], headY, actor.pos[2]];
+      const span = Math.max(1, sh.b - sh.a);
+      const frames = [...new Set([sh.a, Math.floor((sh.a + sh.b) / 2), Math.max(sh.a, sh.b - 1)])];
+      for (const f of frames) {
+        let cam = null;
+        try {
+          cam = shotEval ? shotEval(sh.id, f) : frameEval(f);
+        } catch { cam = null; }
+        if (!cam || !Array.isArray(cam.pos) || !Array.isArray(cam.look)) continue;
+        const u = span ? ((f - sh.a) / span).toFixed(2) : "0";
+        const fwd = normV(sub(cam.look, cam.pos));
+        let right = normV(cross(fwd, [0, 1, 0]));
+        if (Math.hypot(right[0], right[1], right[2]) < 0.5) right = [1, 0, 0];
+        const corners = [];
+        for (const sgn of [-1, 1]) {
+          for (const dy of [0.27, -0.22]) {
+            corners.push([head[0] + right[0] * 0.11 * sgn, head[1] + dy, head[2] + right[2] * 0.11 * sgn]);
+          }
+        }
+        const centreNdc = projectNdc(head, { pos: cam.pos, look: cam.look, fov: cam.fov ?? 46 }, 9 / 16);
+        let worst = null;
+        for (const c of corners) {
+          const ndc = projectNdc(c, { pos: cam.pos, look: cam.look, fov: cam.fov ?? 46 }, 9 / 16);
+          if (!ndc.inFront || Math.abs(ndc.x) > 0.98 || Math.abs(ndc.y) > 0.98) {
+            worst = ndc;
+            break;
+          }
+        }
+        if (worst) {
+          fail(`[CAMERA_HEAD_CROP] Shot ${sh.id} (u=${u}, f=${f}): subject '${actor.id}' head box leaves the frame — corner ndc=(${worst.x.toFixed(2)}, ${worst.y.toFixed(2)}) inFront=${worst.inFront} (limit |ndc| <= 0.98). The head is cropped at this frame even though the dist number may look fine; re-aim / widen / move the camera so the WHOLE head (crown to chin, both eyes) stays in frame at u=0, 0.5 and 1. [L131]`);
+        } else if (!centreNdc.inFront) {
+          fail(`[CAMERA_HEAD_CROP] Shot ${sh.id} (u=${u}, f=${f}): subject '${actor.id}' head is BEHIND the camera. [L131]`);
+        }
+      }
+    }
+  }
+} catch (e) {
+  warn(`[CAMERA G11] skipped: evaluator execution failed (${e.message}).`);
 }
 
 console.log(`[CAMERA QA DONE] warnings=${warnings} failures=${failures}`);

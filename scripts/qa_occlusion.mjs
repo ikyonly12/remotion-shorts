@@ -71,13 +71,27 @@
  * user-flagged walls (sec 3/10/17/66). O1 therefore warns
  * and forces a stills verification of the exact frame, naming the exact
  * plane (`<house>|SIDE|z=...`), exactly like the qa_camera warns.
- * O2 is the PRIMARY gate and DOES hard-fail: a house wall or a crowd
- * card on the centre sightline means the main character is hidden
- * behind it — a logic error, like qa_camera G1. (Rule A, user 22:44 WIB:
- * the main / speaking character must NEVER be blocked by anything.)
+ * O2 is the PRIMARY gate and DOES hard-fail: a house wall, a pole, a
+ * counter/jar, a prop, or a crowd card on the centre sightline means the
+ * main character is hidden behind it — a logic error, like qa_camera G1.
+ * (Rule A, user 22:44 WIB: the main / speaking character must NEVER be
+ * blocked by anything.) Since L131 the severity is NO LONGER split by
+ * blocker kind: a pole through the face (ep07 shot 11, hampir-menang
+ * S3/S20) and a counter cutting the mouth (hampir-menang S5/S10/S17)
+ * shipped as "warnings" for three episodes — they are hard FAILs now.
+ * A camera sitting INSIDE solid geometry is a hard FAIL
+ * `[OCCLUSION_CAMERA_INSIDE]` (rayBox used to return null for an
+ * inside origin, so S14's wall-filled shot passed as MISS).
  * The subject card itself IS modelled: rays that hit the look-point
  * actor's billboard (0.9 m wide x 1.9 m tall, camera-facing, centred on
  * the look point) before any wall count as covered, not bare.
+ * GEOMETRY SOURCE (L131): boxes come from `scripts/qa_geometry.mjs`
+ * `buildModel()` — the REAL `createVillageStreet` builder (bespoke
+ * archetype + SitePlan + bend legs included), the REAL shelter builder
+ * on the hero lot, real motorbike/signpost rigs and raw-mesh literals.
+ * FAIL-CLOSED: when a street is declared but replay yields zero house
+ * boxes, or any street is unreplayable, the gate FAILs
+ * `[OCCLUSION_MODEL_EMPTY]` instead of passing over an empty model.
  * KNOWN LIMITS (honest): (a) thin hero-prop poles thinner than the
  * 0.12 m post model (e.g. a tent bamboo pole ~0.05 m radius) are NOT
  * modelled — only `*Pole*` builders and `addStreetPole` are; a pole
@@ -106,6 +120,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { createRequire } from "node:module";
 import ts from "typescript";
+import { buildModel } from "./qa_geometry.mjs";
 
 const require = createRequire(import.meta.url);
 
@@ -191,7 +206,11 @@ function sampleCameras() {
       const out = [];
       for (const s of shots) {
         if (onlyShot !== null && s.id !== onlyShot) continue;
-        const frames = [s.a, Math.floor((s.a + s.b) / 2), Math.max(s.a, s.b - 1)];
+        // 5 samples/shot (L131): u = 0 / 0.25 / 0.5 / 0.75 / 1. A moving
+        // camera is caught at its worst frame — the old 3-sample grid
+        // missed the crash-zoom snap (u=0.22) and the end-of-shot crop.
+        const span = Math.max(1, s.b - s.a);
+        const frames = [...new Set([s.a, s.a + Math.floor(span * 0.25), Math.floor((s.a + s.b) / 2), s.a + Math.floor(span * 0.75), Math.max(s.a, s.b - 1)])];
         for (const f of frames) {
           try {
             const c = shotEval ? shotEval(s.id, f) : frameEval(f);
@@ -242,222 +261,14 @@ function sampleCameras() {
   return { samples: [], source: "none" };
 }
 
-// ---- street geometry: replay createVillageStreet (architecture.ts) ----
-const srnd = (seed, k) => {
-  const x = Math.sin(seed * 127.1 + k * 311.7) * 43758.5453123;
-  return x - Math.floor(x);
-};
-const PALETTES = {
-  gang_padat_kota: { kinds: ["house_1f_classic", "house_2f_balkon", "warung_shophouse", "house_2f_kontrakan", "house_1f_classic"], defaultWidthM: 3.6, openGardenChance: 0.0 },
-  kampung_jawa_tradisional: { kinds: ["house_limasan", "house_1f_classic", "warung_shophouse", "house_limasan", "corner_kiosk"], defaultWidthM: 3.9, openGardenChance: 0.14 },
-  perumahan_lama_80an: { kinds: ["house_perumahan_kluster", "house_2f_balkon", "house_1f_classic", "house_perumahan_kluster", "corner_kiosk"], defaultWidthM: 4.6, openGardenChance: 0.08 },
-  kampung_pesisir_panggung: { kinds: ["house_stilt_wood", "house_stilt_wood", "warung_shophouse", "corner_kiosk"], defaultWidthM: 3.7, openGardenChance: 0.18 },
-  desa_lereng_gunung: { kinds: ["house_limasan", "house_stilt_wood", "house_1f_classic", "house_2f_balkon", "corner_kiosk"], defaultWidthM: 4.1, openGardenChance: 0.28 },
-};
-const isTwoFloor = (kind) => kind === "house_2f_kontrakan" || kind === "house_2f_balkon";
-function buildingDims(kind, bSeed) {
-  const r1 = srnd(bSeed, 1);
-  const r2 = srnd(bSeed, 2);
-  const r3 = srnd(bSeed, 3);
-  const w = kind === "corner_kiosk" ? 3.2 + r1 * 0.8 : kind === "house_perumahan_kluster" ? 6.0 + r1 * 1.4 : isTwoFloor(kind) ? 5.6 + r1 * 1.4 : 4.5 + r1 * 1.7;
-  const h = isTwoFloor(kind) ? 6.1 + r2 * 0.6 : kind === "corner_kiosk" ? 2.9 + r2 * 0.4 : 3.55 + r2 * 0.75;
-  const d = kind === "corner_kiosk" ? 3.2 : 4.2 + r3 * 1.1;
-  return { w, h, d, baseY: kind === "house_stilt_wood" ? 0.92 : 0 };
-}
-
-// Extract a balanced {...} block starting at the given index of `{`.
-function balancedBlock(txt, openIdx) {
-  let depth = 0;
-  for (let i = openIdx; i < txt.length; i++) {
-    if (txt[i] === "{") depth++;
-    else if (txt[i] === "}") {
-      depth--;
-      if (depth === 0) return txt.slice(openIdx, i + 1);
-    }
-  }
-  return null;
-}
-
-function parseStreets(worldTxt) {
-  const streets = [];
-  const callRe = /createVillageStreet\s*\(/g;
-  let m;
-  while ((m = callRe.exec(worldTxt)) !== null) {
-    const openIdx = worldTxt.indexOf("{", m.index);
-    const block = openIdx >= 0 ? balancedBlock(worldTxt, openIdx) : null;
-    if (!block) continue;
-    const str = (key) => {
-      const mm = block.match(new RegExp(`${key}:\\s*"([^"]+)"`));
-      return mm ? mm[1] : null;
-    };
-    const numField = (key) => {
-      const mm = block.match(new RegExp(`${key}:\\s*(-?[\\d.]+)`));
-      return mm ? Number(mm[1]) : null;
-    };
-    const boolField = (key, def) => {
-      const mm = block.match(new RegExp(`${key}:\\s*(true|false)`));
-      return mm ? mm[1] === "true" : def;
-    };
-    const archetype = str("archetype");
-    const seed = numField("seed");
-    const pal = archetype ? PALETTES[archetype] : null;
-    if (!pal || seed === null || Number.isNaN(seed)) {
-      console.warn(`[OCCLUSION WARN] createVillageStreet call skipped (archetype=${archetype} seed=${seed}) — geometry not replicable statically.`);
-      continue;
-    }
-    const lengthM = numField("lengthM") ?? 48;
-    const alleyWidthM = numField("alleyWidthM") ?? pal.defaultWidthM;
-    // Default is FALSE since Stage 1 (S2a): a street has no gutter unless opted in.
-    const withDrainGutter = boolField("withDrainGutter", false);
-    let reserveHeroLot = null;
-    const lotM = block.match(/reserveHeroLot:\s*\{([^}]*)\}/);
-    if (lotM) {
-      const side = (lotM[1].match(/side:\s*"(\w+)"/) || [])[1];
-      const z = (lotM[1].match(/z:\s*(-?[\d.]+)/) || [])[1];
-      const width = (lotM[1].match(/width:\s*([\d.]+)/) || [])[1];
-      if (side && z !== undefined) reserveHeroLot = { side, z: Number(z), width: width ? Number(width) : 6.2 };
-    }
-    // Street-group offset: `<var>.group.position.set(x, y, z)` after the call.
-    // (Find the assignment `const <var> = createVillageStreet(` first: the
-    // bare `createVillageStreet` token also appears in the import line.)
-    const assignRe = /\b(\w+)\s*=\s*createVillageStreet\s*\(/g;
-    let varName = null;
-    for (const am of worldTxt.matchAll(assignRe)) {
-      if (am.index < m.index) varName = am[1];
-      else break;
-    }
-    let offset = [0, 0, 0];
-    if (varName) {
-      const offM = worldTxt.match(new RegExp(`${varName}\\.group\\.position\\.set\\(\\s*([^)]+)\\)`));
-      if (offM) offset = offM[1].split(",").slice(0, 3).map((x) => Number(x.trim()));
-    }
-    streets.push({ key: str("key") || "street", archetype, seed, lengthM, alleyWidthM, withDrainGutter, reserveHeroLot, offset, sideDetail: str("sideDetail") || "none" });
-  }
-  return streets;
-}
-
-// Standalone createModularBuilding calls (not via a street): only when the
-// world places them with an explicit position + axis-aligned rotation.
-function parseStandaloneBuildings(worldTxt) {
-  const boxes = [];
-  const callRe = /createModularBuilding\s*\(/g;
-  let m;
-  while ((m = callRe.exec(worldTxt)) !== null) {
-    const openIdx = worldTxt.indexOf("{", m.index);
-    const block = openIdx >= 0 ? balancedBlock(worldTxt, openIdx) : null;
-    if (!block) continue;
-    const kind = (block.match(/kind:\s*"([^"]+)"/) || [])[1];
-    const seed = Number((block.match(/seed:\s*(-?[\d.]+)/) || [])[1]);
-    if (!kind || Number.isNaN(seed)) continue;
-    let varName = null;
-    for (const am of worldTxt.matchAll(/\b(\w+)\s*=\s*createModularBuilding\s*\(/g)) {
-      if (am.index < m.index) varName = am[1];
-      else break;
-    }
-    if (!varName) continue;
-    const tail = worldTxt.slice(m.index, m.index + 1200);
-    const posM = tail.match(new RegExp(`${varName}\\.position\\.set\\(\\s*([^)]+)\\)`));
-    const rotM = tail.match(new RegExp(`${varName}\\.rotation\\.y\\s*=\\s*([^;\\n]+)`));
-    if (!posM || !rotM) continue;
-    const pos = posM[1].split(",").slice(0, 3).map((x) => Number(x.trim()));
-    const rotExpr = rotM[1].trim();
-    const rotY = rotExpr === "Math.PI / 2" ? Math.PI / 2 : rotExpr === "-Math.PI / 2" ? -Math.PI / 2 : rotExpr === "Math.PI" ? Math.PI : rotExpr === "0" ? 0 : null;
-    if (rotY === null) continue;
-    const { w, h, d, baseY } = buildingDims(kind, seed);
-    // Local box corners (x in [-w/2,w/2], z in [-d,0]) rotated by rotY, then translated.
-    const corners = [];
-    for (const lx of [-w / 2, w / 2]) {
-      for (const lz of [-d, 0]) {
-        corners.push([pos[0] + lx * Math.cos(rotY) + lz * Math.sin(rotY), pos[2] - lx * Math.sin(rotY) + lz * Math.cos(rotY)]);
-      }
-    }
-    const xs = corners.map((c) => c[0]);
-    const zs = corners.map((c) => c[1]);
-    // sideDetail dresses the LOCAL x faces: local +x normal rotates to
-    // (sin rotY, 0, cos rotY), local -x to its negative.
-    const sd = (block.match(/sideDetail:\s*"(\w+)"/) || [])[1] || "none";
-    const dressedNormals = [];
-    if (sd === "right" || sd === "both") dressedNormals.push([Math.sin(rotY), 0, Math.cos(rotY)]);
-    if (sd === "left" || sd === "both") dressedNormals.push([-Math.sin(rotY), 0, -Math.cos(rotY)]);
-    boxes.push({
-      id: `${varName}(${kind})`,
-      kind: "house",
-      min: [Math.min(...xs), baseY, Math.min(...zs)],
-      max: [Math.max(...xs), baseY + h, Math.max(...zs)],
-      frontNormal: [Math.sin(rotY), 0, Math.cos(rotY)],
-      dressedNormals,
-    });
-  }
-  return boxes;
-}
-
-function buildBoxes(streets) {
-  const boxes = [];
-  for (const st of streets) {
-    const pal = PALETTES[st.archetype];
-    // Stage 1: the house setback is alleyWidthM/2 + 2.15 ALWAYS, gutter or
-    // not — the old no-gutter 1.55 let building fronts project into the
-    // road (the gutter-on 2.15 only masked it). Must match architecture.ts.
-    const wallFaceDist = st.alleyWidthM * 0.5 + 2.15;
-    const resW = st.reserveHeroLot?.width ?? 6.2;
-    const [ox, , oz] = st.offset;
-    let idx = 0;
-    for (const side of [-1, 1]) {
-      const sideLabel = side < 0 ? "left" : "right";
-      let curZ = -st.lengthM * 0.44;
-      let lotRecorded = false;
-      while (curZ < st.lengthM * 0.42) {
-        if (st.reserveHeroLot && st.reserveHeroLot.side === sideLabel && !lotRecorded && curZ + 2.6 >= st.reserveHeroLot.z - resW * 0.5) {
-          lotRecorded = true;
-          curZ = Math.max(curZ + resW + 0.6, st.reserveHeroLot.z + resW * 0.5 + 0.5);
-          continue;
-        }
-        idx++;
-        const bSeed = st.seed * 31 + idx * 17;
-        if (pal.openGardenChance > 0 && idx > 1 && srnd(bSeed, 19) < pal.openGardenChance) {
-          curZ += 4.2 + srnd(bSeed, 20) * 2.2 + 0.6;
-          continue;
-        }
-        const kind = pal.kinds[(idx + Math.floor(srnd(st.seed, idx * 3) * pal.kinds.length)) % pal.kinds.length];
-        const { w, h, d, baseY } = buildingDims(kind, bSeed);
-        const zCenter = curZ + w * 0.5;
-        const xNear = side * wallFaceDist;
-        const xFar = side * (wallFaceDist + d);
-        // sideDetail (opt-in side dressing) dresses the LOCAL x faces. Local +x maps
-        // to world +z on the right row (rotY -PI/2) and to world -z on the
-        // left row (rotY +PI/2); local -x maps to the opposite z face.
-        // A dressed z face counts as DRESSED, not bare.
-        const sd = st.sideDetail || "none";
-        const dressedNormals = [];
-        const plusXWorld = side > 0 ? [0, 0, 1] : [0, 0, -1];
-        const minusXWorld = side > 0 ? [0, 0, -1] : [0, 0, 1];
-        if (sd === "right" || sd === "both") dressedNormals.push(plusXWorld);
-        if (sd === "left" || sd === "both") dressedNormals.push(minusXWorld);
-        boxes.push({
-          id: `${st.key}_b${idx}(${kind})`,
-          kind: "house",
-          min: [Math.min(xNear, xFar) + ox, baseY, zCenter - w / 2 + oz],
-          max: [Math.max(xNear, xFar) + ox, baseY + h, zCenter + w / 2 + oz],
-          frontNormal: [-side, 0, 0],
-          dressedNormals,
-        });
-        curZ += w + 0.45 + srnd(bSeed, 14) * 0.9;
-      }
-    }
-    // Utility poles: thin occluders on the left shoulder, every 14 m.
-    const poleX = -(st.alleyWidthM * 0.5 + 0.42) + ox;
-    for (let pz = -st.lengthM * 0.4; pz <= st.lengthM * 0.4; pz += 14.0) {
-      boxes.push({
-        id: `${st.key}_pole_${Math.round(pz)}`,
-        kind: "pole",
-        min: [poleX - 0.18, 0, pz + oz - 0.18],
-        max: [poleX + 0.18, 6.4, pz + oz + 0.18],
-        frontNormal: null,
-      });
-    }
-  }
-  return boxes;
-}
+// ---- street geometry: the REAL builder replay (L131) ----
+// House / pole / hero-set boxes come from scripts/qa_geometry.mjs
+// buildModel() — the real createVillageStreet builder (bespoke archetype,
+// SitePlan, bend legs), the real shelter builder on the hero lot, real
+// motorbike/signpost rigs and raw-mesh literals. The old hardcoded
+// PALETTES table + straight-street buildBoxes replay is deleted: it
+// skipped bespoke streets entirely (1 house + 0 poles on hampir-menang)
+// and never modelled a bend. See qa_geometry.mjs for the model.
 
 // ---- analytic ray vs AABB (slab method); returns {t, face} or null ----
 function rayBox(origin, dir, box) {
@@ -490,17 +301,39 @@ function rayBox(origin, dir, box) {
     if (tMin > tMax) return null;
   }
   if (tMax < 0) return null;
-  if (tMin < 0) return null; // origin inside the box: wall at the lens, not "in frame"
+  // L131b: origin INSIDE the box returns null (the pre-L131 behaviour)
+  // — NOT a hit. House bodies are FrontSide shells: a camera sitting
+  // inside one's AABB sees straight through its walls (proven: S11's
+  // clean close-up has its camera inside house #6's body AABB, and the
+  // real Three.js raycaster reports CLEAR). Treating "inside" as a hit
+  // made every ray from such a camera report t=0 and flagged clean
+  // shots. A camera that is REALLY walled in is caught by the real
+  // raycast in qa_sightline.mjs (auditCameraLineOfSight: the near mesh
+  // 0.4 m out blocks S14) and by the next box on the analytic ray.
+  if (tMin < 0) return null;
   const n = [0, 0, 0];
   n[entryAxis] = entrySign;
   let face;
   if (box.kind === "pole") face = "POLE";
+  else if (box.kind === "counter") face = "COUNTER";
+  else if (box.kind === "jar") face = "JAR";
+  else if (box.kind === "prop") face = "PROP";
   else if (entryAxis === 1) face = "TOP";
   else if (box.frontNormal && dot(n, box.frontNormal) > 0.9) face = "FRONT";
   else if (box.frontNormal && dot(n, box.frontNormal) < -0.9) face = "BACK";
   else if ((box.dressedNormals || []).some((dn) => dot(n, dn) > 0.9)) face = "DRESSED";
   else face = "SIDE";
   return { t: tMin, face, normal: n, box };
+}
+
+/** True when a point sits inside (or within `margin` of) any box. */
+function pointInBoxes(p, boxes, margin = 0) {
+  for (const b of boxes) {
+    if (p[0] >= b.min[0] - margin && p[0] <= b.max[0] + margin &&
+        p[1] >= b.min[1] - margin && p[1] <= b.max[1] + margin &&
+        p[2] >= b.min[2] - margin && p[2] <= b.max[2] + margin) return b;
+  }
+  return null;
 }
 
 function nearestHit(origin, dir, boxes) {
@@ -510,6 +343,19 @@ function nearestHit(origin, dir, boxes) {
     if (hit && (!best || hit.t < best.t)) best = hit;
   }
   return best;
+}
+
+// Extract a balanced {...} block starting at the given index of `{`.
+function balancedBlock(txt, openIdx) {
+  let depth = 0;
+  for (let i = openIdx; i < txt.length; i++) {
+    if (txt[i] === "{") depth++;
+    else if (txt[i] === "}") {
+      depth--;
+      if (depth === 0) return txt.slice(openIdx, i + 1);
+    }
+  }
+  return null;
 }
 
 // ---- crowd cards & hero posts parsed out of world.ts ----
@@ -657,17 +503,33 @@ console.log(`[OCCLUSION QA] ${samples.length} camera samples from ${source} (${s
 let boxes = [];
 let crowdCards = [];
 let heroCardsByShot = new Map();
-let streetNote = "";
+let modelEmpty = false;
+let modelFailCount = 0;
 if (fs.existsSync(worldPath)) {
   const worldTxt = fs.readFileSync(worldPath, "utf8");
-  const streets = parseStreets(worldTxt);
-  boxes = buildBoxes(streets);
-  boxes.push(...parseStandaloneBuildings(worldTxt));
+  const model = buildModel(worldPath);
+  boxes = model.boxes;
   boxes.push(...parseHeroPosts(worldTxt, path.dirname(worldPath)));
   crowdCards = parseCrowdCards(worldTxt);
   heroCardsByShot = parseHeroCards(worldTxt, path.dirname(worldPath));
-  streetNote = streets.map((s) => `${s.key}: ${s.archetype} seed=${s.seed} L=${s.lengthM}m alley=${s.alleyWidthM}m wallFace=${(s.alleyWidthM * 0.5 + 2.15).toFixed(2)}m lot=${s.reserveHeroLot ? `${s.reserveHeroLot.side}@z=${s.reserveHeroLot.z}` : "none"} sideDetail=${s.sideDetail} offset=[${s.offset.join(",")}]`).join(" | ");
-  console.log(`[OCCLUSION QA] Geometry: ${boxes.filter((b) => b.kind === "house").length} houses + ${boxes.filter((b) => b.kind === "pole").length} poles + ${crowdCards.length} crowd cards + ${[...heroCardsByShot.values()].flat().length} hero cards. ${streetNote || "(no createVillageStreet call found)"}`);
+  const houseCount = model.houseGroups;
+  const streetNote = model.streets.map((st) => `${st.key}: ${st.archetype} seed=${st.seed} L=${st.lengthM}m alley=${st.alleyWidthM}m layout=${st.layout} lot=${st.reserveHeroLot ? `${st.reserveHeroLot.side}@z=${st.reserveHeroLot.z}` : "none"} sideDetail=${st.sideDetail}`).join(" | ");
+  console.log(`[OCCLUSION QA] Geometry (real builder replay): ${houseCount} house groups + ${boxes.filter((b) => b.kind === "house").length} house-mesh boxes + ${boxes.filter((b) => b.kind === "pole").length} poles + ${boxes.filter((b) => b.kind === "counter").length} counters + ${boxes.filter((b) => b.kind === "jar").length} jars + ${boxes.filter((b) => b.kind === "prop").length} props + ${crowdCards.length} crowd cards + ${[...heroCardsByShot.values()].flat().length} hero cards. ${streetNote || "(no createVillageStreet call found)"}`);
+  for (const e of model.errors) console.warn(`[OCCLUSION WARN] geometry model note: ${e}`);
+  // FAIL-CLOSED (L131): a declared street that replays to zero houses —
+  // or any unreplayable street — means the gate cannot see the world it
+  // is supposed to clear. Passing over an empty model is exactly how
+  // hampir-menang shipped with 0 fails and 14 occluded shots.
+  if (model.hasStreetCall && (model.unreplayable.length > 0 || houseCount === 0)) {
+    modelEmpty = true;
+    modelFailCount = model.unreplayable.length + (houseCount === 0 ? 1 : 0);
+    for (const reason of model.unreplayable) {
+      console.error(`[OCCLUSION FAIL] [OCCLUSION_MODEL_EMPTY] ${reason}`);
+    }
+    if (houseCount === 0) {
+      console.error(`[OCCLUSION FAIL] [OCCLUSION_MODEL_EMPTY] Street declared in world.ts but the real-builder replay produced ZERO house boxes — the occlusion model is empty, so no sightline verdict is trustworthy. Fix the street call (archetype/seed/layout/site) until the replay yields houses.`);
+    }
+  }
 } else {
   console.log(`[OCCLUSION QA] No world.ts at ${worldPath} — geometry unavailable, raycast skipped.`);
 }
@@ -683,14 +545,17 @@ const warn = (msg) => {
   warnings++;
 };
 
+if (modelEmpty) {
+  const nFail = modelFailCount;
+  console.log(`[OCCLUSION QA DONE] warnings=0 failures=${nFail} (model empty — see [OCCLUSION_MODEL_EMPTY] above)`);
+  console.error(`[OCCLUSION QA FAIL] Geometry model is empty/unreplayable — fix story.ts / world.ts before cloud render.`);
+  process.exit(1);
+}
 if (samples.length === 0) {
   warn("No camera samples parsed from story.ts nor breakdown.ts — occlusion checks skipped.");
 } else if (boxes.length === 0 && crowdCards.length === 0) {
   warn("No street/building geometry parsed from world.ts — bare-wall raycast skipped (episode has no createVillageStreet / createModularBuilding geometry to hit).");
 } else {
-  if (!boxes.some((b) => b.kind === "house")) {
-    warn("No house geometry parsed from world.ts (no createVillageStreet / createModularBuilding houses) — O1 bare-wall check is vacuous for this episode; only pole/crowd sightline (O2) checks ran.");
-  }
   const totalRays = GRID_NX * GRID_NY;
   for (const s of samples) {
     const fwd = norm(sub(s.look, s.pos));
@@ -756,7 +621,22 @@ if (samples.length === 0) {
       const dist = len(sub(target, s.pos));
       let best = null;
       const hit = nearestHit(s.pos, dir, boxes);
-      if (hit && hit.t < dist - 0.1) best = { kind: hit.face === "POLE" ? "pole" : hit.face === "FRONT" ? "front" : "wall", t: hit.t, label: `${hit.face} ${hit.box.id}` };
+      if (hit && hit.t < dist - 0.1) {
+        // L131c: the target IS the blocker — a macro on a sign/board
+        // whose look point sits INSIDE the sign's own box (hampir-menang
+        // S7, gorengan S4: the board is the shot's subject; its box
+        // "blocked" the centre ray 0.73 m before the look point, a false
+        // positive that appeared the moment signs entered the model). A
+        // sign box containing the target never hides the target. Narrowed
+        // to sign: boxes on purpose: a head inside a HOUSE box's AABB
+        // (e.g. under a roof overhang) is still a real block — only a
+        // sign macro aims its look point into its own box.
+        const targetBox = pointInBoxes(target, boxes);
+        if (!targetBox || targetBox.id !== hit.box.id || !hit.box.id.startsWith("sign:")) {
+          const kind = hit.face === "INSIDE" ? "inside" : hit.face === "POLE" ? "pole" : hit.face === "COUNTER" ? "counter" : hit.face === "JAR" ? "jar" : hit.face === "PROP" ? "prop" : hit.face === "FRONT" ? "front" : "wall";
+          best = { kind, t: hit.t, label: `${hit.face} ${hit.box.id}` };
+        }
+      }
       for (const card of crowdCards) {
         if (Math.hypot(card.x - s.look[0], card.z - s.look[2]) < 0.4) continue;
         const t = billboardHitT(s.pos, dir, card.x, card.z, 0.275, 0.875, 0.875);
@@ -799,8 +679,22 @@ if (samples.length === 0) {
     // check). Back-facing heroes (an intentional OTS shoulder) never count
     // as blockers.
     {
+      // L131b: only heroes actually IN this shot's frame can be judged
+      // hidden — the old code tested every staged hero of the shot even
+      // when the hero stood 35 deg off-axis (S8: Bagas, staged behind
+      // the shelter, is not in Pak RT's close-up at all, yet "failed"
+      // behind the motorbike). A hero outside the frustum is skipped.
+      const inFrame = (x, z, y = 0.9) => {
+        const d = [x - s.pos[0], y - s.pos[1], z - s.pos[2]];
+        const dn = dot(d, fwd);
+        if (dn <= 0.1) return false;
+        const nx = dot(d, right) / (dn * tanH);
+        const ny = dot(d, up) / (dn * tanV);
+        return Math.abs(nx) <= 1 && Math.abs(ny) <= 1;
+      };
       const heroes = heroCardsByShot.get(s.shot) ?? [];
       for (const h of heroes) {
+        if (!inFrame(h.x, h.z)) continue;
         const blockers = new Map();
         for (const off of [-0.25, -0.125, 0, 0.125, 0.25]) {
           const target = [h.x + right[0] * off, 0.9, h.z + right[2] * off];
@@ -821,6 +715,17 @@ if (samples.length === 0) {
               break;
             }
           }
+          // L056 (implemented L131): project every CROWD card onto each
+          // hero's body rays too — a crowd dancer standing on the camera
+          // axis hides the hero behind them exactly like a hero does.
+          for (const card of crowdCards) {
+            const t = billboardHitT(s.pos, dir, card.x, card.z, 0.275, 0.875, 0.875);
+            if (t !== null && t < dist - 0.1) {
+              const k = `crowd card ${card.id} at (${card.x}, ${card.z})`;
+              blockers.set(k, (blockers.get(k) ?? 0) + 1);
+              break;
+            }
+          }
         }
         for (const [label, count] of blockers) {
           if (count >= 3) {
@@ -835,18 +740,71 @@ if (samples.length === 0) {
         }
       }
     }
-    if (centreBlock) {
-      if (centreBlock.kind === "wall" || centreBlock.kind === "crowd") {
-        fail(
-          `O2 [CHARACTER_VISIBILITY] ${tag} — the main character is HIDDEN: a ${centreBlock.kind === "crowd" ? "crowd dancer" : "house wall"} (${centreBlock.label}) blocks the centre sightline ${centreBlock.t.toFixed(2)}m from the camera, ${(targetDist - centreBlock.t).toFixed(2)}m before the subject (Rule A: the speaking character must NEVER be blocked). Move the camera, the subject, or the blocker so the sightline is clear.`,
-        );
-      } else if (centreBlock.kind === "pole") {
-        warn(`O2 [CHARACTER_VISIBILITY] ${tag} — a pole/post (${centreBlock.label}) stands on the centre sightline ${centreBlock.t.toFixed(2)}m from the camera, ${(targetDist - centreBlock.t).toFixed(2)}m before the subject. Verify in stills the pole does not slice the subject's face (ep07 shot 11 R1).`);
-      } else {
-        warn(`O2 [CHARACTER_VISIBILITY] ${tag} — the centre sightline first hits a detailed FRONT facade (${centreBlock.label}) ${centreBlock.t.toFixed(2)}m out, ${(targetDist - centreBlock.t).toFixed(2)}m before the look point. The subject may be hidden behind the house front: verify the subject is actually visible in stills.`);
+    // ---- Camera-inside-AABB advisory (L131b) ----
+    // NOT a fail: house bodies are FrontSide shells, see-through from
+    // inside (S11's clean close-up sits inside house #6's AABB). The
+    // real verdict comes from qa_sightline.mjs (real Three.js raycast +
+    // min-clear): a camera truly walled in (S14) fails there.
+    const insideBox = pointInBoxes(s.pos, boxes);
+    if (insideBox) {
+      warn(
+        `O2 [OCCLUSION_CAMERA_INSIDE?] ${tag} — the camera sits inside the AABB of '${insideBox.id}' (x[${insideBox.min[0].toFixed(2)}..${insideBox.max[0].toFixed(2)}] z[${insideBox.min[2].toFixed(2)}..${insideBox.max[2].toFixed(2)}]). House bodies are FrontSide shells (see-through from inside), so this alone is not a fail — qa_sightline.mjs (real raycast) decides whether the lens is really walled in.`,
+      );
+    }
+    // ---- Face-region rays (L131, S5/S10/S17/S20) ----
+    // The centre ray alone cannot see a counter cutting the mouth while
+    // the top of the head stays clear, nor a pole slicing the face while
+    // the look point itself is clear. Cast 5 rays across the face
+    // (eyes +/-0.11 m, mouth, chin, crown) around the look point: any
+    // ray blocked by a POLE is a face-slicing FAIL; >= 2 blocked rays is
+    // a hidden-face FAIL; 1 blocked non-pole ray warns.
+    {
+      const facePts = [
+        { name: "left eye", p: [s.look[0] - right[0] * 0.11, s.look[1], s.look[2] - right[2] * 0.11] },
+        { name: "right eye", p: [s.look[0] + right[0] * 0.11, s.look[1], s.look[2] + right[2] * 0.11] },
+        { name: "mouth", p: [s.look[0], s.look[1] - 0.12, s.look[2]] },
+        { name: "chin", p: [s.look[0], s.look[1] - 0.22, s.look[2]] },
+        { name: "crown", p: [s.look[0], s.look[1] + 0.27, s.look[2]] },
+      ];
+      const faceBlocked = [];
+      for (const fp of facePts) {
+        const b = blockerAt(fp.p);
+        if (b) faceBlocked.push({ ...fp, ...b });
       }
+      const poleHit = faceBlocked.find((b) => b.kind === "pole");
+      if (poleHit) {
+        fail(
+          `O2 [OCCLUSION_FACE] ${tag} — a pole/post (${poleHit.label}) slices the subject's face: the ${poleHit.name} ray is blocked ${poleHit.t.toFixed(2)}m from the camera. A pole through the face is a hard fail (ep07 shot 11, hampir-menang S3/S20) — move the camera, the subject, or the pole so no post falls on the face.`,
+        );
+      } else if (faceBlocked.length >= 2) {
+        fail(
+          `O2 [OCCLUSION_FACE] ${tag} — ${faceBlocked.length}/5 face rays blocked (${faceBlocked.map((b) => `${b.name}:${b.kind}`).join(", ")}). The subject's face is substantially hidden — a counter cutting the mouth (hampir-menang S5/S10/S17) or a prop across the eyes. The speaking character's whole face (eyes + mouth + chin) must be visible in every shot (Rule A).`,
+        );
+      } else if (faceBlocked.length === 1) {
+        warn(
+          `O2 [OCCLUSION_FACE] ${tag} — 1/5 face rays blocked (${faceBlocked[0].name}:${faceBlocked[0].kind} ${faceBlocked[0].label}). Verify in stills the subject's face is fully visible.`,
+        );
+      }
+    }
+    if (centreBlock) {
+      // L131: severity is no longer split by blocker kind. A pole, a
+      // counter, a jar, a prop, a front facade, a wall, a crowd card —
+      // anything on the centre sightline hides the main character.
+      const what = centreBlock.kind === "crowd" ? "a crowd dancer" : centreBlock.kind === "inside" ? "the camera sitting inside solid geometry" : centreBlock.kind === "pole" ? "a pole/post" : centreBlock.kind === "counter" ? "the shelter counter" : centreBlock.kind === "jar" ? "a kerupuk jar" : centreBlock.kind === "prop" ? "a set prop" : centreBlock.kind === "front" ? "a detailed FRONT facade" : "a house wall";
+      fail(
+        `O2 [CHARACTER_VISIBILITY] ${tag} — the main character is HIDDEN: ${what} (${centreBlock.label}) blocks the centre sightline ${centreBlock.t.toFixed(2)}m from the camera, ${(targetDist - centreBlock.t).toFixed(2)}m before the subject (Rule A: the speaking character must NEVER be blocked). Move the camera, the subject, or the blocker so the sightline is clear.`,
+      );
     } else if (edgeBlock) {
-      warn(`O2 [CHARACTER_VISIBILITY] ${tag} — subject edge (${edgeBlock.off > 0 ? "+" : ""}${edgeBlock.off}m lateral) is behind a ${edgeBlock.kind} (${edgeBlock.label}) ${edgeBlock.t.toFixed(2)}m out. A background character / the subject's edge may be half-hidden in-frame: verify all characters are fully visible in stills (Rule A).`);
+      // L131: a blocker on the FACE-width edge (+/-0.35 m) hides half the
+      // subject — hard FAIL. Only the wide two-shot partner edge
+      // (+/-0.7 m) stays a warning.
+      if (Math.abs(edgeBlock.off) <= 0.35) {
+        fail(
+          `O2 [CHARACTER_VISIBILITY] ${tag} — subject face edge (${edgeBlock.off > 0 ? "+" : ""}${edgeBlock.off}m lateral) is behind a ${edgeBlock.kind} (${edgeBlock.label}) ${edgeBlock.t.toFixed(2)}m out. Half the subject's face/body is hidden behind it — move the camera or the blocker so the whole face clears.`,
+        );
+      } else {
+        warn(`O2 [CHARACTER_VISIBILITY] ${tag} — subject edge (${edgeBlock.off > 0 ? "+" : ""}${edgeBlock.off}m lateral) is behind a ${edgeBlock.kind} (${edgeBlock.label}) ${edgeBlock.t.toFixed(2)}m out. A background character / the subject's edge may be half-hidden in-frame: verify all characters are fully visible in stills (Rule A).`);
+      }
     }
   }
 }

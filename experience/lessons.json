@@ -376,10 +376,12 @@
       "weight": 0.95,
       "recurrence": 1,
       "origin_episodes": [
-        "dangdut-tiga-kampung"
+        "dangdut-tiga-kampung",
+        "hampir-menang"
       ],
-      "enforced_by_gate": "qa_camera.mjs:G5 warn + cloud stills",
-      "rule": "A speaker close-up must keep the head AND the hat fully inside the frame at u=0 AND u=1. ep07 shot 18 at dist 2.2 cropped the face and cut Pak RT's hat (f400/475/1760); fixed at dist 2.5. Verify headwear clearance in stills at both ends of the shot, not just mid-shot."
+      "enforced_by_gate": "scripts/qa_camera.mjs G11 [CAMERA_HEAD_CROP] + scripts/qa_occlusion.mjs [OCCLUSION_FACE]",
+      "rule": "CORRECTED (L135): a speaker close-up must keep the head AND the hat fully inside the frame at u=0, 0.5 AND u=1 — but DISTANCE ALONE NEVER PROVES THIS. The old rule (dist >= 2.4) was disproven by hampir-menang S10/S17: dist 2.8 shipped with 0% face visible (camera behind the counter side panel, +0.6 sideOffset), and S4's head exits the right edge at u->1 while the analytic head point stays centred (the 20-degree lean_work pose moves the drawn head ~0.5 m). Enforcement is geometric: qa_camera G11 projects the whole head box (eyes +/-0.11 m, crown +0.27 m, chin -0.22 m) on the real story cameras, and qa_occlusion face rays catch counter/jar/pole blocks. A close MCU that fails G11 must be re-aimed / widened / moved — never \"fixed\" by adjusting the dist number.",
+      "gate_change": "scripts/qa_camera.mjs (G11 [CAMERA_HEAD_CROP] geometric head-box check at u=0/0.5/1; G3 crash-zoom combo warn -> fail) + scripts/qa_occlusion.mjs (face rays)"
     },
     {
       "id": "L028_SIGN_BACKFACE_CLONE_NEVER_GROUP_FLIP",
@@ -1827,11 +1829,12 @@
       "origin_episodes": [
         "hampir-menang"
       ],
-      "enforced_by_gate": "human_feedback:stills_qa",
+      "enforced_by_gate": "scripts/qa_occlusion.mjs [OCCLUSION_FACE] + scripts/qa_sightline.mjs + scripts/qa_scene_physics.mjs auditCameraLineOfSight [CAMERA_OCCLUSION_3D]",
       "rule": "A speaking character must NEVER be blocked by another character, prop, sign or foreground object — the camera must see the speaker.",
       "status": "active",
       "defect_class": "OCCLUDED_CHARACTER",
-      "qa_evidence": "R0 stills + preflight qa_occlusion 14 fails: crowd q1-q5 staged on street-centre sightlines blocked heroes (S9 Bagas half-hidden behind shelter pole + Neng Sari invisible; S11 Neng Sari invisible, camera inside shelter; S21 Bagas invisible behind pole; S16 Pak RT out of frame). Root cause: crowd placed by coordinate without a sightline check; Neng Sari stood 0.4 m lateral from Bagas on the same sightline. Fix (R1): q1-q5 moved to clean pockets off all centre sightlines, Neng Sari base [5.6,-6.4] -> [6.4,-1.2] (1.8 m lateral from Bagas), S16 camera re-aimed. Verified gone in stills v3 (qa_occlusion 0 fail)."
+      "qa_evidence": "R0 stills + preflight qa_occlusion 14 fails: crowd q1-q5 staged on street-centre sightlines blocked heroes (S9 Bagas half-hidden behind shelter pole + Neng Sari invisible; S11 Neng Sari invisible, camera inside shelter; S21 Bagas invisible behind pole; S16 Pak RT out of frame). Root cause: crowd placed by coordinate without a sightline check; Neng Sari stood 0.4 m lateral from Bagas on the same sightline. Fix (R1): q1-q5 moved to clean pockets off all centre sightlines, Neng Sari base [5.6,-6.4] -> [6.4,-1.2] (1.8 m lateral from Bagas), S16 camera re-aimed. Verified gone in stills v3 (qa_occlusion 0 fail).",
+      "gate_change": "scripts/qa_occlusion.mjs (face-region rays [OCCLUSION_FACE], 5 samples/shot, centre-ray hard-fail for any kind) + scripts/qa_sightline.mjs (new gate wiring auditCameraLineOfSight as a hard gate) + scripts/check_and_render.py (preflight runs qa_sightline.mjs)"
     },
     {
       "id": "L127_QA_DEFECT_DOF_WEAK",
@@ -1892,6 +1895,182 @@
       "status": "active",
       "defect_class": "CUTAWAY_BRAIN_SMOOTH",
       "qa_evidence": "Cutaway brain is a smooth pink sphere with two tubes, not a gyri-folded brain (f1006/f1123). Recurring residual from earlier episodes; the rig reads as a diagram, not an organ."
+    },
+    {
+      "id": "L131_QA_DEFECT_OCCLUSION_MODEL_EMPTY",
+      "category": "camera",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "hampir-menang"
+      ],
+      "enforced_by_gate": "scripts/qa_occlusion.mjs [OCCLUSION_MODEL_EMPTY]",
+      "rule": "An occlusion gate that cannot replay the episode's street into a non-empty model MUST FAIL [OCCLUSION_MODEL_EMPTY] — never pass on an empty model. A bespoke archetype, a bend layout or a SitePlan the gate cannot parse is a gate failure, not a clean sightline.",
+      "status": "active",
+      "defect_class": "OCCLUSION_MODEL_EMPTY",
+      "qa_evidence": "qa_occlusion passed hampir-menang with an EMPTY model: bespoke archetype ks_kampung_betawi_pinggir_kota_27945 not in the hardcoded 5-archetype PALETTES, so the street replayed to 1 house + 0 poles and the bend was never modelled. The gate passed because its model was empty, not because sightlines were clean.",
+      "gate_change": "scripts/qa_occlusion.mjs (fail-closed [OCCLUSION_MODEL_EMPTY] via buildModel) + scripts/qa_geometry.mjs (real-builder replay)"
+    },
+    {
+      "id": "L132_QA_DEFECT_OCCLUSION_FACE",
+      "category": "camera",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "hampir-menang"
+      ],
+      "enforced_by_gate": "scripts/qa_occlusion.mjs [OCCLUSION_FACE]",
+      "rule": "No prop, pole, counter, jar or crowd member may cross the speaking character's FACE region (eyes +/-0.11 m, mouth, chin, crown) on any sampled frame (u=0/0.25/0.5/0.75/1) — a pole or jar on a face ray is a hard fail, not a warning. Design check: no tall object on the sightline between the camera and the speaker's face; a counter between lens and speaker must be below the chin line or the camera must shoot over it.",
+      "status": "active",
+      "defect_class": "OCCLUSION_FACE",
+      "qa_evidence": "Pole splits Bagas's face in S20 (right-eye ray blocked ~2 m out); kerupuk jars cover ~40% of Bagas's face in S4 and block mouth+chin in S5; counter side panel blocks the whole face in S10/S17 (0% face visible). Face-region rays (eyes +/-0.11 m, mouth, chin, crown) at u=0/0.25/0.5/0.75/1 now hard-fail.",
+      "gate_change": "scripts/qa_occlusion.mjs (face-region rays [OCCLUSION_FACE], 5 samples/shot, centre-ray hard-fail for any kind)"
+    },
+    {
+      "id": "L133_QA_DEFECT_CAMERA_OCCLUSION_3D",
+      "category": "camera",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "hampir-menang"
+      ],
+      "enforced_by_gate": "scripts/qa_sightline.mjs + scripts/qa_scene_physics.mjs auditCameraLineOfSight [CAMERA_OCCLUSION_3D]",
+      "rule": "Every sampled camera's centre ray and five face rays must reach the subject through the REAL 3D scene (raycast against all meshes, including the hero set: shelter, counter, jars, kiosk, motors, scoreboard, poles) — any mesh blocking a face ray is a hard fail. A camera walled in by a house (centre ray blocked centimetres from the lens) is a hard fail.",
+      "status": "active",
+      "defect_class": "CAMERA_OCCLUSION_3D",
+      "qa_evidence": "Real-mesh raycast (auditCameraLineOfSight) was never called with episode data. On hampir-menang it finds 92 violations: S14 camera inside house #9 (centre ray blocked 0.4 m out, 3.5 s of blank wall), S10/S17 face rays blocked by the counter side panel at 1.17-1.37 m, S2 centre ray blocked at 6.6 m, S5 mouth ray blocked by the counter at 0.88 m.",
+      "gate_change": "scripts/qa_sightline.mjs (new gate wiring auditCameraLineOfSight as a hard gate) + scripts/check_and_render.py (preflight runs qa_sightline.mjs)"
+    },
+    {
+      "id": "L134_QA_DEFECT_SIGHTLINE_MODEL_EMPTY",
+      "category": "camera",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "hampir-menang"
+      ],
+      "enforced_by_gate": "scripts/qa_sightline.mjs [SIGHTLINE_MODEL_EMPTY]",
+      "rule": "The real-3D sightline gate MUST FAIL [SIGHTLINE_MODEL_EMPTY] when the episode's geometry model is empty or unreplayable — a sightline audit with no meshes to test against proves nothing.",
+      "status": "active",
+      "defect_class": "SIGHTLINE_MODEL_EMPTY",
+      "qa_evidence": "The sightline gate must fail closed when the geometry model is empty or a street is unreplayable — an audit with no meshes to test against proves nothing. Same root as OCCLUSION_MODEL_EMPTY, enforced in the real-3D gate.",
+      "gate_change": "scripts/qa_sightline.mjs (fail-closed [SIGHTLINE_MODEL_EMPTY])"
+    },
+    {
+      "id": "L135_QA_DEFECT_CAMERA_HEAD_CROP",
+      "category": "camera",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "hampir-menang"
+      ],
+      "enforced_by_gate": "scripts/qa_camera.mjs [CAMERA_HEAD_CROP]",
+      "rule": "The speaking / subject character's WHOLE head box (eyes +/-0.11 m, crown +0.27 m, chin -0.22 m) must stay inside |ndc| <= 0.98 at u=0, 0.5 and 1 on the REAL computed cameras — a distance number never proves this (dist 2.8 shipped with 0% face visible). A 20-degree pose lean can move the drawn head ~0.5 m off the analytic point, so lean crops are caught by stills at u~=0.95, not by projection.",
+      "status": "active",
+      "defect_class": "CAMERA_HEAD_CROP",
+      "qa_evidence": "L027 ('head + cap fully in frame at u=0 AND u=1') was proven WRONG as a distance rule: S10/S17 at dist 2.8 shipped with 0% face visible, and S4's head exits the right edge at u->1 while the analytic head point stays centred (ndc 0.13) — the 20-degree lean_work pose moves the drawn head ~0.5 m. Enforcement is now geometric (G11 head-box projection at u=0/0.5/1) plus stills at u~=0.95 for lean crops.",
+      "gate_change": "scripts/qa_camera.mjs (G11 [CAMERA_HEAD_CROP] geometric head-box check at u=0/0.5/1; G3 crash-zoom combo warn -> fail)"
+    },
+    {
+      "id": "L136_QA_DEFECT_SPEAKER_FRAMING_BOX",
+      "category": "camera",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "hampir-menang"
+      ],
+      "enforced_by_gate": "scripts/qa_breakdown.mjs [SPEAKER_FRAMING_BOX]",
+      "rule": "The shot subject's head box — not a single head point and not a distance number — must project inside the frame on the real story cameras at u=0/0.5/1. A point projection passes while the head is half out of frame.",
+      "status": "active",
+      "defect_class": "SPEAKER_FRAMING_BOX",
+      "qa_evidence": "qa_breakdown projected only a single head POINT through the beat camera — a point passes while the head is half out of frame. The breakdown now projects the speaker head box (eyes +/-0.11 m, crown +0.27 m, chin -0.22 m) on the real story cameras at u=0/0.5/1.",
+      "gate_change": "scripts/qa_breakdown.mjs ([SPEAKER_FRAMING_BOX] on real story cameras)"
+    },
+    {
+      "id": "L137_QA_DEFECT_PASSIVE_FRAMING_BOX",
+      "category": "camera",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "hampir-menang"
+      ],
+      "enforced_by_gate": "scripts/qa_breakdown.mjs [PASSIVE_FRAMING_BOX]",
+      "rule": "In a two-shot, a passive partner whose head CENTRE is in frame but whose head-box corner is out is half-cropped at the frame edge — a hard fail. A partner fully out of frame is a framing choice, not a defect.",
+      "status": "active",
+      "defect_class": "PASSIVE_FRAMING_BOX",
+      "qa_evidence": "A two-shot partner half-cropped at the frame edge was never checked (only the speaker's single point). The breakdown now fails when a passive partner's head centre is in frame but a head-box corner is out.",
+      "gate_change": "scripts/qa_breakdown.mjs ([PASSIVE_FRAMING_BOX] half-cropped partner)"
+    },
+    {
+      "id": "L138_QA_DEFECT_SCRIPT_VISUAL_MATCH_EXTENT",
+      "category": "camera",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "hampir-menang"
+      ],
+      "enforced_by_gate": "scripts/qa_breakdown.mjs [SCRIPT_VISUAL_MATCH_EXTENT]",
+      "rule": "A sign or board that is a shot's subject must be FULLY in frame — all four board corners (real w/h/postH from the builder, never the breakdown's post radius) inside |ndc| <= 0.96. A board whose centre is in frame but whose corner is out has its text cut at the edge.",
+      "status": "active",
+      "defect_class": "SCRIPT_VISUAL_MATCH_EXTENT",
+      "qa_evidence": "S6 scoreboard shipped 'HAMPIR MENANG: 4[7]' — the board's CENTRE was in frame so the old point check passed, while the board's right edge was cut. The breakdown now projects all four board corners with the real w/h/postH (1.5/0.7/1.5 m), not the breakdown's 0.3 m post radius. Negative control: moving the S6 camera 1.2 m east fires [SCRIPT_VISUAL_MATCH_EXTENT] at ndc 1.09-1.14.",
+      "gate_change": "scripts/qa_breakdown.mjs ([SCRIPT_VISUAL_MATCH_EXTENT] with real board w/h/postH from scripts/qa_geometry.mjs sign replay)"
+    },
+    {
+      "id": "L139_QA_DEFECT_STILLS_COVERAGE",
+      "category": "camera",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "hampir-menang"
+      ],
+      "enforced_by_gate": "scripts/check_and_render.py + scripts/qa_stills_checklist.mjs [STILLS_COVERAGE]",
+      "rule": "Every shot gets >= 1 still (mid-shot), and every moving-camera shot gets 3 (u~=0.05 / 0.5 / 0.95) — auto-generated from the story SHOTS table, never a fixed 5-frame default. A cited still must exist in the stills dir and be >= 1080 px wide; a 540 px still hides text and edge crops. Per-shot hero_visible verdicts (whole face, not some pixels) are required before render.",
+      "status": "active",
+      "defect_class": "STILLS_COVERAGE",
+      "qa_evidence": "Stills QA ran 7 mid-shot frames at 540x960 for 21 shots: 14 shots had no still at all, and the 7 that did were a single u~=0.5 frame — so the S4 lean crop (u->1), the S6 board clip and the S16 belt misreading all shipped. Stills are now auto-generated per shot (49 frames for 21 shots) and every cited still must exist at >=1080 px wide, with a per-shot whole-face verdict.",
+      "gate_change": "scripts/check_and_render.py (stills_frames_for_slug auto-generation: mid-shot per shot + u~=0.05/0.95 for moving cameras) + scripts/qa_stills_checklist.mjs (per-shot hero_visible checks, --stills-dir file + >=1080px verification)"
+    },
+    {
+      "id": "L140_QA_DEFECT_CHECKLIST_BYPASS",
+      "category": "pipeline",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "hampir-menang"
+      ],
+      "enforced_by_gate": "scripts/check_and_render.py [CHECKLIST_BYPASS] + .github/workflows/render-sharded.yml checklist-gate job",
+      "rule": "A render MUST NOT be triggered except by scripts/check_and_render.py --stage render after a green stills checklist — the render workflow itself fails any dispatch whose checklist_green input is not true, and every render writes out/qa/<slug>/render_trigger.json (via, run_id, checklist state, timestamp).",
+      "status": "active",
+      "defect_class": "CHECKLIST_BYPASS",
+      "qa_evidence": "The hampir-menang render (run 47496080381) was triggered by direct `gh workflow run render-sharded.yml`, bypassing check_and_render.py --stage render — the stills checklist still held 3 FAIL verdicts when the render ran. The workflow now has a checklist-gate first job (checklist_green input, default false) and every render writes out/qa/<slug>/render_trigger.json.",
+      "gate_change": "scripts/check_and_render.py (checklist_green=true only after green checklist + render_trigger.json) + .github/workflows/render-sharded.yml (checklist-gate first job, fails direct dispatches)"
+    },
+    {
+      "id": "L141_QA_DEFECT_LESSON_UNENFORCED",
+      "category": "pipeline",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "hampir-menang"
+      ],
+      "enforced_by_gate": "scripts/learn_from_episode.py [LESSON_UNENFORCED]",
+      "rule": "Every camera / occlusion / framing lesson MUST name the real enforcing gate script + [TOKEN] and carry the gate_change (commit/file) that implemented it. A lesson enforced only by human stills review is UNENFORCED and fails the gate audit — human review passed 14 defective shots with '0 fail'.",
+      "status": "active",
+      "defect_class": "LESSON_UNENFORCED",
+      "qa_evidence": "43 camera/framing lessons existed; 22+ lessons after commit be17b5e produced 0 lines of gate-code change, because enforced_by_gate pointed at human_feedback:* or at defects.json itself. audit-gates now returns UNENFORCED for human-only enforcement and NEEDS_GATE_CHANGE when a script-naming lesson carries no gate_change — both fail the audit.",
+      "gate_change": "scripts/learn_from_episode.py (audit-gates: UNENFORCED for human-only enforcement, NEEDS_GATE_CHANGE when a script-naming lesson lacks gate_change; CAMERA_FRAMING_CLASSES in _defect_enforced_by_gate)"
     }
   ]
 }

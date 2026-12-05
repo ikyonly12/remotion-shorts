@@ -325,6 +325,11 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     run(["node", "scripts/test_subtitles.mjs", words_json])
     run(["node", "scripts/qa_camera.mjs", os.path.join(ep_dir, "story.ts")])
     run(["node", "scripts/qa_occlusion.mjs", os.path.join(ep_dir, "story.ts")])
+    # L131: the real-3D sightline gate — auditCameraLineOfSight raycast
+    # against the episode's real meshes (counter/jars/shelter/posts).
+    # It was never called with episode data before; the analytic
+    # qa_occlusion gate alone cannot see the hero set.
+    run(["node", "scripts/qa_sightline.mjs", os.path.join(ep_dir, "story.ts")])
     run(["node", "scripts/qa_contract.mjs"])
     run(["node", "scripts/qa_scene_physics.mjs"])
     breakdown_ts = os.path.join(ep_dir, "breakdown.ts")
@@ -467,12 +472,73 @@ def trigger_and_wait_workflow(workflow: str, fields: dict[str, str], poll_sec: i
         time.sleep(poll_sec)
 
 
+
+# L131 (camera/framing/occlusion root-cause fix, task F): the old default
+# --frames "30,360,780,1200,1620" rendered 5 stills for a 21-shot episode
+# at 540x960 — 14 shots had NO still at all and the 7 that did were a
+# single mid-shot frame, so lean crops (S4 u->1), crash-zoom snaps and
+# end-of-shot occlusions shipped unseen. Stills are now generated from
+# the story itself: mid-shot for EVERY shot, plus u~=0.05 / u~=0.95 for
+# shots whose camera moves (drift/parallax/crane/orbit/crash/follow/
+# sliding/dolly). An explicit --frames still wins when given.
+MOVING_CAMERA_HELPERS = (
+    "crashZoomShot", "orbitArcShot", "followTrackShot", "parallaxRevealShot",
+    "craneSweepShot", "driftCam", "slidingShot", "dollyShot",
+)
+
+
+def stills_frames_for_slug(slug: str) -> str:
+    story_path = os.path.join("src", "series", slug, "story.ts")
+    with open(story_path, encoding="utf-8") as fh:
+        txt = fh.read()
+    shots = []
+    total_m = re.search(r"(?:const|let|var)\s+TOTAL\s*=\s*(\d+)", txt)
+    total_frames = int(total_m.group(1)) if total_m else None
+    for m in re.finditer(r"\{\s*id:\s*(\d+)[^}]*?a:\s*(\d+)[^}]*?b:\s*(\d+|TOTAL)", txt):
+        b_raw = m.group(3)
+        b_val = total_frames if b_raw == "TOTAL" else int(b_raw)
+        if b_val is None:
+            raise RuntimeError(f"Shot {m.group(1)} ends at TOTAL but no TOTAL const found in {story_path}")
+        shots.append((int(m.group(1)), int(m.group(2)), b_val))
+    if not shots:
+        raise RuntimeError(f"No SHOTS parsed from {story_path} — cannot auto-generate stills frames")
+    # Per-shot camera blocks: `case N:` ... next case/default, plus
+    # `shotId === N` blocks inside `default:` (shots 20/21 in hampir-menang).
+    blocks = {}
+    for m in re.finditer(r"case\s+(\d+)\s*:", txt):
+        end = txt.find("case ", m.end())
+        end2 = txt.find("default:", m.end())
+        end = min([e for e in (end, end2, len(txt)) if e != -1])
+        blocks[int(m.group(1))] = txt[m.end():end]
+    for m in re.finditer(r"shotId\s*===\s*(\d+)", txt):
+        end = txt.find("shotId ===", m.end())
+        end = len(txt) if end == -1 else end
+        blocks[int(m.group(1))] = txt[m.end():end]
+    frames: set[int] = set()
+    moving = 0
+    for shot_id, a, b in sorted(shots):
+        span = max(1, b - a)
+        mid = (a + b) // 2
+        frames.add(mid)
+        body = blocks.get(shot_id, "")
+        is_moving = any(h in body for h in MOVING_CAMERA_HELPERS) or shot_id not in blocks
+        if is_moving:
+            moving += 1
+            u05 = min(mid - 1, a + max(1, round(0.05 * span)))
+            u95 = max(mid + 1, b - 1 - max(0, round(0.05 * span)))
+            frames.add(max(a, u05))
+            frames.add(min(b - 1, u95))
+    frames = sorted(f for f in frames if f >= 0)
+    print(f"[STILLS_COVERAGE] {len(shots)} shots, {moving} moving-camera -> {len(frames)} frames: {','.join(map(str, frames))}", flush=True)
+    return ",".join(map(str, frames))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--slug", required=True)
     ap.add_argument("--comp", required=True)
     ap.add_argument("--stage", choices=["preflight", "stills", "render", "all"], default="preflight")
-    ap.add_argument("--frames", default="30,360,780,1200,1620")
+    ap.add_argument("--frames", default=None, help="Comma-separated frame list for the stills stage; when omitted, auto-generated from the story SHOTS (mid-shot per shot + u~=0.05/0.95 for moving-camera shots)")
     ap.add_argument("--frame-end", type=int, default=0)
     ap.add_argument("--rebuild-audio", action="store_true")
     ap.add_argument("--legacy", action="store_true", help="Exempt frozen historical pre-v3.3 episode from new-episode novelty locks")
@@ -482,9 +548,12 @@ def main():
     frame_end = args.frame_end if args.frame_end > 0 else total_frames - 1
 
     if args.stage in ("stills", "all"):
+        # L131: never fall back to the old 5-frame default — a shot with
+        # no still is a shot nobody reviewed.
+        frames_arg = args.frames or stills_frames_for_slug(args.slug)
         run_id = trigger_and_wait_workflow("render-stills.yml", {
             "comp": args.comp,
-            "frames": args.frames,
+            "frames": frames_arg,
             "scale": "1",
         }, poll_sec=10)
         out_stills = os.path.join("out", "qa", args.slug, "stills")
@@ -529,7 +598,27 @@ def main():
                 f"Stills checklist missing: {checklist_path} — run the stills stage and fill one verdict + frame per check "
                 f"(scripts/qa_stills_checklist.mjs) before rendering"
             )
-        run(["node", "scripts/qa_stills_checklist.mjs", "check", checklist_path])
+        run(["node", "scripts/qa_stills_checklist.mjs", "check", checklist_path,
+             "--stills-dir", os.path.join("out", "qa", args.slug, "stills")])
+        # L131 (task G): the checklist check above is the ONLY path that
+        # may set checklist_green=true. The workflow's checklist-gate job
+        # fails any direct dispatch that leaves it false. Record the
+        # trigger (via / run_id / checklist state / timestamp) so every
+        # render's provenance is auditable in the repo.
+        qa_dir = os.path.join("out", "qa", args.slug)
+        trigger_log = os.path.join(qa_dir, "render_trigger.json")
+        os.makedirs(qa_dir, exist_ok=True)
+        trigger = {
+            "via": "scripts/check_and_render.py --stage render",
+            "slug": args.slug,
+            "comp": args.comp,
+            "checklist_path": checklist_path,
+            "checklist_green": True,
+            "checklist_checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "run_id": None,
+        }
+        with open(trigger_log, "w", encoding="utf-8") as fh:
+            json.dump(trigger, fh, indent=2)
         out_name = f"{args.slug}-1080p.mp4"
         mix_rel = f"src/series/{args.slug}/audio/mix.wav"
         run_id = trigger_and_wait_workflow("render-sharded.yml", {
@@ -542,7 +631,12 @@ def main():
             "concurrency": "2",
             "audio_path": mix_rel,
             "out_name": out_name,
+            "checklist_green": "true",
         }, poll_sec=15)
+        trigger["run_id"] = run_id
+        with open(trigger_log, "w", encoding="utf-8") as fh:
+            json.dump(trigger, fh, indent=2)
+        print(f"[RENDER TRIGGER] [CHECKLIST_BYPASS] {trigger_log} (via check_and_render.py, checklist green, run_id={run_id})", flush=True)
         out_dir = os.path.join("out", "final", args.slug)
         os.makedirs(out_dir, exist_ok=True)
         run(["gh", "run", "download", run_id, "-n", "stitched", "-D", out_dir])

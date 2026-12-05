@@ -136,6 +136,10 @@ DEFECT_SOURCE_SCRIPTS = {
     "qa_scene_physics": "scripts/qa_scene_physics.mjs",
     "qa_camera": "scripts/qa_camera.mjs",
     "qa_occlusion": "scripts/qa_occlusion.mjs",
+    "qa_sightline": "scripts/qa_sightline.mjs",
+    "qa_stills_checklist": "scripts/qa_stills_checklist.mjs",
+    "check_and_render": "scripts/check_and_render.py",
+    "learn_from_episode": "scripts/learn_from_episode.py",
 }
 
 # class -> (category, default severity, canonical rule). The rule is
@@ -191,6 +195,29 @@ DEFECT_CLASS_RULES: dict[str, dict[str, str]] = {
         "rule": "Cast / outfit combinations rotate: a new episode MUST use a combination unused in the last 3 episodes."},
     "LEDGER_REPEAT_BLOCK": {"category": "pipeline", "severity": "critical",
         "rule": "An archetype repeat inside the anti-repetition window is ALWAYS a hard error — voiced or not, never demoted to a warning."},
+    # --- L131 camera / framing / occlusion gate classes ---
+    "OCCLUSION_FACE": {"category": "camera", "severity": "critical",
+        "rule": "No prop, pole, counter, jar or crowd member may cross the speaking character's FACE region (eyes +/-0.11 m, mouth, chin, crown) on any sampled frame (u=0/0.25/0.5/0.75/1) — a pole or jar on a face ray is a hard fail, not a warning. Design check: no tall object on the sightline between the camera and the speaker's face; a counter between lens and speaker must be below the chin line or the camera must shoot over it."},
+    "OCCLUSION_MODEL_EMPTY": {"category": "camera", "severity": "critical",
+        "rule": "An occlusion gate that cannot replay the episode's street into a non-empty model MUST FAIL [OCCLUSION_MODEL_EMPTY] — never pass on an empty model. A bespoke archetype, a bend layout or a SitePlan the gate cannot parse is a gate failure, not a clean sightline."},
+    "CAMERA_OCCLUSION_3D": {"category": "camera", "severity": "critical",
+        "rule": "Every sampled camera's centre ray and five face rays must reach the subject through the REAL 3D scene (raycast against all meshes, including the hero set: shelter, counter, jars, kiosk, motors, scoreboard, poles) — any mesh blocking a face ray is a hard fail. A camera walled in by a house (centre ray blocked centimetres from the lens) is a hard fail."},
+    "SIGHTLINE_MODEL_EMPTY": {"category": "camera", "severity": "critical",
+        "rule": "The real-3D sightline gate MUST FAIL [SIGHTLINE_MODEL_EMPTY] when the episode's geometry model is empty or unreplayable — a sightline audit with no meshes to test against proves nothing."},
+    "CAMERA_HEAD_CROP": {"category": "camera", "severity": "high",
+        "rule": "The speaking / subject character's WHOLE head box (eyes +/-0.11 m, crown +0.27 m, chin -0.22 m) must stay inside |ndc| <= 0.98 at u=0, 0.5 and 1 on the REAL computed cameras — a distance number never proves this (dist 2.8 shipped with 0% face visible). A 20-degree pose lean can move the drawn head ~0.5 m off the analytic point, so lean crops are caught by stills at u~=0.95, not by projection."},
+    "SPEAKER_FRAMING_BOX": {"category": "camera", "severity": "high",
+        "rule": "The shot subject's head box — not a single head point and not a distance number — must project inside the frame on the real story cameras at u=0/0.5/1. A point projection passes while the head is half out of frame."},
+    "PASSIVE_FRAMING_BOX": {"category": "camera", "severity": "high",
+        "rule": "In a two-shot, a passive partner whose head CENTRE is in frame but whose head-box corner is out is half-cropped at the frame edge — a hard fail. A partner fully out of frame is a framing choice, not a defect."},
+    "SCRIPT_VISUAL_MATCH_EXTENT": {"category": "camera", "severity": "high",
+        "rule": "A sign or board that is a shot's subject must be FULLY in frame — all four board corners (real w/h/postH from the builder, never the breakdown's post radius) inside |ndc| <= 0.96. A board whose centre is in frame but whose corner is out has its text cut at the edge."},
+    "STILLS_COVERAGE": {"category": "camera", "severity": "critical",
+        "rule": "Every shot gets >= 1 still (mid-shot), and every moving-camera shot gets 3 (u~=0.05 / 0.5 / 0.95) — auto-generated from the story SHOTS table, never a fixed 5-frame default. A cited still must exist in the stills dir and be >= 1080 px wide; a 540 px still hides text and edge crops. Per-shot hero_visible verdicts (whole face, not some pixels) are required before render."},
+    "CHECKLIST_BYPASS": {"category": "pipeline", "severity": "critical",
+        "rule": "A render MUST NOT be triggered except by scripts/check_and_render.py --stage render after a green stills checklist — the render workflow itself fails any dispatch whose checklist_green input is not true, and every render writes out/qa/<slug>/render_trigger.json (via, run_id, checklist state, timestamp)."},
+    "LESSON_UNENFORCED": {"category": "pipeline", "severity": "critical",
+        "rule": "Every camera / occlusion / framing lesson MUST name the real enforcing gate script + [TOKEN] and carry the gate_change (commit/file) that implemented it. A lesson enforced only by human stills review is UNENFORCED and fails the gate audit — human review passed 14 defective shots with '0 fail'."},
     # --- stills-QA / multimodal-critique classes ---
     "MIRROR_TEXT": {"category": "world", "severity": "critical",
         "rule": "Text that faces the camera MUST read correctly — verify belt / sign text by high-magnification glyph inspection, never by a small still; a mirrored key phrase is a critical defect."},
@@ -231,11 +258,34 @@ GATE_TAG_CLASSES = frozenset([
     "WORLD_UNDECLARED_PROP", "WORLD_AUDIT_UNREPLAYABLE",
     "STREET_SEED_REPEAT", "SET_HASH_REPEAT", "DRESSING_COPY",
     "CAST_OUTFIT_REPEAT", "LEDGER_REPEAT_BLOCK",
+    # --- L131 camera / framing / occlusion gate tokens ---
+    "OCCLUSION_FACE", "OCCLUSION_MODEL_EMPTY", "CAMERA_OCCLUSION_3D",
+    "SIGHTLINE_MODEL_EMPTY", "CAMERA_HEAD_CROP", "SPEAKER_FRAMING_BOX",
+    "PASSIVE_FRAMING_BOX", "SCRIPT_VISUAL_MATCH_EXTENT",
+    "STILLS_COVERAGE", "CHECKLIST_BYPASS", "LESSON_UNENFORCED",
 ])
 STILLS_CLASSES = frozenset([
     "MIRROR_TEXT", "OCCLUDED_CHARACTER", "BARE_SIDE_WALL", "FLOATING_PROP",
     "SCALE_INCONSISTENT", "GHOST_DISSOLVE", "LIPSYNC_MISMATCH",
     "STATIC_EXPRESSION", "PROP_INCONSISTENT", "LIGHTING_INCONSISTENT",
+])
+
+# L131 (camera/framing/occlusion root-cause fix): defect classes whose
+# enforcement is a CAMERA / OCCLUSION / FRAMING gate — never a human
+# "look at the stills" claim and never the defects file itself. A
+# defect of one of these classes that arrives WITHOUT a gate source is
+# recorded as UNENFORCED:<class> so audit-gates fails until a human
+# points it at the real gate script + [TOKEN] (and the gate_change that
+# implemented it). OCCLUDED_CHARACTER / BARE_SIDE_WALL used to hide
+# behind human_feedback:stills_qa while the gates were blind — that is
+# how 14 defective shots shipped with "0 fail" QA.
+CAMERA_FRAMING_CLASSES = frozenset([
+    "OCCLUDED_CHARACTER", "BARE_SIDE_WALL",
+    "CAMERA_OCCLUSION", "FRAMING_CROP", "HEAD_CROP", "FACE_OCCLUSION",
+    "OCCLUSION_FACE", "CAMERA_HEAD_CROP", "CAMERA_OCCLUSION_3D",
+    "SPEAKER_FRAMING_BOX", "PASSIVE_FRAMING_BOX",
+    "SCRIPT_VISUAL_MATCH_EXTENT", "OCCLUSION_MODEL_EMPTY",
+    "SIGHTLINE_MODEL_EMPTY", "CAMERA_TOO_CLOSE",
 ])
 
 
@@ -312,13 +362,18 @@ def _is_active_lesson(ls: dict[str, Any]) -> bool:
 
 def _defect_enforced_by_gate(cls: str, source: str, slug: str) -> str:
     """The `enforced_by_gate` claim for a defect lesson: the real gate
-    script + [TOKEN] when the class is a gate tag, `human_feedback:*`
-    when it is a stills/critique class (human review is the enforcer),
-    else the defects file itself (audit-gates lists it UNKNOWN — a human
-    must point it at the real gate)."""
+    script + [TOKEN] when the class is a gate tag, `UNENFORCED:<class>`
+    when it is a camera / occlusion / framing class without a gate
+    source (L131 — human stills review is NOT an enforcer for these:
+    it passed 14 defective shots), `human_feedback:*` when it is a
+    stills/critique class (human review is the enforcer), else the
+    defects file itself (audit-gates lists it UNKNOWN — a human must
+    point it at the real gate)."""
     script = DEFECT_SOURCE_SCRIPTS.get(source)
     if script and cls in GATE_TAG_CLASSES:
         return f"{script} [{cls}]"
+    if cls in CAMERA_FRAMING_CLASSES:
+        return f"UNENFORCED:{cls}"
     if cls in STILLS_CLASSES:
         return "human_feedback:stills_qa"
     return f"qa/{slug}/defects.json"
@@ -1030,8 +1085,12 @@ def _verify_gate_claim(claim: str) -> tuple[str, str]:
                    identifier is found in at least one referenced file
                    (code or doc — a contract tag like [HORIZON_CORRIDOR]
                    lives in L1, its enforcement in the code).
-      NON_CODE   — `human_feedback:*` or stills-QA / human-review
-                   enforcement by design.
+      UNENFORCED — L131: `human_feedback:*` or stills-QA / human-review
+                   enforcement. Human review is NOT a gate: it passed 14
+                   defective shots with "0 fail" (hampir-menang), so a
+                   lesson enforced only by a human is an unenforced
+                   lesson and FAILS the audit until it names a real gate
+                   script + [TOKEN] and the gate_change that built it.
       VALID_DOC  — a documentation reference whose file exists (not
                    code-verifiable, but not fictitious).
       NO_CLAIM   — the lesson claims no gate at all.
@@ -1039,9 +1098,9 @@ def _verify_gate_claim(claim: str) -> tuple[str, str]:
       UNKNOWN    — no file / mode / human-feedback pattern to check.
     """
     if "human_feedback:" in claim:
-        return ("NON_CODE", "human enforcement (feedback lesson), not a code gate")
+        return ("UNENFORCED", "human enforcement only (feedback lesson) — no code gate; point the lesson at the real gate script + [TOKEN]")
     if re.search(r"stills QA|cloud still|coordinator brief|human review", claim, re.IGNORECASE):
-        return ("NON_CODE", "human enforcement (stills QA / review), not a code gate")
+        return ("UNENFORCED", "human enforcement only (stills QA / review) — no code gate; point the lesson at the real gate script + [TOKEN]")
     m = re.search(r"learn_from_episode\.py\s+--mode\s+([a-z-]+)", claim)
     if m:
         mode = m.group(1)
@@ -1115,36 +1174,54 @@ def _verify_gate_claim(claim: str) -> tuple[str, str]:
 
 
 def cmd_audit_gates() -> int:
-    """S8c (L093): audits every lesson's `enforced_by_gate` claim.
-    Prints one line per lesson + a summary. Exit 1 when any claim is
-    FICTITIOUS (a gate that exists nowhere); UNKNOWN claims are listed
-    for manual review but do not fail the run."""
+    """S8c (L093), tightened by L131: audits every lesson's
+    `enforced_by_gate` claim. Prints one line per lesson + a summary.
+    Exit 1 when any claim is FICTITIOUS (a gate that exists nowhere),
+    UNENFORCED (human-only enforcement — no code gate), or
+    NEEDS_GATE_CHANGE (the claim names a gate script but the lesson
+    carries no `gate_change` — the lesson may be playbook text only,
+    which is how 22+ lessons produced 0 lines of gate code).
+    UNKNOWN claims are listed for manual review but do not fail the run."""
     lessons_db = _load_json(LESSONS_FILE, {"lessons": []})
     verdicts: dict[str, int] = {}
-    fictitious: list[tuple[str, str, str]] = []
+    failures: list[tuple[str, str, str, str]] = []
     for ls in lessons_db.get("lessons", []):
         claim = (ls.get("enforced_by_gate") or "").strip()
         if not claim:
             verdict, detail = "NO_CLAIM", "no enforced_by_gate claim — nothing to verify"
         else:
             verdict, detail = _verify_gate_claim(claim)
+        # L131: a claim that names a gate script must carry the
+        # gate_change (commit and/or file) that implemented the
+        # enforcement — otherwise the lesson is unverified text.
+        if verdict == "VALID" and not ls.get("gate_change"):
+            names_script = bool(
+                re.search(r"(?:scripts|src)/[A-Za-z0-9_./-]+\.(?:mjs|py|ts)", claim)
+                or re.search(r"\b[A-Za-z0-9_-]+\.(?:mjs|py|ts)\b", claim)
+            )
+            if names_script:
+                verdict, detail = (
+                    "NEEDS_GATE_CHANGE",
+                    "names a gate script but carries no gate_change (commit/file) — add the commit that implemented the enforcement",
+                )
         verdicts[verdict] = verdicts.get(verdict, 0) + 1
         mark = {"VALID": "ok", "NON_CODE": "ok", "VALID_DOC": "ok", "NO_CLAIM": "--",
-                "FICTITIOUS": "FAIL", "UNKNOWN": "??"}.get(verdict, "??")
+                "FICTITIOUS": "FAIL", "UNKNOWN": "??", "UNENFORCED": "FAIL",
+                "NEEDS_GATE_CHANGE": "FAIL"}.get(verdict, "??")
         print(f"[{mark}] {ls['id']}: {verdict} — {detail}  (claim: {claim[:100] or '(none)'})")
-        if verdict == "FICTITIOUS":
-            fictitious.append((ls["id"], claim, detail))
+        if verdict in ("FICTITIOUS", "UNENFORCED", "NEEDS_GATE_CHANGE"):
+            failures.append((ls["id"], verdict, claim, detail))
     total = sum(verdicts.values())
     print(
         f"[GATE AUDIT] {total} lesson(s): "
         + ", ".join(f"{k}={v}" for k, v in sorted(verdicts.items()))
     )
-    if fictitious:
-        print("[GATE AUDIT FAIL] Fictitious gate claims (fix the claim or implement the gate):", file=sys.stderr)
-        for lid, claim, detail in fictitious:
-            print(f"  - {lid}: {detail} (claim: {claim})", file=sys.stderr)
+    if failures:
+        print("[GATE AUDIT FAIL] Lessons without a verified code gate (fix the claim, implement the gate, or record the gate_change):", file=sys.stderr)
+        for lid, verdict, claim, detail in failures:
+            print(f"  - {lid} [{verdict}]: {detail} (claim: {claim[:100]})", file=sys.stderr)
         return 1
-    print("[GATE AUDIT PASS] No fictitious gate claims.")
+    print("[GATE AUDIT PASS] Every lesson names a verified code gate with its gate_change.")
     return 0
 
 
