@@ -2,214 +2,221 @@
  "shots": {
   "0": {
    "stats": {
-    "luma_p1": 48.33060073852539,
-    "luma_p50": 168.2821502685547,
-    "luma_p99": 230.73716735839844,
-    "luma_std": 50.77912902832031,
-    "saturation": 0.42573990105301385,
+    "luma_p1": 45.32600784301758,
+    "luma_p50": 170.7578125,
+    "luma_p99": 232.86788940429688,
+    "luma_std": 54.051963806152344,
+    "saturation": 0.3910693990559187,
     "burnt": 0.0,
     "glow_scale": 1.0,
-    "haze": 0.225,
-    "sharp_cells": 0.6363636363636364
+    "haze": 0.099,
+    "sharp_cells": 0.6060606060606061
    },
    "problems": [],
    "hero_view": "3q",
    "cards": 1,
-   "file": "../../docs/style_lab/dunia_bungkus/grid2\\shot_01.png"
+   "file": "grid3\\shot_01.png"
   },
   "1": {
    "stats": {
-    "luma_p1": 37.000003814697266,
-    "luma_p50": 155.85842895507812,
-    "luma_p99": 253.00506591796875,
-    "luma_std": 57.00590896606445,
-    "saturation": 0.48731793149358504,
+    "luma_p1": 37.011531829833984,
+    "luma_p50": 157.49168395996094,
+    "luma_p99": 252.73941040039062,
+    "luma_std": 55.37290954589844,
+    "saturation": 0.4835263177801985,
     "burnt": 0.0,
-    "glow_scale": 0.37,
-    "haze": 0.209,
-    "sharp_cells": 0.9696969696969697
+    "glow_scale": 0.85,
+    "haze": 0.264,
+    "sharp_cells": 0.9848484848484849
    },
    "problems": [
     {
      "level": "warn",
      "code": "LOOK_LUMA",
-     "what": "luma_p99=253.01 outside 205..250 (paper_diorama)",
+     "what": "luma_p99=252.74 outside 205..250 (paper_diorama)",
      "fix": "change set colours/light or the shot look; exposure is already automatic"
     }
    ],
    "hero_view": null,
    "cards": 0,
-   "file": "../../docs/style_lab/dunia_bungkus/grid2\\shot_02.png"
+   "file": "grid3\\shot_02.png"
   },
   "2": {
    "stats": {
-    "luma_p1": 51.83606719970703,
-    "luma_p50": 165.9676513671875,
-    "luma_p99": 225.81248474121094,
-    "luma_std": 50.76859664916992,
-    "saturation": 0.47694259864439603,
+    "luma_p1": 46.88139343261719,
+    "luma_p50": 169.27294921875,
+    "luma_p99": 229.44981384277344,
+    "luma_std": 53.14295959472656,
+    "saturation": 0.43956377087872184,
     "burnt": 0.0,
     "glow_scale": 1.0,
-    "haze": 0.168,
+    "haze": 0.062,
     "sharp_cells": 0.7272727272727273
    },
    "problems": [],
    "hero_view": "3q",
    "cards": 0,
-   "file": "../../docs/style_lab/dunia_bungkus/grid2\\shot_03.png"
+   "file": "grid3\\shot_03.png"
   },
   "3": {
    "stats": {
-    "luma_p1": 49.93385696411133,
-    "luma_p50": 168.89654541015625,
-    "luma_p99": 228.13687133789062,
-    "luma_std": 51.47074890136719,
-    "saturation": 0.4477753192326313,
+    "luma_p1": 48.60880661010742,
+    "luma_p50": 169.58763122558594,
+    "luma_p99": 231.37445068359375,
+    "luma_std": 52.92509078979492,
+    "saturation": 0.41025932734204795,
     "burnt": 0.0,
     "glow_scale": 1.0,
-    "haze": 0.204,
-    "sharp_cells": 0.7121212121212122
+    "haze": 0.095,
+    "sharp_cells": 0.7272727272727273
    },
    "problems": [],
    "hero_view": "side",
    "cards": 0,
-   "file": "../../docs/style_lab/dunia_bungkus/grid2\\shot_04.png"
+   "file": "grid3\\shot_04.png"
   },
   "4": {
    "stats": {
-    "luma_p1": 37.0615348815918,
-    "luma_p50": 183.0648956298828,
-    "luma_p99": 240.3751678466797,
-    "luma_std": 57.66065216064453,
-    "saturation": 0.5064139130961026,
+    "luma_p1": 49.24229049682617,
+    "luma_p50": 179.23428344726562,
+    "luma_p99": 231.39813232421875,
+    "luma_std": 53.16945266723633,
+    "saturation": 0.45652497125393365,
     "burnt": 0.0,
-    "glow_scale": 0.78,
-    "haze": 0.254,
-    "sharp_cells": 0.7878787878787878
+    "glow_scale": 1.0,
+    "haze": 0.084,
+    "sharp_cells": 0.6363636363636364
    },
    "problems": [],
    "hero_view": "front",
    "cards": 0,
-   "file": "../../docs/style_lab/dunia_bungkus/grid2\\shot_05.png"
+   "file": "grid3\\shot_05.png"
   },
   "5": {
    "stats": {
-    "luma_p1": 44.43228530883789,
-    "luma_p50": 183.03152465820312,
-    "luma_p99": 225.0467987060547,
-    "luma_std": 46.86221694946289,
-    "saturation": 0.4509214627208908,
+    "luma_p1": 42.58568572998047,
+    "luma_p50": 178.01336669921875,
+    "luma_p99": 227.79464721679688,
+    "luma_std": 50.34886169433594,
+    "saturation": 0.43347852366255146,
     "burnt": 0.0,
-    "glow_scale": 0.78,
-    "haze": 0.284,
-    "sharp_cells": 0.4696969696969697
+    "glow_scale": 1.0,
+    "haze": 0.133,
+    "sharp_cells": 0.4393939393939394
    },
    "problems": [],
    "hero_view": "front",
    "cards": 0,
-   "file": "../../docs/style_lab/dunia_bungkus/grid2\\shot_06.png"
+   "file": "grid3\\shot_06.png"
   },
   "6": {
    "stats": {
-    "luma_p1": 37.05567169189453,
-    "luma_p50": 175.160888671875,
-    "luma_p99": 228.34640502929688,
-    "luma_std": 54.912994384765625,
-    "saturation": 0.49202432068506413,
+    "luma_p1": 52.97024917602539,
+    "luma_p50": 182.53176879882812,
+    "luma_p99": 228.33395385742188,
+    "luma_std": 49.64913558959961,
+    "saturation": 0.4193616633381748,
     "burnt": 0.0,
-    "glow_scale": 0.78,
-    "haze": 0.3,
-    "sharp_cells": 0.5757575757575758
+    "glow_scale": 1.0,
+    "haze": 0.148,
+    "sharp_cells": 0.48484848484848486
    },
    "problems": [],
    "hero_view": "3q",
    "cards": 0,
-   "file": "../../docs/style_lab/dunia_bungkus/grid2\\shot_07.png"
+   "file": "grid3\\shot_07.png"
   },
   "7": {
    "stats": {
-    "luma_p1": 50.403743743896484,
-    "luma_p50": 182.78067016601562,
-    "luma_p99": 229.47845458984375,
-    "luma_std": 39.50717544555664,
-    "saturation": 0.3843813543936093,
+    "luma_p1": 45.77301025390625,
+    "luma_p50": 178.18211364746094,
+    "luma_p99": 241.96160888671875,
+    "luma_std": 47.13187789916992,
+    "saturation": 0.3849149267731784,
     "burnt": 0.0,
-    "glow_scale": 0.47,
-    "haze": 0.073,
+    "glow_scale": 1.0,
+    "haze": 0.096,
     "sharp_cells": 0.36363636363636365
    },
    "problems": [],
    "hero_view": null,
    "cards": 0,
-   "file": "../../docs/style_lab/dunia_bungkus/grid2\\shot_08.png"
+   "file": "grid3\\shot_08.png"
   },
   "8": {
    "stats": {
-    "luma_p1": 35.315521240234375,
-    "luma_p50": 104.51469421386719,
-    "luma_p99": 202.11061096191406,
-    "luma_std": 45.87146759033203,
-    "saturation": 0.7259520848462842,
+    "luma_p1": 32.9848518371582,
+    "luma_p50": 99.44861602783203,
+    "luma_p99": 208.0762939453125,
+    "luma_std": 44.156795501708984,
+    "saturation": 0.751849279835391,
     "burnt": 0.0,
-    "glow_scale": 0.47,
-    "haze": 0.258,
+    "glow_scale": 1.0,
+    "haze": 0.333,
     "sharp_cells": 1.0
    },
-   "problems": [],
+   "problems": [
+    {
+     "level": "warn",
+     "code": "LOOK_LUMA",
+     "what": "saturation=0.75 outside 0.25..0.75 (paper_diorama_dim)",
+     "fix": "change set colours/light or the shot look; exposure is already automatic"
+    }
+   ],
    "hero_view": null,
    "cards": 0,
-   "file": "../../docs/style_lab/dunia_bungkus/grid2\\shot_09.png"
+   "file": "grid3\\shot_09.png"
   },
   "9": {
    "stats": {
-    "luma_p1": 28.446325302124023,
-    "luma_p50": 106.29945373535156,
-    "luma_p99": 185.9667205810547,
-    "luma_std": 40.57293701171875,
-    "saturation": 0.648325344952796,
+    "luma_p1": 28.779190063476562,
+    "luma_p50": 98.99797058105469,
+    "luma_p99": 184.0194854736328,
+    "luma_std": 36.18226623535156,
+    "saturation": 0.7129164019002663,
     "burnt": 0.0,
-    "glow_scale": 0.47,
-    "haze": 0.267,
-    "sharp_cells": 0.5757575757575758
+    "glow_scale": 1.0,
+    "haze": 0.254,
+    "sharp_cells": 0.5606060606060606
    },
    "problems": [],
    "hero_view": "3q",
    "cards": 0,
-   "file": "../../docs/style_lab/dunia_bungkus/grid2\\shot_10.png"
+   "file": "grid3\\shot_10.png"
   },
   "10": {
    "stats": {
-    "luma_p1": 29.249629974365234,
-    "luma_p50": 98.96172332763672,
-    "luma_p99": 191.83937072753906,
-    "luma_std": 42.572715759277344,
-    "saturation": 0.6777533511861534,
+    "luma_p1": 33.1602897644043,
+    "luma_p50": 114.38446044921875,
+    "luma_p99": 206.60728454589844,
+    "luma_std": 45.54269790649414,
+    "saturation": 0.6873707259138223,
     "burnt": 0.0,
-    "glow_scale": 0.47,
-    "haze": 0.229,
-    "sharp_cells": 0.7121212121212122
+    "glow_scale": 1.0,
+    "haze": 0.198,
+    "sharp_cells": 0.5151515151515151
    },
    "problems": [],
    "hero_view": null,
    "cards": 0,
-   "file": "../../docs/style_lab/dunia_bungkus/grid2\\shot_11.png"
+   "file": "grid3\\shot_11.png"
   },
   "11": {
    "stats": {
-    "luma_p1": 48.16193389892578,
-    "luma_p50": 169.1812744140625,
-    "luma_p99": 230.73716735839844,
-    "luma_std": 50.6754150390625,
-    "saturation": 0.42154993494311305,
+    "luma_p1": 45.06053161621094,
+    "luma_p50": 171.89532470703125,
+    "luma_p99": 232.86788940429688,
+    "luma_std": 53.86457443237305,
+    "saturation": 0.3866739893488259,
     "burnt": 0.0,
     "glow_scale": 1.0,
-    "haze": 0.225,
-    "sharp_cells": 0.6363636363636364
+    "haze": 0.099,
+    "sharp_cells": 0.6060606060606061
    },
    "problems": [],
    "hero_view": "3q",
    "cards": 3,
-   "file": "../../docs/style_lab/dunia_bungkus/grid2\\shot_12.png"
+   "file": "grid3\\shot_12.png"
   }
  },
  "board": []

@@ -303,7 +303,7 @@ class Scene:
             inner = np.clip(1 - cv2.GaussianBlur(a, (0, 0), max(0.5, LZ(6))) / np.maximum(a, 1e-3), 0, 1)
             col *= (1 - 0.22 * inner)[..., None]
             rim = np.clip(a - sh_(a, -max(0.6, LZ(1.6)), max(0.6, LZ(1.6))), 0, 1)
-            col = col + (1 - col) * (0.25 * rim)[..., None]
+            col = col + (np.array([1.0, 0.93, 0.78], np.float32) - col) * (0.5 * rim)[..., None]
         aa = a[..., None]
         self.img[y0:y1, x0:x1] = img * (1 - aa) + col * aa
 
@@ -425,35 +425,45 @@ def exposure_report(S, img):
             'face_max': max([f['mean'] for f in faces.values()], default=0.0)}
 
 
-GLOW_CAP = 0.85       # most a pile of glows may add to the light on any pixel (gain, not exposure)
-HAZE_LEVEL = 0.30     # gain above which a pixel counts as "inside a light wash"
-HAZE_MAX = 0.32       # share of the frame that may sit inside a wash before the glows are pulled back
+GLOW_CAP = 2.4       # most a pile of glows may add to the light on any pixel (gain, not exposure)
+HAZE_LEVEL = 0.9     # gain above which a pixel counts as "inside a light wash"
+HAZE_MAX = 0.40       # share of the frame that may sit inside a wash before the glows are pulled back
 
 
 def _lit(S, pv, key, gs):
     """Returns (linear light, haze share). Glows are summed and SOFT-CAPPED (GLOW_CAP): two lamps on one spot can
     no longer multiply into a burnt blob, and a big glow reaches a tint, not a flood."""
     lin = np.clip(S.img, 0, 4) ** 2.2
-    kl = 0.42 + 0.78 * np.clip(1 - np.hypot((SX - key[0]) / 1500, (SY - key[1]) / 2100), 0, 1)
-    lin *= kl[..., None] * np.array(pv['key_tint'], np.float32)
+    kt = np.clip(1 - np.hypot((SX - key[0]) / 1500, (SY - key[1]) / 2100), 0, 1)
+    kl = 0.27 + 1.0 * kt
+    # warm where the key light lands, cool in the fall-off: the light has a SIDE, the picture has atmosphere
+    warm, cool = np.array(pv['key_tint'], np.float32), np.array(pv.get('fill_tint', [0.86, 0.94, 1.1]), np.float32)
+    lin *= kl[..., None] * (cool + (warm - cool) * np.clip(kt * 1.3, 0, 1)[..., None])
     lin += np.array(pv['ambient'], np.float32)
     protect = 1 - 0.85 * cv2.GaussianBlur(S.readable, (0, 0), 4 * K)
     gain = np.zeros_like(lin)
+    rays = float(pv.get('rays', 0.0)) * float(getattr(S, 'rays_mul', 1.0))
+    if rays > 0:   # soft light shafts fanning out from the key; never over faces, letters or calendars
+        th = np.arctan2(SY - key[1], SX - key[0])
+        dist = np.hypot(SX - key[0], SY - key[1])
+        band = np.clip(np.sin(th * 5.0 + 0.6) * 0.6 + np.sin(th * 11.0 + 2.1) * 0.4, 0, 1) ** 1.2
+        shaft = band * np.exp(-dist / 2200.0) * np.clip(dist / 120.0, 0, 1) * protect
+        gain += (rays * shaft)[..., None] * np.array([1.0, 0.82, 0.5], np.float32)
     flat = np.zeros_like(lin)
-    shrink = 0.5 + 0.5 * min(gs, 1.0)
+    shrink = 0.75 + 0.25 * min(gs, 1.0)
     for (x, y, rx, ry, st, c) in S.glows:
         g = np.exp(-(((SX - x) / (rx * shrink)) ** 2 + ((SY - y) / (ry * shrink)) ** 2)) * protect
         col = hexc(c) ** 2.2
         gain += (st * gs * 1.6) * g[..., None] * col
         flat += g[..., None] * col * (st * gs * 0.25)
     gain = GLOW_CAP * (1 - np.exp(-gain / GLOW_CAP))
-    flat = GLOW_CAP * 0.3 * (1 - np.exp(-flat / (GLOW_CAP * 0.3)))
+    flat = GLOW_CAP * 0.5 * (1 - np.exp(-flat / (GLOW_CAP * 0.5)))
     lin = lin * (1 + gain) + flat
     haze = float((gain.max(-1) > HAZE_LEVEL).mean())
     lum = lin @ np.array([.2126, .7152, .0722], np.float32)
     bright = lin * (np.clip((lum - 0.75) / 0.4, 0, 1) * protect)[..., None]
     # bloom spreads from bright neighbours onto readable surfaces too: protect it there as well
-    bloom = (cv2.GaussianBlur(bright, (0, 0), 14 * K) * 0.45 + cv2.GaussianBlur(bright, (0, 0), 52 * K) * 0.6) * np.array([1, .82, .55], np.float32) * min(gs, 1.0)
+    bloom = (cv2.GaussianBlur(bright, (0, 0), 14 * K) * 0.45 + cv2.GaussianBlur(bright, (0, 0), 52 * K) * 0.6) * np.array([1, .82, .55], np.float32) * gs
     return lin + bloom * protect[..., None], haze
 
 
@@ -494,7 +504,7 @@ def grade(S, look, key=(980, 300)):
         rep = exposure_report(S, img)
         if (rep['clip'] <= CLIP_MAX and rep['face_max'] <= FACE_MAX and haze <= HAZE_MAX) or not S.glows or gs <= 0.3:
             break
-        gs *= 0.78
+        gs *= 0.85
     S.exposure_used = exposure
     S.glow_scale = gs
     S.haze = haze

@@ -60,7 +60,7 @@ def sun(S, p, ctx):
     S.paper(disc, g(p, 'color', '#ffc65a'), h=6, thick=2)
     S.ink(M().ell(x - r * 0.25, y - r * 0.28, r * 0.42, r * 0.3).get(), '#fff0c4', 0.55)
     S.mark_readable(disc * 0.65)
-    S.glow(x, y, r * 3.3, r * 3.3, g(p, 'glow', 0.7), g(p, 'glow_color', '#ffe3b0'))
+    S.glow(x, y, r * 3.3, r * 3.3, g(p, 'glow', 1.0), g(p, 'glow_color', '#ffe3b0'))
 
 
 @prop('moon')

@@ -20,7 +20,7 @@ softer, `dof` is the strength, `dof_span` how deep the falloff goes), layers wel
 grass and leaves) are soft too. A `"size": "close"` shot with a hero focuses on the hero by itself; `"focus": false`
 turns depth of field off. Readable text must stay sharp: if it sits behind the hero, use `focus_on` or role "decor".
 Lighting is corrected by the grade, not by you: glows are summed and capped, faces and calendars/letters/envelopes are
-protected, and when a frame still washes out the glows are pulled back. Keep glow items small (`rx`/`ry` < ~450).
+protected, and when a frame still washes out the glows are pulled back. Keep glow items small (`rx`/`ry` < ~450). The look adds atmosphere by itself: a warm side and a cool fall-off from the key (`shot.key`), soft sun shafts (`previz.rays` in the look, 0 at night), warm rim light on paper edges. Do not fake it with big glows.
 Text written on paper (letter lines, envelope address, calendar month) is auto-wrapped and shrunk to fit its sheet.
 
 ## appearance (cast)

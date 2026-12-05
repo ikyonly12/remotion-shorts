@@ -5,25 +5,70 @@
   "paper_edge": "#cfc8b4",
   "ink": "#1a1612",
   "shadow": "#10141e",
-  "light": { "key": "#9fb4e0", "fill": "#3a4a70", "key_intensity": 0.8, "fill_intensity": 0.3, "ambient": 0.12 },
-  "post": { "bloom": 0.6, "bloom_threshold": 0.7, "vignette": 0.35, "saturation": 0.9, "contrast": 1.1, "warmth": 0.0 },
-  "ui": { "card": "#f6f0e2", "ink": "#2a2622", "accent": "#b8352a" },
+  "light": {
+    "key": "#9fb4e0",
+    "fill": "#3a4a70",
+    "key_intensity": 0.8,
+    "fill_intensity": 0.3,
+    "ambient": 0.12
+  },
+  "post": {
+    "bloom": 0.6,
+    "bloom_threshold": 0.7,
+    "vignette": 0.35,
+    "saturation": 0.9,
+    "contrast": 1.1,
+    "warmth": 0.0
+  },
+  "ui": {
+    "card": "#f6f0e2",
+    "ink": "#2a2622",
+    "accent": "#b8352a"
+  },
   "previz": {
-    "key_tint": [0.42, 0.52, 0.85],
-    "ambient": [0.004, 0.006, 0.014],
+    "key_tint": [
+      0.42,
+      0.52,
+      0.85
+    ],
+    "ambient": [
+      0.004,
+      0.006,
+      0.014
+    ],
     "exposure": 1.3,
     "contrast": 1.12,
     "black": 0.05,
     "white": 0.93,
     "sat": 1.2,
-    "tint": [1.0, 1.0, 1.0],
-    "vignette": 0.3
+    "tint": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "vignette": 0.3,
+    "rays": 0.0
   },
   "grade_targets": {
-    "luma_p1": [4, 40],
-    "luma_p50": [55, 110],
-    "luma_p99": [190, 252],
-    "luma_std": [25, 75],
-    "saturation": [0.2, 0.75]
+    "luma_p1": [
+      4,
+      40
+    ],
+    "luma_p50": [
+      55,
+      110
+    ],
+    "luma_p99": [
+      190,
+      252
+    ],
+    "luma_std": [
+      25,
+      75
+    ],
+    "saturation": [
+      0.2,
+      0.75
+    ]
   }
 }

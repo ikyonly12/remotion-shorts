@@ -191,7 +191,7 @@ def actor(S, ap, x, foot, s=1.0, view='front', facing=1, arms='down', expr='neut
         mp = MaskPainter(S.img.shape[:2])
         actor(S, ap, x, foot, s, view, facing, arms, expr, look, seated, targets, leg_targets, hand_poses, None, head_drop,
               ground=False, name=name, painter=mp, seat_y=seat_y)
-        S.ground_shadow(mp.sil, foot, amt=0.42)
+        S.ground_shadow(mp.sil, foot, amt=0.58)
         S.contact(x, foot - 4, B['hipw'] * 1.05, 16 * s)
 
     def draw_arm(side, hand_layer):

@@ -52,6 +52,11 @@
 
 ## Commit Communication Log (Newest First)
 
+### [2026-12-05] Claude (Sonnet 5.5) — studios/dunia-bungkus ONLY — light/atmosphere retune after user feedback (git only; no render)
+- Why: the first glow cap + pull-back made the storyboard grid look unlit. Retuned in the painter grade: looser glow cap, warm/cool key light, sun shafts (`previz.rays` in `library/looks/*.json`), warm rim light, stronger ground shadows; faces/letters/calendars still protected; exposure and focus gates unchanged.
+- Files: `studios/dunia-bungkus/previz/{paper,props,rig}.py`, `library/looks/*.json`, `studio/explain/previz.md` (+ regenerated agent files), `docs/style_lab/dunia_bungkus/grid1/`. Nothing outside the studio.
+- Verification: `node studio.mjs gates` ALL PASS, `selftest` 73/73, grid re-rendered, every shot QA PASS.
+
 ### [2026-12-05] Claude (Sonnet 5.5) — studios/dunia-bungkus ONLY — focus / light / text-on-paper engine fixes + 24 fps (git only; no Remotion, no render)
 - Commits: `58184c2` (studio work) + merge `a2a976f` (origin/main `07ef19f` merged cleanly, zero overlap: peer commits touch only `src/series/hampir-menang/`, `scripts/qa_stills_checklist.mjs`, `LLM_COMMS.md`).
 - Files touched: ONLY `studios/dunia-bungkus/**` (previz painter, `studio/gates/previz-qa.mjs`, `studio/lib/storyboard.mjs`, explain pages, generated agent files, `experience/lessons.json`) and `docs/style_lab/dunia_bungkus/grid1/`. Did NOT touch `src/`, `scripts/`, root `experience/`, `.github/` or any series folder.
