@@ -78,13 +78,15 @@ import { StoryWorld } from "../../core/ShortComposition";
 import { Cam, FPS, V3, evalKicks } from "../../core/camera";
 import {
   BAGAS_BASE,
+  BAGAS_FRONT,
   CUTAWAY_ORIGIN,
   NENG_SARI_BASE,
+  NENG_SARI_S9,
   PAK_RT_BASE,
   PAPAN_SKOR_POS,
   STORY_BEATS,
-  WARGA_RAYA2_BASE,
-  WARGA_RAYA_BASE,
+  WARGA_RAYA2_FRONT,
+  WARGA_RAYA_FRONT,
   WARGA_SKOR_BASE,
 } from "./breakdown";
 import { KICKS, SHOT_BEATS, SHOTS, WORDS, cameraFor } from "./story";
@@ -804,12 +806,17 @@ export function createHampirMenangWorld(): StoryWorld {
       });
     };
 
+    // REVISI TARGETED (framing/occlusion, 2026-12-05): Bagas dipentaskan
+    // di BAGAS_FRONT (sisi pelanggan konter, [3.7,-3.4]) di shot revisi
+    // SAJA (S1–S5, S9, S10, S14, S16–S18, S20, S21) + pasangan warga S19
+    // di *_FRONT. Shot bersih / di luar scope (S6, S8, S11) tetap di
+    // BAGAS_BASE. Kamera di story.ts mengikuti posisi FRONT yang sama.
     if (!isCutaway) {
       if (shotId === 1) {
         // Hook establish: Bagas at the pangkalan with his phone, shelter
         // + parked motors behind him, golden rays through the roof gap.
         actors.push(
-          makeHero("bagas", BAGAS_BASE[0], BAGAS_BASE[2], OUTFIT_BAGAS, {
+          makeHero("bagas", BAGAS_FRONT[0], BAGAS_FRONT[2], OUTFIT_BAGAS, {
             steps: [
               { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "neutral" as Expr },
               { afterSec: sw(0.5), pose: "head_scratch" as ArmPose, expr: "nervous" as Expr },
@@ -824,7 +831,7 @@ export function createHampirMenangWorld(): StoryWorld {
       if (shotId === 2) {
         // Bagas at the pangkalan, golden sore — phone in hand, motor idle.
         actors.push(
-          makeHero("bagas", BAGAS_BASE[0], BAGAS_BASE[2], OUTFIT_BAGAS, {
+          makeHero("bagas", BAGAS_FRONT[0], BAGAS_FRONT[2], OUTFIT_BAGAS, {
             steps: [
               { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "neutral" as Expr },
               { afterSec: sw(0.5), pose: "gossip_whisper" as ArmPose, expr: "grin" as Expr },
@@ -839,7 +846,7 @@ export function createHampirMenangWorld(): StoryWorld {
         // Crane over the pangkalan: Bagas waiting, shelter + motors, warga
         // crowd heboh behind him.
         actors.push(
-          makeHero("bagas", BAGAS_BASE[0], BAGAS_BASE[2], OUTFIT_BAGAS, {
+          makeHero("bagas", BAGAS_FRONT[0], BAGAS_FRONT[2], OUTFIT_BAGAS, {
             steps: [
               { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "neutral" as Expr },
               { afterSec: sw(0.5), pose: "head_scratch" as ArmPose, expr: "nervous" as Expr },
@@ -854,7 +861,7 @@ export function createHampirMenangWorld(): StoryWorld {
       if (shotId === 4) {
         // Bagas MCU: "Sambil nunggu penumpang, dia main game di HP."
         actors.push(
-          makeHero("bagas", BAGAS_BASE[0], BAGAS_BASE[2], OUTFIT_BAGAS, {
+          makeHero("bagas", BAGAS_FRONT[0], BAGAS_FRONT[2], OUTFIT_BAGAS, {
             steps: [
               { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "neutral" as Expr },
               { afterSec: sw(0.5), pose: "lean_work" as ArmPose, expr: "grin" as Expr },
@@ -869,7 +876,7 @@ export function createHampirMenangWorld(): StoryWorld {
         // Bagas dialogue: "Tuh! Hampir menang lagi!" — crash-zooms on
         // "Tuh!". L036: dialogue shot — lip-sync wired.
         actors.push(
-          makeHero("bagas", BAGAS_BASE[0], BAGAS_BASE[2], OUTFIT_BAGAS, {
+          makeHero("bagas", BAGAS_FRONT[0], BAGAS_FRONT[2], OUTFIT_BAGAS, {
             steps: [
               { afterSec: 0, pose: "hands_up_shock" as ArmPose, expr: "jaw_drop" as Expr },
               { afterSec: 1.0, pose: "laugh_bounce" as ArmPose, expr: "grin" as Expr },
@@ -936,8 +943,11 @@ export function createHampirMenangWorld(): StoryWorld {
 
       if (shotId === 9) {
         // Two-shot: Bagas pleads to Neng Sari for her phone.
+        // (ITERASI-5: Neng Sari per-shot ke NENG_SARI_S9 — lihat
+        // breakdown.ts: BASE (6.4,-1.2) terjepit gauntlet dinding
+        // selatan/tiang/moto1/q3/rumah #6; BASE TIDAK disentuh.)
         actors.push(
-          makeHero("bagas", BAGAS_BASE[0], BAGAS_BASE[2], OUTFIT_BAGAS, {
+          makeHero("bagas", BAGAS_FRONT[0], BAGAS_FRONT[2], OUTFIT_BAGAS, {
             steps: [
               { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "nervous" as Expr },
               { afterSec: 1.2, pose: "point" as ArmPose, expr: "grin" as Expr },
@@ -945,7 +955,7 @@ export function createHampirMenangWorld(): StoryWorld {
             prop: null,
             look: 0.25,
           }),
-          makeHero("neng_sari", NENG_SARI_BASE[0], NENG_SARI_BASE[2], OUTFIT_NENG_SARI, {
+          makeHero("neng_sari", NENG_SARI_S9[0], NENG_SARI_S9[2], OUTFIT_NENG_SARI, {
             steps: [
               { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "neutral" as Expr },
               { afterSec: 1.2, pose: "shrug" as ArmPose, expr: "smug" as Expr },
@@ -960,7 +970,7 @@ export function createHampirMenangWorld(): StoryWorld {
       if (shotId === 10) {
         // Bagas MCU, phone #2 raised — "Sekali lagi, katanya, pasti menang."
         actors.push(
-          makeHero("bagas", BAGAS_BASE[0], BAGAS_BASE[2], OUTFIT_BAGAS, {
+          makeHero("bagas", BAGAS_FRONT[0], BAGAS_FRONT[2], OUTFIT_BAGAS, {
             steps: [
               { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "grin" as Expr },
               { afterSec: 1.0, pose: "hands_up_shock" as ArmPose, expr: "smug" as Expr },
@@ -1000,7 +1010,7 @@ export function createHampirMenangWorld(): StoryWorld {
         // Street interlude: Bagas stares at his phone as the mechanism
         // lands — "pusat hadiah yang sama seperti menang beneran".
         actors.push(
-          makeHero("bagas", BAGAS_BASE[0], BAGAS_BASE[2], OUTFIT_BAGAS, {
+          makeHero("bagas", BAGAS_FRONT[0], BAGAS_FRONT[2], OUTFIT_BAGAS, {
             steps: [
               { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "neutral" as Expr },
               { afterSec: 1.2, pose: "head_scratch" as ArmPose, expr: "nervous" as Expr },
@@ -1015,7 +1025,7 @@ export function createHampirMenangWorld(): StoryWorld {
         // Wide drift: Bagas tense at the shelter, phone down, motor idle;
         // Pak RT points at the road behind him.
         actors.push(
-          makeHero("bagas", BAGAS_BASE[0], BAGAS_BASE[2], OUTFIT_BAGAS, {
+          makeHero("bagas", BAGAS_FRONT[0], BAGAS_FRONT[2], OUTFIT_BAGAS, {
             steps: [
               { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "nervous" as Expr },
               { afterSec: 1.8, pose: "head_scratch" as ArmPose, expr: "pained" as Expr },
@@ -1039,7 +1049,7 @@ export function createHampirMenangWorld(): StoryWorld {
       if (shotId === 17) {
         // Bagas MCU hears the JakLingko news — nervous to pained.
         actors.push(
-          makeHero("bagas", BAGAS_BASE[0], BAGAS_BASE[2], OUTFIT_BAGAS, {
+          makeHero("bagas", BAGAS_FRONT[0], BAGAS_FRONT[2], OUTFIT_BAGAS, {
             steps: [
               { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "nervous" as Expr },
               { afterSec: 1.2, pose: "head_scratch" as ArmPose, expr: "pained" as Expr },
@@ -1055,7 +1065,7 @@ export function createHampirMenangWorld(): StoryWorld {
         // pangkalan crowd cheers — FIX R1b (L124 fallout): the crane's south
         // path could not see Bagas through the #9/#6 house corridor.
         actors.push(
-          makeHero("bagas", BAGAS_BASE[0], BAGAS_BASE[2], OUTFIT_BAGAS, {
+          makeHero("bagas", BAGAS_FRONT[0], BAGAS_FRONT[2], OUTFIT_BAGAS, {
             steps: [
               { afterSec: 0, pose: "hands_up_shock" as ArmPose, expr: "jaw_drop" as Expr },
               { afterSec: 1.2, pose: "laugh_bounce" as ArmPose, expr: "laugh" as Expr },
@@ -1070,7 +1080,7 @@ export function createHampirMenangWorld(): StoryWorld {
       if (shotId === 19) {
         // Two-shot: the celebrating warga laugh along.
         actors.push(
-          makeHero("warga_raya", WARGA_RAYA_BASE[0], WARGA_RAYA_BASE[2], OUTFIT_WARGA_RAYA, {
+          makeHero("warga_raya", WARGA_RAYA_FRONT[0], WARGA_RAYA_FRONT[2], OUTFIT_WARGA_RAYA, {
             steps: [
               { afterSec: 0, pose: "laugh_bounce" as ArmPose, expr: "laugh" as Expr },
               { afterSec: 1.2, pose: "two_hand_hold" as ArmPose, expr: "grin" as Expr },
@@ -1078,7 +1088,7 @@ export function createHampirMenangWorld(): StoryWorld {
             prop: null,
             look: 0.25,
           }),
-          makeHero("warga_raya2", WARGA_RAYA2_BASE[0], WARGA_RAYA2_BASE[2], OUTFIT_WARGA_RAYA2, {
+          makeHero("warga_raya2", WARGA_RAYA2_FRONT[0], WARGA_RAYA2_FRONT[2], OUTFIT_WARGA_RAYA2, {
             steps: [
               { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "grin" as Expr },
               { afterSec: 1.2, pose: "laugh_bounce" as ArmPose, expr: "laugh" as Expr },
@@ -1094,7 +1104,7 @@ export function createHampirMenangWorld(): StoryWorld {
         // Moral drift: Bagas stares at his empty wallet, grin fading —
         // the papan skor behind him.
         actors.push(
-          makeHero("bagas", BAGAS_BASE[0], BAGAS_BASE[2], OUTFIT_BAGAS, {
+          makeHero("bagas", BAGAS_FRONT[0], BAGAS_FRONT[2], OUTFIT_BAGAS, {
             steps: [
               { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "pained" as Expr },
               { afterSec: 1.8, pose: "idle" as ArmPose, expr: "neutral" as Expr },
@@ -1111,7 +1121,7 @@ export function createHampirMenangWorld(): StoryWorld {
         // behind the bend — FIX R1b (L124 fallout): the low reveal's
         // sightline ran through the shelter counter + kerupuk jars.
         actors.push(
-          makeHero("bagas", BAGAS_BASE[0], BAGAS_BASE[2], OUTFIT_BAGAS, {
+          makeHero("bagas", BAGAS_FRONT[0], BAGAS_FRONT[2], OUTFIT_BAGAS, {
             steps: [
               { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "pained" as Expr },
               { afterSec: 2.0, pose: "idle" as ArmPose, expr: "neutral" as Expr },

@@ -24,11 +24,38 @@ import { V3 } from "../../core/camera";
 // leg (z -23..6). Never put a hero lot on a non-entry leg.
 // ---------------------------------------------------------------------------
 export const BAGAS_BASE: V3 = [4.6, 0, -3.4];
+// REVISI TARGETED (framing/occlusion, 2026-12-05): Bagas dipentaskan DI
+// DALAM slab konter shelter di BAGAS_BASE — konter (x 4.18–4.78, tinggi
+// 1.08 m) menyembunyikan ~85% badan di 13 shot. Di shot revisi SAJA
+// Bagas dipindah ke sisi pelanggan konter, 0,48 m di barat muka konter:
+// toples/dinding selatan/tiang jatuh di belakang/sampingnya dari semua
+// sumbu kamera revisi. BAGAS_BASE TIDAK disentuh (shot bersih S6/S8/S11
+// + beat camera tetap pakai BASE).
+export const BAGAS_FRONT: V3 = [3.7, 0, -3.4];
 export const PAK_RT_BASE: V3 = [1.8, 0, -2.4];
 export const NENG_SARI_BASE: V3 = [6.4, 0, -1.2]; // FIX R1b: was [5.0,-1.2] — in the S9 two-shot she stood 0.4 m lateral from Bagas on the same sightline and blocked 2/5 of his body rays (qa_occlusion O2). Now 1.8 m lateral east of him, south of the shelter, 2.7 m from motor_bagas, 1.0 m south of the bench.
 export const WARGA_SKOR_BASE: V3 = [0.6, 0, -5.8];
 export const WARGA_RAYA_BASE: V3 = [0.7, 0, -0.6]; // FIX R1b (L124 fallout): was [0.7,1.2] — the S19 two-shot sightline from the south ran through house #9's solid mass (z>=1); the pair moved north of z=1 and the two-shot now shoots from the west (see story.ts S19)
 export const WARGA_RAYA2_BASE: V3 = [-1.4, 0, 0.2]; // FIX R1b-3: was [-1.4,-0.9] — from the west S19 camera the pair was only 0.3 m apart laterally (raya z -0.6 vs raya2 z -0.9), so raya hid 3/5 behind raya2 ([HERO_OCCLUSION]); now 0.8 m apart (raya 0.4 m south of the z -0.2 camera axis, raya2 0.4 m north), camera + look re-aimed to the new midpoint (see story.ts S19)
+// REVISI TARGETED (S19, 2026-12-05): pasangan warga digeser ke timur
+// tembok rendah rumah #9 — raya di (0.7,−0.6) hanya 0,3 m di timur
+// tembok; raya2 di (−1.4,0.2) hanya 2,14 m dari kamera (raksasa blur).
+// Posisi baru: raya 1,6 m / raya2 1,2 m di timur tembok, jarak kamera
+// ~4,7–5,1 m. Hanya dipakai S19; *_BASE TIDAK disentuh.
+export const WARGA_RAYA_FRONT: V3 = [1.6, 0, -0.6];
+export const WARGA_RAYA2_FRONT: V3 = [1.2, 0, 0.2];
+// REVISI TARGETED (S9, 2026-12-05, ITERASI-5): Neng Sari di BASE
+// (6.4,-1.2) terjepit gauntlet — dinding selatan shelter (x 4.75–6.45,
+// z -2.0) + tiang (3.84,-2.04) + moto1 + q3 (4.6,-1.0) + sudut rumah #6
+// (2.37,-0.82) — TIDAK ADA sumbu kamera utara/barat/timur yang lolos
+// gate (jendela antar-tiang/dinding ~5 cm setelah spread body-ray).
+// Di S9 SAJA dia dipindah ke ujung utara lot, barat konter (0,18 m di
+// barat muka konter, 1,1 m di selatan papan skor): semua sinar dari
+// kamera barat-tinggi bersih (q5 ~2 m, tiang ~3 m, konter/toples/
+// dinding/motor tidak pernah dimasuki). NENG_SARI_BASE TIDAK disentuh —
+// dia tidak tampil di S8/S10/S11, jadi tidak ada biaya kontinuitas
+// (tetangga S9 tidak mementaskannya; S11 tetap di BASE).
+export const NENG_SARI_S9: V3 = [4.0, 0, -5.5];
 // L041: standalone 3D macro subject — papan skor signpost on the lot
 // north edge (NOT *_BASE — the G9 gate only treats *_BASE constants as
 // heroes). Board centre ~1.35 m up; declared hero prop kind "sign".
@@ -124,15 +151,15 @@ export const STORY_BEATS: StoryBeat[] = [
     camera: { pos: [-1.0, 2.2, 0.5], look: [4.6, 1.5, -4.0], fov: 54, roll: 0 }, // FIX R1b (L124 fallout): was [-1.3,2.0,3.0] — inside house #9 (see story.ts S1)
     beatIntent: "Narrator hook + setting: dia kalah 47 kali tapi yakin tinggal sekali lagi; Bagas tukang ojek main game di HP sambil nunggu penumpang",
     requiredInFrameProps: ["shelter_warung_kopi"],
-    passiveActors: [{ id: "bagas", pos: BAGAS_BASE }],
+    passiveActors: [{ id: "bagas", pos: BAGAS_FRONT }], // REVISI TARGETED: was BAGAS_BASE — render stages Bagas at FRONT in world.ts for S1–S4, but G11 projected the head from BASE (0.9 m east of the real head), so the close S4 camera "cropped" a head that was never there. Beat pos must match the staged pos.
     xfade: 0,
     characterStates: { bagas: "main_hp_pangkalan" },
   },
   {
     id: 2, label: "Prestasi + Papan Skor — Hampir Menang Itu Prestasi!", locationId: "pangkalan_ojek", mood: GOLDEN_JOY,
-    camera: { pos: [6.0, 1.5, -0.6], look: [4.6, 1.48, -3.4], fov: 36, roll: 0 },
+    camera: { pos: [6.0, 1.5, -0.6], look: [3.7, 1.48, -3.4], fov: 36, roll: 0 }, // REVISI TARGETED: look was BAGAS_BASE [4.6,1.48,-3.4] — with the speaker now staged at FRONT, sceneBlueprint [SPEAKER_FRAMING] projected the FRONT head to ndc x -1.25 through this stale beat camera. Beat camera must aim at the staged speaker.
     beatIntent: "Bagas mengacungkan HP (crash zoom): tuh, hampir menang lagi — tiga kali hampir menang itu namanya prestasi! Lalu warga tunjuk papan skor 47 kali (S6-7 cover the board; no single beat camera frames both the crash face and the board, so no required anchor here)",
-    speakingActor: { id: "bagas", pos: BAGAS_BASE, isDialogue: true },
+    speakingActor: { id: "bagas", pos: BAGAS_FRONT, isDialogue: true }, // REVISI TARGETED: was BAGAS_BASE — same stale-pos root cause as beat 1 (S5 crash-zoom aims at FRONT; G11 + [SPEAKER_FRAMING_BOX] projected the BASE head to ndc x 1.02–1.59). S6/S7 in this beat frame the scoreboard, so the speaker-box check only applies to S5.
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { bagas: "pamer_hampir_menang" },
@@ -176,7 +203,7 @@ export const STORY_BEATS: StoryBeat[] = [
     id: 7, label: "Jangkar Berita — Sopir JakLingko Dipecat Permanen", locationId: "pangkalan_ojek", mood: GOLDEN_TENSE,
     camera: { pos: [0.0, 1.7, -0.5], look: [3.6, 1.3, -3.2], fov: 48, roll: 0 }, // FIX R1b (L124 fallout): was [0.0,1.7,1.6] — inside house #9 (see story.ts S16)
     beatIntent: "Sopir JakLingko rute 33 dipecat permanen 4 Desember karena diduga main slot sambil nyetir — Bagas menatap HP dengan wajah tegang",
-    passiveActors: [{ id: "bagas", pos: BAGAS_BASE }],
+    passiveActors: [{ id: "bagas", pos: BAGAS_FRONT }], // REVISI TARGETED: was BAGAS_BASE — same stale-pos root cause (S17 close-up aims at FRONT; G11 projected the BASE head to ndc x 1.36–1.51). S16 in this beat is a wide shot, FRONT head stays centred there too.
     xfade: 0,
     characterStates: { bagas: "tegang_dengar_berita", pak_rt: "tunjuk_jalan" },
   },
