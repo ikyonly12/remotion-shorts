@@ -118,6 +118,7 @@ def _apply_tweens(it, u):
 def shot_at(board, shot, u, t_abs, words, frame_no, t_in=None):
     """Resolve the storyboard shot into the static shot dict for time u (0..1 of the shot)."""
     s = copy.deepcopy(shot)
+    tp = s.get('tempo') or {}  # one tempo per story: the same pace as the narrator (studio/lib/tempo.mjs)
     cam = s.get('camera', {})
     c0 = {'zoom': cam.get('zoom', 1.0), 'center': list(cam.get('center', [540, 960]))}
     to = s.get('camera_to')
@@ -125,7 +126,6 @@ def shot_at(board, shot, u, t_abs, words, frame_no, t_in=None):
         k = ease((u - to.get('t0', 0.0)) / max(1e-6, to.get('t1', 1.0) - to.get('t0', 0.0)), to.get('ease', tp.get('ease', 'inout')))
         c0 = {'zoom': lerp(c0['zoom'], to.get('zoom', c0['zoom']), k),
               'center': [lerp(c0['center'][0], to.get('center', c0['center'])[0], k), lerp(c0['center'][1], to.get('center', c0['center'])[1], k)]}
-    tp = s.get('tempo') or {}  # one tempo per story: the same pace as the narrator (studio/lib/tempo.mjs)
     hh = float(s.get('handheld', tp.get('handheld', 2.0)))
     if hh:
         c0['center'][0] += hh * math.sin(t_abs * 0.9 + 1.3) + 0.4 * hh * math.sin(t_abs * 2.3)
