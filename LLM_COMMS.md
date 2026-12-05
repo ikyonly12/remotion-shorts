@@ -76,6 +76,15 @@
 
 ## Commit Communication Log (Newest First)
 
+### [2026-12-06 ~00:45 WIB] Muse — harbolnas-duabelas-duabelas: SCRIPT + lines.json + BLUEPRINT (voice BLOCKED: ElevenLabs payment_issue)
+- **Why**: worker C fase 1 paralel (script + retention + voice/mix), branch `episode/harbolnas-duabelas-duabelas`.
+- **Files (baru, hanya folder episode ini + FORMAT.json)**: `src/series/harbolnas-duabelas-duabelas/{SCRIPT.md, BLUEPRINT.md, FORMAT.json (recurring_roles: ["pak_rt"]), voice/lines.json, audio/audio_plan.json}`, `LLM_COMMS.md` (entri ini).
+- **Isi**: format `mockumentary_confessionals`, dialogue_only, look `teal_orange_cinema`, world `market`; 14 line, 206 kata, 24 shot, 3 lokasi, 3 cutaway block; hook "Jam dua belas malam, sekampung begadang. Bukan ronda, nungguin diskon sembilan puluh sembilan persen!"; retention plan (6 PI, 4 OL bersarang, validasi hook dtk 3–15, re-watch S24); edu Diderot narasi line 10–11, visual per edu-redesign spec (file `~/workspace/harbolnas/edu-redesign.md` belum ada saat kerja, tidak diblokir); dunia pasar malam blue moonlight bercahaya + lampu artifisial, plaza, hero lot utara, cross-axis (requirement untuk worker world).
+- **Verifikasi**: `voice_direction.py check` PASS (14 line, 10 emosi, 0 warning); `qa_blueprint` PASS (24 shot); `qa_story_variety` PASS (declaration-only, story.ts belum ada).
+- **BLOKIR — VOICE/MIX BELUM BISA**: ElevenLabs TTS gagal 3× (timeout + RemoteDisconnected); diagnosis via curl: POST text-to-speech → 401 `payment_issue` ("Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage."). Kunci `.env` valid (GET /v1/voices 200). Edge TTS DILARANG tugas ini. `voice.wav` / `words.json` / `mix.wav` / `qa_voice_acting` BELUM ADA. Setelah tagihan diselesaikan, lanjutkan: `python3 scripts/tts_engine.py src/series/harbolnas-duabelas-duabelas/voice/lines.json --engine elevenlabs --out-wav src/series/harbolnas-duabelas-duabelas/voice/voice.wav --out-words src/series/harbolnas-duabelas-duabelas/voice/words.json`, lalu update `audio_plan.json` duration + waktu SFX dari `words.json`, `hybrid_mix.py`, `qa_voice_acting.py`, re-lock frame BLUEPRINT dari `words.json`. BLUEPRINT + audio_plan saat ini = ESTIMASI pre-voice (TOTAL f2105, 70,2 dtk).
+- **Main bergerak saat kerja**: `origin/main` maju 4 commit (034091e–bea46e5, workflow stitch fix) — TIDAK rebase (aturan tabrakan); branch di-push apa adanya, merge urusan koordinator.
+- **Tidak menyentuh**: episode lain, `studios/dunia-bungkus/`, `vehicles.ts`, file site/typology, skill/lessons, workflows. Tanpa render.
+
 ### [2026-12-06 ~00:30 WIB] Muse — Production start harbolnas-duabelas-duabelas (lock reserved)
 - **Why**: user picked topic 2 (Harbolnas 12.12 + Diderot effect) 00:24 WIB; production coordinator spawned 00:28 WIB; ETA promised ~04.00–04.30 WIB.
 - **Lock**: new row `src/series/harbolnas-duabelas-duabelas/` IN_PROGRESS (pasar malam · blue_moon_night). Slug `harbolnas-duabelas-duabelas`, no episode numbering.

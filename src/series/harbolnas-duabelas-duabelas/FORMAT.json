@@ -1,0 +1,16 @@
+{
+  "slug": "harbolnas-duabelas-duabelas",
+  "channel": "cerita.kampung",
+  "date": "2026-12-05",
+  "format": "mockumentary_confessionals",
+  "hook_type": "cold_dialogue",
+  "ending_type": "deadpan_button",
+  "look": "teal_orange_cinema",
+  "world_domain": "market",
+  "narration": "dialogue_only",
+  "narrator_voice": null,
+  "recurring_roles": [
+    "pak_rt"
+  ],
+  "series_part": null
+}
