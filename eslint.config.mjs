@@ -1,3 +1,4 @@
 import { config } from "@remotion/eslint-config-flat";
 
-export default config;
+// studios/* are self-contained packages with their own eslint config.
+export default [{ ignores: ["studios/**"] }, ...config];

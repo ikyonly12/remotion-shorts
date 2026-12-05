@@ -1,0 +1,11 @@
+{
+  "engine": "elevenlabs",
+  "voice_id": "XfCZjUv5sDvo6hkmjV6d",
+  "model_id": "eleven_multilingual_v2",
+  "gender": "female",
+  "language": "id",
+  "locked": true,
+  "stability": 0.5,
+  "similarity_boost": 0.78,
+  "style": 0.3
+}

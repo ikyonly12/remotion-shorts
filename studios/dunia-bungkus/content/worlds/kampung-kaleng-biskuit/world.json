@@ -1,0 +1,193 @@
+{
+  "id": "kampung-kaleng-biskuit",
+  "arc": "surat-mbah-sum",
+  "name": "Kampung Kaleng Biskuit",
+  "container": {
+    "type": "kaleng_biskuit",
+    "color": "#2f5e86",
+    "label": "BISKUIT BUNDAR"
+  },
+  "palette": {
+    "papers": [
+      "#e8d9b4",
+      "#c9e0d3",
+      "#e8a862",
+      "#a8464a",
+      "#7a4b2a",
+      "#f1e2c4"
+    ],
+    "accent": "#b8352a",
+    "shadow": "#3a2a1c"
+  },
+  "look": "paper_diorama",
+  "sets": [
+    {
+      "id": "teras_pagar",
+      "kind": "teras_pagar",
+      "description": "Pagar bambu rendah, kotak pos merah, rumah beratap genteng oranye dan pohon jambu berbunga.",
+      "props": [
+        {
+          "prop": "house",
+          "slot": "house",
+          "color": "#e8d9b4"
+        },
+        {
+          "prop": "fence",
+          "slot": "fence",
+          "color": "#d9c8a0"
+        },
+        {
+          "prop": "mailbox",
+          "slot": "mailbox",
+          "color": "#b8352a"
+        },
+        {
+          "prop": "tree",
+          "slot": "tree",
+          "color": "#6aa46a"
+        },
+        {
+          "prop": "sky",
+          "slot": "sky"
+        },
+        {
+          "prop": "hills",
+          "slot": "hills",
+          "color": "#9cc8b4"
+        }
+      ]
+    },
+    {
+      "id": "ruang_tamu",
+      "kind": "ruang_tamu",
+      "description": "Ruang tamu bergaris krem dengan kursi rotan, radio tua, foto wisuda cucu, dan kalender bulan Desember.",
+      "props": [
+        {
+          "prop": "wall_room",
+          "slot": "wall",
+          "color": "#e0d0a4"
+        },
+        {
+          "prop": "window",
+          "slot": "window"
+        },
+        {
+          "prop": "rattan_chair",
+          "slot": "chair",
+          "color": "#8a5a2a"
+        },
+        {
+          "prop": "side_table",
+          "slot": "side_table"
+        },
+        {
+          "prop": "radio",
+          "slot": "radio"
+        },
+        {
+          "prop": "photo_frame",
+          "slot": "photo"
+        },
+        {
+          "prop": "calendar",
+          "slot": "calendar"
+        },
+        {
+          "prop": "clock",
+          "slot": "clock"
+        }
+      ]
+    },
+    {
+      "id": "kamar_malam",
+      "kind": "kamar_malam",
+      "description": "Meja tulis di bawah jendela malam, lampu teplok menyala, kursi kayu.",
+      "props": [
+        {
+          "prop": "wall_room",
+          "slot": "wall",
+          "color": "#b8b0c8"
+        },
+        {
+          "prop": "window",
+          "slot": "window"
+        },
+        {
+          "prop": "table",
+          "slot": "table",
+          "color": "#8c5a36"
+        },
+        {
+          "prop": "lamp_teplok",
+          "slot": "lamp"
+        },
+        {
+          "prop": "chair",
+          "slot": "chair",
+          "color": "#6e4a30"
+        },
+        {
+          "prop": "letter",
+          "slot": "letter"
+        }
+      ]
+    },
+    {
+      "id": "kotak_pos_dalam",
+      "kind": "kotak_pos_dalam",
+      "description": "Bagian dalam kotak pos merah: daun kering, sarang laba-laba, satu garis cahaya dari celah.",
+      "props": [
+        {
+          "prop": "mailbox_inside",
+          "slot": "interior",
+          "color": "#8c2a1c"
+        },
+        {
+          "prop": "spider_web",
+          "slot": "web"
+        },
+        {
+          "prop": "dry_leaf",
+          "slot": "leaf"
+        }
+      ]
+    },
+    {
+      "id": "rumah_laras",
+      "kind": "rumah_tetangga",
+      "description": "Rumah kecil berpagar putih di seberang gang; jendela Mbah terlihat dari pagar.",
+      "props": [
+        {
+          "prop": "house",
+          "slot": "house",
+          "color": "#f1e2c4"
+        },
+        {
+          "prop": "fence",
+          "slot": "fence",
+          "color": "#f0eee6"
+        },
+        {
+          "prop": "tree",
+          "slot": "tree",
+          "color": "#5a8f6e"
+        },
+        {
+          "prop": "moon",
+          "slot": "sky"
+        }
+      ]
+    }
+  ],
+  "landmarks": [
+    "kotak pos merah dengan bendera kecil di pagar depan",
+    "pohon jambu yang berbunga di samping rumah",
+    "kaleng biskuit biru berisi surat di kamar Mbah"
+  ],
+  "motifs": [
+    "bayangan jujur di dinding",
+    "bunyi bel sepeda Pak Anwar",
+    "amplop bergaris merah-biru",
+    "cahaya lampu teplok"
+  ]
+}

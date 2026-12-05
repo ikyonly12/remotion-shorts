@@ -1,0 +1,204 @@
+{
+  "engine": "elevenlabs",
+  "model": "eleven_multilingual_v2",
+  "direction_version": 2,
+  "config_sha": "345939bb472b8fbddbccba524ec02e02409fab431903fdeafdd02be64a95769a",
+  "lines_sha": "9f7c9767fe0e4285e4dd1bda3df612f168e2a3603499fb530d218040c2a5ae6e",
+  "generated_at": "2026-12-04T20:57:41.295792+00:00",
+  "lines": [
+    {
+      "line": 0,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "emotion": "hook_punchy",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Menyambar perhatian dengan absurditas harga, yakin sejak kata pertama.",
+      "pause_before": 0.1,
+      "beats": [],
+      "settings": {
+        "stability": 0.34,
+        "similarity_boost": 0.78,
+        "style": 0.48,
+        "speed": 1.061,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 1,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "emotion": "neutral_narration",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Menggelar situasi dengan hangat dan jelas.",
+      "pause_before": 0.18,
+      "beats": [],
+      "settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.78,
+        "style": 0.22,
+        "speed": 1.0,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 2,
+      "speaker": "bu_siti",
+      "voice": "id_ibu_gosip",
+      "voice_id": "GUayVlRERCW3lAyesWtW",
+      "emotion": "panic",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Panik membela diri di depan kerumunan.",
+      "pause_before": 0.08,
+      "beats": [],
+      "settings": {
+        "stability": 0.24,
+        "similarity_boost": 0.78,
+        "style": 0.68,
+        "speed": 1.1,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 3,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "emotion": "amused",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Geli melihat kekacauan yang berlebihan.",
+      "pause_before": 0.16,
+      "beats": [],
+      "settings": {
+        "stability": 0.36,
+        "similarity_boost": 0.78,
+        "style": 0.46,
+        "speed": 1.03,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 4,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "emotion": "authority",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Menenangkan massa dengan suara berat dan mantap.",
+      "pause_before": 0.14,
+      "beats": [],
+      "settings": {
+        "stability": 0.36,
+        "similarity_boost": 0.78,
+        "style": 0.52,
+        "speed": 1.02,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 5,
+      "speaker": "pak_udin",
+      "voice": "id_warga_heboh",
+      "voice_id": "iosIJW5fLfXgUX0A76C9",
+      "emotion": "excited",
+      "energy": 5,
+      "pace": "normal",
+      "intent": "Berapi-api membela hal sepele seolah prinsip hidup.",
+      "pause_before": 0.08,
+      "beats": [
+        0.35
+      ],
+      "settings": {
+        "stability": 0.22,
+        "similarity_boost": 0.78,
+        "style": 0.7,
+        "speed": 1.1,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 6,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "emotion": "wonder_awe",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Takjub pelan saat fakta terungkap, memberi ruang untuk dicerna.",
+      "pause_before": 0.32,
+      "beats": [],
+      "settings": {
+        "stability": 0.54,
+        "similarity_boost": 0.78,
+        "style": 0.24,
+        "speed": 0.811,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 7,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "emotion": "explain_calm",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Menjelaskan istilah dengan tenang dan rapi.",
+      "pause_before": 0.2,
+      "beats": [],
+      "settings": {
+        "stability": 0.56,
+        "similarity_boost": 0.78,
+        "style": 0.18,
+        "speed": 0.96,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 8,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "emotion": "deadpan",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Datar disengaja; lucu karena kontras dengan kehebohan tadi.",
+      "pause_before": 0.5,
+      "beats": [
+        0.5
+      ],
+      "settings": {
+        "stability": 0.66,
+        "similarity_boost": 0.78,
+        "style": 0.04,
+        "speed": 0.82,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 9,
+      "speaker": "bu_siti",
+      "voice": "id_ibu_gosip",
+      "voice_id": "GUayVlRERCW3lAyesWtW",
+      "emotion": "cheerful_casual",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Penutup ramah, seolah tidak terjadi apa-apa.",
+      "pause_before": 0.14,
+      "beats": [],
+      "settings": {
+        "stability": 0.44,
+        "similarity_boost": 0.78,
+        "style": 0.34,
+        "speed": 1.02,
+        "use_speaker_boost": true
+      }
+    }
+  ]
+}

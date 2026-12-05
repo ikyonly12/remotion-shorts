@@ -1,0 +1,115 @@
+{
+  "title": "One story arc = one lead character pursuing one goal in one world (content/arcs/<id>/arc.json).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "status",
+    "format",
+    "lead",
+    "supporting",
+    "world",
+    "premise",
+    "goal",
+    "interaction",
+    "language",
+    "episodes_planned"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{2,40}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 60
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "active",
+        "completed"
+      ],
+      "description": "only one arc may be active; completed only when every milestone is done"
+    },
+    "format": {
+      "enum": [
+        "tujuh_hari"
+      ],
+      "description": "episode shape from library/formats/<format>.json; tujuh_hari = 7 daily episodes, each ending on an A/B viewer choice, day 7 finale"
+    },
+    "lead": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{2,40}$",
+      "description": "character id of the lead"
+    },
+    "supporting": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{2,40}$"
+      },
+      "uniqueItems": true
+    },
+    "world": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{2,40}$"
+    },
+    "premise": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 400
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 200,
+      "description": "what the lead must achieve for the arc to end"
+    },
+    "interaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "how_viewers_join"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "two_choice"
+          ],
+          "description": "viewers decide the lead's next action: A or B in the comments; the option with more votes wins (tie/no votes: the episode's default)"
+        },
+        "how_viewers_join": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 200
+        }
+      }
+    },
+    "language": {
+      "enum": [
+        "id",
+        "en"
+      ]
+    },
+    "episodes_planned": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 60,
+      "description": "must equal the format's days (7 for tujuh_hari)"
+    },
+    "cameos": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{2,40}$"
+      },
+      "description": "characters from completed arcs allowed to appear briefly"
+    }
+  }
+}

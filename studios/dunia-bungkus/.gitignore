@@ -1,0 +1,10 @@
+node_modules/
+out/
+remotion-tmp/
+.env
+*.log
+content/episodes/**/renders/
+content/episodes/**/comments/raw/
+__pycache__/
+**/voice/voice.wav
+canon/BOARD.md

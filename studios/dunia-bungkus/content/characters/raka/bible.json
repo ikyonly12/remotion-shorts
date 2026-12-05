@@ -1,0 +1,39 @@
+{
+  "id": "raka",
+  "display_name": "Raka",
+  "role": "support",
+  "gender": "male",
+  "age_group": "child",
+  "personality": [
+    "usil",
+    "setia kawan",
+    "cepat tersinggung",
+    "jago berdagang"
+  ],
+  "speech_style": "Anak sepuluh tahun yang bicara cepat dan penuh gaya: 'wih', 'serius lu?', suka memakai istilah dagang yang salah seperti 'investor'.",
+  "appearance": {
+    "body": "kid",
+    "skin": "#d9a27a",
+    "hair": {
+      "style": "short",
+      "color": "#2a1a10"
+    },
+    "top": {
+      "style": "kaos",
+      "color": "#3f9a8a",
+      "accent": "#f4e3b0"
+    },
+    "bottom": {
+      "style": "pants",
+      "color": "#6a4a2a"
+    },
+    "headwear": {
+      "style": "cap",
+      "color": "#e0b020"
+    }
+  },
+  "never": [
+    "merebut layangan Bimo",
+    "membocorkan rahasia Bimo ke Ibu"
+  ]
+}

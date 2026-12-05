@@ -1,0 +1,206 @@
+{
+  "title": "Story spine of one arc (content/arcs/<id>/plan.json): all 7 days planned before episode 1, both branches of every choice defined, so any model can write any day without inventing the story.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "arc",
+    "logline",
+    "tone",
+    "convergence",
+    "spine"
+  ],
+  "properties": {
+    "arc": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{2,40}$"
+    },
+    "logline": {
+      "type": "string",
+      "minLength": 30,
+      "maxLength": 260,
+      "description": "one sentence: who wants what, what stands in the way"
+    },
+    "tone": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 200,
+      "description": "emotional register and what NEVER to do (no melodrama, no villains...)"
+    },
+    "convergence": {
+      "type": "string",
+      "minLength": 40,
+      "maxLength": 400,
+      "description": "how BOTH branches of every choice still end at the goal on day 7 (they differ in route and in cost, never in destination)"
+    },
+    "spine": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 14,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "day",
+          "slug",
+          "title",
+          "situation",
+          "mood_end"
+        ],
+        "properties": {
+          "day": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 14
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{3,32}$",
+            "description": "episode folder suffix"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 60
+          },
+          "situation": {
+            "type": "string",
+            "minLength": 40,
+            "maxLength": 500,
+            "description": "what happens this day, independent of the branch"
+          },
+          "milestone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "progress milestone id reached today, or null"
+          },
+          "mood_end": {
+            "enum": [
+              "hopeful",
+              "lonely",
+              "happy",
+              "worried",
+              "sad",
+              "proud",
+              "curious",
+              "tired",
+              "excited",
+              "calm"
+            ]
+          },
+          "honest_shadow": {
+            "type": "string",
+            "maxLength": 160,
+            "description": "what the shadow shows that the face hides today (the style's signature beat)"
+          },
+          "opening_if": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "A",
+              "B"
+            ],
+            "description": "days 2..N: the first 2 seconds, per option chosen yesterday",
+            "properties": {
+              "A": {
+                "type": "string",
+                "minLength": 15,
+                "maxLength": 200
+              },
+              "B": {
+                "type": "string",
+                "minLength": 15,
+                "maxLength": 200
+              }
+            }
+          },
+          "decision": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "question",
+              "options",
+              "default",
+              "default_reason"
+            ],
+            "properties": {
+              "question": {
+                "type": "string",
+                "minLength": 5,
+                "maxLength": 80
+              },
+              "options": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "key",
+                    "label",
+                    "consequence"
+                  ],
+                  "properties": {
+                    "key": {
+                      "enum": [
+                        "A",
+                        "B"
+                      ]
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 32,
+                      "description": "the action as the card shows it (max 32 chars)"
+                    },
+                    "consequence": {
+                      "type": "string",
+                      "minLength": 20,
+                      "maxLength": 200,
+                      "description": "what the NEXT episode opens on if this wins (concrete, filmable, with a price)"
+                    }
+                  }
+                }
+              },
+              "default": {
+                "enum": [
+                  "A",
+                  "B"
+                ]
+              },
+              "default_reason": {
+                "type": "string",
+                "minLength": 10,
+                "maxLength": 160
+              }
+            }
+          },
+          "finale": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "goal_image",
+              "next_teaser"
+            ],
+            "properties": {
+              "goal_image": {
+                "type": "string",
+                "minLength": 20,
+                "maxLength": 240,
+                "description": "the last picture: the goal reached, filmable"
+              },
+              "next_teaser": {
+                "type": "string",
+                "minLength": 10,
+                "maxLength": 160,
+                "description": "describe the NEXT character in one line, without naming a story"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

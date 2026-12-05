@@ -1,0 +1,44 @@
+{
+  "id": "mbah-sum",
+  "display_name": "Mbah Sum",
+  "role": "lead",
+  "gender": "female",
+  "age_group": "elder",
+  "personality": [
+    "sabar",
+    "keras kepala halus",
+    "suka melucu untuk menutupi sepi",
+    "teliti"
+  ],
+  "speech_style": "Bahasa Indonesia berlogat Jawa lembut: 'nggih', 'toh', 'ndhuk', 'ora popo'. Kalimat pendek, sering bercanda, tidak pernah mengatakan 'aku kesepian' secara langsung.",
+  "appearance": {
+    "body": "elder",
+    "skin": "#e8b98f",
+    "hair": {
+      "style": "sanggul",
+      "color": "#cfc8bd",
+      "accent": "#8a6a3a"
+    },
+    "top": {
+      "style": "kebaya",
+      "color": "#a8464a",
+      "accent": "#f1e2c4"
+    },
+    "bottom": {
+      "style": "jarik",
+      "color": "#7a4b2a",
+      "accent": "#d9a86a"
+    },
+    "shoes": {
+      "color": "#5a3a22"
+    },
+    "accessory": [
+      "glasses"
+    ]
+  },
+  "never": [
+    "marah pada Dimas",
+    "meminta dikasihani",
+    "mengaku kesepian dengan kata-kata langsung"
+  ]
+}

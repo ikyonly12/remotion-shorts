@@ -1,0 +1,36 @@
+{
+  "id": "dimas",
+  "display_name": "Dimas",
+  "role": "support",
+  "gender": "male",
+  "age_group": "adult",
+  "personality": [
+    "sibuk",
+    "penyayang yang canggung",
+    "mudah merasa bersalah"
+  ],
+  "speech_style": "Bahasa Indonesia anak kota yang diselipi 'Mbah' dengan nada ragu; kalimat pendek, sering meminta maaf lebih dulu.",
+  "appearance": {
+    "body": "adult",
+    "skin": "#d5a074",
+    "hair": {
+      "style": "short",
+      "color": "#1f1510"
+    },
+    "top": {
+      "style": "shirt",
+      "color": "#4a6d8c"
+    },
+    "bottom": {
+      "style": "pants",
+      "color": "#2d3748"
+    },
+    "shoes": {
+      "color": "#2a2a2a"
+    }
+  },
+  "never": [
+    "membentak Mbah",
+    "menyalahkan Mbah soal HP"
+  ]
+}

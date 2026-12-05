@@ -1,0 +1,201 @@
+{
+  "arc": "<arc-id>",
+  "logline": "TODO logline: tulis kalimat konkret yang bisa digambar di layar",
+  "tone": "TODO tone: tulis kalimat konkret yang bisa digambar di layar",
+  "convergence": "TODO convergence: tulis kalimat konkret yang bisa digambar di layar",
+  "spine": [
+    {
+      "day": 1,
+      "slug": "todo-hari-1",
+      "title": "TODO judul hari 1",
+      "situation": "TODO situation: tulis kalimat konkret yang bisa digambar di layar",
+      "milestone": null,
+      "mood_end": "calm",
+      "honest_shadow": "TODO honest_shadow: tulis kalimat konkret yang bisa digambar di layar",
+      "decision": {
+        "question": "TODO pertanyaan pilihan hari ini",
+        "options": [
+          {
+            "key": "A",
+            "label": "TODO aksi singkat",
+            "consequence": "TODO consequence: tulis kalimat konkret yang bisa digambar di layar"
+          },
+          {
+            "key": "B",
+            "label": "TODO aksi singkat",
+            "consequence": "TODO consequence: tulis kalimat konkret yang bisa digambar di layar"
+          }
+        ],
+        "default": "B",
+        "default_reason": "TODO default_reason: tulis kalimat konkret yang bisa digambar di layar"
+      }
+    },
+    {
+      "day": 2,
+      "slug": "todo-hari-2",
+      "title": "TODO judul hari 2",
+      "situation": "TODO situation: tulis kalimat konkret yang bisa digambar di layar",
+      "milestone": "TODO milestone: tulis kalimat konkret yang bisa digambar di layar",
+      "mood_end": "calm",
+      "honest_shadow": "TODO honest_shadow: tulis kalimat konkret yang bisa digambar di layar",
+      "opening_if": {
+        "A": "TODO A: tulis kalimat konkret yang bisa digambar di layar",
+        "B": "TODO B: tulis kalimat konkret yang bisa digambar di layar"
+      },
+      "decision": {
+        "question": "TODO pertanyaan pilihan hari ini",
+        "options": [
+          {
+            "key": "A",
+            "label": "TODO aksi singkat",
+            "consequence": "TODO consequence: tulis kalimat konkret yang bisa digambar di layar"
+          },
+          {
+            "key": "B",
+            "label": "TODO aksi singkat",
+            "consequence": "TODO consequence: tulis kalimat konkret yang bisa digambar di layar"
+          }
+        ],
+        "default": "A",
+        "default_reason": "TODO default_reason: tulis kalimat konkret yang bisa digambar di layar"
+      }
+    },
+    {
+      "day": 3,
+      "slug": "todo-hari-3",
+      "title": "TODO judul hari 3",
+      "situation": "TODO situation: tulis kalimat konkret yang bisa digambar di layar",
+      "milestone": "TODO milestone: tulis kalimat konkret yang bisa digambar di layar",
+      "mood_end": "calm",
+      "honest_shadow": "TODO honest_shadow: tulis kalimat konkret yang bisa digambar di layar",
+      "opening_if": {
+        "A": "TODO A: tulis kalimat konkret yang bisa digambar di layar",
+        "B": "TODO B: tulis kalimat konkret yang bisa digambar di layar"
+      },
+      "decision": {
+        "question": "TODO pertanyaan pilihan hari ini",
+        "options": [
+          {
+            "key": "A",
+            "label": "TODO aksi singkat",
+            "consequence": "TODO consequence: tulis kalimat konkret yang bisa digambar di layar"
+          },
+          {
+            "key": "B",
+            "label": "TODO aksi singkat",
+            "consequence": "TODO consequence: tulis kalimat konkret yang bisa digambar di layar"
+          }
+        ],
+        "default": "A",
+        "default_reason": "TODO default_reason: tulis kalimat konkret yang bisa digambar di layar"
+      }
+    },
+    {
+      "day": 4,
+      "slug": "todo-hari-4",
+      "title": "TODO judul hari 4",
+      "situation": "TODO situation: tulis kalimat konkret yang bisa digambar di layar",
+      "milestone": "TODO milestone: tulis kalimat konkret yang bisa digambar di layar",
+      "mood_end": "calm",
+      "honest_shadow": "TODO honest_shadow: tulis kalimat konkret yang bisa digambar di layar",
+      "opening_if": {
+        "A": "TODO A: tulis kalimat konkret yang bisa digambar di layar",
+        "B": "TODO B: tulis kalimat konkret yang bisa digambar di layar"
+      },
+      "decision": {
+        "question": "TODO pertanyaan pilihan hari ini",
+        "options": [
+          {
+            "key": "A",
+            "label": "TODO aksi singkat",
+            "consequence": "TODO consequence: tulis kalimat konkret yang bisa digambar di layar"
+          },
+          {
+            "key": "B",
+            "label": "TODO aksi singkat",
+            "consequence": "TODO consequence: tulis kalimat konkret yang bisa digambar di layar"
+          }
+        ],
+        "default": "A",
+        "default_reason": "TODO default_reason: tulis kalimat konkret yang bisa digambar di layar"
+      }
+    },
+    {
+      "day": 5,
+      "slug": "todo-hari-5",
+      "title": "TODO judul hari 5",
+      "situation": "TODO situation: tulis kalimat konkret yang bisa digambar di layar",
+      "milestone": null,
+      "mood_end": "calm",
+      "honest_shadow": "TODO honest_shadow: tulis kalimat konkret yang bisa digambar di layar",
+      "opening_if": {
+        "A": "TODO A: tulis kalimat konkret yang bisa digambar di layar",
+        "B": "TODO B: tulis kalimat konkret yang bisa digambar di layar"
+      },
+      "decision": {
+        "question": "TODO pertanyaan pilihan hari ini",
+        "options": [
+          {
+            "key": "A",
+            "label": "TODO aksi singkat",
+            "consequence": "TODO consequence: tulis kalimat konkret yang bisa digambar di layar"
+          },
+          {
+            "key": "B",
+            "label": "TODO aksi singkat",
+            "consequence": "TODO consequence: tulis kalimat konkret yang bisa digambar di layar"
+          }
+        ],
+        "default": "B",
+        "default_reason": "TODO default_reason: tulis kalimat konkret yang bisa digambar di layar"
+      }
+    },
+    {
+      "day": 6,
+      "slug": "todo-hari-6",
+      "title": "TODO judul hari 6",
+      "situation": "TODO situation: tulis kalimat konkret yang bisa digambar di layar",
+      "milestone": "TODO milestone: tulis kalimat konkret yang bisa digambar di layar",
+      "mood_end": "calm",
+      "honest_shadow": "TODO honest_shadow: tulis kalimat konkret yang bisa digambar di layar",
+      "opening_if": {
+        "A": "TODO A: tulis kalimat konkret yang bisa digambar di layar",
+        "B": "TODO B: tulis kalimat konkret yang bisa digambar di layar"
+      },
+      "decision": {
+        "question": "TODO pertanyaan pilihan hari ini",
+        "options": [
+          {
+            "key": "A",
+            "label": "TODO aksi singkat",
+            "consequence": "TODO consequence: tulis kalimat konkret yang bisa digambar di layar"
+          },
+          {
+            "key": "B",
+            "label": "TODO aksi singkat",
+            "consequence": "TODO consequence: tulis kalimat konkret yang bisa digambar di layar"
+          }
+        ],
+        "default": "A",
+        "default_reason": "TODO default_reason: tulis kalimat konkret yang bisa digambar di layar"
+      }
+    },
+    {
+      "day": 7,
+      "slug": "todo-hari-7",
+      "title": "TODO judul hari 7",
+      "situation": "TODO situation: tulis kalimat konkret yang bisa digambar di layar",
+      "milestone": "TODO milestone: tulis kalimat konkret yang bisa digambar di layar",
+      "mood_end": "calm",
+      "honest_shadow": "TODO honest_shadow: tulis kalimat konkret yang bisa digambar di layar",
+      "opening_if": {
+        "A": "TODO A: tulis kalimat konkret yang bisa digambar di layar",
+        "B": "TODO B: tulis kalimat konkret yang bisa digambar di layar"
+      },
+      "finale": {
+        "goal_image": "TODO goal_image: tulis kalimat konkret yang bisa digambar di layar",
+        "next_teaser": "TODO next_teaser: tulis kalimat konkret yang bisa digambar di layar"
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "pak-haji-darmo",
+  "display_name": "Pak Haji Darmo",
+  "role": "support",
+  "gender": "male",
+  "age_group": "elder",
+  "personality": [
+    "kolektor jam tua",
+    "pelit pada barang antik, royal pada orang baik",
+    "bijak tanpa berkhotbah"
+  ],
+  "speech_style": "Bicara pelan dan berat dengan logat Jawa tua; suka mengutip peribahasa yang dipelesetkan, memanggil lawan bicara 'Le' atau 'Nak'.",
+  "appearance": {
+    "body": "elder",
+    "skin": "#cfa078",
+    "hair": {
+      "style": "short",
+      "color": "#d8d8d8"
+    },
+    "top": {
+      "style": "shirt",
+      "color": "#f2eadb",
+      "accent": "#c9b78a"
+    },
+    "bottom": {
+      "style": "sarung",
+      "color": "#3a5a7a",
+      "accent": "#d8d8d8"
+    },
+    "headwear": {
+      "style": "peci",
+      "color": "#f5f5f0",
+      "accent": "#d0c8a8"
+    },
+    "accessory": [
+      "glasses"
+    ]
+  },
+  "never": [
+    "menjual per itu tanpa syarat",
+    "mengejek Pak Joyo"
+  ]
+}

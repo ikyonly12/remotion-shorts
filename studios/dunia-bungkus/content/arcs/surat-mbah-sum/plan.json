@@ -1,0 +1,201 @@
+{
+  "arc": "surat-mbah-sum",
+  "logline": "Seorang nenek yang selalu tersenyum menulis surat tanpa alamat karena tak tahu di mana cucunya tinggal, dan harus mengakui bahwa ia kesepian sebelum suratnya bisa sampai.",
+  "tone": "Hangat, pelan, lucu kecil-kecil. Tanpa penjahat, tanpa tangis keras: kesedihan hanya muncul di bayangan. Mbah tidak pernah mengeluh langsung.",
+  "convergence": "Apa pun pilihan penonton, alamat Kos Melati ditemukan di hari 3, kabar sampai ke Dimas di hari 6 lewat Pak RT atau lewat foto di grup, dan Dimas pulang di hari 7. Cabang hanya mengubah rute dan harga yang dibayar Mbah (rasa malu, rahasia, jarik, privasi), bukan tujuannya.",
+  "spine": [
+    {
+      "day": 1,
+      "slug": "kotak-pos-kosong",
+      "title": "40 Hari Kotak Posnya Kosong",
+      "situation": "Mbah Sum (69) menunggu Pak Anwar di pagar tiap pagi dan tiap pagi Pak Anwar lewat tanpa berhenti. Di depan Laras ia tersenyum, tapi bayangannya menangis di dinding. Malam itu ia menulis surat 'Untuk: Kamu' kepada siapa saja yang mau membaca, tanpa alamat, lalu menaruhnya di kaleng biskuit yang sudah berisi 40 surat lain.",
+      "milestone": "m1",
+      "mood_end": "lonely",
+      "honest_shadow": "Mbah tersenyum ke Laras; bayangannya di dinding menunduk dan menangis.",
+      "decision": {
+        "question": "Surat 'Untuk: Kamu' itu dikirim lewat siapa?",
+        "options": [
+          {
+            "key": "A",
+            "label": "Titip Laras ke kantor pos",
+            "consequence": "Laras mengayuh sepeda ke kantor pos dan pulang bingung: petugas bilang surat tanpa alamat tidak bisa dikirim, lalu bertanya, 'Untuk siapa?'"
+          },
+          {
+            "key": "B",
+            "label": "Cegat Pak Anwar besok pagi",
+            "consequence": "Mbah berdiri di pagar sejak subuh; Pak Anwar berhenti, membaca amplopnya, lalu bertanya pelan, 'Untuk: Kamu itu siapa, Mbah?'"
+          }
+        ],
+        "default": "B",
+        "default_reason": "Menunggu di pagar sudah kebiasaan Mbah, jadi itu pilihan paling mungkin kalau tak ada suara."
+      }
+    },
+    {
+      "day": 2,
+      "slug": "untuk-siapa",
+      "title": "Untuk Siapa?",
+      "situation": "Ditanya siapa 'Kamu' itu, Mbah menjawab 'ya siapa saja' sambil tertawa, tapi bayangannya mendekap foto wisuda cucunya. Akhirnya ia mengaku: suratnya untuk Dimas (26), cucunya di Bekasi. HP Mbah jatuh dan layarnya pecah 40 hari lalu, nomor Dimas ikut hilang, dan kos Dimas pindah tanpa Mbah mengingat alamatnya.",
+      "milestone": "m2",
+      "mood_end": "worried",
+      "honest_shadow": "Mbah berkata 'Dimas pasti sibuk'; bayangannya mendekap foto wisuda Dimas.",
+      "opening_if": {
+        "A": "Laras memarkir sepeda dengan napas terengah dan mengangkat amplop yang dikembalikan: stempel merah 'ALAMAT TIDAK JELAS'.",
+        "B": "Pak Anwar menurunkan topinya di depan pagar dengan amplop 'Untuk: Kamu' di tangan, dan Mbah tidak langsung menjawab."
+      },
+      "decision": {
+        "question": "Alamat baru Dimas dicari lewat siapa?",
+        "options": [
+          {
+            "key": "A",
+            "label": "Tanya Pak RT, grup warga",
+            "consequence": "Pak RT mengirim pesan ke grup warga; sore itu belasan tetangga datang ke pagar membawa potongan kabar yang saling bertabrakan, dan seluruh kampung kini tahu Mbah tak tahu di mana cucunya tinggal."
+          },
+          {
+            "key": "B",
+            "label": "Buka kaleng, baca surat lama",
+            "consequence": "Malam itu Mbah membuka kaleng di depan Laras; 40 surat tak terkirim berserakan di lantai, dan di antaranya ada kartu Lebaran Dimas dengan alamat kos yang terbaca separuh."
+          }
+        ],
+        "default": "B",
+        "default_reason": "Kaleng sudah ada di kamar Mbah dan tidak butuh siapa pun, jadi itu langkah paling mudah baginya."
+      }
+    },
+    {
+      "day": 3,
+      "slug": "alamat-baru",
+      "title": "Alamat Baru",
+      "situation": "Alamatnya akhirnya utuh: Kos Melati, Jl. Melati 3, Bekasi, di sebelah warung ketoprak. Mbah menulisnya sendiri di amplop dengan huruf besar, tiga kali salah, tiga kali dirobek. Pak Anwar menghitung: kilat khusus 2-3 hari akan tiba tepat sebelum ulang tahun ke-70 Mbah, tapi uang Mbah di bawah bantal hanya Rp 21.500.",
+      "milestone": "m3",
+      "mood_end": "hopeful",
+      "honest_shadow": "Mbah mengomel soal tulisannya jelek; bayangannya menulis alamat sambil menahan napas.",
+      "opening_if": {
+        "A": "Pagar Mbah penuh tetangga; Pak RT membacakan alamat dari layar HP dan seisi kampung bertepuk tangan, sementara Mbah memegang pipinya yang merah.",
+        "B": "Lantai kamar Mbah penuh surat; Laras duduk bersila memegang kartu Lebaran dan membaca pelan kata terakhir alamatnya: 'Melati'."
+      },
+      "decision": {
+        "question": "Ongkos kilat khusus kurang. Mbah memilih…",
+        "options": [
+          {
+            "key": "A",
+            "label": "Kirim satu surat saja",
+            "consequence": "Mbah memilih surat paling tua, yang pertama; sisa 40 surat kembali ke kaleng dan Pak Anwar menempelkan resi kilat khusus Rp 9.000 di amplop tunggal itu."
+          },
+          {
+            "key": "B",
+            "label": "Kirim semua 41, jual jarik",
+            "consequence": "Mbah menjual jarik batik pernikahannya di lapak pasar seharga Rp 25.000 dan membungkus 41 surat dengan koran untuk satu paket kilat khusus Rp 38.000."
+          }
+        ],
+        "default": "A",
+        "default_reason": "Satu surat sesuai dompet Mbah dan tidak menyentuh barang kenangan."
+      }
+    },
+    {
+      "day": 4,
+      "slug": "surat-berangkat",
+      "title": "Surat Berangkat",
+      "situation": "Paket berangkat. Pak Anwar menstempel resi dengan hati-hati dan berjanji melacaknya tiap sore. Mbah pulang tanpa beban di tangan, tapi tidak tahu harus berbuat apa dengan kedua tangannya. Kalender di dinding: tinggal tiga hari menuju ulang tahun ke-70.",
+      "milestone": "m4",
+      "mood_end": "hopeful",
+      "honest_shadow": "Mbah mengaku 'nggak nunggu apa-apa kok'; bayangannya menghitung hari di kalender dengan jari.",
+      "opening_if": {
+        "A": "Pak Anwar menepuk amplop tunggal itu seperti menepuk bahu, dan Mbah memegang pagar, tidak melepasnya.",
+        "B": "Mbah berjalan pulang memakai kain polos pengganti jarik; Laras di belakangnya memeluk bungkusan koran kosong dengan bangga."
+      },
+      "decision": {
+        "question": "Menunggu itu berat. Malam ini Mbah…",
+        "options": [
+          {
+            "key": "A",
+            "label": "Jemur kasur kamar Dimas",
+            "consequence": "Kasur di kamar Dimas dijemur dan dipukul sampai berdebu; Mbah menemukan sandal lama Dimas di kolong tempat tidur dan lama menimangnya."
+          },
+          {
+            "key": "B",
+            "label": "Tulis surat ke-42: ajakan pulang",
+            "consequence": "Di bawah lampu teplok Mbah menulis satu kalimat panjang, 'Pulanglah kalau sempat', mencoretnya dua kali, lalu menulisnya ulang tanpa coretan."
+          }
+        ],
+        "default": "A",
+        "default_reason": "Menjemur kasur adalah kerja tangan yang tidak butuh kata-kata, cocok untuk Mbah."
+      }
+    },
+    {
+      "day": 5,
+      "slug": "surat-tertahan",
+      "title": "Surat Tertahan",
+      "situation": "Pak Anwar datang dengan topi di tangan: kilat khusus tertahan banjir di jalur Cikarang dan paling cepat tiba setelah ulang tahun Mbah. Mbah mengangguk, berkata 'ora popo', lalu menyiram tanaman yang sudah basah. Bayangannya terduduk di lantai dengan bahu turun, dan Laras diam-diam menangis di balik pagar.",
+      "milestone": null,
+      "mood_end": "sad",
+      "honest_shadow": "Mbah berdiri tegak berkata 'ora popo'; bayangannya terduduk di lantai.",
+      "opening_if": {
+        "A": "Kamar Dimas wangi matahari dan kasurnya tertata rapi, tapi Mbah berdiri di ambang pintu tanpa masuk.",
+        "B": "Surat ke-42 tergeletak di meja, dan Pak Anwar mengetuk pagar terlalu pelan."
+      },
+      "decision": {
+        "question": "Surat tertahan. Pesan ke Dimas dititipkan lewat…",
+        "options": [
+          {
+            "key": "A",
+            "label": "Titip Pak RT yang ke Bekasi",
+            "consequence": "Pak RT membawa amplop di saku kemeja batiknya ke minibus subuh dan berjanji mengetuk tiap pintu Kos Melati; Mbah melepas minibus itu sampai ujung gang."
+          },
+          {
+            "key": "B",
+            "label": "Foto surat ke grup perantau",
+            "consequence": "Laras memotret surat Mbah dengan HP ayahnya dan mengirimnya ke grup perantau kampung; kata-kata Mbah yang paling pribadi kini dibaca puluhan orang asing."
+          }
+        ],
+        "default": "A",
+        "default_reason": "Menitip pada orang yang dikenal lebih sesuai dengan sifat Mbah daripada mengumbar ke grup."
+      }
+    },
+    {
+      "day": 6,
+      "slug": "suara-dimas",
+      "title": "Suara Dimas",
+      "situation": "Dimas membaca surat itu di kamar kosnya, entah dari tangan Pak RT atau dari foto di grup, lalu menelepon nomor ayah Laras. Untuk pertama kali dalam 41 hari Mbah mendengar suara cucunya. Dimas tak yakin bisa pulang karena besok ia harus shift. Mbah tertawa riang dan berkata 'nggak apa-apa'.",
+      "milestone": "m5",
+      "mood_end": "hopeful",
+      "honest_shadow": "Mbah tertawa riang di telepon; bayangannya menempelkan telapak tangan ke dinding seolah menyentuh layar.",
+      "opening_if": {
+        "A": "Pak RT berdiri di teras dengan topi di tangan, tersenyum lelah: 'Sudah saya antar, Mbah. Dimas membacanya di depan saya.'",
+        "B": "HP ayah Laras berdering di tengah makan malam dengan nomor asing berkode Bekasi, dan semua orang menahan napas."
+      },
+      "decision": {
+        "question": "Dimas tak yakin bisa pulang. Mbah menjawab…",
+        "options": [
+          {
+            "key": "A",
+            "label": "'Nggak usah repot, Nak'",
+            "consequence": "Mbah berkata ringan 'nggak usah repot'; Dimas terdiam lama karena bisa mendengar napas Mbah yang berat, lalu memesan tiket bus dengan tangan gemetar."
+          },
+          {
+            "key": "B",
+            "label": "'Mbah kangen. Pulanglah.'",
+            "consequence": "Untuk pertama kalinya Mbah mengatakannya langsung, dan Dimas langsung menutup telepon untuk menelepon bosnya; kata 'kangen' menggantung di teras seperti lampu."
+          }
+        ],
+        "default": "A",
+        "default_reason": "Menyembunyikan perasaan adalah kebiasaan Mbah selama 40 hari."
+      }
+    },
+    {
+      "day": 7,
+      "slug": "ulang-tahun-mbah",
+      "title": "Ulang Tahun ke-70",
+      "situation": "Ulang tahun Mbah ke-70. Kotak pos tetap kosong dan Mbah tidak memasang harapan. Sore hari sebuah ojek berhenti di depan pagar: Dimas turun membawa ransel dan amplop merah bertuliskan 'Untuk: Mbah'. Surat-surat di kaleng akhirnya dibaca satu per satu di teras.",
+      "milestone": "m6",
+      "mood_end": "happy",
+      "honest_shadow": "Mbah pura-pura sibuk merapikan kebaya; bayangannya memeluk bayangan Dimas.",
+      "opening_if": {
+        "A": "Dimas turun dari ojek dengan mata merah dan berkata, 'Mbah nggak bilang apa-apa, tapi Dimas dengar.'",
+        "B": "Dimas berlari dari ujung gang membawa kue tart yang penyok, tertawa dan menangis sekaligus."
+      },
+      "finale": {
+        "goal_image": "Dimas dan Mbah duduk di teras; di antara mereka kaleng biskuit terbuka dengan surat berserakan, dan kotak pos merah di pagar dengan benderanya terangkat.",
+        "next_teaser": "Besok, tokoh baru dengan dunia di dalam benda rumah yang lain sedang menunggu seseorang."
+      }
+    }
+  ]
+}

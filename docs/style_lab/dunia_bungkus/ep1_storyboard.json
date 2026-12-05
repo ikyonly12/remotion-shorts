@@ -1,0 +1,200 @@
+{
+  "title": "Surat untuk Mbah Sum",
+  "subtitle": "EPISODE 1  ·  \"40 hari kotak posnya kosong\"  ·  storyboard previz 12 keyframe  ·  paper-diorama",
+  "look": "paper_diorama",
+  "card_budget": 5,
+  "cast": {
+    "mbah": {
+      "body": "elder", "skin": "#e8b98f",
+      "hair": { "style": "sanggul", "color": "#cfc8bd", "accent": "#8a6a3a" },
+      "top": { "style": "kebaya", "color": "#a8464a", "accent": "#f1e2c4" },
+      "bottom": { "style": "jarik", "color": "#7a4b2a", "accent": "#d9a86a" },
+      "shoes": { "color": "#5a3a22" },
+      "accessory": ["glasses"]
+    },
+    "pakpos": {
+      "body": "adult", "skin": "#d9a27a",
+      "hair": { "style": "short", "color": "#2a1a10" },
+      "top": { "style": "uniform", "color": "#b59a5e", "accent": "#d8c28a" },
+      "bottom": { "style": "pants", "color": "#3a4a5a" },
+      "headwear": { "style": "cap", "color": "#3b4a5a", "accent": "#2a3440" },
+      "accessory": ["mailbag"]
+    },
+    "laras": {
+      "body": "kid", "skin": "#e2ac80",
+      "hair": { "style": "pigtails", "color": "#2a1608", "accent": "#e0607a" },
+      "top": { "style": "kaos", "color": "#d9a640", "accent": "#f4e3b0" },
+      "bottom": { "style": "skirt", "color": "#2d4987" }
+    }
+  },
+  "shots": [
+    {
+      "title": "HOOK", "caption": "Amplop \"Untuk: Kamu\" di tangan Mbah", "size": "close", "hero": "mbah",
+      "camera": { "zoom": 1.6, "center": [540, 1170] }, "focus_z": 50, "dof": 2.0, "key": [900, 200],
+      "items": [
+        { "type": "wall_room", "z": 0, "floor_y": 1500 },
+        { "type": "photo_frame", "z": 1, "x": 720, "y": 300, "w": 240, "h": 300, "toga": true },
+        { "type": "clock", "z": 1, "x": 260, "y": 450, "r": 80, "time": [7, 0] },
+        { "type": "actor", "z": 50, "who": "mbah", "x": 540, "foot": 1900, "s": 1.0, "view": "front", "expr": "hope",
+          "hold": { "item": { "type": "envelope", "w": 520, "h": 330, "to": "Untuk: Kamu", "lift": 10 } } }
+      ],
+      "ui": [ { "parts": [["40 HARI KOTAK POSNYA ", "bold", 40], ["kosong", "accent_italic", 86]], "y": 170 } ]
+    },
+    {
+      "title": "DUNIA", "caption": "Seluruh kampung hidup di kaleng biskuit", "size": "wide",
+      "focus_z": 20, "dof": 1.4, "key": [820, 300],
+      "items": [
+        { "type": "wall_room", "z": 0, "floor_y": 1100, "stripes": false, "wall": "#ddcba8", "dado": "#c9b48a" },
+        { "type": "window", "z": 1, "x": 120, "y": 160, "w": 360, "h": 460 },
+        { "type": "table", "z": 5, "y": 1080, "color": "#8c5a36" },
+        { "type": "tin", "z": 20, "x": 520, "rim_y": 1180, "rx": 440, "color": "#2f5e86", "lid_side": 1,
+          "contents": [
+            { "type": "hills", "z": 0, "base": 260, "x0": -480, "x1": 480,
+              "layers": [[-80, 90, 120, 0.5, "#7fae78", 4], [-20, 80, 90, 2.2, "#5c8f6e", 5], [40, 60, 70, 1.1, "#3e6d62", 6]] },
+            { "type": "house", "z": 2, "x": -440, "base": 40, "w": 260, "h": 190 },
+            { "type": "house", "z": 3, "x": -90, "base": 80, "w": 300, "h": 220, "wall": "#f0e0b8", "roof": "#9a4a2a" },
+            { "type": "tree", "z": 4, "x": 330, "base": 90, "s": 0.8, "fruit": "#e0607a", "seed": 2 },
+            { "type": "fence", "z": 5, "x0": -480, "x1": 470, "base": 170, "h": 110 },
+            { "type": "mailbox", "z": 6, "x": 230, "base": 180, "s": 0.45 },
+            { "type": "actor", "z": 7, "who": "mbah", "x": 120, "foot": 190, "s": 0.22, "view": "3q", "facing": 1, "arms": "hold", "expr": "hope" },
+            { "type": "mist", "z": 8, "x0": -480, "y0": -220, "x1": 480, "y1": -60, "amount": 0.22 }
+          ] }
+      ]
+    },
+    {
+      "title": "MENUNGGU", "caption": "Tiap pagi Mbah menunggu di pagar", "size": "medium", "hero": "mbah",
+      "focus_z": 20, "dof": 1.2, "key": [840, 380],
+      "items": [
+        { "type": "sky", "z": 0, "horizon": 1100 },
+        { "type": "sun", "z": 1, "x": 840, "y": 380, "r": 80 },
+        { "type": "cloud", "z": 2, "x": 260, "y": 300, "s": 1.0 },
+        { "type": "cloud", "z": 2, "x": 760, "y": 640, "s": 0.7 },
+        { "type": "hills", "z": 3, "base": 1300, "layers": [[1060, 120, 210, 0.6, "#9cc0a0", 4], [1130, 110, 170, 2.1, "#6f9c8a", 5]] },
+        { "type": "ground", "z": 4, "y": 1180 },
+        { "type": "house", "z": 5, "x": 70, "base": 1230, "w": 520, "h": 300 },
+        { "type": "tree", "z": 6, "x": 860, "base": 1250, "s": 0.9, "fruit": "#e0607a" },
+        { "type": "fence", "z": 20, "x0": -20, "x1": 1100, "base": 1340, "h": 220 },
+        { "type": "mailbox", "z": 30, "x": 880, "base": 1580, "s": 0.95 },
+        { "type": "actor", "z": 50, "who": "mbah", "x": 420, "foot": 1780, "s": 0.95, "view": "3q", "facing": 1, "expr": "hope", "look": 1,
+          "hold": { "item": { "type": "envelope", "w": 200, "h": 130, "stamp": false } } }
+      ]
+    },
+    {
+      "title": "HARAPAN", "caption": "Pak Pos lewat... tidak berhenti", "size": "medium", "hero": "pakpos",
+      "focus_z": 10, "dof": 1.8, "key": [900, 300],
+      "items": [
+        { "type": "sky", "z": 0, "horizon": 1000 },
+        { "type": "cloud", "z": 1, "x": 820, "y": 260, "s": 0.9 },
+        { "type": "hills", "z": 2, "base": 1100, "layers": [[940, 100, 200, 1.0, "#9cc0a0", 4], [1000, 90, 150, 2.6, "#6f9c8a", 5]] },
+        { "type": "ground", "z": 3, "y": 1000, "color": "#9cb87a" },
+        { "type": "house", "z": 4, "x": 560, "base": 1060, "w": 300, "h": 180 },
+        { "type": "fence", "z": 5, "x0": 420, "x1": 1100, "base": 1110, "h": 120 },
+        { "type": "actor", "z": 6, "who": "mbah", "x": 800, "foot": 1120, "s": 0.28, "view": "3q", "facing": -1, "arms": { "L": "wave" }, "expr": "hope", "ground": false },
+        { "type": "mailbox", "z": 6, "x": 930, "base": 1120, "s": 0.3 },
+        { "type": "road", "z": 10, "y_far": 1260, "y_near": 1500 },
+        { "type": "bicycle", "id": "bike", "z": 40, "x": 520, "ground": 1760, "s": 1.15, "facing": -1 },
+        { "type": "actor", "z": 50, "who": "pakpos", "foot": 1633, "s": 1.0, "seated": true, "sit_on": "@bike.seat", "view": "side", "facing": -1, "expr": "neutral",
+          "targets": { "L": "@bike.bar", "R": "@bike.bar" }, "hand_poses": { "L": "grip", "R": "grip" }, "leg_targets": { "near": "@bike.pedal" }, "ground": false }
+      ],
+      "ui": [ { "parts": [["Pak Pos ", "bold", 42], ["lewat lagi...", "accent_italic", 76]], "y": 190, "rot": -2 } ]
+    },
+    {
+      "title": "KOSONG", "caption": "Isi kotak pos: daun kering, sarang laba-laba", "size": "insert", "look": "paper_diorama_dim",
+      "key": [540, 0],
+      "items": [
+        { "type": "mailbox_inside", "z": 0 },
+        { "type": "spider_web", "z": 1, "x": 860, "y": 380, "r": 420 },
+        { "type": "dry_leaf", "z": 2, "x": 560, "y": 1540 }
+      ]
+    },
+    {
+      "title": "SEPI", "caption": "Kursi rotan, radio, foto cucu", "size": "wide", "hero": "mbah",
+      "focus_z": 20, "dof": 1.6, "key": [850, 300],
+      "items": [
+        { "type": "wall_room", "z": 0, "wall": "#ece0c4", "stripe": "#d9b98a", "dado": "#a8735a", "floor_y": 1420 },
+        { "type": "window", "z": 1, "x": 700, "y": 260, "w": 300, "h": 420 },
+        { "type": "photo_frame", "z": 1, "x": 90, "y": 260, "w": 230, "h": 290, "toga": true },
+        { "type": "clock", "z": 1, "x": 470, "y": 330, "r": 70, "time": [10, 10] },
+        { "type": "calendar", "z": 1, "x": 120, "y": 640, "marked": 13 },
+        { "type": "side_table", "z": 20, "x0": 720, "x1": 1000, "top": 1180, "base": 1520 },
+        { "type": "radio", "z": 21, "x": 740, "y": 1050 },
+        { "type": "tea_glass", "z": 21, "x": 950, "base": 1180 },
+        { "type": "chair", "id": "kursi", "style": "rattan", "z": 40, "x": 420, "seat_y": 1480 },
+        { "type": "actor", "z": 50, "who": "mbah", "s": 0.9, "seated": true, "sit_on": "@kursi", "view": "3q", "facing": 1, "arms": "lap", "expr": "longing", "look": 1 }
+      ]
+    },
+    {
+      "title": "BAYANGAN JUJUR", "caption": "Senyum ke kita, bayangannya menangis", "size": "medium", "hero": "mbah",
+      "light": [0.45, 0.6], "key": [0, 500],
+      "items": [
+        { "type": "wall_room", "z": 0, "wall": "#efe6cf", "stripes": false, "dado": "#a8735a", "floor_y": 1560 },
+        { "type": "honest_shadow", "z": 5, "who": "mbah", "x": 400, "foot": 1820, "s": 0.95,
+          "pose": { "view": "side", "facing": -1, "arms": "cover_face", "head_drop": 1.0, "expr": "sad" },
+          "scale": 1.25, "offset": [330, -80], "strength": 0.8, "soft": 6 },
+        { "type": "actor", "z": 50, "who": "mbah", "x": 400, "foot": 1820, "s": 0.95, "view": "front", "arms": "hold", "expr": "smile" }
+      ],
+      "ui": [ { "parts": [["Senyumnya bohong.", "accent_italic", 70]], "y": 170 } ]
+    },
+    {
+      "title": "MALAM", "caption": "Menulis surat di bawah lampu teplok", "size": "medium", "hero": "mbah", "look": "paper_diorama_night",
+      "focus_z": 30, "dof": 1.4, "key": [930, 1000],
+      "items": [
+        { "type": "wall_room", "z": 0, "wall": "#d8cdb4", "stripe": "#b9a47a", "dado": "#7a5a44", "floor_y": 1500 },
+        { "type": "window", "z": 1, "x": 640, "y": 240, "w": 340, "h": 420, "night": true },
+        { "type": "chair", "id": "kursi", "style": "wood", "z": 25, "x": 443, "seat_y": 1461, "s": 0.9 },
+        { "type": "actor", "z": 30, "who": "mbah", "s": 0.9, "seated": true, "sit_on": "@kursi", "view": "side", "facing": 1, "expr": "hope",
+          "targets": { "R": [650, 1205], "L": [590, 1212] }, "hand_poses": { "R": "grip", "L": "rest" } },
+        { "type": "side_table", "z": 40, "x0": 520, "x1": 1040, "top": 1240, "base": 1700 },
+        { "type": "letter", "z": 45, "box": [560, 1222, 830, 1240], "tilt": 0, "lift": 1, "seal": false, "lines": [] },
+        { "type": "lamp_teplok", "z": 46, "x": 930, "base": 1240 }
+      ]
+    },
+    {
+      "title": "ISI SURAT", "caption": "Suratnya ditujukan ke penonton", "size": "insert", "key": [1000, 100],
+      "items": [
+        { "type": "table", "z": 0, "y": -40, "color": "#7a4a2a" },
+        { "type": "letter", "z": 10, "box": [120, 220, 980, 1700], "tilt": 2, "size": 52, "line_h": 82,
+          "lines": ["Untuk kamu yang lagi nonton,", "", "Mbah sehat. Pohon jambu", "sudah berbunga lagi.", "", "Kotak pos masih kosong,",
+                    "tapi Mbah nggak sedih kok.", "", "Kalau sempat, balas ya.", "Ceritakan harimu.", "", "        - Mbah Sum"] },
+        { "type": "glow", "z": 20, "x": 1080, "y": 0, "rx": 420, "ry": 520, "strength": 0.9 }
+      ]
+    },
+    {
+      "title": "TETANGGA", "caption": "Laras mengintip jendela Mbah", "size": "medium", "hero": "laras", "look": "paper_diorama_night",
+      "focus_z": 50, "dof": 2.0, "key": [600, 900],
+      "items": [
+        { "type": "sky", "z": 0, "top": "#1e2a48", "low": "#3a4a6a" },
+        { "type": "moon", "z": 1, "x": 220, "y": 300, "r": 70, "star_floor": 800 },
+        { "type": "hills", "z": 2, "base": 1200, "layers": [[1000, 90, 200, 0.6, "#2a3a52", 4]] },
+        { "type": "ground", "z": 3, "y": 1100, "color": "#3a4a3a" },
+        { "type": "house", "z": 4, "x": 300, "base": 1180, "w": 600, "h": 340, "lit": true },
+        { "type": "tree", "z": 5, "x": 140, "base": 1200, "s": 0.8, "leaf": ["#1e3a34", "#2a4a3e", "#38594a"] },
+        { "type": "actor", "z": 50, "who": "laras", "x": 560, "foot": 1780, "s": 0.95, "view": "3q", "facing": 1, "expr": "surprised", "look": 1 },
+        { "type": "fence", "z": 60, "x0": -20, "x1": 1100, "base": 1760, "h": 300, "color": "#a8905a" }
+      ]
+    },
+    {
+      "title": "RAHASIA", "caption": "Kaleng berisi 40 surat tak terkirim", "size": "insert", "key": [900, 200],
+      "items": [
+        { "type": "table", "z": 0, "y": -40, "color": "#7a4a2a" },
+        { "type": "open_box", "z": 10, "box": [150, 520, 950, 1500] },
+        { "type": "letter_stack", "z": 20, "x": 550, "base": 1380, "count": 7, "w": 680, "labels": ["Untuk: Rara", "Untuk: Bapak"] },
+        { "type": "actor", "z": 50, "who": "mbah", "x": 820, "foot": 2200, "s": 1.3, "view": "back", "arms": "down", "ground": false, "allow_face_crop": true,
+          "hold": { "hands": "L", "at": [400, 1300], "item": { "type": "envelope", "w": 460, "h": 280, "rot": -12, "to": "Untuk: Kamu", "lift": 14 } } }
+      ],
+      "ui": [ { "parts": [["Surat ke-", "italic", 70], ["41", "accent_bold", 70]], "y": 170, "rot": -3 } ]
+    },
+    {
+      "title": "AJAKAN + LOOP", "caption": "Amplop disodorkan, kembali ke awal", "size": "close", "hero": "mbah",
+      "camera": { "zoom": 1.6, "center": [540, 1170] }, "focus_z": 50, "dof": 2.0, "key": [900, 200],
+      "items": [
+        { "type": "wall_room", "z": 0, "floor_y": 1500 },
+        { "type": "photo_frame", "z": 1, "x": 720, "y": 300, "w": 240, "h": 300, "toga": true },
+        { "type": "clock", "z": 1, "x": 260, "y": 450, "r": 80, "time": [7, 5] },
+        { "type": "actor", "z": 50, "who": "mbah", "x": 540, "foot": 1900, "s": 1.0, "view": "front", "expr": "smile",
+          "hold": { "item": { "type": "envelope", "w": 460, "h": 300, "to": "Untuk: Kamu", "lift": 14 } } }
+      ],
+      "ui": [ { "parts": [["Balas surat Mbah ", "italic", 60], ["DI KOMENTAR", "accent_bold", 40]], "y": 170 } ]
+    }
+  ]
+}

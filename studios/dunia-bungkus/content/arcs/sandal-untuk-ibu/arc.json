@@ -1,0 +1,21 @@
+{
+  "id": "sandal-untuk-ibu",
+  "title": "Sandal untuk Ibu",
+  "status": "active",
+  "format": "tujuh_hari",
+  "lead": "bimo",
+  "supporting": [
+    "ibu-sari",
+    "mang-ujang",
+    "raka"
+  ],
+  "world": "pasar-kotak-bekal",
+  "premise": "Ibu Bimo menjual sayur keliling sejak subuh dengan sandal jepit yang sudah tiga kali putus. Bimo (10) menyimpan Rp 12.500 di kotak bekalnya dan ingin membelikan sandal gunung Rp 85.000 sebelum ulang tahun Ibu, tanpa Ibu tahu.",
+  "goal": "Bimo membelikan sandal baru Rp 85.000 untuk Ibu dan memberikannya di hari ulang tahun Ibu, hari ke-7.",
+  "interaction": {
+    "mode": "two_choice",
+    "how_viewers_join": "Tulis A atau B di komentar; pilihan dengan suara terbanyak dijalankan Bimo besok."
+  },
+  "language": "id",
+  "episodes_planned": 7
+}

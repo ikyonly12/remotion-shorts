@@ -1,0 +1,76 @@
+{
+  "character": "pak-joyo",
+  "arc": "jam-pak-joyo",
+  "goal": "Jam dinding peninggalan Bu Tuti berdetak dan berdentang lagi tepat pukul 17.05 di hari ke-7, ulang tahun pernikahan ke-30.",
+  "milestones": [
+    {
+      "id": "m1",
+      "description": "Penyebab berhentinya jam ketahuan: per utama patah",
+      "status": "pending",
+      "episode": null
+    },
+    {
+      "id": "m2",
+      "description": "Per pengganti didapat",
+      "status": "pending",
+      "episode": null
+    },
+    {
+      "id": "m3",
+      "description": "Jam berdetak untuk pertama kali setelah tiga tahun",
+      "status": "pending",
+      "episode": null
+    },
+    {
+      "id": "m4",
+      "description": "Rahasia 17.05 terungkap: jam teh Bu Tuti",
+      "status": "pending",
+      "episode": null
+    },
+    {
+      "id": "m5",
+      "description": "Jam berdetak dan berdentang tepat pukul 17.05 di ulang tahun pernikahan",
+      "status": "pending",
+      "episode": null
+    }
+  ],
+  "state": {
+    "mood": "lonely",
+    "situation": "Jam dinding rumahnya berhenti 17.05 sejak tiga tahun lalu"
+  },
+  "facts": [
+    {
+      "subject": "pak-joyo",
+      "attribute": "umur",
+      "value": "58 tahun, duda sejak tiga tahun lalu",
+      "since_episode": 0
+    },
+    {
+      "subject": "bu-tuti",
+      "attribute": "status",
+      "value": "istri Pak Joyo, meninggal tiga tahun lalu",
+      "since_episode": 0
+    },
+    {
+      "subject": "jam-dinding",
+      "attribute": "berhenti",
+      "value": "pukul 17.05, sejak hari Bu Tuti meninggal",
+      "since_episode": 0
+    },
+    {
+      "subject": "bengkel",
+      "attribute": "lokasi",
+      "value": "emperan toko kelontong, bangku kerja kayu",
+      "since_episode": 0
+    },
+    {
+      "subject": "ulang-tahun-pernikahan",
+      "attribute": "tanggal",
+      "value": "hari ke-7 pukul 17.05; ke-30 tahun",
+      "since_episode": 0
+    }
+  ],
+  "promises": [],
+  "last_episode": 0,
+  "decisions": []
+}

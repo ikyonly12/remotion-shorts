@@ -1,0 +1,41 @@
+{
+  "id": "pak-joyo",
+  "display_name": "Pak Joyo",
+  "role": "lead",
+  "gender": "male",
+  "age_group": "adult",
+  "personality": [
+    "sabar",
+    "humor kering",
+    "pendiam soal perasaan",
+    "teliti dengan tangan"
+  ],
+  "speech_style": "Logat Jawa halus, kalimat ringkas, melucu sebelum ada yang sempat bersimpati: 'wong jam kok', 'sik, sik'. Tidak pernah menyebut 'Bu Tuti meninggal', hanya 'Ibu lagi istirahat'.",
+  "appearance": {
+    "body": "adult",
+    "skin": "#cf9b72",
+    "hair": {
+      "style": "short",
+      "color": "#4d4d4d"
+    },
+    "top": {
+      "style": "shirt",
+      "color": "#5f7a8a",
+      "accent": "#d9c9a0"
+    },
+    "bottom": {
+      "style": "pants",
+      "color": "#5a4a3a"
+    },
+    "shoes": {
+      "color": "#3a2a1a"
+    },
+    "accessory": [
+      "glasses"
+    ]
+  },
+  "never": [
+    "menyebut kematian Bu Tuti dengan kata langsung",
+    "membuang barang peninggalan Bu Tuti"
+  ]
+}

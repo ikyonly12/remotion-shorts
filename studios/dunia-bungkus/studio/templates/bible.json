@@ -1,0 +1,39 @@
+{
+  "id": "<character-id>",
+  "display_name": "TODO display_name",
+  "role": "support",
+  "gender": "male",
+  "age_group": "adult",
+  "personality": [
+    "TODO sifat 1",
+    "TODO sifat 2",
+    "TODO sifat 3"
+  ],
+  "speech_style": "TODO speech_style",
+  "appearance": {
+    "body": "adult",
+    "skin": "#cf9b72",
+    "hair": {
+      "style": "short",
+      "color": "#4d4d4d"
+    },
+    "top": {
+      "style": "shirt",
+      "color": "#5f7a8a",
+      "accent": "#d9c9a0"
+    },
+    "bottom": {
+      "style": "pants",
+      "color": "#5a4a3a"
+    },
+    "shoes": {
+      "color": "#3a2a1a"
+    },
+    "accessory": [
+      "glasses"
+    ]
+  },
+  "never": [
+    "TODO hal yang tidak pernah dilakukan tokoh ini"
+  ]
+}

@@ -1,0 +1,106 @@
+{
+ "default_voice": "id_male_doc",
+ "lang": "id",
+ "lines": [
+  {
+   "mood": "hook",
+   "pause": 0.06,
+   "speaker": "narrator",
+   "text": "Gorengan naik lima ratus rupiah. Satu kampung ngamuk ke warung Bu Siti, bawa kalkulator.",
+   "voice": "id_male_doc",
+   "voice_settings": {
+    "speed": 1.19
+   }
+  },
+  {
+   "mood": "narrate",
+   "pause": 0.06,
+   "speaker": "narrator",
+   "text": "Sore itu Bu Siti menempel harga baru di etalase. Seribu lima ratus per biji.",
+   "voice": "id_male_doc",
+   "voice_settings": {
+    "speed": 1.16
+   }
+  },
+  {
+   "mood": "shock",
+   "pause": 0.06,
+   "speaker": "bu_siti",
+   "text": "Maaf ya, Bu, Pak! Cabai lagi mahal! Saya juga pusing!",
+   "voice": "id_ibu_gosip",
+   "voice_settings": {
+    "speed": 1.2
+   }
+  },
+  {
+   "mood": "amused",
+   "pause": 0.06,
+   "speaker": "narrator",
+   "text": "Warga berkerumun, kalkulator di tangan, seperti mau audit.",
+   "voice": "id_male_doc",
+   "voice_settings": {
+    "speed": 1.16
+   }
+  },
+  {
+   "mood": "dialogue_deep",
+   "pause": 0.06,
+   "speaker": "pak_rt",
+   "text": "Tenang! Tenang! Rapat darurat malam ini di pos ronda!",
+   "voice": "id_bapak_tegas",
+   "voice_settings": {
+    "speed": 1.12
+   }
+  },
+  {
+   "mood": "intense",
+   "pause": 0.06,
+   "speaker": "pak_udin",
+   "text": "Lima ratus itu bukan cuma lima ratus, Pak RT! Itu harga diri gorengan!",
+   "voice": "id_warga_heboh",
+   "voice_settings": {
+    "speed": 1.2
+   }
+  },
+  {
+   "mood": "wonder",
+   "pause": 0.06,
+   "speaker": "narrator",
+   "text": "Padahal otak kita memang begitu. Rugi lima ratus terasa lebih sakit daripada untung lima ratus.",
+   "voice": "id_male_doc",
+   "voice_settings": {
+    "speed": 1.16
+   }
+  },
+  {
+   "mood": "narrate",
+   "pause": 0.06,
+   "speaker": "narrator",
+   "text": "Para ilmuwan menyebutnya loss aversion.",
+   "voice": "id_male_doc",
+   "voice_settings": {
+    "speed": 1.16
+   }
+  },
+  {
+   "mood": "punchline",
+   "pause": 0.06,
+   "speaker": "narrator",
+   "text": "Malam itu rapat selesai. Gorengan tetap seribu lima ratus. Yang berubah cuma satu: sekarang semua orang beli dua.",
+   "voice": "id_male_doc",
+   "voice_settings": {
+    "speed": 1.14
+   }
+  },
+  {
+   "mood": "dialogue",
+   "pause": 0.06,
+   "speaker": "bu_siti",
+   "text": "Besok jangan lupa bawa uang pas ya.",
+   "voice": "id_ibu_gosip",
+   "voice_settings": {
+    "speed": 1.18
+   }
+  }
+ ]
+}

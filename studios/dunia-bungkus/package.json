@@ -1,0 +1,44 @@
+{
+  "name": "dunia-bungkus-studio",
+  "version": "0.1.0",
+  "description": "Paper-diorama Shorts studio. Self-contained: run every command from this folder via `node studio.mjs <command>`.",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.8.2",
+    "@react-three/postprocessing": "3.2.2",
+    "@remotion/bundler": "4.0.547",
+    "@remotion/cli": "4.0.547",
+    "@remotion/renderer": "4.0.547",
+    "@remotion/three": "4.0.547",
+    "postprocessing": "6.39.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.547",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@remotion/eslint-config-flat": "4.0.547",
+    "@types/react": "19.3.0",
+    "@types/three": "0.187.0",
+    "@types/web": "0.0.166",
+    "eslint": "10.15.0",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "status": "node studio.mjs status",
+    "next": "node studio.mjs next",
+    "doctor": "node studio.mjs doctor",
+    "gates": "node studio.mjs gates",
+    "selftest": "node studio.mjs selftest",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint engine library"
+  },
+  "allowScripts": {
+    "esbuild": false
+  }
+}

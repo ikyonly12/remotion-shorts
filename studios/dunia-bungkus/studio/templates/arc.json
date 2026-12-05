@@ -1,0 +1,19 @@
+{
+  "id": "<arc-id>",
+  "title": "TODO judul arc",
+  "status": "draft",
+  "format": "tujuh_hari",
+  "lead": "<lead-id>",
+  "supporting": [
+    "<supporting-id>"
+  ],
+  "world": "<world-id>",
+  "premise": "TODO premis: siapa tokohnya, apa yang ia sembunyikan, mengapa tujuh hari ini penting",
+  "goal": "TODO tujuan yang terlihat di layar pada hari ke-7",
+  "interaction": {
+    "mode": "two_choice",
+    "how_viewers_join": "Tulis A atau B di komentar; pilihan dengan suara terbanyak dijalankan tokoh besok."
+  },
+  "language": "id",
+  "episodes_planned": 7
+}

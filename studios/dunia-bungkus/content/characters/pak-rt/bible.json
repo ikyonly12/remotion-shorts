@@ -1,0 +1,38 @@
+{
+  "id": "pak-rt",
+  "display_name": "Pak RT",
+  "role": "support",
+  "gender": "male",
+  "age_group": "adult",
+  "personality": [
+    "tegas",
+    "senang mengurus orang",
+    "hatinya lebih lembut dari suaranya"
+  ],
+  "speech_style": "Suara besar dan nada memerintah yang berubah lembut kalau menyangkut Mbah; sering memulai dengan 'Warga sekalian'.",
+  "appearance": {
+    "body": "adult",
+    "skin": "#c99468",
+    "hair": {
+      "style": "short",
+      "color": "#3a3a3a",
+      "accent": "#8a8a8a"
+    },
+    "top": {
+      "style": "shirt",
+      "color": "#6b4a2f",
+      "accent": "#e0b06a"
+    },
+    "bottom": {
+      "style": "pants",
+      "color": "#3a3a3a"
+    },
+    "headwear": {
+      "style": "peci",
+      "color": "#1f1f1f"
+    }
+  },
+  "never": [
+    "mempermalukan Mbah di depan orang"
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "_doc": "Kinds of place a world can contain. `slots` are the names a world's set uses for its props.",
+  "kinds": {
+    "teras_pagar": {
+      "slots": [
+        "house",
+        "fence",
+        "mailbox",
+        "tree",
+        "sky",
+        "hills",
+        "moon",
+        "sandal",
+        "mist"
+      ]
+    },
+    "ruang_tamu": {
+      "slots": [
+        "wall",
+        "window",
+        "chair",
+        "side_table",
+        "radio",
+        "photo",
+        "calendar",
+        "clock"
+      ]
+    },
+    "kamar_malam": {
+      "slots": [
+        "wall",
+        "window",
+        "table",
+        "lamp",
+        "chair",
+        "letter"
+      ]
+    },
+    "kotak_pos_dalam": {
+      "slots": [
+        "interior",
+        "web",
+        "leaf"
+      ]
+    },
+    "rumah_tetangga": {
+      "slots": [
+        "house",
+        "fence",
+        "tree",
+        "sky"
+      ]
+    },
+    "bengkel_emperan": {
+      "slots": [
+        "wall",
+        "bench",
+        "wall_clock",
+        "lamp",
+        "radio",
+        "tea",
+        "bench_parts"
+      ]
+    },
+    "ruang_belakang": {
+      "slots": [
+        "wall",
+        "clock",
+        "chair",
+        "window",
+        "calendar",
+        "photo"
+      ]
+    },
+    "pasar_loak": {
+      "slots": [
+        "awning",
+        "table",
+        "table_parts",
+        "table_clock",
+        "ground",
+        "sky"
+      ]
+    },
+    "dapur_sore": {
+      "slots": [
+        "wall",
+        "table",
+        "tea",
+        "rantang",
+        "window"
+      ]
+    },
+    "lapak_pasar": {
+      "slots": [
+        "awning",
+        "table",
+        "sandal",
+        "kresek",
+        "ground",
+        "sky"
+      ]
+    },
+    "gang_pasar": {
+      "slots": [
+        "road",
+        "bicycle",
+        "awning",
+        "mist",
+        "sky"
+      ]
+    },
+    "dapur_rumah": {
+      "slots": [
+        "wall",
+        "table",
+        "kotak_bekal",
+        "money",
+        "window",
+        "kite"
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "mang-ujang",
+  "display_name": "Mang Ujang",
+  "role": "support",
+  "gender": "male",
+  "age_group": "adult",
+  "personality": [
+    "galak di luar",
+    "pelit omongan, murah hati diam-diam",
+    "hafal harga semua barang"
+  ],
+  "speech_style": "Logat Sunda-Betawi, suara kasar dan kalimat pendek: 'Heh', 'ah elah', 'sok ambil'; tak pernah bilang 'kasihan', hanya mendengus.",
+  "appearance": {
+    "body": "adult",
+    "skin": "#b9835a",
+    "hair": {
+      "style": "short",
+      "color": "#2a2a2a"
+    },
+    "top": {
+      "style": "shirt",
+      "color": "#8a8a5a",
+      "accent": "#d8d8a0"
+    },
+    "bottom": {
+      "style": "pants",
+      "color": "#5a5040"
+    },
+    "headwear": {
+      "style": "peci",
+      "color": "#1a1a1a"
+    }
+  },
+  "never": [
+    "mengaku kasihan kepada Bimo",
+    "menaikkan harga pada anak kecil"
+  ]
+}

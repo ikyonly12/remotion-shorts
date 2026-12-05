@@ -1,0 +1,39 @@
+{
+  "id": "rio",
+  "display_name": "Rio",
+  "role": "support",
+  "gender": "male",
+  "age_group": "adult",
+  "personality": [
+    "ceplas-ceplos",
+    "gamer",
+    "canggung soal perasaan",
+    "rajin kalau sudah tertarik"
+  ],
+  "speech_style": "Bahasa gaul anak SMK, banyak 'bro', 'gila', 'mantap', diselingi istilah game; selalu memanggil 'Pak' dengan sopan.",
+  "appearance": {
+    "body": "adult",
+    "skin": "#d9a27a",
+    "hair": {
+      "style": "short",
+      "color": "#1a1a1a"
+    },
+    "top": {
+      "style": "kaos",
+      "color": "#c0392b",
+      "accent": "#f2d3a0"
+    },
+    "bottom": {
+      "style": "pants",
+      "color": "#3b5b7a"
+    },
+    "headwear": {
+      "style": "cap",
+      "color": "#222222"
+    }
+  },
+  "never": [
+    "mengejek Pak Joyo",
+    "membuka rahasia jam itu ke orang lain"
+  ]
+}

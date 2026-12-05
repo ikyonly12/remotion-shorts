@@ -1,0 +1,88 @@
+{
+ "direction_version": 2,
+ "lang": "id",
+ "default_voice": "id_male_doc",
+ "lines": [
+  {
+   "text": "Gorengan naik lima ratus rupiah. Satu kampung ngamuk ke warung Bu Siti, bawa kalkulator.",
+   "speaker": "narrator",
+   "emotion": "hook_punchy",
+   "energy": 4,
+   "pace": "normal",
+   "intent": "Menyambar perhatian dengan absurditas harga, yakin sejak kata pertama."
+  },
+  {
+   "text": "Sore itu Bu Siti menempel harga baru di etalase. Seribu lima ratus per biji.",
+   "speaker": "narrator",
+   "emotion": "neutral_narration",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Menggelar situasi dengan hangat dan jelas."
+  },
+  {
+   "text": "Maaf ya, Bu, Pak! Cabai lagi mahal! Saya juga pusing!",
+   "speaker": "bu_siti",
+   "emotion": "panic",
+   "energy": 4,
+   "pace": "fast",
+   "intent": "Panik membela diri di depan kerumunan."
+  },
+  {
+   "text": "Warga berkerumun, kalkulator di tangan, seperti mau audit.",
+   "speaker": "narrator",
+   "emotion": "amused",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Geli melihat kekacauan yang berlebihan."
+  },
+  {
+   "text": "Tenang! Tenang! Rapat darurat malam ini di pos ronda!",
+   "speaker": "pak_rt",
+   "emotion": "authority",
+   "energy": 4,
+   "pace": "normal",
+   "intent": "Menenangkan massa dengan suara berat dan mantap."
+  },
+  {
+   "text": "Lima ratus itu bukan cuma lima ratus, Pak RT! [beat 0.35] Itu harga diri gorengan!",
+   "speaker": "pak_udin",
+   "emotion": "excited",
+   "energy": 5,
+   "pace": "normal",
+   "intent": "Berapi-api membela hal sepele seolah prinsip hidup."
+  },
+  {
+   "text": "Padahal otak kita memang begitu. Rugi lima ratus terasa lebih sakit daripada untung lima ratus.",
+   "speaker": "narrator",
+   "emotion": "wonder_awe",
+   "energy": 2,
+   "pace": "slow",
+   "intent": "Takjub pelan saat fakta terungkap, memberi ruang untuk dicerna."
+  },
+  {
+   "text": "Para ilmuwan menyebutnya loss aversion.",
+   "speaker": "narrator",
+   "emotion": "explain_calm",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Menjelaskan istilah dengan tenang dan rapi."
+  },
+  {
+   "text": "Malam itu rapat selesai. Gorengan tetap seribu lima ratus. [beat 0.5] Yang berubah cuma satu: sekarang semua orang beli dua.",
+   "speaker": "narrator",
+   "emotion": "deadpan",
+   "energy": 2,
+   "pace": "slow",
+   "intent": "Datar disengaja; lucu karena kontras dengan kehebohan tadi.",
+   "pause_before": 0.5
+  },
+  {
+   "text": "Besok jangan lupa bawa uang pas ya.",
+   "speaker": "bu_siti",
+   "emotion": "cheerful_casual",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Penutup ramah, seolah tidak terjadi apa-apa."
+  }
+ ]
+}

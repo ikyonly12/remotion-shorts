@@ -1,0 +1,201 @@
+{
+  "arc": "sandal-untuk-ibu",
+  "logline": "Seorang anak sepuluh tahun diam-diam mengumpulkan uang untuk membelikan sandal baru bagi ibunya yang selalu bilang tidak capek, dan menemukan bahwa ibunya juga menyimpan rahasia untuknya.",
+  "tone": "Ringan, jenaka ala logika anak, sedikit haru di ujung. Tak ada orang jahat: Mang Ujang galak tapi baik. Uang selalu disebut dengan angka yang masuk akal.",
+  "convergence": "Apa pun pilihan penonton, tabungan Bimo mencapai separuh harga sandal di hari 3, rahasianya terbuka di hari 5-6, dan sandal dibeli serta diberikan di hari 7. Cabang hanya mengubah cara Bimo mencari uang dan apa yang ia korbankan (layangan, tenaga, harga diri).",
+  "spine": [
+    {
+      "day": 1,
+      "slug": "sandal-tipis",
+      "title": "Sandal yang Tipis",
+      "situation": "Ibu Bimo menjual sayur keliling sejak subuh dengan sandal jepit yang sudah tipis dan tiga kali putus; ia selalu berkata 'ibu nggak capek'. Bimo membuka kotak bekalnya yang berisi Rp 12.500 dan mengintip sandal gunung hitam Rp 85.000 di lapak Mang Ujang. Ulang tahun Ibu tujuh hari lagi dan Ibu sendiri sudah lupa.",
+      "milestone": null,
+      "mood_end": "hopeful",
+      "honest_shadow": "Ibu tersenyum dan berkata nggak capek; bayangannya duduk di bangku dan mengusap telapak kakinya.",
+      "decision": {
+        "question": "Bimo cari uang pertamanya lewat…",
+        "options": [
+          {
+            "key": "A",
+            "label": "Bungkus kresek di lapak Ujang",
+            "consequence": "Bimo bekerja dua jam di lapak yang bau terasi dan pulang membawa Rp 9.000, tangan lecet, dan hidung merah karena bersin."
+          },
+          {
+            "key": "B",
+            "label": "Jual layangan & kelereng",
+            "consequence": "Bimo melepas layangan biru kesayangannya dan sekantong kelereng ke Raka seharga Rp 17.500, lalu menatap layangan itu dari kejauhan."
+          }
+        ],
+        "default": "A",
+        "default_reason": "Bekerja di lapak adalah cara yang paling masuk akal bagi anak yang tak mau kehilangan mainannya."
+      }
+    },
+    {
+      "day": 2,
+      "slug": "upah-pertama",
+      "title": "Upah Pertama",
+      "situation": "Uang pertama masuk kotak bekal dan Bimo menghitungnya dua kali. Ibu pulang menjual sayur dengan kaki berlumpur, mencium bau terasi di tangan Bimo atau melihat paku di dinding yang kosong tanpa layangan, dan bertanya pelan, 'Bimo, kamu kenapa?'. Bimo menjawab 'nggak apa-apa' dan Ibu tidak mendesak, tapi bayangannya menatap Bimo lama.",
+      "milestone": "m1",
+      "mood_end": "worried",
+      "honest_shadow": "Ibu berkata 'ya sudah, makan dulu'; bayangannya menatap Bimo lama dan tangannya terangkat setengah.",
+      "opening_if": {
+        "A": "Bimo menyembunyikan tangan lecetnya di bawah meja makan, hidungnya masih merah, dan Ibu mengendus udara pelan.",
+        "B": "Paku kosong di dinding rumah tempat layangan biru biasa tergantung, dan Ibu menatapnya sambil menyendok nasi."
+      },
+      "decision": {
+        "question": "Cari tambahan uang lewat…",
+        "options": [
+          {
+            "key": "A",
+            "label": "Antar belanjaan, sepeda Raka",
+            "consequence": "Sepeda Raka berderit di lorong pasar; Bimo mengantar tiga belanjaan dan pulang magrib dengan betis gemetar dan tambahan Rp 12.000."
+          },
+          {
+            "key": "B",
+            "label": "Jual es lilin titipan Mang Ujang",
+            "consequence": "Bimo berjalan di bawah terik membawa termos es lilin dan menjual empat belas batang; ia pulang berkeringat dengan Rp 14.000 dan sedikit bangga."
+          }
+        ],
+        "default": "B",
+        "default_reason": "Menjual es lilin tidak butuh pinjam apa pun dari siapa pun."
+      }
+    },
+    {
+      "day": 3,
+      "slug": "raka-ikut",
+      "title": "Raka Ikut Campur",
+      "situation": "Raka mengaku mengikuti Bimo ke pasar dan bertanya, 'Kamu ngumpulin duit buat apa?' Bimo menolak menjawab. Raka tersinggung lalu menawarkan patungan, sementara Mang Ujang di lapak sebelah pura-pura tidak mendengar sambil menajamkan telinga. Tabungan Bimo kini melewati separuh harga sandal.",
+      "milestone": "m2",
+      "mood_end": "curious",
+      "honest_shadow": "Mang Ujang menggerutu 'berisik amat'; bayangannya mendongak dan menyimak sambil tersenyum.",
+      "opening_if": {
+        "A": "Bimo menarik sepeda Raka masuk gang pasar sambil terengah, dan Raka berteriak dari belakang, 'Ongkos pinjam sepedanya, ya!'",
+        "B": "Bimo mengusap keringat dengan lengan baju, termos es lilin kosong di pangkuan, dan Raka datang dari balik tiang pasar dengan tangan bersedekap."
+      },
+      "decision": {
+        "question": "Raka menawarkan patungan. Bimo…",
+        "options": [
+          {
+            "key": "A",
+            "label": "Terima, sandalnya dari 'kita'",
+            "consequence": "Raka menaruh Rp 20.000 ke kotak bekal dan menyebut dirinya 'investor sandal', lalu mereka menertawakan kata itu sepanjang jalan pulang."
+          },
+          {
+            "key": "B",
+            "label": "Tolak, tetap berjuang sendiri",
+            "consequence": "Bimo menolak dengan dagu terangkat; Raka cemberut dan pulang sendiri, dan malam itu Bimo menghitung uangnya dan sadar sandal itu masih jauh."
+          }
+        ],
+        "default": "B",
+        "default_reason": "Bimo ingin hadiah itu murni dari dirinya sendiri."
+      }
+    },
+    {
+      "day": 4,
+      "slug": "sandal-putus",
+      "title": "Sandal Putus Lagi",
+      "situation": "Hujan sore. Sandal Ibu putus untuk ketiga kalinya di tengah lumpur pasar dan Ibu pulang tanpa alas kaki sambil tertawa, 'Nggak apa-apa, sandal juga butuh istirahat.' Bimo melihat telapak kaki Ibu yang lecet. Tabungannya sudah dua pertiga jalan, tapi sandal itu terasa semakin jauh.",
+      "milestone": null,
+      "mood_end": "sad",
+      "honest_shadow": "Ibu tertawa soal sandal putus; bayangannya duduk di tangga warung memeluk kakinya.",
+      "opening_if": {
+        "A": "Raka mengayuh di belakang Bimo di bawah hujan sambil berteriak, 'Investasi kita basah!'",
+        "B": "Bimo sendirian di lapak, menghitung receh di bawah terpal bocor, dan hujan menetes ke kotak bekalnya."
+      },
+      "decision": {
+        "question": "Ibu pulang tanpa sandal. Bimo…",
+        "options": [
+          {
+            "key": "A",
+            "label": "Pinjamkan sandal Bimo ke Ibu",
+            "consequence": "Sandal jepit Bimo yang kecil menempel di tumit Ibu; Ibu tertawa terbahak karena jempol kakinya melewati ujung sandal, dan Bimo pulang tanpa alas kaki dengan mata panas."
+          },
+          {
+            "key": "B",
+            "label": "Beli sandal darurat Rp 15.000",
+            "consequence": "Bimo memakai uang tabungan untuk sandal jepit biru murah yang akan putus lagi; Ibu menerimanya sambil mengusap kepala Bimo tanpa tahu uang itu dari mana."
+          }
+        ],
+        "default": "A",
+        "default_reason": "Memberi apa yang ada di kaki sendiri adalah naluri pertama seorang anak."
+      }
+    },
+    {
+      "day": 5,
+      "slug": "kotak-bekal-terbuka",
+      "title": "Kotak Bekal Terbuka",
+      "situation": "Ibu membersihkan tas sekolah Bimo dan membuka kotak bekal: isinya bukan nasi melainkan receh dan lembaran lecek. Ibu mengira Bimo menyisihkan uang makan atau bekerja diam-diam; ia diam lama lalu menegur dengan suara bergetar. Bimo tak bisa menjelaskan tanpa merusak kejutan, dan malam itu mereka makan tanpa bicara.",
+      "milestone": null,
+      "mood_end": "sad",
+      "honest_shadow": "Ibu menegur dengan wajah datar; bayangannya memeluk kotak bekal itu seperti memeluk Bimo.",
+      "opening_if": {
+        "A": "Bimo duduk tanpa sandal di tangga rumah dengan kaki dingin dan mata merah, dan Ibu membuka tas di belakangnya.",
+        "B": "Sandal jepit biru baru tergeletak di dekat pintu, dan Ibu menatap kotak bekal yang terbuka di pangkuannya."
+      },
+      "decision": {
+        "question": "Ibu menemukan tabungan Bimo. Bimo…",
+        "options": [
+          {
+            "key": "A",
+            "label": "Jujur: sandal ini untuk Ibu",
+            "consequence": "Bimo mengaku dengan suara kecil; Ibu menutup mulutnya dengan telapak tangan lalu memeluknya terlalu erat, dan kejutannya hilang tapi hati mereka hangat."
+          },
+          {
+            "key": "B",
+            "label": "Diam, Mang Ujang yang jelaskan",
+            "consequence": "Bimo menggeleng; besok Mang Ujang datang ke rumah dan berkata terus terang dengan gaya galaknya, 'Anakmu bungkus kresek di lapak saya bukan karena kekurangan, Bu.'"
+          }
+        ],
+        "default": "A",
+        "default_reason": "Seorang anak yang ditegur ibunya menangis dan berkata jujur sebelum sempat berpikir."
+      }
+    },
+    {
+      "day": 6,
+      "slug": "rahasia-terbuka",
+      "title": "Rahasia Terbuka",
+      "situation": "Rahasia terbuka dan Ibu terdiam lama; di rumah mereka mengangkat panci tanpa bicara. Ibu hanya berkata, 'Sandal ibu masih bisa dipakai.' Bimo tahu itu bohong. Uang di kotak bekal kurang Rp 7.000 dari harga sandal, dan waktunya tinggal satu hari.",
+      "milestone": "m3",
+      "mood_end": "hopeful",
+      "honest_shadow": "Ibu berkata 'sandal ibu masih bagus'; bayangannya menyembunyikan kaki di balik rok.",
+      "opening_if": {
+        "A": "Ibu memeluk Bimo di dapur dengan celemek masih terikat dan berbisik, 'Sandalnya jangan yang mahal, Nak.'",
+        "B": "Mang Ujang berdiri di pintu rumah dengan topi di tangan, mendengus, lalu duduk di bangku seperti tamu yang tidak diundang."
+      },
+      "decision": {
+        "question": "Uang masih kurang Rp 7.000. Bimo…",
+        "options": [
+          {
+            "key": "A",
+            "label": "Minta diskon Mang Ujang",
+            "consequence": "Bimo berdiri di depan lapak memeluk kotak bekal, merah padam, dan berkata gagap bahwa sandal itu untuk Ibu; Mang Ujang mendengus dan mencoret harga di papan dengan spidol."
+          },
+          {
+            "key": "B",
+            "label": "Kerja sejam lagi bungkus kresek",
+            "consequence": "Bimo membungkus kresek lebih cepat dari siapa pun hingga lapak sepi, dan Mang Ujang menghitung upahnya dua kali lipat diam-diam."
+          }
+        ],
+        "default": "A",
+        "default_reason": "Meminta tolong adalah hal paling sulit bagi Bimo, tapi sekarang tak ada waktu untuk gengsi."
+      }
+    },
+    {
+      "day": 7,
+      "slug": "ulang-tahun-ibu",
+      "title": "Ulang Tahun Ibu",
+      "situation": "Subuh di hari ulang tahun Ibu. Bimo menaruh kotak bekal berisi uang pas di lapak dan pulang membawa sandal gunung hitam dalam kantong kresek. Ibu membuka kresek itu di dapur dan tidak bisa bicara. Lalu Ibu mengeluarkan kaleng kecil bertuliskan 'sepatu Bimo' dari bawah lemari: tabungannya sendiri.",
+      "milestone": "m4",
+      "mood_end": "happy",
+      "honest_shadow": "Ibu berkata 'sandalnya kebesaran, kok' sambil menangis; bayangannya mencium kening Bimo.",
+      "opening_if": {
+        "A": "Papan harga di lapak Mang Ujang punya coretan spidol tebal, dan di bawahnya angka baru yang ditulis dengan huruf kapital.",
+        "B": "Lapak Mang Ujang sepi saat Bimo pergi, dan Mang Ujang menyelipkan uang lebih ke tangan Bimo dengan wajah galak, 'Jangan bilang siapa-siapa.'"
+      },
+      "finale": {
+        "goal_image": "Ibu memakai sandal gunung hitam baru di dapur; di sebelahnya Bimo memegang kaleng 'sepatu Bimo', dan sandal lama yang putus menggantung di paku sebagai kenangan.",
+        "next_teaser": "Besok, tokoh baru dengan dunia di dalam benda rumah yang lain sedang menunggu seseorang."
+      }
+    }
+  ]
+}

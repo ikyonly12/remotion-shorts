@@ -1,0 +1,82 @@
+{
+  "character": "mbah-sum",
+  "arc": "surat-mbah-sum",
+  "goal": "Surat-surat Mbah Sum sampai ke Dimas, cucunya, dan Dimas pulang di ulang tahun Mbah ke-70 di hari ke-7.",
+  "milestones": [
+    {
+      "id": "m1",
+      "description": "Mbah menulis surat pertama untuk 'Kamu' dan berniat mengirimnya",
+      "status": "pending",
+      "episode": null
+    },
+    {
+      "id": "m2",
+      "description": "Mbah mengaku suratnya untuk Dimas, cucunya",
+      "status": "pending",
+      "episode": null
+    },
+    {
+      "id": "m3",
+      "description": "Alamat Dimas ditemukan: Kos Melati, Jl. Melati 3, Bekasi",
+      "status": "pending",
+      "episode": null
+    },
+    {
+      "id": "m4",
+      "description": "Surat berangkat ke Kos Melati dengan resi kilat khusus",
+      "status": "pending",
+      "episode": null
+    },
+    {
+      "id": "m5",
+      "description": "Dimas membaca surat Mbah dan menelepon",
+      "status": "pending",
+      "episode": null
+    },
+    {
+      "id": "m6",
+      "description": "Dimas pulang dan membaca surat-surat Mbah di hari ulang tahunnya",
+      "status": "pending",
+      "episode": null
+    }
+  ],
+  "state": {
+    "mood": "lonely",
+    "situation": "Menunggu surat di pagar; HP rusak dan nomor Dimas hilang"
+  },
+  "facts": [
+    {
+      "subject": "mbah-sum",
+      "attribute": "umur",
+      "value": "69 tahun; ulang tahun ke-70 jatuh di hari ke-7",
+      "since_episode": 0
+    },
+    {
+      "subject": "dimas",
+      "attribute": "tinggal",
+      "value": "Bekasi; alamat barunya belum diketahui Mbah",
+      "since_episode": 0
+    },
+    {
+      "subject": "hp-mbah",
+      "attribute": "kondisi",
+      "value": "layar pecah sejak 40 hari lalu; nomor Dimas ikut hilang",
+      "since_episode": 0
+    },
+    {
+      "subject": "kotak-pos",
+      "attribute": "warna",
+      "value": "merah, bendera kecil, di pagar depan rumah",
+      "since_episode": 0
+    },
+    {
+      "subject": "kaleng-biskuit",
+      "attribute": "isi",
+      "value": "40 surat Mbah yang tak pernah terkirim",
+      "since_episode": 0
+    }
+  ],
+  "promises": [],
+  "last_episode": 0,
+  "decisions": []
+}

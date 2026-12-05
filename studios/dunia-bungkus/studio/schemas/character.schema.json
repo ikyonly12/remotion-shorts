@@ -1,0 +1,236 @@
+{
+  "title": "Character bible (content/characters/<id>/bible.json). Fixed identity: never changes once the character has appeared in a published episode.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "display_name",
+    "role",
+    "gender",
+    "age_group",
+    "personality",
+    "speech_style",
+    "appearance",
+    "never"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{2,40}$",
+      "description": "lowercase id, same as the folder name",
+      "examples": [
+        "tokoh-utama-1"
+      ]
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 40,
+      "description": "name shown and spoken in the story"
+    },
+    "role": {
+      "enum": [
+        "lead",
+        "support",
+        "cameo"
+      ]
+    },
+    "gender": {
+      "enum": [
+        "female",
+        "male"
+      ],
+      "description": "must match the voice in voice.json"
+    },
+    "age_group": {
+      "enum": [
+        "child",
+        "teen",
+        "adult",
+        "elder"
+      ]
+    },
+    "personality": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 60
+      },
+      "description": "short traits that drive behaviour"
+    },
+    "speech_style": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 240,
+      "description": "how this character talks: register, dialect words, tics"
+    },
+    "appearance": {
+      "$ref": "#/$defs/appearance"
+    },
+    "never": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "minLength": 5,
+        "maxLength": 120
+      },
+      "description": "things this character must never do or say (continuity guard)"
+    }
+  },
+  "$defs": {
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "description": "hex colour",
+      "examples": [
+        "#3e8e7e"
+      ]
+    },
+    "appearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Exactly the shape the paper painter draws (previz/rig.py). Add a style to the painter first, then to these lists.",
+      "required": [
+        "body",
+        "skin",
+        "hair",
+        "top",
+        "bottom"
+      ],
+      "properties": {
+        "body": {
+          "enum": [
+            "elder",
+            "adult",
+            "kid"
+          ]
+        },
+        "skin": {
+          "$ref": "#/$defs/color"
+        },
+        "hair": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "style",
+            "color"
+          ],
+          "properties": {
+            "style": {
+              "enum": [
+                "sanggul",
+                "short",
+                "pigtails"
+              ]
+            },
+            "color": {
+              "$ref": "#/$defs/color"
+            },
+            "accent": {
+              "$ref": "#/$defs/color"
+            }
+          }
+        },
+        "top": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "style",
+            "color"
+          ],
+          "properties": {
+            "style": {
+              "enum": [
+                "kebaya",
+                "shirt",
+                "uniform",
+                "kaos"
+              ]
+            },
+            "color": {
+              "$ref": "#/$defs/color"
+            },
+            "accent": {
+              "$ref": "#/$defs/color"
+            }
+          }
+        },
+        "bottom": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "style",
+            "color"
+          ],
+          "properties": {
+            "style": {
+              "enum": [
+                "jarik",
+                "sarung",
+                "pants",
+                "skirt"
+              ]
+            },
+            "color": {
+              "$ref": "#/$defs/color"
+            },
+            "accent": {
+              "$ref": "#/$defs/color"
+            }
+          }
+        },
+        "shoes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "color"
+          ],
+          "properties": {
+            "color": {
+              "$ref": "#/$defs/color"
+            }
+          }
+        },
+        "headwear": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "style",
+            "color"
+          ],
+          "properties": {
+            "style": {
+              "enum": [
+                "cap",
+                "peci",
+                "caping"
+              ]
+            },
+            "color": {
+              "$ref": "#/$defs/color"
+            },
+            "accent": {
+              "$ref": "#/$defs/color"
+            }
+          }
+        },
+        "accessory": {
+          "type": "array",
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "glasses",
+              "mailbag"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

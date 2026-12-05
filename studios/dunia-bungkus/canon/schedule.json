@@ -1,0 +1,29 @@
+{
+  "videos_per_day": 3,
+  "arc_days": 7,
+  "slots": [
+    {
+      "id": "pagi",
+      "time": "07:00"
+    },
+    {
+      "id": "siang",
+      "time": "12:00"
+    },
+    {
+      "id": "malam",
+      "time": "19:00"
+    }
+  ],
+  "cohorts": [
+    {
+      "id": "w01",
+      "start": "2026-12-07",
+      "lanes": {
+        "pagi": "surat-mbah-sum",
+        "siang": "jam-pak-joyo",
+        "malam": "sandal-untuk-ibu"
+      }
+    }
+  ]
+}

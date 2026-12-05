@@ -1,0 +1,38 @@
+{
+  "id": "bimo",
+  "display_name": "Bimo",
+  "role": "lead",
+  "gender": "male",
+  "age_group": "child",
+  "personality": [
+    "gigih",
+    "keras kepala",
+    "gengsi besar tapi hati lembut",
+    "logika anak yang serius"
+  ],
+  "speech_style": "Anak sepuluh tahun yang bicara lugas dan serius: 'pokoknya', 'nanti aja', suka menghitung angka keras-keras; tidak pandai berbohong.",
+  "appearance": {
+    "body": "kid",
+    "skin": "#c98d63",
+    "hair": {
+      "style": "short",
+      "color": "#1a1008"
+    },
+    "top": {
+      "style": "kaos",
+      "color": "#d94f3a",
+      "accent": "#f4e3b0"
+    },
+    "bottom": {
+      "style": "pants",
+      "color": "#3d5a99"
+    },
+    "shoes": {
+      "color": "#2a2a2a"
+    }
+  },
+  "never": [
+    "berbohong langsung kepada Ibu",
+    "mencuri uang siapa pun"
+  ]
+}

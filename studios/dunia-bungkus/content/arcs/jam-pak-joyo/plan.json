@@ -1,0 +1,201 @@
+{
+  "arc": "jam-pak-joyo",
+  "logline": "Seorang tukang jam yang bisa memperbaiki jam siapa pun, kecuali jam miliknya sendiri, belajar bahwa jam itu tidak rusak: ia hanya tak sanggup mendengarnya berbunyi sendirian.",
+  "tone": "Teduh, humor kering, banyak diam. Duka tidak pernah diucapkan keras, hanya lewat tangan, teh, dan bayangan. Tanpa tokoh jahat.",
+  "convergence": "Apa pun pilihan penonton, per pengganti didapat di hari 3, jam berdetak di hari 4, rahasia jam teh Bu Tuti terungkap di hari 6, dan jam berdentang pukul 17.05 di hari 7. Cabang hanya mengubah siapa yang membantu dan apa yang dikorbankan Pak Joyo.",
+  "spine": [
+    {
+      "day": 1,
+      "slug": "jam-yang-istirahat",
+      "title": "Jam yang Istirahat",
+      "situation": "Pak Joyo menyervis jam siapa pun dalam lima menit sambil melucu, tapi jam dinding di ruang belakang rumahnya berhenti pukul 17.05 sejak tiga tahun lalu. Bu Nining menyodorkan pisang goreng dari rantangnya dan bertanya kapan jam itu dibetulkan; Pak Joyo menjawab 'belum waktunya'. Kalender menunjukkan tujuh hari lagi ulang tahun pernikahan ke-30.",
+      "milestone": null,
+      "mood_end": "lonely",
+      "honest_shadow": "Pak Joyo melucu dengan Bu Nining; bayangannya berdiri di depan jam dinding dengan telapak tangan di kaca.",
+      "decision": {
+        "question": "Jam itu diturunkan dari dinding. Dibongkar…",
+        "options": [
+          {
+            "key": "A",
+            "label": "Malam ini, sendirian",
+            "consequence": "Pak Joyo membongkar jam di bawah lampu teplok sampai lewat tengah malam; tangannya gemetar saat kaca depan dilepas, dan ia menemukan per utama patah menjadi dua."
+          },
+          {
+            "key": "B",
+            "label": "Besok, ditemani Rio",
+            "consequence": "Rio datang membawa gorengan dan senter kepala; sambil mengobrol soal game mereka membuka punggung jam, dan Rio yang pertama berseru: per utamanya patah menjadi dua."
+          }
+        ],
+        "default": "B",
+        "default_reason": "Pak Joyo selalu menunda urusan jam itu, jadi 'besok' adalah pilihan yang paling alami."
+      }
+    },
+    {
+      "day": 2,
+      "slug": "per-yang-patah",
+      "title": "Per yang Patah",
+      "situation": "Per utama jam itu patah dan ukurannya tak diproduksi lagi sejak 1970-an. Toko jam di kota menyarankan beli jam baru Rp 85.000, dan Pak Joyo tersinggung. Ia punya dua jalan: berburu per bekas di pasar loak atau membuat per baru dari benda lain di lemari.",
+      "milestone": "m1",
+      "mood_end": "worried",
+      "honest_shadow": "Pak Joyo berseloroh 'hatiku nggak dijual'; bayangannya mengusap jam yang kini terbuka.",
+      "opening_if": {
+        "A": "Pak Joyo duduk sendirian di bengkel pukul dua pagi, per patah di telapak tangan dan kopi dingin di sampingnya.",
+        "B": "Rio mengangkat per patah ke arah senter dan berkata, 'Pak, ini mah antik, bukan rusak.'"
+      },
+      "decision": {
+        "question": "Per pengganti dicari lewat…",
+        "options": [
+          {
+            "key": "A",
+            "label": "Pasar loak, Pak Haji Darmo",
+            "consequence": "Subuh Minggu Pak Joyo mengobrak-abrik lapak Pak Haji Darmo yang punya per bekas tapi menolak menjualnya; ia baru melepas per itu dengan syarat Pak Joyo menyervis lima jam miliknya sebelum Jumat."
+          },
+          {
+            "key": "B",
+            "label": "Bikin dari weker Bu Tuti",
+            "consequence": "Pak Joyo membongkar weker kecil kesayangan Bu Tuti, satu-satunya yang punya per cocok, dan memotong per itu dengan tangan yang tidak berhenti gemetar."
+          }
+        ],
+        "default": "A",
+        "default_reason": "Mencari ke luar lebih mudah daripada menyentuh barang Bu Tuti."
+      }
+    },
+    {
+      "day": 3,
+      "slug": "per-pengganti",
+      "title": "Per Pengganti",
+      "situation": "Per baru sudah di tangan, tapi memasangnya butuh dua tangan tambahan: satu menahan poros, satu memutar per sampai tegang tepat. Pak Joyo menolak minta tolong, lalu mengaku tangannya tak sekuat dulu.",
+      "milestone": "m2",
+      "mood_end": "tired",
+      "honest_shadow": "Pak Joyo bilang tangannya 'cuma kesemutan'; bayangannya menyembunyikan tangan di belakang punggung.",
+      "opening_if": {
+        "A": "Lima jam rusak berjajar di bangku, Pak Haji Darmo mengawasi sambil menyeruput teh, dan per pengganti berkilau di kotak kaca kecil.",
+        "B": "Weker Bu Tuti tergeletak terbuka di meja dengan roda-rodanya berjajar rapi di atas kain, dan Pak Joyo menatapnya tanpa bicara."
+      },
+      "decision": {
+        "question": "Siapa memegang poros saat per dipasang?",
+        "options": [
+          {
+            "key": "A",
+            "label": "Rio, tangan muda",
+            "consequence": "Rio memegang poros dengan jari besarnya sambil bercanda tegang; ia mengaku belum pernah memegang sesuatu yang begitu penting, dan tangannya justru stabil."
+          },
+          {
+            "key": "B",
+            "label": "Bu Nining, tangan sabar",
+            "consequence": "Bu Nining menjahit perca selama tiga puluh tahun; ia memegang poros tanpa berkedip dan berkata, 'Ibu pernah bantu Bu Tuti juga, dulu.'"
+          }
+        ],
+        "default": "A",
+        "default_reason": "Rio paling sering ada di bengkel dan paling mudah dimintai tolong."
+      }
+    },
+    {
+      "day": 4,
+      "slug": "detak-pertama",
+      "title": "Detak Pertama",
+      "situation": "Per terpasang, poros diputar, dan jam itu berdetak untuk pertama kali setelah tiga tahun: tiga menit penuh. Pak Joyo berdiri diam lalu duduk di lantai. Detaknya berhenti lagi tepat pukul 17.05, bukan karena rusak; sesuatu seperti menahannya.",
+      "milestone": "m3",
+      "mood_end": "hopeful",
+      "honest_shadow": "Pak Joyo berkata 'baru tiga menit kok'; bayangannya bersandar ke dinding dan menutup muka dengan lengan.",
+      "opening_if": {
+        "A": "Rio bersorak tertahan sambil menutup mulut dengan kedua tangan karena detak itu hanya terdengar kalau semua diam.",
+        "B": "Bu Nining melepas poros dengan hati-hati, menahan napas, dan mendengar detak pertama sebelum siapa pun."
+      },
+      "decision": {
+        "question": "Jam berdetak tapi berhenti 17.05. Malam ini…",
+        "options": [
+          {
+            "key": "A",
+            "label": "Periksa semua roda sampai pagi",
+            "consequence": "Pak Joyo memeriksa tiap roda dengan kaca pembesar sampai fajar, tidak menemukan apa pun yang salah, dan tertidur di meja dengan kacamata di dahi."
+          },
+          {
+            "key": "B",
+            "label": "Duduk menunggu, catat jamnya",
+            "consequence": "Pak Joyo duduk menghadap jam dan mencatat: setiap kali berhenti tepat 17.05 lewat sedikit, seolah ada yang memanggil jam itu pulang."
+          }
+        ],
+        "default": "A",
+        "default_reason": "Seorang tukang jam mencari kerusakan lebih dulu sebelum mencari alasan."
+      }
+    },
+    {
+      "day": 5,
+      "slug": "lima-lewat-lima",
+      "title": "Lima Lewat Lima",
+      "situation": "Jam berhenti lagi tepat 17.05 tiga kali berturut-turut, dan Pak Joyo kehilangan kesabaran untuk pertama kalinya: ia membentak jam itu, lalu malu. Ia menurunkannya dan menyimpannya di bawah bangku kerja. Malam itu ia tahu ia hanya punya satu pertanyaan tersisa: kenapa selalu 17.05?",
+      "milestone": null,
+      "mood_end": "sad",
+      "honest_shadow": "Pak Joyo berkata 'jam ini memang keras kepala'; bayangannya duduk di lantai di samping jam yang disimpan.",
+      "opening_if": {
+        "A": "Pak Joyo membuka mata di atas meja kerja dengan pipi berbekas catatan, dan jam di dinding berhenti 17.05 sekali lagi.",
+        "B": "Buku catatan terbuka di pangkuan Pak Joyo: tiga baris tulisan tangannya, semuanya berakhir dengan 17.05."
+      },
+      "decision": {
+        "question": "Jam disimpan di bawah bangku. Pak Joyo…",
+        "options": [
+          {
+            "key": "A",
+            "label": "Jalan sore ke makam Bu Tuti",
+            "consequence": "Pak Joyo duduk di samping nisan dengan sebungkus teh hangat, bicara pelan, dan pulang dengan ingatan yang kembali: Bu Tuti selalu membunyikan wekernya pukul lima lewat lima."
+          },
+          {
+            "key": "B",
+            "label": "Tanya Bu Nining soal 17.05",
+            "consequence": "Bu Nining meletakkan rantang di bangku dan bercerita: pukul lima lewat lima weker berbunyi, tanda teh sudah jadi dan Pak Joyo harus pulang."
+          }
+        ],
+        "default": "B",
+        "default_reason": "Bu Nining sudah lama menunggu ditanya, dan bertanya lebih mudah daripada berziarah."
+      }
+    },
+    {
+      "day": 6,
+      "slug": "jam-teh",
+      "title": "Jam Teh",
+      "situation": "Rahasia 17.05 terungkap: tiap sore Bu Tuti membunyikan weker untuk memanggil Pak Joyo minum teh. Jam dinding itu tak pernah rusak setelah per diganti: ia hanya berhenti tepat di jam teh, karena Pak Joyo sendiri yang menahan pendulumnya di titik itu agar bunyi itu tak pernah datang sendirian. Besok ulang tahun pernikahan mereka.",
+      "milestone": "m4",
+      "mood_end": "hopeful",
+      "honest_shadow": "Pak Joyo berkata 'aku sudah ikhlas'; bayangannya menuang dua gelas teh.",
+      "opening_if": {
+        "A": "Pak Joyo duduk di tepi nisan sambil menutup gelas teh dengan telapak tangan supaya tetap hangat.",
+        "B": "Bu Nining membuka rantang bertingkat: tingkat atas teh, tengah pisang goreng, dan tingkat bawah kosong, 'untuk jam'."
+      },
+      "decision": {
+        "question": "Pukul 17.05 besok, kursi kosong di samping Pak Joyo…",
+        "options": [
+          {
+            "key": "A",
+            "label": "Dibiarkan kosong",
+            "consequence": "Kursi Bu Tuti dibiarkan kosong dengan segelas teh; Pak Joyo duduk sendirian dengan pintu terbuka menunggu bunyi pertama, sementara Rio dan Bu Nining berdiri di luar."
+          },
+          {
+            "key": "B",
+            "label": "Diisi Bu Nining dan Rio",
+            "consequence": "Bu Nining dan Rio duduk di kursi tamu bersama Pak Joyo seperti keluarga kecil yang canggung; Rio menahan napas agar tak merusak detik itu."
+          }
+        ],
+        "default": "A",
+        "default_reason": "Pak Joyo ingin pertama kali mendengarnya dengan caranya sendiri."
+      }
+    },
+    {
+      "day": 7,
+      "slug": "jam-berdentang",
+      "title": "Jam Berdentang",
+      "situation": "Pukul 17.00 di hari ulang tahun pernikahan ke-30. Teh sudah dituang dan lima menit terasa seperti tiga tahun. Pukul 17.05 jam dinding berdentang, lalu terus berdetak melewati menit itu untuk pertama kalinya.",
+      "milestone": "m5",
+      "mood_end": "happy",
+      "honest_shadow": "Pak Joyo berbisik 'terima kasih, Bu'; bayangannya mengangkat gelas ke bayangan istrinya di kursi kosong.",
+      "opening_if": {
+        "A": "Pak Joyo duduk sendirian dengan gelas kedua penuh dan jarum menunjuk 17.04.",
+        "B": "Tiga gelas di meja, Rio mencuri pandang ke jarum jam, dan jarum menunjuk 17.04."
+      },
+      "finale": {
+        "goal_image": "Jam dinding berdentang pukul 17.05 dan jarum menitnya melewati angka itu; di meja teh mengepul di beberapa gelas, dan kursi Bu Tuti disinari matahari sore.",
+        "next_teaser": "Besok, tokoh baru dengan dunia di dalam benda rumah yang lain sedang menunggu seseorang."
+      }
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "id": "pasar-kotak-bekal",
+  "arc": "sandal-untuk-ibu",
+  "name": "Pasar Kotak Bekal",
+  "container": {
+    "type": "kotak_bekal",
+    "color": "#3f8f9a",
+    "label": "KOTAK BEKAL"
+  },
+  "palette": {
+    "papers": [
+      "#e8d9b4",
+      "#3f8f9a",
+      "#d94f3a",
+      "#7a8f5a",
+      "#f4e3b0",
+      "#a89a78"
+    ],
+    "accent": "#d94f3a",
+    "shadow": "#3a2a1c"
+  },
+  "look": "paper_diorama",
+  "sets": [
+    {
+      "id": "lapak_sandal",
+      "kind": "lapak_pasar",
+      "description": "Lapak Mang Ujang di pasar pagi: terpal oranye, deretan sandal bergantung di tali, satu sandal gunung hitam di tengah.",
+      "props": [
+        {
+          "prop": "awning",
+          "slot": "awning",
+          "color": "#e8782a"
+        },
+        {
+          "prop": "table",
+          "slot": "table",
+          "color": "#6e4a30"
+        },
+        {
+          "prop": "sandal",
+          "slot": "sandal",
+          "color": "#1a1a1a"
+        },
+        {
+          "prop": "kresek",
+          "slot": "kresek"
+        },
+        {
+          "prop": "ground",
+          "slot": "ground",
+          "color": "#a89a78"
+        },
+        {
+          "prop": "sky",
+          "slot": "sky"
+        }
+      ]
+    },
+    {
+      "id": "gang_pasar",
+      "kind": "gang_pasar",
+      "description": "Lorong pasar sempit dengan genangan sehabis hujan, sepeda Raka bersandar ke tiang.",
+      "props": [
+        {
+          "prop": "road",
+          "slot": "road",
+          "color": "#8a8070"
+        },
+        {
+          "prop": "bicycle",
+          "slot": "bicycle",
+          "color": "#3f9a8a"
+        },
+        {
+          "prop": "awning",
+          "slot": "awning",
+          "color": "#3f8f9a"
+        },
+        {
+          "prop": "mist",
+          "slot": "mist"
+        },
+        {
+          "prop": "sky",
+          "slot": "sky"
+        }
+      ]
+    },
+    {
+      "id": "rumah_bimo",
+      "kind": "dapur_rumah",
+      "description": "Dapur dan meja makan kecil di rumah Bimo; paku kosong di dinding tempat layangan biasa tergantung.",
+      "props": [
+        {
+          "prop": "wall_room",
+          "slot": "wall",
+          "color": "#e0d0a4"
+        },
+        {
+          "prop": "table",
+          "slot": "table",
+          "color": "#8c5a36"
+        },
+        {
+          "prop": "kotak_bekal",
+          "slot": "kotak_bekal",
+          "color": "#3f8f9a"
+        },
+        {
+          "prop": "money",
+          "slot": "money"
+        },
+        {
+          "prop": "window",
+          "slot": "window"
+        },
+        {
+          "prop": "kite",
+          "slot": "kite",
+          "color": "#2f5e86"
+        }
+      ]
+    },
+    {
+      "id": "teras_hujan",
+      "kind": "teras_pagar",
+      "description": "Teras rumah petak sehabis hujan: sandal putus tergeletak di anak tangga.",
+      "props": [
+        {
+          "prop": "house",
+          "slot": "house",
+          "color": "#e8d9b4"
+        },
+        {
+          "prop": "fence",
+          "slot": "fence",
+          "color": "#d9c8a0"
+        },
+        {
+          "prop": "sandal",
+          "slot": "sandal",
+          "color": "#2a2a2a"
+        },
+        {
+          "prop": "mist",
+          "slot": "mist"
+        },
+        {
+          "prop": "sky",
+          "slot": "sky"
+        }
+      ]
+    }
+  ],
+  "landmarks": [
+    "lapak sandal Mang Ujang dengan terpal oranye",
+    "kotak bekal toska berisi tabungan Bimo",
+    "paku kosong tempat layangan biru"
+  ],
+  "motifs": [
+    "bunyi receh di kotak bekal",
+    "kresek bening",
+    "bayangan Ibu mengusap kaki",
+    "hitung uang keras-keras"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "tujuh_hari",
+  "name": "7 Hari, 2 Pilihan",
+  "summary": "One lead character reaches one goal in exactly 7 daily episodes. Every episode except the last ends on a two-way choice (A or B) that viewers decide in the comments; the next episode opens on the consequence of the chosen option. Day 7 is the finale: goal reached, no choice, the next character is teased.",
+  "days": 7,
+  "duration_s": [25, 40],
+  "decision": {
+    "options": ["A", "B"],
+    "how_viewers_vote": "write A or B in the comments",
+    "counting": "one vote per account (its first A/B vote); only A and B count, comment volume never decides the story",
+    "winner": "the option with more votes",
+    "tie_or_no_votes": "the episode's declared `default` option",
+    "card_max_words": 8,
+    "rules": [
+      "both options move the lead toward the goal, each in a different way and each with a cost",
+      "never an obviously right option, never 'do nothing'",
+      "each option is a concrete action the character can do on screen tomorrow",
+      "the chosen option is shown, not narrated: its consequence is the next episode's hook"
+    ]
+  },
+  "day_roles": [
+    { "day": 1, "role": "meet the lead, the goal and what stands in the way; first choice" },
+    { "day": 2, "role": "consequence of choice 1; a first small step; new obstacle; choice 2" },
+    { "day": 3, "role": "a helper or a rival enters; choice 3" },
+    { "day": 4, "role": "midpoint: a real win that also costs something; choice 4" },
+    { "day": 5, "role": "lowest point: the plan breaks; choice 5" },
+    { "day": 6, "role": "last push, everything is set up for tomorrow; final choice 6" },
+    { "day": 7, "role": "finale: the goal is reached because of the viewers' 6 choices (recap them in one beat); no choice; tease the next character" }
+  ],
+  "episode_beats": [
+    "hook (0-2 s): the consequence of yesterday's choice is already happening on screen",
+    "recap in one line: \"Kemarin kalian pilih B...\" (day 1: the goal in one line)",
+    "today's event",
+    "turn: something changes the plan",
+    "dilemma: two roads, both reasonable, both with a price",
+    "choice card A / B + \"Tulis A atau B di komentar\" (finale: goal reached + next character teaser)"
+  ],
+  "milestones": { "min": 3, "max": 6, "all_done_by_day": 7 }
+}

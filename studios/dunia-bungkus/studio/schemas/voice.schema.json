@@ -1,0 +1,17 @@
+{
+  "title": "Locked voice for one character (content/characters/<id>/voice.json). ElevenLabs only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["engine", "voice_id", "model_id", "gender", "language", "locked"],
+  "properties": {
+    "engine": { "const": "elevenlabs" },
+    "voice_id": { "type": "string", "minLength": 8, "maxLength": 64, "description": "ElevenLabs voice id. Never change it after the first published episode." },
+    "model_id": { "type": "string", "minLength": 3, "maxLength": 64, "examples": ["eleven_multilingual_v2"] },
+    "gender": { "enum": ["female", "male"], "description": "must equal bible.json gender" },
+    "language": { "enum": ["id", "en"] },
+    "locked": { "const": true },
+    "stability": { "type": "number", "minimum": 0, "maximum": 1 },
+    "similarity_boost": { "type": "number", "minimum": 0, "maximum": 1 },
+    "style": { "type": "number", "minimum": 0, "maximum": 1 }
+  }
+}

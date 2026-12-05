@@ -1,0 +1,195 @@
+{
+ "shots": {
+  "0": {
+   "stats": {
+    "luma_p1": 40.56914520263672,
+    "luma_p50": 179.30572509765625,
+    "luma_p99": 208.3498077392578,
+    "luma_std": 44.87598419189453,
+    "saturation": 0.38557330246913585
+   },
+   "problems": [],
+   "hero_view": "front",
+   "cards": 1,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\docs\\style_lab\\dunia_bungkus\\previz_ep1\\shot_01.png"
+  },
+  "1": {
+   "stats": {
+    "luma_p1": 40.48141098022461,
+    "luma_p50": 176.2584228515625,
+    "luma_p99": 226.81967163085938,
+    "luma_std": 60.92011260986328,
+    "saturation": 0.4960756702372307
+   },
+   "problems": [],
+   "hero_view": null,
+   "cards": 0,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\docs\\style_lab\\dunia_bungkus\\previz_ep1\\shot_02.png"
+  },
+  "2": {
+   "stats": {
+    "luma_p1": 37.000003814697266,
+    "luma_p50": 176.62380981445312,
+    "luma_p99": 242.95849609375,
+    "luma_std": 49.6368293762207,
+    "saturation": 0.4343545600338901
+   },
+   "problems": [],
+   "hero_view": "3q",
+   "cards": 0,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\docs\\style_lab\\dunia_bungkus\\previz_ep1\\shot_03.png"
+  },
+  "3": {
+   "stats": {
+    "luma_p1": 33.061180114746094,
+    "luma_p50": 174.77960205078125,
+    "luma_p99": 217.88931274414062,
+    "luma_std": 39.293060302734375,
+    "saturation": 0.3992403473735173
+   },
+   "problems": [],
+   "hero_view": "side",
+   "cards": 1,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\docs\\style_lab\\dunia_bungkus\\previz_ep1\\shot_04.png"
+  },
+  "4": {
+   "stats": {
+    "luma_p1": 26.887741088867188,
+    "luma_p50": 75.59851837158203,
+    "luma_p99": 209.4087677001953,
+    "luma_std": 40.09013748168945,
+    "saturation": 0.7809870340111353
+   },
+   "problems": [
+    {
+     "level": "warn",
+     "code": "LOOK_LUMA",
+     "what": "saturation=0.78 outside 0.25..0.75 (paper_diorama_dim)",
+     "fix": "change set colours/light or the shot look; exposure is already automatic"
+    }
+   ],
+   "hero_view": null,
+   "cards": 0,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\docs\\style_lab\\dunia_bungkus\\previz_ep1\\shot_05.png"
+  },
+  "5": {
+   "stats": {
+    "luma_p1": 37.14400100708008,
+    "luma_p50": 181.73953247070312,
+    "luma_p99": 244.61720275878906,
+    "luma_std": 59.09336853027344,
+    "saturation": 0.5043623971193415
+   },
+   "problems": [],
+   "hero_view": "3q",
+   "cards": 0,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\docs\\style_lab\\dunia_bungkus\\previz_ep1\\shot_06.png"
+  },
+  "6": {
+   "stats": {
+    "luma_p1": 54.12437057495117,
+    "luma_p50": 185.27413940429688,
+    "luma_p99": 223.60372924804688,
+    "luma_std": 49.628910064697266,
+    "saturation": 0.4379505567659162
+   },
+   "problems": [],
+   "hero_view": "front",
+   "cards": 1,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\docs\\style_lab\\dunia_bungkus\\previz_ep1\\shot_07.png"
+  },
+  "7": {
+   "stats": {
+    "luma_p1": 24.160221099853516,
+    "luma_p50": 99.50801086425781,
+    "luma_p99": 218.78004455566406,
+    "luma_std": 46.6215705871582,
+    "saturation": 0.3033640613652869
+   },
+   "problems": [],
+   "hero_view": "side",
+   "cards": 0,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\docs\\style_lab\\dunia_bungkus\\previz_ep1\\shot_08.png"
+  },
+  "8": {
+   "stats": {
+    "luma_p1": 35.93517303466797,
+    "luma_p50": 177.9935302734375,
+    "luma_p99": 213.4763641357422,
+    "luma_std": 63.9197998046875,
+    "saturation": 0.487047257020092
+   },
+   "problems": [],
+   "hero_view": null,
+   "cards": 0,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\docs\\style_lab\\dunia_bungkus\\previz_ep1\\shot_09.png"
+  },
+  "9": {
+   "stats": {
+    "luma_p1": 22.0,
+    "luma_p50": 83.80728912353516,
+    "luma_p99": 253.958740234375,
+    "luma_std": 66.79611206054688,
+    "saturation": 0.5172241814935851
+   },
+   "problems": [
+    {
+     "level": "warn",
+     "code": "LOOK_LUMA",
+     "what": "luma_p99=253.96 outside 190..252 (paper_diorama_night)",
+     "fix": "change set colours/light or the shot look; exposure is already automatic"
+    }
+   ],
+   "hero_view": "3q",
+   "cards": 0,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\docs\\style_lab\\dunia_bungkus\\previz_ep1\\shot_10.png"
+  },
+  "10": {
+   "stats": {
+    "luma_p1": 37.44749450683594,
+    "luma_p50": 153.57431030273438,
+    "luma_p99": 252.9406280517578,
+    "luma_std": 61.476661682128906,
+    "saturation": 0.5198593031348342
+   },
+   "problems": [
+    {
+     "level": "warn",
+     "code": "LOOK_LUMA",
+     "what": "luma_p99=252.94 outside 205..250 (paper_diorama)",
+     "fix": "change set colours/light or the shot look; exposure is already automatic"
+    }
+   ],
+   "hero_view": null,
+   "cards": 1,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\docs\\style_lab\\dunia_bungkus\\previz_ep1\\shot_11.png"
+  },
+  "11": {
+   "stats": {
+    "luma_p1": 42.246280670166016,
+    "luma_p50": 178.22561645507812,
+    "luma_p99": 208.65982055664062,
+    "luma_std": 44.71977615356445,
+    "saturation": 0.3900347600459937
+   },
+   "problems": [
+    {
+     "level": "fail",
+     "code": "HAND_HIDDEN",
+     "what": "mbah L hand/forearm 60% hidden behind the held prop: the grip does not read",
+     "fix": "hold the prop lower or smaller (\"at\", item w/h), or keep the default chest hold"
+    },
+    {
+     "level": "fail",
+     "code": "HAND_HIDDEN",
+     "what": "mbah R hand/forearm 61% hidden behind the held prop: the grip does not read",
+     "fix": "hold the prop lower or smaller (\"at\", item w/h), or keep the default chest hold"
+    }
+   ],
+   "hero_view": "front",
+   "cards": 1,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\docs\\style_lab\\dunia_bungkus\\previz_ep1\\shot_12.png"
+  }
+ },
+ "board": []
+}

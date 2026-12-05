@@ -1,0 +1,22 @@
+{
+  "id": "surat-mbah-sum",
+  "title": "Surat untuk Mbah Sum",
+  "status": "active",
+  "format": "tujuh_hari",
+  "lead": "mbah-sum",
+  "supporting": [
+    "laras",
+    "pak-anwar",
+    "pak-rt",
+    "dimas"
+  ],
+  "world": "kampung-kaleng-biskuit",
+  "premise": "Sudah 40 hari kotak pos Mbah Sum kosong sejak HP-nya jatuh dan nomor cucunya hilang. Tiap malam ia menulis surat 'Untuk: Kamu' tanpa alamat dan menyimpannya di kaleng biskuit. Penonton membantu Mbah menemukan ke mana surat itu harus pergi.",
+  "goal": "Surat-surat Mbah Sum sampai ke Dimas, cucunya, dan Dimas pulang di ulang tahun Mbah ke-70 di hari ke-7.",
+  "interaction": {
+    "mode": "two_choice",
+    "how_viewers_join": "Tulis A atau B di komentar; pilihan dengan suara terbanyak dijalankan Mbah besok."
+  },
+  "language": "id",
+  "episodes_planned": 7
+}

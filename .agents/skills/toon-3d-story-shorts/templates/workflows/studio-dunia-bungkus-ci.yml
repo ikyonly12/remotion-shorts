@@ -1,0 +1,41 @@
+# Dunia Bungkus studio: static checks on every change to the studio (no rendering).
+name: "Studio dunia-bungkus: CI"
+
+on:
+  push:
+    paths:
+      - "studios/dunia-bungkus/**"
+      - ".github/workflows/studio-dunia-bungkus-*.yml"
+  pull_request:
+    paths:
+      - "studios/dunia-bungkus/**"
+
+concurrency:
+  group: studio-dunia-bungkus-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: studios/dunia-bungkus
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: studios/dunia-bungkus/package-lock.json
+      - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r previz/requirements.txt
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: node studio.mjs gates
+      - run: node studio.mjs selftest
+      - run: npx tsc --noEmit
+      - run: npx eslint engine

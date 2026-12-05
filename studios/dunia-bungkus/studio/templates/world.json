@@ -1,0 +1,170 @@
+{
+  "id": "<world-id>",
+  "arc": "<arc-id>",
+  "name": "TODO nama dunia",
+  "container": {
+    "type": "rantang",
+    "color": "#c9cfcc",
+    "label": "TODO LABEL"
+  },
+  "palette": {
+    "papers": [
+      "#d9c9a0",
+      "#8a6a3a",
+      "#5f7a8a",
+      "#c9a05a",
+      "#3f4a3a",
+      "#e8dcc0"
+    ],
+    "accent": "#c9a05a",
+    "shadow": "#2a2016"
+  },
+  "look": "paper_diorama_dim",
+  "sets": [
+    {
+      "id": "bengkel_emperan",
+      "kind": "bengkel_emperan",
+      "description": "TODO deskripsi tempat ini: apa yang terlihat di dalam wadah",
+      "props": [
+        {
+          "prop": "wall_room",
+          "slot": "wall",
+          "color": "#cbb98e"
+        },
+        {
+          "prop": "table",
+          "slot": "bench",
+          "color": "#7a4f30"
+        },
+        {
+          "prop": "clock",
+          "slot": "wall_clock"
+        },
+        {
+          "prop": "lamp_teplok",
+          "slot": "lamp"
+        },
+        {
+          "prop": "radio",
+          "slot": "radio"
+        },
+        {
+          "prop": "tea_glass",
+          "slot": "tea"
+        },
+        {
+          "prop": "gear",
+          "slot": "bench_parts"
+        }
+      ]
+    },
+    {
+      "id": "ruang_belakang",
+      "kind": "ruang_belakang",
+      "description": "TODO deskripsi tempat ini: apa yang terlihat di dalam wadah",
+      "props": [
+        {
+          "prop": "wall_room",
+          "slot": "wall",
+          "color": "#d8c9a4"
+        },
+        {
+          "prop": "clock",
+          "slot": "clock"
+        },
+        {
+          "prop": "rattan_chair",
+          "slot": "chair",
+          "color": "#8a5a2a"
+        },
+        {
+          "prop": "window",
+          "slot": "window"
+        },
+        {
+          "prop": "calendar",
+          "slot": "calendar"
+        },
+        {
+          "prop": "photo_frame",
+          "slot": "photo"
+        }
+      ]
+    },
+    {
+      "id": "pasar_loak",
+      "kind": "pasar_loak",
+      "description": "TODO deskripsi tempat ini: apa yang terlihat di dalam wadah",
+      "props": [
+        {
+          "prop": "awning",
+          "slot": "awning",
+          "color": "#b8352a"
+        },
+        {
+          "prop": "table",
+          "slot": "table",
+          "color": "#6e4a30"
+        },
+        {
+          "prop": "gear",
+          "slot": "table_parts"
+        },
+        {
+          "prop": "alarm_clock",
+          "slot": "table_clock"
+        },
+        {
+          "prop": "ground",
+          "slot": "ground",
+          "color": "#a89a78"
+        },
+        {
+          "prop": "sky",
+          "slot": "sky"
+        }
+      ]
+    },
+    {
+      "id": "dapur_sore",
+      "kind": "dapur_sore",
+      "description": "TODO deskripsi tempat ini: apa yang terlihat di dalam wadah",
+      "props": [
+        {
+          "prop": "wall_room",
+          "slot": "wall",
+          "color": "#d9c9a0"
+        },
+        {
+          "prop": "table",
+          "slot": "table",
+          "color": "#8c5a36"
+        },
+        {
+          "prop": "tea_glass",
+          "slot": "tea"
+        },
+        {
+          "prop": "rantang",
+          "slot": "rantang",
+          "color": "#c9cfcc"
+        },
+        {
+          "prop": "window",
+          "slot": "window"
+        }
+      ]
+    }
+  ],
+  "landmarks": [
+    "TODO tulis konkret",
+    "TODO tulis konkret",
+    "TODO tulis konkret"
+  ],
+  "motifs": [
+    "TODO tulis konkret",
+    "TODO tulis konkret",
+    "TODO tulis konkret",
+    "TODO tulis konkret"
+  ]
+}

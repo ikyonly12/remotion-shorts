@@ -1,0 +1,17 @@
+{
+  "_doc": "Household objects that HOLD an episode's world (upgrade 3). `prop` is the painter prop that draws it (previz/props.py). A world may only use a container that is listed here AND whose prop exists in the painter. To add one: write the painter prop first, then list it.",
+  "containers": {
+    "kaleng_biskuit": {
+      "prop": "tin",
+      "about": "round biscuit tin with a rolled lip and a lid leaning beside it; the world sits inside the rim"
+    },
+    "rantang": {
+      "prop": "rantang",
+      "about": "three-tier enamel tiffin carrier with a bail handle; each tier can be one place of the story"
+    },
+    "kotak_bekal": {
+      "prop": "kotak_bekal",
+      "about": "rectangular plastic lunch box seen slightly from above, lid open; the world sits in the box"
+    }
+  }
+}

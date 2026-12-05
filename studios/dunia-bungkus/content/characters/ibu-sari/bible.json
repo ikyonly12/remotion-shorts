@@ -1,0 +1,41 @@
+{
+  "id": "ibu-sari",
+  "display_name": "Ibu Sari",
+  "role": "support",
+  "gender": "female",
+  "age_group": "adult",
+  "personality": [
+    "pekerja keras",
+    "selalu bilang tidak capek",
+    "lembut",
+    "menyimpan rahasia sendiri"
+  ],
+  "speech_style": "Bahasa Indonesia lembut yang diselingi 'Nak' dan 'nggak apa-apa'; tertawa kecil untuk menutupi lelah.",
+  "appearance": {
+    "body": "adult",
+    "skin": "#d1946a",
+    "hair": {
+      "style": "sanggul",
+      "color": "#1a120c"
+    },
+    "top": {
+      "style": "kebaya",
+      "color": "#7a8f5a",
+      "accent": "#e8dcb0"
+    },
+    "bottom": {
+      "style": "jarik",
+      "color": "#6a4a2a",
+      "accent": "#b08a5a"
+    },
+    "headwear": {
+      "style": "caping",
+      "color": "#d9b45a",
+      "accent": "#8a6a2a"
+    }
+  },
+  "never": [
+    "mengeluh soal capek atau sandalnya",
+    "memarahi Bimo dengan kasar"
+  ]
+}

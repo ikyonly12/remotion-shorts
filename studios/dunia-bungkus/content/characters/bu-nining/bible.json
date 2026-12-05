@@ -1,0 +1,36 @@
+{
+  "id": "bu-nining",
+  "display_name": "Bu Nining",
+  "role": "support",
+  "gender": "female",
+  "age_group": "adult",
+  "personality": [
+    "hangat",
+    "cerewet halus",
+    "pengamat yang baik",
+    "menyimpan cerita"
+  ],
+  "speech_style": "Logat Jawa-Betawi yang riang, sering memotong dengan 'wis to', 'ya Pak ya'; membawa makanan sebelum membawa nasihat.",
+  "appearance": {
+    "body": "adult",
+    "skin": "#d9a27a",
+    "hair": {
+      "style": "sanggul",
+      "color": "#2a1a14",
+      "accent": "#c9a05a"
+    },
+    "top": {
+      "style": "kebaya",
+      "color": "#3f8f7a",
+      "accent": "#f0e0b8"
+    },
+    "bottom": {
+      "style": "skirt",
+      "color": "#5a3a6a"
+    }
+  },
+  "never": [
+    "menggurui Pak Joyo",
+    "menyebut Bu Tuti dengan nada kasihan"
+  ]
+}

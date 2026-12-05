@@ -1,0 +1,21 @@
+{
+  "id": "jam-pak-joyo",
+  "title": "Jam Pak Joyo",
+  "status": "active",
+  "format": "tujuh_hari",
+  "lead": "pak-joyo",
+  "supporting": [
+    "rio",
+    "bu-nining",
+    "pak-haji-darmo"
+  ],
+  "world": "emperan-rantang",
+  "premise": "Pak Joyo (58) memperbaiki jam siapa pun di emperan toko, tapi jam dinding di rumahnya berhenti pukul 17.05 sejak istrinya meninggal tiga tahun lalu. Ia selalu bilang jam itu 'lagi istirahat'. Tujuh hari sebelum ulang tahun pernikahan mereka, ia akhirnya membuka punggung jam itu.",
+  "goal": "Jam dinding peninggalan Bu Tuti berdetak dan berdentang lagi tepat pukul 17.05 di hari ke-7, ulang tahun pernikahan ke-30.",
+  "interaction": {
+    "mode": "two_choice",
+    "how_viewers_join": "Tulis A atau B di komentar; pilihan dengan suara terbanyak dijalankan Pak Joyo besok."
+  },
+  "language": "id",
+  "episodes_planned": 7
+}

@@ -1,0 +1,36 @@
+{
+  "id": "laras",
+  "display_name": "Laras",
+  "role": "support",
+  "gender": "female",
+  "age_group": "child",
+  "personality": [
+    "ceria",
+    "suka ikut campur",
+    "setia",
+    "tak bisa menyimpan rahasia lama"
+  ],
+  "speech_style": "Anak sembilan tahun yang bicara cepat dan memotong kalimat, memanggil 'Mbah' dengan nada tinggi, suka bilang 'kok bisa sih?'.",
+  "appearance": {
+    "body": "kid",
+    "skin": "#e2ac80",
+    "hair": {
+      "style": "pigtails",
+      "color": "#2a1608",
+      "accent": "#e0607a"
+    },
+    "top": {
+      "style": "kaos",
+      "color": "#d9a640",
+      "accent": "#f4e3b0"
+    },
+    "bottom": {
+      "style": "skirt",
+      "color": "#2d4987"
+    }
+  },
+  "never": [
+    "berbohong kepada Mbah",
+    "menertawakan Mbah"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "character": "bimo",
+  "arc": "sandal-untuk-ibu",
+  "goal": "Bimo membelikan sandal baru Rp 85.000 untuk Ibu dan memberikannya di hari ulang tahun Ibu, hari ke-7.",
+  "milestones": [
+    {
+      "id": "m1",
+      "description": "Bimo mendapat penghasilan pertamanya",
+      "status": "pending",
+      "episode": null
+    },
+    {
+      "id": "m2",
+      "description": "Tabungan Bimo melewati separuh harga sandal",
+      "status": "pending",
+      "episode": null
+    },
+    {
+      "id": "m3",
+      "description": "Ibu tahu tujuan tabungan Bimo",
+      "status": "pending",
+      "episode": null
+    },
+    {
+      "id": "m4",
+      "description": "Bimo memberikan sandal baru kepada Ibu di hari ulang tahunnya",
+      "status": "pending",
+      "episode": null
+    }
+  ],
+  "state": {
+    "mood": "hopeful",
+    "situation": "Punya Rp 12.500 di kotak bekal dan sandal Rp 85.000 yang ia incar"
+  },
+  "facts": [
+    {
+      "subject": "bimo",
+      "attribute": "umur",
+      "value": "10 tahun, kelas 4 SD",
+      "since_episode": 0
+    },
+    {
+      "subject": "ibu-sari",
+      "attribute": "pekerjaan",
+      "value": "menjual sayur keliling sejak subuh dengan caping",
+      "since_episode": 0
+    },
+    {
+      "subject": "sandal-ibu",
+      "attribute": "kondisi",
+      "value": "sandal jepit tipis, sudah tiga kali putus",
+      "since_episode": 0
+    },
+    {
+      "subject": "sandal-incaran",
+      "attribute": "harga",
+      "value": "Rp 85.000, sandal gunung hitam di lapak Mang Ujang",
+      "since_episode": 0
+    },
+    {
+      "subject": "kotak-bekal",
+      "attribute": "isi",
+      "value": "Rp 12.500 pada hari 1",
+      "since_episode": 0
+    }
+  ],
+  "promises": [],
+  "last_episode": 0,
+  "decisions": []
+}

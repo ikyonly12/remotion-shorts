@@ -1,0 +1,42 @@
+{
+  "id": "pak-anwar",
+  "display_name": "Pak Anwar",
+  "role": "support",
+  "gender": "male",
+  "age_group": "adult",
+  "personality": [
+    "ramah",
+    "selalu terburu-buru",
+    "diam-diam perhatian"
+  ],
+  "speech_style": "Logat Betawi ringan, cepat, sering menyelipkan 'Mbah, maaf, buru-buru ya' sambil tetap berhenti lebih lama dari yang ia akui.",
+  "appearance": {
+    "body": "adult",
+    "skin": "#d9a27a",
+    "hair": {
+      "style": "short",
+      "color": "#2a1a10"
+    },
+    "top": {
+      "style": "uniform",
+      "color": "#b59a5e",
+      "accent": "#d8c28a"
+    },
+    "bottom": {
+      "style": "pants",
+      "color": "#3a4a5a"
+    },
+    "headwear": {
+      "style": "cap",
+      "color": "#3b4a5a",
+      "accent": "#2a3440"
+    },
+    "accessory": [
+      "mailbag"
+    ]
+  },
+  "never": [
+    "membuka surat orang",
+    "membentak Mbah"
+  ]
+}
