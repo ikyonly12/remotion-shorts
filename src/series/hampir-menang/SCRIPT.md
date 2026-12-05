@@ -1,10 +1,10 @@
 # Hampir Menang (Near-Miss Effect)
 
 - Slug: `hampir-menang`
-- Arketipe: `kampung_pangkalan_ojek` (bespoke — pangkalan ojek: shelter, bangku, motor parkir, warung kopi; BUKAN simpang jalan raya hihu, BUKAN kolam lele)
+- Arketipe: `ks_kampung_betawi_pinggir_kota_27945` (L124 SitePlan, typology kampung_betawi_pinggir_kota - bespoke — pangkalan ojek: shelter, bangku, motor parkir, warung kopi; BUKAN simpang jalan raya hihu, BUKAN kolam lele)
 - Mood: `golden_sore` (sore hari, matahari rendah keemasan el 17°, god rays world-anchored terlihat jelas — BUKAN dawn/subuh, BUKAN dusk_twilight ep10, BUKAN golden_afternoon hihu)
 - Layout jalan: `bend` (jalan membelok ke kiri di ujung utara — BUKAN straight, BUKAN plaza ep10)
-- Street seed: `20261207` (unik — belum pernah dipakai; bukan 20261205 ep10)
+- Street seed: `527945` (L124 SitePlan roll - unik — belum pernah dipakai; bukan 20261205 ep10)
 - Format: `live_experiment` (hipotesis "hampir menang = tinggal sekali lagi" → trial berulang → hasil: otak ditipu)
 - Look: `teal_orange_cinema` · world: `market` (pangkalan + warung kopi)
 - Naskah: 165 kata · 10 baris suara · durasi suara 62,92 detik · pacing 2,62 kata/detik (di bawah target 2,95 karena batas kecepatan prosodi; dalam band gate 2,3–3,8)

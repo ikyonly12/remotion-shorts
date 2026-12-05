@@ -1,9 +1,15 @@
 // Hampir Menang — World (v3.3).
-// kampung_pangkalan_ojek (BESPOKE) x golden_sore: pangkalan ojek di
-// tikungan jalan — layout "bend" (seed 20261207), shelter warung kopi di
-// hero lot kanan, 2 motor parkir (kickstand down), papan skor
-// "HAMPIR MENANG: 47", plus the isolated 3D near-miss brain cutaway
-// chamber (z = 140).
+// ks_kampung_betawi_pinggir_kota_27945 (L124 SitePlan, typology
+// kampung_betawi_pinggir_kota) x golden_sore: pangkalan ojek di tikungan
+// jalan — layout "bend" (seed 527945, SitePlan fingerprint 654ecd27),
+// shelter warung kopi di hero lot kanan, 2 motor parkir (kickstand down),
+// papan skor "HAMPIR MENANG: 47", plus the isolated 3D near-miss brain
+// cutaway chamber (z = 140).
+// NOTE (L124, landed 2026-12-05 12:50 WIB mid-production): the archetype is
+// rolled by scripts/plan_site.mjs, not hand-picked — the parent task's
+// kampung_pangkalan_ojek is superseded by the plan's bespoke archetype
+// ks_kampung_betawi_pinggir_kota_27945 (unique per episode, same spirit:
+// a bespoke ojek-base setting, never reused).
 //
 // L034 / L036 (ep07 root causes — fixed here from the FIRST build, not
 // patched later): every on-screen hero/listener changes `expr` at least
@@ -23,7 +29,7 @@
 //   fronts, never bare side walls.
 // L037 — god rays WORLD-anchored (godRaysAnchor: "world", shimmer 0.2) so
 //   the beams sit on the same rooftop in every still; golden sore sun
-//   el 17 deg, godRaysOpacity 0.18 — rays must be VISIBLE in stills.
+//   el 17 deg, godRaysOpacity 0.26 (FIX R1, was 0.18) — rays must be VISIBLE in stills.
 // L087 — cast rotation N=3: Bagas (custom ojek-orange + cap) / Pak RT
 //   (custom green + peci) / Neng Sari (preset neng_sari_bob_kacamata,
 //   NEVER worn before) — none worn in ep08/ep09/ep10.
@@ -51,6 +57,7 @@ import { LightKey } from "../../core/lights";
 import { createPBRSignPost } from "../../core/pbrProps";
 import { synthesizeMoodRecipe } from "../../core/sceneBlueprint";
 import { createSeedFromStoryTag, defineBespokeStreetSetting } from "../../core/storyWorldSettings";
+import { SITE_PLAN } from "./site"; // L124: the street SitePlan - gates replay its literals
 import { signBoardTex } from "../../core/textures";
 import {
   ArmPose,
@@ -227,8 +234,8 @@ function createNearMissBrainRig(opts: { key: string }): {
     });
     return new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.045, 8), mat);
   };
-  group.add(mkTube(new THREE.Vector3(-1.9, 2.55, 0.5), "#ffb03a"));
-  group.add(mkTube(new THREE.Vector3(0.6, 2.55, 0.5), "#3ab8a0"));
+  group.add(mkTube(new THREE.Vector3(-1.3, 2.55, 0.5), "#ffb03a")); // FIX R1: tube starts follow the plaques inward
+  group.add(mkTube(new THREE.Vector3(0.25, 2.55, 0.5), "#3ab8a0")); // FIX R1: tube starts follow the plaques inward
   // Stepped desire bars (L047): 0.55 / 0.85 / 1.15 — last >= 2x first.
   const barCols = ["#4f6d82", "#c96a2e", "#a8382c"];
   const barHeights = [0.55, 0.85, 1.15];
@@ -257,10 +264,10 @@ function createNearMissBrainRig(opts: { key: string }): {
     mesh.position.set(x, y, z);
     group.add(mesh);
   };
-  mkLabel("hm_lbl_hampir", ["HAMPIR MENANG"], 1.9, 0.62, -1.9, 3.0, 0.62);
-  mkLabel("hm_lbl_menang", ["MENANG BENERAN"], 1.9, 0.62, 0.6, 3.0, 0.62);
-  mkLabel("hm_lbl_striatum", ["STRIATUM + INSULA"], 1.9, 0.55, -0.7, 0.95, 0.62, "#a8382c");
-  mkLabel("hm_lbl_grafik", ["MAKIN KALAH,", "MAKIN PENGIN MAIN"], 1.9, 0.62, 1.55, 2.05, 0.62);
+  mkLabel("hm_lbl_hampir", ["HAMPIR MENANG"], 1.3, 0.62, -1.3, 3.0, 0.62); // FIX R1: was w 1.9 @ x -1.9 — cut at the left frame edge
+  mkLabel("hm_lbl_menang", ["MENANG BENERAN"], 1.3, 0.62, 0.25, 3.0, 0.62); // FIX R1: was w 1.9 @ x 0.6 — cut at the right frame edge
+  mkLabel("hm_lbl_striatum", ["STRIATUM + INSULA"], 1.3, 0.55, -0.35, 0.95, 0.62, "#a8382c"); // FIX R1: was w 1.9 @ x -0.7 — subtitle sat on the plaque text
+  mkLabel("hm_lbl_grafik", ["MAKIN KALAH,", "MAKIN PENGIN MAIN"], 1.4, 0.62, 1.45, 2.05, 0.62); // FIX R1: was w 1.9 @ x 1.55 — right edge cut
   const update = (t: number): void => {
     brainMat.emissiveIntensity = 0.7 + 0.3 * Math.sin(t * 2.0);
     brain.scale.y = 0.82 + 0.03 * Math.sin(t * 2.0);
@@ -332,21 +339,23 @@ export function createHampirMenangWorld(): StoryWorld {
       // L122: far background is never bare fog — kampung silhouettes for
       // a pangkalan ojek at a street bend, golden sore.
       setting: "pangkalan ojek kampung di tikungan jalan, sore hari",
-      farField: { theme: "kampung" },
+      farField: { theme: "kampung", landmarks: ["kelapa", "minaret", "tower_bts"] }, // L124 SitePlan far field
     }),
   );
 
-  // 1. Bespoke kampung_pangkalan_ojek BEND street (5.0 m carriageway,
-  //    bend left at z=6, 16 m side leg to -X) with reserved hero lot for
-  //    the pangkalan shelter. NO gutter (opt-in default false, L061) —
-  //    never a ditch in front of the hero lot. Seed 20261207 is fresh
-  //    (L079/L089 — createSeedFromStoryTag would hash the tag; the
-  //    explicit literal is replayable by the gates and recorded in the
-  //    ledger). L033/L035: `sideDetail: "both"` dresses every house side
-  //    the cameras can see (down-the-bend shots), so no bare plaster
-  //    side wall ever fills a frame.
+  // 1. L124 SitePlan BEND street (3.5 m carriageway, bend left at z=6,
+  //    16 m side leg to -X) with reserved hero lot for the pangkalan
+  //    shelter. NO gutter (opt-in default false, L061) — never a ditch
+  //    in front of the hero lot (the selokan signature runs along the
+  //    road's EAST edge, north leg only, clear of every staging spot).
+  //    Archetype/seed/length/width/edges come from SITE_PLAN (rolled by
+  //    scripts/plan_site.mjs, fingerprint 654ecd27) — the gates replay
+  //    these literals verbatim, so keep them in sync with site.ts.
+  //    L033/L035: `sideDetail: "both"` dresses every house side the
+  //    cameras can see (down-the-bend shots), so no bare plaster side
+  //    wall ever fills a frame.
   const bespokePal = defineBespokeStreetSetting({
-    id: "kampung_pangkalan_ojek",
+    id: "ks_kampung_betawi_pinggir_kota_27945",
     description: "Pangkalan ojek sore hari: shelter warung kopi + motor parkir di tikungan jalan kampung",
     walls: ["#e8dcc8", "#d9c9a8", "#e4cfb8", "#d2dbd0"],
     accents: ["#3f586e", "#874b34", "#4a6656"],
@@ -354,7 +363,7 @@ export function createHampirMenangWorld(): StoryWorld {
     kinds: ["warung_shophouse", "corner_kiosk", "house_1f_classic", "house_2f_balkon"],
     roadPbr: "asphalt_02",
     roadCol: "#52565c",
-    defaultWidthM: 5.0,
+    defaultWidthM: 3.5, // L124: SitePlan alley width
     openGardenChance: 0.06,
     posterLines: ["PANGKALAN OJEK", "RT 05"],
   });
@@ -362,17 +371,20 @@ export function createHampirMenangWorld(): StoryWorld {
   void _seedCheck;
   const street = createVillageStreet({
     key: "hm_jalan",
-    archetype: "kampung_pangkalan_ojek",
+    archetype: "ks_kampung_betawi_pinggir_kota_27945", // L124 SitePlan (typology kampung_betawi_pinggir_kota)
     customPalette: bespokePal,
     assets,
-    seed: 20261207,
-    lengthM: 46,
-    alleyWidthM: 5.0,
-    layout: "bend",
-    bendDir: "left",
+    seed: 527945, // L124 SitePlan
+    lengthM: 44, // L124 SitePlan
+    alleyWidthM: 3.5, // L124 SitePlan
+    layout: "bend", // L124 SitePlan
+    bendDir: "left", // L124 SitePlan
+    edgeLeft: "houses", // L124 SitePlan
+    edgeRight: "houses", // L124 SitePlan
     bendAt: 6,
     bendLegM: 16,
-    reserveHeroLot: { side: "right", z: -4.0, width: 6.0 },
+    reserveHeroLot: { side: "right", z: -4.0, width: 6.2 }, // L124 SitePlan (hero on the houses side)
+    site: SITE_PLAN, // L124: palette/grammar/plot rhythm come from the plan
     sideDetail: "both",
   });
   root.add(street.group);
@@ -431,6 +443,91 @@ export function createHampirMenangWorld(): StoryWorld {
   moto2.setKickstand?.(1);
   root.add(moto2.group);
 
+  // 4b. L124 SitePlan signatures — "only here" features of
+  //    kampung_betawi_pinggir_kota (SITE_PLAN.signatures). Each is a real,
+  //    visible set piece named sig_<id> (the gate checks the name in this
+  //    file; the stills check a viewer can actually see it). All three sit
+  //    on the road's EAST edge / the lot's west strip, where the south
+  //    cameras look — never on the west side, which no shot frames.
+  const sigMat = (color: string, roughness = 0.85): THREE.MeshStandardMaterial =>
+    new THREE.MeshStandardMaterial({ color, roughness });
+  // sig_selokan_terbuka_papan — open roadside ditch with plank crossings,
+  // along the road's east edge (x 1.95..2.65), north leg z -12..-3 only:
+  // it never reaches the S2 camera [2.2,-1.8], the motors, or the lot's
+  // south strip. Two concrete lips + a dark water strip + planks at
+  // z -4.5 / -8.5. Reads in S6 (right of the papan) and S1/S3.
+  const sig_selokan_terbuka_papan = new THREE.Group();
+  sig_selokan_terbuka_papan.name = "sig_selokan_terbuka_papan";
+  const ditchWater = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.04, 9), sigMat("#2c3326", 0.35));
+  ditchWater.position.set(2.3, 0.03, -7.5);
+  sig_selokan_terbuka_papan.add(ditchWater);
+  for (const lx of [1.95, 2.65]) {
+    const lip = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.18, 9), sigMat("#6b6f66"));
+    lip.position.set(lx, 0.09, -7.5);
+    sig_selokan_terbuka_papan.add(lip);
+  }
+  for (const pz of [-4.5, -8.5]) {
+    const plank = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.06, 0.4), sigMat("#8a6a45"));
+    plank.position.set(2.3, 0.2, pz);
+    sig_selokan_terbuka_papan.add(plank);
+  }
+  root.add(sig_selokan_terbuka_papan);
+  // sig_tiang_listrik_kabel_penuh — electric pole choked with cables at
+  // the road's east edge [2.0,-9.0]; reads in S6 (left of the papan skor,
+  // ~17 deg clear of it) without ever blocking a hero or the papan.
+  const sig_tiang_listrik_kabel_penuh = new THREE.Group();
+  sig_tiang_listrik_kabel_penuh.name = "sig_tiang_listrik_kabel_penuh";
+  const tiangPole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 7.0, 10), sigMat("#3a332b"));
+  tiangPole.position.set(2.0, 3.5, -9.0);
+  sig_tiang_listrik_kabel_penuh.add(tiangPole);
+  const tiangArm = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.1, 0.1), sigMat("#4a3f30"));
+  tiangArm.position.set(2.0, 6.4, -9.0);
+  sig_tiang_listrik_kabel_penuh.add(tiangArm);
+  for (const dx of [-0.7, -0.25, 0.25, 0.7]) {
+    const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.12, 8), sigMat("#d8d3c8"));
+    knob.position.set(2.0 + dx, 6.5, -9.0);
+    sig_tiang_listrik_kabel_penuh.add(knob);
+  }
+  root.add(sig_tiang_listrik_kabel_penuh);
+  createCatenaryCable(root, [2.0, 6.4, -9.0], [7.5, 4.2, -4.0], { sag: 0.5, color: "#1d2229", radius: 0.012 });
+  createCatenaryCable(root, [2.0, 6.4, -9.0], [-2.5, 4.5, -9.5], { sag: 0.4, color: "#1d2229", radius: 0.012 });
+  // sig_warung_rokok_pinggir — small roadside cigarette kiosk on the lot's
+  // west strip [1.4,-6.6]: counter + slanted roof + WARUNG ROKOK sign +
+  // coloured pack boxes. Reads in S6 (left of the papan, ~7 deg clear of
+  // it) and S3; 4.8 m north of the S2 camera [2.2,-1.8], so it never
+  // crowds the low-reveal lens.
+  const sig_warung_rokok_pinggir = new THREE.Group();
+  sig_warung_rokok_pinggir.name = "sig_warung_rokok_pinggir";
+  const kioskCounter = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.9, 0.8), sigMat("#7a5a38"));
+  kioskCounter.position.set(1.4, 0.45, -6.6);
+  sig_warung_rokok_pinggir.add(kioskCounter);
+  const kioskRoof = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 1.1), sigMat("#94543b"));
+  kioskRoof.position.set(1.4, 1.05, -6.6);
+  kioskRoof.rotation.z = 0.12;
+  sig_warung_rokok_pinggir.add(kioskRoof);
+  const kioskSignTex = signBoardTex("hm_warung_rokok", ["WARUNG ROKOK"], {
+    style: "papan_kayu_cat",
+    w: 512,
+    h: 128,
+    bg: "#5c3f28",
+    accentBg: "#8a3d16",
+    textCol: "#f2e7ce",
+    fontSize: 44,
+  });
+  kioskSignTex.repeat.x = 1;
+  const kioskSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.1, 0.28),
+    new THREE.MeshBasicMaterial({ map: kioskSignTex, side: THREE.FrontSide, transparent: false, opacity: 1 }),
+  );
+  kioskSign.position.set(1.4, 0.55, -6.19);
+  sig_warung_rokok_pinggir.add(kioskSign);
+  for (const [i, pc] of ["#c0392b", "#2e86c1", "#f1c40f", "#27ae60"].entries()) {
+    const pack = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.1), sigMat(pc, 0.5));
+    pack.position.set(1.05 + i * 0.24, 0.95, -6.6);
+    sig_warung_rokok_pinggir.add(pack);
+  }
+  root.add(sig_warung_rokok_pinggir);
+
   // 5. Limasan vista house closing the street-end vista behind the
   //    pangkalan (L004: the limasan building type; dressed front faces
   //    +z toward the street cameras, never empty fog).
@@ -451,7 +548,7 @@ export function createHampirMenangWorld(): StoryWorld {
 
   // 6. CC0 dressing — all grounded on shoulders / the lot, every placement
   //    declared in breakdown.ts (world audit replays these coordinates).
-  //    Fresh coordinates generated for seed 20261207 — never copied.
+  //    Fresh coordinates generated for seed 527945 — never copied.
   root.add(placeCC0Model(assets.glbs.anthurium_botany_01, { pos: [5.2, 0, -0.6], targetHeight: 0.68 }));
   root.add(placeCC0Model(assets.glbs.fern_02, { pos: [-4.5, 0, -3.4], targetHeight: 0.62 }));
   root.add(placeCC0Model(assets.glbs.metal_trash_can, { pos: [3.2, 0, -2.2], targetHeight: 0.72 }));
@@ -488,11 +585,11 @@ export function createHampirMenangWorld(): StoryWorld {
   const bendBase: Array<{
     id: string; x: number; z: number; armPose: ArmPose; facing: "front" | "back" | "side"; prop: HeldProp | null;
   }> = [
-    { id: "q1", x: 1.4, z: 1.0, armPose: "two_hand_hold", facing: "front", prop: null },
+    { id: "q1", x: -0.6, z: 1.2, armPose: "two_hand_hold", facing: "front", prop: null }, // FIX R1b: was [1.4,1.0] — dead on the S18 crane sightline, blocked the centre (qa_occlusion FAIL)
     { id: "q2", x: -1.8, z: 2.0, armPose: "two_hand_hold", facing: "front", prop: { kind: "plastic_bag", contents: "groceries" } },
     { id: "q3", x: 1.8, z: 3.0, armPose: "two_hand_hold", facing: "front", prop: null },
     { id: "q4", x: -2.2, z: 3.8, armPose: "two_hand_hold", facing: "front", prop: { kind: "bucket", wood: true, water: false } },
-    { id: "q5", x: 2.6, z: 0.2, armPose: "two_hand_hold", facing: "front", prop: PHONE_PROP },
+    { id: "q5", x: 3.4, z: 0.6, armPose: "two_hand_hold", facing: "front", prop: PHONE_PROP }, // FIX R1b: was [2.6,0.2] — edge-blocked the S18 subject (qa_occlusion O2)
   ];
   const BEND_EXPRS: Expr[] = ["neutral", "grin", "laugh"];
 
@@ -547,7 +644,7 @@ export function createHampirMenangWorld(): StoryWorld {
       sunMode: "world",
       sunAz: 18,
       sunEl: 17,
-      godRaysOpacity: isCutaway ? 0 : 0.18,
+      godRaysOpacity: isCutaway ? 0 : 0.26, // FIX R1: was 0.18 — rays read as a warm wash only in s_24/s_161; user rule wants them CLEARLY visible
       sunFlareOpacity: isCutaway ? 0.08 : 0.25,
       // L037: world-anchored god-rays on moving golden cameras + subtle shimmer.
       godRaysAnchor: "world",
