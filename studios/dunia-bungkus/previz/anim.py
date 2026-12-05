@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw
 
 import paper
 import stage
+import motion
 
 EASES = {
     'linear': lambda t: t,
@@ -119,22 +120,13 @@ def shot_at(board, shot, u, t_abs, words, frame_no, t_in=None):
     """Resolve the storyboard shot into the static shot dict for time u (0..1 of the shot)."""
     s = copy.deepcopy(shot)
     tp = s.get('tempo') or {}  # one tempo per story: the same pace as the narrator (studio/lib/tempo.mjs)
-    cam = s.get('camera', {})
-    c0 = {'zoom': cam.get('zoom', 1.0), 'center': list(cam.get('center', [540, 960]))}
-    to = s.get('camera_to')
-    if to:
-        k = ease((u - to.get('t0', 0.0)) / max(1e-6, to.get('t1', 1.0) - to.get('t0', 0.0)), to.get('ease', tp.get('ease', 'inout')))
-        c0 = {'zoom': lerp(c0['zoom'], to.get('zoom', c0['zoom']), k),
-              'center': [lerp(c0['center'][0], to.get('center', c0['center'])[0], k), lerp(c0['center'][1], to.get('center', c0['center'])[1], k)]}
-    hh = float(s.get('handheld', tp.get('handheld', 2.0)))
-    if hh:
-        c0['center'][0] += hh * math.sin(t_abs * 0.9 + 1.3) + 0.4 * hh * math.sin(t_abs * 2.3)
-        c0['center'][1] += hh * math.sin(t_abs * 0.7) + 0.4 * hh * math.sin(t_abs * 1.9 + 0.5)
-    s['camera'] = c0
-    s.pop('camera_to', None)
+    cast = board.get('cast', {})
+    s['camera'] = motion.camera_at(s, u, t_abs, tp, cast)
+    for k in ('camera_to', 'camera_path', 'move', 'frame', 'frame_to'):
+        s.pop(k, None)
     idle = s.get('idle', True)
-    ir, ia = float(tp.get('idle_rate', 1.0)), float(tp.get('idle_amp', 1.0))
     _popup(s, t_in)
+    speaking = {it.get('who') for it in s['items'] if it.get('type') == 'actor' and mouth_at(words, it.get('who'), t_abs) > 0.04}
     for it in s['items']:
         _apply_tweens(it, u)
         if it.get('type') == 'actor':
@@ -145,7 +137,10 @@ def shot_at(board, shot, u, t_abs, words, frame_no, t_in=None):
             if m > 0.04:
                 it['mouth'] = m
             if idle and 'head_drop' not in it:
-                it['head_drop'] = 0.02 * ia * math.sin(t_abs * 2.1 * ir + (zlib.crc32(str(who).encode()) % 7))
+                it['head_drop'] = 0.02 * float(tp.get('idle_amp', 1.0)) * math.sin(t_abs * 2.1 * float(tp.get('idle_rate', 1.0)) + (zlib.crc32(str(who).encode()) % 7))
+    if idle:
+        motion.speech_acting(s, t_abs, words, speaking)
+        motion.life(s, t_in if t_in is not None else u * 3.0, t_abs, tp, speaking)
     return s
 
 
@@ -220,13 +215,21 @@ def paper_wipe(a, b, p, seed=7):
     return np.clip(out, 0, 1)
 
 
-def blend(kind, a, b, p):
+def blend(kind, a, b, p, center=None):
     p = max(0.0, min(1.0, p))
     if kind == 'dissolve':
         k = ease(p, 'soft')
         return a * (1 - k) + b * k
     if kind == 'paper_wipe':
         return paper_wipe(a, b, ease(p, 'inout'))
+    if kind == 'zoom_through':
+        return motion.zoom_through(a, b, p, tuple(center or (0.5, 0.5)))
+    if kind == 'slide_l':
+        return motion.slide(a, b, p, 1)
+    if kind == 'slide_r':
+        return motion.slide(a, b, p, -1)
+    if kind == 'whip_l':
+        return motion.whip(a, b, p, 1)
     return b
 
 
@@ -252,7 +255,7 @@ def frame_at(tl, f):
     n = int(sh.get('transition_frames', 0))
     if idx > 0 and sh.get('transition', 'cut') != 'cut' and f - sh['a'] < n:
         prev = render_frame(tl, idx - 1, shots[idx - 1]['b'] - 1)
-        img = blend(sh['transition'], prev, img, (f - sh['a'] + 1) / n)
+        img = blend(sh['transition'], prev, img, (f - sh['a'] + 1) / n, sh['shot'].get('transition_center'))
     return img
 
 

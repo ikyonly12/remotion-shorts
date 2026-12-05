@@ -4,19 +4,39 @@
   "day": 1,
   "title": "40 Hari Kotak Posnya Kosong",
   "hook": {
-    "action": "Mbah Sum berdiri di pagar menatap kotak pos merah yang kosong; Pak Anwar lewat dengan sepeda tanpa berhenti",
+    "action": "Kaleng biskuit tua di atas meja; kamera menyelam masuk ke kampung kecil di dalamnya, tempat Mbah Sum berdiri di pagar menatap kotak pos yang kosong",
     "card": "40 hari tanpa surat"
   },
   "beats": [
     {
       "speaker": "narrator",
-      "line": "Sudah empat puluh hari, kotak pos Mbah Sum kosong.",
+      "line": "Di dalam kaleng biskuit tua ini, hidup sebuah kampung kecil.",
       "emotion": "calm"
     },
     {
       "speaker": "narrator",
-      "line": "Mbah hanya ingin satu hal: surat-suratnya sampai ke cucunya, Dimas.",
+      "line": "Di sana tinggal Mbah Sum, enam puluh sembilan tahun.",
       "emotion": "calm"
+    },
+    {
+      "speaker": "narrator",
+      "line": "Tiap pagi, ia menunggu Pak Pos di depan pagar.",
+      "emotion": "hopeful"
+    },
+    {
+      "speaker": "narrator",
+      "line": "Sudah empat puluh hari, kotak posnya kosong.",
+      "emotion": "sad"
+    },
+    {
+      "speaker": "narrator",
+      "line": "HP-nya jatuh, layarnya pecah.",
+      "emotion": "sad"
+    },
+    {
+      "speaker": "narrator",
+      "line": "Nomor cucunya, Dimas, ikut hilang.",
+      "emotion": "sad"
     },
     {
       "speaker": "mbah-sum",
@@ -25,18 +45,33 @@
     },
     {
       "speaker": "pak-anwar",
-      "line": "Maaf, Mbah, buru-buru ya. Besok saya cek lagi!",
+      "line": "Maaf, Mbah, buru-buru ya.",
+      "emotion": "excited"
+    },
+    {
+      "speaker": "pak-anwar",
+      "line": "Besok saya cek lagi!",
       "emotion": "excited"
     },
     {
       "speaker": "narrator",
-      "line": "Di depan Laras, Mbah tersenyum. Bayangannya di dinding menunduk.",
-      "emotion": "sad"
+      "line": "Pak Anwar lewat, seperti kemarin.",
+      "emotion": "calm"
     },
     {
       "speaker": "laras",
       "line": "Mbah, kok bisa sih Dimas nggak kirim kabar?",
       "emotion": "curious"
+    },
+    {
+      "speaker": "narrator",
+      "line": "Di depan Laras, Mbah tersenyum.",
+      "emotion": "calm"
+    },
+    {
+      "speaker": "narrator",
+      "line": "Tapi bayangannya menunduk.",
+      "emotion": "sad"
     },
     {
       "speaker": "mbah-sum",
@@ -45,8 +80,23 @@
     },
     {
       "speaker": "narrator",
-      "line": "Malam itu Mbah menulis surat. Untuk: Kamu. Tanpa alamat.",
+      "line": "Malam itu, Mbah membuka kaleng suratnya.",
       "emotion": "calm"
+    },
+    {
+      "speaker": "narrator",
+      "line": "Empat puluh surat. Tak satu pun terkirim.",
+      "emotion": "sad"
+    },
+    {
+      "speaker": "narrator",
+      "line": "Mbah tak pernah mengeluh.",
+      "emotion": "calm"
+    },
+    {
+      "speaker": "narrator",
+      "line": "Ia hanya menulis lagi.",
+      "emotion": "hopeful"
     },
     {
       "speaker": "mbah-sum",
@@ -55,7 +105,7 @@
     },
     {
       "speaker": "narrator",
-      "line": "Surat itu dikirim lewat siapa?",
+      "line": "Surat tanpa alamat itu, sebaiknya dikirim lewat siapa?",
       "emotion": "curious"
     }
   ],

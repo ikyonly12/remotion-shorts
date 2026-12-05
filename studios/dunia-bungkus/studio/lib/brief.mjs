@@ -96,7 +96,7 @@ export function buildBrief(arcId, n) {
   L.push("");
   L.push("## Episode shape (format " + fmt.id + ")");
   L.push(list(fmt.episode_beats));
-  L.push(`duration ${fmt.duration_s[0]}–${fmt.duration_s[1]} s. Lines are spoken: short, one idea each, no line over 200 chars, 6–12 beats.`);
+  L.push(`duration ${fmt.duration_s[0]}–${fmt.duration_s[1]} s. Lines are spoken: short, one idea each, no line over 200 chars, ${fmt.beats[0]}–${fmt.beats[1]} beats, ${fmt.spoken_words[0]}–${fmt.spoken_words[1]} spoken words. The episode opens on the character's world in its container (the camera dives into it), then introduces the lead.`);
   L.push("");
   L.push("## Rules for this step");
   L.push("- You may edit ONLY files inside this episode folder. Never touch canon/, other arcs, other episodes, engine/, previz/, library/.");

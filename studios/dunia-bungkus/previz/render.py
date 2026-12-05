@@ -24,6 +24,9 @@ def _one(args):
     with open(board_path, encoding='utf8') as f:
         board = json.load(f)
     shot = board['shots'][idx]
+    if any(k in shot for k in ('frame', 'move', 'camera_path', 'frame_to')):   # stills show the middle of the camera move
+        import motion
+        shot = {**shot, 'camera': motion.camera_at({**shot, 'handheld': 0}, 0.5, 0.0, shot.get('tempo') or {}, board.get('cast', {}))}
     out = os.path.join(out_dir, f'shot_{idx + 1:02d}.png')
     try:
         S, look = stage.render_shot(board, shot, out)

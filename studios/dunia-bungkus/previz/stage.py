@@ -153,7 +153,7 @@ def _item_xf(it):
         return None
     px, py = xf.get('pivot') or [it.get('x', it.get('x0', 540)), it.get('foot', it.get('base', it.get('y', it.get('rim_y', 1100))))]
     s = max(0.001, xf.get('s', 1.0))
-    return (s, px * (1 - s), py * (1 - s) + xf.get('dy', 0.0))
+    return (s, px * (1 - s) + xf.get('dx', 0.0), py * (1 - s) + xf.get('dy', 0.0))
 
 
 def render_items(S, items, ctx):

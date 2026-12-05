@@ -51,6 +51,6 @@
     "leaves_fg": "big foreground leaves from a frame edge (high z, blurred, fastest parallax)",
     "grass_fg": "paper grass strip with optional flowers",
     "sunbeam": "soft warm god-rays",
-    "rim_front": "the container's rolled lip across the bottom of the frame"
+    "rim_front": "the container's rolled lip across the bottom of the frame","phone": "smartphone lying flat, cracked screen or lit","motes": "paper confetti drifting through the light"
   }
 }

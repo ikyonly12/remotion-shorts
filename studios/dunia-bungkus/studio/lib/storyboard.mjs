@@ -10,8 +10,10 @@ import { loadFormat } from "./ops.mjs";
 import { checkTempo, tempoForShot, storyBpmMul } from "./tempo.mjs";
 
 export const FPS = 24;
-export const TRANSITIONS = ["cut", "dissolve", "paper_wipe"];
-export const SFX_KINDS = ["paper", "tick", "chime", "knock", "step", "pop", "rustle", "clink"];
+export const TRANSITIONS = ["cut", "dissolve", "paper_wipe", "zoom_through", "slide_l", "slide_r", "whip_l"];
+const WHOOSH = ["zoom_through", "slide_l", "slide_r", "whip_l"];
+const CONTAINER_ITEMS = ["tin", "rantang", "kotak_bekal"];
+export const SFX_KINDS = ["paper", "tick", "chime", "knock", "step", "pop", "rustle", "clink", "whoosh"];
 
 export function epFiles(ep) {
   const d = ep.dir;
@@ -110,6 +112,25 @@ export function checkStoryboard(episode, board) {
   return probs;
 }
 
+/** The channel's opening formula (format `opening`): the world in its container first, the camera dives in, then the lead is introduced. */
+export function checkOpening(arc, fmt, episode, board, epNumber) {
+  const probs = [];
+  const o = fmt?.opening;
+  if (!o?.container_first) return probs;
+  const add = (code, what, fix) => probs.push({ code, what, fix });
+  const [a, b] = board.shots;
+  const has = (shot, types) => (shot?.items ?? []).some((i) => types.includes(i.type));
+  if (!a || !has(a, CONTAINER_ITEMS)) add("SB_OPEN_WORLD", "shot 1 does not show the character's world in its container", `open every episode on the household container (${CONTAINER_ITEMS.join(" | ")} item with the little world inside), the camera moving: this is the channel's opening`);
+  if (!b || b.transition !== o.portal_transition) add("SB_OPEN_PORTAL", `shot 2 must enter the world with transition "${o.portal_transition}" (the camera dives into the container)`, `set "transition": "${o.portal_transition}" and "transition_center": [x, y] (0..1, the container's opening) on shot 2`);
+  if (b && b.hero !== arc.lead) add("SB_OPEN_LEAD", `shot 2 introduces "${b.hero ?? "nobody"}", not the lead "${arc.lead}"`, `shot 2 is the lead inside the world: "hero": "${arc.lead}" with a "frame"`);
+  if (epNumber === 1) {
+    const name = String(loadBible(arc.lead)?.display_name ?? "").toLowerCase();
+    const head = episode.beats.slice(0, o.lead_intro_by_beat ?? 4).map((x) => x.line.toLowerCase()).join(" ");
+    if (name && !head.includes(name.split(" ")[0])) add("SB_LEAD_INTRO", `day 1 does not name the lead ("${name}") in the first ${o.lead_intro_by_beat ?? 4} beats`, "the narrator introduces who the character is right after the world appears");
+  }
+  return probs;
+}
+
 // ---------------------------------------------------------------- timeline
 const SUB_BREAK = /[.!?…]$|,$/;
 
@@ -144,7 +165,8 @@ export function buildTimeline(arcId, ep) {
   const probs = checkStoryboard(episode, rb.board);
   if (probs.length) return { problems: probs };
   const arcDoc = loadArc(arcId);
-  const tprobs = checkTempo(arcDoc, episode, rb.board, wordsDoc);
+  const fmtDoc = loadFormat(arcDoc.format);
+  const tprobs = [...checkOpening(arcDoc, fmtDoc, episode, rb.board, ep.number), ...checkTempo(arcDoc, episode, rb.board, wordsDoc)];
   if (tprobs.length) return { problems: tprobs };
 
   // 1) place every shot on the time axis. Spoken shots own the stretch around their lines; a
@@ -185,6 +207,7 @@ export function buildTimeline(arcId, ep) {
     const a = k === 0 ? 0 : Math.round(p.start * FPS);
     const b = k === placed.length - 1 ? total : Math.round(p.end * FPS);
     const sfx = (s.sfx ?? []).map((x) => ({ kind: x.kind, t: +(a / FPS + (x.at ?? 0)).toFixed(3), gain: x.gain ?? 1 }));
+    if (k > 0 && WHOOSH.includes(s.transition)) sfx.push({ kind: "whoosh", t: +(Math.max(0, a / FPS - 0.12)).toFixed(3), gain: 0.9 });
     const tempo = tempoForShot(arcDoc, episode, s);
     return { index: p.i, a, b, transition: s.transition ?? "cut", transition_frames: s.transition && s.transition !== "cut" ? Math.min(s.transition_frames ?? tempo.dissolve_frames, Math.max(4, b - a - 2)) : 0, sfx, shot: { ...s, tempo } };
   });

@@ -43,6 +43,31 @@ export function shotSeconds(wordsDoc, shot, nextShot) {
 }
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+export const MOVES = ["push_in", "pull_out", "pan_l", "pan_r", "rise", "drop", "drift", "track", "orbit", "whip"];
+export const FRAME_SIZES = { wide: 1.0, medium: 1.3, close: 1.75, insert: 1.0 };
+const hasActor = (items, who) => { let f = false; const w = (a) => { for (const it of a ?? []) { if (it.type === "actor" && it.who === who) f = true; if (it.contents) w(it.contents); } }; w(items); return f; };
+
+/** (zoom delta, pan px) the camera of a shot travels. Presets take their size from the tempo (cam_zoom Z, cam_pan P). */
+export function cameraTravel(s, L) {
+  if (s.locked) return [0, 0];
+  const Z = L.cam_zoom, P = L.cam_pan;
+  if (s.camera_path?.length) {
+    const ks = s.camera_path;
+    const zs = ks.map((k) => k.zoom ?? 1), cs = ks.map((k) => k.center ?? [540, 960]);
+    let dp = 0; for (const a of cs) for (const b of cs) dp = Math.max(dp, dist(a, b));
+    return [Math.max(...zs) - Math.min(...zs), dp];
+  }
+  if (s.move) {
+    const t = { push_in: [Z, 0.3 * P], pull_out: [Z, 0], pan_l: [0.03, P], pan_r: [0.03, P], rise: [0.04, 1.2 * P], drop: [0.04, 1.2 * P], drift: [Z * 0.5, 0.92 * P], track: [Z * 0.4, 0.7 * P], orbit: [0, 1.1 * P], whip: [Z * 0.3, 1.4 * P] }[s.move];
+    return t ?? [0, 0];
+  }
+  if (s.frame_to && s.frame) return [Math.abs((FRAME_SIZES[s.frame_to.size ?? "medium"] ?? 1.3) - (FRAME_SIZES[s.frame.size ?? "medium"] ?? 1.3)) || 0.05, Math.hypot(...(s.frame_to.shift ?? [0, 0]).map((v, i) => v - (s.frame.shift?.[i] ?? 0))) || 40];
+  if (s.camera_to) {
+    const cam = s.camera ?? {};
+    return [Math.abs((s.camera_to.zoom ?? cam.zoom ?? 1) - (cam.zoom ?? 1)), dist(s.camera_to.center ?? cam.center ?? [540, 960], cam.center ?? [540, 960])];
+  }
+  return [0, 0];
+}
 
 /** Every way a storyboard can pull against the story's tempo. Returns problems {code, what, fix}. */
 export function checkTempo(arc, episode, board, wordsDoc) {
@@ -52,7 +77,7 @@ export function checkTempo(arc, episode, board, wordsDoc) {
   if (!T || !GENRES.includes(arc.genre)) return probs; // the narrator gate reports a missing genre/table
   const G = T.genre[arc.genre];
   const shots = board.shots;
-  let total = 0, n = 0;
+  let total = 0, n = 0, locked = 0;
   shots.forEach((s, i) => {
     const tag = `shot ${i + 1}${s.title ? ` "${s.title}"` : ""}`;
     const pace = shotPace(arc.genre, episode, s);
@@ -65,16 +90,23 @@ export function checkTempo(arc, episode, board, wordsDoc) {
       if (d < L.min_shot_s - 0.01 && s.lines?.length) add("T_SHOT_TOO_SHORT", `${tag} lasts ${d.toFixed(1)} s but this tempo needs at least ${L.min_shot_s} s (${why})`, "merge it with the neighbouring shot: a calm story does not cut this fast");
     }
     const dur = d ?? 3;
-    const to = s.camera_to;
-    if (to) {
-      const span = Math.max(0.05, (to.t1 ?? 1) - (to.t0 ?? 0)) * dur;
-      const z0 = s.camera?.zoom ?? 1, z1 = to.zoom ?? z0;
-      const c0 = s.camera?.center ?? [540, 960], c1 = to.center ?? c0;
-      const vz = Math.abs(z1 - z0) / span, vp = dist(c0, c1) / span;
-      if (vz > L.cam_zoom_per_s * 1.0001) add("T_CAM_ZOOM_FAST", `${tag} camera zooms ${vz.toFixed(2)}/s, this tempo allows ${L.cam_zoom_per_s}/s (${why})`, `a gentler push: smaller zoom change, or a longer t0..t1 window (limit ${L.cam_zoom_per_s}/s)`);
-      if (vp > L.cam_pan_px_per_s * 1.0001) add("T_CAM_PAN_FAST", `${tag} camera pans ${Math.round(vp)} px/s, this tempo allows ${L.cam_pan_px_per_s} px/s (${why})`, "a shorter pan, or a longer t0..t1 window");
-      if (to.ease && !L.eases.includes(to.ease)) add("T_EASE", `${tag} camera ease "${to.ease}" does not fit this tempo (${why})`, `use one of: ${L.eases.join(", ")}`);
+    // ---- camera: it MUST move (slow stories move gently), never faster than the tempo allows, framing is automatic
+    if (s.move && !MOVES.includes(s.move)) add("T_MOVE", `${tag} move "${s.move}" is unknown`, `one of ${MOVES.join(", ")}`);
+    if (s.frame?.on && !hasActor(s.items, s.frame.on)) add("T_FRAME_ON", `${tag} frame.on "${s.frame.on}" is not an actor drawn in the shot`, "frame on an actor that is in the shot");
+    if (s.frame?.size && !(s.frame.size in FRAME_SIZES)) add("T_FRAME_SIZE", `${tag} frame.size "${s.frame.size}"`, `one of ${Object.keys(FRAME_SIZES).join(", ")}`);
+    const heroDrawn = s.hero && hasActor(s.items, s.hero);
+    if (heroDrawn && s.size !== "insert" && !s.frame && !s.locked) add("T_FRAMING_BY_HAND", `${tag} has a hero but no "frame": a hand-typed camera is how framing gets messy`, `use "frame": {"on": "${s.hero}", "size": "wide|medium|close"}: the system puts the head on the upper third with lead room and never crops a face`);
+    const [dz, dp] = cameraTravel(s, L);
+    if (s.locked) locked++;
+    else {
+      if (dz < L.min_zoom && dp < L.min_pan) add("T_CAM_STATIC", `${tag} camera barely moves (zoom ${dz.toFixed(2)}, pan ${Math.round(dp)} px); this tempo needs at least ${L.min_zoom} zoom or ${L.min_pan} px (${why})`, `add "move": "push_in" | "pan_l" | "pan_r" | "drift" | "orbit" | "rise" (sizes come from the tempo), or "frame_to"; "locked": true only for a held beat`);
+      const span = Math.max(0.05, (s.camera_to ? (s.camera_to.t1 ?? 1) - (s.camera_to.t0 ?? 0) : 1)) * dur;
+      const vz = dz / span, vp = dp / span;
+      if (vz > L.cam_zoom_per_s * 1.0001) add("T_CAM_ZOOM_FAST", `${tag} camera zooms ${vz.toFixed(2)}/s, this tempo allows ${L.cam_zoom_per_s}/s (${why})`, "a gentler move or a longer shot");
+      if (vp > L.cam_pan_px_per_s * 1.0001) add("T_CAM_PAN_FAST", `${tag} camera pans ${Math.round(vp)} px/s, this tempo allows ${L.cam_pan_px_per_s} px/s (${why})`, "a shorter pan or a longer shot");
     }
+    if (s.move === "whip" && pace < T.whip_min_pace) add("T_WHIP_SLOW", `${tag} a whip move in a slow passage (pace ${L.pace} < ${T.whip_min_pace})`, "use pan_l / drift / orbit here; whips belong to fast, funny beats");
+    for (const k of [s.camera_to?.ease, s.ease, ...(s.camera_path ?? []).map((x) => x.ease)]) if (k && !L.eases.includes(k)) add("T_EASE", `${tag} camera ease "${k}" does not fit this tempo (${why})`, `use one of: ${L.eases.join(", ")}`);
     if (s.handheld != null && s.handheld > L.handheld_max) add("T_HANDHELD", `${tag} handheld ${s.handheld} px shakes more than this tempo allows (${L.handheld_max}) (${why})`, `handheld <= ${L.handheld_max}, or omit it for the tempo default (${L.handheld_default})`);
     const walk = (items) => { for (const it of items ?? []) { visit(it); if (it.contents) walk(it.contents); } };
     const spoken = new Map();
@@ -94,11 +126,13 @@ export function checkTempo(arc, episode, board, wordsDoc) {
       }
     };
     walk(s.items);
-    for (const tr of [s.transition]) if (tr && tr !== "cut" && s.transition_frames != null) {
+    if (s.transition && s.transition !== "cut" && s.transition_frames != null) {
       const [a, b] = L.dissolve_frames;
-      if (s.transition_frames < a - 1 || s.transition_frames > b + 1) add("T_TRANSITION", `${tag} ${tr} lasts ${s.transition_frames} frames, this tempo wants ${a}-${b} (${why})`, `transition_frames ${a}-${b}, or omit it for the tempo default`);
+      if (s.transition_frames < a - 1 || s.transition_frames > b + 1) add("T_TRANSITION", `${tag} ${s.transition} lasts ${s.transition_frames} frames, this tempo wants ${a}-${b} (${why})`, `transition_frames ${a}-${b}, or omit it for the tempo default`);
     }
+    if (s.transition === "whip_l" && pace < T.whip_min_pace) add("T_WHIP_SLOW", `${tag} a whip transition in a slow passage (pace ${L.pace})`, "use slide_l / slide_r / dissolve / zoom_through here");
   });
+  if (shots.length > 4 && locked / shots.length > T.locked_max_share + 1e-9) add("T_TOO_MANY_LOCKED", `${locked} of ${shots.length} shots have a locked camera (max ${Math.round(T.locked_max_share * 100)} %)`, "give the others a camera move: the world must move");
   const mood = board.audio?.mood;
   if (mood && !G.moods.includes(mood)) add("T_MUSIC_MOOD", `audio.mood "${mood}" does not fit a ${arc.genre} story`, `use one of: ${G.moods.join(", ")}`);
   if (n && wordsDoc) {
@@ -112,7 +146,7 @@ export function checkTempo(arc, episode, board, wordsDoc) {
 export function tempoForShot(arc, episode, shot) {
   const T = loadTempo();
   const L = tempoAt(shotPace(arc.genre, episode, shot), T);
-  return { pace: L.pace, handheld: L.handheld_default, idle_rate: L.idle_rate, idle_amp: L.idle_amp, ease: L.eases[0], dissolve_frames: Math.round((L.dissolve_frames[0] + L.dissolve_frames[1]) / 2) };
+  return { pace: L.pace, handheld: L.handheld_default, idle_rate: L.idle_rate, idle_amp: L.idle_amp, ease: L.eases[0], dissolve_frames: Math.round((L.dissolve_frames[0] + L.dissolve_frames[1]) / 2), cam_zoom: L.cam_zoom, cam_pan: L.cam_pan, motes: Math.round(L.motes) };
 }
 
 /** The whole story's pace for the music (mean of the shots). */

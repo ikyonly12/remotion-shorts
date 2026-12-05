@@ -1,26 +1,30 @@
 {
-  "version": 1,
-  "about": "ONE tempo per story. The pace of a shot is the narrator's delivery speed for that shot's lines (library/voices/delivery.json: arc genre blended with each beat's emotion), 0.86 = slow, calm, deep ... 1.14 = fast, bright. The SAME number drives the narrator, the camera, the characters, the cuts and the music, so nothing in a story can pull against the rest. Anchors below are interpolated linearly between pace_range[0] (slow) and pace_range[1] (fast). Edit numbers here, never in an episode.",
+  "version": 2,
+  "about": "ONE tempo per story. The pace of a shot is the narrator's delivery speed for that shot's lines (library/voices/delivery.json: arc genre blended with each beat's emotion), 0.86 = slow, calm, deep ... 1.14 = fast, bright. The SAME number drives the narrator, the camera, the characters, the cuts, the transitions and the music, so nothing in a story pulls against the rest. SLOW DOES NOT MEAN STILL: every shot moves (min_zoom / min_pan), a sad story just moves gently; a funny one moves a lot. Anchors are interpolated linearly between pace_range[0] (slow) and pace_range[1] (fast). Edit numbers here, never in an episode.",
   "pace_range": [0.86, 1.14],
   "slow": {
-    "cam_zoom_per_s": 0.05, "cam_pan_px_per_s": 45, "actor_px_per_s": 90,
-    "handheld_default": 1.0, "handheld_max": 2.0, "idle_rate": 0.8, "idle_amp": 0.8,
-    "min_shot_s": 1.6, "max_shot_s": 6.5, "dissolve_frames": [12, 20],
+    "cam_zoom": 0.16, "cam_pan": 90, "min_zoom": 0.07, "min_pan": 55,
+    "cam_zoom_per_s": 0.13, "cam_pan_px_per_s": 150, "actor_px_per_s": 170,
+    "handheld_default": 1.5, "handheld_max": 3.0, "idle_rate": 0.8, "idle_amp": 0.9, "motes": 16,
+    "min_shot_s": 1.6, "max_shot_s": 6.0, "dissolve_frames": [14, 22],
     "eases": ["inout", "soft", "out"], "bpm_mul": 0.9
   },
   "fast": {
-    "cam_zoom_per_s": 0.28, "cam_pan_px_per_s": 240, "actor_px_per_s": 480,
-    "handheld_default": 3.0, "handheld_max": 8.0, "idle_rate": 1.5, "idle_amp": 1.4,
-    "min_shot_s": 1.0, "max_shot_s": 3.6, "dissolve_frames": [6, 10],
+    "cam_zoom": 0.34, "cam_pan": 220, "min_zoom": 0.15, "min_pan": 120,
+    "cam_zoom_per_s": 0.55, "cam_pan_px_per_s": 560, "actor_px_per_s": 650,
+    "handheld_default": 3.5, "handheld_max": 9.0, "idle_rate": 1.5, "idle_amp": 1.5, "motes": 30,
+    "min_shot_s": 1.0, "max_shot_s": 3.6, "dissolve_frames": [8, 14],
     "eases": ["out", "inout", "linear", "in"], "bpm_mul": 1.15
   },
   "genre": {
-    "haru": { "mean_shot_s": [2.6, 3.6], "moods": ["sad", "lonely", "tired", "calm", "hopeful", "worried", "proud"] },
-    "hangat": { "mean_shot_s": [2.4, 3.3], "moods": ["calm", "hopeful", "proud", "happy", "curious", "tired", "sad"] },
-    "lucu": { "mean_shot_s": [2.0, 2.8], "moods": ["happy", "excited", "curious", "hopeful", "proud"] },
-    "konyol": { "mean_shot_s": [1.8, 2.6], "moods": ["happy", "excited", "curious"] },
-    "tegang": { "mean_shot_s": [2.0, 2.8], "moods": ["worried", "curious", "excited", "hopeful", "sad"] }
+    "haru": { "mean_shot_s": [2.4, 3.4], "moods": ["sad", "lonely", "tired", "calm", "hopeful", "worried", "proud"] },
+    "hangat": { "mean_shot_s": [2.2, 3.1], "moods": ["calm", "hopeful", "proud", "happy", "curious", "tired", "sad"] },
+    "lucu": { "mean_shot_s": [1.8, 2.6], "moods": ["happy", "excited", "curious", "hopeful", "proud"] },
+    "konyol": { "mean_shot_s": [1.6, 2.4], "moods": ["happy", "excited", "curious"] },
+    "tegang": { "mean_shot_s": [1.8, 2.6], "moods": ["worried", "curious", "excited", "hopeful", "sad"] }
   },
+  "whip_min_pace": 1.0,
+  "locked_max_share": 0.12,
   "expr_against": {
     "sad": ["happy", "surprised"], "lonely": ["happy", "surprised"], "tired": ["happy"],
     "worried": ["happy"], "happy": ["sad", "longing"], "excited": ["sad", "longing"], "proud": ["sad"]

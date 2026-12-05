@@ -456,3 +456,49 @@ def rim_front(S, p, ctx):
             t = k / 5 * 2 * np.pi
             fl.ell(fx + np.cos(t) * 22, fy + np.sin(t) * 22, 16, 16)
     S.ink(fl.get(), motif, 0.95)
+
+
+# ------------------------------------------------------------------ paper confetti in the light (added to every shot by motion.life)
+_MOTE_COLORS = ['#fff3d6', '#f6d9a0', '#f2b98a', '#cfe4d0', '#fbe9c8']
+
+
+@prop('motes')
+def motes(S, p, ctx):
+    """Little paper pieces drifting up through the light. Deterministic in time `t`, so every cloud shard draws the same frame."""
+    n, t, sp = int(g(p, 'n', 22)), float(g(p, 't', 0.0)), float(g(p, 'speed', 1.0))
+    rng = np.random.default_rng(int(g(p, 'seed', 1)))
+    for i in range(n):
+        x0, y0 = rng.uniform(-60, 1140), rng.uniform(0, 2100)
+        vx, vy = rng.uniform(-14, 22), rng.uniform(26, 62)
+        r = rng.uniform(5, 15)
+        x = (x0 + vx * t * sp + 30 * np.sin(t * 0.8 + i)) % 1260 - 90
+        y = 2010 - (y0 + vy * t * sp) % 2100
+        m = M().ell(x, y, r * 1.2, r * 0.8)
+        S.paper(m.get(), _MOTE_COLORS[i % len(_MOTE_COLORS)], h=2, thick=1, shadow=0.15, alpha=0.78)
+
+
+# ------------------------------------------------------------------ a phone (cracked or whole)
+@prop('phone')
+def phone(S, p, ctx):
+    """A smartphone lying flat, seen from above. params: x, y (centre), s, rot, cracked (bool), lit (bool), color."""
+    cx, cy, s, rot = p['x'], p['y'], g(p, 's', 1.0), g(p, 'rot', -12)
+    w, h = 300 * s, 560 * s
+    S.darken(blur(M().rr(cx - w / 2 + 14 * s, cy - h / 2 + 22 * s, cx + w / 2 + 14 * s, cy + h / 2 + 22 * s, 38 * s).get(), 18), 0.45)
+    S.paper(M().rr(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2, 40 * s).get(), g(p, 'color', '#2b2f36'), h=9, thick=4)
+    scr = M().rr(cx - w / 2 + 16 * s, cy - h / 2 + 16 * s, cx + w / 2 - 16 * s, cy + h / 2 - 16 * s, 28 * s).get()
+    S.ink(scr, '#7fb0c9' if g(p, 'lit', False) else '#0c0e12', 0.96)
+    S.ink(M().ell(cx, cy - h / 2 + 34 * s, 7 * s, 7 * s).get(), '#1a1c22', 0.9)
+    if g(p, 'cracked', True):
+        r = np.random.default_rng(g(p, 'seed', 11))
+        ox, oy = cx + w * 0.18, cy - h * 0.12
+        ln = M()
+        for k in range(9):
+            a = k / 9 * 2 * np.pi + r.uniform(-0.2, 0.2)
+            L = r.uniform(0.35, 0.9) * h * 0.5
+            pts = [(ox, oy)]
+            for j in range(1, 4):
+                pts.append((ox + np.cos(a + r.uniform(-0.12, 0.12)) * L * j / 3, oy + np.sin(a + r.uniform(-0.12, 0.12)) * L * j / 3))
+            ln.line(pts, 3.2 * s)
+        S.ink(np.clip(ln.get() * scr, 0, 1), '#e6eef2', 0.85)
+        ring = M().arc(ox, oy, w * 0.16, w * 0.16, 0, 360, 2.5 * s)
+        S.ink(np.clip(ring.get() * scr, 0, 1), '#e6eef2', 0.6)

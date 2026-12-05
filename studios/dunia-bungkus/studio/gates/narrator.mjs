@@ -19,6 +19,7 @@ export function run() {
     if (ids.has(p.id)) r.fail("NARRATOR_POOL_DUP", w, "duplicate id", "ids are unique");
     if (vids.has(p.voice_id)) r.fail("NARRATOR_POOL_DUP", w, "duplicate voice_id", "one entry per ElevenLabs voice");
     ids.add(p.id); vids.add(p.voice_id);
+    if (p.native !== true) r.fail("NARRATOR_NOT_NATIVE", w, "not marked native: every voice must be a NATIVE Indonesian speaker", "only native Indonesian voices (ElevenLabs language id) may narrate; verify with `node studio.mjs narrator verify`");
     if (!["female", "male"].includes(p.gender)) r.fail("NARRATOR_POOL_GENDER", w, `gender "${p.gender}"`, "female or male; check it with `node studio.mjs narrator verify`");
     for (const t of p.tones ?? []) if (!GENRES.includes(t)) r.fail("NARRATOR_POOL_TONE", w, `unknown tone "${t}"`, `tones are genres: ${GENRES.join(", ")}`);
   }
@@ -40,6 +41,7 @@ export function run() {
   for (const a of arcs().filter((x) => x.status !== "draft")) {
     const w = `content/arcs/${a.id}/arc.json`;
     if (!GENRES.includes(a.genre)) { r.fail("ARC_GENRE", w, `genre "${a.genre ?? ""}" is not one of ${GENRES.join(", ")}`, "set \"genre\": it decides how the narrator speaks"); continue; }
+    for (const ch of [a.lead, ...a.supporting]) { const vc = loadVoice(ch); if (vc && vc.language !== "id") r.fail("VOICE_NOT_INDONESIAN", `content/characters/${ch}/voice.json`, `language "${vc.language ?? ""}": every voice used for an Indonesian story must be a native Indonesian speaker`, "choose a native Indonesian voice (language id) and set \"language\": \"id\""); }
     const n = a.narrator ? poolEntry(a.narrator) : null;
     if (!n) { r.fail("NARRATOR_UNSET", w, a.narrator ? `narrator "${a.narrator}" is not in the pool` : "no narrator", "node studio.mjs narrator assign"); continue; }
     const g = leadGender(a);

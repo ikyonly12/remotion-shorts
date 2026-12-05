@@ -1,627 +1,1005 @@
 {
   "version": 1,
   "sample_rate": 48000,
-  "duration_s": 39.834,
+  "duration_s": 64.671,
   "lead_in": 0.35,
   "tail": 0.8,
   "beats": [
     {
       "index": 0,
       "speaker": "narrator",
-      "text": "Sudah empat puluh hari, kotak pos Mbah Sum kosong.",
+      "text": "Di dalam kaleng biskuit tua ini, hidup sebuah kampung kecil.",
       "start": 0.35,
-      "end": 3.787
+      "end": 4.669
     },
     {
       "index": 1,
       "speaker": "narrator",
-      "text": "Mbah hanya ingin satu hal: surat-suratnya sampai ke cucunya, Dimas.",
-      "start": 4.087,
-      "end": 8.823
+      "text": "Di sana tinggal Mbah Sum, enam puluh sembilan tahun.",
+      "start": 4.969,
+      "end": 8.591
     },
     {
       "index": 2,
-      "speaker": "mbah-sum",
-      "text": "Pak Anwar, ada surat untuk Mbah, nggih?",
-      "start": 9.273,
-      "end": 12.71
+      "speaker": "narrator",
+      "text": "Tiap pagi, ia menunggu Pak Pos di depan pagar.",
+      "start": 8.891,
+      "end": 12.467
     },
     {
       "index": 3,
-      "speaker": "pak-anwar",
-      "text": "Maaf, Mbah, buru-buru ya. Besok saya cek lagi!",
-      "start": 13.16,
-      "end": 16.457
+      "speaker": "narrator",
+      "text": "Sudah empat puluh hari, kotak posnya kosong.",
+      "start": 12.767,
+      "end": 15.925
     },
     {
       "index": 4,
       "speaker": "narrator",
-      "text": "Di depan Laras, Mbah tersenyum. Bayangannya di dinding menunduk.",
-      "start": 16.907,
-      "end": 21.04
+      "text": "HP-nya jatuh, layarnya pecah.",
+      "start": 16.225,
+      "end": 18.686
     },
     {
       "index": 5,
-      "speaker": "laras",
-      "text": "Mbah, kok bisa sih Dimas nggak kirim kabar?",
-      "start": 21.49,
-      "end": 24.788
+      "speaker": "narrator",
+      "text": "Nomor cucunya, Dimas, ikut hilang.",
+      "start": 18.986,
+      "end": 22.377
     },
     {
       "index": 6,
       "speaker": "mbah-sum",
-      "text": "Ora popo, ndhuk. Mungkin dia sibuk.",
-      "start": 25.238,
-      "end": 28.21
+      "text": "Pak Anwar, ada surat untuk Mbah, nggih?",
+      "start": 22.826,
+      "end": 25.799
     },
     {
       "index": 7,
-      "speaker": "narrator",
-      "text": "Malam itu Mbah menulis surat. Untuk: Kamu. Tanpa alamat.",
-      "start": 28.66,
-      "end": 32.561
+      "speaker": "pak-anwar",
+      "text": "Maaf, Mbah, buru-buru ya.",
+      "start": 26.249,
+      "end": 27.781
     },
     {
       "index": 8,
-      "speaker": "mbah-sum",
-      "text": "Kalau ada yang baca, tolong sampaikan, nggih.",
-      "start": 33.011,
-      "end": 36.819
+      "speaker": "pak-anwar",
+      "text": "Besok saya cek lagi!",
+      "start": 28.081,
+      "end": 29.521
     },
     {
       "index": 9,
       "speaker": "narrator",
-      "text": "Surat itu dikirim lewat siapa?",
-      "start": 37.269,
-      "end": 39.034
+      "text": "Pak Anwar lewat, seperti kemarin.",
+      "start": 29.971,
+      "end": 32.664
+    },
+    {
+      "index": 10,
+      "speaker": "laras",
+      "text": "Mbah, kok bisa sih Dimas nggak kirim kabar?",
+      "start": 33.114,
+      "end": 36.83
+    },
+    {
+      "index": 11,
+      "speaker": "narrator",
+      "text": "Di depan Laras, Mbah tersenyum.",
+      "start": 37.28,
+      "end": 39.88
+    },
+    {
+      "index": 12,
+      "speaker": "narrator",
+      "text": "Tapi bayangannya menunduk.",
+      "start": 40.18,
+      "end": 41.945
+    },
+    {
+      "index": 13,
+      "speaker": "mbah-sum",
+      "text": "Ora popo, ndhuk. Mungkin dia sibuk.",
+      "start": 42.395,
+      "end": 45.135
+    },
+    {
+      "index": 14,
+      "speaker": "narrator",
+      "text": "Malam itu, Mbah membuka kaleng suratnya.",
+      "start": 45.585,
+      "end": 48.65
+    },
+    {
+      "index": 15,
+      "speaker": "narrator",
+      "text": "Empat puluh surat. Tak satu pun terkirim.",
+      "start": 48.95,
+      "end": 52.108
+    },
+    {
+      "index": 16,
+      "speaker": "narrator",
+      "text": "Mbah tak pernah mengeluh.",
+      "start": 52.408,
+      "end": 53.94
+    },
+    {
+      "index": 17,
+      "speaker": "narrator",
+      "text": "Ia hanya menulis lagi.",
+      "start": 54.24,
+      "end": 56.005
+    },
+    {
+      "index": 18,
+      "speaker": "mbah-sum",
+      "text": "Kalau ada yang baca, tolong sampaikan, nggih.",
+      "start": 56.455,
+      "end": 59.752
+    },
+    {
+      "index": 19,
+      "speaker": "narrator",
+      "text": "Surat tanpa alamat itu, sebaiknya dikirim lewat siapa?",
+      "start": 60.202,
+      "end": 63.871
     }
   ],
   "words": [
     {
-      "w": "Sudah",
+      "w": "Di",
       "start": 0.35,
-      "end": 0.698,
+      "end": 0.513,
       "speaker": "narrator",
       "beat": 0
     },
     {
-      "w": "empat",
-      "start": 0.722,
-      "end": 1,
+      "w": "dalam",
+      "start": 0.559,
+      "end": 0.826,
       "speaker": "narrator",
       "beat": 0
     },
     {
-      "w": "puluh",
-      "start": 1.035,
-      "end": 1.325,
+      "w": "kaleng",
+      "start": 0.907,
+      "end": 1.232,
       "speaker": "narrator",
       "beat": 0
     },
     {
-      "w": "hari,",
-      "start": 1.348,
-      "end": 1.813,
+      "w": "biskuit",
+      "start": 1.279,
+      "end": 1.662,
       "speaker": "narrator",
       "beat": 0
     },
     {
-      "w": "kotak",
-      "start": 1.848,
-      "end": 2.161,
+      "w": "tua",
+      "start": 1.685,
+      "end": 1.906,
       "speaker": "narrator",
       "beat": 0
     },
     {
-      "w": "pos",
-      "start": 2.196,
-      "end": 2.359,
+      "w": "ini,",
+      "start": 1.952,
+      "end": 2.44,
       "speaker": "narrator",
       "beat": 0
     },
     {
-      "w": "Mbah",
-      "start": 2.428,
-      "end": 2.591,
+      "w": "hidup",
+      "start": 2.672,
+      "end": 3.009,
       "speaker": "narrator",
       "beat": 0
     },
     {
-      "w": "Sum",
-      "start": 2.626,
-      "end": 2.788,
+      "w": "sebuah",
+      "start": 3.078,
+      "end": 3.392,
       "speaker": "narrator",
       "beat": 0
     },
     {
-      "w": "kosong.",
-      "start": 2.869,
-      "end": 3.787,
+      "w": "kampung",
+      "start": 3.415,
+      "end": 3.775,
       "speaker": "narrator",
       "beat": 0
     },
     {
-      "w": "Mbah",
-      "start": 4.087,
-      "end": 4.598,
+      "w": "kecil.",
+      "start": 3.798,
+      "end": 4.669,
       "speaker": "narrator",
-      "beat": 1
-    },
-    {
-      "w": "hanya",
-      "start": 4.621,
-      "end": 4.9,
-      "speaker": "narrator",
-      "beat": 1
-    },
-    {
-      "w": "ingin",
-      "start": 4.969,
-      "end": 5.225,
-      "speaker": "narrator",
-      "beat": 1
-    },
-    {
-      "w": "satu",
-      "start": 5.271,
-      "end": 5.527,
-      "speaker": "narrator",
-      "beat": 1
-    },
-    {
-      "w": "hal:",
-      "start": 5.608,
-      "end": 5.968,
-      "speaker": "narrator",
-      "beat": 1
-    },
-    {
-      "w": "surat-suratnya",
-      "start": 6.142,
-      "end": 6.966,
-      "speaker": "narrator",
-      "beat": 1
-    },
-    {
-      "w": "sampai",
-      "start": 7.013,
-      "end": 7.338,
-      "speaker": "narrator",
-      "beat": 1
-    },
-    {
-      "w": "ke",
-      "start": 7.373,
-      "end": 7.442,
-      "speaker": "narrator",
-      "beat": 1
-    },
-    {
-      "w": "cucunya,",
-      "start": 7.489,
-      "end": 7.988,
-      "speaker": "narrator",
-      "beat": 1
-    },
-    {
-      "w": "Dimas.",
-      "start": 8.011,
-      "end": 8.824,
-      "speaker": "narrator",
-      "beat": 1
-    },
-    {
-      "w": "Pak",
-      "start": 9.273,
-      "end": 9.482,
-      "speaker": "mbah-sum",
-      "beat": 2
-    },
-    {
-      "w": "Anwar,",
-      "start": 9.517,
-      "end": 10.097,
-      "speaker": "mbah-sum",
-      "beat": 2
-    },
-    {
-      "w": "ada",
-      "start": 10.19,
-      "end": 10.422,
-      "speaker": "mbah-sum",
-      "beat": 2
-    },
-    {
-      "w": "surat",
-      "start": 10.48,
-      "end": 10.806,
-      "speaker": "mbah-sum",
-      "beat": 2
-    },
-    {
-      "w": "untuk",
-      "start": 10.922,
-      "end": 11.223,
-      "speaker": "mbah-sum",
-      "beat": 2
-    },
-    {
-      "w": "Mbah,",
-      "start": 11.27,
-      "end": 11.641,
-      "speaker": "mbah-sum",
-      "beat": 2
-    },
-    {
-      "w": "nggih?",
-      "start": 12.083,
-      "end": 12.71,
-      "speaker": "mbah-sum",
-      "beat": 2
-    },
-    {
-      "w": "Maaf,",
-      "start": 13.16,
-      "end": 13.624,
-      "speaker": "pak-anwar",
-      "beat": 3
-    },
-    {
-      "w": "Mbah,",
-      "start": 13.949,
-      "end": 14.17,
-      "speaker": "pak-anwar",
-      "beat": 3
-    },
-    {
-      "w": "buru-buru",
-      "start": 14.205,
-      "end": 14.693,
-      "speaker": "pak-anwar",
-      "beat": 3
-    },
-    {
-      "w": "ya.",
-      "start": 14.774,
-      "end": 14.971,
-      "speaker": "pak-anwar",
-      "beat": 3
-    },
-    {
-      "w": "Besok",
-      "start": 15.18,
-      "end": 15.47,
-      "speaker": "pak-anwar",
-      "beat": 3
-    },
-    {
-      "w": "saya",
-      "start": 15.505,
-      "end": 15.668,
-      "speaker": "pak-anwar",
-      "beat": 3
-    },
-    {
-      "w": "cek",
-      "start": 15.691,
-      "end": 15.83,
-      "speaker": "pak-anwar",
-      "beat": 3
-    },
-    {
-      "w": "lagi!",
-      "start": 15.888,
-      "end": 16.457,
-      "speaker": "pak-anwar",
-      "beat": 3
+      "beat": 0
     },
     {
       "w": "Di",
-      "start": 16.907,
-      "end": 17.081,
+      "start": 4.969,
+      "end": 5.143,
       "speaker": "narrator",
-      "beat": 4
+      "beat": 1
     },
     {
-      "w": "depan",
-      "start": 17.139,
-      "end": 17.383,
+      "w": "sana",
+      "start": 5.19,
+      "end": 5.468,
       "speaker": "narrator",
-      "beat": 4
+      "beat": 1
     },
     {
-      "w": "Laras,",
-      "start": 17.453,
-      "end": 17.813,
+      "w": "tinggal",
+      "start": 5.515,
+      "end": 5.782,
       "speaker": "narrator",
-      "beat": 4
+      "beat": 1
     },
     {
       "w": "Mbah",
-      "start": 17.836,
-      "end": 17.952,
+      "start": 5.817,
+      "end": 5.956,
       "speaker": "narrator",
-      "beat": 4
+      "beat": 1
     },
     {
-      "w": "tersenyum.",
-      "start": 17.987,
-      "end": 18.648,
+      "w": "Sum,",
+      "start": 6.002,
+      "end": 6.478,
       "speaker": "narrator",
-      "beat": 4
+      "beat": 1
     },
     {
-      "w": "Bayangannya",
-      "start": 19.032,
-      "end": 19.624,
+      "w": "enam",
+      "start": 6.792,
+      "end": 7.082,
       "speaker": "narrator",
-      "beat": 4
+      "beat": 1
+    },
+    {
+      "w": "puluh",
+      "start": 7.152,
+      "end": 7.43,
+      "speaker": "narrator",
+      "beat": 1
+    },
+    {
+      "w": "sembilan",
+      "start": 7.454,
+      "end": 7.779,
+      "speaker": "narrator",
+      "beat": 1
+    },
+    {
+      "w": "tahun.",
+      "start": 7.848,
+      "end": 8.591,
+      "speaker": "narrator",
+      "beat": 1
+    },
+    {
+      "w": "Tiap",
+      "start": 8.891,
+      "end": 9.193,
+      "speaker": "narrator",
+      "beat": 2
+    },
+    {
+      "w": "pagi,",
+      "start": 9.216,
+      "end": 9.866,
+      "speaker": "narrator",
+      "beat": 2
+    },
+    {
+      "w": "ia",
+      "start": 10.098,
+      "end": 10.226,
+      "speaker": "narrator",
+      "beat": 2
+    },
+    {
+      "w": "menunggu",
+      "start": 10.273,
+      "end": 10.702,
+      "speaker": "narrator",
+      "beat": 2
+    },
+    {
+      "w": "Pak",
+      "start": 10.749,
+      "end": 10.888,
+      "speaker": "narrator",
+      "beat": 2
+    },
+    {
+      "w": "Pos",
+      "start": 10.934,
+      "end": 11.155,
+      "speaker": "narrator",
+      "beat": 2
     },
     {
       "w": "di",
-      "start": 19.659,
-      "end": 19.728,
+      "start": 11.236,
+      "end": 11.306,
+      "speaker": "narrator",
+      "beat": 2
+    },
+    {
+      "w": "depan",
+      "start": 11.352,
+      "end": 11.596,
+      "speaker": "narrator",
+      "beat": 2
+    },
+    {
+      "w": "pagar.",
+      "start": 11.666,
+      "end": 12.467,
+      "speaker": "narrator",
+      "beat": 2
+    },
+    {
+      "w": "Sudah",
+      "start": 12.767,
+      "end": 13.127,
+      "speaker": "narrator",
+      "beat": 3
+    },
+    {
+      "w": "empat",
+      "start": 13.15,
+      "end": 13.417,
+      "speaker": "narrator",
+      "beat": 3
+    },
+    {
+      "w": "puluh",
+      "start": 13.452,
+      "end": 13.719,
+      "speaker": "narrator",
+      "beat": 3
+    },
+    {
+      "w": "hari,",
+      "start": 13.742,
+      "end": 14.253,
+      "speaker": "narrator",
+      "beat": 3
+    },
+    {
+      "w": "kotak",
+      "start": 14.427,
+      "end": 14.741,
+      "speaker": "narrator",
+      "beat": 3
+    },
+    {
+      "w": "posnya",
+      "start": 14.776,
+      "end": 15.089,
+      "speaker": "narrator",
+      "beat": 3
+    },
+    {
+      "w": "kosong.",
+      "start": 15.124,
+      "end": 15.925,
+      "speaker": "narrator",
+      "beat": 3
+    },
+    {
+      "w": "HP-nya",
+      "start": 16.225,
+      "end": 16.701,
       "speaker": "narrator",
       "beat": 4
     },
     {
-      "w": "dinding",
-      "start": 19.786,
-      "end": 20.146,
+      "w": "jatuh,",
+      "start": 16.736,
+      "end": 17.374,
       "speaker": "narrator",
       "beat": 4
     },
     {
-      "w": "menunduk.",
-      "start": 20.181,
-      "end": 21.04,
+      "w": "layarnya",
+      "start": 17.549,
+      "end": 17.943,
       "speaker": "narrator",
       "beat": 4
     },
     {
-      "w": "Mbah,",
-      "start": 21.49,
-      "end": 22.082,
-      "speaker": "laras",
+      "w": "pecah.",
+      "start": 17.978,
+      "end": 18.686,
+      "speaker": "narrator",
+      "beat": 4
+    },
+    {
+      "w": "Nomor",
+      "start": 18.986,
+      "end": 19.323,
+      "speaker": "narrator",
       "beat": 5
     },
     {
-      "w": "kok",
-      "start": 22.233,
-      "end": 22.407,
-      "speaker": "laras",
+      "w": "cucunya,",
+      "start": 19.392,
+      "end": 20.089,
+      "speaker": "narrator",
       "beat": 5
     },
     {
-      "w": "bisa",
-      "start": 22.454,
-      "end": 22.779,
-      "speaker": "laras",
+      "w": "Dimas,",
+      "start": 20.333,
+      "end": 21.157,
+      "speaker": "narrator",
       "beat": 5
     },
     {
-      "w": "sih",
-      "start": 22.837,
-      "end": 22.988,
-      "speaker": "laras",
+      "w": "ikut",
+      "start": 21.354,
+      "end": 21.633,
+      "speaker": "narrator",
       "beat": 5
     },
     {
-      "w": "Dimas",
-      "start": 23.011,
-      "end": 23.359,
-      "speaker": "laras",
+      "w": "hilang.",
+      "start": 21.668,
+      "end": 22.376,
+      "speaker": "narrator",
       "beat": 5
     },
     {
-      "w": "nggak",
-      "start": 23.417,
-      "end": 23.591,
-      "speaker": "laras",
-      "beat": 5
-    },
-    {
-      "w": "kirim",
-      "start": 23.626,
-      "end": 23.87,
-      "speaker": "laras",
-      "beat": 5
-    },
-    {
-      "w": "kabar?",
-      "start": 23.951,
-      "end": 24.787,
-      "speaker": "laras",
-      "beat": 5
-    },
-    {
-      "w": "Ora",
-      "start": 25.238,
-      "end": 25.598,
+      "w": "Pak",
+      "start": 22.826,
+      "end": 23.035,
       "speaker": "mbah-sum",
       "beat": 6
     },
     {
-      "w": "popo,",
-      "start": 25.679,
-      "end": 26.097,
+      "w": "Anwar,",
+      "start": 23.081,
+      "end": 23.604,
       "speaker": "mbah-sum",
       "beat": 6
-    },
-    {
-      "w": "ndhuk.",
-      "start": 26.144,
-      "end": 26.62,
-      "speaker": "mbah-sum",
-      "beat": 6
-    },
-    {
-      "w": "Mungkin",
-      "start": 26.945,
-      "end": 27.316,
-      "speaker": "mbah-sum",
-      "beat": 6
-    },
-    {
-      "w": "dia",
-      "start": 27.374,
-      "end": 27.514,
-      "speaker": "mbah-sum",
-      "beat": 6
-    },
-    {
-      "w": "sibuk.",
-      "start": 27.572,
-      "end": 28.21,
-      "speaker": "mbah-sum",
-      "beat": 6
-    },
-    {
-      "w": "Malam",
-      "start": 28.66,
-      "end": 28.997,
-      "speaker": "narrator",
-      "beat": 7
-    },
-    {
-      "w": "itu",
-      "start": 29.066,
-      "end": 29.229,
-      "speaker": "narrator",
-      "beat": 7
-    },
-    {
-      "w": "Mbah",
-      "start": 29.275,
-      "end": 29.438,
-      "speaker": "narrator",
-      "beat": 7
-    },
-    {
-      "w": "menulis",
-      "start": 29.473,
-      "end": 29.809,
-      "speaker": "narrator",
-      "beat": 7
-    },
-    {
-      "w": "surat.",
-      "start": 29.833,
-      "end": 30.216,
-      "speaker": "narrator",
-      "beat": 7
-    },
-    {
-      "w": "Untuk:",
-      "start": 30.251,
-      "end": 30.552,
-      "speaker": "narrator",
-      "beat": 7
-    },
-    {
-      "w": "Kamu.",
-      "start": 30.634,
-      "end": 31.156,
-      "speaker": "narrator",
-      "beat": 7
-    },
-    {
-      "w": "Tanpa",
-      "start": 31.354,
-      "end": 31.725,
-      "speaker": "narrator",
-      "beat": 7
-    },
-    {
-      "w": "alamat.",
-      "start": 31.76,
-      "end": 32.561,
-      "speaker": "narrator",
-      "beat": 7
-    },
-    {
-      "w": "Kalau",
-      "start": 33.011,
-      "end": 33.324,
-      "speaker": "mbah-sum",
-      "beat": 8
     },
     {
       "w": "ada",
-      "start": 33.394,
-      "end": 33.638,
+      "start": 23.662,
+      "end": 23.883,
       "speaker": "mbah-sum",
+      "beat": 6
+    },
+    {
+      "w": "surat",
+      "start": 23.941,
+      "end": 24.232,
+      "speaker": "mbah-sum",
+      "beat": 6
+    },
+    {
+      "w": "untuk",
+      "start": 24.313,
+      "end": 24.591,
+      "speaker": "mbah-sum",
+      "beat": 6
+    },
+    {
+      "w": "Mbah,",
+      "start": 24.684,
+      "end": 24.997,
+      "speaker": "mbah-sum",
+      "beat": 6
+    },
+    {
+      "w": "nggih?",
+      "start": 25.206,
+      "end": 25.799,
+      "speaker": "mbah-sum",
+      "beat": 6
+    },
+    {
+      "w": "Maaf,",
+      "start": 26.249,
+      "end": 26.574,
+      "speaker": "pak-anwar",
+      "beat": 7
+    },
+    {
+      "w": "Mbah,",
+      "start": 26.621,
+      "end": 26.911,
+      "speaker": "pak-anwar",
+      "beat": 7
+    },
+    {
+      "w": "buru-buru",
+      "start": 26.934,
+      "end": 27.34,
+      "speaker": "pak-anwar",
+      "beat": 7
+    },
+    {
+      "w": "ya.",
+      "start": 27.398,
+      "end": 27.782,
+      "speaker": "pak-anwar",
+      "beat": 7
+    },
+    {
+      "w": "Besok",
+      "start": 28.081,
+      "end": 28.441,
+      "speaker": "pak-anwar",
       "beat": 8
+    },
+    {
+      "w": "saya",
+      "start": 28.487,
+      "end": 28.661,
+      "speaker": "pak-anwar",
+      "beat": 8
+    },
+    {
+      "w": "cek",
+      "start": 28.696,
+      "end": 28.847,
+      "speaker": "pak-anwar",
+      "beat": 8
+    },
+    {
+      "w": "lagi!",
+      "start": 28.905,
+      "end": 29.521,
+      "speaker": "pak-anwar",
+      "beat": 8
+    },
+    {
+      "w": "Pak",
+      "start": 29.971,
+      "end": 30.168,
+      "speaker": "narrator",
+      "beat": 9
+    },
+    {
+      "w": "Anwar",
+      "start": 30.192,
+      "end": 30.493,
+      "speaker": "narrator",
+      "beat": 9
+    },
+    {
+      "w": "lewat,",
+      "start": 30.575,
+      "end": 31.074,
+      "speaker": "narrator",
+      "beat": 9
+    },
+    {
+      "w": "seperti",
+      "start": 31.353,
+      "end": 31.771,
+      "speaker": "narrator",
+      "beat": 9
+    },
+    {
+      "w": "kemarin.",
+      "start": 31.817,
+      "end": 32.665,
+      "speaker": "narrator",
+      "beat": 9
+    },
+    {
+      "w": "Mbah,",
+      "start": 33.114,
+      "end": 33.729,
+      "speaker": "laras",
+      "beat": 10
+    },
+    {
+      "w": "kok",
+      "start": 33.938,
+      "end": 34.159,
+      "speaker": "laras",
+      "beat": 10
+    },
+    {
+      "w": "bisa",
+      "start": 34.229,
+      "end": 34.542,
+      "speaker": "laras",
+      "beat": 10
+    },
+    {
+      "w": "sih",
+      "start": 34.612,
+      "end": 34.786,
+      "speaker": "laras",
+      "beat": 10
+    },
+    {
+      "w": "Dimas",
+      "start": 34.809,
+      "end": 35.204,
+      "speaker": "laras",
+      "beat": 10
+    },
+    {
+      "w": "nggak",
+      "start": 35.32,
+      "end": 35.599,
+      "speaker": "laras",
+      "beat": 10
+    },
+    {
+      "w": "kirim",
+      "start": 35.633,
+      "end": 35.912,
+      "speaker": "laras",
+      "beat": 10
+    },
+    {
+      "w": "kabar?",
+      "start": 35.993,
+      "end": 36.829,
+      "speaker": "laras",
+      "beat": 10
+    },
+    {
+      "w": "Di",
+      "start": 37.28,
+      "end": 37.443,
+      "speaker": "narrator",
+      "beat": 11
+    },
+    {
+      "w": "depan",
+      "start": 37.489,
+      "end": 37.779,
+      "speaker": "narrator",
+      "beat": 11
+    },
+    {
+      "w": "Laras,",
+      "start": 37.849,
+      "end": 38.522,
+      "speaker": "narrator",
+      "beat": 11
+    },
+    {
+      "w": "Mbah",
+      "start": 38.72,
+      "end": 38.894,
+      "speaker": "narrator",
+      "beat": 11
+    },
+    {
+      "w": "tersenyum.",
+      "start": 38.94,
+      "end": 39.881,
+      "speaker": "narrator",
+      "beat": 11
+    },
+    {
+      "w": "Tapi",
+      "start": 40.18,
+      "end": 40.505,
+      "speaker": "narrator",
+      "beat": 12
+    },
+    {
+      "w": "bayangannya",
+      "start": 40.563,
+      "end": 41.028,
+      "speaker": "narrator",
+      "beat": 12
+    },
+    {
+      "w": "menunduk.",
+      "start": 41.062,
+      "end": 41.945,
+      "speaker": "narrator",
+      "beat": 12
+    },
+    {
+      "w": "Ora",
+      "start": 42.395,
+      "end": 42.65,
+      "speaker": "mbah-sum",
+      "beat": 13
+    },
+    {
+      "w": "popo,",
+      "start": 42.708,
+      "end": 43.115,
+      "speaker": "mbah-sum",
+      "beat": 13
+    },
+    {
+      "w": "ndhuk.",
+      "start": 43.173,
+      "end": 43.579,
+      "speaker": "mbah-sum",
+      "beat": 13
+    },
+    {
+      "w": "Mungkin",
+      "start": 43.823,
+      "end": 44.206,
+      "speaker": "mbah-sum",
+      "beat": 13
+    },
+    {
+      "w": "dia",
+      "start": 44.253,
+      "end": 44.38,
+      "speaker": "mbah-sum",
+      "beat": 13
+    },
+    {
+      "w": "sibuk.",
+      "start": 44.438,
+      "end": 45.135,
+      "speaker": "mbah-sum",
+      "beat": 13
+    },
+    {
+      "w": "Malam",
+      "start": 45.585,
+      "end": 45.91,
+      "speaker": "narrator",
+      "beat": 14
+    },
+    {
+      "w": "itu,",
+      "start": 45.991,
+      "end": 46.491,
+      "speaker": "narrator",
+      "beat": 14
+    },
+    {
+      "w": "Mbah",
+      "start": 46.688,
+      "end": 46.897,
+      "speaker": "narrator",
+      "beat": 14
+    },
+    {
+      "w": "membuka",
+      "start": 46.943,
+      "end": 47.419,
+      "speaker": "narrator",
+      "beat": 14
+    },
+    {
+      "w": "kaleng",
+      "start": 47.454,
+      "end": 47.686,
+      "speaker": "narrator",
+      "beat": 14
+    },
+    {
+      "w": "suratnya.",
+      "start": 47.733,
+      "end": 48.65,
+      "speaker": "narrator",
+      "beat": 14
+    },
+    {
+      "w": "Empat",
+      "start": 48.95,
+      "end": 49.298,
+      "speaker": "narrator",
+      "beat": 15
+    },
+    {
+      "w": "puluh",
+      "start": 49.333,
+      "end": 49.565,
+      "speaker": "narrator",
+      "beat": 15
+    },
+    {
+      "w": "surat.",
+      "start": 49.589,
+      "end": 50.053,
+      "speaker": "narrator",
+      "beat": 15
+    },
+    {
+      "w": "Tak",
+      "start": 50.494,
+      "end": 50.657,
+      "speaker": "narrator",
+      "beat": 15
+    },
+    {
+      "w": "satu",
+      "start": 50.691,
+      "end": 51.017,
+      "speaker": "narrator",
+      "beat": 15
+    },
+    {
+      "w": "pun",
+      "start": 51.075,
+      "end": 51.202,
+      "speaker": "narrator",
+      "beat": 15
+    },
+    {
+      "w": "terkirim.",
+      "start": 51.26,
+      "end": 52.108,
+      "speaker": "narrator",
+      "beat": 15
+    },
+    {
+      "w": "Mbah",
+      "start": 52.408,
+      "end": 52.617,
+      "speaker": "narrator",
+      "beat": 16
+    },
+    {
+      "w": "tak",
+      "start": 52.663,
+      "end": 52.768,
+      "speaker": "narrator",
+      "beat": 16
+    },
+    {
+      "w": "pernah",
+      "start": 52.803,
+      "end": 53.116,
+      "speaker": "narrator",
+      "beat": 16
+    },
+    {
+      "w": "mengeluh.",
+      "start": 53.151,
+      "end": 53.941,
+      "speaker": "narrator",
+      "beat": 16
+    },
+    {
+      "w": "Ia",
+      "start": 54.24,
+      "end": 54.472,
+      "speaker": "narrator",
+      "beat": 17
+    },
+    {
+      "w": "hanya",
+      "start": 54.542,
+      "end": 54.809,
+      "speaker": "narrator",
+      "beat": 17
+    },
+    {
+      "w": "menulis",
+      "start": 54.855,
+      "end": 55.25,
+      "speaker": "narrator",
+      "beat": 17
+    },
+    {
+      "w": "lagi.",
+      "start": 55.32,
+      "end": 56.005,
+      "speaker": "narrator",
+      "beat": 17
+    },
+    {
+      "w": "Kalau",
+      "start": 56.455,
+      "end": 56.745,
+      "speaker": "mbah-sum",
+      "beat": 18
+    },
+    {
+      "w": "ada",
+      "start": 56.792,
+      "end": 57.001,
+      "speaker": "mbah-sum",
+      "beat": 18
     },
     {
       "w": "yang",
-      "start": 33.696,
-      "end": 33.835,
+      "start": 57.047,
+      "end": 57.175,
       "speaker": "mbah-sum",
-      "beat": 8
+      "beat": 18
     },
     {
       "w": "baca,",
-      "start": 33.893,
-      "end": 34.451,
+      "start": 57.233,
+      "end": 57.79,
       "speaker": "mbah-sum",
-      "beat": 8
+      "beat": 18
     },
     {
       "w": "tolong",
-      "start": 34.625,
-      "end": 34.961,
+      "start": 58.173,
+      "end": 58.498,
       "speaker": "mbah-sum",
-      "beat": 8
+      "beat": 18
     },
     {
       "w": "sampaikan,",
-      "start": 35.02,
-      "end": 35.855,
+      "start": 58.545,
+      "end": 59.114,
       "speaker": "mbah-sum",
-      "beat": 8
+      "beat": 18
     },
     {
       "w": "nggih.",
-      "start": 36.181,
-      "end": 36.819,
+      "start": 59.137,
+      "end": 59.752,
       "speaker": "mbah-sum",
-      "beat": 8
+      "beat": 18
     },
     {
       "w": "Surat",
-      "start": 37.269,
-      "end": 37.571,
+      "start": 60.202,
+      "end": 60.527,
       "speaker": "narrator",
-      "beat": 9
+      "beat": 19
     },
     {
-      "w": "itu",
-      "start": 37.629,
-      "end": 37.745,
+      "w": "tanpa",
+      "start": 60.55,
+      "end": 60.841,
       "speaker": "narrator",
-      "beat": 9
+      "beat": 19
+    },
+    {
+      "w": "alamat",
+      "start": 60.864,
+      "end": 61.189,
+      "speaker": "narrator",
+      "beat": 19
+    },
+    {
+      "w": "itu,",
+      "start": 61.247,
+      "end": 61.758,
+      "speaker": "narrator",
+      "beat": 19
+    },
+    {
+      "w": "sebaiknya",
+      "start": 62.013,
+      "end": 62.454,
+      "speaker": "narrator",
+      "beat": 19
     },
     {
       "w": "dikirim",
-      "start": 37.78,
-      "end": 38.082,
+      "start": 62.489,
+      "end": 62.814,
       "speaker": "narrator",
-      "beat": 9
+      "beat": 19
     },
     {
       "w": "lewat",
-      "start": 38.14,
-      "end": 38.337,
+      "start": 62.884,
+      "end": 63.07,
       "speaker": "narrator",
-      "beat": 9
+      "beat": 19
     },
     {
       "w": "siapa?",
-      "start": 38.372,
-      "end": 39.034,
+      "start": 63.116,
+      "end": 63.871,
       "speaker": "narrator",
-      "beat": 9
+      "beat": 19
     }
   ]
 }

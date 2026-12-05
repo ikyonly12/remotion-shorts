@@ -141,7 +141,7 @@
     "beats": {
       "type": "array",
       "minItems": 3,
-      "maxItems": 12,
+      "maxItems": 24,
       "items": {
         "type": "object",
         "additionalProperties": false,

@@ -92,6 +92,13 @@ def sfx(kind, seed=1):
     if kind == 'chime':
         t = np.arange(int(SR * 2.6)) / SR
         return (sum(np.sin(2 * np.pi * f * t) * a * np.exp(-t * d) for f, a, d in ((523, 1, 1.4), (1046, 0.5, 2.0), (1568, 0.25, 2.8), (2093, 0.12, 4.0)))).astype(np.float32) * 0.55
+    if kind == 'whoosh':   # a paper-air sweep: filtered noise whose band rises and falls
+        n = int(SR * 0.55)
+        x = noise(n, seed)
+        lo = onepole(x, 0.97)
+        sweep = np.sin(np.linspace(0, np.pi, n)) ** 1.6
+        band = (x - onepole(x, 0.80)) * 0.7 + lo * 0.5
+        return (band * sweep * 0.55).astype(np.float32)
     raise SystemExit(f'[MIX_SFX] unknown sfx "{kind}"')
 
 

@@ -6,7 +6,7 @@ import { P } from "../lib/paths.mjs";
 import { parseArgs } from "../lib/args.mjs";
 import { die } from "../lib/report.mjs";
 import { writeJson } from "../lib/json.mjs";
-import { arcs, loadArc } from "../lib/content.mjs";
+import { arcs, loadArc, loadVoice, loadBible } from "../lib/content.mjs";
 import { loadPool, loadDelivery, pickNarrator, narratorOf, leadGender, deliveryFor, GENRES } from "../lib/narrators.mjs";
 import { apiKey } from "./voice.mjs";
 
@@ -53,16 +53,27 @@ function assign(a) {
 async function verify() {
   const key = apiKey();
   if (!key) die("VOICE_NO_KEY", "no ElevenLabs key", "put it in studios/dunia-bungkus/.env");
-  const res = await fetch("https://api.elevenlabs.io/v2/voices?page_size=100", { headers: { "xi-api-key": key } });
-  if (!res.ok) die("VOICE_API", `ElevenLabs HTTP ${res.status}`, "the key needs the voices_read permission for this check");
-  const have = new Map((await res.json()).voices.map((v) => [v.voice_id, v]));
+  const H = { headers: { "xi-api-key": key } };
+  const lookup = async (id, name) => {
+    let r = await fetch(`https://api.elevenlabs.io/v1/voices/${id}`, H);
+    if (r.ok) { const v = await r.json(); return { name: v.name, gender: v.labels?.gender, id: v.labels?.language === "id" || (v.verified_languages ?? []).some((x) => x.language === "id"), accent: v.labels?.accent }; }
+    // a Voice Library voice that was never added to the account: find it in the library
+    const q = encodeURIComponent(String(name).split(/[ -]/)[0]);
+    r = await fetch(`https://api.elevenlabs.io/v1/shared-voices?page_size=100&language=id&search=${q}`, H);
+    if (!r.ok) return null;
+    const v = ((await r.json()).voices ?? []).find((x) => x.voice_id === id);
+    return v ? { name: v.name, gender: v.gender, id: v.language === "id" || (v.verified_languages ?? []).some((x) => x.language === "id"), accent: v.accent } : null;
+  };
+  const voices = [...loadPool().map((p) => ({ who: `narrator ${p.id}`, voice_id: p.voice_id, name: p.name, gender: p.gender }))];
+  for (const arc of arcs()) for (const c of [arc.lead, ...arc.supporting]) { const vc = loadVoice(c); const b = loadBible(c); if (vc && !voices.some((x) => x.voice_id === vc.voice_id && x.who === `character ${c}`)) voices.push({ who: `character ${c}`, voice_id: vc.voice_id, name: c, gender: b?.gender ?? vc.gender }); }
   let bad = 0;
-  for (const p of loadPool()) {
-    const v = have.get(p.voice_id);
-    if (!v) { console.log(`✗ ${p.id}: voice ${p.voice_id} is not in this account`); bad++; continue; }
-    const g = v.labels?.gender;
-    if (g && g !== p.gender) { console.log(`✗ ${p.id}: we say ${p.gender}, ElevenLabs says ${g}`); bad++; } else console.log(`✓ ${p.id.padEnd(13)} ${p.gender.padEnd(6)} ${v.name}`);
+  for (const v of voices) {
+    const d = await lookup(v.voice_id, v.name);
+    if (!d) { console.log(`✗ ${v.who}: voice ${v.voice_id} not found in the account or the library`); bad++; continue; }
+    if (!d.id) { console.log(`✗ ${v.who}: ${d.name} is NOT a native Indonesian voice (every voice must be language id)`); bad++; continue; }
+    if (d.gender && d.gender !== v.gender) { console.log(`✗ ${v.who}: we say ${v.gender}, ElevenLabs says ${d.gender}`); bad++; continue; }
+    console.log(`✓ ${v.who.padEnd(24)} ${String(v.gender).padEnd(6)} native id · ${d.name}${d.accent && d.accent !== "standard" ? ` (${d.accent} accent)` : ""}`);
   }
-  if (bad) die("NARRATOR_VERIFY", `${bad} pool voice(s) wrong`, "fix library/voices/narrators.json");
+  if (bad) die("NARRATOR_VERIFY", `${bad} voice(s) wrong`, "replace it with a native Indonesian voice (Voice Library, language id) in narrators.json / voice.json");
   return true;
 }

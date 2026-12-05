@@ -3,9 +3,15 @@
   "name": "7 Hari, 2 Pilihan",
   "summary": "One lead character reaches one goal in exactly 7 daily episodes. Every episode except the last ends on a two-way choice (A or B) that viewers decide in the comments; the next episode opens on the consequence of the chosen option. Day 7 is the finale: goal reached, no choice, the next character is teased.",
   "days": 7,
-  "duration_s": [25, 40],
+  "duration_s": [
+    60,
+    70
+  ],
   "decision": {
-    "options": ["A", "B"],
+    "options": [
+      "A",
+      "B"
+    ],
     "how_viewers_vote": "write A or B in the comments",
     "counting": "one vote per account (its first A/B vote); only A and B count, comment volume never decides the story",
     "winner": "the option with more votes",
@@ -19,21 +25,61 @@
     ]
   },
   "day_roles": [
-    { "day": 1, "role": "meet the lead, the goal and what stands in the way; first choice" },
-    { "day": 2, "role": "consequence of choice 1; a first small step; new obstacle; choice 2" },
-    { "day": 3, "role": "a helper or a rival enters; choice 3" },
-    { "day": 4, "role": "midpoint: a real win that also costs something; choice 4" },
-    { "day": 5, "role": "lowest point: the plan breaks; choice 5" },
-    { "day": 6, "role": "last push, everything is set up for tomorrow; final choice 6" },
-    { "day": 7, "role": "finale: the goal is reached because of the viewers' 6 choices (recap them in one beat); no choice; tease the next character" }
+    {
+      "day": 1,
+      "role": "meet the lead, the goal and what stands in the way; first choice"
+    },
+    {
+      "day": 2,
+      "role": "consequence of choice 1; a first small step; new obstacle; choice 2"
+    },
+    {
+      "day": 3,
+      "role": "a helper or a rival enters; choice 3"
+    },
+    {
+      "day": 4,
+      "role": "midpoint: a real win that also costs something; choice 4"
+    },
+    {
+      "day": 5,
+      "role": "lowest point: the plan breaks; choice 5"
+    },
+    {
+      "day": 6,
+      "role": "last push, everything is set up for tomorrow; final choice 6"
+    },
+    {
+      "day": 7,
+      "role": "finale: the goal is reached because of the viewers' 6 choices (recap them in one beat); no choice; tease the next character"
+    }
   ],
   "episode_beats": [
-    "hook (0-2 s): the consequence of yesterday's choice is already happening on screen",
+    "hook (0-2 s): the world moves at once: the container, the camera diving into it; the first words are the consequence of yesterday's choice (day 1: the strangest fact of the story)",
+    "introduce the lead in the world: who, where, what they want (day 1 in full; later days one line)",
     "recap in one line: \"Kemarin kalian pilih B...\" (day 1: the goal in one line)",
-    "today's event",
+    "today's event, in 3-4 small scenes that each change place or angle",
     "turn: something changes the plan",
-    "dilemma: two roads, both reasonable, both with a price",
-    "choice card A / B + \"Tulis A atau B di komentar\" (finale: goal reached + next character teaser)"
+    "dilemma: two roads, both reasonable, both with a price (an open loop)",
+    "choice card A / B + \"Tulis A atau B di komentar\", the last shot echoes the first so the Short loops (finale: goal reached + next character teaser)"
   ],
-  "milestones": { "min": 3, "max": 6, "all_done_by_day": 7 }
+  "milestones": {
+    "min": 3,
+    "max": 6,
+    "all_done_by_day": 7
+  },
+  "beats": [
+    14,
+    22
+  ],
+  "spoken_words": [
+    140,
+    185
+  ],
+  "opening": {
+    "container_first": true,
+    "portal_transition": "zoom_through",
+    "lead_intro_by_beat": 4,
+    "why": "every episode opens on the character's WORLD inside its household container (the tin, the rantang), the camera dives into it, and only then the lead is introduced: that is the brand of the channel"
+  }
 }

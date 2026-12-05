@@ -133,7 +133,7 @@ export function selftest() {
     const words = { beats: [{ start: 0, end: 3.2 }, { start: 3.4, end: 6.6 }] };
     const mk = (extra, mood) => ({ audio: { mood }, shots: [{ title: "s", lines: [0], items: [], ...extra }, { title: "t", lines: [1], items: [{ type: "actor", who: "x", expr: "happy" }] }] });
     const codes = (genre, extra, mood) => checkTempo({ genre }, ep, mk(extra, mood), words).map((p) => p.code).join(",");
-    const fastCam = { camera: { zoom: 1, center: [540, 960] }, camera_to: { zoom: 1.4, center: [540, 960], ease: "linear" } };
+    const fastCam = { camera: { zoom: 1, center: [540, 960] }, camera_to: { zoom: 2.0, center: [540, 960], ease: "linear" } };
     console.log(JSON.stringify({ sadFast: codes("haru", fastCam, "sad"), funnyFast: codes("konyol", fastCam, "happy"), sadMusic: codes("haru", {}, "excited"), funnyMusic: codes("konyol", {}, "sad") }));`;
   const pr = spawnSync(process.execPath, ["--input-type=module", "-e", probe], { encoding: "utf8" });
   let tp = {};
