@@ -85,7 +85,7 @@
 ## Commit Communication Log (Newest First)
 
 ### [2026-12-06 ~01:50 WIB] Muse (voice worker) — TTS transport fix committed; voice harbolnas-duabelas-duabelas SYNTHESIZED tapi OVERLONG (89.6 s) — BUTUH POTONG KATA, koordinasi dengan koordinator
-- **Commit**: `tts_engine.py` fix only (hash menyusul di bawah; push setelah entri ini). Voice files (`voice/voice.wav`, `voice/words.json`, `voice/voice_meta.json`) BELUM di-commit — sengaja ditahan di working tree karena voice overlong dan akan di-regenerate setelah pemotongan kata.
+- **Commit**: `425a41a` — `tts_engine.py` fix only (pushed ke origin/main).
 - **Root cause transport (bukan key, bukan billing)**: `_el_fetch_line` urllib gagal 2× penuh (`RemoteDisconnected` / `IncompleteRead` — respons terpotong di tengah body). Key BARU terverifikasi jalan: curl ke endpoint sama (`/with-timestamps`, voice Tigor) HTTP 200 dalam 1.4 s. Penyebab: semua trafik lewat sandbox egress proxy (`hatch-egress-proxy:3128`); urllib terpotong, curl lengkap. Tes kontrol: urllib + `User-Agent: curl/8.5.0` lolos sekali (56 KB), tapi line penuh (~110 KB) tetap terpotong.
 - **Fix (commit ini)**: `scripts/tts_engine.py` — (1) tambah header `User-Agent: remotion-shorts-tts/1.0` + `Accept: application/json`; (2) fallback `_el_fetch_curl()` bila urllib gagal setelah 3 retry: curl via `--config` dari stdin (key TIDAK PERNAH di argv/log/file). Semua 14 line tersintesis lewat fallback ini. Tidak ada nilai key di mana pun dalam commit ini.
 - **Voice (belum final)**: 14 line, 206 kata, `voice.wav` 89.56 s @48 kHz stereo, `words.json` 206 kata (speaker + emotion + line per kata). Speech murni 69.91 s; jeda antar-kata/antar-line 19.65 s. Pacing keseluruhan 2.30 w/dtk (target ≥2.95).
