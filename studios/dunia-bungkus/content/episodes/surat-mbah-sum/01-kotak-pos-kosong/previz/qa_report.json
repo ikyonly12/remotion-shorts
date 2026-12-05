@@ -1,0 +1,220 @@
+{
+ "shots": {
+  "0": {
+   "stats": {
+    "luma_p1": 56.66826629638672,
+    "luma_p50": 179.26084899902344,
+    "luma_p99": 231.65188598632812,
+    "luma_std": 43.71107482910156,
+    "saturation": 0.38591817205277174,
+    "burnt": 0.0,
+    "glow_scale": 1.0,
+    "haze": 0.049,
+    "sharp_cells": 0.5909090909090909
+   },
+   "problems": [],
+   "hero_view": "3q",
+   "cards": 1,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\studios\\dunia-bungkus\\content\\episodes\\surat-mbah-sum\\01-kotak-pos-kosong\\previz\\shot_01.png"
+  },
+  "1": {
+   "stats": {
+    "luma_p1": 38.6529426574707,
+    "luma_p50": 96.345458984375,
+    "luma_p99": 211.1812744140625,
+    "luma_std": 44.76096725463867,
+    "saturation": 0.705372934822077,
+    "burnt": 0.0,
+    "glow_scale": 1.0,
+    "haze": 0.0
+   },
+   "problems": [],
+   "hero_view": null,
+   "cards": 0,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\studios\\dunia-bungkus\\content\\episodes\\surat-mbah-sum\\01-kotak-pos-kosong\\previz\\shot_02.png"
+  },
+  "2": {
+   "stats": {
+    "luma_p1": 55.361183166503906,
+    "luma_p50": 178.92820739746094,
+    "luma_p99": 232.2655029296875,
+    "luma_std": 49.74124526977539,
+    "saturation": 0.44135780531348345,
+    "burnt": 0.0,
+    "glow_scale": 1.0,
+    "haze": 0.017,
+    "sharp_cells": 0.6666666666666666
+   },
+   "problems": [],
+   "hero_view": "3q",
+   "cards": 0,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\studios\\dunia-bungkus\\content\\episodes\\surat-mbah-sum\\01-kotak-pos-kosong\\previz\\shot_03.png"
+  },
+  "3": {
+   "stats": {
+    "luma_p1": 37.01769256591797,
+    "luma_p50": 163.82241821289062,
+    "luma_p99": 235.785888671875,
+    "luma_std": 45.11320877075195,
+    "saturation": 0.5528376528080368,
+    "burnt": 0.0,
+    "glow_scale": 1.0,
+    "haze": 0.012,
+    "sharp_cells": 0.6818181818181818
+   },
+   "problems": [],
+   "hero_view": "3q",
+   "cards": 0,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\studios\\dunia-bungkus\\content\\episodes\\surat-mbah-sum\\01-kotak-pos-kosong\\previz\\shot_04.png"
+  },
+  "4": {
+   "stats": {
+    "luma_p1": 34.37342071533203,
+    "luma_p50": 176.0196533203125,
+    "luma_p99": 227.3634033203125,
+    "luma_std": 43.162349700927734,
+    "saturation": 0.36829645515613657,
+    "burnt": 0.0,
+    "glow_scale": 1.0,
+    "haze": 0.0,
+    "sharp_cells": 0.5
+   },
+   "problems": [],
+   "hero_view": "side",
+   "cards": 0,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\studios\\dunia-bungkus\\content\\episodes\\surat-mbah-sum\\01-kotak-pos-kosong\\previz\\shot_05.png"
+  },
+  "5": {
+   "stats": {
+    "luma_p1": 50.41889190673828,
+    "luma_p50": 183.3973388671875,
+    "luma_p99": 230.34783935546875,
+    "luma_std": 52.354461669921875,
+    "saturation": 0.3954664200556766,
+    "burnt": 0.0,
+    "glow_scale": 1.0,
+    "haze": 0.0
+   },
+   "problems": [],
+   "hero_view": "front",
+   "cards": 0,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\studios\\dunia-bungkus\\content\\episodes\\surat-mbah-sum\\01-kotak-pos-kosong\\previz\\shot_06.png"
+  },
+  "6": {
+   "stats": {
+    "luma_p1": 28.09844207763672,
+    "luma_p50": 179.31918334960938,
+    "luma_p99": 231.2803497314453,
+    "luma_std": 48.0593376159668,
+    "saturation": 0.37880174291939,
+    "burnt": 0.0,
+    "glow_scale": 1.0,
+    "haze": 0.05,
+    "sharp_cells": 0.5303030303030303
+   },
+   "problems": [],
+   "hero_view": "3q",
+   "cards": 0,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\studios\\dunia-bungkus\\content\\episodes\\surat-mbah-sum\\01-kotak-pos-kosong\\previz\\shot_07.png"
+  },
+  "7": {
+   "stats": {
+    "luma_p1": 53.084266662597656,
+    "luma_p50": 176.45248413085938,
+    "luma_p99": 226.98486328125,
+    "luma_std": 50.978607177734375,
+    "saturation": 0.38775524237472764,
+    "burnt": 0.0,
+    "glow_scale": 1.0,
+    "haze": 0.0,
+    "sharp_cells": 0.6666666666666666
+   },
+   "problems": [],
+   "hero_view": "front",
+   "cards": 0,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\studios\\dunia-bungkus\\content\\episodes\\surat-mbah-sum\\01-kotak-pos-kosong\\previz\\shot_08.png"
+  },
+  "8": {
+   "stats": {
+    "luma_p1": 37.009239196777344,
+    "luma_p50": 154.28500366210938,
+    "luma_p99": 252.99224853515625,
+    "luma_std": 64.39701080322266,
+    "saturation": 0.5082756445170661,
+    "burnt": 0.00024305555555555555,
+    "glow_scale": 1.0,
+    "haze": 0.0
+   },
+   "problems": [
+    {
+     "level": "warn",
+     "code": "LOOK_LUMA",
+     "what": "luma_p99=252.99 outside 205..250 (paper_diorama)",
+     "fix": "change set colours/light or the shot look; exposure is already automatic"
+    }
+   ],
+   "hero_view": null,
+   "cards": 1,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\studios\\dunia-bungkus\\content\\episodes\\surat-mbah-sum\\01-kotak-pos-kosong\\previz\\shot_09.png"
+  },
+  "9": {
+   "stats": {
+    "luma_p1": 18.056102752685547,
+    "luma_p50": 80.35951232910156,
+    "luma_p99": 201.68704223632812,
+    "luma_std": 41.79981994628906,
+    "saturation": 0.34206435336480273,
+    "burnt": 0.0,
+    "glow_scale": 1.0,
+    "haze": 0.066,
+    "sharp_cells": 0.9393939393939394
+   },
+   "problems": [],
+   "hero_view": "side",
+   "cards": 0,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\studios\\dunia-bungkus\\content\\episodes\\surat-mbah-sum\\01-kotak-pos-kosong\\previz\\shot_10.png"
+  },
+  "10": {
+   "stats": {
+    "luma_p1": 13.797844886779785,
+    "luma_p50": 91.65642547607422,
+    "luma_p99": 126.17753601074219,
+    "luma_std": 32.870948791503906,
+    "saturation": 0.340734961268458,
+    "burnt": 0.0,
+    "glow_scale": 1.0,
+    "haze": 0.0,
+    "sharp_cells": 0.6666666666666666
+   },
+   "problems": [
+    {
+     "level": "warn",
+     "code": "LOOK_LUMA",
+     "what": "luma_p99=126.18 outside 190..252 (paper_diorama_night)",
+     "fix": "change set colours/light or the shot look; exposure is already automatic"
+    }
+   ],
+   "hero_view": "front",
+   "cards": 0,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\studios\\dunia-bungkus\\content\\episodes\\surat-mbah-sum\\01-kotak-pos-kosong\\previz\\shot_11.png"
+  },
+  "11": {
+   "stats": {
+    "luma_p1": 56.0084114074707,
+    "luma_p50": 179.69007873535156,
+    "luma_p99": 231.65188598632812,
+    "luma_std": 43.65221405029297,
+    "saturation": 0.3844379463205035,
+    "burnt": 0.0,
+    "glow_scale": 1.0,
+    "haze": 0.049,
+    "sharp_cells": 0.5909090909090909
+   },
+   "problems": [],
+   "hero_view": "3q",
+   "cards": 3,
+   "file": "C:\\Users\\Kenzie kafi\\Documents\\stock content\\studios\\dunia-bungkus\\content\\episodes\\surat-mbah-sum\\01-kotak-pos-kosong\\previz\\shot_12.png"
+  }
+ },
+ "board": []
+}

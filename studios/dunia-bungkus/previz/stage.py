@@ -199,8 +199,8 @@ def render_items(S, items, ctx):
 
 def focus_plan(shot):
     """Where the focus plane sits. The focal subject (the hero actor, or the item named by "focus_on") is ALWAYS
-    in focus: a requested focus_z above its z is pulled down to it, so a shot can never focus in front of its
-    own subject. close/insert-free defaults: a "close" shot with a hero focuses on the hero without being asked
+    in focus: a requested focus_z is moved onto its z (up or down), so a shot can never focus in front of or behind
+    its own subject. close/insert-free defaults: a "close" shot with a hero focuses on the hero without being asked
     (set "focus": false to switch depth of field off)."""
     items = shot['items']
     zs = [i.get('z', 20) for i in items if i.get('type') == 'actor' and i.get('who') == shot.get('hero')]
@@ -217,7 +217,12 @@ def focus_plan(shot):
         req = min(zs)
     if req is None:
         return {'plane': None, 'requested': None, 'focal': min(zs) if zs else None}
-    plane = min([req] + zs)
+    # the subject must sit inside the sharp zone [plane, plane + 14]: a request ABOVE it is pulled down to it, a request
+    # far BELOW it (subject in front of the plane, so it would be drawn as soft foreground) is pulled up to it
+    if zs and not (min(zs) - 14 <= req <= min(zs)):
+        plane = min(zs)
+    else:
+        plane = req
     return {'plane': plane, 'requested': shot.get('focus_z'), 'focal': min(zs) if zs else None}
 
 

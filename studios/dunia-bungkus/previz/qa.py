@@ -81,7 +81,7 @@ def check_shot(S, look, shot):
             continue
         if t['kind'] == 'face' and t['meta'].get('who') == hero_who:
             fail('FOCUS_MISS', f'{hero_who} (the hero) is out of focus (blur {sg / K:.1f}px)',
-                 f'the focus plane ({foc and foc["plane"]}) is in front of the hero: set "focus_z" <= the hero z, or "focus": false')
+                 f'the hero is outside the sharp zone (focus plane {foc and foc["plane"]}): set "focus_z" to the hero z, or "focus": false')
         elif t['kind'] == 'text' and t['mask'].sum() > 10:
             fail('FOCUS_MISS', f'readable text "{n.split(":", 2)[-1][:28]}" is blurred (blur {sg / K:.1f}px)',
                  'put "focus_on": "<id of that item>" on the shot, or mark the text role "decor" if it is meant to be background')

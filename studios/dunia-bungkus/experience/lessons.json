@@ -66,6 +66,17 @@
       "gate": "narrator",
       "gate_change": "studio/gates/narrator.mjs",
       "status": "enforced"
+    },
+    {
+      "id": "L007",
+      "ts": "2026-12-05T13:41:58.691Z",
+      "by": "unknown",
+      "code": "TEMPO_ONE_RHYTHM",
+      "what": "Only the narrator followed the story's mood; camera moves, character speed, cuts, transitions and music-box bpm were chosen independently, so a sad story could get a fast whip-zoom or a funny one a crawling shot.",
+      "fix": "One tempo per story: pace = narrator delivery speed (genre x beat emotion) drives camera, characters, shot length, transitions, handheld, breathing and music bpm (library/tempo.json); storyboard values that contradict it fail shots/compile with T_* codes.",
+      "gate": "tempo",
+      "gate_change": "studio/gates/tempo.mjs",
+      "status": "enforced"
     }
   ]
 }

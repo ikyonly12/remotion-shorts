@@ -102,8 +102,9 @@ MOOD = {  # bpm, scale degrees (semitones from root), melody density, gain
 }
 
 
-def music_bed(n, mood, seed):
+def music_bed(n, mood, seed, bpm_mul=1.0):
     bpm, scale, dens, g = MOOD.get(mood, MOOD['calm'])
+    bpm = bpm * bpm_mul  # the story's tempo (library/tempo.json) speeds up or slows down the music-box
     rng = np.random.default_rng(seed)
     root = 60 + int(rng.integers(0, 6))
     out = np.zeros(n + SR * 3, np.float32)
@@ -174,7 +175,7 @@ def main():
         voice[a:a + len(x)] += x[:max(0, n - a)]
     env = onepole(smooth_env(voice, 120), 0.9995)
     duck = 1 - 0.6 * np.clip(env / 0.05, 0, 1)
-    music = music_bed(n, audio.get('mood', 'calm') if audio.get('music', 'box') != 'none' else 'calm', seed) * duck
+    music = music_bed(n, audio.get('mood', 'calm') if audio.get('music', 'box') != 'none' else 'calm', seed, float(audio.get('bpm_mul', 1.0))) * duck
     if audio.get('music', 'box') == 'none':
         music *= 0
     amb = ambience(n, audio.get('ambience', 'room'), seed + 1)

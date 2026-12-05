@@ -1,0 +1,45 @@
+{
+  "arc": "surat-mbah-sum",
+  "number": 1,
+  "day": 1,
+  "title": "40 Hari Kotak Posnya Kosong",
+  "hook": {
+    "action": "TODO what moves on screen in frame 0",
+    "card": "TODO max 5 words"
+  },
+  "beats": [
+    {
+      "speaker": "mbah-sum",
+      "line": "TODO",
+      "emotion": "calm"
+    }
+  ],
+  "ending": {
+    "type": "choice",
+    "decision": {
+      "question": "Surat 'Untuk: Kamu' itu dikirim lewat siapa?",
+      "options": [
+        {
+          "key": "A",
+          "label": "Titip Laras ke kantor pos",
+          "consequence": "Laras mengayuh sepeda ke kantor pos dan pulang bingung: petugas bilang surat tanpa alamat tidak bisa dikirim, lalu bertanya, 'Untuk siapa?'"
+        },
+        {
+          "key": "B",
+          "label": "Cegat Pak Anwar besok pagi",
+          "consequence": "Mbah berdiri di pagar sejak subuh; Pak Anwar berhenti, membaca amplopnya, lalu bertanya pelan, 'Untuk: Kamu itu siapa, Mbah?'"
+        }
+      ],
+      "default": "B",
+      "card": "A atau B? Tulis di komentar"
+    }
+  },
+  "canon_updates": {
+    "summary": "TODO one factual sentence of what happened",
+    "milestones_reached": [
+      "m1"
+    ],
+    "mood": "lonely",
+    "situation": "TODO where the lead stands at the end of the day"
+  }
+}

@@ -13,6 +13,8 @@ import { writeJson, readJsonOrNull } from "../lib/json.mjs";
 import { loadEpisode } from "../lib/content.mjs";
 import { resolveUnit } from "../lib/ops.mjs";
 import { epFiles, findEpisode, resolveBoard, checkStoryboard } from "../lib/storyboard.mjs";
+import { checkTempo } from "../lib/tempo.mjs";
+import { loadArc } from "../lib/content.mjs";
 
 export function shots(argv) {
   const args = parseArgs(argv, ["rerun", "check"]);
@@ -25,7 +27,7 @@ export function shots(argv) {
   if (!fs.existsSync(f.words)) die("SHOTS_NO_VOICE", "voice/words.json is missing", "the voice stage comes first: node studio.mjs voice");
   const rb = resolveBoard(r.arc, ep);
   if (rb.error) die(`SHOTS_${rb.error.code}`, rb.error.what, rb.error.fix);
-  const probs = checkStoryboard(episode, rb.board);
+  const probs = [...checkStoryboard(episode, rb.board), ...checkTempo(loadArc(r.arc), episode, rb.board, readJsonOrNull(f.words))];
   if (probs.length) {
     console.log(`✗ storyboard does not match the episode (${probs.length}):`);
     for (const p of probs) console.log(`  ✗ [${p.code}] ${p.what}\n    FIX: ${p.fix}`);

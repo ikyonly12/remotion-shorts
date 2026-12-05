@@ -528,7 +528,7 @@ def envelope(S, p, ctx):
         # the address is FITTED to the paper (never wider than 70% of it) and clipped to the inside of the sheet
         sz = fit_text('hand', p['to'], h * 0.17, w * 0.70, min_size=h * 0.07)
         S.text_ink(R(M().text(cx, y0 + h * 0.66, p['to'], 'hand', sz, anchor='ms').get()), '#2a2622', p['to'],
-                   'world' if g(p, 'text_role', 'read') == 'read' else 'decor',
+                   'world' if g(p, 'text_role', 'read') == 'read' and sz >= 34 else 'decor',  # smaller than ~34 px is texture, not something to read
                    within=R(M().rr(x0 + 9, y0 + 9, x0 + w - 9, y0 + h - 9, 2).get()))
     S.mark_readable(sheet)
 

@@ -34,6 +34,8 @@ A new cohort needs 3 new arcs: `node studio.mjs new-arc --id <slug> --lead <char
 - Never edit another model's claimed episode, an earlier episode, or `canon/` by hand (use the commands).
 - The narrator is the lead's gender (female lead -> female voice, male lead -> male voice) and speaks to the arc's genre
   (sad = slow, calm, deep; funny/silly = fast). Set `genre` in arc.json; `node studio.mjs narrator` shows the result.
+- ONE tempo per story: the genre x emotion pace drives the narrator, the camera speed, how fast characters move, shot
+  length, transitions and the music bpm together; nothing may pull against another (`explain tempo`, gate `tempo`).
 - Never print or commit a key. Never skip a gate; read its `FIX:` line, it says what to change.
 - Fix a systemic problem in the SYSTEM (previz/, library/, studio/gates/) and note it in `experience/lessons.json`
   (`node studio.mjs learn`), not as a one-episode patch.

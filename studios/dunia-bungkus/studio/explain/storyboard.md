@@ -24,11 +24,17 @@ part to `previz/` (and to `library/props/props.json`) so every later episode get
 - The LAST shot of a choice episode shows BOTH option labels and the CTA card text in its `ui`
   (`[SB_OPTION_CARD]`, `[SB_CTA_CARD]`). That IS the vote screen. Put A and B as two cards or one card with two parts.
 - A speaker must be drawn in the shot where they speak (`[SB_SPEAKER_OFFSCREEN]`); at most 2 speakers per shot.
+- Card `parts` are drawn glued together: put the space INSIDE the part ("40 hari " + "tanpa surat"); the hook/option/CTA checks read the text exactly as drawn.
 - Pace: 12-18 shots for 30-40 s (mean 2.2-3.2 s). Vary size (wide/medium/close/insert) and view; never 3 shots
   in a row of the same size. Moving camera in most shots (`camera_to`), locked only for a held beat.
 - Warmth first: close-ups on faces and hands at the emotional lines; the honest shadow (see `explain previz`)
   once per episode where a character hides a feeling.
 - Duration must land in the format window (25-40 s) ±3 s or `compile` stops. Cut words, NEVER speed up the voice.
+
+## tempo (the story's rhythm applies to the picture too)
+Camera speed, character speed, shot length, transitions, handheld, breathing and music all follow the arc's genre pace
+(`node studio.mjs explain tempo`). Leave `handheld`, `ease` and `transition_frames` out unless you need them: the
+defaults already match. `shots` and `compile` fail with `[T_...]` codes when the storyboard contradicts the tempo.
 
 ## one-QA rule (team rule)
 `node studio.mjs shots` renders keyframes + QA ONCE. Findings go into the SYSTEM (previz, library, gates) or are

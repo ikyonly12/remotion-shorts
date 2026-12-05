@@ -25,6 +25,8 @@ regenerates. Cost control: 1 episode ≈ 600-900 characters.
    (speed ~1.14); in between are warm-slow, cheerful and tense. Change numbers only in delivery.json, never per episode.
    Slow narration makes the voice longer: after `voice`, check the episode stays inside 25-40 s; cut words, never speed up.
 
+The same pace also drives the camera, the characters, the cuts and the music: `node studio.mjs explain tempo`.
+
 `node studio.mjs narrator` shows every arc's narrator and how each emotion will sound. Characters keep their locked
 voice settings; only the narrator adapts. `voice` refuses to run (`VOICE_NARRATOR`) when the narrator is missing, the
 wrong gender or the genre is unset.

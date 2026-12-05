@@ -7,6 +7,7 @@ import { P } from "./paths.mjs";
 import { readJsonOrNull, writeJson } from "./json.mjs";
 import { loadArc, loadBible, loadWorld, loadEpisode, episodesOf, loadVoice } from "./content.mjs";
 import { loadFormat } from "./ops.mjs";
+import { checkTempo, tempoForShot, storyBpmMul } from "./tempo.mjs";
 
 export const FPS = 24;
 export const TRANSITIONS = ["cut", "dissolve", "paper_wipe"];
@@ -44,7 +45,7 @@ function walkItems(items, fn) {
   }
 }
 
-const uiText = (shot) => (shot.ui ?? []).map((c) => (c.parts ?? []).map((p) => (Array.isArray(p) ? p[0] : p)).join(" ")).join(" ").toLowerCase();
+const uiText = (shot) => (shot.ui ?? []).map((c) => (c.parts ?? []).map((p) => (Array.isArray(p) ? p[0] : p)).join("")).join(" ").toLowerCase();
 
 /** The painter board: storyboard + look from the world + cast appearance from the bibles. */
 export function resolveBoard(arcId, ep) {
@@ -142,6 +143,9 @@ export function buildTimeline(arcId, ep) {
   if (rb.error) return { error: rb.error };
   const probs = checkStoryboard(episode, rb.board);
   if (probs.length) return { problems: probs };
+  const arcDoc = loadArc(arcId);
+  const tprobs = checkTempo(arcDoc, episode, rb.board, wordsDoc);
+  if (tprobs.length) return { problems: tprobs };
 
   // 1) place every shot on the time axis. Spoken shots own the stretch around their lines; a
   //    silent shot ("hold") pushes everything after it (words and beats shift together).
@@ -181,7 +185,8 @@ export function buildTimeline(arcId, ep) {
     const a = k === 0 ? 0 : Math.round(p.start * FPS);
     const b = k === placed.length - 1 ? total : Math.round(p.end * FPS);
     const sfx = (s.sfx ?? []).map((x) => ({ kind: x.kind, t: +(a / FPS + (x.at ?? 0)).toFixed(3), gain: x.gain ?? 1 }));
-    return { index: p.i, a, b, transition: s.transition ?? "cut", transition_frames: s.transition && s.transition !== "cut" ? Math.min(s.transition_frames ?? 10, Math.max(4, b - a - 2)) : 0, sfx, shot: s };
+    const tempo = tempoForShot(arcDoc, episode, s);
+    return { index: p.i, a, b, transition: s.transition ?? "cut", transition_frames: s.transition && s.transition !== "cut" ? Math.min(s.transition_frames ?? tempo.dissolve_frames, Math.max(4, b - a - 2)) : 0, sfx, shot: { ...s, tempo } };
   });
   for (let i = 1; i < tlShots.length; i++) tlShots[i].a = Math.max(tlShots[i].a, tlShots[i - 1].b); // contiguous
   const { shots: _drop, ...boardNoShots } = rb.board;
@@ -190,7 +195,7 @@ export function buildTimeline(arcId, ep) {
       version: 1, fps: FPS, unique_fps: 12, width: 1080, height: 1920, render_scale: rb.board.audio?.render_scale ?? 0.75, crf: 19,
       total_frames: total, duration_s: +(total / FPS).toFixed(3), arc: arcId, episode: ep.number,
       board: boardNoShots, words, beats, subs: subtitleGroups(words),
-      sfx: tlShots.flatMap((s) => s.sfx), audio: { mood: episode.canon_updates?.mood ?? "calm", ...rb.board.audio },
+      sfx: tlShots.flatMap((s) => s.sfx), audio: { mood: episode.canon_updates?.mood ?? "calm", ...rb.board.audio, ...storyBpmMul(arcDoc, episode, shots) },
       shots: tlShots.map(({ sfx, ...s }) => s),
     },
   };

@@ -1,0 +1,2788 @@
+{
+  "version": 1,
+  "fps": 24,
+  "unique_fps": 12,
+  "width": 1080,
+  "height": 1920,
+  "render_scale": 0.75,
+  "crf": 19,
+  "total_frames": 1016,
+  "duration_s": 42.333,
+  "arc": "surat-mbah-sum",
+  "episode": 1,
+  "board": {
+    "title": "40 Hari Kotak Posnya Kosong",
+    "subtitle": "surat-mbah-sum ep 1",
+    "look": "paper_diorama",
+    "cast": {
+      "mbah-sum": {
+        "body": "elder",
+        "skin": "#e8b98f",
+        "hair": {
+          "style": "sanggul",
+          "color": "#cfc8bd",
+          "accent": "#8a6a3a"
+        },
+        "top": {
+          "style": "kebaya",
+          "color": "#a8464a",
+          "accent": "#f1e2c4"
+        },
+        "bottom": {
+          "style": "jarik",
+          "color": "#7a4b2a",
+          "accent": "#d9a86a"
+        },
+        "shoes": {
+          "color": "#5a3a22"
+        },
+        "accessory": [
+          "glasses"
+        ]
+      },
+      "pak-anwar": {
+        "body": "adult",
+        "skin": "#d9a27a",
+        "hair": {
+          "style": "short",
+          "color": "#2a1a10"
+        },
+        "top": {
+          "style": "uniform",
+          "color": "#b59a5e",
+          "accent": "#d8c28a"
+        },
+        "bottom": {
+          "style": "pants",
+          "color": "#3a4a5a"
+        },
+        "headwear": {
+          "style": "cap",
+          "color": "#3b4a5a",
+          "accent": "#2a3440"
+        },
+        "accessory": [
+          "mailbag"
+        ]
+      },
+      "laras": {
+        "body": "kid",
+        "skin": "#e2ac80",
+        "hair": {
+          "style": "pigtails",
+          "color": "#2a1608",
+          "accent": "#e0607a"
+        },
+        "top": {
+          "style": "kaos",
+          "color": "#d9a640",
+          "accent": "#f4e3b0"
+        },
+        "bottom": {
+          "style": "skirt",
+          "color": "#2d4987"
+        }
+      }
+    },
+    "audio": {
+      "mood": "lonely",
+      "ambience": "outdoor",
+      "music": "box",
+      "render_scale": 0.75
+    }
+  },
+  "words": [
+    {
+      "w": "Sudah",
+      "start": 0.35,
+      "end": 0.698,
+      "speaker": "narrator",
+      "beat": 0
+    },
+    {
+      "w": "empat",
+      "start": 0.722,
+      "end": 1,
+      "speaker": "narrator",
+      "beat": 0
+    },
+    {
+      "w": "puluh",
+      "start": 1.035,
+      "end": 1.325,
+      "speaker": "narrator",
+      "beat": 0
+    },
+    {
+      "w": "hari,",
+      "start": 1.348,
+      "end": 1.813,
+      "speaker": "narrator",
+      "beat": 0
+    },
+    {
+      "w": "kotak",
+      "start": 1.848,
+      "end": 2.161,
+      "speaker": "narrator",
+      "beat": 0
+    },
+    {
+      "w": "pos",
+      "start": 2.196,
+      "end": 2.359,
+      "speaker": "narrator",
+      "beat": 0
+    },
+    {
+      "w": "Mbah",
+      "start": 2.428,
+      "end": 2.591,
+      "speaker": "narrator",
+      "beat": 0
+    },
+    {
+      "w": "Sum",
+      "start": 2.626,
+      "end": 2.788,
+      "speaker": "narrator",
+      "beat": 0
+    },
+    {
+      "w": "kosong.",
+      "start": 2.869,
+      "end": 3.787,
+      "speaker": "narrator",
+      "beat": 0
+    },
+    {
+      "w": "Mbah",
+      "start": 5.287,
+      "end": 5.798,
+      "speaker": "narrator",
+      "beat": 1
+    },
+    {
+      "w": "hanya",
+      "start": 5.821,
+      "end": 6.1,
+      "speaker": "narrator",
+      "beat": 1
+    },
+    {
+      "w": "ingin",
+      "start": 6.169,
+      "end": 6.425,
+      "speaker": "narrator",
+      "beat": 1
+    },
+    {
+      "w": "satu",
+      "start": 6.471,
+      "end": 6.727,
+      "speaker": "narrator",
+      "beat": 1
+    },
+    {
+      "w": "hal:",
+      "start": 6.808,
+      "end": 7.168,
+      "speaker": "narrator",
+      "beat": 1
+    },
+    {
+      "w": "surat-suratnya",
+      "start": 7.342,
+      "end": 8.166,
+      "speaker": "narrator",
+      "beat": 1
+    },
+    {
+      "w": "sampai",
+      "start": 8.213,
+      "end": 8.538,
+      "speaker": "narrator",
+      "beat": 1
+    },
+    {
+      "w": "ke",
+      "start": 8.573,
+      "end": 8.642,
+      "speaker": "narrator",
+      "beat": 1
+    },
+    {
+      "w": "cucunya,",
+      "start": 8.689,
+      "end": 9.188,
+      "speaker": "narrator",
+      "beat": 1
+    },
+    {
+      "w": "Dimas.",
+      "start": 9.211,
+      "end": 10.024,
+      "speaker": "narrator",
+      "beat": 1
+    },
+    {
+      "w": "Pak",
+      "start": 10.473,
+      "end": 10.682,
+      "speaker": "mbah-sum",
+      "beat": 2
+    },
+    {
+      "w": "Anwar,",
+      "start": 10.717,
+      "end": 11.297,
+      "speaker": "mbah-sum",
+      "beat": 2
+    },
+    {
+      "w": "ada",
+      "start": 11.39,
+      "end": 11.622,
+      "speaker": "mbah-sum",
+      "beat": 2
+    },
+    {
+      "w": "surat",
+      "start": 11.68,
+      "end": 12.006,
+      "speaker": "mbah-sum",
+      "beat": 2
+    },
+    {
+      "w": "untuk",
+      "start": 12.122,
+      "end": 12.423,
+      "speaker": "mbah-sum",
+      "beat": 2
+    },
+    {
+      "w": "Mbah,",
+      "start": 12.47,
+      "end": 12.841,
+      "speaker": "mbah-sum",
+      "beat": 2
+    },
+    {
+      "w": "nggih?",
+      "start": 13.283,
+      "end": 13.91,
+      "speaker": "mbah-sum",
+      "beat": 2
+    },
+    {
+      "w": "Maaf,",
+      "start": 14.36,
+      "end": 14.824,
+      "speaker": "pak-anwar",
+      "beat": 3
+    },
+    {
+      "w": "Mbah,",
+      "start": 15.149,
+      "end": 15.37,
+      "speaker": "pak-anwar",
+      "beat": 3
+    },
+    {
+      "w": "buru-buru",
+      "start": 15.405,
+      "end": 15.893,
+      "speaker": "pak-anwar",
+      "beat": 3
+    },
+    {
+      "w": "ya.",
+      "start": 15.974,
+      "end": 16.171,
+      "speaker": "pak-anwar",
+      "beat": 3
+    },
+    {
+      "w": "Besok",
+      "start": 16.38,
+      "end": 16.67,
+      "speaker": "pak-anwar",
+      "beat": 3
+    },
+    {
+      "w": "saya",
+      "start": 16.705,
+      "end": 16.868,
+      "speaker": "pak-anwar",
+      "beat": 3
+    },
+    {
+      "w": "cek",
+      "start": 16.891,
+      "end": 17.03,
+      "speaker": "pak-anwar",
+      "beat": 3
+    },
+    {
+      "w": "lagi!",
+      "start": 17.088,
+      "end": 17.657,
+      "speaker": "pak-anwar",
+      "beat": 3
+    },
+    {
+      "w": "Di",
+      "start": 18.107,
+      "end": 18.281,
+      "speaker": "narrator",
+      "beat": 4
+    },
+    {
+      "w": "depan",
+      "start": 18.339,
+      "end": 18.583,
+      "speaker": "narrator",
+      "beat": 4
+    },
+    {
+      "w": "Laras,",
+      "start": 18.653,
+      "end": 19.013,
+      "speaker": "narrator",
+      "beat": 4
+    },
+    {
+      "w": "Mbah",
+      "start": 19.036,
+      "end": 19.152,
+      "speaker": "narrator",
+      "beat": 4
+    },
+    {
+      "w": "tersenyum.",
+      "start": 19.187,
+      "end": 19.848,
+      "speaker": "narrator",
+      "beat": 4
+    },
+    {
+      "w": "Bayangannya",
+      "start": 20.232,
+      "end": 20.824,
+      "speaker": "narrator",
+      "beat": 4
+    },
+    {
+      "w": "di",
+      "start": 20.859,
+      "end": 20.928,
+      "speaker": "narrator",
+      "beat": 4
+    },
+    {
+      "w": "dinding",
+      "start": 20.986,
+      "end": 21.346,
+      "speaker": "narrator",
+      "beat": 4
+    },
+    {
+      "w": "menunduk.",
+      "start": 21.381,
+      "end": 22.24,
+      "speaker": "narrator",
+      "beat": 4
+    },
+    {
+      "w": "Mbah,",
+      "start": 22.69,
+      "end": 23.282,
+      "speaker": "laras",
+      "beat": 5
+    },
+    {
+      "w": "kok",
+      "start": 23.433,
+      "end": 23.607,
+      "speaker": "laras",
+      "beat": 5
+    },
+    {
+      "w": "bisa",
+      "start": 23.654,
+      "end": 23.979,
+      "speaker": "laras",
+      "beat": 5
+    },
+    {
+      "w": "sih",
+      "start": 24.037,
+      "end": 24.188,
+      "speaker": "laras",
+      "beat": 5
+    },
+    {
+      "w": "Dimas",
+      "start": 24.211,
+      "end": 24.559,
+      "speaker": "laras",
+      "beat": 5
+    },
+    {
+      "w": "nggak",
+      "start": 24.617,
+      "end": 24.791,
+      "speaker": "laras",
+      "beat": 5
+    },
+    {
+      "w": "kirim",
+      "start": 24.826,
+      "end": 25.07,
+      "speaker": "laras",
+      "beat": 5
+    },
+    {
+      "w": "kabar?",
+      "start": 25.151,
+      "end": 25.987,
+      "speaker": "laras",
+      "beat": 5
+    },
+    {
+      "w": "Ora",
+      "start": 26.438,
+      "end": 26.798,
+      "speaker": "mbah-sum",
+      "beat": 6
+    },
+    {
+      "w": "popo,",
+      "start": 26.879,
+      "end": 27.297,
+      "speaker": "mbah-sum",
+      "beat": 6
+    },
+    {
+      "w": "ndhuk.",
+      "start": 27.344,
+      "end": 27.82,
+      "speaker": "mbah-sum",
+      "beat": 6
+    },
+    {
+      "w": "Mungkin",
+      "start": 28.145,
+      "end": 28.516,
+      "speaker": "mbah-sum",
+      "beat": 6
+    },
+    {
+      "w": "dia",
+      "start": 28.574,
+      "end": 28.714,
+      "speaker": "mbah-sum",
+      "beat": 6
+    },
+    {
+      "w": "sibuk.",
+      "start": 28.772,
+      "end": 29.41,
+      "speaker": "mbah-sum",
+      "beat": 6
+    },
+    {
+      "w": "Malam",
+      "start": 31.06,
+      "end": 31.397,
+      "speaker": "narrator",
+      "beat": 7
+    },
+    {
+      "w": "itu",
+      "start": 31.466,
+      "end": 31.629,
+      "speaker": "narrator",
+      "beat": 7
+    },
+    {
+      "w": "Mbah",
+      "start": 31.675,
+      "end": 31.838,
+      "speaker": "narrator",
+      "beat": 7
+    },
+    {
+      "w": "menulis",
+      "start": 31.873,
+      "end": 32.209,
+      "speaker": "narrator",
+      "beat": 7
+    },
+    {
+      "w": "surat.",
+      "start": 32.233,
+      "end": 32.616,
+      "speaker": "narrator",
+      "beat": 7
+    },
+    {
+      "w": "Untuk:",
+      "start": 32.651,
+      "end": 32.952,
+      "speaker": "narrator",
+      "beat": 7
+    },
+    {
+      "w": "Kamu.",
+      "start": 33.034,
+      "end": 33.556,
+      "speaker": "narrator",
+      "beat": 7
+    },
+    {
+      "w": "Tanpa",
+      "start": 33.754,
+      "end": 34.125,
+      "speaker": "narrator",
+      "beat": 7
+    },
+    {
+      "w": "alamat.",
+      "start": 34.16,
+      "end": 34.961,
+      "speaker": "narrator",
+      "beat": 7
+    },
+    {
+      "w": "Kalau",
+      "start": 35.411,
+      "end": 35.724,
+      "speaker": "mbah-sum",
+      "beat": 8
+    },
+    {
+      "w": "ada",
+      "start": 35.794,
+      "end": 36.038,
+      "speaker": "mbah-sum",
+      "beat": 8
+    },
+    {
+      "w": "yang",
+      "start": 36.096,
+      "end": 36.235,
+      "speaker": "mbah-sum",
+      "beat": 8
+    },
+    {
+      "w": "baca,",
+      "start": 36.293,
+      "end": 36.851,
+      "speaker": "mbah-sum",
+      "beat": 8
+    },
+    {
+      "w": "tolong",
+      "start": 37.025,
+      "end": 37.361,
+      "speaker": "mbah-sum",
+      "beat": 8
+    },
+    {
+      "w": "sampaikan,",
+      "start": 37.42,
+      "end": 38.255,
+      "speaker": "mbah-sum",
+      "beat": 8
+    },
+    {
+      "w": "nggih.",
+      "start": 38.581,
+      "end": 39.219,
+      "speaker": "mbah-sum",
+      "beat": 8
+    },
+    {
+      "w": "Surat",
+      "start": 39.669,
+      "end": 39.971,
+      "speaker": "narrator",
+      "beat": 9
+    },
+    {
+      "w": "itu",
+      "start": 40.029,
+      "end": 40.145,
+      "speaker": "narrator",
+      "beat": 9
+    },
+    {
+      "w": "dikirim",
+      "start": 40.18,
+      "end": 40.482,
+      "speaker": "narrator",
+      "beat": 9
+    },
+    {
+      "w": "lewat",
+      "start": 40.54,
+      "end": 40.737,
+      "speaker": "narrator",
+      "beat": 9
+    },
+    {
+      "w": "siapa?",
+      "start": 40.772,
+      "end": 41.434,
+      "speaker": "narrator",
+      "beat": 9
+    }
+  ],
+  "beats": [
+    {
+      "index": 0,
+      "speaker": "narrator",
+      "text": "Sudah empat puluh hari, kotak pos Mbah Sum kosong.",
+      "start": 0.35,
+      "end": 3.787
+    },
+    {
+      "index": 1,
+      "speaker": "narrator",
+      "text": "Mbah hanya ingin satu hal: surat-suratnya sampai ke cucunya, Dimas.",
+      "start": 5.287,
+      "end": 10.023
+    },
+    {
+      "index": 2,
+      "speaker": "mbah-sum",
+      "text": "Pak Anwar, ada surat untuk Mbah, nggih?",
+      "start": 10.473,
+      "end": 13.91
+    },
+    {
+      "index": 3,
+      "speaker": "pak-anwar",
+      "text": "Maaf, Mbah, buru-buru ya. Besok saya cek lagi!",
+      "start": 14.36,
+      "end": 17.657
+    },
+    {
+      "index": 4,
+      "speaker": "narrator",
+      "text": "Di depan Laras, Mbah tersenyum. Bayangannya di dinding menunduk.",
+      "start": 18.107,
+      "end": 22.24
+    },
+    {
+      "index": 5,
+      "speaker": "laras",
+      "text": "Mbah, kok bisa sih Dimas nggak kirim kabar?",
+      "start": 22.69,
+      "end": 25.988
+    },
+    {
+      "index": 6,
+      "speaker": "mbah-sum",
+      "text": "Ora popo, ndhuk. Mungkin dia sibuk.",
+      "start": 26.438,
+      "end": 29.41
+    },
+    {
+      "index": 7,
+      "speaker": "narrator",
+      "text": "Malam itu Mbah menulis surat. Untuk: Kamu. Tanpa alamat.",
+      "start": 31.06,
+      "end": 34.961
+    },
+    {
+      "index": 8,
+      "speaker": "mbah-sum",
+      "text": "Kalau ada yang baca, tolong sampaikan, nggih.",
+      "start": 35.411,
+      "end": 39.219
+    },
+    {
+      "index": 9,
+      "speaker": "narrator",
+      "text": "Surat itu dikirim lewat siapa?",
+      "start": 39.669,
+      "end": 41.434
+    }
+  ],
+  "subs": [
+    {
+      "start": 0.35,
+      "end": 1.813,
+      "words": [
+        {
+          "w": "Sudah",
+          "start": 0.35,
+          "end": 0.698
+        },
+        {
+          "w": "empat",
+          "start": 0.722,
+          "end": 1
+        },
+        {
+          "w": "puluh",
+          "start": 1.035,
+          "end": 1.325
+        },
+        {
+          "w": "hari,",
+          "start": 1.348,
+          "end": 1.813
+        }
+      ]
+    },
+    {
+      "start": 1.848,
+      "end": 3.787,
+      "words": [
+        {
+          "w": "kotak",
+          "start": 1.848,
+          "end": 2.161
+        },
+        {
+          "w": "pos",
+          "start": 2.196,
+          "end": 2.359
+        },
+        {
+          "w": "Mbah",
+          "start": 2.428,
+          "end": 2.591
+        },
+        {
+          "w": "Sum",
+          "start": 2.626,
+          "end": 2.788
+        },
+        {
+          "w": "kosong.",
+          "start": 2.869,
+          "end": 3.787
+        }
+      ]
+    },
+    {
+      "start": 5.287,
+      "end": 7.168,
+      "words": [
+        {
+          "w": "Mbah",
+          "start": 5.287,
+          "end": 5.798
+        },
+        {
+          "w": "hanya",
+          "start": 5.821,
+          "end": 6.1
+        },
+        {
+          "w": "ingin",
+          "start": 6.169,
+          "end": 6.425
+        },
+        {
+          "w": "satu",
+          "start": 6.471,
+          "end": 6.727
+        },
+        {
+          "w": "hal:",
+          "start": 6.808,
+          "end": 7.168
+        }
+      ]
+    },
+    {
+      "start": 7.342,
+      "end": 9.188,
+      "words": [
+        {
+          "w": "surat-suratnya",
+          "start": 7.342,
+          "end": 8.166
+        },
+        {
+          "w": "sampai",
+          "start": 8.213,
+          "end": 8.538
+        },
+        {
+          "w": "ke",
+          "start": 8.573,
+          "end": 8.642
+        },
+        {
+          "w": "cucunya,",
+          "start": 8.689,
+          "end": 9.188
+        }
+      ]
+    },
+    {
+      "start": 9.211,
+      "end": 10.024,
+      "words": [
+        {
+          "w": "Dimas.",
+          "start": 9.211,
+          "end": 10.024
+        }
+      ]
+    },
+    {
+      "start": 10.473,
+      "end": 12.423,
+      "words": [
+        {
+          "w": "Pak",
+          "start": 10.473,
+          "end": 10.682
+        },
+        {
+          "w": "Anwar,",
+          "start": 10.717,
+          "end": 11.297
+        },
+        {
+          "w": "ada",
+          "start": 11.39,
+          "end": 11.622
+        },
+        {
+          "w": "surat",
+          "start": 11.68,
+          "end": 12.006
+        },
+        {
+          "w": "untuk",
+          "start": 12.122,
+          "end": 12.423
+        }
+      ]
+    },
+    {
+      "start": 12.47,
+      "end": 13.91,
+      "words": [
+        {
+          "w": "Mbah,",
+          "start": 12.47,
+          "end": 12.841
+        },
+        {
+          "w": "nggih?",
+          "start": 13.283,
+          "end": 13.91
+        }
+      ]
+    },
+    {
+      "start": 14.36,
+      "end": 16.171,
+      "words": [
+        {
+          "w": "Maaf,",
+          "start": 14.36,
+          "end": 14.824
+        },
+        {
+          "w": "Mbah,",
+          "start": 15.149,
+          "end": 15.37
+        },
+        {
+          "w": "buru-buru",
+          "start": 15.405,
+          "end": 15.893
+        },
+        {
+          "w": "ya.",
+          "start": 15.974,
+          "end": 16.171
+        }
+      ]
+    },
+    {
+      "start": 16.38,
+      "end": 17.657,
+      "words": [
+        {
+          "w": "Besok",
+          "start": 16.38,
+          "end": 16.67
+        },
+        {
+          "w": "saya",
+          "start": 16.705,
+          "end": 16.868
+        },
+        {
+          "w": "cek",
+          "start": 16.891,
+          "end": 17.03
+        },
+        {
+          "w": "lagi!",
+          "start": 17.088,
+          "end": 17.657
+        }
+      ]
+    },
+    {
+      "start": 18.107,
+      "end": 19.013,
+      "words": [
+        {
+          "w": "Di",
+          "start": 18.107,
+          "end": 18.281
+        },
+        {
+          "w": "depan",
+          "start": 18.339,
+          "end": 18.583
+        },
+        {
+          "w": "Laras,",
+          "start": 18.653,
+          "end": 19.013
+        }
+      ]
+    },
+    {
+      "start": 19.036,
+      "end": 21.346,
+      "words": [
+        {
+          "w": "Mbah",
+          "start": 19.036,
+          "end": 19.152
+        },
+        {
+          "w": "tersenyum.",
+          "start": 19.187,
+          "end": 19.848
+        },
+        {
+          "w": "Bayangannya",
+          "start": 20.232,
+          "end": 20.824
+        },
+        {
+          "w": "di",
+          "start": 20.859,
+          "end": 20.928
+        },
+        {
+          "w": "dinding",
+          "start": 20.986,
+          "end": 21.346
+        }
+      ]
+    },
+    {
+      "start": 21.381,
+      "end": 22.24,
+      "words": [
+        {
+          "w": "menunduk.",
+          "start": 21.381,
+          "end": 22.24
+        }
+      ]
+    },
+    {
+      "start": 22.69,
+      "end": 24.559,
+      "words": [
+        {
+          "w": "Mbah,",
+          "start": 22.69,
+          "end": 23.282
+        },
+        {
+          "w": "kok",
+          "start": 23.433,
+          "end": 23.607
+        },
+        {
+          "w": "bisa",
+          "start": 23.654,
+          "end": 23.979
+        },
+        {
+          "w": "sih",
+          "start": 24.037,
+          "end": 24.188
+        },
+        {
+          "w": "Dimas",
+          "start": 24.211,
+          "end": 24.559
+        }
+      ]
+    },
+    {
+      "start": 24.617,
+      "end": 25.987,
+      "words": [
+        {
+          "w": "nggak",
+          "start": 24.617,
+          "end": 24.791
+        },
+        {
+          "w": "kirim",
+          "start": 24.826,
+          "end": 25.07
+        },
+        {
+          "w": "kabar?",
+          "start": 25.151,
+          "end": 25.987
+        }
+      ]
+    },
+    {
+      "start": 26.438,
+      "end": 27.82,
+      "words": [
+        {
+          "w": "Ora",
+          "start": 26.438,
+          "end": 26.798
+        },
+        {
+          "w": "popo,",
+          "start": 26.879,
+          "end": 27.297
+        },
+        {
+          "w": "ndhuk.",
+          "start": 27.344,
+          "end": 27.82
+        }
+      ]
+    },
+    {
+      "start": 28.145,
+      "end": 29.41,
+      "words": [
+        {
+          "w": "Mungkin",
+          "start": 28.145,
+          "end": 28.516
+        },
+        {
+          "w": "dia",
+          "start": 28.574,
+          "end": 28.714
+        },
+        {
+          "w": "sibuk.",
+          "start": 28.772,
+          "end": 29.41
+        }
+      ]
+    },
+    {
+      "start": 31.06,
+      "end": 32.616,
+      "words": [
+        {
+          "w": "Malam",
+          "start": 31.06,
+          "end": 31.397
+        },
+        {
+          "w": "itu",
+          "start": 31.466,
+          "end": 31.629
+        },
+        {
+          "w": "Mbah",
+          "start": 31.675,
+          "end": 31.838
+        },
+        {
+          "w": "menulis",
+          "start": 31.873,
+          "end": 32.209
+        },
+        {
+          "w": "surat.",
+          "start": 32.233,
+          "end": 32.616
+        }
+      ]
+    },
+    {
+      "start": 32.651,
+      "end": 34.961,
+      "words": [
+        {
+          "w": "Untuk:",
+          "start": 32.651,
+          "end": 32.952
+        },
+        {
+          "w": "Kamu.",
+          "start": 33.034,
+          "end": 33.556
+        },
+        {
+          "w": "Tanpa",
+          "start": 33.754,
+          "end": 34.125
+        },
+        {
+          "w": "alamat.",
+          "start": 34.16,
+          "end": 34.961
+        }
+      ]
+    },
+    {
+      "start": 35.411,
+      "end": 36.851,
+      "words": [
+        {
+          "w": "Kalau",
+          "start": 35.411,
+          "end": 35.724
+        },
+        {
+          "w": "ada",
+          "start": 35.794,
+          "end": 36.038
+        },
+        {
+          "w": "yang",
+          "start": 36.096,
+          "end": 36.235
+        },
+        {
+          "w": "baca,",
+          "start": 36.293,
+          "end": 36.851
+        }
+      ]
+    },
+    {
+      "start": 37.025,
+      "end": 39.219,
+      "words": [
+        {
+          "w": "tolong",
+          "start": 37.025,
+          "end": 37.361
+        },
+        {
+          "w": "sampaikan,",
+          "start": 37.42,
+          "end": 38.255
+        },
+        {
+          "w": "nggih.",
+          "start": 38.581,
+          "end": 39.219
+        }
+      ]
+    },
+    {
+      "start": 39.669,
+      "end": 41.434,
+      "words": [
+        {
+          "w": "Surat",
+          "start": 39.669,
+          "end": 39.971
+        },
+        {
+          "w": "itu",
+          "start": 40.029,
+          "end": 40.145
+        },
+        {
+          "w": "dikirim",
+          "start": 40.18,
+          "end": 40.482
+        },
+        {
+          "w": "lewat",
+          "start": 40.54,
+          "end": 40.737
+        },
+        {
+          "w": "siapa?",
+          "start": 40.772,
+          "end": 41.434
+        }
+      ]
+    }
+  ],
+  "sfx": [
+    {
+      "kind": "tick",
+      "t": 0.4,
+      "gain": 1
+    },
+    {
+      "kind": "rustle",
+      "t": 4.325,
+      "gain": 1
+    },
+    {
+      "kind": "paper",
+      "t": 29.95,
+      "gain": 1
+    },
+    {
+      "kind": "paper",
+      "t": 31.758,
+      "gain": 1
+    },
+    {
+      "kind": "chime",
+      "t": 39.758,
+      "gain": 1
+    }
+  ],
+  "audio": {
+    "mood": "lonely",
+    "ambience": "outdoor",
+    "music": "box",
+    "render_scale": 0.75,
+    "pace": 0.902,
+    "bpm_mul": 0.937
+  },
+  "shots": [
+    {
+      "index": 0,
+      "a": 0,
+      "b": 99,
+      "transition": "cut",
+      "transition_frames": 0,
+      "shot": {
+        "title": "MENUNGGU",
+        "size": "medium",
+        "hero": "mbah-sum",
+        "lines": [
+          0
+        ],
+        "focus_z": 20,
+        "dof": 1.2,
+        "key": [
+          840,
+          380
+        ],
+        "camera": {
+          "zoom": 1,
+          "center": [
+            540,
+            960
+          ]
+        },
+        "camera_to": {
+          "zoom": 1.06,
+          "center": [
+            540,
+            985
+          ]
+        },
+        "items": [
+          {
+            "type": "sky",
+            "z": 0,
+            "horizon": 1100
+          },
+          {
+            "type": "sun",
+            "z": 1,
+            "x": 840,
+            "y": 380,
+            "r": 80
+          },
+          {
+            "type": "cloud",
+            "z": 2,
+            "x": 260,
+            "y": 300,
+            "s": 1
+          },
+          {
+            "type": "cloud",
+            "z": 2,
+            "x": 760,
+            "y": 640,
+            "s": 0.7
+          },
+          {
+            "type": "hills",
+            "z": 3,
+            "base": 1300,
+            "layers": [
+              [
+                1060,
+                120,
+                210,
+                0.6,
+                "#9cc0a0",
+                4
+              ],
+              [
+                1130,
+                110,
+                170,
+                2.1,
+                "#6f9c8a",
+                5
+              ]
+            ]
+          },
+          {
+            "type": "ground",
+            "z": 4,
+            "y": 1180
+          },
+          {
+            "type": "house",
+            "z": 5,
+            "x": 70,
+            "base": 1230,
+            "w": 520,
+            "h": 300
+          },
+          {
+            "type": "tree",
+            "z": 6,
+            "x": 860,
+            "base": 1250,
+            "s": 0.9,
+            "fruit": "#e0607a"
+          },
+          {
+            "type": "fence",
+            "z": 20,
+            "x0": -20,
+            "x1": 1100,
+            "base": 1340,
+            "h": 220
+          },
+          {
+            "type": "mailbox",
+            "z": 30,
+            "x": 880,
+            "base": 1580,
+            "s": 0.95
+          },
+          {
+            "type": "actor",
+            "z": 50,
+            "who": "mbah-sum",
+            "x": 420,
+            "foot": 1780,
+            "s": 0.95,
+            "view": "3q",
+            "facing": 1,
+            "expr": "hope",
+            "look": 1,
+            "hold": {
+              "item": {
+                "type": "envelope",
+                "w": 200,
+                "h": 130,
+                "stamp": false
+              }
+            }
+          }
+        ],
+        "ui": [
+          {
+            "parts": [
+              [
+                "40 hari ",
+                "bold",
+                44
+              ],
+              [
+                "tanpa surat",
+                "accent_italic",
+                86
+              ]
+            ],
+            "y": 170
+          }
+        ],
+        "sfx": [
+          {
+            "kind": "tick",
+            "at": 0.4
+          }
+        ],
+        "caption": "Sudah empat puluh hari, kotak pos Mbah Sum kosong.",
+        "tempo": {
+          "pace": 0.89,
+          "handheld": 1.214,
+          "idle_rate": 0.875,
+          "idle_amp": 0.864,
+          "ease": "inout",
+          "dissolve_frames": 15
+        }
+      }
+    },
+    {
+      "index": 1,
+      "a": 99,
+      "b": 128,
+      "transition": "dissolve",
+      "transition_frames": 16,
+      "shot": {
+        "title": "KOSONG",
+        "size": "insert",
+        "hold": 1.2,
+        "transition": "dissolve",
+        "look": "paper_diorama_dim",
+        "key": [
+          540,
+          0
+        ],
+        "camera": {
+          "zoom": 1,
+          "center": [
+            540,
+            960
+          ]
+        },
+        "camera_to": {
+          "zoom": 1.05,
+          "center": [
+            540,
+            940
+          ]
+        },
+        "items": [
+          {
+            "type": "mailbox_inside",
+            "z": 0
+          },
+          {
+            "type": "spider_web",
+            "z": 1,
+            "x": 860,
+            "y": 380,
+            "r": 420
+          },
+          {
+            "type": "dry_leaf",
+            "z": 2,
+            "x": 560,
+            "y": 1540
+          }
+        ],
+        "sfx": [
+          {
+            "kind": "rustle",
+            "at": 0.2
+          }
+        ],
+        "caption": "KOSONG",
+        "tempo": {
+          "pace": 0.86,
+          "handheld": 1,
+          "idle_rate": 0.8,
+          "idle_amp": 0.8,
+          "ease": "inout",
+          "dissolve_frames": 16
+        }
+      }
+    },
+    {
+      "index": 2,
+      "a": 128,
+      "b": 246,
+      "transition": "paper_wipe",
+      "transition_frames": 15,
+      "shot": {
+        "title": "CUCU",
+        "size": "wide",
+        "hero": "mbah-sum",
+        "lines": [
+          1
+        ],
+        "transition": "paper_wipe",
+        "focus_z": 20,
+        "dof": 1.6,
+        "key": [
+          850,
+          300
+        ],
+        "camera": {
+          "zoom": 1,
+          "center": [
+            540,
+            1000
+          ]
+        },
+        "camera_to": {
+          "zoom": 1.07,
+          "center": [
+            470,
+            1040
+          ]
+        },
+        "items": [
+          {
+            "type": "wall_room",
+            "z": 0,
+            "wall": "#ece0c4",
+            "stripe": "#d9b98a",
+            "dado": "#a8735a",
+            "floor_y": 1420
+          },
+          {
+            "type": "window",
+            "z": 1,
+            "x": 700,
+            "y": 260,
+            "w": 300,
+            "h": 420
+          },
+          {
+            "type": "photo_frame",
+            "z": 1,
+            "x": 90,
+            "y": 260,
+            "w": 230,
+            "h": 290,
+            "toga": true
+          },
+          {
+            "type": "clock",
+            "z": 1,
+            "x": 470,
+            "y": 330,
+            "r": 70,
+            "time": [
+              10,
+              10
+            ]
+          },
+          {
+            "type": "calendar",
+            "z": 1,
+            "x": 120,
+            "y": 640,
+            "marked": 13
+          },
+          {
+            "type": "side_table",
+            "z": 20,
+            "x0": 720,
+            "x1": 1000,
+            "top": 1180,
+            "base": 1520
+          },
+          {
+            "type": "radio",
+            "z": 21,
+            "x": 740,
+            "y": 1050
+          },
+          {
+            "type": "tea_glass",
+            "z": 21,
+            "x": 950,
+            "base": 1180
+          },
+          {
+            "type": "chair",
+            "id": "kursi",
+            "style": "rattan",
+            "z": 40,
+            "x": 420,
+            "seat_y": 1480
+          },
+          {
+            "type": "actor",
+            "z": 50,
+            "who": "mbah-sum",
+            "s": 0.9,
+            "seated": true,
+            "sit_on": "@kursi",
+            "view": "3q",
+            "facing": 1,
+            "arms": "lap",
+            "expr": "longing",
+            "look": -1
+          }
+        ],
+        "caption": "Mbah hanya ingin satu hal: surat-suratnya sampai ke cucunya, Dimas.",
+        "tempo": {
+          "pace": 0.89,
+          "handheld": 1.214,
+          "idle_rate": 0.875,
+          "idle_amp": 0.864,
+          "ease": "inout",
+          "dissolve_frames": 15
+        }
+      }
+    },
+    {
+      "index": 3,
+      "a": 246,
+      "b": 339,
+      "transition": "paper_wipe",
+      "transition_frames": 15,
+      "shot": {
+        "title": "NGGIH",
+        "size": "close",
+        "hero": "mbah-sum",
+        "lines": [
+          2
+        ],
+        "transition": "paper_wipe",
+        "focus_z": 40,
+        "dof": 1.4,
+        "key": [
+          840,
+          380
+        ],
+        "camera": {
+          "zoom": 1.35,
+          "center": [
+            470,
+            1450
+          ]
+        },
+        "camera_to": {
+          "zoom": 1.4,
+          "center": [
+            480,
+            1440
+          ]
+        },
+        "items": [
+          {
+            "type": "sky",
+            "z": 0,
+            "horizon": 1100
+          },
+          {
+            "type": "sun",
+            "z": 1,
+            "x": 840,
+            "y": 380,
+            "r": 80
+          },
+          {
+            "type": "cloud",
+            "z": 2,
+            "x": 260,
+            "y": 300,
+            "s": 1
+          },
+          {
+            "type": "cloud",
+            "z": 2,
+            "x": 760,
+            "y": 640,
+            "s": 0.7
+          },
+          {
+            "type": "hills",
+            "z": 3,
+            "base": 1300,
+            "layers": [
+              [
+                1060,
+                120,
+                210,
+                0.6,
+                "#9cc0a0",
+                4
+              ],
+              [
+                1130,
+                110,
+                170,
+                2.1,
+                "#6f9c8a",
+                5
+              ]
+            ]
+          },
+          {
+            "type": "ground",
+            "z": 4,
+            "y": 1180
+          },
+          {
+            "type": "house",
+            "z": 5,
+            "x": 70,
+            "base": 1230,
+            "w": 520,
+            "h": 300
+          },
+          {
+            "type": "tree",
+            "z": 6,
+            "x": 860,
+            "base": 1250,
+            "s": 0.9,
+            "fruit": "#e0607a"
+          },
+          {
+            "type": "fence",
+            "z": 20,
+            "x0": -20,
+            "x1": 1100,
+            "base": 1340,
+            "h": 220
+          },
+          {
+            "type": "mailbox",
+            "z": 30,
+            "x": 880,
+            "base": 1580,
+            "s": 0.95
+          },
+          {
+            "type": "actor",
+            "z": 50,
+            "who": "mbah-sum",
+            "x": 420,
+            "foot": 1780,
+            "s": 0.95,
+            "view": "3q",
+            "facing": 1,
+            "expr": "hope",
+            "look": 1,
+            "arms": {
+              "R": "wave"
+            }
+          }
+        ],
+        "caption": "Pak Anwar, ada surat untuk Mbah, nggih?",
+        "tempo": {
+          "pace": 0.89,
+          "handheld": 1.214,
+          "idle_rate": 0.875,
+          "idle_amp": 0.864,
+          "ease": "inout",
+          "dissolve_frames": 15
+        }
+      }
+    },
+    {
+      "index": 4,
+      "a": 339,
+      "b": 429,
+      "transition": "cut",
+      "transition_frames": 0,
+      "shot": {
+        "title": "BURU-BURU",
+        "size": "medium",
+        "hero": "pak-anwar",
+        "lines": [
+          3
+        ],
+        "transition": "cut",
+        "focus_z": 40,
+        "dof": 1.8,
+        "key": [
+          900,
+          300
+        ],
+        "camera": {
+          "zoom": 1,
+          "center": [
+            540,
+            960
+          ]
+        },
+        "camera_to": {
+          "zoom": 1.08,
+          "center": [
+            500,
+            1000
+          ]
+        },
+        "items": [
+          {
+            "type": "sky",
+            "z": 0,
+            "horizon": 1000
+          },
+          {
+            "type": "cloud",
+            "z": 1,
+            "x": 820,
+            "y": 260,
+            "s": 0.9
+          },
+          {
+            "type": "hills",
+            "z": 2,
+            "base": 1100,
+            "layers": [
+              [
+                940,
+                100,
+                200,
+                1,
+                "#9cc0a0",
+                4
+              ],
+              [
+                1000,
+                90,
+                150,
+                2.6,
+                "#6f9c8a",
+                5
+              ]
+            ]
+          },
+          {
+            "type": "ground",
+            "z": 3,
+            "y": 1000,
+            "color": "#9cb87a"
+          },
+          {
+            "type": "house",
+            "z": 4,
+            "x": 560,
+            "base": 1060,
+            "w": 300,
+            "h": 180
+          },
+          {
+            "type": "fence",
+            "z": 5,
+            "x0": 420,
+            "x1": 1100,
+            "base": 1110,
+            "h": 120
+          },
+          {
+            "type": "actor",
+            "z": 6,
+            "who": "mbah-sum",
+            "x": 800,
+            "foot": 1120,
+            "s": 0.28,
+            "view": "3q",
+            "facing": -1,
+            "arms": {
+              "L": "wave"
+            },
+            "expr": "hope",
+            "ground": false
+          },
+          {
+            "type": "mailbox",
+            "z": 6,
+            "x": 930,
+            "base": 1120,
+            "s": 0.3
+          },
+          {
+            "type": "road",
+            "z": 10,
+            "y_far": 1260,
+            "y_near": 1500
+          },
+          {
+            "type": "bicycle",
+            "id": "bike",
+            "z": 40,
+            "x": 560,
+            "ground": 1760,
+            "s": 1.15,
+            "facing": -1,
+            "tween": [
+              {
+                "prop": "x",
+                "from": 600,
+                "to": 470,
+                "t0": 0,
+                "t1": 1,
+                "ease": "inout"
+              }
+            ]
+          },
+          {
+            "type": "actor",
+            "z": 50,
+            "who": "pak-anwar",
+            "foot": 1633,
+            "s": 1,
+            "seated": true,
+            "sit_on": "@bike.seat",
+            "view": "side",
+            "facing": -1,
+            "expr": "neutral",
+            "targets": {
+              "L": "@bike.bar",
+              "R": "@bike.bar"
+            },
+            "hand_poses": {
+              "L": "grip",
+              "R": "grip"
+            },
+            "leg_targets": {
+              "near": "@bike.pedal"
+            },
+            "ground": false
+          }
+        ],
+        "caption": "Maaf, Mbah, buru-buru ya. Besok saya cek lagi!",
+        "tempo": {
+          "pace": 1,
+          "handheld": 2,
+          "idle_rate": 1.15,
+          "idle_amp": 1.1,
+          "ease": "out",
+          "dissolve_frames": 12
+        }
+      }
+    },
+    {
+      "index": 5,
+      "a": 429,
+      "b": 539,
+      "transition": "paper_wipe",
+      "transition_frames": 16,
+      "shot": {
+        "title": "BAYANGAN JUJUR",
+        "size": "medium",
+        "hero": "mbah-sum",
+        "lines": [
+          4
+        ],
+        "transition": "paper_wipe",
+        "light": [
+          0.45,
+          0.6
+        ],
+        "key": [
+          0,
+          500
+        ],
+        "camera": {
+          "zoom": 1,
+          "center": [
+            540,
+            960
+          ]
+        },
+        "camera_to": {
+          "zoom": 1.05,
+          "center": [
+            540,
+            970
+          ]
+        },
+        "items": [
+          {
+            "type": "wall_room",
+            "z": 0,
+            "wall": "#efe6cf",
+            "stripes": false,
+            "dado": "#a8735a",
+            "floor_y": 1560
+          },
+          {
+            "type": "honest_shadow",
+            "z": 5,
+            "who": "mbah-sum",
+            "x": 400,
+            "foot": 1820,
+            "s": 0.95,
+            "pose": {
+              "view": "side",
+              "facing": -1,
+              "arms": "cover_face",
+              "head_drop": 1,
+              "expr": "sad"
+            },
+            "scale": 1.25,
+            "offset": [
+              330,
+              -80
+            ],
+            "strength": 0.8,
+            "soft": 6
+          },
+          {
+            "type": "actor",
+            "z": 50,
+            "who": "mbah-sum",
+            "x": 400,
+            "foot": 1820,
+            "s": 0.95,
+            "view": "front",
+            "arms": "hold",
+            "expr": "smile"
+          }
+        ],
+        "caption": "Di depan Laras, Mbah tersenyum. Bayangannya di dinding menunduk.",
+        "tempo": {
+          "pace": 0.86,
+          "handheld": 1,
+          "idle_rate": 0.8,
+          "idle_amp": 0.8,
+          "ease": "inout",
+          "dissolve_frames": 16
+        }
+      }
+    },
+    {
+      "index": 6,
+      "a": 539,
+      "b": 629,
+      "transition": "paper_wipe",
+      "transition_frames": 14,
+      "shot": {
+        "title": "KOK BISA SIH",
+        "size": "medium",
+        "hero": "laras",
+        "lines": [
+          5
+        ],
+        "transition": "paper_wipe",
+        "focus_z": 50,
+        "dof": 1.6,
+        "key": [
+          600,
+          500
+        ],
+        "camera": {
+          "zoom": 1,
+          "center": [
+            540,
+            960
+          ]
+        },
+        "camera_to": {
+          "zoom": 1.06,
+          "center": [
+            540,
+            985
+          ]
+        },
+        "items": [
+          {
+            "type": "sky",
+            "z": 0,
+            "horizon": 1100
+          },
+          {
+            "type": "sun",
+            "z": 1,
+            "x": 840,
+            "y": 380,
+            "r": 80
+          },
+          {
+            "type": "cloud",
+            "z": 2,
+            "x": 260,
+            "y": 300,
+            "s": 1
+          },
+          {
+            "type": "cloud",
+            "z": 2,
+            "x": 760,
+            "y": 640,
+            "s": 0.7
+          },
+          {
+            "type": "hills",
+            "z": 3,
+            "base": 1300,
+            "layers": [
+              [
+                1060,
+                120,
+                210,
+                0.6,
+                "#9cc0a0",
+                4
+              ],
+              [
+                1130,
+                110,
+                170,
+                2.1,
+                "#6f9c8a",
+                5
+              ]
+            ]
+          },
+          {
+            "type": "house",
+            "z": 5,
+            "x": 300,
+            "base": 1230,
+            "w": 600,
+            "h": 340
+          },
+          {
+            "type": "tree",
+            "z": 6,
+            "x": 140,
+            "base": 1250,
+            "s": 0.8,
+            "fruit": "#e0607a"
+          },
+          {
+            "type": "actor",
+            "z": 50,
+            "who": "laras",
+            "x": 560,
+            "foot": 1780,
+            "s": 0.95,
+            "view": "3q",
+            "facing": 1,
+            "expr": "surprised",
+            "look": 1
+          },
+          {
+            "type": "fence",
+            "z": 60,
+            "x0": -20,
+            "x1": 1100,
+            "base": 1790,
+            "h": 280,
+            "color": "#a8905a"
+          }
+        ],
+        "caption": "Mbah, kok bisa sih Dimas nggak kirim kabar?",
+        "tempo": {
+          "pace": 0.95,
+          "handheld": 1.643,
+          "idle_rate": 1.025,
+          "idle_amp": 0.993,
+          "ease": "inout",
+          "dissolve_frames": 14
+        }
+      }
+    },
+    {
+      "index": 7,
+      "a": 629,
+      "b": 714,
+      "transition": "paper_wipe",
+      "transition_frames": 15,
+      "shot": {
+        "title": "ORA POPO",
+        "size": "close",
+        "hero": "mbah-sum",
+        "lines": [
+          6
+        ],
+        "transition": "paper_wipe",
+        "focus_z": 50,
+        "dof": 2,
+        "key": [
+          900,
+          200
+        ],
+        "camera": {
+          "zoom": 1.6,
+          "center": [
+            540,
+            1170
+          ]
+        },
+        "camera_to": {
+          "zoom": 1.65,
+          "center": [
+            540,
+            1160
+          ]
+        },
+        "items": [
+          {
+            "type": "wall_room",
+            "z": 0,
+            "floor_y": 1500
+          },
+          {
+            "type": "photo_frame",
+            "z": 1,
+            "x": 720,
+            "y": 300,
+            "w": 240,
+            "h": 300,
+            "toga": true
+          },
+          {
+            "type": "clock",
+            "z": 1,
+            "x": 260,
+            "y": 450,
+            "r": 80,
+            "time": [
+              7,
+              5
+            ]
+          },
+          {
+            "type": "actor",
+            "z": 50,
+            "who": "mbah-sum",
+            "x": 540,
+            "foot": 1900,
+            "s": 1,
+            "view": "front",
+            "expr": "smile"
+          }
+        ],
+        "caption": "Ora popo, ndhuk. Mungkin dia sibuk.",
+        "tempo": {
+          "pace": 0.89,
+          "handheld": 1.214,
+          "idle_rate": 0.875,
+          "idle_amp": 0.864,
+          "ease": "inout",
+          "dissolve_frames": 15
+        }
+      }
+    },
+    {
+      "index": 8,
+      "a": 714,
+      "b": 743,
+      "transition": "dissolve",
+      "transition_frames": 16,
+      "shot": {
+        "title": "40 SURAT",
+        "size": "insert",
+        "hold": 1.2,
+        "transition": "dissolve",
+        "key": [
+          900,
+          200
+        ],
+        "camera": {
+          "zoom": 1,
+          "center": [
+            540,
+            960
+          ]
+        },
+        "camera_to": {
+          "zoom": 1.05,
+          "center": [
+            540,
+            940
+          ]
+        },
+        "items": [
+          {
+            "type": "table",
+            "z": 0,
+            "y": -40,
+            "color": "#7a4a2a"
+          },
+          {
+            "type": "open_box",
+            "z": 10,
+            "box": [
+              150,
+              520,
+              950,
+              1500
+            ]
+          },
+          {
+            "type": "letter_stack",
+            "z": 20,
+            "x": 550,
+            "base": 1380,
+            "count": 7,
+            "w": 680,
+            "labels": [
+              "Untuk: Rara",
+              "Untuk: Bapak"
+            ]
+          }
+        ],
+        "ui": [
+          {
+            "parts": [
+              [
+                "40 surat ",
+                "italic",
+                64
+              ],
+              [
+                "tak terkirim",
+                "accent_bold",
+                64
+              ]
+            ],
+            "y": 170,
+            "rot": -3
+          }
+        ],
+        "sfx": [
+          {
+            "kind": "paper",
+            "at": 0.2
+          }
+        ],
+        "caption": "40 SURAT",
+        "tempo": {
+          "pace": 0.86,
+          "handheld": 1,
+          "idle_rate": 0.8,
+          "idle_amp": 0.8,
+          "ease": "inout",
+          "dissolve_frames": 16
+        }
+      }
+    },
+    {
+      "index": 9,
+      "a": 743,
+      "b": 844,
+      "transition": "dissolve",
+      "transition_frames": 15,
+      "shot": {
+        "title": "MALAM",
+        "size": "medium",
+        "hero": "mbah-sum",
+        "lines": [
+          7
+        ],
+        "transition": "dissolve",
+        "look": "paper_diorama_night",
+        "focus_z": 30,
+        "dof": 1.4,
+        "key": [
+          930,
+          1000
+        ],
+        "camera": {
+          "zoom": 1,
+          "center": [
+            540,
+            960
+          ]
+        },
+        "camera_to": {
+          "zoom": 1.07,
+          "center": [
+            580,
+            1040
+          ]
+        },
+        "items": [
+          {
+            "type": "wall_room",
+            "z": 0,
+            "wall": "#d8cdb4",
+            "stripe": "#b9a47a",
+            "dado": "#7a5a44",
+            "floor_y": 1500
+          },
+          {
+            "type": "window",
+            "z": 1,
+            "x": 640,
+            "y": 240,
+            "w": 340,
+            "h": 420,
+            "night": true
+          },
+          {
+            "type": "chair",
+            "id": "kursi",
+            "style": "wood",
+            "z": 25,
+            "x": 443,
+            "seat_y": 1461,
+            "s": 0.9
+          },
+          {
+            "type": "actor",
+            "z": 30,
+            "who": "mbah-sum",
+            "s": 0.9,
+            "seated": true,
+            "sit_on": "@kursi",
+            "view": "side",
+            "facing": 1,
+            "expr": "hope",
+            "targets": {
+              "R": [
+                650,
+                1205
+              ],
+              "L": [
+                590,
+                1212
+              ]
+            },
+            "hand_poses": {
+              "R": "grip",
+              "L": "rest"
+            }
+          },
+          {
+            "type": "side_table",
+            "z": 40,
+            "x0": 520,
+            "x1": 1040,
+            "top": 1240,
+            "base": 1700
+          },
+          {
+            "type": "letter",
+            "z": 45,
+            "box": [
+              560,
+              1222,
+              830,
+              1240
+            ],
+            "tilt": 0,
+            "lift": 1,
+            "seal": false,
+            "lines": []
+          },
+          {
+            "type": "lamp_teplok",
+            "z": 46,
+            "x": 930,
+            "base": 1240
+          }
+        ],
+        "sfx": [
+          {
+            "kind": "paper",
+            "at": 0.8
+          }
+        ],
+        "caption": "Malam itu Mbah menulis surat. Untuk: Kamu. Tanpa alamat.",
+        "tempo": {
+          "pace": 0.89,
+          "handheld": 1.214,
+          "idle_rate": 0.875,
+          "idle_amp": 0.864,
+          "ease": "inout",
+          "dissolve_frames": 15
+        }
+      }
+    },
+    {
+      "index": 10,
+      "a": 844,
+      "b": 947,
+      "transition": "cut",
+      "transition_frames": 0,
+      "shot": {
+        "title": "TOLONG SAMPAIKAN",
+        "size": "close",
+        "hero": "mbah-sum",
+        "lines": [
+          8
+        ],
+        "transition": "cut",
+        "look": "paper_diorama_night",
+        "focus_z": 50,
+        "dof": 2,
+        "key": [
+          900,
+          200
+        ],
+        "camera": {
+          "zoom": 1.5,
+          "center": [
+            540,
+            1170
+          ]
+        },
+        "camera_to": {
+          "zoom": 1.58,
+          "center": [
+            540,
+            1160
+          ]
+        },
+        "items": [
+          {
+            "type": "wall_room",
+            "z": 0,
+            "floor_y": 1500
+          },
+          {
+            "type": "photo_frame",
+            "z": 1,
+            "x": 720,
+            "y": 300,
+            "w": 240,
+            "h": 300,
+            "toga": true
+          },
+          {
+            "type": "clock",
+            "z": 1,
+            "x": 260,
+            "y": 450,
+            "r": 80,
+            "time": [
+              9,
+              40
+            ]
+          },
+          {
+            "type": "actor",
+            "z": 50,
+            "who": "mbah-sum",
+            "x": 540,
+            "foot": 1900,
+            "s": 1,
+            "view": "front",
+            "expr": "hope",
+            "hold": {
+              "item": {
+                "type": "envelope",
+                "w": 520,
+                "h": 330,
+                "to": "Untuk: Kamu",
+                "lift": 10
+              }
+            }
+          }
+        ],
+        "caption": "Kalau ada yang baca, tolong sampaikan, nggih.",
+        "tempo": {
+          "pace": 0.89,
+          "handheld": 1.214,
+          "idle_rate": 0.875,
+          "idle_amp": 0.864,
+          "ease": "inout",
+          "dissolve_frames": 15
+        }
+      }
+    },
+    {
+      "index": 11,
+      "a": 947,
+      "b": 1016,
+      "transition": "dissolve",
+      "transition_frames": 14,
+      "shot": {
+        "title": "SIAPA YANG KIRIM",
+        "size": "medium",
+        "hero": "mbah-sum",
+        "lines": [
+          9
+        ],
+        "transition": "dissolve",
+        "focus_z": 20,
+        "dof": 1.2,
+        "key": [
+          840,
+          380
+        ],
+        "camera": {
+          "zoom": 1,
+          "center": [
+            540,
+            960
+          ]
+        },
+        "camera_to": {
+          "zoom": 1.04,
+          "center": [
+            540,
+            975
+          ]
+        },
+        "items": [
+          {
+            "type": "sky",
+            "z": 0,
+            "horizon": 1100
+          },
+          {
+            "type": "sun",
+            "z": 1,
+            "x": 840,
+            "y": 380,
+            "r": 80
+          },
+          {
+            "type": "cloud",
+            "z": 2,
+            "x": 260,
+            "y": 300,
+            "s": 1
+          },
+          {
+            "type": "cloud",
+            "z": 2,
+            "x": 760,
+            "y": 640,
+            "s": 0.7
+          },
+          {
+            "type": "hills",
+            "z": 3,
+            "base": 1300,
+            "layers": [
+              [
+                1060,
+                120,
+                210,
+                0.6,
+                "#9cc0a0",
+                4
+              ],
+              [
+                1130,
+                110,
+                170,
+                2.1,
+                "#6f9c8a",
+                5
+              ]
+            ]
+          },
+          {
+            "type": "ground",
+            "z": 4,
+            "y": 1180
+          },
+          {
+            "type": "house",
+            "z": 5,
+            "x": 70,
+            "base": 1230,
+            "w": 520,
+            "h": 300
+          },
+          {
+            "type": "tree",
+            "z": 6,
+            "x": 860,
+            "base": 1250,
+            "s": 0.9,
+            "fruit": "#e0607a"
+          },
+          {
+            "type": "fence",
+            "z": 20,
+            "x0": -20,
+            "x1": 1100,
+            "base": 1340,
+            "h": 220
+          },
+          {
+            "type": "mailbox",
+            "z": 30,
+            "x": 880,
+            "base": 1580,
+            "s": 0.95
+          },
+          {
+            "type": "actor",
+            "z": 50,
+            "who": "mbah-sum",
+            "x": 420,
+            "foot": 1780,
+            "s": 0.95,
+            "view": "3q",
+            "facing": 1,
+            "expr": "hope",
+            "look": 1,
+            "hold": {
+              "item": {
+                "type": "envelope",
+                "w": 240,
+                "h": 150,
+                "to": "Untuk: Kamu"
+              }
+            }
+          }
+        ],
+        "ui": [
+          {
+            "parts": [
+              [
+                "A ",
+                "accent_bold",
+                60
+              ],
+              [
+                "Titip Laras ke kantor pos",
+                "bold",
+                40
+              ]
+            ],
+            "y": 200,
+            "rot": -2
+          },
+          {
+            "parts": [
+              [
+                "B ",
+                "accent_bold",
+                60
+              ],
+              [
+                "Cegat Pak Anwar besok pagi",
+                "bold",
+                40
+              ]
+            ],
+            "y": 370,
+            "rot": 2
+          },
+          {
+            "parts": [
+              [
+                "A atau B? Tulis di komentar",
+                "hand",
+                46
+              ]
+            ],
+            "y": 1210
+          }
+        ],
+        "sfx": [
+          {
+            "kind": "chime",
+            "at": 0.3
+          }
+        ],
+        "caption": "Surat itu dikirim lewat siapa?",
+        "tempo": {
+          "pace": 0.95,
+          "handheld": 1.643,
+          "idle_rate": 1.025,
+          "idle_amp": 0.993,
+          "ease": "inout",
+          "dissolve_frames": 14
+        }
+      }
+    }
+  ]
+}

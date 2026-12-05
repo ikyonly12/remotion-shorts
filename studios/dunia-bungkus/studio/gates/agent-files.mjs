@@ -10,7 +10,7 @@ export function run() {
   for (const [file, title] of TARGETS) {
     const f = path.join(P.root, file);
     if (!fs.existsSync(f)) r.fail("AGENT_FILE_MISSING", file, "missing", "node studio.mjs agent-files");
-    else if (fs.readFileSync(f, "utf8") !== render(title)) r.fail("AGENT_FILE_DRIFT", file, "differs from studio/explain/workflow.md", "node studio.mjs agent-files   (edit workflow.md, never the generated file)");
+    else if (fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n") !== render(title)) r.fail("AGENT_FILE_DRIFT", file, "differs from studio/explain/workflow.md", "node studio.mjs agent-files   (edit workflow.md, never the generated file)");
   }
   return r;
 }

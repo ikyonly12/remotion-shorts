@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import { P } from "../lib/paths.mjs";
 import { readJsonOrNull, writeJson } from "../lib/json.mjs";
@@ -125,6 +126,22 @@ export function selftest() {
   check("the finished arc yields no more work", /ARC FINISHED/.test(out(run("board"))));
   const gates = out(run("gates"));
   check("all gates pass on the finished arc", /ALL GATES PASS/.test(gates) || !/ ✗ /.test(gates.replace(/PROP_NOT_DRAWN|CONTAINER_NOT_DRAWN/g, "")), gates.split("\n").filter((l) => l.includes("✗")).slice(0, 3).join(" | "));
+  // one tempo per story: the same storyboard that is fine for a funny arc must fail for a sad one, and the reverse
+  const probe = `
+    import { checkTempo } from ${JSON.stringify(pathToFileURL(path.join(tmp, "studio/lib/tempo.mjs")).href)};
+    const ep = { beats: [{ speaker: "narrator", line: "a", emotion: "sad" }, { speaker: "x", line: "b", emotion: "sad" }] };
+    const words = { beats: [{ start: 0, end: 3.2 }, { start: 3.4, end: 6.6 }] };
+    const mk = (extra, mood) => ({ audio: { mood }, shots: [{ title: "s", lines: [0], items: [], ...extra }, { title: "t", lines: [1], items: [{ type: "actor", who: "x", expr: "happy" }] }] });
+    const codes = (genre, extra, mood) => checkTempo({ genre }, ep, mk(extra, mood), words).map((p) => p.code).join(",");
+    const fastCam = { camera: { zoom: 1, center: [540, 960] }, camera_to: { zoom: 1.4, center: [540, 960], ease: "linear" } };
+    console.log(JSON.stringify({ sadFast: codes("haru", fastCam, "sad"), funnyFast: codes("konyol", fastCam, "happy"), sadMusic: codes("haru", {}, "excited"), funnyMusic: codes("konyol", {}, "sad") }));`;
+  const pr = spawnSync(process.execPath, ["--input-type=module", "-e", probe], { encoding: "utf8" });
+  let tp = {};
+  try { tp = JSON.parse(pr.stdout.trim().split("\n").pop()); } catch { /* reported below */ }
+  check("tempo: a fast whip-zoom with a linear ease fails a sad story", /T_CAM_ZOOM_FAST/.test(tp.sadFast ?? "") && /T_EASE/.test(tp.sadFast ?? ""), pr.stderr.slice(0, 200) || tp.sadFast);
+  check("tempo: the same camera move passes the zoom-speed rule in a silly story", !/T_CAM_ZOOM_FAST/.test(tp.funnyFast ?? "T_CAM_ZOOM_FAST"), tp.funnyFast);
+  check("tempo: a sad story refuses upbeat music, a silly one refuses sad music", /T_MUSIC_MOOD/.test(tp.sadMusic ?? "") && /T_MUSIC_MOOD/.test(tp.funnyMusic ?? ""), `${tp.sadMusic} | ${tp.funnyMusic}`);
+  check("tempo: a happy face on a sad line fails", /T_EXPR_AGAINST/.test(tp.sadFast ?? ""), tp.sadFast);
   fs.rmSync(tmp, { recursive: true, force: true });
 
   console.log(`\nselftest: ${pass} checks passed, ${fails.length} failed`);

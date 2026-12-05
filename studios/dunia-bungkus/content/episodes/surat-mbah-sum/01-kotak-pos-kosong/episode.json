@@ -1,0 +1,102 @@
+{
+  "arc": "surat-mbah-sum",
+  "number": 1,
+  "day": 1,
+  "title": "40 Hari Kotak Posnya Kosong",
+  "hook": {
+    "action": "Mbah Sum berdiri di pagar menatap kotak pos merah yang kosong; Pak Anwar lewat dengan sepeda tanpa berhenti",
+    "card": "40 hari tanpa surat"
+  },
+  "beats": [
+    {
+      "speaker": "narrator",
+      "line": "Sudah empat puluh hari, kotak pos Mbah Sum kosong.",
+      "emotion": "calm"
+    },
+    {
+      "speaker": "narrator",
+      "line": "Mbah hanya ingin satu hal: surat-suratnya sampai ke cucunya, Dimas.",
+      "emotion": "calm"
+    },
+    {
+      "speaker": "mbah-sum",
+      "line": "Pak Anwar, ada surat untuk Mbah, nggih?",
+      "emotion": "hopeful"
+    },
+    {
+      "speaker": "pak-anwar",
+      "line": "Maaf, Mbah, buru-buru ya. Besok saya cek lagi!",
+      "emotion": "excited"
+    },
+    {
+      "speaker": "narrator",
+      "line": "Di depan Laras, Mbah tersenyum. Bayangannya di dinding menunduk.",
+      "emotion": "sad"
+    },
+    {
+      "speaker": "laras",
+      "line": "Mbah, kok bisa sih Dimas nggak kirim kabar?",
+      "emotion": "curious"
+    },
+    {
+      "speaker": "mbah-sum",
+      "line": "Ora popo, ndhuk. Mungkin dia sibuk.",
+      "emotion": "calm"
+    },
+    {
+      "speaker": "narrator",
+      "line": "Malam itu Mbah menulis surat. Untuk: Kamu. Tanpa alamat.",
+      "emotion": "calm"
+    },
+    {
+      "speaker": "mbah-sum",
+      "line": "Kalau ada yang baca, tolong sampaikan, nggih.",
+      "emotion": "hopeful"
+    },
+    {
+      "speaker": "narrator",
+      "line": "Surat itu dikirim lewat siapa?",
+      "emotion": "curious"
+    }
+  ],
+  "ending": {
+    "type": "choice",
+    "decision": {
+      "question": "Surat 'Untuk: Kamu' itu dikirim lewat siapa?",
+      "options": [
+        {
+          "key": "A",
+          "label": "Titip Laras ke kantor pos",
+          "consequence": "Laras mengayuh sepeda ke kantor pos dan pulang bingung: petugas bilang surat tanpa alamat tidak bisa dikirim, lalu bertanya, 'Untuk siapa?'"
+        },
+        {
+          "key": "B",
+          "label": "Cegat Pak Anwar besok pagi",
+          "consequence": "Mbah berdiri di pagar sejak subuh; Pak Anwar berhenti, membaca amplopnya, lalu bertanya pelan, 'Untuk: Kamu itu siapa, Mbah?'"
+        }
+      ],
+      "default": "B",
+      "card": "A atau B? Tulis di komentar"
+    }
+  },
+  "canon_updates": {
+    "summary": "Pak Anwar lewat tanpa berhenti; Mbah tersenyum pada Laras sementara bayangannya menunduk; malam itu Mbah menulis surat 'Untuk: Kamu' tanpa alamat dan memasukkannya ke kaleng biskuit.",
+    "milestones_reached": [
+      "m1"
+    ],
+    "mood": "lonely",
+    "situation": "Mbah memegang surat pertama 'Untuk: Kamu' di meja malam; kaleng biskuit kini berisi 41 surat; belum ada cara mengirimnya.",
+    "facts": [
+      {
+        "subject": "surat-pertama",
+        "attribute": "alamat",
+        "value": "hanya tertulis 'Untuk: Kamu', tanpa alamat"
+      },
+      {
+        "subject": "kaleng-biskuit",
+        "attribute": "jumlah surat",
+        "value": "41 surat setelah malam hari ke-1"
+      }
+    ]
+  }
+}

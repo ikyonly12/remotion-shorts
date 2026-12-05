@@ -15,7 +15,7 @@ for one episode. If a problem needs new drawing, add it to `previz/` as a reusab
 ```
 World canvas is 1080 x 1920 (y down). Items draw in `z` order: bigger z = closer to camera.
 Depth of field: the focus plane is `focus_z`, but the focal subject (the hero actor, or the item named by `focus_on`) is
-ALWAYS in focus: a `focus_z` above its z is pulled down to it. Layers behind the plane get softer in steps (farther =
+ALWAYS in focus: a `focus_z` that is not within 14 below its z (above it, or far below it) is moved onto its z. Layers behind the plane get softer in steps (farther =
 softer, `dof` is the strength, `dof_span` how deep the falloff goes), layers well in front of it (z > plane + 14, e.g.
 grass and leaves) are soft too. A `"size": "close"` shot with a hero focuses on the hero by itself; `"focus": false`
 turns depth of field off. Readable text must stay sharp: if it sits behind the hero, use `focus_on` or role "decor".
@@ -55,7 +55,7 @@ fence{x0,x1,base,h,gate} tree{x,base,s,leaf,fruit,seed} table{y,color} side_tabl
 chair{id,x,seat_y,s,style rattan|wood,arms,view,facing} (anchors: seat floor; rattan_chair = rattan chair) photo_frame{x,y,w,h,toga} clock{x,y,r,time} calendar{x,y,month,marked}
 radio{x,y} tea_glass{x,base} lamp_teplok{x,base,s,lit} mailbox{x,base,s,flag_up} mailbox_inside{}
 mailbox_inside{color,slot[x0,x1]} spider_web{x,y,r,start} dry_leaf{x,y,s,rot} (web/leaf clip to the set interior) bicycle{id,x,ground,s,facing} (anchors: seat bar pedal crank)
-envelope{x,y,w,h,rot,to,text_role read|decor} letter{box[x0,y0,x1,y1],lines[],size,line_h,tilt,seal}
+envelope{x,y,w,h,rot,to,text_role read|decor} (the address is texture, not readable, when the envelope is under ~200 px high: make it bigger to have it read) letter{box[x0,y0,x1,y1],lines[],size,line_h,tilt,seal}
 letter_stack{x,base,count,w,labels} open_box{box} tin{x,rim_y,rx,color,band,motif,lid,lid_side,contents[]}
 rantang{x,rim_y,rx,contents[]} kotak_bekal{x,rim_y,rx,contents[]} (containers, like tin) gear{x,y,r,teeth,color} alarm_clock{x,y,s,time}
 sandal{x,y,s,color,worn} money{x,y,w,h,kind} kresek{x,y,s} awning{x0,x1,y,h,color} kite{x,y,s,color}

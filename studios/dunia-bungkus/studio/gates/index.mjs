@@ -11,6 +11,7 @@ import * as libraryRef from "./library-ref.mjs";
 import * as agentFiles from "./agent-files.mjs";
 import * as narratorGate from "./narrator.mjs";
 import * as previzQa from "./previz-qa.mjs";
+import * as tempoGate from "./tempo.mjs";
 
 export const GATES = {
   schema: { run: schema.run, about: "every JSON in content/ and canon/ matches its schema; ids equal folder names" },
@@ -22,6 +23,7 @@ export const GATES = {
   "library-ref": { run: libraryRef.run, about: "worlds use only containers, props and set kinds that exist in library/ and are drawn by the painter" },
   "agent-files": { run: agentFiles.run, about: "AGENTS.md / CLAUDE.md / GEMINI.md / .cursorrules match the generator (source: studio/explain/workflow.md)" },
   narrator: { run: narratorGate.run, about: "narrator follows the lead's gender and the story genre; one per arc, none shared in a cohort; delivery table complete" },
+  tempo: { run: tempoGate.run, about: "one tempo per story: narrator, camera, characters, cuts, transitions and music all follow the genre x emotion pace; nothing pulls against it" },
   "previz-qa": { run: previzQa.run, about: "painter QA codes (focus, exposure, text-on-paper...) exist, are documented and have a regression fixture; fps is 24 everywhere" },
   "no-hardcode": { run: noHardcode.run, about: "engine/, library/, studio/ contain no story names, ids, colours or episode paths" },
 };
