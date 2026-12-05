@@ -35,7 +35,7 @@ const lerp3 = (a: number[], b: number[], u: number) => new THREE.Vector3(a[0] + 
 // ------------------------------------------------------------------ world
 export type World = {
   root: THREE.Group;
-  update: (frame: number, cam: THREE.PerspectiveCamera) => { focus: number; flash: number };
+  update: (frame: number, cam: THREE.PerspectiveCamera) => { focus: number; flash: number; night: boolean };
   dispose: () => void;
 };
 
@@ -325,7 +325,7 @@ export function createPaperLabWorld(look: PaperLook): World {
     const fwd = new THREE.Vector3();
     cam.getWorldDirection(fwd);
     const focus = Math.max(0.3, lookAt.clone().sub(cam.position).dot(fwd));
-    return { focus, flash };
+    return { focus, flash, night };
   };
   return { root, update, dispose: () => kit.dispose() };
 }
@@ -371,6 +371,8 @@ const Inner: React.FC<{ look: PaperLook }> = ({ look }) => {
   fx.lens.focus = r.focus;
   fx.lens.cInf = look.dof.c_inf;
   fx.grade.flash = r.flash;
+  fx.grade.apply(look, r.night);
+  fx.exposure.exposure = look.grade.exposure * (r.night ? look.grade.night_exposure : 1);
   fx.grain.seed = frame;
   return <primitive object={world.root} dispose={null} />;
 };

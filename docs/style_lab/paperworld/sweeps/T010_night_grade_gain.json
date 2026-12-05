@@ -1,0 +1,49 @@
+{
+ "_doc": "T010 (last before report): night grade (grade.night_tint/night_exposure, decided on 04_night) and grade.gain (highlight headroom). Base night_tint = day tint = old behaviour.",
+ "variants": [
+  {
+   "id": "base",
+   "props": {}
+  },
+  {
+   "id": "ngrade_a",
+   "props": {
+    "look": {
+     "grade": {
+      "night_tint": [
+       -0.04,
+       -0.01,
+       0.05
+      ],
+      "night_exposure": 0.75
+     }
+    }
+   }
+  },
+  {
+   "id": "ngrade_b",
+   "props": {
+    "look": {
+     "grade": {
+      "night_tint": [
+       -0.07,
+       -0.02,
+       0.09
+      ],
+      "night_exposure": 0.62
+     }
+    }
+   }
+  },
+  {
+   "id": "gain100",
+   "props": {
+    "look": {
+     "grade": {
+      "gain": 1.0
+     }
+    }
+   }
+  }
+ ]
+}
