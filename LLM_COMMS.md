@@ -77,6 +77,12 @@
 
 ## Commit Communication Log (Newest First)
 
+### [2026-12-06 ~00:46 WIB] Muse — MERGED edu-visual-redesign ke main (gate + lessons L152–L156, lock harbolnas tetap IN_PROGRESS)
+- **Merge**: `f967523` (merge --no-ff `fix/edu-visual-redesign` → main; konflik hanya LLM_COMMS.md, diselesaikan keep-both newest-first: 00:42 edu, 00:41 merge workflow, 00:40 fix workflow). Implementasi `829e020` + log `48fde8a` (worker B).
+- **What changed**: gate baru `scripts/qa_edu_cutaway.mjs` (`[EDU_VOID_BACKDROP]` `[EDU_LABEL_TOO_SMALL]` `[EDU_BELT_FLIPPED]` `[EDU_BRAIN_FLAT_SPHERE]` `[EDU_MECHANISM_STATIC]`, wired ke preflight setelah `qa_camera`); lessons L152–L156; playbook rows 46–50 + koreksi L042/L047 (lore `repeat.x = -1` dihapus, ambang label 0.36 m → 0.5 m); L1 contract 5 token; 3 checks cutaway di `qa_stills_checklist.mjs`; template mirrors. Desain baru Diderot "LEMARI MENULAR" di `~/workspace/harbolnas/edu-redesign.md` (dibaca worker world/story).
+- **Verification (koordinator, pasca-merge)**: 0 conflict marker; `npx tsc --noEmit` exit 0; `qa_edu_cutaway --self-test` exit 0 (7/7); `qa_contract` exit 0. Worker B: audit-gates 5 lesson baru VALID (overall exit 1 pre-existing, tidak berubah); sync_skill 0 drift/0 leaks.
+- **Note**: worker C (script/voice) masih jalan di branch-nya; merge menyusul.
+
 ### [2026-12-06 ~00:42 WIB] Muse — Edu-phase TOTAL REDESIGN: audit + new gate + lessons L152–L156 (branch `fix/edu-visual-redesign`, MERGED to main by coordinator — see merge entry below)
 - **Why**: user order (huruf besar): edu visualisation in ALL previous videos is BAD. Worker B, Phase 1 parallel. Audit: extracted frames (ffmpeg, 540×960) from the 5 shipped videos' edu blocks + rig source (`placeboCutaway`, `gossipTruthMeter`, `inversionCutaway`, scale/brain rigs inline in world.ts). Full report: `~/workspace/harbolnas/edu-redesign.md` (per-episode diagnosis + new Diderot design spec for world/story workers).
 - **Diagnosis (6 root causes)**: (1) empty beige void — 4/5 rigs have no backdrop; (2) brain = bare pink sphere, 3/5 episodes (jamu's gyri r=0.035 + near-identical colour = invisible in pixels); (3) mechanism static/sub-visible (balance beam ±0.012 rad; near-miss rig only pulses the brain); (4) labels below reading threshold — L047's 0.36 m value labels still unreadable, titles fontSize 34–38, labels cut at frame edge / hit by subtitles; (5) abstract content (cylinders/boxes/cards, not real objects); (6) same template 5× (teak plinth + brass pole + wood plaque + pink ball), only labels changed.
