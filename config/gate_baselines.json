@@ -68,5 +68,30 @@
       "scratch-stage3",
       "scratch-stage5"
     ]
+  },
+  "floor_plan": {
+    "since": "2026-12-05 (P8)",
+    "episodes": [
+      "pov-dompet-gajian",
+      "kampung-pamer-genteng",
+      "kampung-bentar-doang",
+      "kampung-nyiram-aspal-subuh",
+      "warung-toa-ayam-subuh",
+      "kentongan-salah-kode-ronda",
+      "wrapped-akun-patungan-rt05",
+      "dangdut-tiga-kampung",
+      "wrapped-audio-twin-gang",
+      "gosip-tiga-kampung",
+      "jamu-air-gula",
+      "gorengan-lima-ratus",
+      "hihu-standar-motor-trust-issue",
+      "lele-mati-hujan-pertama",
+      "scratch-stage1",
+      "scratch-stage2",
+      "scratch-stage3",
+      "scratch-stage5",
+      "hampir-menang",
+      "hihu-standar-alarm-palsu"
+    ]
   }
 }
