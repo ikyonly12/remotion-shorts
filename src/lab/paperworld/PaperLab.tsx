@@ -1,0 +1,392 @@
+// Paper-world 3D look-dev FIXTURE (not an episode). Renders scene.json: one segment per probe shot.
+// Look numbers: config/looks.json engine_looks.paper_diorama3d, optionally overridden per render by input props
+// `{ look: {...} }` (sweeps: scripts/render-still.mjs SWEEP=<file>). Cloud render only (AGENTS.md).
+import React, { useEffect, useMemo, useRef } from "react";
+import * as THREE from "three";
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
+import { ThreeCanvas } from "@remotion/three";
+import { useFrame, useThree } from "@react-three/fiber";
+import { BloomEffect, BlendFunction, EffectComposer, EffectPass, RenderPass, ToneMappingEffect, ToneMappingMode } from "postprocessing";
+import { LensBlur, GrainEffect } from "../../core/lensblur";
+import {
+  DeepPartial, PaperGradeEffect, PaperKit, PaperLook, arch, archHole, circle, createPaperKit, createPaperLights, labelCard,
+  paperHouse, paperTree, polygon, puffs, rectHole, resolvePaperLook, ring, roundRect, star, stackSheets,
+} from "../../core/paperWorld";
+import { createPaperPuppet, paperEnvelope } from "../../core/paperPuppet";
+import sceneJson from "./scene.json";
+
+type V3 = [number, number, number];
+type CastRow = { who: string; pos: number[]; yaw: number; mode: string; mouth?: string; talking?: boolean; armR?: number };
+type Shot = {
+  id: number; probe: string; place: string; time: string; transition: string; door_glow?: number;
+  cast: CastRow[]; props: { id: string; state: string }[];
+  camera: { from: { pos: number[]; look: number[] }; to: { pos: number[]; look: number[] } };
+  flash?: { from_u: number; to_u: number; max: number }; card?: { plain: string; accent: string };
+};
+const SCENE = sceneJson as unknown as { fps: number; segment_frames: number; places: Record<string, { centre: number[]; anchors: Record<string, number[]> }>; shots: Shot[] };
+export const PAPER_LAB_SEG = SCENE.segment_frames;
+export const PAPER_LAB_FRAMES = SCENE.shots.length * SCENE.segment_frames;
+/** Fixed probe frames (mid-segment; the loop probe is the last frame). Never change between tuning iterations. */
+export const PAPER_LAB_PROBES = SCENE.shots.map((s, i) => ({ probe: s.probe, frame: i === SCENE.shots.length - 1 ? PAPER_LAB_FRAMES - 1 : i * PAPER_LAB_SEG + PAPER_LAB_SEG / 2 }));
+
+const smooth = (u: number) => u * u * (3 - 2 * u);
+const lerp3 = (a: number[], b: number[], u: number) => new THREE.Vector3(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u);
+
+// ------------------------------------------------------------------ world
+export type World = {
+  root: THREE.Group;
+  update: (frame: number, cam: THREE.PerspectiveCamera) => { focus: number; flash: number };
+  dispose: () => void;
+};
+
+function buildTinKampung(kit: PaperKit) {
+  const g = new THREE.Group();
+  const night: THREE.Object3D[] = [], day: THREE.Object3D[] = [];
+  // the table the tin stands on
+  const table = new THREE.Group();
+  for (let i = 0; i < 10; i++) {
+    const p = kit.extrude(roundRect(30, 1.2, 0.02, 0, 0), 0.08, i % 2 ? "#b98257" : "#c28b5f");
+    p.rotation.x = -Math.PI / 2;
+    p.position.set(0, -0.06, 9 - i * 1.21);
+    table.add(p);
+  }
+  g.add(table);
+  // tin: outer painted wall, cream inner wall, gold rims, floor
+  const R = 6.5, Ht = 3.2;
+  const outer = new THREE.Mesh(new THREE.CylinderGeometry(R, R, Ht, 96, 1, true), kit.face("#2d4987"));
+  outer.position.y = Ht / 2; outer.castShadow = outer.receiveShadow = true;
+  const inner = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.04, R - 0.04, Ht, 96, 1, true), kit.face("#e6d8bb", { side: THREE.BackSide }));
+  inner.position.y = Ht / 2; inner.receiveShadow = true;
+  g.add(outer, inner);
+  for (const y of [Ht, 0.25]) {
+    const rim = kit.extrude(ring(R - 0.06, R + 0.1), 0.12, "#d9a441");
+    rim.rotation.x = -Math.PI / 2; rim.position.y = y;
+    g.add(rim);
+  }
+  for (let i = 0; i < 6; i++) {          // paper ornaments printed round the tin
+    const a = (i / 6) * Math.PI * 2 + 0.3;
+    const s = kit.extrude(star(5, 0.32, 0.14), 0.03, "#e9c46a");
+    s.position.set(Math.sin(a) * (R + 0.03), 1.7, Math.cos(a) * (R + 0.03));
+    s.rotation.y = a;
+    g.add(s);
+  }
+  const floor = kit.extrude(circle(R - 0.05), 0.1, "#a9b08f");
+  floor.rotation.x = -Math.PI / 2; floor.position.y = 0.05;
+  g.add(floor);
+  const path = kit.extrude(roundRect(1.4, 9, 0.5, 0, -4.8), 0.04, "#efe3c6", { edgeColor: "#d9c9a6" });
+  path.rotation.x = -Math.PI / 2; path.position.y = 0.12;
+  g.add(path);
+  // lid leaning behind the tin
+  const lid = new THREE.Group();
+  const lidTop = kit.extrude(circle(R + 0.15), 0.12, "#2d4987");
+  const lidRim = kit.extrude(ring(R - 0.2, R + 0.18), 0.16, "#d9a441");
+  lidRim.position.z = 0.1;
+  lid.add(lidTop, lidRim);
+  lid.position.set(-5.5, 5.2, -8.6); lid.rotation.set(-0.35, 0.35, 0);
+  g.add(lid);
+  // painted backdrop inside the back of the tin: day sky with clouds, night sky with hanging stars
+  const backdropGeo = new THREE.CylinderGeometry(R - 0.12, R - 0.12, Ht - 0.3, 64, 1, true, Math.PI * 0.6, Math.PI * 0.8);
+  const daySky = new THREE.Mesh(backdropGeo, kit.face("#a8c3d4", { side: THREE.BackSide }));
+  const nightSky = new THREE.Mesh(backdropGeo, kit.face("#22356b", { side: THREE.BackSide }));
+  for (const m of [daySky, nightSky]) { m.position.y = (Ht - 0.3) / 2 + 0.2; m.receiveShadow = true; }
+  day.push(daySky); night.push(nightSky);
+  g.add(daySky, nightSky);
+  [[-2.4, 2.4, -5.4], [1.8, 2.7, -5.6], [3.6, 2.2, -4.6]].forEach(([x, y, z], i) => {
+    const c = kit.extrude(puffs(1.5, 0.6, 4, 40 + i), 0.04, "#f4efe4");
+    c.position.set(x, y, z); c.rotation.y = -Math.atan2(x, -z) * 0.6;
+    day.push(c); g.add(c);
+  });
+  [[-1.6, 2.6, -3.8, 0.22], [0.9, 2.85, -4.2, 0.18], [2.4, 2.4, -3.4, 0.2], [-3.0, 2.2, -3.0, 0.16], [0.0, 2.3, -2.6, 0.14]].forEach(([x, y, z, r], i) => {
+    const hang = new THREE.Group();
+    const s = kit.extrude(star(5, r, r * 0.45), 0.03, "#e9c46a");
+    const thread = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, Ht - y + 0.2, 4), kit.face("#efe3c6"));
+    thread.position.y = (Ht - y + 0.2) / 2;
+    hang.add(s, thread); hang.position.set(x, y, z); hang.rotation.y = i * 0.4;
+    night.push(hang); g.add(hang);
+  });
+  const moon = kit.extrude(polygonMoon(0.55), 0.04, "#f1d98a");
+  moon.position.set(-0.6, 2.4, -5.2);
+  night.push(moon); g.add(moon);
+  // night spot: projects the hanging stars' shadows onto the backdrop
+  const spot = new THREE.SpotLight("#ffe0a8", 0, 20, 0.6, 0.6, 1.2);
+  spot.position.set(0, 2.6, 2.5); spot.target.position.set(0, 2.0, -6);
+  spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.radius = 4; spot.shadow.bias = -0.0005;
+  g.add(spot, spot.target);
+  // houses facing the path
+  const houses: [number, number, number, number, string, string][] = [
+    [-2.6, -2.2, Math.PI / 2, 2.4, "#d98c5f", "#8f3b2a"],
+    [2.7, -1.6, -Math.PI / 2, 2.2, "#8d977f", "#2d4987"],
+    [-2.7, 0.6, Math.PI / 2, 2.0, "#e8d9b0", "#3e5d57"],
+    [2.8, 1.4, -Math.PI / 2, 2.6, "#c9a6c2", "#bc5e2c"],
+  ];
+  houses.forEach(([x, z, ry, h, wall, roof], i) => {
+    const hs = paperHouse(kit, { w: 1.9, h, d: 1.5, wall, roof, trim: "#f3ead6", door: i % 2 ? "#2d4987" : "#bc5e2c", windows: i % 2 ? 1 : 2, seed: i });
+    hs.position.set(x, 0.1, z); hs.rotation.y = ry;
+    g.add(hs);
+  });
+  const tree = paperTree(kit, 2.2, "#5f8a5a", "#7a5232", 7);
+  tree.position.set(-1.7, 0.1, 3.0);
+  const tree2 = paperTree(kit, 1.7, "#7aa06a", "#7a5232", 9);
+  tree2.position.set(3.4, 0.1, -3.4);
+  g.add(tree, tree2);
+  // fence
+  for (let i = 0; i < 7; i++) {
+    const p = kit.extrude(polygon([[-0.07, 0], [0.07, 0], [0.07, 0.5], [0, 0.6], [-0.07, 0.5]]), 0.03, "#f3ead6");
+    p.position.set(-1.1, 0.1, 2.0 - i * 0.28); p.rotation.y = Math.PI / 2;
+    g.add(p);
+  }
+  // mailbox with a door that changes state
+  const mb = new THREE.Group();
+  mb.add(kit.extrude(roundRect(0.08, 0.9, 0.01), 0.08, "#7a5232"));
+  const box = kit.extrude(arch(0.42, 0.42, 0, 0), 0.34, "#bc5e2c");
+  box.position.y = 0.88;
+  mb.add(box);
+  const mbDoor = new THREE.Group();
+  mbDoor.position.set(-0.21, 0.88, 0.175);
+  const doorPiece = kit.extrude(arch(0.4, 0.4, 0.2, 0), 0.02, "#d9a441");
+  mbDoor.add(doorPiece);
+  mb.add(mbDoor);
+  mb.position.set(1.15, 0.1, 2.3); mb.rotation.y = -0.5;
+  g.add(mb);
+  // lamp posts with practical lights (night)
+  const practicals: THREE.PointLight[] = [];
+  const bulbs: THREE.Mesh[] = [];
+  for (const [x, z] of [[1.25, 0.5], [-1.25, -2.2]]) {
+    const lp = new THREE.Group();
+    lp.add(kit.extrude(roundRect(0.07, 1.7, 0.01), 0.07, "#3b2f2a"));
+    const bulb = kit.extrude(circle(0.13, 0, 0), 0.1, "#ffe7b0", { emissive: "#ffc27a", emissiveIntensity: 0 });
+    bulb.position.y = 1.8; lp.add(bulb); bulbs.push(bulb);
+    const cap = kit.extrude(polygon([[-0.17, 0], [0.17, 0], [0, 0.14]]), 0.12, "#3b2f2a");
+    cap.position.y = 1.9; lp.add(cap);
+    const pl = new THREE.PointLight("#ffc27a", 0, 5, 1.6);
+    pl.position.y = 1.75; lp.add(pl); practicals.push(pl);
+    lp.position.set(x, 0.1, z);
+    g.add(lp);
+  }
+  // portal: blue arch door at the end of the path, glowing inside
+  const portal = new THREE.Group();
+  const frame = arch(1.5, 2.3, 0, 0);
+  frame.holes.push(archHole(1.05, 2.0, 0, 0.001));
+  portal.add(kit.extrude(frame, 0.22, "#2d4987"));
+  const glowMat = kit.face("#fff1cf", { emissive: "#ffd99a", emissiveIntensity: 0.2 });
+  const glow = new THREE.Mesh(new THREE.ShapeGeometry(arch(1.05, 2.0, 0, 0), 24), glowMat.clone());
+  glow.position.z = -0.08;
+  portal.add(glow);
+  const leaf = kit.extrude(arch(1.02, 1.98, 0.51, 0), 0.06, "#4f6db0");
+  leaf.position.set(-0.52, 0, 0.12); leaf.rotation.y = -1.25;
+  portal.add(leaf);
+  const portalLight = new THREE.PointLight("#ffd99a", 0, 6, 1.5);
+  portalLight.position.set(0, 1.0, 0.6);
+  portal.add(portalLight);
+  portal.position.set(0, 0.1, -4.6);
+  g.add(portal);
+  const card = labelCard(kit, "KOTAK POS", "kosong");
+  card.position.set(0.15, 2.05, 1.5);
+  g.add(card);
+
+  return {
+    group: g, spot,
+    setTime: (isNight: boolean, look: PaperLook) => {
+      night.forEach((o) => (o.visible = isNight));
+      day.forEach((o) => (o.visible = !isNight));
+      spot.intensity = isNight ? 22 : 0;
+      practicals.forEach((p) => (p.intensity = isNight ? look.light.night.practical_intensity : 0));
+      bulbs.forEach((b) => ((b.material as THREE.MeshStandardMaterial[])[0].emissiveIntensity = isNight ? 2.5 : 0));
+    },
+    setMailbox: (state: string) => { mbDoor.rotation.y = state === "open" ? -1.9 : 0; },
+    setGlow: (v: number) => { (glow.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.2 + v * 6; portalLight.intensity = v * 8; },
+    card,
+  };
+}
+
+function polygonMoon(r: number) {
+  const s = circle(r);
+  const h = new THREE.Path();
+  h.absarc(r * 0.45, r * 0.2, r * 0.85, 0, Math.PI * 2, true);
+  s.holes.push(h);
+  return s;
+}
+
+function buildInterior(kit: PaperKit) {
+  const g = new THREE.Group();
+  for (let i = 0; i < 8; i++) {
+    const p = kit.extrude(roundRect(0.62, 6, 0.02, 0, -3), 0.06, i % 2 ? "#b07a4f" : "#c28b5f");
+    p.rotation.x = -Math.PI / 2; p.position.set(-2.2 + i * 0.63, 0, 0.5);
+    g.add(p);
+  }
+  const back = roundRect(5.4, 3.2, 0.02);
+  back.holes.push(rectHole(1.3, 1.0, 0.06, 0.4, 1.3));
+  const bw = kit.extrude(back, 0.1, "#e6d6b6");
+  bw.position.set(0, 0, -2);
+  g.add(bw);
+  const dado = kit.extrude(roundRect(5.4, 0.7, 0.02), 0.04, "#8fb3a2");
+  dado.position.set(0, 0.02, -1.93);
+  g.add(dado);
+  const sky = kit.extrude(roundRect(3, 2.4, 0.02), 0.04, "#a8c3d4");
+  sky.position.set(0.4, 0.5, -2.8);
+  g.add(sky);
+  const wf = roundRect(1.5, 1.2, 0.06, 0, -0.1);
+  wf.holes.push(rectHole(1.3, 1.0, 0.06, 0, 0));
+  const wfm = kit.extrude(wf, 0.08, "#2d4987");
+  wfm.position.set(0.4, 1.3, -1.9);
+  g.add(wfm);
+  const left = roundRect(5, 3.2, 0.02, 0, 0);
+  left.holes.push(archHole(1.0, 1.9, 0.6, 0.001));
+  const lw = kit.extrude(left, 0.1, "#ead9b8");
+  lw.rotation.y = Math.PI / 2; lw.position.set(-2.5, 0, 0.5);
+  g.add(lw);
+  const ldoor = kit.extrude(arch(0.98, 1.88, 0.49, 0), 0.05, "#4f6db0");
+  ldoor.rotation.y = Math.PI / 2 - 0.6; ldoor.position.set(-2.42, 0, 0.4 + 0.49);
+  g.add(ldoor);
+  const pic = roundRect(0.8, 0.6, 0.03, 0, 0);
+  pic.holes.push(rectHole(0.66, 0.46, 0.02, 0, 0.07));
+  const picm = kit.extrude(pic, 0.05, "#3e5d57");
+  picm.position.set(-1.5, 1.7, -1.92);
+  const picIn = kit.extrude(polygon([[-0.3, 0], [0.3, 0], [0.05, 0.38]]), 0.02, "#e9c46a");
+  picIn.position.set(-1.5, 1.78, -1.94);
+  g.add(picm, picIn);
+  const table = new THREE.Group();
+  const top = stackSheets(kit, 1.4, 0.8, 3, 0.04, ["#bc5e2c", "#efe3c6"]);
+  top.position.y = 0.7; table.add(top);
+  for (const [x, z] of [[-0.6, -0.32], [0.6, -0.32], [-0.6, 0.32], [0.6, 0.32]]) {
+    const l = kit.extrude(roundRect(0.08, 0.7, 0.01), 0.08, "#7a5232");
+    l.position.set(x, 0, z); table.add(l);
+  }
+  const cup = kit.extrude(roundRect(0.16, 0.18, 0.04), 0.16, "#f3ead6");
+  cup.position.set(0.3, 0.83, 0.1); table.add(cup);
+  table.position.set(0.9, 0, -1.0);
+  g.add(table);
+  return g;
+}
+
+export function createPaperLabWorld(look: PaperLook): World {
+  const kit = createPaperKit(look);
+  const root = new THREE.Group();
+  const lights = createPaperLights(look);
+  root.add(lights.group);
+  const tin = buildTinKampung(kit);
+  const interior = buildInterior(kit);
+  const places: Record<string, THREE.Group> = { tin_kampung: tin.group, interior };
+  for (const [id, grp] of Object.entries(places)) {
+    const c = SCENE.places[id].centre;
+    grp.position.set(c[0], c[1], c[2]);
+    root.add(grp);
+  }
+  const kid = createPaperPuppet(kit, {
+    skin: "#e9b98f", hair: "#3a2216", top: "#3e7d63", bottom: "#7a5232", legs: "#2d4987", shoes: "#4a2c1a", cheek: "#e58b7a",
+    hat: { kind: "peci", color: "#1e1b1a" }, buttons: "#d9a441",
+  });
+  const letter = paperEnvelope(kit);
+  letter.group.position.set(0.02, -0.04, 0.02);
+  letter.group.rotation.set(-0.2, 0, 0.15);
+  kid.hand.add(letter.group);
+  root.add(kid.root);
+
+  const update = (frame: number, cam: THREE.PerspectiveCamera) => {
+    const i = Math.min(SCENE.shots.length - 1, Math.floor(frame / SCENE.segment_frames));
+    const shot = SCENE.shots[i];
+    const u = (frame - i * SCENE.segment_frames) / (SCENE.segment_frames - 1);
+    const t = frame / SCENE.fps;
+    // camera: eased move from -> to, scaled by the look's camera speed (1 = authored move)
+    const su = smooth(Math.min(1, u * look.camera.speed_scale));
+    cam.position.copy(lerp3(shot.camera.from.pos, shot.camera.to.pos, su));
+    const lookAt = lerp3(shot.camera.from.look, shot.camera.to.look, su);
+    cam.fov = look.camera.fov;
+    cam.near = 0.05; cam.far = 120;
+    cam.lookAt(lookAt);
+    cam.updateProjectionMatrix();
+    // place + time
+    for (const [id, grp] of Object.entries(places)) grp.visible = id === shot.place;
+    const night = shot.time === "night";
+    lights.set(new THREE.Vector3(...(SCENE.places[shot.place].centre as V3)), night);
+    tin.setTime(night, look);
+    const mailbox = shot.props.find((p) => p.id === "mailbox");
+    tin.setMailbox(mailbox?.state ?? "closed");
+    const letterState = shot.props.find((p) => p.id === "letter")?.state ?? "sealed";
+    letter.setState(letterState === "open" ? "open" : "sealed");
+    // transition glow + flash
+    let flash = 0;
+    if (shot.flash) flash = shot.flash.max * smooth(Math.min(1, Math.max(0, (u - shot.flash.from_u) / (shot.flash.to_u - shot.flash.from_u))));
+    tin.setGlow(shot.door_glow ? Math.max(0.35, flash / Math.max(shot.flash?.max ?? 1, 1e-3)) : 0);
+    tin.card.visible = !!shot.card;
+    if (shot.card) {
+      tin.card.rotation.set(0.05, -0.7 * (1 - smooth(Math.min(1, u * 1.6))) + 0.12, -0.044);
+    }
+    // cast (fixture has one puppet)
+    const c = shot.cast[0];
+    const step = c.mode === "walk" ? u * 0.6 : 0;
+    kid.root.position.set(c.pos[0] + Math.sin(c.yaw) * step, c.pos[1] + 0.1, c.pos[2] + Math.cos(c.yaw) * step);
+    kid.root.rotation.y = c.yaw;
+    kid.pose({ t, walk: c.mode === "walk" ? 1 : 0, mouth: (c.mouth as "smile" | "o" | "flat") ?? "smile", talking: !!c.talking, armR: c.armR ?? 0 });
+    const fwd = new THREE.Vector3();
+    cam.getWorldDirection(fwd);
+    const focus = Math.max(0.3, lookAt.clone().sub(cam.position).dot(fwd));
+    return { focus, flash };
+  };
+  return { root, update, dispose: () => kit.dispose() };
+}
+
+// ------------------------------------------------------------------ render (Remotion + R3F + postprocessing)
+const Inner: React.FC<{ look: PaperLook }> = ({ look }) => {
+  const frame = useCurrentFrame();
+  const { camera, scene, gl } = useThree();
+  const world = useMemo(() => createPaperLabWorld(look), [look]);
+  const fx = useMemo(() => {
+    const bloom = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: look.bloom.intensity, luminanceThreshold: look.bloom.threshold, luminanceSmoothing: look.bloom.smoothing, mipmapBlur: true });
+    const grade = new PaperGradeEffect();
+    grade.apply(look);
+    return {
+      lens: new LensBlur({ maxCoC: look.dof.max_coc, nearScale: look.dof.near_scale }),
+      bloom, grade,
+      tone: new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }),
+      grain: new GrainEffect({ amount: look.grain.amount, cellPx: look.grain.cell_px }),
+    };
+  }, [look]);
+  const composer = useMemo(() => {
+    const c = new EffectComposer(gl, { multisampling: 4 });
+    c.addPass(new RenderPass(scene, camera));
+    c.addPass(new EffectPass(camera, fx.lens.pre));
+    c.addPass(new EffectPass(camera, fx.lens.main));
+    c.addPass(new EffectPass(camera, fx.bloom, fx.tone, fx.grade, fx.grain));
+    const s = new THREE.Vector2();
+    gl.getSize(s);
+    c.setSize(s.x, s.y);
+    return c;
+  }, [gl, scene, camera, fx]);
+  useEffect(() => () => { composer.dispose(); world.dispose(); }, [composer, world]);
+  useEffect(() => { gl.toneMappingExposure = look.grade.exposure; }, [gl, look]);
+  const size = useRef({ w: -1, h: -1 });
+  useFrame((_, delta) => {
+    const s = new THREE.Vector2();
+    gl.getSize(s);
+    if (s.x !== size.current.w || s.y !== size.current.h) { composer.setSize(s.x, s.y); size.current = { w: s.x, h: s.y }; }
+    composer.render(delta);
+  }, 1);
+  const r = world.update(frame, camera as THREE.PerspectiveCamera);
+  fx.lens.focus = r.focus;
+  fx.lens.cInf = look.dof.c_inf;
+  fx.grade.flash = r.flash;
+  fx.grain.seed = frame;
+  return <primitive object={world.root} dispose={null} />;
+};
+
+export type PaperLabProps = { look?: DeepPartial<PaperLook>; variant?: string };
+
+export const PaperLabFixture: React.FC<PaperLabProps> = ({ look: override }) => {
+  const look = useMemo(() => resolvePaperLook(override), [override]);
+  const { width, height } = useVideoConfig();
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#000" }}>
+      <ThreeCanvas
+        width={width}
+        height={height}
+        shadows="percentage"
+        gl={{ antialias: false, stencil: false, powerPreference: "high-performance" }}
+        onCreated={({ gl }) => { gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; }}
+        camera={{ fov: look.camera.fov, near: 0.05, far: 120 }}
+      >
+        <Inner look={look} />
+      </ThreeCanvas>
+    </AbsoluteFill>
+  );
+};

@@ -23,6 +23,7 @@ import { ScratchStage2 } from "./series/scratch-stage2/ScratchStage2";
 import { ScratchStage3 } from "./series/scratch-stage3/ScratchStage3";
 import { ScratchStage5 } from "./series/scratch-stage5/ScratchStage5";
 import { ScratchSiteLab } from "./series/scratch-sitelab/ScratchSiteLab";
+import { PaperLabFixture, PAPER_LAB_FRAMES } from "./lab/paperworld/PaperLab";
 
 export const RemotionRoot: React.FC = () => {
 	return (
@@ -223,6 +224,16 @@ export const RemotionRoot: React.FC = () => {
 				fps={30}
 				width={1080}
 				height={1920}
+			/>
+			{/* style-lab fixture (paper-world 3D look-dev); not an episode. Probes: PAPER_LAB_PROBES. */}
+			<Composition
+				id="PaperLabFixture"
+				component={PaperLabFixture}
+				durationInFrames={PAPER_LAB_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+				defaultProps={{}}
 			/>
 		</>
 	);

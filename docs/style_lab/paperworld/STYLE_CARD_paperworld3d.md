@@ -1,4 +1,4 @@
-# STYLE CARD: paperworld3d  (version 0, status: draft, engine NOT built yet)
+# STYLE CARD: paperworld3d  (version 0.1.0, status: lookdev; engine v0.1 built, NOT yet rendered once)
 
 Gaya "dunia kertas" dalam 3D sungguhan. Menggantikan painter 2,5D (`studios/dunia-bungkus/previz/`), yang DIPENSIUNKAN PENUH
 (keputusan user 2026-12-05: tidak dituning, tidak ada episode 2,5D baru, tidak dipakai sebagai previs; kode tetap ada hanya agar episode lama bisa direproduksi),
@@ -84,6 +84,9 @@ Urutan dimensi dari baseline: motion, light, tone, material, grain.
 4. Grade di dalam rentang luma/saturasi referensi.
 5. User menilai selera pada T2. Setelah itu: kunci versi, bekukan file parameter.
 - Status kunci: BELUM.
+- Jalur lab (2026-12-05): T0 `node scripts/qa_paperworld.mjs` + `node scripts/qa_paperlab_framing.mjs` + `node scripts/qa_continuity.mjs`;
+  T1 `python scripts/check_and_render.py --stage lab-stills --lab paperworld [--sweep f.json]`; T2 `--stage clip` (ditolak sampai
+  `grid_status.json` semua `pass`). File: `src/core/paperWorld.ts`, `src/core/paperPuppet.ts`, `src/lab/paperworld/{PaperLab.tsx,scene.json}`.
 
 ## 11. Gap yang diketahui
 - Engine belum ada; perkiraan biaya tahap S2 belum diukur.

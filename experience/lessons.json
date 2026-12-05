@@ -2071,6 +2071,62 @@
       "defect_class": "LESSON_UNENFORCED",
       "qa_evidence": "43 camera/framing lessons existed; 22+ lessons after commit be17b5e produced 0 lines of gate-code change, because enforced_by_gate pointed at human_feedback:* or at defects.json itself. audit-gates now returns UNENFORCED for human-only enforcement and NEEDS_GATE_CHANGE when a script-naming lesson carries no gate_change — both fail the audit.",
       "gate_change": "scripts/learn_from_episode.py (audit-gates: UNENFORCED for human-only enforcement, NEEDS_GATE_CHANGE when a script-naming lesson lacks gate_change; CAMERA_FRAMING_CLASSES in _defect_enforced_by_gate)"
+    },
+    {
+      "category": "pipeline",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [],
+      "status": "active",
+      "id": "L142_STYLE_LAB_SWEEP_ONE_JOB",
+      "severity": "major",
+      "defect_class": "SWEEP_SCHEMA",
+      "enforced_by_gate": "scripts/render-still.mjs [SWEEP_SCHEMA] + scripts/sweep_sheet.py [SWEEP_INCOMPLETE]",
+      "rule": "Look tuning tries several parameter values in ONE cloud stills job (render-stills.yml input `sweep` = repo path to {variants:[{id,props}]}), read as one contact sheet with the paired reference row. Never spend one cloud round trip per value; never read a sheet with a missing variant x frame cell.",
+      "qa_evidence": "render-stills.yml accepted one comp + one frame list only, so a 4-value sweep cost 4 round trips (~4x the 15 min iteration budget of TUNING_LOOP.md).",
+      "gate_change": "scripts/render-still.mjs (SWEEP env, per-variant inputProps, [SWEEP_SCHEMA]); .github/workflows/render-stills.yml (input sweep, timeout 60); scripts/sweep_sheet.py ([SWEEP_INCOMPLETE]); scripts/check_and_render.py --stage lab-stills"
+    },
+    {
+      "category": "pipeline",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [],
+      "status": "active",
+      "id": "L143_STYLE_LAB_CLIP_MODE",
+      "severity": "critical",
+      "defect_class": "CLIP_TOO_LONG",
+      "enforced_by_gate": "scripts/check_and_render.py --stage clip [CLIP_GRID_NOT_GREEN] [CLIP_TOO_LONG] + .github/workflows/render-sharded.yml checklist-gate [CLIP_TOO_LONG]",
+      "rule": "A style-lab T2 trial clip (3-6 s, no audio, <= 4 shards) is rendered ONLY via `python scripts/check_and_render.py --stage clip --lab <id>` after every probe in the lab grid_status.json is pass (user rule: no video before the probe grid is perfect). The workflow accepts checklist_green=clip only within those limits; full renders still need the episode stills checklist.",
+      "qa_evidence": "render-sharded.yml had frame_start/frame_end but its checklist gate refused every direct dispatch, so a short motion clip had no legitimate path and models either skipped T2 or bypassed the gate.",
+      "gate_change": "scripts/check_and_render.py (lab_clip, --stage clip, --ref); .github/workflows/render-sharded.yml (checklist_green choice false|true|clip, [CLIP_TOO_LONG]; part-* artifact delete scoped to the own run); docs/style_lab/paperworld/grid_status.json"
+    },
+    {
+      "category": "pipeline",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [],
+      "status": "active",
+      "id": "L144_PAPERWORLD_T0_GATE",
+      "severity": "major",
+      "defect_class": "PAPER_LOOK_SCHEMA",
+      "enforced_by_gate": "scripts/qa_paperworld.mjs [PAPER_LOOK_SCHEMA] [PAPER_LOOK_LOCKED] [PAPER_SCENE_SCHEMA] [PAPER_PROBES_DRIFT] [PAPER_REF_FRAME_MISSING] [PAPER_GRID_SCHEMA] + scripts/qa_paperlab_framing.mjs [PAPER_HERO_OFFFRAME] [PAPER_HERO_OCCLUDED] [PAPER_FACING]",
+      "rule": "Paper-world look parameters live ONLY in config/looks.json engine_looks.paper_diorama3d (unknown override keys throw [PAPER_LOOK_UNKNOWN_KEY] at render); probes never move between iterations; every probe has a paired reference frame; a LOCKED look cannot change without a new version.",
+      "qa_evidence": "Tuning without a fixed probe set and a single parameter file makes before/after numbers incomparable (TUNING_LOOP.md section 0).",
+      "gate_change": "scripts/qa_paperworld.mjs (+ --self-test 9 cases); src/core/paperWorld.ts resolvePaperLook; scripts/qa_paperlab_framing.mjs + src/lab/paperworld/framingProbe.ts (real world built in Node, geometry-only framing/occlusion/facing per probe; caught the card probe aiming off the hero before any cloud job)"
+    },
+    {
+      "id": "L145_CONTINUITY_ON_DATA",
+      "category": "pipeline",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [],
+      "status": "active",
+      "defect_class": "CONT_CAST_ON_SCREEN",
+      "enforced_by_gate": "scripts/qa_continuity.mjs [CONT_CAST_ON_SCREEN] [CONT_VEHICLE_RIDER] [CONT_SCENE_TIME] [CONT_PROP_STATE] [CONT_COSTUME] [CONT_SCREEN_DIR] [CONT_PLACE_CHANGE] [CONT_LOOP]",
+      "rule": "Continuity is checked on the scene DATA (normalized board), never by eye: a named/speaking character is drawn or declared off_screen, moving vehicles have riders, time only moves forward per place unless a time transition, props/costumes keep state unless an event/change is declared, travellers keep screen direction, place changes never hard-cut, loops end on the opening composition. Each style adds an adapter to the board; the rules stay engine-independent.",
+      "qa_evidence": "A character the narration was about vanished from a shot (empty bicycle) and no gate noticed: continuity was left to the eye (style-lab WORKFLOW_AUDIT.md).",
+      "gate_change": "scripts/qa_continuity.mjs (adapter adaptPaperScene + checkBoard, --self-test 8 broken + 3 declared + clean); scripts/check_and_render.py lab stages run it"
     }
   ]
 }

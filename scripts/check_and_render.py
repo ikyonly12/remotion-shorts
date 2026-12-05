@@ -434,16 +434,18 @@ def resolve_prev_episode(slug: str):
     return prev, stills_dir, story_path
 
 
-def trigger_and_wait_workflow(workflow: str, fields: dict[str, str], poll_sec: int = 12) -> str:
+def trigger_and_wait_workflow(workflow: str, fields: dict[str, str], poll_sec: int = 12, ref: str | None = None) -> str:
     cmd = ["gh", "workflow", "run", workflow]
+    if ref:
+        cmd += ["--ref", ref]
     for k, v in fields.items():
         cmd += ["-f", f"{k}={v}"]
     run(cmd)
     time.sleep(5)
-    runs_raw = subprocess.check_output(
-        ["gh", "run", "list", "--workflow", workflow, "--limit", "1", "--json", "databaseId,status,conclusion,url"],
-        text=True,
-    )
+    list_cmd = ["gh", "run", "list", "--workflow", workflow, "--limit", "1", "--json", "databaseId,status,conclusion,url"]
+    if ref:
+        list_cmd += ["--branch", ref]
+    runs_raw = subprocess.check_output(list_cmd, text=True)
     info = json.loads(runs_raw)[0]
     run_id = str(info["databaseId"])
     print(f"[GH ACTIONS] Started {workflow} run_id={run_id} ({info['url']})", flush=True)
@@ -533,16 +535,109 @@ def stills_frames_for_slug(slug: str) -> str:
     return ",".join(map(str, frames))
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Style-lab stages (L142 sweep stills, L143 trial clip). A lab is a FIXTURE, not an episode: no slug preflight.
+# Config: docs/style_lab/<lab>/lab.json (comp, probes, ref_frames, grid_status). Static gate first:
+# node scripts/qa_paperworld.mjs (look schema, probes, refs). Outputs go to out/lab/<lab>/<run_id>/.
+def lab_config(lab: str) -> dict:
+    path = os.path.join("docs", "style_lab", lab, "lab.json")
+    if not os.path.exists(path):
+        raise RuntimeError(f"[LAB_MISSING] {path} not found. FIX: create the lab config (style-lab skill, TUNING_LOOP.md section 0)")
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def no_render_running() -> None:
+    raw = subprocess.check_output(["gh", "run", "list", "--limit", "10", "--json", "status,workflowName,databaseId"], text=True)
+    busy = [r for r in json.loads(raw) if r["status"] in ("in_progress", "queued") and "Render" in r["workflowName"]]
+    if busy:
+        raise RuntimeError(f"[RENDER_BUSY] render run(s) active: {busy}. FIX: wait; parallel renders delete each other's artifacts")
+
+
+def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames: str | None) -> None:
+    cfg = lab_config(lab)
+    run(["node", "scripts/qa_paperworld.mjs"])
+    run(["node", "scripts/qa_paperlab_framing.mjs"])
+    run(["node", "scripts/qa_continuity.mjs", cfg["scene"]])
+    no_render_running()
+    if sweep and not os.path.exists(sweep):
+        raise RuntimeError(f"[SWEEP_SCHEMA] sweep file {sweep} not found (it must be committed on the dispatched ref)")
+    frames_arg = frames or ",".join(str(p["frame"]) for p in cfg["probes"])
+    t0 = time.time()
+    run_id = trigger_and_wait_workflow("render-stills.yml", {
+        "comp": cfg["comp"], "frames": frames_arg, "scale": scale, "sweep": (sweep or "").replace("\\", "/"),
+    }, poll_sec=10, ref=ref)
+    out_dir = os.path.join("out", "lab", lab, run_id)
+    stills = os.path.join(out_dir, "stills")
+    os.makedirs(stills, exist_ok=True)
+    run(["gh", "run", "download", run_id, "-n", "stills", "-D", stills])
+    sheet = os.path.join(out_dir, "sheet.jpg")
+    run([sys.executable, "scripts/sweep_sheet.py", stills, sheet, "--ref-dir", cfg["ref_frames"]])
+    with open(os.path.join(out_dir, "lab_trigger.json"), "w", encoding="utf-8") as fh:
+        json.dump({"via": "scripts/check_and_render.py --stage lab-stills", "lab": lab, "run_id": run_id, "ref": ref,
+                   "sweep": sweep, "frames": frames_arg, "scale": scale, "wall_s": round(time.time() - t0)}, fh, indent=2)
+    print(f"[LAB STILLS READY] {stills} | sheet: {sheet} | wall {round(time.time() - t0)} s | next: "
+          f"python .agents/skills/style-lab/scripts/look_compare.py --ref {cfg['ref_frames']} --ours <probe dir> --json ...", flush=True)
+
+
+def lab_clip(lab: str, frame_start: int, frame_end: int, ref: str | None, scale: str) -> None:
+    cfg = lab_config(lab)
+    run(["node", "scripts/qa_paperworld.mjs"])
+    run(["node", "scripts/qa_paperlab_framing.mjs"])
+    run(["node", "scripts/qa_continuity.mjs", cfg["scene"]])
+    with open(cfg["grid_status"], encoding="utf-8") as fh:
+        grid = json.load(fh)
+    not_green = {k: v for k, v in grid["probes"].items() if v != "pass"}
+    if not_green:
+        raise RuntimeError(f"[CLIP_GRID_NOT_GREEN] probe grid not green: {not_green}. FIX: tune until every probe is pass "
+                           f"in {cfg['grid_status']} (user rule: no video before the grid is perfect)")
+    span = frame_end - frame_start + 1
+    max_frames = int(cfg.get("clip_max_seconds", 6) * 30)
+    if span < 1 or span > max_frames:
+        raise RuntimeError(f"[CLIP_TOO_LONG] clip span {span} frames; allowed 1..{max_frames} (3-6 s). FIX: pick the hardest 3-6 s")
+    no_render_running()
+    t0 = time.time()
+    out_name = f"lab-{lab}-f{frame_start}-{frame_end}.mp4"
+    run_id = trigger_and_wait_workflow("render-sharded.yml", {
+        "comp": cfg["comp"], "frame_start": str(frame_start), "frame_end": str(frame_end), "scale": scale,
+        "crf": "18", "shards": "2", "concurrency": "2", "audio_path": "", "out_name": out_name, "checklist_green": "clip",
+    }, poll_sec=15, ref=ref)
+    out_dir = os.path.join("out", "lab", lab, run_id)
+    os.makedirs(out_dir, exist_ok=True)
+    run(["gh", "run", "download", run_id, "-n", "stitched", "-D", out_dir])
+    with open(os.path.join(out_dir, "clip_trigger.json"), "w", encoding="utf-8") as fh:
+        json.dump({"via": "scripts/check_and_render.py --stage clip", "lab": lab, "run_id": run_id, "ref": ref,
+                   "frames": [frame_start, frame_end], "grid": "green", "wall_s": round(time.time() - t0)}, fh, indent=2)
+    print(f"[LAB CLIP READY] {os.path.join(out_dir, out_name)} | next: python .agents/skills/style-lab/scripts/video_bench.py "
+          f"<clip> --against <reference.mp4>", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--slug", required=True)
-    ap.add_argument("--comp", required=True)
-    ap.add_argument("--stage", choices=["preflight", "stills", "render", "all"], default="preflight")
+    ap.add_argument("--slug", default=None)
+    ap.add_argument("--comp", default=None)
+    ap.add_argument("--stage", choices=["preflight", "stills", "render", "all", "lab-stills", "clip"], default="preflight")
+    ap.add_argument("--lab", default=None, help="style-lab id (docs/style_lab/<lab>/lab.json) for --stage lab-stills|clip")
+    ap.add_argument("--sweep", default=None, help="lab-stills: repo path to a sweep JSON (L142)")
+    ap.add_argument("--scale", default="0.5", help="lab stages: render scale (default 0.5 = like the reference)")
+    ap.add_argument("--frame-start", type=int, default=0)
+    ap.add_argument("--ref", default=None, help="git ref (branch) to dispatch the workflow on; default = default branch")
     ap.add_argument("--frames", default=None, help="Comma-separated frame list for the stills stage; when omitted, auto-generated from the story SHOTS (mid-shot per shot + u~=0.05/0.95 for moving-camera shots)")
     ap.add_argument("--frame-end", type=int, default=0)
     ap.add_argument("--rebuild-audio", action="store_true")
     ap.add_argument("--legacy", action="store_true", help="Exempt frozen historical pre-v3.3 episode from new-episode novelty locks")
     args = ap.parse_args()
+
+    if args.stage in ("lab-stills", "clip"):
+        if not args.lab:
+            ap.error("--lab is required for --stage lab-stills|clip")
+        if args.stage == "lab-stills":
+            lab_stills(args.lab, args.sweep, args.scale, args.ref, args.frames)
+        else:
+            lab_clip(args.lab, args.frame_start, args.frame_end, args.ref, args.scale)
+        return
+    if not args.slug or not args.comp:
+        ap.error("--slug and --comp are required for episode stages")
 
     dur, total_frames = check_preflight(args.slug, args.comp, rebuild_audio=args.rebuild_audio, legacy=args.legacy)
     frame_end = args.frame_end if args.frame_end > 0 else total_frames - 1

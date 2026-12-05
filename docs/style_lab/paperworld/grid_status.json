@@ -1,0 +1,14 @@
+{
+  "_doc": "Probe-grid verdict per probe: todo | fail | pass. Clip/video renders (check_and_render.py --stage clip) are refused until EVERY probe is pass ([CLIP_GRID_NOT_GREEN]). A pass needs: the probe's dimensions inside their bands (look_compare.py JSON) AND the eye check written in TUNING_LOG.md. User rule 2026-12-05: no video before the grid is perfect.",
+  "updated": "2026-12-05",
+  "by": "-",
+  "probes": {
+    "01_hero_closeup": "todo",
+    "02_wide_world": "todo",
+    "03_interior": "todo",
+    "04_night": "todo",
+    "05_transition": "todo",
+    "06_card": "todo",
+    "07_loop": "todo"
+  }
+}

@@ -32,7 +32,8 @@ sources are mostly vendor/practitioner content, not studies: used as direction, 
 - No automatic visual diffing of finished films: continuity is checked on data; pixels are measured only for motion and look metrics (tone, colour, detail, depth, light, grain).
 
 ## Still open (honest)
-- The continuity module itself is specified (CONTINUITY_RULES.md) but not yet implemented for any style: first
-  implementation target is the paper-world 3D style, as an adapter from its storyboard.
+- Continuity module implemented: `scripts/qa_continuity.mjs` (board rules + paper-world adapter, `--self-test`). Other styles
+  still need their own adapter. Sweep stills (`render-stills.yml` input `sweep`) and the trial-clip path
+  (`check_and_render.py --stage clip`) now exist (lessons L142/L143).
 - Reference numbers come from ONE 30 s reference video. Bands should be refreshed when more references are collected.
 - Motion numbers say how fast things move, not whether it is pleasant: taste stays with the user.

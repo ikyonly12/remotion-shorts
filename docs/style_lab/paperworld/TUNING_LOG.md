@@ -1,6 +1,7 @@
 # TUNING LOG: paperworld3d
 
-Parameter file: `config/looks.json` entry `paper_diorama3d` (belum ada) · Probe set: belum dibuat · Reference frames: `ref_frames/` (belum dipilih)
+Parameter file: `config/looks.json` -> `engine_looks.paper_diorama3d` (v0.1.0, lookdev) · Probe set: `lab.json` (7 probe, fixture `PaperLabFixture`, `src/lab/paperworld/`) · Reference frames: `ref_frames/01..07` (dipilih 2026-12-05)
+Perintah satu iterasi: `python scripts/check_and_render.py --stage lab-stills --lab paperworld [--sweep <file>] --ref <branch>` lalu `look_compare.py --ref docs/style_lab/paperworld/ref_frames --ours <stills> --json ...`
 Reference benchmark: `ref_bench_galeri.json` · Baseline 2,5D: `baseline_25d_bench.json`, `baseline_25d_look.json`
 
 | id | date | dimension | hypothesis | parameter group (old -> new) | metrics before -> after | verdict | who |
@@ -10,3 +11,6 @@ Reference benchmark: `ref_bench_galeri.json` · Baseline 2,5D: `baseline_25d_ben
 Catatan:
 - Baseline membandingkan frame sampel merata dari dua video berbeda isi; angka detail/grain dipengaruhi kompresi referensi (540x960, ~1 Mbps). Baseline berpasangan (probe vs frame referensi sejenis) dibuat saat set probe 3D ada.
 - Urutan dimensi dari baseline: motion (9x terlalu lambat), light (vignette, kontras), tone, material, grain.
+
+- 2026-12-05 (Claude Opus 5.5): engine 3D v0.1.0 + fixture + probe + gate T0 (`qa_paperworld`, `qa_paperlab_framing`, `qa_continuity`) selesai dan hijau LOKAL. Belum ada satu frame 3D pun yang dirender: T001 (baseline berpasangan) menunggu job still cloud pertama, yang butuh kode ada di GitHub (lihat LLM_COMMS).
+- Urutan dimensi DIUBAH atas aturan user ("jangan render video sampai grid sempurna"): dimensi still dulu (cahaya, nada, material, DoF, grain), gerak TERAKHIR lewat klip T2. Gate `[CLIP_GRID_NOT_GREEN]` menegakkannya.

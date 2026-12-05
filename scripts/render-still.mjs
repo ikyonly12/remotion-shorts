@@ -1,6 +1,10 @@
 // Cross-platform (Windows & Linux) still renderer for quick visual QA before full CI render.
 // Usage: node scripts/render-still.mjs <outPrefix> <frame,frame,...> [scale]
 // Env: COMP=<CompositionId>, ENTRY=<src/index.ts>
+//      INPUT_PROPS=<json>   optional input props for every still
+//      SWEEP=<repo path to sweep json>  style-lab sweep (L142): {"variants":[{"id":"v1","props":{...}}, ...]}.
+//        Renders every frame for every variant in ONE job; files are <prefix><variant>_f<frame>.jpg so one contact
+//        sheet (scripts/sweep_sheet.py) compares the variants side by side instead of N cloud round trips.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -50,23 +54,39 @@ const serveUrl = await bundle({
   entryPoint: path.resolve(process.env.ENTRY || process.env.BRIDGE_ENTRY || "src/index.ts"),
   publicDir: path.resolve("public"),
 });
-const composition = await selectComposition({
-  serveUrl,
-  id: process.env.COMP || "BridgeShort",
-  ...(browserExecutable ? { browserExecutable } : {}),
-  chromiumOptions,
-});
+const baseProps = process.env.INPUT_PROPS ? JSON.parse(process.env.INPUT_PROPS) : {};
+let variants = [{ id: "", props: baseProps }];
+if (process.env.SWEEP) {
+  const sw = JSON.parse(fs.readFileSync(path.resolve(process.env.SWEEP), "utf8"));
+  if (!Array.isArray(sw.variants) || !sw.variants.length) throw new Error(`[SWEEP_SCHEMA] ${process.env.SWEEP}: needs variants[]`);
+  const ids = new Set();
+  variants = sw.variants.map((v) => {
+    if (!/^[a-z0-9_-]+$/i.test(v.id ?? "") || ids.has(v.id)) throw new Error(`[SWEEP_SCHEMA] variant id "${v.id}" missing, not [a-z0-9_-] or duplicated`);
+    ids.add(v.id);
+    return { id: v.id, props: { ...baseProps, ...(v.props ?? {}) } };
+  });
+  console.log(`[SWEEP] ${variants.length} variants: ${variants.map((v) => v.id).join(", ")}`);
+}
 const onBrowserLog = (l) => {
   if (l.type === "error" || l.type === "warning") console.log(`[${l.type}]`, l.text.slice(0, 300));
 };
 
+for (const variant of variants) {
+const composition = await selectComposition({
+  serveUrl,
+  id: process.env.COMP || "BridgeShort",
+  inputProps: variant.props,
+  ...(browserExecutable ? { browserExecutable } : {}),
+  chromiumOptions,
+});
 for (const f of frames.split(",").map(Number)) {
   const t0 = Date.now();
   await renderStill({
     composition,
     serveUrl,
     frame: f,
-    output: `${prefix}${f}.jpg`,
+    inputProps: variant.props,
+    output: variant.id ? `${prefix}${variant.id}_f${f}.jpg` : `${prefix}${f}.jpg`,
     imageFormat: "jpeg",
     jpegQuality: 88,
     scale: Number(scale),
@@ -75,5 +95,6 @@ for (const f of frames.split(",").map(Number)) {
     timeoutInMilliseconds: 180000,
     onBrowserLog,
   });
-  console.log("still", f, ((Date.now() - t0) / 1000).toFixed(1) + "s");
+  console.log("still", variant.id || "-", f, ((Date.now() - t0) / 1000).toFixed(1) + "s");
+}
 }

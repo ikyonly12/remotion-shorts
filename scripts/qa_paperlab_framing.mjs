@@ -1,0 +1,37 @@
+#!/usr/bin/env node
+/**
+ * qa_paperlab_framing.mjs — T0 geometry gate for the paper-world fixture (no WebGL, no render).
+ * Bundles src/lab/paperworld/framingProbe.ts with esbuild, builds the REAL fixture world in Node and checks every
+ * probe frame:  [PAPER_HERO_OFFFRAME] head outside the frame · [PAPER_HERO_OCCLUDED] a set piece hides the head ·
+ * [PAPER_FACING] puppet faces the wrong way · [PAPER_CAMERA_NAN].  Also catches runtime errors in the world builder
+ * before a cloud job is spent.  --json prints the per-probe table.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { build } from "esbuild";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+// minimal DOM canvas stub: the world builder draws fibre/card textures on a canvas; geometry is what we check
+const ctx = new Proxy({}, {
+  get: (_, k) => k === "createImageData" ? (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) })
+    : k === "measureText" ? (t) => ({ width: String(t).length * 10 }) : () => {},
+  set: () => true,
+});
+globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, style: {} }) };
+
+const out = path.join(ROOT, "out", `.paperlab_framing_${process.pid}.mjs`);
+fs.mkdirSync(path.dirname(out), { recursive: true });
+await build({
+  entryPoints: [path.join(ROOT, "src/lab/paperworld/framingProbe.ts")], bundle: true, platform: "node", format: "esm",
+  outfile: out, logLevel: "error", jsx: "automatic",
+  // the renderer half of PaperLab.tsx is never called here
+  external: ["remotion", "@remotion/three", "@react-three/fiber", "react", "react/jsx-runtime"],
+});
+const mod = await import(pathToFileURL(out).href);
+const { findings, rows } = mod.runFraming();
+fs.rmSync(out, { force: true });
+if (process.argv.includes("--json")) console.log(JSON.stringify(rows, null, 1));
+for (const f of findings) console.log(`${f.code} ${f.where}: ${f.what}\n  FIX: ${f.fix}`);
+console.log(findings.length ? `[PAPERLAB FRAMING FAIL] ${findings.length} finding(s)` : `[PAPERLAB FRAMING PASS] ${rows.length} probes: hero in frame, unoccluded, facing as declared`);
+process.exit(findings.length ? 1 : 0);

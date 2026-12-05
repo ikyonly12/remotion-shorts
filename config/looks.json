@@ -137,5 +137,26 @@
       "card_light": { "tint": "#fff8e8", "shade": "#41648a", "rim": "#fff2b8", "rim_strength": 0.45 },
       "palette": ["#3fae49", "#2a8ed6", "#ffe066", "#e85d4a", "#fffbe6", "#35523a"]
     }
-  ]
+  ],
+  "_engine_looks_doc": "Looks for engines OTHER than the toon/PBR street engine. Not selectable by toon episodes (qa_channels reads only `looks`). paper_diorama3d = THE single parameter file of the paper-world 3D style (src/core/paperWorld.ts). Groups: edge, fibre, light, grade, dof, bloom, vignette, grain, camera. Tuning log: docs/style_lab/paperworld/TUNING_LOG.md. After the style lock (status LOCKED) episodes may not edit it; only a new version can.",
+  "engine_looks": {
+    "paper_diorama3d": {
+      "version": "0.1.0",
+      "status": "lookdev",
+      "edge": { "color": "#efe3c6", "depth_scale": 1.0 },
+      "fibre": { "tile_m": 0.9, "strength": 0.10, "bump": 0.010, "streak": 0.55, "seed": 11 },
+      "light": {
+        "key": { "color": "#ffe1b5", "intensity": 2.6, "az_deg": -38, "el_deg": 30 },
+        "fill": { "sky": "#d2def0", "ground": "#b39572", "intensity": 1.15 },
+        "shadow": { "radius": 5, "map": 2048, "bias": -0.0004, "normal_bias": 0.015 },
+        "night": { "key_color": "#8aa6dc", "key_intensity": 0.55, "fill_intensity": 0.35, "practical_color": "#ffc27a", "practical_intensity": 6 }
+      },
+      "grade": { "lift": 0.05, "gamma": 1.0, "gain": 0.95, "saturation": 1.0, "warm_shadows": [0.015, 0.0, -0.02], "warm_highlights": [0.02, 0.008, -0.03], "exposure": 1.0 },
+      "dof": { "c_inf": 9, "max_coc": 20, "near_scale": 1.2 },
+      "bloom": { "intensity": 0.35, "threshold": 0.85, "smoothing": 0.25 },
+      "vignette": { "strength": 0.28, "softness": 0.55 },
+      "grain": { "amount": 0.010, "cell_px": 1.6 },
+      "camera": { "fov": 34, "speed_scale": 1.0 }
+    }
+  }
 }
