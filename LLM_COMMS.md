@@ -57,6 +57,7 @@
 - New read-only tools `.agents/skills/style-lab/scripts/{gap_audit,albedo_model,regrade}.py` (+ TUNING_LOOP.md §0b): measured that T001-T010's gap is mostly set design, that grade/exposure/tone-mapper numbers are at their optimum (exact offline simulation, validated on real T004/T010 variants), so no look change in T011.
 - Fixture B (`src/lab/paperworld/{fixtureB.ts,scene_b.json}`, prop `fixture: "B"`, `palette: "model"|"alt"`): new story, six places, two puppets; same probe frames. `lab.json extra_scenes`; `qa_paperworld` checks it (+ `grade.tone` enum, self-test 10); `qa_paperlab_framing` checks A and B (14 probes) and dumps albedo maps (`--albedo`). `grade.tone` = "aces" (unchanged behaviour).
 - ONE stills job (sweep `docs/style_lab/paperworld/sweeps/T011_fixtureB_design.json`: A_ctrl, B, B_alt); predictions written before it in `docs/style_lab/paperworld/T011_PLAN.md`.
+- RESULT run 47556389236: fixture B 7/7 probes closer to the reference than A (e.g. wide 15.5->5.2, transition 14.8->5.4); model predictions held. New check `[PAPER_VOID_VISIBLE]` (L148) in `qa_paperlab_framing` is RED on A and B by design until the sets are extended (blocks the next lab job). L147 audit was FICTITIOUS (token not in the gate script) -> fixed (header names tokens).
 - Not merged with the 26 new `origin/main` commits (peer render-sharded.yml/AGENTS.md/lessons changes): the lab branch only runs render-stills; merge happens at the style lock.
 
 ### [2026-12-06 ~01:20 WIB] Claude (Opus 5.5) — paper-world 3D look-dev T001-T010 on branch `lab/paperworld3d` (NOT main)

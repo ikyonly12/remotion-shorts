@@ -94,7 +94,18 @@ export function runFraming(fixture = "A"): { findings: Finding[]; rows: unknown[
       }
       if (clear / n < 0.6) findings.push({ code: "PAPER_SUBJECT_OCCLUDED", where, what: `"${name}" visible at ${clear}/${n} sample points`, fix: "move the camera off the hero's back / the blocker so the subject reads" });
     }
-    rows.push({ fixture, probe: p.probe, hero_h: +heroH.toFixed(2), frame: p.frame, head_ndc: [+ndcH.x.toFixed(2), +ndcH.y.toFixed(2)], feet_ndc: [+ndcF.x.toFixed(2), +ndcF.y.toFixed(2)], head_screen_h: +(Math.abs(new THREE.Vector3(0, 0.4, 0).applyMatrix4(head.matrixWorld).project(cam).y - new THREE.Vector3(0, 0, 0).applyMatrix4(head.matrixWorld).project(cam).y) / 2).toFixed(3), facing_dot: +dot.toFixed(2), blocker });
+    // [PAPER_VOID_VISIBLE]: rays that hit nothing render as black void (T011: floor ended before the camera)
+    const meshes: THREE.Object3D[] = [];
+    world.root.traverse((o) => { if ((o as THREE.Mesh).isMesh && visibleChain(o)) meshes.push(o); });
+    let miss = 0, nr = 0;
+    for (let j = 0; j < 32; j++) for (let i = 0; i < 18; i++) {
+      ray.setFromCamera(new THREE.Vector2(((i + 0.5) / 18) * 2 - 1, 1 - ((j + 0.5) / 32) * 2), cam);
+      ray.far = Infinity;
+      nr++;
+      if (!ray.intersectObjects(meshes, false).length) miss++;
+    }
+    if (miss / nr > 0.01) findings.push({ code: "PAPER_VOID_VISIBLE", where, what: `${((miss / nr) * 100).toFixed(1)} % of the frame sees no set (black void)`, fix: "extend the floor/backdrop toward and around the camera, or re-aim the camera inside the set" });
+    rows.push({ fixture, probe: p.probe, void_pct: +((miss / nr) * 100).toFixed(1), hero_h: +heroH.toFixed(2), frame: p.frame, head_ndc: [+ndcH.x.toFixed(2), +ndcH.y.toFixed(2)], feet_ndc: [+ndcF.x.toFixed(2), +ndcF.y.toFixed(2)], head_screen_h: +(Math.abs(new THREE.Vector3(0, 0.4, 0).applyMatrix4(head.matrixWorld).project(cam).y - new THREE.Vector3(0, 0, 0).applyMatrix4(head.matrixWorld).project(cam).y) / 2).toFixed(3), facing_dot: +dot.toFixed(2), blocker });
   }
   world.dispose();
   if (fixture === "A") findings.push(...faceLayering());

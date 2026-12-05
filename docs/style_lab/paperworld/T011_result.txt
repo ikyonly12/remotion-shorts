@@ -1,0 +1,39 @@
+1) A_ctrl vs T010 ngrade_a, mean |pixel diff| /255 (pass < 1.5)
+   01_hero_closeup   0.00 ok
+   02_wide_world     0.00 ok
+   03_interior       0.00 ok
+   04_night          0.00 ok
+   05_transition     0.00 ok
+   06_card           0.00 ok
+   07_loop           0.00 ok
+
+2) distance to reference at 36x64 (real vs predicted); B pass band = pred + 1.5 (validated) / + 2.5
+   probe            A_ctrl  B real  B pred  pass? Balt real Balt pred
+   01_hero_closeup    9.39    5.25    3.10   FAIL      7.96      6.44
+   02_wide_world     15.37    4.80    6.44     ok      5.30      7.70
+   03_interior        8.84    7.05    6.63     ok      8.83      8.41
+   04_night          13.00    6.85    5.50     ok      8.61      7.78
+   05_transition     14.82    5.20    6.01     ok      7.67     11.12
+   06_card            5.34    4.93    4.44     ok      8.77      8.48
+   07_loop            9.13    5.21    3.44   FAIL      7.95      6.71
+   model misses (> 2.5 on validated probes, B and B_alt): 0  -> model holds
+   prediction error mean +0.16, mean |err| 1.34, max |err| 3.45
+
+3) ranking
+   B better than B_alt (palette effect): 7/7 (pre-registered >= 5)
+   B_alt better than A_ctrl (staging effect): 6/7 (pre-registered >= 4)
+
+4) gap_audit scale (270x480): dist_now B vs A_ctrl (pre-registered: B lower on >= 5/7)
+   01_hero_closeup  A_ctrl   9.52   B   5.45   B_alt   8.13
+   02_wide_world    A_ctrl  15.50   B   5.17   B_alt   5.75
+   03_interior      A_ctrl   8.89   B   7.16   B_alt   8.93
+   04_night         A_ctrl  13.18   B   7.02   B_alt   8.92
+   05_transition    A_ctrl  14.84   B   5.40   B_alt   7.87
+   06_card          A_ctrl   5.51   B   5.18   B_alt   8.96
+   07_loop          A_ctrl   9.22   B   5.42   B_alt   8.12
+   B lower on 7/7
+
+5) global look_compare: metrics outside band per variant (pre-registered: B <= A_ctrl)
+   A_ctrl  0 outside: -
+   B       2 outside: depth_ratio, vignette
+   B_alt   3 outside: palette_overlap, depth_ratio, vignette

@@ -3,7 +3,8 @@
  * qa_paperlab_framing.mjs — T0 geometry gate for the paper-world fixture (no WebGL, no render).
  * Bundles src/lab/paperworld/framingProbe.ts with esbuild, builds the REAL fixture world in Node and checks every
  * probe frame:  [PAPER_HERO_OFFFRAME] head outside the frame · [PAPER_HERO_OCCLUDED] a set piece hides the head ·
- * [PAPER_FACING] puppet faces the wrong way · [PAPER_CAMERA_NAN].  Also catches runtime errors in the world builder
+ * [PAPER_FACING] puppet faces the wrong way · [PAPER_CAMERA_NAN] · [PAPER_FACE_BURIED] face cut-outs inside the head at
+ * some extrusion thickness · [PAPER_VOID_VISIBLE] > 1 % of the frame sees past the set (black void). Runs every fixture.  Also catches runtime errors in the world builder
  * before a cloud job is spent.  --json prints the per-probe table.
  */
 import fs from "node:fs";

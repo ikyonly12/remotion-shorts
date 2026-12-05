@@ -2155,6 +2155,20 @@
       "rule": "Layered paper cut-outs (face, buttons, trims) must keep their layer order at every extrusion thickness the look allows: layer z offsets scale with edge.depth_scale. The gate rebuilds the puppet at depth_scale 0.5/1/1.6/2/4 and measures in head space (never a world AABB of a rotated object).",
       "qa_evidence": "Paper-world sweep T008: edge.depth_scale 1.6 made the head thicker than the face offset and the whole face vanished; every look metric stayed in band, only the eye caught it.",
       "gate_change": "src/core/paperPuppet.ts (zk layer scaling, puppet:face/puppet:headdisc names); src/lab/paperworld/framingProbe.ts faceLayering()"
+    },
+    {
+      "id": "L148_PAPER_VOID_VISIBLE",
+      "category": "pipeline",
+      "severity": "high",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [],
+      "status": "active",
+      "defect_class": "PAPER_VOID_VISIBLE",
+      "enforced_by_gate": "scripts/qa_paperlab_framing.mjs [PAPER_VOID_VISIBLE]",
+      "rule": "No probe camera may see past the end of the set: > 1 % of an 18x32 ray grid hitting nothing fails (black void at the frame edge). Extend floor/backdrop toward and around the camera, or re-aim inside the set.",
+      "qa_evidence": "Paper-world T011 stills: black strips under fixture B 01/04/07 and black top corners in fixture A 04/06; the gate flags exactly these probes (A 02/04/05/06, B 01/04/05/07).",
+      "gate_change": "src/lab/paperworld/framingProbe.ts runFraming() void ray grid"
     }
   ]
 }

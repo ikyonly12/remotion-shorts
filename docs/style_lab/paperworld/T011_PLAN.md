@@ -84,3 +84,16 @@ Pass band = prediction + 1.5 (validated) / + 2.5 (unvalidated); 1.5 = largest LO
 - B global look_compare: no more metrics outside band than A_ctrl.
 - gap_audit (270x480): B dist_now < A_ctrl dist_now on >= 5 of 7 probes.
 What T011 can NOT decide: whether it looks right to the user. No probe becomes `pass` without the user's eyes.
+
+## 6. Result (run 47556389236, 376 s wall; appended AFTER the job, predictions above untouched)
+Full numbers: `T011_result.txt` (script `eval_T011.py`); sheet `review_T011.jpg` (rows: ref, A_ctrl, B, B_alt).
+- A_ctrl == T010 to 0.00 /255: today's code did not touch fixture A. PASS
+- B distance to reference (270x480, gap_audit): lower than A on 7/7 probes: 01 9.5->5.5, 02 15.5->5.2, 03 8.9->7.2,
+  04 13.2->7.0, 05 14.8->5.4, 06 5.5->5.2, 07 9.2->5.4. PASS (pre-registered >= 5/7)
+- B inside its pre-registered band on 5/7: 01 and 07 (close-up) FAIL (real 5.25/5.21 vs predicted 3.10/3.44).
+- Model: 0 misses > 2.5 on validated probes; mean |err| 1.34, max 3.45 (B_alt transition, unvalidated). HOLDS
+- Palette effect B < B_alt on 7/7, staging effect B_alt < A on 6/7. Both PASS.
+- Global look_compare: B 2 metrics out of band (depth_ratio 6.41 vs 3.46, vignette 0.90 vs 1.11), A_ctrl 0. FAIL
+- Eye (not a gate): black void strips under B 01/04/07 (and A 04/06 top) -> new check [PAPER_VOID_VISIBLE] (L148),
+  flags exactly those probes; night face too dark; the girl reads as a boy (hair cut-out looks like a cap);
+  surau camera crops the hero and misses the door.
