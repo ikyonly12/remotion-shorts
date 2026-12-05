@@ -2141,6 +2141,20 @@
       "rule": "A look parameter that does not change pixels is a bug, not a tuning result: every sweep compares variant pairs with different props and fails when they render identical pixels. postprocessing's ToneMappingEffect ignores renderer.toneMappingExposure, so exposure is applied by its own effect before tone mapping.",
       "qa_evidence": "Paper-world sweep T002: grade.exposure 1.25 and 1.4 produced byte-identical probes (mean |diff| 0.000); the parameter had never been wired.",
       "gate_change": "scripts/check_and_render.py (lab_dead_params, [SWEEP_DEAD_PARAM]); src/core/paperWorld.ts PaperExposureEffect; src/lab/paperworld/PaperLab.tsx"
+    },
+    {
+      "id": "L147_PAPER_FACE_BURIED",
+      "category": "pipeline",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [],
+      "status": "active",
+      "defect_class": "PAPER_FACE_BURIED",
+      "enforced_by_gate": "scripts/qa_paperlab_framing.mjs [PAPER_FACE_BURIED]",
+      "rule": "Layered paper cut-outs (face, buttons, trims) must keep their layer order at every extrusion thickness the look allows: layer z offsets scale with edge.depth_scale. The gate rebuilds the puppet at depth_scale 0.5/1/1.6/2/4 and measures in head space (never a world AABB of a rotated object).",
+      "qa_evidence": "Paper-world sweep T008: edge.depth_scale 1.6 made the head thicker than the face offset and the whole face vanished; every look metric stayed in band, only the eye caught it.",
+      "gate_change": "src/core/paperPuppet.ts (zk layer scaling, puppet:face/puppet:headdisc names); src/lab/paperworld/framingProbe.ts faceLayering()"
     }
   ]
 }

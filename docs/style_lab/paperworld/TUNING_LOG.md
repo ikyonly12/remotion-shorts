@@ -15,6 +15,7 @@ Reference benchmark: `ref_bench_galeri.json` · Baseline 2,5D: `baseline_25d_ben
 | T005 | 2026-12-06 | grain | grain kita = serat + film; kurangi film | grain.amount 0.010 -> 0.004 (0 juga diuji: 2,54 OK) | grain 3,01 -> 2,68 (ref 1,76, OK) | SIMPAN (0.004 = selera: sisa butir film) | Claude |
 | T006 | 2026-12-06 | light (bloom) | threshold lebih rendah memunculkan highlight | bloom.threshold 0.85 -> 0.6, intensity 0.35 -> 0.6 | highlight_share 0 -> 0; saturasi 0,365 -> 0,359 (keluar pita) | BATALKAN | Claude |
 | T007 | 2026-12-06 | tone | exposure (sekarang hidup) mengangkat nada tengah | grade.exposure 1.0 -> 1.15 | p50 123 -> 131 (ref 141); p99 206 -> 212; tidak ada yang keluar pita | SIMPAN | Claude |
+| T008 | 2026-12-06 | material + dof (+ cek gabungan) | serat lebih kuat terbaca kertas; tepi tebal; DoF | base = gabungan T002-T007; fibre 0.10/0.010 -> 0.16/0.016; edge.depth_scale 1.6 (diuji); dof.c_inf 5/14 (diuji) | base gabungan: 13/13 metrik global DALAM pita; fibre16 palette_overlap 0,64 -> 0,68, lain tetap; edge16 menghapus WAJAH (bug); dof05 grain keluar pita | SIMPAN fibre16 (mata+angka); BATALKAN edge16 (bug -> cek baru), dof tetap | Claude |
 Catatan:
 - Baseline membandingkan frame sampel merata dari dua video berbeda isi; angka detail/grain dipengaruhi kompresi referensi (540x960, ~1 Mbps). Baseline berpasangan (probe vs frame referensi sejenis) dibuat saat set probe 3D ada.
 - Urutan dimensi dari baseline: motion (9x terlalu lambat), light (vignette, kontras), tone, material, grain.
@@ -26,3 +27,5 @@ Catatan:
 - T002 (run 47544207977, 8 min dinding untuk 6 varian x 7 probe): `grade.exposure` tidak berefek (piksel identik) karena ToneMappingEffect postprocessing mengabaikan `toneMappingExposure`. Perbaikan: `PaperExposureEffect` (linear, sebelum tone map). Cek baru `[SWEEP_DEAD_PARAM]` (check_and_render lab stage) menangkap kasus ini pada data T002. Mata: varian lift 0.14 lebih pucat/susu; saturasi jadi iterasi berikut.
 - T003 (run 47545581059, 9 min dinding): exposure terbukti hidup lagi (e115: p50 123 -> 130).
 - T004-T007 satu job (run 47546557966, 13 min dinding), satu grup per varian, keputusan per dimensi. Kombinasi diverifikasi di T008 (varian base).
+- T008 (run 47547917784, 8 min): angka tidak melihat wajah yang hilang; mata yang menemukan. Jadi cek `[PAPER_FACE_BURIED]` (qa_paperlab_framing, stres depth_scale 0.5/1/1.6/2/4); cek pertama mengukur salah (AABB dunia membengkak karena yaw), diperbaiki ke ruang kepala, lalu dibuktikan gagal pada kode lama dan lulus pada kode baru.
+- Per-probe (base T004): malam terlalu terang dan hangat (p50 111 vs 74, warmth +0,16 vs -0,14), pintu transisi tidak menyala hangat. Selisih probe lebar/close-up kebanyakan isi set (kaleng biru vs kota krem), dinilai mata.

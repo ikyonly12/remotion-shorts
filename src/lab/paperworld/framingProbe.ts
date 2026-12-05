@@ -97,5 +97,35 @@ export function runFraming(): { findings: Finding[]; rows: unknown[] } {
     rows.push({ probe: p.probe, hero_h: +heroH.toFixed(2), frame: p.frame, head_ndc: [+ndcH.x.toFixed(2), +ndcH.y.toFixed(2)], feet_ndc: [+ndcF.x.toFixed(2), +ndcF.y.toFixed(2)], head_screen_h: +(Math.abs(new THREE.Vector3(0, 0.4, 0).applyMatrix4(head.matrixWorld).project(cam).y - new THREE.Vector3(0, 0, 0).applyMatrix4(head.matrixWorld).project(cam).y) / 2).toFixed(3), facing_dot: +dot.toFixed(2), blocker });
   }
   world.dispose();
+  findings.push(...faceLayering());
   return { findings, rows };
+}
+
+/** [PAPER_FACE_BURIED]: at every extrusion thickness the look file may use, each face cut-out must sit in front of
+ * the head disc's front face (in head space). Thicker paper once hid the whole face (T008 edge16). */
+export function faceLayering(): Finding[] {
+  const out: Finding[] = [];
+  for (const ds of [0.5, 1, 1.6, 2, 4]) {
+    const w = createPaperLabWorld(resolvePaperLook({ edge: { depth_scale: ds } }));
+    w.update(PAPER_LAB_PROBES[0].frame, new THREE.PerspectiveCamera());
+    w.root.updateMatrixWorld(true);
+    const head = w.root.getObjectByName("puppet:head")!;
+    const inv = new THREE.Matrix4().copy(head.matrixWorld).invert();
+    // geometry box taken straight into head space (a world AABB of a rotated puppet would inflate it)
+    const zFront = (o: THREE.Object3D) => {
+      const g = (o as THREE.Mesh).geometry;
+      g.computeBoundingBox();
+      return g.boundingBox!.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)).max.z;
+    };
+    const disc = head.getObjectByName("puppet:headdisc")!;
+    const front = zFront(disc);
+    const faces: THREE.Object3D[] = [];
+    head.traverse((o) => { if (o.name === "puppet:face") faces.push(o); });
+    if (!faces.length) out.push({ code: "PAPER_FACE_BURIED", where: `depth_scale ${ds}`, what: "no face pieces found", fix: "name face cut-outs puppet:face" });
+
+    const buried = faces.filter((f) => zFront(f) <= front + 1e-4).length;
+    if (buried) out.push({ code: "PAPER_FACE_BURIED", where: `depth_scale ${ds}`, what: `${buried}/${faces.length} face cut-outs are inside or behind the head disc`, fix: "layer offsets must scale with edge.depth_scale (paperPuppet.ts zk)" });
+    w.dispose();
+  }
+  return out;
 }

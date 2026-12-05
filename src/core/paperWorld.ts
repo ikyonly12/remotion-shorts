@@ -17,7 +17,8 @@ export type PaperLook = {
     key: { color: string; intensity: number; az_deg: number; el_deg: number };
     fill: { sky: string; ground: string; intensity: number };
     shadow: { radius: number; map: number; bias: number; normal_bias: number };
-    night: { key_color: string; key_intensity: number; fill_intensity: number; practical_color: string; practical_intensity: number };
+    night: { key_color: string; key_intensity: number; fill_sky: string; fill_ground: string; fill_intensity: number; practical_color: string; practical_intensity: number };
+    glow: { color: string; intensity: number; light: number };
   };
   grade: { lift: number; gamma: number; gain: number; saturation: number; warm_shadows: number[]; warm_highlights: number[]; exposure: number };
   dof: { c_inf: number; max_coc: number; near_scale: number };
@@ -395,6 +396,8 @@ export function createPaperLights(look: PaperLook): PaperLights {
     key.color.set(night ? L.night.key_color : L.key.color);
     key.intensity = night ? L.night.key_intensity : L.key.intensity;
     fill.intensity = night ? L.night.fill_intensity : L.fill.intensity;
+    fill.color.set(night ? L.night.fill_sky : L.fill.sky);
+    fill.groundColor.set(night ? L.night.fill_ground : L.fill.ground);
   };
   return { group, key, fill, set };
 }

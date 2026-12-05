@@ -25,14 +25,14 @@ const RANGES = {
   "edge.depth_scale": [0.2, 4], "fibre.tile_m": [0.05, 10], "fibre.strength": [0, 0.5], "fibre.bump": [0, 0.1], "fibre.streak": [0, 2], "fibre.seed": [0, 1e9],
   "light.key.intensity": [0, 20], "light.key.az_deg": [-180, 180], "light.key.el_deg": [2, 89], "light.fill.intensity": [0, 10],
   "light.shadow.radius": [0, 30], "light.shadow.map": [256, 8192], "light.shadow.bias": [-0.01, 0.01], "light.shadow.normal_bias": [0, 0.2],
-  "light.night.key_intensity": [0, 10], "light.night.fill_intensity": [0, 10], "light.night.practical_intensity": [0, 100],
+  "light.night.key_intensity": [0, 10], "light.night.fill_intensity": [0, 10], "light.night.practical_intensity": [0, 100], "light.glow.intensity": [0, 50], "light.glow.light": [0, 100],
   "grade.lift": [-0.1, 0.3], "grade.gamma": [0.5, 2], "grade.gain": [0.5, 1.5], "grade.saturation": [0, 2], "grade.exposure": [0.2, 4],
   "dof.c_inf": [0, 60], "dof.max_coc": [0, 60], "dof.near_scale": [0, 4],
   "bloom.intensity": [0, 5], "bloom.threshold": [0, 2], "bloom.smoothing": [0, 1],
   "vignette.strength": [0, 1], "vignette.softness": [0.05, 1.5], "grain.amount": [0, 0.08], "grain.cell_px": [0.5, 8],
   "camera.fov": [10, 90], "camera.speed_scale": [0.1, 5],
 };
-const COLORS = ["edge.color", "light.key.color", "light.fill.sky", "light.fill.ground", "light.night.key_color", "light.night.practical_color"];
+const COLORS = ["edge.color", "light.key.color", "light.fill.sky", "light.fill.ground", "light.night.key_color", "light.night.practical_color", "light.night.fill_sky", "light.night.fill_ground", "light.glow.color"];
 const VEC3 = ["grade.warm_shadows", "grade.warm_highlights"];
 const get = (o, k) => k.split(".").reduce((a, p) => (a == null ? undefined : a[p]), o);
 

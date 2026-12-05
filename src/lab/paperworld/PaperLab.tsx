@@ -40,6 +40,7 @@ export type World = {
 };
 
 function buildTinKampung(kit: PaperKit) {
+  const LG = kit.look.light;
   const g = new THREE.Group();
   const night: THREE.Object3D[] = [], day: THREE.Object3D[] = [];
   // the table the tin stands on
@@ -155,11 +156,11 @@ function buildTinKampung(kit: PaperKit) {
   for (const [x, z] of [[1.25, 0.5], [-1.25, -2.2]]) {
     const lp = new THREE.Group();
     lp.add(kit.extrude(roundRect(0.07, 1.7, 0.01), 0.07, "#3b2f2a"));
-    const bulb = kit.extrude(circle(0.13, 0, 0), 0.1, "#ffe7b0", { emissive: "#ffc27a", emissiveIntensity: 0 });
+    const bulb = kit.extrude(circle(0.13, 0, 0), 0.1, "#ffe7b0", { emissive: LG.night.practical_color, emissiveIntensity: 0 });
     bulb.position.y = 1.8; lp.add(bulb); bulbs.push(bulb);
     const cap = kit.extrude(polygon([[-0.17, 0], [0.17, 0], [0, 0.14]]), 0.12, "#3b2f2a");
     cap.position.y = 1.9; lp.add(cap);
-    const pl = new THREE.PointLight("#ffc27a", 0, 5, 1.6);
+    const pl = new THREE.PointLight(LG.night.practical_color, 0, 5, 1.6);
     pl.position.y = 1.75; lp.add(pl); practicals.push(pl);
     lp.position.set(x, 0.1, z);
     g.add(lp);
@@ -169,14 +170,14 @@ function buildTinKampung(kit: PaperKit) {
   const frame = arch(1.5, 2.3, 0, 0);
   frame.holes.push(archHole(1.05, 2.0, 0, 0.001));
   portal.add(kit.extrude(frame, 0.22, "#2d4987"));
-  const glowMat = kit.face("#fff1cf", { emissive: "#ffd99a", emissiveIntensity: 0.2 });
+  const glowMat = kit.face("#fff1cf", { emissive: LG.glow.color, emissiveIntensity: 0.2 });
   const glow = new THREE.Mesh(new THREE.ShapeGeometry(arch(1.05, 2.0, 0, 0), 24), glowMat.clone());
   glow.position.z = -0.08;
   portal.add(glow);
   const leaf = kit.extrude(arch(1.02, 1.98, 0.51, 0), 0.06, "#4f6db0");
   leaf.position.set(-0.52, 0, 0.12); leaf.rotation.y = -1.25;
   portal.add(leaf);
-  const portalLight = new THREE.PointLight("#ffd99a", 0, 6, 1.5);
+  const portalLight = new THREE.PointLight(LG.glow.color, 0, 6, 1.5);
   portalLight.position.set(0, 1.0, 0.6);
   portal.add(portalLight);
   portal.position.set(0, 0.1, -4.6);
@@ -197,7 +198,7 @@ function buildTinKampung(kit: PaperKit) {
       bulbs.forEach((b) => ((b.material as THREE.MeshStandardMaterial[])[0].emissiveIntensity = isNight ? 2.5 : 0));
     },
     setMailbox: (state: string) => { mbDoor.rotation.y = state === "open" ? -1.9 : 0; },
-    setGlow: (v: number) => { (glow.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.2 + v * 6; portalLight.intensity = v * 8; },
+    setGlow: (v: number) => { (glow.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.2 + v * LG.glow.intensity; portalLight.intensity = v * LG.glow.light; },
     card,
   };
 }

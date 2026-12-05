@@ -591,6 +591,21 @@ def lab_measure(cfg: dict, out_dir: str) -> None:
         cells = "".join((f"{row[v][0]:.3g}" + ("" if row[v][1].strip() == "OK" else "*")).rjust(12) for v in vs)
         print(f"{d[:6]} {m}".ljust(24) + f"{row['ref']:.3g}".rjust(9) + cells, flush=True)
     print("(* = outside band)", flush=True)
+    # per-probe view of the first variant (base): averages hide one bad probe (e.g. a night frame that is not blue)
+    base = "base" if "base" in res else vs[0]
+    keys = ["luma_p50", "saturation", "warmth", "highlight_share", "vignette"]
+    print(f"per-probe ({base}) ours/ref: " + "  ".join(keys), flush=True)
+    for p in cfg["probes"]:
+        ours = os.path.join(pdir, base, p["probe"] + ".jpg")
+        ref = os.path.join(cfg["ref_frames"], p["probe"] + ".png")
+        if not os.path.exists(ours):
+            continue
+        js = os.path.join(out_dir, f"look_probe_{p['probe']}.json")
+        subprocess.run([sys.executable, tool, "--ref", ref, "--ours", ours, "--json", js], capture_output=True, text=True)
+        with open(js, encoding="utf-8") as fh:
+            r = json.load(fh)
+        cells = "  ".join(f"{r[k]['ours']:.3g}/{r[k]['ref']:.3g}{'' if r[k]['ok'] else '*'}" for k in keys)
+        print(f"  {p['probe']:<16} {cells}", flush=True)
 
 
 def lab_dead_params(sweep: str, out_dir: str) -> None:

@@ -1,0 +1,69 @@
+{
+ "_doc": "T009 light: night (P4) and glow (P5) groups, one change per variant; decided on the per-probe table (night: luma_p50 / warmth / saturation of 04_night; glow: 05_transition).",
+ "variants": [
+  {
+   "id": "base",
+   "props": {}
+  },
+  {
+   "id": "night_blue",
+   "props": {
+    "look": {
+     "light": {
+      "night": {
+       "key_color": "#6c8ee8",
+       "key_intensity": 0.35,
+       "fill_sky": "#3d5cb0",
+       "fill_ground": "#2a2f55",
+       "fill_intensity": 0.45
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "night_deep",
+   "props": {
+    "look": {
+     "light": {
+      "night": {
+       "key_color": "#5a7be0",
+       "key_intensity": 0.25,
+       "fill_sky": "#2f4aa0",
+       "fill_ground": "#1e2348",
+       "fill_intensity": 0.3
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "glow_warm",
+   "props": {
+    "look": {
+     "light": {
+      "glow": {
+       "color": "#ffa94d",
+       "intensity": 10,
+       "light": 14
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "glow_hot",
+   "props": {
+    "look": {
+     "light": {
+      "glow": {
+       "color": "#ff9a3c",
+       "intensity": 18,
+       "light": 20
+      }
+     }
+    }
+   }
+  }
+ ]
+}

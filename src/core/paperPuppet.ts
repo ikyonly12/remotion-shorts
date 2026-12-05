@@ -34,8 +34,11 @@ export function createPaperPuppet(kit: PaperKit, spec: PuppetSpec): Puppet {
   root.name = "puppet";
   const body = new THREE.Group();
   root.add(body);
+  // layer offsets (z) scale with the look's extrusion thickness, so thicker paper never buries the face cut-outs
+  // (T008: edge.depth_scale 1.6 hid eyes/mouth inside the head -> [PAPER_FACE_BURIED] in qa_paperlab_framing)
+  const zk = kit.look.edge.depth_scale;
   const add = (parent: THREE.Object3D, m: THREE.Object3D, x = 0, y = 0, z = 0) => {
-    m.position.set(x * k, y * k, z * k);
+    m.position.set(x * k, y * k, z * k * zk);
     parent.add(m);
     return m;
   };
@@ -74,7 +77,7 @@ export function createPaperPuppet(kit: PaperKit, spec: PuppetSpec): Puppet {
   const neck = add(body, new THREE.Group(), 0, hipY + 0.46, 0) as THREE.Group;
   neck.name = "puppet:head";
   const R = 0.2;
-  add(neck, kit.extrude(circle(R * k, 0, R * k), T * 2, spec.skin));
+  add(neck, kit.extrude(circle(R * k, 0, R * k), T * 2, spec.skin)).name = "puppet:headdisc";
   add(neck, kit.extrude(ellipse(0.04 * k, 0.06 * k), T * 1.2, spec.skin), -R - 0.01, R, -0.01);
   add(neck, kit.extrude(ellipse(0.04 * k, 0.06 * k), T * 1.2, spec.skin), R + 0.01, R, -0.01);
   // back of head: hair disc behind the face, covers the head when seen from behind
@@ -90,9 +93,9 @@ export function createPaperPuppet(kit: PaperKit, spec: PuppetSpec): Puppet {
   // face cut-outs (front only)
   const fz = 0.056;
   for (const sx of [-1, 1]) {
-    add(neck, kit.extrude(circle(0.026 * k), T * 0.4, "#1d1a18"), sx * 0.075, 0.21, fz);
-    add(neck, kit.extrude(circle(0.008 * k), T * 0.4, "#ffffff"), sx * 0.075 + 0.008, 0.222, fz + 0.012);
-    add(neck, kit.extrude(ellipse(0.04 * k, 0.025 * k), T * 0.3, spec.cheek), sx * 0.12, 0.14, fz - 0.004);
+    add(neck, kit.extrude(circle(0.026 * k), T * 0.4, "#1d1a18"), sx * 0.075, 0.21, fz).name = "puppet:face";
+    add(neck, kit.extrude(circle(0.008 * k), T * 0.4, "#ffffff"), sx * 0.075 + 0.008, 0.222, fz + 0.012).name = "puppet:face";
+    add(neck, kit.extrude(ellipse(0.04 * k, 0.025 * k), T * 0.3, spec.cheek), sx * 0.12, 0.14, fz - 0.004).name = "puppet:face";
   }
   const mouths: Record<Mouth, THREE.Object3D> = {
     smile: add(neck, kit.extrude(smileShape(0.05 * k), T * 0.3, "#7a2a22"), 0, 0.11, fz),
@@ -100,6 +103,7 @@ export function createPaperPuppet(kit: PaperKit, spec: PuppetSpec): Puppet {
     flat: add(neck, kit.extrude(roundRect(0.06 * k, 0.012 * k, 0.006 * k), T * 0.3, "#7a2a22"), 0, 0.1, fz),
   };
 
+  Object.values(mouths).forEach((m) => (m.name = "puppet:face"));
   const pose = (p: PuppetPose) => {
     const w = p.walk ?? 0;
     const ph = p.t * Math.PI * 2 * (p.cadence ?? 1.6) * 0.5;
@@ -112,7 +116,7 @@ export function createPaperPuppet(kit: PaperKit, spec: PuppetSpec): Puppet {
     neck.rotation.z = (p.headTilt ?? 0) + Math.sin(p.t * 1.3) * 0.02;
     const open = p.talking ? Math.floor(p.t * 6) % 2 === 0 : false;
     const m: Mouth = open ? "o" : p.mouth ?? "smile";
-    (Object.keys(mouths) as Mouth[]).forEach((key) => (mouths[key].visible = key === m));
+  (Object.keys(mouths) as Mouth[]).forEach((key) => (mouths[key].visible = key === m));
   };
   pose({ t: 0 });
   return { root, hand, pose, height: H };
