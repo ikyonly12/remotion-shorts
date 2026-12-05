@@ -1,0 +1,165 @@
+{
+ "duration": 55.66,
+ "music": {
+  "bpm": 104,
+  "duck_db": -5.5,
+  "genre": "village_folk_comedy",
+  "sections": [
+   {
+    "start": 0.0,
+    "end": 9.4,
+    "energy": "hook"
+   },
+   {
+    "start": 9.4,
+    "end": 27.3,
+    "energy": "groove"
+   },
+   {
+    "start": 27.3,
+    "end": 41.4,
+    "energy": "tense"
+   },
+   {
+    "start": 41.4,
+    "end": 55.66,
+    "energy": "payoff"
+   }
+  ]
+ },
+ "seed": 53,
+ "sfx": [
+  {
+   "t": 0.0,
+   "kind": "ambience",
+   "file": "public/sfx/ambience/street_roadside_loop.ogg",
+   "dur": 55.66,
+   "loop": true,
+   "gain_db": -17.5,
+   "note": "Ambience jalan desa tepi sawah pagi, sepanjang episode (rekaman asli Public Domain)"
+  },
+  {
+   "t": 0.2,
+   "kind": "rooster",
+   "file": "public/sfx/animal/rooster_real.ogg",
+   "clip_dur": 2.4,
+   "gain_db": -16.0,
+   "note": "Ayam jantan pagi di hook, kampung tepi sawah"
+  },
+  {
+   "t": 9.45,
+   "kind": "pop",
+   "gain_db": -9.0,
+   "seed": 11,
+   "intent": "cartoon_accent",
+   "note": "Jaka berteriak: Mas! Standar motornya belum naik tuh! (L1)"
+  },
+  {
+   "t": 12.3,
+   "kind": "whoosh",
+   "dur": 0.45,
+   "gain_db": -12.0,
+   "seed": 12,
+   "note": "Ibu belanja menendang angin (HARI 1)"
+  },
+  {
+   "t": 13.8,
+   "kind": "thud",
+   "gain_db": -13.0,
+   "seed": 13,
+   "intent": "escalation_beat",
+   "note": "Ojek rem mendadak hampir menabrak ayam"
+  },
+  {
+   "t": 16.4,
+   "kind": "pop",
+   "gain_db": -9.0,
+   "seed": 14,
+   "intent": "cartoon_accent",
+   "note": "Jaka: Hihu! Kena semua! (L3)"
+  },
+  {
+   "t": 20.0,
+   "kind": "chime",
+   "file": "public/sfx/alarm/chat_notif_chime.ogg",
+   "clip_dur": 1.6,
+   "gain_db": -14.0,
+   "note": "Penanda kartu HARI 2"
+  },
+  {
+   "t": 25.6,
+   "kind": "chime",
+   "file": "public/sfx/alarm/chat_notif_chime.ogg",
+   "clip_dur": 1.6,
+   "gain_db": -13.0,
+   "note": "Penanda kartu HARI 3 (nol)"
+  },
+  {
+   "t": 27.35,
+   "kind": "alarm",
+   "file": "public/sfx/alarm/alarm_twin_bell.mp3",
+   "clip_dur": 2.2,
+   "gain_db": -14.5,
+   "note": "Efek alarm palsu: alarm yang terlalu sering bunyi (L6)"
+  },
+  {
+   "t": 36.6,
+   "kind": "thud",
+   "gain_db": -11.0,
+   "seed": 21,
+   "intent": "escalation_beat",
+   "note": "Standar samping turun (macro, L6 'turun')"
+  },
+  {
+   "t": 38.0,
+   "kind": "whoosh",
+   "dur": 0.6,
+   "gain_db": -12.0,
+   "seed": 22,
+   "note": "Mesin terputus oleh sensor standar (L6 'memutus mesin')"
+  },
+  {
+   "t": 38.7,
+   "kind": "motorbike_rev",
+   "file": "public/sfx/vehicle/motorbike_rev.ogg",
+   "clip_dur": 2.6,
+   "gain_db": -14.0,
+   "note": "Rafi melaju menuju polisi tidur (HARI 4)"
+  },
+  {
+   "t": 40.55,
+   "kind": "thud",
+   "gain_db": -9.0,
+   "seed": 23,
+   "intent": "escalation_beat",
+   "note": "Roda menghantam polisi tidur, standar benar-benar turun"
+  },
+  {
+   "t": 47.3,
+   "kind": "thud",
+   "file": "public/sfx/village/dull_thud.ogg",
+   "clip_dur": 0.9,
+   "gain_db": -11.0,
+   "note": "Mesin mati sendiri (L10 'Loh!')"
+  },
+  {
+   "t": 47.3,
+   "kind": "whoosh",
+   "dur": 0.7,
+   "gain_db": -11.0,
+   "seed": 24,
+   "note": "Suara mesin turun lalu hening"
+  },
+  {
+   "t": 50.75,
+   "kind": "sparkle",
+   "gain_db": -14.0,
+   "seed": 25,
+   "note": "Pertanyaan penutup ke penonton (L12)"
+  }
+ ],
+ "slug": "hihu-standar-alarm-palsu",
+ "target_lufs": -14.2,
+ "title": "HIHU Terakhir — Efek Alarm Palsu (Standar Motor)",
+ "voice_fx": []
+}

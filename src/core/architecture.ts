@@ -2067,6 +2067,11 @@ export function createVillageStreet(opts: VillageStreetOpts): {
   // L124: grammar houses can be wider than the legacy kinds (+ roof eaves) — the hero-lot trigger must clear the widest one.
   const grammarMix = site?.grammar ?? DEFAULT_GRAMMAR_MIX;
   const maxHouseW = site ? Math.max(MAX_HOUSE_WIDTH_M, grammarMix.width[1] + 0.8) : MAX_HOUSE_WIDTH_M;
+  // The hero lot is recorded on the Z leg that CONTAINS the lot's z (same rule as computeStreetSurfaceZones). With a
+  // `variable_width` / `plaza` street the lot usually sits in the wide middle leg, not the entry leg — recording it on
+  // the entry leg left a house standing inside the lot (`[ARCHETYPE_LOT_OVERLAP]`). Straight / bend streets: unchanged.
+  const heroLotLeg: StreetLeg =
+    (reserveHeroLot && legs.find((l) => l.axis === "z" && reserveHeroLot.z >= l.from && reserveHeroLot.z <= l.to)) || entryLeg;
   const recentSpecs = new Map<string, Array<{ roof: string; wall: string; facade: string }>>();
   const siteReport: { houses: Array<Record<string, unknown>>; edges: string[] } = { houses: [], edges: [] };
   const rightHouseAnchors: Array<{ x: number; z: number; eaveY: number }> = [];
@@ -2088,13 +2093,17 @@ export function createVillageStreet(opts: VillageStreetOpts): {
       const sideEdge = sideLabel === "left" ? edgeLeft : edgeRight;
       if (leg.axis === "z" && sideEdge && sideEdge !== "houses") continue;
       let curS = leg.from + 0.06 * legLen;
-      const endS = leg.to - 0.08 * legLen;
+      let endS = leg.to - 0.08 * legLen;
+      // A leg BEFORE the hero lot's leg must stop early enough that its last house cannot spill across the leg boundary into the lot.
+      if (reserveHeroLot && reserveHeroLot.side === sideLabel && leg.axis === "z" && leg !== heroLotLeg && leg.to <= reserveHeroLot.z) {
+        endS = Math.min(endS, reserveHeroLot.z - resW * 0.5 - maxHouseW);
+      }
       let lotRecorded = false;
       while (curS < endS) {
         // Reserve an explicit open roadside lot if requested on this side.
         // Hero lots live on the ENTRY leg only (the lot's z is a main-leg
         // coordinate); a side leg never records one.
-        if (leg === entryLeg && reserveHeroLot && reserveHeroLot.side === sideLabel && !lotRecorded && curS + maxHouseW >= reserveHeroLot.z - resW * 0.5) {
+        if (leg === heroLotLeg && reserveHeroLot && reserveHeroLot.side === sideLabel && !lotRecorded && curS + maxHouseW >= reserveHeroLot.z - resW * 0.5) {
           // Stage 5 titipan (audit ep09): the old trigger used a hardcoded
           // 2.6 m margin — a house starting just before the lot (its width
           // is 5–7.4 m) spanned 1.62 m INTO the lot before the reservation

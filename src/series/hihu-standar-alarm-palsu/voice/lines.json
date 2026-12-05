@@ -1,0 +1,111 @@
+{
+  "default_voice": "id_male_casual",
+  "direction_version": 2,
+  "lang": "id",
+  "lines": [
+    {
+      "speaker": "narrator",
+      "emotion": "hook_punchy",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Menyambar penonton dengan pertanyaan yang pasti pernah dialaminya, lalu langsung menaruh eksperimen Jaka di jalan tepi sawah; yakin dan cepat.",
+      "text": "Kalau ada yang teriak, standar motormu belum naik, kamu pasti langsung nunduk ngecek, kan? Di jalan tepi sawah ini, Jaka mengetes itu, empat hari berturut-turut."
+    },
+    {
+      "speaker": "jaka",
+      "voice": "id_male_energetic",
+      "emotion": "excited",
+      "energy": 5,
+      "pace": "fast",
+      "intent": "Jaka berteriak lantang dan pura-pura panik memperingatkan pengendara yang lewat, padahal ia sedang menjebak.",
+      "text": "Mas! Standar motornya belum naik tuh!"
+    },
+    {
+      "speaker": "narrator",
+      "emotion": "amused",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Geli melihat kelima pengendara menendang angin dengan gaya berbeda-beda, tanpa menghakimi.",
+      "text": "Hari pertama, lima dari lima pengendara langsung nunduk dan menendang angin."
+    },
+    {
+      "speaker": "jaka",
+      "voice": "id_male_energetic",
+      "emotion": "excited",
+      "energy": 5,
+      "pace": "fast",
+      "intent": "Jaka tertawa puas karena jebakannya berhasil, ledekan seruan viral yang sudah ia tunggu.",
+      "text": "Hihu! Kena semua!"
+    },
+    {
+      "speaker": "bu_tini",
+      "voice": "id_ibu_sepuh",
+      "emotion": "sarcastic",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Bu Tini menyindir kering dan pelan sambil menggoreng pisang, sudah menangkap pola yang belum disadari Jaka.",
+      "text": "Jak, orang-orang mulai hafal tuh. Dari tadi cuma kamu yang ketawa."
+    },
+    {
+      "speaker": "narrator",
+      "emotion": "neutral_narration",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Mencatat angka yang turun dengan cepat dan kering; jeda singkat sebelum 'nol' membuat lelucon mendarat.",
+      "text": "Hari kedua, tinggal tiga yang nunduk. Hari ketiga, [beat 0.3] nol."
+    },
+    {
+      "speaker": "narrator",
+      "emotion": "explain_calm",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Menjelaskan efek alarm palsu dengan tenang dan rapi, lalu menggantung ke hari keempat sebagai ancaman.",
+      "text": "Namanya efek alarm palsu. Alarm yang terlalu sering bunyi tanpa bahaya, bikin otak berhenti percaya. Di banyak motor, standar samping yang turun langsung memutus mesin. Hari keempat, itu terjadi pada Rafi."
+    },
+    {
+      "speaker": "jaka",
+      "voice": "id_male_energetic",
+      "emotion": "panic",
+      "energy": 5,
+      "pace": "fast",
+      "intent": "Kali ini Jaka sungguhan khawatir; suaranya pecah karena tahu ia sudah kehilangan kepercayaan Rafi.",
+      "text": "Rafi! Standar motormu turun, beneran!"
+    },
+    {
+      "speaker": "rafi",
+      "voice": "id_male_young",
+      "emotion": "sarcastic",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Rafi menepis dengan sombong sambil menunjuk, yakin ini jebakan yang sama seperti kemarin.",
+      "text": "Hihu lagi, kan? Nggak mempan, Jak! Aku udah hafal!"
+    },
+    {
+      "speaker": "rafi",
+      "voice": "id_male_young",
+      "emotion": "panic",
+      "energy": 5,
+      "pace": "fast",
+      "intent": "Rafi kaget bukan main saat motornya tiba-tiba mati, suaranya melengking.",
+      "text": "Loh! Kok mesinnya mati sendiri?!"
+    },
+    {
+      "speaker": "jaka",
+      "voice": "id_male_energetic",
+      "emotion": "rueful",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Jaka getir dan menyesal, pelan, karena tahu ini akibat kebiasaannya sendiri.",
+      "text": "Itu tadi... bukan hihu, Bang."
+    },
+    {
+      "speaker": "narrator",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "slow",
+      "pause_before": 0.15,
+      "intent": "Menutup dengan pertanyaan terbuka yang ditujukan langsung ke penonton, nada naik di akhir.",
+      "text": "Kalau besok ada yang meneriaki standar motormu, kamu bakal nengok nggak?"
+    }
+  ]
+}

@@ -1,0 +1,241 @@
+{
+  "engine": "elevenlabs",
+  "model": "eleven_multilingual_v2",
+  "direction_version": 2,
+  "config_sha": "8045456d8dd26b826ab4b588ec6ac0727f47929ae65a722a3f5481e06afc3290",
+  "lines_sha": "7c5fd551c8e81206a5e5f4ebf1ac869d4d4c730f3b1fd6c093bcf1f2cbeb38f0",
+  "generated_at": "2026-12-05T06:05:01.214881+00:00",
+  "pronounced_as": [],
+  "lines": [
+    {
+      "line": 0,
+      "speaker": "narrator",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "emotion": "hook_punchy",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Menyambar penonton dengan pertanyaan yang pasti pernah dialaminya, lalu langsung menaruh eksperimen Jaka di jalan tepi sawah; yakin dan cepat.",
+      "pause_before": 0.06,
+      "beats": [],
+      "settings": {
+        "stability": 0.36,
+        "similarity_boost": 0.78,
+        "style": 0.46,
+        "speed": 1.2,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 1,
+      "speaker": "jaka",
+      "voice": "id_male_energetic",
+      "voice_id": "fHqaEXjP4DmuroXR1CwH",
+      "emotion": "excited",
+      "energy": 5,
+      "pace": "fast",
+      "intent": "Jaka berteriak lantang dan pura-pura panik memperingatkan pengendara yang lewat, padahal ia sedang menjebak.",
+      "pause_before": 0.05,
+      "beats": [],
+      "settings": {
+        "stability": 0.32,
+        "similarity_boost": 0.78,
+        "style": 0.58,
+        "speed": 1.2,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 2,
+      "speaker": "narrator",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "emotion": "amused",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Geli melihat kelima pengendara menendang angin dengan gaya berbeda-beda, tanpa menghakimi.",
+      "pause_before": 0.1,
+      "beats": [],
+      "settings": {
+        "stability": 0.34,
+        "similarity_boost": 0.78,
+        "style": 0.5,
+        "speed": 1.2,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 3,
+      "speaker": "jaka",
+      "voice": "id_male_energetic",
+      "voice_id": "fHqaEXjP4DmuroXR1CwH",
+      "emotion": "excited",
+      "energy": 5,
+      "pace": "fast",
+      "intent": "Jaka tertawa puas karena jebakannya berhasil, ledekan seruan viral yang sudah ia tunggu.",
+      "pause_before": 0.05,
+      "beats": [],
+      "settings": {
+        "stability": 0.32,
+        "similarity_boost": 0.78,
+        "style": 0.58,
+        "speed": 1.2,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 4,
+      "speaker": "bu_tini",
+      "voice": "id_ibu_sepuh",
+      "voice_id": "37ZTcFBU288KqDf2Y681",
+      "emotion": "sarcastic",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Bu Tini menyindir kering dan pelan sambil menggoreng pisang, sudah menangkap pola yang belum disadari Jaka.",
+      "pause_before": 0.12,
+      "beats": [],
+      "settings": {
+        "stability": 0.36,
+        "similarity_boost": 0.78,
+        "style": 0.52,
+        "speed": 1.045,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 5,
+      "speaker": "narrator",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "emotion": "neutral_narration",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Mencatat angka yang turun dengan cepat dan kering; jeda singkat sebelum 'nol' membuat lelucon mendarat.",
+      "pause_before": 0.1,
+      "beats": [
+        0.3
+      ],
+      "settings": {
+        "stability": 0.48,
+        "similarity_boost": 0.78,
+        "style": 0.26,
+        "speed": 1.2,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 6,
+      "speaker": "narrator",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "emotion": "explain_calm",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Menjelaskan efek alarm palsu dengan tenang dan rapi, lalu menggantung ke hari keempat sebagai ancaman.",
+      "pause_before": 0.12,
+      "beats": [],
+      "settings": {
+        "stability": 0.54,
+        "similarity_boost": 0.78,
+        "style": 0.22,
+        "speed": 1.157,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 7,
+      "speaker": "jaka",
+      "voice": "id_male_energetic",
+      "voice_id": "fHqaEXjP4DmuroXR1CwH",
+      "emotion": "panic",
+      "energy": 5,
+      "pace": "fast",
+      "intent": "Kali ini Jaka sungguhan khawatir; suaranya pecah karena tahu ia sudah kehilangan kepercayaan Rafi.",
+      "pause_before": 0.05,
+      "beats": [],
+      "settings": {
+        "stability": 0.32,
+        "similarity_boost": 0.78,
+        "style": 0.58,
+        "speed": 1.2,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 8,
+      "speaker": "rafi",
+      "voice": "id_male_young",
+      "voice_id": "c2RkS6PiHQTOV2e57rF5",
+      "emotion": "sarcastic",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Rafi menepis dengan sombong sambil menunjuk, yakin ini jebakan yang sama seperti kemarin.",
+      "pause_before": 0.12,
+      "beats": [],
+      "settings": {
+        "stability": 0.34,
+        "similarity_boost": 0.78,
+        "style": 0.56,
+        "speed": 1.122,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 9,
+      "speaker": "rafi",
+      "voice": "id_male_young",
+      "voice_id": "c2RkS6PiHQTOV2e57rF5",
+      "emotion": "panic",
+      "energy": 5,
+      "pace": "fast",
+      "intent": "Rafi kaget bukan main saat motornya tiba-tiba mati, suaranya melengking.",
+      "pause_before": 0.05,
+      "beats": [],
+      "settings": {
+        "stability": 0.32,
+        "similarity_boost": 0.78,
+        "style": 0.58,
+        "speed": 1.2,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 10,
+      "speaker": "jaka",
+      "voice": "id_male_energetic",
+      "voice_id": "fHqaEXjP4DmuroXR1CwH",
+      "emotion": "rueful",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Jaka getir dan menyesal, pelan, karena tahu ini akibat kebiasaannya sendiri.",
+      "pause_before": 0.22,
+      "beats": [],
+      "settings": {
+        "stability": 0.58,
+        "similarity_boost": 0.78,
+        "style": 0.24,
+        "speed": 0.95,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 11,
+      "speaker": "narrator",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Menutup dengan pertanyaan terbuka yang ditujukan langsung ke penonton, nada naik di akhir.",
+      "pause_before": 0.15,
+      "beats": [],
+      "settings": {
+        "stability": 0.42,
+        "similarity_boost": 0.78,
+        "style": 0.32,
+        "speed": 1.045,
+        "use_speaker_boost": true
+      }
+    }
+  ]
+}
