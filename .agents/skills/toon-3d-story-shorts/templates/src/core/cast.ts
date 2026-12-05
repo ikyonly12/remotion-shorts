@@ -388,6 +388,8 @@ export interface CrowdVillagerSpec {
   prop?: HeldProp;
   look?: number;
   groundY?: number;
+  /** L123: ask for a woman/man explicitly (e.g. a story that says "ibu-ibu"). Unset = whatever the wardrobe rotation gives. */
+  gender?: "female" | "male";
 }
 
 export interface VillageCrowdOpts {
@@ -429,32 +431,32 @@ export interface HeroOutfitPreset {
 export const HERO_OUTFIT_PRESETS: Record<string, HeroOutfitPreset> = {
   mbok_darmi_caping: {
     role: "mbok_darmi",
-    outfit: { jacket: "#8a6d3b", dress: "#a8814f", pants: "#3a3532", boots: "#2a231f", skin: "#e6b896", hat: "caping", hatCol: "#caa566", scarf: "#d8c49a", build: "stout" },
+    outfit: { gender: "female", jacket: "#8a6d3b", dress: "#a8814f", pants: "#3a3532", boots: "#2a231f", skin: "#e6b896", hat: "caping", hatCol: "#caa566", scarf: "#d8c49a", build: "stout" },
     note: "Caping + stout build + earthy kebaya — no shipped hero wears a caping.",
   },
   mas_bagus_headband: {
     role: "mas_bagus",
-    outfit: { jacket: "#5a7a3a", pants: "#2e2a26", boots: "#241d18", skin: "#e8b98d", hair: "#1c191d", hairStyle: "wavy", hat: "headband", hatCol: "#3a5a7a", glasses: "round", build: "adult" },
+    outfit: { gender: "male", jacket: "#5a7a3a", pants: "#2e2a26", boots: "#241d18", skin: "#e8b98d", hair: "#1c191d", hairStyle: "wavy", hat: "headband", hatCol: "#3a5a7a", glasses: "round", build: "adult" },
     note: "Headband + wavy hair + round glasses — the only bespectacled young hero.",
   },
   bu_rt_kebaya_kuning: {
     role: "bu_rt",
-    outfit: { jacket: "#d4a017", dress: "#e8c85a", pants: "#3a3532", boots: "#2a231f", skin: "#e6b896", hat: "hijab", hatCol: "#8a6d1f", pattern: "dots", patternCol: "#f2e4ce", collar: "#ede3ce", build: "adult" },
+    outfit: { gender: "female", jacket: "#d4a017", dress: "#e8c85a", pants: "#3a3532", boots: "#2a231f", skin: "#e6b896", hat: "hijab", hatCol: "#8a6d1f", pattern: "dots", patternCol: "#f2e4ce", collar: "#ede3ce", build: "adult" },
     note: "Mustard kebaya + dotted hijab — a hijab hero in a palette no shipped episode used.",
   },
   pak_dhe_kumis_batik: {
     role: "pak_dhe",
-    outfit: { jacket: "#4a3a6e", pattern: "parang", patternCol: "#c8b58a", collar: "#e2d5bd", pants: "#2e2a26", boots: "#241d18", skin: "#e8b98d", hair: "#1c191d", hairStyle: "sidepart", hat: "peci", hatCol: "#e8e2d2", moustache: "#1e1a18", stubble: true, build: "stout" },
+    outfit: { gender: "male", jacket: "#4a3a6e", pattern: "parang", patternCol: "#c8b58a", collar: "#e2d5bd", pants: "#2e2a26", boots: "#241d18", skin: "#e8b98d", hair: "#1c191d", hairStyle: "sidepart", hat: "peci", hatCol: "#e8e2d2", moustache: "#1e1a18", stubble: true, build: "stout" },
     note: "White songkok + indigo batik + moustache + stubble — the peci hero in the opposite palette from Pak RT.",
   },
   neng_sari_bob_kacamata: {
     role: "neng_sari",
-    outfit: { jacket: "#7a4a6e", dress: "#8a5a7a", pants: "#35302c", boots: "#29221d", skin: "#f0d0b8", hair: "#241d1a", hairStyle: "bob", glasses: "round", collar: "#ede3ce", build: "adult" },
+    outfit: { gender: "female", jacket: "#7a4a6e", dress: "#8a5a7a", pants: "#35302c", boots: "#29221d", skin: "#f0d0b8", hair: "#241d1a", hairStyle: "bob", glasses: "round", collar: "#ede3ce", build: "adult" },
     note: "Bob haircut + round glasses, no hat — a young face unlike any shipped hero.",
   },
   pak_tua_botak_sarung: {
     role: "pak_tua",
-    outfit: { jacket: "#6e3a2e", pattern: "plaid", patternCol: "#8a7558", pants: "#2e2a26", boots: "#2a231f", skin: "#dfb189", hairStyle: "bald", hat: "none", moustache: "#e8e2d2", scarf: "#c9a362", build: "stout" },
+    outfit: { gender: "male", jacket: "#6e3a2e", pattern: "plaid", patternCol: "#8a7558", pants: "#2e2a26", boots: "#2a231f", skin: "#dfb189", hairStyle: "bald", hat: "none", moustache: "#e8e2d2", scarf: "#c9a362", build: "stout" },
     note: "Bald + grey moustache + plaid sarung scarf — the elder face the cast never had.",
   },
 };
@@ -469,78 +471,78 @@ export function heroOutfitPreset(key: string): Outfit {
 const CROWD_OUTFIT_BANK: CrowdOutfitEntry[] = [
   {
     key: "hijab_sage_parang",
-    outfit: { jacket: "#4b7b6b", pants: "#2b303a", boots: "#382b24", hat: "hijab", hatCol: "#c98b78", dress: "#538273", pattern: "parang", patternCol: "#d8c49a", build: "adult" },
+    outfit: { gender: "female", jacket: "#4b7b6b", pants: "#2b303a", boots: "#382b24", hat: "hijab", hatCol: "#c98b78", dress: "#538273", pattern: "parang", patternCol: "#d8c49a", build: "adult" },
   },
   {
     key: "peci_plaid_sarung",
-    outfit: { jacket: "#d6c8ad", pants: "#3a3532", boots: "#2a231f", hat: "peci", hatCol: "#1f1f24", scarf: "#7d4536", pattern: "plaid", patternCol: "#8a7558", build: "adult" },
+    outfit: { gender: "male", jacket: "#d6c8ad", pants: "#3a3532", boots: "#2a231f", hat: "peci", hatCol: "#1f1f24", scarf: "#7d4536", pattern: "plaid", patternCol: "#8a7558", build: "adult" },
   },
   {
     key: "cap_denim_stripes",
-    outfit: { jacket: "#68829e", pants: "#2f3845", boots: "#35302c", hat: "cap", hatCol: "#8f3f32", pattern: "stripes", patternCol: "#d8e0e8", build: "adult" },
+    outfit: { gender: "male", jacket: "#68829e", pants: "#2f3845", boots: "#35302c", hat: "cap", hatCol: "#8f3f32", pattern: "stripes", patternCol: "#d8e0e8", build: "adult" },
   },
   {
     key: "hijab_terracotta_dots",
-    outfit: { jacket: "#c9855a", pants: "#3d332c", boots: "#2e241d", hat: "hijab", hatCol: "#486b7a", dress: "#c27d55", pattern: "dots", patternCol: "#f2e4ce", build: "stout" },
+    outfit: { gender: "female", jacket: "#c9855a", pants: "#3d332c", boots: "#2e241d", hat: "hijab", hatCol: "#486b7a", dress: "#c27d55", pattern: "dots", patternCol: "#f2e4ce", build: "stout" },
   },
   {
     key: "caping_olive_towel",
-    outfit: { jacket: "#7a8c62", pants: "#3d372e", boots: "#453324", hat: "caping", hatCol: "#caa566", scarf: "#e2dcc8", build: "adult" },
+    outfit: { gender: "male", jacket: "#7a8c62", pants: "#3d372e", boots: "#453324", hat: "caping", hatCol: "#caa566", scarf: "#e2dcc8", build: "adult" },
   },
   {
     key: "bun_crimson",
-    outfit: { jacket: "#b85c52", pants: "#2e3542", boots: "#242228", hat: "none", hair: "#211d1b", hairStyle: "bun", build: "adult" },
+    outfit: { gender: "female", jacket: "#b85c52", pants: "#2e3542", boots: "#242228", hat: "none", hair: "#211d1b", hairStyle: "bun", build: "adult" },
   },
   {
     key: "kid_navy_plaid",
-    outfit: { jacket: "#4f6d82", pants: "#2c3138", boots: "#362b22", hat: "none", hair: "#26211e", pattern: "plaid", patternCol: "#2b4252", build: "kid" },
+    outfit: { gender: "male", jacket: "#4f6d82", pants: "#2c3138", boots: "#362b22", hat: "none", hair: "#26211e", pattern: "plaid", patternCol: "#2b4252", build: "kid" },
   },
   {
     key: "hijab_mustard_plum",
-    outfit: { jacket: "#d4ae6a", pants: "#383430", boots: "#2e2620", hat: "hijab", hatCol: "#7d546a", dress: "#c9a362", build: "adult" },
+    outfit: { gender: "female", jacket: "#d4ae6a", pants: "#383430", boots: "#2e2620", hat: "hijab", hatCol: "#7d546a", dress: "#c9a362", build: "adult" },
   },
   {
     key: "short_teal_scales",
-    outfit: { jacket: "#3d6f7a", pants: "#2b323b", boots: "#2e2620", hat: "none", hair: "#1f1a18", hairStyle: "short", pattern: "scales", patternCol: "#b6d2cf", build: "adult" },
+    outfit: { gender: "male", jacket: "#3d6f7a", pants: "#2b323b", boots: "#2e2620", hat: "none", hair: "#1f1a18", hairStyle: "short", pattern: "scales", patternCol: "#b6d2cf", build: "adult" },
   },
   {
     key: "bob_ochre_collar",
-    outfit: { jacket: "#b67f45", pants: "#35302c", boots: "#29221d", hat: "none", hair: "#241d1a", hairStyle: "bob", collar: "#ede3ce", build: "adult" },
+    outfit: { gender: "female", jacket: "#b67f45", pants: "#35302c", boots: "#29221d", hat: "none", hair: "#241d1a", hairStyle: "bob", collar: "#ede3ce", build: "adult" },
   },
   {
     key: "cap_forest_plain",
-    outfit: { jacket: "#527256", pants: "#2e3338", boots: "#352b22", hat: "cap", hatCol: "#394e68", collar: "#e8dfc8", build: "stout" },
+    outfit: { gender: "male", jacket: "#527256", pants: "#2e3338", boots: "#352b22", hat: "cap", hatCol: "#394e68", collar: "#e8dfc8", build: "stout" },
   },
   {
     key: "peci_indigo_batik",
-    outfit: { jacket: "#354b6e", pants: "#262930", boots: "#211c18", hat: "peci", hatCol: "#1d1c22", pattern: "parang", patternCol: "#c8b58a", build: "adult" },
+    outfit: { gender: "male", jacket: "#354b6e", pants: "#262930", boots: "#211c18", hat: "peci", hatCol: "#1d1c22", pattern: "parang", patternCol: "#c8b58a", build: "adult" },
   },
   // Stage 3 (L087) — six more crowd faces so background villagers stop
   // recycling the same twelve outfits: white songkok, blue mega-mendung
   // hijab, caping farmer, grey-bun glasses, red-shirt kid, plaid sarung.
   {
     key: "hijab_biru_mega",
-    outfit: { jacket: "#3a5a7a", pants: "#2f3845", boots: "#35302c", hat: "hijab", hatCol: "#2e4a6e", dress: "#46688a", pattern: "scales", patternCol: "#b6d2cf", build: "adult" },
+    outfit: { gender: "female", jacket: "#3a5a7a", pants: "#2f3845", boots: "#35302c", hat: "hijab", hatCol: "#2e4a6e", dress: "#46688a", pattern: "scales", patternCol: "#b6d2cf", build: "adult" },
   },
   {
     key: "songkok_putih_lurik",
-    outfit: { jacket: "#d8cdb2", pants: "#3a3532", boots: "#2a231f", hat: "peci", hatCol: "#e8e2d2", scarf: "#7d4536", pattern: "stripes", patternCol: "#8a7558", build: "adult" },
+    outfit: { gender: "male", jacket: "#d8cdb2", pants: "#3a3532", boots: "#2a231f", hat: "peci", hatCol: "#e8e2d2", scarf: "#7d4536", pattern: "stripes", patternCol: "#8a7558", build: "adult" },
   },
   {
     key: "caping_batik_tani",
-    outfit: { jacket: "#6b7a4a", pants: "#3d372e", boots: "#453324", hat: "caping", hatCol: "#caa566", scarf: "#b85c52", build: "adult" },
+    outfit: { gender: "female", jacket: "#6b7a4a", pants: "#3d372e", boots: "#453324", hat: "caping", hatCol: "#caa566", scarf: "#b85c52", build: "adult" },
   },
   {
     key: "bun_abu_kacamata",
-    outfit: { jacket: "#7a6a5a", pants: "#2e3542", boots: "#242228", hat: "none", hair: "#3a3532", hairStyle: "bun", glasses: "rect", build: "adult" },
+    outfit: { gender: "female", jacket: "#7a6a5a", pants: "#2e3542", boots: "#242228", hat: "none", hair: "#3a3532", hairStyle: "bun", glasses: "rect", build: "adult" },
   },
   {
     key: "kid_merah_kaos",
-    outfit: { jacket: "#b83a2e", pants: "#2c3138", boots: "#362b22", hat: "none", hair: "#26211e", hairStyle: "short", pattern: "dots", patternCol: "#f2e4ce", build: "kid" },
+    outfit: { gender: "male", jacket: "#b83a2e", pants: "#2c3138", boots: "#362b22", hat: "none", hair: "#26211e", hairStyle: "short", pattern: "dots", patternCol: "#f2e4ce", build: "kid" },
   },
   {
     key: "stout_sarung_kotak",
-    outfit: { jacket: "#5a4a6e", pants: "#262930", boots: "#211c18", hat: "peci", hatCol: "#1d1c22", pattern: "plaid", patternCol: "#c8b58a", scarf: "#2b303a", build: "stout" },
+    outfit: { gender: "male", jacket: "#5a4a6e", pants: "#262930", boots: "#211c18", hat: "peci", hatCol: "#1d1c22", pattern: "plaid", patternCol: "#c8b58a", scarf: "#2b303a", build: "stout" },
   },
 ];
 
@@ -594,8 +596,14 @@ export function createVillageCrowd(
   });
   const poolBank = filtered.length > 0 ? filtered : CROWD_OUTFIT_BANK;
 
+  const pickEntry = (sp: CrowdVillagerSpec, i: number): CrowdOutfitEntry => {
+    if (!sp.gender) return poolBank[i % poolBank.length];
+    const same = poolBank.filter((e) => e.outfit.gender === sp.gender);
+    const bank = same.length ? same : CROWD_OUTFIT_BANK.filter((e) => e.outfit.gender === sp.gender);
+    return bank[i % bank.length];
+  };
   return specs.map((sp, i) => {
-    const entry = poolBank[i % poolBank.length];
+    const entry = pickEntry(sp, i);
     const outfit: Outfit = { ...entry.outfit, ...(sp.outfit ?? {}) };
     const seed = 100 + i * 37;
     const blink = blinkAt(t, seed, fps);

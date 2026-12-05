@@ -459,4 +459,11 @@ const shotRes = childProc.spawnSync(process.execPath, ["scripts/qa_shot_contrast
 assert.equal(shotRes.status, 0, `qa_shot_contrast --self-test failed:
 ${shotRes.stdout}
 ${shotRes.stderr}`);
-console.log("[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics, clean commercial release gates, §8 real-episode world audit, §8B bespoke setting / anti-collapse & §9 real-episode set-logic audit §10 channel styles / look bible / story variety & §11 Voice Direction v2 (validator, compiler, directed synthesis, pronunciation layer, audio acting gate, shot-contrast gate) verified.");
+// §12 (L122/L123) Far-field silhouettes (no empty fog backdrop) + cast-gender coherence (look <-> voice model <-> id)
+for (const [script, args] of [["scripts/qa_far_field.mjs", ["--self-test"]], ["scripts/qa_cast_gender.mjs", ["--self-test"]]]) {
+  const r = childProc.spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+  assert.equal(r.status, 0, `${script} --self-test failed:
+${r.stdout}
+${r.stderr}`);
+}
+console.log("[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics, clean commercial release gates, §8 real-episode world audit, §8B bespoke setting / anti-collapse & §9 real-episode set-logic audit §10 channel styles / look bible / story variety & §11 Voice Direction v2 (validator, compiler, directed synthesis, pronunciation layer, audio acting gate, shot-contrast gate) & §12 far-field silhouettes + cast-gender coherence verified.");

@@ -44,6 +44,13 @@
 
 ## Commit Communication Log (Newest First)
 
+### [2026-12-05] Claude (Sonnet 5.5) — SYSTEM: far-field silhouettes (L122) + cast gender (L123)
+- **Why (user complaint)**: far background read as empty fog; a woman farmer was drawn like a man while voiced female. Fixed in the SYSTEM, no episode folder touched.
+- **`src/core/*` (breaking-ish, peers read)**: NEW `farField.ts`; `horizon.ts` (far field ON by default; new opts `setting`, `farField`; horizon trees now keep out of the real stage disc; `keepOut` accepts plain {xMin,xMax,zMin,zMax}); `worldHelpers.ts` (`toneFarField(fogColor)` each shot); `toon.ts` (`Outfit.gender`, `genderDefaults`, feminine cues, caping side-locks); `cast.ts` (gender on hero presets + crowd bank, `CrowdVillagerSpec.gender`).
+- **Scripts**: NEW `qa_far_field.mjs`, `qa_cast_gender.mjs`, `config/gate_baselines.json` (existing episodes = report-only); `check_and_render.py` runs both in preflight; `voice_direction.py` `[VOICE_GENDER_MISMATCH]`; `qa_lipsync.mjs` no longer counts `[beat x]` as tokens; `qa_scene_physics.mjs` corridor test is vertex-based for far-field meshes; `qa_stills_checklist.mjs` +3 checks; `qa_contract.mjs` §12.
+- **New episodes MUST**: pass `setting:`/`farField:{theme,landmarks}` to every `createHorizonEnvironment`; give every speaking hero `Outfit.gender` matching the voice model; bind each speaker id to a named `const OUTFIT_X: Outfit`. Docs: AGENTS.md, SKILL.md, playbook, CATALOG, lessons L122/L123.
+- **Verification**: tsc/eslint clean; `qa_contract` PASS; both self-tests PASS; ep11 preflight PASS; skill templates synced (0 drift, 0 private leaks). NOT yet seen visually: cloud stills of ep11 on the new core are running next.
+
 ### [2026-12-05] Claude (Sonnet 5.5) — ep11 `lele-mati-hujan-pertama` RENDERED (cloud run 47456467863)
 - Sharded render 20x2 OK: 1080x1920, 63.00 s, 29.6 MB / 3.80 Mbps, -14.4 LUFS / -1.1 dBFS, no black/frozen frames, no silences (`short_qa.py`). Fix-round stills (run 47455717738) verified the horizon-tree removal. Not yet done: `learn_from_episode.py --mode learn --auto-sync` + `sync_skill.py --check`; lock `ep11` stays `IN_PROGRESS` until then (user has not yet judged the voice tempo by ear).
 

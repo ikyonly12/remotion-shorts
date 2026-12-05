@@ -1,0 +1,23 @@
+{
+  "_doc": "Episodes that existed BEFORE a gate was introduced. They are reported by that gate but never fail it (classified, never edited). New episodes are NOT listed here and must pass. Never add a new episode to hide a failure — fix the system or the episode.",
+  "far_field": {
+    "since": "2026-12-05 (L122)",
+    "episodes": [
+      "pov-dompet-gajian", "kampung-pamer-genteng", "kampung-bentar-doang", "kampung-nyiram-aspal-subuh",
+      "warung-toa-ayam-subuh", "kentongan-salah-kode-ronda", "wrapped-akun-patungan-rt05", "dangdut-tiga-kampung",
+      "wrapped-audio-twin-gang", "gosip-tiga-kampung", "jamu-air-gula", "gorengan-lima-ratus",
+      "hihu-standar-motor-trust-issue", "lele-mati-hujan-pertama",
+      "scratch-stage1", "scratch-stage2", "scratch-stage3", "scratch-stage5"
+    ]
+  },
+  "cast_gender": {
+    "since": "2026-12-05 (L123)",
+    "episodes": [
+      "pov-dompet-gajian", "kampung-pamer-genteng", "kampung-bentar-doang", "kampung-nyiram-aspal-subuh",
+      "warung-toa-ayam-subuh", "kentongan-salah-kode-ronda", "wrapped-akun-patungan-rt05", "dangdut-tiga-kampung",
+      "wrapped-audio-twin-gang", "gosip-tiga-kampung", "jamu-air-gula", "gorengan-lima-ratus",
+      "hihu-standar-motor-trust-issue", "lele-mati-hujan-pertama",
+      "scratch-stage1", "scratch-stage2", "scratch-stage3", "scratch-stage5"
+    ]
+  }
+}

@@ -16,11 +16,15 @@ const SH_FELT: C3 = [0.62, 0.62, 0.7];
 
 export type P2 = [number, number];
 export type Build = "adult" | "stout" | "kid";
+/** L123: who the character IS. Must match the voice model (`scripts/qa_cast_gender.mjs`). `female` renders feminine cues (lashes, blush, lips, earrings, visible hair) so a hat/build can never make her read male. */
+export type Gender = "female" | "male";
 export type HatKind = "none" | "hair" | "cap" | "peci" | "tophat" | "bonnet" | "helmet" | "headband" | "hijab" | "caping";
 export type HairStyle = "short" | "wavy" | "bob" | "bun" | "sidepart" | "bald";
 export type GlassesKind = "none" | "round" | "sunglasses" | "rect";
 
 export type Outfit = {
+  /** L123 — REQUIRED for every speaking hero (hero presets set it). Drives feminine/masculine cues + the voice-gender gate. */
+  gender?: Gender;
   jacket: string;
   pants: string;
   boots: string;
@@ -424,6 +428,39 @@ const drawGlasses = (p: Pen, kind: GlassesKind | undefined, fx: number, ey: numb
   }
 };
 
+/** L123: female characters always get visible hair (never the bald-reading caping/bean) and a default hair colour. */
+export const genderDefaults = (o: Outfit): Outfit => {
+  if (o.gender !== "female") return o;
+  const covered = o.hat === "hijab";
+  return {
+    ...o,
+    hair: o.hair ?? "#2a211e",
+    hairStyle: o.hairStyle ?? (covered ? undefined : "bun"),
+    moustache: undefined,
+    stubble: false,
+  };
+};
+
+const ROUGE = "rgba(214,98,108,0.38)";
+const LIP = "#c9546a";
+/** Feminine face cues (front): lashes, blush, lips, earrings. Drawn BEFORE the mouth so the mouth line stays on top. */
+const feminineFront = (p: Pen, cx: number, cy: number, W: number, facing: number, ex: number, ey: number, mx: number, my: number, u: number) => {
+  const fx = cx + 7 * u * facing;
+  for (const side of [-1, 1]) {
+    const x = fx + side * ex;
+    for (const [dx, dy] of [[7, -2], [10, -7], [11, -12]]) p.stroke([[x + side * 7 * u, ey - 2 * u], [x + side * dx * u + side * 3 * u, ey + dy * u]], 2.2 * u);
+    p.ell(x + side * 5 * u, cy + 12 * u, 9 * u, 5 * u, ROUGE, 0);
+    p.dot(cx + side * 49 * u, cy + 10 * u, 3.4 * u, "#e2b43c");
+  }
+  p.ell(mx, my + 2.5 * u, 8 * u, 3.2 * u, LIP, 0);
+};
+const feminineSide = (p: Pen, hx: number, hy: number, ex: number, ey: number, mx: number, my: number, u: number) => {
+  for (const [dx, dy] of [[5, -2], [9, -7], [10, -12]]) p.stroke([[ex + 5 * u, ey - 2 * u], [ex + dx * u + 3 * u, ey + dy * u]], 2.2 * u);
+  p.ell(hx + 22 * u, hy + 13 * u, 8 * u, 4.5 * u, ROUGE, 0);
+  p.dot(hx - 4 * u, hy + 10 * u, 3.4 * u, "#e2b43c");
+  p.ell(mx, my + 2.5 * u, 6.5 * u, 3 * u, LIP, 0);
+};
+
 const faceFront = (
   p: Pen, cx: number, cy: number, W: number, expr: Expr, facing: number, look: number, lid: number,
   brim: boolean, skin: string, o: Outfit, mouthOverride?: MouthK, lookDown = false,
@@ -440,6 +477,7 @@ const faceFront = (
   }
   drawGlasses(p, o.glasses, fx, ey, ex, u, false);
   const mx = cx + 8 * u * facing, my = cy + 20 * u;
+  if (o.gender === "female") feminineFront(p, cx, cy, W, facing, ex, ey, mx, my, u);
   mouth(p, mouthOverride ?? F.mouth, mx, my, u);
   if (o.moustache) for (const s of [-1, 1])
     taper(p, [mx + s * 1.5 * u, cy + 12.5 * u], [mx + s * (o.build === "stout" ? 19 : 15) * u, cy + (o.build === "stout" ? 10.5 : 15) * u], o.build === "stout" ? 5.5 * u : 4.5 * u, 1.6 * u, o.moustache);
@@ -461,6 +499,7 @@ const faceSide = (
   if (kind === "shock" || kind === "shockHalf") p.arc(ex, by - 6 * u, 9 * u, 3 * u, 200, 340, 4 * u);
   else taper(p, [ex + 8 * u, by + dI * u], [ex - 7 * u, by - u + dO * u], 5 * u, 2.5 * u);
   p.stroke([[hx + 44 * u, hy + 4 * u], [hx + 47.5 * u, hy + 9 * u], [hx + 43 * u, hy + 10 * u]], 3 * u);
+  if (o.gender === "female") feminineSide(p, hx, hy, ex, ey, hx + 33 * u, hy + 21 * u, u);
   mouth(p, mouthOverride ?? F.mouth, hx + 33 * u, hy + 21 * u, u, 0.62);
   if (o.moustache) taper(p, [hx + 41 * u, hy + 13.5 * u], [hx + 25 * u, hy + (o.build === "stout" ? 11.5 : 16) * u], o.build === "stout" ? 5.5 * u : 4.5 * u, 1.6 * u, o.moustache);
   if (expr === "nervous") p.ell(hx - 30 * u, hy - 24 * u, 3 * u, 5 * u, "#9fd4ff", 2 * u);
@@ -575,6 +614,11 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     p.poly(cone, null, ow);
     for (const f of [0.35, 0.65]) {
       p.stroke(R([[cx - 0.84 * W * f, yb - (1 - f) * 0.56 * HH], [cx + 0.84 * W * f, yb - (1 - f) * 0.56 * HH]]), 1.5 * u, shade(capCol, 0.72));
+    }
+    if (o.gender === "female") {
+      // hair framing the face under the cone (a caping hides the crown, so without this she reads bald/male)
+      if (side) p.ell(cx - 0.14 * W, hc + 0.1 * HH, 0.2 * W, 0.34 * HH, hairCol, ow);
+      else for (const sgn of [-1, 1]) p.ell(cx + sgn * 0.45 * W, hc - 0.02 * HH, 0.1 * W, 0.3 * HH, hairCol, ow);
     }
   }
 };
@@ -921,7 +965,8 @@ export const idleBreath = (t: number, seed = 1) => {
   };
 };
 
-export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts = {}) => {
+export const bodyFront = (p: Pen, outfit: Outfit, opts: FrontOpts = {}) => {
+  const o = genderDefaults(outfit);
   const {
     phase = 0, expr = "neutral", mouthOverride, mode = "stand", look = 0, blink = false, lift = 55, prop = null,
     propHand = "right", zzz = false, squash = 0,
@@ -1266,7 +1311,8 @@ export type BackOpts = {
  * Rear / Back-Facing 2D Character Rig (v3.3 — supports `run`, `hijab`/`caping`, & 2D-welded `HeldProp`!).
  * Use whenever a character walks/runs/rides AWAY from the camera (`-Z`) or faces a building away from camera.
  */
-export const bodyBack = (p: Pen, o: Outfit, opts: BackOpts = {}) => {
+export const bodyBack = (p: Pen, outfit: Outfit, opts: BackOpts = {}) => {
+  const o = genderDefaults(outfit);
   const {
     phase = 0, mode = "stand", armPose = "idle", prop = null, propHand = "right", breath, tilt = 0, light = DEF_LIGHT, seed = 1,
     editorial = false, outlineScale,
@@ -1446,7 +1492,8 @@ const ik = (hip: P2, ank: P2, l1: number, l2: number): P2 => {
   return [hip[0] + l1 * Math.cos(k), hip[1] + l1 * Math.sin(k)];
 };
 
-export const bodySide = (p: Pen, o: Outfit, opts: SideOpts = {}) => {
+export const bodySide = (p: Pen, outfit: Outfit, opts: SideOpts = {}) => {
+  const o = genderDefaults(outfit);
   const {
     phase = 0, expr = "neutral", mouthOverride, mode = "walk", blink = false, stride = 1, light = DEF_LIGHT, seed = 1, prop = null, tilt = 0, editorial = false, outlineScale,
     legKick = 0, headTilt = 0, lookDown = false, armPose = "idle", wave,

@@ -8,6 +8,7 @@ import { Cam, V3, clamp01 } from "./camera";
 import { CARD_K } from "./cardshade";
 import { bakePMREMEnv } from "./assets";
 import { setPBRWetness } from "./pbr";
+import { toneFarField } from "./farField";
 import { PbrProfileId, PbrQualityProfile, resolvePbrProfile } from "./qualityProfile";
 
 const discTex = () =>
@@ -573,6 +574,8 @@ export function applyPBRShotLighting(
   rig.skyMat.uniforms.uStars.value = prof.scatter.stars;
   rig.skyMat.uniforms.uBelowHorizonFade.value = 1.0;
   (rig.skyMat.uniforms.uGroundHazeCol.value as THREE.Color).set(fogColor).multiplyScalar(0.72);
+  // L122: far-field silhouettes follow the live fog colour (aerial perspective, never dissolved by mist).
+  toneFarField(fogColor);
 
   // Tinted clouds matching sky profile (including moody dark clouds in night_rain)
   const cloudKey: LightKey = light === "golden" || light === "day" ? "day" : light;

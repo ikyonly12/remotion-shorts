@@ -277,7 +277,7 @@ function checkEpisode(dir) {
   const linesPath = path.join(dir, "voice", "lines.json");
   if (fs.existsSync(linesPath)) {
     const lines = JSON.parse(fs.readFileSync(linesPath, "utf8")).lines ?? [];
-    const lineToks = lines.flatMap((l) => String(l.text ?? "").split(/\s+/).filter(Boolean).map(normTok));
+    const lineToks = lines.flatMap((l) => String(l.text ?? "").replace(/\[beat[^\]]*\]/g, " ").split(/\s+/).filter(Boolean).map(normTok));
     const wordToks = words.map((w) => normTok(w.word));
     if (lineToks.length !== wordToks.length) warn(`lines.json has ${lineToks.length} tokens but words.json has ${wordToks.length} — re-check alignment`);
     else {

@@ -75,6 +75,26 @@ def is_narrator(speaker: str) -> bool:
     return speaker == "narrator"
 
 
+# L123 — a speaker id that NAMES a gender must be voiced by a voice of that gender (and drawn as that gender:
+# `scripts/qa_cast_gender.mjs` checks the on-screen Outfit). "mbah_"/"dukun"/neutral ids are not guessed.
+FEMALE_PREFIXES = ("bu_", "ibu_", "mbak_", "mbok_", "neng_", "nenek_", "teh_", "eyang_putri", "emak_", "ceu_", "kak_putri")
+MALE_PREFIXES = ("pak_", "bapak_", "mas_", "bang_", "kang_", "om_", "kakek_", "cak_", "eyang_kakung", "aa_")
+
+
+def speaker_gender_hint(speaker: str) -> str | None:
+    s = speaker.lower()
+    if s.startswith(FEMALE_PREFIXES):
+        return "female"
+    if s.startswith(MALE_PREFIXES):
+        return "male"
+    return None
+
+
+def voice_gender(voices: dict, key: str) -> str | None:
+    v = voices.get(key)
+    return v.get("gender") if isinstance(v, dict) else None
+
+
 def resolve_voice_key(line: dict, ep_cfg: dict, dcfg: dict) -> str:
     sp = str(line.get("speaker", "narrator"))
     locked = dcfg["cast"]["recurring"].get(sp)
@@ -256,6 +276,9 @@ def validate(ep_cfg: dict, dcfg: dict, *, slug: str | None = None, root: pathlib
             else:
                 if speaker_voice.setdefault(sp, voice_key) != voice_key:
                     errors.append(f"[VOICE_SPEAKER_SWITCH] {where}: '{sp}' changes voice mid-episode")
+                hint, vg = speaker_gender_hint(sp), voice_gender(voices, voice_key)
+                if hint and vg and hint != vg and not any(e.startswith(f"[VOICE_GENDER_MISMATCH] speaker '{sp}'") for e in errors):
+                    errors.append(f"[VOICE_GENDER_MISMATCH] speaker '{sp}' is a {hint} character (id prefix) but voice '{voice_key}' is {vg} — pick a {hint} voice (`python scripts/voice_direction.py --brief` lists the cast); the on-screen Outfit must say gender: \"{hint}\" too")
     # duplicate voices across different speakers (narrator included)
     owners: dict[str, set[str]] = {}
     for sp, v in speaker_voice.items():
@@ -414,6 +437,8 @@ def self_test() -> int:
         ("non-recurring needs voice", lambda c: c["lines"][2].update(speaker="mas_baru"), "VOICE_UNKNOWN_VOICE"),
         ("narrator pool", lambda c: c.update(default_voice="id_female"), "VOICE_NARRATOR_POOL"),
         ("narrator switch", lambda c: c["lines"][1].update(voice="id_male"), "VOICE_NARRATOR_SWITCH"),
+        ("gender mismatch (ibu with a male voice)", lambda c: c["lines"][2].update(speaker="bu_baru", voice="id_bapak_tegas"), "VOICE_GENDER_MISMATCH"),
+        ("gender mismatch (pak with a female voice)", lambda c: c["lines"][2].update(speaker="pak_baru", voice="id_ibu_gosip"), "VOICE_GENDER_MISMATCH"),
         ("duplicate voice", lambda c: (c["lines"][2].update(speaker="mas_baru", voice="id_bapak_tegas")), "VOICE_CAST_DUP"),
         ("flat arc (episode)", lambda c: [l.update(emotion="neutral_narration") for l in c["lines"]], "VOICE_FLAT_ARC"),
         ("copy-pasted intent", lambda c: [l.update(intent="Bercerita dengan datar saja.") for l in c["lines"]], "VOICE_INTENT"),

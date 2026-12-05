@@ -411,6 +411,18 @@ const hzIntruders = [];
 hzGroup.traverse((obj) => {
   if (!obj.isMesh) return;
   hzBlockBox.setFromObject(obj);
+  // L122: far-field layers are ONE merged mesh per depth ring (whole-ring Box3 always spans the corridor) — test their real vertices instead.
+  if (obj.name.startsWith("far_field_")) {
+    const pos = obj.geometry.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(obj.matrixWorld);
+      if (v.y > 0.25 && hzCorrBox.containsPoint(v)) {
+        hzIntruders.push(`${obj.name}(vertex ${v.x.toFixed(1)},${v.y.toFixed(1)},${v.z.toFixed(1)})`);
+        break;
+      }
+    }
+    return;
+  }
   if (hzBlockBox.max.y > 0.25 && hzBlockBox.intersectsBox(hzCorrBox)) {
     hzIntruders.push(`${obj.name || "hz_mesh"}([${hzBlockBox.min.x.toFixed(1)}..${hzBlockBox.max.x.toFixed(1)}], z=[${hzBlockBox.min.z.toFixed(1)}..${hzBlockBox.max.z.toFixed(1)}])`);
   }

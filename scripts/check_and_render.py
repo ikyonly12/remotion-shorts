@@ -382,13 +382,16 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
         run(["node", "scripts/qa_story_variety.mjs", slug])
     else:
         print("[STORY VARIETY SKIP] --legacy exempt", flush=True)
+    # L122/L123: far background must show the place (no empty fog wall) and the drawn gender must match the voice model.
+    run(["node", "scripts/qa_far_field.mjs", slug] + (["--report"] if legacy else []))
+    run(["node", "scripts/qa_cast_gender.mjs", slug] + (["--report"] if legacy else []))
     run(["node", "scripts/qa_lipsync.mjs", ep_dir] + (["--grandfathered"] if legacy else []))
     # Shot-contrast gate: every same-scene cut must change shot size or camera angle clearly (a cut that is not felt reads as a broken video).
     run(["node", "scripts/qa_shot_contrast.mjs", ep_dir.replace("\\", "/").rstrip("/") + "/story.ts"] + (["--grandfathered"] if legacy else []))
     check_v3_anti_laziness_gates(slug, ep_dir, lines_json, legacy=legacy)
     run(["npx", "tsc", "--noEmit"])
     run(["npx", "eslint", "src/core", ep_dir, "src/Root.tsx"])
-    print("[PREFLIGHT PASS] TypeScript, ESLint, Blueprint, Lipsync, Prop Contract, StoryBreakdown, World Audit, Set Logic, World Collapse Guard, Archetype Structure, Scale, Transitions, Anti-Laziness v3.3, Subtitle CSS, Camera Diversity, Shot Contrast, Story Variety, TTS, & -14 LUFS verified!", flush=True)
+    print("[PREFLIGHT PASS] TypeScript, ESLint, Blueprint, Lipsync, Prop Contract, StoryBreakdown, World Audit, Set Logic, World Collapse Guard, Archetype Structure, Scale, Transitions, Anti-Laziness v3.3, Subtitle CSS, Camera Diversity, Shot Contrast, Story Variety, Far-Field Silhouettes, Cast Gender, TTS, & -14 LUFS verified!", flush=True)
     return dur, int(round(dur * 30))
 
 

@@ -7,6 +7,7 @@ import { V3 } from "./camera";
 import { makePBRMat } from "./pbr";
 import { boxGeo, V } from "./props";
 import type { KeepOutZone } from "./keepOut";
+import { FarFieldOpts, FarFieldTheme, createFarField, inferFarFieldTheme } from "./farField";
 
 export type HorizonBiome = "forest_valley" | "urban_district" | "suburban_rail" | "coastal_bay";
 
@@ -40,7 +41,17 @@ export interface HorizonOpts {
    * code (guard L039, buildings only) let trees and shrubs invade the
    * street corridor. Omit = legacy behaviour.
    */
-  keepOut?: KeepOutZone[];
+  keepOut?: Array<Pick<KeepOutZone, "xMin" | "xMax" | "zMin" | "zMax"> & Partial<KeepOutZone>>;
+  /**
+   * L122 — the story's place in plain words ("kampung dengan kolam", "sawah dekat sungai", "pasar kota").
+   * Picks the far-field silhouette THEME (roofs/palms/bamboo/saung/stilt houses/shophouses ...) so the
+   * far background shows the right place instead of an empty fog wall. Prefer an explicit
+   * `farField.theme`; with neither, the biome default applies (generic kampung), which the
+   * `qa_far_field.mjs` gate flags as a warning for new episodes.
+   */
+  setting?: string;
+  /** Far-field silhouette layer (default ON). `false` is forbidden for new episodes (gate FAR_FIELD_DISABLED). */
+  farField?: false | FarFieldOpts;
 }
 
 function detRand(i: number, k: number, seed = 17): number {
@@ -67,6 +78,8 @@ export function createHorizonEnvironment(opts: HorizonOpts): THREE.Group {
     warmCityLights = false,
     center = [0, 0, 0],
     keepOut = [],
+    setting,
+    farField,
   } = opts;
 
   // Stage 4 (S4d): keep-out guard for the far scatter — a tree / shrub
@@ -131,6 +144,10 @@ export function createHorizonEnvironment(opts: HorizonOpts): THREE.Group {
       const r = innerClearR + 4 + Math.pow(detRand(i, 2, 53), 0.72) * 74;
       const x = Math.cos(a) * r;
       const z = Math.sin(a) * r - 18;
+      // L122 bug fix: the scatter ring is centred on (0, -18) but `innerClearR` was only ever applied
+      // to THAT centre, so a scaled tree could land 4 m from the stage (a shipped episode had a giant tree behind the
+      // pond). Clear the real stage disc (local origin) as well.
+      if (Math.hypot(x, z) < innerClearR + 4) continue;
       // Preserve foreground road/track corridor open near center
       if (Math.abs(x) < corridorHalfW + 1.8 && z > -105 && z < 28) continue;
       // Stage 4 (S4d): never plant a horizon tree inside a keep-out zone
@@ -249,6 +266,26 @@ export function createHorizonEnvironment(opts: HorizonOpts): THREE.Group {
       const rFar = new THREE.Mesh(boxGeo(V(rx - 0.045, baseY + 0.3, -145), V(rx + 0.045, baseY + 0.4, -25), 0, false), extSteelMat);
       g.add(rFar);
     }
+  }
+
+  // 5. L122 far-field silhouettes (default ON): readable place-specific skyline in every direction,
+  // tinted to the live fog by `toneFarField()` so it survives mist / rain / night.
+  if (farField !== false) {
+    const ff = farField ?? {};
+    const fallbackTheme: FarFieldTheme = biome === "urban_district" ? "pasar_kota" : biome === "coastal_bay" ? "pesisir" : "kampung";
+    const theme = ff.theme ?? inferFarFieldTheme(setting, fallbackTheme);
+    g.add(
+      createFarField({
+        ...ff,
+        key,
+        theme,
+        centerWorld: [center[0], center[1], center[2]],
+        baseY,
+        keepOut,
+        corridorHalfW: Math.max(corridorHalfW, 6.5),
+        density: ff.density ?? (biome === "urban_district" ? 0.7 : 1),
+      }),
+    );
   }
 
   return g;

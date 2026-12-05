@@ -1,6 +1,6 @@
 {
  "schema_version": "3.3.0",
- "updated_at": "2026-12-04",
+ "updated_at": "2026-12-05",
  "champion_episode": "wrapped-akun-patungan-rt05",
  "champion_score": 95.0,
  "lessons": [
@@ -1763,6 +1763,30 @@
    ],
    "enforced_by_gate": "scripts/qa_camera.mjs [DOF_SCENE_CUT_BLUR]",
    "rule": "Whenever consecutive shots switch scene (e.g. outdoor street <-> 3D cutaway), DOF_STOPS in story.ts MUST include a fresh DofStop within [shot.a - 5 .. shot.a + 18] targeting the new scene's focal depth so the camera never stays blurred at the previous scene's focus distance."
+  },
+  {
+   "id": "L122_FAR_FIELD_SILHOUETTES_NO_EMPTY_FOG",
+   "category": "worldbuilding",
+   "severity": "critical",
+   "weight": 1.0,
+   "recurrence": 1,
+   "origin_episodes": [
+    "engine_calibration"
+   ],
+   "enforced_by_gate": "scripts/qa_far_field.mjs [FAR_FIELD_THEME_UNSET] [FAR_FIELD_DISABLED] (+ --self-test coverage)",
+   "rule": "The far background of every outdoor shot must show recognisable, story-fitting SILHOUETTES (roofs, palms, bamboo, power poles, minaret, saung, stilt houses, shophouses ...) in all directions — never an empty ground edge + fog + a few lollipop trees. createHorizonEnvironment builds a far-field layer by default (src/core/farField.ts, 3 depth layers x 36 azimuth sectors, tinted to the live fog by toneFarField so mist/rain/night cannot erase it). Every createHorizonEnvironment call MUST say what PLACE it shows: `setting: \"<plain words>\"` (kampung/sawah/sungai/pesisir/pasar/hutan) or `farField: { theme, landmarks? }`; add story landmarks (e.g. minaret, menara_air) when the story names one. `farField:false` is forbidden. Horizon trees must stay outside the stage disc (the ring was centred on z-18, so a scaled tree could stand 4 m behind the stage)."
+  },
+  {
+   "id": "L123_CAST_GENDER_LOOK_VOICE_SCRIPT_MATCH",
+   "category": "acting",
+   "severity": "critical",
+   "weight": 1.0,
+   "recurrence": 1,
+   "origin_episodes": [
+    "engine_calibration"
+   ],
+   "enforced_by_gate": "scripts/qa_cast_gender.mjs [CAST_GENDER_MISMATCH] [CAST_GENDER_UNDECLARED] + voice_direction.py [VOICE_GENDER_MISMATCH]",
+   "rule": "The drawn gender, the voice model gender and the script must agree. Every speaking hero's Outfit declares `gender: \"female\"|\"male\"` (hero presets set it); the renderer then draws feminine cues (lashes, blush, lips, earrings, visible hair even under a caping/hat) so a hat + stout bean can never read male while a woman's voice plays. A speaker id that names a gender (bu_/ibu_/mbak_/neng_ vs pak_/mas_/bang_) must use a voice of that gender (checked BEFORE spending ElevenLabs credits). Bind each speaker id to a named `const OUTFIT_X: Outfit` in the same call as the speaker literal so the gate can verify it. Crowd villagers accept `gender` in CrowdVillagerSpec when the script says 'ibu-ibu' / 'bapak-bapak'."
   }
  ]
 }
