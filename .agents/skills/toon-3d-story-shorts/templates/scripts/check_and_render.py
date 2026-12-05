@@ -385,6 +385,8 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     # L122/L123: far background must show the place (no empty fog wall) and the drawn gender must match the voice model.
     run(["node", "scripts/qa_far_field.mjs", slug] + (["--report"] if legacy else []))
     run(["node", "scripts/qa_cast_gender.mjs", slug] + (["--report"] if legacy else []))
+    # L124: the world must be its OWN place (SitePlan: typology, edges, house grammar, plot rhythm, signatures) — not the same street in a new colour.
+    run(["node", "scripts/qa_site_plan.mjs", slug] + (["--report"] if legacy else []))
     run(["node", "scripts/qa_lipsync.mjs", ep_dir] + (["--grandfathered"] if legacy else []))
     # Shot-contrast gate: every same-scene cut must change shot size or camera angle clearly (a cut that is not felt reads as a broken video).
     run(["node", "scripts/qa_shot_contrast.mjs", ep_dir.replace("\\", "/").rstrip("/") + "/story.ts"] + (["--grandfathered"] if legacy else []))

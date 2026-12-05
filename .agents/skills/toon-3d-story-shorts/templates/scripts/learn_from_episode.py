@@ -894,6 +894,9 @@ def cmd_learn(
         "set_hash": fp.get("set_hash"),
         "dressing": fp.get("dressing", []),
         "cast": fp.get("cast", []),
+        # L124: the site-plan morphology (typology / layout / edges / dominant house DNA / signatures) so the next episode's
+        # novelty gate compares WORLD SHAPE against WORLD SHAPE, not just labels.
+        **({"site": fp["site"]} if fp.get("site") else {}),
     })
     if time_mood and time_mood not in ledger.get("used_time_moods", []):
         ledger.setdefault("used_time_moods", []).append(time_mood)

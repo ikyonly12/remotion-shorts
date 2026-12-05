@@ -20,6 +20,7 @@ import { ScratchStage1 } from "./series/scratch-stage1/ScratchStage1";
 import { ScratchStage2 } from "./series/scratch-stage2/ScratchStage2";
 import { ScratchStage3 } from "./series/scratch-stage3/ScratchStage3";
 import { ScratchStage5 } from "./series/scratch-stage5/ScratchStage5";
+import { ScratchSiteLab } from "./series/scratch-sitelab/ScratchSiteLab";
 
 export const RemotionRoot: React.FC = () => {
 	return (
@@ -192,6 +193,15 @@ export const RemotionRoot: React.FC = () => {
 				id="ScratchStage5"
 				component={ScratchStage5}
 				durationInFrames={150}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			{/* L124 site-lab scratch (story-driven SitePlan visual proof — NOT an episode) */}
+			<Composition
+				id="ScratchSiteLab"
+				component={ScratchSiteLab}
+				durationInFrames={240}
 				fps={30}
 				width={1080}
 				height={1920}

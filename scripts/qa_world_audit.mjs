@@ -227,6 +227,8 @@ function parseStreets(worldTxt) {
       reserveHeroLot,
       layout: str("layout") || "straight",
       ...layoutOpts,
+      edgeLeft: str("edgeLeft") ?? undefined,
+      edgeRight: str("edgeRight") ?? undefined,
       offset,
     });
   }
@@ -300,6 +302,8 @@ export function replayStreets(streets, arch) {
       plazaAt: st.plazaAt,
       plazaLenM: st.plazaLenM,
       plazaExtraM: st.plazaExtraM,
+      edgeLeft: st.edgeLeft,
+      edgeRight: st.edgeRight,
     });
     const [ox, , oz] = st.offset;
     const zones = plan.zones.map((z) => ({ ...z, xMin: z.xMin + ox, xMax: z.xMax + ox, zMin: z.zMin + oz, zMax: z.zMax + oz }));

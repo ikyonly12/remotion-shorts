@@ -52,6 +52,9 @@ const OUTDOOR_CHECKS = [
   { id: "lot_access", must: "see", text: "Dry-land path from the road to the hero lot is visible and unobstructed (no water between road and lot door)." },
   { id: "no_character_in_gutter", must: "not-see", text: "No character standing in, or balancing on the lip of, the gutter." },
   { id: "far_background_silhouettes", must: "see", text: "Beyond the stage, EVERY outdoor shot shows recognisable story-fitting silhouettes in the far background (roofs, palms, bamboo, poles, minaret, saung, stilt houses ... per the horizon farField theme) — not a bare fog wall, a lone lollipop tree or an empty ground edge (L122)." },
+  { id: "site_reads_as_its_own_place", must: "see", text: "The street reads as THIS story's place (typology in SITE_PLAN.md): its edge scenery (sawah / kali / lapangan / tembok / rel / kebun) is visible in the shot, not just a house row on both sides (L124)." },
+  { id: "houses_differ_from_each_other", must: "see", text: "Neighbouring houses differ in roof form, wall material, height/size, facade and add-ons (tangki, antena, jemuran, kanopi ...) and some stand set back behind a fence/yard — no row of look-alike houses (L124)." },
+  { id: "signatures_visible", must: "see", text: "At least one of the SITE_PLAN signature set pieces (sig_*) is visible in an establishing shot (L124)." },
   { id: "no_giant_foliage_on_stage", must: "not-see", text: "No tree / foliage / dark mass dominating the frame behind or over the stage that the breakdown did not declare (horizon trees must stay outside the stage disc)." },
 ];
 const KIND_CHECKS = {

@@ -36,7 +36,7 @@
 // defect, and stays the camera/staging rules' business.
 export interface KeepOutZone {
   id: string;
-  reason: "road" | "gutter" | "hero_lot" | "staging" | "door";
+  reason: "road" | "gutter" | "hero_lot" | "staging" | "door" | "edge_scenery";
   xMin: number;
   xMax: number;
   zMin: number;
@@ -70,6 +70,8 @@ export interface StreetKeepOutInput {
     depthM: number;
   }>;
   legs: Array<{ id: string; axis: "z" | "x"; fixed: number; from: number; to: number; halfWidth: number }>;
+  /** L124: scenery edges (sawah / kali / rel ...) — scatter and dressing must stay out of them. */
+  edgeKeepOut?: Array<{ id: string; xMin: number; xMax: number; zMin: number; zMax: number }>;
 }
 
 /**
@@ -143,6 +145,7 @@ export function computeStreetKeepOutZones(plan: StreetKeepOutInput): KeepOutZone
       });
     }
   }
+  for (const e of plan.edgeKeepOut ?? []) zones.push({ id: e.id, reason: "edge_scenery", xMin: e.xMin, xMax: e.xMax, zMin: e.zMin, zMax: e.zMax });
   return zones;
 }
 

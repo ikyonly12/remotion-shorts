@@ -1,0 +1,398 @@
+{
+  "_doc": "Kampung typology library (L124). A typology is a PLACE TYPE with its own street shape, edge scenery, house DNA, plot rhythm, colours and far-field. src/core/sitePlan.ts rolls a unique SitePlan from one typology (+ optional secondary) and a story tag; nothing here is a finished world. Weights are relative. Edge kinds: houses | sawah | kebun | lapangan | kali | tembok | rel. `structure` = a built-in archetype id whose terrain rules apply (stilt deck / slope / narrow) or null for a flat bespoke setting.",
+  "version": 1,
+  "typologies": {
+    "kampung_tepi_kali": {
+      "name": "Kampung tepi kali",
+      "summary": "Gang di sepanjang kali kecil; satu sisi rumah, sisi lain tanggul + jembatan papan, belakang rumah warga menghadap air.",
+      "keywords": ["kali", "sungai", "selokan", "got", "banjir", "hujan", "lele", "kolam", "irigasi", "mancing", "jembatan", "cuci", "mck"],
+      "structure": null,
+      "farField": "sungai",
+      "landmarks": ["jembatan", "pohon_rimbun", "bambu"],
+      "layouts": { "straight": 3, "bend": 3, "variable_width": 1 },
+      "width": [3.0, 4.2],
+      "length": [44, 58],
+      "edges": [{ "left": "houses", "right": "kali", "w": 4 }, { "left": "kali", "right": "houses", "w": 4 }],
+      "grammar": {
+        "floors": { "1": 8, "2": 2 },
+        "roof": { "pelana_seng": 4, "pelana_genteng": 3, "miring_tunggal": 2, "dak_datar": 1 },
+        "wall": { "plaster": 4, "papan_kayu": 3, "bata_ekspos": 2, "batu_kali": 1 },
+        "facade": { "teras_terbuka": 4, "jendela_nako": 3, "teras_tertutup": 2, "kios": 1 },
+        "extras": { "jemuran": 4, "tangki_air": 2, "antena": 3, "tanaman_rambat": 2, "ac_outdoor": 1 },
+        "width": [4.0, 6.2], "depth": [4.0, 5.6], "age": [0.45, 0.95]
+      },
+      "parcel": { "setback": [0, 2.2], "setbackChance": 0.5, "gap": [0.3, 2.2], "yards": { "jemuran": 3, "kebun_pisang": 3, "tanaman_pot": 3, "kandang_ayam": 1, "sumur": 1 }, "fences": { "pagar_bambu": 4, "tembok_rendah": 2, "terbuka": 3, "pagar_hidup": 2 }, "garden": 0.18 },
+      "palettes": [
+        { "walls": ["#d9d2bd", "#c9d6c3", "#e3cfae", "#bfcdd3"], "accents": ["#5b4a37", "#3f5a4e", "#7a5238"], "roofs": ["#8f5a3f", "#6f7a80", "#a4684a"] },
+        { "walls": ["#cfcab8", "#d8c5a4", "#b9c6b0", "#e1d8c4"], "accents": ["#4b5d6a", "#6a4a34", "#51684f"], "roofs": ["#7b5b4a", "#8b9298", "#996447"] }
+      ],
+      "road": { "pbr": "concrete_floor_damaged_01", "cols": ["#a39f92", "#9a9588"] },
+      "ground": ["#6e6a4c", "#756c50"],
+      "signatures": ["tangga_cuci_kali", "jembatan_papan_warga", "tali_jemuran_menyebrang", "pompa_air_tangan", "keramba_ikan_kecil"]
+    },
+    "kampung_sawah_pematang": {
+      "name": "Kampung tepi sawah",
+      "summary": "Jalan desa dengan rumah di satu sisi dan petak sawah terbuka di sisi lain; pekarangan luas, lumbung dan gubuk jaga.",
+      "keywords": ["sawah", "padi", "petani", "panen", "tani", "burung", "orang-orangan", "irigasi", "traktor", "gabah", "lumbung"],
+      "structure": null,
+      "farField": "sawah",
+      "landmarks": ["lumbung", "teras_sawah", "pohon_rimbun"],
+      "layouts": { "straight": 3, "bend": 2, "variable_width": 2 },
+      "width": [3.4, 4.6],
+      "length": [46, 60],
+      "edges": [{ "left": "houses", "right": "sawah", "w": 4 }, { "left": "sawah", "right": "houses", "w": 4 }],
+      "grammar": {
+        "floors": { "1": 9, "2": 1 },
+        "roof": { "limasan": 4, "pelana_genteng": 4, "perisai": 2, "joglo_kecil": 1 },
+        "wall": { "plaster": 3, "papan_kayu": 3, "gedek": 3, "bata_ekspos": 1 },
+        "facade": { "teras_terbuka": 5, "jendela_nako": 3, "kios": 1 },
+        "extras": { "tumpukan_kayu": 3, "jemuran": 3, "antena": 2, "tanaman_rambat": 2, "kanopi_baja": 1 },
+        "width": [4.6, 7.0], "depth": [4.4, 6.0], "age": [0.3, 0.8]
+      },
+      "parcel": { "setback": [0.6, 3.0], "setbackChance": 0.8, "gap": [1.0, 3.6], "yards": { "kebun_pisang": 4, "jemuran": 3, "pohon_buah": 3, "bale_bambu": 2, "kandang_ayam": 2, "tumpukan_kayu": 2 }, "fences": { "pagar_bambu": 4, "pagar_hidup": 4, "terbuka": 4 }, "garden": 0.22 },
+      "palettes": [
+        { "walls": ["#e3d9bd", "#d6c9a3", "#cdd8bf", "#d9cdb4"], "accents": ["#6a4c30", "#4f6a45", "#7c5a36"], "roofs": ["#a5603f", "#8d5338", "#b86f48"] },
+        { "walls": ["#d8dac4", "#cfc3a0", "#e1d4b6", "#bfcfb7"], "accents": ["#5d4630", "#44603f", "#8a6238"], "roofs": ["#9a583c", "#b0663f", "#7a6a5a"] }
+      ],
+      "road": { "pbr": "concrete_moss", "cols": ["#9a9689", "#8d897c"] },
+      "ground": ["#7a6c4a", "#6f6a46"],
+      "signatures": ["gubuk_jaga_sawah", "orang_orangan_sawah", "saluran_irigasi_kecil", "lumbung_padi_warga", "jemur_gabah_halaman"]
+    },
+    "kampung_pesisir_nelayan": {
+      "name": "Kampung nelayan pesisir",
+      "summary": "Dek papan di atas air laut, rumah panggung, perahu tertambat, jemur ikan dan jaring.",
+      "keywords": ["nelayan", "laut", "pantai", "perahu", "ikan", "jaring", "pesisir", "dermaga", "ombak", "pasang", "asin"],
+      "structure": "kampung_pesisir_panggung",
+      "farField": "pesisir",
+      "landmarks": ["perahu", "pohon_rimbun", "tower_bts"],
+      "layouts": { "straight": 3, "bend": 2, "plaza": 1 },
+      "width": [3.4, 4.2],
+      "length": [42, 56],
+      "edges": [{ "left": "houses", "right": "houses", "w": 1 }],
+      "grammar": {
+        "floors": { "1": 10 },
+        "roof": { "pelana_seng": 5, "miring_tunggal": 3, "pelana_genteng": 1 },
+        "wall": { "papan_kayu": 6, "seng": 2, "gedek": 2 },
+        "facade": { "teras_terbuka": 4, "jendela_nako": 3, "kios": 2 },
+        "extras": { "jemuran": 4, "antena": 3, "tangki_air": 2, "tumpukan_kayu": 1 },
+        "width": [4.2, 6.0], "depth": [4.2, 5.4], "age": [0.5, 1.0], "stilt": true
+      },
+      "parcel": { "setback": [0, 0.8], "setbackChance": 0.2, "gap": [0.4, 1.8], "yards": { "jemuran": 4, "tumpukan_kayu": 2, "tanaman_pot": 2 }, "fences": { "terbuka": 6, "pagar_bambu": 2 }, "garden": 0.12 },
+      "palettes": [
+        { "walls": ["#d8c6a5", "#b8cfd2", "#e2d2b6", "#c3d3c4"], "accents": ["#2d6a80", "#8f523a", "#4e6d7a"], "roofs": ["#7a8b96", "#965844", "#5c7584"] },
+        { "walls": ["#cbb99a", "#c2d6d6", "#ddc9a9", "#d2dccb"], "accents": ["#36707a", "#7c4a34", "#5a7a86"], "roofs": ["#6e8794", "#a15f48", "#506e7a"] }
+      ],
+      "road": { "pbr": "brown_planks_05", "cols": ["#a88f70", "#9c8465"] },
+      "ground": ["#8a7d5e"],
+      "signatures": ["jemur_ikan_asin", "jaring_digantung", "perahu_diperbaiki", "tiang_bendera_rt", "keranjang_ikan_bertumpuk"]
+    },
+    "gang_padat_kota": {
+      "name": "Gang padat kota",
+      "summary": "Gang sempit di antara rumah dua lantai dan kontrakan; kabel semrawut, warung kecil, motor parkir.",
+      "keywords": ["gang", "kontrakan", "kos", "kota", "padat", "jakarta", "kabel", "listrik", "pln", "token", "ojol", "online"],
+      "structure": "gang_padat_kota",
+      "farField": "pasar_kota",
+      "landmarks": ["ruko", "tower_bts", "baliho", "antena_tv"],
+      "layouts": { "straight": 3, "bend": 3, "variable_width": 2, "dead_end": 1 },
+      "width": [2.6, 3.2],
+      "length": [40, 54],
+      "edges": [{ "left": "houses", "right": "houses", "w": 1 }],
+      "grammar": {
+        "floors": { "1": 3, "2": 7 },
+        "roof": { "dak_datar": 5, "pelana_seng": 2, "miring_tunggal": 3, "pelana_silang": 2 },
+        "wall": { "plaster": 6, "bata_ekspos": 2, "seng": 1 },
+        "facade": { "kopel": 4, "ruko_rolling": 3, "balkon": 3, "kios": 2, "jendela_nako": 2 },
+        "extras": { "ac_outdoor": 4, "jemuran": 4, "tangki_air": 4, "antena": 3, "lantai2_darurat": 2, "panel_surya": 1 },
+        "width": [3.6, 5.4], "depth": [4.0, 5.2], "age": [0.35, 0.85]
+      },
+      "parcel": { "setback": [0, 0.5], "setbackChance": 0.15, "gap": [0.15, 0.8], "yards": { "tanaman_pot": 4, "motor": 4, "jemuran": 2 }, "fences": { "terbuka": 6, "pagar_besi": 3 }, "garden": 0.0 },
+      "palettes": [
+        { "walls": ["#e8e0d2", "#cde0d4", "#eddcc2", "#cad9e6", "#e6d2c4"], "accents": ["#3c5c75", "#7a4e36", "#46685e", "#8f523b"], "roofs": ["#a85a3e", "#7a7f84", "#7d5540"] },
+        { "walls": ["#ddd5c6", "#c6d4cc", "#e9d4b8", "#bcc9d6"], "accents": ["#44566a", "#85543a", "#3f6358"], "roofs": ["#8f6a58", "#6f757c", "#a85d40"] }
+      ],
+      "road": { "pbr": "concrete_floor_damaged_01", "cols": ["#a8a296", "#9f9a8e"] },
+      "ground": ["#77694f"],
+      "signatures": ["kabel_semrawut_persimpangan", "warung_pojok_gang", "cermin_cembung_tikungan", "papan_info_rt", "pot_bunga_berjejer"]
+    },
+    "kampung_jawa_pekarangan": {
+      "name": "Kampung Jawa berpekarangan",
+      "summary": "Rumah limasan/joglo kecil di pekarangan luas berpagar bambu, pohon buah, sumur, jarak antarrumah lega.",
+      "keywords": ["jawa", "limasan", "joglo", "pekarangan", "sumur", "ronda", "gotong", "royong", "arisan", "tradisi", "kenduri", "selamatan", "mangga", "rambutan"],
+      "structure": "kampung_jawa_tradisional",
+      "farField": "kampung",
+      "landmarks": ["minaret", "beringin", "kelapa", "menara_air"],
+      "layouts": { "straight": 3, "bend": 2, "plaza": 2, "variable_width": 2 },
+      "width": [3.6, 4.8],
+      "length": [46, 62],
+      "edges": [{ "left": "houses", "right": "houses", "w": 3 }, { "left": "houses", "right": "kebun", "w": 3 }],
+      "grammar": {
+        "floors": { "1": 10 },
+        "roof": { "limasan": 5, "joglo_kecil": 2, "perisai": 2, "pelana_genteng": 2 },
+        "wall": { "plaster": 4, "papan_kayu": 3, "bata_ekspos": 2, "gedek": 1 },
+        "facade": { "teras_terbuka": 6, "jendela_nako": 3, "kios": 1 },
+        "extras": { "antena": 2, "jemuran": 2, "tanaman_rambat": 3, "tumpukan_kayu": 2, "kanopi_baja": 1 },
+        "width": [5.0, 7.2], "depth": [4.6, 6.2], "age": [0.25, 0.75]
+      },
+      "parcel": { "setback": [1.0, 3.2], "setbackChance": 0.9, "gap": [1.4, 4.0], "yards": { "pohon_buah": 4, "sumur": 3, "bale_bambu": 3, "kebun_pisang": 2, "jemuran": 2, "kandang_ayam": 2 }, "fences": { "pagar_bambu": 4, "pagar_hidup": 3, "tembok_rendah": 2, "terbuka": 3 }, "garden": 0.3 },
+      "palettes": [
+        { "walls": ["#eee4cf", "#e2d3b8", "#d2decb", "#e8d6b4", "#dfd4c4"], "accents": ["#694a30", "#7c4c34", "#4f6548", "#8a623c"], "roofs": ["#b25e3c", "#9c5136", "#ba6844"] },
+        { "walls": ["#e6dcc4", "#d9cba8", "#ccd9c2", "#e0d0b0"], "accents": ["#5e4430", "#6f4a30", "#486044"], "roofs": ["#a45a3a", "#c0714a", "#8f4f35"] }
+      ],
+      "road": { "pbr": "asphalt_02", "cols": ["#807d75", "#76736b"] },
+      "ground": ["#7d6e4b", "#72694a"],
+      "signatures": ["pos_ronda_bambu", "sumur_timba_warga", "gerbang_gapura_rt", "bale_bambu_depan", "tanaman_toga_pagar"]
+    },
+    "perumahan_klaster_tua": {
+      "name": "Perumahan klaster lama",
+      "summary": "Deretan rumah tipe seragam era 80-90an dengan carport dan pagar besi; sedikit demi sedikit dimodifikasi warga.",
+      "keywords": ["perumahan", "komplek", "klaster", "satpam", "portal", "iuran", "rt", "rw", "pagar", "carport", "tetangga"],
+      "structure": "perumahan_lama_80an",
+      "farField": "kampung",
+      "landmarks": ["menara_air", "baliho", "tower_bts"],
+      "layouts": { "straight": 3, "t_junction": 1, "plaza": 2, "dead_end": 2, "bend": 1 },
+      "width": [4.2, 5.2],
+      "length": [44, 58],
+      "edges": [{ "left": "houses", "right": "houses", "w": 3 }, { "left": "houses", "right": "lapangan", "w": 2 }],
+      "grammar": {
+        "floors": { "1": 6, "2": 4 },
+        "roof": { "pelana_genteng": 5, "perisai": 3, "dak_datar": 2, "pelana_silang": 1 },
+        "wall": { "plaster": 8, "bata_ekspos": 1 },
+        "facade": { "teras_tertutup": 4, "teras_terbuka": 3, "balkon": 3, "jendela_nako": 1 },
+        "extras": { "kanopi_baja": 4, "ac_outdoor": 3, "tangki_air": 2, "panel_surya": 2, "tanaman_rambat": 1 },
+        "width": [5.4, 7.2], "depth": [5.0, 6.2], "age": [0.2, 0.65]
+      },
+      "parcel": { "setback": [1.2, 2.6], "setbackChance": 1.0, "gap": [0.5, 1.6], "yards": { "tanaman_pot": 4, "motor": 3, "pohon_buah": 1, "jemuran": 1 }, "fences": { "pagar_besi": 5, "tembok_rendah": 3, "pagar_hidup": 2 }, "garden": 0.08 },
+      "palettes": [
+        { "walls": ["#f0e8d8", "#d0e2d5", "#ede0bc", "#cde0ec", "#ecd3c2"], "accents": ["#3a5d78", "#7a583b", "#496c59", "#8c523c"], "roofs": ["#b05f40", "#965139", "#a35a3e"] },
+        { "walls": ["#ece3d0", "#d6e0d0", "#eadcb8", "#d3dde6"], "accents": ["#3f5c70", "#6f5038", "#4a6657"], "roofs": ["#a65a3c", "#8a4d37", "#b3664a"] }
+      ],
+      "road": { "pbr": "asphalt_02", "cols": ["#8a8a86", "#7f7f7b"] },
+      "ground": ["#79704f"],
+      "signatures": ["portal_satpam_portal", "pos_satpam_kecil", "papan_iuran_warga", "lapak_sayur_keliling", "tiang_bendera_klaster"]
+    },
+    "desa_lereng_terasering": {
+      "name": "Desa lereng berundak",
+      "summary": "Rumah berundak mengikuti lereng, tangga batu dan tembok penahan; pemandangan lembah di kejauhan.",
+      "keywords": ["gunung", "lereng", "dingin", "kabut", "bukit", "teh", "kopi", "tangga", "longsor", "mata air", "sayur"],
+      "structure": "desa_lereng_gunung",
+      "farField": "hutan_bukit",
+      "landmarks": ["bambu", "pohon_rimbun", "antena_tv"],
+      "layouts": { "straight": 3, "bend": 3, "variable_width": 2 },
+      "width": [3.4, 4.4],
+      "length": [44, 58],
+      "edges": [{ "left": "houses", "right": "houses", "w": 3 }, { "left": "houses", "right": "kebun", "w": 2 }],
+      "grammar": {
+        "floors": { "1": 8, "2": 2 },
+        "roof": { "pelana_seng": 4, "pelana_genteng": 3, "limasan": 2, "miring_tunggal": 2 },
+        "wall": { "papan_kayu": 4, "batu_kali": 3, "plaster": 3, "seng": 1 },
+        "facade": { "teras_terbuka": 4, "jendela_nako": 4, "kios": 1 },
+        "extras": { "tumpukan_kayu": 4, "jemuran": 3, "cerobong": 3, "antena": 2, "tanaman_rambat": 2 },
+        "width": [4.4, 6.4], "depth": [4.4, 5.8], "age": [0.4, 0.9]
+      },
+      "parcel": { "setback": [0, 1.6], "setbackChance": 0.4, "gap": [0.6, 2.8], "yards": { "tumpukan_kayu": 3, "kebun_pisang": 3, "jemuran": 3, "tanaman_pot": 2, "kandang_ayam": 2 }, "fences": { "pagar_bambu": 4, "tembok_rendah": 3, "terbuka": 3 }, "garden": 0.3 },
+      "palettes": [
+        { "walls": ["#ece5d6", "#d2ded4", "#e6dbc6", "#cedae2"], "accents": ["#5e4b3c", "#3e5b6a", "#78533b", "#4a6552"], "roofs": ["#9c543a", "#6e7a82", "#a86042"] },
+        { "walls": ["#e0d8c6", "#c9d6cc", "#dccfb4", "#c3d0d8"], "accents": ["#574536", "#3a5565", "#6d4b35"], "roofs": ["#8f4f37", "#667279", "#a05c40"] }
+      ],
+      "road": { "pbr": "concrete_moss", "cols": ["#949488", "#8a8a7e"] },
+      "ground": ["#6f6a4a", "#76704f"],
+      "signatures": ["tangga_batu_antar_rumah", "pancuran_bambu_mata_air", "jemur_hasil_kebun", "tungku_kayu_bakar", "pagar_batu_tumpuk"]
+    },
+    "kampung_pinggir_rel": {
+      "name": "Kampung pinggir rel",
+      "summary": "Rumah menempel tanggul rel kereta; jalan sempit, pagar kawat, rumah ditambal dan bersusun seadanya.",
+      "keywords": ["rel", "kereta", "krl", "palang", "pintu", "perlintasan", "stasiun", "bising", "gerbong", "sinyal", "peluit"],
+      "structure": null,
+      "farField": "pasar_kota",
+      "landmarks": ["tower_bts", "antena_tv", "baliho", "cerobong"],
+      "layouts": { "straight": 4, "bend": 2, "dead_end": 1 },
+      "width": [2.8, 3.6],
+      "length": [44, 58],
+      "edges": [{ "left": "houses", "right": "rel", "w": 5 }, { "left": "rel", "right": "houses", "w": 5 }],
+      "grammar": {
+        "floors": { "1": 6, "2": 4 },
+        "roof": { "miring_tunggal": 4, "pelana_seng": 4, "dak_datar": 2, "pelana_silang": 2 },
+        "wall": { "seng": 3, "papan_kayu": 3, "plaster": 3, "bata_ekspos": 2 },
+        "facade": { "kios": 3, "jendela_nako": 3, "kopel": 3, "teras_terbuka": 2, "ruko_rolling": 1 },
+        "extras": { "lantai2_darurat": 4, "antena": 4, "jemuran": 4, "tangki_air": 2, "ac_outdoor": 1 },
+        "width": [3.6, 5.2], "depth": [3.8, 5.0], "age": [0.6, 1.0]
+      },
+      "parcel": { "setback": [0, 0.8], "setbackChance": 0.25, "gap": [0.1, 0.7], "yards": { "jemuran": 4, "motor": 3, "tanaman_pot": 3, "tumpukan_kayu": 2 }, "fences": { "terbuka": 5, "pagar_besi": 2, "pagar_bambu": 2 }, "garden": 0.0 },
+      "palettes": [
+        { "walls": ["#d6cdb8", "#c3cbbd", "#d9c3a4", "#b9c3c8", "#cfc0b0"], "accents": ["#4a5560", "#6b4a35", "#4d6358"], "roofs": ["#7d6a5a", "#868b8f", "#8f5e45"] },
+        { "walls": ["#cbc2ad", "#bcc6b6", "#d4bf9f", "#aebcc4"], "accents": ["#454f5a", "#664630", "#465c52"], "roofs": ["#76665a", "#7e8488", "#8a5a42"] }
+      ],
+      "road": { "pbr": "concrete_floor_damaged_01", "cols": ["#98948a", "#8f8b80"] },
+      "ground": ["#6a6048"],
+      "signatures": ["palang_perlintasan_kecil", "tiang_sinyal_lama", "lapak_dagang_dekat_rel", "jemuran_di_pagar_rel", "pos_jaga_penjaga"]
+    },
+    "kampung_sentra_usaha": {
+      "name": "Kampung sentra usaha rumahan",
+      "summary": "Rumah sekaligus tempat usaha (tahu, tempe, konveksi, bengkel); tembok pabrik kecil di satu sisi, asap dan hasil produksi dijemur.",
+      "keywords": ["tahu", "tempe", "konveksi", "jahit", "bengkel", "usaha", "umkm", "produksi", "pabrik", "pengrajin", "gerabah", "kerupuk", "limbah", "asap"],
+      "structure": null,
+      "farField": "pasar_kota",
+      "landmarks": ["cerobong", "menara_air", "baliho", "ruko"],
+      "layouts": { "straight": 3, "plaza": 2, "bend": 2, "t_junction": 1 },
+      "width": [3.8, 5.0],
+      "length": [44, 58],
+      "edges": [{ "left": "houses", "right": "tembok", "w": 4 }, { "left": "houses", "right": "houses", "w": 2 }],
+      "grammar": {
+        "floors": { "1": 6, "2": 4 },
+        "roof": { "pelana_seng": 4, "dak_datar": 3, "miring_tunggal": 3, "pelana_silang": 2 },
+        "wall": { "plaster": 5, "bata_ekspos": 3, "seng": 2 },
+        "facade": { "ruko_rolling": 4, "kios": 3, "teras_terbuka": 2, "kopel": 2 },
+        "extras": { "cerobong": 4, "kanopi_baja": 3, "tumpukan_kayu": 2, "tangki_air": 3, "antena": 2, "jemuran": 2 },
+        "width": [4.6, 6.8], "depth": [4.8, 6.4], "age": [0.35, 0.85]
+      },
+      "parcel": { "setback": [0, 1.6], "setbackChance": 0.4, "gap": [0.3, 1.8], "yards": { "tumpukan_kayu": 3, "motor": 3, "jemuran": 3, "tanaman_pot": 2 }, "fences": { "terbuka": 4, "pagar_besi": 3, "tembok_rendah": 2 }, "garden": 0.05 },
+      "palettes": [
+        { "walls": ["#e1dacb", "#d1d6c7", "#e3cfae", "#c9d1d6"], "accents": ["#3f5a68", "#7a4a33", "#506a58"], "roofs": ["#8a6a58", "#74797e", "#a35d42"] },
+        { "walls": ["#d9d2c2", "#cad0c2", "#dcc7a6", "#bfc8cf"], "accents": ["#38525f", "#70452f", "#4a6452"], "roofs": ["#7f6050", "#6e7378", "#975a40"] }
+      ],
+      "road": { "pbr": "asphalt_02", "cols": ["#7e7c76", "#74726c"] },
+      "ground": ["#746a4e"],
+      "signatures": ["jemuran_produk_di_rangka", "cerobong_asap_usaha", "gerobak_angkut_produk", "papan_nama_usaha_cat", "tumpukan_bahan_baku"]
+    },
+    "kampung_pesantren_masjid": {
+      "name": "Kampung dekat pondok & masjid",
+      "summary": "Tembok pondok panjang bergerbang di satu sisi, rumah warga di sisi lain; menara masjid mendominasi langit.",
+      "keywords": ["masjid", "pondok", "pesantren", "santri", "ngaji", "azan", "adzan", "tpq", "ustadz", "subuh", "sholat", "salat", "pengajian", "takjil", "ramadan"],
+      "structure": null,
+      "farField": "kampung",
+      "landmarks": ["minaret", "kelapa", "menara_air", "beringin"],
+      "layouts": { "straight": 3, "plaza": 3, "bend": 1 },
+      "width": [3.6, 4.6],
+      "length": [46, 60],
+      "edges": [{ "left": "houses", "right": "tembok", "w": 4 }, { "left": "tembok", "right": "houses", "w": 4 }],
+      "grammar": {
+        "floors": { "1": 8, "2": 2 },
+        "roof": { "pelana_genteng": 4, "perisai": 3, "limasan": 2, "dak_datar": 1 },
+        "wall": { "plaster": 7, "bata_ekspos": 1, "papan_kayu": 1 },
+        "facade": { "teras_terbuka": 5, "kios": 2, "jendela_nako": 3, "teras_tertutup": 1 },
+        "extras": { "antena": 2, "tangki_air": 2, "tanaman_rambat": 3, "jemuran": 3, "panel_surya": 1 },
+        "width": [4.8, 6.6], "depth": [4.4, 5.8], "age": [0.25, 0.7]
+      },
+      "parcel": { "setback": [0.4, 2.2], "setbackChance": 0.7, "gap": [0.8, 2.6], "yards": { "tanaman_pot": 4, "pohon_buah": 3, "jemuran": 3, "bale_bambu": 2 }, "fences": { "tembok_rendah": 4, "pagar_besi": 3, "pagar_hidup": 2, "terbuka": 2 }, "garden": 0.15 },
+      "palettes": [
+        { "walls": ["#f0ead8", "#dfe6d3", "#e8dcc0", "#d4e0dc"], "accents": ["#2f5d4a", "#6a4a30", "#3e6a62"], "roofs": ["#a8603f", "#8c5237", "#b36c4a"] },
+        { "walls": ["#ece4cf", "#d6e0cf", "#e2d6b8", "#cddbd6"], "accents": ["#32604e", "#5f4630", "#3a6660"], "roofs": ["#9d583a", "#845035", "#a9663f"] }
+      ],
+      "road": { "pbr": "asphalt_02", "cols": ["#858379", "#7b7970"] },
+      "ground": ["#7a6e4d"],
+      "signatures": ["gerbang_pondok_lengkung", "bedug_dan_kentongan", "rak_sandal_santri", "jemuran_sarung_panjang", "tempat_wudu_luar"]
+    },
+    "kampung_lapangan_voli": {
+      "name": "Kampung berlapangan",
+      "summary": "Lapangan terbuka (voli/bola) di satu sisi jadi pusat kegiatan warga; rumah menghadap lapangan.",
+      "keywords": ["lapangan", "voli", "bola", "futsal", "tujuhbelasan", "agustusan", "lomba", "panjat", "pinang", "turnamen", "layangan", "anak", "bermain", "olahraga", "senam"],
+      "structure": null,
+      "farField": "kampung",
+      "landmarks": ["beringin", "kelapa", "tower_bts", "menara_air"],
+      "layouts": { "straight": 3, "plaza": 2, "bend": 2 },
+      "width": [3.6, 4.8],
+      "length": [46, 60],
+      "edges": [{ "left": "houses", "right": "lapangan", "w": 4 }, { "left": "lapangan", "right": "houses", "w": 4 }],
+      "grammar": {
+        "floors": { "1": 8, "2": 2 },
+        "roof": { "pelana_genteng": 4, "pelana_seng": 3, "perisai": 2, "limasan": 1, "dak_datar": 1 },
+        "wall": { "plaster": 6, "bata_ekspos": 2, "papan_kayu": 2 },
+        "facade": { "teras_terbuka": 5, "kios": 3, "jendela_nako": 2, "teras_tertutup": 1 },
+        "extras": { "antena": 3, "jemuran": 3, "tangki_air": 2, "tanaman_rambat": 2, "ac_outdoor": 1 },
+        "width": [4.6, 6.6], "depth": [4.4, 5.8], "age": [0.3, 0.8]
+      },
+      "parcel": { "setback": [0.3, 2.0], "setbackChance": 0.6, "gap": [0.6, 2.4], "yards": { "tanaman_pot": 3, "motor": 3, "jemuran": 3, "pohon_buah": 2, "bale_bambu": 2 }, "fences": { "pagar_besi": 3, "tembok_rendah": 3, "terbuka": 3, "pagar_hidup": 2 }, "garden": 0.1 },
+      "palettes": [
+        { "walls": ["#ebe2cc", "#d9e0cb", "#e6d4b0", "#d0dde3", "#e8cdbb"], "accents": ["#3d6a8a", "#7c4a34", "#476a56"], "roofs": ["#b05f40", "#8a5640", "#9aa0a4"] },
+        { "walls": ["#e4dac2", "#d2dbc4", "#e0cca6", "#c8d6de"], "accents": ["#386282", "#744530", "#42624f"], "roofs": ["#a65a3c", "#835038", "#8e949a"] }
+      ],
+      "road": { "pbr": "asphalt_02", "cols": ["#86847b", "#7c7a71"] },
+      "ground": ["#76704c", "#6e6a48"],
+      "signatures": ["tiang_voli_net_lapangan", "gawang_bambu_kecil", "bangku_penonton_papan", "umbul_umbul_lomba", "gerobak_es_pinggir_lapangan"]
+    },
+    "kampung_pinggir_hutan_kebun": {
+      "name": "Kampung pinggir kebun & hutan",
+      "summary": "Rumah kayu/bambu dengan kebun pisang-singkong-bambu rapat di sisi jalan; ayam berkeliaran, kayu bakar bertumpuk.",
+      "keywords": ["kebun", "hutan", "bambu", "pisang", "singkong", "ayam", "kayu", "pocong", "hantu", "mistis", "angker", "gelap", "malam", "ladang", "monyet", "ular", "tebang"],
+      "structure": null,
+      "farField": "hutan_bukit",
+      "landmarks": ["bambu", "pohon_rimbun", "beringin", "antena_tv"],
+      "layouts": { "straight": 3, "bend": 3, "dead_end": 2 },
+      "width": [3.0, 4.0],
+      "length": [44, 58],
+      "edges": [{ "left": "houses", "right": "kebun", "w": 5 }, { "left": "kebun", "right": "houses", "w": 5 }],
+      "grammar": {
+        "floors": { "1": 10 },
+        "roof": { "pelana_seng": 4, "miring_tunggal": 3, "limasan": 2, "pelana_genteng": 2 },
+        "wall": { "papan_kayu": 5, "gedek": 4, "plaster": 2, "batu_kali": 1 },
+        "facade": { "teras_terbuka": 5, "jendela_nako": 3, "kios": 1 },
+        "extras": { "tumpukan_kayu": 5, "jemuran": 3, "tanaman_rambat": 4, "antena": 1, "cerobong": 1 },
+        "width": [4.0, 5.8], "depth": [4.0, 5.4], "age": [0.55, 1.0]
+      },
+      "parcel": { "setback": [0.6, 2.8], "setbackChance": 0.75, "gap": [1.2, 4.2], "yards": { "kebun_pisang": 5, "kandang_ayam": 3, "tumpukan_kayu": 3, "sumur": 2, "bale_bambu": 2, "pohon_buah": 2 }, "fences": { "pagar_bambu": 5, "pagar_hidup": 3, "terbuka": 3 }, "garden": 0.35 },
+      "palettes": [
+        { "walls": ["#cdbf9f", "#b9c0a4", "#d6c8a8", "#c4b49a"], "accents": ["#5a4630", "#4a5f3e", "#6e4e32"], "roofs": ["#7a6048", "#6d7378", "#8a5a40"] },
+        { "walls": ["#c4b698", "#b2bb9c", "#cfc09f", "#bbab92"], "accents": ["#52402c", "#44593a", "#654630"], "roofs": ["#725a44", "#666c70", "#80553c"] }
+      ],
+      "road": { "pbr": "concrete_moss", "cols": ["#8f8c80", "#858276"] },
+      "ground": ["#6a6044", "#625a40"],
+      "signatures": ["saung_istirahat_kebun", "pagar_bambu_miring", "tumpukan_kayu_bakar_tinggi", "kandang_ayam_bambu", "lampu_teplok_gantung"]
+    },
+    "kampung_pasar_tradisional": {
+      "name": "Kampung pasar tradisional",
+      "summary": "Ruko berjajar dengan lapak, terpal, dan gerobak; jalan sibuk dan lebar di bagian tengah.",
+      "keywords": ["pasar", "lapak", "pedagang", "dagang", "pembeli", "tawar", "timbangan", "terpal", "preman", "retribusi", "sayur", "ikan", "ayam potong", "bakul"],
+      "structure": null,
+      "farField": "pasar_kota",
+      "landmarks": ["ruko", "baliho", "tower_bts", "menara_air"],
+      "layouts": { "plaza": 4, "variable_width": 3, "straight": 2, "t_junction": 1 },
+      "width": [4.2, 5.4],
+      "length": [44, 56],
+      "edges": [{ "left": "houses", "right": "houses", "w": 1 }],
+      "grammar": {
+        "floors": { "1": 3, "2": 7 },
+        "roof": { "dak_datar": 4, "pelana_seng": 3, "miring_tunggal": 3, "pelana_silang": 1 },
+        "wall": { "plaster": 6, "bata_ekspos": 2, "seng": 1 },
+        "facade": { "ruko_rolling": 6, "kios": 4, "balkon": 2, "kopel": 1 },
+        "extras": { "kanopi_baja": 5, "ac_outdoor": 3, "antena": 2, "tangki_air": 2, "lantai2_darurat": 1 },
+        "width": [4.8, 6.6], "depth": [4.8, 6.2], "age": [0.35, 0.9]
+      },
+      "parcel": { "setback": [0, 0.4], "setbackChance": 0.1, "gap": [0.1, 0.5], "yards": { "motor": 4, "tumpukan_kayu": 1 }, "fences": { "terbuka": 8 }, "garden": 0.0 },
+      "palettes": [
+        { "walls": ["#e8dec8", "#d6d9c8", "#ecd2b0", "#c8d3d9", "#e4c8b8"], "accents": ["#a8452e", "#2f5f7a", "#d49c24", "#3f6a52"], "roofs": ["#8a6a58", "#7a8086", "#b0603f"] },
+        { "walls": ["#e0d5be", "#cdd2c0", "#e6c9a6", "#bfcbd2"], "accents": ["#9a3f2a", "#2a5670", "#c48f20", "#386048"], "roofs": ["#7e6050", "#70767c", "#a55a3a"] }
+      ],
+      "road": { "pbr": "asphalt_02", "cols": ["#77756f", "#6d6b65"] },
+      "ground": ["#72684c"],
+      "signatures": ["lapak_terpal_biru", "timbangan_gantung_gede", "gerobak_dorong_parkir", "papan_harga_kapur", "tumpukan_peti_kayu"]
+    },
+    "kampung_betawi_pinggir_kota": {
+      "name": "Kampung campuran pinggir kota",
+      "summary": "Rumah lama berdampingan dengan rumah modern dan kontrakan; selokan terbuka, lapak kecil, tiang listrik penuh kabel.",
+      "keywords": ["betawi", "pinggir", "campuran", "kontrakan", "selokan", "ondel", "palang", "sunat", "hajatan", "tenda", "dangdut", "kondangan", "toa", "speaker", "nikahan"],
+      "structure": null,
+      "farField": "kampung",
+      "landmarks": ["minaret", "tower_bts", "baliho", "kelapa"],
+      "layouts": { "straight": 2, "bend": 3, "variable_width": 3, "plaza": 2 },
+      "width": [3.2, 4.4],
+      "length": [44, 58],
+      "edges": [{ "left": "houses", "right": "houses", "w": 3 }, { "left": "houses", "right": "kali", "w": 2 }, { "left": "houses", "right": "lapangan", "w": 1 }],
+      "grammar": {
+        "floors": { "1": 5, "2": 5 },
+        "roof": { "pelana_genteng": 3, "pelana_seng": 3, "dak_datar": 3, "perisai": 2, "pelana_silang": 2, "miring_tunggal": 1 },
+        "wall": { "plaster": 5, "bata_ekspos": 2, "papan_kayu": 2, "batu_kali": 1 },
+        "facade": { "teras_terbuka": 3, "teras_tertutup": 2, "kopel": 2, "balkon": 2, "kios": 2, "jendela_nako": 2 },
+        "extras": { "antena": 3, "jemuran": 3, "tangki_air": 3, "ac_outdoor": 2, "lantai2_darurat": 2, "kanopi_baja": 2, "tanaman_rambat": 1 },
+        "width": [4.2, 6.6], "depth": [4.2, 5.8], "age": [0.25, 0.95]
+      },
+      "parcel": { "setback": [0, 2.4], "setbackChance": 0.5, "gap": [0.3, 2.4], "yards": { "tanaman_pot": 3, "motor": 3, "jemuran": 3, "pohon_buah": 2, "kandang_ayam": 1, "sumur": 1 }, "fences": { "pagar_besi": 3, "tembok_rendah": 3, "pagar_bambu": 2, "terbuka": 3 }, "garden": 0.12 },
+      "palettes": [
+        { "walls": ["#e6dcc6", "#cfd9cc", "#ecd0b4", "#c4d2dc", "#e0c9bd"], "accents": ["#3a5f7c", "#8a4e34", "#4a6a58", "#7a5a38"], "roofs": ["#a85a3e", "#7a7f84", "#8f5a44"] },
+        { "walls": ["#dfd5bd", "#c8d4c4", "#e6c9a8", "#bccbd6"], "accents": ["#365a76", "#804630", "#44624f", "#70502f"], "roofs": ["#9f533a", "#70757a", "#85523c"] }
+      ],
+      "road": { "pbr": "concrete_floor_damaged_01", "cols": ["#a09c90", "#96928a"] },
+      "ground": ["#746a4c", "#6c6448"],
+      "signatures": ["tenda_hajatan_terpasang", "tiang_listrik_kabel_penuh", "selokan_terbuka_papan", "warung_rokok_pinggir", "spanduk_acara_warga"]
+    }
+  }
+}

@@ -164,6 +164,8 @@ function checkBuiltStreet(street, arch) {
       plazaAt: street.plazaAt,
       plazaLenM: street.plazaLenM,
       plazaExtraM: street.plazaExtraM,
+      edgeLeft: street.edgeLeft,
+      edgeRight: street.edgeRight,
     });
   } catch (err) {
     // The builder's own rejection (e.g. [ARCHETYPE_STRUCTURE] for a bad

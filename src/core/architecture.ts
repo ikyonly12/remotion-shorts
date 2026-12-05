@@ -20,6 +20,10 @@ import { SurfaceRegistry, createSurfaceRegistry } from "./surfaceRegistry";
 import { createWaterFeature } from "./water";
 import { KeepOutZone, computeStreetKeepOutZones, doorKeepOutZone } from "./keepOut";
 import { filterPlantSpecs } from "./plantSpecies";
+import { DEFAULT_GRAMMAR_MIX, HouseSpec, createGrammarHouse, hashRand, rollHouseSpec } from "./houseGrammar";
+import { EdgeKind, EdgePlan, FenceKind, YardKind, computeEdgePlan, createEdgeRow, createYard } from "./frontage";
+import { weightedPick } from "./typologies";
+import type { SitePlan } from "./sitePlan";
 
 /** Re-exported so headless gates (`qa_world_audit.mjs` → `replayStreets`) can compute keep-out zones from a replayed surface plan without importing a second module. */
 export { computeStreetKeepOutZones } from "./keepOut";
@@ -54,7 +58,10 @@ export type BuildingKind =
   | "house_limasan"
   | "house_stilt_wood"
   | "warung_shophouse"
-  | "corner_kiosk";
+  | "corner_kiosk"
+  /** L124: house assembled by `houseGrammar.ts` from the site's grammar mix (ground / stilt variant). */
+  | "house_grammar"
+  | "house_grammar_stilt";
 
 /**
  * Stage 5 (S9a/S9b) — an archetype is a STRUCTURE, not a palette (audit
@@ -107,10 +114,11 @@ export const HEAVY_GROUND_KINDS: BuildingKind[] = [
   "house_limasan",
   "warung_shophouse",
   "corner_kiosk",
+  "house_grammar",
 ];
 
 /** The only kind that may stand on a stilt deck: a house built on stilts. */
-export const STILT_KINDS: BuildingKind[] = ["house_stilt_wood"];
+export const STILT_KINDS: BuildingKind[] = ["house_stilt_wood", "house_grammar_stilt"];
 
 /**
  * Structural identity of every built-in archetype (S9a). A bespoke
@@ -122,31 +130,31 @@ export const STILT_KINDS: BuildingKind[] = ["house_stilt_wood"];
 export const ARCHETYPE_STRUCTURES: Record<string, ArchetypeStructure> = {
   gang_padat_kota: {
     terrain: "narrow",
-    houseKinds: ["house_2f_balkon", "house_2f_kontrakan", "warung_shophouse", "house_1f_classic", "house_perumahan_kluster"],
+    houseKinds: ["house_2f_balkon", "house_2f_kontrakan", "warung_shophouse", "house_1f_classic", "house_perumahan_kluster", "house_grammar"],
     requiresWater: null,
     features: ["narrow_alley", "two_storey_ruko"],
   },
   kampung_jawa_tradisional: {
     terrain: "flat",
-    houseKinds: ["house_limasan", "house_1f_classic", "warung_shophouse", "corner_kiosk"],
+    houseKinds: ["house_limasan", "house_1f_classic", "warung_shophouse", "corner_kiosk", "house_grammar"],
     requiresWater: null,
     features: [],
   },
   perumahan_lama_80an: {
     terrain: "flat",
-    houseKinds: ["house_perumahan_kluster", "house_2f_balkon", "house_1f_classic", "corner_kiosk"],
+    houseKinds: ["house_perumahan_kluster", "house_2f_balkon", "house_1f_classic", "corner_kiosk", "house_grammar"],
     requiresWater: null,
     features: [],
   },
   kampung_pesisir_panggung: {
     terrain: "stilt_deck",
-    houseKinds: ["house_stilt_wood"],
+    houseKinds: ["house_stilt_wood", "house_grammar_stilt"],
     requiresWater: "sea",
     features: ["sea", "stilt_houses", "pier", "boats"],
   },
   desa_lereng_gunung: {
     terrain: "slope",
-    houseKinds: ["house_limasan", "house_stilt_wood", "house_1f_classic", "house_2f_balkon", "corner_kiosk"],
+    houseKinds: ["house_limasan", "house_stilt_wood", "house_1f_classic", "house_2f_balkon", "corner_kiosk", "house_grammar"],
     requiresWater: null,
     features: ["stepped_terraces", "retaining_walls", "door_steps"],
   },
@@ -1123,6 +1131,11 @@ export interface VillageStreetOpts {
   sideDetail?: HouseSideDetail;
   /** Story-specific visual setting palette (`L089`) so each episode can author bespoke colors, road material, width & building mix instead of forcing a generic preset template. */
   customPalette?: StreetPaletteSpec;
+  /** L124: what lines the left / right side of the road (`houses` | sawah | kebun | lapangan | kali | tembok | rel). Paste from `SITE_PLAN.street`. */
+  edgeLeft?: EdgeKind;
+  edgeRight?: EdgeKind;
+  /** L124: the episode's SitePlan (`src/series/<slug>/site.ts`): house grammar, plot rhythm (setbacks / yards / fences) and palette. Without it the street renders exactly as before. */
+  site?: SitePlan;
 }
 
 const ARCHETYPE_PALETTES: Record<string, StreetPaletteSpec> = {
@@ -1240,9 +1253,15 @@ export interface StreetSurfaceOpts {
   plazaExtraM?: number;
   /** Optional custom visual setting palette (passed automatically by `createVillageStreet`). */
   customPalette?: StreetPaletteSpec;
+  /** L124: what lines the left / right side of the road (default `houses`). Non-house edges need a straight-ish layout and a hero lot on the other side. */
+  edgeLeft?: EdgeKind;
+  edgeRight?: EdgeKind;
 }
 
 export interface StreetSurfacePlan {
+  /** L124: canal water / footbridge decks / ground split / keep-out of the non-house edges. */
+  edges: EdgePlan;
+  edgeKeepOut: EdgePlan["keepOut"];
   zones: SurfaceZone[];
   /** Which side the gutter ended up on (null when no gutter — the default). */
   gutterSide: "left" | "right" | null;
@@ -1431,6 +1450,18 @@ export function computeStreetSurfaceZones(opts: StreetSurfaceOpts): StreetSurfac
   const key = opts.key;
   const resW = reserveHeroLot?.width ?? 6.2;
 
+  // L124: non-house edges (sawah / kali / rel ...) replace a house row — they cannot share the street with a
+  // cross-road / widened plaza pad, and the hero lot must stand on the side that still has houses.
+  const edgeIsOpen = (e?: EdgeKind): boolean => Boolean(e) && e !== "houses";
+  if (edgeIsOpen(opts.edgeLeft) || edgeIsOpen(opts.edgeRight)) {
+    if (layout === "plaza" || layout === "t_junction" || reserveHeroLot?.side === "t_junction") {
+      throw new Error(`[EDGE_LAYOUT] Street '${key}': edge ${opts.edgeLeft ?? "houses"}|${opts.edgeRight ?? "houses"} cannot combine with layout '${layout}' (cross-road / plaza pad would cut through the edge). Use straight / bend / variable_width / dead_end.`);
+    }
+    if ((reserveHeroLot?.side === "left" && edgeIsOpen(opts.edgeLeft)) || (reserveHeroLot?.side === "right" && edgeIsOpen(opts.edgeRight))) {
+      throw new Error(`[EDGE_HERO_LOT] Street '${key}': the hero lot is on the '${reserveHeroLot?.side}' side, which is a '${reserveHeroLot?.side === "left" ? opts.edgeLeft : opts.edgeRight}' edge — a hero lot needs a house side.`);
+    }
+  }
+
   // Stage 3 (S1a): the legs are the plan — every zone below is derived
   // from them, so a `"bend"` / `"plaza"` / `"dead_end"` street registers
   // the zones its meshes actually build (same function the builder uses).
@@ -1450,6 +1481,7 @@ export function computeStreetSurfaceZones(opts: StreetSurfaceOpts): StreetSurfac
     reserveHeroLot,
   });
   const entryLeg = plan.legs[0];
+  const edges = computeEdgePlan({ key, legs: plan.legs, edgeLeft: opts.edgeLeft, edgeRight: opts.edgeRight });
   const roadEdge = entryLeg.halfWidth + 0.9;
   // House setback is INDEPENDENT of the gutter: every building kind
   // projects a porch roof / eaves / carport / stilt stair 0.63–1.80 m in
@@ -1489,8 +1521,12 @@ export function computeStreetSurfaceZones(opts: StreetSurfaceOpts): StreetSurfac
         zones.push({ id: `${key}_road_${leg.id}_b`, kind: "road", xMin: gx + 0.34, xMax: re, zMin: z0, zMax: z1, topY: 0.006 });
         zones.push({ id: `${key}_gutter_water_${leg.id}`, kind: "water", xMin: gx - 0.22, xMax: gx + 0.22, zMin: z0, zMax: z1, topY: 0.025 });
       }
-      zones.push({ id: `${key}_ground_${leg.id}_west`, kind: "ground", xMin: -STREET_GROUND_HALF, xMax: -re, zMin: z0 - 2, zMax: z1 + 2, topY: -0.02 });
-      zones.push({ id: `${key}_ground_${leg.id}_east`, kind: "ground", xMin: re, xMax: STREET_GROUND_HALF, zMin: z0 - 2, zMax: z1 + 2, topY: -0.02 });
+      const splitL = edges.groundSplit[`${leg.id}:left`];
+      const splitR = edges.groundSplit[`${leg.id}:right`];
+      if (splitL) splitL.forEach((sp, i) => zones.push({ id: `${key}_ground_${leg.id}_west${i}`, kind: "ground", xMin: sp.xMin, xMax: sp.xMax, zMin: z0 - 2, zMax: z1 + 2, topY: -0.02 }));
+      else zones.push({ id: `${key}_ground_${leg.id}_west`, kind: "ground", xMin: -STREET_GROUND_HALF, xMax: -re, zMin: z0 - 2, zMax: z1 + 2, topY: -0.02 });
+      if (splitR) splitR.forEach((sp, i) => zones.push({ id: `${key}_ground_${leg.id}_east${i}`, kind: "ground", xMin: sp.xMin, xMax: sp.xMax, zMin: z0 - 2, zMax: z1 + 2, topY: -0.02 }));
+      else zones.push({ id: `${key}_ground_${leg.id}_east`, kind: "ground", xMin: re, xMax: STREET_GROUND_HALF, zMin: z0 - 2, zMax: z1 + 2, topY: -0.02 });
     } else {
       // Side leg along X: road + ground strips run along X.
       const x0 = leg.from;
@@ -1542,6 +1578,7 @@ export function computeStreetSurfaceZones(opts: StreetSurfaceOpts): StreetSurfac
   // deck overlaps sea + ground by design (a solid deck over water —
   // `resolveSurfaceAt` prioritises deck, so a prop on the pier resolves
   // to the pier, not the sea below it).
+  zones.push(...edges.water, ...edges.decks);
   const seaPlan = computeStreetSea(key, opts.archetype, lengthM, roadEdge, reserveHeroLot);
   if (seaPlan.sea) zones.push(seaPlan.sea);
   if (seaPlan.pier) zones.push(seaPlan.pier);
@@ -1600,7 +1637,7 @@ export function computeStreetSurfaceZones(opts: StreetSurfaceOpts): StreetSurfac
     zones.push({ id: `${key}_lot_${reserveHeroLot.side}`, kind: "terrace", xMin: lotX - 2.1, xMax: lotX + 2.1, zMin: lotZ - resW / 2, zMax: lotZ + resW / 2, topY: 0 });
   }
 
-  return { zones, gutterSide, gutterX, roadEdge, wallFaceDist, heroLots, legs: plan.legs, layoutPlan: plan, sea: seaPlan, slope: slopePlan };
+  return { zones, gutterSide, gutterX, roadEdge, wallFaceDist, heroLots, legs: plan.legs, layoutPlan: plan, sea: seaPlan, slope: slopePlan, edges, edgeKeepOut: edges.keepOut };
 }
 
 /**
@@ -1688,7 +1725,8 @@ export function createVillageStreet(opts: VillageStreetOpts): {
     alleyWidthM: number;
   };
 } {
-  const pal = resolveStreetPalette(opts.archetype, opts.customPalette, opts.alleyWidthM ?? 4.4);
+  const site = opts.site;
+  const pal = resolveStreetPalette(opts.archetype, opts.customPalette ?? site?.palette, opts.alleyWidthM ?? site?.street.alleyWidthM ?? 4.4);
   const {
     key,
     assets,
@@ -1707,8 +1745,10 @@ export function createVillageStreet(opts: VillageStreetOpts): {
     plazaAt,
     plazaLenM,
     plazaExtraM,
-    customPalette,
+    edgeLeft,
+    edgeRight,
   } = opts;
+  const customPalette = opts.customPalette ?? site?.palette;
 
   // Stage 5 (S9a/S9b): the archetype is a structure, not a palette.
   const structure = resolveArchetypeStructure(opts.archetype);
@@ -1741,7 +1781,7 @@ export function createVillageStreet(opts: VillageStreetOpts): {
   // `"plaza"` / `"dead_end"` street is genuinely shaped by its layout.
   const plan = computeStreetSurfaceZones({
     key, archetype: opts.archetype, alleyWidthM, lengthM, withDrainGutter, reserveHeroLot, layout,
-    seed, bendDir, bendAt, bendLegM, widthProfile, plazaAt, plazaLenM, plazaExtraM, customPalette,
+    seed, bendDir, bendAt, bendLegM, widthProfile, plazaAt, plazaLenM, plazaExtraM, customPalette, edgeLeft, edgeRight,
   });
   const legs = plan.legs;
   const entryLeg = legs[0];
@@ -1752,6 +1792,8 @@ export function createVillageStreet(opts: VillageStreetOpts): {
     if (z.kind === "water") continue;
     registry.register(z);
   }
+  // L124: canal water of a `kali` edge — same ids/bounds as the pure plan, registered through the unified water path.
+  for (const wz of plan.edges.water) createWaterFeature(registry, { id: wz.id, xMin: wz.xMin, xMax: wz.xMax, zMin: wz.zMin, zMax: wz.zMax, topY: wz.topY });
   const { gutterX, gutterSide } = plan;
   // Stage 4 (S4a): keep-out zones for this street — plan-derived (road /
   // gutter / hero lot / staging) now; one door zone per house front is
@@ -2022,6 +2064,11 @@ export function createVillageStreet(opts: VillageStreetOpts): {
   // single-leg street (same `idx` order, same seeds, same positions) —
   // shipped straight streets render byte-identical.
   let idx = 0;
+  // L124: grammar houses can be wider than the legacy kinds (+ roof eaves) — the hero-lot trigger must clear the widest one.
+  const grammarMix = site?.grammar ?? DEFAULT_GRAMMAR_MIX;
+  const maxHouseW = site ? Math.max(MAX_HOUSE_WIDTH_M, grammarMix.width[1] + 0.8) : MAX_HOUSE_WIDTH_M;
+  const recentSpecs = new Map<string, Array<{ roof: string; wall: string; facade: string }>>();
+  const siteReport: { houses: Array<Record<string, unknown>>; edges: string[] } = { houses: [], edges: [] };
   const rightHouseAnchors: Array<{ x: number; z: number; eaveY: number }> = [];
   const leftHouseAnchors: Array<{ x: number; z: number; eaveY: number }> = [];
   /** Axis-aligned box spanning [s0..s1] along a leg and [lat0..lat1] laterally (for garden terraces). */
@@ -2037,6 +2084,9 @@ export function createVillageStreet(opts: VillageStreetOpts): {
     const legGutterX = gutterXForLeg(leg);
     for (const side of [-1, 1] as const) {
       const sideLabel: "left" | "right" = side < 0 ? "left" : "right";
+      // L124: a non-house edge (sawah / kali / rel ...) replaces this house row on every Z leg.
+      const sideEdge = sideLabel === "left" ? edgeLeft : edgeRight;
+      if (leg.axis === "z" && sideEdge && sideEdge !== "houses") continue;
       let curS = leg.from + 0.06 * legLen;
       const endS = leg.to - 0.08 * legLen;
       let lotRecorded = false;
@@ -2044,7 +2094,7 @@ export function createVillageStreet(opts: VillageStreetOpts): {
         // Reserve an explicit open roadside lot if requested on this side.
         // Hero lots live on the ENTRY leg only (the lot's z is a main-leg
         // coordinate); a side leg never records one.
-        if (leg === entryLeg && reserveHeroLot && reserveHeroLot.side === sideLabel && !lotRecorded && curS + MAX_HOUSE_WIDTH_M >= reserveHeroLot.z - resW * 0.5) {
+        if (leg === entryLeg && reserveHeroLot && reserveHeroLot.side === sideLabel && !lotRecorded && curS + maxHouseW >= reserveHeroLot.z - resW * 0.5) {
           // Stage 5 titipan (audit ep09): the old trigger used a hardcoded
           // 2.6 m margin — a house starting just before the lot (its width
           // is 5–7.4 m) spanned 1.62 m INTO the lot before the reservation
@@ -2070,7 +2120,7 @@ export function createVillageStreet(opts: VillageStreetOpts): {
         idx++;
         const bSeed = seed * 31 + idx * 17;
         // v3.3 Spatial Morphology: open hillside garden / stone retaining wall breaks corridor monotony in rural/suburban archetypes!
-        if (pal.openGardenChance > 0 && idx > 1 && srnd(bSeed, 19) < pal.openGardenChance) {
+        if (pal.openGardenChance > 0 && idx > 1 && (site ? hashRand(bSeed, 19) : srnd(bSeed, 19)) < pal.openGardenChance) {
           const gapW = 4.2 + srnd(bSeed, 20) * 2.2;
           const sMid = curS + gapW * 0.5;
           const stoneMat = makePBRMat({
@@ -2122,30 +2172,65 @@ export function createVillageStreet(opts: VillageStreetOpts): {
           continue;
         }
         const kind = pal.kinds[(idx + Math.floor(r(idx * 3) * pal.kinds.length)) % pal.kinds.length];
-        const bldg = createModularBuilding({
-          key: `${key}_b${idx}`,
-          kind,
-          assets,
-          seed: bSeed,
-          wallCol: pal.walls[idx % pal.walls.length],
-          accentCol: pal.accents[idx % pal.accents.length],
-          roofCol: pal.roofs[idx % pal.roofs.length],
-          houseNumber: `No. ${String(idx * 2).padStart(2, "0")}`,
-          yearPlaque: kind === "house_1f_classic" ? String(1982 + (idx % 12)) : undefined,
-          posterLines:
-            pal.posterLines === null
-              ? undefined
-              : pal.posterLines
-                ? (idx % 3 === 0 ? pal.posterLines : undefined)
-                : idx % 3 === 0
-                  ? ["JADWAL RONDA", `RT 0${(idx % 6) + 1}`]
-                  : undefined,
-          withNightLamp: nightLampsOn,
-          sideDetail,
-        });
+        const isGrammar = kind === "house_grammar" || kind === "house_grammar_stilt";
+        const parcelMix = site?.parcel ?? null;
+        let houseSpec: HouseSpec | null = null;
+        let bldg: THREE.Group;
+        if (isGrammar) {
+          // L124: the house is ASSEMBLED (floors / roof / wall / facade / extras / age) from the site's grammar mix.
+          houseSpec = rollHouseSpec({
+            mix: kind === "house_grammar_stilt" ? { ...grammarMix, stilt: true } : grammarMix,
+            pal,
+            seed: bSeed,
+            idx,
+            minGap: parcelMix?.gap[0] ?? 0.8,
+            recent: recentSpecs.get(`${leg.id}:${sideLabel}`),
+          });
+          const rs = recentSpecs.get(`${leg.id}:${sideLabel}`) ?? [];
+          rs.push({ roof: houseSpec.roof, wall: houseSpec.wall, facade: houseSpec.facade });
+          recentSpecs.set(`${leg.id}:${sideLabel}`, rs.slice(-2));
+          bldg = createGrammarHouse({
+            key: `${key}_b${idx}`,
+            assets,
+            spec: houseSpec,
+            houseNumber: `No. ${String(idx * 2).padStart(2, "0")}`,
+            withNightLamp: nightLampsOn,
+            sideDetail,
+          });
+        } else {
+          bldg = createModularBuilding({
+            key: `${key}_b${idx}`,
+            kind,
+            assets,
+            seed: bSeed,
+            wallCol: pal.walls[idx % pal.walls.length],
+            accentCol: pal.accents[idx % pal.accents.length],
+            roofCol: pal.roofs[idx % pal.roofs.length],
+            houseNumber: `No. ${String(idx * 2).padStart(2, "0")}`,
+            yearPlaque: kind === "house_1f_classic" ? String(1982 + (idx % 12)) : undefined,
+            posterLines:
+              pal.posterLines === null
+                ? undefined
+                : pal.posterLines
+                  ? (idx % 3 === 0 ? pal.posterLines : undefined)
+                  : idx % 3 === 0
+                    ? ["JADWAL RONDA", `RT 0${(idx % 6) + 1}`]
+                    : undefined,
+            withNightLamp: nightLampsOn,
+            sideDetail,
+          });
+        }
         const bw = (bldg.userData.buildingWidth as number) || 5.2;
+        // L124 plot rhythm: some houses stand back behind a fence + yard (never on a hillside terrace street).
+        let sb = 0;
+        if (parcelMix && houseSpec && !plan.slope && hashRand(bSeed, 61) < parcelMix.setbackChance) {
+          const want = parcelMix.setback[0] + (parcelMix.setback[1] - parcelMix.setback[0]) * hashRand(bSeed, 62);
+          sb = Math.max(0, Math.min(want, 12.1 - wfd - houseSpec.d - 0.3));
+          if (sb < 0.3) sb = 0;
+        }
+        const wfdH = wfd + sb;
         const sCenter = curS + bw * 0.5;
-        const [bx, bz] = legPoint(leg, sCenter, side * wfd);
+        const [bx, bz] = legPoint(leg, sCenter, side * wfdH);
         // Stage 5 (S9a): on a slope street the UPHILL (left) row steps up
         // in terraces — the house sits on its terrace level (0.55/1.10/
         // 1.65 m toward the far end), 0 inside a carved-out hero lot.
@@ -2154,17 +2239,46 @@ export function createVillageStreet(opts: VillageStreetOpts): {
         bldg.position.set(bx, baseY, bz);
         bldg.rotation.y = legFacingRotY(leg, side);
         group.add(bldg);
+        if (houseSpec && parcelMix) {
+          let yardInfo: { fence: string; contents: string[] } | null = null;
+          if (sb >= 0.6) {
+            const fence = weightedPick(parcelMix.fences, hashRand(bSeed, 63)) as FenceKind;
+            const pool = { ...parcelMix.yards };
+            const contents: YardKind[] = [];
+            for (let k = 0; k < 2 && Object.keys(pool).length; k++) {
+              const c = weightedPick(pool, hashRand(bSeed, 64 + k)) as YardKind;
+              delete pool[c];
+              contents.push(c);
+            }
+            const yard = createYard({
+              key: `${key}_y${idx}`,
+              seed: bSeed,
+              w: bw,
+              doorX: (bldg.userData.doorX as number) ?? 0,
+              setback: sb,
+              fence,
+              contents,
+              wallCol: houseSpec.wallCol,
+              accentCol: houseSpec.accentCol,
+            });
+            yard.position.copy(bldg.position);
+            yard.rotation.y = bldg.rotation.y;
+            group.add(yard);
+            yardInfo = { fence, contents: (yard.userData.yard as { contents: string[] }).contents };
+          }
+          siteReport.houses.push({ idx, side: sideLabel, leg: leg.id, roof: houseSpec.roof, wall: houseSpec.wall, facade: houseSpec.facade, floors: houseSpec.floors, w: houseSpec.w, setback: Number(sb.toFixed(2)), extras: houseSpec.extras, yard: yardInfo });
+        }
         if (baseY > 0) {
           // Door steps: 3 stone steps from the road up to the raised door
           // (the porch strip is at road level; without steps the door
           // floats 0.55–1.65 m above the walkway). Steps run from the wall
           // face toward the road, landing at the road edge.
           const stepMat = makePBRMat({ key: `${key}_stp_${idx}`, color: "#8d887a", roughness: 0.92 });
-          const [, doorSz] = legPoint(leg, sCenter, side * wfd);
+          const [, doorSz] = legPoint(leg, sCenter, side * wfdH);
           for (let k = 0; k < 3; k++) {
             const topY = baseY * (1 - (k + 1) / 4);
             const step = new THREE.Mesh(
-              legBox(leg, doorSz - 0.55, doorSz + 0.55, side * (wfd - k * 0.35), side * (wfd - (k + 1) * 0.35), 0, topY),
+              legBox(leg, doorSz - 0.55, doorSz + 0.55, side * (wfdH - k * 0.35), side * (wfdH - (k + 1) * 0.35), 0, topY),
               stepMat,
             );
             step.castShadow = step.receiveShadow = true;
@@ -2180,7 +2294,7 @@ export function createVillageStreet(opts: VillageStreetOpts): {
         }
 
         // Lived-in Porch Clutter: Blue Water Gallons + Real CC0 Poly Haven glTF Plants / AC / Utility Box / Trash Can / Chairs!
-        const porchLat = side * (wfd - 1.05);
+        const porchLat = side * (wfdH - 1.05);
         const [gx0, gz0] = legPoint(leg, sCenter - bw * 0.25, porchLat);
         if (srnd(bSeed, 11) > 0.35) {
           const gal = createWaterGallon(`${key}_g${idx}`);
@@ -2193,7 +2307,7 @@ export function createVillageStreet(opts: VillageStreetOpts): {
         // filtered against it: a plant must never block the walkway to a
         // door. `outward` points from the wall face toward the road;
         // `along` runs along the leg.
-        const [doorCx, doorCz] = legPoint(leg, sCenter, side * wfd);
+        const [doorCx, doorCz] = legPoint(leg, sCenter, side * wfdH);
         keepOutZones.push(
           doorKeepOutZone(
             `keepout_door_${key}_b${idx}`,
@@ -2243,7 +2357,7 @@ export function createVillageStreet(opts: VillageStreetOpts): {
             scatterReport.placed.push({ species: porchPick.species, x: porchPick.x, z: porchPick.z, source: "porch" });
           }
         }
-        const [ax, az] = legPoint(leg, sCenter - 0.6, side * (wfd - 0.16));
+        const [ax, az] = legPoint(leg, sCenter - 0.6, side * (wfdH - 0.16));
         if (assets.glbs.exterior_aircon_unit && (kind === "house_2f_kontrakan" || kind === "house_2f_balkon")) {
           group.add(placeCC0Model(assets.glbs.exterior_aircon_unit, {
             pos: [ax, 2.9, az],
@@ -2253,7 +2367,7 @@ export function createVillageStreet(opts: VillageStreetOpts): {
             surfaceRegistry: registry,
           }));
         }
-        const [ux, uz] = legPoint(leg, sCenter + 0.9, side * (wfd - 0.14));
+        const [ux, uz] = legPoint(leg, sCenter + 0.9, side * (wfdH - 0.14));
         if (assets.glbs.utility_box_01 && idx % 3 === 1) {
           group.add(placeCC0Model(assets.glbs.utility_box_01, {
             pos: [ux, 1.48, uz],
@@ -2280,8 +2394,33 @@ export function createVillageStreet(opts: VillageStreetOpts): {
           group.add(placeCC0Model(assets.glbs.woodenchair_01, { pos: [cx, 0, cz], targetHeight: 0.86, rotY: chairRot, surfaceRegistry: registry }));
         }
 
-        curS += bw + 0.45 + srnd(bSeed, 14) * 0.9;
+        curS += bw + (parcelMix && houseSpec
+          ? Math.max(2 * houseSpec.eave + 0.08, parcelMix.gap[0] + (parcelMix.gap[1] - parcelMix.gap[0]) * hashRand(bSeed, 14))
+          : 0.45 + srnd(bSeed, 14) * 0.9);
       }
+    }
+  }
+
+  // L124: non-house edges (sawah / kebun / lapangan / kali / tembok / rel) — one per Z leg and side.
+  for (const leg of legs) {
+    if (leg.axis !== "z") continue;
+    for (const sideLabel of ["left", "right"] as const) {
+      const kind = sideLabel === "left" ? edgeLeft : edgeRight;
+      if (!kind || kind === "houses") continue;
+      group.add(
+        createEdgeRow({
+          key: `${key}_e${sideLabel[0]}${leg.id}`,
+          side: sideLabel,
+          kind,
+          leg,
+          seed: seed * 13 + (sideLabel === "left" ? 1 : 2) * 97 + Math.round(leg.from),
+          walls: pal.walls,
+          accents: pal.accents,
+          bridgeZ: plan.edges.bridgeZ[leg.id],
+          groundCol: pal.groundCol,
+        }),
+      );
+      siteReport.edges.push(`${sideLabel}:${kind}:${leg.id}`);
     }
   }
 
@@ -2397,5 +2536,6 @@ export function createVillageStreet(opts: VillageStreetOpts): {
     alleyWidthM,
   };
   group.userData.archetypeStructure = archetypeStructure;
+  group.userData.siteReport = siteReport;
   return { group, setNightLamps, zoning, surfaces: registry.zones, keepOut: keepOutZones, scatterReport, structure: archetypeStructure };
 }

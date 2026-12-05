@@ -1787,6 +1787,19 @@
    ],
    "enforced_by_gate": "scripts/qa_cast_gender.mjs [CAST_GENDER_MISMATCH] [CAST_GENDER_UNDECLARED] + voice_direction.py [VOICE_GENDER_MISMATCH]",
    "rule": "The drawn gender, the voice model gender and the script must agree. Every speaking hero's Outfit declares `gender: \"female\"|\"male\"` (hero presets set it); the renderer then draws feminine cues (lashes, blush, lips, earrings, visible hair even under a caping/hat) so a hat + stout bean can never read male while a woman's voice plays. A speaker id that names a gender (bu_/ibu_/mbak_/neng_ vs pak_/mas_/bang_) must use a voice of that gender (checked BEFORE spending ElevenLabs credits). Bind each speaker id to a named `const OUTFIT_X: Outfit` in the same call as the speaker literal so the gate can verify it. Crowd villagers accept `gender` in CrowdVillagerSpec when the script says 'ibu-ibu' / 'bapak-bapak'."
+  },
+  {
+   "id": "L124_STORY_DRIVEN_SITE_PLAN_NO_ONE_STREET_FITS_ALL",
+   "category": "world_building",
+   "severity": "critical",
+   "weight": 1.0,
+   "recurrence": 1,
+   "origin_episodes": [
+    "engine_calibration"
+   ],
+   "enforced_by_gate": "scripts/qa_site_plan.mjs [SITE_PLAN_MISSING|TAMPERED|NOT_USED|DRIFT] [SITE_SIGNATURE_MISSING] + qa_set_novelty [TYPOLOGY_REPEAT] [WORLD_TOO_SIMILAR] + architecture.ts [EDGE_LAYOUT] [EDGE_HERO_LOT]",
+   "rule": "A kampung world is rolled from the story, never copied: one fixed street (two house rows, same floor plan, same house boxes) made every episode look the same and let the LLM skip world building. Run plan_site.mjs per episode: it picks a place typology (tepi kali, sawah, pesisir, gang, rel, pasar, lereng, ...) and derives street shape, edge scenery (sawah/kebun/lapangan/kali/tembok/rel replacing a house row), house grammar (floors x roof x wall x facade x extras with neighbour anti-repeat), plot rhythm (setback/fence/yard), palette, far-field and 3 'only here' signatures. Paste the SITE_PLAN literals into createVillageStreet({site: SITE_PLAN}); never hand-edit site.ts; build and show every sig_<id>. A hero lot goes on a houses side only; no plaza/t_junction with an open edge. A second location is a second roll. Consecutive episodes may not share a typology and may not exceed 0.55 morphology similarity.",
+   "how_to_apply": "1) node scripts/plan_site.mjs --slug <slug> --brief \"<lokasi/kejadian>\"; 2) paste SITE_PLAN.md literals + far-field line; 3) build sig_<id> set pieces; 4) node scripts/qa_site_plan.mjs <slug>; 5) review stills with site_reads_as_its_own_place / houses_differ_from_each_other / signatures_visible."
   }
  ]
 }

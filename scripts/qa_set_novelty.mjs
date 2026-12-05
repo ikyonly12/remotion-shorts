@@ -67,6 +67,8 @@ export const DRESSING_COPY_THRESHOLD = 4;
 export const SET_SIMILARITY_THRESHOLD = 0.6;
 /** Cast rotation window (episodes): a hero outfit must be unused in this many recent episodes to count as new. */
 export const CAST_ROTATION_WINDOW = 3;
+/** L124: morphology similarity (typology / layout / edges / house DNA / signatures) at or above this vs a recent episode = "the same kampung again". */
+export const WORLD_SIMILARITY_THRESHOLD = 0.55;
 
 const sha = (s) => createHash("sha256").update(s, "utf8").digest("hex");
 
@@ -109,7 +111,7 @@ export function parseCastOutfits(worldTxt) {
  * world.ts source. Deterministic — the same episode always fingerprints
  * the same, so the ledger can store it and the gate can compare it.
  */
-export function parseEpisodeFingerprint(breakdown, worldTxt) {
+export function parseEpisodeFingerprint(breakdown, worldTxt, sitePlan = null) {
   const wc = breakdown.worldContext ?? {};
   const streets = parseStreets(worldTxt);
   const main = streets.streets[0] ?? null;
@@ -134,6 +136,19 @@ export function parseEpisodeFingerprint(breakdown, worldTxt) {
     dressing,
     cast,
   };
+  // L124: the world's SHAPE (typology / layout / edges / dominant house DNA / signatures). Added only when the episode
+  // has a SitePlan, so every shipped episode keeps its exact historical hash.
+  if (sitePlan) {
+    fp.site = {
+      typology: sitePlan.typology,
+      secondary: sitePlan.secondary ?? null,
+      layout: sitePlan.street.layout,
+      edges: `${sitePlan.street.edgeLeft}|${sitePlan.street.edgeRight}`,
+      signatures: [...sitePlan.signatures].sort(),
+      morphology: sitePlan.morphology,
+      plan: sitePlan.fingerprint,
+    };
+  }
   fp.set_hash = sha(canon(fp)).slice(0, 16);
   return fp;
 }
@@ -169,6 +184,13 @@ export function setSimilarity(a, b) {
   return { score: Math.round(score * 100) / 100, reasons };
 }
 
+/** `site.ts` next to world.ts (L124), or null for an episode without a SitePlan. */
+function loadSitePlan(worldPath) {
+  const sitePath = path.join(path.dirname(path.resolve(worldPath)), "site.ts");
+  if (!fs.existsSync(sitePath)) return null;
+  return loadTsModule(sitePath).SITE_PLAN ?? null;
+}
+
 function loadLedger(ledgerPath) {
   if (!fs.existsSync(ledgerPath)) return null;
   return JSON.parse(fs.readFileSync(ledgerPath, "utf8"));
@@ -178,10 +200,10 @@ function loadLedger(ledgerPath) {
  * Runs every novelty check. Returns { violations, warnings, fingerprint }.
  * `ledgerEntries` are the `used_village_archetypes` rows (oldest first).
  */
-export function checkNovelty({ slug, breakdown, worldTxt, ledger }) {
+export function checkNovelty({ slug, breakdown, worldTxt, ledger, sitePlan = null }) {
   const violations = [];
   const warnings = [];
-  const fp = parseEpisodeFingerprint(breakdown, worldTxt);
+  const fp = parseEpisodeFingerprint(breakdown, worldTxt, sitePlan);
   // Ledger rows predate the fingerprint schema: they store the mood as
   // `time_of_day`, while fingerprints use `mood`. Normalise once here so
   // the +0.10 mood component of setSimilarity actually fires (before
@@ -270,6 +292,24 @@ export function checkNovelty({ slug, breakdown, worldTxt, ledger }) {
     }
   }
 
+  // (7) L124 world shape: the same PLACE TYPE twice in a row, or a world that is morphologically too close to a recent one.
+  if (fp.site) {
+    const withSite = entries.filter((e) => e.site?.typology);
+    const lastSite = withSite.at(-1);
+    if (lastSite && lastSite.site.typology === fp.site.typology) {
+      violations.push(`[TYPOLOGY_REPEAT] Place type '${fp.site.typology}' was already used by the previous site-planned episode '${lastSite.episode}' — pick another typology (node scripts/plan_site.mjs avoids recent ones automatically).`);
+    }
+    const sp = loadTsModule("src/core/sitePlan.ts");
+    for (const e of withSite.slice(-6)) {
+      const sim = sp.siteSimilarity(fp.site.morphology, e.site.morphology ?? []);
+      if (sim.score >= WORLD_SIMILARITY_THRESHOLD) {
+        violations.push(`[WORLD_TOO_SIMILAR] World morphology similarity ${sim.score.toFixed(2)} (>= ${WORLD_SIMILARITY_THRESHOLD}) vs '${e.episode}': ${sim.reasons.join("; ")} — the place reads as the same kampung again. Roll a different typology / edges / layout.`);
+      }
+    }
+  } else if (entries.some((e) => e.site)) {
+    warnings.push("[NOVELTY_NO_SITE_PLAN] Earlier episodes record a SitePlan but this one has none — world-shape checks skipped (run scripts/plan_site.mjs).");
+  }
+
   // (6) An archetype used by the last 2 episodes would be the 3rd in a row.
   if (fp.archetype && last2.length === 2 && last2.every((e) => e.archetype === fp.archetype)) {
     violations.push(
@@ -296,7 +336,7 @@ if (isCliMain) {
     const breakdown = bdMod.STORY_BREAKDOWN || bdMod.BREAKDOWN;
     assert.ok(breakdown, `Expected ${breakdownPath} to export STORY_BREAKDOWN or BREAKDOWN`);
     const worldTxt = fs.readFileSync(path.resolve(worldPath), "utf8");
-    console.log(JSON.stringify(parseEpisodeFingerprint(breakdown, worldTxt), null, 2));
+    console.log(JSON.stringify(parseEpisodeFingerprint(breakdown, worldTxt, loadSitePlan(worldPath)), null, 2));
     process.exit(0);
   }
   const [slug, breakdownPath, worldPath] = args;
@@ -306,7 +346,7 @@ if (isCliMain) {
   assert.ok(breakdown, `Expected ${breakdownPath} to export STORY_BREAKDOWN or BREAKDOWN`);
   const worldTxt = fs.readFileSync(path.resolve(worldPath), "utf8");
   const ledger = loadLedger(ledgerPath);
-  const res = checkNovelty({ slug, breakdown, worldTxt, ledger });
+  const res = checkNovelty({ slug, breakdown, worldTxt, ledger, sitePlan: loadSitePlan(worldPath) });
   console.log(
     `[SET NOVELTY] "${slug}" -> seed=${res.fingerprint.street_seed} layout=${res.fingerprint.street_layout} hash=${res.fingerprint.set_hash} dressing=${res.fingerprint.dressing.length} cast=${res.fingerprint.cast.length} violations=${res.violations.length} warnings=${res.warnings.length}`,
   );
