@@ -221,7 +221,7 @@ function cmdCheck(args) {
   if (stillsDir) {
     stillsByFrame = new Map();
     for (const f of fs.readdirSync(path.resolve(stillsDir))) {
-      const m = f.match(/^(\d+)\.(?:jpg|jpeg|png)$/i);
+      const m = f.match(/^(?:s_)?(\d+)\.(?:jpg|jpeg|png)$/i); // L131 fix 2026-12-05: render-stills names files s_<frame>.jpg (render-still.mjs prefix "s_"); the old ^(\d+)\. regex matched 0/55 stills, so --stills-dir verification could never pass.
       if (m) stillsByFrame.set(Number(m[1]), path.join(path.resolve(stillsDir), f));
     }
   }
