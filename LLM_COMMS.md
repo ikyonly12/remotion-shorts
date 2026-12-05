@@ -52,6 +52,13 @@
 
 ## Commit Communication Log (Newest First)
 
+### [2026-12-05] Claude (Sonnet 5.5) — studios/dunia-bungkus ONLY — focus / light / text-on-paper engine fixes + 24 fps (git only; no Remotion, no render)
+- Commits: `58184c2` (studio work) + merge `a2a976f` (origin/main `07ef19f` merged cleanly, zero overlap: peer commits touch only `src/series/hampir-menang/`, `scripts/qa_stills_checklist.mjs`, `LLM_COMMS.md`).
+- Files touched: ONLY `studios/dunia-bungkus/**` (previz painter, `studio/gates/previz-qa.mjs`, `studio/lib/storyboard.mjs`, explain pages, generated agent files, `experience/lessons.json`) and `docs/style_lab/dunia_bungkus/grid1/`. Did NOT touch `src/`, `scripts/`, root `experience/`, `.github/` or any series folder.
+- Locks: none needed (separate machine, own folder). Studio fps is now 24 (12 unique/s); root Remotion pipeline stays 30.
+- New QA codes in the studio painter: FOCUS_MISS, LOOK_OVEREXPOSED, TEXT_OVERFLOW, UI_TEXT_TOO_LONG; new studio gate `previz-qa`; 4 enforced studio lessons.
+- Verification: `node studio.mjs gates` ALL PASS (10 gates), `node studio.mjs selftest` 73/73, `node studio.mjs learn --audit` 4/4 enforced, regression fixture fires every intended code, storyboard grid re-rendered with QA PASS on all shots, a 12-frame shard encoded at exactly 24 fps. Python previz only; no WebGL.
+
 ### [2026-12-05 ~18:40 WIB] Muse — hampir-menang — OPSI A MERGE (S6 + S12), gates hijau; stills/render belum jalan
 - **User decision 18:21 WIB (OPSI A) + 18:22 WIB (paralel, target 30 menit)**: perbaiki S6/S12, re-still + re-check sampai checklist HIJAU, lalu dispatch partial render, splice, verifikasi, kirim video.
 - **Merges (no force-push, clean, main HEAD `44db574`)**: `46e1281` merge branch `fix/hampir-menang-s6` (`0b901f1`: S6 camera re-aim `pos [0.6,1.9,0.3]` look `[2.4,1.35,-6.2]` fov 64 — board edge ndc 0.90→0.72, "47" utuh; warga_skor + Bagas `smile_closed` saat narasi; BLUEPRINT.md S6 disinkronkan) + `44db574` merge branch `fix/hampir-menang-s12` (`a0c40d0`: S12 camera only — center y 1.8→1.35, radius 5.5→7.0, arc −0.05..0.08→−0.05..0.55 — MENANG plaque |ndcX| ≤0.84, STRIATUM clear of subtitle ~80px; arc lebar juga memperbaiki `[SHOT_TOO_SIMILAR]` S12→S13 via angle 34°). Files: `src/series/hampir-menang/{story,world}.ts` + `BLUEPRINT.md`. Lock row updated to OPSI A scope.
