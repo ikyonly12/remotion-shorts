@@ -86,6 +86,9 @@ const KIND_CHECKS = {
     { id: "cutaway_top_not_empty", must: "see", text: "Top of the 9:16 frame is used — no more than ~15% empty headroom." },
     { id: "cutaway_labels_readable", must: "see", text: "Cutaway labels / graph values are legible; data bars are visibly stepped." },
     { id: "cutaway_no_floating", must: "not-see", text: "No floating objects without support (balls, frames, hoses that connect to nothing)." },
+    { id: "cutaway_backdrop_layers", must: "see", text: "A real backdrop reads behind the mechanism (sky / gradient / layers / diorama wall) — never an empty void; foreground + midground + background layers read (L152)." },
+    { id: "cutaway_mechanism_moves", must: "see", text: "The mechanism visibly changes state between two stills of the cutaway (beam tips / meter climbs / light cascades / price flips) — not just a pulsing glow (L156)." },
+    { id: "cutaway_brain_detail", must: "see", text: "If the rig shows a brain/organ, its surface detail (gyri/folds) is visible and contrasting in the still — never a bare smooth ball; brain-less rigs mark N/A (L155)." },
   ],
   interior: [
     { id: "interior_ceiling", must: "see", text: "Enclosed interior has a solid ceiling, trim / wainscoting, and real window openings when looking out." },

@@ -324,6 +324,9 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
 
     run(["node", "scripts/test_subtitles.mjs", words_json])
     run(["node", "scripts/qa_camera.mjs", os.path.join(ep_dir, "story.ts")])
+    # L152–L156: the edu-cutaway visual gate — backdrop, label size, belt
+    # flip, brain detail, mechanism motion (static, no render).
+    run(["node", "scripts/qa_edu_cutaway.mjs", slug])
     run(["node", "scripts/qa_occlusion.mjs", os.path.join(ep_dir, "story.ts")])
     # L131: the real-3D sightline gate — auditCameraLineOfSight raycast
     # against the episode's real meshes (counter/jars/shelter/posts).

@@ -1,6 +1,6 @@
 {
   "schema_version": "3.3.0",
-  "updated_at": "2026-12-05",
+  "updated_at": "2026-12-06",
   "champion_episode": "wrapped-akun-patungan-rt05",
   "champion_score": 95.0,
   "lessons": [
@@ -2243,6 +2243,95 @@
       "defect_class": "DEPTH_FLAT_SHOT",
       "qa_evidence": "Tahap 3 (P4) spike verdict: the depthBuckets() ray-grid probe is CORRECT on synthetic controls (layered -> filled=3 flat=false; empty wall -> filled=1; empty -> filled=0), but the candidate rule (flat = filled<3 OR no near hit) FAILS on 52/61 shots of shipped, well-reviewed episodes (hampir-menang 17/21, gorengan 17/20, jamu 18/20 — including the praised plaza close-up S7 gorengan; the only passing gorengan shots were S2/S3/S20, two of them high cranes — the gate would push authors toward crane shots, the opposite of its intent). Measured causes: 10/21 hampir-menang shots sit INSIDE one house AABB (all rays distance 0 -> near=125/125); near hits gorengan 43/2500 rays, jamu 99/2500 (the real foreground is 2D characters + small props, not replay boxes); 9/9 cutaways read far-only/all-miss by construction; wides miss 40-65% of rays (sky/fog, no far-field in the model). Fixing the probe needs character staging from story.ts — out of the spike budget. Enforcement that exists: the checklist items foreground_prop + depth_layers, machine-tracked (verdict + frame required, still file must exist at >=1080 px) and hard-gating the render via check_and_render.py --stage render (L140 [CHECKLIST_BYPASS] closes the direct-dispatch bypass). That is a real script gate, not human-only review — which is why this lesson is created rather than left UNENFORCED.",
       "gate_change": "scripts/qa_stills_checklist.mjs (Tahap 4 commit, this branch: DEPTH_FOREGROUND + DEPTH_LAYERS checks in COMMON_CHECKS) + scripts/check_and_render.py (render-stage checklist hard gate, L140) — NOTE: scripts/qa_geometry.mjs depthBuckets() (commit 434d270) is a diagnostic helper, NOT a gate; no [SHOT_TOO_FLAT] gate exists by design"
+    },
+    {
+      "id": "L152_EDU_CUTAWAY_NEEDS_BACKDROP",
+      "category": "world_building",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 4,
+      "origin_episodes": [
+        "jamu-air-gula",
+        "gorengan-lima-ratus",
+        "hampir-menang",
+        "gosip-tiga-kampung"
+      ],
+      "enforced_by_gate": "scripts/qa_edu_cutaway.mjs [EDU_VOID_BACKDROP]",
+      "rule": "Every edu cutaway rig MUST build a backdrop — a sky/gradient panel, air-layer bands, or a diorama wall at least 2 m wide behind the mechanism. A rig that is only plinth + objects floating in an empty beige void is a failed cutaway: 4 of the 5 audited episodes played their whole edu phase in a void, and the single episode with a real backdrop (gradient sky + translucent air layers) was visibly the best. Backdrop is the single biggest differentiator, not a detail. Labels pinned to the backdrop plane read as part of a world; labels floating in a void read as a slideshow.",
+      "status": "active",
+      "defect_class": "EDU_VOID_BACKDROP",
+      "qa_evidence": "Edu audit 2026-12-06 (~/workspace/harbolnas/edu-redesign.md): frames at 540x960 from all 5 shipped videos — jamu S16-S18, gorengan S16-S18, hampir-menang S12-S15, gosip S13-S16 show an empty beige void behind the rig; only the inversion rig has a sky panel + air bands. Gate calibration: 4/5 episodes fail [EDU_VOID_BACKDROP], the backdrop episode passes.",
+      "gate_change": "scripts/qa_edu_cutaway.mjs (branch fix/edu-visual-redesign: [EDU_VOID_BACKDROP] — wide sky/backdrop/band mesh check + --self-test)"
+    },
+    {
+      "id": "L153_EDU_LABEL_MIN_SIZE",
+      "category": "world_building",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 5,
+      "origin_episodes": [
+        "jamu-air-gula",
+        "gosip-tiga-kampung",
+        "dangdut-tiga-kampung"
+      ],
+      "enforced_by_gate": "scripts/qa_edu_cutaway.mjs [EDU_LABEL_TOO_SMALL]",
+      "rule": "Every cutaway label MUST be at least 0.5 m wide AND fontSize >= 40 (title labels fontSize >= 50). L047's 0.36 m value labels are SUPERSEDED — they were still unreadable in pixels (a shipped episode's 4,2/4,6/4,7 graph values read as blank white cards). Title fontSize 34-38 is too small for a main label. A label the viewer cannot read in a 540 px still is set dressing, not evidence — make it bigger or delete it. Keep labels out of the subtitle band (bottom 25% of frame) and off the portrait frame edges.",
+      "status": "active",
+      "defect_class": "EDU_LABEL_TOO_SMALL",
+      "qa_evidence": "Edu audit 2026-12-06: jamu title fontSize 38 + Parkinson label 34 (cut at frame edge, hit by subtitle); gosip value labels 0.36 m unreadable + title fontSize 38 cut at left edge; dangdut kampung plaques 0.42 m unreadable + bass plaque fontSize 38. Gate calibration: 3/5 episodes fail [EDU_LABEL_TOO_SMALL].",
+      "gate_change": "scripts/qa_edu_cutaway.mjs (branch fix/edu-visual-redesign: [EDU_LABEL_TOO_SMALL] — label width/fontSize parse + --self-test)"
+    },
+    {
+      "id": "L154_EDU_BELT_NEVER_FLIPPED",
+      "category": "cutaway",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "jamu-air-gula",
+        "gosip-tiga-kampung"
+      ],
+      "enforced_by_gate": "scripts/qa_edu_cutaway.mjs [EDU_BELT_FLIPPED]",
+      "rule": "Belt/ring text MUST be drawn normally with repeat.x = 1 — never flipped, never canvas-mirrored (L060 restated as a machine gate). Any repeat.x = -1 or scale(-1,...) in cutaway rig code fails the gate, even if it sits in a comment-free code path. Prefer avoiding belts entirely in new designs (the Diderot redesign uses no belt): a rotating text ring reads as random letters from several orbit angles even when the texture itself is correct.",
+      "status": "active",
+      "defect_class": "EDU_BELT_FLIPPED",
+      "qa_evidence": "Edu audit 2026-12-06: a shipped episode's sentence belt still reads as reversed fragments ('...PAANG') from some orbit angles despite L060's repeat.x = 1 fix in code. Gate check strips comments before matching so prose about the fix cannot false-positive (first calibration run caught exactly that).",
+      "gate_change": "scripts/qa_edu_cutaway.mjs (branch fix/edu-visual-redesign: [EDU_BELT_FLIPPED] — comment-stripped repeat.x/scale scan + --self-test)"
+    },
+    {
+      "id": "L155_EDU_BRAIN_NEEDS_READABLE_DETAIL",
+      "category": "world_building",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 3,
+      "origin_episodes": [
+        "jamu-air-gula",
+        "gorengan-lima-ratus",
+        "hampir-menang"
+      ],
+      "enforced_by_gate": "scripts/qa_edu_cutaway.mjs [EDU_BRAIN_FLAT_SPHERE]",
+      "rule": "A brain (or any organic hero object) MUST NOT be a bare SphereGeometry with emissive glow — that reads as a pink ball, not a brain, and the same ball recurred in 3 of 5 episodes. Surface detail MUST read in pixels: gyri tubes radius >= 0.05 m AND gyri colour at least ΔRGB 60 away from the brain colour. Detail that exists in code but vanishes in a 540 px still (one audited rig: r=0.035 gyri in near-identical colour to the brain) counts as NO detail. If you cannot make the detail read, do not use a brain at all — visualise the mechanism with real objects instead (Diderot redesign: no brain).",
+      "status": "active",
+      "defect_class": "EDU_BRAIN_FLAT_SPHERE",
+      "qa_evidence": "Edu audit 2026-12-06: jamu brain = sphere + 3 gyri tubes r=0.035 colour #c96a4e on brain #e07856 (ΔRGB 39) — invisible in every extracted frame, reads as a peach egg; gorengan + hampir-menang brains = bare spheres, no gyri at all. Gate calibration: 3/3 brain rigs fail [EDU_BRAIN_FLAT_SPHERE]; brain-less rigs skip the token.",
+      "gate_change": "scripts/qa_edu_cutaway.mjs (branch fix/edu-visual-redesign: [EDU_BRAIN_FLAT_SPHERE] — sphere + gyri radius/colour-contrast check + --self-test)"
+    },
+    {
+      "id": "L156_EDU_MECHANISM_MUST_MOVE",
+      "category": "world_building",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 2,
+      "origin_episodes": [
+        "gorengan-lima-ratus",
+        "hampir-menang"
+      ],
+      "enforced_by_gate": "scripts/qa_edu_cutaway.mjs [EDU_MECHANISM_STATIC]",
+      "rule": "The edu mechanism MUST visibly change state on screen during the cutaway — curve travel on a non-brain target, continuous rotation, a rotation with amplitude >= 0.05 rad, or a stepped state change on at least one mechanism material (meter/bar/ring/bass). Brain-only pulsing (emissive/scale) does NOT count, and sub-visible motion does not count: one audited balance beam moved ±0.012 rad (±0.7 deg) — the loss-aversion tip never happened on screen. If the lesson is 'X causes Y', the viewer must SEE X cause Y, not read it on a plaque.",
+      "status": "active",
+      "defect_class": "EDU_MECHANISM_STATIC",
+      "qa_evidence": "Edu audit 2026-12-06: gorengan beam tilt ±0.012 rad (update() only pulses the brain); hampir-menang update() only pulses brain emissive/scale — tubes, bars, labels all static. Gate calibration: both fail [EDU_MECHANISM_STATIC]; the three rigs with travelling bubbles/pulses or stepping meters pass.",
+      "gate_change": "scripts/qa_edu_cutaway.mjs (branch fix/edu-visual-redesign: [EDU_MECHANISM_STATIC] — update(t) motion analysis + --self-test)"
     }
   ]
 }
