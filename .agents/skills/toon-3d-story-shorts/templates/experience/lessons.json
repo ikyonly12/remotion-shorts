@@ -1582,7 +1582,7 @@
       "id": "L113_QA_DEFECT_CUTAWAY_LABEL_CROPPED",
       "category": "qa_defect",
       "severity": "medium",
-      "weight": 0.9,
+      "weight": 0.95,
       "recurrence": 1,
       "origin_episodes": [
         "engine_calibration"
@@ -1597,7 +1597,7 @@
       "id": "L114_QA_DEFECT_SUBTITLE_LABEL_COLLISION",
       "category": "qa_defect",
       "severity": "low",
-      "weight": 0.9,
+      "weight": 0.95,
       "recurrence": 1,
       "origin_episodes": [
         "engine_calibration"
@@ -1642,7 +1642,7 @@
       "id": "L117_QA_DEFECT_SNAP_POSE_POPS",
       "category": "qa_defect",
       "severity": "low",
-      "weight": 0.9,
+      "weight": 0.95,
       "recurrence": 1,
       "origin_episodes": [
         "engine_calibration"
@@ -1737,6 +1737,94 @@
       "enforced_by_gate": "scripts/qa_site_plan.mjs [SITE_PLAN_MISSING|TAMPERED|NOT_USED|DRIFT] [SITE_SIGNATURE_MISSING] + qa_set_novelty [TYPOLOGY_REPEAT] [WORLD_TOO_SIMILAR] + architecture.ts [EDGE_LAYOUT] [EDGE_HERO_LOT]",
       "rule": "A kampung world is rolled from the story, never copied: one fixed street (two house rows, same floor plan, same house boxes) made every episode look the same and let the LLM skip world building. Run plan_site.mjs per episode: it picks a place typology (tepi kali, sawah, pesisir, gang, rel, pasar, lereng, ...) and derives street shape, edge scenery (sawah/kebun/lapangan/kali/tembok/rel replacing a house row), house grammar (floors x roof x wall x facade x extras with neighbour anti-repeat), plot rhythm (setback/fence/yard), palette, far-field and 3 'only here' signatures. Paste the SITE_PLAN literals into createVillageStreet({site: SITE_PLAN}); never hand-edit site.ts; build and show every sig_<id>. A hero lot goes on a houses side only; no plaza/t_junction with an open edge. A second location is a second roll. Consecutive episodes may not share a typology and may not exceed 0.55 morphology similarity.",
       "how_to_apply": "1) node scripts/plan_site.mjs --slug <slug> --brief \"<lokasi/kejadian>\"; 2) paste SITE_PLAN.md literals + far-field line; 3) build sig_<id> set pieces; 4) node scripts/qa_site_plan.mjs <slug>; 5) review stills with site_reads_as_its_own_place / houses_differ_from_each_other / signatures_visible."
+    },
+    {
+      "id": "L125_HERO_LOT_ON_ITS_OWN_LEG_VARIABLE_WIDTH",
+      "category": "world_building",
+      "severity": "high",
+      "weight": 0.8,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_archetype.mjs [ARCHETYPE_LOT_OVERLAP] (+ self-test case 6)",
+      "rule": "On a variable_width / plaza street the hero lot (reserveHeroLot.z) normally sits in the wide MIDDLE leg. createVillageStreet used to record the lot only on the ENTRY leg, so a house stood inside the lot and a house from the previous leg spilled across the leg boundary into it. The lot is now recorded on the Z leg that contains its z (same rule as the surface-zone plan), and legs before it stop early enough that their last house cannot reach the lot.",
+      "how_to_apply": "Keep reserveHeroLot.z inside the leg you want (z=-4 is the middle leg of a 52 m variable_width street). Run node scripts/qa_archetype.mjs <breakdown.ts> <world.ts>; never work around an overlap by moving the warung off the lot."
+    },
+    {
+      "id": "L126_QA_DEFECT_OCCLUDED_CHARACTER",
+      "category": "camera",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "human_feedback:stills_qa",
+      "rule": "A speaking character must NEVER be blocked by another character, prop, sign or foreground object — the camera must see the speaker.",
+      "status": "active",
+      "defect_class": "OCCLUDED_CHARACTER",
+      "qa_evidence": "R0 stills + preflight qa_occlusion 14 fails: crowd q1-q5 staged on street-centre sightlines blocked heroes (S9 Bagas half-hidden behind shelter pole + Neng Sari invisible; S11 Neng Sari invisible, camera inside shelter; S21 Bagas invisible behind pole; S16 Pak RT out of frame). Root cause: crowd placed by coordinate without a sightline check; Neng Sari stood 0.4 m lateral from Bagas on the same sightline. Fix (R1): q1-q5 moved to clean pockets off all centre sightlines, Neng Sari base [5.6,-6.4] -> [6.4,-1.2] (1.8 m lateral from Bagas), S16 camera re-aimed. Verified gone in stills v3 (qa_occlusion 0 fail)."
+    },
+    {
+      "id": "L127_QA_DEFECT_DOF_WEAK",
+      "category": "qa_defect",
+      "severity": "medium",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa/hampir-menang/defects.json",
+      "rule": "QA defect class 'DOF_WEAK': DoF background/subject separation weak in the final mp4: dof_bg_subj(native) med=1.07 vs reference 0.35-0.60 (short_qa VISUAL_FORENSICS); backgrounds stay too sharp behind subjects. Same weakness class as ep09 (0.86). Root cause: cInf stops are set per shot but the native DoF ratio is never gated — no gate enforces dof_bg_subj in range. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "DOF_WEAK",
+      "qa_evidence": "DoF background/subject separation weak in the final mp4: dof_bg_subj(native) med=1.07 vs reference 0.35-0.60 (short_qa VISUAL_FORENSICS); backgrounds stay too sharp behind subjects. Same weakness class as ep09 (0.86). Root cause: cInf stops are set per shot but the native DoF ratio is never gated — no gate enforces dof_bg_subj in range."
+    },
+    {
+      "id": "L128_QA_DEFECT_RENDER_FRAME_SHORT",
+      "category": "qa_defect",
+      "severity": "low",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa/hampir-menang/defects.json",
+      "rule": "QA defect class 'RENDER_FRAME_SHORT': Render produced 1887 frames vs composition 1888 (last frame missing); audio 62.92 s matches video 62.92 s so no A/V drift. Same quirk as ep10 (1843 vs 1844). Likely the stitch concat drops the final frame; harmless but recorded. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "RENDER_FRAME_SHORT",
+      "qa_evidence": "Render produced 1887 frames vs composition 1888 (last frame missing); audio 62.92 s matches video 62.92 s so no A/V drift. Same quirk as ep10 (1843 vs 1844). Likely the stitch concat drops the final frame; harmless but recorded."
+    },
+    {
+      "id": "L129_QA_DEFECT_SIGN_EDGE_CROPPED",
+      "category": "qa_defect",
+      "severity": "low",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa/hampir-menang/defects.json",
+      "rule": "QA defect class 'SIGN_EDGE_CROPPED': Shelter sign prefix cropped in close-ups (S2/S9/S16/S18/S21 show 'OJEK RT 05' / 'ANGKALAN OJEK RT 05' with 'PANGKALAN'/'WARUNG KOPI' cut at the frame edge); main text always fully readable. Residual in the shipped video. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "SIGN_EDGE_CROPPED",
+      "qa_evidence": "Shelter sign prefix cropped in close-ups (S2/S9/S16/S18/S21 show 'OJEK RT 05' / 'ANGKALAN OJEK RT 05' with 'PANGKALAN'/'WARUNG KOPI' cut at the frame edge); main text always fully readable. Residual in the shipped video."
+    },
+    {
+      "id": "L130_QA_DEFECT_CUTAWAY_BRAIN_SMOOTH",
+      "category": "qa_defect",
+      "severity": "low",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "qa/hampir-menang/defects.json",
+      "rule": "QA defect class 'CUTAWAY_BRAIN_SMOOTH': Cutaway brain is a smooth pink sphere with two tubes, not a gyri-folded brain (f1006/f1123). Recurring residual from earlier episodes; the rig reads as a diagram, not an organ. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "CUTAWAY_BRAIN_SMOOTH",
+      "qa_evidence": "Cutaway brain is a smooth pink sphere with two tubes, not a gyri-folded brain (f1006/f1123). Recurring residual from earlier episodes; the rig reads as a diagram, not an organ."
     }
   ]
 }

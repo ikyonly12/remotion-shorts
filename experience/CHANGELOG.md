@@ -250,3 +250,22 @@ All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-rend
 - Promoted draft defect lesson `L117_QA_DEFECT_SNAP_POSE_POPS` (class SNAP_POSE_POPS) to active
 - Playbook `creative_world_cutaway` uses=5, win_rate -> 0.777
 - Playbook `macro_prop_insert_closeup` uses=2, win_rate -> 0.777
+
+## [2026-12-05 08:20] QA Defect Draft Lessons (`hampir-menang`)
+- Drafted 5 lesson(s) from /home/hatch/workspace/repos/remotion-shorts/qa/hampir-menang/defects.json: L126_QA_DEFECT_OCCLUDED_CHARACTER, L127_QA_DEFECT_DOF_WEAK, L128_QA_DEFECT_RENDER_FRAME_SHORT, L129_QA_DEFECT_SIGN_EDGE_CROPPED, L130_QA_DEFECT_CUTAWAY_BRAIN_SMOOTH
+- Skipped (already covered): CUTAWAY_LABEL_CROPPED (already covered by L113_QA_DEFECT_CUTAWAY_LABEL_CROPPED, status active); SUBTITLE_LABEL_COLLISION (already covered by L114_QA_DEFECT_SUBTITLE_LABEL_COLLISION, status active); SNAP_POSE_POPS (already covered by L117_QA_DEFECT_SNAP_POSE_POPS, status active)
+
+## [2026-12-05 08:20] Auto-Learn from Episode `hampir-menang`
+- Evaluated `hampir-menang`: Composite **81.5/100** (vs Champion `wrapped-akun-patungan-rt05` `95.0/100` -> BELOW CHAMPION)
+- Metrics: size=26.04MB (3.33Mbps), LRA=2.6, dark=3.0%, DoF=1.07, camFams=9, archDiv=1.0
+- Multimodal critique Dimensi 1: Dimensi 1 = 8.5/10 (>= 7.0)
+- Promoted draft defect lesson `L126_QA_DEFECT_OCCLUDED_CHARACTER` (class OCCLUDED_CHARACTER) to active
+- Boosted defect lesson `L113_QA_DEFECT_CUTAWAY_LABEL_CROPPED` (class CUTAWAY_LABEL_CROPPED) -> w=0.95 (recurrence x2)
+- Boosted defect lesson `L114_QA_DEFECT_SUBTITLE_LABEL_COLLISION` (class SUBTITLE_LABEL_COLLISION) -> w=0.95 (recurrence x2)
+- Boosted defect lesson `L117_QA_DEFECT_SNAP_POSE_POPS` (class SNAP_POSE_POPS) -> w=0.95 (recurrence x2)
+- Promoted draft defect lesson `L127_QA_DEFECT_DOF_WEAK` (class DOF_WEAK) to active
+- Promoted draft defect lesson `L128_QA_DEFECT_RENDER_FRAME_SHORT` (class RENDER_FRAME_SHORT) to active
+- Promoted draft defect lesson `L129_QA_DEFECT_SIGN_EDGE_CROPPED` (class SIGN_EDGE_CROPPED) to active
+- Promoted draft defect lesson `L130_QA_DEFECT_CUTAWAY_BRAIN_SMOOTH` (class CUTAWAY_BRAIN_SMOOTH) to active
+- Boosted lesson `L008_AUDIO_SPECTRUM_AND_DOF_PRECISION` -> w=1.0 (recurrence x8)
+- Weaknesses detected: DoF bokeh separation still mild (native med=1.07 > 0.75)

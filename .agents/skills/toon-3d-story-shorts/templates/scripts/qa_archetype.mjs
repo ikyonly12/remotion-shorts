@@ -354,7 +354,14 @@ function selfTest() {
   `);
   assert.equal(s4street.violations.filter((v) => v.includes("[ARCHETYPE_LOT_OVERLAP]")).length, 0, `S4 street must have zero lot overlap, got: ${s4street.violations.join(" | ")}`);
 
-  console.log("[ARCHETYPE SELF-TEST PASS] pesisir builds sea+pier+boats, brick-on-deck rejected (static + builder throw), coastal-without-sea rejected, gang clamps ≤3.2 m, lereng terraces, zero lot overlap.");
+  // (6) L124 regression: a `variable_width` street whose hero lot sits in the wide MIDDLE leg (not the entry leg) used to
+  // record the lot on the entry leg, leaving a house standing inside the lot / spilling across the leg boundary.
+  const vwStreet = auditArchetype(fakeBd, `
+    const street = createVillageStreet({ key: "t_vw", archetype: "kampung_jawa_tradisional", assets, seed: 262402, lengthM: 52, alleyWidthM: 4.4, layout: "variable_width", reserveHeroLot: { side: "right", z: -4, width: 6.2 } });
+  `);
+  assert.equal(vwStreet.violations.filter((v) => v.includes("[ARCHETYPE_LOT_OVERLAP]")).length, 0, `variable_width lot in the middle leg must have zero overlap, got: ${vwStreet.violations.join(" | ")}`);
+
+  console.log("[ARCHETYPE SELF-TEST PASS] pesisir builds sea+pier+boats, brick-on-deck rejected (static + builder throw), coastal-without-sea rejected, gang clamps ≤3.2 m, lereng terraces, zero lot overlap (incl. variable_width lot in the middle leg).");
 }
 
 const isCliMain =

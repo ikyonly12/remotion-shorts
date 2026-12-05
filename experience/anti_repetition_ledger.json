@@ -961,6 +961,123 @@
           "jacket": "#a85a4a"
         }
       ]
+    },
+    {
+      "episode": "hampir-menang",
+      "archetype": "ks_kampung_betawi_pinggir_kota_27945",
+      "time_of_day": "golden_sore",
+      "mood": "golden_sore",
+      "sign_styles": [
+        "papan_kayu_cat",
+        "plat_nomor_rumah",
+        "poster_kertas",
+        "spanduk_warung"
+      ],
+      "uses_crowd": true,
+      "street_seed": 527945,
+      "street_layout": "bend",
+      "street_length_m": 44,
+      "street_alley_width_m": 3.5,
+      "street_gutter": false,
+      "hero_lot": {
+        "side": "right",
+        "z": -4,
+        "width": 6.2
+      },
+      "set_hash": "0cb5e9aa8dc3ba37",
+      "dressing": [
+        {
+          "template": "anthurium_botany_01",
+          "x": -4.5,
+          "z": -16.4
+        },
+        {
+          "template": "anthurium_botany_01",
+          "x": 5.2,
+          "z": -0.6
+        },
+        {
+          "template": "fern_02",
+          "x": -4.5,
+          "z": -9.8
+        },
+        {
+          "template": "fern_02",
+          "x": -4.5,
+          "z": -3.4
+        },
+        {
+          "template": "fern_02",
+          "x": 4.5,
+          "z": -12.8
+        },
+        {
+          "template": "metal_trash_can",
+          "x": 3.2,
+          "z": -2.2
+        },
+        {
+          "template": "street_lamp_02",
+          "x": 4.5,
+          "z": -10.2
+        }
+      ],
+      "cast": [
+        {
+          "role": "bagas",
+          "outfit": "181df3b8382f",
+          "hat": "cap",
+          "jacket": "#c96a2e"
+        },
+        {
+          "role": "pak_rt",
+          "outfit": "4e900290fe14",
+          "hat": "peci",
+          "jacket": "#5a6e46"
+        },
+        {
+          "role": "warga_raya",
+          "outfit": "f61fd05938a1",
+          "hat": "caping",
+          "jacket": "#6b7a4a"
+        },
+        {
+          "role": "warga_raya2",
+          "outfit": "bd75b74c3193",
+          "hat": null,
+          "jacket": "#7a4a6e"
+        },
+        {
+          "role": "warga_skor",
+          "outfit": "63fbbaa4eebd",
+          "hat": "caping",
+          "jacket": "#7a3a5e"
+        }
+      ],
+      "site": {
+        "typology": "kampung_betawi_pinggir_kota",
+        "secondary": null,
+        "layout": "bend",
+        "edges": "houses|houses",
+        "signatures": [
+          "selokan_terbuka_papan",
+          "tiang_listrik_kabel_penuh",
+          "warung_rokok_pinggir"
+        ],
+        "morphology": [
+          "typology:kampung_betawi_pinggir_kota",
+          "layout:bend",
+          "edges:houses|houses",
+          "roof:perisai",
+          "wall:bata_ekspos",
+          "facade:jendela_nako",
+          "floors:1",
+          "sig:selokan_terbuka_papan",
+          "sig:tiang_listrik_kabel_penuh",
+          "sig:warung_rokok_pinggir"
+        ],
+        "plan": "654ecd27"
+      }
     }
   ],
   "available_village_archetypes": [
@@ -976,7 +1093,8 @@
     "morning_mist",
     "dusk_twilight",
     "golden_afternoon",
-    "overcast_breeze"
+    "overcast_breeze",
+    "golden_sore"
   ],
   "preferred_next_time_moods": [
     "golden_afternoon",
@@ -1001,7 +1119,8 @@
     "wrapped-audio-twin-gang",
     "gosip-tiga-kampung",
     "jamu-air-gula",
-    "gorengan-lima-ratus"
+    "gorengan-lima-ratus",
+    "hampir-menang"
   ],
   "used_voice_casts": {
     "kampung-nyiram-aspal-subuh": {
