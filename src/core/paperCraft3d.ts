@@ -1,5 +1,5 @@
-// @ts-nocheck
 /* eslint-disable */
+// @ts-nocheck
 // VENDORED from github.com/xikhar/papercraft (MIT License, Copyright (c) 2026 Shikhar), commit 30e9aaf,
 // file skills/papercraft/assets/lib/paperkit-3d.js. Copied verbatim except import paths (see docs/style_lab/paperworld/vendor/VENDOR.md).
 // Used for the top-down TRAVEL layer of the paper world (src/core/paperTravel.ts). Do not edit in place: re-sync from upstream.
