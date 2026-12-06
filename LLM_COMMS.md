@@ -58,6 +58,7 @@
 - New tool `.agents/skills/style-lab/scripts/palette_opt.py` (recolours a set with the albedo model; `--only`), `regrade.py --optimise` also searches the warm tints; `qa_paperlab_framing --albedo --size WxH`. L144 audit was FICTITIOUS (tokens only in framingProbe.ts) -> gate header names them; all paper lessons VALID.
 - Lesson ids: ours L147_PAPER_FACE_BURIED / L148_PAPER_VOID_VISIBLE share NUMBERS with peer L147_HERO_PROP_REAL_CONTENT / L148_NO_RAW_CLONE on origin/main (full ids differ). New ones use L162-L164 to stay clear; renumber 147/148 at the merge.
 - ONE stills job, sweep `docs/style_lab/paperworld/sweeps/T012_fixes_palette.json` (A2, B2, B3); predictions in `docs/style_lab/paperworld/T012_PLAN.md` before the job.
+- RESULT run 47619573618 (401 s): void gone (0 % dark edge bands), night face L 59 (was 26), girl reads as a girl, B3 (palette_opt) closer to the reference than T011 B on 5/7 probes; look_compare B3 1 metric out (luma_p99, whites low). Model missed only the re-staged surau (shadow). No more T jobs without user OK.
 
 ### [2026-12-06 ~02:00 WIB] Claude (Opus 5.5) — paper-world 3D T011 (evidence-first) on branch `lab/paperworld3d` (NOT main)
 - New read-only tools `.agents/skills/style-lab/scripts/{gap_audit,albedo_model,regrade}.py` (+ TUNING_LOOP.md §0b): measured that T001-T010's gap is mostly set design, that grade/exposure/tone-mapper numbers are at their optimum (exact offline simulation, validated on real T004/T010 variants), so no look change in T011.

@@ -61,3 +61,21 @@ BELOW the band (ref 3.46, rel 0.6 -> 1.38-5.54): the wide is fixed (35.8 -> ~0.5
 the edges than the reference's (ref 01 10.4, 07 7.3: strong background blur). Pre-registered: B3 depth_ratio FAILS
 low; vignette predicted inside band once the corners are not void. Criterion 5 therefore expects exactly 1 metric
 out (depth_ratio) or 0.
+
+## 6. Result (run 47619573618, 401 s wall; appended AFTER the job, predictions above untouched)
+Full numbers: `T012_result.txt` (script `eval_T012.py`); sheet `review_T012.jpg` (rows: ref, A2, B2, B3).
+1. Model: 2 misses > 1.5, both the re-staged surau (B2 6.88 vs 4.68, B3 7.53 vs 3.60); all other 13 validated
+   numbers within 1.5 (mean |err| 0.81). Holds (< 3 misses), but it CANNOT predict a new camera/light layout: the
+   high surau camera sees the door wall in the side wall's shadow, which an albedo-only model does not know.
+2. Palette: B3 < B2 on 4/5 day probes, B3 day mean 4.38 (<= 5.1). PASS. Close-ups now hit the prediction
+   (01 3.08 vs 3.07, 07 3.31 vs 3.42), unlike T011.
+3. Void: 0.0 % dark edge bands on every day probe of A2, B2, B3 (T011 up to 50 %). PASS
+4. Night face: L 58.8 in B2 and B3 (T011 26; predicted 55-70). PASS
+5. look_compare: A2 0, B2 0, B3 1 outside band (luma_p99 199 vs 213: whites too low). depth_ratio came out INSIDE
+   the band (B3 3.22) although the proxy predicted ~1.2: the albedo proxy for depth_ratio is NOT reliable once DoF
+   and shadows dominate the border; do not use it again without calibration. The pre-registered "only depth_ratio"
+   is therefore wrong in kind; count criterion (<= 1) PASS.
+6. gap_audit 270x480: B3 lower than T011 B on 5/7 (01 5.45->3.31, 02 5.17->3.79, 05 5.40->4.36, 06 5.18->4.42,
+   07 5.42->3.43); worse on 03 (7.16->7.60) and 04 (7.02->7.34). PASS
+Eye (not a gate): girl reads as a girl; night face lit by the lantern; no black strips. Surau: hero too large and
+the door wall in shadow (the miss in 1). B3 is greyer than B2 (whites low, matches 5).

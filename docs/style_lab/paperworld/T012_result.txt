@@ -1,0 +1,38 @@
+1) model: real vs predicted distance (36x64); validated probes must be within 1.5
+   probe             A2 real  A2 pred  B2 real  B2 pred  B3 real  B3 pred
+   01_hero_closeup      9.39     8.50     5.60     5.39     3.08     3.07
+   02_wide_world       14.85    14.43     4.39     5.27     3.70     4.21
+   03_interior          8.84     9.39     6.88     4.68!     7.53     3.60!
+   04_night            12.69    13.08     7.23     7.43     7.23     7.43
+   05_transition       14.88    15.58     4.14     4.85     4.14     4.85
+   06_card              5.29     6.23     4.91     4.98     4.25     3.62
+   07_loop              9.13     8.35     5.65     5.72     3.31     3.42
+   misses 2 -> model holds; mean err +0.40, mean |err| 0.81, max 3.93
+
+2) palette: B3 < B2 on >= 4/5 day probes, B3 day mean <= 5.1
+   B3 < B2 on 4/5; B3 day mean 4.38 -> PASS
+
+3) void: luma < 40 in the top + bottom 10 % bands <= 5 % on every day probe
+   A2  01: 0.0 02: 0.0 03: 0.0 06: 0.0 07: 0.0
+   B2  01: 0.0 02: 0.0 03: 0.0 06: 0.0 07: 0.0
+   B3  01: 0.0 02: 0.0 03: 0.0 06: 0.0 07: 0.0
+   -> PASS
+
+4) night face L (B2, B3 04_night) >= 50 (T011 26); head centre from the framing gate
+   B2 face L 58.8 -> PASS
+   B3 face L 58.8 -> PASS
+
+5) global look_compare: metrics outside band (pre-registered: B3 only depth_ratio, or none)
+   A2  0 outside: -
+   B2  0 outside: -
+   B3  1 outside: luma_p99 198.57 vs ref 213.43
+
+6) gap_audit (270x480): B3 lower than T011 B on >= 4/7
+   01_hero_closeup  T011 B   5.45   A2   9.52   B2   5.73   B3   3.31   T011 A ref   9.52
+   02_wide_world    T011 B   5.17   A2  14.97   B2   4.59   B3   3.79   T011 A ref  15.50
+   03_interior      T011 B   7.16   A2   8.89   B2   7.06   B3   7.60   T011 A ref   8.89
+   04_night         T011 B   7.02   A2  12.86   B2   7.34   B3   7.34   T011 A ref  13.18
+   05_transition    T011 B   5.40   A2  14.91   B2   4.36   B3   4.36   T011 A ref  14.84
+   06_card          T011 B   5.18   A2   5.48   B2   5.16   B3   4.42   T011 A ref   5.51
+   07_loop          T011 B   5.42   A2   9.22   B2   5.71   B3   3.43   T011 A ref   9.22
+   B3 lower on 5/7 -> PASS
