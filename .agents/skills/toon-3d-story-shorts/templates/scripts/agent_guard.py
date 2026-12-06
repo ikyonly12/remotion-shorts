@@ -698,7 +698,7 @@ def self_test() -> int:
     print(f"{'ok  ' if ok else 'FAIL'} wrong prefix is blocked")
     # a lock whose paths came in as one space-joined string still blocks every path in it
     joined = {"j": lk("j", "muse", ["scripts/qa_x.mjs scripts/check_and_render.py experience/lessons.d/muse/"])}
-    ok = any(x[0] == "FAIL" for x in check_paths("claude", ["scripts/check_and_render.py"], cfg, joined)) and         norm_paths(["src/series/kampung-bentar-doang/audio/sfx/412750_ticking of the clock 02_preview-hq-mp3.mp3"]) == ["src/series/kampung-bentar-doang/audio/sfx/412750_ticking of the clock 02_preview-hq-mp3.mp3"]; bad += not ok
+    ok = any(x[0] == "FAIL" for x in check_paths("claude", ["scripts/check_and_render.py"], cfg, joined)) and         norm_paths(["src/series/demo-episode/audio/sfx/412750_ticking of the clock 02_preview-hq-mp3.mp3"]) == ["src/series/demo-episode/audio/sfx/412750_ticking of the clock 02_preview-hq-mp3.mp3"]; bad += not ok
     print(f"{'ok  ' if ok else 'FAIL'} [LOCK_PATHS_JOINED] space-joined lock paths still block; a real file name with spaces stays whole")
     # third-party reference media: adding one fails for everybody, deleting / our own stills pass
     ok = (bool(check_third_party(["docs/style_lab/x/ref_frames/01_a.png"], cfg)) and bool(check_third_party(["local/ref/x/a.png"], cfg))
