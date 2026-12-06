@@ -21,6 +21,94 @@ export function roleOf(o: THREE.Object3D | null): PaperRole | null {
   return null;
 }
 const shown = (o: THREE.Object3D) => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return false; return true; };
+/** the rig a mesh belongs to: its nearest ancestor carrying a role tag */
+export function rigOf(o: THREE.Object3D): THREE.Object3D | null {
+  for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p.userData?.[ROLE_KEY]) return p;
+  return null;
+}
+const within = (o: THREE.Object3D, root: THREE.Object3D) => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p === root) return true; return false; };
+/** the on-screen footprint of the part of a mesh that its own rig does not hide (rays, no WebGL): area-weighted
+ * surface samples -> visible share + the pixel extent of the visible samples. Only the own rig
+ * occludes here: a part tucked under its own body (keel under the wings) is no sliver on screen. */
+function visibleExtent(m: THREE.Mesh, meshes: THREE.Mesh[], cam: THREE.Camera, frameW: number, frameH: number, samples = 48): { share: number; w: number; h: number } {
+  const rig = rigOf(m);
+  const occ = rig ? meshes.filter((x) => x !== m && within(x, rig) && roleOf(x) !== "wipe") : [];
+  const pos = m.geometry.getAttribute("position"), idx = m.geometry.getIndex();
+  // area-weighted surface samples (deterministic barycentric pattern): the visible share is the visible AREA, so two
+  // tiny visible tips of a hidden strip do not count as the whole strip
+  const at = (k: number) => new THREE.Vector3().fromBufferAttribute(pos, idx ? idx.getX(k) : k).applyMatrix4(m.matrixWorld);
+  const tris: THREE.Triangle[] = [];
+  for (let k = 0; k + 2 < (idx ? idx.count : pos.count); k += 3) tris.push(new THREE.Triangle(at(k), at(k + 1), at(k + 2)));
+  const areas = tris.map((t) => t.getArea()), total = areas.reduce((x, y) => x + y, 0) || 1;
+  const pts: THREE.Vector3[] = [];
+  let carry = 0;
+  tris.forEach((t, i) => {
+    carry += (areas[i] / total) * samples;
+    for (; carry >= 0.5; carry -= 1) {
+      const j = pts.length + 1, u = (j * 0.7548776662) % 1, v = (j * 0.5698402910) % 1;   // R2 sequence
+      const [a, c] = u + v > 1 ? [1 - u, 1 - v] : [u, v];
+      pts.push(t.a.clone().multiplyScalar(1 - a - c).addScaledVector(t.b, a).addScaledVector(t.c, c));
+    }
+  });
+  const ray = new THREE.Raycaster(), o = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld);
+  let seen = 0, x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+  for (const p of pts) {
+    const d = p.distanceTo(o);
+    ray.set(o, p.clone().sub(o).normalize()); ray.far = d * (1 - 1e-5);
+    if (occ.length && ray.intersectObjects(occ, false).length) continue;
+    seen++;
+    const q = p.clone().project(cam);
+    x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y);
+  }
+  return seen ? { share: seen / pts.length, w: ((x1 - x0) / 2) * frameW, h: ((y1 - y0) / 2) * frameH } : { share: 0, w: 0, h: 0 };
+}
+
+/** [PAPER_PART_DETACHED] for every hero / lead / cast rig under root (call at a rest pose). */
+export function checkRigs(root: THREE.Object3D, bands: Pick<SceneBands, "part_gap_frac">, frame = 0): ProbeIssue[] {
+  const out: ProbeIssue[] = [];
+  root.traverse((o) => {
+    const r = o.userData?.[ROLE_KEY] as PaperRole | undefined;
+    if (r !== "hero" && r !== "lead" && r !== "cast") return;
+    const { parts, loose } = checkRigParts(o, bands.part_gap_frac);
+    if (parts > 1) out.push({ code: "PAPER_PART_DETACHED", frame, finding: ["C10", "C9"], msg: `${r}:${o.name || "?"} is ${parts} separate pieces (${loose.slice(0, 4).join(", ")} touch nothing else of the rig) — FIX: assemble the part onto its rig (hinge it on the body / wing edge); loose cards read as stray paper` });
+  });
+  return out;
+}
+
+/** [PAPER_PART_DETACHED] structural check of one rig (no camera): every visible mesh must lie within gapFrac x the rig
+ * size of some other mesh of the rig (vertex -> triangle distance, both ways), so the rig is ONE connected paper
+ * object. Catches parts assembled at the wrong place (C10: a crane of three loose cards, winglets off the wing). */
+export function checkRigParts(rig: THREE.Object3D, gapFrac: number): { parts: number; loose: string[] } {
+  rig.updateMatrixWorld(true);
+  const ms: THREE.Mesh[] = [];
+  rig.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && shown(m) && roleOf(m) !== "ignore" && !(m as unknown as THREE.InstancedMesh).isInstancedMesh) ms.push(m); });
+  if (ms.length < 2) return { parts: ms.length, loose: [] };
+  const eps = gapFrac * new THREE.Box3().setFromObject(rig).getSize(new THREE.Vector3()).length();
+  const geo = ms.map((m) => {
+    const pos = m.geometry.getAttribute("position"), idx = m.geometry.getIndex();
+    const vs: THREE.Vector3[] = [];
+    const step = Math.max(1, Math.floor(pos.count / 160));
+    for (let i = 0; i < pos.count; i += step) vs.push(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld));
+    const tri: THREE.Triangle[] = [];
+    const n = idx ? idx.count : pos.count;
+    const at = (k: number) => new THREE.Vector3().fromBufferAttribute(pos, idx ? idx.getX(k) : k).applyMatrix4(m.matrixWorld);
+    for (let k = 0; k + 2 < n; k += 3) tri.push(new THREE.Triangle(at(k), at(k + 1), at(k + 2)));
+    return { vs, tri, box: new THREE.Box3().setFromObject(m).expandByScalar(eps) };
+  });
+  const par = ms.map((_, i) => i);
+  const find = (i: number): number => (par[i] === i ? i : (par[i] = find(par[i])));
+  const q = new THREE.Vector3();
+  const near = (a: { vs: THREE.Vector3[] }, b: { tri: THREE.Triangle[] }) => a.vs.some((v) => b.tri.some((t) => t.closestPointToPoint(v, q).distanceTo(v) <= eps));
+  for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) {
+    if (find(i) === find(j) || !geo[i].box.intersectsBox(geo[j].box)) continue;
+    if (near(geo[i], geo[j]) || near(geo[j], geo[i])) par[find(i)] = find(j);
+  }
+  const groups = new Map<number, number[]>();
+  ms.forEach((_, i) => groups.set(find(i), [...(groups.get(find(i)) ?? []), i]));
+  const sorted = [...groups.values()].sort((a, c) => c.length - a.length);
+  const label = (m: THREE.Mesh) => { for (let p: THREE.Object3D | null = m; p; p = p.parent) if (p.name) return p.name; return m.type; };
+  return { parts: sorted.length, loose: [...new Set(sorted.slice(1).flat().map((i) => label(ms[i])))] };
+}
 
 /** the "scene" section of config/paper_quality.json */
 export type SceneBands = {
@@ -38,6 +126,9 @@ export type SceneBands = {
   head_min_segments: number;
   sliver_aspect: number;            // edge-on card: projected long / short side above this
   sliver_min_h: number;             // ... and its long side at least this share of the frame height
+  sliver_max_short: number;         // ... and its visible short side at most this share of the frame height (thicker = a surface)
+  sliver_min_visible: number;       // ... and at least this share of its surface samples not hidden by its own rig (extent = visible part)
+  part_gap_frac: number;            // a rig part further than this x rig size from every other part is loose
   texel_per_px_min: number;
   shadow_texel_px_max: number;
   subtitle_zone: [number, number];  // frame y (0 top .. 1 bottom) of the subtitle band
@@ -178,9 +269,14 @@ export function probeFrame(root: THREE.Object3D, cam: THREE.PerspectiveCamera, f
     if (dims[0] / Math.max(1e-6, dims[2]) > 0.08) continue;          // not a card
     const pb = projectBox([m], cam);
     if (!pb) continue;
-    const w = (pb[2] - pb[0]) / 2 * frameW, h = (pb[3] - pb[1]) / 2 * frameH;
-    const long = Math.max(w, h), short = Math.max(1, Math.min(w, h));
-    if (long / frameH >= b.sliver_min_h && long / short >= b.sliver_aspect) slivers.push({ name: (() => { for (let q: THREE.Object3D | null = m; q; q = q.parent) if (q.name) return `${role}:${q.name}`; return `${role}:?`; })(), h: +(long / frameH).toFixed(3), aspect: +(long / short).toFixed(1) });
+    const pw = (pb[2] - pb[0]) / 2 * frameW, ph = (pb[3] - pb[1]) / 2 * frameH;
+    if (Math.max(pw, ph) / frameH < b.sliver_min_h) continue;          // too small to read either way
+    // judge what is ON SCREEN: the part its own rig does not hide (a keel under the wings shows only its tail end)
+    const vis = visibleExtent(m, meshes, cam, frameW, frameH);
+    if (vis.share < b.sliver_min_visible) continue;
+    const long = Math.max(vis.w, vis.h), short = Math.max(1, Math.min(vis.w, vis.h));
+    if (long / frameH < b.sliver_min_h || long / short < b.sliver_aspect || short / frameH > b.sliver_max_short) continue;
+    slivers.push({ name: (() => { for (let q: THREE.Object3D | null = m; q; q = q.parent) if (q.name) return `${role}:${q.name}`; return `${role}:?`; })(), h: +(long / frameH).toFixed(3), aspect: +(long / short).toFixed(1) });
   }
   // lights: practicals in frame, a rim light behind the subject, shadow texel size at the subject
   let practicals = 0, rim = false, shadowTexelPx: number | null = null;

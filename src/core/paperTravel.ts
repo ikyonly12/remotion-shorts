@@ -271,20 +271,37 @@ export function buildPlaneRig(kit: PaperKit) {
     body.add(mesh);
     return mesh;
   };
-  // wings: one dart outline per side (shape y = -z: the nose at shape y +0.5), slight dihedral
+  // wings: one dart outline per side. Plane units, nose +z (the route tangent; yaw = atan2(tx, tz)). A flat card
+  // rotated x -90 deg maps shape (x, y) -> world (x, -z), so the outline is written with y = -z. Dihedral = a turn
+  // about the long axis (rotation.y before the x turn), tips up. (C10: the old outline had the point at -z, the
+  // plane flew tail first, and its winglets floated 0.4 off the narrow end.)
+  const DIH = 0.1, WY = 0.05;
   for (const sx of [-1, 1]) {
-    const w = flat([[0, 0.5], [sx * 0.46, -0.42], [sx * 0.08, -0.5], [0, -0.5]], 0.05);
-    w.rotation.z = sx * 0.08;
-    // winglet
-    const wl = kit.extrude(polygon([[0, 0], [0.16, 0], [0.12, 0.07], [0.02, 0.07]]), T, TRV.winglet);
-    wl.rotation.y = Math.PI / 2; wl.position.set(sx * 0.44, 0.07, -0.44); body.add(wl);
+    const w = flat([[0, -0.5], [sx * 0.46, 0.42], [sx * 0.08, 0.5], [0, 0.5]], WY);
+    w.name = "plane:wing";
+    w.rotation.y = -sx * DIH;
+    // winglet: the outer strip folded up along the tip chord (x 0.42: z -0.43..-0.34), canted out so it reads
+    // as a fold from behind instead of an edge-on sliver
+    const fold = new THREE.Group();
+    fold.position.set(sx * 0.42 * Math.cos(DIH), WY + T / 2 + 0.42 * Math.sin(DIH), 0);
+    fold.rotation.z = -sx * 0.55;
+    const wl = kit.extrude(polygon([[-0.43, 0], [-0.34, 0], [-0.37, 0.065], [-0.42, 0.065]]), T, TRV.winglet);
+    wl.name = "plane:winglet"; wl.rotation.y = -Math.PI / 2;
+    fold.add(wl); body.add(fold);
   }
-  // keel: the fold under the plane (a thin triangle standing down)
-  const keel = kit.extrude(polygon([[-0.5, 0], [0.5, 0], [0.42, -0.08], [-0.3, -0.06]]), T, TRV.keel);
-  keel.rotation.y = -Math.PI / 2; keel.position.y = 0.05; body.add(keel);
+  // keel: the fuselage fold under the plane, two panels from the wing roots meeting at the bottom crease (a V from
+  // behind, not an edge-on sliver)
+  for (const sx of [-1, 1]) {
+    const hinge = new THREE.Group();
+    hinge.position.set(sx * 0.02, WY, 0);
+    hinge.rotation.z = -sx * 0.25;
+    const keel = kit.extrude(polygon([[-0.5, 0], [0.5, 0], [0.42, -0.08], [-0.3, -0.06]]), T, TRV.keel);
+    keel.name = "plane:keel"; keel.rotation.y = -Math.PI / 2;
+    hinge.add(keel); body.add(hinge);
+  }
   // seat card (a folded tab) so the riders sit on paper, not on air
   const seat = kit.extrude(polygon([[-0.07, -0.12], [0.07, -0.12], [0.07, 0.12], [-0.07, 0.12]]), T * 2, TRV.seat);
-  seat.rotation.x = -Math.PI / 2; seat.position.set(0, 0.065, -0.04); body.add(seat);
+  seat.name = "plane:seat"; seat.rotation.x = -Math.PI / 2; seat.position.set(0, 0.065, -0.04); body.add(seat);
   // Kirana (working name; design per the channel format: cloth pilot cap + goggles, batik scarf, bob hair)
   const kirana = createPaperPuppet(kit, { ...STYLE.cast.kirana } as PuppetSpec);
   kirana.root.position.set(0, 0.075, 0.02);
@@ -312,16 +329,33 @@ export function buildBangau(kit: PaperKit) {
   const root = new THREE.Group();
   root.name = "travel:bangau";
   const T = 0.01;
-  const body = kit.extrude(polygon([[-0.05, 0], [0.05, 0], [0.02, 0.5], [-0.02, 0.5]]), T * 2, TRV.bangau_body);
-  body.rotation.x = -Math.PI / 2; root.add(body);
-  const neck = kit.extrude(polygon([[-0.015, 0], [0.015, 0], [0.005, 0.22], [0.04, 0.26], [-0.005, 0.24]]), T, TRV.bangau_body);
-  neck.position.set(0, 0, 0.45); root.add(neck);
+  // origami crane, nose +z: a body diamond folded along its back ridge, neck + tail points rising from it, wings
+  // hinged at the body sides (C10: the old crane was three loose cards — neck 0.45 ahead, wings 0.2 off the body)
+  const vfold = (profile: [number, number][], cant: number, color: string, name: string, at = new THREE.Vector3()) => {
+    for (const sx of [-1, 1]) {   // a side-profile card (z, y), doubled and canted about the long axis
+      const hinge = new THREE.Group();
+      hinge.position.copy(at); hinge.rotation.z = sx * cant;
+      const m = kit.extrude(polygon(profile), T, color);
+      m.name = name; m.rotation.y = -Math.PI / 2;
+      hinge.add(m); root.add(hinge);
+    }
+  };
+  for (const sx of [-1, 1]) {      // body: two halves of a diamond, ridge on the centre line, sloping down to the sides
+    const half = new THREE.Group();
+    half.rotation.z = -sx * 0.3;
+    const b = kit.extrude(polygon([[0, -0.18], [sx * 0.07, 0], [0, 0.22]]), T, TRV.bangau_body);
+    b.name = "bangau:body"; b.rotation.x = -Math.PI / 2;
+    half.add(b); root.add(half);
+  }
+  vfold([[0.06, 0], [0.16, 0], [0.27, 0.2], [0.33, 0.185], [0.26, 0.235], [0.1, 0.03]], 0.2, TRV.bangau_body, "bangau:neck");
+  vfold([[-0.06, 0], [-0.16, 0], [-0.34, 0.15], [-0.3, 0.165]], 0.2, TRV.bangau_body, "bangau:tail");
   const wings: THREE.Group[] = [];
   for (const sx of [-1, 1]) {
     const pv = new THREE.Group();
-    pv.position.set(sx * 0.03, 0.01, 0.25);
-    const w = kit.extrude(polygon(cuts.birdWing().map(([x, y]: number[]) => [sx * x * 0.5, y * 0.5] as [number, number])), T, TRV.bangau_wing);
-    w.rotation.x = -Math.PI / 2;
+    pv.position.set(sx * 0.03, 0.01, 0);
+    // papercraft's birdWing cut (span 0..1, convex edge leading at +z after the turn)
+    const w = kit.extrude(polygon(cuts.birdWing().map(([x, y]: number[]) => [sx * x * 0.5, -y * 0.5] as [number, number])), T, TRV.bangau_wing);
+    w.name = "bangau:wing"; w.rotation.x = -Math.PI / 2;
     pv.add(w);
     root.add(pv);
     wings.push(pv);
@@ -337,7 +371,8 @@ export function buildBangau(kit: PaperKit) {
     root.rotation.set(0, pl.yaw, 0);
     root.scale.setScalar(s * 0.7);
     const f = Math.sin(t * Math.PI * 2 * 2.2);
-    wings[0].rotation.z = -0.55 * f; wings[1].rotation.z = 0.55 * f;
+    // a raised V that beats (0.2..0.9 rad): never flat, so never an edge-on sliver from a low camera (C10)
+    wings[0].rotation.z = -(0.55 + 0.35 * f); wings[1].rotation.z = 0.55 + 0.35 * f;
   };
   return { root, pose };
 }

@@ -20,6 +20,13 @@ Progres eksekusi (diperbarui tiap fase):
     gate), D4, F5, F7, G1–G4, A3, A6, I5–I7, J4–J6, C4–C7, H2, H3. `qa_paper_media.py --stills` belum dipanggil otomatis
     setelah unduh still: `check_and_render.py` sedang dikunci muse (lock `prop-readability-gate`), disambung setelah
     lock itu lepas (M4).
+- **Fase 2 selesai 2026-12-07** (1d0ab2c, 5bb2f80 + commit C10): Style Pack `config/paper_style_nusantara.json` (palet per
+  makna, lembar tokoh kirana/kancil, angka kamera + suara travel) dimuat dan divalidasi `src/core/paperStylePack.ts`.
+  Satu berkas datar per paket (`config/paper_style_<id>.json`): folder `config/paper_style/` tidak termasuk glob milik
+  claude. `[PAPER_HARDCODED_LITERAL]` 173 → **0**. Render terbukti identik: `scripts/qa_paper_snapshot.mjs --compare`
+  29/29 state (scene graph + setiap panggilan gambar tekstur). Gate baru `[PAPER_STYLE_SCHEMA]` (lint, self-test 21).
+  C10 diperbaiki di akarnya (M6), travel 27 → 25 masalah. Baseline snapshot pasca-C10: `out/snap_phase2_c10.json`
+  (lokal; tulis ulang dengan `--write` sebelum refaktor berikutnya).
 
 Prinsip yang mengikat semua fase:
 1. **Tanpa hardcode.** Mesin = kode generik. Gaya, palet, motif, aset, dressing, kamera, cahaya, tokoh, musik = DATA (JSON)
@@ -223,6 +230,8 @@ Kolom "cek": `G` = gate statis/probe T0, `S` = metrik still T1, `V` = metrik kli
 | M3 | kecepatan kamera T0 (43 %w/s, kamera rendah) vs klip T2 (4,2 %w/s) berbeda jauh: T0 mengukur di jarak subjek, tanah lebih jauh | `qa_paper_travel --quality` vs `video_bench` | fase 8: ukur kecepatan T0 di titik tanah tengah frame, bukan di subjek |
 | M4 | media gate belum otomatis setelah unduh still/klip | `check_and_render.py` dikunci muse | sambung saat lock lepas (lab_stills/lab_clip → `qa_paper_media.py`) + aturan still skala 1 untuk gate detail (J4) |
 | M5 | gambar referensi lain sempat ter-commit (9 file) | §6.5 | selesai fase 0.1, guard `[REF_FRAMES_COMMITTED]` |
+| M6 | C10 ternyata bug perakitan, bukan sudut: Bangau = 4 kartu lepas (leher 0,45 di depan badan, sayap 0,2 di luar badan); pesawat = 3 potong (winglet 0,4 dari sayap) dan **terbang mundur** (ujung runcing di −z, gerak +z); "dihedral" memutar sayap di bidangnya sendiri | `checkRigParts` pada kode lama: 4 / 3 potong | diperbaiki (`buildPlaneRig`/`buildBangau`), gate `[PAPER_PART_DETACHED]`, L-CLA-011 |
+| M7 | `[PAPER_STRAY_CARD]` mengukur kotak seluruh mesh: keel di bawah sayap ikut terhitung, dua ujung kecil yang terlihat dianggap satu irisan panjang | probe | ukur bagian yang TERLIHAT (sampel luas, oklusi rig sendiri, sisi pendek ≤ 2 % tinggi frame) |
 
 ---
 
