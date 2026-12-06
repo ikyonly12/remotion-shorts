@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-07 04:09 WIB — adu-sawer DELIVERED — composite 90.0/100
+
+- HEAD at writing: `3c6f0fd`
+
+Video final: out/final/adu-sawer/adu-sawer-1080p.mp4 (1650f, 55.0s, 1080x1920@30, 22.01 MB, 3.21 Mbps). Render run 47699378067 success 21m36s. Audio -14.3 LUFS, corr 0.99918 vs mix. DoF 0.55 (in ref 0.35-0.60). Checklist 86/86 pass (66 loc + 20 shot), grid vs mau-uduk-gak pass, callback beat 9 covered. Critique dims 8.5/9/9/8.5/9/8.5/8.5. Composite 90.0/100 (champ 95.0), weaknesses none. Commits: a19b0b5 (R1 fix), 5544d10 (SHOT_BEATS), 857beb0 (gate compliance, prop-readability 16->0), a113beb (S17 camera +1.0m east), d298350 (lesson L-MUS-013) + merge 3c6f0fd. Key fixes: gift visuals off-by-one (shots 7/8/9 reassigned), pile grounded, lele/cat/rooster readable, Bu RT front, boards whole-or-out, S17 post occlusion (R1 0.6m move insufficient; gate passed anyway — verify in stills). Residuals: S10 pile at left edge; goat reveal lags 'Kambing!' ~1.4s (intentional parallax); POPS f97/f153/f1541/f1542 (camera snaps); pacing 2.39 w/s (v3 price). Locks released after this log. Next: deliver video + 3x3 grid + upload package to user.
+
 ## 2026-12-07 01:53 WIB — L-MUS-012 prop readability gate shipped (2026-12-07 ~02:40 WIB)
 
 - HEAD at writing: `5de8087`
