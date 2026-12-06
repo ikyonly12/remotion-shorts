@@ -1,0 +1,10 @@
+{
+  "area": "fix-f758-worldbuilding",
+  "owner": "muse",
+  "paths": [
+    "src/core/farField.ts,scripts/qa_far_field.mjs,scripts/qa_geometry.mjs"
+  ],
+  "since": "2026-12-06T13:51:25Z",
+  "expires": "2026-12-08T13:51:25Z",
+  "note": "System fix: frame 758 world-building clarity — far-field canopy orbs, ball foliage, distant rider scale, black foreground void, floating poles (gates + builder rules); lessons L-MUS-xxx"
+}
