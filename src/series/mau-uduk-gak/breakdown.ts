@@ -77,8 +77,17 @@ export const MOTOR_ROW_POS: V3[] = [
 // the riders' lane (z 5.0..7.0). The old anchor (-3.3, -3) stood behind b6's
 // east wall (house body x -3.81..2.17, z -2.40..1.88) — the S12 camera sat
 // 0.03 m from that wall and Pak Udin was hidden 5/5 rays (O2).
+// FIX 2026-12-06 (S12 hero_visible f856): the anchor at (-7.5, 8.0) sat
+// almost exactly ON the camera->Udin sightline (centre separation 0.7 deg
+// vs 8.4 deg needed for two ~0.55 m toon heads) — Udin's mouth+chin were
+// covered in ALL S12 stills. Moving the anchor alone CANNOT fix it: the
+// portrait half-FOV is only 11.4 deg, Udin sits at +6.5 deg, so the anchor
+// can move at most ~4.5 deg away from him (still overlapping). Udin
+// therefore steps 1.2 m east of his parked bike to (-6.8, 6.8) (angle
+// -4.4 deg, face fully in frame) — centre separation 11.4 deg, clear with
+// 2.7 deg margin. Camera + anchor UNCHANGED.
 export const S12_ANCHOR_POS: V3 = [-7.5, 0, 8.0];
-export const PAK_UDIN_S12_POS: V3 = [-6, 0, 7.5];
+export const PAK_UDIN_S12_POS: V3 = [-6.8, 0, 6.8];
 // S11 crowd: 7 riders on the side leg (z 5.0..7.6) + 2 down the main leg.
 // Pak Udin rides the WEST lane (x=-8) so his sightline from the S11
 // high camera clears the bend-mouth pole at (-4.0, 3.6) by ~1.1 m.
@@ -163,7 +172,7 @@ export const LOCATIONS: LocationBible[] = [
       "Confessional speakers stand on the warung's CUSTOMER side (east of the bench, x=-3.3), never behind the 1.08 m counter — body rays through the counter are an occlusion fail (S1 is the only behind-counter staging: Pak RT blurred, macro on the phone)",
       "S7 camera (2.0, 1.7, 9.0) sits at the bend mouth on the road corner, looking WEST into the side leg — it films the bend and is the cross-axis shot; Pak Udin pushes east toward it and passes 2.7 m south of it, never through it",
       "S2/S10 motor paths run the east side (x=+1.0) past child13's east face — 2.45 m clear lane; the S2 tracking camera runs at x=3.2 (road east edge), clear of the lapangan group (x >= 3.7)",
-      "S12 over-shoulder: anchor villager stands BESIDE the motor row (x=-2.0), never on a parked motor; camera (2.2, 2.3, -2) gives distBack 4.2 m, height 2.3 m (G4)",
+      "S12 over-shoulder: anchor villager at (-7.5, 8.0), Pak Udin at (-6.8, 6.8) (FIX 2026-12-06: was (-6, 7.5), on the camera->anchor sightline — mouth+chin covered in all S12 stills); camera (-11, 2.3, 9.0) gives distBack 3.7 m, height 2.3 m (G4)",
     ],
     hazardCorridors: [{ id: "aspal_carriageway", axis: "x", centerCoord: 0, halfWidth: 2.35 }],
   },
@@ -285,7 +294,7 @@ export const STORY_BEATS: StoryBeat[] = [
   {
     id: 6, label: "Sekampung Datang — Semua Bawa Motor", locationId: "street_bend", mood: MIDDAY_TENSE,
     camera: { pos: [-11, 2.3, 9.0], look: [-4, 1.2, 6.0], fov: 40, roll: 0 },
-    beatIntent: "WIDE BEND, high camera north pushing in south (S11, parallaxReveal, east-shifted high path): 5-7 warga on motors from the side leg + 2 down the main leg converge on the junction — 'Lima menit kemudian, sekampung datang. Semua bawa motor, semua mau dijemput!' — then over-shoulder crowd ON THE SIDE LEG (S12, west->east, anchor south edge) + rack focus crowd -> Pak RT face (S13): 'Saya cuma mau beli nasi uduk. Sekarang saya harus antar jemput sekampung.' — beat camera is the S12 over-shoulder (Pak Udin mid-ground, ~4.6 m behind anchor)",
+    beatIntent: "WIDE BEND, high camera north pushing in south (S11, parallaxReveal, east-shifted high path): 5-7 warga on motors from the side leg + 2 down the main leg converge on the junction — 'Lima menit kemudian, sekampung datang. Semua bawa motor, semua mau dijemput!' — then over-shoulder crowd ON THE SIDE LEG (S12, west->east, anchor south edge) + rack focus crowd -> Pak RT face (S13): 'Saya cuma mau beli nasi uduk. Sekarang saya harus antar jemput sekampung.' — beat camera is the S12 over-shoulder (Pak Udin at (-6.8, 6.8), 1.4 m from the anchor, 4.8 m from camera — FIX 2026-12-06, was (-6, 7.5) on the camera->anchor sightline)",
     speakingActor: { id: "pak_udin", pos: PAK_UDIN_S12_POS, isDialogue: true },
     maxSinglePoseSec: 1.7,
     xfade: 0,

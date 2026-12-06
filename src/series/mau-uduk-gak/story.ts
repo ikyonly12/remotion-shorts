@@ -25,9 +25,16 @@
 //     off-screen (S3 transit, S9 reposition);
 //   - S4/S6 cameras sit SOUTH of Bu Siti (looking north) — a north
 //     camera looks straight through b6's south wall;
-//   - S11's crane stays HIGH (7-8.5 m) and shifted east (x 3.5->1.0) so
-//     its ray clears the west-edge cables/pole (x~-2.77, y<=6.4) and
-//     b6's roof (y<=5.86); the low swoop to 1.5 m is dropped;
+//   - S11's push-in runs SOUTH-EAST (5.5, 2.4, 12.5)->(3.5, 1.8, 10.0)
+//     at fov 64, looking at the side-leg rider-cluster centroid
+//     (-8, 1.3, 6.2) so all 7 side-leg riders fit head-to-wheel
+//     (FIX 2026-12-06: the old (6,3,12)->(4,2.5,10) fov 55 frame held
+//     only 2 riders — the cluster spans ~50 deg but portrait half-FOV
+//     is ~16 deg). The north crane stays IMPOSSIBLE: b6's roof
+//     (y<=5.86) + b5's east face (x=-4.34, y<=6.46) + the pole (c23)
+//     block every north->south ray to the side leg; the south-east ray
+//     stays at z>=10 (south of b6's south face z=3.14) and is clear of
+//     b5/b6, the pole and the cables.
 //   - S12 is re-staged onto the SIDE LEG (over-shoulder west->east);
 //     the old anchor (-3.3,-3) sat behind b6's east wall.
 // The warung (hero lot left z=-11) is CLEAR; the bend, the lapangan and
@@ -168,7 +175,7 @@ export const DOF_STOPS: DofStop[] = [
   { f: 497, cInf: 14.0, focus: () => [PAK_UDIN_BASE[0], 1.45, PAK_UDIN_BASE[2]] },
   { f: 527, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
   { f: 595, cInf: 12.5, focus: (f) => { const m = buSitiMotorPosAt(f); return [m.x, 1.15, m.z]; } },
-  { f: 715, cInf: 11.0, focus: () => [-4.0, 1.2, 4.0] },
+  { f: 715, cInf: 11.0, focus: () => [-8.0, 1.3, 6.2] }, // S11 subject (rider-cluster centroid, FIX 2026-12-06)
   { f: 801, cInf: 12.0, focus: () => [PAK_UDIN_S12_POS[0], 1.45, PAK_UDIN_S12_POS[2]] },
   // S13 rack focus: crowd (motor row, 8.5 m south) -> Pak RT face.
   { f: 911, cInf: 14.0, focus: () => [-2.6, 1.2, -2] },
@@ -422,22 +429,31 @@ export function cameraFor(shotId: number, f: number): Cam {
       });
     }
     case 11:
-      // S11 WIDE BEND: push-in from the SOUTH-EAST (6, 12) to (4, 10),
-      // looking north-west at the junction — the side-leg riders (left) +
-      // the main-leg riders (right) converge on the junction. The north
-      // crane is IMPOSSIBLE: b6's roof (y<=5.86) + b5's east face
-      // (x=-4.34, y<=6.46) + the pole (c23) block every north->south ray
-      // to the side leg (O2 f940/f967/f995). The south-east ray stays at
-      // z>=4 (south of b6's south face z=3.14) and is clear of b5/b6,
-      // the pole and the cables. The bend is still filmed (junction +
-      // both legs near it); [BEND_UNFILMED]/[NO_CROSS_AXIS] are covered
-      // by S12 (side-leg over-shoulder, west->east).
+      // S11 WIDE BEND: push-in from the SOUTH-EAST (5.5, 12.5) to
+      // (3.5, 10.0), looking north-west at the side-leg rider cluster
+      // (subject = cluster centroid (-8, 1.3, 6.2)), fov 64.
+      // FIX 2026-12-06 (S11 subject_visible f796): the old push-in
+      // (6, 3, 12)->(4, 2.5, 10) at fov 55 looked at (-4, 1.2, 4) — the
+      // 7 side-leg riders span ~50 deg of azimuth from there but the
+      // portrait half-FOV is only ~16 deg, so only 2 riders (the
+      // easternmost) were in frame, the leftmost cut at the edge, and
+      // the shadowed near road filled ~45% of the frame. The new frame
+      // fits ALL 7 side-leg riders head-to-wheel at u=0/0.5/0.94
+      // (projection-verified: 7 FULL at every sample; the 2 main-leg
+      // riders stay out of frame, which is fine — the brief needs >= 5).
+      // Camera is lower (2.4->1.8 m, near rider eye level) and the look
+      // is near-level (pitch -2.4 deg vs -7.4 deg), so the horizon rises
+      // and the riders sit in the frame's middle band instead of above
+      // a black wedge. Bend-mouth pole (-4, 3.6) stays out of frame
+      // (ndc x ~1.15); path stays x >= 3.5, z >= 10, clear of b6
+      // (z <= 1.88), the bench (4.5, 7.4) and every horizon tree
+      // (none within 10 m of the path).
       return parallaxRevealShot({
-        subject: [-4.0, 1.2, 4.0],
-        startPos: [6.0, 3.0, 12.0],
-        endPos: [4.0, 2.5, 10.0],
+        subject: [-8.0, 1.3, 6.2],
+        startPos: [5.5, 2.4, 12.5],
+        endPos: [3.5, 1.8, 10.0],
         progress: u,
-        fov: 55,
+        fov: 64,
         t,
       });
     case 12:
@@ -446,7 +462,14 @@ export function cameraFor(shotId: number, f: number): Cam {
       // (south edge of the side leg), Pak Udin mid-ground speaking, riders
       // beyond. The old camera (2.2, 2.3, -2) sat 0.03 m from b6's east wall
       // and its anchor (-3.3, -3) stood behind that wall (O2 [HERO_OCCLUSION]
-      // 5/5 rays). distBack ~3.6 m, height 2.3 m (moved 1 m east so the beat-6 speaker distance to Pak Udin is 5.29 m, under the 5.8 m [SPEAKER_FRAMING] cap).
+      // 5/5 rays). distBack ~3.7 m, height 2.3 m (moved 1 m east so the beat-6 speaker distance to Pak Udin is 4.8 m, under the 5.8 m [SPEAKER_FRAMING] cap).
+      // FIX 2026-12-06 (S12 hero_visible f856): Pak Udin moved
+      // (-6, 7.5)->(-6.8, 6.8) — he now stands 1.2 m east of his parked
+      // bike, at -4.4 deg off the look axis while the anchor sits at
+      // +7.2 deg: 11.4 deg centre separation vs 8.7 deg needed for two
+      // ~0.55 m toon heads, so his whole face (eyes + mouth + chin) is
+      // clear of the anchor's head at every frame of the shot.
+      // Camera + anchor UNCHANGED.
       return driftCam(
         fullCam({ pos: [-11, 2.3, 9.0], look: [-4, 1.2, 6.0], fov: 40 }),
         u,
