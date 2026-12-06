@@ -142,7 +142,7 @@ export const LOCATIONS: LocationBible[] = [
       { id: "tiang_voli_net", role: "hero", kind: "sport", x: 9.4, y: 0, z: -10.5, radius: 0.5, height: 2.4, explicitColor: "#4a6e8a" },
     ],
     ambientProps: [
-      { id: "bangku_penonton_papan", role: "ambient", kind: "bench", x: 8.5, y: 0, z: -14, radius: 0.9, height: 0.8, explicitColor: "#8a6a45" },
+      { id: "bangku_penonton_papan", role: "ambient", kind: "bench", x: 14.2, y: 0, z: -10.5, radius: 0.9, height: 0.8, explicitColor: "#8a6a45" },
       { id: "umbul_umbul_lomba", role: "ambient", kind: "decoration", x: 5.0, y: 0, z: -18, radius: 0.3, height: 2.6, explicitColor: "#d4a017" },
       { id: "lampu_jalan_tikungan", role: "ambient", kind: "street_lamp", x: LAMP_POS[0], y: 0, z: LAMP_POS[2], radius: 0.18, height: 3.4, explicitColor: "#3a4048" },
       { id: "tong_sampah_warung", role: "ambient", kind: "trash_can", x: TRASH_POS[0], y: 0, z: TRASH_POS[2], radius: 0.2, height: 0.72, explicitColor: "#505a64" },

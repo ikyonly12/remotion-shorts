@@ -267,19 +267,23 @@ export function createMauUdukGakWorld(): StoryWorld {
   const sigMat = (color: string, roughness = 0.85): THREE.MeshStandardMaterial =>
     new THREE.MeshStandardMaterial({ color, roughness });
   // sig_bangku_penonton_papan — wooden spectator bench on the lapangan
-  // edge [8.5,-14]: plank seat + two A-frame legs + a backrest. Reads in
-  // S2 (right edge, behind Bu Siti) and S11 (right edge of the wide).
+  // far sideline [14.2,-10.5], directly east of the volleyball net
+  // (9.4,-10.5): plank seat + two A-frame legs + a backrest. Moved from
+  // [8.5,-14]: the old spot sat inside the edge keep-out zone
+  // (x 3.5..13, z -27..6.38) — [SET_KEEPOUT] failed preflight. Reads in
+  // S2/S10 (right edge, behind Bu Siti, same sightline as the net) and
+  // S11 (right edge of the wide).
   const sig_bangku_penonton_papan = new THREE.Group();
   sig_bangku_penonton_papan.name = "sig_bangku_penonton_papan";
   const benchSeat = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 0.45), sigMat("#8a6a45"));
-  benchSeat.position.set(8.5, 0.45, -14);
+  benchSeat.position.set(14.2, 0.45, -10.5);
   const benchBack = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.5, 0.06), sigMat("#8a6a45"));
-  benchBack.position.set(8.5, 0.85, -14.22);
+  benchBack.position.set(14.2, 0.85, -10.72);
   benchBack.rotation.x = -0.12;
   sig_bangku_penonton_papan.add(benchSeat, benchBack);
   for (const dx of [-0.9, 0.9]) {
     const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.45, 0.4), sigMat("#6a4a2a"));
-    leg.position.set(8.5 + dx, 0.225, -14);
+    leg.position.set(14.2 + dx, 0.225, -10.5);
     sig_bangku_penonton_papan.add(leg);
   }
   root.add(sig_bangku_penonton_papan);

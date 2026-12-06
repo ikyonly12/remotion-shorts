@@ -55,6 +55,12 @@
 
 ---
 
+### [2026-12-06 ~16:15 WIB] Muse — mau-uduk-gak: preflight FAIL [SET_KEEPOUT] → bench dipindah → preflight re-run
+
+- **Preflight 1 FAIL (chore `f0ce7af` landed: labSuaraCutaway template sync + log TTS/retime/gate-fix):** `qa_set_logic` 1 violation — furniture `bangku_penonton_papan` di (8.5, -14) duduk di dalam keep-out zone `keepout_street_mau_uduk_gak_edge_right_leg_main` (edge_scenery, x 3.5..13, z -27..6.38). Zone bounds di-dump dari replay builder (bukan tebakan). Worker world + retime tidak pernah menjalankan qa_set_logic — gate ini baru ketahuan di preflight.
+- **Fix (commit ini):** bench pindah ke (14.2, -10.5) — far sideline lapangan, tepat di timur net voli (9.4, -10.5), di luar SEMUA keep-out zone (seluruh footprint x 13.1..15.3 > xMax 13.0; lapangan membentang sampai x 15.1), sightline sama dengan net (S2/S10/S11 right edge). File: `src/series/mau-uduk-gak/{breakdown.ts, world.ts}` saja. Verifikasi: qa_set_logic PASS (0 violations, 0 warnings), tsc 0.
+- **Next:** preflight penuh re-run (perintah ini) → kalau hijau, stills (cek Actions kosong dulu) → grid 3×3 → maks 1 ronde fix → render. Lock mau-uduk-gak stays IN_PROGRESS. Watch item stills: bench baru jauh di timur (x 14.2) — pastikan masih terbaca di S2/S11, bukan hilang dari frame.
+
 ### [2026-12-06 ~16:05 WIB] Muse — mau-uduk-gak: TTS + mix, retime, gate-fix [ACTING_PACE] — PREFLIGHT NEXT
 - **TTS + mix (commit `1bd42fb`):** take-1, 16 lines, runtime 64.59 dtk (cap 72 ✓), 154 kata, 2.39 kata/dtk (floor 2.3 ✓, spec 2.95 ✗ — harga v3, dilaporkan jujur). L2–L8 pindah v3→v2 (7 line tanpa tag); tetap v3: L1/L10/L11/L14/L15 (bertag). 0 token `[` di words.json. Mix −14.38 LUFS, TP −1.05, LRA ~3.0. Music bed `playful_quirky` (bukan village_folk_comedy yang dipakai ≥7 episode). SFX CC0 terpasang.
 - **Retime (commit `561ca74`):** TOTAL 2045f→1938f (64.6 dtk), 22 shot, mean 2.94 dtk/shot, terpanjang S22 5.73 dtk. HDRI day diperbaiki ke `kiara_3_morning_1k.hdr` (siang). Semua gate lokal hijau (blueprint/site/floor-plan/breakdown/edu/occlusion 0/sightline/camera/tsc).
