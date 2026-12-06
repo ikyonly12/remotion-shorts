@@ -71,6 +71,14 @@
 - **Verified:** `qa_lipsync.mjs mau-uduk-gak` WARN exit 0 (2× `[LIPSYNC_TAG_GAP]` + 2 WARN viseme lama "nggak?"/"Tanya:", token-count WARN hilang); `harbolnas-duabelas-duabelas` tetap WARN exit 0 (2 WARN viseme sama, tidak berubah); `--self-test` PASS; `--all` hanya berubah mau-uduk-gak FAIL→WARN (4 FAIL tersisa adalah episode pre-lip-sync frozen-mouth, by design); `npx tsc --noEmit` exit 0; `qa_contract.mjs` PASS; `sync --check` 0 drift 0 leaks.
 - **Next:** preflight penuh re-run → kalau hijau, stills (cek Actions kosong dulu) → grid 3×3 → maks 1 ronde fix → render. Lock mau-uduk-gak stays IN_PROGRESS. Residual WARN (bukan blocker): 2 WARN viseme "nggak?"/"Tanya:" — warn-only, jangan "diperbaiki" dengan mengubah suara.
 
+### [2026-12-06 ~16:44 WIB] Muse — WAIVER USER: SKIP STILLS — render langsung tanpa stills QA / grid 3×3
+
+- **Perintah user 16:43 WIB:** skip stills QA + grid 3×3, langsung render video. Syarat teknis: preflight penuh HARUS hijau dulu (re-run setelah fix L176 belum terkonfirmasi hijau — render dengan preflight merah hanya membuang ~30 menit render).
+- **Status saat waiver diterima:** preflight run 4 gagal di [SHOT_CONTRAST] (S8→S9, S19→S20); worker perbaikan kamera sedang jalan dan akan menutup dengan preflight penuh sebagai verifikasi. Begitu hijau → dispatch render LANGSUNG via check_and_render.py --stage render, tanpa stills.
+- **Risiko yang dicatat jujur:** framing/oklusi TIDAK terverifikasi visual sebelum render (tidak ada stills, tidak ada grid, tidak ada checklist hijau). Cacat framing/oklusi — bila ada — baru ketahuan di video final, dan perbaikannya berarti re-render (bukan 1 ronde fix stills).
+- **Batas waiver:** JANGAN menulis checklist hijau palsu. Bila workflow render-sharded.yml (checklist-gate job) menolak dispatch tanpa checklist_green=true, LAPORKAN ke parent segera — jangan mengakali gate diam-diam. Waiver ini hanya untuk episode mau-uduk-gak, bukan perubahan permanen pada aturan L140.
+- **Setelah render:** verifikasi (ffprobe, audio correlation, LUFS, short_qa) + learn pass + laporan akhir seperti biasa. Lock mau-uduk-gak stays IN_PROGRESS.
+
 ### [2026-12-06 ~16:25 WIB] Muse — mau-uduk-gak: preflight 2 FAIL [SURFACE] → bench dipindah lagi → preflight re-run
 
 - **Preflight 2 FAIL:** `qa_breakdown` 7× `[SURFACE] 'bangku_penonton_papan' at (14.20, -10.50) has no matching surface zone` — posisi (14.2,-10.5) ternyata di luar SEMUA surface zone (tanah_timur berakhir di xMax 13; di x>13 tidak ada permukaan terdaftar). Akar masalah: di sisi timur, strip lapangan x[3.5,13] adalah keep-out untuk furnitur, dan x>13 tidak punya surface — bench tidak bisa duduk di sisi lapangan sama sekali pada z -27..6.38.
