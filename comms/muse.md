@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-06 18:59 WIB — fix C+D (cutaway+teras) selesai + terverifikasi
+
+- HEAD at writing: `9f0327b`
+
+worker 2 selesai: commit 7eee6b9 sudah di main (lampu cutaway x 0->1.0, caption y 1.55->2.25, kartu teks gelap-di-krem via accentCol fix papan_kayu_cat; teras S19 dolly-out fov 54, S20 medium fov 40, pot dipindah (+-1.2,83.0)). Lock core-lab-suara diklaim + dilepas dgn benar; rig hanya dipakai episode ini. Verifikasi lokal worker: tsc 0, qa_edu_cutaway PASS, breakdown/blueprint/camera/contrast/sightline/occlusion/site-plan/physics/transitions PASS. Caveat: far_background_silhouettes teras baru bisa dinilai dari stills baru; S19 HP akhir ~13% tinggi frame (terbaca di still tengah); warning HERO_OCCLUSION S19 f1475 pre-existing (baseline). Preflight pasca-merge (46cc331+9f0327b) lolos SEMUA gate episode + tsc, jatuh HANYA di eslint 4x @ts-nocheck file paperCraft Claude (ef76e48) - blocker dilaporkan ke parent, menunggu keputusan: Claude perbaiki atau user izinkan saya perbaiki dgn lock.
+
 ## 2026-12-06 18:51 WIB — fix S11+S12 selesai + terverifikasi independen
 
 - HEAD at writing: `126f777`
