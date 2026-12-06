@@ -16,6 +16,8 @@ What it measures (every metric is the same code the MASTER_PLAN §1.1 table came
       grad (mean |luma gradient|), sat (HSV S 0-255), colourful (Hasler-Suesstrunk), luma_p5/p50/p95
   lens (540 px):   dof_sharp_rows (share of 20 row bands >= 0.5 x the sharpest), dof_peak_med (peak / median)
   palette (320 px, k-means k=8 in LAB, seeded): pal_chroma (share-weighted cluster chroma), pal_L_range
+  density:         empty_share (40 px tiles with high-pass < 2.0), ink_share (7 px blackhat > 25 = thin dark lines)
+  colour script:   colour_spread (largest CIE76 distance between the mean colours of two samples)
   cuts:            ffmpeg scene score > 0.18 (hits < 0.3 s apart = one cut) -> shot list + per-shot mid-frame stills +
                    shot camera %w/s (phase correlation INSIDE the shot, median; diagnostic — video_bench is the gate number)
   motion:          video_bench.measure (camera/flow %w/s, parallax, static share) + cadence (held-frame share, judder)
@@ -38,6 +40,8 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCENE_T = 0.18
 MIN_SHOT_S = 0.3
+EMPTY_TILE_HP = 2.0   # 40 px tile high-pass mean below this = empty (ref p10 1.8, bare paper < 0.5)
+INK_BLACKHAT = 25     # blackhat (7 px) response above this = a thin dark ink line
 SR = 48000
 IMG_EXT = (".png", ".jpg", ".jpeg", ".webp")
 
@@ -92,8 +96,16 @@ def still_stats(a: np.ndarray) -> dict:
     hp = np.abs(L - np.array(Image.fromarray(L.astype(np.uint8)).filter(ImageFilter.GaussianBlur(2)), dtype=float))
     bands = [hp[i * len(hp) // 6:(i + 1) * len(hp) // 6].mean() for i in range(6)]
     hsv = np.array(Image.fromarray(a).convert("HSV"), dtype=float)
+    # empty: 40 px tiles with almost no high-pass energy (bare paper / flat colour / fog); ink: thin dark lines
+    T = 40
+    tiles = [hp[y:y + T, x:x + T].mean() for y in range(0, hp.shape[0] - T + 1, T) for x in range(0, hp.shape[1] - T + 1, T)]
+    import cv2
+    bh = cv2.morphologyEx(cv2.cvtColor(a, cv2.COLOR_RGB2GRAY), cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    lab = cv2.cvtColor(a, cv2.COLOR_RGB2LAB).reshape(-1, 3).astype(float).mean(0)
     return {"detail_band": max(bands), "detail_min_band": min(bands), "grad": grad, "sat": hsv[..., 1].mean(),
-            "colourful": colourful, "luma_p5": np.percentile(L, 5), "luma_p50": np.median(L), "luma_p95": np.percentile(L, 95)}
+            "colourful": colourful, "luma_p5": np.percentile(L, 5), "luma_p50": np.median(L), "luma_p95": np.percentile(L, 95),
+            "empty_share": float((np.array(tiles) < EMPTY_TILE_HP).mean()), "ink_share": float((bh > INK_BLACKHAT).mean()),
+            "mean_lab": [lab[0] * 100 / 255, lab[1] - 128, lab[2] - 128]}
 
 
 def dof_stats(a: np.ndarray) -> dict:
@@ -186,7 +198,13 @@ def audio_stats(path: str) -> dict | None:
 
 # ---------------------------------------------------------------- scan
 STILL_KEYS = ["detail_band", "grad", "sat", "colourful", "luma_p5", "luma_p50", "luma_p95", "dof_sharp_rows", "dof_peak_med",
-              "pal_chroma", "pal_L_range"]
+              "pal_chroma", "pal_L_range", "empty_share", "ink_share"]
+
+
+def colour_spread(rows: list[dict]) -> float:
+    """Colour script: the largest CIE76 distance between the mean colours of two samples (1 location = ~0)."""
+    labs = [np.array(r["mean_lab"]) for r in rows]
+    return float(max((np.linalg.norm(a - b) for i, a in enumerate(labs) for b in labs[i + 1:]), default=0.0))
 
 
 def mean_of(rows: list[dict]) -> dict:
@@ -203,7 +221,7 @@ def scan_video(path: str, times: list[float] | None, audio: bool) -> dict:
     for s in shots:
         mid = (s["start"] + s["end"]) / 2
         s["mid_s"] = round(mid, 2)
-        s["still"] = {k: round(float(v), 3) for k, v in frame_all(grab(path, mid, 640)[0]).items() if k != "palette_lab"}
+        s["still"] = {k: round(float(v), 3) for k, v in frame_all(grab(path, mid, 640)[0]).items() if k in STILL_KEYS}
         sp = shot_camera_speed(path, s["start"], s["end"])
         s["camera_pct_w_s"] = None if sp is None else round(sp, 2)
     samples = times or [s["mid_s"] for s in shots]
@@ -212,7 +230,7 @@ def scan_video(path: str, times: list[float] | None, audio: bool) -> dict:
     out = {"source": os.path.basename(path), "kind": "video", "duration_s": round(info["duration"], 2), "size": [info["w"], info["h"]],
            "fps": round(info["fps"], 3), "sampling": "times" if times else "shot_mid", "samples_s": samples,
            "cuts_s": cs, "shots": shots, "shot_count": len(shots), "mean_shot_s": round(float(np.mean(lens)), 2) if lens else None,
-           "still": mean_of(rows), "motion": bench_motion(path),
+           "still": {**mean_of(rows), "colour_spread": round(colour_spread(rows), 2)}, "motion": bench_motion(path),
            "cadence": {k: round(v, 3) for k, v in cadence(path, min(12.0, info["duration"] / 2)).items()}}
     cam = [s["camera_pct_w_s"] for s in shots if s["camera_pct_w_s"] is not None]
     out["motion"]["shot_camera_p50"] = round(float(np.median(cam)), 2) if cam else None
@@ -230,8 +248,9 @@ def scan_stills(d: str) -> dict:
     per = []
     for p in files:
         r = frame_all(np.array(Image.open(p).convert("RGB")))
-        per.append({"file": os.path.basename(p), **{k: round(float(r[k]), 3) for k in STILL_KEYS}})
-    return {"source": os.path.basename(os.path.normpath(d)), "kind": "stills", "count": len(files), "per_still": per, "still": mean_of(per)}
+        per.append({"file": os.path.basename(p), **{k: round(float(r[k]), 3) for k in STILL_KEYS}, "mean_lab": [round(x, 2) for x in r["mean_lab"]]})
+    return {"source": os.path.basename(os.path.normpath(d)), "kind": "stills", "count": len(files), "per_still": per,
+            "still": {**mean_of(per), "colour_spread": round(colour_spread(per), 2)}}
 
 
 # ---------------------------------------------------------------- compare
@@ -280,6 +299,10 @@ def self_test() -> int:
     tilt[:120] = cv2.GaussianBlur(tilt[:120], (0, 0), 6)
     tilt[240:] = cv2.GaussianBlur(tilt[240:], (0, 0), 6)
     a, b, c, d, e = (frame_all(x) for x in (flat_img, busy, pale, vivid, tilt))
+    lines = np.full((360, 640, 3), 220, np.uint8)
+    lines[::24] = 20
+    lines[:, ::24] = 20
+    flat_img_d = frame_all(np.full((360, 640, 3), [20, 30, 90], np.uint8))
     cases = [
         ("detail: noise >> flat", b["detail_band"] > 10 * (a["detail_band"] + 0.1)),
         ("grad: noise >> flat", b["grad"] > 10 * (a["grad"] + 0.1)),
@@ -289,6 +312,9 @@ def self_test() -> int:
         ("dof: tilt-shift has fewer sharp rows", e["dof_sharp_rows"] < b["dof_sharp_rows"]),
         ("palette chroma: vivid > pale", d["pal_chroma"] > 3 * c["pal_chroma"]),
         ("palette deterministic", palette_stats(resize_w(vivid, 320)) == palette_stats(resize_w(vivid, 320))),
+        ("empty: flat frame is empty, noise is not", a["empty_share"] == 1.0 and b["empty_share"] == 0.0),
+        ("ink: drawn lines read as ink", still_stats(lines)["ink_share"] > 0.01 and a["ink_share"] == 0.0),
+        ("colour spread: one colour = 0, three moods > 40", colour_spread([c, c]) < 1e-6 and colour_spread([c, d, flat_img_d]) > 40),
         ("compare ratio", compare({"still": {"sat": 50.0}}, {"still": {"sat": 100.0}})[0][3] == 0.5),
     ]
     bad = 0
