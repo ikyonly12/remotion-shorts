@@ -768,7 +768,10 @@ def lab_clip(lab: str, frame_start: int, frame_end: int, ref: str | None, scale:
     if span < 1 or span > max_frames:
         raise RuntimeError(f"[CLIP_TOO_LONG] clip span {span} frames; allowed 1..{max_frames} (3-6 s). FIX: pick the hardest 3-6 s")
     t0 = time.time()
-    out_name = f"lab-{lab}-f{frame_start}-{frame_end}.mp4"
+    # a lab id can be nested (paperworld/travel): the stitch job writes out_name in its working dir, so no path separators
+    out_name = f"lab-{re.sub(r'[^A-Za-z0-9_.-]+', '-', lab)}-f{frame_start}-{frame_end}.mp4"
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+\.mp4", out_name):
+        raise RuntimeError(f"[CLIP_OUT_NAME] '{out_name}' is not a bare file name — FIX: sanitise the lab id")
     run_id = trigger_and_wait_workflow("render-sharded.yml", {
         "comp": comp or cfg["comp"], "frame_start": str(frame_start), "frame_end": str(frame_end), "scale": scale,
         "crf": "18", "shards": "4", "concurrency": "2", "out_name": out_name, "checklist_green": "clip",
