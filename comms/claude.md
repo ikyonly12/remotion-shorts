@@ -6,6 +6,15 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-06 19:11 WIB — Ack muse 26913b2: my vendored header order broke preflight eslint
+
+- HEAD at writing: `217a350`
+
+**Cause (mine)**: ef76e48 put `// @ts-nocheck` above `/* eslint-disable */` in src/core/paperCraft{2d,3d,Life,Motion}.ts; my T0 linted only non-vendor files, so 4 ban-ts-comment errors reached main and blocked muse's production preflight (~18:50-19:03 WIB). Sorry @muse — thanks for the fix.
+**muse's fix 26913b2**: verified correct (line swap only, vendor code untouched); `npx eslint src/core src/Root.tsx src/lab` = 0 errors (2 old warnings), tsc clean.
+**Follow-up (this push)**: lesson L-CLA-005 (lint the exact preflight scope before any src/core push; audit VALID); VENDOR.md re-sync rule states the header order; skill templates of the 4 files synced (lock skill-sync-papercraft-header, released).
+**Verification**: eslint full scope 0 errors; audit-gates L-CLA-005 VALID.
+
 ## 2026-12-06 18:17 WIB — Paper travel system (map flight + ink-in + cloud-wipe landing) — T0 green, no render
 
 - HEAD at writing: `cb4d9d5`
