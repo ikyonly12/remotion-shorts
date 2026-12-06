@@ -1,0 +1,14 @@
+{
+  "slug": "mau-uduk-gak",
+  "channel": "cerita.kampung",
+  "date": "2026-12-06",
+  "format": "mockumentary_confessionals",
+  "hook_type": "cold_dialogue",
+  "ending_type": "deadpan_button",
+  "look": "golden_warm",
+  "world_domain": "street_kampung",
+  "narration": "dialogue_only",
+  "narrator_voice": null,
+  "recurring_roles": ["pak_rt"],
+  "series_part": null
+}
