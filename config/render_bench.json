@@ -1,0 +1,15 @@
+{
+  "_doc": "MASTER_PLAN phase R render benchmark grid, read by scripts/check_and_render.py --stage render-bench --bench-comps COMP:a-b[,COMP:a-b]. Every config renders every comp range on its own 4-vCPU runner (render-bench.yml). baseline = today's render-ci setup (swangle, 2 tabs, single-process Chromium); every faster config must keep its frames equal to the baseline's (scripts/qa_paper_opt_quality.py [PAPER_OPT_QUALITY_LOSS]). mesa 1 = apt Mesa llvmpipe / lavapipe first.",
+  "baseline": "swangle-t2",
+  "scale": 1,
+  "configs": [
+    {"id": "swangle-t2",    "gl": "swangle",   "tabs": 2, "multi": 0, "mesa": 0},
+    {"id": "swangle-t1",    "gl": "swangle",   "tabs": 1, "multi": 0, "mesa": 0},
+    {"id": "swangle-t2-mp", "gl": "swangle",   "tabs": 2, "multi": 1, "mesa": 0},
+    {"id": "swangle-t3-mp", "gl": "swangle",   "tabs": 3, "multi": 1, "mesa": 0},
+    {"id": "swangle-t4-mp", "gl": "swangle",   "tabs": 4, "multi": 1, "mesa": 0},
+    {"id": "angleegl-t2-mp","gl": "angle-egl", "tabs": 2, "multi": 1, "mesa": 1},
+    {"id": "egl-t2-mp",     "gl": "egl",       "tabs": 2, "multi": 1, "mesa": 1},
+    {"id": "vulkan-t2",     "gl": "vulkan",    "tabs": 2, "multi": 1, "mesa": 1}
+  ]
+}

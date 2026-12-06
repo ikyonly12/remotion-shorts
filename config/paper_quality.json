@@ -272,5 +272,11 @@
     "edge_share_min": 0.04,
     "library_min_motifs": 24,
     "library_min_regions": 6
+  },
+  "opt": {
+    "_doc": "MASTER_PLAN phase R: a render optimisation is accepted only if every frame equals the baseline config's (scripts/qa_paper_opt_quality.py [PAPER_OPT_QUALITY_LOSS]); p99 catches a small lost shadow / particle patch the mean hides",
+    "ssim_min": 0.98,
+    "de00_mean_max": 1.5,
+    "de00_p99_max": 6.0
   }
 }
