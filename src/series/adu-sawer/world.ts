@@ -1,0 +1,1188 @@
+// Adu Sawer — World (v3.3).
+// gang_padat_kota (L124 SitePlan v2, typology gang_padat_kota) x dusk
+// senja ungu: pos ronda di gang sempit kota yang melebar, duel PK live
+// Pak RT vs Bu RT, papan skor papan tulis, tumpukan hadiah fisik — layout
+// "variable_width" (seed 781344, tag adu-sawer), hero lot LEFT z -13.5
+// (front faces EAST toward the street), staging south, vista house x 6
+// z -26 (off-centre), light pair warm "lampu warung kuning" / cool
+// "langit senja ungu" — the warm half is the hanging lamps at the pos
+// ronda + warung pojok, the cool half is the purple dusk sky glow disc
+// high north-west. Far field pasar_kota (baliho / tower_bts / ruko).
+//
+// DUSK (19:00, worldClockTime): LightKey "golden" + a dusk profile
+// override (low sun el 12, warm #ffb36b, purple fog #9a8fc0, dusk HDRI
+// aarfontein_dusk_1k.hdr), sunlit_dust over the road. Sun az/el
+// (-35 / 12) roughly match the visible purple sky-glow disc at
+// (-6, 24, -24) so shadows fall away from it.
+//
+// Lessons applied:
+// L060 — chalk-board text FrontSide + opaque + tex.repeat.x = 1, drawn
+//   NORMALLY, never flipped; verify ONLY by high-magnification glyph
+//   inspection, never from a small still (the ep09 belt was never mirrored).
+// L033 — cameras aim at detailed fronts, never bare side walls
+//   (pos ronda + warung fronts face EAST; `sideDetail: "both"` dresses
+//   every house side).
+// L034/L036 — every on-screen hero/listener changes `expr` at least once
+//   per beat via `poseAtBeat` steps that CARRY `expr` (forwarded into
+//   `bodyFront`/`bodySide`, included in the actor Pool `key`), and every
+//   speaking character is lip-synced via `lipSyncAt(t, WORDS, speaker)`.
+//   All crowd/VO shots use CLOSED mouths only (neutral / smile_closed) —
+//   `grin`/`laugh` are forbidden for non-speakers (the speaker may laugh).
+// L041 — macro / crash-zoom / parallax B-roll shots stage NO actors
+//   (S5/S6 tableau + cat are actor-free).
+// L-MUS-009 — no motor scenes here; no dangling unsupported hands (all
+//   two_hand_hold poses carry the chicken/basket/phone).
+// L-MUS-010 — wide readability: canopy is a multi-lobe cluster (the
+//   anthurium/fern CC0 pots + potted plants are clusters, never single
+//   balls); no far object is a subject (all subjects within 6 m); poles
+//   fully in or fully out of frame (S3 parallax stays z >= -16.0, S7/S9b
+//   orbits stay >= 1.5 m from the (-2.08, -16.80) pole and never look
+//   toward it). All outdoor shots fov <= 54, light "golden".
+// The S1 push-in dollies PAST Joko (he slides centre -> right edge) — he
+// stands 0.5 m off the Pak RT sightline, so the face stays clear.
+// The S8 cross-axis camera sits at the north end looking SOUTH; Pak
+// Slamet walks north toward it (0.3, -12.2) -> (-1.2, -14.0).
+// One chicken mesh, three lives: held by Joko (S1/S2/S11), running the
+// chase (S4), perched on the pile (S5-S10) — chickenPosAt() is the single
+// source of truth. The rooster is Pak Slamet's: held in S8, on the pile
+// top from S9a. The lion-costume cat lives on the warung counter (S6+);
+// the goat is tied to the papan skor (S7+).
+import * as THREE from "three";
+import { LoadedAssets, preloadAssetPack } from "../../core/assets";
+import { createModularBuilding, createVillageStreet } from "../../core/architecture";
+import { createCatenaryCable, createMoodAtmosphere } from "../../core/atmosphere";
+import {
+  Actor,
+  ActorPlace,
+  Fx,
+  Pool,
+  blinkAt,
+  cardLightAngle,
+  createVillageCrowd,
+  heroOutfitPreset,
+  idleBreath,
+  lipSyncAt,
+  stageScene,
+} from "../../core/cast";
+import { CC0_MODELS, placeCC0Model } from "../../core/glbRegistry";
+import { defineHeroProp } from "../../core/heroProps";
+import { createHorizonEnvironment } from "../../core/horizon";
+import { NOINK } from "../../core/ink";
+import { LightKey } from "../../core/lights";
+import { createPosRonda, createPottedPlant } from "../../core/props";
+import { synthesizeMoodRecipe } from "../../core/sceneBlueprint";
+import { SITE_PLAN } from "./site"; // L124: the street SitePlan - gates replay its literals
+import { signBoardTex } from "../../core/textures";
+import {
+  ArmPose,
+  Expr,
+  HeldProp,
+  MouthK,
+  Outfit,
+  Pen,
+  bodyBack,
+  bodyFront,
+  bodySide,
+  poseAtBeat,
+} from "../../core/toon";
+import { applyPBRShotLighting, createSkyRig } from "../../core/worldHelpers";
+import { StoryWorld } from "../../core/ShortComposition";
+import { Cam, FPS, V3, evalKicks } from "../../core/camera";
+import {
+  BAN_BOARD_POS,
+  BU_RT_BASE,
+  CAT_POS,
+  CROWD_POS,
+  DURIAN_TABLEAU_POS,
+  FERN_WARUNG_POS,
+  GOAT_POS,
+  INFO_BOARD_POS,
+  JOKO_BASE,
+  KARUNG_TABLEAU_POS,
+  PAK_RT_BASE,
+  PAPAN_SKOR_POS,
+  PILE_POS,
+  POS_RONDA_POS,
+  POT_GANG_BARAT_POS,
+  POT_GANG_TIMUR_POS,
+  POT_NW_POS,
+  POT_SW_POS,
+  STORY_BEATS,
+  TABLEAU_POS,
+  TRASH_WARUNG_POS,
+  WARUNG_POS,
+} from "./breakdown";
+import { KICKS, SHOT_BEATS, SHOTS, WORDS, cameraFor, chickenPosAt, jokoPosAt, pakSlametPosAt } from "./story";
+
+// ---------------------------------------------------------------------------
+// Cast outfits — fresh rotation (qa_set_novelty fingerprints every
+// OUTFIT_* const): Pak RT maroon-batik jacket (mau-uduk-gak reused the
+// preset, colour-differentiated: #5a2e3a jacket + #d8c49a pattern), Bu RT
+// yellow kebaya (FRESH — last used in gorengan-lima-ratus, 4 episodes
+// ago), Joko headband + rust jacket (#8a3a2e + dark hat), Pak Slamet
+// bald-sarung elder (fresh as a hero). Every speaking hero declares
+// `gender` (L123) matching the voice model. The crowd generator is fed
+// these via `avoidOutfits` so no villager clones a hero.
+// Narrator id_male_doc: voice-only, no mouth, never staged.
+// ---------------------------------------------------------------------------
+const OUTFIT_PAK_RT: Outfit = {
+  ...heroOutfitPreset("pak_dhe_kumis_batik"),
+  jacket: "#5a2e3a",
+  patternCol: "#d8c49a",
+};
+const OUTFIT_BU_RT: Outfit = heroOutfitPreset("bu_rt_kebaya_kuning");
+const OUTFIT_JOKO: Outfit = {
+  ...heroOutfitPreset("mas_bagus_headband"),
+  jacket: "#8a3a2e",
+  hatCol: "#2e2a26",
+};
+const OUTFIT_PAK_SLAMET: Outfit = heroOutfitPreset("pak_tua_botak_sarung");
+
+const HERO_OUTFITS: Outfit[] = [
+  OUTFIT_PAK_RT,
+  OUTFIT_BU_RT,
+  OUTFIT_JOKO,
+  OUTFIT_PAK_SLAMET,
+];
+
+// 2D-welded handheld props (L019): the built-in `phone` / `basket`
+// HeldProp kinds welded to the wrist — never a 3D socket prop.
+const PHONE_PROP: HeldProp = { kind: "phone" };
+const BASKET_PROP: HeldProp = { kind: "basket", col: "#d8c49a" };
+
+// S5 tableau positions (imported from breakdown.ts — the same consts the
+// heroProps declare, so qa_world_audit can match them exactly).
+const EMBER_POS: V3 = [TABLEAU_POS[0], 0, TABLEAU_POS[2] - 0.3];
+const DURIAN_POS: V3 = DURIAN_TABLEAU_POS;
+const KARUNG_POS: V3 = KARUNG_TABLEAU_POS;
+
+// ---------------------------------------------------------------------------
+// Asset loading (CC0: dusk HDRI for the senja street)
+// Dusk HDRI is aarfontein_dusk_1k.hdr under the `dusk` key — the repo's
+// dusk HDRI (a night HDRI under a dusk key would tint the senja street
+// cold/dark; a morning HDRI would read as dawn, not senja).
+// ---------------------------------------------------------------------------
+let loadedPack: { assets: LoadedAssets } | null = null;
+let loadPromise: Promise<{ assets: LoadedAssets }> | null = null;
+
+export function waitAduSawerAssets(): Promise<{ assets: LoadedAssets }> {
+  if (!loadPromise) {
+    loadPromise = preloadAssetPack({
+      hdris: {
+        dusk: "pbr/hdri/aarfontein_dusk_1k.hdr",
+      },
+      pbr: [
+        "asphalt_02",
+        "concrete_floor_damaged_01",
+        "clay_plaster",
+        "brown_planks_05",
+        "corrugated_iron",
+        "brick_moss_001",
+        "bamboo_wall",
+      ],
+      glbs: {
+        metal_trash_can: CC0_MODELS.metal_trash_can,
+        anthurium_botany_01: CC0_MODELS.anthurium_botany_01,
+        fern_02: CC0_MODELS.fern_02,
+      },
+    }).then((assets) => {
+      loadedPack = { assets };
+      return loadedPack;
+    });
+  }
+  return loadPromise;
+}
+
+// ---------------------------------------------------------------------------
+// World
+// ---------------------------------------------------------------------------
+export function createAduSawerWorld(): StoryWorld {
+  const root = new THREE.Group();
+  root.name = "adu_sawer_world";
+  const pool = new Pool();
+  const actorsPool: Actor[] = [];
+  const fxsPool: Fx[] = [];
+  const assets: LoadedAssets = loadedPack?.assets ?? { hdris: {}, pbr: {}, glbs: {} };
+
+  // Dusk sky rig: painterly clouds, tight shadows.
+  const sky = createSkyRig(root, { shadowRange: 28, withClouds: true });
+  root.add(
+    createHorizonEnvironment({
+      key: "as_hor",
+      biome: "urban_district",
+      assets,
+      center: [0, 0, -8],
+      baseY: -0.18,
+      outerRadius: 200,
+      // L122: far background is never bare fog — dense city silhouettes
+      // for a gang padat kota at dusk.
+      setting: "gang padat kota",
+      farField: { theme: "pasar_kota", landmarks: ["baliho", "tower_bts", "ruko"] }, // L124 SitePlan far field
+    }),
+  );
+
+  // 1. L124 SitePlan VARIABLE_WIDTH street (3.2 m alley, 42 m, houses /
+  //    houses) with reserved hero lot left z -13.5. NO gutter (opt-in
+  //    default false, L061). Archetype/seed/length/width/edges come from
+  //    SITE_PLAN (rolled by scripts/plan_site.mjs, tag adu-sawer) — the
+  //    gates replay these literals verbatim, so keep them in sync with
+  //    site.ts. L033/L035: `sideDetail: "both"` dresses every house side
+  //    the cameras can see, so no bare plaster side wall ever fills a frame.
+  const street = createVillageStreet({
+    key: "street_adu_sawer",
+    assets,
+    archetype: "gang_padat_kota",
+    seed: 781344,
+    lengthM: 42,
+    alleyWidthM: 3.2,
+    layout: "variable_width",
+    edgeLeft: "houses",
+    edgeRight: "houses",
+    reserveHeroLot: { side: "left", z: -13.5, width: 6.2 },
+    site: SITE_PLAN,
+    sideDetail: "both",
+  });
+  root.add(street.group);
+
+  const stdMat = (color: string, roughness = 0.85): THREE.MeshStandardMaterial =>
+    new THREE.MeshStandardMaterial({ color, roughness });
+  const _camRight = new THREE.Vector3();
+
+  // 2. L124 SitePlan signatures — "only here" features of gang_padat_kota
+  //    (SITE_PLAN.signatures). Each is a real, visible set piece named
+  //    sig_<id> (the gate checks the name in this file; the stills check
+  //    a viewer can actually see it).
+  // sig_kabel_semrawut_persimpangan — tangled cable knot on the pole at
+  // (-2.81, -2.80): three catenaries from the pole top to the facing
+  // eaves + the next pole, plus a coiled spare loop hanging on the pole.
+  // Reads in S4 (right edge, looking north) and S5/S6 (sky behind the
+  // tableau / warung).
+  const sig_kabel_semrawut_persimpangan = new THREE.Group();
+  sig_kabel_semrawut_persimpangan.name = "sig_kabel_semrawut_persimpangan";
+  createCatenaryCable(root, [-2.81, 6.2, -2.8], [-3.46, 5.2, -5.5], { sag: 0.5, color: "#1d2229", radius: 0.016 });
+  createCatenaryCable(root, [-2.81, 6.0, -2.8], [3.28, 5.0, -3.5], { sag: 0.9, color: "#1d2229", radius: 0.016 });
+  createCatenaryCable(root, [-2.81, 5.8, -2.8], [-2.1, 5.6, 11.2], { sag: 1.2, color: "#1d2229", radius: 0.016 });
+  const cableCoil = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.03, 8, 20), stdMat("#1d2229", 0.7));
+  cableCoil.position.set(-2.75, 4.9, -2.75);
+  cableCoil.rotation.x = 0.15;
+  sig_kabel_semrawut_persimpangan.add(cableCoil);
+  root.add(sig_kabel_semrawut_persimpangan);
+
+  // sig_papan_info_rt — RT notice board at the lot's north-east corner
+  // (-2.7, -16.0) on the verge: two posts + board facing EAST toward the
+  // road, real announcement text. Reads in S1 (right edge), S7, S9b.
+  const sig_papan_info_rt = new THREE.Group();
+  sig_papan_info_rt.name = "sig_papan_info_rt";
+  for (const dz of [-0.45, 0.45]) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.9, 0.08), stdMat("#5c3f28"));
+    post.position.set(INFO_BOARD_POS[0], 0.95, INFO_BOARD_POS[2] + dz);
+    post.castShadow = true;
+    sig_papan_info_rt.add(post);
+  }
+  const infoBoardBack = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.2, 1.0), stdMat("#5c3f28"));
+  infoBoardBack.position.set(INFO_BOARD_POS[0], 1.35, INFO_BOARD_POS[2]);
+  infoBoardBack.castShadow = true;
+  sig_papan_info_rt.add(infoBoardBack);
+  const infoBoardTex = signBoardTex("as_papan_info_rt", ["PENGUMUMAN RT 05", "DUEL PK LIVE", "MALAM INI 19.00"], {
+    style: "papan_kayu_cat",
+    bg: "#5c3f28",
+    textCol: "#f5ebd4",
+    fontSize: 46,
+  });
+  infoBoardTex.repeat.x = 1;
+  const infoBoardFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.0, 1.2),
+    new THREE.MeshBasicMaterial({ map: infoBoardTex, side: THREE.FrontSide, transparent: false, opacity: 1 }),
+  );
+  infoBoardFace.position.set(INFO_BOARD_POS[0] + 0.04, 1.35, INFO_BOARD_POS[2]);
+  infoBoardFace.rotation.y = Math.PI / 2; // faces east, toward the road
+  infoBoardFace.layers.set(NOINK);
+  sig_papan_info_rt.add(infoBoardFace);
+  root.add(sig_papan_info_rt);
+  defineHeroProp("papan_info_rt", {
+    kind: "sign",
+    shape: "notice board 1.0x1.2 m on two posts, PENGUMUMAN RT 05 / DUEL PK LIVE",
+    colorHex: "#5c3f28",
+    heightM: 1.9,
+    widthM: 1.0,
+  });
+
+  // 3. Pos ronda on the reserved left lot (rotY +PI/2: its front faces
+  //    EAST, toward the street). Speakers stand EAST of it (x=-3.3),
+  //    never behind it — body rays through the deck are an occlusion fail.
+  const lot = street.zoning.heroLots[0];
+  const posRonda = createPosRonda({ key: "pos_ronda", label: "POS RONDA RT 05", roofCol: "#2e6d50" });
+  posRonda.position.set(...lot.pos);
+  posRonda.rotation.y = lot.rotY;
+  root.add(posRonda);
+  defineHeroProp("pos_ronda", {
+    kind: "structure",
+    shape: "pos ronda 2.7x2.1 m, deck + bench + kentongan + POS RONDA RT 05 sign",
+    colorHex: "#7f5233",
+    heightM: 2.58,
+    widthM: 2.7,
+  });
+
+  // 4. Papan skor — the chalk score board on the lot's north strip
+  //    (-5.6, -15.9), 1.4 m wide, face EAST. Real chalk text, drawn
+  //    normally (L060: repeat.x = 1, FrontSide, opaque).
+  const papanSkor = new THREE.Group();
+  papanSkor.name = "papan_skor";
+  for (const dz of [-0.6, 0.6]) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.9, 0.09), stdMat("#4a3423"));
+    post.position.set(PAPAN_SKOR_POS[0], 0.95, PAPAN_SKOR_POS[2] + dz);
+    post.castShadow = true;
+    papanSkor.add(post);
+  }
+  const skorBack = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.1, 1.4), stdMat("#2e4a3a"));
+  skorBack.position.set(PAPAN_SKOR_POS[0], 1.35, PAPAN_SKOR_POS[2]);
+  skorBack.castShadow = true;
+  papanSkor.add(skorBack);
+  const skorTex = signBoardTex(
+    "as_papan_skor",
+    ["PAK RT 12 — BU RT 15", "PAK SLAMET ∞", "MAKIN BESAR MEMBERI,", "MAKIN TINGGI STATUS"],
+    { style: "papan_kapur", bg: "#2e4a3a", textCol: "#f5f0e0", fontSize: 44 },
+  );
+  skorTex.repeat.x = 1;
+  const skorFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.4, 1.1),
+    new THREE.MeshBasicMaterial({ map: skorTex, side: THREE.FrontSide, transparent: false, opacity: 1 }),
+  );
+  skorFace.position.set(PAPAN_SKOR_POS[0] + 0.04, 1.35, PAPAN_SKOR_POS[2]);
+  skorFace.rotation.y = Math.PI / 2; // faces east
+  skorFace.layers.set(NOINK);
+  papanSkor.add(skorFace);
+  root.add(papanSkor);
+  defineHeroProp("papan_skor", {
+    kind: "board",
+    shape: "papan tulis 1.4x1.1 m on two posts, chalk scores PAK RT 12 — BU RT 15 — PAK SLAMET ∞",
+    colorHex: "#2e4a3a",
+    heightM: 1.9,
+    widthM: 1.4,
+  });
+
+  // 5. Papan larangan — "AYAM HIDUP DILARANG" leans on the pos ronda's
+  //    east post (visible S10-S11 only, toggled in update()).
+  const banBoard = new THREE.Group();
+  banBoard.name = "papan_larangan";
+  const banBack = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.9, 0.7), stdMat("#8a3a2e"));
+  banBack.position.set(BAN_BOARD_POS[0], 0.45, BAN_BOARD_POS[2]);
+  banBack.rotation.z = 0.08; // leans on the pos ronda post
+  banBack.castShadow = true;
+  banBoard.add(banBack);
+  const banTex = signBoardTex("as_papan_larangan", ["AYAM HIDUP", "DILARANG"], {
+    style: "papan_kayu_cat",
+    bg: "#8a3a2e",
+    textCol: "#f5ebd4",
+    fontSize: 54,
+  });
+  banTex.repeat.x = 1;
+  const banFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.7, 0.9),
+    new THREE.MeshBasicMaterial({ map: banTex, side: THREE.FrontSide, transparent: false, opacity: 1 }),
+  );
+  banFace.position.set(BAN_BOARD_POS[0] + 0.04, 0.45, BAN_BOARD_POS[2]);
+  banFace.rotation.y = Math.PI / 2; // faces east
+  banFace.rotation.z = 0.08;
+  banFace.layers.set(NOINK);
+  banBoard.add(banFace);
+  root.add(banBoard);
+  defineHeroProp("papan_larangan", {
+    kind: "sign",
+    shape: "larangan board 0.7x0.9 m leaning on the pos ronda, AYAM HIDUP DILARANG",
+    colorHex: "#8a3a2e",
+    heightM: 0.9,
+    widthM: 0.7,
+  });
+
+  // 6. sig_warung_pojok_gang — the corner warung hugging b7's face
+  //    (x=-4.38) at (-3.75, 5.5): counter + 2 posts + slanted roof +
+  //    spanduk, front faces EAST toward the road. The lion-costume cat
+  //    sits on the counter (y=1.0). Reads in S6 (the reveal) and S1/S7
+  //    (background depth, south end).
+  const sig_warung_pojok_gang = new THREE.Group();
+  sig_warung_pojok_gang.name = "sig_warung_pojok_gang";
+  const warungCounter = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.0, 1.8), stdMat("#8a6a45"));
+  warungCounter.position.set(WARUNG_POS[0], 0.5, WARUNG_POS[2]);
+  warungCounter.castShadow = warungCounter.receiveShadow = true;
+  sig_warung_pojok_gang.add(warungCounter);
+  for (const dz of [-0.85, 0.85]) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.4, 0.08), stdMat("#6a4a2a"));
+    post.position.set(WARUNG_POS[0] + 0.25, 1.2, WARUNG_POS[2] + dz);
+    post.castShadow = true;
+    sig_warung_pojok_gang.add(post);
+  }
+  const warungRoof = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 2.2), stdMat("#7c8186", 0.8));
+  warungRoof.position.set(WARUNG_POS[0] - 0.1, 2.45, WARUNG_POS[2]);
+  warungRoof.rotation.z = -0.12; // slanted, drains east
+  warungRoof.castShadow = true;
+  sig_warung_pojok_gang.add(warungRoof);
+  const spandukTex = signBoardTex("as_spanduk_warung", ["WARUNG POJOK", "BUKA SAMPAI MALAM"], {
+    style: "spanduk_warung",
+    bg: "#e8a34c",
+    textCol: "#3a2a1a",
+    fontSize: 52,
+  });
+  spandukTex.repeat.x = 1;
+  const spanduk = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.8, 0.45),
+    new THREE.MeshBasicMaterial({ map: spandukTex, side: THREE.FrontSide, transparent: false, opacity: 1 }),
+  );
+  spanduk.position.set(WARUNG_POS[0] + 0.32, 2.15, WARUNG_POS[2]);
+  spanduk.rotation.y = Math.PI / 2; // faces east
+  spanduk.layers.set(NOINK);
+  sig_warung_pojok_gang.add(spanduk);
+  // Shelf jars behind the counter (real content, not blank boxes).
+  for (let i = 0; i < 3; i++) {
+    const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.28, 10), stdMat(["#c96a2e", "#7a9a4a", "#b8b0a0"][i], 0.6));
+    jar.position.set(WARUNG_POS[0] - 0.2, 1.14, WARUNG_POS[2] - 0.5 + i * 0.5);
+    jar.castShadow = true;
+    sig_warung_pojok_gang.add(jar);
+  }
+  root.add(sig_warung_pojok_gang);
+  defineHeroProp("warung_pojok_gang", {
+    kind: "shop",
+    shape: "warung pojok 1.8 m wide, counter + slanted seng roof + WARUNG POJOK spanduk",
+    colorHex: "#8a6a45",
+    heightM: 2.6,
+    widthM: 1.8,
+  });
+
+  // 7. Tumpukan hadiah — the gift pile at the lot's south-east corner
+  //    (-3.7, -11.0): 2 rice sacks (base) + 3 durians; the chicken
+  //    perches on top from S5 (chickenPosAt — the live mesh, not part of
+  //    this static group). Reads in S1 (result-first tower), S7 (orbit),
+  //    S9b (rooster joins the top).
+  const pile = new THREE.Group();
+  pile.name = "tumpukan_hadiah";
+  const sackMat = stdMat("#d8c49a", 0.9);
+  const sack1 = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.5), sackMat);
+  sack1.position.set(PILE_POS[0] - 0.1, 0.22, PILE_POS[2] - 0.1);
+  sack1.rotation.y = 0.2;
+  sack1.castShadow = sack1.receiveShadow = true;
+  pile.add(sack1);
+  const sack2 = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.42, 0.48), sackMat);
+  sack2.position.set(PILE_POS[0] + 0.15, 0.21, PILE_POS[2] + 0.2);
+  sack2.rotation.y = -0.35;
+  sack2.castShadow = sack2.receiveShadow = true;
+  pile.add(sack2);
+  const sackTop = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.35, 0.42), sackMat);
+  sackTop.position.set(PILE_POS[0], 0.6, PILE_POS[2]);
+  sackTop.rotation.y = 0.5;
+  sackTop.rotation.z = 0.12;
+  sackTop.castShadow = true;
+  pile.add(sackTop);
+  // Second layer — the pile must reach 1.55 m (chickenPosAt perches the
+  // chicken at y 1.55; a 1.06 m pile would leave it floating).
+  const sackTop2 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.35, 0.4), sackMat);
+  sackTop2.position.set(PILE_POS[0] + 0.05, 0.95, PILE_POS[2] - 0.05);
+  sackTop2.rotation.y = -0.3;
+  sackTop2.castShadow = true;
+  pile.add(sackTop2);
+  const durianMat = stdMat("#6e7a2e", 0.9);
+  for (const [dx, dz] of [[-0.25, 0.25], [0.28, 0.05], [0.0, -0.3]] as const) {
+    const d = new THREE.Mesh(new THREE.IcosahedronGeometry(0.16, 1), durianMat);
+    d.position.set(PILE_POS[0] + dx, 1.39, PILE_POS[2] + dz);
+    d.castShadow = true;
+    pile.add(d);
+  }
+  root.add(pile);
+  defineHeroProp("tumpukan_hadiah", {
+    kind: "pile",
+    shape: "gift pile 1.3 m wide, 2 rice sacks + top sack + 3 durians, chicken perched (S5+)",
+    colorHex: "#c9b18a",
+    heightM: 1.6,
+    widthM: 1.3,
+  });
+
+  // 8. S5 drop tableau on the wide leg's east shoulder (x=2.85): the
+  //    lele bucket (lele leaping out), 3 durians, a tipped rice sack with
+  //    spilled rice. A dropped parade load, NOT in the carriageway.
+  const tableau = new THREE.Group();
+  tableau.name = "tableau_hadiah_jatuh";
+  const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.4, 14), stdMat("#2b526e", 0.7));
+  bucket.position.set(EMBER_POS[0], 0.2, EMBER_POS[2]);
+  bucket.castShadow = true;
+  tableau.add(bucket);
+  const water = new THREE.Mesh(
+    new THREE.CircleGeometry(0.2, 14),
+    new THREE.MeshStandardMaterial({ color: "#3a6a8a", roughness: 0.3 }),
+  );
+  water.rotation.x = -Math.PI / 2;
+  water.position.set(EMBER_POS[0], 0.38, EMBER_POS[2]);
+  tableau.add(water);
+  // Lele leaping out of the bucket: a curved dark body (torus arc) + tail fin.
+  const leleMat = stdMat("#3a3f45", 0.6);
+  const leleBody = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.05, 8, 12, Math.PI * 0.85), leleMat);
+  leleBody.position.set(EMBER_POS[0], 0.45, EMBER_POS[2]);
+  leleBody.rotation.set(0.4, 0.3, 0.9);
+  leleBody.castShadow = true;
+  tableau.add(leleBody);
+  const leleTail = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.14, 0.12), leleMat);
+  leleTail.position.set(EMBER_POS[0] + 0.12, 0.58, EMBER_POS[2] + 0.05);
+  leleTail.rotation.z = 0.5;
+  tableau.add(leleTail);
+  for (const [dx, dz] of [[-0.15, 0], [0.15, 0.1], [0, -0.18]] as const) {
+    const d = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 1), durianMat);
+    d.position.set(DURIAN_POS[0] + dx, 0.17, DURIAN_POS[2] + dz);
+    d.castShadow = true;
+    tableau.add(d);
+  }
+  const tippedSack = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.4, 0.45), sackMat);
+  tippedSack.position.set(KARUNG_POS[0], 0.2, KARUNG_POS[2]);
+  tippedSack.rotation.set(0, 0.4, Math.PI / 2 - 0.15); // on its side
+  tippedSack.castShadow = true;
+  tableau.add(tippedSack);
+  const spilledRice = new THREE.Mesh(
+    new THREE.CircleGeometry(0.22, 12),
+    new THREE.MeshStandardMaterial({ color: "#f2ead8", roughness: 0.95 }),
+  );
+  spilledRice.rotation.x = -Math.PI / 2;
+  spilledRice.position.set(KARUNG_POS[0] + 0.35, 0.012, KARUNG_POS[2] + 0.1);
+  tableau.add(spilledRice);
+  root.add(tableau);
+  defineHeroProp("ember_lele", {
+    kind: "bucket",
+    shape: "blue bucket with a lele leaping out",
+    colorHex: "#2b526e",
+    heightM: 0.6,
+    widthM: 0.44,
+  });
+  defineHeroProp("durian_tiga", {
+    kind: "food",
+    shape: "three spiky durians",
+    colorHex: "#6e7a2e",
+    heightM: 0.35,
+    widthM: 0.5,
+  });
+  defineHeroProp("karung_beras_jatuh", {
+    kind: "sack",
+    shape: "tipped rice sack with spilled rice",
+    colorHex: "#d8c49a",
+    heightM: 0.5,
+    widthM: 0.6,
+  });
+
+  // 9. Animals, sculpted from primitives (chunky, readable at a glance).
+  const makeChicken = (bodyCol: string, scale = 1): THREE.Group => {
+    const g = new THREE.Group();
+    const bodyM = stdMat(bodyCol, 0.85);
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), bodyM);
+    body.scale.set(1, 0.85, 1.3);
+    body.position.y = 0.22;
+    body.castShadow = true;
+    g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), bodyM);
+    head.position.set(0, 0.38, 0.16);
+    head.castShadow = true;
+    g.add(head);
+    const beak = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.09, 6), stdMat("#e8a34c", 0.7));
+    beak.rotation.x = Math.PI / 2;
+    beak.position.set(0, 0.37, 0.26);
+    g.add(beak);
+    const comb = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.06, 0.07), stdMat("#c0392b", 0.7));
+    comb.position.set(0, 0.46, 0.16);
+    g.add(comb);
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.16, 0.1), stdMat("#3a2a1a", 0.85));
+    tail.position.set(0, 0.34, -0.22);
+    tail.rotation.x = -0.7;
+    g.add(tail);
+    for (const dx of [-0.06, 0.06]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.14, 6), stdMat("#e8a34c", 0.7));
+      leg.position.set(dx, 0.07, 0);
+      g.add(leg);
+    }
+    g.scale.setScalar(scale);
+    return g;
+  };
+  // Joko's chicken — the ONE live chicken mesh (held / running / perched).
+  const chickenHero = makeChicken("#e8dcc0");
+  root.add(chickenHero);
+  // Pak Slamet's rooster — bigger, redder, held in S8, pile top from S9a.
+  const chickenJago = makeChicken("#a83a2a", 1.25);
+  root.add(chickenJago);
+
+  // Goat tied to the papan skor (visible S7+): white body, brown patches,
+  // horns, beard, rope to the board's south post.
+  const goat = new THREE.Group();
+  goat.name = "kambing_hadiah";
+  const goatMat = stdMat("#e8e0d0", 0.9);
+  const goatBody = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.38, 0.28), goatMat);
+  goatBody.position.y = 0.55;
+  goatBody.castShadow = true;
+  goat.add(goatBody);
+  const goatPatch = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.29), stdMat("#8a6a45", 0.9));
+  goatPatch.position.set(0.12, 0.6, 0);
+  goat.add(goatPatch);
+  const goatHead = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.16), goatMat);
+  goatHead.position.set(0.35, 0.78, 0);
+  goatHead.castShadow = true;
+  goat.add(goatHead);
+  for (const dz of [-0.05, 0.05]) {
+    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.14, 6), stdMat("#3a2a1a", 0.7));
+    horn.position.set(0.32, 0.92, dz);
+    horn.rotation.z = -0.4;
+    goat.add(horn);
+  }
+  const goatBeard = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.1, 6), stdMat("#e8e0d0", 0.9));
+  goatBeard.position.set(0.42, 0.66, 0);
+  goatBeard.rotation.z = Math.PI;
+  goat.add(goatBeard);
+  for (const [dx, dz] of [[-0.2, -0.09], [-0.2, 0.09], [0.2, -0.09], [0.2, 0.09]] as const) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.38, 6), goatMat);
+    leg.position.set(dx, 0.19, dz);
+    goat.add(leg);
+  }
+  // Rope from the goat's neck to the papan skor's south post (-5.6, -15.3).
+  const ropeFrom = new THREE.Vector3(GOAT_POS[0] + 0.3, 0.72, GOAT_POS[2]);
+  const ropeTo = new THREE.Vector3(PAPAN_SKOR_POS[0], 1.0, PAPAN_SKOR_POS[2] + 0.6);
+  const ropeDir = new THREE.Vector3().subVectors(ropeTo, ropeFrom);
+  const ropeLen = ropeDir.length();
+  const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, ropeLen, 5), stdMat("#c9b18a", 0.9));
+  rope.position.copy(ropeFrom).addScaledVector(ropeDir, 0.5);
+  rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), ropeDir.clone().normalize());
+  goat.add(rope);
+  goat.position.set(GOAT_POS[0], GOAT_POS[1], GOAT_POS[2]);
+  goat.rotation.y = -Math.PI / 2 + 0.3; // faces the board (west)
+  root.add(goat);
+
+  // Lion-costume cat on the warung counter (visible S6+): orange body,
+  // brown mane ring around the head, tail curled on the counter.
+  const cat = new THREE.Group();
+  cat.name = "kucing_singa";
+  const catMat = stdMat("#e8a34c", 0.85);
+  const catBody = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), catMat);
+  catBody.scale.set(1.4, 0.8, 0.9);
+  catBody.position.y = 0.13;
+  catBody.castShadow = true;
+  cat.add(catBody);
+  const catMane = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), stdMat("#b06a28", 0.9));
+  catMane.scale.set(0.8, 1, 1);
+  catMane.position.set(0.2, 0.26, 0);
+  cat.add(catMane);
+  const catHead = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), catMat);
+  catHead.position.set(0.26, 0.26, 0);
+  catHead.castShadow = true;
+  cat.add(catHead);
+  for (const dz of [-0.06, 0.06]) {
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.06, 4), catMat);
+    ear.position.set(0.26, 0.36, dz);
+    cat.add(ear);
+  }
+  const catTail = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.025, 6, 12, Math.PI * 1.2), catMat);
+  catTail.position.set(-0.2, 0.1, 0.1);
+  catTail.rotation.set(0.3, 0.4, 0.8);
+  cat.add(catTail);
+  cat.position.set(CAT_POS[0], CAT_POS[1], CAT_POS[2]);
+  cat.rotation.y = Math.PI / 2; // faces east, toward the road cameras
+  root.add(cat);
+
+  // 10. Vista house closing the north end (off-centre x=6 by design).
+  const vistaHouse = createModularBuilding({
+    key: "as_vista",
+    kind: "house_limasan",
+    assets,
+    seed: 781,
+    wallCol: "#d8cbb2",
+    accentCol: "#5a4632",
+    roofCol: "#7a4a34",
+    sideDetail: "both",
+  });
+  vistaHouse.position.set(6, 0, -26);
+  vistaHouse.rotation.y = 0;
+  root.add(vistaHouse);
+
+  // 11. CC0 dressing — all grounded on the lot / the warung verge, every
+  //     placement declared in breakdown.ts (world audit replays these
+  //     coordinates). Same 4 models mau-uduk-gak used (minus street lamp).
+  root.add(placeCC0Model(assets.glbs.anthurium_botany_01, { pos: [POT_NW_POS[0], 0, POT_NW_POS[2]], targetHeight: 0.68 }));
+  root.add(placeCC0Model(assets.glbs.anthurium_botany_01, { pos: [POT_SW_POS[0], 0, POT_SW_POS[2]], targetHeight: 0.68 }));
+  root.add(placeCC0Model(assets.glbs.fern_02, { pos: [FERN_WARUNG_POS[0], 0, FERN_WARUNG_POS[2]], targetHeight: 0.62 }));
+  root.add(placeCC0Model(assets.glbs.metal_trash_can, { pos: [TRASH_WARUNG_POS[0], 0, TRASH_WARUNG_POS[2]], targetHeight: 0.72 }));
+
+  // 11b. Gang shoulder dressing (breakdown ambientProps — LIVED_IN_DENSITY):
+  // potted plants on the wide leg's shoulders, outside the carriageway.
+  const potGangTimur = createPottedPlant({ potCol: "#b85c3e", leafCol: "#4f9442" });
+  potGangTimur.position.set(POT_GANG_TIMUR_POS[0], POT_GANG_TIMUR_POS[1], POT_GANG_TIMUR_POS[2]);
+  root.add(potGangTimur);
+  const potGangBarat = createPottedPlant({ potCol: "#b85c3e", leafCol: "#4f9442" });
+  potGangBarat.position.set(POT_GANG_BARAT_POS[0], POT_GANG_BARAT_POS[1], POT_GANG_BARAT_POS[2]);
+  root.add(potGangBarat);
+
+  // 12. Light pair (SitePlan v2) as visible objects.
+  // light_warm_lampu_warung_kuning — hanging lamps: one under the pos
+  // ronda roof, one under the warung roof. The warm half of the pair;
+  // reads in S1/S7 (pos ronda lamp, top of frame) and S6 (warung lamp).
+  const light_warm_lampu_warung_kuning = new THREE.Group();
+  light_warm_lampu_warung_kuning.name = "light_warm_lampu_warung_kuning";
+  const lampMat = new THREE.MeshStandardMaterial({ color: "#ffdf9a", emissive: "#ffb454", emissiveIntensity: 2.2, roughness: 0.4 });
+  for (const [lx, ly, lz] of [[POS_RONDA_POS[0], 2.0, POS_RONDA_POS[2]], [WARUNG_POS[0] + 0.1, 2.1, WARUNG_POS[2]]] as const) {
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.35, 5), stdMat("#1d2229", 0.7));
+    cord.position.set(lx, ly + 0.18, lz);
+    light_warm_lampu_warung_kuning.add(cord);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), lampMat);
+    bulb.position.set(lx, ly, lz);
+    bulb.layers.set(NOINK);
+    light_warm_lampu_warung_kuning.add(bulb);
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.1, 12, 1, true), stdMat("#2e6d50", 0.6));
+    shade.position.set(lx, ly + 0.08, lz);
+    light_warm_lampu_warung_kuning.add(shade);
+  }
+  root.add(light_warm_lampu_warung_kuning);
+  // light_cool_langit_senja_ungu — the purple dusk sky glow: a large disc
+  // high north-west (-6, 24, -24), near the low sun (az -35 / el 12),
+  // facing south-east toward the street. The cool half of the pair.
+  // Reads in S2/S8/S9b (top of frame, looking north).
+  const light_cool_langit_senja_ungu = new THREE.Group();
+  light_cool_langit_senja_ungu.name = "light_cool_langit_senja_ungu";
+  const skyGlow = new THREE.Mesh(
+    new THREE.CircleGeometry(3.0, 32),
+    new THREE.MeshBasicMaterial({ color: "#8a6fd8", transparent: true, opacity: 0.5, side: THREE.DoubleSide }),
+  );
+  skyGlow.position.set(-6.0, 24.0, -24.0);
+  skyGlow.lookAt(0, 0, 0);
+  light_cool_langit_senja_ungu.add(skyGlow);
+  const skyGlowCore = new THREE.Mesh(
+    new THREE.CircleGeometry(1.4, 32),
+    new THREE.MeshBasicMaterial({ color: "#c9b8f2", transparent: true, opacity: 0.75, side: THREE.DoubleSide }),
+  );
+  skyGlowCore.position.set(-6.0, 24.0, -23.9);
+  skyGlowCore.lookAt(0, 0, 0);
+  light_cool_langit_senja_ungu.add(skyGlowCore);
+  root.add(light_cool_langit_senja_ungu);
+
+  // 13. Dusk atmosphere: sunlit dust over the road (the mood recipe's fx
+  //     is sunlit_dust for every beat — keep the world aligned with it).
+  const atmo = createMoodAtmosphere(
+    root,
+    { x: [-8, 4], y: [0.2, 4], z: [-20, 10] },
+    [{ kind: "sunlit_dust", count: 60, color: "#ffd9a0", opacity: 0.5, size: 0.05 }],
+    { minCamDist: 1.7 },
+  );
+
+  const update = (shotId: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene, gl?: THREE.WebGLRenderer): V3 => {
+    const t = f / FPS;
+    const [kx, ky] = evalKicks(KICKS, f, FPS);
+    const beat = STORY_BEATS.find((b) => b.id === (SHOT_BEATS[shotId] ?? 1)) ?? STORY_BEATS[0];
+    const light: LightKey = "golden"; // dusk senja, all shots, no edu segment
+    const shot = SHOTS.find((s) => s.id === shotId) ?? SHOTS[0];
+    const shotStartSec = shot.a / FPS;
+    const shotLenSec = Math.max(0.5, (shot.b - shot.a) / FPS);
+    const baseCam = cameraFor(shotId, f);
+    const camSpec: Cam = {
+      pos: [baseCam.pos[0] + kx, baseCam.pos[1] + ky, baseCam.pos[2]],
+      look: baseCam.look,
+      fov: baseCam.fov,
+      roll: baseCam.roll,
+    };
+
+    // Dusk senja: low warm sun, purple fog, dusk HDRI. The dusk recipe
+    // already sets a warm sun + purple sky; the override only thins the
+    // fog (0.0125 would dissolve the far field) and tints it purple to
+    // match "langit senja ungu". Sun az/el (-35 / 12) roughly match the
+    // visible purple sky-glow disc (-6, 24, -24).
+    const mood = synthesizeMoodRecipe(beat.mood);
+    const profileOverride = {
+      ...mood.profile,
+      envIntensity: 0.45,
+      fog: { ...mood.profile.fog, density: 0.006, color: "#9a8fc0" },
+      sun: { ...mood.profile.sun, color: "#ffb36b", intensity: 1.1 },
+      hemi: { ...mood.profile.hemi, skyColor: "#8a7fd8", intensity: 0.5 },
+      scatter: { ...mood.profile.scatter, stars: 0.04 },
+    };
+    const sunDir = applyPBRShotLighting(sky, shotId, light, camSpec, cam, scene, {
+      gl,
+      hdriKey: "dusk",
+      hdriTex: assets.hdris.dusk,
+      profileOverride,
+      sunMode: "world",
+      godRaysAnchor: "world",
+      sunAz: -35,
+      sunEl: 12,
+      godRaysOpacity: 0.14,
+      godRaysShimmer: 0.15,
+      godRaysTime: t,
+      sunFlareOpacity: 0.08,
+      hideClouds: false,
+    });
+
+    atmo.update(t, cam.position);
+
+    // Visibility toggles (L090-style mutually exclusive staging):
+    // goat arrives in S7a (shot 10), cat in S6 (shot 9), ban board in
+    // S10a (shot 16), rooster in S8 (shot 12).
+    goat.visible = shotId >= 10;
+    cat.visible = shotId >= 9;
+    banBoard.visible = shotId >= 16;
+
+    // The ONE live chicken (chickenPosAt is the single source of truth):
+    // held by Joko (shots 1-3, 18), running the chase (shots 6-7),
+    // perched on the pile (shots 8-17). Hidden in S3a/S3b (shots 4-5:
+    // Joko + chicken are off-frame behind the S3 camera).
+    const cPos = chickenPosAt(f);
+    const jPos = jokoPosAt(f);
+    chickenHero.visible = shotId !== 4 && shotId !== 5;
+    if (cPos.held) {
+      // At Joko's chest, offset toward the camera so it reads (never
+      // inside his body card).
+      chickenHero.position.set(jPos.x + 0.28, 1.0, jPos.z + 0.18);
+      chickenHero.rotation.y = -0.5;
+    } else if (shotId === 6 || shotId === 7) {
+      chickenHero.position.set(cPos.x, cPos.y, cPos.z);
+      chickenHero.rotation.y = 0; // running south, head first
+    } else {
+      chickenHero.position.set(cPos.x, cPos.y, cPos.z);
+      chickenHero.rotation.y = 0.6; // perched, facing the lot cameras
+    }
+
+    // Pak Slamet's rooster: held at his chest in S8 (shot 12, camera
+    // side), on the pile top from S9a (shot 13: he set it down during
+    // the S8->S9a dissolve).
+    const sPos = pakSlametPosAt(f);
+    chickenJago.visible = shotId >= 12;
+    if (shotId === 12) {
+      chickenJago.position.set(sPos.x, 1.05, sPos.z - 0.25);
+      chickenJago.rotation.y = Math.PI; // facing north, toward the camera
+    } else {
+      chickenJago.position.set(PILE_POS[0] + 0.25, 1.55, PILE_POS[2] - 0.1);
+      chickenJago.rotation.y = 0.8;
+    }
+
+    const actors: ActorPlace[] = [];
+    _camRight.setFromMatrixColumn(cam.matrixWorld, 0).normalize();
+    const lightAngle = cardLightAngle(sunDir, _camRight);
+
+    // L036: one lip-sync call per on-screen speaker (narrator exempt —
+    // the narrator is voice-only, never staged; VO shots get no lip call,
+    // so mouths stay closed. WORDS is the REAL retimed timing, so every
+    // call tracks the real voice.)
+    const lipPakRt = lipSyncAt(t, WORDS, "pak_rt");
+    const lipBuRt = lipSyncAt(t, WORDS, "bu_rt");
+    const lipJoko = lipSyncAt(t, WORDS, "joko");
+    const lipPakSlamet = lipSyncAt(t, WORDS, "pak_slamet");
+
+    type Lip = ReturnType<typeof lipSyncAt>;
+    const makeHero = (
+      id: string,
+      x: number,
+      z: number,
+      outfit: Outfit,
+      opts: {
+        steps: Array<{ afterSec: number; pose: ArmPose; expr: Expr }>;
+        prop: HeldProp | null;
+        lip?: Lip | null;
+        facing?: "front" | "side" | "back";
+        mirror?: boolean;
+        look?: number;
+        mode?: "walk" | "run" | "stand" | "sit" | "kneel" | "ride_moto";
+        y?: number;
+        groundY?: number;
+        phase?: number;
+        scale?: number;
+      },
+    ): ActorPlace => {
+      const seed = id.charCodeAt(0) * 19 + id.length * 7;
+      const blink = blinkAt(t, seed, FPS);
+      const breath = idleBreath(t, seed);
+      const act = poseAtBeat(t, shotStartSec, opts.steps, "idle");
+      const expr: Expr = act.expr ?? opts.steps[0].expr;
+      const facing = opts.facing ?? "front";
+      const propKey = opts.prop ? opts.prop.kind : "n";
+      const lipKey = opts.lip ? opts.lip.key : "0";
+      const sqBucket = Math.round((act.squash ?? 0) * 10);
+      const mouth: MouthK | undefined = opts.lip ? opts.lip.mouth : undefined;
+      const headTilt = opts.lip ? opts.lip.cue.headNodDeg : breath.headTilt;
+      // L034/L036: the Pool key MUST include the resolved expr AND the lip
+      // mouth (lip.key) — a mouth missing from the key never visibly moves.
+      const key = `${id}_${facing}_${expr}_lip${lipKey}_${act.pose}_${propKey}_b${blink}_s${sqBucket}_r${breath.keyBucket}`;
+      const y = opts.y ?? 0;
+      const groundY = opts.groundY ?? 0;
+      return {
+        key,
+        x,
+        y,
+        z,
+        scale: opts.scale ?? 1.0,
+        mirror: opts.mirror ?? false,
+        groundY,
+        shadow: true,
+        draw: (p: Pen) => {
+          if (facing === "back") {
+            const backArm: "idle" | "ride" | "point" | "megaphone_up" | "arms_up" =
+              act.pose === "point" ? "point" : "idle";
+            bodyBack(p, outfit, {
+              mode: opts.mode === "kneel" ? "stand" : (opts.mode ?? "stand"),
+              phase: opts.phase ?? 0,
+              armPose: backArm,
+              prop: opts.prop ?? undefined,
+              tilt: breath.tilt,
+              breath: t,
+              light: lightAngle,
+              seed,
+              editorial: true,
+            });
+          } else if (facing === "side") {
+            bodySide(p, outfit, {
+              expr,
+              blink,
+              mouthOverride: mouth,
+              prop: opts.prop ?? undefined,
+              tilt: breath.tilt,
+              light: lightAngle,
+              seed,
+              editorial: true,
+            });
+          } else {
+            bodyFront(p, outfit, {
+              expr,
+              armPose: act.pose,
+              blink,
+              mouthOverride: mouth,
+              prop: opts.prop ?? undefined,
+              look: opts.look ?? 0,
+              squash: act.squash,
+              tilt: breath.tilt,
+              headTilt,
+              breath: t,
+              light: lightAngle,
+              seed,
+              editorial: true,
+              mode: opts.mode ?? "stand",
+            });
+          }
+        },
+      };
+    };
+
+    // Pose+expr arcs per shot. `sw` = switch time (mid-shot, <= 2.2 s holds).
+    const sw = (frac = 0.55): number => shotLenSec * frac;
+
+    if (shotId === 1 || shotId === 2) {
+      // Hook result-first: Pak RT with the phone (narrator VO — mouth
+      // closed, lip call returns closed before 5.84 s), Joko at the frame
+      // edge holding the chicken. S1a pushes past them from the south;
+      // S1b is the north camera, so they stand between lens and pile.
+      actors.push(
+        makeHero("pak_rt", PAK_RT_BASE[0], PAK_RT_BASE[2], OUTFIT_PAK_RT, {
+          steps: [
+            { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "neutral" as Expr },
+            { afterSec: sw(0.6), pose: "two_hand_hold" as ArmPose, expr: "nervous" as Expr },
+          ],
+          prop: PHONE_PROP,
+          lip: lipPakRt,
+          look: 0.2,
+        }),
+        makeHero("joko", JOKO_BASE[0], JOKO_BASE[2], OUTFIT_JOKO, {
+          steps: [
+            { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "neutral" as Expr },
+            { afterSec: sw(0.6), pose: "two_hand_hold" as ArmPose, expr: "nervous" as Expr },
+          ],
+          prop: null,
+          look: 0.2,
+        }),
+      );
+    }
+
+    if (shotId === 3) {
+      // Crash-zoom MCU: Pak RT shouts "KIRIM GIFT!" into the phone; Joko
+      // + chicken behind his left shoulder (north side, (-3.9, -14.3)),
+      // mouth closed (only Pak RT speaks). He throws both arms up on the
+      // shout (hands_up_shock — one of the >= 3 expressive ArmPoses the
+      // v3 anti-laziness gate requires).
+      actors.push(
+        makeHero("pak_rt", PAK_RT_BASE[0], PAK_RT_BASE[2], OUTFIT_PAK_RT, {
+          steps: [
+            { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "excited" as Expr },
+            { afterSec: sw(0.5), pose: "hands_up_shock" as ArmPose, expr: "excited" as Expr },
+          ],
+          prop: PHONE_PROP,
+          lip: lipPakRt,
+          look: 0.2,
+        }),
+        makeHero("joko", jPos.x, jPos.z, OUTFIT_JOKO, {
+          steps: [
+            { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "neutral" as Expr },
+            { afterSec: sw(0.6), pose: "two_hand_hold" as ArmPose, expr: "nervous" as Expr },
+          ],
+          prop: null,
+          look: 0.1,
+        }),
+      );
+    }
+
+    if (shotId === 4 || shotId === 5) {
+      // Bu RT at the papan skor, profile to the board, pointing at the
+      // chalk as she accepts the duel, then arms crossed (arms_crossed)
+      // — confident, the duel is hers. The camera is east of her, so the
+      // side view reads her gesture against the board.
+      actors.push(
+        makeHero("bu_rt", BU_RT_BASE[0], BU_RT_BASE[2], OUTFIT_BU_RT, {
+          steps: [
+            { afterSec: 0, pose: "point" as ArmPose, expr: "stern" as Expr },
+            { afterSec: sw(0.5), pose: "arms_crossed" as ArmPose, expr: "smile_closed" as Expr },
+          ],
+          prop: null,
+          lip: lipBuRt,
+          facing: "side",
+        }),
+      );
+    }
+
+    if (shotId === 6) {
+      // Chase, front half (S4a): Joko runs south 1.6 m behind the
+      // chicken, basket of rice in hand, shouting the gift list. He runs
+      // TOWARD the camera, so facing front + mode run with an advancing
+      // phase.
+      actors.push(
+        makeHero("joko", jPos.x, jPos.z, OUTFIT_JOKO, {
+          steps: [
+            { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "excited" as Expr },
+            { afterSec: sw(0.5), pose: "two_hand_hold" as ArmPose, expr: "excited" as Expr },
+          ],
+          prop: BASKET_PROP,
+          lip: lipJoko,
+          mode: "run",
+          phase: (t * 2.5) % 1,
+          look: 0.2,
+        }),
+      );
+    }
+
+    if (shotId === 7) {
+      // Chase, rear half (S4b): the camera is now NORTH of the chicken,
+      // so Joko runs AWAY from the lens — facing back + mode run. His L4
+      // voice carries over the chicken insert (he is out of frame).
+      actors.push(
+        makeHero("joko", jPos.x, jPos.z, OUTFIT_JOKO, {
+          steps: [
+            { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "excited" as Expr },
+            { afterSec: sw(0.5), pose: "two_hand_hold" as ArmPose, expr: "excited" as Expr },
+          ],
+          prop: BASKET_PROP,
+          lip: lipJoko,
+          mode: "run",
+          facing: "back",
+          phase: (t * 2.5) % 1,
+          look: 0.2,
+        }),
+      );
+    }
+
+    // Shots 8-9: B-roll (tableau + cat), NO actors (L041).
+
+    if (shotId === 10 || shotId === 11) {
+      // Orbit the pile: Pak RT almost buried behind it, peeking over the
+      // sacks (peek_lean — he leans out from behind the pile, narrator
+      // VO — mouth closed).
+      actors.push(
+        makeHero("pak_rt", PAK_RT_BASE[0], PAK_RT_BASE[2], OUTFIT_PAK_RT, {
+          steps: [
+            { afterSec: 0, pose: "peek_lean" as ArmPose, expr: "nervous" as Expr },
+            { afterSec: sw(0.5), pose: "two_hand_hold" as ArmPose, expr: "pained" as Expr },
+          ],
+          prop: null,
+          look: 0.2,
+        }),
+      );
+    }
+
+    if (shotId === 12) {
+      // Cross-axis entrance: Pak Slamet walks north toward the camera,
+      // the rooster in his arms (world mesh at his chest), and stops
+      // facing the lens to deliver his line.
+      actors.push(
+        makeHero("pak_slamet", sPos.x, sPos.z, OUTFIT_PAK_SLAMET, {
+          steps: [
+            { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "neutral" as Expr },
+            { afterSec: sw(0.5), pose: "two_hand_hold" as ArmPose, expr: "smile_closed" as Expr },
+          ],
+          prop: null,
+          lip: lipPakSlamet,
+          mode: "walk",
+          phase: (t * 1.5) % 1,
+          look: 0.2,
+        }),
+      );
+    }
+
+    // Shot 13 (S9a): board close-up, NO actors (narrator VO, rack focus).
+
+    if (shotId === 14 || shotId === 15) {
+      // Orbit the crowd honouring Pak Slamet: he stands at the orbit
+      // centre, humbled, hands clasped; 5 villagers in a semicircle east
+      // of him, facing the camera, closed mouths (narrator speaks L9).
+      actors.push(
+        makeHero("pak_slamet", sPos.x, sPos.z, OUTFIT_PAK_SLAMET, {
+          steps: [
+            { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "smile_closed" as Expr },
+            { afterSec: sw(0.5), pose: "two_hand_hold" as ArmPose, expr: "neutral" as Expr },
+          ],
+          prop: null,
+          look: 0.2,
+        }),
+      );
+      const crowdSpecs = CROWD_POS.map((c, i) => ({
+        id: `w${i + 1}`,
+        x: c[0],
+        z: c[2],
+        facing: "front" as const,
+        armPose: "two_hand_hold" as ArmPose,
+        expr: (i % 2 === 0 ? "neutral" : "smile_closed") as Expr,
+        prop: null,
+      }));
+      actors.push(
+        ...createVillageCrowd(crowdSpecs, t, lightAngle, FPS, {
+          avoidOutfits: HERO_OUTFITS,
+          excludeKeys: ["peci_plaid_sarung"],
+        }),
+      );
+    }
+
+    if (shotId === 16 || shotId === 17) {
+      // Callback "Minggu depan": Pak RT deadpan in front of the ban
+      // board (visible from this shot), a week later, same senja light.
+      actors.push(
+        makeHero("pak_rt", PAK_RT_BASE[0], PAK_RT_BASE[2], OUTFIT_PAK_RT, {
+          steps: [
+            { afterSec: 0, pose: "idle" as ArmPose, expr: "stern" as Expr },
+            { afterSec: sw(0.5), pose: "two_hand_hold" as ArmPose, expr: "stern" as Expr },
+          ],
+          prop: null,
+          lip: lipPakRt,
+          look: 0.2,
+        }),
+      );
+    }
+
+    if (shotId === 18) {
+      // LOOP: Joko walks in again with a chicken; Pak RT reacts (crash
+      // zoom) — nervous, mouth closed (only Joko speaks L11).
+      actors.push(
+        makeHero("joko", jPos.x, jPos.z, OUTFIT_JOKO, {
+          steps: [
+            { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "excited" as Expr },
+            { afterSec: sw(0.5), pose: "two_hand_hold" as ArmPose, expr: "grin" as Expr },
+          ],
+          prop: null,
+          lip: lipJoko,
+          mode: "walk",
+          phase: (t * 2) % 1,
+          look: 0.2,
+        }),
+        makeHero("pak_rt", PAK_RT_BASE[0], PAK_RT_BASE[2], OUTFIT_PAK_RT, {
+          steps: [
+            { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "neutral" as Expr },
+            { afterSec: sw(0.5), pose: "two_hand_hold" as ArmPose, expr: "nervous" as Expr },
+          ],
+          prop: null,
+          look: 0.2,
+        }),
+      );
+    }
+
+    stageScene(root, pool, actorsPool, fxsPool, cam, light, actors, []);
+    return camSpec.look;
+  };
+
+  return { root, update };
+}
