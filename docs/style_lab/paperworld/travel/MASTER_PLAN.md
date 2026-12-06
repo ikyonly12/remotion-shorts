@@ -4,6 +4,11 @@ Status: RENCANA, belum dieksekusi. v1 2026-12-06; **v2 2026-12-07** (+ keputusan
 pemindaian ulang yang jauh lebih dalam. Dasar: T1/T2 travel pertama (run 47651591609, 47653691901) yang dinilai
 "kacau banget". Eksekusi di sesi baru, bertahap; setiap fase punya kriteria keluar terukur.
 
+Progres eksekusi (diperbarui tiap fase):
+- **Fase 0.1 selesai 2026-12-07** (c296e3f): frame referensi keluar dari git → `local/ref/`, `[REF_FRAMES_COMMITTED]`.
+- **Fase 0 selesai 2026-12-07**: `scripts/ref_scan.py` (+ `--self-test`, `--bench`, `--against`) mengulang angka §1.1;
+  `ref_bench_odyssey.json` (angka saja); `REF_ANALYSIS.md` (17 shot + terjemahan Nusantara + 11 aturan turunan).
+
 Prinsip yang mengikat semua fase:
 1. **Tanpa hardcode.** Mesin = kode generik. Gaya, palet, motif, aset, dressing, kamera, cahaya, tokoh, musik = DATA (JSON)
    yang dibaca mesin. LLM mana pun memproduksi video dengan menulis data + menjalankan perintah, tanpa mengedit kode inti.
