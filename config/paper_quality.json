@@ -272,5 +272,18 @@
     "edge_share_min": 0.04,
     "library_min_motifs": 24,
     "library_min_regions": 6
+  },
+  "opt": {
+    "_doc": "MASTER_PLAN phase R: a render optimisation is accepted only if every frame equals the baseline config's (scripts/qa_paper_opt_quality.py [PAPER_OPT_QUALITY_LOSS]); p99 catches a small lost shadow / particle patch the mean hides",
+    "ssim_min": 0.98,
+    "de00_mean_max": 1.5,
+    "de00_p99_max": 6.0
+  },
+  "recipe": {
+    "_doc": "MASTER_PLAN phase 4 recipe gate (scripts/qa_paper_recipe.mjs): size_tol = built bbox vs size_m; part_gap_frac = touching distance (x model size); library minimum",
+    "size_tol": 0.25,
+    "part_gap_frac": 0.02,
+    "library_min": 20,
+    "kinds_min": 7
   }
 }

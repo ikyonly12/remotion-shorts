@@ -822,11 +822,48 @@ def lab_clip(lab: str, frame_start: int, frame_end: int, ref: str | None, scale:
           f"<clip> --against <reference.mp4>", flush=True)
 
 
+def render_bench(comps: str, ref: str | None, only: str | None = None) -> None:
+    """MASTER_PLAN phase R: dispatch render-bench.yml with the grid of config/render_bench.json x the comp ranges
+    (COMP:a-b, comma separated), download every config's timing + frames to out/bench/<run>/ and print the table;
+    the quality verdict of each faster config is scripts/qa_paper_opt_quality.py (run by this stage)."""
+    grid = json.load(open("config/render_bench.json", encoding="utf-8"))
+    pairs = []
+    for c in comps.split(","):
+        comp, rng = c.strip().split(":")
+        pairs.append((comp, rng))
+    cfgs = [c for c in grid["configs"] if not only or c["id"] in only.split(",") or c["id"] == grid["baseline"]]
+    variants = [{"label": f"{c['id']}__{comp}", "comp": comp, "frames": rng, "scale": str(grid["scale"]), "gl": c["gl"],
+                 "tabs": c["tabs"], "multi": c["multi"], "mesa": c["mesa"]} for comp, rng in pairs for c in cfgs]
+    if len(variants) > 30:
+        raise RuntimeError(f"[BENCH_TOO_BIG] {len(variants)} jobs > 30 — FIX: fewer comps / --bench-only")
+    try:
+        run_id = trigger_and_wait_workflow("render-bench.yml", {"variants": json.dumps(variants, separators=(",", ":"))}, poll_sec=20, ref=ref)
+    except RuntimeError as exc:  # a config that cannot start (e.g. no Vulkan) fails its job only; keep the others
+        run_id = re.search(r"run (\d+)", str(exc)).group(1) if re.search(r"run (\d+)", str(exc)) else None
+        print(f"[RENDER_BENCH] run not fully green ({exc}); downloading what finished", flush=True)
+        if not run_id:
+            raise
+    out_dir = os.path.join("out", "bench", run_id)
+    os.makedirs(out_dir, exist_ok=True)
+    run(["gh", "run", "download", run_id, "-D", out_dir], check=False)
+    rows = []
+    for v in variants:
+        tj = os.path.join(out_dir, f"bench-{v['label']}", "timing.json")
+        r = json.load(open(tj, encoding="utf-8")) if os.path.exists(tj) else {"ok": False, "error": "no artifact"}
+        rows.append((v["label"], r))
+        print(f"  {v['label']:<34} " + (f"{r['s_per_frame']:6.2f} s/frame  warm {r.get('warm_s', 0):5.1f}s"
+                                        if r.get("ok") else f"FAILED {str(r.get('error', ''))[:90]}"), flush=True)
+    json.dump({"run_id": run_id, "grid": grid, "variants": variants, "results": dict(rows)},
+              open(os.path.join(out_dir, "bench_summary.json"), "w", encoding="utf-8"), indent=1)
+    run([sys.executable, "scripts/qa_paper_opt_quality.py", "--bench", out_dir], check=False)
+    print(f"[RENDER_BENCH READY] {out_dir}/bench_summary.json", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--slug", default=None)
     ap.add_argument("--comp", default=None)
-    ap.add_argument("--stage", choices=["preflight", "stills", "render", "all", "lab-stills", "clip"], default="preflight")
+    ap.add_argument("--stage", choices=["preflight", "stills", "render", "all", "lab-stills", "clip", "render-bench"], default="preflight")
     ap.add_argument("--lab", default=None, help="style-lab id (docs/style_lab/<lab>/lab.json) for --stage lab-stills|clip")
     ap.add_argument("--sweep", default=None, help="lab-stills: repo path to a sweep JSON (L167)")
     ap.add_argument("--scale", default="0.5", help="lab stages: render scale (default 0.5 = like the reference)")
@@ -838,8 +875,15 @@ def main():
     ap.add_argument("--user-override", default=None, help="clip: the user's own words asking for a clip before the probe grid is green (recorded in clip_trigger.json)")
     ap.add_argument("--rebuild-audio", action="store_true")
     ap.add_argument("--legacy", action="store_true", help="Exempt frozen historical pre-v3.3 episode from new-episode novelty locks")
+    ap.add_argument("--bench-comps", default=None, help="render-bench: COMP:a-b[,COMP:a-b] frame ranges to time")
+    ap.add_argument("--bench-only", default=None, help="render-bench: comma list of config ids (baseline always added)")
     args = ap.parse_args()
 
+    if args.stage == "render-bench":
+        if not args.bench_comps:
+            ap.error("--bench-comps is required for --stage render-bench")
+        render_bench(args.bench_comps, args.ref, args.bench_only)
+        return
     if args.stage in ("lab-stills", "clip"):
         if not args.lab:
             ap.error("--lab is required for --stage lab-stills|clip")

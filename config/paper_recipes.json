@@ -1,0 +1,2832 @@
+{
+ "_doc": "Paper-world asset RECIPES (MASTER_PLAN §3 / phase 4), interpreted by src/core/paperRecipe.ts. Units: metres, origin = base centre, +x = length, +y = up. Colours are references only: pal:<Style Pack palette path> | region:<land|highland|accent|roof> | print:<motif id of config/paper_motifs.json>. size_m = intended bounding box (built box must match +-25 %), budget = triangles + draw calls of one instance. Gate: node scripts/qa_paper_recipe.mjs ([PAPER_RECIPE_SCHEMA|BUDGET|SIZE|NONDETERMINISTIC], [PAPER_PART_DETACHED]). A new asset = a new recipe here, never new code. curve_seg = curve segments of a card outline (detail vs triangles; a card may set its own seg).",
+ "thickness_m": 0.04,
+ "curve_seg": 8,
+ "recipes": {
+  "rumah_gadang": {
+   "kind": "architecture",
+   "region": "sumatra_barat",
+   "size_m": [
+    9.6,
+    7.4,
+    5.2
+   ],
+   "budget": {
+    "tris": 4000,
+    "draws": 60
+   },
+   "note": "Minangkabau house: raised plinth on posts, carved walls, saddle roof with four rising gonjong horns",
+   "mats": {
+    "post": "pal:landmarks.rumah_gadang.plinth",
+    "body": "pal:landmarks.rumah_gadang.body",
+    "carve": "print:kaluak_paku",
+    "roof": "pal:landmarks.rumah_gadang.roof"
+   },
+   "parts": [
+    {
+     "op": "repeat",
+     "n": 5,
+     "along": "x",
+     "span": 7.2,
+     "part": {
+      "op": "repeat",
+      "n": 2,
+      "along": "z",
+      "span": 3.2,
+      "part": {
+       "op": "cyl",
+       "r": [
+        0.14,
+        0.16
+       ],
+       "h": 1.6,
+       "mat": "post"
+      }
+     }
+    },
+    {
+     "op": "box",
+     "size": [
+      8.0,
+      0.25,
+      4.0
+     ],
+     "at": [
+      0,
+      1.6,
+      0
+     ],
+     "mat": "post"
+    },
+    {
+     "op": "box",
+     "size": [
+      7.6,
+      2.2,
+      3.6
+     ],
+     "at": [
+      0,
+      1.85,
+      0
+     ],
+     "mat": "body"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "poly": [
+       [
+        -3.6,
+        0
+       ],
+       [
+        3.6,
+        0
+       ],
+       [
+        3.6,
+        1.6
+       ],
+       [
+        -3.6,
+        1.6
+       ]
+      ]
+     },
+     "at": [
+      0,
+      2.1,
+      1.82
+     ],
+     "mat": "carve"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "path": [
+       [
+        "M",
+        -4.8,
+        0
+       ],
+       [
+        "L",
+        4.8,
+        0
+       ],
+       [
+        "Q",
+        3.2,
+        1.4,
+        4.7,
+        3.4
+       ],
+       [
+        "Q",
+        2.6,
+        1.6,
+        1.4,
+        2.0
+       ],
+       [
+        "Q",
+        0.7,
+        2.5,
+        0,
+        2.2
+       ],
+       [
+        "Q",
+        -0.7,
+        2.5,
+        -1.4,
+        2.0
+       ],
+       [
+        "Q",
+        -2.6,
+        1.6,
+        -4.7,
+        3.4
+       ],
+       [
+        "Q",
+        -3.2,
+        1.4,
+        -4.8,
+        0
+       ],
+       [
+        "Z"
+       ]
+      ]
+     },
+     "thick": 0.12,
+     "at": [
+      0,
+      4.0,
+      1.9
+     ],
+     "mat": "roof"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "path": [
+       [
+        "M",
+        -4.8,
+        0
+       ],
+       [
+        "L",
+        4.8,
+        0
+       ],
+       [
+        "Q",
+        3.2,
+        1.4,
+        4.7,
+        3.4
+       ],
+       [
+        "Q",
+        2.6,
+        1.6,
+        1.4,
+        2.0
+       ],
+       [
+        "Q",
+        0.7,
+        2.5,
+        0,
+        2.2
+       ],
+       [
+        "Q",
+        -0.7,
+        2.5,
+        -1.4,
+        2.0
+       ],
+       [
+        "Q",
+        -2.6,
+        1.6,
+        -4.7,
+        3.4
+       ],
+       [
+        "Q",
+        -3.2,
+        1.4,
+        -4.8,
+        0
+       ],
+       [
+        "Z"
+       ]
+      ]
+     },
+     "thick": 0.12,
+     "at": [
+      0,
+      4.0,
+      -1.9
+     ],
+     "mat": "roof"
+    },
+    {
+     "op": "prism",
+     "w": 8.4,
+     "h": 1.5,
+     "d": 4.0,
+     "skirt": 0.3,
+     "at": [
+      0,
+      4.05,
+      0
+     ],
+     "mat": "roof"
+    }
+   ]
+  },
+  "joglo": {
+   "kind": "architecture",
+   "region": "jawa_tengah",
+   "size_m": [
+    8.0,
+    5.6,
+    7.0
+   ],
+   "budget": {
+    "tris": 3000,
+    "draws": 40
+   },
+   "note": "Javanese joglo: four soko guru posts, low wide skirt roof under a steep tajug crown",
+   "mats": {
+    "base": "pal:landmarks.joglo.base",
+    "post": "pal:map.trunk",
+    "wall": "print:parang_rusak",
+    "roof": "region:roof"
+   },
+   "parts": [
+    {
+     "op": "box",
+     "size": [
+      7.0,
+      0.45,
+      6.0
+     ],
+     "mat": "base"
+    },
+    {
+     "op": "repeat",
+     "n": 2,
+     "along": "x",
+     "span": 2.4,
+     "part": {
+      "op": "repeat",
+      "n": 2,
+      "along": "z",
+      "span": 2.4,
+      "part": {
+       "op": "cyl",
+       "r": [
+        0.16,
+        0.18
+       ],
+       "h": 3.4,
+       "at": [
+        0,
+        0.45,
+        0
+       ],
+       "mat": "post"
+      }
+     }
+    },
+    {
+     "op": "box",
+     "size": [
+      5.6,
+      2.2,
+      0.12
+     ],
+     "at": [
+      0,
+      0.45,
+      -2.6
+     ],
+     "mat": "wall"
+    },
+    {
+     "op": "prism",
+     "w": 8.0,
+     "h": 1.0,
+     "d": 7.0,
+     "at": [
+      0,
+      2.7,
+      0
+     ],
+     "mat": "roof"
+    },
+    {
+     "op": "prism",
+     "w": 3.4,
+     "h": 2.0,
+     "d": 3.4,
+     "at": [
+      0,
+      3.55,
+      0
+     ],
+     "mat": "roof"
+    }
+   ]
+  },
+  "tongkonan": {
+   "kind": "architecture",
+   "region": "sulawesi_selatan",
+   "size_m": [
+    10.0,
+    7.6,
+    4.4
+   ],
+   "budget": {
+    "tris": 3000,
+    "draws": 40
+   },
+   "note": "Toraja tongkonan: carved body on stilts under a boat-shaped saddle roof sweeping up at both ends",
+   "mats": {
+    "post": "pal:landmarks.rumah_gadang.plinth",
+    "body": "print:toraja_pa_tedong",
+    "roof": "pal:landmarks.tongkonan.roof"
+   },
+   "parts": [
+    {
+     "op": "repeat",
+     "n": 4,
+     "along": "x",
+     "span": 4.2,
+     "part": {
+      "op": "repeat",
+      "n": 2,
+      "along": "z",
+      "span": 2.4,
+      "part": {
+       "op": "cyl",
+       "r": [
+        0.16,
+        0.16
+       ],
+       "h": 1.8,
+       "mat": "post"
+      }
+     }
+    },
+    {
+     "op": "box",
+     "size": [
+      5.2,
+      2.0,
+      3.0
+     ],
+     "at": [
+      0,
+      1.8,
+      0
+     ],
+     "mat": "body"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "path": [
+       [
+        "M",
+        -2.8,
+        0
+       ],
+       [
+        "L",
+        2.8,
+        0
+       ],
+       [
+        "Q",
+        4.4,
+        0.6,
+        5.0,
+        3.6
+       ],
+       [
+        "Q",
+        2.0,
+        1.6,
+        0,
+        1.6
+       ],
+       [
+        "Q",
+        -2.0,
+        1.6,
+        -5.0,
+        3.6
+       ],
+       [
+        "Q",
+        -4.4,
+        0.6,
+        -2.8,
+        0
+       ],
+       [
+        "Z"
+       ]
+      ]
+     },
+     "thick": 0.14,
+     "at": [
+      0,
+      3.8,
+      1.7
+     ],
+     "mat": "roof"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "path": [
+       [
+        "M",
+        -2.8,
+        0
+       ],
+       [
+        "L",
+        2.8,
+        0
+       ],
+       [
+        "Q",
+        4.4,
+        0.6,
+        5.0,
+        3.6
+       ],
+       [
+        "Q",
+        2.0,
+        1.6,
+        0,
+        1.6
+       ],
+       [
+        "Q",
+        -2.0,
+        1.6,
+        -5.0,
+        3.6
+       ],
+       [
+        "Q",
+        -4.4,
+        0.6,
+        -2.8,
+        0
+       ],
+       [
+        "Z"
+       ]
+      ]
+     },
+     "thick": 0.14,
+     "at": [
+      0,
+      3.8,
+      -1.7
+     ],
+     "mat": "roof"
+    },
+    {
+     "op": "prism",
+     "w": 6.0,
+     "h": 1.3,
+     "d": 3.4,
+     "at": [
+      0,
+      3.8,
+      0
+     ],
+     "mat": "roof"
+    }
+   ]
+  },
+  "honai": {
+   "kind": "architecture",
+   "region": "papua",
+   "size_m": [
+    4.2,
+    3.6,
+    4.2
+   ],
+   "budget": {
+    "tris": 1500,
+    "draws": 10
+   },
+   "note": "Papuan honai: round wood wall under a thick thatch dome",
+   "mats": {
+    "wall": "pal:landmarks.honai.wall",
+    "roof": "pal:landmarks.honai.roof",
+    "door": "pal:landmarks.rumah_gadang.plinth"
+   },
+   "parts": [
+    {
+     "op": "cyl",
+     "r": [
+      1.7,
+      1.75
+     ],
+     "h": 1.6,
+     "seg": 18,
+     "mat": "wall"
+    },
+    {
+     "op": "dome",
+     "r": 1.78,
+     "seg": 18,
+     "squash": 1.25,
+     "at": [
+      0,
+      1.35,
+      0
+     ],
+     "mat": "roof"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "poly": [
+       [
+        -0.4,
+        0
+       ],
+       [
+        0.4,
+        0
+       ],
+       [
+        0.4,
+        1.2
+       ],
+       [
+        -0.4,
+        1.2
+       ]
+      ]
+     },
+     "at": [
+      0,
+      0,
+      1.74
+     ],
+     "mat": "door"
+    }
+   ]
+  },
+  "rumah_betang": {
+   "kind": "architecture",
+   "region": "kalimantan",
+   "size_m": [
+    16.4,
+    5.4,
+    5.2
+   ],
+   "budget": {
+    "tris": 4000,
+    "draws": 60
+   },
+   "note": "Dayak longhouse: one long body on many tall stilts, painted aso panels, long gable roof",
+   "mats": {
+    "post": "pal:landmarks.rumah_betang.posts",
+    "body": "pal:landmarks.rumah_betang.body",
+    "panel": "print:dayak_aso",
+    "roof": "region:roof"
+   },
+   "parts": [
+    {
+     "op": "repeat",
+     "n": 7,
+     "along": "x",
+     "span": 14.0,
+     "part": {
+      "op": "repeat",
+      "n": 2,
+      "along": "z",
+      "span": 3.0,
+      "part": {
+       "op": "cyl",
+       "r": [
+        0.13,
+        0.13
+       ],
+       "h": 2.2,
+       "mat": "post"
+      }
+     }
+    },
+    {
+     "op": "box",
+     "size": [
+      15.0,
+      1.6,
+      3.6
+     ],
+     "at": [
+      0,
+      2.2,
+      0
+     ],
+     "mat": "body"
+    },
+    {
+     "op": "repeat",
+     "n": 3,
+     "along": "x",
+     "span": 9.0,
+     "part": {
+      "op": "card",
+      "shape": {
+       "poly": [
+        [
+         -1.4,
+         0
+        ],
+        [
+         1.4,
+         0
+        ],
+        [
+         1.4,
+         1.2
+        ],
+        [
+         -1.4,
+         1.2
+        ]
+       ]
+      },
+      "at": [
+       0,
+       2.4,
+       1.82
+      ],
+      "mat": "panel"
+     }
+    },
+    {
+     "op": "prism",
+     "w": 16.0,
+     "h": 1.5,
+     "d": 4.4,
+     "at": [
+      0,
+      3.8,
+      0
+     ],
+     "mat": "roof"
+    }
+   ]
+  },
+  "pura_meru": {
+   "kind": "architecture",
+   "region": "bali",
+   "size_m": [
+    3.4,
+    8.2,
+    3.4
+   ],
+   "budget": {
+    "tris": 2500,
+    "draws": 30
+   },
+   "note": "Balinese meru: stone base, a tall stack of shrinking black thatch tiers",
+   "mats": {
+    "base": "pal:landmarks.pura.base",
+    "roof": "pal:landmarks.pura.roofs",
+    "post": "pal:map.trunk"
+   },
+   "parts": [
+    {
+     "op": "box",
+     "size": [
+      2.6,
+      1.2,
+      2.6
+     ],
+     "mat": "base"
+    },
+    {
+     "op": "cyl",
+     "r": [
+      0.3,
+      0.3
+     ],
+     "h": 6.6,
+     "at": [
+      0,
+      1.2,
+      0
+     ],
+     "mat": "post"
+    },
+    {
+     "op": "prism",
+     "w": 3.2,
+     "h": 0.5,
+     "d": 3.2,
+     "at": [
+      0,
+      2.2,
+      0
+     ],
+     "mat": "roof"
+    },
+    {
+     "op": "prism",
+     "w": 2.7,
+     "h": 0.45,
+     "d": 2.7,
+     "at": [
+      0,
+      3.3,
+      0
+     ],
+     "mat": "roof"
+    },
+    {
+     "op": "prism",
+     "w": 2.2,
+     "h": 0.4,
+     "d": 2.2,
+     "at": [
+      0,
+      4.4,
+      0
+     ],
+     "mat": "roof"
+    },
+    {
+     "op": "prism",
+     "w": 1.7,
+     "h": 0.35,
+     "d": 1.7,
+     "at": [
+      0,
+      5.5,
+      0
+     ],
+     "mat": "roof"
+    },
+    {
+     "op": "prism",
+     "w": 1.2,
+     "h": 0.3,
+     "d": 1.2,
+     "at": [
+      0,
+      6.6,
+      0
+     ],
+     "mat": "roof"
+    },
+    {
+     "op": "cyl",
+     "r": [
+      0.0,
+      0.18
+     ],
+     "h": 0.9,
+     "at": [
+      0,
+      7.1,
+      0
+     ],
+     "mat": "base"
+    }
+   ]
+  },
+  "candi": {
+   "kind": "architecture",
+   "region": "jawa_tengah",
+   "size_m": [
+    8.0,
+    8.6,
+    8.0
+   ],
+   "budget": {
+    "tris": 2000,
+    "draws": 20
+   },
+   "note": "Stone candi: stepped terraces, a bell stupa and a spire",
+   "mats": {
+    "a": "pal:landmarks.candi.tiers[0]",
+    "b": "pal:landmarks.candi.tiers[1]",
+    "spire": "pal:landmarks.candi.spire",
+    "relief": "print:kawung"
+   },
+   "parts": [
+    {
+     "op": "box",
+     "size": [
+      8.0,
+      1.2,
+      8.0
+     ],
+     "mat": "a"
+    },
+    {
+     "op": "box",
+     "size": [
+      6.6,
+      1.2,
+      6.6
+     ],
+     "at": [
+      0,
+      1.2,
+      0
+     ],
+     "mat": "b"
+    },
+    {
+     "op": "box",
+     "size": [
+      5.2,
+      1.2,
+      5.2
+     ],
+     "at": [
+      0,
+      2.4,
+      0
+     ],
+     "mat": "a"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "poly": [
+       [
+        -2.4,
+        0
+       ],
+       [
+        2.4,
+        0
+       ],
+       [
+        2.4,
+        0.9
+       ],
+       [
+        -2.4,
+        0.9
+       ]
+      ]
+     },
+     "at": [
+      0,
+      2.55,
+      2.62
+     ],
+     "mat": "relief"
+    },
+    {
+     "op": "box",
+     "size": [
+      3.8,
+      1.2,
+      3.8
+     ],
+     "at": [
+      0,
+      3.6,
+      0
+     ],
+     "mat": "b"
+    },
+    {
+     "op": "dome",
+     "r": 1.6,
+     "seg": 16,
+     "squash": 1.1,
+     "at": [
+      0,
+      4.8,
+      0
+     ],
+     "mat": "a"
+    },
+    {
+     "op": "cyl",
+     "r": [
+      0.05,
+      0.35
+     ],
+     "h": 2.2,
+     "at": [
+      0,
+      6.4,
+      0
+     ],
+     "mat": "spire"
+    }
+   ]
+  },
+  "rumah_panggung_melayu": {
+   "kind": "architecture",
+   "region": "riau",
+   "size_m": [
+    7.6,
+    6.2,
+    6.0
+   ],
+   "budget": {
+    "tris": 2500,
+    "draws": 40
+   },
+   "note": "Malay stilt house: posts, plank body with songket trim, steep gable roof",
+   "mats": {
+    "post": "pal:map.trunk",
+    "body": "pal:map.house_walls[1]",
+    "trim": "print:songket_lepus",
+    "roof": "region:roof"
+   },
+   "parts": [
+    {
+     "op": "repeat",
+     "n": 3,
+     "along": "x",
+     "span": 5.6,
+     "part": {
+      "op": "repeat",
+      "n": 2,
+      "along": "z",
+      "span": 3.8,
+      "part": {
+       "op": "cyl",
+       "r": [
+        0.12,
+        0.12
+       ],
+       "h": 1.6,
+       "mat": "post"
+      }
+     }
+    },
+    {
+     "op": "box",
+     "size": [
+      6.4,
+      2.4,
+      4.4
+     ],
+     "at": [
+      0,
+      1.6,
+      0
+     ],
+     "mat": "body"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "poly": [
+       [
+        -3.2,
+        0
+       ],
+       [
+        3.2,
+        0
+       ],
+       [
+        3.2,
+        0.45
+       ],
+       [
+        -3.2,
+        0.45
+       ]
+      ]
+     },
+     "at": [
+      0,
+      3.5,
+      2.22
+     ],
+     "mat": "trim"
+    },
+    {
+     "op": "prism",
+     "w": 7.4,
+     "h": 2.2,
+     "d": 5.0,
+     "skirt": 0.4,
+     "at": [
+      0,
+      4.0,
+      0
+     ],
+     "mat": "roof"
+    }
+   ]
+  },
+  "lumbung_sasak": {
+   "kind": "architecture",
+   "region": "nusa_tenggara",
+   "size_m": [
+    3.4,
+    6.2,
+    3.4
+   ],
+   "budget": {
+    "tris": 1500,
+    "draws": 20
+   },
+   "note": "Sasak rice barn: four posts with rat discs, a tall rounded thatch hood",
+   "mats": {
+    "post": "pal:map.trunk",
+    "disc": "pal:landmarks.rumah_gadang.plinth",
+    "roof": "pal:landmarks.honai.roof"
+   },
+   "parts": [
+    {
+     "op": "repeat",
+     "n": 2,
+     "along": "x",
+     "span": 1.8,
+     "part": {
+      "op": "repeat",
+      "n": 2,
+      "along": "z",
+      "span": 1.8,
+      "part": {
+       "op": "cyl",
+       "r": [
+        0.1,
+        0.1
+       ],
+       "h": 1.8,
+       "mat": "post"
+      }
+     }
+    },
+    {
+     "op": "repeat",
+     "n": 2,
+     "along": "x",
+     "span": 1.8,
+     "part": {
+      "op": "repeat",
+      "n": 2,
+      "along": "z",
+      "span": 1.8,
+      "part": {
+       "op": "cyl",
+       "r": [
+        0.3,
+        0.3
+       ],
+       "h": 0.06,
+       "at": [
+        0,
+        1.5,
+        0
+       ],
+       "mat": "disc"
+      }
+     }
+    },
+    {
+     "op": "box",
+     "size": [
+      2.6,
+      0.2,
+      2.6
+     ],
+     "at": [
+      0,
+      1.8,
+      0
+     ],
+     "mat": "disc"
+    },
+    {
+     "op": "cyl",
+     "r": [
+      0.9,
+      1.6
+     ],
+     "h": 3.2,
+     "seg": 16,
+     "at": [
+      0,
+      2.0,
+      0
+     ],
+     "mat": "roof"
+    },
+    {
+     "op": "dome",
+     "r": 0.9,
+     "seg": 16,
+     "squash": 1.1,
+     "at": [
+      0,
+      5.2,
+      0
+     ],
+     "mat": "roof"
+    }
+   ]
+  },
+  "pinisi": {
+   "kind": "vehicle",
+   "region": "sulawesi_selatan",
+   "size_m": [
+    15.4,
+    12.4,
+    3.4
+   ],
+   "budget": {
+    "tris": 3000,
+    "draws": 30
+   },
+   "note": "Bugis pinisi schooner: deep wooden hull, two masts, seven sails",
+   "mats": {
+    "hull": "pal:landmarks.pinisi.hull",
+    "deck": "pal:map.trunk",
+    "sail": "pal:landmarks.pinisi.sail",
+    "stripe": "print:lipa_sabbe"
+   },
+   "parts": [
+    {
+     "op": "card",
+     "shape": {
+      "path": [
+       [
+        "M",
+        -6.4,
+        1.6
+       ],
+       [
+        "L",
+        7.4,
+        2.2
+       ],
+       [
+        "Q",
+        5.6,
+        0.2,
+        4.4,
+        0
+       ],
+       [
+        "L",
+        -4.4,
+        0
+       ],
+       [
+        "Q",
+        -6.0,
+        0.4,
+        -6.4,
+        1.6
+       ],
+       [
+        "Z"
+       ]
+      ]
+     },
+     "thick": 3.2,
+     "mat": "hull"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "poly": [
+       [
+        -5.6,
+        1.5
+       ],
+       [
+        6.4,
+        1.9
+       ],
+       [
+        6.4,
+        2.15
+       ],
+       [
+        -5.6,
+        1.75
+       ]
+      ]
+     },
+     "thick": 3.3,
+     "mat": "stripe"
+    },
+    {
+     "op": "cyl",
+     "r": [
+      0.1,
+      0.16
+     ],
+     "h": 10.6,
+     "at": [
+      -1.6,
+      1.8,
+      0
+     ],
+     "mat": "deck"
+    },
+    {
+     "op": "cyl",
+     "r": [
+      0.1,
+      0.16
+     ],
+     "h": 9.0,
+     "at": [
+      2.6,
+      1.8,
+      0
+     ],
+     "mat": "deck"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "poly": [
+       [
+        0,
+        0
+       ],
+       [
+        3.0,
+        0
+       ],
+       [
+        0,
+        7.6
+       ]
+      ]
+     },
+     "at": [
+      -1.5,
+      3.0,
+      0
+     ],
+     "mat": "sail"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "poly": [
+       [
+        0,
+        0
+       ],
+       [
+        -2.6,
+        0
+       ],
+       [
+        0,
+        6.8
+       ]
+      ]
+     },
+     "at": [
+      -1.7,
+      3.2,
+      0
+     ],
+     "mat": "sail"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "poly": [
+       [
+        0,
+        0
+       ],
+       [
+        2.6,
+        0
+       ],
+       [
+        0,
+        6.4
+       ]
+      ]
+     },
+     "at": [
+      2.7,
+      3.0,
+      0
+     ],
+     "mat": "sail"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "poly": [
+       [
+        0,
+        0
+       ],
+       [
+        4.6,
+        0
+       ],
+       [
+        0,
+        7.8
+       ]
+      ]
+     },
+     "at": [
+      2.7,
+      2.6,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      -14
+     ],
+     "mat": "sail"
+    }
+   ]
+  },
+  "jukung": {
+   "kind": "vehicle",
+   "region": "bali",
+   "size_m": [
+    6.4,
+    4.6,
+    4.2
+   ],
+   "budget": {
+    "tris": 1500,
+    "draws": 20
+   },
+   "note": "Balinese jukung outrigger: slim painted hull, two bamboo outriggers, a triangle sail",
+   "mats": {
+    "hull": "print:endek",
+    "boom": "pal:map.trunk",
+    "sail": "pal:atmos.embers[1]"
+   },
+   "parts": [
+    {
+     "op": "card",
+     "shape": {
+      "path": [
+       [
+        "M",
+        -3.0,
+        0.5
+       ],
+       [
+        "Q",
+        0,
+        -0.1,
+        3.0,
+        0.7
+       ],
+       [
+        "L",
+        2.6,
+        0.0
+       ],
+       [
+        "L",
+        -2.6,
+        0.0
+       ],
+       [
+        "Z"
+       ]
+      ]
+     },
+     "thick": 0.7,
+     "mat": "hull"
+    },
+    {
+     "op": "cyl",
+     "r": [
+      0.06,
+      0.06
+     ],
+     "h": 4.0,
+     "at": [
+      0.8,
+      0.5,
+      0
+     ],
+     "rot": [
+      90,
+      0,
+      0
+     ],
+     "mat": "boom",
+     "center": true
+    },
+    {
+     "op": "cyl",
+     "r": [
+      0.06,
+      0.06
+     ],
+     "h": 4.0,
+     "at": [
+      -0.8,
+      0.5,
+      0
+     ],
+     "rot": [
+      90,
+      0,
+      0
+     ],
+     "mat": "boom",
+     "center": true
+    },
+    {
+     "op": "cyl",
+     "r": [
+      0.1,
+      0.1
+     ],
+     "h": 5.2,
+     "at": [
+      0,
+      0.3,
+      1.95
+     ],
+     "rot": [
+      0,
+      0,
+      90
+     ],
+     "mat": "boom",
+     "center": true
+    },
+    {
+     "op": "cyl",
+     "r": [
+      0.1,
+      0.1
+     ],
+     "h": 5.2,
+     "at": [
+      0,
+      0.3,
+      -1.95
+     ],
+     "rot": [
+      0,
+      0,
+      90
+     ],
+     "mat": "boom",
+     "center": true
+    },
+    {
+     "op": "cyl",
+     "r": [
+      0.05,
+      0.08
+     ],
+     "h": 4.0,
+     "at": [
+      0,
+      0.4,
+      0
+     ],
+     "mat": "boom"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "poly": [
+       [
+        0,
+        0
+       ],
+       [
+        2.4,
+        0.4
+       ],
+       [
+        0.2,
+        3.8
+       ]
+      ]
+     },
+     "at": [
+      0,
+      0.7,
+      0
+     ],
+     "mat": "sail"
+    }
+   ]
+  },
+  "pesawat_kertas": {
+   "kind": "vehicle",
+   "size_m": [
+    2.3,
+    0.5,
+    2.2
+   ],
+   "budget": {
+    "tris": 400,
+    "draws": 10
+   },
+   "note": "static paper plane prop (the flying rig is paperTravel.buildPlaneRig): two wings + a folded keel",
+   "mats": {
+    "sheet": "pal:travel.sheet",
+    "keel": "pal:travel.keel"
+   },
+   "parts": [
+    {
+     "op": "card",
+     "shape": {
+      "poly": [
+       [
+        0,
+        -1.1
+       ],
+       [
+        1.1,
+        1.0
+       ],
+       [
+        0.1,
+        1.1
+       ],
+       [
+        0,
+        1.1
+       ]
+      ]
+     },
+     "flat": true,
+     "at": [
+      0,
+      0.4,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      6
+     ],
+     "mat": "sheet"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "poly": [
+       [
+        0,
+        -1.1
+       ],
+       [
+        -1.1,
+        1.0
+       ],
+       [
+        -0.1,
+        1.1
+       ],
+       [
+        0,
+        1.1
+       ]
+      ]
+     },
+     "flat": true,
+     "at": [
+      0,
+      0.4,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      -6
+     ],
+     "mat": "sheet"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "poly": [
+       [
+        -1.1,
+        0.4
+       ],
+       [
+        1.1,
+        0.4
+       ],
+       [
+        0.9,
+        0.05
+       ],
+       [
+        -0.9,
+        0.15
+       ]
+      ]
+     },
+     "rot": [
+      0,
+      90,
+      0
+     ],
+     "mat": "keel"
+    }
+   ]
+  },
+  "kelapa": {
+   "kind": "flora",
+   "size_m": [
+    6.0,
+    8.6,
+    6.0
+   ],
+   "budget": {
+    "tris": 1500,
+    "draws": 20
+   },
+   "note": "coconut palm: slim leaning trunk, a crown of drooping fronds and a coconut cluster",
+   "mats": {
+    "trunk": "pal:map.trunk",
+    "frond": "pal:atmos.leaves[0]",
+    "frond2": "pal:atmos.leaves[1]",
+    "nut": "pal:landmarks.rumah_gadang.body"
+   },
+   "parts": [
+    {
+     "op": "cyl",
+     "r": [
+      0.16,
+      0.24
+     ],
+     "h": 7.6,
+     "seg": 8,
+     "rot": [
+      0,
+      0,
+      5
+     ],
+     "mat": "trunk"
+    },
+    {
+     "op": "repeat",
+     "n": 9,
+     "along": "ring",
+     "radius": 0.15,
+     "jitter": 0.12,
+     "at": [
+      -0.66,
+      7.5,
+      0
+     ],
+     "part": {
+      "op": "card",
+      "shape": {
+       "leaf": {
+        "len": 3.2,
+        "w": 0.55,
+        "bend": 0.4
+       }
+      },
+      "rot": [
+       0,
+       90,
+       -68
+      ],
+      "mat": "frond"
+     }
+    },
+    {
+     "op": "repeat",
+     "n": 5,
+     "along": "ring",
+     "radius": 0.1,
+     "at": [
+      -0.66,
+      7.7,
+      0
+     ],
+     "part": {
+      "op": "card",
+      "shape": {
+       "leaf": {
+        "len": 2.4,
+        "w": 0.45,
+        "bend": 0.3
+       }
+      },
+      "rot": [
+       0,
+       90,
+       -35
+      ],
+      "mat": "frond2"
+     }
+    },
+    {
+     "op": "repeat",
+     "n": 4,
+     "along": "ring",
+     "radius": 0.22,
+     "at": [
+      -0.66,
+      7.2,
+      0
+     ],
+     "part": {
+      "op": "dome",
+      "r": 0.18,
+      "seg": 8,
+      "mat": "nut"
+     }
+    }
+   ]
+  },
+  "pisang": {
+   "kind": "flora",
+   "size_m": [
+    3.6,
+    3.8,
+    3.6
+   ],
+   "budget": {
+    "tris": 800,
+    "draws": 12
+   },
+   "note": "banana plant: short stem, wide paddle leaves fanning out",
+   "mats": {
+    "stem": "pal:atmos.leaves[1]",
+    "leaf": "pal:atmos.leaves[0]"
+   },
+   "parts": [
+    {
+     "op": "cyl",
+     "r": [
+      0.18,
+      0.26
+     ],
+     "h": 2.0,
+     "seg": 8,
+     "mat": "stem"
+    },
+    {
+     "op": "repeat",
+     "n": 7,
+     "along": "ring",
+     "radius": 0.1,
+     "jitter": 0.2,
+     "at": [
+      0,
+      1.9,
+      0
+     ],
+     "part": {
+      "op": "card",
+      "shape": {
+       "leaf": {
+        "len": 2.0,
+        "w": 0.7,
+        "bend": 0.2
+       }
+      },
+      "rot": [
+       0,
+       90,
+       -50
+      ],
+      "mat": "leaf"
+     }
+    }
+   ]
+  },
+  "bambu": {
+   "kind": "flora",
+   "size_m": [
+    3.4,
+    7.6,
+    3.4
+   ],
+   "budget": {
+    "tris": 1500,
+    "draws": 24
+   },
+   "note": "bamboo clump: a ring of tall thin culms, feathery leaf puffs at the top",
+   "mats": {
+    "culm": "pal:atmos.leaves[2]",
+    "leaf": "pal:atmos.leaves[1]"
+   },
+   "parts": [
+    {
+     "op": "repeat",
+     "n": 9,
+     "along": "ring",
+     "radius": 0.55,
+     "jitter": 0.3,
+     "part": {
+      "op": "cyl",
+      "r": [
+       0.05,
+       0.07
+      ],
+      "h": 6.6,
+      "seg": 6,
+      "rot": [
+       0,
+       0,
+       7
+      ],
+      "mat": "culm"
+     }
+    },
+    {
+     "op": "repeat",
+     "n": 6,
+     "along": "ring",
+     "radius": 1.0,
+     "at": [
+      0,
+      5.4,
+      0
+     ],
+     "part": {
+      "op": "card",
+      "shape": {
+       "puffs": {
+        "w": 1.6,
+        "h": 1.2,
+        "n": 4
+       }
+      },
+      "cross": 2,
+      "mat": "leaf",
+      "seg": 5
+     }
+    }
+   ]
+  },
+  "beringin": {
+   "kind": "flora",
+   "size_m": [
+    9.0,
+    9.0,
+    9.0
+   ],
+   "budget": {
+    "tris": 2500,
+    "draws": 30
+   },
+   "note": "banyan (beringin): thick trunk with hanging roots, wide layered canopy",
+   "mats": {
+    "trunk": "pal:map.trunk",
+    "root": "pal:travel.set_trunk",
+    "a": "pal:atmos.leaves[0]",
+    "b": "pal:atmos.leaves[1]"
+   },
+   "parts": [
+    {
+     "op": "cyl",
+     "r": [
+      0.5,
+      0.8
+     ],
+     "h": 5.0,
+     "seg": 10,
+     "mat": "trunk"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "ring": {
+       "r": 3.2,
+       "n": 16,
+       "wobble": 0.12,
+       "k": 5
+      }
+     },
+     "flat": true,
+     "at": [
+      0,
+      4.4,
+      0
+     ],
+     "mat": "a"
+    },
+    {
+     "op": "repeat",
+     "n": 8,
+     "along": "ring",
+     "radius": 2.4,
+     "jitter": 0.2,
+     "part": {
+      "op": "cyl",
+      "r": [
+       0.04,
+       0.05
+      ],
+      "h": 4.4,
+      "seg": 5,
+      "mat": "root"
+     }
+    },
+    {
+     "op": "card",
+     "shape": {
+      "puffs": {
+       "w": 9.0,
+       "h": 3.0,
+       "n": 6
+      }
+     },
+     "cross": 3,
+     "at": [
+      0,
+      4.4,
+      0
+     ],
+     "mat": "a"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "puffs": {
+       "w": 6.4,
+       "h": 2.6,
+       "n": 5
+      }
+     },
+     "cross": 3,
+     "at": [
+      0,
+      6.0,
+      0
+     ],
+     "mat": "b"
+    }
+   ]
+  },
+  "padi": {
+   "kind": "flora",
+   "size_m": [
+    4.0,
+    0.7,
+    4.0
+   ],
+   "budget": {
+    "tris": 3000,
+    "draws": 60
+   },
+   "note": "rice paddy patch: flooded bed, rows of paper rice tufts",
+   "mats": {
+    "bed": "pal:nusantara.mega_mendung[3]",
+    "rim": "pal:map.trunk",
+    "tuft": "pal:atmos.leaves[1]"
+   },
+   "parts": [
+    {
+     "op": "box",
+     "size": [
+      4.0,
+      0.12,
+      4.0
+     ],
+     "mat": "rim"
+    },
+    {
+     "op": "box",
+     "size": [
+      3.7,
+      0.04,
+      3.7
+     ],
+     "at": [
+      0,
+      0.12,
+      0
+     ],
+     "mat": "bed"
+    },
+    {
+     "op": "repeat",
+     "n": 6,
+     "along": "z",
+     "span": 3.2,
+     "part": {
+      "op": "repeat",
+      "n": 6,
+      "along": "x",
+      "span": 3.2,
+      "jitter": 0.1,
+      "part": {
+       "op": "card",
+       "shape": {
+        "leaf": {
+         "len": 0.55,
+         "w": 0.12,
+         "bend": 0.08
+        }
+       },
+       "cross": 3,
+       "at": [
+        0,
+        0.14,
+        0
+       ],
+       "mat": "tuft",
+       "seg": 3
+      }
+     }
+    }
+   ]
+  },
+  "batu": {
+   "kind": "rock",
+   "size_m": [
+    1.8,
+    1.1,
+    1.8
+   ],
+   "budget": {
+    "tris": 1200,
+    "draws": 10
+   },
+   "note": "river rock: stacked contour layers of grey card",
+   "mats": {
+    "a": "pal:landmarks.candi.tiers[0]",
+    "b": "pal:landmarks.candi.tiers[1]",
+    "c": "pal:landmarks.candi.spire"
+   },
+   "parts": [
+    {
+     "op": "stack",
+     "shape": {
+      "ring": {
+       "r": 0.9,
+       "n": 14,
+       "wobble": 0.16,
+       "k": 3
+      }
+     },
+     "layers": 6,
+     "step": 0.18,
+     "shrink": 0.14,
+     "mats": [
+      "a",
+      "b",
+      "c"
+     ]
+    }
+   ]
+  },
+  "ombak": {
+   "kind": "water",
+   "size_m": [
+    6.0,
+    1.4,
+    1.0
+   ],
+   "budget": {
+    "tris": 1500,
+    "draws": 12
+   },
+   "note": "breaking wave: three overlapping curled crest cards, deep to light blue, foam lip",
+   "mats": {
+    "deep": "pal:nusantara.mega_mendung[0]",
+    "mid": "pal:nusantara.mega_mendung[2]",
+    "light": "pal:nusantara.mega_mendung[4]",
+    "foam": "pal:atmos.splash"
+   },
+   "parts": [
+    {
+     "op": "box",
+     "size": [
+      6.0,
+      0.04,
+      1.0
+     ],
+     "mat": "deep"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "path": [
+       [
+        "M",
+        -3.0,
+        0
+       ],
+       [
+        "L",
+        3.0,
+        0
+       ],
+       [
+        "Q",
+        2.4,
+        0.6,
+        1.6,
+        1.0
+       ],
+       [
+        "Q",
+        2.2,
+        0.7,
+        1.9,
+        0.5
+       ],
+       [
+        "Q",
+        0.4,
+        0.9,
+        -3.0,
+        0.5
+       ],
+       [
+        "Z"
+       ]
+      ]
+     },
+     "at": [
+      0,
+      0,
+      -0.4
+     ],
+     "mat": "deep"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "path": [
+       [
+        "M",
+        -2.6,
+        0
+       ],
+       [
+        "L",
+        2.8,
+        0
+       ],
+       [
+        "Q",
+        1.8,
+        0.9,
+        0.8,
+        1.3
+       ],
+       [
+        "Q",
+        1.4,
+        0.9,
+        1.1,
+        0.7
+       ],
+       [
+        "Q",
+        -0.6,
+        0.9,
+        -2.6,
+        0.4
+       ],
+       [
+        "Z"
+       ]
+      ]
+     },
+     "at": [
+      0.2,
+      0,
+      0
+     ],
+     "mat": "mid"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "path": [
+       [
+        "M",
+        -2.2,
+        0
+       ],
+       [
+        "L",
+        2.4,
+        0
+       ],
+       [
+        "Q",
+        1.2,
+        0.6,
+        0.2,
+        0.9
+       ],
+       [
+        "Q",
+        -1.0,
+        0.6,
+        -2.2,
+        0.3
+       ],
+       [
+        "Z"
+       ]
+      ]
+     },
+     "at": [
+      0.4,
+      0,
+      0.4
+     ],
+     "mat": "light"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "puffs": {
+       "w": 1.4,
+       "h": 0.35,
+       "n": 4
+      }
+     },
+     "at": [
+      1.2,
+      0.95,
+      0.05
+     ],
+     "mat": "foam"
+    }
+   ]
+  },
+  "awan": {
+   "kind": "sky",
+   "size_m": [
+    6.0,
+    2.6,
+    6.0
+   ],
+   "budget": {
+    "tris": 1500,
+    "draws": 10
+   },
+   "note": "paper cloud: two layered puff cards crossed three ways so it reads from any side",
+   "mats": {
+    "a": "pal:paper.white",
+    "b": "pal:atmos.mist"
+   },
+   "parts": [
+    {
+     "op": "card",
+     "shape": {
+      "puffs": {
+       "w": 6.0,
+       "h": 2.4,
+       "n": 5
+      }
+     },
+     "cross": 3,
+     "mat": "a"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "puffs": {
+       "w": 4.0,
+       "h": 1.6,
+       "n": 4
+      }
+     },
+     "cross": 3,
+     "at": [
+      0.6,
+      0,
+      0.3
+     ],
+     "mat": "b"
+    }
+   ]
+  },
+  "asap": {
+   "kind": "fx",
+   "size_m": [
+    2.4,
+    3.6,
+    2.4
+   ],
+   "budget": {
+    "tris": 1500,
+    "draws": 12
+   },
+   "note": "smoke column: puff cards rising and widening",
+   "mats": {
+    "a": "pal:atmos.smoke",
+    "b": "pal:atmos.mist"
+   },
+   "parts": [
+    {
+     "op": "card",
+     "shape": {
+      "puffs": {
+       "w": 1.0,
+       "h": 1.0,
+       "n": 3
+      }
+     },
+     "cross": 2,
+     "mat": "a"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "puffs": {
+       "w": 1.6,
+       "h": 1.3,
+       "n": 4
+      }
+     },
+     "cross": 2,
+     "at": [
+      0.2,
+      0.8,
+      0
+     ],
+     "mat": "b"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "puffs": {
+       "w": 2.2,
+       "h": 1.6,
+       "n": 4
+      }
+     },
+     "cross": 2,
+     "at": [
+      0.5,
+      1.9,
+      0
+     ],
+     "mat": "a"
+    }
+   ]
+  },
+  "api_unggun": {
+   "kind": "fx",
+   "size_m": [
+    1.4,
+    1.5,
+    1.4
+   ],
+   "budget": {
+    "tris": 1200,
+    "draws": 16
+   },
+   "note": "campfire: crossed logs, a ring of stones, three layered flame cards",
+   "mats": {
+    "log": "pal:map.trunk",
+    "stone": "pal:landmarks.candi.tiers[1]",
+    "f0": "pal:atmos.embers[2]",
+    "f1": "pal:atmos.embers[0]",
+    "f2": "pal:atmos.embers[1]",
+    "ash": "pal:atmos.smoke"
+   },
+   "parts": [
+    {
+     "op": "cyl",
+     "r": [
+      0.72,
+      0.72
+     ],
+     "h": 0.03,
+     "seg": 14,
+     "mat": "ash"
+    },
+    {
+     "op": "repeat",
+     "n": 8,
+     "along": "ring",
+     "radius": 0.55,
+     "part": {
+      "op": "dome",
+      "r": 0.14,
+      "seg": 8,
+      "mat": "stone"
+     }
+    },
+    {
+     "op": "cyl",
+     "r": [
+      0.07,
+      0.07
+     ],
+     "h": 1.0,
+     "at": [
+      0,
+      0.08,
+      0
+     ],
+     "rot": [
+      0,
+      30,
+      90
+     ],
+     "mat": "log",
+     "center": true
+    },
+    {
+     "op": "cyl",
+     "r": [
+      0.07,
+      0.07
+     ],
+     "h": 1.0,
+     "at": [
+      0,
+      0.08,
+      0
+     ],
+     "rot": [
+      0,
+      -40,
+      90
+     ],
+     "mat": "log",
+     "center": true
+    },
+    {
+     "op": "card",
+     "shape": {
+      "leaf": {
+       "len": 1.3,
+       "w": 0.45,
+       "bend": 0.1
+      }
+     },
+     "cross": 3,
+     "at": [
+      0,
+      0.08,
+      0
+     ],
+     "mat": "f0"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "leaf": {
+       "len": 0.95,
+       "w": 0.32,
+       "bend": -0.08
+      }
+     },
+     "cross": 3,
+     "at": [
+      0,
+      0.08,
+      0
+     ],
+     "mat": "f1"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "leaf": {
+       "len": 0.55,
+       "w": 0.18
+      }
+     },
+     "cross": 3,
+     "at": [
+      0,
+      0.08,
+      0
+     ],
+     "mat": "f2"
+    }
+   ]
+  },
+  "kerbau": {
+   "kind": "creature",
+   "size_m": [
+    2.8,
+    1.8,
+    1.0
+   ],
+   "budget": {
+    "tris": 1500,
+    "draws": 16
+   },
+   "note": "water buffalo as cut paper: a thick silhouette body, curved horns, four legs",
+   "mats": {
+    "body": "pal:landmarks.tongkonan.roof",
+    "horn": "pal:map.house_walls[2]",
+    "eye": "pal:ink.eye"
+   },
+   "parts": [
+    {
+     "op": "card",
+     "shape": {
+      "path": [
+       [
+        "M",
+        -1.2,
+        0.7
+       ],
+       [
+        "Q",
+        -1.3,
+        1.4,
+        -0.4,
+        1.45
+       ],
+       [
+        "L",
+        0.8,
+        1.4
+       ],
+       [
+        "Q",
+        1.4,
+        1.45,
+        1.4,
+        1.2
+       ],
+       [
+        "L",
+        1.5,
+        0.95
+       ],
+       [
+        "Q",
+        1.3,
+        0.8,
+        1.0,
+        0.75
+       ],
+       [
+        "Q",
+        0.2,
+        0.55,
+        -1.2,
+        0.7
+       ],
+       [
+        "Z"
+       ]
+      ]
+     },
+     "thick": 0.7,
+     "mat": "body"
+    },
+    {
+     "op": "repeat",
+     "n": 2,
+     "along": "x",
+     "span": 1.8,
+     "part": {
+      "op": "repeat",
+      "n": 2,
+      "along": "z",
+      "span": 0.42,
+      "part": {
+       "op": "cyl",
+       "r": [
+        0.09,
+        0.07
+       ],
+       "h": 0.8,
+       "mat": "body"
+      }
+     }
+    },
+    {
+     "op": "card",
+     "shape": {
+      "path": [
+       [
+        "M",
+        0,
+        0
+       ],
+       [
+        "Q",
+        0.5,
+        0.05,
+        0.6,
+        0.4
+       ],
+       [
+        "Q",
+        0.4,
+        0.15,
+        0,
+        0.12
+       ],
+       [
+        "Z"
+       ]
+      ]
+     },
+     "thick": 0.06,
+     "at": [
+      1.25,
+      1.35,
+      0.2
+     ],
+     "mat": "horn"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "path": [
+       [
+        "M",
+        0,
+        0
+       ],
+       [
+        "Q",
+        0.5,
+        0.05,
+        0.6,
+        0.4
+       ],
+       [
+        "Q",
+        0.4,
+        0.15,
+        0,
+        0.12
+       ],
+       [
+        "Z"
+       ]
+      ]
+     },
+     "thick": 0.06,
+     "at": [
+      1.25,
+      1.35,
+      -0.2
+     ],
+     "mat": "horn"
+    },
+    {
+     "op": "dome",
+     "r": 0.05,
+     "seg": 6,
+     "at": [
+      1.38,
+      1.15,
+      0.36
+     ],
+     "mat": "eye"
+    }
+   ]
+  },
+  "pohon_jauh": {
+   "kind": "flora",
+   "size_m": [
+    2.4,
+    3.4,
+    2.4
+   ],
+   "budget": {
+    "tris": 400,
+    "draws": 6
+   },
+   "note": "far-layer tree (LOD for dressing): one trunk, one crossed canopy card",
+   "mats": {
+    "trunk": "pal:map.trunk",
+    "leaf": "pal:atmos.leaves[0]"
+   },
+   "parts": [
+    {
+     "op": "cyl",
+     "r": [
+      0.1,
+      0.14
+     ],
+     "h": 1.6,
+     "seg": 6,
+     "mat": "trunk"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "ring": {
+       "r": 1.1,
+       "n": 12,
+       "wobble": 0.15,
+       "k": 4
+      }
+     },
+     "cross": 2,
+     "at": [
+      0,
+      2.2,
+      0
+     ],
+     "mat": "leaf"
+    }
+   ]
+  },
+  "gunung_api": {
+   "kind": "rock",
+   "size_m": [
+    12.0,
+    6.4,
+    12.0
+   ],
+   "budget": {
+    "tris": 2500,
+    "draws": 20
+   },
+   "note": "volcano: stacked green-to-brown contour layers, a paper smoke plume",
+   "mats": {
+    "l0": "pal:landmarks.gunung_api.layers[0]",
+    "l1": "pal:landmarks.gunung_api.layers[1]",
+    "l2": "pal:landmarks.gunung_api.layers[2]",
+    "l3": "pal:landmarks.gunung_api.layers[3]",
+    "l4": "pal:landmarks.gunung_api.layers[4]",
+    "smoke": "pal:landmarks.gunung_api.smoke"
+   },
+   "parts": [
+    {
+     "op": "stack",
+     "shape": {
+      "ring": {
+       "r": 6.0,
+       "n": 20,
+       "wobble": 0.1,
+       "k": 3
+      }
+     },
+     "layers": 9,
+     "step": 0.55,
+     "shrink": 0.1,
+     "mats": [
+      "l0",
+      "l1",
+      "l2",
+      "l3",
+      "l4"
+     ]
+    },
+    {
+     "op": "card",
+     "shape": {
+      "puffs": {
+       "w": 3.0,
+       "h": 1.6,
+       "n": 4
+      }
+     },
+     "cross": 2,
+     "at": [
+      0,
+      4.9,
+      0
+     ],
+     "mat": "smoke"
+    }
+   ]
+  }
+ }
+}
