@@ -17,6 +17,7 @@ import { LeleMatiHujanPertama, LELE_MATI_HUJAN_PERTAMA_FRAMES } from "./series/l
 import { HihuStandarMotorTrustIssue, HIHU_STANDAR_MOTOR_FRAMES } from "./series/hihu-standar-motor-trust-issue/HihuStandarMotorTrustIssue";
 import { HampirMenang, HAMPIR_MENANG_FRAMES } from "./series/hampir-menang/HampirMenang";
 import { HarbolnasDuabelasDuabelas, HARBOLNAS_DUABELAS_DUABELAS_FRAMES } from "./series/harbolnas-duabelas-duabelas/HarbolnasDuabelasDuabelas";
+import { MauUdukGak, MAU_UDUK_GAK_FRAMES } from "./series/mau-uduk-gak/MauUdukGak";
 import { HihuStandarAlarmPalsu, HIHU_ALARM_PALSU_FRAMES } from "./series/hihu-standar-alarm-palsu/HihuStandarAlarmPalsu";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 import { ScratchStage1 } from "./series/scratch-stage1/ScratchStage1";
@@ -169,6 +170,14 @@ export const RemotionRoot: React.FC = () => {
 				id="HarbolnasDuabelasDuabelas"
 				component={HarbolnasDuabelasDuabelas}
 				durationInFrames={HARBOLNAS_DUABELAS_DUABELAS_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="MauUdukGak"
+				component={MauUdukGak}
+				durationInFrames={MAU_UDUK_GAK_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}
