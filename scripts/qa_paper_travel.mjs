@@ -139,6 +139,16 @@ if (fx.plan && fs.existsSync(labFile)) {
   const want = mod.travelProbes(fx.plan), lab = JSON.parse(fs.readFileSync(labFile, "utf8")).probes;
   if (JSON.stringify(want) !== JSON.stringify(lab)) fx.issues.push({ code: "PAPER_PROBES_DRIFT", msg: `docs/style_lab/paperworld/travel/lab.json probes ${JSON.stringify(lab)} != plan ${JSON.stringify(want)} — FIX: copy the plan's probe frames into lab.json` });
 }
+// lab.json "quality_gate": true -> the composition / story probes + the engine lint are part of this gate (they run
+// before any cloud job through check_and_render.py lab_static_gates; principle 6: nothing that fails them reaches T1)
+if (fs.existsSync(labFile) && JSON.parse(fs.readFileSync(labFile, "utf8")).quality_gate) {
+  const q = JSON.parse(fs.readFileSync(path.join(ROOT, "config/paper_quality.json"), "utf8"));
+  const bench = JSON.parse(fs.readFileSync(path.join(ROOT, q.bench), "utf8"));
+  for (const i of mod.runQuality(q.scene, q.story, bench).issues) fx.issues.push({ code: i.code, frame: i.frame, msg: `${i.msg} (findings ${i.finding.join(", ")})` });
+  const { spawnSync } = await import("node:child_process");
+  const lint = spawnSync(process.execPath, [path.join(ROOT, "scripts/qa_paper_lint.mjs")], { encoding: "utf8" });
+  if (lint.status !== 0) fx.issues.push({ code: "PAPER_LINT", msg: (lint.stderr.trim().split(/\r?\n/).pop() ?? "engine lint failed") + " — FIX: node scripts/qa_paper_lint.mjs" });
+}
 if (fx.issues.length) {
   for (const i of fx.issues) console.error(`[${i.code}]${i.frame != null ? ` f${i.frame}` : ""} ${i.msg}`);
   console.error(`[PAPER_TRAVEL FAIL] ${fx.issues.length} issue(s)`);

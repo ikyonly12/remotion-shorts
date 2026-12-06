@@ -8,6 +8,18 @@ Progres eksekusi (diperbarui tiap fase):
 - **Fase 0.1 selesai 2026-12-07** (c296e3f): frame referensi keluar dari git → `local/ref/`, `[REF_FRAMES_COMMITTED]`.
 - **Fase 0 selesai 2026-12-07**: `scripts/ref_scan.py` (+ `--self-test`, `--bench`, `--against`) mengulang angka §1.1;
   `ref_bench_odyssey.json` (angka saja); `REF_ANALYSIS.md` (17 shot + terjemahan Nusantara + 11 aturan turunan).
+- **Fase 1 selesai 2026-12-07**: 41 temuan §2 kini GAGAL otomatis pada travel lama (target ≥ 30).
+  - `scripts/qa_paper_media.py` (still/klip/audio vs bench; pita di `config/paper_quality.json`): A4 B5 B6 B7 C1 C2 C3
+    E1 E2 E10 E11 E12 F3 F4 H4 I1 I2 I3 I4.
+  - `src/core/paperFrameProbe.ts` + `qa_paper_travel.mjs --quality` (probe T0 bertag peran): A1 A2 A5 B2 B3 B4 B9 C8
+    C9 C10 C11 D1 D2 D3 E4 E5 E6 F1 F3 F4 H1 H5 J2 J3.
+  - `scripts/qa_paper_lint.mjs`: J1 J7 L5 (+ E11). Self-test: media 19, probe 18, lint 10.
+  - Lab travel `lab.json quality_gate: true` → gate travel default ikut menjalankan probe kualitas + lint: travel
+    lama sekarang FAIL (27 masalah) sebelum job cloud mana pun (prinsip 6).
+  - Belum tertangkap otomatis (butuh fixture/data fase berikut): E3 (fixture tidak bermood malam; self-test membuktikan
+    gate), D4, F5, F7, G1–G4, A3, A6, I5–I7, J4–J6, C4–C7, H2, H3. `qa_paper_media.py --stills` belum dipanggil otomatis
+    setelah unduh still: `check_and_render.py` sedang dikunci muse (lock `prop-readability-gate`), disambung setelah
+    lock itu lepas (M4).
 
 Prinsip yang mengikat semua fase:
 1. **Tanpa hardcode.** Mesin = kode generik. Gaya, palet, motif, aset, dressing, kamera, cahaya, tokoh, musik = DATA (JSON)
@@ -202,6 +214,15 @@ Kolom "cek": `G` = gate statis/probe T0, `S` = metrik still T1, `V` = metrik kli
 | L3 | belum ada uji "agen baru" (LLM lain membuat fixture hanya dari SKILL.md) | uji penerimaan | 10 |
 | L4 | gate harus punya `--self-test` dan pesan `FIX:` yang bisa diikuti model lemah | konvensi | semua |
 | L5 | determinisme: seed per scene, tanpa `Math.random`/jam dinding | G yang sudah ada + lint | 2 |
+
+### M. Temuan baru selama eksekusi (2026-12-07)
+| # | temuan | bukti | tindakan |
+|---|---|---|---|
+| M1 | literal warna di engine 140 + 2 blok konstanta (audit lama bilang 53) | `qa_paper_lint.mjs` | fase 2 harus menurunkan ke 0 |
+| M2 | lock dengan `--paths "a b c"` (satu string) tersimpan sebagai satu path → tidak memblok siapa pun | lock `prop-readability-gate` | diperbaiki `agent_guard.py` `[LOCK_PATHS_JOINED]`, L-CLA-009 |
+| M3 | kecepatan kamera T0 (43 %w/s, kamera rendah) vs klip T2 (4,2 %w/s) berbeda jauh: T0 mengukur di jarak subjek, tanah lebih jauh | `qa_paper_travel --quality` vs `video_bench` | fase 8: ukur kecepatan T0 di titik tanah tengah frame, bukan di subjek |
+| M4 | media gate belum otomatis setelah unduh still/klip | `check_and_render.py` dikunci muse | sambung saat lock lepas (lab_stills/lab_clip → `qa_paper_media.py`) + aturan still skala 1 untuk gate detail (J4) |
+| M5 | gambar referensi lain sempat ter-commit (9 file) | §6.5 | selesai fase 0.1, guard `[REF_FRAMES_COMMITTED]` |
 
 ---
 
