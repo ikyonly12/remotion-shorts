@@ -1,0 +1,10 @@
+{
+  "area": "fix-rider-hands-edu-props",
+  "owner": "muse",
+  "paths": [
+    "src/core/toon.ts,scripts/qa_stills_checklist.mjs,scripts/qa_scene_physics.mjs,scripts/qa_edu_cutaway.mjs,experience/lessons.d/muse/,.agents/skills/toon-3d-story-shorts/"
+  ],
+  "since": "2026-12-06T13:47:52Z",
+  "expires": "2026-12-08T13:47:52Z",
+  "note": "System fix: rider hands on motorbike grips (gate + helper) + Lab Suara edu prop label/contrast tightening; lessons L-MUS-xxx"
+}
