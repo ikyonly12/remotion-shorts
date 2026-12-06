@@ -34,6 +34,7 @@ import asyncio
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -43,6 +44,46 @@ import numpy as np
 from scipy.io import wavfile
 
 SR = 48000
+
+# Audio tags (ElevenLabs v3/v4 stage directions, e.g. [laughs], [sighs]) — written as [tag] tokens inside a
+# line's text and sent verbatim to the API. They come back inside the character alignment and MUST be filtered
+# out before words.json, or subtitles/lip-sync would show "[laughs]". [beat ...] is an inline pause handled
+# by the v2 compiler (never sent to the engine), so it is excluded here too.
+AUDIO_TAG_RE = re.compile(r"\[(?!beat(?:\s+[0-9]*\.?[0-9]+)?\])[^\]\[]+\]")
+
+
+def filter_alignment_tags(aln: dict) -> dict:
+    """Drop [...] audio-tag characters from an ElevenLabs alignment dict, keeping everything else (including
+    the tag's own timestamps) out of the word stream. Durations are untouched: the tag's audio (a laugh, a
+    sigh) stays in the waveform; only its characters leave the alignment. No-op when the line has no tags."""
+    chars = aln.get("characters", [])
+    starts = aln.get("character_start_times_seconds", [])
+    ends = aln.get("character_end_times_seconds", [])
+    if not chars or len(chars) != len(starts) or len(chars) != len(ends):
+        return aln
+    drop = [False] * len(chars)
+    for m in AUDIO_TAG_RE.finditer("".join(chars)):
+        for i in range(m.start(), m.end()):
+            drop[i] = True
+    if not any(drop):
+        return aln
+    keep = [i for i, d in enumerate(drop) if not d]
+    return {
+        "characters": [chars[i] for i in keep],
+        "character_start_times_seconds": [starts[i] for i in keep],
+        "character_end_times_seconds": [ends[i] for i in keep],
+    }
+
+
+def tag_model_stability(model_id: str) -> float:
+    """Stability a v3/v4 line is sent with (config/voice_direction.json tag_models; 0.5 fallback)."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import voice_direction as _vd
+
+        return float(_vd.load_config()["engine"]["elevenlabs"]["tag_models"][model_id]["stability"])
+    except Exception:
+        return 0.5
 
 
 def load_local_dotenv() -> None:
@@ -452,12 +493,18 @@ def _el_fetch_line(
     mood: str = "narrate",
     output_format: str = "mp3_44100_128",
     override_settings: dict | None = None,
+    stability_only: bool = False,
 ) -> dict:
     qs = urllib.parse.urlencode({"output_format": output_format})
     url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps?{qs}"
-    settings = dict(ELEVENLABS_MOOD_SETTINGS.get(mood, ELEVENLABS_MOOD_SETTINGS["narrate"]))
-    if override_settings:
-        settings.update(override_settings)
+    if stability_only:
+        # v3/v4 honour ONLY stability (speed/style/similarity_boost/use_speaker_boost are ignored by the
+        # model), so they are not sent at all — only stability reaches the API.
+        settings = {"stability": (override_settings or {}).get("stability", 0.5)}
+    else:
+        settings = dict(ELEVENLABS_MOOD_SETTINGS.get(mood, ELEVENLABS_MOOD_SETTINGS["narrate"]))
+        if override_settings:
+            settings.update(override_settings)
     payload = json.dumps({
         "text": text,
         "model_id": model_id,
@@ -573,15 +620,22 @@ def run_elevenlabs(cfg: dict, out_wav: str, out_words: str):
                 raise RuntimeError(f"No ElevenLabs voice ID mapped for speaker={speaker!r}")
 
             _, pros = resolve_voice(line, cfg.get("default_voice", ""), lang, story_style=story_style)
-            print(f"  [EL {idx+1}/{len(lines)}] {speaker} ({vid[:8]}.../{mood}): {text[:44]}...", flush=True)
+            # Per-line model (v3/v4 for tagged lines; episode default otherwise). A tag-model line is sent
+            # stability-only — the v2 mood knobs (speed/style/similarity) are ignored by v3/v4, so they are
+            # not sent at all. Legacy lines without a model field behave exactly as before.
+            line_model = str(line.get("model") or model_id)
+            is_tag_model = line_model in ("eleven_v3", "eleven_v4")
+            line_override = {"stability": tag_model_stability(line_model)} if is_tag_model else line.get("voice_settings")
+            print(f"  [EL {idx+1}/{len(lines)}] {speaker} ({vid[:8]}.../{mood}/{line_model}): {text[:44]}...", flush=True)
             data = _el_fetch_line(
                 text,
                 vid,
-                model_id,
+                line_model,
                 api_key,
                 mood=mood,
                 output_format=output_format,
-                override_settings=line.get("voice_settings"),
+                override_settings=line_override,
+                stability_only=is_tag_model,
             )
             audio_bytes = base64.b64decode(data["audio_base64"])
             ext = "mp3" if output_format.startswith("mp3") else "pcm"
@@ -609,7 +663,7 @@ def run_elevenlabs(cfg: dict, out_wav: str, out_words: str):
             trim_off_s = trim_a / SR
             line_dur = len(y) / SR
 
-            aln = data.get("alignment", {})
+            aln = filter_alignment_tags(data.get("alignment", {}))
             chars = aln.get("characters", [])
             starts = aln.get("character_start_times_seconds", [])
             ends = aln.get("character_end_times_seconds", [])

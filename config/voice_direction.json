@@ -11,6 +11,7 @@
     "beat_max_s": 1.0,
     "beat_default_s": 0.3,
     "max_beats_per_line": 2,
+    "max_tagged_lines": 8,
     "min_distinct_emotions_episode": 4,
     "min_distinct_emotions_narrator": 3,
     "max_share_same_emotion": 0.6,
@@ -20,8 +21,19 @@
     "elevenlabs": {
       "default_model": "eleven_multilingual_v2",
       "allowed_models": [
-        "eleven_multilingual_v2"
+        "eleven_multilingual_v2",
+        "eleven_v3",
+        "eleven_v4"
       ],
+      "tag_models": {
+        "_doc": "Models with audio tags ([laughs], [sighs], ...). ONLY stability is honoured by these models — speed/style/similarity_boost/use_speaker_boost are sent as nothing at all (the API accepts them but ignores them). v3 = dialog karakter + narator bagian cerita (hook, punchline, emosi), stability 0.5 (batas Creative/Natural). v4 = konten sejarah (bukan episode kampung). Default stays eleven_multilingual_v2 so old episodes are byte-identical.",
+        "eleven_v3": {
+          "stability": 0.5
+        },
+        "eleven_v4": {
+          "stability": 0.5
+        }
+      },
       "similarity_boost": 0.78,
       "use_speaker_boost": true,
       "stability_min": 0.32,
@@ -43,10 +55,26 @@
     "style_per_step": 0.04,
     "stability_per_step": -0.02
   },
+  "audio_tags": {
+    "_doc": "Audio tags the v3/v4 models read as stage directions (ElevenLabs docs). Written as [tag] tokens INSIDE a line's text and passed verbatim to the API. Only on lines whose model is eleven_v3/eleven_v4 ([VOICE_TAG_MODEL] otherwise). The synthesis pipeline filters these tokens out of the alignment before words.json (subtitles/lip-sync never show them). pause_tags are silence, not vocalization — they do NOT satisfy [ACTING_NO_VOCALIZATION].",
+    "allowed": [
+      "excited", "happy", "sad", "angry", "nervous", "curious", "sarcastic", "mischievously",
+      "whispers", "shouts",
+      "laughs", "laughs harder", "starts laughing", "chuckles", "between laughter",
+      "sighs", "exhales", "gasps", "clears throat", "snorts", "swallows", "gulps",
+      "pause", "long pause",
+      "interrupting", "overlapping"
+    ],
+    "pause_tags": [
+      "pause",
+      "long pause"
+    ]
+  },
   "allowed_line_keys": [
     "text",
     "speaker",
     "voice",
+    "model",
     "emotion",
     "energy",
     "pace",
@@ -331,7 +359,7 @@
     }
   },
   "acting_gate": {
-    "_doc": "Thresholds for scripts/qa_voice_acting.py (measured from words.json timing + voice.wav). Tempo is NOT prescribed: only extreme rates fail (wps_min/wps_max); wps_warn_* is a soft advisory band. The story decides the tempo per line (emotion/energy/pace).",
+    "_doc": "Thresholds for scripts/qa_voice_acting.py (measured from words.json timing + voice.wav). Tempo is NOT prescribed: only extreme rates fail (wps_min/wps_max); wps_warn_* is a soft advisory band. The story decides the tempo per line (emotion/energy/pace). vocalization_emotions: a line with one of these emotions, or energy 4-5, MUST carry an audible vocalization tag ([laughs]/[sighs]/... on a v3/v4 line) or the gate fails [ACTING_NO_VOCALIZATION] — v2 cannot laugh, sigh or stress one word, so a high-emotion line without a tag ships flat (harbolnas L12 'pink pink' measured 0.325 vs 0.318 s, identical).",
     "wps_min": 2.3,
     "wps_max": 3.8,
     "max_gap_s": 0.8,
@@ -344,6 +372,13 @@
     "pause_tolerance_s": 0.04,
     "max_runtime_s": 72,
     "wps_warn_min": 2.6,
-    "wps_warn_max": 3.4
+    "wps_warn_max": 3.4,
+    "vocalization_emotions": [
+      "amused",
+      "excited",
+      "panic",
+      "angry",
+      "hook_punchy"
+    ]
   }
 }

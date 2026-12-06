@@ -1,6 +1,6 @@
 {
   "schema_version": "3.3.0",
-  "updated_at": "2026-12-05",
+  "updated_at": "2026-12-06",
   "champion_episode": "wrapped-akun-patungan-rt05",
   "champion_score": 95.0,
   "lessons": [
@@ -2550,6 +2550,22 @@
       "rule": "The hero's body may be cut at the bottom (close-ups) but never by the side edges of the frame: puppet screen box x must stay inside ndc +-0.98.",
       "qa_evidence": "Paper-world T011 surau probe cropped the hero; T012 prep albedo map showed the re-staged surau hero half outside the left edge while the head check still passed. The gate flags exactly that probe.",
       "gate_change": "src/lab/paperworld/framingProbe.ts runFraming() side-crop check"
+    },
+    {
+      "id": "L172_V3_AUDIO_TAGS_VOCALIZATION",
+      "category": "voice",
+      "severity": "high",
+      "weight": 0.95,
+      "recurrence": 1,
+      "origin_episodes": [
+        "harbolnas-duabelas-duabelas"
+      ],
+      "enforced_by_gate": "scripts/qa_voice_acting.py [ACTING_NO_VOCALIZATION] + scripts/voice_direction.py [VOICE_TAG_MODEL]/[VOICE_TAG_UNKNOWN] + scripts/tts_directed.py (tag filter before words.json)",
+      "rule": "ElevenLabs multilingual v2 CANNOT laugh, sigh, whisper or stress one word: its only expression channel is 3 global knobs per line (stability/style/speed), so a high-emotion v2 line ships flat — the only 'emotion' left is a pause. Measured on harbolnas L12 'pink pink': both 'pink' 0.325 vs 0.318 s, identical. FIX: v3 (eleven_v3) for character dialogue + narrator story parts (hook, punchline, emotion), v2 for factual narration/deadpan/minor lines, v4 (eleven_v4) for history content only. v3/v4 read audio tags written as [tag] tokens in the line text ([laughs], [sighs], [whispers], [excited], [pause], ...); ONLY stability is sent (0.5, the Creative/Natural boundary — speed/style/similarity are ignored by the model, so they are not sent at all). Per-line 'model' in lines.json; no field = episode default v2, so old episodes are unchanged. Tag only 5-8 lines/episode (take 1 only, no retakes); script ~150-165 words (v3 runs ~1.7-1.9 words/s vs v2 ~2.6-2.8, so a v3-heavy episode sits near the [ACTING_WPS] 2.3 floor — watch it). Tags are filtered out of the alignment BEFORE words.json (subtitles/lip-sync never show '[laughs]'), but the tag's audio stays in the waveform. A high-emotion line (energy 4-5, or amused/excited/panic/angry/hook_punchy) with NO vocalization tag FAILS [ACTING_NO_VOCALIZATION]; [pause] is silence, not vocalization. Pre-gate v2 episodes (config/gate_baselines.json voice_acting) are report-only for this check.",
+      "status": "active",
+      "defect_class": "VOICE_FLAT_NO_VOCALIZATION",
+      "qa_evidence": "Harbolnas (2026-12-06 user voice note): narrator + characters 'cuma punya jeda' — no laughing/ sighing/ emphasis. Measured: L12 'pink.' 0.325 s vs 'Pink!' 0.318 s (identical); 0/14 lines used voice_fx/breath/[beat]. A/B test (8 samples, take 1): v3 'pink' 0.464 vs 0.560 s with laugh energy, v4 0.480 vs 0.880 s; v3 [sighs] shows a measurable breath burst. Real pipeline test (2026-12-06): v3 [laughs] line — laugh audio RMS 0.166 before the first word (speech 0.216), [sighs] RMS 0.116 (speech 0.193); 0 bracket tokens in words.json; 5-line mixed file (2 v3 + 3 v2) PASSES qa_voice_acting (wps 2.56, spread 0.183).",
+      "gate_change": "scripts/qa_voice_acting.py ([ACTING_NO_VOCALIZATION] check on lines.json emotion/energy; [ACTING_GAP] now listens to voice.wav so audible tag audio in a word gap warns instead of failing as dead air; report-only for pre-gate v2 episodes via config/gate_baselines.json voice_acting) + scripts/voice_direction.py (per-line 'model', v3/v4 stability-only compile, [VOICE_TAG_MODEL]/[VOICE_TAG_UNKNOWN]/[VOICE_TAG_COUNT]) + scripts/tts_engine.py (filter_alignment_tags, _el_fetch_line stability_only) + scripts/tts_directed.py (per-line model to the API, voice_meta.json records model+tags) + config/voice_direction.json (allowed_models eleven_v3/eleven_v4, tag_models stability 0.5, audio_tags allowlist)"
     }
   ]
 }

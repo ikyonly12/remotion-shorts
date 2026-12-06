@@ -11,6 +11,10 @@ Measured from words.json timing (reliable) and voice.wav pitch (advisory only):
   [ACTING_FLAT_EMOTION]  the narrator's different emotions are not audibly different in tempo (the engine ignores the direction)
   [ACTING_PACE]          slow/fast lines are not slower/faster than normal lines (fail on wrong sign, warn when weak)
   [ACTING_F0]            advisory: high-arousal lines show no more pitch movement than low-arousal ones
+  [ACTING_NO_VOCALIZATION] a high-emotion line (energy 4-5, or amused/excited/panic/angry/hook_punchy) with no
+                         audible vocalization tag ([laughs]/[sighs]/... on a v3/v4 line) — v2 cannot laugh, sigh
+                         or stress one word, so the line ships flat. Pre-gate v2 episodes (config/gate_baselines.json
+                         `voice_acting`) are report-only for this check only.
 
   python scripts/qa_voice_acting.py <slug>                 # gate a v2 episode (exit 1 on any error)
   python scripts/qa_voice_acting.py <slug> --report        # same, never fails (diagnostic)
@@ -86,7 +90,8 @@ def _group_lines(words: list[dict], v2: bool) -> list[dict]:
     return segs
 
 
-def evaluate(voice_dir: pathlib.Path, *, legacy: bool = False, f0: bool = True, dcfg: dict | None = None) -> tuple[list[str], list[str], dict]:
+def evaluate(voice_dir: pathlib.Path, *, legacy: bool = False, f0: bool = True, dcfg: dict | None = None,
+             no_voc_report_only: bool = False) -> tuple[list[str], list[str], dict]:
     dcfg = dcfg or VD.load_config()
     g = dcfg["acting_gate"]
     errors: list[str] = []
@@ -128,7 +133,49 @@ def evaluate(voice_dir: pathlib.Path, *, legacy: bool = False, f0: bool = True, 
         if end > g["max_runtime_s"]:
             errors.append(f"[ACTING_RUNTIME] speech ends at {end:.1f}s > {g['max_runtime_s']}s — cut words from the script; do not speed the voice up")
         if max_gap > g["max_gap_s"]:
-            errors.append(f"[ACTING_GAP] {max_gap:.2f}s of silence > {g['max_gap_s']}s")
+            # A gap that contains audible non-word audio is performance, not dead air: a v3 tag
+            # ([laughs]/[sighs] before the first word) puts 0.3-0.6 s of laugh/sigh in the waveform with no
+            # token in words.json, so a words-only gap check would fail real laughter as "dead air" (L172).
+            # Listen to the wav before calling a gap silence; fail closed (error) when there is no wav.
+            over = [(float(words[i - 1]["e"]), float(words[i]["s"])) for i in range(1, len(words))
+                    if float(words[i]["s"]) - float(words[i - 1]["e"]) > g["max_gap_s"]]
+            silent = over
+            if wav_path.exists() and meta:
+                try:
+                    y16, sr16 = _load_wav16k(wav_path)
+                    still = []
+                    for a, b in over:
+                        seg = y16[int(a * sr16):int(b * sr16)]
+                        if not len(seg) or float(np.sqrt((seg ** 2).mean())) < 0.03:
+                            still.append((a, b))
+                    if len(still) < len(over):
+                        warns.append(f"[ACTING_GAP] {max_gap:.2f}s word gap > {g['max_gap_s']}s, but the wav has audible audio in it (a laugh/sigh tag, not dead air)")
+                    silent = still
+                except Exception:
+                    pass
+            if silent:
+                worst = max(b - a for a, b in silent)
+                errors.append(f"[ACTING_GAP] {worst:.2f}s of silence > {g['max_gap_s']}s")
+
+    # [ACTING_NO_VOCALIZATION] (L172) — a high-emotion line (energy 4-5, or an emotion that demands
+    # vocalization) with no audible tag ships flat: v2 cannot laugh, sigh or stress one word, so the only
+    # "emotion" left is a pause. [pause] is silence, not vocalization. Needs lines.json (emotion/energy),
+    # not the audio: the defect is in the direction, and the audio cannot contain what was never asked for.
+    if v2 and not legacy:
+        voc_emos = set(g.get("vocalization_emotions", []))
+        n_tagged = 0
+        for i, ln in enumerate(ep.get("lines", []), 1):
+            if not isinstance(ln, dict) or not isinstance(ln.get("text"), str):
+                continue
+            if VD.audio_tags(ln["text"]):
+                n_tagged += 1
+            energy = ln.get("energy", 3)
+            needs = (isinstance(energy, int) and not isinstance(energy, bool) and energy >= 4) or ln.get("emotion") in voc_emos
+            if needs and not VD.vocalization_tags(ln["text"], dcfg):
+                msg = (f"[ACTING_NO_VOCALIZATION] line #{i} ({ln.get('speaker')}, {ln.get('emotion')} e{energy}): high-emotion line "
+                       f"has no vocalization tag — add e.g. [laughs]/[sighs]/[excited] on a v3 line (model eleven_v3), or lower the energy")
+                (warns if no_voc_report_only else errors).append(msg)
+        stats["tagged_lines"] = n_tagged
 
     # emotion tempo spread — narrator (v2: declared emotion; legacy: mapped from the old mood label)
     def emo_of(sg):
@@ -218,10 +265,24 @@ def _voice_dir(arg: str) -> pathlib.Path:
     return p if (p / "lines.json").exists() else ROOT / "src" / "series" / arg / "voice"
 
 
+def _voice_acting_baselines() -> set[str]:
+    """Slugs in config/gate_baselines.json `voice_acting`: v2 episodes that shipped before the
+    [ACTING_NO_VOCALIZATION] check existed. They are reported by that check but never fail it."""
+    try:
+        data = json.loads((ROOT / "config" / "gate_baselines.json").read_text(encoding="utf-8"))
+        return set(data.get("voice_acting", {}).get("episodes", []))
+    except (OSError, ValueError):
+        return set()
+
+
 def cmd_gate(arg: str, report_only: bool) -> int:
     vd = _voice_dir(arg)
-    errors, warns, stats = evaluate(vd)
+    slug = vd.parent.name
+    no_voc_ro = slug in _voice_acting_baselines()
+    errors, warns, stats = evaluate(vd, no_voc_report_only=no_voc_ro)
     print(f"[ACTING] {vd.parent.name}: {json.dumps(stats, ensure_ascii=False)}")
+    if no_voc_ro:
+        print("  NOTE [ACTING_NO_VOCALIZATION] is report-only for this episode (config/gate_baselines.json voice_acting — it shipped before the check existed)")
     for w in warns:
         print("  WARN " + w)
     if errors:
@@ -267,10 +328,17 @@ def self_test() -> int:
     dcfg = VD.load_config()
     base = VD._baseline()
     base["elevenlabs_output_format"] = "pcm_44100"
+    # the "good" episode tags every high-emotion line on a v3 line (L172): the untagged v2 baseline is
+    # exactly the flat pattern the new gate exists to catch, so it cannot be the passing control.
+    v3ep = copy.deepcopy(base)
+    v3ep["lines"][0].update(model="eleven_v3", text="[excited] Gorengan naik lima ratus rupiah. Satu kampung ngamuk!")
+    v3ep["lines"][2].update(model="eleven_v3", text="Maaf ya, Bu! [gasps] Cabai lagi mahal, saya juga pusing!")
+    v3ep["lines"][3].update(model="eleven_v3", text="[laughs] Warga datang membawa kalkulator seperti mau audit.")
+    v3ep["lines"][4].update(model="eleven_v3", text="[excited] Tenang! Tenang! Rapat darurat RT malam ini!")
 
     def build(d: str, ep: dict, fetch) -> pathlib.Path:
         vd = pathlib.Path(d) / "voice"
-        vd.mkdir()
+        vd.mkdir(exist_ok=True)
         (vd / "lines.json").write_text(json.dumps(ep), encoding="utf-8")
         TD.synth_directed(ep, str(vd / "lines.json"), str(vd / "voice.wav"), str(vd / "words.json"), fetch=fetch, dcfg=dcfg)
         return vd
@@ -282,16 +350,16 @@ def self_test() -> int:
     import io
 
     with contextlib.redirect_stdout(io.StringIO()):
-        with tempfile.TemporaryDirectory() as d1, tempfile.TemporaryDirectory() as d2, tempfile.TemporaryDirectory() as d3, tempfile.TemporaryDirectory() as d4, tempfile.TemporaryDirectory() as d5:
-            good = build(d1, base, TD.fake_fetch_factory())
+        with tempfile.TemporaryDirectory() as d1, tempfile.TemporaryDirectory() as d2, tempfile.TemporaryDirectory() as d3, tempfile.TemporaryDirectory() as d4, tempfile.TemporaryDirectory() as d5, tempfile.TemporaryDirectory() as d6, tempfile.TemporaryDirectory() as d7, tempfile.TemporaryDirectory() as d8:
+            good = build(d1, v3ep, TD.fake_fetch_factory())
             e, w, st = evaluate(good, f0=True)
             assert not e, f"directed episode must pass, got {e}"
             assert st["narrator_emotion_rate_spread"] and st["narrator_emotion_rate_spread"] >= dcfg["acting_gate"]["emotion_rate_spread_fail"], st
             good_spread = st["narrator_emotion_rate_spread"]
 
             # engine ignores speed -> every emotion sounds the same -> the exact failure we measured in real episodes
-            def ignores_speed(text, vid, settings):
-                return TD.fake_fetch_factory()(text, vid, {**settings, "speed": 1.0})
+            def ignores_speed(text, vid, settings, model=None):
+                return TD.fake_fetch_factory()(text, vid, {**settings, "speed": 1.0}, model)
             flat = build(d2, base, ignores_speed)
             e, _, st = evaluate(flat)
             # the fake engine has a small content-dependent floor, so the robust control is RELATIVE: speed ignored => the spread collapses
@@ -308,10 +376,10 @@ def self_test() -> int:
             assert "[ACTING_RUNTIME]" in tags(e) or "[ACTING_WPS]" in tags(e), (e, st)
 
             # stale audio: script edited after synthesis
-            (good / "lines.json").write_text(json.dumps({**base, "lines": base["lines"][:-1]}), encoding="utf-8")
+            (good / "lines.json").write_text(json.dumps({**v3ep, "lines": v3ep["lines"][:-1]}), encoding="utf-8")
             e, _, _ = evaluate(good, f0=False)
             assert "[ACTING_STALE_AUDIO]" in tags(e)
-            (good / "lines.json").write_text(json.dumps(base), encoding="utf-8")
+            (good / "lines.json").write_text(json.dumps(v3ep), encoding="utf-8")
             assert not evaluate(good, f0=False)[0]
 
             # declared pause removed from the timeline
@@ -341,11 +409,83 @@ def self_test() -> int:
             swapped["lines"][1]["pace"] = "slow"
             swapped["lines"][3]["pace"] = "slow"
             # the fake engine speeds up what was declared slow -> measured opposite of declared
-            def inverted(text, vid, settings):
-                return TD.fake_fetch_factory()(text, vid, {**settings, "speed": round(2.0 - settings["speed"], 3)})
+            def inverted(text, vid, settings, model=None):
+                return TD.fake_fetch_factory()(text, vid, {**settings, "speed": round(2.0 - settings["speed"], 3)}, model)
             e, _, st = evaluate(build(d5, swapped, inverted))
             assert "[ACTING_PACE]" in tags(e) or "[ACTING_FLAT_EMOTION]" in tags(e), (e, st)
-    print("[ACTING GATE SELF-TEST PASS] directed audio passes; engine-ignores-direction (spread collapses), rushed, too long, stale audio, missing pause, wrong engine meta and inverted pace each fail with their own tag.")
+
+            # [ACTING_NO_VOCALIZATION] (L172): every high-emotion line carries a vocalization tag on a v3 line
+            e, _, st = evaluate(build(d6, v3ep, TD.fake_fetch_factory()))
+            assert "[ACTING_NO_VOCALIZATION]" not in tags(e), f"tagged high-emotion lines must pass, got {e}"
+            assert st["tagged_lines"] == 4, st
+            # the same episode with the tag stripped from the panic line fails
+            no_tag = copy.deepcopy(v3ep)
+            no_tag["lines"][2].update(text="Maaf ya, Bu! Cabai lagi mahal, saya juga pusing!")
+            e, _, _ = evaluate(build(d7, no_tag, TD.fake_fetch_factory()))
+            assert "[ACTING_NO_VOCALIZATION]" in tags(e), f"untagged panic e4 line must fail, got {e}"
+            # [pause] is silence, not vocalization — it does not satisfy the check
+            pause_only = copy.deepcopy(v3ep)
+            pause_only["lines"][2].update(text="[pause] Maaf ya, Bu! Cabai lagi mahal, saya juga pusing!")
+            e, _, _ = evaluate(build(d8, pause_only, TD.fake_fetch_factory()))
+            assert "[ACTING_NO_VOCALIZATION]" in tags(e), f"a [pause]-only panic line must still fail, got {e}"
+            # pre-gate episodes are report-only for this check only
+            e, w, _ = evaluate(build(d7, no_tag, TD.fake_fetch_factory()), no_voc_report_only=True)
+            assert "[ACTING_NO_VOCALIZATION]" not in tags(e) and "[ACTING_NO_VOCALIZATION]" in tags(w), "report-only must warn, not fail"
+
+            # [ACTING_GAP] listens (L172): a 1.2 s word gap filled with audible tag audio is not dead air;
+            # the same gap with true silence still fails.
+            from scipy.io import wavfile as _wf
+
+            def gap_fixture(d: str, audible: bool) -> pathlib.Path:
+                vd = pathlib.Path(d) / "voice"
+                vd.mkdir(exist_ok=True)
+                gep = {
+                    "direction_version": 2, "lang": "id", "default_voice": "id_male_doc",
+                    "lines": [
+                        {"text": "[excited] Gorengan naik lima ratus rupiah. Satu kampung ngamuk!", "speaker": "narrator",
+                         "emotion": "hook_punchy", "energy": 4, "pace": "normal", "model": "eleven_v3",
+                         "intent": "Membuka dengan yakin dan bersemangat."},
+                        {"text": "Maaf ya, Bu! [gasps] Cabai lagi mahal, saya juga pusing!", "speaker": "bu_siti",
+                         "emotion": "panic", "energy": 4, "pace": "fast", "model": "eleven_v3",
+                         "intent": "Panik membela diri di depan kerumunan."},
+                        {"text": "Padahal otak kita memang begitu. Rugi terasa lebih sakit.", "speaker": "narrator",
+                         "emotion": "wonder_awe", "energy": 2, "pace": "slow",
+                         "intent": "Takjub pelan saat fakta terungkap."},
+                    ],
+                }
+                (vd / "lines.json").write_text(json.dumps(gep), encoding="utf-8")
+                gw: list[dict] = []
+
+                def add_words(line, speaker, emotion, mood, texts, s0):
+                    t = s0
+                    for tx in texts:
+                        gw.append({"word": tx, "s": round(t, 4), "e": round(t + 0.22, 4), "speaker": speaker,
+                                   "mood": mood, "emotion": emotion, "line": line})
+                        t += 0.31
+                add_words(0, "narrator", "hook_punchy", "hook", "Gorengan naik lima ratus rupiah Satu kampung ngamuk".split(), 0.0)
+                add_words(1, "bu_siti", "panic", "shock", "Maaf ya Bu Cabai lagi mahal saya juga".split(), 3.7)
+                add_words(2, "narrator", "wonder_awe", "wonder", "Padahal otak kita memang begitu Rugi terasa lebih".split(), 6.3)
+                (vd / "words.json").write_text(json.dumps(gw), encoding="utf-8")
+                sr = 48000
+                tt = np.arange(9 * sr) / sr
+                y = (0.3 * np.sin(2 * np.pi * 220 * tt))[:, None] * np.ones((1, 2))
+                if not audible:
+                    y[int(2.3 * sr):int(3.7 * sr), :] = 0.0  # true silence across the whole 1.31 s word gap (2.39-3.7)
+                _wf.write(str(vd / "voice.wav"), sr, (np.clip(y, -1, 1) * 32767).astype(np.int16))
+                meta = {"engine": "elevenlabs", "model": "eleven_multilingual_v2", "direction_version": 2,
+                        "config_sha": VD.sha256_file(VD.CONFIG_PATH), "lines_sha": VD.sha256_file(vd / "lines.json"),
+                        "lines": [{"line": i, "speaker": l["speaker"], "voice": "id_male_doc",
+                                   "emotion": l["emotion"], "energy": l["energy"], "pace": l["pace"],
+                                   "pause_before": 0.0, "beats": []} for i, l in enumerate(gep["lines"])]}
+                (vd / "voice_meta.json").write_text(json.dumps(meta), encoding="utf-8")
+                return vd
+
+            with tempfile.TemporaryDirectory() as dg1, tempfile.TemporaryDirectory() as dg2:
+                e, _, _ = evaluate(gap_fixture(dg1, audible=True), f0=False)
+                assert "[ACTING_GAP]" not in tags(e), f"audible tag audio in the gap must not fail [ACTING_GAP], got {e}"
+                e, _, _ = evaluate(gap_fixture(dg2, audible=False), f0=False)
+                assert "[ACTING_GAP]" in tags(e), f"true silence in the gap must still fail [ACTING_GAP], got {e}"
+    print("[ACTING GATE SELF-TEST PASS] directed audio passes; engine-ignores-direction (spread collapses), rushed, too long, stale audio, missing pause, wrong engine meta and inverted pace each fail with their own tag; high-emotion lines without a vocalization tag fail [ACTING_NO_VOCALIZATION] ([pause] does not count) and pre-gate episodes are report-only for it; [ACTING_GAP] listens to the wav, so audible tag audio in a word gap is not dead air but true silence still fails.")
     return 0
 
 

@@ -25,6 +25,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT / "config" / "voice_direction.json"
 BEAT_RE = re.compile(r"\[beat(?:\s+([0-9]*\.?[0-9]+))?\]")
+BRACKET_RE = re.compile(r"\[([^\]\[]+)\]")
 SPEAKER_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 BUILTIN_LEGACY = {"bridge", "town", "lampu"}
 
@@ -51,6 +52,33 @@ def legacy_slugs(root: pathlib.Path = ROOT) -> set[str]:
 
 def is_v2(ep_cfg: dict) -> bool:
     return ep_cfg.get("direction_version") == 2
+
+
+def audio_tags(text: str) -> list[str]:
+    """Audio-tag tokens in a line's text, e.g. ['laughs', 'sighs'] for '[laughs] ... [sighs] ...'.
+
+    `[beat ...]` is an inline pause, not a tag, and is excluded. The tag tokens are passed verbatim to a
+    v3/v4 engine and filtered out of the alignment before words.json (see tts_engine.filter_alignment_tags)."""
+    out = []
+    for m in BRACKET_RE.finditer(text or ""):
+        inner = m.group(1).strip()
+        if inner == "beat" or inner.startswith("beat "):
+            continue
+        out.append(inner)
+    return out
+
+
+def vocalization_tags(text: str, dcfg: dict) -> list[str]:
+    """Tags that are audible vocalization (a laugh, sigh, whisper, ...). [pause]/[long pause] are silence —
+    the user complaint was exactly 'cuma punya jeda' — so they do NOT count for [ACTING_NO_VOCALIZATION]."""
+    pause = {t.strip().lower() for t in dcfg.get("audio_tags", {}).get("pause_tags", [])}
+    return [t for t in audio_tags(text) if t.strip().lower() not in pause]
+
+
+def resolve_model(line: dict, ep_cfg: dict, dcfg: dict) -> str:
+    """Per-line model wins; otherwise the episode model; otherwise the engine default (v2 — old episodes unchanged)."""
+    el = dcfg["engine"]["elevenlabs"]
+    return str(line.get("model") or ep_cfg.get("elevenlabs_model") or el["default_model"])
 
 
 def channel_pool_for(slug: str | None, root: pathlib.Path = ROOT) -> list[str] | None:
@@ -130,18 +158,27 @@ def compile_line(line: dict, ep_cfg: dict, dcfg: dict) -> dict:
     en, lim, el = dcfg["energy"], dcfg["limits"], dcfg["engine"]["elevenlabs"]
     step = energy - 3
     voice_key = resolve_voice_key(line, ep_cfg, dcfg)
-    calib = dcfg.get("voice_calibration", {}).get(voice_key, {}).get("speed_mult", 1.0)
-    speed = emo["speed"] * (1 + en["speed_per_step"] * step) * dcfg["pace_factor"][pace] * calib
-    settings = {
-        "stability": round(_clamp(emo["stability"] + en["stability_per_step"] * step, el["stability_min"], el["stability_max"]), 3),
-        "similarity_boost": el["similarity_boost"],
-        "style": round(_clamp(emo["style"] + en["style_per_step"] * step, 0.0, el.get("style_max", 1.0)), 3),
-        "speed": round(_clamp(speed, lim["speed_min"], lim["speed_max"]), 3),
-        "use_speaker_boost": el["use_speaker_boost"],
-    }
+    model = resolve_model(line, ep_cfg, dcfg)
+    tag_cfg = el.get("tag_models", {})
+    if model in tag_cfg:
+        # v3/v4: ONLY stability is honoured by the model (speed/style/similarity_boost are ignored by the API,
+        # so they are not sent at all). Emotion/energy/pace still shape the line — through the audio tags in the
+        # text and the punctuation — never through knobs the model cannot hear.
+        settings = {"stability": round(float(tag_cfg[model]["stability"]), 3)}
+    else:
+        calib = dcfg.get("voice_calibration", {}).get(voice_key, {}).get("speed_mult", 1.0)
+        speed = emo["speed"] * (1 + en["speed_per_step"] * step) * dcfg["pace_factor"][pace] * calib
+        settings = {
+            "stability": round(_clamp(emo["stability"] + en["stability_per_step"] * step, el["stability_min"], el["stability_max"]), 3),
+            "similarity_boost": el["similarity_boost"],
+            "style": round(_clamp(emo["style"] + en["style_per_step"] * step, 0.0, el.get("style_max", 1.0)), 3),
+            "speed": round(_clamp(speed, lim["speed_min"], lim["speed_max"]), 3),
+            "use_speaker_boost": el["use_speaker_boost"],
+        }
     pause = line.get("pause_before", emo["pause_before"])
     return {
         "voice_key": voice_key,
+        "model": model,
         "emotion": line["emotion"],
         "energy": energy,
         "pace": pace,
@@ -230,6 +267,18 @@ def validate(ep_cfg: dict, dcfg: dict, *, slug: str | None = None, root: pathlib
             energies.append(en)
         if ln.get("pace", "normal") not in dcfg["pace_factor"]:
             errors.append(f"[VOICE_PACE] {where}: pace must be one of {list(dcfg['pace_factor'])}")
+        # per-line model (v3/v4 for tagged lines, v2 default) + audio tags
+        lm = resolve_model(ln, ep_cfg, dcfg)
+        if lm not in dcfg["engine"]["elevenlabs"]["allowed_models"]:
+            errors.append(f"[VOICE_MODEL] {where}: model {lm!r} not in allowed {dcfg['engine']['elevenlabs']['allowed_models']}")
+        tags = audio_tags(text)
+        if tags:
+            allowed_tags = {t.strip().lower() for t in dcfg.get("audio_tags", {}).get("allowed", [])}
+            for t in tags:
+                if allowed_tags and t.strip().lower() not in allowed_tags:
+                    errors.append(f"[VOICE_TAG_UNKNOWN] {where}: audio tag [{t}] is not in config audio_tags.allowed (ElevenLabs v3/v4 tags only) — an unknown tag is read aloud or ignored")
+            if lm not in dcfg["engine"]["elevenlabs"].get("tag_models", {}):
+                errors.append(f"[VOICE_TAG_MODEL] {where}: audio tag(s) {tags} need a tag model (eleven_v3/eleven_v4) — line model is {lm!r}, and eleven_multilingual_v2 would read '[laughs]' aloud as words")
         intent = ln.get("intent")
         if not isinstance(intent, str) or len(intent.strip()) < lim["intent_min_chars"] or len(intent.split()) < lim["intent_min_words"]:
             errors.append(f"[VOICE_INTENT] {where}: write one sentence of INTENT (what the speaker feels/wants, ≥{lim['intent_min_words']} words) — it is the contract a reviewer checks the audio against")
@@ -279,6 +328,11 @@ def validate(ep_cfg: dict, dcfg: dict, *, slug: str | None = None, root: pathlib
                 hint, vg = speaker_gender_hint(sp), voice_gender(voices, voice_key)
                 if hint and vg and hint != vg and not any(e.startswith(f"[VOICE_GENDER_MISMATCH] speaker '{sp}'") for e in errors):
                     errors.append(f"[VOICE_GENDER_MISMATCH] speaker '{sp}' is a {hint} character (id prefix) but voice '{voice_key}' is {vg} — pick a {hint} voice (`python scripts/voice_direction.py --brief` lists the cast); the on-screen Outfit must say gender: \"{hint}\" too")
+    # audio tags are a spice, not the dish: 5-8 tagged lines per episode (L172). More, and every line
+    # performs instead of talking.
+    n_tagged = sum(1 for ln in lines if isinstance(ln, dict) and isinstance(ln.get("text"), str) and audio_tags(ln["text"]))
+    if n_tagged > lim.get("max_tagged_lines", 8):
+        warns.append(f"[VOICE_TAG_COUNT] {n_tagged} lines carry audio tags (max {lim.get('max_tagged_lines', 8)}) — tag only the 5-8 lines that truly need a laugh/sigh/whisper, or the episode turns theatrical")
     # duplicate voices across different speakers (narrator included)
     owners: dict[str, set[str]] = {}
     for sp, v in speaker_voice.items():
@@ -325,7 +379,8 @@ def brief(dcfg: dict) -> str:
         "VOICE DIRECTION v2 — write INTENT per line; never engine knobs.",
         "",
         'lines.json: { "direction_version": 2, "lang": "id", "default_voice": "<narrator voice from the channel pool>", "lines": [ ... ] }',
-        'line: { "text", "speaker", "emotion", "energy" 1-5, "pace" slower|slow|normal|fast|faster, "intent" (one sentence), optional "pause_before" (s), "voice_fx", "breath", "voice" (non-recurring speakers only) }',
+        'line: { "text", "speaker", "emotion", "energy" 1-5, "pace" slower|slow|normal|fast|faster, "intent" (one sentence), optional "pause_before" (s), "voice_fx", "breath", "voice" (non-recurring speakers only), "model" (per-line override) }',
+        'MODEL (L172): default eleven_multilingual_v2 (no audio tags — emotion is only 3 global knobs). eleven_v3 = dialog karakter + narator bagian cerita (hook, punchline, emosi); eleven_v4 = konten sejarah. v3/v4 read AUDIO TAGS in the text: "[laughs] ... [sighs] Aduh, ..." — only stability 0.5 is sent (speed/style/similarity are ignored by the model, so they are not sent at all). Tag only 5-8 lines/episode; a high-emotion line (energy 4-5 or amused/excited/panic/angry/hook_punchy) WITHOUT a vocalization tag FAILS [ACTING_NO_VOCALIZATION]. Tags are filtered out of the alignment before words.json — subtitles never show "[laughs]". [pause] is silence, not vocalization. Take 1 only, no retakes; v3 runs slower, so keep the script ~150-165 words to stay under 72 s.',
         f'inline pause inside a line: "Eh, uang saya hilang! [beat 0.45] Loh, saya kan RT-nya." (≤ {lim["max_beats_per_line"]} per line, {lim["beat_min_s"]}-{lim["beat_max_s"]} s)',
         "FORBIDDEN in lines: " + ", ".join(dcfg["forbidden_line_keys"]) + "  (they are compiled from the direction)",
         f'Floors (not a prescribed arc): ≥ {lim["min_distinct_emotions_episode"]} distinct emotions per episode, ≥ {lim["min_distinct_emotions_narrator"]} for the narrator, no emotion on > {lim["max_share_same_emotion"]:.0%} of lines, a distinct intent per line.',
@@ -365,11 +420,11 @@ def cmd_compile(arg: str) -> int:
     if errors:
         print("\n".join(errors))
         return 1
-    print(f'{"#":>2} {"speaker":10} {"voice":16} {"emotion":17} e pace   speed stab  style pause  text')
+    print(f'{"#":>2} {"speaker":10} {"voice":16} {"model":17} {"emotion":17} e pace   speed stab  style pause  text')
     for i, ln in enumerate(cfg["lines"], 1):
         c = compile_line(ln, cfg, dcfg)
         s = c["settings"]
-        print(f'{i:2} {ln["speaker"][:10]:10} {c["voice_key"][:16]:16} {c["emotion"]:17} {c["energy"]} {c["pace"]:6} {s["speed"]:5.2f} {s["stability"]:.2f} {s["style"]:.2f} {c["pause_before"]:.2f}   {ln["text"][:52]}')
+        print(f'{i:2} {ln["speaker"][:10]:10} {c["voice_key"][:16]:16} {c["model"][:17]:17} {c["emotion"]:17} {c["energy"]} {c["pace"]:6} {s.get("speed", float("nan")):5.2f} {s["stability"]:.2f} {s.get("style", float("nan")):.2f} {c["pause_before"]:.2f}   {ln["text"][:52]}')
     return 0
 
 
@@ -445,6 +500,28 @@ def self_test() -> int:
     ]
     for label, fn, tag in controls:
         _expect(label, run(mut(fn))[0], tag)
+    # ── v3/v4 (L172): per-line model, stability-only compile, tags ──
+    v3 = mut(lambda c: (c["lines"][3].update(model="eleven_v3", text="[laughs] Warga datang membawa kalkulator seperti mau audit. [laughs] Diukur!"),
+                        c["lines"][0].update(model="eleven_v3", text="[excited] Gorengan naik lima ratus rupiah. Satu kampung ngamuk!")))
+    _expect("v3 tagged lines", run(v3)[0], None)
+    _expect("tag on v2 line", run(mut(lambda c: c["lines"][3].update(text="[laughs] Warga datang membawa kalkulator.")))[0], "VOICE_TAG_MODEL")
+    _expect("unknown tag", run(mut(lambda c: c["lines"][3].update(model="eleven_v3", text="[teleports] Warga datang.")))[0], "VOICE_TAG_UNKNOWN")
+    _expect("unknown model", run(mut(lambda c: c["lines"][3].update(model="eleven_v99")))[0], "VOICE_MODEL")
+    _expect("unknown episode model", run(mut(lambda c: c.update(elevenlabs_model="eleven_v99")))[0], "VOICE_MODEL")
+    assert not any("VOICE_TAG_COUNT" in x for x in run(v3)[1]), "2 tagged lines must not warn"
+    d_low = copy.deepcopy(d)
+    d_low["limits"]["max_tagged_lines"] = 1
+    assert any("VOICE_TAG_COUNT" in x for x in validate(v3, d_low, voices=voices, narrator_pool=pool)[1]), "2 tagged lines over a limit of 1 must warn [VOICE_TAG_COUNT]"
+    cv3 = compile_line({**base["lines"][3], "model": "eleven_v3", "text": "[laughs] x"}, base, d)
+    assert cv3["settings"] == {"stability": 0.5} and cv3["model"] == "eleven_v3", cv3
+    cv4 = compile_line({**base["lines"][3], "model": "eleven_v4", "text": "[sighs] x"}, base, d)
+    assert cv4["settings"] == {"stability": 0.5} and cv4["model"] == "eleven_v4", cv4
+    assert compile_line(base["lines"][0], base, d)["settings"].get("speed") is not None and compile_line(base["lines"][0], base, d)["model"] == "eleven_multilingual_v2", "no model field = episode default v2"
+    ep3 = copy.deepcopy(base)
+    ep3["elevenlabs_model"] = "eleven_v3"
+    assert compile_line(base["lines"][1], ep3, d)["model"] == "eleven_v3", "episode model applies to lines without their own"
+    assert audio_tags("[laughs] A! [beat 0.4] B. [sighs]") == ["laughs", "sighs"], "beats are not tags"
+    assert vocalization_tags("[pause] A. [laughs] B.", d) == ["laughs"], "[pause] is silence, not vocalization"
     # flat narrator but varied characters
     c = mut(lambda c: [l.update(emotion="neutral_narration") for l in c["lines"] if l["speaker"] == "narrator"])
     _expect("flat narrator", run(c)[0], "VOICE_FLAT_ARC")
@@ -489,7 +566,7 @@ def self_test() -> int:
     for sp, v in d["cast"]["recurring"].items():
         assert v in voices, f"cast.recurring {sp} → unknown voice {v}"
     assert d["cast"]["narrator_default"] in voices
-    print(f"[VOICE DIRECTION SELF-TEST PASS] {len(controls) + 3} negative controls, warnings, compile determinism/monotonicity/clamps/cap, beats, cast lock, config coherence ({len(d['emotions'])} emotions).")
+    print(f"[VOICE DIRECTION SELF-TEST PASS] {len(controls) + 3 + 13} negative controls, warnings, compile determinism/monotonicity/clamps/cap, beats, cast lock, config coherence ({len(d['emotions'])} emotions), v3/v4 per-line model + stability-only compile + tag validation.")
     return 0
 
 

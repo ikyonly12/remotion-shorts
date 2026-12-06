@@ -24,8 +24,25 @@ Single source of truth: `config/voice_direction.json`. Never hardcode its values
 
 - `emotion` — one of the 19 in `config/voice_direction.json` (`python scripts/voice_direction.py --brief` prints them with their use).
 - `energy` 1–5 (3 = neutral), `pace` `slow|normal|fast`, `intent` = one sentence of *why* the line is said this way (unique per line).
-- Optional: `pause_before` (s, ≤ 1.2), inline `[beat]` / `[beat 0.45]` (≤ 2 per line), `voice_fx` (megaphone, phone, …), `breath`, `voice` (non-recurring speakers only).
+- Optional: `pause_before` (s, ≤ 1.2), inline `[beat]` / `[beat 0.45]` (≤ 2 per line), `voice_fx` (megaphone, phone, …), `breath`, `voice` (non-recurring speakers only), `model` (per-line override, see below).
 - **Forbidden** (fail `[VOICE_RAW_KNOB]`): `voice_settings`, `speed`, `rate`, `pitch`, `weight`, `mood`, `pause`, `elevenlabs_voice_id`. Elders: use `elder_wise`, not `weight`.
+
+## Audio tags: v3/v4 (L172) — the voice can finally laugh
+
+`eleven_multilingual_v2` cannot laugh, sigh, whisper, or stress one word: emotion compiles to 3 global knobs per line, so a high-emotion v2 line ships flat (harbolnas L12 "pink pink": both "pink" 0.325 vs 0.318 s, identical — the user heard it). **v3 (`eleven_v3`) and v4 (`eleven_v4`) read audio tags** — stage directions written as `[tag]` tokens inside the line text and sent verbatim to the API:
+
+```json
+{ "text": "[laughs] Mau uduk nggak? [laughs] Bukan dijemput, Bu!", "speaker": "narrator",
+  "emotion": "amused", "energy": 4, "pace": "fast", "model": "eleven_v3",
+  "intent": "Membuka dengan tawa karena salah dengar yang lucu." }
+```
+
+- **Which model where:** v3 = character dialogue + narrator story parts (hook, punchline, emotion); v2 = factual narration, deadpan, minor lines; v4 = history content only. No `model` field = the episode default (v2), so old episodes are unchanged.
+- **Only stability is sent on v3/v4 (0.5, the Creative/Natural boundary).** The model ignores speed/style/similarity, so the compiler does not send them at all — emotion/energy/pace still shape the line, through the tags and the punctuation, never through knobs the model cannot hear.
+- **Tag only 5–8 lines per episode** (warn `[VOICE_TAG_COUNT]` above 8), **take 1 only, no retakes.** A tag on a v2 line fails `[VOICE_TAG_MODEL]` (v2 would read "[laughs]" aloud as words); an unknown tag fails `[VOICE_TAG_UNKNOWN]` (allowlist in `config/voice_direction.json`: `[laughs]`, `[laughs harder]`, `[chuckles]`, `[sighs]`, `[exhales]`, `[gasps]`, `[whispers]`, `[shouts]`, `[excited]`, `[happy]`, `[sad]`, `[angry]`, `[nervous]`, `[curious]`, `[sarcastic]`, `[pause]`, `[long pause]`, …).
+- **A high-emotion line without a vocalization tag FAILS `[ACTING_NO_VOCALIZATION]`:** energy 4–5, or emotion `amused` / `excited` / `panic` / `angry` / `hook_punchy`. `[pause]` is silence, not vocalization — it does not satisfy the check. Fix by adding a tag (on a v3 line) or lowering the energy.
+- **Tags never reach the subtitles:** the pipeline filters tag characters out of the alignment before `words.json` — but the tag's audio (the laugh, the sigh) stays in the waveform, which is why a word gap before the first word of a tagged line is performance, not dead air (`[ACTING_GAP]` listens to the wav).
+- **v3 is slower: ~1.7–1.9 words/s vs v2 ~2.6–2.8.** Keep the script at ~150–165 words so a mixed episode stays under 72 s and above the `[ACTING_WPS]` 2.3 floor — a v3-heavy episode sits near that floor, so watch it; never speed the voice up to fit, cut words.
 
 ## Casting is locked
 
@@ -77,6 +94,8 @@ Measured from `words.json` timing (reliable) and `voice.wav` pitch (advisory onl
 | `[ACTING_FLAT_EMOTION]` | the narrator's different emotions are not audibly different in tempo (spread < 10 %) |
 | `[ACTING_PACE]` | `slow`/`fast` lines are not slower/faster than `normal` lines |
 | `[ACTING_F0]` | advisory: high-arousal lines show no more pitch movement than low-arousal ones |
+| `[ACTING_NO_VOCALIZATION]` | a high-emotion line (energy 4–5, or amused/excited/panic/angry/hook_punchy) with no vocalization tag on a v3/v4 line — v2 cannot laugh or sigh, so the line ships flat. `[pause]` does not count. Pre-gate v2 episodes are report-only (`config/gate_baselines.json` `voice_acting`) |
+| `[ACTING_GAP]` | dead air > 0.8 s — but a word gap with audible audio in the wav (a laugh/sigh tag before the first word) only warns, it is performance, not silence |
 
 It proves the audio *follows the direction*; it cannot prove the delivery *sounds right*. Thresholds were checked against synthetic data and the old episodes, not against well-acted audio — treat a borderline result as a reason to listen, and calibrate with `voice_calibration` in the config after listening tests.
 
