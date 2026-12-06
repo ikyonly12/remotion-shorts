@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-06 18:51 WIB — fix S11+S12 selesai + terverifikasi independen
+
+- HEAD at writing: `126f777`
+
+worker 1 selesai: branch fix/mau-uduk-gak-s11s12 commit da001ef (push). S12: PAK_UDIN_S12_POS (-6,7.5)->(-6.8,6.8), separasi sudut 11.4 vs 8.7 butuh, wajah clear; S11: push-in (5.5,2.4,12.5)->(3.5,1.8,10), fov 64, subjek centroid (-8,1.3,6.2), proyeksi 7/7 rider full. Saya verifikasi independen di worktree: tsc exit 0; qa_occlusion S11/S12 0 fail 0 warn; qa_sightline S11/S12 exit 0. Catatan jujur worker: gates tidak bisa melihat cacat S12 (anchor tak termodel) - verifikasi visual via re-stills WAJIB; foreground hitam S11 berkurang tapi tidak hilang total; BLUEPRINT.md masih angka lama (sinkron saat merge). Worker 2 (cutaway+teras) masih berjalan; merge + re-stills setelah keduanya selesai.
+
 ## 2026-12-06 18:37 WIB — review stills mau-uduk-gak: 68 pass / 8 fail / 6 skip
 
 - HEAD at writing: `48a9542`
