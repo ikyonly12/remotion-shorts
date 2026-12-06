@@ -170,13 +170,22 @@ function cmdInit(args) {
       for (const sh of storyShots) {
         const isActor = actorIds.has(sh.subject);
         const kind = propKinds.get(sh.subject);
+        const shotChecks = [
+          isActor
+            ? { id: "hero_visible", must: "see", text: `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.`, verdict: null, frame: null, note: "" }
+            : { id: "subject_visible", must: "see", text: `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'${kind ? `, kind ${kind}` : ""}): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.`, verdict: null, frame: null, note: "" },
+        ];
+        // L-MUS-009: riding shots get a second per-shot check — the rider's
+        // hands must be ON the handlebar grips, not dangling (mau-uduk-gak
+        // S10 f601/655/708, S2 f59). Riding subjects are named <actor>_moto
+        // (or carry a ride mode on the shot).
+        const riding = /_moto$/.test(sh.subject ?? "") || sh.mode === "ride_moto" || sh.mode === "ride_bike";
+        if (riding) {
+          shotChecks.push({ id: "rider_hands_on_grips", must: "see", text: `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'): the rider's BOTH hands are visibly ON the handlebar grips — fingers at the bar ends, arms reaching forward to the grips. Dangling arms / hands at hip height / "no-hands freestyle" = FAIL (L-MUS-009; the [RIDER_GRIP] gate in qa_rider_grip.mjs enforces this in code — this check is the human-eye confirmation on the still).`, verdict: null, frame: null, note: "" });
+        }
         shots.push({
           id: sh.id, a: sh.a, b: sh.b, subject: sh.subject ?? "",
-          checks: [
-            isActor
-              ? { id: "hero_visible", must: "see", text: `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.`, verdict: null, frame: null, note: "" }
-              : { id: "subject_visible", must: "see", text: `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'${kind ? `, kind ${kind}` : ""}): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.`, verdict: null, frame: null, note: "" },
-          ],
+          checks: shotChecks,
         });
       }
     } catch (e) {

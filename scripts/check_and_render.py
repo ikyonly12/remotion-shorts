@@ -336,6 +336,9 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     run(["node", "scripts/qa_sightline.mjs", os.path.join(ep_dir, "story.ts")])
     run(["node", "scripts/qa_contract.mjs"])
     run(["node", "scripts/qa_scene_physics.mjs"])
+    # L-MUS-009: rider hands must be on the handlebar grips (replays the
+    # real toon.ts draw calls; mau-uduk-gak S10/S2 shipped dangling hands).
+    run(["node", "scripts/qa_rider_grip.mjs"])
     breakdown_ts = os.path.join(ep_dir, "breakdown.ts")
     if os.path.exists(breakdown_ts):
         run(["node", "scripts/qa_breakdown.mjs", breakdown_ts])

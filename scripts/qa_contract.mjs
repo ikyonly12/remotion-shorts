@@ -513,4 +513,12 @@ for (const [script, args] of [["scripts/qa_floor_plan.mjs", ["--self-test"]], ["
 ${r.stdout}
 ${r.stderr}`);
 }
-console.log("[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics, clean commercial release gates, §8 real-episode world audit, §8B bespoke setting / anti-collapse & §9 real-episode set-logic audit §10 channel styles / look bible / story variety & §11 Voice Direction v2 (validator, compiler, directed synthesis, pronunciation layer, audio acting gate, shot-contrast gate) & §12 far-field silhouettes + cast-gender coherence & §13 site-plan typologies / house grammar / edges & §14 floor-plan fingerprint gate (denah similarity, bend filmed, cross-axis, S1 copy-paste) verified.");
+// §15 (L-MUS-009) Rider hands on grips: riding wrists are welded to the
+// handlebar grip anchors ([RIDER_GRIP] in src/core/toon.ts) and the gate
+// replays the real draw calls across facings/builds/modes; the negative
+// control proves it catches the mau-uduk-gak S10/S2 dangling hands.
+for (const [script, args] of [["scripts/qa_rider_grip.mjs", ["--self-test"]]]) {
+  const r = childProc.spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+  assert.equal(r.status, 0, `${script} ${args.join(" ")} failed:\n${r.stdout}\n${r.stderr}`);
+}
+console.log("[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics, clean commercial release gates, §8 real-episode world audit, §8B bespoke setting / anti-collapse & §9 real-episode set-logic audit §10 channel styles / look bible / story variety & §11 Voice Direction v2 (validator, compiler, directed synthesis, pronunciation layer, audio acting gate, shot-contrast gate) & §12 far-field silhouettes + cast-gender coherence & §13 site-plan typologies / house grammar / edges & §14 floor-plan fingerprint gate (denah similarity, bend filmed, cross-axis, S1 copy-paste) & §15 rider hands on grips (grip anchors, replay gate) verified.");

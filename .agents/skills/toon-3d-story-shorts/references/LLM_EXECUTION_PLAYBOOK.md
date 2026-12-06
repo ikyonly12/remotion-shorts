@@ -160,6 +160,11 @@ bodyFront(p, OUTFIT_HERO, {
 //    Use legKickLeft (0..1.2), lookDown: true, wave, armPose: "point" | "hands_up_shock" while mode === "ride_moto"!
 bodyFront(p, OUTFIT_RIDER, { mode: "ride_moto", legKickLeft: 0.95, lookDown: true, expr: "nervous", mouthOverride: lip.mouth, breath: t, light: lA, editorial: true });
 
+//    Rider hands ON the grips (L-MUS-009 — mau-uduk-gak shipped dangling "no-hands freestyle" hands):
+//    riding wrists are welded to the [RIDER_GRIP] anchors in toon.ts (RIDE_GRIP_HALF_X/Y/SIDE_X) —
+//    NEVER pose riding arms from shoulder/chin/hip alone. A one-handed wave/point keeps the OTHER
+//    hand on the grip; only hands_up_shock (both arms up, a gag) is exempt. Gate: qa_rider_grip.mjs.
+
 // 2. Running/riding away from camera (`-Z`) or facing building away -> use `bodyBack()` (supports `prop`, `mode: "run"`, `hijab`, `caping`!):
 bodyBack(p, { ...OUTFIT_RIDER, hat: "helmet" }, { mode: "ride_moto", armPose: "ride", breath: t, light: lA, editorial: true });
 
