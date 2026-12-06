@@ -1,0 +1,14 @@
+{
+  "area": "render-lanes",
+  "owner": "claude",
+  "paths": [
+    "scripts/check_and_render.py",
+    ".github/workflows/render-stills.yml",
+    ".github/workflows/render-sharded.yml",
+    "AGENTS.md",
+    "comms/README.md"
+  ],
+  "since": "2026-12-06T12:16:01Z",
+  "expires": "2026-12-06T15:16:01Z",
+  "note": "lab render lane in ikyonly12/Lab-Style-CLA-AGY + dispatch_id run matching (no run pickup across agents)"
+}
