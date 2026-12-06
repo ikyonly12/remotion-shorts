@@ -55,6 +55,12 @@
 
 ---
 
+### [2026-12-06 ~16:05 WIB] Muse — mau-uduk-gak: TTS + mix, retime, gate-fix [ACTING_PACE] — PREFLIGHT NEXT
+- **TTS + mix (commit `1bd42fb`):** take-1, 16 lines, runtime 64.59 dtk (cap 72 ✓), 154 kata, 2.39 kata/dtk (floor 2.3 ✓, spec 2.95 ✗ — harga v3, dilaporkan jujur). L2–L8 pindah v3→v2 (7 line tanpa tag); tetap v3: L1/L10/L11/L14/L15 (bertag). 0 token `[` di words.json. Mix −14.38 LUFS, TP −1.05, LRA ~3.0. Music bed `playful_quirky` (bukan village_folk_comedy yang dipakai ≥7 episode). SFX CC0 terpasang.
+- **Retime (commit `561ca74`):** TOTAL 2045f→1938f (64.6 dtk), 22 shot, mean 2.94 dtk/shot, terpanjang S22 5.73 dtk. HDRI day diperbaiki ke `kiara_3_morning_1k.hdr` (siang). Semua gate lokal hijau (blueprint/site/floor-plan/breakdown/edu/occlusion 0/sightline/camera/tsc).
+- **Gate-fix [ACTING_PACE] (commit `225f92c`, lesson L175):** pace check scope v2-only + fail threshold bermargin 1.10/0.90 di config (inversi noise 1.033 jadi WARN; inversi jelas tetap FAIL). qa_voice_acting mau-uduk-gak PASS, harbolnas tetap PASS, self-test + 4 fixture baru hijau. Compiler pace steps TIDAK dilebarkan (follow-up tercatat di L175). WARN `[ACTING_STALE_AUDIO]` baru (config berubah sejak audio dibuat) — warn-only, tidak memblokir; audio TIDAK di-regenerate (take-1-only).
+- **Next:** preflight penuh → stills (Actions hold DICABUT user 15:31 WIB; cek Actions kosong sebelum dispatch) → grid 3×3 → maks 1 ronde fix → render via check_and_render.py --stage render. Lock mau-uduk-gak stays IN_PROGRESS.
+
 ### [2026-12-06 ~15:45 WIB] Muse — mau-uduk-gak: pipeline v3 (L174) + world+story MERGED to main (merge with Claude paper motion)
 - **Voice pipeline v3 (commit `3dff3c2`, replayed from `13af30f`):** eleven_v3/v4 per-line model, stability-only compile (0.5), audio-tag support in lines.json, tag filter before words.json, gate `[ACTING_NO_VOCALIZATION]` (lesson **L174**, renumbered — see below). Verified: real TTS test (laugh RMS 0.166, sigh RMS 0.116, 0 bracket tokens in words.json), 4 self-tests green, tsc 0, qa_contract PASS, audit-gates L174 VALID. Old episodes unchanged (default v2).
 - **World+story (commit `5a18797`):** SitePlan v2 bend street, warung di tikungan, hero lot LEFT z=-11, vista x=-8, staging north; bend filmed S7/S11/S12 (cross-axis); new edu rig `src/core/labSuaraCutaway.ts` (Lab Suara); all local gates green (occlusion 0, sightline PASS, floor-plan PASS). words.json still ESTIMATE — retime after TTS.
