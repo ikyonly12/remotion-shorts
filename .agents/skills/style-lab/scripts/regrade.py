@@ -212,7 +212,9 @@ def main():
             return [swd(lab(render(lin, g))[::2], r) for _, _, lin, r in sets]
         base = score(g0)
         steps = {"exposure": [0.7, 0.85, 1.0, 1.15, 1.3, 1.5, 1.75], "lift": [0.04, 0.08, 0.11, 0.14, 0.18], "gamma": [0.9, 1.0, 1.1, 1.2],
-                 "gain": [0.9, 0.95, 1.0, 1.05, 1.12], "sat": [1.0, 1.2, 1.45, 1.7]}
+                 "gain": [0.9, 0.95, 1.0, 1.05, 1.12], "sat": [1.0, 1.2, 1.45, 1.7],
+                 # warm tints as a scale of the current ones (T012: fixture B rendered b* +6..+9 above the reference)
+                 "warmH": [g0["warmH"] * f for f in (0.0, 0.5, 1.0)], "warmS": [g0["warmS"] * f for f in (0.0, 0.5, 1.0)]}
         results = {}
         for tone in a.tones.split(","):
             g = {**g0, "tone": tone}
@@ -225,7 +227,7 @@ def main():
                         if np.mean(ts) < np.mean(s) - 1e-6:
                             g, s = t, ts
             results[tone] = (g, s)
-            print(f"[{tone}] mean {np.mean(s):.2f}  exposure {g['exposure']} lift {g['lift']} gamma {g['gamma']} gain {g['gain']} sat {g['sat']}", flush=True)
+            print(f"[{tone}] mean {np.mean(s):.2f}  exposure {g['exposure']} lift {g['lift']} gamma {g['gamma']} gain {g['gain']} sat {g['sat']} warmH {np.round(g['warmH'], 3).tolist()} warmS {np.round(g['warmS'], 3).tolist()}", flush=True)
         print(f"{'set/probe':<34}{'now':>7}" + "".join(f"{t:>9}" for t in results))
         for i, (sn, p, _, _) in enumerate(sets):
             print(f"{sn[:14] + '/' + p:<34}{base[i]:7.2f}" + "".join(f"{results[t][1][i]:9.2f}" for t in results))

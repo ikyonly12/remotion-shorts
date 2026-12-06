@@ -11,6 +11,12 @@ export type PuppetSpec = {
   hat?: { color: string; kind: "peci" | "caping" | "none" };
   buttons?: string;
   scarf?: string;
+  /** "short" (default: fringe cap) | "bob" (chin-length side hair + fringe + a clip: reads as a girl at 1080 px;
+   * T011: the short cut on a girl read as a boy in a cap) */
+  hairStyle?: "short" | "bob";
+  /** declared gender of the role; a girl must carry a visible cue (bob hair or a hat/hijab), see [PAPER_GENDER_CUE] */
+  gender?: "f" | "m";
+  hairClip?: string;
   height?: number; // metres, default 1.3
 };
 export type Mouth = "smile" | "o" | "flat";
@@ -27,6 +33,8 @@ export type PuppetPose = {
 export type Puppet = { root: THREE.Group; hand: THREE.Group; pose: (p: PuppetPose) => void; height: number };
 
 export function createPaperPuppet(kit: PaperKit, spec: PuppetSpec): Puppet {
+  if (spec.gender === "f" && spec.hairStyle !== "bob" && (spec.hat?.kind ?? "none") === "none")
+    throw new Error("[PAPER_GENDER_CUE] a girl puppet needs hairStyle \"bob\" (T011: the short cut read as a boy in a cap)");
   const H = spec.height ?? 1.3;
   const k = H / 1.3; // all numbers below are for a 1.3 m puppet
   const T = 0.045 * k;
@@ -87,6 +95,12 @@ export function createPaperPuppet(kit: PaperKit, spec: PuppetSpec): Puppet {
     add(neck, kit.extrude(roundRect(0.36 * k, 0.15 * k, 0.03 * k), T * 2.6, spec.hat.color), 0, 0.3, 0.005);
   } else if (spec.hat?.kind === "caping") {
     add(neck, kit.extrude(polygon([[-0.36 * k, 0], [0.36 * k, 0], [0, 0.16 * k]]), T * 2.4, spec.hat.color), 0, 0.33, 0.01);
+  } else if (spec.hairStyle === "bob") {
+    // bob: a wider, lower back piece (shows past the cheeks), a fringe, and two side locks down to the jaw
+    add(neck, kit.extrude(ellipse((R + 0.07) * k, (R + 0.05) * k, 0, (R - 0.02) * k), T * 0.8, spec.hair), 0, 0, -0.07);
+    add(neck, kit.extrude(ellipse((R + 0.03) * k, 0.12 * k, 0, 0), T * 2.4, spec.hair), 0, 0.34, 0.005);
+    for (const sx of [-1, 1]) add(neck, kit.extrude(roundRect(0.075 * k, 0.3 * k, 0.035 * k, 0, 0), T * 2.2, spec.hair), sx * 0.205, 0.04, 0.005);
+    if (spec.hairClip) for (const sx of [-1, 1]) add(neck, kit.extrude(polygon([[0, 0], [sx * 0.07 * k, 0.045 * k], [sx * 0.07 * k, -0.045 * k]]), T * 0.8, spec.hairClip), 0.13, 0.4, 0.12);
   } else {
     add(neck, kit.extrude(ellipse((R + 0.01) * k, 0.1 * k, 0, 0), T * 2.4, spec.hair), 0, 0.35, 0.005);
   }

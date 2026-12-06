@@ -1,0 +1,8 @@
+{
+ "_doc": "T012 (the LAST T job; plan + pre-registered predictions: docs/style_lab/paperworld/T012_PLAN.md). Look file UNCHANGED. A2 = fixture A with the void closed (table + navy room). B2 = fixture B with the T011 defects fixed (void, night lantern, bob hair, surau door staging, wide sky detail), T011 palette. B3 = B2 recoloured by palette_opt.py (albedo model fitted on the real T011 B renders).",
+ "variants": [
+  { "id": "A2", "props": {} },
+  { "id": "B2", "props": { "fixture": "B" } },
+  { "id": "B3", "props": { "fixture": "B", "palette": "t012" } }
+ ]
+}

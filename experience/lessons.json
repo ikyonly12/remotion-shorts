@@ -2169,6 +2169,48 @@
       "rule": "No probe camera may see past the end of the set: > 1 % of an 18x32 ray grid hitting nothing fails (black void at the frame edge). Extend floor/backdrop toward and around the camera, or re-aim inside the set.",
       "qa_evidence": "Paper-world T011 stills: black strips under fixture B 01/04/07 and black top corners in fixture A 04/06; the gate flags exactly these probes (A 02/04/05/06, B 01/04/05/07).",
       "gate_change": "src/lab/paperworld/framingProbe.ts runFraming() void ray grid"
+    },
+    {
+      "id": "L162_PAPER_FACE_DARK",
+      "category": "pipeline",
+      "severity": "high",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [],
+      "status": "active",
+      "defect_class": "PAPER_FACE_DARK",
+      "enforced_by_gate": "scripts/qa_paperlab_framing.mjs [PAPER_FACE_DARK]",
+      "rule": "A front-facing hero face must receive at least 45 % of the median day-probe face light (Lambert estimate of every light at the face, key/point/spot occluded by ray). Night shots need a practical light IN FRONT of the hero.",
+      "qa_evidence": "Paper-world T011: fixture B night face rendered L 26 (estimate 0.31 = 16 % of day median) vs fixture A night L 78 (estimate 2.45); day faces L 65-74. The gate flags only B night.",
+      "gate_change": "src/lab/paperworld/framingProbe.ts faceLight() + runFraming()"
+    },
+    {
+      "id": "L163_PAPER_GENDER_CUE",
+      "category": "pipeline",
+      "severity": "high",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [],
+      "status": "active",
+      "defect_class": "PAPER_GENDER_CUE",
+      "enforced_by_gate": "scripts/qa_paperlab_framing.mjs [PAPER_GENDER_CUE]",
+      "rule": "A puppet whose spec says gender f must carry a visible cue: hairStyle bob (side locks + fringe, optional clip) or a hat/hijab. The default short fringe reads as a boy in a cap.",
+      "qa_evidence": "Paper-world T011: the girl of fixture B (short fringe) read as a boy wearing a cap in every probe.",
+      "gate_change": "src/core/paperPuppet.ts createPaperPuppet() throws [PAPER_GENDER_CUE]; the framing gate builds every fixture"
+    },
+    {
+      "id": "L164_PAPER_HERO_CROPPED",
+      "category": "pipeline",
+      "severity": "high",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [],
+      "status": "active",
+      "defect_class": "PAPER_HERO_CROPPED",
+      "enforced_by_gate": "scripts/qa_paperlab_framing.mjs [PAPER_HERO_CROPPED]",
+      "rule": "The hero's body may be cut at the bottom (close-ups) but never by the side edges of the frame: puppet screen box x must stay inside ndc +-0.98.",
+      "qa_evidence": "Paper-world T011 surau probe cropped the hero; T012 prep albedo map showed the re-staged surau hero half outside the left edge while the head check still passed. The gate flags exactly that probe.",
+      "gate_change": "src/lab/paperworld/framingProbe.ts runFraming() side-crop check"
     }
   ]
 }

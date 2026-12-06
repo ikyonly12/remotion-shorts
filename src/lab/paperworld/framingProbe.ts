@@ -8,7 +8,7 @@ import { resolvePaperLook } from "../../core/paperWorld";
 
 type Finding = { code: string; where: string; what: string; fix: string };
 type FrameSpec = { hero_h?: [number, number]; subjects?: string[]; whole?: string[] };
-type SceneShape = { segment_frames: number; shots: { id: number; probe: string; cast: { facing?: string }[]; frame?: FrameSpec }[] };
+type SceneShape = { segment_frames: number; shots: { id: number; probe: string; time?: string; cast: { facing?: string }[]; frame?: FrameSpec }[] };
 
 /** Screen-space box (NDC) of an object's world bounding box. */
 function ndcBox(o: THREE.Object3D, cam: THREE.Camera) {
@@ -21,6 +21,62 @@ function ndcBox(o: THREE.Object3D, cam: THREE.Camera) {
   return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), box: b };
 }
 
+
+/** Light reaching the hero face (Lambert on the face plane, key/spot/point occlusion by ray), linear units.
+ * [PAPER_FACE_DARK] compares it with the day probes: T011 night face rendered L 26 where day faces were L 65-74. */
+function faceLight(root: THREE.Object3D, face: THREE.Vector3, n: THREE.Vector3, puppet: THREE.Object3D, visibleChain: (o: THREE.Object3D | null) => boolean): number {
+  const ray = new THREE.Raycaster();
+  const lum = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+  const lit = (from: THREE.Vector3) => {
+    const d = from.clone().sub(face);
+    const far = d.length();
+    ray.set(face.clone().addScaledVector(n, 0.02), d.normalize());
+    ray.far = far;
+    for (const h of ray.intersectObject(root, true)) {
+      if (!visibleChain(h.object) || !(h.object as THREE.Mesh).isMesh || !h.object.castShadow) continue;
+      let own = false;
+      for (let o: THREE.Object3D | null = h.object; o; o = o.parent) if (o === puppet) own = true;
+      if (!own) return 0;
+    }
+    return 1;
+  };
+  let e = 0;
+  root.traverse((o) => {
+    if (!visibleChain(o)) return;
+    const L = o as THREE.Light;
+    if (!L.isLight || L.intensity <= 0) return;
+    const pos = new THREE.Vector3().setFromMatrixPosition(L.matrixWorld);
+    if ((L as THREE.HemisphereLight).isHemisphereLight) {
+      const h = L as THREE.HemisphereLight;
+      const w = 0.5 + 0.5 * n.y;
+      e += L.intensity * (w * lum(h.color) + (1 - w) * lum(h.groundColor));
+    } else if ((L as THREE.AmbientLight).isAmbientLight) {
+      e += L.intensity * lum(L.color);
+    } else if ((L as THREE.DirectionalLight).isDirectionalLight) {
+      const t = new THREE.Vector3().setFromMatrixPosition((L as THREE.DirectionalLight).target.matrixWorld);
+      const l = pos.clone().sub(t).normalize();
+      const far = face.clone().addScaledVector(l, 30);
+      e += L.intensity * lum(L.color) * Math.max(0, n.dot(l)) * lit(far);
+    } else {
+      const P = L as THREE.PointLight;
+      const d = pos.distanceTo(face);
+      if (P.distance > 0 && d >= P.distance) return;
+      const l = pos.clone().sub(face).normalize();
+      let a = 1 / Math.max(d, 0.01) ** P.decay;
+      if (P.distance > 0) a *= Math.max(0, 1 - (d / P.distance) ** 4) ** 2;
+      if ((L as unknown as THREE.SpotLight).isSpotLight) {
+        const S = L as unknown as THREE.SpotLight;
+        const t = new THREE.Vector3().setFromMatrixPosition(S.target.matrixWorld);
+        const cos = t.sub(pos).normalize().dot(l.clone().negate());
+        const outer = Math.cos(S.angle), inner = Math.cos(S.angle * (1 - S.penumbra));
+        a *= THREE.MathUtils.smoothstep(cos, outer, inner);
+      }
+      e += P.intensity * lum(L.color) * a * Math.max(0, n.dot(l)) * lit(pos);
+    }
+  });
+  return e;
+}
+
 export function runFraming(fixture = "A"): { findings: Finding[]; rows: unknown[] } {
   const scene = PAPER_LAB_SCENES[fixture] as unknown as SceneShape;
   const look = resolvePaperLook();
@@ -29,6 +85,7 @@ export function runFraming(fixture = "A"): { findings: Finding[]; rows: unknown[
   const findings: Finding[] = [];
   const rows: unknown[] = [];
   const ray = new THREE.Raycaster();
+  const faceRows: { where: string; e: number; night: boolean; away: boolean }[] = [];
   const visibleChain = (o: THREE.Object3D | null): boolean => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
   for (const p of PAPER_LAB_PROBES) {
     world.update(p.frame, cam);
@@ -67,6 +124,9 @@ export function runFraming(fixture = "A"): { findings: Finding[]; rows: unknown[
     const spec = shot.frame ?? {};
     const pb = ndcBox(puppet, cam);
     const heroH = (Math.min(pb.y1, 1) - Math.max(pb.y0, -1)) / 2;
+    // [PAPER_HERO_CROPPED]: the hero may be cut at the bottom (close-ups) but never by the side edges (T012 prep: surau
+    // hero half outside the left edge while the head was still "in frame")
+    if (pb.x0 < -0.98 || pb.x1 > 0.98) findings.push({ code: "PAPER_HERO_CROPPED", where, what: `hero body cut by the side of the frame (ndc x ${pb.x0.toFixed(2)}..${pb.x1.toFixed(2)})`, fix: "aim the camera so the whole hero width is inside the frame" });
     if (spec.hero_h && (heroH < spec.hero_h[0] || heroH > spec.hero_h[1])) findings.push({ code: "PAPER_HERO_SCALE", where, what: `hero fills ${(heroH * 100).toFixed(0)} % of frame height, band ${spec.hero_h.map((x) => x * 100).join("-")} %`, fix: "move the camera in/out (scene.json camera) until the hero size is in its band" });
     for (const name of spec.whole ?? []) {
       const o = world.root.getObjectByName(name);
@@ -105,9 +165,16 @@ export function runFraming(fixture = "A"): { findings: Finding[]; rows: unknown[
       if (!ray.intersectObjects(meshes, false).length) miss++;
     }
     if (miss / nr > 0.01) findings.push({ code: "PAPER_VOID_VISIBLE", where, what: `${((miss / nr) * 100).toFixed(1)} % of the frame sees no set (black void)`, fix: "extend the floor/backdrop toward and around the camera, or re-aim the camera inside the set" });
-    rows.push({ fixture, probe: p.probe, void_pct: +((miss / nr) * 100).toFixed(1), hero_h: +heroH.toFixed(2), frame: p.frame, head_ndc: [+ndcH.x.toFixed(2), +ndcH.y.toFixed(2)], feet_ndc: [+ndcF.x.toFixed(2), +ndcF.y.toFixed(2)], head_screen_h: +(Math.abs(new THREE.Vector3(0, 0.4, 0).applyMatrix4(head.matrixWorld).project(cam).y - new THREE.Vector3(0, 0, 0).applyMatrix4(head.matrixWorld).project(cam).y) / 2).toFixed(3), facing_dot: +dot.toFixed(2), blocker });
+    const nFace = new THREE.Vector3(0, 0, 1).transformDirection(head.matrixWorld).setY(0).normalize();
+    const faceE = faceLight(world.root, headC, nFace, puppet, visibleChain);
+    faceRows.push({ where, e: faceE, night: shot.time === "night", away });
+    rows.push({ fixture, probe: p.probe, face_e: +faceE.toFixed(3), void_pct: +((miss / nr) * 100).toFixed(1), hero_h: +heroH.toFixed(2), frame: p.frame, head_ndc: [+ndcH.x.toFixed(2), +ndcH.y.toFixed(2)], feet_ndc: [+ndcF.x.toFixed(2), +ndcF.y.toFixed(2)], head_screen_h: +(Math.abs(new THREE.Vector3(0, 0.4, 0).applyMatrix4(head.matrixWorld).project(cam).y - new THREE.Vector3(0, 0, 0).applyMatrix4(head.matrixWorld).project(cam).y) / 2).toFixed(3), facing_dot: +dot.toFixed(2), blocker });
   }
   world.dispose();
+  // [PAPER_FACE_DARK]: a front-facing hero face must get at least 45 % of the median day-probe face light
+  const day = faceRows.filter((r) => !r.night && !r.away).map((r) => r.e).sort((a, b) => a - b);
+  const ref = day.length ? day[Math.floor(day.length / 2)] : 0;
+  for (const r of faceRows) if (!r.away && ref > 0 && r.e < 0.45 * ref) findings.push({ code: "PAPER_FACE_DARK", where: r.where, what: `face light ${r.e.toFixed(2)} = ${((r.e / ref) * 100).toFixed(0)} % of the day median ${ref.toFixed(2)} (floor 45 %)`, fix: "put a practical light in front of the hero (lantern, bulb, window) or turn the hero toward one" });
   if (fixture === "A") findings.push(...faceLayering());
   return { findings, rows };
 }

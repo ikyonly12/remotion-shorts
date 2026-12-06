@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * qa_paperlab_framing.mjs — T0 geometry gate for the paper-world fixture (no WebGL, no render).
+ * qa_paperlab_framing.mjs — T0 geometry gate for the paper-world fixture (no WebGL, no render). Per-shot framing
+ * contract (scene.json frame): [PAPER_HERO_SCALE] hero height band · [PAPER_SUBJECT_CROPPED] · [PAPER_SUBJECT_OCCLUDED].
  * Bundles src/lab/paperworld/framingProbe.ts with esbuild, builds the REAL fixture world in Node and checks every
  * probe frame:  [PAPER_HERO_OFFFRAME] head outside the frame · [PAPER_HERO_OCCLUDED] a set piece hides the head ·
  * [PAPER_FACING] puppet faces the wrong way · [PAPER_CAMERA_NAN] · [PAPER_FACE_BURIED] face cut-outs inside the head at
- * some extrusion thickness · [PAPER_VOID_VISIBLE] > 1 % of the frame sees past the set (black void). Runs every fixture.  Also catches runtime errors in the world builder
+ * some extrusion thickness · [PAPER_VOID_VISIBLE] > 1 % of the frame sees past the set (black void) · [PAPER_HERO_CROPPED] hero body cut by a side edge · [PAPER_FACE_DARK] hero face gets < 45 % of the day face light · [PAPER_GENDER_CUE] (thrown by the puppet builder) a girl without a hair/hat cue. Runs every fixture.  Also catches runtime errors in the world builder
  * before a cloud job is spent.  --json prints the per-probe table.
  */
 import fs from "node:fs";
@@ -34,7 +35,8 @@ const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.a
 if (arg("--albedo")) {
   // albedo maps per probe for scripts in .agents/skills/style-lab/scripts/albedo_model.py (no render, no lights)
   const fx = arg("--fixture") ?? "A";
-  fs.writeFileSync(arg("--albedo"), JSON.stringify(mod.runAlbedo(fx, arg("--palette") ?? "model")));
+  const [aw, ah] = (arg("--size") ?? "36x64").split("x").map(Number);
+  fs.writeFileSync(arg("--albedo"), JSON.stringify(mod.runAlbedo(fx, arg("--palette") ?? "model", aw, ah)));
   fs.rmSync(out, { force: true });
   console.log(`[PAPERLAB ALBEDO] fixture ${fx} -> ${arg("--albedo")}`);
   process.exit(0);

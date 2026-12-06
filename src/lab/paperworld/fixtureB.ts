@@ -7,7 +7,7 @@
 import * as THREE from "three";
 import type { World } from "./PaperLab";
 import {
-  PaperKit, PaperLook, arch, archHole, circle, createPaperKit, createPaperLights, labelCard, paperHouse, paperTree,
+  PaperKit, PaperLook, arch, archHole, circle, createPaperKit, ellipse, createPaperLights, labelCard, paperHouse, paperTree,
   polygon, puffs, rectHole, ring, roundRect, star,
 } from "../../core/paperWorld";
 import { createPaperPuppet } from "../../core/paperPuppet";
@@ -77,7 +77,7 @@ function kite(kit: PaperKit, s: number, body: string, cross: string, tail: strin
 function buildWarung(kit: PaperKit) {
   // close stage: big warm wall right behind the hero (the reference close-up is ~45 % one warm tan surface)
   const g = new THREE.Group();
-  g.add(planks(kit, 8, 5, 10, ["#9e8068", "#a8896f"], -1.6));
+  g.add(planks(kit, 12, 11, 15, ["#9e8068", "#a8896f"], -1.6));
   const back = wall(kit, 8, 4.2, "#edbd97", [rectHole(1.6, 1.1, 0.05, 1.7, 1.25)]);
   back.position.set(0, 0, -1.6);
   g.add(back);
@@ -156,6 +156,37 @@ function buildRooftops(kit: PaperKit) {
   });
   const path = ground(kit, roundRect(1.3, 9, 0.4, 0, -6.5), 0.03, "#ffffff", 0.05);
   g.add(path);
+  // T012: the wide's top and bottom bands were blank (look_compare depth_ratio 35.8 vs ref 1.3): a minaret that rises
+  // into the sky (the story goes to the surau next), poles with sagging wires across the sky (a foreground fence was tried and dropped: busy bottom band)
+  const minaret = new THREE.Group();
+  minaret.add(kit.extrude(roundRect(0.9, 6.2, 0.02), 0.5, "#e8e2cf"));
+  for (const y of [1.6, 3.4, 5.2]) {
+    const band = kit.extrude(roundRect(1.1, 0.22, 0.02, 0, y), 0.6, "#2f5492");
+    band.position.z = -0.05;
+    minaret.add(band);
+  }
+  const top = kit.extrude(arch(1.0, 1.1, 0, 6.2), 0.5, "#c87050");
+  minaret.add(top);
+  const moonM = kit.extrude(ring(0.14, 0.2), 0.04, "#d7ab00");
+  moonM.position.set(0, 7.55, 0.25);
+  minaret.add(moonM);
+  minaret.position.set(-2.4, 0, -4.8);
+  g.add(minaret);
+  const wireMat = kit.face("#2a160c");
+  const poles: [number, number][] = [[-4.2, 6.5], [4.6, 7.5], [-6.5, -1.5]];
+  for (const [x, z] of poles) {
+    const pole = kit.extrude(roundRect(0.14, 7.2, 0.01), 0.14, "#5a2c08");
+    pole.position.set(x, 0, z);
+    g.add(pole);
+  }
+  const sag = (a: THREE.Vector3, b: THREE.Vector3, drop: number) => {
+    const curve = new THREE.QuadraticBezierCurve3(a, a.clone().lerp(b, 0.5).add(new THREE.Vector3(0, -drop, 0)), b);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.025, 4), wireMat));
+  };
+  for (const dy of [0, 0.35]) {
+    sag(new THREE.Vector3(-4.2, 6.9 - dy, 6.5), new THREE.Vector3(4.6, 6.9 - dy, 7.5), 1.0);
+    sag(new THREE.Vector3(-4.2, 6.9 - dy, 6.5), new THREE.Vector3(-6.5, 6.9 - dy, -1.5), 0.8);
+  }
   const fly = kite(kit, 0.45, "#f8cf67", "#c87050", "#c87050");
   fly.position.set(0.6, 4.6, -2.4);
   fly.rotation.z = 0.35;
@@ -170,16 +201,33 @@ function buildRooftops(kit: PaperKit) {
 function buildSurau(kit: PaperKit) {
   // interior: white walls, sage dado, blue door, dark wood beams, peach prayer mat
   const g = new THREE.Group();
-  g.add(planks(kit, 7, 5, 9, ["#f5f4ee", "#ebe8dd"], -2));
-  const back = wall(kit, 7, 3.6, "#f7f8f3", [archHole(1.2, 1.9, -1.3, 0.9) as THREE.Path]);
+  g.add(planks(kit, 9, 10, 11, ["#f5f4ee", "#ebe8dd"], -2));
+  // T012: the back-wall arch is a real door to the floor (ref interior: hero walks toward a blue arched door)
+  const back = wall(kit, 7, 3.6, "#f7f8f3", [archHole(1.2, 2.05, -1.3, 0.001) as THREE.Path]);
   back.position.set(0, 0, -2);
   g.add(back);
-  const sky = wall(kit, 2.4, 2.4, "#95c5b1", [], 0.04);
-  sky.position.set(-1.3, 0.6, -2.8);
-  g.add(sky);
-  const dado = wall(kit, 7, 0.9, "#95c5b1", [], 0.04);
-  dado.position.set(0, 0, -1.94);
-  g.add(dado);
+  for (const [x0, x1] of [[-3.5, -2.05], [-0.55, 3.5]]) {
+    const dado = wall(kit, x1 - x0, 0.9, "#95c5b1", [], 0.04);
+    dado.position.set((x0 + x1) / 2, 0, -1.94);
+    g.add(dado);
+  }
+  const doorG = new THREE.Group();
+  doorG.add(kit.extrude(arch(1.2, 2.05, 0, 0), 0.05, "#a8beed"));
+  const win = kit.extrude(ring(0.17, 0.24), 0.03, "#2f5492");
+  win.position.set(0, 1.45, 0.05);
+  doorG.add(win);
+  const knob = kit.extrude(circle(0.05), 0.04, "#d7ab00");
+  knob.position.set(0.38, 0.95, 0.05);
+  doorG.add(knob);
+  doorG.position.set(-1.3, 0, -2.02);
+  doorG.name = "door";
+  g.add(doorG);
+  const rug = ground(kit, roundRect(1.7, 3.2, 0.12, 0, -1.6), 0.02, "#ffbe89", 0.05);
+  rug.position.set(-1.3, 0.05, 1.6);
+  g.add(rug);
+  const rugIn = ground(kit, roundRect(1.35, 2.85, 0.1, 0, -1.425), 0.02, "#fbf3e3", 0.06);
+  rugIn.position.set(-1.3, 0.06, 1.6);
+  g.add(rugIn);
   const side = wall(kit, 5, 3.6, "#f7f8f3", [archHole(1.0, 2.0, 0.4, 0.001) as THREE.Path]);
   side.rotation.y = Math.PI / 2; side.position.set(-3.3, 0, 0.5);
   g.add(side);
@@ -189,7 +237,7 @@ function buildSurau(kit: PaperKit) {
   const frame = arch(1.5, 2.3, 0, 0);
   frame.holes.push(archHole(1.2, 2.05, 0, 0.001));
   const fm = kit.extrude(frame, 0.12, "#536faa");
-  fm.position.set(-1.3, 0.75, -1.9);
+  fm.position.set(-1.3, 0, -1.9);
   g.add(fm);
   for (const x of [-3.2, 3.2]) {
     const beam = kit.extrude(roundRect(0.22, 3.6, 0.01), 0.22, "#3b1000");
@@ -217,7 +265,7 @@ function buildSurau(kit: PaperKit) {
 function buildPasarMalam(kit: PaperKit, LG: PaperLook["light"]) {
   // night: the stage IS blue (painted backdrop + teal hills), lit by warm bulbs; never a darkened day set
   const g = new THREE.Group();
-  g.add(planks(kit, 9, 5, 11, ["#492100", "#5a2c08"], -2.2));
+  g.add(planks(kit, 12, 11, 15, ["#492100", "#5a2c08"], -2.2));
   const sky = wall(kit, 10, 6, "#1f5ae0");
   sky.position.set(0, 0, -2.6);
   g.add(sky);
@@ -271,13 +319,24 @@ function buildPasarMalam(kit: PaperKit, LG: PaperLook["light"]) {
     pl.position.set(x, 2.4, -0.4);
     g.add(pl); practicals.push(pl);
   }
+  // T012: a paper lantern hanging in FRONT of the hero lights her face ([PAPER_FACE_DARK]: T011 face L 26 vs day 65-74)
+  const lantern = new THREE.Group();
+  lantern.add(kit.extrude(ellipse(0.13, 0.17), 0.12, "#ffd27a", { emissive: LG.night.practical_color, emissiveIntensity: 1.6 }));
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 2.0, 4), kit.face("#2a160c"));
+  cord.position.y = 1.15;
+  lantern.add(cord);
+  lantern.position.set(0.55, 2.1, 1.5);
+  g.add(lantern);
+  const lp = new THREE.PointLight(LG.night.practical_color, LG.night.practical_intensity, 5, 1.6);
+  lp.position.set(0.55, 2.0, 1.65);
+  g.add(lp); practicals.push(lp);
   return { group: g, practicals };
 }
 
 function buildGerbang(kit: PaperKit, LG: PaperLook["light"]) {
   // sunset gate: orange and mustard striped backdrop, cream sun rays, plank floor, a glowing arch she walks into
   const g = new THREE.Group();
-  g.add(planks(kit, 8, 6, 10, ["#8b4e00", "#9c5a0a"], -2.6));
+  g.add(planks(kit, 12, 13, 15, ["#8b4e00", "#9c5a0a"], -2.6));
   for (let i = 0; i < 12; i++) {
     const s = kit.extrude(roundRect(0.72, 5.2, 0.01), 0.04, i % 2 ? "#d7ab00" : "#ff9a00");
     s.position.set(-4.3 + i * 0.72 + 0.36, 0, -2.6);
@@ -361,6 +420,31 @@ export const FIXTURE_B_ALT: Record<string, string> = {
   "#ff9a00": "#e8607a", "#d7ab00": "#f2c14e", "#fffcee": "#fff1cf", "#ed5900": "#b8325a", "#8b4e00": "#7a5232", "#9c5a0a": "#86603e",
   "#91cdb7": "#8fc06a", "#759c7d": "#5f8a5a", "#184687": "#2d4987", "#fbf3e3": "#e9f1f5", "#ca5f39": "#c2a36b", "#d2ac55": "#7aa06a",
 };
+/** "t012" = the model palette recoloured by .agents/skills/style-lab/scripts/palette_opt.py: albedo model fitted on the
+ * REAL T011 renders of fixture B (LOO 0.44, cross-palette check on B_alt 0.58), day probes 01/02/03/06/07, colour
+ * change bounded to dE 14, puppet colours kept. Predicted day distance sum 26.65 -> 17.99 (36x64). */
+export const FIXTURE_B_T012: Record<string, string> = {
+  "#edbd97": "#caa18a",
+  "#9e8068": "#7a6255",
+  "#91cdb7": "#90ccba",
+  "#f7f8f3": "#e5fffd",
+  "#cccabb": "#b6aaa9",
+  "#a8beed": "#919bc6",
+  "#fbf3e3": "#ede4e4",
+  "#e8e2cf": "#ccd2c8",
+  "#ca5f39": "#a94b34",
+  "#ebe8dd": "#fffaf1",
+  "#759c7d": "#617e6d",
+  "#a8896f": "#897861",
+  "#184687": "#003481",
+  "#f5f4ee": "#fffaf6",
+  "#536faa": "#395398",
+  "#95c5b1": "#61a795",
+  "#efe3c6": "#dfd39d",
+  "#ba5b0e": "#983a00",
+  "#2f5492": "#063a80",
+  "#ffbe89": "#eb9d63",
+};
 /** kit whose colours pass through a remap table (geometry untouched) */
 function remapKit(kit: PaperKit, map: Record<string, string> | null): PaperKit {
   if (!map) return kit;
@@ -370,9 +454,9 @@ function remapKit(kit: PaperKit, map: Record<string, string> | null): PaperKit {
 
 // ------------------------------------------------------------------ world
 export function createFixtureBWorld(look: PaperLook, scene: Scene, palette = "model"): World {
-  if (palette !== "model" && palette !== "alt") throw new Error(`[PAPER_FIXTURE_PALETTE] "${palette}" (model | alt)`);
+  if (palette !== "model" && palette !== "alt" && palette !== "t012") throw new Error(`[PAPER_FIXTURE_PALETTE] "${palette}" (model | alt | t012)`);
   const baseKit = createPaperKit(look);
-  const kit = remapKit(baseKit, palette === "alt" ? FIXTURE_B_ALT : null);
+  const kit = remapKit(baseKit, palette === "alt" ? FIXTURE_B_ALT : palette === "t012" ? FIXTURE_B_T012 : null);
   const root = new THREE.Group();
   const lights = createPaperLights(look);
   root.add(lights.group);
@@ -393,7 +477,7 @@ export function createFixtureBWorld(look: PaperLook, scene: Scene, palette = "mo
   // cast: the hero is added first, so name lookups ("puppet", "puppet:head") find her
   const girl = createPaperPuppet(kit, {
     skin: "#e2a87e", hair: "#2a160c", top: "#c0522a", bottom: "#4d1f10", legs: "#1d2350", shoes: "#2a160c", cheek: "#e5806e",
-    hat: { kind: "none", color: "#2a160c" }, scarf: "#e2b13c", height: 1.2,
+    hat: { kind: "none", color: "#2a160c" }, scarf: "#e2b13c", hairStyle: "bob", hairClip: "#e5806e", gender: "f", height: 1.2,
   });
   root.add(girl.root);
   const held = kite(kit, 0.2, "#f8cf67", "#c87050", "#c87050");
@@ -402,7 +486,7 @@ export function createFixtureBWorld(look: PaperLook, scene: Scene, palette = "mo
   girl.hand.add(held);
   const vendor = createPaperPuppet(kit, {
     skin: "#c98d63", hair: "#1a1310", top: "#acaecd", bottom: "#5a2c08", legs: "#3b2a2a", shoes: "#1a1310", cheek: "#d27a66",
-    hat: { kind: "caping", color: "#d2ac55" }, height: 1.4,
+    hat: { kind: "caping", color: "#d2ac55" }, gender: "m", height: 1.4,
   });
   vendor.root.name = "extra";
   vendor.root.traverse((o) => { if (o !== vendor.root && o.name.startsWith("puppet")) o.name = o.name.replace("puppet", "extra"); });

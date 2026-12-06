@@ -54,12 +54,18 @@ function buildTinKampung(kit: PaperKit) {
   const night: THREE.Object3D[] = [], day: THREE.Object3D[] = [];
   // the table the tin stands on
   const table = new THREE.Group();
-  for (let i = 0; i < 10; i++) {
-    const p = kit.extrude(roundRect(30, 1.2, 0.02, 0, 0), 0.08, i % 2 ? "#b98257" : "#c28b5f");
+  // T012: the table and a paper room wall run past every camera ([PAPER_VOID_VISIBLE]: T011 saw black above the tin
+  // rim and past the table edge)
+  for (let i = 0; i < 34; i++) {
+    const p = kit.extrude(roundRect(60, 1.2, 0.02, 0, 0), 0.08, i % 2 ? "#b98257" : "#c28b5f");
     p.rotation.x = -Math.PI / 2;
-    p.position.set(0, -0.06, 9 - i * 1.21);
+    p.position.set(0, -0.06, 22 - i * 1.21);
     table.add(p);
   }
+  // room colour chosen by the albedo model over 8 candidates (cream predicted worst: 06_card 5.3 -> 7.3; deep navy 6.2)
+  const room = new THREE.Mesh(new THREE.CylinderGeometry(24, 24, 30, 96, 1, true), kit.face("#1d2350", { side: THREE.BackSide }));
+  room.position.y = 14;
+  table.add(room);
   g.add(table);
   // tin: outer painted wall, cream inner wall, gold rims, floor
   const R = 6.5, Ht = 3.2;
@@ -388,7 +394,7 @@ const Inner: React.FC<{ look: PaperLook; fixture: string; palette: string }> = (
   return <primitive object={world.root} dispose={null} />;
 };
 
-export type PaperLabProps = { look?: DeepPartial<PaperLook>; variant?: string; fixture?: "A" | "B"; palette?: "model" | "alt" };
+export type PaperLabProps = { look?: DeepPartial<PaperLook>; variant?: string; fixture?: "A" | "B"; palette?: "model" | "alt" | "t012" };
 
 export const PaperLabFixture: React.FC<PaperLabProps> = ({ look: override, fixture = "A", palette = "model" }) => {
   const look = useMemo(() => resolvePaperLook(override), [override]);
