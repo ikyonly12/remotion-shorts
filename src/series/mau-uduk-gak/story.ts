@@ -390,8 +390,17 @@ export function cameraFor(shotId: number, f: number): Cam {
       );
     case 9:
       // S9 Dutch tilt 8 deg confessional Pak RT (camera EAST, warung behind).
+      // CU PUNCH-IN (shot-contrast fix, preflight run 4): the old camera
+      // (-0.6, 1.55, -9.5, dist 2.9 m) framed Pak RT almost identically to
+      // S8's Pak Udin MCU (size x1.12, angle 15 deg — the cut was not
+      // felt). The camera now sits 1.35 m closer ALONG THE SAME RAY toward
+      // Pak RT (dist 1.74 m, framing width 1.34 m vs S8's 2.66 m: size
+      // x1.99, aim 1.05) — a real dolly punch-in on his correction
+      // "Bukan dijemput! Saya cuma nawarin nasi uduk!". Same ray, so the
+      // sightline can only be clearer than the proven S3/S9 line; the
+      // counter/display case sit WEST of Pak RT, the camera stays east.
       return driftCam(
-        fullCam({ pos: [-0.6, 1.55, -9.5], look: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]], fov: 42, roll: (8 * Math.PI) / 180 }),
+        fullCam({ pos: [-1.78, 1.51, -10.16], look: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]], fov: 42, roll: (8 * Math.PI) / 180 }),
         u,
         { push: 0.2, fovDelta: -1.0 },
       );
@@ -519,10 +528,18 @@ export function cameraFor(shotId: number, f: number): Cam {
       };
     }
     case 20:
-      // S20 spelling "U, D, U, K!" at the terrace; tighter MCU. Rule-B cut
+      // S20 spelling "U, D, U, K!" at the terrace; tight CU. Rule-B cut
       // from S19 (same subject, size change + camera movement).
+      // LENS PUNCH-IN (shot-contrast fix, preflight run 4): the old fov 42
+      // at dist 2.7 m framed Pak RT almost like S19's end frame (size
+      // x1.18, angle 24 deg — the cut was not felt). fov 42 -> 24 at the
+      // SAME position (framing width 2.07 m -> 1.15 m: size x1.53) — a
+      // telephoto punch-in on the spelling, with the impact kick at f1539.
+      // Position/look untouched, so the sightline + occlusion rays are
+      // identical to the proven S20 line (no closer camera inside the
+      // terrace radius, no side camera risking a profile/edge-on face).
       return driftCam(
-        fullCam({ pos: [0, 1.55, 77.8], look: [TERAS_RT_POS[0], 1.45, TERAS_RT_POS[2]], fov: 42 }),
+        fullCam({ pos: [0, 1.55, 77.8], look: [TERAS_RT_POS[0], 1.45, TERAS_RT_POS[2]], fov: 24 }),
         u,
         { push: 0.25, fovDelta: -1.0 },
       );

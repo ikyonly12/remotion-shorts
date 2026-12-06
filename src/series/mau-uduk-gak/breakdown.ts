@@ -317,7 +317,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 10, label: "Callback — Besoknya, U-D-U-K!", locationId: "teras_rt", mood: MORNING_WARM,
-    camera: { pos: [0, 1.55, 77.8], look: [0, 1.45, 80.5], fov: 42, roll: 0 },
+    camera: { pos: [0, 1.55, 77.8], look: [0, 1.45, 80.5], fov: 24, roll: 0 },
     beatIntent: "TimeJump (Besoknya): macro HP on the terrace table, dolly to MCU Pak RT on the terrace — 'Besoknya, saya telepon lagi. Sambil mengeja: U, D, U, K!'",
     speakingActor: { id: "pak_rt", pos: TERAS_RT_POS, isDialogue: true },
     maxSinglePoseSec: 1.7,
