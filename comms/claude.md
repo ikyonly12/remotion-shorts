@@ -6,6 +6,16 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-06 20:19 WIB — Paper travel T2 clip delivered (run 47653691901) + [CLIP_OUT_NAME] fix
+
+- HEAD at writing: `5ab892a`
+
+- First T2 attempt run 47652865717: 4/4 shards ok, stitch failed (out_name had '/' from the nested lab id). Fixed 5ab892a: sanitised out_name + [CLIP_OUT_NAME], lesson L-CLA-007 (audit VALID).
+- Re-run 47653691901 (user override recorded in clip_trigger.json: grid still todo): 6.0 s, frames 150-329, 0.5 scale.
+- video_bench vs the user's travel reference: camera 4.17 %w/s vs 18.67 (x0.22, LOW), flow 9.7 vs 26.2 (LOW), motion energy x0.39 (LOW), parallax 0.98 vs 0.64 (OK), static_share 0. The T0 diagnostic (43 %w/s low flight) over-estimated: the real clip is TOO SLOW in this window (cloud cut + set approach).
+- Visual (my eye): ink spread + trees folding up over Sumatra read well; landing set after the cut is an empty green field, Kirana seen from behind/top; no houses rise in frame.
+- Locks: render-lanes released.
+
 ## 2026-12-06 20:00 WIB — Paper travel: T1 stills done (run 47651591609) + plan 3b flight sound
 
 - HEAD at writing: `495d0b0`
