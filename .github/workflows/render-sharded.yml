@@ -164,10 +164,16 @@ jobs:
           cd ..
           if [ -n "$AUDIO_PATH" ] && [ -f "$AUDIO_PATH" ]; then
             echo "Finalizing lean high-realism broadcast MP4 (<= 55 MB target) + muxing $AUDIO_PATH"
+            # [STITCH_MUX_APAD] 2026-12-06 mau-uduk-gak run 47649032047: -shortest
+            # dropped the last video frame (1937 vs 1938) because the mix
+            # (64.59 s) is 0.01 s shorter than the video (1938 f @ 30 fps =
+            # 64.60 s). Pad the audio to the exact video duration and cap the
+            # output with -t instead, so the mux can never eat a frame.
+            DUR=$(python3 -c "print(($FRAME_END - $FRAME_START + 1) / 30)")
             ffmpeg -y -i video-only.mp4 -i "$AUDIO_PATH" \
               -map 0:v:0 -map 1:a:0 \
               -c:v libx264 -crf 20 -preset medium -maxrate 6800k -bufsize 13600k -pix_fmt yuv420p -movflags +faststart \
-              -c:a aac -b:a 128k -ar 48000 -shortest "$OUT_NAME"
+              -c:a aac -b:a 128k -ar 48000 -af apad -t "$DUR" "$OUT_NAME"
           else
             ffmpeg -y -i video-only.mp4 \
               -c:v libx264 -crf 20 -preset medium -maxrate 6800k -bufsize 13600k -pix_fmt yuv420p -movflags +faststart \
