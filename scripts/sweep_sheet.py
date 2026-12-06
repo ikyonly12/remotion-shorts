@@ -1,4 +1,4 @@
-"""Contact sheet for a style-lab probe/sweep job (L142). One row per variant, one column per frame; optional first
+"""Contact sheet for a style-lab probe/sweep job (L167). One row per variant, one column per frame; optional first
 row = the paired reference frames (docs/style_lab/<style>/ref_frames/NN_<kind>.png, in probe order).
 
   python scripts/sweep_sheet.py <stills_dir> <out.jpg> [--ref-dir DIR] [--cell-w 270]

@@ -1038,7 +1038,13 @@ export const bodyFront = (p: Pen, outfit: Outfit, opts: FrontOpts = {}) => {
           : 0) +
     breathPulse * 3.2 * u -
     laughBounce;
-  const crouchDrop = mode === "crouch" || mode === "kneel" ? 0.42 * HH : isDeskSleep ? 0.52 * HH : riding ? 0.24 * HH : 0;
+  // STILLS FIX R1 (harbolnas S7 "sujud syukur" — checklist fail): the old
+  // kneel drop (0.42*HH, ~0.18 m, near-straight legs) read as STANDING —
+  // the staged mode:"kneel" + hands_up_shock never looked like a
+  // prostration on screen. A real kneel drops the torso ~1.0*HH (head
+  // ~1.15 m) with the knees ON the ground and feet tucked back.
+  // Crouch keeps its old 0.42*HH drop; only the kneel path changes.
+  const crouchDrop = mode === "kneel" ? 1.0 * HH : mode === "crouch" ? 0.42 * HH : isDeskSleep ? 0.52 * HH : riding ? 0.24 * HH : 0;
   const torsoBot = mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob + crouchDrop;
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 5 * u * olK;
@@ -1073,9 +1079,19 @@ export const bodyFront = (p: Pen, outfit: Outfit, opts: FrontOpts = {}) => {
         footStroke(p, [f[0] - side * 4 * u, f[1]], [f[0] + side * 11 * u, f[1] + u], footW, footCol);
       }
     }
-  } else if (mode === "crouch" || mode === "kneel") {
+  } else if (mode === "crouch") {
     for (const side of [-1, 1]) {
       const h: P2 = [300 + side * 14 * u, hipY], k: P2 = [300 + side * 28 * u, hipY - 0.06 * HH], f: P2 = [300 + side * 22 * u, sole - 4 * u];
+      p.stroke(curve(h, k, f), legW, legCol);
+      footStroke(p, [f[0] - side * 3 * u, f[1]], [f[0] + side * 13 * u, f[1]], footW, footCol);
+    }
+  } else if (mode === "kneel") {
+    // STILLS FIX R1: knees ON the ground, feet tucked under — the old
+    // shared crouch leg (knee above the hip, near-straight) read as
+    // standing. Hip sits low (crouchDrop 1.0*HH), knee forward at ground
+    // level, foot flat under the knee.
+    for (const side of [-1, 1]) {
+      const h: P2 = [300 + side * 14 * u, hipY], k: P2 = [300 + side * 30 * u, sole - 0.12 * HH], f: P2 = [300 + side * 26 * u, sole - 4 * u];
       p.stroke(curve(h, k, f), legW, legCol);
       footStroke(p, [f[0] - side * 3 * u, f[1]], [f[0] + side * 13 * u, f[1]], footW, footCol);
     }

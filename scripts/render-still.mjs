@@ -2,7 +2,7 @@
 // Usage: node scripts/render-still.mjs <outPrefix> <frame,frame,...> [scale]
 // Env: COMP=<CompositionId>, ENTRY=<src/index.ts>
 //      INPUT_PROPS=<json>   optional input props for every still
-//      SWEEP=<repo path to sweep json>  style-lab sweep (L142): {"variants":[{"id":"v1","props":{...}}, ...]}.
+//      SWEEP=<repo path to sweep json>  style-lab sweep (L167): {"variants":[{"id":"v1","props":{...}}, ...]}.
 //        Renders every frame for every variant in ONE job; files are <prefix><variant>_f<frame>.jpg so one contact
 //        sheet (scripts/sweep_sheet.py) compares the variants side by side instead of N cloud round trips.
 import fs from "node:fs";

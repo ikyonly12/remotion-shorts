@@ -1078,6 +1078,107 @@
         ],
         "plan": "654ecd27"
       }
+    },
+    {
+      "episode": "harbolnas-duabelas-duabelas",
+      "archetype": "ks_kampung_pasar_tradisional_38172",
+      "time_of_day": "blue_moon_night",
+      "mood": "blue_moon_night",
+      "sign_styles": [
+        "papan_kayu_cat",
+        "poster_kertas",
+        "spanduk_warung"
+      ],
+      "uses_crowd": true,
+      "street_seed": 238172,
+      "street_layout": "straight",
+      "street_length_m": 44,
+      "street_alley_width_m": 4.5,
+      "street_gutter": false,
+      "hero_lot": {
+        "side": "right",
+        "z": -14.5,
+        "width": 6.2
+      },
+      "floor_plan": {
+        "slug": "harbolnas-duabelas-duabelas",
+        "layout": "straight",
+        "lengthM": 44,
+        "seed": 238172,
+        "heroSide": "right",
+        "heroZ": -14.5,
+        "heroZBucket": -14.5,
+        "vistaX": -8,
+        "vistaMode": "house",
+        "vistaZ": -27,
+        "vistaBucket": "-8",
+        "axis": "z",
+        "featureKind": "none",
+        "featureBucket": null,
+        "stagingZone": "north",
+        "stagingCentroid": [
+          2.88,
+          -13.43
+        ],
+        "stagingSamples": 110
+      },
+      "set_hash": "46d8037da5a59376",
+      "dressing": [],
+      "cast": [
+        {
+          "role": "bang_jali",
+          "outfit": "3477778c6c2d",
+          "hat": "cap",
+          "jacket": "#3f5a6e"
+        },
+        {
+          "role": "bu_ratna",
+          "outfit": "abe5311152db",
+          "hat": null,
+          "jacket": "#5a6e8a"
+        },
+        {
+          "role": "pak_rt",
+          "outfit": "862c9584967d",
+          "hat": "peci",
+          "jacket": "#7a3b2e"
+        },
+        {
+          "role": "pak_rt_baru",
+          "outfit": "face24b159e1",
+          "hat": "peci",
+          "jacket": "#2e6fb0"
+        }
+      ],
+      "site": {
+        "typology": "kampung_pasar_tradisional",
+        "secondary": "kampung_tepi_kali",
+        "layout": "straight",
+        "edges": "kali|houses",
+        "signatures": [
+          "keramba_ikan_kecil",
+          "timbangan_gantung_gede",
+          "tumpukan_peti_kayu"
+        ],
+        "morphology": [
+          "typology:kampung_pasar_tradisional",
+          "secondary:kampung_tepi_kali",
+          "layout:straight",
+          "edges:kali|houses",
+          "roof:dak_datar",
+          "wall:plaster",
+          "facade:ruko_rolling",
+          "floors:1",
+          "hero:right:-14.5",
+          "vista:-8",
+          "staging:mid",
+          "light:lampu-warung-kuning",
+          "sig:tumpukan_peti_kayu",
+          "sig:timbangan_gantung_gede",
+          "sig:keramba_ikan_kecil"
+        ],
+        "plan": "d739eefc"
+      }
     }
   ],
   "available_village_archetypes": [
@@ -1094,7 +1195,8 @@
     "dusk_twilight",
     "golden_afternoon",
     "overcast_breeze",
-    "golden_sore"
+    "golden_sore",
+    "blue_moon_night"
   ],
   "preferred_next_time_moods": [
     "golden_afternoon",
@@ -1120,7 +1222,8 @@
     "gosip-tiga-kampung",
     "jamu-air-gula",
     "gorengan-lima-ratus",
-    "hampir-menang"
+    "hampir-menang",
+    "harbolnas-duabelas-duabelas"
   ],
   "used_voice_casts": {
     "kampung-nyiram-aspal-subuh": {

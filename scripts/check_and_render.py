@@ -324,6 +324,9 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
 
     run(["node", "scripts/test_subtitles.mjs", words_json])
     run(["node", "scripts/qa_camera.mjs", os.path.join(ep_dir, "story.ts")])
+    # L152–L156: the edu-cutaway visual gate — backdrop, label size, belt
+    # flip, brain detail, mechanism motion (static, no render).
+    run(["node", "scripts/qa_edu_cutaway.mjs", slug])
     run(["node", "scripts/qa_occlusion.mjs", os.path.join(ep_dir, "story.ts")])
     # L131: the real-3D sightline gate — auditCameraLineOfSight raycast
     # against the episode's real meshes (counter/jars/shelter/posts).
@@ -392,6 +395,9 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     run(["node", "scripts/qa_cast_gender.mjs", slug] + (["--report"] if legacy else []))
     # L124: the world must be its OWN place (SitePlan: typology, edges, house grammar, plot rhythm, signatures) — not the same street in a new colour.
     run(["node", "scripts/qa_site_plan.mjs", slug] + (["--report"] if legacy else []))
+    # P8: the DENAH itself must vary (hero lot z, vista, staging zone, bend/plaza feature, camera axis) —
+    # and the layout's signature feature must actually be filmed, shot 1 must not be copy-pasted.
+    run(["node", "scripts/qa_floor_plan.mjs", slug] + (["--report"] if legacy else []))
     run(["node", "scripts/qa_lipsync.mjs", ep_dir] + (["--grandfathered"] if legacy else []))
     # Shot-contrast gate: every same-scene cut must change shot size or camera angle clearly (a cut that is not felt reads as a broken video).
     run(["node", "scripts/qa_shot_contrast.mjs", ep_dir.replace("\\", "/").rstrip("/") + "/story.ts"] + (["--grandfathered"] if legacy else []))
@@ -536,7 +542,7 @@ def stills_frames_for_slug(slug: str) -> str:
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Style-lab stages (L142 sweep stills, L143 trial clip). A lab is a FIXTURE, not an episode: no slug preflight.
+# Style-lab stages (L167 sweep stills, L168 trial clip). A lab is a FIXTURE, not an episode: no slug preflight.
 # Config: docs/style_lab/<lab>/lab.json (comp, probes, ref_frames, grid_status). Static gate first:
 # node scripts/qa_paperworld.mjs (look schema, probes, refs). Outputs go to out/lab/<lab>/<run_id>/.
 def lab_config(lab: str) -> dict:
@@ -701,7 +707,7 @@ def main():
     ap.add_argument("--comp", default=None)
     ap.add_argument("--stage", choices=["preflight", "stills", "render", "all", "lab-stills", "clip"], default="preflight")
     ap.add_argument("--lab", default=None, help="style-lab id (docs/style_lab/<lab>/lab.json) for --stage lab-stills|clip")
-    ap.add_argument("--sweep", default=None, help="lab-stills: repo path to a sweep JSON (L142)")
+    ap.add_argument("--sweep", default=None, help="lab-stills: repo path to a sweep JSON (L167)")
     ap.add_argument("--scale", default="0.5", help="lab stages: render scale (default 0.5 = like the reference)")
     ap.add_argument("--frame-start", type=int, default=0)
     ap.add_argument("--ref", default=None, help="git ref (branch) to dispatch the workflow on; default = default branch")

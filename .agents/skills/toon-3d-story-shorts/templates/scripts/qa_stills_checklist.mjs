@@ -37,10 +37,24 @@ import { fileURLToPath } from "node:url";
 import { loadTsModule } from "./qa_world_audit.mjs";
 
 // ---- per-location check table (L1 §6A) ----
+// P4–P7 stills checks (Tahap 4, L147–L151): the checklist is the enforcer
+// where no static gate exists — `check` hard-gates the render (complete +
+// green, every cited still file exists and is >= 1080 px wide), and the
+// render stage refuses to run without it (L140 [CHECKLIST_BYPASS]).
+// Check-id -> audit token map (the bracket tokens are what
+// learn_from_episode.py --mode audit-gates verifies):
+//   [DEPTH_FOREGROUND] foreground_prop, [DEPTH_LAYERS] depth_layers,
+//   [PROP_REAL_CONTENT] hero_prop_real_content, [NO_VISIBLE_TWINS] no_visible_twins,
+//   [LIGHT_PAIR_IN_FRAME] light_pair_in_frame.
 const COMMON_CHECKS = [
   { id: "text_readable", must: "see", text: "All text / signs in frame read correctly — not mirrored, not cut at the frame edge." },
   { id: "hero_visible", must: "see", text: "Speaking / hero character's WHOLE FACE visible — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member. A single visible eye or a half-face does NOT pass (hampir-menang: 6 of 7 'pass' verdicts were wrong on this lax reading). Per-shot verdicts below enforce this per shot, not per location." },
   { id: "hero_prop_consistent", must: "see", text: "Hero prop (if any in this location) has the same shape / colour / scale as in the other shots." },
+  { id: "hero_prop_real_content", must: "see", text: "Hero prop (scoreboard, warung note, phone screen, queue list, price board, gang sign) shows REAL readable story content — numbers / words / screen text that support the story. Empty, placeholder ('lorem', 'XXX', 'TODO', 'TEXT HERE'), or scribble lines = FAIL (P5, L147; lint [SIGN_EMPTY_TEXT] / [SIGN_PLACEHOLDER_TEXT] in qa_site_plan.mjs)." },
+  { id: "no_visible_twins", must: "not-see", text: "No two villagers / crowd members with the same outfit+hair+pose standing side by side; no two same-kind objects (motorbikes, carts, chairs) with identical position, rotation and colour (P6, L148)." },
+  { id: "foreground_prop", must: "see", text: "Every shot in this location (except a cutaway chamber) has a foreground element (prop / character / object edge within ~2.5 m of the camera) readable in frame — not just the subject (P4, L151)." },
+  { id: "depth_layers", must: "see", text: "At least 3 depth layers read in the stills of this location (except a cutaway chamber): foreground + midground (subject + surroundings) + background (houses / vista / far-field / sky). A single flat wall as the whole background = FAIL (P4, L151)." },
+  { id: "light_pair_in_frame", must: "see", text: "In the establishing / wide shot of this location, at least one of the plan's motivated light pair is visible in frame — the warm source (lamp / torch / petromak flame) and/or the cool source (mist / dusk sky / moon on water) — not just a variable name in world.ts (P7, L149; [SITE_LIGHT_MISSING] in qa_site_plan.mjs). If this location has no light pair in its plan, mark pass with a note saying so." },
   { id: "narrator_mouth_closed", must: "not-see", text: "During any narrator voiceover line or breath gap between dialogue words, NO on-screen character has an open/talking mouth (all non-speaking mouths strictly closed 'dash')." },
   { id: "narration_action_visible", must: "see", text: "Every physical verb spoken in narration/dialogue (e.g. kicking air, looking down at kickstand, dismounting, pointing at victim) is explicitly performed on screen in that beat's frame (no empty bike or teleported standing pose)." },
   { id: "gender_matches_voice", must: "see", text: "Every speaking character LOOKS like the gender of their voice and the script (L123): a woman shows visible hair, lashes, blush/lips or earrings (never a hat + bean that reads male); a man has no feminine cues. If the face and the voice model disagree, FAIL." },
@@ -72,6 +86,9 @@ const KIND_CHECKS = {
     { id: "cutaway_top_not_empty", must: "see", text: "Top of the 9:16 frame is used — no more than ~15% empty headroom." },
     { id: "cutaway_labels_readable", must: "see", text: "Cutaway labels / graph values are legible; data bars are visibly stepped." },
     { id: "cutaway_no_floating", must: "not-see", text: "No floating objects without support (balls, frames, hoses that connect to nothing)." },
+    { id: "cutaway_backdrop_layers", must: "see", text: "A real backdrop reads behind the mechanism (sky / gradient / layers / diorama wall) — never an empty void; foreground + midground + background layers read (L152)." },
+    { id: "cutaway_mechanism_moves", must: "see", text: "The mechanism visibly changes state between two stills of the cutaway (beam tips / meter climbs / light cascades / price flips) — not just a pulsing glow (L156)." },
+    { id: "cutaway_brain_detail", must: "see", text: "If the rig shows a brain/organ, its surface detail (gyri/folds) is visible and contrasting in the still — never a bare smooth ball; brain-less rigs mark N/A (L155)." },
   ],
   interior: [
     { id: "interior_ceiling", must: "see", text: "Enclosed interior has a solid ceiling, trim / wainscoting, and real window openings when looking out." },
@@ -221,7 +238,7 @@ function cmdCheck(args) {
   if (stillsDir) {
     stillsByFrame = new Map();
     for (const f of fs.readdirSync(path.resolve(stillsDir))) {
-      const m = f.match(/^(\d+)\.(?:jpg|jpeg|png)$/i);
+      const m = f.match(/^(?:s_)?(\d+)\.(?:jpg|jpeg|png)$/i); // L131 fix 2026-12-05: render-stills names files s_<frame>.jpg (render-still.mjs prefix "s_"); the old ^(\d+)\. regex matched 0/55 stills, so --stills-dir verification could never pass.
       if (m) stillsByFrame.set(Number(m[1]), path.join(path.resolve(stillsDir), f));
     }
   }

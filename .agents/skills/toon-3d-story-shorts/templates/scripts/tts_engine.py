@@ -466,6 +466,11 @@ def _el_fetch_line(
     req = urllib.request.Request(url, data=payload, method="POST", headers={
         "xi-api-key": api_key,
         "Content-Type": "application/json",
+        # urllib's default User-Agent gets the connection cut mid-body by the
+        # API edge (RemoteDisconnected / IncompleteRead); a real UA header
+        # returns 200. Verified 2026-12-06 on harbolnas-duabelas-duabelas.
+        "User-Agent": "remotion-shorts-tts/1.0",
+        "Accept": "application/json",
     })
     last_err: Exception | None = None
     for attempt in range(3):
@@ -476,7 +481,43 @@ def _el_fetch_line(
             last_err = exc
             if attempt < 2:
                 print(f"    [EL RETRY {attempt+1}/2] transient error ({exc}), retrying...", flush=True)
-    raise last_err if last_err else RuntimeError("ElevenLabs fetch failed")
+    # urllib via the sandbox egress proxy truncates large audio responses
+    # (IncompleteRead / RemoteDisconnected); curl completes the same request
+    # reliably. Fall back to curl once per line. The API key is passed via
+    # curl --config on stdin (never argv / never logged).
+    try:
+        return _el_fetch_curl(url, payload, api_key)
+    except Exception as exc:
+        raise last_err if last_err else exc
+
+
+def _el_fetch_curl(url: str, payload: bytes, api_key: str) -> dict:
+    """One-shot ElevenLabs fetch via curl (fallback when urllib is truncated)."""
+    cfg = (
+        f'header = "xi-api-key: {api_key}"\n'
+        'header = "Content-Type: application/json"\n'
+        'header = "User-Agent: remotion-shorts-tts/1.0"\n'
+        'header = "Accept: application/json"\n'
+    )
+    with tempfile.NamedTemporaryFile("wb", suffix=".json", delete=False) as f:
+        f.write(payload)
+        data_path = f.name
+    try:
+        proc = subprocess.run(
+            ["curl", "-sS", "-K", "-", "--max-time", "60", "-X", "POST", url,
+             "-d", f"@{data_path}", "-w", "\n%{http_code}"],
+            input=cfg.encode("utf-8"), capture_output=True, timeout=75,
+        )
+        out = proc.stdout.decode("utf-8", errors="replace")
+        body, _, code = out.rpartition("\n")
+        if proc.returncode != 0 or code.strip() != "200":
+            raise RuntimeError(
+                f"ElevenLabs curl fallback failed (HTTP {code.strip() or '?'}"
+                f", curl rc={proc.returncode}): {proc.stderr.decode('utf-8', errors='replace')[:200]}"
+            )
+        return json.loads(body)
+    finally:
+        os.unlink(data_path)
 
 
 def _resolve_elevenlabs_voice_id(line: dict, cfg: dict, lang: str) -> str:

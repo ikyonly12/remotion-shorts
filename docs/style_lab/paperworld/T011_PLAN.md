@@ -94,6 +94,6 @@ Full numbers: `T011_result.txt` (script `eval_T011.py`); sheet `review_T011.jpg`
 - Model: 0 misses > 2.5 on validated probes; mean |err| 1.34, max 3.45 (B_alt transition, unvalidated). HOLDS
 - Palette effect B < B_alt on 7/7, staging effect B_alt < A on 6/7. Both PASS.
 - Global look_compare: B 2 metrics out of band (depth_ratio 6.41 vs 3.46, vignette 0.90 vs 1.11), A_ctrl 0. FAIL
-- Eye (not a gate): black void strips under B 01/04/07 (and A 04/06 top) -> new check [PAPER_VOID_VISIBLE] (L148),
+- Eye (not a gate): black void strips under B 01/04/07 (and A 04/06 top) -> new check [PAPER_VOID_VISIBLE] (L148, renumbered L166 at the main merge),
   flags exactly those probes; night face too dark; the girl reads as a boy (hair cut-out looks like a cap);
   surau camera crops the hero and misses the door.

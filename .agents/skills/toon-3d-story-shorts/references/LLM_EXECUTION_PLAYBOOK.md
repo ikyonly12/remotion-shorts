@@ -61,7 +61,7 @@ const street = createVillageStreet({
   lengthM: 52,
   alleyWidthM: 5.2,                      // wide: market stalls + becak pass each other
   layout: "straight",
-  reserveHeroLot: { side: "right", z: -4.0, width: 6.0 },
+  reserveHeroLot: { side: "right", z: -9.5, width: 6.0 }, // z comes VERBATIM from SITE_PLAN.street.heroLotZ (rolled bucket, never hand-picked, never -4 — see L1 §2 item 12)
   sideDetail: "both",
 });
 ```
@@ -76,7 +76,7 @@ const street = createVillageStreet({
   lengthM: 44,
   layout: "bend",                        // road turns at a seed-derived z, side leg along X
   bendDir: "left",                       // or omit: derived from the seed
-  reserveHeroLot: { side: "left", z: -6.0, width: 6.4 },
+  reserveHeroLot: { side: "left", z: -8.8, width: 6.4 }, // z from SITE_PLAN.street.heroLotZ (rolled bucket, never -4)
 });
 // A second street further down the road gives the plaza:
 // createVillageStreet({ ..., layout: "plaza", plazaLenM: 12, plazaExtraM: 1.4, ... })
@@ -94,7 +94,7 @@ const street = createVillageStreet({
   alleyWidthM: 3.2,                      // narrow: intimate 3.2 m alley, not a highway
   layout: "dead_end",                    // turnaround square + end-cap building facing down the street
   withDrainGutter: false,                // no gutter on a patrol alley (ditch opt-in, L061)
-  reserveHeroLot: { side: "right", z: -2.0, width: 5.2 },
+  reserveHeroLot: { side: "right", z: -7.2, width: 5.2 }, // z from SITE_PLAN.street.heroLotZ (rolled bucket, never -4)
 });
 ```
 ```ts
@@ -183,6 +183,9 @@ const crowd = createVillageCrowd([
 actors.push(...crowd);
 ```
 
+> **Larangan kloning mentah (P6, L148):** Objek sejenis TIDAK BOLEH diulang mentah — dua warga, dua rumah, dua warung, dua motor, dua gerobak yang posisinya, rotasinya, warnanya, DAN skalanya sama persis adalah klon; penonton mengenalinya sebelum ceritanya mulai. Aturan praktis: untuk tiap kelompok objek sejenis, variasikan MINIMAL 2 dari 4 ini antar objek: **posisi** (jangan di grid rapi), **rotasi** (yaw berbeda, jangan semua menghadap kamera), **warna** (palet berbeda, bukan sekadar terang-gelap), **skala** (0.9–1.1, anak 0.78). Crowd (`createVillageCrowd`): variasikan `facing` / `mode` / `expr` / `armPose` / `prop` antar figuran — kombinasi (outfit+rambut+pose) harus ≥90% unik dalam 20 figuran. Perhatian: bank outfit hanya berisi 18 entri, jadi di atas 18 figuran keunikan HANYA bisa datang dari variasi pose/prop yang ditulis author — bank saja tidak cukup. Rumah (`houseGrammar`): uji `[SAMEY]` yang sudah ada tetap berlaku (kombinasi atap/dinding/fasad/lantai harus bervariasi per jalan). Penegakan: self-test `node scripts/qa_site_plan.mjs --self-test` (§7 P6: varied-18 18/18, varied-20 ≥18/20, kontrol sensitivitas cloned-24 ≤19/24). TIDAK ADA gate per-episode untuk kloning — terlalu rapuh untuk teks statis; yang menegakkan di episode adalah aturan ini + checklist stills (`no_visible_twins`).
+```
+
 ### E. Camera Grammar v3.3 & Immersive Micro-World Cutaways (`camera.ts`)
 ```ts
 // Combine kinetic v3.3 moves with classic establishing/MCU framing + >= 1 immersive animated micro-world cutaway!
@@ -205,6 +208,32 @@ back.rotation.y = front.rotation.y + Math.PI;
 back.position.copy(front.position).add(new THREE.Vector3(0, 0, -0.012));
 signGroup.add(back);
 ```
+
+### Camera plan per layout (P9 — film the denah, don't just label it; L142–L146, L150)
+
+A layout the cameras never visit is an unbuilt feature — `scripts/qa_floor_plan.mjs` fails it `[BEND_UNFILMED]` / `[LAYOUT_FEATURE_UNFILMED]`. Plan at least one shot per row before writing `story.ts`:
+
+| Layout | Minimum camera plan (≥1 shot) | Gate |
+|---|---|---|
+| `bend` | ≥1 shot standing in the side leg, or looking into the side leg from the main leg | `[BEND_UNFILMED]` |
+| `plaza` | Staging 360° — ≥1 shot from inside the plaza looking out + ≥1 looking in | `[LAYOUT_FEATURE_UNFILMED]` |
+| `dead_end` | ≥1 shot from the closed end (turnaround) looking back out down the street | `[LAYOUT_FEATURE_UNFILMED]` |
+| `t_junction` | ≥1 shot travelling along the cross-street (camera on the cross arm) | `[LAYOUT_FEATURE_UNFILMED]` |
+| `variable_width` | ≥1 shot in the narrow segment + ≥1 in the wide segment | — (no feature check; cross-axis still required) |
+| `straight` | At least 1 cross-axis shot (below) | `[NO_CROSS_AXIS]` |
+
+Every layout also needs ≥1 cross-axis shot and a shot 1 that is not a copy of a previous episode's shot 1 (`[NO_CROSS_AXIS]`, `[S1_COPY_PASTE]`).
+
+> **Pola `crossAxisEstablishing` — kamera dari ujung utara memandang selatan / dari timur memandang barat.** There is NO dedicated `crossAxisShot` helper yet — do NOT invent one inline and do NOT create a new camera file for it. Use the existing `parallaxRevealShot` with the axis flipped: camera at the north end, subject to the south, lateral drift across the street:
+```ts
+// Cross-axis establishing: camera at the NORTH end looking SOUTH down the street
+// (the reverse of the usual south-camera-looking-north opening — this is what
+// [NO_CROSS_AXIS] requires at least once per episode).
+parallaxRevealShot({ subject: [0, 1.3, -6], startPos: [1.8, 1.6, -20], endPos: [-1.8, 1.6, -20], progress: u, t });
+// Across the street (east camera looking west at the opposite row):
+parallaxRevealShot({ subject: [-4.5, 1.3, -8], startPos: [4.5, 1.7, -6.5], endPos: [4.5, 1.7, -9.5], progress: u, t });
+```
+> **TODO (Tahap 4 — dicatat, BUKAN diimplementasikan):** bila pola di atas terbukti kikuk di episode nyata, a future stage may add ONE helper `crossAxisShot` in `src/core/camera.ts` next to `parallaxRevealShot` (same file — never a new file without reason), and this section must then be rewritten to use it. Until then the `parallaxRevealShot` pattern above is the rule.
 
 ### F. Interior Rooms Without Double-Furniture (`createPBRRoomShell`)
 ```ts
@@ -271,11 +300,11 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 | 26 | God-ray beams slide with the camera / read as diagonal smears over poles and signs / pop back on mid-night-sequence | `[L037]` → On moving-camera golden/day shots pass `godRaysAnchor: "world"` (+ `godRaysShimmer` ≤ 0.25, `godRaysTime` = frame/30) in `world.ts` lighting opts — default `"camera"` anchor re-centers the beam field on the look target every frame. Never sandwich one golden shot between night shots. Gates: `qa_camera.mjs:G7+G8` warn. |
 | 27 | Volumetric light cone reads as a solid translucent tent (hard rim ring + hard outline) | `[L038]` → Never ship a flat-opacity light shell: `createVolumetricLightCone` is gradient-textured (0 at apex, peak below source, 0 at base rim) + Fresnel silhouette-feathered. Any future volumetric shell MUST feather its edges AND its silhouette. |
 | 28 | `macroInsertShot` aimed at an actor's body point (chest/face) instead of a prop | `[L041]` → A macro on an actor frames the 2D character card, not the prop (ep08 S9: extreme close-up of the face, no phone). Target a standalone 3D prop with its own world position (docked phone, speaker stack); gate `qa_camera.mjs:G9` hard-fails targets < 0.5 m XZ from any hero base! |
-| 29 | Mirrored text on a cutaway ring/belt (`DoubleSide` + transparent material) | `[L042]` → Belt text MUST be `FrontSide` + fully opaque (`transparent: false`, `opacity: 1`); the far side shows through mirrored otherwise. Fallback if still mirrored: `tex.repeat.x = -1`. |
+| 29 | Mirrored text on a cutaway ring/belt (`DoubleSide` + transparent material) | `[L042]` → Belt text MUST be `FrontSide` + fully opaque (`transparent: false`, `opacity: 1`); the far side shows through mirrored otherwise. **CORRECTED (L060, L154): NEVER flip with `tex.repeat.x = -1` — that renders mirrored, it does not fix it; the old "-1 fallback" lore was a misread of small stills, twice. Belt text is drawn NORMALLY with `repeat.x = 1`; verify ONLY by high-magnification glyph inspection (E spine side, R bowl side, N diagonal). Gate: `scripts/qa_edu_cutaway.mjs [EDU_BELT_FLIPPED]`. Prefer no belt at all in new designs.** |
 | 30 | Cutaway rig framed whole in 9:16 — ~40% of the frame top empty, rig piled in the bottom half | `[L043]` → A > 4 m rig cannot fit portrait whole. Frame a SLICE per shot (belt+meter, graph), look centred on the rig (~1.5 m), radius ~5.0, fov 48–50. Never widen to "fit everything". |
 | 31 | Hero staged directly behind another hero on the camera axis (~70% covered) | `[L045]` → Lateral separation ≥ 0.8 m from the camera axis, or re-block the shot. Gate `qa_occlusion.mjs:O2-HERO` ray-tests 5 rays per hero (≥ 3/5 blocked = FAIL). A green O1 gate never implied heroes were visible! |
 | 32 | Story-critical hero prop too small / dark / edge-cut / generic to read in a still | `[L046]` → Scale hero props ~2× (sarung 60u, key + red fob, open pale wallet, custom koran with red masthead), frame inside the shot, hand LOW at the sample frame. Verify every hero prop in its sample still! |
-| 33 | Cutaway data graphic with near-identical bars + pale labels — no visible change | `[L047]` → Bar heights visibly stepped (last ≥ 2× first; decouple from raw values), value labels ≥ 0.34 m on dark `papan_kayu_cat`, graph as the shot subject. |
+| 33 | Cutaway data graphic with near-identical bars + pale labels — no visible change | `[L047]` → Bar heights visibly stepped (last ≥ 2× first; decouple from raw values), graph as the shot subject. **SUPERSEDED on labels by L153: value labels MUST be ≥ 0.5 m wide with fontSize ≥ 40 — L047's 0.36 m labels were still unreadable in pixels (gate: `scripts/qa_edu_cutaway.mjs [EDU_LABEL_TOO_SMALL]`).** |
 | 34 | Dodging `LEDGER_REPEAT_BLOCK` by editing the `villageArchetype` string in `breakdown.ts` or deleting/rewriting ledger history | `[L049]` → The archetype string must match the built world, and the ledger must record facts. The repeat check is a BUILD-time gate: it hard-fails unvoiced episodes and warns only once `voice/words.json` exists (archetype frozen). Fix stale ledger facts instead; never falsify metadata to make a gate green! |
 | 35 | Land plant growing from water / road / plank deck / indoor tile (anthurium in the gutter, sprout through the deck) | `[SET_PLANT_SURFACE]` (`qa_set_logic.mjs`, L071) → plants grow from SOIL or from a POT only; a potted plant is allowed on the shoulder, never in the carriageway, never in water! |
 | 36 | Bench / table / chair / crate standing in water or over a void; character staged in / on the gutter; hero lot with no dry-land access from the road | `[SET_FURNITURE_WATER]` / `[SET_FURNITURE_VOID]` / `[SET_CHARACTER_GUTTER]` / `[SET_LOT_ACCESS]` (`qa_set_logic.mjs`, L072–L074) → hard-fail preflight! |
@@ -287,6 +316,12 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 | 42 | Off-screen narrator or dialogue from actor A causing actor B's mouth to flap | `[LIPSYNC_SPEAKER_STRIPPED]` / `[LIPSYNC_CROSS_TALK]` (`scripts/qa_lipsync.mjs`, L119) → preserve `speaker` in `WordTiming`/`WORDS`; untagged or foreign lines stay strictly silent (`mouth: "dash"`). |
 | 43 | Teleporting rider from `ride_moto` to distant `stand`, or riding with eyes squeezed shut | `[ACTOR_DISMOUNT_TELEPORT]` (`sceneBlueprint.ts`, L120) → use `legKickLeft`, `lookDown`, `wave`, `hands_up_shock` seated on scooter, keep eye-open `expr` while driving, and dismount `<= 0.90m` from stopped bike. |
 | 44 | Scene cut (`street` ↔ `cutaway`) stays blurred for 2–3 s waiting for next `DofStop` | `[DOF_SCENE_CUT_BLUR]` (`scripts/qa_camera.mjs:G10`, L121) → add a `DofStop` within `[shot.a - 5 .. shot.a + 18]` aiming at the new scene's hero target! |
+| 45 | Same-kind objects / crowd members cloned raw (same position + rotation + colour + scale; two villagers with the same outfit+hair+pose side by side) | `[CLONE]` self-test (`scripts/qa_site_plan.mjs --self-test` §7, L148) + stills checklist `no_visible_twins` → vary ≥2 of position / rotation / colour / scale per group; crowd (outfit+hair+pose) ≥90% unique in 20 figurants (vary `facing` / `mode` / `expr` / `armPose` / `prop` — the 18-entry outfit bank alone cannot do it above 18 figurants)! |
+| 46 | Edu cutaway playing in an empty beige void — plinth + objects, no backdrop, no layers, no world | `[EDU_VOID_BACKDROP]` (`scripts/qa_edu_cutaway.mjs`, L152) → Every cutaway rig MUST build a backdrop: a sky/gradient panel, air-layer bands, or diorama wall ≥ 2 m wide behind the mechanism. 4 of 5 audited episodes played the whole edu phase in a void; the one with a real backdrop was visibly the best. Labels pinned to the backdrop read as part of a world; labels in a void read as a slideshow. |
+| 47 | Cutaway labels too small to read — title fontSize 34–38, value labels 0.36 m, plaques 0.42 m; labels cut at the frame edge or hit by subtitles | `[EDU_LABEL_TOO_SMALL]` (`scripts/qa_edu_cutaway.mjs`, L153) → Every cutaway label ≥ 0.5 m wide AND fontSize ≥ 40 (titles ≥ 50). A label unreadable in a 540 px still is set dressing, not evidence — make it bigger or delete it. Keep labels out of the subtitle band (bottom 25% of frame) and off the portrait edges. |
+| 48 | Brain rendered as a bare glowing sphere ("pink ball") — with gyri detail that vanishes in pixels (thin tubes, near-identical colour) | `[EDU_BRAIN_FLAT_SPHERE]` (`scripts/qa_edu_cutaway.mjs`, L155) → Gyri tubes radius ≥ 0.05 m AND gyri colour ≥ ΔRGB 60 from the brain colour, or do not use a brain at all. Detail that exists in code but is invisible in a still counts as NO detail — visualise the mechanism with real objects instead. |
+| 49 | Edu mechanism never moves on screen — beam tilts ±0.012 rad, rig only pulses the brain; the lesson is told by a plaque, not shown | `[EDU_MECHANISM_STATIC]` (`scripts/qa_edu_cutaway.mjs`, L156) → `update(t)` MUST visibly change the mechanism's state: curve travel, continuous rotation, rotation amplitude ≥ 0.05 rad, or a stepped state change on ≥ 1 mechanism material. Brain-only pulsing does not count. If the lesson is "X causes Y", the viewer must SEE X cause Y. |
+| 50 | Edu cutaway reuses the same template (teak plinth + brass pole + wood plaque + pink ball) with only the labels changed | L152–L156 + `qa_stills_checklist.mjs` cutaway checks → A new episode's cutaway must be a NEW diorama (new space, new mechanism objects, new backdrop), not the old rig with new text. The Diderot redesign (rack of real clothes + cascading warm light + flipping price tags, no brain, no belt, no wood plaques) is the reference shape: the mechanism is carried by real objects with real content, the change happens on screen, and at most 2 big labels exist. |
 
 ---
 
@@ -314,7 +349,7 @@ python -u scripts/check_and_render.py --slug <slug> --comp <CompId> --stage pref
 12. `qa_scale.mjs` (**scale gate HARD-FAILS preflight**, L101–L102 — a macro model freestanding in the carriageway, an undeclared macro rig, or two conflicting `defineHeroProp` definitions for one id fails)
 13. `qa_transitions.mjs` (**transitions + time-lock gate HARD-FAILS preflight for Rule-B episodes**, L040, L103–L105 — a declared dissolve `> 15f` (0.5 s) or a legacy `xfade > 15f` fails `[TRANSITION_GHOSTING]`; a backward light step without `timeJump: true` fails `[TIME_JUMP_UNMARKED]`; same-location dissolve `> 8f` warns `[TRANSITION_SAME_SCENE_GHOST]`; legacy episodes warn only)
 13b. `qa_far_field.mjs` + `qa_cast_gender.mjs` (**L122/L123 HARD-FAIL preflight for new episodes**): every `createHorizonEnvironment` call carries `setting:`/`farField:{theme,landmarks}` (the far background must show story-fitting silhouettes, never bare fog; `farField:false` forbidden) and every speaking hero `Outfit` declares `gender` matching the voice model (+ speaker-id prefix). Self-tests: `node scripts/qa_far_field.mjs --self-test`, `node scripts/qa_cast_gender.mjs --self-test`.
-13c. `plan_site.mjs` → `qa_site_plan.mjs` (**L124 HARD-FAIL preflight for new episodes**): run `node scripts/plan_site.mjs --slug <slug> --brief "..."` BEFORE `world.ts`, paste the `SITE_PLAN.md` literals into `createVillageStreet({ ..., site: SITE_PLAN })`, build the 3 `sig_<id>` signatures and show them in shots. Drift/tampering/missing signatures fail; `qa_set_novelty` fails `[TYPOLOGY_REPEAT]` and `[WORLD_TOO_SIMILAR]` (>= 0.55). A different place = a different typology, edges and house DNA, never a recoloured copy of the previous street.
+13c. `plan_site.mjs` → `qa_site_plan.mjs` (**L124 HARD-FAIL preflight for new episodes**): run `node scripts/plan_site.mjs --slug <slug> --brief "..."` BEFORE `world.ts`, paste the `SITE_PLAN.md` literals into `createVillageStreet({ ..., site: SITE_PLAN })`, build the 3 `sig_<id>` signatures and show them in shots. Drift/tampering/missing signatures fail; `qa_set_novelty` fails `[TYPOLOGY_REPEAT]` and `[WORLD_TOO_SIMILAR]` (>= 0.55). A different place = a different typology, edges and house DNA, never a recoloured copy of the previous street. Plus `node scripts/qa_floor_plan.mjs <slug>` (**L142–L146, L150 HARD-FAIL preflight for new episodes**, runs right after `qa_site_plan`): the denah itself must vary — `[FLOOR_PLAN_TOO_SIMILAR]` (≥ 0.60 vs the last 6 site-planned episodes), `[BEND_UNFILMED]` / `[LAYOUT_FEATURE_UNFILMED]` (film the bend / plaza / dead end / cross-street — see the per-layout camera table in §1E), `[NO_CROSS_AXIS]` (≥1 shot looking south or east-west), `[S1_COPY_PASTE]` (shot 1 must not copy a previous episode's shot 1). Legacy slugs in `config/gate_baselines.json` → `floor_plan` are report-only.
 14. `qa_blueprint.mjs` (**L118 pre-production blueprint gate HARD-FAILS preflight** when `BLUEPRINT.md` is missing or omits shot frame ranges / active speakers / non-speaker closed-mouth rules / Camera+DoF targets)
 15. `qa_lipsync.mjs` (**L036 + L119 HARD-FAILS preflight** on `words.json` audio drift, stripped `WORDS` `speaker` tags `[LIPSYNC_SPEAKER_STRIPPED]`, or cross-talk `[LIPSYNC_CROSS_TALK]`)
 16. All v3.1 + v3.2 Anti-Laziness Hard Blockers (`check_v3_anti_laziness_gates`)

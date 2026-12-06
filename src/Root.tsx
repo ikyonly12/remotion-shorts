@@ -16,6 +16,7 @@ import { GorenganLimaRatus, GORENGAN_LIMA_RATUS_FRAMES } from "./series/gorengan
 import { LeleMatiHujanPertama, LELE_MATI_HUJAN_PERTAMA_FRAMES } from "./series/lele-mati-hujan-pertama/LeleMatiHujanPertama";
 import { HihuStandarMotorTrustIssue, HIHU_STANDAR_MOTOR_FRAMES } from "./series/hihu-standar-motor-trust-issue/HihuStandarMotorTrustIssue";
 import { HampirMenang, HAMPIR_MENANG_FRAMES } from "./series/hampir-menang/HampirMenang";
+import { HarbolnasDuabelasDuabelas, HARBOLNAS_DUABELAS_DUABELAS_FRAMES } from "./series/harbolnas-duabelas-duabelas/HarbolnasDuabelasDuabelas";
 import { HihuStandarAlarmPalsu, HIHU_ALARM_PALSU_FRAMES } from "./series/hihu-standar-alarm-palsu/HihuStandarAlarmPalsu";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 import { ScratchStage1 } from "./series/scratch-stage1/ScratchStage1";
@@ -160,6 +161,14 @@ export const RemotionRoot: React.FC = () => {
 				id="HampirMenang"
 				component={HampirMenang}
 				durationInFrames={HAMPIR_MENANG_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="HarbolnasDuabelasDuabelas"
+				component={HarbolnasDuabelasDuabelas}
+				durationInFrames={HARBOLNAS_DUABELAS_DUABELAS_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}

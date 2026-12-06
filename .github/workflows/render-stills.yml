@@ -17,7 +17,7 @@ on:
         required: true
         default: "0.5"
       sweep:
-        description: "Optional repo path to a style-lab sweep JSON ({variants:[{id,props}]}): every frame x every variant in ONE job (L142). Empty = one variant."
+        description: "Optional repo path to a style-lab sweep JSON ({variants:[{id,props}]}): every frame x every variant in ONE job (L167). Empty = one variant."
         required: false
         default: ""
 

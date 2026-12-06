@@ -1648,11 +1648,12 @@
       "id": "L113_QA_DEFECT_CUTAWAY_LABEL_CROPPED",
       "category": "qa_defect",
       "severity": "medium",
-      "weight": 0.95,
-      "recurrence": 2,
+      "weight": 1.0,
+      "recurrence": 3,
       "origin_episodes": [
         "gorengan-lima-ratus",
-        "hampir-menang"
+        "hampir-menang",
+        "harbolnas-duabelas-duabelas"
       ],
       "enforced_by_gate": "qa/gorengan-lima-ratus/defects.json",
       "rule": "QA defect class 'CUTAWAY_LABEL_CROPPED': Cutaway slices too close: S16 RUGI label cut at the left edge; S17/S18 UNTUNG label filled the whole frame; x2 label never visible. Fix: slices re-centred + pulled back (S16 r5.0, S17 r6.4, S18 r8.0, fov 50-54) and x2 label narrowed 2.3 -> 1.9 m. All labels read fully in the final mp4. — fix the root cause and refine this rule via --mode feedback.",
@@ -1710,11 +1711,12 @@
       "id": "L117_QA_DEFECT_SNAP_POSE_POPS",
       "category": "qa_defect",
       "severity": "low",
-      "weight": 0.95,
-      "recurrence": 2,
+      "weight": 1.0,
+      "recurrence": 3,
       "origin_episodes": [
         "gorengan-lima-ratus",
-        "hampir-menang"
+        "hampir-menang",
+        "harbolnas-duabelas-duabelas"
       ],
       "enforced_by_gate": "qa/gorengan-lima-ratus/defects.json",
       "rule": "QA defect class 'SNAP_POSE_POPS': 1-frame pose snaps visible as frame-diff pops in the final mp4 (f717-720 crash-zoom, f976-984 S12 pose step, f1830-1833 end). Same class as ep09 residuals. — fix the root cause and refine this rule via --mode feedback.",
@@ -2073,12 +2075,349 @@
       "gate_change": "scripts/learn_from_episode.py (audit-gates: UNENFORCED for human-only enforcement, NEEDS_GATE_CHANGE when a script-naming lesson lacks gate_change; CAMERA_FRAMING_CLASSES in _defect_enforced_by_gate)"
     },
     {
+      "id": "L142_FLOOR_PLAN_FINGERPRINT_TOO_SIMILAR",
+      "category": "world_building",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "hampir-menang",
+        "gorengan-lima-ratus",
+        "jamu-air-gula"
+      ],
+      "enforced_by_gate": "scripts/qa_floor_plan.mjs [FLOOR_PLAN_TOO_SIMILAR]",
+      "rule": "The floor plan itself must vary, not just its label: the fingerprint (hero lot side + z-bucket, vista x-bucket/mode, street axis, bend/plaza bucket, staging zone) vs each of the last 6 site-planned episodes must stay below 0.60 similarity (weights hero 0.30, vista 0.20, staging 0.20, feature 0.15, axis 0.15). A new episode whose denah matches an old one — same hero lot, same centred vista, same staging zone — fails even when its typology/layout label differs.",
+      "status": "active",
+      "defect_class": "FLOOR_PLAN_TOO_SIMILAR",
+      "qa_evidence": "Layout root-cause report (2026-12-05): hero lot right z=-4 in 4/4 episodes, vista house at (0,0,-27) in 3/4, staging zone identical — while the novelty gates measured LABELS (typology/layout/dressing/cast) and reported the plan as new. Negative control: hampir-menang vs gorengan similarity 0.85 (>= 0.60); synthetic varied plan (hero left z=-15, vista +6, staging north) passes.",
+      "gate_change": "scripts/qa_floor_plan.mjs (commit 9463f8d, branch fix/worldbuilding-adaptasi: [FLOOR_PLAN_TOO_SIMILAR] + floorPlanFingerprint export) + scripts/check_and_render.py (preflight wiring after qa_site_plan) + scripts/qa_contract.mjs (section 14)"
+    },
+    {
+      "id": "L143_HERO_LOT_Z_ROLLED",
+      "category": "world_building",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "hampir-menang",
+        "gorengan-lima-ratus",
+        "jamu-air-gula"
+      ],
+      "enforced_by_gate": "scripts/qa_floor_plan.mjs [FLOOR_PLAN_TOO_SIMILAR] + scripts/qa_set_novelty.mjs [WORLD_TOO_SIMILAR]",
+      "rule": "The hero lot z is ROLLED from buckets {-0.65, -0.40, -0.15, +0.08} x L/2 — never hardcoded, never -4. The old -4 value is not in the bucket set on purpose: it breaks the chain of four episodes with the hero lot in the same place. plan_site avoids the last episodes' hero z (avoidHeroZ from the ledger). A same-typology + same-layout episode with a matching hero lot (side + z-bucket) adds +0.25 to siteSimilarity and fails [WORLD_TOO_SIMILAR] at >= 0.55.",
+      "status": "active",
+      "defect_class": "HERO_LOT_Z_ROLLED",
+      "qa_evidence": "Layout root-cause report: hero lot z=-4 hardcoded even in the L124 fix (plan_site.mjs:87 rolled only the side, never the z); hampir-menang landed 'right' by the same coin as the previous three episodes. SitePlan v2 rolls heroLotZ from a separate RNG stream; v1 output is byte-identical (downgradeToV1).",
+      "gate_change": "src/core/sitePlan.ts + scripts/plan_site.mjs (commit 9c13b75, branch fix/worldbuilding-adaptasi: heroLotZ roll, avoidHeroZ, siteSimilarity +0.25 hero term) + scripts/qa_floor_plan.mjs (commit 9463f8d)"
+    },
+    {
+      "id": "L144_VISTA_OFF_CENTER",
+      "category": "world_building",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "hampir-menang",
+        "gorengan-lima-ratus",
+        "jamu-air-gula"
+      ],
+      "enforced_by_gate": "scripts/qa_site_plan.mjs [SITE_PLAN_DRIFT] + scripts/qa_floor_plan.mjs [FLOOR_PLAN_TOO_SIMILAR]",
+      "rule": "The vista never sits in the middle: vista.x is rolled from {-8, -6, +6, +8} (never 0) at z = -(lengthM/2 + 5); mode 'open' (25%, only where the far-field theme supports an open north end — sawah/kali) means NO vista house at all. A centred vista (0,0,-27) is the old template. world.ts must build the vista where the plan says it is, or the v2 drift check fails.",
+      "status": "active",
+      "defect_class": "VISTA_OFF_CENTER",
+      "qa_evidence": "Layout root-cause report: vista house at [0,0,-27] in 3/4 episodes — the street end every camera looks at was the same centred house. SitePlan v2 rolls vista from a separate RNG stream; qa_site_plan v2 drift parses the vista position.set in world.ts (tolerance 0.01) and fails [SITE_PLAN_DRIFT] on mismatch; mode open fails on any centred vista house.",
+      "gate_change": "src/core/sitePlan.ts + scripts/plan_site.mjs + scripts/qa_site_plan.mjs (commit 9c13b75, branch fix/worldbuilding-adaptasi: vista roll + snippet + v2 drift) + scripts/qa_floor_plan.mjs (commit 9463f8d: vista in the fingerprint)"
+    },
+    {
+      "id": "L145_LAYOUT_FEATURE_FILMED",
+      "category": "world_building",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "hampir-menang"
+      ],
+      "enforced_by_gate": "scripts/qa_floor_plan.mjs [BEND_UNFILMED] [LAYOUT_FEATURE_UNFILMED]",
+      "rule": "A layout feature the cameras never visit is an unbuilt feature: bend needs >=1 shot standing in the side leg (or looking into it); plaza needs staging 360 degrees; dead_end needs >=1 shot from the closed end looking out; t_junction needs >=1 shot travelling the cross-street. A bend that is real geometrically but never filmed — all cameras south of it looking north — is the same as no bend.",
+      "status": "active",
+      "defect_class": "LAYOUT_FEATURE_UNFILMED",
+      "qa_evidence": "Layout root-cause report: the hampir-menang bend is REAL geometrically but NEVER FILMED — all cameras at z <= +2.8 looking north, the bend 6-8 m BEHIND the cameras; its only visible effect was negative (bend-mouth house blocking the S1 start + swallowing the S16 camera). Negative control: hampir-menang audit prints [BEND_UNFILMED]; synthetic varied plan with a camera on the side leg passes.",
+      "gate_change": "scripts/qa_floor_plan.mjs (commit 9463f8d, branch fix/worldbuilding-adaptasi: [BEND_UNFILMED]/[LAYOUT_FEATURE_UNFILMED] from computeStreetLegs legs + plaza AABB)"
+    },
+    {
+      "id": "L146_CROSS_AXIS_AND_S1",
+      "category": "world_building",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "hampir-menang",
+        "gorengan-lima-ratus",
+        "jamu-air-gula"
+      ],
+      "enforced_by_gate": "scripts/qa_floor_plan.mjs [NO_CROSS_AXIS] [S1_COPY_PASTE]",
+      "rule": "Film the street from more than one axis and open somewhere new: at least one in-street shot must look south or east-west (100% north looks fail [NO_CROSS_AXIS]), and shot 1 must not copy a previous episode's shot 1 (subject/startPos/endPos within +/-0.5 m, subject x within +/-2.0 m, fail [S1_COPY_PASTE]). Use the crossAxisEstablishing pattern in the playbook (parallaxRevealShot with the axis flipped: camera at the north end looking south, or across the street). There is no dedicated crossAxisShot helper yet — see the TODO in the playbook; do not invent one inline.",
+      "status": "active",
+      "defect_class": "CROSS_AXIS_AND_S1",
+      "qa_evidence": "Layout root-cause report: all cameras south-southwest looking north in 4/4 episodes; S1 opening shot copy-pasted across episodes (jamu vs gorengan identical except subject.x). Negative controls: hampir-menang in-street looks all north; S1 jamu vs gorengan MATCH. Camera helpers had no vocabulary for other floor plans — all assumed right-lot subject + camera south-southwest looking north.",
+      "gate_change": "scripts/qa_floor_plan.mjs (commit 9463f8d, branch fix/worldbuilding-adaptasi: [NO_CROSS_AXIS] direction classification + [S1_COPY_PASTE] shot-1 comparison from the executed camera evaluator)"
+    },
+    {
+      "id": "L147_HERO_PROP_REAL_CONTENT",
+      "category": "world_building",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_site_plan.mjs [SIGN_EMPTY_TEXT] [SIGN_PLACEHOLDER_TEXT]",
+      "rule": "Every hero prop (scoreboard, warung note, phone screen, queue list, price board, gang sign, ronda schedule, announcement board) MUST display REAL readable story content — numbers, words, or screen text that supports the story. Empty, placeholder ('lorem', 'XXX', 'TODO', 'TEXT HERE'), or scribble lines are an unfinished prop. The lint covers signBoardTex directly and through same-file wrappers (mkLabel, makeNeonBoxSign); a computed/imported title that cannot be traced in the same file is SKIPPED, not failed; createPBRSignPost titles are out of scope.",
+      "status": "active",
+      "defect_class": "HERO_PROP_REAL_CONTENT",
+      "qa_evidence": "Tahap 3 (P5): sign-content lint added to qa_site_plan.mjs with self-test section 6 — clean/direct/wrapper/neon worlds pass; lorem, empty lines, empty arrays, 'XXX' all caught; computed titles skipped. 0 SIGN_ violations in the shipped episodes checked (hampir-menang, hihu-standar-alarm-palsu, gorengan, jamu, lele, dangdut, gosip) — the rule guards the next episode, it does not rewrite the old ones.",
+      "gate_change": "scripts/qa_site_plan.mjs (commit 434d270, branch fix/worldbuilding-adaptasi: P5 sign-content lint [SIGN_EMPTY_TEXT]/[SIGN_PLACEHOLDER_TEXT] + self-test section 6)"
+    },
+    {
+      "id": "L148_NO_RAW_CLONE",
+      "category": "world_building",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_site_plan.mjs [CLONE] + scripts/qa_stills_checklist.mjs [NO_VISIBLE_TWINS]",
+      "rule": "Same-kind objects must never repeat raw: vary at least 2 of position / rotation / colour / scale between any two villagers, houses, warungs, motorbikes, or carts. For crowds vary facing / mode / expr / armPose / prop so (outfit+hair+pose) is >=90% unique across 20 figurants. Honest limit: the outfit bank holds only 18 entries, so above 18 figurants uniqueness can ONLY come from author-written pose/prop variation — the bank alone is not enough. There is NO per-episode clone gate (too fragile for static text); enforcement is the crowd self-test plus the stills checklist.",
+      "status": "active",
+      "defect_class": "NO_RAW_CLONE",
+      "qa_evidence": "Tahap 3 (P6): crowd no-clone self-test in qa_site_plan --self-test section 7 (createVillageCrowd via cast.ts, combos read from the builder key): varied-18 18/18, varied-20 20/20 (bar >=18/20), cloned-24 18/24 (sensitivity control, assert <=19 — proves the metric detects raw cloning and fails if the key is salted with an index).",
+      "gate_change": "scripts/qa_site_plan.mjs (commit 434d270, branch fix/worldbuilding-adaptasi: P6 crowd self-test section 7 [CLONE]) + scripts/qa_stills_checklist.mjs (Tahap 4 commit, this branch: no_visible_twins check)"
+    },
+    {
+      "id": "L149_MOTIVATED_LIGHT_PAIR",
+      "category": "world_building",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_site_plan.mjs [SITE_LIGHT_MISSING] + scripts/qa_stills_checklist.mjs [LIGHT_PAIR_IN_FRAME]",
+      "rule": "Every location MUST build its motivated light pair from its plan (SITE_PLAN.street.lightPair): one WARM and one COOL source that make sense for the place, as VISIBLE objects named light_warm_* and light_cool_* (same pattern as sig_*). In the establishing / first wide shot of each location, at least one of the pair must be visible in frame (the lamp, its flame, the mist — not just its name in world.ts). This is a string-presence gate like the signature gate — not a light simulation.",
+      "status": "active",
+      "defect_class": "MOTIVATED_LIGHT_PAIR",
+      "qa_evidence": "Tahap 1 (P7) + Tahap 3 verification: plan v2 rolls lightPair from the LIGHT_PAIRS table (2 kampung pairs per typology, 14 typologies); world.ts without light objects fails [SITE_LIGHT_MISSING] (exit 1); with light_warm_petromak + light_cool_senja it passes (verified on scratch zz-test-p7, kampung_sawah_pematang, folder removed after verification).",
+      "gate_change": "src/core/sitePlan.ts + scripts/qa_site_plan.mjs (commit 9c13b75, branch fix/worldbuilding-adaptasi: LIGHT_PAIRS + [SITE_LIGHT_MISSING]) + scripts/qa_stills_checklist.mjs (Tahap 4 commit, this branch: light_pair_in_frame check)"
+    },
+    {
+      "id": "L150_STAGING_ZONE_MOVES",
+      "category": "world_building",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "hampir-menang",
+        "gorengan-lima-ratus",
+        "jamu-air-gula"
+      ],
+      "enforced_by_gate": "scripts/qa_floor_plan.mjs [FLOOR_PLAN_TOO_SIMILAR]",
+      "rule": "The staging patch moves: staging.zone is rolled per layout (bend -> bend/north/mid; plaza -> plaza/mid/north; dead_end -> north/mid; t_junction -> mid/south; straight/variable_width -> north/mid/south) and must NOT equal the previous episode's zone (plan_site avoids it via avoidStaging from the ledger/site.ts). The zone is a plan declaration — the gate measures what the cameras actually staged (centroid of in-street looks) and counts a matching zone +0.20 toward [FLOOR_PLAN_TOO_SIMILAR].",
+      "status": "active",
+      "defect_class": "STAGING_ZONE_MOVES",
+      "qa_evidence": "Layout root-cause report: staging centroid zone identical across the reference episodes while the novelty gates saw nothing wrong — the plan never declared a staging zone, so nothing could vary. SitePlan v2 declares staging.zone; plan_site recentFromLedger feeds avoidStaging; the floor-plan fingerprint carries the measured staging zone.",
+      "gate_change": "src/core/sitePlan.ts + scripts/plan_site.mjs (commit 9c13b75, branch fix/worldbuilding-adaptasi: staging roll + avoidStaging) + scripts/qa_floor_plan.mjs (commit 9463f8d: measured staging zone in the fingerprint)"
+    },
+    {
+      "id": "L151_DEPTH_NO_STATIC_GATE",
+      "category": "world_building",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "hampir-menang",
+        "gorengan-lima-ratus",
+        "jamu-air-gula"
+      ],
+      "enforced_by_gate": "scripts/qa_stills_checklist.mjs [DEPTH_FOREGROUND] [DEPTH_LAYERS] + scripts/check_and_render.py [CHECKLIST_BYPASS]",
+      "rule": "Every shot MUST read in layers: foreground (prop/character/edge within ~2.5 m of the camera) + midground (subject + surroundings) + background (houses/vista/far-field/sky). A shot whose background is a single empty wall or one flat plane is a failed shot — shift the camera, add a foreground prop, or change the angle. Close-ups are NOT exempt. DECISION (written, per L141): this lesson is enforced by the stills checklist hard gate — NOT by a static depth gate, because there deliberately is NONE. depthBuckets() in scripts/qa_geometry.mjs is a diagnostic helper only; do NOT write a [SHOT_TOO_FLAT] gate on top of it until a probe is proven on shipped episodes.",
+      "status": "active",
+      "defect_class": "DEPTH_FLAT_SHOT",
+      "qa_evidence": "Tahap 3 (P4) spike verdict: the depthBuckets() ray-grid probe is CORRECT on synthetic controls (layered -> filled=3 flat=false; empty wall -> filled=1; empty -> filled=0), but the candidate rule (flat = filled<3 OR no near hit) FAILS on 52/61 shots of shipped, well-reviewed episodes (hampir-menang 17/21, gorengan 17/20, jamu 18/20 — including the praised plaza close-up S7 gorengan; the only passing gorengan shots were S2/S3/S20, two of them high cranes — the gate would push authors toward crane shots, the opposite of its intent). Measured causes: 10/21 hampir-menang shots sit INSIDE one house AABB (all rays distance 0 -> near=125/125); near hits gorengan 43/2500 rays, jamu 99/2500 (the real foreground is 2D characters + small props, not replay boxes); 9/9 cutaways read far-only/all-miss by construction; wides miss 40-65% of rays (sky/fog, no far-field in the model). Fixing the probe needs character staging from story.ts — out of the spike budget. Enforcement that exists: the checklist items foreground_prop + depth_layers, machine-tracked (verdict + frame required, still file must exist at >=1080 px) and hard-gating the render via check_and_render.py --stage render (L140 [CHECKLIST_BYPASS] closes the direct-dispatch bypass). That is a real script gate, not human-only review — which is why this lesson is created rather than left UNENFORCED.",
+      "gate_change": "scripts/qa_stills_checklist.mjs (Tahap 4 commit, this branch: DEPTH_FOREGROUND + DEPTH_LAYERS checks in COMMON_CHECKS) + scripts/check_and_render.py (render-stage checklist hard gate, L140) — NOTE: scripts/qa_geometry.mjs depthBuckets() (commit 434d270) is a diagnostic helper, NOT a gate; no [SHOT_TOO_FLAT] gate exists by design"
+    },
+    {
+      "id": "L152_EDU_CUTAWAY_NEEDS_BACKDROP",
+      "category": "world_building",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 4,
+      "origin_episodes": [
+        "jamu-air-gula",
+        "gorengan-lima-ratus",
+        "hampir-menang",
+        "gosip-tiga-kampung"
+      ],
+      "enforced_by_gate": "scripts/qa_edu_cutaway.mjs [EDU_VOID_BACKDROP]",
+      "rule": "Every edu cutaway rig MUST build a backdrop — a sky/gradient panel, air-layer bands, or a diorama wall at least 2 m wide behind the mechanism. A rig that is only plinth + objects floating in an empty beige void is a failed cutaway: 4 of the 5 audited episodes played their whole edu phase in a void, and the single episode with a real backdrop (gradient sky + translucent air layers) was visibly the best. Backdrop is the single biggest differentiator, not a detail. Labels pinned to the backdrop plane read as part of a world; labels floating in a void read as a slideshow.",
+      "status": "active",
+      "defect_class": "EDU_VOID_BACKDROP",
+      "qa_evidence": "Edu audit 2026-12-06 (~/workspace/harbolnas/edu-redesign.md): frames at 540x960 from all 5 shipped videos — jamu S16-S18, gorengan S16-S18, hampir-menang S12-S15, gosip S13-S16 show an empty beige void behind the rig; only the inversion rig has a sky panel + air bands. Gate calibration: 4/5 episodes fail [EDU_VOID_BACKDROP], the backdrop episode passes.",
+      "gate_change": "scripts/qa_edu_cutaway.mjs (commit 829e020, branch fix/edu-visual-redesign: [EDU_VOID_BACKDROP] — wide sky/backdrop/band mesh check + --self-test)"
+    },
+    {
+      "id": "L153_EDU_LABEL_MIN_SIZE",
+      "category": "world_building",
+      "severity": "high",
+      "weight": 0.95,
+      "recurrence": 6,
+      "origin_episodes": [
+        "jamu-air-gula",
+        "gosip-tiga-kampung",
+        "dangdut-tiga-kampung",
+        "harbolnas-duabelas-duabelas"
+      ],
+      "enforced_by_gate": "scripts/qa_edu_cutaway.mjs [EDU_LABEL_TOO_SMALL]",
+      "rule": "Every cutaway label MUST be at least 0.5 m wide AND fontSize >= 40 (title labels fontSize >= 50). L047's 0.36 m value labels are SUPERSEDED — they were still unreadable in pixels (a shipped episode's 4,2/4,6/4,7 graph values read as blank white cards). Title fontSize 34-38 is too small for a main label. A label the viewer cannot read in a 540 px still is set dressing, not evidence — make it bigger or delete it. Keep labels out of the subtitle band (bottom 25% of frame) and off the portrait frame edges.",
+      "status": "active",
+      "defect_class": "EDU_LABEL_TOO_SMALL",
+      "qa_evidence": "Edu audit 2026-12-06: jamu title fontSize 38 + Parkinson label 34 (cut at frame edge, hit by subtitle); gosip value labels 0.36 m unreadable + title fontSize 38 cut at left edge; dangdut kampung plaques 0.42 m unreadable + bass plaque fontSize 38. Gate calibration: 3/5 episodes fail [EDU_LABEL_TOO_SMALL].",
+      "gate_change": "scripts/qa_edu_cutaway.mjs (commit 829e020, branch fix/edu-visual-redesign: [EDU_LABEL_TOO_SMALL] — label width/fontSize parse + --self-test)"
+    },
+    {
+      "id": "L154_EDU_BELT_NEVER_FLIPPED",
+      "category": "cutaway",
+      "severity": "critical",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "jamu-air-gula",
+        "gosip-tiga-kampung"
+      ],
+      "enforced_by_gate": "scripts/qa_edu_cutaway.mjs [EDU_BELT_FLIPPED]",
+      "rule": "Belt/ring text MUST be drawn normally with repeat.x = 1 — never flipped, never canvas-mirrored (L060 restated as a machine gate). Any repeat.x = -1 or scale(-1,...) in cutaway rig code fails the gate, even if it sits in a comment-free code path. Prefer avoiding belts entirely in new designs (the Diderot redesign uses no belt): a rotating text ring reads as random letters from several orbit angles even when the texture itself is correct.",
+      "status": "active",
+      "defect_class": "EDU_BELT_FLIPPED",
+      "qa_evidence": "Edu audit 2026-12-06: a shipped episode's sentence belt still reads as reversed fragments ('...PAANG') from some orbit angles despite L060's repeat.x = 1 fix in code. Gate check strips comments before matching so prose about the fix cannot false-positive (first calibration run caught exactly that).",
+      "gate_change": "scripts/qa_edu_cutaway.mjs (commit 829e020, branch fix/edu-visual-redesign: [EDU_BELT_FLIPPED] — comment-stripped repeat.x/scale scan + --self-test)"
+    },
+    {
+      "id": "L155_EDU_BRAIN_NEEDS_READABLE_DETAIL",
+      "category": "world_building",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 3,
+      "origin_episodes": [
+        "jamu-air-gula",
+        "gorengan-lima-ratus",
+        "hampir-menang"
+      ],
+      "enforced_by_gate": "scripts/qa_edu_cutaway.mjs [EDU_BRAIN_FLAT_SPHERE]",
+      "rule": "A brain (or any organic hero object) MUST NOT be a bare SphereGeometry with emissive glow — that reads as a pink ball, not a brain, and the same ball recurred in 3 of 5 episodes. Surface detail MUST read in pixels: gyri tubes radius >= 0.05 m AND gyri colour at least ΔRGB 60 away from the brain colour. Detail that exists in code but vanishes in a 540 px still (one audited rig: r=0.035 gyri in near-identical colour to the brain) counts as NO detail. If you cannot make the detail read, do not use a brain at all — visualise the mechanism with real objects instead (Diderot redesign: no brain).",
+      "status": "active",
+      "defect_class": "EDU_BRAIN_FLAT_SPHERE",
+      "qa_evidence": "Edu audit 2026-12-06: jamu brain = sphere + 3 gyri tubes r=0.035 colour #c96a4e on brain #e07856 (ΔRGB 39) — invisible in every extracted frame, reads as a peach egg; gorengan + hampir-menang brains = bare spheres, no gyri at all. Gate calibration: 3/3 brain rigs fail [EDU_BRAIN_FLAT_SPHERE]; brain-less rigs skip the token.",
+      "gate_change": "scripts/qa_edu_cutaway.mjs (commit 829e020, branch fix/edu-visual-redesign: [EDU_BRAIN_FLAT_SPHERE] — sphere + gyri radius/colour-contrast check + --self-test)"
+    },
+    {
+      "id": "L156_EDU_MECHANISM_MUST_MOVE",
+      "category": "world_building",
+      "severity": "high",
+      "weight": 0.9,
+      "recurrence": 2,
+      "origin_episodes": [
+        "gorengan-lima-ratus",
+        "hampir-menang"
+      ],
+      "enforced_by_gate": "scripts/qa_edu_cutaway.mjs [EDU_MECHANISM_STATIC]",
+      "rule": "The edu mechanism MUST visibly change state on screen during the cutaway — curve travel on a non-brain target, continuous rotation, a rotation with amplitude >= 0.05 rad, or a stepped state change on at least one mechanism material (meter/bar/ring/bass). Brain-only pulsing (emissive/scale) does NOT count, and sub-visible motion does not count: one audited balance beam moved ±0.012 rad (±0.7 deg) — the loss-aversion tip never happened on screen. If the lesson is 'X causes Y', the viewer must SEE X cause Y, not read it on a plaque.",
+      "status": "active",
+      "defect_class": "EDU_MECHANISM_STATIC",
+      "qa_evidence": "Edu audit 2026-12-06: gorengan beam tilt ±0.012 rad (update() only pulses the brain); hampir-menang update() only pulses brain emissive/scale — tubes, bars, labels all static. Gate calibration: both fail [EDU_MECHANISM_STATIC]; the three rigs with travelling bubbles/pulses or stepping meters pass.",
+      "gate_change": "scripts/qa_edu_cutaway.mjs (commit 829e020, branch fix/edu-visual-redesign: [EDU_MECHANISM_STATIC] — update(t) motion analysis + --self-test)"
+    },
+    {
+      "id": "L157_QA_DEFECT_HERO_PROP_CROPPED",
+      "category": "qa_defect",
+      "severity": "medium",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "harbolnas-duabelas-duabelas"
+      ],
+      "enforced_by_gate": "qa/harbolnas-duabelas-duabelas/defects.json",
+      "rule": "QA defect class 'HERO_PROP_CROPPED': S19 left garment cut at the left edge in all 3 R1 stills. Fix (commit 64338a4): recenter subject to [-0.2,1.5,140], lookDrift 0.7->0.35, wide end back to z=148.4, DofStop f1458 focus updated. Verified whole in the final mp4 (f1500: all three garments + price tags in frame). Root cause: edu rig framed for the centre garment and never checked at the wide end. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "HERO_PROP_CROPPED",
+      "qa_evidence": "S19 left garment cut at the left edge in all 3 R1 stills. Fix (commit 64338a4): recenter subject to [-0.2,1.5,140], lookDrift 0.7->0.35, wide end back to z=148.4, DofStop f1458 focus updated. Verified whole in the final mp4 (f1500: all three garments + price tags in frame). Root cause: edu rig framed for the centre garment and never checked at the wide end."
+    },
+    {
+      "id": "L158_QA_DEFECT_KNEEL_READS_STANDING",
+      "category": "qa_defect",
+      "severity": "medium",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "harbolnas-duabelas-duabelas"
+      ],
+      "enforced_by_gate": "qa/harbolnas-duabelas-duabelas/defects.json",
+      "rule": "QA defect class 'KNEEL_READS_STANDING': S7 'sujud syukur': kneel read as standing (0.42*HH drop, straight legs) in R1 stills. Fix (commit 64338a4, toon.ts kneel branch only): crouchDrop 1.0*HH + knees-on-ground legs (crouch unchanged; only harbolnas uses kneel). Root cause: the kneel pose reused the crouch drop value, which is a half-crouch, not a kneel. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "KNEEL_READS_STANDING",
+      "qa_evidence": "S7 'sujud syukur': kneel read as standing (0.42*HH drop, straight legs) in R1 stills. Fix (commit 64338a4, toon.ts kneel branch only): crouchDrop 1.0*HH + knees-on-ground legs (crouch unchanged; only harbolnas uses kneel). Root cause: the kneel pose reused the crouch drop value, which is a half-crouch, not a kneel."
+    },
+    {
+      "id": "L159_QA_DEFECT_MIRROR_REFLECTION_BURIED",
+      "category": "qa_defect",
+      "severity": "medium",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "harbolnas-duabelas-duabelas"
+      ],
+      "enforced_by_gate": "qa/harbolnas-duabelas-duabelas/defects.json",
+      "rule": "QA defect class 'MIRROR_REFLECTION_BURIED': Mirror dull-jacket reflection was buried inside the solid frame box (frame front +0.02, jacket z=-0.01) -> blank brown board in R1 stills. Fix (commit 64338a4): jacket/sleeves to z=0.035, glass to z=0.055. Root cause: reflection plane and frame front were coplanar; the reflection lost the z-fight. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "MIRROR_REFLECTION_BURIED",
+      "qa_evidence": "Mirror dull-jacket reflection was buried inside the solid frame box (frame front +0.02, jacket z=-0.01) -> blank brown board in R1 stills. Fix (commit 64338a4): jacket/sleeves to z=0.035, glass to z=0.055. Root cause: reflection plane and frame front were coplanar; the reflection lost the z-fight."
+    },
+    {
+      "id": "L160_QA_DEFECT_CUTAWAY_TOP_VOID",
+      "category": "qa_defect",
+      "severity": "low",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "harbolnas-duabelas-duabelas"
+      ],
+      "enforced_by_gate": "qa/harbolnas-duabelas-duabelas/defects.json",
+      "rule": "QA defect class 'CUTAWAY_TOP_VOID': S17 Diderot board in the final mp4 (f1310): top ~40% of the 9:16 frame is empty beige backdrop above the rig — the R1 pull-back that fit the title2 label created the void. Same pattern as L_FB_FRAMING_CUTAWAY_SLICE_FRAMING_MU (top 35-45% empty). Fix: tighten the slice centre / fill the top band (raise the rig, hang a sign or string lights into the upper band) instead of only pulling the dolly back. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "CUTAWAY_TOP_VOID",
+      "qa_evidence": "S17 Diderot board in the final mp4 (f1310): top ~40% of the 9:16 frame is empty beige backdrop above the rig — the R1 pull-back that fit the title2 label created the void. Same pattern as L_FB_FRAMING_CUTAWAY_SLICE_FRAMING_MU (top 35-45% empty). Fix: tighten the slice centre / fill the top band (raise the rig, hang a sign or string lights into the upper band) instead of only pulling the dolly back."
+    },
+    {
+      "id": "L161_QA_DEFECT_PACING_BELOW_SPEC",
+      "category": "qa_defect",
+      "severity": "medium",
+      "weight": 0.9,
+      "recurrence": 1,
+      "origin_episodes": [
+        "harbolnas-duabelas-duabelas"
+      ],
+      "enforced_by_gate": "qa/harbolnas-duabelas-duabelas/defects.json",
+      "rule": "QA defect class 'PACING_BELOW_SPEC': Delivered 2.52 words/s vs the brief spec >=2.95 w/s (176 words / 69.75 s); qa_voice_acting WARN [ACTING_WPS] + qa_story_variety WARN [CHANNEL_WPS] (channel band 2.9-3.3). Preflight passed with warnings and the episode shipped as-is. Fix: treat the brief pacing floor as a hard spec — re-time (cut words) or re-TTS when w/s lands below the target band; do not ship on a warning. — fix the root cause and refine this rule via --mode feedback.",
+      "status": "active",
+      "defect_class": "PACING_BELOW_SPEC",
+      "qa_evidence": "Delivered 2.52 words/s vs the brief spec >=2.95 w/s (176 words / 69.75 s); qa_voice_acting WARN [ACTING_WPS] + qa_story_variety WARN [CHANNEL_WPS] (channel band 2.9-3.3). Preflight passed with warnings and the episode shipped as-is. Fix: treat the brief pacing floor as a hard spec — re-time (cut words) or re-TTS when w/s lands below the target band; do not ship on a warning."
+    },
+    {
       "category": "pipeline",
       "weight": 1.0,
       "recurrence": 1,
       "origin_episodes": [],
       "status": "active",
-      "id": "L142_STYLE_LAB_SWEEP_ONE_JOB",
+      "id": "L167_STYLE_LAB_SWEEP_ONE_JOB",
       "severity": "major",
       "defect_class": "SWEEP_SCHEMA",
       "enforced_by_gate": "scripts/render-still.mjs [SWEEP_SCHEMA] + scripts/sweep_sheet.py [SWEEP_INCOMPLETE]",
@@ -2092,7 +2431,7 @@
       "recurrence": 1,
       "origin_episodes": [],
       "status": "active",
-      "id": "L143_STYLE_LAB_CLIP_MODE",
+      "id": "L168_STYLE_LAB_CLIP_MODE",
       "severity": "critical",
       "defect_class": "CLIP_TOO_LONG",
       "enforced_by_gate": "scripts/check_and_render.py --stage clip [CLIP_GRID_NOT_GREEN] [CLIP_TOO_LONG] + .github/workflows/render-sharded.yml checklist-gate [CLIP_TOO_LONG]",
@@ -2106,7 +2445,7 @@
       "recurrence": 1,
       "origin_episodes": [],
       "status": "active",
-      "id": "L144_PAPERWORLD_T0_GATE",
+      "id": "L169_PAPERWORLD_T0_GATE",
       "severity": "major",
       "defect_class": "PAPER_LOOK_SCHEMA",
       "enforced_by_gate": "scripts/qa_paperworld.mjs [PAPER_LOOK_SCHEMA] [PAPER_LOOK_LOCKED] [PAPER_SCENE_SCHEMA] [PAPER_PROBES_DRIFT] [PAPER_REF_FRAME_MISSING] [PAPER_GRID_SCHEMA] + scripts/qa_paperlab_framing.mjs [PAPER_HERO_OFFFRAME] [PAPER_HERO_OCCLUDED] [PAPER_FACING] [PAPER_HERO_SCALE] [PAPER_SUBJECT_CROPPED] [PAPER_SUBJECT_OCCLUDED]",
@@ -2115,7 +2454,7 @@
       "gate_change": "scripts/qa_paperworld.mjs (+ --self-test 9 cases); src/core/paperWorld.ts resolvePaperLook; scripts/qa_paperlab_framing.mjs + src/lab/paperworld/framingProbe.ts (real world built in Node, geometry-only framing/occlusion/facing per probe; caught the card probe aiming off the hero before any cloud job); framing contract per shot (scene.json frame.hero_h/whole/subjects) after the first cloud probe sheet showed the hero filling 97 % of a close-up, the portal hidden behind the hero's head and the label card cut by the frame"
     },
     {
-      "id": "L145_CONTINUITY_ON_DATA",
+      "id": "L170_CONTINUITY_ON_DATA",
       "category": "pipeline",
       "severity": "critical",
       "weight": 1.0,
@@ -2129,7 +2468,7 @@
       "gate_change": "scripts/qa_continuity.mjs (adapter adaptPaperScene + checkBoard, --self-test 8 broken + 3 declared + clean); scripts/check_and_render.py lab stages run it"
     },
     {
-      "id": "L146_SWEEP_DEAD_PARAM",
+      "id": "L171_SWEEP_DEAD_PARAM",
       "category": "pipeline",
       "severity": "major",
       "weight": 1.0,
@@ -2143,7 +2482,7 @@
       "gate_change": "scripts/check_and_render.py (lab_dead_params, [SWEEP_DEAD_PARAM]); src/core/paperWorld.ts PaperExposureEffect; src/lab/paperworld/PaperLab.tsx"
     },
     {
-      "id": "L147_PAPER_FACE_BURIED",
+      "id": "L165_PAPER_FACE_BURIED",
       "category": "pipeline",
       "severity": "critical",
       "weight": 1.0,
@@ -2157,7 +2496,7 @@
       "gate_change": "src/core/paperPuppet.ts (zk layer scaling, puppet:face/puppet:headdisc names); src/lab/paperworld/framingProbe.ts faceLayering()"
     },
     {
-      "id": "L148_PAPER_VOID_VISIBLE",
+      "id": "L166_PAPER_VOID_VISIBLE",
       "category": "pipeline",
       "severity": "high",
       "weight": 1.0,
