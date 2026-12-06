@@ -669,7 +669,7 @@ def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames:
           f"python .agents/skills/style-lab/scripts/look_compare.py --ref {cfg['ref_frames']} --ours <probe dir> --json ...", flush=True)
 
 
-def lab_clip(lab: str, frame_start: int, frame_end: int, ref: str | None, scale: str) -> None:
+def lab_clip(lab: str, frame_start: int, frame_end: int, ref: str | None, scale: str, comp: str | None = None, user_override: str | None = None) -> None:
     cfg = lab_config(lab)
     run(["node", "scripts/qa_paperworld.mjs"])
     run(["node", "scripts/qa_paperlab_framing.mjs"])
@@ -677,7 +677,10 @@ def lab_clip(lab: str, frame_start: int, frame_end: int, ref: str | None, scale:
     with open(cfg["grid_status"], encoding="utf-8") as fh:
         grid = json.load(fh)
     not_green = {k: v for k, v in grid["probes"].items() if v != "pass"}
-    if not_green:
+    if not_green and user_override:
+        # the user may ask for a sample video before the grid is green; their words are recorded with the clip
+        print(f"[CLIP_GRID_NOT_GREEN] grid not green {not_green} -> USER OVERRIDE: {user_override!r}", flush=True)
+    elif not_green:
         raise RuntimeError(f"[CLIP_GRID_NOT_GREEN] probe grid not green: {not_green}. FIX: tune until every probe is pass "
                            f"in {cfg['grid_status']} (user rule: no video before the grid is perfect)")
     span = frame_end - frame_start + 1
@@ -688,15 +691,16 @@ def lab_clip(lab: str, frame_start: int, frame_end: int, ref: str | None, scale:
     t0 = time.time()
     out_name = f"lab-{lab}-f{frame_start}-{frame_end}.mp4"
     run_id = trigger_and_wait_workflow("render-sharded.yml", {
-        "comp": cfg["comp"], "frame_start": str(frame_start), "frame_end": str(frame_end), "scale": scale,
-        "crf": "18", "shards": "2", "concurrency": "2", "audio_path": "", "out_name": out_name, "checklist_green": "clip",
+        "comp": comp or cfg["comp"], "frame_start": str(frame_start), "frame_end": str(frame_end), "scale": scale,
+        "crf": "18", "shards": "4", "concurrency": "2", "audio_path": "", "out_name": out_name, "checklist_green": "clip",
     }, poll_sec=15, ref=ref)
     out_dir = os.path.join("out", "lab", lab, run_id)
     os.makedirs(out_dir, exist_ok=True)
     run(["gh", "run", "download", run_id, "-n", "stitched", "-D", out_dir])
     with open(os.path.join(out_dir, "clip_trigger.json"), "w", encoding="utf-8") as fh:
         json.dump({"via": "scripts/check_and_render.py --stage clip", "lab": lab, "run_id": run_id, "ref": ref,
-                   "frames": [frame_start, frame_end], "grid": "green", "wall_s": round(time.time() - t0)}, fh, indent=2)
+                   "frames": [frame_start, frame_end], "comp": comp or cfg["comp"], "grid": "override" if not_green else "green",
+                   "user_override": user_override if not_green else None, "wall_s": round(time.time() - t0)}, fh, indent=2)
     print(f"[LAB CLIP READY] {os.path.join(out_dir, out_name)} | next: python .agents/skills/style-lab/scripts/video_bench.py "
           f"<clip> --against <reference.mp4>", flush=True)
 
@@ -713,6 +717,7 @@ def main():
     ap.add_argument("--ref", default=None, help="git ref (branch) to dispatch the workflow on; default = default branch")
     ap.add_argument("--frames", default=None, help="Comma-separated frame list for the stills stage; when omitted, auto-generated from the story SHOTS (mid-shot per shot + u~=0.05/0.95 for moving-camera shots)")
     ap.add_argument("--frame-end", type=int, default=0)
+    ap.add_argument("--user-override", default=None, help="clip: the user's own words asking for a clip before the probe grid is green (recorded in clip_trigger.json)")
     ap.add_argument("--rebuild-audio", action="store_true")
     ap.add_argument("--legacy", action="store_true", help="Exempt frozen historical pre-v3.3 episode from new-episode novelty locks")
     args = ap.parse_args()
@@ -723,7 +728,7 @@ def main():
         if args.stage == "lab-stills":
             lab_stills(args.lab, args.sweep, args.scale, args.ref, args.frames)
         else:
-            lab_clip(args.lab, args.frame_start, args.frame_end, args.ref, args.scale)
+            lab_clip(args.lab, args.frame_start, args.frame_end, args.ref, args.scale, args.comp, args.user_override)
         return
     if not args.slug or not args.comp:
         ap.error("--slug and --comp are required for episode stages")
