@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-07 01:53 WIB — L-MUS-012 prop readability gate shipped (2026-12-07 ~02:40 WIB)
+
+- HEAD at writing: `5de8087`
+
+ROOT FIX for the revision loop (user 01:09 WIB: re-stills = system defect, cost ballooning esp. tokens). Measured: 12 fix rounds over 7 episodes (gosip 1, jamu 3, gorengan 3, hampir-menang 2, harbolnas 1, mau-uduk-gak 1, adu-sawer 1; 15 incl. dangdut 3) — every one hero props that READ as something else, caught only at stills. Gate scripts/qa_prop_readability.mjs (commit 9b3a3f7): real-builder replay + projection; tokens [PROP_FEATURE] [PROP_FEATURE_LOW_CONTRAST] [PROP_FLOATING] [PROP_LABEL] [PROP_LABEL_LOW_CONTRAST] [PROP_UNREGISTERED] [FACE_PROFILE_DIALOGUE] [BOARD_CLIPPED] [PROP_NEVER_VISIBLE]. Wired into check_and_render.py preflight + qa_contract.mjs §17; verified_props.json seeded (red motorbike rig, mau-uduk-gak S2/S4/S6/S10/S13/S15) + reuse rule in playbook §1D/§3-13d. Evidence: --self-test PASS (11 negative controls, 6 positive controls, old adu-sawer numbers fail thresholds, PASSES mau-uduk-gak); current adu-sawer FAILS 16 violations (all unfixed classes); harbolnas 1 borderline (kardus face 92% S20). tsc clean; eslint only pre-existing no-undef noise (same as other gates). Lesson L-MUS-012 (commit 1011161). Pushed 5de8087. Two probe corrections: 'goat never visible' was an artifact of the misplaced rope (world-coord rope parented to rotated goat group, renders ~13 m away — real episode bug, flagged for the adu-sawer coordinator, NOT fixed here); 'warung spanduk clipped S7/S12' was wrong (fully out of frame). NOTE: I accidentally ran 'git stash' mid-task and immediately popped it — no work lost (coordinator R1 commits were already on origin). NOTE: push needed a merge commit (5de8087) because origin moved (b62148e lock release) while my commits were unpushed; ff-only was impossible, no --force used.
+
 ## 2026-12-07 00:24 WIB — adu-sawer BUILD DONE — preflight GREEN 2x (EXIT 0, runs 5-6 on final code)
 
 - HEAD at writing: `71216d4`
