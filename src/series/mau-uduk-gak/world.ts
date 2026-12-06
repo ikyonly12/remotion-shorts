@@ -142,6 +142,11 @@ const PHONE_PROP: HeldProp = { kind: "phone" };
 
 // ---------------------------------------------------------------------------
 // Asset loading (CC0: day HDRI for the bright-afternoon street + chamber)
+// Day HDRI is kiara_3_morning_1k.hdr — the repo's bright daylight HDRI
+// (jamu-air-gula uses it as `morning`, dangdut/gosip as `golden`).
+// Previously the `day` key loaded cobblestone_street_night_1k.hdr (a NIGHT
+// HDRI inherited from harbolnas) — fixed 2026-12-06 retime: a night HDRI
+// under a day key would tint the bright-afternoon street cold/dark.
 // ---------------------------------------------------------------------------
 let loadedPack: { assets: LoadedAssets } | null = null;
 let loadPromise: Promise<{ assets: LoadedAssets }> | null = null;
@@ -150,7 +155,7 @@ export function waitMauUdukGakAssets(): Promise<{ assets: LoadedAssets }> {
   if (!loadPromise) {
     loadPromise = preloadAssetPack({
       hdris: {
-        day: "pbr/hdri/cobblestone_street_night_1k.hdr",
+        day: "pbr/hdri/kiara_3_morning_1k.hdr",
       },
       pbr: [
         "asphalt_02",
@@ -688,7 +693,7 @@ export function createMauUdukGakWorld(): StoryWorld {
     // S11 crowd riders: ride east (side leg) / south (main leg) into their
     // arrival spots over the shot, wheels spinning, kickstands up.
     if (shotId === 11) {
-      const u11 = clamp01((f - 940) / 110);
+      const u11 = clamp01((f - 715) / 86);
       [...CROWD_SIDE_LEG_POS, ...CROWD_MAIN_LEG_POS].forEach((end, i) => {
         const rig = crowdRigObjs[i];
         const isSide = i < CROWD_SIDE_LEG_POS.length;
@@ -709,8 +714,8 @@ export function createMauUdukGakWorld(): StoryWorld {
 
     // L036: one lip-sync call per on-screen speaker (narrator exempt —
     // this format has no narrator; VO shots get no lip call, so mouths
-    // stay closed. WORDS is an ESTIMATE until voice lands, so every call
-    // currently returns closed mouths.)
+    // stay closed. WORDS is the REAL retimed timing (1938f), so every call
+    // tracks the real voice.)
     const lipPakRt = lipSyncAt(t, WORDS, "pak_rt");
     const lipBuSiti = lipSyncAt(t, WORDS, "bu_siti");
     const lipPakUdin = lipSyncAt(t, WORDS, "pak_udin");

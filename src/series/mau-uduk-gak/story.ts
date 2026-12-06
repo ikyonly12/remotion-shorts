@@ -1,18 +1,17 @@
 // Story timeline, 22 dynamic Camera Grammar v3.3 shots, rack-focus DoF
 // stops & impact kicks for "Mau Uduk Gak"
-// (mau-uduk-gak, EST 68.2 s @ 30fps = 2045f).
+// (mau-uduk-gak, RETIMED 64.6 s @ 30fps = 1938f).
 //
-// TIMING — ESTIMATE (pre-voice): `voice/words.json` is currently an
-// ESTIMATED timing (154 words, generated from lines.json + the breakdown
-// shot spans; 2.26 w/s — below the 2.95 target, 0.04 under the 2.3
-// [ACTING_WPS] floor). The frame table below (shot boundaries, kicks,
-// DoF stops) is locked word-by-word to that estimate; the retime worker
-// re-locks it to the REAL ElevenLabs timings after TTS (trim inter-line
-// gaps first, then cut words from L7 "Helm saya mana?" then the Warren
-// clause in L13 — never speed the voice up).
+// TIMING — REAL (retimed 2026-12-06 from the real ElevenLabs
+// `voice/words.json`: 154 words, last word ends 64.59 s, 2.39 w/s).
 // Every shot starts on the first word of its phrase and ends on the next
 // shot's first word, so inter-beat pauses ride on the outgoing shot's tail
-// (jamu-air-gula retime precedent).
+// (jamu-air-gula retime precedent). Shot starts are round(word.s * 30);
+// split lines cut at the phrase boundary (L7 "Helm", L10 "Semua",
+// L12 "Kuping", L13 "Itu"/"Warren", L14 "Sambil"). Shortest shots are
+// real voice timings, not padding: S8 "Helm saya mana?" = 30f (1.0 s),
+// S14 "Namanya mondegreen." = 32f (1.1 s). Longest shot S22 = 172f
+// (5.7 s, under the 6.5 s [CHECK SHOTS] cap); mean shot 2.94 s.
 //
 // ROOT CAUSE — gh_street_mau_uduk_gak_b6 (found by qa_occlusion /
 // qa_sightline, 2026-12-06): the e10 street's bend-corner house b6 has a
@@ -77,8 +76,8 @@
 //    phone (0.9, 1.05, 79.6) by ~0.5 m — the macro looks AT the phone.
 //  - S13 rack focus: fromTarget is the motor row / crowd at (-2.6, 1.2,
 //    -2) (8.5 m south), not the bend riders — the crowd behind Pak RT
-//    in THIS shot is the parked row, and the rack starts at f1110 (the
-//    shot start, satisfying G10) and ends f1160 (face).
+//    in THIS shot is the parked row, and the rack starts at f911 (the
+//    shot start, satisfying G10) and ends f961 (face).
 import {
   Cam,
   DofStop,
@@ -112,7 +111,7 @@ import {
 
 import rawWords from "./voice/words.json";
 
-export const TOTAL = 2045; // 68.2s @ 30fps (ESTIMATE — retime after real TTS)
+export const TOTAL = 1938; // 64.6s @ 30fps (RETIMED from real voice/words.json — last word ends 64.59 s)
 export const TOTAL_FRAMES = TOTAL;
 export const WORDS = rawWords as WordTiming[];
 
@@ -127,65 +126,65 @@ export const SHOT_BEATS: Record<number, number> = {
 export const CUTAWAY_Z = 140;
 
 export const SHOTS: ShotSpec[] = [
-  { id: 1, a: 0, b: 60, light: "day", scene: "warung_front", subject: "hp_pak_rt" },
-  { id: 2, a: 60, b: 140, light: "day", scene: "street_bend", subject: "bu_siti_moto", transition: "dissolve", dissolveFrames: 12 },
-  { id: 3, a: 140, b: 250, light: "day", scene: "warung_front", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 4, a: 250, b: 340, light: "day", scene: "street_bend", subject: "bu_siti", transition: "dissolve", dissolveFrames: 12 },
-  { id: 5, a: 340, b: 450, light: "day", scene: "warung_front", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 6, a: 450, b: 540, light: "day", scene: "street_bend", subject: "bu_siti", transition: "dissolve", dissolveFrames: 12 },
-  { id: 7, a: 540, b: 630, light: "day", scene: "street_bend", subject: "pak_udin_moto", transition: "dissolve", dissolveFrames: 8 },
-  { id: 8, a: 630, b: 720, light: "day", scene: "warung_front", subject: "pak_udin", transition: "dissolve", dissolveFrames: 12 },
-  { id: 9, a: 720, b: 820, light: "day", scene: "warung_front", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 10, a: 820, b: 940, light: "day", scene: "street_bend", subject: "bu_siti_moto", transition: "dissolve", dissolveFrames: 12 },
-  { id: 11, a: 940, b: 1050, light: "day", scene: "street_bend", subject: "crowd", transition: "dissolve", dissolveFrames: 8 },
-  { id: 12, a: 1050, b: 1110, light: "day", scene: "street_bend", subject: "pak_udin", transition: "dissolve", dissolveFrames: 8 },
-  { id: 13, a: 1110, b: 1230, light: "day", scene: "warung_front", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 14, a: 1230, b: 1320, light: "indoor", scene: "cutaway_lab", subject: "rig_lab_suara", transition: "dissolve", dissolveFrames: 12 },
-  { id: 15, a: 1320, b: 1410, light: "day", scene: "warung_front", subject: "pak_udin", transition: "dissolve", dissolveFrames: 12 },
-  { id: 16, a: 1410, b: 1520, light: "indoor", scene: "cutaway_lab", subject: "rig_lab_suara", transition: "dissolve", dissolveFrames: 12 },
-  { id: 17, a: 1520, b: 1590, light: "day", scene: "warung_front", subject: "bu_siti", transition: "dissolve", dissolveFrames: 12 },
-  { id: 18, a: 1590, b: 1690, light: "indoor", scene: "cutaway_lab", subject: "rig_lab_suara", transition: "dissolve", dissolveFrames: 12 },
-  { id: 19, a: 1690, b: 1780, light: "day", scene: "teras_rt", subject: "hp_pak_rt_teras", transition: "dissolve", dissolveFrames: 12, timeJump: true },
-  { id: 20, a: 1780, b: 1840, light: "day", scene: "teras_rt", subject: "pak_rt", transition: "cut" },
-  { id: 21, a: 1840, b: 1910, light: "day", scene: "street_bend", subject: "bu_siti", transition: "dissolve", dissolveFrames: 12 },
-  { id: 22, a: 1910, b: TOTAL, light: "day", scene: "warung_front", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 1, a: 0, b: 38, light: "day", scene: "warung_front", subject: "hp_pak_rt" },
+  { id: 2, a: 38, b: 80, light: "day", scene: "street_bend", subject: "bu_siti_moto", transition: "dissolve", dissolveFrames: 12 },
+  { id: 3, a: 80, b: 172, light: "day", scene: "warung_front", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 4, a: 172, b: 261, light: "day", scene: "street_bend", subject: "bu_siti", transition: "dissolve", dissolveFrames: 12 },
+  { id: 5, a: 261, b: 356, light: "day", scene: "warung_front", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 6, a: 356, b: 417, light: "day", scene: "street_bend", subject: "bu_siti", transition: "dissolve", dissolveFrames: 12 },
+  { id: 7, a: 417, b: 497, light: "day", scene: "street_bend", subject: "pak_udin_moto", transition: "dissolve", dissolveFrames: 8 },
+  { id: 8, a: 497, b: 527, light: "day", scene: "warung_front", subject: "pak_udin", transition: "dissolve", dissolveFrames: 12 },
+  { id: 9, a: 527, b: 595, light: "day", scene: "warung_front", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 10, a: 595, b: 715, light: "day", scene: "street_bend", subject: "bu_siti_moto", transition: "dissolve", dissolveFrames: 12 },
+  { id: 11, a: 715, b: 801, light: "day", scene: "street_bend", subject: "crowd", transition: "dissolve", dissolveFrames: 8 },
+  { id: 12, a: 801, b: 911, light: "day", scene: "street_bend", subject: "pak_udin", transition: "dissolve", dissolveFrames: 8 },
+  { id: 13, a: 911, b: 1056, light: "day", scene: "warung_front", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 14, a: 1056, b: 1088, light: "indoor", scene: "cutaway_lab", subject: "rig_lab_suara", transition: "dissolve", dissolveFrames: 12 },
+  { id: 15, a: 1088, b: 1190, light: "day", scene: "warung_front", subject: "pak_udin", transition: "dissolve", dissolveFrames: 12 },
+  { id: 16, a: 1190, b: 1273, light: "indoor", scene: "cutaway_lab", subject: "rig_lab_suara", transition: "dissolve", dissolveFrames: 12 },
+  { id: 17, a: 1273, b: 1387, light: "day", scene: "warung_front", subject: "bu_siti", transition: "dissolve", dissolveFrames: 12 },
+  { id: 18, a: 1387, b: 1475, light: "indoor", scene: "cutaway_lab", subject: "rig_lab_suara", transition: "dissolve", dissolveFrames: 12 },
+  { id: 19, a: 1475, b: 1539, light: "day", scene: "teras_rt", subject: "hp_pak_rt_teras", transition: "dissolve", dissolveFrames: 12, timeJump: true },
+  { id: 20, a: 1539, b: 1668, light: "day", scene: "teras_rt", subject: "pak_rt", transition: "cut" },
+  { id: 21, a: 1668, b: 1766, light: "day", scene: "street_bend", subject: "bu_siti", transition: "dissolve", dissolveFrames: 12 },
+  { id: 22, a: 1766, b: TOTAL, light: "day", scene: "warung_front", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
 ];
 
 export const KICKS: Kick[] = [
   { t: 0.5, amp: 0.04, dur: 6 }, // Hook punch: "Mau uduk nggak?" — S1 macro HP (f0)
-  { t: 31.33, amp: 0.05, dur: 7 }, // Crowd arrival: "Lima menit kemudian, sekampung datang" — S11 wide (f940)
-  { t: 59.33, amp: 0.045, dur: 7 }, // Callback spelling: "U, D, U, K!" — S20 (f1780)
-  { t: 61.33, amp: 0.05, dur: 7 }, // CrashZoom punch: "Oh, uduk! Dari tadi kek!" — S21 (f1840)
+  { t: 23.83, amp: 0.05, dur: 7 }, // Crowd arrival: "Lima menit kemudian, sekampung datang" — S11 wide (f715)
+  { t: 51.3, amp: 0.045, dur: 7 }, // Callback spelling: "U, D, U, K!" — S20 (f1539)
+  { t: 55.6, amp: 0.05, dur: 7 }, // CrashZoom punch: "Oh, uduk! Dari tadi kek!" — S21 (f1668)
 ];
 
 export const DOF_STOPS: DofStop[] = [
   { f: 0, cInf: 10.5, focus: () => [HP_DOCK_POS[0], HP_DOCK_POS[1] + 0.28, HP_DOCK_POS[2]] },
-  { f: 60, cInf: 12.5, focus: (f) => { const m = buSitiMotorPosAt(f); return [m.x, 1.15, m.z]; } },
-  { f: 140, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
-  { f: 250, cInf: 12.5, focus: () => [MOTOR_SITI_HOME[0], 1.45, MOTOR_SITI_HOME[2]] },
-  { f: 340, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
-  { f: 450, cInf: 12.5, focus: () => [MOTOR_SITI_HOME[0], 1.45, MOTOR_SITI_HOME[2]] },
-  { f: 540, cInf: 12.5, focus: (f) => { const m = pakUdinMotorPosAt(f); return [m.x - 0.6, 1.48, m.z]; } },
-  { f: 630, cInf: 14.0, focus: () => [PAK_UDIN_BASE[0], 1.45, PAK_UDIN_BASE[2]] },
-  { f: 720, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
-  { f: 820, cInf: 12.5, focus: (f) => { const m = buSitiMotorPosAt(f); return [m.x, 1.15, m.z]; } },
-  { f: 940, cInf: 11.0, focus: () => [-4.0, 1.2, 4.0] },
-  { f: 1050, cInf: 12.0, focus: () => [PAK_UDIN_S12_POS[0], 1.45, PAK_UDIN_S12_POS[2]] },
+  { f: 38, cInf: 12.5, focus: (f) => { const m = buSitiMotorPosAt(f); return [m.x, 1.15, m.z]; } },
+  { f: 80, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
+  { f: 172, cInf: 12.5, focus: () => [MOTOR_SITI_HOME[0], 1.45, MOTOR_SITI_HOME[2]] },
+  { f: 261, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
+  { f: 356, cInf: 12.5, focus: () => [MOTOR_SITI_HOME[0], 1.45, MOTOR_SITI_HOME[2]] },
+  { f: 417, cInf: 12.5, focus: (f) => { const m = pakUdinMotorPosAt(f); return [m.x - 0.6, 1.48, m.z]; } },
+  { f: 497, cInf: 14.0, focus: () => [PAK_UDIN_BASE[0], 1.45, PAK_UDIN_BASE[2]] },
+  { f: 527, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
+  { f: 595, cInf: 12.5, focus: (f) => { const m = buSitiMotorPosAt(f); return [m.x, 1.15, m.z]; } },
+  { f: 715, cInf: 11.0, focus: () => [-4.0, 1.2, 4.0] },
+  { f: 801, cInf: 12.0, focus: () => [PAK_UDIN_S12_POS[0], 1.45, PAK_UDIN_S12_POS[2]] },
   // S13 rack focus: crowd (motor row, 8.5 m south) -> Pak RT face.
-  { f: 1110, cInf: 14.0, focus: () => [-2.6, 1.2, -2] },
-  rackFocusDof({ fromTarget: [-2.6, 1.2, -2], toTarget: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]], startF: 1115, endF: 1160, cInf: 14.0 }),
-  { f: 1230, cInf: 10.5, focus: () => [-0.95, 1.4, CUTAWAY_Z] },
-  { f: 1320, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
-  { f: 1410, cInf: 10.5, focus: () => [0.3, 1.3, CUTAWAY_Z] },
-  { f: 1520, cInf: 14.0, focus: () => [BU_SITI_BASE[0], 1.45, BU_SITI_BASE[2]] },
-  { f: 1590, cInf: 10.5, focus: () => [1.28, 1.2, CUTAWAY_Z] },
-  { f: 1690, cInf: 10.5, focus: () => [HP_TERAS_POS[0], HP_TERAS_POS[1], HP_TERAS_POS[2] - 0.05] },
+  { f: 911, cInf: 14.0, focus: () => [-2.6, 1.2, -2] },
+  rackFocusDof({ fromTarget: [-2.6, 1.2, -2], toTarget: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]], startF: 916, endF: 961, cInf: 14.0 }),
+  { f: 1056, cInf: 10.5, focus: () => [-0.95, 1.4, CUTAWAY_Z] },
+  { f: 1088, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
+  { f: 1190, cInf: 10.5, focus: () => [0.3, 1.3, CUTAWAY_Z] },
+  { f: 1273, cInf: 14.0, focus: () => [BU_SITI_BASE[0], 1.45, BU_SITI_BASE[2]] },
+  { f: 1387, cInf: 10.5, focus: () => [1.28, 1.2, CUTAWAY_Z] },
+  { f: 1475, cInf: 10.5, focus: () => [HP_TERAS_POS[0], HP_TERAS_POS[1], HP_TERAS_POS[2] - 0.05] },
   // S19 dolly: focus pulls phone -> Pak RT face as the camera dollies out.
-  rackFocusDof({ fromTarget: [HP_TERAS_POS[0], HP_TERAS_POS[1], HP_TERAS_POS[2] - 0.05], toTarget: [TERAS_RT_POS[0], 1.45, TERAS_RT_POS[2]], startF: 1700, endF: 1740, cInf: 12.0 }),
-  { f: 1780, cInf: 14.0, focus: () => [TERAS_RT_POS[0], 1.45, TERAS_RT_POS[2]] },
-  { f: 1840, cInf: 13.0, focus: () => [BU_SITI_BASE[0], 1.45, BU_SITI_BASE[2]] },
-  { f: 1910, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
-  { f: 1980, cInf: 11.0, focus: () => [-5.7, 1.5, -11] },
+  rackFocusDof({ fromTarget: [HP_TERAS_POS[0], HP_TERAS_POS[1], HP_TERAS_POS[2] - 0.05], toTarget: [TERAS_RT_POS[0], 1.45, TERAS_RT_POS[2]], startF: 1485, endF: 1525, cInf: 12.0 }),
+  { f: 1539, cInf: 14.0, focus: () => [TERAS_RT_POS[0], 1.45, TERAS_RT_POS[2]] },
+  { f: 1668, cInf: 13.0, focus: () => [BU_SITI_BASE[0], 1.45, BU_SITI_BASE[2]] },
+  { f: 1766, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
+  { f: 1836, cInf: 11.0, focus: () => [-5.7, 1.5, -11] },
 ];
 
 // ---------------------------------------------------------------------------
@@ -207,20 +206,20 @@ const ss = (u: number): number => {
 export function buSitiMotorPosAt(frame: number): {
   x: number; z: number; yaw: number; steer: number; kickDown01: number; bumpY: number; lampOn: boolean; odemeters: number;
 } {
-  // f0..60 (S1 macro): approaching from the north, off-screen.
-  if (frame < 60) {
+  // f0..38 (S1 macro): approaching from the north, off-screen.
+  if (frame < 38) {
     return { x: 1.0, z: -14, yaw: 0, steer: 0, kickDown01: 0, bumpY: 0, lampOn: false, odemeters: 0 };
   }
-  // S2 (f60..140): rides SOUTH toward camera, z -14 -> -4, yaw 0 (facing +Z / south).
-  if (frame < 140) {
-    const u = clamp01((frame - 60) / 80);
+  // S2 (f38..80): rides SOUTH toward camera, z -14 -> -4, yaw 0 (facing +Z / south).
+  if (frame < 80) {
+    const u = clamp01((frame - 38) / 42);
     const z = -14 + u * 10;
     return { x: 1.0, z, yaw: 0, steer: Math.sin(u * 4) * 0.03, kickDown01: 0, bumpY: 0, lampOn: false, odemeters: u * 10 };
   }
-  // f140..220 (S3, off-screen): continues south via the EAST LANE —
+  // f80..142 (S3, off-screen): continues south via the EAST LANE —
   // east to x=2.7, south past b6, west back to (1.0, 2.5), then stops.
-  if (frame < 220) {
-    const u = clamp01((frame - 140) / 80);
+  if (frame < 142) {
+    const u = clamp01((frame - 80) / 62);
     let x = 1.0;
     let z = -4;
     if (u < 0.3125) {
@@ -237,23 +236,23 @@ export function buSitiMotorPosAt(frame: number): {
     }
     return { x, z, yaw: 0, steer: 0, kickDown01: 0, bumpY: 0, lampOn: false, odemeters: 10 + u * 6.5 };
   }
-  // f220..250: parked at (1.0, 2.5), kickstand deploys.
-  if (frame < 250) {
-    const u = clamp01((frame - 220) / 30);
+  // f142..172: parked at (1.0, 2.5), kickstand deploys.
+  if (frame < 172) {
+    const u = clamp01((frame - 142) / 30);
     return { x: 1.0, z: 2.5, yaw: 0, steer: 0, kickDown01: ss(u), bumpY: 0, lampOn: false, odemeters: 16.5 };
   }
-  // S4/S6/S7/S8 (f250..720): parked at MOTOR_SITI_HOME, kickstand down, rider seated.
-  if (frame < 720) {
+  // S4/S6/S7/S8 (f172..527): parked at MOTOR_SITI_HOME, kickstand down, rider seated.
+  if (frame < 527) {
     return { x: 1.0, z: 2.5, yaw: 0, steer: 0, kickDown01: 1, bumpY: 0, lampOn: false, odemeters: 16.5 };
   }
-  // f720..820 (S9, off-screen): walks the bike EAST to the clear lane (2.7, 2.5)
+  // f527..595 (S9, off-screen): walks the bike EAST to the clear lane (2.7, 2.5)
   // so S10 can ride north past b6 without crossing its body.
-  if (frame < 820) {
-    const u = clamp01((frame - 720) / 100);
+  if (frame < 595) {
+    const u = clamp01((frame - 527) / 68);
     const x = 1.0 + ss(u) * 1.7;
     return { x, z: 2.5, yaw: 0, steer: 0, kickDown01: 0, bumpY: 0, lampOn: false, odemeters: 16.5 + ss(u) * 1.7 };
   }
-  // S10 (f820..940): rides NORTH up the east lane (x=2.7), z 2.5 -> -5.7,
+  // S10 (f595..715): rides NORTH up the east lane (x=2.7), z 2.5 -> -5.7,
   // yaw PI (facing -Z / north) — a slow, resigned 2.05 m/s ride ("ya sudah").
   // She STOPS at (2.7, -5.7), north of b6; the turn NW to the warung curb
   // (-2.6, -11) happens OFF-SCREEN during the S10->S11 dissolve (12f).
@@ -262,12 +261,12 @@ export function buSitiMotorPosAt(frame: number): {
   // b6 in one shot makes that straight line cut through b6's body
   // (O2 S10 path u=0.11/0.22). The ride is one straight north run, so the
   // sweep is a north-south line at x=2.7 (east of b6, clear).
-  if (frame < 940) {
-    const u = clamp01((frame - 820) / 120);
+  if (frame < 715) {
+    const u = clamp01((frame - 595) / 120);
     const z = 2.5 - u * 8.2;
     return { x: 2.7, z, yaw: Math.PI, steer: 0, kickDown01: 0, bumpY: 0, lampOn: false, odemeters: 18.2 + u * 8.2 };
   }
-  // f940+ (S11..S22): parked at the warung curb (-2.6, -11), facing north, kickstand down.
+  // f715+ (S11..S22): parked at the warung curb (-2.6, -11), facing north, kickstand down.
   // Bu Siti dismounts OFF-SCREEN between S10 and S11 and stands at BU_SITI_BASE.
   return { x: -2.6, z: -11, yaw: Math.PI, steer: 0, kickDown01: 1, bumpY: 0, lampOn: false, odemeters: 30.7 };
 }
@@ -276,25 +275,25 @@ export function buSitiMotorPosAt(frame: number): {
 export function pakUdinMotorPosAt(frame: number): {
   x: number; z: number; yaw: number; steer: number; kickDown01: number; bumpY: number; lampOn: boolean; odemeters: number;
 } {
-  // f0..540: waiting off-screen at the side leg's west end.
-  if (frame < 540) {
+  // f0..417: waiting off-screen at the side leg's west end.
+  if (frame < 417) {
     return { x: -14, z: 6.3, yaw: Math.PI / 2, steer: 0, kickDown01: 0, bumpY: 0, lampOn: false, odemeters: 0 };
   }
-  // S7 (f540..630): pushes EAST, x -14 -> -4, z 6.3, yaw PI/2 (facing +X / east).
-  if (frame < 630) {
-    const u = clamp01((frame - 540) / 90);
+  // S7 (f417..497): pushes EAST, x -14 -> -4, z 6.3, yaw PI/2 (facing +X / east).
+  if (frame < 497) {
+    const u = clamp01((frame - 417) / 80);
     const x = -14 + u * 10;
     return { x, z: 6.3, yaw: Math.PI / 2, steer: 0, kickDown01: 0, bumpY: 0, lampOn: false, odemeters: u * 10 };
   }
-  // f630..720 (S8, off-screen): pushes NORTH to the bend's north edge, parks at (-4, 8.8)
+  // f497..527 (S8, off-screen): pushes NORTH to the bend's north edge, parks at (-4, 8.8)
   // — clear of the S11 crowd lanes (z 5.0..7.6) and of child16 (z >= 9.4).
-  if (frame < 720) {
-    const u = clamp01((frame - 630) / 90);
+  if (frame < 527) {
+    const u = clamp01((frame - 497) / 30);
     const s = ss(u);
     const z = 6.3 + s * 2.5;
     return { x: -4, z, yaw: Math.PI / 2, steer: 0, kickDown01: ss(clamp01((u - 0.7) / 0.3)), bumpY: 0, lampOn: false, odemeters: 10 + s * 2.5 };
   }
-  // f720+: parked at (-4, 8.8), kickstand down.
+  // f527+: parked at (-4, 8.8), kickstand down.
   return { x: -4, z: 8.8, yaw: Math.PI / 2, steer: 0, kickDown01: 1, bumpY: 0, lampOn: false, odemeters: 12.5 };
 }
 

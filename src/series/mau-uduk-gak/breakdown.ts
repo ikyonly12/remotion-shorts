@@ -1,8 +1,9 @@
 // Mau Uduk Gak — StoryBreakdown (v3.3).
 // World + shot plan only. NO final frame timing here: `audioCueFrame` /
 // `visualCueFrame` live in `story.ts`, whose shot table is RETIMED to the
-// REAL `voice/words.json` (154 words, est total 2045f = 68.2 s @ 30fps;
-// words.json is currently an ESTIMATE — retime worker replaces it after TTS).
+// REAL `voice/words.json` (154 words, retimed total 1938f = 64.6 s @ 30fps;
+// 2.39 w/s; shot starts are round(word.s * 30), split lines cut at the
+// phrase boundary — see story.ts header).
 //
 // kampung_lapangan_voli (SitePlan v2, seed 895164, tag mau-uduk-gak-e10,
 // fingerprint computed by qa_floor_plan) x bright_afternoon: warung nasi
