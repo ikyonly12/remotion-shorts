@@ -15,6 +15,7 @@ import {
 import { createPaperPuppet, paperEnvelope } from "../../core/paperPuppet";
 import sceneJson from "./scene.json";
 import sceneBJson from "./scene_b.json";
+import { animate, applyPaperMotion, stepped } from "../../core/paperMotion";
 import { createFixtureBWorld } from "./fixtureB";
 
 type V3 = [number, number, number];
@@ -110,7 +111,7 @@ function buildTinKampung(kit: PaperKit) {
   [[-2.4, 2.4, -5.4], [1.8, 2.7, -5.6], [3.6, 2.2, -4.6]].forEach(([x, y, z], i) => {
     const c = kit.extrude(puffs(1.5, 0.6, 4, 40 + i), 0.04, "#f4efe4");
     c.position.set(x, y, z); c.rotation.y = -Math.atan2(x, -z) * 0.6;
-    day.push(c); g.add(c);
+    day.push(c); g.add(animate(c, { kind: "slide", amp: 0.35, period: 9 + i * 2, phase: i * 0.3 }));
   });
   [[-1.6, 2.6, -3.8, 0.22], [0.9, 2.85, -4.2, 0.18], [2.4, 2.4, -3.4, 0.2], [-3.0, 2.2, -3.0, 0.16], [0.0, 2.3, -2.6, 0.14]].forEach(([x, y, z, r], i) => {
     const hang = new THREE.Group();
@@ -118,11 +119,11 @@ function buildTinKampung(kit: PaperKit) {
     const thread = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, Ht - y + 0.2, 4), kit.face("#efe3c6"));
     thread.position.y = (Ht - y + 0.2) / 2;
     hang.add(s, thread); hang.position.set(x, y, z); hang.rotation.y = i * 0.4;
-    night.push(hang); g.add(hang);
+    night.push(hang); g.add(animate(hang, { kind: "spin", period: 6 + i, phase: i * 0.2 }));
   });
   const moon = kit.extrude(polygonMoon(0.55), 0.04, "#f1d98a");
   moon.position.set(-0.6, 2.4, -5.2);
-  night.push(moon); g.add(moon);
+  night.push(moon); g.add(animate(moon, { kind: "bob", amp: 0.06, period: 5 }));
   // night spot: projects the hanging stars' shadows onto the backdrop
   const spot = new THREE.SpotLight("#ffe0a8", 0, 20, 0.6, 0.6, 1.2);
   spot.position.set(0, 2.6, 2.5); spot.target.position.set(0, 2.0, -6);
@@ -144,12 +145,24 @@ function buildTinKampung(kit: PaperKit) {
   tree.position.set(-1.7, 0.1, 3.0);
   const tree2 = paperTree(kit, 1.7, "#7aa06a", "#7a5232", 9);
   tree2.position.set(3.4, 0.1, -3.4);
-  g.add(tree, tree2);
+  g.add(animate(tree, { kind: "sway", amp: 0.9 }), animate(tree2, { kind: "sway", amp: 1.1, phase: 0.3 }));
+  // bunting over the path: pennants on strings, flapping in the wind (seen in every street shot)
+  const cols = ["#bc5e2c", "#e9c46a", "#2d4987", "#f3ead6"];
+  for (const [z, y] of [[0.4, 2.2], [-3.7, 2.4]]) { // placements tried against the gates: z -1.8 hid the card + shaded the face, z 2.2 / 3.4 cut the card's sightline
+    const str = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 2.6, 4), kit.face("#efe3c6"));
+    str.rotation.z = Math.PI / 2; str.position.set(0, y + 0.01, z);
+    g.add(str);
+    for (let i = 0; i < 9; i++) {
+      const pen = kit.extrude(polygon([[-0.1, 0], [0.1, 0], [0, -0.26]]), 0.01, cols[(i + Math.round(z)) % 4]);
+      pen.position.set(-1.2 + i * 0.3, y, z);
+      g.add(animate(pen, { kind: "flutter", amp: 5, phase: i * 0.09 + z * 0.05 }));
+    }
+  }
   // fence
   for (let i = 0; i < 7; i++) {
     const p = kit.extrude(polygon([[-0.07, 0], [0.07, 0], [0.07, 0.5], [0, 0.6], [-0.07, 0.5]]), 0.03, "#f3ead6");
     p.position.set(-1.1, 0.1, 2.0 - i * 0.28); p.rotation.y = Math.PI / 2;
-    g.add(p);
+    g.add(animate(p, { kind: "sway", amp: 0.6, axis: "x", phase: i * 0.1 }));
   }
   // mailbox with a door that changes state
   const mb = new THREE.Group();
@@ -176,7 +189,7 @@ function buildTinKampung(kit: PaperKit) {
     const cap = kit.extrude(polygon([[-0.17, 0], [0.17, 0], [0, 0.14]]), 0.12, "#3b2f2a");
     cap.position.y = 1.9; lp.add(cap);
     const pl = new THREE.PointLight(LG.night.practical_color, 0, 5, 1.6);
-    pl.position.y = 1.75; lp.add(pl); practicals.push(pl);
+    pl.position.y = 1.75; lp.add(animate(pl, { kind: "flicker", light: pl, phase: x })); practicals.push(pl);
     lp.position.set(x, 0.1, z);
     g.add(lp);
   }
@@ -249,6 +262,26 @@ function buildInterior(kit: PaperKit) {
   const wfm = kit.extrude(wf, 0.08, "#2d4987");
   wfm.position.set(0.4, 1.3, -1.9);
   g.add(wfm);
+  // living paper (interior): curtain flaps hinge at the rail, a tree outside the window sways, steam rises from the cup
+  for (const [x, ph] of [[-0.25, 0], [1.05, 0.35]]) {
+    const cur = kit.extrude(roundRect(0.34, 1.15, 0.03, 0, -1.15), 0.02, "#e9c46a");
+    cur.position.set(x, 2.38, -1.82);
+    g.add(animate(cur, { kind: "flutter", amp: 3, phase: ph }));
+  }
+  const outTree = kit.extrude(puffs(1.6, 1.3, 4, 61), 0.03, "#5f8a5a");
+  outTree.position.set(0.2, 0.9, -2.6);
+  g.add(animate(outTree, { kind: "sway", amp: 1.4 }));
+  const outCloud = kit.extrude(puffs(0.9, 0.35, 3, 62), 0.03, "#f4efe4");
+  outCloud.position.set(0.5, 2.15, -2.7);
+  g.add(animate(outCloud, { kind: "slide", amp: 0.35, period: 7 }));
+  const lampG = new THREE.Group();
+  lampG.position.set(0.9, 3.2, -0.9);
+  const shade = kit.extrude(polygon([[-0.22, 0], [0.22, 0], [0.12, 0.22], [-0.12, 0.22]]), 0.12, "#bc5e2c");
+  shade.position.y = -0.75;
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.55, 4), kit.face("#3b2f2a"));
+  cord.position.y = -0.27;
+  lampG.add(shade, cord);
+  g.add(animate(lampG, { kind: "pendulum", amp: 4, period: 2.8 }));
   const left = roundRect(5, 3.2, 0.02, 0, 0);
   left.holes.push(archHole(1.0, 1.9, 0.6, 0.001));
   const lw = kit.extrude(left, 0.1, "#ead9b8");
@@ -273,6 +306,11 @@ function buildInterior(kit: PaperKit) {
   }
   const cup = kit.extrude(roundRect(0.16, 0.18, 0.04), 0.16, "#f3ead6");
   cup.position.set(0.3, 0.83, 0.1); table.add(cup);
+  for (let i = 0; i < 3; i++) {
+    const steam = kit.extrude(puffs(0.12, 0.08, 2, 70 + i), 0.01, "#fbf6ea");
+    steam.position.set(0.3 + (i - 1) * 0.04, 1.1 + i * 0.12, 0.1);
+    table.add(animate(steam, { kind: "bob", amp: 0.05, period: 1.4, phase: i * 0.33 }, { kind: "pendulum", amp: 12, period: 1.9, phase: i * 0.2 }));
+  }
   table.position.set(0.9, 0, -1.0);
   g.add(table);
   return g;
@@ -335,10 +373,12 @@ export function createPaperLabWorld(look: PaperLook, fixture = "A", palette = "m
     }
     // cast (fixture has one puppet)
     const c = shot.cast[0];
-    const step = c.mode === "walk" ? u * 0.6 : 0;
+    const us = Math.max(0, Math.min(1, (stepped(t, look.motion.fps) * SCENE.fps - i * SCENE.segment_frames) / (SCENE.segment_frames - 1)));
+    const step = c.mode === "walk" ? us * 0.6 : 0;
     kid.root.position.set(c.pos[0] + Math.sin(c.yaw) * step, c.pos[1] + 0.1, c.pos[2] + Math.cos(c.yaw) * step);
     kid.root.rotation.y = c.yaw;
-    kid.pose({ t, walk: c.mode === "walk" ? 1 : 0, mouth: (c.mouth as "smile" | "o" | "flat") ?? "smile", talking: !!c.talking, armR: c.armR ?? 0 });
+    kid.pose({ blinkPeriod: look.motion.blink_period_s, idleDeg: look.motion.idle_deg, t: stepped(t, look.motion.fps), walk: c.mode === "walk" ? 1 : 0, mouth: (c.mouth as "smile" | "o" | "flat") ?? "smile", talking: !!c.talking, armR: c.armR ?? 0 });
+    applyPaperMotion(root, t, look);
     const fwd = new THREE.Vector3();
     cam.getWorldDirection(fwd);
     const focus = Math.max(0.3, lookAt.clone().sub(cam.position).dot(fwd));

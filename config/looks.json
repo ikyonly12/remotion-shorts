@@ -157,7 +157,8 @@
       "bloom": { "intensity": 0.35, "threshold": 0.85, "smoothing": 0.25 },
       "vignette": { "strength": 0.0, "softness": 0.55 },
       "grain": { "amount": 0.004, "cell_px": 1.6 },
-      "camera": { "fov": 34, "speed_scale": 1.0 }
+      "camera": { "fov": 34, "speed_scale": 1.0 },
+      "motion": { "fps": 15, "wind_deg": 2.5, "wind_period_s": 3.2, "wind_wave_m": 7, "spin_period_s": 9, "idle_deg": 4, "flicker": 0.18, "popup_s": 0.5, "popup_stagger_s": 0.06, "blink_period_s": 3.4 }
     }
   }
 }

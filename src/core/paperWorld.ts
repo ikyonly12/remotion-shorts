@@ -26,6 +26,8 @@ export type PaperLook = {
   vignette: { strength: number; softness: number };
   grain: { amount: number; cell_px: number };
   camera: { fov: number; speed_scale: number };
+  /** living paper (src/core/paperMotion.ts): stepped set motion, wind, pop-up assembly, puppet idle */
+  motion: { fps: number; wind_deg: number; wind_period_s: number; wind_wave_m: number; spin_period_s: number; idle_deg: number; flicker: number; popup_s: number; popup_stagger_s: number; blink_period_s: number };
 };
 export type DeepPartial<T> = { [K in keyof T]?: T[K] extends number[] ? T[K] : T[K] extends object ? DeepPartial<T[K]> : T[K] };
 

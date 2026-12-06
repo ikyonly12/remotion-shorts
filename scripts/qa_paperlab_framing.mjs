@@ -5,7 +5,7 @@
  * Bundles src/lab/paperworld/framingProbe.ts with esbuild, builds the REAL fixture world in Node and checks every
  * probe frame:  [PAPER_HERO_OFFFRAME] head outside the frame · [PAPER_HERO_OCCLUDED] a set piece hides the head ·
  * [PAPER_FACING] puppet faces the wrong way · [PAPER_CAMERA_NAN] · [PAPER_FACE_BURIED] face cut-outs inside the head at
- * some extrusion thickness · [PAPER_VOID_VISIBLE] > 1 % of the frame sees past the set (black void) · [PAPER_HERO_CROPPED] hero body cut by a side edge · [PAPER_FACE_DARK] hero face gets < 45 % of the day face light · [PAPER_GENDER_CUE] (thrown by the puppet builder) a girl without a hair/hat cue. Runs every fixture.  Also catches runtime errors in the world builder
+ * some extrusion thickness · [PAPER_VOID_VISIBLE] > 1 % of the frame sees past the set (black void) · [PAPER_HERO_CROPPED] hero body cut by a side edge · [PAPER_MOTION_CADENCE] set motion off the stop-motion steps or a rate that does not divide 30 fps · [PAPER_WORLD_STILL] < 3 moving set pieces in a held shot · [PAPER_MOTION_JITTER] a set piece jumps > 4 % of the frame per step · [PAPER_FACE_DARK] hero face gets < 45 % of the day face light · [PAPER_GENDER_CUE] (thrown by the puppet builder) a girl without a hair/hat cue. Runs every fixture.  Also catches runtime errors in the world builder
  * before a cloud job is spent.  --json prints the per-probe table.
  */
 import fs from "node:fs";
@@ -44,6 +44,10 @@ if (arg("--albedo")) {
 // every fixture (A = scene.json, B = scene_b.json ...) shares the probe frames and must pass the same contract
 const findings = [], rows = [];
 for (const fx of Object.keys(mod.PAPER_LAB_SCENES ?? { A: 1 })) { const r = mod.runFraming(fx); findings.push(...r.findings); rows.push(...r.rows); }
+// living paper: motion cadence / still world / jitter, measured on every frame of every fixture (no render)
+const motionRows = [];
+for (const fx of Object.keys(mod.PAPER_LAB_SCENES ?? { A: 1 })) { const r = mod.runMotion(fx); findings.push(...r.findings); motionRows.push(...r.rows); }
+if (process.argv.includes("--motion")) console.log(JSON.stringify(motionRows));
 fs.rmSync(out, { force: true });
 if (process.argv.includes("--json")) console.log(JSON.stringify(rows, null, 1));
 for (const f of findings) console.log(`${f.code} ${f.where}: ${f.what}\n  FIX: ${f.fix}`);

@@ -31,6 +31,8 @@ const RANGES = {
   "bloom.intensity": [0, 5], "bloom.threshold": [0, 2], "bloom.smoothing": [0, 1],
   "vignette.strength": [0, 1], "vignette.softness": [0.05, 1.5], "grain.amount": [0, 0.08], "grain.cell_px": [0.5, 8],
   "camera.fov": [10, 90], "camera.speed_scale": [0.1, 5],
+  // living paper (L172): stepped motion rate 8-15 fps (stop-motion feel, never 30), gentle wind, quick pop-ups
+  "motion.fps": [8, 15], "motion.wind_deg": [0.3, 8], "motion.wind_period_s": [1, 10], "motion.wind_wave_m": [1, 40], "motion.spin_period_s": [2, 40], "motion.idle_deg": [0.5, 15], "motion.flicker": [0, 0.6], "motion.popup_s": [0.2, 1.5], "motion.popup_stagger_s": [0, 0.3], "motion.blink_period_s": [1.5, 8],
 };
 const COLORS = ["edge.color", "light.key.color", "light.fill.sky", "light.fill.ground", "light.night.key_color", "light.night.practical_color", "light.night.fill_sky", "light.night.fill_ground", "light.glow.color"];
 const VEC3 = ["grade.warm_shadows", "grade.warm_highlights", "grade.night_tint"];
