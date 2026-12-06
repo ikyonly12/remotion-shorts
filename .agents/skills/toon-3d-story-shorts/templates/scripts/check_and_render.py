@@ -655,12 +655,21 @@ def lab_dead_params(sweep: str, out_dir: str) -> None:
     print("[SWEEP_LIVE] every variant pair with different props differs in pixels", flush=True)
 
 
-def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames: str | None) -> None:
-    cfg = lab_config(lab)
+def lab_static_gates(cfg: dict) -> None:
+    """T0 gates of a lab before any cloud job. A travel lab (lab.json kind "travel": the paper-plane map flight,
+    src/lab/paperworld/TravelLab.tsx) has no story-fixture shots: its own gate replaces continuity / mood / sound."""
     run(["node", "scripts/qa_paperworld.mjs"])
     run(["node", "scripts/qa_paperlab_framing.mjs"])
+    if cfg.get("kind") == "travel":
+        run(["node", "scripts/qa_paper_travel.mjs"])
+        return
     run(["node", "scripts/qa_continuity.mjs", cfg["scene"]])
     paper_mood_sound_gates(cfg)
+
+
+def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames: str | None) -> None:
+    cfg = lab_config(lab)
+    lab_static_gates(cfg)
     no_render_running()
     if sweep and not os.path.exists(sweep):
         raise RuntimeError(f"[SWEEP_SCHEMA] sweep file {sweep} not found (it must be committed on the dispatched ref)")
@@ -676,7 +685,10 @@ def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames:
     sheet = os.path.join(out_dir, "sheet.jpg")
     run([sys.executable, "scripts/sweep_sheet.py", stills, sheet, "--ref-dir", cfg["ref_frames"]])
     lab_probe_dirs(cfg, stills, out_dir)
-    lab_measure(cfg, out_dir)
+    if cfg.get("ref_frames") and os.path.isdir(cfg["ref_frames"]):
+        lab_measure(cfg, out_dir)
+    else:
+        print(f"[LAB MEASURE SKIPPED] {lab}: no ref_frames dir yet (the user's eye judges these stills)", flush=True)
     if sweep:
         lab_dead_params(sweep, out_dir)
     with open(os.path.join(out_dir, "lab_trigger.json"), "w", encoding="utf-8") as fh:
@@ -688,10 +700,7 @@ def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames:
 
 def lab_clip(lab: str, frame_start: int, frame_end: int, ref: str | None, scale: str, comp: str | None = None, user_override: str | None = None) -> None:
     cfg = lab_config(lab)
-    run(["node", "scripts/qa_paperworld.mjs"])
-    run(["node", "scripts/qa_paperlab_framing.mjs"])
-    run(["node", "scripts/qa_continuity.mjs", cfg["scene"]])
-    paper_mood_sound_gates(cfg)
+    lab_static_gates(cfg)
     with open(cfg["grid_status"], encoding="utf-8") as fh:
         grid = json.load(fh)
     not_green = {k: v for k, v in grid["probes"].items() if v != "pass"}

@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-06 18:17 WIB — Paper travel system (map flight + ink-in + cloud-wipe landing) — T0 green, no render
+
+- HEAD at writing: `cb4d9d5`
+
+**What**: the paper-world TRAVEL layer (user plan 2026-12-06): paper-plane flight seen from above over ONE persistent Nusantara paper map, ink-in reveal, mega-mendung cloud-wipe cut into a landing set that cranes down to eye level. Lab fixture only (no episode).
+**Files (all claude-owned unless noted)**: vendored xikhar/papercraft (MIT, 30e9aaf) as src/core/paperCraft{2d,3d,Motion,Life}.ts + docs/style_lab/paperworld/vendor/{PAPERCRAFT_LICENSE,VENDOR.md}; new src/core/paperMap.ts, paperTravel.ts, paperAnimal.ts (Kancil placeholder); paperPuppet.ts (+ `seat` pose, `pilot` hat w/ goggles, bob locks under it); config/paper_map.json (islands, 11 regions, landmarks, 6 dongeng pins; deg_units 0.35), config/paper_world_state.json (channel start over the Java Sea); src/lab/paperworld/{TravelLab.tsx,travelProbe.ts,scene_travel.json,world_state_fixture.json}; docs/style_lab/paperworld/travel/{lab.json,grid_status.json}; scripts/qa_paper_travel.mjs (new), qa_paperworld.mjs (+map/world-state schema), qa_paperlab_framing.mjs (richer canvas stub). SHARED (locked): src/Root.tsx (+PaperLabTravel composition), scripts/check_and_render.py (lab kind "travel" runs qa_paper_travel instead of continuity/mood/sound; lab_measure skipped without ref_frames), skill templates sync of my files.
+**Locks**: root-paperlab-travel, check-and-render-travel-lab, skill-sync-paper-travel -> released with this push.
+**Lessons**: L-CLA-001 screen-relative travel camera [PAPER_CAMERA_JUMP], 002 cut under the cloud bank [PAPER_TRAVEL_CUT_VISIBLE], 003 subject size from vertices not AABB [PAPER_TRAVEL_SUBJECT_SIZE], 004 persistent map / start at world state / ink before rise [PAPER_TRAVEL_START_MISMATCH]. audit-gates: all 4 VALID.
+**API notes**: createTravelPlan(spec) is pure (gate + renderer share it); createTravelWorld(look, plan).update(frame, cam) -> {focus, mood, stage, dist}; moodToLens(mood, dist) feeds PaperPost. World state is written ONLY by `node scripts/qa_paper_travel.mjs --record <slug> --to <pin>` after an accepted render.
+**Verification**: npx tsc --noEmit OK; qa_paper_travel PASS (plane 12.5 % low, ink-in 49/106 pieces rise, cut hidden 9/9, no void) + --self-test 6/6; qa_paperworld PASS + self-test 15/15; qa_paperlab_framing PASS 21 probes; qa_paper_mood PASS; qa_continuity PASS; qa_contract PASS; sync_skill --check PASS. NOT verified: any pixel (no cloud job run). Known: low-flight camera ~43 %w/s vs reference 18.7 (diagnostic) -> T2 decides.
+**Handoff**: T1 = `python scripts/check_and_render.py --stage lab-stills --lab paperworld/travel` (6 probes), T2 = `--stage clip --lab paperworld/travel` <= 180 frames; both need the user's OK + token-cloud-render lock. @muse: skill templates still lag your ac79bf3 (src/core/toon.ts, scripts/qa_contract.mjs, lessons.d/muse) — I did not sync those (your paths).
+
 ## 2026-12-06 17:21 WIB — Multi-agent guard installed (comms/, locks, per-agent lessons, hooks, CI)
 
 - HEAD at writing: `cdef8e2`

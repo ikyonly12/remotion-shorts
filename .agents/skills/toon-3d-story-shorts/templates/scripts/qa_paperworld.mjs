@@ -9,6 +9,10 @@
  *   [PAPER_PROBES_DRIFT]      lab.json probes differ from the fixture timeline (mid-segment, loop probe = last frame) or probe names differ
  *   [PAPER_REF_FRAME_MISSING] a probe has no paired reference frame ref_frames/<probe>.png
  *   [PAPER_GRID_SCHEMA]       grid_status.json does not list exactly the probes, or a verdict is not todo|fail|pass
+ *   [PAPER_MAP_SCHEMA]        config/paper_map.json (the ONE Nusantara travel map): island outline, region / pin / landmark
+ *                             off its island (a boat landmark must float), unknown mood, bad colour, duplicate id
+ *   [PAPER_WORLD_STATE_SCHEMA] config/paper_world_state.json: last_pos not [lon, lat] in the map, unknown region, or
+ *                             last_pos is not where the last recorded episode landed (it is written by qa_paper_travel --record)
  *
  *   node scripts/qa_paperworld.mjs [--lab paperworld]      exit 1 on any finding
  *   node scripts/qa_paperworld.mjs --self-test              every broken variant must fail with its own CODE
@@ -87,6 +91,74 @@ export function checkLab(lab, scene, refExists, grid) {
   return out;
 }
 
+// ---------------------------------------------------------------- travel map + world state (paperMap.ts / paperTravel.ts)
+const inPoly = (x, y, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
+const HEX = /^#[0-9a-f]{6}$/i;
+const LANDMARKS = ["gunung_api", "rumah_gadang", "joglo", "candi", "pura", "rumah_betang", "tongkonan", "honai", "pinisi"], SEA_MARKS = ["pinisi"];
+export function checkMap(map, moodIds) {
+  const out = [];
+  const f = (where, what, fix) => out.push({ code: "PAPER_MAP_SCHEMA", where, what, fix });
+  const ll = (v) => Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === "number" && Number.isFinite(x));
+  if (!ll(map.origin) || !(map.deg_units > 0)) f("map", "origin [lon, lat] and deg_units > 0 required", "restore them");
+  const inB = (p) => ll(p) && p[0] >= map.bounds.lon[0] && p[0] <= map.bounds.lon[1] && p[1] >= map.bounds.lat[0] && p[1] <= map.bounds.lat[1];
+  for (const k of ["deep", "shallow", "engrave", "pencil"]) if (!HEX.test(map.sea?.[k] ?? "")) f(`sea.${k}`, "not #rrggbb", "use #rrggbb");
+  for (const k of ["paper", "line", "hatch"]) if (!HEX.test(map.pencil?.[k] ?? "")) f(`pencil.${k}`, "not #rrggbb", "use #rrggbb");
+  const ids = new Set();
+  for (const i of map.islands ?? []) {
+    if (ids.has(i.id)) f(`island ${i.id}`, "duplicate id", "unique ids");
+    ids.add(i.id);
+    if (!Array.isArray(i.outline) || i.outline.length < 3 || !i.outline.every(inB)) f(`island ${i.id}`, "outline needs >= 3 [lon, lat] points inside bounds", "fix the outline");
+  }
+  const land = (p) => (map.islands ?? []).some((i) => inPoly(p[0], p[1], i.outline));
+  const rids = new Set();
+  for (const r of map.regions ?? []) {
+    const w = `region ${r.id}`;
+    if (rids.has(r.id)) f(w, "duplicate id", "unique ids");
+    rids.add(r.id);
+    if (!ids.has(r.island)) f(w, `island "${r.island}" unknown`, "one of the islands");
+    if (!ll(r.centre) || !land(r.centre)) f(w, `centre ${JSON.stringify(r.centre)} is not on land`, "put the centre on its island");
+    if (!(r.radius_deg > 0)) f(w, "radius_deg must be > 0", "set a radius");
+    for (const k of ["land", "highland", "accent", "roof"]) if (!HEX.test(r.palette?.[k] ?? "")) f(`${w} palette.${k}`, "not #rrggbb", "use #rrggbb");
+    if (!moodIds.includes(r.mood)) f(w, `mood "${r.mood}" unknown`, `one of ${moodIds.join(", ")}`);
+    for (const l of r.landmarks ?? []) {
+      if (!LANDMARKS.includes(l.kind)) f(w, `landmark kind "${l.kind}" unknown`, `one of ${LANDMARKS.join(", ")} (built in paperMap.ts buildLandmark)`);
+      else if (!ll(l.at)) f(w, `landmark ${l.kind} needs at [lon, lat]`, "set it");
+      else if (SEA_MARKS.includes(l.kind) === land(l.at)) f(w, `landmark ${l.kind} at [${l.at}] is ${land(l.at) ? "on land" : "at sea"}`, SEA_MARKS.includes(l.kind) ? "a boat floats: move it off the coast" : "move it onto its island");
+    }
+  }
+  const pids = new Set();
+  for (const p of map.pins ?? []) {
+    if (pids.has(p.id)) f(`pin ${p.id}`, "duplicate id", "unique ids");
+    pids.add(p.id);
+    if (!rids.has(p.region)) f(`pin ${p.id}`, `region "${p.region}" unknown`, "one of the regions");
+    if (!ll(p.at) || !land(p.at)) f(`pin ${p.id}`, `at ${JSON.stringify(p.at)} is not on land`, "a dongeng pin stands on land");
+  }
+  return out;
+}
+export function checkWorldState(ws, map) {
+  const out = [];
+  const f = (where, what, fix) => out.push({ code: "PAPER_WORLD_STATE_SCHEMA", where, what, fix });
+  const rids = (map.regions ?? []).map((r) => r.id);
+  const ok = Array.isArray(ws.last_pos) && ws.last_pos.length === 2 && ws.last_pos[0] >= map.bounds.lon[0] && ws.last_pos[0] <= map.bounds.lon[1] && ws.last_pos[1] >= map.bounds.lat[0] && ws.last_pos[1] <= map.bounds.lat[1];
+  if (!ok) f("last_pos", `${JSON.stringify(ws.last_pos)} is not a [lon, lat] inside the map`, "never hand-edit: qa_paper_travel.mjs --record writes it");
+  if (ws.last_region !== null && !rids.includes(ws.last_region)) f("last_region", `"${ws.last_region}" unknown`, "a region id or null");
+  for (const v of ws.visited ?? []) if (!rids.includes(v)) f("visited", `"${v}" unknown`, "region ids only");
+  const slugs = (ws.episodes ?? []).map((e) => e.slug);
+  if (new Set(slugs).size !== slugs.length) f("episodes", "a slug is recorded twice", "one row per episode");
+  const last = (ws.episodes ?? []).at(-1);
+  if (last && ok) {
+    const pin = (map.pins ?? []).find((p) => p.id === last.to), reg = (map.regions ?? []).find((r) => r.id === last.to);
+    const to = pin?.at ?? reg?.centre ?? (Array.isArray(last.to) ? last.to : null);
+    if (!to) f(`episode ${last.slug}`, `to "${last.to}" is no pin / region`, "a pin id");
+    else if (Math.hypot(to[0] - ws.last_pos[0], to[1] - ws.last_pos[1]) > 0.05) f("last_pos", `[${ws.last_pos}] is not where the last episode (${last.slug}) landed [${to}]`, "the next episode must open where the last one ended: re-run --record, never hand-edit");
+  }
+  return out;
+}
+const travelChecks = () => {
+  const map = J("config/paper_map.json"), moods = Object.keys(J("config/paper_moods.json").moods);
+  return [...checkMap(map, moods), ...checkWorldState(J("config/paper_world_state.json"), map), ...checkWorldState(J("src/lab/paperworld/world_state_fixture.json"), map).map((x) => ({ ...x, where: `fixture ${x.where}` }))];
+};
+
 function runAll(labId) {
   const labDir = path.join("docs", "style_lab", labId);
   const lab = J(path.join(labDir, "lab.json"));
@@ -103,7 +175,7 @@ function runAll(labId) {
       ? [{ code: "PAPER_PROBES_DRIFT", where: `fixture ${id} (${f})`, what: "its probes/frames differ from lab.json probes", fix: "same shot count, probe names and segment_frames as fixture A" }] : [];
     return [...checkScene(sc).map((x) => ({ ...x, where: `fixture ${id} ${x.where}` })), ...drift];
   });
-  return [...checkLook(look, lock), ...checkScene(scene), ...checkLab(lab, scene, refExists, grid), ...extra];
+  return [...checkLook(look, lock), ...checkScene(scene), ...checkLab(lab, scene, refExists, grid), ...extra, ...travelChecks()];
 }
 
 function selfTest() {
@@ -113,6 +185,7 @@ function selfTest() {
   const grid = J(lab.grid_status);
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const ok = () => true;
+  const pmap = J("config/paper_map.json"), moodIds = Object.keys(J("config/paper_moods.json").moods), wsFix = J("src/lab/paperworld/world_state_fixture.json");
   const cases = [
     ["PAPER_LOOK_SCHEMA", () => { const l = clone(look); delete l.dof.c_inf; return checkLook(l, null); }],
     ["PAPER_LOOK_SCHEMA", () => { const l = clone(look); l.grade.saturation = 9; return checkLook(l, null); }],
@@ -123,6 +196,11 @@ function selfTest() {
     ["PAPER_PROBES_DRIFT", () => { const l = clone(lab); l.probes[0].frame = 31; return checkLab(l, scene, ok, grid); }],
     ["PAPER_REF_FRAME_MISSING", () => checkLab(lab, scene, (p) => p !== "04_night", grid)],
     ["PAPER_GRID_SCHEMA", () => { const g = clone(grid); g.probes["01_hero_closeup"] = "maybe"; return checkLab(lab, scene, ok, g); }],
+    ["PAPER_MAP_SCHEMA", () => { const m = clone(pmap); m.pins[0].at = [112.0, -5.0]; return checkMap(m, moodIds); }],               // pin in the Java Sea
+    ["PAPER_MAP_SCHEMA", () => { const m = clone(pmap); m.regions[1].landmarks[2].at = m.regions[1].landmarks[0].at; return checkMap(m, moodIds); }], // boat on land
+    ["PAPER_MAP_SCHEMA", () => { const m = clone(pmap); m.regions[0].mood = "gembira_sekali"; return checkMap(m, moodIds); }],
+    ["PAPER_WORLD_STATE_SCHEMA", () => { const w = clone(wsFix); w.last_pos = [100.36, -0.98]; return checkWorldState(w, pmap); }],  // not where the last episode landed
+    ["PAPER_WORLD_STATE_SCHEMA", () => { const w = clone(wsFix); w.visited = ["atlantis"]; return checkWorldState(w, pmap); }],
   ];
   let bad = 0;
   for (const [code, fn] of cases) {
@@ -131,7 +209,7 @@ function selfTest() {
     if (!pass) bad++;
     console.log(`${pass ? "ok  " : "FAIL"} ${code} <- ${got.join(",") || "(nothing)"}`);
   }
-  const clean = [...checkLook(look, null), ...checkScene(scene), ...checkLab(lab, scene, ok, grid)];
+  const clean = [...checkLook(look, null), ...checkScene(scene), ...checkLab(lab, scene, ok, grid), ...travelChecks()];
   if (clean.length) { bad++; console.log("FAIL clean fixture has findings:", clean); } else console.log("ok   clean fixture passes");
   console.log(bad ? `[PAPERWORLD SELF-TEST FAIL] ${bad}` : `[PAPERWORLD SELF-TEST PASS] ${cases.length + 1} cases`);
   process.exit(bad ? 1 : 0);
@@ -143,6 +221,6 @@ else {
   const labId = i > 0 ? process.argv[i + 1] : "paperworld";
   const f = runAll(labId);
   for (const x of f) console.log(`${x.code} ${x.where}: ${x.what}\n  FIX: ${x.fix}`);
-  console.log(f.length ? `[PAPERWORLD QA FAIL] ${f.length} finding(s)` : "[PAPERWORLD QA PASS] look schema, fixture scene, probes, reference frames, grid status");
+  console.log(f.length ? `[PAPERWORLD QA FAIL] ${f.length} finding(s)` : "[PAPERWORLD QA PASS] look schema, fixture scene, probes, reference frames, grid status, travel map + world state");
   process.exit(f.length ? 1 : 0);
 }

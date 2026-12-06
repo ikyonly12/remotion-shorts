@@ -8,7 +8,7 @@ import { PaperKit, circle, ellipse, polygon, roundRect } from "./paperWorld";
 
 export type PuppetSpec = {
   skin: string; hair: string; top: string; bottom: string; legs: string; shoes: string; cheek: string;
-  hat?: { color: string; kind: "peci" | "caping" | "none" };
+  hat?: { color: string; kind: "peci" | "caping" | "pilot" | "none"; goggles?: string };
   buttons?: string;
   scarf?: string;
   /** "short" (default: fringe cap) | "bob" (chin-length side hair + fringe + a clip: reads as a girl at 1080 px;
@@ -32,6 +32,8 @@ export type PuppetPose = {
   /** living paper idle: blink every N seconds (0 = never), body weight-shift sway in degrees */
   blinkPeriod?: number;
   idleDeg?: number;
+  /** 0 = standing, 1 = seated (legs forward from the hip, hips on the root's origin): riding the paper plane */
+  seat?: number;
 };
 export type Puppet = { root: THREE.Group; hand: THREE.Group; pose: (p: PuppetPose) => void; height: number };
 
@@ -98,6 +100,16 @@ export function createPaperPuppet(kit: PaperKit, spec: PuppetSpec): Puppet {
   // front hair fringe / hat
   if (spec.hat?.kind === "peci") {
     add(neck, kit.extrude(roundRect(0.36 * k, 0.15 * k, 0.03 * k), T * 2.6, spec.hat.color), 0, 0.3, 0.005);
+  } else if (spec.hat?.kind === "pilot") {
+    // cloth pilot cap: a dome over the crown, two ear flaps, flying goggles pushed up on the brim
+    add(neck, kit.extrude(ellipse((R + 0.025) * k, 0.14 * k, 0, 0), T * 2.6, spec.hat.color), 0, 0.33, 0.005);
+    for (const sx of [-1, 1]) add(neck, kit.extrude(roundRect(0.07 * k, 0.16 * k, 0.03 * k, 0, -0.16 * k), T * 2.2, spec.hat.color), sx * 0.205, 0.24, 0.006);
+    if (spec.hat.goggles) for (const sx of [-1, 1]) add(neck, kit.extrude(circle(0.052 * k), T * 1.2, spec.hat.goggles), sx * 0.075, 0.36, 0.07);
+    // T011: a cap alone reads as a boy; a girl keeps her bob locks below the flaps and the wide back piece
+    if (spec.hairStyle === "bob") {
+      add(neck, kit.extrude(ellipse((R + 0.07) * k, (R + 0.05) * k, 0, (R - 0.02) * k), T * 0.8, spec.hair), 0, 0, -0.07);
+      for (const sx of [-1, 1]) add(neck, kit.extrude(roundRect(0.075 * k, 0.2 * k, 0.035 * k, 0, 0), T * 2.0, spec.hair), sx * 0.215, -0.02, 0.004);
+    }
   } else if (spec.hat?.kind === "caping") {
     add(neck, kit.extrude(polygon([[-0.36 * k, 0], [0.36 * k, 0], [0, 0.16 * k]]), T * 2.4, spec.hat.color), 0, 0.33, 0.01);
   } else if (spec.hairStyle === "bob") {
@@ -128,14 +140,16 @@ export function createPaperPuppet(kit: PaperKit, spec: PuppetSpec): Puppet {
 
   Object.values(mouths).forEach((m) => (m.name = "puppet:face"));
   const pose = (p: PuppetPose) => {
-    const w = p.walk ?? 0;
+    const w = (p.walk ?? 0) * (1 - Math.min(1, p.seat ?? 0));
+    const st = Math.min(1, Math.max(0, p.seat ?? 0));
     const ph = p.t * Math.PI * 2 * (p.cadence ?? 1.6) * 0.5;
     legs[0].rotation.x = Math.sin(ph) * 0.45 * w;
     legs[1].rotation.x = -Math.sin(ph) * 0.45 * w;
     arms[0].rotation.x = -Math.sin(ph) * 0.4 * w - (p.armL ?? 0);
     arms[1].rotation.x = Math.sin(ph) * 0.4 * w - (p.armR ?? 0);
     const breath = Math.sin(p.t * Math.PI * 2 * 0.35) * 0.006;
-    body.position.y = (Math.abs(Math.sin(ph)) * 0.03 * w + breath) * k;
+    body.position.y = (Math.abs(Math.sin(ph)) * 0.03 * w + breath - hipY * st) * k;
+    if (st > 0) for (const L of legs) L.rotation.x = -Math.PI / 2 * st;
     neck.rotation.z = (p.headTilt ?? 0) + Math.sin(p.t * 1.3) * 0.02;
     const idle = ((p.idleDeg ?? 0) * Math.PI) / 180 * (1 - w);
     body.rotation.z = Math.sin(p.t * 0.9 + seed) * idle * 0.5;

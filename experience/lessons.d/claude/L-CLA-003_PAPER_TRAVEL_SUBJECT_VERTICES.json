@@ -1,0 +1,14 @@
+{
+ "id": "L-CLA-003_PAPER_TRAVEL_SUBJECT_VERTICES",
+ "category": "pipeline",
+ "severity": "medium",
+ "weight": 1.0,
+ "recurrence": 1,
+ "origin_episodes": [],
+ "status": "active",
+ "defect_class": "PAPER_TRAVEL_SUBJECT_SIZE",
+ "enforced_by_gate": "scripts/qa_paper_travel.mjs [PAPER_TRAVEL_SUBJECT_SIZE]",
+ "rule": "Measure a subject's share of the frame from its projected VERTICES, never from its axis-aligned Box3: a banked, yawed paper plane's AABB over-reads its silhouette ~2x. Low travelling shots hold the plane at 10-15 % of the frame height (papercraft rule).",
+ "qa_evidence": "Travel fixture: the AABB read the plane at 40 % of the frame (dist 6.2), vertices said 18 %; tuning on the AABB would have pushed the camera twice too far. Fixed: vertex projection, dist_low 8.8 -> 12.5 %. Gate PASS.",
+ "gate_change": "src/lab/paperworld/travelProbe.ts checkFrames (vertex projection), src/core/paperTravel.ts TRAVEL.dist_low"
+}

@@ -1,0 +1,97 @@
+#!/usr/bin/env node
+/**
+ * qa_paper_travel.mjs — T0 gate of the paper-world TRAVEL layer (no WebGL, no render). Bundles
+ * src/lab/paperworld/travelProbe.ts with esbuild, builds the REAL travel plan + meshes (src/core/paperTravel.ts,
+ * src/core/paperMap.ts) in Node and checks the travel fixture (src/lab/paperworld/scene_travel.json):
+ *   [PAPER_TRAVEL_START_MISMATCH] the opening flight does not start where the channel stopped (world state last_pos)
+ *   [PAPER_TRAVEL_MISSING]        a far / different-world place change without a travel shot
+ *   [PAPER_TRAVEL_UNKNOWN_PIN]    a pin / region that is not in config/paper_map.json
+ *   [PAPER_INK_RISE_EARLY]        a piece folds up before the ground under its footprint is fully inked
+ *   [PAPER_CAMERA_JUMP]           camera / plane teleports inside a shot (papercraft checkContinuity)
+ *   [PAPER_MOTION_CADENCE]        world life off twos, or the camera holds while the plane flies (smooth rule)
+ *   [PAPER_TRAVEL_SUBJECT_SIZE]   plane not 10-15 % of the frame height in a low travelling shot
+ *   [PAPER_HERO_CROPPED]          plane cut by a frame edge · [PAPER_VOID_VISIBLE] a corner sees past the page
+ *   [PAPER_TRAVEL_CUT_VISIBLE]    the map -> set cut is not hidden behind the cloud bank
+ *   [PAPER_PROBES_DRIFT]          docs/style_lab/paperworld/travel/lab.json probes differ from the plan's probe frames
+ *   [PAPER_INK_NOTHING_RISES]     fewer than 8 pieces fold up during the travel (the ink-in is not seen)
+ * Modes:  (none) gate the fixture · --json per-frame table · --self-test broken inputs must each raise their code ·
+ *         --record <slug> --to <pin> [--state config/paper_world_state.json]  write the channel's world state after an
+ *         ACCEPTED episode render (each episode then opens where this one ended).
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { build } from "esbuild";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+// DOM canvas stub (same as qa_paperlab_framing.mjs): builders print textures on canvases; geometry is what we check
+const noop = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : noop), apply: () => noop, construct: () => noop });
+const img = (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(Math.max(1, (w | 0) * (h | 0)) * 4) });
+const ctx = new Proxy({}, {
+  get: (_, k) => k === "createImageData" ? (w, h) => img(typeof w === "object" ? w.width : w, h ?? w?.height)
+    : k === "getImageData" ? (_x, _y, w, h) => img(w, h)
+    : k === "measureText" ? (t) => ({ width: String(t).length * 10, actualBoundingBoxAscent: 8, actualBoundingBoxDescent: 2 })
+    : k === "canvas" ? { width: 0, height: 0 } : noop,
+  set: () => true,
+});
+const canvas = () => ({ width: 0, height: 0, getContext: () => ctx, style: {}, toDataURL: () => "" });
+globalThis.document = { createElement: canvas };
+globalThis.DOMMatrix ??= noop;
+globalThis.Path2D ??= noop;
+
+const out = path.join(ROOT, "out", `.paper_travel_${process.pid}.mjs`);
+fs.mkdirSync(path.dirname(out), { recursive: true });
+await build({
+  entryPoints: [path.join(ROOT, "src/lab/paperworld/travelProbe.ts")], bundle: true, platform: "node", format: "esm",
+  outfile: out, logLevel: "error", jsx: "automatic",
+  external: ["remotion", "@remotion/three", "@react-three/fiber", "react", "react/jsx-runtime"],
+});
+let mod;
+try { mod = await import(pathToFileURL(out).href); } finally { fs.rmSync(out, { force: true }); }
+const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
+const has = (k) => process.argv.includes(k);
+
+if (has("--self-test")) {
+  const res = mod.selfTest();
+  let bad = 0;
+  for (const r of res) {
+    const ok = r.got.includes(r.want);
+    if (!ok) bad++;
+    console.log(`${ok ? "ok  " : "FAIL"} ${r.name.padEnd(26)} want [${r.want}] got [${r.got.join(", ")}]`);
+  }
+  const fx = mod.runFixture();
+  if (fx.issues.length) { bad++; console.log(`FAIL fixture must pass: ${fx.issues.map((i) => i.code).join(", ")}`); }
+  if (bad) { console.error(`[PAPER_TRAVEL SELF-TEST FAIL] ${bad} case(s)`); process.exit(1); }
+  console.log(`[PAPER_TRAVEL SELF-TEST PASS] ${res.length} broken cases caught, fixture clean`);
+  process.exit(0);
+}
+
+if (arg("--record")) {
+  const slug = arg("--record"), to = arg("--to");
+  const file = path.resolve(ROOT, arg("--state") ?? "config/paper_world_state.json");
+  if (!to) { console.error("[PAPER_TRAVEL_RECORD] --to <pin> is required"); process.exit(2); }
+  const ws = JSON.parse(fs.readFileSync(file, "utf8"));
+  const next = mod.recordEpisode(ws, slug, to);
+  fs.writeFileSync(file, JSON.stringify({ ...ws, ...next }, null, 2) + "\n");
+  console.log(`[PAPER_TRAVEL RECORDED] ${slug}: last_pos [${next.last_pos}] (${next.last_region}), visited ${next.visited.join(", ")} -> ${path.relative(ROOT, file)}`);
+  process.exit(0);
+}
+
+const fx = mod.runFixture();
+if (has("--json")) console.log(JSON.stringify(fx.rows, null, 1));
+else for (const r of fx.rows.filter((r) => r.probe)) console.log(`  ${String(r.probe).padEnd(18)} f${String(r.frame).padStart(4)} ${r.stage.padEnd(4)} alt ${r.alt01} plane_h ${r.plane_h} pitch ${r.pitch} dist ${r.dist}`);
+if (mod.SPEED.low_p50 != null) console.log(`  low-flight camera speed p50 ${mod.SPEED.low_p50} %w/s, max ${mod.SPEED.low_max} %w/s (reference 18.7 %w/s; diagnostic, T2 video_bench decides)`);
+if (mod.INK.total != null) console.log(`  ink-in: ${mod.INK.rising} of ${mod.INK.total} pieces fold up during the travel, ${mod.INK.standing} stand from the start (visited)`);
+if (fx.plan) console.log(`  route ${fx.plan.routeLen.toFixed(1)} map units, reveals ${JSON.stringify(fx.plan.reveals.map((r) => [+r.u0.toFixed(2), +r.u1.toFixed(2)]))}, ${fx.plan.frames} frames, cut ${fx.plan.cutS} s`);
+// the travel lab config must name the probe frames the plan resolves (stills land on the right frames)
+const labFile = path.join(ROOT, "docs/style_lab/paperworld/travel/lab.json");
+if (fx.plan && fs.existsSync(labFile)) {
+  const want = mod.travelProbes(fx.plan), lab = JSON.parse(fs.readFileSync(labFile, "utf8")).probes;
+  if (JSON.stringify(want) !== JSON.stringify(lab)) fx.issues.push({ code: "PAPER_PROBES_DRIFT", msg: `docs/style_lab/paperworld/travel/lab.json probes ${JSON.stringify(lab)} != plan ${JSON.stringify(want)} — FIX: copy the plan's probe frames into lab.json` });
+}
+if (fx.issues.length) {
+  for (const i of fx.issues) console.error(`[${i.code}]${i.frame != null ? ` f${i.frame}` : ""} ${i.msg}`);
+  console.error(`[PAPER_TRAVEL FAIL] ${fx.issues.length} issue(s)`);
+  process.exit(1);
+}
+console.log("[PAPER_TRAVEL PASS] starts at the world state, every far move travels, ink before rise, smooth plane + camera, world on twos, plane 10-15 %, no void, cut hidden");

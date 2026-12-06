@@ -1,0 +1,8 @@
+{
+  "version": "1.0.0",
+  "_doc": "LAB FIXTURE world state (not the channel's): pretends episode 1 (Timun Mas) has aired, so the travel fixture opens in Jawa Tengah and flies on. The channel's real state is config/paper_world_state.json (written only by qa_paper_travel.mjs --record after an accepted render).",
+  "last_region": "jawa_tengah",
+  "last_pos": [110.35, -7.3],
+  "visited": ["jawa_tengah"],
+  "episodes": [{ "slug": "fixture_ep1", "from": [110.4, -5.4], "to": "timun_mas" }]
+}

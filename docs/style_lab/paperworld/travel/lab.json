@@ -1,0 +1,17 @@
+{
+  "_doc": "Style-lab config of the paper-world TRAVEL layer (lab id paperworld/travel). Read by scripts/check_and_render.py --stage lab-stills|clip --lab paperworld/travel: kind travel runs scripts/qa_paper_travel.mjs (not the story-fixture continuity / mood / sound gates). Probes = travelProbes() of src/lab/paperworld/TravelLab.tsx for scene_travel.json (re-run node scripts/qa_paper_travel.mjs to see their frames). No reference frames yet: the user's eye judges T1; the reference video numbers are for T2 (video_bench --against the user's travel reference).",
+  "style": "paperworld3d_travel",
+  "kind": "travel",
+  "comp": "PaperLabTravel",
+  "scene": "src/lab/paperworld/scene_travel.json",
+  "grid_status": "docs/style_lab/paperworld/travel/grid_status.json",
+  "probes": [
+    { "probe": "T1_takeoff_low", "frame": 36 },
+    { "probe": "T2_reveal_high", "frame": 128 },
+    { "probe": "T3_arrive_low", "frame": 216 },
+    { "probe": "T4_cloud_cut", "frame": 240 },
+    { "probe": "T5_set_approach", "frame": 258 },
+    { "probe": "T6_eye_level", "frame": 389 }
+  ],
+  "clip_max_seconds": 6
+}

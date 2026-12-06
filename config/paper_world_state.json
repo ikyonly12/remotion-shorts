@@ -1,0 +1,8 @@
+{
+  "version": "1.0.0",
+  "_doc": "The channel's running position on the ONE persistent paper map (config/paper_map.json). Every episode's opening travel shot must START at last_pos (gate [PAPER_TRAVEL_START_MISMATCH] in scripts/qa_paper_travel.mjs). Updated ONLY by `node scripts/qa_paper_travel.mjs --record <slug>` after an episode's render is accepted — never by hand, never from a lab fixture (fixtures use src/lab/paperworld/world_state_fixture.json). visited regions stay inked (coloured) on every later flight. last_pos is [lon, lat]. The first episode starts over the Java Sea.",
+  "last_region": null,
+  "last_pos": [110.4, -5.4],
+  "visited": [],
+  "episodes": []
+}

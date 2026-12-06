@@ -1,0 +1,14 @@
+{
+ "id": "L-CLA-002_PAPER_TRAVEL_CUT_COVER",
+ "category": "pipeline",
+ "severity": "medium",
+ "weight": 1.0,
+ "recurrence": 1,
+ "origin_episodes": [],
+ "status": "active",
+ "defect_class": "PAPER_TRAVEL_CUT_VISIBLE",
+ "enforced_by_gate": "scripts/qa_paper_travel.mjs [PAPER_TRAVEL_CUT_VISIBLE]",
+ "rule": "The map -> set scale change is a cut hidden behind the mega-mendung cloud bank: on the cut frame and the frame before it, all 9 frame sample points (3x3 grid at +-0.9 NDC) must hit a cloud card. Build the bank as two staggered columns whose rows overlap by half.",
+ "qa_evidence": "Travel fixture: a single column of 7 clouds left 1/9 sample points open on frame 239 (cut - 1): the map would flash through. Fixed with 12 clouds in two staggered columns. Gate PASS.",
+ "gate_change": "src/core/paperTravel.ts createTravelWorld clouds, src/lab/paperworld/travelProbe.ts checkFrames"
+}

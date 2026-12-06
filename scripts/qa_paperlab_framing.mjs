@@ -14,13 +14,22 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-// minimal DOM canvas stub: the world builder draws fibre/card textures on a canvas; geometry is what we check
+// minimal DOM canvas stub: the world builders draw fibre/card textures on a canvas; geometry is what we check.
+// Unknown ctx calls return a callable no-op proxy, so the vendored papercraft 2D printer (src/core/paperCraft2d.ts:
+// patterns, gradients, Path2D, DOMMatrix) builds its cards in Node too.
+const noop = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : noop), apply: () => noop, construct: () => noop });
+const img = (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(Math.max(1, (w | 0) * (h | 0)) * 4) });
 const ctx = new Proxy({}, {
-  get: (_, k) => k === "createImageData" ? (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) })
-    : k === "measureText" ? (t) => ({ width: String(t).length * 10 }) : () => {},
+  get: (_, k) => k === "createImageData" ? (w, h) => img(typeof w === "object" ? w.width : w, h ?? w?.height)
+    : k === "getImageData" ? (_x, _y, w, h) => img(w, h)
+    : k === "measureText" ? (t) => ({ width: String(t).length * 10, actualBoundingBoxAscent: 8, actualBoundingBoxDescent: 2 })
+    : k === "canvas" ? { width: 0, height: 0 } : noop,
   set: () => true,
 });
-globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, style: {} }) };
+const canvas = () => ({ width: 0, height: 0, getContext: () => ctx, style: {}, toDataURL: () => "" });
+globalThis.document = { createElement: canvas };
+globalThis.DOMMatrix ??= noop;
+globalThis.Path2D ??= noop;
 
 const out = path.join(ROOT, "out", `.paperlab_framing_${process.pid}.mjs`);
 fs.mkdirSync(path.dirname(out), { recursive: true });

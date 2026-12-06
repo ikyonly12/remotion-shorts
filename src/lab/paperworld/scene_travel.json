@@ -1,0 +1,18 @@
+{
+  "_doc": "Paper-world TRAVEL fixture (not an episode): the plane flight from where the last episode ended (world_state last_pos, Jawa Tengah) to the next dongeng pin (Malin Kundang, Sumatra Barat), auto high reveal over the sea, cloud-wipe cut, landing set descending to eye level. Rendered by src/lab/paperworld/TravelLab.tsx (composition PaperLabTravel), gated by scripts/qa_paper_travel.mjs. Shots: kind travel = the map flight, kind land = after the cloud cut; transition land = the cloud wipe.",
+  "fps": 30,
+  "world_state": "src/lab/paperworld/world_state_fixture.json",
+  "travel": { "from": "@world_state", "to": "malin_kundang", "duration_s": 8, "land_s": 5, "reveal": "auto", "seed": 3 },
+  "shots": [
+    { "id": 1, "kind": "travel", "place": "map", "from": "@world_state", "to": "malin_kundang" },
+    { "id": 2, "kind": "land", "place": "malin_kundang", "transition": "land" }
+  ],
+  "probes": [
+    { "probe": "T1_takeoff_low", "t": 1.2 },
+    { "probe": "T2_reveal_high", "t": "reveal" },
+    { "probe": "T3_arrive_low", "t": 7.2 },
+    { "probe": "T4_cloud_cut", "t": "cut" },
+    { "probe": "T5_set_approach", "t": 8.6 },
+    { "probe": "T6_eye_level", "t": 12.95 }
+  ]
+}

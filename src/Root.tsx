@@ -26,6 +26,7 @@ import { ScratchStage3 } from "./series/scratch-stage3/ScratchStage3";
 import { ScratchStage5 } from "./series/scratch-stage5/ScratchStage5";
 import { ScratchSiteLab } from "./series/scratch-sitelab/ScratchSiteLab";
 import { PaperLabFixture, PAPER_LAB_FRAMES } from "./lab/paperworld/PaperLab";
+import { PaperLabTravel, PAPER_TRAVEL_FRAMES } from "./lab/paperworld/TravelLab";
 
 export const RemotionRoot: React.FC = () => {
 	return (
@@ -271,6 +272,16 @@ export const RemotionRoot: React.FC = () => {
 				width={1080}
 				height={1920}
 				defaultProps={{ fixture: "C" as const, palette: "t012" as const }}
+			/>
+			{/* paper-world TRAVEL fixture: paper-plane flight over the Nusantara map + cloud wipe + landing (gate: qa_paper_travel.mjs) */}
+			<Composition
+				id="PaperLabTravel"
+				component={PaperLabTravel}
+				durationInFrames={PAPER_TRAVEL_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+				defaultProps={{}}
 			/>
 		</>
 	);

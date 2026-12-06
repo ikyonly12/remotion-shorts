@@ -1,0 +1,253 @@
+// T0 probe of the paper TRAVEL layer (no WebGL): builds the REAL plan + meshes (src/core/paperTravel.ts) in Node and
+// checks what the renderer will play. Bundled and run by scripts/qa_paper_travel.mjs (also --self-test, --record).
+import * as THREE from "three";
+import { checkContinuity } from "../../core/paperCraftMotion";
+import {
+  type LonLat, type PaperMapDoc, type ScatterPiece, INK_FULL, PAPER_MAP, SEA_LANDMARKS, footprintInk, onLand, pinById, project, regionAt, resolvePlace,
+  riseProgress, unproject,
+} from "../../core/paperMap";
+import { type TravelPlan, TRAVEL, buildPlaneRig, createTravelWorld } from "../../core/paperTravel";
+import { createPaperKit, resolvePaperLook } from "../../core/paperWorld";
+import { type TravelScene, type WorldState, TRAVEL_SCENE, TRAVEL_WORLD_STATE, travelFixturePlan, travelProbes } from "./TravelLab";
+
+/** last measured screen speed of the travel camera (diagnostic, %w/s) */
+export const SPEED: { low_p50?: number; low_max?: number } = {};
+/** pieces of the last fixture run: all, folding up during the travel, standing from the start */
+export const INK: { total?: number; rising?: number; standing?: number } = {};
+export { travelProbes };
+export type Issue = { code: string; msg: string; frame?: number };
+const ASPECT = 1080 / 1920;
+const near = (a: LonLat, b: LonLat, tol = 0.05) => Math.hypot(a[0] - b[0], a[1] - b[1]) <= tol;
+
+/** Scene-level rules: pins exist, the flight starts where the channel stopped, far place changes travel. */
+export function checkScene(scene: TravelScene, ws: WorldState, m: PaperMapDoc = PAPER_MAP): Issue[] {
+  const out: Issue[] = [];
+  const tryPlace = (p: string | LonLat, where: string) => {
+    if (p === "@world_state") return ws.last_pos;
+    try { return resolvePlace(p as string | LonLat, m).ll; } catch (e) { out.push({ code: "PAPER_TRAVEL_UNKNOWN_PIN", msg: `${where}: ${(e as Error).message}` }); return null; }
+  };
+  for (const ll of [ws.last_pos]) if (!Array.isArray(ll) || ll.length !== 2) out.push({ code: "PAPER_TRAVEL_START_MISMATCH", msg: "world state last_pos must be [lon, lat]" });
+  const from = tryPlace(scene.travel.from, "travel.from");
+  tryPlace(scene.travel.to, "travel.to");
+  if (from && !near(from, ws.last_pos)) out.push({ code: "PAPER_TRAVEL_START_MISMATCH", msg: `the opening flight starts at [${from}] but the channel stopped at [${ws.last_pos}] — FIX: from "@world_state" (each episode continues the last flight, user decision 2026-12-06)` });
+  // far / different-world place changes must travel: consecutive shots in different regions (or > 1.5 deg apart)
+  let prev: { place: LonLat; region: string | null; kind: string } | null = null;
+  for (const s of scene.shots) {
+    const placeLL = s.kind === "travel" ? (s.to ? tryPlace(s.to, `shot ${s.id}.to`) : null) : s.place === "map" ? null : tryPlace(s.place, `shot ${s.id}.place`);
+    if (s.kind === "travel" && s.from) tryPlace(s.from, `shot ${s.id}.from`);
+    if (!placeLL) { prev = null; continue; }
+    const region = regionAt(placeLL, m)?.id ?? null;
+    if (prev && s.kind !== "travel" && s.kind !== "land" && prev.kind !== "travel") {
+      const far = Math.hypot(placeLL[0] - prev.place[0], placeLL[1] - prev.place[1]) > 1.5 || region !== prev.region;
+      if (far) out.push({ code: "PAPER_TRAVEL_MISSING", msg: `shot ${s.id} jumps to ${s.place} (${region}) from ${prev.region} without a travel shot — FIX: insert { kind: "travel" } + { kind: "land", transition: "land" } (every far / different-world move travels, user decision 2026-12-06)` });
+    }
+    prev = { place: placeLL, region, kind: s.kind };
+  }
+  return out;
+}
+
+/** Plan-level motion rules: no camera / plane teleport inside a shot, smooth riders, world on twos. */
+export function checkMotion(plan: TravelPlan): Issue[] {
+  const out: Issue[] = [];
+  const cuts = plan.cutS !== null ? [plan.cutS] : [];
+  // teleports are judged on SCREEN: a step of the camera or the plane as a fraction of the frame height at the
+  // camera's distance (a world-unit limit would flag a calm dolly at reveal height, where 0.7 units is 3 % of the
+  // frame). Angles go through papercraft checkContinuity as they are.
+  const frameH = (dist: number) => 2 * dist * Math.tan(THREE.MathUtils.degToRad(TRAVEL.fov / 2));
+  const MAX_STEP = 0.06, MAX_DIST_STEP = 0.04;
+  let jumps = 0;
+  for (let f = 0; f + 1 < plan.frames && jumps < 5; f++) {
+    const t0 = f / TRAVEL.fps, t1 = (f + 1) / TRAVEL.fps;
+    if (plan.cutS !== null && t0 < plan.cutS && t1 >= plan.cutS) continue;
+    const a = plan.camera(t0), b = plan.camera(t1);
+    const H = frameH(Math.min(a.dist, b.dist));
+    const pa = plan.plane(t0), pb = plan.plane(t1);
+    const dc = a.pos.distanceTo(b.pos) / H, dp = pa.pos.distanceTo(pb.pos) / H, dd = Math.abs(b.dist - a.dist) / Math.min(a.dist, b.dist);
+    if (dc > MAX_STEP || dp > MAX_STEP || dd > MAX_DIST_STEP) {
+      jumps++;
+      out.push({ code: "PAPER_CAMERA_JUMP", frame: f, msg: `frame ${f}->${f + 1}: camera moves ${(dc * 100).toFixed(1)} %, plane ${(dp * 100).toFixed(1)} % of the frame height, distance ${(dd * 100).toFixed(1)} % (max ${MAX_STEP * 100} / ${MAX_DIST_STEP * 100} % per frame, not a declared cut) — FIX: one committed move per shot; cut only behind the cloud wipe` });
+    }
+  }
+  const ang = checkContinuity((t: number) => { const c = plan.camera(t); const p = plan.plane(t); return { azim: c.azim, pitchDeg: c.pitchDeg, yaw: p.yaw }; },
+    { duration: plan.totalS - 1 / TRAVEL.fps, fps: TRAVEL.fps, cuts, maxAngleStep: 0.12, maxPitchStep: 1.5 } as never);
+  for (const j of ang.issues.slice(0, 5)) out.push({ code: "PAPER_CAMERA_JUMP", frame: Math.round(j.t * TRAVEL.fps), msg: `${j.field} snaps ${j.delta} in one frame at ${j.t} s` });
+  // cadence: the world clock holds on frame pairs (twos); the plane + camera change every frame while gliding
+  let stuck = 0, offTwos = 0;
+  for (let f = 0; f + 1 < plan.frames; f++) {
+    const t0 = f / TRAVEL.fps, t1 = (f + 1) / TRAVEL.fps;
+    if (f % 2 === 0 && Math.abs(plan.worldT(t0) - plan.worldT(t1)) > 1e-9) offTwos++;
+    const moving = plan.progress(t1) - plan.progress(t0) > 1e-5 || (plan.cutS !== null && t0 >= plan.cutS);
+    if (moving && plan.camera(t0).pos.distanceTo(plan.camera(t1).pos) < 1e-7) stuck++;
+  }
+  // diagnostic (not a gate): ground speed on screen in the low map flight, % of the frame WIDTH per second
+  // (reference travel video: 18.7 %w/s; T2 video_bench measures the real clip)
+  {
+    const sp: number[] = [];
+    for (let f = 0; f + 1 < plan.frames; f++) {
+      const t0 = f / TRAVEL.fps, a = plan.camera(t0), b = plan.camera(t0 + 1 / TRAVEL.fps);
+      if (a.stage !== "map" || a.alt01 > 0.05 || plan.progress(t0) < 0.03 || plan.progress(t0) > 0.97) continue;
+      sp.push((a.pos.distanceTo(b.pos) / (frameH(a.dist) * ASPECT)) * TRAVEL.fps * 100);
+    }
+    sp.sort((x, y) => x - y);
+    if (sp.length) { SPEED.low_p50 = +sp[Math.floor(sp.length / 2)].toFixed(1); SPEED.low_max = +sp[sp.length - 1].toFixed(1); }
+  }
+  if (offTwos) out.push({ code: "PAPER_MOTION_CADENCE", msg: `world clock changes inside ${offTwos} frame pairs — FIX: world life (ink, waves, pop-ups, cast idle) on twos: stepped(t, ${TRAVEL.worldFps})` });
+  if (stuck > 2) out.push({ code: "PAPER_MOTION_CADENCE", msg: `camera holds on ${stuck} frames while the plane flies — FIX: the travel camera + plane are smooth (every frame, user decision 1 = A)` });
+  if (plan.reveals.length > TRAVEL.max_reveals) out.push({ code: "PAPER_TRAVEL_REVEALS", msg: `${plan.reveals.length} high reveals (max ${TRAVEL.max_reveals}: low flight with 1-2 high reveals)` });
+  return out;
+}
+
+/** Ink-in rule: a piece never stands before the ground under its whole footprint is fully inked. Ink only grows, so
+ * the first rise frame is the one to check. */
+export function checkInk(plan: TravelPlan, pieces: ScatterPiece[], setPieces: ScatterPiece[], m: PaperMapDoc = PAPER_MAP): Issue[] {
+  const out: Issue[] = [];
+  const check = (p: ScatterPiece, st: typeof plan.ink, label: string) => {
+    if (!Number.isFinite(p.riseT0)) return;
+    const t = p.riseT0;
+    if (riseProgress(p, t - 1 / TRAVEL.worldFps, TRAVEL.worldFps) > 0) return; // stands from the start: visited ground
+    let probe = { x: p.x, z: p.z, r: p.r };
+    if (SEA_LANDMARKS.includes(p.kind as never)) { const r = regionAt(unproject(p, m), m); const c = r ? project(r.centre, m) : p; probe = { x: c.x, z: c.z, r: 0 }; }
+    const v = footprintInk(st, probe, t);
+    if (v < INK_FULL) out.push({ code: "PAPER_INK_RISE_EARLY", frame: Math.round(t * TRAVEL.fps), msg: `${label} ${p.kind} at (${p.x.toFixed(2)}, ${p.z.toFixed(2)}) folds up at ${t.toFixed(2)} s on ground only ${(v * 100).toFixed(0)} % inked — FIX: pieces rise on fully inked cells only (papercraft worlds.md)` });
+  };
+  for (const p of pieces) check(p, plan.ink, "map");
+  for (const p of setPieces) check(p, plan.setInk, "set");
+  return out;
+}
+
+/** Frame rules on the built rig: subject size, cropping, void (map: no horizon; set: ground or backdrop), the cut
+ * hidden behind the cloud bank. Samples every `every` frames + the named probes. */
+export function checkFrames(plan: TravelPlan, every = 6): { issues: Issue[]; rows: Record<string, unknown>[] } {
+  const look = resolvePaperLook();
+  const world = createTravelWorld(look, plan);
+  const kit = createPaperKit(look);
+  const rig = buildPlaneRig(kit);   // a second rig for a clean bbox (the world rig shares the same pose maths)
+  const cam = new THREE.PerspectiveCamera(TRAVEL.fov, ASPECT, 0.1, 400);
+  const issues: Issue[] = [];
+  const rows: Record<string, unknown>[] = [];
+  const v = new THREE.Vector3();
+  const frames = new Set<number>();
+  for (let f = 0; f < plan.frames; f += every) frames.add(f);
+  for (const p of travelProbes(plan)) frames.add(p.frame);
+  const named = new Map(travelProbes(plan).map((p) => [p.frame, p.probe]));
+  const sizeBad: number[] = [], cropBad: number[] = [], voidBad: number[] = [];
+  for (const f of [...frames].sort((a, b) => a - b)) {
+    world.update(f, cam);
+    const t = f / TRAVEL.fps;
+    const pl = plan.plane(t);
+    rig.pose(pl, plan.worldT(t));
+    rig.root.updateMatrixWorld(true);
+    // the real silhouette: project the rig's vertices (an axis-aligned box of a banked plane over-reads ~2x)
+    let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+    rig.root.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      const pos = mesh.geometry.getAttribute("position");
+      const step = Math.max(1, Math.floor(pos.count / 64));
+      for (let i = 0; i < pos.count; i += step) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld).project(cam);
+        x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
+      }
+    });
+    const h = (y1 - y0) / 2;
+    const travelling = pl.stage === "map" && plan.progress(t) > 0.02 && plan.progress(t) < 0.98;
+    const low = pl.alt01 < 0.05;
+    if (travelling && low && (h < TRAVEL.subject_band[0] || h > TRAVEL.subject_band[1])) sizeBad.push(f);
+    if (travelling && !low && h < 0.02) sizeBad.push(f);
+    if (pl.stage === "map" && (x0 < -0.97 || x1 > 0.97 || y0 < -0.97 || y1 > 0.97)) cropBad.push(f);
+    // void: the 4 frustum corners must land on the printed page (map) or on ground / backdrop (set)
+    let voidHit = 0;
+    for (const [nx, ny] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
+      const d = new THREE.Vector3(nx, ny, 0.5).unproject(cam).sub(cam.position).normalize();
+      if (pl.stage === "map") {
+        if (d.y > -0.02) { voidHit++; continue; }
+        const s = -cam.position.y / d.y;
+        const hx = cam.position.x + d.x * s, hz = cam.position.z + d.z * s;
+        if (Math.abs(hx) > 140 || Math.abs(hz) > 90) voidHit++;
+      } else {
+        // ground disc r 70 or the backdrop cylinder r 45, y 0..39.5
+        if (d.y < -1e-3) { const s = -cam.position.y / d.y; if (Math.hypot(cam.position.x + d.x * s, cam.position.z + d.z * s) <= 70) continue; }
+        const a = d.x * d.x + d.z * d.z, b = 2 * (cam.position.x * d.x + cam.position.z * d.z), c = cam.position.x ** 2 + cam.position.z ** 2 - 45 * 45;
+        const disc = b * b - 4 * a * c;
+        if (disc < 0) { voidHit++; continue; }
+        const s = (-b + Math.sqrt(disc)) / (2 * a);
+        const y = cam.position.y + d.y * s;
+        if (y < -0.5 || y > 39.5) voidHit++;
+      }
+    }
+    if (voidHit) voidBad.push(f);
+    rows.push({ frame: f, probe: named.get(f) ?? "", stage: pl.stage, alt01: +pl.alt01.toFixed(2), plane_h: +h.toFixed(3), pitch: +plan.camera(t).pitchDeg.toFixed(1), dist: +plan.camera(t).dist.toFixed(2), void: voidHit });
+  }
+  const span = (fs: number[]) => fs.length ? `${fs.length} frames (${fs.slice(0, 6).join(", ")}${fs.length > 6 ? ", ..." : ""})` : "";
+  if (sizeBad.length) issues.push({ code: "PAPER_TRAVEL_SUBJECT_SIZE", frame: sizeBad[0], msg: `plane outside ${TRAVEL.subject_band.map((x) => x * 100).join("-")} % of the frame height on ${span(sizeBad)} — FIX: TRAVEL.dist_low / plane_map_len (papercraft: subject 10-15 % in a travelling shot)` });
+  if (cropBad.length) issues.push({ code: "PAPER_HERO_CROPPED", frame: cropBad[0], msg: `plane cut by the frame edge on ${span(cropBad)} — FIX: lead_frac / dist` });
+  if (voidBad.length) issues.push({ code: "PAPER_VOID_VISIBLE", frame: voidBad[0], msg: `a frame corner sees past the page (horizon / void) on ${span(voidBad)} — FIX: pitch >= 42 deg on the map, the set backdrop must close the eye-level view` });
+  // the cut must be hidden: at the cut frame and its neighbours the cloud bank covers 9 sample points
+  if (plan.cutS !== null) {
+    const cf = Math.round(plan.cutS * TRAVEL.fps);
+    const ray = new THREE.Raycaster();
+    const clouds = world.root.getObjectByName("travel:clouds")!;
+    for (const f of [cf - 1, cf]) {
+      world.update(f, cam);
+      world.root.updateMatrixWorld(true);
+      let miss = 0;
+      for (const nx of [-0.9, 0, 0.9]) for (const ny of [-0.9, 0, 0.9]) {
+        ray.setFromCamera(new THREE.Vector2(nx, ny), cam);
+        if (!clouds.visible || ray.intersectObject(clouds, true).length === 0) miss++;
+      }
+      if (miss) issues.push({ code: "PAPER_TRAVEL_CUT_VISIBLE", frame: f, msg: `the map -> set cut is visible at frame ${f}: ${miss}/9 sample points not under the cloud bank — FIX: TRAVEL.wipe_half_s / the bank size in createTravelWorld` });
+    }
+  }
+  world.dispose();
+  return { issues, rows };
+}
+
+export function runFixture(scene: TravelScene = TRAVEL_SCENE, ws: WorldState = TRAVEL_WORLD_STATE) {
+  const issues = checkScene(scene, ws);
+  if (issues.some((i) => i.code === "PAPER_TRAVEL_UNKNOWN_PIN")) return { issues, rows: [], plan: null };
+  const plan = travelFixturePlan(scene, ws);
+  issues.push(...checkMotion(plan));
+  const fr = checkFrames(plan);
+  issues.push(...fr.issues);
+  const world = createTravelWorld(resolvePaperLook(), plan);
+  issues.push(...checkInk(plan, world.scatter.pieces, world.setPieces.map((s) => s.piece)));
+  // the ink-in must be SEEN: pieces that fold up during the flight (not standing from the start, not never)
+  const all = [...world.scatter.pieces, ...world.setPieces.map((s) => s.piece)];
+  const rising = all.filter((p) => Number.isFinite(p.riseT0)).length, standing = all.filter((p) => p.riseT0 === -Infinity).length;
+  INK.total = all.length; INK.rising = rising; INK.standing = standing;
+  if (rising < 8) issues.push({ code: "PAPER_INK_NOTHING_RISES", msg: `only ${rising} pieces fold up during the travel (of ${all.length}; ${standing} stand from the start) — FIX: the route must cross unvisited land, or the blooms are too small` });
+  world.dispose();
+  return { issues, rows: fr.rows, plan };
+}
+
+/** Deliberately broken inputs: each must raise its code (the gate tests itself). */
+export function selfTest(): { name: string; want: string; got: string[] }[] {
+  const res: { name: string; want: string; got: string[] }[] = [];
+  const codes = (is: Issue[]) => Array.from(new Set(is.map((i) => i.code)));
+  const sc = JSON.parse(JSON.stringify(TRAVEL_SCENE)) as TravelScene;
+  res.push({ name: "start elsewhere", want: "PAPER_TRAVEL_START_MISMATCH", got: codes(checkScene({ ...sc, travel: { ...sc.travel, from: "sangkuriang" } }, TRAVEL_WORLD_STATE)) });
+  res.push({ name: "unknown pin", want: "PAPER_TRAVEL_UNKNOWN_PIN", got: codes(checkScene({ ...sc, travel: { ...sc.travel, to: "atlantis" } }, TRAVEL_WORLD_STATE)) });
+  const jumpShots = [{ id: 1, kind: "land", place: "timun_mas" }, { id: 2, kind: "story", place: "malin_kundang", transition: "dissolve" }] as unknown as TravelScene["shots"];
+  res.push({ name: "jump across the map", want: "PAPER_TRAVEL_MISSING", got: codes(checkScene({ ...sc, shots: jumpShots }, TRAVEL_WORLD_STATE)) });
+  const plan = travelFixturePlan();
+  const jumpy: TravelPlan = { ...plan, camera: (t: number) => { const c = plan.camera(t); if (t > 3 && t < 3.05) c.pos.x += 5; return c; } };
+  res.push({ name: "camera teleport", want: "PAPER_CAMERA_JUMP", got: codes(checkMotion(jumpy)) });
+  res.push({ name: "world not on twos", want: "PAPER_MOTION_CADENCE", got: codes(checkMotion({ ...plan, worldT: (t: number) => t })) });
+  const early: ScatterPiece = { kind: "house", x: 0, z: 0, r: 0.07, yaw: 0, s: 1, riseT0: 1.0 }; // middle of the Java Sea, never inked
+  res.push({ name: "piece rises on pencil", want: "PAPER_INK_RISE_EARLY", got: codes(checkInk(plan, [early], [])) });
+  return res;
+}
+
+/** --record: the channel's world state after an accepted episode (pure; the script writes the file). */
+export function recordEpisode(ws: WorldState, slug: string, to: string, m: PaperMapDoc = PAPER_MAP): WorldState {
+  if (ws.episodes.some((e) => e.slug === slug)) throw new Error(`[PAPER_TRAVEL_RECORDED] ${slug} is already in the world state`);
+  const pin = (() => { try { return pinById(to, m); } catch { return null; } })();
+  const place = resolvePlace(to, m);
+  if (!onLand(place.ll, m)) throw new Error(`[PAPER_TRAVEL_UNKNOWN_PIN] ${to} is not on land`);
+  const region = pin?.region ?? place.region;
+  return {
+    ...ws, last_region: region, last_pos: place.ll,
+    visited: Array.from(new Set([...ws.visited, ...(region ? [region] : [])])),
+    episodes: [...ws.episodes, { slug, from: ws.last_pos, to }],
+  };
+}
