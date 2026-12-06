@@ -11,6 +11,7 @@
 // Cadence (user decision 2026-12-06): output 30 fps; the plane, Bangau and the camera move SMOOTHLY (every frame); the
 // world under them (ink, waves, pop-ups, the cast's idle) lives on twos (15 fps, stepped()).
 import * as THREE from "three";
+import { tagRole } from "./paperFrameProbe";
 import { glideSchedule, polarCameraPos, smootherstep } from "./paperCraftMotion";
 import { cuts } from "./paperCraftLife";
 import {
@@ -384,14 +385,14 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
   mapStage.name = "travel:map";
   root.add(mapStage);
   const map = buildPaperMap(kit, m);
-  mapStage.add(map.root);
+  mapStage.add(tagRole(map.root, "ground"));
   const regionsNear = Array.from(new Set([plan.toRegion, ...(plan.fromRegion ? [plan.fromRegion] : [])]));
   const scatter = buildScatter(kit, plan.corridor, 1.8, plan.ink, plan.totalS, TRAVEL.worldFps, { seed: plan.spec.seed ?? 11, landmarkRegions: regionsNear, landY: map.landY }, m);
-  mapStage.add(scatter.root);
+  mapStage.add(tagRole(scatter.root, "dressing"));
   // blob shadow under the plane (reads its height over the page)
   const blob = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({ color: "#1d140c", transparent: true, opacity: 0.25, depthWrite: false }));
   blob.rotation.x = -Math.PI / 2;
-  root.add(blob);
+  root.add(tagRole(blob, "ignore"));
   // ---- landing set stage (metres): printed ground disc (same ink shader, one palette), backdrop, pop-up houses
   const setStage = new THREE.Group();
   setStage.name = "travel:set";
@@ -401,10 +402,10 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
   const ground = new THREE.Mesh(new THREE.CircleGeometry(70, 64), printMaterial("land", su));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
-  setStage.add(ground);
+  setStage.add(tagRole(ground, "ground"));
   const sky = new THREE.Mesh(new THREE.CylinderGeometry(45, 45, 40, 48, 1, true), new THREE.MeshBasicMaterial({ color: "#cfe0e8", side: THREE.BackSide }));
   sky.position.y = 19.5;
-  setStage.add(sky);
+  setStage.add(tagRole(sky, "sky"));
   const setPieces: { piece: ScatterPiece; obj: THREE.Object3D }[] = [];
   const rr = (i: number) => { const x = Math.sin(i * 91.7) * 43758.5; return x - Math.floor(x); };
   for (let i = 0; i < 16; i++) {
@@ -419,16 +420,18 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
     hinge.position.set(x, 0, z);
     hinge.rotation.y = Math.atan2(-x, -z + 3) + Math.PI;  // face the landing spot
     hinge.add(obj);
-    setStage.add(hinge);
+    setStage.add(tagRole(hinge, "dressing"));
     const piece: ScatterPiece = { kind: isHouse ? "house" : "tree", x, z, r: isHouse ? 1.3 : 0.8, yaw: hinge.rotation.y, s: 1, riseT0: 0 };
     piece.riseT0 = firstFullInk(plan.setInk, piece, plan.mapS, plan.totalS, TRAVEL.worldFps);
     setPieces.push({ piece, obj: hinge });
   }
   // ---- riders + cloud bank
   const rig = buildPlaneRig(kit);
-  root.add(rig.root);
+  root.add(tagRole(rig.root, "hero"));
+  tagRole(rig.kirana.root, "lead");
+  tagRole(rig.kancil.root, "cast");
   const bangau = buildBangau(kit);
-  root.add(bangau.root);
+  root.add(tagRole(bangau.root, "cast"));
   const clouds = new THREE.Group();
   clouds.name = "travel:clouds";
   // two staggered columns of mega-mendung clouds, rows overlapping by half (no gap at any frame point at the cut)
@@ -439,7 +442,7 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
     clouds.add(c);
   }
   clouds.traverse((o) => { o.castShadow = false; });
-  root.add(clouds);
+  root.add(tagRole(clouds, "wipe"));
   const easeOutBack = (p: number) => { const c = 1.7; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
 
   const update = (frame: number, cam: THREE.PerspectiveCamera) => {

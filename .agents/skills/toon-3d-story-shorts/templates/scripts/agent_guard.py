@@ -45,6 +45,9 @@ REPO = pathlib.Path(__file__).resolve().parent.parent
 CFG_PATH = "config/agent_ownership.json"
 LOCK_DIR = "comms/locks"
 ZERO = "0" * 40
+# Third-party reference media (frames/clips of other people's videos) never enter git: the repo is public. They live in
+# the gitignored local/ dir. config/agent_ownership.json may extend the list with "third_party_media": [...].
+THIRD_PARTY_MEDIA = ["local/**", "**/ref_frames/**", "**/ref_media/**", "**/ref_scan/**"]
 UTC = dt.timezone.utc
 WIB = dt.timezone(dt.timedelta(hours=7))
 
@@ -179,6 +182,28 @@ def lock_active(lk: dict, at: dt.datetime | None = None) -> bool:
         return False
 
 
+def norm_paths(paths: list[str] | str | None) -> list[str]:
+    """[LOCK_PATHS_JOINED] `--paths "a.py b.py"` (one quoted string) used to be stored as ONE path that matches nothing:
+    the lock looked active but blocked nobody. Split such an entry, unless it is itself a real file (a few tracked
+    files have spaces in their names) or a token does not look like a path."""
+    if isinstance(paths, str):
+        paths = [paths]
+    out: list[str] = []
+    for p in paths or []:
+        toks = p.split()
+        if len(toks) > 1 and not (REPO / p).exists() and all(("/" in t or "." in t or "*" in t) for t in toks):
+            out += toks
+        else:
+            out.append(p)
+    return out
+
+
+def _norm_lock(lk: dict) -> dict:
+    if isinstance(lk, dict) and "paths" in lk:
+        lk["paths"] = norm_paths(lk["paths"])
+    return lk
+
+
 def read_locks_tree(ref: str) -> dict[str, dict]:
     """Locks as committed at a ref ('' = index/staging area)."""
     out: dict[str, dict] = {}
@@ -194,7 +219,7 @@ def read_locks_tree(ref: str) -> dict[str, dict]:
         if not n.endswith(".json"):
             continue
         try:
-            lk = json.loads(git("show", f"{ref}:{LOCK_DIR}/{n}"))
+            lk = _norm_lock(json.loads(git("show", f"{ref}:{LOCK_DIR}/{n}")))
             out[lk.get("area", n[:-5])] = lk
         except Exception:
             continue
@@ -206,7 +231,7 @@ def read_locks_worktree() -> dict[str, dict]:
     d = REPO / LOCK_DIR
     for f in sorted(d.glob("*.json")) if d.exists() else []:
         try:
-            lk = json.loads(f.read_text(encoding="utf-8"))
+            lk = _norm_lock(json.loads(f.read_text(encoding="utf-8")))
             out[lk.get("area", f.stem)] = lk
         except Exception:
             continue
@@ -264,7 +289,7 @@ def check_paths(agent: str, paths: list[str], cfg: dict, locks: dict[str, dict],
             if new and new.get("owner") not in agents:
                 out.append(("FAIL", p, f"unknown owner '{new.get('owner')}' (see {CFG_PATH})"))
             continue
-        blocked = [lk for lk in theirs if match(p, lk.get("paths", []))]
+        blocked = [lk for lk in theirs if match(p, norm_paths(lk.get("paths", [])))]
         if blocked:
             lk = blocked[0]
             out.append(("FAIL", p, f"locked by '{lk['owner']}' (area '{lk['area']}', until {wib(lk['expires'])}): {lk.get('note', '')[:80]}"))
@@ -274,7 +299,7 @@ def check_paths(agent: str, paths: list[str], cfg: dict, locks: dict[str, dict],
             if owners[0]["owner"] != agent:
                 out.append(("FAIL", p, f"owned by '{owners[0]['owner']}' ({owners[0]['what']}) — ask the user, or ask that agent"))
             continue
-        my_lock = any(match(p, lk.get("paths", [])) for lk in mine)
+        my_lock = any(match(p, norm_paths(lk.get("paths", []))) for lk in mine)
         area = next((s for s in shared if match(p, s["paths"])), None)
         if area and not my_lock:
             out.append(("FAIL", p, f"shared area '{area['area']}' ({area['what']}) — claim a lock first: agent_guard.py lock claim {area['area']} --paths \"{p}\""))
@@ -283,6 +308,13 @@ def check_paths(agent: str, paths: list[str], cfg: dict, locks: dict[str, dict],
         if m and not my_lock:
             out.append(("FAIL", p, f"episode folder — claim it first: agent_guard.py lock claim series-{m.group(1)} --paths \"src/series/{m.group(1)}/\""))
     return out
+
+
+def check_third_party(added: list[str], cfg: dict) -> list[tuple[str, str, str]]:
+    """[REF_FRAMES_COMMITTED] an added/modified file is third-party reference media (deleting one is always fine)."""
+    pats = THIRD_PARTY_MEDIA + list(cfg.get("third_party_media", []))
+    return [("FAIL", p, "[REF_FRAMES_COMMITTED] third-party reference media — keep it in the gitignored local/ref/<style>/, never in git (public repo, copyright)")
+            for p in (x.replace("\\", "/") for x in added) if match(p, pats)]
 
 
 def check_lessons(agent: str, cfg: dict, old_base: str | None, new_base: str | None, new_files: dict[str, str]) -> list[tuple[str, str, str]]:
@@ -353,6 +385,7 @@ def cmd_check_commit(msgfile: str) -> int:
         if p.startswith(LOCK_DIR + "/"):
             change[p] = (_json_at("HEAD", p), _json_at("", p))
     f = check_paths(agent, staged, cfg, locks, lock_change=change)
+    f += check_third_party([ln for ln in git("diff", "--cached", "--name-only", "--diff-filter=d", "-z").split("\0") if ln], cfg)
     f += _lesson_findings(agent, cfg, "HEAD", "", staged)
     return report(f, tr["override"], f"commit by '{agent}' ({len(staged)} file(s))")
 
@@ -414,6 +447,8 @@ def cmd_check_range(rng: str) -> int:
         locks = merged_locks(read_locks_tree(par) if par else {}, read_locks_tree(c))
         change = {p: (_json_at(par, p) if par else None, _json_at(c, p)) for p in paths if p.startswith(LOCK_DIR + "/")}
         f = check_paths(tr["agent"], paths, cfg, locks, at=at, lock_change=change)
+        added = [p for p in git("diff-tree", "--no-commit-id", "--name-only", "--diff-filter=d", "-r", "-z", *([par, c] if par else ["--root", c])).split("\0") if p]
+        f += check_third_party(added, cfg)
         f += _lesson_findings(tr["agent"], cfg, par, c, paths)
         print(f"- {c[:8]} [{tr['agent']}] {subj[:70]}")
         cfg_bad += report(f, tr["override"], f"{c[:8]}") if f else 0
@@ -491,7 +526,7 @@ def cmd_lock(args, cfg: dict) -> int:
         if not args.paths and not area.startswith("token-"):
             sys.exit("claim needs --paths (globs: dir/ = whole folder, ** any depth). A lock with no paths is a token: "
                      "name it token-<what>, e.g. token-<shared-resource> (cloud renders need no token: they run in parallel).")
-        args.paths = args.paths or []
+        args.paths = norm_paths(args.paths or [])
         if cur and lock_active(cur) and cur.get("owner") != agent:
             sys.exit(f"area '{area}' is held by '{cur['owner']}' until {wib(cur['expires'])}: {cur.get('note', '')}")
         for other in locks.values():
@@ -661,6 +696,14 @@ def self_test() -> int:
     print(f"{'ok  ' if ok else 'FAIL'} namespaced lesson file passes")
     ok = any(x[0] == "FAIL" for x in check_lessons("claude", cfg, None, None, {"experience/lessons.d/claude/L-MUS-001_A.json": json.dumps({"id": "L-MUS-001_A"})})); bad += not ok
     print(f"{'ok  ' if ok else 'FAIL'} wrong prefix is blocked")
+    # a lock whose paths came in as one space-joined string still blocks every path in it
+    joined = {"j": lk("j", "muse", ["scripts/qa_x.mjs scripts/check_and_render.py experience/lessons.d/muse/"])}
+    ok = any(x[0] == "FAIL" for x in check_paths("claude", ["scripts/check_and_render.py"], cfg, joined)) and         norm_paths(["src/series/kampung-bentar-doang/audio/sfx/412750_ticking of the clock 02_preview-hq-mp3.mp3"]) == ["src/series/kampung-bentar-doang/audio/sfx/412750_ticking of the clock 02_preview-hq-mp3.mp3"]; bad += not ok
+    print(f"{'ok  ' if ok else 'FAIL'} [LOCK_PATHS_JOINED] space-joined lock paths still block; a real file name with spaces stays whole")
+    # third-party reference media: adding one fails for everybody, deleting / our own stills pass
+    ok = (bool(check_third_party(["docs/style_lab/x/ref_frames/01_a.png"], cfg)) and bool(check_third_party(["local/ref/x/a.png"], cfg))
+          and not check_third_party(["docs/style_lab/x/grabstill_ours.png", "src/core/paperRefs.ts"], cfg)); bad += not ok
+    print(f"{'ok  ' if ok else 'FAIL'} [REF_FRAMES_COMMITTED] reference media cannot be added")
     # trailers + globs + overlap
     tr = trailers("feat: x\n\nbody\n\nAgent: Muse\nOverride: user ok 12:00\nCo-Authored-By: a <b>\n")
     ok = tr == {"agent": "muse", "override": "user ok 12:00"}; bad += not ok
@@ -673,7 +716,7 @@ def self_test() -> int:
     print(f"{'ok  ' if ok else 'FAIL'} lock overlap")
     ok = report([("FAIL", "x", "y")], "user approved", "t") == 0 and report([("FAIL", "x", "y")], None, "t") == 1; bad += not ok
     print(f"{'ok  ' if ok else 'FAIL'} Override turns blocks into warnings")
-    print(f"[AGENT GUARD SELF-TEST {'FAIL' if bad else 'PASS'}] {len(cases) + 9} cases")
+    print(f"[AGENT GUARD SELF-TEST {'FAIL' if bad else 'PASS'}] {len(cases) + 11} cases")
     return 1 if bad else 0
 
 

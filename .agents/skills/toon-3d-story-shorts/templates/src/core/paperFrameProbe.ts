@@ -1,0 +1,300 @@
+// paperFrameProbe — T0 composition probe of ANY paper-world frame (no WebGL, Node-safe): what the camera will see,
+// measured on the scene graph. Generic engine code: objects say what they are with a role tag
+// (`tagRole(obj, "dressing")`, inherited by every child); the bands live in data (config/paper_quality.json "scene").
+//
+// Per frame: depth layers (rays bucketed by distance relative to the subject), foreground / far occupancy, subject
+// and lead size on screen, the lead's facing + head size + printed face, edge-on cards (slivers), practicals, a rim
+// light, texel and shadow-texel density, and a snapshot of world objects for the "is anything alive" check.
+// Shot level: dead world, static cast, shot-size variety. Used by src/lab/paperworld/travelProbe.ts (runQuality) and
+// any later fixture / episode probe. MASTER_PLAN phase 1 (findings B3 B4 B9 C8 C10 C11 D1 D2 D3 D6 E3 E4 E5 E6 F1 F2 F6).
+import * as THREE from "three";
+
+export type PaperRole = "hero" | "lead" | "cast" | "ground" | "sky" | "dressing" | "fx" | "wipe" | "practical" | "ignore";
+export const ROLE_KEY = "paperRole";
+
+export function tagRole<T extends THREE.Object3D>(o: T, role: PaperRole): T {
+  o.userData[ROLE_KEY] = role;
+  return o;
+}
+export function roleOf(o: THREE.Object3D | null): PaperRole | null {
+  for (let p = o; p; p = p.parent) if (p.userData?.[ROLE_KEY]) return p.userData[ROLE_KEY] as PaperRole;
+  return null;
+}
+const shown = (o: THREE.Object3D) => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return false; return true; };
+
+/** the "scene" section of config/paper_quality.json */
+export type SceneBands = {
+  rays: [number, number];
+  depth_bins: number[];             // edges as multiples of the subject distance, e.g. [0.6, 1.6, 3, 8]
+  layer_min_share: number;          // a depth bin counts as a layer when this share of rays hits objects in it
+  depth_layers_min: number;
+  foreground_min_share: number;
+  far_min_share: number;
+  subject_band: [number, number];   // subject height / frame height in a subject shot
+  lead_min_h: number;               // lead (main character) height / frame height when the lead is in the shot
+  face_min_h: number;               // head height / frame height for a face to read
+  face_toward_min_dot: number;      // cos of the angle between the face normal and the face->camera direction
+  face_requires_print: boolean;     // the head carries a printed (textured) face
+  head_min_segments: number;
+  sliver_aspect: number;            // edge-on card: projected long / short side above this
+  sliver_min_h: number;             // ... and its long side at least this share of the frame height
+  texel_per_px_min: number;
+  shadow_texel_px_max: number;
+  subtitle_zone: [number, number];  // frame y (0 top .. 1 bottom) of the subtitle band
+  movers_min: number;               // world objects that move inside one shot
+  cast_limbs_min: number; cast_limb_rad: number;
+  shot_size_classes_min: number; shot_size_edges: [number, number];
+  pitch_band_deg: [number, number];
+  camera_speed_ratio: [number, number];
+  popup_min_h: number;
+  asset_parts_min: number;
+  night_needs_practical: boolean;
+  rim_required: boolean;
+};
+
+export type FrameStats = {
+  frame: number;
+  subjectDist: number | null;
+  subjectH: number | null; subjectBox: [number, number, number, number] | null;
+  leadH: number | null; headH: number | null; headY: number | null; facing: number | null; facePrinted: boolean | null; headSegments: number | null;
+  layers: number; binShares: number[]; fgShare: number; farShare: number; skyShare: number;
+  practicals: number; rim: boolean; slivers: { name: string; h: number; aspect: number }[];
+  texel: { role: string; perPx: number }[]; shadowTexelPx: number | null;
+  snap: Record<string, number[]>;     // world objects in frame: uuid -> pose (for movers)
+  limbs: Record<string, number[]>;    // lead joints: name -> euler (for static cast)
+};
+
+const V = new THREE.Vector3();
+function projectBox(objs: THREE.Object3D[], cam: THREE.Camera): [number, number, number, number] | null {
+  let x0 = 9, x1 = -9, y0 = 9, y1 = -9, any = false;
+  for (const root of objs) root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || !shown(m)) return;
+    const pos = m.geometry.getAttribute("position");
+    if (!pos) return;
+    const step = Math.max(1, Math.floor(pos.count / 64));
+    for (let i = 0; i < pos.count; i += step) {
+      V.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+      const camSpace = V.clone().applyMatrix4(cam.matrixWorldInverse);
+      if (camSpace.z > -1e-4) continue;                 // behind the camera
+      V.project(cam);
+      x0 = Math.min(x0, V.x); x1 = Math.max(x1, V.x); y0 = Math.min(y0, V.y); y1 = Math.max(y1, V.y); any = true;
+    }
+  });
+  return any ? [x0, y0, x1, y1] : null;
+}
+const hFrac = (b: [number, number, number, number] | null) => (b ? Math.min(2, b[3] - b[1]) / 2 : null);
+
+function textureWidth(mat: THREE.Material): number {
+  let w = 0;
+  const take = (t: unknown) => {
+    const tx = t as THREE.Texture;
+    if (tx && (tx as THREE.Texture).isTexture) {
+      const img = tx.image as { width?: number } | undefined;
+      w = Math.max(w, (img?.width ?? 0) * Math.max(1, tx.repeat?.x ?? 1));
+    }
+  };
+  const m = mat as THREE.MeshStandardMaterial & { uniforms?: Record<string, { value: unknown }> };
+  take(m.map);
+  for (const u of Object.values(m.uniforms ?? {})) take(u?.value);
+  return w;
+}
+
+/** Everything the gates need about one frame. cam must be updated (matrixWorld + projection). */
+export function probeFrame(root: THREE.Object3D, cam: THREE.PerspectiveCamera, frame: number, b: SceneBands, frameW = 1080, frameH = 1920): FrameStats {
+  root.updateMatrixWorld(true);
+  cam.updateMatrixWorld();
+  const frustum = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+  const byRole = new Map<PaperRole, THREE.Object3D[]>();
+  root.traverse((o) => { const r = o.userData?.[ROLE_KEY] as PaperRole | undefined; if (r) byRole.set(r, [...(byRole.get(r) ?? []), o]); });
+  const meshes: THREE.Mesh[] = [];
+  const sph = new THREE.Sphere();
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || !shown(m) || roleOf(m) === "ignore") return;
+    if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+    sph.copy(m.geometry.boundingSphere!).applyMatrix4(m.matrixWorld);
+    if (frustum.intersectsSphere(sph)) meshes.push(m);
+  });
+  // subject: hero; its distance sets the depth bins
+  const heroes = byRole.get("hero") ?? [];
+  const subjectBox = projectBox(heroes, cam);
+  let subjectDist: number | null = null;
+  if (heroes.length) {
+    const c = new THREE.Box3().setFromObject(heroes[0]).getCenter(new THREE.Vector3());
+    subjectDist = c.distanceTo(cam.position);
+  }
+  // rays
+  const [nx, ny] = b.rays;
+  const ray = new THREE.Raycaster();
+  const edges = b.depth_bins;
+  const bins = new Array(edges.length + 1).fill(0);
+  let fg = 0, far = 0, sky = 0, n = 0;
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    n++;
+    ray.setFromCamera(new THREE.Vector2(((i + 0.5) / nx) * 2 - 1, 1 - ((j + 0.5) / ny) * 2), cam);
+    const hit = ray.intersectObjects(meshes, false).find((h) => roleOf(h.object) !== "wipe");
+    if (!hit) { sky++; continue; }
+    const role = roleOf(hit.object);
+    if (role === "sky") { sky++; continue; }
+    if (role === "ground" || !subjectDist) continue;   // the floor is not a layer
+    const rel = hit.distance / subjectDist;
+    const k = edges.findIndex((e) => rel < e);
+    bins[k < 0 ? edges.length : k]++;
+    if (rel < edges[0]) fg++;
+    if (rel >= edges[Math.min(2, edges.length - 1)]) far++;
+  }
+  const binShares = bins.map((c) => c / n);
+  const layers = binShares.filter((s) => s >= b.layer_min_share).length;
+  // lead: size, head, facing, printed face
+  const leads = byRole.get("lead") ?? [];
+  const leadBox = projectBox(leads, cam);
+  let headH: number | null = null, headY: number | null = null, facing: number | null = null, facePrinted: boolean | null = null, headSegments: number | null = null;
+  const limbs: Record<string, number[]> = {};
+  const head = leads[0]?.getObjectByName("puppet:head") ?? leads[0]?.getObjectByName("head") ?? null;
+  if (head && shown(head)) {
+    const hb = projectBox([head], cam);
+    headH = hFrac(hb);
+    headY = hb ? 1 - ((hb[1] + hb[3]) / 2 + 1) / 2 : null;
+    const hp = head.getWorldPosition(new THREE.Vector3());
+    const fwd = new THREE.Vector3(0, 0, 1).transformDirection(head.matrixWorld);
+    facing = fwd.dot(cam.position.clone().sub(hp).normalize());
+    facePrinted = false;
+    head.traverse((o) => { if (/face/i.test(o.name) && (o as THREE.Mesh).isMesh && textureWidth((o as THREE.Mesh).material as THREE.Material) > 0) facePrinted = true; });
+    head.traverse((o) => {
+      const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry & { parameters?: { options?: { curveSegments?: number } } };
+      if (/headdisc|head$/i.test(o.name) && g) headSegments = g.parameters?.options?.curveSegments ?? 12;
+    });
+  }
+  leads[0]?.traverse((o) => { if (o !== leads[0] && o.type === "Group") limbs[o.uuid] = [o.rotation.x, o.rotation.y, o.rotation.z]; });
+  // slivers: thin cards of cast / fx seen edge-on
+  const slivers: FrameStats["slivers"] = [];
+  for (const m of meshes) {
+    const role = roleOf(m);
+    if (role !== "cast" && role !== "fx" && role !== "hero") continue;
+    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    const s = m.geometry.boundingBox!.getSize(new THREE.Vector3()).multiply(m.getWorldScale(new THREE.Vector3()));
+    const dims = [s.x, s.y, s.z].sort((a, c) => a - c);
+    if (dims[0] / Math.max(1e-6, dims[2]) > 0.08) continue;          // not a card
+    const pb = projectBox([m], cam);
+    if (!pb) continue;
+    const w = (pb[2] - pb[0]) / 2 * frameW, h = (pb[3] - pb[1]) / 2 * frameH;
+    const long = Math.max(w, h), short = Math.max(1, Math.min(w, h));
+    if (long / frameH >= b.sliver_min_h && long / short >= b.sliver_aspect) slivers.push({ name: (() => { for (let q: THREE.Object3D | null = m; q; q = q.parent) if (q.name) return `${role}:${q.name}`; return `${role}:?`; })(), h: +(long / frameH).toFixed(3), aspect: +(long / short).toFixed(1) });
+  }
+  // lights: practicals in frame, a rim light behind the subject, shadow texel size at the subject
+  let practicals = 0, rim = false, shadowTexelPx: number | null = null;
+  const subj = heroes[0] ? new THREE.Box3().setFromObject(heroes[0]).getCenter(new THREE.Vector3()) : null;
+  root.traverse((o) => {
+    const l = o as THREE.Light;
+    if (!l.isLight || !shown(l) || l.intensity <= 0) return;
+    const p = l.getWorldPosition(new THREE.Vector3());
+    if (((l as THREE.PointLight).isPointLight || (l as THREE.SpotLight).isSpotLight) && frustum.containsPoint(p)) practicals++;
+    if (subj && ((l as THREE.DirectionalLight).isDirectionalLight || (l as THREE.SpotLight).isSpotLight)) {
+      const toL = p.clone().sub(subj).normalize(), toC = cam.position.clone().sub(subj).normalize();
+      if (toL.dot(toC) < -0.2) rim = true;
+    }
+    const d = l as THREE.DirectionalLight;
+    if (d.isDirectionalLight && d.castShadow && subjectDist) {
+      const sc = d.shadow.camera;
+      const texelWorld = (sc.right - sc.left) / d.shadow.mapSize.x;
+      const pxWorld = (2 * subjectDist * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2))) / frameH;
+      shadowTexelPx = +(texelWorld / pxWorld).toFixed(2);
+    }
+  });
+  for (const o of byRole.get("practical") ?? []) if (shown(o) && frustum.containsPoint(o.getWorldPosition(new THREE.Vector3()))) practicals++;
+  // texel density of the hero, the lead and the ground: texture texels per screen pixel across the object
+  const texel: FrameStats["texel"] = [];
+  for (const role of ["hero", "lead", "ground"] as PaperRole[]) {
+    let worst = Infinity;
+    for (const m of meshes) {
+      if (roleOf(m) !== role) continue;
+      const mats = Array.isArray(m.material) ? m.material : [m.material];
+      const tw = Math.max(...mats.map(textureWidth));
+      if (!tw) continue;
+      const pb = projectBox([m], cam);
+      if (!pb) continue;
+      const px = Math.max(1, (pb[2] - pb[0]) / 2 * frameW);
+      if (px < 0.15 * frameW) continue;                 // small on screen: magnification does not show
+      worst = Math.min(worst, tw / px);
+    }
+    if (Number.isFinite(worst)) texel.push({ role, perPx: +worst.toFixed(2) });
+  }
+  // world snapshot: objects in frame that are not the subject / riders / camera followers
+  const snap: Record<string, number[]> = {};
+  for (const r of ["dressing", "fx", "practical"] as PaperRole[]) for (const top of byRole.get(r) ?? []) top.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || !meshes.includes(m)) return;
+    m.matrixWorld.decompose(V, new THREE.Quaternion(), new THREE.Vector3());
+    const q = new THREE.Quaternion().setFromRotationMatrix(m.matrixWorld);
+    snap[m.uuid] = [V.x, V.y, V.z, q.x, q.y, q.z, q.w];
+  });
+  return {
+    frame, subjectDist, subjectH: hFrac(subjectBox), subjectBox, leadH: hFrac(leadBox), headH, headY, facing, facePrinted, headSegments,
+    layers, binShares: binShares.map((s) => +s.toFixed(3)), fgShare: +(fg / n).toFixed(3), farShare: +(far / n).toFixed(3), skyShare: +(sky / n).toFixed(3),
+    practicals, rim, slivers, texel, shadowTexelPx, snap, limbs,
+  };
+}
+
+export type ProbeIssue = { code: string; frame?: number; msg: string; finding: string[] };
+const span = (fs: number[]) => `${fs.length} frame(s) (${fs.slice(0, 6).join(", ")}${fs.length > 6 ? ", ..." : ""})`;
+
+/** Frame-level rules over the sampled frames of ONE shot. opts.subjectShot: the hero is the subject of this shot;
+ * opts.leadShot: the lead character should read (story / landing shots); opts.night: the mood is night. */
+export function checkShotFrames(stats: FrameStats[], b: SceneBands, opts: { shot: string; subjectShot: boolean; leadShot: boolean; night: boolean }): ProbeIssue[] {
+  const out: ProbeIssue[] = [];
+  const bad = (pred: (s: FrameStats) => boolean) => stats.filter(pred).map((s) => s.frame);
+  const tag = `shot ${opts.shot}`;
+  let f = bad((s) => s.layers < b.depth_layers_min);
+  if (f.length) out.push({ code: "PAPER_DEPTH_LAYERS", frame: f[0], finding: ["B3"], msg: `${tag}: ${Math.min(...stats.map((s) => s.layers))} depth layer(s) < ${b.depth_layers_min} on ${span(f)} — FIX: dress foreground / subject / set / far silhouettes (paperDressing layers)` });
+  f = bad((s) => s.fgShare < b.foreground_min_share);
+  if (f.length > stats.length / 2) out.push({ code: "PAPER_NO_FOREGROUND", frame: f[0], finding: ["B4"], msg: `${tag}: no foreground object (< ${b.foreground_min_share * 100} % of the frame nearer than ${b.depth_bins[0]}x the subject) on ${span(f)} — FIX: an occluder passes the frame edge (rock, post, leaves, smoke card)` });
+  f = bad((s) => s.farShare < b.far_min_share);
+  if (f.length > stats.length / 2) out.push({ code: "PAPER_FAR_EMPTY", frame: f[0], finding: ["B9"], msg: `${tag}: the far field is empty (< ${b.far_min_share * 100} % far objects) on ${span(f)} — FIX: layered silhouettes (town, cliffs, mountains) behind the set` });
+  if (opts.subjectShot) {
+    f = bad((s) => s.subjectH !== null && (s.subjectH < b.subject_band[0] || s.subjectH > b.subject_band[1]));
+    if (f.length) out.push({ code: "PAPER_SUBJECT_SIZE", frame: f[0], finding: ["F1"], msg: `${tag}: subject ${stats.find((s) => s.frame === f[0])!.subjectH!.toFixed(2)} of the frame height, band ${b.subject_band.join("-")} (reference 20-60 %) on ${span(f)} — FIX: camera distance / framing per shot size (paperShot)` });
+  }
+  if (opts.leadShot) {
+    f = bad((s) => s.leadH !== null && s.leadH < b.lead_min_h);
+    if (f.length) out.push({ code: "PAPER_CAST_TOO_SMALL", frame: f[0], finding: ["D6"], msg: `${tag}: the lead is ${(stats.find((s) => s.frame === f[0])!.leadH! * 100).toFixed(1)} % of the frame height (< ${b.lead_min_h * 100} %) on ${span(f)} — FIX: a medium / close shot of the lead, or scale the riders` });
+    f = bad((s) => s.facing !== null && s.facing < b.face_toward_min_dot);
+    if (f.length) out.push({ code: "PAPER_FACE_AWAY", frame: f[0], finding: ["D2"], msg: `${tag}: the lead faces away (face.camera ${stats.find((s) => s.frame === f[0])!.facing!.toFixed(2)} < ${b.face_toward_min_dot}) on ${span(f)} — FIX: front or 3/4 view in character shots (turn the lead or orbit the camera)` });
+    f = bad((s) => s.headH !== null && s.headH < b.face_min_h);
+    if (f.length) out.push({ code: "PAPER_FACE_UNREADABLE", frame: f[0], finding: ["D6"], msg: `${tag}: the head is ${(stats.find((s) => s.frame === f[0])!.headH! * 100).toFixed(1)} % of the frame (< ${b.face_min_h * 100} %): no expression can read on ${span(f)} — FIX: closer shot for the acting beat` });
+    if (b.face_requires_print && stats.some((s) => s.facePrinted === false)) out.push({ code: "PAPER_FACE_BLANK", finding: ["D1", "C8"], msg: `${tag}: the lead's head carries no printed face (no textured *face* card) — FIX: printed face sheet with eyes, brows, mouth shapes (paperCharacter)` });
+    if (stats.some((s) => s.headSegments !== null && s.headSegments < b.head_min_segments)) out.push({ code: "PAPER_HERO_FACETED", finding: ["C8"], msg: `${tag}: the head outline has ${stats.find((s) => s.headSegments !== null)!.headSegments} segments (< ${b.head_min_segments}): facets show in a close-up — FIX: curveSegments >= ${b.head_min_segments} for character cards` });
+    f = bad((s) => s.headY !== null && s.headY >= b.subtitle_zone[0] && s.headY <= b.subtitle_zone[1]);
+    if (f.length) out.push({ code: "PAPER_SUBTITLE_ZONE_BUSY", frame: f[0], finding: ["F6"], msg: `${tag}: the lead's face sits in the subtitle band (y ${b.subtitle_zone.join("-")}) on ${span(f)} — FIX: frame the face in the upper two thirds` });
+  }
+  const sl = stats.filter((s) => s.slivers.length);
+  if (sl.length) { const s0 = sl[0].slivers[0]; out.push({ code: "PAPER_STRAY_CARD", frame: sl[0].frame, finding: ["C10", "C9"], msg: `${tag}: thin card(s) seen edge-on read as stray paper (${s0.name}: ${(s0.h * 100).toFixed(1)} % tall, ${s0.aspect}:1) on ${span(sl.map((s) => s.frame))} — FIX: give the part volume / a readable silhouette (folded body, layered wings) or keep it off edge-on angles` }); }
+  if (opts.night && b.night_needs_practical) {
+    f = bad((s) => s.practicals === 0);
+    if (f.length > stats.length / 2) out.push({ code: "PAPER_NO_PRACTICAL", frame: f[0], finding: ["E3"], msg: `${tag}: night mood with no practical light in frame on ${span(f)} — FIX: torches, lanterns, windows that light their surroundings (paperLightRig practicals)` });
+  }
+  if (b.rim_required && stats.every((s) => !s.rim)) out.push({ code: "PAPER_NO_RIM", finding: ["E4"], msg: `${tag}: no rim / back light separates the subject from the set — FIX: a back light per mood (paperLightRig)` });
+  const tx = stats.flatMap((s) => s.texel.filter((t) => t.perPx < b.texel_per_px_min).map((t) => ({ ...t, frame: s.frame })));
+  if (tx.length) out.push({ code: "PAPER_TEXEL_LOW", frame: tx[0].frame, finding: ["C11", "J2"], msg: `${tag}: ${tx[0].role} texture gives ${tx[0].perPx} texel per screen pixel (< ${b.texel_per_px_min}): blurred print at 1080x1920 — FIX: atlas / print textures >= 2048 px, tiled motif repeat` });
+  const st = stats.filter((s) => s.shadowTexelPx !== null && s.shadowTexelPx > b.shadow_texel_px_max);
+  if (st.length) out.push({ code: "PAPER_SHADOW_SOFT", frame: st[0].frame, finding: ["E5", "J3"], msg: `${tag}: one shadow texel = ${st[0].shadowTexelPx} screen px at the subject (> ${b.shadow_texel_px_max}): mushy, broken contact shadows — FIX: tighter shadow camera around the subject / cascades / larger map` });
+  // shot-level: world life and acting
+  const movers = new Set<string>();
+  for (let i = 1; i < stats.length; i++) for (const [id, a] of Object.entries(stats[i].snap)) {
+    const p = stats[i - 1].snap[id];
+    if (p && a.some((x, k) => Math.abs(x - p[k]) > 1e-4)) movers.add(id);
+  }
+  if (stats.length > 1 && movers.size < b.movers_min) out.push({ code: "PAPER_DEAD_WORLD", frame: stats[0].frame, finding: ["E6", "H1"], msg: `${tag}: ${movers.size} world object(s) move during the shot (< ${b.movers_min}) — FIX: water layers bob, cloth flutters, flocks, particles, smoke (paperFx)` });
+  if (opts.leadShot && stats.length > 1) {
+    const ids = Object.keys(stats[0].limbs);
+    const moving = ids.filter((id) => { const v = stats.map((s) => s.limbs[id]).filter(Boolean); return [0, 1, 2].some((k) => Math.max(...v.map((e) => e[k])) - Math.min(...v.map((e) => e[k])) >= b.cast_limb_rad); });
+    if (ids.length && moving.length < b.cast_limbs_min) out.push({ code: "PAPER_CAST_STATIC", frame: stats[0].frame, finding: ["D3"], msg: `${tag}: ${moving.length} joint(s) of the lead move >= ${b.cast_limb_rad} rad (< ${b.cast_limbs_min}): the lead just sits — FIX: an action per beat (row, point, wave, lean) from the cast pose library` });
+  }
+  return out;
+}
+
+/** Across all shots: shot sizes must vary (wide / medium / close) like the reference. */
+export function checkShotSizes(shots: { shot: string; subjectH: number | null }[], b: SceneBands): ProbeIssue[] {
+  const cls = new Set(shots.filter((s) => s.subjectH !== null).map((s) => (s.subjectH! < b.shot_size_edges[0] ? "wide" : s.subjectH! < b.shot_size_edges[1] ? "medium" : "close")));
+  return cls.size < b.shot_size_classes_min ? [{ code: "PAPER_SHOT_SIZE_FLAT", finding: ["F2"], msg: `${cls.size} shot-size class(es) (${[...cls].join(", ") || "none"}) < ${b.shot_size_classes_min}: every shot is the same size — FIX: mix wide / medium / close per beat (paperShot grammar)` }] : [];
+}

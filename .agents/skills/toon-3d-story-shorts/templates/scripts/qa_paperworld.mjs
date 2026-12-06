@@ -7,7 +7,10 @@
  *   [PAPER_LOOK_LOCKED]       look status LOCKED but its hash differs from docs/style_lab/paperworld/LOCK.json (episodes may not edit a locked look)
  *   [PAPER_SCENE_SCHEMA]      fixture scene.json shot without a known place, time day|night, camera from/to pos/look, or cast
  *   [PAPER_PROBES_DRIFT]      lab.json probes differ from the fixture timeline (mid-segment, loop probe = last frame) or probe names differ
- *   [PAPER_REF_FRAME_MISSING] a probe has no paired reference frame ref_frames/<probe>.png
+ *   [PAPER_REF_FRAME_MISSING] a probe has no paired reference frame <ref_frames>/<probe>.png (only checked when the
+ *                             local ref dir exists; a fresh clone reports [PAPER_REF_LOCAL_MISSING] and goes on)
+ *   [PAPER_REF_COMMITTED]     lab.json ref_frames points inside the repo: third-party reference frames live ONLY in the
+ *                             gitignored local/ref/<style>/ (public repo, copyright — MASTER_PLAN 6.5)
  *   [PAPER_GRID_SCHEMA]       grid_status.json does not list exactly the probes, or a verdict is not todo|fail|pass
  *   [PAPER_MAP_SCHEMA]        config/paper_map.json (the ONE Nusantara travel map): island outline, region / pin / landmark
  *                             off its island (a boat landmark must float), unknown mood, bad colour, duplicate id
@@ -83,7 +86,8 @@ export function checkLab(lab, scene, refExists, grid) {
   const out = [];
   const exp = expectedProbes(scene);
   if (JSON.stringify(exp) !== JSON.stringify(lab.probes)) out.push({ code: "PAPER_PROBES_DRIFT", where: "lab.json probes", what: `expected ${JSON.stringify(exp)}`, fix: "probes follow the fixture timeline; never move a probe between iterations" });
-  for (const p of lab.probes ?? []) if (!refExists(p.probe)) out.push({ code: "PAPER_REF_FRAME_MISSING", where: p.probe, what: `ref_frames/${p.probe}.png missing`, fix: "pick a reference frame of the same kind" });
+  if (lab.ref_frames && !/^local\//.test(lab.ref_frames)) out.push({ code: "PAPER_REF_COMMITTED", where: "lab.json ref_frames", what: `${lab.ref_frames} is inside the repo`, fix: "move the frames to the gitignored local/ref/<style>/ and point ref_frames there" });
+  for (const p of lab.probes ?? []) if (!refExists(p.probe)) out.push({ code: "PAPER_REF_FRAME_MISSING", where: p.probe, what: `${lab.ref_frames}/${p.probe}.png missing`, fix: "pick a reference frame of the same kind (kept in local/, never committed)" });
   const names = (lab.probes ?? []).map((p) => p.probe).sort();
   const gk = Object.keys(grid?.probes ?? {}).sort();
   if (JSON.stringify(names) !== JSON.stringify(gk)) out.push({ code: "PAPER_GRID_SCHEMA", where: "grid_status.json", what: `probes ${gk.join(",")} != ${names.join(",")}`, fix: "list every probe once" });
@@ -167,7 +171,12 @@ function runAll(labId) {
   const lock = fs.existsSync(lockPath) ? JSON.parse(fs.readFileSync(lockPath, "utf8")) : null;
   const scene = J(lab.scene);
   const grid = J(lab.grid_status);
-  const refExists = (p) => fs.existsSync(path.join(ROOT, lab.ref_frames, `${p}.png`));
+  // reference frames are third-party: they live only in the gitignored local/ dir. A clone without them still gates
+  // everything else (report-only line), the local measure step (check_and_render lab_measure) then skips itself.
+  const refDir = path.join(ROOT, lab.ref_frames ?? "local/ref/none");
+  const haveRefs = fs.existsSync(refDir);
+  if (!haveRefs) console.log(`[PAPER_REF_LOCAL_MISSING] ${lab.ref_frames} not on this machine (report-only: copy the reference frames there to measure against them)`);
+  const refExists = (p) => !haveRefs || fs.existsSync(path.join(refDir, `${p}.png`));
   // extra fixtures (other stories / worlds) share the probe frames: each must pass the scene schema and give the same probes
   const extra = Object.entries(lab.extra_scenes ?? {}).flatMap(([id, f]) => {
     const sc = J(f);
@@ -195,6 +204,7 @@ function selfTest() {
     ["PAPER_SCENE_SCHEMA", () => { const s = clone(scene); s.shots[2].time = "dusk"; return checkScene(s); }],
     ["PAPER_PROBES_DRIFT", () => { const l = clone(lab); l.probes[0].frame = 31; return checkLab(l, scene, ok, grid); }],
     ["PAPER_REF_FRAME_MISSING", () => checkLab(lab, scene, (p) => p !== "04_night", grid)],
+    ["PAPER_REF_COMMITTED", () => checkLab({ ...lab, ref_frames: "docs/style_lab/paperworld/ref_frames" }, scene, () => true, grid)],
     ["PAPER_GRID_SCHEMA", () => { const g = clone(grid); g.probes["01_hero_closeup"] = "maybe"; return checkLab(lab, scene, ok, g); }],
     ["PAPER_MAP_SCHEMA", () => { const m = clone(pmap); m.pins[0].at = [112.0, -5.0]; return checkMap(m, moodIds); }],               // pin in the Java Sea
     ["PAPER_MAP_SCHEMA", () => { const m = clone(pmap); m.regions[1].landmarks[2].at = m.regions[1].landmarks[0].at; return checkMap(m, moodIds); }], // boat on land
