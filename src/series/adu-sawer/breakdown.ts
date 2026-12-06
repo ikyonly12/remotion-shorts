@@ -41,22 +41,36 @@ import { V3 } from "../../core/camera";
 // ---------------------------------------------------------------------------
 export const PAK_RT_BASE: V3 = [-3.3, 0, -13.5];
 export const BU_RT_BASE: V3 = [-4.5, 0, -15.6];
-export const JOKO_BASE: V3 = [-2.0, 0, -12.2]; // S1/S11: frame edge, holds the chicken
+export const JOKO_BASE: V3 = [-3.5, 0, -14.6]; // S1/S11: frame edge, holds the chicken
+// L-MUS-013 (fix round R1): was [-2.0, -12.2] (chicken out of focus, blurred
+// across Joko's face). The first retry [-2.6, -13.0] put Joko 0.14 m off the
+// Pak RT sightline and HID Pak RT 4-5/5 rays (qa_occlusion). Now [-3.5,
+// -14.6]: 0.86 m laterally off the S1 sightline and 1.06 m off the S2
+// (north camera) sightline, at Pak RT's depth (chicken in focus), at the
+// frame's top edge in S1.
 export const PAK_SLAMET_BASE: V3 = [-1.2, 0, -14.0]; // S8 end position (walked north from S8 start)
 export const PAK_SLAMET_S8_START: V3 = [0.3, 0, -12.2];
 export const POS_RONDA_POS: V3 = [-5.01, 0, -13.5];
 export const PAPAN_SKOR_POS: V3 = [-5.6, 0, -15.9]; // board face, north strip of the lot (board 1.4 m wide faces EAST; z-extent -16.6..-15.2 touches the lot's north edge)
+// L-MUS-013 (fix round R1): the board STAYS at z -15.9 — a 0.4 m south
+// move (to -15.5) fixed the S4/S5 frame-edge cut but FAILED qa_breakdown
+// [CLEARANCE] (pos_ronda/papan_skor dist 2.09 m < 2.42 m). The frame-edge
+// cut is fixed by the S4/S5 look shift alone; the info-board WARN is
+// verified in the re-stills (the ray to "BU RT 15" passes south of it).
 export const PILE_POS: V3 = [-3.7, 0, -11.0]; // gift pile, south-east corner of the lot (radius 0.65 keeps it inside the terrace xMax -2.91)
 export const GOAT_POS: V3 = [-4.2, 0, -15.0]; // goat tied to the papan skor (visible S7+)
 export const TABLEAU_POS: V3 = [2.85, 0, -2.5]; // S5 drop tableau, EAST shoulder of the wide leg (dist 2.85 m from axis > corridor 2.39 + radius*0.5; clear of b8's face x=3.28)
 // Exact tableau item positions (exported so qa_world_audit's drift check
 // can match the declared heroProps: TABLEAU_POS alone is 0.9 m / 1.4 m
 // away from the durians / karung, outside the 0.75 m tolerance).
-export const DURIAN_TABLEAU_POS: V3 = [TABLEAU_POS[0], 0, TABLEAU_POS[2] + 0.9];
+export const DURIAN_TABLEAU_POS: V3 = [TABLEAU_POS[0] + 0.85, 0, TABLEAU_POS[2] - 0.8]; // L-MUS-013 (fix round R1): was [x, 0, z+0.9] (SOUTH of the bucket, between the S7 arc camera and the lele — the durians blocked the bucket in the stills). Now NORTH-EAST of the bucket (behind it from the arc). The first retry [x+0.45, z-0.9] FAILED qa_breakdown [CLEARANCE] (ember/durian 0.75 m < 0.92 m, durian/sack 0.67 m < 0.92 m); at [x+0.85, z-0.8] the dists are 0.99 m and 1.04 m.
 export const KARUNG_TABLEAU_POS: V3 = [TABLEAU_POS[0], 0, TABLEAU_POS[2] - 1.4];
 export const WARUNG_POS: V3 = [-3.75, 0, 5.5]; // warung pojok, hugging b7's face (x -4.38)
 export const CAT_POS: V3 = [-3.6, 1.0, 5.5]; // lion-costume cat on the warung counter
-export const BAN_BOARD_POS: V3 = [-4.4, 0, -12.6]; // "AYAM HIDUP DILARANG" (visible S10-S11 only)
+export const BAN_BOARD_POS: V3 = [-4.1, 0, -12.9]; // "AYAM HIDUP DILARANG" (visible S10-S11 only)
+// L-MUS-013 (fix round R1): moved from [-4.4, -12.6] — at the old spot the
+// board sat at the S16 camera's z-plane and was cut at the frame's left
+// edge. Now 0.3 m east + 0.3 m south, inside the S16 frame next to Pak RT.
 export const INFO_BOARD_POS: V3 = [-2.7, 0, -16.0]; // sig_papan_info_rt, lot north-east corner on the verge (visible in S1/S7/S9b, clear of the staging corridor z -14.7..-12.3)
 export const CABLE_POLE_POS: V3 = [-2.81, 0, -2.8]; // sig_kabel_semrawut pole
 // CC0 dressing positions (declared in breakdown; world.ts places them literally).

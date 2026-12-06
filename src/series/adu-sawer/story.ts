@@ -70,6 +70,7 @@ import {
 import { WordTiming } from "../../core/Subtitles";
 import {
   BU_RT_BASE,
+  GOAT_POS,
   JOKO_BASE,
   PAK_RT_BASE,
   PAK_SLAMET_BASE,
@@ -98,9 +99,9 @@ export const SHOTS: ShotSpec[] = [
   { id: 4, a: 308, b: 414, light: "golden", scene: "pos_ronda", subject: "bu_rt", transition: "dissolve", dissolveFrames: 12 },
   { id: 5, a: 414, b: 520, light: "golden", scene: "pos_ronda", subject: "bu_rt", transition: "cut" },
   { id: 6, a: 520, b: 599, light: "golden", scene: "gang_sempit", subject: "ayam", transition: "dissolve", dissolveFrames: 12 },
-  { id: 7, a: 599, b: 678, light: "golden", scene: "gang_sempit", subject: "ayam", transition: "cut" },
-  { id: 8, a: 678, b: 765, light: "golden", scene: "gang_lebar", subject: "ember_lele", transition: "dissolve", dissolveFrames: 12 },
-  { id: 9, a: 765, b: 850, light: "golden", scene: "warung_pojok", subject: "kucing_singa", transition: "dissolve", dissolveFrames: 12 },
+  { id: 7, a: 599, b: 678, light: "golden", scene: "gang_lebar", subject: "ember_lele", transition: "dissolve", dissolveFrames: 12 },
+  { id: 8, a: 678, b: 765, light: "golden", scene: "warung_pojok", subject: "kucing_singa", transition: "dissolve", dissolveFrames: 12 },
+  { id: 9, a: 765, b: 850, light: "golden", scene: "pos_ronda", subject: "kambing", transition: "dissolve", dissolveFrames: 12 },
   { id: 10, a: 850, b: 937, light: "golden", scene: "pos_ronda", subject: "tumpukan_hadiah", transition: "dissolve", dissolveFrames: 12 },
   { id: 11, a: 937, b: 1024, light: "golden", scene: "pos_ronda", subject: "tumpukan_hadiah", transition: "cut" },
   { id: 12, a: 1024, b: 1133, light: "golden", scene: "pos_ronda", subject: "pak_slamet", transition: "dissolve", dissolveFrames: 8 },
@@ -127,9 +128,9 @@ export const DOF_STOPS: DofStop[] = [
   { f: 308, cInf: 14.0, focus: () => [BU_RT_BASE[0], 1.45, BU_RT_BASE[2]] },
   { f: 414, cInf: 14.0, focus: () => [BU_RT_BASE[0], 1.45, BU_RT_BASE[2]] },
   { f: 520, cInf: 12.5, focus: (f) => { const c = chickenPosAt(f); return [c.x, 0.5, c.z]; } },
-  { f: 599, cInf: 12.5, focus: (f) => { const c = chickenPosAt(f); return [c.x, 0.5, c.z]; } },
-  { f: 678, cInf: 12.5, focus: () => [TABLEAU_POS[0], 0.9, TABLEAU_POS[2] - 0.3] },
-  { f: 765, cInf: 12.5, focus: () => [-3.6, 1.35, 5.5] },
+  { f: 599, cInf: 12.5, focus: () => [TABLEAU_POS[0], 0.9, TABLEAU_POS[2] - 0.3] },
+  { f: 678, cInf: 12.5, focus: () => [-3.6, 1.35, 5.5] },
+  { f: 765, cInf: 12.5, focus: () => [GOAT_POS[0], 0.8, GOAT_POS[2]] },
   { f: 850, cInf: 11.0, focus: () => [PILE_POS[0], 1.2, PILE_POS[2]] },
   { f: 937, cInf: 11.0, focus: () => [-3.43, 0.72, -10.88] },
   { f: 1024, cInf: 12.5, focus: (f) => { const s = pakSlametPosAt(f); return [s.x, 1.45, s.z]; } },
@@ -178,8 +179,11 @@ export function chickenPosAt(frame: number): { x: number; y: number; z: number; 
     return { x, y: 0.35, z, held: false };
   }
   if (frame < 1571) {
-    // Perched on the gift pile (the pile chicken).
-    return { x: PILE_POS[0] - 0.3, y: 1.55, z: PILE_POS[2] - 0.4, held: false };
+    // Perched on the gift pile (the pile chicken) — feet ON durian A
+    // (top 1.445 m; L-MUS-013 fix round R1: the old y 1.55 floated 0.425 m
+    // above the 1.125 m sack top, and the old x/z sat 0.32 m off the
+    // nearest durian, so the chicken read as floating).
+    return { x: PILE_POS[0] - 0.15, y: 1.445, z: PILE_POS[2] + 0.1, held: false };
   }
   return { x: JOKO_BASE[0], y: 1.0, z: JOKO_BASE[2], held: true };
 }
@@ -230,14 +234,17 @@ export function cameraFor(shotId: number, f: number): Cam {
       // chicken at the frame edge. First half of the old S1 push (the
       // second half is now the S1b north camera). (A wide start from
       // (2.0, -7.5) with the pile at the look centre was tried and
-      // REVERTED: from that angle Joko (-2.0, -12.2) stands 0.17 m off
-      // the Pak RT sightline and hides him 4-5/5 body rays (O2) — every
+      // REVERTED: from that angle Joko (-2.0, -12.2) stood 0.17 m off
+      // the Pak RT sightline and hid him 4-5/5 body rays (O2) — every
       // in-frame spot for Joko there is on the ray. The pile's
       // result-first reveal is carried by the S7 orbit instead.)
+      // L-MUS-013 (fix round R1): JOKO_BASE is now [-2.6, -13.0] (same
+      // depth as Pak RT, so the held chicken is in focus); the look
+      // shifts 0.36 m north-west so more of the papan skor reads.
       const k = glide(u);
       return {
         pos: [lerp(1.2, 0.8, k), lerp(1.65, 1.62, k), lerp(-11.0, -11.6, k)],
-        look: [-3.5, 1.3, -13.0],
+        look: [-3.6, 1.3, -13.2],
         fov: lerp(46, 45, k),
         roll: 0,
       };
@@ -273,8 +280,13 @@ export function cameraFor(shotId: number, f: number): Cam {
       // old northward path and blocked Bu RT's face (O2) — and the pole
       // at (-2.08, -16.80) stays far behind the path. First half of the
       // old S3 parallax (S3b continues closer from the west).
+      // L-MUS-013 (fix round R1): the look moves 0.42 m north-west
+      // ([-4.7, -15.6] -> [-4.9, -15.9]) so the board's north end
+      // ("BU RT 15") is inside the frame, not cut at the right edge.
+      // (The board stays at z -15.9 — moving it south failed
+      // qa_breakdown [CLEARANCE]; the look shift alone fixes the cut.)
       return parallaxRevealShot({
-        subject: [-4.7, 1.4, -15.6],
+        subject: [-4.9, 1.4, -15.9],
         startPos: [-0.4, 1.55, -14.0],
         endPos: [0.1, 1.58, -14.1],
         progress: u,
@@ -286,8 +298,9 @@ export function cameraFor(shotId: number, f: number): Cam {
       // west toward her (never north past z -14.8, so the info board
       // stays behind her and the pole stays clear). Cut vs S3a: size
       // 1.45x (fov 38, 4.09 m vs 5.03 m).
+      // L-MUS-013 (fix round R1): same look shift as S3a (board fully in).
       return parallaxRevealShot({
-        subject: [-4.7, 1.4, -15.6],
+        subject: [-4.9, 1.4, -15.9],
         startPos: [-0.8, 1.6, -14.4],
         endPos: [-1.6, 1.6, -14.8],
         progress: u,
@@ -311,30 +324,16 @@ export function cameraFor(shotId: number, f: number): Cam {
         t,
       });
     }
-    case 7: {
-      // S4b rear follow: the camera is now NORTH of the chicken (offset
-      // [1.2,1.8,-2.0]), tracking it from behind as it runs south away
-      // from the lens — the classic front->back chase cut. Cut vs S4a:
-      // azimuth 130 deg. Joko runs 1.6 m behind the chicken (north of
-      // the camera's look) and is ~47 deg off-axis — out of frame; his
-      // L4 voice carries over the chicken insert (the shot subject is
-      // the chicken, the look centre).
-      const c = chickenPosAt(f);
-      return followTrackShot({
-        actorPos: [c.x, 0, c.z],
-        offset: [1.2, 1.8, -2.0],
-        lookOffset: [0, 0.9, 0.3],
-        fov: 46,
-        t,
-      });
-    }
-    case 8:
-      // S5 cutaway B-roll: a slow arc around the dropped tableau (ember
-      // lele + durians + tipped sack) on the wide leg's east shoulder.
-      // B-roll: no actors (L041), Bu RT VO. The cutawayBrollShot look is
-      // the tableau centre (2.85, 0.45, -2.5) — open air between the
-      // ember (z -2.8) and the durians (z -1.6), so every sightline ray
-      // is clear (a look inside the bucket or the pile would fail O2).
+    case 7:
+      // S5 tableau B-roll (L-MUS-013 fix round R1 — REASSIGNED from shot 8):
+      // the lele words (f613-676) now play over the dropped tableau, not
+      // over the chicken rear-follow. A slow arc around the tableau
+      // (ember lele + durians + tipped sack) on the wide leg's east
+      // shoulder. B-roll: no actors (L041), Joko VO (he runs in the
+      // background north, chasing the chicken). The cutawayBrollShot look
+      // is the tableau centre (2.85, 0.45, -2.5) — open air south of the
+      // ember (z -2.8); the durians are now NORTH-EAST of the bucket
+      // (z -3.4), behind it from the arc, so they no longer block it.
       // The arc (radius 2.6, centred on the tableau) stays north of b8's
       // face (z >= -0.06 > -1.06) and clear of the pole (-2.81, -2.80).
       return cutawayBrollShot({
@@ -344,9 +343,11 @@ export function cameraFor(shotId: number, f: number): Cam {
         fov: 38,
         progress: u,
       });
-    case 9:
-      // S6 parallax reveal of the lion-costume cat on the warung counter.
-      // B-roll: no actors (L041), Joko VO. The look is at the cat's HEAD
+    case 8:
+      // S6 parallax reveal of the lion-costume cat on the warung counter
+      // (L-MUS-013 fix round R1 — REASSIGNED from shot 9): the cat words
+      // (f678-763) now play over the cat, not over the tableau. B-roll:
+      // no actors (L041), Bu RT VO. The look is at the cat's HEAD
       // (y 1.35, head centre 1.26): the old y 1.1 put the mouth/chin
       // face-rays INSIDE the 1.0 m counter (O2) — the counter top cuts
       // the face. At y 1.35 the mouth (1.23) and chin (1.13) rays clear
@@ -359,6 +360,23 @@ export function cameraFor(shotId: number, f: number): Cam {
         fov: 46,
         t,
       });
+    case 9: {
+      // S7 goat reveal (L-MUS-013 fix round R1 — NEW SHOT): the goat words
+      // ("Kambing!" f765-844) now play over the goat, which was never
+      // framed before (the old S9 was the cat). Camera south-east of the
+      // goat looking north-west: the goat centred, the papan skor behind
+      // it (its south end peeking left of the goat, north end right).
+      // The sightline clears the info board (-2.7, -16.0) by ~2 m south
+      // and never looks toward the pole (-2.08, -16.80).
+      return parallaxRevealShot({
+        subject: [-4.6, 0.8, -15.2],
+        startPos: [-1.2, 1.6, -12.8],
+        endPos: [-1.6, 1.5, -13.2],
+        progress: u,
+        fov: 42,
+        t,
+      });
+    }
     case 10:
       // S7a orbit around the gift pile: Pak RT almost buried, the goat now
       // tied to the papan skor in the north background. Orbit 55->97 deg
@@ -449,8 +467,11 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 16:
       // S10a callback (timeJump "Minggu depan"): Pak RT deadpan in front of
       // the ban board; medium shot, same senja light a week later.
+      // L-MUS-013 (fix round R1): the look moves to [-3.9, -13.1] (between
+      // Pak RT and the ban board, now at [-4.1, -12.9]) so the board is
+      // fully in frame, not cut at the left edge.
       return driftCam(
-        fullCam({ pos: [0.2, 1.55, -12.6], look: [-3.8, 1.4, -13.2], fov: 42 }),
+        fullCam({ pos: [0.2, 1.55, -12.6], look: [-3.9, 1.4, -13.1], fov: 42 }),
         u,
         { push: 0.1, fovDelta: -1.0 },
       );
@@ -458,10 +479,16 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S10b west camera on Pak RT + the ban board: from the terrace
       // looking south-east, the board's post in the left foreground, Pak
       // RT deadpan at the centre. Cut vs S10a: size 1.65x + azimuth 115
-      // deg. Joko (-2.0, -12.2) stands east of Pak RT — behind him from
+      // deg. Joko (-2.6, -13.0) stands east of Pak RT — behind him from
       // here, so he cannot block the sightline.
+      // L-MUS-013 (fix round R1): the camera moves 0.6 m east
+      // (x -5.2 -> -4.6) — at the old spot an orange vertical bar
+      // (pos ronda post / house edge) intruded at the frame's left edge.
+      // The look shifts 0.2 m east ([-3.8, -13.2] -> [-3.6, -13.3]) so
+      // Pak RT's head stays fully in frame at u=1 after the drift
+      // (the east move alone put his head at ndc 0.98 — [CAMERA_HEAD_CROP]).
       return driftCam(
-        fullCam({ pos: [-5.2, 1.5, -11.2], look: [-3.8, 1.4, -13.2], fov: 38 }),
+        fullCam({ pos: [-4.6, 1.5, -11.2], look: [-3.6, 1.4, -13.3], fov: 38 }),
         u,
         { push: 0.1, fovDelta: -1.0 },
       );

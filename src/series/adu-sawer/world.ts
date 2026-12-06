@@ -148,7 +148,52 @@ const HERO_OUTFITS: Outfit[] = [
 // 2D-welded handheld props (L019): the built-in `phone` / `basket`
 // HeldProp kinds welded to the wrist — never a 3D socket prop.
 const PHONE_PROP: HeldProp = { kind: "phone" };
-const BASKET_PROP: HeldProp = { kind: "basket", col: "#d8c49a" };
+// Big rice sack (custom prop, L-MUS-013 fix round R1): the built-in
+// `basket` is only 40u wide (0.4x head width) and read as a tiny
+// handbag-sized pouch in Joko's hands while the voice says "Beras
+// sekarung!". This sack is 140u wide (1.4x head width) with a cinched
+// neck + tie band + label patch, so it reads as a full sack of rice.
+const KARUNG_PROP: HeldProp = {
+  kind: "custom",
+  draw: (p: Pen, hx: number, hy: number, u: number) => {
+    // Cinched neck (gathered top, held in the fist).
+    p.poly(
+      [[hx - 12 * u, hy], [hx + 12 * u, hy], [hx + 16 * u, hy + 16 * u], [hx - 16 * u, hy + 16 * u]],
+      "#b89a6a",
+      2 * u,
+    );
+    // Tie band around the neck.
+    p.poly(
+      [[hx - 17 * u, hy + 12 * u], [hx + 17 * u, hy + 12 * u], [hx + 17 * u, hy + 18 * u], [hx - 17 * u, hy + 18 * u]],
+      "#8a6a3e",
+      1.5 * u,
+    );
+    // Body: wide trapezoid, slightly rounded bottom, sack colour.
+    p.poly(
+      [
+        [hx - 16 * u, hy + 16 * u],
+        [hx + 16 * u, hy + 16 * u],
+        [hx + 62 * u, hy + 60 * u],
+        [hx + 70 * u, hy + 88 * u],
+        [hx + 55 * u, hy + 95 * u],
+        [hx - 55 * u, hy + 95 * u],
+        [hx - 70 * u, hy + 88 * u],
+        [hx - 62 * u, hy + 60 * u],
+      ],
+      "#d8c49a",
+      2 * u,
+    );
+    // Label patch (cream stencil) on the front.
+    p.poly(
+      [[hx - 28 * u, hy + 38 * u], [hx + 28 * u, hy + 38 * u], [hx + 28 * u, hy + 66 * u], [hx - 28 * u, hy + 66 * u]],
+      "#f2ead8",
+      1 * u,
+    );
+    // Fabric fold strokes.
+    p.stroke([[hx - 35 * u, hy + 24 * u], [hx - 38 * u, hy + 88 * u]], 2 * u, "#b89a6a");
+    p.stroke([[hx + 35 * u, hy + 24 * u], [hx + 38 * u, hy + 88 * u]], 2 * u, "#b89a6a");
+  },
+};
 
 // S5 tableau positions (imported from breakdown.ts — the same consts the
 // heroProps declare, so qa_world_audit can match them exactly).
@@ -398,7 +443,7 @@ export function createAduSawerWorld(): StoryWorld {
   // 6. sig_warung_pojok_gang — the corner warung hugging b7's face
   //    (x=-4.38) at (-3.75, 5.5): counter + 2 posts + slanted roof +
   //    spanduk, front faces EAST toward the road. The lion-costume cat
-  //    sits on the counter (y=1.0). Reads in S6 (the reveal) and S1/S7
+  //    sits on the counter (y=1.0). Reads in shot 8 (the reveal) and shots 1/7
   //    (background depth, south end).
   const sig_warung_pojok_gang = new THREE.Group();
   sig_warung_pojok_gang.name = "sig_warung_pojok_gang";
@@ -450,9 +495,9 @@ export function createAduSawerWorld(): StoryWorld {
 
   // 7. Tumpukan hadiah — the gift pile at the lot's south-east corner
   //    (-3.7, -11.0): 2 rice sacks (base) + 3 durians; the chicken
-  //    perches on top from S5 (chickenPosAt — the live mesh, not part of
-  //    this static group). Reads in S1 (result-first tower), S7 (orbit),
-  //    S9b (rooster joins the top).
+  //    perches on top from shot 8 (chickenPosAt — the live mesh, not part of
+  //    this static group). Reads in shot 1 (result-first tower), shots
+  //    10-11 (orbit), shot 13 (rooster joins the top).
   const pile = new THREE.Group();
   pile.name = "tumpukan_hadiah";
   const sackMat = stdMat("#d8c49a", 0.9);
@@ -472,30 +517,70 @@ export function createAduSawerWorld(): StoryWorld {
   sackTop.rotation.z = 0.12;
   sackTop.castShadow = true;
   pile.add(sackTop);
-  // Second layer — the pile must reach 1.55 m (chickenPosAt perches the
-  // chicken at y 1.55; a 1.06 m pile would leave it floating).
+  // Second layer — the pile top is 1.125 m (sackTop2 top); the durians
+  // sit ON it (y = 1.125 + 0.16 = 1.285, bottoms touching the sack top)
+  // and INSIDE the top sack's 0.5x0.4 m footprint, so they cannot float
+  // or hang over air. L-MUS-013 (fix round R1): the old durians at
+  // y 1.39 floated 0.105 m above the sack top and sat up to 0.3 m
+  // outside its footprint; the old chicken perch (y 1.55) floated
+  // 0.425 m. The durian tops (1.445 m) are now the birds' perch.
   const sackTop2 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.35, 0.4), sackMat);
   sackTop2.position.set(PILE_POS[0] + 0.05, 0.95, PILE_POS[2] - 0.05);
   sackTop2.rotation.y = -0.3;
   sackTop2.castShadow = true;
   pile.add(sackTop2);
   const durianMat = stdMat("#6e7a2e", 0.9);
-  for (const [dx, dz] of [[-0.25, 0.25], [0.28, 0.05], [0.0, -0.3]] as const) {
+  for (const [dx, dz] of [[-0.14, 0.1], [0.15, 0.05], [0.0, -0.18]] as const) {
     const d = new THREE.Mesh(new THREE.IcosahedronGeometry(0.16, 1), durianMat);
-    d.position.set(PILE_POS[0] + dx, 1.39, PILE_POS[2] + dz);
+    d.position.set(PILE_POS[0] + dx, 1.285, PILE_POS[2] + dz);
     d.castShadow = true;
     pile.add(d);
   }
+  // Leaning sign at the pile's south-east foot, facing the pile cameras:
+  // labels the pile's contents so the beige sacks read as GIFTS, not
+  // blank boxes. (L-MUS-013 fix round R1.) The face points south-east
+  // (normal (0.7, 0, 0.7)): both the back box (thin axis z) and the
+  // face plane (normal +z) use rotation.y = PI/4 so they stay parallel.
+  const pileSign = new THREE.Group();
+  pileSign.name = "papan_hadiah";
+  const pileSignBack = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.45, 0.04), stdMat("#8a6a45", 0.9));
+  pileSignBack.position.set(PILE_POS[0] + 0.25, 0.28, PILE_POS[2] + 0.55);
+  pileSignBack.rotation.y = Math.PI / 4;
+  pileSignBack.rotation.z = 0.12;
+  pileSignBack.castShadow = true;
+  pileSign.add(pileSignBack);
+  const pileSignTex = signBoardTex("as_papan_hadiah", ["HADIAH PK LIVE", "BERAS • DURIAN • AYAM"], {
+    style: "papan_kayu_cat",
+    bg: "#8a6a45",
+    textCol: "#f5ebd4",
+    fontSize: 40,
+  });
+  pileSignTex.repeat.x = 1;
+  const pileSignFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.6, 0.45),
+    new THREE.MeshBasicMaterial({ map: pileSignTex, side: THREE.FrontSide, transparent: false, opacity: 1 }),
+  );
+  pileSignFace.position.set(PILE_POS[0] + 0.27, 0.28, PILE_POS[2] + 0.57);
+  pileSignFace.rotation.y = Math.PI / 4;
+  pileSignFace.rotation.z = 0.12;
+  pileSignFace.layers.set(NOINK);
+  pileSign.add(pileSignFace);
+  pile.add(pileSign);
   root.add(pile);
   defineHeroProp("tumpukan_hadiah", {
     kind: "pile",
-    shape: "gift pile 1.3 m wide, 2 rice sacks + top sack + 3 durians, chicken perched (S5+)",
+    shape: "gift pile 1.3 m wide, 2 rice sacks + top sack + 3 durians grounded on the top sack, chicken + rooster perched on the durians, HADIAH PK LIVE sign at the foot",
     colorHex: "#c9b18a",
-    heightM: 1.6,
+    heightM: 1.9,
     widthM: 1.3,
   });
+  // Potted plant west of the pile — dresses the flat grey wall behind the
+  // pile (L-MUS-013 fix round R1: the S10/S11 background was a bare wall).
+  const potPile = createPottedPlant({ potCol: "#b85c3e", leafCol: "#4f9442" });
+  potPile.position.set(PILE_POS[0] - 1.0, 0, PILE_POS[2] - 0.3);
+  root.add(potPile);
 
-  // 8. S5 drop tableau on the wide leg's east shoulder (x=2.85): the
+  // 8. Shot-7 drop tableau on the wide leg's east shoulder (x=2.85): the
   //    lele bucket (lele leaping out), 3 durians, a tipped rice sack with
   //    spilled rice. A dropped parade load, NOT in the carriageway.
   const tableau = new THREE.Group();
@@ -511,16 +596,40 @@ export function createAduSawerWorld(): StoryWorld {
   water.rotation.x = -Math.PI / 2;
   water.position.set(EMBER_POS[0], 0.38, EMBER_POS[2]);
   tableau.add(water);
-  // Lele leaping out of the bucket: a curved dark body (torus arc) + tail fin.
-  const leleMat = stdMat("#3a3f45", 0.6);
-  const leleBody = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.05, 8, 12, Math.PI * 0.85), leleMat);
-  leleBody.position.set(EMBER_POS[0], 0.45, EMBER_POS[2]);
+  // Lele leaping out of the bucket: a BIG curved slate-blue body (torus
+  // arc) + head with whiskers and eyes + tail fin. L-MUS-013 (fix round
+  // R1): the old lele was a small dark torus (r 0.16, tube 0.05, #3a3f45)
+  // that read as a bent pipe against the bright-blue bucket, and the
+  // tableau durians blocked it. Now r 0.28 / tube 0.09 in lighter slate
+  // (#6a7a8a), rising ~0.45 m out of the bucket, with a real head.
+  const leleMat = stdMat("#6a7a8a", 0.6);
+  const leleBody = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.09, 8, 14, Math.PI * 1.0), leleMat);
+  leleBody.position.set(EMBER_POS[0], 0.5, EMBER_POS[2]);
   leleBody.rotation.set(0.4, 0.3, 0.9);
   leleBody.castShadow = true;
   tableau.add(leleBody);
-  const leleTail = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.14, 0.12), leleMat);
-  leleTail.position.set(EMBER_POS[0] + 0.12, 0.58, EMBER_POS[2] + 0.05);
-  leleTail.rotation.z = 0.5;
+  // Head at the arc's raised end (local +0.17, +0.22 after the z-rotation).
+  const leleHead = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), leleMat);
+  leleHead.scale.set(1.2, 0.9, 1.0);
+  leleHead.position.set(EMBER_POS[0] + 0.17, 0.72, EMBER_POS[2]);
+  leleHead.castShadow = true;
+  tableau.add(leleHead);
+  for (const dz of [-0.05, 0.05]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 5), stdMat("#1a1d22", 0.5));
+    eye.position.set(EMBER_POS[0] + 0.29, 0.75, EMBER_POS[2] + dz);
+    tableau.add(eye);
+  }
+  // Whiskers: thin cylinders splayed forward from the head.
+  for (const s of [-1, 1] as const) {
+    const whisker = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.2, 5), stdMat("#d8d0c0", 0.6));
+    whisker.position.set(EMBER_POS[0] + 0.3, 0.7, EMBER_POS[2] + s * 0.06);
+    whisker.rotation.set(0, s * 0.4, -Math.PI / 2);
+    tableau.add(whisker);
+  }
+  // Tail fin at the arc's lower end, fanning above the bucket rim.
+  const leleTail = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.22, 0.2), leleMat);
+  leleTail.position.set(EMBER_POS[0] - 0.28, 0.45, EMBER_POS[2]);
+  leleTail.rotation.z = 0.6;
   tableau.add(leleTail);
   for (const [dx, dz] of [[-0.15, 0], [0.15, 0.1], [0, -0.18]] as const) {
     const d = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 1), durianMat);
@@ -598,11 +707,15 @@ export function createAduSawerWorld(): StoryWorld {
   // Joko's chicken — the ONE live chicken mesh (held / running / perched).
   const chickenHero = makeChicken("#e8dcc0");
   root.add(chickenHero);
-  // Pak Slamet's rooster — bigger, redder, held in S8, pile top from S9a.
-  const chickenJago = makeChicken("#a83a2a", 1.25);
+  // Pak Slamet's rooster — redder, held at his SIDE in S8 (shot 12),
+  // pile top from S9a (shot 13: he set it down during the S8->S9a
+  // dissolve). L-MUS-013 (fix round R1): scale 1.25 -> 1.0 and held at
+  // waist height beside him — at 1.25x held at chest height in front of
+  // him it covered his whole face/mouth (0.61 m bird vs his face).
+  const chickenJago = makeChicken("#a83a2a", 1.0);
   root.add(chickenJago);
 
-  // Goat tied to the papan skor (visible S7+): white body, brown patches,
+  // Goat tied to the papan skor (visible shot 9+): white body, brown patches,
   // horns, beard, rope to the board's south post.
   const goat = new THREE.Group();
   goat.name = "kambing_hadiah";
@@ -646,8 +759,13 @@ export function createAduSawerWorld(): StoryWorld {
   goat.rotation.y = -Math.PI / 2 + 0.3; // faces the board (west)
   root.add(goat);
 
-  // Lion-costume cat on the warung counter (visible S6+): orange body,
-  // brown mane ring around the head, tail curled on the counter.
+  // Lion-costume cat on the warung counter (visible shot 8+): orange body,
+  // brown mane RING around the head, tail curled on the counter.
+  // L-MUS-013 (fix round R1): the old mane was a SOLID brown sphere
+  // (r 0.14) bigger than the head (r 0.09) and the head had NO face, so
+  // the whole cat read as a featureless orange blob / bread loaf. Now
+  // the mane is a torus ring the face pokes through, and the head has
+  // eyes, nose, mouth and whiskers on its east side.
   const cat = new THREE.Group();
   cat.name = "kucing_singa";
   const catMat = stdMat("#e8a34c", 0.85);
@@ -656,14 +774,35 @@ export function createAduSawerWorld(): StoryWorld {
   catBody.position.y = 0.13;
   catBody.castShadow = true;
   cat.add(catBody);
-  const catMane = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), stdMat("#b06a28", 0.9));
-  catMane.scale.set(0.8, 1, 1);
-  catMane.position.set(0.2, 0.26, 0);
+  const catMane = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.05, 8, 16), stdMat("#b06a28", 0.9));
+  catMane.position.set(0.22, 0.26, 0);
+  catMane.rotation.y = Math.PI / 2; // ring in the YZ plane, hole facing east
+  catMane.castShadow = true;
   cat.add(catMane);
   const catHead = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), catMat);
   catHead.position.set(0.26, 0.26, 0);
   catHead.castShadow = true;
   cat.add(catHead);
+  for (const dz of [-0.04, 0.04]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 5), stdMat("#1a1d22", 0.5));
+    eye.position.set(0.34, 0.29, dz);
+    cat.add(eye);
+  }
+  const catNose = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.04, 4), stdMat("#c96a7a", 0.7));
+  catNose.position.set(0.35, 0.25, 0);
+  catNose.rotation.z = -Math.PI / 2; // points east
+  cat.add(catNose);
+  const catMouth = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.008, 0.05), stdMat("#3a2a1a", 0.8));
+  catMouth.position.set(0.345, 0.225, 0);
+  cat.add(catMouth);
+  for (const s of [-1, 1] as const) {
+    for (const dy of [0.23, 0.26]) {
+      const whisker = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.008, 0.12), stdMat("#e8e0d0", 0.7));
+      whisker.position.set(0.35, dy, s * 0.08);
+      whisker.rotation.y = -s * 0.3; // outer end angles forward
+      cat.add(whisker);
+    }
+  }
   for (const dz of [-0.06, 0.06]) {
     const ear = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.06, 4), catMat);
     ear.position.set(0.26, 0.36, dz);
@@ -809,10 +948,11 @@ export function createAduSawerWorld(): StoryWorld {
     atmo.update(t, cam.position);
 
     // Visibility toggles (L090-style mutually exclusive staging):
-    // goat arrives in S7a (shot 10), cat in S6 (shot 9), ban board in
-    // S10a (shot 16), rooster in S8 (shot 12).
-    goat.visible = shotId >= 10;
-    cat.visible = shotId >= 9;
+    // goat arrives in S7 (shot 9, L-MUS-013: was shot 10 — the goat
+    // words play in shot 9 now), cat in S6 (shot 8, was shot 9), ban
+    // board in S10a (shot 16), rooster in S8 (shot 12).
+    goat.visible = shotId >= 9;
+    cat.visible = shotId >= 8;
     banBoard.visible = shotId >= 16;
 
     // The ONE live chicken (chickenPosAt is the single source of truth):
@@ -835,16 +975,17 @@ export function createAduSawerWorld(): StoryWorld {
       chickenHero.rotation.y = 0.6; // perched, facing the lot cameras
     }
 
-    // Pak Slamet's rooster: held at his chest in S8 (shot 12, camera
-    // side), on the pile top from S9a (shot 13: he set it down during
-    // the S8->S9a dissolve).
+    // Pak Slamet's rooster: held at his SIDE at waist height in S8
+    // (shot 12, camera side), on the pile top from S9a (shot 13: he set
+    // it down during the S8->S9a dissolve) — feet ON durian B (top
+    // 1.445 m; L-MUS-013: the old y 1.55 floated above the pile).
     const sPos = pakSlametPosAt(f);
     chickenJago.visible = shotId >= 12;
     if (shotId === 12) {
-      chickenJago.position.set(sPos.x, 1.05, sPos.z - 0.25);
+      chickenJago.position.set(sPos.x + 0.35, 0.75, sPos.z - 0.15);
       chickenJago.rotation.y = Math.PI; // facing north, toward the camera
     } else {
-      chickenJago.position.set(PILE_POS[0] + 0.25, 1.55, PILE_POS[2] - 0.1);
+      chickenJago.position.set(PILE_POS[0] + 0.15, 1.445, PILE_POS[2] + 0.05);
       chickenJago.rotation.y = 0.8;
     }
 
@@ -1011,10 +1152,13 @@ export function createAduSawerWorld(): StoryWorld {
     }
 
     if (shotId === 4 || shotId === 5) {
-      // Bu RT at the papan skor, profile to the board, pointing at the
-      // chalk as she accepts the duel, then arms crossed (arms_crossed)
-      // — confident, the duel is hers. The camera is east of her, so the
-      // side view reads her gesture against the board.
+      // Bu RT at the papan skor, pointing at the chalk as she accepts the
+      // duel, then arms crossed (arms_crossed) — confident, the duel is
+      // hers. L-MUS-013 (fix round R1): facing "front", NOT "side" — the
+      // old side view showed her in 3/4 profile with only ONE eye
+      // visible for the whole dialogue (the checklist requires the whole
+      // face, both eyes). The point gesture still reads sideways against
+      // the board from the front drawing.
       actors.push(
         makeHero("bu_rt", BU_RT_BASE[0], BU_RT_BASE[2], OUTFIT_BU_RT, {
           steps: [
@@ -1023,14 +1167,14 @@ export function createAduSawerWorld(): StoryWorld {
           ],
           prop: null,
           lip: lipBuRt,
-          facing: "side",
+          facing: "front",
         }),
       );
     }
 
     if (shotId === 6) {
       // Chase, front half (S4a): Joko runs south 1.6 m behind the
-      // chicken, basket of rice in hand, shouting the gift list. He runs
+      // chicken, sack of rice in hand, shouting the gift list. He runs
       // TOWARD the camera, so facing front + mode run with an advancing
       // phase.
       actors.push(
@@ -1039,7 +1183,7 @@ export function createAduSawerWorld(): StoryWorld {
             { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "excited" as Expr },
             { afterSec: sw(0.5), pose: "two_hand_hold" as ArmPose, expr: "excited" as Expr },
           ],
-          prop: BASKET_PROP,
+          prop: KARUNG_PROP,
           lip: lipJoko,
           mode: "run",
           phase: (t * 2.5) % 1,
@@ -1058,7 +1202,7 @@ export function createAduSawerWorld(): StoryWorld {
             { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "excited" as Expr },
             { afterSec: sw(0.5), pose: "two_hand_hold" as ArmPose, expr: "excited" as Expr },
           ],
-          prop: BASKET_PROP,
+          prop: KARUNG_PROP,
           lip: lipJoko,
           mode: "run",
           facing: "back",
