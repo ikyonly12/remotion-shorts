@@ -1,0 +1,15 @@
+{
+  "id": "L-MUS-008_QA_DEFECT_DOF_ABOVE_REF",
+  "category": "qa_defect",
+  "severity": "low",
+  "weight": 0.9,
+  "recurrence": 1,
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "enforced_by_gate": "qa/mau-uduk-gak/defects.json",
+  "rule": "QA defect class 'DOF_ABOVE_REF': short_qa dof_bg_subj (native) median 0.72 vs reference range 0.35-0.60 — background sharper than reference, weaker DoF separation. Residual shipped; same class as jamu (0.86). Harbolnas was 0.57 (in range). — fix the root cause and refine this rule via --mode feedback.",
+  "status": "active",
+  "defect_class": "DOF_ABOVE_REF",
+  "qa_evidence": "short_qa dof_bg_subj (native) median 0.72 vs reference range 0.35-0.60 — background sharper than reference, weaker DoF separation. Residual shipped; same class as jamu (0.86). Harbolnas was 0.57 (in range)."
+}

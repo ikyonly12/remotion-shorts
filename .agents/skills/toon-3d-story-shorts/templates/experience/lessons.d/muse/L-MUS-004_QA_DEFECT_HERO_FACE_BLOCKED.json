@@ -1,0 +1,15 @@
+{
+  "id": "L-MUS-004_QA_DEFECT_HERO_FACE_BLOCKED",
+  "category": "qa_defect",
+  "severity": "medium",
+  "weight": 0.9,
+  "recurrence": 1,
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "enforced_by_gate": "qa/mau-uduk-gak/defects.json",
+  "rule": "QA defect class 'HERO_FACE_BLOCKED': S12 Pak Udin mouth + chin blocked by the foreground OTS anchor head in ALL R1 stills (f807/856/904); only eyes/glasses + cap visible. Fix (fix round 1, merge 46cc331): unblock by reframing so the OTS head no longer covers the hero face. Verified in re-still f856 (full face: eyes, glasses, open mouth, chin) and in the final mp4. — fix the root cause and refine this rule via --mode feedback.",
+  "status": "active",
+  "defect_class": "HERO_FACE_BLOCKED",
+  "qa_evidence": "S12 Pak Udin mouth + chin blocked by the foreground OTS anchor head in ALL R1 stills (f807/856/904); only eyes/glasses + cap visible. Fix (fix round 1, merge 46cc331): unblock by reframing so the OTS head no longer covers the hero face. Verified in re-still f856 (full face: eyes, glasses, open mouth, chin) and in the final mp4."
+}

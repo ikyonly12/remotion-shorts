@@ -1,0 +1,16 @@
+{
+  "id": "L-MUS-002_QA_DEFECT_STITCH_MUX_SHORTEST",
+  "category": "qa_defect",
+  "severity": "critical",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "enforced_by_gate": ".github/workflows/render-sharded.yml [STITCH_MUX_APAD] (stitch mux pads audio to video duration; [STITCH_FRAME_SHORT] assertion enforces exact frame count)",
+  "gate_change": "6baf3df (.github/workflows/render-sharded.yml: -af apad + -t instead of -shortest)",
+  "rule": "QA defect class 'STITCH_MUX_SHORTEST': Render run 47649032047 stitch failed [STITCH_FRAME_SHORT]: final mp4 1937 frames vs expected 1938. Concat (video-only.mp4) had all 1938 frames — no shard was short. Root cause: the stitch mux used ffmpeg -shortest and the mix (64.59 s) is 0.01 s shorter than the video (1938 f @ 30 fps = 64.60 s), so -shortest dropped the last frame. Fix (commit 6baf3df, .github/workflows/render-sharded.yml): pad audio to the exact video duration (-af apad) and cap output with -t instead of -shortest. Proven with a synthetic test (old 89/90 frames, new 90/90). Verified: re-render run 47652257615 stitch 1938/1938, final mp4 1938 frames / 64.600 s. — fix the root cause and refine this rule via --mode feedback.",
+  "status": "active",
+  "defect_class": "STITCH_MUX_SHORTEST",
+  "qa_evidence": "Render run 47649032047 stitch failed [STITCH_FRAME_SHORT]: final mp4 1937 frames vs expected 1938. Concat (video-only.mp4) had all 1938 frames — no shard was short. Root cause: the stitch mux used ffmpeg -shortest and the mix (64.59 s) is 0.01 s shorter than the video (1938 f @ 30 fps = 64.60 s), so -shortest dropped the last frame. Fix (commit 6baf3df, .github/workflows/render-sharded.yml): pad audio to the exact video duration (-af apad) and cap output with -t instead of -shortest. Proven with a synthetic test (old 89/90 frames, new 90/90). Verified: re-render run 47652257615 stitch 1938/1938, final mp4 1938 frames / 64.600 s."
+}

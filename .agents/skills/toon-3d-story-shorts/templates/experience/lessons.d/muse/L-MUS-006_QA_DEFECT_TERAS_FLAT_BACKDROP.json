@@ -1,0 +1,15 @@
+{
+  "id": "L-MUS-006_QA_DEFECT_TERAS_FLAT_BACKDROP",
+  "category": "qa_defect",
+  "severity": "medium",
+  "weight": 0.9,
+  "recurrence": 1,
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "enforced_by_gate": "qa/mau-uduk-gak/defects.json",
+  "rule": "QA defect class 'TERAS_FLAT_BACKDROP': S19-S20 teras read as a flat wall in R1 stills: only 2 depth layers, no far background, did not read as a place. Fix (fix round 1, merge 46cc331): windows + plants + furniture dressed the set. Verified in re-stills f1507/1603 (3 layers: table/phone FG, plants+furniture MG, wall+windows BG). Residual, honestly noted: no true far-field silhouettes in S19-S20 (interior framing; farthest background is sky through the window). — fix the root cause and refine this rule via --mode feedback.",
+  "status": "active",
+  "defect_class": "TERAS_FLAT_BACKDROP",
+  "qa_evidence": "S19-S20 teras read as a flat wall in R1 stills: only 2 depth layers, no far background, did not read as a place. Fix (fix round 1, merge 46cc331): windows + plants + furniture dressed the set. Verified in re-stills f1507/1603 (3 layers: table/phone FG, plants+furniture MG, wall+windows BG). Residual, honestly noted: no true far-field silhouettes in S19-S20 (interior framing; farthest background is sky through the window)."
+}

@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-06 20:40 WIB — mau-uduk-gak: render recovered + final video ready (composite 92.0)
+
+- HEAD at writing: `6dde378`
+
+RENDER RECOVERY: run 47649032047 stitch failed [STITCH_FRAME_SHORT] 1937 vs 1938. Root cause: mux -shortest + mix 64.59s < video 64.60s (concat had all 1938 frames; no shard short). Proved with synthetic test (old 89/90, new 90/90). Fix commit 6baf3df (.github/workflows/render-sharded.yml: -af apad + -t instead of -shortest). Lock stitch-shortest-fix claimed + released; token-cloud-render released (parallel-render rule revoked it). RE-RENDER: run 47652257615 SUCCESS (dispatch_id muse-f2f385ab3999, checklist green 19:58 WIB). Download step timed out once (Azure blob context deadline exceeded) — manual gh run download retry worked. Stitch 1938/1938. FINAL: out/final/mau-uduk-gak/mau-uduk-gak-1080p.mp4 — 1938 frames, 64.600 s, 1080x1920 @30fps, 30.02 MB (3.75 Mbps), -14.4 LUFS / LRA 3.0 / peak -1.1 dBFS, audio correlation 0.99881 vs mix at lag 0, no silences/black/frozen frames; short_qa POPS [15,16,17,387,388,679,1539,1540] all visually verified as planned (S1 push-in, S6 expression snap on 'wudhu', S10 follow-track drift, S20 planned cut). Final frames f758 (7 riders) + f1603 (Pak RT 'D,') confirm fix round 1 is in the render. Residuals: DoF 0.72 (ref 0.35-0.60), pacing 2.39 w/s (v3 price, user-decided), S11 dark hill foreground, teras no true far-field silhouettes. CRITIQUE + LEARN: dims 8.5/8.5/9.0/8.0/8.5/8.5/8.0 (dim1 8.5 >= 7.0, no block); composite 92.0/100 (champ 95.0); lessons L-MUS-002..008 active (L-MUS-002 gate: render-sharded.yml [STITCH_MUX_APAD], gate_change 6baf3df), L117 + L161 boosted; defects qa/mau-uduk-gak/defects.json; commits 948414c (learn) + 6dde378 (merge with claude paperworld travel, no conflicts). Sync 0 drift / 0 leaks. HANDOFF: video ready for delivery (parent sends WhatsApp video + 3x3 grid + upload package). Follow-up open: STILLS_DOWNLOAD_COLLISION still needs a check_and_render.py fix (workaround documented in L-MUS-007).
+
 ## 2026-12-06 19:45 WIB — Adopt parallel render rule (8be7290) — token-cloud-render retired
 
 - HEAD at writing: `b27894a`
