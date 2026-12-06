@@ -8,6 +8,7 @@ import {
 } from "../../core/paperMap";
 import { type TravelPlan, TRAVEL, buildPlaneRig, createTravelWorld } from "../../core/paperTravel";
 import { createPaperKit, resolvePaperLook } from "../../core/paperWorld";
+import { type FrameStats, type PaperRole, type ProbeIssue, type SceneBands, checkShotFrames, checkShotSizes, probeFrame, tagRole } from "../../core/paperFrameProbe";
 import { type TravelCueSheet, buildTravelCues, checkTravelCues } from "../../core/paperTravelSound";
 import { type TravelScene, type WorldState, TRAVEL_SCENE, TRAVEL_WORLD_STATE, travelFixturePlan, travelProbes } from "./TravelLab";
 
@@ -270,4 +271,133 @@ export function recordEpisode(ws: WorldState, slug: string, to: string, m: Paper
     visited: Array.from(new Set([...ws.visited, ...(region ? [region] : [])])),
     episodes: [...ws.episodes, { slug, from: ws.last_pos, to }],
   };
+}
+
+// ---------------------------------------------------------------- quality (MASTER_PLAN phase 1): composition, cast,
+// light, life, story — generic probe src/core/paperFrameProbe.ts on the real travel world; bands = config data.
+export type StoryBands = { shot_requires_beat: boolean; arc_roles: string[]; title_card_required: boolean };
+type StoryShot = { id: number | string; beat?: { event?: string } };
+type StoryScene = { shots: StoryShot[]; arc?: { role: string }[]; title_card?: unknown };
+
+/** Scene data rules: a beat event per shot, an arc, a title card (findings A1 A2 A5). */
+export function checkStory(scene: StoryScene, b: StoryBands): ProbeIssue[] {
+  const out: ProbeIssue[] = [];
+  const empty = scene.shots.filter((s) => !s.beat?.event);
+  if (b.shot_requires_beat && empty.length) out.push({ code: "PAPER_SHOT_NO_BEAT", finding: ["A1"], msg: `${empty.length}/${scene.shots.length} shot(s) without a beat event (${empty.map((s) => s.id).join(", ")}): the reference has an event in 17/17 shots — FIX: shots[].beat.event (who does what: a creature rises, a wave hits, the lead points)` });
+  const roles = new Set((scene.arc ?? []).map((a) => a.role));
+  const miss = b.arc_roles.filter((r) => !roles.has(r));
+  if (miss.length) out.push({ code: "PAPER_NO_ARC", finding: ["A2"], msg: `the scene arc misses ${miss.join(", ")} — FIX: arc[] = depart -> danger -> climax -> arrive -> resolve, each pointing at its shots` });
+  if (b.title_card_required && !scene.title_card) out.push({ code: "PAPER_NO_TITLE_CARD", finding: ["A5"], msg: "no in-set title card — FIX: title_card { text, carrier: a printed board / banner inside the set }" });
+  return out;
+}
+
+/** Run every quality probe on the fixture flight. bench: the reference bench (camera %w/s). */
+export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion?: { camera_pct_w_s?: number } }, scene: TravelScene = TRAVEL_SCENE, ws: WorldState = TRAVEL_WORLD_STATE, every = 6) {
+  const plan = travelFixturePlan(scene, ws);
+  const world = createTravelWorld(resolvePaperLook(), plan);
+  const cam = new THREE.PerspectiveCamera(TRAVEL.fov, ASPECT, 0.1, 400);
+  const issues: ProbeIssue[] = [...checkStory(scene as unknown as StoryScene, story)];
+  const byStage: Record<string, FrameStats[]> = { map: [], set: [] };
+  const night: Record<string, boolean> = { map: false, set: false };
+  const pitchBad: number[] = [], popTiny: number[] = [];
+  for (let f = 0; f < plan.frames; f += every) {
+    const t = f / TRAVEL.fps;
+    if (plan.wipe(t).on) continue;                       // a wipe frame is judged by the wipe rules, not composition
+    const u = world.update(f, cam);
+    const st = probeFrame(world.root, cam, f, bands);
+    byStage[u.stage].push(st);
+    if (u.mood.time.includes("night") && !u.mood.time.includes("day")) night[u.stage] = true;
+    const cp = plan.camera(t);
+    if (u.stage === "map" && plan.progress(t) > 0.02 && plan.progress(t) < 0.98 && (cp.pitchDeg < bands.pitch_band_deg[0] || cp.pitchDeg > bands.pitch_band_deg[1])) pitchBad.push(f);
+    // ink-in pop-ups must read: a piece folding up now, projected height on screen
+    const pieces = u.stage === "map" ? world.scatter.pieces : world.setPieces.map((s) => s.piece);
+    const y0 = u.stage === "map" ? 0.05 : 0;
+    for (const p of pieces) {
+      if (!Number.isFinite(p.riseT0) || t < p.riseT0 || t > p.riseT0 + 0.5) continue;
+      const a = new THREE.Vector3(p.x, y0, p.z).project(cam), c = new THREE.Vector3(p.x, y0 + p.r * 2 * p.s, p.z).project(cam);
+      if (Math.abs(a.x) > 1 || Math.abs(a.y) > 1) continue;
+      if (Math.abs(c.y - a.y) / 2 < bands.popup_min_h) popTiny.push(f);
+    }
+  }
+  const shotsOut: { shot: string; subjectH: number | null }[] = [];
+  for (const [stage, stats] of Object.entries(byStage)) {
+    if (!stats.length) continue;
+    issues.push(...checkShotFrames(stats, bands, { shot: stage === "map" ? "travel (map)" : "land (set)", subjectShot: true, leadShot: stage === "set", night: night[stage] }));
+    const hs = stats.map((s) => s.subjectH).filter((h): h is number => h !== null).sort((a, b) => a - b);
+    shotsOut.push({ shot: stage, subjectH: hs.length ? hs[Math.floor(hs.length / 2)] : null });
+  }
+  issues.push(...checkShotSizes(shotsOut, bands));
+  const pf = Array.from(new Set(pitchBad));
+  if (pf.length) issues.push({ code: "PAPER_CAMERA_PITCH", frame: pf[0], finding: ["B2"], msg: `the travel camera looks down ${plan.camera(pf[0] / TRAVEL.fps).pitchDeg.toFixed(0)} deg on ${pf.length} sampled frame(s), band ${bands.pitch_band_deg.join("-")} deg (reference: oblique, close) — FIX: tier T-A oblique camera (paperShot), not a top-down map view` });
+  const pt = Array.from(new Set(popTiny));
+  if (pt.length) issues.push({ code: "PAPER_POPUP_TINY", frame: pt[0], finding: ["H5"], msg: `ink-in pop-ups fold up at < ${bands.popup_min_h * 100} % of the frame height on ${pt.length} sampled frame(s): the rise does not read — FIX: rise beats close to the camera, bigger pieces, or no rise in that shot` });
+  // camera pace (T0 estimate of the low flight; T2 video_bench decides)
+  checkMotion(plan);
+  const ref = bench.motion?.camera_pct_w_s;
+  if (ref && SPEED.low_p50 != null && (SPEED.low_p50 < ref * bands.camera_speed_ratio[0] || SPEED.low_p50 > ref * bands.camera_speed_ratio[1])) issues.push({ code: "PAPER_CAMERA_SPEED", finding: ["F4", "F3"], msg: `low-flight screen speed p50 ${SPEED.low_p50} %w/s vs reference ${ref} (band ${bands.camera_speed_ratio.join("-")}x) — FIX: one committed move per shot at the reference pace` });
+  // assets: how many printed parts make one dressing object (findings C7)
+  const parts = world.setPieces.map(({ obj }) => { let n = 0; obj.traverse((o) => { if ((o as THREE.Mesh).isMesh) n++; }); return n; }).sort((a, b) => a - b);
+  const med = parts.length ? parts[Math.floor(parts.length / 2)] : 0;
+  if (parts.length && med < bands.asset_parts_min) issues.push({ code: "PAPER_ASSET_SIMPLE", finding: ["C7"], msg: `set dressing objects have a median of ${med} part(s) (< ${bands.asset_parts_min}): boxes + triangles — FIX: kit-of-parts recipes (paperRecipe: windows, trims, ornaments, props)` });
+  world.dispose();
+  const rows = Object.entries(byStage).flatMap(([stage, ss]) => ss.map((s) => ({ stage, frame: s.frame, subjectH: s.subjectH?.toFixed(3), leadH: s.leadH?.toFixed(3), headH: s.headH?.toFixed(3), facing: s.facing?.toFixed(2), layers: s.layers, fg: s.fgShare, far: s.farShare, practicals: s.practicals, rim: s.rim, slivers: s.slivers.length, texel: s.texel.map((x) => `${x.role}:${x.perPx}`).join(" "), shadowPx: s.shadowTexelPx })));
+  return { issues, rows };
+}
+
+/** Synthetic scenes: a good frame passes, each broken variant raises its code (the probe tests itself). */
+export function qualitySelfTest(bands: SceneBands, story: StoryBands): { name: string; want: string; got: string[] }[] {
+  const res: { name: string; want: string; got: string[] }[] = [];
+  const codes = (is: ProbeIssue[]) => Array.from(new Set(is.map((i) => i.code)));
+  const tex = (w: number) => { const t = new THREE.Texture(); t.image = { width: w, height: w }; return t; };
+  const box = (w: number, h: number, d: number, role: PaperRole, at: [number, number, number], map?: THREE.Texture, name = "") => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial(map ? { map } : {}));
+    m.position.set(...at); m.name = name;
+    return tagRole(m, role);
+  };
+  // camera at z=10 looking at the origin (subject), 9:16
+  const build = (o: { faceAway?: boolean; blank?: boolean; noFg?: boolean; noFar?: boolean; sliver?: boolean; dead?: boolean; tiny?: boolean; noPractical?: boolean; noRim?: boolean; lowTex?: boolean }) => {
+    const root = new THREE.Group();
+    const s = o.tiny ? 0.05 : 1;
+    const hero = tagRole(new THREE.Group(), "hero"); root.add(hero);
+    hero.add(box(1.2 * s, 2.0 * s, 0.6 * s, "hero", [0, 0, 0], tex(o.lowTex ? 64 : 4096)));
+    const lead = tagRole(new THREE.Group(), "lead"); hero.add(lead);
+    const arm1 = new THREE.Group(), arm2 = new THREE.Group(); lead.add(arm1, arm2);
+    arm1.add(box(0.1 * s, 0.5 * s, 0.1 * s, "lead", [0.6 * s, 0, 0])); arm2.add(box(0.1 * s, 0.5 * s, 0.1 * s, "lead", [-0.6 * s, 0, 0]));
+    const head = new THREE.Group(); head.name = "puppet:head"; head.position.set(0, 0.8 * s, 0.4 * s); lead.add(head);
+    const disc = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape().absarc(0, 0, 0.35 * s, 0, Math.PI * 2, false), { depth: 0.02, curveSegments: 48 }), new THREE.MeshStandardMaterial());
+    disc.name = "puppet:headdisc"; head.add(disc);
+    const face = box(0.5 * s, 0.5 * s, 0.01, "lead", [0, 0, 0.03], o.blank ? undefined : tex(1024), "puppet:face"); head.add(face);
+    if (o.faceAway) head.rotation.y = Math.PI;
+    if (!o.noFg) root.add(box(1.5, 6, 0.5, "dressing", [-1.1, -1, 6.5]), box(1.5, 6, 0.5, "dressing", [1.1, 1, 6.5]));
+    const set = tagRole(new THREE.Group(), "dressing"); root.add(set);
+    set.add(box(4, 4, 1, "dressing", [-3, 3, -8]), box(4, 4, 1, "dressing", [3, -3, -8]), box(4, 4, 1, "dressing", [3, 5, -8]));
+    if (!o.noFar) root.add(box(30, 40, 1, "dressing", [0, 0, -60]));
+    if (o.sliver) root.add(box(0.002, 0.9, 0.6, "cast", [0.9, 0.6, 2], undefined, "edge-on wing"));
+    if (!o.noPractical) { const pl = new THREE.PointLight("#ffaa55", 2); pl.position.set(1, 1, -2); root.add(pl); }
+    const key = new THREE.DirectionalLight("#fff", 2); key.position.set(o.noRim ? 2 : 0, 4, o.noRim ? 10 : -10); key.castShadow = true;
+    key.shadow.mapSize.set(4096, 4096); key.shadow.camera.left = -2; key.shadow.camera.right = 2; root.add(key);
+    const cam = new THREE.PerspectiveCamera(30, ASPECT, 0.1, 200); cam.position.set(0, 0, 10); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
+    const frames: FrameStats[] = [];
+    for (let i = 0; i < 3; i++) {
+      if (!o.dead) { set.children.forEach((c, k) => { c.position.x += 0.05 * (k + 1); }); arm1.rotation.z = i * 0.4; arm2.rotation.x = i * 0.4; }
+      frames.push(probeFrame(root, cam, i * 6, bands));
+    }
+    return checkShotFrames(frames, bands, { shot: "self-test", subjectShot: true, leadShot: true, night: true });
+  };
+  res.push({ name: "good frame passes", want: "(none)", got: codes(build({})).length ? codes(build({})) : ["(none)"] });
+  const cases: [string, string, Parameters<typeof build>[0]][] = [
+    ["lead turned away", "PAPER_FACE_AWAY", { faceAway: true }], ["no printed face", "PAPER_FACE_BLANK", { blank: true }],
+    ["no foreground", "PAPER_NO_FOREGROUND", { noFg: true }], ["no far field", "PAPER_FAR_EMPTY", { noFar: true }],
+    ["flat depth", "PAPER_DEPTH_LAYERS", { noFg: true, noFar: true }], ["edge-on card", "PAPER_STRAY_CARD", { sliver: true }],
+    ["frozen world + cast", "PAPER_DEAD_WORLD", { dead: true }], ["frozen cast", "PAPER_CAST_STATIC", { dead: true }],
+    ["tiny subject", "PAPER_SUBJECT_SIZE", { tiny: true }], ["tiny lead", "PAPER_CAST_TOO_SMALL", { tiny: true }],
+    ["night without practicals", "PAPER_NO_PRACTICAL", { noPractical: true }], ["front light only", "PAPER_NO_RIM", { noRim: true }],
+    ["low-res print", "PAPER_TEXEL_LOW", { lowTex: true }],
+  ];
+  for (const [name, want, o] of cases) res.push({ name, want, got: codes(build(o)) });
+  res.push({ name: "one shot size", want: "PAPER_SHOT_SIZE_FLAT", got: codes(checkShotSizes([{ shot: "a", subjectH: 0.1 }, { shot: "b", subjectH: 0.12 }], bands)) });
+  res.push({ name: "shots without beats", want: "PAPER_SHOT_NO_BEAT", got: codes(checkStory({ shots: [{ id: 1 }] }, story)) });
+  res.push({ name: "no arc", want: "PAPER_NO_ARC", got: codes(checkStory({ shots: [], arc: [{ role: "depart" }] }, story)) });
+  res.push({ name: "no title card", want: "PAPER_NO_TITLE_CARD", got: codes(checkStory({ shots: [] }, story)) });
+  return res;
 }

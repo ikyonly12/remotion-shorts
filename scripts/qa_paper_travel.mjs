@@ -17,6 +17,12 @@
  *   [PAPER_TRAVEL_SFX_WIND]       the wind level does not follow the flight height (r < 0.9 or < 8 dB low -> high)
  *   [PAPER_TRAVEL_SFX_INK]        an ink run / flood starts with no ink_brush within +-2 frames
  *   [PAPER_TRAVEL_SFX_CUT]        the cloud cut has no whoosh into the bank
+ * Quality (--quality; bands config/paper_quality.json "scene"/"story", probe src/core/paperFrameProbe.ts):
+ *   [PAPER_DEPTH_LAYERS] [PAPER_NO_FOREGROUND] [PAPER_FAR_EMPTY] [PAPER_SUBJECT_SIZE] [PAPER_CAST_TOO_SMALL]
+ *   [PAPER_FACE_AWAY] [PAPER_FACE_UNREADABLE] [PAPER_FACE_BLANK] [PAPER_HERO_FACETED] [PAPER_SUBTITLE_ZONE_BUSY]
+ *   [PAPER_STRAY_CARD] [PAPER_NO_PRACTICAL] [PAPER_NO_RIM] [PAPER_TEXEL_LOW] [PAPER_SHADOW_SOFT] [PAPER_DEAD_WORLD]
+ *   [PAPER_CAST_STATIC] [PAPER_SHOT_SIZE_FLAT] [PAPER_CAMERA_PITCH] [PAPER_POPUP_TINY] [PAPER_CAMERA_SPEED]
+ *   [PAPER_ASSET_SIMPLE] [PAPER_SHOT_NO_BEAT] [PAPER_NO_ARC] [PAPER_NO_TITLE_CARD]   (--quality-self-test: synthetic scenes)
  * Modes:  (none) gate the fixture · --json per-frame table · --self-test broken inputs must each raise their code ·
  *         --cues <out.json>  write the flight's sound cue sheet (src/core/paperTravelSound.ts) and check its sync;
  *                            then scripts/paper_sound_mix.py + scripts/qa_paper_sound.py (check_and_render.py runs all 3)
@@ -68,6 +74,31 @@ if (has("--self-test")) {
   if (fx.issues.length) { bad++; console.log(`FAIL fixture must pass: ${fx.issues.map((i) => i.code).join(", ")}`); }
   if (bad) { console.error(`[PAPER_TRAVEL SELF-TEST FAIL] ${bad} case(s)`); process.exit(1); }
   console.log(`[PAPER_TRAVEL SELF-TEST PASS] ${res.length} broken cases caught, fixture clean`);
+  process.exit(0);
+}
+
+// quality (MASTER_PLAN phase 1): composition / cast / light / life / story probes; bands = config/paper_quality.json
+if (has("--quality") || has("--quality-self-test")) {
+  const q = JSON.parse(fs.readFileSync(path.join(ROOT, "config/paper_quality.json"), "utf8"));
+  if (has("--quality-self-test")) {
+    let bad = 0;
+    for (const r of mod.qualitySelfTest(q.scene, q.story)) {
+      const ok = r.want === "(none)" ? r.got.length === 1 && r.got[0] === "(none)" : r.got.includes(r.want);
+      if (!ok) bad++;
+      console.log(`${ok ? "ok  " : "FAIL"} ${r.name.padEnd(26)} want [${r.want}] got [${r.got.join(", ")}]`);
+    }
+    if (bad) { console.error(`[PAPER_QUALITY SELF-TEST FAIL] ${bad} case(s)`); process.exit(1); }
+    console.log("[PAPER_QUALITY SELF-TEST PASS] the good synthetic frame passes, every broken variant raises its code");
+    process.exit(0);
+  }
+  const bench = JSON.parse(fs.readFileSync(path.join(ROOT, q.bench), "utf8"));
+  const { issues, rows } = mod.runQuality(q.scene, q.story, bench);
+  if (has("--json")) console.log(JSON.stringify(rows, null, 1));
+  else for (const r of rows) console.log(`  ${r.stage.padEnd(4)} f${String(r.frame).padStart(4)} subj ${r.subjectH ?? "-"} lead ${r.leadH ?? "-"} head ${r.headH ?? "-"} face ${r.facing ?? "-"} layers ${r.layers} fg ${r.fg} far ${r.far} prac ${r.practicals} rim ${r.rim} slivers ${r.slivers} ${r.texel} shadowPx ${r.shadowPx ?? "-"}`);
+  for (const i of issues) console.error(`[${i.code}]${i.frame != null ? ` f${i.frame}` : ""} ${i.msg} (findings ${i.finding.join(", ")})`);
+  const fnd = Array.from(new Set(issues.flatMap((i) => i.finding))).sort();
+  if (issues.length) { console.error(`[PAPER_QUALITY FAIL] ${issues.length} issue(s); MASTER_PLAN findings caught: ${fnd.join(", ")}`); process.exit(1); }
+  console.log("[PAPER_QUALITY PASS] composition, cast, light, life and story inside the reference bands");
   process.exit(0);
 }
 
