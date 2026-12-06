@@ -258,5 +258,14 @@
       "resolve"
     ],
     "title_card_required": true
+  },
+  "print": {
+    "_doc": "T0 bands for scripts/qa_paper_print.mjs (motif tiles, pixel math). seam_mismatch_max: share of samples that change one full period over (exact periodicity); top_colour_max: share of the commonest colour bin; colours_min: colour bins >= 3 %; edge_share_min: share of role samples whose right or lower neighbour is another role (at 192 per side); top / colours on printed roles, not noisy pixels. library floor = MASTER_PLAN phase 3 (~24 Nusantara motifs, every island group).",
+    "seam_mismatch_max": 0.003,
+    "top_colour_max": 0.7,
+    "colours_min": 3,
+    "edge_share_min": 0.04,
+    "library_min_motifs": 24,
+    "library_min_regions": 6
   }
 }

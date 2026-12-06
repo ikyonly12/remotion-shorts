@@ -1,0 +1,1197 @@
+{
+ "_doc": "Nusantara motif library for src/core/paperPrint.ts (MASTER_PLAN §3 motifs.json, phase 3). Each motif = layers of generic primitives painted in order over palette index 0; roles[k] = palette index painted by the primitive's sub-shape k. palette = a Style Pack palette.print name. effects: wax_crackle (batik), ikat_feather (tenun ikat), ink_edge, grain. Integer cell counts keep every tile seamless ([PAPER_PRINT_SEAM] in scripts/qa_paper_print.mjs). A new motif = a new entry, no code. min_colours: a motif that is two-coloured by tradition (poleng: rwa bhineda) declares it; the default floor is the band.",
+ "px_default": 1024,
+ "motifs": {
+  "kawung": {
+   "region": "jawa",
+   "tech": "batik",
+   "name": "Kawung",
+   "palette": "sogan",
+   "layers": [
+    {
+     "gen": "dots",
+     "roles": [
+      2
+     ],
+     "p": {
+      "n": 16,
+      "r": 0.09,
+      "jitter": 0.06
+     }
+    },
+    {
+     "gen": "ovals4",
+     "roles": [
+      1,
+      2,
+      3
+     ],
+     "p": {
+      "n": 2,
+      "rx": 0.11,
+      "ry": 0.2,
+      "core": 0.45,
+      "dot": 0.06
+     }
+    }
+   ],
+   "effects": {
+    "wax_crackle": 0.35,
+    "ink_edge": 0.45
+   }
+  },
+  "parang_rusak": {
+   "region": "jawa",
+   "tech": "batik",
+   "name": "Parang Rusak",
+   "palette": "sogan",
+   "layers": [
+    {
+     "gen": "bands",
+     "roles": [
+      1,
+      2
+     ],
+     "p": {
+      "n": 2,
+      "width": 0.4,
+      "edge": 0.09,
+      "wave_amp": 0.07,
+      "wave_n": 4,
+      "dots": 6
+     }
+    },
+    {
+     "gen": "bands",
+     "roles": [
+      2
+     ],
+     "p": {
+      "n": 4,
+      "width": 0.05,
+      "edge": 0,
+      "wave_amp": 0.03,
+      "wave_n": 8
+     }
+    }
+   ],
+   "effects": {
+    "wax_crackle": 0.3,
+    "ink_edge": 0.4
+   }
+  },
+  "truntum": {
+   "region": "jawa",
+   "tech": "batik",
+   "name": "Truntum",
+   "palette": "sogan_dark",
+   "layers": [
+    {
+     "gen": "dots",
+     "roles": [
+      3
+     ],
+     "p": {
+      "n": 32,
+      "r": 0.22,
+      "jitter": 0.25
+     }
+    },
+    {
+     "gen": "dots",
+     "roles": [
+      2
+     ],
+     "p": {
+      "n": 12,
+      "r": 0.12,
+      "jitter": 0.0
+     }
+    },
+    {
+     "gen": "rosette",
+     "roles": [
+      2
+     ],
+     "p": {
+      "n": 12,
+      "petals": 4,
+      "r0": 0.08,
+      "r1": 0.04,
+      "core": 0.0
+     }
+    },
+    {
+     "gen": "rosette",
+     "roles": [
+      1,
+      2
+     ],
+     "p": {
+      "n": 6,
+      "petals": 8,
+      "r0": 0.2,
+      "r1": 0.09,
+      "core": 0.07
+     }
+    }
+   ],
+   "effects": {
+    "wax_crackle": 0.25,
+    "ink_edge": 0.35
+   }
+  },
+  "mega_mendung": {
+   "region": "jawa",
+   "tech": "batik",
+   "name": "Mega Mendung (Cirebon)",
+   "palette": "mega_mendung",
+   "layers": [
+    {
+     "gen": "waves",
+     "roles": [
+      1
+     ],
+     "p": {
+      "n": 12,
+      "amp": 0.12,
+      "freq": 2,
+      "width": 0.06
+     }
+    },
+    {
+     "gen": "cloud",
+     "roles": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "p": {
+      "lobes": [
+       [
+        0.22,
+        0.3,
+        0.17
+       ],
+       [
+        0.4,
+        0.22,
+        0.2
+       ],
+       [
+        0.58,
+        0.3,
+        0.15
+       ],
+       [
+        0.38,
+        0.42,
+        0.13
+       ],
+       [
+        0.78,
+        0.72,
+        0.16
+       ],
+       [
+        0.95,
+        0.62,
+        0.12
+       ],
+       [
+        0.66,
+        0.8,
+        0.12
+       ],
+       [
+        0.1,
+        0.82,
+        0.1
+       ]
+      ],
+      "stripe": 0.028,
+      "levels": 5,
+      "outline": 0.03
+     }
+    }
+   ],
+   "effects": {
+    "wax_crackle": 0.15,
+    "ink_edge": 0.3
+   }
+  },
+  "sidomukti": {
+   "region": "jawa",
+   "tech": "batik",
+   "name": "Sidomukti",
+   "palette": "sogan",
+   "layers": [
+    {
+     "gen": "lozenge",
+     "roles": [
+      2,
+      1
+     ],
+     "p": {
+      "nx": 3,
+      "ny": 3,
+      "rings": 3,
+      "ring_w": 0.3,
+      "core": 0
+     }
+    },
+    {
+     "gen": "rosette",
+     "roles": [
+      1,
+      3
+     ],
+     "p": {
+      "n": 3,
+      "petals": 4,
+      "r0": 0.2,
+      "r1": 0.09,
+      "core": 0.05,
+      "offset_rows": 0
+     }
+    },
+    {
+     "gen": "rosette",
+     "roles": [
+      2
+     ],
+     "p": {
+      "n": 6,
+      "petals": 6,
+      "r0": 0.07,
+      "r1": 0.03,
+      "core": 0.0,
+      "offset_rows": 0
+     }
+    },
+    {
+     "gen": "dots",
+     "roles": [
+      2
+     ],
+     "p": {
+      "n": 24,
+      "r": 0.1,
+      "jitter": 0.0
+     }
+    }
+   ],
+   "effects": {
+    "wax_crackle": 0.3,
+    "ink_edge": 0.4
+   }
+  },
+  "ceplok_grompol": {
+   "region": "jawa",
+   "tech": "batik",
+   "name": "Ceplok Grompol (pesisir)",
+   "palette": "pesisir_bright",
+   "layers": [
+    {
+     "gen": "dots",
+     "roles": [
+      3
+     ],
+     "p": {
+      "n": 20,
+      "r": 0.17,
+      "jitter": 0.1
+     }
+    },
+    {
+     "gen": "rosette",
+     "roles": [
+      1,
+      2
+     ],
+     "p": {
+      "n": 4,
+      "petals": 6,
+      "r0": 0.24,
+      "r1": 0.11,
+      "core": 0.07,
+      "ring": 0.4
+     }
+    },
+    {
+     "gen": "rosette",
+     "roles": [
+      3
+     ],
+     "p": {
+      "n": 6,
+      "petals": 4,
+      "r0": 0.05,
+      "r1": 0.03,
+      "core": 0.0,
+      "offset_rows": 0
+     }
+    }
+   ],
+   "effects": {
+    "wax_crackle": 0.2,
+    "ink_edge": 0.45
+   }
+  },
+  "lereng_pesisir": {
+   "region": "jawa",
+   "tech": "batik",
+   "name": "Lereng pesisir",
+   "palette": "indigo_pesisir",
+   "layers": [
+    {
+     "gen": "bands",
+     "roles": [
+      1,
+      3
+     ],
+     "p": {
+      "n": 3,
+      "dir": -1,
+      "width": 0.3,
+      "edge": 0.06,
+      "wave_amp": 0.0,
+      "dots": 9
+     }
+    },
+    {
+     "gen": "rosette",
+     "roles": [
+      2
+     ],
+     "p": {
+      "n": 10,
+      "petals": 5,
+      "r0": 0.1,
+      "r1": 0.06,
+      "core": 0.0
+     }
+    }
+   ],
+   "effects": {
+    "wax_crackle": 0.25,
+    "ink_edge": 0.4
+   }
+  },
+  "lurik": {
+   "region": "jawa",
+   "tech": "tenun",
+   "name": "Lurik",
+   "palette": "lurik",
+   "layers": [
+    {
+     "gen": "stripes",
+     "roles": [
+      1,
+      2,
+      3
+     ],
+     "p": {
+      "axis": "v",
+      "reps": 4,
+      "seq": [
+       0.3,
+       -1,
+       0.06,
+       0,
+       0.04,
+       -1,
+       0.06,
+       0,
+       0.18,
+       -1,
+       0.12,
+       1,
+       0.06,
+       2,
+       0.12,
+       1
+      ]
+     }
+    }
+   ],
+   "effects": {
+    "ikat_feather": 0.0,
+    "ink_edge": 0.12,
+    "grain": 0.08
+   }
+  },
+  "songket_lepus": {
+   "region": "sumatra",
+   "tech": "songket",
+   "name": "Songket Lepus (Palembang)",
+   "palette": "songket",
+   "layers": [
+    {
+     "gen": "lozenge",
+     "roles": [
+      1,
+      2,
+      3
+     ],
+     "p": {
+      "nx": 4,
+      "ny": 4,
+      "rings": 3,
+      "ring_w": 0.42,
+      "core": 0.18,
+      "fill_corners": 1
+     }
+    }
+   ],
+   "effects": {
+    "ink_edge": 0.25,
+    "grain": 0.05
+   }
+  },
+  "pucuk_rebung": {
+   "region": "sumatra",
+   "tech": "songket",
+   "name": "Pucuk Rebung",
+   "palette": "songket",
+   "layers": [
+    {
+     "gen": "stripes",
+     "roles": [
+      3,
+      1
+     ],
+     "p": {
+      "axis": "v",
+      "reps": 2,
+      "seq": [
+       0.42,
+       -1,
+       0.03,
+       1,
+       0.02,
+       0,
+       0.03,
+       1
+      ]
+     }
+    },
+    {
+     "gen": "tumpal",
+     "roles": [
+      1,
+      2
+     ],
+     "p": {
+      "n": 6,
+      "v0": 0.04,
+      "height": 0.36,
+      "inner": 0.5
+     }
+    },
+    {
+     "gen": "tumpal",
+     "roles": [
+      1,
+      2
+     ],
+     "p": {
+      "n": 6,
+      "v0": 0.54,
+      "height": 0.36,
+      "inner": 0.5
+     }
+    },
+    {
+     "gen": "dots",
+     "roles": [
+      2
+     ],
+     "p": {
+      "n": 24,
+      "r": 0.1,
+      "jitter": 0
+     }
+    }
+   ],
+   "effects": {
+    "ink_edge": 0.25
+   }
+  },
+  "ulos_ragidup": {
+   "region": "sumatra",
+   "tech": "tenun",
+   "name": "Ulos Ragidup (Batak)",
+   "palette": "ulos",
+   "layers": [
+    {
+     "gen": "stripes",
+     "roles": [
+      1,
+      2,
+      3
+     ],
+     "p": {
+      "axis": "u",
+      "reps": 2,
+      "seq": [
+       0.12,
+       0,
+       0.02,
+       1,
+       0.06,
+       -1,
+       0.02,
+       1,
+       0.1,
+       0,
+       0.18,
+       -1
+      ]
+     }
+    },
+    {
+     "gen": "lozenge",
+     "roles": [
+      2,
+      3
+     ],
+     "p": {
+      "nx": 8,
+      "ny": 6,
+      "rings": 2,
+      "ring_w": 0.35,
+      "core": 0.15
+     }
+    }
+   ],
+   "effects": {
+    "ikat_feather": 0.025,
+    "ikat_rows": 64,
+    "ink_edge": 0.15,
+    "grain": 0.06
+   }
+  },
+  "tapis_lampung": {
+   "region": "sumatra",
+   "tech": "tenun",
+   "name": "Tapis (Lampung)",
+   "palette": "tapis",
+   "layers": [
+    {
+     "gen": "stripes",
+     "roles": [
+      2,
+      3
+     ],
+     "p": {
+      "axis": "v",
+      "reps": 2,
+      "seq": [
+       0.3,
+       -1,
+       0.05,
+       0,
+       0.1,
+       -1,
+       0.05,
+       0
+      ]
+     }
+    },
+    {
+     "gen": "zigzag",
+     "roles": [
+      1,
+      3
+     ],
+     "p": {
+      "n": 4,
+      "amp": 0.35,
+      "teeth": 8,
+      "width": 0.12,
+      "edge": 0.05
+     }
+    }
+   ],
+   "effects": {
+    "ink_edge": 0.3,
+    "grain": 0.06
+   }
+  },
+  "kaluak_paku": {
+   "region": "sumatra",
+   "tech": "ukir",
+   "name": "Kaluak Paku (ukiran Minang)",
+   "palette": "minang_ukir",
+   "layers": [
+    {
+     "gen": "spiral",
+     "roles": [
+      1,
+      2
+     ],
+     "p": {
+      "n": 4,
+      "turns": 2.2,
+      "width": 0.5,
+      "rmax": 0.46,
+      "mirror": 1
+     }
+    },
+    {
+     "gen": "dots",
+     "roles": [
+      3
+     ],
+     "p": {
+      "n": 24,
+      "r": 0.16,
+      "jitter": 0
+     }
+    }
+   ],
+   "effects": {
+    "ink_edge": 0.55
+   }
+  },
+  "itiak_pulang_patang": {
+   "region": "sumatra",
+   "tech": "ukir",
+   "name": "Itiak Pulang Patang (Minang)",
+   "palette": "minang_ukir",
+   "layers": [
+    {
+     "gen": "stripes",
+     "roles": [
+      1
+     ],
+     "p": {
+      "axis": "v",
+      "reps": 5,
+      "seq": [
+       0.78,
+       -1,
+       0.22,
+       0
+      ]
+     }
+    },
+    {
+     "gen": "zigzag",
+     "roles": [
+      2,
+      1
+     ],
+     "p": {
+      "n": 5,
+      "amp": 0.3,
+      "teeth": 7,
+      "width": 0.16,
+      "edge": 0.05
+     }
+    },
+    {
+     "gen": "dots",
+     "roles": [
+      3
+     ],
+     "p": {
+      "n": 35,
+      "r": 0.12,
+      "offset_rows": 0,
+      "jitter": 0
+     }
+    }
+   ],
+   "effects": {
+    "ink_edge": 0.5
+   }
+  },
+  "dayak_aso": {
+   "region": "kalimantan",
+   "tech": "ukir",
+   "name": "Aso (Dayak)",
+   "palette": "dayak",
+   "layers": [
+    {
+     "gen": "spiral",
+     "roles": [
+      1,
+      2
+     ],
+     "p": {
+      "n": 2,
+      "turns": 3,
+      "width": 0.38,
+      "rmax": 0.47,
+      "mirror": 1,
+      "core": 0.06
+     }
+    },
+    {
+     "gen": "zigzag",
+     "roles": [
+      3
+     ],
+     "p": {
+      "n": 4,
+      "amp": 0.06,
+      "teeth": 12,
+      "width": 0.05
+     }
+    },
+    {
+     "gen": "dots",
+     "roles": [
+      3
+     ],
+     "p": {
+      "n": 24,
+      "r": 0.12,
+      "jitter": 0
+     }
+    }
+   ],
+   "effects": {
+    "ink_edge": 0.5
+   }
+  },
+  "sasirangan": {
+   "region": "kalimantan",
+   "tech": "ikat_celup",
+   "name": "Sasirangan (Banjar)",
+   "palette": "sasirangan",
+   "layers": [
+    {
+     "gen": "waves",
+     "roles": [
+      1,
+      3
+     ],
+     "p": {
+      "n": 5,
+      "amp": 0.22,
+      "freq": 3,
+      "width": 0.28,
+      "edge": 0.06
+     }
+    },
+    {
+     "gen": "waves",
+     "roles": [
+      2
+     ],
+     "p": {
+      "n": 10,
+      "amp": 0.18,
+      "freq": 6,
+      "width": 0.08
+     }
+    }
+   ],
+   "effects": {
+    "ikat_feather": 0.012,
+    "ikat_rows": 128,
+    "ink_edge": 0.15,
+    "grain": 0.06
+   }
+  },
+  "toraja_barre_allo": {
+   "region": "sulawesi",
+   "tech": "ukir",
+   "name": "Pa'barre Allo (Toraja)",
+   "palette": "toraja",
+   "layers": [
+    {
+     "gen": "concentric",
+     "roles": [
+      1,
+      2
+     ],
+     "p": {
+      "n": 2,
+      "rings": 3,
+      "ring_w": 0.45,
+      "rays": 16
+     }
+    },
+    {
+     "gen": "concentric",
+     "roles": [
+      3
+     ],
+     "p": {
+      "n": 2,
+      "rings": 1,
+      "ring_w": 0.22
+     }
+    }
+   ],
+   "effects": {
+    "ink_edge": 0.5
+   }
+  },
+  "toraja_pa_tedong": {
+   "region": "sulawesi",
+   "tech": "ukir",
+   "name": "Pa'tedong (Toraja)",
+   "palette": "toraja",
+   "layers": [
+    {
+     "gen": "concentric",
+     "roles": [
+      2
+     ],
+     "p": {
+      "n": 3,
+      "shape": "square",
+      "rings": 3,
+      "ring_w": 0.4
+     }
+    },
+    {
+     "gen": "spiral",
+     "roles": [
+      1,
+      3
+     ],
+     "p": {
+      "n": 3,
+      "turns": 1.6,
+      "width": 0.4,
+      "rmax": 0.22,
+      "offset_rows": 0
+     }
+    }
+   ],
+   "effects": {
+    "ink_edge": 0.5
+   }
+  },
+  "lipa_sabbe": {
+   "region": "sulawesi",
+   "tech": "tenun",
+   "name": "Lipa' Sabbe (Bugis)",
+   "palette": "bugis_lipa",
+   "layers": [
+    {
+     "gen": "stripes",
+     "roles": [
+      1,
+      3
+     ],
+     "p": {
+      "axis": "u",
+      "reps": 3,
+      "seq": [
+       0.4,
+       -1,
+       0.15,
+       0,
+       0.05,
+       1,
+       0.15,
+       0
+      ]
+     }
+    },
+    {
+     "gen": "stripes",
+     "roles": [
+      1,
+      3,
+      2
+     ],
+     "p": {
+      "axis": "v",
+      "reps": 3,
+      "seq": [
+       0.4,
+       -1,
+       0.15,
+       0,
+       0.05,
+       1,
+       0.15,
+       0
+      ],
+      "cross": 2
+     }
+    }
+   ],
+   "effects": {
+    "ink_edge": 0.12,
+    "grain": 0.05
+   }
+  },
+  "poleng": {
+   "region": "bali_nt",
+   "tech": "tenun",
+   "name": "Poleng (Bali)",
+   "palette": "poleng",
+   "layers": [
+    {
+     "gen": "checker",
+     "roles": [
+      1
+     ],
+     "p": {
+      "n": 6
+     }
+    }
+   ],
+   "effects": {
+    "ikat_feather": 0.008,
+    "ikat_rows": 96,
+    "ink_edge": 0.1,
+    "grain": 0.07
+   },
+   "min_colours": 2
+  },
+  "endek": {
+   "region": "bali_nt",
+   "tech": "ikat",
+   "name": "Endek (Bali)",
+   "palette": "endek",
+   "layers": [
+    {
+     "gen": "lozenge",
+     "roles": [
+      1,
+      2,
+      3
+     ],
+     "p": {
+      "nx": 4,
+      "ny": 3,
+      "rings": 3,
+      "ring_w": 0.45,
+      "core": 0.2,
+      "fill_corners": 0
+     }
+    },
+    {
+     "gen": "dots",
+     "roles": [
+      3
+     ],
+     "p": {
+      "n": 24,
+      "r": 0.08,
+      "jitter": 0
+     }
+    },
+    {
+     "gen": "stripes",
+     "roles": [
+      3
+     ],
+     "p": {
+      "axis": "v",
+      "reps": 3,
+      "seq": [
+       0.9,
+       -1,
+       0.1,
+       0
+      ]
+     }
+    }
+   ],
+   "effects": {
+    "ikat_feather": 0.03,
+    "ikat_rows": 72,
+    "ink_edge": 0.15
+   }
+  },
+  "hinggi_sumba": {
+   "region": "bali_nt",
+   "tech": "ikat",
+   "name": "Hinggi (Sumba)",
+   "palette": "sumba",
+   "layers": [
+    {
+     "gen": "stripes",
+     "roles": [
+      1
+     ],
+     "p": {
+      "axis": "v",
+      "reps": 1,
+      "seq": [
+       0.14,
+       0,
+       0.72,
+       -1,
+       0.14,
+       0
+      ]
+     }
+    },
+    {
+     "gen": "lozenge",
+     "roles": [
+      2,
+      3,
+      1
+     ],
+     "p": {
+      "nx": 3,
+      "ny": 2,
+      "rings": 2,
+      "ring_w": 0.45,
+      "core": 0.22
+     }
+    },
+    {
+     "gen": "tumpal",
+     "roles": [
+      3,
+      2
+     ],
+     "p": {
+      "n": 9,
+      "v0": 0.86,
+      "height": 0.12,
+      "inner": 0.5
+     }
+    }
+   ],
+   "effects": {
+    "ikat_feather": 0.035,
+    "ikat_rows": 60,
+    "ink_edge": 0.15,
+    "grain": 0.06
+   }
+  },
+  "asmat_ukir": {
+   "region": "papua_maluku",
+   "tech": "ukir",
+   "name": "Ukiran Asmat",
+   "palette": "asmat",
+   "layers": [
+    {
+     "gen": "spiral",
+     "roles": [
+      1,
+      2
+     ],
+     "p": {
+      "n": 2,
+      "turns": 2,
+      "width": 0.5,
+      "rmax": 0.42,
+      "mirror": 1,
+      "core": 0.08
+     }
+    },
+    {
+     "gen": "zigzag",
+     "roles": [
+      2,
+      1
+     ],
+     "p": {
+      "n": 2,
+      "amp": 0.05,
+      "teeth": 16,
+      "width": 0.03,
+      "edge": 0.02
+     }
+    }
+   ],
+   "effects": {
+    "ink_edge": 0.55,
+    "grain": 0.06
+   }
+  },
+  "tifa_papua": {
+   "region": "papua_maluku",
+   "tech": "ukir",
+   "name": "Tifa (Papua)",
+   "palette": "tifa",
+   "layers": [
+    {
+     "gen": "zigzag",
+     "roles": [
+      1,
+      3
+     ],
+     "p": {
+      "n": 3,
+      "amp": 0.4,
+      "teeth": 5,
+      "width": 0.22,
+      "edge": 0.06
+     }
+    },
+    {
+     "gen": "dots",
+     "roles": [
+      2
+     ],
+     "p": {
+      "n": 16,
+      "r": 0.18,
+      "jitter": 0
+     }
+    }
+   ],
+   "effects": {
+    "ink_edge": 0.5,
+    "grain": 0.06
+   }
+  },
+  "kain_kei_maluku": {
+   "region": "papua_maluku",
+   "tech": "tenun",
+   "name": "Tenun Tanimbar (Maluku)",
+   "palette": "sumba",
+   "layers": [
+    {
+     "gen": "stripes",
+     "roles": [
+      1,
+      3
+     ],
+     "p": {
+      "axis": "v",
+      "reps": 3,
+      "seq": [
+       0.22,
+       -1,
+       0.06,
+       1,
+       0.06,
+       0,
+       0.06,
+       1
+      ]
+     }
+    },
+    {
+     "gen": "lozenge",
+     "roles": [
+      2,
+      3
+     ],
+     "p": {
+      "nx": 6,
+      "ny": 3,
+      "rings": 2,
+      "ring_w": 0.35,
+      "core": 0.15
+     }
+    }
+   ],
+   "effects": {
+    "ikat_feather": 0.03,
+    "ikat_rows": 80,
+    "ink_edge": 0.15
+   }
+  }
+ }
+}

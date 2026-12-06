@@ -3,9 +3,27 @@
   "style_id": "nusantara",
   "version": 1,
   "palette": {
-    "paper": { "white": "#ffffff", "stock": "#f3ead6", "stock_fold": "#e6dbc2", "card": "#f6f0e2", "interior": "#4a3a30" },
-    "ink": { "eye": "#1d1a18", "glint": "#ffffff", "mouth": "#7a2a22", "title": "#2b2a28", "accent": "#c2473a" },
-    "lights": { "key": "#ffffff", "back": "#ffffff", "hemi_sky": "#fff0da", "hemi_ground": "#b39a78", "blob_shadow": "#1d140c" },
+    "paper": {
+      "white": "#ffffff",
+      "stock": "#f3ead6",
+      "stock_fold": "#e6dbc2",
+      "card": "#f6f0e2",
+      "interior": "#4a3a30"
+    },
+    "ink": {
+      "eye": "#1d1a18",
+      "glint": "#ffffff",
+      "mouth": "#7a2a22",
+      "title": "#2b2a28",
+      "accent": "#c2473a"
+    },
+    "lights": {
+      "key": "#ffffff",
+      "back": "#ffffff",
+      "hemi_sky": "#fff0da",
+      "hemi_ground": "#b39a78",
+      "blob_shadow": "#1d140c"
+    },
     "atmos": {
       "dust_mote": "#fff3dc",
       "leaves": ["#5f8f4e", "#7aa35a", "#c99a3f", "#a8743a"],
@@ -18,69 +36,181 @@
       "smoke": "#9a9aa2",
       "rain": "#dfe8f5",
       "splash": "#e8eef8",
-      "bolt": "#f4f8ff", "bolt_glow": "#dfe9ff",
-      "kelir": "#ffe2b0", "kelir_glow": "#ffb060", "kelir_rail": "#4a2e1c",
+      "bolt": "#f4f8ff",
+      "bolt_glow": "#dfe9ff",
+      "kelir": "#ffe2b0",
+      "kelir_glow": "#ffb060",
+      "kelir_rail": "#4a2e1c",
       "god_ray": "#fff1c8",
       "haze": "#f1e2c8",
       "debris": ["#e9dcc2", "#c9b48f", "#8f7a5a", "#f4ead6"],
       "flash": "#e6eeff"
     },
     "map": {
-      "region_land": "#9cb862", "region_highland": "#66843f", "region_any": "#7a9a4a",
-      "edge_land": "#d9c9a8", "edge_shallow": "#cfe0d8",
+      "region_land": "#9cb862",
+      "region_highland": "#66843f",
+      "region_any": "#7a9a4a",
+      "edge_land": "#d9c9a8",
+      "edge_shallow": "#cfe0d8",
       "trunk": "#6b4a2e",
       "house_walls": ["#efe2c4", "#e6d3b0", "#f2e8d2", "#dcc7a0"]
     },
     "landmarks": {
-      "gunung_api": { "layers": ["#7d8f55", "#6c7c48", "#5d6a3f", "#6b5a44", "#7a6a55"], "smoke": "#ece6dc" },
-      "rumah_gadang": { "body": "#6b3a22", "plinth": "#3b2416", "roof": "#3a2a1c" },
-      "joglo": { "base": "#c9a878" },
-      "candi": { "tiers": ["#9a9080", "#8a8070"], "spire": "#7a7062" },
-      "pura": { "base": "#8a5a3a", "roofs": "#2e2620" },
-      "rumah_betang": { "posts": "#5a3a22", "body": "#8a6a42" },
-      "tongkonan": { "body": "#7a2a1e", "roof": "#2a201a" },
-      "honai": { "wall": "#7a5a3a", "roof": "#b89a62" },
-      "pinisi": { "hull": "#6b3a22", "sail": "#f2ead8" }
+      "gunung_api": {
+        "layers": ["#7d8f55", "#6c7c48", "#5d6a3f", "#6b5a44", "#7a6a55"],
+        "smoke": "#ece6dc"
+      },
+      "rumah_gadang": {
+        "body": "#6b3a22",
+        "plinth": "#3b2416",
+        "roof": "#3a2a1c"
+      },
+      "joglo": {
+        "base": "#c9a878"
+      },
+      "candi": {
+        "tiers": ["#9a9080", "#8a8070"],
+        "spire": "#7a7062"
+      },
+      "pura": {
+        "base": "#8a5a3a",
+        "roofs": "#2e2620"
+      },
+      "rumah_betang": {
+        "posts": "#5a3a22",
+        "body": "#8a6a42"
+      },
+      "tongkonan": {
+        "body": "#7a2a1e",
+        "roof": "#2a201a"
+      },
+      "honai": {
+        "wall": "#7a5a3a",
+        "roof": "#b89a62"
+      },
+      "pinisi": {
+        "hull": "#6b3a22",
+        "sail": "#f2ead8"
+      }
     },
     "travel": {
-      "page": { "bg": "#f3ead6", "fg": "#d8c49a", "accent": "#b88a4a" },
-      "sheet": "#f3ead6", "winglet": "#e9dcc0", "keel": "#e2d3b4", "seat": "#c9a878",
-      "bangau_body": "#f6f1e6", "bangau_wing": "#efe6d2",
+      "page": {
+        "bg": "#f3ead6",
+        "fg": "#d8c49a",
+        "accent": "#b88a4a"
+      },
+      "sheet": "#f3ead6",
+      "winglet": "#e9dcc0",
+      "keel": "#e2d3b4",
+      "seat": "#c9a878",
+      "bangau_body": "#f6f1e6",
+      "bangau_wing": "#efe6d2",
       "sky": "#cfe0e8",
-      "set_walls": ["#efe2c4", "#e6d3b0", "#dcc7a0"], "set_trim": "#6b3a22", "set_door": "#4a2c18", "set_trunk": "#6b4a2e"
+      "set_walls": ["#efe2c4", "#e6d3b0", "#dcc7a0"],
+      "set_trim": "#6b3a22",
+      "set_door": "#4a2c18",
+      "set_trunk": "#6b4a2e"
     },
     "nusantara": {
       "mega_mendung": ["#1f3a6b", "#2f568f", "#4a77b0", "#7aa2cf", "#b9d0e8"],
-      "gunungan": { "edge": "#c8962e", "field": { "bg": "#7a1f1a", "fg": "#d9a441", "accent": "#f2e2b8" }, "trim": "#2b4a2f" }
+      "gunungan": {
+        "edge": "#c8962e",
+        "field": {
+          "bg": "#7a1f1a",
+          "fg": "#d9a441",
+          "accent": "#f2e2b8"
+        },
+        "trim": "#2b4a2f"
+      }
+    },
+    "print": {
+      "_doc": "motif palettes for src/core/paperPrint.ts: [background, colours..., ink (darkest, last: edges + wax cracks)]",
+      "sogan": ["#efe1c4", "#8a5a2b", "#4a2a16", "#2b3550", "#24160c"],
+      "sogan_dark": ["#3a2416", "#efe1c4", "#b07a3a", "#6b4020", "#1a0f08"],
+      "indigo_pesisir": ["#f2ead8", "#2f568f", "#1f3a6b", "#c23b2e", "#162540"],
+      "mega_mendung": ["#f1ead6", "#b9d0e8", "#7aa2cf", "#4a77b0", "#2f568f", "#1f3a6b", "#122542"],
+      "pesisir_bright": ["#f4ecd9", "#c0392b", "#2e6b4f", "#e0a63a", "#3a1410"],
+      "lurik": ["#e8dcc0", "#3c3a5a", "#6b4a2e", "#a0522d", "#1d1a18"],
+      "songket": ["#7a1420", "#d4a43a", "#f1d27a", "#4a0c14", "#2a060a"],
+      "ulos": ["#5a1a14", "#1c1412", "#e9e0cf", "#b8862e", "#0f0a08"],
+      "tapis": ["#6b2a1a", "#d9a441", "#2a3a2a", "#ede1c4", "#1a0d08"],
+      "minang_ukir": ["#2a1a14", "#c8402e", "#e0b13a", "#efe2c4", "#120a06"],
+      "dayak": ["#efe4cc", "#1d1a18", "#c23b2e", "#e8b43a", "#0e0c0b"],
+      "sasirangan": ["#f1e6d0", "#7a3c8f", "#2f8f6f", "#e0a63a", "#2a1630"],
+      "toraja": ["#1d1a18", "#b8382a", "#e6c34a", "#efe6d2", "#0c0a09"],
+      "bugis_lipa": ["#3f1f5f", "#d34a7a", "#e9c46a", "#1f6f6f", "#1a0f2a"],
+      "poleng": ["#efe9dc", "#1d1a18", "#0c0b0a"],
+      "endek": ["#1f4f6f", "#e5b84a", "#c2473a", "#efe6d2", "#0f2030"],
+      "sumba": ["#3a1e14", "#1f2a44", "#e8dcc0", "#b85a2a", "#140c08"],
+      "asmat": ["#e8dcc4", "#a8452a", "#1d1a18", "#f4efe4", "#0e0b09"],
+      "tifa": ["#c9a06a", "#3a2416", "#e9e0cf", "#a8452a", "#1a0f08"]
     }
   },
   "cast": {
     "kirana": {
-      "skin": "#e7b48c", "hair": "#2b1a12", "top": "#2f6f8f", "bottom": "#a0522d", "legs": "#3c3a5a", "shoes": "#5a3520", "cheek": "#e58b7a",
-      "hat": { "kind": "pilot", "color": "#8a5a32", "goggles": "#9fc6d8" }, "hairStyle": "bob", "gender": "f", "scarf": "#c8962e", "height": 0.6
+      "skin": "#e7b48c",
+      "hair": "#2b1a12",
+      "top": "#2f6f8f",
+      "bottom": "#a0522d",
+      "legs": "#3c3a5a",
+      "shoes": "#5a3520",
+      "cheek": "#e58b7a",
+      "hat": {
+        "kind": "pilot",
+        "color": "#8a5a32",
+        "goggles": "#9fc6d8"
+      },
+      "hairStyle": "bob",
+      "gender": "f",
+      "scarf": "#c8962e",
+      "height": 0.6
     },
-    "kancil": { "coat": "#b0773e", "belly": "#ecd3ac", "dark": "#4a2c18", "eye": "#1d1a18", "scarf": "#c8962e" },
+    "kancil": {
+      "coat": "#b0773e",
+      "belly": "#ecd3ac",
+      "dark": "#4a2c18",
+      "eye": "#1d1a18",
+      "scarf": "#c8962e"
+    },
     "kancil_travel_height": 0.26
   },
   "travel": {
-    "fps": 30, "worldFps": 15,
+    "fps": 30,
+    "worldFps": 15,
     "fov": 28,
     "plane_map_len": 0.6,
     "plane_set_len": 2.2,
-    "alt_low": 0.9, "alt_high": 4.6,
-    "pitch_low": 46, "pitch_high": 54,
-    "dist_low": 8.8, "dist_high": 20,
+    "alt_low": 0.9,
+    "alt_high": 4.6,
+    "pitch_low": 46,
+    "pitch_high": 54,
+    "dist_low": 8.8,
+    "dist_high": 20,
     "lead_frac": 0.16,
     "reveal_min_sea": 0.15,
     "max_reveals": 2,
-    "bloom_every_s": 0.2, "bloom_r": 0.5, "bloom_dur": 0.45,
+    "bloom_every_s": 0.2,
+    "bloom_r": 0.5,
+    "bloom_dur": 0.45,
     "wipe_half_s": 0.4,
-    "set_pitch0": 45, "set_pitch1": 6, "set_dist0": 14, "set_dist1": 5, "set_fov1": 34,
+    "set_pitch0": 45,
+    "set_pitch1": 6,
+    "set_dist0": 14,
+    "set_dist1": 5,
+    "set_fov1": 34,
     "subject_band": [0.1, 0.15],
     "_doc": "map units unless noted; set stage = metres. plane_set_len metres; lead_frac = look-at leads the plane by this x frame height; reveal_min_sea = a sea run >= this share of the route climbs to a high reveal; bloom_* = papercraft ink lifecycle (+dt / bloom_dur in); wipe_half_s = cloud bank covers [cut - w, cut + w]"
   },
   "travel_sound": {
-    "wind_low_db": -14, "wind_high_db": 0, "wind_set_db": -22, "wind_key_every": 3,
-    "flap_db": -12, "fold_min_gap": 6, "brush_db": -6, "brush_flood_db": -2, "brush_repeat_s": 0.8, "run_gap_s": 0.25
+    "wind_low_db": -14,
+    "wind_high_db": 0,
+    "wind_set_db": -22,
+    "wind_key_every": 3,
+    "flap_db": -12,
+    "fold_min_gap": 6,
+    "brush_db": -6,
+    "brush_flood_db": -2,
+    "brush_repeat_s": 0.8,
+    "run_gap_s": 0.25
   }
 }
