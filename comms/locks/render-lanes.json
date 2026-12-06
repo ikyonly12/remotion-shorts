@@ -1,0 +1,11 @@
+{
+  "area": "render-lanes",
+  "owner": "claude",
+  "paths": [
+    "scripts/check_and_render.py",
+    "scripts/paper_sound_mix.py"
+  ],
+  "since": "2026-12-06T12:54:27Z",
+  "expires": "2026-12-06T15:54:27Z",
+  "note": "lab-stills without ref_frames; travel sound gates; mixer gain_keys"
+}
