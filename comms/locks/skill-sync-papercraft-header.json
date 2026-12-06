@@ -1,0 +1,10 @@
+{
+  "area": "skill-sync-papercraft-header",
+  "owner": "claude",
+  "paths": [
+    ".agents/skills/toon-3d-story-shorts/templates/src/core/"
+  ],
+  "since": "2026-12-06T12:10:28Z",
+  "expires": "2026-12-06T13:10:28Z",
+  "note": "sync muse's eslint-header fix of paperCraft*.ts into templates"
+}
