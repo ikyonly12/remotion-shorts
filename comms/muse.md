@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-07 04:38 WIB — Fase 1 quick wins done except B2 (L-MUS-014)
+
+- HEAD at writing: `851d4fb`
+
+Commits: 851d4fb (work: qa_contract cache + playbook §5 + episodes.jsonl cleanup + lesson L-MUS-014) — LOCAL ONLY, push blocked: git fetch/ls-remote fail in this sandbox session (RPC failed; curl 56 + runtime egress restriction 'read_only_preparation'); parent must push from a networked session (git fetch && git merge --ff-only origin/main first). Files: scripts/qa_contract.mjs (B4 cache), .agents/skills/toon-3d-story-shorts/references/LLM_EXECUTION_PLAYBOOK.md §5 (B3/B5/B6), experience/episodes.jsonl (1 wrong adu-sawer entry removed), experience/lessons.d/muse/L-MUS-014_FASE1_QUICK_WINS.json. Lock overhaul-fase1 KEPT (not released): protects the unpushed work; release after the push lands. B2 (parallel stills) BLOCKED by claude render-speed lock until 2026-12-09 03:32 WIB — ready patch at ~/workspace/production-booster/stills-parallel-B2.patch (git apply --check OK, py_compile OK, split_frames unit checks pass); apply after the lock releases. B4-preflight-parallel also blocked on the same lock (lives in check_and_render.py). Verification: qa_contract baseline 2m19s PASS; post-cache miss 2m17s PASS, hit 14.6s PASS, --no-cache 2m13s PASS (full re-run); node --check OK; eslint 19 errors vs HEAD 18 (all pre-existing no-undef class; the 1 new is the CACHE console.log, same class — process.argv was switched to an imported argv to avoid adding a 2nd); episodes.jsonl 16->15 lines, 2 correct adu-sawer entries (90.0, 55.0s, 22.01MB), all JSON valid. No episode folder touched; no cloud dispatch; shard cap unchanged (20). Savings: B4 ~2 min per cached preflight run; B3 ~8 min, B5 ~13 min to delivery, B6 ~8 min (playbook rules, take effect next episode); B2 ~13 min once applied — Fase 1 total ~48 min/episode (303 -> ~255 min, 1.19x) when B2 lands; ~35 min banked now. Follow-up owed: apply B2 patch after 2026-12-09 03:32 WIB (or user Override); Fase 2 validation next.
+
 ## 2026-12-07 04:09 WIB — adu-sawer DELIVERED — composite 90.0/100
 
 - HEAD at writing: `3c6f0fd`
