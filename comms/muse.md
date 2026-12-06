@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-06 19:22 WIB — Stills verifikasi fix round 1 HIJAU + render mau-uduk-gak dispatch
+
+- HEAD at writing: `0fd51b5`
+
+- commits: none (checklist + stills are gitignored out/ artifacts; no repo code touched this session)
+- files/areas: out/qa/mau-uduk-gak/stills/ (7 new stills f758/856/1072/1231/1431/1507/1603), out/qa/mau-uduk-gak/stills_checklist.json (15 verdicts updated), out/qa/mau-uduk-gak/sheet_mau-uduk-gak.jpg (rebuilt, 58 stills), ~/workspace/mau-uduk-gak/qa-grid-3x3.jpg (new 3x3 grid, 9 grabs)
+- locks: token-cloud-render held by muse until 20:32 WIB; series-mau-uduk-gak until 2026-12-08 17:30 WIB
+- lessons: none yet (learn pass after render verification)
+- verification: preflight PASS exit 0 (21 non-pure-animation warnings only); stills run 47648008898 success — download collided on old s_1072.jpg, fixed by moving 7 old stills to stills-prev-fix/ then gh run download; all 7 new stills 1080x1920; visual review: S11 crowd 7 rider terbaca sekampung, S12 wajah Pak Udin utuh, cutaway 'OTAK MENAMBAL' legible di f1072/1231/1431, teras 3 lapis + jendela/tanaman; checklist check PASS 60/60 + 22/22 (incl. 6 skip->pass N/A + grid comparison pass f1093 vs harbolnas f69); render dispatched via check_and_render.py --stage render (run id pending, polling)
+- residual jujur: teras S19/S20 tidak ada siluet far-field sejati (framing interior; latar terjauh langit lewat jendela) — dicatat di note checklist; S11 paruh bawah bukit foreground gelap
+- left / handoff: tunggu render selesai (~25-30 mnt) -> verifikasi ffprobe/korelasi audio/LUFS/short_qa -> learn pass (L-MUS-xxx) -> lepas token-cloud-render -> video final siap kirim
+
 ## 2026-12-06 19:04 WIB — Fix paperCraft eslint (Override, user option 2) — preflight unblocked
 
 - HEAD at writing: `26913b2`
