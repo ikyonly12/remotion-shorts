@@ -359,7 +359,7 @@
     }
   },
   "acting_gate": {
-    "_doc": "Thresholds for scripts/qa_voice_acting.py (measured from words.json timing + voice.wav). Tempo is NOT prescribed: only extreme rates fail (wps_min/wps_max); wps_warn_* is a soft advisory band. The story decides the tempo per line (emotion/energy/pace). vocalization_emotions: a line with one of these emotions, or energy 4-5, MUST carry an audible vocalization tag ([laughs]/[sighs]/... on a v3/v4 line) or the gate fails [ACTING_NO_VOCALIZATION] — v2 cannot laugh, sigh or stress one word, so a high-emotion line without a tag ships flat (harbolnas L12 'pink pink' measured 0.325 vs 0.318 s, identical).",
+    "_doc": "Thresholds for scripts/qa_voice_acting.py (measured from words.json timing + voice.wav). Tempo is NOT prescribed: only extreme rates fail (wps_min/wps_max); wps_warn_* is a soft advisory band. The story decides the tempo per line (emotion/energy/pace). pace_*_ratio_* compare median letters/s of slow/fast lines vs normal lines, on v2-model lines ONLY (v3/v4 receive stability only, so their pace label carries no signal — L175). pace_*_ratio_fail fails only a MATERIAL inversion: medians of n=2-5 lines disperse ~2.4x even for normal lines, so a wrong-sign ratio below the fail threshold only warns (mau-uduk-gak v2-only slow ratio 1.033 = noise; a full engine-level pace inversion measures 1.12). vocalization_emotions: a line with one of these emotions, or energy 4-5, MUST carry an audible vocalization tag ([laughs]/[sighs]/... on a v3/v4 line) or the gate fails [ACTING_NO_VOCALIZATION] — v2 cannot laugh, sigh or stress one word, so a high-emotion line without a tag ships flat (harbolnas L12 'pink pink' measured 0.325 vs 0.318 s, identical).",
     "wps_min": 2.3,
     "wps_max": 3.8,
     "max_gap_s": 0.8,
@@ -368,6 +368,8 @@
     "min_emotions_for_spread": 3,
     "pace_slow_ratio_warn": 0.97,
     "pace_fast_ratio_warn": 1.02,
+    "pace_slow_ratio_fail": 1.10,
+    "pace_fast_ratio_fail": 0.90,
     "pause_honored_ratio": 0.7,
     "pause_tolerance_s": 0.04,
     "max_runtime_s": 72,

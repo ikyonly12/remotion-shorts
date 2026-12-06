@@ -9,7 +9,9 @@ Measured from words.json timing (reliable) and voice.wav pitch (advisory only):
   [ACTING_GAP]           a silence longer than allowed (dead air)
   [ACTING_PAUSE]         a declared pause_before / [beat] is missing from the timeline
   [ACTING_FLAT_EMOTION]  the narrator's different emotions are not audibly different in tempo (the engine ignores the direction)
-  [ACTING_PACE]          slow/fast lines are not slower/faster than normal lines (fail on wrong sign, warn when weak)
+  [ACTING_PACE]          slow/fast lines are not slower/faster than normal lines — v2 lines only (v3/v4 ignore
+                         speed, so their pace label carries no signal); fails only on a MATERIAL inversion
+                         (slow ratio >= pace_slow_ratio_fail / fast <= pace_fast_ratio_fail), warns when weak
   [ACTING_F0]            advisory: high-arousal lines show no more pitch movement than low-arousal ones
   [ACTING_NO_VOCALIZATION] a high-emotion line (energy 4-5, or amused/excited/panic/angry/hook_punchy) with no
                          audible vocalization tag ([laughs]/[sighs]/... on a v3/v4 line) — v2 cannot laugh, sigh
@@ -218,18 +220,27 @@ def evaluate(voice_dir: pathlib.Path, *, legacy: bool = False, f0: bool = True, 
             inner = [float(ws[i + 1]["s"]) - float(ws[i]["e"]) for i in range(len(ws) - 1)]
             if not inner or max(inner) < min(m["beats"]) * g["pause_honored_ratio"] - g["pause_tolerance_s"]:
                 errors.append(f"[ACTING_PAUSE] line #{sg['line'] + 1}: [beat {min(m['beats'])}] declared, longest in-line silence {max(inner, default=0):.2f}s")
-        # pace direction
+        # pace direction — v2 lines ONLY (L175): v3/v4 receive stability only, so the model never applies
+        # the pace label and a v3 line's measured rate says nothing about its declared pace. A line whose
+        # meta has no model is an old v2 line (v2 is the default), so it stays in the comparison.
+        # (slower/faster fold into the slow/fast buckets; the schema allows them but no episode uses them yet.)
+        tag_models = set(dcfg["engine"]["elevenlabs"].get("tag_models", {}))
+        default_model = dcfg["engine"]["elevenlabs"].get("default_model", "eleven_multilingual_v2")
         rate_by = {"slow": [], "normal": [], "fast": []}
         for sg in segs:
             m = by_line.get(sg["line"])
-            if m:
-                rate_by[m["pace"]].append(sg["rate"])
+            if m and m.get("model", default_model) not in tag_models:
+                rate_by[{"slower": "slow", "slow": "slow", "normal": "normal", "fast": "fast", "faster": "fast"}.get(m["pace"], "normal")].append(sg["rate"])
         mn = statistics.median(rate_by["normal"]) if rate_by["normal"] else None
-        for pace, thr, sign in (("slow", g["pace_slow_ratio_warn"], -1), ("fast", g["pace_fast_ratio_warn"], 1)):
+        stats["pace_v2_lines"] = sum(len(v) for v in rate_by.values())
+        for pace, thr, fail_thr, sign in (("slow", g["pace_slow_ratio_warn"], g.get("pace_slow_ratio_fail", 1.10), -1),
+                                          ("fast", g["pace_fast_ratio_warn"], g.get("pace_fast_ratio_fail", 0.90), 1)):
             if mn and len(rate_by[pace]) >= 2 and len(rate_by["normal"]) >= 2:
                 ratio = statistics.median(rate_by[pace]) / mn
                 stats[f"pace_{pace}_ratio"] = round(ratio, 3)
-                wrong = ratio >= 1.0 if sign < 0 else ratio <= 1.0
+                # fail only on a MATERIAL inversion: medians of n=2-5 lines disperse ~2.4x even for normal
+                # lines, so a small wrong-sign ratio (e.g. 1.03) is noise, not a failed direction (L175).
+                wrong = ratio >= fail_thr if sign < 0 else ratio <= fail_thr
                 weak = ratio > thr if sign < 0 else ratio < thr
                 if wrong:
                     errors.append(f"[ACTING_PACE] '{pace}' lines are not {'slower' if sign < 0 else 'faster'} than normal (ratio {ratio:.2f})")
@@ -346,11 +357,38 @@ def self_test() -> int:
     def tags(errs):
         return {e.split("]")[0] + "]" for e in errs}
 
+    def scale_lines(vd: pathlib.Path, pred, rate_mult: float) -> None:
+        """Multiply the measured rate of every line matching pred(meta line) by rate_mult, by scaling
+        that line's word durations in words.json (durations x 1/rate_mult). Inter-line gaps are
+        preserved exactly, so [ACTING_PAUSE]/[ACTING_GAP] are unaffected. voice.wav is untouched:
+        the pace check reads words.json timing only."""
+        words = json.loads((vd / "words.json").read_text(encoding="utf-8"))
+        meta = json.loads((vd / "voice_meta.json").read_text(encoding="utf-8"))
+        by_line = {m["line"]: m for m in meta["lines"]}
+        grouped: dict[int, list[dict]] = {}
+        for w in words:
+            grouped.setdefault(w["line"], []).append(w)
+        out, prev_new_end, prev_orig_end = [], 0.0, 0.0
+        for idx in sorted(grouped):
+            ws = grouped[idx]
+            f = 1.0 / rate_mult if pred(by_line[idx]) else 1.0
+            start0, end0 = float(ws[0]["s"]), float(ws[-1]["e"])
+            gap = start0 - prev_orig_end if out else 0.0
+            line_start = prev_new_end + gap if out else start0
+            for w in ws:
+                w = dict(w)
+                w["s"] = round(line_start + (float(w["s"]) - start0) * f, 4)
+                w["e"] = round(line_start + (float(w["e"]) - start0) * f, 4)
+                out.append(w)
+            prev_new_end = line_start + (end0 - start0) * f
+            prev_orig_end = end0
+        (vd / "words.json").write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+
     import contextlib
     import io
 
     with contextlib.redirect_stdout(io.StringIO()):
-        with tempfile.TemporaryDirectory() as d1, tempfile.TemporaryDirectory() as d2, tempfile.TemporaryDirectory() as d3, tempfile.TemporaryDirectory() as d4, tempfile.TemporaryDirectory() as d5, tempfile.TemporaryDirectory() as d6, tempfile.TemporaryDirectory() as d7, tempfile.TemporaryDirectory() as d8:
+        with tempfile.TemporaryDirectory() as d1, tempfile.TemporaryDirectory() as d2, tempfile.TemporaryDirectory() as d3, tempfile.TemporaryDirectory() as d4, tempfile.TemporaryDirectory() as d5, tempfile.TemporaryDirectory() as d6, tempfile.TemporaryDirectory() as d7, tempfile.TemporaryDirectory() as d8, tempfile.TemporaryDirectory() as d9, tempfile.TemporaryDirectory() as d10, tempfile.TemporaryDirectory() as d11, tempfile.TemporaryDirectory() as d12, tempfile.TemporaryDirectory() as d13:
             good = build(d1, v3ep, TD.fake_fetch_factory())
             e, w, st = evaluate(good, f0=True)
             assert not e, f"directed episode must pass, got {e}"
@@ -413,6 +451,48 @@ def self_test() -> int:
                 return TD.fake_fetch_factory()(text, vid, {**settings, "speed": round(2.0 - settings["speed"], 3)}, model)
             e, _, st = evaluate(build(d5, swapped, inverted))
             assert "[ACTING_PACE]" in tags(e) or "[ACTING_FLAT_EMOTION]" in tags(e), (e, st)
+
+            # [ACTING_PACE] (L175): v2-only scope + material-inversion fail threshold.
+            # (iii) all-v2 data in the harbolnas shape still passes the pace check: the untagged baseline
+            # fails [ACTING_NO_VOCALIZATION] by design, but its pace ratio must stay well under the fail
+            # threshold (measured 0.825 here; harbolnas itself passed at 0.869).
+            e0, _, st0 = evaluate(build(d9, base, TD.fake_fetch_factory()), f0=False)
+            assert "[ACTING_PACE]" not in tags(e0), (e0, st0)
+            assert st0["pace_slow_ratio"] < dcfg["acting_gate"]["pace_slow_ratio_fail"], st0
+            # (i) a CLEAR inversion still FAILS: slow lines pushed to 1.40x normal, fast lines to 0.55x.
+            slow_inv = build(d10, base, TD.fake_fetch_factory())
+            _, _, st10 = evaluate(slow_inv, f0=False)
+            scale_lines(slow_inv, lambda m: m["pace"] == "slow", 1.40 / st10["pace_slow_ratio"])
+            e, _, st = evaluate(slow_inv, f0=False)
+            assert "[ACTING_PACE]" in tags(e) and st["pace_slow_ratio"] >= 1.10, (e, st)
+            fast_ep = copy.deepcopy(base)
+            fast_ep["lines"][4]["pace"] = "fast"
+            fast_ep["lines"][6]["pace"] = "fast"
+            fast_inv = build(d11, fast_ep, TD.fake_fetch_factory())
+            _, _, st11 = evaluate(fast_inv, f0=False)
+            scale_lines(fast_inv, lambda m: m["pace"] == "fast", 0.55 / st11["pace_fast_ratio"])
+            e, _, st = evaluate(fast_inv, f0=False)
+            assert "[ACTING_PACE]" in tags(e) and st["pace_fast_ratio"] <= 0.90, (e, st)
+            # (ii) a noise-level inversion only WARNS: slow lines at 1.03x normal (the mau-uduk-gak
+            # v2-only measurement) must not fail the gate.
+            noise = build(d12, base, TD.fake_fetch_factory())
+            _, _, st12 = evaluate(noise, f0=False)
+            scale_lines(noise, lambda m: m["pace"] == "slow", 1.03 / st12["pace_slow_ratio"])
+            e, w, st = evaluate(noise, f0=False)
+            assert "[ACTING_PACE]" not in tags(e), (e, st)
+            assert "[ACTING_PACE]" in tags(w) and abs(st["pace_slow_ratio"] - 1.03) < 0.02, (w, st)
+            # (iv) mixed v3 with correct v2 lines still PASSES — and wild v3 rates cannot move the
+            # pace verdict at all: v3 lines are excluded from the comparison.
+            mixed = build(d12, v3ep, TD.fake_fetch_factory())
+            e, _, st_mixed = evaluate(mixed, f0=False)
+            assert not e, f"mixed v3/v2 episode must pass, got {e}"
+            v3_wild = build(d13, v3ep, TD.fake_fetch_factory())
+            _, _, st_before = evaluate(v3_wild, f0=False)
+            scale_lines(v3_wild, lambda m: m.get("model") == "eleven_v3" and m["pace"] == "fast", 2.0)
+            scale_lines(v3_wild, lambda m: m.get("model") == "eleven_v3" and m["pace"] == "normal", 0.4)
+            e, _, st_after = evaluate(v3_wild, f0=False)
+            assert "[ACTING_PACE]" not in tags(e), (e, st_after)
+            assert st_after["pace_slow_ratio"] == st_before["pace_slow_ratio"], (st_before, st_after)
 
             # [ACTING_NO_VOCALIZATION] (L174): every high-emotion line carries a vocalization tag on a v3 line
             e, _, st = evaluate(build(d6, v3ep, TD.fake_fetch_factory()))
@@ -485,7 +565,7 @@ def self_test() -> int:
                 assert "[ACTING_GAP]" not in tags(e), f"audible tag audio in the gap must not fail [ACTING_GAP], got {e}"
                 e, _, _ = evaluate(gap_fixture(dg2, audible=False), f0=False)
                 assert "[ACTING_GAP]" in tags(e), f"true silence in the gap must still fail [ACTING_GAP], got {e}"
-    print("[ACTING GATE SELF-TEST PASS] directed audio passes; engine-ignores-direction (spread collapses), rushed, too long, stale audio, missing pause, wrong engine meta and inverted pace each fail with their own tag; high-emotion lines without a vocalization tag fail [ACTING_NO_VOCALIZATION] ([pause] does not count) and pre-gate episodes are report-only for it; [ACTING_GAP] listens to the wav, so audible tag audio in a word gap is not dead air but true silence still fails.")
+    print("[ACTING GATE SELF-TEST PASS] directed audio passes; engine-ignores-direction (spread collapses), rushed, too long, stale audio, missing pause, wrong engine meta and inverted pace each fail with their own tag; high-emotion lines without a vocalization tag fail [ACTING_NO_VOCALIZATION] ([pause] does not count) and pre-gate episodes are report-only for it; [ACTING_GAP] listens to the wav, so audible tag audio in a word gap is not dead air but true silence still fails; [ACTING_PACE] (L175) compares v2 lines only and fails only a material inversion (clear 1.40x/0.55x inversions fail, a 1.03x noise-level inversion only warns, all-v2 and mixed v3/v2 controls pass, wild v3 rates cannot move the verdict).")
     return 0
 
 

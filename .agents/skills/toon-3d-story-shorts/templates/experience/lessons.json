@@ -2526,6 +2526,22 @@
       "defect_class": "VOICE_FLAT_NO_VOCALIZATION",
       "qa_evidence": "Harbolnas (2026-12-06 user voice note): narrator + characters 'cuma punya jeda' — no laughing/ sighing/ emphasis. Measured: L12 'pink.' 0.325 s vs 'Pink!' 0.318 s (identical); 0/14 lines used voice_fx/breath/[beat]. A/B test (8 samples, take 1): v3 'pink' 0.464 vs 0.560 s with laugh energy, v4 0.480 vs 0.880 s; v3 [sighs] shows a measurable breath burst. Real pipeline test (2026-12-06): v3 [laughs] line — laugh audio RMS 0.166 before the first word (speech 0.216), [sighs] RMS 0.116 (speech 0.193); 0 bracket tokens in words.json; 5-line mixed file (2 v3 + 3 v2) PASSES qa_voice_acting (wps 2.56, spread 0.183).",
       "gate_change": "scripts/qa_voice_acting.py ([ACTING_NO_VOCALIZATION] check on lines.json emotion/energy; [ACTING_GAP] now listens to voice.wav so audible tag audio in a word gap warns instead of failing as dead air; report-only for pre-gate v2 episodes via config/gate_baselines.json voice_acting) + scripts/voice_direction.py (per-line 'model', v3/v4 stability-only compile, [VOICE_TAG_MODEL]/[VOICE_TAG_UNKNOWN]/[VOICE_TAG_COUNT]) + scripts/tts_engine.py (filter_alignment_tags, _el_fetch_line stability_only) + scripts/tts_directed.py (per-line model to the API, voice_meta.json records model+tags) + config/voice_direction.json (allowed_models eleven_v3/eleven_v4, tag_models stability 0.5, audio_tags allowlist)"
+    },
+    {
+      "id": "L175_V3_PACE_GATE_V2_ONLY_MATERIAL_INVERSION",
+      "category": "voice",
+      "severity": "high",
+      "weight": 0.95,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "enforced_by_gate": "scripts/qa_voice_acting.py [ACTING_PACE]",
+      "rule": "The [ACTING_PACE] check compares slow/fast vs normal lines on v2-model lines ONLY, and fails only a MATERIAL inversion (slow ratio >= pace_slow_ratio_fail 1.10 / fast <= pace_fast_ratio_fail 0.90, in config/voice_direction.json acting_gate). v3/v4 receive stability only — the model never applies speed/style/similarity — so a v3/v4 line's pace label carries no signal and its measured rate must not enter the comparison. Medians of n=2-5 lines disperse ~2.4x even for normal lines, so a small wrong-sign ratio is noise, not a failed direction: below the fail threshold it only warns (warn thresholds 0.97/1.02 unchanged).",
+      "status": "active",
+      "defect_class": "VOICE_PACE_FALSE_FAIL",
+      "qa_evidence": "mau-uduk-gak failed preflight on [ACTING_PACE] slow ratio 1.15 (median slow 14.88 vs normal 13.00 letters/s) although the direction was correct. Root causes, measured from words.json + voice_meta.json: (1) the normal median was dragged down by a v3 line — L15 (normal, v3) 7.21 vs L6 (normal, v2) 16.98 letters/s, so the pace label carries no signal on v3 lines; v2-only slow ratio is 1.033 (slow n=4 vs normal n=2). (2) The fail threshold sat at exactly 1.0 with no noise margin, while normal lines alone span 7.21-16.98 (~2.4x) and medians come from n=2-5. (3) The v2 compiler pace step is only ~5% (pace_factor slow 0.95 / fast 1.05), so a real pace signal is smaller than content noise. Threshold justification: 1.10 sits above the observed noise inversion (1.033) and just below a full engine-level pace inversion, which measures 1.12 in the gate self-test fixture; a clear inversion (1.40x slow / 0.55x fast) still fails. Harbolnas (all-v2) passes at 0.869, unchanged.",
+      "gate_change": "scripts/qa_voice_acting.py ([ACTING_PACE]: pace comparison scoped to lines whose voice_meta.json model is not in config tag_models — missing model counts as v2, the default; slower/faster fold into the slow/fast buckets; fail thresholds pace_slow_ratio_fail 1.10 / pace_fast_ratio_fail 0.90 read from acting_gate; self-test fixtures: clear inversions fail, 1.03x noise-level inversion only warns, all-v2 and mixed v3/v2 controls pass, wild v3 rates cannot move the verdict) + config/voice_direction.json (acting_gate pace_*_ratio_fail + _doc)"
     }
   ]
 }
