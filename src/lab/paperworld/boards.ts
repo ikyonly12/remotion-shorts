@@ -63,7 +63,7 @@ export function createBoardWorld(look: PaperLook, kind: BoardKind): World {
         cell.add(plinth);
         const m = buildRecipe(kit, id, { seed: 3 });
         const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
-        m.scale.setScalar(2.0 / Math.max(size.x, size.z, size.y * 0.9));
+        m.scale.setScalar(1.9 / Math.max(size.x, size.z, size.y * 1.15));   // tall models stay low: the back row's label reads
         m.position.y = 0.06;
         cell.add(m);
         const lab = labelCard(kit, RECIPES.recipes[id].kind.toUpperCase(), id.replace(/_/g, " "), 2.2, 0.38);

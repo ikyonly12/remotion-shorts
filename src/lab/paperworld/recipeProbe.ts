@@ -12,6 +12,33 @@ import * as THREE from "three";
 import { createPaperKit, resolvePaperLook } from "../../core/paperWorld";
 import { RECIPES, buildRecipe, recipeCost, validateRecipes, type RecipeDoc } from "../../core/paperRecipe";
 import { checkRigParts } from "../../core/paperFrameProbe";
+import { printFace } from "../../core/paperPrint";
+import { PAL } from "../../core/paperStylePack";
+
+/** materials per colour / texture of a model (what the eye sees), baked or not */
+function looks(root: THREE.Object3D): string[] {
+  const out = new Set<string>();
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    const g = m.geometry;
+    const mats = Array.isArray(m.material) ? m.material : [m.material];
+    const used = Array.isArray(m.material) ? (g.groups.length ? g.groups.map((x) => x.materialIndex ?? 0) : [0]) : [0];
+    for (const i of used) { const x = mats[i] as THREE.MeshStandardMaterial | undefined; out.add(x?.isMeshStandardMaterial ? `${x.color.getHexString()}|${x.map?.uuid ?? ""}` : "LOST"); }
+  });
+  return [...out].sort();
+}
+/** [PAPER_PRINT_SHARED_MATERIAL]: two motifs print two different faces, and printing never touches the kit's plain paper */
+export function printIsolation(): string[] {
+  const kit = createPaperKit(resolvePaperLook());
+  const white = kit.face(PAL.paper.white), before = white.map;
+  const a = printFace(kit, "kawung"), b = printFace(kit, "poleng");
+  const bad: string[] = [];
+  if (a === b || a.map === b.map) bad.push("two motifs share one material / texture");
+  if (white.map !== before || white === a || white === b) bad.push("printFace changed the kit's shared plain-paper material");
+  kit.dispose();
+  return bad;
+}
 
 export type Bands = { size_tol: number; part_gap_frac: number; library_min: number; kinds_min: number };
 export type Issue = { code: string; recipe: string; msg: string };
@@ -52,8 +79,11 @@ export function runRecipes(bands: Bands, doc: RecipeDoc = RECIPES, only?: string
     const off = size.map((s, i) => s / r.size_m[i]);
     if (off.some((k) => k < 1 - bands.size_tol || k > 1 + bands.size_tol)) bad("PAPER_RECIPE_SIZE", `built ${size.join(" x ")} m vs size_m ${r.size_m.join(" x ")} (tol ${bands.size_tol * 100} %) — FIX: the parts or the declared size`);
     if (parts > 1) bad("PAPER_PART_DETACHED", `${parts} separate pieces (${loose.slice(0, 4).join(", ")}) — FIX: move the part onto the model (touching within ${bands.part_gap_frac} x size)`);
+    const lb = looks(g), lu = looks(loosePieces);
+    if (lb.includes("LOST") || lb.join() !== lu.join()) bad("PAPER_RECIPE_MATERIAL_LOST", `baking changed the colours the eye sees (${lu.length} -> ${lb.length}${lb.includes("LOST") ? ", a group lost its material" : ""}) — FIX: bakeByMaterial keeps every group's material`);
     if (hashOf(g) !== hashOf(buildRecipe(kit, id, { seed: 1 }, doc))) bad("PAPER_RECIPE_NONDETERMINISTIC", "two builds with seed 1 differ — FIX: seeded rng only");
   }
+  for (const msg of printIsolation()) issues.push({ code: "PAPER_PRINT_SHARED_MATERIAL", recipe: "(paperPrint)", msg: `${msg} — FIX: printFace returns its own material per texture` });
   if (!only) {
     const kinds = new Set(Object.values(doc.recipes).map((r) => r.kind));
     if (ids.length < bands.library_min || kinds.size < bands.kinds_min) issues.push({ code: "PAPER_RECIPE_LIBRARY", recipe: "(library)", msg: `${ids.length} recipes / ${kinds.size} kinds < ${bands.library_min} / ${bands.kinds_min}` });

@@ -251,7 +251,9 @@ export function bakeByMaterial(g: THREE.Group, id: string): THREE.Group {
     const mats = Array.isArray(m.material) ? m.material : [m.material];
     const groups = base.groups.length ? base.groups : [{ start: 0, count: base.getAttribute("position").count, materialIndex: 0 }];
     for (const gr of groups) {
-      const mat = mats[gr.materialIndex ?? 0];
+      // a single-material mesh keeps its geometry's groups (a box has 6, a cylinder 3): they all use that material
+      const mat = Array.isArray(m.material) ? mats[gr.materialIndex ?? 0] : m.material;
+      if (!mat) throw new Error(`[PAPER_RECIPE_MATERIAL_LOST] ${id}: group material ${gr.materialIndex} missing on ${m.name}`);
       const part = new THREE.BufferGeometry();
       for (const name of ["position", "normal", "uv"]) {
         const a = base.getAttribute(name) as THREE.BufferAttribute;
