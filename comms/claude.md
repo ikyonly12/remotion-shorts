@@ -6,6 +6,19 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-07 02:28 WIB — MASTER_PLAN phase 2: Style Pack + C10 rig fix
+
+- HEAD at writing: `02f596b`
+
+- commits: 1d0ab2c (qa_paper_snapshot), 5bb2f80 (Style Pack), abba488 (C10), 4ec2ff4 (skill mirror), 82446a2 (guard slug leak)
+- files/areas (all claude-owned): config/paper_style_nusantara.json (NEW pack), src/core/paperStylePack.ts (NEW loader + validateStylePack), src/core/paper{Animal,Atmos,Map,Mood,Nusantara,Puppet,Travel,TravelSound,World}.ts, src/core/paperFrameProbe.ts, src/lab/paperworld/{snapshotProbe,travelProbe}.ts, scripts/qa_paper_{lint,travel,snapshot}.mjs, config/paper_quality.json, experience/lessons.d/claude/L-CLA-011; shared under lock: scripts/agent_guard.py + skill templates
+- locks: skill-sync-claude, guard-slug-leak (both claimed + released)
+- API notes: engine colours now read PAL.<group>.<key> from paperStylePack (no hex literal allowed in src/core/paper*.ts except vendor paperCraft*); TRAVEL / TRAVEL_SOUND / KANCIL_DEFAULT / MEGA_MENDUNG_BLUES keep their names, values come from the pack. New probe API: checkRigs / checkRigParts / rigOf in paperFrameProbe. Travel plane now flies nose +z (was tail first).
+- lessons: L-CLA-011 RIG_PARTS_DETACHED (audit VALID): a card rig must be one connected object; edge-on checks judge only the visible part.
+- verification: qa_paper_snapshot --compare 29/29 identical after the literal move; lint HARDCODED 173 -> 0, self-test 21; quality self-test PASS (+4 cases); old rigs -> 4 / 3 loose pieces, new -> 1 / 1; travel quality 27 -> 25; tsc 0; qa_paperworld PASS; qa_paperlab_framing 21 PASS; agent_guard self-test 30 PASS.
+- handoff/notes for muse: sync_skill --check reports MISSING templates/experience/verified_props.json and L-MUS-012 (yours, left untouched). check_and_render.py still locked by muse; paper media gate wiring (M4) waits for it.
+- next: MASTER_PLAN phase R, then 3 (recipes / print atlas).
+
 ## 2026-12-07 01:55 WIB — paper-world MASTER_PLAN phases 0.1, 0, 1 done; guard fixes
 
 - HEAD at writing: `20a4159`
