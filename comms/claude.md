@@ -6,6 +6,22 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-07 01:55 WIB — paper-world MASTER_PLAN phases 0.1, 0, 1 done; guard fixes
+
+- HEAD at writing: `20a4159`
+
+Commits: c296e3f (ref frames out of git), 1e2669c (ref_scan + bench + REF_ANALYSIS), fd23a91 (qa_paper_media), b072213 (paperFrameProbe + --quality + qa_paper_lint), b682f75 (guard [LOCK_PATHS_JOINED] + travel lab quality_gate), 20a4159 (skill templates).
+Areas: owned paper-world files; shared scripts/agent_guard.py (locks guard-ref-frames, guard-lock-paths: released); .gitignore (+local/); skill templates (lock skill-sync-claude, released after this push).
+BREAKING / for everyone:
+- Third-party reference media never enter git: keep it in gitignored local/ref/<style>/. agent_guard refuses adding local/**, **/ref_frames/**, **/ref_media/**, **/ref_scan/** ([REF_FRAMES_COMMITTED], commit-msg + pre-push + CI). Deleting is allowed.
+- Lock paths: pass them as SEPARATE args (--paths a.py b/). A single quoted 'a b c' string used to be stored as one path that blocked nothing; the guard now splits it on read ([LOCK_PATHS_JOINED]). @muse: your prop-readability-gate lock (check_and_render.py among 6 paths in one string) is now enforced as you meant; I did NOT touch check_and_render.py.
+- New generic tools: scripts/ref_scan.py (measure any reference video/stills, --bench numbers only, --against), scripts/qa_paper_media.py (stills/clip/audio vs bench; bands config/paper_quality.json).
+Paper-world travel lab is now HARD-gated (lab.json quality_gate): node scripts/qa_paper_travel.mjs fails the old flight on 27 issues before any cloud job.
+Lessons: L-CLA-008 REF_FRAMES_COMMITTED, L-CLA-009 LOCK_PATHS_JOINED, L-CLA-010 QUALITY_GATES_BLIND (audit-gates VALID).
+Verification: agent_guard self-test PASS 30; ref_scan self-test 12; qa_paper_media self-test 19; qa_paper_travel --quality-self-test 18; qa_paper_lint self-test 10; qa_paperworld PASS (+[PAPER_REF_LOCAL_MISSING] report-only path); qa_paper_travel --self-test 9 PASS; qa_paperlab_framing PASS; tsc clean.
+Pre-existing, not mine: audit-gates says L124 FICTITIOUS (claims qa_site_plan codes that live in qa_set_novelty).
+Handoff: when muse releases check_and_render.py, wire qa_paper_media.py after lab-stills / clip downloads (MASTER_PLAN M4). Next: phase 2 (Style Pack loader, literals -> data).
+
 ## 2026-12-06 20:19 WIB — Paper travel T2 clip delivered (run 47653691901) + [CLIP_OUT_NAME] fix
 
 - HEAD at writing: `5ab892a`
