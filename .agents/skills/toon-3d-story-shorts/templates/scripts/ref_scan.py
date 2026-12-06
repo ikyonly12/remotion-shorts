@@ -163,7 +163,7 @@ def bench_motion(path: str) -> dict:
     sys.path.insert(0, os.path.join(ROOT, ".agents", "skills", "style-lab", "scripts"))
     import video_bench
     m = video_bench.measure(path)
-    return {k: m[k] for k in ("camera_pct_w_s", "flow_pct_w_s", "parallax", "static_share", "motion_energy") if k in m}
+    return {k: m[k] for k in ("camera_pct_w_s", "camera_tex_pct_w_s", "flow_pct_w_s", "parallax", "static_share", "motion_energy") if k in m}
 
 
 # ---------------------------------------------------------------- audio
