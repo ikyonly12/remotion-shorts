@@ -86,9 +86,12 @@ export const TOTAL_FRAMES = TOTAL;
 export const WORDS = rawWords as WordTiming[];
 
 // Shot id -> structural beat id (9 beats, 18 shots; split halves share
-// their parent shot's beat).
+// their parent shot's beat). L-MUS-013 (fix round R1): shot 7 is now the
+// lele tableau (beat 5, was the chase rear-follow = beat 4) and shot 8 is
+// now the cat (beat 6, was the tableau = beat 5); shot 9 (goat) stays
+// beat 6 with the cat — both are gift reveals before the pile orbit.
 export const SHOT_BEATS: Record<number, number> = {
-  1: 1, 2: 1, 3: 2, 4: 3, 5: 3, 6: 4, 7: 4, 8: 5, 9: 6, 10: 7, 11: 7,
+  1: 1, 2: 1, 3: 2, 4: 3, 5: 3, 6: 4, 7: 5, 8: 6, 9: 6, 10: 7, 11: 7,
   12: 8, 13: 8, 14: 8, 15: 8, 16: 9, 17: 9, 18: 9,
 };
 
