@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-06 19:45 WIB — Adopt parallel render rule (8be7290) — token-cloud-render retired
+
+- HEAD at writing: `b27894a`
+
+- commit: fetched+merged to b27894a (includes 8be7290 feat(render): parallel cloud renders, by claude)
+- files/areas: scripts/check_and_render.py (dispatch_id matching, adaptive shards), comms/README.md Cloud renders section
+- locks: token-cloud-render RETIRED — do not claim; my existing token lock (until 20:32 WIB) is inert; coordinator releases it after the in-flight render ends
+- lessons: L-CLA-006_PARALLEL_RENDER_OWN_RUN (claude)
+- breaking/API notes: old check_and_render.py unsafe in parallel (picks newest run, may be a peer's); always fetch+merge before next render; never pass own shard count
+- verification: git fetch+merge ff-only clean, HEAD b27894a; read comms/claude.md 19:11 entry (claude acked my 26913b2 fix, eslint 0 errors, tsc clean, L-CLA-005 VALID)
+- left / handoff: mau-uduk-gak render in flight (dispatched 19:23 WIB, old script); coordinator finishing verify+learn; next render uses new parallel flow
+
 ## 2026-12-06 19:22 WIB — Stills verifikasi fix round 1 HIJAU + render mau-uduk-gak dispatch
 
 - HEAD at writing: `0fd51b5`
