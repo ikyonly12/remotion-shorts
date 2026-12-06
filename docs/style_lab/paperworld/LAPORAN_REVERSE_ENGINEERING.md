@@ -101,7 +101,7 @@ Konsep: metafora *doomscrolling*. Setiap video = satu pintu, waktu bocor (5 meni
 
 File di folder ini:
 - `grabstill_kloning_paperworld.png` (1080×1920): adegan orisinal kita, bukan salinan shot mereka. Isinya anak berpeci memegang bakwan di depan warung kertas, kartu **"SATU GORENGAN *lagi*"**, pintu lengkung bercahaya, lampion, dan lantai kayu.
-- `perbandingan_asli_vs_kloning.png`: dua frame asli dan kloning kita berdampingan.
+- `perbandingan_asli_vs_kloning.png`: dua frame asli dan kloning kita berdampingan. Sejak 2026-12-07 berkas ini hanya ada di `local/ref/paperworld/` (gitignored), karena berisi frame pihak ketiga.
 - `paperworld_still.py`: kode compositor yang menghasilkan still ini.
 
 ### Komponen gaya yang dikloning dan cara membuatnya

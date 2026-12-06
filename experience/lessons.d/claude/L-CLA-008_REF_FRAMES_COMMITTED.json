@@ -1,0 +1,14 @@
+{
+ "id": "L-CLA-008_REF_FRAMES_COMMITTED",
+ "category": "pipeline",
+ "severity": "high",
+ "weight": 1.0,
+ "recurrence": 1,
+ "origin_episodes": [],
+ "status": "active",
+ "defect_class": "REF_FRAMES_COMMITTED",
+ "enforced_by_gate": "scripts/agent_guard.py [REF_FRAMES_COMMITTED]",
+ "rule": "Reference frames or clips taken from another creator's video are measuring sticks, never repo content: the repo is public. Keep them in the gitignored local/ref/<style>/, point lab.json ref_frames there, and let every gate that needs them go report-only when the local copy is missing (qa_paperworld [PAPER_REF_LOCAL_MISSING], check_and_render lab_measure skip). Commit only numbers measured from them (e.g. a ref bench JSON), never the pixels.",
+ "qa_evidence": "2026-12-07 scan: 9 third-party frames (docs/style_lab/paperworld/ref_frames/*.png, asli_contact_sheet_30s.png, perbandingan_asli_vs_kloning.png) sat in the public repo since the T00x look-match work.",
+ "gate_change": "scripts/agent_guard.py (check_third_party + self-test), scripts/qa_paperworld.mjs ([PAPER_REF_COMMITTED] + self-test), .gitignore local/"
+}

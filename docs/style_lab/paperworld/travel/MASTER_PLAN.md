@@ -352,6 +352,13 @@ Langkah, urut dari yang paling murah (setiap langkah diukur dengan job benchmark
 | R6 | **Tier pratinjau**: T1 tata letak di skala 0,5 tanpa DOF; detail hanya di probe skala 1 | T1 jauh lebih murah | gratis |
 | R7 | (opsional, keputusan user) organisasi Team + runner GPU | GPU nyata, kemungkinan 5–20× per frame | berbayar |
 
+**Aturan kualitas-dulu (user 2026-12-07: "jangan dipangkas sampai level jelek"):** setiap optimasi R3–R6 hanya
+diterima kalau frame hasilnya setara frame tanpa optimasi pada probe yang sama: `look_compare` semua dimensi dalam pita,
+SSIM ≥ 0,98 dan ΔE00 rata-rata ≤ 1,5 terhadap still acuan skala 1 (gate `[PAPER_OPT_QUALITY_LOSS]`). Optimasi yang
+menurunkan detail, DOF, bayangan, AA atau partikel di bawah pita DITOLAK walaupun lebih cepat. R1/R2/R5 tidak
+menyentuh gambar (hanya setup/paralelisme). R6 (pratinjau murah) hanya untuk tata letak T1, tidak pernah untuk penilaian
+kualitas atau render final.
+
 Keluar fase R: waktu dinding render 20 s video 1080×1920 diukur sebelum/sesudah; target ≥ 3× lebih cepat dari sekarang
 tanpa biaya. Fase R dikerjakan sebelum fase 4 agar scene padat tidak memperlambat semua agen (muse/agy ikut untung:
 R1/R2/R5 berlaku untuk semua render repo).
@@ -363,6 +370,11 @@ R1/R2/R5 berlaku untuk semua render repo).
   (`local/ref/`), ubah `lab.json`/gate agar membaca jalur lokal lewat env `PAPER_REF_DIR` dan melewati cek frame
   referensi dengan pesan jelas bila folder tidak ada (agen lain tidak rusak).
 - Gate `[REF_FRAMES_COMMITTED]` di pre-push: menolak file di `ref_frames/` atau `ref_scan/`.
+- **Status 2026-12-07: SELESAI.** 9 file (7 `ref_frames/*.png`, `asli_contact_sheet_30s.png`,
+  `perbandingan_asli_vs_kloning.png`) dipindah ke `local/ref/paperworld/` (gitignored `local/`); `lab.json ref_frames`
+  menunjuk ke sana (jalur di config, bukan env); `qa_paperworld` `[PAPER_REF_COMMITTED]` + `[PAPER_REF_LOCAL_MISSING]`
+  (report-only); `agent_guard.py` `[REF_FRAMES_COMMITTED]` di commit-msg/pre-push/CI untuk `local/**`, `**/ref_frames/**`,
+  `**/ref_media/**`, `**/ref_scan/**` (+ daftar tambahan `third_party_media` di config); lesson L-CLA-008.
 - Catatan jujur: file lama tetap ada di riwayat git publik. Menghapusnya dari riwayat butuh tulis-ulang riwayat +
   force push, yang dilarang aturan repo; hanya dilakukan bila user memutuskan secara eksplisit.
 

@@ -45,6 +45,9 @@ REPO = pathlib.Path(__file__).resolve().parent.parent
 CFG_PATH = "config/agent_ownership.json"
 LOCK_DIR = "comms/locks"
 ZERO = "0" * 40
+# Third-party reference media (frames/clips of other people's videos) never enter git: the repo is public. They live in
+# the gitignored local/ dir. config/agent_ownership.json may extend the list with "third_party_media": [...].
+THIRD_PARTY_MEDIA = ["local/**", "**/ref_frames/**", "**/ref_media/**", "**/ref_scan/**"]
 UTC = dt.timezone.utc
 WIB = dt.timezone(dt.timedelta(hours=7))
 
@@ -285,6 +288,13 @@ def check_paths(agent: str, paths: list[str], cfg: dict, locks: dict[str, dict],
     return out
 
 
+def check_third_party(added: list[str], cfg: dict) -> list[tuple[str, str, str]]:
+    """[REF_FRAMES_COMMITTED] an added/modified file is third-party reference media (deleting one is always fine)."""
+    pats = THIRD_PARTY_MEDIA + list(cfg.get("third_party_media", []))
+    return [("FAIL", p, "[REF_FRAMES_COMMITTED] third-party reference media — keep it in the gitignored local/ref/<style>/, never in git (public repo, copyright)")
+            for p in (x.replace("\\", "/") for x in added) if match(p, pats)]
+
+
 def check_lessons(agent: str, cfg: dict, old_base: str | None, new_base: str | None, new_files: dict[str, str]) -> list[tuple[str, str, str]]:
     """New lessons must be agent-namespaced files; the plain L### numbering is frozen."""
     out: list[tuple[str, str, str]] = []
@@ -353,6 +363,7 @@ def cmd_check_commit(msgfile: str) -> int:
         if p.startswith(LOCK_DIR + "/"):
             change[p] = (_json_at("HEAD", p), _json_at("", p))
     f = check_paths(agent, staged, cfg, locks, lock_change=change)
+    f += check_third_party([ln for ln in git("diff", "--cached", "--name-only", "--diff-filter=d", "-z").split("\0") if ln], cfg)
     f += _lesson_findings(agent, cfg, "HEAD", "", staged)
     return report(f, tr["override"], f"commit by '{agent}' ({len(staged)} file(s))")
 
@@ -414,6 +425,8 @@ def cmd_check_range(rng: str) -> int:
         locks = merged_locks(read_locks_tree(par) if par else {}, read_locks_tree(c))
         change = {p: (_json_at(par, p) if par else None, _json_at(c, p)) for p in paths if p.startswith(LOCK_DIR + "/")}
         f = check_paths(tr["agent"], paths, cfg, locks, at=at, lock_change=change)
+        added = [p for p in git("diff-tree", "--no-commit-id", "--name-only", "--diff-filter=d", "-r", "-z", *([par, c] if par else ["--root", c])).split("\0") if p]
+        f += check_third_party(added, cfg)
         f += _lesson_findings(tr["agent"], cfg, par, c, paths)
         print(f"- {c[:8]} [{tr['agent']}] {subj[:70]}")
         cfg_bad += report(f, tr["override"], f"{c[:8]}") if f else 0
@@ -661,6 +674,10 @@ def self_test() -> int:
     print(f"{'ok  ' if ok else 'FAIL'} namespaced lesson file passes")
     ok = any(x[0] == "FAIL" for x in check_lessons("claude", cfg, None, None, {"experience/lessons.d/claude/L-MUS-001_A.json": json.dumps({"id": "L-MUS-001_A"})})); bad += not ok
     print(f"{'ok  ' if ok else 'FAIL'} wrong prefix is blocked")
+    # third-party reference media: adding one fails for everybody, deleting / our own stills pass
+    ok = (bool(check_third_party(["docs/style_lab/x/ref_frames/01_a.png"], cfg)) and bool(check_third_party(["local/ref/x/a.png"], cfg))
+          and not check_third_party(["docs/style_lab/x/grabstill_ours.png", "src/core/paperRefs.ts"], cfg)); bad += not ok
+    print(f"{'ok  ' if ok else 'FAIL'} [REF_FRAMES_COMMITTED] reference media cannot be added")
     # trailers + globs + overlap
     tr = trailers("feat: x\n\nbody\n\nAgent: Muse\nOverride: user ok 12:00\nCo-Authored-By: a <b>\n")
     ok = tr == {"agent": "muse", "override": "user ok 12:00"}; bad += not ok
@@ -673,7 +690,7 @@ def self_test() -> int:
     print(f"{'ok  ' if ok else 'FAIL'} lock overlap")
     ok = report([("FAIL", "x", "y")], "user approved", "t") == 0 and report([("FAIL", "x", "y")], None, "t") == 1; bad += not ok
     print(f"{'ok  ' if ok else 'FAIL'} Override turns blocks into warnings")
-    print(f"[AGENT GUARD SELF-TEST {'FAIL' if bad else 'PASS'}] {len(cases) + 9} cases")
+    print(f"[AGENT GUARD SELF-TEST {'FAIL' if bad else 'PASS'}] {len(cases) + 10} cases")
     return 1 if bad else 0
 
 

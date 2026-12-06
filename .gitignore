@@ -16,3 +16,6 @@ savefromins_com_*.mp4
 # Auto-uploader secrets + runtime state
 uploader/.env.uploader
 uploader/state/
+
+# third-party reference media (never committed: public repo, copyright) — see MASTER_PLAN 6.5
+local/

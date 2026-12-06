@@ -8,7 +8,7 @@
     "C": "src/lab/paperworld/scene_c.json"
   },
   "look_file": "config/looks.json#engine_looks.paper_diorama3d",
-  "ref_frames": "docs/style_lab/paperworld/ref_frames",
+  "ref_frames": "local/ref/paperworld",
   "grid_status": "docs/style_lab/paperworld/grid_status.json",
   "probes": [
     {

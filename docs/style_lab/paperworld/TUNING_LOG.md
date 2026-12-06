@@ -1,7 +1,7 @@
 # TUNING LOG: paperworld3d
 
 Parameter file: `config/looks.json` -> `engine_looks.paper_diorama3d` (v0.1.0, lookdev) · Probe set: `lab.json` (7 probe, fixture `PaperLabFixture`, `src/lab/paperworld/`) · Reference frames: `ref_frames/01..07` (dipilih 2026-12-05)
-Perintah satu iterasi: `python scripts/check_and_render.py --stage lab-stills --lab paperworld [--sweep <file>] --ref <branch>` lalu `look_compare.py --ref docs/style_lab/paperworld/ref_frames --ours <stills> --json ...`
+Perintah satu iterasi: `python scripts/check_and_render.py --stage lab-stills --lab paperworld [--sweep <file>] --ref <branch>` lalu `look_compare.py --ref local/ref/paperworld --ours <stills> --json ...`
 Reference benchmark: `ref_bench_galeri.json` · Baseline 2,5D: `baseline_25d_bench.json`, `baseline_25d_look.json`
 
 | id | date | dimension | hypothesis | parameter group (old -> new) | metrics before -> after | verdict | who |

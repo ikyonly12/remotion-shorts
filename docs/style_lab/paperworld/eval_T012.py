@@ -18,7 +18,7 @@ VALID = set(DAY)
 D = os.path.join(ROOT, "docs/style_lab/paperworld")
 probes = os.path.join(ROOT, "out/lab/paperworld", RUN, "probes")
 t011 = os.path.join(ROOT, "out/lab/paperworld/47556389236/probes")
-ref = os.path.join(D, "ref_frames")
+ref = os.path.join(ROOT, "local/ref/paperworld")  # third-party frames: gitignored local copy only
 pred = {v: {r["probe"]: r["pred"] for r in json.load(open(os.path.join(D, f"T012_pred_{v}.json")))["predict"]} for v in ("A2", "B2", "B3")}
 small = lambda d, p: lab_of(image_at(os.path.join(d, p + (".png" if d == ref else ".jpg")), 36, 64))
 real = {v: {p: swd(small(os.path.join(probes, v), p), small(ref, p)) for p in P} for v in pred}

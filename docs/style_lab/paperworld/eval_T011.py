@@ -15,7 +15,7 @@ from gap_audit import load, swd as swd_big  # noqa: E402
 P = ["01_hero_closeup", "02_wide_world", "03_interior", "04_night", "05_transition", "06_card", "07_loop"]
 VALID = {"04_night": False, "05_transition": False}
 probes = os.path.join(ROOT, "out/lab/paperworld", RUN, "probes")
-ref = os.path.join(ROOT, "docs/style_lab/paperworld/ref_frames")
+ref = os.path.join(ROOT, "local/ref/paperworld")  # third-party frames: gitignored local copy only
 t010 = os.path.join(ROOT, "out/lab/paperworld/47550928486/probes/ngrade_a")
 pred = {v: {r["probe"]: r["pred"] for r in json.load(open(os.path.join(ROOT, f"docs/style_lab/paperworld/T011_pred_{v}.json")))["predict"]} for v in ("B", "Balt")}
 A_T010 = {"01_hero_closeup": 9.39, "02_wide_world": 15.37, "03_interior": 8.84, "04_night": 13.00, "05_transition": 14.82, "06_card": 5.34, "07_loop": 9.13}
