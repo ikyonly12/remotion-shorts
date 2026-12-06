@@ -253,6 +253,16 @@ export const RemotionRoot: React.FC = () => {
 				height={1920}
 				defaultProps={{}}
 			/>
+			{/* same fixture, story B (six places) with the model palette t012: the living-paper motion sample */}
+			<Composition
+				id="PaperLabFixtureB"
+				component={PaperLabFixture}
+				durationInFrames={PAPER_LAB_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+				defaultProps={{ fixture: "B" as const, palette: "t012" as const }}
+			/>
 		</>
 	);
 };

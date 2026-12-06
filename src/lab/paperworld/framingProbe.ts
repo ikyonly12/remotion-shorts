@@ -240,4 +240,73 @@ export function faceLayering(): Finding[] {
   }
   return out;
 }
+
+/** Living paper motion, measured on data (every frame of the fixture, no render):
+ *  [PAPER_MOTION_CADENCE] set motion must change only on stop-motion steps that divide 30 fps evenly (2 or 3 frame
+ *     holds, never 2-3-2-3 judder) ·
+ *  [PAPER_WORLD_STILL] in the held part of every shot (after the pop-up) at least 3 set pieces in frame must move ·
+ *  [PAPER_MOTION_JITTER] no set piece may jump more than 4 % of the frame height in one step (outside pop-ups). */
+export function runMotion(fixture = "A"): { findings: Finding[]; rows: unknown[] } {
+  const scene = PAPER_LAB_SCENES[fixture] as unknown as SceneShape & { fps: number };
+  const look = resolvePaperLook();
+  const findings: Finding[] = [];
+  const rows: unknown[] = [];
+  const fpsOut = scene.fps;
+  const hold = fpsOut / look.motion.fps;
+  if (Math.abs(hold - Math.round(hold)) > 1e-6) findings.push({ code: "PAPER_MOTION_CADENCE", where: `look.motion.fps ${look.motion.fps}`, what: `${fpsOut}/${look.motion.fps} = ${hold.toFixed(2)} frames per drawing: holds alternate ${Math.floor(hold)}-${Math.ceil(hold)} (judder)`, fix: `use a rate that divides ${fpsOut}: 15 (on twos) or 10 (on threes)` });
+  const world = createPaperLabWorld(look, fixture);
+  const cam = new THREE.PerspectiveCamera(look.camera.fov, 1080 / 1920, 0.05, 120);
+  const visibleChain = (o: THREE.Object3D | null): boolean => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+  const tagged: THREE.Object3D[] = [];
+  world.root.traverse((o) => { if (o.userData.paperMotion || o.userData.paperPop !== undefined) tagged.push(o); });
+  const centre = (o: THREE.Object3D) => new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+  const seg = scene.segment_frames;
+  const total = scene.shots.length * seg;
+  let prev: Map<THREE.Object3D, string> | null = null;
+  const offStep: number[] = [];
+  const keyOf = (o: THREE.Object3D) => o.matrixWorld.elements.map((x) => x.toFixed(5)).join(",");
+  for (let f = 0; f < total; f++) {
+    world.update(f, cam);
+    world.root.updateMatrixWorld(true);
+    const cur = new Map<THREE.Object3D, string>();
+    for (const o of tagged) cur.set(o, keyOf(o));
+    const onStep = Math.abs((f * look.motion.fps) / fpsOut - Math.round((f * look.motion.fps) / fpsOut)) < 1e-6 || Math.floor((f * look.motion.fps) / fpsOut) !== Math.floor(((f - 1) * look.motion.fps) / fpsOut);
+    if (prev && f % seg !== 0 && !onStep) for (const o of tagged) if (prev.get(o) !== cur.get(o)) { offStep.push(f); break; }
+    prev = cur;
+  }
+  if (offStep.length) findings.push({ code: "PAPER_MOTION_CADENCE", where: `fixture ${fixture}`, what: `set pieces moved between stop-motion steps at ${offStep.length} frame(s), e.g. ${offStep.slice(0, 5).join(", ")}`, fix: "drive every set motion with stepped() time (src/core/paperMotion.ts)" });
+  // per shot: the held part (after pop-ups) must show >= 3 moving set pieces in frame; no big per-step jumps
+  for (let i = 0; i < scene.shots.length; i++) {
+    const a = i * seg + Math.round(seg * 0.55), b = (i + 1) * seg - 2;
+    world.update(a, cam); world.root.updateMatrixWorld(true); cam.updateMatrixWorld(true);
+    const inFrame = (o: THREE.Object3D) => { const p = centre(o).project(cam); return visibleChain(o) && Math.abs(p.x) < 1 && Math.abs(p.y) < 1 && p.z < 1; };
+    const start = new Map<THREE.Object3D, THREE.Vector3>();
+    const seen = new Set<THREE.Object3D>();
+    for (const o of tagged) if (inFrame(o)) { start.set(o, o.matrixWorld.clone().elements.slice(0, 16) as unknown as THREE.Vector3); seen.add(o); }
+    let maxJump = 0, jumpWho = "";
+    const startKeys = new Map<THREE.Object3D, string>();
+    for (const o of seen) startKeys.set(o, keyOf(o));
+    let last = new Map<THREE.Object3D, THREE.Vector3>();
+    for (const o of seen) last.set(o, centre(o).project(cam));
+    const moved = new Set<THREE.Object3D>();
+    for (let f = a + 1; f <= b; f++) {
+      world.update(f, cam); world.root.updateMatrixWorld(true); cam.updateMatrixWorld(true);
+      const now = new Map<THREE.Object3D, THREE.Vector3>();
+      for (const o of seen) {
+        if (keyOf(o) !== startKeys.get(o)) moved.add(o);
+        const p = centre(o).project(cam);
+        now.set(o, p);
+        const d = Math.abs(p.y - last.get(o)!.y) / 2 + Math.abs(p.x - last.get(o)!.x) / 2 * (1080 / 1920);
+        if (d > maxJump) { maxJump = d; jumpWho = o.name || o.type; }
+      }
+      last = now;
+    }
+    const where = `${fixture === "A" ? "" : `fixture ${fixture} `}shot ${scene.shots[i].id} (${scene.shots[i].probe}) f${a}-${b}`;
+    if (moved.size < 3) findings.push({ code: "PAPER_WORLD_STILL", where, what: `only ${moved.size} set piece(s) in frame move in the held part of the shot`, fix: "tag more visible set pieces with animate() (wind sway, rail slide, thread spin, flicker)" });
+    if (maxJump > 0.04) findings.push({ code: "PAPER_MOTION_JITTER", where, what: `a set piece (${jumpWho}) jumps ${(maxJump * 100).toFixed(1)} % of the frame height in one step`, fix: "lower its amplitude or lengthen its period" });
+    rows.push({ fixture, shot: scene.shots[i].id, probe: scene.shots[i].probe, moving_in_frame: moved.size, tagged_in_frame: seen.size, max_step_jump_pct: +(maxJump * 100).toFixed(2) });
+  }
+  world.dispose();
+  return { findings, rows };
+}
 export { PAPER_LAB_SCENES } from "./PaperLab";

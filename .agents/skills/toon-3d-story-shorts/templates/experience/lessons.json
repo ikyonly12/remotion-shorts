@@ -2480,7 +2480,39 @@
       "gate_change": "src/lab/paperworld/framingProbe.ts runFraming() side-crop check"
     },
     {
-      "id": "L172_V3_AUDIO_TAGS_VOCALIZATION",
+      "id": "L172_PAPER_WORLD_STILL",
+      "category": "pipeline",
+      "severity": "high",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "status": "active",
+      "defect_class": "PAPER_WORLD_STILL",
+      "enforced_by_gate": "scripts/qa_paperlab_framing.mjs [PAPER_WORLD_STILL] [PAPER_MOTION_JITTER]",
+      "rule": "Living paper (user rule 2026-12-06): no frame of the paper world is fully still. In the held part of every shot (after the pop-up) at least 3 set pieces IN FRAME must move (hinge sway, rail slide, thread spin, flicker; src/core/paperMotion.ts animate()); no set piece may jump > 4 % of the frame height in one step. Places assemble as pop-ups when the story arrives (popup()).",
+      "qa_evidence": "Before paperMotion the sets were 100 % static (only the puppet breathed). The data gate (every frame of both fixtures, no render) then flagged 5 shots whose moving pieces were all out of frame (A close-up/interior/transition/card, B surau) until visible living elements were added.",
+      "gate_change": "src/core/paperMotion.ts + src/lab/paperworld/framingProbe.ts runMotion()"
+    },
+    {
+      "id": "L173_PAPER_MOTION_CADENCE",
+      "category": "pipeline",
+      "severity": "high",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "status": "active",
+      "defect_class": "PAPER_MOTION_CADENCE",
+      "enforced_by_gate": "scripts/qa_paperlab_framing.mjs [PAPER_MOTION_CADENCE]",
+      "rule": "Stop-motion set motion runs at a rate that divides the 30 fps output (15 = on twos, 10 = on threes) and changes ONLY on those steps; 12 fps at 30 fps holds drawings 2-3-2-3 frames (judder). look.motion.fps range 8-15 in qa_paperworld.",
+      "qa_evidence": "User asked for 12 fps; 30/12 = 2.5 frames per drawing cannot be held evenly. Set to 15 (on twos); the gate fails any rate that does not divide 30 and any set move between steps (checked on every frame).",
+      "gate_change": "src/lab/paperworld/framingProbe.ts runMotion() cadence check; config/looks.json motion.fps"
+    },
+    {
+      "id": "L174_V3_AUDIO_TAGS_VOCALIZATION",
       "category": "voice",
       "severity": "high",
       "weight": 0.95,

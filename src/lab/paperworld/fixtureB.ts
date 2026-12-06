@@ -11,6 +11,7 @@ import {
   polygon, puffs, rectHole, ring, roundRect, star,
 } from "../../core/paperWorld";
 import { createPaperPuppet } from "../../core/paperPuppet";
+import { animate, applyPaperMotion, popup, stepped } from "../../core/paperMotion";
 
 type V3 = [number, number, number];
 type CastRow = { who: string; pos: number[]; yaw: number; mode: string; mouth?: string; talking?: boolean; armR?: number; armL?: number };
@@ -68,7 +69,7 @@ function kite(kit: PaperKit, s: number, body: string, cross: string, tail: strin
   for (let i = 0; i < 4; i++) {
     const t = kit.extrude(polygon([[-0.08 * s, 0], [0.08 * s, 0], [0, -0.22 * s]]), 0.01, tail);
     t.position.set(Math.sin(i * 1.3) * 0.12 * s, -s - 0.25 * s * i, 0);
-    g.add(t);
+    g.add(animate(t, { kind: "pendulum", amp: 14, period: 0.9, phase: i * 0.2 }));
   }
   return g;
 }
@@ -92,7 +93,7 @@ function buildWarung(kit: PaperKit) {
     const s = kit.extrude(polygon([[0, 0], [0.66, 0], [0.66, -0.5], [0.33, -0.62], [0, -0.5]]), 0.03, i % 2 ? "#43503e" : "#edbd97");
     s.position.set(-4 + i * 0.66, 3.2, -1.2);
     s.rotation.x = 0.5;
-    g.add(s);
+    g.add(animate(s, { kind: "flutter", amp: 2.4, phase: i * 0.11 }));
   }
   // counter with jars, rust tins, a dark shelf
   const counter = new THREE.Group();
@@ -101,11 +102,11 @@ function buildWarung(kit: PaperKit) {
   const lip = kit.extrude(roundRect(2.5, 0.08, 0.01, 0, 0.9), 0.56, "#4d0a00");
   counter.add(lip);
   counter.position.set(-1.9, 0, -1.0);
-  g.add(counter);
+  g.add(popup(counter, 1));
   for (let i = 0; i < 4; i++) {
     const jar = kit.extrude(roundRect(0.26, 0.36, 0.08), 0.24, i % 2 ? "#edbd97" : "#ba5b0e");
     jar.position.set(-2.8 + i * 0.5, 0.98, -1.0);
-    g.add(jar);
+    g.add(popup(animate(jar, { kind: "pendulum", amp: 1.5, period: 2.2, phase: i * 0.3 }), 2 + i));
   }
   const shelf = kit.extrude(roundRect(2.2, 0.08, 0.01), 0.3, "#4d0a00");
   shelf.position.set(-1.9, 2.1, -1.45);
@@ -121,6 +122,19 @@ function buildWarung(kit: PaperKit) {
   const face = kit.extrude(circle(0.24), 0.03, "#edbd97");
   face.position.set(0.4, 2.7, -1.52);
   g.add(clock, face);
+  // clock hands tick (stepped) and a pendulum tin sign swings outside the door
+  const hand = kit.extrude(roundRect(0.025, 0.2, 0.01, 0, 0), 0.02, "#1d2350");
+  hand.position.set(0.4, 2.7, -1.48);
+  g.add(animate(hand, { kind: "spin", axis: "z", period: -12 }));
+  const hand2 = kit.extrude(roundRect(0.03, 0.14, 0.01, 0, 0), 0.02, "#1d2350");
+  hand2.position.set(0.4, 2.7, -1.47);
+  g.add(animate(hand2, { kind: "spin", axis: "z", period: -90 }));
+  // leaves outside the doorway (the dark green panel is the garden): swaying flats
+  for (let i = 0; i < 4; i++) {
+    const leaf = kit.extrude(puffs(0.9, 0.7, 3, 90 + i), 0.03, i % 2 ? "#5f7a52" : "#2f3b2b");
+    leaf.position.set(1.1 + i * 0.4, 0.55 + (i % 2) * 0.5, -2.3);
+    g.add(animate(leaf, { kind: "sway", amp: 2, phase: i * 0.17 }));
+  }
   return g;
 }
 
@@ -136,12 +150,12 @@ function buildRooftops(kit: PaperKit) {
   [[-5, -7, 9, 3.2, "#a8beed"], [4, -7.4, 10, 2.6, "#a8beed"], [0, -6.4, 12, 1.4, "#2f5492"]].forEach(([x, z, w, h, c]) => {
     const hill = kit.extrude(puffs(w as number, h as number, 3, (x as number) + 11), 0.06, c as string);
     hill.position.set(x as number, 0, z as number);
-    g.add(hill);
+    g.add(animate(hill, { kind: "slide", amp: 0.12, period: 6, phase: (x as number) * 0.05 }));
   });
   [[-3, 6.5, -6], [2.5, 7.5, -6.4], [5.5, 6.2, -5.6]].forEach(([x, y, z], i) => {
     const c = kit.extrude(puffs(1.8, 0.7, 4, 50 + i), 0.04, "#ffffff");
     c.position.set(x, y, z);
-    g.add(c);
+    g.add(animate(c, { kind: "slide", amp: 0.5, period: 8 + i * 2, phase: i * 0.3 }));
   });
   const houses: [number, number, number, number, string, string][] = [
     [-3.2, -3.0, 0.3, 2.0, "#e8e2cf", "#c87050"], [-0.6, -3.6, 0.1, 2.4, "#cccabb", "#2f5492"],
@@ -152,7 +166,7 @@ function buildRooftops(kit: PaperKit) {
   houses.forEach(([x, z, ry, h, wall, roof], i) => {
     const hs = paperHouse(kit, { w: 1.8, h, d: 1.5, wall, roof, trim: "#ffffff", door: i % 2 ? "#2f5492" : "#c87050", windows: 1 + (i % 2), seed: i });
     hs.position.set(x, 0.04, z); hs.rotation.y = ry;
-    g.add(hs);
+    g.add(popup(hs, i));
   });
   const path = ground(kit, roundRect(1.3, 9, 0.4, 0, -6.5), 0.03, "#ffffff", 0.05);
   g.add(path);
@@ -171,13 +185,13 @@ function buildRooftops(kit: PaperKit) {
   moonM.position.set(0, 7.55, 0.25);
   minaret.add(moonM);
   minaret.position.set(-2.4, 0, -4.8);
-  g.add(minaret);
+  g.add(popup(minaret, 3));
   const wireMat = kit.face("#2a160c");
   const poles: [number, number][] = [[-4.2, 6.5], [4.6, 7.5], [-6.5, -1.5]];
   for (const [x, z] of poles) {
     const pole = kit.extrude(roundRect(0.14, 7.2, 0.01), 0.14, "#5a2c08");
     pole.position.set(x, 0, z);
-    g.add(pole);
+    g.add(animate(pole, { kind: "sway", amp: 0.25 }));
   }
   const sag = (a: THREE.Vector3, b: THREE.Vector3, drop: number) => {
     const curve = new THREE.QuadraticBezierCurve3(a, a.clone().lerp(b, 0.5).add(new THREE.Vector3(0, -drop, 0)), b);
@@ -191,7 +205,7 @@ function buildRooftops(kit: PaperKit) {
   fly.position.set(0.6, 4.6, -2.4);
   fly.rotation.z = 0.35;
   fly.name = "kite";
-  g.add(fly);
+  g.add(animate(fly, { kind: "pendulum", amp: 9, period: 2.1 }, { kind: "bob", amp: 0.12, period: 2.9 }));
   const string = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 4.2, 4), kit.face("#ffffff"));
   string.position.set(0.3, 2.6, -1.0); string.rotation.set(0.5, 0, 0.12);
   g.add(string);
@@ -221,7 +235,21 @@ function buildSurau(kit: PaperKit) {
   doorG.add(knob);
   doorG.position.set(-1.3, 0, -2.02);
   doorG.name = "door";
-  g.add(doorG);
+  g.add(popup(doorG, 1));
+  // living paper (surau): a paper garland over the door flaps, potted palms either side sway
+  for (let i = 0; i < 9; i++) {
+    const pen = kit.extrude(polygon([[-0.09, 0], [0.09, 0], [0, -0.22]]), 0.01, i % 2 ? "#ffbe89" : "#95c5b1");
+    pen.position.set(-2.3 + i * 0.25, 2.55 - Math.sin((i / 8) * Math.PI) * 0.18, -1.88);
+    g.add(animate(pen, { kind: "flutter", amp: 4, phase: i * 0.1 }));
+  }
+  for (const x of [-2.35, -0.25]) {
+    const pot = kit.extrude(roundRect(0.34, 0.36, 0.05), 0.3, "#ca5f39");
+    pot.position.set(x, 0, -1.6);
+    g.add(pot);
+    const palm = paperTree(kit, 1.2, "#759c7d", "#5a2c08", 31 + Math.round(x * 10));
+    palm.position.set(x, 0.3, -1.55);
+    g.add(animate(palm, { kind: "sway", amp: 1.3, phase: x * 0.1 }));
+  }
   const rug = ground(kit, roundRect(1.7, 3.2, 0.12, 0, -1.6), 0.02, "#ffbe89", 0.05);
   rug.position.set(-1.3, 0.05, 1.6);
   g.add(rug);
@@ -238,7 +266,7 @@ function buildSurau(kit: PaperKit) {
   frame.holes.push(archHole(1.2, 2.05, 0, 0.001));
   const fm = kit.extrude(frame, 0.12, "#536faa");
   fm.position.set(-1.3, 0, -1.9);
-  g.add(fm);
+  g.add(popup(fm, 0));
   for (const x of [-3.2, 3.2]) {
     const beam = kit.extrude(roundRect(0.22, 3.6, 0.01), 0.22, "#3b1000");
     beam.position.set(x, 0, -1.85);
@@ -253,12 +281,23 @@ function buildSurau(kit: PaperKit) {
   const mat2 = ground(kit, roundRect(1.1, 1.8, 0.04, 0, -0.9), 0.02, "#ffbe89", 0.05);
   mat2.position.set(2.5, 0.05, 0.2);
   g.add(mat2);
+  // hanging lamp on a pivot at the ceiling: swings, its glow flickers
+  const lampG = new THREE.Group();
+  lampG.position.set(1.4, 3.7, -0.6);
   const lamp = kit.extrude(circle(0.18), 0.12, "#fff6d8", { emissive: "#ffd9a0", emissiveIntensity: 0.6 });
-  lamp.position.set(1.4, 2.8, -0.6);
-  g.add(lamp);
+  lamp.position.set(0, -0.9, 0);
+  lampG.add(lamp);
   const lampCord = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.8, 4), kit.face("#3b1000"));
-  lampCord.position.set(1.4, 3.3, -0.6);
-  g.add(lampCord);
+  lampCord.position.set(0, -0.4, 0);
+  lampG.add(lampCord);
+  g.add(animate(lampG, { kind: "pendulum", amp: 5, period: 2.6 }));
+  // a curtain flap in the doorway on the side wall
+  for (let i = 0; i < 3; i++) {
+    const c = kit.extrude(roundRect(0.3, 1.6, 0.02, 0, -1.6), 0.02, i % 2 ? "#95c5b1" : "#f7f8f3");
+    c.position.set(-3.2, 2.1, 0.0 + i * 0.32);
+    c.rotation.y = Math.PI / 2;
+    g.add(animate(c, { kind: "flutter", amp: 3, axis: "z", phase: i * 0.25 }));
+  }
   return g;
 }
 
@@ -275,15 +314,15 @@ function buildPasarMalam(kit: PaperKit, LG: PaperLook["light"]) {
   [[-3, -2.3, 6, 1.9, "#0080b0"], [2.8, -2.25, 7, 1.5, "#0080b0"], [0, -2.15, 9, 0.8, "#00597c"]].forEach(([x, z, w, h, c], i) => {
     const hill = kit.extrude(puffs(w as number, h as number, 3, 30 + i), 0.05, c as string);
     hill.position.set(x as number, 0, z as number);
-    g.add(hill);
+    g.add(popup(animate(hill, { kind: "slide", amp: 0.1, period: 7, phase: i * 0.3 }), i));
   });
   const moon = kit.extrude(circle(0.5), 0.04, "#f3e2a4");
   moon.position.set(2.2, 3.6, -2.45);
-  g.add(moon);
+  g.add(animate(moon, { kind: "bob", amp: 0.08, period: 5 }));
   [[-2.4, 3.4, -1.6, 0.2], [-0.8, 3.9, -1.9, 0.16], [0.9, 3.3, -1.5, 0.22], [3.2, 4.1, -1.8, 0.17], [-3.6, 4.2, -2.0, 0.15]].forEach(([x, y, z, r], i) => {
     const s = hangingStar(kit, r, 1.2, "#f3e2a4");
     s.position.set(x, y, z); s.rotation.y = i * 0.3;
-    g.add(s);
+    g.add(animate(s, { kind: "spin", phase: i * 0.21, period: 6 + i }, { kind: "pendulum", amp: 3, period: 2.4 + i * 0.3, axis: "x" }));
   });
   // stall: lavender roof flaps, wood posts, a string of warm bulbs (practical lights)
   const stall = new THREE.Group();
@@ -295,7 +334,7 @@ function buildPasarMalam(kit: PaperKit, LG: PaperLook["light"]) {
   for (let i = 0; i < 6; i++) {
     const f = kit.extrude(polygon([[0, 0], [0.46, 0], [0.46, -0.4], [0.23, -0.52], [0, -0.4]]), 0.03, i % 2 ? "#acaecd" : "#7282ad");
     f.position.set(-1.4 + i * 0.47, 2.3, 0.05);
-    stall.add(f);
+    stall.add(animate(f, { kind: "flutter", amp: 3, phase: i * 0.13 }));
   }
   const table = kit.extrude(roundRect(2.6, 0.85, 0.02), 0.6, "#acaecd");
   table.position.set(0, 0, 0);
@@ -306,18 +345,18 @@ function buildPasarMalam(kit: PaperKit, LG: PaperLook["light"]) {
     stall.add(item);
   }
   stall.position.set(1.6, 0, -1.0);
-  g.add(stall);
+  g.add(popup(stall, 3));
   const practicals: THREE.PointLight[] = [];
   const bulbs: THREE.Mesh[] = [];
   for (let i = 0; i < 5; i++) {
     const b = kit.extrude(circle(0.08), 0.08, "#ffe9b0", { emissive: LG.night.practical_color, emissiveIntensity: 2.5 });
     b.position.set(-1.0 + i * 0.65, 2.75 - Math.sin((i / 4) * Math.PI) * 0.25, -0.9);
-    g.add(b); bulbs.push(b);
+    g.add(animate(b, { kind: "flicker", mat: (b.material as THREE.Material[])[0] as THREE.MeshStandardMaterial, phase: i })); bulbs.push(b);
   }
   for (const x of [0.6, 2.6]) {
     const pl = new THREE.PointLight(LG.night.practical_color, LG.night.practical_intensity, 5, 1.6);
     pl.position.set(x, 2.4, -0.4);
-    g.add(pl); practicals.push(pl);
+    g.add(animate(pl, { kind: "flicker", light: pl, phase: x })); practicals.push(pl);
   }
   // T012: a paper lantern hanging in FRONT of the hero lights her face ([PAPER_FACE_DARK]: T011 face L 26 vs day 65-74)
   const lantern = new THREE.Group();
@@ -326,10 +365,14 @@ function buildPasarMalam(kit: PaperKit, LG: PaperLook["light"]) {
   cord.position.y = 1.15;
   lantern.add(cord);
   lantern.position.set(0.55, 2.1, 1.5);
-  g.add(lantern);
+  const lanternPivot = new THREE.Group();
+  lanternPivot.position.set(0.55, 3.15, 1.5);
+  lantern.position.set(0, -1.05, 0);
+  lanternPivot.add(lantern);
+  g.add(animate(lanternPivot, { kind: "pendulum", amp: 4, period: 2.2 }, { kind: "pendulum", amp: 2, period: 3.1, axis: "x" }));
   const lp = new THREE.PointLight(LG.night.practical_color, LG.night.practical_intensity, 5, 1.6);
   lp.position.set(0.55, 2.0, 1.65);
-  g.add(lp); practicals.push(lp);
+  g.add(animate(lp, { kind: "flicker", light: lp, phase: 7 })); practicals.push(lp);
   return { group: g, practicals };
 }
 
@@ -340,14 +383,14 @@ function buildGerbang(kit: PaperKit, LG: PaperLook["light"]) {
   for (let i = 0; i < 12; i++) {
     const s = kit.extrude(roundRect(0.72, 5.2, 0.01), 0.04, i % 2 ? "#d7ab00" : "#ff9a00");
     s.position.set(-4.3 + i * 0.72 + 0.36, 0, -2.6);
-    g.add(s);
+    g.add(popup(s, Math.abs(i - 5.5) * 0.8));
   }
   for (let i = 0; i < 9; i++) {
     const a = -1.2 + (i / 8) * 2.4;
     const ray = kit.extrude(polygon([[-0.16, 0], [0.16, 0], [0, 2.6]]), 0.03, i % 2 ? "#fffcee" : "#ed5900");
     ray.position.set(0, 1.1, -2.4);
     ray.rotation.z = a;
-    g.add(ray);
+    g.add(animate(ray, { kind: "pendulum", amp: 3, period: 4, phase: i * 0.09 }));
   }
   const portal = new THREE.Group();
   const frame = arch(1.6, 2.5, 0, 0);
@@ -362,11 +405,11 @@ function buildGerbang(kit: PaperKit, LG: PaperLook["light"]) {
   portal.add(light);
   portal.position.set(0, 0, -2.0);
   portal.name = "gate";
-  g.add(portal);
+  g.add(popup(portal, 2));
   for (const x of [-2.6, 2.6]) {
     const p = kit.extrude(roundRect(0.5, 2.0, 0.2), 0.3, "#d7ab00");
     p.position.set(x, 0, -1.6);
-    g.add(p);
+    g.add(popup(p, 3));
   }
   return {
     group: g,
@@ -383,25 +426,25 @@ function buildBukit(kit: PaperKit) {
   g.add(back);
   const hill = kit.extrude(puffs(9, 3.4, 2, 77), 0.1, "#91cdb7");
   hill.position.set(0, 0, -3.2);
-  g.add(hill);
+  g.add(popup(animate(hill, { kind: "slide", amp: 0.08, period: 7 }), 0));
   const hill2 = kit.extrude(puffs(6, 1.8, 3, 78), 0.08, "#759c7d");
   hill2.position.set(-2.5, 0, -2.4);
-  g.add(hill2);
+  g.add(popup(animate(hill2, { kind: "slide", amp: 0.12, period: 5.5, phase: 0.4 }), 1));
   const archS = arch(3.6, 3.0, 0, 0);
   archS.holes.push(archHole(2.6, 2.5, 0, 0.001));
   const ar = kit.extrude(archS, 0.3, "#184687");
   ar.position.set(0, 0, -1.6);
-  g.add(ar);
+  g.add(popup(ar, 2));
   const path = ground(kit, roundRect(1.4, 6, 0.4, 0, -3.5), 0.03, "#ca5f39", 0.04);
   g.add(path);
   for (let i = 0; i < 10; i++) {
     const t = kit.extrude(polygon([[-0.12, 0], [0.12, 0], [0.02, 0.4]]), 0.03, "#d2ac55");
     t.position.set(-3 + i * 0.7 + (i % 2) * 0.2, 0, 0.6 - (i % 3) * 0.5);
-    g.add(t);
+    g.add(popup(animate(t, { kind: "sway", amp: 3, phase: i * 0.07 }), 4 + (i % 3)));
   }
   const tree = paperTree(kit, 2.4, "#759c7d", "#5a2c08", 12);
   tree.position.set(3.4, 0, -2.0);
-  g.add(tree);
+  g.add(popup(animate(tree, { kind: "sway", amp: 0.9 }), 3));
   const card = labelCard(kit, "LAYANGAN", "pulang", 1.0, 0.27);
   card.name = "card";
   card.position.set(0.05, 2.15, 0.9);
@@ -520,11 +563,16 @@ export function createFixtureBWorld(look: PaperLook, scene: Scene, palette = "mo
       const a = actors[c.who];
       if (!a) throw new Error(`[PAPER_FIXTURE_CAST] fixture B has no puppet "${c.who}"`);
       a.root.visible = true;
-      const step = c.mode === "walk" ? u * 0.6 : 0;
+      // living paper: puppets move on the stop-motion steps too (the camera stays smooth)
+      const us = Math.min(1, (stepped(t, look.motion.fps) * scene.fps - i * scene.segment_frames) / (scene.segment_frames - 1));
+      const step = c.mode === "walk" ? Math.max(0, us) * 0.6 : 0;
       a.root.position.set(c.pos[0] + Math.sin(c.yaw) * step, c.pos[1] + 0.06, c.pos[2] + Math.cos(c.yaw) * step);
       a.root.rotation.y = c.yaw;
-      a.pose({ t: t + (c.who === "vendor" ? 0.7 : 0), walk: c.mode === "walk" ? 1 : 0, mouth: (c.mouth as "smile" | "o" | "flat") ?? "smile", talking: !!c.talking, armR: c.armR ?? 0, armL: c.armL ?? 0 });
+      a.pose({ blinkPeriod: look.motion.blink_period_s, idleDeg: look.motion.idle_deg, t: stepped(t, look.motion.fps) + (c.who === "vendor" ? 0.7 : 0), walk: c.mode === "walk" ? 1 : 0, mouth: (c.mouth as "smile" | "o" | "flat") ?? "smile", talking: !!c.talking, armR: c.armR ?? 0, armL: c.armL ?? 0 });
     }
+    // pop-up: a place assembles itself when the story arrives there (not on the first shot: the loop must close)
+    const arrived = i > 0 && scene.shots[i - 1].place !== shot.place;
+    applyPaperMotion(root, t, look, places[shot.place], arrived ? (frame - i * scene.segment_frames) / scene.fps : undefined);
     const fwd = new THREE.Vector3();
     cam.getWorldDirection(fwd);
     const focus = Math.max(0.3, lookAt.clone().sub(cam.position).dot(fwd));

@@ -328,7 +328,7 @@ def validate(ep_cfg: dict, dcfg: dict, *, slug: str | None = None, root: pathlib
                 hint, vg = speaker_gender_hint(sp), voice_gender(voices, voice_key)
                 if hint and vg and hint != vg and not any(e.startswith(f"[VOICE_GENDER_MISMATCH] speaker '{sp}'") for e in errors):
                     errors.append(f"[VOICE_GENDER_MISMATCH] speaker '{sp}' is a {hint} character (id prefix) but voice '{voice_key}' is {vg} — pick a {hint} voice (`python scripts/voice_direction.py --brief` lists the cast); the on-screen Outfit must say gender: \"{hint}\" too")
-    # audio tags are a spice, not the dish: 5-8 tagged lines per episode (L172). More, and every line
+    # audio tags are a spice, not the dish: 5-8 tagged lines per episode (L174). More, and every line
     # performs instead of talking.
     n_tagged = sum(1 for ln in lines if isinstance(ln, dict) and isinstance(ln.get("text"), str) and audio_tags(ln["text"]))
     if n_tagged > lim.get("max_tagged_lines", 8):
@@ -380,7 +380,7 @@ def brief(dcfg: dict) -> str:
         "",
         'lines.json: { "direction_version": 2, "lang": "id", "default_voice": "<narrator voice from the channel pool>", "lines": [ ... ] }',
         'line: { "text", "speaker", "emotion", "energy" 1-5, "pace" slower|slow|normal|fast|faster, "intent" (one sentence), optional "pause_before" (s), "voice_fx", "breath", "voice" (non-recurring speakers only), "model" (per-line override) }',
-        'MODEL (L172): default eleven_multilingual_v2 (no audio tags — emotion is only 3 global knobs). eleven_v3 = dialog karakter + narator bagian cerita (hook, punchline, emosi); eleven_v4 = konten sejarah. v3/v4 read AUDIO TAGS in the text: "[laughs] ... [sighs] Aduh, ..." — only stability 0.5 is sent (speed/style/similarity are ignored by the model, so they are not sent at all). Tag only 5-8 lines/episode; a high-emotion line (energy 4-5 or amused/excited/panic/angry/hook_punchy) WITHOUT a vocalization tag FAILS [ACTING_NO_VOCALIZATION]. Tags are filtered out of the alignment before words.json — subtitles never show "[laughs]". [pause] is silence, not vocalization. Take 1 only, no retakes; v3 runs slower, so keep the script ~150-165 words to stay under 72 s.',
+        'MODEL (L174): default eleven_multilingual_v2 (no audio tags — emotion is only 3 global knobs). eleven_v3 = dialog karakter + narator bagian cerita (hook, punchline, emosi); eleven_v4 = konten sejarah. v3/v4 read AUDIO TAGS in the text: "[laughs] ... [sighs] Aduh, ..." — only stability 0.5 is sent (speed/style/similarity are ignored by the model, so they are not sent at all). Tag only 5-8 lines/episode; a high-emotion line (energy 4-5 or amused/excited/panic/angry/hook_punchy) WITHOUT a vocalization tag FAILS [ACTING_NO_VOCALIZATION]. Tags are filtered out of the alignment before words.json — subtitles never show "[laughs]". [pause] is silence, not vocalization. Take 1 only, no retakes; v3 runs slower, so keep the script ~150-165 words to stay under 72 s.',
         f'inline pause inside a line: "Eh, uang saya hilang! [beat 0.45] Loh, saya kan RT-nya." (≤ {lim["max_beats_per_line"]} per line, {lim["beat_min_s"]}-{lim["beat_max_s"]} s)',
         "FORBIDDEN in lines: " + ", ".join(dcfg["forbidden_line_keys"]) + "  (they are compiled from the direction)",
         f'Floors (not a prescribed arc): ≥ {lim["min_distinct_emotions_episode"]} distinct emotions per episode, ≥ {lim["min_distinct_emotions_narrator"]} for the narrator, no emotion on > {lim["max_share_same_emotion"]:.0%} of lines, a distinct intent per line.',
@@ -500,7 +500,7 @@ def self_test() -> int:
     ]
     for label, fn, tag in controls:
         _expect(label, run(mut(fn))[0], tag)
-    # ── v3/v4 (L172): per-line model, stability-only compile, tags ──
+    # ── v3/v4 (L174): per-line model, stability-only compile, tags ──
     v3 = mut(lambda c: (c["lines"][3].update(model="eleven_v3", text="[laughs] Warga datang membawa kalkulator seperti mau audit. [laughs] Diukur!"),
                         c["lines"][0].update(model="eleven_v3", text="[excited] Gorengan naik lima ratus rupiah. Satu kampung ngamuk!")))
     _expect("v3 tagged lines", run(v3)[0], None)

@@ -29,6 +29,9 @@ export type PuppetPose = {
   armR?: number;        // extra right-arm raise (radians)
   armL?: number;
   headTilt?: number;
+  /** living paper idle: blink every N seconds (0 = never), body weight-shift sway in degrees */
+  blinkPeriod?: number;
+  idleDeg?: number;
 };
 export type Puppet = { root: THREE.Group; hand: THREE.Group; pose: (p: PuppetPose) => void; height: number };
 
@@ -65,11 +68,13 @@ export function createPaperPuppet(kit: PaperKit, spec: PuppetSpec): Puppet {
   const topShape = polygon([[-0.19 * k, 0], [0.19 * k, 0], [0.16 * k, 0.4 * k], [-0.16 * k, 0.4 * k]].map(([x, y]) => [x, y]) as [number, number][]);
   add(body, kit.extrude(topShape, T * 1.2, spec.top), 0, hipY + 0.06, 0.012);
   if (spec.buttons) for (let i = 0; i < 3; i++) add(body, kit.extrude(circle(0.016 * k), T * 0.5, spec.buttons), 0, hipY + 0.14 + i * 0.1, 0.05);
+  let tail: THREE.Object3D | null = null;
   if (spec.scarf) {
     add(body, kit.extrude(roundRect(0.34 * k, 0.07 * k, 0.03 * k), T, spec.scarf), 0, hipY + 0.4, 0.05);
-    const tail = add(body, kit.extrude(roundRect(0.07 * k, 0.22 * k, 0.02 * k, 0, -0.22 * k), T, spec.scarf), 0.08, hipY + 0.44, 0.075);
+    tail = add(body, kit.extrude(roundRect(0.07 * k, 0.22 * k, 0.02 * k, 0, -0.22 * k), T, spec.scarf), 0.08, hipY + 0.44, 0.075);
     tail.rotation.z = 0.12;
   }
+  const seed = (spec.skin.charCodeAt(1) + spec.top.charCodeAt(2)) % 17;
   // arms (pivot at shoulder), right hand carries the prop socket
   const arms: THREE.Group[] = [];
   let hand = new THREE.Group();
@@ -106,9 +111,13 @@ export function createPaperPuppet(kit: PaperKit, spec: PuppetSpec): Puppet {
   }
   // face cut-outs (front only)
   const fz = 0.056;
+  const eyes: THREE.Object3D[] = [];
   for (const sx of [-1, 1]) {
-    add(neck, kit.extrude(circle(0.026 * k), T * 0.4, "#1d1a18"), sx * 0.075, 0.21, fz).name = "puppet:face";
-    add(neck, kit.extrude(circle(0.008 * k), T * 0.4, "#ffffff"), sx * 0.075 + 0.008, 0.222, fz + 0.012).name = "puppet:face";
+    // each eye is a group pivoting at its centre so a blink squashes it (a paper eyelid flick)
+    const eye = add(neck, new THREE.Group(), sx * 0.075, 0.21, 0);
+    eyes.push(eye);
+    add(eye, kit.extrude(circle(0.026 * k), T * 0.4, "#1d1a18"), 0, 0, fz).name = "puppet:face";
+    add(eye, kit.extrude(circle(0.008 * k), T * 0.4, "#ffffff"), 0.008, 0.012, fz + 0.012).name = "puppet:face";
     add(neck, kit.extrude(ellipse(0.04 * k, 0.025 * k), T * 0.3, spec.cheek), sx * 0.12, 0.14, fz - 0.004).name = "puppet:face";
   }
   const mouths: Record<Mouth, THREE.Object3D> = {
@@ -128,6 +137,12 @@ export function createPaperPuppet(kit: PaperKit, spec: PuppetSpec): Puppet {
     const breath = Math.sin(p.t * Math.PI * 2 * 0.35) * 0.006;
     body.position.y = (Math.abs(Math.sin(ph)) * 0.03 * w + breath) * k;
     neck.rotation.z = (p.headTilt ?? 0) + Math.sin(p.t * 1.3) * 0.02;
+    const idle = ((p.idleDeg ?? 0) * Math.PI) / 180 * (1 - w);
+    body.rotation.z = Math.sin(p.t * 0.9 + seed) * idle * 0.5;
+    if (tail) tail.rotation.z = 0.12 + Math.sin(p.t * 2.3 + seed) * idle * 2.5;
+    const bp = p.blinkPeriod ?? 0;
+    const blink = bp > 0 && ((p.t + seed * 0.37) % bp) < 0.09;
+    for (const e of eyes) e.scale.y = blink ? 0.15 : 1;
     const open = p.talking ? Math.floor(p.t * 6) % 2 === 0 : false;
     const m: Mouth = open ? "o" : p.mouth ?? "smile";
   (Object.keys(mouths) as Mouth[]).forEach((key) => (mouths[key].visible = key === m));

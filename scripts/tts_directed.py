@@ -239,7 +239,7 @@ def self_test() -> int:
         l1 = [w["word"] for w in pwords if w["line"] == 1]
         assert l1 == pe["lines"][1]["text"].split(), f"subtitles must keep the written words, got {l1}"
         assert all(w["e"] > w["s"] for w in pwords) and pm["pronounced_as"], "timings valid and meta records what was spoken"
-        # v3 (L172): tags are SENT to the engine, stability-only settings reach it, and the tag tokens are
+        # v3 (L174): tags are SENT to the engine, stability-only settings reach it, and the tag tokens are
         # filtered out of the alignment before words.json (subtitles never show "[laughs]")
         v3ep = json.loads(json.dumps(ep))
         v3ep["lines"] = [

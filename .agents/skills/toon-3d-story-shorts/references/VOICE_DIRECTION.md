@@ -27,7 +27,7 @@ Single source of truth: `config/voice_direction.json`. Never hardcode its values
 - Optional: `pause_before` (s, ≤ 1.2), inline `[beat]` / `[beat 0.45]` (≤ 2 per line), `voice_fx` (megaphone, phone, …), `breath`, `voice` (non-recurring speakers only), `model` (per-line override, see below).
 - **Forbidden** (fail `[VOICE_RAW_KNOB]`): `voice_settings`, `speed`, `rate`, `pitch`, `weight`, `mood`, `pause`, `elevenlabs_voice_id`. Elders: use `elder_wise`, not `weight`.
 
-## Audio tags: v3/v4 (L172) — the voice can finally laugh
+## Audio tags: v3/v4 (L174) — the voice can finally laugh
 
 `eleven_multilingual_v2` cannot laugh, sigh, whisper, or stress one word: emotion compiles to 3 global knobs per line, so a high-emotion v2 line ships flat (harbolnas L12 "pink pink": both "pink" 0.325 vs 0.318 s, identical — the user heard it). **v3 (`eleven_v3`) and v4 (`eleven_v4`) read audio tags** — stage directions written as `[tag]` tokens inside the line text and sent verbatim to the API:
 

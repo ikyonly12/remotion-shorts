@@ -1,7 +1,7 @@
 {
   "_doc": "Episodes that existed BEFORE a gate was introduced. They are reported by that gate but never fail it (classified, never edited). New episodes are NOT listed here and must pass. Never add a new episode to hide a failure — fix the system or the episode.",
   "voice_acting": {
-    "since": "2026-12-06 (L172)",
+    "since": "2026-12-06 (L174)",
     "note": "Report-only applies ONLY to the new [ACTING_NO_VOCALIZATION] check (high-emotion line without an audio tag). These four v2 episodes shipped with zero tagged lines, so they fail it by design; the older acting checks still apply to them in full.",
     "episodes": [
       "harbolnas-duabelas-duabelas",

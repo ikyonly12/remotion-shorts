@@ -135,7 +135,7 @@ def evaluate(voice_dir: pathlib.Path, *, legacy: bool = False, f0: bool = True, 
         if max_gap > g["max_gap_s"]:
             # A gap that contains audible non-word audio is performance, not dead air: a v3 tag
             # ([laughs]/[sighs] before the first word) puts 0.3-0.6 s of laugh/sigh in the waveform with no
-            # token in words.json, so a words-only gap check would fail real laughter as "dead air" (L172).
+            # token in words.json, so a words-only gap check would fail real laughter as "dead air" (L174).
             # Listen to the wav before calling a gap silence; fail closed (error) when there is no wav.
             over = [(float(words[i - 1]["e"]), float(words[i]["s"])) for i in range(1, len(words))
                     if float(words[i]["s"]) - float(words[i - 1]["e"]) > g["max_gap_s"]]
@@ -157,7 +157,7 @@ def evaluate(voice_dir: pathlib.Path, *, legacy: bool = False, f0: bool = True, 
                 worst = max(b - a for a, b in silent)
                 errors.append(f"[ACTING_GAP] {worst:.2f}s of silence > {g['max_gap_s']}s")
 
-    # [ACTING_NO_VOCALIZATION] (L172) — a high-emotion line (energy 4-5, or an emotion that demands
+    # [ACTING_NO_VOCALIZATION] (L174) — a high-emotion line (energy 4-5, or an emotion that demands
     # vocalization) with no audible tag ships flat: v2 cannot laugh, sigh or stress one word, so the only
     # "emotion" left is a pause. [pause] is silence, not vocalization. Needs lines.json (emotion/energy),
     # not the audio: the defect is in the direction, and the audio cannot contain what was never asked for.
@@ -328,7 +328,7 @@ def self_test() -> int:
     dcfg = VD.load_config()
     base = VD._baseline()
     base["elevenlabs_output_format"] = "pcm_44100"
-    # the "good" episode tags every high-emotion line on a v3 line (L172): the untagged v2 baseline is
+    # the "good" episode tags every high-emotion line on a v3 line (L174): the untagged v2 baseline is
     # exactly the flat pattern the new gate exists to catch, so it cannot be the passing control.
     v3ep = copy.deepcopy(base)
     v3ep["lines"][0].update(model="eleven_v3", text="[excited] Gorengan naik lima ratus rupiah. Satu kampung ngamuk!")
@@ -414,7 +414,7 @@ def self_test() -> int:
             e, _, st = evaluate(build(d5, swapped, inverted))
             assert "[ACTING_PACE]" in tags(e) or "[ACTING_FLAT_EMOTION]" in tags(e), (e, st)
 
-            # [ACTING_NO_VOCALIZATION] (L172): every high-emotion line carries a vocalization tag on a v3 line
+            # [ACTING_NO_VOCALIZATION] (L174): every high-emotion line carries a vocalization tag on a v3 line
             e, _, st = evaluate(build(d6, v3ep, TD.fake_fetch_factory()))
             assert "[ACTING_NO_VOCALIZATION]" not in tags(e), f"tagged high-emotion lines must pass, got {e}"
             assert st["tagged_lines"] == 4, st
@@ -432,7 +432,7 @@ def self_test() -> int:
             e, w, _ = evaluate(build(d7, no_tag, TD.fake_fetch_factory()), no_voc_report_only=True)
             assert "[ACTING_NO_VOCALIZATION]" not in tags(e) and "[ACTING_NO_VOCALIZATION]" in tags(w), "report-only must warn, not fail"
 
-            # [ACTING_GAP] listens (L172): a 1.2 s word gap filled with audible tag audio is not dead air;
+            # [ACTING_GAP] listens (L174): a 1.2 s word gap filled with audible tag audio is not dead air;
             # the same gap with true silence still fails.
             from scipy.io import wavfile as _wf
 
