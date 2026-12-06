@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-06 21:42 WIB — L-MUS-010 f758 world-readability fix done (3552278)
+
+- HEAD at writing: `3552278`
+
+ROOT CAUSE (user's sharp question — are the f758 items part of the world building?): YES, all of them are IN the spec — none is a leftover probe, misplaced asset, or debug object. They read as foreign because they render unreadably: (1) horizon biome-tree canopies were ONE smooth SphereGeometry each (PBR foliage #3b5431, thin dark trunk lost vs the hill) — pixel gradient top (66,72,68)->bottom (40,49,46) proves a LIT surface; far-field EXONERATED for the balls (flat grey L~0.4-0.69 in day fog). (2) tanaman_rambat = 6 disconnected spheres, no stem. (3) 7 riders 72-171 px (median 103) at 8-19 m; dark 3D bikes (RGB ~41) vanish on near-black road (RGB ~28) while bright 2D faces (RGB ~191) float. (4) foreground 55% black void: low near-level camera (pitch -3.4 deg, fov 64), road in west houses' shadow (sun WNW az 32/el 44). (5) pole crossarm tips at top-right (pole checked out-of-frame at one u only; fully in frame at u=0.94, s_796). The S11 'projection-verified' comment measured in-frame presence only. Old gates missed it: qa_far_field counts silhouettes (presence, not readability) and never sees horizon biome trees; site/floor-plan check labels; checklist silhouette check passes because silhouettes ARE present. FIX (commit 3552278, 8 files +333/-8): horizon.ts [F758_CANOPY] 3-lobed cluster + thicker trunk; houseGrammar.ts [F758_VINE] stem + overlapping leaves; new gate scripts/qa_wide_readability.mjs [CANOPY_BALL][VINE_FLOATING][RIDER_MIN_SIZE][ROAD_FRACTION] (preflight + qa_contract §16); checklist no_pole_tip_at_edge on wide outdoor shots (mid-shot AND u~0.05/u~0.95). VERIFICATION: tsc 0; eslint 0 on horizon.ts+houseGrammar.ts; gate --self-test PASS (old sphere spread 0.098 < 0.25; old S11 median 103px, ground 55%, nearest 8.4m fail); gate FAILS mau-uduk-gak S11 at f758 on [RIDER_MIN_SIZE]+[ROAD_FRACTION] exit 1; qa_contract PASS §16; checklist init shows no_pole_tip_at_edge on S2/S4/S6/S7/S10/S11/S12/S21. Lesson experience/lessons.d/muse/L-MUS-010_F758_WORLD_UNREADABLE.json + playbook rule. Video + episode folder untouched. Defect A (rider grips) already done in c45b2f7 + log 411e662. Locks to release: fix-f758-worldbuilding, fix-rider-hands-edu-props, series-mau-uduk-gak, core-toon-excited.
+
 ## 2026-12-06 21:12 WIB — L-MUS-009 rider hands on grips — DONE (commit c45b2f7)
 
 - HEAD at writing: `c45b2f7`
