@@ -8,7 +8,7 @@ import {
 } from "../../core/paperMap";
 import { type TravelPlan, TRAVEL, buildPlaneRig, createTravelWorld } from "../../core/paperTravel";
 import { createPaperKit, resolvePaperLook } from "../../core/paperWorld";
-import { type FrameStats, type PaperRole, type ProbeIssue, type SceneBands, checkShotFrames, checkShotSizes, probeFrame, tagRole } from "../../core/paperFrameProbe";
+import { type FrameStats, type PaperRole, type ProbeIssue, type SceneBands, checkRigs, checkShotFrames, checkShotSizes, probeFrame, tagRole } from "../../core/paperFrameProbe";
 import { type TravelCueSheet, buildTravelCues, checkTravelCues } from "../../core/paperTravelSound";
 import { type TravelScene, type WorldState, TRAVEL_SCENE, TRAVEL_WORLD_STATE, travelFixturePlan, travelProbes } from "./TravelLab";
 
@@ -297,6 +297,8 @@ export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion
   const world = createTravelWorld(resolvePaperLook(), plan);
   const cam = new THREE.PerspectiveCamera(TRAVEL.fov, ASPECT, 0.1, 400);
   const issues: ProbeIssue[] = [...checkStory(scene as unknown as StoryScene, story)];
+  world.update(0, cam);
+  issues.push(...checkRigs(world.root, bands));          // structure first: one connected paper object per rig
   const byStage: Record<string, FrameStats[]> = { map: [], set: [] };
   const night: Record<string, boolean> = { map: false, set: false };
   const pitchBad: number[] = [], popTiny: number[] = [];
@@ -355,7 +357,7 @@ export function qualitySelfTest(bands: SceneBands, story: StoryBands): { name: s
     return tagRole(m, role);
   };
   // camera at z=10 looking at the origin (subject), 9:16
-  const build = (o: { faceAway?: boolean; blank?: boolean; noFg?: boolean; noFar?: boolean; sliver?: boolean; dead?: boolean; tiny?: boolean; noPractical?: boolean; noRim?: boolean; lowTex?: boolean }) => {
+  const build = (o: { faceAway?: boolean; blank?: boolean; noFg?: boolean; noFar?: boolean; sliver?: boolean; dead?: boolean; tiny?: boolean; noPractical?: boolean; noRim?: boolean; lowTex?: boolean; hiddenSliver?: boolean; band?: boolean }) => {
     const root = new THREE.Group();
     const s = o.tiny ? 0.05 : 1;
     const hero = tagRole(new THREE.Group(), "hero"); root.add(hero);
@@ -373,6 +375,10 @@ export function qualitySelfTest(bands: SceneBands, story: StoryBands): { name: s
     set.add(box(4, 4, 1, "dressing", [-3, 3, -8]), box(4, 4, 1, "dressing", [3, -3, -8]), box(4, 4, 1, "dressing", [3, 5, -8]));
     if (!o.noFar) root.add(box(30, 40, 1, "dressing", [0, 0, -60]));
     if (o.sliver) root.add(box(0.002, 0.9, 0.6, "cast", [0.9, 0.6, 2], undefined, "edge-on wing"));
+    // a keel-like card of the hero rig tucked behind its own body: not on screen, not stray
+    if (o.hiddenSliver) { const k = new THREE.Mesh(new THREE.BoxGeometry(0.002, 0.9, 0.6), new THREE.MeshStandardMaterial()); k.position.set(0, 0, -0.7); k.name = "hidden keel"; hero.add(k); }
+    // a wide flat band (a near wing across the frame bottom): thin by aspect, but a surface on screen, not a sliver
+    if (o.band) root.add(box(3, 0.4, 0.4, "cast", [0, -1.8, 3], undefined, "near wing"));
     if (!o.noPractical) { const pl = new THREE.PointLight("#ffaa55", 2); pl.position.set(1, 1, -2); root.add(pl); }
     const key = new THREE.DirectionalLight("#fff", 2); key.position.set(o.noRim ? 2 : 0, 4, o.noRim ? 10 : -10); key.castShadow = true;
     key.shadow.mapSize.set(4096, 4096); key.shadow.camera.left = -2; key.shadow.camera.right = 2; root.add(key);
@@ -395,6 +401,17 @@ export function qualitySelfTest(bands: SceneBands, story: StoryBands): { name: s
     ["low-res print", "PAPER_TEXEL_LOW", { lowTex: true }],
   ];
   for (const [name, want, o] of cases) res.push({ name, want, got: codes(build(o)) });
+  res.push({ name: "card hidden by own body", want: "!PAPER_STRAY_CARD", got: codes(build({ hiddenSliver: true })) });
+  res.push({ name: "wide band is a surface", want: "!PAPER_STRAY_CARD", got: codes(build({ band: true })) });
+  // rig structure: one connected paper object vs a part assembled off the body (the old crane's neck)
+  const rig = (gap: number) => {
+    const r = tagRole(new THREE.Group(), "cast"); r.name = "crane";
+    const part = (w: number, h: number, d: number, at: [number, number, number], name: string) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial()); m.position.set(...at); m.name = name; r.add(m); };
+    part(0.1, 0.02, 0.5, [0, 0, 0], "crane:body"); part(0.5, 0.01, 0.12, [0.3, 0, 0], "crane:wing"); part(0.03, 0.25, 0.01, [0, 0.12, 0.25 + gap], "crane:neck");
+    return r;
+  };
+  res.push({ name: "loose rig part", want: "PAPER_PART_DETACHED", got: codes(checkRigs(rig(0.45), bands)) });
+  res.push({ name: "assembled rig", want: "!PAPER_PART_DETACHED", got: codes(checkRigs(rig(0), bands)) });
   res.push({ name: "one shot size", want: "PAPER_SHOT_SIZE_FLAT", got: codes(checkShotSizes([{ shot: "a", subjectH: 0.1 }, { shot: "b", subjectH: 0.12 }], bands)) });
   res.push({ name: "shots without beats", want: "PAPER_SHOT_NO_BEAT", got: codes(checkStory({ shots: [{ id: 1 }] }, story)) });
   res.push({ name: "no arc", want: "PAPER_NO_ARC", got: codes(checkStory({ shots: [], arc: [{ role: "depart" }] }, story)) });

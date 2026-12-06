@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { Effect, BlendFunction } from "postprocessing";
 import { Uniform } from "three";
 import looksJson from "../../config/looks.json";
+import { PAL } from "./paperStylePack";
 
 // ---------------------------------------------------------------- look parameters
 export type PaperLook = {
@@ -276,7 +277,7 @@ export function paperHouse(kit: PaperKit, s: HouseSpec): THREE.Group {
     g.add(side);
   }
   // dark interior so holes read as openings
-  const inner = new THREE.Mesh(new THREE.BoxGeometry(s.w * 0.96, s.h * 0.98, s.d * 0.96), kit.face("#4a3a30", { side: THREE.BackSide }));
+  const inner = new THREE.Mesh(new THREE.BoxGeometry(s.w * 0.96, s.h * 0.98, s.d * 0.96), kit.face(PAL.paper.interior, { side: THREE.BackSide }));
   inner.position.y = s.h / 2;
   g.add(inner);
   // door leaf (slightly open), window frames, roof
@@ -327,14 +328,14 @@ export function paperTree(kit: PaperKit, h: number, crown: string, trunk: string
 // ---------------------------------------------------------------- 3D label card (text on canvas, card is an object)
 export function labelCard(kit: PaperKit, plain: string, accent: string, w = 1.6, h = 0.42): THREE.Group {
   const g = new THREE.Group();
-  const body = kit.extrude(roundRect(w, h, 0.03, 0, -h / 2), 0.03, "#f6f0e2");
+  const body = kit.extrude(roundRect(w, h, 0.03, 0, -h / 2), 0.03, PAL.paper.card);
   g.add(body);
   const cv = document.createElement("canvas");
   const px = 1024;
   cv.width = px; cv.height = Math.round((px * h) / w);
   const c = cv.getContext("2d")!;
-  c.fillStyle = "#f6f0e2"; c.fillRect(0, 0, cv.width, cv.height);
-  c.fillStyle = "#c2473a"; c.fillRect(0, 0, cv.width, cv.height * 0.07);
+  c.fillStyle = PAL.paper.card; c.fillRect(0, 0, cv.width, cv.height);
+  c.fillStyle = PAL.ink.accent; c.fillRect(0, 0, cv.width, cv.height * 0.07);
   c.textBaseline = "middle";
   // fit: plain (sans caps, tracked) + accent (serif italic); shrink both until the line fits 86 % of the card, so a
   // wider fallback font on the render machine can never push letters off the card ([PAPER_CARD_TEXT_FIT] in logs)
@@ -351,11 +352,11 @@ export function labelCard(kit: PaperKit, plain: string, accent: string, w = 1.6,
   while (m.a + m.gap + m.b > cv.width * 0.86 && k > 0.3) { k *= 0.94; m = measure(); }
   if (k < 1) console.warn(`[PAPER_CARD_TEXT_FIT] "${plain} ${accent}" scaled to ${(k * 100).toFixed(0)} % to fit the card`);
   let x = (cv.width - m.a - m.gap - m.b) / 2;
-  c.fillStyle = "#2b2a28";
+  c.fillStyle = PAL.ink.title;
   c.font = `700 ${sansPx()}px "DejaVu Sans", Arial, sans-serif`;
   c.fillText(tracked, x, cv.height * 0.58);
   x += m.a + m.gap;
-  c.fillStyle = "#c2473a";
+  c.fillStyle = PAL.ink.accent;
   c.font = `italic 400 ${serifPx()}px "DejaVu Serif", Georgia, serif`;
   c.fillText(accent, x, cv.height * 0.52);
   const t = new THREE.CanvasTexture(cv);

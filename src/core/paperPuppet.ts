@@ -5,6 +5,7 @@
 // No story names in here: a puppet is described by a PuppetSpec (colours + options).
 import * as THREE from "three";
 import { PaperKit, circle, ellipse, polygon, roundRect } from "./paperWorld";
+import { PAL } from "./paperStylePack";
 
 export type PuppetSpec = {
   skin: string; hair: string; top: string; bottom: string; legs: string; shoes: string; cheek: string;
@@ -128,14 +129,14 @@ export function createPaperPuppet(kit: PaperKit, spec: PuppetSpec): Puppet {
     // each eye is a group pivoting at its centre so a blink squashes it (a paper eyelid flick)
     const eye = add(neck, new THREE.Group(), sx * 0.075, 0.21, 0);
     eyes.push(eye);
-    add(eye, kit.extrude(circle(0.026 * k), T * 0.4, "#1d1a18"), 0, 0, fz).name = "puppet:face";
-    add(eye, kit.extrude(circle(0.008 * k), T * 0.4, "#ffffff"), 0.008, 0.012, fz + 0.012).name = "puppet:face";
+    add(eye, kit.extrude(circle(0.026 * k), T * 0.4, PAL.ink.eye), 0, 0, fz).name = "puppet:face";
+    add(eye, kit.extrude(circle(0.008 * k), T * 0.4, PAL.ink.glint), 0.008, 0.012, fz + 0.012).name = "puppet:face";
     add(neck, kit.extrude(ellipse(0.04 * k, 0.025 * k), T * 0.3, spec.cheek), sx * 0.12, 0.14, fz - 0.004).name = "puppet:face";
   }
   const mouths: Record<Mouth, THREE.Object3D> = {
-    smile: add(neck, kit.extrude(smileShape(0.05 * k), T * 0.3, "#7a2a22"), 0, 0.11, fz),
-    o: add(neck, kit.extrude(ellipse(0.022 * k, 0.03 * k), T * 0.3, "#7a2a22"), 0, 0.1, fz),
-    flat: add(neck, kit.extrude(roundRect(0.06 * k, 0.012 * k, 0.006 * k), T * 0.3, "#7a2a22"), 0, 0.1, fz),
+    smile: add(neck, kit.extrude(smileShape(0.05 * k), T * 0.3, PAL.ink.mouth), 0, 0.11, fz),
+    o: add(neck, kit.extrude(ellipse(0.022 * k, 0.03 * k), T * 0.3, PAL.ink.mouth), 0, 0.1, fz),
+    flat: add(neck, kit.extrude(roundRect(0.06 * k, 0.012 * k, 0.006 * k), T * 0.3, PAL.ink.mouth), 0, 0.1, fz),
   };
 
   Object.values(mouths).forEach((m) => (m.name = "puppet:face"));
@@ -174,13 +175,13 @@ function smileShape(w: number): THREE.Shape {
 }
 
 /** Paper envelope prop (flat cut-out). state "sealed" | "open": the flap turns up when opened. */
-export function paperEnvelope(kit: PaperKit, color = "#f3ead6", stamp = "#c2473a") {
+export function paperEnvelope(kit: PaperKit, color = PAL.paper.stock, stamp = PAL.ink.accent) {
   const g = new THREE.Group();
   const w = 0.26, h = 0.17;
   g.add(kit.extrude(roundRect(w, h, 0.01, 0, -h / 2), 0.012, color));
   const flap = new THREE.Group();
   flap.position.y = h / 2;
-  const fm = kit.extrude(polygon([[-w / 2, 0], [w / 2, 0], [0, -h * 0.6]]), 0.01, "#e6dbc2");
+  const fm = kit.extrude(polygon([[-w / 2, 0], [w / 2, 0], [0, -h * 0.6]]), 0.01, PAL.paper.stock_fold);
   fm.position.z = 0.012;
   flap.add(fm);
   g.add(flap);

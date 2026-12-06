@@ -217,6 +217,9 @@
     "head_min_segments": 32,
     "sliver_aspect": 8,
     "sliver_min_h": 0.015,
+    "sliver_max_short": 0.02,
+    "sliver_min_visible": 0.25,
+    "part_gap_frac": 0.02,
     "texel_per_px_min": 1.0,
     "shadow_texel_px_max": 2.0,
     "subtitle_zone": [

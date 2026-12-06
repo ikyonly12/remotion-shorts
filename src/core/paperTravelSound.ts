@@ -12,6 +12,7 @@ import * as THREE from "three";
 import { getMood, MOODS } from "./paperMood";
 import type { Cue, CueSheet } from "./paperSound";
 import { TRAVEL, type TravelWorld } from "./paperTravel";
+import { STYLE } from "./paperStylePack";
 
 /** Travel cues add level automation: gain_keys = [frame, dB] pairs relative to gain_db (the mixer interpolates). */
 export type TravelCue = Cue & { gain_keys?: [number, number][] };
@@ -20,10 +21,7 @@ export type TravelCueSheet = Omit<CueSheet, "cues" | "events"> & {
   events: CueSheet["events"] & { inks: number[]; cut: number[]; reveals: number[]; wind: { frame: number; alt01: number; db: number }[] };
 };
 
-export const TRAVEL_SOUND = {
-  wind_low_db: -14, wind_high_db: 0, wind_set_db: -22, wind_key_every: 3,
-  flap_db: -12, fold_min_gap: 6, brush_db: -6, brush_flood_db: -2, brush_repeat_s: 0.8, run_gap_s: 0.25,
-};
+export const TRAVEL_SOUND = STYLE.travel_sound;
 
 const v = new THREE.Vector3();
 const ndc = (p: THREE.Vector3, cam: THREE.Camera) => v.copy(p).project(cam);

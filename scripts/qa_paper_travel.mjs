@@ -83,7 +83,7 @@ if (has("--quality") || has("--quality-self-test")) {
   if (has("--quality-self-test")) {
     let bad = 0;
     for (const r of mod.qualitySelfTest(q.scene, q.story)) {
-      const ok = r.want === "(none)" ? r.got.length === 1 && r.got[0] === "(none)" : r.got.includes(r.want);
+      const ok = r.want === "(none)" ? r.got.length === 1 && r.got[0] === "(none)" : r.want.startsWith("!") ? !r.got.includes(r.want.slice(1)) : r.got.includes(r.want);
       if (!ok) bad++;
       console.log(`${ok ? "ok  " : "FAIL"} ${r.name.padEnd(26)} want [${r.want}] got [${r.got.join(", ")}]`);
     }
