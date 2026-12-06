@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-06 19:04 WIB — Fix paperCraft eslint (Override, user option 2) — preflight unblocked
+
+- HEAD at writing: `26913b2`
+
+- commit: 26913b2 (fix paperCraft2d/3d/Life/Motion.ts — swap eslint-disable to line 1, @ts-nocheck to line 2)
+- files/areas: src/core/paperCraft*.ts (4 files, Claude-owned, touched only with user authorization)
+- locks: token-cloud-render held by muse until 20:32 WIB; series-mau-uduk-gak until 2026-12-08 17:30 WIB
+- lessons: none (fix is mechanical; root cause note passed to user for Claude)
+- breaking/API notes: none; vendored code untouched, only comment order
+- verification: eslint 0 errors 0 warnings on all 4 files; npx tsc --noEmit clean; commit pushed ab0cf4c..26913b2
+- left / handoff: render coordinator respawned to finish stills verification -> render -> verify -> learn
+
 ## 2026-12-06 18:59 WIB — fix C+D (cutaway+teras) selesai + terverifikasi
 
 - HEAD at writing: `9f0327b`
