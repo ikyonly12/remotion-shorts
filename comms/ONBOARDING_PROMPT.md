@@ -35,9 +35,9 @@ Aturan wajib mulai sekarang:
 - `git add <path milikmu>` saja. Jangan pernah `git add -A` atau `git add .`, karena file setengah jadi milik agen
   lain bisa ada di folder yang sama.
 - Jangan pernah `--force` atau `--no-verify`. Sebelum push: `git fetch && git merge --ff-only origin/main`.
-- Render cloud: `gh run list --limit 5`, lalu
-  `python scripts/agent_guard.py lock claim token-cloud-render --hours 3 --note "..." --push`. Dispatch hanya lewat
-  `check_and_render.py`. Lepas token setelah run selesai.
+- Render cloud boleh PARALEL dengan agen lain (jatah akun 40 job sekaligus, tanpa token, tanpa menunggu). Pull dulu
+  `check_and_render.py` terbaru (cari run sendiri lewat `dispatch_id`, shard otomatis dari slot kosong). Dispatch
+  hanya lewat `check_and_render.py`; jangan isi jumlah shard sendiri.
 - Pengecualian hanya kalau user mengizinkan: tambahkan trailer `Override: <alasan + izin user>`.
 - Selesai atau berhenti: tulis entri log di `comms/<ID>.md` dengan isi berikut, lalu lepas lock-mu:
   - commit

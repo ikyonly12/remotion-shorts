@@ -1,5 +1,6 @@
 # Render keyframe stills in GitHub Actions (cloud-only, zero local GPU load)
 name: Render stills (cloud QA)
+run-name: "Stills ${{ inputs.comp }} ${{ inputs.dispatch_id }}"
 
 on:
   workflow_dispatch:
@@ -18,6 +19,10 @@ on:
         default: "0.5"
       sweep:
         description: "Optional repo path to a style-lab sweep JSON ({variants:[{id,props}]}): every frame x every variant in ONE job (L167). Empty = one variant."
+        required: false
+        default: ""
+      dispatch_id:
+        description: "Unique id set by scripts/check_and_render.py (<agent>-<uuid>); shown in the run name so each agent waits on its own run"
         required: false
         default: ""
 

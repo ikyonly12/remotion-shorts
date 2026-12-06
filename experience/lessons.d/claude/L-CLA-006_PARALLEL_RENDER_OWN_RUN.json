@@ -1,0 +1,14 @@
+{
+ "id": "L-CLA-006_PARALLEL_RENDER_OWN_RUN",
+ "category": "pipeline",
+ "severity": "high",
+ "weight": 1.0,
+ "recurrence": 1,
+ "origin_episodes": [],
+ "status": "active",
+ "defect_class": "RUN_PICKUP",
+ "enforced_by_gate": "scripts/check_and_render.py [RUN_NOT_FOUND]",
+ "rule": "When several agents render in parallel, a dispatcher must wait on and download ITS OWN run: every workflow_dispatch carries a unique dispatch_id that the workflow prints in its run-name, and the run is matched by that id (never 'the newest run of the workflow'). Shards of a full render come from the free slots of the account pool ([RENDER_SHARDS]), never a hard-coded 20, and there is no global one-render-at-a-time lock.",
+ "qa_evidence": "2026-12-06: trigger_and_wait_workflow took the newest run of render-stills/render-sharded; with muse rendering in production and claude/antigravity rendering lab jobs at the same time it could wait on and judge another agent's stills or video. The token-cloud-render lock hid it by serialising every render and left 20 of the 40 Pro job slots idle during each 20-shard render.",
+ "gate_change": "scripts/check_and_render.py (dispatch_id match + [RUN_NOT_FOUND], render_shards [RENDER_SHARDS]), .github/workflows/render-stills.yml + render-sharded.yml (input dispatch_id, run-name)"
+}

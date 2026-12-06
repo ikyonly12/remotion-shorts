@@ -4,6 +4,8 @@
 # Cleanup deletes ONLY this run's own part-* artifacts (run-scoped API) AFTER the stitched upload, and the stitch
 # asserts the frame count == frame_end - frame_start + 1 — a short concat FAILS the job instead of shipping.
 name: Render short (sharded 1080p)
+# dispatch_id in the run name = how check_and_render.py finds ITS OWN run when several agents render in parallel
+run-name: "Render ${{ inputs.comp }} ${{ inputs.frame_start }}-${{ inputs.frame_end }} ${{ inputs.dispatch_id }}"
 
 on:
   workflow_dispatch:
@@ -29,7 +31,7 @@ on:
         required: true
         default: "18"
       shards:
-        description: "Parallel runners (1-20; GitHub Free allows 20 concurrent jobs)"
+        description: "Parallel runners (1-20). check_and_render.py picks this from the FREE job slots of the account pool (40 on Pro) so parallel renders share the pool instead of waiting"
         required: true
         default: "20"
       concurrency:
@@ -50,6 +52,10 @@ on:
         type: choice
         options: ["false", "true", "clip"]
         default: "false"
+      dispatch_id:
+        description: "Unique id set by scripts/check_and_render.py (<agent>-<uuid>); shown in the run name so each agent waits on its own run"
+        required: false
+        default: ""
 
 jobs:
   # L131 (task G): the checklist hard gate INSIDE the workflow. A direct

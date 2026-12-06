@@ -19,7 +19,7 @@ Commands (run from the repo root):
   python scripts/agent_guard.py lock renew AREA [--hours 48] [--push]
   python scripts/agent_guard.py lock release AREA [--push]
   python scripts/agent_guard.py lock list
-  python scripts/agent_guard.py lock claim token-cloud-render --note "render <what>" --hours 3 --push   (no paths = a token)
+  python scripts/agent_guard.py lock claim token-<what> --note "<why>" --hours 3 --push   (no paths = a token; cloud renders need none)
   python scripts/agent_guard.py next-lesson [--name SHORT_NAME]   -> L-CLA-007_SHORT_NAME + the file path to write
   python scripts/agent_guard.py log "Title" "markdown body"       newest-first entry in comms/<id>.md
   python scripts/agent_guard.py check-paths PATH...               dry run: may I write these?
@@ -490,7 +490,7 @@ def cmd_lock(args, cfg: dict) -> int:
     if args.op == "claim":
         if not args.paths and not area.startswith("token-"):
             sys.exit("claim needs --paths (globs: dir/ = whole folder, ** any depth). A lock with no paths is a token: "
-                     "name it token-<what>, e.g. token-cloud-render (one cloud render at a time).")
+                     "name it token-<what>, e.g. token-<shared-resource> (cloud renders need no token: they run in parallel).")
         args.paths = args.paths or []
         if cur and lock_active(cur) and cur.get("owner") != agent:
             sys.exit(f"area '{area}' is held by '{cur['owner']}' until {wib(cur['expires'])}: {cur.get('note', '')}")

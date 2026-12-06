@@ -79,13 +79,17 @@ python scripts/agent_guard.py lock release series-my-slug --push
 A lock expires on its own after its hours (48 by default). Renew it if you are still working:
 `lock renew <area> --push`. An expired lock blocks nobody, and anyone may delete its file.
 
-## Cloud renders (GitHub Actions minutes are shared)
-Before any cloud job, run `gh run list --limit 5`. Then claim the render token:
-```bash
-python scripts/agent_guard.py lock claim token-cloud-render --note "render <slug>, run id after dispatch" --hours 3 --push
-```
-Dispatch only via `python scripts/check_and_render.py --stage ...` (AGENTS.md L140). Release the token when the run
-ends. If another agent holds it, wait. Do not start a parallel heavy render.
+## Cloud renders: parallel, 40 jobs shared (2026-12-06)
+The account runs up to **40 GitHub Actions jobs at once** (Pro). Every agent renders in this repo at the same time:
+no render token, no waiting for another agent's run.
+- `git fetch && git merge --ff-only origin/main` first: only the current `scripts/check_and_render.py` is safe in
+  parallel. It tags each dispatch with a unique `dispatch_id` and waits on / downloads THAT run only (an older copy
+  picks "the newest run", which may be another agent's).
+- Dispatch only via `python scripts/check_and_render.py --stage ...` (AGENTS.md L140). Never pass your own shard
+  count: the render stage counts the busy jobs and prints `[RENDER_SHARDS] pool 40, busy B, free F -> N shards`.
+  When the pool is full GitHub queues the shards and starts them as runners free; that is normal.
+- One stills job = 1 slot, a lab clip = 4 + 2, a full render = up to 20 + 2.
+- `token-cloud-render` is retired: do not claim it. `gh run list --limit 5` is still a good look before you start.
 
 ## What enforces this, and its limits
 - **Blocks before it happens** (local, `.githooks`):

@@ -441,21 +441,40 @@ def resolve_prev_episode(slug: str):
     return prev, stills_dir, story_path
 
 
+# Parallel renders (2026-12-06, user: "pakai repo utama ... memanfaatkan 40 kompornya"): every agent renders in THIS
+# repo at the same time. GitHub runs up to ACTIONS_POOL jobs at once for the whole account (Pro = 40); more queue at
+# GitHub and start as slots free. No global "one render at a time" lock any more: each dispatch finds its OWN run by
+# dispatch_id ([RUN_NOT_FOUND]) and a render sizes its shards from the free slots (render_shards()).
+ACTIONS_POOL = int(os.environ.get("ACTIONS_POOL", "40"))
+MAX_SHARDS = 20
+
+
 def trigger_and_wait_workflow(workflow: str, fields: dict[str, str], poll_sec: int = 12, ref: str | None = None) -> str:
+    """Dispatch a workflow and wait for THIS dispatch's run. Every dispatch carries a unique dispatch_id that the
+    workflow puts in its run-name; the run is found by that id, never as "the newest run" (with parallel lanes the
+    newest run can be another agent's: it would wait on, download and judge someone else's stills or video)."""
+    import uuid
+    dispatch_id = f"{os.environ.get('AGENT_ID', 'unknown')}-{uuid.uuid4().hex[:12]}"
+    fields = {**fields, "dispatch_id": dispatch_id}
     cmd = ["gh", "workflow", "run", workflow]
     if ref:
         cmd += ["--ref", ref]
     for k, v in fields.items():
         cmd += ["-f", f"{k}={v}"]
     run(cmd)
-    time.sleep(5)
-    list_cmd = ["gh", "run", "list", "--workflow", workflow, "--limit", "1", "--json", "databaseId,status,conclusion,url"]
-    if ref:
-        list_cmd += ["--branch", ref]
-    runs_raw = subprocess.check_output(list_cmd, text=True)
-    info = json.loads(runs_raw)[0]
+    info = None
+    for _ in range(30):
+        time.sleep(4)
+        list_cmd = ["gh", "run", "list", "--workflow", workflow, "--limit", "30", "--json", "databaseId,displayTitle,url"]
+        hits = [r for r in json.loads(subprocess.check_output(list_cmd, text=True)) if dispatch_id in (r.get("displayTitle") or "")]
+        if hits:
+            info = hits[0]
+            break
+    if not info:
+        raise RuntimeError(f"[RUN_NOT_FOUND] no {workflow} run titled with dispatch_id {dispatch_id} after 120 s "
+                           "FIX: the workflow needs input dispatch_id and a run-name containing it")
     run_id = str(info["databaseId"])
-    print(f"[GH ACTIONS] Started {workflow} run_id={run_id} ({info['url']})", flush=True)
+    print(f"[GH ACTIONS] Started {workflow} run_id={run_id} dispatch_id={dispatch_id} ({info['url']})", flush=True)
 
     gh_err = 0
     while True:
@@ -480,6 +499,41 @@ def trigger_and_wait_workflow(workflow: str, fields: dict[str, str], poll_sec: i
             return run_id
         time.sleep(poll_sec)
 
+
+def busy_jobs() -> int:
+    """Jobs of this repo's active runs that hold or wait for a runner. A render that has not expanded its shard matrix
+    yet counts as a full render (it is about to take MAX_SHARDS + stitch)."""
+    total = 0
+    for status in ("in_progress", "queued"):
+        runs = json.loads(subprocess.check_output(
+            ["gh", "run", "list", "--status", status, "--limit", "50", "--json", "databaseId,workflowName"], text=True))
+        for r in runs:
+            jobs = json.loads(subprocess.check_output(
+                ["gh", "api", f"repos/{{owner}}/{{repo}}/actions/runs/{r['databaseId']}/jobs?per_page=100",
+                 "--jq", "[.jobs[] | {name, status}]"], text=True))
+            open_jobs = [j for j in jobs if j["status"] != "completed"]
+            if "sharded" in r["workflowName"] and not any(j["name"].startswith("render") for j in jobs):
+                total += MAX_SHARDS + 1
+            else:
+                total += len(open_jobs)
+    return total
+
+
+def render_shards(requested: int | None = None) -> int:
+    """Shards for a full render from the FREE slots of the account pool. Free >= 10: take them (max 20, keep 2 for
+    plan + stitch) and run beside the other agents' renders. Free < 10: take 20 anyway; GitHub queues the shards and
+    starts each as soon as another render's runner frees, so no slot sits idle and nobody waits for a whole render."""
+    if requested:
+        return max(1, min(MAX_SHARDS, requested))
+    try:
+        busy = busy_jobs()
+    except (subprocess.CalledProcessError, json.JSONDecodeError) as exc:
+        print(f"[RENDER_SHARDS] could not count busy jobs ({exc}); using {MAX_SHARDS}", flush=True)
+        return MAX_SHARDS
+    free = ACTIONS_POOL - busy
+    shards = min(MAX_SHARDS, free - 2) if free >= 10 else MAX_SHARDS
+    print(f"[RENDER_SHARDS] pool {ACTIONS_POOL}, busy {busy}, free {free} -> {shards} shards", flush=True)
+    return shards
 
 
 # L131 (camera/framing/occlusion root-cause fix, task F): the old default
@@ -567,13 +621,6 @@ def lab_config(lab: str) -> dict:
         raise RuntimeError(f"[LAB_MISSING] {path} not found. FIX: create the lab config (style-lab skill, TUNING_LOOP.md section 0)")
     with open(path, encoding="utf-8") as fh:
         return json.load(fh)
-
-
-def no_render_running() -> None:
-    raw = subprocess.check_output(["gh", "run", "list", "--limit", "10", "--json", "status,workflowName,databaseId"], text=True)
-    busy = [r for r in json.loads(raw) if r["status"] in ("in_progress", "queued") and "Render" in r["workflowName"]]
-    if busy:
-        raise RuntimeError(f"[RENDER_BUSY] render run(s) active: {busy}. FIX: wait; parallel renders delete each other's artifacts")
 
 
 def lab_probe_dirs(cfg: dict, stills: str, out_dir: str) -> None:
@@ -670,7 +717,6 @@ def lab_static_gates(cfg: dict) -> None:
 def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames: str | None) -> None:
     cfg = lab_config(lab)
     lab_static_gates(cfg)
-    no_render_running()
     if sweep and not os.path.exists(sweep):
         raise RuntimeError(f"[SWEEP_SCHEMA] sweep file {sweep} not found (it must be committed on the dispatched ref)")
     frames_arg = frames or ",".join(str(p["frame"]) for p in cfg["probes"])
@@ -714,12 +760,11 @@ def lab_clip(lab: str, frame_start: int, frame_end: int, ref: str | None, scale:
     max_frames = int(cfg.get("clip_max_seconds", 6) * 30)
     if span < 1 or span > max_frames:
         raise RuntimeError(f"[CLIP_TOO_LONG] clip span {span} frames; allowed 1..{max_frames} (3-6 s). FIX: pick the hardest 3-6 s")
-    no_render_running()
     t0 = time.time()
     out_name = f"lab-{lab}-f{frame_start}-{frame_end}.mp4"
     run_id = trigger_and_wait_workflow("render-sharded.yml", {
         "comp": comp or cfg["comp"], "frame_start": str(frame_start), "frame_end": str(frame_end), "scale": scale,
-        "crf": "18", "shards": "4", "concurrency": "2", "audio_path": "", "out_name": out_name, "checklist_green": "clip",
+        "crf": "18", "shards": "4", "concurrency": "2", "out_name": out_name, "checklist_green": "clip",
     }, poll_sec=15, ref=ref)
     out_dir = os.path.join("out", "lab", lab, run_id)
     os.makedirs(out_dir, exist_ok=True)
@@ -744,6 +789,7 @@ def main():
     ap.add_argument("--ref", default=None, help="git ref (branch) to dispatch the workflow on; default = default branch")
     ap.add_argument("--frames", default=None, help="Comma-separated frame list for the stills stage; when omitted, auto-generated from the story SHOTS (mid-shot per shot + u~=0.05/0.95 for moving-camera shots)")
     ap.add_argument("--frame-end", type=int, default=0)
+    ap.add_argument("--shards", type=int, default=0, help="render: shard count (0 = adaptive from the free job slots of the account pool)")
     ap.add_argument("--user-override", default=None, help="clip: the user's own words asking for a clip before the probe grid is green (recorded in clip_trigger.json)")
     ap.add_argument("--rebuild-audio", action="store_true")
     ap.add_argument("--legacy", action="store_true", help="Exempt frozen historical pre-v3.3 episode from new-episode novelty locks")
@@ -843,7 +889,7 @@ def main():
             "frame_end": str(frame_end),
             "scale": "1",
             "crf": "18",
-            "shards": "20",
+            "shards": str(render_shards(args.shards)),
             "concurrency": "2",
             "audio_path": mix_rel,
             "out_name": out_name,
