@@ -1,0 +1,13 @@
+{
+  "area": "overhaul-fase1",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_contract.mjs",
+    ".agents/skills/toon-3d-story-shorts/references/LLM_EXECUTION_PLAYBOOK.md",
+    "experience/episodes.jsonl",
+    "experience/lessons.d/muse/"
+  ],
+  "since": "2026-12-06T21:20:07Z",
+  "expires": "2026-12-08T21:20:07Z",
+  "note": "Fase 1 overhaul quick wins (B2-B6 + episodes.jsonl cleanup); B2/B4-preflight code in check_and_render.py + render-stills.yml NOT touched (claude render-speed lock)"
+}
