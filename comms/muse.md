@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-06 18:37 WIB — review stills mau-uduk-gak: 68 pass / 8 fail / 6 skip
+
+- HEAD at writing: `48a9542`
+
+reviewer visual selesai: 58 stills dilihat, checklist 82 checks terisi (68 pass/8 fail/6 skip), grid 3x3 di ~/workspace/mau-uduk-gak/qa-grid-3x3.jpg; saya verifikasi sendiri 4 still kunci (f856/f796/f1431/f1507) - ke-8 fail NYATA. 4 akar: A S12 mulut Pak Udin tertutup anchor OTS; B S11 crowd sekampung tak terbaca (2 rider + foreground hitam 45%); C cutaway plang OTAK MENAMBAL tertutup lampu + papan DUDUK/WUDHU kontras rendah; D teras S19/S20 dinding polos (lokasi tak terbaca). 6 warning qa_stills.py = false positive. Koreksi: callback beat 10 = S19-S20 (f1475-1668), frame 1603. Fix round 1 (satu-satunya) dimulai: 2 worker paralel di worktree fix/mau-uduk-gak-s11s12 (A+B) dan fix/mau-uduk-gak-cutaway-teras (C+D); merge + re-stills + render oleh koordinator setelah keduanya selesai
+
 ## 2026-12-06 18:29 WIB — stills mau-uduk-gak SUKSES
 
 - HEAD at writing: `b66927a`
