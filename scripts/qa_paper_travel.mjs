@@ -14,7 +14,12 @@
  *   [PAPER_TRAVEL_CUT_VISIBLE]    the map -> set cut is not hidden behind the cloud bank
  *   [PAPER_PROBES_DRIFT]          docs/style_lab/paperworld/travel/lab.json probes differ from the plan's probe frames
  *   [PAPER_INK_NOTHING_RISES]     fewer than 8 pieces fold up during the travel (the ink-in is not seen)
+ *   [PAPER_TRAVEL_SFX_WIND]       the wind level does not follow the flight height (r < 0.9 or < 8 dB low -> high)
+ *   [PAPER_TRAVEL_SFX_INK]        an ink run / flood starts with no ink_brush within +-2 frames
+ *   [PAPER_TRAVEL_SFX_CUT]        the cloud cut has no whoosh into the bank
  * Modes:  (none) gate the fixture · --json per-frame table · --self-test broken inputs must each raise their code ·
+ *         --cues <out.json>  write the flight's sound cue sheet (src/core/paperTravelSound.ts) and check its sync;
+ *                            then scripts/paper_sound_mix.py + scripts/qa_paper_sound.py (check_and_render.py runs all 3)
  *         --record <slug> --to <pin> [--state config/paper_world_state.json]  write the channel's world state after an
  *         ACCEPTED episode render (each episode then opens where this one ended).
  */
@@ -63,6 +68,20 @@ if (has("--self-test")) {
   if (fx.issues.length) { bad++; console.log(`FAIL fixture must pass: ${fx.issues.map((i) => i.code).join(", ")}`); }
   if (bad) { console.error(`[PAPER_TRAVEL SELF-TEST FAIL] ${bad} case(s)`); process.exit(1); }
   console.log(`[PAPER_TRAVEL SELF-TEST PASS] ${res.length} broken cases caught, fixture clean`);
+  process.exit(0);
+}
+
+if (arg("--cues")) {
+  const file = path.resolve(ROOT, arg("--cues"));
+  const { sheet, issues } = mod.runCues();
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(sheet, null, 1) + "\n");
+  const count = (id) => sheet.cues.filter((c) => c.id === id).length;
+  const w = sheet.events.wind.map((k) => k.db);
+  console.log(`  ${sheet.cues.length} cues -> ${path.relative(ROOT, file)}: wind ${Math.min(...w)}..${Math.max(...w)} dB, ink_brush x${count("ink_brush")} (${sheet.events.inks.length} ink starts), paper_fold x${count("paper_fold")}, whoosh x${count("whoosh_soft")}, beds ${sheet.events.moods.map((m) => m.mood).join(" -> ")}`);
+  for (const i of issues) console.error(`[${i.code}]${i.frame != null ? ` f${i.frame}` : ""} ${i.msg}`);
+  if (issues.length) { console.error(`[PAPER_TRAVEL_SOUND FAIL] ${issues.length} issue(s)`); process.exit(1); }
+  console.log("[PAPER_TRAVEL_SOUND PASS] wind follows the height, a brush on every ink start, whoosh into the cloud cut");
   process.exit(0);
 }
 

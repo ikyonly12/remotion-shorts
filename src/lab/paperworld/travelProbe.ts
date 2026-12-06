@@ -8,6 +8,7 @@ import {
 } from "../../core/paperMap";
 import { type TravelPlan, TRAVEL, buildPlaneRig, createTravelWorld } from "../../core/paperTravel";
 import { createPaperKit, resolvePaperLook } from "../../core/paperWorld";
+import { type TravelCueSheet, buildTravelCues, checkTravelCues } from "../../core/paperTravelSound";
 import { type TravelScene, type WorldState, TRAVEL_SCENE, TRAVEL_WORLD_STATE, travelFixturePlan, travelProbes } from "./TravelLab";
 
 /** last measured screen speed of the travel camera (diagnostic, %w/s) */
@@ -220,6 +221,14 @@ export function runFixture(scene: TravelScene = TRAVEL_SCENE, ws: WorldState = T
   return { issues, rows: fr.rows, plan };
 }
 
+/** Sound cue sheet of the fixture flight (plan 3b) + its travel sync check. */
+export function runCues(scene: TravelScene = TRAVEL_SCENE, ws: WorldState = TRAVEL_WORLD_STATE): { sheet: TravelCueSheet; issues: Issue[] } {
+  const world = createTravelWorld(resolvePaperLook(), travelFixturePlan(scene, ws));
+  const sheet = buildTravelCues(world);
+  world.dispose();
+  return { sheet, issues: checkTravelCues(sheet) };
+}
+
 /** Deliberately broken inputs: each must raise its code (the gate tests itself). */
 export function selfTest(): { name: string; want: string; got: string[] }[] {
   const res: { name: string; want: string; got: string[] }[] = [];
@@ -235,6 +244,17 @@ export function selfTest(): { name: string; want: string; got: string[] }[] {
   res.push({ name: "world not on twos", want: "PAPER_MOTION_CADENCE", got: codes(checkMotion({ ...plan, worldT: (t: number) => t })) });
   const early: ScatterPiece = { kind: "house", x: 0, z: 0, r: 0.07, yaw: 0, s: 1, riseT0: 1.0 }; // middle of the Java Sea, never inked
   res.push({ name: "piece rises on pencil", want: "PAPER_INK_RISE_EARLY", got: codes(checkInk(plan, [early], [])) });
+  // sound (3b): each break of the fixture's real cue sheet must raise its code
+  const { sheet } = runCues();
+  const flat = JSON.parse(JSON.stringify(sheet)) as TravelCueSheet;
+  for (const c of flat.cues) if (c.id === "wind_flight") c.gain_keys = c.gain_keys!.map(([f]) => [f, -8] as [number, number]);
+  res.push({ name: "wind ignores altitude", want: "PAPER_TRAVEL_SFX_WIND", got: codes(checkTravelCues(flat)) });
+  const dry = JSON.parse(JSON.stringify(sheet)) as TravelCueSheet;
+  dry.cues = dry.cues.filter((c) => c.id !== "ink_brush");
+  res.push({ name: "ink with no brush", want: "PAPER_TRAVEL_SFX_INK", got: codes(checkTravelCues(dry)) });
+  const quiet = JSON.parse(JSON.stringify(sheet)) as TravelCueSheet;
+  quiet.cues = quiet.cues.filter((c) => !(c.id === "whoosh_soft" && c.why.includes("cloud")));
+  res.push({ name: "silent cloud cut", want: "PAPER_TRAVEL_SFX_CUT", got: codes(checkTravelCues(quiet)) });
   return res;
 }
 

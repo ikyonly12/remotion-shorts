@@ -883,6 +883,48 @@
       "what": "stinger: angklung shake (magic / pop)",
       "duration_s": 1.65,
       "added_at": "2026-12-06"
+    },
+    "ink_brush": {
+      "file": "public/sfx/travel/ink_brush.ogg",
+      "category": "travel",
+      "license": "CC0-1.0",
+      "creator": "zembacraftworks (Freesound)",
+      "source_url": "https://freesound.org/people/zembacraftworks/sounds/428338/",
+      "freesound_id": 428338,
+      "name": "Underlining Stroke on Paper",
+      "duration_s": 2.01,
+      "variant": "preview-hq-ogg",
+      "added_at": "2026-12-06",
+      "palette_role": "texture",
+      "query": "brush stroke paper",
+      "analysis": {
+        "dur_s": 2.01,
+        "rms_db": -44.6,
+        "peak_db": -24.3,
+        "silent_share": 0.6,
+        "clip_share": 0.0
+      }
+    },
+    "wind_flight": {
+      "file": "public/sfx/travel/wind_flight.ogg",
+      "category": "travel",
+      "license": "CC0-1.0",
+      "creator": "nithala (Freesound)",
+      "source_url": "https://freesound.org/people/nithala/sounds/525292/",
+      "freesound_id": 525292,
+      "name": "wind.wav",
+      "duration_s": 45.04,
+      "variant": "preview-hq-ogg",
+      "added_at": "2026-12-06",
+      "palette_role": "texture",
+      "query": "wind howling",
+      "analysis": {
+        "dur_s": 45.04,
+        "rms_db": -22.6,
+        "peak_db": -6.0,
+        "silent_share": 0.0,
+        "clip_share": 0.0
+      }
     }
   }
 }

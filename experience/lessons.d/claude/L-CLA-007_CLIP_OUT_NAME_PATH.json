@@ -1,0 +1,14 @@
+{
+ "id": "L-CLA-007_CLIP_OUT_NAME_PATH",
+ "category": "pipeline",
+ "severity": "medium",
+ "weight": 1.0,
+ "recurrence": 1,
+ "origin_episodes": [],
+ "status": "active",
+ "defect_class": "CLIP_OUT_NAME",
+ "enforced_by_gate": "scripts/check_and_render.py [CLIP_OUT_NAME]",
+ "rule": "A workflow out_name is a bare file name: build it from ids with every character outside [A-Za-z0-9_.-] replaced, and refuse to dispatch otherwise. Nested lab ids (paperworld/travel) put a '/' in the name, and the stitch job then cannot write the file after every shard has already rendered.",
+ "qa_evidence": "2026-12-06 T2 travel clip run 47652865717: 4/4 shards rendered, stitch failed 'Error opening output lab-paperworld/travel-f150-329.mp4: No such file or directory' — ~6 min of runners wasted.",
+ "gate_change": "scripts/check_and_render.py (lab_clip out_name sanitised + [CLIP_OUT_NAME])"
+}
