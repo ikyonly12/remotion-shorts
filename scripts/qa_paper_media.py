@@ -88,7 +88,7 @@ def run(stills: str | None, clip: str | None, audio: str | None, quality_path: s
     if clip:
         r = ref_scan.scan_video(clip, None, audio=False)
         found = judge(q["clip"], r, bench, duration=r["duration_s"])
-        print(f"  clip {os.path.basename(clip)}: {r['duration_s']} s, {r['shot_count']} shot(s), camera {r['motion'].get('camera_pct_w_s')} %w/s, "
+        print(f"  clip {os.path.basename(clip)}: {r['duration_s']} s, {r['shot_count']} shot(s), camera {r['motion'].get('camera_tex_pct_w_s', r['motion'].get('camera_pct_w_s'))} %w/s (textured), "
               f"flow {r['motion'].get('flow_pct_w_s')} %w/s, held {r['cadence']['held_share']}")
         report(f"clip {os.path.basename(clip)}", found)
         issues += found
@@ -148,8 +148,8 @@ def self_test() -> int:
     got = codes(judge(q["audio"], noise, bench["audio"]))
     for c in ("PAPER_NO_SCORE", "PAPER_SUB_BASS_LOW", "PAPER_STEREO_NARROW", "PAPER_DYNAMIC_FLAT", "PAPER_LOUDNESS"):
         cases.append((f"noise bed -> {c}", c in got))
-    slow = {"motion": {"camera_pct_w_s": 4.0, "flow_pct_w_s": 5.0, "static_share": 0.3}, "cadence": {"held_share": 0.4}, "mean_shot_s": 20}
-    fast_ref = {"motion": {"camera_pct_w_s": 18.0, "flow_pct_w_s": 26.0, "static_share": 0.0}, "cadence": {"held_share": 0.0}, "mean_shot_s": 3.5}
+    slow = {"motion": {"camera_pct_w_s": 4.0, "camera_tex_pct_w_s": 4.0, "flow_pct_w_s": 5.0, "static_share": 0.3}, "cadence": {"held_share": 0.4}, "mean_shot_s": 20}
+    fast_ref = {"motion": {"camera_pct_w_s": 18.0, "camera_tex_pct_w_s": 18.0, "flow_pct_w_s": 26.0, "static_share": 0.0}, "cadence": {"held_share": 0.0}, "mean_shot_s": 3.5}
     got = codes(judge(q["clip"], slow, fast_ref, duration=30))
     for c in ("PAPER_CAMERA_SPEED", "PAPER_FLOW_LOW", "PAPER_STATIC_SHARE", "PAPER_JUDDER", "PAPER_SHOT_RHYTHM"):
         cases.append((f"slow dead clip -> {c}", c in got))

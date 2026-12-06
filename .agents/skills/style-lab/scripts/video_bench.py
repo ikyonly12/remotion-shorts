@@ -12,6 +12,9 @@ metrics (all resolution- and fps-independent):
   motion_energy   mean absolute pixel change per sampled step (0-255 scale): how much the picture changes
   flow_pct_w_s    median optical-flow speed, in % of the frame width per second: how fast things move
   camera_pct_w_s  speed of the GLOBAL (camera-like) motion in % of frame width per second
+  camera_tex_pct_w_s  the same, median over TEXTURED pixels only (top 30 % gradient): flat areas (plain sea, sky) have
+                  no measurable flow and drag the all-pixel median to ~0; on a dense frame both agree (reference
+                  travel video 19.6 vs 18.9, a flat paper sea 13.4 vs 4.2)
   parallax        0..1, how different the near/far motion is (1 = strong depth, 0 = flat slide)
   cut_rate_per_s  hard cuts per second (large sudden change)
   mean_shot_s     mean length between hard cuts
@@ -61,7 +64,7 @@ def measure(path):
         med = float(np.median(nb)) if nb else d
         is_cut.append(d > 14.0 and d > 2.6 * med)
     cuts = int(sum(is_cut))
-    flows, glob, par = [], [], []
+    flows, glob, gtex, par = [], [], [], []
     for (a, b), cut in zip(zip(grays, grays[1:]), is_cut):
         if cut:
             continue
@@ -70,6 +73,10 @@ def measure(path):
         flows.append(float(np.median(mag)) / W * 100.0 / dt)
         gx, gy = float(np.median(fl[..., 0])), float(np.median(fl[..., 1]))
         glob.append(float(np.hypot(gx, gy)) / W * 100.0 / dt)
+        gm = np.hypot(cv2.Sobel(a, cv2.CV_32F, 1, 0), cv2.Sobel(a, cv2.CV_32F, 0, 1))
+        tx = gm > np.percentile(gm, 70)
+        if tx.any():
+            gtex.append(float(np.hypot(np.median(fl[..., 0][tx]), np.median(fl[..., 1][tx]))) / W * 100.0 / dt)
         hi, lo = float(np.percentile(mag, 90)), float(np.percentile(mag, 10))
         par.append(min(1.0, max(0.0, (hi - lo) / (hi + lo + 1e-6))))
     dur = len(grays) * dt
@@ -80,6 +87,7 @@ def measure(path):
         "motion_energy": round(float(np.mean(diffs)), 3),
         "flow_pct_w_s": round(float(np.mean(flows)) if flows else 0.0, 3),
         "camera_pct_w_s": round(float(np.mean(glob)) if glob else 0.0, 3),
+        "camera_tex_pct_w_s": round(float(np.mean(gtex)) if gtex else 0.0, 3),
         "parallax": round(float(np.mean(par)) if par else 0.0, 3),
         "cut_rate_per_s": round(cuts / dur, 3),
         "mean_shot_s": round(dur / (cuts + 1), 2),

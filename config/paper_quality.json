@@ -108,7 +108,7 @@
   },
   "clip": {
     "PAPER_CAMERA_SPEED": {
-      "metric": "motion.camera_pct_w_s",
+      "metric": "motion.camera_tex_pct_w_s",
       "min_ratio": 0.7,
       "max_ratio": 1.3,
       "finding": [

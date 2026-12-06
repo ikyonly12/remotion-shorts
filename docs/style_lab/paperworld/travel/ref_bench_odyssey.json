@@ -459,6 +459,7 @@
  },
  "motion": {
   "camera_pct_w_s": 18.667,
+  "camera_tex_pct_w_s": 19.37,
   "flow_pct_w_s": 26.173,
   "parallax": 0.637,
   "static_share": 0.0,

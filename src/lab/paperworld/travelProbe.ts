@@ -81,14 +81,28 @@ export function checkMotion(plan: TravelPlan): Issue[] {
     const moving = plan.progress(t1) - plan.progress(t0) > 1e-5 || (plan.cutS !== null && t0 >= plan.cutS);
     if (moving && plan.camera(t0).pos.distanceTo(plan.camera(t1).pos) < 1e-7) stuck++;
   }
-  // diagnostic (not a gate): ground speed on screen in the low map flight, % of the frame WIDTH per second
-  // (reference travel video: 18.7 %w/s; T2 video_bench measures the real clip)
+  // screen speed of the GROUND in the low map flight, % of the frame WIDTH per second ([PAPER_CAMERA_SPEED] in
+  // runQuality). Measured like the reference's optical flow (video_bench, 18.7 %w/s): ground points seen in the frame
+  // (a 3 x 3 grid over the lower two thirds, where the map fills the frame) are found on the sea plane y = 0 with the
+  // camera at t, projected again with the camera at t + 1 frame (translation AND rotation count); median. (M3: the old
+  // probe divided the camera's own travel by the frame width at the SUBJECT distance: 43 %w/s vs 4.2 in the clip.)
   {
     const sp: number[] = [];
+    const cam0 = new THREE.PerspectiveCamera(TRAVEL.fov, ASPECT, 0.01, 1000), cam1 = cam0.clone();
+    const setCam = (c: THREE.PerspectiveCamera, pose: ReturnType<typeof plan.camera>) => { c.fov = pose.fov; c.position.copy(pose.pos); c.lookAt(pose.look); c.updateProjectionMatrix(); c.updateMatrixWorld(); };
+    const ray = new THREE.Raycaster(), sea = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
     for (let f = 0; f + 1 < plan.frames; f++) {
       const t0 = f / TRAVEL.fps, a = plan.camera(t0), b = plan.camera(t0 + 1 / TRAVEL.fps);
       if (a.stage !== "map" || a.alt01 > 0.05 || plan.progress(t0) < 0.03 || plan.progress(t0) > 0.97) continue;
-      sp.push((a.pos.distanceTo(b.pos) / (frameH(a.dist) * ASPECT)) * TRAVEL.fps * 100);
+      setCam(cam0, a); setCam(cam1, b);
+      const d: number[] = [];
+      for (const ny of [-0.7, -0.35, 0]) for (const nx of [-0.6, 0, 0.6]) {
+        ray.setFromCamera(new THREE.Vector2(nx, ny), cam0);
+        if (!ray.ray.intersectPlane(sea, hit)) continue;
+        const q = hit.clone().project(cam1);
+        d.push(Math.hypot((q.x - nx) / 2, ((q.y - ny) / 2) / ASPECT));   // in frame widths (y scaled by H / W)
+      }
+      if (d.length) { d.sort((x, y) => x - y); sp.push(d[Math.floor(d.length / 2)] * TRAVEL.fps * 100); }
     }
     sp.sort((x, y) => x - y);
     if (sp.length) { SPEED.low_p50 = +sp[Math.floor(sp.length / 2)].toFixed(1); SPEED.low_max = +sp[sp.length - 1].toFixed(1); }
@@ -292,7 +306,7 @@ export function checkStory(scene: StoryScene, b: StoryBands): ProbeIssue[] {
 }
 
 /** Run every quality probe on the fixture flight. bench: the reference bench (camera %w/s). */
-export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion?: { camera_pct_w_s?: number } }, scene: TravelScene = TRAVEL_SCENE, ws: WorldState = TRAVEL_WORLD_STATE, every = 6) {
+export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion?: { camera_pct_w_s?: number; camera_tex_pct_w_s?: number } }, scene: TravelScene = TRAVEL_SCENE, ws: WorldState = TRAVEL_WORLD_STATE, every = 6) {
   const plan = travelFixturePlan(scene, ws);
   const world = createTravelWorld(resolvePaperLook(), plan);
   const cam = new THREE.PerspectiveCamera(TRAVEL.fov, ASPECT, 0.1, 400);
@@ -335,7 +349,7 @@ export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion
   if (pt.length) issues.push({ code: "PAPER_POPUP_TINY", frame: pt[0], finding: ["H5"], msg: `ink-in pop-ups fold up at < ${bands.popup_min_h * 100} % of the frame height on ${pt.length} sampled frame(s): the rise does not read — FIX: rise beats close to the camera, bigger pieces, or no rise in that shot` });
   // camera pace (T0 estimate of the low flight; T2 video_bench decides)
   checkMotion(plan);
-  const ref = bench.motion?.camera_pct_w_s;
+  const ref = bench.motion?.camera_tex_pct_w_s ?? bench.motion?.camera_pct_w_s;   // ground flow vs textured-pixel flow (M3)
   if (ref && SPEED.low_p50 != null && (SPEED.low_p50 < ref * bands.camera_speed_ratio[0] || SPEED.low_p50 > ref * bands.camera_speed_ratio[1])) issues.push({ code: "PAPER_CAMERA_SPEED", finding: ["F4", "F3"], msg: `low-flight screen speed p50 ${SPEED.low_p50} %w/s vs reference ${ref} (band ${bands.camera_speed_ratio.join("-")}x) — FIX: one committed move per shot at the reference pace` });
   // assets: how many printed parts make one dressing object (findings C7)
   const parts = world.setPieces.map(({ obj }) => { let n = 0; obj.traverse((o) => { if ((o as THREE.Mesh).isMesh) n++; }); return n; }).sort((a, b) => a - b);
