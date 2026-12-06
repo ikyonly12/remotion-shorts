@@ -2610,6 +2610,22 @@
       "defect_class": "VOICE_PACE_FALSE_FAIL",
       "qa_evidence": "mau-uduk-gak failed preflight on [ACTING_PACE] slow ratio 1.15 (median slow 14.88 vs normal 13.00 letters/s) although the direction was correct. Root causes, measured from words.json + voice_meta.json: (1) the normal median was dragged down by a v3 line — L15 (normal, v3) 7.21 vs L6 (normal, v2) 16.98 letters/s, so the pace label carries no signal on v3 lines; v2-only slow ratio is 1.033 (slow n=4 vs normal n=2). (2) The fail threshold sat at exactly 1.0 with no noise margin, while normal lines alone span 7.21-16.98 (~2.4x) and medians come from n=2-5. (3) The v2 compiler pace step is only ~5% (pace_factor slow 0.95 / fast 1.05), so a real pace signal is smaller than content noise. Threshold justification: 1.10 sits above the observed noise inversion (1.033) and just below a full engine-level pace inversion, which measures 1.12 in the gate self-test fixture; a clear inversion (1.40x slow / 0.55x fast) still fails. Harbolnas (all-v2) passes at 0.869, unchanged.",
       "gate_change": "scripts/qa_voice_acting.py ([ACTING_PACE]: pace comparison scoped to lines whose voice_meta.json model is not in config tag_models — missing model counts as v2, the default; slower/faster fold into the slow/fast buckets; fail thresholds pace_slow_ratio_fail 1.10 / pace_fast_ratio_fail 0.90 read from acting_gate; self-test fixtures: clear inversions fail, 1.03x noise-level inversion only warns, all-v2 and mixed v3/v2 controls pass, wild v3 rates cannot move the verdict) + config/voice_direction.json (acting_gate pace_*_ratio_fail + _doc)"
+    },
+    {
+      "id": "L176_V3_TAG_VOCALIZATION_IN_LIPSYNC_GAP",
+      "category": "voice",
+      "severity": "high",
+      "weight": 0.95,
+      "recurrence": 1,
+      "origin_episodes": [
+        "mau-uduk-gak"
+      ],
+      "enforced_by_gate": "scripts/qa_lipsync.mjs [LIPSYNC_TAG_GAP]",
+      "rule": "A v3/v4 audio tag renders as REAL vocalization in voice.wav — a laugh, sigh or excited burst that lands in the waveform before the tagged line's first word or after its last word, i.e. inside an inter-word gap that has no token in words.json (tags are filtered out of the alignment, L174). That energy is performance, not a missing word. qa_lipsync forgives an energetic inter-word gap ONLY when it is adjacent (either side) to a line whose voice_meta.json model is eleven_v3/eleven_v4 AND which carries an audible vocalization tag ([pause]/[long pause] are silence, not vocalization; [beat ...] is a pause, not a tag) — the gap then only WARNS [LIPSYNC_TAG_GAP]. An energetic gap with NO tagged v3/v4 line next to it still FAILS: a word really is missing/misaligned there. Forgiveness requires exact lines.json<->words.json token alignment (tag/beat spans excluded); any count or wording drift fails closed with no forgiveness. The lines.json token count excludes EVERY [...] span, so tag tokens never count as alignment drift.",
+      "status": "active",
+      "defect_class": "VOICE_TAG_GAP_FALSE_FAIL",
+      "qa_evidence": "mau-uduk-gak preflight run 3 (commit a0e9408) failed qa_lipsync on two gaps: 0.90 s after \"dijemput!\" (word 79 ends 29.46 -> \"Saya\" 30.36, line 9->10) and 0.75 s after \"K!\" (word 135 ends 54.86 -> \"Oh,\" 55.61, line 13->14). Both gaps sit between tagged v3 lines: line 9 [excited] / line 10 [sighs], and line 13 [excited] / line 14 [laughs] (voice_meta.json, 0-indexed; 5 tagged lines total). qa_voice_acting already passes the episode and its [ACTING_GAP] WARN confirms the 0.90 s gap 'has audible audio in it (a laugh/sigh tag, not dead air)'. Lines token count is 154 after excluding the 5 tag tokens = words.json 154, 0 token mismatches. The other long gaps (0.41 s after \"Duduk?\", 0.40 s after \"lagi.\", 0.50 s after \"kek!\") never failed — only the two tag-adjacent ones did, which is exactly the forgiveness boundary.",
+      "gate_change": "scripts/qa_lipsync.mjs ([LIPSYNC_TAG_GAP]: loadTagGapMap builds the word->line map from lines.json + voice_meta.json only on exact token alignment (tag/beat spans stripped); an energetic inter-word gap adjacent to a v3/v4 line with a vocalization tag warns instead of failing; section D token count strips every [...] span; --self-test fixtures: tagged-gap passes with the warn, the same energetic gap untagged still fails, tag tokens excluded from the token count)"
     }
   ]
 }

@@ -16,7 +16,11 @@
  *  A. words.json is anchored to the FINAL voice.wav (WAV energy, not trust):
  *     every real word interval must contain speech energy, and every long
  *     inter-word gap must be (near-)silent — a stale/regenerated voice with
- *     unshifted words fails here.
+ *     unshifted words fails here. EXCEPTION (L176): a gap next to a tagged
+ *     v3/v4 line may hold real tag vocalization (a laugh/sigh/excited burst
+ *     before the first word or after the last word of that line) — that is
+ *     performance, not a missing word, so it only WARNS ([LIPSYNC_TAG_GAP]).
+ *     A gap with energy and NO tagged v3/v4 line next to it still FAILS.
  *  B. Dynamic sampling of speechLipAt: mid-word the speaker must be
  *     `speaking` with an OPEN mouth; mid-gap the mouth must be closed
  *     ("dash"). Mouth variety inside long words is a WARNING only.
@@ -26,6 +30,10 @@
  *     while the key is unchanged — a mouth missing from the key never
  *     visibly moves, however correct the cue is).
  *  D. lines.json token alignment is a WARNING (wording drift, not a sync break).
+ *     Audio-tag tokens (`[laughs]`, `[sighs]`, `[excited]`, ...) are NOT words:
+ *     they are filtered out of the alignment before words.json (L174), so they
+ *     are excluded from the token count here too — otherwise every tagged
+ *     episode warns about a 5-token "drift" that does not exist.
  *
  * CALIBRATION (thresholds measured across all 9 episodes, see table in the
  * L036 lesson): only logic errors hard-FAIL. Word-energy floor is 5% of the
@@ -44,10 +52,12 @@
  * Usage:
  *   node scripts/qa_lipsync.mjs <src/series/<slug>> [--grandfathered]
  *   node scripts/qa_lipsync.mjs --all [--grandfathered]
+ *   node scripts/qa_lipsync.mjs --self-test
  */
 process.noDeprecation = true;
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
@@ -127,6 +137,87 @@ const rms = (s, sr, a, b) => {
 };
 const normTok = (w) => w.toLowerCase().replace(/[^a-z0-9—]/g, "");
 
+// --- L176: v3/v4 audio-tag vocalization in inter-word gaps -----------------
+// A tagged v3/v4 line renders its audio tag as REAL sound in voice.wav — a
+// laugh, sigh or excited burst that lands in the waveform before the line's
+// first word or after its last word, i.e. inside an inter-word gap that has
+// no token in words.json (tags are filtered out of the alignment, L174).
+// That energy is performance, not a missing word: qa_voice_acting already
+// forgives it ([ACTING_GAP] listens to the wav, L174), and this gate must
+// too — otherwise every tagged episode fails preflight on its own laughter.
+// The forgiveness is narrow by construction: it applies ONLY to a gap
+// adjacent (either side) to a line whose voice_meta.json model is eleven_v3
+// / eleven_v4 AND which carries at least one audible vocalization tag.
+// [pause]/[long pause] are silence, not vocalization (same split as
+// voice_direction.py vocalization_tags), and [beat ...] is a pause, not a
+// tag. A gap with energy and no tagged v3/v4 line next to it still FAILS.
+const TAG_MODELS = new Set(["eleven_v3", "eleven_v4"]);
+let pauseTagsCache = null;
+function loadPauseTags() {
+  if (pauseTagsCache) return pauseTagsCache;
+  pauseTagsCache = new Set(["pause", "long pause"]);
+  try {
+    const cfg = JSON.parse(fs.readFileSync(path.join(REPO, "config", "voice_direction.json"), "utf8"));
+    for (const t of cfg?.audio_tags?.pause_tags ?? []) pauseTagsCache.add(String(t).trim().toLowerCase());
+  } catch { /* config unreadable: fall back to the built-in pause set */ }
+  return pauseTagsCache;
+}
+// Every "[...]" span in a line's text: audio tags AND [beat N] pauses.
+const stripBracketSpans = (text) => String(text ?? "").replace(/\[[^\]]*\]/g, " ");
+// Audio-tag names in a line's text, excluding [beat ...] spans.
+const audioTagsInText = (text) => {
+  const out = [];
+  for (const m of String(text ?? "").matchAll(/\[([^\]]*)\]/g)) {
+    const inner = m[1].trim();
+    if (!inner || inner === "beat" || inner.startsWith("beat ")) continue;
+    out.push(inner);
+  }
+  return out;
+};
+const isVocalizationTag = (t) => !loadPauseTags().has(String(t).trim().toLowerCase());
+
+// Map every word in words.json to its lines.json line, but ONLY when the
+// two token streams align exactly (tag/beat tokens excluded). Any drift
+// (count or wording) returns null — the gate then forgives NOTHING and fails
+// closed, so a stale words.json can never hide behind the tag exception.
+// Returns { wordLine, taggedLine } or null.
+function loadTagGapMap(dir, words) {
+  const linesPath = path.join(dir, "voice", "lines.json");
+  if (!fs.existsSync(linesPath)) return null;
+  let lines;
+  try { lines = JSON.parse(fs.readFileSync(linesPath, "utf8")).lines ?? []; } catch { return null; }
+  if (!lines.length) return null;
+  let metaByLine = null;
+  const metaPath = path.join(dir, "voice", "voice_meta.json");
+  if (fs.existsSync(metaPath)) {
+    try {
+      const metaLines = JSON.parse(fs.readFileSync(metaPath, "utf8")).lines ?? [];
+      metaByLine = new Map(metaLines.map((m, i) => [m.line ?? i, m]));
+    } catch { metaByLine = null; }
+  }
+  const perLine = lines.map((l) => stripBracketSpans(l.text).split(/\s+/).filter(Boolean).map(normTok));
+  const expected = perLine.flat();
+  const actual = words.map((w) => normTok(w.word));
+  if (expected.length !== actual.length) return null;
+  for (let i = 0; i < expected.length; i++) if (expected[i] !== actual[i]) return null;
+  const wordLine = [];
+  perLine.forEach((toks, li) => { for (let k = 0; k < toks.length; k++) wordLine.push(li); });
+  const taggedLine = lines.map((l, li) => {
+    const m = metaByLine?.get(li);
+    // voice_meta.json is authoritative when present: no model field means
+    // the episode default (v2), and v2 cannot vocalize (L174). Without any
+    // meta file, fall back to the tags written in the line text itself — the
+    // pipeline forbids tags on v2 lines ([VOICE_TAG_MODEL]), so a tag token
+    // in the text implies a v3/v4 line.
+    const model = m?.model;
+    const tags = Array.isArray(m?.tags) ? m.tags : audioTagsInText(l.text);
+    const hasVocalTag = tags.some(isVocalizationTag);
+    if (metaByLine) return TAG_MODELS.has(model) && hasVocalTag;
+    return hasVocalTag;
+  });
+  return { wordLine, taggedLine };
+}
+
 function loadStoryWords(storyPath) {
   if (!fs.existsSync(storyPath)) return null;
   const absStory = path.resolve(storyPath);
@@ -178,10 +269,20 @@ function checkEpisode(dir) {
   realWords.forEach((w, i) => {
     if (wordRms[i] < 0.05 * med) fail(`word "${w.word}" [${w.s.toFixed(2)}-${w.e.toFixed(2)}s] is silent in voice.wav (RMS ${wordRms[i].toFixed(4)} < 5% of median ${med.toFixed(4)}) — words.json misaligned with final voice`);
   });
+  // L176: a gap holding tag vocalization (laugh/sigh next to a tagged v3/v4
+  // line) is performance, not a missing word — warn, don't fail. Any other
+  // energetic gap still fails: a word really is missing/misaligned there.
+  const tagGap = loadTagGapMap(dir, words);
   for (let i = 0; i < words.length - 1; i++) {
     const g = words[i + 1].s - words[i].e;
-    if (g >= 0.4 && rms(wav.samples, wav.sr, words[i].e, words[i + 1].s) > 0.2 * med)
-      fail(`speech energy inside a ${(g).toFixed(2)}s inter-word gap after "${words[i].word}" — words.json is missing/misaligned words`);
+    if (g >= 0.4 && rms(wav.samples, wav.sr, words[i].e, words[i + 1].s) > 0.2 * med) {
+      const adjacentTagged = tagGap && (tagGap.taggedLine[tagGap.wordLine[i]] || tagGap.taggedLine[tagGap.wordLine[i + 1]]);
+      if (adjacentTagged) {
+        warn(`[LIPSYNC_TAG_GAP] speech energy inside a ${(g).toFixed(2)}s inter-word gap after "${words[i].word}" — adjacent to a tagged v3/v4 line (tag vocalization: laugh/sigh, not a missing word)`);
+      } else {
+        fail(`speech energy inside a ${(g).toFixed(2)}s inter-word gap after "${words[i].word}" — words.json is missing/misaligned words`);
+      }
+    }
   }
 
   // B. Dynamic sampling of the REAL speechLipAt.
@@ -273,11 +374,15 @@ function checkEpisode(dir) {
     warn(`no world.ts found — wiring check skipped`);
   }
 
-  // D. lines.json token alignment (warning only).
+  // D. lines.json token alignment (warning only). L176: audio-tag tokens
+  // ([laughs], [sighs], [excited], ...) and [beat ...] pauses are not words
+  // — the pipeline filters them out before words.json (L174) — so strip
+  // every "[...]" span before counting, or every tagged episode warns about
+  // a token "drift" that is exactly its tag count.
   const linesPath = path.join(dir, "voice", "lines.json");
   if (fs.existsSync(linesPath)) {
     const lines = JSON.parse(fs.readFileSync(linesPath, "utf8")).lines ?? [];
-    const lineToks = lines.flatMap((l) => String(l.text ?? "").replace(/\[beat[^\]]*\]/g, " ").split(/\s+/).filter(Boolean).map(normTok));
+    const lineToks = lines.flatMap((l) => stripBracketSpans(l.text).split(/\s+/).filter(Boolean).map(normTok));
     const wordToks = words.map((w) => normTok(w.word));
     if (lineToks.length !== wordToks.length) warn(`lines.json has ${lineToks.length} tokens but words.json has ${wordToks.length} — re-check alignment`);
     else {
@@ -288,9 +393,132 @@ function checkEpisode(dir) {
   return { slug, failures, warnings, stats: { words: words.length, speakers, medRms: med, dur: wav.dur, lastE } };
 }
 
+// ---- self-test (L176): synthetic fixtures in a temp dir, no episode slugs,
+// no real audio. A fixture world.ts wires one speaker through the real
+// speechLipAt, so sections A-D all run exactly as on a real episode. ----
+function writeWav16Mono(p, sr, dur, bursts) {
+  const n = Math.floor(dur * sr);
+  const data = Buffer.alloc(n * 2);
+  for (let i = 0; i < n; i++) {
+    const t = i / sr;
+    let v = 0;
+    for (const [a, b, amp] of bursts) {
+      if (t >= a && t < b) {
+        const edge = Math.min(1, (t - a) / 0.01, (b - t) / 0.01); // 10 ms fades, no click
+        v += amp * edge * Math.sin(2 * Math.PI * 440 * t);
+      }
+    }
+    data.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(v * 32767))), i * 2);
+  }
+  const h = Buffer.alloc(44);
+  h.write("RIFF", 0); h.writeUInt32LE(36 + data.length, 4); h.write("WAVE", 8);
+  h.write("fmt ", 12); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22);
+  h.writeUInt32LE(sr, 24); h.writeUInt32LE(sr * 2, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34);
+  h.write("data", 36); h.writeUInt32LE(data.length, 40);
+  fs.writeFileSync(p, Buffer.concat([h, data]));
+}
+
+const SELF_TEST_WORLD_TS = `export function world(t: number, WORDS: any) {
+  const lip = speechLipAt(t, WORDS, "spk");
+  const mouthOverride = lip.mouth;
+  const key = "actor-" + lip.mouth;
+  return { mouthOverride, key };
+}
+`;
+
+function buildFixture(root, { lines, metaLines, words, bursts, dur }) {
+  const vd = path.join(root, "voice");
+  fs.mkdirSync(vd, { recursive: true });
+  fs.writeFileSync(path.join(vd, "lines.json"), JSON.stringify({ direction_version: 2, lines }, null, 2));
+  if (metaLines) {
+    fs.writeFileSync(path.join(vd, "voice_meta.json"), JSON.stringify({ engine: "elevenlabs", direction_version: 2, lines: metaLines }, null, 2));
+  }
+  fs.writeFileSync(path.join(vd, "words.json"), JSON.stringify(words, null, 2));
+  writeWav16Mono(path.join(vd, "voice.wav"), 16000, dur, bursts);
+  fs.writeFileSync(path.join(root, "world.ts"), SELF_TEST_WORLD_TS);
+  return root;
+}
+
+function selfTest() {
+  const fails = [];
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), "qa-lipsync-"));
+  try {
+    // (i) Tag vocalization in the gap -> PASS (warns [LIPSYNC_TAG_GAP] only).
+    // "Ya!" is the first word of a v3 [laughs] line; the loud burst in the
+    // 1.10 s gap before it is the laugh lead-in, not a missing word.
+    const tagged = buildFixture(path.join(base, "tagged"), {
+      lines: [{ text: "Halo." }, { text: "[laughs] Ya!" }],
+      metaLines: [
+        { line: 0, model: "eleven_multilingual_v2", tags: [] },
+        { line: 1, model: "eleven_v3", tags: ["laughs"] },
+      ],
+      words: [
+        { word: "Halo.", s: 0.2, e: 0.6, speaker: "spk" },
+        { word: "Ya!", s: 1.7, e: 2.1, speaker: "spk" },
+      ],
+      bursts: [[0.2, 0.6, 0.5], [0.7, 1.5, 0.5], [1.7, 2.1, 0.5]],
+      dur: 2.3,
+    });
+    const r1 = checkEpisode(tagged);
+    if (r1.failures.length) fails.push(`(i) tagged-gap fixture must PASS, got FAIL: ${r1.failures.join("; ")}`);
+    if (!r1.warnings.some((w) => w.includes("[LIPSYNC_TAG_GAP]"))) fails.push(`(i) tagged-gap fixture must warn [LIPSYNC_TAG_GAP], got: ${r1.warnings.join("; ") || "no warnings"}`);
+    if (r1.warnings.some((w) => w.includes("lines.json has"))) fails.push(`(i) tagged-gap fixture must not warn about token count, got: ${r1.warnings.join("; ")}`);
+
+    // (ii) The same energetic gap with NO tag anywhere -> still FAIL.
+    // This is the control that proves the fix is not "disable the gap check".
+    const untagged = buildFixture(path.join(base, "untagged"), {
+      lines: [{ text: "Halo." }, { text: "Ya!" }],
+      metaLines: [
+        { line: 0, model: "eleven_multilingual_v2", tags: [] },
+        { line: 1, model: "eleven_multilingual_v2", tags: [] },
+      ],
+      words: [
+        { word: "Halo.", s: 0.2, e: 0.6, speaker: "spk" },
+        { word: "Ya!", s: 1.7, e: 2.1, speaker: "spk" },
+      ],
+      bursts: [[0.2, 0.6, 0.5], [0.7, 1.5, 0.5], [1.7, 2.1, 0.5]],
+      dur: 2.3,
+    });
+    const r2 = checkEpisode(untagged);
+    if (!r2.failures.some((f) => f.includes("speech energy inside a 1.10s inter-word gap"))) {
+      fails.push(`(ii) untagged energetic gap must FAIL with the gap-energy message, got: ${r2.failures.join("; ") || "no failures"}`);
+    }
+
+    // (iii) Token count with tags -> no "lines.json has N tokens" warning.
+    // Two tagged v3 lines, 3 word tokens, silent gaps: the only thing under
+    // test is that [excited]/[sighs] are excluded from the count.
+    const toks = buildFixture(path.join(base, "tokcount"), {
+      lines: [{ text: "[excited] Halo." }, { text: "[sighs] Ya ya!" }],
+      metaLines: [
+        { line: 0, model: "eleven_v3", tags: ["excited"] },
+        { line: 1, model: "eleven_v3", tags: ["sighs"] },
+      ],
+      words: [
+        { word: "Halo.", s: 0.2, e: 0.6, speaker: "spk" },
+        { word: "Ya", s: 1.0, e: 1.3, speaker: "spk" },
+        { word: "ya!", s: 1.6, e: 2.0, speaker: "spk" },
+      ],
+      bursts: [[0.2, 0.6, 0.5], [1.0, 1.3, 0.5], [1.6, 2.0, 0.5]],
+      dur: 2.2,
+    });
+    const r3 = checkEpisode(toks);
+    if (r3.failures.length) fails.push(`(iii) tagged token-count fixture must PASS, got FAIL: ${r3.failures.join("; ")}`);
+    if (r3.warnings.some((w) => w.includes("lines.json has"))) fails.push(`(iii) tag tokens must not count toward the lines/words token comparison, got: ${r3.warnings.join("; ")}`);
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+  if (fails.length) {
+    console.error(fails.map((f) => `  FAIL ${f}`).join("\n"));
+    console.error(`[LIPSYNC SELF-TEST FAIL] ${fails.length} problem(s)`);
+    process.exit(1);
+  }
+  console.log("[LIPSYNC SELF-TEST PASS] tagged-gap vocalization passes with [LIPSYNC_TAG_GAP] warn, the same energetic gap without a tag still fails, and tag tokens are excluded from the lines/words token count.");
+}
+
 const arg = process.argv[2];
+if (arg === "--self-test") { selfTest(); process.exit(0); }
 let dirs;
-if (!arg || arg === "--grandfathered") { console.error("Usage: node scripts/qa_lipsync.mjs <src/series/<slug>|--all> [--grandfathered]"); process.exit(2); }
+if (!arg || arg === "--grandfathered") { console.error("Usage: node scripts/qa_lipsync.mjs <src/series/<slug>|--all> [--grandfathered] | --self-test"); process.exit(2); }
 if (arg === "--all") {
   dirs = fs.readdirSync(path.join(REPO, "src/series")).map((d) => path.join(REPO, "src/series", d))
     .filter((d) => fs.existsSync(path.join(d, "voice", "words.json")));
