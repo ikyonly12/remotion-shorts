@@ -336,6 +336,22 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     run(["node", "scripts/qa_sightline.mjs", os.path.join(ep_dir, "story.ts")])
     run(["node", "scripts/qa_contract.mjs"])
     run(["node", "scripts/qa_scene_physics.mjs"])
+    # L-MUS-009: rider hands must be on the handlebar grips (replays the
+    # real toon.ts draw calls; mau-uduk-gak S10/S2 shipped dangling hands).
+    run(["node", "scripts/qa_rider_grip.mjs"])
+    # L-MUS-010: wide-shot readability (replays the real horizon/house
+    # builders + projects the episode's real cameras; mau-uduk-gak S11
+    # f758 shipped floating canopy balls, floating heads, a black road
+    # void, and a pole tip at the frame edge).
+    run(["node", "scripts/qa_wide_readability.mjs", "--slug", slug])
+    # L-MUS-012: hero-prop readability — distinguishing features, support
+    # contact, labels, face staging, board clipping, never-visible props
+    # (replays the real world builder + projects the episode's real
+    # cameras; adu-sawer shipped 7 prop-readability defects that only
+    # stills caught: smooth floating durians, red-on-red rooster comb,
+    # faceless lion-cat, featureless lele pipe, unlabeled pile,
+    # side-profile Bu RT, clipped boards).
+    run(["node", "scripts/qa_prop_readability.mjs", "--slug", slug])
     breakdown_ts = os.path.join(ep_dir, "breakdown.ts")
     if os.path.exists(breakdown_ts):
         run(["node", "scripts/qa_breakdown.mjs", breakdown_ts])
@@ -744,11 +760,28 @@ def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames:
         print(f"[LAB MEASURE SKIPPED] {lab}: no ref_frames dir yet (the user's eye judges these stills)", flush=True)
     if sweep:
         lab_dead_params(sweep, out_dir)
+    media = lab_media_gate(cfg, out_dir, scale, stills=stills)
     with open(os.path.join(out_dir, "lab_trigger.json"), "w", encoding="utf-8") as fh:
         json.dump({"via": "scripts/check_and_render.py --stage lab-stills", "lab": lab, "run_id": run_id, "ref": ref,
-                   "sweep": sweep, "frames": frames_arg, "scale": scale, "wall_s": round(time.time() - t0)}, fh, indent=2)
+                   "sweep": sweep, "frames": frames_arg, "scale": scale, "media_gate": media,
+                   "wall_s": round(time.time() - t0)}, fh, indent=2)
     print(f"[LAB STILLS READY] {stills} | sheet: {sheet} | wall {round(time.time() - t0)} s | next: "
           f"python .agents/skills/style-lab/scripts/look_compare.py --ref {cfg.get('ref_frames', '<ref dir>')} --ours <probe dir> --json ...", flush=True)
+
+
+def lab_media_gate(cfg: dict, out_dir: str, scale: str, stills: str | None = None, clip: str | None = None) -> dict | None:
+    """MASTER_PLAN M4: a lab whose lab.json sets media_gate runs scripts/qa_paper_media.py on the media it just
+    downloaded (stills and/or clip vs the reference bench in config/paper_quality.json), so every cloud job is judged
+    by numbers, not only by eye. The render already happened, so the verdict is reported + recorded (lab_trigger /
+    clip_trigger media_gate), not raised; rules marked needs_scale_1 are skipped below scale 1 (J4)."""
+    if not cfg.get("media_gate"):
+        return None
+    report = os.path.join(out_dir, "media_gate.json")
+    args = [*(["--stills", stills] if stills else []), *(["--clip", clip] if clip else [])]
+    res = run([sys.executable, "scripts/qa_paper_media.py", *args, "--scale", str(scale), "--json", report], check=False)
+    verdict = {"pass": res.returncode == 0, "exit": res.returncode, "report": report.replace("\\", "/"), "scale": scale}
+    print(f"[LAB MEDIA GATE {'PASS' if verdict['pass'] else 'FAIL'}] {report} (scale {scale})", flush=True)
+    return verdict
 
 
 def lab_clip(lab: str, frame_start: int, frame_end: int, ref: str | None, scale: str, comp: str | None = None, user_override: str | None = None) -> None:
@@ -779,10 +812,12 @@ def lab_clip(lab: str, frame_start: int, frame_end: int, ref: str | None, scale:
     out_dir = os.path.join("out", "lab", lab, run_id)
     os.makedirs(out_dir, exist_ok=True)
     run(["gh", "run", "download", run_id, "-n", "stitched", "-D", out_dir])
+    media = lab_media_gate(cfg, out_dir, scale, clip=os.path.join(out_dir, out_name))
     with open(os.path.join(out_dir, "clip_trigger.json"), "w", encoding="utf-8") as fh:
         json.dump({"via": "scripts/check_and_render.py --stage clip", "lab": lab, "run_id": run_id, "ref": ref,
                    "frames": [frame_start, frame_end], "comp": comp or cfg["comp"], "grid": "override" if not_green else "green",
-                   "user_override": user_override if not_green else None, "wall_s": round(time.time() - t0)}, fh, indent=2)
+                   "user_override": user_override if not_green else None, "media_gate": media,
+                   "wall_s": round(time.time() - t0)}, fh, indent=2)
     print(f"[LAB CLIP READY] {os.path.join(out_dir, out_name)} | next: python .agents/skills/style-lab/scripts/video_bench.py "
           f"<clip> --against <reference.mp4>", flush=True)
 

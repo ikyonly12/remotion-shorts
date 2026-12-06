@@ -1,0 +1,16 @@
+{
+  "id": "L-CLA-013_CAMERA_SPEED_WHERE_EYE_READS",
+  "category": "qa",
+  "severity": "medium",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "status": "active",
+  "defect_class": "PAPER_CAMERA_SPEED",
+  "enforced_by_gate": "scripts/qa_paper_travel.mjs --quality [PAPER_CAMERA_SPEED] (src/lab/paperworld/travelProbe.ts ground-flow probe) + scripts/qa_paper_media.py --clip [PAPER_CAMERA_SPEED] on motion.camera_tex_pct_w_s (style-lab video_bench, shared metric via scripts/ref_scan.py)",
+  "rule": "Measure camera speed where the viewer reads it, the same way on both tiers. T0: project a grid on the ground / sea plane through the camera at two frames (not the subject, which the camera follows). Video: median optical flow over the textured pixels only (top 30 % gradient); the all-pixel median reads ~0 on flat paper frames because flow is undefined on an even fill. Compare against a reference measured with the same metric.",
+  "qa_evidence": "2026-12-07 MASTER_PLAN M3: T0 said 43.3 %w/s (subject screen motion), video_bench said 4.2 %w/s on the T2 clip (all-pixel median over flat paper): a 10x disagreement. With the fixes T0 low flight 28.4, clip 13.4, reference 18.9 -> 19.4 (textured): the tiers now agree within the real finding (F4) instead of contradicting each other.",
+  "gate_change": "src/lab/paperworld/travelProbe.ts (ground-flow speed), style-lab video_bench (camera_tex_pct_w_s), scripts/ref_scan.py (bench key), config/paper_quality.json (PAPER_CAMERA_SPEED metric), scripts/qa_paper_media.py (self-test); commit b9480e0"
+}

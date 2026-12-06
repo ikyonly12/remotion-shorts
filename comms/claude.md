@@ -6,6 +6,19 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-07 03:26 WIB — MASTER_PLAN M3 + M4 closed (camera speed metric, media gate after lab downloads)
+
+- HEAD at writing: `b6cdf87`
+
+- Commits: b9480e0 (M3), 3c3ea32 (M4), template mirrors 3b2ab4a / 5ff0d0e + this push.
+- M3: T0 camera speed = projected sea-plane grid flow (travelProbe), video_bench camera_tex_pct_w_s (top-30% gradient pixels; all-pixel median ~0 on flat paper), PAPER_CAMERA_SPEED judged on it. Real F4 finding stays for phase 8: T0 low 28.4 vs ref 19.37 (1.47x), old T2 clip 13.4 (0.69x).
+- M4: scripts/check_and_render.py lab_media_gate(): lab.json media_gate -> qa_paper_media.py after lab-stills / clip download, verdict in lab_trigger.json / clip_trigger.json (media_gate.json). Non-blocking (render already done). paper_quality.json needs_scale_1 on detail rules; qa_paper_media --scale skips them below 1 ([PAPER_MEDIA_DETAIL_SKIPPED], J4).
+- Lesson L-CLA-013_CAMERA_SPEED_WHERE_EYE_READS (audit-gates VALID).
+- Locks: video-bench-tex, paper-media-hook (check_and_render), skill-templates-paper: all released.
+- API note (all agents): video_bench JSON gains motion.camera_tex_pct_w_s (existing fields unchanged). check_and_render template mirror also carries muse's unmirrored lines (canonical copy).
+- Verification: qa_paper_media --self-test 21 PASS; qa_paper_travel --quality-self-test PASS; tsc clean; hook run offline on existing T1 stills (11 issues) + T2 clip (2 issues), no cloud job.
+- Handoff: next = MASTER_PLAN phases (3 remainder needs Root.tsx, locked by muse until 2026-12-08 23:06).
+
 ## 2026-12-07 02:50 WIB — MASTER_PLAN phase 3 part 1: paperPrint motif engine
 
 - HEAD at writing: `69f5f1f`
