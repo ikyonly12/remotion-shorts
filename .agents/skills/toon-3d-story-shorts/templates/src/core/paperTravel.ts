@@ -74,6 +74,8 @@ export type TravelPlan = {
   /** world time on twos: ink, waves, pop-ups and the cast idle read this */
   worldT: (t: number) => number;
   mood: (t: number) => PaperMood;
+  /** the mood ids the light blends between (the sound beds follow the same two) */
+  moodIds: { from: string; to: string };
   /** 0 = no cloud, 1 = the bank covers the frame; and the bank's vertical travel -1 (below) .. +1 (above) */
   wipe: (t: number) => { on: boolean; u: number };
   corridor: { x: number; z: number }[];
@@ -228,8 +230,9 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
     return { stage: "set", pos: new THREE.Vector3(p[0], p[1], p[2]), look, fov, pitchDeg, dist, azim, alt01: 0 };
   };
   // ---- mood: origin -> destination over the last 45 % of the flight (light follows the story, user decision)
-  const mFrom = getMood(spec.mood_from ?? (F.region ? regionById(F.region, m).mood : "tenang_pagi"));
-  const mTo = getMood(spec.mood_to ?? dest.mood);
+  const moodIds = { from: spec.mood_from ?? (F.region ? regionById(F.region, m).mood : "tenang_pagi"), to: spec.mood_to ?? dest.mood };
+  const mFrom = getMood(moodIds.from);
+  const mTo = getMood(moodIds.to);
   const mood = (t: number) => blendMood(mFrom, mTo, smootherstep(0.55, 0.95, progress(t)) * (t >= mapS ? 1 : 1));
   const wipe = (t: number) => {
     if (cutS === null) return { on: false, u: 0 };
@@ -240,7 +243,7 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
   for (let i = 0; i <= 60; i++) { const p = route.getPointAt(i / 60); corridor.push({ x: p.x, z: p.z }); }
   return {
     spec, fromLL: F.ll, toLL: T.ll, fromRegion: F.region, toRegion: T.region, mapS, landS, totalS, frames, cutS, route, routeLen, progress,
-    altitude01, reveals, ink, setInk, plane, camera, worldT, mood, wipe, corridor, landing,
+    altitude01, reveals, ink, setInk, plane, camera, worldT, mood, moodIds, wipe, corridor, landing,
   };
 }
 

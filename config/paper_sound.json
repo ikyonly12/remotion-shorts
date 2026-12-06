@@ -175,6 +175,28 @@
       ],
       "gain_db": -10
     },
+    "wind_flight": {
+      "role": "texture",
+      "category": "travel",
+      "query": "wind howling",
+      "dur": [
+        8,
+        60
+      ],
+      "gain_db": -8,
+      "_why": "travel flight: the level follows the plane's height (gain_keys from altitude01, src/core/paperTravelSound.ts)"
+    },
+    "ink_brush": {
+      "role": "texture",
+      "category": "travel",
+      "query": "brush stroke paper",
+      "dur": [
+        0.3,
+        3
+      ],
+      "gain_db": -8,
+      "_why": "travel ink-in: a stroke on each painted run and flood"
+    },
     "page_turn": {
       "role": "texture",
       "category": "paper",

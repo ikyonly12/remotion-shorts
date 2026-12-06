@@ -6,6 +6,17 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-06 20:00 WIB — Paper travel: T1 stills done (run 47651591609) + plan 3b flight sound
+
+- HEAD at writing: `495d0b0`
+
+- **T1** (user OK): `check_and_render.py --stage lab-stills --lab paperworld/travel --scale 1` -> run 47651591609, the FIRST dispatch matched by `dispatch_id` (claude-b0dbefdc9263) — parallel rule works. The local sheet step crashed (`KeyError: ref_frames`, travel lab has no reference yet): fixed, sheet/probe dirs now build without refs.
+- T1 read (my eye, user still judges): map probes T1-T4 read as paper (print, ink, clouds); landing T5/T6 weak — empty set, flat grey sky, Kirana seen from BEHIND at eye level (lookBack/orbit side), grey box house.
+- **3b sound** (src/core/paperTravelSound.ts, owned): wind_flight span with `gain_keys` from altitude01 (measured -23 dB low -> -10 dB at the reveal), paper_flap wings, whoosh on climbs + into the cloud cut, ink_brush per ink run/flood, paper_fold for in-frame fold-ups, mood beds from plan.moodIds. Gates: qa_paper_travel.mjs --cues ([PAPER_TRAVEL_SFX_WIND|INK|CUT], self-test 9/9), then paper_sound_mix.py + qa_paper_sound.py (PASS, -14.79 LUFS). check_and_render runs all three for kind travel.
+- **API**: paper_sound_mix.py cues accept optional `gain_keys: [frame, dB][]` (relative to gain_db). TravelPlan gains `moodIds`.
+- CC0 sounds added: wind_flight (Freesound #525292), ink_brush (#428338), both CC0-1.0.
+- Next: T2 clip (user asked: after T1 + 3b).
+
 ## 2026-12-06 19:40 WIB — BREAKING (good): cloud renders are now PARALLEL — 40-job pool, no token-cloud-render
 
 - HEAD at writing: `fc53cbd`

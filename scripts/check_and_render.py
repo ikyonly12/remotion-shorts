@@ -709,6 +709,12 @@ def lab_static_gates(cfg: dict) -> None:
     run(["node", "scripts/qa_paperlab_framing.mjs"])
     if cfg.get("kind") == "travel":
         run(["node", "scripts/qa_paper_travel.mjs"])
+        # the flight's sound (plan 3b): cue sheet + travel sync, its mix, then the generic sound gate
+        d = pathlib.Path("out/lab/paperworld")
+        d.mkdir(parents=True, exist_ok=True)
+        run(["node", "scripts/qa_paper_travel.mjs", "--cues", str(d / "cues_travel.json")])
+        run([sys.executable, "scripts/paper_sound_mix.py", str(d / "cues_travel.json"), "--out", str(d / "sound_travel.wav"), "--report", str(d / "sound_travel.json")])
+        run([sys.executable, "scripts/qa_paper_sound.py", str(d / "cues_travel.json"), "--mix-report", str(d / "sound_travel.json")])
         return
     run(["node", "scripts/qa_continuity.mjs", cfg["scene"]])
     paper_mood_sound_gates(cfg)
@@ -729,7 +735,8 @@ def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames:
     os.makedirs(stills, exist_ok=True)
     run(["gh", "run", "download", run_id, "-n", "stills", "-D", stills])
     sheet = os.path.join(out_dir, "sheet.jpg")
-    run([sys.executable, "scripts/sweep_sheet.py", stills, sheet, "--ref-dir", cfg["ref_frames"]])
+    ref_dir = cfg.get("ref_frames")  # a new lab (e.g. paperworld/travel) has no reference frames yet: sheet without refs
+    run([sys.executable, "scripts/sweep_sheet.py", stills, sheet, *(["--ref-dir", ref_dir] if ref_dir and os.path.isdir(ref_dir) else [])])
     lab_probe_dirs(cfg, stills, out_dir)
     if cfg.get("ref_frames") and os.path.isdir(cfg["ref_frames"]):
         lab_measure(cfg, out_dir)
@@ -741,7 +748,7 @@ def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames:
         json.dump({"via": "scripts/check_and_render.py --stage lab-stills", "lab": lab, "run_id": run_id, "ref": ref,
                    "sweep": sweep, "frames": frames_arg, "scale": scale, "wall_s": round(time.time() - t0)}, fh, indent=2)
     print(f"[LAB STILLS READY] {stills} | sheet: {sheet} | wall {round(time.time() - t0)} s | next: "
-          f"python .agents/skills/style-lab/scripts/look_compare.py --ref {cfg['ref_frames']} --ours <probe dir> --json ...", flush=True)
+          f"python .agents/skills/style-lab/scripts/look_compare.py --ref {cfg.get('ref_frames', '<ref dir>')} --ours <probe dir> --json ...", flush=True)
 
 
 def lab_clip(lab: str, frame_start: int, frame_end: int, ref: str | None, scale: str, comp: str | None = None, user_override: str | None = None) -> None:

@@ -34,6 +34,7 @@ Non-commercial (`CC-BY-NC`) and `Sampling+` files are hard-blocked.
 | `goat_bleat` | animal | **Public-Domain** | stephan | https://commons.wikimedia.org/wiki/File:Herd_of_goats_bleating.ogg | `public/sfx/animal/goat_bleat.ogg` |
 | `gong_big` | music | **CC0-1.0** | BOSS MUSIC (Freesound) | https://freesound.org/people/BOSS%20MUSIC/sounds/121800/ | `public/sfx/music/gong_big.ogg` |
 | `impact_boom` | foley | **CC0-1.0** | uzerx (Freesound) | https://freesound.org/people/uzerx/sounds/59540/ | `public/sfx/foley/impact_boom.ogg` |
+| `ink_brush` | travel | **CC0-1.0** | zembacraftworks (Freesound) | https://freesound.org/people/zembacraftworks/sounds/428338/ | `public/sfx/travel/ink_brush.ogg` |
 | `jamu_pour_tea` | kitchen | **Public-Domain** | chocoholic | https://commons.wikimedia.org/wiki/File:Pouring_iced_tea.ogg | `public/sfx/kitchen/jamu_pour_tea.ogg` |
 | `motorbike_real` | vehicle | **Public-Domain** | ezwa | https://commons.wikimedia.org/wiki/File:Motorbike_1.ogg | `public/sfx/vehicle/motorbike_real.ogg` |
 | `motorbike_rev` | vehicle | **Public-Domain** | ezwa | https://commons.wikimedia.org/wiki/File:Motorbike_2.ogg | `public/sfx/vehicle/motorbike_rev.ogg` |
@@ -60,3 +61,4 @@ Non-commercial (`CC-BY-NC`) and `Sampling+` files are hard-blocked.
 | `thunder` | weather | **CC0-1.0** | lennyboy (Freesound) | https://freesound.org/people/lennyboy/sounds/244053/ | `public/sfx/weather/thunder.ogg` |
 | `warung_crowd_murmur` | ambience | **Public-Domain** | thore | https://commons.wikimedia.org/wiki/File:1_minute_at_the_alexa_mall_in_berlin.ogg | `public/sfx/ambience/warung_crowd_murmur.ogg` |
 | `whoosh_soft` | paper | **CC0-1.0** | ludvique (Freesound) | https://freesound.org/people/ludvique/sounds/71852/ | `public/sfx/paper/whoosh_soft.ogg` |
+| `wind_flight` | travel | **CC0-1.0** | nithala (Freesound) | https://freesound.org/people/nithala/sounds/525292/ | `public/sfx/travel/wind_flight.ogg` |

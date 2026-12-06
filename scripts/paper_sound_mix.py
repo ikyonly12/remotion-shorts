@@ -3,6 +3,7 @@
 
   python scripts/paper_sound_mix.py <cues.json> --out stem.wav [--voice voice.wav] [--report report.json]
 
+  gain_keys  optional [frame, dB] level automation on a span (relative to gain_db, linear in dB)
   beds       looped seamlessly (1 s crossfade at the seam), faded in/out over the mood blend, normalised to -20 dBFS RMS
   one-shots  normalised to -3 dBFS peak, small deterministic pitch variation (cue.vary) so repeats never machine-gun
   pan        constant-power from the cue's screen x
@@ -162,6 +163,11 @@ def mix(sheet: dict, voice: np.ndarray | None = None) -> tuple[np.ndarray, dict]
                 y, a = y[-a:], 0
             y = y[: max(0, n - a)]
             b = a + len(y)
+        keys = c.get("gain_keys")
+        if keys and c.get("end") is not None:
+            # level automation (travel wind follows the height): [frame, dB] pairs relative to gain_db, linear in dB
+            t = (max(0, a) + np.arange(len(y))) / SR * fps
+            y = y * (10 ** (np.interp(t, [k[0] for k in keys], [k[1] for k in keys]) / 20))[:, None]
         gL, gR = pan_gains(c.get("pan", 0))
         g = db(c.get("gain_db", 0) + spec.get("gain_db", 0))
         y = y * g
