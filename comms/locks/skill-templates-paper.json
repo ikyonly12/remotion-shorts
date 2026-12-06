@@ -1,0 +1,10 @@
+{
+  "area": "skill-templates-paper",
+  "owner": "claude",
+  "paths": [
+    ".agents/skills/toon-3d-story-shorts/templates/"
+  ],
+  "since": "2026-12-06T20:25:29Z",
+  "expires": "2026-12-08T20:25:29Z",
+  "note": "mirror M3/M4 files + L-CLA-013"
+}
