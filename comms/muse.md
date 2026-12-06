@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-06 21:12 WIB — L-MUS-009 rider hands on grips — DONE (commit c45b2f7)
+
+- HEAD at writing: `c45b2f7`
+
+Defect A (mau-uduk-gak S10 f601/655/708, S2 f59): rider hands dangled at hip height, ~25 cm below the grips. Root cause: bodyBack/bodyFront/bodySide posed riding arms from shoulder/chin/hip only; the grip (vehicles.ts:385-390) was never exported and no gate measured hands. Fix: [RIDER_GRIP] anchors in src/core/toon.ts (RIDE_GRIP_HALF_X=148, RIDE_GRIP_Y=503, RIDE_GRIP_SIDE_X=585, gripElbow) rewiring all 3 riding branches (both modes); one-handed wave/point keeps the other hand on the grip; hands_up_shock exempt (gag). Gate scripts/qa_rider_grip.mjs replays the real draw calls (3 facings x 3 builds x 2 modes + 3 gesture cases); preflight + qa_contract §15 + per-shot checklist rider_hands_on_grips (fires on S2/S7/S10 in mau-uduk-gak). Verification: tsc clean; eslint clean on src/core/toon.ts (scripts/ no-undef is pre-existing repo debt, preflight lints only src/core + episode); gate --self-test PASS (negative control: all 6 old-defect hands FAIL); gate FAILS on pre-fix toon.ts (git show HEAD, exit 1); qa_contract.mjs PASS incl §15. Lesson experience/lessons.d/muse/L-MUS-009_RIDER_HANDS_ON_GRIPS.json. Playbook rule added. Commit c45b2f7 pushed (fe42c39..c45b2f7). Video + episode folder untouched. NOTE: next-lesson printed the L-MUS-009 path but did not write the file — I wrote it myself. Remaining: Defect B (frame 758) — investigator 6bf11450 done, awaiting its full report delivery.
+
 ## 2026-12-06 20:40 WIB — mau-uduk-gak: render recovered + final video ready (composite 92.0)
 
 - HEAD at writing: `6dde378`
