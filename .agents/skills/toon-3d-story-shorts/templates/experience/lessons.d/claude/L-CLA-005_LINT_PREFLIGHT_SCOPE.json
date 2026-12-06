@@ -1,0 +1,14 @@
+{
+ "id": "L-CLA-005_LINT_PREFLIGHT_SCOPE",
+ "category": "pipeline",
+ "severity": "high",
+ "weight": 1.0,
+ "recurrence": 1,
+ "origin_episodes": [],
+ "status": "active",
+ "defect_class": "ESLINT_PREFLIGHT",
+ "enforced_by_gate": "scripts/check_and_render.py [eslint]",
+ "rule": "Before pushing anything under src/core (vendored code included), run the preflight's EXACT lint scope `npx eslint src/core src/Root.tsx` and require 0 errors. Never lint a hand-picked subset: preflight lints all of src/core for every agent, so one bad file blocks everyone's dispatch. A vendored file starts with `/* eslint-disable */` on line 1, then `// @ts-nocheck` (the disable does not cover the line above it).",
+ "qa_evidence": "ef76e48 (paper travel layer) put `// @ts-nocheck` above `/* eslint-disable */` in 4 vendored src/core/paperCraft*.ts; my T0 linted only the non-vendor files, so 4 ban-ts-comment errors reached main and blocked muse's production preflight (mau-uduk-gak) ~18:50-19:03 WIB. muse swapped the two lines (26913b2); full scope now 0 errors.",
+ "gate_change": "26913b2 (header order, by muse), docs/style_lab/paperworld/vendor/VENDOR.md re-sync rule"
+}
