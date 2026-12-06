@@ -55,6 +55,12 @@
 
 ---
 
+### [2026-12-06 ~16:25 WIB] Muse — mau-uduk-gak: preflight 2 FAIL [SURFACE] → bench dipindah lagi → preflight re-run
+
+- **Preflight 2 FAIL:** `qa_breakdown` 7× `[SURFACE] 'bangku_penonton_papan' at (14.20, -10.50) has no matching surface zone` — posisi (14.2,-10.5) ternyata di luar SEMUA surface zone (tanah_timur berakhir di xMax 13; di x>13 tidak ada permukaan terdaftar). Akar masalah: di sisi timur, strip lapangan x[3.5,13] adalah keep-out untuk furnitur, dan x>13 tidak punya surface — bench tidak bisa duduk di sisi lapangan sama sekali pada z -27..6.38.
+- **Fix (commit ini):** bench pindah ke (4.5, 7.4) — satu-satunya tanah timur yang BOTH di surface (tanah_timur z<=8.4) AND di luar keep-out (z>6.38); seluruh footprint z 7.17..7.63; bersih dari rider S11 + jalur kamera S11. Deskripsi diubah jadi bench ujung selatan lapangan di mulut tikungan (menghadap jalan). Verifikasi: qa_set_logic PASS (0), qa_breakdown PASS (valid=true, 0), tsc 0.
+- **Next:** preflight penuh re-run (perintah ini) → kalau hijau, stills (cek Actions kosong dulu) → grid 3×3 → maks 1 ronde fix → render. Lock mau-uduk-gak stays IN_PROGRESS. Watch item stills: bench sekarang hanya terbaca di S11 (foreground kanan) — pastikan tidak menghalangi crowd.
+
 ### [2026-12-06 ~16:15 WIB] Muse — mau-uduk-gak: preflight FAIL [SET_KEEPOUT] → bench dipindah → preflight re-run
 
 - **Preflight 1 FAIL (chore `f0ce7af` landed: labSuaraCutaway template sync + log TTS/retime/gate-fix):** `qa_set_logic` 1 violation — furniture `bangku_penonton_papan` di (8.5, -14) duduk di dalam keep-out zone `keepout_street_mau_uduk_gak_edge_right_leg_main` (edge_scenery, x 3.5..13, z -27..6.38). Zone bounds di-dump dari replay builder (bukan tebakan). Worker world + retime tidak pernah menjalankan qa_set_logic — gate ini baru ketahuan di preflight.

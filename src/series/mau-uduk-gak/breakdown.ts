@@ -142,7 +142,7 @@ export const LOCATIONS: LocationBible[] = [
       { id: "tiang_voli_net", role: "hero", kind: "sport", x: 9.4, y: 0, z: -10.5, radius: 0.5, height: 2.4, explicitColor: "#4a6e8a" },
     ],
     ambientProps: [
-      { id: "bangku_penonton_papan", role: "ambient", kind: "bench", x: 14.2, y: 0, z: -10.5, radius: 0.9, height: 0.8, explicitColor: "#8a6a45" },
+      { id: "bangku_penonton_papan", role: "ambient", kind: "bench", x: 4.5, y: 0, z: 7.4, radius: 0.9, height: 0.8, explicitColor: "#8a6a45" },
       { id: "umbul_umbul_lomba", role: "ambient", kind: "decoration", x: 5.0, y: 0, z: -18, radius: 0.3, height: 2.6, explicitColor: "#d4a017" },
       { id: "lampu_jalan_tikungan", role: "ambient", kind: "street_lamp", x: LAMP_POS[0], y: 0, z: LAMP_POS[2], radius: 0.18, height: 3.4, explicitColor: "#3a4048" },
       { id: "tong_sampah_warung", role: "ambient", kind: "trash_can", x: TRASH_POS[0], y: 0, z: TRASH_POS[2], radius: 0.2, height: 0.72, explicitColor: "#505a64" },
@@ -372,7 +372,7 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
       "ks_kampung_lapangan_voli_95164 BEND street (4.7 m alley, 54 m; bendDir left; edges houses|lapangan; hero lot LEFT z -11, staging north, vista house x -8 z -32; SitePlan v2 seed 895164)",
       "Warung nasi uduk on the reserved left lot (Javanese saung warung + spanduk_warung banner 'WARUNG NASI UDUK — BUKA 05.30' + bench + kerupuk jars + display case pisang goreng/bakwan + daun-wrapped nasi uduk bundle)",
       "Pangkalan motor on the west road shoulder (5 parked motors, x=-2.6, z -6..2) + Bu Siti's motor riding the east side (x=+1.0)",
-      "Signature set pieces: bangku_penonton_papan (wooden spectator bench, lapangan edge), umbul_umbul_lomba (race pennant flags along the lapangan), tiang_voli_net_lapangan (volleyball net + posts on the lapangan)",
+      "Signature set pieces: bangku_penonton_papan (wooden bench, south end of the lapangan by the bend mouth, faces the road), umbul_umbul_lomba (race pennant flags along the lapangan), tiang_voli_net_lapangan (volleyball net + posts on the lapangan)",
       "Bend-corner houses child9/child13 share a wall (merge line -4.5, z -0.8..1.9 — never frame tight); main road passable east of child13 (2.45 m clear lane)",
       "3D Lab Suara Cutaway Chamber 'LAB SUARA' (wooden warung table in a warm dark room: 3 word cards UDUK/DUDUK/WUDHU + travelling sound-wave rings + telephone horn, wave ribbon with a missing-phoneme gap + 'U' tile, bar graph UDUK vs DUDUK + 'Warren 1970 · Science 167:392–393', blue-night backdrop panel + warm hanging lamp)",
       "Teras Rumah Pak RT set at z=80 (separate small set, next morning, own morning light) — callback 'Besoknya' with the HP macro on the terrace table",
