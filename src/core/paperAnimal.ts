@@ -4,12 +4,13 @@
 // PLACEHOLDER design (the character sheet comes from the channel format package); swap the spec, keep the API.
 import * as THREE from "three";
 import { type PaperKit, circle, ellipse, polygon } from "./paperWorld";
+import { PAL, STYLE } from "./paperStylePack";
 
 export type AnimalSpec = { coat: string; belly: string; dark: string; eye?: string; scarf?: string; height?: number };
 export type AnimalPose = { t: number; sit?: number; headTurn?: number; earFlick?: number; talking?: boolean };
 export type Animal = { root: THREE.Group; pose: (p: AnimalPose) => void; height: number };
 
-export const KANCIL_DEFAULT: AnimalSpec = { coat: "#b0773e", belly: "#ecd3ac", dark: "#4a2c18", eye: "#1d1a18", scarf: "#c8962e" };
+export const KANCIL_DEFAULT: AnimalSpec = STYLE.cast.kancil;
 
 export function createKancil(kit: PaperKit, spec: AnimalSpec = KANCIL_DEFAULT): Animal {
   const H = spec.height ?? 0.5; // metres at the shoulder-ear top, standing
@@ -48,7 +49,7 @@ export function createKancil(kit: PaperKit, spec: AnimalSpec = KANCIL_DEFAULT): 
     const ear = add(head, kit.extrude(polygon([[-0.02 * k, 0], [0.02 * k, 0], [0, 0.08 * k]]), T, spec.coat), sx * 0.025, 0.02, -0.02);
     ear.rotation.z = sx * -0.35;
     ears.push(ear);
-    const eye = add(head, kit.extrude(circle(0.012 * k), T * 0.6, spec.eye ?? "#1d1a18"), sx * 0.035, 0.008, 0.02);
+    const eye = add(head, kit.extrude(circle(0.012 * k), T * 0.6, spec.eye ?? PAL.ink.eye), sx * 0.035, 0.008, 0.02);
     eye.rotation.y = sx * Math.PI / 2;
   }
   if (spec.scarf) add(neck, kit.extrude(polygon([[-0.045 * k, 0], [0.045 * k, 0], [0, -0.06 * k]]), T, spec.scarf), 0, 0.03, 0.04);

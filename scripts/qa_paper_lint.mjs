@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /**
- * qa_paper_lint.mjs — static lint of the paper-world ENGINE (no bundling, no WebGL). MASTER_PLAN phase 1 / 2.
+ * qa_paper_lint.mjs — static lint of the paper-world ENGINE (no WebGL; bundles only paperStylePack.ts for the schema rule). MASTER_PLAN phase 1 / 2.
  *   [PAPER_HARDCODED_LITERAL] a colour literal ("#rrggbb") or an UPPERCASE style-constant block in engine code: style
  *                             is DATA (Style Pack JSON), the engine stays generic so any LLM produces by writing data (J7)
  *   [PAPER_NONDETERMINISTIC]  Math.random / Date.now / new Date() in engine or lab code: shards must render the same
  *                             frame the same (L5)
  *   [PAPER_NO_AA]             a paper composition renders with antialias:false and no SMAA / FXAA pass (J1)
+ *   [PAPER_STYLE_SCHEMA]      a config/paper_style_<id>.json pack breaks the schema (bad hex, dropped key the engine reads,
+ *                             missing group / cast sheet, non-numeric travel number, unregistered pack) — validateStylePack
  *   [PAPER_NO_TONEMAP]        the renderer uses NoToneMapping and no filmic curve is configured (E11)
  * The literal rule covers the engine (src/core/paper*.ts); lab fixtures are test content. Vendored files (header
  * "vendored" / paperCraft*.ts) are exempt from the literal rule (kept byte-close to upstream),
@@ -45,7 +47,31 @@ function engineFiles() {
   return dirs.flatMap(([d, ok]) => fs.readdirSync(path.join(ROOT, d)).filter(ok).map((f) => [path.join(d, f).replace(/\\/g, "/"), fs.readFileSync(path.join(ROOT, d, f), "utf8")]));
 }
 
-function selfTest() {
+/** [PAPER_STYLE_SCHEMA]: every config/paper_style_<id>.json validated by the engine's own validator
+ * (src/core/paperStylePack.ts validateStylePack, bundled with esbuild — one rule, not a copy). */
+async function styleValidator() {
+  const { build } = await import("esbuild");
+  const { pathToFileURL } = await import("node:url");
+  const out = path.join(ROOT, "out", `.paper_style_${process.pid}.mjs`);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  await build({ entryPoints: [path.join(ROOT, "src/core/paperStylePack.ts")], bundle: true, platform: "node", format: "esm", outfile: out, logLevel: "error" });
+  try { return await import(pathToFileURL(out).href); } finally { fs.rmSync(out, { force: true }); }
+}
+export async function lintStylePacks(mod) {
+  const files = fs.readdirSync(path.join(ROOT, "config")).filter((f) => /^paper_style_[a-z0-9_]+\.json$/.test(f));
+  if (!files.length) return [{ code: "PAPER_STYLE_SCHEMA", file: "config/", n: 1, finding: ["J7"], msg: "no config/paper_style_<id>.json pack" }];
+  return files.flatMap((f) => {
+    let doc;
+    try { doc = JSON.parse(fs.readFileSync(path.join(ROOT, "config", f), "utf8")); } catch (e) { return [{ code: "PAPER_STYLE_SCHEMA", file: `config/${f}`, n: 1, finding: ["J7"], msg: `not JSON: ${e.message}` }]; }
+    const issues = mod.validateStylePack(doc);
+    const id = f.replace(/^paper_style_|\.json$/g, "");
+    if (doc.style_id !== id) issues.push({ path: "style_id", msg: `"${doc.style_id}" must equal the file id "${id}"` });
+    if (!(id in mod.STYLE_PACKS)) issues.push({ path: "", msg: `pack not registered in STYLE_PACKS (src/core/paperStylePack.ts) — the engine cannot load it` });
+    return issues.map((i) => ({ code: "PAPER_STYLE_SCHEMA", file: `config/${f}`, n: 1, finding: ["J7"], msg: `${i.path}: ${i.msg}` }));
+  });
+}
+
+async function selfTest() {
   const cases = [
     ["hex colour in engine", "src/core/paperX.ts", 'const a = "#ff8800";', "PAPER_HARDCODED_LITERAL"],
     ["constant block", "src/core/paperX.ts", "export const TRAVEL = {\n  a: 1, b: 2,\n  c: 3, d: 4, e: 5,\n};", "PAPER_HARDCODED_LITERAL"],
@@ -67,15 +93,37 @@ function selfTest() {
   const tm = lintToneMap([["a", "renderer.toneMapping = THREE.NoToneMapping;"]]).length === 1 && lintToneMap([["a", "NoToneMapping; toneCurve: ACESFilmic"]]).length === 0;
   if (!tm) bad++;
   console.log(`${tm ? "ok  " : "FAIL"} tone map rule`);
+  // [PAPER_STYLE_SCHEMA]: break a copy of the real pack one way per case
+  const mod = await styleValidator();
+  const pack = JSON.parse(fs.readFileSync(path.join(ROOT, "config/paper_style_nusantara.json"), "utf8"));
+  const mut = (f) => { const d = structuredClone(pack); f(d); return d; };
+  const sc = [
+    ["real pack clean", pack, false],
+    ["bad hex", mut((d) => { d.palette.atmos.coin = "#f5c54"; }), true],
+    ["named colour", mut((d) => { d.palette.paper.white = "white"; }), true],
+    ["empty colour list", mut((d) => { d.palette.atmos.leaves = []; }), true],
+    ["dropped key", mut((d) => { delete d.palette.landmarks.honai; }), true],
+    ["missing group", mut((d) => { delete d.palette.ink; }), true],
+    ["missing cast", mut((d) => { delete d.cast.kirana; }), true],
+    ["cast bad hex", mut((d) => { d.cast.kirana.skin = "#e7b4"; }), true],
+    ["travel not number", mut((d) => { d.travel.fov = "28"; }), true],
+    ["subject band order", mut((d) => { d.travel.subject_band = [0.15, 0.1]; }), true],
+    ["extra key allowed", mut((d) => { d.palette.atmos.snow = "#ffffff"; }), false],
+  ];
+  for (const [name, doc, want] of sc) {
+    const got = mod.validateStylePack(doc).length > 0;
+    if (got !== want) bad++;
+    console.log(`${got === want ? "ok  " : "FAIL"} style ${name.padEnd(20)} want ${want ? "[PAPER_STYLE_SCHEMA]" : "clean"} got ${got ? "[PAPER_STYLE_SCHEMA]" : "clean"}`);
+  }
   if (bad) { console.error(`[PAPER_LINT SELF-TEST FAIL] ${bad} case(s)`); process.exit(1); }
-  console.log(`[PAPER_LINT SELF-TEST PASS] ${cases.length + 1} cases`);
+  console.log(`[PAPER_LINT SELF-TEST PASS] ${cases.length + 1 + sc.length} cases`);
   process.exit(0);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (process.argv.includes("--self-test")) selfTest();
+  if (process.argv.includes("--self-test")) await selfTest();
   const files = engineFiles();
-  const issues = [...files.flatMap(([f, s]) => lintSource(f, s)), ...lintToneMap(files)];
+  const issues = [...files.flatMap(([f, s]) => lintSource(f, s)), ...lintToneMap(files), ...(await lintStylePacks(await styleValidator()))];
   if (process.argv.includes("--json")) console.log(JSON.stringify(issues, null, 1));
   for (const i of issues) console.error(`[${i.code}] ${i.file}: ${i.msg} (findings ${i.finding.join(", ")})`);
   const byCode = issues.reduce((a, i) => ({ ...a, [i.code]: (a[i.code] ?? 0) + i.n }), {});

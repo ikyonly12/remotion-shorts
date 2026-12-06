@@ -22,26 +22,13 @@ import { type PaperMood, blendMood, getMood } from "./paperMood";
 import { stepped } from "./paperMotion";
 import { type PaperKit, type PaperLook, createPaperKit, paperHouse, paperTree, polygon } from "./paperWorld";
 import { batikFace, megaMendungCloud } from "./paperNusantara";
-import { createPaperPuppet } from "./paperPuppet";
+import { createPaperPuppet, type PuppetSpec } from "./paperPuppet";
 import { createKancil } from "./paperAnimal";
+import { PAL, STYLE } from "./paperStylePack";
+const TRV = PAL.travel;
 
 // ---------------------------------------------------------------- numbers (map units unless noted; set stage = metres)
-export const TRAVEL = {
-  fps: 30, worldFps: 15,
-  fov: 28,
-  plane_map_len: 0.6,       // plane length on the map
-  plane_set_len: 2.2,       // plane length in the landing set (metres)
-  alt_low: 0.9, alt_high: 4.6,
-  pitch_low: 46, pitch_high: 54,
-  dist_low: 8.8, dist_high: 20,
-  lead_frac: 0.16,          // look-at point leads the plane by this x frame height (plane sits low-centre, route up-screen)
-  reveal_min_sea: 0.15,     // a sea run of >= 15 % of the route climbs to a high reveal
-  max_reveals: 2,
-  bloom_every_s: 0.2, bloom_r: 0.5, bloom_dur: 0.45,  // papercraft ink lifecycle: +dt / 0.45 in
-  wipe_half_s: 0.4,         // cloud bank covers [cut - 0.4 s, cut + 0.4 s], fully over the frame at the cut
-  set_pitch0: 45, set_pitch1: 6, set_dist0: 14, set_dist1: 5, set_fov1: 34,
-  subject_band: [0.1, 0.15] as [number, number],
-};
+export const TRAVEL = STYLE.travel;
 
 export type TravelSpec = {
   /** where the flight starts: the world-state last_pos [lon, lat], a pin or a region id */
@@ -275,8 +262,8 @@ export function buildPlaneRig(kit: PaperKit) {
   const body = new THREE.Group();   // banks / pitches
   root.add(body);
   const T = 0.012;
-  const page = batikFace(kit, "kawung", { bg: "#f3ead6", fg: "#d8c49a", accent: "#b88a4a" }, 0.18);
-  const flat = (pts: [number, number][], y: number, color = "#f3ead6", printed = true) => {
+  const page = batikFace(kit, "kawung", TRV.page, 0.18);
+  const flat = (pts: [number, number][], y: number, color = TRV.sheet, printed = true) => {
     const mesh = kit.extrude(polygon(pts), T, color);
     if (printed) (mesh.material as THREE.Material[])[0] = page;
     mesh.rotation.x = -Math.PI / 2;
@@ -289,23 +276,20 @@ export function buildPlaneRig(kit: PaperKit) {
     const w = flat([[0, 0.5], [sx * 0.46, -0.42], [sx * 0.08, -0.5], [0, -0.5]], 0.05);
     w.rotation.z = sx * 0.08;
     // winglet
-    const wl = kit.extrude(polygon([[0, 0], [0.16, 0], [0.12, 0.07], [0.02, 0.07]]), T, "#e9dcc0");
+    const wl = kit.extrude(polygon([[0, 0], [0.16, 0], [0.12, 0.07], [0.02, 0.07]]), T, TRV.winglet);
     wl.rotation.y = Math.PI / 2; wl.position.set(sx * 0.44, 0.07, -0.44); body.add(wl);
   }
   // keel: the fold under the plane (a thin triangle standing down)
-  const keel = kit.extrude(polygon([[-0.5, 0], [0.5, 0], [0.42, -0.08], [-0.3, -0.06]]), T, "#e2d3b4");
+  const keel = kit.extrude(polygon([[-0.5, 0], [0.5, 0], [0.42, -0.08], [-0.3, -0.06]]), T, TRV.keel);
   keel.rotation.y = -Math.PI / 2; keel.position.y = 0.05; body.add(keel);
   // seat card (a folded tab) so the riders sit on paper, not on air
-  const seat = kit.extrude(polygon([[-0.07, -0.12], [0.07, -0.12], [0.07, 0.12], [-0.07, 0.12]]), T * 2, "#c9a878");
+  const seat = kit.extrude(polygon([[-0.07, -0.12], [0.07, -0.12], [0.07, 0.12], [-0.07, 0.12]]), T * 2, TRV.seat);
   seat.rotation.x = -Math.PI / 2; seat.position.set(0, 0.065, -0.04); body.add(seat);
   // Kirana (working name; design per the channel format: cloth pilot cap + goggles, batik scarf, bob hair)
-  const kirana = createPaperPuppet(kit, {
-    skin: "#e7b48c", hair: "#2b1a12", top: "#2f6f8f", bottom: "#a0522d", legs: "#3c3a5a", shoes: "#5a3520", cheek: "#e58b7a",
-    hat: { kind: "pilot", color: "#8a5a32", goggles: "#9fc6d8" }, hairStyle: "bob", gender: "f", scarf: "#c8962e", height: 0.6,
-  });
+  const kirana = createPaperPuppet(kit, { ...STYLE.cast.kirana } as PuppetSpec);
   kirana.root.position.set(0, 0.075, 0.02);
   body.add(kirana.root);
-  const kancil = createKancil(kit, { coat: "#b0773e", belly: "#ecd3ac", dark: "#4a2c18", scarf: "#c8962e", height: 0.26 });
+  const kancil = createKancil(kit, { ...STYLE.cast.kancil, height: STYLE.cast.kancil_travel_height });
   kancil.root.position.set(0, 0.075, -0.2);
   body.add(kancil.root);
   root.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; } });
@@ -328,15 +312,15 @@ export function buildBangau(kit: PaperKit) {
   const root = new THREE.Group();
   root.name = "travel:bangau";
   const T = 0.01;
-  const body = kit.extrude(polygon([[-0.05, 0], [0.05, 0], [0.02, 0.5], [-0.02, 0.5]]), T * 2, "#f6f1e6");
+  const body = kit.extrude(polygon([[-0.05, 0], [0.05, 0], [0.02, 0.5], [-0.02, 0.5]]), T * 2, TRV.bangau_body);
   body.rotation.x = -Math.PI / 2; root.add(body);
-  const neck = kit.extrude(polygon([[-0.015, 0], [0.015, 0], [0.005, 0.22], [0.04, 0.26], [-0.005, 0.24]]), T, "#f6f1e6");
+  const neck = kit.extrude(polygon([[-0.015, 0], [0.015, 0], [0.005, 0.22], [0.04, 0.26], [-0.005, 0.24]]), T, TRV.bangau_body);
   neck.position.set(0, 0, 0.45); root.add(neck);
   const wings: THREE.Group[] = [];
   for (const sx of [-1, 1]) {
     const pv = new THREE.Group();
     pv.position.set(sx * 0.03, 0.01, 0.25);
-    const w = kit.extrude(polygon(cuts.birdWing().map(([x, y]: number[]) => [sx * x * 0.5, y * 0.5] as [number, number])), T, "#efe6d2");
+    const w = kit.extrude(polygon(cuts.birdWing().map(([x, y]: number[]) => [sx * x * 0.5, y * 0.5] as [number, number])), T, TRV.bangau_wing);
     w.rotation.x = -Math.PI / 2;
     pv.add(w);
     root.add(pv);
@@ -374,11 +358,11 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
   const root = new THREE.Group();
   root.name = "travel";
   // ---- light rig (mood driven): key + hemisphere fill
-  const key = new THREE.DirectionalLight("#ffffff", 3);
+  const key = new THREE.DirectionalLight(PAL.lights.key, 3);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
   key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
-  const hemi = new THREE.HemisphereLight("#fff0da", "#b39a78", 0.6);
+  const hemi = new THREE.HemisphereLight(PAL.lights.hemi_sky, PAL.lights.hemi_ground, 0.6);
   root.add(key, key.target, hemi);
   // ---- map stage
   const mapStage = new THREE.Group();
@@ -390,7 +374,7 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
   const scatter = buildScatter(kit, plan.corridor, 1.8, plan.ink, plan.totalS, TRAVEL.worldFps, { seed: plan.spec.seed ?? 11, landmarkRegions: regionsNear, landY: map.landY }, m);
   mapStage.add(tagRole(scatter.root, "dressing"));
   // blob shadow under the plane (reads its height over the page)
-  const blob = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({ color: "#1d140c", transparent: true, opacity: 0.25, depthWrite: false }));
+  const blob = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({ color: PAL.lights.blob_shadow, transparent: true, opacity: 0.25, depthWrite: false }));
   blob.rotation.x = -Math.PI / 2;
   root.add(tagRole(blob, "ignore"));
   // ---- landing set stage (metres): printed ground disc (same ink shader, one palette), backdrop, pop-up houses
@@ -403,7 +387,7 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   setStage.add(tagRole(ground, "ground"));
-  const sky = new THREE.Mesh(new THREE.CylinderGeometry(45, 45, 40, 48, 1, true), new THREE.MeshBasicMaterial({ color: "#cfe0e8", side: THREE.BackSide }));
+  const sky = new THREE.Mesh(new THREE.CylinderGeometry(45, 45, 40, 48, 1, true), new THREE.MeshBasicMaterial({ color: TRV.sky, side: THREE.BackSide }));
   sky.position.y = 19.5;
   setStage.add(tagRole(sky, "sky"));
   const setPieces: { piece: ScatterPiece; obj: THREE.Object3D }[] = [];
@@ -414,8 +398,8 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
     if (Math.hypot(x - 2, z - 6.5) < 3) continue;      // keep the glide-in lane open
     const isHouse = i % 3 !== 2;
     const obj = isHouse
-      ? paperHouse(kit, { w: 2.4, h: 1.9, d: 2.0, wall: ["#efe2c4", "#e6d3b0", "#dcc7a0"][i % 3], roof: dest.palette.roof, trim: "#6b3a22", door: "#4a2c18", windows: 2, seed: i + 3 })
-      : paperTree(kit, 2.6 + rr(i + 7), dest.palette.highland, "#6b4a2e", i + 5);
+      ? paperHouse(kit, { w: 2.4, h: 1.9, d: 2.0, wall: TRV.set_walls[i % 3], roof: dest.palette.roof, trim: TRV.set_trim, door: TRV.set_door, windows: 2, seed: i + 3 })
+      : paperTree(kit, 2.6 + rr(i + 7), dest.palette.highland, TRV.set_trunk, i + 5);
     const hinge = new THREE.Group();
     hinge.position.set(x, 0, z);
     hinge.rotation.y = Math.atan2(-x, -z + 3) + Math.PI;  // face the landing spot
