@@ -176,6 +176,41 @@ bodyFront(p, OUTFIT_RIDER, { mode: "ride_moto", legKickLeft: 0.95, lookDown: tru
 //    Gate: qa_wide_readability.mjs [CANOPY_BALL] [VINE_FLOATING] [RIDER_MIN_SIZE] [ROAD_FRACTION];
 //    checklist: no_pole_tip_at_edge.
 
+//    Prop readability (L-MUS-012 — adu-sawer shipped 7 prop defects that only stills caught, i.e.
+//    a full fix round each: smooth floating durians, a red-on-red rooster comb (RGB distance 24,
+//    read as a red ball), a faceless lion-cat (orange blob), a featureless lele (bent blue pipe),
+//    an unlabeled gift pile (plain cardboard boxes), Bu RT delivering dialogue in side profile
+//    (second eye never visible), text boards cut mid-word at the frame edge). EVERY hero prop
+//    must pass `qa_prop_readability.mjs` BEFORE stills: (a) its declared distinguishing features
+//    MUST exist in the built geometry — durian = spikes + stem, rooster/chicken = comb + beak +
+//    tail + legs, lele = head + eye + fin + whisker + tail, lion-cat = face + mane + tail + ears,
+//    goat = horns + beard + legs; a comb must differ from its body by RGB distance >= 60;
+//    (b) every part must REST on a support (<= 3 cm gap), attach to a sibling, or hang from a
+//    support above (<= 5 cm) — a perched/held position from a `*PosAt` is checked the same way;
+//    (c) a pile/box/shop/sign/board (and an upright sack) MUST carry a label mesh (thin
+//    signBoardTex face plane; literal bg/textCol need WCAG contrast >= 3.0); a tipped sack is
+//    exempt — its spilled contents identify it; (d) a speaking hero who IS the shot's subject
+//    must face the camera (front), never side/back profile while standing — run/walk chase
+//    shots are exempt; (e) a text board's face must be whole or out of frame, never 5-95%
+//    in frame (mid-word cut); (f) every hero prop must be in-frame AND unoccluded AND >= 40 px
+//    tall in at least one still frame. Declare EVERY hero prop via `defineHeroProp` AND build it
+//    in a group named after its id (`<group>.name = "<id>"`) — a declared prop with no locatable
+//    group cannot be checked and FAILS (shared-builder props — shop/structure/sign/board built
+//    by a src/core builder — are exempt as proven builders). Gate: qa_prop_readability.mjs
+//    [PROP_FEATURE] [PROP_FEATURE_LOW_CONTRAST] [PROP_FLOATING] [PROP_LABEL]
+//    [PROP_LABEL_LOW_CONTRAST] [PROP_UNREGISTERED] [FACE_PROFILE_DIALOGUE]
+//    [BOARD_CLIPPED] [PROP_NEVER_VISIBLE]; self-test: `node scripts/qa_prop_readability.mjs --self-test`.
+
+//    VERIFIED-PROPS REUSE RULE (L-MUS-012): the world/layout/seed/dressing of every episode MUST
+//    still be brand new (never copy a street, a denah, or a dressing block), BUT a prop whose
+//    builder lives in src/core/ AND has passed stills QA in a shipped episode MAY be reused —
+//    it passes the readability gate by construction, so reusing it SAVES a fix round instead of
+//    risking one. Registry: experience/verified_props.json (builder + verifying episode + the
+//    stills that proved it). Adding an entry needs: builder in src/core/, a green stills
+//    checklist in the verifying episode, and a lesson entry. Reuse means CALLING the shared
+//    builder (e.g. createMotorbikeRig from src/core/vehicles.ts) — never copy-pasting the prop's
+//    meshes from another episode's world.ts (that is a dressing copy and fails the novelty gate).
+
 // 2. Running/riding away from camera (`-Z`) or facing building away -> use `bodyBack()` (supports `prop`, `mode: "run"`, `hijab`, `caping`!):
 bodyBack(p, { ...OUTFIT_RIDER, hat: "helmet" }, { mode: "ride_moto", armPose: "ride", breath: t, light: lA, editorial: true });
 
@@ -368,6 +403,7 @@ python -u scripts/check_and_render.py --slug <slug> --comp <CompId> --stage pref
 13. `qa_transitions.mjs` (**transitions + time-lock gate HARD-FAILS preflight for Rule-B episodes**, L040, L103–L105 — a declared dissolve `> 15f` (0.5 s) or a legacy `xfade > 15f` fails `[TRANSITION_GHOSTING]`; a backward light step without `timeJump: true` fails `[TIME_JUMP_UNMARKED]`; same-location dissolve `> 8f` warns `[TRANSITION_SAME_SCENE_GHOST]`; legacy episodes warn only)
 13b. `qa_far_field.mjs` + `qa_cast_gender.mjs` (**L122/L123 HARD-FAIL preflight for new episodes**): every `createHorizonEnvironment` call carries `setting:`/`farField:{theme,landmarks}` (the far background must show story-fitting silhouettes, never bare fog; `farField:false` forbidden) and every speaking hero `Outfit` declares `gender` matching the voice model (+ speaker-id prefix). Self-tests: `node scripts/qa_far_field.mjs --self-test`, `node scripts/qa_cast_gender.mjs --self-test`.
 13c. `plan_site.mjs` → `qa_site_plan.mjs` (**L124 HARD-FAIL preflight for new episodes**): run `node scripts/plan_site.mjs --slug <slug> --brief "..."` BEFORE `world.ts`, paste the `SITE_PLAN.md` literals into `createVillageStreet({ ..., site: SITE_PLAN })`, build the 3 `sig_<id>` signatures and show them in shots. Drift/tampering/missing signatures fail; `qa_set_novelty` fails `[TYPOLOGY_REPEAT]` and `[WORLD_TOO_SIMILAR]` (>= 0.55). A different place = a different typology, edges and house DNA, never a recoloured copy of the previous street. Plus `node scripts/qa_floor_plan.mjs <slug>` (**L142–L146, L150 HARD-FAIL preflight for new episodes**, runs right after `qa_site_plan`): the denah itself must vary — `[FLOOR_PLAN_TOO_SIMILAR]` (≥ 0.60 vs the last 6 site-planned episodes), `[BEND_UNFILMED]` / `[LAYOUT_FEATURE_UNFILMED]` (film the bend / plaza / dead end / cross-street — see the per-layout camera table in §1E), `[NO_CROSS_AXIS]` (≥1 shot looking south or east-west), `[S1_COPY_PASTE]` (shot 1 must not copy a previous episode's shot 1). Legacy slugs in `config/gate_baselines.json` → `floor_plan` are report-only.
+13d. `qa_prop_readability.mjs --slug <slug>` (**L-MUS-012 HARD-FAIL preflight for new episodes**): every hero prop must carry its distinguishing features, rest on a support, carry a readable label when it is a pile/box/shop/sign/board, never stage a speaking subject in side/back profile, never cut a text board mid-word at the frame edge, and appear on screen at least once — `[PROP_FEATURE]` / `[PROP_FEATURE_LOW_CONTRAST]` / `[PROP_FLOATING]` / `[PROP_LABEL]` / `[PROP_LABEL_LOW_CONTRAST]` / `[PROP_UNREGISTERED]` / `[FACE_PROFILE_DIALOGUE]` / `[BOARD_CLIPPED]` / `[PROP_NEVER_VISIBLE]`. Self-test: `node scripts/qa_prop_readability.mjs --self-test` (also wired into `qa_contract.mjs` §17).
 14. `qa_blueprint.mjs` (**L118 pre-production blueprint gate HARD-FAILS preflight** when `BLUEPRINT.md` is missing or omits shot frame ranges / active speakers / non-speaker closed-mouth rules / Camera+DoF targets)
 15. `qa_lipsync.mjs` (**L036 + L119 HARD-FAILS preflight** on `words.json` audio drift, stripped `WORDS` `speaker` tags `[LIPSYNC_SPEAKER_STRIPPED]`, or cross-talk `[LIPSYNC_CROSS_TALK]`; **L176**: speech energy in an inter-word gap next to a tagged v3/v4 line only warns `[LIPSYNC_TAG_GAP]` — tag vocalization, not a missing word — and the lines/words token count excludes `[...]` tag tokens; an energetic gap with no tagged line next to it still FAILS)
 16. All v3.1 + v3.2 Anti-Laziness Hard Blockers (`check_v3_anti_laziness_gates`)

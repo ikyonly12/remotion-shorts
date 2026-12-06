@@ -344,6 +344,14 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     # f758 shipped floating canopy balls, floating heads, a black road
     # void, and a pole tip at the frame edge).
     run(["node", "scripts/qa_wide_readability.mjs", "--slug", slug])
+    # L-MUS-012: hero-prop readability — distinguishing features, support
+    # contact, labels, face staging, board clipping, never-visible props
+    # (replays the real world builder + projects the episode's real
+    # cameras; adu-sawer shipped 7 prop-readability defects that only
+    # stills caught: smooth floating durians, red-on-red rooster comb,
+    # faceless lion-cat, featureless lele pipe, unlabeled pile,
+    # side-profile Bu RT, clipped boards).
+    run(["node", "scripts/qa_prop_readability.mjs", "--slug", slug])
     breakdown_ts = os.path.join(ep_dir, "breakdown.ts")
     if os.path.exists(breakdown_ts):
         run(["node", "scripts/qa_breakdown.mjs", breakdown_ts])

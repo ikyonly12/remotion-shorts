@@ -529,4 +529,18 @@ for (const [script, args] of [["scripts/qa_wide_readability.mjs", ["--self-test"
   const r = childProc.spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
   assert.equal(r.status, 0, `${script} ${args.join(" ")} failed:\n${r.stdout}\n${r.stderr}`);
 }
-console.log("[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics, clean commercial release gates, §8 real-episode world audit, §8B bespoke setting / anti-collapse & §9 real-episode set-logic audit §10 channel styles / look bible / story variety & §11 Voice Direction v2 (validator, compiler, directed synthesis, pronunciation layer, audio acting gate, shot-contrast gate) & §12 far-field silhouettes + cast-gender coherence & §13 site-plan typologies / house grammar / edges & §14 floor-plan fingerprint gate (denah similarity, bend filmed, cross-axis, S1 copy-paste) & §15 rider hands on grips (grip anchors, replay gate) & §16 wide-shot readability (canopy clusters, vine stems, rider size, road fraction) verified.");
+// §17 (L-MUS-012) Prop readability: every hero prop must carry its
+// distinguishing features (durian = spikes + stem; rooster = comb + beak +
+// tail; lele = head + eye + fin + whisker + tail; lion-cat = face + mane),
+// rest on a support, carry a readable label when it is a pile/box/shop/
+// sign/board, never stage a speaking subject in side/back profile, never
+// cut a text board mid-word at the frame edge, and appear on screen at
+// least once; the negative controls prove the gate catches all 7 adu-sawer
+// prop defects (smooth floating durians, red-on-red rooster comb, faceless
+// lion-cat, featureless lele pipe, unlabeled pile, side-profile Bu RT,
+// clipped boards) and the positive control proves it passes mau-uduk-gak.
+for (const [script, args] of [["scripts/qa_prop_readability.mjs", ["--self-test"]]]) {
+  const r = childProc.spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+  assert.equal(r.status, 0, `${script} ${args.join(" ")} failed:\n${r.stdout}\n${r.stderr}`);
+}
+console.log("[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics, clean commercial release gates, §8 real-episode world audit, §8B bespoke setting / anti-collapse & §9 real-episode set-logic audit §10 channel styles / look bible / story variety & §11 Voice Direction v2 (validator, compiler, directed synthesis, pronunciation layer, audio acting gate, shot-contrast gate) & §12 far-field silhouettes + cast-gender coherence & §13 site-plan typologies / house grammar / edges & §14 floor-plan fingerprint gate (denah similarity, bend filmed, cross-axis, S1 copy-paste) & §15 rider hands on grips (grip anchors, replay gate) & §16 wide-shot readability (canopy clusters, vine stems, rider size, road fraction) & §17 prop readability (features, support contact, labels, face staging, board clipping, never-visible) verified.");
