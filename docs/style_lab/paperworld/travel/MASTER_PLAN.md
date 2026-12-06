@@ -27,6 +27,15 @@ Progres eksekusi (diperbarui tiap fase):
   29/29 state (scene graph + setiap panggilan gambar tekstur). Gate baru `[PAPER_STYLE_SCHEMA]` (lint, self-test 21).
   C10 diperbaiki di akarnya (M6), travel 27 → 25 masalah. Baseline snapshot pasca-C10: `out/snap_phase2_c10.json`
   (lokal; tulis ulang dengan `--write` sebelum refaktor berikutnya).
+- **Fase 3 bagian 1 selesai 2026-12-07** (69f5f1f): `src/core/paperPrint.ts` = 13 primitif periodik generik + efek cetak
+  (retak lilin, pendaran ikat, tinta tepi, grain); **25 motif Nusantara sebagai data** `config/paper_motifs.json`
+  (6 wilayah: Jawa 8, Sumatra 6, Kalimantan 2, Sulawesi 3, Bali–NT 3, Papua–Maluku 3), palet di Style Pack
+  `palette.print`. Gate `scripts/qa_paper_print.mjs` (nat diuji pasti satu periode, determinisme, kerataan pada peran
+  tercetak, skema, pustaka ≥ 24 / 6 wilayah), self-test 9; L-CLA-012. Tile 1024 px per ulang (0,5 m = 2048 px/m).
+  **Sisa fase 3:** papan motif T1 (komposisi lab baru → `src/Root.tsx`, dikunci muse `root-adu-sawer` s/d 2026-12-08
+  23:06) lalu persetujuan user; motif dipakai bahan di fase 4 (resep). **Fase R** menunggu: R1/R2 mengubah
+  `render-sharded.yml` / `render-ci.mjs` / `check_and_render.py` (yang terakhir dikunci muse s/d 2026-12-09 01:14) dan
+  setiap langkah diukur dengan job benchmark cloud (izin user).
 
 Prinsip yang mengikat semua fase:
 1. **Tanpa hardcode.** Mesin = kode generik. Gaya, palet, motif, aset, dressing, kamera, cahaya, tokoh, musik = DATA (JSON)
