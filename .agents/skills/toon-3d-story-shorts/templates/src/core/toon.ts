@@ -259,7 +259,7 @@ export const thickAngle = (light: number) => Math.atan2(-Math.sin(light) + 0.8, 
 const DEF_LIGHT = rad(-120);
 
 export type Expr = "neutral" | "stern" | "grin" | "laugh" | "whistle" | "nervous" | "shock" | "relief" | "relief_open" | "dazed"
-  | "pained" | "smile" | "smile_closed" | "lick" | "smug" | "tongue_focus" | "jaw_drop" | "eye_roll";
+  | "pained" | "smile" | "smile_closed" | "lick" | "smug" | "tongue_focus" | "jaw_drop" | "eye_roll" | "excited";
 type EyeK = "dot" | "small" | "lid" | "slit" | "happy" | "dash" | "squeeze" | "shock" | "shockHalf" | "spiral";
 export type MouthK = "dash" | "frown" | "smirk" | "smile" | "smileWide" | "grin" | "laugh" | "o" | "O" | "wave" | "teeth" | "lick";
 
@@ -349,6 +349,7 @@ const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: Mou
   tongue_focus: { eye: ["lid", "lid"], brow: [2, -1], mouth: "lick" },
   jaw_drop: { eye: ["shock", "shock"], brow: [-8, -7], mouth: "O" },
   eye_roll: { eye: ["slit", "slit"], brow: [-4, -3], mouth: "dash" },
+  excited: { eye: ["happy", "happy"], brow: [-3, -3], mouth: "grin" },
 };
 
 const halfLid = (k: EyeK): EyeK => (k === "dot" || k === "small" ? "lid" : k === "lid" ? "slit" : k === "shock" ? "shockHalf" : k);
@@ -465,7 +466,7 @@ const faceFront = (
   p: Pen, cx: number, cy: number, W: number, expr: Expr, facing: number, look: number, lid: number,
   brim: boolean, skin: string, o: Outfit, mouthOverride?: MouthK, lookDown = false,
 ) => {
-  const u = W / 100, F = FACE[expr], fx = cx + 7 * u * facing;
+  const u = W / 100, F = FACE[expr] ?? FACE.neutral, fx = cx + 7 * u * facing;
   const ex = (F.eye[0] === "shock" ? 12 : 13) * u, ey = cy + (lookDown ? 3.5 * u : 0);
   for (const side of [-1, 1]) {
     const x = fx + side * ex;
@@ -491,7 +492,7 @@ const faceSide = (
   p: Pen, hx: number, hy: number, W: number, expr: Expr, lid: number, brim: boolean, skin: string, o: Outfit,
   mouthOverride?: MouthK, lookDown = false,
 ) => {
-  const u = W / 100, F = FACE[expr], ex = hx + 27 * u, ey = hy + (lookDown ? 3.5 * u : 0);
+  const u = W / 100, F = FACE[expr] ?? FACE.neutral, ex = hx + 27 * u, ey = hy + (lookDown ? 3.5 * u : 0);
   const kind = eyeKind(F.eye[1], lid);
   eye(p, kind, ex, ey, u, 1, 0.6, skin, lookDown ? 1 : 0);
   drawGlasses(p, o.glasses, ex, ey, 0, u, true);

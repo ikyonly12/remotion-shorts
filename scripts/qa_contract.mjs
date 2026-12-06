@@ -147,6 +147,29 @@ for (const pose of ["arms_crossed", "lean_work", "two_hand_hold", "gossip_whispe
   assert.ok(toonSrc.includes(`"${pose}"`), `Expected expressive ArmPose ${pose} in toon.ts`);
 }
 
+// Every Expr used in an episode world.ts must exist as a key in the FACE
+// table of src/core/toon.ts. A typo (e.g. "excited" before it existed) sails
+// through tsc when written `as Expr` and only explodes at runtime — the
+// mau-uduk-gak stills run crashed on f499 with `FACE[expr].eye` of undefined.
+// This check extracts every `expr: "..."` from every episode world.ts and
+// asserts the value is a FACE key. Mirrors the ArmPose check above.
+{
+  const faceKeys = new Set(
+    [...toonSrc.matchAll(/^\s{2}(\w+): \{ eye: \[/gm)].map((m) => m[1]),
+  );
+  assert.ok(faceKeys.size > 0, "Expected FACE entries in src/core/toon.ts");
+  const epWorlds = fs.readdirSync("src/series").flatMap((slug) => {
+    const p = `src/series/${slug}/world.ts`;
+    return fs.existsSync(p) ? [p] : [];
+  });
+  for (const p of epWorlds) {
+    const src = fs.readFileSync(p, "utf8");
+    for (const m of src.matchAll(/expr:\s*"([^"]+)"/g)) {
+      assert.ok(faceKeys.has(m[1]), `Unknown Expr "${m[1]}" in ${p} — no such key in FACE (src/core/toon.ts)`);
+    }
+  }
+}
+
 const compSrc = fs.readFileSync("src/core/ShortComposition.tsx", "utf8");
 assert.ok(compSrc.includes("grain: false"), "Expected temporal GrainEffect disabled by default in ShortComposition.tsx for <=55MB lean encoding");
 
