@@ -1,0 +1,124 @@
+{
+  "_note": "POST-VOICE 2026-12-06: duration = durasi voice.wav sebenarnya 64.59 dtk (154 kata, wps 2.39). Waktu SFX dipetakan ke kata di words.json baru. Music bed playful_quirky (BUKAN village_folk_comedy — bed itu dipakai identik di >=7 episode: harbolnas, jamu, gorengan, hampir-menang, hihu, kampung-bentar-doang, kentongan, warung-toa, kampung-nyiram; playful_quirky = vibraphone + pizzicato + brush swing, cocok untuk komedi + sains ringan ini). Ringtone (a) TIDAK dipakai: voice mulai 0.13 dtk jadi tidak ada slot dering bersih sebelum hook maupun sebelum 'Besoknya' (49.17) — diganti notif 0.6 dtk di t=0.0. Klik tombol juga tidak dipakai (slot yang sama).",
+  "duration": 64.59,
+  "music": {
+    "bpm": 112,
+    "duck_db": -5.5,
+    "genre": "playful_quirky",
+    "sections": [
+      {
+        "end": 4.0,
+        "energy": "hook",
+        "start": 0.0
+      },
+      {
+        "end": 23.83,
+        "energy": "groove",
+        "start": 4.0
+      },
+      {
+        "end": 34.88,
+        "energy": "peak",
+        "start": 23.83
+      },
+      {
+        "end": 49.17,
+        "energy": "groove",
+        "start": 34.88
+      },
+      {
+        "end": 64.59,
+        "energy": "payoff",
+        "start": 49.17
+      }
+    ],
+    "seed": 606,
+    "target_lufs": -24.5
+  },
+  "sfx": [
+    {
+      "file": "src/series/mau-uduk-gak/audio/sfx/e_notif_good_782969.mp3",
+      "gain_db": -12.0,
+      "kind": "notif",
+      "note": "Blip panggilan masuk di hook (L1 'Mau uduk nggak?' mulai 0.13) — CC0 qubodup",
+      "t": 0.0
+    },
+    {
+      "dur": 64.59,
+      "file": "src/series/mau-uduk-gak/audio/sfx/f_ambience_countryside_birds_841639.mp3",
+      "gain_db": -20.0,
+      "kind": "ambience",
+      "loop": true,
+      "note": "Bed ambience kampung pagi (burung + ayam jauh) sepanjang episode — CC0 vhio, 307.8 dtk, di-loop",
+      "t": 0.0
+    },
+    {
+      "file": "src/series/mau-uduk-gak/audio/sfx/b_motor_idle_soft_450018.mp3",
+      "gain_db": -16.0,
+      "kind": "motor_idle",
+      "note": "Bu Siti diam di atas motor selama tawar-menawar telepon (L2-L5, 1.27-11.79) — CC0 kyles, 10.3 dtk",
+      "t": 1.27
+    },
+    {
+      "clip_dur": 7.0,
+      "file": "src/series/mau-uduk-gak/audio/sfx/b_motor_passby_fast_405019.mp3",
+      "gain_db": -15.0,
+      "kind": "motor_passby",
+      "note": "Rombongan sekampung datang bawa motor (L10 'Lima menit kemudian, sekampung datang', 23.83) — CC0 kyles, dipotong 7 dtk pertama [gain diturunkan 2026-12-06: peak driver limiter, mix pertama -14.73 LUFS]",
+      "t": 23.83
+    },
+    {
+      "dur": 40.76,
+      "file": "public/sfx/ambience/warung_crowd_murmur.ogg",
+      "gain_db": -17.0,
+      "kind": "ambience",
+      "loop": true,
+      "note": "Murmur kerumunan warga di warung, dari kedatangan sekampung sampai akhir — Public-Domain thore (bank repo)",
+      "t": 23.83
+    },
+    {
+      "dur": 0.4,
+      "gain_db": -11.0,
+      "kind": "whoosh",
+      "note": "Transisi masuk cutaway edukasi Lab Suara (L12 'Namanya mondegreen', 35.18) [gain diturunkan 2026-12-06: peak driver limiter, mix pertama -14.73 LUFS]",
+      "seed": 31,
+      "t": 35.0
+    },
+    {
+      "dur": 0.4,
+      "gain_db": -11.0,
+      "kind": "whoosh",
+      "note": "Transisi lompat waktu 'Besoknya' (L14 mulai 49.17) [gain diturunkan 2026-12-06: peak driver limiter, mix pertama -14.73 LUFS]",
+      "seed": 32,
+      "t": 49.0
+    },
+    {
+      "clip_dur": 2.5,
+      "file": "public/sfx/animal/rooster_real.ogg",
+      "gain_db": -16.0,
+      "kind": "rooster",
+      "note": "Kokok ayam penanda pagi berikutnya (L14 'Besoknya') — Public-Domain alys (bank repo) [gain diturunkan 2026-12-06: peak driver limiter, mix pertama -14.73 LUFS]",
+      "t": 49.17
+    },
+    {
+      "dur": 0.14,
+      "gain_db": -10.0,
+      "kind": "pop",
+      "note": "Aksen huruf terakhir ejaan 'K!' (54.43-54.86) [gain diturunkan 2026-12-06: peak driver limiter, mix pertama -14.73 LUFS]",
+      "seed": 51,
+      "t": 54.43
+    },
+    {
+      "clip_dur": 3.0,
+      "file": "src/series/mau-uduk-gak/audio/sfx/d_laugh_group_333394.mp3",
+      "gain_db": -16.0,
+      "kind": "laugh",
+      "note": "Tawa kelompok saat Bu Siti sadar (L15 '[laughs] Oh, uduk!', 55.61) — CC0 jayfrosting, dipotong 3 dtk [gain diturunkan 2026-12-06: peak driver limiter, mix pertama -14.73 LUFS]",
+      "t": 55.61
+    }
+  ],
+  "slug": "mau-uduk-gak",
+  "target_lufs": -14.2,
+  "title": "Mau Uduk Gak? (Mondegreen)",
+  "voice_fx": []
+}

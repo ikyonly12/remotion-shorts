@@ -1,0 +1,343 @@
+{
+  "engine": "elevenlabs",
+  "model": "eleven_multilingual_v2",
+  "direction_version": 2,
+  "config_sha": "2bd0d53d0fef1e5e52cefdfe8fda5aa26ce431f09b868a144c477f7fcff5d629",
+  "lines_sha": "067bed379e81859cce191be341c6e6fc4157715d086fa4f5eaa014a914e29a17",
+  "generated_at": "2026-12-06T08:46:14.042543+00:00",
+  "pronounced_as": [
+    "Namanya mondegrin. Kuping dengar samar, otak menebak kata yang paling familiar.",
+    "Sylvia rait menamainya tahun sembilan belas lima empat. Itu fonemik restorésyen, otak menambal suara yang hilang. woren membuktikannya tahun sembilan belas tujuh puluh.",
+    "Sambil mengeja: u, de, u, ka!"
+  ],
+  "lines": [
+    {
+      "line": 0,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "hook_punchy",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Buka menyambar langsung dari telepon, seolah penonton ikut mengangkatnya.",
+      "pause_before": 0.06,
+      "beats": [],
+      "tags": [
+        "excited"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 1,
+      "speaker": "bu_siti",
+      "voice": "id_ibu_gosip",
+      "voice_id": "GUayVlRERCW3lAyesWtW",
+      "model": "eleven_multilingual_v2",
+      "emotion": "cheerful_casual",
+      "energy": 3,
+      "pace": "fast",
+      "intent": "Yakin penuh menjawab hal lain, tanpa sadar sudah salah dengar.",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.44,
+        "similarity_boost": 0.78,
+        "style": 0.34,
+        "speed": 1.197,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 2,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_multilingual_v2",
+      "emotion": "authority",
+      "energy": 3,
+      "pace": "fast",
+      "intent": "Mengoreksi tegas sambil menahan kesal, menekankan kata yang benar.",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.4,
+        "similarity_boost": 0.78,
+        "style": 0.46,
+        "speed": 1.176,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 3,
+      "speaker": "bu_siti",
+      "voice": "id_ibu_gosip",
+      "voice_id": "GUayVlRERCW3lAyesWtW",
+      "model": "eleven_multilingual_v2",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Bingung sebentar, lalu menebak lagi dengan kata yang lebih familiar.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.42,
+        "similarity_boost": 0.78,
+        "style": 0.32,
+        "speed": 1.1,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 4,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_multilingual_v2",
+      "emotion": "authority",
+      "energy": 3,
+      "pace": "fast",
+      "intent": "Makin tegas mengoreksi, suara naik karena ini salah dengar kedua.",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.4,
+        "similarity_boost": 0.78,
+        "style": 0.46,
+        "speed": 1.176,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 5,
+      "speaker": "bu_siti",
+      "voice": "id_ibu_gosip",
+      "voice_id": "GUayVlRERCW3lAyesWtW",
+      "model": "eleven_multilingual_v2",
+      "emotion": "cheerful_casual",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Tetap yakin dengan tebakan ketiganya, seolah itu sudah pasti.",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.44,
+        "similarity_boost": 0.78,
+        "style": 0.34,
+        "speed": 1.14,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 6,
+      "speaker": "pak_udin",
+      "voice": "id_warga_heboh",
+      "voice_id": "iosIJW5fLfXgUX0A76C9",
+      "model": "eleven_multilingual_v2",
+      "emotion": "cheerful_casual",
+      "energy": 3,
+      "pace": "fast",
+      "intent": "Tetangga ikut salah paham dengan riang, memperbesar kekacauan.",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.44,
+        "similarity_boost": 0.78,
+        "style": 0.34,
+        "speed": 1.197,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 7,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_multilingual_v2",
+      "emotion": "sarcastic",
+      "energy": 3,
+      "pace": "fast",
+      "intent": "Menyindir keadaan sambil mengoreksi, kesal tapi masih menahan tawa.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.36,
+        "similarity_boost": 0.78,
+        "style": 0.52,
+        "speed": 1.155,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 8,
+      "speaker": "bu_siti",
+      "voice": "id_ibu_gosip",
+      "voice_id": "GUayVlRERCW3lAyesWtW",
+      "model": "eleven_multilingual_v2",
+      "emotion": "deadpan",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Datar menggabungkan ketiga salah dengar sekaligus, makin salah makin yakin.",
+      "pause_before": 0.25,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.62,
+        "similarity_boost": 0.78,
+        "style": 0.1,
+        "speed": 0.988,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 9,
+      "speaker": "pak_udin",
+      "voice": "id_warga_heboh",
+      "voice_id": "iosIJW5fLfXgUX0A76C9",
+      "model": "eleven_v3",
+      "emotion": "excited",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Melaporkan kerumunan dengan heboh, seperti komentator kejadian.",
+      "pause_before": 0.05,
+      "beats": [],
+      "tags": [
+        "excited"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 10,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "rueful",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Pasrah total, satu keluhan panjang setelah kekacauan pecah.",
+      "pause_before": 0.3,
+      "beats": [],
+      "tags": [
+        "sighs"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 11,
+      "speaker": "pak_udin",
+      "voice": "id_warga_heboh",
+      "voice_id": "iosIJW5fLfXgUX0A76C9",
+      "model": "eleven_multilingual_v2",
+      "emotion": "explain_calm",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Menjelaskan nama efeknya dengan tenang supaya fakta menempel.",
+      "pause_before": 0.3,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.56,
+        "similarity_boost": 0.78,
+        "style": 0.18,
+        "speed": 1.026,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 12,
+      "speaker": "pak_udin",
+      "voice": "id_warga_heboh",
+      "voice_id": "iosIJW5fLfXgUX0A76C9",
+      "model": "eleven_multilingual_v2",
+      "emotion": "explain_calm",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Menyebut sumber dan mekanisme kedua dengan rapi, tanpa terburu-buru.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.56,
+        "similarity_boost": 0.78,
+        "style": 0.18,
+        "speed": 1.026,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 13,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "excited",
+      "energy": 5,
+      "pace": "fast",
+      "intent": "Bangga mengeja huruf demi huruf, kemenangan kecil setelah seharian salah paham.",
+      "pause_before": 0.05,
+      "beats": [
+        0.4
+      ],
+      "tags": [
+        "excited"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 14,
+      "speaker": "bu_siti",
+      "voice": "id_ibu_gosip",
+      "voice_id": "GUayVlRERCW3lAyesWtW",
+      "model": "eleven_v3",
+      "emotion": "realization",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Sadar mendadak sambil tertawa pada diri sendiri, semua teka-teki runtuh.",
+      "pause_before": 0.25,
+      "beats": [],
+      "tags": [
+        "laughs"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 15,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_multilingual_v2",
+      "emotion": "deadpan",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Button akhir yang kering, lalu menoleh ke penonton menyuruh mencoba sendiri.",
+      "pause_before": 0.5,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.64,
+        "similarity_boost": 0.78,
+        "style": 0.06,
+        "speed": 0.968,
+        "use_speaker_boost": true
+      }
+    }
+  ]
+}
