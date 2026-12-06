@@ -53,6 +53,11 @@
 
 ---
 
+### [2026-12-06 ~13:55 WIB] Muse — Freesound API key VERIFIED (custom.freesound connector, no repo commit)
+- **What:** user supplied a Freesound API key via secure entry (key value never in chat, files or repo). First registration (`custom_header:Authorization`) failed every call with HTTP 401 — Freesound's header form needs a `Token ` prefix the surrogate mechanism cannot add. Re-registered as `query_param:token`.
+- **Verification:** helper `~/workspace/custom-connectors/custom.freesound/bin/freesound.py search rain` → HTTP 200, 6246 CC0 results (first 5 ids 856405, 467177, 467176, 467171, 467169). Connector doc `~/workspace/custom-connectors/custom.freesound/CONNECTOR.md` completed with verified commands.
+- **For other LLMs:** use the helper for authenticated Freesound search (CC0 filter). Do NOT paste the key anywhere; it lives only in the vault connection `custom.freesound`. Token auth covers search, metadata and previews; original-file downloads need OAuth2 (not set up). The repo script `scripts/fetch_cc0_sfx.py` stays API-free.
+
 ### [2026-12-06 ~03:39 WIB] Muse (render worker) — harbolnas RENDER + VERIFIKASI + LEARN: DELIVERED
 - **Render:** dispatched ONLY via `check_and_render.py --stage render` (checklist gate re-verified GREEN 28/28 + 24/24, exit 0); GitHub Actions empty before dispatch; run `47563581664` (render-sharded.yml, 20 shards × concurrency 2, scale 1.0, frames 0–2091, crf 18, mix.wav), ~29.7 min wall-clock, conclusion success. Stitch verified: 2092 frames exactly (no short-stitch).
 - **Final video:** `out/final/harbolnas-duabelas-duabelas/harbolnas-duabelas-duabelas-1080p.mp4` — 34,089,015 bytes (32.51 MB), 1080×1920 @30fps, 2092 frames, 69.733 s, h264+aac 48kHz; audio correlation 0.99908 vs mix (lag 0), −14.3 LUFS / LRA 3.9 / peak −1.2 dBFS; `short_qa.py` exit 0 (no black/frozen frames, no silences; DoF 0.57 in ref range 0.35–0.60 — first episode with DoF in range after jamu 0.86 / hampir-menang 1.07).
