@@ -1,228 +1,293 @@
-# MASTER PLAN: Dunia Kertas 3D setara video referensi (mesin SKILL lintas-LLM)
+# MASTER PLAN v2: Dunia Kertas 3D setara video referensi (mesin SKILL lintas-LLM)
 
-Status: RENCANA, belum dieksekusi. Ditulis 2026-12-06 oleh `claude` setelah T1/T2 travel pertama (run 47651591609, 47653691901)
-dinilai user "kacau banget". Eksekusi di sesi baru, bertahap, setiap fase punya kriteria keluar yang terukur.
+Status: RENCANA, belum dieksekusi. v1 2026-12-06; **v2 2026-12-07** setelah user menolak v1 ("cuma segitu?") dan meminta
+pemindaian ulang yang jauh lebih dalam. Dasar: T1/T2 travel pertama (run 47651591609, 47653691901) yang dinilai
+"kacau banget". Eksekusi di sesi baru, bertahap; setiap fase punya kriteria keluar terukur.
 
 Prinsip yang mengikat semua fase:
-1. **Tanpa hardcode.** Mesin = kode generik. Gaya, palet, motif, aset, dressing, kamera, cahaya, tokoh = DATA (JSON) yang
-   dibaca mesin. LLM mana pun memproduksi video dengan menulis data + menjalankan perintah, tidak pernah mengedit kode inti.
-2. **Ukur, jangan berdebat** (skill `style-lab`). Setiap keluhan jadi angka atau gate dengan kode `[...]` dan baris `FIX:`.
-3. **Render cloud-only**, tier T0 → T1 → T2 → T3, setiap job cloud dengan izin user. Paralel aman (40 job, `dispatch_id`).
+1. **Tanpa hardcode.** Mesin = kode generik. Gaya, palet, motif, aset, dressing, kamera, cahaya, tokoh, musik = DATA (JSON)
+   yang dibaca mesin. LLM mana pun memproduksi video dengan menulis data + menjalankan perintah, tanpa mengedit kode inti.
+2. **Ukur, jangan berdebat** (skill `style-lab`). Setiap temuan di §2 punya cek: gate dengan kode `[...]` + `FIX:`,
+   atau angka dengan pita, atau tanda eksplisit "selera, user yang menilai".
+3. **Render cloud-only**, tier T0 → T1 → T2 → T3, setiap job cloud dengan izin user (paralel aman: 40 job, `dispatch_id`).
 4. **Satu bug = satu gate + satu lesson** (`experience/lessons.d/<agent>/`).
-5. Tidak membuat episode untuk menguji sistem: semua uji di fixture.
+5. Tidak membuat episode untuk menguji sistem; semua uji di fixture.
+6. **Tidak ada placeholder yang lolos ke T1.** Aset/tokoh yang belum final dirender hanya di lembar katalog, bukan di adegan.
 
 ---
 
-## 1. Hasil pemindaian referensi (`Downloads/paper contoh traveling.mp4`)
+## 1. Cara pemindaian v2 (bisa diulang siapa pun)
 
-60 s, 1280×720, 30 fps, stereo 48 kHz. Isinya perjalanan Odyssey sebagai SATU diorama kertas yang menyambung:
-Troya terbakar → kapal di laut → gua Cyclops → domba → Sirene → badai + Poseidon → Scylla → pusaran → dunia arwah → Ithaka.
-Frame pindaian (tidak di-commit, repo publik + hak cipta): `out/ref_scan/odyssey/` (6 lembar kontak 1 fps + 4 frame penuh).
+- Referensi `Downloads/paper contoh traveling.mp4`: 60 s, 1280×720, 30 fps, AAC stereo 48 kHz.
+- Deteksi cut (`ffmpeg select=gt(scene,0.18)`): cut di 4,7 / 7,2 / 17,2 / 22,2 / 24,7 / 27,2 / 29,7 / 32,2 / 34,7 /
+  37,2 / 42,2 / 46,9 / 49,7 / 52,2 / 54,7 / 57,2 s → **17 shot, rata-rata 3,5 s**, ritme hampir tetap ~2,5 s (dipotong ke musik).
+- Per shot 3 frame (awal/tengah/akhir), lembar kontak 1 fps, 4 frame penuh, crop 100 % ref vs kita, strip klip kita
+  10 fps di sekitar cut: `out/ref_scan/odyssey/` + scratchpad sesi. **Frame referensi tidak di-commit** (repo publik, hak cipta).
+- Angka: skrip numpy/OpenCV (detail high-pass, gradien, saturasi, colourfulness, luma pct, profil DOF per baris,
+  k-means palet LAB, kadens gerak, audio LUFS/spektrum/flatness/onset/lebar stereo) + `video_bench.py`.
+  Fase 0 meng-commit skrip ini sebagai `scripts/ref_scan.py` agar pemindaian berulang identik.
 
-### 1.1 Angka (12 frame sampel, skala 640 px; `video_bench.py` untuk gerak)
+### 1.1 Tabel angka (referensi vs travel kita)
 
-| metrik | referensi | travel kita (T1) | rasio | arti |
+| dimensi | metrik | referensi | kita | rasio / arti |
 |---|---|---|---|---|
-| detail di pita tajam (high-pass) | 13,9 | 2,7 | 0,19× | permukaan kita polos, referensi penuh cetakan |
-| gradien tekstur rata-rata | 6,7 | 0,9 | 0,13× | tidak ada motif/garis/serat yang terbaca |
-| saturasi (HSV S, 0–255) | 117 | 64 | 0,55× | warna kita pucat |
-| colourfulness | 39,6 | 22,9 | 0,58× | palet kita sempit |
-| luma p5 (hitam) | 16 | 55 | 3,4× terlalu terang | kita "berkabut susu", referensi punya hitam dalam |
-| luma p50 | 84 | 95 | ≈ | eksposur tengah sudah dekat |
-| kamera %w/s (T2 klip) | 18,7 | 4,2 | 0,22× | kamera kita terlalu lambat |
-| flow benda %w/s | 26,2 | 9,7 | 0,37× | dunia kita kurang bergerak |
-| parallax | 0,64 | 0,98 | 1,5× | sudah cukup |
-| shot rata-rata | 4,6 s (11 shot) | – | | |
-
-### 1.2 Pengamatan mata (yang membuat referensi terlihat "mahal")
-
-1. **Bukan peta datar dari atas.** Kamera oblik 20–45° ke bawah, DEKAT dengan subjek. Kapal mengisi 25–45 % frame, bukan
-   10–15 %. Rencana awal kita (aturan repo papercraft: top-down, subjek 10–15 %) adalah gaya lain. Ini akar masalah #1.
-2. **Setiap permukaan adalah ilustrasi cetak.** Laut = lapisan kertas biru dengan motif pusaran + garis tinta; ombak =
-   potongan kartu berlapis dengan puncak krem; lantai = batu/bata bermotif; kain layar bergaris + lambang; tepi potong terlihat.
-   Kita: warna rata + garis tipis. Akar masalah #2.
-3. **Kepadatan berlapis.** Setiap frame punya 4–6 lapis kedalaman: benda latar depan blur (asap spiral, batu, tiang),
-   subjek tajam di tengah, set padat di belakangnya, siluet jauh. Tidak ada area kosong. Kita: lapangan hijau kosong.
-4. **Konstruksi kartu berlapis.** Objek tersusun dari banyak potongan tipis bertebal, dengan detail kecil
-   (dayung, tali, pendayung, jendela, ornamen). Kita: kotak + segitiga polos.
-5. **Tokoh = boneka potong dengan wajah tercetak**, ekspresif, terbaca di ukuran frame. Kita: kepala cakram hitam.
-6. **Cahaya sinematik per lokasi.** Lampu praktis (api, obor) menyinari sekitar, rim light, kabut/haze, partikel
-   (bara, kilau, hujan), grade per suasana (ungu malam, biru badai, emas Ithaka). Hitam dalam, saturasi kaya.
-7. **Dunia menyambung.** Pindah lokasi = kamera bergerak menyusuri meja diorama, lewat pusaran, atau badai.
-   Tidak ada "potong ke panggung lain yang kosong".
-8. **Gerak.** Dolly/track pelan dan mantap di samping subjek; benda latar depan lewat memberi parallax; air, layar,
-   api, asap selalu bergerak; mulus 30 fps.
-9. **Kedalaman lensa.** Tilt-shift kuat (pita tajam tipis), bokeh lembut, kilau partikel.
-
-Terjemahan ke kita: Nusantara (bukan Yunani), 9:16 (bukan 16:9), pesawat kertas + Kirana/Kancil/Bangau (bukan kapal),
-motif Indonesia (mega mendung, kawung, parang, truntum, tumpal, songket, ombak, ukir) menggantikan motif Yunani.
-
-### 1.3 Diagnosis sistem kita (audit kode 2026-12-06)
-
-| masalah | bukti | akar |
-|---|---|---|
-| hardcode | `TRAVEL` (30+ konstanta) di `src/core/paperTravel.ts`; set pendaratan = loop 16 rumah/pohon dengan warna hex dan ukuran literal; langit `#cfe0e8`; awan 12 buah posisi literal; 53 warna hex literal di 4 file inti | gaya ditanam di kode |
-| permukaan polos | `printMaterial` hanya pensil→warna + garis; tidak ada pustaka motif | tidak ada sistem "cetak" |
-| set kosong | dressing hanya ring 16 benda; tidak ada lapis depan/tengah/belakang | tidak ada mesin set dressing |
-| kamera salah konsep | pitch 46–54°, dist 8,8–20, subjek 10–15 % | mengikuti repo papercraft, bukan referensi |
-| tokoh placeholder | `paperPuppet` kepala cakram tanpa wajah; T6 membelakangi kamera | tidak ada sistem wajah/kostum cetak + aturan arah hadap |
-| pucat | luma p5 55 vs 16; saturasi 0,55× | lensa/grade tidak diukur ke pita referensi |
-| dunia terputus | map → wipe awan → panggung terpisah | model dunia dua skala |
-| gate buta kualitas | semua gate T0 lolos padahal hasil jelek | gate memeriksa geometri, bukan kepadatan/detail/warna |
-
-Catatan risiko lain: `docs/style_lab/paperworld/ref_frames/*.png` (frame referensi galeri) sudah ter-commit di repo PUBLIK;
-pertimbangkan dipindah ke penyimpanan lokal (keputusan user).
+| detail | energi high-pass di pita tajam | 13,9 | 2,7 | 0,19× permukaan polos |
+| detail | gradien tekstur rata-rata | 6,7 | 0,9 | 0,13× tidak ada motif/garis/serat |
+| warna | saturasi HSV | 117 | 64 | 0,55× pucat |
+| warna | colourfulness | 39,6 | 22,9 | 0,58× palet sempit |
+| warna | kroma palet 8 klaster (LAB) | 17,8 | 11,1 | 0,62× |
+| tonal | rentang lightness palet | 175 | 134 | 0,77× kontras kurang |
+| tonal | luma p5 (hitam) | 16 | 55 | 3,4× "kabut susu" |
+| tonal | luma p50 | 84 | 95 | ≈ |
+| lensa | porsi baris tajam (DOF) | 0,48 | 0,35 | kita terlalu blur, detail tenggelam |
+| lensa | puncak/median ketajaman | 2,3 | 3,9 | blur kita terlalu kuat relatif |
+| gerak | kamera %w/s (T2) | 18,7 | 4,2 | 0,22× terlalu lambat |
+| gerak | flow benda %w/s | 26,2 | 9,7 | 0,37× dunia kurang hidup |
+| gerak | parallax | 0,64 | 0,98 | OK |
+| gerak | kadens (frame tertahan) | 0 % | 0 % | OK, mulus |
+| ritme | shot rata-rata | 3,5 s (17) | 6 s (1) | |
+| audio | LUFS terintegrasi | −14,1 | −14,8 | ≈ |
+| audio | energi 20–80 Hz | 46 % | 19 % | kurang bobot sinematik |
+| audio | spectral flatness | 0,023 (nada/musik) | 0,156 (noise) | kita tanpa musik |
+| audio | lebar stereo (side/mid) | −2,8 dB | −4,4 dB | kita lebih sempit |
+| audio | rentang dinamik per detik | 10,9 dB, lembah −34 dB di 42 s | datar | ref punya arc |
 
 ---
 
-## 2. Arsitektur sasaran: "Style Pack" berbasis data
+## 2. Katalog temuan (setiap baris = cek + fase). Total 92.
+
+Kolom "cek": `G` = gate statis/probe T0, `S` = metrik still T1, `V` = metrik klip T2 (`video_bench`), `U` = selera user.
+
+### A. Konsep dan penceritaan (yang membuat referensi terasa "film", bukan demo)
+| # | temuan | ref | kita | cek | fase |
+|---|---|---|---|---|---|
+| A1 | perjalanan = montase cerita, setiap shot punya KEJADIAN (kuda masuk, kapal kabur, mata ditusuk, domba lolos, sirene, petir, Scylla, pusaran, arwah, panahan, reuni) | 17 kejadian | 0 (pesawat cuma terbang) | G `[PAPER_SHOT_NO_BEAT]` | 1, 8 |
+| A2 | arc perjalanan: berangkat → bahaya bertingkat → klimaks → tiba → resolusi + kartu judul | ada | tidak ada | G skema `beats[]` | 8 |
+| A3 | kontras skala: makhluk raksasa (Cyclops, Poseidon) vs kapal kecil | sering | tidak | U + resep skala | 4, 8 |
+| A4 | color script per lokasi (ungu malam → krem laut → ungu gua → teal → biru badai → violet arwah → emas Ithaka) | jelas | dua mood pudar | G `[PAPER_COLOR_SCRIPT_FLAT]` (jarak palet antar beat) | 7 |
+| A5 | kartu judul dalam set (papan ODYSSEY) | ada | tidak | data `title_card` | 9 |
+| A6 | ritme dipotong ke musik (~2,5 s) | ya | tidak ada musik | V onset vs cut | 7b |
+| A7 | referensi 16:9 tanpa narasi; kita 9:16 + narasi + subtitle | – | – | keputusan desain: zona aman subtitle | 8 |
+
+### B. Model dunia dan set
+| # | temuan | ref | kita | cek | fase |
+|---|---|---|---|---|---|
+| B1 | satu diorama menyambung; pindah lokasi lewat kamera/wipe, tanpa panggung kosong | ya | peta → wipe → panggung kosong terpisah | U + desain dunia | 5 |
+| B2 | bukan peta datar top-down: oblik 20–45°, dekat | ya | pitch 46–54°, jauh | G pita kamera | 8 |
+| B3 | 4–6 lapis kedalaman per frame (depan blur / subjek / set / siluet) | ya | 1–2 | G `[PAPER_DEPTH_LAYERS]` | 5 |
+| B4 | benda depan (occluder) lewat di tepi frame | sering | tidak pernah | G `[PAPER_NO_FOREGROUND]` | 5, 8 |
+| B5 | kepadatan: ratusan props kecil (kapak, meja, roti, amfora, obor) | ya | 16 benda | S `[PAPER_EMPTY_FRAME]` | 5 |
+| B6 | set pendaratan kita: lapangan hijau kosong, langit abu datar `#cfe0e8` | – | ya | S + G | 5, 7 |
+| B7 | darat peta kita: garis-garis sejajar seperti kardus, tidak terbaca sebagai pensil | – | ya | U papan motif | 3 |
+| B8 | laut ref: beberapa lapis kartu ombak yang bergoyang + motif pusaran + garis tinta | ya | bidang teal + kurva gelap | S detail + G lapis air | 3, 7 |
+| B9 | latar jauh berupa siluet berlapis (kota, tebing, gunung) | ya | kosong/fog | G `[PAPER_FAR_EMPTY]` | 5 |
+| B10 | arsitektur interior terbuka (istana tanpa atap) untuk sudut oblik | ya | tidak ada | resep | 4 |
+
+### C. Permukaan, material, konstruksi kertas
+| # | temuan | ref | kita | cek | fase |
+|---|---|---|---|---|---|
+| C1 | setiap permukaan bermotif cetak (meander, pusaran, bata, batu, kain) | ya | warna rata | S `[PAPER_FLAT_SURFACE]` | 3 |
+| C2 | garis tinta (outline + arsir) pada benda dan tokoh | ya | tidak | S rasio tepi tinta | 3 |
+| C3 | tekstur gigi kertas (cat air, felt, kardus, kraft) terlihat di 100 % | ya | serat samar, tekstur 512 px | S detail mikro | 3 |
+| C4 | beberapa jenis stok kertas dalam satu frame | ya | satu | data `materials.json` | 3 |
+| C5 | tepi potong bertebal + offset shadow antar lapis | ya | ada tapi tipis | S + U | 4 |
+| C6 | kartu sedikit melengkung/tidak sempurna (buatan tangan) | ya | sempurna lurus | data `imperfection` | 4 |
+| C7 | aset tersusun banyak potongan (dayung, tali, pendayung, jendela, ornamen) | ya | kotak + segitiga | U katalog + G jumlah part | 4 |
+| C8 | kepala Kirana: silinder faset poligon terlihat, abu tanpa tekstur ("plastik") | – | ya | G segmen min + material wajib bertekstur | 6 |
+| C9 | Bangau terbaca sebagai 3 lembar putih, bukan burung | – | ya | U katalog | 4, 6 |
+| C10 | potongan putih tipis liar melayang di samping pesawat (T1, T5, strip klip) | – | ya | G `[PAPER_STRAY_CARD]` (kartu tanpa induk/terlalu tipis di frustum) | 2 |
+| C11 | ukuran tekstur `TEX = 512` → buram di 1080×1920 | – | ya | G texel density px/px ≥ 1 | 3 |
+
+### D. Tokoh dan akting
+| # | temuan | ref | kita | cek | fase |
+|---|---|---|---|---|---|
+| D1 | wajah tercetak ekspresif (mata ber-putih, alis, janggut, mulut) | ya | cakram hitam kosong | G `[PAPER_FACE_BLANK]` | 6 |
+| D2 | tokoh menghadap/3⁄4 ke kamera di shot tokoh | ya | T6 membelakangi | G `[PAPER_FACE_AWAY]` | 6, 8 |
+| D3 | akting anggota tubuh (mendayung, memanah, angkat tangan, menunjuk) | ya | duduk diam | G `[PAPER_CAST_STATIC]` | 6 |
+| D4 | kerumunan dengan variasi (prajurit, arwah, pelamar) | ya | tidak ada | G anti-klon | 5, 6 |
+| D5 | kostum bermotif + warna identitas tokoh | ya | blok warna | data `cast/*.json` | 6 |
+| D6 | tokoh terbaca di ukuran frame (≥ 8 % tinggi untuk tokoh utama di shot medium) | ya | ~2 % di travel | G ukuran per jenis shot | 8 |
+| D7 | makhluk/hewan khas (domba, sirene, Scylla) dengan siluet kuat | ya | Kancil kotak | U katalog | 4, 6 |
+| D8 | desain final Kirana/Kancil/Bangau belum ada | – | – | keputusan user | 6 |
+
+### E. Cahaya, grade, atmosfer, FX
+| # | temuan | ref | kita | cek | fase |
+|---|---|---|---|---|---|
+| E1 | hitam dalam (p5 16) | ya | p5 55 | S `[PAPER_MILKY_BLACKS]` | 7 |
+| E2 | saturasi/kroma kaya | ya | 0,55× | S `[PAPER_PALE]` | 7 |
+| E3 | lampu praktis (api, obor, jendela) menyinari sekitar + flicker | ya | tidak ada | G `[PAPER_NO_PRACTICAL]` di mood malam | 7 |
+| E4 | rim/back light memisahkan subjek dari latar | ya | tidak | S kontras tepi subjek | 7 |
+| E5 | bayangan kontak gelap + bayangan jatuh tegas | ya | lembut, kotak bayangan 2048 untuk area ±24 unit | S + G texel bayangan | 7 |
+| E6 | partikel: bara, kilau, debu, hujan, daun, burung | ya | tidak | G `[PAPER_DEAD_WORLD]` | 7 |
+| E7 | api kertas animasi on-twos, asap spiral kertas | ya | tidak | resep FX | 4, 7 |
+| E8 | petir: flash frame + bentuk kertas | ya | ada flash di mood, tanpa bentuk | resep | 7 |
+| E9 | haze/kabut kedalaman berwarna per mood | ya | haze hampir mati | S kontras jauh/dekat | 7 |
+| E10 | grade per lokasi sesuai color script | ya | blend 2 mood → abu-biru suram | S jarak palet | 7 |
+| E11 | renderer `NoToneMapping` + grade buatan; tanpa kurva filmic | – | ya | S rentang tonal | 7 |
+| E12 | DOF: pita tajam ref 48 % frame, kita 35 % + blur lebih kuat → detail hilang | – | ya | S profil DOF | 7 |
+
+### F. Kamera dan komposisi
+| # | temuan | ref | kita | cek | fase |
+|---|---|---|---|---|---|
+| F1 | ukuran subjek 25–45 % frame | ya | 10–15 % (pesawat), Kirana tak terbaca | G `[PAPER_SUBJECT_SIZE]` | 8 |
+| F2 | variasi ukuran shot (wide, medium, close-up tokoh) | ya | satu jenis | G sebaran ukuran shot | 8 |
+| F3 | gerak: push-in pelan, track samping, orbit kecil, crane; satu gerak tegas per shot | ya | glide + crane turun lambat | V kamera %w/s per shot | 8 |
+| F4 | kecepatan kamera 18,7 %w/s | ya | 4,2 | V | 8 |
+| F5 | komposisi: subjek di sepertiga, bingkai depan di tepi, latar padat di atas | ya | subjek kecil di tengah, kosong | G heuristik komposisi 9:16 | 8 |
+| F6 | adaptasi 9:16: gerak vertikal (crane/tilt) menggantikan pan horizontal; zona aman subtitle bawah 22 % | – | belum | G `[PAPER_SUBTITLE_ZONE_BUSY]` | 8 |
+| F7 | sudut rendah dramatis untuk makhluk raksasa | ya | tidak | data grammar | 8 |
+
+### G. Transisi
+| # | temuan | ref | kita | cek | fase |
+|---|---|---|---|---|---|
+| G1 | wipe = kartu kertas penuh layar yang MENYAPU (awan, ombak, asap ungu), parallax berlapis, ±0,5 s | ya | blok awan bergerak vertikal | V + U | 8 |
+| G2 | tepi wipe kita: pita persegi panjang navy lurus terlihat di frame awal | – | ya | S `[PAPER_WIPE_HARD_EDGE]` | 8 |
+| G3 | transisi sambung gerak (kamera menyusuri meja ke lokasi berikut) | ya | tidak | data `transition: travel_sweep` | 8 |
+| G4 | pusaran sebagai transisi ke dunia lain | ya | tidak | resep FX | 7, 8 |
+
+### H. Gerak dunia (mikro-animasi)
+| # | temuan | ref | kita | cek | fase |
+|---|---|---|---|---|---|
+| H1 | air selalu bergerak (lapis ombak bobbing, motif bergeser) | ya | statis | G `[PAPER_DEAD_WORLD]` | 7 |
+| H2 | kain/layar/bendera berkibar | ya | tidak | resep FX angin | 7 |
+| H3 | kawanan (burung, domba, ikan) | ya | tidak | resep `flock` | 7 |
+| H4 | flow benda 26 %w/s | ya | 9,7 | V | 7, 8 |
+| H5 | pop-up/ink-in kita terjadi tapi kecil dan jauh → tidak terbaca | – | ya | U + G ukuran pop-up di frame | 5 |
+
+### I. Audio
+| # | temuan | ref | kita | cek | fase |
+|---|---|---|---|---|---|
+| I1 | digerakkan musik orkestral (flatness 0,023), bukan ambience | ya | hanya bed + SFX | G `[PAPER_NO_SCORE]` | 7b |
+| I2 | bobot sub-bass 46 % energi | ya | 19 % | V spektrum | 7b |
+| I3 | arc dinamik (lembah −34 dB di dunia arwah, puncak di klimaks) | ya | datar | V kurva loudness vs beat | 7b |
+| I4 | stereo lebar (−2,8 dB) | ya | −4,4 dB | V | 7b |
+| I5 | SFX disinkron ke kejadian (petir, panah, ombak) | ya | sinkron ke ink/pop-up saja | G sinkron kejadian | 7b |
+| I6 | cut di ketukan musik | ya | – | V | 7b |
+| I7 | narasi kita (ElevenLabs) + ducking + subtitle harus menyatu dengan skor | – | belum diuji di travel | G ducking | 9 |
+
+### J. Teknis render dan encode
+| # | temuan | bukti | cek | fase |
+|---|---|---|---|---|
+| J1 | `antialias: false` tanpa FXAA/SMAA/TAA → tepi bergerigi + kilau di tepi tipis | `TravelLab.tsx:88`, `PaperLab.tsx:452` | S aliasing tepi | 7 |
+| J2 | `TEX = 512` untuk tekstur kertas | `paperWorld.ts:61` | G texel density | 3 |
+| J3 | shadow map 2048 untuk kotak ±(dist×1,2) → bayangan lembek/terputus | `paperTravel.ts` | G texel bayangan | 7 |
+| J4 | klip T2 skala 0,5 → detail tidak bisa dinilai; T1 skala 1 tapi DOF menutupi | – | aturan tier: probe detail di skala 1 | 1 |
+| J5 | anggaran render CPU (SwiftShader): 2–3 s/frame di skala 0,5 sekarang; scene padat akan berat | run 47653691901 | G `[PAPER_RENDER_BUDGET]` | 4 |
+| J6 | encode final 7 Mbps: tekstur padat + grain bisa pecah blok | belum diuji | V tes encode | 9 |
+| J7 | 53 warna hex + 30+ konstanta gaya di kode inti | audit | G `[PAPER_HARDCODED_LITERAL]` | 2 |
+
+### K. Proses (mengapa hasil jelek bisa sampai ke cloud)
+| # | temuan | cek | fase |
+|---|---|---|---|
+| K1 | target diambil dari aturan repo papercraft, bukan dari analisis referensi (tahap S0 dilewati) | fase 0 wajib sebelum kode | 0 |
+| K2 | gate T0 hanya geometri → "PASS" untuk hasil sampah | gate kualitas §3 | 1 |
+| K3 | tidak ada storyboard/animatik: langsung kode → render | tahap `board` (still per beat dari data) | 8 |
+| K4 | aset tidak pernah direview sendiri (katalog) sebelum dipakai di adegan | lembar katalog T1 | 4 |
+| K5 | lembar review tanpa frame referensi berdampingan (travel belum punya ref_frames) | ref lokal berdampingan di sheet (tidak di-commit) | 0, 1 |
+| K6 | placeholder ikut T1/T2 | aturan prinsip 6 + G | 6 |
+| K7 | fixture tanpa shot list/beat; rute dipilih bebas | fixture v2 dari beat sheet | 9 |
+| K8 | tidak ada snapshot still yang disetujui untuk regresi | `approved/` + `look_compare` drift | 9 |
+| K9 | satu agen menebak sendiri; tidak ada checklist referensi tertulis sebelum membangun | REF_ANALYSIS + checklist 92 temuan ini | 0 |
+
+### L. Kesiapan SKILL lintas-LLM
+| # | temuan | cek | fase |
+|---|---|---|---|
+| L1 | belum ada kontrak data (scene/style/resep/cast/musik) yang terdokumentasi | skema JSON + contoh | 10 |
+| L2 | belum ada pustaka aset/motif/tipologi yang bisa ditambah lewat JSON | `[PAPER_RECIPE_SCHEMA]` | 2–5 |
+| L3 | belum ada uji "agen baru" (LLM lain membuat fixture hanya dari SKILL.md) | uji penerimaan | 10 |
+| L4 | gate harus punya `--self-test` dan pesan `FIX:` yang bisa diikuti model lemah | konvensi | semua |
+| L5 | determinisme: seed per scene, tanpa `Math.random`/jam dinding | G yang sudah ada + lint | 2 |
+
+---
+
+## 3. Arsitektur sasaran: "Style Pack" berbasis data
 
 ```
 config/paper_style/<style_id>/          <- SATU paket gaya (data saja), dipilih oleh scene/episode
-  look.json        grade, lensa (DOF band), pita metrik target, partikel default
+  look.json        grade (kurva filmic), lensa/DOF, pita metrik target (§1.1), partikel default, AA
   lights.json      rig per mood: key/fill/rim, lampu praktis, kabut, volumetrik
-  camera.json      grammar shot (track_alongside, push_in, orbit_reveal, crane_down, sweep_transition, ...)
-                   dengan pita (fov, pitch, jarak, ukuran subjek, kecepatan %w/s) + aturan komposisi 9:16
+  color_script.json  palet per jenis lokasi/beat + aturan transisi warna
+  camera.json      grammar shot (track_alongside, push_in, orbit_reveal, crane_down, low_hero, close_face,
+                   sweep_transition) + pita (fov, pitch, jarak, ukuran subjek, %w/s) + komposisi 9:16 + zona subtitle
+  transitions.json wipe kartu (awan, ombak, asap, pusaran), sweep dunia, dissolve; durasi + lapis parallax
   motifs.json      pustaka motif cetak (parameter generator, bukan gambar)
-  materials.json   permukaan -> motif + palet + garis tinta + serat + tepi potong
-  recipes/*.json   aset kit-of-parts (rumah gadang, joglo, honai, pinisi, perahu, candi, pohon, batu, ombak, awan...)
-  dressing/*.json  aturan dressing per tipologi tempat (kepadatan per lapis kedalaman, klaster, props pahlawan, occluder depan)
-  cast/*.json      lembar tokoh (proporsi, kostum bermotif, wajah: mata/alis/mulut/ekspresi, palet)
-config/paper_map.json + paper_world_state.json   (sudah ada) peta Nusantara + posisi channel
+  materials.json   permukaan -> motif + palet + tinta + stok kertas + serat + tepi potong + ketidaksempurnaan
+  recipes/*.json   aset kit-of-parts (arsitektur, kendaraan, flora, batu, air, langit, FX, makhluk)
+  dressing/*.json  aturan dressing per tipologi (kepadatan per lapis, klaster, props pahlawan, occluder, siluet jauh)
+  cast/*.json      lembar tokoh (proporsi, kostum bermotif, wajah + ekspresi, rig sendi, pose/aksi)
+  score.json       skor musik: tema, instrumen (gamelan + orkestra sintetis CC0), arc per beat, ketukan cut
+config/paper_map.json + paper_world_state.json   (ada) peta Nusantara + posisi channel
 src/lab/paperworld/*.json                         fixture uji (bukan episode)
 ```
 
 Mesin (kode generik, `src/core/paper*.ts`, milik `claude`):
 
-| modul | tugas | baru/ubah |
+| modul | tugas | status |
 |---|---|---|
-| `paperStylePack.ts` | memuat + memvalidasi paket gaya, menggabungkan default ← paket ← override scene | baru |
-| `paperPrint.ts` | generator motif prosedural (canvas 2D, deterministik per seed) → tekstur atlas: motif Nusantara, air pusaran, ombak, bata/batu/kayu/ijuk/genteng, cat air, arsir tinta, serat | baru |
-| `paperRecipe.ts` | perakit aset dari resep JSON: lapisan kartu bertebal, tepi potong, bagian berulang (dayung, jendela), motif per bagian; instancing + atlas | baru |
-| `paperDressing.ts` | mesin set dressing: tipologi → sebaran berlapis (depan/tengah/belakang/siluet), kepadatan target, jalur kosong untuk subjek, seed; tanpa tabrakan | baru |
-| `paperCharacter.ts` | boneka potong dari lembar tokoh: wajah tercetak (ekspresi, kedip, mulut), kostum bermotif, sendi, arah hadap ke kamera | ganti `paperPuppet`/`paperAnimal` placeholder |
-| `paperFx.ts` | air berlapis bergerak, api kertas on-twos, asap spiral, hujan, bara/kilau, angin pada layar/bendera | baru (pakai `paperCraftLife` vendor) |
-| `paperLightRig.ts` | rig cahaya dari mood + lampu praktis dari resep (api, obor, jendela), kabut, grade filmic ke pita | ubah `paperMood`/`paperAtmos` |
-| `paperShot.ts` | grammar kamera dari `camera.json`: lintasan mulus, komposisi 9:16, occluder depan yang lewat, transisi menyusuri dunia | ganti kamera di `paperTravel` |
-| `paperTravel.ts` | perjalanan sebagai rangkaian shot di dunia diorama yang menyambung (tanpa panggung kosong terpisah) | refaktor besar |
+| `paperStylePack.ts` | muat + validasi paket, gabung default ← paket ← override scene | baru |
+| `paperPrint.ts` | generator motif prosedural deterministik → atlas tekstur resolusi tinggi (≥ 2048, mip) | baru |
+| `paperRecipe.ts` | perakit aset dari resep: lapis kartu bertebal, tepi potong, offset shadow, lengkung, bagian berulang, instancing | baru |
+| `paperDressing.ts` | dressing berlapis + siluet jauh + occluder depan + jalur kosong subjek, seed, tanpa tabrakan | baru |
+| `paperCharacter.ts` | boneka potong: wajah cetak + ekspresi + kedip/mulut, kostum, sendi, aksi, hadap kamera | ganti `paperPuppet`/`paperAnimal` |
+| `paperFx.ts` | air berlapis, api, asap, hujan, petir, bara/kilau, angin kain, kawanan, pusaran | baru (pakai vendor `paperCraftLife`) |
+| `paperLightRig.ts` | rig per mood + praktis + rim + kabut; kurva filmic; AA (SMAA/FXAA) | ubah `paperMood`/`paperAtmos`/lensa |
+| `paperShot.ts` | grammar kamera + komposisi 9:16 + transisi | ganti kamera `paperTravel` |
+| `paperBeats.ts` | beat sheet → shot list → kejadian per shot (aksi tokoh, FX, SFX, musik) | baru |
+| `paperScore.ts` + `scripts/paper_score.py` | skor dari `score.json` (synth CC0), cut di ketukan, arc dinamik | baru |
+| `paperTravel.ts` | perjalanan = rangkaian beat di dunia menyambung | refaktor besar |
 
-Kontrak untuk LLM produksi: menulis `scene.json` (lokasi, rute, tokoh, mood, shot semantik) + memilih `style_id`.
-Tidak menulis kode. Kalau butuh aset baru: menulis resep JSON baru (divalidasi gate), bukan kode.
+Kontrak untuk LLM produksi: menulis `scene.json` (beat, lokasi, rute, tokoh, aksi, mood, shot semantik) + memilih
+`style_id`. Aset baru = resep JSON baru (divalidasi). Tidak menulis kode.
+
+## 4. Gate kualitas (pita = rasio terhadap referensi, disimpan di `look.json`, bukan di kode)
+
+Still T1 (`look_compare.py` diperluas, skala 1): `[PAPER_DETAIL_LOW]` ≥ 0,7× · `[PAPER_FLAT_SURFACE]` ≥ 0,6× ·
+`[PAPER_PALE]` 0,8–1,2× · `[PAPER_MILKY_BLACKS]` p5 ≤ 1,5× · `[PAPER_EMPTY_FRAME]` ≤ 0,3 · profil DOF pita tajam
+0,8–1,2× · `[PAPER_WIPE_HARD_EDGE]` · `[PAPER_COLOR_SCRIPT_FLAT]` · aliasing tepi.
+
+Probe T0 (tanpa WebGL): `[PAPER_SUBJECT_SIZE]` · `[PAPER_DEPTH_LAYERS]` ≥ 4 · `[PAPER_NO_FOREGROUND]` ·
+`[PAPER_FAR_EMPTY]` · `[PAPER_FACE_AWAY]` · `[PAPER_FACE_BLANK]` · `[PAPER_CAST_STATIC]` · `[PAPER_DEAD_WORLD]` ≥ 2 ·
+`[PAPER_NO_PRACTICAL]` · `[PAPER_STRAY_CARD]` · `[PAPER_SHOT_NO_BEAT]` · `[PAPER_SUBTITLE_ZONE_BUSY]` ·
+`[PAPER_CAMERA_SPEED]` · texel density tekstur/bayangan.
+
+Statis: `[PAPER_HARDCODED_LITERAL]` · `[PAPER_RECIPE_SCHEMA]` · `[PAPER_NO_SCORE]` · determinisme.
+
+Klip T2 (`video_bench` + audio): kamera/flow 0,7–1,3× · cut-di-ketukan · spektrum (sub-bass ≥ 0,7×) · arc loudness ·
+lebar stereo · `[PAPER_RENDER_BUDGET]` (ms/frame dari log cloud).
 
 ---
 
-## 3. Gate kualitas baru (keluhan → angka; semua dengan `--self-test`)
+## 5. Fase eksekusi
 
-Pita = rasio terhadap referensi, disimpan di `config/paper_style/<style>/look.json` (bukan di kode gate).
-
-| kode | mengukur | tempat | pita awal |
+| fase | isi | keluar (terukur) | sesi |
 |---|---|---|---|
-| `[PAPER_DETAIL_LOW]` | energi high-pass di pita tajam | still T1 | ≥ 0,7× ref |
-| `[PAPER_FLAT_SURFACE]` | gradien tekstur rata-rata | still T1 | ≥ 0,6× ref |
-| `[PAPER_PALE]` | saturasi + colourfulness | still T1 | 0,8–1,2× ref |
-| `[PAPER_MILKY_BLACKS]` | luma p5 | still T1 | ≤ 1,5× ref |
-| `[PAPER_EMPTY_FRAME]` | porsi area datar tanpa detail | still T1 | ≤ 0,3 |
-| `[PAPER_SUBJECT_SIZE]` | tinggi subjek di frame per jenis shot | probe T0 (proyeksi bbox) | dari `camera.json` |
-| `[PAPER_DEPTH_LAYERS]` | jumlah lapis kedalaman berisi benda di frustum | probe T0 | ≥ 4 |
-| `[PAPER_NO_FOREGROUND]` | ada occluder depan di shot track | probe T0 | per jenis shot |
-| `[PAPER_FACE_AWAY]` | wajah tokoh bicara/utama menghadap kamera (normal · arah kamera) | probe T0 | > 0,3 |
-| `[PAPER_DEAD_WORLD]` | elemen bergerak di frame (air/api/asap/partikel) | probe T0 | ≥ 2 |
-| `[PAPER_CAMERA_SPEED]` | kecepatan kamera %w/s | probe T0 + `video_bench` T2 | 0,7–1,3× pita shot |
-| `[PAPER_HARDCODED_LITERAL]` | warna hex / angka gaya di `src/core/paper*.ts` non-vendor di luar file default | statis | 0 |
-| `[PAPER_RECIPE_SCHEMA]` | resep/dressing/cast/motif valid + referensi motif ada | statis | – |
-| `[PAPER_RENDER_BUDGET]` | ms per frame dari log render cloud (SwiftShader, CPU) | T1 | ≤ batas di `look.json` |
+| 0 | `scripts/ref_scan.py` + `REF_ANALYSIS.md` (17 shot: waktu, kejadian, sudut, ukuran subjek, gerak, transisi, cahaya, palet, lapis) + `ref_bench_odyssey.json` + terjemahan Nusantara per shot | tabel 17 shot lengkap; skrip mengulang angka §1.1 | 1 |
+| 1 | gate kualitas §4 (still + probe) dengan self-test; jalankan pada T1/T2 lama → harus GAGAL di semua temuan yang relevan | ≥ 30 temuan §2 tertangkap otomatis | 1–2 |
+| 2 | Style Pack loader + skema; pindahkan semua literal; perbaiki C10 (kartu liar) | `[PAPER_HARDCODED_LITERAL]` = 0 (blok); render identik | 1–2 |
+| 3 | `paperPrint` ~24 motif Nusantara + material berlapis + atlas ≥ 2048 | papan motif T1 lolos detail/flat; user setuju | 2 |
+| 4 | `paperRecipe` + katalog aset (≥ 20 resep: arsitektur 6 wilayah, pesawat kertas, perahu, pinisi, flora, batu, ombak, awan, asap, api, makhluk) + anggaran render | lembar katalog T1 disetujui; budget aman | 2–3 |
+| 5 | `paperDressing` + dunia diorama menyambung + ink-in di atas diorama padat | empty/depth/foreground/far lolos di semua probe | 2 |
+| 6 | `paperCharacter` + lembar tokoh final (desain disetujui user) + aksi | face/away/static lolos; close-up disetujui | 2 |
+| 7 | cahaya/grade/AA/FX (air, api, asap, hujan, petir, partikel, angin, kawanan, pusaran) | pale/blacks/dead-world/DOF/aliasing lolos di 4 mood | 2 |
+| 7b | skor musik + SFX kejadian + arc + stereo | no-score/spektrum/arc/stereo lolos | 1–2 |
+| 8 | `paperBeats` + `paperShot` + transisi + travel ulang; tahap board (still per beat) sebelum klip | board disetujui; T2 kamera/flow 0,7–1,3× | 2–3 |
+| 9 | fixture v2 (Jawa → laut → Sumatra, 6–8 beat, ~20 s, narasi + subtitle) → T2 per bagian → T3; tes encode; snapshot `approved/` | user menilai "setara referensi"; semua gate hijau | 1–2 |
+| 10 | SKILL lintas-LLM + uji agen baru | agen lain membuat fixture baru hanya dari SKILL.md, gate hijau | 1 |
 
-`look_compare.py` (skill style-lab) diperluas dengan metrik detail/gradien/flat-share agar sama untuk semua gaya.
+Perkiraan 18–24 sesi. Setelah fase 2, fase 3/4/6/7b bisa paralel antar agen (file terpisah, lock per area).
 
----
+## 6. Keputusan user yang dibutuhkan
+1. Kamera travel ikut referensi (oblik 20–45°, subjek 25–45 %), tinggalkan aturan top-down 10–15 %? Rekomendasi: YA.
+2. Dunia diorama menyambung menggantikan "peta + panggung terpisah"? Rekomendasi: YA.
+3. Travel = montase BERCERITA (setiap shot ada kejadian) bukan sekadar terbang? Rekomendasi: YA.
+4. Desain Kirana/Kancil/Bangau: arahan/gambar dari user, atau sistem mengusulkan 2–3 varian still?
+5. Musik: skor sintetis CC0 (gamelan + orkestra) dibuat sistem? Atau sumber lain yang user pilih?
+6. Anggaran render: ≤ 2× waktu sekarang per frame di skala 1 (instancing + atlas)? Kalau lebih: shard lebih banyak.
+7. Frame referensi galeri yang sudah ter-commit di repo publik (`docs/style_lab/paperworld/ref_frames/`): pindah ke lokal?
 
-## 4. Fase eksekusi (urut; setiap fase lolos T0 dulu)
-
-### Fase 0: Kunci referensi menjadi data (1 sesi, tanpa cloud)
-- `docs/style_lab/paperworld/travel/REF_ANALYSIS.md`: daftar 11 shot referensi (waktu, jenis, sudut, ukuran subjek,
-  gerak, transisi, cahaya, lapis kedalaman) + terjemahan Nusantara per shot.
-- `ref_bench_odyssey.json`: angka §1.1 (skrip yang menghitungnya ikut di-commit, frame tidak).
-- Keluar: tabel shot lengkap + file bench + pita awal di `look.json`.
-
-### Fase 1: Alat ukur dulu (1 sesi)
-- Perluas `look_compare.py` + gate §3 (detail, flat, pale, blacks, empty) dengan self-test.
-- Probe T0: subjek, lapis kedalaman, foreground, arah wajah, dunia hidup, kecepatan kamera.
-- Gate `[PAPER_HARDCODED_LITERAL]` (mode laporan dulu, lalu blok setelah Fase 2).
-- Jalankan pada still T1 lama → semua harus GAGAL (bukti alat ukurnya benar).
-- Keluar: gate menangkap semua masalah yang dilihat user di run 47651591609.
-
-### Fase 2: Style Pack + buang hardcode (1–2 sesi)
-- Loader `paperStylePack.ts` + skema + gate `[PAPER_RECIPE_SCHEMA]`.
-- Pindahkan semua konstanta/warna gaya dari `paperTravel`, `paperMap`, `paperPuppet`, `paperAnimal`, `paperWorld` ke
-  paket `paperworld3d_nusantara` (nilai tetap sama dulu → render identik, dibuktikan T0).
-- Keluar: `[PAPER_HARDCODED_LITERAL]` = 0 dan diaktifkan sebagai blok.
-
-### Fase 3: Pustaka cetak (motif) (2 sesi)
-- `paperPrint.ts`: ~20 generator (mega mendung, kawung, parang, truntum, ceplok, tumpal, songket, ombak pusaran,
-  garis tinta laut, bata, batu kali, kayu serat, ijuk, genteng, anyaman bambu, cat air bergradasi, arsir, serat kertas,
-  tepi potong). Parameter dari `motifs.json`, warna dari palet wilayah.
-- Material dari `materials.json`; laut berlapis (dasar + motif + garis tinta + kilau).
-- T1: papan uji motif (still) + still laut/darat.
-- Keluar: `[PAPER_DETAIL_LOW]` dan `[PAPER_FLAT_SURFACE]` ≥ pita pada still papan uji.
-
-### Fase 4: Resep aset kit-of-parts (2–3 sesi)
-- `paperRecipe.ts` + resep awal: pesawat kertas (bertekstur, lipatan, tepi), rumah gadang, joglo, rumah panggung,
-  honai, pinisi, perahu nelayan, candi, masjid kayu, pohon kelapa/beringin/bambu, batu karang, gunung berlapis,
-  ombak berlapis, awan mega mendung, asap spiral, api kertas.
-- Instancing + atlas tekstur (anggaran render CPU, `[PAPER_RENDER_BUDGET]`).
-- T1: lembar katalog aset (satu still per 6 aset).
-- Keluar: user menyetujui katalog; budget ms/frame aman.
-
-### Fase 5: Mesin set dressing + dunia menyambung (2 sesi)
-- `paperDressing.ts` + aturan per tipologi (pesisir, sawah, hutan, pasar, kampung, keraton, gunung, laut).
-- Model dunia: satu meja diorama Nusantara; wilayah = blok diorama padat di atas cetakan laut/darat;
-  ink-in tetap (pensil → warna → pop-up) tetapi DI ATAS diorama padat, bukan peta kosong.
-- Keluar: `[PAPER_EMPTY_FRAME]`, `[PAPER_DEPTH_LAYERS]` lolos di semua probe fixture.
-
-### Fase 6: Tokoh (2 sesi, butuh desain dari user)
-- `paperCharacter.ts`: wajah tercetak (ekspresi, kedip, mulut), kostum bermotif, sendi, aturan hadap kamera.
-- Lembar tokoh Kirana, Kancil, Bangau di `cast/*.json` (desain final diajukan sebagai still untuk disetujui).
-- Keluar: `[PAPER_FACE_AWAY]` = 0; user menyetujui still close-up tiap tokoh.
-
-### Fase 7: Cahaya, grade, FX (1–2 sesi)
-- Rig cahaya per mood + lampu praktis + kabut/volumetrik; grade ke pita (hitam dalam, saturasi kaya).
-- `paperFx.ts`: air bergerak, api, asap, hujan, bara/kilau, angin pada kain.
-- Keluar: `[PAPER_PALE]`, `[PAPER_MILKY_BLACKS]`, `[PAPER_DEAD_WORLD]` lolos di 3 mood (hangat, malam, badai).
-
-### Fase 8: Kamera + perjalanan ulang (2 sesi)
-- `camera.json` + `paperShot.ts`: track_alongside (subjek 25–40 %), push_in, orbit_reveal, crane_down,
-  sweep_transition menyusuri dunia; komposisi 9:16 (depan bawah, subjek tengah, cakrawala/latar atas).
-- `paperTravel.ts` jadi rangkaian shot di dunia menyambung; reveal tinggi tetap oblik; tanpa panggung kosong.
-- Keluar: T2 klip `video_bench`: kamera dan flow 0,7–1,3× referensi, `static_share` 0.
-
-### Fase 9: Fixture akhir + T3 + kunci gaya (1 sesi)
-- Fixture travel v2: Jawa → laut → Sumatra, 3 mood, 1 kota tujuan, ~20 s.
-- T2 per bagian tersulit, lalu T3 penuh (lewat `check_and_render.py`).
-- Kunci gaya: style card v1.0, bench, pita, lessons.
-- Keluar: user menilai "setara referensi"; semua gate hijau.
-
-### Fase 10: Paket SKILL lintas-LLM (1 sesi)
-- `.agents/skills/<paperworld skill>/SKILL.md`: kontrak data (scene/style/resep/cast), perintah, tier, gate, contoh,
-  cara menambah aset/motif/tipologi lewat JSON; sinkron template (`sync_skill.py`), tanpa slug privat.
-- Uji "LLM baru": satu agen lain (muse/agy) membuat fixture baru hanya dari SKILL.md → gate hijau tanpa bantuan.
-
-Perkiraan: 15–20 sesi kerja. Fase 3, 4, 5, 6 bisa paralel antar agen setelah Fase 2 (file terpisah, lock per area).
-
----
-
-## 5. Keputusan yang dibutuhkan dari user sebelum Fase 5/8
-
-1. **Sudut kamera perjalanan**: ikuti referensi (oblik 20–45°, dekat, subjek 25–40 %) dan tinggalkan aturan
-   top-down 10–15 % dari repo papercraft? Rekomendasi: YA, karena itulah yang membuat referensi terlihat mahal.
-2. **Dunia menyambung** (satu meja diorama Nusantara) menggantikan "peta + panggung pendaratan terpisah"? Rekomendasi: YA.
-3. **Desain tokoh final** Kirana/Kancil/Bangau: user memberi arahan/gambar, atau sistem mengusulkan 2–3 varian still?
-4. **Anggaran render**: scene padat lebih berat (runner CI tanpa GPU, WebGL di CPU). Terukur sekarang (T2 run 47653691901):
-   45 frame per shard pada skala 0,5 = 2,5–4 menit per job termasuk ~1,5 menit setup (≈ 2–3 s/frame). Batas yang
-   diusulkan: ≤ 2× itu per frame pada skala 1, dengan instancing + atlas. Setuju?
-5. **Frame referensi galeri** yang sudah ter-commit di repo publik: dipindah ke lokal?
-
-## 6. Aturan kerja di sesi baru
+## 7. Aturan kerja di sesi eksekusi
 - Baca: `AGENTS.md`, `comms/README.md`, skill `style-lab`, file ini, `STYLE_CARD_paperworld3d.md`.
-- `AGENT_ID=claude`; lock area bersama sebelum menyentuh; log di `comms/claude.md`; stage path sendiri saja.
-- Setiap job cloud: izin user, lewat `check_and_render.py` (paralel aman).
-- Satu fase per putaran review user; bukti = angka + still, bukan klaim.
+- `AGENT_ID=claude`; lock area bersama; log `comms/claude.md`; stage path sendiri.
+- Job cloud: izin user, lewat `check_and_render.py`.
+- Satu fase per putaran review; bukti = angka + still berdampingan dengan referensi lokal.
+- Katalog §2 adalah checklist hidup: setiap temuan ditandai `gate:`, `angka:` atau `selera:` saat ditutup.
