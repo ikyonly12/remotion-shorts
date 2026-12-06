@@ -514,8 +514,15 @@ export function cameraFor(shotId: number, f: number): Cam {
       // The look shifts 0.2 m east ([-3.8, -13.2] -> [-3.6, -13.3]) so
       // Pak RT's head stays fully in frame at u=1 after the drift
       // (the east move alone put his head at ndc 0.98 — [CAMERA_HEAD_CROP]).
+      // L-MUS-013 (correction, R2 stills): the 0.6 m move was NOT enough
+      // — a blue pos-ronda post still covers half of Pak RT's face for
+      // the WHOLE shot (s_1511/s_1539/s_1567), and the orange bar is
+      // still at the left edge. The camera moves a further 1.0 m east
+      // (x -4.6 -> -3.6) so the sightline to Pak RT clears the post
+      // (the post falls ~26 deg left of the look = out of the 19 deg
+      // half-FOV); the look recentres on Pak RT ([-3.4, -13.4]).
       return driftCam(
-        fullCam({ pos: [-4.6, 1.5, -11.2], look: [-3.6, 1.4, -13.3], fov: 38 }),
+        fullCam({ pos: [-3.6, 1.5, -11.2], look: [-3.4, 1.4, -13.4], fov: 38 }),
         u,
         { push: 0.1, fovDelta: -1.0 },
       );
