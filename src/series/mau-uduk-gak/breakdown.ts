@@ -105,8 +105,8 @@ export const LAMP_POS: V3 = [3.4, 0, 1.5]; // street lamp, east road edge near t
 export const TRASH_POS: V3 = [-6.8, 0, -8.2]; // trash can, warung lot south-east corner
 export const ANTHURIUM_POS: V3 = [-7.6, 0, -13.8]; // potted plant, warung lot north-west corner
 export const FERN_WARUNG_POS: V3 = [-7.6, 0, -8.6]; // fern, warung lot south-west corner
-export const ANTHURIUM_TERAS_POS: V3 = [-3.2, 0, 78.6]; // terrace pot (clear of the house radius)
-export const FERN_TERAS_POS: V3 = [3.2, 0, 78.6]; // terrace pot (clear of the house radius)
+export const ANTHURIUM_TERAS_POS: V3 = [-1.2, 0, 83.0]; // terrace pot flanking Pak RT against the house front (2.77 m from the house centre — clear of the 2.0 m house radius; was [-3.2, 0, 78.6], out of frame in every S19/S20 still)
+export const FERN_TERAS_POS: V3 = [1.2, 0, 83.0]; // terrace pot flanking Pak RT against the house front, below window1 (was [3.2, 0, 78.6], out of frame in every S19/S20 still)
 export const CUTAWAY_ORIGIN: V3 = [0, 0, 140];
 export const CUTAWAY_CORE: V3 = [0, 1.35, 140];
 
@@ -221,7 +221,7 @@ export const LOCATIONS: LocationBible[] = [
     hazardCorridors: [{ id: "jalan_depan_teras", axis: "z", centerCoord: 76.5, halfWidth: 1.0 }],
     hazardWatchlist: [
       "Teras set is a SEPARATE small set at z=80 (own coordinates + mutually exclusive .visible group with the street) — never co-visible with the street (L090)",
-      "S19 is a timeJump (Besoknya) — macro HP on the terrace table, then dolly to MCU; the HP is >= 0.5 m from Pak RT's base (G9)",
+      "S19 is a timeJump (Besoknya) — macro HP on the terrace table, then dolly-out to a WIDE terrace reveal (HP + table + east pot + windows + wall + eave + Pak RT in frame); S20 is his medium shot on the terrace; the HP is >= 0.5 m from Pak RT's base (G9)",
       "Terrace light is morning (08:00, fresh angle) — distinct from the main midday street light, same bright daylight family",
     ],
   },
@@ -317,8 +317,8 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 10, label: "Callback — Besoknya, U-D-U-K!", locationId: "teras_rt", mood: MORNING_WARM,
-    camera: { pos: [0, 1.55, 77.8], look: [0, 1.45, 80.5], fov: 24, roll: 0 },
-    beatIntent: "TimeJump (Besoknya): macro HP on the terrace table, dolly to MCU Pak RT on the terrace — 'Besoknya, saya telepon lagi. Sambil mengeja: U, D, U, K!'",
+    camera: { pos: [0, 1.55, 76.3], look: [0, 1.45, 80.5], fov: 40, roll: 0 },
+    beatIntent: "TimeJump (Besoknya): macro HP on the terrace table, dolly-out to a wide terrace reveal (table + pot + windows + wall + eave + Pak RT), then medium shot of Pak RT on the terrace — 'Besoknya, saya telepon lagi. Sambil mengeja: U, D, U, K!'",
     speakingActor: { id: "pak_rt", pos: TERAS_RT_POS, isDialogue: true },
     maxSinglePoseSec: 1.7,
     xfade: 0,

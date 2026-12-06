@@ -509,37 +509,44 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S19 Teras RT, timeJump (Besoknya): macro HP on the terrace table,
       // pull-back reveal — FIXED look on the phone's SCREEN surface
       // (z = HP z - 0.05, just north of the phone's north face), camera
-      // pulls back north + fov widens 34->42, DoF racks phone -> face, and
-      // Pak RT is revealed in the background (south-west). S20 is already
-      // his MCU (spelling), so the reveal lands there. The old dolly
-      // (look macro -> MCU) is dropped: the sightline gate's path sweep
-      // interpolates look LINEARLY first->last, and the straight line from
-      // the screen (on the phone's north face) to Pak RT's face (south of
-      // the phone) passes THROUGH the phone's body (hpTerasBody) — no look
-      // endpoint fixes it, and the eased-look arc only fixes the actual
-      // path, not the gate's linear sweep (O2 S19 path u=0.22).
+      // pulls back north + fov widens 34->54, DoF racks phone -> face, and
+      // Pak RT is revealed in the background (south-west). The WIDE end
+      // (cam (0,1.55,75.5), fov 54) frames the whole terrace table, the
+      // east pot, both windows, the wall + limasan eave, the hanging lamp
+      // and Pak RT at the frame edge — the terrace finally reads as a
+      // place, not a flat wall (stills f1507/f1545). The old end
+      // (0,1.55,77.5, fov 42) framed only the phone against bare plaster.
+      // S20 is his medium shot on the terrace, so the reveal lands there.
+      // The old dolly (look macro -> MCU) is dropped: the sightline gate's
+      // path sweep interpolates look LINEARLY first->last, and the straight
+      // line from the screen (on the phone's north face) to Pak RT's face
+      // (south of the phone) passes THROUGH the phone's body (hpTerasBody)
+      // — no look endpoint fixes it, and the eased-look arc only fixes the
+      // actual path, not the gate's linear sweep (O2 S19 path u=0.22).
       const k = glide(u);
       const screenZ = HP_TERAS_POS[2] - 0.05;
       return {
-        pos: [lerp(1.5, 0, k), lerp(1.2, 1.55, k), lerp(78.6, 77.5, k)],
+        pos: [lerp(1.5, 0, k), lerp(1.2, 1.55, k), lerp(78.6, 75.5, k)],
         look: [HP_TERAS_POS[0], HP_TERAS_POS[1], screenZ],
-        fov: lerp(34, 42, k),
+        fov: lerp(34, 54, k),
         roll: 0,
       };
     }
     case 20:
-      // S20 spelling "U, D, U, K!" at the terrace; tight CU. Rule-B cut
-      // from S19 (same subject, size change + camera movement).
-      // LENS PUNCH-IN (shot-contrast fix, preflight run 4): the old fov 42
-      // at dist 2.7 m framed Pak RT almost like S19's end frame (size
-      // x1.18, angle 24 deg — the cut was not felt). fov 42 -> 24 at the
-      // SAME position (framing width 2.07 m -> 1.15 m: size x1.53) — a
-      // telephoto punch-in on the spelling, with the impact kick at f1539.
-      // Position/look untouched, so the sightline + occlusion rays are
-      // identical to the proven S20 line (no closer camera inside the
-      // terrace radius, no side camera risking a profile/edge-on face).
+      // S20 spelling "U, D, U, K!" at the terrace — MEDIUM shot on the
+      // terrace, NOT a tight CU. The old telephoto CU (fov 24 at dist
+      // 2.7 m, framing width 1.15 m) framed only Pak RT's face against a
+      // flat bare wall: no depth layers, no terrace read (stills f1507/
+      // f1545). The camera now sits 4.2 m out (0,1.55,76.3), fov 40
+      // (framing width 3.06 m at Pak RT, ~50% frame height): Pak RT
+      // medium with the house wall + door edge + window + limasan eave
+      // behind him, the chair + table edge + both terrace pots flanking
+      // him — 3 depth layers. Same south ray as the proven S20 line
+      // (x=0, look at Pak RT), only further back, so the sightline +
+      // occlusion rays are the same line. Shot contrast vs S19 end
+      // (width 4.26 m): size x1.39, so the cut is still felt.
       return driftCam(
-        fullCam({ pos: [0, 1.55, 77.8], look: [TERAS_RT_POS[0], 1.45, TERAS_RT_POS[2]], fov: 24 }),
+        fullCam({ pos: [0, 1.55, 76.3], look: [TERAS_RT_POS[0], 1.45, TERAS_RT_POS[2]], fov: 40 }),
         u,
         { push: 0.25, fovDelta: -1.0 },
       );
