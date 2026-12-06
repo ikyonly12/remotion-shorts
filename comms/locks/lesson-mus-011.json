@@ -1,0 +1,10 @@
+{
+  "area": "lesson-mus-011",
+  "owner": "muse",
+  "paths": [
+    "experience/lessons.d/muse/L-MUS-011_QA_EDU_CUTAWAY_FALSE_POSITIVE.json"
+  ],
+  "since": "2026-12-06T17:24:22Z",
+  "expires": "2026-12-08T17:24:22Z",
+  "note": "L-MUS-011 qa_edu_cutaway false-positive lesson (adu-sawer)"
+}
