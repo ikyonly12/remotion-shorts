@@ -86,9 +86,9 @@ slower than a funny reference ON PURPOSE; set per-genre bands in the style card 
 
 ## Working with other models (shared repo)
 
-- Start: `git fetch`, read `LLM_COMMS.md`, read the style card, run the style's `status`/`next` or its preflight.
+- Start: `git fetch`, `python scripts/agent_guard.py status` (protocol `comms/README.md`; `LLM_COMMS.md` is a frozen archive), read the style card, run the style's `status`/`next` or its preflight.
 - Every gate prints `CODE where: what` and `FIX:`; obey the FIX line, do not weaken the gate.
-- Leave state in files: checklist, card, lessons, `LLM_COMMS.md` entry per push. Never rely on "I remember".
+- Leave state in files: checklist, card, lessons, an entry in your own `comms/<id>.md` per push (`agent_guard.py log`). Never rely on "I remember".
 - A model without vision still works: it trusts T0 gates and the benchmark numbers, and asks for a human/vision
   model only at the S2/S3 review.
 - Keep private episode slugs, character names and the user's data OUT of this skill and its templates.

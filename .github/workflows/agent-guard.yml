@@ -1,0 +1,44 @@
+name: agent-guard
+
+# Re-checks every pushed commit with scripts/agent_guard.py: `Agent: <id>` trailer, locks, ownership,
+# per-agent files, frozen LLM_COMMS.md, namespaced lesson ids. Local hooks (.githooks) BLOCK before a
+# commit/push; this job can only turn the push RED afterwards (no branch protection on main) — a red run
+# here means: the commit named in the log broke the protocol; its author fixes it in a follow-up commit.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-guard-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: self-test
+        run: python scripts/agent_guard.py self-test
+      - name: check pushed commits
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ -n "$PR_HEAD" ]; then
+            python scripts/agent_guard.py check-range "$PR_BASE..$PR_HEAD"
+          else
+            python scripts/agent_guard.py check-range "$BEFORE..$AFTER"
+          fi

@@ -73,6 +73,7 @@ import argparse
 import datetime
 import json
 import pathlib
+import os
 import re
 import subprocess
 import sys
@@ -82,6 +83,11 @@ REPO = pathlib.Path(__file__).resolve().parent.parent
 EXP_DIR = REPO / "experience"
 EPISODES_FILE = EXP_DIR / "episodes.jsonl"
 LESSONS_FILE = EXP_DIR / "lessons.json"
+# Multi-agent (scripts/agent_guard.py, comms/README.md): the plain L### numbering in lessons.json is
+# frozen. A new lesson is one file per lesson in lessons.d/<agent>/<L-PFX-nnn_NAME>.json, so two agents
+# can never mint the same id or conflict on one shared file. Readers merge both (_load_lessons).
+LESSONS_DIR = EXP_DIR / "lessons.d"
+OWNERSHIP_FILE = REPO / "config" / "agent_ownership.json"
 LEDGER_FILE = EXP_DIR / "anti_repetition_ledger.json"
 PLAYBOOK_FILE = EXP_DIR / "creative_playbook.json"
 CHANGELOG_FILE = EXP_DIR / "CHANGELOG.md"
@@ -400,7 +406,7 @@ def _new_defect_lesson(lessons_db: dict[str, Any], slug: str, defect: dict[str, 
     cls = defect["class"]
     category, severity, rule = _defect_lesson_fields(cls, defect)
     lesson: dict[str, Any] = {
-        "id": _defect_lesson_id(_next_lesson_number(lessons_db.get("lessons", [])), cls),
+        "id": _mint_lesson_id(lessons_db.get("lessons", []), f"QA_DEFECT_{_normalize_defect_class(cls)}"),
         "category": category,
         "severity": severity,
         "weight": 1.0 if severity == "critical" else 0.9,
@@ -434,6 +440,75 @@ def _load_json(path: pathlib.Path, default: Any) -> Any:
 def _save_json(path: pathlib.Path, obj: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def _agent_id() -> str | None:
+    """Who is writing: $AGENT_ID, else `git config agent.id` (per clone)."""
+    a = (os.environ.get("AGENT_ID") or "").strip().lower()
+    if not a:
+        try:
+            a = subprocess.run(["git", "config", "agent.id"], cwd=REPO, capture_output=True, text=True).stdout.strip().lower()
+        except Exception:
+            a = ""
+    return a or None
+
+
+def _agent_prefix(agent: str) -> str:
+    try:
+        return json.loads(OWNERSHIP_FILE.read_text(encoding="utf-8"))["agents"][agent]["prefix"]
+    except Exception:
+        return re.sub(r"[^A-Z0-9]", "", agent.upper())[:3] or "AGT"
+
+
+def _mint_lesson_id(lessons: list[dict[str, Any]], name: str) -> str:
+    """A new lesson id. With an agent id: L-<PFX>-<nnn>_<NAME> (per-agent sequence, cannot collide with
+    another agent). Without one: the legacy L<nnn>_<NAME> — agent_guard refuses to commit that, so set AGENT_ID."""
+    agent = _agent_id()
+    if not agent:
+        print("[LESSON] WARNING: no AGENT_ID — minting a legacy L### id; the commit hook will refuse it. "
+              "Set AGENT_ID=<claude|muse|antigravity|...> and re-run.", file=sys.stderr)
+        return f"L{_next_lesson_number(lessons):03d}_{name}"
+    pref = _agent_prefix(agent)
+    rx = re.compile(rf"^L-{re.escape(pref)}-(\d+)")
+    nums = [int(m.group(1)) for ls in lessons if (m := rx.match(str(ls.get("id", ""))))]
+    d = LESSONS_DIR / agent
+    nums += [int(m.group(1)) for f in (d.glob("*.json") if d.exists() else []) if (m := rx.match(f.stem))]
+    return f"L-{pref}-{(max(nums) + 1) if nums else 1:03d}_{name}"
+
+
+_BASE_LESSON_IDS: set[str] = set()
+
+
+def _load_lessons(default: dict[str, Any]) -> dict[str, Any]:
+    """lessons.json + every experience/lessons.d/<agent>/*.json, as one db. Lessons from a file carry a
+    transient `_file` key so _save_lessons writes them back where they came from."""
+    db = _load_json(LESSONS_FILE, default)
+    db.setdefault("lessons", [])
+    _BASE_LESSON_IDS.clear()
+    _BASE_LESSON_IDS.update(str(ls.get("id")) for ls in db["lessons"])
+    if LESSONS_DIR.exists():
+        for f in sorted(LESSONS_DIR.glob("*/*.json")):
+            ls = json.loads(f.read_text(encoding="utf-8"))
+            ls["_file"] = f.relative_to(EXP_DIR).as_posix()
+            db["lessons"].append(ls)
+    return db
+
+
+def _save_lessons(db: dict[str, Any]) -> None:
+    """Inverse of _load_lessons: per-agent lessons back to their own files, NEW lessons (minted this run)
+    to lessons.d/<agent>/ when an agent id is known, everything else to lessons.json."""
+    agent = _agent_id()
+    base: list[dict[str, Any]] = []
+    for ls in db.get("lessons", []):
+        rel = ls.get("_file")
+        if rel is None and agent and str(ls.get("id")) not in _BASE_LESSON_IDS:
+            rel = f"lessons.d/{agent}/{ls['id']}.json"
+        if rel is None:
+            base.append(ls)
+            continue
+        out = {k: v for k, v in ls.items() if k != "_file"}
+        _save_json(EXP_DIR / rel, out)
+    _save_json(LESSONS_FILE, {**{k: v for k, v in db.items() if k != "lessons"}, "lessons": base})
 
 
 def _load_episodes() -> list[dict[str, Any]]:
@@ -627,7 +702,7 @@ def compute_composite_score(metrics: dict[str, Any]) -> tuple[float, list[str]]:
 
 
 def cmd_recall(slug: str) -> int:
-    lessons_db = _load_json(LESSONS_FILE, {"lessons": [], "champion_score": 0})
+    lessons_db = _load_lessons({"lessons": [], "champion_score": 0})
     ledger = _load_json(LEDGER_FILE, {})
     playbook = _load_json(PLAYBOOK_FILE, {"devices": []})
     episodes = _load_episodes()
@@ -790,7 +865,7 @@ def _dim1_close_check(slug: str) -> tuple[bool, str]:
     dim1 = float(critique.get("dimensions", {}).get("dim1", 0))
     if dim1 >= DIM1_MIN_SCORE:
         return True, f"Dimensi 1 = {dim1}/10 (>= {DIM1_MIN_SCORE})"
-    lessons_db = _load_json(LESSONS_FILE, {"lessons": []})
+    lessons_db = _load_lessons({"lessons": []})
     resolving = [
         ls["id"] for ls in lessons_db.get("lessons", [])
         if ls.get("category") == "spatial_logic" and slug in (ls.get("origin_episodes") or [])
@@ -868,7 +943,7 @@ def cmd_learn(
     metrics.update(_inspect_episode_code(slug))
 
     score, weaknesses = compute_composite_score(metrics)
-    lessons_db = _load_json(LESSONS_FILE, {"schema_version": "3.0.0", "lessons": [], "champion_score": 0.0})
+    lessons_db = _load_lessons({"schema_version": "3.0.0", "lessons": [], "champion_score": 0.0})
     ledger = _load_json(LEDGER_FILE, {})
     playbook = _load_json(PLAYBOOK_FILE, {"devices": []})
 
@@ -943,7 +1018,7 @@ def cmd_learn(
             changelog_bullets.append(f"Boosted lesson `{lid}` -> w={ls['weight']} (recurrence x{ls['recurrence']})")
 
     lessons_db["updated_at"] = datetime.date.today().isoformat()
-    _save_json(LESSONS_FILE, lessons_db)
+    _save_lessons(lessons_db)
 
     # Update Anti-Repetition Ledger (self-contained so anti-repetition works even when old src/series/* folders are deleted!)
     # Stage 3 (S5c): the entry now records the SET FINGERPRINT, not just
@@ -1037,8 +1112,10 @@ def cmd_learn(
 
 
 def cmd_feedback(slug: str, category: str, note: str, severity: str, auto_sync: bool) -> int:
-    lessons_db = _load_json(LESSONS_FILE, {"schema_version": "3.0.0", "lessons": []})
+    lessons_db = _load_lessons({"schema_version": "3.0.0", "lessons": []})
     slug_id = re.sub(r"[^A-Z0-9]+", "_", f"L_FB_{category}_{note[:24]}".upper()).strip("_")
+    if _agent_id():
+        slug_id = _mint_lesson_id(lessons_db.get("lessons", []), slug_id[2:])  # L-PFX-nnn_FB_<category>_<note>
     lessons_db.setdefault("lessons", []).append({
         "id": slug_id,
         "category": category,
@@ -1050,7 +1127,7 @@ def cmd_feedback(slug: str, category: str, note: str, severity: str, auto_sync: 
         "rule": note,
     })
     lessons_db["updated_at"] = datetime.date.today().isoformat()
-    _save_json(LESSONS_FILE, lessons_db)
+    _save_lessons(lessons_db)
     _append_changelog(f"Human Feedback Ingested (`{slug}` / {category})", [f"[{severity.upper()}] {note} -> `{slug_id}`"])
     if auto_sync:
         _sync_skill()
@@ -1075,7 +1152,7 @@ def cmd_draft_lessons(slug: str, defects_arg: str, qa_dir: str, auto_sync: bool)
             f"nothing to draft. QA final must write {DEFECTS_FILE_SCHEMA} first.",
         )
         return 0
-    lessons_db = _load_json(LESSONS_FILE, {"schema_version": "3.0.0", "lessons": []})
+    lessons_db = _load_lessons({"schema_version": "3.0.0", "lessons": []})
     created: list[str] = []
     skipped: list[str] = []
     for defect in defects:
@@ -1089,7 +1166,7 @@ def cmd_draft_lessons(slug: str, defects_arg: str, qa_dir: str, auto_sync: bool)
         created.append(lesson["id"])
         print(f"[DRAFT LESSON] {lesson['id']} ({lesson['severity']}) — {lesson['rule'][:110]}")
     lessons_db["updated_at"] = datetime.date.today().isoformat()
-    _save_json(LESSONS_FILE, lessons_db)
+    _save_lessons(lessons_db)
     _append_changelog(
         f"QA Defect Draft Lessons (`{slug}`)",
         [f"Drafted {len(created)} lesson(s) from {path}: {', '.join(created) or '(none)' }"]
@@ -1206,7 +1283,7 @@ def cmd_audit_gates() -> int:
     carries no `gate_change` — the lesson may be playbook text only,
     which is how 22+ lessons produced 0 lines of gate code).
     UNKNOWN claims are listed for manual review but do not fail the run."""
-    lessons_db = _load_json(LESSONS_FILE, {"lessons": []})
+    lessons_db = _load_lessons({"lessons": []})
     verdicts: dict[str, int] = {}
     failures: list[tuple[str, str, str, str]] = []
     for ls in lessons_db.get("lessons", []):

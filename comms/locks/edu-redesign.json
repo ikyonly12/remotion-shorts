@@ -1,0 +1,15 @@
+{
+  "area": "edu-redesign",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_edu_cutaway.mjs",
+    "scripts/qa_stills_checklist.mjs",
+    "scripts/check_and_render.py",
+    "experience/lessons.json"
+  ],
+  "since": "2026-12-06T10:10:57Z",
+  "expires": "2026-12-07T10:10:57Z",
+  "note": "edu cutaway redesign, branch fix/edu-visual-redesign (LLM_COMMS.md row, IN_PROGRESS)",
+  "unconfirmed": true,
+  "migrated_from": "LLM_COMMS.md (2026-12-06, by claude when installing the guard)"
+}

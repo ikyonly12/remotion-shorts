@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "doc": "Who may write where. Read by scripts/agent_guard.py (commit-msg + pre-push hooks, CI workflow agent-guard.yml). Protocol: comms/README.md. Change this file only with the user's OK (it is itself a shared area).",
+  "agents": {
+    "claude": {
+      "prefix": "CLA",
+      "name": "Claude (Anthropic — Claude Code / Opus / Sonnet)"
+    },
+    "muse": {
+      "prefix": "MUS",
+      "name": "Muse"
+    },
+    "antigravity": {
+      "prefix": "AGY",
+      "name": "Antigravity (Gemini)"
+    },
+    "human": {
+      "prefix": "USR",
+      "name": "The user (human operator) — may break stale locks and edit anything"
+    }
+  },
+  "lock_hours_default": 48,
+  "legacy_lesson_max": 183,
+  "doc_legacy_lesson_max": "Plain L### lesson ids are frozen at this number. New lessons use L-<PREFIX>-<nnn>_<NAME> in experience/lessons.d/<agent>/.",
+  "owned": [
+    {
+      "owner": "claude",
+      "what": "paper-world 3D style system (style-lab)",
+      "paths": [
+        "src/core/paper*.ts",
+        "src/lab/paperworld/**",
+        "docs/style_lab/paperworld/**",
+        "config/paper_*.json",
+        "scripts/qa_paper*",
+        "scripts/paper_sound*",
+        "scripts/audio_core/gamelan_synth.py",
+        "studios/dunia-bungkus/**",
+        ".github/workflows/studio-dunia-bungkus-*.yml"
+      ]
+    }
+  ],
+  "shared": [
+    {
+      "area": "core",
+      "what": "the shared 3D engine library",
+      "paths": ["src/core/**"]
+    },
+    {
+      "area": "root",
+      "what": "composition registry",
+      "paths": ["src/Root.tsx"]
+    },
+    {
+      "area": "render-pipeline",
+      "what": "render/preflight driver and CI workflows",
+      "paths": ["scripts/check_and_render.py", ".github/workflows/**"]
+    },
+    {
+      "area": "experience-ledger",
+      "what": "shared memory files (lessons, ledger, playbook, episodes)",
+      "paths": [
+        "experience/lessons.json",
+        "experience/anti_repetition_ledger.json",
+        "experience/creative_playbook.json",
+        "experience/episodes.jsonl",
+        "experience/CHANGELOG.md"
+      ]
+    },
+    {
+      "area": "rules",
+      "what": "workspace rules, skills, channel/look config, this ownership map",
+      "paths": [
+        "AGENTS.md",
+        ".agents/skills/**",
+        "config/agent_ownership.json",
+        "config/channels.json",
+        "config/looks.json",
+        "config/story_formats.json",
+        "package.json",
+        "package-lock.json",
+        "tsconfig.json",
+        "eslint.config.mjs"
+      ]
+    },
+    {
+      "area": "agent-guard",
+      "what": "the guard itself",
+      "paths": ["scripts/agent_guard.py", ".githooks/**", "comms/README.md", "comms/ONBOARDING_PROMPT.md"]
+    }
+  ],
+  "per_agent": {
+    "doc": "Always free for their own agent, never writable by another: <agent> is substituted.",
+    "paths": ["comms/<agent>.md", "experience/lessons.d/<agent>/**"]
+  },
+  "frozen": {
+    "doc": "Nobody but the user edits these any more.",
+    "paths": ["LLM_COMMS.md"]
+  }
+}

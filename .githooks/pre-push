@@ -1,0 +1,4 @@
+#!/bin/sh
+# Re-checks every outgoing commit and refuses force pushes / branch deletions. See comms/README.md.
+. "$(git rev-parse --show-toplevel)/.githooks/_py.sh"
+exec "$PY" "$(git rev-parse --show-toplevel)/scripts/agent_guard.py" pre-push

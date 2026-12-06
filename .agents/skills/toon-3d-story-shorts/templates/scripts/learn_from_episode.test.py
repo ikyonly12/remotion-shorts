@@ -32,6 +32,8 @@ Exit 0 = every control behaved as expected.
 from __future__ import annotations
 
 import json
+import re
+import os
 import pathlib
 import shutil
 import subprocess
@@ -112,10 +114,16 @@ def main() -> int:
         return subprocess.run(
             [sys.executable, "scripts/learn_from_episode.py", *args],
             cwd=str(root), text=True, capture_output=True, timeout=120,
+            # Multi-agent: new lessons are minted per agent (L-CLA-nnn) into experience/lessons.d/claude/.
+            env={**os.environ, "AGENT_ID": "claude"},
         )
 
     def lessons(root: pathlib.Path) -> list[dict]:
-        return json.loads((root / "experience" / "lessons.json").read_text(encoding="utf-8"))["lessons"]
+        """lessons.json + experience/lessons.d/<agent>/*.json — the same merge the script reads."""
+        out = json.loads((root / "experience" / "lessons.json").read_text(encoding="utf-8"))["lessons"]
+        for f in sorted((root / "experience" / "lessons.d").glob("*/*.json")):
+            out.append(json.loads(f.read_text(encoding="utf-8")))
+        return out
 
     def by_defect(root: pathlib.Path, cls: str) -> dict | None:
         for ls in lessons(root):
@@ -168,7 +176,11 @@ def main() -> int:
                 assert ls is not None, f"no lesson for {cls}"
                 assert ls.get("status") == "draft", f"{cls} lesson is not a draft: {ls.get('status')}"
                 assert ls.get("draft_for_episode") == SLUG_DRAFT
-            assert by_defect(root, "SET_PLANT_SURFACE")["id"].startswith("L0"), "draft id must be L-numbered"
+            lid = by_defect(root, "SET_PLANT_SURFACE")["id"]
+            assert re.match(r"^L-CLA-\d{3}_QA_DEFECT_SET_PLANT_SURFACE$", lid), f"draft id must be agent-namespaced, got {lid}"
+            assert (root / "experience" / "lessons.d" / "claude" / f"{lid}.json").exists(), "a new lesson is its own file in lessons.d/<agent>/"
+            base_ids = {x["id"] for x in json.loads((root / "experience" / "lessons.json").read_text(encoding="utf-8"))["lessons"]}
+            assert lid not in base_ids, "a new lesson must not be written into the shared lessons.json"
             # Re-run: no duplicates, all skipped.
             r2 = run(root, "--mode", "draft-lessons", "--slug", SLUG_DRAFT)
             assert r2.returncode == 0

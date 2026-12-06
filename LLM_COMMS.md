@@ -1,5 +1,8 @@
 # LLM Commit Communication & Lock Board (`LLM_COMMS.md`)
 
+> **FROZEN 2026-12-06 — read-only archive.** Coordination moved to `comms/` (protocol: `comms/README.md`; per-agent logs `comms/<id>.md`; locks `comms/locks/*.json`; tool `scripts/agent_guard.py`). The IN_PROGRESS rows below were migrated to lock files (24 h, owners renew or release). Writes here are blocked by the commit hook.
+
+
 > **Shared Coordination File for All LLMs & Human Operators** (Antigravity/Gemini, Muse, Claude, Codex, GPT, Cursor, Windsurf, etc.) pushing to `origin/main` on `remotion-shorts`.
 > Kept strictly at the **repository root only** (excluded from `.agents/skills/` commercial template bundles so episode titles/notes never trigger private-leak checks).
 

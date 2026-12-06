@@ -112,6 +112,13 @@ def sanitize_experience_bytes(rel_name: str, raw: bytes) -> bytes:
             "lessons": clean_lessons,
         }
         return (json.dumps(clean, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    if rel_name.startswith("lessons.d/") and rel_name.endswith(".json"):
+        # Multi-agent lessons (one file per lesson, experience/lessons.d/<agent>/): same scrub as lessons.json.
+        item = json.loads(raw.decode("utf-8"))
+        item["origin_episodes"] = ["engine_calibration"]
+        item["recurrence"] = 1
+        item.pop("draft_for_episode", None)
+        return (json.dumps(item, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     if rel_name == "creative_playbook.json":
         data = json.loads(raw.decode("utf-8"))
         clean_devs = []

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Every commit must say who made it (`Agent: <id>`) and may only touch paths that agent may write.
+# See comms/README.md. Bypassing with --no-verify is forbidden by AGENTS.md; CI (agent-guard.yml) re-checks every push.
+. "$(git rev-parse --show-toplevel)/.githooks/_py.sh"
+exec "$PY" "$(git rev-parse --show-toplevel)/scripts/agent_guard.py" check-commit "$1"
