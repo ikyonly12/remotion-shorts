@@ -7,8 +7,7 @@
     "config/{voice_direction,channels}.json"
   ],
   "since": "2026-12-06T10:10:57Z",
-  "expires": "2026-12-07T10:10:57Z",
+  "expires": "2026-12-08T10:30:13Z",
   "note": "mau-uduk-gak + voice pipeline v3 stage 1 (LLM_COMMS.md row, IN_PROGRESS)",
-  "unconfirmed": true,
   "migrated_from": "LLM_COMMS.md (2026-12-06, by claude when installing the guard)"
 }
