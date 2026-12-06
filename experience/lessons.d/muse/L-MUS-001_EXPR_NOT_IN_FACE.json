@@ -1,1 +1,12 @@
-{"category":"render","enforced_by_gate":"qa_contract","id":"L-MUS-001_EXPR_NOT_IN_FACE","origin_episodes":["mau-uduk-gak"],"recurrence":1,"rule":"NEVER use an Expr value in world.ts that is not a key in the FACE table of src/core/toon.ts. A cast `as Expr` silences tsc, so a typo sails through typecheck and crashes the renderer at runtime with `FACE[expr].eye` of undefined — mau-uduk-gak used `expr: \"excited\"` 4x (world.ts:964, 1079, 1209, 1222) before 'excited' existed, killing the stills run on f499 (S8 dissolve still rendering S7 layer) and would have crashed S12/S19/S20 in the full render too. New Expr values must be added to the Expr union AND the FACE table in src/core/toon.ts; qa_contract.mjs now asserts every `expr: \"...\"` in every episode world.ts is a FACE key, and faceFront/faceSide fall back to FACE.neutral.","severity":"critical","weight":1.0}
+{
+  "category": "render",
+  "enforced_by_gate": "qa_contract",
+  "id": "L-MUS-001_EXPR_NOT_IN_FACE",
+  "origin_episodes": [
+    "mau-uduk-gak"
+  ],
+  "recurrence": 1,
+  "rule": "NEVER use an Expr value in world.ts that is not a key in the FACE table of src/core/toon.ts. A cast `as Expr` silences tsc, so a typo sails through typecheck and crashes the renderer at runtime with `FACE[expr].eye` of undefined — mau-uduk-gak used `expr: \"excited\"` 4x (world.ts:964, 1079, 1209, 1222) before 'excited' existed, killing the stills run on f499 (S8 dissolve still rendering S7 layer) and would have crashed S12/S19/S20 in the full render too. New Expr values must be added to the Expr union AND the FACE table in src/core/toon.ts; qa_contract.mjs now asserts every `expr: \"...\"` in every episode world.ts is a FACE key, and faceFront/faceSide fall back to FACE.neutral.",
+  "severity": "critical",
+  "weight": 1.0
+}

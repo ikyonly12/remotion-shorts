@@ -2308,7 +2308,7 @@
       "id": "L161_QA_DEFECT_PACING_BELOW_SPEC",
       "category": "qa_defect",
       "severity": "medium",
-      "weight": 0.9,
+      "weight": 0.95,
       "recurrence": 1,
       "origin_episodes": [
         "engine_calibration"

@@ -38,12 +38,18 @@ function makeLabel(
   h: number,
   opts: { bg?: string; accentBg?: string; textCol?: string; fontSize?: number } = {},
 ): THREE.Mesh {
+  // NOTE: `papan_kayu_cat` in signBoardTex draws its text from `accentCol`,
+  // NOT `textCol` (textCol is ignored by every style). Forward textCol as
+  // accentCol so a dark textCol on a light bg actually renders dark —
+  // without this the word cards came out cream-on-cream (white-on-white
+  // emboss, unreadable at phone size; stills f1194/f1431).
   const tex = signBoardTex(key, lines, {
     w: 512,
     h: Math.round(512 * (h / w)),
     style,
     bg: opts.bg ?? "#20242c",
     accentBg: opts.accentBg ?? "#d9a24e",
+    accentCol: opts.textCol ?? "#f2e7ce",
     textCol: opts.textCol ?? "#f4ead2",
     fontSize: opts.fontSize ?? 50,
   });
@@ -59,8 +65,10 @@ function makeLabel(
 /** Letter tile: a small physical tile with one letter (signBoardTex directly,
  * NOT makeLabel — it is 0.3 m wide, a diegetic object like Diderot's price tags). */
 function makeLetterTile(key: string, letter: string): THREE.Mesh {
+  // Same papan_kayu_cat accentCol quirk as makeLabel (see above): the tile
+  // face needs an explicit dark accentCol or the letter renders cream-on-cream.
   const tex = signBoardTex(`${key}_tile`, [letter], {
-    w: 256, h: 256, style: "papan_kayu_cat", bg: "#f2e7ce", accentBg: "#c96a2e", textCol: "#231c16", fontSize: 120,
+    w: 256, h: 256, style: "papan_kayu_cat", bg: "#f2e7ce", accentBg: "#c96a2e", accentCol: "#231c16", textCol: "#231c16", fontSize: 120,
   });
   tex.repeat.x = 1;
   const m = new THREE.Mesh(
@@ -182,7 +190,13 @@ export function createLabSuaraRig(opts: { key: string }): {
   const lampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 10), lampBulbMat);
   lampBulb.position.y = -0.06;
   lampGroup.add(lampCord, lampShade, lampBulb);
-  lampGroup.position.set(0, 2.9, -0.15);
+  // Lamp hangs over the RIGHT end of the table (x=1.0), clear of the
+  // "OTAK MENAMBAL" title (board x -0.3..0.9, text to ~0.82): at x=0 the
+  // shade sat inside the title's screen rect in ALL THREE cutaway shots
+  // and covered "TAK M" in every still (f1058-f1470). Projected clearance
+  // at x=1.0 is >= 0.06 NDC in S14/S16/S18 (lamp still in frame in all
+  // three; the string lights keep the warm read in S14).
+  lampGroup.position.set(1.0, 2.9, -0.15);
   group.add(lampGroup);
   const bulbMat = new THREE.MeshStandardMaterial({
     color: "#ffb454", emissive: "#ffb454", emissiveIntensity: 1.6, roughness: 0.4,
@@ -300,14 +314,20 @@ export function createLabSuaraRig(opts: { key: string }): {
   const barUduk = mkBar(barUdukMat, 1.05);
   const barDuduk = mkBar(barDudukMat, 1.5);
   // Bar captions (physical labels above the bars, >= 0.5 m wide).
+  // Raised to y=2.25: at y=1.55 the captions shared the bars' x-centres
+  // while the bars' front faces (z=0.11) stood IN FRONT of the caption
+  // planes (z=0.05), so the tall orange DUDUK bar (top y up to 2.03)
+  // occluded the middle of "YANG DIDENGAR: DUDUK" and the right tail of
+  // "YANG DIUCAPKAN: UDUK" in S18 (f1431). At y=2.25 both captions clear
+  // the tallest bar top (2.03) by 0.12 m in every cutaway shot.
   const capUduk = makeLabel(`lab_cap_uduk_${key}`, ["YANG DIUCAPKAN: UDUK"], "poster_kertas", 0.7, 0.2, {
     bg: "#f2e7ce", accentBg: "#2e6fb0", textCol: "#231c16", fontSize: 40,
   });
-  capUduk.position.set(1.05, 1.55, 0.05);
+  capUduk.position.set(1.05, 2.25, 0.05);
   const capDuduk = makeLabel(`lab_cap_duduk_${key}`, ["YANG DIDENGAR: DUDUK"], "poster_kertas", 0.7, 0.2, {
     bg: "#f2e7ce", accentBg: "#c96a2e", textCol: "#231c16", fontSize: 40,
   });
-  capDuduk.position.set(1.5, 1.55, 0.05);
+  capDuduk.position.set(1.5, 2.25, 0.05);
   group.add(capUduk, capDuduk);
   // Warren caption — a physical card lying flat on the table (like Diderot's research card).
   const warrenCard = makeLabel(`lab_warren_${key}`, ["Warren 1970 · Science 167:392–393"], "poster_kertas", 0.9, 0.22, {

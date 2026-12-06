@@ -1,0 +1,15 @@
+{
+  "id": "L-MUS-003_QA_DEFECT_CROWD_NOT_READABLE",
+  "category": "qa_defect",
+  "severity": "medium",
+  "weight": 0.9,
+  "recurrence": 1,
+  "origin_episodes": [
+    "mau-uduk-gak"
+  ],
+  "enforced_by_gate": "qa/mau-uduk-gak/defects.json",
+  "rule": "QA defect class 'CROWD_NOT_READABLE': S11 crowd did not read as 'sekampung' in R1 stills: only 2 small riders at the left edge, leftmost rider cut at the frame edge. Fix (fix round 1, merge 46cc331): S11 wide reframe. Verified in re-stills f758 (7 riders in a row, faces visible) and in the final mp4 (f758). — fix the root cause and refine this rule via --mode feedback.",
+  "status": "active",
+  "defect_class": "CROWD_NOT_READABLE",
+  "qa_evidence": "S11 crowd did not read as 'sekampung' in R1 stills: only 2 small riders at the left edge, leftmost rider cut at the frame edge. Fix (fix round 1, merge 46cc331): S11 wide reframe. Verified in re-stills f758 (7 riders in a row, faces visible) and in the final mp4 (f758)."
+}

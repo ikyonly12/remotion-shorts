@@ -1,0 +1,15 @@
+{
+  "id": "L-MUS-007_QA_DEFECT_STILLS_DOWNLOAD_COLLISION",
+  "category": "qa_defect",
+  "severity": "low",
+  "weight": 0.9,
+  "recurrence": 1,
+  "origin_episodes": [
+    "mau-uduk-gak"
+  ],
+  "enforced_by_gate": "qa/mau-uduk-gak/defects.json",
+  "rule": "QA defect class 'STILLS_DOWNLOAD_COLLISION': check_and_render.py --stage stills crashed at 'gh run download' because old stills still sat in out/qa/mau-uduk-gak/stills/ (error extracting s_1072.jpg: file exists) — the script never clears the stills dir before downloading. Workaround: moved the 7 old stills to stills-prev-fix/ and re-ran gh run download 47648008898. No code fix yet — follow-up: make the stills stage clear or overwrite the target dir before download. — fix the root cause and refine this rule via --mode feedback.",
+  "status": "active",
+  "defect_class": "STILLS_DOWNLOAD_COLLISION",
+  "qa_evidence": "check_and_render.py --stage stills crashed at 'gh run download' because old stills still sat in out/qa/mau-uduk-gak/stills/ (error extracting s_1072.jpg: file exists) — the script never clears the stills dir before downloading. Workaround: moved the 7 old stills to stills-prev-fix/ and re-ran gh run download 47648008898. No code fix yet — follow-up: make the stills stage clear or overwrite the target dir before download."
+}

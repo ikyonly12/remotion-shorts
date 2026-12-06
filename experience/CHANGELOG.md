@@ -319,3 +319,21 @@ All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-rend
 - Promoted draft defect lesson `L161_QA_DEFECT_PACING_BELOW_SPEC` (class PACING_BELOW_SPEC) to active
 - Playbook `creative_world_cutaway` uses=6, win_rate -> 0.739
 - Playbook `macro_prop_insert_closeup` uses=3, win_rate -> 0.739
+
+## [2026-12-06 13:33] QA Defect Draft Lessons (`mau-uduk-gak`)
+- Drafted 7 lesson(s) from /home/hatch/workspace/repos/remotion-shorts/qa/mau-uduk-gak/defects.json: L-MUS-002_QA_DEFECT_STITCH_MUX_SHORTEST, L-MUS-003_QA_DEFECT_CROWD_NOT_READABLE, L-MUS-004_QA_DEFECT_HERO_FACE_BLOCKED, L-MUS-005_QA_DEFECT_CUTAWAY_LABEL_BLOCKED, L-MUS-006_QA_DEFECT_TERAS_FLAT_BACKDROP, L-MUS-007_QA_DEFECT_STILLS_DOWNLOAD_COLLISION, L-MUS-008_QA_DEFECT_DOF_ABOVE_REF
+- Skipped (already covered): PACING_BELOW_SPEC (already covered by L161_QA_DEFECT_PACING_BELOW_SPEC, status active); SNAP_POSE_POPS (already covered by L117_QA_DEFECT_SNAP_POSE_POPS, status active)
+
+## [2026-12-06 13:35] Auto-Learn from Episode `mau-uduk-gak`
+- Evaluated `mau-uduk-gak`: Composite **92.0/100** (vs Champion `wrapped-akun-patungan-rt05` `95.0/100` -> BELOW CHAMPION)
+- Metrics: size=30.02MB (3.75Mbps), LRA=3.0, dark=3.7%, DoF=0.72, camFams=8, archDiv=1.0
+- Multimodal critique Dimensi 1: Dimensi 1 = 8.5/10 (>= 7.0)
+- Promoted draft defect lesson `L-MUS-002_QA_DEFECT_STITCH_MUX_SHORTEST` (class STITCH_MUX_SHORTEST) to active
+- Promoted draft defect lesson `L-MUS-003_QA_DEFECT_CROWD_NOT_READABLE` (class CROWD_NOT_READABLE) to active
+- Promoted draft defect lesson `L-MUS-004_QA_DEFECT_HERO_FACE_BLOCKED` (class HERO_FACE_BLOCKED) to active
+- Promoted draft defect lesson `L-MUS-005_QA_DEFECT_CUTAWAY_LABEL_BLOCKED` (class CUTAWAY_LABEL_BLOCKED) to active
+- Promoted draft defect lesson `L-MUS-006_QA_DEFECT_TERAS_FLAT_BACKDROP` (class TERAS_FLAT_BACKDROP) to active
+- Promoted draft defect lesson `L-MUS-007_QA_DEFECT_STILLS_DOWNLOAD_COLLISION` (class STILLS_DOWNLOAD_COLLISION) to active
+- Boosted defect lesson `L161_QA_DEFECT_PACING_BELOW_SPEC` (class PACING_BELOW_SPEC) -> w=0.95 (recurrence x2)
+- Promoted draft defect lesson `L-MUS-008_QA_DEFECT_DOF_ABOVE_REF` (class DOF_ABOVE_REF) to active
+- Boosted defect lesson `L117_QA_DEFECT_SNAP_POSE_POPS` (class SNAP_POSE_POPS) -> w=1.0 (recurrence x4)

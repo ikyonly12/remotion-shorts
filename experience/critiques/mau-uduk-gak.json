@@ -1,0 +1,24 @@
+{
+  "episode_id": "mau-uduk-gak",
+  "date": "2026-12-06",
+  "mp4": "out/final/mau-uduk-gak/mau-uduk-gak-1080p.mp4",
+  "dimensions": {
+    "dim1": 8.5,
+    "dim2": 8.5,
+    "dim3": 9.0,
+    "dim4": 8.0,
+    "dim5": 8.5,
+    "dim6": 8.5,
+    "dim7": 8.0
+  },
+  "notes": {
+    "dim1": "Bend street via SitePlan v2 (warung at the bend, hero lot left z=-11, lapangan voli + umbul-umbul + net, vista off-center); houses on lots, road runs along the street, zero road lines into walls in any checked frame (sheets f0/f360/f720/f1080/f1440/f1800 + final frames f13/17/386/389/678/680/758/1603). Minus: S11 wide lower half is a dark foreground hill; street far end hazy in the wide.",
+    "dim2": "No floating/colliding props in any frame checked: phone welded in hand (S1/S19), red motor grounded, cutaway rig grounded on table/diorama base, teras table + plants grounded. Minus: cutaway pointing hand has a floating wrist (reads as icon by design); S12 OTS foreground head is very large by design.",
+    "dim3": "All signs wood/banner/paper, zero green-white boards: 'WARUNG NASI UDUK / BUKA 05.30', 'MONDEGREEN', 'OTAK MENAMBAL / SUARA HILANG', DUDUK/WUDHU/U boards, phone screens 'MAU UDUK NGGAK?' and 'BU SITI / U-D-U-K!' — all read correctly, none mirrored. Minus: cutaway left board partly covered by the megaphone cone; teras windows are flat blue rectangles.",
+    "dim4": "Expressions cycle (Bu Siti squint -> smile -> wide eyes -> grin on 'wudhu' f386->389; Pak Udin open mouth f856; Pak RT laughing callback f1603), poses grounded, riders seated, bodyBack on the riding-away shot (S10 back view f678/680). Minus: expression/viseme snaps with zero easing (short_qa POPS at f15-17 push-in, f387-388, f679 — all verified planned moves); riders wear caping/peci, not helmets.",
+    "dim5": "Red motor consistent across S2/S4/S6/S10/S13/S15 (same bike, blue seat); 'Lima menit kemudian' time jump explicit; no teleport observed; callback 'U-D-U-K!' lands in S19-S20; warung sign + clock-free continuity holds. Minus: the time-jump card sits over a very dark hill foreground in S11.",
+    "dim6": "3 voices (v3 pipeline, take 1), -14.4 LUFS / LRA 3.0 / peak -1.1 dBFS, audio correlation 0.99881 vs mix at lag 0, no silences, CC0 SFX, no black/frozen frames. Minus: pacing 2.39 w/s below the 2.95 spec (v3 price, user-decided); 2 legacy viseme WARNs in qa_lipsync.",
+    "dim7": "Cross-dissolves on every location/subject change (visible in sheets f36-38, f415-419, f1085-1088, f1473-1476), hard cut only at S20 (same subject, Pak RT); gold karaoke subtitles legible with word highlight; watermark clear. Minus: DoF 0.72 above ref range 0.35-0.60; S11 lower half dark hill; teras has no true far-field silhouettes."
+  },
+  "dim1_blocked": false
+}

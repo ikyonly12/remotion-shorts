@@ -1179,6 +1179,81 @@
         ],
         "plan": "d739eefc"
       }
+    },
+    {
+      "episode": "mau-uduk-gak",
+      "archetype": "mockumentary_confessionals",
+      "time_of_day": "bright afternoon",
+      "mood": "bright afternoon",
+      "sign_styles": [
+        "papan_kayu_cat",
+        "poster_kertas",
+        "spanduk_warung"
+      ],
+      "uses_crowd": true,
+      "street_seed": 895164,
+      "street_layout": "bend",
+      "street_length_m": 54,
+      "street_alley_width_m": 4.7,
+      "street_gutter": false,
+      "hero_lot": {
+        "side": "left",
+        "z": -11,
+        "width": 6.2
+      },
+      "floor_plan": {
+        "slug": "mau-uduk-gak",
+        "layout": "bend",
+        "lengthM": 54,
+        "seed": 895164,
+        "heroSide": "left",
+        "heroZ": -11,
+        "heroZBucket": -11,
+        "vistaX": -8,
+        "vistaMode": "house",
+        "vistaZ": -32,
+        "vistaBucket": "-8",
+        "axis": "z",
+        "featureKind": "bend",
+        "featureBucket": 6,
+        "stagingZone": "mid",
+        "stagingCentroid": [
+          -2.97,
+          -5.59
+        ],
+        "stagingSamples": 85
+      },
+      "set_hash": "159d47ce21f4e2df",
+      "dressing": [],
+      "cast": [],
+      "site": {
+        "typology": "kampung_lapangan_voli",
+        "secondary": null,
+        "layout": "bend",
+        "edges": "houses|lapangan",
+        "signatures": [
+          "bangku_penonton_papan",
+          "tiang_voli_net_lapangan",
+          "umbul_umbul_lomba"
+        ],
+        "morphology": [
+          "typology:kampung_lapangan_voli",
+          "layout:bend",
+          "edges:houses|lapangan",
+          "roof:perisai",
+          "wall:plaster",
+          "facade:teras_terbuka",
+          "floors:1",
+          "hero:left:-11",
+          "vista:-8",
+          "staging:north",
+          "light:lampu-sorot-lapangan",
+          "sig:bangku_penonton_papan",
+          "sig:umbul_umbul_lomba",
+          "sig:tiang_voli_net_lapangan"
+        ],
+        "plan": "132017d3"
+      }
     }
   ],
   "available_village_archetypes": [
@@ -1196,7 +1271,8 @@
     "golden_afternoon",
     "overcast_breeze",
     "golden_sore",
-    "blue_moon_night"
+    "blue_moon_night",
+    "bright afternoon"
   ],
   "preferred_next_time_moods": [
     "golden_afternoon",
@@ -1223,7 +1299,8 @@
     "jamu-air-gula",
     "gorengan-lima-ratus",
     "hampir-menang",
-    "harbolnas-duabelas-duabelas"
+    "harbolnas-duabelas-duabelas",
+    "mau-uduk-gak"
   ],
   "used_voice_casts": {
     "kampung-nyiram-aspal-subuh": {

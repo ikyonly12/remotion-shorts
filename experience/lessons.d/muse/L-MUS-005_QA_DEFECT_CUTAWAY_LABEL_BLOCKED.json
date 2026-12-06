@@ -1,0 +1,15 @@
+{
+  "id": "L-MUS-005_QA_DEFECT_CUTAWAY_LABEL_BLOCKED",
+  "category": "qa_defect",
+  "severity": "medium",
+  "weight": 0.9,
+  "recurrence": 1,
+  "origin_episodes": [
+    "mau-uduk-gak"
+  ],
+  "enforced_by_gate": "qa/mau-uduk-gak/defects.json",
+  "rule": "QA defect class 'CUTAWAY_LABEL_BLOCKED': Cutaway plang 'OTAK MENAMBAL' never fully legible in R1 stills — the hanging lamp covered 'TAK M' in all 9 cutaway stills. Fix (fix round 1, merge 46cc331): lamp moved clear of the sign. Verified legible in re-stills f1072/1231/1431. — fix the root cause and refine this rule via --mode feedback.",
+  "status": "active",
+  "defect_class": "CUTAWAY_LABEL_BLOCKED",
+  "qa_evidence": "Cutaway plang 'OTAK MENAMBAL' never fully legible in R1 stills — the hanging lamp covered 'TAK M' in all 9 cutaway stills. Fix (fix round 1, merge 46cc331): lamp moved clear of the sign. Verified legible in re-stills f1072/1231/1431."
+}

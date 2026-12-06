@@ -1712,11 +1712,12 @@
       "category": "qa_defect",
       "severity": "low",
       "weight": 1.0,
-      "recurrence": 3,
+      "recurrence": 4,
       "origin_episodes": [
         "gorengan-lima-ratus",
         "hampir-menang",
-        "harbolnas-duabelas-duabelas"
+        "harbolnas-duabelas-duabelas",
+        "mau-uduk-gak"
       ],
       "enforced_by_gate": "qa/gorengan-lima-ratus/defects.json",
       "rule": "QA defect class 'SNAP_POSE_POPS': 1-frame pose snaps visible as frame-diff pops in the final mp4 (f717-720 crash-zoom, f976-984 S12 pose step, f1830-1833 end). Same class as ep09 residuals. — fix the root cause and refine this rule via --mode feedback.",
@@ -2400,10 +2401,11 @@
       "id": "L161_QA_DEFECT_PACING_BELOW_SPEC",
       "category": "qa_defect",
       "severity": "medium",
-      "weight": 0.9,
-      "recurrence": 1,
+      "weight": 0.95,
+      "recurrence": 2,
       "origin_episodes": [
-        "harbolnas-duabelas-duabelas"
+        "harbolnas-duabelas-duabelas",
+        "mau-uduk-gak"
       ],
       "enforced_by_gate": "qa/harbolnas-duabelas-duabelas/defects.json",
       "rule": "QA defect class 'PACING_BELOW_SPEC': Delivered 2.52 words/s vs the brief spec >=2.95 w/s (176 words / 69.75 s); qa_voice_acting WARN [ACTING_WPS] + qa_story_variety WARN [CHANNEL_WPS] (channel band 2.9-3.3). Preflight passed with warnings and the episode shipped as-is. Fix: treat the brief pacing floor as a hard spec — re-time (cut words) or re-TTS when w/s lands below the target band; do not ship on a warning. — fix the root cause and refine this rule via --mode feedback.",
