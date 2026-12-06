@@ -12,6 +12,10 @@ import {
 } from "../../core/paperWorld";
 import { createPaperPuppet } from "../../core/paperPuppet";
 import { animate, applyPaperMotion, popup, stepped } from "../../core/paperMotion";
+import { applyMoodLight, createMoodRig, moodAtFrame, moodLook, type MoodKey } from "../../core/paperMood";
+import { createAtmosphere, type Impact } from "../../core/paperAtmos";
+import { batikCloth, gunungan, gununganWipe, megaMendungCloud, type BatikPattern } from "../../core/paperNusantara";
+import { alignHold, hitStopFrame, paperShake, type CamImpact } from "../../core/paperCamera";
 
 type V3 = [number, number, number];
 type CastRow = { who: string; pos: number[]; yaw: number; mode: string; mouth?: string; talking?: boolean; armR?: number; armL?: number };
@@ -20,8 +24,12 @@ type Shot = {
   cast: CastRow[]; props: { id: string; state: string }[];
   camera: { from: { pos: number[]; look: number[] }; to: { pos: number[]; look: number[] } };
   flash?: { from_u: number; to_u: number; max: number }; card?: { plain: string; accent: string };
+  /** mood fixture (scene_c.json): config/paper_moods.json id; snap = hard change at the cut instead of a blend */
+  mood?: string; mood_snap?: boolean;
+  /** dramatic impacts: u in the shot, hold = hit-stop frames, kind = burst (debris | confetti), pos default = look target */
+  impacts?: { u: number; hold?: number; strength?: number; kind?: "debris" | "confetti"; pos?: number[] }[];
 };
-type Scene = { fps: number; segment_frames: number; places: Record<string, { centre: number[] }>; shots: Shot[] };
+type Scene = { fps: number; segment_frames: number; places: Record<string, { centre: number[] }>; shots: Shot[]; nusantara?: boolean };
 
 const smooth = (u: number) => u * u * (3 - 2 * u);
 const lerp3 = (a: number[], b: number[], u: number) => new THREE.Vector3(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u);
@@ -515,6 +523,7 @@ export function createFixtureBWorld(look: PaperLook, scene: Scene, palette = "mo
     const c = scene.places[id]?.centre;
     if (!c) throw new Error(`[PAPER_FIXTURE_PLACE] fixture B place "${id}" missing in scene_b.json places`);
     grp.position.set(c[0], c[1], c[2]);
+    grp.name = `place:${id}`;
     root.add(grp);
   }
   // cast: the hero is added first, so name lookups ("puppet", "puppet:head") find her
@@ -536,21 +545,81 @@ export function createFixtureBWorld(look: PaperLook, scene: Scene, palette = "mo
   root.add(vendor.root);
   const actors: Record<string, ReturnType<typeof createPaperPuppet>> = { girl, vendor };
 
-  const update = (frame: number, cam: THREE.PerspectiveCamera) => {
+  // ---------------- mood fixture only (a scene that declares moods); fixture B itself is untouched
+  const useMood = scene.shots.some((s) => s.mood);
+  const seg = scene.segment_frames;
+  const moodKeys: MoodKey[] = scene.shots.map((s, i) => ({ frame: i * seg, mood: s.mood ?? "hangat_kampung", snap: !!s.mood_snap }));
+  const camImpacts: CamImpact[] = [];
+  const bursts: Impact[] = [];
+  scene.shots.forEach((s, i) => (s.impacts ?? []).forEach((im) => {
+    const f = i * seg + Math.round(im.u * (seg - 1));
+    camImpacts.push({ frame: f, hold: alignHold(f, im.hold ?? 3, Math.round(scene.fps / look.motion.fps)), strength: im.strength ?? 1 });
+    const at = im.pos ?? lerp3(s.camera.from.look, s.camera.to.look, smooth(im.u)).toArray();
+    bursts.push({ t: f / scene.fps, pos: at as V3, kind: im.kind ?? "debris", strength: im.strength ?? 1 });
+  }));
+  const rig = useMood ? createMoodRig() : null;
+  const atmos = useMood ? createAtmosphere(baseKit, look, { seed: 913, impacts: bursts }) : null;
+  const gun = useMood ? gunungan(baseKit, 1) : null;
+  if (rig) root.add(rig.group);
+  if (atmos) root.add(atmos.group);
+  if (gun) { gun.visible = false; root.add(gun); }
+  if (scene.nusantara) {
+    // Cirebon mega-mendung clouds in every sky, sliding on rails; batik umbul-umbul banners at the back corners
+    const BATIK: [BatikPattern, { bg: string; fg: string; accent: string }][] = [
+      ["parang", { bg: "#5a2a16", fg: "#d9a441", accent: "#f3e3c0" }], ["kawung", { bg: "#2b2f4a", fg: "#c9a35a", accent: "#efe2c4" }],
+      ["truntum", { bg: "#1f2a44", fg: "#e9dcc0", accent: "#d9a441" }], ["mega_mendung", { bg: "#e9e2d0", fg: "#2f568f", accent: "#7aa2cf" }],
+    ];
+    Object.entries(places).forEach(([id, grp], pi) => {
+      if (id === "surau") return; // interior: no sky
+      for (let k = 0; k < 3; k++) {
+        const c = megaMendungCloud(baseKit, 2.4 - k * 0.4, 31 + pi * 7 + k);
+        c.position.set(-4 + k * 4, 5.2 + (k % 2) * 1.1, -10 - k);
+        grp.add(animate(c, { kind: "slide", amp: 0.5 + 0.2 * k, period: 11 + k * 3, phase: k * 0.3 }));
+      }
+      for (const side of [-1, 1]) {
+        const [pat, col] = BATIK[(pi + (side > 0 ? 1 : 0)) % BATIK.length];
+        const pole = baseKit.extrude(roundRect(0.05, 3.2, 0.02, 0, 0), 0.05, "#5a3a22");
+        pole.position.set(side * 3.6, 0, -3.2);
+        const flag = batikCloth(baseKit, 0.45, 1.7, pat, col, 0.4);
+        const hinge = new THREE.Group();
+        hinge.position.set(side * 3.6 + 0.03, 1.4, -3.2);
+        flag.position.set(0.24, 0, 0);
+        hinge.add(flag);
+        hinge.name = "umbul";
+        grp.add(pole, animate(hinge, { kind: "flutter", axis: "y", amp: 4, phase: pi * 0.17 + (side > 0 ? 0.5 : 0) }));
+      }
+    });
+  }
+
+  const update = (rawFrame: number, cam: THREE.PerspectiveCamera) => {
+    // hit-stop: an impact freezes the world (and the camera) for a few frames, then the shake carries the hit
+    const frame = useMood ? hitStopFrame(rawFrame, camImpacts) : rawFrame;
+    const mood = useMood ? moodAtFrame(moodKeys, frame, scene.fps) : null;
+    // set motion must change only on the stop-motion steps: its amplitudes come from the mood AT the step
+    // (a blend evaluated every frame moved the set between steps -> [PAPER_MOTION_CADENCE]); light/grade blend per frame
+    const stepFrame = Math.round(stepped(frame / scene.fps, look.motion.fps) * scene.fps);
+    const mlook = mood ? moodLook(look, moodAtFrame(moodKeys, stepFrame, scene.fps)) : look;
     const i = Math.min(scene.shots.length - 1, Math.floor(frame / scene.segment_frames));
     const shot = scene.shots[i];
     const u = (frame - i * scene.segment_frames) / (scene.segment_frames - 1);
     const t = frame / scene.fps;
-    const su = smooth(Math.min(1, u * look.camera.speed_scale));
+    const su = smooth(Math.min(1, u * mlook.camera.speed_scale));
     cam.position.copy(lerp3(shot.camera.from.pos, shot.camera.to.pos, su));
     const lookAt = lerp3(shot.camera.from.look, shot.camera.to.look, su);
     cam.fov = look.camera.fov; cam.near = 0.05; cam.far = 120;
     cam.lookAt(lookAt);
+    if (mood) {
+      const sh = paperShake(rawFrame, scene.fps, look.motion.fps, camImpacts, mood.camera.shake, cam);
+      cam.position.add(sh);
+      lookAt.add(sh);
+      cam.lookAt(lookAt);
+    }
     cam.updateProjectionMatrix();
     for (const [id, grp] of Object.entries(places)) grp.visible = id === shot.place;
     const night = shot.time === "night";
     lights.set(new THREE.Vector3(...(scene.places[shot.place].centre as V3)), night);
-    pasar.practicals.forEach((p) => (p.intensity = night ? LG.night.practical_intensity : 0));
+    pasar.practicals.forEach((p) => (p.intensity = night ? LG.night.practical_intensity * (mood ? mood.practical_mul : 1) : 0));
+    if (mood && rig) applyMoodLight(lights, rig, look, mood, night, new THREE.Vector3(...(scene.places[shot.place].centre as V3)), new THREE.Vector3(...shot.camera.from.pos), new THREE.Vector3(...shot.camera.from.look));
     const kiteState = shot.props.find((p) => p.id === "kite")?.state ?? "held";
     held.visible = kiteState === "held";
     let flash = 0;
@@ -568,15 +637,30 @@ export function createFixtureBWorld(look: PaperLook, scene: Scene, palette = "mo
       const step = c.mode === "walk" ? Math.max(0, us) * 0.6 : 0;
       a.root.position.set(c.pos[0] + Math.sin(c.yaw) * step, c.pos[1] + 0.06, c.pos[2] + Math.cos(c.yaw) * step);
       a.root.rotation.y = c.yaw;
-      a.pose({ blinkPeriod: look.motion.blink_period_s, idleDeg: look.motion.idle_deg, t: stepped(t, look.motion.fps) + (c.who === "vendor" ? 0.7 : 0), walk: c.mode === "walk" ? 1 : 0, mouth: (c.mouth as "smile" | "o" | "flat") ?? "smile", talking: !!c.talking, armR: c.armR ?? 0, armL: c.armL ?? 0 });
+      a.pose({ blinkPeriod: look.motion.blink_period_s, idleDeg: mlook.motion.idle_deg, t: stepped(t, look.motion.fps) + (c.who === "vendor" ? 0.7 : 0), walk: c.mode === "walk" ? 1 : 0, mouth: (c.mouth as "smile" | "o" | "flat") ?? "smile", talking: !!c.talking, armR: c.armR ?? 0, armL: c.armL ?? 0 });
     }
     // pop-up: a place assembles itself when the story arrives there (not on the first shot: the loop must close)
     const arrived = i > 0 && scene.shots[i - 1].place !== shot.place;
-    applyPaperMotion(root, t, look, places[shot.place], arrived ? (frame - i * scene.segment_frames) / scene.fps : undefined);
+    applyPaperMotion(root, t, mlook, places[shot.place], arrived ? (frame - i * scene.segment_frames) / scene.fps : undefined);
     const fwd = new THREE.Vector3();
     cam.getWorldDirection(fwd);
     const focus = Math.max(0.3, lookAt.clone().sub(cam.position).dot(fwd));
-    return { focus, flash, night };
+    if (!mood || !atmos) return { focus, flash, night };
+    // air: particles, haze, lightning, kelir — all from the mood
+    const air = atmos.update(t, mood, cam, lookAt);
+    let flashColor = "#fff2db";
+    if (air.flash > flash) { flash = air.flash; flashColor = air.flashColor; }
+    // impact: a warm white pop on the hit frame, gone in 4 frames
+    for (const im of camImpacts) {
+      const d = rawFrame - im.frame;
+      if (d >= 0 && d < (im.hold ?? 3) + 4) flash = Math.max(flash, 0.55 * (im.strength ?? 1) * (1 - Math.max(0, d - (im.hold ?? 3)) / 4));
+    }
+    // gunungan: the wayang tree of life rises over the frame, the cut happens behind it
+    if (gun) {
+      gun.visible = false;
+      scene.shots.forEach((s, j) => { if (s.transition === "gunungan" && Math.abs(rawFrame - j * seg) <= 10) gununganWipe(gun, cam, rawFrame, j * seg, scene.fps, look.motion.fps); });
+    }
+    return { focus, flash, night, flashColor, mood: { ...mood.grade } };
   };
   return { root, update, dispose: () => baseKit.dispose() };
 }

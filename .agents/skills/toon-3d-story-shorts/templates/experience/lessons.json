@@ -2558,6 +2558,70 @@
       "defect_class": "VOICE_TAG_GAP_FALSE_FAIL",
       "qa_evidence": "mau-uduk-gak preflight run 3 (commit a0e9408) failed qa_lipsync on two gaps: 0.90 s after \"dijemput!\" (word 79 ends 29.46 -> \"Saya\" 30.36, line 9->10) and 0.75 s after \"K!\" (word 135 ends 54.86 -> \"Oh,\" 55.61, line 13->14). Both gaps sit between tagged v3 lines: line 9 [excited] / line 10 [sighs], and line 13 [excited] / line 14 [laughs] (voice_meta.json, 0-indexed; 5 tagged lines total). qa_voice_acting already passes the episode and its [ACTING_GAP] WARN confirms the 0.90 s gap 'has audible audio in it (a laugh/sigh tag, not dead air)'. Lines token count is 154 after excluding the 5 tag tokens = words.json 154, 0 token mismatches. The other long gaps (0.41 s after \"Duduk?\", 0.40 s after \"lagi.\", 0.50 s after \"kek!\") never failed — only the two tag-adjacent ones did, which is exactly the forgiveness boundary.",
       "gate_change": "scripts/qa_lipsync.mjs ([LIPSYNC_TAG_GAP]: loadTagGapMap builds the word->line map from lines.json + voice_meta.json only on exact token alignment (tag/beat spans stripped); an energetic inter-word gap adjacent to a v3/v4 line with a vocalization tag warns instead of failing; section D token count strips every [...] span; --self-test fixtures: tagged-gap passes with the warn, the same energetic gap untagged still fails, tag tokens excluded from the token count)"
+    },
+    {
+      "id": "L180_PAPER_MOOD_CURVE",
+      "category": "pipeline",
+      "severity": "high",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "status": "active",
+      "defect_class": "PAPER_MOOD_FLAT",
+      "enforced_by_gate": "scripts/qa_paper_mood.mjs [PAPER_MOOD_FLAT] [PAPER_MOOD_NO_VALLEY] [PAPER_MOOD_WHIPLASH] [PAPER_MOOD_TIME] [PAPER_MOOD_UNKNOWN] [PAPER_MOOD_LEVEL]",
+      "rule": "A paper-world story declares a mood per shot (config/paper_moods.json); the mood alone drives light, haze, grade, set-motion strength, atmosphere and sound bed. The curve must have shape: energy/valence range, a low before any triumphant peak, no unsoftened whiplash cuts, moods only at times they allow, and bed level = -30 + 12 x energy.",
+      "qa_evidence": "User 2026-12-06: Nusantara stories need heroic beats and living atmosphere. First mood mix measured grief (energy 0.10) LOUDER than storm (0.90), energy~loudness r 0.56; with energy-derived bed levels r 0.78, grief -24.8 dB vs storm -18.5 dB.",
+      "gate_change": "scripts/qa_paper_mood.mjs (new), config/paper_moods.json, src/core/paperMood.ts"
+    },
+    {
+      "id": "L181_PAPER_SOUND_SYNC",
+      "category": "pipeline",
+      "severity": "high",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "status": "active",
+      "defect_class": "PAPER_SFX_UNSYNCED",
+      "enforced_by_gate": "scripts/qa_paper_sound.py [PAPER_SFX_UNSYNCED] [PAPER_SILENCE_GAP] [PAPER_SFX_LICENSE] [PAPER_SOUND_ARC] [PAPER_LOUDNESS] [PAPER_SFX_MOOD_MISMATCH] [PAPER_SFX_MISSING]",
+      "rule": "Paper-world sound is derived from the same data as the picture (src/core/paperSound.ts buildPaperCues): pop-ups, flutter, impacts, lightning, transitions and walks cue their sounds; beds come from the mood. Every sound is CC0 (freesound CC0 or the generated Nusantara synth). The mix never has a silent 250 ms window, follows the mood energy, and hits -14.2 LUFS / -1 dBFS.",
+      "qa_evidence": "User rule 2026-12-06: freesound CC0 only. First mix had a dead first 250 ms (bed faded in from silence at t=0) -> caught by [PAPER_SILENCE_GAP], fixed in paper_sound_mix.py (fade only at inner mood changes). Fixture C: 85 cues, 48 pop-ups synced, -14.5 LUFS, peak -1.01.",
+      "gate_change": "scripts/qa_paper_sound.py (new), scripts/paper_sound_mix.py, src/core/paperSound.ts, scripts/qa_paperlab_framing.mjs --cues"
+    },
+    {
+      "id": "L182_PAPER_SILHOUETTE",
+      "category": "pipeline",
+      "severity": "medium",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "status": "active",
+      "defect_class": "PAPER_SILHOUETTE_WEAK",
+      "enforced_by_gate": "src/lab/paperworld/framingProbe.ts via scripts/qa_paperlab_framing.mjs [PAPER_SILHOUETTE_WEAK]",
+      "rule": "A silhouette mood (wayang) may leave the hero's face dark ONLY if the glowing kelir is the first thing behind the head on screen; then [PAPER_FACE_DARK] is replaced, not switched off. The kelir stands just behind the cast (KELIR_BEHIND_M 1.4 m), in front of the set.",
+      "qa_evidence": "Fixture C 04: [PAPER_FACE_DARK] fired on the wayang shot (intended); with the kelir at 3.2 m behind the focus the gate found the pasar-malam backdrop at 6.78 m in front of it (head 4.09 m) -> moved to 1.4 m, pass.",
+      "gate_change": "src/lab/paperworld/framingProbe.ts (silhouette check), src/core/paperAtmos.ts KELIR_BEHIND_M, config/paper_moods.json wayang.silhouette"
+    },
+    {
+      "id": "L183_PAPER_MOOD_STEPPED",
+      "category": "pipeline",
+      "severity": "medium",
+      "weight": 1.0,
+      "recurrence": 1,
+      "origin_episodes": [
+        "engine_calibration"
+      ],
+      "status": "active",
+      "defect_class": "PAPER_MOTION_CADENCE",
+      "enforced_by_gate": "scripts/qa_paperlab_framing.mjs [PAPER_MOTION_CADENCE]",
+      "rule": "Anything that changes set motion must change on the stop-motion steps too: mood-driven motion amplitudes are read from the mood AT the step (light/grade may blend per frame), and a hit-stop hold is stretched so the freeze ends on a step (alignHold).",
+      "qa_evidence": "Fixture C: the mood blend changed wind amplitude every frame -> 107 between-step moves (frames 61, 63, ...); the hit-stop ending on frame 275 (odd) -> 1 more. Both fixed, gate PASS on 21 probes.",
+      "gate_change": "src/lab/paperworld/fixtureB.ts (stepFrame mood), src/core/paperCamera.ts alignHold"
     }
   ]
 }

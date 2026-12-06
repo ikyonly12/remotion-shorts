@@ -149,6 +149,79 @@ def download_wikimedia_audio(file_url: str, sound_id: str, category: str, licens
     print(f"[SFX ADDED] '{safe_id}' ({license_name}) -> {dst.relative_to(REPO)}")
 
 
+# ---------------------------------------------------------------- Freesound (CC0 ONLY)
+# User rule (2026-12-06): from freesound.org take CC0 sounds only. The API key is read from the environment
+# (FREESOUND_API_KEY) or the gitignored REPO/.env.freesound — never from the root .env, never printed, never committed.
+# A token key gets the HQ previews (ogg ~192 kbps); originals need OAuth2, which this tool does not do.
+FREESOUND_API = "https://freesound.org/apiv2"
+CC0_LICENSE_URL = "creativecommons.org/publicdomain/zero"
+
+
+def _freesound_key() -> str:
+    import os
+    k = os.environ.get("FREESOUND_API_KEY", "").strip()
+    f = REPO / ".env.freesound"
+    if not k and f.exists():
+        for line in f.read_text(encoding="utf-8").splitlines():
+            if line.startswith("FREESOUND_API_KEY="):
+                k = line.split("=", 1)[1].strip()
+    if not k:
+        raise RuntimeError("[FREESOUND_NO_KEY] set FREESOUND_API_KEY or put FREESOUND_API_KEY=... in the gitignored .env.freesound")
+    return k
+
+
+def _fs_get(path: str, params: dict) -> dict:
+    url = f"{FREESOUND_API}{path}?{urllib.parse.urlencode(params)}"
+    req = urllib.request.Request(url, headers={"Authorization": f"Token {_freesound_key()}", "User-Agent": "Toon3DStoryShorts/3.3 (CC0 SFX)"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def _is_cc0(license_url: str) -> bool:
+    return CC0_LICENSE_URL in (license_url or "")
+
+
+FS_FIELDS = "id,name,license,duration,username,num_downloads,avg_rating,url,previews,tags,channels,samplerate"
+
+
+def search_freesound_cc0(query: str, limit: int = 10, min_dur: float = 0, max_dur: float = 3600, sort: str = "downloads_desc") -> list[dict]:
+    """Freesound text search restricted to CC0, re-checked per result (a non-CC0 hit is dropped, never trusted)."""
+    flt = f'license:"Creative Commons 0" duration:[{min_dur} TO {max_dur}]'
+    d = _fs_get("/search/text/", {"query": query, "filter": flt, "fields": FS_FIELDS, "page_size": limit, "sort": sort})
+    return [r for r in d.get("results", []) if _is_cc0(r.get("license", ""))]
+
+
+def fetch_freesound_cc0(fs_id: int, sound_id: str, category: str, extra: dict | None = None) -> dict:
+    meta = _fs_get(f"/sounds/{int(fs_id)}/", {"fields": FS_FIELDS})
+    if not _is_cc0(meta.get("license", "")):
+        raise RuntimeError(f"[LICENSE_BLOCK] Freesound #{fs_id} is '{meta.get('license')}', not CC0 — refused (user rule: CC0 only)")
+    url = meta["previews"]["preview-hq-ogg"]
+    safe_id = re.sub(r"[^a-z0-9_]+", "_", sound_id.lower()).strip("_")
+    dst_dir = SFX_DIR / category
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    dst = dst_dir / f"{safe_id}.ogg"
+    req = urllib.request.Request(url, headers={"User-Agent": "Toon3DStoryShorts/3.3 (CC0 SFX)"})
+    with urllib.request.urlopen(req, timeout=60) as resp, dst.open("wb") as f:
+        shutil.copyfileobj(resp, f)
+    m = _load_manifest()
+    m["sounds"][safe_id] = {
+        "file": str(dst.relative_to(REPO)).replace("\\", "/"),
+        "category": category,
+        "license": "CC0-1.0",
+        "creator": f"{meta.get('username', '?')} (Freesound)",
+        "source_url": meta.get("url", f"https://freesound.org/s/{fs_id}/"),
+        "freesound_id": int(fs_id),
+        "name": meta.get("name", ""),
+        "duration_s": round(float(meta.get("duration", 0)), 2),
+        "variant": "preview-hq-ogg",
+        "added_at": datetime.date.today().isoformat(),
+        **(extra or {}),
+    }
+    _save_manifest(m)
+    print(f"[SFX ADDED] '{safe_id}' (CC0-1.0, Freesound #{fs_id} '{meta.get('name', '')}', {meta.get('duration', 0):.1f}s) -> {dst.relative_to(REPO)}")
+    return m["sounds"][safe_id]
+
+
 def import_local_sfx(src_path: str, sound_id: str, category: str, license_name: str, creator: str, source_url: str) -> None:
     lic = _norm_license(license_name)
     if any(b in lic for b in ("NC", "SAMPLING")) or lic in FORBIDDEN_LICENSES:
@@ -224,6 +297,8 @@ def check_audio_plan(plan_path: pathlib.Path, strict: bool = False) -> int:
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description="Commercial-Safe CC0 SFX Manager & Organic Audio Realism Gate (v3.2)")
     ap.add_argument("--list", action="store_true", help="List installed commercial-safe SFX in public/sfx/MANIFEST.json")
     ap.add_argument("--search-wikimedia", default="", help="Search Wikimedia Commons for CC0 / Public Domain audio")
@@ -234,6 +309,10 @@ def main() -> int:
     ap.add_argument("--license", default="CC0-1.0", help="Exact license identifier (e.g. CC0-1.0, Public-Domain, CC-BY-4.0)")
     ap.add_argument("--creator", default="Public Domain", help="Creator/uploader credit")
     ap.add_argument("--source", default="", help="Provenance source URL")
+    ap.add_argument("--search-freesound", default="", help="Search freesound.org, CC0 ONLY (key: FREESOUND_API_KEY or .env.freesound)")
+    ap.add_argument("--fetch-freesound", type=int, default=0, help="Download a CC0 Freesound sound (HQ preview) into public/sfx/ (needs --id)")
+    ap.add_argument("--min-dur", type=float, default=0)
+    ap.add_argument("--max-dur", type=float, default=3600)
     ap.add_argument("--check-plan", default="", help="Audit an episode audio_plan.json for license safety & organic/comedic intent")
     ap.add_argument("--strict", action="store_true", help="Treat untagged real-world synth SFX as hard errors")
     args = ap.parse_args()
@@ -251,6 +330,19 @@ def main() -> int:
         print(f"[WIKIMEDIA CC0/PD AUDIO] {len(hits)} commercial-safe results for '{args.search_wikimedia}':")
         for h in hits:
             print(f"  - {h['title']} | {h['license']} | {h['size_kb']} KB | {h['creator']}\n    URL: {h['url']}\n    SRC: {h['descriptionurl']}")
+        return 0
+
+    if args.search_freesound:
+        hits = search_freesound_cc0(args.search_freesound, 12, args.min_dur, args.max_dur)
+        print(f"[FREESOUND CC0] {len(hits)} results for '{args.search_freesound}':")
+        for h in hits:
+            print(f"  - #{h['id']} {h['name'][:48]:48s} {h['duration']:6.1f}s  dl {h['num_downloads']:6d}  by {h['username']}")
+        return 0
+
+    if args.fetch_freesound:
+        if not args.id:
+            ap.error("--id is required with --fetch-freesound")
+        fetch_freesound_cc0(args.fetch_freesound, args.id, args.category)
         return 0
 
     if args.download_url:

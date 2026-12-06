@@ -41,6 +41,14 @@ if (arg("--albedo")) {
   console.log(`[PAPERLAB ALBEDO] fixture ${fx} -> ${arg("--albedo")}`);
   process.exit(0);
 }
+if (arg("--cues")) {
+  // sound cue sheet (src/core/paperSound.ts) for scripts/paper_sound_mix.py + scripts/qa_paper_sound.py
+  const fx = arg("--fixture") ?? "C";
+  fs.writeFileSync(arg("--cues"), JSON.stringify(mod.runCues(fx), null, 1));
+  fs.rmSync(out, { force: true });
+  console.log(`[PAPERLAB CUES] fixture ${fx} -> ${arg("--cues")}`);
+  process.exit(0);
+}
 // every fixture (A = scene.json, B = scene_b.json ...) shares the probe frames and must pass the same contract
 const findings = [], rows = [];
 for (const fx of Object.keys(mod.PAPER_LAB_SCENES ?? { A: 1 })) { const r = mod.runFraming(fx); findings.push(...r.findings); rows.push(...r.rows); }

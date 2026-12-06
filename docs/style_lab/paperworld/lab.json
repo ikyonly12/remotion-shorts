@@ -4,7 +4,8 @@
   "comp": "PaperLabFixture",
   "scene": "src/lab/paperworld/scene.json",
   "extra_scenes": {
-    "B": "src/lab/paperworld/scene_b.json"
+    "B": "src/lab/paperworld/scene_b.json",
+    "C": "src/lab/paperworld/scene_c.json"
   },
   "look_file": "config/looks.json#engine_looks.paper_diorama3d",
   "ref_frames": "docs/style_lab/paperworld/ref_frames",

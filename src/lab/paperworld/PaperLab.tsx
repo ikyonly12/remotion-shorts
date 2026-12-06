@@ -15,6 +15,7 @@ import {
 import { createPaperPuppet, paperEnvelope } from "../../core/paperPuppet";
 import sceneJson from "./scene.json";
 import sceneBJson from "./scene_b.json";
+import sceneCJson from "./scene_c.json";
 import { animate, applyPaperMotion, stepped } from "../../core/paperMotion";
 import { createFixtureBWorld } from "./fixtureB";
 
@@ -33,7 +34,7 @@ export const PAPER_LAB_FRAMES = SCENE.shots.length * SCENE.segment_frames;
 export const PAPER_LAB_PROBES = SCENE.shots.map((s, i) => ({ probe: s.probe, frame: i === SCENE.shots.length - 1 ? PAPER_LAB_FRAMES - 1 : i * PAPER_LAB_SEG + PAPER_LAB_SEG / 2 }));
 /** Fixtures: A = scene.json (tin kampung), B = scene_b.json (a different story and worlds, same probe frames so one
  * sweep job renders both and the probes pair with the same reference frames). */
-export const PAPER_LAB_SCENES: Record<string, typeof SCENE> = { A: SCENE, B: sceneBJson as unknown as typeof SCENE };
+export const PAPER_LAB_SCENES: Record<string, typeof SCENE> = { A: SCENE, B: sceneBJson as unknown as typeof SCENE, C: sceneCJson as unknown as typeof SCENE };
 for (const [id, sc] of Object.entries(PAPER_LAB_SCENES)) {
   const same = sc.segment_frames === SCENE.segment_frames && sc.shots.length === SCENE.shots.length && sc.shots.every((s, i) => s.probe === SCENE.shots[i].probe);
   if (!same) throw new Error(`[PAPER_FIXTURE_PROBES] fixture ${id}: shots/probes/segment_frames must equal fixture A (probe frames are shared)`);
@@ -45,7 +46,8 @@ const lerp3 = (a: number[], b: number[], u: number) => new THREE.Vector3(a[0] + 
 // ------------------------------------------------------------------ world
 export type World = {
   root: THREE.Group;
-  update: (frame: number, cam: THREE.PerspectiveCamera) => { focus: number; flash: number; night: boolean };
+  /** mood: grade numbers of the current mood (src/core/paperMood.ts); flashColor: lightning is cold, impacts warm */
+  update: (frame: number, cam: THREE.PerspectiveCamera) => { focus: number; flash: number; night: boolean; flashColor?: string; mood?: { exposure_mul: number; sat_mul: number; tint: number[]; contrast: number; vignette: number } };
   dispose: () => void;
 };
 
@@ -317,8 +319,8 @@ function buildInterior(kit: PaperKit) {
 }
 
 export function createPaperLabWorld(look: PaperLook, fixture = "A", palette = "model"): World {
-  if (fixture === "B") return createFixtureBWorld(look, PAPER_LAB_SCENES.B as never, palette);
-  if (fixture !== "A") throw new Error(`[PAPER_FIXTURE_UNKNOWN] "${fixture}" (A | B)`);
+  if (fixture === "B" || fixture === "C") return createFixtureBWorld(look, PAPER_LAB_SCENES[fixture] as never, palette);
+  if (fixture !== "A") throw new Error(`[PAPER_FIXTURE_UNKNOWN] "${fixture}" (A | B | C)`);
   const kit = createPaperKit(look);
   const root = new THREE.Group();
   const lights = createPaperLights(look);
@@ -428,13 +430,15 @@ const Inner: React.FC<{ look: PaperLook; fixture: string; palette: string }> = (
   fx.lens.focus = r.focus;
   fx.lens.cInf = look.dof.c_inf;
   fx.grade.flash = r.flash;
-  fx.grade.apply(look, r.night);
-  fx.exposure.exposure = look.grade.exposure * (r.night ? look.grade.night_exposure : 1);
+  fx.grade.flashColor = r.flashColor ?? "#fff2db";
+  if (r.mood) fx.grade.applyMood(look, r.night, r.mood);
+  else fx.grade.apply(look, r.night);
+  fx.exposure.exposure = look.grade.exposure * (r.night ? look.grade.night_exposure : 1) * (r.mood?.exposure_mul ?? 1);
   fx.grain.seed = frame;
   return <primitive object={world.root} dispose={null} />;
 };
 
-export type PaperLabProps = { look?: DeepPartial<PaperLook>; variant?: string; fixture?: "A" | "B"; palette?: "model" | "alt" | "t012" };
+export type PaperLabProps = { look?: DeepPartial<PaperLook>; variant?: string; fixture?: "A" | "B" | "C"; palette?: "model" | "alt" | "t012" };
 
 export const PaperLabFixture: React.FC<PaperLabProps> = ({ look: override, fixture = "A", palette = "model" }) => {
   const look = useMemo(() => resolvePaperLook(override), [override]);

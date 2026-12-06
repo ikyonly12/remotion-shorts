@@ -21,8 +21,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-export const PLACE_TRANSITIONS = ["dissolve", "push_through", "card", "wipe_object", "scale_change", "loop", "none"];
-export const TIME_TRANSITIONS = ["push_through", "card", "dissolve_time", "loop"];
+export const PLACE_TRANSITIONS = ["dissolve", "push_through", "card", "wipe_object", "scale_change", "gunungan", "loop", "none"];
+// gunungan: the wayang tree of life closes one scene and opens the next (place AND time may change behind it)
+export const TIME_TRANSITIONS = ["push_through", "card", "dissolve_time", "gunungan", "loop"];
 const TIME_ORDER = { dawn: 0, day: 1, dusk: 2, night: 3 };
 
 // ------------------------------------------------------------------ adapter: paper-world scene.json -> board

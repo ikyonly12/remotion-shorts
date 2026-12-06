@@ -421,17 +421,20 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
 const gradeFrag = /* glsl */ `
 uniform float lift; uniform float gamma; uniform float gain; uniform float sat;
 uniform vec3 warmS; uniform vec3 warmH; uniform float vigStrength; uniform float vigSoft; uniform float flash;
+uniform float contrast; uniform vec3 tint; uniform vec3 flashColor;
 void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
   vec3 c = pow(max(inputColor.rgb, 0.0), vec3(1.0 / 2.2));
   c = lift + c * (gain - lift);
   c = pow(max(c, 0.0), vec3(1.0 / gamma));
+  c = (c - 0.5) * contrast + 0.5;
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c = mix(vec3(l), c, sat);
   c += warmS * (1.0 - smoothstep(0.0, 0.5, l)) + warmH * smoothstep(0.5, 1.0, l);
+  c += tint;
   vec2 q = (uv - 0.5) * vec2(resolution.x / resolution.y, 1.0) * 1.6;
   float v = smoothstep(1.0 - vigSoft, 1.0 + vigSoft * 0.5, length(q));
   c *= 1.0 - vigStrength * v;
-  c = mix(c, vec3(1.0, 0.95, 0.86), flash);
+  c = mix(c, flashColor, flash);
   outputColor = vec4(pow(clamp(c, 0.0, 1.0), vec3(2.2)), inputColor.a);
 }`;
 export class PaperGradeEffect extends Effect {
@@ -442,6 +445,7 @@ export class PaperGradeEffect extends Effect {
         ["lift", new Uniform(0)], ["gamma", new Uniform(1)], ["gain", new Uniform(1)], ["sat", new Uniform(1)],
         ["warmS", new Uniform(new THREE.Vector3())], ["warmH", new Uniform(new THREE.Vector3())],
         ["vigStrength", new Uniform(0)], ["vigSoft", new Uniform(0.5)], ["flash", new Uniform(0)],
+        ["contrast", new Uniform(1)], ["tint", new Uniform(new THREE.Vector3())], ["flashColor", new Uniform(new THREE.Vector3(1, 0.95, 0.86))],
       ]),
     });
   }
@@ -452,6 +456,23 @@ export class PaperGradeEffect extends Effect {
     (u.get("warmS")!.value as THREE.Vector3).fromArray(night ? g.night_tint : g.warm_shadows);
     (u.get("warmH")!.value as THREE.Vector3).fromArray(night ? g.night_tint : g.warm_highlights);
     u.get("vigStrength")!.value = look.vignette.strength; u.get("vigSoft")!.value = look.vignette.softness;
+    u.get("contrast")!.value = 1;
+    (u.get("tint")!.value as THREE.Vector3).set(0, 0, 0);
+  }
+  /** apply() plus a mood (src/core/paperMood.ts): saturation x sat_mul, contrast, additive tint, vignette at least the mood's. */
+  applyMood(look: PaperLook, night: boolean, m: { sat_mul: number; contrast: number; tint: number[]; vignette: number }) {
+    this.apply(look, night);
+    const u = this.uniforms;
+    u.get("sat")!.value = look.grade.saturation * m.sat_mul;
+    u.get("contrast")!.value = m.contrast;
+    (u.get("tint")!.value as THREE.Vector3).fromArray(m.tint);
+    u.get("vigStrength")!.value = Math.max(look.vignette.strength, m.vignette);
+  }
+  /** flash colour: warm white for impacts/transitions (default), cold blue-white for lightning */
+  set flashColor(hex: string) {
+    // the shader mixes in display (sRGB) space, so take the hex bytes as they are (THREE.Color would linearise them)
+    const n = parseInt(hex.replace("#", ""), 16);
+    (this.uniforms.get("flashColor")!.value as THREE.Vector3).set(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
   }
   set flash(v: number) { this.uniforms.get("flash")!.value = v; }
 }

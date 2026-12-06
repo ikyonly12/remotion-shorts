@@ -3,8 +3,10 @@
 // frame and checks the hero puppet with geometry only: head inside the frame, not hidden behind set pieces,
 // facing the camera unless the shot says facing "away". Prints one JSON line.
 import * as THREE from "three";
+import { buildPaperCues, type CueSheet } from "../../core/paperSound";
 import { createPaperLabWorld, PAPER_LAB_PROBES, PAPER_LAB_SCENES } from "./PaperLab";
 import { resolvePaperLook } from "../../core/paperWorld";
+import { getMood } from "../../core/paperMood";
 
 type Finding = { code: string; where: string; what: string; fix: string };
 type FrameSpec = { hero_h?: [number, number]; subjects?: string[]; whole?: string[] };
@@ -77,6 +79,12 @@ function faceLight(root: THREE.Object3D, face: THREE.Vector3, n: THREE.Vector3, 
   return e;
 }
 
+/** Air (paperAtmos particles, haze, kelir, the gunungan wipe) passes in front of the hero by design: rain or confetti
+ *  crossing a face is weather, not a blocking error. Occlusion checks skip it; the albedo map still sees it. */
+const named = (o: THREE.Object3D): string => { const path: string[] = []; for (let p: THREE.Object3D | null = o; p && path.length < 6; p = p.parent) if (p.name) path.push(p.name); return path.join(" < ") || o.type; };
+const isPuppetPart = (o: THREE.Object3D | null): boolean => { for (let p = o; p; p = p.parent) if (p.name === "puppet" || p.name === "extra") return true; return false; };
+const isAir = (o: THREE.Object3D | null): boolean => { for (let p = o; p; p = p.parent) if (p.name === "atmosphere" || p.name === "gunungan") return true; return false; };
+
 export function runFraming(fixture = "A"): { findings: Finding[]; rows: unknown[] } {
   const scene = PAPER_LAB_SCENES[fixture] as unknown as SceneShape;
   const look = resolvePaperLook();
@@ -105,7 +113,7 @@ export function runFraming(fixture = "A"): { findings: Finding[]; rows: unknown[
     // occlusion: first visible hit along camera -> head centre must belong to the puppet
     ray.set(cam.position, headC.clone().sub(cam.position).normalize());
     ray.far = headC.distanceTo(cam.position) + 0.3;
-    const hits = ray.intersectObject(world.root, true).filter((h) => visibleChain(h.object) && (h.object as THREE.Mesh).isMesh);
+    const hits = ray.intersectObject(world.root, true).filter((h) => visibleChain(h.object) && (h.object as THREE.Mesh).isMesh && !isAir(h.object));
     let blocker = "";
     if (hits.length) {
       let isPuppet = false;
@@ -147,7 +155,7 @@ export function runFraming(fixture = "A"): { findings: Finding[]; rows: unknown[
         if (Math.abs(nd.x) > 1 || Math.abs(nd.y) > 1 || nd.z > 1) continue;
         ray.set(cam.position, pt.clone().sub(cam.position).normalize());
         ray.far = pt.distanceTo(cam.position) + 0.5;
-        const hh = ray.intersectObject(world.root, true).filter((x) => visibleChain(x.object) && (x.object as THREE.Mesh).isMesh);
+        const hh = ray.intersectObject(world.root, true).filter((x) => visibleChain(x.object) && (x.object as THREE.Mesh).isMesh && !isAir(x.object));
         let mine = false;
         if (hh.length) for (let q: THREE.Object3D | null = hh[0].object; q; q = q.parent) if (q === o) mine = true;
         if (mine) clear++;
@@ -167,7 +175,19 @@ export function runFraming(fixture = "A"): { findings: Finding[]; rows: unknown[
     if (miss / nr > 0.01) findings.push({ code: "PAPER_VOID_VISIBLE", where, what: `${((miss / nr) * 100).toFixed(1)} % of the frame sees no set (black void)`, fix: "extend the floor/backdrop toward and around the camera, or re-aim the camera inside the set" });
     const nFace = new THREE.Vector3(0, 0, 1).transformDirection(head.matrixWorld).setY(0).normalize();
     const faceE = faceLight(world.root, headC, nFace, puppet, visibleChain);
-    faceRows.push({ where, e: faceE, night: shot.time === "night", away });
+    // silhouette moods (wayang): a dark face is the point, IF the glowing kelir is right behind the head on screen
+    const sil = !!(shot as { mood?: string }).mood && !!getMood((shot as { mood?: string }).mood!).silhouette;
+    if (sil) {
+      const dir = headC.clone().sub(cam.position).normalize();
+      ray.set(cam.position, dir);
+      ray.far = Infinity;
+      const behind = ray.intersectObject(world.root, true).filter((h) => visibleChain(h.object) && (h.object as THREE.Mesh).isMesh && !isPuppetPart(h.object));
+      const first = behind[0]?.object;
+      let onKelir = false;
+      for (let q: THREE.Object3D | null = first ?? null; q; q = q.parent) if (q.name === "atmos:kelir") onKelir = true;
+      if (!onKelir) findings.push({ code: "PAPER_SILHOUETTE_WEAK", where, what: `silhouette mood but the first thing behind the head is "${first?.name || first?.type || "nothing"}", not the glowing kelir (${behind[0] ? named(first!) + ` at ${behind[0].distance.toFixed(2)} m, head at ${headC.distanceTo(cam.position).toFixed(2)} m` : "-"})`, fix: "keep the kelir (mood atmos.kelir) between the cast and the set, or pick a mood that lights the face" });
+    }
+    faceRows.push({ where, e: faceE, night: shot.time === "night", away: away || sil });
     rows.push({ fixture, probe: p.probe, face_e: +faceE.toFixed(3), void_pct: +((miss / nr) * 100).toFixed(1), hero_h: +heroH.toFixed(2), frame: p.frame, head_ndc: [+ndcH.x.toFixed(2), +ndcH.y.toFixed(2)], feet_ndc: [+ndcF.x.toFixed(2), +ndcF.y.toFixed(2)], head_screen_h: +(Math.abs(new THREE.Vector3(0, 0.4, 0).applyMatrix4(head.matrixWorld).project(cam).y - new THREE.Vector3(0, 0, 0).applyMatrix4(head.matrixWorld).project(cam).y) / 2).toFixed(3), facing_dot: +dot.toFixed(2), blocker });
   }
   world.dispose();
@@ -310,3 +330,26 @@ export function runMotion(fixture = "A"): { findings: Finding[]; rows: unknown[]
   return { findings, rows };
 }
 export { PAPER_LAB_SCENES } from "./PaperLab";
+
+/** Sound cue sheet for a fixture (src/core/paperSound.ts), from the same world that is filmed. */
+export function runCues(fixture = "C"): CueSheet {
+  const scene = PAPER_LAB_SCENES[fixture] as unknown as SceneShape & { fps: number; segment_frames: number; places: Record<string, { interior?: boolean }> };
+  const look = resolvePaperLook();
+  const world = createPaperLabWorld(look, fixture);
+  const cam = new THREE.PerspectiveCamera(look.camera.fov, 1080 / 1920, 0.05, 120);
+  const seg = scene.segment_frames;
+  type S = { place: string; transition: string; mood?: string; cast: { who: string; mode: string }[]; impacts?: { u: number; kind?: "debris" | "confetti"; strength?: number }[] };
+  const shots = (scene.shots as unknown as S[]).map((s, i, all) => ({
+    start: i * seg, end: (i + 1) * seg, place: s.place, mood: s.mood ?? "hangat_kampung", transition: s.transition,
+    interior: !!scene.places[s.place]?.interior, arrived: i > 0 && all[i - 1].place !== s.place,
+    walkers: s.cast.filter((c) => c.mode === "walk").map((c) => c.who),
+  }));
+  const impacts = (scene.shots as unknown as S[]).flatMap((s, i) => (s.impacts ?? []).map((im) => ({ frame: i * seg + Math.round(im.u * (seg - 1)), kind: im.kind ?? "debris", strength: im.strength ?? 1 })));
+  const placeRoot = (id: string) => { let g: THREE.Object3D | undefined; world.root.traverse((o) => { if (!g && o.name === `place:${id}`) g = o; }); if (!g) throw new Error(`[PAPER_CUES_PLACE] no group place:${id}`); return g; };
+  return buildPaperCues({
+    fps: scene.fps, frames: scene.shots.length * seg, motionFps: look.motion.fps, popupStaggerS: look.motion.popup_stagger_s, popupS: look.motion.popup_s,
+    shots, impacts, placeRoot,
+    frameAt: (f) => { world.update(f, cam); world.root.updateMatrixWorld(true); cam.updateMatrixWorld(true); return cam; },
+    actorRoot: (who) => { const r = world.root.getObjectByName(who === "girl" ? "puppet" : "extra"); return r ?? undefined; },
+  });
+}

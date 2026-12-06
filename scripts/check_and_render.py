@@ -16,6 +16,7 @@ Usage:
 import argparse
 import glob
 import json
+import pathlib
 import os
 import re
 import subprocess
@@ -544,6 +545,21 @@ def stills_frames_for_slug(slug: str) -> str:
 # ---------------------------------------------------------------------------------------------------------------
 # Style-lab stages (L167 sweep stills, L168 trial clip). A lab is a FIXTURE, not an episode: no slug preflight.
 # Config: docs/style_lab/<lab>/lab.json (comp, probes, ref_frames, grid_status). Static gate first:
+# Mood + sound gates of the paper world (L180/L181): every lab scene's mood curve, then each mood scene's cue sheet,
+# its mix and the mix gate (sound = CC0 only, in sync, no silence, follows the mood energy, -14.2 LUFS).
+def paper_mood_sound_gates(cfg: dict) -> None:
+    scenes = [cfg["scene"], *cfg.get("extra_scenes", {}).values()]
+    run(["node", "scripts/qa_paper_mood.mjs", *scenes])
+    for fx, sc in cfg.get("extra_scenes", {}).items():
+        if not any(s.get("mood") for s in json.loads(open(sc, encoding="utf-8").read())["shots"]):
+            continue
+        d = pathlib.Path("out/lab/paperworld")
+        d.mkdir(parents=True, exist_ok=True)
+        run(["node", "scripts/qa_paperlab_framing.mjs", "--cues", str(d / f"cues_{fx}.json"), "--fixture", fx])
+        run([sys.executable, "scripts/paper_sound_mix.py", str(d / f"cues_{fx}.json"), "--out", str(d / f"sound_{fx}.wav"), "--report", str(d / f"sound_{fx}.json")])
+        run([sys.executable, "scripts/qa_paper_sound.py", str(d / f"cues_{fx}.json"), "--mix-report", str(d / f"sound_{fx}.json")])
+
+
 # node scripts/qa_paperworld.mjs (look schema, probes, refs). Outputs go to out/lab/<lab>/<run_id>/.
 def lab_config(lab: str) -> dict:
     path = os.path.join("docs", "style_lab", lab, "lab.json")
@@ -644,6 +660,7 @@ def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames:
     run(["node", "scripts/qa_paperworld.mjs"])
     run(["node", "scripts/qa_paperlab_framing.mjs"])
     run(["node", "scripts/qa_continuity.mjs", cfg["scene"]])
+    paper_mood_sound_gates(cfg)
     no_render_running()
     if sweep and not os.path.exists(sweep):
         raise RuntimeError(f"[SWEEP_SCHEMA] sweep file {sweep} not found (it must be committed on the dispatched ref)")
@@ -674,6 +691,7 @@ def lab_clip(lab: str, frame_start: int, frame_end: int, ref: str | None, scale:
     run(["node", "scripts/qa_paperworld.mjs"])
     run(["node", "scripts/qa_paperlab_framing.mjs"])
     run(["node", "scripts/qa_continuity.mjs", cfg["scene"]])
+    paper_mood_sound_gates(cfg)
     with open(cfg["grid_status"], encoding="utf-8") as fh:
         grid = json.load(fh)
     not_green = {k: v for k, v in grid["probes"].items() if v != "pass"}

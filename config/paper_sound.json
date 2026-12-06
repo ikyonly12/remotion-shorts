@@ -1,0 +1,382 @@
+{
+  "version": "1.0.0",
+  "_doc": "Paper-world SOUND PALETTE (scripts/paper_sound_bank.py fills public/sfx/ from freesound.org, CC0 ONLY; scripts/paper_sound_mix.py mixes the cue sheet the world writes; gate scripts/qa_paper_sound.py). Roles: bed = looped ambience under a mood (config/paper_moods.json sound.bed); texture = the sound OF the paper world, cued automatically from the same motion tags that move it (popup -> paper_fold, flutter -> paper_rustle ...); foley = actions; stinger = music hits. query/dur pick the Freesound candidate (most downloaded CC0 inside the duration window); pin fs_id to freeze a choice. gain_db is the palette level before the mood/cue gain. Entries with `synth` are generated (CC0 by construction) by scripts/audio_core/gamelan_synth.py --bank: Indonesian instruments have ~0 CC0 recordings on Freesound (kendang/angklung/suling/bonang/kentongan: 0 results, 2026-12-06).",
+  "loudness_lufs": -14.2,
+  "true_peak_db": -1.0,
+  "ids": {
+    "amb_birds_morning": {
+      "role": "bed",
+      "category": "ambience",
+      "query": "tropical birds morning",
+      "dur": [
+        20,
+        240
+      ],
+      "gain_db": 0
+    },
+    "amb_rooster_far": {
+      "role": "bed",
+      "category": "ambience",
+      "query": "rooster crow",
+      "dur": [
+        5,
+        120
+      ],
+      "gain_db": -6,
+      "fs_id": 200339
+    },
+    "amb_kampung_day": {
+      "role": "bed",
+      "category": "ambience",
+      "query": "village ambience day",
+      "dur": [
+        20,
+        300
+      ],
+      "gain_db": 0
+    },
+    "amb_night_crickets": {
+      "role": "bed",
+      "category": "ambience",
+      "query": "crickets night",
+      "dur": [
+        20,
+        300
+      ],
+      "gain_db": 0
+    },
+    "amb_frogs_night": {
+      "role": "bed",
+      "category": "ambience",
+      "query": "frogs night",
+      "dur": [
+        15,
+        300
+      ],
+      "gain_db": -3
+    },
+    "amb_wind_strong": {
+      "role": "bed",
+      "category": "ambience",
+      "query": "wind strong gusts",
+      "dur": [
+        15,
+        300
+      ],
+      "gain_db": 0
+    },
+    "amb_drone_low": {
+      "role": "bed",
+      "category": "ambience",
+      "query": "dark drone low tension",
+      "dur": [
+        15,
+        300
+      ],
+      "gain_db": -4
+    },
+    "amb_rain_heavy": {
+      "role": "bed",
+      "category": "ambience",
+      "query": "heavy rain -thunder",
+      "dur": [
+        20,
+        300
+      ],
+      "gain_db": 0
+    },
+    "amb_rain_light": {
+      "role": "bed",
+      "category": "ambience",
+      "query": "light rain drizzle",
+      "dur": [
+        20,
+        300
+      ],
+      "gain_db": 0
+    },
+    "amb_room_tone": {
+      "role": "bed",
+      "category": "ambience",
+      "query": "roomtone",
+      "dur": [
+        10,
+        300
+      ],
+      "gain_db": -6
+    },
+    "amb_magic_shimmer": {
+      "role": "bed",
+      "category": "ambience",
+      "query": "magic shimmer ambience",
+      "dur": [
+        8,
+        200
+      ],
+      "gain_db": -4
+    },
+    "amb_oil_lamp": {
+      "role": "bed",
+      "category": "ambience",
+      "query": "fire crackling small",
+      "dur": [
+        10,
+        300
+      ],
+      "gain_db": -6
+    },
+    "amb_crowd_cheer": {
+      "role": "bed",
+      "category": "ambience",
+      "query": "crowd cheering",
+      "dur": [
+        5,
+        120
+      ],
+      "gain_db": -3
+    },
+    "mus_gamelan_drone": {
+      "role": "bed",
+      "category": "music",
+      "query": "gamelan",
+      "dur": [
+        8,
+        300
+      ],
+      "gain_db": -4
+    },
+    "paper_fold": {
+      "role": "texture",
+      "category": "paper",
+      "query": "paper fold",
+      "dur": [
+        0.2,
+        2
+      ],
+      "gain_db": -6
+    },
+    "paper_rustle": {
+      "role": "texture",
+      "category": "paper",
+      "query": "paper rustle",
+      "dur": [
+        2,
+        30
+      ],
+      "gain_db": -10
+    },
+    "paper_flap": {
+      "role": "texture",
+      "category": "paper",
+      "query": "paper flapping wind",
+      "dur": [
+        1,
+        30
+      ],
+      "gain_db": -10
+    },
+    "page_turn": {
+      "role": "texture",
+      "category": "paper",
+      "query": "page turn",
+      "dur": [
+        0.3,
+        2.5
+      ],
+      "gain_db": -6
+    },
+    "cardboard_tap": {
+      "role": "texture",
+      "category": "paper",
+      "query": "cardboard hit",
+      "dur": [
+        0.1,
+        1.5
+      ],
+      "gain_db": -8
+    },
+    "whoosh_soft": {
+      "role": "texture",
+      "category": "paper",
+      "query": "whoosh soft",
+      "dur": [
+        0.3,
+        2.5
+      ],
+      "gain_db": -6
+    },
+    "foot_soft": {
+      "role": "foley",
+      "category": "foley",
+      "query": "footstep soft",
+      "dur": [
+        0.1,
+        1.2
+      ],
+      "gain_db": -12
+    },
+    "thunder": {
+      "role": "foley",
+      "category": "weather",
+      "query": "thunder",
+      "dur": [
+        2,
+        20
+      ],
+      "gain_db": -2
+    },
+    "impact_boom": {
+      "role": "foley",
+      "category": "foley",
+      "query": "sub bass boom",
+      "dur": [
+        0.4,
+        5
+      ],
+      "gain_db": -3,
+      "fs_id": 59540
+    },
+    "debris_paper": {
+      "role": "foley",
+      "category": "paper",
+      "query": "paper crumple",
+      "dur": [
+        0.3,
+        3
+      ],
+      "gain_db": -6
+    },
+    "fire_crackle": {
+      "role": "foley",
+      "category": "foley",
+      "query": "fire crackling",
+      "dur": [
+        3,
+        60
+      ],
+      "gain_db": -10
+    },
+    "gong_big": {
+      "role": "stinger",
+      "category": "music",
+      "query": "gong",
+      "dur": [
+        2,
+        15
+      ],
+      "gain_db": -4
+    },
+    "bell_temple": {
+      "role": "stinger",
+      "category": "music",
+      "query": "temple bell",
+      "dur": [
+        1,
+        12
+      ],
+      "gain_db": -6
+    },
+    "drum_hit": {
+      "role": "stinger",
+      "category": "music",
+      "query": "frame drum hit",
+      "dur": [
+        0.2,
+        4
+      ],
+      "gain_db": -4
+    },
+    "chime_magic": {
+      "role": "stinger",
+      "category": "music",
+      "query": "magic chime",
+      "dur": [
+        0.5,
+        6
+      ],
+      "gain_db": -8
+    },
+    "mus_bali_field": {
+      "role": "bed",
+      "category": "music",
+      "query": "Balinese musical instruments Gunung Kawi",
+      "fs_id": 843121,
+      "dur": [
+        20,
+        300
+      ],
+      "gain_db": -4
+    },
+    "amb_bamboo_chime": {
+      "role": "bed",
+      "category": "ambience",
+      "query": "bamboo wind chime",
+      "fs_id": 67046,
+      "dur": [
+        10,
+        120
+      ],
+      "gain_db": -8
+    },
+    "mus_gamelan_lancaran": {
+      "role": "bed",
+      "category": "music",
+      "synth": "scripts/audio_core/gamelan_synth.py",
+      "gain_db": -6
+    },
+    "mus_gamelan_wayang": {
+      "role": "bed",
+      "category": "music",
+      "synth": "scripts/audio_core/gamelan_synth.py",
+      "gain_db": -5
+    },
+    "mus_gamelan_heroik": {
+      "role": "bed",
+      "category": "music",
+      "synth": "scripts/audio_core/gamelan_synth.py",
+      "gain_db": -5
+    },
+    "mus_suling_duka": {
+      "role": "bed",
+      "category": "music",
+      "synth": "scripts/audio_core/gamelan_synth.py",
+      "gain_db": -5
+    },
+    "sfx_kentongan_titir": {
+      "role": "bed",
+      "category": "nusantara",
+      "synth": "scripts/audio_core/gamelan_synth.py",
+      "gain_db": -8
+    },
+    "mus_angklung_shimmer": {
+      "role": "bed",
+      "category": "music",
+      "synth": "scripts/audio_core/gamelan_synth.py",
+      "gain_db": -7
+    },
+    "sting_gong_ageng": {
+      "role": "stinger",
+      "category": "nusantara",
+      "synth": "scripts/audio_core/gamelan_synth.py",
+      "gain_db": -3
+    },
+    "sting_kendang_roll": {
+      "role": "stinger",
+      "category": "nusantara",
+      "synth": "scripts/audio_core/gamelan_synth.py",
+      "gain_db": -4
+    },
+    "sting_kenong": {
+      "role": "stinger",
+      "category": "nusantara",
+      "synth": "scripts/audio_core/gamelan_synth.py",
+      "gain_db": -6
+    },
+    "sting_angklung": {
+      "role": "stinger",
+      "category": "nusantara",
+      "synth": "scripts/audio_core/gamelan_synth.py",
+      "gain_db": -6
+    }
+  }
+}

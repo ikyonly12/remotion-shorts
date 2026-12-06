@@ -1,0 +1,623 @@
+{
+  "version": "1.0.0",
+  "_doc": "Paper-world 3D MOOD presets (src/core/paperMood.ts, gate scripts/qa_paper_mood.mjs). A mood is RELATIVE to the locked look (config/looks.json engine_looks.paper_diorama3d): *_mul scale the look's numbers, colours replace, tint adds to the grade. energy 0..1 (calm -> frantic) and valence -1..1 (grief -> triumph) give the story's mood curve a shape the gate can measure. A mood drives EVERYTHING at once: light, haze, grade, how hard the paper world moves, which atmosphere particles live in it, the camera's pace and the sound bed (config/paper_sound.json ids). time: which shot times it may be used with. sound.bed[0] is the lead layer (full level), the rest sit 6 dB under it; sound.enter = stinger played when the story ENTERS this mood (once, on the mood key frame). sound.bed_db = -30 + 12 x energy (the bed follows the mood's energy; enforced by qa_paper_mood [PAPER_MOOD_LEVEL] and measured on the mix by qa_paper_sound [PAPER_SOUND_ARC]).",
+  "blend_s": 1.2,
+  "moods": {
+    "tenang_pagi": {
+      "label": "tenang pagi (dawn calm)",
+      "energy": 0.15,
+      "valence": 0.45,
+      "time": [
+        "day"
+      ],
+      "key": {
+        "color": "#ffe3bf",
+        "mul": 0.9,
+        "az_deg": -55,
+        "el_deg": 16
+      },
+      "fill": {
+        "sky": "#dbe6f3",
+        "ground": "#bfa07a",
+        "mul": 1.0
+      },
+      "back": {
+        "color": "#ffd59a",
+        "intensity": 0
+      },
+      "haze": {
+        "color": "#f4e7d2",
+        "density": 0.45
+      },
+      "grade": {
+        "exposure_mul": 1.0,
+        "sat_mul": 0.9,
+        "tint": [
+          0.02,
+          0.012,
+          -0.01
+        ],
+        "contrast": 0.92,
+        "vignette": 0.12
+      },
+      "practical_mul": 0,
+      "motion": {
+        "wind_mul": 0.6,
+        "idle_mul": 0.7,
+        "flicker_mul": 0.4
+      },
+      "atmos": {
+        "dust_motes": 0.7,
+        "leaves": 0.3
+      },
+      "camera": {
+        "speed_mul": 0.75,
+        "shake": 0
+      },
+      "sound": {
+        "bed": [
+          "amb_birds_morning",
+          "amb_rooster_far",
+          "amb_bamboo_chime"
+        ],
+        "bed_db": -28.2
+      }
+    },
+    "hangat_kampung": {
+      "label": "hangat kampung (warm everyday)",
+      "energy": 0.35,
+      "valence": 0.6,
+      "time": [
+        "day"
+      ],
+      "key": {
+        "color": "#ffe1b5",
+        "mul": 1.0,
+        "az_deg": -38,
+        "el_deg": 30
+      },
+      "fill": {
+        "sky": "#d2def0",
+        "ground": "#b39572",
+        "mul": 1.0
+      },
+      "back": {
+        "color": "#ffd59a",
+        "intensity": 0
+      },
+      "haze": {
+        "color": "#f1e2c8",
+        "density": 0.15
+      },
+      "grade": {
+        "exposure_mul": 1.0,
+        "sat_mul": 1.0,
+        "tint": [
+          0,
+          0,
+          0
+        ],
+        "contrast": 1.0,
+        "vignette": 0
+      },
+      "practical_mul": 0,
+      "motion": {
+        "wind_mul": 1.0,
+        "idle_mul": 1.0,
+        "flicker_mul": 1.0
+      },
+      "atmos": {
+        "dust_motes": 0.3,
+        "leaves": 0.4
+      },
+      "camera": {
+        "speed_mul": 1.0,
+        "shake": 0
+      },
+      "sound": {
+        "bed": [
+          "amb_kampung_day",
+          "mus_gamelan_lancaran",
+          "amb_bamboo_chime"
+        ],
+        "bed_db": -25.8
+      }
+    },
+    "misteri_malam": {
+      "label": "misteri malam (eerie night)",
+      "energy": 0.3,
+      "valence": -0.3,
+      "time": [
+        "night"
+      ],
+      "key": {
+        "color": "#7f9fd8",
+        "mul": 0.8,
+        "az_deg": 150,
+        "el_deg": 22
+      },
+      "fill": {
+        "sky": "#5a6fa6",
+        "ground": "#2e2a3c",
+        "mul": 0.7
+      },
+      "back": {
+        "color": "#9fb8ff",
+        "intensity": 0.6
+      },
+      "haze": {
+        "color": "#3e4f86",
+        "density": 0.7
+      },
+      "grade": {
+        "exposure_mul": 0.95,
+        "sat_mul": 0.75,
+        "tint": [
+          -0.02,
+          0.0,
+          0.035
+        ],
+        "contrast": 1.12,
+        "vignette": 0.35
+      },
+      "practical_mul": 0.7,
+      "motion": {
+        "wind_mul": 0.7,
+        "idle_mul": 0.5,
+        "flicker_mul": 1.6
+      },
+      "atmos": {
+        "fireflies": 0.8,
+        "mist_low": 0.8
+      },
+      "camera": {
+        "speed_mul": 0.6,
+        "shake": 0
+      },
+      "sound": {
+        "bed": [
+          "amb_night_crickets",
+          "amb_frogs_night",
+          "mus_gamelan_wayang"
+        ],
+        "bed_db": -26.4,
+        "enter": "sting_kenong"
+      }
+    },
+    "bahaya": {
+      "label": "bahaya (danger, tension)",
+      "energy": 0.8,
+      "valence": -0.6,
+      "time": [
+        "day",
+        "night"
+      ],
+      "key": {
+        "color": "#ffb27a",
+        "mul": 1.1,
+        "az_deg": 120,
+        "el_deg": 12
+      },
+      "fill": {
+        "sky": "#8f7a8a",
+        "ground": "#3b2a26",
+        "mul": 0.6
+      },
+      "back": {
+        "color": "#ff7a3c",
+        "intensity": 0.9
+      },
+      "haze": {
+        "color": "#8a5a4a",
+        "density": 0.55
+      },
+      "grade": {
+        "exposure_mul": 0.92,
+        "sat_mul": 0.85,
+        "tint": [
+          0.03,
+          -0.01,
+          -0.02
+        ],
+        "contrast": 1.22,
+        "vignette": 0.45
+      },
+      "practical_mul": 1.0,
+      "motion": {
+        "wind_mul": 2.2,
+        "idle_mul": 1.6,
+        "flicker_mul": 2.0
+      },
+      "atmos": {
+        "embers": 0.8,
+        "dust_motes": 0.4,
+        "smoke": 0.6
+      },
+      "camera": {
+        "speed_mul": 1.3,
+        "shake": 0.35
+      },
+      "sound": {
+        "bed": [
+          "amb_wind_strong",
+          "sfx_kentongan_titir",
+          "amb_drone_low"
+        ],
+        "bed_db": -20.4,
+        "enter": "sting_kendang_roll"
+      }
+    },
+    "badai": {
+      "label": "badai (storm)",
+      "energy": 0.9,
+      "valence": -0.5,
+      "time": [
+        "day",
+        "night"
+      ],
+      "key": {
+        "color": "#aab8d0",
+        "mul": 0.55,
+        "az_deg": 30,
+        "el_deg": 40
+      },
+      "fill": {
+        "sky": "#6c7a92",
+        "ground": "#2f3440",
+        "mul": 0.85
+      },
+      "back": {
+        "color": "#cfe0ff",
+        "intensity": 0.3
+      },
+      "haze": {
+        "color": "#59657c",
+        "density": 0.75
+      },
+      "grade": {
+        "exposure_mul": 0.9,
+        "sat_mul": 0.6,
+        "tint": [
+          -0.02,
+          0.0,
+          0.03
+        ],
+        "contrast": 1.15,
+        "vignette": 0.4
+      },
+      "practical_mul": 0.6,
+      "motion": {
+        "wind_mul": 3.0,
+        "idle_mul": 1.4,
+        "flicker_mul": 2.5
+      },
+      "atmos": {
+        "rain": 1.0,
+        "lightning": 0.12,
+        "leaves": 0.6
+      },
+      "camera": {
+        "speed_mul": 1.2,
+        "shake": 0.2
+      },
+      "sound": {
+        "bed": [
+          "amb_rain_heavy",
+          "amb_wind_strong"
+        ],
+        "bed_db": -19.2,
+        "enter": "thunder"
+      }
+    },
+    "duka": {
+      "label": "duka (grief, loss)",
+      "energy": 0.1,
+      "valence": -0.8,
+      "time": [
+        "day",
+        "night"
+      ],
+      "key": {
+        "color": "#c9cfdc",
+        "mul": 0.6,
+        "az_deg": -10,
+        "el_deg": 50
+      },
+      "fill": {
+        "sky": "#a8b2c4",
+        "ground": "#6d6a70",
+        "mul": 0.9
+      },
+      "back": {
+        "color": "#c9cfdc",
+        "intensity": 0
+      },
+      "haze": {
+        "color": "#b8bcc6",
+        "density": 0.6
+      },
+      "grade": {
+        "exposure_mul": 0.95,
+        "sat_mul": 0.45,
+        "tint": [
+          -0.01,
+          0.0,
+          0.015
+        ],
+        "contrast": 0.85,
+        "vignette": 0.3
+      },
+      "practical_mul": 0.4,
+      "motion": {
+        "wind_mul": 0.3,
+        "idle_mul": 0.35,
+        "flicker_mul": 0.3
+      },
+      "atmos": {
+        "rain_light": 0.5,
+        "petals": 0.4
+      },
+      "camera": {
+        "speed_mul": 0.5,
+        "shake": 0
+      },
+      "sound": {
+        "bed": [
+          "amb_rain_light",
+          "mus_suling_duka"
+        ],
+        "bed_db": -28.8,
+        "enter": "sting_gong_ageng"
+      }
+    },
+    "magis": {
+      "label": "magis (wonder, the supernatural)",
+      "energy": 0.5,
+      "valence": 0.4,
+      "time": [
+        "day",
+        "night"
+      ],
+      "key": {
+        "color": "#c9a8ff",
+        "mul": 0.7,
+        "az_deg": 170,
+        "el_deg": 25
+      },
+      "fill": {
+        "sky": "#7f6fc4",
+        "ground": "#3a2c5a",
+        "mul": 0.8
+      },
+      "back": {
+        "color": "#ffd8ff",
+        "intensity": 1.2
+      },
+      "haze": {
+        "color": "#7a63b8",
+        "density": 0.55
+      },
+      "grade": {
+        "exposure_mul": 1.02,
+        "sat_mul": 1.15,
+        "tint": [
+          0.01,
+          -0.015,
+          0.04
+        ],
+        "contrast": 1.05,
+        "vignette": 0.3
+      },
+      "practical_mul": 1.2,
+      "motion": {
+        "wind_mul": 0.8,
+        "idle_mul": 0.8,
+        "flicker_mul": 1.2
+      },
+      "atmos": {
+        "fireflies": 1.0,
+        "dust_motes": 0.8,
+        "petals": 0.5
+      },
+      "camera": {
+        "speed_mul": 0.7,
+        "shake": 0
+      },
+      "sound": {
+        "bed": [
+          "mus_angklung_shimmer",
+          "amb_magic_shimmer",
+          "amb_night_crickets"
+        ],
+        "bed_db": -24.0,
+        "enter": "sting_angklung"
+      }
+    },
+    "wayang": {
+      "label": "wayang (shadow-puppet: lit from BEHIND a glowing kelir, the cast turns to silhouettes)",
+      "energy": 0.55,
+      "valence": 0.0,
+      "time": [
+        "day",
+        "night"
+      ],
+      "key": {
+        "color": "#ff9a4a",
+        "mul": 0.08,
+        "az_deg": 180,
+        "el_deg": 10
+      },
+      "fill": {
+        "sky": "#3a2418",
+        "ground": "#140c08",
+        "mul": 0.25
+      },
+      "back": {
+        "color": "#ffb060",
+        "intensity": 3.5
+      },
+      "haze": {
+        "color": "#ff9a4a",
+        "density": 0.0
+      },
+      "grade": {
+        "exposure_mul": 1.0,
+        "sat_mul": 1.1,
+        "tint": [
+          0.04,
+          0.01,
+          -0.04
+        ],
+        "contrast": 1.25,
+        "vignette": 0.5
+      },
+      "practical_mul": 0.2,
+      "motion": {
+        "wind_mul": 0.5,
+        "idle_mul": 1.2,
+        "flicker_mul": 1.0
+      },
+      "atmos": {
+        "kelir": 1.0,
+        "embers": 0.3
+      },
+      "camera": {
+        "speed_mul": 0.7,
+        "shake": 0
+      },
+      "sound": {
+        "bed": [
+          "mus_gamelan_wayang",
+          "amb_oil_lamp"
+        ],
+        "bed_db": -23.4,
+        "enter": "sting_gong_ageng"
+      },
+      "silhouette": true
+    },
+    "heroik": {
+      "label": "heroik (the hero rises)",
+      "energy": 0.95,
+      "valence": 0.7,
+      "time": [
+        "day",
+        "night"
+      ],
+      "key": {
+        "color": "#ffcf8a",
+        "mul": 1.35,
+        "az_deg": 165,
+        "el_deg": 14
+      },
+      "fill": {
+        "sky": "#e9c99a",
+        "ground": "#8a5a3a",
+        "mul": 0.9
+      },
+      "back": {
+        "color": "#ffd28a",
+        "intensity": 1.6
+      },
+      "haze": {
+        "color": "#ffd9a0",
+        "density": 0.4
+      },
+      "grade": {
+        "exposure_mul": 1.06,
+        "sat_mul": 1.2,
+        "tint": [
+          0.04,
+          0.015,
+          -0.03
+        ],
+        "contrast": 1.18,
+        "vignette": 0.25
+      },
+      "practical_mul": 1.0,
+      "motion": {
+        "wind_mul": 2.4,
+        "idle_mul": 1.3,
+        "flicker_mul": 1.2
+      },
+      "atmos": {
+        "rays": 1.0,
+        "dust_motes": 0.8,
+        "embers": 0.4
+      },
+      "camera": {
+        "speed_mul": 1.15,
+        "shake": 0.1
+      },
+      "sound": {
+        "bed": [
+          "mus_gamelan_heroik",
+          "amb_wind_strong"
+        ],
+        "bed_db": -18.6,
+        "enter": "sting_kendang_roll"
+      }
+    },
+    "kemenangan": {
+      "label": "kemenangan (triumph, release)",
+      "energy": 0.7,
+      "valence": 0.95,
+      "time": [
+        "day",
+        "night"
+      ],
+      "key": {
+        "color": "#ffe7b8",
+        "mul": 1.2,
+        "az_deg": -30,
+        "el_deg": 32
+      },
+      "fill": {
+        "sky": "#dfe9f6",
+        "ground": "#c4a27a",
+        "mul": 1.15
+      },
+      "back": {
+        "color": "#ffe0a0",
+        "intensity": 0.5
+      },
+      "haze": {
+        "color": "#fff1d8",
+        "density": 0.2
+      },
+      "grade": {
+        "exposure_mul": 1.08,
+        "sat_mul": 1.25,
+        "tint": [
+          0.025,
+          0.012,
+          -0.02
+        ],
+        "contrast": 1.05,
+        "vignette": 0.05
+      },
+      "practical_mul": 1.0,
+      "motion": {
+        "wind_mul": 1.4,
+        "idle_mul": 1.4,
+        "flicker_mul": 0.8
+      },
+      "atmos": {
+        "confetti": 1.0,
+        "petals": 0.6
+      },
+      "camera": {
+        "speed_mul": 1.1,
+        "shake": 0
+      },
+      "sound": {
+        "bed": [
+          "mus_gamelan_lancaran",
+          "amb_crowd_cheer",
+          "mus_angklung_shimmer"
+        ],
+        "bed_db": -21.6,
+        "enter": "sting_gong_ageng"
+      }
+    }
+  }
+}
