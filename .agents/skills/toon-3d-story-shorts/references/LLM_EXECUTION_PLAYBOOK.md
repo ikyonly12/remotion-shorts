@@ -463,3 +463,48 @@ After GitHub Actions finishes `render-sharded.yml` and you run `scripts/short_qa
    > **CRITICAL (L091–L092, Stage 4 — supersedes L032): QA defect classes MUST become lessons.** L032 ("`--mode learn` does NOT create lessons from QA defects") is SUPERSEDED. QA final writes `qa/<slug>/defects.json` — one entry per defect class (`class`, `severity`, `detail`, `source`: a gate tag like `[SET_KEEPOUT]` or a stills class like `MIRROR_TEXT`) — and runs `--mode draft-lessons` to propose one DRAFT lesson per class for review BEFORE the close. `--mode learn` then promotes the drafts, boosts an existing active lesson for a recurring class, or creates the lesson on the spot. No defect class survives the close unrecorded — that is how the mirror-text class stopped recurring only after it was finally recorded.
 
    > **CRITICAL (L050): the 3×3 stills QA grid is a live-log report, NOT a gate.** After sending the grid to the user, NEVER stop to wait for a verdict — the user already waived approval (grid → 1 fix round → full cloud render, directly). ep08 lost ~11.5 h because the coordinator stopped after the grid and waited until the user complained. The only valid stops are hard technical blockers, reported immediately.
+
+---
+
+## 5. Production Flow — Fase 1 quick wins (L-MUS-014, 2026-12-07)
+
+Measured baseline: ~303 min/episode (~5 h). These rules cut ~48 min with ZERO
+change to the produced video (same render, stills, voice, mix — only the
+schedule changes). Full numbers: `~/workspace/production-booster/laporan.md`.
+
+### 5A. Voice ∥ world build (B3) — spawn in parallel after the script locks
+- After `SCRIPT.md` + `breakdown.ts` are locked, spawn TWO workers in parallel:
+  (1) voice + mix (`voice/lines.json` → TTS → `words.json` → `audio/mix.wav`);
+  (2) world + site (`site.ts` → `world.ts`, `BLUEPRINT.md`).
+- Only `story.ts` waits for `words.json` (lip-sync needs the final timing).
+  `world.ts` does not need voice. Saves ~8 min/episode. Never serialize
+  voice-then-world out of habit.
+
+### 5B. Learn AFTER delivery (B5) — video first, lessons within 24 h
+- Order: verify (ffprobe, audio correlation, LUFS, `short_qa.py`) → DELIVER the
+  video to the user → THEN run §4 critique + draft-lessons + learn (≤24 h,
+  logged in the tracked item).
+- The automated verification above still gates delivery; only the 7-dimension
+  critique + lesson writing move after delivery. If the post-delivery critique
+  finds a ship-blocking defect, it becomes a revision + re-delivery — disclose
+  it honestly, do not silently ship past it. Saves ~13 min to delivery.
+
+### 5C. One coordinator end-to-end (B6) — no mid-episode handoffs
+- ONE coordinator owns an episode from script lock to delivery. Do not hand
+  off between phases (each handoff costs ~3 min wall-clock + a full context
+  re-read in tokens).
+- The coordinator keeps a running state file, `src/series/<slug>/STATE.md`:
+  current phase, last commit, open defects (with frames), next step, ETA.
+  Update it at every milestone; the parent compacts context from it.
+  If a coordinator must stop mid-episode, it hands off via STATE.md + the
+  tracked item — never via a bare status message. Saves ~8 min + re-read tokens.
+
+### 5D. What Fase 1 deliberately does NOT change
+- Stills stay 1 job / full set for now (B2 parallel stills is BLOCKED until
+  Claude's `render-speed` lock releases — the ready-to-apply patch is at
+  `~/workspace/production-booster/stills-parallel-B2.patch`, see L-MUS-014).
+- Shard cap stays 20 (user decision 2026-12-07 — never 40).
+- Preflight gates stay sequential (parallel preflight is BLOCKED on the same
+  lock); only the `qa_contract.mjs` §10–§17 self-test cache (B4) is live:
+  sub-gate self-tests re-run only when a gate script / core module / config
+  file changes (`--no-cache` forces a full run).
