@@ -1,6 +1,6 @@
 # MASTER PLAN v2: Dunia Kertas 3D setara video referensi (mesin SKILL lintas-LLM)
 
-Status: RENCANA, belum dieksekusi. v1 2026-12-06; **v2 2026-12-07** setelah user menolak v1 ("cuma segitu?") dan meminta
+Status: RENCANA, belum dieksekusi. v1 2026-12-06; **v2 2026-12-07** (+ keputusan user §6 di hari yang sama) setelah user menolak v1 ("cuma segitu?") dan meminta
 pemindaian ulang yang jauh lebih dalam. Dasar: T1/T2 travel pertama (run 47651591609, 47653691901) yang dinilai
 "kacau banget". Eksekusi di sesi baru, bertahap; setiap fase punya kriteria keluar terukur.
 
@@ -261,29 +261,110 @@ lebar stereo · `[PAPER_RENDER_BUDGET]` (ms/frame dari log cloud).
 
 | fase | isi | keluar (terukur) | sesi |
 |---|---|---|---|
-| 0 | `scripts/ref_scan.py` + `REF_ANALYSIS.md` (17 shot: waktu, kejadian, sudut, ukuran subjek, gerak, transisi, cahaya, palet, lapis) + `ref_bench_odyssey.json` + terjemahan Nusantara per shot | tabel 17 shot lengkap; skrip mengulang angka §1.1 | 1 |
+| 0 | 0.1 amankan frame referensi (§6.5); `scripts/ref_scan.py` + `REF_ANALYSIS.md` (17 shot: waktu, kejadian, sudut, ukuran subjek, gerak, transisi, cahaya, palet, lapis) + `ref_bench_odyssey.json` + terjemahan Nusantara per shot | tabel 17 shot lengkap; skrip mengulang angka §1.1 | 1 |
 | 1 | gate kualitas §4 (still + probe) dengan self-test; jalankan pada T1/T2 lama → harus GAGAL di semua temuan yang relevan | ≥ 30 temuan §2 tertangkap otomatis | 1–2 |
 | 2 | Style Pack loader + skema; pindahkan semua literal; perbaiki C10 (kartu liar) | `[PAPER_HARDCODED_LITERAL]` = 0 (blok); render identik | 1–2 |
 | 3 | `paperPrint` ~24 motif Nusantara + material berlapis + atlas ≥ 2048 | papan motif T1 lolos detail/flat; user setuju | 2 |
+| R | kecepatan render R1–R6 (§6.4), diukur dengan job benchmark yang sama | ≥ 3× lebih cepat, gratis | 1–2 |
 | 4 | `paperRecipe` + katalog aset (≥ 20 resep: arsitektur 6 wilayah, pesawat kertas, perahu, pinisi, flora, batu, ombak, awan, asap, api, makhluk) + anggaran render | lembar katalog T1 disetujui; budget aman | 2–3 |
 | 5 | `paperDressing` + dunia diorama menyambung + ink-in di atas diorama padat | empty/depth/foreground/far lolos di semua probe | 2 |
-| 6 | `paperCharacter` + lembar tokoh final (desain disetujui user) + aksi | face/away/static lolos; close-up disetujui | 2 |
+| 5a | peta Nusantara raksasa berbasis chunk (§6.2): data pulau/wilayah/pin, `paperWorldChunks`, LOD, ink-in per chunk | chunk/seam/budget lolos; satu pulau memuat ≥ 10 pin | 2–3 |
+| 5b | directing 3 tingkat (§6.1): transisi `tier_in/tier_out`, benang merah antar tingkat | `[PAPER_TIER_CONTINUITY]` lolos; board 3 tingkat disetujui | 1–2 |
+| 6 | `paperCharacter` + sistem mengusulkan 3 varian per tokoh (Kirana, Kancil, Bangau) dari data → still → user memilih → aksi | face/away/static lolos; close-up disetujui | 2 |
 | 7 | cahaya/grade/AA/FX (air, api, asap, hujan, petir, partikel, angin, kawanan, pusaran) | pale/blacks/dead-world/DOF/aliasing lolos di 4 mood | 2 |
-| 7b | skor musik + SFX kejadian + arc + stereo | no-score/spektrum/arc/stereo lolos | 1–2 |
+| 7b | skor musik per dongeng/wilayah (§6.3) + SFX kejadian + arc + stereo | no-score/spektrum/arc/stereo lolos | 1–2 |
 | 8 | `paperBeats` + `paperShot` + transisi + travel ulang; tahap board (still per beat) sebelum klip | board disetujui; T2 kamera/flow 0,7–1,3× | 2–3 |
-| 9 | fixture v2 (Jawa → laut → Sumatra, 6–8 beat, ~20 s, narasi + subtitle) → T2 per bagian → T3; tes encode; snapshot `approved/` | user menilai "setara referensi"; semua gate hijau | 1–2 |
+| 9 | fixture v2 tiga tingkat (Jawa T-A → laut → Sumatra T-A → tiba T-B → masuk dongeng T-C, 6–8 beat, ~20–30 s, narasi + subtitle + skor) → T2 per bagian → T3; tes encode; snapshot `approved/` | user menilai "setara referensi"; semua gate hijau | 1–2 |
 | 10 | SKILL lintas-LLM + uji agen baru | agen lain membuat fixture baru hanya dari SKILL.md, gate hijau | 1 |
 
-Perkiraan 18–24 sesi. Setelah fase 2, fase 3/4/6/7b bisa paralel antar agen (file terpisah, lock per area).
+Perkiraan 24–32 sesi. Setelah fase 2, fase R/3/4/6/7b bisa paralel antar agen (file terpisah, lock per area).
 
-## 6. Keputusan user yang dibutuhkan
-1. Kamera travel ikut referensi (oblik 20–45°, subjek 25–45 %), tinggalkan aturan top-down 10–15 %? Rekomendasi: YA.
-2. Dunia diorama menyambung menggantikan "peta + panggung terpisah"? Rekomendasi: YA.
-3. Travel = montase BERCERITA (setiap shot ada kejadian) bukan sekadar terbang? Rekomendasi: YA.
-4. Desain Kirana/Kancil/Bangau: arahan/gambar dari user, atau sistem mengusulkan 2–3 varian still?
-5. Musik: skor sintetis CC0 (gamelan + orkestra) dibuat sistem? Atau sumber lain yang user pilih?
-6. Anggaran render: ≤ 2× waktu sekarang per frame di skala 1 (instancing + atlas)? Kalau lebih: shard lebih banyak.
-7. Frame referensi galeri yang sudah ter-commit di repo publik (`docs/style_lab/paperworld/ref_frames/`): pindah ke lokal?
+## 6. Keputusan user (dijawab 2026-12-07) dan akibatnya ke rencana
+
+| # | keputusan user | akibat ke rencana |
+|---|---|---|
+| 1 | Oblik seperti referensi, boleh dicampur dengan benang merah | **Directing 3 tingkat** §6.1; kamera oblik di tingkat 1 |
+| 2 | Ikut rekomendasi | dunia diorama menyambung; tidak ada panggung kosong terpisah |
+| 3 | Montase bercerita YA; peta harus SANGAT besar seperti peta dunia, satu pulau memuat banyak dongeng dan kaya elemen | **Peta raksasa berbasis chunk** §6.2 (fase 5a) |
+| 4 | Sistem yang mengusulkan desain tokoh | fase 6: sistem membuat 3 varian per tokoh dari data → still → user memilih |
+| 5 | Musik dibuat sistem, sangat sesuai dengan cerita/dongengnya | **Skor per dongeng** §6.3 (fase 7b) |
+| 6 | Cari cara paling cepat di GitHub Actions, lebih cepat dari shard | **Fase R kecepatan render** §6.4, sebelum aset padat (fase 4) |
+| 7 | Frame referensi yang bermasalah: amankan | fase 0 langkah 0.1 §6.5 |
+
+### 6.1 Directing 3 tingkat (benang merah antar gaya)
+
+| tingkat | kapan | gaya kamera | dunia | transisi keluar |
+|---|---|---|---|---|
+| T-A Antar-pulau / jarak jauh | pindah pulau atau pindah jauh di satu pulau | oblik 20–45°, subjek 25–45 %, track/push seperti referensi; reveal tinggi tetap oblik | peta diorama raksasa (laut berlapis, pulau padat) | kartu kertas menyapu (awan/ombak/kabut) saat tiba di titik tujuan |
+| T-B Tiba di pulau / world-building | sampai di titik dongeng | lebih dekat dan lebih rendah (oblik 10–25°), wide → medium, kamera menyusuri lanskap pulau (desa, sawah, hutan, pantai, gunung) | chunk pulau resolusi tinggi di sekitar pin dongeng | "masuk" ke dunia dongeng: dolly menembus gapura/pintu/rumpun, atau kartu judul dongeng |
+| T-C Dunia dongeng | adegan cerita | dunia 3D paperworld yang sudah dituning (sejajar mata, `STYLE_CARD_paperworld3d`) | set dongeng | keluar kembali ke T-B/T-A saat cerita pindah jauh |
+
+Benang merah yang wajib sama di ketiga tingkat (gate `[PAPER_TIER_CONTINUITY]`): stok kertas + motif wilayah,
+palet color-script lokasi, kostum/wajah tokoh, landmark yang terlihat di T-A muncul lagi di T-B, arah cahaya,
+dan kendaraan (pesawat kertas) yang sama skalanya relatif terhadap tokoh. Setiap pergantian tingkat = transisi bertanda
+(`transition: tier_in | tier_out`), tidak pernah potong keras.
+
+### 6.2 Peta Nusantara raksasa (keputusan #3)
+
+- Skala: setiap pulau besar adalah dunia sendiri. Jawa/Sumatra/Kalimantan/Sulawesi/Papua masing-masing memuat
+  puluhan pin dongeng + wilayah budaya (bukan satu titik per pulau). Contoh Jawa: Timun Mas, Sangkuriang, Roro Jonggrang,
+  Lutung Kasarung, Jaka Tarub, Ande-Ande Lumut, Keong Mas, Baru Klinting... (daftar diverifikasi di fase 5a).
+- Data: `config/paper_world/` → `islands/<pulau>.json` (garis pantai detail, relief, sungai, danau, gunung)
+  + `regions/<wilayah>.json` (budaya, arsitektur, motif, flora, palet, mood dasar) + `pins/<dongeng>.json`
+  (lokasi, landmark khas, set dongeng, musik tema, warna) + `chunks/` dibangkitkan, tidak ditulis tangan.
+- Mesin `paperWorldChunks.ts`: dunia dibagi chunk; hanya chunk dalam frustum (+ margin) dibangun, LOD 3 tingkat
+  (siluet jauh / instanced menengah / resep penuh dekat), seed per chunk = id chunk → deterministik dan reprodusibel.
+  Kepadatan dari `dressing/*.json` per wilayah, jadi pulau "kaya elemen seperti referensi" tanpa kerja manual.
+- `paper_world_state.json` menyimpan posisi dalam koordinat dunia raksasa + chunk yang sudah "bertinta" (ink-in tetap).
+- Gate: `[PAPER_PIN_UNKNOWN]`, `[PAPER_CHUNK_EMPTY]` (kepadatan chunk < pita), `[PAPER_CHUNK_SEAM]` (sambungan antar
+  chunk terlihat), budget objek per frame.
+
+### 6.3 Skor musik per dongeng (keputusan #5)
+
+- `config/paper_score/` → palet instrumen per wilayah (gamelan Jawa/Bali, talempong Minang, sasando NTT, kolintang
+  Minahasa, sape' Dayak, tifa Papua, angklung Sunda, suling...) + motif tema per dongeng + arc per beat (tenang → tegang →
+  klimaks → lega) + tempo yang menentukan ketukan cut.
+- Sumber: synth prosedural (`scripts/audio_core/gamelan_synth.py` diperluas, CC0 karena dibuat sendiri) + sampel
+  CC0 Freesound bila ada; NIHIL lisensi selain CC0.
+- Pemilihan otomatis: dongeng → wilayah → palet instrumen + tema; mood beat → intensitas/orkestrasi; durasi shot
+  diselaraskan ke ketukan.
+- Gate: `[PAPER_NO_SCORE]`, `[PAPER_SCORE_REGION_MISMATCH]` (instrumen bukan dari wilayah dongeng tanpa alasan di data),
+  `[PAPER_CUT_OFF_BEAT]`, spektrum/arc/stereo §4.
+
+### 6.4 Fase R: kecepatan render di GitHub Actions (keputusan #6)
+
+Fakta terukur/terverifikasi:
+- Run 47653691901: job shard 2,5–4 menit untuk 45 frame skala 0,5; ~1,5 menit di antaranya SETUP (`npm ci`, cache browser,
+  **`bundle()` webpack dijalankan ulang di SETIAP shard**: `scripts/render-ci.mjs:100`).
+- Render memakai `gl: "swangle"` (SwiftShader, CPU) karena runner standar tanpa GPU.
+- Runner GPU GitHub (Linux 4-core, $0,07/menit) hanya untuk organisasi paket Team/Enterprise, berbayar per menit,
+  kuota menit gratis tidak berlaku ([docs](https://docs.github.com/en/billing/reference/actions-runner-pricing),
+  [larger runners](https://docs.github.com/en/actions/concepts/runners/larger-runners)).
+
+Langkah, urut dari yang paling murah (setiap langkah diukur dengan job benchmark yang sama, `scripts/render_bench`):
+| R# | cara | perkiraan hasil | biaya |
+|---|---|---|---|
+| R1 | **Bundle sekali**: job `prepare` membuat bundle Remotion + `node_modules` cache → artefak; shard hanya unduh + render | setup per shard 1,5 menit → ~0,3 menit | gratis |
+| R2 | **Isi seluruh kolam**: shard adaptif sampai jumlah slot kosong (hingga 38), bukan dibatasi 20 | ~1,9× lebih cepat saat kolam kosong | gratis |
+| R3 | **Benchmark backend GL** di runner: `swangle` vs `swiftshader` vs ANGLE→Mesa llvmpipe (multi-thread; laporan pihak ketiga 24 s → 6 s untuk satu frame three.js, perlu display virtual) | belum diketahui, diukur | gratis |
+| R4 | **Biaya per frame**: profil per pass (bayangan, DOF taps 40, AO, partikel); instancing, atlas tekstur, bayangan statis dipanggang, LOD chunk, DOF/AO setengah resolusi | target ≤ 2× biaya sekarang walau scene padat | gratis |
+| R5 | **Concurrency tab per runner**: ukur 1/2/3/4 tab Chromium per runner 4 vCPU | mungkin +20–50 % | gratis |
+| R6 | **Tier pratinjau**: T1 tata letak di skala 0,5 tanpa DOF; detail hanya di probe skala 1 | T1 jauh lebih murah | gratis |
+| R7 | (opsional, keputusan user) organisasi Team + runner GPU | GPU nyata, kemungkinan 5–20× per frame | berbayar |
+
+Keluar fase R: waktu dinding render 20 s video 1080×1920 diukur sebelum/sesudah; target ≥ 3× lebih cepat dari sekarang
+tanpa biaya. Fase R dikerjakan sebelum fase 4 agar scene padat tidak memperlambat semua agen (muse/agy ikut untung:
+R1/R2/R5 berlaku untuk semua render repo).
+
+### 6.5 Mengamankan frame referensi (keputusan #7)
+
+- 0.1 `git rm --cached` folder `docs/style_lab/paperworld/ref_frames/` + gambar/referensi pihak ketiga lain yang
+  ter-commit (audit `git ls-files` untuk png/jpg/mp4 dari referensi), pindahkan ke folder lokal yang di-ignore
+  (`local/ref/`), ubah `lab.json`/gate agar membaca jalur lokal lewat env `PAPER_REF_DIR` dan melewati cek frame
+  referensi dengan pesan jelas bila folder tidak ada (agen lain tidak rusak).
+- Gate `[REF_FRAMES_COMMITTED]` di pre-push: menolak file di `ref_frames/` atau `ref_scan/`.
+- Catatan jujur: file lama tetap ada di riwayat git publik. Menghapusnya dari riwayat butuh tulis-ulang riwayat +
+  force push, yang dilarang aturan repo; hanya dilakukan bila user memutuskan secara eksplisit.
 
 ## 7. Aturan kerja di sesi eksekusi
 - Baca: `AGENTS.md`, `comms/README.md`, skill `style-lab`, file ini, `STYLE_CARD_paperworld3d.md`.
