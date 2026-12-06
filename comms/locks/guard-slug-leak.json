@@ -1,0 +1,11 @@
+{
+  "area": "guard-slug-leak",
+  "owner": "claude",
+  "paths": [
+    "scripts/agent_guard.py",
+    ".agents/skills/toon-3d-story-shorts/templates/scripts/agent_guard.py"
+  ],
+  "since": "2026-12-06T19:26:30Z",
+  "expires": "2026-12-08T19:26:30Z",
+  "note": "replace private episode slug in LOCK_PATHS_JOINED self-test with a generic one"
+}
