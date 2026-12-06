@@ -6,6 +6,24 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-07 00:24 WIB — adu-sawer BUILD DONE — preflight GREEN 2x (EXIT 0, runs 5-6 on final code)
+
+- HEAD at writing: `71216d4`
+
+Commits (pushed to main): a3282d4 fix(qa_edu_cutaway) hasCutaway() false-positive — gate tested /cutaway/i over world.ts + all imported core modules, so prose mentions in sceneBlueprint.ts/camera.ts made it run (and FAIL) episodes with no cutaway rig (adu-sawer, hampir-menang, gorengan, jamu). Now tests only episode world.ts code-only + self-test. Lesson L-MUS-011 minted. 71216d4 feat(adu-sawer) episode build (18 shots, 1650f).
+
+Episode: one_take_chase/result_first/loop_to_hook, teal_orange_cinema, narrator id_male_doc, 55.0 s, 130 words, 11 lines, 4 speaking cast + narrator. Site gang_padat_kota variable_width seed 781344, hero lot left z=-13.5.
+
+Re-cut 12 -> 18 shots (mean 4.58 s -> 3.06 s) to pass [CHANNEL_PACING]: S1/S3/S4/S7/S9b/S10 split, each split a real cut (qa_shot_contrast 0 weak, 17 pairs measured). S5 tableau now cutawayBrollShot arc (anti-laziness CUTAWAY). Acting poses: two_hand_hold + hands_up_shock + arms_crossed + peek_lean (4). S7b look on sackTop face (look inside pile fails O2). 2 gang-shoulder pots for [LIVED_IN_DENSITY]. Tableau durian/karung positions exported (DURIAN_TABLEAU_POS/KARUNG_TABLEAU_POS) to clear [WORLD_BREAKDOWN_DRIFT].
+
+Key gates passed: blueprint 18 shots, breakdown valid 0 violations, camera 0/0, occlusion 0 failures 0 warnings, sightline PASS, transitions, story variety PASS, shot contrast PASS (mean 3.06 s), site plan PASS, floor plan PASS, cast gender PASS (4 heroes), lipsync (warns only), anti-laziness PASS (5 camera families, 4 acting poses), tsc clean, eslint 0 errors 17 warnings (same class as mau-uduk-gak).
+
+Remaining WARNs (carried, not failures): [ACTING_WPS] 2.39 w/s slow side; [ACTING_FLAT_EMOTION] narrator spread 10% < 14% target; [CHANNEL_WPS] 2.47 w/s; 3x [LIPSYNC_TAG_GAP] (tag vocalizations in inter-word gaps); 3x [HORIZON_WARN] about OTHER episodes (loc_rail_crossing/camp_clearing/rooftop); [TRANSITIONS WARN] no parseable SHOTS table (programmatic cameras); [CAST_NO_HISTORY] outfit-repeat check skipped; eslint 17x @remotion/non-pure-animation (story.ts trajectory fns, same as shipped episodes).
+
+Files: src/series/adu-sawer/{BLUEPRINT.md,breakdown.ts,story.ts,world.ts,AduSawer.tsx} + src/Root.tsx (AduSawer registered) + scripts/qa_edu_cutaway.mjs + experience/lessons.d/muse/L-MUS-011_QA_EDU_CUTAWAY_FALSE_POSITIVE.json.
+Locks: series-adu-sawer, root-adu-sawer, qa-edu-cutaway-fix, lesson-mus-011 (all held by muse).
+NO stills/render dispatched — parent's stage next.
+
 ## 2026-12-06 21:42 WIB — L-MUS-010 f758 world-readability fix done (3552278)
 
 - HEAD at writing: `3552278`
