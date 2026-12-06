@@ -1,0 +1,240 @@
+{
+  "engine": "elevenlabs",
+  "model": "eleven_multilingual_v2",
+  "direction_version": 2,
+  "config_sha": "2018c31be85ffc7ed079166bacea67b5629134d957f982aa16c61c2a88c30489",
+  "lines_sha": "00e254220537281d34c96ada7d8146a544de8e68097d73e8bdc2f7f88521a079",
+  "generated_at": "2026-12-06T16:04:33.706328+00:00",
+  "pronounced_as": [
+    "Pos ronda. Jam tujuh malam. Pak er té menantang Bu er té duel pe ka live. Yang kalah, cuci pos ronda seminggu.",
+    "[excited] kirim gift! kirim gift! Siapa paling banyak gift, dia juaranya!",
+    "Minggu depan, duel pe ka lagi. Tapi ayam hidup dilarang."
+  ],
+  "lines": [
+    {
+      "line": 0,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_multilingual_v2",
+      "emotion": "neutral_narration",
+      "energy": 3,
+      "pace": "fast",
+      "intent": "Membuka suasana pos ronda dan taruhan duelnya.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.78,
+        "style": 0.22,
+        "speed": 1.176,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 1,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "excited",
+      "energy": 5,
+      "pace": "faster",
+      "intent": "Pak RT meneriakkan tantangan ke live-nya dengan penuh semangat.",
+      "pause_before": 0.05,
+      "beats": [],
+      "tags": [
+        "excited"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 2,
+      "speaker": "bu_rt",
+      "voice": "id_female_alt",
+      "voice_id": "XfCZjUv5sDvo6hkmjV6d",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Bu RT menerima duel dengan tenang tapi kompetitif.",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [
+        "chuckles"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 3,
+      "speaker": "joko",
+      "voice": "id_male_young",
+      "voice_id": "c2RkS6PiHQTOV2e57rF5",
+      "model": "eleven_multilingual_v2",
+      "emotion": "cheerful_casual",
+      "energy": 3,
+      "pace": "faster",
+      "intent": "Joko melaporkan hadiah yang datang bertubi-tubi seperti komentator.",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.44,
+        "similarity_boost": 0.78,
+        "style": 0.34,
+        "speed": 1.2,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 4,
+      "speaker": "bu_rt",
+      "voice": "id_female_alt",
+      "voice_id": "XfCZjUv5sDvo6hkmjV6d",
+      "model": "eleven_multilingual_v2",
+      "emotion": "cheerful_casual",
+      "energy": 3,
+      "pace": "faster",
+      "intent": "Bu RT membalas dengan hadiah yang lebih heboh dan pamer skor.",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.44,
+        "similarity_boost": 0.78,
+        "style": 0.34,
+        "speed": 1.2,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 5,
+      "speaker": "joko",
+      "voice": "id_male_young",
+      "voice_id": "c2RkS6PiHQTOV2e57rF5",
+      "model": "eleven_multilingual_v2",
+      "emotion": "cheerful_casual",
+      "energy": 3,
+      "pace": "faster",
+      "intent": "Joko mengumumkan kedatangan kambing dengan kaget dan antusias.",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.44,
+        "similarity_boost": 0.78,
+        "style": 0.34,
+        "speed": 1.2,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 6,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_multilingual_v2",
+      "emotion": "wonder_awe",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Narator menahan napas penonton sebelum twist pengirim termiskin.",
+      "pause_before": 0.2,
+      "beats": [
+        0.6
+      ],
+      "tags": [],
+      "settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.78,
+        "style": 0.3,
+        "speed": 0.988,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 7,
+      "speaker": "pak_slamet",
+      "voice": "id_sesepuh_jawa",
+      "voice_id": "dgTSn4AlkvZkqa3gYPpC",
+      "model": "eleven_v3",
+      "emotion": "tender_soft",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Pak Slamet menyerahkan ayam jago satu-satunya dengan tulus dan pelan.",
+      "pause_before": 0.4,
+      "beats": [],
+      "tags": [
+        "sighs"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 8,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_multilingual_v2",
+      "emotion": "explain_calm",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Narator menjelaskan competitive altruism dengan tenang dan jelas.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.56,
+        "similarity_boost": 0.78,
+        "style": 0.18,
+        "speed": 1.08,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 9,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_multilingual_v2",
+      "emotion": "deadpan",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Pak RT menutup dengan larangan datar yang justru jadi lelucon.",
+      "pause_before": 0.3,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.64,
+        "similarity_boost": 0.78,
+        "style": 0.06,
+        "speed": 0.968,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 10,
+      "speaker": "joko",
+      "voice": "id_male_young",
+      "voice_id": "c2RkS6PiHQTOV2e57rF5",
+      "model": "eleven_v3",
+      "emotion": "amused",
+      "energy": 4,
+      "pace": "faster",
+      "intent": "Joko menutup loop dengan kabar ayam baru sambil tertawa.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [
+        "laughs"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    }
+  ]
+}

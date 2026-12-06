@@ -1,0 +1,119 @@
+{
+ "default_voice": "id_male_doc",
+ "direction_version": 2,
+ "lang": "id",
+ "lines": [
+  {
+   "emotion": "neutral_narration",
+   "energy": 3,
+   "intent": "Membuka suasana pos ronda dan taruhan duelnya.",
+   "model": "eleven_multilingual_v2",
+   "pace": "fast",
+   "speaker": "narrator",
+   "text": "Pos ronda. Jam tujuh malam. Pak RT menantang Bu RT duel PK live. Yang kalah, cuci pos ronda seminggu."
+  },
+  {
+   "emotion": "excited",
+   "energy": 5,
+   "intent": "Pak RT meneriakkan tantangan ke live-nya dengan penuh semangat.",
+   "model": "eleven_v3",
+   "pace": "faster",
+   "speaker": "pak_rt",
+   "text": "[excited] KIRIM GIFT! KIRIM GIFT! Siapa paling banyak gift, dia juaranya!"
+  },
+  {
+   "emotion": "authority",
+   "energy": 4,
+   "intent": "Bu RT menerima duel dengan tenang tapi kompetitif.",
+   "model": "eleven_v3",
+   "pace": "fast",
+   "speaker": "bu_rt",
+   "text": "[chuckles] Duel diterima. Tapi di sini gift bukan angka di layar. Gift di sini nyata.",
+   "voice": "id_female_alt"
+  },
+  {
+   "emotion": "cheerful_casual",
+   "energy": 3,
+   "intent": "Joko melaporkan hadiah yang datang bertubi-tubi seperti komentator.",
+   "model": "eleven_multilingual_v2",
+   "pace": "faster",
+   "speaker": "joko",
+   "text": "Ayam satu! Beras sekarung! Durian tiga! Lele raksasa, itu gift paus!",
+   "voice": "id_male_young"
+  },
+  {
+   "emotion": "cheerful_casual",
+   "energy": 3,
+   "intent": "Bu RT membalas dengan hadiah yang lebih heboh dan pamer skor.",
+   "model": "eleven_multilingual_v2",
+   "pace": "faster",
+   "speaker": "bu_rt",
+   "text": "Kucing tetangga pakai kostum singa! Gift singa! Saya masih unggul!",
+   "voice": "id_female_alt"
+  },
+  {
+   "emotion": "cheerful_casual",
+   "energy": 3,
+   "intent": "Joko mengumumkan kedatangan kambing dengan kaget dan antusias.",
+   "model": "eleven_multilingual_v2",
+   "pace": "faster",
+   "speaker": "joko",
+   "text": "Kambing! Ada yang kirim kambing! Diikat di papan skor!",
+   "voice": "id_male_young"
+  },
+  {
+   "emotion": "wonder_awe",
+   "energy": 3,
+   "intent": "Narator menahan napas penonton sebelum twist pengirim termiskin.",
+   "model": "eleven_multilingual_v2",
+   "pace": "slow",
+   "speaker": "narrator",
+   "text": "Hadiah menumpuk sampai juara hampir tertimbun. [beat 0.6] Tapi perhatikan siapa yang memberi."
+  },
+  {
+   "emotion": "tender_soft",
+   "energy": 2,
+   "intent": "Pak Slamet menyerahkan ayam jago satu-satunya dengan tulus dan pelan.",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "pause_before": 0.4,
+   "speaker": "pak_slamet",
+   "text": "[sighs] Ini ayam jago saya. Satu-satunya yang saya punya.",
+   "voice": "id_sesepuh_jawa"
+  },
+  {
+   "emotion": "explain_calm",
+   "energy": 3,
+   "intent": "Narator menjelaskan competitive altruism dengan tenang dan jelas.",
+   "model": "eleven_multilingual_v2",
+   "pace": "normal",
+   "speaker": "narrator",
+   "text": "Namanya competitive altruism. Makin besar memberi di depan umum, makin tinggi statusmu. Yang paling dermawan, dialah yang paling dihormati. Bukan yang menerima terbanyak."
+  },
+  {
+   "emotion": "deadpan",
+   "energy": 2,
+   "intent": "Pak RT menutup dengan larangan datar yang justru jadi lelucon.",
+   "model": "eleven_multilingual_v2",
+   "pace": "slow",
+   "pause_before": 0.3,
+   "speaker": "pak_rt",
+   "text": "Minggu depan, duel PK lagi. Tapi ayam hidup dilarang."
+  },
+  {
+   "emotion": "amused",
+   "energy": 4,
+   "intent": "Joko menutup loop dengan kabar ayam baru sambil tertawa.",
+   "model": "eleven_v3",
+   "pace": "faster",
+   "speaker": "joko",
+   "text": "[laughs] Pak! Ada yang bawa ayam lagi!",
+   "voice": "id_male_young"
+  }
+ ],
+ "pronounce": {
+  "GIFT": "gift",
+  "KIRIM": "kirim",
+  "PK": "pe ka"
+ }
+}
