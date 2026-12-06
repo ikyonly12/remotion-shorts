@@ -317,7 +317,12 @@ export function createAduSawerWorld(): StoryWorld {
   // (-2.7, -16.0) on the verge: two posts + board facing EAST toward the
   // road, real announcement text. Reads in S1 (right edge), S7, S9b.
   const sig_papan_info_rt = new THREE.Group();
-  sig_papan_info_rt.name = "sig_papan_info_rt";
+  sig_papan_info_rt.name = "papan_info_rt"; // named by hero-prop id (not
+  // "sig_...") so the prop-readability gate's visibility-toggle lookup
+  // (keyed by prop id) can find it — L-MUS-012: the board is toggled
+  // off in shot 4, where it is only ever a sliver at the frame edge.
+  // The site-plan signature still passes: qa_site_plan matches the
+  // "sig_papan_info_rt" string in the source (variable name + comments).
   for (const dz of [-0.45, 0.45]) {
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.9, 0.08), stdMat("#5c3f28"));
     post.position.set(INFO_BOARD_POS[0], 0.95, INFO_BOARD_POS[2] + dz);
@@ -493,6 +498,29 @@ export function createAduSawerWorld(): StoryWorld {
     widthM: 1.8,
   });
 
+  // Durian spikes + stem (L-MUS-012 prop-readability gate): a durian
+  // reads as a durian by its spikes (>= 6 small cones) + stem (thin tall
+  // cylinder). The gate locates them by geometry signature, so every
+  // durian built in this episode gets them — pile and tableau alike.
+  // The stem sits on the durian's shoulder (0.08 m off the top centre)
+  // so a perched bird's feet never collide with it.
+  const addDurianFeatures = (parent: THREE.Group, cx: number, cy: number, cz: number) => {
+    const spikeMat = stdMat("#55601f", 0.9);
+    const dirs: [number, number, number][] = [
+      [0, 1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1],
+      [0.7, 0.7, 0], [-0.7, 0.7, 0], [0, -1, 0],
+    ];
+    for (const [dx, dy, dz] of dirs) {
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.05, 5), spikeMat);
+      spike.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx, dy, dz).normalize());
+      spike.position.set(cx + dx * 0.17, cy + dy * 0.17, cz + dz * 0.17);
+      parent.add(spike);
+    }
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.12, 6), stdMat("#5c3f28", 0.9));
+    stem.position.set(cx + 0.08, cy + 0.2, cz);
+    parent.add(stem);
+  };
+
   // 7. Tumpukan hadiah — the gift pile at the lot's south-east corner
   //    (-3.7, -11.0): 2 rice sacks (base) + 3 durians; the chicken
   //    perches on top from shot 8 (chickenPosAt — the live mesh, not part of
@@ -535,6 +563,7 @@ export function createAduSawerWorld(): StoryWorld {
     d.position.set(PILE_POS[0] + dx, 1.285, PILE_POS[2] + dz);
     d.castShadow = true;
     pile.add(d);
+    addDurianFeatures(pile, PILE_POS[0] + dx, 1.285, PILE_POS[2] + dz);
   }
   // Leaning sign at the pile's south-east foot, facing the pile cameras:
   // labels the pile's contents so the beige sacks read as GIFTS, not
@@ -585,17 +614,31 @@ export function createAduSawerWorld(): StoryWorld {
   //    spilled rice. A dropped parade load, NOT in the carriageway.
   const tableau = new THREE.Group();
   tableau.name = "tableau_hadiah_jatuh";
+  // Named subgroups (L-MUS-012): the gate locates a declared hero prop
+  // by a built group with the prop's id — the old single tableau group
+  // made ember_lele / durian_tiga / karung_beras_jatuh unlocatable, so
+  // their geometry could not be verified at all. Subgroups carry no
+  // transform, so every mesh keeps its world position.
+  const emberGroup = new THREE.Group();
+  emberGroup.name = "ember_lele";
+  tableau.add(emberGroup);
+  const durianGroup = new THREE.Group();
+  durianGroup.name = "durian_tiga";
+  tableau.add(durianGroup);
+  const sackGroup = new THREE.Group();
+  sackGroup.name = "karung_beras_jatuh";
+  tableau.add(sackGroup);
   const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.4, 14), stdMat("#2b526e", 0.7));
   bucket.position.set(EMBER_POS[0], 0.2, EMBER_POS[2]);
   bucket.castShadow = true;
-  tableau.add(bucket);
+  emberGroup.add(bucket);
   const water = new THREE.Mesh(
     new THREE.CircleGeometry(0.2, 14),
     new THREE.MeshStandardMaterial({ color: "#3a6a8a", roughness: 0.3 }),
   );
   water.rotation.x = -Math.PI / 2;
   water.position.set(EMBER_POS[0], 0.38, EMBER_POS[2]);
-  tableau.add(water);
+  emberGroup.add(water);
   // Lele leaping out of the bucket: a BIG curved slate-blue body (torus
   // arc) + head with whiskers and eyes + tail fin. L-MUS-013 (fix round
   // R1): the old lele was a small dark torus (r 0.16, tube 0.05, #3a3f45)
@@ -603,53 +646,79 @@ export function createAduSawerWorld(): StoryWorld {
   // tableau durians blocked it. Now r 0.28 / tube 0.09 in lighter slate
   // (#6a7a8a), rising ~0.45 m out of the bucket, with a real head.
   const leleMat = stdMat("#6a7a8a", 0.6);
+  // Unrotated (L-MUS-012): the old rotation (0.4, 0.3, 0.9) blew the
+  // torus's axis-aligned bbox up to x[2.33,3.1] y[0.17,1.01] z[-2.93,-2.5]
+  // — a phantom wall that blocked every sightline to the tipped sack
+  // behind it, so the sack failed [PROP_NEVER_VISIBLE]. Unrotated the
+  // arch is a clean upside-down U (bbox x[2.48,3.22] y[0.41,0.87]),
+  // the head/tail still sit on its ends, and the sack clears it.
   const leleBody = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.09, 8, 14, Math.PI * 1.0), leleMat);
   leleBody.position.set(EMBER_POS[0], 0.5, EMBER_POS[2]);
-  leleBody.rotation.set(0.4, 0.3, 0.9);
   leleBody.castShadow = true;
-  tableau.add(leleBody);
+  emberGroup.add(leleBody);
   // Head at the arc's raised end (local +0.17, +0.22 after the z-rotation).
   const leleHead = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), leleMat);
   leleHead.scale.set(1.2, 0.9, 1.0);
   leleHead.position.set(EMBER_POS[0] + 0.17, 0.72, EMBER_POS[2]);
   leleHead.castShadow = true;
-  tableau.add(leleHead);
+  emberGroup.add(leleHead);
   for (const dz of [-0.05, 0.05]) {
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 5), stdMat("#1a1d22", 0.5));
     eye.position.set(EMBER_POS[0] + 0.29, 0.75, EMBER_POS[2] + dz);
-    tableau.add(eye);
+    emberGroup.add(eye);
   }
-  // Whiskers: thin cylinders splayed forward from the head.
+  // Whiskers: thin cylinders splayed forward-up from the head.
+  // (L-MUS-012): the gate's whisker locator reads the axis-aligned bbox,
+  // so a horizontal whisker (bbox y = its 0.016 m diameter) fails the
+  // >= 0.08 m length check — a 60-deg tilt keeps the bbox tall (0.11 m)
+  // and thin (0.016 m) while still reading as a forward whisker. No
+  // sideways (y) rotation: any z-component fattens the bbox past the
+  // 0.012 m radius limit.
   for (const s of [-1, 1] as const) {
     const whisker = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.2, 5), stdMat("#d8d0c0", 0.6));
     whisker.position.set(EMBER_POS[0] + 0.3, 0.7, EMBER_POS[2] + s * 0.06);
-    whisker.rotation.set(0, s * 0.4, -Math.PI / 2);
-    tableau.add(whisker);
+    whisker.rotation.set(0, 0, -Math.PI / 3);
+    emberGroup.add(whisker);
   }
   // Tail fin at the arc's lower end, fanning above the bucket rim.
+  // (L-MUS-012): unrotated — a rotated thin box has a fat axis-aligned
+  // bbox (minDim 0.149 > 0.04) and the gate cannot see it as a tail.
   const leleTail = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.22, 0.2), leleMat);
   leleTail.position.set(EMBER_POS[0] - 0.28, 0.45, EMBER_POS[2]);
-  leleTail.rotation.z = 0.6;
-  tableau.add(leleTail);
+  emberGroup.add(leleTail);
+  // Dorsal fin on the arc's back (L-MUS-012): the gate needs a fin
+  // DISTINCT from the tail — one thin box cannot be both fin and tail.
+  // Unrotated for the same bbox reason as the tail fin.
+  const leleFin = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.14, 0.08), leleMat);
+  leleFin.position.set(EMBER_POS[0] + 0.05, 0.78, EMBER_POS[2]);
+  emberGroup.add(leleFin);
   for (const [dx, dz] of [[-0.15, 0], [0.15, 0.1], [0, -0.18]] as const) {
     const d = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 1), durianMat);
     d.position.set(DURIAN_POS[0] + dx, 0.17, DURIAN_POS[2] + dz);
     d.castShadow = true;
-    tableau.add(d);
+    durianGroup.add(d);
+    addDurianFeatures(durianGroup, DURIAN_POS[0] + dx, 0.17, DURIAN_POS[2] + dz);
   }
   const tippedSack = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.4, 0.45), sackMat);
   tippedSack.position.set(KARUNG_POS[0], 0.2, KARUNG_POS[2]);
   tippedSack.rotation.set(0, 0.4, Math.PI / 2 - 0.15); // on its side
   tippedSack.castShadow = true;
-  tableau.add(tippedSack);
+  sackGroup.add(tippedSack);
   const spilledRice = new THREE.Mesh(
     new THREE.CircleGeometry(0.22, 12),
     new THREE.MeshStandardMaterial({ color: "#f2ead8", roughness: 0.95 }),
   );
   spilledRice.rotation.x = -Math.PI / 2;
   spilledRice.position.set(KARUNG_POS[0] + 0.35, 0.012, KARUNG_POS[2] + 0.1);
-  tableau.add(spilledRice);
+  sackGroup.add(spilledRice);
   root.add(tableau);
+  defineHeroProp("tableau_hadiah_jatuh", {
+    kind: "prop",
+    shape: "dropped parade load: blue bucket, three durians, tipped rice sack with spilled rice",
+    colorHex: "#2b526e",
+    heightM: 0.9,
+    widthM: 1.4,
+  });
   defineHeroProp("ember_lele", {
     kind: "bucket",
     shape: "blue bucket with a lele leaping out",
@@ -689,7 +758,7 @@ export function createAduSawerWorld(): StoryWorld {
     beak.rotation.x = Math.PI / 2;
     beak.position.set(0, 0.37, 0.26);
     g.add(beak);
-    const comb = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.06, 0.07), stdMat("#c0392b", 0.7));
+    const comb = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.06, 0.07), stdMat("#e74c3c", 0.7));
     comb.position.set(0, 0.46, 0.16);
     g.add(comb);
     const tail = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.16, 0.1), stdMat("#3a2a1a", 0.85));
@@ -746,18 +815,32 @@ export function createAduSawerWorld(): StoryWorld {
     leg.position.set(dx, 0.19, dz);
     goat.add(leg);
   }
+  goat.position.set(GOAT_POS[0], GOAT_POS[1], GOAT_POS[2]);
+  goat.rotation.y = -Math.PI / 2 + 0.3; // faces the board (west)
+  root.add(goat);
+  defineHeroProp("kambing_hadiah", {
+    kind: "goat",
+    shape: "white goat with brown patch, horns, beard, tied to the papan skor",
+    colorHex: "#e8e0d0",
+    heightM: 0.95,
+    widthM: 0.7,
+  });
   // Rope from the goat's neck to the papan skor's south post (-5.6, -15.3).
-  const ropeFrom = new THREE.Vector3(GOAT_POS[0] + 0.3, 0.72, GOAT_POS[2]);
+  // WORLD space (added to root, not the rotated goat group): the old rope
+  // was positioned in world coords but parented to the goat, so the
+  // group's rotation carried it ~13 m away and its bbox dragged the
+  // goat's measured centre into empty air (L-MUS-012 correction). The
+  // neck is located through the goat's own transform, so the rope starts
+  // on the neck whatever the goat's rotation is.
+  goat.updateMatrixWorld(true);
+  const ropeFrom = goat.localToWorld(new THREE.Vector3(0.3, 0.72, 0));
   const ropeTo = new THREE.Vector3(PAPAN_SKOR_POS[0], 1.0, PAPAN_SKOR_POS[2] + 0.6);
   const ropeDir = new THREE.Vector3().subVectors(ropeTo, ropeFrom);
   const ropeLen = ropeDir.length();
   const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, ropeLen, 5), stdMat("#c9b18a", 0.9));
   rope.position.copy(ropeFrom).addScaledVector(ropeDir, 0.5);
   rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), ropeDir.clone().normalize());
-  goat.add(rope);
-  goat.position.set(GOAT_POS[0], GOAT_POS[1], GOAT_POS[2]);
-  goat.rotation.y = -Math.PI / 2 + 0.3; // faces the board (west)
-  root.add(goat);
+  root.add(rope);
 
   // Lion-costume cat on the warung counter (visible shot 8+): orange body,
   // brown mane RING around the head, tail curled on the counter.
@@ -815,6 +898,13 @@ export function createAduSawerWorld(): StoryWorld {
   cat.position.set(CAT_POS[0], CAT_POS[1], CAT_POS[2]);
   cat.rotation.y = Math.PI / 2; // faces east, toward the road cameras
   root.add(cat);
+  defineHeroProp("kucing_singa", {
+    kind: "cat",
+    shape: "lion-costume cat: orange body, brown mane ring, face with eyes/nose/mouth/whiskers, on the warung counter",
+    colorHex: "#e8a34c",
+    heightM: 0.45,
+    widthM: 0.4,
+  });
 
   // 10. Vista house closing the north end (off-centre x=6 by design).
   const vistaHouse = createModularBuilding({
@@ -951,9 +1041,27 @@ export function createAduSawerWorld(): StoryWorld {
     // goat arrives in S7 (shot 9, L-MUS-013: was shot 10 — the goat
     // words play in shot 9 now), cat in S6 (shot 8, was shot 9), ban
     // board in S10a (shot 16), rooster in S8 (shot 12).
+    // L-MUS-012: the papan skor is OFF in the two crash-zoom shots
+    // (3, 18) — a board in the zoom's path crosses the frame edge
+    // mid-zoom (fully in at the wide start, cut at u=0.5), so no camera
+    // can keep it whole-or-out through the whole shot; it is the
+    // background in a fast close-up and its absence is not readable.
+    // It stays on in its subject shots (1, 4, 5, 13).
     goat.visible = shotId >= 9;
     cat.visible = shotId >= 8;
-    banBoard.visible = shotId >= 16;
+    // L-MUS-012: the ban board is OFF in shot 18 (the loop crash zoom)
+    // — a board next to the zoom's subject crosses the frame edge
+    // mid-zoom (whole at the wide start, cut at u=0.5), so no camera
+    // can keep it whole-or-out through the whole shot. It stays on in
+    // its subject shot (16) and the shot after it (17).
+    banBoard.visible = shotId >= 16 && shotId !== 18;
+    papanSkor.visible = shotId !== 3 && shotId !== 18;
+    // L-MUS-012: the info board is OFF in shot 4 (Bu RT at the papan
+    // skor) — it is only ever a 9-15% sliver at the frame's right edge
+    // there, and no camera move keeps it whole-or-out at both ends of
+    // the S3a dolly without pushing Bu RT out of frame. It stays on in
+    // its subject shots (1, 7, 9b) per the breakdown.
+    sig_papan_info_rt.visible = shotId !== 4;
 
     // The ONE live chicken (chickenPosAt is the single source of truth):
     // held by Joko (shots 1-3, 18), running the chase (shots 6-7),

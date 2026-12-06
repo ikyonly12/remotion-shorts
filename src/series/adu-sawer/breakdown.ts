@@ -64,7 +64,7 @@ export const TABLEAU_POS: V3 = [2.85, 0, -2.5]; // S5 drop tableau, EAST shoulde
 // can match the declared heroProps: TABLEAU_POS alone is 0.9 m / 1.4 m
 // away from the durians / karung, outside the 0.75 m tolerance).
 export const DURIAN_TABLEAU_POS: V3 = [TABLEAU_POS[0] + 0.85, 0, TABLEAU_POS[2] - 0.8]; // L-MUS-013 (fix round R1): was [x, 0, z+0.9] (SOUTH of the bucket, between the S7 arc camera and the lele — the durians blocked the bucket in the stills). Now NORTH-EAST of the bucket (behind it from the arc). The first retry [x+0.45, z-0.9] FAILED qa_breakdown [CLEARANCE] (ember/durian 0.75 m < 0.92 m, durian/sack 0.67 m < 0.92 m); at [x+0.85, z-0.8] the dists are 0.99 m and 1.04 m.
-export const KARUNG_TABLEAU_POS: V3 = [TABLEAU_POS[0], 0, TABLEAU_POS[2] - 1.4];
+export const KARUNG_TABLEAU_POS: V3 = [TABLEAU_POS[0] - 0.25, 0, TABLEAU_POS[2] - 1.4]; // L-MUS-012 (fix round R1): was [x, 0, z-1.4] (directly NORTH of the bucket, same x — the lele's rotated torus bbox blocked it from every S7 arc angle, so the gate's never-visible check failed it). With the torus unrotated (bbox x-min 2.48) the sack at [x-0.25] is in frame at the arc's west end AND its sightline clears the torus by ~0.06 m. Dists stay legal (sack/ember 1.13 m, sack/durian 1.25 m > 0.92 m). Its west edge sits ~0.05 m over the carriageway line — a dropped load at the road's edge, not a blockage (the S6 chase runs the narrow leg).
 export const WARUNG_POS: V3 = [-3.75, 0, 5.5]; // warung pojok, hugging b7's face (x -4.38)
 export const CAT_POS: V3 = [-3.6, 1.0, 5.5]; // lion-costume cat on the warung counter
 export const BAN_BOARD_POS: V3 = [-4.1, 0, -12.9]; // "AYAM HIDUP DILARANG" (visible S10-S11 only)

@@ -647,6 +647,8 @@ function parseVisibilityToggles(worldSrc) {
     if (!pred) { mm = expr.match(/^shotId\s*<=\s*(\d+)$/); if (mm) { const n = +mm[1]; pred = (s) => s <= n; } }
     if (!pred) { mm = expr.match(/^shotId\s*===\s*(\d+)$/); if (mm) { const n = +mm[1]; pred = (s) => s === n; } }
     if (!pred) { mm = expr.match(/^shotId\s*!==\s*(\d+)\s*&&\s*shotId\s*!==\s*(\d+)$/); if (mm) { const a = +mm[1], b = +mm[2]; pred = (s) => s !== a && s !== b; } }
+    if (!pred) { mm = expr.match(/^shotId\s*>=\s*(\d+)\s*&&\s*shotId\s*!==\s*(\d+)$/); if (mm) { const n = +mm[1], m = +mm[2]; pred = (s) => s >= n && s !== m; } }
+    if (!pred) { mm = expr.match(/^shotId\s*<=\s*(\d+)\s*&&\s*shotId\s*!==\s*(\d+)$/); if (mm) { const n = +mm[1], m = +mm[2]; pred = (s) => s <= n && s !== m; } }
     if (!pred) { mm = expr.match(/^shotId\s*!==\s*(\d+)$/); if (mm) { const n = +mm[1]; pred = (s) => s !== n; } }
     if (!pred && expr === "true") pred = () => true;
     if (!pred && expr === "false") pred = () => false;

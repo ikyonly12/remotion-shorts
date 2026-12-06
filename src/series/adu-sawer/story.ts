@@ -244,10 +244,18 @@ export function cameraFor(shotId: number, f: number): Cam {
       // L-MUS-013 (fix round R1): JOKO_BASE is now [-2.6, -13.0] (same
       // depth as Pak RT, so the held chicken is in focus); the look
       // shifts 0.36 m north-west so more of the papan skor reads.
+      // L-MUS-012 (fix round R1, board clip): the look shifts a further
+      // 0.28 m north-west ([-3.6, -13.2] -> [-3.8, -13.4]) so the papan
+      // skor's north end is whole in frame, not cut at 80%. A second
+      // 0.15 m ([-3.8, -13.4] -> [-3.95, -13.55]) takes it 93% -> 100%
+      // at u=0.05 — but the push-in re-cuts it (85% at u=0.5, 87% at
+      // u=0.95), so the push-in is shrunk to a 0.11 m drift
+      // ([0.8, -11.6] -> [1.15, -11.05] end): the board stays whole
+      // through the shot and the opening still breathes.
       const k = glide(u);
       return {
-        pos: [lerp(1.2, 0.8, k), lerp(1.65, 1.62, k), lerp(-11.0, -11.6, k)],
-        look: [-3.6, 1.3, -13.2],
+        pos: [lerp(1.2, 1.15, k), lerp(1.65, 1.62, k), lerp(-11.0, -11.05, k)],
+        look: [-4.0, 1.3, -13.6],
         fov: lerp(46, 45, k),
         roll: 0,
       };
@@ -265,9 +273,12 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 3:
       // S2 crashZoomShot MCU Pak RT shouting "KIRIM GIFT!"; Joko + chicken
       // behind his left shoulder (north side, (-3.9, -14.3)).
+      // L-MUS-012 (fix round R1, board clip): fromPos moves south-east
+      // ([0.2, -12.0] -> [0.8, -11.2]) so the papan skor and papan
+      // larangan are whole in the wide start, not cut at 58%/44%.
       return crashZoomShot({
         target: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]],
-        fromPos: [0.2, 1.55, -12.0],
+        fromPos: [0.8, 1.55, -11.2],
         fromFov: 54,
         toFov: 36,
         pullFraction: 0.2,
@@ -288,10 +299,17 @@ export function cameraFor(shotId: number, f: number): Cam {
       // ("BU RT 15") is inside the frame, not cut at the right edge.
       // (The board stays at z -15.9 — moving it south failed
       // qa_breakdown [CLEARANCE]; the look shift alone fixes the cut.)
+      // L-MUS-012 (fix round R1, board clip): the look moves a further
+      // 0.2 m north-west ([-4.9, -15.9] -> [-5.1, -15.9]) so the papan
+      // skor is whole in frame at 90% -> 100%, and the info board is
+      // pushed further out of the right edge. A second shift
+      // ([-5.1, -15.9] -> [-5.4, -15.9]) plus the dolly path 0.3 m west
+      // takes the info board 9% -> out of frame; the S3a camera never
+      // goes north past z -14.2, so the info board stays behind the path.
       return parallaxRevealShot({
-        subject: [-4.9, 1.4, -15.9],
-        startPos: [-0.4, 1.55, -14.0],
-        endPos: [0.1, 1.58, -14.1],
+        subject: [-5.4, 1.4, -15.9],
+        startPos: [-0.7, 1.55, -14.0],
+        endPos: [-0.2, 1.58, -14.1],
         progress: u,
         fov: 44,
         t,
@@ -302,8 +320,10 @@ export function cameraFor(shotId: number, f: number): Cam {
       // stays behind her and the pole stays clear). Cut vs S3a: size
       // 1.45x (fov 38, 4.09 m vs 5.03 m).
       // L-MUS-013 (fix round R1): same look shift as S3a (board fully in).
+      // L-MUS-012 (fix round R1, board clip): same further 0.2 m
+      // north-west as S3a ([-4.9, -15.9] -> [-5.1, -15.9]).
       return parallaxRevealShot({
-        subject: [-4.9, 1.4, -15.9],
+        subject: [-5.1, 1.4, -15.9],
         startPos: [-0.8, 1.6, -14.4],
         endPos: [-1.6, 1.6, -14.8],
         progress: u,
@@ -339,11 +359,15 @@ export function cameraFor(shotId: number, f: number): Cam {
       // (z -3.4), behind it from the arc, so they no longer block it.
       // The arc (radius 2.6, centred on the tableau) stays north of b8's
       // face (z >= -0.06 > -1.06) and clear of the pole (-2.81, -2.80).
+      // L-MUS-012 (fix round R1, board clip): arcEndRad 0.35 -> 0.2 so
+      // the arc's east end does not swing far enough for the papan skor
+      // (33% in frame at u=0.95) to enter the frame's left edge.
       return cutawayBrollShot({
         center: [TABLEAU_POS[0], 0, TABLEAU_POS[2]],
         radius: 2.6,
         height: 1.05,
         fov: 38,
+        arcEndRad: 0.2,
         progress: u,
       });
     case 8:
@@ -498,9 +522,14 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 18:
       // S11 LOOP: Joko enters again with a chicken; crash zoom on Pak RT's
       // reaction. Same subject as S10 (pak_rt) -> hard cut is legal.
+      // L-MUS-012 (fix round R1, board clip): same south-east fromPos
+      // as S3 ([0.2, -12.0] -> [0.8, -11.2]) so the papan skor and
+      // papan larangan are whole in the wide start. A further move to
+      // [1.2, -10.8] took the larangan 59% -> 73%, [1.8, -10.4] took it
+      // to 94%; [2.0, -10.2] clears 95%.
       return crashZoomShot({
         target: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]],
-        fromPos: [0.2, 1.55, -12.0],
+        fromPos: [2.0, 1.55, -10.2],
         fromFov: 54,
         toFov: 36,
         pullFraction: 0.2,

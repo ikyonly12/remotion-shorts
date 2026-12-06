@@ -49,6 +49,8 @@
 - `papan_skor` — papan tulis 1.6×1.2 m di strip utara lot [-5.6, 0, -15.9], menghadap timur;
   teks kapur: "PAK RT 12 — BU RT 15 — PAK SLAMET ∞" + "MAKIN BESAR MEMBERI, MAKIN TINGGI STATUS"
   (style papan_kapur, repeat.x=1, verifikasi glyph hanya via high-magnification, L060).
+  OFF di shot 3 dan 18 (L-MUS-012: papan di jalur zoom crash — utuh di wide start, terpotong
+  di tengah zoom; tidak ada kamera yang bisa menjaganya utuh-di-luar sepanjang shot).
 - `tumpukan_hadiah` — tumpukan di sudut tenggara lot [-3.7, 0, -11.0]: 2 karung beras (alas),
   3 durian; ayam bertengger di atas BARU dari S5 (shot 8, setelah kejar-kejaran — ayam kabur lalu
   bertengger di tumpukan, lihat `chickenPosAt`); kambing diikat di papan skor
@@ -61,7 +63,8 @@
   (shot 13+). Ayam S1/S4/S11 adalah ayam Joko (ayamPosAt).
 - `kucing_singa` — kucing kostum singa di konter warung pojok (-3.6, 1.0, 5.5), visible shot 8+.
 - `papan_larangan` — "AYAM HIDUP DILARANG", disandarkan di tiang timur pos ronda (-4.1, 0, -12.9),
-  visible S10–S11 SAJA (shot 16–18, baru dipasang "minggu depan").
+  visible S10–S11 SAJA (shot 16–17, baru dipasang "minggu depan"). OFF di shot 18 (L-MUS-012:
+  papan di samping subjek crash zoom — utuh di wide start, terpotong di u=0.5).
 - HP Pak RT — 2D-welded HeldProp kind "phone" (bukan 3D).
 - Karung beras yang dibawa Joko saat kejar-kejaran S4: HeldProp CUSTOM `KARUNG_PROP` (karung besar
   140u, leher terikat + label — L-MUS-013: kind "basket" bawaan hanya 40u dan terbaca seperti tas
@@ -72,7 +75,9 @@
 - `sig_kabel_semrawut_persimpangan` — simpul kabel semrawut di tiang (-2.81, -2.80):
   kabel catenary ke rumah barat + timur + gulungan serat; tampil shot 7 (ruas lebar).
 - `sig_papan_info_rt` — papan pengumuman RT di tepi lot (-2.7, 0, -16.0), menghadap timur;
-  teks "PENGUMUMAN RT 05 — DUEL PK LIVE MALAM INI"; tampil shot 1/10/14.
+  teks "PENGUMUMAN RT 05 — DUEL PK LIVE MALAM INI"; tampil shot 1/10/14. OFF di shot 4
+  (L-MUS-012: di shot 4 papan ini hanya sliver 9-15% di tepi frame, dan tidak ada kamera
+  yang bisa menjaganya utuh-di-luar di kedua ujung dolly S3a tanpa mendorong Bu RT keluar frame).
 - `sig_warung_pojok_gang` — warung pojok di depan fasad b7 (-3.75, 0, 5.5), konter + atap +
   spanduk "WARUNG POJOK"; tampil shot 8 (subjek) + shot 7 (latar).
 
@@ -80,9 +85,9 @@
 
 | Shot | Time / Frames | Speaker & Spoken Words | Subject & Sightline Action | Mouths Closed Rule | Camera, Transition & DoF Target |
 | --- | --- | --- | --- | --- | --- |
-| 1 (S1a) | f0-f88 | narrator: "Pos ronda. Jam tujuh malam. Pak RT menantang Bu RT duel PK live. Yang kalah, cuci pos ronda seminggu." | RESULT FIRST: medium pos ronda — Pak RT di depan pos ronda pegang HP (2D phone), tumpukan hadiah menjulang di kanan, Joko + ayam di tepi atas-kanan frame (utara Pak RT). Kamera timur di jalan memandang barat ke fasad pos ronda. | Semua karakter non-pembicara mouth='dash' tertutup; narator voice-only, tidak ada mulut di layar. | driftCam push-in pelan (1.2,1.65,-11.0)->(0.8,1.62,-11.6), look (-3.6,1.3,-13.2), fov 46->45; shot pertama — cut-in dari hitam (tanpa dissolve); DoF f0 fokus Pak RT (-3.3,1.45,-13.5) |
+| 1 (S1a) | f0-f88 | narrator: "Pos ronda. Jam tujuh malam. Pak RT menantang Bu RT duel PK live. Yang kalah, cuci pos ronda seminggu." | RESULT FIRST: medium pos ronda — Pak RT di depan pos ronda pegang HP (2D phone), tumpukan hadiah menjulang di kanan, Joko + ayam di tepi atas-kanan frame (utara Pak RT). Kamera timur di jalan memandang barat ke fasad pos ronda. | Semua karakter non-pembicara mouth='dash' tertutup; narator voice-only, tidak ada mulut di layar. | driftCam push-in pelan (1.2,1.65,-11.0)->(1.15,1.62,-11.05), look (-4.0,1.3,-13.6), fov 46->45; shot pertama — cut-in dari hitam (tanpa dissolve); DoF f0 fokus Pak RT (-3.3,1.45,-13.5) |
 | 2 (S1b) | f88-f175 | narrator: "Pos ronda. Jam tujuh malam. Pak RT menantang Bu RT duel PK live. Yang kalah, cuci pos ronda seminggu." | Kamera UTARA di ujung ruas sempit memandang SELATAN: Pak RT di tengah frame, tumpukan hadiah menjulang di belakangnya, Joko di tepi frame (1.06 m dari sightline — tidak bisa menutupi Pak RT). | Semua karakter mouth='dash' tertutup; narator voice-only, tidak ada mulut di layar. | driftCam north camera (-0.5,1.6,-15.0)->(-0.8,1.58,-14.6), look (-3.5,1.4,-13.0), fov 36->35; CUT (subjek sama S1a pak_rt, ukuran 1.60x + sudut 52 deg); DoF f88 fokus Pak RT |
-| 3 (S2) | f175-f308 | pak_rt: "KIRIM GIFT! KIRIM GIFT! Siapa paling banyak gift, dia juaranya!" | MCU Pak RT teriak ke HP, lengan terangkat; Joko + ayam di belakang bahu kirinya (-3.9,-14.3, sisi utara). Kamera timur memandang barat. | Joko mouth='dash' tertutup (diam, hanya Pak RT bicara); semua karakter lain diam. | crashZoomShot target Pak RT (-3.3,1.45,-13.5), fromPos (0.2,1.55,-12.0), fromFov 54 toFov 36, pull 0.2; CUT (subjek sama S1b, ukuran medium->MCU + kamera bergerak); DoF f175 fokus Pak RT |
+| 3 (S2) | f175-f308 | pak_rt: "KIRIM GIFT! KIRIM GIFT! Siapa paling banyak gift, dia juaranya!" | MCU Pak RT teriak ke HP, lengan terangkat; Joko + ayam di belakang bahu kirinya (-3.9,-14.3, sisi utara). Kamera timur memandang barat. | Joko mouth='dash' tertutup (diam, hanya Pak RT bicara); semua karakter lain diam. | crashZoomShot target Pak RT (-3.3,1.45,-13.5), fromPos (0.8,1.55,-11.2), fromFov 54 toFov 36, pull 0.2; CUT (subjek sama S1b, ukuran medium->MCU + kamera bergerak); DoF f175 fokus Pak RT |
 | 4 (S3a) | f308-f414 | bu_rt: "Duel diterima. Tapi di sini gift bukan angka di layar. Gift di sini nyata." | Bu RT di papan skor, menghadap kamera (front — kedua mata terlihat, L-MUS-013: dulu profil 3/4 satu mata), menunjuk skor; papan tulis di belakang bahunya. Kamera timur di jalan, parallax lateral ke tenggara. | Pak RT + Joko (di luar frame) mouth='dash' tertutup; hanya Bu RT bicara. | parallaxRevealShot subject (-4.9,1.4,-15.9), startPos (-0.4,1.55,-14.0) endPos (0.1,1.58,-14.1), fov 44 (jalur geser ke tenggara, tidak ke utara — papan info RT di (-2.7,-16.0) tidak memotong sightline); DISSOLVE 12f (ganti subjek pak_rt->bu_rt); DoF f308 fokus Bu RT (-4.5,1.45,-15.6) |
 | 5 (S3b) | f414-f520 | bu_rt: "Duel diterima. Tapi di sini gift bukan angka di layar. Gift di sini nyata." | Parallax lebih dekat dari barat: kamera geser ke barat mendekati Bu RT, papan tulis makin memenuhi frame; kapur menunjuk skor. | Pak RT + Joko (di luar frame) mouth='dash' tertutup; hanya Bu RT bicara. | parallaxRevealShot subject (-4.9,1.4,-15.9), startPos (-0.8,1.6,-14.4) endPos (-1.6,1.6,-14.8), fov 38 (tidak ke utara melewati z -14.8 — papan info RT tetap di belakang Bu RT); CUT (subjek sama S3a bu_rt, ukuran 1.45x + kamera bergerak); DoF f414 fokus Bu RT |
 | 6 (S4a) | f520-f599 | joko: "Ayam satu! Beras sekarung! Durian tiga! Lele raksasa, itu gift paus!" | KEJAR AYAM di ruas SEMPIT utara (z -14 -> -11.3): ayam lari ke selatan di tengah jalan, Joko kejar 1.6 m di belakang bawa karung beras besar (custom KARUNG_PROP), mode run, wajah menghadap kamera (selatan). Kamera tracking dari timur-selatan. | Ayam bukan pembicara (diam); semua karakter lain di luar frame mouth='dash' tertutup. | followTrackShot actorPos ayamPosAt(f), offset (1.2,1.8,3.2), lookOffset (0,0.9,0.3), fov 46; DISSOLVE 12f (ganti lokasi pos_ronda->gang); DoF f520 fokus ayam (0.3,0.5,-14.0) |
@@ -97,7 +102,7 @@
 | 15 (S9bb) | f1362-f1445 | narrator: "Yang paling dermawan, dialah yang paling dihormati. Bukan yang menerima terbanyak." | HIGH ANGLE atas kerumunan: dari 3.8 m seluruh lingkaran penghormatan terbaca — Pak Slamet di tengah menunduk, 5 warga mengelilinginya; sightline lewat 0.20 m di atas kepala warga terdekat. | Kerumunan mouth='dash' tertutup (mendengarkan, narator VO); Pak Slamet diam menunduk hormat. | driftCam high angle (0.5,3.8,-11.0) look (-2.6,1.2,-13.2), fov 44->43; CUT (subjek sama S9ba kerumunan, tilt 27 deg); DoF f1362 fokus kerumunan (-2.6,1.3,-13.2) |
 | 16 (S10a) | f1445-f1508 | pak_rt: "Minggu depan, duel PK lagi. Tapi ayam hidup dilarang." | CALLBACK minggu depan (timeJump): Pak RT deadpan di depan papan larangan "AYAM HIDUP DILARANG" yang disandarkan di tiang pos ronda; cahaya senja sama, suasana seminggu kemudian. | Semua karakter lain mouth='dash' tertutup; hanya Pak RT bicara. | driftCam medium (0.2,1.55,-12.6) look (-3.9,1.4,-13.1), fov 42; DISSOLVE 12f + timeJump: true (narasi "Minggu depan"); DoF f1445 fokus Pak RT (-3.3,1.45,-13.5) |
 | 17 (S10b) | f1508-f1571 | pak_rt: "Minggu depan, duel PK lagi. Tapi ayam hidup dilarang." | Kamera BARAT dari teras memandang tenggara: Pak RT deadpan di tengah, tiang papan larangan di foreground kiri bawah (papan 0.9 m — ray lewat 0.54 m di atasnya, tidak menutupi). | Semua karakter lain mouth='dash' tertutup; hanya Pak RT bicara. | driftCam west camera (-4.6,1.5,-11.2) look (-3.6,1.4,-13.3), fov 38->37; CUT (subjek sama S10a pak_rt, ukuran 1.65x + sudut 115 deg); DoF f1508 fokus Pak RT |
-| 18 (S11) | f1571-f1650 | joko: "Pak! Ada yang bawa ayam lagi!" | LOOP ke hook: Joko masuk lagi dari selatan bawa ayam; crash zoom reaksi Pak RT (mata melotot, mulut terbuka). Frame terakhir = frame pertama (loop_to_hook). | Pak RT + Joko: hanya Joko bicara (lip-sync Joko); Pak RT mouth='dash' tertutup sampai reaksi kaget di akhir. | crashZoomShot target Pak RT (-3.3,1.45,-13.5), fromPos (0.2,1.55,-12.0), fromFov 54 toFov 36, pull 0.2; CUT (subjek sama S10b pak_rt, ukuran medium->MCU + kamera bergerak); DoF f1571 fokus Pak RT |
+| 18 (S11) | f1571-f1650 | joko: "Pak! Ada yang bawa ayam lagi!" | LOOP ke hook: Joko masuk lagi dari selatan bawa ayam; crash zoom reaksi Pak RT (mata melotot, mulut terbuka). Frame terakhir = frame pertama (loop_to_hook). | Pak RT + Joko: hanya Joko bicara (lip-sync Joko); Pak RT mouth='dash' tertutup sampai reaksi kaget di akhir. | crashZoomShot target Pak RT (-3.3,1.45,-13.5), fromPos (2.0,1.55,-10.2), fromFov 54 toFov 36, pull 0.2; CUT (subjek sama S10b pak_rt, ukuran medium->MCU + kamera bergerak); DoF f1571 fokus Pak RT |
 
 ## Catatan deviasi dari brief koordinator (dicatat, bukan disembunyikan)
 
