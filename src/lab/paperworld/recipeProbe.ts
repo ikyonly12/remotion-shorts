@@ -1,0 +1,85 @@
+/**
+ * recipeProbe.ts — headless checks of config/paper_recipes.json (no WebGL), bundled by scripts/qa_paper_recipe.mjs.
+ * Builds every recipe and measures what a render pays and what the eye reads:
+ *   [PAPER_RECIPE_SCHEMA]           validateRecipes (ops, shapes, colour refs, roles, use-graph)
+ *   [PAPER_RECIPE_BUDGET]           triangles / draw calls of one instance above the recipe budget
+ *   [PAPER_RECIPE_SIZE]             built bounding box off size_m by more than size_tol (the asset is not the size it says)
+ *   [PAPER_PART_DETACHED]           the model falls apart in separate pieces (a part floats off the rest)
+ *   [PAPER_RECIPE_NONDETERMINISTIC] two builds with one seed differ (shards must render the same frame the same)
+ *   [PAPER_RECIPE_LIBRARY]          fewer recipes / kinds than the catalogue minimum (MASTER_PLAN phase 4: >= 20)
+ */
+import * as THREE from "three";
+import { createPaperKit, resolvePaperLook } from "../../core/paperWorld";
+import { RECIPES, buildRecipe, recipeCost, validateRecipes, type RecipeDoc } from "../../core/paperRecipe";
+import { checkRigParts } from "../../core/paperFrameProbe";
+
+export type Bands = { size_tol: number; part_gap_frac: number; library_min: number; kinds_min: number };
+export type Issue = { code: string; recipe: string; msg: string };
+export type Row = { id: string; kind: string; tris: number; draws: number; size: number[]; parts: number };
+
+function hashOf(root: THREE.Object3D): string {
+  root.updateMatrixWorld(true);
+  let h = 2166136261;
+  const v = new THREE.Vector3();
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    const pos = m.geometry.getAttribute("position");
+    for (let i = 0; i < pos.count; i += Math.max(1, Math.floor(pos.count / 64))) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+      for (const c of [v.x, v.y, v.z]) { h ^= Math.round(c * 1e4); h = Math.imul(h, 16777619) >>> 0; }
+    }
+  });
+  return h.toString(16);
+}
+
+export function runRecipes(bands: Bands, doc: RecipeDoc = RECIPES, only?: string[]): { issues: Issue[]; rows: Row[] } {
+  const issues: Issue[] = validateRecipes(doc).map((i) => ({ code: i.code, recipe: i.recipe, msg: i.msg }));
+  if (issues.length) return { issues, rows: [] };
+  const kit = createPaperKit(resolvePaperLook());
+  const rows: Row[] = [];
+  const ids = Object.keys(doc.recipes).filter((id) => !only || only.includes(id));
+  for (const id of ids) {
+    const r = doc.recipes[id];
+    const bad = (code: string, msg: string) => issues.push({ code, recipe: id, msg });
+    let g: THREE.Group, loosePieces: THREE.Group;
+    try { g = buildRecipe(kit, id, { seed: 1 }, doc); loosePieces = buildRecipe(kit, id, { seed: 1, bake: false }, doc); } catch (e) { bad("PAPER_RECIPE_SCHEMA", String((e as Error).message)); continue; }
+    const cost = recipeCost(g);   // what the render pays: the baked model
+    const size = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()).toArray().map((x) => +x.toFixed(2));
+    const { parts, loose } = checkRigParts(loosePieces, bands.part_gap_frac);   // connectivity: per part, before baking
+    rows.push({ id, kind: r.kind, tris: cost.tris, draws: cost.draws, size, parts });
+    if (cost.tris > r.budget.tris || cost.draws > r.budget.draws) bad("PAPER_RECIPE_BUDGET", `${cost.tris} tris / ${cost.draws} draws > budget ${r.budget.tris} / ${r.budget.draws} — FIX: fewer segments / repeats, merge cards, or a far-LOD recipe`);
+    const off = size.map((s, i) => s / r.size_m[i]);
+    if (off.some((k) => k < 1 - bands.size_tol || k > 1 + bands.size_tol)) bad("PAPER_RECIPE_SIZE", `built ${size.join(" x ")} m vs size_m ${r.size_m.join(" x ")} (tol ${bands.size_tol * 100} %) — FIX: the parts or the declared size`);
+    if (parts > 1) bad("PAPER_PART_DETACHED", `${parts} separate pieces (${loose.slice(0, 4).join(", ")}) — FIX: move the part onto the model (touching within ${bands.part_gap_frac} x size)`);
+    if (hashOf(g) !== hashOf(buildRecipe(kit, id, { seed: 1 }, doc))) bad("PAPER_RECIPE_NONDETERMINISTIC", "two builds with seed 1 differ — FIX: seeded rng only");
+  }
+  if (!only) {
+    const kinds = new Set(Object.values(doc.recipes).map((r) => r.kind));
+    if (ids.length < bands.library_min || kinds.size < bands.kinds_min) issues.push({ code: "PAPER_RECIPE_LIBRARY", recipe: "(library)", msg: `${ids.length} recipes / ${kinds.size} kinds < ${bands.library_min} / ${bands.kinds_min}` });
+  }
+  kit.dispose();
+  return { issues, rows };
+}
+
+/** broken copies of one small recipe, one defect each: the gate must raise exactly that code */
+export function selfTest(bands: Bands): { name: string; want: string; got: string[] }[] {
+  const base: RecipeDoc = { thickness_m: 0.04, curve_seg: 8, recipes: { t: { kind: "prop", size_m: [2, 1, 2], budget: { tris: 400, draws: 10 }, mats: { a: "pal:paper.stock" }, parts: [{ op: "box", size: [2, 1, 2], mat: "a" }] } } };
+  const mut = (f: (d: RecipeDoc) => void) => { const d = JSON.parse(JSON.stringify(base)) as RecipeDoc; f(d); return d; };
+  const cases: [string, RecipeDoc, string][] = [
+    ["clean recipe", base, "(none)"],
+    ["colour literal", mut((d) => { d.recipes.t.mats.a = "#ff0000"; }), "PAPER_RECIPE_SCHEMA"],
+    ["unknown palette path", mut((d) => { d.recipes.t.mats.a = "pal:paper.nope"; }), "PAPER_RECIPE_SCHEMA"],
+    ["unknown motif", mut((d) => { d.recipes.t.mats.a = "print:nope"; }), "PAPER_RECIPE_SCHEMA"],
+    ["unknown op", mut((d) => { (d.recipes.t.parts[0] as { op: string }).op = "sphere"; }), "PAPER_RECIPE_SCHEMA"],
+    ["role not in mats", mut((d) => { (d.recipes.t.parts[0] as { mat: string }).mat = "b"; }), "PAPER_RECIPE_SCHEMA"],
+    ["use cycle", mut((d) => { d.recipes.t.parts.push({ op: "use", recipe: "t" }); }), "PAPER_RECIPE_SCHEMA"],
+    ["over budget", mut((d) => { d.recipes.t.budget.tris = 4; }), "PAPER_RECIPE_BUDGET"],
+    ["wrong size", mut((d) => { d.recipes.t.size_m = [5, 1, 2]; }), "PAPER_RECIPE_SIZE"],
+    ["floating part", mut((d) => { d.recipes.t.parts.push({ op: "box", size: [0.3, 0.3, 0.3], at: [0, 3, 0], mat: "a" }); d.recipes.t.size_m = [2, 3.3, 2]; }), "PAPER_PART_DETACHED"],
+  ];
+  return cases.map(([name, doc, want]) => {
+    const got = runRecipes({ ...bands, library_min: 0, kinds_min: 0 }, doc).issues.map((i) => i.code);
+    return { name, want, got: got.length ? got : ["(none)"] };
+  });
+}

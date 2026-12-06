@@ -278,5 +278,12 @@
     "ssim_min": 0.98,
     "de00_mean_max": 1.5,
     "de00_p99_max": 6.0
+  },
+  "recipe": {
+    "_doc": "MASTER_PLAN phase 4 recipe gate (scripts/qa_paper_recipe.mjs): size_tol = built bbox vs size_m; part_gap_frac = touching distance (x model size); library minimum",
+    "size_tol": 0.25,
+    "part_gap_frac": 0.02,
+    "library_min": 20,
+    "kinds_min": 7
   }
 }

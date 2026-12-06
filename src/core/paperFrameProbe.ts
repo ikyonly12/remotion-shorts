@@ -99,9 +99,23 @@ export function checkRigParts(rig: THREE.Object3D, gapFrac: number): { parts: nu
   const find = (i: number): number => (par[i] === i ? i : (par[i] = find(par[i])));
   const q = new THREE.Vector3();
   const near = (a: { vs: THREE.Vector3[] }, b: { tri: THREE.Triangle[] }) => a.vs.some((v) => b.tri.some((t) => t.closestPointToPoint(v, q).distanceTo(v) <= eps));
+  // a post that pierces a roof touches it with no vertex near the roof (a cylinder has vertices only at its ends):
+  // an edge of one part crossing a triangle of the other also joins them
+  const ray = new THREE.Ray(), hit = new THREE.Vector3(), d = new THREE.Vector3();
+  const crosses = (a: { tri: THREE.Triangle[] }, b: { tri: THREE.Triangle[] }) => {
+    const sa = a.tri.filter((_, k) => k % Math.max(1, Math.floor(a.tri.length / 240)) === 0);
+    const sb = b.tri.filter((_, k) => k % Math.max(1, Math.floor(b.tri.length / 240)) === 0);
+    for (const t of sa) for (const [p, r] of [[t.a, t.b], [t.b, t.c], [t.c, t.a]] as const) {
+      const len = d.subVectors(r, p).length();
+      if (len < 1e-9) continue;
+      ray.set(p, d.divideScalar(len));
+      for (const u of sb) if (ray.intersectTriangle(u.a, u.b, u.c, false, hit) && hit.distanceTo(p) <= len) return true;
+    }
+    return false;
+  };
   for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) {
     if (find(i) === find(j) || !geo[i].box.intersectsBox(geo[j].box)) continue;
-    if (near(geo[i], geo[j]) || near(geo[j], geo[i])) par[find(i)] = find(j);
+    if (near(geo[i], geo[j]) || near(geo[j], geo[i]) || crosses(geo[i], geo[j]) || crosses(geo[j], geo[i])) par[find(i)] = find(j);
   }
   const groups = new Map<number, number[]>();
   ms.forEach((_, i) => groups.set(find(i), [...(groups.get(find(i)) ?? []), i]));
