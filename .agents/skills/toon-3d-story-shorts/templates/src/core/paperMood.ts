@@ -8,6 +8,7 @@
 import * as THREE from "three";
 import moodsJson from "../../config/paper_moods.json";
 import type { PaperLook, PaperLights } from "./paperWorld";
+import { PAL } from "./paperStylePack";
 
 export type AtmosKind = "dust_motes" | "leaves" | "petals" | "fireflies" | "mist_low" | "embers" | "smoke" | "rain" | "rain_light" | "lightning" | "kelir" | "rays" | "confetti";
 export type PaperMood = {
@@ -96,7 +97,7 @@ export function moodLook(look: PaperLook, m: PaperMood): PaperLook {
 export type MoodRig = { group: THREE.Group; back: THREE.DirectionalLight };
 export function createMoodRig(): MoodRig {
   const group = new THREE.Group();
-  const back = new THREE.DirectionalLight("#ffffff", 0);
+  const back = new THREE.DirectionalLight(PAL.lights.back, 0);
   back.castShadow = false;
   group.add(back, back.target);
   return { group, back };

@@ -8,6 +8,7 @@
 import * as THREE from "three";
 import { puffs, rng, type PaperKit } from "./paperWorld";
 import { stepped } from "./paperMotion";
+import { PAL } from "./paperStylePack";
 
 export type BatikPattern = "kawung" | "parang" | "truntum" | "mega_mendung";
 export type BatikColors = { bg: string; fg: string; accent: string };
@@ -92,20 +93,20 @@ export function batikTexture(p: BatikPattern, c: BatikColors, tile_m = 0.5, px =
 }
 /** Paper face printed with batik (keeps the kit's fibre bump so it still reads as paper). */
 export function batikFace(kit: PaperKit, p: BatikPattern, c: BatikColors, tile_m = 0.5): THREE.MeshStandardMaterial {
-  const base = kit.face("#ffffff");
+  const base = kit.face(PAL.paper.white);
   return new THREE.MeshStandardMaterial({ map: batikTexture(p, c, tile_m), bumpMap: base.bumpMap, bumpScale: base.bumpScale, roughness: 1, metalness: 0, side: THREE.DoubleSide });
 }
 /** A flat batik cloth/banner (origin bottom-centre), cut edge in the kit's edge colour. */
 export function batikCloth(kit: PaperKit, w: number, h: number, p: BatikPattern, c: BatikColors, tile_m = 0.5): THREE.Mesh {
   const s = new THREE.Shape();
   s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h); s.lineTo(-w / 2, h); s.closePath();
-  const m = kit.extrude(s, 0.006, "#ffffff");
+  const m = kit.extrude(s, 0.006, PAL.paper.white);
   (m.material as THREE.Material[])[0] = batikFace(kit, p, c, tile_m);
   return m;
 }
 
 // ---------------------------------------------------------------- mega mendung cloud
-export const MEGA_MENDUNG_BLUES = ["#1f3a6b", "#2f568f", "#4a77b0", "#7aa2cf", "#b9d0e8"];
+export const MEGA_MENDUNG_BLUES = PAL.nusantara.mega_mendung;
 /** Nested cloud layers, outermost darkest (Cirebon style). Origin bottom-centre. */
 export function megaMendungCloud(kit: PaperKit, w: number, seed: number, colors = MEGA_MENDUNG_BLUES): THREE.Group {
   const g = new THREE.Group();
@@ -121,7 +122,7 @@ export function megaMendungCloud(kit: PaperKit, w: number, seed: number, colors 
 
 // ---------------------------------------------------------------- gunungan
 export type GununganColors = { edge: string; field: BatikColors; trim: string };
-const GUNUNGAN_DEFAULT: GununganColors = { edge: "#c8962e", field: { bg: "#7a1f1a", fg: "#d9a441", accent: "#f2e2b8" }, trim: "#2b4a2f" };
+const GUNUNGAN_DEFAULT: GununganColors = PAL.nusantara.gunungan;
 /** The gunungan silhouette (height h, origin at its base centre), punched with a ring of holes like a real wayang. */
 export function gunungan(kit: PaperKit, h: number, col: GununganColors = GUNUNGAN_DEFAULT): THREE.Group {
   const w = h * 0.58;
@@ -148,7 +149,7 @@ export function gunungan(kit: PaperKit, h: number, col: GununganColors = GUNUNGA
     p.absarc(hx, hy, h * (0.008 + 0.006 * r()), 0, Math.PI * 2, true);
     inner.holes.push(p);
   }
-  const field = kit.extrude(inner, 0.012, "#ffffff");
+  const field = kit.extrude(inner, 0.012, PAL.paper.white);
   (field.material as THREE.Material[])[0] = batikFace(kit, "kawung", col.field, h * 0.12);
   field.position.set(0, h * 0.04, 0.016);
   g.add(field);

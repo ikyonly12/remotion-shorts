@@ -13,6 +13,8 @@ import * as THREE from "three";
 import { circle, ellipse, polygon, ring, rng, star, type PaperKit, type PaperLook } from "./paperWorld";
 import { stepped } from "./paperMotion";
 import { lightningAt, type AtmosKind, type PaperMood } from "./paperMood";
+import { PAL } from "./paperStylePack";
+const ATM = PAL.atmos;
 
 export type Impact = { t: number; pos: [number, number, number]; kind?: "debris" | "confetti"; strength?: number };
 export type AtmosFrame = { flash: number; flashColor: string; kelir: number };
@@ -56,7 +58,7 @@ export function createAtmosphere(kit: PaperKit, look: PaperLook, opts: { seed?: 
 
   // ---------------------------------------------------------------- dust motes: drifting flecks, catch the light
   {
-    const g = flat(0.035, 0.035), mat = kit.face("#fff3dc", { emissive: "#fff3dc", emissiveIntensity: 0.6, side: THREE.DoubleSide });
+    const g = flat(0.035, 0.035), mat = kit.face(ATM.dust_mote, { emissive: ATM.dust_mote, emissiveIntensity: 0.6, side: THREE.DoubleSide });
     const parts = N(40).map(() => ({ mesh: new THREE.Mesh(g, mat), base: [r() * 6 - 3, r() * 2.6 + 0.2, r() * 3 - 1.5, r(), r()] }));
     add("dust_motes", parts, (ts, w, m, f) => {
       show(parts, w);
@@ -81,22 +83,22 @@ export function createAtmosphere(kit: PaperKit, look: PaperLook, opts: { seed?: 
       }
     });
   };
-  const LEAF = ["#5f8f4e", "#7aa35a", "#c99a3f", "#a8743a"];
+  const LEAF = ATM.leaves;
   faller("leaves", 14, (i) => kit.extrude(ellipse(0.07, 0.035), 0.004, LEAF[i % 4]), [8, 5, 5], 0.55, 1.4);
   faller("petals", 16, (i) => {
     const gq = new THREE.Group();
-    gq.add(kit.extrude(star(5, 0.06, 0.03), 0.003, i % 3 ? "#fff8ec" : "#ffe6f0"));
-    const c = kit.extrude(circle(0.018), 0.004, "#f5c542");
+    gq.add(kit.extrude(star(5, 0.06, 0.03), 0.003, ATM.petals[i % 3 ? 1 : 0]));
+    const c = kit.extrude(circle(0.018), 0.004, ATM.coin);
     c.position.z = 0.003;
     gq.add(c);
     return gq;
   }, [7, 4.5, 5], 0.32, 0.9);
-  const CONF = ["#e8463c", "#f2b134", "#2f8fd8", "#3fae6a", "#f07ab0", "#ffffff"];
+  const CONF = ATM.confetti;
   faller("confetti", 60, (i) => kit.extrude(polygon([[-0.03, -0.018], [0.03, -0.018], [0.03, 0.018], [-0.03, 0.018]]), 0.002, CONF[i % CONF.length]), [6, 4, 4], 0.9, 2.6);
 
   // ---------------------------------------------------------------- fireflies: punched holes of light, wandering, blinking
   {
-    const g = flat(0.04, 0.04), mat = glow("#e9ff8a");
+    const g = flat(0.04, 0.04), mat = glow(ATM.firefly);
     const parts = N(24).map(() => ({ mesh: new THREE.Mesh(g, mat), base: [r() * 7 - 3.5, r() * 2.2 + 0.2, r() * 4 - 2, r(), r(), r()] }));
     add("fireflies", parts, (ts, w, _m, f, cam) => {
       show(parts, w);
@@ -112,7 +114,7 @@ export function createAtmosphere(kit: PaperKit, look: PaperLook, opts: { seed?: 
   }
   // ---------------------------------------------------------------- low mist: vellum strips sliding along the floor
   {
-    const parts = N(4).map((i) => ({ mesh: new THREE.Mesh(flat(9, 0.55), unlit("#e8eef8", 0.32)), base: [i, r()] }));
+    const parts = N(4).map((i) => ({ mesh: new THREE.Mesh(flat(9, 0.55), unlit(ATM.mist, 0.32)), base: [i, r()] }));
     add("mist_low", parts, (ts, w, m, f, cam) => {
       show(parts, w > 0 ? 1 : 0);
       for (const p of parts) {
@@ -127,7 +129,7 @@ export function createAtmosphere(kit: PaperKit, look: PaperLook, opts: { seed?: 
   }
   // ---------------------------------------------------------------- embers: rising orange flecks
   {
-    const g = flat(0.03, 0.03), mats = ["#ff8a2a", "#ffc24a", "#ff5a1f"].map(glow);
+    const g = flat(0.03, 0.03), mats = ATM.embers.map((c) => glow(c));
     const parts = N(30).map((i) => ({ mesh: new THREE.Mesh(g, mats[i % 3]), base: [r() * 5 - 2.5, r(), r() * 3 - 1.5, r()] }));
     add("embers", parts, (ts, w, m, f, cam) => {
       show(parts, w);
@@ -143,7 +145,7 @@ export function createAtmosphere(kit: PaperKit, look: PaperLook, opts: { seed?: 
   }
   // ---------------------------------------------------------------- smoke: grey paper curls rising and growing
   {
-    const parts = N(8).map(() => ({ mesh: kit.extrude(ring(0.12, 0.19), 0.004, "#9a9aa2"), base: [r() * 3 - 1.5, r(), r() * 2 - 2, r()] }));
+    const parts = N(8).map(() => ({ mesh: kit.extrude(ring(0.12, 0.19), 0.004, ATM.smoke), base: [r() * 3 - 1.5, r(), r() * 2 - 2, r()] }));
     add("smoke", parts, (ts, w, m, f, cam) => {
       show(parts, w);
       for (const p of parts) {
@@ -158,11 +160,11 @@ export function createAtmosphere(kit: PaperKit, look: PaperLook, opts: { seed?: 
   }
   // ---------------------------------------------------------------- rain: paper strips on the wind, splash rings on the floor
   const rainSystem = (id: string, n: number, len: number, speed: number) => {
-    const g = flat(0.012, len), mat = unlit("#dfe8f5", 0.75, false);
+    const g = flat(0.012, len), mat = unlit(ATM.rain, 0.75, false);
     const parts = N(n).map(() => ({ mesh: new THREE.Mesh(g, mat), base: [r() * 7 - 3.5, r(), r() * 5 - 2.5] }));
     const rg = new THREE.RingGeometry(0.03, 0.05, 16);
     owned.push(rg);
-    const rmat = unlit("#e8eef8", 0.6, false);
+    const rmat = unlit(ATM.splash, 0.6, false);
     const splash = N(Math.round(n / 8)).map(() => ({ mesh: new THREE.Mesh(rg, rmat), base: [r() * 5 - 2.5, r() * 3 - 1.5, r()] }));
     add(id, [...parts, ...splash], (ts, w, m, f, cam) => {
       show(parts, w);
@@ -189,15 +191,15 @@ export function createAtmosphere(kit: PaperKit, look: PaperLook, opts: { seed?: 
 
   // ---------------------------------------------------------------- lightning bolt (cut paper) in the sky
   {
-    const bolt = kit.extrude(polygon([[0, 0], [0.35, -0.9], [0.12, -0.9], [0.5, -2], [-0.05, -0.8], [0.15, -0.8], [-0.2, 0]]), 0.01, "#f4f8ff", { emissive: "#dfe9ff", emissiveIntensity: 3 });
+    const bolt = kit.extrude(polygon([[0, 0], [0.35, -0.9], [0.12, -0.9], [0.5, -2], [-0.05, -0.8], [0.15, -0.8], [-0.2, 0]]), 0.01, ATM.bolt, { emissive: ATM.bolt_glow, emissiveIntensity: 3 });
     const parts = [{ mesh: bolt, base: [] as number[] }];
     add("lightning", parts, () => undefined);
   }
   // ---------------------------------------------------------------- kelir: the wayang screen behind the cast
   {
-    const scr = new THREE.Mesh(flat(14, 9), kit.face("#ffe2b0", { emissive: "#ffb060", emissiveIntensity: 1.6, side: THREE.DoubleSide }));
+    const scr = new THREE.Mesh(flat(14, 9), kit.face(ATM.kelir, { emissive: ATM.kelir_glow, emissiveIntensity: 1.6, side: THREE.DoubleSide }));
     // a gunungan-free plain screen with a dark wooden frame bar along the bottom (the gedebog banana-trunk rail)
-    const rail = kit.extrude(polygon([[-7, 0], [7, 0], [7, 0.35], [-7, 0.35]]), 0.2, "#4a2e1c");
+    const rail = kit.extrude(polygon([[-7, 0], [7, 0], [7, 0.35], [-7, 0.35]]), 0.2, ATM.kelir_rail);
     rail.position.y = -4.5;
     const kel = new THREE.Group();
     kel.add(scr, rail);
@@ -207,7 +209,7 @@ export function createAtmosphere(kit: PaperKit, look: PaperLook, opts: { seed?: 
   // ---------------------------------------------------------------- god-rays: cut-paper strips fanning down from behind
   {
     const parts = N(7).map((i) => {
-      const m = new THREE.Mesh(new THREE.ShapeGeometry(polygon([[-0.05, 0], [0.05, 0], [0.45, -7], [-0.45, -7]])), unlit("#fff1c8", 0.22));
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(polygon([[-0.05, 0], [0.05, 0], [0.45, -7], [-0.45, -7]])), unlit(ATM.god_ray, 0.22));
       owned.push(m.geometry);
       return { mesh: m, base: [i] };
     });
@@ -227,14 +229,14 @@ export function createAtmosphere(kit: PaperKit, look: PaperLook, opts: { seed?: 
   }
   // ---------------------------------------------------------------- haze: vellum layers between the cast and the far set
   const haze = [4, 8, 14].map((d, i) => {
-    const m = new THREE.Mesh(flat(60, 30), unlit("#f1e2c8", 0.1, false));
+    const m = new THREE.Mesh(flat(60, 30), unlit(ATM.haze, 0.1, false));
     m.renderOrder = -1 - i;
     group.add(m);
     return { m, d, k: [0.1, 0.18, 0.28][i] };
   });
   // ---------------------------------------------------------------- impact bursts (debris / confetti) at scripted times
   const bursts = (opts.impacts ?? []).map((imp, bi) => {
-    const cols = imp.kind === "confetti" ? CONF : ["#e9dcc2", "#c9b48f", "#8f7a5a", "#f4ead6"];
+    const cols = imp.kind === "confetti" ? CONF : ATM.debris;
     const pieces = N(Math.round(22 * (imp.strength ?? 1))).map((i) => {
       const s = 0.03 + r() * 0.05;
       const mesh = kit.extrude(polygon([[-s, -s * 0.6], [s, -s * 0.2], [s * 0.3, s]]), 0.003, cols[i % cols.length]);
@@ -292,7 +294,7 @@ export function createAtmosphere(kit: PaperKit, look: PaperLook, opts: { seed?: 
     scr.emissiveIntensity = 1.6 * kw * flick;
     lastVisible = Object.fromEntries(Object.entries(systems).map(([id, s]) => [id, s.root.visible ? s.parts.filter((p) => p.mesh.visible).length : 0]));
     void bursts;
-    return { flash: fl * 0.85, flashColor: "#e6eeff", kelir: kw * flick };
+    return { flash: fl * 0.85, flashColor: ATM.flash, kelir: kw * flick };
   };
   return {
     group, update,

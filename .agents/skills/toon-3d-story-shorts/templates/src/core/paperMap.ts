@@ -15,6 +15,8 @@ import * as THREE from "three";
 import mapJson from "../../config/paper_map.json";
 import { type PaperKit, polygon, puffs, rng } from "./paperWorld";
 import { stepped } from "./paperMotion";
+import { PAL } from "./paperStylePack";
+const MAPC = PAL.map, LMK = PAL.landmarks;
 
 export type LonLat = [number, number];
 export type MapRegion = {
@@ -167,8 +169,8 @@ export function mapUniforms(m: PaperMapDoc): MapUniforms {
     uInkT: { value: 0 },
     uWaveT: { value: 0 },
     uRegC: { value: Array.from({ length: 16 }, (_, i) => { const r = m.regions[i]; if (!r) return new THREE.Vector3(1e5, 1e5, 1); const p = project(r.centre, m); return new THREE.Vector3(p.x, p.z, r.radius_deg * m.deg_units); }) },
-    uRegLand: { value: Array.from({ length: 16 }, (_, i) => new THREE.Color(m.regions[i]?.palette.land ?? "#9cb862")) },
-    uRegHigh: { value: Array.from({ length: 16 }, (_, i) => new THREE.Color(m.regions[i]?.palette.highland ?? "#66843f")) },
+    uRegLand: { value: Array.from({ length: 16 }, (_, i) => new THREE.Color(m.regions[i]?.palette.land ?? MAPC.region_land)) },
+    uRegHigh: { value: Array.from({ length: 16 }, (_, i) => new THREE.Color(m.regions[i]?.palette.highland ?? MAPC.region_highland)) },
     uRegN: { value: Math.min(16, m.regions.length) },
     uPaper: { value: new THREE.Color(m.pencil.paper) },
     uLine: { value: new THREE.Color(m.pencil.line) },
@@ -182,7 +184,7 @@ export type PrintKind = "sea" | "shallow" | "land" | "high";
 /** A paper material (MeshStandardMaterial, so the key/fill/shadows light it as paper) whose albedo is printed in the
  * shader in world space: crisp at rooftop height and at reveal height alike. */
 export function printMaterial(kind: PrintKind, u: MapUniforms): THREE.MeshStandardMaterial {
-  const mat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 1, metalness: 0 });
+  const mat = new THREE.MeshStandardMaterial({ color: PAL.paper.white, roughness: 1, metalness: 0 });
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader
@@ -263,7 +265,7 @@ export function buildPaperMap(kit: PaperKit, m: PaperMapDoc = PAPER_MAP): PaperM
   const own: THREE.Material[] = [];
   const mk = (k: PrintKind) => { const x = printMaterial(k, u); own.push(x); return x; };
   const seaM = mk("sea"), shallowM = mk("shallow"), landM = mk("land"), highM = mk("high");
-  const edgeLand = kit.face("#d9c9a8"), edgeShallow = kit.face("#cfe0d8");
+  const edgeLand = kit.face(MAPC.edge_land), edgeShallow = kit.face(MAPC.edge_shallow);
   // sea: one sheet far past every frame edge (no horizon is ever seen from the travel camera)
   const W = (m.bounds.lon[1] - m.bounds.lon[0]) * m.deg_units * 3, D = (m.bounds.lat[1] - m.bounds.lat[0]) * m.deg_units * 5;
   const seaG = new THREE.PlaneGeometry(W, D);
@@ -402,12 +404,12 @@ export function buildScatter(kit: PaperKit, corridor: XZ[], halfWidth: number, s
     root.add(im);
     parts.push({ mesh: im, of });
   };
-  const regColor = (p: ScatterPiece, key: "land" | "highland" | "roof" | "accent") => regionAt(unproject(p, m), m)?.palette[key] ?? "#7a9a4a";
+  const regColor = (p: ScatterPiece, key: "land" | "highland" | "roof" | "accent") => regionAt(unproject(p, m), m)?.palette[key] ?? MAPC.region_any;
   const trees = pieces.filter((p) => p.kind === "tree"), houses = pieces.filter((p) => p.kind === "house");
-  const white = kit.face("#ffffff");
+  const white = kit.face(PAL.paper.white);
   inst(crownG, white, trees, (p) => "#" + new THREE.Color(regColor(p, "highland")).multiplyScalar(0.9 + 0.25 * vnoise(p.x * 3, p.z * 3)).getHexString());
-  inst(trunkG, kit.face("#6b4a2e"), trees, () => null);
-  inst(wallG, white, houses, (p) => ["#efe2c4", "#e6d3b0", "#f2e8d2", "#dcc7a0"][Math.floor(vnoise(p.x * 9, p.z * 9) * 3.99)]);
+  inst(trunkG, kit.face(MAPC.trunk), trees, () => null);
+  inst(wallG, white, houses, (p) => MAPC.house_walls[Math.floor(vnoise(p.x * 9, p.z * 9) * 3.99)]);
   inst(roofG, white, houses, (p) => regColor(p, "roof"));
   // landmarks: real objects (few), built per kind
   const marks = pieces.filter((p) => p.kind !== "tree" && p.kind !== "house");
@@ -467,53 +469,53 @@ export function buildLandmark(kit: PaperKit, kind: LandmarkKind, pal: MapRegion[
   };
   if (kind === "gunung_api") {
     // stacked paper contour layers, a crater, a puff of paper smoke
-    const layers = ["#7d8f55", "#6c7c48", "#5d6a3f", "#6b5a44", "#7a6a55"];
+    const layers = LMK.gunung_api.layers;
     layers.forEach((c, i) => {
       const k = 1 - i * 0.18;
       const s = polygon(Array.from({ length: 14 }, (_, j) => { const a = (j / 14) * Math.PI * 2; const rr = 0.34 * k * (0.88 + 0.12 * Math.sin(a * 3 + seed)); return [Math.cos(a) * rr, Math.sin(a) * rr] as [number, number]; }));
       const m = kit.extrude(s, 0.05, c); m.rotation.x = -Math.PI / 2; m.position.y = 0.025 + i * 0.05; g.add(m);
     });
-    const smoke = kit.extrude(puffs(0.18, 0.12, 3, seed), T, "#ece6dc"); smoke.position.y = 0.27; g.add(smoke);
+    const smoke = kit.extrude(puffs(0.18, 0.12, 3, seed), T, LMK.gunung_api.smoke); smoke.position.y = 0.27; g.add(smoke);
   } else if (kind === "rumah_gadang") {
-    box(0.22, 0.08, 0.1, "#6b3a22", 0.03);
-    box(0.24, 0.03, 0.12, "#3b2416", 0);
+    box(0.22, 0.08, 0.1, LMK.rumah_gadang.body, 0.03);
+    box(0.24, 0.03, 0.12, LMK.rumah_gadang.plinth, 0);
     // the horned roof: a saddle with four rising tips
     const roof = new THREE.Shape();
     roof.moveTo(-0.17, 0); roof.lineTo(0.17, 0); roof.lineTo(0.2, 0.13); roof.quadraticCurveTo(0.1, 0.05, 0.05, 0.08); roof.lineTo(0, 0.1);
     roof.lineTo(-0.05, 0.08); roof.quadraticCurveTo(-0.1, 0.05, -0.2, 0.13); roof.closePath();
-    card(roof, "#3a2a1c", false, 0.11);
-    const r2 = kit.extrude(roof, T, "#3a2a1c"); r2.position.set(0, 0.11, -0.05); g.add(r2);
+    card(roof, LMK.rumah_gadang.roof, false, 0.11);
+    const r2 = kit.extrude(roof, T, LMK.rumah_gadang.roof); r2.position.set(0, 0.11, -0.05); g.add(r2);
   } else if (kind === "joglo") {
-    box(0.2, 0.06, 0.18, "#c9a878", 0);
+    box(0.2, 0.06, 0.18, LMK.joglo.base, 0);
     // tiered pyramid roof (tajug / joglo): a steep centre over a wide shallow skirt
     for (const [w, h, y] of [[0.3, 0.05, 0.06], [0.14, 0.08, 0.1]] as const) {
       const s = polygon([[-w / 2, 0], [w / 2, 0], [w * 0.18, h], [-w * 0.18, h]]);
       card(s, pal.roof, true, y);
     }
   } else if (kind === "candi") {
-    for (let i = 0; i < 5; i++) box(0.3 - i * 0.055, 0.045, 0.3 - i * 0.055, i % 2 ? "#8a8070" : "#9a9080", i * 0.045);
-    card(polygon([[-0.03, 0], [0.03, 0], [0, 0.12]]), "#7a7062", true, 0.225);
+    for (let i = 0; i < 5; i++) box(0.3 - i * 0.055, 0.045, 0.3 - i * 0.055, LMK.candi.tiers[i % 2], i * 0.045);
+    card(polygon([[-0.03, 0], [0.03, 0], [0, 0.12]]), LMK.candi.spire, true, 0.225);
   } else if (kind === "pura") {
-    box(0.12, 0.04, 0.12, "#8a5a3a", 0);
-    for (let i = 0; i < 5; i++) card(polygon([[-0.11 + i * 0.018, 0], [0.11 - i * 0.018, 0], [0, 0.04]]), "#2e2620", true, 0.04 + i * 0.045);
+    box(0.12, 0.04, 0.12, LMK.pura.base, 0);
+    for (let i = 0; i < 5; i++) card(polygon([[-0.11 + i * 0.018, 0], [0.11 - i * 0.018, 0], [0, 0.04]]), LMK.pura.roofs, true, 0.04 + i * 0.045);
   } else if (kind === "rumah_betang") {
-    for (const x of [-0.18, -0.06, 0.06, 0.18]) box(0.012, 0.06, 0.012, "#5a3a22", 0).position.x = x;
-    box(0.46, 0.06, 0.09, "#8a6a42", 0.06);
+    for (const x of [-0.18, -0.06, 0.06, 0.18]) box(0.012, 0.06, 0.012, LMK.rumah_betang.posts, 0).position.x = x;
+    box(0.46, 0.06, 0.09, LMK.rumah_betang.body, 0.06);
     card(polygon([[-0.25, 0], [0.25, 0], [0.2, 0.07], [-0.2, 0.07]]), pal.roof, false, 0.12);
   } else if (kind === "tongkonan") {
-    box(0.1, 0.07, 0.08, "#7a2a1e", 0.03);
+    box(0.1, 0.07, 0.08, LMK.tongkonan.body, 0.03);
     const roof = new THREE.Shape();
     roof.moveTo(-0.08, 0); roof.lineTo(0.08, 0); roof.quadraticCurveTo(0.14, 0.06, 0.2, 0.16); roof.quadraticCurveTo(0, 0.07, -0.2, 0.16); roof.quadraticCurveTo(-0.14, 0.06, -0.08, 0);
-    card(roof, "#2a201a", false, 0.1);
+    card(roof, LMK.tongkonan.roof, false, 0.1);
   } else if (kind === "honai") {
-    const wall = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.06, 10), kit.face("#7a5a3a")); wall.position.y = 0.03; wall.castShadow = true; g.add(wall);
-    const roof = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), kit.face("#b89a62")); roof.position.y = 0.055; roof.castShadow = true; g.add(roof);
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.06, 10), kit.face(LMK.honai.wall)); wall.position.y = 0.03; wall.castShadow = true; g.add(wall);
+    const roof = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), kit.face(LMK.honai.roof)); roof.position.y = 0.055; roof.castShadow = true; g.add(roof);
   } else if (kind === "pinisi") {
     const hull = new THREE.Shape();
     hull.moveTo(-0.16, 0.03); hull.lineTo(0.18, 0.05); hull.lineTo(0.12, 0); hull.lineTo(-0.12, 0); hull.closePath();
-    const h = kit.extrude(hull, 0.05, "#6b3a22"); h.rotation.y = Math.PI / 2; g.add(h);
+    const h = kit.extrude(hull, 0.05, LMK.pinisi.hull); h.rotation.y = Math.PI / 2; g.add(h);
     for (const [z, hgt] of [[-0.04, 0.2], [0.06, 0.16]] as const) {
-      const sail = kit.extrude(polygon([[0, 0], [0.09, 0], [0, hgt]]), T, "#f2ead8"); sail.rotation.y = Math.PI / 2; sail.position.set(0, 0.04, z); g.add(sail);
+      const sail = kit.extrude(polygon([[0, 0], [0.09, 0], [0, hgt]]), T, LMK.pinisi.sail); sail.rotation.y = Math.PI / 2; sail.position.set(0, 0.04, z); g.add(sail);
     }
   }
   g.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; } });
