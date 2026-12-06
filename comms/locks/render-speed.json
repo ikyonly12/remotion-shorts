@@ -1,0 +1,16 @@
+{
+  "area": "render-speed",
+  "owner": "claude",
+  "paths": [
+    ".github/workflows/render-bench.yml",
+    ".github/workflows/render-sharded.yml",
+    ".github/workflows/render-stills.yml",
+    "scripts/render-ci.mjs",
+    "scripts/render-still.mjs",
+    "scripts/render_bench.mjs",
+    "scripts/check_and_render.py"
+  ],
+  "since": "2026-12-06T20:32:02Z",
+  "expires": "2026-12-08T20:32:02Z",
+  "note": "MASTER_PLAN phase R: render benchmark (GL backend x tabs x multi-process), balanced shards, quality-equal gate"
+}
