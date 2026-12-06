@@ -1,5 +1,5 @@
 {
-  "_doc": "Quality bands of the paper-world style, as RATIOS to a reference bench written by scripts/ref_scan.py --bench (numbers only; the reference media stays in local/). Read by scripts/qa_paper_media.py (stills / clip / audio, T1-T2) and scripts/qa_paper_quality.mjs (T0 scene probes). MASTER_PLAN 4. Phase 2 moves this into the Style Pack look.json; until then this file is the single source. ratio = ours / bench; abs_* = absolute limits; db_* = dB offsets from the bench.",
+  "_doc": "Quality bands of the paper-world style, as RATIOS to a reference bench written by scripts/ref_scan.py --bench (numbers only; the reference media stays in local/). Read by scripts/qa_paper_media.py (stills / clip / audio, T1-T2) and scripts/qa_paper_quality.mjs (T0 scene probes). MASTER_PLAN 4. Phase 2 moves this into the Style Pack look.json; until then this file is the single source. ratio = ours / bench; abs_* = absolute limits; db_* = dB offsets from the bench. needs_scale_1: a detail rule judged only on stills rendered at scale 1 (a 0.5 render loses the fine paper detail the rule measures; MASTER_PLAN J4) — qa_paper_media --scale skips it and says so.",
   "bench": "docs/style_lab/paperworld/travel/ref_bench_odyssey.json",
   "still": {
     "PAPER_DETAIL_LOW": {
@@ -8,7 +8,8 @@
       "finding": [
         "C3"
       ],
-      "fix": "print the surfaces (motif atlas >= 2048 px, fibre, ink hatch): paperPrint / materials"
+      "fix": "print the surfaces (motif atlas >= 2048 px, fibre, ink hatch): paperPrint / materials",
+      "needs_scale_1": true
     },
     "PAPER_FLAT_SURFACE": {
       "metric": "grad",
@@ -17,7 +18,8 @@
         "C1",
         "B7"
       ],
-      "fix": "every surface carries a printed motif (meander, swirl, brick, stone, cloth) - no flat fills"
+      "fix": "every surface carries a printed motif (meander, swirl, brick, stone, cloth) - no flat fills",
+      "needs_scale_1": true
     },
     "PAPER_PALE": {
       "metric": "sat",
@@ -68,7 +70,8 @@
       "finding": [
         "E12"
       ],
-      "fix": "tilt-shift band: sharp rows about the reference share"
+      "fix": "tilt-shift band: sharp rows about the reference share",
+      "needs_scale_1": true
     },
     "PAPER_DOF_TOO_SOFT": {
       "metric": "dof_peak_med",
@@ -76,7 +79,8 @@
       "finding": [
         "E12"
       ],
-      "fix": "the blur outside the sharp band is too strong relative to it: weaker lens blur, detail must survive"
+      "fix": "the blur outside the sharp band is too strong relative to it: weaker lens blur, detail must survive",
+      "needs_scale_1": true
     },
     "PAPER_EMPTY_FRAME": {
       "metric": "empty_share",
@@ -93,7 +97,8 @@
       "finding": [
         "C2"
       ],
-      "fix": "ink outline + hatch on objects and cast (print layer)"
+      "fix": "ink outline + hatch on objects and cast (print layer)",
+      "needs_scale_1": true
     },
     "PAPER_COLOR_SCRIPT_FLAT": {
       "metric": "colour_spread",

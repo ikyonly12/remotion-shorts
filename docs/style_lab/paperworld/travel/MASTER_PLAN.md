@@ -17,9 +17,8 @@ Progres eksekusi (diperbarui tiap fase):
   - Lab travel `lab.json quality_gate: true` → gate travel default ikut menjalankan probe kualitas + lint: travel
     lama sekarang FAIL (27 masalah) sebelum job cloud mana pun (prinsip 6).
   - Belum tertangkap otomatis (butuh fixture/data fase berikut): E3 (fixture tidak bermood malam; self-test membuktikan
-    gate), D4, F5, F7, G1–G4, A3, A6, I5–I7, J4–J6, C4–C7, H2, H3. `qa_paper_media.py --stills` belum dipanggil otomatis
-    setelah unduh still: `check_and_render.py` sedang dikunci muse (lock `prop-readability-gate`), disambung setelah
-    lock itu lepas (M4).
+    gate), D4, F5, F7, G1–G4, A3, A6, I5–I7, J5–J6, C4–C7, H2, H3. `qa_paper_media.py` kini dipanggil otomatis
+    setelah unduh still/klip (M4 selesai 2026-12-07; J4 = aturan skala 1).
 - **Fase 2 selesai 2026-12-07** (1d0ab2c, 5bb2f80 + commit C10): Style Pack `config/paper_style_nusantara.json` (palet per
   makna, lembar tokoh kirana/kancil, angka kamera + suara travel) dimuat dan divalidasi `src/core/paperStylePack.ts`.
   Satu berkas datar per paket (`config/paper_style_<id>.json`): folder `config/paper_style/` tidak termasuk glob milik
@@ -236,8 +235,8 @@ Kolom "cek": `G` = gate statis/probe T0, `S` = metrik still T1, `V` = metrik kli
 |---|---|---|---|
 | M1 | literal warna di engine 140 + 2 blok konstanta (audit lama bilang 53) | `qa_paper_lint.mjs` | fase 2 harus menurunkan ke 0 |
 | M2 | lock dengan `--paths "a b c"` (satu string) tersimpan sebagai satu path → tidak memblok siapa pun | lock `prop-readability-gate` | diperbaiki `agent_guard.py` `[LOCK_PATHS_JOINED]`, L-CLA-009 |
-| M3 | kecepatan kamera T0 (43 %w/s, kamera rendah) vs klip T2 (4,2 %w/s) berbeda jauh: T0 mengukur di jarak subjek, tanah lebih jauh | `qa_paper_travel --quality` vs `video_bench` | fase 8: ukur kecepatan T0 di titik tanah tengah frame, bukan di subjek |
-| M4 | media gate belum otomatis setelah unduh still/klip | `check_and_render.py` dikunci muse | sambung saat lock lepas (lab_stills/lab_clip → `qa_paper_media.py`) + aturan still skala 1 untuk gate detail (J4) |
+| M3 | kecepatan kamera T0 (43 %w/s, kamera rendah) vs klip T2 (4,2 %w/s) berbeda jauh: T0 mengukur di jarak subjek, tanah lebih jauh | `qa_paper_travel --quality` vs `video_bench` | **SELESAI 2026-12-07**: T0 = aliran grid bidang laut yang diproyeksikan (28,4 %w/s); `video_bench` `camera_tex_pct_w_s` = median aliran di 30 % piksel bertekstur (klip 13,4, ref 19,37); gate `PAPER_CAMERA_SPEED` memakai metrik itu. Sisa temuan nyata F4 → fase 8: T0 rendah 1,47× ref, klip lama 0,69× |
+| M4 | media gate belum otomatis setelah unduh still/klip | `check_and_render.py` dikunci muse | **SELESAI 2026-12-07**: `lab.json media_gate: true` → `check_and_render` `lab_media_gate()` menjalankan `qa_paper_media.py` setelah unduh still/klip, putusan dicatat di `lab_trigger.json`/`clip_trigger.json` (`media_gate.json`); aturan detail bertanda `needs_scale_1` di `paper_quality.json` dilewati di bawah skala 1 dan dilaporkan `[PAPER_MEDIA_DETAIL_SKIPPED]` (J4) |
 | M5 | gambar referensi lain sempat ter-commit (9 file) | §6.5 | selesai fase 0.1, guard `[REF_FRAMES_COMMITTED]` |
 | M6 | C10 ternyata bug perakitan, bukan sudut: Bangau = 4 kartu lepas (leher 0,45 di depan badan, sayap 0,2 di luar badan); pesawat = 3 potong (winglet 0,4 dari sayap) dan **terbang mundur** (ujung runcing di −z, gerak +z); "dihedral" memutar sayap di bidangnya sendiri | `checkRigParts` pada kode lama: 4 / 3 potong | diperbaiki (`buildPlaneRig`/`buildBangau`), gate `[PAPER_PART_DETACHED]`, L-CLA-011 |
 | M7 | `[PAPER_STRAY_CARD]` mengukur kotak seluruh mesh: keel di bawah sayap ikut terhitung, dua ujung kecil yang terlihat dianggap satu irisan panjang | probe | ukur bagian yang TERLIHAT (sampel luas, oklusi rig sendiri, sisi pendek ≤ 2 % tinggi frame) |

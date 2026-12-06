@@ -6,6 +6,7 @@ metrics are scripts/ref_scan.py's. Reads finished media only (no rendering). The
 
 usage:
   python scripts/qa_paper_media.py --stills <dir>   [--clip <mp4>] [--audio <wav|mp4>] [--quality config/paper_quality.json]
+                                   [--scale 0.5]   (render scale of the media: rules marked needs_scale_1 are skipped below 1, J4)
   python scripts/qa_paper_media.py --self-test
 Exit 1 on any [CODE] (each line carries FIX: and the finding ids of MASTER_PLAN 2 it enforces).
 Still metrics are judged on the SET mean (the reference itself varies per shot: p5 4..61, sat 59..162 — a per-still
@@ -36,10 +37,16 @@ def dig(d: dict | None, key: str):
     return d
 
 
-def judge(section: dict, ours: dict, bench: dict, n_samples: int | None = None, duration: float | None = None) -> list[dict]:
-    """One finding per band rule that the measured value breaks. ours/bench: dicts the metric paths resolve in."""
+def judge(section: dict, ours: dict, bench: dict, n_samples: int | None = None, duration: float | None = None,
+          scale: float = 1.0, skipped: list | None = None) -> list[dict]:
+    """One finding per band rule that the measured value breaks. ours/bench: dicts the metric paths resolve in.
+    A rule with needs_scale_1 is not judged on media rendered below scale 1 (it is listed in skipped instead, J4)."""
     out = []
     for code, r in section.items():
+        if r.get("needs_scale_1") and scale < 1:
+            if skipped is not None:
+                skipped.append(code)
+            continue
         if r.get("min_samples") and (n_samples or 0) < r["min_samples"]:
             continue
         if r.get("min_duration_s") and (duration or 0) < r["min_duration_s"]:
@@ -70,7 +77,8 @@ def report(title: str, issues: list[dict]) -> None:
         print(f"[{i['code']}] {title} {i['metric']}: {i['why']} (findings {', '.join(i['finding']) or '-'}) — FIX: {i['fix']}")
 
 
-def run(stills: str | None, clip: str | None, audio: str | None, quality_path: str = QUALITY, bench: dict | None = None) -> list[dict]:
+def run(stills: str | None, clip: str | None, audio: str | None, quality_path: str = QUALITY, bench: dict | None = None,
+        scale: float = 1.0) -> list[dict]:
     q = json.load(open(quality_path, encoding="utf-8"))
     if bench is None:
         bench = json.load(open(os.path.join(ROOT, q["bench"]), encoding="utf-8"))
@@ -82,7 +90,11 @@ def run(stills: str | None, clip: str | None, audio: str | None, quality_path: s
         for p in r["per_still"]:
             print(f"  {p['file'][:24]:<24}" + "".join(f"{p[k]:>12.3g}" for k in keys))
         print(f"  {'ref (bench mean)':<24}" + "".join(f"{bench['still'].get(k, float('nan')):>12.3g}" for k in keys))
-        found = judge(q["still"], r["still"], bench["still"], n_samples=r["count"])
+        skipped: list[str] = []
+        found = judge(q["still"], r["still"], bench["still"], n_samples=r["count"], scale=scale, skipped=skipped)
+        if skipped:
+            print(f"[PAPER_MEDIA_DETAIL_SKIPPED] stills rendered at scale {scale:g} < 1: {', '.join(skipped)} not judged "
+                  f"(fine paper detail is lost at this scale, J4) — FIX: lab-stills --scale 1 to judge them")
         report(f"stills {'/'.join(os.path.normpath(stills).replace(os.sep, '/').split('/')[-2:])}", found)
         issues += found
     if clip:
@@ -140,6 +152,9 @@ def self_test() -> int:
     cases.append(("bench-like stills pass", not run(write("same", [good(i) for i in range(4)]), None, None, qfile, bench)))
     pale_flat = [np.full((360, 640, 3), [205, 200, 190], np.uint8) for _ in range(4)]
     got = codes(run(write("pale", pale_flat), None, None, qfile, bench))
+    half = codes(run(write("pale_half", pale_flat), None, None, qfile, bench, scale=0.5))
+    cases.append(("scale 0.5 skips needs_scale_1 rules (J4)", "PAPER_DETAIL_LOW" not in half and "PAPER_NO_INK_LINES" not in half))
+    cases.append(("scale 0.5 still judges colour rules", "PAPER_PALE" in half and "PAPER_MILKY_BLACKS" in half))
     for c in ("PAPER_DETAIL_LOW", "PAPER_FLAT_SURFACE", "PAPER_PALE", "PAPER_MILKY_BLACKS", "PAPER_EMPTY_FRAME", "PAPER_NO_INK_LINES", "PAPER_COLOR_SCRIPT_FLAT"):
         cases.append((f"flat pale paper -> {c}", c in got))
     soft = [cv2.GaussianBlur(good(i), (0, 0), 5) for i in range(4)]
@@ -170,13 +185,14 @@ def main() -> int:
     ap.add_argument("--audio")
     ap.add_argument("--quality", default=QUALITY)
     ap.add_argument("--json")
+    ap.add_argument("--scale", type=float, default=1.0, help="render scale of the media (needs_scale_1 rules skipped below 1)")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
     if a.self_test:
         return self_test()
     if not (a.stills or a.clip or a.audio):
         ap.error("give --stills, --clip and/or --audio")
-    issues = run(a.stills, a.clip, a.audio, a.quality)
+    issues = run(a.stills, a.clip, a.audio, a.quality, scale=a.scale)
     if a.json:
         json.dump(issues, open(a.json, "w", encoding="utf-8"), indent=1)
     fnd = sorted({f for i in issues for f in i["finding"]})
