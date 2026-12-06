@@ -183,6 +183,16 @@ function cmdInit(args) {
         if (riding) {
           shotChecks.push({ id: "rider_hands_on_grips", must: "see", text: `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'): the rider's BOTH hands are visibly ON the handlebar grips — fingers at the bar ends, arms reaching forward to the grips. Dangling arms / hands at hip height / "no-hands freestyle" = FAIL (L-MUS-009; the [RIDER_GRIP] gate in qa_rider_grip.mjs enforces this in code — this check is the human-eye confirmation on the still).`, verdict: null, frame: null, note: "" });
         }
+        // L-MUS-010: wide outdoor shots get a pole-tip check — a utility
+        // pole standing just outside the frame leaves only its black
+        // crossarm tips peeking in at the top edge (mau-uduk-gak f758
+        // top-right; at u=0.94 the same pole is FULLY in frame in s_796,
+        // so the framing was checked at one u only). A pole is either
+        // fully in frame or fully out — never a lone tip at the edge.
+        const wideOutdoor = /street|bend|lapangan|gang|jalan/.test(sh.scene ?? "") && (sh.light === "day" || sh.light === "golden");
+        if (wideOutdoor) {
+          shotChecks.push({ id: "no_pole_tip_at_edge", must: "not-see", text: `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'): NO pole / crossarm / cable tip cut off at the frame edge — every pole in or near the frame is either FULLY visible (pole + crossarm + base) or FULLY out of frame. A lone black stick/tip peeking in at the top edge = FAIL (L-MUS-010; mau-uduk-gak f758 top-right). Check BOTH the mid-shot still and a u≈0.05/u≈0.95 still — the pole may enter the frame as the camera moves.`, verdict: null, frame: null, note: "" });
+        }
         shots.push({
           id: sh.id, a: sh.a, b: sh.b, subject: sh.subject ?? "",
           checks: shotChecks,

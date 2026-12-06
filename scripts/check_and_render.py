@@ -339,6 +339,11 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     # L-MUS-009: rider hands must be on the handlebar grips (replays the
     # real toon.ts draw calls; mau-uduk-gak S10/S2 shipped dangling hands).
     run(["node", "scripts/qa_rider_grip.mjs"])
+    # L-MUS-010: wide-shot readability (replays the real horizon/house
+    # builders + projects the episode's real cameras; mau-uduk-gak S11
+    # f758 shipped floating canopy balls, floating heads, a black road
+    # void, and a pole tip at the frame edge).
+    run(["node", "scripts/qa_wide_readability.mjs", "--slug", slug])
     breakdown_ts = os.path.join(ep_dir, "breakdown.ts")
     if os.path.exists(breakdown_ts):
         run(["node", "scripts/qa_breakdown.mjs", breakdown_ts])

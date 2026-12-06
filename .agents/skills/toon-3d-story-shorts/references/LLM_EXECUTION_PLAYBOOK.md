@@ -165,6 +165,17 @@ bodyFront(p, OUTFIT_RIDER, { mode: "ride_moto", legKickLeft: 0.95, lookDown: tru
 //    NEVER pose riding arms from shoulder/chin/hip alone. A one-handed wave/point keeps the OTHER
 //    hand on the grip; only hands_up_shock (both arms up, a gag) is exempt. Gate: qa_rider_grip.mjs.
 
+//    Wide-shot readability (L-MUS-010 — mau-uduk-gak S11 f758 shipped five items a viewer reads as
+//    "bukan bagian dari world building"): NEVER verify a wide shot's framing at a single u —
+//    check the mid-shot still AND u≈0.05/u≈0.95. Canopies must be multi-lobed clusters, never a
+//    single smooth sphere (at 30-50 m a sphere reads as a giant dark ball); vines need a stem
+//    (disconnected spheres read as grapes); distant riders must be >= 120 px tall or they read
+//    as floating heads (their dark 3D bikes vanish on a shadowed road); a low near-level camera
+//    over a shadowed road fills the frame with black void (ground > 52% + nothing within 6 m =
+//    fail); a pole is either FULLY in frame or FULLY out — never a lone black tip at the edge.
+//    Gate: qa_wide_readability.mjs [CANOPY_BALL] [VINE_FLOATING] [RIDER_MIN_SIZE] [ROAD_FRACTION];
+//    checklist: no_pole_tip_at_edge.
+
 // 2. Running/riding away from camera (`-Z`) or facing building away -> use `bodyBack()` (supports `prop`, `mode: "run"`, `hijab`, `caping`!):
 bodyBack(p, { ...OUTFIT_RIDER, hat: "helmet" }, { mode: "ride_moto", armPose: "ride", breath: t, light: lA, editorial: true });
 
