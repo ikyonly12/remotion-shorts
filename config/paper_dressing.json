@@ -1,0 +1,263 @@
+{
+  "_doc": "Paper-world DRESSING rules (MASTER_PLAN §3 / phase 5), read by src/core/paperDressing.ts. Every object is a recipe of config/paper_recipes.json (instanced). map = the travel diorama (map units; units_per_m scales a recipe's metres onto the map); set = the landing stage (metres). Layers are what the T0 probe counts (paperFrameProbe depth bins): foreground occluders nearer than 0.6x the subject, the set around it, far silhouettes beyond 3x. A new region = new rows here, never code.",
+  "map": {
+    "units_per_m": 0.016,
+    "cell": 0.2,
+    "half_width": 2.2,
+    "village_noise": 0.58,
+    "open_share": [
+      0.12,
+      0.25
+    ],
+    "landmark_h": 0.42,
+    "houses": {
+      "default": [
+        "rumah_panggung_melayu"
+      ],
+      "sumatra_utara": [
+        "rumah_gadang",
+        "rumah_panggung_melayu"
+      ],
+      "sumatra_barat": [
+        "rumah_gadang",
+        "rumah_gadang",
+        "rumah_panggung_melayu"
+      ],
+      "sumatra_selatan": [
+        "rumah_panggung_melayu"
+      ],
+      "jawa_barat": [
+        "joglo",
+        "rumah_panggung_melayu"
+      ],
+      "jawa_tengah": [
+        "joglo",
+        "joglo",
+        "lumbung_sasak"
+      ],
+      "jawa_timur": [
+        "joglo"
+      ],
+      "bali_nusa_tenggara": [
+        "lumbung_sasak",
+        "pura_meru"
+      ],
+      "kalimantan": [
+        "rumah_betang"
+      ],
+      "sulawesi": [
+        "tongkonan"
+      ],
+      "maluku": [
+        "rumah_panggung_melayu"
+      ],
+      "papua": [
+        "honai"
+      ]
+    },
+    "flora": {
+      "default": [
+        "pohon_jauh",
+        "pohon_jauh",
+        "kelapa",
+        "bambu",
+        "pisang",
+        "batu"
+      ],
+      "papua": [
+        "pohon_jauh",
+        "pohon_jauh",
+        "beringin",
+        "batu"
+      ],
+      "kalimantan": [
+        "pohon_jauh",
+        "beringin",
+        "beringin",
+        "bambu"
+      ],
+      "jawa_tengah": [
+        "pohon_jauh",
+        "kelapa",
+        "bambu",
+        "padi",
+        "padi"
+      ],
+      "jawa_barat": [
+        "pohon_jauh",
+        "bambu",
+        "padi",
+        "padi"
+      ],
+      "bali_nusa_tenggara": [
+        "kelapa",
+        "kelapa",
+        "padi",
+        "pohon_jauh"
+      ]
+    },
+    "flora_scale": 1.6,
+    "landmarks": {
+      "pura": "pura_meru"
+    },
+    "sea": {
+      "recipe": "ombak",
+      "count": 26,
+      "scale": 1.2,
+      "seed": 5
+    },
+    "far": {
+      "recipe": "gunung_api",
+      "per_island": 2,
+      "h": 0.9,
+      "seed": 9,
+      "clear": 2.6
+    },
+    "fg": {
+      "recipe": "awan",
+      "side": [
+        0.45,
+        0.85
+      ],
+      "w": [
+        0.55,
+        0.9
+      ],
+      "seed": 4,
+      "_doc": "paper clouds hung in the real lens's view every every_s seconds: near = fraction of the lens->plane distance from the lens (probe foreground < 0.6); side / w = fractions of the half frame width at that depth (side ~1 straddles the frame edge); inner = the cloud's inner edge stays this far off the centre line; sight_r = cloud radius (x its half width) that may not cut any lens->plane sightline of the flight",
+      "inner": 0.35,
+      "sight_r": 0.8,
+      "every_s": 0.35,
+      "near": [
+        0.3,
+        0.5
+      ]
+    },
+    "sky": {
+      "recipe": "awan",
+      "every": 2.6,
+      "ahead": [
+        5,
+        9
+      ],
+      "side": [
+        -3,
+        3
+      ],
+      "y": [
+        2.0,
+        3.2
+      ],
+      "w": [
+        1.8,
+        2.8
+      ],
+      "seed": 6
+    },
+    "ridge": {
+      "_doc": "far field of a low flight: silhouettes beside the route (the plane flies a valley between them); ahead they are the far layer, passing they become mid / foreground parallax. Sizes are FRACTIONS of the low-flight frame height at the subject (Hs = 2 dist_low tan(fov/2)), so they survive a map rescale (phase 5a). ahead = the row continues past the route end (the lens sees ~3 Hs ahead).",
+      "every": 0.08,
+      "lateral": [
+        0.3,
+        0.9
+      ],
+      "land": [
+        "gunung_api",
+        "pohon_jauh",
+        "beringin",
+        "gunung_api",
+        "bambu"
+      ],
+      "land_h": [
+        0.26,
+        0.46
+      ],
+      "sea": [
+        "batu",
+        "ombak",
+        "batu"
+      ],
+      "sea_h": [
+        0.14,
+        0.26
+      ],
+      "keep_clear": 0.25,
+      "ahead": 3.2,
+      "seed": 12
+    }
+  },
+  "set": {
+    "_doc": "Landing stage dressing placed in the CAMERA's view cone (metres): the descent is sampled at `views` poses; per pose a foreground piece hangs on the view line (f x subject distance, at the frame edge: a paper cloud while the line is high, a ground prop once it is low), mid houses / flora sit behind the subject at m x the distance, far silhouettes at m x the distance tall enough to clear the top ray. Rings around the lane missed the narrow 9:16 lens (16 deg across).",
+    "views": 9,
+    "clear_lane": 1.6,
+    "fg": {
+      "per_view": 6,
+      "f": [
+        0.3,
+        0.48
+      ],
+      "side": [
+        0.6,
+        0.95
+      ],
+      "cloud_above": 1.4,
+      "cloud_w": [
+        0.7,
+        1.1
+      ],
+      "props": [
+        "pisang",
+        "bambu",
+        "pisang",
+        "kelapa"
+      ],
+      "prop_h": [
+        0.5,
+        1.1
+      ],
+      "slide_k": 0.16,
+      "slide": 3.5,
+      "inner": 0.35,
+      "sight_r": 0.8,
+      "max_cut": 1,
+      "gap": 0.05,
+      "into": 0.35,
+      "_doc": "props = TALL, slim recipes only (scaled by height to reach into the frame; a wide patch like padi would become a wall)"
+    },
+    "mid": {
+      "per_view": 20,
+      "m": [
+        1.7,
+        2.9
+      ],
+      "lateral": 1.15,
+      "house_share": 0.45,
+      "house_scale": 0.3,
+      "flora_scale": [
+        0.32,
+        0.46
+      ]
+    },
+    "far": {
+      "per_view": 24,
+      "m": [
+        3.4,
+        5.6
+      ],
+      "recipes": [
+        "gunung_api",
+        "beringin",
+        "pohon_jauh",
+        "gunung_api"
+      ],
+      "clear_frac": 0.3,
+      "max_r": 43,
+      "near_r": 1.0,
+      "wide_reach": 2.6,
+      "lateral": 1.2
+    },
+    "min_gap": 0.25,
+    "sight_samples": 24,
+    "sight_r": 0.85
+  }
+}

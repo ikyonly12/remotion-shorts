@@ -954,17 +954,19 @@
    "region": "riau",
    "size_m": [
     7.6,
-    6.2,
-    6.0
+    7.1,
+    6.8
    ],
    "budget": {
     "tris": 2500,
     "draws": 40
    },
-   "note": "Malay stilt house: posts, plank body with songket trim, steep gable roof",
+   "note": "Malay stilt house: posts, deck, plank body with framed shuttered windows and a door up a timber stair, songket band on the floor line, steep gable roof closed by carved gable boards with selembayung horns at the ridge ends",
    "mats": {
     "post": "pal:map.trunk",
     "body": "pal:map.house_walls[1]",
+    "frame": "pal:map.house_walls[2]",
+    "shutter": "pal:landmarks.rumah_gadang.plinth",
     "trim": "print:songket_lepus",
     "roof": "region:roof"
    },
@@ -993,13 +995,27 @@
     {
      "op": "box",
      "size": [
+      6.9,
+      0.14,
+      4.9
+     ],
+     "at": [
+      0,
+      1.5,
+      0
+     ],
+     "mat": "post"
+    },
+    {
+     "op": "box",
+     "size": [
       6.4,
       2.4,
       4.4
      ],
      "at": [
       0,
-      1.6,
+      1.64,
       0
      ],
      "mat": "body"
@@ -1018,20 +1034,287 @@
        ],
        [
         3.2,
-        0.45
+        0.42
        ],
        [
         -3.2,
-        0.45
+        0.42
        ]
       ]
      },
      "at": [
       0,
-      3.5,
-      2.22
+      1.64,
+      2.21
      ],
      "mat": "trim"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "poly": [
+       [
+        -0.6,
+        0
+       ],
+       [
+        0.6,
+        0
+       ],
+       [
+        0.6,
+        2.0
+       ],
+       [
+        -0.6,
+        2.0
+       ]
+      ]
+     },
+     "at": [
+      0,
+      1.9,
+      2.21
+     ],
+     "mat": "frame"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "poly": [
+       [
+        -0.45,
+        0
+       ],
+       [
+        0.45,
+        0
+       ],
+       [
+        0.45,
+        1.75
+       ],
+       [
+        -0.45,
+        1.75
+       ]
+      ]
+     },
+     "at": [
+      0,
+      1.9,
+      2.25
+     ],
+     "mat": "shutter"
+    },
+    {
+     "op": "repeat",
+     "n": 2,
+     "along": "x",
+     "span": 3.8,
+     "part": {
+      "op": "card",
+      "shape": {
+       "poly": [
+        [
+         -0.5,
+         0
+        ],
+        [
+         0.5,
+         0
+        ],
+        [
+         0.5,
+         1.25
+        ],
+        [
+         -0.5,
+         1.25
+        ]
+       ]
+      },
+      "at": [
+       0,
+       2.3,
+       2.21
+      ],
+      "mat": "frame"
+     }
+    },
+    {
+     "op": "repeat",
+     "n": 2,
+     "along": "x",
+     "span": 3.8,
+     "part": {
+      "op": "card",
+      "shape": {
+       "poly": [
+        [
+         -0.36,
+         0
+        ],
+        [
+         0.36,
+         0
+        ],
+        [
+         0.36,
+         1.0
+        ],
+        [
+         -0.36,
+         1.0
+        ]
+       ]
+      },
+      "at": [
+       0,
+       2.42,
+       2.25
+      ],
+      "mat": "shutter"
+     }
+    },
+    {
+     "op": "repeat",
+     "n": 2,
+     "along": "z",
+     "span": 2.2,
+     "part": {
+      "op": "card",
+      "shape": {
+       "poly": [
+        [
+         -0.475,
+         0
+        ],
+        [
+         0.475,
+         0
+        ],
+        [
+         0.475,
+         1.2
+        ],
+        [
+         -0.475,
+         1.2
+        ]
+       ]
+      },
+      "at": [
+       3.21,
+       2.3,
+       0
+      ],
+      "rot": [
+       0,
+       90,
+       0
+      ],
+      "mat": "frame"
+     }
+    },
+    {
+     "op": "repeat",
+     "n": 2,
+     "along": "z",
+     "span": 2.2,
+     "part": {
+      "op": "card",
+      "shape": {
+       "poly": [
+        [
+         -0.35,
+         0
+        ],
+        [
+         0.35,
+         0
+        ],
+        [
+         0.35,
+         0.95
+        ],
+        [
+         -0.35,
+         0.95
+        ]
+       ]
+      },
+      "at": [
+       3.25,
+       2.42,
+       0
+      ],
+      "rot": [
+       0,
+       90,
+       0
+      ],
+      "mat": "shutter"
+     }
+    },
+    {
+     "op": "card",
+     "shape": {
+      "poly": [
+       [
+        0,
+        0
+       ],
+       [
+        1.7,
+        0
+       ],
+       [
+        1.7,
+        1.64
+       ],
+       [
+        1.28,
+        1.64
+       ],
+       [
+        1.28,
+        1.23
+       ],
+       [
+        0.85,
+        1.23
+       ],
+       [
+        0.85,
+        0.82
+       ],
+       [
+        0.43,
+        0.82
+       ],
+       [
+        0.43,
+        0.41
+       ],
+       [
+        0,
+        0.41
+       ]
+      ]
+     },
+     "thick": 0.95,
+     "at": [
+      -0.475,
+      0,
+      3.95
+     ],
+     "rot": [
+      0,
+      90,
+      0
+     ],
+     "mat": "post"
     },
     {
      "op": "prism",
@@ -1041,10 +1324,180 @@
      "skirt": 0.4,
      "at": [
       0,
-      4.0,
+      4.04,
       0
      ],
      "mat": "roof"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "poly": [
+       [
+        -2.45,
+        0
+       ],
+       [
+        2.45,
+        0
+       ],
+       [
+        0,
+        2.15
+       ]
+      ]
+     },
+     "at": [
+      3.62,
+      4.06,
+      0
+     ],
+     "rot": [
+      0,
+      90,
+      0
+     ],
+     "mat": "trim"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "poly": [
+       [
+        -2.45,
+        0
+       ],
+       [
+        2.45,
+        0
+       ],
+       [
+        0,
+        2.15
+       ]
+      ]
+     },
+     "at": [
+      -3.62,
+      4.06,
+      0
+     ],
+     "rot": [
+      0,
+      90,
+      0
+     ],
+     "mat": "trim"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "path": [
+       [
+        "M",
+        -0.12,
+        0
+       ],
+       [
+        "Q",
+        -0.2,
+        0.5,
+        -0.75,
+        0.95
+       ],
+       [
+        "Q",
+        -0.3,
+        0.7,
+        0,
+        0.22
+       ],
+       [
+        "Q",
+        0.3,
+        0.7,
+        0.75,
+        0.95
+       ],
+       [
+        "Q",
+        0.2,
+        0.5,
+        0.12,
+        0
+       ],
+       [
+        "Z"
+       ]
+      ]
+     },
+     "thick": 0.08,
+     "at": [
+      3.7,
+      6.1,
+      0
+     ],
+     "rot": [
+      0,
+      90,
+      0
+     ],
+     "mat": "shutter"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "path": [
+       [
+        "M",
+        -0.12,
+        0
+       ],
+       [
+        "Q",
+        -0.2,
+        0.5,
+        -0.75,
+        0.95
+       ],
+       [
+        "Q",
+        -0.3,
+        0.7,
+        0,
+        0.22
+       ],
+       [
+        "Q",
+        0.3,
+        0.7,
+        0.75,
+        0.95
+       ],
+       [
+        "Q",
+        0.2,
+        0.5,
+        0.12,
+        0
+       ],
+       [
+        "Z"
+       ]
+      ]
+     },
+     "thick": 0.08,
+     "at": [
+      -3.7,
+      6.1,
+      0
+     ],
+     "rot": [
+      0,
+      90,
+      0
+     ],
+     "mat": "shutter"
     }
    ]
   },
@@ -2825,6 +3278,179 @@
       0
      ],
      "mat": "smoke"
+    }
+   ]
+  },
+  "keraton_terbuka": {
+   "kind": "architecture",
+   "region": "jawa_tengah",
+   "size_m": [
+    10.0,
+    3.2,
+    8.0
+   ],
+   "budget": {
+    "tris": 2500,
+    "draws": 12
+   },
+   "note": "open palace pavilion with no roof (MASTER_PLAN B10): the oblique travel camera looks INTO it - printed floor, columns, low partial walls, a throne dais",
+   "mats": {
+    "base": "pal:landmarks.candi.tiers[0]",
+    "floor": "print:sidomukti",
+    "col": "pal:landmarks.rumah_gadang.body",
+    "wall": "pal:map.house_walls[0]",
+    "dais": "print:parang_rusak",
+    "trim": "pal:nusantara.gunungan.edge"
+   },
+   "parts": [
+    {
+     "op": "box",
+     "size": [
+      10.0,
+      0.5,
+      8.0
+     ],
+     "mat": "base"
+    },
+    {
+     "op": "card",
+     "shape": {
+      "poly": [
+       [
+        -4.6,
+        -3.6
+       ],
+       [
+        4.6,
+        -3.6
+       ],
+       [
+        4.6,
+        3.6
+       ],
+       [
+        -4.6,
+        3.6
+       ]
+      ]
+     },
+     "flat": true,
+     "at": [
+      0,
+      0.52,
+      0
+     ],
+     "mat": "floor"
+    },
+    {
+     "op": "repeat",
+     "n": 4,
+     "along": "x",
+     "span": 7.6,
+     "part": {
+      "op": "repeat",
+      "n": 2,
+      "along": "z",
+      "span": 5.6,
+      "part": {
+       "op": "cyl",
+       "r": [
+        0.18,
+        0.22
+       ],
+       "h": 2.6,
+       "at": [
+        0,
+        0.5,
+        0
+       ],
+       "mat": "col"
+      }
+     }
+    },
+    {
+     "op": "box",
+     "size": [
+      8.6,
+      1.1,
+      0.2
+     ],
+     "at": [
+      0,
+      0.5,
+      -3.7
+     ],
+     "mat": "wall"
+    },
+    {
+     "op": "box",
+     "size": [
+      0.2,
+      1.1,
+      3.0
+     ],
+     "at": [
+      -4.8,
+      0.5,
+      -2.2
+     ],
+     "mat": "wall"
+    },
+    {
+     "op": "box",
+     "size": [
+      0.2,
+      1.1,
+      3.0
+     ],
+     "at": [
+      4.8,
+      0.5,
+      -2.2
+     ],
+     "mat": "wall"
+    },
+    {
+     "op": "box",
+     "size": [
+      8.6,
+      0.12,
+      0.24
+     ],
+     "at": [
+      0,
+      1.6,
+      -3.7
+     ],
+     "mat": "trim"
+    },
+    {
+     "op": "box",
+     "size": [
+      2.4,
+      0.4,
+      1.6
+     ],
+     "at": [
+      0,
+      0.52,
+      -2.4
+     ],
+     "mat": "dais"
+    },
+    {
+     "op": "box",
+     "size": [
+      0.9,
+      1.2,
+      0.7
+     ],
+     "at": [
+      0,
+      0.92,
+      -2.7
+     ],
+     "mat": "col"
     }
    ]
   }

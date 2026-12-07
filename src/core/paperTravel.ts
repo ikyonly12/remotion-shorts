@@ -20,11 +20,12 @@ import {
 } from "./paperMap";
 import { type PaperMood, blendMood, getMood } from "./paperMood";
 import { stepped } from "./paperMotion";
-import { type PaperKit, type PaperLook, createPaperKit, paperHouse, paperTree, polygon } from "./paperWorld";
+import { type PaperKit, type PaperLook, createPaperKit, polygon } from "./paperWorld";
 import { batikFace, megaMendungCloud } from "./paperNusantara";
 import { createPaperPuppet, type PuppetSpec } from "./paperPuppet";
 import { createKancil } from "./paperAnimal";
 import { PAL, STYLE } from "./paperStylePack";
+import { DRESS, buildMapLayers, buildSetDressing } from "./paperDressing";
 const TRV = PAL.travel;
 
 // ---------------------------------------------------------------- numbers (map units unless noted; set stage = metres)
@@ -145,7 +146,9 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
   const ink: InkState = { visited: visitedInk(visited, m), blooms };
   // landing set: its own small world (metres), ink spreads from the touchdown point after the cut
   const landing = new THREE.Vector3(0, 0, 0);
-  const setInk: InkState = { visited: [], blooms: [{ x: 0, z: 0, r: 15, t0: mapS + 0.15, dur: 1.5 }, { x: 0, z: -9, r: 12, t0: mapS + 0.5, dur: 1.4 }] };
+  // set ink: starts under the cloud bank (cut - 0.1 s) and runs back into the band behind the landing where the mid
+  // houses stand (view-cone dressing), so the set layer is drawn in within the first second after the bank clears
+  const setInk: InkState = { visited: [], blooms: [{ x: 0, z: 0, r: 15, t0: mapS - 0.1, dur: 1.3 }, { x: 0, z: -10, r: 13, t0: mapS + 0.15, dur: 1.3 }, { x: 0, z: -21, r: 14, t0: mapS + 0.35, dur: 1.4 }] };
   const cutS = landS > 0 ? mapS : null;
   const worldT = (t: number) => stepped(t, TRAVEL.worldFps);
 
@@ -191,10 +194,19 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
     const pl = plane(t);
     if (pl.stage === "map") {
       const u = progress(t);
-      const a01 = pl.alt01;
+      // the lens climbs / descends over +-1.2 s (twice the plane's window): the reference-range pitch swing
+      // (26 -> 44 deg) orbits the camera, so it needs the longer ease to stay under [PAPER_CAMERA_JUMP]
+      let a01 = 0;
+      for (let k = -12; k <= 12; k++) a01 += altAt(Math.min(mapS, Math.max(0, t + k * 0.1)));
+      a01 /= 25;
       const pitchDeg = lerp(TRAVEL.pitch_low, TRAVEL.pitch_high, a01);
       const dist = lerp(TRAVEL.dist_low, TRAVEL.dist_high, a01);
-      const yaw = yawAt(u);
+      // heading in TIME (+-0.6 s, 13 taps, unit vectors): the camera swings round a turn instead of snapping with
+      // the route tangent (the closer reference framing made a tight turn a [PAPER_CAMERA_JUMP])
+      let sx = 0, sz = 0;
+      for (let k = -6; k <= 6; k++) { const y = yawAt(progress(Math.min(mapS, Math.max(0, t + k * 0.1)))); sx += Math.sin(y); sz += Math.cos(y); }
+      void u;
+      const yaw = Math.atan2(sx, sz);
       const hx = Math.sin(yaw), hz = Math.cos(yaw);
       const frameH = 2 * dist * Math.tan(THREE.MathUtils.degToRad(TRAVEL.fov / 2));
       const lead = TRAVEL.lead_frac * frameH;
@@ -408,6 +420,18 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
   const regionsNear = Array.from(new Set([plan.toRegion, ...(plan.fromRegion ? [plan.fromRegion] : [])]));
   const scatter = buildScatter(kit, plan.corridor, 1.8, plan.ink, plan.totalS, TRAVEL.worldFps, { seed: plan.spec.seed ?? 11, landmarkRegions: regionsNear, landY: map.landY }, m);
   mapStage.add(tagRole(scatter.root, "dressing"));
+  // depth layers of the diorama (phase 5): fg clouds on the camera line, far clouds + volcano silhouettes, sea waves
+  const islandPolys = m.islands.map((i) => i.outline.map((ll) => project(ll, m)));
+  // the lens at route position u (the camera eases slower than the plane: sample the real poses, nearest u)
+  const camSamples = Array.from({ length: Math.max(2, Math.ceil(plan.mapS * TRAVEL.fps)) }, (_, i) => {
+    const t = (i / TRAVEL.fps), cp = plan.camera(Math.min(plan.mapS - 1e-3, t));
+    const pl = plan.plane(Math.min(plan.mapS - 1e-3, t));
+    return { t, u: plan.progress(t), dist: cp.dist, pitchDeg: cp.pitchDeg, alt: pl.pos.y, fov: cp.fov, pos: cp.pos, look: pl.pos.clone(), dir: cp.look.clone().sub(cp.pos) };
+  });
+  const camAtU = (u: number) => camSamples.reduce((b, c) => (Math.abs(c.u - u) < Math.abs(b.u - u) ? c : b));
+  const layers = buildMapLayers(kit, plan.corridor, islandPolys, (x, z) => onLand(unproject({ x, z }, m), m), regionById(plan.toRegion, m).palette,
+    camAtU, camSamples);
+  mapStage.add(tagRole(layers.fg, "dressing"), tagRole(layers.far, "dressing"), tagRole(layers.sea, "dressing"));
   // blob shadow under the plane (reads its height over the page)
   const blob = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({ color: PAL.lights.blob_shadow, transparent: true, opacity: 0.25, depthWrite: false }));
   blob.rotation.x = -Math.PI / 2;
@@ -426,23 +450,27 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
   sky.position.y = 19.5;
   setStage.add(tagRole(sky, "sky"));
   const setPieces: { piece: ScatterPiece; obj: THREE.Object3D }[] = [];
-  const rr = (i: number) => { const x = Math.sin(i * 91.7) * 43758.5; return x - Math.floor(x); };
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2 + rr(i) * 0.3, R = 6 + rr(i + 40) * 9;
-    const x = Math.cos(a) * R, z = Math.sin(a) * R - 3;
-    if (Math.hypot(x - 2, z - 6.5) < 3) continue;      // keep the glide-in lane open
-    const isHouse = i % 3 !== 2;
-    const obj = isHouse
-      ? paperHouse(kit, { w: 2.4, h: 1.9, d: 2.0, wall: TRV.set_walls[i % 3], roof: dest.palette.roof, trim: TRV.set_trim, door: TRV.set_door, windows: 2, seed: i + 3 })
-      : paperTree(kit, 2.6 + rr(i + 7), dest.palette.highland, TRV.set_trunk, i + 5);
-    const hinge = new THREE.Group();
-    hinge.position.set(x, 0, z);
-    hinge.rotation.y = Math.atan2(-x, -z + 3) + Math.PI;  // face the landing spot
-    hinge.add(obj);
-    setStage.add(tagRole(hinge, "dressing"));
-    const piece: ScatterPiece = { kind: isHouse ? "house" : "tree", x, z, r: isHouse ? 1.3 : 0.8, yaw: hinge.rotation.y, s: 1, riseT0: 0 };
+  const setDrift: ((k: number) => void)[] = [];
+  // destination-region dressing in the descent's view cone (config/paper_dressing.json set): fg clouds / props on the
+  // view line, houses + flora behind the plane, far silhouettes; houses / flora / props fold up when their ground inks
+  const landS = Math.max(0.1, plan.totalS - plan.mapS);
+  const views = Array.from({ length: DRESS.set.views }, (_, i) => {
+    const k = i / Math.max(1, DRESS.set.views - 1), cp = plan.camera(plan.mapS + 1e-3 + k * (landS - 2e-3));
+    return { pos: cp.pos, look: cp.look, fov: cp.fov, aspect: 9 / 16, k };
+  });
+  const laneFrom = plan.plane(plan.mapS + 1e-3).pos, laneTo = plan.plane(plan.totalS).pos;
+  const sight = Array.from({ length: DRESS.set.sight_samples }, (_, i) => { const cp = plan.camera(plan.mapS + 1e-3 + (i / (DRESS.set.sight_samples - 1)) * (landS - 2e-3)); return { pos: cp.pos, look: cp.look }; });
+  const sight3d = sight.map((s, i) => { const k = i / (DRESS.set.sight_samples - 1); return { pos: s.pos, look: plan.plane(plan.mapS + 1e-3 + k * (landS - 2e-3)).pos.clone(), k }; });
+  for (const d of buildSetDressing(kit, dest.id, dest.palette, views, { from: laneFrom, to: laneTo }, (plan.spec.seed ?? 11) + 17, sight3d)) {
+    setStage.add(tagRole(d.obj, "dressing"));
+    if (d.drift) setDrift.push(d.drift);
+    // far silhouettes and clouds are standing scenery beyond / above the inked disc: they never fold up
+    if (d.layer === "far" || d.layer === "cloud") continue;
+    const piece: ScatterPiece = { kind: d.layer === "house" ? "house" : "tree", x: d.x, z: d.z, r: Math.min(1.3, d.r), yaw: d.obj.rotation.y, s: 1, riseT0: 0 };
     piece.riseT0 = firstFullInk(plan.setInk, piece, plan.mapS, plan.totalS, TRAVEL.worldFps);
-    setPieces.push({ piece, obj: hinge });
+    // never inked in this flight = never seen standing: drop it (a coloured house on pencil ground breaks the ink-in)
+    if (piece.riseT0 === Infinity) { setStage.remove(d.obj); continue; }
+    setPieces.push({ piece, obj: d.obj });
   }
   // ---- riders + cloud bank
   const rig = buildPlaneRig(kit);
@@ -506,6 +534,8 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
         obj.rotation.x = -(1 - (k > 0 ? easeOutBack(k) : 0)) * Math.PI / 2;
       }
       sky.material.color.set(md.fill.sky);
+      const ks = clamp01((t - plan.mapS) / landS);
+      for (const f of setDrift) f(ks);
     }
     // riders: smooth
     rig.pose(pl, wt);

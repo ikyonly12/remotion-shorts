@@ -1,0 +1,14 @@
+{
+ "id": "L-CLA-022_MAP_DATA_VS_GEOGRAPHY",
+ "category": "qa",
+ "severity": "high",
+ "weight": 1.0,
+ "recurrence": 1,
+ "origin_episodes": [],
+ "status": "active",
+ "defect_class": "PAPER_PIN_WRONG_ISLAND",
+ "enforced_by_gate": "scripts/qa_paperworld.mjs [PAPER_PIN_WRONG_ISLAND] [PAPER_PIN_DENSITY] [PAPER_RELIEF_SCHEMA] (+ --self-test)",
+ "rule": "Map data is checked against the map's own geography, not only for shape: a pin must stand on an island of its region (a region may list several islands: Nusa Tenggara, Maluku, Jawa Timur + Madura), relief (volcanoes, lakes) must stand on land and rivers run on land to the coast, and the densest island must carry pins_min_per_island tales (an island is a world, MASTER_PLAN 6.2). When a real place falls in the sea, fix the outline (Tambora on Sumbawa's Sanggar peninsula), never move the place.",
+ "qa_evidence": "2026-12-07 phase 5a: Putri Mandalika (Lombok) failed against region bali_nusa_tenggara whose only island was bali; Tambora fell outside a 5-point Sumbawa outline. After: regions carry islands, Sumbawa has 13 points, 32 pins (Jawa 19), 30 mountains, 9 lakes, 8 rivers pass.",
+ "gate_change": "scripts/qa_paperworld.mjs checkMap / checkRelief, config/paper_map.json (islands per region, pins, Sumbawa), config/paper_world_relief.json, src/core/paperMap.ts MapRegion.islands"
+}

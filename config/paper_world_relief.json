@@ -1,0 +1,544 @@
+{
+ "_doc": "Relief of the ONE Nusantara paper map (MASTER_PLAN 6.2, phase 5a), read by src/core/paperWorldChunks.ts: mountains (gunung_api = volcano cone, gunung = non-volcanic peak), lakes (centre + radius_deg, printed water card) and main rivers (polyline [lon, lat] source -> mouth, width_deg). Positions are approximate to ~0.1 deg: a paper cut-out map, recognisable, not a survey. Schema + on-land gate: scripts/qa_paperworld.mjs [PAPER_RELIEF_SCHEMA].",
+ "mountains": [
+  {
+   "id": "sinabung",
+   "name": "Sinabung",
+   "at": [
+    98.39,
+    3.17
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "kerinci",
+   "name": "Kerinci",
+   "at": [
+    101.26,
+    -1.7
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "marapi_sb",
+   "name": "Marapi",
+   "at": [
+    100.47,
+    -0.38
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "dempo",
+   "name": "Dempo",
+   "at": [
+    103.12,
+    -4.03
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "salak",
+   "name": "Salak",
+   "at": [
+    106.73,
+    -6.72
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "gede",
+   "name": "Gede Pangrango",
+   "at": [
+    106.98,
+    -6.79
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "tangkuban_perahu",
+   "name": "Tangkuban Perahu",
+   "at": [
+    107.6,
+    -6.77
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "ciremai",
+   "name": "Ciremai",
+   "at": [
+    108.4,
+    -6.89
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "slamet",
+   "name": "Slamet",
+   "at": [
+    109.21,
+    -7.24
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "sindoro",
+   "name": "Sindoro",
+   "at": [
+    109.99,
+    -7.3
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "sumbing",
+   "name": "Sumbing",
+   "at": [
+    110.07,
+    -7.38
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "merbabu",
+   "name": "Merbabu",
+   "at": [
+    110.44,
+    -7.45
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "merapi",
+   "name": "Merapi",
+   "at": [
+    110.44,
+    -7.54
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "lawu",
+   "name": "Lawu",
+   "at": [
+    111.19,
+    -7.63
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "kelud",
+   "name": "Kelud",
+   "at": [
+    112.31,
+    -7.93
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "arjuno",
+   "name": "Arjuno",
+   "at": [
+    112.59,
+    -7.76
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "bromo",
+   "name": "Bromo",
+   "at": [
+    112.95,
+    -7.94
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "semeru",
+   "name": "Semeru",
+   "at": [
+    112.92,
+    -8.11
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "raung",
+   "name": "Raung",
+   "at": [
+    114.04,
+    -8.12
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "ijen",
+   "name": "Ijen",
+   "at": [
+    114.24,
+    -8.06
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "agung",
+   "name": "Agung",
+   "at": [
+    115.51,
+    -8.34
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "batur",
+   "name": "Batur",
+   "at": [
+    115.38,
+    -8.24
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "rinjani",
+   "name": "Rinjani",
+   "at": [
+    116.46,
+    -8.41
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "tambora",
+   "name": "Tambora",
+   "at": [
+    118.0,
+    -8.25
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "kelimutu",
+   "name": "Kelimutu",
+   "at": [
+    121.82,
+    -8.77
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "lokon",
+   "name": "Lokon",
+   "at": [
+    124.79,
+    1.36
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "ibu",
+   "name": "Ibu",
+   "at": [
+    127.63,
+    1.49
+   ],
+   "kind": "gunung_api"
+  },
+  {
+   "id": "bukit_raya",
+   "name": "Bukit Raya",
+   "at": [
+    112.68,
+    -0.68
+   ],
+   "kind": "gunung"
+  },
+  {
+   "id": "puncak_jaya",
+   "name": "Puncak Jaya",
+   "at": [
+    137.16,
+    -4.08
+   ],
+   "kind": "gunung"
+  },
+  {
+   "id": "latimojong",
+   "name": "Latimojong",
+   "at": [
+    120.03,
+    -3.38
+   ],
+   "kind": "gunung"
+  }
+ ],
+ "lakes": [
+  {
+   "id": "toba",
+   "name": "Danau Toba",
+   "at": [
+    98.85,
+    2.6
+   ],
+   "radius_deg": 0.28
+  },
+  {
+   "id": "maninjau",
+   "name": "Danau Maninjau",
+   "at": [
+    100.2,
+    -0.31
+   ],
+   "radius_deg": 0.07
+  },
+  {
+   "id": "singkarak",
+   "name": "Danau Singkarak",
+   "at": [
+    100.55,
+    -0.6
+   ],
+   "radius_deg": 0.08
+  },
+  {
+   "id": "rawa_pening",
+   "name": "Rawa Pening",
+   "at": [
+    110.43,
+    -7.28
+   ],
+   "radius_deg": 0.05
+  },
+  {
+   "id": "sarangan",
+   "name": "Telaga Sarangan",
+   "at": [
+    111.22,
+    -7.67
+   ],
+   "radius_deg": 0.03
+  },
+  {
+   "id": "tondano",
+   "name": "Danau Tondano",
+   "at": [
+    124.9,
+    1.25
+   ],
+   "radius_deg": 0.08
+  },
+  {
+   "id": "poso",
+   "name": "Danau Poso",
+   "at": [
+    120.6,
+    -1.9
+   ],
+   "radius_deg": 0.15
+  },
+  {
+   "id": "towuti",
+   "name": "Danau Towuti",
+   "at": [
+    121.5,
+    -2.8
+   ],
+   "radius_deg": 0.15
+  },
+  {
+   "id": "sentani",
+   "name": "Danau Sentani",
+   "at": [
+    140.5,
+    -2.6
+   ],
+   "radius_deg": 0.12
+  }
+ ],
+ "rivers": [
+  {
+   "id": "kapuas",
+   "name": "Kapuas",
+   "width_deg": 0.05,
+   "path": [
+    [
+     112.9,
+     0.9
+    ],
+    [
+     111.9,
+     0.4
+    ],
+    [
+     110.9,
+     0.1
+    ],
+    [
+     109.9,
+     -0.1
+    ],
+    [
+     109.3,
+     -0.05
+    ]
+   ]
+  },
+  {
+   "id": "mahakam",
+   "name": "Mahakam",
+   "width_deg": 0.045,
+   "path": [
+    [
+     115.2,
+     0.6
+    ],
+    [
+     115.9,
+     0.1
+    ],
+    [
+     116.6,
+     -0.3
+    ],
+    [
+     117.4,
+     -0.6
+    ]
+   ]
+  },
+  {
+   "id": "barito",
+   "name": "Barito",
+   "width_deg": 0.045,
+   "path": [
+    [
+     114.8,
+     -0.9
+    ],
+    [
+     114.9,
+     -1.8
+    ],
+    [
+     114.7,
+     -2.6
+    ],
+    [
+     114.6,
+     -3.3
+    ]
+   ]
+  },
+  {
+   "id": "musi",
+   "name": "Musi",
+   "width_deg": 0.04,
+   "path": [
+    [
+     102.7,
+     -3.3
+    ],
+    [
+     103.5,
+     -3.0
+    ],
+    [
+     104.2,
+     -2.9
+    ],
+    [
+     104.8,
+     -2.4
+    ]
+   ]
+  },
+  {
+   "id": "bengawan_solo",
+   "name": "Bengawan Solo",
+   "width_deg": 0.03,
+   "path": [
+    [
+     110.8,
+     -7.6
+    ],
+    [
+     111.4,
+     -7.3
+    ],
+    [
+     112.0,
+     -7.1
+    ],
+    [
+     112.6,
+     -6.9
+    ]
+   ]
+  },
+  {
+   "id": "brantas",
+   "name": "Brantas",
+   "width_deg": 0.025,
+   "path": [
+    [
+     112.0,
+     -7.9
+    ],
+    [
+     112.1,
+     -7.6
+    ],
+    [
+     112.4,
+     -7.45
+    ],
+    [
+     112.7,
+     -7.4
+    ]
+   ]
+  },
+  {
+   "id": "citarum",
+   "name": "Citarum",
+   "width_deg": 0.025,
+   "path": [
+    [
+     107.6,
+     -7.0
+    ],
+    [
+     107.4,
+     -6.7
+    ],
+    [
+     107.3,
+     -6.3
+    ],
+    [
+     107.3,
+     -6.05
+    ]
+   ]
+  },
+  {
+   "id": "mamberamo",
+   "name": "Mamberamo",
+   "width_deg": 0.05,
+   "path": [
+    [
+     138.8,
+     -3.4
+    ],
+    [
+     138.5,
+     -2.6
+    ],
+    [
+     138.0,
+     -1.5
+    ]
+   ]
+  }
+ ]
+}

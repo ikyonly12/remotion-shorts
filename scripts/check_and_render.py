@@ -741,7 +741,17 @@ def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames:
     lab_static_gates(cfg)
     if sweep and not os.path.exists(sweep):
         raise RuntimeError(f"[SWEEP_SCHEMA] sweep file {sweep} not found (it must be committed on the dispatched ref)")
-    frames_arg = frames or ",".join(str(p["frame"]) for p in cfg["probes"])
+    # a sweep that is not a look sweep (a review board: frame N = page N) carries its own frames; the lab's probe
+    # frames would clamp every page to the last one
+    sweep_frames = None
+    if sweep:
+        with open(sweep, encoding="utf-8") as fh:
+            sf = json.load(fh).get("frames")
+        if sf is not None:
+            if not (isinstance(sf, list) and sf and all(isinstance(x, int) and x >= 0 for x in sf)):
+                raise RuntimeError(f"[SWEEP_SCHEMA] {sweep}: frames must be a non-empty list of frame numbers")
+            sweep_frames = ",".join(str(x) for x in sf)
+    frames_arg = frames or sweep_frames or ",".join(str(p["frame"]) for p in cfg["probes"])
     t0 = time.time()
     run_id = trigger_and_wait_workflow("render-stills.yml", {
         "comp": cfg["comp"], "frames": frames_arg, "scale": scale, "sweep": (sweep or "").replace("\\", "/"),
@@ -754,7 +764,10 @@ def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames:
     ref_dir = cfg.get("ref_frames")  # a new lab (e.g. paperworld/travel) has no reference frames yet: sheet without refs
     run([sys.executable, "scripts/sweep_sheet.py", stills, sheet, *(["--ref-dir", ref_dir] if ref_dir and os.path.isdir(ref_dir) else [])])
     lab_probe_dirs(cfg, stills, out_dir)
-    if cfg.get("ref_frames") and os.path.isdir(cfg["ref_frames"]):
+    if not os.path.isdir(os.path.join(out_dir, "probes")):
+        # frames that are not probe frames (a review board, a page sweep): nothing to pair with the references
+        print(f"[LAB MEASURE SKIPPED] {lab}: none of the frames is a probe frame (board / page stills)", flush=True)
+    elif cfg.get("ref_frames") and os.path.isdir(cfg["ref_frames"]):
         lab_measure(cfg, out_dir)
     else:
         print(f"[LAB MEASURE SKIPPED] {lab}: no ref_frames dir yet (the user's eye judges these stills)", flush=True)
@@ -822,7 +835,7 @@ def lab_clip(lab: str, frame_start: int, frame_end: int, ref: str | None, scale:
           f"<clip> --against <reference.mp4>", flush=True)
 
 
-def render_bench(comps: str, ref: str | None, only: str | None = None) -> None:
+def render_bench(comps: str, ref: str | None, only: str | None = None, run_id: str | None = None) -> None:
     """MASTER_PLAN phase R: dispatch render-bench.yml with the grid of config/render_bench.json x the comp ranges
     (COMP:a-b, comma separated), download every config's timing + frames to out/bench/<run>/ and print the table;
     the quality verdict of each faster config is scripts/qa_paper_opt_quality.py (run by this stage)."""
@@ -837,6 +850,8 @@ def render_bench(comps: str, ref: str | None, only: str | None = None) -> None:
     if len(variants) > 30:
         raise RuntimeError(f"[BENCH_TOO_BIG] {len(variants)} jobs > 30 — FIX: fewer comps / --bench-only")
     try:
+        if run_id:   # re-judge a finished run (no new job)
+            raise RuntimeError(f"run {run_id} given")
         run_id = trigger_and_wait_workflow("render-bench.yml", {"variants": json.dumps(variants, separators=(",", ":"))}, poll_sec=20, ref=ref)
     except RuntimeError as exc:  # a config that cannot start (e.g. no Vulkan) fails its job only; keep the others
         run_id = re.search(r"run (\d+)", str(exc)).group(1) if re.search(r"run (\d+)", str(exc)) else None
@@ -845,7 +860,10 @@ def render_bench(comps: str, ref: str | None, only: str | None = None) -> None:
             raise
     out_dir = os.path.join("out", "bench", run_id)
     os.makedirs(out_dir, exist_ok=True)
-    run(["gh", "run", "download", run_id, "-D", out_dir], check=False)
+    # one artifact per call: a single all-artifact download stalled mid-way (2026-12-07, 9/16 artifacts)
+    for v in variants:
+        if not os.path.exists(os.path.join(out_dir, f"bench-{v['label']}", "timing.json")):
+            run(["gh", "run", "download", run_id, "-n", f"bench-{v['label']}", "-D", os.path.join(out_dir, f"bench-{v['label']}")], check=False)
     rows = []
     for v in variants:
         tj = os.path.join(out_dir, f"bench-{v['label']}", "timing.json")
@@ -876,13 +894,14 @@ def main():
     ap.add_argument("--rebuild-audio", action="store_true")
     ap.add_argument("--legacy", action="store_true", help="Exempt frozen historical pre-v3.3 episode from new-episode novelty locks")
     ap.add_argument("--bench-comps", default=None, help="render-bench: COMP:a-b[,COMP:a-b] frame ranges to time")
+    ap.add_argument("--bench-run", default=None, help="render-bench: judge this finished run id again (no dispatch)")
     ap.add_argument("--bench-only", default=None, help="render-bench: comma list of config ids (baseline always added)")
     args = ap.parse_args()
 
     if args.stage == "render-bench":
         if not args.bench_comps:
             ap.error("--bench-comps is required for --stage render-bench")
-        render_bench(args.bench_comps, args.ref, args.bench_only)
+        render_bench(args.bench_comps, args.ref, args.bench_only, args.bench_run)
         return
     if args.stage in ("lab-stills", "clip"):
         if not args.lab:

@@ -1,0 +1,332 @@
+/**
+ * paperDressing.ts — layered dressing of the paper world from DATA (config/paper_dressing.json, MASTER_PLAN phase 5).
+ * Every object is a recipe (paperRecipe). Three jobs:
+ *   pickMapRecipe   which recipe a map village / forest cell gets, per region (paperMap.buildScatter places them)
+ *   buildMapLayers  the depth the travel camera needs: paper clouds between camera and plane sweeping the frame edges
+ *                   (foreground, B4), clouds ahead and volcano silhouettes on every island (far field, B9), wave
+ *                   cards on the sea (B8)
+ *   buildSetDressing the landing stage: houses + flora of the destination region in rings around the glide lane,
+ *                   foreground props at the camera side, a far ring of mountains / trees (B1, B3, B5, B6, B9)
+ * Seeded, no Math.random; positions only depend on the data and the route.
+ */
+import * as THREE from "three";
+import dressJson from "../../config/paper_dressing.json";
+import type { PaperKit } from "./paperWorld";
+import { rng } from "./paperWorld";
+import { buildRecipe, instanceRecipe, type RegionPal } from "./paperRecipe";
+
+type Range = [number, number];
+export type DressDoc = {
+  map: {
+    units_per_m: number; cell: number; half_width: number; village_noise: number; open_share: Range; landmark_h: number;
+    houses: Record<string, string[]>; flora: Record<string, string[]>; flora_scale: number; landmarks: Record<string, string>;
+    sea: { recipe: string; count: number; scale: number; seed: number };
+    far: { recipe: string; per_island: number; h: number; clear: number; seed: number };
+    fg: { recipe: string; every_s: number; near: Range; side: Range; w: Range; inner: number; sight_r: number; seed: number };
+    sky: { recipe: string; every: number; ahead: Range; side: Range; y: Range; w: Range; seed: number };
+    ridge: { every: number; lateral: Range; land: string[]; land_h: Range; sea: string[]; sea_h: Range; keep_clear: number; ahead: number; seed: number };
+  };
+  set: {
+    views: number; clear_lane: number; min_gap: number; sight_r: number; sight_samples: number;
+    fg: { per_view: number; f: Range; side: Range; inner: number; sight_r: number; max_cut: number; gap: number; into: number; cloud_above: number; cloud_w: Range; props: string[]; prop_h: Range; slide_k: number; slide: number };
+    mid: { per_view: number; m: Range; lateral: number; house_share: number; house_scale: number; flora_scale: Range };
+    far: { per_view: number; m: Range; lateral: number; recipes: string[]; near_r: number; wide_reach: number; clear_frac: number; max_r: number };
+  };
+};
+export const DRESS = dressJson as unknown as DressDoc;
+const lerp = (r: Range, u: number) => r[0] + (r[1] - r[0]) * u;
+
+export function pickMapRecipe(slot: "houses" | "flora", region: string, u: number, d: DressDoc = DRESS): string {
+  const list = d.map[slot][region] ?? d.map[slot].default;
+  return list[Math.min(list.length - 1, Math.floor(u * list.length))];
+}
+
+/** height-normalised recipe: scaled so its bbox height is h (or its width w), origin at the base centre */
+function sized(kit: PaperKit, id: string, seed: number, region: RegionPal, h?: number, w?: number): THREE.Group {
+  const o = buildRecipe(kit, id, { seed, region });
+  const s = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
+  o.scale.setScalar(h ? h / Math.max(1e-3, s.y) : (w ?? 1) / Math.max(1e-3, s.x, s.z));
+  const g = new THREE.Group();
+  g.add(o);
+  return g;
+}
+
+export type MapLayers = { fg: THREE.Group; far: THREE.Group; sea: THREE.Group };
+/** lens -> subject sightline at one moment (world units) */
+export type Sightline = { pos: THREE.Vector3; look: THREE.Vector3 };
+/** true when a sphere (centre c, radius r) cuts any sightline: dressing frames the subject, it never covers it */
+export function cutsSight<S extends Sightline>(c: THREE.Vector3, r: number, sight: S[], except?: (s: S) => boolean): boolean {
+  const ab = new THREE.Vector3(), ac = new THREE.Vector3();
+  return sight.some((s) => {
+    if (except?.(s)) return false;
+    ab.subVectors(s.look, s.pos); ac.subVectors(c, s.pos);
+    const u = Math.max(0, Math.min(1, ac.dot(ab) / Math.max(1e-9, ab.lengthSq())));
+    return ac.addScaledVector(ab, -u).length() < r;
+  });
+}
+/**
+ * Travel diorama layers along a route (corridor = route samples in map units). camHeight(i) is the camera height
+ * above the plane at corridor sample i (the fg clouds hang between the two, so they pass between lens and subject).
+ */
+export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; y?: number }[], islands: { x: number; z: number }[][], isLand: (x: number, z: number) => boolean, region: RegionPal, camAt: (u: number) => { dist: number; pitchDeg: number; alt: number; fov: number }, lens: (Sightline & { dir: THREE.Vector3; fov: number; t: number })[], keepClear: { x: number; z: number }[] = [], d: DressDoc = DRESS): MapLayers {
+  const M = d.map;
+  const fg = new THREE.Group(), far = new THREE.Group(), sea = new THREE.Group();
+  fg.name = "dress:fg"; far.name = "dress:far"; sea.name = "dress:sea";
+  // route length + heading at each sample
+  const acc: number[] = [0];
+  for (let i = 1; i < corridor.length; i++) acc.push(acc[i - 1] + Math.hypot(corridor[i].x - corridor[i - 1].x, corridor[i].z - corridor[i - 1].z));
+  const at = (s: number) => {
+    const i = Math.max(1, acc.findIndex((a) => a >= s));
+    const a = corridor[i - 1], b = corridor[Math.min(corridor.length - 1, i)];
+    const L = Math.max(1e-6, acc[i] - acc[i - 1]), u = Math.min(1, Math.max(0, (s - acc[i - 1]) / L));
+    const dx = b.x - a.x, dz = b.z - a.z, n = Math.hypot(dx, dz) || 1;
+    return { x: a.x + dx * u, z: a.z + dz * u, y: (a.y ?? 0) + ((b.y ?? 0) - (a.y ?? 0)) * u, tx: dx / n, tz: dz / n };
+  };
+  const total = acc[acc.length - 1];
+  // foreground: paper clouds hung in the REAL lens's view every fg.every_s seconds, at a near fraction of the
+  // lens->plane distance, straddling a frame edge; the camera flies on and they slide out past the frame (parallax)
+  {
+    const R = rng(M.fg.seed);
+    const up = new THREE.Vector3(0, 1, 0);
+    let k = 0, last = -Infinity;
+    for (const L of lens) {
+      if (L.t - last < M.fg.every_s) continue;
+      last = L.t;
+      const D = L.pos.distanceTo(L.look), dir = L.dir.clone().normalize();
+      const right = new THREE.Vector3().crossVectors(dir, up).normalize();
+      const f = lerp(M.fg.near, R());
+      const halfW = f * D * Math.tan(THREE.MathUtils.degToRad(L.fov / 2)) * (9 / 16);
+      // the cloud's inner edge stays >= inner x halfW off the centre line: it frames the subject, never covers it
+      const wf = lerp(M.fg.w, R()), side = (k % 2 ? 1 : -1) * Math.max(lerp(M.fg.side, R()), wf + M.fg.inner) * halfW;
+      const p = L.pos.clone().addScaledVector(dir, f * D).addScaledVector(right, side);
+      k++;
+      if (cutsSight(p, wf * halfW * M.fg.sight_r, lens, (o) => Math.abs(o.t - L.t) < 1e-6)) continue;
+      const c = sized(kit, M.fg.recipe, 20 + k, region, undefined, wf * halfW * 2);
+      c.position.copy(p);
+      c.rotation.y = Math.atan2(dir.x, dir.z) + (R() - 0.5) * 0.6;
+      fg.add(c);
+    }
+    // clouds ahead / above: the far sky of a low flight
+    const S = rng(M.sky.seed);
+    for (let s = 0, k = 0; s < total + M.sky.ahead[1]; s += M.sky.every, k++) {
+      const p = at(Math.min(total, s)), ahead = lerp(M.sky.ahead, S()) * (s > total ? 1 : 0.4), side = lerp(M.sky.side, S());
+      const c = sized(kit, M.sky.recipe, 60 + k, region, undefined, lerp(M.sky.w, S()));
+      c.position.set(p.x + p.tx * ahead - p.tz * side, lerp(M.sky.y, S()), p.z + p.tz * ahead + p.tx * side);
+      c.rotation.y = S() * Math.PI;
+      far.add(c);
+    }
+  }
+  // far: volcano silhouettes on every island (seeded inside its outline)
+  {
+    const R = rng(M.far.seed);
+    islands.forEach((poly, ii) => {
+      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      for (const p of poly) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
+      let placed = 0;
+      for (let tries = 0; tries < 40 && placed < M.far.per_island; tries++) {
+        const x = x0 + (x1 - x0) * R(), z = z0 + (z1 - z0) * R();
+        if (!isLand(x, z) || corridor.some((c) => Math.hypot(c.x - x, c.z - z) < M.far.clear)) continue;   // never on / over the route
+        const g = sized(kit, M.far.recipe, 100 + ii * 7 + placed, region, M.far.h * (0.8 + 0.4 * R()));
+        g.position.set(x, 0.075, z);
+        g.rotation.y = R() * Math.PI * 2;
+        far.add(g);
+        placed++;
+      }
+    });
+  }
+  // ridge: tall silhouettes either side of the route (instanced per recipe) = the far field ahead of a low flight.
+  // Frame-relative (Hs = low-flight frame height at the subject); continues `ahead` x Hs past the route end
+  {
+    const R = rng(M.ridge.seed), c0 = camAt(0);
+    const Hs = 2 * c0.dist * Math.tan(THREE.MathUtils.degToRad(c0.fov / 2));
+    const spots = new Map<string, { x: number; z: number; yaw: number; h: number }[]>();
+    const end = at(total);
+    for (let s = M.ridge.every * Hs * 0.5; s < total + M.ridge.ahead * Hs; s += M.ridge.every * Hs) {
+      const p = s <= total ? at(s) : { ...end, x: end.x + end.tx * (s - total), z: end.z + end.tz * (s - total) };
+      for (const sgn of [-1, 1]) {
+        const off = sgn * lerp(M.ridge.lateral, R()) * Hs;
+        const x = p.x - p.tz * off, z = p.z + p.tx * off;
+        if (keepClear.some((c) => Math.hypot(c.x - x, c.z - z) < M.ridge.keep_clear * Hs)) continue;
+        // never over the route itself (a bend can bring the other side close)
+        if (corridor.some((c) => Math.hypot(c.x - x, c.z - z) < M.ridge.lateral[0] * Hs * 0.8)) continue;
+        const land = isLand(x, z), list = land ? M.ridge.land : M.ridge.sea;
+        if (!list.length) continue;
+        const id = list[Math.min(list.length - 1, Math.floor(R() * list.length))];
+        const arr = spots.get(id) ?? [];
+        arr.push({ x, z, yaw: R() * Math.PI * 2, h: lerp(land ? M.ridge.land_h : M.ridge.sea_h, R()) * Hs });
+        spots.set(id, arr);
+      }
+    }
+    for (const [id, arr] of spots) {
+      const inst = instanceRecipe(kit, id, arr.length, { seed: 7, region });
+      const mx = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+      arr.forEach((p, i) => { const k = p.h / Math.max(1e-3, inst.size.y); inst.set(i, mx.compose(new THREE.Vector3(p.x, 0.075, p.z), q.setFromEuler(e.set(0, p.yaw, 0)), new THREE.Vector3(k, k, k))); });
+      inst.commit();
+      far.add(inst.root);
+    }
+  }
+  // sea: wave cards along the route where it crosses water (instanced)
+  {
+    const R = rng(M.sea.seed);
+    const spots: { x: number; z: number; yaw: number }[] = [];
+    for (let i = 0; i < M.sea.count * 6 && spots.length < M.sea.count; i++) {
+      const p = at(R() * total), off = (R() - 0.5) * 2 * M.half_width;
+      const x = p.x - p.tz * off, z = p.z + p.tx * off;
+      if (!isLand(x, z)) spots.push({ x, z, yaw: Math.atan2(p.tx, p.tz) + (R() - 0.5) });
+    }
+    if (spots.length) {
+      const inst = instanceRecipe(kit, M.sea.recipe, spots.length, { seed: 2, region });
+      const k = (M.sea.scale * 0.3) / Math.max(1e-3, inst.size.x);
+      const mx = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+      spots.forEach((s, i) => inst.set(i, mx.compose(new THREE.Vector3(s.x, 0.004, s.z), q.setFromEuler(e.set(0, s.yaw, 0)), new THREE.Vector3(k, k, k))));
+      inst.commit();
+      sea.add(inst.root);
+    }
+  }
+  for (const g of [fg, far]) g.traverse((o) => { o.castShadow = false; });   // clouds / far hills never shadow the plane
+  return { fg, far, sea };
+}
+
+export type SetDressPiece = {
+  obj: THREE.Object3D; x: number; z: number; r: number; layer: "house" | "flora" | "fg" | "far" | "cloud";
+  /** set-stage progress k (0..1) -> move (fg clouds slide out of frame once their view has passed; no pop) */
+  drift?: (k: number) => void;
+};
+/** one camera pose of the landing descent (metres); k = set-stage progress */
+export type SetView = { pos: THREE.Vector3; look: THREE.Vector3; fov: number; aspect: number; k: number };
+
+/**
+ * Landing-stage dressing in the camera's VIEW CONE (metres). For every sampled pose of the descent:
+ *   fg   on the view line at f x the subject distance, at a frame edge: a paper cloud while that point is high, a
+ *        ground prop sized up to it once the lens is low (probe: nearer than 0.6 x subject = foreground)
+ *   mid  houses + flora of the region behind the subject (m x the distance, across the frame width)
+ *   far  silhouettes at m x the distance, scaled to clear the frame's top ray (probe: >= 3 x = far field)
+ * lane = the glide path (from -> to): nothing but clouds may stand in it.
+ */
+export function buildSetDressing(kit: PaperKit, region: string, pal: RegionPal, views: SetView[], lane: { from: THREE.Vector3; to: THREE.Vector3 }, seed: number, sight3d: (Sightline & { k: number })[] = [], d: DressDoc = DRESS): SetDressPiece[] {
+  const S = d.set, R = rng(seed);
+  const out: SetDressPiece[] = [];
+  const houses = d.map.houses[region] ?? d.map.houses.default, flora = d.map.flora[region] ?? d.map.flora.default;
+  const pick = (l: string[]) => l[Math.min(l.length - 1, Math.floor(R() * l.length))];
+  const laneDist = (x: number, z: number) => {
+    const ax = lane.from.x, az = lane.from.z, bx = lane.to.x - ax, bz = lane.to.z - az;
+    const u = Math.max(0, Math.min(1, ((x - ax) * bx + (z - az) * bz) / Math.max(1e-6, bx * bx + bz * bz)));
+    return Math.hypot(x - ax - bx * u, z - az - bz * u);
+  };
+  // `skip` layers do not collide (far silhouettes overlap one another: a layered ridge, as cut paper)
+  const free = (x: number, z: number, r: number, gap = S.min_gap, skip: SetDressPiece["layer"][] = []) => out.every((o) => o.layer === "cloud" || skip.includes(o.layer) || Math.hypot(o.x - x, o.z - z) >= o.r + r + gap);
+  /** recipe on a hinge at (x, z), facing the camera, scaled by s; returns its footprint radius */
+  const place = (id: string, x: number, z: number, s: number, face: THREE.Vector3, layer: SetDressPiece["layer"], h?: number, w?: number, shift?: (halfWidth: number) => { x: number; z: number }) => {
+    const g = buildRecipe(kit, id, { seed: seed + out.length, region: pal });
+    const sz = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3());
+    const k = w ? Math.min(w / Math.max(1e-3, sz.x, sz.z), h ? h / Math.max(1e-3, sz.y) : Infinity) : h ? h / Math.max(1e-3, sz.y) : s;
+    g.scale.setScalar(k);
+    const hinge = new THREE.Group();
+    hinge.add(g);
+    if (shift) ({ x, z } = shift(Math.max(sz.x, sz.z) * k * 0.5));
+    hinge.position.set(x, 0, z);
+    hinge.rotation.y = Math.atan2(face.x - x, face.z - z) + (R() - 0.5) * 0.5;
+    const r = Math.max(sz.x, sz.z) * k * 0.5, H = sz.y * k;
+    // nothing may stand between the lens and the subject at any moment of the descent: the piece as a stack of
+    // spheres (its real size, so a low stone under a sightline passes and a house across it does not)
+    const rr = Math.max(0.05, Math.min(r, H / 2) * S.sight_r);
+    // a foreground piece near the lens may wipe across the subject for fg.max_cut sightline samples (a passing
+    // occluder, as in the reference); mid / far pieces never cut one
+    const allow = layer === "fg" ? S.fg.max_cut : 0;
+    const cut = new Set<number>();
+    for (let y = rr; y <= H; y += rr) sight3d.forEach((sl, i) => { if (cutsSight(new THREE.Vector3(x, y, z), rr, [sl])) cut.add(i); });
+    if (cut.size > allow) return -1;
+    out.push({ obj: hinge, x, z, r, layer });
+    return r;
+  };
+  // three passes over the views (fg first: the lens-side props get the free ground, then the far band, then mid)
+  const geom = (v: SetView) => {
+    const D = v.look.distanceTo(v.pos);
+    const fwd = v.look.clone().sub(v.pos).normalize();
+    const g = new THREE.Vector3(fwd.x, 0, fwd.z).normalize();
+    const right = new THREE.Vector3(-g.z, 0, g.x);
+    const tanV = Math.tan(THREE.MathUtils.degToRad(v.fov / 2));
+    const halfW = (depth: number) => depth * tanV * v.aspect;
+    const pitch = Math.asin(Math.max(-1, Math.min(1, -fwd.y)));
+    // reach: where the frame's top ray meets the ground, x D (Infinity = horizon in frame). The probe compresses its
+    // set / far bins into it, so mid goes between the subject and 0.8 reach, far into the last stretch before it
+    const topA = pitch - THREE.MathUtils.degToRad(v.fov / 2) * 0.95;
+    const reach = topA > 0.02 ? v.pos.y / Math.sin(topA) / D : Infinity;
+    const cap = Math.min(S.far.m[0], 0.8 * reach);
+    const midM: Range = Number.isFinite(reach) && cap < S.mid.m[1] ? [1 + 0.4 * (cap - 1), cap * 0.98] : S.mid.m;
+    const farM: Range = Number.isFinite(reach) && reach < S.far.m[1] ? [cap * 1.03, reach * 0.96] : S.far.m;
+    return { D, fwd, g, right, tanV, halfW, pitch, reach, midM, farM };
+  };
+  for (const pass of ["fg", "far", "mid"] as const) for (const v of views) {
+    const { D, fwd, g, right, tanV, halfW, pitch, reach, midM, farM } = geom(v);
+    if (pass === "fg") {
+    // foreground: on the view line, straddling a frame edge
+    for (let i = 0; i < S.fg.per_view; i++) {
+      const f = lerp(S.fg.f, R()), wf = lerp(S.fg.cloud_w, R()) * 0.5;
+      const side = (i % 2 ? 1 : -1) * Math.max(lerp(S.fg.side, R()), wf + S.fg.inner) * halfW(f * D);   // frames the subject, never covers it
+      const p = v.pos.clone().addScaledVector(fwd, f * D).addScaledVector(right, side);
+      if (p.y > S.fg.cloud_above) {
+        const c = sized(kit, "awan", 300 + out.length, pal, undefined, wf * halfW(f * D) * 2);
+        c.position.copy(p);
+        c.rotation.y = Math.atan2(g.x, g.z) + (R() - 0.5) * 0.4;
+        // never across a sightline of the descent before this view has passed (it slides away afterwards)
+        // never across a sightline of the descent before this view has passed (it slides away afterwards), except
+        // max_cut brief wipes, as a foreground prop
+        if (sight3d.filter((s3) => s3.k <= v.k + S.fg.slide_k && cutsSight(p, wf * halfW(f * D) * S.fg.sight_r, [s3])).length > S.fg.max_cut) continue;
+        const home = p.clone(), dir = right.clone().multiplyScalar(Math.sign(side) || 1), kv = v.k;
+        const piece: SetDressPiece = { obj: c, x: p.x, z: p.z, r: 0, layer: "cloud" };
+        // once this view has passed, the cloud slides out sideways (a paper cloud pulled off stage, never a pop)
+        piece.drift = (k) => { const u = Math.max(0, Math.min(1, (k - kv) / S.fg.slide_k)); c.position.copy(home).addScaledVector(dir, u * u * S.fg.slide * halfW(f * D) * 2); };
+        out.push(piece);
+      } else if (free(p.x, p.z, 0.1, S.fg.gap) && sight3d.every((sl) => Math.hypot(sl.look.x - p.x, sl.look.z - p.z) > 0.9 || sl.look.y > 1.6)) {
+        // (low props: the glide lane only matters where the plane is low over them — its touchdown run)
+        // tall enough to rise `into` of the frame above the frame's bottom edge at its depth (else it sits under it);
+        // then slid sideways so its inner edge sits `inner` x halfW off the centre line: it straddles the frame edge
+        // (cut by it, as the reference's blurred foreground), never a wall over the lens
+        const yb = v.pos.y - f * D * Math.tan(pitch + THREE.MathUtils.degToRad(v.fov / 2));
+        const hNeed = Math.max(lerp(S.fg.prop_h, R()), yb + S.fg.into * 2 * f * D * tanV);
+        const sg = Math.sign(side) || 1, base = v.pos.clone().addScaledVector(fwd, f * D);
+        place(pick(S.fg.props), p.x, p.z, 1, v.pos, "fg", hNeed, undefined, (hw) => { const o = sg * (S.fg.inner * halfW(f * D) + hw); return { x: base.x + right.x * o, z: base.z + right.z * o }; });
+      }
+    }
+    }
+    if (pass === "mid") {
+    // mid: behind the subject, across the frame
+    for (let i = 0; i < S.mid.per_view; i++) {
+      const m = lerp(midM, R()), hd = m * D * Math.cos(pitch);
+      const lat = (R() * 2 - 1) * S.mid.lateral * halfW(m * D);
+      const x = v.pos.x + g.x * hd + right.x * lat, z = v.pos.z + g.z * hd + right.z * lat;
+      if (laneDist(x, z) < S.clear_lane || Math.hypot(x, z) > S.far.max_r) continue;
+      const house = R() < S.mid.house_share;
+      if (!free(x, z, house ? 1.4 : 0.6)) continue;
+      place(house ? pick(houses) : pick(flora), x, z, house ? S.mid.house_scale : lerp(S.mid.flora_scale, R()), v.pos, house ? "house" : "flora");
+    }
+    }
+    if (pass === "far") {
+    // far: tall enough to clear the frame's top ray at that distance
+    for (let i = 0; i < S.far.per_view; i++) {
+      const m = lerp(farM, R()), hd = m * D * Math.cos(pitch);
+      const lat = (R() * 2 - 1) * S.far.lateral * halfW(m * D);
+      let x = v.pos.x + g.x * hd + right.x * lat, z = v.pos.z + g.z * hd + right.z * lat;
+      const rr = Math.hypot(x, z);
+      if (rr > S.far.max_r) { x *= S.far.max_r / rr; z *= S.far.max_r / rr; }
+      const dist = Math.hypot(x - v.pos.x, z - v.pos.z);
+      // a short reach puts the far band inside the village: tall trees (small footprint) there, mountains only when
+      // the lens sees past it
+      const near = Number.isFinite(reach) && reach < S.far.wide_reach;
+      const fr = near ? S.far.near_r : 2;
+      if (!free(x, z, fr, S.min_gap, near ? [] : ["far"])) continue;
+      const topRay = pitch - THREE.MathUtils.degToRad(v.fov / 2);
+      // looking down: tall enough to rise clear_frac of the frame above where the top ray meets it; looking at the
+      // horizon: clear_frac of the frame height at that distance (a silhouette band, not a wall)
+      const rayH = v.pos.y - dist * Math.tan(topRay);
+      const need = (topRay > 0 ? Math.max(0, rayH) : 0) + S.far.clear_frac * 2 * dist * tanV;
+      // short reach: the village's flora simply continues to the top edge (a raised tree or a house there would wall
+      // off every lower pose that follows); wide reach: mountains tall enough to clear the top ray
+      if (near) place(pick(flora), x, z, lerp(S.mid.flora_scale, R()), v.pos, "flora");   // low flora: no wall for the lower poses
+      else place(pick(S.far.recipes), x, z, 1, v.pos, "far", Math.max(2, need));
+    }
+    }
+  }
+  return out;
+}

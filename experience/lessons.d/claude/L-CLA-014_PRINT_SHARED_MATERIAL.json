@@ -1,0 +1,14 @@
+{
+ "id": "L-CLA-014_PRINT_SHARED_MATERIAL",
+ "category": "qa",
+ "severity": "high",
+ "weight": 1.0,
+ "recurrence": 1,
+ "origin_episodes": [],
+ "status": "active",
+ "defect_class": "PAPER_PRINT_SHARED_MATERIAL",
+ "enforced_by_gate": "scripts/qa_paper_recipe.mjs [PAPER_PRINT_SHARED_MATERIAL] [PAPER_RECIPE_MATERIAL_LOST] via src/lab/paperworld/recipeProbe.ts printIsolation / looks",
+ "rule": "Never mutate a material returned by a cache (kit.face, a palette material): clone it and cache the clone by its own key. Static batching must keep the material of every geometry group: a single-material mesh still carries its geometry's groups (box 6, cylinder 3), and they all use that one material. Prove both on data (distinct textures per motif, same colour set before and after baking), because a T0 geometry gate cannot see a wrong material and only the T1 eye did.",
+ "qa_evidence": "2026-12-07 T1 boards (render-stills runs 47701896794 / 47701896929): all 25 motifs printed the same pattern (printFace set .map on kit.face(white), the shared plain-paper material: last motif wins everywhere and plain cards got printed); the recipe catalogue showed white walls, white candi tiers and white post caps (bakeByMaterial took mats[groupIndex] of a single-material box -> undefined -> default white). Reverting each fix makes the new gate fail (5 recipes MATERIAL_LOST, 2 PRINT_SHARED lines).",
+ "gate_change": "src/core/paperPrint.ts printFace (own material per kit + texture), src/core/paperRecipe.ts bakeByMaterial (single material for all groups, throws on a lost group), src/lab/paperworld/recipeProbe.ts (printIsolation, looks), scripts/qa_paper_recipe.mjs"
+}
