@@ -6,8 +6,9 @@ import { STORY_BEATS } from "./breakdown";
 import { DOF_STOPS, SHOTS, SHOT_BEATS, TOTAL_FRAMES, WORDS } from "./story";
 import { createIniPernahTerjadiWorld, waitIniPernahTerjadiAssets } from "./world";
 
-// TOTAL_FRAMES is 1926f = 64.2 s (RETIMED from the real ElevenLabs
-// `voice/words.json` — 150 words, last word ends 64.22 s, 2.36 w/s).
+// TOTAL_FRAMES is 1959f = 65.3 s (RETIMED from the real ElevenLabs
+// `voice/words.json` — 150 words, last word ends 65.32 s, 2.32 w/s;
+// OPSI A 2026-12-07: 3 lines re-voiced, TOTAL 1926 -> 1959f).
 export const INI_PERNAH_TERJADI_FRAMES = TOTAL_FRAMES;
 
 function resolveIniPernahTerjadiShotProfile(shotId: number): PbrQualityProfile | undefined {

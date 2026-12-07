@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-07 21:15 WIB — FIX OPSI A ini-pernah-terjadi — preflight HIJAU 2x, commit TERTUNDA (butuh konfirmasi user)
+
+- HEAD at writing: `4a10c0f`
+
+Bu Siti -> Mbak Rini (voice baru id_female/Anjani); 3 line re-voice, TOTAL 1926 -> 1959f (65.32 dtk), mix -14.20 LUFS. Beat dukun S12-S14 pindah ke gate zone (scene pos_satpam). Variety PASS (similaritas 0.64 -> 0.55). Pre-viz 7 frame: 2 defect diperbaiki during build (S8 kamera barat, S13 PAK_RT_GATE -17.4); S9 lengan terangkat terkonfirmasi visual pv_757. Preflight HIJAU 2x identik. COMMIT TERTUNDA: execution-risk check mem-flag state repo (hook .githooks/_py.sh termodifikasi milik orang lain); commit akan menjalankan git hooks — BUTUH konfirmasi user dulu. HEAD kini 4a10c0f.
+
 ## 2026-12-07 20:21 WIB — Fix toon.ts sit+hands_up_shock (L-MUS-024)
 
 - HEAD at writing: `d8fb515`
