@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-08 01:39 WIB — RENDER SUKSES ini-pernah-terjadi — video final terverifikasi
+
+- HEAD at writing: `488d2b9`
+
+Run 47884760364 SUCCESS (20/20 shard + stitch). Video out/final/ini-pernah-terjadi/ini-pernah-terjadi-1080p.mp4: 1959f, 65.300s, 1080x1920@30fps, 26.78 MB, audio korelasi 0.99875, -14.3 LUFS, peak -1.6 dBFS, no silences/black/frozen. DoF 0.69 (ref 0.35-0.60, residual lama). Render #1 (47877941845) gagal shard 19: off-by-one frame_end (round(65.32*30)=1960 vs TOTAL 1959) — fix 488d2b9 + lesson L-MUS-029. Download stitched sempat timeout (context deadline exceeded), retry sukses. Override tercatat di render_trigger.json (checklist_green=false + user_override). Video diserahkan ke parent untuk dikirim ke user + paket upload.
+
 ## 2026-12-08 00:17 WIB — RESUME + RENDER LANGSUNG ini-pernah-terjadi (user override)
 
 - HEAD at writing: `c72d430`
