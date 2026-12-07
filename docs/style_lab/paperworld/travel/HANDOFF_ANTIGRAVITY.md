@@ -183,7 +183,11 @@ Arah perbaikan (fase 5a.3 + 5b):
    Detail desa (chunk LOD) cukup sebagai tekstur, bukan rumah besar.
 3. **T-B** (tiba di pulau, oblik 10–25°, rendah, menyusuri desa/sawah/hutan) = kira-kira still 06 yang sekarang, setelah
    ridge dirapikan.
-4. Transisi T-A → T-B: turun menembus awan (cut bertanda `tier_in`) atau zoom kontinu sesuai batas laju zoom.
+4. **KEPUTUSAN USER (2026-12-07): setiap transisi antar tingkat (T-A ↔ T-B ↔ T-C) = WIPE AWAN KERTAS.** Jangan pakai
+   zoom kontinu atau gaya lain. Mesinnya sudah ada: `plan.wipe(t)` + bank `travel:clouds` di `createTravelWorld`
+   (dipakai untuk cut peta→set dan lompatan montase), dengan gate `[PAPER_TRAVEL_CUT_VISIBLE]` dan SFX `whoosh_soft` +
+   `paper_rustle`. Setiap pergantian tingkat = cut bertanda (`tier_in`/`tier_out`) di balik bank awan itu. Gate
+   `[PAPER_TIER_CONTINUITY]` (fase 5b) memeriksa bahwa setiap pergantian tingkat punya wipe awan.
 5. Pace T-A: `pace_w_s` diukur terhadap lebar frame di tanah (G), jadi pada G 250+ rute antar-pulau terbang beberapa
    detik tanpa lompatan montase. Cek ulang `[PAPER_TRAVEL_TOO_LONG]` per tingkat.
 6. Still T1 yang wajib sebelum lanjut:
