@@ -199,7 +199,21 @@ export function cameraFor(shotId: number, f: number): Cam {
       // wider end fov keeps the whole "1 DESEMBER" band in frame
       // (probe-verified worst |ndc| 0.89 at u=0.5/1). L025 (whole face
       // in frame at u=1) still holds — Pak RT head worst |ndc| 0.73.
-      return crashZoomShot({ target: [PAK_RT_KALENDER_BASE[0], 1.45, PAK_RT_KALENDER_BASE[2]], fromPos: [-1.18, 1.6, -2.4], fromFov: 54, toFov: 42, progress: u, t });
+      // [FIX 2026-12-07 R2] fromPos [-1.18,1.6,-2.4] -> [-0.9,1.6,-2.0],
+      // toFov 42 -> 48: the band text is WIDER than the old probe
+      // assumed — headless render falls back from Inter to a wider
+      // system font (DejaVu Bold: "1 DESEMBER" 710 px / 0.97 m, box
+      // x -1.285..-0.315, "1" glyph -1.285..-1.191; measured from the
+      // R2 montage still "1 JANUARI" px 90..373). At the old end the
+      // "1" sat ~95% out of frame (R2 f55/f103 — only slivers); moving
+      // the camera east alone would clip the "R" instead (the band is
+      // 0.97 m wide, the close-up frame is narrow), so the camera also
+      // pulls back 0.3 m (end z -3.02 -> -2.73) + fov 48: whole band
+      // NDC -0.65..+0.87 incl. roll, "1" at -0.65..-0.56. The calendar
+      // is NOT moved (moving it east would shift its montage column
+      // into the cangkir, breaking [SILHOUETTE] ndcDx >= 0.08). Pak RT
+      // head worst |ndc| 0.54 at fov 48 — still a big close-up.
+      return crashZoomShot({ target: [PAK_RT_KALENDER_BASE[0], 1.45, PAK_RT_KALENDER_BASE[2]], fromPos: [-0.9, 1.6, -2.0], fromFov: 54, toFov: 48, progress: u, t });
     }
     case 2:
       // S2 setup wide: cross-axis lateral slide along the west wall,

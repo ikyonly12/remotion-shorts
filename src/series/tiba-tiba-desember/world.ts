@@ -740,15 +740,52 @@ export function createTibaTibaDesemberWorld(): StoryWorld {
   const bukuBaru = grp("buku_baru", BUKU_BARU_POS[0], 0, BUKU_BARU_POS[2]);
   // Buku terbuka yang halamannya sedikit mengembang dari punggung (tenda
   // dangkal ~15°): buku datar 0.025 m hanya ~12 px dari kamera S24 (butuh
-  // >= 40 px); dengan tenda, tinggi bbox ~0.09 m -> ~90 px. Tetap terbaca
-  // sebagai buku terbuka yang sedang ditulis.
-  const pageL = box(0.28, 0.015, 0.2, makeToonMat("#efe8d4"), -0.07, 0.78, 0);
+  // >= 40 px); dengan tenda, tinggi bbox ~0.09 m -> ~90 px.
+  // [FIX 2026-12-07 R2] (c) Halaman diisi daftar resolusi ASLI (bukan
+  // putih kosong — R2 f1705): dua bidang teks di atas tiap halaman
+  // (poster_kertas, huruf besar, atas tekstur ke tepi utara). (d) Buku
+  // dimiringkan 20° menghadap kamera S24 (rotation.x +0.35) + diangkat
+  // 0.038 m: kamera S24 hanya 15° di atas horizontal, jadi halaman
+  // datar ter-foreshorten 0.26x dan teks hanya ~5 px — tidak terbaca.
+  // Dengan miring 20° (sudut pandang 35°, foreshorten 0.57x) teks
+  // ~12 px dan terbaca di still 1080p. Sisi selatan buku tetap
+  // menyentuh meja (y 0.75); sisi utara terangkat 0.076 m seperti buku
+  // di penyangga baca — disengaja demi keterbacaan. Pivot di tengah
+  // buku (y 0.788): anak-anak diposisikan relatif terhadap pivot
+  // (sampul y 0, halaman y 0.03, bidang teks y 0.042).
+  // Daftar resolusi dari SCRIPT.md L3 (4 dari 6 — 2 per halaman, huruf
+  // besar demi keterbacaan; "Belajar bhs Inggris" + "Menanam cabai"
+  // tidak muat di huruf sebesar ini).
+  const bukuTilt = grp(null, 0, 0.788, 0);
+  bukuTilt.rotation.x = 0.35;
+  const pageL = box(0.28, 0.015, 0.2, makeToonMat("#efe8d4"), -0.07, 0.03, 0);
   pageL.rotation.z = -0.26; // ujung luar naik (tenda), punggung di meja
-  bukuBaru.add(pageL);
-  const pageR = box(0.28, 0.015, 0.2, makeToonMat("#efe8d4"), 0.07, 0.78, 0);
+  bukuTilt.add(pageL);
+  const pageR = box(0.28, 0.015, 0.2, makeToonMat("#efe8d4"), 0.07, 0.03, 0);
   pageR.rotation.z = 0.26;
-  bukuBaru.add(pageR);
-  bukuBaru.add(box(0.58, 0.01, 0.22, makeToonMat("#3a6a4a"), 0, 0.75, 0)); // sampul bawah
+  bukuTilt.add(pageR);
+  bukuTilt.add(box(0.58, 0.01, 0.22, makeToonMat("#3a6a4a"), 0, 0, 0)); // sampul bawah
+  for (const [side, lines] of [
+    [-0.07, ["RESOLUSI 2027", "Olahraga tiap pagi", "Berhenti ngopi"]],
+    [0.07, ["RESOLUSI 2027", "Bangun subuh", "Nabung 10 juta"]],
+  ] as const) {
+    const pageTex = signBoardTex(`buku_resolusi_${side < 0 ? "kiri" : "kanan"}`, [...lines], {
+      w: 512, h: 384, style: "poster_kertas", bg: "#efe8d4", textCol: "#1e1b18", fontSize: 80,
+    });
+    pageTex.repeat.x = 1;
+    const pageGroup = grp(null, side, 0.03, 0);
+    pageGroup.rotation.z = side < 0 ? -0.26 : 0.26;
+    const pagePlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.26, 0.18),
+      new THREE.MeshStandardMaterial({ map: pageTex }),
+    );
+    pagePlane.rotation.x = -Math.PI / 2; // menghadap ke atas, atas tekstur ke utara
+    pagePlane.position.set(0, 0.012, 0); // 0.012 m di atas permukaan halaman
+    noink(pagePlane);
+    pageGroup.add(pagePlane);
+    bukuTilt.add(pageGroup);
+  }
+  bukuBaru.add(bukuTilt);
   root.add(bukuBaru);
 
   // =========================================================================
@@ -847,11 +884,20 @@ export function createTibaTibaDesemberWorld(): StoryWorld {
 
   // -- light pair (objek terlihat, prefix light_ = exempt dari gate) ---------
   const lightWarm = grp("light_warm_lampu_minyak_di_pendapa");
-  // Lampu gantung: kabel harus mencapai langit-langit (aula y~3.77 di
-  // (-2.5,-1.0); teras y~2.83 di (-1.2,3.2)) — kalau tidak, lampu melayang.
+  // Lampu gantung: kabel harus mencapai langit-langit — kalau tidak, lampu melayang.
+  // [FIX 2026-12-07 R2] Lampu DIPINDAH ke tengah frame: di posisi lama
+  // (-2.5,-1.0) dan (-1.2,3.2) keduanya ~30-49° di luar sumbu pandang
+  // SEMUA kamera, jadi light pair tidak pernah terlihat di still mana
+  // pun (R2: hanya segitiga oranye statis di atas meja). Aula -> [0,
+  // -2.5] di atas meja rapat (langit-langit ~3.83; kabel 1.35, tengah
+  // 3.15); terlihat di S2 (NDC ~0.45,0.83) + montase (tengah atas,
+  // NDC y 0.79-0.91, di atas band kalender). Teras -> [0.35, 3.2] di
+  // atas meja teras, pada sumbu orbit S24 (langit-langit ~2.83; kabel
+  // 0.93, tengah 2.36); terlihat di semua u S24 (NDC y 0.79-0.93,
+  // 0.66 m di atas kepala Pak RT, tanpa menutupi wajah).
   for (const [lx, ly, lz, cordLen, cordY] of [
-    [-2.5, 2.4, -1.0, 1.4, 3.05],
-    [-1.2, 2.2, 3.2, 0.65, 2.52],
+    [0, 2.4, -2.5, 1.35, 3.15],
+    [0.35, 1.9, 3.2, 0.93, 2.36],
   ] as const) {
     lightWarm.add(cyl(0.008, 0.008, cordLen, makeToonMat("#2e2a26"), lx, cordY, lz, 6));
     lightWarm.add(cyl(0.07, 0.09, 0.16, new THREE.MeshStandardMaterial({ color: "#e8c88a", transparent: true, opacity: 0.7 }), lx, ly, lz, 10));
@@ -1128,6 +1174,19 @@ export function createTibaTibaDesemberWorld(): StoryWorld {
     const sw = (frac = 0.55): number => shotLenSec * frac;
     const actors: ActorPlace[] = [];
     const COFFEE: HeldProp = { kind: "coffee" };
+    // [FIX 2026-12-07 R2] (d) Pena tulis S24: HeldProp custom — badan
+    // pena gelap dari genggaman ke ujung (atas-kanan canvas = timur +
+    // atas dunia, menuju halaman buku), ujung terang. Ujung pena jatuh
+    // di atas halaman buku (NDC terverifikasi probe); digambar SETELAH
+    // lengan two_hand_hold, lalu drawHeldProp menambahkan titik
+    // genggaman di (hx, hy).
+    const PEN_PROP: HeldProp = {
+      kind: "custom",
+      draw: (p: Pen, hx: number, hy: number, u: number) => {
+        p.band([[hx - 8 * u, hy + 6 * u], [hx + 18 * u, hy - 28 * u]], "#1e2a4a", 4.5 * u, 1.5 * u, "round");
+        p.dot(hx + 18 * u, hy - 28 * u, 2.5 * u, "#d8c49a");
+      },
+    };
 
     if (shotId === 1) {
       // S1 hook: Pak RT membelakangi kamera menatap kalender, lalu menoleh
@@ -1265,11 +1324,22 @@ export function createTibaTibaDesemberWorld(): StoryWorld {
         );
       } else if (m.action === "rapat") {
         // Des (S17): meja penuh warga — warga kedua di sisi timur meja.
+        // [FIX 2026-12-07 R2] Pak RT pose lean_work -> idle: lean_work
+        // memutar SELURUH figur 20° (toon.ts poseLean) sehingga kepala
+        // bergeser ~+0,2 m ke kanan dan terpotong tepi kanan frame (R2
+        // f900 — peci sampai x 1079/1080). Kamera montase TIDAK bisa
+        // di-reframe: satu kamera locked-off dipakai 12 bulan (breakdown
+        // MONTAGE_CAM_POS/LOOK/FOV) — geser look merusak margin kiri
+        // Joko (NDC -0.87) dan fov 48 hanya memberi margin 0,03 NDC
+        // sambil mengecilkan semua kolom layout ~17%. Mode "sit"
+        // memaksa lengan sama untuk idle maupun lean_work, jadi yang
+        // berubah hanya rotasi 20° — framing kembali seperti Januari
+        // (S6, R2 terverifikasi utuh). Expr tetap neutral -> nervous.
         actors.push(
           makeHero("pak_rt", PAK_RT_BASE[0], PAK_RT_BASE[2], OUTFIT_PAK_RT, {
             steps: [
-              { afterSec: 0, pose: "lean_work" as ArmPose, expr: "neutral" as Expr },
-              { afterSec: sw(0.6), pose: "lean_work" as ArmPose, expr: "nervous" as Expr },
+              { afterSec: 0, pose: "idle" as ArmPose, expr: "neutral" as Expr },
+              { afterSec: sw(0.6), pose: "idle" as ArmPose, expr: "nervous" as Expr },
             ],
             prop: null,
             mode: "sit",
@@ -1375,14 +1445,28 @@ export function createTibaTibaDesemberWorld(): StoryWorld {
     if (shotId === 24) {
       // S24 payoff sore: Pak RT menulis daftar baru di teras; Joko melapor
       // (L8) — Joko pembicara, lip hanya untuknya.
+      // [FIX 2026-12-07 R2] (d) Pak RT mode "sit" -> "stand" + y -0.24
+      // dengan pose two_hand_hold + PEN_PROP: mode "sit" memaksa lengan
+      // duduk (ujung di pinggul, y ~0.29, tersembunyi di balik torso +
+      // meja) sehingga "menulis resolusi" tidak terlihat (R2 f1705 —
+      // lengan menggantung, tanpa tangan/pena di atas buku). Mode
+      // "stand" membebaskan lengan two_hand_hold (kedua tangan bertemu
+      // di depan dada) + pena 2D-welded di tangan. y -0.24 mengimbangi:
+      // kepala berdiri berpusat 1.48, jadi 1.48 - 0.24 = 1.24 = tinggi
+      // kepala duduk — gate/probe tetap mengira dia duduk, kamera S24
+      // + DoF tidak berubah. Kaki berdiri (y -0.24..0.50) tersembunyi
+      // di balik meja (tepi pandang y 0.354) + torso — hanya betis atas
+      // yang mungkin mengintip, tertutup torso. Expr tetap
+      // tongue_focus -> neutral; timing tidak berubah.
       actors.push(
         makeHero("pak_rt", PAK_RT_TERAS_BASE[0], PAK_RT_TERAS_BASE[2], OUTFIT_PAK_RT, {
           steps: [
-            { afterSec: 0, pose: "lean_work" as ArmPose, expr: "tongue_focus" as Expr },
-            { afterSec: sw(0.6), pose: "lean_work" as ArmPose, expr: "neutral" as Expr },
+            { afterSec: 0, pose: "two_hand_hold" as ArmPose, expr: "tongue_focus" as Expr },
+            { afterSec: sw(0.6), pose: "two_hand_hold" as ArmPose, expr: "neutral" as Expr },
           ],
-          prop: null,
-          mode: "sit",
+          prop: PEN_PROP,
+          mode: "stand",
+          y: -0.24,
           look: 0.2,
         }),
         makeHero("joko", JOKO_TERAS_BASE[0], JOKO_TERAS_BASE[2], OUTFIT_JOKO, {

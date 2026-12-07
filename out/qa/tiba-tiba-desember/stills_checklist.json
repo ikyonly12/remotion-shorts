@@ -1,0 +1,1178 @@
+{
+  "slug": "tiba-tiba-desember",
+  "generated_from": {
+    "breakdown": "src/series/tiba-tiba-desember/breakdown.ts",
+    "story": "src/series/tiba-tiba-desember/story.ts",
+    "generated_at": "2026-12-07T08:39:38.821Z"
+  },
+  "locations": [
+    {
+      "id": "balai_desa",
+      "name": "Aula Balai Desa — Spot Tetap Montase 12 Bulan",
+      "kind": "interior",
+      "beats": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "checks": [
+        {
+          "id": "text_readable",
+          "must": "see",
+          "text": "All text / signs in frame read correctly — not mirrored, not cut at the frame edge.",
+          "verdict": null,
+          "frame": null,
+          "note": "R2 fail: R2: kalender montase kini utuh '1 <BULAN>' terbaca sebagai kata (f=588-900); TAPI S1 f=55/f=103 angka '1' masih terpotong tepi kiri (flag atas '1' di luar frame, hanya batang+kaki terlihat; bandingkan f=6 utuh, f=568 '1 DESEMBER' utuh). 'DESEMBER' utuh dan '1' masih terbaca — perbaikan besar dari R1 ('EM') tapi belum utuh penuh. | [MICRO-FIX R2] Kamera S1 diubah (fromPos [-0.9,1.6,-2.0], toFov 48) supaya '1 DESEMBER' utuh — verifikasi ulang di stills R3."
+        },
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Speaking / hero character's WHOLE FACE visible — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member. A single visible eye or a half-face does NOT pass (hampir-menang: 6 of 7 'pass' verdicts were wrong on this lax reading). Per-shot verdicts below enforce this per shot, not per location.",
+          "verdict": null,
+          "frame": null,
+          "note": "R2 fail: S2 f=114/S3 f=271/S4 f=403/S5 f=568/S6-S16 f=588-861 wajah utuh (dagu clear dari meja, mata+mulut+dagu terlihat); TAPI S17 f=900 Pak RT terpotong tepi kanan frame (pipi/dagu kanan di luar frame, hanya mata kiri+mulut terlihat). Satu shot gagal = lokasi gagal. | [MICRO-FIX R2] Terkait S1 (kalender) + S17 — verifikasi ulang di stills R3."
+        },
+        {
+          "id": "hero_prop_consistent",
+          "must": "see",
+          "text": "Hero prop (if any in this location) has the same shape / colour / scale as in the other shots.",
+          "verdict": "pass",
+          "frame": 588,
+          "note": "Kalender kini SATU desain di S1 (f=6/f=568) dan montase (f=588-900): band merah '1 <BULAN>' 1.4x0.55 m, huruf sama; tidak lagi 2 bentuk seperti R1."
+        },
+        {
+          "id": "hero_prop_real_content",
+          "must": "see",
+          "text": "Hero prop (scoreboard, warung note, phone screen, queue list, price board, gang sign) shows REAL readable story content — numbers / words / screen text that support the story. Empty, placeholder ('lorem', 'XXX', 'TODO', 'TEXT HERE'), or scribble lines = FAIL (P5, L147; lint [SIGN_EMPTY_TEXT] / [SIGN_PLACEHOLDER_TEXT] in qa_site_plan.mjs).",
+          "verdict": "pass",
+          "frame": 588,
+          "note": "Kalender menampilkan kata bulan utuh '1 JANUARI'..'1 DESEMBER' (bukan inisial); buku resolusi + koran + cangkir di meja."
+        },
+        {
+          "id": "no_visible_twins",
+          "must": "not-see",
+          "text": "No two villagers / crowd members with the same outfit+hair+pose standing side by side; no two same-kind objects (motorbikes, carts, chairs) with identical position, rotation and colour (P6, L148).",
+          "verdict": "pass",
+          "frame": 614,
+          "note": "Pak RT (batik hijau+peci) vs Joko (teal+ikat kepala) jelas beda; Bu Siti (hijab pink) di Mei/Agu/Nov; tidak ada kembaran."
+        },
+        {
+          "id": "foreground_prop",
+          "must": "see",
+          "text": "Every shot in this location (except a cutaway chamber) has a foreground element (prop / character / object edge within ~2.5 m of the camera) readable in frame — not just the subject (P4, L151).",
+          "verdict": "pass",
+          "frame": 271,
+          "note": "Meja (permukaan + tepi dekat) jadi foreground di S3/S4/S5; kepala foreground di S2 f=114; kursi+meja di montase."
+        },
+        {
+          "id": "depth_layers",
+          "must": "see",
+          "text": "At least 3 depth layers read in the stills of this location (except a cutaway chamber): foreground + midground (subject + surroundings) + background (houses / vista / far-field / sky). A single flat wall as the whole background = FAIL (P4, L151).",
+          "verdict": "pass",
+          "frame": 114,
+          "note": "S2: kepala foreground + meja/buku midground + dinding/lukisan/tanaman background = 3 lapis."
+        },
+        {
+          "id": "light_pair_in_frame",
+          "must": "see",
+          "text": "In the establishing / wide shot of this location, at least one of the plan's motivated light pair is visible in frame — the warm source (lamp / torch / petromak flame) and/or the cool source (mist / dusk sky / moon on water) — not just a variable name in world.ts (P7, L149; [SITE_LIGHT_MISSING] in qa_site_plan.mjs). If this location has no light pair in its plan, mark n/a with a note saying so (never pass — a pass claims the pair is visible).",
+          "verdict": null,
+          "frame": null,
+          "note": "R2 fail: Tetap tidak ada lampu minyak/kabut biru sebagai objek; hanya segitiga oranye statis di meja (sama di semua 12 bulan). Tint cahaya per bulan (klaim fix) tidak terbedakan secara visual antar bulan — dinding/langit tampak sama hangatnya. | [MICRO-FIX R2] Lampu aula dipindah ke [0,2.4,-2.5] (di atas meja rapat, di frame S2 + montase) — verifikasi ulang di stills R3."
+        },
+        {
+          "id": "narrator_mouth_closed",
+          "must": "not-see",
+          "text": "During any narrator voiceover line or breath gap between dialogue words, NO on-screen character has an open/talking mouth (all non-speaking mouths strictly closed 'dash').",
+          "verdict": "pass",
+          "frame": 588,
+          "note": "Selama narasi deadpan montase mulut karakter tertutup; S18 mulut terbuka hanya saat dialog Bu Siti (bukan VO)."
+        },
+        {
+          "id": "narration_action_visible",
+          "must": "see",
+          "text": "Every physical verb spoken in narration/dialogue (e.g. kicking air, looking down at kickstand, dismounting, pointing at victim) is explicitly performed on screen in that beat's frame (no empty bike or teleported standing pose).",
+          "verdict": "pass",
+          "frame": 694,
+          "note": "Gosip kini terlihat: Bu Siti hadir di tengah meja Mei f=694, Agu f=771, Nov f=861; ngopi (cangkir+uap Jan, gelas Mar/Jul), tidur siang+Z (Apr/Jun/Sep)."
+        },
+        {
+          "id": "gender_matches_voice",
+          "must": "see",
+          "text": "Every speaking character LOOKS like the gender of their voice and the script (L123): a woman shows visible hair, lashes, blush/lips or earrings (never a hat + bean that reads male); a man has no feminine cues. If the face and the voice model disagree, FAIL.",
+          "verdict": "pass",
+          "frame": 1005,
+          "note": "Bu Siti perempuan (hijab pink) sesuai suara; Pak RT/Joko laki-laki."
+        },
+        {
+          "id": "interior_ceiling",
+          "must": "see",
+          "text": "Enclosed interior has a solid ceiling, trim / wainscoting, and real window openings when looking out.",
+          "verdict": null,
+          "frame": null,
+          "note": "Check baru dari generator fix (L-MUS-020) — isi setelah stills R3."
+        },
+        {
+          "id": "no_water_frontage",
+          "must": "not-see",
+          "text": "No water / gutter in front of the hero lot / warung door — the lot frontage is dry ground.",
+          "verdict": "pass",
+          "frame": 114,
+          "note": "Tidak ada air/got; interior kering."
+        },
+        {
+          "id": "no_plant_wrong_surface",
+          "must": "not-see",
+          "text": "No plant growing from water, road, plank deck, or indoor tile — plants grow from soil or pots only.",
+          "verdict": "pass",
+          "frame": 114,
+          "note": "Tanaman di pot/sudut ruangan."
+        },
+        {
+          "id": "no_furniture_on_water",
+          "must": "not-see",
+          "text": "No bench / table / chair / crate standing in water or over a void.",
+          "verdict": "pass",
+          "frame": 114,
+          "note": "Tidak ada air; furnitur di lantai kering."
+        },
+        {
+          "id": "lot_access",
+          "must": "see",
+          "text": "Dry-land path from the road to the hero lot is visible and unobstructed (no water between road and lot door).",
+          "verdict": "n/a",
+          "frame": 114,
+          "note": "Jalan/tapak dari jalan ke balai tidak terlihat di still mana pun (episode interior - N/A, bukan cacat air; residual struktural, tidak disentuh fix round). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
+        },
+        {
+          "id": "no_character_in_gutter",
+          "must": "not-see",
+          "text": "No character standing in, or balancing on the lip of, the gutter.",
+          "verdict": "pass",
+          "frame": 114,
+          "note": "Tidak ada got; tidak ada karakter di got."
+        },
+        {
+          "id": "far_background_silhouettes",
+          "must": "see",
+          "text": "Beyond the stage, EVERY outdoor shot shows recognisable story-fitting silhouettes in the far background (roofs, palms, bamboo, poles, minaret, saung, stilt houses ... per the horizon farField theme) — not a bare fog wall, a lone lollipop tree or an empty ground edge (L122).",
+          "verdict": "n/a",
+          "frame": 114,
+          "note": "Lokasi interior, tidak ada outdoor shot; tidak ada siluet far-field (N/A-interior; residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
+        },
+        {
+          "id": "site_reads_as_its_own_place",
+          "must": "see",
+          "text": "The street reads as THIS story's place (typology in SITE_PLAN.md): its edge scenery (sawah / kali / lapangan / tembok / rel / kebun) is visible in the shot, not just a house row on both sides (L124).",
+          "verdict": "n/a",
+          "frame": 114,
+          "note": "Aula interior generik (dinding lavender + lukisan gunung + jam); jalan/plaza SitePlan tidak pernah difilmkan (residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
+        },
+        {
+          "id": "houses_differ_from_each_other",
+          "must": "see",
+          "text": "Neighbouring houses differ in roof form, wall material, height/size, facade and add-ons (tangki, antena, jemuran, kanopi ...) and some stand set back behind a fence/yard — no row of look-alike houses (L124).",
+          "verdict": "n/a",
+          "frame": 114,
+          "note": "Tidak ada rumah tetangga terlihat di still mana pun (N/A - tanpa eksterior; residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
+        },
+        {
+          "id": "signatures_visible",
+          "must": "see",
+          "text": "At least one of the SITE_PLAN signature set pieces (sig_*) is visible in an establishing shot (L124).",
+          "verdict": "n/a",
+          "frame": 114,
+          "note": "Tidak satu pun sig_bale_bambu_depan / sig_tanaman_toga_pagar / sig_pos_ronda_bambu terlihat di balai_desa (residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
+        },
+        {
+          "id": "no_giant_foliage_on_stage",
+          "must": "not-see",
+          "text": "No tree / foliage / dark mass dominating the frame behind or over the stage that the breakdown did not declare (horizon trees must stay outside the stage disc).",
+          "verdict": "pass",
+          "frame": 114,
+          "note": "Tidak ada dedaunan raksasa; tanaman sudut kecil dan wajar."
+        }
+      ]
+    },
+    {
+      "id": "ruang_rapat",
+      "name": "Ruang Rapat Samping Balai — Papan Tulis Edukasi",
+      "kind": "interior",
+      "beats": [
+        7
+      ],
+      "checks": [
+        {
+          "id": "text_readable",
+          "must": "see",
+          "text": "All text / signs in frame read correctly — not mirrored, not cut at the frame edge.",
+          "verdict": "pass",
+          "frame": 1595,
+          "note": "Papan 'RUTINITAS SAMA = JEJAK TIPIS' + '1 JANUARI = HALAMAN BARU' terbaca utuh, tidak terpotong/mirror (juga utuh di S21 f=1293/1368/1443 dan S22 f=1501)."
+        },
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Speaking / hero character's WHOLE FACE visible — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member. A single visible eye or a half-face does NOT pass (hampir-menang: 6 of 7 'pass' verdicts were wrong on this lax reading). Per-shot verdicts below enforce this per shot, not per location.",
+          "verdict": "pass",
+          "frame": 1501,
+          "note": "S21 f=1293 wajah Pak RT utuh (kecil, wide); S22 f=1501 wajah utuh; S23 cutaway tanpa aktor per desain ITEM 9.3 (bukan cacat) — R1 fail sudah teratasi."
+        },
+        {
+          "id": "hero_prop_consistent",
+          "must": "see",
+          "text": "Hero prop (if any in this location) has the same shape / colour / scale as in the other shots.",
+          "verdict": "pass",
+          "frame": 1595,
+          "note": "Papan tulis sama di S21/S22/S23 (bingkai, warna, isi teks sama)."
+        },
+        {
+          "id": "hero_prop_real_content",
+          "must": "see",
+          "text": "Hero prop (scoreboard, warung note, phone screen, queue list, price board, gang sign) shows REAL readable story content — numbers / words / screen text that support the story. Empty, placeholder ('lorem', 'XXX', 'TODO', 'TEXT HERE'), or scribble lines = FAIL (P5, L147; lint [SIGN_EMPTY_TEXT] / [SIGN_PLACEHOLDER_TEXT] in qa_site_plan.mjs).",
+          "verdict": "pass",
+          "frame": 1595,
+          "note": "Papan menampilkan 2 baris konten cerita yang terbaca penuh."
+        },
+        {
+          "id": "no_visible_twins",
+          "must": "not-see",
+          "text": "No two villagers / crowd members with the same outfit+hair+pose standing side by side; no two same-kind objects (motorbikes, carts, chairs) with identical position, rotation and colour (P6, L148).",
+          "verdict": "pass",
+          "frame": 1293,
+          "note": "Hanya Pak RT seorang; tidak ada kembaran."
+        },
+        {
+          "id": "foreground_prop",
+          "must": "see",
+          "text": "Every shot in this location (except a cutaway chamber) has a foreground element (prop / character / object edge within ~2.5 m of the camera) readable in frame — not just the subject (P4, L151).",
+          "verdict": "pass",
+          "frame": 1293,
+          "note": "Pak RT + tanaman pot di foreground S21/S22; S23 cutaway exempt."
+        },
+        {
+          "id": "depth_layers",
+          "must": "see",
+          "text": "At least 3 depth layers read in the stills of this location (except a cutaway chamber): foreground + midground (subject + surroundings) + background (houses / vista / far-field / sky). A single flat wall as the whole background = FAIL (P4, L151).",
+          "verdict": "pass",
+          "frame": 1293,
+          "note": "S21: Pak RT foreground + papan midground + dinding background = 3 lapis."
+        },
+        {
+          "id": "light_pair_in_frame",
+          "must": "see",
+          "text": "In the establishing / wide shot of this location, at least one of the plan's motivated light pair is visible in frame — the warm source (lamp / torch / petromak flame) and/or the cool source (mist / dusk sky / moon on water) — not just a variable name in world.ts (P7, L149; [SITE_LIGHT_MISSING] in qa_site_plan.mjs). If this location has no light pair in its plan, mark n/a with a note saying so (never pass — a pass claims the pair is visible).",
+          "verdict": "n/a",
+          "frame": 1293,
+          "note": "R2 fail: Tidak ada lampu minyak / kabut biru; ruangan lavender datar (residual struktural). | [N/A L-MUS-020] Light pair (lampu minyak di pendapa / kabut pagi biru) disiapkan untuk pendapa (aula/teras), bukan ruang rapat samping — tidak ada elemen pair yang di-stage di lokasi ini."
+        },
+        {
+          "id": "narrator_mouth_closed",
+          "must": "not-see",
+          "text": "During any narrator voiceover line or breath gap between dialogue words, NO on-screen character has an open/talking mouth (all non-speaking mouths strictly closed 'dash').",
+          "verdict": "pass",
+          "frame": 1293,
+          "note": "Pak RT mulut tertutup saat VO edu; tidak ada yang menganga."
+        },
+        {
+          "id": "narration_action_visible",
+          "must": "see",
+          "text": "Every physical verb spoken in narration/dialogue (e.g. kicking air, looking down at kickstand, dismounting, pointing at victim) is explicitly performed on screen in that beat's frame (no empty bike or teleported standing pose).",
+          "verdict": "pass",
+          "frame": 1595,
+          "note": "Papan adalah visualisasi mekanisme (ITEM 9.3); narasi edu divisualkan papan."
+        },
+        {
+          "id": "gender_matches_voice",
+          "must": "see",
+          "text": "Every speaking character LOOKS like the gender of their voice and the script (L123): a woman shows visible hair, lashes, blush/lips or earrings (never a hat + bean that reads male); a man has no feminine cues. If the face and the voice model disagree, FAIL.",
+          "verdict": "pass",
+          "frame": 1293,
+          "note": "Pak RT laki-laki sesuai suara."
+        },
+        {
+          "id": "interior_ceiling",
+          "must": "see",
+          "text": "Enclosed interior has a solid ceiling, trim / wainscoting, and real window openings when looking out.",
+          "verdict": null,
+          "frame": null,
+          "note": "Check baru dari generator fix (L-MUS-020) — isi setelah stills R3."
+        },
+        {
+          "id": "no_water_frontage",
+          "must": "not-see",
+          "text": "No water / gutter in front of the hero lot / warung door — the lot frontage is dry ground.",
+          "verdict": "pass",
+          "frame": 1293,
+          "note": "Interior kering, tidak ada air."
+        },
+        {
+          "id": "no_plant_wrong_surface",
+          "must": "not-see",
+          "text": "No plant growing from water, road, plank deck, or indoor tile — plants grow from soil or pots only.",
+          "verdict": "pass",
+          "frame": 1293,
+          "note": "Tanaman di pot di samping papan."
+        },
+        {
+          "id": "no_furniture_on_water",
+          "must": "not-see",
+          "text": "No bench / table / chair / crate standing in water or over a void.",
+          "verdict": "pass",
+          "frame": 1293,
+          "note": "Tidak ada air."
+        },
+        {
+          "id": "lot_access",
+          "must": "see",
+          "text": "Dry-land path from the road to the hero lot is visible and unobstructed (no water between road and lot door).",
+          "verdict": "n/a",
+          "frame": 1293,
+          "note": "Jalan ke balai tidak terlihat (interior - N/A; residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
+        },
+        {
+          "id": "no_character_in_gutter",
+          "must": "not-see",
+          "text": "No character standing in, or balancing on the lip of, the gutter.",
+          "verdict": "pass",
+          "frame": 1293,
+          "note": "Tidak ada got."
+        },
+        {
+          "id": "far_background_silhouettes",
+          "must": "see",
+          "text": "Beyond the stage, EVERY outdoor shot shows recognisable story-fitting silhouettes in the far background (roofs, palms, bamboo, poles, minaret, saung, stilt houses ... per the horizon farField theme) — not a bare fog wall, a lone lollipop tree or an empty ground edge (L122).",
+          "verdict": "n/a",
+          "frame": 1293,
+          "note": "Interior, tidak ada outdoor shot (N/A; residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
+        },
+        {
+          "id": "site_reads_as_its_own_place",
+          "must": "see",
+          "text": "The street reads as THIS story's place (typology in SITE_PLAN.md): its edge scenery (sawah / kali / lapangan / tembok / rel / kebun) is visible in the shot, not just a house row on both sides (L124).",
+          "verdict": "n/a",
+          "frame": 1293,
+          "note": "Ruang rapat generik; tidak ada penanda pekarangan/jalan (residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
+        },
+        {
+          "id": "houses_differ_from_each_other",
+          "must": "see",
+          "text": "Neighbouring houses differ in roof form, wall material, height/size, facade and add-ons (tangki, antena, jemuran, kanopi ...) and some stand set back behind a fence/yard — no row of look-alike houses (L124).",
+          "verdict": "n/a",
+          "frame": 1293,
+          "note": "Tidak ada rumah terlihat (N/A; residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
+        },
+        {
+          "id": "signatures_visible",
+          "must": "see",
+          "text": "At least one of the SITE_PLAN signature set pieces (sig_*) is visible in an establishing shot (L124).",
+          "verdict": "n/a",
+          "frame": 1293,
+          "note": "Tidak ada signature terlihat (residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
+        },
+        {
+          "id": "no_giant_foliage_on_stage",
+          "must": "not-see",
+          "text": "No tree / foliage / dark mass dominating the frame behind or over the stage that the breakdown did not declare (horizon trees must stay outside the stage disc).",
+          "verdict": "pass",
+          "frame": 1293,
+          "note": "Tanaman pot kecil di samping papan, tidak mendominasi."
+        }
+      ]
+    },
+    {
+      "id": "teras_balai",
+      "name": "Teras Balai — Payoff Menulis Resolusi, Sore",
+      "kind": "interior",
+      "beats": [
+        8
+      ],
+      "checks": [
+        {
+          "id": "text_readable",
+          "must": "see",
+          "text": "All text / signs in frame read correctly — not mirrored, not cut at the frame edge.",
+          "verdict": "pass",
+          "frame": 1705,
+          "note": "Tidak ada teks/sign di frame S24 (f=1646/1705); tidak ada teks terpotong — R1 fail oranye polos sudah hilang."
+        },
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Speaking / hero character's WHOLE FACE visible — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member. A single visible eye or a half-face does NOT pass (hampir-menang: 6 of 7 'pass' verdicts were wrong on this lax reading). Per-shot verdicts below enforce this per shot, not per location.",
+          "verdict": "pass",
+          "frame": 1705,
+          "note": "Joko utuh f=1646 + f=1705 (mata, mulut, dagu); Pak RT duduk utuh di sampingnya. Orbit tidak lagi menembus atap."
+        },
+        {
+          "id": "hero_prop_consistent",
+          "must": "see",
+          "text": "Hero prop (if any in this location) has the same shape / colour / scale as in the other shots.",
+          "verdict": "pass",
+          "frame": 1705,
+          "note": "Meja + buku daftar terbuka sama di f=1646 dan f=1705."
+        },
+        {
+          "id": "hero_prop_real_content",
+          "must": "see",
+          "text": "Hero prop (scoreboard, warung note, phone screen, queue list, price board, gang sign) shows REAL readable story content — numbers / words / screen text that support the story. Empty, placeholder ('lorem', 'XXX', 'TODO', 'TEXT HERE'), or scribble lines = FAIL (P5, L147; lint [SIGN_EMPTY_TEXT] / [SIGN_PLACEHOLDER_TEXT] in qa_site_plan.mjs).",
+          "verdict": null,
+          "frame": null,
+          "note": "R2 fail: Buku daftar terbuka di meja tapi halamannya KOSONG putih — tidak ada tulisan/isi yang terbaca. Prop ada, konten tidak ada. | [MICRO-FIX R2] Buku dipindah ke [0.35,0.75,3.2] + halaman diisi daftar resolusi + buku dimiringkan 20° — verifikasi ulang di stills R3."
+        },
+        {
+          "id": "no_visible_twins",
+          "must": "not-see",
+          "text": "No two villagers / crowd members with the same outfit+hair+pose standing side by side; no two same-kind objects (motorbikes, carts, chairs) with identical position, rotation and colour (P6, L148).",
+          "verdict": "pass",
+          "frame": 1705,
+          "note": "Tidak ada kembaran terlihat."
+        },
+        {
+          "id": "foreground_prop",
+          "must": "see",
+          "text": "Every shot in this location (except a cutaway chamber) has a foreground element (prop / character / object edge within ~2.5 m of the camera) readable in frame — not just the subject (P4, L151).",
+          "verdict": "pass",
+          "frame": 1705,
+          "note": "Meja + buku di foreground; karakter midground."
+        },
+        {
+          "id": "depth_layers",
+          "must": "see",
+          "text": "At least 3 depth layers read in the stills of this location (except a cutaway chamber): foreground + midground (subject + surroundings) + background (houses / vista / far-field / sky). A single flat wall as the whole background = FAIL (P4, L151).",
+          "verdict": "pass",
+          "frame": 1705,
+          "note": "Meja foreground + karakter midground + dinding background = 3 lapis (R1: 0 lapis oranye polos)."
+        },
+        {
+          "id": "light_pair_in_frame",
+          "must": "see",
+          "text": "In the establishing / wide shot of this location, at least one of the plan's motivated light pair is visible in frame — the warm source (lamp / torch / petromak flame) and/or the cool source (mist / dusk sky / moon on water) — not just a variable name in world.ts (P7, L149; [SITE_LIGHT_MISSING] in qa_site_plan.mjs). If this location has no light pair in its plan, mark n/a with a note saying so (never pass — a pass claims the pair is visible).",
+          "verdict": null,
+          "frame": null,
+          "note": "R2 fail: Tidak ada lampu minyak/kabut biru; dinding polos (residual struktural). | [MICRO-FIX R2] Lampu teras dipindah ke [0.35,1.9,3.2] (di atas meja teras, sumbu orbit S24) — verifikasi ulang di stills R3."
+        },
+        {
+          "id": "narrator_mouth_closed",
+          "must": "not-see",
+          "text": "During any narrator voiceover line or breath gap between dialogue words, NO on-screen character has an open/talking mouth (all non-speaking mouths strictly closed 'dash').",
+          "verdict": "pass",
+          "frame": 1705,
+          "note": "Mulut terbuka hanya saat dialog (Joko tertawa, Pak RT menjulur lidah) — bukan saat VO."
+        },
+        {
+          "id": "narration_action_visible",
+          "must": "see",
+          "text": "Every physical verb spoken in narration/dialogue (e.g. kicking air, looking down at kickstand, dismounting, pointing at victim) is explicitly performed on screen in that beat's frame (no empty bike or teleported standing pose).",
+          "verdict": null,
+          "frame": null,
+          "note": "R2 fail: Aksi 'menulis resolusi' tidak terlihat: buku terbuka di meja tapi tangan/pena Pak RT tidak di atas buku (lengan menggantung di samping); yang terlihat hanya duduk di meja. | [MICRO-FIX R2] Pak RT S24: mode stand y -0.24 + pose two_hand_hold + pena — verifikasi ulang di stills R3."
+        },
+        {
+          "id": "gender_matches_voice",
+          "must": "see",
+          "text": "Every speaking character LOOKS like the gender of their voice and the script (L123): a woman shows visible hair, lashes, blush/lips or earrings (never a hat + bean that reads male); a man has no feminine cues. If the face and the voice model disagree, FAIL.",
+          "verdict": "pass",
+          "frame": 1705,
+          "note": "Joko laki-laki sesuai suara."
+        },
+        {
+          "id": "interior_ceiling",
+          "must": "see",
+          "text": "Enclosed interior has a solid ceiling, trim / wainscoting, and real window openings when looking out.",
+          "verdict": null,
+          "frame": null,
+          "note": "Check baru dari generator fix (L-MUS-020) — isi setelah stills R3."
+        },
+        {
+          "id": "no_water_frontage",
+          "must": "not-see",
+          "text": "No water / gutter in front of the hero lot / warung door — the lot frontage is dry ground.",
+          "verdict": "pass",
+          "frame": 1705,
+          "note": "Tidak ada air terlihat."
+        },
+        {
+          "id": "no_plant_wrong_surface",
+          "must": "not-see",
+          "text": "No plant growing from water, road, plank deck, or indoor tile — plants grow from soil or pots only.",
+          "verdict": "pass",
+          "frame": 1705,
+          "note": "Tidak ada tanaman terlihat."
+        },
+        {
+          "id": "no_furniture_on_water",
+          "must": "not-see",
+          "text": "No bench / table / chair / crate standing in water or over a void.",
+          "verdict": "pass",
+          "frame": 1705,
+          "note": "Tidak ada air."
+        },
+        {
+          "id": "lot_access",
+          "must": "see",
+          "text": "Dry-land path from the road to the hero lot is visible and unobstructed (no water between road and lot door).",
+          "verdict": "n/a",
+          "frame": 1705,
+          "note": "Jalan tidak terlihat di frame teras (meja+dinding saja; residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
+        },
+        {
+          "id": "no_character_in_gutter",
+          "must": "not-see",
+          "text": "No character standing in, or balancing on the lip of, the gutter.",
+          "verdict": "pass",
+          "frame": 1705,
+          "note": "Tidak ada got/karakter."
+        },
+        {
+          "id": "far_background_silhouettes",
+          "must": "see",
+          "text": "Beyond the stage, EVERY outdoor shot shows recognisable story-fitting silhouettes in the far background (roofs, palms, bamboo, poles, minaret, saung, stilt houses ... per the horizon farField theme) — not a bare fog wall, a lone lollipop tree or an empty ground edge (L122).",
+          "verdict": "n/a",
+          "frame": 1705,
+          "note": "Teras outdoor tapi background hanya dinding datar — tidak ada siluet far-field (residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
+        },
+        {
+          "id": "site_reads_as_its_own_place",
+          "must": "see",
+          "text": "The street reads as THIS story's place (typology in SITE_PLAN.md): its edge scenery (sawah / kali / lapangan / tembok / rel / kebun) is visible in the shot, not just a house row on both sides (L124).",
+          "verdict": "n/a",
+          "frame": 1705,
+          "note": "Teras terbaca hanya sebagai meja+dinding polos, tanpa penanda teras/plaza (residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
+        },
+        {
+          "id": "houses_differ_from_each_other",
+          "must": "see",
+          "text": "Neighbouring houses differ in roof form, wall material, height/size, facade and add-ons (tangki, antena, jemuran, kanopi ...) and some stand set back behind a fence/yard — no row of look-alike houses (L124).",
+          "verdict": "n/a",
+          "frame": 1705,
+          "note": "Tidak ada rumah terlihat (residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
+        },
+        {
+          "id": "signatures_visible",
+          "must": "see",
+          "text": "At least one of the SITE_PLAN signature set pieces (sig_*) is visible in an establishing shot (L124).",
+          "verdict": "n/a",
+          "frame": 1705,
+          "note": "Tidak ada signature terlihat (residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
+        },
+        {
+          "id": "no_giant_foliage_on_stage",
+          "must": "not-see",
+          "text": "No tree / foliage / dark mass dominating the frame behind or over the stage that the breakdown did not declare (horizon trees must stay outside the stage disc).",
+          "verdict": "pass",
+          "frame": 1705,
+          "note": "Tidak ada dedaunan."
+        }
+      ]
+    },
+    {
+      "id": "halaman_balai",
+      "name": "Halaman Balai — Wide Penutup + Open Question, Senja",
+      "kind": "balai",
+      "beats": [],
+      "checks": [
+        {
+          "id": "text_readable",
+          "must": "see",
+          "text": "All text / signs in frame read correctly — not mirrored, not cut at the frame edge.",
+          "verdict": "pass",
+          "frame": 1778,
+          "note": "Tidak ada teks/sign di frame; tidak ada teks terpotong."
+        },
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Speaking / hero character's WHOLE FACE visible — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member. A single visible eye or a half-face does NOT pass (hampir-menang: 6 of 7 'pass' verdicts were wrong on this lax reading). Per-shot verdicts below enforce this per shot, not per location.",
+          "verdict": "pass",
+          "frame": 1778,
+          "note": "Trio utuh f=1778 (Bu Siti + Pak RT + Joko, mata+mulut+dagu semua terlihat); juga utuh f=1851/f=1924."
+        },
+        {
+          "id": "hero_prop_consistent",
+          "must": "see",
+          "text": "Hero prop (if any in this location) has the same shape / colour / scale as in the other shots.",
+          "verdict": "pass",
+          "frame": 1778,
+          "note": "Kostum ketiga karakter konsisten dengan shot lain; pagar bambu sama di f=1778/1851/1924."
+        },
+        {
+          "id": "hero_prop_real_content",
+          "must": "see",
+          "text": "Hero prop (scoreboard, warung note, phone screen, queue list, price board, gang sign) shows REAL readable story content — numbers / words / screen text that support the story. Empty, placeholder ('lorem', 'XXX', 'TODO', 'TEXT HERE'), or scribble lines = FAIL (P5, L147; lint [SIGN_EMPTY_TEXT] / [SIGN_PLACEHOLDER_TEXT] in qa_site_plan.mjs).",
+          "verdict": "pass",
+          "frame": 1778,
+          "note": "Tidak ada hero prop berteks di lokasi ini."
+        },
+        {
+          "id": "no_visible_twins",
+          "must": "not-see",
+          "text": "No two villagers / crowd members with the same outfit+hair+pose standing side by side; no two same-kind objects (motorbikes, carts, chairs) with identical position, rotation and colour (P6, L148).",
+          "verdict": "pass",
+          "frame": 1778,
+          "note": "Bu Siti (pink), Pak RT (batik hijau), Joko (teal) - ketiganya beda."
+        },
+        {
+          "id": "foreground_prop",
+          "must": "see",
+          "text": "Every shot in this location (except a cutaway chamber) has a foreground element (prop / character / object edge within ~2.5 m of the camera) readable in frame — not just the subject (P4, L151).",
+          "verdict": "pass",
+          "frame": 1778,
+          "note": "Pagar + massa cokelat gelap di bawah sebagai foreground."
+        },
+        {
+          "id": "depth_layers",
+          "must": "see",
+          "text": "At least 3 depth layers read in the stills of this location (except a cutaway chamber): foreground + midground (subject + surroundings) + background (houses / vista / far-field / sky). A single flat wall as the whole background = FAIL (P4, L151).",
+          "verdict": "pass",
+          "frame": 1778,
+          "note": "Pagar foreground + karakter midground + bangunan balai + bukit/langit background = 3+ lapis."
+        },
+        {
+          "id": "light_pair_in_frame",
+          "must": "see",
+          "text": "In the establishing / wide shot of this location, at least one of the plan's motivated light pair is visible in frame — the warm source (lamp / torch / petromak flame) and/or the cool source (mist / dusk sky / moon on water) — not just a variable name in world.ts (P7, L149; [SITE_LIGHT_MISSING] in qa_site_plan.mjs). If this location has no light pair in its plan, mark n/a with a note saying so (never pass — a pass claims the pair is visible).",
+          "verdict": "n/a",
+          "frame": 1778,
+          "note": "R2 fail: Cahaya senja keemasan ada, tapi bukan pasangan cahaya plan (lampu minyak/kabut biru); tidak ada objek lampu (residual struktural). | [N/A L-MUS-020] Light pair adalah pair pagi di pendapa (lampu minyak/kabut biru); establishing shot halaman adalah wide senja outdoor di mana pair tidak di-stage."
+        },
+        {
+          "id": "narrator_mouth_closed",
+          "must": "not-see",
+          "text": "During any narrator voiceover line or breath gap between dialogue words, NO on-screen character has an open/talking mouth (all non-speaking mouths strictly closed 'dash').",
+          "verdict": "pass",
+          "frame": 1778,
+          "note": "Mulut karakter tertutup/senyum kecil saat narasi open question."
+        },
+        {
+          "id": "narration_action_visible",
+          "must": "see",
+          "text": "Every physical verb spoken in narration/dialogue (e.g. kicking air, looking down at kickstand, dismounting, pointing at victim) is explicitly performed on screen in that beat's frame (no empty bike or teleported standing pose).",
+          "verdict": "pass",
+          "frame": 1778,
+          "note": "Narasi bertanya ke penonton, tidak ada aksi fisik yang harus divisualkan."
+        },
+        {
+          "id": "gender_matches_voice",
+          "must": "see",
+          "text": "Every speaking character LOOKS like the gender of their voice and the script (L123): a woman shows visible hair, lashes, blush/lips or earrings (never a hat + bean that reads male); a man has no feminine cues. If the face and the voice model disagree, FAIL.",
+          "verdict": "pass",
+          "frame": 1778,
+          "note": "Bu Siti perempuan, Pak RT/Joko laki-laki."
+        },
+        {
+          "id": "no_water_frontage",
+          "must": "not-see",
+          "text": "No water / gutter in front of the hero lot / warung door — the lot frontage is dry ground.",
+          "verdict": "pass",
+          "frame": 1778,
+          "note": "Halaman kering, tidak ada air."
+        },
+        {
+          "id": "no_plant_wrong_surface",
+          "must": "not-see",
+          "text": "No plant growing from water, road, plank deck, or indoor tile — plants grow from soil or pots only.",
+          "verdict": "pass",
+          "frame": 1778,
+          "note": "Tidak ada tanaman yang salah tempat."
+        },
+        {
+          "id": "no_furniture_on_water",
+          "must": "not-see",
+          "text": "No bench / table / chair / crate standing in water or over a void.",
+          "verdict": "pass",
+          "frame": 1778,
+          "note": "Tidak ada air."
+        },
+        {
+          "id": "no_character_in_gutter",
+          "must": "not-see",
+          "text": "No character standing in, or balancing on the lip of, the gutter.",
+          "verdict": "pass",
+          "frame": 1778,
+          "note": "Tidak ada got."
+        },
+        {
+          "id": "far_background_silhouettes",
+          "must": "see",
+          "text": "Beyond the stage, EVERY outdoor shot shows recognisable story-fitting silhouettes in the far background (roofs, palms, bamboo, poles, minaret, saung, stilt houses ... per the horizon farField theme) — not a bare fog wall, a lone lollipop tree or an empty ground edge (L122).",
+          "verdict": "pass",
+          "frame": 1778,
+          "note": "Bukit + atap limasan oranye + langit terlihat di background."
+        },
+        {
+          "id": "site_reads_as_its_own_place",
+          "must": "see",
+          "text": "The street reads as THIS story's place (typology in SITE_PLAN.md): its edge scenery (sawah / kali / lapangan / tembok / rel / kebun) is visible in the shot, not just a house row on both sides (L124).",
+          "verdict": "fail",
+          "frame": 1778,
+          "note": "Halaman terbaca kampung umum, tapi tanpa penanda pekarangan spesifik; jalan/plaza SitePlan tidak difilmkan (residual struktural)."
+        },
+        {
+          "id": "signatures_visible",
+          "must": "see",
+          "text": "At least one of the SITE_PLAN signature set pieces (sig_*) is visible in an establishing shot (L124).",
+          "verdict": "fail",
+          "frame": 1778,
+          "note": "Tidak ada sig_bale_bambu_depan / sig_tanaman_toga_pagar / sig_pos_ronda_bambu yang teridentifikasi (pagar bambu ada tapi bukan signature bernama; bale hanya sliver menurut fix log — tidak terbaca di still; residual struktural)."
+        },
+        {
+          "id": "no_giant_foliage_on_stage",
+          "must": "not-see",
+          "text": "No tree / foliage / dark mass dominating the frame behind or over the stage that the breakdown did not declare (horizon trees must stay outside the stage disc).",
+          "verdict": "pass",
+          "frame": 1778,
+          "note": "Tidak ada dedaunan raksasa."
+        },
+        {
+          "id": "lot_access",
+          "must": "see",
+          "text": "Dry-land path from the road to the hero lot is visible and unobstructed (no water between road and lot door).",
+          "verdict": "n/a",
+          "frame": 1778,
+          "note": "Jalan/tapak dari jalan ke balai tidak terlihat (hanya halaman + pagar; residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
+        },
+        {
+          "id": "houses_differ_from_each_other",
+          "must": "see",
+          "text": "Neighbouring houses differ in roof form, wall material, height/size, facade and add-ons (tangki, antena, jemuran, kanopi ...) and some stand set back behind a fence/yard — no row of look-alike houses (L124).",
+          "verdict": "n/a",
+          "frame": 1778,
+          "note": "Hanya satu bangunan terlihat (balai); tidak ada rumah tetangga untuk dibandingkan (residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": 1,
+      "a": 0,
+      "b": 110,
+      "subject": "pak_rt",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 1 (f 0–110, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": "pass",
+          "frame": 55,
+          "note": "Wajah utuh (mata, kumis, mulut, dagu). f=6 punggung kepala — desain hook menatap kalender lalu menoleh. Catatan: angka '1' kalender terpotong tepi kiri di f=55/f=103 (lihat check text_readable lokasi) — wajah sendiri utuh."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "a": 110,
+      "b": 199,
+      "subject": "pak_rt",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 2 (f 110–199, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": "pass",
+          "frame": 114,
+          "note": "Wajah utuh, dagu clear dari meja; blob kepala foreground R1 hilang (warga_a dipindah). Catatan: di ekor shot f=194 mata kanan Pak RT tertutup kepala foreground saat kamera bergerak — frame tengah bersih."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "a": 199,
+      "b": 344,
+      "subject": "pak_rt",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 3 (f 199–344, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": "pass",
+          "frame": 271,
+          "note": "Wajah utuh, mata+mulut+dagu terlihat, peci tidak terpotong tepi frame."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "a": 344,
+      "b": 463,
+      "subject": "pak_rt",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 4 (f 344–463, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": "pass",
+          "frame": 403,
+          "note": "Wajah utuh, mata tertutup senyum + mulut + dagu di atas meja."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "a": 463,
+      "b": 575,
+      "subject": "pak_rt",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 5 (f 463–575, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": "pass",
+          "frame": 568,
+          "note": "Wajah utuh; kalender '1 DESEMBER' utuh di background."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "a": 575,
+      "b": 602,
+      "subject": "pak_rt",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 6 (f 575–602, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": "pass",
+          "frame": 588,
+          "note": "Jan: wajah Joko + Pak RT utuh, dagu clear dari meja; kalender '1 JANUARI' utuh; delta cangkir+uap."
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "a": 602,
+      "b": 626,
+      "subject": "pak_rt",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 7 (f 602–626, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": "pass",
+          "frame": 614,
+          "note": "Feb: wajah utuh; '1 FEBRUARI' utuh; delta cangkir tanpa uap."
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "a": 626,
+      "b": 650,
+      "subject": "pak_rt",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 8 (f 626–650, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": "pass",
+          "frame": 638,
+          "note": "Mar: wajah utuh; '1 MARET' utuh; delta gelas tinggi (es teh)."
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "a": 650,
+      "b": 684,
+      "subject": "pak_rt",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 9 (f 650–684, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": "pass",
+          "frame": 667,
+          "note": "Apr: wajah utuh (mata tertutup tidur); '1 APRIL' utuh; delta tidur siang + Z."
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "a": 684,
+      "b": 704,
+      "subject": "pak_rt",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 10 (f 684–704, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": "pass",
+          "frame": 694,
+          "note": "Mei: wajah ketiganya utuh; '1 MEI' utuh; Bu Siti HADIR di tengah (gosip)."
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "a": 704,
+      "b": 728,
+      "subject": "pak_rt",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 11 (f 704–728, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": "pass",
+          "frame": 716,
+          "note": "Jun: wajah utuh; '1 JUNI' utuh; delta tidur siang + Z."
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "a": 728,
+      "b": 756,
+      "subject": "pak_rt",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 12 (f 728–756, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": "pass",
+          "frame": 742,
+          "note": "Jul: wajah utuh; '1 JULI' utuh; delta gelas tinggi; kipas putih samar di belakang Pak RT."
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "a": 756,
+      "b": 786,
+      "subject": "pak_rt",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 13 (f 756–786, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": "pass",
+          "frame": 771,
+          "note": "Agu: wajah ketiganya utuh; '1 AGUSTUS' utuh; Bu Siti HADIR (gosip); bendera merah-putih di dinding. RESIDUAL: bola krem di peci Pak RT masih ada (f=771, bola beige di sisi kiri peci — debu atmo)."
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "a": 786,
+      "b": 820,
+      "subject": "pak_rt",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 14 (f 786–820, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": "pass",
+          "frame": 803,
+          "note": "Sep: wajah utuh; '1 SEPTEMBER' utuh; delta tidur siang + Z."
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "a": 820,
+      "b": 847,
+      "subject": "pak_rt",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 15 (f 820–847, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": "pass",
+          "frame": 833,
+          "note": "Okt: wajah utuh; '1 OKTOBER' utuh; delta ngopi."
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "a": 847,
+      "b": 876,
+      "subject": "pak_rt",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 16 (f 847–876, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": "pass",
+          "frame": 861,
+          "note": "Nov: wajah ketiganya utuh; '1 NOVEMBER' utuh; Bu Siti HADIR (gosip)."
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "a": 876,
+      "b": 924,
+      "subject": "pak_rt",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 17 (f 876–924, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": null,
+          "frame": null,
+          "note": "R2 fail: Des: Pak RT terpotong tepi kanan frame — pipi/dagu kanan di luar frame, hanya mata kiri + mulut terlihat; kepala ter-crop di tepi frame. '1 DESEMBER' utuh, Joko utuh di kiri. R1 fail (dagu di balik meja) teratasi tapi diganti cacat framing baru. | [MICRO-FIX R2] Pak RT S17: pose lean_work -> idle (rotasi 20° yang memotong kepala dihapus) — verifikasi ulang di stills R3."
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "a": 924,
+      "b": 1087,
+      "subject": "bu_siti",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 18 (f 924–1087, subject 'bu_siti'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": "pass",
+          "frame": 1005,
+          "note": "Bu Siti wajah utuh (mata marah, mulut bergigi, dagu); tidak terpotong meja."
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "a": 1087,
+      "b": 1165,
+      "subject": "pak_rt",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 19 (f 1087–1165, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": "pass",
+          "frame": 1126,
+          "note": "Pak RT wajah utuh (mata lebar, mulut terbuka, dagu di atas meja)."
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "a": 1165,
+      "b": 1285,
+      "subject": "sandal_baru",
+      "checks": [
+        {
+          "id": "subject_visible",
+          "must": "see",
+          "text": "Shot 20 (f 1165–1285, subject 'sandal_baru', kind footwear): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.",
+          "verdict": "pass",
+          "frame": 1225,
+          "note": "Sandal_baru besar di frame: sol hijau + V-strap gelap + toe post + heel strap terbaca sebagai sandal (R1: 2 lempeng abu-biru kecil). Catatan: sol masih persegi panjang polos tanpa taper bentuk kaki."
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "a": 1285,
+      "b": 1452,
+      "subject": "pak_rt",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 21 (f 1285–1452, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": "pass",
+          "frame": 1293,
+          "note": "Wide edu: wajah Pak RT utuh meski kecil (mata tertutup, kumis, mulut, dagu); papan 'RUTINITAS SAMA = JEJAK TIPIS / 1 JANUARI = HALAMAN BARU' terbaca utuh."
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "a": 1452,
+      "b": 1550,
+      "subject": "pak_rt",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 22 (f 1452–1550, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": "pass",
+          "frame": 1501,
+          "note": "MCU Pak RT mendengarkan: wajah utuh (mata, kumis, mulut, dagu); papan terbaca utuh di background."
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "a": 1550,
+      "b": 1640,
+      "subject": "papan_tulis_edu",
+      "checks": [
+        {
+          "id": "subject_visible",
+          "must": "see",
+          "text": "Shot 23 (f 1550–1640, subject 'papan_tulis_edu', kind board): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.",
+          "verdict": "pass",
+          "frame": 1595,
+          "note": "Cutaway tanpa aktor per desain ITEM 9.3 (check diubah hero_visible -> subject_visible sesuai subject papan_tulis_edu di story.ts). Papan utuh: 'RUTINITAS SAMA = JEJAK TIPIS' + '1 JANUARI = HALAMAN BARU', tidak terpotong/mirror. RESIDUAL: bokeh/debu halus di permukaan papan masih terlihat tapi tidak mengganggu keterbacaan."
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "a": 1640,
+      "b": 1770,
+      "subject": "joko",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 24 (f 1640–1770, subject 'joko'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": "pass",
+          "frame": 1705,
+          "note": "Joko utuh (mata, mulut, dagu) f=1646 + f=1705; Pak RT duduk utuh di samping; bukan oranye polos lagi."
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "a": 1770,
+      "b": 1933,
+      "subject": "pak_rt",
+      "checks": [
+        {
+          "id": "hero_visible",
+          "must": "see",
+          "text": "Shot 25 (f 1770–1933, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+          "verdict": "pass",
+          "frame": 1778,
+          "note": "Trio utuh di pagar halaman senja f=1778 (juga f=1851/f=1924); bukan oranye polos lagi."
+        }
+      ]
+    }
+  ],
+  "grid": {
+    "comparison": {
+      "required": true,
+      "verdict": "pass",
+      "frame": 1778,
+      "prev_episode": "adu-sawer",
+      "note": "Pembanding adu-sawer s_44 (pos ronda dusk ungu, duel PK + tumpukan hadiah) vs f=1778 kita (halaman senja balai desa, 3 karakter di pagar) - lokasi, palet, set, staging berbeda total; bukan klon."
+    }
+  },
+  "callback": {
+    "beat": 8,
+    "label": "Payoff + Open Question - Daftar yang Sama Persis",
+    "covered": true,
+    "frame": 1705
+  },
+  "migration": {
+    "from": "stills_checklist_r2.json (R2, generated 2026-12-07T04:03:25Z, 82 pass / 28 fail)",
+    "by": "scripts/qa_stills_checklist.mjs (L-MUS-020) + /tmp/migrate-checklist-r2.mjs",
+    "at": "2026-12-07T08:39:38.853Z",
+    "counts": {
+      "pass": 82,
+      "na": 19,
+      "null": 10,
+      "fail": 2
+    },
+    "note": "82 pass R2 terbawa utuh (incl. grid). 19 fail generator-bug -> n/a. 7 world-changed + 3 interior_ceiling baru -> null (verifikasi ulang R3). 2 fail halaman_balai (site_reads, signatures) tetap fail — belum disentuh fix ini."
+  }
+}

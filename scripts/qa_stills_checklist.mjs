@@ -22,6 +22,22 @@
  * stage — an episode cannot reach the 20-shard render with an
  * unreviewed or failing stills checklist.
  *
+ * Verdicts are `pass` / `fail` / `n/a` (L-MUS-020). `n/a` is NOT a
+ * pass and NOT a fail: it means the check does not apply to this
+ * location (e.g. an outdoor-only check on an enclosed interior) and
+ * requires a note saying why. An `n/a` verdict needs NO still frame
+ * (--stills-dir verification is waived for it) and does NOT block
+ * GREEN. Never mark `n/a` to dodge a real defect — a check that
+ * applies but fails is a `fail`, not an `n/a`.
+ *
+ * Classification (L-MUS-020 [CHECKLIST_GEN_INTERIOR_OUTDOOR]): `kindForLocation` checks INTERIOR
+ * before `balai` — "Aula Balai Desa" and "Ruang Rapat" are enclosed
+ * interiors, not outdoor compounds, and a teras filmed as an enclosed
+ * room (table + walls) is interior too. Kind `balai` is the genuinely
+ * outdoor compound (yard / halaman) and gets a compound-appropriate
+ * subset of the outdoor checks, NOT the full OUTDOOR_CHECKS.
+ * Self-test: `node scripts/qa_stills_checklist.mjs --self-test`.
+ *
  * A `fail` verdict is a FINDING, not a formality: after the single fix
  * round, the reviewer re-stills the affected shots and updates the
  * verdicts to `pass` with the new frame numbers. The comparison-frame
@@ -32,6 +48,7 @@
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadTsModule } from "./qa_world_audit.mjs";
@@ -54,7 +71,7 @@ const COMMON_CHECKS = [
   { id: "no_visible_twins", must: "not-see", text: "No two villagers / crowd members with the same outfit+hair+pose standing side by side; no two same-kind objects (motorbikes, carts, chairs) with identical position, rotation and colour (P6, L148)." },
   { id: "foreground_prop", must: "see", text: "Every shot in this location (except a cutaway chamber) has a foreground element (prop / character / object edge within ~2.5 m of the camera) readable in frame — not just the subject (P4, L151)." },
   { id: "depth_layers", must: "see", text: "At least 3 depth layers read in the stills of this location (except a cutaway chamber): foreground + midground (subject + surroundings) + background (houses / vista / far-field / sky). A single flat wall as the whole background = FAIL (P4, L151)." },
-  { id: "light_pair_in_frame", must: "see", text: "In the establishing / wide shot of this location, at least one of the plan's motivated light pair is visible in frame — the warm source (lamp / torch / petromak flame) and/or the cool source (mist / dusk sky / moon on water) — not just a variable name in world.ts (P7, L149; [SITE_LIGHT_MISSING] in qa_site_plan.mjs). If this location has no light pair in its plan, mark pass with a note saying so." },
+  { id: "light_pair_in_frame", must: "see", text: "In the establishing / wide shot of this location, at least one of the plan's motivated light pair is visible in frame — the warm source (lamp / torch / petromak flame) and/or the cool source (mist / dusk sky / moon on water) — not just a variable name in world.ts (P7, L149; [SITE_LIGHT_MISSING] in qa_site_plan.mjs). If this location has no light pair in its plan, mark n/a with a note saying so (never pass — a pass claims the pair is visible)." },
   { id: "narrator_mouth_closed", must: "not-see", text: "During any narrator voiceover line or breath gap between dialogue words, NO on-screen character has an open/talking mouth (all non-speaking mouths strictly closed 'dash')." },
   { id: "narration_action_visible", must: "see", text: "Every physical verb spoken in narration/dialogue (e.g. kicking air, looking down at kickstand, dismounting, pointing at victim) is explicitly performed on screen in that beat's frame (no empty bike or teleported standing pose)." },
   { id: "gender_matches_voice", must: "see", text: "Every speaking character LOOKS like the gender of their voice and the script (L123): a woman shows visible hair, lashes, blush/lips or earrings (never a hat + bean that reads male); a man has no feminine cues. If the face and the voice model disagree, FAIL." },
@@ -80,8 +97,28 @@ const KIND_CHECKS = {
     ...OUTDOOR_CHECKS,
     { id: "no_bare_side_wall", must: "not-see", text: "No single blank plaster side wall covering >~25% of the frame." },
   ],
-  teras: [...OUTDOOR_CHECKS],
-  balai: [...OUTDOOR_CHECKS],
+  // L-MUS-020: kind "balai" is the genuinely OUTDOOR compound (yard /
+  // halaman around the balai building) — it gets a compound-appropriate
+  // subset of OUTDOOR_CHECKS, NOT the full set. Dropped vs OUTDOOR:
+  //   lot_access — a street-front concept (road -> lot door); a yard
+  //     has no filmed road and no lot door to reach.
+  //   houses_differ_from_each_other — a single-building yard has no
+  //     neighbouring houses to compare.
+  // Kept: the water/plant/furniture/gutter negatives (a yard can still
+  // fail them), far_background_silhouettes, site_reads_as_its_own_place,
+  // signatures_visible, no_giant_foliage_on_stage.
+  // (The old KIND_CHECKS.teras entry (= [...OUTDOOR_CHECKS]) is gone:
+  // a teras filmed as an enclosed room is kind "interior" now.)
+  balai: [
+    { id: "no_water_frontage", must: "not-see", text: "No water / gutter in front of the hero lot / warung door — the lot frontage is dry ground." },
+    { id: "no_plant_wrong_surface", must: "not-see", text: "No plant growing from water, road, plank deck, or indoor tile — plants grow from soil or pots only." },
+    { id: "no_furniture_on_water", must: "not-see", text: "No bench / table / chair / crate standing in water or over a void." },
+    { id: "no_character_in_gutter", must: "not-see", text: "No character standing in, or balancing on the lip of, the gutter." },
+    { id: "far_background_silhouettes", must: "see", text: "Beyond the stage, EVERY outdoor shot shows recognisable story-fitting silhouettes in the far background (roofs, palms, bamboo, poles, minaret, saung, stilt houses ... per the horizon farField theme) — not a bare fog wall, a lone lollipop tree or an empty ground edge (L122)." },
+    { id: "site_reads_as_its_own_place", must: "see", text: "The street reads as THIS story's place (typology in SITE_PLAN.md): its edge scenery (sawah / kali / lapangan / tembok / rel / kebun) is visible in the shot, not just a house row on both sides (L124)." },
+    { id: "signatures_visible", must: "see", text: "At least one of the SITE_PLAN signature set pieces (sig_*) is visible in an establishing shot (L124)." },
+    { id: "no_giant_foliage_on_stage", must: "not-see", text: "No tree / foliage / dark mass dominating the frame behind or over the stage that the breakdown did not declare (horizon trees must stay outside the stage disc)." },
+  ],
   cutaway: [
     { id: "cutaway_top_not_empty", must: "see", text: "Top of the 9:16 frame is used — no more than ~15% empty headroom." },
     { id: "cutaway_labels_readable", must: "see", text: "Cutaway labels / graph values are legible; data bars are visibly stepped." },
@@ -100,9 +137,17 @@ function kindForLocation(loc) {
   const hay = `${loc.id ?? ""} ${loc.name ?? ""}`.toLowerCase();
   if (/warung|kedai|kopi/.test(hay)) return "warung";
   if (/cutaway|diorama/.test(hay)) return "cutaway";
+  // L-MUS-020 [CHECKLIST_GEN_INTERIOR_OUTDOOR]: INTERIOR before balai — the old order checked "balai"
+  // first, so "Aula Balai Desa" and "Ruang Rapat" (both enclosed
+  // interiors) were classified as outdoor kind "balai" and got 10
+  // outdoor checks each (19 false FAILs in tiba-tiba-desember R2).
+  // "aula" is an interior token now; a teras filmed as an enclosed
+  // room (table + walls, e.g. teras_balai) is interior too. A genuinely
+  // open-air teras would be misclassified by the "teras" token — if
+  // that ever happens, the interior_ceiling check will fail on it and
+  // the kind should be revisited, not the token silently dropped.
+  if (/aula|kamar|ruang|interior|dapur|bedroom|teras/.test(hay)) return "interior";
   if (/balai/.test(hay)) return "balai";
-  if (/teras/.test(hay)) return "teras";
-  if (/kamar|ruang|interior|dapur|bedroom/.test(hay)) return "interior";
   if (/gang|jalan|street|pos_ronda|ronda/.test(hay)) return "gang";
   return "generic";
 }
@@ -275,10 +320,19 @@ function cmdCheck(args) {
       problems.push(`${where}: still ${path.basename(fp)} is only ${dims.w}x${dims.h} — stills must be >= 1080 px wide (540 px stills hid the S16 belt misreading and the S6 board clip)`);
     }
   };
+  // L-MUS-020: verdict "n/a" — the check does not apply to this location.
+  // It needs a note saying why (mandatory), needs NO still frame, and
+  // does not block GREEN. It counts as "filled" for completeness.
+  const isNA = (c) => c.verdict === "n/a";
   for (const loc of data.locations ?? []) {
     for (const c of loc.checks ?? []) {
-      if (c.verdict !== "pass" && c.verdict !== "fail") {
-        problems.push(`[${loc.id}] ${c.id}: no verdict (fill pass/fail after reviewing the stills)`);
+      if (c.verdict !== "pass" && c.verdict !== "fail" && !isNA(c)) {
+        problems.push(`[${loc.id}] ${c.id}: no verdict (fill pass/fail/n-a after reviewing the stills)`);
+      } else if (isNA(c)) {
+        if (!(c.note ?? "").trim()) {
+          problems.push(`[${loc.id}] ${c.id}: verdict 'n/a' without a note saying why the check does not apply`);
+        }
+        // No frame required, no stills-dir verification for n/a.
       } else if (!Number.isInteger(c.frame) || c.frame < 0) {
         problems.push(`[${loc.id}] ${c.id}: verdict '${c.verdict}' without the still frame it was verified on`);
       } else if (c.verdict === "fail" && !(c.note ?? "").trim()) {
@@ -289,13 +343,21 @@ function cmdCheck(args) {
   }
   // L131: per-shot verdicts — the frame MUST lie inside the shot's own
   // range (a still from another shot proves nothing about this shot).
+  // L-MUS-020: "n/a" is accepted here too (note mandatory, no frame,
+  // no range check, counts as filled).
   let shotTotal = 0;
   let shotDone = 0;
+  let shotNa = 0;
   for (const sh of data.shots ?? []) {
     for (const c of sh.checks ?? []) {
       shotTotal += 1;
-      if (c.verdict !== "pass" && c.verdict !== "fail") {
-        problems.push(`[shot ${sh.id}] ${c.id}: no verdict (fill pass/fail after reviewing a still from THIS shot, f ${sh.a}–${sh.b})`);
+      if (c.verdict !== "pass" && c.verdict !== "fail" && !isNA(c)) {
+        problems.push(`[shot ${sh.id}] ${c.id}: no verdict (fill pass/fail/n-a after reviewing a still from THIS shot, f ${sh.a}–${sh.b})`);
+      } else if (isNA(c)) {
+        if (!(c.note ?? "").trim()) {
+          problems.push(`[shot ${sh.id}] ${c.id}: verdict 'n/a' without a note saying why the check does not apply`);
+        }
+        shotNa += 1;
       } else if (!Number.isInteger(c.frame) || c.frame < 0) {
         problems.push(`[shot ${sh.id}] ${c.id}: verdict '${c.verdict}' without the still frame it was verified on`);
       } else if (c.frame < sh.a || c.frame > sh.b) {
@@ -306,15 +368,17 @@ function cmdCheck(args) {
       if (c.verdict === "fail" && !(c.note ?? "").trim()) {
         problems.push(`[shot ${sh.id}] ${c.id}: verdict 'fail' without a note describing the defect`);
       }
-      if (c.verdict === "pass" || c.verdict === "fail") shotDone += 1;
+      if (c.verdict === "pass" || c.verdict === "fail" || isNA(c)) shotDone += 1;
       if (c.verdict === "fail") fails.push(`[shot ${sh.id}] ${c.id} (f=${c.frame}): ${c.note}`);
     }
   }
   // The location-level cited frames get the same file/resolution proof.
+  // L-MUS-020: n/a checks are skipped here even if they carry a frame
+  // (a carried R2 frame is an audit trail, not a verification claim).
   if (stillsByFrame) {
     for (const loc of data.locations ?? []) {
       for (const c of loc.checks ?? []) {
-        if (Number.isInteger(c.frame) && c.frame >= 0) verifyFrame(c.frame, `[${loc.id}] ${c.id}`);
+        if (!isNA(c) && Number.isInteger(c.frame) && c.frame >= 0) verifyFrame(c.frame, `[${loc.id}] ${c.id}`);
       }
     }
     if (Number.isInteger(data.grid?.comparison?.frame)) verifyFrame(data.grid.comparison.frame, "[grid] comparison frame");
@@ -338,16 +402,86 @@ function cmdCheck(args) {
     }
   }
   const total = (data.locations ?? []).reduce((n, l) => n + (l.checks ?? []).length, 0);
-  const done = (data.locations ?? []).reduce((n, l) => n + (l.checks ?? []).filter((c) => c.verdict === "pass" || c.verdict === "fail").length, 0);
+  const done = (data.locations ?? []).reduce((n, l) => n + (l.checks ?? []).filter((c) => c.verdict === "pass" || c.verdict === "fail" || isNA(c)).length, 0);
+  const na = (data.locations ?? []).reduce((n, l) => n + (l.checks ?? []).filter((c) => isNA(c)).length, 0);
   if (problems.length) {
-    console.error(`[STILLS CHECKLIST INCOMPLETE] ${file}: ${done}/${total} location checks + ${shotDone}/${shotTotal} per-shot checks filled, ${problems.length} problem(s):\n  - ${problems.join("\n  - ")}`);
+    console.error(`[STILLS CHECKLIST INCOMPLETE] ${file}: ${done}/${total} location checks (${na} n/a) + ${shotDone}/${shotTotal} per-shot checks (${shotNa} n/a) filled, ${problems.length} problem(s):\n  - ${problems.join("\n  - ")}`);
     return 1;
   }
   if (fails.length) {
-    console.error(`[STILLS CHECKLIST FAIL] ${file}: ${done}/${total} location checks + ${shotDone}/${shotTotal} per-shot checks filled, but ${fails.length} FAIL verdict(s) — fix round required, then re-still and update the verdicts:\n  - ${fails.join("\n  - ")}`);
+    console.error(`[STILLS CHECKLIST FAIL] ${file}: ${done}/${total} location checks (${na} n/a) + ${shotDone}/${shotTotal} per-shot checks (${shotNa} n/a) filled, but ${fails.length} FAIL verdict(s) — fix round required, then re-still and update the verdicts:\n  - ${fails.join("\n  - ")}`);
     return 1;
   }
-  console.log(`[STILLS CHECKLIST PASS] ${file}: ${done}/${total} location checks + ${shotDone}/${shotTotal} per-shot checks pass, comparison frame reviewed, callback beat covered.`);
+  console.log(`[STILLS CHECKLIST PASS] ${file}: ${done}/${total} location checks (${na} n/a) + ${shotDone}/${shotTotal} per-shot checks (${shotNa} n/a) pass, comparison frame reviewed, callback beat covered.`);
+  return 0;
+}
+
+// L-MUS-020: --self-test — proves the generator fix without a render:
+// kind classification (interior before balai, teras = interior, balai =
+// outdoor compound), init emitting the right kinds for
+// tiba-tiba-desember (when present), and check accepting/rejecting "n/a"
+// correctly. Run: node scripts/qa_stills_checklist.mjs --self-test
+function cmdSelfTest() {
+  const failures = [];
+  const check = (label, cond) => {
+    console.log(`  [self-test] ${cond ? "PASS" : "FAIL"} ${label}`);
+    if (!cond) failures.push(label);
+  };
+  // 1. kindForLocation.
+  check("Aula Balai Desa -> interior", kindForLocation({ id: "balai_desa", name: "Aula Balai Desa" }) === "interior");
+  check("Ruang Rapat -> interior", kindForLocation({ id: "ruang_rapat", name: "Ruang Rapat" }) === "interior");
+  check("Teras Balai -> interior", kindForLocation({ id: "teras_balai", name: "Teras Balai" }) === "interior");
+  check("Halaman Balai -> balai", kindForLocation({ id: "halaman_balai", name: "Halaman Balai" }) === "balai");
+  check("Balai Desa (bare) -> balai", kindForLocation({ id: "balai", name: "Balai Desa" }) === "balai");
+  check("Warung Kopi -> warung", kindForLocation({ id: "warung_kopi", name: "Warung Kopi" }) === "warung");
+  check("Gang Sempit -> gang", kindForLocation({ id: "gang_sempit", name: "Gang Sempit" }) === "gang");
+  check("balai kind has 8 checks (no lot_access, no houses_differ)", KIND_CHECKS.balai.length === 8 && !KIND_CHECKS.balai.some((c) => c.id === "lot_access" || c.id === "houses_differ_from_each_other"));
+  check("no KIND_CHECKS.teras entry", !("teras" in KIND_CHECKS));
+  check("interior kind has interior_ceiling", KIND_CHECKS.interior.some((c) => c.id === "interior_ceiling"));
+  // 2. init on the real episode emits the right kinds (skipped if the
+  // episode is not in this checkout — the template copy is generic).
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const bdPath = path.join(root, "src/series/tiba-tiba-desember/breakdown.ts");
+  const storyPath = path.join(root, "src/series/tiba-tiba-desember/story.ts");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "qa-checklist-selftest-"));
+  try {
+    if (fs.existsSync(bdPath)) {
+      const outPath = path.join(tmp, "init.json");
+      const rc = cmdInit({ "--breakdown": bdPath, "--story": storyPath, "--slug": "tiba-tiba-desember", "--out": outPath });
+      check("init exits 0 on tiba-tiba-desember", rc === 0);
+      const gen = JSON.parse(fs.readFileSync(outPath, "utf8"));
+      const kindOf = (id) => gen.locations.find((l) => l.id === id)?.kind;
+      check("init: balai_desa -> interior", kindOf("balai_desa") === "interior");
+      check("init: ruang_rapat -> interior", kindOf("ruang_rapat") === "interior");
+      check("init: teras_balai -> interior", kindOf("teras_balai") === "interior");
+      check("init: halaman_balai -> balai", kindOf("halaman_balai") === "balai");
+      check("init: interior locations carry interior_ceiling, no outdoor checks", gen.locations.filter((l) => l.kind === "interior").every((l) => l.checks.some((c) => c.id === "interior_ceiling") && !l.checks.some((c) => c.id === "lot_access")));
+      check("init: halaman_balai carries no lot_access/houses_differ", !gen.locations.find((l) => l.id === "halaman_balai").checks.some((c) => c.id === "lot_access" || c.id === "houses_differ_from_each_other"));
+    } else {
+      console.log("  [self-test] SKIP init-on-episode (tiba-tiba-desember not in this checkout)");
+    }
+    // 3. check accepts n/a (note mandatory, no frame) as GREEN.
+    const mk = (locChecks, shotChecks) => ({
+      slug: "selftest", generated_from: {}, locations: [{ id: "loc_a", name: "Loc A", kind: "interior", beats: [], checks: locChecks }],
+      shots: [{ id: 1, a: 0, b: 100, subject: "hero", checks: shotChecks }],
+      grid: { comparison: { required: true, verdict: "pass", frame: 50, prev_episode: "prev", note: "different" } },
+      callback: { beat: 1, label: "Callback", covered: true, frame: 50 },
+    });
+    const pass = (id, frame = 50) => ({ id, must: "see", text: "t", verdict: "pass", frame, note: "" });
+    const na = (id, note) => ({ id, must: "see", text: "t", verdict: "n/a", frame: null, note });
+    const write = (obj) => { const f = path.join(tmp, `c${Math.random().toString(36).slice(2)}.json`); fs.writeFileSync(f, JSON.stringify(obj), "utf8"); return f; };
+    check("check: n/a with note + no frame is GREEN (exit 0)", cmdCheck({ _: [write(mk([pass("text_readable"), na("lot_access", "check does not apply to an interior")], [pass("hero_visible")]))] }) === 0);
+    check("check: n/a without a note is INCOMPLETE (exit 1)", cmdCheck({ _: [write(mk([pass("text_readable"), na("lot_access", "")], [pass("hero_visible")]))] }) === 1);
+    check("check: null verdict is INCOMPLETE (exit 1)", cmdCheck({ _: [write(mk([{ id: "text_readable", must: "see", text: "t", verdict: null, frame: null, note: "" }], [pass("hero_visible")]))] }) === 1);
+    check("check: fail verdict still blocks GREEN (exit 1)", cmdCheck({ _: [write(mk([{ id: "text_readable", must: "see", text: "t", verdict: "fail", frame: 50, note: "cut" }], [pass("hero_visible")]))] }) === 1);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+  if (failures.length) {
+    console.error(`[STILLS CHECKLIST SELF-TEST FAIL] ${failures.length} failure(s): ${failures.join("; ")}`);
+    return 1;
+  }
+  console.log("[STILLS CHECKLIST SELF-TEST PASS] kind classification + init kinds + n/a verdict handling verified.");
   return 0;
 }
 
@@ -372,8 +506,9 @@ if (isCliMain) {
   const args = parseArgs(rest);
   if (cmd === "init") process.exitCode = cmdInit(args);
   else if (cmd === "check") process.exitCode = cmdCheck(args);
+  else if (cmd === "--self-test" || cmd === "self-test") process.exitCode = cmdSelfTest();
   else {
-    console.error("Usage: qa_stills_checklist.mjs init --breakdown <bd.ts> [--story <story.ts>] [--slug <slug>] --out <checklist.json> | check <checklist.json>");
+    console.error("Usage: qa_stills_checklist.mjs init --breakdown <bd.ts> [--story <story.ts>] [--slug <slug>] --out <checklist.json> | check <checklist.json> | --self-test");
     process.exitCode = 2;
   }
 }

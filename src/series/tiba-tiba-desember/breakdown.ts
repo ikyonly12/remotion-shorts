@@ -141,7 +141,7 @@ export const KIPAS_POS: V3 = [0.4, 0, -5.0]; // [FIX 2026-12-07] layout_search.m
 export const BENDERA_POS: V3 = [0.85, 2.2, -5.85]; // [FIX 2026-12-07] x 1.15 -> 0.85: [SILHOUETTE] kipas & bendera ndcDx 0.024 di montase (kipas +0.75, bendera +0.76 segaris) — bendera digeser barat; di atas kepala aktor (y 2.2) jadi tetap terlihat, tidak tertutup Pak RT; di S19 ndcDx kipas-bendera 0.14.
 export const PAPAN_TULIS_POS: V3 = [9, 0, -5.85];
 export const MEJA_TERAS_POS: V3 = [0, 0, 3.5];
-export const BUKU_BARU_POS: V3 = [-0.2, 0.75, 3.5];
+export const BUKU_BARU_POS: V3 = [0.35, 0.75, 3.2]; // [FIX 2026-12-07 R2] x -0.2 -> 0.35, z 3.5 -> 3.2: di S24 buku setengah keluar frame kiri (NDC x -1.25..-0.41 di u=0.5); di x 0.35 buku utuh di frame di semua u (NDC ~-0.45..+0.39), masih di atas meja teras (x -0.7..0.7, z 3.05..3.95). z 3.2 = tepi depan meja: tangan Pak RT (x ~0.31, z 2.87) jatuh tepat di atas halaman — pena menyentuh buku, aksi "menulis" terbaca. Bukan kolom montase — buku ini di teras, di belakang kamera montase.
 // Ambient (LIVED_IN_DENSITY: >= 1 per lokasi, >= 6 total).
 export const POT_BALAI_BARAT_POS: V3 = [-3.6, 0, -5.5];
 export const POT_BALAI_TIMUR_POS: V3 = [3.6, 0, -5.5];
@@ -286,7 +286,7 @@ const AFTERNOON = { timeOfDay: "midday" as const, weather: "clear" as const, ton
 export const STORY_BEATS: StoryBeat[] = [
   {
     id: 1, label: "Hook — Setahun Ngapain Aja Ya, Tiba-tiba Desember", locationId: "balai_desa", mood: MORNING_MIST,
-    camera: { pos: [-1.1, 1.56, -3.02], look: [-0.9, 1.45, -4.6], fov: 42, roll: 0 }, // [FIX 2026-12-07] S1 crash-zoom end: fromPos -1.18, toFov 42 (dulu 36; kalender "1 DESEMBER" terpotong tepi kiri).
+    camera: { pos: [-0.9, 1.56, -2.73], look: [-0.9, 1.45, -4.6], fov: 48, roll: 0 }, // [FIX 2026-12-07 R2] S1 crash-zoom end: fromPos [-0.9,1.6,-2.0], toFov 48 (dulu -1.18/-2.4/42; kalender "1" terpotong ~95% di tepi kiri R2 — teks band 0.97 m di font fallback DejaVu, lebih lebar dari asumsi probe lama).
     beatIntent: "Hook number_shock: crash zoom MCU Pak RT menatap kalender '1 DESEMBER' lalu menoleh ke kamera — kalimat hook selesai sebelum detik ke-3 (kata pertama 0.70 dtk). Beat camera is the S1 crash-zoom end.",
     speakingActor: { id: "pak_rt", pos: PAK_RT_KALENDER_BASE, isDialogue: false },
     maxSinglePoseSec: 1.7,
