@@ -1,0 +1,10 @@
+{
+  "area": "skill-templates-paper",
+  "owner": "antigravity",
+  "paths": [
+    ".agents/skills/toon-3d-story-shorts/templates"
+  ],
+  "since": "2026-12-07T10:09:58Z",
+  "expires": "2026-12-07T11:09:58Z",
+  "note": "Fase 5a.3: sync paperworld & L-AGY-002..006"
+}
