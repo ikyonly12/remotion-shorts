@@ -86,7 +86,7 @@ export type MontageMonth = {
 
 export const MONTASE_MONTHS: MontageMonth[] = [
   { month: "Januari", light: "pagi_cerah", delta: "kopi panas beruap; buku resolusi baru di meja", action: "ngopi" },
-  { month: "Februari", light: "hujan_rintik", delta: "payung bersandar di pintu; rintik di jendela", action: "ngopi" },
+  { month: "Februari", light: "hujan_rintik", delta: "payung bersandar di tepi meja; rintik di jendela", action: "ngopi" },
   { month: "Maret", light: "pagi_terik", delta: "gelas es teh menggantikan cangkir kopi", action: "ngopi" },
   { month: "April", light: "siang_menyengat", delta: "tirai jendela setengah tertutup", action: "tidur_siang" },
   { month: "Mei", light: "pagi", delta: "koran baru di meja", action: "gosip" },
@@ -94,21 +94,27 @@ export const MONTASE_MONTHS: MontageMonth[] = [
   { month: "Juli", light: "siang", delta: "kipas angin menyala + es teh", action: "ngopi" },
   { month: "Agustus", light: "pagi", delta: "bendera kecil 17-an di dinding", action: "gosip" },
   { month: "September", light: "sore_mendung", delta: "sarung jadi selimut", action: "tidur_siang" },
-  { month: "Oktober", light: "pagi", delta: "daun kering di ambang jendela", action: "ngopi" },
-  { month: "November", light: "hujan_deras", delta: "payung + jas hujan di pintu", action: "gosip" },
+  { month: "Oktober", light: "pagi", delta: "daun kering di tepi meja", action: "ngopi" },
+  { month: "November", light: "hujan_deras", delta: "payung bersandar di tepi meja; cahaya paling gelap", action: "gosip" },
   { month: "Desember", light: "pagi_rapat", delta: "meja penuh warga; buku resolusi terbuka", action: "rapat" },
 ];
 
 // ---------------------------------------------------------------------------
 // Shared world landmarks (single source of truth — world.ts imports these).
 // Aula: meja rapat [0,-2.5], Pak RT duduk sisi utara [0.6,-3.3] menghadap
-// selatan (ke kamera), Joko [-0.6,-3.3]; kalender berdiri [-1.6,-5.3]
-// (nama bulan >= 0.5 m, terbaca di still); S1: Pak RT berdiri [-0.9,-4.6]
-// menghadap selatan, kalender di belakangnya.
+// selatan (ke kamera), Joko [-0.6,-3.3]; kalender berdiri [-0.8,-5.3]
+// (band nama bulan "1 <BULAN>" 1.4 m di atas halaman, terbaca di still);
+// S1: Pak RT berdiri [-0.9,-4.6] menghadap selatan, kalender di belakangnya.
+// [FIX 2026-12-07] Kalender digeser -1.6 -> -0.8 (tengah frame montase);
+// payung/kipas/bendera dipindah KE DALAM frame montase (dulu di sudut
+// ruangan, tak pernah terlihat); Bu Siti gosip duduk di [0,-3.3] (tengah
+// meja, dalam frame) via BU_SITI_MONTAGE_BASE — BU_SITI_BASE [-1.8,-2.0]
+// tetap untuk S18 (di luar frame montase).
 // ---------------------------------------------------------------------------
 export const PAK_RT_BASE: V3 = [0.6, 0, -3.3];
 export const PAK_RT_KALENDER_BASE: V3 = [-0.9, 0, -4.6];
 export const BU_SITI_BASE: V3 = [-1.8, 0, -2.0];
+export const BU_SITI_MONTAGE_BASE: V3 = [0, 0, -3.3]; // kursi tengah sisi utara meja (antara Pak RT [0.6] dan Joko [-0.6]) — HANYA untuk bulan gosip montase (Mei/Agu/Nov); S18 tetap pakai BU_SITI_BASE.
 export const JOKO_BASE: V3 = [1.8, 0, -2.0];
 export const JOKO_MONTAGE_BASE: V3 = [-0.6, 0, -3.3];
 export const CROWD_POS: V3[] = [
@@ -120,18 +126,19 @@ export const PAK_RT_RAPAT_BASE: V3 = [7.6, 0, -3.2];
 export const PAK_RT_TERAS_BASE: V3 = [0, 0, 2.9];
 export const JOKO_TERAS_BASE: V3 = [0.7, 0, 2.9]; // S24: stands beside seated Pak RT on the table's north side, reporting — NOT 1.5 m east of the table (old [1.5, 0, 3.4] put his head outside the 9:16 orbit frame at every u, qa_camera G11 ndc x 1.46->2.52).
 export const PAK_RT_HALAMAN_BASE: V3 = [0, 0, 10];
-export const JOKO_HALAMAN_BASE: V3 = [1.2, 0, 10];
-export const BU_SITI_HALAMAN_BASE: V3 = [-1.2, 0, 10];
+export const JOKO_HALAMAN_BASE: V3 = [0.7, 0, 10]; // [FIX 2026-12-07] 1.2 -> 0.7: trio 1.4 m (bukan 2.4 m) supaya ketiganya muat di frame S25 (fov 50, travel ±1.5).
+export const BU_SITI_HALAMAN_BASE: V3 = [-0.7, 0, 10]; // [FIX 2026-12-07] -1.2 -> -0.7 (alasan sama).
 export const MEJA_BALAI_POS: V3 = [0, 0, -2.5];
-export const KALENDER_POS: V3 = [-1.6, 0, -5.3];
-export const BUKU_RESOLUSI_POS: V3 = [0.45, 0.8, -2.75];
-export const CANGKIR_POS: V3 = [-0.45, 0.8, -2.25];
-export const KORAN_POS: V3 = [-0.45, 0.8, -2.8];
-export const SANDAL_BARU_POS: V3 = [0.55, 0.8, -2.05];
+export const KALENDER_POS: V3 = [-0.8, 0, -5.3]; // [FIX 2026-12-07] -1.6 -> -0.8: band "1 DESEMBER" harus utuh di frame S1 + montase (dulu terpotong tepi kiri, terbaca "EM").
+export const BUKU_RESOLUSI_POS: V3 = [0.65, 0.8, -3.05]; // [FIX 2026-12-07] layout_search.mjs: buku di depan Pak RT (0.6,-3.3), kolom montase +0.71 — penuh di frame (<=0.85), terpisah dari bendera 0.15.
+export const CANGKIR_POS: V3 = [-0.3, 0.8, -2.4]; // [FIX 2026-12-07] layout_search.mjs: z -2.25 -> -2.40 — kolom montase -0.39, terpisah dari kalender 0.18; S2 terpisah dari sandal 0.13 (beda z).
+export const KORAN_POS: V3 = [-0.2, 0.8, -3.05]; // [FIX 2026-12-07] layout_search.mjs: x 0.0 -> -0.20 — kolom montase -0.22 (x 0.0 segaris dengan sandal_putus, ndcDx 0.000); z -3.05, jarak ke buku 0.85.
+export const SANDAL_BARU_POS: V3 = [0.35, 0.8, -2.3]; // [FIX 2026-12-07] layout_search.mjs: x 0.25/z -2.05 -> 0.35/-2.30 — jarak ke sandal_putus 0.56 (>=0.52); kolom montase +0.46; S20 menatap langsung, sol 487 px.
+// [FIX 2026-12-07] Posisi prop meja + dinding dicari oleh layout_search.mjs (random 400k + hill climb 120k, replikasi persis [CLEARANCE] rA+rB+0.22 + [SILHOUETTE] ndcDx>=0.08 di keenam kamera beat + sightline S20 + kipas terlihat di montase): kolom montase payung -0.85 / kalender -0.57 / cangkir -0.39 / koran -0.22 / sandal_putus 0.00 / kipas +0.30 / sandal +0.46 / bendera +0.56 / buku +0.71 — pasangan terdekat sandal-bendera 0.10, semua >= 0.08; jarak XZ antar prop >= 0.52 m (paling ketat sandal-sandal_putus 0.56 vs 0.52).
+export const PAYUNG_POS: V3 = [-0.55, 0, -1.8]; // [FIX 2026-12-07] x -0.45 -> -0.55: [CLEARANCE] payung & sandal_putus 0.45 < 0.49 — digeser barat 0.10 m (jarak jadi 0.55); tetap bersandar di bibir selatan meja, DALAM frame montase (ndc -0.85).
 export const SANDAL_PUTUS_POS: V3 = [0, 0, -1.86]; // leaning against the meeting table's SOUTH FACE centre (sole out, toe up; top end touches the face at z=-1.9). The SW-leg spot [-0.8,-1.92] FAILED qa_prop_readability [PROP_NEVER_VISIBLE]: its bbox centre sat behind the table leg from every southern camera (all 3 gate rays blocked) AND 14.4 deg off the montage look axis vs the 9:16 horizontal half-FOV of 12.2 deg, so it was out of frame in every aula shot; the only in-frame samples were S24 (blocked by the teras roof slab) and S25 (blocked by the aula south wall). This spot is 0 deg off-axis in the montage wide and its rays from the south clear the table edge. Old flat-by-the-door [-3.2, 0, 0.5] was never in frame (6 px; the gate measures bbox VERTICAL extent and a flat sandal is only 0.025 m tall).
-export const PAYUNG_POS: V3 = [-3.7, 0, -4.5];
-export const KIPAS_POS: V3 = [3.2, 0, -4.8];
-export const BENDERA_POS: V3 = [2.5, 2.2, -5.85];
+export const KIPAS_POS: V3 = [0.4, 0, -5.0]; // [FIX 2026-12-07] layout_search.mjs: x 1.0 -> 0.40 — kolom montase +0.30 (di antara Joko -0.6 dan Pak RT 0.6, sightline kepala kipas lolos di barat kolom tubuh Pak RT); di S19 terpisah dari buku 0.13, di S4 dari buku 0.41. Jul.
+export const BENDERA_POS: V3 = [0.85, 2.2, -5.85]; // [FIX 2026-12-07] x 1.15 -> 0.85: [SILHOUETTE] kipas & bendera ndcDx 0.024 di montase (kipas +0.75, bendera +0.76 segaris) — bendera digeser barat; di atas kepala aktor (y 2.2) jadi tetap terlihat, tidak tertutup Pak RT; di S19 ndcDx kipas-bendera 0.14.
 export const PAPAN_TULIS_POS: V3 = [9, 0, -5.85];
 export const MEJA_TERAS_POS: V3 = [0, 0, 3.5];
 export const BUKU_BARU_POS: V3 = [-0.2, 0.75, 3.5];
@@ -168,7 +175,7 @@ export const LOCATIONS: LocationBible[] = [
       { id: "koran", role: "hero", kind: "book", x: KORAN_POS[0], y: 0.8, z: KORAN_POS[2], radius: 0.2, height: 0.02, explicitColor: "#e8eef3", support: { relation: "on-top-of", targetId: "meja_balai" } },
       { id: "sandal_baru", role: "hero", kind: "footwear", x: SANDAL_BARU_POS[0], y: 0.8, z: SANDAL_BARU_POS[2], radius: 0.15, height: 0.08, explicitColor: "#3f7a4e", support: { relation: "on-top-of", targetId: "meja_balai" } },
       { id: "sandal_putus", role: "hero", kind: "footwear", x: SANDAL_PUTUS_POS[0], y: 0, z: SANDAL_PUTUS_POS[2], radius: 0.15, height: 0.26, explicitColor: "#7a5c38", support: { relation: "attached-to", targetId: "meja_balai" } },
-      { id: "payung", role: "hero", kind: "umbrella", x: PAYUNG_POS[0], y: 0, z: PAYUNG_POS[2], radius: 0.12, height: 1.1, explicitColor: "#b94a48", scaleVsHead: 5.0 }, // furled umbrella leaning on the wall (no open canopy span to measure): 1.1 m shaft / 0.22 m canonical head width (qa_camera head box ±0.11 m) = 5.0x — full-size, not a toy.
+      { id: "payung", role: "hero", kind: "umbrella", x: PAYUNG_POS[0], y: 0, z: PAYUNG_POS[2], radius: 0.12, height: 1.1, explicitColor: "#b94a48", scaleVsHead: 5.0, support: { relation: "attached-to", targetId: "meja_balai" } }, // furled umbrella leaning on the south edge of the table (support attached-to: it is SUPPOSED to touch the table — without this [CLEARANCE] flags it, 0.83 < 1.24, exactly like sandal_putus): 1.1 m shaft / 0.22 m canonical head width (qa_camera head box ±0.11 m) = 5.0x — full-size, not a toy.
       { id: "kipas_angin", role: "hero", kind: "fan", x: KIPAS_POS[0], y: 0, z: KIPAS_POS[2], radius: 0.3, height: 1.3, explicitColor: "#5f8a6a" },
       { id: "bendera_17an", role: "hero", kind: "flag", x: BENDERA_POS[0], y: 2.2, z: BENDERA_POS[2], radius: 0.2, height: 0.5, explicitColor: "#b94a48" },
     ],
@@ -279,7 +286,7 @@ const AFTERNOON = { timeOfDay: "midday" as const, weather: "clear" as const, ton
 export const STORY_BEATS: StoryBeat[] = [
   {
     id: 1, label: "Hook — Setahun Ngapain Aja Ya, Tiba-tiba Desember", locationId: "balai_desa", mood: MORNING_MIST,
-    camera: { pos: [0.4, 1.55, -2.6], look: [-0.9, 1.45, -4.6], fov: 36, roll: 0 },
+    camera: { pos: [-1.1, 1.56, -3.02], look: [-0.9, 1.45, -4.6], fov: 42, roll: 0 }, // [FIX 2026-12-07] S1 crash-zoom end: fromPos -1.18, toFov 42 (dulu 36; kalender "1 DESEMBER" terpotong tepi kiri).
     beatIntent: "Hook number_shock: crash zoom MCU Pak RT menatap kalender '1 DESEMBER' lalu menoleh ke kamera — kalimat hook selesai sebelum detik ke-3 (kata pertama 0.70 dtk). Beat camera is the S1 crash-zoom end.",
     speakingActor: { id: "pak_rt", pos: PAK_RT_KALENDER_BASE, isDialogue: false },
     maxSinglePoseSec: 1.7,
@@ -293,15 +300,17 @@ export const STORY_BEATS: StoryBeat[] = [
     // parallax (story.ts case 2): camera looks EAST across the table,
     // the episode's only cross-axis look (qa_floor_plan NO_CROSS_AXIS).
     beatIntent: "Wide rapat: Pak RT di meja utara membuka buku resolusi di depan warga; lalu MCU Pak RT membacakan. Narator VO setup (L2). Beat camera is the S2 wide.",
+    // [FIX 2026-12-07] Pak RT DUDUK di S2/S3 (mode "sit" + SEAT_LIFT 0.20) — kepala di 1.24, bukan 1.48 berdiri. passiveActors supaya G11 (qa_camera) + passive framing (qa_breakdown) memeriksa kepala di tinggi yang benar; tanpa ini gate memakai 1.48 dan lolos padahal render memotong dagu (R1).
+    passiveActors: [{ id: "pak_rt", pos: PAK_RT_BASE, headHeight: 1.24 }],
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { pak_rt: "buka_buku" },
   },
   {
     id: 3, label: "Resolusi Gagah Dibacakan", locationId: "balai_desa", mood: MORNING_MIST,
-    camera: { pos: [0.85, 1.4, -0.79], look: [0.63, 1.32, -3.3], fov: 39, roll: 0 },
+    camera: { pos: [0.86, 1.16, -0.04], look: [0.63, 1.08, -3.3], fov: 39, roll: 0 }, // [FIX 2026-12-07] S4 speakerCloseShot mid-shot (headHeight 1.24, dist 3.4) — dulu [0.85,1.4,-0.79] fov 39 dengan kepala 1.48.
     beatIntent: "Speaker close-up MCU Pak RT membacakan resolusi dengan gagah (L3, v3 excited); warga makin datar tiap resolusi. [ITEM 9.2 2026-12-07] Beat camera is the S4 speakerCloseShot mid-shot (was crash zoom — S1 already owns whip_pan; the list-reading is the dialogue beat, so speaker_mcu is the honest 4th family).",
-    speakingActor: { id: "pak_rt", pos: PAK_RT_BASE, isDialogue: true },
+    speakingActor: { id: "pak_rt", pos: PAK_RT_BASE, isDialogue: true, headHeight: 1.24 }, // duduk (SEAT_LIFT 0.20) — kepala 1.24, bukan 1.48.
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { pak_rt: "baca_resolusi" },
@@ -310,31 +319,36 @@ export const STORY_BEATS: StoryBeat[] = [
     id: 4, label: "MONTASE 12 BULAN — SATU KAMERA TETAP", locationId: "balai_desa", mood: MORNING_MIST,
     camera: { pos: MONTAGE_CAM_POS, look: MONTAGE_CAM_LOOK, fov: MONTAGE_CAM_FOV, roll: 0 },
     beatIntent: "MONTASE (S6-S17, 12 shot, 1 shot per bulan, hard cut, timeJump tiap bulan): SATU kamera locked-off [0,1.55,1.2] look [0,1.2,-3.0] fov 42 — TIDAK ADA gerakan kamera. Narasi v2 deadpan menyebut bulan; halaman kalender berbalik tiap cut (nama bulan >= 0.5 m). Delta per bulan lihat MONTASE_MONTHS — aksi selalu ngopi/gosip/tidur siang, posisi duduk selalu sama. Beat camera IS the montage camera.",
+    // [FIX 2026-12-07] Pak RT + Joko DUDUK (mode "sit" + SEAT_LIFT 0.20) — kepala 1.24. passiveActors supaya G11 + passive framing memeriksa kepala duduk di semua 12 bulan (R1: gate memakai 1.48 dan lolos sementara dagu di balik meja). Bu Siti TIDAK di sini: ia hanya di 3 bulan gosip (Mei/Agu/Nov) di BU_SITI_MONTAGE_BASE — world.ts men-stage-nya; gate tidak memeriksa posisi per-bulan.
+    passiveActors: [
+      { id: "pak_rt", pos: PAK_RT_BASE, headHeight: 1.24 },
+      { id: "joko", pos: JOKO_MONTAGE_BASE, headHeight: 1.24 },
+    ],
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { pak_rt: "montase_rutin", joko: "montase_rutin" },
   },
   {
     id: 5, label: "Bu Siti: Nol Besar!", locationId: "balai_desa", mood: MORNING_MIST,
-    camera: { pos: [-0.6, 1.55, -0.6], look: [-1.8, 1.4, -2.0], fov: 40, roll: 0 },
+    camera: { pos: [0.2, 1.63, -0.05], look: [-1.8, 1.24, -2.0], fov: 40, roll: 0 }, // [FIX 2026-12-07] S18 MCU mid-shot (look y 1.24, fov 42->38) — dulu [-0.6,1.55,-0.6] look y 1.4.
     beatIntent: "MCU Bu Siti menyindir sambil tertawa: resolusi gagah semua, yang kejadian nol besar (L5). Pak RT di latar mendengarkan, wajah berubah. Beat camera is the S18 MCU.",
-    speakingActor: { id: "bu_siti", pos: BU_SITI_BASE, isDialogue: true },
+    speakingActor: { id: "bu_siti", pos: BU_SITI_BASE, isDialogue: true, headHeight: 1.24 }, // duduk (SEAT_LIFT 0.20) — kepala 1.24, bukan 1.48.
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { bu_siti: "sindir_tertawa", pak_rt: "terdiam" },
   },
   {
     id: 6, label: "Twist — Satu Resolusi Kejadian: Sandal Baru", locationId: "balai_desa", mood: MORNING_MIST,
-    camera: { pos: [0.3, 1.55, -1.8], look: [0.6, 1.4, -3.3], fov: 38, roll: 0 },
+    camera: { pos: [1.1, 1.68, -0.75], look: [0.6, 1.24, -3.3], fov: 38, roll: 0 }, // [FIX 2026-12-07] S19 MCU mid-shot (look y 1.24, fov 40->37) — dulu [0.3,1.55,-1.8] look y 1.4.
     beatIntent: "MCU Pak RT sadar (L6): 'Eh, tunggu. Satu ada yang kejadian.' Lalu close-up sandal baru di atas meja — satu-satunya resolusi yang tercapai, yang ia lupa pernah tulis, karena yang lama putus. Beat camera is the S19 MCU.",
-    speakingActor: { id: "pak_rt", pos: PAK_RT_BASE, isDialogue: true },
+    speakingActor: { id: "pak_rt", pos: PAK_RT_BASE, isDialogue: true, headHeight: 1.24 }, // duduk (SEAT_LIFT 0.20) — kepala 1.24, bukan 1.48.
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { pak_rt: "sadar_sandal" },
   },
   {
     id: 7, label: "Mekanisme — Holiday Paradox + Fresh Start Effect", locationId: "ruang_rapat", mood: MORNING_MIST,
-    camera: { pos: [9, 1.6, 0.5], look: [9, 1.4, -5.0], fov: 44, roll: 0 },
+    camera: { pos: [8.3, 1.6, 1.5], look: [8.3, 1.3, -4.5], fov: 65, roll: 0 }, // [FIX 2026-12-07] S21 edu wide (subject [8.3,1.3,-4.5], slide 8.1->8.5, fov 65) — fov 48 -> 65: qa_shot_contrast [SHOT_TOO_SIMILAR] 21->22 (S21 and the S22 two-shot were the same framing); at fov 65 the size ratio vs S22 is 1.43. TIDAK ada passiveActors di beat ini: S23 adalah cutaway tanpa aktor (ITEM 9.3) — menambahkan Pak RT akan membuat G11 memeriksa kepalanya di S23 dan gagal.
     beatIntent: "Edu di papan tulis: 'RUTINITAS SAMA = JEJAK TIPIS' + '1 JANUARI = HALAMAN BARU'. Narator VO (L7, v2) menjelaskan holiday paradox lalu fresh start effect; Pak RT mendengarkan di samping papan. [ITEM 9.3 2026-12-07] S23 is a cutawayBrollShot arc on the board — the fresh page IS the mechanism visualisation (B-roll, no actor in frame); S21 stays the edu wide. Buktinya sudah tampil di montase barusan. Beat camera is the S21 wide.",
     maxSinglePoseSec: 1.7,
     xfade: 0,
@@ -342,7 +356,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 8, label: "Payoff + Open Question — Daftar yang Sama Persis", locationId: "teras_balai", mood: AFTERNOON,
-    camera: { pos: [0.22, 2.7, 6.2], look: [0.35, 0.8, 3.2], fov: 44, roll: 0 }, // = S24 orbit mid-shot camera (centre [0.35, 1.1, 3.2], r 3.0, lookYOffset -0.3); the old nominal [0, 1.6, 5.6] look [0, 1.2, 3.2] put Joko at ndc x 3.01 — it never matched the real orbit.
+    camera: { pos: [0.48, 1.6, 6.2], look: [0.35, 0.8, 3.2], fov: 48, roll: 0 }, // [FIX 2026-12-07] S24 orbit mid-shot (centre [0.35,1.1,3.2], r 3.0, height 0.5, arc -15..20, fov 48) — dulu [0.22,2.7,6.2] fov 44; kamera lama di y 2.7 menembus atap teras (frame oranye polos). Joko BERDIRI (1.48) — Pak RT duduk di teras TIDAK dicatat di beat ini karena beat yang sama dipakai S25 (ia berdiri di halaman, 1.48); satu headHeight tidak bisa keduanya.
     beatIntent: "Payoff (timeJump sore): Pak RT menulis resolusi tahun depan di teras; Joko melapor daftarnya sama persis (L8). Lalu wide halaman senja (S25): narator bertanya ke penonton — resolusi Januari kamu sudah kejadian belum? Beat camera is the S24 teras medium.",
     speakingActor: { id: "joko", pos: JOKO_TERAS_BASE, isDialogue: true },
     maxSinglePoseSec: 1.7,

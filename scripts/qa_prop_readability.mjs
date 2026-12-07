@@ -120,6 +120,7 @@ const KIND_FEATURES = {
   shop: ["label"],
   sign: ["label"],
   board: ["label"],
+  sandal: ["sole", "strap"], // [L-MUS-018] tiba-tiba-desember S20: the sandal shipped as two pale plates (qa_prop_readability PASSED on probe size 159-193 px) — size is not shape; a sandal must have a flat sole AND straps.
 };
 
 /** shape-text keywords -> extra required features (the declaration is the shape string).
@@ -138,14 +139,17 @@ const SHAPE_KEYWORDS = [
 ];
 
 /**
- * Features whose colour must contrast with the body. Only the comb: it sits
- * ON the head with no silhouette of its own, so same-colour = invisible
+ * Features whose colour must contrast with the body. The comb sits ON the
+ * head with no silhouette of its own, so same-colour = invisible
  * (adu-sawer rooster: comb #c0392b on body #a83a2a, RGB distance 24 — the
- * bird reads as a red ball). Spikes/stems/beaks/tails/fins/manes/horns/
+ * bird reads as a red ball). A sandal strap is the same: it lies FLAT on
+ * the sole, so a same-colour strap is invisible against it (tiba-tiba-
+ * desember S20: dark straps on a dark-brown sole read as two separate
+ * dark lozenges, not straps). Spikes/stems/beaks/tails/fins/manes/horns/
  * beards are distinguished by SHAPE (they protrude), so colour contrast is
  * not required for them.
  */
-const CONTRAST_FEATURES = new Set(["comb"]);
+const CONTRAST_FEATURES = new Set(["comb", "strap"]);
 
 function rgbDist(a, b) {
   const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
@@ -281,6 +285,39 @@ const LOCATORS = {
     const ears = recs.filter((r) => r.geo === "ConeGeometry" && Math.abs(r.rot.x) < 0.3 && r.local.y > head.local.y);
     return ears.length >= 2 ? ears : null;
   },
+  sole(recs) {
+    // A sole is a FLAT wide box: thinnest LOCAL dim <= 0.06, longest
+    // >= 0.20, middle >= 0.08 (a foot-shaped sole, not a stick). LOCAL
+    // dims (geometry params), not the world bbox: a leaning sandal
+    // (sandal_putus, tipped 72 deg) has a world bbox 0.25 m tall — the
+    // flatness only reads in local space.
+    const cands = recs.filter((r) => {
+      if (r.geo !== "BoxGeometry" || r.params.width == null) return false;
+      const d = [r.params.width, r.params.height, r.params.depth].sort((a, b) => a - b);
+      return d[0] <= 0.06 && d[1] >= 0.08 && d[2] >= 0.20;
+    });
+    if (!cands.length) return null;
+    return cands.reduce((a, b) => (vol(a) >= vol(b) ? a : b));
+  },
+  strap(recs, body) {
+    // A strap is a THIN part ABOVE the sole (local y) whose centre lies
+    // inside the sole's plan: a thin box (V/heel strap) or a thin
+    // cylinder (toe post). Local space throughout — a leaning sandal's
+    // world bbox is tilted, so neither the thickness nor the "above"
+    // reads in world space. The sole itself is excluded.
+    const sole = LOCATORS.sole(recs);
+    if (!sole) return null;
+    return recs.find((r) => {
+      if (r === sole || r === body) return false;
+      const thinBox = r.geo === "BoxGeometry" && r.params.width != null
+        && Math.min(r.params.width, r.params.height, r.params.depth) <= 0.035;
+      const thinPost = r.geo === "CylinderGeometry" && (r.params.radiusTop ?? 1) <= 0.02 && (r.params.height ?? 0) >= 0.04;
+      if (!thinBox && !thinPost) return false;
+      if (r.local.y <= sole.local.y) return false;
+      return Math.abs(r.local.x - sole.local.x) <= sole.params.width / 2 + 0.02
+        && Math.abs(r.local.z - sole.local.z) <= sole.params.depth / 2 + 0.02;
+    }) || null;
+  },
 };
 
 /** Structural animal detection for unnamed top-level groups (chickens are added without .name). */
@@ -410,6 +447,8 @@ const FEATURE_WHY = {
   horn: "horns are what make a goat read as a goat",
   beard: "the beard is the goat's second cue",
   ear: "ears are what make the cat read as a cat under the mane",
+  sole: "the sole is what makes a sandal read as a sandal, not a flat plate — without a wide flat sole there is no foot shape",
+  strap: "straps are what make a sandal read as a sandal, not a bare sole — without them it is a flat plate",
 };
 
 function requiredFeatures(kind, shape) {
@@ -1133,6 +1172,20 @@ function selfTest() {
   // (a11) Low-contrast label: bg #5c3f28 vs text #6a4a2a.
   const fContrast = checkLabelContrast(`signBoardTex("as_test", ["X"], { bg: "#5c3f28", textCol: "#6a4a2a" })`);
   assert(has(fContrast, "[PROP_LABEL_LOW_CONTRAST]"), `(a11) low-contrast label must FAIL [PROP_LABEL_LOW_CONTRAST]; got: ${fContrast.join(" | ") || "(pass)"}`);
+  // (a12) [L-MUS-018] Strapless sandal: a flat sole alone is a plate, not a sandal.
+  const sandalNoStrap = synthGroup([
+    synthMesh(new THREE.BoxGeometry(0.26, 0.02, 0.09), "#7a4a28", 0, 0.81, 0),
+  ]);
+  const fSandalNoStrap = checkFeatures({ id: "sandal_test", kind: "sandal", shape: "new leather sandal with strap", group: sandalNoStrap, source: "registered" });
+  assert(fSandalNoStrap.some((f) => f.includes("'strap'")), `(a12) strapless sandal must FAIL [PROP_FEATURE] 'strap'; got: ${fSandalNoStrap.join(" | ") || "(pass)"}`);
+  // (a13) [L-MUS-018] Same-colour straps: dark-on-dark straps are invisible against the sole.
+  const sandalSameCol = synthGroup([
+    synthMesh(new THREE.BoxGeometry(0.3, 0.04, 0.11), "#7a4a28", 0, 0.82, 0),
+    synthMesh(new THREE.BoxGeometry(0.02, 0.012, 0.12), "#7a4a28", 0.05, 0.845, -0.028),
+    synthMesh(new THREE.BoxGeometry(0.02, 0.012, 0.12), "#7a4a28", 0.05, 0.845, 0.028),
+  ]);
+  const fSandalSameCol = checkFeatures({ id: "sandal_test", kind: "sandal", shape: "new sandal with V straps", group: sandalSameCol, source: "registered" });
+  assert(has(fSandalSameCol, "[PROP_FEATURE_LOW_CONTRAST]"), `(a13) same-colour sandal straps must FAIL [PROP_FEATURE_LOW_CONTRAST]; got: ${fSandalSameCol.join(" | ") || "(pass)"}`);
 
   // (b) Synthetic POSITIVE controls — the fixed versions must PASS.
   const durianFixed = synthGroup([
@@ -1179,6 +1232,20 @@ function selfTest() {
   ]);
   const bPile = checkFeatures({ id: "pile_fixed", kind: "pile", shape: "gift pile", group: pileLabeled, source: "registered" });
   assert(bPile.length === 0, `(b) labeled pile must PASS; got: ${bPile.join(" | ")}`);
+  // (b) [L-MUS-018] Fixed sandal: green sole + dark V straps + toe post + heel strap (tiba-tiba-desember S20 rebuild).
+  const strapA = synthMesh(new THREE.BoxGeometry(0.02, 0.012, 0.12), "#2a1a10", 0.05, 0.845, -0.028);
+  strapA.rotation.y = 1.07;
+  const strapB = synthMesh(new THREE.BoxGeometry(0.02, 0.012, 0.12), "#2a1a10", 0.05, 0.845, 0.028);
+  strapB.rotation.y = -1.07;
+  const sandalFixed = synthGroup([
+    synthMesh(new THREE.BoxGeometry(0.3, 0.04, 0.11), "#3f7a4e", 0, 0.82, 0),
+    synthMesh(new THREE.CylinderGeometry(0.012, 0.012, 0.05, 8), "#2a1a10", 0.1, 0.865, 0),
+    strapA,
+    strapB,
+    synthMesh(new THREE.BoxGeometry(0.02, 0.012, 0.11), "#2a1a10", -0.12, 0.845, 0),
+  ]);
+  const bSandal = checkFeatures({ id: "sandal_fixed", kind: "sandal", shape: "new green sandal with V straps, toe post and heel strap", group: sandalFixed, source: "registered" });
+  assert(bSandal.length === 0, `(b) fixed sandal (sole+straps, contrasting) must PASS; got: ${bSandal.join(" | ")}`);
   const gapFixed = 1.445 - supportHeightAt([new THREE.Box3(new THREE.Vector3(-0.3, 1.125, -0.06), new THREE.Vector3(0.02, 1.445, 0.26))], -0.15, 0.1, 1.445);
   assert(gapFixed <= FLOAT_EPS, `(b) fixed chicken perch (y 1.445 on durian top 1.445) must PASS, gap ${gapFixed.toFixed(3)}`);
 
@@ -1199,7 +1266,7 @@ function selfTest() {
     console.error(`[PROP_READABILITY SELF-TEST FAIL]\n${failures.join("\n")}`);
     return 1;
   }
-  console.log("[PROP_READABILITY SELF-TEST PASS] (a) 11 negative controls fail as required (smooth/floating durian, red-on-red comb, faceless cat, featureless lele, unlabeled pile, floating perch 1.11 m, clipped board, occluded ray, side-profile dialogue, low-contrast label); (b) 6 positive controls pass (spiky durian, cream chicken, lion-cat, lele, labeled pile, seated perch); (c) old adu-sawer numbers fail the thresholds (gap 0.105, comb 24.0); (d) gate PASSES mau-uduk-gak.");
+  console.log("[PROP_READABILITY SELF-TEST PASS] (a) 13 negative controls fail as required (smooth/floating durian, red-on-red comb, faceless cat, featureless lele, unlabeled pile, floating perch 1.11 m, clipped board, occluded ray, side-profile dialogue, low-contrast label, strapless sandal, same-colour sandal straps); (b) 7 positive controls pass (spiky durian, cream chicken, lion-cat, lele, labeled pile, seated perch, fixed sandal); (c) old adu-sawer numbers fail the thresholds (gap 0.105, comb 24.0); (d) gate PASSES mau-uduk-gak.");
   return 0;
 }
 

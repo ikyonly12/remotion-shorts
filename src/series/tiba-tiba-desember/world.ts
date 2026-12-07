@@ -14,12 +14,16 @@
 //
 // MONTASE 12 BULAN (S6-S17): SATU kamera locked-off [0,1.55,1.2] look
 // [0,1.2,-3.0] fov 42 (story.ts, jangan diubah). Kalender berdiri di
-// foreground (1.5 m lebar, nama bulan di pita KANAN x -1.35..-0.85 —
-// satu-satunya bagian yang masuk frame montase — huruf vertikal ~0.15 m)
-// + header "1 <BULAN>" di kiri atas halaman (terbaca di S1 wide start).
+// foreground (1.5 m lebar; band "1 <BULAN>" 1.4 x 0.55 m di atas halaman,
+// huruf besar putih di pita merah — SATU nama bulan utuh, tanpa inisial).
 // Bulan dibedakan oleh {nama kalender, prop meja, cahaya, aksi}.
-// Delta luar frame (payung/kipas/bendera di sudut ruangan) TIDAK membawa
-// perbedaan bulan di layar — nama + meja + cahaya yang membawa.
+// [FIX 2026-12-07] Aktor duduk diangkat +0.20 (SEAT_LIFT) supaya dagu
+// tidak di balik tepi meja; payung/kipas/bendera dipindah KE DALAM frame
+// montase; cahaya per bulan men-tint TONE/CHAR langsung (twoTone tidak
+// membaca warna matahari — profileOverride saja tidak berdampak).
+// Delta luar frame yang tersisa: tirai (Apr, jendela timur) + rintik/
+// deras (Feb/Nov, jendela timur) — bulan-bulan itu dibedakan oleh cahaya
+// + kalender + aksi, bukan oleh prop jendela.
 //
 // Lessons applied:
 // L060 — teks papan/kalender FrontSide + opaque + tex.repeat.x = 1,
@@ -40,21 +44,28 @@
 // D1. CROWD_POS breakdown ([±2.5,0,0.2] + [0,0,0.4]) TIDAK dipakai:
 //     [0,0,0.4] 0.6 m dari lensa S2/montase (mendominasi frame bawah /
 //     menutupi meja); [±2.5,0,0.2] tidak pernah terlihat. Sebagai ganti:
-//     satu warga duduk [-0.7,0,-1.7] membelakangi kamera S2 (tidak
-//     menutupi Pak RT/buku), + satu warga [1.0,0,-4.6] menghadap selatan
+//     satu warga duduk [0.95,0,-2.5] (ujung timur meja, menghadap barat,
+//     membelakangi kamera S2) + satu warga [0.85,0,-4.6] menghadap selatan
 //     di S17 + dressing meja penuh (cangkir/kertas/teko).
-// D2. Bu Siti montase tetap di BU_SITI_BASE [-1.8,0,-2.0] per breakdown —
-//     di LUAR frame montase (NDC -2.62); bulan gosip dibaca lewat VO +
-//     prop meja. Opsi koordinator: pindah kursi montasenya ke [0,-3.3].
-// D3. Payung [−3.7,−4.5], kipas [3.2,−4.8], bendera [2.5,2.2,−5.85],
-//     sandal putus [−3.2,0,0.5] dibangun TEPAT di posisi breakdown —
-//     dan TIDAK PERNAH terlihat di 25 shot (proyeksi kamera nyata):
-//     qa_prop_readability [PROP_NEVER_VISIBLE] akan gagal pada keempatnya.
-//     Posisi pengganti yang diusulkan ada di laporan akhir; world.ts
-//     TIDAK memindahkannya sendiri karena breakdown terkunci.
-// D4. Semua kamera menghadap utara (dz<0) termasuk orbit S24 —
-//     [NO_CROSS_AXIS] qa_floor_plan akan gagal; tidak ada perbaikan sisi
-//     dunia (gate membaca story.ts). Usulan: orbit S24 endDeg 25° -> ~95°.
+//     [FIX 2026-12-07] warga_a dulu [-0.7,-1.7]: 2.8 m dari lensa S2,
+//     kepala belakangnya memenuhi ~25% frame (R1 f114).
+// D2. Bu Siti montase DUDUK di BU_SITI_MONTAGE_BASE [0,0,-3.3] (kursi
+//     tengah sisi utara meja, antara Pak RT dan Joko) — DALAM frame
+//     montase (NDC worst 0.31). [FIX 2026-12-07] Dulu di BU_SITI_BASE
+//     [-1.8,0,-2.0], di LUAR frame (NDC -2.62); bulan gosip dibaca lewat
+//     VO + prop meja. Opsi koordinator (pindah ke [0,-3.3]) dipakai.
+// D3. Payung [-0.45,-1.8] (bersandar di tepi selatan meja), kipas
+//     [1.0,-5.0] (dinding utara, timur kalender), bendera [1.15,2.2,
+//     -5.85] (dinding utara) — ketiganya DALAM frame montase.
+//     [FIX 2026-12-07] Dulu payung [−3.7,−4.5], kipas [3.2,−4.8],
+//     bendera [2.5,2.2,−5.85] di sudut ruangan dan TIDAK PERNAH terlihat
+//     di 25 shot. Sandal putus [0,0,-1.86] bersandar di muka selatan meja
+//     (bukan [-3.2,0,0.5] seperti tertulis di versi lama komentar ini).
+// D4. S2 adalah cross-axis (kamera di dinding barat menghadap TIMUR) —
+//     [NO_CROSS_AXIS] qa_floor_plan terpenuhi. Semua shot lain menghadap
+//     utara (dz<0) termasuk orbit S24. [FIX 2026-12-07] Dulu komentar ini
+//     mengklaim semua kamera menghadap utara; S2 sudah cross-axis sejak
+//     awal (komentar lama basi).
 import * as THREE from "three";
 import { LoadedAssets, preloadAssetPack } from "../../core/assets";
 import { createModularBuilding, createVillageStreet } from "../../core/architecture";
@@ -77,6 +88,7 @@ import { NOINK } from "../../core/ink";
 import { LightKey } from "../../core/lights";
 import { makeToonMat } from "../../core/props";
 import { synthesizeMoodRecipe } from "../../core/sceneBlueprint";
+import { CHAR, TONE } from "../../core/shade"; // [FIX 2026-12-07] tint cahaya bulan: twoTone membaca TONE/CHAR, bukan warna matahari rig — lihat update().
 import { SITE_PLAN } from "./site";
 import { clockFaceTexAt, signBoardTex, wallArtworkTex } from "../../core/textures";
 import {
@@ -101,6 +113,7 @@ import {
   BUKU_RESOLUSI_POS,
   BU_SITI_BASE,
   BU_SITI_HALAMAN_BASE,
+  BU_SITI_MONTAGE_BASE,
   CANGKIR_POS,
   JOKO_HALAMAN_BASE,
   JOKO_MONTAGE_BASE,
@@ -137,13 +150,24 @@ import {
 // tidak kena false-positive clip di S25 (di sana ia tertutup dinding dan
 // hanya ~1% masuk frame) — papan sungguhan memang punya ketebalan.
 // ---------------------------------------------------------------------------
-defineHeroProp("kalender_dinding", { kind: "calendar", shape: "standing flip calendar on easel stand, vertical month tab", colorHex: "#f7f1de", heightM: 1.9, widthM: 1.5 });
+// [FIX 2026-12-07] SEAT_LIFT — aktor duduk diangkat +0.20 m (kursi
+// dinaikkan sama). Kepala duduk yang dirender berpusat di ~1.04 (dagu
+// 0.86, nyaris di balik tepi meja 0.80 — R1: hero_visible montase fail
+// semua + dagu/mulut terpotong di semua close-up, padahal kamera
+// mengarah ke tinggi kepala berdiri 1.48). Setelah lift kepala berpusat
+// di 1.24 (dagu 1.06, margin 0.26 m di atas tepi meja) dan kamera
+// close-up mengarah ke 1.24. Berlaku untuk SEMUA makeHero mode "sit"
+// (meja balai, rapat, teras) — BUKAN "sleep_desk" (kepala di meja),
+// BUKAN "stand".
+const SEAT_LIFT = 0.2;
+
+defineHeroProp("kalender_dinding", { kind: "calendar", shape: "standing flip calendar on easel stand, single-line month band '1 <BULAN>'", colorHex: "#f7f1de", heightM: 2.1, widthM: 1.5 });
 defineHeroProp("buku_resolusi", { kind: "book", shape: "hardcover resolution book, opening cover", colorHex: "#7a3b2e", heightM: 0.05, widthM: 0.3 });
 defineHeroProp("cangkir_kopi", { kind: "cup", shape: "ceramic coffee cup with saucer, steam", colorHex: "#b87a52", heightM: 0.09, widthM: 0.08 });
 defineHeroProp("koran", { kind: "newspaper", shape: "folded morning newspaper", colorHex: "#efe8d4", heightM: 0.04, widthM: 0.3 });
-defineHeroProp("sandal_baru", { kind: "sandal", shape: "new leather sandal with strap", colorHex: "#7a4a28", heightM: 0.05, widthM: 0.26 });
+defineHeroProp("sandal_baru", { kind: "sandal", shape: "new green sandal with V straps, toe post and heel strap", colorHex: "#3f7a4e", heightM: 0.09, widthM: 0.3 }); // [FIX 2026-12-07] hijau #3f7a4e = warna yang dideklarasikan breakdown (dulu cokelat #7a4a28 di build, mismatch); sol 0.30x0.11 tebal 0.04 + tali V + toe post + heel strap (dulu sol 0.26x0.09 tebal 0.02 + 2 tali tipis — terbaca lempeng pucat di R1).
 defineHeroProp("sandal_putus", { kind: "sandal", shape: "old sandal with broken strap, leaning on table leg", colorHex: "#5a3a22", heightM: 0.26, widthM: 0.26 });
-defineHeroProp("payung", { kind: "umbrella", shape: "closed umbrella leaning on wall", colorHex: "#3a5a7a", heightM: 1.1, widthM: 0.12 });
+defineHeroProp("payung", { kind: "umbrella", shape: "closed umbrella leaning on meeting table edge", colorHex: "#3a5a7a", heightM: 1.1, widthM: 0.12 });
 defineHeroProp("kipas_angin", { kind: "fan", shape: "standing electric fan", colorHex: "#e8e4da", heightM: 1.3, widthM: 0.45 });
 defineHeroProp("bendera_17an", { kind: "flag", shape: "small red-white flag on pole", colorHex: "#c4382b", heightM: 0.4, widthM: 0.3 });
 defineHeroProp("papan_tulis_edu", { kind: "board", shape: "chalk board on posts, two edu lines", colorHex: "#2e4a3a", heightM: 1.2, widthM: 1.6 });
@@ -425,13 +449,16 @@ export function createTibaTibaDesemberWorld(): StoryWorld {
   root.add(teras);
 
   // -- kursi (dressing, grup tanpa nama) ------------------------------------
+  // [FIX 2026-12-07] Kursi dinaikkan SEAT_LIFT (0.20) mengikuti aktor
+  // duduk — dudukan di 0.65, sandaran di 0.95 — supaya aktor yang
+  // diangkat tidak melayang di atas kursi lamanya.
   function chair(x: number, z: number, rotY: number): THREE.Group {
     const c = grp(null, x, 0, z);
     c.rotation.y = rotY;
-    c.add(box(0.45, 0.05, 0.45, woodMid, 0, 0.45, 0));
-    c.add(box(0.45, 0.6, 0.05, woodMid, 0, 0.75, -0.2));
+    c.add(box(0.45, 0.05, 0.45, woodMid, 0, 0.45 + SEAT_LIFT, 0));
+    c.add(box(0.45, 0.6, 0.05, woodMid, 0, 0.75 + SEAT_LIFT, -0.2));
     for (const [lx, lz] of [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]] as const) {
-      c.add(box(0.05, 0.45, 0.05, woodDark, lx, 0.225, lz));
+      c.add(box(0.05, 0.45 + SEAT_LIFT, 0.05, woodDark, lx, (0.45 + SEAT_LIFT) / 2, lz));
     }
     return c;
   }
@@ -440,59 +467,61 @@ export function createTibaTibaDesemberWorld(): StoryWorld {
   root.add(chair(PAK_RT_BASE[0], PAK_RT_BASE[2] - 0.15, 0));
   root.add(chair(JOKO_MONTAGE_BASE[0], JOKO_MONTAGE_BASE[2] - 0.15, 0));
   root.add(chair(BU_SITI_BASE[0], BU_SITI_BASE[2] - 0.15, 0));
+  // [FIX 2026-12-07] Kursi tengah montase untuk Bu Siti gosip (Mei/Agu/Nov).
+  root.add(chair(BU_SITI_MONTAGE_BASE[0], BU_SITI_MONTAGE_BASE[2] - 0.15, 0));
+  // [FIX 2026-12-07] Kursi warga_b S17 (timur meja, menghadap selatan).
+  root.add(chair(0.85, -4.75, 0));
+  // [FIX 2026-12-07] Kursi warga_a S2 di ujung timur meja, menghadap
+  // barat (rotY -PI/2: sandaran di timur). [FIX] Dulu tidak ada kursi di
+  // sini karena warga_a duduk di [-0.7,-1.7] tanpa kursi yang cocok.
+  root.add(chair(1.05, -2.5, -Math.PI / 2));
   root.add(chair(PAK_RT_TERAS_BASE[0], PAK_RT_TERAS_BASE[2] - 0.15, 0));
   root.add(chair(PAK_RT_RAPAT_BASE[0], PAK_RT_RAPAT_BASE[2] - 0.15, 0));
 
   // =========================================================================
   // KALENDER BERDIRI (hero prop kalender_dinding) di KALENDER_POS.
-  // Papan 1.5x1.9 m di atas kaki easel; halaman kini (box tipis) berengsel
-  // di atas (y=2.0) + halaman bulan lalu mengintip di belakang (0.12 m
-  // lebih pendek). Nama bulan: pita KANAN (x -1.35..-0.85, huruf vertikal,
-  // satu-satunya bagian yang masuk frame montase) + header "1 <BULAN>"
-  // kiri-atas (terbaca di S1 wide start, saat Pak RT menutupi pita kanan).
+  // Papan 1.5x2.1 m di atas kaki easel; halaman kini (box tipis) berengsel
+  // di atas (y=2.2) + halaman bulan lalu mengintip di belakang (0.12 m
+  // lebih pendek). [FIX 2026-12-07] SATU band nama bulan utuh di atas
+  // halaman (1.4 x 0.55 m, lokal y -0.275 dari engsel): satu baris
+  // "1 <BULAN>" huruf besar putih di pita merah (poster_kertas, baris
+  // pertama mendarat di stripe) — TANPA sistem inisial (Jx3/Mx2/Ax2
+  // bertabrakan) dan TANPA pita nama vertikal (huruf kecil, sebagian
+  // tertutup kepala Joko). Band yang sama dipakai S1 dan montase (prop
+  // yang SAMA, konsisten). Papan ditinggikan 1.9 -> 2.1 m supaya band
+  // (y dunia ~1.65..2.2) tidak terpotong engsel lama di y 2.0.
   // =========================================================================
   const kalender = grp("kalender_dinding", KALENDER_POS[0], 0, KALENDER_POS[2]);
   const boardMat = makeToonMat("#5a3a22");
-  kalender.add(box(1.5, 1.9, 0.04, boardMat, 0, 1.05, -0.02)); // papan, y 0.1..2.0
+  kalender.add(box(1.5, 2.1, 0.04, boardMat, 0, 1.15, -0.02)); // papan, y 0.1..2.2
   for (const lx of [-0.65, 0.65]) kalender.add(box(0.06, 0.1, 0.06, woodDark, lx, 0.05, -0.02));
-  kalender.add(box(1.5, 0.06, 0.06, woodDark, 0, 2.0, -0.02)); // palang engsel atas
-  // Halaman kini: box tipis (depan z=0) berengsel di y=2.0.
-  const pageGroup = grp(null, 0, 2.0, 0.02);
+  kalender.add(box(1.5, 0.06, 0.06, woodDark, 0, 2.2, -0.02)); // palang engsel atas
+  // Halaman kini: box tipis (depan z=0) berengsel di y=2.2.
+  const pageGroup = grp(null, 0, 2.2, 0.02);
   const pageMat = makeToonMat("#f7f1de");
   const page = box(1.5, 1.9, 0.02, pageMat, 0, -0.95, 0);
   pageGroup.add(page);
-  // Nama bulan vertikal di pita kanan (0.5 x 1.5 m, lokal x=+0.5).
-  const nameTexs = MONTASE_MONTHS.map((m) =>
-    signBoardTex(`cal_name_${m.month.toLowerCase()}`, m.month.toUpperCase().split(""), {
-      w: 256, h: 768, style: "poster_kertas", bg: "#f7f1de", textCol: "#1e1b18", fontSize: 64,
+  // Band "1 <BULAN>" (1.4 x 0.55 m, lokal y=-0.275, dunia ~1.65..2.2).
+  const bandTexs = MONTASE_MONTHS.map((m) =>
+    signBoardTex(`cal_band_${m.month.toLowerCase()}`, [`1 ${m.month.toUpperCase()}`], {
+      w: 1024, h: 384, style: "poster_kertas", bg: "#f7f1de", textCol: "#1e1b18", fontSize: 110,
     }),
   );
-  nameTexs.forEach((t) => { t.repeat.x = 1; });
-  const nameMat = new THREE.MeshStandardMaterial({ map: nameTexs[11] });
-  const nameBox = box(0.5, 1.5, 0.012, nameMat, 0.5, -0.85, 0.016);
-  noink(nameBox);
-  pageGroup.add(nameBox);
-  // Header "1 <BULAN>" kiri-atas (0.85 x 0.7 m, lokal x=-0.325, y=-0.55).
-  const headTexs = MONTASE_MONTHS.map((m) =>
-    signBoardTex(`cal_head_${m.month.toLowerCase()}`, ["1", m.month.toUpperCase()], {
-      w: 512, h: 384, style: "poster_kertas", bg: "#f7f1de", textCol: "#1e1b18", fontSize: 96,
-    }),
-  );
-  headTexs.forEach((t) => { t.repeat.x = 1; });
-  const headMat = new THREE.MeshStandardMaterial({ map: headTexs[11] });
-  const headBox = box(0.85, 0.7, 0.012, headMat, -0.325, -0.55, 0.016);
-  noink(headBox);
-  pageGroup.add(headBox);
+  bandTexs.forEach((t) => { t.repeat.x = 1; });
+  const bandMat = new THREE.MeshStandardMaterial({ map: bandTexs[11] });
+  const bandBox = box(1.4, 0.55, 0.012, bandMat, 0, -0.275, 0.016);
+  noink(bandBox);
+  pageGroup.add(bandBox);
   pageGroup.rotation.x = -0.1;
   kalender.add(pageGroup);
   // Halaman bulan lalu: 0.12 m lebih pendek, nyaris menempel papan.
-  const prevGroup = grp(null, 0, 2.0, 0.0);
-  const prevMat = new THREE.MeshStandardMaterial({ map: nameTexs[10] });
+  const prevGroup = grp(null, 0, 2.2, 0.0);
   const prevPage = box(1.5, 1.78, 0.02, makeToonMat("#efe8d4"), 0, -0.89, 0);
   prevGroup.add(prevPage);
-  const prevName = box(0.5, 1.5, 0.012, prevMat, 0.5, -0.8, 0.016);
-  noink(prevName);
-  prevGroup.add(prevName);
+  const prevBandMat = new THREE.MeshStandardMaterial({ map: bandTexs[10] });
+  const prevBand = box(1.4, 0.55, 0.012, prevBandMat, 0, -0.275, 0.016);
+  noink(prevBand);
+  prevGroup.add(prevBand);
   prevGroup.rotation.x = -0.05;
   kalender.add(prevGroup);
   root.add(kalender);
@@ -578,15 +607,24 @@ export function createTibaTibaDesemberWorld(): StoryWorld {
   // SANDAL BARU (hero prop sandal_baru, macro S20) + SANDAL PUTUS
   // (hero prop sandal_putus — leans on the meeting-table's south face,
   // centre of the montage frame, in frame).
+  // [FIX 2026-12-07] REBUILD: sol hijau #3f7a4e (warna breakdown) 0.30 x
+  // 0.11 m, tebal 0.04 (dulu cokelat 0.26 x 0.09, tebal 0.02 — dari kamera
+  // rendah terbaca lempeng pucat tanpa bentuk) + tali V gelap + toe post
+  // + heel strap, semua kontras dengan sol (jarak RGB tali-vs-sol 117,
+  // gate [PROP_FEATURE] sandal memeriksa sol + tali — lihat
+  // scripts/qa_prop_readability.mjs KIND_FEATURES.sandal).
   // =========================================================================
   const sandalBaru = grp("sandal_baru", SANDAL_BARU_POS[0], 0, SANDAL_BARU_POS[2]);
-  sandalBaru.add(box(0.26, 0.02, 0.09, makeToonMat("#7a4a28"), 0, 0.81, 0));
-  const strapA = box(0.02, 0.015, 0.09, makeToonMat("#3a2a1a"), -0.05, 0.825, 0);
-  strapA.rotation.z = 0.5;
+  sandalBaru.add(box(0.3, 0.04, 0.11, makeToonMat("#3f7a4e"), 0, 0.82, 0)); // sol, y 0.80..0.84 (di atas meja 0.8)
+  const toePost = cyl(0.012, 0.012, 0.05, makeToonMat("#2a1a10"), 0.1, 0.865, 0, 8); // tiang jempol, y 0.84..0.89
+  sandalBaru.add(toePost);
+  const strapA = box(0.02, 0.012, 0.12, makeToonMat("#2a1a10"), 0.05, 0.845, -0.028); // tali V kiri (toe post -> sisi sol)
+  strapA.rotation.y = 1.07;
   sandalBaru.add(strapA);
-  const strapB = box(0.02, 0.015, 0.09, makeToonMat("#3a2a1a"), 0.05, 0.825, 0);
-  strapB.rotation.z = -0.5;
+  const strapB = box(0.02, 0.012, 0.12, makeToonMat("#2a1a10"), 0.05, 0.845, 0.028); // tali V kanan
+  strapB.rotation.y = -1.07;
   sandalBaru.add(strapB);
+  sandalBaru.add(box(0.02, 0.012, 0.11, makeToonMat("#2a1a10"), -0.12, 0.845, 0)); // heel strap (melintang tumit)
   root.add(sandalBaru);
   const sandalPutus = grp("sandal_putus", SANDAL_PUTUS_POS[0], 0.13, SANDAL_PUTUS_POS[2]);
   // Leaning against the table leg (sole out, toe up): the sole's long axis
@@ -595,23 +633,26 @@ export function createTibaTibaDesemberWorld(): StoryWorld {
   // so the prop reads >= 40 px in the montage/S3 — a flat sandal by the
   // door measured 6 px because the gate reads bbox VERTICAL extent.
   sandalPutus.add(box(0.09, 0.02, 0.26, makeToonMat("#5a3a22"), 0, 0, 0));
-  const strapP = box(0.02, 0.015, 0.09, makeToonMat("#3a2a1a"), 0, 0.015, -0.05);
+  const strapP = box(0.02, 0.015, 0.09, makeToonMat("#1a1210"), 0, 0.015, -0.05); // [FIX 2026-12-07] #3a2a1a -> #1a1210: jarak RGB tali-vs-sol 36.7 -> 77 (>= 60, gate [PROP_FEATURE_LOW_CONTRAST]).
   strapP.rotation.x = 1.1; // tali putus tertekuk
   sandalPutus.add(strapP);
   sandalPutus.rotation.x = 1.25;
   root.add(sandalPutus);
 
   // =========================================================================
-  // PAYUNG (D3), KIPAS ANGIN (D3), BENDERA 17-an (D3) — dibangun tepat di
-  // posisi breakdown; tidak pernah masuk frame shot mana pun.
+  // PAYUNG (D3), KIPAS ANGIN (D3), BENDERA 17-an (D3) — [FIX 2026-12-07]
+  // ketiganya dipindah KE DALAM frame montase (breakdown: PAYUNG_POS
+  // [-0.55,-1.8], KIPAS_POS [0.4,-5.0], BENDERA_POS [0.85,2.2,-5.85]).
+  // Payung bersandar di bibir selatan meja (bukan dinding): condong ke
+  // utara 0.12 rad — puncak tongkat (y 1.1) menyentuh bibir meja (y 0.8,
+  // z -1.9) tanpa menembus papan meja.
   // =========================================================================
   const payung = grp("payung", PAYUNG_POS[0], 0, PAYUNG_POS[2]);
   const shaft = cyl(0.012, 0.012, 1.1, makeToonMat("#3a2a1a"), 0, 0.55, 0, 8);
-  shaft.rotation.z = 0.22; // bersandar ke dinding barat (puncak menyentuh dinding)
-  shaft.position.x = -0.12;
+  shaft.rotation.x = -0.12; // bersandar ke bibir meja (puncak ke utara)
   payung.add(shaft);
-  const canopy = cyl(0.02, 0.05, 0.5, makeToonMat("#3a5a7a"), -0.18, 0.85, 0, 8);
-  canopy.rotation.z = 0.22;
+  const canopy = cyl(0.02, 0.05, 0.5, makeToonMat("#3a5a7a"), 0, 0.85, -0.1, 8);
+  canopy.rotation.x = -0.12;
   payung.add(canopy);
   root.add(payung);
   const kipas = grp("kipas_angin", KIPAS_POS[0], 0, KIPAS_POS[2]);
@@ -670,8 +711,8 @@ export function createTibaTibaDesemberWorld(): StoryWorld {
   boardMesh.receiveShadow = true;
   noink(boardMesh);
   root.add(boardMesh);
-  papan.add(box(1.68, 1.28, 0.04, woodMid, 0, 1.2, 0)); // bingkai
-  for (const px of [-0.6, 0.6]) papan.add(box(0.08, 1.2, 0.08, woodDark, px, 0.6, 0));
+  papan.add(box(1.68, 1.28, 0.04, woodMid, 0, 1.2, -0.06)); // bingkai — [FIX 2026-12-07] z 0 -> -0.06 (mundur dari muka papan; lihat tiang di bawah)
+  for (const px of [-0.6, 0.6]) papan.add(box(0.08, 1.2, 0.08, woodDark, px, 0.6, -0.1)); // [FIX 2026-12-07] z 0 -> -0.10: di R1 kedua tiang TEMBUS lewat muka papan sebagai garis hitam vertikal tipis (S21 f1293 "bar hitam", S23 f1595 dua garis di x tiang) — tiang hanya 0.015 m di belakang muka papan + label plane hanya 0.005 m di depan papan, jadi presisi depth tidak memisahkannya; dimundurkan 0.10 m (masih menempel dinding, kaki tetap di lantai).
   // Label plane — the board's text, IN the prop group: qa_prop_readability
   // requires a label mesh inside the group, but boardMesh must stay at root
   // in world coords (qa_geometry replays group children at LOCAL coords,
@@ -911,6 +952,35 @@ export function createTibaTibaDesemberWorld(): StoryWorld {
       sunFlareOpacity: 0.06,
       hideClouds: false,
     });
+    // -- tint cahaya bulan (TONE/CHAR) --------------------------------------
+    // [FIX 2026-12-07] twoTone (src/core/shade.ts) menghitung cahaya dari
+    // TONE.uLitCol/uShadeCol + sunVis/ndl — warna matahari rig TIDAK
+    // pernah masuk. profileOverride (di atas) mengubah rig.sun/hemi/fog,
+    // tapi permukaan twoTone (dinding/meja/aktor) mengabaikannya: RGB
+    // dinding IDENTIK di ke-12 bulan (diukur dari stills R1). Satu-satunya
+    // jalan: tint uniform TONE/CHAR langsung dari MONTH_LIGHT, SETELAH
+    // applyPBRShotLighting (yang me-reset TONE dari LIGHTS[light] tiap
+    // frame, jadi tint ini hanya hidup satu frame). Non-bulan tidak
+    // disentuh (month null). Referensi: Jan (pagi_cerah #fff2d8 / 1.15)
+    // = tint 1.0; jarak antar bulan berurutan >= 0.31 (dulu 0.00).
+    if (month) {
+      const ml = MONTH_LIGHT[month.light];
+      const hexRgb = (hex: string): [number, number, number] => [
+        parseInt(hex.slice(1, 3), 16) / 255,
+        parseInt(hex.slice(3, 5), 16) / 255,
+        parseInt(hex.slice(5, 7), 16) / 255,
+      ];
+      const sun = hexRgb(ml.sun);
+      const ref = hexRgb(MONTH_LIGHT.pagi_cerah.sun);
+      const tint = sun.map((c, i) => 1 + 0.55 * (c / ref[i] - 1));
+      const eff = 0.5 + 0.5 * Math.min(1.3, Math.max(0.4, ml.sunI / 1.15));
+      const lit = TONE.uLitCol.value;
+      lit.set(lit.x * tint[0] * eff, lit.y * tint[1] * eff, lit.z * tint[2] * eff);
+      const shade = TONE.uShadeCol.value;
+      shade.set(shade.x * tint[0] * eff, shade.y * tint[1] * eff, shade.z * tint[2] * eff);
+      const char = CHAR.uCharTint.value;
+      char.set(char.x * tint[0], char.y * tint[1], char.z * tint[2]);
+    }
     atmo.update(t, cam.position);
     _camRight.setFromMatrixColumn(cam.matrixWorld, 0).normalize();
     const lightAngle = cardLightAngle(sunDir, _camRight);
@@ -934,16 +1004,14 @@ export function createTibaTibaDesemberWorld(): StoryWorld {
     cupMesh.visible = shotId !== 8 && shotId !== 12; // cangkir diganti es teh Mar/Jul
     teaMesh.visible = shotId === 8 || shotId === 12;
     steam.visible = shotId === 6 || shotId === 11; // Jan kopi panas + Jun teh hangat
-    // Kalender: ganti nama bulan + sudut balik halaman tiap bulan.
+    // Kalender: ganti band nama bulan + sudut balik halaman tiap bulan.
     const mi = month ? shotId - 6 : 11;
     if (mi !== curMonth) {
       curMonth = mi;
-      nameMat.map = nameTexs[mi];
-      nameMat.needsUpdate = true;
-      headMat.map = headTexs[mi];
-      headMat.needsUpdate = true;
-      prevMat.map = nameTexs[(mi + 11) % 12];
-      prevMat.needsUpdate = true;
+      bandMat.map = bandTexs[mi];
+      bandMat.needsUpdate = true;
+      prevBandMat.map = bandTexs[(mi + 11) % 12];
+      prevBandMat.needsUpdate = true;
     }
     pageGroup.rotation.x = PAGE_TILT[mi];
     // Uap mengepul + kipas berputar (hanya terlihat di bulannya).
@@ -991,7 +1059,13 @@ export function createTibaTibaDesemberWorld(): StoryWorld {
       // L034/L036: Pool key HARUS memuat expr + lip mouth — kalau tidak,
       // wajah/mulut tidak pernah berubah secara visual.
       const key = `${id}_${facing}_${expr}_lip${lipKey}_${act.pose}_${propKey}_b${blink}_s${sqBucket}_r${breath.keyBucket}`;
-      const y = opts.y ?? 0;
+      // [FIX 2026-12-07] SEAT_LIFT: semua mode "sit" diangkat +0.20 —
+      // kursi dinaikkan sama (chair() di atas). Kepala duduk yang
+      // dirender berpusat di ~1.04 (dagu 0.86, nyaris di balik tepi meja
+      // 0.80); setelah lift di 1.24 (dagu 1.06). "sleep_desk" TIDAK
+      // diangkat (kepala memang di atas meja, sesuai pose). groundY
+      // tetap 0 — bayangan blob tetap di lantai, bukan melayang.
+      const y = (opts.mode === "sit" ? SEAT_LIFT : 0) + (opts.y ?? 0);
       const groundY = opts.groundY ?? 0;
       return {
         key,
@@ -1073,7 +1147,11 @@ export function createTibaTibaDesemberWorld(): StoryWorld {
 
     if (shotId === 2) {
       // S2 wide rapat: Pak RT membuka buku di meja utara; satu warga duduk
-      // membelakangi kamera di foreground (D1 — tidak menutupi Pak RT/buku).
+      // di ujung timur meja membelakangi kamera (D1 — tidak menutupi Pak
+      // RT/buku). [FIX 2026-12-07] Dulu [-0.7,-1.7]: 2.8 m dari lensa S2,
+      // kepala belakangnya memenuhi ~25% frame (R1 f114). Sekarang di
+      // [0.95,-2.5] (ujung timur meja, kursi menghadap barat) — NDC
+      // terburuk 0.71 di u=0.
       actors.push(
         makeHero("pak_rt", PAK_RT_BASE[0], PAK_RT_BASE[2], OUTFIT_PAK_RT, {
           steps: [
@@ -1084,7 +1162,7 @@ export function createTibaTibaDesemberWorld(): StoryWorld {
           mode: "sit",
           look: 0.2,
         }),
-        makeHero("warga_a", -0.7, -1.7, OUTFIT_WARGA_A, {
+        makeHero("warga_a", 0.95, -2.5, OUTFIT_WARGA_A, {
           steps: [{ afterSec: 0, pose: "idle" as ArmPose, expr: "neutral" as Expr }],
           prop: null,
           facing: "back",
@@ -1151,8 +1229,11 @@ export function createTibaTibaDesemberWorld(): StoryWorld {
           }),
         );
       } else if (m.action === "gosip") {
-        // Mei/Agu/Nov: Bu Siti ikut (D2 — di luar frame montase, tapi
-        // di-stage per breakdown; gosip dibaca lewat VO + prop meja).
+        // Mei/Agu/Nov: Bu Siti ikut duduk di TENGAH meja (D2 — [FIX
+        // 2026-12-07] dulu di BU_SITI_BASE [-1.8,-2.0], di LUAR frame
+        // montase, jadi bulan gosip tidak pernah terlihat ada Bu Siti;
+        // sekarang di BU_SITI_MONTAGE_BASE [0,-3.3], dalam frame, NDC
+        // terburuk 0.31) + gossip_whisper.
         actors.push(
           makeHero("pak_rt", PAK_RT_BASE[0], PAK_RT_BASE[2], OUTFIT_PAK_RT, {
             steps: [
@@ -1172,7 +1253,7 @@ export function createTibaTibaDesemberWorld(): StoryWorld {
             mode: "sit",
             look: -0.2,
           }),
-          makeHero("bu_siti", BU_SITI_BASE[0], BU_SITI_BASE[2], OUTFIT_BU_SITI, {
+          makeHero("bu_siti", BU_SITI_MONTAGE_BASE[0], BU_SITI_MONTAGE_BASE[2], OUTFIT_BU_SITI, {
             steps: [
               { afterSec: 0, pose: "gossip_whisper" as ArmPose, expr: "smug" as Expr },
               { afterSec: sw(0.6), pose: "gossip_whisper" as ArmPose, expr: "laugh" as Expr },
@@ -1200,7 +1281,7 @@ export function createTibaTibaDesemberWorld(): StoryWorld {
             mode: "sit",
             look: 0.2,
           }),
-          makeHero("warga_b", 1.0, -4.6, OUTFIT_WARGA_B, {
+          makeHero("warga_b", 0.85, -4.6, OUTFIT_WARGA_B, { // [FIX 2026-12-07] x 1.0 -> 0.85: kepala di dalam frame montase (NDC terburuk 0.88; dulu 1.00, terpotong tepi kanan).
             steps: [{ afterSec: 0, pose: "idle" as ArmPose, expr: "neutral" as Expr }],
             prop: null,
             mode: "sit",
