@@ -49,6 +49,14 @@ Progres eksekusi (diperbarui tiap fase):
   plafon 800; L-CLA-018), hitungan bagian aset tahan bake (L-CLA-019). Hasil: depth/foreground/far/empty lolos di
   semua shot fixture; sisa kegagalan travel milik fase 6 (wajah/aksi), 7 (rim, texel, bayangan, dunia mati, AA,
   tone map) dan 8 (beat, arc, title card, pop-up kecil). Baseline snapshot `out/snap_phase5.json`.
+- **Fase R (verifikasi bench + lesson) selesai 2026-12-07** (518a7c5, 779a798, c4c8a00, L-AGY-001): `angleegl-t2-mp` + Mesa
+  llvmpipe (`LP_NUM_THREADS=4`, `MULTIPROC=1`) diadopsi untuk klip lab (`config/render_bench.json` `adopted.lab`).
+  Verifikasi `qa_paper_opt_quality.py --bench out/bench/47725841872` (self-test 8 PASS): `angleegl-t2-mp` **3.00×**
+  (1.34 vs 4.01 s/frame; wall 54.5s vs 125.6s untuk 24f) dan **EQUAL** (SSIM 0.9958, dE00 0.34, p99 1.42) pada
+  `PaperLabTravel`; **1.80×** (4.57 vs 8.20 s/frame) dan **EQUAL** (SSIM 0.9910, dE00 0.64, p99 2.47) pada
+  `MauUdukGak`, sedangkan baseline produksi `swangle-t2` memicu `[PAPER_OPT_BASELINE_DRIFT]` (SSIM 0.9466, p99 dE00
+  59.50). Terbuka untuk user: apakah mau menerapkan `angle-egl` ke render episode produksi (setelah bench 2 episode
+  lain via `--stage render-bench`), serta opsional R1 (prepare bundle sekali) + ukur wall-clock 20 s penuh.
 
 Prinsip yang mengikat semua fase:
 1. **Tanpa hardcode.** Mesin = kode generik. Gaya, palet, motif, aset, dressing, kamera, cahaya, tokoh, musik = DATA (JSON)
