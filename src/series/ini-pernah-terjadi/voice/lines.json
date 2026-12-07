@@ -50,7 +50,7 @@
    "model": "eleven_v3",
    "pace": "fast",
    "speaker": "pak_rt",
-   "text": "[excited] Bu Siti bakal jatuh dari motor!",
+   "text": "[excited] Mbak Rini bakal jatuh dari motor!",
    "voice": "id_bapak_tegas"
   },
   {
@@ -60,7 +60,7 @@
    "model": "eleven_multilingual_v2",
    "pace": "fast",
    "speaker": "narrator",
-   "text": "Bu Siti tidak jatuh. Yang jatuh... Pak RT sendiri, kesandung trotoar depan warung.",
+   "text": "Mbak Rini tidak jatuh. Yang jatuh... Pak RT sendiri, kesandung trotoar depan warung.",
    "voice": "id_male_warm"
   },
   {
@@ -140,9 +140,9 @@
    "intent": "Punchline akhir sambil tertawa: membalik gelar dukun jadi rutinitas.",
    "model": "eleven_v3",
    "pace": "normal",
-   "speaker": "bu_siti",
+   "speaker": "mbak_rini",
    "text": "[laughs] Itu bukan ramalan, Pak. Itu rutinitas.",
-   "voice": "id_ibu_gosip"
+   "voice": "id_female"
   }
  ],
  "pronounce": {

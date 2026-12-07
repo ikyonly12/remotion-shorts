@@ -1,9 +1,9 @@
 // Story timeline, 22 Camera Grammar v3.3 shots, DoF stops & impact kicks
 // for "Ini Pernah Terjadi" (Deja Vu)
-// (ini-pernah-terjadi, RETIMED 64.2 s @ 30fps = 1926f).
+// (ini-pernah-terjadi, RETIMED 65.3 s @ 30fps = 1959f).
 //
 // TIMING — REAL (retimed 2026-12-07 from the real ElevenLabs
-// `voice/words.json`: 150 words, last word ends 64.22 s, 2.36 w/s).
+// `voice/words.json`: 150 words, last word ends 65.32 s, 2.32 w/s).
 // Every shot starts on the first word of its phrase and ends on the next
 // shot's first word, so inter-beat pauses ride on the outgoing shot's tail
 // (jamu-air-gula retime precedent). Shot starts are round(word.s * 30);
@@ -11,9 +11,15 @@
 // L11 "Dan"/"Yang", L12 "Yang pasti", L13 "Bilang", L14 "Itu").
 // Longest shots are the edu overlay slices: S16 = 170f (5.7 s), S6 =
 // 152f (5.1 s) — both under the 6.5 s [CHECK SHOTS] cap; mean shot
-// 2.92 s (format band 2.5-3.0 s). Shortest shots are real voice timings,
-// not padding: S4 "kucing yang sama." = 29f (1.0 s), S8 "Bu Siti tidak
-// jatuh." = 38f (1.3 s).
+// 2.97 s (format band 2.5-3.0 s). Shortest shots are real voice timings,
+// not padding: S4 "kucing yang sama." = 29f (1.0 s), S8 "Mbak Rini tidak
+// jatuh." = 49f (1.6 s).
+//
+// RETIME OPSI A 2026-12-07 20:xx WIB: 3 lines re-voiced (L5/L6/L14,
+// Bu Siti -> Mbak Rini, voice id_female); TOTAL 1926 -> 1959f (+33f).
+// L5/L6 grow +0.22 s (S7/S8 boundaries shift), L14 grows +0.91 s
+// (S21/S22 shift +1.12 s). "kesandung" lands at 25.24 s again by
+// coincidence (new L6 is longer but starts earlier) — KICK t unchanged.
 //
 // GEOMETRY — from SITE_PLAN.md (SitePlan v2 roll, seed 893837), NOT yet
 // measured against a built street: the world worker MUST verify every
@@ -21,12 +27,22 @@
 // (see breakdown.ts header). Hero lot RIGHT z=-9.5 (warung centre
 // [5.5, 0, -9.5], front faces WEST); road |x| <= 2.4, z -24..24.
 // Speakers stand on the road east edge (x=2.0 / 1.5 / 1.0), never behind
-// the counter. Bu Siti stands 1.0 m lateral from Pak RT (never on his
+// the counter. Mbak Rini stands 1.0 m lateral from Pak RT (never on his
 // camera axis, L045).
 //
-// Scene taxonomy: `scene` encodes the BLUEPRINT's stagings of the ONE
-// exterior location — `street_klaster` (cold open / rewind / trials /
-// twist) and `cutaway_alarm` (the Alarm Familiaritas overlay diorama).
+// Scene taxonomy: `scene` encodes the BLUEPRINT's stagings of the TWO
+// exterior locations — `street_klaster` (cold open / rewind / trials /
+// twist) and `pos_satpam` (the dukun beat S12-S14, staged at the gate
+// zone at the north end of the SAME rolled site: portal + pos satpam +
+// flag pole, z -17..-20) — plus `cutaway_alarm` (the Alarm Familiaritas
+// overlay diorama).
+// OPSI A 2026-12-07: the gate zone is a second LOCATION (distinct
+// staging, structures, camera grammar), not a second rolled street:
+// qa_site_plan validates EVERY createVillageStreet call against the
+// single SITE_PLAN (a second seed/layout = [SITE_PLAN_DRIFT]) and
+// qa_world_collapse fails duplicate seeds, so a literal second street
+// cannot exist in this repo's gates. mau-uduk-gak precedent: 3 scene
+// labels inside one rolled site.
 // Dissolves follow Rule B: 12f on a scene/subject/time change, 8f where
 // the subject stays (S3/S6/S7/S10/S16/S17/S18/S22), `cut` ONLY on S20
 // (same subject Pak RT, size change x1.5 + driftCam push in the incoming
@@ -51,21 +67,23 @@ import {
   lerp,
   parallaxRevealShot,
   shotAt,
+  twoShotDialogue,
 } from "../../core/camera";
 import { WordTiming } from "../../core/Subtitles";
 import {
   AYAM_POS,
-  BU_SITI_BASE,
+  MBAK_RINI_BASE,
   KUCING_POS,
-  MOTOR_SITI_HOME,
+  MOTOR_RINI_HOME,
   PAK_RT_BASE,
+  PAK_RT_GATE,
   PAK_RT_STOP,
-  PAK_UDIN_BASE,
+  PAK_UDIN_GATE,
 } from "./breakdown";
 
 import rawWords from "./voice/words.json";
 
-export const TOTAL = 1926; // 64.2s @ 30fps (RETIMED from real voice/words.json — last word ends 64.22 s)
+export const TOTAL = 1959; // 65.3s @ 30fps (RETIMED from real voice/words.json — last word ends 65.32 s; OPSI A re-voice 2026-12-07)
 export const TOTAL_FRAMES = TOTAL;
 export const WORDS = rawWords as WordTiming[];
 
@@ -86,29 +104,29 @@ export const SHOTS: ShotSpec[] = [
   { id: 4, a: 313, b: 342, light: "day", scene: "street_klaster", subject: "kucing", transition: "dissolve", dissolveFrames: 12 },
   { id: 5, a: 342, b: 443, light: "day", scene: "street_klaster", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
   { id: 6, a: 443, b: 595, light: "day", scene: "street_klaster", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 7, a: 595, b: 661, light: "day", scene: "street_klaster", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 8, a: 661, b: 699, light: "day", scene: "street_klaster", subject: "bu_siti_moto", transition: "dissolve", dissolveFrames: 12 },
-  { id: 9, a: 699, b: 802, light: "day", scene: "street_klaster", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 10, a: 802, b: 868, light: "day", scene: "street_klaster", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 11, a: 868, b: 1005, light: "day", scene: "street_klaster", subject: "ayam", transition: "dissolve", dissolveFrames: 12 },
-  { id: 12, a: 1005, b: 1111, light: "day", scene: "street_klaster", subject: "pak_udin", transition: "dissolve", dissolveFrames: 12 },
-  { id: 13, a: 1111, b: 1182, light: "day", scene: "street_klaster", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 14, a: 1182, b: 1224, light: "day", scene: "street_klaster", subject: "crowd", transition: "dissolve", dissolveFrames: 12 },
-  { id: 15, a: 1224, b: 1274, light: "indoor", scene: "cutaway_alarm", subject: "rig_alarm_familiaritas", transition: "dissolve", dissolveFrames: 12 },
-  { id: 16, a: 1274, b: 1444, light: "indoor", scene: "cutaway_alarm", subject: "rig_alarm_familiaritas", transition: "dissolve", dissolveFrames: 8 },
-  { id: 17, a: 1444, b: 1531, light: "indoor", scene: "cutaway_alarm", subject: "rig_alarm_familiaritas", transition: "dissolve", dissolveFrames: 8 },
-  { id: 18, a: 1531, b: 1668, light: "indoor", scene: "cutaway_alarm", subject: "rig_alarm_familiaritas", transition: "dissolve", dissolveFrames: 8 },
-  { id: 19, a: 1668, b: 1777, light: "day", scene: "street_klaster", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 20, a: 1777, b: 1845, light: "day", scene: "street_klaster", subject: "pak_rt", transition: "cut" },
-  { id: 21, a: 1845, b: 1894, light: "day", scene: "street_klaster", subject: "bu_siti", transition: "dissolve", dissolveFrames: 12, timeJump: true },
-  { id: 22, a: 1894, b: TOTAL, light: "day", scene: "street_klaster", subject: "bu_siti", transition: "dissolve", dissolveFrames: 8 },
+  { id: 7, a: 595, b: 657, light: "day", scene: "street_klaster", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 8, a: 657, b: 706, light: "day", scene: "street_klaster", subject: "mbak_rini_moto", transition: "dissolve", dissolveFrames: 12 },
+  { id: 9, a: 706, b: 809, light: "day", scene: "street_klaster", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 10, a: 809, b: 874, light: "day", scene: "street_klaster", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 11, a: 874, b: 1011, light: "day", scene: "street_klaster", subject: "ayam", transition: "dissolve", dissolveFrames: 12 },
+  { id: 12, a: 1011, b: 1117, light: "day", scene: "pos_satpam", subject: "pak_udin", transition: "dissolve", dissolveFrames: 12 },
+  { id: 13, a: 1117, b: 1189, light: "day", scene: "pos_satpam", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 14, a: 1189, b: 1230, light: "day", scene: "pos_satpam", subject: "crowd", transition: "dissolve", dissolveFrames: 12 },
+  { id: 15, a: 1230, b: 1280, light: "indoor", scene: "cutaway_alarm", subject: "rig_alarm_familiaritas", transition: "dissolve", dissolveFrames: 12 },
+  { id: 16, a: 1280, b: 1450, light: "indoor", scene: "cutaway_alarm", subject: "rig_alarm_familiaritas", transition: "dissolve", dissolveFrames: 8 },
+  { id: 17, a: 1450, b: 1537, light: "indoor", scene: "cutaway_alarm", subject: "rig_alarm_familiaritas", transition: "dissolve", dissolveFrames: 8 },
+  { id: 18, a: 1537, b: 1674, light: "indoor", scene: "cutaway_alarm", subject: "rig_alarm_familiaritas", transition: "dissolve", dissolveFrames: 8 },
+  { id: 19, a: 1674, b: 1783, light: "day", scene: "street_klaster", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 20, a: 1783, b: 1854, light: "day", scene: "street_klaster", subject: "pak_rt", transition: "cut" },
+  { id: 21, a: 1854, b: 1917, light: "day", scene: "street_klaster", subject: "mbak_rini", transition: "dissolve", dissolveFrames: 12, timeJump: true },
+  { id: 22, a: 1917, b: TOTAL, light: "day", scene: "street_klaster", subject: "mbak_rini", transition: "dissolve", dissolveFrames: 8 },
 ];
 
 export const KICKS: Kick[] = [
   { t: 0.68, amp: 0.04, dur: 6 }, // Hook punch: "Ini... pernah terjadi." — S1 freeze (f20)
   { t: 25.24, amp: 0.04, dur: 6 }, // Trip: "kesandung" — S9 (f757)
-  { t: 33.49, amp: 0.05, dur: 7 }, // Crowd: "Pak RT dukun!" — S12 (f1005)
-  { t: 61.51, amp: 0.05, dur: 7 }, // Twist: "Itu bukan ramalan, Pak." — S21 (f1845)
+  { t: 33.69, amp: 0.05, dur: 7 }, // Crowd: "Pak RT dukun!" — S12 (f1011)
+  { t: 61.8, amp: 0.05, dur: 7 }, // Twist: "Itu bukan ramalan, Pak." — S21 (f1854)
 ];
 
 export const DOF_STOPS: DofStop[] = [
@@ -119,21 +137,21 @@ export const DOF_STOPS: DofStop[] = [
   { f: 342, cInf: 14.0, focus: () => [PAK_RT_STOP[0], 1.45, PAK_RT_STOP[2]] },
   { f: 443, cInf: 14.0, focus: () => [PAK_RT_STOP[0], 1.45, PAK_RT_STOP[2]] },
   { f: 595, cInf: 14.0, focus: () => [PAK_RT_STOP[0], 1.45, PAK_RT_STOP[2]] },
-  { f: 661, cInf: 12.5, focus: (f) => { const m = buSitiMotorPosAt(f); return [m.x, 1.15, m.z]; } },
-  { f: 699, cInf: 12.5, focus: () => [PAK_RT_BASE[0], 1.0, PAK_RT_BASE[2]] },
-  { f: 802, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
-  { f: 868, cInf: 10.5, focus: (f) => { const m = ayamPosAt(f); return [m.x, 0.6, m.z]; } },
-  { f: 1005, cInf: 14.0, focus: () => [PAK_UDIN_BASE[0], 1.45, PAK_UDIN_BASE[2]] },
-  { f: 1111, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.6, PAK_RT_BASE[2]] },
-  { f: 1182, cInf: 12.0, focus: () => [1.0, 2.0, -10] },
-  { f: 1224, cInf: 10.5, focus: () => [0, 1.35, CUTAWAY_Z] },
-  { f: 1274, cInf: 10.5, focus: () => [0.3, 1.3, CUTAWAY_Z] },
-  { f: 1444, cInf: 10.5, focus: () => [0.9, 1.25, CUTAWAY_Z] },
-  { f: 1531, cInf: 10.5, focus: () => [-0.5, 1.4, CUTAWAY_Z] },
-  { f: 1668, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
-  { f: 1777, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
-  { f: 1845, cInf: 13.0, focus: () => [BU_SITI_BASE[0], 1.45, BU_SITI_BASE[2]] },
-  { f: 1894, cInf: 13.0, focus: () => [BU_SITI_BASE[0], 1.45, BU_SITI_BASE[2]] },
+  { f: 657, cInf: 12.5, focus: (f) => { const m = mbakRiniMotorPosAt(f); return [m.x, 1.15, m.z]; } },
+  { f: 706, cInf: 12.5, focus: () => [PAK_RT_BASE[0], 1.0, PAK_RT_BASE[2]] },
+  { f: 809, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
+  { f: 874, cInf: 10.5, focus: (f) => { const m = ayamPosAt(f); return [m.x, 0.6, m.z]; } },
+  { f: 1011, cInf: 14.0, focus: () => [PAK_UDIN_GATE[0], 1.45, PAK_UDIN_GATE[2]] },
+  { f: 1117, cInf: 14.0, focus: () => [PAK_RT_GATE[0], 1.6, PAK_RT_GATE[2]] },
+  { f: 1189, cInf: 12.0, focus: () => [0.5, 2.0, -18.5] },
+  { f: 1230, cInf: 10.5, focus: () => [0, 1.35, CUTAWAY_Z] },
+  { f: 1280, cInf: 10.5, focus: () => [0.3, 1.3, CUTAWAY_Z] },
+  { f: 1450, cInf: 10.5, focus: () => [0.9, 1.25, CUTAWAY_Z] },
+  { f: 1537, cInf: 10.5, focus: () => [-0.5, 1.4, CUTAWAY_Z] },
+  { f: 1674, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
+  { f: 1783, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
+  { f: 1854, cInf: 13.0, focus: () => [MBAK_RINI_BASE[0], 1.45, MBAK_RINI_BASE[2]] },
+  { f: 1917, cInf: 13.0, focus: () => [MBAK_RINI_BASE[0], 1.45, MBAK_RINI_BASE[2]] },
 ];
 
 // ---------------------------------------------------------------------------
@@ -164,45 +182,45 @@ export function pakRTWalkPosAt(frame: number): {
   return { x: 1.5, z: -9.5, yaw: Math.PI / 2 };
 }
 
-/** Bu Siti's motor: rides SOUTH on the road east side (x=1.0),
- * z -14 -> -6, during S8 only (f661..f699, ~6 m/s). Before that she
+/** Mbak Rini's motor: rides SOUTH on the road east side (x=1.0),
+ * z -14 -> -6, during S8 only (f657..f706, ~6 m/s). Before that she
  * approaches from the north off-screen; after that she parks at
- * MOTOR_SITI_HOME off-screen (f699..f802) and stays parked — she
- * dismounts OFF-SCREEN between S8 and S21 and stands at BU_SITI_BASE. */
-export function buSitiMotorPosAt(frame: number): {
+ * MOTOR_RINI_HOME off-screen (f706..f809) and stays parked — she
+ * dismounts OFF-SCREEN between S8 and S21 and stands at MBAK_RINI_BASE. */
+export function mbakRiniMotorPosAt(frame: number): {
   x: number; z: number; yaw: number; steer: number; kickDown01: number; bumpY: number; lampOn: boolean; odemeters: number;
 } {
-  // f0..661 (S1-S7): approaching from the north, off-screen.
-  if (frame < 661) {
+  // f0..657 (S1-S7): approaching from the north, off-screen.
+  if (frame < 657) {
     return { x: 1.0, z: -18, yaw: 0, steer: 0, kickDown01: 0, bumpY: 0, lampOn: false, odemeters: 0 };
   }
-  // S8 (f661..699): rides SOUTH toward camera, z -14 -> -6, yaw 0 (facing +Z / south).
-  if (frame < 699) {
-    const u = clamp01((frame - 661) / 38);
+  // S8 (f657..706): rides SOUTH toward camera, z -14 -> -6, yaw 0 (facing +Z / south).
+  if (frame < 706) {
+    const u = clamp01((frame - 657) / 49);
     const z = -14 + u * 8;
     return { x: 1.0, z, yaw: 0, steer: Math.sin(u * 4) * 0.03, kickDown01: 0, bumpY: 0, lampOn: false, odemeters: u * 8 };
   }
-  // f699..802 (S9, off-screen): continues south to the park spot, stops.
-  if (frame < 802) {
-    const u = clamp01((frame - 699) / 103);
+  // f706..809 (S9, off-screen): continues south to the park spot, stops.
+  if (frame < 809) {
+    const u = clamp01((frame - 706) / 103);
     const z = -6 + ss(u) * 2;
     return { x: 1.0, z, yaw: 0, steer: 0, kickDown01: ss(clamp01((u - 0.7) / 0.3)), bumpY: 0, lampOn: false, odemeters: 8 + ss(u) * 2 };
   }
-  // f802+: parked at MOTOR_SITI_HOME, kickstand down.
-  return { x: MOTOR_SITI_HOME[0], z: MOTOR_SITI_HOME[2], yaw: 0, steer: 0, kickDown01: 1, bumpY: 0, lampOn: false, odemeters: 10 };
+  // f809+: parked at MOTOR_RINI_HOME, kickstand down.
+  return { x: MOTOR_RINI_HOME[0], z: MOTOR_RINI_HOME[2], yaw: 0, steer: 0, kickDown01: 1, bumpY: 0, lampOn: false, odemeters: 10 };
 }
 
 /** The chicken: waddles EAST across the lot into the coop,
- * [4.5, -7.0] -> [6.5, -6.8], during S11 (f868..f1005, ~0.4 m/s —
+ * [4.5, -7.0] -> [6.5, -6.8], during S11 (f874..f1011, ~0.4 m/s —
  * "pelan-pelan"). Before that it pecks on the lot; after that it is
  * inside the coop. */
 export function ayamPosAt(frame: number): {
   x: number; z: number; yaw: number;
 } {
-  if (frame < 868) {
+  if (frame < 874) {
     return { x: AYAM_POS[0], z: AYAM_POS[2], yaw: Math.PI / 2 };
   }
-  if (frame < 1005) {
+  if (frame < 1011) {
     // S11: the chicken waddles east across the lot and stops AT the coop
     // door [5.6, -6.8] (0.34 m west of the doorway at x 5.94) — it does
     // NOT walk inside the solid coop box. [FIX Fase 2] the first build
@@ -212,7 +230,7 @@ export function ayamPosAt(frame: number): {
     // [OCCLUSION_FACE] / [CHARACTER_VISIBILITY] at f936/f970/f1004.
     // Stopping at the door keeps the bird + the dark doorway in frame
     // together and the "masuk kandang" reads as arrival at the door.
-    const u = clamp01((frame - 868) / 137);
+    const u = clamp01((frame - 874) / 137);
     return { x: AYAM_POS[0] + u * 1.1, z: AYAM_POS[2] + u * 0.2, yaw: Math.PI / 2 };
   }
   return { x: 5.6, z: -6.8, yaw: Math.PI / 2 };
@@ -286,7 +304,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.1, fovDelta: -0.5 },
       );
     case 7:
-      // S7 Pak RT POINTS north up the road (Bu Siti off-frame north,
+      // S7 Pak RT POINTS north up the road (Mbak Rini off-frame north,
       // riding toward him). Camera SOUTH of him (different ray from S5/S6).
       return driftCam(
         fullCam({ pos: [2.0, 1.5, -5.0], look: [PAK_RT_STOP[0], 1.45, PAK_RT_STOP[2]], fov: 44 }),
@@ -294,12 +312,19 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.1, fovDelta: -1.0 },
       );
     case 8: {
-      // S8 followTrack: Bu Siti rides SOUTH toward camera on the east
-      // side; camera 3 m south-east of her, retreating as she approaches.
-      const m = buSitiMotorPosAt(f);
+      // S8 followTrack: Mbak Rini rides SOUTH toward camera on the east
+      // side; camera 2.2 m WEST of her (road centre), tracking south
+      // with her — the warung + spanduk pass in the background EAST.
+      // [FIX pre-viz pv_681] the camera used to track from the SOUTH-EAST
+      // (offset [2.2,1.6,2.0]): Pak RT stands at [1.5,-9.5] on that
+      // sightline, so his giant head filled the foreground and Mbak Rini
+      // was cropped + occluded behind him for the whole second half of
+      // the shot. From the west Pak RT is 19° off-axis (out of the 9:16
+      // frame) and the rider stays whole and centred.
+      const m = mbakRiniMotorPosAt(f);
       return followTrackShot({
         actorPos: [m.x, 0, m.z],
-        offset: [2.2, 1.6, 2.0],
+        offset: [-2.2, 1.6, 2.0],
         lookOffset: [0, 1.15, -0.35],
         fov: 44,
         t,
@@ -337,7 +362,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       // south of the bird, look 1.0 m east of it): the bird was 24°
       // off-axis and OUT of frame at f936/f950 (pre-viz proved it), and
       // the yard-tree trunk at [4.55, -5.5] sat exactly on the
-      // camera→bird sightline at f868 (qa_occlusion [OCCLUSION_FACE]).
+      // camera→bird sightline at f874 (qa_occlusion [OCCLUSION_FACE]).
       // The western track dodges the trunk (it stands south of the
       // sightline) and the edge rays run north–south, clear of the coop.
       const m = ayamPosAt(f);
@@ -347,27 +372,46 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     }
-    case 12:
-      // S12 Pak Udin pushes through the crowd; camera on the lot, crowd
-      // on the road east side behind him.
-      return driftCam(
-        fullCam({ pos: [4.2, 1.55, -8.0], look: [PAK_UDIN_BASE[0], 1.45, PAK_UDIN_BASE[2]], fov: 42 }),
-        u,
-        { push: 0.1, fovDelta: -1.0 },
-      );
+    case 12: {
+      // S12 OPSI A — the dukun beat moves to the GATE ZONE (scene
+      // pos_satpam): Pak Udin spreads the rumor at the portal, Pak RT
+      // beside him. twoShotDialogue puts the camera SOUTH on the road
+      // (z -12.4) looking NORTH up the street: both men whole, the
+      // portal board centred behind them, flag pole + pos satpam out of
+      // the 9:16 frame (x 4.0-4.8 vs frame edge ~2.9 at that depth).
+      // Crowd stands at the gate behind them (CROWD_GATE_POS).
+      // fov 50 (not 44): at fov 44 the helper's reqDist is 6.75 m and
+      // the speaker sits 6.09 m away — over the 5.8 m [SPEAKER_FRAMING]
+      // cap (qa_breakdown). At fov 50 reqDist is 4.80 m, speaker
+      // 4.65 m; the framed span is identical by construction.
+      // [FIX pre-viz pv_1153] Pak RT stands 1.0 m south of the gate
+      // line (-17.4, not -18.4): the west utility pole [-2.82,-19.2]
+      // stands on the S13 sightline at -18.4 and grazed his peci.
+      return twoShotDialogue({
+        leftChar: [PAK_RT_GATE[0], 0, PAK_RT_GATE[2]],
+        rightChar: [PAK_UDIN_GATE[0], 0, PAK_UDIN_GATE[2]],
+        fov: 50,
+        t,
+      });
+    }
     case 13:
-      // S13 Pak RT declares at the SKY, both arms up; LOW angle, bright
-      // clear sky behind him (the "hujan" that never comes).
+      // S13 OPSI A — Pak RT declares at the SKY at the gate, both arms
+      // up; LOW angle from the EAST looking WEST (cross-axis vs S12's
+      // north look): bright clear sky behind him (the "hujan" that
+      // never comes). Camera 0.7 m west of the fence line (x 3.70),
+      // clear of the flag pole [4.8,-18] and the pos satpam [4.0,-20].
       return driftCam(
-        fullCam({ pos: [2.0, 1.1, -6.5], look: [PAK_RT_BASE[0], 1.6, PAK_RT_BASE[2]], fov: 44 }),
+        fullCam({ pos: [3.0, 1.05, -18.2], look: [PAK_RT_GATE[0], 1.6, PAK_RT_GATE[2]], fov: 44 }),
         u,
         { push: 0.1, fovDelta: -1.0 },
       );
     case 14:
-      // S14 wide: the crowd looks UP at a bright clear sky — no cloud,
-      // no rain; Pak RT lowers his arms.
+      // S14 OPSI A — wide from the SOUTH looking NORTH up the whole
+      // gate zone: the crowd looks UP at a bright clear sky — no cloud,
+      // no rain; Pak RT lowers his arms. Portal centred behind the
+      // crowd, flag pole at the frame's right edge.
       return driftCam(
-        fullCam({ pos: [0, 1.7, -4.0], look: [1.0, 2.0, -10], fov: 50 }),
+        fullCam({ pos: [0, 1.7, -13.5], look: [0.7, 1.9, -18.0], fov: 50 }),
         u,
         { push: 0.1, fovDelta: -1.0 },
       );
@@ -450,7 +494,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       );
     case 21:
       // S21 BESOK PAGI: same door, same freeze as S1 — Pak RT frozen,
-      // Bu Siti foreground-left laughing. CROSS-AXIS (north camera
+      // Mbak Rini foreground-left laughing. CROSS-AXIS (north camera
       // looking SOUTH down the street, under the gate portal).
       return driftCam(
         fullCam({ pos: [1.0, 1.8, -18], look: [1.5, 1.3, -9.0], fov: 46 }),
@@ -458,7 +502,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.1, fovDelta: -1.0 },
       );
     case 22: {
-      // S22 two-shot pull-back: Bu Siti + frozen Pak RT, the whole warung
+      // S22 two-shot pull-back: Mbak Rini + frozen Pak RT, the whole warung
       // + street + the same cat crossing in the background. Last frame =
       // the street, NO fade.
       // [FIX Fase 2] the pull-back used to run [4.0,1.7,-5.0] → [5.0,2.1,

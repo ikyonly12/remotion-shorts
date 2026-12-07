@@ -3,15 +3,15 @@
 - **Channel:** cerita.kampung (@cerita.kampung)
 - **Format:** cold_open_rewind — cold open (Pak RT membeku di pintu warung, sekampung sudah memanggilnya dukun), lalu "Tiga jam sebelumnya" mundur ke rutinitas pagi + tiga ramalan yang meleset, lalu edu overlay, lalu twist: besok pagi ramalan keempatnya TERBUKTI di layar.
 - **Hook:** cold_dialogue — langsung kalimat Pak RT, tanpa narator: "Ini... pernah terjadi."
-- **Ending:** twist_reversal — ramalan terakhir ("Besok pagi, saya bakal berdiri di pintu warung ini lagi") terbukti benar di shot terakhir — tapi Bu Siti membaliknya: itu bukan ramalan, itu rutinitas. Si dukun benar tepat satu kali, tentang hal paling membosankan.
+- **Ending:** twist_reversal — ramalan terakhir ("Besok pagi, saya bakal berdiri di pintu warung ini lagi") terbukti benar di shot terakhir — tapi Mbak Rini membaliknya: itu bukan ramalan, itu rutinitas. Si dukun benar tepat satu kali, tentang hal paling membosankan.
 - **Look:** fresh_green_daylight (pagi segar, hijau terang vs aksen hangat warung).
 - **Durasi target:** 50–68 dtk (estimasi pra-voice ~62 dtk; retime wajib setelah TTS) · **Pacing target:** channel 2,9–3,3 kata/dtk — LIHAT CATATAN PACING di bawah, ini risiko yang dicatat jujur, bukan janji.
-- **Jumlah line suara:** 14 (format 9–14) · **Shot:** 22 (format 14–22) · **Lokasi:** 2 (jalan klaster + warung kopi, cutaway overlay "Alarm Familiaritas") · **Cutaway:** inline_overlay, 1 blok (4 slice S15–S18).
+- **Jumlah line suara:** 14 (format 9–14) · **Shot:** 22 (format 14–22) · **Lokasi:** 2 non-cutaway (jalan klaster + pos satpam di gerbang, cutaway overlay "Alarm Familiaritas") · **Cutaway:** inline_overlay, 1 blok (4 slice S15–S18).
 - **Satu ide per video:** deja vu — alarm familiaritas otak yang menyala tanpa ingatan pendukung.
 
 ## Cerita (disetujui user 2026-12-07 17:31 WIB)
 
-Pak RT berhenti di depan pintu warung — "Ini... pernah terjadi." Tiga jam sebelumnya: rutinitas pagi yang sama persis (gerbang yang sama, lubang yang sama, kucing yang sama) memicu deja vu, Pak RT merasa bisa "meramal". Ramalan 1: Bu Siti bakal jatuh dari motor — Bu Siti tidak jatuh, yang jatuh Pak RT sendiri kesandung trotoar. Ramalan 2: ayam bakal lepas — ayamnya masuk kandang sendiri, pelan-pelan, kayak pulang kerja. Pak Udin menyebarkan kabar: Pak RT dukun. Ramalan 3: hujan bakal turun jam sepuluh — langit tetap cerah. Edu: deja vu itu alarm familiaritas, bukan ramalan. Twist: besok pagi Pak RT berdiri di pintu warung yang sama, membeku dengan kalimat yang sama — ramalan yang terbukti benar, karena itu rutinitas.
+Pak RT berhenti di depan pintu warung — "Ini... pernah terjadi." Tiga jam sebelumnya: rutinitas pagi yang sama persis (gerbang yang sama, lubang yang sama, kucing yang sama) memicu deja vu, Pak RT merasa bisa "meramal". Ramalan 1: Mbak Rini bakal jatuh dari motor — Mbak Rini tidak jatuh, yang jatuh Pak RT sendiri kesandung trotoar. Ramalan 2: ayam bakal lepas — ayamnya masuk kandang sendiri, pelan-pelan, kayak pulang kerja. Pak Udin menyebarkan kabar di pos satpam: Pak RT dukun. Ramalan 3: hujan bakal turun jam sepuluh — langit tetap cerah. Edu: deja vu itu alarm familiaritas, bukan ramalan. Twist: besok pagi Pak RT berdiri di pintu warung yang sama, membeku dengan kalimat yang sama — ramalan yang terbukti benar, karena itu rutinitas.
 
 ## Ilmu (terverifikasi — JANGAN diganti)
 
@@ -29,8 +29,8 @@ Pak RT berhenti di depan pintu warung — "Ini... pernah terjadi." Tiga jam sebe
 | 2 | narrator | eleven_multilingual_v2 | Tiga jam sebelumnya, Pak RT cuma mau beli kopi. Rute yang sama, persis tiap pagi: gerbang yang sama, lubang yang sama, kucing yang sama. |
 | 3 | pak_rt | eleven_v3 | Tunggu. Ini... sudah pernah terjadi, kan? |
 | 4 | narrator | eleven_v3 | Pak RT merasa dia bisa melihat masa depan. Dia coba meramal. |
-| 5 | pak_rt | eleven_v3 | [excited] Bu Siti bakal jatuh dari motor! |
-| 6 | narrator | eleven_multilingual_v2 | Bu Siti tidak jatuh. Yang jatuh... Pak RT sendiri, kesandung trotoar depan warung. |
+| 5 | pak_rt | eleven_v3 | [excited] Mbak Rini bakal jatuh dari motor! |
+| 6 | narrator | eleven_multilingual_v2 | Mbak Rini tidak jatuh. Yang jatuh... Pak RT sendiri, kesandung trotoar depan warung. |
 | 7 | pak_rt | eleven_v3 | [excited] Ayam itu bakal lepas dari kandang! |
 | 8 | narrator | eleven_multilingual_v2 | Ayamnya tidak lepas. Ayamnya masuk kandang sendiri, pelan-pelan, kayak pulang kerja. |
 | 9 | pak_udin | eleven_v3 | [excited] Pak RT dukun! Ramal saya, Pak! Saya bakal kaya nggak? |
@@ -38,11 +38,11 @@ Pak RT berhenti di depan pintu warung — "Ini... pernah terjadi." Tiga jam sebe
 | 11 | narrator | eleven_multilingual_v2 | Tidak ada hujan. Dan tidak ada ramalan. Yang ada cuma deja vu: alarm familiaritas otak menyala, tanpa ingatan yang bisa ditunjuk. |
 | 12 | narrator | eleven_multilingual_v2 | Ilmuwan masih memperdebatkan mekanismenya. Yang pasti, ini bukan ramalan, dan bukan ingatan kehidupan lalu. |
 | 13 | pak_rt | eleven_v3 | Besok pagi, saya bakal berdiri di pintu warung ini lagi. [beat 0.4] Bilang kalimat yang sama. |
-| 14 | bu_siti | eleven_v3 | [laughs] Itu bukan ramalan, Pak. Itu rutinitas. |
+| 14 | mbak_rini | eleven_v3 | [laughs] Itu bukan ramalan, Pak. Itu rutinitas. |
 
 **Hitungan kata:** 3+24+6+11+6+13+6+11+10+5+21+14+14+6 = **150 kata** (target tugas 150–165).
 **Model:** eleven_v3 = 9 line (dialog karakter + hook + punchline + L4 narasi pendek), eleven_multilingual_v2 = 5 line (L2/L6/L8 narasi cerita + L11–L12 edukasi). **Tag audio: 6 line** (L1 [gasps], L5 [excited], L7 [excited], L9 [excited], L10 [shouts], L14 [laughs]) — dalam batas 5–8. Semua line pemicu aturan [ACTING_NO_VOCALIZATION] (emosi amused/excited/panic/angry/hook_punchy ATAU energy 4–5) sudah bertag: L1, L5, L7, L9, L10, L14. Tidak ada line lain yang ber-energy ≥ 4 atau ber-emosi pemicu.
-**Suara:** narrator → id_male_warm (ROTASI — lihat catatan di bawah), pak_rt → id_bapak_tegas, bu_siti → id_ibu_gosip (perempuan, cocok dengan outfit — gate qa_cast_gender), pak_udin → id_warga_heboh. Semua locked recurring cast. `voice_direction.py check` **PASS** (14 line, 11 emosi, 0 warn — diverifikasi sebelum generate).
+**Suara:** narrator → id_male_warm (ROTASI — lihat catatan di bawah), pak_rt → id_bapak_tegas, mbak_rini → id_female (Anjani — Calm Young Female, muda; BARU di OPSI A 2026-12-07, menggantikan id_ibu_gosip — gate qa_cast_gender), pak_udin → id_warga_heboh. pak_rt/pak_udin locked recurring cast; mbak_rini karakter baru. `voice_direction.py check` **PASS** (14 line, 11 emosi, 1 warn pre-existing [VOICE_EMOTION_TEXT] L1, advisory — diverifikasi sebelum generate).
 
 ## CATATAN PACING (jujur, untuk koordinator + worker TTS)
 
@@ -74,7 +74,7 @@ Riset terverifikasi: 50–60% drop-off terjadi di 3 dtk pertama; janji hook haru
 | --- | --- | --- | --- |
 | [PI-1] | S7–S9 | ~20 dtk | Ramalan 1 gagal kebalikannya: yang jatuh Pak RT sendiri. |
 | [PI-2] | S10–S11 | ~27 dtk | Ramalan 2 gagal: ayam masuk kandang sendiri. |
-| [PI-3] | S12–S14 | ~33 dtk | Orang ketiga masuk: Pak Udin + kerumunan, gelar "dukun", ramalan hujan ke langit. |
+| [PI-3] | S12–S14 | ~33 dtk | Orang ketiga masuk: Pak Udin + kerumunan di pos satpam, gelar "dukun", ramalan hujan ke langit. |
 | [PI-4] | S15–S18 | ~41 dtk | Lompat dunia: overlay diorama "Alarm Familiaritas" — mekanisme bergerak di layar. |
 | [PI-5] | S19–S22 | ~56 dtk | Lompat waktu "Besok pagi": pintu yang sama, kalimat yang sama — twist. |
 
@@ -105,7 +105,7 @@ Riset terverifikasi: 50–60% drop-off terjadi di 3 dtk pertama; janji hook haru
 
 - Perumahan klaster tua pagi hari (fresh_green_daylight), warung kopi di lot kanan — **SitePlan v2 (seed 893837, tag ini-pernah-terjadi)**: typology `perumahan_klaster_tua`, layout `straight` 48 m, alley 4,8 m, hero lot **RIGHT z=-9.5** (lot x 2,4..8,6, z -12,6..-6,4), staging **north**, vista house (-8, 0, -29), light pair warm "lampu teras kuning" (lampu teras warung, objek terlihat) / cool "langit senja ungu" (label di-override brief: ini PAGI — cool source dibangun sebagai **cahaya langit pagi yang cerah**, BUKAN senja ungu, BUKAN bulan).
 - World building HARUS baru total (SitePlan v2): typology + seed + komponen rumah + props baru, tidak reuse layout/seed episode lama. Hero lot + vista + staging zone dari SitePlan, bukan dari episode lama.
-- Lokasi 2: (A) jalan klaster + warung kopi (pintu warung = hero spot), (B) cutaway overlay diorama Alarm Familiaritas (dunia lain, terisolasi, visible switch). "Besok pagi" (S21–S22) adalah lokasi yang SAMA dengan (A), pagi berikutnya — timeJump, bukan lokasi baru.
+- Lokasi 2 (non-cutaway): (A) jalan klaster + warung kopi (pintu warung = hero spot), (A2) pos satpam di gerbang klaster, ujung utara jalan yang sama — beat dukun S12–S14 pindah ke sini (scene `pos_satpam` di story.ts; preseden mau-uduk-gak: dua label scene dalam satu site — warung_front/street_bend — dengan satu SitePlan; lokasi kedua yang benar-benar jalan lain TIDAK BISA dibangun tanpa ubah gate, karena `qa_site_plan` memvalidasi SEMUA `createVillageStreet` terhadap satu SITE_PLAN dan `qa_world_collapse` menolak seed ganda — lihat laporan OPSI A), (B) cutaway overlay diorama Alarm Familiaritas (dunia lain, terisolasi, visible switch). "Besok pagi" (S21–S22) adalah lokasi yang SAMA dengan (A), pagi berikutnya — timeJump, bukan lokasi baru.
 - Signatures SitePlan (wajib dibangun + difilmkan): `pos_satpam_kecil`, `tiang_bendera_klaster`, `portal_satpam_portal` — ketiganya terlihat di S2–S4 (rewind wide + tracking gerbang).
 - Caption faktual di layar (bukan dialog): S1 tidak ada caption (hook murni dialog); S16 "ALARM FAMILIARITAS"; S17 "INGATAN: KOSONG"; S18 caption "Mekanisme masih diperdebatkan".
 - Aturan framing: karakter pembicara TIDAK PERNAH terhalang (Rule A); jangan frame tembok samping rumah yang kosong; tiap shot punya foreground + ≥3 lapis; transisi Rule B (dissolve 12f saat ganti lokasi/subjek, cut hanya saat subjek sama + ukuran/sudut berubah). TimeJump: S2 ("Tiga jam sebelumnya", mundur) dan S21 ("Besok pagi", maju) — keduanya ditandai `timeJump: true` di story.ts DAN diucapkan di narasi.
@@ -115,7 +115,7 @@ Riset terverifikasi: 50–60% drop-off terjadi di 3 dtk pertama; janji hook haru
 - Tidak memakai ulang topik/motif episode lama (dangdut, gosip, jamu, gorengan, hampir-menang, harbolnas/Diderot, mau-uduk-gak, adu-sawer, tiba-tiba-desember). "Deja vu / dukun yang ramalannya selalu salah" adalah motif baru di channel.
 - Format cold_open_rewind BARU di channel (terakhir: countdown_vignettes, one_take_chase, mockumentary_confessionals, live_experiment). Hook cold_dialogue terakhir dipakai mau-uduk-gak (2 episode lalu — window hook = 1, legal). Ending twist_reversal terakhir dipakai... di luar jendela 2. Look fresh_green_daylight BARU. World street_kampung (episode terakhir interior — window = 1, legal). Narator id_male_warm (rotasi dari id_male_doc).
 - Pak RT tampil lagi sebagai protagonis atas cerita yang disetujui user — dideklarasikan sebagai `recurring_roles: ["pak_rt"]` di FORMAT.json (jalur resmi gate: series regular, maks 1).
-- **RISIKO VARIETY (untuk koordinator, preflight):** `bu_siti` masuk daftar "never write again" plan_episode (≥2 dari 5 episode terakhir) — tapi brief user secara eksplisit menulis "Bu Siti bakal jatuh", jadi dia tetap dipakai. `qa_story_variety` kemungkinan menaikkan `[ROLE_OVERUSED]` di preflight; itu keputusan koordinator (brief user mengalahkan saran gate), bukan sesuatu yang bisa saya perbaiki di Fase 1 tanpa mengubah cerita yang disetujui user.
+- **FIX OPSI A (user, 2026-12-07 20:18 WIB — preflight Fase 2 gagal 3 item variety):** (1) `bu_siti` → karakter baru `mbak_rini` (suara `id_female`, bukan `id_ibu_gosip`) — `[ROLE_OVERUSED]` hilang karena `mbak_rini` 0/5 episode terakhir; (2) beat dukun S12–S14 pindah ke pos satpam (scene `pos_satpam`) — `[STRUCTURE_LOCATIONS]` 1 → 2, dominantShare jalan utama 0,77 → ~0,66; (3) peran + suara baru memotong similaritas template vs mau-uduk-gak (roles Jaccard 1,0 → 0,5; roleVoices 1,0 → 0,5) — `[TEMPLATE_TOO_SIMILAR]` 0,64 → ~0,55. Re-voice hanya 3 line yang kata-katanya berubah (L5/L6/L14 penomoran 1-based); total kata tetap 150.
 - Template similarity baru bisa diukur setelah story.ts ada — worker story WAJIB menjaga skor < 0,60 vs 3 episode terakhir (beda format cold_open_rewind, 22 shot, cutaway inline_overlay di 68–82%, timeJump ganda).
 
 ## Catatan pipeline suara (untuk koordinator)

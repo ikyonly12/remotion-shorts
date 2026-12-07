@@ -1,9 +1,10 @@
 // Ini Pernah Terjadi (Deja Vu) — StoryBreakdown (v3.3).
 // World + shot plan only. NO final frame timing here: `audioCueFrame` /
 // `visualCueFrame` live in `story.ts`, whose shot table is RETIMED to the
-// REAL `voice/words.json` (150 words, retimed total 1926f = 64.2 s @ 30fps;
-// 2.36 w/s; shot starts are round(word.s * 30), split lines cut at the
-// phrase boundary — see story.ts header).
+// REAL `voice/words.json` (150 words, retimed total 1959f = 65.3 s @ 30fps;
+// 2.32 w/s; shot starts are round(word.s * 30), split lines cut at the
+// phrase boundary — see story.ts header). OPSI A 2026-12-07: TOTAL
+// 1926 -> 1959f (3 lines re-voiced, Bu Siti -> Mbak Rini).
 //
 // perumahan_klaster_tua (SitePlan v2, seed 893837, tag ini-pernah-terjadi,
 // fingerprint computed by qa_floor_plan) x morning_mist -> late morning:
@@ -48,11 +49,31 @@ import { V3 } from "../../core/camera";
 // ---------------------------------------------------------------------------
 export const PAK_RT_BASE: V3 = [2.0, 0, -9.5];
 export const PAK_RT_STOP: V3 = [1.5, 0, -9.5]; // where the morning walk ends, 1.6 m west of the door
-export const BU_SITI_BASE: V3 = [1.0, 0, -8.0]; // 1.0 m lateral from Pak RT — never on his camera axis (L045)
+export const MBAK_RINI_BASE: V3 = [1.0, 0, -8.0]; // 1.0 m lateral from Pak RT — never on his camera axis (L045)
 export const PAK_UDIN_BASE: V3 = [2.0, 0, -11.0];
+// Gate zone (second location, OPSI A 2026-12-07): the dukun beat
+// S12-S14 is staged at the cluster gate at the north end of the same
+// rolled site. Pak RT [0.6, -17.4] and Pak Udin [1.9, -17.0] stand on
+// the road clear of the portal posts (x=+-2.6) and the flag pole
+// [4.8, -18]; the crowd gathers at the gate, west of the pos satpam.
+// Pak RT stands 1.0 m SOUTH of the gate line (not at -18.4): the
+// street's west utility pole [-2.82, -19.2] (createVillageStreet,
+// poleZs -19.2/-5.2/8.8, poleSide -1) stands exactly on the S13
+// camera's sightline at -18.4 — pre-viz pv_1153 proved the pole
+// grazes his peci. At -17.4 the pole sits ~28° off the S13 look axis
+// (out of the 9:16 frame) and the S12 two-shot tightens to 1.36 m sep
+// (camera 4.80 m, speaker 4.65 m — under the 5.8 m cap).
+export const PAK_RT_GATE: V3 = [0.6, 0, -17.4];
+export const PAK_UDIN_GATE: V3 = [1.9, 0, -17.0];
+export const CROWD_GATE_POS: V3[] = [
+  [-0.9, 0, -19.4],
+  [-1.7, 0, -18.2],
+  [0.0, 0, -19.7],
+  [1.4, 0, -19.2],
+];
 export const WARUNG_POS: V3 = [5.5, 0, -9.5];
 export const SPANDUK_POS: V3 = [3.1, 2.34, -9.5]; // warung sign on the west face (facing the street)
-export const MOTOR_SITI_HOME: V3 = [1.0, 0, -4]; // Bu Siti's parked motor, east side, kickstand down
+export const MOTOR_RINI_HOME: V3 = [1.0, 0, -4]; // Mbak Rini's parked motor, east side, kickstand down
 export const AYAM_POS: V3 = [4.5, 0, -7.0]; // chicken on the lot
 export const KANDANG_POS: V3 = [6.5, 0, -6.8]; // coop, lot east side
 export const KUCING_POS: V3 = [-1.5, 0, -14]; // the same cat, west road edge
@@ -75,12 +96,18 @@ export const CUTAWAY_CORE: V3 = [0, 1.35, 140];
 
 export const LOCATIONS: LocationBible[] = [
   {
-    // ONE exterior location for the whole street (L090): the warung lot,
-    // the road, the gate and the cluster front are adjacent areas of a
-    // single perumahan_klaster_tua street, not two distinct settings.
-    // story.ts stages it as two scenes (street_klaster + warung_front is
-    // ONE scene id here: the door is part of the street) — the cold open,
-    // the rewind, the trials and the twist all happen on this street.
+    // TWO exterior stagings on the ONE rolled street (L090): the warung
+    // lot, the road, the gate and the cluster front are adjacent areas of
+    // a single perumahan_klaster_tua street, not two distinct settings —
+    // so there is ONE LocationBible here (a second bible would fail
+    // [EXTERIOR_LOCATION_COLLAPSE] on overlapping XZ). story.ts stages
+    // the gate zone as its own scene (pos_satpam, OPSI A 2026-12-07):
+    // the dukun beat S12-S14 happens at the portal / pos satpam / flag
+    // pole at the north end (z -17..-20), a distinct location with its
+    // own staging, structures and camera grammar — mau-uduk-gak
+    // precedent (3 scene labels inside one rolled site). The cold open,
+    // the rewind, the trials and the twist happen on the street; the
+    // dukun beat happens at the gate.
     id: "street_klaster",
     name: "Warung Kopi di Jalan Klaster — Perumahan Lama, Pagi",
     horizon: { biome: "forest_valley", terrainRadiusM: 200, center: [0, 0, -8] },
@@ -142,7 +169,8 @@ export const LOCATIONS: LocationBible[] = [
       "S9 trip: Pak RT stumbles at the lot curb [2.4, 0, -9.5] — the camera sits on the lot north edge (5.0, 1.4, -5.5), north of the warung (z -6.4), never inside the warung footprint.",
       "S10 camera (-0.5, 1.55, -6.0) stands on the road west side — clear of the warung, the bench (4.8, -12.2) and the crowd.",
       "S21 north camera (1.0, 1.8, -18) looks south down the whole street — the vista house (-8, 0, -29) is behind the camera; the gate portal (z=-20) is 2 m south of the camera, the lens looks UNDER it (portal height 3.2 m, camera 1.8 m).",
-      "Bu Siti (S21/S22) stands at [1.0, 0, -8.0], 1.0 m lateral from Pak RT [2.0, 0, -9.5] — never on his camera axis (L045: a hero directly behind another on the axis is ~70% covered).",
+      "S12-S14 gate zone (OPSI A): Pak RT stands [0.6, 0, -17.4], Pak Udin [1.9, 0, -17.0], the crowd gathers at the gate (z -18.2..-19.7) — all clear of the portal posts (x=+-2.6) and the flag pole [4.8, -18]; the west utility pole [-2.82, -19.2] stands on the old S13 sightline (Pak RT at -18.4) — he stands 1.0 m south of it now (pre-viz pv_1153); the S13 camera [3.0, 1.05, -18.2] sits 0.7 m west of the fence line (x 3.70), clear of the pole and the pos satpam [4.0, -20]; the S12 two-shot camera [1.25, 1.24, -12.4] looks NORTH up the road — the warung (x 2.4..8.6) is out of the 9:16 frame, the portal board centred behind the speakers.",
+      "Mbak Rini (S21/S22) stands at [1.0, 0, -8.0], 1.0 m lateral from Pak RT [2.0, 0, -9.5] — never on his camera axis (L045: a hero directly behind another on the axis is ~70% covered).",
       "The morning walk (S2-S4) stays on the road east side (x=1.0-1.5) — clear of the west plots, the pothole (0.5, -16) is stepped OVER, not through (the walk path passes 0.5 m east of it).",
     ],
     hazardCorridors: [{ id: "aspal_carriageway", axis: "x", centerCoord: 0, halfWidth: 2.4 }],
@@ -217,13 +245,13 @@ export const STORY_BEATS: StoryBeat[] = [
     characterStates: { pak_rt: "yakin_meramal" },
   },
   {
-    id: 5, label: "Ramalan 1 — Bu Siti Bakal Jatuh", locationId: "street_klaster", mood: MORNING_MIST,
+    id: 5, label: "Ramalan 1 — Mbak Rini Bakal Jatuh", locationId: "street_klaster", mood: MORNING_MIST,
     camera: { pos: [2.0, 1.5, -5.0], look: [1.5, 1.45, -9.5], fov: 44, roll: 0 },
-    beatIntent: "Pak RT POINTS north up the road: 'Bu Siti bakal jatuh dari motor!' — then Bu Siti rides south past the warung, steady, seated (ride_moto, headHeight 1.1): 'Bu Siti tidak jatuh.' — then Pak RT TRIPS over the curb: 'Yang jatuh... Pak RT sendiri, kesandung trotoar depan warung.' — beat camera is the S7 MCU (the trip is the S9 cross-axis shot).",
+    beatIntent: "Pak RT POINTS north up the road: 'Mbak Rini bakal jatuh dari motor!' — then Mbak Rini rides south past the warung, steady, seated (ride_moto, headHeight 1.1): 'Mbak Rini tidak jatuh.' — then Pak RT TRIPS over the curb: 'Yang jatuh... Pak RT sendiri, kesandung trotoar depan warung.' — beat camera is the S7 MCU (the trip is the S9 cross-axis shot).",
     speakingActor: { id: "pak_rt", pos: PAK_RT_STOP, isDialogue: true },
     maxSinglePoseSec: 1.7,
     xfade: 0,
-    characterStates: { pak_rt: "jatuh_sendiri", bu_siti: "naik_motor" },
+    characterStates: { pak_rt: "jatuh_sendiri", mbak_rini: "naik_motor" },
   },
   {
     id: 6, label: "Ramalan 2 — Ayam Bakal Lepas", locationId: "street_klaster", mood: MORNING_MIST,
@@ -244,18 +272,18 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 8, label: "Sekampung Bilang Dukun", locationId: "street_klaster", mood: MORNING_MIST,
-    camera: { pos: [4.2, 1.55, -8.0], look: [2.0, 1.45, -11.0], fov: 42, roll: 0 },
-    beatIntent: "Pak Udin pushes through the gathering crowd: 'Pak RT dukun! Ramal saya, Pak! Saya bakal kaya nggak?' — 4-6 villagers on the road east side + lot edge, mouths closed except Pak Udin.",
-    speakingActor: { id: "pak_udin", pos: PAK_UDIN_BASE, isDialogue: true },
+    camera: { pos: [1.25, 1.24, -12.4], look: [1.25, 1.18, -17.2], fov: 50, roll: 0 }, // [OPSI A 2026-12-07] dukun beat pindah ke GATE ZONE (scene pos_satpam): two-shot Pak Udin + Pak RT di portal, kamera dari selatan menengok utara; pos satpam + tiang bendera di luar frame 9:16. fov 50: di fov 44 speaker 6.09 m > cap 5.8 m [SPEAKER_FRAMING]; di fov 50 speaker 4.65 m. [FIX pre-viz pv_1153: Pak RT mundur 1 m ke -17.4 (tiang listrik barat [-2.82,-19.2] di sightline S13) — two-shot mengetat, kamera -12.4.]
+    beatIntent: "At the cluster gate: Pak Udin spreads the rumor at the portal — 'Pak RT dukun! Ramal saya, Pak! Saya bakal kaya nggak?' — Pak RT beside him, the crowd gathering at the gate behind them; the portal board centred behind the speakers.",
+    speakingActor: { id: "pak_udin", pos: PAK_UDIN_GATE, isDialogue: true },
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { pak_udin: "ikut_dukun", pak_rt: "dikerumuni" },
   },
   {
     id: 9, label: "Ramalan 3 — Hujan Jam Sepuluh", locationId: "street_klaster", mood: MORNING_MIST,
-    camera: { pos: [2.0, 1.1, -6.5], look: [2.0, 1.6, -9.5], fov: 44, roll: 0 },
-    beatIntent: "Pak RT declares at the SKY, both arms up, low angle, bright clear sky behind him: 'Hujan bakal turun jam sepuluh!' — then the crowd looks up at a cloudless sky: 'Tidak ada hujan.' — beat camera is the S13 low angle.",
-    speakingActor: { id: "pak_rt", pos: PAK_RT_BASE, isDialogue: true },
+    camera: { pos: [3.0, 1.05, -18.2], look: [0.6, 1.6, -17.4], fov: 44, roll: 0 }, // [OPSI A 2026-12-07] S13 low angle dari TIMUR menengok barat di gate zone (cross-axis vs S12); kamera 0.7 m barat garis pagar, bebas tiang bendera + pos satpam. [FIX pre-viz pv_1153: look ikut PAK_RT_GATE ke -17.4.]
+    beatIntent: "At the gate, Pak RT declares at the SKY, both arms up, low angle from the east, bright clear sky behind him: 'Hujan bakal turun jam sepuluh!' — then the crowd looks up at a cloudless sky: 'Tidak ada hujan.' — beat camera is the S13 low angle.",
+    speakingActor: { id: "pak_rt", pos: PAK_RT_GATE, isDialogue: true },
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { pak_rt: "ramal_hujan" },
@@ -288,11 +316,11 @@ export const STORY_BEATS: StoryBeat[] = [
   {
     id: 13, label: "Twist — Besok Pagi, Pintu yang Sama", locationId: "street_klaster", mood: MORNING_CLEAR,
     camera: { pos: [4.0, 1.7, -5.0], look: [1.2, 1.35, -8.5], fov: 50, roll: 0 },
-    beatIntent: "TimeJump (Besok pagi, tomorrow morning, clear): SAME door, SAME freeze as S1 — Pak RT frozen at the door; Bu Siti foreground-left laughing, 1.0 m lateral from him — 'Itu bukan ramalan, Pak. Itu rutinitas.' — the same cat crosses the road in the background (visual rhyme of the routine). Beat camera is the S22 pull-back (the S21 wide is 10 m from Bu Siti, over the 5.8 m [SPEAKER_FRAMING] cap).",
-    speakingActor: { id: "bu_siti", pos: BU_SITI_BASE, isDialogue: true },
+    beatIntent: "TimeJump (Besok pagi, tomorrow morning, clear): SAME door, SAME freeze as S1 — Pak RT frozen at the door; Mbak Rini foreground-left laughing, 1.0 m lateral from him — 'Itu bukan ramalan, Pak. Itu rutinitas.' — the same cat crosses the road in the background (visual rhyme of the routine). Beat camera is the S22 pull-back (the S21 wide is 10 m from Mbak Rini, over the 5.8 m [SPEAKER_FRAMING] cap).",
+    speakingActor: { id: "mbak_rini", pos: MBAK_RINI_BASE, isDialogue: true },
     maxSinglePoseSec: 1.7,
     xfade: 0,
-    characterStates: { bu_siti: "ketawa_rutinitas", pak_rt: "beku_lagi" },
+    characterStates: { mbak_rini: "ketawa_rutinitas", pak_rt: "beku_lagi" },
   },
 ];
 
@@ -311,7 +339,7 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
     { actorId: "pak_rt", fromState: "dikerumuni", toState: "ramal_hujan", triggerBeatId: 9 },
     { actorId: "pak_rt", fromState: "ramal_hujan", toState: "ramal_besok", triggerBeatId: 12 },
     { actorId: "pak_rt", fromState: "ramal_besok", toState: "beku_lagi", triggerBeatId: 13 },
-    { actorId: "bu_siti", fromState: "naik_motor", toState: "ketawa_rutinitas", triggerBeatId: 13 },
+    { actorId: "mbak_rini", fromState: "naik_motor", toState: "ketawa_rutinitas", triggerBeatId: 13 },
   ],
   propTimelines: [
     { propId: "warung_kopi_klaster", statesByBeat: Object.fromEntries(STORY_BEATS.map((b) => [b.id, "parked"])) },
@@ -329,6 +357,7 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
       "perumahan_lama_80an STRAIGHT street (4.8 m alley, 48 m; edges houses|houses; hero lot RIGHT z -9.5, staging north, vista house x -8 z -29; SitePlan v2 seed 893837)",
       "Warung kopi on the reserved right lot (Javanese saung warung + spanduk_warung banner 'WARUNG KOPI — BUKA 05.30' + bench + plastic chair + kerupuk jars + terrace lamp 'lampu teras kuning')",
       "Cluster gate (portal_satpam, posts at x=+-2.6 clear of the carriageway) + small guard post (pos_satpam_kecil) + cluster flag pole (tiang_bendera_klaster) at the north end",
+      "Gate zone (pos_satpam, second location, OPSI A 2026-12-07): the dukun beat S12-S14 is staged at the cluster gate — Pak Udin spreads the rumor at the portal, Pak RT declares at the sky, the crowd gathers at the gate; portal board centred behind the speakers, flag pole + guard post at the frame edge",
       "Chicken coop (kandang_ayam) on the warung lot east side + the same cat + the same pothole on the morning walk (the routine made visible)",
       "3D Alarm Familiaritas Cutaway Chamber 'ALARM FAMILIARITAS' (wall bell + FAMILIAR/INGATAN lamps + sliding drawer that opens EMPTY + warm green backdrop panel + warm hanging lamp)",
       "Bright-morning light: warm terrace lamp ('lampu teras kuning', visible fixture) vs cool bright-morning sky glow (rolled label 'langit senja ungu' overridden by the brief — no dusk, no moonlight, no fog beyond the thin early mist); far field kampung with menara_air / tower_bts / baliho silhouettes",

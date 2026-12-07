@@ -57,8 +57,8 @@
 //   glyph inspection, never from a small still.
 // L120 — riders stay SEATED on the bike (mode "ride_moto"), never
 //   teleport to stand mid-ride; dismounts happen OFF-SCREEN between
-//   shots, next to the stopped bike. Bu Siti's motor is hidden
-//   (visible=false) until f661 — before that she approaches from the
+//   shots, next to the stopped bike. Mbak Rini's motor is hidden
+//   (visible=false) until f657 — before that she approaches from the
 //   north off-screen; a parked motor at the gate in S2 would break
 //   continuity.
 // L152-L156 — the cutaway is a NEW diorama (wall bell + FAMILIAR /
@@ -66,11 +66,11 @@
 //   panel + warm hanging lamp), never the old plinth/belt/brain rig.
 //   The mechanism MUST visibly move (bell swings, lamp lights green,
 //   drawer slides) and labels are >= 0.5 m, fontSize >= 40.
-// L-MUS-019 — seated heads are NOT 1.48 m: Bu Siti rides seated
+// L-MUS-019 — seated heads are NOT 1.48 m: Mbak Rini rides seated
 //   (head ~1.1 m, blueprint) and Pak RT lands seated in S9 (head
 //   ~1.24 m, DOF focus y 1.0) — verify whole heads in pre-viz, the
 //   gates assume 1.48 m for the standing beats and skip the moving
-//   rider (subject "bu_siti_moto" has no static beat pos).
+//   rider (subject "mbak_rini_moto" has no static beat pos).
 // Speakers stand on the warung's CUSTOMER side (road east edge
 // x=1.5-2.0), never behind the 1.08 m counter — body rays through a
 // counter are an occlusion fail. Pak RT's S1 freeze is AT the door
@@ -120,22 +120,23 @@ import { StoryWorld } from "../../core/ShortComposition";
 import { Cam, FPS, V3, clamp01, evalKicks } from "../../core/camera";
 import {
   AYAM_POS,
-  BU_SITI_BASE,
-  CROWD_POS,
+  MBAK_RINI_BASE,
+  CROWD_GATE_POS,
   CUTAWAY_ORIGIN,
   GERBANG_POS,
   KANDANG_POS,
   KUCING_POS,
   LUBANG_POS,
-  MOTOR_SITI_HOME,
+  MOTOR_RINI_HOME,
   PAK_RT_BASE,
+  PAK_RT_GATE,
   PAK_RT_STOP,
-  PAK_UDIN_BASE,
+  PAK_UDIN_GATE,
   POS_SATPAM_POS,
   STORY_BEATS,
   TIANG_BENDERA_POS,
 } from "./breakdown";
-import { KICKS, SHOT_BEATS, SHOTS, WORDS, ayamPosAt, buSitiMotorPosAt, cameraFor, pakRTWalkPosAt } from "./story";
+import { KICKS, SHOT_BEATS, SHOTS, WORDS, ayamPosAt, mbakRiniMotorPosAt, cameraFor, pakRTWalkPosAt } from "./story";
 
 // ---------------------------------------------------------------------------
 // Cast outfits — FULL LITERALS (not presets) so qa_set_novelty
@@ -153,9 +154,14 @@ const OUTFIT_PAK_RT: Outfit = {
   pants: "#2e2a26", boots: "#241d18", skin: "#e8b98d", hair: "#1c191d", hairStyle: "sidepart",
   hat: "peci", hatCol: "#e8e2d2", moustache: "#1e1a18", stubble: true, build: "stout",
 };
-const OUTFIT_BU_SITI: Outfit = {
-  gender: "female", jacket: "#6e4a7a", dress: "#8a6a9a", pants: "#35302c", boots: "#29221d",
-  skin: "#e6b896", hat: "hijab", hatCol: "#4a2e5a", pattern: "dots", patternCol: "#e8d8f0",
+const OUTFIT_MBAK_RINI: Outfit = {
+  // OPSI A 2026-12-07: Bu Siti REPLACED by the new character Mbak Rini
+  // (voice id_female, Anjani) — new outfit, no hijab (Bu Siti wore a
+  // purple hijab outfit #6e4a7a/#8a6a9a/#4a2e5a + dots): mustard-amber
+  // jacket, cream dress, bob hair, no hat — a fresh qa_set_novelty
+  // fingerprint vs every previous episode.
+  gender: "female", jacket: "#c08a2e", dress: "#f0e0c0", pants: "#35302c", boots: "#29221d",
+  skin: "#e6b896", hair: "#241a12", hairStyle: "bob", hat: "hair",
   build: "adult",
 };
 const OUTFIT_PAK_UDIN: Outfit = {
@@ -166,7 +172,7 @@ const OUTFIT_PAK_UDIN: Outfit = {
 
 const HERO_OUTFITS: Outfit[] = [
   OUTFIT_PAK_RT,
-  OUTFIT_BU_SITI,
+  OUTFIT_MBAK_RINI,
   OUTFIT_PAK_UDIN,
 ];
 
@@ -565,19 +571,19 @@ export function createIniPernahTerjadiWorld(): StoryWorld {
   jemuran.rotation.y = Math.PI / 2;
   root.add(jemuran);
 
-  // 9. Bu Siti's motorbike (verified builder createMotorbikeRig,
+  // 9. Mbak Rini's motorbike (verified builder createMotorbikeRig,
   //    L-MUS-012) — red body, blue seat. Positioned per-frame from
-  //    story.ts (buSitiMotorPosAt); hidden until f661 (she approaches
+  //    story.ts (mbakRiniMotorPosAt); hidden until f657 (she approaches
   //    from the north off-screen before S8).
-  const motoSiti = createMotorbikeRig({
-    key: "ipt_moto_siti",
+  const motoRini = createMotorbikeRig({
+    key: "ipt_moto_rini",
     bodyCol: "#c43e2d",
     seatCol: "#26282e",
     plateText: "B 4712 KPG",
   });
-  motoSiti.group.position.set(...MOTOR_SITI_HOME);
-  motoSiti.group.visible = false;
-  root.add(motoSiti.group);
+  motoRini.group.position.set(...MOTOR_RINI_HOME);
+  motoRini.group.visible = false;
+  root.add(motoRini.group);
 
   // 10. The chicken (inline sculpt — no chicken builder in src/core):
   //     cream hen, built facing local +Z (head at +z); the story
@@ -845,7 +851,7 @@ export function createIniPernahTerjadiWorld(): StoryWorld {
   let alarmFrame = 0;
   const update = (t: number): void => {
     if (alarmShotId === 15) {
-      const u = clamp01((alarmFrame - 1224) / 50);
+      const u = clamp01((alarmFrame - 1230) / 50);
       bellGroup.rotation.z = Math.sin(t * 2 * Math.PI * 1.2) * 0.1 * u;
       familiarLampMat.emissive.set("#1e2e1e");
       familiarLampMat.emissiveIntensity = 0.4;
@@ -854,11 +860,11 @@ export function createIniPernahTerjadiWorld(): StoryWorld {
       bellGroup.rotation.z = Math.sin(t * 2 * Math.PI * 2.5) * 0.22;
       familiarLampMat.emissive.set("#39d353");
       familiarLampMat.emissiveIntensity = 2.2;
-      const u = clamp01((alarmFrame - 1274) / 170);
+      const u = clamp01((alarmFrame - 1280) / 170);
       const s = u * u * (3 - 2 * u);
       drawerGroup.position.z = 0.18 + s * 0.45;
     } else if (alarmShotId === 17) {
-      const u = clamp01((alarmFrame - 1444) / 20);
+      const u = clamp01((alarmFrame - 1450) / 20);
       bellGroup.rotation.z = Math.sin(t * 2 * Math.PI * 2.5) * 0.22 * (1 - u);
       familiarLampMat.emissive.set("#39d353");
       familiarLampMat.emissiveIntensity = 2.2;
@@ -933,28 +939,28 @@ export function createIniPernahTerjadiWorld(): StoryWorld {
     atmo.update(t, cam.position);
     kucing.update(t);
 
-    // Motor position (deterministic, from story.ts). Hidden until f661:
+    // Motor position (deterministic, from story.ts). Hidden until f657:
     // before S8 she approaches from the north off-screen.
-    const mSiti = buSitiMotorPosAt(f);
-    motoSiti.group.visible = f >= 661;
-    motoSiti.group.position.set(mSiti.x, mSiti.bumpY, mSiti.z);
-    motoSiti.group.rotation.y = mSiti.yaw;
-    motoSiti.setDistance(mSiti.odemeters, mSiti.steer);
-    motoSiti.setKickstand?.(mSiti.kickDown01);
-    motoSiti.setLampOn(false);
+    const mSiti = mbakRiniMotorPosAt(f);
+    motoRini.group.visible = f >= 657;
+    motoRini.group.position.set(mSiti.x, mSiti.bumpY, mSiti.z);
+    motoRini.group.rotation.y = mSiti.yaw;
+    motoRini.setDistance(mSiti.odemeters, mSiti.steer);
+    motoRini.setKickstand?.(mSiti.kickDown01);
+    motoRini.setLampOn(false);
 
     // The chicken: pecks on the lot, waddles east to the coop door during
-    // S11, at the door (hidden) after f1005.
+    // S11, at the door (hidden) after f1011.
     const aPos = ayamPosAt(f);
     ayamGroup.position.set(aPos.x, 0, aPos.z);
     ayamGroup.rotation.y = aPos.yaw;
-    ayamGroup.visible = f < 1005;
-    if (f >= 868 && f < 1005) {
+    ayamGroup.visible = f < 1011;
+    if (f >= 874 && f < 1011) {
       const wob = Math.sin(t * 6);
       ayamGroup.rotation.z = wob * 0.06;
       ayamGroup.position.y = Math.abs(wob) * 0.02;
       henHeadGrp.rotation.x = 0;
-    } else if (f < 868) {
+    } else if (f < 874) {
       ayamGroup.rotation.z = 0;
       ayamGroup.position.y = 0;
       henHeadGrp.rotation.x = 0.15 + 0.35 * Math.max(0, Math.sin(t * 2.2)); // pecking
@@ -963,7 +969,7 @@ export function createIniPernahTerjadiWorld(): StoryWorld {
     // The same cat crosses the road in the background of S22 (visual
     // rhyme of the routine): west edge -> east across the road.
     if (shotId === 22) {
-      const u22 = clamp01((f - 1894) / 32);
+      const u22 = clamp01((f - 1917) / 32);
       kucing.group.position.set(-1.5 + u22 * 2.0, 0, -14);
     } else {
       kucing.group.position.set(KUCING_POS[0], 0, KUCING_POS[2]);
@@ -978,7 +984,7 @@ export function createIniPernahTerjadiWorld(): StoryWorld {
     // for words tagged to another speaker; wiring a silent appearance
     // is safe AND required by the lip-sync gate).
     const lipPakRt = lipSyncAt(t, WORDS, "pak_rt");
-    const lipBuSiti = lipSyncAt(t, WORDS, "bu_siti");
+    const lipMbakRini = lipSyncAt(t, WORDS, "mbak_rini");
     const lipPakUdin = lipSyncAt(t, WORDS, "pak_udin");
 
     type Lip = ReturnType<typeof lipSyncAt>;
@@ -1166,7 +1172,7 @@ export function createIniPernahTerjadiWorld(): StoryWorld {
       }
 
       if (shotId === 7) {
-        // POINTS north up the road: "Bu Siti bakal jatuh dari motor!"
+        // POINTS north up the road: "Mbak Rini bakal jatuh dari motor!"
         actors.push(
           makeHero("pak_rt", PAK_RT_STOP[0], PAK_RT_STOP[2], OUTFIT_PAK_RT, {
             steps: [
@@ -1181,18 +1187,18 @@ export function createIniPernahTerjadiWorld(): StoryWorld {
       }
 
       if (shotId === 8) {
-        // Bu Siti rides SOUTH past the warung, steady, SEATED on the bike
+        // Mbak Rini rides SOUTH past the warung, steady, SEATED on the bike
         // (ride_moto, head ~1.1 m — NOT the 1.48 m standing head). Pak RT
         // keeps pointing at the roadside (he is in frame at the edge as
         // she passes). Narrator VO — both mouths closed.
-        const rp = riderPos(motoSiti);
+        const rp = riderPos(motoRini);
         actors.push(
-          makeHero("bu_siti", rp[0], rp[2], OUTFIT_BU_SITI, {
+          makeHero("mbak_rini", rp[0], rp[2], OUTFIT_MBAK_RINI, {
             steps: [
               { afterSec: 0, pose: "idle" as ArmPose, expr: "neutral" as Expr },
             ],
             prop: null,
-            lip: lipBuSiti,
+            lip: lipMbakRini,
             facing: "front",
             mode: "ride_moto",
             look: 0.2,
@@ -1244,10 +1250,11 @@ export function createIniPernahTerjadiWorld(): StoryWorld {
       }
 
       if (shotId === 12) {
-        // Pak Udin pushes through the gathering crowd; Pak RT stands
-        // 1.5 m north of him, mouth closed, watching.
+        // OPSI A — the dukun beat is at the GATE (scene pos_satpam):
+        // Pak Udin spreads the rumor at the portal, Pak RT stands
+        // 1.3 m west of him, the crowd gathers at the gate behind them.
         actors.push(
-          makeHero("pak_udin", PAK_UDIN_BASE[0], PAK_UDIN_BASE[2], OUTFIT_PAK_UDIN, {
+          makeHero("pak_udin", PAK_UDIN_GATE[0], PAK_UDIN_GATE[2], OUTFIT_PAK_UDIN, {
             steps: [
               { afterSec: 0, pose: "point" as ArmPose, expr: "excited" as Expr },
               { afterSec: sw(0.5), pose: "two_hand_hold" as ArmPose, expr: "grin" as Expr },
@@ -1258,7 +1265,7 @@ export function createIniPernahTerjadiWorld(): StoryWorld {
           }),
         );
         actors.push(
-          makeHero("pak_rt", PAK_RT_BASE[0], PAK_RT_BASE[2], OUTFIT_PAK_RT, {
+          makeHero("pak_rt", PAK_RT_GATE[0], PAK_RT_GATE[2], OUTFIT_PAK_RT, {
             steps: [
               { afterSec: 0, pose: "idle" as ArmPose, expr: "nervous" as Expr },
             ],
@@ -1267,14 +1274,15 @@ export function createIniPernahTerjadiWorld(): StoryWorld {
             look: 0.2,
           }),
         );
-        actors.push(...standingCrowd(CROWD_POS, "front"));
+        actors.push(...standingCrowd(CROWD_GATE_POS, "front"));
       }
 
       if (shotId === 13) {
-        // Pak RT declares at the SKY, both arms up, low angle, bright
-        // clear sky behind him. The crowd stands behind him, mouths closed.
+        // OPSI A — Pak RT declares at the SKY at the gate, both arms
+        // up, low angle from the east; the crowd stands at the gate
+        // behind him, mouths closed.
         actors.push(
-          makeHero("pak_rt", PAK_RT_BASE[0], PAK_RT_BASE[2], OUTFIT_PAK_RT, {
+          makeHero("pak_rt", PAK_RT_GATE[0], PAK_RT_GATE[2], OUTFIT_PAK_RT, {
             steps: [
               { afterSec: 0, pose: "hands_up_shock" as ArmPose, expr: "excited" as Expr },
               { afterSec: sw(0.5), pose: "hands_up_shock" as ArmPose, expr: "grin" as Expr },
@@ -1284,15 +1292,15 @@ export function createIniPernahTerjadiWorld(): StoryWorld {
             look: 0.2,
           }),
         );
-        actors.push(...standingCrowd(CROWD_POS, "front"));
+        actors.push(...standingCrowd(CROWD_GATE_POS, "front"));
       }
 
       if (shotId === 14) {
-        // Wide: the crowd looks UP at a bright clear sky — no cloud, no
-        // rain; Pak RT lowers his arms. Backs to camera (they face the
-        // sky north of them), mouths closed.
+        // OPSI A — Wide at the gate: the crowd looks UP at a bright
+        // clear sky — no cloud, no rain; Pak RT lowers his arms. Backs
+        // to camera (they face the sky north of them), mouths closed.
         actors.push(
-          makeHero("pak_rt", PAK_RT_BASE[0], PAK_RT_BASE[2], OUTFIT_PAK_RT, {
+          makeHero("pak_rt", PAK_RT_GATE[0], PAK_RT_GATE[2], OUTFIT_PAK_RT, {
             steps: [
               { afterSec: 0, pose: "idle" as ArmPose, expr: "neutral" as Expr },
             ],
@@ -1301,7 +1309,7 @@ export function createIniPernahTerjadiWorld(): StoryWorld {
             look: 0,
           }),
         );
-        actors.push(...standingCrowd(CROWD_POS, "back"));
+        actors.push(...standingCrowd(CROWD_GATE_POS, "back"));
       }
 
       if (shotId === 19) {
@@ -1338,17 +1346,17 @@ export function createIniPernahTerjadiWorld(): StoryWorld {
 
       if (shotId === 21 || shotId === 22) {
         // BESOK PAGI: SAME door, SAME freeze as S1 — Pak RT frozen at
-        // the door; Bu Siti foreground-left laughing, 1.0 m lateral
+        // the door; Mbak Rini foreground-left laughing, 1.0 m lateral
         // from him (never on his camera axis, L045). The speaker may
-        // laugh — lip-sync + laugh expr on Bu Siti only.
+        // laugh — lip-sync + laugh expr on Mbak Rini only.
         actors.push(
-          makeHero("bu_siti", BU_SITI_BASE[0], BU_SITI_BASE[2], OUTFIT_BU_SITI, {
+          makeHero("mbak_rini", MBAK_RINI_BASE[0], MBAK_RINI_BASE[2], OUTFIT_MBAK_RINI, {
             steps: [
               { afterSec: 0, pose: "laugh_bounce" as ArmPose, expr: "laugh" as Expr },
               { afterSec: 1.0, pose: "point" as ArmPose, expr: "grin" as Expr },
             ],
             prop: null,
-            lip: lipBuSiti,
+            lip: lipMbakRini,
             look: 0.2,
           }),
         );
