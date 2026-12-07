@@ -315,6 +315,10 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S8 followTrack: Mbak Rini rides SOUTH toward camera on the east
       // side; camera 2.2 m WEST of her (road centre), tracking south
       // with her — the warung + spanduk pass in the background EAST.
+      // [FIX R2 L-MUS-028] the rider is drawn side-profile (world.ts):
+      // from the west the bike is in profile, and a front-drawn rider
+      // kept both hands in mid-air off the grips (R1 fail) because the
+      // 3D grips both project screen-right of the seat.
       // [FIX pre-viz pv_681] the camera used to track from the SOUTH-EAST
       // (offset [2.2,1.6,2.0]): Pak RT stands at [1.5,-9.5] on that
       // sightline, so his giant head filled the foreground and Mbak Rini

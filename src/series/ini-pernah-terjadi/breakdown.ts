@@ -141,7 +141,7 @@ export const LOCATIONS: LocationBible[] = [
       { id: "kandang_ayam", role: "hero", kind: "coop", x: KANDANG_POS[0], y: 0, z: KANDANG_POS[2], radius: 0.9, height: 1.1, explicitColor: "#8a6a45" },
     ],
     ambientProps: [
-      { id: "lampu_teras_warung", role: "ambient", kind: "street_lamp", x: 3.1, y: 0, z: -7.5, radius: 0.18, height: 2.6, explicitColor: "#3a4048" }, // [FIX Fase 2] dulu z -10.0 — pv_50: lantern head menutupi "ARU" di spanduk WARUNG KOPI; kini 2 m selatan poros pintu, 21° off-axis di S1 (di luar frame), di luar rentang spanduk (z -10.775..-8.225).
+      { id: "lampu_teras_warung", role: "ambient", kind: "street_lamp", x: 2.8, y: 0, z: -6.5, radius: 0.18, height: 2.6, explicitColor: "#3a4048" }, // [FIX R2 L-MUS-027] dulu [3.1,-7.5] — tepat di sightline S5/S19 (kepala lampu menutupi wajah Pak RT di semua still R1); kini di tepi selatan lot, 56° off-axis di S5, ~32° di S19, tetap in-frame kiri di S21.
       { id: "pot_anthurium_warung", role: "ambient", kind: "potted_plant", x: 3.4, y: 0, z: -12.2, radius: 0.2, height: 0.68, explicitColor: "#4d6646" },
       { id: "pot_fern_warung", role: "ambient", kind: "potted_plant", x: 3.4, y: 0, z: -6.8, radius: 0.2, height: 0.62, explicitColor: "#4d6646" },
       { id: "tong_sampah_warung", role: "ambient", kind: "trash_can", x: 7.6, y: 0, z: -12.0, radius: 0.2, height: 0.72, explicitColor: "#505a64" },
@@ -212,7 +212,7 @@ const CUTAWAY_MOOD = { timeOfDay: "night" as const, weather: "clear" as const, t
 export const STORY_BEATS: StoryBeat[] = [
   {
     id: 1, label: "Cold Open — Membeku di Pintu Warung", locationId: "street_klaster", mood: LATE_MORNING,
-    camera: { pos: [-2.0, 1.55, -9.5], look: [2.0, 1.45, -9.5], fov: 44, roll: 0 }, // [FIX Fase 2] dulu [-1.2,1.55,-8.2] (barat-daya) — spanduk 57% in frame, terpotong mid-word ([BOARD_CLIPPED]); kamera kini di centreline spanduk (due west) jadi spanduk utuh di belakangnya. Lampu jalan CC0 digeser ke [3.1,-7.5] (pv_50: di [3.1,-10.0] lantern head menutupi "ARU" di WARUNG KOPI).
+    camera: { pos: [-2.0, 1.55, -9.5], look: [2.0, 1.45, -9.5], fov: 44, roll: 0 }, // [FIX Fase 2] dulu [-1.2,1.55,-8.2] (barat-daya) — spanduk 57% in frame, terpotong mid-word ([BOARD_CLIPPED]); kamera kini di centreline spanduk (due west) jadi spanduk utuh di belakangnya. Lampu jalan CC0 digeser ke [3.1,-7.5] (pv_50: di [3.1,-10.0] lantern head menutupi "ARU" di WARUNG KOPI); [FIX R2 L-MUS-027] lampu kini [2.8,-6.5] (di [3.1,-7.5] menutupi wajah Pak RT di S5/S19).
     beatIntent: "Hook cold dialogue: Pak RT FROZEN at the warung door, hand on the frame — 'Ini... pernah terjadi.' No narrator, no explanation; the warung + spanduk behind him.",
     speakingActor: { id: "pak_rt", pos: PAK_RT_BASE, isDialogue: true },
     maxSinglePoseSec: 1.7,

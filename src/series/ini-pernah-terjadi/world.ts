@@ -428,7 +428,19 @@ export function createIniPernahTerjadiWorld(): StoryWorld {
   // 0.5 m move only cleared Pak RT's face, not the sign. [3.1,-7.5]
   // is 21° off-axis in S1 (out of frame), clear of the S3 track
   // (ends z -9.2) and of the lincak (x 3.97..4.37, z -11.05..-8.15).
-  root.add(placeCC0Model(assets.glbs.street_lamp_02, { pos: [3.1, 0, -7.5], targetHeight: 2.6, rotY: 0.3 }));
+  // [FIX R2 L-MUS-027] [3.1,-7.5] sat DEAD on the S5/S19 sightlines
+  // (S5 pole axis 12° off-axis, S19 ~2° — dead centre; the fat lantern
+  // head + scrolls, ~1 m from the lens, filled ~80% of both frames and
+  // hid Pak RT's face in every S5/S19 still). Moving it EAST along
+  // z=-7.5 does NOT work: the S11 chicken track looks due east at
+  // z=-7.0, so an east lamp parks on the S11 edge, and east also pushes
+  // it onto the S21 frame edge. The fix moves it SOUTH-WEST to the
+  // lot's south edge [2.8,-6.5]: 56° off-axis in S5, ~32° in S19 (head
+  // fully clear in both), 32° in S1, still in-frame left in S21 (9°,
+  // as in R1), clear of the S11 track (36°), 0.67 m from the fern
+  // [3.4,-6.8], 2.0 m from the yard-tree trunk [4.55,-5.5] and west of
+  // its canopy box (x 2.96..6.38).
+  root.add(placeCC0Model(assets.glbs.street_lamp_02, { pos: [2.8, 0, -6.5], targetHeight: 2.6, rotY: 0.3 }));
   root.add(placeCC0Model(assets.glbs.metal_trash_can, { pos: [7.6, 0, -12.0], targetHeight: 0.72 }));
   root.add(placeCC0Model(assets.glbs.anthurium_botany_01, { pos: [3.4, 0, -12.2], targetHeight: 0.68 }));
   root.add(placeCC0Model(assets.glbs.fern_02, { pos: [3.4, 0, -6.8], targetHeight: 0.62 }));
@@ -1048,10 +1060,20 @@ export function createIniPernahTerjadiWorld(): StoryWorld {
               editorial: true,
             });
           } else if (facing === "side") {
+            // [FIX R2 L-MUS-028] forward `mode`: the old branch dropped it,
+            // so a side-facing rider was drawn WALKING (swing arms, stride
+            // legs) instead of riding — bodySide's ride_moto legs + grip
+            // hands (both wrists to canvas edge 585) only engage with
+            // mode ride_moto. Same latent gap exists in the other
+            // episodes' makeHero copies (template-wide); fixed here only.
             bodySide(p, outfit, {
               expr,
               blink,
               mouthOverride: mouth,
+              // SideOpts has no sit/kneel: map them to stand like the
+              // back branch maps kneel (a seated side profile would draw
+              // standing legs otherwise — same latent trap as the mode).
+              mode: opts.mode === "kneel" || opts.mode === "sit" ? "stand" : (opts.mode ?? "walk"),
               prop: opts.prop ?? undefined,
               tilt: breath.tilt,
               light: lightAngle,
@@ -1191,6 +1213,18 @@ export function createIniPernahTerjadiWorld(): StoryWorld {
         // (ride_moto, head ~1.1 m — NOT the 1.48 m standing head). Pak RT
         // keeps pointing at the roadside (he is in frame at the edge as
         // she passes). Narrator VO — both mouths closed.
+        // [FIX R2 L-MUS-028] facing "side", NOT "front": the S8 camera
+        // tracks from the WEST, so the bike is in PROFILE to the lens
+        // (front fairing screen-right) while a front-drawn rider keeps
+        // symmetric hands at +-148 px — but the 3D grips both project
+        // to the screen-right of the seat, so both hands hung in mid-air
+        // (R1 fail, "no-hands freestyle"). In side view both wrists go
+        // to the canvas front edge (585, 503) = the handlebar, and the
+        // feet plant forward on the footboard. Torso reads the JACKET
+        // (mustard) in side view — bodySide has no dress branch — vs the
+        // cream dress standing in S21/S22; that is the system's
+        // side-view behaviour for every dress outfit, and the mustard
+        // matches the outfit brief's jacket.
         const rp = riderPos(motoRini);
         actors.push(
           makeHero("mbak_rini", rp[0], rp[2], OUTFIT_MBAK_RINI, {
@@ -1199,7 +1233,7 @@ export function createIniPernahTerjadiWorld(): StoryWorld {
             ],
             prop: null,
             lip: lipMbakRini,
-            facing: "front",
+            facing: "side",
             mode: "ride_moto",
             look: 0.2,
           }),
