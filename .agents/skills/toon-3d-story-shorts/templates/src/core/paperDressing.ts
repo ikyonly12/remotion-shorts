@@ -118,11 +118,11 @@ export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; 
       // Face camera side slightly angled up toward overhead sun & hemisphere sky so clouds read cream-white, never grey shadow slabs
       const y0 = p.y, yaw0 = Math.atan2(-dir.x, -dir.z) + (R() - 0.5) * 0.45, ph = k * 0.7;
       c.rotation.order = "YXZ";
-      c.rotation.set(-0.68, yaw0, 0);
+      c.rotation.set(-0.92, yaw0, 0);
       anims.push((wt) => { c.position.y = y0 + Math.sin(wt * 1.4 + ph) * 0.06; c.rotation.y = yaw0 + Math.sin(wt * 0.9 + ph) * 0.08; });
       fg.add(c);
     }
-    // mid_clouds: flanking mid/far paper cloud decks during high T-A view (leaves coastlines wide open, fills depth layers)
+    // mid_clouds: flanking outer-sea cloud tufts during high T-A view (leaves Java/Sumatra coastlines unobstructed, fills depth layers)
     if (M.mid_clouds) {
       const MC = M.mid_clouds, RM = rng(MC.seed);
       const taLens = lens.filter((l) => l.ta);
@@ -137,12 +137,13 @@ export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; 
         const wf = lerp(MC.w, RM()), side = (mk % 2 ? 1 : -1) * Math.max(lerp(MC.side, RM()), wf * 0.5 + MC.inner) * halfW;
         const p = L.pos.clone().addScaledVector(dir, f * D).addScaledVector(right, side);
         mk++;
-        if (p.y < 2.5 || cutsSight(p, Math.max(2.0, wf * halfW * MC.sight_r * 0.7), taLens, (o) => Math.abs(o.t - L.t) < 1e-6)) continue;
-        const c = sized(kit, MC.recipe, 140 + mk, region, undefined, wf * halfW * 1.15);
+        if (p.y < 2.5 || cutsSight(p, Math.max(2.6, wf * halfW * MC.sight_r), taLens, (o) => Math.abs(o.t - L.t) < 1e-6)) continue;
+        const c = sized(kit, MC.recipe, 140 + mk, region, undefined, wf * halfW * 1.1);
         c.position.copy(p);
-        const y0 = p.y, yaw0 = Math.atan2(-dir.x, -dir.z) + (RM() - 0.5) * 0.4, ph = mk * 0.9;
+        c.scale.z *= 0.35;
+        const y0 = p.y, yaw0 = Math.atan2(-dir.x, -dir.z) + (RM() - 0.5) * 0.35, ph = mk * 0.9;
         c.rotation.order = "YXZ";
-        c.rotation.set(-0.72, yaw0, 0);
+        c.rotation.set(-1.05, yaw0, 0);
         anims.push((wt) => { c.position.y = y0 + Math.sin(wt * 1.1 + ph) * 0.12; c.rotation.y = yaw0 + Math.sin(wt * 0.7 + ph) * 0.06; });
         midClouds.add(c);
       }
