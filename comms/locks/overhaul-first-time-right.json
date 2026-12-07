@@ -3,12 +3,14 @@
   "owner": "muse",
   "paths": [
     "scripts/preview-local.mjs",
+    "scripts/prebuild_probe.mjs",
     ".agents/skills/toon-3d-story-shorts/**",
     "experience/lessons.d/muse/**",
     "AGENTS.md",
-    "comms/muse.md"
+    "comms/muse.md",
+    "docs/audit/gate-audit-tiba-tiba-desember.md"
   ],
-  "since": "2026-12-07T10:17:53Z",
-  "expires": "2026-12-09T10:17:53Z",
+  "since": "2026-12-07T10:30:24Z",
+  "expires": "2026-12-09T10:30:24Z",
   "note": "Overhaul build first-time-right: pre-viz lokal khusus Muse + build bertahap + audit gate + otorisasi micro-fix"
 }
