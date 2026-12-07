@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-07 10:08 WIB — B2 parallel stills LIVE (Fase 1 complete)
+
+- HEAD at writing: `bd53ca3`
+
+Claude released render-speed lock (fe004ed, merged to main 10:07 WIB) + 3 other locks (core-site-plan, alarm-palsu, lele). B2 patch did not apply cleanly (Claude c4c8a00 changed --user-override line) — applied by hand, identical content, commit e616991 (STILLS_JOBS=3, split_frames, dispatch_stills_parallel, --stills-jobs). Verified without cloud dispatch: py_compile OK, split_frames 7-frame test contiguous. Pushed. Cron apply-b2 9 Des removed (obsolete). Locks overhaul-b2 (9982149) + overhaul-fase1 (bd53ca3) released. Fase 1 overhaul now COMPLETE. Tiba-tiba-desember coordinator notified: fetch+merge before stills stage.
+
 ## 2026-12-07 ~10:00 WIB — tiba-tiba-desember: BUILD DUNIA + PREFLIGHT (world.ts + tsx + Root.tsx; preflight TIDAK hijau — 8 blocker di luar mandat)
 
 - HEAD at writing: `5922102` (lock root-reg). Commit lokal saja, koordinator yang push.
