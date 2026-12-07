@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-07 19:22 WIB — Fase 2 ini-pernah-terjadi: world + pre-viz + preflight (commit bc0b7d1)
+
+- HEAD at writing: `bc0b7d1`
+
+World baru total (SitePlan v2 klaster tua, seed 893837) + kamera 22 shot + props di src/series/ini-pernah-terjadi/ (world.ts, IniPernahTerjadi.tsx, story/breakdown/BLUEPRINT sync) + registrasi komposisi di src/Root.tsx. Pre-viz 6 frame kunci (scale 0.25): S1 f50 PASS (spanduk WARUNG KOPI utuh setelah lampu CC0 dipindah ke [3.1,-7.5] — pv_50 awal: lantern menutupi ARU), S11 f950 PASS (ayam centre, pintu kandang), S22 f1925 PASS (dua hero utuh, tanpa kanopi), S15 f1250 PASS (wide cutaway), S16 f1350 PASS (FAMILIAR hijau, INGATAN gelap, laci terbuka), S18 f1600 PASS (widest slice). Fix selama build: re-block cutaway S15 wide/S16 medium/S18 widest (shot-contrast kini PASS 0 weak), kursi plastik dipotong (never visible), ayam berhenti di pintu kandang [5.6,-6.8]. Preflight 2x: semua gate hijau KECUALI qa_story_variety (3 fail Fase 1, STOP branch — ROLE_OVERUSED bu_siti, STRUCTURE_LOCATIONS 1 lokasi, TEMPLATE_TOO_SIMILAR 0.64 vs mau-uduk-gak); post-variety gates diverifikasi manual dan PASS (far-field, cast-gender, site-plan, floor-plan, lipsync exit 0, shot-contrast, eslint 0 error). Sisa risiko stills: variety blocker (butuh keputusan koordinator/user), quirk engine toon.ts:1172 (sit menelan hands_up_shock di S9), S6 grin mata tertutup mid-shot, S16 judul terpotong di tepi atas (utuh di S15/S18). Lock series-ini-pernah-terjadi masih aktif s.d. 2026-12-09 18:04 WIB.
+
 ## 2026-12-07 17:37 WIB — Overhaul first-time-right SELESAI — pre-viz lokal Muse-only TERBUKTI + pipeline baru
 
 - HEAD at writing: `67a1af5`
@@ -266,7 +272,6 @@ run re-dispatch SUKSES (58 stills 1080x1920, f2..f1852) pasca fix L-MUS-001 expr
 - breaking/API notes: none
 - verification: agent_guard.py status -> 0 behind/ahead, 5 active locks; fetch+ff-only merge to 11aca39 clean; install reported hooks ON
 - left / handoff: mau-uduk-gak render blocked pending user decision (option 1 stills vs option 2 waiver code path); preflight green, no stills checklist
-
 
 ## 2026-12-07 ~19:00 WIB — ini-pernah-terjadi (Deja Vu): Fase 1 selesai — naskah + voice + mix + story.ts, gates hijau
 
