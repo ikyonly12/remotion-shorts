@@ -413,7 +413,17 @@ export function cameraFor(shotId: number, f: number): Cam {
       // the shorter slide, worst |ndc| is 0.84. The wider fov also
       // brings the bale bambu's east edge into frame at u~0.5 (the one
       // SitePlan signature filmed in the episode).
-      return parallaxRevealShot({ subject: [0, 1.3, 10], startPos: [-1.5, 1.9, 14.5], endPos: [1.5, 1.9, 14.5], fov: 50, progress: u, t });
+      // [FIX 2026-12-07 R2-micro] look [0,1.3,10] -> [-0.3,1.3,10],
+      // fov 50 -> 58, travel +-1.5 -> +-0.75: the bale (x -3.5..-1.5,
+      // z 7.5) sat ~25-30 deg off the old sightline, so R2 stills showed
+      // only a sliver and the halaman failed site_reads +
+      // signatures_visible. Probe-verified variants (ndc_check.mjs):
+      // look -0.6 cropped Joko (1.13); travel +-1.0 left the edu board
+      // half-in at u=0 (board left edge 0.89, [BOARD_CLIPPED] 45%).
+      // Final K+N wins — trio heads worst 0.86/0.90/0.90 at u=0/0.5/1
+      // (limit 0.90), bale spans NDC x -0.46..-1.32 at u=0.5 (east ~60%
+      // in) and fully in at u=1, board left edge 1.05 at u=0 (fully out).
+      return parallaxRevealShot({ subject: [-0.3, 1.3, 10], startPos: [-0.75, 1.9, 14.5], endPos: [0.75, 1.9, 14.5], fov: 58, progress: u, t });
     default:
       return {
         pos: [MONTAGE_CAM_POS[0], MONTAGE_CAM_POS[1], MONTAGE_CAM_POS[2]],
