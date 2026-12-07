@@ -818,9 +818,12 @@ def lab_clip(lab: str, frame_start: int, frame_end: int, ref: str | None, scale:
     out_name = f"lab-{re.sub(r'[^A-Za-z0-9_.-]+', '-', lab)}-f{frame_start}-{frame_end}.mp4"
     if not re.fullmatch(r"[A-Za-z0-9_.-]+\.mp4", out_name):
         raise RuntimeError(f"[CLIP_OUT_NAME] '{out_name}' is not a bare file name — FIX: sanitise the lab id")
+    # phase R: the render config the bench proved EQUAL + faster for lab clips (config/render_bench.json adopted.lab)
+    lab_gl = json.load(open("config/render_bench.json", encoding="utf-8")).get("adopted", {}).get("lab") or {}
     run_id = trigger_and_wait_workflow("render-sharded.yml", {
         "comp": comp or cfg["comp"], "frame_start": str(frame_start), "frame_end": str(frame_end), "scale": scale,
-        "crf": "18", "shards": "4", "concurrency": "2", "out_name": out_name, "checklist_green": "clip",
+        "crf": "18", "shards": "4", "concurrency": str(lab_gl.get("tabs", 2)), "out_name": out_name, "checklist_green": "clip",
+        "gl": lab_gl.get("gl", "swangle"), "multiproc": str(lab_gl.get("multi", 0)),
     }, poll_sec=15, ref=ref)
     out_dir = os.path.join("out", "lab", lab, run_id)
     os.makedirs(out_dir, exist_ok=True)

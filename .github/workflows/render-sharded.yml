@@ -38,6 +38,18 @@ on:
         description: "Chromium tabs per 4-vCPU runner (2 recommended for SwiftShader)"
         required: false
         default: "2"
+      chunk:
+        description: "Phase R: frames per chunk dealt round-robin to the shards (0 = one contiguous slice per shard)"
+        required: false
+        default: "0"
+      gl:
+        description: "Phase R: Chromium GL backend (swangle = SwiftShader; chosen by the render benchmark, config/render_bench.json)"
+        required: false
+        default: "swangle"
+      multiproc:
+        description: "Phase R: 1 = multi-process Chromium on Linux (Remotion default is --single-process)"
+        required: false
+        default: "0"
       audio_path:
         description: "Optional repo path to mastered audio mix (e.g., src/series/ep01/audio/mix.wav)"
         required: false
@@ -116,8 +128,14 @@ jobs:
           key: remotion-browser-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Ensure headless Chrome for Remotion
         run: npx remotion browser ensure
+      - name: Mesa software GL (llvmpipe) for angle-egl
+        if: ${{ inputs.gl != '' && inputs.gl != 'swangle' && inputs.gl != 'swiftshader' }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libegl-mesa0 libgl1-mesa-dri libgles2
       - name: Render shard
         env:
+          LP_NUM_THREADS: "4"
           COMP_ID: ${{ inputs.comp }}
           FRAME_START: ${{ inputs.frame_start }}
           FRAME_END: ${{ inputs.frame_end }}
@@ -126,6 +144,9 @@ jobs:
           SCALE: ${{ inputs.scale }}
           CRF: ${{ inputs.crf }}
           CONCURRENCY: ${{ inputs.concurrency }}
+          SHARD_CHUNK: ${{ inputs.chunk }}
+          GL: ${{ inputs.gl }}
+          MULTIPROC: ${{ inputs.multiproc }}
         run: node scripts/render-ci.mjs
       - uses: actions/upload-artifact@v4
         with:
