@@ -176,16 +176,15 @@ Dibandingkan dengan referensi 1-tab yang bersih, angle-egl SETARA:
 - **9** fixture v2 tiga tingkat (~20–30 s) → T2 → T3.
 - **10** SKILL lintas-LLM.
 
-## 5. Gambar hasil kerja (lokal, tidak di-commit)
-Folder `out/handoff_antigravity/`:
+## 5. Gambar hasil kerja (ada di repo)
+Folder `docs/style_lab/paperworld/travel/handoff_img/` (hasil render milik kita, bukan frame referensi):
 - `01_T1_papan_PRINT_25motif_run47705472930.jpg`: papan 25 motif Nusantara (fase 3), menunggu persetujuan user
 - `02_T1_papan_RECIPES_terbaru_run47727287589.jpg`: papan resep terbaru (rumah panggung 16 bagian), menunggu
   persetujuan user
 - `03_T1_papan_RECIPES_lama_run47705473790.jpg`: papan resep sebelum perbaikan, untuk pembanding
 - `04_T2_klip_travel_strip_run47653691901.jpg`: strip klip travel lama (sebelum fase 5/5a)
-- `05_print_sheet_lokal.png`: lembar cetak motif
 
-Still per frame lengkap ada di `out/lab/paperworld/<run>/stills/`. Bench ada di `out/bench/47725841872/`.
+Still per frame lengkap dan bench (`out/lab/...`, `out/bench/47725841872/`) hanya ada di mesin lokal; bisa diunduh ulang dari artifact GitHub Actions run yang sama (`gh run download <run>`) selama retensi artifact masih berlaku.
 
 ## 6. File scratch yang boleh dihapus
 `out/_print_sheet.jpg`, `out/_recipe_sheet.jpg`, `out/dbg/`, `out/tq4*.log`, `out/cmp_t2mp.log`, `out/optq2.log`.
