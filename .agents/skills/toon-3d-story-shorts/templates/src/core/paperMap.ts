@@ -13,12 +13,20 @@
 // code here is ours (their reveal is a streaming-world system, not a map).
 import * as THREE from "three";
 import mapJson from "../../config/paper_map.json";
+import reliefJson from "../../config/paper_world_relief.json";
 import { type PaperKit, polygon, puffs, rng } from "./paperWorld";
 import { stepped } from "./paperMotion";
 import { PAL } from "./paperStylePack";
 import { DRESS, pickMapRecipe } from "./paperDressing";
 import { buildRecipe, instanceRecipe } from "./paperRecipe";
 const MAPC = PAL.map, LMK = PAL.landmarks;
+
+export type PaperReliefDoc = {
+  mountains: { id: string; name: string; at: LonLat; kind: "gunung_api" | "gunung" }[];
+  lakes: { id: string; name: string; at: LonLat; radius_deg: number }[];
+  rivers: { id: string; name: string; width_deg: number; path: LonLat[] }[];
+};
+export const PAPER_RELIEF = reliefJson as unknown as PaperReliefDoc;
 
 export type LonLat = [number, number];
 export type MapRegion = {
@@ -283,6 +291,7 @@ export function buildPaperMap(kit: PaperKit, m: PaperMapDoc = PAPER_MAP): PaperM
   sea.rotation.x = -Math.PI / 2;
   sea.receiveShadow = true;
   root.add(sea);
+  const hiPolys: number[][][] = [];
   for (const isl of m.islands) {
     const pts = isl.outline.map((ll) => project(ll, m));
     const c = centroid(pts);
@@ -292,10 +301,108 @@ export function buildPaperMap(kit: PaperKit, m: PaperMapDoc = PAPER_MAP): PaperM
     root.add(slab(pts, LAYER.land, LAYER.land - LAYER.shallow + 0.005, [landM, edgeLand], geos));
     // highland: a smaller cut of the same outline, only where it stays wholly on the land (K-shaped islands skip it)
     const hi = grow(0.55);
-    if (span > 1.5 && hi.every((p) => pointInPoly(p.x, p.z, pts.map((q) => [q.x, q.z])))) root.add(slab(hi, LAYER.high, LAYER.high - LAYER.land + 0.005, [highM, edgeLand], geos));
+    if (span > 1.5 && hi.every((p) => pointInPoly(p.x, p.z, pts.map((q) => [q.x, q.z])))) {
+      root.add(slab(hi, LAYER.high, LAYER.high - LAYER.land + 0.005, [highM, edgeLand], geos));
+      hiPolys.push(hi.map((q) => [q.x, q.z]));
+    }
+  }
+  const onHigh = (x: number, z: number) => hiPolys.some((p) => pointInPoly(x, z, p));
+  // relief lakes & rivers (config/paper_world_relief.json): cut shallow-water slabs & flowing paper ribbons on land
+  for (const l of PAPER_RELIEF.lakes) {
+    const c = project(l.at, m), rr = l.radius_deg * m.deg_units;
+    const pts = Array.from({ length: 14 }, (_, i) => {
+      const a = (i / 14) * Math.PI * 2;
+      const w = rr * (0.82 + 0.22 * Math.sin(a * 3 + c.x));
+      return { x: c.x + Math.cos(a) * w, z: c.z + Math.sin(a) * w * 0.85 };
+    });
+    const top = (onHigh(c.x, c.z) ? LAYER.high : LAYER.land) + 0.008;
+    root.add(slab(pts, top, 0.014, [shallowM, edgeShallow], geos));
+  }
+  const stepDist = (DRESS.map.relief?.river_step_deg ?? 0.08) * m.deg_units;
+  for (const r of PAPER_RELIEF.rivers) {
+    const raw = r.path.map((ll) => { const p = project(ll, m); return new THREE.Vector3(p.x, 0, p.z); });
+    const curve = new THREE.CatmullRomCurve3(raw);
+    const n = Math.max(8, Math.ceil(curve.getLength() / Math.max(0.05, stepDist)));
+    const hw = Math.max(0.04, 0.5 * r.width_deg * m.deg_units);
+    const pos: number[] = [], norm: number[] = [], uv: number[] = [], idx: number[] = [];
+    for (let i = 0; i <= n; i++) {
+      const k = i / n, p = curve.getPointAt(k), tg = curve.getTangentAt(k).normalize();
+      const nx = -tg.z, nz = tg.x, w = hw * (0.55 + 0.55 * k);
+      for (const sgn of [-1, 1]) {
+        const vx = p.x + nx * sgn * w, vz = p.z + nz * sgn * w;
+        const vy = (onHigh(vx, vz) ? LAYER.high : LAYER.land) + 0.006;
+        pos.push(vx, vy, vz); norm.push(0, 1, 0); uv.push(k, sgn > 0 ? 1 : 0);
+      }
+      if (i > 0) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("normal", new THREE.Float32BufferAttribute(norm, 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    geos.push(g);
+    const rib = new THREE.Mesh(g, shallowM);
+    rib.receiveShadow = true;
+    root.add(rib);
   }
   const setInk = (s: InkState, t: number) => uploadInk(u, s, t);
   return { root, uniforms: u, landY: LAYER.land, setInk, dispose: () => { geos.forEach((g) => g.dispose()); own.forEach((x) => x.dispose()); } };
+}
+
+/** Archipelago relief mountains + volcano smoke puffs (config/paper_world_relief.json), tagged separate from ground. */
+export function buildMapRelief(kit: PaperKit, corridor: XZ[] = [], keepClear = 1.0, m: PaperMapDoc = PAPER_MAP, r: PaperReliefDoc = PAPER_RELIEF) {
+  const root = new THREE.Group();
+  root.name = "map:relief";
+  const cfg = DRESS.map.relief;
+  const hiPolys = m.islands.map((isl) => {
+    const pts = isl.outline.map((ll) => project(ll, m)), c = centroid(pts);
+    const hi = pts.map((p) => ({ x: c.x + (p.x - c.x) * 0.55, z: c.z + (p.z - c.z) * 0.55 }));
+    const span = Math.max(...pts.map((p) => Math.hypot(p.x - c.x, p.z - c.z)));
+    return span > 1.5 && hi.every((p) => pointInPoly(p.x, p.z, pts.map((q) => [q.x, q.z]))) ? hi.map((q) => [q.x, q.z]) : null;
+  }).filter((p): p is number[][] => p !== null);
+  const byKey = new Map<string, { x: number; y: number; z: number; yaw: number; s: number }[]>();
+  const smokes: { obj: THREE.Object3D; y0: number; phase: number }[] = [];
+  r.mountains.forEach((mt, i) => {
+    const p = project(mt.at, m);
+    if (corridor.some((c) => Math.hypot(c.x - p.x, c.z - p.z) < keepClear)) return;
+    const reg = regionAt(mt.at, m) ?? m.regions[0];
+    const recipe = cfg.mountain_recipes[mt.kind] ?? "gunung_api";
+    const key = `${recipe}|${reg.id}`;
+    const y = hiPolys.some((hp) => pointInPoly(p.x, p.z, hp)) ? LAYER.high : LAYER.land;
+    const list = byKey.get(key) ?? [];
+    const s = 0.85 + 0.35 * ((i * 7 % 11) / 10);
+    list.push({ x: p.x, y, z: p.z, yaw: (i * 1.9) % (Math.PI * 2), s });
+    byKey.set(key, list);
+    if (mt.kind === "gunung_api" && i % 2 === 0) {
+      const sm = buildRecipe(kit, cfg.smoke_recipe, { seed: 200 + i, region: reg.palette });
+      sm.scale.setScalar(cfg.smoke_scale * 0.45);
+      const y0 = y + cfg.mountain_h * s * 0.88;
+      sm.position.set(p.x, y0, p.z);
+      root.add(sm);
+      smokes.push({ obj: sm, y0, phase: i * 1.1 });
+    }
+  });
+  const mx = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), tr = new THREE.Vector3();
+  for (const [key, list] of byKey) {
+    const [recipe, regId] = key.split("|");
+    const pal = (m.regions.find((x) => x.id === regId) ?? m.regions[0]).palette;
+    const inst = instanceRecipe(kit, recipe, list.length, { seed: 31, region: pal });
+    const unitK = cfg.mountain_h / Math.max(1e-3, inst.size.y);
+    list.forEach((p, idx) => {
+      const k = unitK * p.s;
+      inst.set(idx, mx.compose(tr.set(p.x, p.y, p.z), q.setFromEuler(e.set(0, p.yaw, 0)), sc.set(k, k, k)));
+    });
+    inst.commit();
+    root.add(inst.root);
+  }
+  root.traverse((o) => { o.castShadow = false; o.receiveShadow = true; });
+  const update = (wt: number) => {
+    for (const s of smokes) {
+      s.obj.position.y = s.y0 + Math.sin(wt * 1.3 + s.phase) * 0.14;
+      s.obj.rotation.y = s.phase + Math.sin(wt * 0.8 + s.phase) * 0.18;
+    }
+  };
+  return { root, update };
 }
 /** Write an ink state + the (stepped) scene time into a set of print uniforms. */
 export function uploadInk(u: MapUniforms, s: InkState, t: number) {

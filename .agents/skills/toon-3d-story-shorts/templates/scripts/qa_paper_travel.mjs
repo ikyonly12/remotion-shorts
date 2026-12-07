@@ -12,6 +12,8 @@
  *   [PAPER_TRAVEL_SUBJECT_SIZE]   plane outside travel.subject_band (reference 20-45 %) in a low travelling shot
  *   [PAPER_HERO_CROPPED]          plane cut by a frame edge · [PAPER_VOID_VISIBLE] a corner sees past the page
  *   [PAPER_TRAVEL_CUT_VISIBLE]    the map -> set cut is not hidden behind the cloud bank
+ *   [PAPER_TRAVEL_HAZE_SCALE]     T-A high flight hazeStart/depthWeight scaled to subject instead of ground
+ *   [PAPER_LIGHT_UNDERNEATH]      daylight key positioned below high-flying T-A plane
  *   [PAPER_PROBES_DRIFT]          docs/style_lab/paperworld/travel/lab.json probes differ from the plan's probe frames
  *   [PAPER_INK_NOTHING_RISES]     fewer than 8 pieces fold up during the travel (the ink-in is not seen)
  *   [PAPER_TRAVEL_SFX_WIND]       the wind level does not follow the flight height (r < 0.9 or < 8 dB low -> high)

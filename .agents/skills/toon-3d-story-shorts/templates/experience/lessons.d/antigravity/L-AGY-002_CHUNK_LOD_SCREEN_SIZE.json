@@ -1,0 +1,16 @@
+{
+  "id": "L-AGY-002_CHUNK_LOD_SCREEN_SIZE",
+  "category": "render",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "status": "active",
+  "defect_class": "PAPER_CHUNK_LOD_POP",
+  "enforced_by_gate": "scripts/qa_paper_chunks.mjs [PAPER_CHUNK_LOD_POP] [PAPER_CHUNK_EMPTY] [PAPER_CHUNK_SEAM] [PAPER_CHUNK_ORDER] [PAPER_RENDER_BUDGET]",
+  "rule": "Streamed giant-map chunks must gate both instance building (lod.min screen fraction) and smooth per-piece fade (lodKeep by screenFrac) strictly from screen height ratios, hiding sub-pixel village scatter during high T-A flights (y ~ 170) without LOD popping during climbs or changing draw state across frame render order.",
+  "qa_evidence": "2026-12-07 phase 5a.3: chunks.lod.min = 0.0042 culls sub-0.42% micro-scatter in high T-A while qa_paper_chunks.mjs passes with 52-71 draws, lod_pop_max = 0.0021 (<= 0.004), and 6/6 self-test cases.",
+  "gate_change": "scripts/check_and_render.py (lab_static_gates) + scripts/qa_paper_chunks.mjs + config/paper_dressing.json"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-AGY-005_TRAVEL_TA_HAZE_AND_FAR_PLANE",
+  "category": "lighting",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "status": "active",
+  "defect_class": "PAPER_TRAVEL_HAZE_SCALE",
+  "enforced_by_gate": "scripts/qa_paper_travel.mjs [PAPER_TRAVEL_HAZE_SCALE] [PAPER_VOID_VISIBLE]",
+  "rule": "When flying high in T-A (ground distance ~25x subject distance), lens hazeStart/hazeEnd must scale to ground distance with depthWeight = 0 (tilt-shift band only), camera far must exceed ground * 6, and map bounds (mapPageHalf) must be derived dynamically from PAPER_MAP bounds instead of stale hardcoded 140x90 literals.",
+  "qa_evidence": "2026-12-07 phase 5a.3: passing dist alone to moodToLens with depthWeight 0.8 and cam.far 400 blanketed and clipped the T-A map in grey fog at depth >= 0.99999; checkTravelOptics + 2 new self-tests in qa_paper_travel.mjs verify ground-scaled haze and derived bounds.",
+  "gate_change": "src/core/paperTravel.ts (moodToLens ground param) + src/lab/paperworld/travelProbe.ts (checkTravelOptics [PAPER_TRAVEL_HAZE_SCALE])"
+}

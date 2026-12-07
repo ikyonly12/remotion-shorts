@@ -2,7 +2,7 @@
   "id": "L-MUS-008_QA_DEFECT_DOF_ABOVE_REF",
   "category": "qa_defect",
   "severity": "low",
-  "weight": 0.9,
+  "weight": 0.95,
   "recurrence": 1,
   "origin_episodes": [
     "engine_calibration"
