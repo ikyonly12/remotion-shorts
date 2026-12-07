@@ -931,7 +931,7 @@ def main():
     ap.add_argument("--frame-end", type=int, default=0)
     ap.add_argument("--shards", type=int, default=0, help="render: shard count (0 = adaptive from the free job slots of the account pool)")
     ap.add_argument("--stills-jobs", type=int, default=STILLS_JOBS, help="stills: parallel render-stills.yml dispatches (default 3; 1 = legacy single dispatch)")
-    ap.add_argument("--user-override", default=None, help="clip / lab-stills: the user's own words asking for a clip before the probe grid is green (recorded in clip_trigger.json)")
+    ap.add_argument("--user-override", default=None, help="clip / lab-stills: the user's own words asking for a clip before the probe grid is green (recorded in clip_trigger.json); render: the user's own words ordering a render with a RED stills checklist (recorded in render_trigger.json)")
     ap.add_argument("--rebuild-audio", action="store_true")
     ap.add_argument("--legacy", action="store_true", help="Exempt frozen historical pre-v3.3 episode from new-episode novelty locks")
     ap.add_argument("--bench-comps", default=None, help="render-bench: COMP:a-b[,COMP:a-b] frame ranges to time")
@@ -1002,14 +1002,27 @@ def main():
         # 20-shard render — it must exist, be complete (every check has a
         # verdict + verifying frame), and be green (no FAIL verdicts).
         # A FAIL verdict means: fix round, re-still, update the verdict.
+        # USER OVERRIDE (2026-12-08): --user-override carrying the user's
+        # own words lets the render proceed with a RED checklist, ONLY on
+        # the user's explicit order. The override + the red state are
+        # recorded in render_trigger.json (checklist_green stays False
+        # there); the workflow input must still be "true" or its
+        # checklist-gate job refuses the run. Never use this to silently
+        # bypass the gate — the trigger log is the audit trail.
         checklist_path = os.path.join("out", "qa", args.slug, "stills_checklist.json")
         if not os.path.exists(checklist_path):
             raise RuntimeError(
                 f"Stills checklist missing: {checklist_path} — run the stills stage and fill one verdict + frame per check "
                 f"(scripts/qa_stills_checklist.mjs) before rendering"
             )
-        run(["node", "scripts/qa_stills_checklist.mjs", "check", checklist_path,
-             "--stills-dir", os.path.join("out", "qa", args.slug, "stills")])
+        chk = run(["node", "scripts/qa_stills_checklist.mjs", "check", checklist_path,
+                   "--stills-dir", os.path.join("out", "qa", args.slug, "stills")], check=False)
+        if chk.returncode != 0 and not args.user_override:
+            raise RuntimeError(
+                f"Stills checklist NOT GREEN (qa_stills_checklist.mjs check exit {chk.returncode}) — fix round, re-still, update the verdicts, or render only on the user's explicit --user-override order"
+            )
+        if chk.returncode != 0:
+            print(f"[CHECKLIST_NOT_GREEN] checklist has FAIL verdicts (exit {chk.returncode}) -> USER OVERRIDE: {args.user_override!r}", flush=True)
         # L131 (task G): the checklist check above is the ONLY path that
         # may set checklist_green=true. The workflow's checklist-gate job
         # fails any direct dispatch that leaves it false. Record the
@@ -1023,7 +1036,8 @@ def main():
             "slug": args.slug,
             "comp": args.comp,
             "checklist_path": checklist_path,
-            "checklist_green": True,
+            "checklist_green": chk.returncode == 0,
+            "user_override": args.user_override if chk.returncode != 0 else None,
             "checklist_checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "run_id": None,
         }
@@ -1046,7 +1060,8 @@ def main():
         trigger["run_id"] = run_id
         with open(trigger_log, "w", encoding="utf-8") as fh:
             json.dump(trigger, fh, indent=2)
-        print(f"[RENDER TRIGGER] [CHECKLIST_BYPASS] {trigger_log} (via check_and_render.py, checklist green, run_id={run_id})", flush=True)
+        state = "checklist green" if chk.returncode == 0 else f"USER OVERRIDE ({args.user_override!r}), checklist NOT green"
+        print(f"[RENDER TRIGGER] [CHECKLIST_BYPASS] {trigger_log} (via check_and_render.py, {state}, run_id={run_id})", flush=True)
         out_dir = os.path.join("out", "final", args.slug)
         os.makedirs(out_dir, exist_ok=True)
         run(["gh", "run", "download", run_id, "-n", "stitched", "-D", out_dir])
