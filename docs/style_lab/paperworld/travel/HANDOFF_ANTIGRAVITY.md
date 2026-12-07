@@ -161,7 +161,38 @@ Dibandingkan dengan referensi 1-tab yang bersih, angle-egl SETARA:
 10. Kriteria keluar 5a: chunk/seam/budget lolos ✔ (gate chunk), satu pulau ≥ 10 pin ✔ (Jawa 19), dan travel T0 bersih
     untuk kode milik 5a. Lalu T1 still travel (izin user, cloud) untuk melihat peta raksasa.
 
-## 3b. Still peta raksasa pertama (run 47737148757, skala 0.5, `handoff_img/06_...jpg`) — PRIORITAS 5a.3
+## 3a. KOREKSI USER (2026-12-07) — still run 47737148757 BUKAN T-A
+User: still itu (terbang rendah di atas desa, sawah, gunung terasering) adalah **T-B** (hampir sampai, world-building
+dongeng). **T-A harus memakai peta super besar yang memperlihatkan BENTUK PULAU** (garis pantai Jawa/Sumatra terbaca,
+laut di antaranya), oblik seperti referensi.
+
+Akar masalahnya: claude membuat SATU shot travel yang mencampur keduanya. Lepas landas rendah → naik → cruise → turun
+rendah. Batas laju zoom membatasi cruise hanya ~4× dist_low, jadi kamera tidak pernah cukup tinggi untuk melihat pulau.
+
+Arah perbaikan (fase 5a.3 + 5b):
+1. **Pisahkan tingkat.** Shot T-A tidak terbang rendah sama sekali. Kamera sudah tinggi dari frame pertama.
+   - Agar Jawa (lon 105,2–114,6 = ±56 unit pada `deg_units` 6) masuk frame, lebar frame di tanah ±70–90 unit, yaitu
+     G ≈ 250–320 unit (fov 28, aspect 0,5625).
+   - Pitch oblik 35–45°.
+   - Pesawat tetap terbaca lewat P kecil (sudah ada: G dipisah dari P).
+2. **Peta T-A:** ridge per rute DIMATIKAN (mereka yang memenuhi frame). Kedalaman T-A datang dari:
+   - garis pantai + lapisan laut dangkal/dalam;
+   - relief nyata berskala pulau (`paper_world_relief.json`: gunung api sebagai siluet besar);
+   - awan fg di lensa;
+   - laut berisi (perahu/pinisi, pulau kecil, ombak instanced).
+   Detail desa (chunk LOD) cukup sebagai tekstur, bukan rumah besar.
+3. **T-B** (tiba di pulau, oblik 10–25°, rendah, menyusuri desa/sawah/hutan) = kira-kira still 06 yang sekarang, setelah
+   ridge dirapikan.
+4. Transisi T-A → T-B: turun menembus awan (cut bertanda `tier_in`) atau zoom kontinu sesuai batas laju zoom.
+5. Pace T-A: `pace_w_s` diukur terhadap lebar frame di tanah (G), jadi pada G 250+ rute antar-pulau terbang beberapa
+   detik tanpa lompatan montase. Cek ulang `[PAPER_TRAVEL_TOO_LONG]` per tingkat.
+6. Still T1 yang wajib sebelum lanjut:
+   - T-A: pulau utuh terlihat;
+   - T-B: desa rendah;
+   - T-C: sejajar mata;
+   - satu lembar per tingkat, user menilai.
+
+## 3b. Still peta raksasa pertama (run 47737148757, skala 0.5, `handoff_img/06_...jpg`) — sebenarnya T-B (lihat 3a)
 Frame 20 / 60 / 100 / 135 / 175 / 215 / 300. Dirender dengan `--user-override` karena gate travel masih merah.
 Ini yang dilihat mata (lebih penting daripada angka gate):
 1. **Ridge/punggungan terlalu besar dan terlalu rapat.** Ukurannya diambil dari Hs penerbangan rendah lalu dipasang

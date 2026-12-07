@@ -14,6 +14,8 @@ Untuk antigravity (AGY). Setiap baris: apa yang salah → biaya → aturan pengg
 | A7 | **Mengerjakan dua fase sekaligus (bench R di background + 5a)** sampai konteks habis dan harus diringkas di tengah tugas | waktu baca ulang file besar | Selesaikan + commit satu fase, baru mulai yang berikut. Jangan buka banyak file besar sekaligus |
 | A8 | **Tidak melapor ke user secara berkala dengan hasil yang bisa dilihat** | user merasa 6 jam tanpa hasil | Batasi waktu: setiap ±60–90 menit kirim laporan singkat + gambar/angka |
 
+| A9 | **Salah memahami 3 tingkat (§6.1).** Membuat satu shot travel yang mencampur T-A dan T-B; still yang dikira "T-A" ternyata T-B (terbang rendah). T-A seharusnya peta super besar yang memperlihatkan bentuk pulau | satu putaran render + kepercayaan user | Sebelum membangun/merender: tulis per tingkat apa yang HARUS terlihat di frame (T-A: garis pantai pulau utuh; T-B: desa rendah; T-C: sejajar mata), hitung jarak kamera yang dibutuhkan, dan beri label tingkat di setiap still |
+
 ## B. Kesalahan teknis spesifik (sudah diperbaiki, jangan diulang)
 | # | kesalahan | aturan |
 |---|---|---|
