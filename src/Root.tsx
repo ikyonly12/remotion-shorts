@@ -19,6 +19,7 @@ import { HampirMenang, HAMPIR_MENANG_FRAMES } from "./series/hampir-menang/Hampi
 import { HarbolnasDuabelasDuabelas, HARBOLNAS_DUABELAS_DUABELAS_FRAMES } from "./series/harbolnas-duabelas-duabelas/HarbolnasDuabelasDuabelas";
 import { MauUdukGak, MAU_UDUK_GAK_FRAMES } from "./series/mau-uduk-gak/MauUdukGak";
 import { AduSawer, ADU_SAWER_FRAMES } from "./series/adu-sawer/AduSawer";
+import { TibaTibaDesember, TIBA_TIBA_DESEMBER_FRAMES } from "./series/tiba-tiba-desember/TibaTibaDesember";
 import { HihuStandarAlarmPalsu, HIHU_ALARM_PALSU_FRAMES } from "./series/hihu-standar-alarm-palsu/HihuStandarAlarmPalsu";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 import { ScratchStage1 } from "./series/scratch-stage1/ScratchStage1";
@@ -188,6 +189,14 @@ export const RemotionRoot: React.FC = () => {
 				id="AduSawer"
 				component={AduSawer}
 				durationInFrames={ADU_SAWER_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="TibaTibaDesember"
+				component={TibaTibaDesember}
+				durationInFrames={TIBA_TIBA_DESEMBER_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}
