@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-07 10:52 WIB — SHOT_CONTRAST_TIMEJUMP_WAIVER (L-MUS-017) — waiver code path live, preflight PASS 2x
+
+- HEAD at writing: `da5d9d0`
+
+Gate: scripts/qa_shot_contrast.mjs — SHOT_CONTRAST_WAIVERS declaration in story.ts, honoured only when incoming shot has timeJump: true; 11 montage pairs S6→S17 reported WAIVED with reason, non-timeJump waiver ignored+FAIL. Episode: src/series/tiba-tiba-desember/story.ts SHOT_CONTRAST_WAIVERS (11 pairs). Lesson: experience/lessons.d/muse/L-MUS-017_SHOT_CONTRAST_TIMEJUMP_WAIVER.json. Verification: gate --self-test PASS (7 waiver controls), tiba-tiba-desember 0 weak / 11 waived exit 0, adu-sawer regression PASS (0 weak, 0 waived), qa_contract --no-cache [CONTRACT QA PASS] exit 0, full preflight [PREFLIGHT PASS] 2x exit 0. Lock gate-shot-contrast-waiver-tiba released after commit. NOTE: templates mirror .agents/skills/toon-3d-story-shorts/templates/scripts/qa_shot_contrast.mjs now drifts from scripts/ — re-mirror via sync_skill.py --update at a safe point (not run here: working tree holds other agents' uncommitted work). NOTE: local branch ahead 6 / behind 1 (origin ab71a8f docs paper); lock claim da5d9d0 committed locally, push left to coordinator (ff-only merge impossible while diverged).
+
 ## 2026-12-07 10:40 WIB — Item 9 anti-laziness tiba-tiba-desember — 9.1/9.2/9.3 FIXED + terverifikasi; [PREFLIGHT PASS] literal TERBLOKIR item 8 (waiver tanpa code path)
 
 - HEAD at writing: `30792e2` (lock claim render-pipeline auto-commit; fix commit menyusul, lokal saja — koordinator yang push)
@@ -24,7 +30,6 @@ BLOKIR TARGET LITERAL — [PREFLIGHT PASS] TIDAK TERCETAK di kedua run, dan ini 
 Lesson baru: experience/lessons.d/muse/L-MUS-016_SCRIPT_TO_WORLD_FIT_CANGKIR.json (gate token false positive + preseden re-frame/re-type tanpa tambah shot).
 Locks: series-tiba-tiba-desember, root-reg-tiba-tiba-desember, gate-geometry-fix-tiba (koordinator); render-pipeline (muse, baru, commit 30792e2 — DITAHAN sampai fix ter-push, melindungi pekerjaan yang belum ter-push, seperti preseden overhaul-fase1).
 Files: scripts/check_and_render.py, src/series/tiba-tiba-desember/{story.ts, breakdown.ts, BLUEPRINT.md}, experience/lessons.d/muse/L-MUS-016_SCRIPT_TO_WORLD_FIT_CANGKIR.json, comms/muse.md. Template `.agents/skills/.../templates/scripts/check_and_render.py` TIDAK disentuh — mirror itu sudah stale (kehilangan B2 parallel-stills + lab user-override) sebelum fix ini; sinkronisasi template adalah urusan sync_skill, bukan fix ini.
-
 
 ## 2026-12-07 10:23 WIB — Preflight fix tiba-tiba-desember — items 1-7 FIXED, item 8 WAIVED, item 9 (anti-laziness) BLOCKER baru
 

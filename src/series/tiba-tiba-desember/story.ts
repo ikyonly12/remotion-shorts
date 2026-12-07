@@ -154,6 +154,36 @@ export function monthForShot(shotId: number): (typeof MONTASE_MONTHS)[number] | 
   return MONTASE_MONTHS[shotId - 6];
 }
 
+// SHOT CONTRAST WAIVERS (qa_shot_contrast.mjs, L-MUS-017) — the 11
+// montage month cuts S6→S7 … S16→S17 are a user-approved locked-off
+// concept (item 8, koordinator waiver 2026-12-07), NOT a defect: one
+// fixed camera, one month per shot, the hard cut IS the device. The
+// gate honours a waiver ONLY when the incoming shot has timeJump: true;
+// a waiver on a non-timeJump pair is ignored and the pair is judged
+// normally. CONDITION: each month's readability MUST be verified at
+// stills QA; if a still shows a month unreadable, this waiver is VOID
+// and the montage must be fixed.
+export interface ShotContrastWaiver {
+  from: number;
+  to: number;
+  reason: string;
+}
+const MONTAGE_WAIVER_REASON =
+  "montase locked-off 12 bulan, timeJump, disetujui user; syarat: readability tiap bulan terverifikasi di stills QA";
+export const SHOT_CONTRAST_WAIVERS: ShotContrastWaiver[] = [
+  { from: 6, to: 7, reason: MONTAGE_WAIVER_REASON },
+  { from: 7, to: 8, reason: MONTAGE_WAIVER_REASON },
+  { from: 8, to: 9, reason: MONTAGE_WAIVER_REASON },
+  { from: 9, to: 10, reason: MONTAGE_WAIVER_REASON },
+  { from: 10, to: 11, reason: MONTAGE_WAIVER_REASON },
+  { from: 11, to: 12, reason: MONTAGE_WAIVER_REASON },
+  { from: 12, to: 13, reason: MONTAGE_WAIVER_REASON },
+  { from: 13, to: 14, reason: MONTAGE_WAIVER_REASON },
+  { from: 14, to: 15, reason: MONTAGE_WAIVER_REASON },
+  { from: 15, to: 16, reason: MONTAGE_WAIVER_REASON },
+  { from: 16, to: 17, reason: MONTAGE_WAIVER_REASON },
+];
+
 export function cameraFor(shotId: number, f: number): Cam {
   const s = SHOTS.find((x) => x.id === shotId) ?? SHOTS[0];
   const u = clamp01((f - s.a) / Math.max(1, s.b - s.a));
@@ -216,7 +246,9 @@ export function cameraFor(shotId: number, f: number): Cam {
       // deltas in world.ts. Never "fix" this with a drift.
       // [WAIVER qa_shot_contrast 2026-12-07, koordinator]: the 11 weak
       // S6→S17 cuts are this user-approved locked-off concept, NOT a
-      // defect — DO NOT convert to dissolve/camera movement. CONDITION:
+      // defect — DO NOT convert to dissolve/camera movement. Declared in
+      // SHOT_CONTRAST_WAIVERS above (L-MUS-017); the gate honours it
+      // only because each month shot carries timeJump: true. CONDITION:
       // each month's readability MUST be verified at stills QA; if a
       // still shows a month unreadable, this waiver is VOID and the
       // montage must be fixed.
