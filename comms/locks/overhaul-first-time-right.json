@@ -1,0 +1,14 @@
+{
+  "area": "overhaul-first-time-right",
+  "owner": "muse",
+  "paths": [
+    "scripts/preview-local.mjs",
+    ".agents/skills/toon-3d-story-shorts/**",
+    "experience/lessons.d/muse/**",
+    "AGENTS.md",
+    "comms/muse.md"
+  ],
+  "since": "2026-12-07T10:17:53Z",
+  "expires": "2026-12-09T10:17:53Z",
+  "note": "Overhaul build first-time-right: pre-viz lokal khusus Muse + build bertahap + audit gate + otorisasi micro-fix"
+}
