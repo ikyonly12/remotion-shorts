@@ -16,6 +16,8 @@ Untuk antigravity (AGY). Setiap baris: apa yang salah → biaya → aturan pengg
 
 | A9 | **Salah memahami 3 tingkat (§6.1).** Membuat satu shot travel yang mencampur T-A dan T-B; still yang dikira "T-A" ternyata T-B (terbang rendah). T-A seharusnya peta super besar yang memperlihatkan bentuk pulau | satu putaran render + kepercayaan user | Sebelum membangun/merender: tulis per tingkat apa yang HARUS terlihat di frame (T-A: garis pantai pulau utuh; T-B: desa rendah; T-C: sejajar mata), hitung jarak kamera yang dibutuhkan, dan beri label tingkat di setiap still |
 
+| A10 | **Lock panjang di file bersama.** Lock `render-speed` (check_and_render.py, workflow render, render-ci.mjs) dipegang s/d 9 Desember untuk seluruh fase R, padahal file itu dipakai setiap render semua agent dan jarang disentuh. Muse terblokir | kerja paralel macet; melanggar protokol | Lock singkat per perubahan: klaim → edit → commit → push → lepas (menit, bukan hari). Jangan pernah lock file bersama untuk "menjaga bench"; bench mencatat commit-nya sendiri. Sebelum mengakhiri sesi: `python scripts/agent_guard.py status`, lepas semua lock milikmu |
+
 ## B. Kesalahan teknis spesifik (sudah diperbaiki, jangan diulang)
 | # | kesalahan | aturan |
 |---|---|---|
@@ -36,4 +38,5 @@ Untuk antigravity (AGY). Setiap baris: apa yang salah → biaya → aturan pengg
 2. Hitung dulu (skrip kecil), kode kemudian, gate penuh terakhir (background).
 3. Still T1 awal + akhir setiap fase; kirim ke user.
 4. Satu bug = satu gate + satu lesson, tetapi **cari semua kemunculan pola sekali jalan**.
-5. Parameter = data JSON (`config/paper_*.json`), kode generik; tidak ada angka ukuran literal di gate.
+5. Lock hanya saat menyentuh file bersama, lepas segera setelah push; akhir sesi = 0 lock.
+6. Parameter = data JSON (`config/paper_*.json`), kode generik; tidak ada angka ukuran literal di gate.

@@ -14,9 +14,17 @@ Kamu adalah agen `antigravity` di repo `remotion-shorts` (folder "stock content"
 5. `docs/style_lab/paperworld/travel/MASTER_PLAN.md`: §5 tabel fase, §6.1, §6.2, §6.4, plus catatan progres di atasnya.
 
 **Izin saya:**
-- Path paper-world milik claude (lock `render-speed` sudah dilepas). Saya menyetujui override. Pakai trailer
+- Path paper-world milik claude (semua lock claude sudah dilepas). Saya menyetujui override. Pakai trailer
   `Override: user handoff paper-world travel dari claude 2026-12-07` dan `Agent: antigravity` di setiap commit area itu.
 - Job cloud GitHub Actions untuk T1/T2/bench diizinkan, tetapi lewat `scripts/check_and_render.py` saja.
+
+**Keputusan saya yang WAJIB diikuti (jangan diulang salahnya):**
+- 3 tingkat (MASTER_PLAN §6.1). **T-A** = peta Nusantara super besar, kamera tinggi sejak frame pertama, BENTUK PULAU
+  terlihat (garis pantai, laut), oblik 35–45° seperti referensi, pesawat tetap terbaca. **T-B** = tiba di pulau,
+  rendah di atas desa/sawah/hutan (still `handoff_img/06_...` = T-B, bukan T-A). **T-C** = dunia dongeng sejajar mata.
+- **Setiap transisi antar tingkat = wipe awan kertas** (mesin `plan.wipe` + `travel:clouds` sudah ada).
+- Satu lembar still T1 per tingkat untuk saya nilai sebelum lanjut fase berikutnya; kirim gambar di setiap fase.
+- Lock hanya singkat per perubahan, lepas setelah push. Jangan memblokir muse.
 
 **Kerjakan berurutan.** Setelah satu fase selesai, langsung lanjut ke fase berikutnya. Kalau di tengah jalan ada temuan
 baru yang memang perlu dikerjakan, tambahkan ke daftar dan kerjakan saat itu juga.

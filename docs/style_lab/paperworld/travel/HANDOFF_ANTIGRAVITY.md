@@ -11,7 +11,7 @@ supaya antigravity bisa melanjutkan tanpa mengulang analisis. MASTER_PLAN tetap 
   `scripts/qa_paper*`, `docs/style_lab/paperworld/**`) milik `claude` di `config/agent_ownership.json`. User
   menyerahkan pekerjaan ini ke antigravity, jadi setiap commit di area itu memakai trailer
   `Override: user handoff paper-world travel dari claude 2026-12-07`.
-- Lock `render-speed` SUDAH DILEPAS (2026-12-07, permintaan user). Jangan klaim lock panjang untuk file bersama: pakai lock singkat per perubahan lalu lepas, supaya muse/agent lain tetap bisa paralel.
+- **Semua lock claude SUDAH DILEPAS** (render-speed, core-site-plan, series-hihu-standar-alarm-palsu, series-lele-mati-hujan-pertama; 2026-12-07, permintaan user). Jangan klaim lock panjang untuk file bersama: pakai lock singkat per perubahan lalu lepas, supaya muse/agent lain tetap bisa paralel.
 - **Tanpa render lokal** (renderStill/renderMedia/remotion render/studio dilarang). Still/klip hanya lewat
   `python scripts/check_and_render.py --stage lab-stills|clip|render-bench` di GitHub Actions. Cek T0 lokal saja.
 - Kualitas dulu: optimasi render tidak boleh menurunkan gambar (`[PAPER_OPT_QUALITY_LOSS]`).
