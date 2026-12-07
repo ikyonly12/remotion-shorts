@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-08 00:17 WIB — RESUME + RENDER LANGSUNG ini-pernah-terjadi (user override)
+
+- HEAD at writing: `c72d430`
+
+User 2026-12-08 00:13 WIB: AGY kena limit, rombak pipeline BATAL sementara; perintahkan 'lanjut rendering aja' + 'render videonya langsung ajaaa kita post tonight'. Resume log ~/workspace/ini-pernah-terjadi-resume.md. Commit 0d43b9d: fix R2 (lampu [3.1,-7.5]->[2.8,-6.5] L-MUS-027; rider S8 front->side + mode forward L-MUS-028) — fix TIDAK terverifikasi (no pre-viz/R2), L-MUS-027 qa_evidence dikoreksi jujur. Commit c72d430: --user-override diaktifkan untuk --stage render (checklist merah tetap tercatat checklist_green=false + user_override di render_trigger.json; tanpa override perilaku lama tidak berubah). Lock render-override diklaim (sampai 10 Des 00:16 WIB). tsc 0 error, eslint 0 error (21 warnings). Render dispatch berikut dengan --user-override; checklist R1 tetap MERAH (6 fail: lampu S5/S19 + stang S8).
+
 ## 2026-12-07 21:15 WIB — FIX OPSI A ini-pernah-terjadi — preflight HIJAU 2x, commit TERTUNDA (butuh konfirmasi user)
 
 - HEAD at writing: `4a10c0f`
