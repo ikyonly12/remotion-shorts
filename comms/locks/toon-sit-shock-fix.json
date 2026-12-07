@@ -1,0 +1,10 @@
+{
+  "area": "toon-sit-shock-fix",
+  "owner": "muse",
+  "paths": [
+    "src/core/toon.ts"
+  ],
+  "since": "2026-12-07T13:20:11Z",
+  "expires": "2026-12-09T13:20:11Z",
+  "note": "Fix sit mode swallowing hands_up_shock armPose (S9 ini-pernah-terjadi): sit branch checked before shock branch, arms hang during trip. One-line condition fix."
+}
