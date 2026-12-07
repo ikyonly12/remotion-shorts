@@ -15,7 +15,7 @@ import { tagRole } from "./paperFrameProbe";
 import { polarCameraPos, smootherstep } from "./paperCraftMotion";
 import { cuts } from "./paperCraftLife";
 import {
-  type InkBloom, type InkState, type LonLat, type PaperMapDoc, type ScatterPiece, PAPER_MAP, buildMapRelief, buildPaperMap, buildScatter,
+  type InkBloom, type InkState, type LonLat, type PaperMapDoc, type ScatterPiece, PAPER_MAP, buildMapLabels, buildMapRelief, buildPaperMap, buildScatter,
   firstFullInk, mapUniforms, onLand, printMaterial, project, regionAt, regionById, resolvePlace, riseProgress, unproject, uploadInk, visitedInk,
 } from "./paperMap";
 import { type PaperMood, blendMood, getMood } from "./paperMood";
@@ -106,7 +106,8 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
   const landS = spec.land_s ?? 0;
   const totalS = mapS + landS;
   const frames = Math.round(totalS * TRAVEL.fps);
-  const frameW = (dist: number) => 2 * dist * Math.tan(THREE.MathUtils.degToRad(TRAVEL.fov / 2)) * TRAVEL.aspect;
+  const taFov = (TRAVEL as { ta_fov?: number }).ta_fov ?? TRAVEL.fov;
+  const frameW = (dist: number, fov = TRAVEL.fov) => 2 * dist * Math.tan(THREE.MathUtils.degToRad(fov / 2)) * TRAVEL.aspect;
   const twoStep = spec.reveal !== "none" && routeLen > TRAVEL.tb_len * 1.5;
 
   // ---- Tier A (high giant Nusantara map, oblique ~40 deg, whole coastlines visible) -> cloud wipe -> Tier B (low approach)
@@ -135,7 +136,7 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
     const NS_A = Math.max(1, Math.ceil(taS / DT));
     const taEnv = (t: number) => smootherstep(0.15, 0.9, t) * (1 - 0.15 * smootherstep(taS - 0.4, taS, t));
     const taCum = new Float64Array(NS_A + 1);
-    for (let k = 0; k < NS_A; k++) { const t = (k + 0.5) * DT; taCum[k + 1] = taCum[k] + TRAVEL.ta_pace_w_s * frameW(TRAVEL.ta_ground) * taEnv(t) * DT; }
+    for (let k = 0; k < NS_A; k++) { const t = (k + 0.5) * DT; taCum[k + 1] = taCum[k] + TRAVEL.ta_pace_w_s * frameW(TRAVEL.ta_ground, taFov) * taEnv(t) * DT; }
     const taFlown = taCum[NS_A];
     const over = taLen / Math.max(1e-6, taFlown);
     const skipLen = spec.skip !== false && over > 1.05 ? taLen - taFlown : 0;
@@ -216,18 +217,22 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
   const dest = regionById(T.region, m);
   const dp = project(dest.centre, m);
   if (twoStep && taCutS !== null) {
-    for (let t = 0.15; t < taCutS - 0.1; t += 0.24) {
-      const p = route.getPointAt(progress(t));
-      if (!onLand(unproject({ x: p.x, z: p.z }, m), m) || blooms.length >= 24) continue;
-      blooms.push({ x: p.x, z: p.z, r: TRAVEL.bloom_r * 9.5, t0: t, dur: TRAVEL.bloom_dur * 1.6 });
+    // 18 rich coastal/corridor blooms across Java & Sumatra (leading smoothly ahead of the plane so islands are vivid, never barren cardboard)
+    for (let k = 0; k < 18; k++) {
+      const t = 0.08 + (k / 17) * Math.max(0.5, taCutS - 0.35);
+      const tLead = Math.min(taCutS - 0.05, t + (skipS !== null && t < skipS ? Math.min(0.45, skipS - t - 0.05) : 0.45));
+      const p = route.getPointAt(progress(tLead));
+      if (!onLand(unproject({ x: p.x, z: p.z }, m), m)) continue;
+      const t0 = skipS !== null && t >= skipS ? Math.max(skipS - 0.15, t - 0.35) : Math.max(0, t - 0.5);
+      blooms.push({ x: p.x, z: p.z, r: TRAVEL.bloom_r * 13.5, t0, dur: TRAVEL.bloom_dur * 1.5 });
     }
-    for (let t = taCutS + 0.05; t < tArrive - 0.3; t += TRAVEL.bloom_every_s) {
+    for (let t = taCutS + 0.05; t < tArrive - 0.3 && blooms.length < 40; t += TRAVEL.bloom_every_s) {
       const p = route.getPointAt(progress(t));
-      if (!onLand(unproject({ x: p.x, z: p.z }, m), m) || blooms.length >= 42) continue;
-      blooms.push({ x: p.x, z: p.z, r: TRAVEL.bloom_r * 1.25, t0: t, dur: TRAVEL.bloom_dur });
+      if (!onLand(unproject({ x: p.x, z: p.z }, m), m)) continue;
+      blooms.push({ x: p.x, z: p.z, r: TRAVEL.bloom_r * 1.35, t0: Math.max(0, t - 0.15), dur: TRAVEL.bloom_dur });
     }
-    blooms.push({ x: b.x, z: b.z, r: dest.radius_deg * m.deg_units * 1.2, t0: taCutS + 0.75, dur: 1.4 });
-    blooms.push({ x: dp.x, z: dp.z, r: dest.radius_deg * m.deg_units * 1.15, t0: taCutS + 0.95, dur: 1.2 });
+    blooms.push({ x: b.x, z: b.z, r: dest.radius_deg * m.deg_units * 1.2, t0: taCutS + 0.65, dur: 1.4 });
+    blooms.push({ x: dp.x, z: dp.z, r: dest.radius_deg * m.deg_units * 1.15, t0: taCutS + 0.85, dur: 1.2 });
   } else {
     for (let t = 0.3; t < tArrive; t += TRAVEL.bloom_every_s) {
       const p = route.getPointAt(progress(t));
@@ -248,10 +253,16 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
   const cuts = [...(skipS !== null ? [skipS] : []), ...(taCutS !== null ? [taCutS] : []), ...(cutS !== null ? [cutS] : [])].sort((x, y) => x - y);
   const worldT = (t: number) => stepped(t, TRAVEL.worldFps);
 
-  // smoothed heading in TIME inside the active tier (never blends across taCutS)
+  // smoothed heading in TIME inside the active segment (never blends across skipS / taCutS cuts)
   const smoothYaw = (t: number) => {
-    const lo = taCutS !== null && t >= taCutS ? taCutS : 0;
-    const hi = taCutS !== null && t < taCutS ? taCutS - 1e-4 : mapS - 1e-4;
+    let lo = 0, hi = mapS - 1e-4;
+    if (taCutS !== null && t >= taCutS) { lo = taCutS; hi = mapS - 1e-4; }
+    else if (skipS !== null && taCutS !== null && t < taCutS) {
+      if (t >= skipS) { lo = skipS; hi = taCutS - 1e-4; } else { lo = 0; hi = skipS - 1e-4; }
+    } else if (taCutS !== null) { lo = 0; hi = taCutS - 1e-4; }
+    else if (skipS !== null) {
+      if (t >= skipS) { lo = skipS; hi = mapS - 1e-4; } else { lo = 0; hi = skipS - 1e-4; }
+    }
     let sx = 0, sz = 0;
     for (let k = -6; k <= 6; k++) { const y = yawAt(progress(Math.min(hi, Math.max(lo, t + k * 0.1)))); sx += Math.sin(y); sz += Math.cos(y); }
     return Math.atan2(sx, sz);
@@ -279,7 +290,7 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
         const fwd = c.look.clone().sub(c.pos).normalize();
         const right = new THREE.Vector3().crossVectors(fwd, UP_Y).normalize();
         const camUp = new THREE.Vector3().crossVectors(right, fwd).normalize();
-        const fH = 2 * TRAVEL.ta_plane_dist * Math.tan(THREE.MathUtils.degToRad(TRAVEL.fov / 2));
+        const fH = 2 * TRAVEL.ta_plane_dist * Math.tan(THREE.MathUtils.degToRad(taFov / 2));
         const pos = c.pos.clone().addScaledVector(fwd, TRAVEL.ta_plane_dist).addScaledVector(camUp, -TRAVEL.ta_lead_frac * fH);
         pos.y += 0.06 * Math.sin(t * 1.7);
         return { stage: "map", pos, yaw: yawAt(u), bank: THREE.MathUtils.clamp(-dyaw * 6, -0.45, 0.45), pitch: 0.04, scale: TRAVEL.plane_map_len, alt01: a01 };
@@ -311,7 +322,7 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
       const a01 = altAt(t);
       if (twoStep && a01 > 0.5) {
         const c = taCamRaw(t);
-        return { stage: "map", pos: c.pos, look: c.look, fov: TRAVEL.fov, pitchDeg: TRAVEL.ta_pitch, dist: TRAVEL.ta_plane_dist, ground: TRAVEL.ta_ground, azim: c.azim, alt01: a01 };
+        return { stage: "map", pos: c.pos, look: c.look, fov: taFov, pitchDeg: TRAVEL.ta_pitch, dist: TRAVEL.ta_plane_dist, ground: TRAVEL.ta_ground, azim: c.azim, alt01: a01 };
       }
       const pitchDeg = pitchAt(a01);
       const dist = planeDistAt(a01), ground = distAt(a01) + TRAVEL.alt_low / (2 * Math.sin(THREE.MathUtils.degToRad(pitchDeg)));
@@ -358,22 +369,29 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
 // ---------------------------------------------------------------- mood -> papercraft lens
 export type LensOpts = Record<string, number | string | number[]>;
 /** The PaperPost lens numbers of a mood (relative to the papercraft LENS_DEFAULTS), so mood stays the one source. */
-export function moodToLens(m: PaperMood, dist: number, ground = dist): LensOpts {
+export function moodToLens(m: PaperMood, dist: number, ground = dist, wipeCover = 0): LensOpts {
   const g = m.grade;
   const isTA = ground > dist * 2.5;
   const hazeBase = isTA ? ground : dist;
+  const baseDepthW = isTA ? TRAVEL.ta_depth_weight : 0.8;
+  const baseBand = isTA ? 0.58 : 0.26;
+  const baseRamp = isTA ? 0.42 : 0.34;
+  const baseBlur = isTA ? 5.5 : 14;
   return {
     exposure: 0.82 * g.exposure_mul,
     saturation: 0.95 * g.sat_mul,
     contrast: 1.08 * g.contrast,
     tint: [1.02 + g.tint[0] * 1.5, 0.99 + g.tint[1] * 1.5, 0.97 + g.tint[2] * 1.5],
     haze: m.haze.color,
-    hazeAmount: (0.12 + 0.4 * m.haze.density) * (isTA ? TRAVEL.ta_haze_mul : 1),
+    hazeAmount: (0.12 + 0.4 * m.haze.density) * (isTA ? TRAVEL.ta_haze_mul : 1) * (1 - wipeCover),
     hazeStart: isTA ? hazeBase * 1.15 : hazeBase * 1.5,
     hazeEnd: isTA ? hazeBase * 2.3 : hazeBase * 4.5,
-    depthWeight: isTA ? TRAVEL.ta_depth_weight : 0.8,
-    ...(isTA ? { falloff: 0, falloffTint: 0, focusBand: 0.58, ramp: 0.42, maxBlur: 5.5 } : {}),
-    vignette: 0.05 + 0.3 * g.vignette,
+    depthWeight: lerp(baseDepthW, 0, wipeCover),
+    focusBand: lerp(baseBand, 0.95, wipeCover),
+    ramp: lerp(baseRamp, 0.45, wipeCover),
+    maxBlur: lerp(baseBlur, 1.2, wipeCover),
+    ...(isTA ? { falloff: 0, falloffTint: 0 } : {}),
+    vignette: (0.05 + 0.3 * g.vignette) * (1 - 0.7 * wipeCover),
     aoRadius: dist * 0.05, aoBias: dist * 0.003,
   };
 }
@@ -507,8 +525,8 @@ export function buildBangau(kit: PaperKit) {
 export type TravelWorld = {
   root: THREE.Group;
   plan: TravelPlan;
-  /** sets everything for frame `frame` and the camera; returns the lens focus point, the mood, the stage and scales */
-  update: (frame: number, cam: THREE.PerspectiveCamera) => { focus: THREE.Vector3; mood: PaperMood; stage: Stage; dist: number; ground: number };
+  /** sets everything for frame `frame` and the camera; returns the lens focus point, the mood, the stage, scales & wipe coverage */
+  update: (frame: number, cam: THREE.PerspectiveCamera) => { focus: THREE.Vector3; mood: PaperMood; stage: Stage; dist: number; ground: number; wipeCover: number };
   scatter: { pieces: ScatterPiece[] };
   setPieces: { piece: ScatterPiece; obj: THREE.Object3D }[];
   dispose: () => void;
@@ -532,9 +550,11 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
   root.add(mapStage);
   const map = buildPaperMap(kit, m);
   mapStage.add(tagRole(map.root, "ground"));
+  const labels = buildMapLabels(kit, m);
+  mapStage.add(tagRole(labels.root, "ground"));
   const relief = buildMapRelief(kit, plan.corridor, 1.0, m);
   mapStage.add(tagRole(relief.root, "dressing"));
-  const regionsNear = Array.from(new Set([plan.toRegion, ...(plan.fromRegion ? [plan.fromRegion] : [])]));
+  const regionsNear = m.regions.map((r) => r.id);
   // region landmarks (one recipe each); the land itself is the streamed chunk world (giant map, MASTER_PLAN 6.2)
   const scatter = buildScatter(kit, [], 0, plan.ink, plan.totalS, TRAVEL.worldFps, { seed: plan.spec.seed ?? 11, landmarkRegions: regionsNear, landY: map.landY }, m);
   mapStage.add(tagRole(scatter.root, "dressing"));
@@ -601,14 +621,26 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
   root.add(tagRole(bangau.root, "cast"));
   const clouds = new THREE.Group();
   clouds.name = "travel:clouds";
-  // two staggered columns of mega-mendung clouds, rows overlapping by half (no gap at any frame point at the cut)
+  // two staggered columns of sunlit Nusantara paper clouds, rows overlapping by half (no gap at any frame point at the cut)
   for (let i = 0; i < 12; i++) {
-    const c = megaMendungCloud(kit, 1, 40 + i);
+    const c = megaMendungCloud(kit, 1, 40 + i, TRV.wipe_clouds);
     c.position.set(i % 2 ? 0.26 : -0.26, (Math.floor(i / 2) - 2.5) * 0.36 + (i % 2) * 0.18 - 0.2, -i * 0.03);
     c.scale.setScalar(1.45 + (i % 3) * 0.15);
     clouds.add(c);
   }
-  clouds.traverse((o) => { o.castShadow = false; });
+  clouds.traverse((o) => {
+    o.castShadow = false;
+    const ms = (o as THREE.Mesh).material;
+    if (!ms) return;
+    // soft daylight paper cloud bounce so stacked wipe curves stay luminous rather than slate-grey in shadow
+    const arr = Array.isArray(ms) ? ms : [ms];
+    (o as THREE.Mesh).material = arr.map((mat) => {
+      const m0 = (mat as THREE.MeshStandardMaterial).clone();
+      m0.emissive.copy(m0.color);
+      m0.emissiveIntensity = 0.24;
+      return m0;
+    });
+  });
   root.add(tagRole(clouds, "wipe"));
   const easeOutBack = (p: number) => { const c = 1.7; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
 
@@ -670,24 +702,28 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
     blob.position.set(pl.pos.x, groundY, pl.pos.z);
     blob.scale.setScalar(pl.scale * (0.55 + 0.25 * pl.alt01));
     (blob.material as THREE.MeshBasicMaterial).opacity = isTA ? 0 : 0.28 * (1 - 0.75 * pl.alt01) * (onMap ? 1 : clamp01((2.8 - pl.pos.y) / 2.6));
-    // cloud wipe: the bank rises through the frame in camera space, covering it at the cut
+    // cloud wipe: the bank rises through the frame in camera space, covering it at the cut (and pulling lens focus onto itself)
     const w = plan.wipe(t);
+    const WIPE_D = 1.1;
+    const wipeCover = w.on ? smootherstep(0.95, 0.42, Math.abs(w.u)) : 0;
     clouds.visible = w.on;
+    const focus = pl.pos.clone();
     if (w.on) {
-      const d = 1.1;
-      const Hf = 2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+      const Hf = 2 * WIPE_D * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
       const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
       const up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
-      clouds.position.copy(cam.position).addScaledVector(fwd, d).addScaledVector(up, -w.u * Hf * 1.9);
+      const bankAt = cam.position.clone().addScaledVector(fwd, WIPE_D);
+      clouds.position.copy(bankAt).addScaledVector(up, -w.u * Hf * 1.9);
       clouds.quaternion.copy(cam.quaternion);
       clouds.scale.setScalar(Hf * 0.75);
+      if (wipeCover > 0) focus.lerp(bankAt, wipeCover);
     }
-    return { focus: pl.pos.clone(), mood: md, stage: pl.stage, dist: cp.dist, ground: cp.ground };
+    return { focus, mood: md, stage: pl.stage, dist: cp.dist, ground: cp.ground, wipeCover };
   };
   return {
     // the land pieces the gates judge: landmarks + every inked chunk piece within half_width of the route
     root, plan, update, scatter: { pieces: [...scatter.pieces, ...chunks.piecesAlong(plan.corridor, DRESS.map.half_width)] }, setPieces,
-    dispose: () => { map.dispose(); scatter.dispose(); chunks.dispose(); kit.dispose(); },
+    dispose: () => { map.dispose(); labels.dispose(); scatter.dispose(); chunks.dispose(); kit.dispose(); },
   };
 }
 /** Region of a map point (re-export for the gate). */

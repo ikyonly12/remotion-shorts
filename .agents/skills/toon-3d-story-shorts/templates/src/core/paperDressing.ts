@@ -105,9 +105,9 @@ export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; 
       const f = L.ta ? lerp([0.36, 0.54], R()) : lerp(M.fg.near, R());
       const halfW = f * D * Math.tan(THREE.MathUtils.degToRad(L.fov / 2)) * (9 / 16);
       // the cloud's inner edge stays >= inner x halfW off the centre line: it frames the subject, never covers it
-      const sideRange: Range = L.ta ? M.fg.side : [0.48, 0.82];
-      const inner = L.ta ? M.fg.inner : 0.36;
-      const wf = lerp(M.fg.w, R()) * (L.ta ? 1.05 : 0.92);
+      const sideRange: Range = L.ta ? M.fg.side : [0.76, 1.02];
+      const inner = L.ta ? M.fg.inner : 0.6;
+      const wf = lerp(M.fg.w, R()) * (L.ta ? 1.0 : 0.82);
       const side = (k % 2 ? 1 : -1) * Math.max(lerp(sideRange, R()), wf * 0.5 + inner) * halfW;
       const p = L.pos.clone().addScaledVector(dir, f * D).addScaledVector(right, side);
       k++;
@@ -227,21 +227,28 @@ export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; 
       let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
       for (const poly of islands) for (const pt of poly) { x0 = Math.min(x0, pt.x); x1 = Math.max(x1, pt.x); z0 = Math.min(z0, pt.z); z1 = Math.max(z1, pt.z); }
       const pad = 12;
-      const sampleSea = (minCorridor = 1.2) => {
+      let cx0 = Infinity, cx1 = -Infinity, cz0 = Infinity, cz1 = -Infinity;
+      for (const c of corridor) { cx0 = Math.min(cx0, c.x); cx1 = Math.max(cx1, c.x); cz0 = Math.min(cz0, c.z); cz1 = Math.max(cz1, c.z); }
+      const cpad = 36;
+      const sampleSea = (minCorridor = 1.2, nearCorridor = false) => {
+        const bx0 = nearCorridor ? Math.max(x0 - pad, cx0 - cpad) : x0 - pad;
+        const bx1 = nearCorridor ? Math.min(x1 + pad, cx1 + cpad) : x1 + pad;
+        const bz0 = nearCorridor ? Math.max(z0 - pad, cz0 - cpad) : z0 - pad;
+        const bz1 = nearCorridor ? Math.min(z1 + pad, cz1 + cpad) : z1 + pad;
         for (let t = 0; t < 35; t++) {
-          const x = (x0 - pad) + (x1 - x0 + pad * 2) * RS(), z = (z0 - pad) + (z1 - z0 + pad * 2) * RS();
+          const x = bx0 + (bx1 - bx0) * RS(), z = bz0 + (bz1 - bz0) * RS();
           if (!isLand(x, z) && !corridor.some((c) => Math.hypot(c.x - x, c.z - z) < minCorridor)) return { x, z };
         }
         return null;
       };
       for (let i = 0; i < SA.wave_count; i++) {
-        const pt = sampleSea(0.4);
-        if (pt) waveSpots.push({ x: pt.x, z: pt.z, yaw: (RS() - 0.5) * 0.8, s: SA.wave_scale * (3.5 + 1.5 * RS()) });
+        const pt = sampleSea(0.4, i < Math.round(SA.wave_count * 0.72));
+        if (pt) waveSpots.push({ x: pt.x, z: pt.z, yaw: (RS() - 0.5) * 0.65, s: SA.wave_scale * (2.6 + 1.4 * RS()) });
       }
       const shipBy = new Map<string, { x: number; z: number; yaw: number; sc: number }[]>();
-      const nearLand = (x: number, z: number) => [[-1.5, 0], [1.5, 0], [0, -1.5], [0, 1.5]].some(([dx, dz]) => isLand(x + dx, z + dz));
+      const nearLand = (x: number, z: number) => [[-2.0, 0], [2.0, 0], [0, -2.0], [0, 2.0]].some(([dx, dz]) => isLand(x + dx, z + dz));
       for (let i = 0; i < SA.ship_count; i++) {
-        const pt = sampleSea(1.4);
+        const pt = sampleSea(1.4, i < Math.round(SA.ship_count * 0.75));
         if (!pt) continue;
         const id = SA.ship_recipes[i % SA.ship_recipes.length];
         const yaw = RS() * Math.PI * 2, sc = SA.ship_scale * (0.85 + 0.35 * RS());
@@ -268,7 +275,7 @@ export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; 
       }
       const islets: { x: number; z: number; yaw: number; sc: number }[] = [];
       for (let i = 0; i < SA.islet_count * 4 && islets.length < SA.islet_count; i++) {
-        const pt = sampleSea(1.6);
+        const pt = sampleSea(1.6, i < Math.round(SA.islet_count * 2.5));
         if (pt && nearLand(pt.x, pt.z)) islets.push({ x: pt.x, z: pt.z, yaw: RS() * Math.PI * 2, sc: SA.islet_scale * (0.7 + 0.7 * RS()) });
       }
       if (islets.length) {

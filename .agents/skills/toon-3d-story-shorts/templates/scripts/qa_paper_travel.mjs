@@ -12,6 +12,7 @@
  *   [PAPER_TRAVEL_SUBJECT_SIZE]   plane outside travel.subject_band (reference 20-45 %) in a low travelling shot
  *   [PAPER_HERO_CROPPED]          plane cut by a frame edge · [PAPER_VOID_VISIBLE] a corner sees past the page
  *   [PAPER_TRAVEL_CUT_VISIBLE]    the map -> set cut is not hidden behind the cloud bank
+ *   [PAPER_WIPE_BLURRED]          wipe cloud bank rendered out of focus (focus stuck on background subject)
  *   [PAPER_TRAVEL_HAZE_SCALE]     T-A high flight hazeStart/depthWeight scaled to subject instead of ground
  *   [PAPER_LIGHT_UNDERNEATH]      daylight key positioned below high-flying T-A plane
  *   [PAPER_PROBES_DRIFT]          docs/style_lab/paperworld/travel/lab.json probes differ from the plan's probe frames

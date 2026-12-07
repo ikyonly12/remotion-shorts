@@ -35,6 +35,7 @@ export type MapRegion = {
   landmarks: { kind: LandmarkKind; at: LonLat }[];
 };
 export type MapPin = { id: string; label: string; region: string; at: LonLat };
+export type MapLabel = { id: string; text: string; kind: "island" | "region" | "sea"; at: LonLat; width_deg?: number; rot_deg?: number };
 export type LandmarkKind = "gunung_api" | "rumah_gadang" | "joglo" | "candi" | "pura" | "rumah_betang" | "tongkonan" | "honai" | "pinisi";
 export const LANDMARK_KINDS: LandmarkKind[] = ["gunung_api", "rumah_gadang", "joglo", "candi", "pura", "rumah_betang", "tongkonan", "honai", "pinisi"];
 /** landmarks that float: they must stand at SEA, every other kind on land (schema check in qa_paperworld) */
@@ -45,6 +46,7 @@ export type PaperMapDoc = {
   pencil: { paper: string; line: string; hatch: string };
   islands: { id: string; outline: LonLat[] }[];
   regions: MapRegion[]; pins: MapPin[];
+  map_labels?: MapLabel[];
 };
 export const PAPER_MAP = mapJson as unknown as PaperMapDoc;
 
@@ -208,18 +210,20 @@ export function printMaterial(kind: PrintKind, u: MapUniforms): THREE.MeshStanda
       .replace("#include <common>", "#include <common>\nvarying vec3 vMapP;")
       .replace("#include <fog_vertex>", "#include <fog_vertex>\nvMapP = (modelMatrix * vec4(transformed, 1.0)).xyz;");
     const body = {
-      // engraved sea: rows of wave strokes broken into dashes, rows drift on twos (uWaveT is stepped by the caller)
+      // engraved sea: layered wave crests with crisp highlights and ocean swirl eddies
       sea: `vec2 p = vMapP.xz;
-        float row = p.y * 3.2 + 0.18 * sin(p.x * 3.1 + uWaveT * 0.9);
+        float row = p.y * 2.4 + 0.24 * sin(p.x * 2.1 + uWaveT * 0.9);
         float v = abs(pfr(row) - 0.5);
-        float dash = step(0.38, pvnoise(vec2(p.x * 2.2 + uWaveT * 0.35, floor(row) * 3.7)));
-        float line = (1.0 - smoothstep(0.03, 0.06, v)) * dash;
-        vec3 col = mix(uSeaDeep, uSeaDeep * 1.06, pvnoise(p * 0.6));
-        col = mix(col, uEngrave, line * 0.55);`,
+        float dash = step(0.32, pvnoise(vec2(p.x * 1.8 + uWaveT * 0.35, floor(row) * 3.7)));
+        float line = (1.0 - smoothstep(0.025, 0.055, v)) * dash;
+        float crest = (1.0 - smoothstep(0.015, 0.035, abs(pfr(row + 0.06) - 0.5))) * dash;
+        vec3 col = mix(uSeaDeep * 0.94, uSeaDeep * 1.12, pvnoise(p * 0.35) * 0.65 + pvnoise(p * 1.1) * 0.35);
+        col = mix(col, uEngrave, line * 0.58);
+        col = mix(col, uSeaShallow, crest * 0.26);`,
       shallow: `vec2 p = vMapP.xz;
-        vec3 col = mix(uSeaShallow, uSeaShallow * 0.96, pvnoise(p * 2.0));
-        float v = abs(pfr(p.y * 5.0 + 0.2 * sin(p.x * 5.0)) - 0.5);
-        col = mix(col, uSeaDeep, (1.0 - smoothstep(0.03, 0.05, v)) * 0.25);`,
+        vec3 col = mix(uSeaShallow, uSeaShallow * 0.94, pvnoise(p * 1.6));
+        float v = abs(pfr(p.y * 3.8 + 0.22 * sin(p.x * 3.6)) - 0.5);
+        col = mix(col, uSeaDeep, (1.0 - smoothstep(0.03, 0.055, v)) * 0.28);`,
       land: "",
       high: "",
     }[kind];
@@ -227,15 +231,16 @@ export function printMaterial(kind: PrintKind, u: MapUniforms): THREE.MeshStanda
       // region palette: nearest region disc (d / r)
       float bd = 1e9; vec3 cLand = uRegLand[0]; vec3 cHigh = uRegHigh[0];
       for (int i = 0; i < 16; i++) { if (i >= uRegN) break; float d = length(p - uRegC[i].xy) / uRegC[i].z; if (d < bd) { bd = d; cLand = uRegLand[i]; cHigh = uRegHigh[i]; } }
-      vec3 inkCol = ${kind === "high" ? "cHigh" : "cLand"} * (0.94 + 0.12 * pvnoise(p * 1.3));
-      // faint field strips in the lowland print (sawah), a crown mottle on the highland
-      ${kind === "high" ? "inkCol *= 0.92 + 0.16 * pvnoise(p * 7.0);" : "inkCol *= 0.97 + 0.05 * step(0.5, pfr((p.x * 0.8 + p.y * 0.6) * 4.0));"}
-      // pencil plan: paper + diagonal hatching (denser on the highland) + a graphite mottle
-      float hatch = 1.0 - smoothstep(0.04, 0.09, abs(pfr((p.x + p.y) * ${kind === "high" ? "9.0" : "5.0"}) - 0.5));
-      vec3 pencil = mix(uPaper, uHatch, hatch * ${kind === "high" ? "0.55" : "0.3"});
-      pencil = mix(pencil, uLine, 0.06 * pvnoise(p * 9.0));
+      vec3 inkCol = ${kind === "high" ? "cHigh" : "cLand"} * (0.9 + 0.2 * pvnoise(p * 0.85));
+      // terraced sawah contour bands on lowlands, mossy canopy stipple on highlands
+      ${kind === "high" ? "inkCol *= 0.88 + 0.22 * pvnoise(p * 4.5);" : "inkCol *= 0.93 + 0.1 * smoothstep(0.35, 0.65, pvnoise(p * 2.2)) + 0.05 * step(0.55, pfr(pvnoise(p * 0.7) * 6.0));"}
+      // antique cartographer parchment plan: organic topo contours & subtle warm wash (replaces uniform diagonal cardboard stripes)
+      float topo = 1.0 - smoothstep(0.03, 0.08, abs(pfr(pvnoise(p * 0.55) * 5.0) - 0.5));
+      vec3 pencil = mix(uPaper, mix(uPaper, cLand, 0.24), pvnoise(p * 0.45) * 0.7);
+      pencil = mix(pencil, uHatch, topo * ${kind === "high" ? "0.28" : "0.15"});
+      pencil = mix(pencil, uLine, 0.07 * pvnoise(p * 6.5));
       float ink = pinkAt(p);
-      // wet halo: the spreading edge prints a little darker (ink pools at the front)
+      // wet halo: the spreading edge pools rich pigment along the reveal front
       float halo = smoothstep(0.15, 0.6, ink) * (1.0 - smoothstep(0.6, 0.98, ink));
       vec3 col = mix(pencil, inkCol * (1.0 - 0.22 * halo), ink);`;
     sh.fragmentShader = sh.fragmentShader
@@ -347,6 +352,97 @@ export function buildPaperMap(kit: PaperKit, m: PaperMapDoc = PAPER_MAP): PaperM
   }
   const setInk = (s: InkState, t: number) => uploadInk(u, s, t);
   return { root, uniforms: u, landY: LAYER.land, setInk, dispose: () => { geos.forEach((g) => g.dispose()); own.forEach((x) => x.dispose()); } };
+}
+
+/** Diegetic cartographic island, region & strait labels (config/paper_map.json map_labels) printed on textured paper scrolls. */
+export function buildMapLabels(kit: PaperKit, m: PaperMapDoc = PAPER_MAP): { root: THREE.Group; dispose: () => void } {
+  const root = new THREE.Group();
+  root.name = "map:labels";
+  const geos: THREE.BufferGeometry[] = [];
+  const mats: THREE.Material[] = [];
+  const texs: THREE.Texture[] = [];
+  const ML = PAL.travel.map_label;
+  for (const lbl of m.map_labels ?? []) {
+    const p = project(lbl.at, m);
+    const w = (lbl.width_deg ?? 2.2) * m.deg_units;
+    const h = w * (lbl.kind === "sea" ? 0.2 : 0.23);
+    const cv = document.createElement("canvas");
+    cv.width = 2048;
+    cv.height = 512;
+    const ctx = cv.getContext("2d");
+    if (ctx) {
+      if (lbl.kind !== "sea") {
+        ctx.fillStyle = ML.fill;
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        // subtle antique parchment speckle & double border
+        const R = rng(lbl.text.length * 131 + Math.round(lbl.at[0] * 10));
+        ctx.fillStyle = ML.border;
+        for (let k = 0; k < 240; k++) {
+          ctx.globalAlpha = 0.08 + 0.1 * R();
+          ctx.fillRect(R() * cv.width, R() * cv.height, 4 + R() * 8, 2 + R() * 4);
+        }
+        ctx.globalAlpha = 0.85;
+        ctx.strokeStyle = ML.border;
+        ctx.lineWidth = 14;
+        ctx.strokeRect(20, 20, cv.width - 40, cv.height - 40);
+        ctx.strokeStyle = ML.accent;
+        ctx.lineWidth = 5;
+        ctx.strokeRect(42, 42, cv.width - 84, cv.height - 84);
+        ctx.globalAlpha = 1;
+      } else {
+        ctx.clearRect(0, 0, cv.width, cv.height);
+      }
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const fSize = lbl.kind === "island" ? 190 : lbl.kind === "region" ? 155 : 145;
+      ctx.font = lbl.kind === "sea" ? `italic 700 ${fSize}px Georgia, "Times New Roman", serif` : `700 ${fSize}px Georgia, "Times New Roman", serif`;
+      if (lbl.kind === "sea") {
+        ctx.strokeStyle = m.sea.engrave;
+        ctx.lineWidth = 12;
+        ctx.globalAlpha = 0.35;
+        ctx.strokeText(lbl.text, cv.width / 2, cv.height / 2);
+        ctx.globalAlpha = 0.82;
+        ctx.fillStyle = ML.sea_ink;
+        ctx.fillText(lbl.text, cv.width / 2, cv.height / 2);
+      } else {
+        ctx.fillStyle = ML.ink;
+        ctx.fillText(lbl.text, cv.width / 2, cv.height / 2 + 6);
+      }
+    }
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    texs.push(tex);
+    const holder = new THREE.Group();
+    const yBase = lbl.kind === "sea" ? LAYER.sea + 0.014 : LAYER.high + 0.035;
+    holder.position.set(p.x, yBase, p.z);
+    holder.rotation.y = THREE.MathUtils.degToRad(lbl.rot_deg ?? 0);
+    if (lbl.kind !== "sea") {
+      const sh = polygon([[-w * 0.5, -h * 0.5], [w * 0.5, -h * 0.5], [w * 0.5, h * 0.5], [-w * 0.5, h * 0.5]]);
+      const base = kit.extrude(sh, 0.045, ML.border);
+      base.rotation.x = -Math.PI / 2;
+      base.castShadow = true;
+      base.receiveShadow = true;
+      holder.add(base);
+    }
+    const faceGeo = new THREE.PlaneGeometry(w * 0.98, h * 0.96);
+    geos.push(faceGeo);
+    const faceMat = new THREE.MeshStandardMaterial({
+      map: tex,
+      roughness: 1,
+      metalness: 0,
+      transparent: lbl.kind === "sea",
+      depthWrite: lbl.kind !== "sea",
+    });
+    mats.push(faceMat);
+    const face = new THREE.Mesh(faceGeo, faceMat);
+    face.rotation.x = -Math.PI / 2;
+    face.position.y = lbl.kind === "sea" ? 0.002 : 0.025;
+    face.receiveShadow = true;
+    holder.add(face);
+    root.add(holder);
+  }
+  return { root, dispose: () => { geos.forEach((g) => g.dispose()); mats.forEach((x) => x.dispose()); texs.forEach((t) => t.dispose()); } };
 }
 
 /** Archipelago relief mountains + volcano smoke puffs (config/paper_world_relief.json), tagged separate from ground. */

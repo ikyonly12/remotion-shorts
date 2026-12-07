@@ -1,0 +1,16 @@
+{
+  "id": "L-AGY-007_WIPE_FOCUS_AND_TA_SCALE",
+  "category": "camera",
+  "severity": "high",
+  "weight": 1.2,
+  "recurrence": 1,
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "status": "active",
+  "defect_class": "PAPER_WIPE_BLURRED",
+  "enforced_by_gate": "scripts/qa_paper_travel.mjs [PAPER_WIPE_BLURRED]",
+  "rule": "Full-screen cloud wipes sit ~1.1 m in front of the lens while PaperPost focuses on the background subject (8-14 m); focus and DOF maxBlur must track the wipe bank smoothly while covering the frame, and T-A camera ground distance must stay on diorama scale (~52 units on deg_units 8.5 with map_labels) rather than outer-space orbit.",
+  "qa_evidence": "2026-12-07 Fase 5a.3 visual review: run 47809232977 s_330 cloud wipe blurred out of focus (near CoC at 1.1 m vs 14 m focus) and T-A ground=165 culled villages; checkTravelOptics + selfTest now enforce [PAPER_WIPE_BLURRED] and checkMap checks map_labels.",
+  "gate_change": "src/core/paperTravel.ts (wipeCover focus lerp + moodToLens blur clamp) + src/lab/paperworld/travelProbe.ts (checkTravelOptics [PAPER_WIPE_BLURRED]) + scripts/qa_paperworld.mjs (map_labels [PAPER_MAP_SCHEMA])"
+}
