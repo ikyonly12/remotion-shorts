@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-07 20:21 WIB — Fix toon.ts sit+hands_up_shock (L-MUS-024)
+
+- HEAD at writing: `d8fb515`
+
+Shared fix, commit 31ef624 ter-push. Arms chain bodyFront (toon.ts:1172) checked mode === 'sit' before any armPose branch, so seated shock rendered hanging arms (S9 ini-pernah-terjadi: Pak RT tersandung, wajah shock + camera kick menjual trip tapi lengan menggantung). Fix 1 baris: sit branch jadi mode === 'sit' && armPose !== 'hands_up_shock', shock jatuh ke raised-arms branch (geometri relatif bahu/dagu, aman untuk torso duduk). Hanya kombinasi sit+hands_up_shock berubah; pose duduk lain + riding tidak berubah. Verifikasi: tsc 0, eslint toon.ts 0, lesson JSON valid. Pre-viz frame S9 TIDAK dijalankan (koordinator episode pakai mesin, RAM ketat) — konfirmasi visual ditunggu di stills grid. Lesson L-MUS-024_TOON_SIT_SHOCK_PRIORITY. Lock toon-sit-shock-fix dilepas. Catatan: edit pertama sempat kena rantai kaki di line 1078 (ada 2x 'if (mode === sit)'), langsung di-revert sebelum fix benar di rantai lengan.
+
 ## 2026-12-07 19:22 WIB — Fase 2 ini-pernah-terjadi: world + pre-viz + preflight (commit bc0b7d1)
 
 - HEAD at writing: `bc0b7d1`
