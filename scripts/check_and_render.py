@@ -741,7 +741,17 @@ def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames:
     lab_static_gates(cfg)
     if sweep and not os.path.exists(sweep):
         raise RuntimeError(f"[SWEEP_SCHEMA] sweep file {sweep} not found (it must be committed on the dispatched ref)")
-    frames_arg = frames or ",".join(str(p["frame"]) for p in cfg["probes"])
+    # a sweep that is not a look sweep (a review board: frame N = page N) carries its own frames; the lab's probe
+    # frames would clamp every page to the last one
+    sweep_frames = None
+    if sweep:
+        with open(sweep, encoding="utf-8") as fh:
+            sf = json.load(fh).get("frames")
+        if sf is not None:
+            if not (isinstance(sf, list) and sf and all(isinstance(x, int) and x >= 0 for x in sf)):
+                raise RuntimeError(f"[SWEEP_SCHEMA] {sweep}: frames must be a non-empty list of frame numbers")
+            sweep_frames = ",".join(str(x) for x in sf)
+    frames_arg = frames or sweep_frames or ",".join(str(p["frame"]) for p in cfg["probes"])
     t0 = time.time()
     run_id = trigger_and_wait_workflow("render-stills.yml", {
         "comp": cfg["comp"], "frames": frames_arg, "scale": scale, "sweep": (sweep or "").replace("\\", "/"),

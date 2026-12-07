@@ -22,7 +22,7 @@ const MAPC = PAL.map, LMK = PAL.landmarks;
 
 export type LonLat = [number, number];
 export type MapRegion = {
-  id: string; label: string; island: string; centre: LonLat; radius_deg: number;
+  id: string; label: string; island: string; islands?: string[]; centre: LonLat; radius_deg: number;
   palette: { land: string; highland: string; accent: string; roof: string }; mood: string;
   landmarks: { kind: LandmarkKind; at: LonLat }[];
 };

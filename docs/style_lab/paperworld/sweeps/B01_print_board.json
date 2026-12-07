@@ -1,4 +1,5 @@
 {
   "_doc": "MASTER_PLAN phase 3 T1: the motif board (src/lab/paperworld/boards.ts PRINT). Frames 0..4 = pages of 6 motifs. DOF off (c_inf 0): a board judges the print, not the lens. Render at --scale 1 (detail rules need scale 1, J4).",
+  "frames": [0, 1, 2, 3, 4],
   "variants": [{ "id": "print", "props": { "fixture": "PRINT", "look": { "dof": { "c_inf": 0 } } } }]
 }

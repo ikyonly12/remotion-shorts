@@ -40,11 +40,23 @@ if (process.argv.includes("--self-test")) {
     if (!ok) bad++;
     console.log(`${ok ? "ok  " : "FAIL"} ${r.name.padEnd(22)} want [${r.want}] got [${r.got.join(", ")}]`);
   }
+  // board pages: a stale frame list must raise PAPER_BOARD_PAGES, the exact one must not
+  for (const [name, frames, want] of [["stale board frames", [0, 1, 2], true], ["exact board frames", Array.from({ length: mod.boardPagesOf("RECIPES") }, (_, i) => i), false]]) {
+    const got = mod.checkBoardFrames("RECIPES", frames, "selftest").map((i) => i.code);
+    const ok = want ? got.includes("PAPER_BOARD_PAGES") : got.length === 0;
+    if (!ok) bad++;
+    res.push({ name, want: want ? "PAPER_BOARD_PAGES" : "(none)", got });
+    console.log(`${ok ? "ok  " : "FAIL"} ${name.padEnd(22)} want [${want ? "PAPER_BOARD_PAGES" : "(none)"}] got [${got.join(", ")}]`);
+  }
   if (bad) { console.error(`[PAPER_RECIPE SELF-TEST FAIL] ${bad} case(s)`); process.exit(1); }
   console.log(`[PAPER_RECIPE SELF-TEST PASS] ${res.length} cases`);
   process.exit(0);
 }
 const { issues, rows } = mod.runRecipes(bands, undefined, arg("--only")?.split(","));
+if (!arg("--only")) for (const [kind, file] of [["PRINT", "docs/style_lab/paperworld/sweeps/B01_print_board.json"], ["RECIPES", "docs/style_lab/paperworld/sweeps/B02_recipe_board.json"]]) {
+  const f = path.join(ROOT, file);
+  if (fs.existsSync(f)) issues.push(...mod.checkBoardFrames(kind, JSON.parse(fs.readFileSync(f, "utf8")).frames, file));
+}
 if (process.argv.includes("--json")) console.log(JSON.stringify(rows, null, 1));
 else for (const r of rows) console.log(`  ${r.id.padEnd(24)} ${r.kind.padEnd(12)} ${String(r.tris).padStart(6)} tris ${String(r.draws).padStart(4)} draws  ${r.size.join(" x ")} m  pieces ${r.parts}`);
 for (const i of issues) console.error(`[${i.code}] ${i.recipe}: ${i.msg}`);

@@ -14,7 +14,7 @@ import { RECIPES, buildRecipe, recipeCost, validateRecipes, type RecipeDoc } fro
 import { checkRigParts } from "../../core/paperFrameProbe";
 import { printFace } from "../../core/paperPrint";
 import { PAL } from "../../core/paperStylePack";
-import { boardRegion } from "./boards";
+import { boardRegion, boardPages, type BoardKind } from "./boards";
 
 /** materials per colour / texture of a model (what the eye sees), baked or not */
 function looks(root: THREE.Object3D): string[] {
@@ -94,6 +94,15 @@ export function runRecipes(bands: Bands, doc: RecipeDoc = RECIPES, only?: string
   }
   kit.dispose();
   return { issues, rows };
+}
+
+/** a board sweep renders frame N = page N: its frames must be exactly the pages of the library today (a stale list
+ * clamps or drops pages; the lab's probe frames clamp every page to the last one) */
+export const boardPagesOf = (kind: BoardKind) => boardPages(kind);
+export function checkBoardFrames(kind: BoardKind, frames: unknown, file: string): Issue[] {
+  const n = boardPages(kind), want = Array.from({ length: n }, (_, i) => i);
+  const ok = Array.isArray(frames) && frames.length === n && frames.every((f, i) => f === want[i]);
+  return ok ? [] : [{ code: "PAPER_BOARD_PAGES", recipe: `(${file})`, msg: `frames ${JSON.stringify(frames)} != the ${n} page(s) of the ${kind} board [${want.join(", ")}] — FIX: set "frames" in the sweep file` }];
 }
 
 /** broken copies of one small recipe, one defect each: the gate must raise exactly that code */
