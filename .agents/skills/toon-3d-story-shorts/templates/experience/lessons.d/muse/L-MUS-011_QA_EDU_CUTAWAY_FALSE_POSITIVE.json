@@ -1,0 +1,16 @@
+{
+  "category": "qa_defect",
+  "defect_class": "QA_EDU_CUTAWAY_FALSE_POSITIVE",
+  "enforced_by_gate": "scripts/qa_edu_cutaway.mjs [EDU_VOID_BACKDROP] [EDU_MECHANISM_STATIC] (preflight; docstring: exit 0 = all checks pass '(or no cutaway rig found — legacy episodes without a cutaway are skipped, not failed)')",
+  "gate_change": "scripts/qa_edu_cutaway.mjs hasCutaway() (commit a3282d4): test only sources[0] (the episode world.ts), code-only (comments stripped via codeOnly()); self-test cases for prose-only mentions (skip) vs a real rig import (trigger)",
+  "id": "L-MUS-011_QA_EDU_CUTAWAY_FALSE_POSITIVE",
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "qa_evidence": "adu-sawer preflight run 1 (2026-12-06): [FAIL] [EDU_VOID_BACKDROP] no sky/backdrop/band mesh >= 2 m wide in any rig source, [FAIL] [EDU_MECHANISM_STATIC] no update(t) in any rig source — qa_edu_cutaway: FAIL (adu-sawer), 2 tokens. adu-sawer world.ts raw 'cutaway' count 0 (code-only: none); mau-uduk-gak code-only HAS a cutaway. The same false failure hit shipped episodes: hampir-menang FAIL 3 tokens, gorengan-lima-ratus FAIL 3 tokens, jamu-air-gula FAIL 3 tokens. Root cause: hasCutaway() was sources.some(({src}) => /cutaway/i.test(src)) over world.ts + every imported core module; sceneBlueprint.ts / camera.ts merely mention 'cutaway' in prose, so the gate ran on every episode and then failed the ones with no rig for lacking a rig. After the fix: node scripts/qa_edu_cutaway.mjs --self-test — all 8 PASS; adu-sawer SKIP (no cutaway rig found), exit 0; mau-uduk-gak PASS, harbolnas-duabelas-duabelas PASS, hampir-menang still FAIL same 3 tokens (pre-existing, real cutaway rig).",
+  "recurrence": 1,
+  "rule": "A gate that decides whether a feature EXISTS must test only the code that could implement the feature — never prose, comments, or unrelated modules. hasCutaway() (and any future feature-detection helper) tests the episode world.ts code-only (comments stripped); a word appearing in a core module's documentation is not a rig. When a gate fails an episode for lacking a feature the episode was never supposed to have, suspect the detector before the episode — especially when the same failure hits shipped episodes.",
+  "severity": "high",
+  "status": "active",
+  "weight": 1.0
+}

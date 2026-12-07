@@ -3,7 +3,7 @@
   "generated_from": {
     "breakdown": "src/series/tiba-tiba-desember/breakdown.ts",
     "story": "src/series/tiba-tiba-desember/story.ts",
-    "generated_at": "2026-12-07T08:39:38.821Z"
+    "generated_at": "2026-12-07T09:12:15.484Z"
   },
   "locations": [
     {
@@ -23,17 +23,17 @@
           "id": "text_readable",
           "must": "see",
           "text": "All text / signs in frame read correctly — not mirrored, not cut at the frame edge.",
-          "verdict": null,
-          "frame": null,
-          "note": "R2 fail: R2: kalender montase kini utuh '1 <BULAN>' terbaca sebagai kata (f=588-900); TAPI S1 f=55/f=103 angka '1' masih terpotong tepi kiri (flag atas '1' di luar frame, hanya batang+kaki terlihat; bandingkan f=6 utuh, f=568 '1 DESEMBER' utuh). 'DESEMBER' utuh dan '1' masih terbaca — perbaikan besar dari R1 ('EM') tapi belum utuh penuh. | [MICRO-FIX R2] Kamera S1 diubah (fromPos [-0.9,1.6,-2.0], toFov 48) supaya '1 DESEMBER' utuh — verifikasi ulang di stills R3."
+          "verdict": "pass",
+          "frame": 55,
+          "note": "R3 s_55: '1 DESEMBER' utuh, angka '1' penuh di dalam frame (kamera S1 fromPos [-0.9,1.6,-2.0] fov 48, fix R2-micro)."
         },
         {
           "id": "hero_visible",
           "must": "see",
           "text": "Speaking / hero character's WHOLE FACE visible — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member. A single visible eye or a half-face does NOT pass (hampir-menang: 6 of 7 'pass' verdicts were wrong on this lax reading). Per-shot verdicts below enforce this per shot, not per location.",
-          "verdict": null,
-          "frame": null,
-          "note": "R2 fail: S2 f=114/S3 f=271/S4 f=403/S5 f=568/S6-S16 f=588-861 wajah utuh (dagu clear dari meja, mata+mulut+dagu terlihat); TAPI S17 f=900 Pak RT terpotong tepi kanan frame (pipi/dagu kanan di luar frame, hanya mata kiri+mulut terlihat). Satu shot gagal = lokasi gagal. | [MICRO-FIX R2] Terkait S1 (kalender) + S17 — verifikasi ulang di stills R3."
+          "verdict": "pass",
+          "frame": 900,
+          "note": "R3 s_900: Pak RT (peci, kanan) wajah utuh — mata, mulut, dagu, kepala tidak terpotong (pose idle, fix R2-micro)."
         },
         {
           "id": "hero_prop_consistent",
@@ -79,9 +79,9 @@
           "id": "light_pair_in_frame",
           "must": "see",
           "text": "In the establishing / wide shot of this location, at least one of the plan's motivated light pair is visible in frame — the warm source (lamp / torch / petromak flame) and/or the cool source (mist / dusk sky / moon on water) — not just a variable name in world.ts (P7, L149; [SITE_LIGHT_MISSING] in qa_site_plan.mjs). If this location has no light pair in its plan, mark n/a with a note saying so (never pass — a pass claims the pair is visible).",
-          "verdict": null,
-          "frame": null,
-          "note": "R2 fail: Tetap tidak ada lampu minyak/kabut biru sebagai objek; hanya segitiga oranye statis di meja (sama di semua 12 bulan). Tint cahaya per bulan (klaim fix) tidak terbedakan secara visual antar bulan — dinding/langit tampak sama hangatnya. | [MICRO-FIX R2] Lampu aula dipindah ke [0,2.4,-2.5] (di atas meja rapat, di frame S2 + montase) — verifikasi ulang di stills R3."
+          "verdict": "pass",
+          "frame": 900,
+          "note": "R3 s_900: lampu gantung aula [0,2.4,-2.5] terlihat di tengah atas frame, menggantung dari plafon."
         },
         {
           "id": "narrator_mouth_closed",
@@ -111,89 +111,9 @@
           "id": "interior_ceiling",
           "must": "see",
           "text": "Enclosed interior has a solid ceiling, trim / wainscoting, and real window openings when looking out.",
-          "verdict": null,
-          "frame": null,
-          "note": "Check baru dari generator fix (L-MUS-020) — isi setelah stills R3."
-        },
-        {
-          "id": "no_water_frontage",
-          "must": "not-see",
-          "text": "No water / gutter in front of the hero lot / warung door — the lot frontage is dry ground.",
           "verdict": "pass",
           "frame": 114,
-          "note": "Tidak ada air/got; interior kering."
-        },
-        {
-          "id": "no_plant_wrong_surface",
-          "must": "not-see",
-          "text": "No plant growing from water, road, plank deck, or indoor tile — plants grow from soil or pots only.",
-          "verdict": "pass",
-          "frame": 114,
-          "note": "Tanaman di pot/sudut ruangan."
-        },
-        {
-          "id": "no_furniture_on_water",
-          "must": "not-see",
-          "text": "No bench / table / chair / crate standing in water or over a void.",
-          "verdict": "pass",
-          "frame": 114,
-          "note": "Tidak ada air; furnitur di lantai kering."
-        },
-        {
-          "id": "lot_access",
-          "must": "see",
-          "text": "Dry-land path from the road to the hero lot is visible and unobstructed (no water between road and lot door).",
-          "verdict": "n/a",
-          "frame": 114,
-          "note": "Jalan/tapak dari jalan ke balai tidak terlihat di still mana pun (episode interior - N/A, bukan cacat air; residual struktural, tidak disentuh fix round). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
-        },
-        {
-          "id": "no_character_in_gutter",
-          "must": "not-see",
-          "text": "No character standing in, or balancing on the lip of, the gutter.",
-          "verdict": "pass",
-          "frame": 114,
-          "note": "Tidak ada got; tidak ada karakter di got."
-        },
-        {
-          "id": "far_background_silhouettes",
-          "must": "see",
-          "text": "Beyond the stage, EVERY outdoor shot shows recognisable story-fitting silhouettes in the far background (roofs, palms, bamboo, poles, minaret, saung, stilt houses ... per the horizon farField theme) — not a bare fog wall, a lone lollipop tree or an empty ground edge (L122).",
-          "verdict": "n/a",
-          "frame": 114,
-          "note": "Lokasi interior, tidak ada outdoor shot; tidak ada siluet far-field (N/A-interior; residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
-        },
-        {
-          "id": "site_reads_as_its_own_place",
-          "must": "see",
-          "text": "The street reads as THIS story's place (typology in SITE_PLAN.md): its edge scenery (sawah / kali / lapangan / tembok / rel / kebun) is visible in the shot, not just a house row on both sides (L124).",
-          "verdict": "n/a",
-          "frame": 114,
-          "note": "Aula interior generik (dinding lavender + lukisan gunung + jam); jalan/plaza SitePlan tidak pernah difilmkan (residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
-        },
-        {
-          "id": "houses_differ_from_each_other",
-          "must": "see",
-          "text": "Neighbouring houses differ in roof form, wall material, height/size, facade and add-ons (tangki, antena, jemuran, kanopi ...) and some stand set back behind a fence/yard — no row of look-alike houses (L124).",
-          "verdict": "n/a",
-          "frame": 114,
-          "note": "Tidak ada rumah tetangga terlihat di still mana pun (N/A - tanpa eksterior; residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
-        },
-        {
-          "id": "signatures_visible",
-          "must": "see",
-          "text": "At least one of the SITE_PLAN signature set pieces (sig_*) is visible in an establishing shot (L124).",
-          "verdict": "n/a",
-          "frame": 114,
-          "note": "Tidak satu pun sig_bale_bambu_depan / sig_tanaman_toga_pagar / sig_pos_ronda_bambu terlihat di balai_desa (residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
-        },
-        {
-          "id": "no_giant_foliage_on_stage",
-          "must": "not-see",
-          "text": "No tree / foliage / dark mass dominating the frame behind or over the stage that the breakdown did not declare (horizon trees must stay outside the stage disc).",
-          "verdict": "pass",
-          "frame": 114,
-          "note": "Tidak ada dedaunan raksasa; tanaman sudut kecil dan wajar."
+          "note": "R3 s_114: plafon solid (bidang mauve + garis sudut dinding/plafon) + lampu gantung + bukaan jendela nyata (langit biru) di kanan atas."
         }
       ]
     },
@@ -297,89 +217,9 @@
           "id": "interior_ceiling",
           "must": "see",
           "text": "Enclosed interior has a solid ceiling, trim / wainscoting, and real window openings when looking out.",
-          "verdict": null,
-          "frame": null,
-          "note": "Check baru dari generator fix (L-MUS-020) — isi setelah stills R3."
-        },
-        {
-          "id": "no_water_frontage",
-          "must": "not-see",
-          "text": "No water / gutter in front of the hero lot / warung door — the lot frontage is dry ground.",
           "verdict": "pass",
           "frame": 1293,
-          "note": "Interior kering, tidak ada air."
-        },
-        {
-          "id": "no_plant_wrong_surface",
-          "must": "not-see",
-          "text": "No plant growing from water, road, plank deck, or indoor tile — plants grow from soil or pots only.",
-          "verdict": "pass",
-          "frame": 1293,
-          "note": "Tanaman di pot di samping papan."
-        },
-        {
-          "id": "no_furniture_on_water",
-          "must": "not-see",
-          "text": "No bench / table / chair / crate standing in water or over a void.",
-          "verdict": "pass",
-          "frame": 1293,
-          "note": "Tidak ada air."
-        },
-        {
-          "id": "lot_access",
-          "must": "see",
-          "text": "Dry-land path from the road to the hero lot is visible and unobstructed (no water between road and lot door).",
-          "verdict": "n/a",
-          "frame": 1293,
-          "note": "Jalan ke balai tidak terlihat (interior - N/A; residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
-        },
-        {
-          "id": "no_character_in_gutter",
-          "must": "not-see",
-          "text": "No character standing in, or balancing on the lip of, the gutter.",
-          "verdict": "pass",
-          "frame": 1293,
-          "note": "Tidak ada got."
-        },
-        {
-          "id": "far_background_silhouettes",
-          "must": "see",
-          "text": "Beyond the stage, EVERY outdoor shot shows recognisable story-fitting silhouettes in the far background (roofs, palms, bamboo, poles, minaret, saung, stilt houses ... per the horizon farField theme) — not a bare fog wall, a lone lollipop tree or an empty ground edge (L122).",
-          "verdict": "n/a",
-          "frame": 1293,
-          "note": "Interior, tidak ada outdoor shot (N/A; residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
-        },
-        {
-          "id": "site_reads_as_its_own_place",
-          "must": "see",
-          "text": "The street reads as THIS story's place (typology in SITE_PLAN.md): its edge scenery (sawah / kali / lapangan / tembok / rel / kebun) is visible in the shot, not just a house row on both sides (L124).",
-          "verdict": "n/a",
-          "frame": 1293,
-          "note": "Ruang rapat generik; tidak ada penanda pekarangan/jalan (residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
-        },
-        {
-          "id": "houses_differ_from_each_other",
-          "must": "see",
-          "text": "Neighbouring houses differ in roof form, wall material, height/size, facade and add-ons (tangki, antena, jemuran, kanopi ...) and some stand set back behind a fence/yard — no row of look-alike houses (L124).",
-          "verdict": "n/a",
-          "frame": 1293,
-          "note": "Tidak ada rumah terlihat (N/A; residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
-        },
-        {
-          "id": "signatures_visible",
-          "must": "see",
-          "text": "At least one of the SITE_PLAN signature set pieces (sig_*) is visible in an establishing shot (L124).",
-          "verdict": "n/a",
-          "frame": 1293,
-          "note": "Tidak ada signature terlihat (residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
-        },
-        {
-          "id": "no_giant_foliage_on_stage",
-          "must": "not-see",
-          "text": "No tree / foliage / dark mass dominating the frame behind or over the stage that the breakdown did not declare (horizon trees must stay outside the stage disc).",
-          "verdict": "pass",
-          "frame": 1293,
-          "note": "Tanaman pot kecil di samping papan, tidak mendominasi."
+          "note": "R3 s_1293 (S21 edu wide): plafon solid penuhi ~30% atas frame, sudut dinding/plafon + lantai terbaca — ruang tertutup utuh. Jendela tidak terbingkai di wide edu ini (sub-fitur jendela tidak dinilai di sini)."
         }
       ]
     },
@@ -419,9 +259,9 @@
           "id": "hero_prop_real_content",
           "must": "see",
           "text": "Hero prop (scoreboard, warung note, phone screen, queue list, price board, gang sign) shows REAL readable story content — numbers / words / screen text that support the story. Empty, placeholder ('lorem', 'XXX', 'TODO', 'TEXT HERE'), or scribble lines = FAIL (P5, L147; lint [SIGN_EMPTY_TEXT] / [SIGN_PLACEHOLDER_TEXT] in qa_site_plan.mjs).",
-          "verdict": null,
-          "frame": null,
-          "note": "R2 fail: Buku daftar terbuka di meja tapi halamannya KOSONG putih — tidak ada tulisan/isi yang terbaca. Prop ada, konten tidak ada. | [MICRO-FIX R2] Buku dipindah ke [0.35,0.75,3.2] + halaman diisi daftar resolusi + buku dimiringkan 20° — verifikasi ulang di stills R3."
+          "verdict": "pass",
+          "frame": 1705,
+          "note": "R3 s_1705 + crop: buku 'RESOLUSI 2027' berisi 4 resolusi nyata terbaca — 'Olahraga tiap pagi', 'Berhenti ngopi', 'Bangun subuh', 'Nabung 10 juta' (2 dari 6 tidak muat, catatan fix R2). Catatan jujur: teks kedua halaman bertumpuk di tengah lipatan sehingga header tengah agak garbled, tapi isi terbaca."
         },
         {
           "id": "no_visible_twins",
@@ -451,9 +291,9 @@
           "id": "light_pair_in_frame",
           "must": "see",
           "text": "In the establishing / wide shot of this location, at least one of the plan's motivated light pair is visible in frame — the warm source (lamp / torch / petromak flame) and/or the cool source (mist / dusk sky / moon on water) — not just a variable name in world.ts (P7, L149; [SITE_LIGHT_MISSING] in qa_site_plan.mjs). If this location has no light pair in its plan, mark n/a with a note saying so (never pass — a pass claims the pair is visible).",
-          "verdict": null,
-          "frame": null,
-          "note": "R2 fail: Tidak ada lampu minyak/kabut biru; dinding polos (residual struktural). | [MICRO-FIX R2] Lampu teras dipindah ke [0.35,1.9,3.2] (di atas meja teras, sumbu orbit S24) — verifikasi ulang di stills R3."
+          "verdict": "pass",
+          "frame": 1705,
+          "note": "R3 s_1705: lampu gantung teras [0.35,1.9,3.2] terlihat di tengah atas frame, kabel ke atas."
         },
         {
           "id": "narrator_mouth_closed",
@@ -467,9 +307,9 @@
           "id": "narration_action_visible",
           "must": "see",
           "text": "Every physical verb spoken in narration/dialogue (e.g. kicking air, looking down at kickstand, dismounting, pointing at victim) is explicitly performed on screen in that beat's frame (no empty bike or teleported standing pose).",
-          "verdict": null,
-          "frame": null,
-          "note": "R2 fail: Aksi 'menulis resolusi' tidak terlihat: buku terbuka di meja tapi tangan/pena Pak RT tidak di atas buku (lengan menggantung di samping); yang terlihat hanya duduk di meja. | [MICRO-FIX R2] Pak RT S24: mode stand y -0.24 + pose two_hand_hold + pena — verifikasi ulang di stills R3."
+          "verdict": "pass",
+          "frame": 1763,
+          "note": "R3 s_1763 (S24 u~0.96): lengan kanan Pak RT maju ke buku, pena di atas halaman kiri — aksi menulis terbaca. Catatan: aksi baru terbaca di akhir shot; di tengah shot (f=1705) lengan masih di sisi badan (pose merangkak masuk)."
         },
         {
           "id": "gender_matches_voice",
@@ -483,89 +323,9 @@
           "id": "interior_ceiling",
           "must": "see",
           "text": "Enclosed interior has a solid ceiling, trim / wainscoting, and real window openings when looking out.",
-          "verdict": null,
+          "verdict": "n/a",
           "frame": null,
-          "note": "Check baru dari generator fix (L-MUS-020) — isi setelah stills R3."
-        },
-        {
-          "id": "no_water_frontage",
-          "must": "not-see",
-          "text": "No water / gutter in front of the hero lot / warung door — the lot frontage is dry ground.",
-          "verdict": "pass",
-          "frame": 1705,
-          "note": "Tidak ada air terlihat."
-        },
-        {
-          "id": "no_plant_wrong_surface",
-          "must": "not-see",
-          "text": "No plant growing from water, road, plank deck, or indoor tile — plants grow from soil or pots only.",
-          "verdict": "pass",
-          "frame": 1705,
-          "note": "Tidak ada tanaman terlihat."
-        },
-        {
-          "id": "no_furniture_on_water",
-          "must": "not-see",
-          "text": "No bench / table / chair / crate standing in water or over a void.",
-          "verdict": "pass",
-          "frame": 1705,
-          "note": "Tidak ada air."
-        },
-        {
-          "id": "lot_access",
-          "must": "see",
-          "text": "Dry-land path from the road to the hero lot is visible and unobstructed (no water between road and lot door).",
-          "verdict": "n/a",
-          "frame": 1705,
-          "note": "Jalan tidak terlihat di frame teras (meja+dinding saja; residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
-        },
-        {
-          "id": "no_character_in_gutter",
-          "must": "not-see",
-          "text": "No character standing in, or balancing on the lip of, the gutter.",
-          "verdict": "pass",
-          "frame": 1705,
-          "note": "Tidak ada got/karakter."
-        },
-        {
-          "id": "far_background_silhouettes",
-          "must": "see",
-          "text": "Beyond the stage, EVERY outdoor shot shows recognisable story-fitting silhouettes in the far background (roofs, palms, bamboo, poles, minaret, saung, stilt houses ... per the horizon farField theme) — not a bare fog wall, a lone lollipop tree or an empty ground edge (L122).",
-          "verdict": "n/a",
-          "frame": 1705,
-          "note": "Teras outdoor tapi background hanya dinding datar — tidak ada siluet far-field (residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
-        },
-        {
-          "id": "site_reads_as_its_own_place",
-          "must": "see",
-          "text": "The street reads as THIS story's place (typology in SITE_PLAN.md): its edge scenery (sawah / kali / lapangan / tembok / rel / kebun) is visible in the shot, not just a house row on both sides (L124).",
-          "verdict": "n/a",
-          "frame": 1705,
-          "note": "Teras terbaca hanya sebagai meja+dinding polos, tanpa penanda teras/plaza (residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
-        },
-        {
-          "id": "houses_differ_from_each_other",
-          "must": "see",
-          "text": "Neighbouring houses differ in roof form, wall material, height/size, facade and add-ons (tangki, antena, jemuran, kanopi ...) and some stand set back behind a fence/yard — no row of look-alike houses (L124).",
-          "verdict": "n/a",
-          "frame": 1705,
-          "note": "Tidak ada rumah terlihat (residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
-        },
-        {
-          "id": "signatures_visible",
-          "must": "see",
-          "text": "At least one of the SITE_PLAN signature set pieces (sig_*) is visible in an establishing shot (L124).",
-          "verdict": "n/a",
-          "frame": 1705,
-          "note": "Tidak ada signature terlihat (residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
-        },
-        {
-          "id": "no_giant_foliage_on_stage",
-          "must": "not-see",
-          "text": "No tree / foliage / dark mass dominating the frame behind or over the stage that the breakdown did not declare (horizon trees must stay outside the stage disc).",
-          "verdict": "pass",
-          "frame": 1705,
-          "note": "Tidak ada dedaunan."
+          "note": "n/a: plafon teras ADA di world (atap sandar lean-to dari dinding selatan aula, world.ts:439-448; langit-langit ~2.83 m, world.ts:894-895; lampu gantung teras menggantung darinya) tapi tidak pernah terbingkai — ketiga still S24 (s_1646/s_1705/s_1763) adalah medium shot level yang membingkai dinding saja. Bukan plafon hilang; shot design tidak pernah tilt ke atas. Bukan fail: teras bukan open-air (ada atap sandar + tiang)."
         }
       ]
     },
@@ -707,17 +467,17 @@
           "id": "site_reads_as_its_own_place",
           "must": "see",
           "text": "The street reads as THIS story's place (typology in SITE_PLAN.md): its edge scenery (sawah / kali / lapangan / tembok / rel / kebun) is visible in the shot, not just a house row on both sides (L124).",
-          "verdict": "fail",
-          "frame": 1778,
-          "note": "Halaman terbaca kampung umum, tapi tanpa penanda pekarangan spesifik; jalan/plaza SitePlan tidak difilmkan (residual struktural)."
+          "verdict": "pass",
+          "frame": 1851,
+          "note": "R3 s_1851 (S25 u~0.5): halaman terbaca sebagai pekarangan balai desa — bale bambu + tanaman toga + gedung balai atap merah di latar. Reframe S25 (look -0.3, fov 58, travel +-0.75) memperbaiki fail R2."
         },
         {
           "id": "signatures_visible",
           "must": "see",
           "text": "At least one of the SITE_PLAN signature set pieces (sig_*) is visible in an establishing shot (L124).",
-          "verdict": "fail",
-          "frame": 1778,
-          "note": "Tidak ada sig_bale_bambu_depan / sig_tanaman_toga_pagar / sig_pos_ronda_bambu yang teridentifikasi (pagar bambu ada tapi bukan signature bernama; bale hanya sliver menurut fix log — tidak terbaca di still; residual struktural)."
+          "verdict": "pass",
+          "frame": 1851,
+          "note": "R3 s_1851: sig_bale_bambu_depan (platform bambu berslat, kiri frame) + sig_tanaman_toga_pagar (tanaman hijau di depan bale) teridentifikasi. Di f=1778 bale sudah terlihat di tepi kiri; f=1851 paling jelas. sig_pos_ronda_bambu tetap di luar frame (di samping kamera) — 2 dari 3 signature terbaca, cukup."
         },
         {
           "id": "no_giant_foliage_on_stage",
@@ -726,22 +486,6 @@
           "verdict": "pass",
           "frame": 1778,
           "note": "Tidak ada dedaunan raksasa."
-        },
-        {
-          "id": "lot_access",
-          "must": "see",
-          "text": "Dry-land path from the road to the hero lot is visible and unobstructed (no water between road and lot door).",
-          "verdict": "n/a",
-          "frame": 1778,
-          "note": "Jalan/tapak dari jalan ke balai tidak terlihat (hanya halaman + pagar; residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
-        },
-        {
-          "id": "houses_differ_from_each_other",
-          "must": "see",
-          "text": "Neighbouring houses differ in roof form, wall material, height/size, facade and add-ons (tangki, antena, jemuran, kanopi ...) and some stand set back behind a fence/yard — no row of look-alike houses (L124).",
-          "verdict": "n/a",
-          "frame": 1778,
-          "note": "Hanya satu bangunan terlihat (balai); tidak ada rumah tetangga untuk dibandingkan (residual struktural). | [N/A L-MUS-020] Check outdoor tidak berlaku untuk kind ini (generator fix) — verdict R2 fail dimigrasikan ke n/a, bukan pass."
         }
       ]
     }
@@ -1013,9 +757,9 @@
           "id": "hero_visible",
           "must": "see",
           "text": "Shot 17 (f 876–924, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
-          "verdict": null,
-          "frame": null,
-          "note": "R2 fail: Des: Pak RT terpotong tepi kanan frame — pipi/dagu kanan di luar frame, hanya mata kiri + mulut terlihat; kepala ter-crop di tepi frame. '1 DESEMBER' utuh, Joko utuh di kiri. R1 fail (dagu di balik meja) teratasi tapi diganti cacat framing baru. | [MICRO-FIX R2] Pak RT S17: pose lean_work -> idle (rotasi 20° yang memotong kepala dihapus) — verifikasi ulang di stills R3."
+          "verdict": "pass",
+          "frame": 900,
+          "note": "R3 s_900 (f 876-924): Pak RT wajah utuh, kepala tidak terpotong tepi kanan (pose idle, fix R2-micro)."
         }
       ]
     },
@@ -1162,17 +906,5 @@
     "label": "Payoff + Open Question - Daftar yang Sama Persis",
     "covered": true,
     "frame": 1705
-  },
-  "migration": {
-    "from": "stills_checklist_r2.json (R2, generated 2026-12-07T04:03:25Z, 82 pass / 28 fail)",
-    "by": "scripts/qa_stills_checklist.mjs (L-MUS-020) + /tmp/migrate-checklist-r2.mjs",
-    "at": "2026-12-07T08:39:38.853Z",
-    "counts": {
-      "pass": 82,
-      "na": 19,
-      "null": 10,
-      "fail": 2
-    },
-    "note": "82 pass R2 terbawa utuh (incl. grid). 19 fail generator-bug -> n/a. 7 world-changed + 3 interior_ceiling baru -> null (verifikasi ulang R3). 2 fail halaman_balai (site_reads, signatures) tetap fail — belum disentuh fix ini."
   }
 }

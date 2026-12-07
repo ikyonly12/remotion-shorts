@@ -7,6 +7,7 @@ import { V3 } from "./camera";
 import { makePBRMat } from "./pbr";
 import { boxGeo, V } from "./props";
 import type { KeepOutZone } from "./keepOut";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { FarFieldOpts, FarFieldTheme, createFarField, inferFarFieldTheme } from "./farField";
 
 export type HorizonBiome = "forest_valley" | "urban_district" | "suburban_rail" | "coastal_bay";
@@ -130,10 +131,18 @@ export function createHorizonEnvironment(opts: HorizonOpts): THREE.Group {
 
   // 3. Biome-specific mid-far architectural & woodland enclosure (r = innerClearR .. 92m)
   if (biome === "forest_valley" || biome === "suburban_rail") {
-    const canopyGeo = new THREE.SphereGeometry(1.15, 9, 7);
-    canopyGeo.scale(1.0, 1.05, 1.0);
-    canopyGeo.translate(0, 1.65, 0);
-    const trunkGeo = new THREE.CylinderGeometry(0.14, 0.22, 1.15, 6);
+    // [F758_CANOPY] (L-MUS-010): the canopy was a SINGLE smooth sphere —
+    // at 30-50 m it reads as a giant dark ball, not a tree (mau-uduk-gak
+    // f758: the thin dark trunk vanishes against the hill, so the sphere
+    // floats). A 3-lobed cluster breaks the perfect-ball silhouette; the
+    // trunk is thickened so it reads at distance. Gate: qa_wide_readability
+    // [CANOPY_BALL] (vertex-radius spread of the real canopy geometry).
+    const canopyGeo = mergeGeometries([
+      new THREE.SphereGeometry(1.15, 9, 7).scale(1.0, 1.05, 1.0).translate(0, 1.65, 0),
+      new THREE.SphereGeometry(0.8, 8, 6).scale(1.0, 0.9, 1.0).translate(0.85, 1.15, 0.25),
+      new THREE.SphereGeometry(0.7, 8, 6).scale(1.0, 0.9, 1.0).translate(-0.8, 1.25, -0.2),
+    ], false);
+    const trunkGeo = new THREE.CylinderGeometry(0.18, 0.28, 1.15, 6);
     trunkGeo.translate(0, 0.57, 0);
     const leafMat = makePBRMat({ key: `hz_lf_${key}`, color: foliageColor, roughness: 0.88 });
     const trunkMat = makePBRMat({ key: `hz_tr_${key}`, color: "#4d392a", roughness: 0.92 });

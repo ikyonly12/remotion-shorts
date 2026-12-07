@@ -1,14 +1,14 @@
 {
- "id": "L-CLA-001_PAPER_TRAVEL_SCREEN_SPEED",
- "category": "pipeline",
- "severity": "high",
- "weight": 1.0,
- "recurrence": 1,
- "origin_episodes": [],
- "status": "active",
- "defect_class": "PAPER_CAMERA_JUMP",
- "enforced_by_gate": "scripts/qa_paper_travel.mjs [PAPER_CAMERA_JUMP]",
- "rule": "A travel camera is judged ON SCREEN: per frame the camera / plane may move at most 6 % of the frame height at the camera's distance, the distance at most 4 %. Reveal climbs are smoothed in TIME (altitude averaged over +-0.6 s) and the glide dips through them; the landing orbit stays <= ~60 deg spread over the whole crane-down. The map scale is set against the plane (deg_units 0.35: Java to Sumatra in ~8 s), not against geography.",
- "qa_evidence": "Travel fixture (Jawa Tengah -> Sumatra Barat): world-unit continuity let a 0.7-unit step pass at reveal height while flagging nothing real; on screen the reveal climb moved 7-11 %/frame, the descent 6-8 %, a 120 deg landing orbit 12 %/frame; at deg_units 2 the low flight ran ~10x the reference speed (18.7 %w/s). Fixed: screen-relative check, time-smoothed altitude + glide dips, LAND_ORBIT 1.0 rad, deg_units 0.35 (p50 43 %w/s, T2 video_bench to confirm). Gate PASS.",
- "gate_change": "src/lab/paperworld/travelProbe.ts checkMotion (screen-relative), src/core/paperTravel.ts altAt/dips/LAND_ORBIT, config/paper_map.json deg_units"
+  "id": "L-CLA-001_PAPER_TRAVEL_SCREEN_SPEED",
+  "category": "pipeline",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [],
+  "status": "active",
+  "defect_class": "PAPER_CAMERA_JUMP",
+  "enforced_by_gate": "scripts/qa_paper_travel.mjs [PAPER_CAMERA_JUMP]",
+  "rule": "A travel camera is judged ON SCREEN: per frame the camera / plane may move at most 6 % of the frame height at the camera's distance, the distance at most 4 %. Reveal climbs are smoothed in TIME (altitude averaged over +-0.6 s) and the glide dips through them; the landing orbit stays <= ~60 deg spread over the whole crane-down. The map scale is set against the plane (deg_units 0.35: Java to Sumatra in ~8 s), not against geography.",
+  "qa_evidence": "Travel fixture (Jawa Tengah -> Sumatra Barat): world-unit continuity let a 0.7-unit step pass at reveal height while flagging nothing real; on screen the reveal climb moved 7-11 %/frame, the descent 6-8 %, a 120 deg landing orbit 12 %/frame; at deg_units 2 the low flight ran ~10x the reference speed (18.7 %w/s). Fixed: screen-relative check, time-smoothed altitude + glide dips, LAND_ORBIT 1.0 rad, deg_units 0.35 (p50 43 %w/s, T2 video_bench to confirm). Gate PASS.",
+  "gate_change": "src/lab/paperworld/travelProbe.ts checkMotion (screen-relative), src/core/paperTravel.ts altAt/dips/LAND_ORBIT, config/paper_map.json deg_units"
 }

@@ -1,14 +1,14 @@
 {
- "id": "L-CLA-010_QUALITY_GATES_BLIND",
- "category": "qa",
- "severity": "high",
- "weight": 1.0,
- "recurrence": 1,
- "origin_episodes": [],
- "status": "active",
- "defect_class": "PAPER_DETAIL_LOW",
- "enforced_by_gate": "scripts/qa_paper_media.py [PAPER_DETAIL_LOW] [PAPER_EMPTY_FRAME] [PAPER_PALE] [PAPER_MILKY_BLACKS]; scripts/qa_paper_travel.mjs --quality [PAPER_DEPTH_LAYERS] [PAPER_FACE_AWAY] [PAPER_SHOT_NO_BEAT]; scripts/qa_paper_lint.mjs [PAPER_HARDCODED_LITERAL]",
- "rule": "A style gate must measure what the viewer sees against a reference bench (detail, density, colour, blacks, depth layers, facing, life, story beats), not only geometry. Geometry-only T0 gates passed a travel flight the user called garbage. Measure the reference once (scripts/ref_scan.py --bench, numbers only), keep the bands as data (config/paper_quality.json), and prove each new gate FAILS on the known-bad output before trusting a PASS.",
- "qa_evidence": "2026-12-06 travel T1 run 47651591609 + T2 run 47653691901 passed every T0 gate; on 2026-12-07 the new gates fail them on 41 MASTER_PLAN findings (detail 0.17x, empty tiles 0.86 vs 0.11, blacks p5 3.1x, lead faces away, 0-1 depth layers, no beats).",
- "gate_change": "scripts/qa_paper_media.py, scripts/ref_scan.py, src/core/paperFrameProbe.ts, src/lab/paperworld/travelProbe.ts (runQuality), scripts/qa_paper_travel.mjs (--quality), scripts/qa_paper_lint.mjs, config/paper_quality.json"
+  "id": "L-CLA-010_QUALITY_GATES_BLIND",
+  "category": "qa",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [],
+  "status": "active",
+  "defect_class": "PAPER_DETAIL_LOW",
+  "enforced_by_gate": "scripts/qa_paper_media.py [PAPER_DETAIL_LOW] [PAPER_EMPTY_FRAME] [PAPER_PALE] [PAPER_MILKY_BLACKS]; scripts/qa_paper_travel.mjs --quality [PAPER_DEPTH_LAYERS] [PAPER_FACE_AWAY] [PAPER_SHOT_NO_BEAT]; scripts/qa_paper_lint.mjs [PAPER_HARDCODED_LITERAL]",
+  "rule": "A style gate must measure what the viewer sees against a reference bench (detail, density, colour, blacks, depth layers, facing, life, story beats), not only geometry. Geometry-only T0 gates passed a travel flight the user called garbage. Measure the reference once (scripts/ref_scan.py --bench, numbers only), keep the bands as data (config/paper_quality.json), and prove each new gate FAILS on the known-bad output before trusting a PASS.",
+  "qa_evidence": "2026-12-06 travel T1 run 47651591609 + T2 run 47653691901 passed every T0 gate; on 2026-12-07 the new gates fail them on 41 MASTER_PLAN findings (detail 0.17x, empty tiles 0.86 vs 0.11, blacks p5 3.1x, lead faces away, 0-1 depth layers, no beats).",
+  "gate_change": "scripts/qa_paper_media.py, scripts/ref_scan.py, src/core/paperFrameProbe.ts, src/lab/paperworld/travelProbe.ts (runQuality), scripts/qa_paper_travel.mjs (--quality), scripts/qa_paper_lint.mjs, config/paper_quality.json"
 }

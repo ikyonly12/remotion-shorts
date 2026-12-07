@@ -966,6 +966,28 @@ export const idleBreath = (t: number, seed = 1) => {
   };
 };
 
+// [RIDER_GRIP] (L-MUS-009) — handlebar grip anchors in the 600x1000 rider
+// canvas. Derived from createMotorbikeRig (src/core/vehicles.ts:385-390):
+// grip tube spans rig-local x ±(0.27..0.37), y ≈ 1.02, z ≈ -0.24..-0.30
+// inside steerGroup (frontZ 0.68) → grip ≈ (±0.32, 1.02, 0.41) vs the seat
+// anchor (0, 0.16, -0.26). Canvas scale SU = 0.00216 m/px (src/core/cast.ts),
+// soles y = 975 = ground, so the grip sits at canvas y ≈ 975 - 1.02/0.00216
+// ≈ 503 and x = 300 ± 0.32/0.00216 ≈ 300 ± 148 — just below chin height,
+// just outside the shoulders. A riding hand anywhere else reads as
+// "no-hands freestyle" (mau-uduk-gak S10 f601/655/708, S2 f59: hands at hip
+// height, ~25 cm below the grips). The grip is a WORLD anchor, so these
+// constants are build-independent; only the elbow is figure-relative
+// (midpoint shoulder→grip). Side view: the grip is 0.68 m ahead of the seat
+// = 315 px past centre (x ≈ 615, off the 600-wide canvas), so the hand
+// clamps to the canvas edge (585) — still visibly ON the bar.
+// Gate: scripts/qa_rider_grip.mjs replays the real draw calls and asserts
+// every riding wrist lands in the grip window.
+export const RIDE_GRIP_HALF_X = 148; // 0.32 m / 0.00216 m/px
+export const RIDE_GRIP_Y = 503; // 975 - 1.02 m / 0.00216 m/px
+export const RIDE_GRIP_SIDE_X = 585; // 300 + 0.68 m / 0.00216 m/px, clamped to the canvas edge
+/** Elbow midway between shoulder and grip hand (the curve bows it slightly). */
+export const gripElbow = (S: P2, ha: P2): P2 => [(S[0] + ha[0]) / 2, (S[1] + ha[1]) / 2];
+
 export const bodyFront = (p: Pen, outfit: Outfit, opts: FrontOpts = {}) => {
   const o = genderDefaults(outfit);
   const {
@@ -1153,7 +1175,10 @@ export const bodyFront = (p: Pen, outfit: Outfit, opts: FrontOpts = {}) => {
     if (armPose === "hands_up_shock") {
       for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.18 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.28 * T.a + 22 * u), sh(side)[1] - 0.68 * HH]], front: true });
     } else if (wave !== undefined || armPose === "point" || armPose === "shrug" || armPose === "facepalm") {
-      arms.push({ pts: [sh(-1), [tcx - (1.22 * T.a + 10 * u), sh(-1)[1] + 0.32 * HH], [tcx - (1.18 * T.a + 16 * u), sh(-1)[1] + 0.58 * HH]], front: true });
+      // [RIDER_GRIP] L-MUS-009: the gesturing hand waves/points, the OTHER hand stays on the grip.
+      const Sg = sh(-1);
+      const hag: P2 = [tcx - RIDE_GRIP_HALF_X, RIDE_GRIP_Y];
+      arms.push({ pts: [Sg, gripElbow(Sg, hag), hag], front: true });
       const S1 = sh(1);
       if (wave !== undefined) {
         arms.push({ pts: [S1, [tcx + 1.1 * T.a + 10 * u + 3 * u * wave, S1[1] - 0.22 * HH], [tcx + 1.18 * T.a + 16 * u + 12 * u * wave, S1[1] - 0.6 * HH]], front: true });
@@ -1165,7 +1190,12 @@ export const bodyFront = (p: Pen, outfit: Outfit, opts: FrontOpts = {}) => {
         arms.push({ pts: [S1, [tcx + (1.28 * T.a + 8 * u), S1[1] + 0.26 * HH], [tcx + (1.42 * T.a + 18 * u), S1[1] - 0.08 * HH]], front: true });
       }
     } else {
-      for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.22 * T.a + 10 * u), sh(side)[1] + 0.32 * HH], [tcx + side * (1.18 * T.a + 16 * u), sh(side)[1] + 0.58 * HH]], front: true });
+      // [RIDER_GRIP] L-MUS-009: both hands ON the grips (was: dangling at hip height, ~25 cm below the grips).
+      for (const side of [-1, 1]) {
+        const S = sh(side);
+        const ha: P2 = [tcx + side * RIDE_GRIP_HALF_X, RIDE_GRIP_Y];
+        arms.push({ pts: [S, gripElbow(S, ha), ha], front: true });
+      }
     }
   } else if (mode === "fall" || armPose === "hands_up_shock") {
     for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.18 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.28 * T.a + 22 * u), sh(side)[1] - 0.68 * HH]], front: true });
@@ -1391,8 +1421,9 @@ export const bodyBack = (p: Pen, outfit: Outfit, opts: BackOpts = {}) => {
     const S = sh(side);
     let el: P2, ha: P2;
     if (riding || armPose === "ride") {
-      el = [300 + side * (1.28 * T.a + 14 * u), S[1] + 0.26 * HH];
-      ha = [300 + side * (1.35 * T.a + 22 * u), S[1] + 0.42 * HH];
+      // [RIDER_GRIP] L-MUS-009: both hands ON the grips (was: hip height, ~25 cm low — mau-uduk-gak S10).
+      ha = [300 + side * RIDE_GRIP_HALF_X, RIDE_GRIP_Y];
+      el = gripElbow(S, ha);
     } else if (armPose === "megaphone_up" && side === 1) {
       el = [300 + 1.32 * T.a, S[1] - 0.1 * HH];
       ha = [300 + 0.95 * T.a, hc + 0.1 * HH];
@@ -1593,6 +1624,10 @@ export const bodySide = (p: Pen, outfit: Outfit, opts: SideOpts = {}) => {
   };
   const ridingSide = mode === "ride_bike" || mode === "ride_moto";
   const armSwingDeg = mode === "run" ? 48 : 30;
+  // [RIDER_GRIP] L-MUS-009: side view — the grip sits 0.68 m ahead of the seat, i.e. at the canvas edge.
+  const gripHa: P2 = [RIDE_GRIP_SIDE_X, RIDE_GRIP_Y];
+  const gripEl: P2 = gripElbow(S, gripHa);
+  const gripElFar: P2 = [gripEl[0] + 8, gripEl[1] - 5];
   const near: [P2, P2, P2] = armPose === "hands_up_shock"
     ? [S, [S[0] + 18 * u, S[1] - 28 * u], [S[0] + 24 * u, S[1] - 68 * u]]
     : ridingSide
@@ -1600,14 +1635,14 @@ export const bodySide = (p: Pen, outfit: Outfit, opts: SideOpts = {}) => {
         ? [S, [S[0] + 22 * u, S[1] - 22 * u], [S[0] + (36 + 12 * wave) * u, S[1] - 58 * u]]
         : armPose === "point"
           ? [S, [S[0] + 34 * u, S[1] - 4 * u], [S[0] + 68 * u, S[1] - 10 * u]]
-          : [S, [S[0] + 24 * u, S[1] + 22 * u], [S[0] + 54 * u, S[1] + (mode === "ride_bike" ? 18 : 10) * u]]
+          : [S, gripEl, gripHa]
       : prop
         ? [S, [S[0] + 22 * u, S[1] + 24 * u], [S[0] + 42 * u, S[1] + 28 * u]]
         : swingArm(rad(-armSwingDeg) * nearFwd);
   const far: [P2, P2, P2] | null = armPose === "hands_up_shock"
     ? [S, [S[0] - 10 * u, S[1] - 26 * u], [S[0] - 14 * u, S[1] - 64 * u]]
     : ridingSide
-      ? [S, [S[0] + 28 * u, S[1] + 18 * u], [S[0] + 58 * u, S[1] + (mode === "ride_bike" ? 14 : 6) * u]]
+      ? [S, gripElFar, gripHa]
       : mode === "walk" || mode === "run"
         ? swingArm(rad(armSwingDeg) * nearFwd)
         : null;

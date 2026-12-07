@@ -1,14 +1,14 @@
 {
- "id": "L-CLA-011_RIG_PARTS_DETACHED",
- "category": "qa",
- "severity": "high",
- "weight": 1.0,
- "recurrence": 1,
- "origin_episodes": [],
- "status": "active",
- "defect_class": "PAPER_PART_DETACHED",
- "enforced_by_gate": "scripts/qa_paper_travel.mjs (default + --quality) [PAPER_PART_DETACHED] [PAPER_STRAY_CARD] via src/core/paperFrameProbe.ts checkRigs / checkRigParts / visibleExtent",
- "rule": "A card rig must be ONE connected paper object: every part within part_gap_frac x the rig size of another part (vertex-to-triangle distance), checked at a rest pose before any framing check. Write the part in the rig's own axes (nose / forward = the axis the motion code uses) and measure it, never eyeball the numbers: a flat card turned x -90 deg maps shape y to world -z. An edge-on check must judge what is ON SCREEN (area-weighted samples not hidden by the own rig, short side thin in pixels), or it flags a keel tucked under the wings and misses the real defect.",
- "qa_evidence": "2026-12-07: the travel crane was 4 loose pieces (neck 0.45 ahead of the body, wings 0.2 off it) and the paper plane 3 (winglets 0.4 off the wing) and flew tail first (point at -z, motion +z); checkRigParts on the old code -> parts 4 / 3, on the fix -> 1 / 1. MASTER_PLAN C10 'stray white strips beside the plane' (T1, T5, clip strip) and C9 'Bangau reads as three white sheets'. Travel quality issues 27 -> 25, self-test 4 new cases.",
- "gate_change": "src/core/paperFrameProbe.ts (checkRigs, checkRigParts, visibleExtent; sliver bands sliver_max_short / sliver_min_visible / part_gap_frac in config/paper_quality.json), src/lab/paperworld/travelProbe.ts (runQuality + qualitySelfTest), scripts/qa_paper_travel.mjs (!CODE self-test cases); fix in src/core/paperTravel.ts buildPlaneRig / buildBangau"
+  "id": "L-CLA-011_RIG_PARTS_DETACHED",
+  "category": "qa",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [],
+  "status": "active",
+  "defect_class": "PAPER_PART_DETACHED",
+  "enforced_by_gate": "scripts/qa_paper_travel.mjs (default + --quality) [PAPER_PART_DETACHED] [PAPER_STRAY_CARD] via src/core/paperFrameProbe.ts checkRigs / checkRigParts / visibleExtent",
+  "rule": "A card rig must be ONE connected paper object: every part within part_gap_frac x the rig size of another part (vertex-to-triangle distance), checked at a rest pose before any framing check. Write the part in the rig's own axes (nose / forward = the axis the motion code uses) and measure it, never eyeball the numbers: a flat card turned x -90 deg maps shape y to world -z. An edge-on check must judge what is ON SCREEN (area-weighted samples not hidden by the own rig, short side thin in pixels), or it flags a keel tucked under the wings and misses the real defect.",
+  "qa_evidence": "2026-12-07: the travel crane was 4 loose pieces (neck 0.45 ahead of the body, wings 0.2 off it) and the paper plane 3 (winglets 0.4 off the wing) and flew tail first (point at -z, motion +z); checkRigParts on the old code -> parts 4 / 3, on the fix -> 1 / 1. MASTER_PLAN C10 'stray white strips beside the plane' (T1, T5, clip strip) and C9 'Bangau reads as three white sheets'. Travel quality issues 27 -> 25, self-test 4 new cases.",
+  "gate_change": "src/core/paperFrameProbe.ts (checkRigs, checkRigParts, visibleExtent; sliver bands sliver_max_short / sliver_min_visible / part_gap_frac in config/paper_quality.json), src/lab/paperworld/travelProbe.ts (runQuality + qualitySelfTest), scripts/qa_paper_travel.mjs (!CODE self-test cases); fix in src/core/paperTravel.ts buildPlaneRig / buildBangau"
 }

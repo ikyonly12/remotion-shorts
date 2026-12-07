@@ -337,3 +337,29 @@ All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-rend
 - Boosted defect lesson `L161_QA_DEFECT_PACING_BELOW_SPEC` (class PACING_BELOW_SPEC) -> w=0.95 (recurrence x2)
 - Promoted draft defect lesson `L-MUS-008_QA_DEFECT_DOF_ABOVE_REF` (class DOF_ABOVE_REF) to active
 - Boosted defect lesson `L117_QA_DEFECT_SNAP_POSE_POPS` (class SNAP_POSE_POPS) -> w=1.0 (recurrence x4)
+
+## [2026-12-06 21:08] Auto-Learn from Episode `adu-sawer`
+- Evaluated `adu-sawer`: Composite **47.0/100** (vs Champion `wrapped-akun-patungan-rt05` `95.0/100` -> BELOW CHAMPION)
+- Metrics: size=NoneMB (NoneMbps), LRA=None, dark=None%, DoF=None, camFams=7, archDiv=1.0
+- Multimodal critique Dimensi 1: Dimensi 1 = 8.5/10 (>= 7.0)
+- QA defects: no defects file found (qa/<slug>/defects.json, --defects, or <qa-dir>/defects.json) — no defect lessons created; QA final must write the file.
+- Boosted lesson `L008_AUDIO_SPECTRUM_AND_DOF_PRECISION` -> w=1.0 (recurrence x9)
+- Weaknesses detected: Audio low-mud elevated (40.0% > 24%); File size bloated (120.0 MB > 55 MB target; 15.0 Mbps); DoF bokeh separation still mild (native med=1.00 > 0.75)
+
+## [2026-12-06 21:08] Auto-Learn from Episode `adu-sawer`
+- Evaluated `adu-sawer`: Composite **90.0/100** (vs Champion `wrapped-akun-patungan-rt05` `95.0/100` -> BELOW CHAMPION)
+- Metrics: size=22.01MB (3.21Mbps), LRA=5.9, dark=7.3%, DoF=0.55, camFams=7, archDiv=1.0
+- Multimodal critique Dimensi 1: Dimensi 1 = 8.5/10 (>= 7.0)
+- QA defects: no defects file found (qa/<slug>/defects.json, --defects, or <qa-dir>/defects.json) — no defect lessons created; QA final must write the file.
+
+## [2026-12-06 21:08] Auto-Learn from Episode `adu-sawer`
+- Evaluated `adu-sawer`: Composite **90.0/100** (vs Champion `wrapped-akun-patungan-rt05` `95.0/100` -> BELOW CHAMPION)
+- Metrics: size=22.01MB (3.21Mbps), LRA=5.9, dark=7.3%, DoF=0.55, camFams=7, archDiv=1.0
+- Multimodal critique Dimensi 1: Dimensi 1 = 8.5/10 (>= 7.0)
+- QA defects: no defects file found (qa/<slug>/defects.json, --defects, or <qa-dir>/defects.json) — no defect lessons created; QA final must write the file.
+
+## [2026-12-07 09:46] Auto-Learn from Episode `tiba-tiba-desember`
+- Evaluated `tiba-tiba-desember`: Composite **90.0/100** (vs Champion `wrapped-akun-patungan-rt05` `95.0/100` -> BELOW CHAMPION)
+- Metrics: size=17.6MB (2.15Mbps), LRA=2.6, dark=3.8%, DoF=0.72, camFams=6, archDiv=1.0
+- Multimodal critique Dimensi 1: Dimensi 1 = 8.0/10 (>= 7.0)
+- QA defects: no defects file found (qa/<slug>/defects.json, --defects, or <qa-dir>/defects.json) — no defect lessons created; QA final must write the file.

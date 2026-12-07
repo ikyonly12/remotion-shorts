@@ -1,0 +1,16 @@
+{
+  "id": "L-CLA-021_BOARD_FRAMES_IN_SWEEP",
+  "category": "qa",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "status": "active",
+  "defect_class": "PAPER_BOARD_PAGES",
+  "enforced_by_gate": "scripts/qa_paper_recipe.mjs [PAPER_BOARD_PAGES] via src/lab/paperworld/recipeProbe.ts checkBoardFrames (+ --self-test) + scripts/check_and_render.py lab_stills reads sweep frames",
+  "rule": "A review board's frames are data of the board, not a flag the operator must remember: lab-stills without --frames fell back to the lab's probe frames (30..419) and every page clamped to the last one, so a full cloud job showed one page seven times. The sweep file carries frames, check_and_render uses them, and the recipe gate fails when they are not exactly the pages the library has today.",
+  "qa_evidence": "2026-12-07 run 47725968260: B02 recipe board rendered page 6 at all 7 frames (the earlier run passed --frames 0..6 by hand). After: B01 / B02 carry frames, a stale list raises PAPER_BOARD_PAGES.",
+  "gate_change": "scripts/check_and_render.py lab_stills (sweep frames), docs/style_lab/paperworld/sweeps/B01_print_board.json + B02_recipe_board.json, src/lab/paperworld/recipeProbe.ts checkBoardFrames, scripts/qa_paper_recipe.mjs"
+}

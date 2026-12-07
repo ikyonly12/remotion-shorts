@@ -16,11 +16,13 @@ import mapJson from "../../config/paper_map.json";
 import { type PaperKit, polygon, puffs, rng } from "./paperWorld";
 import { stepped } from "./paperMotion";
 import { PAL } from "./paperStylePack";
+import { DRESS, pickMapRecipe } from "./paperDressing";
+import { buildRecipe, instanceRecipe } from "./paperRecipe";
 const MAPC = PAL.map, LMK = PAL.landmarks;
 
 export type LonLat = [number, number];
 export type MapRegion = {
-  id: string; label: string; island: string; centre: LonLat; radius_deg: number;
+  id: string; label: string; island: string; islands?: string[]; centre: LonLat; radius_deg: number;
   palette: { land: string; highland: string; accent: string; roof: string }; mood: string;
   landmarks: { kind: LandmarkKind; at: LonLat }[];
 };
@@ -88,7 +90,14 @@ export function regionAt(ll: LonLat, m: PaperMapDoc = PAPER_MAP): MapRegion | nu
 // ---------------------------------------------------------------- ink field (CPU twin of INK_GLSL)
 /** value noise on a unit lattice, hashed the same way as the GLSL twin */
 const fr = (x: number) => x - Math.floor(x);
-const h2 = (x: number, y: number) => fr(Math.sin(x * 127.1 + y * 311.7) * 43758.5453);
+// sine-free lattice hash (Hoskins "hash without sine"): GPU sin() of a large argument differs per GL backend
+// (SwiftShader vs llvmpipe) and moved every dash of the engraved sea between stills and video ([PAPER_GPU_SIN_HASH])
+const h2 = (x: number, y: number) => {
+  let p0 = fr(x * 0.1031), p1 = fr(y * 0.1031), p2 = fr(x * 0.1031);
+  const d = p0 * (p1 + 33.33) + p1 * (p2 + 33.33) + p2 * (p0 + 33.33);
+  p0 += d; p1 += d; p2 += d;
+  return fr((p0 + p1) * p2);
+};
 export function vnoise(x: number, y: number): number {
   const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
   const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
@@ -130,7 +139,7 @@ uniform vec3 uVisited[${MAX_VISITED}]; // x, z, r
 uniform int uVisitedN;
 uniform float uInkT;
 float pfr(float x) { return x - floor(x); }
-float ph2(float x, float y) { return pfr(sin(x * 127.1 + y * 311.7) * 43758.5453); }
+float ph2(float x, float y) { vec3 p3 = fract(vec3(x, y, x) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return pfr((p3.x + p3.y) * p3.z); }
 float pvnoise(vec2 p) {
   vec2 i = floor(p), f = p - i, u = f * f * (3.0 - 2.0 * f);
   float a = ph2(i.x, i.y), b = ph2(i.x + 1.0, i.y), c = ph2(i.x, i.y + 1.0), d = ph2(i.x + 1.0, i.y + 1.0);
@@ -239,7 +248,7 @@ export type PaperMapWorld = {
   setInk: (s: InkState, t: number) => void;
   dispose: () => void;
 };
-const LAYER = { sea: 0, shallow: 0.035, land: 0.075, high: 0.115 };
+export const LAYER = { sea: 0, shallow: 0.035, land: 0.075, high: 0.115 };
 function centroid(pts: XZ[]): XZ {
   let x = 0, z = 0;
   for (const p of pts) { x += p.x; z += p.z; }
@@ -267,8 +276,8 @@ export function buildPaperMap(kit: PaperKit, m: PaperMapDoc = PAPER_MAP): PaperM
   const seaM = mk("sea"), shallowM = mk("shallow"), landM = mk("land"), highM = mk("high");
   const edgeLand = kit.face(MAPC.edge_land), edgeShallow = kit.face(MAPC.edge_shallow);
   // sea: one sheet far past every frame edge (no horizon is ever seen from the travel camera)
-  const W = (m.bounds.lon[1] - m.bounds.lon[0]) * m.deg_units * 3, D = (m.bounds.lat[1] - m.bounds.lat[0]) * m.deg_units * 5;
-  const seaG = new THREE.PlaneGeometry(W, D);
+  const page = mapPageHalf(m);
+  const seaG = new THREE.PlaneGeometry(page.x * 2, page.z * 2);
   geos.push(seaG);
   const sea = new THREE.Mesh(seaG, seaM);
   sea.rotation.x = -Math.PI / 2;
@@ -313,7 +322,7 @@ export function visitedInk(ids: string[], m: PaperMapDoc = PAPER_MAP): InkState[
 // ---------------------------------------------------------------- scatter + landmarks (pop-up on inked ground only)
 export const RISE_S = 0.4;          // fold-up time of a piece once its ground is inked
 export const INK_FULL = 0.999;      // "fully inked"
-export type ScatterPiece = { kind: "tree" | "house" | LandmarkKind; x: number; z: number; r: number; yaw: number; s: number; riseT0: number };
+export type ScatterPiece = { kind: "tree" | "house" | LandmarkKind; x: number; z: number; r: number; yaw: number; s: number; riseT0: number; recipe?: string; region?: string };
 /** Footprint samples: centre + 4 points on the footprint circle. */
 export function footprintInk(st: InkState, p: { x: number; z: number; r: number }, t: number): number {
   let v = inkAt(st, p.x, p.z, t);
@@ -333,16 +342,22 @@ export function riseProgress(p: ScatterPiece, t: number, stepFps: number): numbe
   const k = (stepped(t, stepFps) - p.riseT0) / RISE_S;
   return Math.min(1, Math.max(0, k));
 }
-const easeOutBack = (p: number) => { const c = 1.7; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+export const easeOutBack = (p: number) => { const c = 1.7; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
 
 export type Scatter = { root: THREE.Group; pieces: ScatterPiece[]; update: (t: number) => void; dispose: () => void };
 /**
  * Villages + trees on the land along a corridor (route samples, half width in map units) and every landmark of the
  * listed regions. Instanced (one draw per part). riseT0 per piece comes from the ink state over [0, duration].
  */
+/** half size of the printed sea sheet (map units, centred on the origin): what the lens may see before the void */
+export function mapPageHalf(m: PaperMapDoc = PAPER_MAP): { x: number; z: number } {
+  return { x: ((m.bounds.lon[1] - m.bounds.lon[0]) * m.deg_units * 3) / 2, z: ((m.bounds.lat[1] - m.bounds.lat[0]) * m.deg_units * 5) / 2 };
+}
+
 export function buildScatter(kit: PaperKit, corridor: XZ[], halfWidth: number, st: InkState, duration: number, stepFps: number, opts: { seed?: number; cell?: number; landmarkRegions?: string[]; landY?: number } = {}, m: PaperMapDoc = PAPER_MAP): Scatter {
   const r = rng(opts.seed ?? 11);
-  const cell = opts.cell ?? 0.22;
+  const DM = DRESS.map;
+  const cell = opts.cell ?? DM.cell;
   const landY = opts.landY ?? LAYER.land;
   const polys = m.islands.map((i) => i.outline.map((ll) => { const p = project(ll, m); return [p.x, p.z]; }));
   const land = (x: number, z: number) => polys.some((p) => pointInPoly(x, z, p));
@@ -356,10 +371,12 @@ export function buildScatter(kit: PaperKit, corridor: XZ[], halfWidth: number, s
       const roll = r(), yaw = r() * Math.PI * 2, s = 0.8 + 0.4 * r();
       if (!near(x, z) || !land(x, z)) continue;
       // villages cluster (low-frequency noise), forest elsewhere, some cells stay open field
-      const village = vnoise(x * 0.45, z * 0.45) > 0.58;
-      if (roll < (village ? 0.15 : 0.3)) continue;
+      const village = vnoise(x * 0.45, z * 0.45) > DM.village_noise;
+      if (roll < (village ? DM.open_share[0] : DM.open_share[1])) continue;
       const kind = village && roll < 0.75 ? "house" : "tree";
-      pieces.push({ kind, x, z, r: kind === "house" ? 0.07 * s : 0.06 * s, yaw, s, riseT0: 0 });
+      const region = regionAt(unproject({ x, z }, m), m)?.id ?? "default";
+      const recipe = pickMapRecipe(kind === "house" ? "houses" : "flora", region, r());
+      pieces.push({ kind, x, z, r: kind === "house" ? 0.07 * s : 0.06 * s, yaw, s, riseT0: 0, recipe, region });
     }
   }
   for (const id of opts.landmarkRegions ?? []) {
@@ -376,47 +393,33 @@ export function buildScatter(kit: PaperKit, corridor: XZ[], halfWidth: number, s
       p.riseT0 = firstFullInk(st, { x: c.x, z: c.z, r: 0 }, 0, duration, stepFps);
     } else p.riseT0 = firstFullInk(st, p, 0, duration, stepFps);
   }
-  // ---- geometry: instanced parts
+  // ---- geometry: every piece is a recipe (config/paper_dressing.json), instanced per (recipe, region palette)
   const root = new THREE.Group();
   root.name = "paperScatter";
   const geos: THREE.BufferGeometry[] = [];
-  const cross = (shape: THREE.Shape, depth: number) => {
-    const a = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 6 });
-    a.translate(0, 0, -depth / 2);
-    const b = a.clone().rotateY(Math.PI / 2);
-    const g = mergeTwo(a, b);
-    a.dispose(); b.dispose();
-    geos.push(g);
-    return g;
-  };
-  const crownG = cross(puffs(0.16, 0.16, 3, 5), 0.008); crownG.translate(0, 0.05, 0);
-  const trunkG = cross(polygon([[-0.012, 0], [0.012, 0], [0.008, 0.07], [-0.008, 0.07]]), 0.006);
-  const wallG = new THREE.BoxGeometry(0.11, 0.07, 0.08); wallG.translate(0, 0.035, 0); geos.push(wallG);
-  const roofShape = polygon([[-0.07, 0], [0.07, 0], [0, 0.06]]);
-  const roofG = new THREE.ExtrudeGeometry(roofShape, { depth: 0.1, bevelEnabled: false }); roofG.translate(0, 0.07, -0.05); geos.push(roofG);
-  const parts: { mesh: THREE.InstancedMesh; of: ScatterPiece[] }[] = [];
-  const inst = (g: THREE.BufferGeometry, mat: THREE.Material | THREE.Material[], of: ScatterPiece[], color: (p: ScatterPiece, i: number) => string | null) => {
-    if (!of.length) return;
-    const im = new THREE.InstancedMesh(g, mat, of.length);
-    im.castShadow = true; im.receiveShadow = true;
-    const c = new THREE.Color();
-    of.forEach((p, i) => { const col = color(p, i); if (col) im.setColorAt(i, c.set(col)); });
-    root.add(im);
-    parts.push({ mesh: im, of });
-  };
-  const regColor = (p: ScatterPiece, key: "land" | "highland" | "roof" | "accent") => regionAt(unproject(p, m), m)?.palette[key] ?? MAPC.region_any;
-  const trees = pieces.filter((p) => p.kind === "tree"), houses = pieces.filter((p) => p.kind === "house");
-  const white = kit.face(PAL.paper.white);
-  inst(crownG, white, trees, (p) => "#" + new THREE.Color(regColor(p, "highland")).multiplyScalar(0.9 + 0.25 * vnoise(p.x * 3, p.z * 3)).getHexString());
-  inst(trunkG, kit.face(MAPC.trunk), trees, () => null);
-  inst(wallG, white, houses, (p) => MAPC.house_walls[Math.floor(vnoise(p.x * 9, p.z * 9) * 3.99)]);
-  inst(roofG, white, houses, (p) => regColor(p, "roof"));
-  // landmarks: real objects (few), built per kind
+  const groups = new Map<string, ScatterPiece[]>();
+  for (const p of pieces) if (p.recipe) groups.set(`${p.recipe}|${p.region}`, [...(groups.get(`${p.recipe}|${p.region}`) ?? []), p]);
+  const parts: { inst: ReturnType<typeof instanceRecipe>; of: ScatterPiece[]; k: number }[] = [];
+  for (const [key, of] of groups) {
+    const [recipe, region] = key.split("|");
+    const pal = (m.regions.find((x) => x.id === region) ?? m.regions[0]).palette;
+    const inst = instanceRecipe(kit, recipe, of.length, { seed: 3, region: pal });
+    // metres -> map units; flora a little larger so a forest reads from the travel camera
+    const k = DM.units_per_m * (of[0].kind === "tree" ? DM.flora_scale : 1);
+    root.add(inst.root);
+    parts.push({ inst, of, k });
+  }
+  // landmarks: one recipe each, scaled to the landmark height on the map
   const marks = pieces.filter((p) => p.kind !== "tree" && p.kind !== "house");
   const markObjs = marks.map((p) => {
-    const o = buildLandmark(kit, p.kind as LandmarkKind, regionAt(unproject(p, m), m)?.palette ?? m.regions[0].palette, p.x * 7 + p.z);
-    root.add(o);
-    return o;
+    const id = (DM.landmarks as Record<string, string>)[p.kind] ?? p.kind;
+    const o = buildRecipe(kit, id, { seed: Math.round(p.x * 7 + p.z), region: regionAt(unproject(p, m), m)?.palette ?? m.regions[0].palette });
+    const h = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).y;
+    const wrap = new THREE.Group();
+    wrap.add(o);
+    o.scale.setScalar(DM.landmark_h * (p.kind === "gunung_api" ? 1.6 : 1) / Math.max(1e-3, h));
+    root.add(wrap);
+    return wrap;
   });
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3();
   const place = (p: ScatterPiece, t: number, out: THREE.Matrix4) => {
@@ -430,26 +433,17 @@ export function buildScatter(kit: PaperKit, corridor: XZ[], halfWidth: number, s
     P.set(p.x, sea ? 0.004 : landY, p.z);
     return out.compose(P, Q, S);
   };
+  const KS = new THREE.Matrix4();
   const update = (t: number) => {
     for (const part of parts) {
-      part.of.forEach((p, i) => part.mesh.setMatrixAt(i, place(p, t, M4)));
-      part.mesh.instanceMatrix.needsUpdate = true;
+      KS.makeScale(part.k, part.k, part.k);
+      part.of.forEach((p, i) => part.inst.set(i, place(p, t, M4).multiply(KS)));
+      part.inst.commit();
     }
     marks.forEach((p, i) => { place(p, t, M4); M4.decompose(markObjs[i].position, markObjs[i].quaternion, markObjs[i].scale); });
   };
   update(0);
   return { root, pieces, update, dispose: () => geos.forEach((g) => g.dispose()) };
-}
-function mergeTwo(a: THREE.BufferGeometry, b: THREE.BufferGeometry): THREE.BufferGeometry {
-  const A = a.index ? a.toNonIndexed() : a, B = b.index ? b.toNonIndexed() : b;
-  const g = new THREE.BufferGeometry();
-  for (const name of ["position", "normal", "uv"]) {
-    const x = A.getAttribute(name) as THREE.BufferAttribute, y = B.getAttribute(name) as THREE.BufferAttribute;
-    const arr = new Float32Array(x.array.length + y.array.length);
-    arr.set(x.array as Float32Array, 0); arr.set(y.array as Float32Array, x.array.length);
-    g.setAttribute(name, new THREE.BufferAttribute(arr, x.itemSize));
-  }
-  return g;
 }
 
 // ---------------------------------------------------------------- landmarks (map scale: ~0.2-0.6 units tall)

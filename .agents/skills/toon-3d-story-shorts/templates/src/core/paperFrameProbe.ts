@@ -99,9 +99,23 @@ export function checkRigParts(rig: THREE.Object3D, gapFrac: number): { parts: nu
   const find = (i: number): number => (par[i] === i ? i : (par[i] = find(par[i])));
   const q = new THREE.Vector3();
   const near = (a: { vs: THREE.Vector3[] }, b: { tri: THREE.Triangle[] }) => a.vs.some((v) => b.tri.some((t) => t.closestPointToPoint(v, q).distanceTo(v) <= eps));
+  // a post that pierces a roof touches it with no vertex near the roof (a cylinder has vertices only at its ends):
+  // an edge of one part crossing a triangle of the other also joins them
+  const ray = new THREE.Ray(), hit = new THREE.Vector3(), d = new THREE.Vector3();
+  const crosses = (a: { tri: THREE.Triangle[] }, b: { tri: THREE.Triangle[] }) => {
+    const sa = a.tri.filter((_, k) => k % Math.max(1, Math.floor(a.tri.length / 240)) === 0);
+    const sb = b.tri.filter((_, k) => k % Math.max(1, Math.floor(b.tri.length / 240)) === 0);
+    for (const t of sa) for (const [p, r] of [[t.a, t.b], [t.b, t.c], [t.c, t.a]] as const) {
+      const len = d.subVectors(r, p).length();
+      if (len < 1e-9) continue;
+      ray.set(p, d.divideScalar(len));
+      for (const u of sb) if (ray.intersectTriangle(u.a, u.b, u.c, false, hit) && hit.distanceTo(p) <= len) return true;
+    }
+    return false;
+  };
   for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) {
     if (find(i) === find(j) || !geo[i].box.intersectsBox(geo[j].box)) continue;
-    if (near(geo[i], geo[j]) || near(geo[j], geo[i])) par[find(i)] = find(j);
+    if (near(geo[i], geo[j]) || near(geo[j], geo[i]) || crosses(geo[i], geo[j]) || crosses(geo[j], geo[i])) par[find(i)] = find(j);
   }
   const groups = new Map<number, number[]>();
   ms.forEach((_, i) => groups.set(find(i), [...(groups.get(find(i)) ?? []), i]));
@@ -118,6 +132,13 @@ export type SceneBands = {
   depth_layers_min: number;
   foreground_min_share: number;
   far_min_share: number;
+  /** geometry-aware far edge: a downward oblique lens cannot see past where its top ray meets the ground, so the far
+   * bin starts at min(depth_bins[2], far_reach_frac x that reach) and the set bin is compressed with it; a lens whose
+   * capped reach stays under 1 + far_min_gap (x subject) is top-down (no far field exists: not required, one layer fewer) */
+  far_reach_frac: number;
+  far_min_gap: number;
+  top_down_layers: number;
+  depth_layers_frame_share: number;  // share of a shot's sampled frames allowed under the layer count          // layers a top-down lens needs (no depth range below it: fg + subject band)
   subject_band: [number, number];   // subject height / frame height in a subject shot
   lead_min_h: number;               // lead (main character) height / frame height when the lead is in the shot
   face_min_h: number;               // head height / frame height for a face to read
@@ -131,6 +152,7 @@ export type SceneBands = {
   part_gap_frac: number;            // a rig part further than this x rig size from every other part is loose
   texel_per_px_min: number;
   shadow_texel_px_max: number;
+  draws_max?: number;            // colour-pass draw calls per frame (render speed, phase R): more = instance / merge
   subtitle_zone: [number, number];  // frame y (0 top .. 1 bottom) of the subtitle band
   movers_min: number;               // world objects that move inside one shot
   cast_limbs_min: number; cast_limb_rad: number;
@@ -149,8 +171,10 @@ export type FrameStats = {
   subjectH: number | null; subjectBox: [number, number, number, number] | null;
   leadH: number | null; headH: number | null; headY: number | null; facing: number | null; facePrinted: boolean | null; headSegments: number | null;
   layers: number; binShares: number[]; fgShare: number; farShare: number; skyShare: number;
+  farEdge: number; topDown: boolean;   // the far bin edge used (x subject distance), true = no far field exists
   practicals: number; rim: boolean; slivers: { name: string; h: number; aspect: number }[];
   texel: { role: string; perPx: number }[]; shadowTexelPx: number | null;
+  draws: number;                      // colour-pass draw calls: shown meshes the renderer would not frustum-cull, x groups
   snap: Record<string, number[]>;     // world objects in frame: uuid -> pose (for movers)
   limbs: Record<string, number[]>;    // lead joints: name -> euler (for static cast)
 };
@@ -191,6 +215,22 @@ function textureWidth(mat: THREE.Material): number {
   return w;
 }
 
+/** World bounding sphere of a mesh as three.js culls it: an instanced mesh by the sphere of ALL its instances (its
+ * geometry's sphere sits at the local origin: phase 5a, every instanced ridge / chunk piece was dropped from the depth
+ * rays once the giant map moved the route ~100 units off the origin). false = an empty instanced mesh. */
+function meshSphere(m: THREE.Mesh, out: THREE.Sphere): boolean {
+  const im = m as unknown as THREE.InstancedMesh;
+  if (im.isInstancedMesh) {
+    if (im.count === 0) return false;
+    if (!im.boundingSphere) im.computeBoundingSphere();
+    out.copy(im.boundingSphere!).applyMatrix4(m.matrixWorld);
+    return true;
+  }
+  if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+  out.copy(m.geometry.boundingSphere!).applyMatrix4(m.matrixWorld);
+  return true;
+}
+
 /** Everything the gates need about one frame. cam must be updated (matrixWorld + projection). */
 export function probeFrame(root: THREE.Object3D, cam: THREE.PerspectiveCamera, frame: number, b: SceneBands, frameW = 1080, frameH = 1920): FrameStats {
   root.updateMatrixWorld(true);
@@ -203,9 +243,19 @@ export function probeFrame(root: THREE.Object3D, cam: THREE.PerspectiveCamera, f
   root.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh || !shown(m) || roleOf(m) === "ignore") return;
-    if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
-    sph.copy(m.geometry.boundingSphere!).applyMatrix4(m.matrixWorld);
+    if (!meshSphere(m, sph)) return;
     if (frustum.intersectsSphere(sph)) meshes.push(m);
+  });
+  // draw calls as three.js issues them: every shown mesh that survives frustum culling (or opts out of it), one per
+  // material group (a multi-material extrude = 2+). Instanced meshes count once.
+  let draws = 0;
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || !shown(m)) return;
+    const im = m as unknown as THREE.InstancedMesh;
+    if (im.isInstancedMesh && im.count === 0) return;
+    if (m.frustumCulled && (!meshSphere(m, sph) || !frustum.intersectsSphere(sph))) return;
+    draws += Array.isArray(m.material) ? Math.max(1, m.geometry.groups.length) : 1;
   });
   // subject: hero; its distance sets the depth bins
   const heroes = byRole.get("hero") ?? [];
@@ -218,7 +268,21 @@ export function probeFrame(root: THREE.Object3D, cam: THREE.PerspectiveCamera, f
   // rays
   const [nx, ny] = b.rays;
   const ray = new THREE.Raycaster();
-  const edges = b.depth_bins;
+  // reach: how far the top row can see before the ground stops it (x subject distance; Infinity = horizon in frame)
+  const grounds = meshes.filter((m) => roleOf(m) === "ground");
+  let reach = 0;
+  for (let i = 0; i < nx && subjectDist; i += Math.max(1, Math.floor(nx / 6))) {
+    ray.setFromCamera(new THREE.Vector2(((i + 0.5) / nx) * 2 - 1, 1 - 0.5 / ny * 2), cam);
+    const g = ray.intersectObjects(grounds, false)[0];
+    reach = Math.max(reach, g ? g.distance / subjectDist : Infinity);
+  }
+  if (!subjectDist) reach = Infinity;
+  const edges = b.depth_bins.slice();
+  const cap = reach * (b.far_reach_frac ?? 1);
+  // the bins above the subject (1 .. depth_bins[2]) are compressed into what the lens can reach (1 .. cap): the set
+  // stays between subject and far, far = the last stretch before the top ray meets the ground
+  const topDown = cap < 1 + (b.far_min_gap ?? 0);
+  if (!topDown && cap < edges[2]) { edges[1] = 1 + ((cap - 1) * (edges[1] - 1)) / (edges[2] - 1); edges[2] = cap; }
   const bins = new Array(edges.length + 1).fill(0);
   let fg = 0, far = 0, sky = 0, n = 0;
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
@@ -233,7 +297,7 @@ export function probeFrame(root: THREE.Object3D, cam: THREE.PerspectiveCamera, f
     const k = edges.findIndex((e) => rel < e);
     bins[k < 0 ? edges.length : k]++;
     if (rel < edges[0]) fg++;
-    if (rel >= edges[Math.min(2, edges.length - 1)]) far++;
+    if (!topDown && rel >= edges[Math.min(2, edges.length - 1)]) far++;
   }
   const binShares = bins.map((c) => c / n);
   const layers = binShares.filter((s) => s >= b.layer_min_share).length;
@@ -327,8 +391,8 @@ export function probeFrame(root: THREE.Object3D, cam: THREE.PerspectiveCamera, f
   });
   return {
     frame, subjectDist, subjectH: hFrac(subjectBox), subjectBox, leadH: hFrac(leadBox), headH, headY, facing, facePrinted, headSegments,
-    layers, binShares: binShares.map((s) => +s.toFixed(3)), fgShare: +(fg / n).toFixed(3), farShare: +(far / n).toFixed(3), skyShare: +(sky / n).toFixed(3),
-    practicals, rim, slivers, texel, shadowTexelPx, snap, limbs,
+    layers, binShares: binShares.map((s) => +s.toFixed(3)), fgShare: +(fg / n).toFixed(3), farShare: +(far / n).toFixed(3), skyShare: +(sky / n).toFixed(3), farEdge: +Math.min(99, edges[2]).toFixed(2), topDown,
+    practicals, rim, slivers, texel, shadowTexelPx, draws, snap, limbs,
   };
 }
 
@@ -341,12 +405,15 @@ export function checkShotFrames(stats: FrameStats[], b: SceneBands, opts: { shot
   const out: ProbeIssue[] = [];
   const bad = (pred: (s: FrameStats) => boolean) => stats.filter(pred).map((s) => s.frame);
   const tag = `shot ${opts.shot}`;
-  let f = bad((s) => s.layers < b.depth_layers_min);
-  if (f.length) out.push({ code: "PAPER_DEPTH_LAYERS", frame: f[0], finding: ["B3"], msg: `${tag}: ${Math.min(...stats.map((s) => s.layers))} depth layer(s) < ${b.depth_layers_min} on ${span(f)} — FIX: dress foreground / subject / set / far silhouettes (paperDressing layers)` });
+  const need = (s: FrameStats) => (s.topDown ? (b.top_down_layers ?? b.depth_layers_min - 1) : b.depth_layers_min);   // a top-down lens has no depth range
+  // per SHOT (REF_ANALYSIS 8: every shot has 4 layers): a shot fails when more than depth_layers_frame_share of its
+  // sampled frames lack them (a passing transition frame is not the shot)
+  let f = bad((s) => s.layers < need(s));
+  if (f.length > stats.length * (b.depth_layers_frame_share ?? 0)) out.push({ code: "PAPER_DEPTH_LAYERS", frame: f[0], finding: ["B3"], msg: `${tag}: ${Math.min(...stats.map((s) => s.layers))} depth layer(s) < ${b.depth_layers_min} (top-down: ${b.top_down_layers}) on ${span(f)} — FIX: dress foreground / subject / set / far silhouettes (paperDressing layers)` });
   f = bad((s) => s.fgShare < b.foreground_min_share);
   if (f.length > stats.length / 2) out.push({ code: "PAPER_NO_FOREGROUND", frame: f[0], finding: ["B4"], msg: `${tag}: no foreground object (< ${b.foreground_min_share * 100} % of the frame nearer than ${b.depth_bins[0]}x the subject) on ${span(f)} — FIX: an occluder passes the frame edge (rock, post, leaves, smoke card)` });
-  f = bad((s) => s.farShare < b.far_min_share);
-  if (f.length > stats.length / 2) out.push({ code: "PAPER_FAR_EMPTY", frame: f[0], finding: ["B9"], msg: `${tag}: the far field is empty (< ${b.far_min_share * 100} % far objects) on ${span(f)} — FIX: layered silhouettes (town, cliffs, mountains) behind the set` });
+  f = bad((s) => !s.topDown && s.farShare < b.far_min_share);
+  if (f.length > stats.filter((s) => !s.topDown).length / 2) out.push({ code: "PAPER_FAR_EMPTY", frame: f[0], finding: ["B9"], msg: `${tag}: the far field is empty (< ${b.far_min_share * 100} % far objects) on ${span(f)} — FIX: layered silhouettes (town, cliffs, mountains) behind the set` });
   if (opts.subjectShot) {
     f = bad((s) => s.subjectH !== null && (s.subjectH < b.subject_band[0] || s.subjectH > b.subject_band[1]));
     if (f.length) out.push({ code: "PAPER_SUBJECT_SIZE", frame: f[0], finding: ["F1"], msg: `${tag}: subject ${stats.find((s) => s.frame === f[0])!.subjectH!.toFixed(2)} of the frame height, band ${b.subject_band.join("-")} (reference 20-60 %) on ${span(f)} — FIX: camera distance / framing per shot size (paperShot)` });
@@ -373,6 +440,8 @@ export function checkShotFrames(stats: FrameStats[], b: SceneBands, opts: { shot
   const tx = stats.flatMap((s) => s.texel.filter((t) => t.perPx < b.texel_per_px_min).map((t) => ({ ...t, frame: s.frame })));
   if (tx.length) out.push({ code: "PAPER_TEXEL_LOW", frame: tx[0].frame, finding: ["C11", "J2"], msg: `${tag}: ${tx[0].role} texture gives ${tx[0].perPx} texel per screen pixel (< ${b.texel_per_px_min}): blurred print at 1080x1920 — FIX: atlas / print textures >= 2048 px, tiled motif repeat` });
   const st = stats.filter((s) => s.shadowTexelPx !== null && s.shadowTexelPx > b.shadow_texel_px_max);
+  const dr = b.draws_max ? stats.filter((s) => s.draws > b.draws_max!) : [];
+  if (dr.length) out.push({ code: "PAPER_RENDER_BUDGET", frame: dr[0].frame, finding: ["J5"], msg: `${tag}: ${Math.max(...dr.map((s) => s.draws))} draw calls in one frame (> ${b.draws_max}) on ${span(dr.map((s) => s.frame))}: slow cloud render — FIX: instance repeated recipes (paperScatter), merge static cards per piece` });
   if (st.length) out.push({ code: "PAPER_SHADOW_SOFT", frame: st[0].frame, finding: ["E5", "J3"], msg: `${tag}: one shadow texel = ${st[0].shadowTexelPx} screen px at the subject (> ${b.shadow_texel_px_max}): mushy, broken contact shadows — FIX: tighter shadow camera around the subject / cascades / larger map` });
   // shot-level: world life and acting
   const movers = new Set<string>();

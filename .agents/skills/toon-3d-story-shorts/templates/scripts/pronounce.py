@@ -153,14 +153,28 @@ def spoken_text(units: list[tuple[list[str], list[str]]]) -> str:
     return " ".join(w for _, sw in units for w in sw)
 
 
+def _is_tag_unit(src: list[str]) -> bool:
+    # A [...] audio-tag token is its own unit in convert(); the tag's
+    # characters are filtered out of the alignment before regroup
+    # (_words_from_alignment / filter_alignment_tags), so it consumes no
+    # alignment token and emits no word.
+    return len(src) == 1 and bool(re.fullmatch(r"\[[^\]]*\]", src[0]))
+
+
 def regroup(units: list[tuple[list[str], list[str]]], aligned: list[dict]) -> list[dict]:
     """Map the engine's aligned SPOKEN words back onto the ORIGINAL words (same count in == same count out per unit).
-    If the alignment word count differs from what we sent, return it untouched (never invent timings)."""
-    need = sum(len(sw) for _, sw in units)
+    If the alignment word count differs from what we sent, return it untouched (never invent timings).
+    Tag units are skipped: the alignment reaching here has tags filtered out, so counting them in `need`
+    used to count-mismatch on every tagged line — invisible when spoken == written, but on a tagged line
+    with a pronunciation expansion (L7 tiba-tiba-desember: "[laughs] Pak RT ..." -> "er té") the spoken
+    tokens leaked into words.json as "er"/"té" instead of regrouping to the written "RT"."""
+    need = sum(len(sw) for src, sw in units if not _is_tag_unit(src))
     if len(aligned) != need:
         return aligned
     out, k = [], 0
     for src, sw in units:
+        if _is_tag_unit(src):
+            continue
         chunk = aligned[k:k + len(sw)]
         k += len(sw)
         s, e = float(chunk[0]["s"]), float(chunk[-1]["e"])
@@ -218,6 +232,16 @@ def self_test() -> int:
     back2 = regroup(units2, [{"word": w, "s": i * 0.2, "e": i * 0.2 + 0.18} for i, w in enumerate(sw2)])
     assert [w["word"] for w in back2] == ["itu", "loss", "aversion", "lho"] and back2[1]["e"] <= back2[2]["s"] + 1e-9, back2
     assert regroup(units, aligned[:-1]) == aligned[:-1], "count mismatch -> untouched, never invented"
+    # tagged line + acronym expansion: the tag consumes no alignment token
+    # (alignment has tags filtered out), so RT still regroups to one word.
+    # (L7 tiba-tiba-desember: "[laughs] Pak RT nulis lagi" used to leak "er"/"té".)
+    units3 = convert("[laughs] Pak RT nulis lagi", t)
+    sw3 = [w for w in spoken_text(units3).split() if not w.startswith("[")]
+    back3 = regroup(units3, [{"word": w, "s": i * 0.2, "e": i * 0.2 + 0.18} for i, w in enumerate(sw3)])
+    assert [w["word"] for w in back3] == ["Pak", "RT", "nulis", "lagi"], back3
+    assert back3[1]["s"] == 0.2 and abs(back3[1]["e"] - 0.58) < 1e-9, back3  # RT spans er + té
+    unfiltered = [{"word": w, "s": i * 0.2, "e": i * 0.2 + 0.18} for i, w in enumerate(spoken_text(units3).split())]
+    assert regroup(units3, unfiltered) == unfiltered, "unfiltered alignment (tag present) still fails closed, untouched"
     assert unknown_tokens("Pak RT dan BPJS di ATM", t) == ["ATM", "BPJS"]
     lex = load_lexicon()
     assert "RT" in lex and "loss aversion" in lex, "shipped lexicon must cover the basics"

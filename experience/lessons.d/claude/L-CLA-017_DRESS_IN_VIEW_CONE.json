@@ -1,14 +1,14 @@
 {
- "id": "L-CLA-017_DRESS_IN_VIEW_CONE",
- "category": "qa",
- "severity": "high",
- "weight": 1.0,
- "recurrence": 1,
- "origin_episodes": [],
- "status": "active",
- "defect_class": "PAPER_DRESSING_OUTSIDE_LENS",
- "enforced_by_gate": "scripts/qa_paper_travel.mjs [PAPER_DEPTH_LAYERS] [PAPER_NO_FOREGROUND] [PAPER_FAR_EMPTY] via src/core/paperFrameProbe.ts + --hits <frame> diagnostic",
- "rule": "Dress a 9:16 shot from the real lens poses, not in rings around the stage: sample the camera path, put foreground pieces on the view line at 0.3-0.5x the subject distance straddling a frame edge (inner edge off the centre line), mid pieces behind the subject inside the compressed set band, far silhouettes just before the top ray's reach and tall enough to clear it. Test every piece as a stack of spheres against every lens->subject sightline of the shot (fg may wipe briefly, mid/far never). Order the passes fg -> far -> mid, and let far silhouettes overlap one another (a layered ridge) or the first views' mountains block the later ones. Tune with the per-ray hit map (--hits), not by eye.",
- "qa_evidence": "2026-12-07 phase 5: rings missed the 16 deg-wide lens; fixes found on --hits maps: island volcano filled the frame, clouds outside the frame, a house on the camera orbit, fg props under the frame bottom, far placements 19-24 rejected per view by far-vs-far collision. After: set DEPTH_LAYERS passes on all sampled frames.",
- "gate_change": "src/core/paperDressing.ts (buildSetDressing passes, cutsSight, free skip), config/paper_dressing.json set.*, src/core/paperTravel.ts (camSamples, sight3d), src/lab/paperworld/travelProbe.ts debugHits"
+  "id": "L-CLA-017_DRESS_IN_VIEW_CONE",
+  "category": "qa",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [],
+  "status": "active",
+  "defect_class": "PAPER_DRESSING_OUTSIDE_LENS",
+  "enforced_by_gate": "scripts/qa_paper_travel.mjs [PAPER_DEPTH_LAYERS] [PAPER_NO_FOREGROUND] [PAPER_FAR_EMPTY] via src/core/paperFrameProbe.ts + --hits <frame> diagnostic",
+  "rule": "Dress a 9:16 shot from the real lens poses, not in rings around the stage: sample the camera path, put foreground pieces on the view line at 0.3-0.5x the subject distance straddling a frame edge (inner edge off the centre line), mid pieces behind the subject inside the compressed set band, far silhouettes just before the top ray's reach and tall enough to clear it. Test every piece as a stack of spheres against every lens->subject sightline of the shot (fg may wipe briefly, mid/far never). Order the passes fg -> far -> mid, and let far silhouettes overlap one another (a layered ridge) or the first views' mountains block the later ones. Tune with the per-ray hit map (--hits), not by eye.",
+  "qa_evidence": "2026-12-07 phase 5: rings missed the 16 deg-wide lens; fixes found on --hits maps: island volcano filled the frame, clouds outside the frame, a house on the camera orbit, fg props under the frame bottom, far placements 19-24 rejected per view by far-vs-far collision. After: set DEPTH_LAYERS passes on all sampled frames.",
+  "gate_change": "src/core/paperDressing.ts (buildSetDressing passes, cutsSight, free skip), config/paper_dressing.json set.*, src/core/paperTravel.ts (camSamples, sight3d), src/lab/paperworld/travelProbe.ts debugHits"
 }

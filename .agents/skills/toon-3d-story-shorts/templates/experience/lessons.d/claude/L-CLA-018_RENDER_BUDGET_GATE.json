@@ -1,0 +1,16 @@
+{
+  "id": "L-CLA-018_RENDER_BUDGET_GATE",
+  "category": "qa",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "status": "active",
+  "defect_class": "PAPER_RENDER_BUDGET",
+  "enforced_by_gate": "scripts/qa_paper_travel.mjs [PAPER_RENDER_BUDGET] via src/core/paperFrameProbe.ts draws + --quality-self-test (1000 loose vs instanced cards)",
+  "rule": "A planned gate that does not exist is not a gate: J5 named [PAPER_RENDER_BUDGET] but nothing counted the cost. Count colour-pass draw calls per probed frame as three.js issues them (shown, not frustum-culled, one per material group, an InstancedMesh once) and cap them in config (draws_max); dense dressing must be instanced or merged rather than grow the count silently.",
+  "qa_evidence": "2026-12-07 phase 5: the landing grew to 727 draws at touchdown (map 300, reveal 340) with no check; the self-test fails on 1000 loose cards and passes the same cards instanced.",
+  "gate_change": "src/core/paperFrameProbe.ts (FrameStats.draws, draws_max), config/paper_quality.json scene.draws_max, src/lab/paperworld/travelProbe.ts crowd self-test"
+}

@@ -44,7 +44,7 @@ LEGACY_BUILTINS = {"bridge", "town", "lampu"}
 CONTEXT_DOMAIN_RULES: dict[str, tuple[str, list[str]]] = {
     "bengkel": (r"\bbengkel\b|\btambal ban\b|\bmontir\b|\boli\b", ["wrench", "drill", "tyre", "generator", "bengkel", "workshop", "rollershutter", "barrel"]),
     "pasar": (r"\bpasar\b|\blapak\b|\bsayur\b|\bpedagang\b", ["market", "stall", "bananas", "crate", "cardboard", "cart", "pasar", "cashregister"]),
-    "warung": (r"\bwarung\b|\bkedai\b|\bkopi\b|\bgorengan\b|\bbakso\b", ["warung", "coffeecart", "kettle", "stove", "stall", "cart", "wooden_chair", "wooden_table"]),
+    "warung": (r"\bwarung\b|\bkedai\b|\bkopi\b|\bgorengan\b|\bbakso\b", ["warung", "coffeecart", "kettle", "stove", "stall", "cart", "wooden_chair", "wooden_table", "cangkir"]),  # "cangkir" (L-MUS-016): SCRIPT.md "kopi/ngopi" memicu domain ini tapi dunia yang sah-sah saja punya cangkir_kopi, bukan warung utuh — token list tidak mengenal kata Indonesianya (false positive substansi, hard fail harfiah).
     "sekolah": (r"\bsekolah\b|\bkelas\b|\bguru\b|\bmurid\b", ["school", "classroom", "schoolchair", "schooldesk", "chalkboard"]),
     "sungai_pantai": (r"\bdermaga\b|\bpantai\b|\bnelayan\b|\bperahu\b|\bsungai\b", ["pier", "boat", "canoe", "stilt", "water", "boulder", "coast"]),
     "sawah_kebun": (r"\bsawah\b|\bkebun\b|\bpetani\b|\bpanen\b|\bsaung\b", ["bamboo", "mud", "fern", "shrub", "boulder", "sawah", "saung", "limasan"]),
@@ -464,6 +464,11 @@ def resolve_prev_episode(slug: str):
 ACTIONS_POOL = int(os.environ.get("ACTIONS_POOL", "40"))
 MAX_SHARDS = 20
 
+# B2 (Fase 1 quick wins, L-MUS-014) — parallel stills dispatches (matrix 3).
+# 1 = legacy single dispatch. The workflow file needs NO change: each dispatch
+# is a separate run of render-stills.yml with its own frame chunk.
+STILLS_JOBS = 3
+
 
 def trigger_and_wait_workflow(workflow: str, fields: dict[str, str], poll_sec: int = 12, ref: str | None = None) -> str:
     """Dispatch a workflow and wait for THIS dispatch's run. Every dispatch carries a unique dispatch_id that the
@@ -564,6 +569,34 @@ MOVING_CAMERA_HELPERS = (
     "crashZoomShot", "orbitArcShot", "followTrackShot", "parallaxRevealShot",
     "craneSweepShot", "driftCam", "slidingShot", "dollyShot",
 )
+
+
+def split_frames(frames_arg: str, n: int) -> list[str]:
+    """Split a comma-separated frame list into n contiguous chunks (drops empties)."""
+    frames = [f for f in (s.strip() for s in frames_arg.split(",")) if f]
+    if n <= 1 or len(frames) <= 1:
+        return [",".join(frames)] if frames else []
+    size = (len(frames) + n - 1) // n
+    return [",".join(frames[i:i + size]) for i in range(0, len(frames), size)]
+
+
+def dispatch_stills_parallel(comp: str, frames_arg: str, jobs: int = STILLS_JOBS) -> list[str]:
+    """Dispatch render-stills.yml in `jobs` parallel runs (one frame chunk each) and
+    wait for all of them. Each call to trigger_and_wait_workflow generates its own
+    dispatch_id, so parallel lanes never wait on each other's runs. Returns the
+    list of run_ids (one per chunk)."""
+    from concurrent.futures import ThreadPoolExecutor
+    chunks = split_frames(frames_arg, jobs)
+    with ThreadPoolExecutor(max_workers=len(chunks)) as pool:
+        futures = [
+            pool.submit(trigger_and_wait_workflow, "render-stills.yml", {
+                "comp": comp,
+                "frames": chunk,
+                "scale": "1",
+            }, poll_sec=10)
+            for chunk in chunks
+        ]
+        return [f.result() for f in futures]
 
 
 def stills_frames_for_slug(slug: str) -> str:
@@ -718,13 +751,16 @@ def lab_dead_params(sweep: str, out_dir: str) -> None:
     print("[SWEEP_LIVE] every variant pair with different props differs in pixels", flush=True)
 
 
-def lab_static_gates(cfg: dict) -> None:
+def lab_static_gates(cfg: dict, user_override: str | None = None) -> None:
     """T0 gates of a lab before any cloud job. A travel lab (lab.json kind "travel": the paper-plane map flight,
     src/lab/paperworld/TravelLab.tsx) has no story-fixture shots: its own gate replaces continuity / mood / sound."""
     run(["node", "scripts/qa_paperworld.mjs"])
     run(["node", "scripts/qa_paperlab_framing.mjs"])
     if cfg.get("kind") == "travel":
-        run(["node", "scripts/qa_paper_travel.mjs"])
+        # a user-asked preview may look at a flight whose later-phase gates still fail (recorded in lab_trigger.json)
+        res = run(["node", "scripts/qa_paper_travel.mjs"], check=user_override is None)
+        if user_override and res.returncode:
+            print(f"[LAB_GATE_NOT_GREEN] travel gate exit {res.returncode} -> USER OVERRIDE: {user_override!r}", flush=True)
         # the flight's sound (plan 3b): cue sheet + travel sync, its mix, then the generic sound gate
         d = pathlib.Path("out/lab/paperworld")
         d.mkdir(parents=True, exist_ok=True)
@@ -736,12 +772,22 @@ def lab_static_gates(cfg: dict) -> None:
     paper_mood_sound_gates(cfg)
 
 
-def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames: str | None) -> None:
+def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames: str | None, user_override: str | None = None) -> None:
     cfg = lab_config(lab)
-    lab_static_gates(cfg)
+    lab_static_gates(cfg, user_override)
     if sweep and not os.path.exists(sweep):
         raise RuntimeError(f"[SWEEP_SCHEMA] sweep file {sweep} not found (it must be committed on the dispatched ref)")
-    frames_arg = frames or ",".join(str(p["frame"]) for p in cfg["probes"])
+    # a sweep that is not a look sweep (a review board: frame N = page N) carries its own frames; the lab's probe
+    # frames would clamp every page to the last one
+    sweep_frames = None
+    if sweep:
+        with open(sweep, encoding="utf-8") as fh:
+            sf = json.load(fh).get("frames")
+        if sf is not None:
+            if not (isinstance(sf, list) and sf and all(isinstance(x, int) and x >= 0 for x in sf)):
+                raise RuntimeError(f"[SWEEP_SCHEMA] {sweep}: frames must be a non-empty list of frame numbers")
+            sweep_frames = ",".join(str(x) for x in sf)
+    frames_arg = frames or sweep_frames or ",".join(str(p["frame"]) for p in cfg["probes"])
     t0 = time.time()
     run_id = trigger_and_wait_workflow("render-stills.yml", {
         "comp": cfg["comp"], "frames": frames_arg, "scale": scale, "sweep": (sweep or "").replace("\\", "/"),
@@ -754,7 +800,10 @@ def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames:
     ref_dir = cfg.get("ref_frames")  # a new lab (e.g. paperworld/travel) has no reference frames yet: sheet without refs
     run([sys.executable, "scripts/sweep_sheet.py", stills, sheet, *(["--ref-dir", ref_dir] if ref_dir and os.path.isdir(ref_dir) else [])])
     lab_probe_dirs(cfg, stills, out_dir)
-    if cfg.get("ref_frames") and os.path.isdir(cfg["ref_frames"]):
+    if not os.path.isdir(os.path.join(out_dir, "probes")):
+        # frames that are not probe frames (a review board, a page sweep): nothing to pair with the references
+        print(f"[LAB MEASURE SKIPPED] {lab}: none of the frames is a probe frame (board / page stills)", flush=True)
+    elif cfg.get("ref_frames") and os.path.isdir(cfg["ref_frames"]):
         lab_measure(cfg, out_dir)
     else:
         print(f"[LAB MEASURE SKIPPED] {lab}: no ref_frames dir yet (the user's eye judges these stills)", flush=True)
@@ -762,7 +811,7 @@ def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames:
         lab_dead_params(sweep, out_dir)
     media = lab_media_gate(cfg, out_dir, scale, stills=stills)
     with open(os.path.join(out_dir, "lab_trigger.json"), "w", encoding="utf-8") as fh:
-        json.dump({"via": "scripts/check_and_render.py --stage lab-stills", "lab": lab, "run_id": run_id, "ref": ref,
+        json.dump({"via": "scripts/check_and_render.py --stage lab-stills", "lab": lab, "user_override": user_override, "run_id": run_id, "ref": ref,
                    "sweep": sweep, "frames": frames_arg, "scale": scale, "media_gate": media,
                    "wall_s": round(time.time() - t0)}, fh, indent=2)
     print(f"[LAB STILLS READY] {stills} | sheet: {sheet} | wall {round(time.time() - t0)} s | next: "
@@ -805,9 +854,12 @@ def lab_clip(lab: str, frame_start: int, frame_end: int, ref: str | None, scale:
     out_name = f"lab-{re.sub(r'[^A-Za-z0-9_.-]+', '-', lab)}-f{frame_start}-{frame_end}.mp4"
     if not re.fullmatch(r"[A-Za-z0-9_.-]+\.mp4", out_name):
         raise RuntimeError(f"[CLIP_OUT_NAME] '{out_name}' is not a bare file name — FIX: sanitise the lab id")
+    # phase R: the render config the bench proved EQUAL + faster for lab clips (config/render_bench.json adopted.lab)
+    lab_gl = json.load(open("config/render_bench.json", encoding="utf-8")).get("adopted", {}).get("lab") or {}
     run_id = trigger_and_wait_workflow("render-sharded.yml", {
         "comp": comp or cfg["comp"], "frame_start": str(frame_start), "frame_end": str(frame_end), "scale": scale,
-        "crf": "18", "shards": "4", "concurrency": "2", "out_name": out_name, "checklist_green": "clip",
+        "crf": "18", "shards": "4", "concurrency": str(lab_gl.get("tabs", 2)), "out_name": out_name, "checklist_green": "clip",
+        "gl": lab_gl.get("gl", "swangle"), "multiproc": str(lab_gl.get("multi", 0)),
     }, poll_sec=15, ref=ref)
     out_dir = os.path.join("out", "lab", lab, run_id)
     os.makedirs(out_dir, exist_ok=True)
@@ -822,11 +874,53 @@ def lab_clip(lab: str, frame_start: int, frame_end: int, ref: str | None, scale:
           f"<clip> --against <reference.mp4>", flush=True)
 
 
+def render_bench(comps: str, ref: str | None, only: str | None = None, run_id: str | None = None) -> None:
+    """MASTER_PLAN phase R: dispatch render-bench.yml with the grid of config/render_bench.json x the comp ranges
+    (COMP:a-b, comma separated), download every config's timing + frames to out/bench/<run>/ and print the table;
+    the quality verdict of each faster config is scripts/qa_paper_opt_quality.py (run by this stage)."""
+    grid = json.load(open("config/render_bench.json", encoding="utf-8"))
+    pairs = []
+    for c in comps.split(","):
+        comp, rng = c.strip().split(":")
+        pairs.append((comp, rng))
+    cfgs = [c for c in grid["configs"] if not only or c["id"] in only.split(",") or c["id"] == grid["baseline"]]
+    variants = [{"label": f"{c['id']}__{comp}", "comp": comp, "frames": rng, "scale": str(grid["scale"]), "gl": c["gl"],
+                 "tabs": c["tabs"], "multi": c["multi"], "mesa": c["mesa"]} for comp, rng in pairs for c in cfgs]
+    if len(variants) > 30:
+        raise RuntimeError(f"[BENCH_TOO_BIG] {len(variants)} jobs > 30 — FIX: fewer comps / --bench-only")
+    try:
+        if run_id:   # re-judge a finished run (no new job)
+            raise RuntimeError(f"run {run_id} given")
+        run_id = trigger_and_wait_workflow("render-bench.yml", {"variants": json.dumps(variants, separators=(",", ":"))}, poll_sec=20, ref=ref)
+    except RuntimeError as exc:  # a config that cannot start (e.g. no Vulkan) fails its job only; keep the others
+        run_id = re.search(r"run (\d+)", str(exc)).group(1) if re.search(r"run (\d+)", str(exc)) else None
+        print(f"[RENDER_BENCH] run not fully green ({exc}); downloading what finished", flush=True)
+        if not run_id:
+            raise
+    out_dir = os.path.join("out", "bench", run_id)
+    os.makedirs(out_dir, exist_ok=True)
+    # one artifact per call: a single all-artifact download stalled mid-way (2026-12-07, 9/16 artifacts)
+    for v in variants:
+        if not os.path.exists(os.path.join(out_dir, f"bench-{v['label']}", "timing.json")):
+            run(["gh", "run", "download", run_id, "-n", f"bench-{v['label']}", "-D", os.path.join(out_dir, f"bench-{v['label']}")], check=False)
+    rows = []
+    for v in variants:
+        tj = os.path.join(out_dir, f"bench-{v['label']}", "timing.json")
+        r = json.load(open(tj, encoding="utf-8")) if os.path.exists(tj) else {"ok": False, "error": "no artifact"}
+        rows.append((v["label"], r))
+        print(f"  {v['label']:<34} " + (f"{r['s_per_frame']:6.2f} s/frame  warm {r.get('warm_s', 0):5.1f}s"
+                                        if r.get("ok") else f"FAILED {str(r.get('error', ''))[:90]}"), flush=True)
+    json.dump({"run_id": run_id, "grid": grid, "variants": variants, "results": dict(rows)},
+              open(os.path.join(out_dir, "bench_summary.json"), "w", encoding="utf-8"), indent=1)
+    run([sys.executable, "scripts/qa_paper_opt_quality.py", "--bench", out_dir], check=False)
+    print(f"[RENDER_BENCH READY] {out_dir}/bench_summary.json", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--slug", default=None)
     ap.add_argument("--comp", default=None)
-    ap.add_argument("--stage", choices=["preflight", "stills", "render", "all", "lab-stills", "clip"], default="preflight")
+    ap.add_argument("--stage", choices=["preflight", "stills", "render", "all", "lab-stills", "clip", "render-bench"], default="preflight")
     ap.add_argument("--lab", default=None, help="style-lab id (docs/style_lab/<lab>/lab.json) for --stage lab-stills|clip")
     ap.add_argument("--sweep", default=None, help="lab-stills: repo path to a sweep JSON (L167)")
     ap.add_argument("--scale", default="0.5", help="lab stages: render scale (default 0.5 = like the reference)")
@@ -835,16 +929,25 @@ def main():
     ap.add_argument("--frames", default=None, help="Comma-separated frame list for the stills stage; when omitted, auto-generated from the story SHOTS (mid-shot per shot + u~=0.05/0.95 for moving-camera shots)")
     ap.add_argument("--frame-end", type=int, default=0)
     ap.add_argument("--shards", type=int, default=0, help="render: shard count (0 = adaptive from the free job slots of the account pool)")
-    ap.add_argument("--user-override", default=None, help="clip: the user's own words asking for a clip before the probe grid is green (recorded in clip_trigger.json)")
+    ap.add_argument("--stills-jobs", type=int, default=STILLS_JOBS, help="stills: parallel render-stills.yml dispatches (default 3; 1 = legacy single dispatch)")
+    ap.add_argument("--user-override", default=None, help="clip / lab-stills: the user's own words asking for a clip before the probe grid is green (recorded in clip_trigger.json)")
     ap.add_argument("--rebuild-audio", action="store_true")
     ap.add_argument("--legacy", action="store_true", help="Exempt frozen historical pre-v3.3 episode from new-episode novelty locks")
+    ap.add_argument("--bench-comps", default=None, help="render-bench: COMP:a-b[,COMP:a-b] frame ranges to time")
+    ap.add_argument("--bench-run", default=None, help="render-bench: judge this finished run id again (no dispatch)")
+    ap.add_argument("--bench-only", default=None, help="render-bench: comma list of config ids (baseline always added)")
     args = ap.parse_args()
 
+    if args.stage == "render-bench":
+        if not args.bench_comps:
+            ap.error("--bench-comps is required for --stage render-bench")
+        render_bench(args.bench_comps, args.ref, args.bench_only, args.bench_run)
+        return
     if args.stage in ("lab-stills", "clip"):
         if not args.lab:
             ap.error("--lab is required for --stage lab-stills|clip")
         if args.stage == "lab-stills":
-            lab_stills(args.lab, args.sweep, args.scale, args.ref, args.frames)
+            lab_stills(args.lab, args.sweep, args.scale, args.ref, args.frames, args.user_override)
         else:
             lab_clip(args.lab, args.frame_start, args.frame_end, args.ref, args.scale, args.comp, args.user_override)
         return
@@ -858,14 +961,13 @@ def main():
         # L131: never fall back to the old 5-frame default — a shot with
         # no still is a shot nobody reviewed.
         frames_arg = args.frames or stills_frames_for_slug(args.slug)
-        run_id = trigger_and_wait_workflow("render-stills.yml", {
-            "comp": args.comp,
-            "frames": frames_arg,
-            "scale": "1",
-        }, poll_sec=10)
+        # B2 (Fase 1): 3 parallel stills dispatches (one frame chunk each) —
+        # same stills, same scale, only the schedule is parallel (~23 -> ~10 min).
+        run_ids = dispatch_stills_parallel(args.comp, frames_arg, jobs=args.stills_jobs)
         out_stills = os.path.join("out", "qa", args.slug, "stills")
         os.makedirs(out_stills, exist_ok=True)
-        run(["gh", "run", "download", run_id, "-n", "stills", "-D", out_stills])
+        for run_id in run_ids:
+            run(["gh", "run", "download", run_id, "-n", "stills", "-D", out_stills])
         run([sys.executable, "scripts/qa_stills.py", out_stills])
         # S7 (L076): the grid must cover EVERY shot including the callback
         # beat, and carry 1 comparison frame vs the previous episode.

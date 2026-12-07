@@ -1,0 +1,24 @@
+{
+  "episode_id": "tiba-tiba-desember",
+  "date": "2026-12-07",
+  "mp4": "out/final/tiba-tiba-desember/tiba-tiba-desember-1080p.mp4",
+  "dimensions": {
+    "dim1": 8.0,
+    "dim2": 8.5,
+    "dim3": 8.5,
+    "dim4": 8.5,
+    "dim5": 8.5,
+    "dim6": 8.5,
+    "dim7": 8.0
+  },
+  "notes": {
+    "dim1": "Balai desa world reads as a real place: SitePlan v2 (aula + ruang rapat annex + teras + halaman), bale + toga + pos ronda signatures visible in S25 (f1851), rooms enclosed with solid ceilings (aula f114, ruang rapat f1293), no road-into-wall issues. Minus: S25 foreground is ~25% dark void (dark_crush 28%) and the orange yard-railing beam floats oddly across the trio's legs.",
+    "dim2": "All props grounded: book on the teras table, sandal baru on the meeting table, calendar on the wall, lamps hang from ceilings, characters seated/standing on floors. Minus: the book's two-page text textures overlap at the centre fold; the S25 railing beam's support is unclear.",
+    "dim3": "All text reads correctly, none mirrored: '1 DESEMBER' whole in S1 (f55), month names '1 JANUARI'..'1 DESEMBER' in the montage, book 'RESOLUSI 2027' + 4 resolutions, edu board 'RUTINITAS SAMA = JEJAK TIPIS' / '1 JANUARI = HALAMAN BARU' (f1302/f1550). Zero green-white boards. Minus: book header garbled in the middle overlap; only 4 of 6 resolutions fit.",
+    "dim4": "Expressions cycle: Pak RT deadpan -> gagah reading -> sadar smile (S21 f1386) -> writing; Bu Siti sindiran (S18); Joko laughing with >< eyes (S24). Poses grounded, no teleport. Minus: viseme snaps stiff (toon style); the writing action only reads late in S24 (u~0.96, f1763).",
+    "dim5": "Props/story consistent across shots (same book, calendar, sandal); callback 'daftarnya sama persis' lands S24-S25 with the 2027 book; loop-to-hook works (S25 asks the viewer about their January resolutions); montage months distinguishable (Jan/Feb/Jun/Des verified). Minus: pacing 2.30 w/s below spec (v3 price); montage per-month deltas are subtle (same table/poses — calendar + light carry the month change).",
+    "dim6": "v3 pipeline take 1, -14.3 LUFS, peak -1.7 dBFS, audio correlation 0.99910 vs mix at lag 0, no silences, CC0 SFX, 1932 frames exact. Minus: LRA flat 2.6 LU < 2.8 (FLAT_LRA flag); pacing below spec.",
+    "dim7": "Cross-dissolves on location changes (mid-dissolve verified f1550 S22->S23); hard cuts only on same-subject montage months; gold karaoke subtitles legible with word highlight; watermark clear; 17.60 MB. Minus: DoF 0.72 above the 0.35-0.60 ref range; 15f hold on the sandal reveal (deliberate beat, reads as a hold); POPS clusters in S21/S24 are slide/pose transitions, not glitches."
+  },
+  "dim1_blocked": false
+}

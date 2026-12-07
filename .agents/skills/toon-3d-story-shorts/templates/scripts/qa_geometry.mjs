@@ -378,6 +378,13 @@ export function buildModel(worldPath) {
         const [ox, , oz] = st.offset;
         built.group.position.set(ox, 0, oz);
         rootGroup.add(built.group);
+        // [GEOMETRY_OFFSET_FIX] built.group carries the street's world
+        // offset (e.g. +24 z); its matrixWorld must be current BEFORE the
+        // per-mesh boxes below are extracted — mergedBox(child) and
+        // Box3.setFromObject both read the PARENT's matrixWorld, and
+        // without this the offset is lost and phantom houses occlude the
+        // hero (tiba-tiba-desember S21/S23: c16m0 at z-24 read as z-0).
+        built.group.updateMatrixWorld(true);
         for (const lot of built.zoning?.heroLots ?? []) {
           result.heroLots.push({ ...lot, pos: [lot.pos[0] + ox, lot.pos[1], lot.pos[2] + oz] });
         }

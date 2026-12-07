@@ -1254,6 +1254,376 @@
         ],
         "plan": "132017d3"
       }
+    },
+    {
+      "episode": "adu-sawer",
+      "archetype": "unknown",
+      "time_of_day": "golden_afternoon",
+      "mood": "golden_afternoon",
+      "sign_styles": [
+        "papan_kapur",
+        "papan_kayu_cat",
+        "spanduk_warung"
+      ],
+      "uses_crowd": true,
+      "street_seed": 781344,
+      "street_layout": "variable_width",
+      "street_length_m": 42,
+      "street_alley_width_m": 3.2,
+      "street_gutter": false,
+      "hero_lot": {
+        "side": "left",
+        "z": -13.5,
+        "width": 6.2
+      },
+      "floor_plan": {
+        "slug": "adu-sawer",
+        "layout": "variable_width",
+        "lengthM": 42,
+        "seed": 781344,
+        "heroSide": "left",
+        "heroZ": -13.5,
+        "heroZBucket": -13.5,
+        "vistaX": 6,
+        "vistaMode": "house",
+        "vistaZ": -26,
+        "vistaBucket": "6",
+        "axis": "z",
+        "featureKind": "none",
+        "featureBucket": null,
+        "stagingZone": "north",
+        "stagingCentroid": [
+          -3.16,
+          -11.95
+        ],
+        "stagingSamples": 90
+      },
+      "set_hash": "0598d95696282ca6",
+      "dressing": [],
+      "cast": [
+        {
+          "role": "joko",
+          "outfit": "d939bd88dcaf",
+          "hat": null,
+          "jacket": "#8a3a2e"
+        },
+        {
+          "role": "pak_rt",
+          "outfit": "a49013156c0e",
+          "hat": null,
+          "jacket": "#5a2e3a"
+        }
+      ],
+      "site": {
+        "typology": "gang_padat_kota",
+        "secondary": null,
+        "layout": "variable_width",
+        "edges": "houses|houses",
+        "signatures": [
+          "kabel_semrawut_persimpangan",
+          "papan_info_rt",
+          "warung_pojok_gang"
+        ],
+        "morphology": [
+          "typology:gang_padat_kota",
+          "layout:variable_width",
+          "edges:houses|houses",
+          "roof:pelana_silang",
+          "wall:plaster",
+          "facade:balkon",
+          "floors:2",
+          "hero:left:-13.5",
+          "vista:6",
+          "staging:south",
+          "light:lampu-warung-kuning",
+          "sig:kabel_semrawut_persimpangan",
+          "sig:papan_info_rt",
+          "sig:warung_pojok_gang"
+        ],
+        "plan": "ef58d19a"
+      }
+    },
+    {
+      "episode": "adu-sawer",
+      "archetype": "unknown",
+      "time_of_day": "golden_afternoon",
+      "mood": "golden_afternoon",
+      "sign_styles": [
+        "papan_kapur",
+        "papan_kayu_cat",
+        "spanduk_warung"
+      ],
+      "uses_crowd": true,
+      "street_seed": 781344,
+      "street_layout": "variable_width",
+      "street_length_m": 42,
+      "street_alley_width_m": 3.2,
+      "street_gutter": false,
+      "hero_lot": {
+        "side": "left",
+        "z": -13.5,
+        "width": 6.2
+      },
+      "floor_plan": {
+        "slug": "adu-sawer",
+        "layout": "variable_width",
+        "lengthM": 42,
+        "seed": 781344,
+        "heroSide": "left",
+        "heroZ": -13.5,
+        "heroZBucket": -13.5,
+        "vistaX": 6,
+        "vistaMode": "house",
+        "vistaZ": -26,
+        "vistaBucket": "6",
+        "axis": "z",
+        "featureKind": "none",
+        "featureBucket": null,
+        "stagingZone": "north",
+        "stagingCentroid": [
+          -3.16,
+          -11.95
+        ],
+        "stagingSamples": 90
+      },
+      "set_hash": "0598d95696282ca6",
+      "dressing": [],
+      "cast": [
+        {
+          "role": "joko",
+          "outfit": "d939bd88dcaf",
+          "hat": null,
+          "jacket": "#8a3a2e"
+        },
+        {
+          "role": "pak_rt",
+          "outfit": "a49013156c0e",
+          "hat": null,
+          "jacket": "#5a2e3a"
+        }
+      ],
+      "site": {
+        "typology": "gang_padat_kota",
+        "secondary": null,
+        "layout": "variable_width",
+        "edges": "houses|houses",
+        "signatures": [
+          "kabel_semrawut_persimpangan",
+          "papan_info_rt",
+          "warung_pojok_gang"
+        ],
+        "morphology": [
+          "typology:gang_padat_kota",
+          "layout:variable_width",
+          "edges:houses|houses",
+          "roof:pelana_silang",
+          "wall:plaster",
+          "facade:balkon",
+          "floors:2",
+          "hero:left:-13.5",
+          "vista:6",
+          "staging:south",
+          "light:lampu-warung-kuning",
+          "sig:kabel_semrawut_persimpangan",
+          "sig:papan_info_rt",
+          "sig:warung_pojok_gang"
+        ],
+        "plan": "ef58d19a"
+      }
+    },
+    {
+      "episode": "adu-sawer",
+      "archetype": "unknown",
+      "time_of_day": "golden_afternoon",
+      "mood": "golden_afternoon",
+      "sign_styles": [
+        "papan_kapur",
+        "papan_kayu_cat",
+        "spanduk_warung"
+      ],
+      "uses_crowd": true,
+      "street_seed": 781344,
+      "street_layout": "variable_width",
+      "street_length_m": 42,
+      "street_alley_width_m": 3.2,
+      "street_gutter": false,
+      "hero_lot": {
+        "side": "left",
+        "z": -13.5,
+        "width": 6.2
+      },
+      "floor_plan": {
+        "slug": "adu-sawer",
+        "layout": "variable_width",
+        "lengthM": 42,
+        "seed": 781344,
+        "heroSide": "left",
+        "heroZ": -13.5,
+        "heroZBucket": -13.5,
+        "vistaX": 6,
+        "vistaMode": "house",
+        "vistaZ": -26,
+        "vistaBucket": "6",
+        "axis": "z",
+        "featureKind": "none",
+        "featureBucket": null,
+        "stagingZone": "north",
+        "stagingCentroid": [
+          -3.16,
+          -11.95
+        ],
+        "stagingSamples": 90
+      },
+      "set_hash": "0598d95696282ca6",
+      "dressing": [],
+      "cast": [
+        {
+          "role": "joko",
+          "outfit": "d939bd88dcaf",
+          "hat": null,
+          "jacket": "#8a3a2e"
+        },
+        {
+          "role": "pak_rt",
+          "outfit": "a49013156c0e",
+          "hat": null,
+          "jacket": "#5a2e3a"
+        }
+      ],
+      "site": {
+        "typology": "gang_padat_kota",
+        "secondary": null,
+        "layout": "variable_width",
+        "edges": "houses|houses",
+        "signatures": [
+          "kabel_semrawut_persimpangan",
+          "papan_info_rt",
+          "warung_pojok_gang"
+        ],
+        "morphology": [
+          "typology:gang_padat_kota",
+          "layout:variable_width",
+          "edges:houses|houses",
+          "roof:pelana_silang",
+          "wall:plaster",
+          "facade:balkon",
+          "floors:2",
+          "hero:left:-13.5",
+          "vista:6",
+          "staging:south",
+          "light:lampu-warung-kuning",
+          "sig:kabel_semrawut_persimpangan",
+          "sig:papan_info_rt",
+          "sig:warung_pojok_gang"
+        ],
+        "plan": "ef58d19a"
+      }
+    },
+    {
+      "episode": "tiba-tiba-desember",
+      "archetype": "unknown",
+      "time_of_day": "golden_afternoon",
+      "mood": "golden_afternoon",
+      "sign_styles": [
+        "papan_kapur",
+        "papan_kayu_cat",
+        "poster_kertas"
+      ],
+      "uses_crowd": false,
+      "street_seed": 875162,
+      "street_layout": "plaza",
+      "street_length_m": 46,
+      "street_alley_width_m": 4.2,
+      "street_gutter": false,
+      "hero_lot": {
+        "side": "right",
+        "z": -15,
+        "width": 6.2
+      },
+      "floor_plan": {
+        "slug": "tiba-tiba-desember",
+        "layout": "plaza",
+        "lengthM": 46,
+        "seed": 875162,
+        "heroSide": "right",
+        "heroZ": -15,
+        "heroZBucket": -15,
+        "vistaX": 8,
+        "vistaMode": "house",
+        "vistaZ": -28,
+        "vistaBucket": "8",
+        "axis": "z",
+        "featureKind": "plaza",
+        "featureBucket": 6,
+        "stagingZone": "mid",
+        "stagingCentroid": [
+          1.04,
+          -2.51
+        ],
+        "stagingSamples": 125
+      },
+      "set_hash": "f4bf13673d29aac2",
+      "dressing": [],
+      "cast": [
+        {
+          "role": "bu_siti",
+          "outfit": "9753dcaade9f",
+          "hat": "hijab",
+          "jacket": "#a85a6e"
+        },
+        {
+          "role": "joko",
+          "outfit": "d4c71315cc71",
+          "hat": "headband",
+          "jacket": "#2e6e6a"
+        },
+        {
+          "role": "pak_rt",
+          "outfit": "b5e263730392",
+          "hat": "peci",
+          "jacket": "#4a6b4f"
+        },
+        {
+          "role": "warga_a",
+          "outfit": "10bc3e5cd3d6",
+          "hat": "peci",
+          "jacket": "#7a6a4a"
+        },
+        {
+          "role": "warga_b",
+          "outfit": "246588e9eea8",
+          "hat": "hijab",
+          "jacket": "#5a7a8a"
+        }
+      ],
+      "site": {
+        "typology": "kampung_jawa_pekarangan",
+        "secondary": null,
+        "layout": "plaza",
+        "edges": "houses|houses",
+        "signatures": [
+          "bale_bambu_depan",
+          "pos_ronda_bambu",
+          "tanaman_toga_pagar"
+        ],
+        "morphology": [
+          "typology:kampung_jawa_pekarangan",
+          "layout:plaza",
+          "edges:houses|houses",
+          "roof:limasan",
+          "wall:plaster",
+          "facade:teras_terbuka",
+          "floors:1",
+          "hero:right:-15",
+          "vista:8",
+          "staging:mid",
+          "light:lampu-minyak-di-pendapa",
+          "sig:bale_bambu_depan",
+          "sig:tanaman_toga_pagar",
+          "sig:pos_ronda_bambu"
+        ],
+        "plan": "c0b3c746"
+      }
     }
   ],
   "available_village_archetypes": [
@@ -1300,7 +1670,9 @@
     "gorengan-lima-ratus",
     "hampir-menang",
     "harbolnas-duabelas-duabelas",
-    "mau-uduk-gak"
+    "mau-uduk-gak",
+    "adu-sawer",
+    "tiba-tiba-desember"
   ],
   "used_voice_casts": {
     "kampung-nyiram-aspal-subuh": {

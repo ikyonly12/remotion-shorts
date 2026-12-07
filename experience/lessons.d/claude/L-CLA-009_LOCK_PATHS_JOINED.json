@@ -1,14 +1,14 @@
 {
- "id": "L-CLA-009_LOCK_PATHS_JOINED",
- "category": "pipeline",
- "severity": "high",
- "weight": 1.0,
- "recurrence": 1,
- "origin_episodes": [],
- "status": "active",
- "defect_class": "LOCK_PATHS_JOINED",
- "enforced_by_gate": "scripts/agent_guard.py [LOCK_PATHS_JOINED]",
- "rule": "Lock paths are separate arguments (--paths a.py b/ c/**). A lock claimed with ONE quoted space-joined string was stored as a single path that matches nothing, so it looked active in `lock list` while blocking no commit and no overlapping claim. The guard now splits such entries when reading any lock and when claiming (unless the string is a real file name with spaces).",
- "qa_evidence": "2026-12-07: lock prop-readability-gate (scripts/check_and_render.py among 6 paths in one string) did not stop a second agent from claiming scripts/check_and_render.py; caught only by reading the lock file.",
- "gate_change": "scripts/agent_guard.py (norm_paths in read_locks_tree / read_locks_worktree / claim / check_paths + self-test)"
+  "id": "L-CLA-009_LOCK_PATHS_JOINED",
+  "category": "pipeline",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [],
+  "status": "active",
+  "defect_class": "LOCK_PATHS_JOINED",
+  "enforced_by_gate": "scripts/agent_guard.py [LOCK_PATHS_JOINED]",
+  "rule": "Lock paths are separate arguments (--paths a.py b/ c/**). A lock claimed with ONE quoted space-joined string was stored as a single path that matches nothing, so it looked active in `lock list` while blocking no commit and no overlapping claim. The guard now splits such entries when reading any lock and when claiming (unless the string is a real file name with spaces).",
+  "qa_evidence": "2026-12-07: lock prop-readability-gate (scripts/check_and_render.py among 6 paths in one string) did not stop a second agent from claiming scripts/check_and_render.py; caught only by reading the lock file.",
+  "gate_change": "scripts/agent_guard.py (norm_paths in read_locks_tree / read_locks_worktree / claim / check_paths + self-test)"
 }

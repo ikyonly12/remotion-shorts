@@ -1,0 +1,64 @@
+# MASTER_PLAN phase R: render-speed benchmark. One job per configuration (GL backend x Chromium tabs x multi-process
+# Chromium) renders the SAME frames on a standard 4-vCPU runner; timing.json + the PNG frames are uploaded so the
+# quality of every faster configuration is judged against the baseline (scripts/qa_paper_opt_quality.py
+# [PAPER_OPT_QUALITY_LOSS]: SSIM >= 0.98, mean dE00 <= 1.5). Dispatched only by
+# scripts/check_and_render.py --stage render-bench (finds its own run by dispatch_id). Renders nothing for release.
+name: Render benchmark (phase R)
+run-name: "Bench ${{ inputs.dispatch_id }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      variants:
+        description: 'JSON list of {"label","comp","frames":"a-b","scale","gl","tabs","multi":0|1,"mesa":0|1}'
+        required: true
+      dispatch_id:
+        description: "Unique id set by scripts/check_and_render.py (<agent>-<uuid>)"
+        required: false
+        default: ""
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        v: ${{ fromJson(inputs.variants) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Cache Remotion browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/remotion
+          key: remotion-browser-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Ensure headless Chrome for Remotion
+        run: npx remotion browser ensure
+      - name: Mesa software GL / Vulkan (llvmpipe, lavapipe)
+        if: ${{ matrix.v.mesa == 1 }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libegl-mesa0 libgl1-mesa-dri libgles2 mesa-vulkan-drivers libvulkan1
+          nproc
+      - name: Bench
+        env:
+          COMP: ${{ matrix.v.comp }}
+          FRAMES: ${{ matrix.v.frames }}
+          SCALE: ${{ matrix.v.scale }}
+          GL: ${{ matrix.v.gl }}
+          TABS: ${{ matrix.v.tabs }}
+          MULTIPROC: ${{ matrix.v.multi }}
+          LABEL: ${{ matrix.v.label }}
+          LP_NUM_THREADS: "4"
+        run: node scripts/render_bench.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-${{ matrix.v.label }}
+          path: out/bench/${{ matrix.v.label }}/
+          retention-days: 3

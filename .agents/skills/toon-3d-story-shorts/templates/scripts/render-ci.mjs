@@ -7,7 +7,11 @@
 //      CONCURRENCY (optional, default: CPU count capped at 4), BROWSER_PATH (optional:
 //      path to a chrome-headless-shell binary; otherwise auto-discovered under ~/.cache/remotion
 //      or node_modules/.remotion), SHARD_INDEX + SHARD_COUNT (optional: render only this
-//      shard's slice of [FRAME_START, FRAME_END]; OUT then defaults to out/ci/part-<NN>.mp4)
+//      shard's slice of [FRAME_START, FRAME_END]; OUT then defaults to out/ci/part-<NN>.mp4),
+//      SHARD_CHUNK (optional, phase R: frames per chunk; the range is cut in chunks dealt round-robin to the shards so a
+//      heavy scene is spread over every shard instead of making one shard the slowest; parts are then
+//      out/ci/part-<chunk 4 digits>.mp4, in global order for the stitch), MULTIPROC=1 (Chromium multi-process on
+//      Linux; Remotion's default is --single-process, so all tabs share one process)
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -17,7 +21,7 @@ fs.mkdirSync(REMOTION_TMP, { recursive: true });
 process.env.TEMP = process.env.TMP = REMOTION_TMP;
 
 import { bundle } from "@remotion/bundler";
-import { renderMedia, selectComposition } from "@remotion/renderer";
+import { openBrowser, renderMedia, selectComposition } from "@remotion/renderer";
 
 const compId = process.env.COMP_ID || "BridgeShort";
 const frameStart = Number(process.env.FRAME_START ?? 0);
@@ -35,7 +39,17 @@ if (process.env.SHARD_INDEX !== undefined && process.env.SHARD_COUNT !== undefin
 }
 let renderStart = frameStart;
 let renderEnd = frameEnd;
-if (shardIndex !== null) {
+const chunkSize = Number(process.env.SHARD_CHUNK || 0);
+// jobs: [start, end, out] — one renderMedia call each, sharing one browser
+let jobs = null;
+if (shardIndex !== null && chunkSize > 0) {
+	jobs = [];
+	for (let c = 0, s = frameStart; s <= frameEnd; c++, s += chunkSize) {
+		if (c % shardCount === shardIndex) {
+			jobs.push([s, Math.min(frameEnd, s + chunkSize - 1), `out/ci/part-${String(c).padStart(4, "0")}.mp4`]);
+		}
+	}
+} else if (shardIndex !== null) {
 	const total = frameEnd - frameStart + 1;
 	const base = Math.floor(total / shardCount);
 	const rem = total % shardCount;
@@ -85,7 +99,8 @@ if (!browserExecutable) {
 console.log("browser:", browserExecutable);
 
 const chromiumOptions = {
-	gl: "swangle",
+	gl: process.env.GL || "swangle",
+	enableMultiProcessOnLinux: process.env.MULTIPROC === "1",
 	flags: {
 		"enable-unsafe-swiftshader": true,
 		// GitHub runners have a small /dev/shm; without this, several parallel
@@ -101,39 +116,50 @@ const serveUrl = await bundle({
 	entryPoint: path.resolve("src/index.ts"),
 	publicDir: path.resolve("public"),
 });
+const browser = await openBrowser("chrome", { browserExecutable, chromiumOptions });
 const composition = await selectComposition({
 	serveUrl,
 	id: compId,
-	browserExecutable,
+	puppeteerInstance: browser,
 	chromiumOptions,
 	timeoutInMilliseconds,
 });
+if (!jobs) jobs = [[renderStart, renderEnd, out]];
+fs.mkdirSync("out/ci", { recursive: true });
+const frameCount = jobs.reduce((n, [s, e]) => n + e - s + 1, 0);
 console.log(
-	`rendering ${compId} frames ${renderStart}-${renderEnd} at scale ${scale}, crf ${crf}, concurrency ${concurrency}${shardIndex !== null ? ` (shard ${shardIndex + 1}/${shardCount})` : ""}`,
+	`rendering ${compId} ${jobs.length} range(s), ${frameCount} frames (${jobs.map(([s, e]) => `${s}-${e}`).join(" ")}) at scale ${scale}, crf ${crf}, concurrency ${concurrency}, gl ${chromiumOptions.gl}${chromiumOptions.enableMultiProcessOnLinux ? " multi-process" : ""}${shardIndex !== null ? ` (shard ${shardIndex + 1}/${shardCount})` : ""}`,
 );
 
+let done = 0;
 let lastPct = -1;
-await renderMedia({
-	codec: "h264",
-	composition,
-	serveUrl,
-	frameRange: [renderStart, renderEnd],
-	scale,
-	crf,
-	muted: true,
-	outputLocation: out,
-	overwrite: true,
-	browserExecutable,
-	chromiumOptions,
-	concurrency,
-	timeoutInMilliseconds,
-	onProgress: ({ progress }) => {
-		const pct = Math.floor(progress * 100);
-		if (pct !== lastPct && pct % 10 === 0) {
-			lastPct = pct;
-			console.log(`render progress ${pct}%`);
-		}
-	},
-	onBrowserLog,
-});
-console.log("done", out);
+for (const [s, e, o] of jobs) {
+	const n = e - s + 1;
+	await renderMedia({
+		codec: "h264",
+		composition,
+		serveUrl,
+		frameRange: [s, e],
+		scale,
+		crf,
+		muted: true,
+		outputLocation: o,
+		overwrite: true,
+		puppeteerInstance: browser,
+		browserExecutable,
+		chromiumOptions,
+		concurrency,
+		timeoutInMilliseconds,
+		onProgress: ({ progress }) => {
+			const pct = Math.floor(((done + progress * n) / frameCount) * 100);
+			if (pct !== lastPct && pct % 10 === 0) {
+				lastPct = pct;
+				console.log(`render progress ${pct}%`);
+			}
+		},
+		onBrowserLog,
+	});
+	done += n;
+	console.log("done", o);
+}
+await browser.close({ silent: true });

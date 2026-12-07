@@ -1,0 +1,16 @@
+{
+  "id": "L-CLA-016_GPU_SIN_HASH",
+  "category": "qa",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "status": "active",
+  "defect_class": "PAPER_GPU_SIN_HASH",
+  "enforced_by_gate": "scripts/qa_paper_lint.mjs [PAPER_GPU_SIN_HASH] (+ --self-test 2 cases)",
+  "rule": "Never use the fract(sin(x)*43758.x) hash in a shader: sin() of large arguments differs between GL backends (SwiftShader vs ANGLE/EGL vs Mesa), so the same frame prints different paper grain per backend and per shard, which breaks render-bench EQUAL checks and seams between shards. Use an arithmetic hash (fract/dot, as the Dave Hoskins hash) in GLSL and the same formula on the CPU.",
+  "qa_evidence": "2026-12-07 phase R bench: angle-egl vs swangle frames differed only in the map paper grain; replacing ph2/h2 with the sine-free hash removed the difference in the probe; the lint fails on the old line.",
+  "gate_change": "src/core/paperMap.ts (ph2 / h2 sine-free), scripts/qa_paper_lint.mjs rule PAPER_GPU_SIN_HASH"
+}

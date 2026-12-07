@@ -15,6 +15,20 @@
  * A pair passes when AT LEAST ONE of these changes clearly. Pairs in different `scene`s (a different place) are exempt.
  * It also reports the mean shot length (target band comes from config/channels.json `pacing.mean_shot_s`).
  *
+ * WAIVERS (L-MUS-017) — a deliberately identical-framing cut can still be legitimate when it IS the device
+ * (a locked-off time-jump montage: same camera, the month changes). Such cuts are waived ONLY by an explicit
+ * declaration in the episode's own story.ts:
+ *
+ *   export const SHOT_CONTRAST_WAIVERS = [
+ *     { from: 6, to: 7, reason: "montase locked-off 12 bulan, timeJump, disetujui user; ..." },
+ *   ];
+ *
+ * and ONLY when the incoming shot carries `timeJump: true`. A waiver on a non-timeJump pair is IGNORED (warned)
+ * and the pair is judged normally, so no episode can quietly slip out of the gate. A waiver without a reason is
+ * ignored the same way (not auditable = not a waiver). Waived pairs are reported as WAIVED with their reason —
+ * never as a silent PASS — and weak pairs without a waiver still FAIL. A waiver naming no cut, or one on a cut
+ * that already passes / is exempt, warns as unused.
+ *
  *   node scripts/qa_shot_contrast.mjs <slug | path/to/story.ts>   exit 1 on a weak cut
  *   node scripts/qa_shot_contrast.mjs <slug> --report              never fails (diagnostic)
  *   node scripts/qa_shot_contrast.mjs --all-report                 measure every episode
@@ -78,6 +92,22 @@ function cameraGetter(story) {
   return (shot, f) => fn(takesShot ? shot : shot.id, f);
 }
 
+/** Waiver declarations live in the episode's own story.ts (`SHOT_CONTRAST_WAIVERS`, L-MUS-017).
+ *  A waiver names one cut (from -> to) + a short reason. Entries with non-numeric ids or a missing/empty
+ *  reason are kept with valid: false so evaluate() can warn and ignore them — a waiver without a reason
+ *  is not auditable, so it must never silently excuse a cut. */
+export function normalizeWaivers(raw) {
+  if (raw == null) return [];
+  if (!Array.isArray(raw)) throw new Error("SHOT_CONTRAST_WAIVERS must be an array of { from, to, reason }");
+  return raw.map((w) => ({
+    from: w?.from,
+    to: w?.to,
+    reason: typeof w?.reason === "string" ? w.reason : "",
+    valid:
+      !!w && Number.isInteger(w.from) && Number.isInteger(w.to) && typeof w.reason === "string" && w.reason.trim().length > 0,
+  }));
+}
+
 export function measureStory(storyPath) {
   const story = loadTs(storyPath);
   const shots = story.SHOTS;
@@ -89,12 +119,12 @@ export function measureStory(storyPath) {
     const exempt = A.scene && B.scene && A.scene !== B.scene;
     const camA = camOf(A, Math.max(A.a, A.b - 1));
     const camB = camOf(B, B.a);
-    pairs.push({ from: A.id, to: B.id, atFrame: B.a, exempt: !!exempt, transition: B.transition ?? "legacy", ...contrast(camA, camB) });
+    pairs.push({ from: A.id, to: B.id, atFrame: B.a, exempt: !!exempt, transition: B.transition ?? "legacy", timeJump: !!B.timeJump, ...contrast(camA, camB) });
   }
   const total = story.TOTAL ?? shots[shots.length - 1].b;
   const fps = 30;
   const meanShotS = total / fps / shots.length;
-  return { shots: shots.length, meanShotS, pairs };
+  return { shots: shots.length, meanShotS, pairs, waivers: normalizeWaivers(story.SHOT_CONTRAST_WAIVERS) };
 }
 
 function resolveStory(arg) {
@@ -119,16 +149,63 @@ function channelBand(slug) {
 function evaluate(m, band) {
   const errors = [];
   const warns = [];
+  const waived = [];
+  // Declared waivers, keyed by cut. Duplicates and reason-less entries warn and are ignored.
+  const declared = new Map();
+  for (const w of m.waivers ?? []) {
+    if (!w.valid) {
+      warns.push(
+        `[SHOT_CONTRAST_WAIVER_NO_REASON] waiver ${w.from} -> ${w.to} has no usable reason — a waiver without a reason is not auditable, so it is ignored and the cut is judged normally.`,
+      );
+      continue;
+    }
+    const key = `${w.from}>${w.to}`;
+    if (declared.has(key)) {
+      warns.push(`[SHOT_CONTRAST_WAIVER_DUPLICATE] waiver ${w.from} -> ${w.to} is declared twice — the first entry wins.`);
+      continue;
+    }
+    declared.set(key, w);
+  }
+  const seen = new Set();
   for (const p of m.pairs) {
-    if (p.exempt || p.distinct) continue;
+    const key = `${p.from}>${p.to}`;
+    const w = declared.get(key);
+    if (w) seen.add(key);
+    if (p.exempt) {
+      p.status = "exempt";
+      if (w) warns.push(`[SHOT_CONTRAST_WAIVER_UNUSED] waiver ${p.from} -> ${p.to} is declared but the cut is exempt (different scene) — the waiver excuses nothing.`);
+      continue;
+    }
+    if (p.distinct) {
+      p.status = "pass";
+      if (w) warns.push(`[SHOT_CONTRAST_WAIVER_UNUSED] waiver ${p.from} -> ${p.to} is declared but the cut already passes — the waiver excuses nothing; remove it if the framing stays distinct.`);
+      continue;
+    }
+    // Weak cut. A waiver excuses it ONLY when the incoming shot is a declared time jump
+    // (the locked-off montage device). Anything else is judged normally.
+    if (w && p.timeJump) {
+      p.status = "waived";
+      waived.push({ pair: p, reason: w.reason });
+      continue;
+    }
+    p.status = "weak";
+    if (w) {
+      p.waiverIgnored = true;
+      warns.push(
+        `[SHOT_CONTRAST_WAIVER_IGNORED] waiver ${p.from} -> ${p.to} is declared but shot ${p.to} has no timeJump — waivers only cover time-jump montage cuts, so this waiver is ignored and the cut is judged normally.`,
+      );
+    }
     errors.push(
       `[SHOT_TOO_SIMILAR] shot ${p.from} -> ${p.to} (frame ${p.atFrame}, ${p.transition}): the cut is not felt — size x${p.sizeRatio.toFixed(2)} (need >= ${LIMITS.sizeRatio}), angle ${p.azimuth.toFixed(0)}° (>= ${LIMITS.azimuthDeg}), tilt ${p.elevation.toFixed(0)}° (>= ${LIMITS.elevationDeg}), aim ${p.aim.toFixed(2)} frame widths (>= ${LIMITS.aimFrameWidths}). Change shot size or camera angle clearly, or merge the two shots.`,
     );
   }
+  for (const [key, w] of declared) {
+    if (!seen.has(key)) warns.push(`[SHOT_CONTRAST_WAIVER_UNKNOWN] waiver ${w.from} -> ${w.to} names no cut in this episode — typo'd shot ids; the waiver excuses nothing.`);
+  }
   if (band && (m.meanShotS < band[0] - 0.2 || m.meanShotS > band[1] + 0.2)) {
     warns.push(`[SHOT_PACING] mean shot ${m.meanShotS.toFixed(2)}s outside the channel band ${band[0]}-${band[1]}s (±0.2)`);
   }
-  return { errors, warns };
+  return { errors, warns, waived };
 }
 
 function selfTest() {
@@ -154,7 +231,49 @@ function selfTest() {
   // threshold edges: just under size floor fails, just over passes
   const near = (r) => ({ ...base, pos: [0, 1.6, 4 * r] });
   assert(!contrast(base, near(1.3)).distinct && contrast(base, near(1.45)).distinct, "size floor edge");
-  console.log("[SHOT CONTRAST SELF-TEST PASS] near-identical cut fails; size / angle (with wrap-around) / tilt / aim / roll / lens each count; floors are sharp.");
+  // --- waiver controls (L-MUS-017): a declaration excuses a weak cut ONLY when the incoming shot is a time jump.
+  const mkPair = (from, to, o = {}) => ({
+    from, to, atFrame: 100, transition: o.transition ?? "cut",
+    exempt: !!o.exempt, distinct: !!o.distinct, timeJump: !!o.timeJump,
+    sizeRatio: 1.05, azimuth: 4, elevation: 2, aim: 0.1, roll: 0, clears: [],
+  });
+  const waivedM = (pairs, waivers) => ({ shots: 3, meanShotS: 2.6, pairs, waivers: normalizeWaivers(waivers) });
+  // (a) weak timeJump pair with a declared waiver -> WAIVED, not FAIL
+  {
+    const r = evaluate(waivedM([mkPair(6, 7, { timeJump: true })], [{ from: 6, to: 7, reason: "montase locked-off 12 bulan, timeJump" }]), null);
+    assert(r.errors.length === 0 && r.waived.length === 1 && r.waived[0].reason.includes("montase"), "timeJump waiver must waive the weak cut");
+  }
+  // (b) weak pair, no waiver -> FAIL
+  {
+    const r = evaluate(waivedM([mkPair(6, 7, { timeJump: true })], []), null);
+    assert(r.errors.length === 1 && r.waived.length === 0, "weak cut without a waiver must fail");
+  }
+  // (c) waiver on a NON-timeJump weak pair -> ignored (warn) + FAIL
+  {
+    const r = evaluate(waivedM([mkPair(3, 4)], [{ from: 3, to: 4, reason: "sengaja sama" }]), null);
+    assert(r.errors.length === 1 && r.waived.length === 0 && r.warns.some((w) => w.includes("WAIVER_IGNORED")), "waiver on a non-timeJump cut must be ignored and still fail");
+  }
+  // (d) episode without any waiver declaration -> behaviour unchanged: distinct passes, weak fails, no waived, no waiver warns
+  {
+    const r = evaluate({ shots: 3, meanShotS: 2.6, pairs: [mkPair(1, 2, { distinct: true }), mkPair(2, 3)] }, null);
+    assert(r.errors.length === 1 && r.waived.length === 0 && r.warns.length === 0, "no-declaration episode must behave as before");
+  }
+  // (e) waiver on a cut that already passes -> unused warn, no error, no waive
+  {
+    const r = evaluate(waivedM([mkPair(6, 7, { distinct: true, timeJump: true })], [{ from: 6, to: 7, reason: "x" }]), null);
+    assert(r.errors.length === 0 && r.waived.length === 0 && r.warns.some((w) => w.includes("WAIVER_UNUSED")), "waiver on a passing cut must warn unused");
+  }
+  // (f) waiver without a reason -> ignored, cut still fails
+  {
+    const r = evaluate(waivedM([mkPair(6, 7, { timeJump: true })], [{ from: 6, to: 7, reason: "" }]), null);
+    assert(r.errors.length === 1 && r.waived.length === 0 && r.warns.some((w) => w.includes("WAIVER_NO_REASON")), "reason-less waiver must be ignored");
+  }
+  // (g) waiver naming no cut -> unknown warn, nothing waived
+  {
+    const r = evaluate(waivedM([mkPair(6, 7, { timeJump: true })], [{ from: 9, to: 10, reason: "typo" }]), null);
+    assert(r.errors.length === 1 && r.waived.length === 0 && r.warns.some((w) => w.includes("WAIVER_UNKNOWN")), "waiver naming no cut must warn unknown");
+  }
+  console.log("[SHOT CONTRAST SELF-TEST PASS] near-identical cut fails; size / angle (with wrap-around) / tilt / aim / roll / lens each count; floors are sharp; waivers: timeJump weak cut waived, weak cut without waiver fails, non-timeJump waiver ignored, no-declaration behaviour unchanged, unused / reason-less / unknown waivers warned.");
   return 0;
 }
 function assert(c, msg) {
@@ -174,15 +293,16 @@ function main(argv) {
       if (!fs.existsSync(sp)) continue;
       try {
         const m = measureStory(sp);
+        const ev = evaluate(m, null);
         const real = m.pairs.filter((p) => !p.exempt);
-        const weak = real.filter((p) => !p.distinct);
-        rows.push([slug, m.shots, m.meanShotS.toFixed(2), real.length, weak.length, weak.map((p) => `${p.from}>${p.to}`).join(" ")]);
+        const weak = real.filter((p) => p.status === "weak");
+        rows.push([slug, m.shots, m.meanShotS.toFixed(2), real.length, weak.length, ev.waived.length, weak.map((p) => `${p.from}>${p.to}`).join(" ")]);
       } catch (e) {
-        rows.push([slug, "-", "-", "-", "-", "load error: " + String(e.message).slice(0, 60)]);
+        rows.push([slug, "-", "-", "-", "-", "-", "load error: " + String(e.message).slice(0, 60)]);
       }
     }
-    console.log("episode".padEnd(34), "shots mean_s pairs weak  which");
-    for (const r of rows) console.log(String(r[0]).padEnd(34), String(r[1]).padStart(5), String(r[2]).padStart(6), String(r[3]).padStart(5), String(r[4]).padStart(4), " ", r[5]);
+    console.log("episode".padEnd(34), "shots mean_s pairs weak waived  which");
+    for (const r of rows) console.log(String(r[0]).padEnd(34), String(r[1]).padStart(5), String(r[2]).padStart(6), String(r[3]).padStart(5), String(r[4]).padStart(4), String(r[5]).padStart(6), " ", r[6]);
     return 0;
   }
   const report = argv.includes("--report");
@@ -190,9 +310,14 @@ function main(argv) {
   const story = resolveStory(argv[0]);
   const slug = path.basename(path.dirname(story));
   const m = measureStory(story);
-  const { errors, warns } = evaluate(m, channelBand(slug));
-  if (argv.includes("--pairs")) for (const p of m.pairs) console.log(`  ${String(p.from).padStart(2)}>${String(p.to).padEnd(2)} f${String(p.atFrame).padStart(5)} ${p.exempt ? "(other scene)" : p.distinct ? "ok  " : "WEAK"} size x${p.sizeRatio.toFixed(2)} angle ${p.azimuth.toFixed(0)}° tilt ${p.elevation.toFixed(0)}° aim ${p.aim.toFixed(2)} roll ${p.roll.toFixed(0)}° [${p.clears.join(",")}] ${p.transition}`);
-  console.log(`[SHOT CONTRAST] ${slug}: ${m.shots} shots, mean ${m.meanShotS.toFixed(2)}s, ${m.pairs.filter((p) => !p.exempt).length} same-scene cuts measured, ${errors.length} weak`);
+  const { errors, warns, waived } = evaluate(m, channelBand(slug));
+  if (argv.includes("--pairs"))
+    for (const p of m.pairs)
+      console.log(
+        `  ${String(p.from).padStart(2)}>${String(p.to).padEnd(2)} f${String(p.atFrame).padStart(5)} ${p.exempt ? "(other scene)" : p.status === "waived" ? "WAIVED" : p.distinct ? "ok  " : "WEAK"}${p.waiverIgnored ? " (waiver ignored: no timeJump)" : ""} size x${p.sizeRatio.toFixed(2)} angle ${p.azimuth.toFixed(0)}° tilt ${p.elevation.toFixed(0)}° aim ${p.aim.toFixed(2)} roll ${p.roll.toFixed(0)}° [${p.clears.join(",")}] ${p.transition}`,
+      );
+  console.log(`[SHOT CONTRAST] ${slug}: ${m.shots} shots, mean ${m.meanShotS.toFixed(2)}s, ${m.pairs.filter((p) => !p.exempt).length} same-scene cuts measured, ${errors.length} weak, ${waived.length} waived`);
+  for (const w of waived) console.log(`  WAIVED [SHOT_CONTRAST_WAIVER] shot ${w.pair.from} -> ${w.pair.to} (frame ${w.pair.atFrame}): ${w.reason}`);
   for (const w of warns) console.log("  WARN " + w);
   if (errors.length) {
     const soft = report || grandfathered;
@@ -200,7 +325,7 @@ function main(argv) {
     for (const e of errors) console.log("  " + e);
     return soft ? 0 : 1;
   }
-  console.log("[SHOT CONTRAST PASS] every same-scene cut changes size or angle clearly.");
+  console.log(`[SHOT CONTRAST PASS] every same-scene cut changes size or angle clearly.${waived.length ? ` (${waived.length} waived: timeJump montage cuts — see WAIVED lines above.)` : ""}`);
   return 0;
 }
 

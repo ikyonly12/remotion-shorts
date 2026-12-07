@@ -120,6 +120,7 @@ export function checkMap(map, moodIds) {
     if (rids.has(r.id)) f(w, "duplicate id", "unique ids");
     rids.add(r.id);
     if (!ids.has(r.island)) f(w, `island "${r.island}" unknown`, "one of the islands");
+    for (const x of r.islands ?? []) if (!ids.has(x)) f(w, `islands: "${x}" unknown`, "one of the islands");
     if (!ll(r.centre) || !land(r.centre)) f(w, `centre ${JSON.stringify(r.centre)} is not on land`, "put the centre on its island");
     if (!(r.radius_deg > 0)) f(w, "radius_deg must be > 0", "set a radius");
     for (const k of ["land", "highland", "accent", "roof"]) if (!HEX.test(r.palette?.[k] ?? "")) f(`${w} palette.${k}`, "not #rrggbb", "use #rrggbb");
@@ -136,7 +137,18 @@ export function checkMap(map, moodIds) {
     pids.add(p.id);
     if (!rids.has(p.region)) f(`pin ${p.id}`, `region "${p.region}" unknown`, "one of the regions");
     if (!ll(p.at) || !land(p.at)) f(`pin ${p.id}`, `at ${JSON.stringify(p.at)} is not on land`, "a dongeng pin stands on land");
+    else {
+      // a pin stands on the island of its region (a wrong region = wrong palette, mood, houses at the landing)
+      const reg = (map.regions ?? []).find((r) => r.id === p.region), own = reg ? [reg.island, ...(reg.islands ?? [])] : [];
+      const isls = (map.islands ?? []).filter((i) => own.includes(i.id));
+      if (isls.length && !isls.some((i) => inPoly(p.at[0], p.at[1], i.outline))) out.push({ code: "PAPER_PIN_WRONG_ISLAND", where: `pin ${p.id}`, what: `at [${p.at}] is not on ${own.join(" / ")}, the island(s) of region ${p.region}`, fix: "the region of the island the tale belongs to (or list the island in the region's islands)" });
+    }
   }
+  // giant map (MASTER_PLAN 6.2): an island is a world of its own, not one dot: the densest island carries >= pins_min
+  const per = {};
+  for (const p of map.pins ?? []) { const isl = (map.islands ?? []).find((i) => ll(p.at) && inPoly(p.at[0], p.at[1], i.outline)); if (isl) per[isl.id] = (per[isl.id] ?? 0) + 1; }
+  const top = Math.max(0, ...Object.values(per));
+  if ((map.pins_min_per_island ?? 0) > top) out.push({ code: "PAPER_PIN_DENSITY", where: "pins", what: `the densest island has ${top} dongeng pin(s) < ${map.pins_min_per_island}`, fix: "add the island's tales (verified, region + location) to config/paper_map.json pins" });
   return out;
 }
 export function checkWorldState(ws, map) {
@@ -158,9 +170,37 @@ export function checkWorldState(ws, map) {
   }
   return out;
 }
+/** relief of the map (config/paper_world_relief.json): mountains + lakes on land, river paths on land (the mouth may sit
+ * on the coast: within mouth_deg of land), unique ids, known kinds */
+export function checkRelief(rel, map) {
+  const out = [];
+  const f = (where, what, fix) => out.push({ code: "PAPER_RELIEF_SCHEMA", where, what, fix });
+  const ll = (v) => Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === "number" && Number.isFinite(x));
+  const land = (p) => (map.islands ?? []).some((i) => inPoly(p[0], p[1], i.outline));
+  const nearLand = (p, d) => land(p) || [[d, 0], [-d, 0], [0, d], [0, -d]].some(([a, b]) => land([p[0] + a, p[1] + b]));
+  const ids = new Set();
+  const id = (w, x) => { if (ids.has(x)) f(w, "duplicate id", "unique ids"); ids.add(x); };
+  for (const m of rel.mountains ?? []) {
+    id(`mountain ${m.id}`, m.id);
+    if (!["gunung_api", "gunung"].includes(m.kind)) f(`mountain ${m.id}`, `kind "${m.kind}"`, "gunung_api | gunung");
+    if (!ll(m.at) || !land(m.at)) f(`mountain ${m.id}`, `at ${JSON.stringify(m.at)} is not on land`, "move it onto its island");
+  }
+  for (const l of rel.lakes ?? []) {
+    id(`lake ${l.id}`, l.id);
+    if (!ll(l.at) || !land(l.at)) f(`lake ${l.id}`, `at ${JSON.stringify(l.at)} is not on land`, "a lake lies inland");
+    if (!(l.radius_deg > 0 && l.radius_deg < 0.5)) f(`lake ${l.id}`, `radius_deg ${l.radius_deg}`, "0 < radius_deg < 0.5");
+  }
+  for (const r of rel.rivers ?? []) {
+    id(`river ${r.id}`, r.id);
+    if (!Array.isArray(r.path) || r.path.length < 2 || !r.path.every(ll)) f(`river ${r.id}`, "path needs >= 2 [lon, lat]", "fix the path");
+    else r.path.forEach((p, i) => { if (!(i === r.path.length - 1 ? nearLand(p, rel.mouth_deg ?? 0.3) : land(p))) f(`river ${r.id}`, `point ${i} [${p}] is ${i === r.path.length - 1 ? "far from the coast" : "at sea"}`, "a river runs on land and ends at the coast"); });
+    if (!(r.width_deg > 0 && r.width_deg < 0.2)) f(`river ${r.id}`, `width_deg ${r.width_deg}`, "0 < width_deg < 0.2");
+  }
+  return out;
+}
 const travelChecks = () => {
   const map = J("config/paper_map.json"), moods = Object.keys(J("config/paper_moods.json").moods);
-  return [...checkMap(map, moods), ...checkWorldState(J("config/paper_world_state.json"), map), ...checkWorldState(J("src/lab/paperworld/world_state_fixture.json"), map).map((x) => ({ ...x, where: `fixture ${x.where}` }))];
+  return [...checkMap(map, moods), ...checkRelief(J("config/paper_world_relief.json"), map), ...checkWorldState(J("config/paper_world_state.json"), map), ...checkWorldState(J("src/lab/paperworld/world_state_fixture.json"), map).map((x) => ({ ...x, where: `fixture ${x.where}` }))];
 };
 
 function runAll(labId) {
@@ -209,6 +249,10 @@ function selfTest() {
     ["PAPER_MAP_SCHEMA", () => { const m = clone(pmap); m.pins[0].at = [112.0, -5.0]; return checkMap(m, moodIds); }],               // pin in the Java Sea
     ["PAPER_MAP_SCHEMA", () => { const m = clone(pmap); m.regions[1].landmarks[2].at = m.regions[1].landmarks[0].at; return checkMap(m, moodIds); }], // boat on land
     ["PAPER_MAP_SCHEMA", () => { const m = clone(pmap); m.regions[0].mood = "gembira_sekali"; return checkMap(m, moodIds); }],
+    ["PAPER_PIN_WRONG_ISLAND", () => { const m = clone(pmap); m.pins.find((p) => p.id === "malin_kundang").region = "jawa_tengah"; return checkMap(m, moodIds); }],
+    ["PAPER_RELIEF_SCHEMA", () => { const r = clone(J("config/paper_world_relief.json")); r.mountains[0].at = [112.0, -5.0]; return checkRelief(r, pmap); }],   // a volcano in the Java Sea
+    ["PAPER_RELIEF_SCHEMA", () => { const r = clone(J("config/paper_world_relief.json")); r.rivers[0].path.splice(1, 0, [112.0, -5.0]); return checkRelief(r, pmap); }],
+    ["PAPER_PIN_DENSITY", () => { const m = clone(pmap); m.pins = m.pins.slice(0, 6); return checkMap(m, moodIds); }],
     ["PAPER_WORLD_STATE_SCHEMA", () => { const w = clone(wsFix); w.last_pos = [100.36, -0.98]; return checkWorldState(w, pmap); }],  // not where the last episode landed
     ["PAPER_WORLD_STATE_SCHEMA", () => { const w = clone(wsFix); w.visited = ["atlantis"]; return checkWorldState(w, pmap); }],
   ];

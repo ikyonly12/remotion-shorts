@@ -1,0 +1,16 @@
+{
+  "id": "L-CLA-019_PARTS_SURVIVE_BAKE",
+  "category": "qa",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "status": "active",
+  "defect_class": "PAPER_ASSET_PARTS_AFTER_BAKE",
+  "enforced_by_gate": "scripts/qa_paper_travel.mjs [PAPER_ASSET_SIMPLE] via src/lab/paperworld/travelProbe.ts assetParts + --quality-self-test (baked 3 / 12 parts)",
+  "rule": "An optimisation must not change what a quality metric measures. After static batching (one mesh per colour) a mesh count is a colour count: a 16-part house read as 3-7 parts and [PAPER_ASSET_SIMPLE] could never pass however rich the recipe. Record the authored part count on the baked group (userData.paperParts) and count that; prove it on a baked model of known parts.",
+  "qa_evidence": "2026-12-07 phase 5: rumah_panggung_melayu went from 4 to 16 parts and the median stayed 3; after paperParts the gate passes on the fixture and the self-test reads 3 and 12 exactly.",
+  "gate_change": "src/core/paperRecipe.ts bakeByMaterial (userData.paperParts), src/lab/paperworld/travelProbe.ts assetParts + self-test"
+}

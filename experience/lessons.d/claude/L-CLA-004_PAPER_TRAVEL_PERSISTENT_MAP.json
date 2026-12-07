@@ -1,14 +1,14 @@
 {
- "id": "L-CLA-004_PAPER_TRAVEL_PERSISTENT_MAP",
- "category": "pipeline",
- "severity": "medium",
- "weight": 1.0,
- "recurrence": 1,
- "origin_episodes": [],
- "status": "active",
- "defect_class": "PAPER_TRAVEL_START_MISMATCH",
- "enforced_by_gate": "scripts/qa_paper_travel.mjs [PAPER_TRAVEL_START_MISMATCH]",
- "rule": "The paper-world channel flies over ONE persistent Nusantara map: every episode's opening flight starts at config/paper_world_state.json last_pos (from: \"@world_state\"), every far / different-world move is a travel shot + a land transition ([PAPER_TRAVEL_MISSING]), pins live in config/paper_map.json ([PAPER_TRAVEL_UNKNOWN_PIN]), and a piece folds up only on fully inked ground ([PAPER_INK_RISE_EARLY]). The state is written only by qa_paper_travel.mjs --record after an accepted render; qa_paperworld [PAPER_WORLD_STATE_SCHEMA] rejects a hand edit.",
- "qa_evidence": "User decisions 2026-12-06 (travel system): continue each flight from the last episode's region, travel at every far location change, ink-in reveal. Self-test: a flight from another pin, an unknown pin, a jump across the map without travel and a piece rising on pencil ground each raise their code; the fixture passes.",
- "gate_change": "scripts/qa_paper_travel.mjs + src/lab/paperworld/travelProbe.ts (new), scripts/qa_paperworld.mjs checkWorldState/checkMap"
+  "id": "L-CLA-004_PAPER_TRAVEL_PERSISTENT_MAP",
+  "category": "pipeline",
+  "severity": "medium",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [],
+  "status": "active",
+  "defect_class": "PAPER_TRAVEL_START_MISMATCH",
+  "enforced_by_gate": "scripts/qa_paper_travel.mjs [PAPER_TRAVEL_START_MISMATCH]",
+  "rule": "The paper-world channel flies over ONE persistent Nusantara map: every episode's opening flight starts at config/paper_world_state.json last_pos (from: \"@world_state\"), every far / different-world move is a travel shot + a land transition ([PAPER_TRAVEL_MISSING]), pins live in config/paper_map.json ([PAPER_TRAVEL_UNKNOWN_PIN]), and a piece folds up only on fully inked ground ([PAPER_INK_RISE_EARLY]). The state is written only by qa_paper_travel.mjs --record after an accepted render; qa_paperworld [PAPER_WORLD_STATE_SCHEMA] rejects a hand edit.",
+  "qa_evidence": "User decisions 2026-12-06 (travel system): continue each flight from the last episode's region, travel at every far location change, ink-in reveal. Self-test: a flight from another pin, an unknown pin, a jump across the map without travel and a piece rising on pencil ground each raise their code; the fixture passes.",
+  "gate_change": "scripts/qa_paper_travel.mjs + src/lab/paperworld/travelProbe.ts (new), scripts/qa_paperworld.mjs checkWorldState/checkMap"
 }

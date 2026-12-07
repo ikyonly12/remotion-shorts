@@ -14,6 +14,9 @@ import path from "node:path";
 import vm from "node:vm";
 import { createRequire } from "node:module";
 import ts from "typescript";
+import crypto from "node:crypto";
+import { fileURLToPath } from "node:url";
+import { argv as nodeArgv } from "node:process";
 
 const require = createRequire(import.meta.url);
 
@@ -473,44 +476,128 @@ const collapseMod = await import("./qa_world_collapse.mjs");
 const collapseRes = collapseMod.runCollapseSelfTests();
 assert.equal(collapseRes.passed, 4, "Expected all 4 world-collapse guard controls to pass");
 
-// §10 Channel Styles + Look Bible + Story Variety (config/*.json is the single source of truth)
-const childProc = await import("node:child_process");
-for (const [script, args] of [["scripts/qa_channels.mjs", []], ["scripts/qa_story_variety.mjs", ["--self-test"]]]) {
-  const r = childProc.spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
-  assert.equal(r.status, 0, `${script} failed:
-${r.stdout}
-${r.stderr}`);
+// B4 (Fase 1 quick wins, L-MUS-014) — cache the §10–§17 sub-gate self-tests.
+// Those self-tests verify the GATE SCRIPTS, not the episode: their result can
+// only change when a gate script, a core module, or a config file changes.
+// Key = sha256 over scripts/*.mjs|*.py + src/core/*.ts|*.tsx + config/*.json
+// + this file. The cache lives in out/ (gitignored), so a cache hit writes
+// nothing to the repo. Pass --no-cache to force a full re-run.
+const __qaContractDir = path.dirname(fileURLToPath(import.meta.url));
+const __qaContractRoot = path.resolve(__qaContractDir, "..");
+const SELFTEST_CACHE_FILE = path.join(__qaContractRoot, "out", ".qa_contract_selftest_cache.json");
+function computeSelfTestCacheKey() {
+  const hash = crypto.createHash("sha256");
+  const relFiles = ["scripts/qa_contract.mjs"];
+  for (const dir of ["scripts", "src/core", "config"]) {
+    const absDir = path.join(__qaContractRoot, dir);
+    if (!fs.existsSync(absDir)) continue;
+    for (const f of fs.readdirSync(absDir).sort()) {
+      if (!/\.(mjs|py|ts|tsx|json)$/.test(f)) continue;
+      const abs = path.join(absDir, f);
+      if (!fs.statSync(abs).isFile()) continue;
+      relFiles.push(path.join(dir, f));
+    }
+  }
+  for (const rel of relFiles.sort()) {
+    hash.update(rel);
+    hash.update(fs.readFileSync(path.join(__qaContractRoot, rel)));
+  }
+  return hash.digest("hex");
 }
+function readSelfTestCache(key) {
+  try {
+    const data = JSON.parse(fs.readFileSync(SELFTEST_CACHE_FILE, "utf8"));
+    return !!key && data && data.key === key && data.passed === true;
+  } catch {
+    return false;
+  }
+}
+function writeSelfTestCache(key) {
+  fs.mkdirSync(path.dirname(SELFTEST_CACHE_FILE), { recursive: true });
+  fs.writeFileSync(SELFTEST_CACHE_FILE, JSON.stringify({ key, passed: true, at: new Date().toISOString() }) + "\n", "utf8");
+}
+let selfTestCacheKey = null;
+try {
+  selfTestCacheKey = computeSelfTestCacheKey();
+} catch {
+  selfTestCacheKey = null;
+}
+const selfTestCacheHit =
+  selfTestCacheKey !== null && !nodeArgv.includes("--no-cache") && readSelfTestCache(selfTestCacheKey);
+if (selfTestCacheHit) {
+  console.log(`[CONTRACT QA CACHE] §10–§17 sub-gate self-tests skipped — inputs unchanged (key ${selfTestCacheKey.slice(0, 12)}). Use --no-cache to force a full re-run.`);
+}
+if (!selfTestCacheHit) {
+  // §10 Channel Styles + Look Bible + Story Variety (config/*.json is the single source of truth)
+  const childProc = await import("node:child_process");
+  for (const [script, args] of [["scripts/qa_channels.mjs", []], ["scripts/qa_story_variety.mjs", ["--self-test"]]]) {
+    const r = childProc.spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+    assert.equal(r.status, 0, `${script} failed:
+  ${r.stdout}
+  ${r.stderr}`);
+  }
 
-// §11 Voice Direction v2 (config/voice_direction.json): validator + compiler negative controls, directed synthesis
-// (offline fake ElevenLabs, zero credits) and the audio acting gate.
-const pyBin = process.platform === "win32" ? "python" : "python3";
-for (const script of ["scripts/voice_direction.py", "scripts/pronounce.py", "scripts/tts_directed.py", "scripts/qa_voice_acting.py"]) {
-  const r = childProc.spawnSync(pyBin, [script, "--self-test"], { encoding: "utf8" });
-  assert.equal(r.status, 0, `${script} --self-test failed:
-${r.stdout}
-${r.stderr}`);
+  // §11 Voice Direction v2 (config/voice_direction.json): validator + compiler negative controls, directed synthesis
+  // (offline fake ElevenLabs, zero credits) and the audio acting gate.
+  const pyBin = process.platform === "win32" ? "python" : "python3";
+  for (const script of ["scripts/voice_direction.py", "scripts/pronounce.py", "scripts/tts_directed.py", "scripts/qa_voice_acting.py"]) {
+    const r = childProc.spawnSync(pyBin, [script, "--self-test"], { encoding: "utf8" });
+    assert.equal(r.status, 0, `${script} --self-test failed:
+  ${r.stdout}
+  ${r.stderr}`);
+  }
+  const shotRes = childProc.spawnSync(process.execPath, ["scripts/qa_shot_contrast.mjs", "--self-test"], { encoding: "utf8" });
+  assert.equal(shotRes.status, 0, `qa_shot_contrast --self-test failed:
+  ${shotRes.stdout}
+  ${shotRes.stderr}`);
+  // §12 (L122/L123) Far-field silhouettes (no empty fog backdrop) + cast-gender coherence (look <-> voice model <-> id)
+  // §13 (L124) Site plan: 14 kampung typologies build real streets (edges, grammar houses, yards), never collapse into one template
+  for (const [script, args] of [["scripts/qa_far_field.mjs", ["--self-test"]], ["scripts/qa_cast_gender.mjs", ["--self-test"]], ["scripts/qa_site_plan.mjs", ["--self-test"]]]) {
+    const r = childProc.spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+    assert.equal(r.status, 0, `${script} --self-test failed:
+  ${r.stdout}
+  ${r.stderr}`);
+  }
+  // §14 (P8) Floor-plan fingerprint gate: the denah itself must vary — hero lot z, vista, staging zone,
+  // bend/plaza feature and camera axis vs the last site-planned episodes; the bend must be filmed;
+  // shot 1 must not be copy-pasted. (qa_site_plan --self-test re-runs here so §14 alone proves both
+  // halves of the floor-plan system: the v2 plan rolls and the gate that audits it.)
+  for (const [script, args] of [["scripts/qa_floor_plan.mjs", ["--self-test"]], ["scripts/qa_site_plan.mjs", ["--self-test"]]]) {
+    const r = childProc.spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+    assert.equal(r.status, 0, `${script} ${args.join(" ")} failed:
+  ${r.stdout}
+  ${r.stderr}`);
+  }
+  // §15 (L-MUS-009) Rider hands on grips: riding wrists are welded to the
+  // handlebar grip anchors ([RIDER_GRIP] in src/core/toon.ts) and the gate
+  // replays the real draw calls across facings/builds/modes; the negative
+  // control proves it catches the mau-uduk-gak S10/S2 dangling hands.
+  for (const [script, args] of [["scripts/qa_rider_grip.mjs", ["--self-test"]]]) {
+    const r = childProc.spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+    assert.equal(r.status, 0, `${script} ${args.join(" ")} failed:\n${r.stdout}\n${r.stderr}`);
+  }
+  // §16 (L-MUS-010) Wide-shot readability: horizon canopies are multi-lobed
+  // clusters (not single spheres), vines have stems, and wide shots are
+  // projected for rider size / road fraction; the negative controls prove
+  // the gate catches the mau-uduk-gak S11 f758 unreadable world.
+  for (const [script, args] of [["scripts/qa_wide_readability.mjs", ["--self-test"]]]) {
+    const r = childProc.spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+    assert.equal(r.status, 0, `${script} ${args.join(" ")} failed:\n${r.stdout}\n${r.stderr}`);
+  }
+  // §17 (L-MUS-012) Prop readability: every hero prop must carry its
+  // distinguishing features (durian = spikes + stem; rooster = comb + beak +
+  // tail; lele = head + eye + fin + whisker + tail; lion-cat = face + mane),
+  // rest on a support, carry a readable label when it is a pile/box/shop/
+  // sign/board, never stage a speaking subject in side/back profile, never
+  // cut a text board mid-word at the frame edge, and appear on screen at
+  // least once; the negative controls prove the gate catches all 7 adu-sawer
+  // prop defects (smooth floating durians, red-on-red rooster comb, faceless
+  // lion-cat, featureless lele pipe, unlabeled pile, side-profile Bu RT,
+  // clipped boards) and the positive control proves it passes mau-uduk-gak.
+  for (const [script, args] of [["scripts/qa_prop_readability.mjs", ["--self-test"]]]) {
+    const r = childProc.spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+    assert.equal(r.status, 0, `${script} ${args.join(" ")} failed:\n${r.stdout}\n${r.stderr}`);
+  }
+  writeSelfTestCache(selfTestCacheKey);
 }
-const shotRes = childProc.spawnSync(process.execPath, ["scripts/qa_shot_contrast.mjs", "--self-test"], { encoding: "utf8" });
-assert.equal(shotRes.status, 0, `qa_shot_contrast --self-test failed:
-${shotRes.stdout}
-${shotRes.stderr}`);
-// §12 (L122/L123) Far-field silhouettes (no empty fog backdrop) + cast-gender coherence (look <-> voice model <-> id)
-// §13 (L124) Site plan: 14 kampung typologies build real streets (edges, grammar houses, yards), never collapse into one template
-for (const [script, args] of [["scripts/qa_far_field.mjs", ["--self-test"]], ["scripts/qa_cast_gender.mjs", ["--self-test"]], ["scripts/qa_site_plan.mjs", ["--self-test"]]]) {
-  const r = childProc.spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
-  assert.equal(r.status, 0, `${script} --self-test failed:
-${r.stdout}
-${r.stderr}`);
-}
-// §14 (P8) Floor-plan fingerprint gate: the denah itself must vary — hero lot z, vista, staging zone,
-// bend/plaza feature and camera axis vs the last site-planned episodes; the bend must be filmed;
-// shot 1 must not be copy-pasted. (qa_site_plan --self-test re-runs here so §14 alone proves both
-// halves of the floor-plan system: the v2 plan rolls and the gate that audits it.)
-for (const [script, args] of [["scripts/qa_floor_plan.mjs", ["--self-test"]], ["scripts/qa_site_plan.mjs", ["--self-test"]]]) {
-  const r = childProc.spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
-  assert.equal(r.status, 0, `${script} ${args.join(" ")} failed:
-${r.stdout}
-${r.stderr}`);
-}
-console.log("[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics, clean commercial release gates, §8 real-episode world audit, §8B bespoke setting / anti-collapse & §9 real-episode set-logic audit §10 channel styles / look bible / story variety & §11 Voice Direction v2 (validator, compiler, directed synthesis, pronunciation layer, audio acting gate, shot-contrast gate) & §12 far-field silhouettes + cast-gender coherence & §13 site-plan typologies / house grammar / edges & §14 floor-plan fingerprint gate (denah similarity, bend filmed, cross-axis, S1 copy-paste) verified.");
+console.log(`[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics, clean commercial release gates, §8 real-episode world audit, §8B bespoke setting / anti-collapse & §9 real-episode set-logic audit §10 channel styles / look bible / story variety & §11 Voice Direction v2 (validator, compiler, directed synthesis, pronunciation layer, audio acting gate, shot-contrast gate) & §12 far-field silhouettes + cast-gender coherence & §13 site-plan typologies / house grammar / edges & §14 floor-plan fingerprint gate (denah similarity, bend filmed, cross-axis, S1 copy-paste) & §15 rider hands on grips (grip anchors, replay gate) & §16 wide-shot readability (canopy clusters, vine stems, rider size, road fraction) & §17 prop readability (features, support contact, labels, face staging, board clipping, never-visible) verified.${selfTestCacheHit ? ' (§10–§17 sub-gate self-tests skipped: cache hit, inputs unchanged.)' : ''}`);

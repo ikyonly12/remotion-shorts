@@ -559,10 +559,20 @@ export function createGrammarHouse(opts: GrammarHouseOpts): THREE.Group {
     } else if (ex === "tanaman_rambat") {
       const vine = makePBRMat({ key: `gh_vn_${key}`, color: "#4f7a3c", roughness: 0.95 });
       const vx = (r(13) > 0.5 ? 1 : -1) * (w / 2 - 0.5);
+      // [F758_VINE] (L-MUS-010): the vine was 6 DISCONNECTED spheres on the
+      // wall — no stem, no overlap — so it read as a column of grapes/balls,
+      // not a plant (mau-uduk-gak f758, right edge). A stem ties them into
+      // one vine and overlapping leaves read as foliage, not fruit.
+      const stem = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.05, 0.06, 2.6, 5),
+        makePBRMat({ key: `gh_vn_stem_${key}`, color: "#3d5a2c", roughness: 0.95 }),
+      );
+      stem.position.set(vx, baseY + 1.6, 0.04);
+      g.add(stem);
       for (let i = 0; i < 6; i++) {
-        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.22 + r(14 + i) * 0.12, 7, 5), vine);
-        leaf.scale.set(1.2, 0.8, 0.5);
-        leaf.position.set(vx + (r(20 + i) - 0.5) * 0.6, baseY + 0.6 + i * 0.42, 0.06);
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.24 + r(14 + i) * 0.14, 7, 5), vine);
+        leaf.scale.set(1.25, 0.85, 0.55);
+        leaf.position.set(vx + (r(20 + i) - 0.5) * 0.5, baseY + 0.6 + i * 0.38, 0.06);
         g.add(leaf);
       }
     } else if (ex === "panel_surya") {

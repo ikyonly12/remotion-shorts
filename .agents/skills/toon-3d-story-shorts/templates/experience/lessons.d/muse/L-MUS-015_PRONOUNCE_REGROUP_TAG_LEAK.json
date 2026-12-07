@@ -1,0 +1,16 @@
+{
+  "category": "qa_defect",
+  "defect_class": "PRONOUNCE_REGROUP_TAG_LEAK",
+  "enforced_by_gate": "scripts/pronounce.py --self-test (regroup tagged-line + acronym-expansion case: '[laughs] Pak RT nulis lagi' must regroup to ['Pak','RT','nulis','lagi'] with RT spanning er+té) + scripts/qa_lipsync.mjs [LIPSYNC_TAG_GAP] L176 exception (tag-gap forgiveness only fires when the lines.json/words.json token streams align exactly; a drift disables it and fails the episode on its own laughter).",
+  "gate_change": "scripts/pronounce.py regroup(): new _is_tag_unit() — bracket-tag units ([laughs], [sighs], ...) are skipped when computing `need` and when mapping, because _words_from_alignment()/filter_alignment_tags() already strips tag characters from the alignment before regroup runs; + self-test case (tagged line + RT expansion) and fail-closed case (unfiltered alignment still returned untouched). Episode data fix: src/series/tiba-tiba-desember/voice/words.json merged spoken 'er'+'té' (55.2793-55.4923) back into written 'RT' (149->148 tokens, audio untouched).",
+  "id": "L-MUS-015_PRONOUNCE_REGROUP_TAG_LEAK",
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "qa_evidence": "2026-12-07 tiba-tiba-desember preflight: qa_lipsync 3 FAILs (speech energy in 0.67s gap after 'lagi.', 1.22s after 'besar!', 0.62s after 'persis.') + WARN 'lines.json has 148 tokens but words.json has 149'. Root cause: pronounce.regroup() counted the '[laughs]' unit in `need` (9) while the tag-filtered alignment had 8 words -> count mismatch -> regroup returned the spoken tokens untouched, leaking 'er'/'té' (L7 'Pak RT' spoken 'Pak er té') into words.json. The 148-vs-149 drift made qa_lipsync loadTagGapMap() return null, disabling the L176 tag-gap exception, so all 3 tag-vocalization gaps FAILED as 'missing words'. L1's identical 'RT' had regrouped correctly (no tag on that line). After the regroup fix + words.json merge: qa_lipsync 3 FAILs -> 3 [LIPSYNC_TAG_GAP] WARNs (correctly classified as laugh/sigh vocalization), token WARN gone, 148 words; qa_voice_acting PASS; mix hash unchanged af375ea8... (audio untouched). pronounce --self-test PASS, tts_directed --self-test PASS.",
+  "recurrence": 1,
+  "rule": "pronounce.regroup() must skip [...] audio-tag units: tags are filtered out of the alignment BEFORE regroup, so they consume no alignment token. A tagged v3/v4 line with a pronunciation expansion (acronym RT->er té, numbers, Rp) otherwise leaks SPOKEN tokens into words.json, breaks the lines/words token alignment, disables the qa_lipsync L176 tag-gap exception, and fails preflight on the episode's own laughter. When qa_lipsync reports a token-count drift, check regroup FIRST (tagged line + expansion), not the audio: the fix is a words.json merge to the written token (same span) + the regroup fix — never re-synthesize the line (new take, new durations, same bug).",
+  "severity": "medium",
+  "status": "active",
+  "weight": 1.0
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-CLA-015_FAR_EDGE_FROM_LENS",
+  "category": "qa",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "status": "active",
+  "defect_class": "PAPER_DEPTH_FAR_EDGE_IMPOSSIBLE",
+  "enforced_by_gate": "scripts/qa_paper_travel.mjs [PAPER_DEPTH_LAYERS] [PAPER_FAR_EMPTY] via src/core/paperFrameProbe.ts (reach-aware far edge, topDown) + --quality-self-test oblique 26 / top-down 70",
+  "rule": "A depth band must be reachable by the lens that judges it. An oblique camera (pitch 26, fov 28) sees the ground only up to ~2.7x the subject distance, so a fixed 'far >= 3x' rule fails every frame whatever is placed. Derive the far edge from where the frame's top row meets the ground (0.8 x reach), compress the set/far bins into it, treat a lens that sees no far field (reach < 1.3) as top-down with its own layer count, and judge DEPTH_LAYERS per shot (fail only above a share of frames), never on one sampled frame.",
+  "qa_evidence": "2026-12-07 phase 5: the travel fixture failed DEPTH_LAYERS on every frame before any dressing change; after the reach-aware edge a bare oblique still fails FAR_EMPTY and a silhouette just before the reach passes (self-test). Final fixture: map/reveal/set pass depth.",
+  "gate_change": "src/core/paperFrameProbe.ts (far_reach_frac, far_min_gap, top_down_layers, depth_layers_frame_share), config/paper_quality.json, src/lab/paperworld/travelProbe.ts (oblique self-tests)"
+}

@@ -1,14 +1,14 @@
 {
- "id": "L-CLA-012_PRINT_SEAM_EXACT",
- "category": "qa",
- "severity": "medium",
- "weight": 1.0,
- "recurrence": 1,
- "origin_episodes": [],
- "status": "active",
- "defect_class": "PAPER_PRINT_SEAM",
- "enforced_by_gate": "scripts/qa_paper_print.mjs [PAPER_PRINT_SEAM] [PAPER_PRINT_FLAT] via src/core/paperPrint.ts seamMismatch / roleStats",
- "rule": "Test a procedural tile's seam EXACTLY: evaluate the pattern one full period over (u + 1, v + 1) and require the same roles; never a pixel-jump heuristic across the border (a pattern edge on the border is legitimate). Hash every lattice id wrapped (row % n, col % n), brick offsets and mirrored cells need even counts. Judge flatness on the printed roles, not on pixels that grain and wax cracks split into many bins.",
- "qa_evidence": "2026-12-07 phase 3: the border-jump heuristic failed 8 seamless motifs (poleng 19.8x, lipa 15x) and passed 6 real non-periodic ones (dot jitter hashed with the raw row, odd brick counts: ceplok 42 % of samples change one period over); the pixel colour count missed a 95 % background tile. Exact test + role stats: 25 motifs PASS, self-test 9 cases (non-integer cells / waves caught).",
- "gate_change": "scripts/qa_paper_print.mjs, src/core/paperPrint.ts (seamMismatch, roleStats), config/paper_quality.json print"
+  "id": "L-CLA-012_PRINT_SEAM_EXACT",
+  "category": "qa",
+  "severity": "medium",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [],
+  "status": "active",
+  "defect_class": "PAPER_PRINT_SEAM",
+  "enforced_by_gate": "scripts/qa_paper_print.mjs [PAPER_PRINT_SEAM] [PAPER_PRINT_FLAT] via src/core/paperPrint.ts seamMismatch / roleStats",
+  "rule": "Test a procedural tile's seam EXACTLY: evaluate the pattern one full period over (u + 1, v + 1) and require the same roles; never a pixel-jump heuristic across the border (a pattern edge on the border is legitimate). Hash every lattice id wrapped (row % n, col % n), brick offsets and mirrored cells need even counts. Judge flatness on the printed roles, not on pixels that grain and wax cracks split into many bins.",
+  "qa_evidence": "2026-12-07 phase 3: the border-jump heuristic failed 8 seamless motifs (poleng 19.8x, lipa 15x) and passed 6 real non-periodic ones (dot jitter hashed with the raw row, odd brick counts: ceplok 42 % of samples change one period over); the pixel colour count missed a 95 % background tile. Exact test + role stats: 25 motifs PASS, self-test 9 cases (non-integer cells / waves caught).",
+  "gate_change": "scripts/qa_paper_print.mjs, src/core/paperPrint.ts (seamMismatch, roleStats), config/paper_quality.json print"
 }

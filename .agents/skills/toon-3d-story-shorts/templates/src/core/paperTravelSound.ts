@@ -18,7 +18,7 @@ import { STYLE } from "./paperStylePack";
 export type TravelCue = Cue & { gain_keys?: [number, number][] };
 export type TravelCueSheet = Omit<CueSheet, "cues" | "events"> & {
   cues: TravelCue[];
-  events: CueSheet["events"] & { inks: number[]; cut: number[]; reveals: number[]; wind: { frame: number; alt01: number; db: number }[] };
+  events: CueSheet["events"] & { inks: number[]; cut: number[]; skips: number[]; reveals: number[]; wind: { frame: number; alt01: number; db: number }[] };
 };
 
 export const TRAVEL_SOUND = STYLE.travel_sound;
@@ -31,7 +31,7 @@ export function buildTravelCues(world: TravelWorld): TravelCueSheet {
   const frames = plan.frames, mapF = Math.round(plan.mapS * fps);
   const cutF = plan.cutS === null ? null : Math.round(plan.cutS * fps);
   const cues: TravelCue[] = [];
-  const ev: TravelCueSheet["events"] = { popups: [], impacts: [], strikes: [], gunungan: [], dissolves: [], moods: [], inks: [], cut: [], reveals: [], wind: [] };
+  const ev: TravelCueSheet["events"] = { popups: [], impacts: [], strikes: [], gunungan: [], dissolves: [], moods: [], inks: [], cut: [], skips: [], reveals: [], wind: [] };
   const room = "open" as const;
 
   // ---- mood beds: from-mood until the light is half way, then the to-mood (cross-fade over the blend)
@@ -142,6 +142,13 @@ export function buildTravelCues(world: TravelWorld): TravelCueSheet {
   flushDense();
 
   // ---- the cloud cut
+  // montage skip: the same bank, no landing after it (the flight goes on)
+  if (plan.skipS !== null) {
+    const sf = Math.round(plan.skipS * fps);
+    ev.skips.push(sf);
+    cues.push({ id: "whoosh_soft", frame: sf - 12, gain_db: -6, pan: 0, room, why: "through a cloud bank (montage skip)" });
+    cues.push({ id: "paper_rustle", frame: sf - 2, gain_db: -11, pan: 0, room, vary: 0.05, why: "paper clouds cover the skip" });
+  }
   if (cutF !== null) {
     ev.cut.push(cutF);
     cues.push({ id: "whoosh_soft", frame: cutF - 12, gain_db: -4, pan: 0, room, why: "into the cloud bank" });
@@ -173,6 +180,6 @@ export function checkTravelCues(sheet: TravelCueSheet): TravelSoundIssue[] {
     if (!(r >= 0.9) || span < 8) out.push({ code: "PAPER_TRAVEL_SFX_WIND", msg: `wind level vs altitude r ${r.toFixed(2)}, span ${span.toFixed(1)} dB (need r >= 0.9, >= 8 dB) — FIX: wind gain_keys from altitude01` });
   }
   for (const f of sheet.events.inks) if (!near("ink_brush", f, -2, 2)) out.push({ code: "PAPER_TRAVEL_SFX_INK", frame: f, msg: `ink starts at f${f} with no ink_brush within +-2 frames — FIX: a brush on every run start and flood` });
-  for (const f of sheet.events.cut) if (!near("whoosh_soft", f, -14, 0)) out.push({ code: "PAPER_TRAVEL_SFX_CUT", frame: f, msg: `cloud cut at f${f} with no whoosh_soft in the 14 frames before it — FIX: whoosh into the bank` });
+  for (const f of [...sheet.events.cut, ...(sheet.events.skips ?? [])]) if (!near("whoosh_soft", f, -14, 0)) out.push({ code: "PAPER_TRAVEL_SFX_CUT", frame: f, msg: `cloud cut at f${f} with no whoosh_soft in the 14 frames before it — FIX: whoosh into the bank` });
   return out;
 }

@@ -1,14 +1,14 @@
 {
- "id": "L-AGY-001_DETERMINISTIC_BENCH_REF",
- "category": "qa",
- "severity": "high",
- "weight": 1.0,
- "recurrence": 1,
- "origin_episodes": [],
- "status": "active",
- "defect_class": "PAPER_OPT_BASELINE_DRIFT",
- "enforced_by_gate": "scripts/qa_paper_opt_quality.py [PAPER_OPT_QUALITY_LOSS] [PAPER_OPT_BASELINE_DRIFT] (quality_ref in config/render_bench.json)",
- "rule": "A render-speed benchmark baseline must be deterministic before judging optimisation quality: measure speedup against the production baseline, but evaluate SSIM / CIEDE2000 quality against a verified deterministic 1-tab reference (quality_ref). Multi-tab single-process Chromium can itself drift frame-to-frame, causing equal-quality faster backends to read as false quality losses.",
- "qa_evidence": "2026-12-07 phase R bench run 47725841872: production swangle-t2 drifted against 1-tab swangle-t1 on MauUdukGak (SSIM 0.9466, p99 dE00 59.50 -> [PAPER_OPT_BASELINE_DRIFT]), falsely flagging angle-egl as LOSS. When judged against quality_ref swangle-t1, angleegl-t2-mp is EQUAL on both PaperLabTravel (3.00x, SSIM 0.9958, dE 0.34, p99 1.42) and MauUdukGak (1.80x, SSIM 0.9910, dE 0.64, p99 2.47), and angleegl-t1 is EQUAL (2.64x / 1.90x).",
- "gate_change": "scripts/qa_paper_opt_quality.py + config/render_bench.json (commit 779a798)"
+  "id": "L-AGY-001_DETERMINISTIC_BENCH_REF",
+  "category": "qa",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [],
+  "status": "active",
+  "defect_class": "PAPER_OPT_BASELINE_DRIFT",
+  "enforced_by_gate": "scripts/qa_paper_opt_quality.py [PAPER_OPT_QUALITY_LOSS] [PAPER_OPT_BASELINE_DRIFT] (quality_ref in config/render_bench.json)",
+  "rule": "A render-speed benchmark baseline must be deterministic before judging optimisation quality: measure speedup against the production baseline, but evaluate SSIM / CIEDE2000 quality against a verified deterministic 1-tab reference (quality_ref). Multi-tab single-process Chromium can itself drift frame-to-frame, causing equal-quality faster backends to read as false quality losses.",
+  "qa_evidence": "2026-12-07 phase R bench run 47725841872: production swangle-t2 drifted against 1-tab swangle-t1 on MauUdukGak (SSIM 0.9466, p99 dE00 59.50 -> [PAPER_OPT_BASELINE_DRIFT]), falsely flagging angle-egl as LOSS. When judged against quality_ref swangle-t1, angleegl-t2-mp is EQUAL on both PaperLabTravel (3.00x, SSIM 0.9958, dE 0.34, p99 1.42) and MauUdukGak (1.80x, SSIM 0.9910, dE 0.64, p99 2.47), and angleegl-t1 is EQUAL (2.64x / 1.90x).",
+  "gate_change": "scripts/qa_paper_opt_quality.py + config/render_bench.json (commit 779a798)"
 }

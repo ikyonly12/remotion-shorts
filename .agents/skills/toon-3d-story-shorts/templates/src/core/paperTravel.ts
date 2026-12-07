@@ -12,7 +12,7 @@
 // world under them (ink, waves, pop-ups, the cast's idle) lives on twos (15 fps, stepped()).
 import * as THREE from "three";
 import { tagRole } from "./paperFrameProbe";
-import { glideSchedule, polarCameraPos, smootherstep } from "./paperCraftMotion";
+import { polarCameraPos, smootherstep } from "./paperCraftMotion";
 import { cuts } from "./paperCraftLife";
 import {
   type InkBloom, type InkState, type LonLat, type PaperMapDoc, type ScatterPiece, PAPER_MAP, buildPaperMap, buildScatter,
@@ -20,11 +20,13 @@ import {
 } from "./paperMap";
 import { type PaperMood, blendMood, getMood } from "./paperMood";
 import { stepped } from "./paperMotion";
-import { type PaperKit, type PaperLook, createPaperKit, paperHouse, paperTree, polygon } from "./paperWorld";
+import { type PaperKit, type PaperLook, createPaperKit, polygon } from "./paperWorld";
 import { batikFace, megaMendungCloud } from "./paperNusantara";
 import { createPaperPuppet, type PuppetSpec } from "./paperPuppet";
 import { createKancil } from "./paperAnimal";
 import { PAL, STYLE } from "./paperStylePack";
+import { DRESS, buildMapLayers, buildSetDressing } from "./paperDressing";
+import { createChunkWorld } from "./paperWorldChunks";
 const TRV = PAL.travel;
 
 // ---------------------------------------------------------------- numbers (map units unless noted; set stage = metres)
@@ -44,14 +46,20 @@ export type TravelSpec = {
   mood_from?: string; mood_to?: string;
   /** landing set stage seconds after the cloud wipe (0 = no landing, the flight ends on the map) */
   land_s?: number;
+  /** a route longer than the reference pace covers is cut short behind a cloud bank at the top of the cruise
+   * (montage, MASTER_PLAN decision 3); false = never skip ([PAPER_TRAVEL_TOO_LONG] instead) */
+  skip?: boolean;
   seed?: number;
 };
 export type Stage = "map" | "set";
 export type PlanePose = { stage: Stage; pos: THREE.Vector3; yaw: number; bank: number; pitch: number; scale: number; alt01: number; /** 0..1: the riders turn to the camera (arrival) */ lookBack?: number };
-export type CamPose = { stage: Stage; pos: THREE.Vector3; look: THREE.Vector3; fov: number; pitchDeg: number; dist: number; azim: number; alt01: number };
+/** dist = lens -> subject (plane) distance; ground = lens -> page distance along the view axis (the pace / zoom scale) */
+export type CamPose = { stage: Stage; pos: THREE.Vector3; look: THREE.Vector3; fov: number; pitchDeg: number; dist: number; ground: number; azim: number; alt01: number };
 export type TravelPlan = {
   spec: TravelSpec; fromLL: LonLat; toLL: LonLat; fromRegion: string | null; toRegion: string;
   mapS: number; landS: number; totalS: number; frames: number; cutS: number | null;
+  /** montage skip time (map -> map behind a cloud bank) and every declared cut (skip + land), ascending */
+  skipS: number | null; cuts: number[];
   route: THREE.QuadraticBezierCurve3; routeLen: number;
   progress: (t: number) => number;
   altitude01: (u: number) => number;
@@ -68,13 +76,15 @@ export type TravelPlan = {
   wipe: (t: number) => { on: boolean; u: number };
   corridor: { x: number; z: number }[];
   landing: THREE.Vector3;
+  /** cruise camera distance / dist_low (1 = the whole flight stays low) */
+  cruiseRatio: number;
+  /** route length / what the reference pace covers in duration_s: > 1.05 = [PAPER_TRAVEL_TOO_LONG] */
+  paceOver: number;
 };
 
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 /** landing orbit of the set camera (rad, to the plane's left) */
 export const LAND_ORBIT = 1.0;
-/** climb / descent length of a reveal, in route progress (half the reveal at most) */
-const revealRamp = (r: { u0: number; u1: number }) => Math.min(0.24, (r.u1 - r.u0) / 2);
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 /** Pure plan of one travel shot pair (map flight [+ cloud wipe + landing set]). */
@@ -95,39 +105,63 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
   const landS = spec.land_s ?? 0;
   const totalS = mapS + landS;
   const frames = Math.round(totalS * TRAVEL.fps);
-  // ---- reveals: auto = the longest sea runs along the route (>= 15 % of it), at most 2
+  // ---- pace-locked flight (MASTER_PLAN 6.2, giant map): the ground crosses the frame at the reference pace,
+  //   ground speed v(t) = pace_w_s x frame width at the subject(dist(t)) x a take-off / arrival envelope.
+  // A route longer than the low flight can cover in the shot climbs to a CRUISE distance (the high reveal) solved so
+  // the route ends on time; dist moves on a log scale (dist_low x ratio^c), so the zoom reads at a constant rate.
+  // "auto" also cruises over a long sea run (>= reveal_min_sea of the route) at >= dist_high; "none" never climbs.
   const N = 240;
   const sea: boolean[] = [];
   for (let i = 0; i <= N; i++) { const p = route.getPointAt(i / N); sea.push(!onLand(unproject({ x: p.x, z: p.z }, m), m)); }
-  let reveals: { u0: number; u1: number }[] = [];
-  if (Array.isArray(spec.reveal)) reveals = spec.reveal;
-  else if (spec.reveal !== "none") {
-    const runs: { u0: number; u1: number }[] = [];
-    let s0 = -1;
-    for (let i = 0; i <= N; i++) {
-      if (sea[i] && s0 < 0) s0 = i;
-      if ((!sea[i] || i === N) && s0 >= 0) { runs.push({ u0: s0 / N, u1: (sea[i] ? i : i - 1) / N }); s0 = -1; }
-    }
-    reveals = runs.filter((r) => r.u1 - r.u0 >= TRAVEL.reveal_min_sea).sort((p, q) => (q.u1 - q.u0) - (p.u1 - p.u0)).slice(0, TRAVEL.max_reveals).sort((p, q) => p.u0 - q.u0);
+  let seaRun = 0, run = 0;
+  for (const s of sea) { run = s ? run + 1 : 0; seaRun = Math.max(seaRun, run); }
+  const wantSea = spec.reveal !== "none" && (Array.isArray(spec.reveal) ? spec.reveal.length > 0 : seaRun / N >= TRAVEL.reveal_min_sea);
+  const frameW = (dist: number) => 2 * dist * Math.tan(THREE.MathUtils.degToRad(TRAVEL.fov / 2)) * TRAVEL.aspect;
+  const hold0 = 0.3, easeIn = Math.min(1.4, mapS * 0.2), easeOut = landS > 0 ? 0.6 : Math.min(1.4, mapS * 0.2), holdEnd = landS > 0 ? 0 : 0.4;
+  const env = (t: number) => smootherstep(hold0, hold0 + easeIn, t) * (1 - smootherstep(mapS - holdEnd - easeOut, mapS - holdEnd, t)) + (landS > 0 ? 0.25 * smootherstep(mapS - easeOut, mapS, t) : 0);
+  const tc0 = Math.min(TRAVEL.cruise_lead_s, mapS * 0.2), td1 = mapS - Math.min(TRAVEL.cruise_tail_s, mapS * 0.2);
+  // the zoom (ln of the ground distance) never runs faster than zoom_ln_per_s: smootherstep peaks at 1.875 / ramp
+  const ramp = (ratio: number) => Math.max(TRAVEL.climb_min_s, (1.875 * Math.log(ratio)) / TRAVEL.zoom_ln_per_s);
+  const cruiseAt = (ratio: number, t: number) => { if (ratio <= 1.0001) return 0; const r = ramp(ratio); return smootherstep(tc0, tc0 + r, t) * (1 - smootherstep(td1 - r, td1, t)); };
+  const DT = 1 / 240, NS = Math.ceil(mapS / DT);
+  const travelOf = (ratio: number) => { let d = 0; for (let k = 0; k < NS; k++) { const t = (k + 0.5) * DT; d += TRAVEL.pace_w_s * frameW(TRAVEL.dist_low * Math.pow(ratio, cruiseAt(ratio, t))) * env(t) * DT; } return d; };
+  let ratio = wantSea ? TRAVEL.dist_high / TRAVEL.dist_low : 1;
+  if (spec.reveal !== "none" && travelOf(ratio) < routeLen) {
+    // bisection on ln(ratio): the cruise that makes the route end on time (capped: a longer route flies faster)
+    // a climb + descent must fit between take-off and arrival: the feasible ratio is capped by the zoom rate
+    const fit = (TRAVEL.zoom_ln_per_s * (td1 - tc0)) / (2 * 1.875);
+    let lo = Math.log(ratio), hi = Math.max(lo, Math.min(Math.log(TRAVEL.ratio_max), fit));
+    for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (travelOf(Math.exp(mid)) < routeLen) lo = mid; else hi = mid; }
+    ratio = Math.exp(hi);
   }
-  // take off low first and come down before the end: a reveal lives inside [0.12, 0.88] of the route, its climb and
-  // descent take a third of it at most (a dolly of ~4x height must read as a move, not a jump: [PAPER_CAMERA_JUMP])
-  reveals = reveals.map((r) => ({ u0: Math.max(0.12, r.u0), u1: Math.min(0.88, r.u1) })).filter((r) => r.u1 - r.u0 >= 0.12);
-  // glide progress (papercraft glideSchedule); the plane slows through each climb / descent of a reveal (dips at the
-  // times the undipped glide passes them), so the dolly to reveal height reads as a move, not a jump
-  const glideOpts = { duration: mapS, fps: TRAVEL.fps, holdStart: 0.3, easeIn: Math.min(1.4, mapS * 0.2), easeOut: landS > 0 ? 0.6 : Math.min(1.4, mapS * 0.2), holdEnd: landS > 0 ? 0 : 0.4 };
-  const plain = glideSchedule(glideOpts);
-  const glideFracAt = (u: number) => { let t = 0; while (t < mapS && plain(t) < u) t += 1 / TRAVEL.fps; return (t - glideOpts.holdStart) / Math.max(0.1, mapS - glideOpts.holdStart - glideOpts.holdEnd); };
-  const dips: { at: number; amount: number; width: number }[] = [];
-  for (const r of reveals) for (const u of [r.u0 + revealRamp(r) / 2, r.u1 - revealRamp(r) / 2]) dips.push({ at: glideFracAt(u), amount: 0.72, width: 0.11 });
-  const glide = glideSchedule({ ...glideOpts, dips: dips as never[] });
-  const progress = (t: number) => glide(Math.min(mapS, Math.max(0, t)));
-  const altitude01 = (u: number) => {
-    let v = 0;
-    for (const r of reveals) { const ramp = revealRamp(r); v = Math.max(v, smootherstep(r.u0, r.u0 + ramp, u) * (1 - smootherstep(r.u1 - ramp, r.u1, u))); }
-    // take off from / land onto the map: low at both ends
-    return v * smootherstep(0, 0.06, u) * (1 - smootherstep(0.94, 1, u));
+  const cruiseRatio = ratio;
+  // > 1: the route cannot be flown at the reference pace inside duration_s ([PAPER_TRAVEL_TOO_LONG] in the gate)
+  const paceOver = routeLen / Math.max(1e-6, travelOf(cruiseRatio));
+  const altCruise = (t: number) => cruiseAt(cruiseRatio, t);
+  // G = lens -> page (pace + zoom scale); P = lens -> plane: the plane only backs off to plane_dist_ratio_max, so it
+  // stays readable at cruise while the page falls away under it (the reveal is the ground shrinking, not the hero)
+  const distAt = (c: number) => TRAVEL.dist_low * Math.pow(cruiseRatio, c);
+  const planeDistAt = (c: number) => TRAVEL.dist_low * Math.pow(Math.min(cruiseRatio, TRAVEL.plane_dist_ratio_max), c);
+  const pitchAt = (c: number) => lerp(TRAVEL.pitch_low, TRAVEL.pitch_high, c);
+  // the plane's height over the page: the lens -> page ray passes the plane at P and meets the page at G
+  const planeY = (c: number) => TRAVEL.alt_low + (distAt(c) - planeDistAt(c)) * Math.sin(THREE.MathUtils.degToRad(pitchAt(c)));
+  // cumulative ground travel, normalised: progress(t) = D(t) / D(mapS) (a short route flies under pace)
+  const cum = new Float64Array(NS + 1);
+  for (let k = 0; k < NS; k++) { const t = (k + 0.5) * DT; cum[k + 1] = cum[k] + frameW(distAt(altCruise(t))) * env(t) * DT; }
+  // montage skip: what the pace cannot cover is jumped behind a cloud bank at the top of the cruise (the lens is
+  // highest there, the bank reads as sky); the flight before / after it keeps the reference pace exactly
+  const flown = TRAVEL.pace_w_s * cum[NS];
+  const skipLen = spec.skip !== false && paceOver > 1.05 && cruiseRatio > 1.0001 ? routeLen - flown : 0;
+  const skipS = skipLen > 0 ? Math.round(((tc0 + td1) / 2) * TRAVEL.fps) / TRAVEL.fps : null;
+  const progress = (t: number) => {
+    const x = Math.min(NS, Math.max(0, t / DT)), k = Math.min(NS - 1, Math.floor(x));
+    const c = cum[k] + (cum[k + 1] - cum[k]) * (x - k);
+    if (skipS === null) return c / cum[NS];
+    return (TRAVEL.pace_w_s * c + (t >= skipS ? skipLen : 0)) / routeLen;
   };
+  const timeAtU = (u: number) => { let lo = 0, hi = mapS; for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (progress(mid) < u) lo = mid; else hi = mid; } return hi; };
+  const altitude01 = (u: number) => altCruise(timeAtU(u));
+  const reveals = cruiseRatio > 1.0001 ? [{ u0: progress(tc0), u1: progress(td1) }] : [];
   // ---- ink: origin region + visited stay inked; blooms trail the plane over land; the destination region floods
   const visited = Array.from(new Set([...(spec.visited ?? []), ...(F.region ? [F.region] : [])]));
   const blooms: InkBloom[] = [];
@@ -136,7 +170,8 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
     const p = route.getPointAt(progress(t));
     if (!onLand(unproject({ x: p.x, z: p.z }, m), m)) continue;
     if (blooms.length >= 44) break;
-    blooms.push({ x: p.x, z: p.z, r: TRAVEL.bloom_r * (1 - 0.6 * altitude01(progress(t))), t0: t, dur: TRAVEL.bloom_dur });
+    // the ink trail is as wide on screen at any height: its radius follows the camera distance
+    blooms.push({ x: p.x, z: p.z, r: TRAVEL.bloom_r * distAt(altCruise(t)) / TRAVEL.dist_low, t0: t, dur: TRAVEL.bloom_dur });
   }
   const dest = regionById(T.region, m);
   const dp = project(dest.centre, m);
@@ -145,17 +180,15 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
   const ink: InkState = { visited: visitedInk(visited, m), blooms };
   // landing set: its own small world (metres), ink spreads from the touchdown point after the cut
   const landing = new THREE.Vector3(0, 0, 0);
-  const setInk: InkState = { visited: [], blooms: [{ x: 0, z: 0, r: 15, t0: mapS + 0.15, dur: 1.5 }, { x: 0, z: -9, r: 12, t0: mapS + 0.5, dur: 1.4 }] };
+  // set ink: starts under the cloud bank (cut - 0.1 s) and runs back into the band behind the landing where the mid
+  // houses stand (view-cone dressing), so the set layer is drawn in within the first second after the bank clears
+  const setInk: InkState = { visited: [], blooms: [{ x: 0, z: 0, r: 15, t0: mapS - 0.1, dur: 1.3 }, { x: 0, z: -10, r: 13, t0: mapS + 0.15, dur: 1.3 }, { x: 0, z: -21, r: 14, t0: mapS + 0.35, dur: 1.4 }] };
   const cutS = landS > 0 ? mapS : null;
+  const cuts = [...(skipS !== null ? [skipS] : []), ...(cutS !== null ? [cutS] : [])];
   const worldT = (t: number) => stepped(t, TRAVEL.worldFps);
 
-  // altitude in TIME: the route's altitude profile averaged over +-0.6 s (13 taps), so a climb or a descent always
-  // spreads over >= 1.2 s whatever the glide speed there (gate [PAPER_CAMERA_JUMP] measures it on screen)
-  const altAt = (t: number) => {
-    let a = 0;
-    for (let k = -6; k <= 6; k++) a += altitude01(progress(Math.min(mapS, Math.max(0, t + k * 0.1))));
-    return a / 13;
-  };
+  // altitude in TIME (the cruise profile is a smooth function of time by construction)
+  const altAt = (t: number) => altCruise(Math.min(mapS, Math.max(0, t)));
   // ---- plane
   const yawAt = (u: number) => { const tg = route.getTangentAt(Math.min(0.999, Math.max(0.001, u))); return Math.atan2(tg.x, tg.z); };
   const plane = (t: number): PlanePose => {
@@ -163,12 +196,12 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
       const u = progress(t);
       const p = route.getPointAt(u);
       const a01 = altAt(t);
-      const alt = lerp(TRAVEL.alt_low, TRAVEL.alt_high, a01);
+      const alt = planeY(a01);
       // bank into the arc (signed turn rate), nose up while climbing; a slow smooth bob (the plane is never stepped)
       const du = 0.01;
       let dyaw = yawAt(Math.min(1, u + du)) - yawAt(Math.max(0, u - du));
       dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
-      const climb = (altAt(t + 0.1) - altAt(t - 0.1)) / 0.2;
+      const climb = (altAt(t + 0.1) - altAt(t - 0.1)) / 0.2;   // nose up on the climb (0..1 per s of cruise level)
       return {
         stage: "map", pos: new THREE.Vector3(p.x, alt + 0.06 * Math.sin(t * 1.7), p.z), yaw: yawAt(u),
         bank: THREE.MathUtils.clamp(-dyaw * 6, -0.45, 0.45), pitch: THREE.MathUtils.clamp(climb * 0.25, -0.25, 0.25),
@@ -191,17 +224,24 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
     const pl = plane(t);
     if (pl.stage === "map") {
       const u = progress(t);
-      const a01 = pl.alt01;
-      const pitchDeg = lerp(TRAVEL.pitch_low, TRAVEL.pitch_high, a01);
-      const dist = lerp(TRAVEL.dist_low, TRAVEL.dist_high, a01);
-      const yaw = yawAt(u);
+      // the lens rides the same cruise profile as the plane (its ramp is zoom-rate limited, so the pitch swing
+      // 26 -> 44 deg is slow too): the plane holds its place in the frame while the page drops away
+      const a01 = altAt(t);
+      const pitchDeg = pitchAt(a01);
+      const dist = planeDistAt(a01), ground = distAt(a01) + TRAVEL.alt_low / (2 * Math.sin(THREE.MathUtils.degToRad(pitchDeg)));
+      // heading in TIME (+-0.6 s, 13 taps, unit vectors): the camera swings round a turn instead of snapping with
+      // the route tangent (the closer reference framing made a tight turn a [PAPER_CAMERA_JUMP])
+      let sx = 0, sz = 0;
+      for (let k = -6; k <= 6; k++) { const y = yawAt(progress(Math.min(mapS, Math.max(0, t + k * 0.1)))); sx += Math.sin(y); sz += Math.cos(y); }
+      void u;
+      const yaw = Math.atan2(sx, sz);
       const hx = Math.sin(yaw), hz = Math.cos(yaw);
       const frameH = 2 * dist * Math.tan(THREE.MathUtils.degToRad(TRAVEL.fov / 2));
       const lead = TRAVEL.lead_frac * frameH;
-      const look = new THREE.Vector3(pl.pos.x + hx * lead, pl.pos.y * 0.5, pl.pos.z + hz * lead);
+      const look = new THREE.Vector3(pl.pos.x + hx * lead, pl.pos.y - TRAVEL.alt_low * 0.5, pl.pos.z + hz * lead);
       const azim = Math.atan2(-hx, -hz);
       const p = polarCameraPos({ target: [look.x, look.y, look.z], azim, pitchDeg, dist, time: t, drift: 0.04 * dist / TRAVEL.dist_low });
-      return { stage: "map", pos: new THREE.Vector3(p[0], p[1], p[2]), look, fov: TRAVEL.fov, pitchDeg, dist, azim, alt01: a01 };
+      return { stage: "map", pos: new THREE.Vector3(p[0], p[1], p[2]), look, fov: TRAVEL.fov, pitchDeg, dist, ground, azim, alt01: a01 };
     }
     // set stage: behind-above at 45 deg, descending to eye level (~5 deg) as the plane lands
     const k = clamp01((t - mapS) / Math.max(0.1, landS));
@@ -215,23 +255,25 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
     // [PAPER_CAMERA_JUMP] measured 12 %/frame at 120 deg); Kirana turns to it on touchdown, so we see her face
     const azim = Math.atan2(-hx, -hz) + lerp(0, -LAND_ORBIT, e);
     const p = polarCameraPos({ target: [look.x, look.y, look.z], azim, pitchDeg, dist, time: t, drift: 0.03 });
-    return { stage: "set", pos: new THREE.Vector3(p[0], p[1], p[2]), look, fov, pitchDeg, dist, azim, alt01: 0 };
+    return { stage: "set", pos: new THREE.Vector3(p[0], p[1], p[2]), look, fov, pitchDeg, dist, ground: dist, azim, alt01: 0 };
   };
   // ---- mood: origin -> destination over the last 45 % of the flight (light follows the story, user decision)
   const moodIds = { from: spec.mood_from ?? (F.region ? regionById(F.region, m).mood : "tenang_pagi"), to: spec.mood_to ?? dest.mood };
   const mFrom = getMood(moodIds.from);
   const mTo = getMood(moodIds.to);
   const mood = (t: number) => blendMood(mFrom, mTo, smootherstep(0.55, 0.95, progress(t)) * (t >= mapS ? 1 : 1));
+  // the cloud bank rises through the frame around every declared cut (montage skip and the landing cut)
   const wipe = (t: number) => {
-    if (cutS === null) return { on: false, u: 0 };
-    const d = (t - cutS) / TRAVEL.wipe_half_s;
+    if (!cuts.length) return { on: false, u: 0 };
+    const c = cuts.reduce((b, x) => (Math.abs(t - x) < Math.abs(t - b) ? x : b));
+    const d = (t - c) / TRAVEL.wipe_half_s;
     return { on: Math.abs(d) <= 1, u: THREE.MathUtils.clamp(d, -1, 1) };
   };
   const corridor: { x: number; z: number }[] = [];
   for (let i = 0; i <= 60; i++) { const p = route.getPointAt(i / 60); corridor.push({ x: p.x, z: p.z }); }
   return {
-    spec, fromLL: F.ll, toLL: T.ll, fromRegion: F.region, toRegion: T.region, mapS, landS, totalS, frames, cutS, route, routeLen, progress,
-    altitude01, reveals, ink, setInk, plane, camera, worldT, mood, moodIds, wipe, corridor, landing,
+    spec, fromLL: F.ll, toLL: T.ll, fromRegion: F.region, toRegion: T.region, mapS, landS, totalS, frames, cutS, skipS, cuts, route, routeLen, progress,
+    altitude01, reveals, ink, setInk, plane, camera, worldT, mood, moodIds, wipe, corridor, landing, cruiseRatio, paceOver: skipS !== null ? 1 : paceOver,
   };
 }
 
@@ -406,8 +448,23 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
   const map = buildPaperMap(kit, m);
   mapStage.add(tagRole(map.root, "ground"));
   const regionsNear = Array.from(new Set([plan.toRegion, ...(plan.fromRegion ? [plan.fromRegion] : [])]));
-  const scatter = buildScatter(kit, plan.corridor, 1.8, plan.ink, plan.totalS, TRAVEL.worldFps, { seed: plan.spec.seed ?? 11, landmarkRegions: regionsNear, landY: map.landY }, m);
+  // region landmarks (one recipe each); the land itself is the streamed chunk world (giant map, MASTER_PLAN 6.2)
+  const scatter = buildScatter(kit, [], 0, plan.ink, plan.totalS, TRAVEL.worldFps, { seed: plan.spec.seed ?? 11, landmarkRegions: regionsNear, landY: map.landY }, m);
   mapStage.add(tagRole(scatter.root, "dressing"));
+  const chunks = createChunkWorld(kit, { ink: plan.ink, duration: plan.totalS, stepFps: TRAVEL.worldFps, landY: map.landY, m });
+  mapStage.add(tagRole(chunks.root, "dressing"));
+  // depth layers of the diorama (phase 5): fg clouds on the camera line, far clouds + volcano silhouettes, sea waves
+  const islandPolys = m.islands.map((i) => i.outline.map((ll) => project(ll, m)));
+  // the lens at route position u (the camera eases slower than the plane: sample the real poses, nearest u)
+  const camSamples = Array.from({ length: Math.max(2, Math.ceil(plan.mapS * TRAVEL.fps)) }, (_, i) => {
+    const t = (i / TRAVEL.fps), cp = plan.camera(Math.min(plan.mapS - 1e-3, t));
+    const pl = plan.plane(Math.min(plan.mapS - 1e-3, t));
+    return { t, u: plan.progress(t), dist: cp.dist, pitchDeg: cp.pitchDeg, alt: pl.pos.y, fov: cp.fov, pos: cp.pos, look: pl.pos.clone(), dir: cp.look.clone().sub(cp.pos) };
+  });
+  const camAtU = (u: number) => camSamples.reduce((b, c) => (Math.abs(c.u - u) < Math.abs(b.u - u) ? c : b));
+  const layers = buildMapLayers(kit, plan.corridor, islandPolys, (x, z) => onLand(unproject({ x, z }, m), m), regionById(plan.toRegion, m).palette,
+    camAtU, camSamples);
+  mapStage.add(tagRole(layers.fg, "dressing"), tagRole(layers.far, "dressing"), tagRole(layers.sea, "dressing"));
   // blob shadow under the plane (reads its height over the page)
   const blob = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({ color: PAL.lights.blob_shadow, transparent: true, opacity: 0.25, depthWrite: false }));
   blob.rotation.x = -Math.PI / 2;
@@ -426,23 +483,27 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
   sky.position.y = 19.5;
   setStage.add(tagRole(sky, "sky"));
   const setPieces: { piece: ScatterPiece; obj: THREE.Object3D }[] = [];
-  const rr = (i: number) => { const x = Math.sin(i * 91.7) * 43758.5; return x - Math.floor(x); };
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2 + rr(i) * 0.3, R = 6 + rr(i + 40) * 9;
-    const x = Math.cos(a) * R, z = Math.sin(a) * R - 3;
-    if (Math.hypot(x - 2, z - 6.5) < 3) continue;      // keep the glide-in lane open
-    const isHouse = i % 3 !== 2;
-    const obj = isHouse
-      ? paperHouse(kit, { w: 2.4, h: 1.9, d: 2.0, wall: TRV.set_walls[i % 3], roof: dest.palette.roof, trim: TRV.set_trim, door: TRV.set_door, windows: 2, seed: i + 3 })
-      : paperTree(kit, 2.6 + rr(i + 7), dest.palette.highland, TRV.set_trunk, i + 5);
-    const hinge = new THREE.Group();
-    hinge.position.set(x, 0, z);
-    hinge.rotation.y = Math.atan2(-x, -z + 3) + Math.PI;  // face the landing spot
-    hinge.add(obj);
-    setStage.add(tagRole(hinge, "dressing"));
-    const piece: ScatterPiece = { kind: isHouse ? "house" : "tree", x, z, r: isHouse ? 1.3 : 0.8, yaw: hinge.rotation.y, s: 1, riseT0: 0 };
+  const setDrift: ((k: number) => void)[] = [];
+  // destination-region dressing in the descent's view cone (config/paper_dressing.json set): fg clouds / props on the
+  // view line, houses + flora behind the plane, far silhouettes; houses / flora / props fold up when their ground inks
+  const landS = Math.max(0.1, plan.totalS - plan.mapS);
+  const views = Array.from({ length: DRESS.set.views }, (_, i) => {
+    const k = i / Math.max(1, DRESS.set.views - 1), cp = plan.camera(plan.mapS + 1e-3 + k * (landS - 2e-3));
+    return { pos: cp.pos, look: cp.look, fov: cp.fov, aspect: 9 / 16, k };
+  });
+  const laneFrom = plan.plane(plan.mapS + 1e-3).pos, laneTo = plan.plane(plan.totalS).pos;
+  const sight = Array.from({ length: DRESS.set.sight_samples }, (_, i) => { const cp = plan.camera(plan.mapS + 1e-3 + (i / (DRESS.set.sight_samples - 1)) * (landS - 2e-3)); return { pos: cp.pos, look: cp.look }; });
+  const sight3d = sight.map((s, i) => { const k = i / (DRESS.set.sight_samples - 1); return { pos: s.pos, look: plan.plane(plan.mapS + 1e-3 + k * (landS - 2e-3)).pos.clone(), k }; });
+  for (const d of buildSetDressing(kit, dest.id, dest.palette, views, { from: laneFrom, to: laneTo }, (plan.spec.seed ?? 11) + 17, sight3d)) {
+    setStage.add(tagRole(d.obj, "dressing"));
+    if (d.drift) setDrift.push(d.drift);
+    // far silhouettes and clouds are standing scenery beyond / above the inked disc: they never fold up
+    if (d.layer === "far" || d.layer === "cloud") continue;
+    const piece: ScatterPiece = { kind: d.layer === "house" ? "house" : "tree", x: d.x, z: d.z, r: Math.min(1.3, d.r), yaw: d.obj.rotation.y, s: 1, riseT0: 0 };
     piece.riseT0 = firstFullInk(plan.setInk, piece, plan.mapS, plan.totalS, TRAVEL.worldFps);
-    setPieces.push({ piece, obj: hinge });
+    // never inked in this flight = never seen standing: drop it (a coloured house on pencil ground breaks the ink-in)
+    if (piece.riseT0 === Infinity) { setStage.remove(d.obj); continue; }
+    setPieces.push({ piece, obj: d.obj });
   }
   // ---- riders + cloud bank
   const rig = buildPlaneRig(kit);
@@ -497,6 +558,7 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
     if (onMap) {
       map.setInk(plan.ink, wt);
       scatter.update(wt);
+      chunks.update(cam, wt);
     } else {
       uploadInk(su, plan.setInk, wt);
       for (const { piece, obj } of setPieces) {
@@ -506,6 +568,8 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
         obj.rotation.x = -(1 - (k > 0 ? easeOutBack(k) : 0)) * Math.PI / 2;
       }
       sky.material.color.set(md.fill.sky);
+      const ks = clamp01((t - plan.mapS) / landS);
+      for (const f of setDrift) f(ks);
     }
     // riders: smooth
     rig.pose(pl, wt);
@@ -529,8 +593,9 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
     return { focus: pl.pos.clone(), mood: md, stage: pl.stage, dist: cp.dist };
   };
   return {
-    root, plan, update, scatter: { pieces: scatter.pieces }, setPieces,
-    dispose: () => { map.dispose(); scatter.dispose(); kit.dispose(); },
+    // the land pieces the gates judge: landmarks + every inked chunk piece within half_width of the route
+    root, plan, update, scatter: { pieces: [...scatter.pieces, ...chunks.piecesAlong(plan.corridor, DRESS.map.half_width)] }, setPieces,
+    dispose: () => { map.dispose(); scatter.dispose(); chunks.dispose(); kit.dispose(); },
   };
 }
 /** Region of a map point (re-export for the gate). */

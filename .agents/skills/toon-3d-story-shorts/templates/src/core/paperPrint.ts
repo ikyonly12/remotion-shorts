@@ -269,10 +269,20 @@ export function printTexture(id: string, opts: { colors?: string[]; tile_m?: num
   return t;
 }
 /** paper face printed with a motif (keeps the kit's fibre bump so it still reads as paper) */
+const faces = new WeakMap<PaperKit, Map<THREE.Texture, THREE.MeshStandardMaterial>>();
 export function printFace(kit: PaperKit, id: string, opts: Parameters<typeof printTexture>[1] = {}): THREE.MeshStandardMaterial {
-  const m = kit.face(PAL.paper.white);
-  m.map = printTexture(id, opts);
-  m.needsUpdate = true;
+  // its OWN material per (kit, texture): kit.face() is a shared cache, so setting .map on it printed the last
+  // motif on every printed face AND on every plain white card ([PAPER_PRINT_SHARED_MATERIAL], L-CLA-014)
+  const tex = printTexture(id, opts);
+  let byTex = faces.get(kit);
+  if (!byTex) faces.set(kit, (byTex = new Map()));
+  let m = byTex.get(tex);
+  if (!m) {
+    m = kit.face(PAL.paper.white).clone();
+    m.map = tex;
+    m.needsUpdate = true;
+    byTex.set(tex, m);
+  }
   return m;
 }
 

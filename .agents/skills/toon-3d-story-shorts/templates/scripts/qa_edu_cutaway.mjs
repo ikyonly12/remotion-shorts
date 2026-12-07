@@ -99,8 +99,20 @@ function rigSourcesForSlug(slug) {
   return sources;
 }
 
+/**
+ * Does this episode actually build a cutaway rig? Test ONLY the episode's
+ * own world.ts code (comments stripped) — NOT every imported core module.
+ * The rig collector pulls in sceneBlueprint.ts / camera.ts because they
+ * merely mention "cutaway" in prose, so the old some()-over-all-sources
+ * test was true for every episode and a cutaway-free episode (adu-sawer,
+ * one_take_chase, cutaway 0) failed EDU_VOID_BACKDROP + EDU_MECHANISM_STATIC
+ * instead of skipping. Episodes with a real rig still trigger: their
+ * world.ts code imports a *Cutaway rig module (e.g. labSuaraCutaway).
+ * (Fix 2026-12-06, agent muse.)
+ */
 function hasCutaway(sources) {
-  return sources.some(({ src }) => /cutaway/i.test(src));
+  const worldCode = codeOnly(sources[0]?.src ?? "");
+  return /cutaway/i.test(worldCode);
 }
 
 /** Strip block comments and line comments so prose about a fix cannot trip a check. */
@@ -363,6 +375,19 @@ function selfTest() {
   const brainCheck = noBrain.find((x) => x.token === "EDU_BRAIN_FLAT_SPHERE");
   console.log(`[self-test] ${brainCheck.skipped ? "PASS" : "FAIL"} no-brain rig skips EDU_BRAIN_FLAT_SPHERE`);
   if (!brainCheck.skipped) ok = false;
+  // Skip decision: prose-only "cutaway" mentions (a comment in world.ts,
+  // or an imported core module's docs) must NOT trigger the gate; a real
+  // rig import in world.ts code must.
+  const proseOnly = [
+    { file: "world.ts", src: "// dusk senja, all shots, no cutaway\nconst x = 1;" },
+    { file: "sceneBlueprint.ts", src: "// cutaway rig docs and validation" },
+  ];
+  const realRig = [
+    { file: "world.ts", src: "import { createLabSuaraRig } from \"../../core/labSuaraCutaway\";" },
+  ];
+  const skipOk = !hasCutaway(proseOnly) && hasCutaway(realRig);
+  console.log(`[self-test] ${skipOk ? "PASS" : "FAIL"} hasCutaway: prose-only skips, real rig import triggers`);
+  if (!skipOk) ok = false;
   process.exit(ok ? 0 : 1);
 }
 
