@@ -1,0 +1,16 @@
+{
+  "category": "process",
+  "defect_class": "BUILD_ALL_THEN_DISCOVER_59_FAILS",
+  "enforced_by_gate": "Playbook §3 (pre-viz stage + staged verified build) + scripts/prebuild_probe.mjs (advisory NDC head-box + camera-enclosure probes, exit 0) + playbook §5 micro-fix standing authorization. No new hard gate — the stills grid 3x3 remains the last guard.",
+  "gate_change": "Playbook: new staged build (world -> pre-viz 2 frames -> cameras -> pre-viz 3 frames -> props -> pre-viz 2 frames -> preflight -> cloud stills) + pre-build checklist (declarations must match the world) + fix-round re-verification rule + micro-fix standing authorization. New scripts/prebuild_probe.mjs (advisory). AGENTS.md: micro-fix authorization recorded. Proven machinery: layout/seed/world stay brand-new every episode (standing rule), but camera rigs, prop builders and light profiles must come from proven src/core/ builders or experience/verified_props.json — do not invent a new rig per episode.",
+  "id": "L-MUS-023_STAGED_VERIFIED_BUILD",
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "qa_evidence": "2026-12-07 tiba-tiba-desember: build-all-then-check produced R1 51/59 (5 defect classes A-E), a fix round, R2 82/28, a 2.3 h stall waiting for a user decision (12:45-15:06), a micro-fix, R3, render — total ~8.5 h vs adu-sawer ~5 h 15 m. Two of the R2 fails were introduced BY the fix round itself (S17 head cropped by the lean->idle pose change) and nothing re-checked the changed shot before R2 stills. Pre-build checklist items are all root causes from this episode: seated headHeight must equal the world's seated head centre (L-MUS-019: gates projected a phantom 1.48 m standing head while the rendered seated head was ~1.04 m); hero-prop content must be real (R2 book pages were blank while the prop gate passed); each declared light pair must be named in >=1 shot (R2 light_pair x4: pair in plan, never filmed); orbit paths must be checked against roof/wall geometry (S24 orbit through the roof — sightline passed because raycast from inside a FrontSide shell does not hit it).",
+  "recurrence": 1,
+  "rule": "Build in small verified stages, never build-all-then-discover: after each stage (world, cameras, props) render + review pre-viz frames of that stage before starting the next. Run the pre-build checklist BEFORE writing world.ts/story.ts (declarations == world). Any shot changed by a fix round is re-verified with pre-viz BEFORE re-stills — a fix round must never introduce a defect that reaches a cloud round. STANDING AUTHORIZATION (micro-fix path): if R2 fails only on generator bugs + at most 4 real defects, the coordinator proceeds to micro-fix + R3 WITHOUT waiting for a user decision — the 2026-12-07 stall (2.3 h idle) must not repeat.",
+  "severity": "high",
+  "status": "active",
+  "weight": 1.0
+}
