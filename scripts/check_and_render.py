@@ -422,7 +422,17 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     run(["npx", "tsc", "--noEmit"])
     run(["npx", "eslint", "src/core", ep_dir, "src/Root.tsx"])
     print("[PREFLIGHT PASS] TypeScript, ESLint, Blueprint, Lipsync, Prop Contract, StoryBreakdown, World Audit, Set Logic, World Collapse Guard, Archetype Structure, Scale, Transitions, Anti-Laziness v3.3, Subtitle CSS, Camera Diversity, Shot Contrast, Story Variety, Far-Field Silhouettes, Cast Gender, TTS, & -14 LUFS verified!", flush=True)
-    return dur, int(round(dur * 30))
+    # Frame count MUST match the composition (story.ts TOTAL), not the
+    # audio duration rounded: mix 65.32 s -> round(65.32*30) = 1960, but
+    # the composition is 1959f (TOTAL, floor of the voice timeline), so a
+    # render dispatched with frame_end=1959 asked Remotion for frame 1959
+    # (valid 0..1958) and shard 19 died instantly (run 47877941845).
+    # Fall back to round(dur*30) only when TOTAL cannot be parsed.
+    total_match = re.search(r"export const TOTAL\s*=\s*(\d+)", story_txt)
+    total_frames = int(total_match.group(1)) if total_match else int(round(dur * 30))
+    if total_frames != int(round(dur * 30)):
+        print(f"[FRAME_COUNT] story TOTAL={total_frames}f vs audio round(dur*30)={int(round(dur * 30))} — using story TOTAL (composition is the truth)", flush=True)
+    return dur, total_frames
 
 
 def resolve_prev_episode(slug: str):
