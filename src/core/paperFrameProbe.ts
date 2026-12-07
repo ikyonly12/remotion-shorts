@@ -215,6 +215,22 @@ function textureWidth(mat: THREE.Material): number {
   return w;
 }
 
+/** World bounding sphere of a mesh as three.js culls it: an instanced mesh by the sphere of ALL its instances (its
+ * geometry's sphere sits at the local origin: phase 5a, every instanced ridge / chunk piece was dropped from the depth
+ * rays once the giant map moved the route ~100 units off the origin). false = an empty instanced mesh. */
+function meshSphere(m: THREE.Mesh, out: THREE.Sphere): boolean {
+  const im = m as unknown as THREE.InstancedMesh;
+  if (im.isInstancedMesh) {
+    if (im.count === 0) return false;
+    if (!im.boundingSphere) im.computeBoundingSphere();
+    out.copy(im.boundingSphere!).applyMatrix4(m.matrixWorld);
+    return true;
+  }
+  if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+  out.copy(m.geometry.boundingSphere!).applyMatrix4(m.matrixWorld);
+  return true;
+}
+
 /** Everything the gates need about one frame. cam must be updated (matrixWorld + projection). */
 export function probeFrame(root: THREE.Object3D, cam: THREE.PerspectiveCamera, frame: number, b: SceneBands, frameW = 1080, frameH = 1920): FrameStats {
   root.updateMatrixWorld(true);
@@ -227,8 +243,7 @@ export function probeFrame(root: THREE.Object3D, cam: THREE.PerspectiveCamera, f
   root.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh || !shown(m) || roleOf(m) === "ignore") return;
-    if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
-    sph.copy(m.geometry.boundingSphere!).applyMatrix4(m.matrixWorld);
+    if (!meshSphere(m, sph)) return;
     if (frustum.intersectsSphere(sph)) meshes.push(m);
   });
   // draw calls as three.js issues them: every shown mesh that survives frustum culling (or opts out of it), one per
@@ -237,11 +252,9 @@ export function probeFrame(root: THREE.Object3D, cam: THREE.PerspectiveCamera, f
   root.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh || !shown(m)) return;
-    if (m.frustumCulled) {
-      if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
-      sph.copy(m.geometry.boundingSphere!).applyMatrix4(m.matrixWorld);
-      if (!frustum.intersectsSphere(sph)) return;
-    }
+    const im = m as unknown as THREE.InstancedMesh;
+    if (im.isInstancedMesh && im.count === 0) return;
+    if (m.frustumCulled && (!meshSphere(m, sph) || !frustum.intersectsSphere(sph))) return;
     draws += Array.isArray(m.material) ? Math.max(1, m.geometry.groups.length) : 1;
   });
   // subject: hero; its distance sets the depth bins

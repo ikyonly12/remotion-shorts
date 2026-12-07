@@ -291,5 +291,33 @@
     "part_gap_frac": 0.02,
     "library_min": 20,
     "kinds_min": 7
+  },
+  "chunks": {
+    "_doc": "giant-map chunk world gate (scripts/qa_paper_chunks.mjs, src/lab/paperworld/chunkProbe.ts, MASTER_PLAN 6.2). island = the densest island, judged chunk by chunk; empty_min = pieces per land cell of a chunk with land share >= land_share_min; seam_ratio = border-band density / interior density over seam_cells cells each side; min_sep = map units between pieces of neighbouring chunks; pop_max = largest on-screen height change of one piece between consecutive frames (fraction of the frame); route = [lon, lat] waypoints of the probe's low flight, flown with the Style Pack travel lens at the travel pace (pace_w_s), one sample per frame; climb_ratio = the probe's cruise climb (camera distance x climb_ratio over the plan's climb time), where the LOD acts",
+    "island": "jawa",
+    "empty_min": 0.4,
+    "land_share_min": 0.8,
+    "seam_ratio": [
+      0.6,
+      1.6
+    ],
+    "seam_cells": 1,
+    "min_sep": 0.02,
+    "pop_max": 0.004,
+    "route": [
+      [
+        108.6,
+        -7.0
+      ],
+      [
+        109.6,
+        -7.25
+      ],
+      [
+        110.6,
+        -7.4
+      ]
+    ],
+    "climb_ratio": 20
   }
 }

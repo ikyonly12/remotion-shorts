@@ -718,13 +718,16 @@ def lab_dead_params(sweep: str, out_dir: str) -> None:
     print("[SWEEP_LIVE] every variant pair with different props differs in pixels", flush=True)
 
 
-def lab_static_gates(cfg: dict) -> None:
+def lab_static_gates(cfg: dict, user_override: str | None = None) -> None:
     """T0 gates of a lab before any cloud job. A travel lab (lab.json kind "travel": the paper-plane map flight,
     src/lab/paperworld/TravelLab.tsx) has no story-fixture shots: its own gate replaces continuity / mood / sound."""
     run(["node", "scripts/qa_paperworld.mjs"])
     run(["node", "scripts/qa_paperlab_framing.mjs"])
     if cfg.get("kind") == "travel":
-        run(["node", "scripts/qa_paper_travel.mjs"])
+        # a user-asked preview may look at a flight whose later-phase gates still fail (recorded in lab_trigger.json)
+        res = run(["node", "scripts/qa_paper_travel.mjs"], check=user_override is None)
+        if user_override and res.returncode:
+            print(f"[LAB_GATE_NOT_GREEN] travel gate exit {res.returncode} -> USER OVERRIDE: {user_override!r}", flush=True)
         # the flight's sound (plan 3b): cue sheet + travel sync, its mix, then the generic sound gate
         d = pathlib.Path("out/lab/paperworld")
         d.mkdir(parents=True, exist_ok=True)
@@ -736,9 +739,9 @@ def lab_static_gates(cfg: dict) -> None:
     paper_mood_sound_gates(cfg)
 
 
-def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames: str | None) -> None:
+def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames: str | None, user_override: str | None = None) -> None:
     cfg = lab_config(lab)
-    lab_static_gates(cfg)
+    lab_static_gates(cfg, user_override)
     if sweep and not os.path.exists(sweep):
         raise RuntimeError(f"[SWEEP_SCHEMA] sweep file {sweep} not found (it must be committed on the dispatched ref)")
     # a sweep that is not a look sweep (a review board: frame N = page N) carries its own frames; the lab's probe
@@ -775,7 +778,7 @@ def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames:
         lab_dead_params(sweep, out_dir)
     media = lab_media_gate(cfg, out_dir, scale, stills=stills)
     with open(os.path.join(out_dir, "lab_trigger.json"), "w", encoding="utf-8") as fh:
-        json.dump({"via": "scripts/check_and_render.py --stage lab-stills", "lab": lab, "run_id": run_id, "ref": ref,
+        json.dump({"via": "scripts/check_and_render.py --stage lab-stills", "lab": lab, "user_override": user_override, "run_id": run_id, "ref": ref,
                    "sweep": sweep, "frames": frames_arg, "scale": scale, "media_gate": media,
                    "wall_s": round(time.time() - t0)}, fh, indent=2)
     print(f"[LAB STILLS READY] {stills} | sheet: {sheet} | wall {round(time.time() - t0)} s | next: "
@@ -818,9 +821,12 @@ def lab_clip(lab: str, frame_start: int, frame_end: int, ref: str | None, scale:
     out_name = f"lab-{re.sub(r'[^A-Za-z0-9_.-]+', '-', lab)}-f{frame_start}-{frame_end}.mp4"
     if not re.fullmatch(r"[A-Za-z0-9_.-]+\.mp4", out_name):
         raise RuntimeError(f"[CLIP_OUT_NAME] '{out_name}' is not a bare file name — FIX: sanitise the lab id")
+    # phase R: the render config the bench proved EQUAL + faster for lab clips (config/render_bench.json adopted.lab)
+    lab_gl = json.load(open("config/render_bench.json", encoding="utf-8")).get("adopted", {}).get("lab") or {}
     run_id = trigger_and_wait_workflow("render-sharded.yml", {
         "comp": comp or cfg["comp"], "frame_start": str(frame_start), "frame_end": str(frame_end), "scale": scale,
-        "crf": "18", "shards": "4", "concurrency": "2", "out_name": out_name, "checklist_green": "clip",
+        "crf": "18", "shards": "4", "concurrency": str(lab_gl.get("tabs", 2)), "out_name": out_name, "checklist_green": "clip",
+        "gl": lab_gl.get("gl", "swangle"), "multiproc": str(lab_gl.get("multi", 0)),
     }, poll_sec=15, ref=ref)
     out_dir = os.path.join("out", "lab", lab, run_id)
     os.makedirs(out_dir, exist_ok=True)
@@ -890,7 +896,7 @@ def main():
     ap.add_argument("--frames", default=None, help="Comma-separated frame list for the stills stage; when omitted, auto-generated from the story SHOTS (mid-shot per shot + u~=0.05/0.95 for moving-camera shots)")
     ap.add_argument("--frame-end", type=int, default=0)
     ap.add_argument("--shards", type=int, default=0, help="render: shard count (0 = adaptive from the free job slots of the account pool)")
-    ap.add_argument("--user-override", default=None, help="clip: the user's own words asking for a clip before the probe grid is green (recorded in clip_trigger.json)")
+    ap.add_argument("--user-override", default=None, help="clip / lab-stills: the user's own words asking for a clip before the probe grid is green (recorded in clip_trigger.json)")
     ap.add_argument("--rebuild-audio", action="store_true")
     ap.add_argument("--legacy", action="store_true", help="Exempt frozen historical pre-v3.3 episode from new-episode novelty locks")
     ap.add_argument("--bench-comps", default=None, help="render-bench: COMP:a-b[,COMP:a-b] frame ranges to time")
@@ -907,7 +913,7 @@ def main():
         if not args.lab:
             ap.error("--lab is required for --stage lab-stills|clip")
         if args.stage == "lab-stills":
-            lab_stills(args.lab, args.sweep, args.scale, args.ref, args.frames)
+            lab_stills(args.lab, args.sweep, args.scale, args.ref, args.frames, args.user_override)
         else:
             lab_clip(args.lab, args.frame_start, args.frame_end, args.ref, args.scale, args.comp, args.user_override)
         return

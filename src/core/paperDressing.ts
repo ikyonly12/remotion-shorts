@@ -25,6 +25,7 @@ export type DressDoc = {
     fg: { recipe: string; every_s: number; near: Range; side: Range; w: Range; inner: number; sight_r: number; seed: number };
     sky: { recipe: string; every: number; ahead: Range; side: Range; y: Range; w: Range; seed: number };
     ridge: { every: number; lateral: Range; land: string[]; land_h: Range; sea: string[]; sea_h: Range; keep_clear: number; ahead: number; seed: number };
+    chunks: { cells_per_chunk: number; hmax: number; size_max: number; lod: { full: number; thin: number; min: number; keep_far: number; fade: number }; pool_min: number };
   };
   set: {
     views: number; clear_lane: number; min_gap: number; sight_r: number; sight_samples: number;

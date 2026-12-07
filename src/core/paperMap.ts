@@ -248,7 +248,7 @@ export type PaperMapWorld = {
   setInk: (s: InkState, t: number) => void;
   dispose: () => void;
 };
-const LAYER = { sea: 0, shallow: 0.035, land: 0.075, high: 0.115 };
+export const LAYER = { sea: 0, shallow: 0.035, land: 0.075, high: 0.115 };
 function centroid(pts: XZ[]): XZ {
   let x = 0, z = 0;
   for (const p of pts) { x += p.x; z += p.z; }
@@ -276,8 +276,8 @@ export function buildPaperMap(kit: PaperKit, m: PaperMapDoc = PAPER_MAP): PaperM
   const seaM = mk("sea"), shallowM = mk("shallow"), landM = mk("land"), highM = mk("high");
   const edgeLand = kit.face(MAPC.edge_land), edgeShallow = kit.face(MAPC.edge_shallow);
   // sea: one sheet far past every frame edge (no horizon is ever seen from the travel camera)
-  const W = (m.bounds.lon[1] - m.bounds.lon[0]) * m.deg_units * 3, D = (m.bounds.lat[1] - m.bounds.lat[0]) * m.deg_units * 5;
-  const seaG = new THREE.PlaneGeometry(W, D);
+  const page = mapPageHalf(m);
+  const seaG = new THREE.PlaneGeometry(page.x * 2, page.z * 2);
   geos.push(seaG);
   const sea = new THREE.Mesh(seaG, seaM);
   sea.rotation.x = -Math.PI / 2;
@@ -342,13 +342,18 @@ export function riseProgress(p: ScatterPiece, t: number, stepFps: number): numbe
   const k = (stepped(t, stepFps) - p.riseT0) / RISE_S;
   return Math.min(1, Math.max(0, k));
 }
-const easeOutBack = (p: number) => { const c = 1.7; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+export const easeOutBack = (p: number) => { const c = 1.7; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
 
 export type Scatter = { root: THREE.Group; pieces: ScatterPiece[]; update: (t: number) => void; dispose: () => void };
 /**
  * Villages + trees on the land along a corridor (route samples, half width in map units) and every landmark of the
  * listed regions. Instanced (one draw per part). riseT0 per piece comes from the ink state over [0, duration].
  */
+/** half size of the printed sea sheet (map units, centred on the origin): what the lens may see before the void */
+export function mapPageHalf(m: PaperMapDoc = PAPER_MAP): { x: number; z: number } {
+  return { x: ((m.bounds.lon[1] - m.bounds.lon[0]) * m.deg_units * 3) / 2, z: ((m.bounds.lat[1] - m.bounds.lat[0]) * m.deg_units * 5) / 2 };
+}
+
 export function buildScatter(kit: PaperKit, corridor: XZ[], halfWidth: number, st: InkState, duration: number, stepFps: number, opts: { seed?: number; cell?: number; landmarkRegions?: string[]; landY?: number } = {}, m: PaperMapDoc = PAPER_MAP): Scatter {
   const r = rng(opts.seed ?? 11);
   const DM = DRESS.map;

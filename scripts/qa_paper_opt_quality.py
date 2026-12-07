@@ -107,23 +107,37 @@ def judge_sets(base: dict[str, str], cand: dict[str, str], band: dict) -> tuple[
 def bench(out_dir: str, band: dict) -> int:
     summ = json.load(open(os.path.join(out_dir, "bench_summary.json"), encoding="utf-8"))
     base_id = summ["grid"]["baseline"]
+    # speed is measured against the production baseline; QUALITY against a deterministic reference (one tab): run
+    # 47725841872 showed the 2-tab baseline itself drifting on MauUdukGak (p99 dE00 59 vs one tab), which made every
+    # config "LOSS" against a wrong picture. The grid file wins over the summary copy (an old bench re-judged).
+    grid_now = json.load(open("config/render_bench.json", encoding="utf-8")) if os.path.exists("config/render_bench.json") else {}
+    ref_id = grid_now.get("quality_ref") or summ["grid"].get("quality_ref") or base_id
     res = summ["results"]
     verdicts, rc = {}, 0
+    if ref_id != base_id:
+        for v in summ["variants"]:
+            cid, comp = v["label"].split("__", 1)
+            if cid != base_id or not res.get(v["label"], {}).get("ok") or not res.get(f"{ref_id}__{comp}", {}).get("ok"):
+                continue
+            iss, s = judge_sets(frames(os.path.join(out_dir, f"bench-{ref_id}__{comp}")), frames(os.path.join(out_dir, f"bench-{v['label']}")), band)
+            if iss:
+                print(f"  [PAPER_OPT_BASELINE_DRIFT] production {v['label']} differs from the one-tab reference (ssim {s['ssim_min']:.4f}, "
+                      f"p99 dE00 {s['de_p99_max']:.2f}) — the CURRENT render setup is not deterministic on {comp}; FIX: adopt an EQUAL config")
     for v in summ["variants"]:
         cid, comp = v["label"].split("__", 1)
-        if cid == base_id:
+        if cid in (base_id, ref_id):
             continue
-        base_label = f"{base_id}__{comp}"
-        rb, rc_ = res.get(base_label, {}), res.get(v["label"], {})
-        if not rb.get("ok"):
-            print(f"[PAPER_OPT_NO_FRAMES] baseline {base_label} has no frames — nothing can be judged")
+        base_label, ref_label = f"{base_id}__{comp}", f"{ref_id}__{comp}"
+        rb, rr, rc_ = res.get(base_label, {}), res.get(ref_label, {}), res.get(v["label"], {})
+        if not rb.get("ok") or not rr.get("ok"):
+            print(f"[PAPER_OPT_NO_FRAMES] baseline {base_label} / reference {ref_label} has no frames — nothing can be judged")
             rc = 1
             continue
         if not rc_.get("ok"):
             print(f"[PAPER_OPT_NO_FRAMES] {v['label']}: {str(rc_.get('error', 'no artifact'))[:120]}")
             verdicts[v["label"]] = {"accepted": False, "why": "no frames"}
             continue
-        iss, s = judge_sets(frames(os.path.join(out_dir, f"bench-{base_label}")), frames(os.path.join(out_dir, f"bench-{v['label']}")), band)
+        iss, s = judge_sets(frames(os.path.join(out_dir, f"bench-{ref_label}")), frames(os.path.join(out_dir, f"bench-{v['label']}")), band)
         speed = rb["s_per_frame"] / rc_["s_per_frame"]
         ok = not iss
         verdicts[v["label"]] = {"accepted": ok and speed > 1.0, "speedup": round(speed, 3), **{k: round(x, 4) for k, x in s.items()},

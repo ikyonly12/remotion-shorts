@@ -1314,7 +1314,8 @@
       90,
       0
      ],
-     "mat": "post"
+     "mat": "post",
+     "edge": "post"
     },
     {
      "op": "prism",
