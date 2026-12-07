@@ -154,6 +154,14 @@
       ],
       "seed": 6
     },
+    "chunks": {
+      "_doc": "giant map streaming (src/core/paperWorldChunks.ts, MASTER_PLAN 6.2): chunk = cells_per_chunk x cells_per_chunk cells of map.cell on a global lattice; hmax = frustum box height (map units); size_max = size measure (r x 4 x s) of the largest piece; lod = per-piece thinning by ON-SCREEN size (fraction of the frame height): every piece at >= full, a keep_far share at thin, none at min (build radius = size_max at min), shrinking out over `fade` of its keep hash (no pop, no ring); pool_min = first capacity of an instanced pool (x2 growth)",
+      "cells_per_chunk": 8,
+      "hmax": 1.0,
+      "size_max": 0.34,
+      "lod": { "full": 0.014, "thin": 0.006, "min": 0.003, "keep_far": 0.3, "fade": 0.35 },
+      "pool_min": 64
+    },
     "ridge": {
       "_doc": "far field of a low flight: silhouettes beside the route (the plane flies a valley between them); ahead they are the far layer, passing they become mid / foreground parallax. Sizes are FRACTIONS of the low-flight frame height at the subject (Hs = 2 dist_low tan(fov/2)), so they survive a map rescale (phase 5a). ahead = the row continues past the route end (the lens sees ~3 Hs ahead).",
       "every": 0.08,

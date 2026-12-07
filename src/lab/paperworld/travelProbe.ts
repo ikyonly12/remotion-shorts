@@ -5,7 +5,7 @@ import { bakeByMaterial } from "../../core/paperRecipe";
 import { checkContinuity } from "../../core/paperCraftMotion";
 import {
   type LonLat, type PaperMapDoc, type ScatterPiece, INK_FULL, PAPER_MAP, SEA_LANDMARKS, footprintInk, onLand, pinById, project, regionAt, resolvePlace,
-  riseProgress, unproject,
+  mapPageHalf, riseProgress, unproject,
 } from "../../core/paperMap";
 import { type TravelPlan, TRAVEL, buildPlaneRig, createTravelWorld } from "../../core/paperTravel";
 import { createPaperKit, resolvePaperLook } from "../../core/paperWorld";
@@ -52,25 +52,46 @@ export function checkScene(scene: TravelScene, ws: WorldState, m: PaperMapDoc = 
 /** Plan-level motion rules: no camera / plane teleport inside a shot, smooth riders, world on twos. */
 export function checkMotion(plan: TravelPlan): Issue[] {
   const out: Issue[] = [];
-  const cuts = plan.cutS !== null ? [plan.cutS] : [];
-  // teleports are judged on SCREEN: a step of the camera or the plane as a fraction of the frame height at the
-  // camera's distance (a world-unit limit would flag a calm dolly at reveal height, where 0.7 units is 3 % of the
-  // frame). Angles go through papercraft checkContinuity as they are.
+  const cuts = plan.cuts;
+  // teleports are judged on SCREEN, per layer the viewer sees (phase 5a: at cruise the lens rides 100+ units up with
+  // the plane, a world-unit or camera-travel limit would call a locked-on climb a jump):
+  //   subject  the plane's motion RELATIVE to the lens, as a fraction of the frame height at the plane's distance
+  //   page     the median screen step of page points (3 x 3 grid on y = 0), lens at t then t + 1 frame
+  //   zoom     the change of the lens -> page distance (ln), i.e. how fast the map grows / shrinks
+  // Angles go through papercraft checkContinuity as they are.
   const frameH = (dist: number) => 2 * dist * Math.tan(THREE.MathUtils.degToRad(TRAVEL.fov / 2));
   const MAX_STEP = 0.06, MAX_DIST_STEP = 0.04;
+  const c0 = new THREE.PerspectiveCamera(TRAVEL.fov, ASPECT, 0.01, 1e5), c1 = c0.clone();
+  const place = (c: THREE.PerspectiveCamera, pose: ReturnType<typeof plan.camera>) => { c.fov = pose.fov; c.position.copy(pose.pos); c.lookAt(pose.look); c.updateProjectionMatrix(); c.updateMatrixWorld(); };
+  const rayJ = new THREE.Raycaster(), pageJ = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hitJ = new THREE.Vector3();
+  const pageStep = (a: ReturnType<typeof plan.camera>, b: ReturnType<typeof plan.camera>) => {
+    place(c0, a); place(c1, b);
+    const d: number[] = [];
+    for (const ny of [-0.7, 0, 0.7]) for (const nx of [-0.7, 0, 0.7]) {
+      rayJ.setFromCamera(new THREE.Vector2(nx, ny), c0);
+      if (!rayJ.ray.intersectPlane(pageJ, hitJ)) continue;
+      const q = hitJ.clone().project(c1);
+      d.push(Math.hypot((q.x - nx) * ASPECT, q.y - ny) / 2);   // in frame heights
+    }
+    d.sort((x, y) => x - y);
+    return d.length ? d[Math.floor(d.length / 2)] : 0;
+  };
   let jumps = 0;
   for (let f = 0; f + 1 < plan.frames && jumps < 5; f++) {
     const t0 = f / TRAVEL.fps, t1 = (f + 1) / TRAVEL.fps;
-    if (plan.cutS !== null && t0 < plan.cutS && t1 >= plan.cutS) continue;
+    if (cuts.some((c) => t0 < c && t1 >= c)) continue;
     const a = plan.camera(t0), b = plan.camera(t1);
     const H = frameH(Math.min(a.dist, b.dist));
     const pa = plan.plane(t0), pb = plan.plane(t1);
-    const dc = a.pos.distanceTo(b.pos) / H, dp = pa.pos.distanceTo(pb.pos) / H, dd = Math.abs(b.dist - a.dist) / Math.min(a.dist, b.dist);
-    if (dc > MAX_STEP || dp > MAX_STEP || dd > MAX_DIST_STEP) {
+    const rel = pb.pos.clone().sub(pa.pos).sub(b.pos.clone().sub(a.pos));
+    const dp = rel.length() / H, dg = a.stage === "map" && b.stage === "map" ? pageStep(a, b) : a.pos.distanceTo(b.pos) / H;
+    const dd = Math.abs(Math.log(b.ground / a.ground));
+    if (dp > MAX_STEP || dg > MAX_STEP || dd > MAX_DIST_STEP) {
       jumps++;
-      out.push({ code: "PAPER_CAMERA_JUMP", frame: f, msg: `frame ${f}->${f + 1}: camera moves ${(dc * 100).toFixed(1)} %, plane ${(dp * 100).toFixed(1)} % of the frame height, distance ${(dd * 100).toFixed(1)} % (max ${MAX_STEP * 100} / ${MAX_DIST_STEP * 100} % per frame, not a declared cut) — FIX: one committed move per shot; cut only behind the cloud wipe` });
+      out.push({ code: "PAPER_CAMERA_JUMP", frame: f, msg: `frame ${f}->${f + 1}: page moves ${(dg * 100).toFixed(1)} %, plane ${(dp * 100).toFixed(1)} % of the frame height (relative to the lens), zoom ${(dd * 100).toFixed(1)} % (max ${MAX_STEP * 100} / ${MAX_DIST_STEP * 100} % per frame, not a declared cut) — FIX: one committed move per shot (TRAVEL.zoom_ln_per_s for the climb); cut only behind the cloud wipe` });
     }
   }
+  if (plan.paceOver > 1.05) out.push({ code: "PAPER_TRAVEL_TOO_LONG", msg: `the route is ${plan.paceOver.toFixed(2)} x what the reference pace covers in ${plan.mapS} s (the climb is zoom-rate limited: TRAVEL.zoom_ln_per_s) — FIX: a longer travel duration_s, or split the journey behind a cloud bank (declared cut)` });
   const ang = checkContinuity((t: number) => { const c = plan.camera(t); const p = plan.plane(t); return { azim: c.azim, pitchDeg: c.pitchDeg, yaw: p.yaw }; },
     { duration: plan.totalS - 1 / TRAVEL.fps, fps: TRAVEL.fps, cuts, maxAngleStep: 0.12, maxPitchStep: 1.5 } as never);
   for (const j of ang.issues.slice(0, 5)) out.push({ code: "PAPER_CAMERA_JUMP", frame: Math.round(j.t * TRAVEL.fps), msg: `${j.field} snaps ${j.delta} in one frame at ${j.t} s` });
@@ -148,6 +169,7 @@ export function checkFrames(plan: TravelPlan, every = 6): { issues: Issue[]; row
   for (const p of travelProbes(plan)) frames.add(p.frame);
   const named = new Map(travelProbes(plan).map((p) => [p.frame, p.probe]));
   const sizeBad: number[] = [], cropBad: number[] = [], voidBad: number[] = [];
+  const page = mapPageHalf();   // the printed sheet's real size (a literal 140 x 90 went stale with the giant map, phase 5a)
   for (const f of [...frames].sort((a, b) => a - b)) {
     world.update(f, cam);
     const t = f / TRAVEL.fps;
@@ -180,7 +202,7 @@ export function checkFrames(plan: TravelPlan, every = 6): { issues: Issue[]; row
         if (d.y > -0.02) { voidHit++; continue; }
         const s = -cam.position.y / d.y;
         const hx = cam.position.x + d.x * s, hz = cam.position.z + d.z * s;
-        if (Math.abs(hx) > 140 || Math.abs(hz) > 90) voidHit++;
+        if (Math.abs(hx) > page.x || Math.abs(hz) > page.z) voidHit++;
       } else {
         // ground disc r 70 or the backdrop cylinder r 45, y 0..39.5
         if (d.y < -1e-3) { const s = -cam.position.y / d.y; if (Math.hypot(cam.position.x + d.x * s, cam.position.z + d.z * s) <= 70) continue; }
@@ -199,9 +221,10 @@ export function checkFrames(plan: TravelPlan, every = 6): { issues: Issue[]; row
   if (sizeBad.length) issues.push({ code: "PAPER_TRAVEL_SUBJECT_SIZE", frame: sizeBad[0], msg: `plane outside ${TRAVEL.subject_band.map((x) => x * 100).join("-")} % of the frame height on ${span(sizeBad)} — FIX: TRAVEL.dist_low / plane_map_len (reference sweep: subject 20-45 % of the frame, REF_ANALYSIS shot 3)` });
   if (cropBad.length) issues.push({ code: "PAPER_HERO_CROPPED", frame: cropBad[0], msg: `plane cut by the frame edge on ${span(cropBad)} — FIX: lead_frac / dist` });
   if (voidBad.length) issues.push({ code: "PAPER_VOID_VISIBLE", frame: voidBad[0], msg: `a frame corner sees past the page (horizon / void) on ${span(voidBad)} — FIX: pitch >= 42 deg on the map, the set backdrop must close the eye-level view` });
-  // the cut must be hidden: at the cut frame and its neighbours the cloud bank covers 9 sample points
-  if (plan.cutS !== null) {
-    const cf = Math.round(plan.cutS * TRAVEL.fps);
+  // every cut must be hidden (montage skip and map -> set): at the cut frame and the one before, the cloud bank
+  // covers 9 sample points
+  for (const cutS of plan.cuts) {
+    const cf = Math.round(cutS * TRAVEL.fps);
     const ray = new THREE.Raycaster();
     const clouds = world.root.getObjectByName("travel:clouds")!;
     for (const f of [cf - 1, cf]) {
@@ -212,7 +235,7 @@ export function checkFrames(plan: TravelPlan, every = 6): { issues: Issue[]; row
         ray.setFromCamera(new THREE.Vector2(nx, ny), cam);
         if (!clouds.visible || ray.intersectObject(clouds, true).length === 0) miss++;
       }
-      if (miss) issues.push({ code: "PAPER_TRAVEL_CUT_VISIBLE", frame: f, msg: `the map -> set cut is visible at frame ${f}: ${miss}/9 sample points not under the cloud bank — FIX: TRAVEL.wipe_half_s / the bank size in createTravelWorld` });
+      if (miss) issues.push({ code: "PAPER_TRAVEL_CUT_VISIBLE", frame: f, msg: `the ${cutS === plan.skipS ? "montage skip" : "map -> set"} cut is visible at frame ${f}: ${miss}/9 sample points not under the cloud bank — FIX: TRAVEL.wipe_half_s / the bank size in createTravelWorld` });
     }
   }
   world.dispose();
@@ -448,6 +471,20 @@ export function qualitySelfTest(bands: SceneBands, story: StoryBands): { name: s
   };
   res.push({ name: "1000 loose cards", want: "PAPER_RENDER_BUDGET", got: crowd(false) });
   res.push({ name: "1000 instanced cards", want: "!PAPER_RENDER_BUDGET", got: crowd(true) });
+  // an instanced far field 100+ units off the origin (giant map) must still be seen by the depth rays (phase 5a: the
+  // probe culled instanced meshes by their geometry's sphere at the local origin, so every ridge piece vanished)
+  const offOrigin = () => {
+    const root = new THREE.Group(), O = new THREE.Vector3(120, 0, -80);
+    const hero = tagRole(new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6), new THREE.MeshStandardMaterial()), "hero"); hero.position.copy(O).add(new THREE.Vector3(0, 0.5, 0)); root.add(hero);
+    const ground = tagRole(new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial()), "ground"); ground.position.copy(O); root.add(ground);
+    const far = new THREE.InstancedMesh(new THREE.BoxGeometry(6, 8, 1), new THREE.MeshStandardMaterial(), 24);
+    const mx = new THREE.Matrix4();
+    for (let i = 0; i < 24; i++) far.setMatrixAt(i, mx.makeTranslation(O.x - 30 + (i % 12) * 5, 4, O.z - 15 - Math.floor(i / 12) * 3));
+    far.computeBoundingSphere(); root.add(tagRole(far, "dressing"));
+    const cam = new THREE.PerspectiveCamera(28, ASPECT, 0.1, 500); cam.position.copy(O).add(new THREE.Vector3(0, 3.5, 7)); cam.lookAt(O.x, 0.4, O.z - 1); cam.updateProjectionMatrix();
+    return probeFrame(root, cam, 0, bands).farShare;
+  };
+  res.push({ name: "instanced far field off the origin is counted", want: "(none)", got: offOrigin() > 0 ? ["(none)"] : [`farShare ${offOrigin()}`] });
   // asset richness survives the bake: 3 boxes of one colour bake to 1 mesh but count 3 parts; 12 count 12
   const baked = (n: number) => { const g = new THREE.Group(); const mat = new THREE.MeshStandardMaterial(); for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), mat); m.position.x = i * 0.3; g.add(m); } return assetParts(bakeByMaterial(g, "selftest")); };
   res.push({ name: "baked 3-part model counts 3", want: "(none)", got: baked(3) === 3 ? ["(none)"] : [`parts ${baked(3)}`] });

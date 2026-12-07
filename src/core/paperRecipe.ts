@@ -347,7 +347,7 @@ export function validateRecipes(doc: RecipeDoc, motifs: Record<string, unknown> 
 /** Many copies of one recipe as instanced meshes (one InstancedMesh per paper colour of the baked model): a dense
  * diorama (hundreds of houses / trees) costs one draw per colour per recipe, not one per copy. set(i, matrix) places
  * copy i in the parent's space; the group carries the recipe id for probes. */
-export function instanceRecipe(kit: PaperKit, id: string, count: number, opts: { seed?: number; region?: RegionPal } = {}): { root: THREE.Group; set: (i: number, m: THREE.Matrix4) => void; commit: () => void; size: THREE.Vector3 } {
+export function instanceRecipe(kit: PaperKit, id: string, count: number, opts: { seed?: number; region?: RegionPal; capacity?: number } = {}): { root: THREE.Group; set: (i: number, m: THREE.Matrix4) => void; commit: () => void; size: THREE.Vector3; capacity: number; setCount: (n: number) => void } {
   const baked = buildRecipe(kit, id, { seed: opts.seed ?? 1, region: opts.region });
   const size = new THREE.Box3().setFromObject(baked).getSize(new THREE.Vector3());
   const root = new THREE.Group();
@@ -355,15 +355,18 @@ export function instanceRecipe(kit: PaperKit, id: string, count: number, opts: {
   const ims: THREE.InstancedMesh[] = [];
   baked.children.forEach((c) => {
     const m = c as THREE.Mesh;
-    const im = new THREE.InstancedMesh(m.geometry, m.material, Math.max(1, count));
+    const im = new THREE.InstancedMesh(m.geometry, m.material, Math.max(1, count, opts.capacity ?? 0));
     im.count = count;
     im.castShadow = im.receiveShadow = true;
     im.name = `${id}:inst`;
     ims.push(im);
     root.add(im);
   });
+  // capacity: a streamed pool (paperWorldChunks) refills the first n instances every frame
+  const capacity = Math.max(1, count, opts.capacity ?? 0);
   return {
-    root, size,
+    root, size, capacity,
+    setCount: (n) => { for (const im of ims) { im.count = Math.min(n, capacity); im.visible = n > 0; } },
     set: (i, mx) => { for (const im of ims) im.setMatrixAt(i, mx); },
     commit: () => { for (const im of ims) { im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.computeBoundingBox(); } },
   };
