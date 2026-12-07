@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-08 01:41 WIB — Deja Vu DELIVERED 01:40 WIB
+
+- HEAD at writing: `e68bd83`
+
+Video final ini-pernah-terjadi terkirim ke user sebagai lampiran video langsung + paket upload (slot tonight, perintah user). Render run 47884760364 SUCCESS, 1959f/65.3s/1080x1920/26.8MB, korelasi audio 0.99875, -14.3 LUFS. Lock series-ini-pernah-terjadi dilepas. Caveat: checklist R1 tetap merah, fix R2 belum terverifikasi stills.
+
 ## 2026-12-08 01:39 WIB — RENDER SUKSES ini-pernah-terjadi — video final terverifikasi
 
 - HEAD at writing: `488d2b9`
