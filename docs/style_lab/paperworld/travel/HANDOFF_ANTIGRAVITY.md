@@ -161,6 +161,31 @@ Dibandingkan dengan referensi 1-tab yang bersih, angle-egl SETARA:
 10. Kriteria keluar 5a: chunk/seam/budget lolos ✔ (gate chunk), satu pulau ≥ 10 pin ✔ (Jawa 19), dan travel T0 bersih
     untuk kode milik 5a. Lalu T1 still travel (izin user, cloud) untuk melihat peta raksasa.
 
+## 3b. Still peta raksasa pertama (run 47737148757, skala 0.5, `handoff_img/06_...jpg`) — PRIORITAS 5a.3
+Frame 20 / 60 / 100 / 135 / 175 / 215 / 300. Dirender dengan `--user-override` karena gate travel masih merah.
+Ini yang dilihat mata (lebih penting daripada angka gate):
+1. **Ridge/punggungan terlalu besar dan terlalu rapat.** Ukurannya diambil dari Hs penerbangan rendah lalu dipasang
+   sepanjang rute 71,6 unit. Akibatnya:
+   - f20/f60: gunung terasering raksasa menjadi tembok.
+   - f100 (cruise): ratusan kartu krem/biru menutup peta. Peta raksasa justru tidak terlihat.
+   - Ridge `sea` (ombak/batu biru gelap) terbaca sebagai pecahan kaca.
+   FIX: ridge hanya di jendela terbang rendah, bukan cruise (u di luar `reveals`); tinggi dibatasi ≤ ~0,3 Hs;
+   jarak ridge sea diperlebar atau dihapus. Saat cruise, kedalaman datang dari awan fg + relief gunung nyata
+   (`paper_world_relief.json`) berskala peta.
+2. **f135–f215 kusam abu-abu** (sesudah lompatan montase). Penyebabnya mood blend, haze, atau sisa bank awan. Gate
+   media: `[PAPER_PALE]` sat 0.59×, `[PAPER_PALETTE_CHROMA]` 0.50×, `[PAPER_MILKY_BLACKS]` 1.52×,
+   `[PAPER_COLOR_SCRIPT_FLAT]`.
+   FIX: cek `plan.mood(t)` dan `wipe` di sekitar `skipS`, lalu haze terhadap jarak G yang besar (fog/haze mungkin
+   memakai skala lama).
+3. **`[PAPER_EMPTY_FRAME]` 0,73**: halaman laut kosong saat cruise. Chunk hanya ada di darat, laut tidak punya dressing
+   berskala peta (perahu, pulau kecil, ombak instanced per chunk).
+4. **Yang sudah benar:**
+   - pesawat terbaca di setiap frame (keputusan G/P berhasil);
+   - desa/pohon chunk muncul di f20/f60;
+   - bangau ikut terbang;
+   - set pendaratan f300 tampil.
+5. **Masih milik fase 6:** kepala Kirana terlihat dari belakang sebagai blob hitam (wajah/aksi).
+
 ## 4. Fase sesudahnya (belum dimulai, lihat MASTER_PLAN §5 untuk kriteria keluar)
 - **5b** directing 3 tingkat:
   - `tier_in/tier_out`, `[PAPER_TIER_CONTINUITY]`
@@ -183,6 +208,7 @@ Folder `docs/style_lab/paperworld/travel/handoff_img/` (hasil render milik kita,
   persetujuan user
 - `03_T1_papan_RECIPES_lama_run47705473790.jpg`: papan resep sebelum perbaikan, untuk pembanding
 - `04_T2_klip_travel_strip_run47653691901.jpg`: strip klip travel lama (sebelum fase 5/5a)
+- `06_T1_peta_raksasa_travel_run47737148757.jpg`: still pertama peta raksasa (lihat §3b)
 
 Still per frame lengkap dan bench (`out/lab/...`, `out/bench/47725841872/`) hanya ada di mesin lokal; bisa diunduh ulang dari artifact GitHub Actions run yang sama (`gh run download <run>`) selama retensi artifact masih berlaku.
 
