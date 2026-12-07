@@ -1,0 +1,16 @@
+{
+  "category": "process",
+  "defect_class": "BUILDER_BLIND_UNTIL_CLOUD_STILLS",
+  "enforced_by_gate": "scripts/preview-local.mjs (Muse-only wrapper over scripts/render-still.mjs) + playbook §3 pre-viz stage — no hard gate; the builder's own eyes are the check. Stills grid 3x3 remains the last guard before render.",
+  "gate_change": "New scripts/preview-local.mjs (AGENT_ID=muse guard, scale cap 0.5, out/preview/<slug>/ only, stills only — never renderMedia); AGENTS.md 'Zero Local Rendering' amended with the Muse-only pre-viz exception (user authorization 2026-12-07 17:16 WIB: allowed ONLY for Muse because Muse's render does not use the user's device and Muse has its own render system; Claude and Antigravity do NOT have this permission; final render stays cloud-only, GitHub Actions, 1080p, shards max 20).",
+  "id": "L-MUS-021_PREVIZ_LOCAL_MUSE_ONLY",
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "qa_evidence": "2026-12-07 tiba-tiba-desember: preflight green 2x yet R1 stills 51/59 — every defect class (montage months indistinguishable, S24 plain-orange frame from an orbit through the roof, face crops in ~7 close-ups, S1 calendar clipped to 'EM', sandal unreadable) was only visible in a rendered frame; no static gate sees pixels. PROOF run on this VM (2026-12-07 17:20 WIB): CHROME_PATH=ms-playwright chromium_headless_shell-1254, COMP=TibaTibaDesember, scale 0.25 (270x480), gl swangle + --enable-unsafe-swiftshader + --disable-dev-shm-usage. Frame 55: 80.2 s render (cold invocation 142 s incl. ~62 s bundle); warm batch of 4 frames (900, 1763, 1851, 114): 424 s total, per-frame 79.2 / 85.9 / 86.2 / 154.5 s. All 5 frames verified visually correct against cloud stills R3 (f=55 '1 DESEMBER' whole, f=900 S17 head whole, f=1763 book with real content + writing action). A 5-frame pre-viz set costs ~7-8 min warm; 9 frames ~13-14 min. NOTE: ~/.cache/remotion and node_modules/.remotion are EMPTY on this VM — do not run `npx remotion browser ensure`; use the ms-playwright shell. RAM is tight (~0.7-2.2 GB available of 8 GB); do not parallelize stills.",
+  "recurrence": 1,
+  "rule": "The builder MUST see rendered frames DURING the build — a builder that only reads declarations is blind, and blind builds cannot be first-time-right. Pre-viz local (Muse only): a small key-frame set (5-9 frames: S1, one per location, riskiest orbit, hero-prop close-up, edu board, final) at scale 0.25, reviewed by the builder before preflight. Pre-viz is for the builder's eyes only — never a deliverable, never a substitute for the cloud stills grid, never a full render. Other agents MUST NOT run local renders: the permission is Muse-only by explicit user order.",
+  "severity": "high",
+  "status": "active",
+  "weight": 1.0
+}

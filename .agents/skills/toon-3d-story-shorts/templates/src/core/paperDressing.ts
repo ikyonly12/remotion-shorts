@@ -95,9 +95,9 @@ export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; 
     const up = new THREE.Vector3(0, 1, 0);
     let k = 0, last = -Infinity, lastPos: THREE.Vector3 | null = null;
     for (const L of lens) {
-      const gapT = L.ta ? 0.085 : M.fg.every_s * 3.5;
+      const gapT = L.ta ? 0.1 : M.fg.every_s * 1.8;
       if (L.t - last < gapT) continue;
-      if (!L.ta && lastPos && L.pos.distanceTo(lastPos) < 0.75) continue;
+      if (!L.ta && lastPos && L.pos.distanceTo(lastPos) < 0.28) continue;
       last = L.t;
       lastPos = L.pos.clone();
       const D = L.pos.distanceTo(L.look), dir = L.dir.clone().normalize();
@@ -105,15 +105,20 @@ export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; 
       const f = L.ta ? lerp([0.36, 0.54], R()) : lerp(M.fg.near, R());
       const halfW = f * D * Math.tan(THREE.MathUtils.degToRad(L.fov / 2)) * (9 / 16);
       // the cloud's inner edge stays >= inner x halfW off the centre line: it frames the subject, never covers it
-      const wf = lerp(M.fg.w, R()) * (L.ta ? 1.15 : 0.72);
-      const side = (k % 2 ? 1 : -1) * Math.max(lerp(M.fg.side, R()), wf + M.fg.inner) * halfW;
+      const sideRange: Range = L.ta ? M.fg.side : [0.48, 0.82];
+      const inner = L.ta ? M.fg.inner : 0.36;
+      const wf = lerp(M.fg.w, R()) * (L.ta ? 1.05 : 0.92);
+      const side = (k % 2 ? 1 : -1) * Math.max(lerp(sideRange, R()), wf * 0.5 + inner) * halfW;
       const p = L.pos.clone().addScaledVector(dir, f * D).addScaledVector(right, side);
       k++;
-      if (cutsSight(p, wf * halfW * M.fg.sight_r * (L.ta ? 0.55 : 1), lens, (o) => Math.abs(o.t - L.t) < 1e-6)) continue;
-      const c = sized(kit, M.fg.recipe, 20 + k, region, undefined, wf * halfW * 2);
+      const sightClr = wf * halfW * M.fg.sight_r * (L.ta ? 0.85 : 1);
+      if (cutsSight(p, sightClr, lens, (o) => Math.abs(o.t - L.t) < 1e-6)) continue;
+      const c = sized(kit, M.fg.recipe, 20 + k, region, undefined, wf * halfW * 1.8);
       c.position.copy(p);
-      const y0 = p.y, yaw0 = Math.atan2(dir.x, dir.z) + (R() - 0.5) * 0.6, ph = k * 0.7;
-      c.rotation.y = yaw0;
+      // Face camera side slightly angled up toward overhead sun & hemisphere sky so clouds read cream-white, never grey shadow slabs
+      const y0 = p.y, yaw0 = Math.atan2(-dir.x, -dir.z) + (R() - 0.5) * 0.45, ph = k * 0.7;
+      c.rotation.order = "YXZ";
+      c.rotation.set(-0.68, yaw0, 0);
       anims.push((wt) => { c.position.y = y0 + Math.sin(wt * 1.4 + ph) * 0.06; c.rotation.y = yaw0 + Math.sin(wt * 0.9 + ph) * 0.08; });
       fg.add(c);
     }
@@ -132,11 +137,12 @@ export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; 
         const wf = lerp(MC.w, RM()), side = (mk % 2 ? 1 : -1) * Math.max(lerp(MC.side, RM()), wf * 0.5 + MC.inner) * halfW;
         const p = L.pos.clone().addScaledVector(dir, f * D).addScaledVector(right, side);
         mk++;
-        if (p.y < 2.5 || cutsSight(p, wf * halfW * MC.sight_r * 0.5, taLens, (o) => Math.abs(o.t - L.t) < 1e-6)) continue;
-        const c = sized(kit, MC.recipe, 140 + mk, region, undefined, wf * halfW * 1.35);
+        if (p.y < 2.5 || cutsSight(p, Math.max(2.0, wf * halfW * MC.sight_r * 0.7), taLens, (o) => Math.abs(o.t - L.t) < 1e-6)) continue;
+        const c = sized(kit, MC.recipe, 140 + mk, region, undefined, wf * halfW * 1.15);
         c.position.copy(p);
-        const y0 = p.y, yaw0 = Math.atan2(dir.x, dir.z) + (RM() - 0.5) * 0.5, ph = mk * 0.9;
-        c.rotation.y = yaw0;
+        const y0 = p.y, yaw0 = Math.atan2(-dir.x, -dir.z) + (RM() - 0.5) * 0.4, ph = mk * 0.9;
+        c.rotation.order = "YXZ";
+        c.rotation.set(-0.72, yaw0, 0);
         anims.push((wt) => { c.position.y = y0 + Math.sin(wt * 1.1 + ph) * 0.12; c.rotation.y = yaw0 + Math.sin(wt * 0.7 + ph) * 0.06; });
         midClouds.add(c);
       }
@@ -180,7 +186,7 @@ export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; 
     const sStart = Math.max(M.ridge.every * Hs * 0.5, total - tbCorridorLen - 0.6 * Hs);
     for (let s = sStart; s < total + M.ridge.ahead * Hs; s += M.ridge.every * Hs) {
       const p = s <= total ? at(s) : { ...end, x: end.x + end.tx * (s - total), z: end.z + end.tz * (s - total) };
-      const horizon = s > total + 2.6 * Hs;
+      const horizon = s > total + 2.85 * Hs;
       const sides = horizon ? [-1, 0, 1] : [-1, 1];
       for (const sgn of sides) {
         const off = sgn === 0 ? (R() - 0.5) * 0.9 * Hs : sgn * lerp(M.ridge.lateral, R()) * Hs;
@@ -192,7 +198,7 @@ export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; 
         if (!list.length) continue;
         const id = horizon ? (R() < 0.7 ? M.ridge.land[0] : M.ridge.land[1]) : list[Math.min(list.length - 1, Math.floor(R() * list.length))];
         const arr = spots.get(id) ?? [];
-        const hScale = horizon ? 1.85 : 1;
+        const hScale = horizon ? 2.15 : 1;
         arr.push({ x, z, yaw: R() * Math.PI * 2, h: lerp(land ? M.ridge.land_h : M.ridge.sea_h, R()) * Hs * hScale });
         spots.set(id, arr);
       }
