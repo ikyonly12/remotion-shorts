@@ -1397,18 +1397,18 @@
   }
  ],
  "map_labels": [
-  { "id": "lbl_jawa", "text": "PULAU JAWA", "kind": "island", "at": [109.1, -6.55], "width_deg": 2.1, "rot_deg": 24 },
-  { "id": "lbl_jateng", "text": "Jawa Tengah", "kind": "region", "at": [110.2, -7.85], "width_deg": 1.5, "rot_deg": 22 },
-  { "id": "lbl_jabar", "text": "Jawa Barat", "kind": "region", "at": [107.2, -7.55], "width_deg": 1.5, "rot_deg": 24 },
-  { "id": "lbl_laut_jawa", "text": "LAUT JAWA", "kind": "sea", "at": [109.0, -5.5], "width_deg": 2.3, "rot_deg": 26 },
-  { "id": "lbl_selat_sunda", "text": "SELAT SUNDA", "kind": "sea", "at": [105.45, -6.2], "width_deg": 1.9, "rot_deg": 42 },
-  { "id": "lbl_sumatera", "text": "SUMATERA", "kind": "island", "at": [100.9, -1.45], "width_deg": 2.3, "rot_deg": 42 },
-  { "id": "lbl_sumsel", "text": "Sumatra Selatan", "kind": "region", "at": [103.9, -4.2], "width_deg": 1.7, "rot_deg": 40 },
-  { "id": "lbl_minang", "text": "Minangkabau", "kind": "region", "at": [99.8, -0.45], "width_deg": 1.6, "rot_deg": 45 },
-  { "id": "lbl_hindia", "text": "SAMUDERA HINDIA", "kind": "sea", "at": [100.8, -3.3], "width_deg": 2.5, "rot_deg": 42 },
-  { "id": "lbl_kalimantan", "text": "KALIMANTAN", "kind": "island", "at": [112.8, -2.5], "width_deg": 2.4, "rot_deg": 0 },
-  { "id": "lbl_bali", "text": "BALI", "kind": "island", "at": [115.1, -8.55], "width_deg": 1.2, "rot_deg": 0 },
-  { "id": "lbl_sulawesi", "text": "SULAWESI", "kind": "island", "at": [120.2, -3.1], "width_deg": 2.3, "rot_deg": 0 },
-  { "id": "lbl_papua", "text": "PAPUA", "kind": "island", "at": [137.0, -4.4], "width_deg": 2.4, "rot_deg": 0 }
+  { "id": "lbl_jawa", "text": "PULAU JAWA", "kind": "island", "at": [109.5, -6.55], "width_deg": 1.35, "rot_deg": 24 },
+  { "id": "lbl_jateng", "text": "Jawa Tengah", "kind": "region", "at": [110.2, -7.85], "width_deg": 0.95, "rot_deg": 22 },
+  { "id": "lbl_jabar", "text": "Jawa Barat", "kind": "region", "at": [107.2, -7.55], "width_deg": 0.95, "rot_deg": 24 },
+  { "id": "lbl_laut_jawa", "text": "LAUT JAWA", "kind": "sea", "at": [109.1, -5.5], "width_deg": 1.45, "rot_deg": 26 },
+  { "id": "lbl_selat_sunda", "text": "SELAT SUNDA", "kind": "sea", "at": [105.5, -6.2], "width_deg": 1.3, "rot_deg": 42 },
+  { "id": "lbl_sumatera", "text": "SUMATERA", "kind": "island", "at": [101.4, -1.65], "width_deg": 1.38, "rot_deg": 42 },
+  { "id": "lbl_sumsel", "text": "Sumatra Selatan", "kind": "region", "at": [103.9, -4.2], "width_deg": 1.05, "rot_deg": 40 },
+  { "id": "lbl_minang", "text": "Minangkabau", "kind": "region", "at": [99.8, -0.45], "width_deg": 0.95, "rot_deg": 45 },
+  { "id": "lbl_hindia", "text": "SAMUDERA HINDIA", "kind": "sea", "at": [100.8, -3.3], "width_deg": 1.65, "rot_deg": 42 },
+  { "id": "lbl_kalimantan", "text": "KALIMANTAN", "kind": "island", "at": [112.8, -2.5], "width_deg": 1.45, "rot_deg": 0 },
+  { "id": "lbl_bali", "text": "BALI", "kind": "island", "at": [115.1, -8.55], "width_deg": 0.85, "rot_deg": 0 },
+  { "id": "lbl_sulawesi", "text": "SULAWESI", "kind": "island", "at": [120.2, -3.1], "width_deg": 1.45, "rot_deg": 0 },
+  { "id": "lbl_papua", "text": "PAPUA", "kind": "island", "at": [137.0, -4.4], "width_deg": 1.45, "rot_deg": 0 }
  ]
 }

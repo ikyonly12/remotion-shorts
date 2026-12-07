@@ -6,6 +6,15 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-07 22:32 WIB — Polesan putaran 2 T-A & wipe (belum di-render cloud, tunggu user perbaiki sistem gate)
+
+- HEAD before commit: `5118b85` (lock `paper-travel-ta-polish`)
+- files/areas: `config/{paper_map,paper_dressing}.json`, `src/core/{paperMap,paperDressing,paperTravel}.ts`, `comms/antigravity.md`
+- locks: releasing `paper-travel-ta-polish` on push -> 0 active locks
+- changes (inspected from run `47852260174`): shrink `map_labels[]` ~40-50%, hide `map:labels` during T-B (`!isTA`), widen T-A blooms (`19 * bloom_r`) + coastal watercolor wash on parchment, lift cloud materials with zenith tilt + `PAL.paper.white` emissive bounce (`liftCloudMat`), widen `set.fg.inner` to `0.62`
+- verification: `tsc=0`, `eslint(3 core files)=0`, `qa_paperworld=0`, `qa_paperlab_framing=0`, `qa_paper_chunks=0`, `qa_paper_travel --self-test=0` (12 cases + fixture clean); note cloud stills (`run 47852260174`) reflect commit `a5cdb75` prior to this round-2 polish, and `.agents/skills/toon-3d-story-shorts/templates/**` not yet re-synced for these 3 files
+- left / handoff: paused per user instruction so user can optimize gate speed before reviewing T1 & proceeding to Fase 5b
+
 ## 2026-12-07 21:20 WIB — Revisi T-A (skala pulau, diorama dekat, nama pulau) & wipe awan (fokus + warna)
 
 - HEAD before commit: `4a10c0f` (lock `paper-travel-ta-and-wipe`)

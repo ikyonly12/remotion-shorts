@@ -234,10 +234,10 @@ export function printMaterial(kind: PrintKind, u: MapUniforms): THREE.MeshStanda
       vec3 inkCol = ${kind === "high" ? "cHigh" : "cLand"} * (0.9 + 0.2 * pvnoise(p * 0.85));
       // terraced sawah contour bands on lowlands, mossy canopy stipple on highlands
       ${kind === "high" ? "inkCol *= 0.88 + 0.22 * pvnoise(p * 4.5);" : "inkCol *= 0.93 + 0.1 * smoothstep(0.35, 0.65, pvnoise(p * 2.2)) + 0.05 * step(0.55, pfr(pvnoise(p * 0.7) * 6.0));"}
-      // antique cartographer parchment plan: organic topo contours & subtle warm wash (replaces uniform diagonal cardboard stripes)
+      // antique cartographer parchment plan: organic topo contours & warm watercolor island wash
       float topo = 1.0 - smoothstep(0.03, 0.08, abs(pfr(pvnoise(p * 0.55) * 5.0) - 0.5));
-      vec3 pencil = mix(uPaper, mix(uPaper, cLand, 0.24), pvnoise(p * 0.45) * 0.7);
-      pencil = mix(pencil, uHatch, topo * ${kind === "high" ? "0.28" : "0.15"});
+      vec3 pencil = mix(mix(uPaper, cLand, 0.36), mix(uPaper, cLand, 0.5), pvnoise(p * 0.45) * 0.7);
+      pencil = mix(pencil, uHatch, topo * ${kind === "high" ? "0.26" : "0.14"});
       pencil = mix(pencil, uLine, 0.07 * pvnoise(p * 6.5));
       float ink = pinkAt(p);
       // wet halo: the spreading edge pools rich pigment along the reveal front
