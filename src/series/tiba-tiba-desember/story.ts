@@ -1,0 +1,273 @@
+// Story timeline, 25 Camera Grammar v3.3 shots, rack-focus DoF stops &
+// impact kicks for "Tiba-Tiba Desember"
+// (tiba-tiba-desember, 64.42 s @ 30fps = 1933f).
+//
+// TIMING — REAL (from the real ElevenLabs `voice/words.json`: 148 kata
+// naskah / 149 token alignment, last word ends 64.42 s, 2.34 w/s).
+// Every shot starts on the first word of its phrase and ends on the next
+// shot's first word, so inter-beat pauses ride on the outgoing shot's
+// tail (jamu-air-gula / mau-uduk-gak retime precedent). Shot starts are
+// round(word.s * 30); the table is CONTIGUOUS (no gaps — a gap makes
+// shotAt() fall back to shot 1). Mean shot 2.58 s (channel band 2.5-3.0 s).
+// Longest shot S23 = 90f (3.0 s).
+//
+// MONTASE (S6-S17): 12 shots, 1 per bulan, SATU kamera locked-off
+// (MONTAGE_CAM_POS/LOOK/FOV dari breakdown.ts) — TIDAK ADA gerakan kamera
+// di dalam shot bulan. Shot boundaries = kata nama bulan di words.json:
+//   S6 Jan f575, S7 Feb f602, S8 Mar f626, S9 Apr f650, S10 Mei f684,
+//   S11 Jun f704, S12 Jul f728, S13 Agu f756, S14 Sep f786, S15 Okt f820,
+//   S16 Nov f847, S17 Des f876.
+// Setiap shot bulan membawa `timeJump: true` + hard `cut` (framing
+// identik — cut-nya adalah perangkatnya; narasi + halaman kalender
+// menandai bulan, L105). Dissolves follow Rule B: 12f on a scene/subject
+// change; `cut` ONLY on same-scene/same-subject pairs (S3, S4, S5, S6-S17
+// month cuts, S20, S22, S23) — every cut changes size and/or angle and
+// the incoming shot moves (qa_shot_contrast), EXCEPT the montage month
+// cuts, which are deliberately identical-framing time jumps (see above).
+// Light: "indoor" di semua shot aula/ruang rapat (variasi cahaya bulanan
+// dibawa rig jendela world.ts per MONTASE_MONTHS, bukan LightKey); "day"
+// di teras sore (S24), "golden" di halaman senja (S25). Waktu maju terus
+// (08:00 -> 08:30 -> 16:30 -> 17:00); S24 membawa timeJump: true.
+// 2D-welded handheld coffee only (HeldProp kind "coffee", never a 3D
+// socket), zero green-white signboards.
+import {
+  Cam,
+  DofStop,
+  FPS,
+  Kick,
+  ShotSpec,
+  clamp01,
+  crashZoomShot,
+  glide,
+  lerp,
+  orbitArcShot,
+  parallaxRevealShot,
+  rackFocusDof,
+} from "../../core/camera";
+import { WordTiming } from "../../core/Subtitles";
+import {
+  BU_SITI_BASE,
+  MONTAGE_CAM_FOV,
+  MONTAGE_CAM_LOOK,
+  MONTAGE_CAM_POS,
+  MONTASE_MONTHS,
+  MEJA_TERAS_POS,
+  PAK_RT_BASE,
+  PAK_RT_HALAMAN_BASE,
+  PAK_RT_KALENDER_BASE,
+  PAK_RT_RAPAT_BASE,
+  PAK_RT_TERAS_BASE,
+  PAPAN_TULIS_POS,
+  SANDAL_BARU_POS,
+} from "./breakdown";
+
+import rawWords from "./voice/words.json";
+
+export const TOTAL = 1933; // 64.42s @ 30fps (REAL voice/words.json — last word ends 64.42 s)
+export const TOTAL_FRAMES = TOTAL;
+export const WORDS = rawWords as WordTiming[];
+
+// Shot id -> structural beat id (8 beats, 25 shots; split halves share
+// their parent shot's beat; S6-S17 share beat 4 = the 12-month montage).
+export const SHOT_BEATS: Record<number, number> = {
+  1: 1, 2: 2, 3: 2, 4: 3, 5: 3,
+  6: 4, 7: 4, 8: 4, 9: 4, 10: 4, 11: 4, 12: 4, 13: 4, 14: 4, 15: 4, 16: 4, 17: 4,
+  18: 5, 19: 6, 20: 6, 21: 7, 22: 7, 23: 7, 24: 8, 25: 8,
+};
+
+export const SHOTS: ShotSpec[] = [
+  { id: 1, a: 0, b: 110, light: "indoor", scene: "balai_desa", subject: "pak_rt" },
+  { id: 2, a: 110, b: 199, light: "indoor", scene: "balai_desa", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 3, a: 199, b: 344, light: "indoor", scene: "balai_desa", subject: "pak_rt", transition: "cut" },
+  { id: 4, a: 344, b: 463, light: "indoor", scene: "balai_desa", subject: "pak_rt", transition: "cut" },
+  { id: 5, a: 463, b: 575, light: "indoor", scene: "balai_desa", subject: "pak_rt", transition: "cut" },
+  { id: 6, a: 575, b: 602, light: "indoor", scene: "balai_desa", subject: "pak_rt", transition: "cut", timeJump: true },
+  { id: 7, a: 602, b: 626, light: "indoor", scene: "balai_desa", subject: "pak_rt", transition: "cut", timeJump: true },
+  { id: 8, a: 626, b: 650, light: "indoor", scene: "balai_desa", subject: "pak_rt", transition: "cut", timeJump: true },
+  { id: 9, a: 650, b: 684, light: "indoor", scene: "balai_desa", subject: "pak_rt", transition: "cut", timeJump: true },
+  { id: 10, a: 684, b: 704, light: "indoor", scene: "balai_desa", subject: "pak_rt", transition: "cut", timeJump: true },
+  { id: 11, a: 704, b: 728, light: "indoor", scene: "balai_desa", subject: "pak_rt", transition: "cut", timeJump: true },
+  { id: 12, a: 728, b: 756, light: "indoor", scene: "balai_desa", subject: "pak_rt", transition: "cut", timeJump: true },
+  { id: 13, a: 756, b: 786, light: "indoor", scene: "balai_desa", subject: "pak_rt", transition: "cut", timeJump: true },
+  { id: 14, a: 786, b: 820, light: "indoor", scene: "balai_desa", subject: "pak_rt", transition: "cut", timeJump: true },
+  { id: 15, a: 820, b: 847, light: "indoor", scene: "balai_desa", subject: "pak_rt", transition: "cut", timeJump: true },
+  { id: 16, a: 847, b: 876, light: "indoor", scene: "balai_desa", subject: "pak_rt", transition: "cut", timeJump: true },
+  { id: 17, a: 876, b: 924, light: "indoor", scene: "balai_desa", subject: "pak_rt", transition: "cut", timeJump: true },
+  { id: 18, a: 924, b: 1087, light: "indoor", scene: "balai_desa", subject: "bu_siti", transition: "dissolve", dissolveFrames: 12 },
+  { id: 19, a: 1087, b: 1165, light: "indoor", scene: "balai_desa", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 20, a: 1165, b: 1285, light: "indoor", scene: "balai_desa", subject: "pak_rt", transition: "cut" },
+  { id: 21, a: 1285, b: 1452, light: "indoor", scene: "ruang_rapat", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 22, a: 1452, b: 1550, light: "indoor", scene: "ruang_rapat", subject: "pak_rt", transition: "cut" },
+  { id: 23, a: 1550, b: 1640, light: "indoor", scene: "ruang_rapat", subject: "pak_rt", transition: "cut" },
+  { id: 24, a: 1640, b: 1770, light: "day", scene: "teras_balai", subject: "joko", transition: "dissolve", dissolveFrames: 12, timeJump: true },
+  { id: 25, a: 1770, b: TOTAL, light: "golden", scene: "halaman_balai", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+];
+
+export const KICKS: Kick[] = [
+  { t: 0.7, amp: 0.04, dur: 6 }, // Hook punch: "tiba-tiba Desember!" — S1 (f0)
+  { t: 11.5, amp: 0.05, dur: 7 }, // Resolutions list starts — S4 (f344)
+  { t: 29.2, amp: 0.045, dur: 7 }, // Desember... rapat lagi — S17 (f876)
+  { t: 38.8, amp: 0.045, dur: 7 }, // Twist: "Beli sandal baru" — S20 (f1165)
+  { t: 54.7, amp: 0.05, dur: 7 }, // Callback: Joko reports the same list — S24 (f1640)
+];
+
+export const DOF_STOPS: DofStop[] = [
+  { f: 0, cInf: 14.0, focus: () => [PAK_RT_KALENDER_BASE[0], 1.45, PAK_RT_KALENDER_BASE[2]] },
+  { f: 110, cInf: 14.0, focus: () => [0, 1.3, -3.0] },
+  { f: 199, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
+  { f: 344, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
+  { f: 463, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
+  { f: 575, cInf: 12.0, focus: () => [0, 1.3, -2.8] },
+  { f: 602, cInf: 12.0, focus: () => [0, 1.3, -2.8] },
+  { f: 626, cInf: 12.0, focus: () => [0, 1.3, -2.8] },
+  { f: 650, cInf: 12.0, focus: () => [0, 1.3, -2.8] },
+  { f: 684, cInf: 12.0, focus: () => [0, 1.3, -2.8] },
+  { f: 704, cInf: 12.0, focus: () => [0, 1.3, -2.8] },
+  { f: 728, cInf: 12.0, focus: () => [0, 1.3, -2.8] },
+  { f: 756, cInf: 12.0, focus: () => [0, 1.3, -2.8] },
+  { f: 786, cInf: 12.0, focus: () => [0, 1.3, -2.8] },
+  { f: 820, cInf: 12.0, focus: () => [0, 1.3, -2.8] },
+  { f: 847, cInf: 12.0, focus: () => [0, 1.3, -2.8] },
+  { f: 876, cInf: 12.0, focus: () => [0, 1.3, -2.8] },
+  { f: 924, cInf: 14.0, focus: () => [BU_SITI_BASE[0], 1.45, BU_SITI_BASE[2]] },
+  { f: 1087, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
+  { f: 1165, cInf: 12.0, focus: () => [SANDAL_BARU_POS[0], 0.85, SANDAL_BARU_POS[2]] },
+  { f: 1285, cInf: 14.0, focus: () => [PAPAN_TULIS_POS[0], 1.5, PAPAN_TULIS_POS[2]] },
+  // S22 rack focus: board headline -> Pak RT listening.
+  rackFocusDof({ fromTarget: [PAPAN_TULIS_POS[0], 1.6, PAPAN_TULIS_POS[2]], toTarget: [PAK_RT_RAPAT_BASE[0], 1.45, PAK_RT_RAPAT_BASE[2]], startF: 1460, endF: 1520, cInf: 14.0 }),
+  { f: 1452, cInf: 14.0, focus: () => [PAK_RT_RAPAT_BASE[0], 1.45, PAK_RT_RAPAT_BASE[2]] },
+  { f: 1550, cInf: 12.0, focus: () => [PAPAN_TULIS_POS[0], 1.4, PAPAN_TULIS_POS[2]] },
+  { f: 1640, cInf: 14.0, focus: () => [PAK_RT_TERAS_BASE[0], 1.3, PAK_RT_TERAS_BASE[2]] },
+  { f: 1770, cInf: 14.0, focus: () => [PAK_RT_HALAMAN_BASE[0], 1.3, PAK_RT_HALAMAN_BASE[2]] },
+];
+
+// ---------------------------------------------------------------------------
+// Montage month lookup (world.ts keys the month deltas off the shot id).
+// S6 = Januari ... S17 = Desember (MONTASE_MONTHS[shotId - 6]).
+// ---------------------------------------------------------------------------
+export const MONTAGE_SHOT_IDS = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+export function monthForShot(shotId: number): (typeof MONTASE_MONTHS)[number] | null {
+  if (shotId < 6 || shotId > 17) return null;
+  return MONTASE_MONTHS[shotId - 6];
+}
+
+export function cameraFor(shotId: number, f: number): Cam {
+  const s = SHOTS.find((x) => x.id === shotId) ?? SHOTS[0];
+  const u = clamp01((f - s.a) / Math.max(1, s.b - s.a));
+  const t = f / FPS;
+
+  switch (shotId) {
+    case 1: {
+      // S1 hook: crash zoom onto Pak RT staring at the "1 DESEMBER"
+      // calendar, then turning to camera. toFov 36 keeps the whole face
+      // in frame at u=1 (L025).
+      return crashZoomShot({ target: [PAK_RT_KALENDER_BASE[0], 1.45, PAK_RT_KALENDER_BASE[2]], fromPos: [0.6, 1.6, -2.4], fromFov: 54, toFov: 36, progress: u, t });
+    }
+    case 2:
+      // S2 setup wide: lateral parallax reveal of the rapat table +
+      // warga crowd (cut vs S1: size + azimuth, qa_shot_contrast).
+      return parallaxRevealShot({ subject: [0, 1.2, -3.0], startPos: [-2.2, 1.7, 1.0], endPos: [2.2, 1.7, 1.0], progress: u, t });
+    case 3: {
+      // S3 setup MCU: slow push-in on Pak RT opening the resolution book.
+      const k = glide(u);
+      return {
+        pos: [lerp(0.9, 0.5, k), lerp(1.6, 1.55, k), lerp(-1.2, -1.8, k)],
+        look: [PAK_RT_BASE[0], 1.4, PAK_RT_BASE[2]],
+        fov: lerp(40, 38, k),
+        roll: 0,
+      };
+    }
+    case 4:
+      // S4 resolutions A: crash zoom on Pak RT reading the list.
+      return crashZoomShot({ target: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]], fromPos: [1.2, 1.6, -1.0], fromFov: 50, toFov: 36, progress: u, t });
+    case 5:
+      // S5 resolutions B: closer lateral parallax (different azimuth from
+      // S4 — the cut clears the angle axis).
+      return parallaxRevealShot({ subject: [PAK_RT_BASE[0], 1.35, PAK_RT_BASE[2]], startPos: [-1.4, 1.5, -1.6], endPos: [1.6, 1.5, -1.6], progress: u, t });
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+    case 17: {
+      // S6-S17 MONTAGE: ONE locked-off camera, identical framing every
+      // month. NO movement, NO drift, NO sway — u is deliberately
+      // ignored. The hard cut between months IS the device; the month
+      // changes via narration + the flipped calendar page + MONTASE_MONTHS
+      // deltas in world.ts. Never "fix" this with a drift.
+      return {
+        pos: [MONTAGE_CAM_POS[0], MONTAGE_CAM_POS[1], MONTAGE_CAM_POS[2]],
+        look: [MONTAGE_CAM_LOOK[0], MONTAGE_CAM_LOOK[1], MONTAGE_CAM_LOOK[2]],
+        fov: MONTAGE_CAM_FOV,
+        roll: 0,
+      };
+    }
+    case 18: {
+      // S18 Bu Siti MCU: slow push-in on the "nol besar!" sneer.
+      const k = glide(u);
+      return {
+        pos: [lerp(-0.4, -0.8, k), lerp(1.6, 1.55, k), lerp(-0.4, -0.9, k)],
+        look: [BU_SITI_BASE[0], 1.4, BU_SITI_BASE[2]],
+        fov: lerp(42, 38, k),
+        roll: 0,
+      };
+    }
+    case 19: {
+      // S19 twist A: MCU Pak RT realising ("Eh, tunggu...").
+      const k = glide(u);
+      return {
+        pos: [lerp(0.9, 0.6, k), lerp(1.6, 1.55, k), lerp(-1.4, -1.9, k)],
+        look: [PAK_RT_BASE[0], 1.4, PAK_RT_BASE[2]],
+        fov: lerp(40, 37, k),
+        roll: 0,
+      };
+    }
+    case 20:
+      // S20 twist B: low close-up of the NEW sandal on the table — the
+      // one resolution that actually happened (macro on a prop, L041:
+      // the sandal is a standalone 3D prop, never an actor body point).
+      return {
+        pos: [0.9, 1.0, -1.2],
+        look: [SANDAL_BARU_POS[0], 0.85, SANDAL_BARU_POS[2]],
+        fov: 40,
+        roll: 0,
+      };
+    case 21:
+      // S21 edu A: wide of the chalk board in the meeting room.
+      return parallaxRevealShot({ subject: [PAPAN_TULIS_POS[0], 1.4, PAPAN_TULIS_POS[2]], startPos: [7.2, 1.6, 0.5], endPos: [10.8, 1.6, 0.5], progress: u, t });
+    case 22: {
+      // S22 edu B: MCU Pak RT listening (rack focus board -> Pak RT).
+      const k = glide(u);
+      return {
+        pos: [lerp(8.6, 8.2, k), lerp(1.6, 1.55, k), lerp(-1.6, -2.2, k)],
+        look: [PAK_RT_RAPAT_BASE[0], 1.4, PAK_RT_RAPAT_BASE[2]],
+        fov: lerp(40, 37, k),
+        roll: 0,
+      };
+    }
+    case 23:
+      // S23 edu C: board detail ("1 JANUARI = HALAMAN BARU") parallax.
+      return parallaxRevealShot({ subject: [PAPAN_TULIS_POS[0], 1.5, PAPAN_TULIS_POS[2]], startPos: [8.0, 1.5, -2.0], endPos: [10.0, 1.5, -2.0], progress: u, t });
+    case 24:
+      // S24 payoff: small orbit around Pak RT writing the new list on
+      // the terrace (timeJump sore — afternoon light, different staging).
+      return orbitArcShot({ center: [MEJA_TERAS_POS[0], 1.1, MEJA_TERAS_POS[2]], radius: 2.6, height: 1.6, startDeg: -30, endDeg: 25, progress: u, t });
+    case 25:
+      // S25 open question: wide lateral across the halaman at dusk —
+      // Pak RT + Joko + Bu Siti facing camera (south).
+      return parallaxRevealShot({ subject: [0, 1.3, 10], startPos: [-3.0, 1.9, 14.5], endPos: [3.0, 1.9, 14.5], progress: u, t });
+    default:
+      return {
+        pos: [MONTAGE_CAM_POS[0], MONTAGE_CAM_POS[1], MONTAGE_CAM_POS[2]],
+        look: [MONTAGE_CAM_LOOK[0], MONTAGE_CAM_LOOK[1], MONTAGE_CAM_LOOK[2]],
+        fov: MONTAGE_CAM_FOV,
+        roll: 0,
+      };
+  }
+}
