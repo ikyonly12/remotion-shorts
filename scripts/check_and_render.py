@@ -757,6 +757,7 @@ def lab_static_gates(cfg: dict, user_override: str | None = None) -> None:
     run(["node", "scripts/qa_paperworld.mjs"])
     run(["node", "scripts/qa_paperlab_framing.mjs"])
     if cfg.get("kind") == "travel":
+        run(["node", "scripts/qa_paper_chunks.mjs"])
         # a user-asked preview may look at a flight whose later-phase gates still fail (recorded in lab_trigger.json)
         res = run(["node", "scripts/qa_paper_travel.mjs"], check=user_override is None)
         if user_override and res.returncode:
