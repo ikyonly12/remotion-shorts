@@ -1,5 +1,7 @@
 # Serah terima: Paper-World Travel MASTER_PLAN, dari claude ke antigravity (2026-12-07)
 
+> Baca juga `REPO_STATE_ANTIGRAVITY.md` (keadaan repo terkini + jebakan) dan `MISTAKES_CLAUDE.md`.
+
 Dokumen ini adalah status pekerjaan `docs/style_lab/paperworld/travel/MASTER_PLAN.md` saat claude berhenti, ditulis
 supaya antigravity bisa melanjutkan tanpa mengulang analisis. MASTER_PLAN tetap sumber kebenaran: baca §5 (tabel fase),
 §6.1 (directing 3 tingkat), §6.2 (peta raksasa), §6.4 (Fase R), dan catatan progres di bagian atas.
@@ -26,11 +28,11 @@ supaya antigravity bisa melanjutkan tanpa mengulang analisis. MASTER_PLAN tetap 
 | 3 + 4 | SELESAI teknis (105b3dc, c18b7a9). **Menunggu persetujuan mata user** atas papan T1 PRINT (run 47705472930) dan RECIPES (run 47727287589), gambar di §5 |
 | 5 | SELESAI (bf40b0c): paperDressing, probe kedalaman sadar lensa, gate `[PAPER_RENDER_BUDGET]` |
 | 5a.1 | SELESAI (6ee23ee): 32 pin dongeng (Jawa 19), relief 30 gunung / 9 danau / 8 sungai, gate geografi |
-| **R** | **HAMPIR SELESAI, BELUM DI-COMMIT** (§2) |
-| **5a.2/5a.3** | **SEDANG JALAN, BELUM DI-COMMIT** (§3) |
+| **R** | **Kode SUDAH di main** (779a798, c4c8a00); sisa: verifikasi + lesson + log (§2) |
+| **5a.2/5a.3** | **WIP SUDAH di main** (0966341); T0 travel belum hijau, T-A harus dibangun ulang (§3a) |
 | 5b, 6, 7, 7b, 8, 9, 10 | belum dimulai |
 
-## 2. Fase R: kecepatan render (belum di-commit)
+## 2. Fase R: kecepatan render (kode sudah di main)
 **Hasil bench** (run 47725841872, `out/bench/47725841872/`), 4 vCPU, skala 1:
 
 | config | PaperLabTravel s/frame | MauUdukGak s/frame |
@@ -47,7 +49,7 @@ Dibandingkan dengan referensi 1-tab yang bersih, angle-egl SETARA:
 - angleegl-t1: SSIM 0.9955, ΔE 0.54
 - angleegl-t2-mp: SSIM 0.991, ΔE 0.64
 
-**Perubahan yang sudah ditulis (uncommitted):**
+**Perubahan (sudah di-commit 779a798 + c4c8a00):**
 - `scripts/render-ci.mjs`: env `GL`, `MULTIPROC`, `SHARD_CHUNK` (chunk round-robin), satu browser untuk semua job.
 - `.github/workflows/render-sharded.yml`:
   - input `chunk`/`gl`/`multiproc`
@@ -69,14 +71,14 @@ Dibandingkan dengan referensi 1-tab yang bersih, angle-egl SETARA:
 2. Lesson L-ANT: "bench baseline harus deterministik: kualitas dinilai terhadap render 1-tab"
    - `gate_change`: qa_paper_opt_quality.py + render_bench.json
    - `enforced_by_gate`: `[PAPER_OPT_QUALITY_LOSS] [PAPER_OPT_BASELINE_DRIFT]`
-3. Commit: render-ci.mjs, render-sharded.yml, render_bench.json, check_and_render.py, qa_paper_opt_quality.py.
+3. Kode sudah di-commit. `scripts/check_and_render.py` sekarang di-lock MUSE (`overhaul-b2`): jangan diedit sebelum lock itu dilepas.
    Tulis log di `comms/antigravity.md`.
 4. Keputusan terbuka (tanya user): memakai angle-egl t2-mp juga untuk render episode produksi? Buktinya setara dan
    ~1.8–3× lebih cepat, dan produksi sekarang malah tidak deterministik. Sebelum itu, bench 2 episode lain dulu
    (`--stage render-bench`, izin user per job cloud).
 5. Keluar fase R (MASTER_PLAN): ukur waktu dinding render 20 s video sebelum/sesudah, target ≥ 3×.
 
-## 3. Fase 5a.2/5a.3: peta raksasa + chunk + rencana terbang (belum di-commit)
+## 3. Fase 5a.2/5a.3: peta raksasa + chunk + rencana terbang (WIP di main, 0966341)
 
 ### Sudah ditulis
 - `config/paper_map.json`: `deg_units` 0.35 → **6.0** (peta raksasa; 1 pulau = dunia).

@@ -10,7 +10,8 @@ Kamu adalah agen `antigravity` di repo `remotion-shorts` (folder "stock content"
 2. `comms/README.md`. Set `AGENT_ID=antigravity`, lalu `python scripts/agent_guard.py status`.
 3. `docs/style_lab/paperworld/travel/HANDOFF_ANTIGRAVITY.md`: status lengkap, perubahan yang belum di-commit, dan
    langkah berikut. File ini terlampir.
-4. `docs/style_lab/paperworld/travel/MISTAKES_CLAUDE.md` (terlampir) — kesalahan claude yang TIDAK boleh diulang; terapkan bagian C (cara cepat).
+4. `docs/style_lab/paperworld/travel/REPO_STATE_ANTIGRAVITY.md` — keadaan repo terkini, lock aktif, jebakan yang wajib dihindari.
+4b. `docs/style_lab/paperworld/travel/MISTAKES_CLAUDE.md` (terlampir) — kesalahan claude yang TIDAK boleh diulang; terapkan bagian C (cara cepat).
 5. `docs/style_lab/paperworld/travel/MASTER_PLAN.md`: §5 tabel fase, §6.1, §6.2, §6.4, plus catatan progres di atasnya.
 
 **Izin saya:**
