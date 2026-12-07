@@ -14,7 +14,7 @@ Kamu adalah agen `antigravity` di repo `remotion-shorts` (folder "stock content"
 5. `docs/style_lab/paperworld/travel/MASTER_PLAN.md`: §5 tabel fase, §6.1, §6.2, §6.4, plus catatan progres di atasnya.
 
 **Izin saya:**
-- Path paper-world dan lock `render-speed` milik claude. Saya menyetujui override. Pakai trailer
+- Path paper-world milik claude (lock `render-speed` sudah dilepas). Saya menyetujui override. Pakai trailer
   `Override: user handoff paper-world travel dari claude 2026-12-07` dan `Agent: antigravity` di setiap commit area itu.
 - Job cloud GitHub Actions untuk T1/T2/bench diizinkan, tetapi lewat `scripts/check_and_render.py` saja.
 
