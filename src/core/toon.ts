@@ -1169,7 +1169,9 @@ export const bodyFront = (p: Pen, outfit: Outfit, opts: FrontOpts = {}) => {
   const sw = mode === "walk" ? Math.sin(two * phase) : 0;
   type Arm = { pts: [P2, P2, P2]; front: boolean };
   const arms: Arm[] = [];
-  if (mode === "sit") {
+  // [TOON_SIT_SHOCK_PRIORITY] L-MUS-024: explicit hands_up_shock must win over sit — the sit
+  // branch used to swallow it, so arms hung during a seated shock/trip (S9 ini-pernah-terjadi).
+  if (mode === "sit" && armPose !== "hands_up_shock") {
     for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
   } else if (riding) {
     if (armPose === "hands_up_shock") {
