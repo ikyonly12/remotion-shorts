@@ -464,6 +464,11 @@ def resolve_prev_episode(slug: str):
 ACTIONS_POOL = int(os.environ.get("ACTIONS_POOL", "40"))
 MAX_SHARDS = 20
 
+# B2 (Fase 1 quick wins, L-MUS-014) — parallel stills dispatches (matrix 3).
+# 1 = legacy single dispatch. The workflow file needs NO change: each dispatch
+# is a separate run of render-stills.yml with its own frame chunk.
+STILLS_JOBS = 3
+
 
 def trigger_and_wait_workflow(workflow: str, fields: dict[str, str], poll_sec: int = 12, ref: str | None = None) -> str:
     """Dispatch a workflow and wait for THIS dispatch's run. Every dispatch carries a unique dispatch_id that the
@@ -564,6 +569,34 @@ MOVING_CAMERA_HELPERS = (
     "crashZoomShot", "orbitArcShot", "followTrackShot", "parallaxRevealShot",
     "craneSweepShot", "driftCam", "slidingShot", "dollyShot",
 )
+
+
+def split_frames(frames_arg: str, n: int) -> list[str]:
+    """Split a comma-separated frame list into n contiguous chunks (drops empties)."""
+    frames = [f for f in (s.strip() for s in frames_arg.split(",")) if f]
+    if n <= 1 or len(frames) <= 1:
+        return [",".join(frames)] if frames else []
+    size = (len(frames) + n - 1) // n
+    return [",".join(frames[i:i + size]) for i in range(0, len(frames), size)]
+
+
+def dispatch_stills_parallel(comp: str, frames_arg: str, jobs: int = STILLS_JOBS) -> list[str]:
+    """Dispatch render-stills.yml in `jobs` parallel runs (one frame chunk each) and
+    wait for all of them. Each call to trigger_and_wait_workflow generates its own
+    dispatch_id, so parallel lanes never wait on each other's runs. Returns the
+    list of run_ids (one per chunk)."""
+    from concurrent.futures import ThreadPoolExecutor
+    chunks = split_frames(frames_arg, jobs)
+    with ThreadPoolExecutor(max_workers=len(chunks)) as pool:
+        futures = [
+            pool.submit(trigger_and_wait_workflow, "render-stills.yml", {
+                "comp": comp,
+                "frames": chunk,
+                "scale": "1",
+            }, poll_sec=10)
+            for chunk in chunks
+        ]
+        return [f.result() for f in futures]
 
 
 def stills_frames_for_slug(slug: str) -> str:
@@ -896,6 +929,7 @@ def main():
     ap.add_argument("--frames", default=None, help="Comma-separated frame list for the stills stage; when omitted, auto-generated from the story SHOTS (mid-shot per shot + u~=0.05/0.95 for moving-camera shots)")
     ap.add_argument("--frame-end", type=int, default=0)
     ap.add_argument("--shards", type=int, default=0, help="render: shard count (0 = adaptive from the free job slots of the account pool)")
+    ap.add_argument("--stills-jobs", type=int, default=STILLS_JOBS, help="stills: parallel render-stills.yml dispatches (default 3; 1 = legacy single dispatch)")
     ap.add_argument("--user-override", default=None, help="clip / lab-stills: the user's own words asking for a clip before the probe grid is green (recorded in clip_trigger.json)")
     ap.add_argument("--rebuild-audio", action="store_true")
     ap.add_argument("--legacy", action="store_true", help="Exempt frozen historical pre-v3.3 episode from new-episode novelty locks")
@@ -927,14 +961,13 @@ def main():
         # L131: never fall back to the old 5-frame default — a shot with
         # no still is a shot nobody reviewed.
         frames_arg = args.frames or stills_frames_for_slug(args.slug)
-        run_id = trigger_and_wait_workflow("render-stills.yml", {
-            "comp": args.comp,
-            "frames": frames_arg,
-            "scale": "1",
-        }, poll_sec=10)
+        # B2 (Fase 1): 3 parallel stills dispatches (one frame chunk each) —
+        # same stills, same scale, only the schedule is parallel (~23 -> ~10 min).
+        run_ids = dispatch_stills_parallel(args.comp, frames_arg, jobs=args.stills_jobs)
         out_stills = os.path.join("out", "qa", args.slug, "stills")
         os.makedirs(out_stills, exist_ok=True)
-        run(["gh", "run", "download", run_id, "-n", "stills", "-D", out_stills])
+        for run_id in run_ids:
+            run(["gh", "run", "download", run_id, "-n", "stills", "-D", out_stills])
         run([sys.executable, "scripts/qa_stills.py", out_stills])
         # S7 (L076): the grid must cover EVERY shot including the callback
         # beat, and carry 1 comparison frame vs the previous episode.
