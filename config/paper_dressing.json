@@ -116,16 +116,16 @@
     "fg": {
       "recipe": "awan",
       "side": [
-        0.45,
-        0.85
+        0.72,
+        0.98
       ],
       "w": [
-        0.55,
-        0.9
+        0.48,
+        0.78
       ],
       "seed": 4,
       "_doc": "paper clouds hung in the real lens's view every every_s seconds: near = fraction of the lens->plane distance from the lens (probe foreground < 0.6); side / w = fractions of the half frame width at that depth (side ~1 straddles the frame edge); inner = the cloud's inner edge stays this far off the centre line; sight_r = cloud radius (x its half width) that may not cut any lens->plane sightline of the flight",
-      "inner": 0.35,
+      "inner": 0.56,
       "sight_r": 0.8,
       "every_s": 0.35,
       "near": [
@@ -165,21 +165,21 @@
     "sea_archipelago": {
       "seed": 19,
       "wave_recipe": "ombak",
-      "wave_scale": 0.35,
+      "wave_scale": 0.45,
       "wave_count": 72,
       "ship_recipes": [
         "pinisi",
         "jukung",
         "pinisi"
       ],
-      "ship_scale": 0.16,
-      "ship_count": 28,
+      "ship_scale": 0.22,
+      "ship_count": 32,
       "islet_recipe": "batu",
       "islet_scale": 0.85,
       "islet_count": 32
     },
     "relief": {
-      "mountain_h": 2.4,
+      "mountain_h": 2.8,
       "mountain_recipes": {
         "gunung_api": "gunung_api",
         "gunung": "gunung_api"
@@ -191,20 +191,20 @@
     "mid_clouds": {
       "recipe": "awan",
       "seed": 23,
-      "every_s": 0.15,
+      "every_s": 0.22,
       "near_mult": [
-        1.9,
+        2.0,
         5.2
       ],
       "side": [
-        0.58,
-        0.92
+        0.74,
+        1.02
       ],
-      "inner": 0.45,
+      "inner": 0.6,
       "sight_r": 0.85,
       "w": [
-        0.65,
-        1.1
+        0.5,
+        0.85
       ]
     },
     "ridge": {
@@ -222,8 +222,8 @@
         "bambu"
       ],
       "land_h": [
-        0.2,
-        0.34
+        0.15,
+        0.25
       ],
       "sea": [
         "gunung_api",
@@ -231,11 +231,11 @@
         "batu"
       ],
       "sea_h": [
-        0.18,
-        0.3
+        0.14,
+        0.22
       ],
       "keep_clear": 0.3,
-      "ahead": 5.8,
+      "ahead": 6.4,
       "seed": 12
     }
   },
@@ -287,8 +287,8 @@
       "house_share": 0.45,
       "house_scale": 0.3,
       "flora_scale": [
-        0.32,
-        0.46
+        0.28,
+        0.4
       ]
     },
     "far": {
@@ -307,7 +307,7 @@
       "max_r": 43,
       "near_r": 1.0,
       "near_scale": [
-        0.55,
+        0.58,
         0.72
       ],
       "wide_reach": 2.6,

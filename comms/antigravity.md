@@ -6,6 +6,16 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-07 17:45 WIB — Fase 5a.3 polesan visual T-A & verifikasi T0 bersih (0 isu 5a)
+
+- HEAD before commit: `eba3940`
+- commits: polesan T-A pasca-inpeksi still `47798510817` + `set` T-C layer fix (`ta_ground 165`, `falloff 0` hapus garis `uFallR`, awan miring ke matahari + tepi frame, `maxBlur 5.5`, `mid.flora_scale [0.28, 0.4]`, `ridge.ahead 6.4`) + skill sync
+- files/areas: `config/{paper_dressing,paper_style_nusantara}.json`, `src/core/{paperMap,paperDressing,paperTravel}.ts`, `src/lab/paperworld/scene_travel.json`, `docs/style_lab/paperworld/travel/{lab.json,MASTER_PLAN.md}`, `comms/antigravity.md`, `.agents/skills/toon-3d-story-shorts/templates/**`
+- locks: claimed & released `skill-templates-paper`; 0 active locks
+- lessons: `L-AGY-002`..`L-AGY-006` (VALID)
+- verification: `tsc=0`, `eslint=0`, `qa_paper_chunks=0`, `qa_paper_travel` = 15 issues ONLY (0 Fase 5a/§3a/§3b across T-A/T-B/T-C), `out/snap_phase5a3.json` updated
+- left / handoff: fresh T1 cloud stills (`--stage lab-stills --scale 1`) -> kirim ke user untuk ACC sebelum Fase 5b
+
 ## 2026-12-07 16:50 WIB — Fase 5a.3 arsitektur 3 tingkat (T-A/T-B/T-C), relief & perbaikan T0
 
 - HEAD before commits: `ee23bc8`

@@ -216,10 +216,10 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
   const dest = regionById(T.region, m);
   const dp = project(dest.centre, m);
   if (twoStep && taCutS !== null) {
-    for (let t = 0.25; t < taCutS - 0.1; t += 0.35) {
+    for (let t = 0.15; t < taCutS - 0.1; t += 0.24) {
       const p = route.getPointAt(progress(t));
-      if (!onLand(unproject({ x: p.x, z: p.z }, m), m) || blooms.length >= 20) continue;
-      blooms.push({ x: p.x, z: p.z, r: TRAVEL.bloom_r * 5.0, t0: t, dur: TRAVEL.bloom_dur * 1.4 });
+      if (!onLand(unproject({ x: p.x, z: p.z }, m), m) || blooms.length >= 24) continue;
+      blooms.push({ x: p.x, z: p.z, r: TRAVEL.bloom_r * 9.5, t0: t, dur: TRAVEL.bloom_dur * 1.6 });
     }
     for (let t = taCutS + 0.05; t < tArrive - 0.3; t += TRAVEL.bloom_every_s) {
       const p = route.getPointAt(progress(t));
@@ -372,6 +372,7 @@ export function moodToLens(m: PaperMood, dist: number, ground = dist): LensOpts 
     hazeStart: isTA ? hazeBase * 1.15 : hazeBase * 1.5,
     hazeEnd: isTA ? hazeBase * 2.3 : hazeBase * 4.5,
     depthWeight: isTA ? TRAVEL.ta_depth_weight : 0.8,
+    ...(isTA ? { falloff: 0, falloffTint: 0, focusBand: 0.58, ramp: 0.42, maxBlur: 5.5 } : {}),
     vignette: 0.05 + 0.3 * g.vignette,
     aoRadius: dist * 0.05, aoBias: dist * 0.003,
   };

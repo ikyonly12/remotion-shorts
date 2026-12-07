@@ -297,7 +297,7 @@ export function buildPaperMap(kit: PaperKit, m: PaperMapDoc = PAPER_MAP): PaperM
     const c = centroid(pts);
     const grow = (k: number) => pts.map((p) => ({ x: c.x + (p.x - c.x) * k, z: c.z + (p.z - c.z) * k }));
     const span = Math.max(...pts.map((p) => Math.hypot(p.x - c.x, p.z - c.z)));
-    root.add(slab(grow(1 + 0.18 / Math.max(0.5, span)), LAYER.shallow, LAYER.shallow, [shallowM, edgeShallow], geos));
+    root.add(slab(grow(1 + 0.42 / Math.max(0.5, span)), LAYER.shallow, LAYER.shallow, [shallowM, edgeShallow], geos));
     root.add(slab(pts, LAYER.land, LAYER.land - LAYER.shallow + 0.005, [landM, edgeLand], geos));
     // highland: a smaller cut of the same outline, only where it stays wholly on the land (K-shaped islands skip it)
     const hi = grow(0.55);

@@ -14,23 +14,23 @@
     },
     {
       "probe": "T2_ta_approach",
-      "frame": 114
+      "frame": 135
     },
     {
       "probe": "T3_tb_low",
-      "frame": 216
+      "frame": 276
     },
     {
       "probe": "T4_cloud_cut",
-      "frame": 270
+      "frame": 330
     },
     {
       "probe": "T5_set_approach",
-      "frame": 288
+      "frame": 348
     },
     {
       "probe": "T6_eye_level",
-      "frame": 419
+      "frame": 479
     }
   ],
   "clip_max_seconds": 6
