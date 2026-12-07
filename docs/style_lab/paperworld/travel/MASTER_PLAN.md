@@ -57,6 +57,15 @@ Progres eksekusi (diperbarui tiap fase):
   `MauUdukGak`, sedangkan baseline produksi `swangle-t2` memicu `[PAPER_OPT_BASELINE_DRIFT]` (SSIM 0.9466, p99 dE00
   59.50). Terbuka untuk user: apakah mau menerapkan `angle-egl` ke render episode produksi (setelah bench 2 episode
   lain via `--stage render-bench`), serta opsional R1 (prepare bundle sekali) + ukur wall-clock 20 s penuh.
+- **Fase 5a.3 selesai teknis 2026-12-07** (`cd689e4`, `L-AGY-002..006`): Peta Nusantara 3 tingkat (§6.1) + perbaikan §3a/§3b:
+  **T-A** terbang tinggi dari frame 1 (`ta_ground 265`, `ta_plane_dist 10.5`, `ta_pitch 40°`, `plane_h 0.172` wide), awan
+  `mid_clouds` + armada `pinisi`/`jukung` + `config/paper_world_relief.json` (30 gunung + asap aktif, 9 danau, 8 sungai),
+  wipe awan `taCutS` (`f162`) ke **T-B** rendah (`tb_dist 7.8`, `tb_pitch 23°`, `plane_h 0.225` medium) + `ridge` lembah/horizon,
+  lalu wipe awan (`f270`) ke **T-C** (`land`); `moodToLens` sadar `ground` (`ta_depth_weight 0.0`, `ta_haze_mul 0.35`, `cam.far >= 800`),
+  mood `hangat_kampung -> tenang_pagi`, `key` light di atas pesawat, volume lipatan `bangau` dipertebal. Seluruh gate 5a bersih
+  (`tsc=0`, `eslint=0`, `chunks=0` [`52..71` draws, `lod_pop 0.0021`], `chunks/paperworld/recipe/travel/quality` self-test lulus semua,
+  `framing=0`, `cues=0 [51 cues]`, `mix/sound=0 [-14.99 LUFS]`; `qa_paper_travel` hanya menyisakan 15 temuan fase 6–8, **0** temuan 5a/§3a/§3b).
+  `qa_paper_chunks.mjs` dipasang ke `check_and_render.py`. **Menunggu: T1 still 5a.3 disetujui mata user sebelum lanjut Fase 5b.**
 
 Prinsip yang mengikat semua fase:
 1. **Tanpa hardcode.** Mesin = kode generik. Gaya, palet, motif, aset, dressing, kamera, cahaya, tokoh, musik = DATA (JSON)

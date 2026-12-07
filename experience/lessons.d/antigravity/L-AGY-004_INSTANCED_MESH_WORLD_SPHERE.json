@@ -1,0 +1,14 @@
+{
+ "id": "L-AGY-004_INSTANCED_MESH_WORLD_SPHERE",
+ "category": "qa",
+ "severity": "high",
+ "weight": 1.0,
+ "recurrence": 1,
+ "origin_episodes": [],
+ "status": "active",
+ "defect_class": "PAPER_FAR_EMPTY",
+ "enforced_by_gate": "scripts/qa_paper_travel.mjs [PAPER_FAR_EMPTY] [PAPER_DEPTH_LAYERS]",
+ "rule": "Frustum culling checks on Three.js InstancedMesh in headless probes must compute instanced boundingSphere over all instance matrices via meshSphere(m) rather than raw geometry.boundingSphere at the origin, otherwise instanced terrain/ridges on a giant off-origin map disappear silently from depth rays.",
+ "qa_evidence": "2026-12-07 phase 5a.3: verified off-origin instanced far-field test passes (--quality-self-test 'instanced far field off the origin is counted'), and separating T-B corridor ridge + archipelago relief yielded 0 PAPER_FAR_EMPTY across T-A, T-B, and T-C.",
+ "gate_change": "src/core/paperFrameProbe.ts (meshSphere) + src/lab/paperworld/travelProbe.ts --quality-self-test"
+}

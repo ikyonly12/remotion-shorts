@@ -18,7 +18,7 @@ export type TravelScene = {
   fps: number; world_state: string;
   travel: Omit<TravelSpec, "from" | "visited"> & { from: string | LonLat };
   shots: { id: number; kind: "travel" | "land"; place: string; from?: string; to?: string; transition?: string }[];
-  probes: { probe: string; t: number | "reveal" | "cut" }[];
+  probes: { probe: string; t: number | "reveal" | "cut" | "ta_cut" }[];
 };
 export type WorldState = { last_region: string | null; last_pos: LonLat; visited: string[]; episodes: { slug: string; from: string | LonLat; to: string }[] };
 export const TRAVEL_SCENE = sceneTravel as unknown as TravelScene;
@@ -35,6 +35,7 @@ export function travelProbes(plan: TravelPlan, scene: TravelScene = TRAVEL_SCENE
   return scene.probes.map((p) => {
     let t: number;
     if (p.t === "cut") t = plan.cutS ?? plan.mapS;
+    else if (p.t === "ta_cut") t = plan.taCutS ?? plan.mapS;
     else if (p.t === "reveal") {
       const r = plan.reveals[0];
       if (!r) throw new Error("[PAPER_TRAVEL_NO_REVEAL] probe asks for a reveal but the route has no high reveal — FIX: a longer sea crossing or reveal: [{u0,u1}]");
@@ -63,7 +64,7 @@ const Inner: React.FC<{ look: PaperLook }> = ({ look }) => {
   }, [gl, scene, camera]);
   useEffect(() => () => { post.dispose(); world.dispose(); }, [post, world]);
   const r = world.update(frame, camera as THREE.PerspectiveCamera);
-  post.o = { ...LENS_DEFAULTS, ...moodToLens(r.mood, r.dist) };
+  post.o = { ...LENS_DEFAULTS, ...moodToLens(r.mood, r.dist, r.ground) };
   post.apply();
   post.focus.copy(r.focus);
   useFrame(() => {
@@ -87,7 +88,7 @@ export const PaperLabTravel: React.FC<PaperLabTravelProps> = ({ look: override }
         shadows="percentage"
         gl={{ antialias: false, stencil: false, powerPreference: "high-performance" }}
         onCreated={({ gl }) => { gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; }}
-        camera={{ fov: TRAVEL.fov, near: 0.1, far: 400 }}
+        camera={{ fov: TRAVEL.fov, near: 0.1, far: 2000 }}
       >
         <Inner look={look} />
       </ThreeCanvas>

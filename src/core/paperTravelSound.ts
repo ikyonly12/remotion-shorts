@@ -99,7 +99,7 @@ export function buildTravelCues(world: TravelWorld): TravelCueSheet {
   }
 
   // ---- pieces folding up IN FRAME: map scatter (instanced: by position) and the landing set (objects)
-  const cam = new THREE.PerspectiveCamera(TRAVEL.fov, 1080 / 1920, 0.1, 400);
+  const cam = new THREE.PerspectiveCamera(TRAVEL.fov, 1080 / 1920, 0.1, 2000);
   const risesAt = new Map<number, number[]>(); // frame -> screen x of each piece
   const add = (f: number, x: number) => risesAt.set(f, [...(risesAt.get(f) ?? []), x]);
   const camAt = (f: number) => { world.update(f, cam); cam.updateMatrixWorld(true); return cam; };
@@ -142,7 +142,13 @@ export function buildTravelCues(world: TravelWorld): TravelCueSheet {
   flushDense();
 
   // ---- the cloud cut
-  // montage skip: the same bank, no landing after it (the flight goes on)
+  // tier cut (T-A -> T-B) and montage skip: covered by the same cloud bank
+  if (plan.taCutS !== null) {
+    const tf = Math.round(plan.taCutS * fps);
+    ev.skips.push(tf);
+    cues.push({ id: "whoosh_soft", frame: Math.max(0, tf - 12), gain_db: -5, pan: 0, room, why: "through a cloud bank (T-A -> T-B)" });
+    cues.push({ id: "paper_rustle", frame: Math.max(0, tf - 2), gain_db: -10, pan: 0, room, vary: 0.05, why: "paper clouds cover tier cut" });
+  }
   if (plan.skipS !== null) {
     const sf = Math.round(plan.skipS * fps);
     ev.skips.push(sf);

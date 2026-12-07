@@ -66,8 +66,8 @@ export function snapshotAll(): Record<string, string[]> {
   const res: Record<string, string[]> = {};
   const plan = travelFixturePlan();
   const world = createTravelWorld(look, plan);
-  const cam = new THREE.PerspectiveCamera(30, 1080 / 1920, 0.1, 400);
-  for (const f of [0, 60, 128, 216, 240, 258, 330, 389]) { world.update(f, cam); res[`travel f${f}`] = snapshotLines(world.root); }
+  const cam = new THREE.PerspectiveCamera(30, 1080 / 1920, 0.1, 2000);
+  for (const f of [0, 36, 114, 162, 216, 270, 288, 419]) { world.update(f, cam); res[`travel f${f}`] = snapshotLines(world.root); }
   world.dispose();
   for (const fx of Object.keys(PAPER_LAB_SCENES)) {
     const w = createPaperLabWorld(look, fx);

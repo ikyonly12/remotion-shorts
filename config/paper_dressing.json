@@ -1,7 +1,7 @@
 {
   "_doc": "Paper-world DRESSING rules (MASTER_PLAN §3 / phase 5), read by src/core/paperDressing.ts. Every object is a recipe of config/paper_recipes.json (instanced). map = the travel diorama (map units; units_per_m scales a recipe's metres onto the map); set = the landing stage (metres). Layers are what the T0 probe counts (paperFrameProbe depth bins): foreground occluders nearer than 0.6x the subject, the set around it, far silhouettes beyond 3x. A new region = new rows here, never code.",
   "map": {
-    "units_per_m": 0.016,
+    "units_per_m": 0.032,
     "cell": 0.2,
     "half_width": 2.2,
     "village_noise": 0.58,
@@ -96,7 +96,7 @@
         "pohon_jauh"
       ]
     },
-    "flora_scale": 1.6,
+    "flora_scale": 1.7,
     "landmarks": {
       "pura": "pura_meru"
     },
@@ -159,15 +159,60 @@
       "cells_per_chunk": 8,
       "hmax": 1.0,
       "size_max": 0.34,
-      "lod": { "full": 0.014, "thin": 0.006, "min": 0.003, "keep_far": 0.3, "fade": 0.35 },
+      "lod": { "full": 0.014, "thin": 0.006, "min": 0.0042, "keep_far": 0.3, "fade": 0.38 },
       "pool_min": 64
     },
+    "sea_archipelago": {
+      "seed": 19,
+      "wave_recipe": "ombak",
+      "wave_scale": 0.35,
+      "wave_count": 72,
+      "ship_recipes": [
+        "pinisi",
+        "jukung",
+        "pinisi"
+      ],
+      "ship_scale": 0.16,
+      "ship_count": 28,
+      "islet_recipe": "batu",
+      "islet_scale": 0.85,
+      "islet_count": 32
+    },
+    "relief": {
+      "mountain_h": 2.4,
+      "mountain_recipes": {
+        "gunung_api": "gunung_api",
+        "gunung": "gunung_api"
+      },
+      "smoke_recipe": "awan",
+      "smoke_scale": 0.8,
+      "river_step_deg": 0.08
+    },
+    "mid_clouds": {
+      "recipe": "awan",
+      "seed": 23,
+      "every_s": 0.15,
+      "near_mult": [
+        1.9,
+        5.2
+      ],
+      "side": [
+        0.58,
+        0.92
+      ],
+      "inner": 0.45,
+      "sight_r": 0.85,
+      "w": [
+        0.65,
+        1.1
+      ]
+    },
     "ridge": {
-      "_doc": "far field of a low flight: silhouettes beside the route (the plane flies a valley between them); ahead they are the far layer, passing they become mid / foreground parallax. Sizes are FRACTIONS of the low-flight frame height at the subject (Hs = 2 dist_low tan(fov/2)), so they survive a map rescale (phase 5a). ahead = the row continues past the route end (the lens sees ~3 Hs ahead).",
-      "every": 0.08,
+      "_doc": "far field of a low flight (T-B only): silhouettes beside the final approach corridor (the plane flies a valley between them); ahead they are the far layer, passing they become mid / foreground parallax. Sizes are FRACTIONS of the low-flight frame height at the subject (Hs = 2 tb_dist tan(fov/2)), so they survive a map rescale (phase 5a). ahead = the row continues past the route end (the lens sees ~3 Hs ahead).",
+      "every": 0.12,
       "lateral": [
-        0.3,
-        0.9
+        0.52,
+        1.08
       ],
       "land": [
         "gunung_api",
@@ -177,20 +222,20 @@
         "bambu"
       ],
       "land_h": [
-        0.26,
-        0.46
+        0.2,
+        0.34
       ],
       "sea": [
-        "batu",
-        "ombak",
+        "gunung_api",
+        "pohon_jauh",
         "batu"
       ],
       "sea_h": [
-        0.14,
-        0.26
+        0.18,
+        0.3
       ],
-      "keep_clear": 0.25,
-      "ahead": 3.2,
+      "keep_clear": 0.3,
+      "ahead": 5.8,
       "seed": 12
     }
   },
@@ -261,6 +306,10 @@
       "clear_frac": 0.3,
       "max_r": 43,
       "near_r": 1.0,
+      "near_scale": [
+        0.55,
+        0.72
+      ],
       "wide_reach": 2.6,
       "lateral": 1.2
     },

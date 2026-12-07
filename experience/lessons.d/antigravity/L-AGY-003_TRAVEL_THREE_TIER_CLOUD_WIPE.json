@@ -1,0 +1,14 @@
+{
+ "id": "L-AGY-003_TRAVEL_THREE_TIER_CLOUD_WIPE",
+ "category": "camera",
+ "severity": "high",
+ "weight": 1.0,
+ "recurrence": 1,
+ "origin_episodes": [],
+ "status": "active",
+ "defect_class": "PAPER_TRAVEL_CUT_VISIBLE",
+ "enforced_by_gate": "scripts/qa_paper_travel.mjs [PAPER_TRAVEL_CUT_VISIBLE] [PAPER_CAMERA_PITCH] [PAPER_TRAVEL_SUBJECT_SIZE]",
+ "rule": "Giant Nusantara travel shots must split T-A (high oblique whole-island map >= 260u away at 35-45 deg, wide ~17% plane along the view ray) from T-B (low island approach ~7.8u at ~23 deg) across an explicit declared tier cut (plan.taCutS) hidden behind the full-frame mega-mendung cloud wipe, keeping pace speed aligned to 18.7 %w/s.",
+ "qa_evidence": "2026-12-07 phase 5a.3: splitting T-A (f0-161, G=265, P=10.5, pitch 40, plane_h 0.172) and T-B (f162-269, dist 7.8, pitch 23, plane_h 0.225) behind taCutS cloud wipe eliminated mixed climb jumps, dark sea-margin ridges, and T-A ground emptiness.",
+ "gate_change": "src/core/paperTravel.ts + src/core/paperTravelSound.ts + scripts/qa_paper_travel.mjs"
+}

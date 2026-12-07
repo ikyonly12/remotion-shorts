@@ -6,6 +6,17 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-07 16:50 WIB — Fase 5a.3 arsitektur 3 tingkat (T-A/T-B/T-C), relief & perbaikan T0
+
+- HEAD before commits: `ee23bc8`
+- commits: `cd689e4` (wire `qa_paper_chunks.mjs` in `check_and_render.py`) + Fase 5a.3 paperworld commit + skill sync commit
+- files/areas: `config/paper_style_nusantara.json`, `config/paper_dressing.json`, `src/core/paperMap.ts`, `src/core/paperDressing.ts`, `src/core/paperTravel.ts`, `src/core/paperTravelSound.ts`, `src/lab/paperworld/{TravelLab.tsx,scene_travel.json,snapshotProbe.ts,travelProbe.ts}`, `docs/style_lab/paperworld/travel/{lab.json,grid_status.json,MASTER_PLAN.md}`, `scripts/qa_paper_travel.mjs`, `scripts/check_and_render.py`, `experience/lessons.d/antigravity/L-AGY-002..006`, `comms/antigravity.md`, `.agents/skills/toon-3d-story-shorts/templates/**`
+- locks: claimed & released `paper-chunks-gate` (`d236fbf`..`ee23bc8`); will claim & release `skill-templates-paper` during sync_skill
+- lessons: `L-AGY-002_CHUNK_LOD_SCREEN_SIZE`, `L-AGY-003_TRAVEL_THREE_TIER_CLOUD_WIPE`, `L-AGY-004_INSTANCED_MESH_WORLD_SPHERE`, `L-AGY-005_TRAVEL_TA_HAZE_AND_FAR_PLANE`, `L-AGY-006_TRAVEL_KEY_ABOVE_HIGH_PLANE` (all VALID under `audit-gates`)
+- breaking/API notes: `moodToLens(m, dist, ground = dist)` optional 3rd param (`ground`), `TravelWorld.update()` also returns `ground: number`, `TravelPlan.taCutS` added for T-A -> T-B cloud wipe
+- verification: `tsc=0`, `eslint=0`, `qa_paper_chunks=0` (52..71 draws, `lod_pop 0.0021`), `chunks --self-test=0` (6/6), `qa_paperworld --self-test=0` (20/20), `qa_paper_recipe --self-test=0` (13/13), `qa_paperlab_framing=0` (21/21), `qa_paper_travel --self-test=0` (11/11), `--quality-self-test=0` (30/30), `--cues=0` (51 cues), `paper_sound_mix/qa_paper_sound=0` (-14.99 LUFS), `qa_paper_travel` default: 0 Fase 5a/§3a/§3b issues (15 Fase 6–8 issues left as expected)
+- left / handoff: cloud T1 stills (`--stage lab-stills --lab paperworld/travel --scale 1`) -> visual approval by user before Fase 5b
+
 ## 2026-12-07 15:51 WIB — Fase R verifikasi bench selesai (paper-world handoff)
 
 - HEAD at writing: `5de6d82`

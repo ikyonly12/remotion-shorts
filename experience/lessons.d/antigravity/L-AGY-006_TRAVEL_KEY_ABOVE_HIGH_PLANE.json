@@ -1,0 +1,14 @@
+{
+ "id": "L-AGY-006_TRAVEL_KEY_ABOVE_HIGH_PLANE",
+ "category": "lighting",
+ "severity": "medium",
+ "weight": 1.0,
+ "recurrence": 1,
+ "origin_episodes": [],
+ "status": "active",
+ "defect_class": "PAPER_LIGHT_UNDERNEATH",
+ "enforced_by_gate": "scripts/qa_paper_travel.mjs [PAPER_LIGHT_UNDERNEATH]",
+ "rule": "In non-night daytime shots where the plane cruises high above the giant map (T-A y ~ 165), the directional key light target must anchor near pl.pos.y so key.position remains above the plane rather than targeting y=0 and lighting the hero from underground.",
+ "qa_evidence": "2026-12-07 phase 5a.3: anchoring key.target at y=0 placed key.position at y~20 while the T-A plane sat at y~165; checkTravelOptics + selfTest now fail [PAPER_LIGHT_UNDERNEATH] if key.y <= plane.y.",
+ "gate_change": "src/core/paperTravel.ts (createTravelWorld key target y) + src/lab/paperworld/travelProbe.ts (checkTravelOptics [PAPER_LIGHT_UNDERNEATH])"
+}

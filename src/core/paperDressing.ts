@@ -24,6 +24,9 @@ export type DressDoc = {
     far: { recipe: string; per_island: number; h: number; clear: number; seed: number };
     fg: { recipe: string; every_s: number; near: Range; side: Range; w: Range; inner: number; sight_r: number; seed: number };
     sky: { recipe: string; every: number; ahead: Range; side: Range; y: Range; w: Range; seed: number };
+    sea_archipelago?: { seed: number; wave_recipe: string; wave_scale: number; wave_count: number; ship_recipes: string[]; ship_scale: number; ship_count: number; islet_recipe: string; islet_scale: number; islet_count: number };
+    relief: { mountain_h: number; mountain_recipes: Record<string, string>; smoke_recipe: string; smoke_scale: number; river_step_deg: number };
+    mid_clouds?: { recipe: string; seed: number; every_s: number; near_mult: Range; side: Range; inner: number; sight_r: number; w: Range };
     ridge: { every: number; lateral: Range; land: string[]; land_h: Range; sea: string[]; sea_h: Range; keep_clear: number; ahead: number; seed: number };
     chunks: { cells_per_chunk: number; hmax: number; size_max: number; lod: { full: number; thin: number; min: number; keep_far: number; fade: number }; pool_min: number };
   };
@@ -31,7 +34,7 @@ export type DressDoc = {
     views: number; clear_lane: number; min_gap: number; sight_r: number; sight_samples: number;
     fg: { per_view: number; f: Range; side: Range; inner: number; sight_r: number; max_cut: number; gap: number; into: number; cloud_above: number; cloud_w: Range; props: string[]; prop_h: Range; slide_k: number; slide: number };
     mid: { per_view: number; m: Range; lateral: number; house_share: number; house_scale: number; flora_scale: Range };
-    far: { per_view: number; m: Range; lateral: number; recipes: string[]; near_r: number; wide_reach: number; clear_frac: number; max_r: number };
+    far: { per_view: number; m: Range; lateral: number; recipes: string[]; near_r: number; near_scale?: Range; wide_reach: number; clear_frac: number; max_r: number };
   };
 };
 export const DRESS = dressJson as unknown as DressDoc;
@@ -52,7 +55,7 @@ function sized(kit: PaperKit, id: string, seed: number, region: RegionPal, h?: n
   return g;
 }
 
-export type MapLayers = { fg: THREE.Group; far: THREE.Group; sea: THREE.Group };
+export type MapLayers = { fg: THREE.Group; far: THREE.Group; sea: THREE.Group; midClouds: THREE.Group; ridge: THREE.Group; update: (wt: number) => void };
 /** lens -> subject sightline at one moment (world units) */
 export type Sightline = { pos: THREE.Vector3; look: THREE.Vector3 };
 /** true when a sphere (centre c, radius r) cuts any sightline: dressing frames the subject, it never covers it */
@@ -69,10 +72,11 @@ export function cutsSight<S extends Sightline>(c: THREE.Vector3, r: number, sigh
  * Travel diorama layers along a route (corridor = route samples in map units). camHeight(i) is the camera height
  * above the plane at corridor sample i (the fg clouds hang between the two, so they pass between lens and subject).
  */
-export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; y?: number }[], islands: { x: number; z: number }[][], isLand: (x: number, z: number) => boolean, region: RegionPal, camAt: (u: number) => { dist: number; pitchDeg: number; alt: number; fov: number }, lens: (Sightline & { dir: THREE.Vector3; fov: number; t: number })[], keepClear: { x: number; z: number }[] = [], d: DressDoc = DRESS): MapLayers {
+export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; y?: number }[], islands: { x: number; z: number }[][], isLand: (x: number, z: number) => boolean, region: RegionPal, camAt: (u: number) => { dist: number; pitchDeg: number; alt: number; fov: number }, lens: (Sightline & { dir: THREE.Vector3; fov: number; t: number; ta?: boolean })[], keepClear: { x: number; z: number }[] = [], tbCorridorLen = 3.0, d: DressDoc = DRESS): MapLayers {
   const M = d.map;
-  const fg = new THREE.Group(), far = new THREE.Group(), sea = new THREE.Group();
-  fg.name = "dress:fg"; far.name = "dress:far"; sea.name = "dress:sea";
+  const fg = new THREE.Group(), far = new THREE.Group(), sea = new THREE.Group(), midClouds = new THREE.Group(), ridge = new THREE.Group();
+  fg.name = "dress:fg"; far.name = "dress:far"; sea.name = "dress:sea"; midClouds.name = "dress:mid_clouds"; ridge.name = "dress:ridge";
+  const anims: ((wt: number) => void)[] = [];
   // route length + heading at each sample
   const acc: number[] = [0];
   for (let i = 1; i < corridor.length; i++) acc.push(acc[i - 1] + Math.hypot(corridor[i].x - corridor[i - 1].x, corridor[i].z - corridor[i - 1].z));
@@ -89,31 +93,63 @@ export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; 
   {
     const R = rng(M.fg.seed);
     const up = new THREE.Vector3(0, 1, 0);
-    let k = 0, last = -Infinity;
+    let k = 0, last = -Infinity, lastPos: THREE.Vector3 | null = null;
     for (const L of lens) {
-      if (L.t - last < M.fg.every_s) continue;
+      const gapT = L.ta ? 0.085 : M.fg.every_s * 3.5;
+      if (L.t - last < gapT) continue;
+      if (!L.ta && lastPos && L.pos.distanceTo(lastPos) < 0.75) continue;
       last = L.t;
+      lastPos = L.pos.clone();
       const D = L.pos.distanceTo(L.look), dir = L.dir.clone().normalize();
       const right = new THREE.Vector3().crossVectors(dir, up).normalize();
-      const f = lerp(M.fg.near, R());
+      const f = L.ta ? lerp([0.36, 0.54], R()) : lerp(M.fg.near, R());
       const halfW = f * D * Math.tan(THREE.MathUtils.degToRad(L.fov / 2)) * (9 / 16);
       // the cloud's inner edge stays >= inner x halfW off the centre line: it frames the subject, never covers it
-      const wf = lerp(M.fg.w, R()), side = (k % 2 ? 1 : -1) * Math.max(lerp(M.fg.side, R()), wf + M.fg.inner) * halfW;
+      const wf = lerp(M.fg.w, R()) * (L.ta ? 1.15 : 0.72);
+      const side = (k % 2 ? 1 : -1) * Math.max(lerp(M.fg.side, R()), wf + M.fg.inner) * halfW;
       const p = L.pos.clone().addScaledVector(dir, f * D).addScaledVector(right, side);
       k++;
-      if (cutsSight(p, wf * halfW * M.fg.sight_r, lens, (o) => Math.abs(o.t - L.t) < 1e-6)) continue;
+      if (cutsSight(p, wf * halfW * M.fg.sight_r * (L.ta ? 0.55 : 1), lens, (o) => Math.abs(o.t - L.t) < 1e-6)) continue;
       const c = sized(kit, M.fg.recipe, 20 + k, region, undefined, wf * halfW * 2);
       c.position.copy(p);
-      c.rotation.y = Math.atan2(dir.x, dir.z) + (R() - 0.5) * 0.6;
+      const y0 = p.y, yaw0 = Math.atan2(dir.x, dir.z) + (R() - 0.5) * 0.6, ph = k * 0.7;
+      c.rotation.y = yaw0;
+      anims.push((wt) => { c.position.y = y0 + Math.sin(wt * 1.4 + ph) * 0.06; c.rotation.y = yaw0 + Math.sin(wt * 0.9 + ph) * 0.08; });
       fg.add(c);
+    }
+    // mid_clouds: flanking mid/far paper cloud decks during high T-A view (leaves coastlines wide open, fills depth layers)
+    if (M.mid_clouds) {
+      const MC = M.mid_clouds, RM = rng(MC.seed);
+      const taLens = lens.filter((l) => l.ta);
+      let mk = 0, lastM = -Infinity;
+      for (const L of taLens) {
+        if (L.t - lastM < MC.every_s) continue;
+        lastM = L.t;
+        const D = L.pos.distanceTo(L.look), dir = L.dir.clone().normalize();
+        const right = new THREE.Vector3().crossVectors(dir, up).normalize();
+        const f = lerp(MC.near_mult, RM());
+        const halfW = f * D * Math.tan(THREE.MathUtils.degToRad(L.fov / 2)) * (9 / 16);
+        const wf = lerp(MC.w, RM()), side = (mk % 2 ? 1 : -1) * Math.max(lerp(MC.side, RM()), wf * 0.5 + MC.inner) * halfW;
+        const p = L.pos.clone().addScaledVector(dir, f * D).addScaledVector(right, side);
+        mk++;
+        if (p.y < 2.5 || cutsSight(p, wf * halfW * MC.sight_r * 0.5, taLens, (o) => Math.abs(o.t - L.t) < 1e-6)) continue;
+        const c = sized(kit, MC.recipe, 140 + mk, region, undefined, wf * halfW * 1.35);
+        c.position.copy(p);
+        const y0 = p.y, yaw0 = Math.atan2(dir.x, dir.z) + (RM() - 0.5) * 0.5, ph = mk * 0.9;
+        c.rotation.y = yaw0;
+        anims.push((wt) => { c.position.y = y0 + Math.sin(wt * 1.1 + ph) * 0.12; c.rotation.y = yaw0 + Math.sin(wt * 0.7 + ph) * 0.06; });
+        midClouds.add(c);
+      }
     }
     // clouds ahead / above: the far sky of a low flight
     const S = rng(M.sky.seed);
-    for (let s = 0, k = 0; s < total + M.sky.ahead[1]; s += M.sky.every, k++) {
+    for (let s = Math.max(0, total - tbCorridorLen), k = 0; s < total + M.sky.ahead[1]; s += M.sky.every, k++) {
       const p = at(Math.min(total, s)), ahead = lerp(M.sky.ahead, S()) * (s > total ? 1 : 0.4), side = lerp(M.sky.side, S());
       const c = sized(kit, M.sky.recipe, 60 + k, region, undefined, lerp(M.sky.w, S()));
-      c.position.set(p.x + p.tx * ahead - p.tz * side, lerp(M.sky.y, S()), p.z + p.tz * ahead + p.tx * side);
-      c.rotation.y = S() * Math.PI;
+      const cy = lerp(M.sky.y, S()), yaw0 = S() * Math.PI, ph = k * 0.8;
+      c.position.set(p.x + p.tx * ahead - p.tz * side, cy, p.z + p.tz * ahead + p.tx * side);
+      c.rotation.y = yaw0;
+      anims.push((wt) => { c.position.y = cy + Math.sin(wt * 1.2 + ph) * 0.08; });
       far.add(c);
     }
   }
@@ -135,26 +171,29 @@ export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; 
       }
     });
   }
-  // ridge: tall silhouettes either side of the route (instanced per recipe) = the far field ahead of a low flight.
-  // Frame-relative (Hs = low-flight frame height at the subject); continues `ahead` x Hs past the route end
+  // ridge: tall silhouettes either side of the T-B low approach (hidden in T-A so no fortress walls ring the islands)
   {
-    const R = rng(M.ridge.seed), c0 = camAt(0);
+    const R = rng(M.ridge.seed), c0 = camAt(1);
     const Hs = 2 * c0.dist * Math.tan(THREE.MathUtils.degToRad(c0.fov / 2));
     const spots = new Map<string, { x: number; z: number; yaw: number; h: number }[]>();
     const end = at(total);
-    for (let s = M.ridge.every * Hs * 0.5; s < total + M.ridge.ahead * Hs; s += M.ridge.every * Hs) {
+    const sStart = Math.max(M.ridge.every * Hs * 0.5, total - tbCorridorLen - 0.6 * Hs);
+    for (let s = sStart; s < total + M.ridge.ahead * Hs; s += M.ridge.every * Hs) {
       const p = s <= total ? at(s) : { ...end, x: end.x + end.tx * (s - total), z: end.z + end.tz * (s - total) };
-      for (const sgn of [-1, 1]) {
-        const off = sgn * lerp(M.ridge.lateral, R()) * Hs;
+      const horizon = s > total + 2.6 * Hs;
+      const sides = horizon ? [-1, 0, 1] : [-1, 1];
+      for (const sgn of sides) {
+        const off = sgn === 0 ? (R() - 0.5) * 0.9 * Hs : sgn * lerp(M.ridge.lateral, R()) * Hs;
         const x = p.x - p.tz * off, z = p.z + p.tx * off;
         if (keepClear.some((c) => Math.hypot(c.x - x, c.z - z) < M.ridge.keep_clear * Hs)) continue;
         // never over the route itself (a bend can bring the other side close)
-        if (corridor.some((c) => Math.hypot(c.x - x, c.z - z) < M.ridge.lateral[0] * Hs * 0.8)) continue;
+        if (!horizon && corridor.some((c) => Math.hypot(c.x - x, c.z - z) < M.ridge.lateral[0] * Hs * 0.8)) continue;
         const land = isLand(x, z), list = land ? M.ridge.land : M.ridge.sea;
         if (!list.length) continue;
-        const id = list[Math.min(list.length - 1, Math.floor(R() * list.length))];
+        const id = horizon ? (R() < 0.7 ? M.ridge.land[0] : M.ridge.land[1]) : list[Math.min(list.length - 1, Math.floor(R() * list.length))];
         const arr = spots.get(id) ?? [];
-        arr.push({ x, z, yaw: R() * Math.PI * 2, h: lerp(land ? M.ridge.land_h : M.ridge.sea_h, R()) * Hs });
+        const hScale = horizon ? 1.85 : 1;
+        arr.push({ x, z, yaw: R() * Math.PI * 2, h: lerp(land ? M.ridge.land_h : M.ridge.sea_h, R()) * Hs * hScale });
         spots.set(id, arr);
       }
     }
@@ -163,29 +202,88 @@ export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; 
       const mx = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
       arr.forEach((p, i) => { const k = p.h / Math.max(1e-3, inst.size.y); inst.set(i, mx.compose(new THREE.Vector3(p.x, 0.075, p.z), q.setFromEuler(e.set(0, p.yaw, 0)), new THREE.Vector3(k, k, k))); });
       inst.commit();
-      far.add(inst.root);
+      ridge.add(inst.root);
     }
   }
-  // sea: wave cards along the route where it crosses water (instanced)
+  // sea: wave cards along route + archipelago ships, wave crests and coastal islets across open waters
   {
     const R = rng(M.sea.seed);
-    const spots: { x: number; z: number; yaw: number }[] = [];
-    for (let i = 0; i < M.sea.count * 6 && spots.length < M.sea.count; i++) {
+    const waveSpots: { x: number; z: number; yaw: number; s: number }[] = [];
+    for (let i = 0; i < M.sea.count * 6 && waveSpots.length < M.sea.count; i++) {
       const p = at(R() * total), off = (R() - 0.5) * 2 * M.half_width;
       const x = p.x - p.tz * off, z = p.z + p.tx * off;
-      if (!isLand(x, z)) spots.push({ x, z, yaw: Math.atan2(p.tx, p.tz) + (R() - 0.5) });
+      if (!isLand(x, z)) waveSpots.push({ x, z, yaw: Math.atan2(p.tx, p.tz) + (R() - 0.5), s: M.sea.scale });
     }
-    if (spots.length) {
-      const inst = instanceRecipe(kit, M.sea.recipe, spots.length, { seed: 2, region });
-      const k = (M.sea.scale * 0.3) / Math.max(1e-3, inst.size.x);
+    const SA = M.sea_archipelago;
+    if (SA) {
+      const RS = rng(SA.seed);
+      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      for (const poly of islands) for (const pt of poly) { x0 = Math.min(x0, pt.x); x1 = Math.max(x1, pt.x); z0 = Math.min(z0, pt.z); z1 = Math.max(z1, pt.z); }
+      const pad = 12;
+      const sampleSea = (minCorridor = 1.2) => {
+        for (let t = 0; t < 35; t++) {
+          const x = (x0 - pad) + (x1 - x0 + pad * 2) * RS(), z = (z0 - pad) + (z1 - z0 + pad * 2) * RS();
+          if (!isLand(x, z) && !corridor.some((c) => Math.hypot(c.x - x, c.z - z) < minCorridor)) return { x, z };
+        }
+        return null;
+      };
+      for (let i = 0; i < SA.wave_count; i++) {
+        const pt = sampleSea(0.4);
+        if (pt) waveSpots.push({ x: pt.x, z: pt.z, yaw: (RS() - 0.5) * 0.8, s: SA.wave_scale * (3.5 + 1.5 * RS()) });
+      }
+      const shipBy = new Map<string, { x: number; z: number; yaw: number; sc: number }[]>();
+      const nearLand = (x: number, z: number) => [[-1.5, 0], [1.5, 0], [0, -1.5], [0, 1.5]].some(([dx, dz]) => isLand(x + dx, z + dz));
+      for (let i = 0; i < SA.ship_count; i++) {
+        const pt = sampleSea(1.4);
+        if (!pt) continue;
+        const id = SA.ship_recipes[i % SA.ship_recipes.length];
+        const yaw = RS() * Math.PI * 2, sc = SA.ship_scale * (0.85 + 0.35 * RS());
+        if (i < 8) {
+          const g = buildRecipe(kit, id, { seed: 300 + i, region });
+          g.scale.setScalar(sc);
+          const bx = pt.x, bz = pt.z, ph = i * 0.9, dirX = Math.sin(yaw), dirZ = Math.cos(yaw);
+          g.position.set(bx, 0.005, bz);
+          g.rotation.y = yaw;
+          anims.push((wt) => {
+            const dS = Math.sin(wt * 0.7 + ph) * 0.55;
+            g.position.set(bx + dirX * dS, 0.005 + Math.sin(wt * 1.9 + ph) * 0.015, bz + dirZ * dS);
+            g.rotation.z = Math.sin(wt * 2.1 + ph) * 0.07;
+          });
+          sea.add(g);
+        } else shipBy.set(id, [...(shipBy.get(id) ?? []), { x: pt.x, z: pt.z, yaw, sc }]);
+      }
+      for (const [id, arr] of shipBy) {
+        const inst = instanceRecipe(kit, id, arr.length, { seed: 41, region });
+        const mx = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3();
+        arr.forEach((s, i) => inst.set(i, mx.compose(v.set(s.x, 0.005, s.z), q.setFromEuler(e.set(0, s.yaw, 0)), v.set(s.sc, s.sc, s.sc))));
+        inst.commit();
+        sea.add(inst.root);
+      }
+      const islets: { x: number; z: number; yaw: number; sc: number }[] = [];
+      for (let i = 0; i < SA.islet_count * 4 && islets.length < SA.islet_count; i++) {
+        const pt = sampleSea(1.6);
+        if (pt && nearLand(pt.x, pt.z)) islets.push({ x: pt.x, z: pt.z, yaw: RS() * Math.PI * 2, sc: SA.islet_scale * (0.7 + 0.7 * RS()) });
+      }
+      if (islets.length) {
+        const inst = instanceRecipe(kit, SA.islet_recipe, islets.length, { seed: 43, region });
+        const mx = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3();
+        islets.forEach((s, i) => inst.set(i, mx.compose(v.set(s.x, 0.004, s.z), q.setFromEuler(e.set(0, s.yaw, 0)), v.set(s.sc, s.sc * 0.7, s.sc))));
+        inst.commit();
+        sea.add(inst.root);
+      }
+    }
+    if (waveSpots.length) {
+      const inst = instanceRecipe(kit, M.sea.recipe, waveSpots.length, { seed: 2, region });
+      const unitK = 0.3 / Math.max(1e-3, inst.size.x);
       const mx = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
-      spots.forEach((s, i) => inst.set(i, mx.compose(new THREE.Vector3(s.x, 0.004, s.z), q.setFromEuler(e.set(0, s.yaw, 0)), new THREE.Vector3(k, k, k))));
+      waveSpots.forEach((s, i) => { const k = unitK * s.s; inst.set(i, mx.compose(new THREE.Vector3(s.x, 0.004, s.z), q.setFromEuler(e.set(0, s.yaw, 0)), new THREE.Vector3(k, k, k))); });
       inst.commit();
       sea.add(inst.root);
     }
   }
-  for (const g of [fg, far]) g.traverse((o) => { o.castShadow = false; });   // clouds / far hills never shadow the plane
-  return { fg, far, sea };
+  for (const g of [fg, far, midClouds, ridge]) g.traverse((o) => { o.castShadow = false; });   // clouds / far hills never shadow the plane
+  const update = (wt: number) => { for (const f of anims) f(wt); };
+  return { fg, far, sea, midClouds, ridge, update };
 }
 
 export type SetDressPiece = {
@@ -324,7 +422,7 @@ export function buildSetDressing(kit: PaperKit, region: string, pal: RegionPal, 
       const need = (topRay > 0 ? Math.max(0, rayH) : 0) + S.far.clear_frac * 2 * dist * tanV;
       // short reach: the village's flora simply continues to the top edge (a raised tree or a house there would wall
       // off every lower pose that follows); wide reach: mountains tall enough to clear the top ray
-      if (near) place(pick(flora), x, z, lerp(S.mid.flora_scale, R()), v.pos, "flora");   // low flora: no wall for the lower poses
+      if (near) place(pick(flora), x, z, lerp(S.far.near_scale ?? S.mid.flora_scale, R()), v.pos, "flora");   // low flora: no wall for the lower poses
       else place(pick(S.far.recipes), x, z, 1, v.pos, "far", Math.max(2, need));
     }
     }

@@ -7,7 +7,8 @@ import {
   type LonLat, type PaperMapDoc, type ScatterPiece, INK_FULL, PAPER_MAP, SEA_LANDMARKS, footprintInk, onLand, pinById, project, regionAt, resolvePlace,
   mapPageHalf, riseProgress, unproject,
 } from "../../core/paperMap";
-import { type TravelPlan, TRAVEL, buildPlaneRig, createTravelWorld } from "../../core/paperTravel";
+import { DRESS } from "../../core/paperDressing";
+import { type TravelPlan, TRAVEL, buildPlaneRig, createTravelWorld, moodToLens } from "../../core/paperTravel";
 import { createPaperKit, resolvePaperLook } from "../../core/paperWorld";
 import { type FrameStats, type PaperRole, type ProbeIssue, type SceneBands, checkRigs, checkShotFrames, checkShotSizes, probeFrame, roleOf, tagRole } from "../../core/paperFrameProbe";
 import { type TravelCueSheet, buildTravelCues, checkTravelCues } from "../../core/paperTravelSound";
@@ -153,6 +154,26 @@ export function checkInk(plan: TravelPlan, pieces: ScatterPiece[], setPieces: Sc
   return out;
 }
 
+export function checkTravelOptics(plan: TravelPlan, keyLights?: { frame: number; keyY: number; planeY: number; night: boolean }[], lensAt: typeof moodToLens = moodToLens): Issue[] {
+  const out: Issue[] = [];
+  for (let f = 0; f < plan.frames; f += 6) {
+    const t = f / TRAVEL.fps, cp = plan.camera(t), md = plan.mood(t);
+    if (cp.stage === "map" && cp.ground > cp.dist * 2.5) {
+      const lens = lensAt(md, cp.dist, cp.ground);
+      if (Number(lens.hazeStart ?? 0) < cp.ground || Number(lens.depthWeight ?? 1) > 0.05) {
+        out.push({ code: "PAPER_TRAVEL_HAZE_SCALE", frame: f, msg: `T-A lens hazeStart ${lens.hazeStart} < ground ${cp.ground} or depthWeight ${lens.depthWeight} > 0 — FIX: pass ground distance to moodToLens & set ta_depth_weight = 0` });
+        break;
+      }
+    }
+  }
+  for (const k of keyLights ?? []) {
+    if (!k.night && k.keyY <= k.planeY) {
+      out.push({ code: "PAPER_LIGHT_UNDERNEATH", frame: k.frame, msg: `f${k.frame}: key light y ${k.keyY.toFixed(1)} <= plane y ${k.planeY.toFixed(1)} (lighting plane from below) — FIX: aim directional key above pl.pos when flying high` });
+      break;
+    }
+  }
+  return out;
+}
 /** Frame rules on the built rig: subject size, cropping, void (map: no horizon; set: ground or backdrop), the cut
  * hidden behind the cloud bank. Samples every `every` frames + the named probes. */
 export function checkFrames(plan: TravelPlan, every = 6): { issues: Issue[]; rows: Record<string, unknown>[] } {
@@ -160,9 +181,11 @@ export function checkFrames(plan: TravelPlan, every = 6): { issues: Issue[]; row
   const world = createTravelWorld(look, plan);
   const kit = createPaperKit(look);
   const rig = buildPlaneRig(kit);   // a second rig for a clean bbox (the world rig shares the same pose maths)
-  const cam = new THREE.PerspectiveCamera(TRAVEL.fov, ASPECT, 0.1, 400);
+  const cam = new THREE.PerspectiveCamera(TRAVEL.fov, ASPECT, 0.1, 2000);
   const issues: Issue[] = [];
   const rows: Record<string, unknown>[] = [];
+  const keyLogs: { frame: number; keyY: number; planeY: number; night: boolean }[] = [];
+  const keyLight = world.root.children.find((c) => (c as THREE.DirectionalLight).isDirectionalLight) as THREE.DirectionalLight | undefined;
   const v = new THREE.Vector3();
   const frames = new Set<number>();
   for (let f = 0; f < plan.frames; f += every) frames.add(f);
@@ -215,8 +238,10 @@ export function checkFrames(plan: TravelPlan, every = 6): { issues: Issue[]; row
       }
     }
     if (voidHit) voidBad.push(f);
+    if (keyLight) keyLogs.push({ frame: f, keyY: keyLight.position.y, planeY: pl.pos.y, night: plan.mood(t).time.includes("night") });
     rows.push({ frame: f, probe: named.get(f) ?? "", stage: pl.stage, alt01: +pl.alt01.toFixed(2), plane_h: +h.toFixed(3), pitch: +plan.camera(t).pitchDeg.toFixed(1), dist: +plan.camera(t).dist.toFixed(2), void: voidHit });
   }
+  issues.push(...checkTravelOptics(plan, keyLogs));
   const span = (fs: number[]) => fs.length ? `${fs.length} frames (${fs.slice(0, 6).join(", ")}${fs.length > 6 ? ", ..." : ""})` : "";
   if (sizeBad.length) issues.push({ code: "PAPER_TRAVEL_SUBJECT_SIZE", frame: sizeBad[0], msg: `plane outside ${TRAVEL.subject_band.map((x) => x * 100).join("-")} % of the frame height on ${span(sizeBad)} — FIX: TRAVEL.dist_low / plane_map_len (reference sweep: subject 20-45 % of the frame, REF_ANALYSIS shot 3)` });
   if (cropBad.length) issues.push({ code: "PAPER_HERO_CROPPED", frame: cropBad[0], msg: `plane cut by the frame edge on ${span(cropBad)} — FIX: lead_frac / dist` });
@@ -294,6 +319,8 @@ export function selfTest(): { name: string; want: string; got: string[] }[] {
   const quiet = JSON.parse(JSON.stringify(sheet)) as TravelCueSheet;
   quiet.cues = quiet.cues.filter((c) => !(c.id === "whoosh_soft" && c.why.includes("cloud")));
   res.push({ name: "silent cloud cut", want: "PAPER_TRAVEL_SFX_CUT", got: codes(checkTravelCues(quiet)) });
+  res.push({ name: "T-A haze scaled to plane", want: "PAPER_TRAVEL_HAZE_SCALE", got: codes(checkTravelOptics(plan, [], (md, dist) => moodToLens(md, dist, dist))) });
+  res.push({ name: "key light below T-A plane", want: "PAPER_LIGHT_UNDERNEATH", got: codes(checkTravelOptics(plan, [{ frame: 36, keyY: 20, planeY: 165, night: false }])) });
   return res;
 }
 
@@ -345,7 +372,7 @@ export function assetParts(obj: THREE.Object3D): number {
 export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion?: { camera_pct_w_s?: number; camera_tex_pct_w_s?: number } }, scene: TravelScene = TRAVEL_SCENE, ws: WorldState = TRAVEL_WORLD_STATE, every = 6) {
   const plan = travelFixturePlan(scene, ws);
   const world = createTravelWorld(resolvePaperLook(), plan);
-  const cam = new THREE.PerspectiveCamera(TRAVEL.fov, ASPECT, 0.1, 400);
+  const cam = new THREE.PerspectiveCamera(TRAVEL.fov, ASPECT, 0.1, 2000);
   const issues: ProbeIssue[] = [...checkStory(scene as unknown as StoryScene, story)];
   world.update(0, cam);
   issues.push(...checkRigs(world.root, bands));          // structure first: one connected paper object per rig
@@ -363,13 +390,16 @@ export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion
     byStage[shot].push(st);
     if (u.mood.time.includes("night") && !u.mood.time.includes("day")) night[shot] = true;
     const cp = plan.camera(t);
+    const isTA = u.stage === "map" && cp.ground > cp.dist * 2.5;
     if (u.stage === "map" && plan.progress(t) > 0.02 && plan.progress(t) < 0.98 && (cp.pitchDeg < bands.pitch_band_deg[0] || cp.pitchDeg > bands.pitch_band_deg[1])) pitchBad.push(f);
-    // ink-in pop-ups must read: a piece folding up now, projected height on screen
-    const pieces = u.stage === "map" ? world.scatter.pieces : world.setPieces.map((s) => s.piece);
-    const y0 = u.stage === "map" ? 0.05 : 0;
+    // ink-in pop-ups must read: a piece folding up now, projected height on screen (LOD-culled chunks in high T-A are skipped)
+    const pieces = u.stage === "map" ? (isTA ? [] : world.scatter.pieces) : world.setPieces.map((s) => s.piece);
+    const y0 = u.stage === "map" ? 0.075 : 0;
+    const scaleY = u.stage === "map" ? DRESS.map.units_per_m / 0.016 : 1;
     for (const p of pieces) {
       if (!Number.isFinite(p.riseT0) || t < p.riseT0 || t > p.riseT0 + 0.5) continue;
-      const a = new THREE.Vector3(p.x, y0, p.z).project(cam), c = new THREE.Vector3(p.x, y0 + p.r * 2 * p.s, p.z).project(cam);
+      const h = p.r * 2 * p.s * scaleY * (u.stage === "map" && p.kind === "tree" ? DRESS.map.flora_scale : 1);
+      const a = new THREE.Vector3(p.x, y0, p.z).project(cam), c = new THREE.Vector3(p.x, y0 + h, p.z).project(cam);
       if (Math.abs(a.x) > 1 || Math.abs(a.y) > 1) continue;
       if (Math.abs(c.y - a.y) / 2 < bands.popup_min_h) popTiny.push(f);
     }
@@ -526,7 +556,7 @@ export function qualitySelfTest(bands: SceneBands, story: StoryBands): { name: s
 export function debugHits(frame: number, bands: SceneBands, scene: TravelScene = TRAVEL_SCENE, ws: WorldState = TRAVEL_WORLD_STATE): string[] {
   const plan = travelFixturePlan(scene, ws);
   const world = createTravelWorld(resolvePaperLook(), plan);
-  const cam = new THREE.PerspectiveCamera(TRAVEL.fov, ASPECT, 0.1, 400);
+  const cam = new THREE.PerspectiveCamera(TRAVEL.fov, ASPECT, 0.1, 2000);
   world.update(frame, cam);
   world.root.updateMatrixWorld(true);
   const meshes: THREE.Object3D[] = [];

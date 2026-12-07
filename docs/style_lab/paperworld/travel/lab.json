@@ -9,28 +9,28 @@
   "grid_status": "docs/style_lab/paperworld/travel/grid_status.json",
   "probes": [
     {
-      "probe": "T1_takeoff_low",
+      "probe": "T1_ta_high",
       "frame": 36
     },
     {
-      "probe": "T2_reveal_high",
-      "frame": 128
+      "probe": "T2_ta_approach",
+      "frame": 114
     },
     {
-      "probe": "T3_arrive_low",
+      "probe": "T3_tb_low",
       "frame": 216
     },
     {
       "probe": "T4_cloud_cut",
-      "frame": 240
+      "frame": 270
     },
     {
       "probe": "T5_set_approach",
-      "frame": 258
+      "frame": 288
     },
     {
       "probe": "T6_eye_level",
-      "frame": 389
+      "frame": 419
     }
   ],
   "clip_max_seconds": 6

@@ -1,4 +1,4 @@
 {
   "_doc": "Verdict per travel probe (todo | fail | pass), set by the user's eye on T1 stills.",
-  "probes": { "T1_takeoff_low": "todo", "T2_reveal_high": "todo", "T3_arrive_low": "todo", "T4_cloud_cut": "todo", "T5_set_approach": "todo", "T6_eye_level": "todo" }
+  "probes": { "T1_ta_high": "todo", "T2_ta_approach": "todo", "T3_tb_low": "todo", "T4_cloud_cut": "todo", "T5_set_approach": "todo", "T6_eye_level": "todo" }
 }
