@@ -35,6 +35,20 @@ Progres eksekusi (diperbarui tiap fase):
   23:06) lalu persetujuan user; motif dipakai bahan di fase 4 (resep). **Fase R** menunggu: R1/R2 mengubah
   `render-sharded.yml` / `render-ci.mjs` / `check_and_render.py` (yang terakhir dikunci muse s/d 2026-12-09 01:14) dan
   setiap langkah diukur dengan job benchmark cloud (izin user).
+- **Fase 3 bagian 2 + Fase 4 selesai teknis 2026-12-07** (105b3dc, c18b7a9): `src/core/paperRecipe.ts` + 26 resep data
+  `config/paper_recipes.json` (8 jenis), di-bake per material; papan T1 PRINT (25 motif) dan RECIPES (run 47705472930 /
+  47705473790) bersih setelah perbaikan material bersama + warna bake (L-CLA-014). Papan memakai palet wilayah dunia
+  (`boardRegion`, `[PAPER_BOARD_REGION_MISSING]`, L-CLA-020); rumah panggung melayu 4 → 16 bagian. **Menunggu: persetujuan
+  mata user atas kedua papan** (kriteria keluar fase 3/4).
+- **Fase 5 selesai 2026-12-07**: `src/core/paperDressing.ts` + `config/paper_dressing.json`: dressing peta (awan fg di
+  pandangan lensa nyata, punggungan/ridge berukuran Hs, gunung pulau) dan set pendaratan dari pose kamera nyata (fg di
+  garis pandang di tepi frame, mid di belakang subjek, far di ujung jangkauan baris atas; uji garis pandang 3D).
+  Probe kedalaman sadar geometri (`far = 0,8 x reach`, top-down, per shot dengan pangsa frame; L-CLA-015), shot reveal
+  dinilai terpisah, hash GPU tanpa sin (`[PAPER_GPU_SIN_HASH]`, L-CLA-016), aturan dressing di kerucut pandang
+  (L-CLA-017), gate anggaran render J5 `[PAPER_RENDER_BUDGET]` (draw call per frame; map 307 / reveal 346 / set 727,
+  plafon 800; L-CLA-018), hitungan bagian aset tahan bake (L-CLA-019). Hasil: depth/foreground/far/empty lolos di
+  semua shot fixture; sisa kegagalan travel milik fase 6 (wajah/aksi), 7 (rim, texel, bayangan, dunia mati, AA,
+  tone map) dan 8 (beat, arc, title card, pop-up kecil). Baseline snapshot `out/snap_phase5.json`.
 
 Prinsip yang mengikat semua fase:
 1. **Tanpa hardcode.** Mesin = kode generik. Gaya, palet, motif, aset, dressing, kamera, cahaya, tokoh, musik = DATA (JSON)
@@ -240,6 +254,10 @@ Kolom "cek": `G` = gate statis/probe T0, `S` = metrik still T1, `V` = metrik kli
 | M5 | gambar referensi lain sempat ter-commit (9 file) | §6.5 | selesai fase 0.1, guard `[REF_FRAMES_COMMITTED]` |
 | M6 | C10 ternyata bug perakitan, bukan sudut: Bangau = 4 kartu lepas (leher 0,45 di depan badan, sayap 0,2 di luar badan); pesawat = 3 potong (winglet 0,4 dari sayap) dan **terbang mundur** (ujung runcing di −z, gerak +z); "dihedral" memutar sayap di bidangnya sendiri | `checkRigParts` pada kode lama: 4 / 3 potong | diperbaiki (`buildPlaneRig`/`buildBangau`), gate `[PAPER_PART_DETACHED]`, L-CLA-011 |
 | M7 | `[PAPER_STRAY_CARD]` mengukur kotak seluruh mesh: keel di bawah sayap ikut terhitung, dua ujung kecil yang terlihat dianggap satu irisan panjang | probe | ukur bagian yang TERLIHAT (sampel luas, oklusi rig sendiri, sisi pendek ≤ 2 % tinggi frame) |
+| M8 | aturan "far ≥ 3 x jarak subjek" mustahil dipenuhi kamera oblique 26°: baris atas frame menyentuh tanah di ~2,7 x | `--hits`, self-test oblique | probe memakai jangkauan lensa (L-CLA-015) |
+| M9 | J5 menjanjikan `[PAPER_RENDER_BUDGET]` tetapi gatenya tidak ada; set pendaratan tumbuh ke 727 draw | probe draws | gate + plafon di `paper_quality.json` (L-CLA-018); instancing set → fase R/8 bila bench membuktikan draw mahal |
+| M10 | `[PAPER_ASSET_SIMPLE]` menghitung mesh setelah bake (= jumlah warna) → tidak akan pernah lolos | rumah 16 bagian terbaca 3 | `userData.paperParts` (L-CLA-019) |
+| M11 | papan resep T1 memakai warna kertas polos untuk peran `region:` (atap krem yang tak muncul di shot mana pun) | run 47705473790 | `boardRegion` + `[PAPER_BOARD_REGION_MISSING]` (L-CLA-020) |
 
 ---
 

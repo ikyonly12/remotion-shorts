@@ -12,7 +12,9 @@ import * as THREE from "three";
 import { createPaperKit, createPaperLights, labelCard, roundRect, type PaperLook } from "../../core/paperWorld";
 import { PAL } from "../../core/paperStylePack";
 import { MOTIFS, printFace } from "../../core/paperPrint";
-import { RECIPES, buildRecipe } from "../../core/paperRecipe";
+import { RECIPES, buildRecipe, type RegionPal } from "../../core/paperRecipe";
+import { DRESS } from "../../core/paperDressing";
+import { PAPER_MAP } from "../../core/paperMap";
 import type { World } from "./PaperLab";
 
 export const BOARD_KINDS = ["PRINT", "RECIPES"] as const;
@@ -21,6 +23,16 @@ export const PRINT_PER_PAGE = 6, RECIPES_PER_PAGE = 4;
 export function boardPages(kind: BoardKind): number {
   const n = kind === "PRINT" ? Object.keys(MOTIFS.motifs).length : Object.keys(RECIPES.recipes).length;
   return Math.ceil(n / (kind === "PRINT" ? PRINT_PER_PAGE : RECIPES_PER_PAGE));
+}
+
+/** The palette a recipe is SEEN with in the world: the first map region whose dressing builds it (houses / flora),
+ * else the map region named by the recipe, else none ("region:" roles fall back to plain stock). A board without it
+ * judges a cream roof that never appears in a shot. */
+export function boardRegion(id: string): RegionPal {
+  const lists: Record<string, string[]> = {};
+  for (const t of [DRESS.map.houses, DRESS.map.flora] as Record<string, string[]>[]) for (const [k, l] of Object.entries(t)) lists[k] = [...(lists[k] ?? []), ...l];
+  const rid = PAPER_MAP.regions.find((r) => lists[r.id]?.includes(id))?.id ?? (lists.default?.includes(id) ? PAPER_MAP.regions[0]?.id : RECIPES.recipes[id]?.region);
+  return { ...(PAPER_MAP.regions.find((r) => r.id === rid)?.palette ?? {}) };
 }
 
 export function createBoardWorld(look: PaperLook, kind: BoardKind): World {
@@ -61,7 +73,7 @@ export function createBoardWorld(look: PaperLook, kind: BoardKind): World {
         plinth.rotation.x = -Math.PI / 2;
         plinth.position.y = 0.03;
         cell.add(plinth);
-        const m = buildRecipe(kit, id, { seed: 3 });
+        const m = buildRecipe(kit, id, { seed: 3, region: boardRegion(id) });
         const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
         m.scale.setScalar(1.9 / Math.max(size.x, size.z, size.y * 1.15));   // tall models stay low: the back row's label reads
         m.position.y = 0.06;

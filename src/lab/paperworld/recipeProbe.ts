@@ -14,6 +14,7 @@ import { RECIPES, buildRecipe, recipeCost, validateRecipes, type RecipeDoc } fro
 import { checkRigParts } from "../../core/paperFrameProbe";
 import { printFace } from "../../core/paperPrint";
 import { PAL } from "../../core/paperStylePack";
+import { boardRegion } from "./boards";
 
 /** materials per colour / texture of a model (what the eye sees), baked or not */
 function looks(root: THREE.Object3D): string[] {
@@ -81,6 +82,9 @@ export function runRecipes(bands: Bands, doc: RecipeDoc = RECIPES, only?: string
     if (parts > 1) bad("PAPER_PART_DETACHED", `${parts} separate pieces (${loose.slice(0, 4).join(", ")}) — FIX: move the part onto the model (touching within ${bands.part_gap_frac} x size)`);
     const lb = looks(g), lu = looks(loosePieces);
     if (lb.includes("LOST") || lb.join() !== lu.join()) bad("PAPER_RECIPE_MATERIAL_LOST", `baking changed the colours the eye sees (${lu.length} -> ${lb.length}${lb.includes("LOST") ? ", a group lost its material" : ""}) — FIX: bakeByMaterial keeps every group's material`);
+    // the T1 board must show the colours the world shows: every region:<key> role needs a region palette there
+    const reg = boardRegion(id), miss = Object.values(r.mats).filter((m) => m.startsWith("region:") && !reg[m.slice(7)]);
+    if (miss.length) bad("PAPER_BOARD_REGION_MISSING", `${miss.join(", ")} has no region palette on the review board (plain stock instead of what a shot shows) — FIX: list the recipe in a region of config/paper_dressing.json map.houses / map.flora, or set its region to a config/paper_map.json region id`);
     if (hashOf(g) !== hashOf(buildRecipe(kit, id, { seed: 1 }, doc))) bad("PAPER_RECIPE_NONDETERMINISTIC", "two builds with seed 1 differ — FIX: seeded rng only");
   }
   for (const msg of printIsolation()) issues.push({ code: "PAPER_PRINT_SHARED_MATERIAL", recipe: "(paperPrint)", msg: `${msg} — FIX: printFace returns its own material per texture` });
@@ -106,6 +110,7 @@ export function selfTest(bands: Bands): { name: string; want: string; got: strin
     ["use cycle", mut((d) => { d.recipes.t.parts.push({ op: "use", recipe: "t" }); }), "PAPER_RECIPE_SCHEMA"],
     ["over budget", mut((d) => { d.recipes.t.budget.tris = 4; }), "PAPER_RECIPE_BUDGET"],
     ["wrong size", mut((d) => { d.recipes.t.size_m = [5, 1, 2]; }), "PAPER_RECIPE_SIZE"],
+    ["region colour unseen on the board", mut((d) => { d.recipes.t.mats.a = "region:roof"; }), "PAPER_BOARD_REGION_MISSING"],
     ["floating part", mut((d) => { d.recipes.t.parts.push({ op: "box", size: [0.3, 0.3, 0.3], at: [0, 3, 0], mat: "a" }); d.recipes.t.size_m = [2, 3.3, 2]; }), "PAPER_PART_DETACHED"],
   ];
   return cases.map(([name, doc, want]) => {

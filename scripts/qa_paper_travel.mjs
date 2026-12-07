@@ -9,7 +9,7 @@
  *   [PAPER_INK_RISE_EARLY]        a piece folds up before the ground under its footprint is fully inked
  *   [PAPER_CAMERA_JUMP]           camera / plane teleports inside a shot (papercraft checkContinuity)
  *   [PAPER_MOTION_CADENCE]        world life off twos, or the camera holds while the plane flies (smooth rule)
- *   [PAPER_TRAVEL_SUBJECT_SIZE]   plane not 10-15 % of the frame height in a low travelling shot
+ *   [PAPER_TRAVEL_SUBJECT_SIZE]   plane outside travel.subject_band (reference 20-45 %) in a low travelling shot
  *   [PAPER_HERO_CROPPED]          plane cut by a frame edge · [PAPER_VOID_VISIBLE] a corner sees past the page
  *   [PAPER_TRAVEL_CUT_VISIBLE]    the map -> set cut is not hidden behind the cloud bank
  *   [PAPER_PROBES_DRIFT]          docs/style_lab/paperworld/travel/lab.json probes differ from the plan's probe frames
@@ -24,6 +24,7 @@
  *   [PAPER_CAST_STATIC] [PAPER_SHOT_SIZE_FLAT] [PAPER_CAMERA_PITCH] [PAPER_POPUP_TINY] [PAPER_CAMERA_SPEED]
  *   [PAPER_ASSET_SIMPLE] [PAPER_SHOT_NO_BEAT] [PAPER_NO_ARC] [PAPER_NO_TITLE_CARD]   (--quality-self-test: synthetic scenes)
  * Modes:  (none) gate the fixture · --json per-frame table · --self-test broken inputs must each raise their code ·
+ *         --hits <frame>  diagnostic: the probe ray grid at one frame (role + depth bin per ray)
  *         --cues <out.json>  write the flight's sound cue sheet (src/core/paperTravelSound.ts) and check its sync;
  *                            then scripts/paper_sound_mix.py + scripts/qa_paper_sound.py (check_and_render.py runs all 3)
  *         --record <slug> --to <pin> [--state config/paper_world_state.json]  write the channel's world state after an
@@ -77,6 +78,12 @@ if (has("--self-test")) {
   process.exit(0);
 }
 
+if (arg("--hits")) {
+  const q = JSON.parse(fs.readFileSync(path.join(ROOT, "config/paper_quality.json"), "utf8"));
+  for (const l of mod.debugHits(Number(arg("--hits")), q.scene)) console.log(l);
+  process.exit(0);
+}
+
 // quality (MASTER_PLAN phase 1): composition / cast / light / life / story probes; bands = config/paper_quality.json
 if (has("--quality") || has("--quality-self-test")) {
   const q = JSON.parse(fs.readFileSync(path.join(ROOT, "config/paper_quality.json"), "utf8"));
@@ -94,7 +101,7 @@ if (has("--quality") || has("--quality-self-test")) {
   const bench = JSON.parse(fs.readFileSync(path.join(ROOT, q.bench), "utf8"));
   const { issues, rows } = mod.runQuality(q.scene, q.story, bench);
   if (has("--json")) console.log(JSON.stringify(rows, null, 1));
-  else for (const r of rows) console.log(`  ${r.stage.padEnd(4)} f${String(r.frame).padStart(4)} subj ${r.subjectH ?? "-"} lead ${r.leadH ?? "-"} head ${r.headH ?? "-"} face ${r.facing ?? "-"} layers ${r.layers} fg ${r.fg} far ${r.far} prac ${r.practicals} rim ${r.rim} slivers ${r.slivers} ${r.texel} shadowPx ${r.shadowPx ?? "-"}`);
+  else for (const r of rows) console.log(`  ${r.stage.padEnd(4)} f${String(r.frame).padStart(4)} subj ${r.subjectH ?? "-"} lead ${r.leadH ?? "-"} head ${r.headH ?? "-"} face ${r.facing ?? "-"} layers ${r.layers} bins ${r.bins} sky ${r.sky} fg ${r.fg} far ${r.far} prac ${r.practicals} rim ${r.rim} slivers ${r.slivers} ${r.texel} shadowPx ${r.shadowPx ?? "-"} draws ${r.draws}`);
   for (const i of issues) console.error(`[${i.code}]${i.frame != null ? ` f${i.frame}` : ""} ${i.msg} (findings ${i.finding.join(", ")})`);
   const fnd = Array.from(new Set(issues.flatMap((i) => i.finding))).sort();
   if (issues.length) { console.error(`[PAPER_QUALITY FAIL] ${issues.length} issue(s); MASTER_PLAN findings caught: ${fnd.join(", ")}`); process.exit(1); }

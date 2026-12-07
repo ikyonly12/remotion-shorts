@@ -211,6 +211,10 @@
     "depth_layers_min": 4,
     "foreground_min_share": 0.01,
     "far_min_share": 0.03,
+    "far_reach_frac": 0.8,
+    "far_min_gap": 0.3,
+    "top_down_layers": 2,
+    "depth_layers_frame_share": 0.15,
     "subject_band": [
       0.2,
       0.6
@@ -227,6 +231,8 @@
     "part_gap_frac": 0.02,
     "texel_per_px_min": 1.0,
     "shadow_texel_px_max": 2.0,
+    "draws_max": 800,
+    "_draws_max": "colour-pass draw calls per frame ([PAPER_RENDER_BUDGET], J5). 2026-12-07 travel fixture: map 300, reveal 340, set 727 at touchdown; a regression ceiling until the phase R bench says what a draw costs on the cloud GL backend",
     "subtitle_zone": [
       0.78,
       1.0

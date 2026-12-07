@@ -1,6 +1,7 @@
 // T0 probe of the paper TRAVEL layer (no WebGL): builds the REAL plan + meshes (src/core/paperTravel.ts) in Node and
 // checks what the renderer will play. Bundled and run by scripts/qa_paper_travel.mjs (also --self-test, --record).
 import * as THREE from "three";
+import { bakeByMaterial } from "../../core/paperRecipe";
 import { checkContinuity } from "../../core/paperCraftMotion";
 import {
   type LonLat, type PaperMapDoc, type ScatterPiece, INK_FULL, PAPER_MAP, SEA_LANDMARKS, footprintInk, onLand, pinById, project, regionAt, resolvePlace,
@@ -8,7 +9,7 @@ import {
 } from "../../core/paperMap";
 import { type TravelPlan, TRAVEL, buildPlaneRig, createTravelWorld } from "../../core/paperTravel";
 import { createPaperKit, resolvePaperLook } from "../../core/paperWorld";
-import { type FrameStats, type PaperRole, type ProbeIssue, type SceneBands, checkRigs, checkShotFrames, checkShotSizes, probeFrame, tagRole } from "../../core/paperFrameProbe";
+import { type FrameStats, type PaperRole, type ProbeIssue, type SceneBands, checkRigs, checkShotFrames, checkShotSizes, probeFrame, roleOf, tagRole } from "../../core/paperFrameProbe";
 import { type TravelCueSheet, buildTravelCues, checkTravelCues } from "../../core/paperTravelSound";
 import { type TravelScene, type WorldState, TRAVEL_SCENE, TRAVEL_WORLD_STATE, travelFixturePlan, travelProbes } from "./TravelLab";
 
@@ -167,7 +168,7 @@ export function checkFrames(plan: TravelPlan, every = 6): { issues: Issue[]; row
     });
     const h = (y1 - y0) / 2;
     const travelling = pl.stage === "map" && plan.progress(t) > 0.02 && plan.progress(t) < 0.98;
-    const low = pl.alt01 < 0.05;
+    const low = pl.alt01 < 0.05 && plan.camera(t).alt01 < 0.05;   // a low shot = plane AND lens low (the lens eases slower)
     if (travelling && low && (h < TRAVEL.subject_band[0] || h > TRAVEL.subject_band[1])) sizeBad.push(f);
     if (travelling && !low && h < 0.02) sizeBad.push(f);
     if (pl.stage === "map" && (x0 < -0.97 || x1 > 0.97 || y0 < -0.97 || y1 > 0.97)) cropBad.push(f);
@@ -195,7 +196,7 @@ export function checkFrames(plan: TravelPlan, every = 6): { issues: Issue[]; row
     rows.push({ frame: f, probe: named.get(f) ?? "", stage: pl.stage, alt01: +pl.alt01.toFixed(2), plane_h: +h.toFixed(3), pitch: +plan.camera(t).pitchDeg.toFixed(1), dist: +plan.camera(t).dist.toFixed(2), void: voidHit });
   }
   const span = (fs: number[]) => fs.length ? `${fs.length} frames (${fs.slice(0, 6).join(", ")}${fs.length > 6 ? ", ..." : ""})` : "";
-  if (sizeBad.length) issues.push({ code: "PAPER_TRAVEL_SUBJECT_SIZE", frame: sizeBad[0], msg: `plane outside ${TRAVEL.subject_band.map((x) => x * 100).join("-")} % of the frame height on ${span(sizeBad)} — FIX: TRAVEL.dist_low / plane_map_len (papercraft: subject 10-15 % in a travelling shot)` });
+  if (sizeBad.length) issues.push({ code: "PAPER_TRAVEL_SUBJECT_SIZE", frame: sizeBad[0], msg: `plane outside ${TRAVEL.subject_band.map((x) => x * 100).join("-")} % of the frame height on ${span(sizeBad)} — FIX: TRAVEL.dist_low / plane_map_len (reference sweep: subject 20-45 % of the frame, REF_ANALYSIS shot 3)` });
   if (cropBad.length) issues.push({ code: "PAPER_HERO_CROPPED", frame: cropBad[0], msg: `plane cut by the frame edge on ${span(cropBad)} — FIX: lead_frac / dist` });
   if (voidBad.length) issues.push({ code: "PAPER_VOID_VISIBLE", frame: voidBad[0], msg: `a frame corner sees past the page (horizon / void) on ${span(voidBad)} — FIX: pitch >= 42 deg on the map, the set backdrop must close the eye-level view` });
   // the cut must be hidden: at the cut frame and its neighbours the cloud bank covers 9 sample points
@@ -306,6 +307,18 @@ export function checkStory(scene: StoryScene, b: StoryBands): ProbeIssue[] {
 }
 
 /** Run every quality probe on the fixture flight. bench: the reference bench (camera %w/s). */
+/** Authored parts of one dressing object: baked recipes carry userData.paperParts; anything else counts its meshes. */
+export function assetParts(obj: THREE.Object3D): number {
+  let n = 0;
+  const walk = (o: THREE.Object3D) => {
+    if (typeof o.userData?.paperParts === "number") { n += o.userData.paperParts; return; }
+    if ((o as THREE.Mesh).isMesh) n++;
+    o.children.forEach(walk);
+  };
+  walk(obj);
+  return n;
+}
+
 export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion?: { camera_pct_w_s?: number; camera_tex_pct_w_s?: number } }, scene: TravelScene = TRAVEL_SCENE, ws: WorldState = TRAVEL_WORLD_STATE, every = 6) {
   const plan = travelFixturePlan(scene, ws);
   const world = createTravelWorld(resolvePaperLook(), plan);
@@ -313,16 +326,19 @@ export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion
   const issues: ProbeIssue[] = [...checkStory(scene as unknown as StoryScene, story)];
   world.update(0, cam);
   issues.push(...checkRigs(world.root, bands));          // structure first: one connected paper object per rig
-  const byStage: Record<string, FrameStats[]> = { map: [], set: [] };
-  const night: Record<string, boolean> = { map: false, set: false };
+  // shots: the low flight, the high reveal (a wide establishing shot: the island is the subject, not the plane) and
+  // the landing; each is judged as its own shot (sizes, layers)
+  const byStage: Record<string, FrameStats[]> = { map: [], reveal: [], set: [] };
+  const night: Record<string, boolean> = { map: false, reveal: false, set: false };
   const pitchBad: number[] = [], popTiny: number[] = [];
   for (let f = 0; f < plan.frames; f += every) {
     const t = f / TRAVEL.fps;
     if (plan.wipe(t).on) continue;                       // a wipe frame is judged by the wipe rules, not composition
     const u = world.update(f, cam);
     const st = probeFrame(world.root, cam, f, bands);
-    byStage[u.stage].push(st);
-    if (u.mood.time.includes("night") && !u.mood.time.includes("day")) night[u.stage] = true;
+    const shot = u.stage === "map" && plan.camera(t).alt01 > 0.15 ? "reveal" : u.stage;   // the climb belongs to the reveal
+    byStage[shot].push(st);
+    if (u.mood.time.includes("night") && !u.mood.time.includes("day")) night[shot] = true;
     const cp = plan.camera(t);
     if (u.stage === "map" && plan.progress(t) > 0.02 && plan.progress(t) < 0.98 && (cp.pitchDeg < bands.pitch_band_deg[0] || cp.pitchDeg > bands.pitch_band_deg[1])) pitchBad.push(f);
     // ink-in pop-ups must read: a piece folding up now, projected height on screen
@@ -338,7 +354,7 @@ export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion
   const shotsOut: { shot: string; subjectH: number | null }[] = [];
   for (const [stage, stats] of Object.entries(byStage)) {
     if (!stats.length) continue;
-    issues.push(...checkShotFrames(stats, bands, { shot: stage === "map" ? "travel (map)" : "land (set)", subjectShot: true, leadShot: stage === "set", night: night[stage] }));
+    issues.push(...checkShotFrames(stats, bands, { shot: stage === "map" ? "travel (map)" : stage === "reveal" ? "reveal (map)" : "land (set)", subjectShot: stage !== "reveal", leadShot: stage === "set", night: night[stage] }));
     const hs = stats.map((s) => s.subjectH).filter((h): h is number => h !== null).sort((a, b) => a - b);
     shotsOut.push({ shot: stage, subjectH: hs.length ? hs[Math.floor(hs.length / 2)] : null });
   }
@@ -352,11 +368,12 @@ export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion
   const ref = bench.motion?.camera_tex_pct_w_s ?? bench.motion?.camera_pct_w_s;   // ground flow vs textured-pixel flow (M3)
   if (ref && SPEED.low_p50 != null && (SPEED.low_p50 < ref * bands.camera_speed_ratio[0] || SPEED.low_p50 > ref * bands.camera_speed_ratio[1])) issues.push({ code: "PAPER_CAMERA_SPEED", finding: ["F4", "F3"], msg: `low-flight screen speed p50 ${SPEED.low_p50} %w/s vs reference ${ref} (band ${bands.camera_speed_ratio.join("-")}x) — FIX: one committed move per shot at the reference pace` });
   // assets: how many printed parts make one dressing object (findings C7)
-  const parts = world.setPieces.map(({ obj }) => { let n = 0; obj.traverse((o) => { if ((o as THREE.Mesh).isMesh) n++; }); return n; }).sort((a, b) => a - b);
+  // authored parts: a baked recipe records them (paperParts) because the bake merges them into one mesh per colour
+  const parts = world.setPieces.map(({ obj }) => assetParts(obj)).sort((a, b) => a - b);
   const med = parts.length ? parts[Math.floor(parts.length / 2)] : 0;
   if (parts.length && med < bands.asset_parts_min) issues.push({ code: "PAPER_ASSET_SIMPLE", finding: ["C7"], msg: `set dressing objects have a median of ${med} part(s) (< ${bands.asset_parts_min}): boxes + triangles — FIX: kit-of-parts recipes (paperRecipe: windows, trims, ornaments, props)` });
   world.dispose();
-  const rows = Object.entries(byStage).flatMap(([stage, ss]) => ss.map((s) => ({ stage, frame: s.frame, subjectH: s.subjectH?.toFixed(3), leadH: s.leadH?.toFixed(3), headH: s.headH?.toFixed(3), facing: s.facing?.toFixed(2), layers: s.layers, fg: s.fgShare, far: s.farShare, practicals: s.practicals, rim: s.rim, slivers: s.slivers.length, texel: s.texel.map((x) => `${x.role}:${x.perPx}`).join(" "), shadowPx: s.shadowTexelPx })));
+  const rows = Object.entries(byStage).flatMap(([stage, ss]) => ss.map((s) => ({ stage, frame: s.frame, subjectH: s.subjectH?.toFixed(3), leadH: s.leadH?.toFixed(3), headH: s.headH?.toFixed(3), facing: s.facing?.toFixed(2), layers: s.layers, bins: s.binShares.join("/"), sky: s.skyShare, fg: s.fgShare, far: s.farShare, practicals: s.practicals, rim: s.rim, slivers: s.slivers.length, texel: s.texel.map((x) => `${x.role}:${x.perPx}`).join(" "), shadowPx: s.shadowTexelPx, draws: s.draws })));
   return { issues, rows };
 }
 
@@ -404,6 +421,37 @@ export function qualitySelfTest(bands: SceneBands, story: StoryBands): { name: s
     }
     return checkShotFrames(frames, bands, { shot: "self-test", subjectShot: true, leadShot: true, night: true });
   };
+  // oblique lens over a ground plane (the travel shot): the far edge follows the top ray's reach (geometry-aware)
+  const oblique = (pitchDeg: number, farObj: boolean) => {
+    const root = new THREE.Group();
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial()); ground.rotation.x = -Math.PI / 2; root.add(tagRole(ground, "ground"));
+    const hero = tagRole(new THREE.Group(), "hero"); root.add(hero); hero.add(box(1.2, 0.6, 1.2, "hero", [0, 0.3, 0]));
+    root.add(box(0.8, 3, 0.3, "dressing", [-0.9, 2.2, 4.5]), box(0.8, 3, 0.3, "dressing", [0.9, 2.2, 4.5]));   // fg at the edges
+    root.add(box(1, 1, 1, "dressing", [1.1, 0.5, -3]), box(1, 1, 1, "dressing", [-1.2, 0.5, -4]));               // set behind
+    const cam = new THREE.PerspectiveCamera(28, ASPECT, 0.1, 400), r = THREE.MathUtils.degToRad(pitchDeg);
+    cam.position.set(0, 0.3 + 8 * Math.sin(r), 8 * Math.cos(r)); cam.lookAt(0, 0.3, 0); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+    // top row of the frame: where it meets the ground (along -z); a far silhouette stands just before it
+    if (farObj) { const reach = cam.position.y / Math.tan(r - THREE.MathUtils.degToRad(14)); root.add(box(12, 6, 1, "dressing", [0, 3, cam.position.z - reach * 0.88])); }
+    const fr = [0, 6, 12].map((f) => probeFrame(root, cam, f, bands));
+    return codes(checkShotFrames(fr, bands, { shot: "oblique", subjectShot: false, leadShot: false, night: false })).filter((c) => c === "PAPER_FAR_EMPTY" || c === "PAPER_DEPTH_LAYERS");
+  };
+  res.push({ name: "oblique 26: bare far", want: "PAPER_FAR_EMPTY", got: oblique(26, false) });
+  res.push({ name: "oblique 26: far at reach", want: "!PAPER_FAR_EMPTY", got: oblique(26, true) });
+  res.push({ name: "top-down 70: no far needed", want: "!PAPER_FAR_EMPTY", got: oblique(70, false) });
+  // render budget: the same oblique lens with a field of 1 000 separate cards in view vs one instanced field
+  const crowd = (instanced: boolean) => {
+    const root = new THREE.Group(), g = new THREE.BoxGeometry(0.2, 0.2, 0.2), mat = new THREE.MeshStandardMaterial();
+    if (instanced) root.add(tagRole(new THREE.InstancedMesh(g, mat, 1000), "dressing"));
+    else for (let i = 0; i < 1000; i++) { const m = new THREE.Mesh(g, mat); m.position.set((i % 40) * 0.03 - 0.6, 0, -Math.floor(i / 40) * 0.08); root.add(tagRole(m, "dressing")); }
+    const cam = new THREE.PerspectiveCamera(30, ASPECT, 0.1, 200); cam.position.set(0, 3, 6); cam.lookAt(0, 0, -1); cam.updateProjectionMatrix();
+    return codes(checkShotFrames([probeFrame(root, cam, 0, bands)], bands, { shot: "budget", subjectShot: false, leadShot: false, night: false })).filter((c) => c === "PAPER_RENDER_BUDGET");
+  };
+  res.push({ name: "1000 loose cards", want: "PAPER_RENDER_BUDGET", got: crowd(false) });
+  res.push({ name: "1000 instanced cards", want: "!PAPER_RENDER_BUDGET", got: crowd(true) });
+  // asset richness survives the bake: 3 boxes of one colour bake to 1 mesh but count 3 parts; 12 count 12
+  const baked = (n: number) => { const g = new THREE.Group(); const mat = new THREE.MeshStandardMaterial(); for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), mat); m.position.x = i * 0.3; g.add(m); } return assetParts(bakeByMaterial(g, "selftest")); };
+  res.push({ name: "baked 3-part model counts 3", want: "(none)", got: baked(3) === 3 ? ["(none)"] : [`parts ${baked(3)}`] });
+  res.push({ name: "baked 12-part model counts 12", want: "(none)", got: baked(12) === 12 ? ["(none)"] : [`parts ${baked(12)}`] });
   res.push({ name: "good frame passes", want: "(none)", got: codes(build({})).length ? codes(build({})) : ["(none)"] });
   const cases: [string, string, Parameters<typeof build>[0]][] = [
     ["lead turned away", "PAPER_FACE_AWAY", { faceAway: true }], ["no printed face", "PAPER_FACE_BLANK", { blank: true }],
@@ -431,4 +479,48 @@ export function qualitySelfTest(bands: SceneBands, story: StoryBands): { name: s
   res.push({ name: "no arc", want: "PAPER_NO_ARC", got: codes(checkStory({ shots: [], arc: [{ role: "depart" }] }, story)) });
   res.push({ name: "no title card", want: "PAPER_NO_TITLE_CARD", got: codes(checkStory({ shots: [] }, story)) });
   return res;
+}
+
+/**
+ * Diagnostic (qa_paper_travel --hits <frame>): the probe's ray grid at one frame as text, one char per ray —
+ * role of the first hit + depth bin relative to the hero (F < 0.6x, s subject bin, m mid, f far, . ground, ~ sky).
+ * Tuning dressing with this map is data, not guesswork.
+ */
+export function debugHits(frame: number, bands: SceneBands, scene: TravelScene = TRAVEL_SCENE, ws: WorldState = TRAVEL_WORLD_STATE): string[] {
+  const plan = travelFixturePlan(scene, ws);
+  const world = createTravelWorld(resolvePaperLook(), plan);
+  const cam = new THREE.PerspectiveCamera(TRAVEL.fov, ASPECT, 0.1, 400);
+  world.update(frame, cam);
+  world.root.updateMatrixWorld(true);
+  const meshes: THREE.Object3D[] = [];
+  world.root.traverse((o) => { if ((o as THREE.Mesh).isMesh && roleOf(o) !== "ignore") { let v = true; for (let q: THREE.Object3D | null = o; q; q = q.parent) if (!q.visible) v = false; if (v) meshes.push(o); } });
+  let hero: THREE.Object3D | null = null;
+  world.root.traverse((o) => { if (!hero && o.userData && roleOf(o) === "hero" && o.children.length) hero = o; });
+  const sd = hero ? new THREE.Box3().setFromObject(hero).getCenter(new THREE.Vector3()).distanceTo(cam.position) : 1;
+  // the probe's own geometry-aware edges for this frame (far edge follows the top ray's reach)
+  const st = probeFrame(world.root, cam, frame, bands);
+  const e = bands.depth_bins.slice();
+  if (!st.topDown && st.farEdge < e[2]) { e[1] = 1 + ((st.farEdge - 1) * (e[1] - 1)) / (e[2] - 1); e[2] = st.farEdge; }
+  const [nx, ny] = bands.rays, ray = new THREE.Raycaster(), out: string[] = [];
+  const names = new Map<string, number>();
+  for (let j = 0; j < ny; j++) {
+    let row = "";
+    for (let i = 0; i < nx; i++) {
+      ray.setFromCamera(new THREE.Vector2(((i + 0.5) / nx) * 2 - 1, 1 - ((j + 0.5) / ny) * 2), cam);
+      const h = ray.intersectObjects(meshes, false).find((x) => roleOf(x.object) !== "wipe");
+      if (!h) { row += " "; continue; }
+      const r = roleOf(h.object);
+      if (r === "sky") { row += "~"; continue; }
+      if (r === "ground") { row += "."; continue; }
+      const rel = h.distance / sd;
+      row += rel < e[0] ? "F" : rel < e[1] ? "s" : rel < e[2] ? "m" : rel < e[3] ? "f" : "x";
+      let nm = "?"; for (let q: THREE.Object3D | null = h.object; q; q = q.parent) if (q.name) { nm = q.name; break; }
+      names.set(`${r}:${nm}:${rel < e[0] ? "F" : rel < e[1] ? "s" : rel < e[2] ? "m" : "f"}`, (names.get(`${r}:${nm}:${rel < e[0] ? "F" : rel < e[1] ? "s" : rel < e[2] ? "m" : "f"}`) ?? 0) + 1);
+    }
+    out.push(row);
+  }
+  out.push(`subject distance ${sd.toFixed(2)}, camera y ${cam.position.y.toFixed(2)}, pitch ${plan.camera(frame / TRAVEL.fps).pitchDeg.toFixed(1)}, edges ${e.map((x) => x.toFixed(2)).join("/")}${st.topDown ? " top-down" : ""}, layers ${st.layers}`);
+  for (const [k, n] of [...names].sort((a, b) => b[1] - a[1]).slice(0, 12)) out.push(`  ${String(n).padStart(4)} ${k}`);
+  world.dispose();
+  return out;
 }

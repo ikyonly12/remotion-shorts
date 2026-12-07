@@ -1,0 +1,14 @@
+{
+ "id": "L-CLA-020_BOARD_SHOWS_WORLD_COLOURS",
+ "category": "qa",
+ "severity": "high",
+ "weight": 1.0,
+ "recurrence": 1,
+ "origin_episodes": [],
+ "status": "active",
+ "defect_class": "PAPER_BOARD_REGION_MISSING",
+ "enforced_by_gate": "scripts/qa_paper_recipe.mjs [PAPER_BOARD_REGION_MISSING] via src/lab/paperworld/recipeProbe.ts + boards.ts boardRegion (+ --self-test)",
+ "rule": "A review board must render an asset with the palette the world gives it. Recipes with region:<key> roles fell back to plain stock on the T1 catalogue (cream roofs that no shot shows), so the user would approve or reject the wrong look. The board takes the palette of the first map region whose dressing builds the recipe (else the recipe's own region), and the recipe gate fails any region role the board cannot colour.",
+ "qa_evidence": "2026-12-07 T1 recipe board run 47705473790: joglo and rumah_panggung_melayu roofs printed cream; in travel they are region roof brown. After: every region role resolves on the board; the self-test fails a region:roof recipe that no region builds.",
+ "gate_change": "src/lab/paperworld/boards.ts boardRegion, src/lab/paperworld/recipeProbe.ts PAPER_BOARD_REGION_MISSING"
+}

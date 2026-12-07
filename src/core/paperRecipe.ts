@@ -242,9 +242,11 @@ export function bakeByMaterial(g: THREE.Group, id: string): THREE.Group {
   g.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(g.matrixWorld).invert();
   const buckets = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  let parts = 0;
   g.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
+    parts++;
     const rel = new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld);
     const base = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(rel);
     for (const name of Object.keys(base.attributes)) if (!["position", "normal", "uv"].includes(name)) base.deleteAttribute(name);
@@ -264,7 +266,8 @@ export function bakeByMaterial(g: THREE.Group, id: string): THREE.Group {
   });
   const out = new THREE.Group();
   out.name = g.name;
-  out.userData = { ...g.userData, baked: true };
+  // the authored part count survives the bake (asset-richness gates count parts, not draw buckets = colours)
+  out.userData = { ...g.userData, baked: true, paperParts: parts };
   let i = 0;
   for (const [mat, geos] of buckets) {
     const merged = mergeGeometries(geos, false);
@@ -339,4 +342,29 @@ export function validateRecipes(doc: RecipeDoc, motifs: Record<string, unknown> 
     else r.parts.forEach((p, i) => walk(p, `parts[${i}]`));
   }
   return out;
+}
+
+/** Many copies of one recipe as instanced meshes (one InstancedMesh per paper colour of the baked model): a dense
+ * diorama (hundreds of houses / trees) costs one draw per colour per recipe, not one per copy. set(i, matrix) places
+ * copy i in the parent's space; the group carries the recipe id for probes. */
+export function instanceRecipe(kit: PaperKit, id: string, count: number, opts: { seed?: number; region?: RegionPal } = {}): { root: THREE.Group; set: (i: number, m: THREE.Matrix4) => void; commit: () => void; size: THREE.Vector3 } {
+  const baked = buildRecipe(kit, id, { seed: opts.seed ?? 1, region: opts.region });
+  const size = new THREE.Box3().setFromObject(baked).getSize(new THREE.Vector3());
+  const root = new THREE.Group();
+  root.name = `instances:${id}`;
+  const ims: THREE.InstancedMesh[] = [];
+  baked.children.forEach((c) => {
+    const m = c as THREE.Mesh;
+    const im = new THREE.InstancedMesh(m.geometry, m.material, Math.max(1, count));
+    im.count = count;
+    im.castShadow = im.receiveShadow = true;
+    im.name = `${id}:inst`;
+    ims.push(im);
+    root.add(im);
+  });
+  return {
+    root, size,
+    set: (i, mx) => { for (const im of ims) im.setMatrixAt(i, mx); },
+    commit: () => { for (const im of ims) { im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.computeBoundingBox(); } },
+  };
 }
