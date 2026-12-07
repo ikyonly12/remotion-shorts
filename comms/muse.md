@@ -267,3 +267,15 @@ run re-dispatch SUKSES (58 stills 1080x1920, f2..f1852) pasca fix L-MUS-001 expr
 - verification: agent_guard.py status -> 0 behind/ahead, 5 active locks; fetch+ff-only merge to 11aca39 clean; install reported hooks ON
 - left / handoff: mau-uduk-gak render blocked pending user decision (option 1 stills vs option 2 waiver code path); preflight green, no stills checklist
 
+
+## 2026-12-07 ~19:00 WIB — ini-pernah-terjadi (Deja Vu): Fase 1 selesai — naskah + voice + mix + story.ts, gates hijau
+
+- HEAD at writing: `2a7eab7` (commit Fase 1 `5501022` + merge `2a7eab7`)
+- commits: 5501022 (Fase 1), 2a7eab7 (merge origin/main — incoming Claude skill-templates-paper, no conflicts)
+- files/areas: src/series/ini-pernah-terjadi/ only (14 files: FORMAT.json, SITE_PLAN.md, site.ts, SCRIPT.md, BLUEPRINT.md, breakdown.ts, story.ts, voice/{lines,voice,words,voice_meta}.json, audio/{audio_plan,mix}.json/wav, audio/sfx/chicken_cluck.ogg)
+- locks: series-ini-pernah-terjadi held until 2026-12-09 17:33 WIB (coordinator's next stages use it)
+- lessons: none (no new lesson file; breakdown fixes below are episode-local staging, not system gates)
+- breaking/API notes: none — no shared files touched
+- verification: 150 kata, 14 line, 22 shot, voice 64.22 dtk, mix 64.22 dtk, LUFS -14.20, TP -1.53 dBTP, peak -1.54 dBFS, stereo correlation 0.9914; qa_voice_acting PASS ([ACTING PASS], warns soft only: wps 2.36, gap 0.89 s laugh audio, F0 0.97x), qa_blueprint PASS (22 shots), qa_breakdown PASS (valid=true, 0 violations), tsc exit 0
+- fixes during Fase 1 close-out: blueprint mouths-closed rows now state "(dash)" explicitly (S4/S11/S15–S18); breakdown: portal_satpam kind gate→barrier (precedent gerbang_halaman; HAZARD_ZONE exempts barrier — arch posts at x=±2.6 clear of carriageway), bangku_warung [4.2,-11.5]→[4.8,-12.2] (clears warung 2.79 + pot 1.40), tiang_bendera [3.5,-18]→[4.8,-18] (SILHOUETTE ndcDx 0.024→~0.22, still in S2 frame); SCRIPT.md retention tables retimed to final 22-shot plan (L9 merged S12, edu 1 blok S15–S18, PI/OL times from real words.json)
+- left / handoff: Fase 1 DONE — coordinator takes over (world.ts, stills, render). Known preflight risks for coordinator: bu_siti ROLE_OVERUSED (user brief mandates her), narrator id_male_warm not id_male_doc (variety rotation), 22 not ~25 shots (format cap), 3 narrator story lines on v2 not v3 (gate math — first voice attempt failed runtime/wps/gap, corrected by direction change, words unchanged)
