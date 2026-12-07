@@ -11,9 +11,7 @@ supaya antigravity bisa melanjutkan tanpa mengulang analisis. MASTER_PLAN tetap 
   `scripts/qa_paper*`, `docs/style_lab/paperworld/**`) milik `claude` di `config/agent_ownership.json`. User
   menyerahkan pekerjaan ini ke antigravity, jadi setiap commit di area itu memakai trailer
   `Override: user handoff paper-world travel dari claude 2026-12-07`.
-- Lock `render-speed` (render-bench/sharded/stills yml, render-ci.mjs, render-still.mjs, render_bench.mjs,
-  check_and_render.py) masih atas nama claude s/d 2026-12-09 03:32. Override yang sama berlaku; sesudah Fase R di-commit,
-  lepas lock itu (`python scripts/agent_guard.py lock release render-speed --push`, dengan override).
+- Lock `render-speed` SUDAH DILEPAS (2026-12-07, permintaan user). Jangan klaim lock panjang untuk file bersama: pakai lock singkat per perubahan lalu lepas, supaya muse/agent lain tetap bisa paralel.
 - **Tanpa render lokal** (renderStill/renderMedia/remotion render/studio dilarang). Still/klip hanya lewat
   `python scripts/check_and_render.py --stage lab-stills|clip|render-bench` di GitHub Actions. Cek T0 lokal saja.
 - Kualitas dulu: optimasi render tidak boleh menurunkan gambar (`[PAPER_OPT_QUALITY_LOSS]`).
@@ -72,7 +70,7 @@ Dibandingkan dengan referensi 1-tab yang bersih, angle-egl SETARA:
    - `gate_change`: qa_paper_opt_quality.py + render_bench.json
    - `enforced_by_gate`: `[PAPER_OPT_QUALITY_LOSS] [PAPER_OPT_BASELINE_DRIFT]`
 3. Commit: render-ci.mjs, render-sharded.yml, render_bench.json, check_and_render.py, qa_paper_opt_quality.py.
-   Lepas lock `render-speed`. Tulis log di `comms/antigravity.md`.
+   Tulis log di `comms/antigravity.md`.
 4. Keputusan terbuka (tanya user): memakai angle-egl t2-mp juga untuk render episode produksi? Buktinya setara dan
    ~1.8–3× lebih cepat, dan produksi sekarang malah tidak deterministik. Sebelum itu, bench 2 episode lain dulu
    (`--stage render-bench`, izin user per job cloud).
