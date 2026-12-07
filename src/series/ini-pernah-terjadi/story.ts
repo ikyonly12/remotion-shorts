@@ -56,7 +56,6 @@ import { WordTiming } from "../../core/Subtitles";
 import {
   AYAM_POS,
   BU_SITI_BASE,
-  KANDANG_POS,
   KUCING_POS,
   MOTOR_SITI_HOME,
   PAK_RT_BASE,
@@ -204,10 +203,19 @@ export function ayamPosAt(frame: number): {
     return { x: AYAM_POS[0], z: AYAM_POS[2], yaw: Math.PI / 2 };
   }
   if (frame < 1005) {
+    // S11: the chicken waddles east across the lot and stops AT the coop
+    // door [5.6, -6.8] (0.34 m west of the doorway at x 5.94) — it does
+    // NOT walk inside the solid coop box. [FIX Fase 2] the first build
+    // walked it to KANDANG_POS [6.5, -6.8], inside the coop: the S11
+    // camera's look point (+0.3 m ahead of the bird) and its ±0.35/±0.7 m
+    // edge rays all entered the coop box, so qa_occlusion failed
+    // [OCCLUSION_FACE] / [CHARACTER_VISIBILITY] at f936/f970/f1004.
+    // Stopping at the door keeps the bird + the dark doorway in frame
+    // together and the "masuk kandang" reads as arrival at the door.
     const u = clamp01((frame - 868) / 137);
-    return { x: AYAM_POS[0] + u * 2.0, z: AYAM_POS[2] + u * 0.2, yaw: Math.PI / 2 };
+    return { x: AYAM_POS[0] + u * 1.1, z: AYAM_POS[2] + u * 0.2, yaw: Math.PI / 2 };
   }
-  return { x: KANDANG_POS[0], z: KANDANG_POS[2], yaw: Math.PI / 2 };
+  return { x: 5.6, z: -6.8, yaw: Math.PI / 2 };
 }
 
 export function cameraFor(shotId: number, f: number): Cam {
@@ -218,9 +226,17 @@ export function cameraFor(shotId: number, f: number): Cam {
   switch (shotId) {
     case 1:
       // S1 cold open: Pak RT FROZEN at the warung door, hand on the
-      // frame. Camera on the lot north edge, warung + spanduk behind him.
+      // frame. Camera DUE WEST of him on the sign's centreline (z -9.5),
+      // looking east — the spanduk sits WHOLE behind him.
+      // [FIX Fase 2] the camera used to sit south-west ([-1.2,1.55,-8.2]):
+      // the 2.55 m north-south spanduk was seen obliquely, its south end
+      // 22° off-axis, so the sign read "WARU…" cut mid-word (pre-viz
+      // pv_50 + qa_prop_readability [BOARD_CLIPPED] 57%). On the
+      // centreline the sign spans ±11.4° (fov 44) — whole. The street
+      // lamp moved 0.5 m north ([3.1,-10.0]) so it is not a pole growing
+      // out of his head on this axis.
       return driftCam(
-        fullCam({ pos: [4.5, 1.55, -5.5], look: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]], fov: 42 }),
+        fullCam({ pos: [-2.0, 1.55, -9.5], look: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]], fov: 44 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -304,17 +320,29 @@ export function cameraFor(shotId: number, f: number): Cam {
       // of him (third distinct ray for his MCUs: SE in S5, S in S7, SW
       // here) — his face stays visible while the pointing arm leads
       // toward the lot.
+      // [FIX Fase 2] camera was [-0.5,1.55,-6.0]: the spanduk's north
+      // edge sat 9% in frame ([BOARD_CLIPPED] f805). 1 m east puts the
+      // whole sign out of frame.
       return driftCam(
-        fullCam({ pos: [-0.5, 1.55, -6.0], look: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]], fov: 42 }),
+        fullCam({ pos: [0.5, 1.55, -6.0], look: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]], fov: 42 }),
         u,
         { push: 0.1, fovDelta: -1.0 },
       );
     case 11: {
       // S11 low close: the CHICKEN waddles east into the coop, slow and
-      // deliberate. The camera tracks the chicken's TRUE position.
+      // deliberate. The camera tracks the chicken's TRUE position from
+      // the WEST (profile view: the bird walks left-to-right toward the
+      // coop door on the right of frame).
+      // [FIX Fase 2] the first build tracked from the SOUTH (camera 2.4 m
+      // south of the bird, look 1.0 m east of it): the bird was 24°
+      // off-axis and OUT of frame at f936/f950 (pre-viz proved it), and
+      // the yard-tree trunk at [4.55, -5.5] sat exactly on the
+      // camera→bird sightline at f868 (qa_occlusion [OCCLUSION_FACE]).
+      // The western track dodges the trunk (it stands south of the
+      // sightline) and the edge rays run north–south, clear of the coop.
       const m = ayamPosAt(f);
       return driftCam(
-        fullCam({ pos: [m.x, 0.9, m.z + 2.4], look: [m.x + 1.0, 0.6, m.z + 0.1], fov: 44 }),
+        fullCam({ pos: [m.x - 2.4, 0.9, m.z], look: [m.x + 0.15, 0.35, m.z], fov: 44 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -346,21 +374,32 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 15:
       // S15 cutaway Alarm Familiaritas block 1: the wall bell starts
       // swinging; "Dan tidak ada ramalan."
+      // [FIX Fase 2] was startPos [-3.0,1.7,144.6] → endPos
+      // [-2.5,1.65,143.8], fov 48 (4.55 m): the S15→S16 cut was not felt
+      // ([SHOT_TOO_SIMILAR] size x1.09, angle 2°). S15 is now the WIDE
+      // establishing (5.56 m, fov 52) so the cut into the S16 medium
+      // reads (size x1.62).
       return parallaxRevealShot({
         subject: [0, 1.35, CUTAWAY_Z],
-        startPos: [-3.0, 1.7, 144.6],
-        endPos: [-2.5, 1.65, 143.8],
+        startPos: [-3.6, 1.7, 145.4],
+        endPos: [-3.1, 1.65, 144.6],
         progress: u,
-        fov: 48,
+        fov: 52,
         t,
       });
     case 16:
       // S16 cutaway block 2: the bell RINGS, the FAMILIAR lamp lights
       // green, the drawer slides open EMPTY; label "ALARM FAMILIARITAS".
+      // [FIX Fase 2] was subject [0.3,1.3,140], startPos [-2.3,1.6,144.2]
+      // → endPos [-1.9,1.55,143.6], fov 48 (4.94 m) — same size as S15.
+      // Now the MEDIUM on the lamps + drawer (subject [0,1.0,140],
+      // 3.75 m, fov 48): both lamps stay in frame (±8.4°) and the drawer
+      // reads at the right (13.5°); the bell drops out of frame left
+      // here (it is established in S15 and returns in S18).
       return parallaxRevealShot({
-        subject: [0.3, 1.3, CUTAWAY_Z],
-        startPos: [-2.3, 1.6, 144.2],
-        endPos: [-1.9, 1.55, 143.6],
+        subject: [0, 1.0, CUTAWAY_Z],
+        startPos: [-1.5, 1.5, 143.4],
+        endPos: [-1.2, 1.45, 143.0],
         progress: u,
         fov: 48,
         t,
@@ -379,12 +418,18 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 18:
       // S18 cutaway block 4: wider slice — bell + both lamps + empty
       // drawer together; caption "Mekanisme masih diperdebatkan".
+      // [FIX Fase 2] was startPos [-3.2,1.7,144.8] → endPos [-2.7,1.65,
+      // 144.0], fov 48 (5.51 m): the S17→S18 cut was not felt
+      // ([SHOT_TOO_SIMILAR] size x1.07, angle 2°). S18 is now the
+      // WIDEST slice (7.30 m, fov 56) so the cut out of the S17
+      // medium reads (size x1.69); bell + lamps + drawer + title all
+      // in frame.
       return parallaxRevealShot({
         subject: [-0.5, 1.4, CUTAWAY_Z],
-        startPos: [-3.2, 1.7, 144.8],
-        endPos: [-2.7, 1.65, 144.0],
+        startPos: [-3.8, 1.7, 146.5],
+        endPos: [-3.3, 1.65, 145.8],
         progress: u,
-        fov: 48,
+        fov: 56,
         t,
       });
     case 19:
@@ -416,9 +461,16 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S22 two-shot pull-back: Bu Siti + frozen Pak RT, the whole warung
       // + street + the same cat crossing in the background. Last frame =
       // the street, NO fade.
+      // [FIX Fase 2] the pull-back used to run [4.0,1.7,-5.0] → [5.0,2.1,
+      // -3.5] (south-east): the end sat 0.04 m south of the yard-tree
+      // canopy's south face (canopy x 2.96..6.38, z -7.15..-3.54, y
+      // 1.51..4.2), so the canopy's south face filled the frame and
+      // qa_occlusion failed [HERO_OCCLUSION] / [OCCLUSION_FACE] at f1925
+      // (both heroes hidden). The pull-back now runs down the WEST side
+      // of the road, clear of the canopy's west edge (x 2.96).
       const k = glide(u);
       return {
-        pos: [lerp(4.0, 5.0, k), lerp(1.7, 2.1, k), lerp(-5.0, -3.5, k)],
+        pos: [lerp(2.5, 1.5, k), lerp(1.7, 2.1, k), lerp(-5.0, -3.0, k)],
         look: [1.2, 1.35, -8.5],
         fov: lerp(50, 55, k),
         roll: 0,
@@ -435,5 +487,5 @@ export function evalCam(f: number): Cam {
 }
 
 export function lowHeroPreviewCam(): Cam {
-  return fullCam({ pos: [4.5, 1.55, -5.5], look: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]], fov: 42 });
+  return fullCam({ pos: [-2.0, 1.55, -9.5], look: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]], fov: 44 });
 }

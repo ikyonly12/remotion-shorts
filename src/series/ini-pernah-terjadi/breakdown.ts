@@ -114,7 +114,7 @@ export const LOCATIONS: LocationBible[] = [
       { id: "kandang_ayam", role: "hero", kind: "coop", x: KANDANG_POS[0], y: 0, z: KANDANG_POS[2], radius: 0.9, height: 1.1, explicitColor: "#8a6a45" },
     ],
     ambientProps: [
-      { id: "lampu_teras_warung", role: "ambient", kind: "street_lamp", x: 3.1, y: 0, z: -9.5, radius: 0.18, height: 2.6, explicitColor: "#3a4048" },
+      { id: "lampu_teras_warung", role: "ambient", kind: "street_lamp", x: 3.1, y: 0, z: -7.5, radius: 0.18, height: 2.6, explicitColor: "#3a4048" }, // [FIX Fase 2] dulu z -10.0 — pv_50: lantern head menutupi "ARU" di spanduk WARUNG KOPI; kini 2 m selatan poros pintu, 21° off-axis di S1 (di luar frame), di luar rentang spanduk (z -10.775..-8.225).
       { id: "pot_anthurium_warung", role: "ambient", kind: "potted_plant", x: 3.4, y: 0, z: -12.2, radius: 0.2, height: 0.68, explicitColor: "#4d6646" },
       { id: "pot_fern_warung", role: "ambient", kind: "potted_plant", x: 3.4, y: 0, z: -6.8, radius: 0.2, height: 0.62, explicitColor: "#4d6646" },
       { id: "tong_sampah_warung", role: "ambient", kind: "trash_can", x: 7.6, y: 0, z: -12.0, radius: 0.2, height: 0.72, explicitColor: "#505a64" },
@@ -123,7 +123,10 @@ export const LOCATIONS: LocationBible[] = [
       // (1.06 < 1.32); at [4.8, -12.2] it clears both (2.79 / 1.40) and
       // stays on the lot terrace, near the warung's north face.
       { id: "bangku_warung", role: "ambient", kind: "bench", x: 4.8, y: 0, z: -12.2, radius: 0.9, height: 0.8, explicitColor: "#8a6a45" },
-      { id: "kursi_plastik_warung", role: "ambient", kind: "chair", x: 4.0, y: 0, z: -8.0, radius: 0.3, height: 0.9, explicitColor: "#3c677d" },
+      // [CUT Fase 2] kursi_plastik_warung [4.0, -8.0] REMOVED: it
+      // overlapped the bench's south edge by 0.15 m and qa_prop_readability
+      // proved it never reads in any still frame ([PROP_NEVER_VISIBLE],
+      // best 0 px) — dead dressing no shot uses.
       { id: "jemuran_warga", role: "ambient", kind: "clothesline", x: -4.5, y: 0, z: -14, radius: 0.5, height: 1.8, explicitColor: "#d8c9a8" },
       { id: "pot_tanaman_pagar", role: "ambient", kind: "potted_plant", x: -3.2, y: 0, z: -6.0, radius: 0.2, height: 0.68, explicitColor: "#4d6646" },
     ],
@@ -181,7 +184,7 @@ const CUTAWAY_MOOD = { timeOfDay: "night" as const, weather: "clear" as const, t
 export const STORY_BEATS: StoryBeat[] = [
   {
     id: 1, label: "Cold Open — Membeku di Pintu Warung", locationId: "street_klaster", mood: LATE_MORNING,
-    camera: { pos: [4.5, 1.55, -5.5], look: [2.0, 1.45, -9.5], fov: 42, roll: 0 },
+    camera: { pos: [-2.0, 1.55, -9.5], look: [2.0, 1.45, -9.5], fov: 44, roll: 0 }, // [FIX Fase 2] dulu [-1.2,1.55,-8.2] (barat-daya) — spanduk 57% in frame, terpotong mid-word ([BOARD_CLIPPED]); kamera kini di centreline spanduk (due west) jadi spanduk utuh di belakangnya. Lampu jalan CC0 digeser ke [3.1,-7.5] (pv_50: di [3.1,-10.0] lantern head menutupi "ARU" di WARUNG KOPI).
     beatIntent: "Hook cold dialogue: Pak RT FROZEN at the warung door, hand on the frame — 'Ini... pernah terjadi.' No narrator, no explanation; the warung + spanduk behind him.",
     speakingActor: { id: "pak_rt", pos: PAK_RT_BASE, isDialogue: true },
     maxSinglePoseSec: 1.7,
@@ -224,7 +227,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 6, label: "Ramalan 2 — Ayam Bakal Lepas", locationId: "street_klaster", mood: MORNING_MIST,
-    camera: { pos: [-0.5, 1.55, -6.0], look: [2.0, 1.45, -9.5], fov: 42, roll: 0 },
+    camera: { pos: [0.5, 1.55, -6.0], look: [2.0, 1.45, -9.5], fov: 42, roll: 0 }, // [FIX Fase 2] dulu [-0.5,1.55,-6.0] — spanduk 9% in frame ([BOARD_CLIPPED] f805); 1 m ke timur, spanduk utuh keluar frame.
     beatIntent: "Pak RT (recovered, standing) POINTS south-east at the chicken on the lot: 'Ayam itu bakal lepas dari kandang!' — then the chicken waddles east into the coop by itself: 'Ayamnya masuk kandang sendiri, pelan-pelan, kayak pulang kerja.' — beat camera is the S10 MCU (the chicken is the S11 low shot).",
     speakingActor: { id: "pak_rt", pos: PAK_RT_BASE, isDialogue: true },
     maxSinglePoseSec: 1.7,
@@ -234,7 +237,7 @@ export const STORY_BEATS: StoryBeat[] = [
   {
     id: 7, label: "Ayam Masuk Kandang Sendiri", locationId: "street_klaster", mood: MORNING_MIST,
     camera: { pos: [4.5, 0.9, -4.5], look: [5.5, 0.6, -6.9], fov: 44, roll: 0 },
-    beatIntent: "Low close: the CHICKEN waddles east across the lot into the coop (6.5, 0, -6.8), slow and deliberate — the second prediction fails backwards on screen.",
+    beatIntent: "Low close: the CHICKEN waddles east across the lot to the coop door (5.6, 0, -6.8), slow and deliberate — the second prediction fails backwards on screen. [FIX Fase 2: dulu ke (6.5, 0, -6.8) di DALAM kandang — look/edge rays masuk kotak kandang, occlusion gagal.]",
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { pak_rt: "gagal_lagi" },
@@ -259,7 +262,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 10, label: "Edukasi 1 — Alarm Familiaritas", locationId: "cutaway_alarm", mood: CUTAWAY_MOOD,
-    camera: { pos: [-3.0, 1.7, 144.6], look: [0, 1.35, 140], fov: 48, roll: 0 },
+    camera: { pos: [-3.6, 1.7, 145.4], look: [0, 1.35, 140], fov: 52, roll: 0 }, // [FIX Fase 2] dulu [-3.0,1.7,144.6] fov 48 (4.55 m) — cut S15→S16 tidak terasa ([SHOT_TOO_SIMILAR]); S15 kini wide establishing (5.56 m, fov 52).
     beatIntent: "Cutaway ALARM FAMILIARITAS block 1: the wall bell starts swinging — 'Dan tidak ada ramalan.' — then the bell RINGS, the FAMILIAR lamp lights green, the drawer slides open EMPTY — 'Yang ada cuma deja vu: alarm familiaritas otak menyala, tanpa ingatan yang bisa ditunjuk.' Label 'ALARM FAMILIARITAS' in frame.",
     requiredInFrameProps: ["rig_alarm_familiaritas"],
     xfade: 0,
