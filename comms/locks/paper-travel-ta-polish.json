@@ -1,0 +1,15 @@
+{
+  "area": "paper-travel-ta-polish",
+  "owner": "antigravity",
+  "paths": [
+    "config/paper_map.json",
+    "config/paper_dressing.json",
+    "src/core/paperMap.ts",
+    "src/core/paperDressing.ts",
+    "src/core/paperTravel.ts",
+    "comms/antigravity.md"
+  ],
+  "since": "2026-12-07T15:25:36Z",
+  "expires": "2026-12-07T17:25:36Z",
+  "note": "Polish T-A label sizes, hide labels in T-B, widen T-A blooms, lift cloud sky fill, clear set fg wing margin"
+}
