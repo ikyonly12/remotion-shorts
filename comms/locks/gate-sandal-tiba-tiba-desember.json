@@ -1,0 +1,10 @@
+{
+  "area": "gate-sandal-tiba-tiba-desember",
+  "owner": "muse",
+  "paths": [
+    "experience/lessons.d/muse/"
+  ],
+  "since": "2026-12-07T04:52:16Z",
+  "expires": "2026-12-09T04:52:16Z",
+  "note": "Fix round tiba-tiba-desember: sandal sole+strap feature check di qa_prop_readability + lesson L-MUS (gate_change)"
+}
