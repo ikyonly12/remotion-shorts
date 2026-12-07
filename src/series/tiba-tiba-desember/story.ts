@@ -3,7 +3,7 @@
 // (tiba-tiba-desember, 64.42 s @ 30fps = 1933f).
 //
 // TIMING — REAL (from the real ElevenLabs `voice/words.json`: 148 kata
-// naskah / 149 token alignment, last word ends 64.42 s, 2.34 w/s).
+// naskah / 148 token alignment, last word ends 64.42 s, 2.34 w/s).
 // Every shot starts on the first word of its phrase and ends on the next
 // shot's first word, so inter-beat pauses ride on the outgoing shot's
 // tail (jamu-air-gula / mau-uduk-gak retime precedent). Shot starts are
@@ -38,11 +38,13 @@ import {
   ShotSpec,
   clamp01,
   crashZoomShot,
+  cutawayBrollShot,
   glide,
   lerp,
   orbitArcShot,
   parallaxRevealShot,
   rackFocusDof,
+  speakerCloseShot,
 } from "../../core/camera";
 import { WordTiming } from "../../core/Subtitles";
 import {
@@ -183,8 +185,14 @@ export function cameraFor(shotId: number, f: number): Cam {
       };
     }
     case 4:
-      // S4 resolutions A: crash zoom on Pak RT reading the list.
-      return crashZoomShot({ target: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]], fromPos: [1.2, 1.6, -1.0], fromFov: 50, toFov: 36, progress: u, t });
+      // S4 resolutions A: speaker close-up on Pak RT reading the list
+      // aloud (L3, v3 excited) — the list-reading IS the dialogue beat,
+      // so the speakerCloseShot MCU is the honest grammar here, not a
+      // second crash zoom (S1 already owns whip_pan). [ITEM 9.2
+      // 2026-12-07]: this re-frame adds the 4th camera family
+      // (speaker_mcu) for [V3_CRAFT_HARD_GATE:CAMERA_ENTROPY]; framing
+      // only — words/timing/frames untouched.
+      return speakerCloseShot({ speakerBase: PAK_RT_BASE, dist: 2.65, progress: u, t });
     case 5:
       // S5 resolutions B: closer lateral parallax (different azimuth from
       // S4 — the cut clears the angle axis).
@@ -263,8 +271,18 @@ export function cameraFor(shotId: number, f: number): Cam {
       };
     }
     case 23:
-      // S23 edu C: board detail ("1 JANUARI = HALAMAN BARU") parallax.
-      return parallaxRevealShot({ subject: [PAPAN_TULIS_POS[0], 1.5, PAPAN_TULIS_POS[2]], startPos: [8.0, 1.5, -2.0], endPos: [10.0, 1.5, -2.0], progress: u, t });
+      // S23 edu C: CUTAWAY B-roll of the mechanism — a slow arc around
+      // the edu board's "1 JANUARI = HALAMAN BARU" line. The fresh page
+      // IS the visualisation of the fresh-start effect (a new page =
+      // no memory trace of the old year), and the shot already functioned
+      // as actor-free B-roll under narrator VO (BLUEPRINT: no actor in
+      // frame); only its grammar was parallax. [ITEM 9.3 2026-12-07]:
+      // re-typed to cutawayBrollShot for [V3_CRAFT_HARD_GATE:CUTAWAY] —
+      // no new shot, no timing change. Arc r3.5 / fov 50 keeps the whole
+      // 1.6 m board in the 9:16 frame (1.84 m horizontal extent) at the
+      // same ~37% frame-height readability as the old parallax; the arc
+      // stays east of Pak RT (x 7.6) so he never intrudes.
+      return cutawayBrollShot({ center: [PAPAN_TULIS_POS[0], 1.05, PAPAN_TULIS_POS[2]], radius: 3.5, height: 1.05, arcStartRad: -0.2, arcEndRad: 0.2, fov: 50, progress: u });
     case 24:
       // S24 payoff: small orbit around Pak RT writing the new list on
       // the terrace (timeJump sore — afternoon light, different staging).

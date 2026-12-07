@@ -44,7 +44,7 @@ LEGACY_BUILTINS = {"bridge", "town", "lampu"}
 CONTEXT_DOMAIN_RULES: dict[str, tuple[str, list[str]]] = {
     "bengkel": (r"\bbengkel\b|\btambal ban\b|\bmontir\b|\boli\b", ["wrench", "drill", "tyre", "generator", "bengkel", "workshop", "rollershutter", "barrel"]),
     "pasar": (r"\bpasar\b|\blapak\b|\bsayur\b|\bpedagang\b", ["market", "stall", "bananas", "crate", "cardboard", "cart", "pasar", "cashregister"]),
-    "warung": (r"\bwarung\b|\bkedai\b|\bkopi\b|\bgorengan\b|\bbakso\b", ["warung", "coffeecart", "kettle", "stove", "stall", "cart", "wooden_chair", "wooden_table"]),
+    "warung": (r"\bwarung\b|\bkedai\b|\bkopi\b|\bgorengan\b|\bbakso\b", ["warung", "coffeecart", "kettle", "stove", "stall", "cart", "wooden_chair", "wooden_table", "cangkir"]),  # "cangkir" (L-MUS-016): SCRIPT.md "kopi/ngopi" memicu domain ini tapi dunia yang sah-sah saja punya cangkir_kopi, bukan warung utuh — token list tidak mengenal kata Indonesianya (false positive substansi, hard fail harfiah).
     "sekolah": (r"\bsekolah\b|\bkelas\b|\bguru\b|\bmurid\b", ["school", "classroom", "schoolchair", "schooldesk", "chalkboard"]),
     "sungai_pantai": (r"\bdermaga\b|\bpantai\b|\bnelayan\b|\bperahu\b|\bsungai\b", ["pier", "boat", "canoe", "stilt", "water", "boulder", "coast"]),
     "sawah_kebun": (r"\bsawah\b|\bkebun\b|\bpetani\b|\bpanen\b|\bsaung\b", ["bamboo", "mud", "fern", "shrub", "boulder", "sawah", "saung", "limasan"]),

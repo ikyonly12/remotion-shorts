@@ -299,8 +299,8 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 3, label: "Resolusi Gagah Dibacakan", locationId: "balai_desa", mood: MORNING_MIST,
-    camera: { pos: [0.3, 1.55, -1.8], look: [0.6, 1.4, -3.3], fov: 38, roll: 0 },
-    beatIntent: "Crash zoom + MCU Pak RT membacakan resolusi dengan gagah (L3, v3 excited); warga makin datar tiap resolusi. Beat camera is the S4 crash-zoom end.",
+    camera: { pos: [0.85, 1.4, -0.79], look: [0.63, 1.32, -3.3], fov: 39, roll: 0 },
+    beatIntent: "Speaker close-up MCU Pak RT membacakan resolusi dengan gagah (L3, v3 excited); warga makin datar tiap resolusi. [ITEM 9.2 2026-12-07] Beat camera is the S4 speakerCloseShot mid-shot (was crash zoom — S1 already owns whip_pan; the list-reading is the dialogue beat, so speaker_mcu is the honest 4th family).",
     speakingActor: { id: "pak_rt", pos: PAK_RT_BASE, isDialogue: true },
     maxSinglePoseSec: 1.7,
     xfade: 0,
@@ -335,7 +335,7 @@ export const STORY_BEATS: StoryBeat[] = [
   {
     id: 7, label: "Mekanisme — Holiday Paradox + Fresh Start Effect", locationId: "ruang_rapat", mood: MORNING_MIST,
     camera: { pos: [9, 1.6, 0.5], look: [9, 1.4, -5.0], fov: 44, roll: 0 },
-    beatIntent: "Edu di papan tulis (BUKAN cutaway rig terpisah): 'RUTINITAS SAMA = JEJAK TIPIS' + '1 JANUARI = HALAMAN BARU'. Narator VO (L7, v2) menjelaskan holiday paradox lalu fresh start effect; Pak RT mendengarkan di samping papan. Buktinya sudah tampil di montase barusan. Beat camera is the S21 wide.",
+    beatIntent: "Edu di papan tulis: 'RUTINITAS SAMA = JEJAK TIPIS' + '1 JANUARI = HALAMAN BARU'. Narator VO (L7, v2) menjelaskan holiday paradox lalu fresh start effect; Pak RT mendengarkan di samping papan. [ITEM 9.3 2026-12-07] S23 is a cutawayBrollShot arc on the board — the fresh page IS the mechanism visualisation (B-roll, no actor in frame); S21 stays the edu wide. Buktinya sudah tampil di montase barusan. Beat camera is the S21 wide.",
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { pak_rt: "dengar_edu" },
