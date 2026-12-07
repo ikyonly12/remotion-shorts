@@ -11,7 +11,7 @@ same-subject pairs (+ montage month cuts, identical framing, timeJump).
 | Shot | Frames | Speaker & Spoken Words | Subject & Sightline Action | Mouths Closed Rule | Camera, Transition & DoF Target |
 |---|---|---|---|---|---|
 | S1 | f0-f110 | narator VO: "Setahun ngapain aja ya... tiba-tiba Desember!" | Pak RT at calendar base, stares at "1 DESEMBER", turns to camera | Pak RT: mouth closed (dash) throughout, VO only | crashZoom 54→36 / cut (opening) / DoF f0 focus kalender base |
-| S2 | f110-f199 | narator VO: "Satu Desember, di balai desa, rapat akhir tahun." | Wide rapat: Pak RT opens book at table, warga seated facing him | All actors: mouths closed (dash), VO only | parallax lateral / dissolve 12 / DoF f110 focus table |
+| S2 | f110-f199 | narator VO: "Satu Desember, di balai desa, rapat akhir tahun." | Wide rapat (cross-axis): camera slides along west wall looking EAST across table — Pak RT opens book, warga seated facing him | All actors: mouths closed (dash), VO only | parallax lateral (west→east look) / dissolve 12 / DoF f110 focus table |
 | S3 | f199-f344 | narator VO: "Pak RT membuka buku resolusi Januari di depan warga, lalu membacakan satu-satu." | MCU Pak RT opening book, eyes down to pages | All actors: mouths closed (dash), VO only | push-in glide / cut / DoF f199 focus Pak RT |
 | S4 | f344-f463 | pak_rt: "Olahraga tiap pagi, berhenti ngopi, belajar bahasa Inggris," | MCU Pak RT reads resolutions, head up, gesturing at book | Bu Siti, Joko, crowd: mouths closed (dash) | crashZoom 50→36 / cut / DoF f344 focus Pak RT |
 | S5 | f463-f575 | pak_rt: "bangun subuh, nabung sepuluh juta, menanam cabai!" | Closer lateral on Pak RT, book in frame | Bu Siti, Joko, crowd: mouths closed (dash) | parallax lateral / cut / DoF f463 focus Pak RT |

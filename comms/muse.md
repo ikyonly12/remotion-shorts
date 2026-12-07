@@ -6,6 +6,33 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-07 10:23 WIB — Preflight fix tiba-tiba-desember — items 1-7 FIXED, item 8 WAIVED, item 9 (anti-laziness) BLOCKER baru
+
+- HEAD at writing: `751957d`
+
+Preflight fix episode tiba-tiba-desember (koordinator sesi 4216c577). Semua item 1-7 FIXED + terverifikasi; item 8 WAIVER terdokumentasi; ditemukan blocker baru item 9 (anti-laziness, pre-existing, perlu keputusan koordinator). Audio TIDAK berubah: voice.wav c3a1e829..., mix.wav af375ea8... (re-run mix byte-identik, 64.40s, -14.20 LUFS). Kata/timing terkunci tetap: 148 kata, 25 shot, TOTAL 1933f.
+
+1. qa_camera 6->0 (warnings=1, pre-existing FOV spread). S20 subject pak_rt -> sandal_baru + transition cut -> dissolve 12f. S24: JOKO_TERAS_BASE [1.5,0,3.4] -> [0.7,0,2.9], orbit centre -> midpoint [0.35,1.1,3.2], radius 2.6 -> 3.0, lookYOffset -0.3 (juga memperbaiki BOARD_CLIPPED S24).
+2. qa_occlusion 20->0 (warnings 25->0). Root cause: scripts/qa_geometry.mjs mengekstrak box street SEBELUM rootGroup.updateMatrixWorld(true) (l.616) -> offset +24 hilang, rumah phantom menutupi ruang rapat. Fix 1 baris + komentar. Self-test PASS; regression adu-sawer tetap 0/0.
+3. qa_prop_readability 2->0 PASS (16 props). papan_tulis_edu: label plane tipis di dalam group (boardMesh tetap di root — memindahkannya membangkitkan bug phantom-board). sandal_putus: REGRESI ditemukan saat preflight penuh — posisi kaki barat-daya [-0.8,-1.92] ternyata TIDAK PERNAH lolos (probe: hanya S24/S25 in-frame, semua sinar terhalang — S24 oleh atap teras y2.43-3.07, S25 oleh dinding selatan aula; di semua shot aula 14.4 deg off-axis vs half-FOV 12.2 deg). Dipindah ke muka selatan meja [0,0,-1.86] (tengah sumbu pandang montase, 0 deg off-axis): probe CLEAR 159 px (S2) / 193 px (montase), gate PASS.
+4. qa_breakdown 66->0, valid=true. Aula + ruang rapat dikeluarkan dari heroProps (container, bukan furnitur — 48 CLEARANCE + 2 SILHOUETTE false positive); kalender/papan/bendera dangling support dihapus; payung scaleVsHead 5.0; cc0AssetsUsed ["metal_trash_can","anthurium_botany_01"]; hazardCorridors teras + halaman (street +24, halfWidth 2.1); beat 8 camera = orbit-mid.
+5. qa_cast_gender 2->0 PASS, TANPA re-sintesis. Investigasi membuktikan audio sudah benar: voice_direction.py resolve_voice_key mengabaikan field voice line dan memakai locked cast (pak_rt->id_bapak_tegas, bu_siti->id_ibu_gosip); voice_meta lines_sha cocok + re-compile 9 line MATCH. Fix deklaratif saja: voice fields L3/L5/L6 di lines.json + re-stamp lines_sha c52d1fa3... (audio untouched).
+6. qa_floor_plan [NO_CROSS_AXIS] -> PASS (123 north / 1 south / 1 east-west). S2 jadi cross-axis wide: kamera meluncur di dinding barat melihat ke TIMUR melintasi meja (subject [0.3,1.25,-2.9], start/end [-3.4,1.7,-0.8]->[-3.4,1.7,-3.6]); beat 2 camera diselaraskan (mid-slide, fov 44).
+7. qa_lipsync 3 FAIL -> 3 [LIPSYNC_TAG_GAP] WARN (bukan FAIL); token WARN 148 vs 149 HILANG. Root cause: pronounce.py regroup() menghitung unit [tag] dalam `need` padahal alignment sudah difilter tag-nya -> count mismatch -> spoken token bocor ke words.json (L7 "RT" -> "er"+"té"), drift 148/149 menonaktifkan exception L176. Fix root: regroup() skip tag units + self-test (L-MUS-015). Fix data: words.json merge "er"+"té" -> "RT" (55.2793-55.4923, 149->148 token, audio untouched). qa_voice_acting PASS (148 kata, wps 2.32).
+8. qa_shot_contrast 11 weak S6->S17: WAIVER (bukan fix). Montase locked-off disengaja, disetujui user. Waiver ditulis di story.ts (komentar di blok montase) + di sini. SYARAT: readability tiap bulan HARUS terverifikasi di stills QA — bila satu bulan tidak terbaca, waiver BATAL dan montase harus diperbaiki.
+
+ITEM 9 — BLOCKER BARU (pre-existing, ditemukan karena preflight penuh kini mencapai gate ini): check_v3_anti_laziness_gates 3 hard errors, SEMUANYA pre-existing (HEAD story.ts sudah hanya 3 family kamera, 0 cutaway; SCRIPT.md "kopi/ngopi" memicu rule warung, world tidak punya token list-nya):
+  - [SCRIPT_TO_WORLD_FIT] SCRIPT.md menyebut kopi/ngopi >=2x tapi world/breakdown tak punya token warung/coffeecart/kettle/stove/stall/cart/wooden_chair/wooden_table. Catatan: dunia PUNYA cangkir_kopi + meja kayu — token list gate tidak mengenal "cangkir"/"meja" (false positive secara substansi, hard fail secara harfiah). Opsi: tambah token ke gate (shared-gate change, perlu lock + keputusan) / tambah struktur warung (ubah dunia) / waiver.
+  - [V3_CRAFT_HARD_GATE:CAMERA_ENTROPY] hanya 3 family (foreground_frame, whip_pan, orbit_arc), perlu >=4. Opsi: implementasi ulang satu shot dengan family ke-4 (mis. speakerCloseShot) — mengubah framing shot, perlu keputusan.
+  - [V3_CRAFT_HARD_GATE:CUTAWAY] tidak ada cutawayBrollShot. Opsi: tambah shot cutaway — mengubah struktur 25 shot / TOTAL 1933f yang terkunci, perlu keputusan.
+  TIDAK diperbaiki di sini: ketiganya di luar mandat item 1-8 dan masing-masing mengubah build yang terkunci. Full preflight TIDAK BISA mencetak [PREFLIGHT PASS] sampai item 9 diputuskan.
+
+PREFLIGHT PENUH 2x (final state, identik): semua gate PASS kecuali item 8 (waived) + item 9 (blocker). Run #1 dan #2 sama-sama berhenti di qa_shot_contrast. Gate yang lolos: voice acting PASS, audio -14.20 LUFS 64.40s, subtitles PASS (67 chunks, 148 kata), camera 0 fail, occlusion 0/0, sightline PASS, contract PASS, scene physics PASS, rider grip PASS, wide readability PASS, prop readability PASS (16), breakdown valid=true 0 violations, world audit PASS, world collapse PASS, set logic PASS, set novelty PASS, archetype PASS, scale PASS, transitions failures=0 (warnings=4, kelas same-location-dissolve-12f yang sudah ada), blueprint PASS, story variety PASS, far-field PASS, cast gender PASS, site plan PASS, floor plan PASS, lipsync WARN-only. tsc exit 0; eslint 0 errors (24 warnings pre-existing).
+
+Lesson baru: experience/lessons.d/muse/L-MUS-015_PRONOUNCE_REGROUP_TAG_LEAK.json (regroup tag-count bug; gate: pronounce --self-test + qa_lipsync L176; fix: scripts/pronounce.py + words.json merge).
+Locks: series-tiba-tiba-desember, root-reg-tiba-tiba-desember, gate-geometry-fix-tiba (koordinator); pronounce-regroup-tag-fix (muse, baru, untuk fix regroup).
+Files: scripts/qa_geometry.mjs, scripts/pronounce.py, src/series/tiba-tiba-desember/{story,breakdown,world}.ts, BLUEPRINT.md, voice/{lines,words}.json, voice_meta.json, experience/lessons.d/muse/L-MUS-015_*.json. Commit lokal menyusul (koordinator yang push).
+
 ## 2026-12-07 10:08 WIB — B2 parallel stills LIVE (Fase 1 complete)
 
 - HEAD at writing: `bd53ca3`

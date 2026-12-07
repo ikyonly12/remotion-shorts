@@ -47,6 +47,7 @@ import {
 import { WordTiming } from "../../core/Subtitles";
 import {
   BU_SITI_BASE,
+  JOKO_TERAS_BASE,
   MONTAGE_CAM_FOV,
   MONTAGE_CAM_LOOK,
   MONTAGE_CAM_POS,
@@ -95,7 +96,7 @@ export const SHOTS: ShotSpec[] = [
   { id: 17, a: 876, b: 924, light: "indoor", scene: "balai_desa", subject: "pak_rt", transition: "cut", timeJump: true },
   { id: 18, a: 924, b: 1087, light: "indoor", scene: "balai_desa", subject: "bu_siti", transition: "dissolve", dissolveFrames: 12 },
   { id: 19, a: 1087, b: 1165, light: "indoor", scene: "balai_desa", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 20, a: 1165, b: 1285, light: "indoor", scene: "balai_desa", subject: "pak_rt", transition: "cut" },
+  { id: 20, a: 1165, b: 1285, light: "indoor", scene: "balai_desa", subject: "sandal_baru", transition: "dissolve", dissolveFrames: 12 },
   { id: 21, a: 1285, b: 1452, light: "indoor", scene: "ruang_rapat", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
   { id: 22, a: 1452, b: 1550, light: "indoor", scene: "ruang_rapat", subject: "pak_rt", transition: "cut" },
   { id: 23, a: 1550, b: 1640, light: "indoor", scene: "ruang_rapat", subject: "pak_rt", transition: "cut" },
@@ -164,9 +165,13 @@ export function cameraFor(shotId: number, f: number): Cam {
       return crashZoomShot({ target: [PAK_RT_KALENDER_BASE[0], 1.45, PAK_RT_KALENDER_BASE[2]], fromPos: [0.6, 1.6, -2.4], fromFov: 54, toFov: 36, progress: u, t });
     }
     case 2:
-      // S2 setup wide: lateral parallax reveal of the rapat table +
-      // warga crowd (cut vs S1: size + azimuth, qa_shot_contrast).
-      return parallaxRevealShot({ subject: [0, 1.2, -3.0], startPos: [-2.2, 1.7, 1.0], endPos: [2.2, 1.7, 1.0], progress: u, t });
+      // S2 setup wide: cross-axis lateral slide along the west wall,
+      // looking EAST across the rapat table (qa_floor_plan cross-axis
+      // sample — the only south/east-west look in the episode; all other
+      // shots look north). Aim [0.3,1.25,-2.9] is the midpoint between
+      // the table centre and Pak RT, so both stay in the 9:16 frame at
+      // every slide position (probe-verified worst |ndc| 0.76).
+      return parallaxRevealShot({ subject: [0.3, 1.25, -2.9], startPos: [-3.4, 1.7, -0.8], endPos: [-3.4, 1.7, -3.6], progress: u, t });
     case 3: {
       // S3 setup MCU: slow push-in on Pak RT opening the resolution book.
       const k = glide(u);
@@ -201,6 +206,12 @@ export function cameraFor(shotId: number, f: number): Cam {
       // ignored. The hard cut between months IS the device; the month
       // changes via narration + the flipped calendar page + MONTASE_MONTHS
       // deltas in world.ts. Never "fix" this with a drift.
+      // [WAIVER qa_shot_contrast 2026-12-07, koordinator]: the 11 weak
+      // S6→S17 cuts are this user-approved locked-off concept, NOT a
+      // defect — DO NOT convert to dissolve/camera movement. CONDITION:
+      // each month's readability MUST be verified at stills QA; if a
+      // still shows a month unreadable, this waiver is VOID and the
+      // montage must be fixed.
       return {
         pos: [MONTAGE_CAM_POS[0], MONTAGE_CAM_POS[1], MONTAGE_CAM_POS[2]],
         look: [MONTAGE_CAM_LOOK[0], MONTAGE_CAM_LOOK[1], MONTAGE_CAM_LOOK[2]],
@@ -257,7 +268,17 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 24:
       // S24 payoff: small orbit around Pak RT writing the new list on
       // the terrace (timeJump sore — afternoon light, different staging).
-      return orbitArcShot({ center: [MEJA_TERAS_POS[0], 1.1, MEJA_TERAS_POS[2]], radius: 2.6, height: 1.6, startDeg: -30, endDeg: 25, progress: u, t });
+      // Orbit centre is the MIDPOINT of the two actors + table (not the
+      // table alone): with the old centre [0, 3.5] Joko stood 1.5 m off
+      // the orbit axis and his head left the 9:16 frame at every u
+      // (ndc x 1.46->2.52, qa_camera G11). Joko now stands beside Pak RT
+      // on the table's north side (JOKO_TERAS_BASE [0.7, 2.9]) and the
+      // orbit circles their midpoint, radius 3.0 — both heads + the book
+      // stay in frame at u=0/0.5/1 (worst head-box |ndc| 0.76).
+      // lookYOffset -0.3 (look slightly down at the table): without it the
+      // meeting-room board's top-west corner dips into the frame at u~0
+      // (27% of its text face, cut mid-word — [BOARD_CLIPPED]).
+      return orbitArcShot({ center: [(PAK_RT_TERAS_BASE[0] + JOKO_TERAS_BASE[0]) / 2, 1.1, (PAK_RT_TERAS_BASE[2] + MEJA_TERAS_POS[2]) / 2], radius: 3.0, height: 1.6, startDeg: -30, endDeg: 25, lookYOffset: -0.3, progress: u, t });
     case 25:
       // S25 open question: wide lateral across the halaman at dusk —
       // Pak RT + Joko + Bu Siti facing camera (south).

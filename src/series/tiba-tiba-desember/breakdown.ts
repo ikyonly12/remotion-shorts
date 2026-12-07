@@ -64,8 +64,9 @@
 // Ruang rapat: x 6..12, z -6..2 (ruang samping, papan tulis di dinding
 // utara). Teras: x -4..4, z 2..6 (lantai teras, atap limasan menjorok).
 // Halaman: x -8..8, z 6..16 (tanah + rumput, pohon kelapa di tepi).
-// Pintu utama aula di dinding selatan (z=2, x=-3.2) — sandal putus
-// tergeletak di sana; jendela timur aula di x=3.9 (cahaya masuk).
+// Pintu utama aula di dinding selatan (z=2, x=-3.2); jendela timur aula
+// di x=3.9 (cahaya masuk). Sandal putus bersandar di muka selatan meja
+// rapat [0, -1.86] (bukan di pintu).
 import { LocationBible, StoryBeat, StoryBreakdown } from "../../core/sceneBlueprint";
 import { V3 } from "../../core/camera";
 
@@ -117,7 +118,7 @@ export const CROWD_POS: V3[] = [
 ];
 export const PAK_RT_RAPAT_BASE: V3 = [7.6, 0, -3.2];
 export const PAK_RT_TERAS_BASE: V3 = [0, 0, 2.9];
-export const JOKO_TERAS_BASE: V3 = [1.5, 0, 3.4];
+export const JOKO_TERAS_BASE: V3 = [0.7, 0, 2.9]; // S24: stands beside seated Pak RT on the table's north side, reporting — NOT 1.5 m east of the table (old [1.5, 0, 3.4] put his head outside the 9:16 orbit frame at every u, qa_camera G11 ndc x 1.46->2.52).
 export const PAK_RT_HALAMAN_BASE: V3 = [0, 0, 10];
 export const JOKO_HALAMAN_BASE: V3 = [1.2, 0, 10];
 export const BU_SITI_HALAMAN_BASE: V3 = [-1.2, 0, 10];
@@ -127,7 +128,7 @@ export const BUKU_RESOLUSI_POS: V3 = [0.45, 0.8, -2.75];
 export const CANGKIR_POS: V3 = [-0.45, 0.8, -2.25];
 export const KORAN_POS: V3 = [-0.45, 0.8, -2.8];
 export const SANDAL_BARU_POS: V3 = [0.55, 0.8, -2.05];
-export const SANDAL_PUTUS_POS: V3 = [-3.2, 0, 0.5];
+export const SANDAL_PUTUS_POS: V3 = [0, 0, -1.86]; // leaning against the meeting table's SOUTH FACE centre (sole out, toe up; top end touches the face at z=-1.9). The SW-leg spot [-0.8,-1.92] FAILED qa_prop_readability [PROP_NEVER_VISIBLE]: its bbox centre sat behind the table leg from every southern camera (all 3 gate rays blocked) AND 14.4 deg off the montage look axis vs the 9:16 horizontal half-FOV of 12.2 deg, so it was out of frame in every aula shot; the only in-frame samples were S24 (blocked by the teras roof slab) and S25 (blocked by the aula south wall). This spot is 0 deg off-axis in the montage wide and its rays from the south clear the table edge. Old flat-by-the-door [-3.2, 0, 0.5] was never in frame (6 px; the gate measures bbox VERTICAL extent and a flat sandal is only 0.025 m tall).
 export const PAYUNG_POS: V3 = [-3.7, 0, -4.5];
 export const KIPAS_POS: V3 = [3.2, 0, -4.8];
 export const BENDERA_POS: V3 = [2.5, 2.2, -5.85];
@@ -151,18 +152,25 @@ export const LOCATIONS: LocationBible[] = [
     surfaces: [
       { id: "lantai_balai", kind: "ground", topY: 0, xMin: -4, xMax: 4, zMin: -6, zMax: 2 },
     ],
+    // NOTE: the room shells (aula_balai, ruang_rapat_gedung) are NOT
+    // heroProps here — they are the CONTAINER, not furniture: a 4.5 m
+    // radius room makes every prop inside it "overlap" it (48 CLEARANCE +
+    // 2 SILHOUETTE false violations), and no shipped episode declares a
+    // room shell (adu-sawer / hampir-menang / harbolnas / mau-uduk-gak all
+    // pass with 0). The shells stay registered in world.ts
+    // (defineHeroProp + qa_prop_readability) — only the clearance model
+    // stops pretending they are furniture.
     heroProps: [
-      { id: "aula_balai", role: "hero", kind: "structure", x: 0, y: 0, z: -2, radius: 4.5, height: 3.5, explicitColor: "#e6dcc3" },
       { id: "meja_balai", role: "hero", kind: "table", x: MEJA_BALAI_POS[0], y: 0, z: MEJA_BALAI_POS[2], radius: 0.9, height: 0.8, explicitColor: "#6e4a2e" },
-      { id: "kalender_dinding", role: "hero", kind: "board", x: KALENDER_POS[0], y: 0, z: KALENDER_POS[2], radius: 0.5, height: 1.9, explicitColor: "#b94a48", support: { relation: "on-top-of", targetId: "aula_balai" } },
+      { id: "kalender_dinding", role: "hero", kind: "board", x: KALENDER_POS[0], y: 0, z: KALENDER_POS[2], radius: 0.5, height: 1.9, explicitColor: "#b94a48" },
       { id: "buku_resolusi", role: "hero", kind: "book", x: BUKU_RESOLUSI_POS[0], y: 0.8, z: BUKU_RESOLUSI_POS[2], radius: 0.25, height: 0.06, explicitColor: "#2f4157", support: { relation: "on-top-of", targetId: "meja_balai" } },
       { id: "cangkir_kopi", role: "hero", kind: "mug", x: CANGKIR_POS[0], y: 0.8, z: CANGKIR_POS[2], radius: 0.09, height: 0.12, explicitColor: "#f2ead8", support: { relation: "on-top-of", targetId: "meja_balai" } },
       { id: "koran", role: "hero", kind: "book", x: KORAN_POS[0], y: 0.8, z: KORAN_POS[2], radius: 0.2, height: 0.02, explicitColor: "#e8eef3", support: { relation: "on-top-of", targetId: "meja_balai" } },
       { id: "sandal_baru", role: "hero", kind: "footwear", x: SANDAL_BARU_POS[0], y: 0.8, z: SANDAL_BARU_POS[2], radius: 0.15, height: 0.08, explicitColor: "#3f7a4e", support: { relation: "on-top-of", targetId: "meja_balai" } },
-      { id: "sandal_putus", role: "hero", kind: "footwear", x: SANDAL_PUTUS_POS[0], y: 0, z: SANDAL_PUTUS_POS[2], radius: 0.15, height: 0.06, explicitColor: "#7a5c38" },
-      { id: "payung", role: "hero", kind: "umbrella", x: PAYUNG_POS[0], y: 0, z: PAYUNG_POS[2], radius: 0.12, height: 1.1, explicitColor: "#b94a48" },
+      { id: "sandal_putus", role: "hero", kind: "footwear", x: SANDAL_PUTUS_POS[0], y: 0, z: SANDAL_PUTUS_POS[2], radius: 0.15, height: 0.26, explicitColor: "#7a5c38", support: { relation: "attached-to", targetId: "meja_balai" } },
+      { id: "payung", role: "hero", kind: "umbrella", x: PAYUNG_POS[0], y: 0, z: PAYUNG_POS[2], radius: 0.12, height: 1.1, explicitColor: "#b94a48", scaleVsHead: 5.0 }, // furled umbrella leaning on the wall (no open canopy span to measure): 1.1 m shaft / 0.22 m canonical head width (qa_camera head box ±0.11 m) = 5.0x — full-size, not a toy.
       { id: "kipas_angin", role: "hero", kind: "fan", x: KIPAS_POS[0], y: 0, z: KIPAS_POS[2], radius: 0.3, height: 1.3, explicitColor: "#5f8a6a" },
-      { id: "bendera_17an", role: "hero", kind: "flag", x: BENDERA_POS[0], y: 2.2, z: BENDERA_POS[2], radius: 0.2, height: 0.5, explicitColor: "#b94a48", support: { relation: "attached-to", targetId: "aula_balai" } },
+      { id: "bendera_17an", role: "hero", kind: "flag", x: BENDERA_POS[0], y: 2.2, z: BENDERA_POS[2], radius: 0.2, height: 0.5, explicitColor: "#b94a48" },
     ],
     ambientProps: [
       { id: "pot_anthurium_barat", role: "ambient", kind: "potted_plant", x: POT_BALAI_BARAT_POS[0], y: 0, z: POT_BALAI_BARAT_POS[2], radius: 0.2, height: 0.68, explicitColor: "#4d6646" },
@@ -177,7 +185,7 @@ export const LOCATIONS: LocationBible[] = [
     hazardWatchlist: [
       "Kamera montase TETAP di [0, 1.55, 1.2] untuk S6-S17 — tidak ada gerakan kamera apa pun di shot bulan (locked-off); jangan 'memperbaiki' dengan drift atau sway.",
       "Kalender berdiri [-1.6, -5.3] harus terbaca utuh di setiap shot montase (nama bulan >= 0.5 m); jangan biarkan aktor menutupinya.",
-      "Pintu utama di dinding selatan (z=2, x=-3.2) — sandal putus di sana; kamera S1/S2 jangan membelakangi pintu sampai menutup frame.",
+      "Pintu utama di dinding selatan (z=2, x=-3.2); kamera S1/S2 jangan membelakangi pintu sampai menutup frame.",
       "Meja rapat [0, -2.5] r0.9: benda di atasnya (buku/cangkir/koran/sandal) berjarak >= 0.55 m satu sama lain — jangan menumpuk.",
     ],
     hazardCorridors: [],
@@ -191,8 +199,7 @@ export const LOCATIONS: LocationBible[] = [
       { id: "lantai_ruang_rapat", kind: "ground", topY: 0, xMin: 6, xMax: 12, zMin: -6, zMax: 2 },
     ],
     heroProps: [
-      { id: "ruang_rapat_gedung", role: "hero", kind: "structure", x: 9, y: 0, z: -2, radius: 3.5, height: 3.2, explicitColor: "#ddd3b8" },
-      { id: "papan_tulis_edu", role: "hero", kind: "board", x: PAPAN_TULIS_POS[0], y: 0, z: PAPAN_TULIS_POS[2], radius: 0.7, height: 1.9, explicitColor: "#2e4a3a", support: { relation: "attached-to", targetId: "ruang_rapat_gedung" } },
+      { id: "papan_tulis_edu", role: "hero", kind: "board", x: PAPAN_TULIS_POS[0], y: 0, z: PAPAN_TULIS_POS[2], radius: 0.7, height: 1.9, explicitColor: "#2e4a3a" },
     ],
     ambientProps: [
       { id: "pot_anthurium_rapat", role: "ambient", kind: "potted_plant", x: POT_RAPAT_POS[0], y: 0, z: POT_RAPAT_POS[2], radius: 0.2, height: 0.68, explicitColor: "#4d6646" },
@@ -231,7 +238,11 @@ export const LOCATIONS: LocationBible[] = [
       "TimeJump sore (08:30 -> 16:30, maju — bukan mundur): S24 membawa timeJump: true; cahaya sore terlihat beda dari pagi (L105).",
       "Pak RT duduk sisi utara meja teras [0, 2.9] menghadap selatan (ke kamera) — jangan membelakangi kamera saat menulis.",
     ],
-    hazardCorridors: [],
+    // Village street (street_tiba_tiba_desember, group offset +24 x in
+    // world.ts, alleyWidthM 4.2): the carriageway runs along Z at x=24
+    // (21.9..26.1) — clear of this location (x -4..4), but the corridor
+    // must be declared because worldContext.roadZoningApplied is true.
+    hazardCorridors: [{ id: "road_street_tiba_tiba_desember", axis: "x", centerCoord: 24, halfWidth: 2.1, structureSetback: 0.35 }],
   },
   {
     id: "halaman_balai",
@@ -254,7 +265,9 @@ export const LOCATIONS: LocationBible[] = [
     hazardWatchlist: [
       "Wide penutup: Pak RT + Joko + Bu Siti berjajar menghadap kamera (selatan); pohon kelapa [-6.5, 14.5] di tepi frame kiri, jangan menutupi warga.",
     ],
-    hazardCorridors: [],
+    // Same village-street carriageway as teras_balai (x=24, 21.9..26.1) —
+    // clear of this location (x -8..8).
+    hazardCorridors: [{ id: "road_street_tiba_tiba_desember", axis: "x", centerCoord: 24, halfWidth: 2.1, structureSetback: 0.35 }],
   },
 ];
 
@@ -275,7 +288,10 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 2, label: "Setup — Rapat Akhir Tahun, Buku Resolusi Dibuka", locationId: "balai_desa", mood: MORNING_MIST,
-    camera: { pos: [0, 1.7, 1.0], look: [0, 1.2, -3.0], fov: 46, roll: 0 },
+    camera: { pos: [-3.4, 1.7, -2.2], look: [0.3, 1.25, -2.9], fov: 44, roll: 0 },
+    // [BEAT_CAM] S2 wide — mid-slide of the west-wall cross-axis
+    // parallax (story.ts case 2): camera looks EAST across the table,
+    // the episode's only cross-axis look (qa_floor_plan NO_CROSS_AXIS).
     beatIntent: "Wide rapat: Pak RT di meja utara membuka buku resolusi di depan warga; lalu MCU Pak RT membacakan. Narator VO setup (L2). Beat camera is the S2 wide.",
     maxSinglePoseSec: 1.7,
     xfade: 0,
@@ -326,7 +342,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 8, label: "Payoff + Open Question — Daftar yang Sama Persis", locationId: "teras_balai", mood: AFTERNOON,
-    camera: { pos: [0, 1.6, 5.6], look: [0, 1.2, 3.2], fov: 44, roll: 0 },
+    camera: { pos: [0.22, 2.7, 6.2], look: [0.35, 0.8, 3.2], fov: 44, roll: 0 }, // = S24 orbit mid-shot camera (centre [0.35, 1.1, 3.2], r 3.0, lookYOffset -0.3); the old nominal [0, 1.6, 5.6] look [0, 1.2, 3.2] put Joko at ndc x 3.01 — it never matched the real orbit.
     beatIntent: "Payoff (timeJump sore): Pak RT menulis resolusi tahun depan di teras; Joko melapor daftarnya sama persis (L8). Lalu wide halaman senja (S25): narator bertanya ke penonton — resolusi Januari kamu sudah kejadian belum? Beat camera is the S24 teras medium.",
     speakingActor: { id: "joko", pos: JOKO_TERAS_BASE, isDialogue: true },
     maxSinglePoseSec: 1.7,
@@ -373,7 +389,10 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
       "Cahaya: pagi berkabut (morning_mist) di aula; tiap bulan montase membawa cahayanya sendiri (pagi/hujan/siang/senja/mendung — lihat MONTASE_MONTHS); sore di teras, senja di halaman",
       "Far field kampung: atap limasan + pohon kelapa + menara masjid di kejauhan (build worker sets landmarks)",
     ],
-    cc0AssetsUsed: [],
+    cc0AssetsUsed: [
+      "metal_trash_can",
+      "anthurium_botany_01",
+    ],
     newAssetsAdded: [
       "Kalender berdiri 12 bulan (standing flip calendar, halaman berbalik per bulan, nama bulan >= 0.5 m)",
       "Buku resolusi Januari (buku tulis + daftar resolusi, dibacakan S4-S5 lalu ditulis lagi S24)",

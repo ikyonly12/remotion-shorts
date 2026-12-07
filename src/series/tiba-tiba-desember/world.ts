@@ -142,7 +142,7 @@ defineHeroProp("buku_resolusi", { kind: "book", shape: "hardcover resolution boo
 defineHeroProp("cangkir_kopi", { kind: "cup", shape: "ceramic coffee cup with saucer, steam", colorHex: "#b87a52", heightM: 0.09, widthM: 0.08 });
 defineHeroProp("koran", { kind: "newspaper", shape: "folded morning newspaper", colorHex: "#efe8d4", heightM: 0.04, widthM: 0.3 });
 defineHeroProp("sandal_baru", { kind: "sandal", shape: "new leather sandal with strap", colorHex: "#7a4a28", heightM: 0.05, widthM: 0.26 });
-defineHeroProp("sandal_putus", { kind: "sandal", shape: "old sandal with broken strap", colorHex: "#5a3a22", heightM: 0.05, widthM: 0.26 });
+defineHeroProp("sandal_putus", { kind: "sandal", shape: "old sandal with broken strap, leaning on table leg", colorHex: "#5a3a22", heightM: 0.26, widthM: 0.26 });
 defineHeroProp("payung", { kind: "umbrella", shape: "closed umbrella leaning on wall", colorHex: "#3a5a7a", heightM: 1.1, widthM: 0.12 });
 defineHeroProp("kipas_angin", { kind: "fan", shape: "standing electric fan", colorHex: "#e8e4da", heightM: 1.3, widthM: 0.45 });
 defineHeroProp("bendera_17an", { kind: "flag", shape: "small red-white flag on pole", colorHex: "#c4382b", heightM: 0.4, widthM: 0.3 });
@@ -576,7 +576,8 @@ export function createTibaTibaDesemberWorld(): StoryWorld {
 
   // =========================================================================
   // SANDAL BARU (hero prop sandal_baru, macro S20) + SANDAL PUTUS
-  // (hero prop sandal_putus di pintu — D3: tidak pernah masuk frame).
+  // (hero prop sandal_putus — leans on the meeting-table's south face,
+  // centre of the montage frame, in frame).
   // =========================================================================
   const sandalBaru = grp("sandal_baru", SANDAL_BARU_POS[0], 0, SANDAL_BARU_POS[2]);
   sandalBaru.add(box(0.26, 0.02, 0.09, makeToonMat("#7a4a28"), 0, 0.81, 0));
@@ -587,11 +588,17 @@ export function createTibaTibaDesemberWorld(): StoryWorld {
   strapB.rotation.z = -0.5;
   sandalBaru.add(strapB);
   root.add(sandalBaru);
-  const sandalPutus = grp("sandal_putus", SANDAL_PUTUS_POS[0], 0, SANDAL_PUTUS_POS[2]);
-  sandalPutus.add(box(0.26, 0.02, 0.09, makeToonMat("#5a3a22"), 0, 0.01, 0));
-  const strapP = box(0.02, 0.015, 0.09, makeToonMat("#3a2a1a"), -0.05, 0.025, 0);
-  strapP.rotation.z = 1.1; // tali putus tertekuk ke atas
+  const sandalPutus = grp("sandal_putus", SANDAL_PUTUS_POS[0], 0.13, SANDAL_PUTUS_POS[2]);
+  // Leaning against the table leg (sole out, toe up): the sole's long axis
+  // is z, tipped +72 deg so the top end rests on the leg's south face and
+  // the bottom end sits on the floor. Bbox height ~0.25 m (vs 0.025 m flat)
+  // so the prop reads >= 40 px in the montage/S3 — a flat sandal by the
+  // door measured 6 px because the gate reads bbox VERTICAL extent.
+  sandalPutus.add(box(0.09, 0.02, 0.26, makeToonMat("#5a3a22"), 0, 0, 0));
+  const strapP = box(0.02, 0.015, 0.09, makeToonMat("#3a2a1a"), 0, 0.015, -0.05);
+  strapP.rotation.x = 1.1; // tali putus tertekuk
   sandalPutus.add(strapP);
+  sandalPutus.rotation.x = 1.25;
   root.add(sandalPutus);
 
   // =========================================================================
@@ -665,6 +672,19 @@ export function createTibaTibaDesemberWorld(): StoryWorld {
   root.add(boardMesh);
   papan.add(box(1.68, 1.28, 0.04, woodMid, 0, 1.2, 0)); // bingkai
   for (const px of [-0.6, 0.6]) papan.add(box(0.08, 1.2, 0.08, woodDark, px, 0.6, 0));
+  // Label plane — the board's text, IN the prop group: qa_prop_readability
+  // requires a label mesh inside the group, but boardMesh must stay at root
+  // in world coords (qa_geometry replays group children at LOCAL coords,
+  // which put a phantom board at (0,1.2,0.03) blocking the montage).
+  // Same texture/size as the board face, 5 mm proud of it (z 0.06 local =
+  // -5.79 world vs board front -5.795) — the render is pixel-identical.
+  const labelPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.6, 1.2),
+    new THREE.MeshStandardMaterial({ map: boardTex }),
+  );
+  labelPlane.position.set(0, 1.2, 0.06);
+  noink(labelPlane);
+  papan.add(labelPlane);
   root.add(papan);
 
   // =========================================================================
