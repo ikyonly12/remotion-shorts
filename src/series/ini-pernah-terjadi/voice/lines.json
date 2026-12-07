@@ -1,0 +1,151 @@
+{
+ "default_voice": "id_male_warm",
+ "direction_version": 2,
+ "lang": "id",
+ "lines": [
+  {
+   "emotion": "hook_punchy",
+   "energy": 4,
+   "intent": "Membeku di pintu warung, seolah waktu berhenti sedetik; kalimat pertama harus menyambar.",
+   "model": "eleven_v3",
+   "pace": "fast",
+   "speaker": "pak_rt",
+   "text": "[gasps] Ini... pernah terjadi.",
+   "voice": "id_bapak_tegas"
+  },
+  {
+   "emotion": "neutral_narration",
+   "energy": 3,
+   "intent": "Menarik waktu mundur dengan tenang, menanam rutinitas yang nanti jadi kunci twist.",
+   "model": "eleven_multilingual_v2",
+   "pace": "normal",
+   "speaker": "narrator",
+   "text": "Tiga jam sebelumnya, Pak RT cuma mau beli kopi. Rute yang sama, persis tiap pagi: gerbang yang sama, lubang yang sama, kucing yang sama.",
+   "voice": "id_male_warm"
+  },
+  {
+   "emotion": "curious",
+   "energy": 3,
+   "intent": "Berhenti di tengah langkah, bertanya pada diri sendiri, bukan pada orang lain.",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "pak_rt",
+   "text": "Tunggu. Ini... sudah pernah terjadi, kan?",
+   "voice": "id_bapak_tegas"
+  },
+  {
+   "emotion": "wonder_awe",
+   "energy": 3,
+   "intent": "Takjub kecil: dari bingung jadi yakin, momen lahirnya sang dukun.",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "narrator",
+   "text": "Pak RT merasa dia bisa melihat masa depan. Dia coba meramal.",
+   "voice": "id_male_warm"
+  },
+  {
+   "emotion": "excited",
+   "energy": 4,
+   "intent": "Meramal dengan pede penuh, menunjuk seperti sudah melihatnya terjadi.",
+   "model": "eleven_v3",
+   "pace": "fast",
+   "speaker": "pak_rt",
+   "text": "[excited] Bu Siti bakal jatuh dari motor!",
+   "voice": "id_bapak_tegas"
+  },
+  {
+   "emotion": "sarcastic",
+   "energy": 3,
+   "intent": "Membalik ramalan dengan sindiran kering, menekankan kata sendiri.",
+   "model": "eleven_multilingual_v2",
+   "pace": "fast",
+   "speaker": "narrator",
+   "text": "Bu Siti tidak jatuh. Yang jatuh... Pak RT sendiri, kesandung trotoar depan warung.",
+   "voice": "id_male_warm"
+  },
+  {
+   "emotion": "excited",
+   "energy": 4,
+   "intent": "Tidak kapok, meramal lagi dengan semangat yang sama persis.",
+   "model": "eleven_v3",
+   "pace": "fast",
+   "speaker": "pak_rt",
+   "text": "[excited] Ayam itu bakal lepas dari kandang!",
+   "voice": "id_bapak_tegas"
+  },
+  {
+   "emotion": "cheerful_casual",
+   "energy": 3,
+   "intent": "Melaporkan kekalahan kedua dengan santai, punchline di 'kayak pulang kerja'.",
+   "model": "eleven_multilingual_v2",
+   "pace": "slow",
+   "speaker": "narrator",
+   "text": "Ayamnya tidak lepas. Ayamnya masuk kandang sendiri, pelan-pelan, kayak pulang kerja.",
+   "voice": "id_male_warm"
+  },
+  {
+   "emotion": "excited",
+   "energy": 4,
+   "intent": "Warga pertama yang percaya, heboh menyebarkan gelar dukun.",
+   "model": "eleven_v3",
+   "pace": "fast",
+   "speaker": "pak_udin",
+   "text": "[excited] Pak RT dukun! Ramal saya, Pak! Saya bakal kaya nggak?",
+   "voice": "id_warga_heboh"
+  },
+  {
+   "emotion": "authority",
+   "energy": 4,
+   "intent": "Berteriak ke langit di depan kerumunan, taruhan paling besar sejauh ini.",
+   "model": "eleven_v3",
+   "pace": "fast",
+   "speaker": "pak_rt",
+   "text": "[shouts] Hujan bakal turun jam sepuluh!",
+   "voice": "id_bapak_tegas"
+  },
+  {
+   "emotion": "explain_calm",
+   "energy": 3,
+   "intent": "Menarik napas sebelum fakta, menjelaskan mekanisme dengan rapi dan jujur.",
+   "model": "eleven_multilingual_v2",
+   "pace": "slow",
+   "pause_before": 0.3,
+   "speaker": "narrator",
+   "text": "Tidak ada hujan. Dan tidak ada ramalan. Yang ada cuma deja vu: alarm familiaritas otak menyala, tanpa ingatan yang bisa ditunjuk.",
+   "voice": "id_male_warm"
+  },
+  {
+   "emotion": "explain_calm",
+   "energy": 3,
+   "intent": "Menegaskan kejujuran ilmiah: yang belum pasti disebut belum pasti.",
+   "model": "eleven_multilingual_v2",
+   "pace": "slow",
+   "speaker": "narrator",
+   "text": "Ilmuwan masih memperdebatkan mekanismenya. Yang pasti, ini bukan ramalan, dan bukan ingatan kehidupan lalu.",
+   "voice": "id_male_warm"
+  },
+  {
+   "emotion": "realization",
+   "energy": 3,
+   "intent": "Ramalan keempat, diucapkan pelan dan yakin, karena ini satu-satunya yang dia tahu benar.",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "pak_rt",
+   "text": "Besok pagi, saya bakal berdiri di pintu warung ini lagi. [beat 0.4] Bilang kalimat yang sama.",
+   "voice": "id_bapak_tegas"
+  },
+  {
+   "emotion": "amused",
+   "energy": 4,
+   "intent": "Punchline akhir sambil tertawa: membalik gelar dukun jadi rutinitas.",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "bu_siti",
+   "text": "[laughs] Itu bukan ramalan, Pak. Itu rutinitas.",
+   "voice": "id_ibu_gosip"
+  }
+ ],
+ "pronounce": {
+  "deja vu": "déja vu"
+ }
+}
