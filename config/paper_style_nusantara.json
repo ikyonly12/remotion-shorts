@@ -109,7 +109,15 @@
       "set_walls": ["#efe2c4", "#e6d3b0", "#dcc7a0"],
       "set_trim": "#6b3a22",
       "set_door": "#4a2c18",
-      "set_trunk": "#6b4a2e"
+      "set_trunk": "#6b4a2e",
+      "wipe_clouds": ["#b8d8e3", "#d9ecf2", "#f4ead4", "#fff9ed", "#ecd8b4"],
+      "map_label": {
+        "fill": "#f7edd7",
+        "border": "#8d6a3e",
+        "ink": "#382214",
+        "accent": "#b04832",
+        "sea_ink": "#f0ead8"
+      }
     },
     "nusantara": {
       "mega_mendung": ["#1f3a6b", "#2f568f", "#4a77b0", "#7aa2cf", "#b9d0e8"],
@@ -149,7 +157,7 @@
   "cast": {
     "kirana": {
       "skin": "#e7b48c",
-      "hair": "#2b1a12",
+      "hair": "#472a1c",
       "top": "#2f6f8f",
       "bottom": "#a0522d",
       "legs": "#3c3a5a",
@@ -207,13 +215,14 @@
     "zoom_ln_per_s": 1.0,
     "plane_dist_ratio_max": 1.6,
     "subject_band": [0.2, 0.32],
-    "ta_ground": 165,
-    "ta_plane_dist": 10.2,
-    "ta_pitch": 42,
-    "ta_lead_frac": 0.15,
+    "ta_ground": 52.0,
+    "ta_plane_dist": 8.4,
+    "ta_pitch": 36,
+    "ta_fov": 33,
+    "ta_lead_frac": 0.16,
     "ta_min_s": 3.0,
-    "ta_pace_w_s": 0.23,
-    "ta_haze_mul": 0.35,
+    "ta_pace_w_s": 0.25,
+    "ta_haze_mul": 0.25,
     "ta_depth_weight": 0.0,
     "tb_dist": 7.8,
     "tb_pitch": 23,

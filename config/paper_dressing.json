@@ -1,15 +1,15 @@
 {
   "_doc": "Paper-world DRESSING rules (MASTER_PLAN §3 / phase 5), read by src/core/paperDressing.ts. Every object is a recipe of config/paper_recipes.json (instanced). map = the travel diorama (map units; units_per_m scales a recipe's metres onto the map); set = the landing stage (metres). Layers are what the T0 probe counts (paperFrameProbe depth bins): foreground occluders nearer than 0.6x the subject, the set around it, far silhouettes beyond 3x. A new region = new rows here, never code.",
   "map": {
-    "units_per_m": 0.032,
+    "units_per_m": 0.048,
     "cell": 0.2,
-    "half_width": 2.2,
-    "village_noise": 0.58,
+    "half_width": 2.4,
+    "village_noise": 0.52,
     "open_share": [
-      0.12,
-      0.25
+      0.08,
+      0.16
     ],
-    "landmark_h": 0.42,
+    "landmark_h": 0.85,
     "houses": {
       "default": [
         "rumah_panggung_melayu"
@@ -96,37 +96,37 @@
         "pohon_jauh"
       ]
     },
-    "flora_scale": 1.7,
+    "flora_scale": 1.85,
     "landmarks": {
       "pura": "pura_meru"
     },
     "sea": {
       "recipe": "ombak",
-      "count": 26,
-      "scale": 1.2,
+      "count": 120,
+      "scale": 1.8,
       "seed": 5
     },
     "far": {
       "recipe": "gunung_api",
       "per_island": 2,
-      "h": 0.9,
+      "h": 0.72,
       "seed": 9,
       "clear": 2.6
     },
     "fg": {
       "recipe": "awan",
       "side": [
-        0.72,
-        0.98
+        0.82,
+        1.08
       ],
       "w": [
-        0.48,
-        0.78
+        0.38,
+        0.62
       ],
       "seed": 4,
       "_doc": "paper clouds hung in the real lens's view every every_s seconds: near = fraction of the lens->plane distance from the lens (probe foreground < 0.6); side / w = fractions of the half frame width at that depth (side ~1 straddles the frame edge); inner = the cloud's inner edge stays this far off the centre line; sight_r = cloud radius (x its half width) that may not cut any lens->plane sightline of the flight",
-      "inner": 0.56,
-      "sight_r": 0.8,
+      "inner": 0.64,
+      "sight_r": 0.85,
       "every_s": 0.35,
       "near": [
         0.3,
@@ -158,53 +158,53 @@
       "_doc": "giant map streaming (src/core/paperWorldChunks.ts, MASTER_PLAN 6.2): chunk = cells_per_chunk x cells_per_chunk cells of map.cell on a global lattice; hmax = frustum box height (map units); size_max = size measure (r x 4 x s) of the largest piece; lod = per-piece thinning by ON-SCREEN size (fraction of the frame height): every piece at >= full, a keep_far share at thin, none at min (build radius = size_max at min), shrinking out over `fade` of its keep hash (no pop, no ring); pool_min = first capacity of an instanced pool (x2 growth)",
       "cells_per_chunk": 8,
       "hmax": 1.0,
-      "size_max": 0.34,
-      "lod": { "full": 0.014, "thin": 0.006, "min": 0.0042, "keep_far": 0.3, "fade": 0.38 },
+      "size_max": 0.56,
+      "lod": { "full": 0.011, "thin": 0.0052, "min": 0.0024, "keep_far": 0.42, "fade": 0.35 },
       "pool_min": 64
     },
     "sea_archipelago": {
       "seed": 19,
       "wave_recipe": "ombak",
-      "wave_scale": 0.45,
-      "wave_count": 72,
+      "wave_scale": 0.8,
+      "wave_count": 160,
       "ship_recipes": [
         "pinisi",
         "jukung",
         "pinisi"
       ],
-      "ship_scale": 0.22,
-      "ship_count": 32,
+      "ship_scale": 0.36,
+      "ship_count": 48,
       "islet_recipe": "batu",
-      "islet_scale": 0.85,
-      "islet_count": 32
+      "islet_scale": 1.1,
+      "islet_count": 42
     },
     "relief": {
-      "mountain_h": 2.8,
+      "mountain_h": 1.05,
       "mountain_recipes": {
         "gunung_api": "gunung_api",
         "gunung": "gunung_api"
       },
       "smoke_recipe": "awan",
-      "smoke_scale": 0.8,
+      "smoke_scale": 0.42,
       "river_step_deg": 0.08
     },
     "mid_clouds": {
       "recipe": "awan",
       "seed": 23,
-      "every_s": 0.12,
+      "every_s": 0.15,
       "near_mult": [
-        2.0,
-        5.0
+        1.75,
+        2.75
       ],
       "side": [
         0.76,
-        1.02
+        1.04
       ],
       "inner": 0.66,
-      "sight_r": 0.75,
+      "sight_r": 0.8,
       "w": [
-        0.42,
-        0.62
+        0.34,
+        0.5
       ]
     },
     "ridge": {

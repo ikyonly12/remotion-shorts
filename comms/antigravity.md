@@ -6,6 +6,16 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-07 21:20 WIB — Revisi T-A (skala pulau, diorama dekat, nama pulau) & wipe awan (fokus + warna)
+
+- HEAD before commit: `4a10c0f` (lock `paper-travel-ta-and-wipe`)
+- files/areas: `config/{paper_map,paper_style_nusantara,paper_dressing,paper_recipes}.json`, `src/core/{paperMap,paperDressing,paperTravel}.ts`, `src/lab/paperworld/{TravelLab.tsx,travelProbe.ts}`, `scripts/{qa_paper_travel,qa_paperworld}.mjs`, `experience/lessons.d/antigravity/L-AGY-007_WIPE_FOCUS_AND_TA_SCALE.json`, `comms/antigravity.md`, `.agents/skills/toon-3d-story-shorts/templates/**`
+- locks: claimed & releasing `paper-travel-ta-and-wipe` after push (also temporary `skill-templates-paper` during sync)
+- lessons: `L-AGY-007_WIPE_FOCUS_AND_TA_SCALE` (`[PAPER_WIPE_BLURRED]` + `[PAPER_MAP_SCHEMA]` `map_labels`, `audit-gates` VALID)
+- breaking/API notes: `moodToLens(m, dist, ground, wipeCover = 0)` optional 4th param (`wipeCover`), `TravelWorld.update()` returns `wipeCover: number`; `config/paper_map.json` `deg_units` `6 -> 8.5` with `map_labels[]`; `config/paper_style_nusantara.json` adds `palette.travel.{wipe_clouds,map_label}` and `travel.ta_fov`
+- verification: `tsc=0`, `eslint(src)=0 errors`, `qa_paperworld=0` (21/21 self-test), `qa_paper_recipe=0` (26 recipes), `qa_paper_chunks=0` (`lod_pop_max 0.0017`), `qa_paper_travel --self-test=0` (12/12), `--cues=0` (61 cues), `qa_paper_sound=0` (-14.95 LUFS), `qa_paper_travel` = 15 Phase 6-8 issues ONLY (`[PAPER_DEPTH_LAYERS]` resolved, 0 Fase 5a issues)
+- left / handoff: push + sync skill + release lock -> cloud T1 stills (`--stage lab-stills --lab paperworld/travel --scale 1`) -> visual ACC by user before Fase 5b
+
 ## 2026-12-07 17:45 WIB — Fase 5a.3 polesan visual T-A & verifikasi T0 bersih (0 isu 5a)
 
 - HEAD before commit: `eba3940`

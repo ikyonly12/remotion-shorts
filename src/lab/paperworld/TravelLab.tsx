@@ -64,7 +64,7 @@ const Inner: React.FC<{ look: PaperLook }> = ({ look }) => {
   }, [gl, scene, camera]);
   useEffect(() => () => { post.dispose(); world.dispose(); }, [post, world]);
   const r = world.update(frame, camera as THREE.PerspectiveCamera);
-  post.o = { ...LENS_DEFAULTS, ...moodToLens(r.mood, r.dist, r.ground) };
+  post.o = { ...LENS_DEFAULTS, ...moodToLens(r.mood, r.dist, r.ground, r.wipeCover) };
   post.apply();
   post.focus.copy(r.focus);
   useFrame(() => {

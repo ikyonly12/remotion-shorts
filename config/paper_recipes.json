@@ -2751,17 +2751,17 @@
    "kind": "sky",
    "size_m": [
     6.0,
-    2.6,
-    6.0
+    2.2,
+    0.17
    ],
    "budget": {
     "tris": 1500,
     "draws": 10
    },
-   "note": "paper cloud: two layered puff cards crossed three ways so it reads from any side",
+   "note": "paper cloud: two layered parallel cutout puff cards (no crossing shadow X-wedges)",
    "mats": {
     "a": "pal:paper.white",
-    "b": "pal:atmos.mist"
+    "b": "pal:paper.card"
    },
    "parts": [
     {
@@ -2773,23 +2773,23 @@
        "n": 5
       }
      },
-     "cross": 3,
+     "thick": 0.09,
      "mat": "a"
     },
     {
      "op": "card",
      "shape": {
       "puffs": {
-       "w": 4.0,
-       "h": 1.6,
+       "w": 4.4,
+       "h": 1.65,
        "n": 4
       }
      },
-     "cross": 3,
+     "thick": 0.09,
      "at": [
-      0.6,
-      0,
-      0.3
+      0.35,
+      -0.04,
+      0.075
      ],
      "mat": "b"
     }

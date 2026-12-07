@@ -60,7 +60,7 @@ export function checkMotion(plan: TravelPlan): Issue[] {
   //   page     the median screen step of page points (3 x 3 grid on y = 0), lens at t then t + 1 frame
   //   zoom     the change of the lens -> page distance (ln), i.e. how fast the map grows / shrinks
   // Angles go through papercraft checkContinuity as they are.
-  const frameH = (dist: number) => 2 * dist * Math.tan(THREE.MathUtils.degToRad(TRAVEL.fov / 2));
+  const frameH = (dist: number, fov = TRAVEL.fov) => 2 * dist * Math.tan(THREE.MathUtils.degToRad(fov / 2));
   const MAX_STEP = 0.06, MAX_DIST_STEP = 0.04;
   const c0 = new THREE.PerspectiveCamera(TRAVEL.fov, ASPECT, 0.01, 1e5), c1 = c0.clone();
   const place = (c: THREE.PerspectiveCamera, pose: ReturnType<typeof plan.camera>) => { c.fov = pose.fov; c.position.copy(pose.pos); c.lookAt(pose.look); c.updateProjectionMatrix(); c.updateMatrixWorld(); };
@@ -82,7 +82,7 @@ export function checkMotion(plan: TravelPlan): Issue[] {
     const t0 = f / TRAVEL.fps, t1 = (f + 1) / TRAVEL.fps;
     if (cuts.some((c) => t0 < c && t1 >= c)) continue;
     const a = plan.camera(t0), b = plan.camera(t1);
-    const H = frameH(Math.min(a.dist, b.dist));
+    const H = frameH(Math.min(a.dist, b.dist), Math.min(a.fov, b.fov));
     const pa = plan.plane(t0), pb = plan.plane(t1);
     const rel = pb.pos.clone().sub(pa.pos).sub(b.pos.clone().sub(a.pos));
     const dp = rel.length() / H, dg = a.stage === "map" && b.stage === "map" ? pageStep(a, b) : a.pos.distanceTo(b.pos) / H;
@@ -154,12 +154,13 @@ export function checkInk(plan: TravelPlan, pieces: ScatterPiece[], setPieces: Sc
   return out;
 }
 
-export function checkTravelOptics(plan: TravelPlan, keyLights?: { frame: number; keyY: number; planeY: number; night: boolean }[], lensAt: typeof moodToLens = moodToLens): Issue[] {
+export type WipeFocusSample = { frame: number; focusDist: number; wipeDist: number; wipeCover: number };
+export function checkTravelOptics(plan: TravelPlan, keyLights?: { frame: number; keyY: number; planeY: number; night: boolean }[], lensAt: typeof moodToLens = moodToLens, wipes?: WipeFocusSample[]): Issue[] {
   const out: Issue[] = [];
   for (let f = 0; f < plan.frames; f += 6) {
     const t = f / TRAVEL.fps, cp = plan.camera(t), md = plan.mood(t);
     if (cp.stage === "map" && cp.ground > cp.dist * 2.5) {
-      const lens = lensAt(md, cp.dist, cp.ground);
+      const lens = lensAt(md, cp.dist, cp.ground, 0);
       if (Number(lens.hazeStart ?? 0) < cp.ground || Number(lens.depthWeight ?? 1) > 0.05) {
         out.push({ code: "PAPER_TRAVEL_HAZE_SCALE", frame: f, msg: `T-A lens hazeStart ${lens.hazeStart} < ground ${cp.ground} or depthWeight ${lens.depthWeight} > 0 — FIX: pass ground distance to moodToLens & set ta_depth_weight = 0` });
         break;
@@ -169,6 +170,14 @@ export function checkTravelOptics(plan: TravelPlan, keyLights?: { frame: number;
   for (const k of keyLights ?? []) {
     if (!k.night && k.keyY <= k.planeY) {
       out.push({ code: "PAPER_LIGHT_UNDERNEATH", frame: k.frame, msg: `f${k.frame}: key light y ${k.keyY.toFixed(1)} <= plane y ${k.planeY.toFixed(1)} (lighting plane from below) — FIX: aim directional key above pl.pos when flying high` });
+      break;
+    }
+  }
+  for (const w of wipes ?? []) {
+    const t = w.frame / TRAVEL.fps, cp = plan.camera(t), md = plan.mood(t);
+    const lens = lensAt(md, cp.dist, cp.ground, w.wipeCover);
+    if (Math.abs(w.focusDist - w.wipeDist) > 1.5 && Number(lens.maxBlur ?? 14) > 3) {
+      out.push({ code: "PAPER_WIPE_BLURRED", frame: w.frame, msg: `f${w.frame}: cloud wipe focus at ${w.focusDist.toFixed(2)} m vs cloud bank at ${w.wipeDist.toFixed(2)} m with maxBlur ${Number(lens.maxBlur ?? 14).toFixed(1)} (miss-focus blurry clouds) — FIX: focus & tighten maxBlur onto the wipe bank when covering frame` });
       break;
     }
   }
@@ -185,17 +194,21 @@ export function checkFrames(plan: TravelPlan, every = 6): { issues: Issue[]; row
   const issues: Issue[] = [];
   const rows: Record<string, unknown>[] = [];
   const keyLogs: { frame: number; keyY: number; planeY: number; night: boolean }[] = [];
+  const wipeLogs: WipeFocusSample[] = [];
   const keyLight = world.root.children.find((c) => (c as THREE.DirectionalLight).isDirectionalLight) as THREE.DirectionalLight | undefined;
   const v = new THREE.Vector3();
   const frames = new Set<number>();
   for (let f = 0; f < plan.frames; f += every) frames.add(f);
+  for (const cutS of plan.cuts) { const cf = Math.round(cutS * TRAVEL.fps); frames.add(Math.max(0, cf - 1)); frames.add(cf); }
   for (const p of travelProbes(plan)) frames.add(p.frame);
   const named = new Map(travelProbes(plan).map((p) => [p.frame, p.probe]));
   const sizeBad: number[] = [], cropBad: number[] = [], voidBad: number[] = [];
   const page = mapPageHalf();   // the printed sheet's real size (a literal 140 x 90 went stale with the giant map, phase 5a)
   for (const f of [...frames].sort((a, b) => a - b)) {
-    world.update(f, cam);
+    const u = world.update(f, cam);
     const t = f / TRAVEL.fps;
+    const wi = plan.wipe(t);
+    if (wi.on && Math.abs(wi.u) <= 0.35) wipeLogs.push({ frame: f, focusDist: u.focus.distanceTo(cam.position), wipeDist: 1.1, wipeCover: u.wipeCover });
     const pl = plan.plane(t);
     rig.pose(pl, plan.worldT(t));
     rig.root.updateMatrixWorld(true);
@@ -241,7 +254,7 @@ export function checkFrames(plan: TravelPlan, every = 6): { issues: Issue[]; row
     if (keyLight) keyLogs.push({ frame: f, keyY: keyLight.position.y, planeY: pl.pos.y, night: plan.mood(t).time.includes("night") });
     rows.push({ frame: f, probe: named.get(f) ?? "", stage: pl.stage, alt01: +pl.alt01.toFixed(2), plane_h: +h.toFixed(3), pitch: +plan.camera(t).pitchDeg.toFixed(1), dist: +plan.camera(t).dist.toFixed(2), void: voidHit });
   }
-  issues.push(...checkTravelOptics(plan, keyLogs));
+  issues.push(...checkTravelOptics(plan, keyLogs, moodToLens, wipeLogs));
   const span = (fs: number[]) => fs.length ? `${fs.length} frames (${fs.slice(0, 6).join(", ")}${fs.length > 6 ? ", ..." : ""})` : "";
   if (sizeBad.length) issues.push({ code: "PAPER_TRAVEL_SUBJECT_SIZE", frame: sizeBad[0], msg: `plane outside ${TRAVEL.subject_band.map((x) => x * 100).join("-")} % of the frame height on ${span(sizeBad)} — FIX: TRAVEL.dist_low / plane_map_len (reference sweep: subject 20-45 % of the frame, REF_ANALYSIS shot 3)` });
   if (cropBad.length) issues.push({ code: "PAPER_HERO_CROPPED", frame: cropBad[0], msg: `plane cut by the frame edge on ${span(cropBad)} — FIX: lead_frac / dist` });
@@ -321,6 +334,7 @@ export function selfTest(): { name: string; want: string; got: string[] }[] {
   res.push({ name: "silent cloud cut", want: "PAPER_TRAVEL_SFX_CUT", got: codes(checkTravelCues(quiet)) });
   res.push({ name: "T-A haze scaled to plane", want: "PAPER_TRAVEL_HAZE_SCALE", got: codes(checkTravelOptics(plan, [], (md, dist) => moodToLens(md, dist, dist))) });
   res.push({ name: "key light below T-A plane", want: "PAPER_LIGHT_UNDERNEATH", got: codes(checkTravelOptics(plan, [{ frame: 36, keyY: 20, planeY: 165, night: false }])) });
+  res.push({ name: "wipe clouds out of focus", want: "PAPER_WIPE_BLURRED", got: codes(checkTravelOptics(plan, [], (md, dist, g) => moodToLens(md, dist, g, 0), [{ frame: Math.round((plan.cutS ?? plan.mapS) * TRAVEL.fps), focusDist: 14, wipeDist: 1.1, wipeCover: 0 }])) });
   return res;
 }
 

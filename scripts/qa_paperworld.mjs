@@ -149,6 +149,14 @@ export function checkMap(map, moodIds) {
   for (const p of map.pins ?? []) { const isl = (map.islands ?? []).find((i) => ll(p.at) && inPoly(p.at[0], p.at[1], i.outline)); if (isl) per[isl.id] = (per[isl.id] ?? 0) + 1; }
   const top = Math.max(0, ...Object.values(per));
   if ((map.pins_min_per_island ?? 0) > top) out.push({ code: "PAPER_PIN_DENSITY", where: "pins", what: `the densest island has ${top} dongeng pin(s) < ${map.pins_min_per_island}`, fix: "add the island's tales (verified, region + location) to config/paper_map.json pins" });
+  const lids = new Set();
+  for (const lb of map.map_labels ?? []) {
+    if (lids.has(lb.id)) f(`map_label ${lb.id}`, "duplicate id", "unique ids");
+    lids.add(lb.id);
+    if (!lb.text || !String(lb.text).trim()) f(`map_label ${lb.id}`, "empty text", "give the island / sea label readable text");
+    if (!["island", "region", "sea"].includes(lb.kind)) f(`map_label ${lb.id}`, `kind "${lb.kind}" unknown`, "island | region | sea");
+    if (!inB(lb.at)) f(`map_label ${lb.id}`, `at ${JSON.stringify(lb.at)} outside bounds`, "place inside bounds");
+  }
   return out;
 }
 export function checkWorldState(ws, map) {
@@ -248,6 +256,7 @@ function selfTest() {
     ["PAPER_GRID_SCHEMA", () => { const g = clone(grid); g.probes["01_hero_closeup"] = "maybe"; return checkLab(lab, scene, ok, g); }],
     ["PAPER_MAP_SCHEMA", () => { const m = clone(pmap); m.pins[0].at = [112.0, -5.0]; return checkMap(m, moodIds); }],               // pin in the Java Sea
     ["PAPER_MAP_SCHEMA", () => { const m = clone(pmap); m.regions[1].landmarks[2].at = m.regions[1].landmarks[0].at; return checkMap(m, moodIds); }], // boat on land
+    ["PAPER_MAP_SCHEMA", () => { const m = clone(pmap); if (m.map_labels?.[0]) m.map_labels[0].text = "  "; return checkMap(m, moodIds); }],               // empty map label
     ["PAPER_MAP_SCHEMA", () => { const m = clone(pmap); m.regions[0].mood = "gembira_sekali"; return checkMap(m, moodIds); }],
     ["PAPER_PIN_WRONG_ISLAND", () => { const m = clone(pmap); m.pins.find((p) => p.id === "malin_kundang").region = "jawa_tengah"; return checkMap(m, moodIds); }],
     ["PAPER_RELIEF_SCHEMA", () => { const r = clone(J("config/paper_world_relief.json")); r.mountains[0].at = [112.0, -5.0]; return checkRelief(r, pmap); }],   // a volcano in the Java Sea
