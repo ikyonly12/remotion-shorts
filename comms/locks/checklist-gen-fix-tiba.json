@@ -1,0 +1,12 @@
+{
+  "area": "checklist-gen-fix-tiba",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_stills_checklist.mjs",
+    ".agents/skills/toon-3d-story-shorts/templates/scripts/qa_stills_checklist.mjs",
+    "experience/lessons.d/muse/"
+  ],
+  "since": "2026-12-07T08:09:08Z",
+  "expires": "2026-12-09T08:09:08Z",
+  "note": "Fix generator qa_stills_checklist: klasifikasi interior vs outdoor + verdict N/A + migrasi checklist R2 tiba-tiba-desember"
+}
