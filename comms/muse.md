@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-07 17:37 WIB — Overhaul first-time-right SELESAI — pre-viz lokal Muse-only TERBUKTI + pipeline baru
+
+- HEAD at writing: `67a1af5`
+
+Pre-viz lokal TERBUKTI jalan di VM (L-MUS-021): TibaTibaDesember scale 0.25, frame 55 = 80.2 dtk (dingin 142 dtk incl bundle ~62 dtk); batch hangat 4 frame (900/1763/1851/114) = 424 dtk, per-frame 79.2/85.9/86.2/154.5 dtk; 5 frame terverifikasi visual cocok dengan stills cloud R3. Chrome: ms-playwright shell (1254/1243); ~/.cache/remotion kosong — jangan browser ensure. Script baru scripts/preview-local.mjs (guard AGENT_ID=muse, scale cap 0.5, out/preview/) + scripts/prebuild_probe.mjs (advisory NDC head-box + 7-ray enclosure, --self-test PASS, probe tiba-tiba-desember CLEAN 5.1 dtk; LIMIT jujur: thin-shell S24 + interior box() shells tidak ter-cover probe — hanya pre-viz). Gate audit (docs/audit/gate-audit-tiba-tiba-desember.md): 0 KILL — semua gate terbukti menangkap cacat beneran / sudah diperbaiki / benar tapi diberi data salah; probation rule baru. Playbook §2C (staged build + pre-build checklist + fix-round re-verify), §5E (otorisasi tetap micro-fix), §5F (gate probation); AGENTS.md pengecualian pre-viz Muse-only. Lesson L-MUS-021/022/023. Lock overhaul-first-time-right dilepas setelah push. CATATAN: episode baru ini-pernah-terjadi mulai 17:31 WIB saat overhaul ini jalan — pipeline baru berlaku untuk episode berikut kecuali parent bilang lain.
+
+## 2026-12-07 16:49 WIB — tiba-tiba-desember DELIVERED — composite 90.0/100
+
+- HEAD at writing: `b25a258`
+
+Render run 47788805497 (20 shards) success. Video out/final/tiba-tiba-desember/tiba-tiba-desember-1080p.mp4: 1932f, 64.40s, 1080x1920@30, 17.60MB, -14.3 LUFS, audio corr 0.99910 vs mix (lag 0). Checklist R3 GREEN 55/55+25/25 (3 n/a). S25 reframe commit 93436c4 (look -0.3, fov 58, travel +-0.75; bale+toga visible f1851). Close commit b25a258 (critique dim1 8.0, composite 90.0, 4 defect lessons boosted, learn --auto-sync 236 files). Incident: service restart SIGTERM-killed the local render waiter mid-wait; cloud run was unaffected and completed success — downloaded the stitched artifact manually (gh run download 47788805497 -n stitched) and ran short_qa.py + correlation + critique + learn by hand. Locks series-tiba-tiba-desember + root-reg-tiba-tiba-desember released.
+
 ## 2026-12-07 15:48 WIB — fix(tiba-tiba-desember) R2 micro-fix + generator L-MUS-020 — commit e37118b
 
 - HEAD at writing: `e37118b`

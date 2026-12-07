@@ -378,6 +378,69 @@ const bedroom = createPBRRoomShell({ key: "ep_bed", assets, roomType: "bedroom",
 
 ---
 
+## 2C. Staged verified build — pre-viz local, first-time-right (L-MUS-021/023)
+
+**Why:** the builder is BLIND until cloud stills. tiba-tiba-desember passed
+preflight green 2x and still hit R1 51/59 — every defect class (montage months
+indistinguishable, S24 plain-orange frame from an orbit through the roof, face
+crops in ~7 close-ups, S1 calendar clipped to "EM", sandal unreadable) was only
+visible in a rendered frame. Gates read declarations; they never see pixels.
+A factory that cannot inspect its own product at the station cannot be
+first-time-right. The fix is to see frames DURING the build, in small verified
+stages — not build-all-then-discover.
+
+**Pre-viz local — MUSE ONLY** (user authorization 2026-12-07 17:16 WIB; other
+agents are forbidden — see AGENTS.md). Command:
+```bash
+AGENT_ID=muse node scripts/preview-local.mjs --slug <slug> --comp <CompId> --frames <f1,f2,...> [--scale 0.25]
+```
+Scale ≤ 0.5 (default 0.25 = 270×480), output `out/preview/<slug>/pv_<frame>.jpg`.
+Measured on this VM (tiba-tiba-desember, SwiftShader): ~80–90 s/frame typical,
+~155 s worst (heavy aula frame); a 5-frame set ≈ 7–8 min warm, 9 frames ≈
+13–14 min. Key-frame set (5–9 frames, builder picks): S1, one per location,
+the riskiest orbit/travel shot, a hero-prop close-up, the edu board, the final
+shot. The builder READS each frame (eyes, chin, prop content, calendar text,
+light change) before moving on. Pre-viz is for the builder's eyes only — never
+a deliverable, never a substitute for the cloud stills grid, never a render.
+
+**Stages (never skip a check):**
+1. **World** → pre-viz 2 frames (wide + hero lot). Is the place readable? Is
+   the layout actually filmed, not just labelled?
+2. **Cameras** → pre-viz 3 frames (S1, one close-up, the riskiest orbit).
+   Is every head whole? Is any camera inside a roof/wall (plain-colour frame)?
+3. **Props** → pre-viz 2 frames (hero-prop close-ups). Is the distinguishing
+   feature visible? Is the content REAL (a book with text, not blank pages)?
+4. **Preflight** (§3) → **cloud stills** → checklist → render.
+
+**Pre-build checklist (BEFORE writing `world.ts`/`story.ts` — declarations
+must match the world, or the gates verify phantoms):**
+- Every seated speaking/passive actor: declared `headHeight` == the world's
+  seated head centre (L-MUS-019: gates projected a 1.48 m standing head while
+  the rendered seated head was ~1.04 m — 7 cropped close-ups passed green).
+- Every hero prop's content must be REAL (drawn text/lines, never blank
+  pages, never an empty board).
+- Every declared light pair must be named in ≥1 shot (R2: pair in plan,
+  never filmed).
+- Every orbit/travel path must be checked against roof/wall geometry — run
+  `node scripts/prebuild_probe.mjs <story.ts>` (advisory NDC head-box +
+  camera-enclosure raycast probes, exit 0; it informs, it does not block).
+  The probe covers shots the pre-viz set does not — but it only catches a
+  camera inside a COMPACT volume; a camera inside a wide thin shell (the old
+  S24 roof slab) is caught ONLY by pre-viz, and interior shells built with
+  the episode-local `box()` helper are invisible to the probe (`buildModel`
+  does not replay them).
+
+**Fix-round rule:** any shot changed by a fix round is re-verified with
+pre-viz BEFORE re-stills. tiba-tiba-desember S17 was a fix-round REGRESSION
+(lean→idle pose change cropped the head) that reached R2 stills unchecked —
+that must never happen again.
+
+**Proven machinery:** layout / seed / world stay brand-new every episode
+(standing rule), but camera rigs, prop builders and light profiles must come
+from proven `src/core/` builders or `experience/verified_props.json`. Do not
+invent a new rig per episode; a new helper that duplicates a proven builder
+is a defect waiting to happen.
+
 ## 3. Exact Preflight Verification Sequence (ALL Must Exit 0 Before Cloud Render!)
 
 ```bash
@@ -500,11 +563,31 @@ schedule changes). Full numbers: `~/workspace/production-booster/laporan.md`.
   tracked item — never via a bare status message. Saves ~8 min + re-read tokens.
 
 ### 5D. What Fase 1 deliberately does NOT change
-- Stills stay 1 job / full set for now (B2 parallel stills is BLOCKED until
-  Claude's `render-speed` lock releases — the ready-to-apply patch is at
-  `~/workspace/production-booster/stills-parallel-B2.patch`, see L-MUS-014).
+- B2 parallel stills is LIVE (commit `e616991`, 2026-12-07 — STILLS_JOBS=3,
+  ~23 → ~10 min; rollback `--stills-jobs 1`).
 - Shard cap stays 20 (user decision 2026-12-07 — never 40).
 - Preflight gates stay sequential (parallel preflight is BLOCKED on the same
   lock); only the `qa_contract.mjs` §10–§17 self-test cache (B4) is live:
   sub-gate self-tests re-run only when a gate script / core module / config
   file changes (`--no-cache` forces a full run).
+
+### 5E. Micro-fix standing authorization (L-MUS-023, 2026-12-07)
+- If R2 fails ONLY on generator bugs + at most 4 real defects, the coordinator
+  proceeds to micro-fix + re-stills R3 WITHOUT waiting for a user decision.
+  Standing authorization from the user (2026-12-07): the 12:45–15:06 stall
+  cost 2.3 h of idle production waiting for a decision on exactly this case.
+- If R2 fails on MORE than 4 real defects, or on a NEW defect class, STOP and
+  ask — the standing authorization does not cover that.
+- Any shot changed by a fix round is re-verified with pre-viz (§2C) BEFORE
+  re-stills — a fix round must never introduce a defect that reaches a cloud
+  round (tiba-tiba-desember S17 was a fix-round regression).
+
+### 5F. Gate probation rule (L-MUS-022, 2026-12-07)
+- A gate that false-positives in an episode MUST be fixed or disabled before
+  the next episode's preflight. A gate with false positives in 2 episodes is
+  removed from preflight until proven fixed by its `--self-test`.
+- Full evidence: `docs/audit/gate-audit-tiba-tiba-desember.md` (R1 51/59,
+  R2 82/28, R3 55/55). Verdict there: 0 KILL — every gate either caught
+  something real, was already fixed (occlusion artifact, checklist
+  generator), or was right and fed wrong data (cast_gender). Never kill a
+  gate on vibes or on one silent episode.
