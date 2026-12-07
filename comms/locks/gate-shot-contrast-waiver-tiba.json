@@ -1,0 +1,10 @@
+{
+  "area": "gate-shot-contrast-waiver-tiba",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_shot_contrast.mjs"
+  ],
+  "since": "2026-12-07T03:40:49Z",
+  "expires": "2026-12-09T03:40:49Z",
+  "note": "Waiver code path qa_shot_contrast: SHOT_CONTRAST_WAIVERS timeJump-only, tiba-tiba-desember item 8"
+}
