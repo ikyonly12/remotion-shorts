@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-08 08:22 WIB — Fase 1 fakta-unik-pak-rt selesai
+
+- HEAD at writing: `0b21fe2`
+
+SCRIPT.md + story.ts (22 shot, TOTAL 2007f = 66.89s, retimed dari words.json nyata) + breakdown.ts + BLUEPRINT.md + voice (12 line, 164 kata naskah / 165 aligner, narrator id_male, pak_rt id_bapak_tegas, pak_darto baru id_bapak_jawa) + mix.wav (-14.28 LUFS, korelasi stereo 0.99178, verifikasi ffmpeg -14.33). Gates HIJAU: qa_voice_acting PASS (wps 2.47, max gap 0.4s), qa_blueprint PASS, qa_breakdown PASS (0 violations), qa_story_variety PASS (warn CHANNEL_WPS 2.54 saja), qa_camera 0 failures, qa_shot_contrast PASS, tsc 0 error. Format live_experiment (cold_open_rewind diblokir gate — dipakai episode sebelumnya); 12 line adalah batas legal format (bukan 13-16 dari brief). world.ts + stills + render = Fase 2 (bukan Fase 1 ini).
+
 ## 2026-12-08 01:41 WIB — Deja Vu DELIVERED 01:40 WIB
 
 - HEAD at writing: `e68bd83`

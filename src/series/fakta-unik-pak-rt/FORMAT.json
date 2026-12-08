@@ -1,0 +1,16 @@
+{
+  "slug": "fakta-unik-pak-rt",
+  "channel": "cerita.kampung",
+  "date": "2026-12-08",
+  "format": "live_experiment",
+  "hook_type": "claim_challenge",
+  "ending_type": "moral_line",
+  "look": "sodium_vapor_night",
+  "world_domain": "school",
+  "narration": "narrator_vo",
+  "narrator_voice": "id_male",
+  "recurring_roles": [
+    "pak_rt"
+  ],
+  "series_part": null
+}
