@@ -24,8 +24,8 @@
   "doc_legacy_lesson_max": "Plain L### lesson ids are frozen at this number. New lessons use L-<PREFIX>-<nnn>_<NAME> in experience/lessons.d/<agent>/.",
   "owned": [
     {
-      "owner": "claude",
-      "what": "paper-world 3D style system (style-lab)",
+      "owner": "antigravity",
+      "what": "paper-world 3D style system (style-lab; handed from claude to antigravity 2026-12-08 per user approval while claude limited)",
       "paths": [
         "src/core/paper*.ts",
         "src/lab/paperworld/**",
