@@ -6,6 +6,17 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-08 11:35 WIB — FASE 3 fakta-unik-pak-rt: stills R1 MERAH (2 fail) → fix round → R2 HIJAU → render dispatched
+
+- HEAD at writing: `400d096`
+- commits: 400d096 (fix round R1: S21 phone camera, S22 Darto spot+camera, cutaway pan tags — story.ts + world.ts + breakdown.ts + BLUEPRINT.md)
+- files/areas: src/series/fakta-unik-pak-rt/ only
+- locks: series-fakta-unik-pak-rt (parent) sampai 2026-12-10 08:05 WIB — dipakai, tidak klaim ulang
+- lessons: none yet (learn pass after render verification)
+- verification: stills R1 (3 parallel jobs, 60 stills f2..f1976, qa_stills.py PASS pixel/placeholder; flat/dof/crush warnings = sodium night look + empty ground macro, reviewed visual) → checklist R1 39/39 + 22/22 filled, 2 FAIL: [shot 21] subject_visible (phone out of frame f1882/1912/1942 — camera looked at torso y=1.2/fov 40 while phone is in raised hand) + [cutaway_ilusi] cutaway_labels_readable (SERING/DIDENGAR hidden behind TERASA lamp, BUKTI behind scale post, all S16–S19; verified at full magnification). S22 noted: Darto entirely out of frame f1976 (look x=1.2). Fix round (1 only): S21 camera look [base,1.75] fov 50 (phone + whole face in frame); S22 Darto new spot PAK_DARTO_S22 [2.9,-10.2] + look [1.8,1.35,-9.75] (pair-midpoint look [2.8] clipped iuran board 79% + papan uji 24% [BOARD_CLIPPED]; east glide hid Darto behind papan uji — occlusion fail; both found by re-preflight, fixed before re-stills); pan tags seringTag x 0.5→0.05, buktiTag x 1.5→1.95 (clear of lamp/post projections). All 3 fixes verified in local pre-viz (Muse-only) BEFORE re-stills. Re-preflight PASS (tsc 0, eslint 0 err + 21 pre-existing warns). Re-stills R2 (16 frames, runs 47984861062/038/613): gh download collided on existing files — recovered by moving 16 R1 frames to stills-R1/ then downloading all 3 runs; qa_stills PASS; sheet rebuilt 22/22. R2 cloud stills verified full-size: phone in hand f1912, Darto facepalming f1976, SERING/DIDENGAR + BUKTI legible f1309/f1542. Checklist R2 GREEN: 39/39 + 22/22 pass (5 n/a). Grid 3x3 rebuilt with R2 stills: ~/workspace/fakta-unik-pak-rt/qa-grid-3x3.jpg
+- residual jujur: phone screen is plain blue — blueprint's 'Grup WA: FAKTA UNIK' screen-text claim was NEVER implemented (HeldProp phone has no text channel; toon.ts off-limits); corrected in blueprint/story/world comments, not faked. The beat is phone-held-high + grin + narration. S18 title cropped mid-pan (full in S16/S19). S20 Darto torso ~50% behind foreground board (face fully visible). Fan S13/S14 reads clearly at full size (thin ring + blades + Z letters).
+- left / handoff: render dispatched via check_and_render.py --stage render (checklist green) — tunggu selesai (~25-30 mnt) -> verifikasi ffprobe/korelasi audio/LUFS/short_qa -> learn pass (L-MUS-xxx) -> serahkan video + grid + paket upload ke parent. Target slot makan siang 12:00-13:30 WIB 8 Des (tidak dijanjikan jam pasti).
+
 ## 2026-12-08 10:19 WIB — FASE 2 fakta-unik-pak-rt: dunia + pre-viz + preflight HIJAU 2x — STOP di preflight (tanpa stills/render)
 
 - HEAD at writing: `fcba743`
