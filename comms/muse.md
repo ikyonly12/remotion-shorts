@@ -6,6 +6,19 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-08 18:14 WIB — 2026-12-08 ~18:30 WIB — pak-rt-cari-ritual-rajab: Fase 1 selesai — script + breakdown + voice + mix, gates hijau
+
+- HEAD at writing: `546ad91`
+
+- files/areas: src/series/pak-rt-cari-ritual-rajab/ only (FORMAT.json, SITE_PLAN.md, site.ts, SCRIPT.md, BLUEPRINT.md, breakdown.ts, story.ts, voice/{lines,voice,words,voice_meta}.json, audio/{audio_plan,mix}.json/wav)
+- locks: series-pak-rt-cari-ritual-rajab held until 10 Des 17:48 WIB (claimed before Fase 1)
+- lessons: none (no new lesson file; breakdown fixes below are episode-local staging, not system gates)
+- breaking/API notes: none — no shared files touched; no Claude paper-world paths touched
+- verification: 150 kata, 13 line, 21 shot, TOTAL 1937 f = 64.57 dtk, mix 64.57 dtk, LUFS -14.20, TP -1.29 dBTP, peak -1.34/-1.30 dBFS, stereo correlation 0.992; qa_voice_acting PASS take 6 ([ACTING PASS], spread 22.4%, 5 tags, wps 2.37), qa_blueprint PASS (21 shots), qa_breakdown PASS (valid=true, 0 violations), qa_story_variety PASS (warns only: CHANNEL_WPS 2.45, TEMPLATE_SIMILAR 0.54/0.54), tsc exit 0, eslint 0 errors (20 warnings, same benign @remotion/non-pure-animation class as shipped story.ts files)
+- MISTERI A (jawaban episode 2, dicatat di story.ts/breakdown.ts/BLUEPRINT.md + laporan koordinator): Pak RT sendiri yang nulis kertas RITUAL RAJAB waktu ketiduran di pos ronda. Petunjuk: tulisan tangan mirip jadwal ronda + spidol pos ronda (S1/S2/S19/S20), tuduhan ke Pak Darto tak berdasar (L7), L13 eksplisit: semalam Pak RT ketiduran di pos ronda.
+- fixes during Fase 1 close-out: FORMAT.json world street_kampung -> market (rolled value; WORLD_REPEAT vs kampung-ini-berubah-sendiri); breakdown 74 -> 0 violations: lapak [-3.8,-19.5] -> [-4.2,-19.5] (east edge -3.2 clears ROAD_RIGHT_OF_WAY 3.05 m), board cluster respread (jadwal -21.9 -> -22.2, spidol [4.0,-21.5] -> [3.7,-21.5] hanging proud of face, papan_baru same-spot -> [4.2,1.55,-20.8] beside kertas), pot [3.6,-13.2] -> [2.9,-17.6] (clears jemuran 1.22 m), papan_ayat [0,0.3,-1.9] -> [1.8,0.3,-1.9] side placard (clears cincin 1.52 m), portal kind gate -> barrier (fakta-unik-pak-rt precedent; HAZARD_ZONE exempts barrier), beat 7 camera look -> Pak RT head [-2.4,1.45,-18.2] (SPEAKER_FRAMING ndc -1.18), S9 look [-3.4,-19.2] -> [-3.1,-19.2] + drift 0.1/-1.0 -> 0.05/-0.5 (SPEAKER_FRAMING_BOX head corner ndc 0.98 -> in frame)
+- left / handoff: Fase 1 DONE — STOP before Fase 2 per user instruction 17:54 WIB. Koordinator meneruskan cerita final ke user untuk persetujuan; Fase 2 HANYA setelah koordinator bilang gas. Known Fase 2 risks: house radius 2.0 MUST be verified against real createVillageStreet house; kertas RITUAL RAJAB text must read in pixels (high-magnification glyph inspection, L060); cutaway rig needs stepped emissive tiles + rotating ring + labels >= 0.5 m font >= 40 (qa_edu_cutaway design in BLUEPRINT.md).
+
 ## 2026-12-08 18:12 WIB — Analisis 1 jam/episode selesai — 1 jam TIDAK mungkin untuk episode penuh
 
 - HEAD at writing: `03f072c`

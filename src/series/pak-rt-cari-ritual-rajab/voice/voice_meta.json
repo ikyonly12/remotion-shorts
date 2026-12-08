@@ -1,0 +1,267 @@
+{
+  "engine": "elevenlabs",
+  "model": "eleven_multilingual_v2",
+  "direction_version": 2,
+  "config_sha": "2018c31be85ffc7ed079166bacea67b5629134d957f982aa16c61c2a88c30489",
+  "lines_sha": "76d3fa1b63f95e2f5040eff126e3560c5022e1a87a64c929601b842208188ae4",
+  "generated_at": "2026-12-08T11:02:05.997614+00:00",
+  "pronounced_as": [
+    "Pak er té yakin dia ketinggalan ritual wajib. Maka dia keliling kampung bertanya.",
+    "[chuckles] Pak er té, Rajab istimewa bukan karena ada ritual rahasia.",
+    "[laughs] Pasti Bu er té yang nempelin! Tulisannya rapi, kayak tulisan Bu er té!",
+    "Siapa yang nempelin kertas itu? Petunjuk: semalam Pak er té ketiduran di pos ronda. Komen tebakan kalian — jawabannya besok!"
+  ],
+  "lines": [
+    {
+      "line": 0,
+      "speaker": "narrator",
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_multilingual_v2",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "faster",
+      "intent": "Hook detik 1-2: misteri langsung — ada kertas di papan pos ronda yang tidak ada kemarin.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.42,
+        "similarity_boost": 0.78,
+        "style": 0.32,
+        "speed": 1.2,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 1,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "realization",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Kaget membaca daftar ritual aneh di kertas; setengah berbisik tidak percaya.",
+      "pause_before": 0.25,
+      "beats": [],
+      "tags": [
+        "gasps"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 2,
+      "speaker": "narrator",
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_multilingual_v2",
+      "emotion": "neutral_narration",
+      "energy": 3,
+      "pace": "fast",
+      "intent": "Menjelaskan kepanikan Pak RT dan aksinya: keliling kampung bertanya.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.78,
+        "style": 0.22,
+        "speed": 1.176,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 3,
+      "speaker": "bu_rt",
+      "voice": "id_ibu_sepuh",
+      "voice_id": "37ZTcFBU288KqDf2Y681",
+      "model": "eleven_v3",
+      "emotion": "cheerful_casual",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Bu RT menjawab santai tapi yakin: puasa sepuluh hari jangan putus — ritual pertama yang makin aneh.",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 4,
+      "speaker": "pak_darto",
+      "voice": "id_bapak_jawa",
+      "voice_id": "4hS23Muwz8lyRmm6e832",
+      "model": "eleven_v3",
+      "emotion": "excited",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Pak Darto antusias menambahkan ritual yang makin absurd: salat dua belas rakaat plus kurma tengah malam.",
+      "pause_before": 0.05,
+      "beats": [],
+      "tags": [
+        "excited"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 5,
+      "speaker": "narrator",
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_multilingual_v2",
+      "emotion": "deadpan",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Narator deadpan atas visual gag daftar mengular: ritual keempat paling absurd, disampaikan datar.",
+      "pause_before": 0.25,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.64,
+        "similarity_boost": 0.78,
+        "style": 0.06,
+        "speed": 0.968,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 6,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "whisper_conspire",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Detektif salah nebak #1: berbisik menuduh Pak Darto sebagai penempel kertas.",
+      "pause_before": 0.18,
+      "beats": [],
+      "tags": [
+        "whispers"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 7,
+      "speaker": "pak_ustadz",
+      "voice": "id_sesepuh_jawa",
+      "voice_id": "dgTSn4AlkvZkqa3gYPpC",
+      "model": "eleven_v3",
+      "emotion": "amused",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Pak Ustadz datang sambil ketawa menenangkan: Rajab istimewa bukan karena ritual rahasia.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [
+        "chuckles"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 8,
+      "speaker": "narrator",
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_multilingual_v2",
+      "emotion": "explain_calm",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Dalil Cutaway (narasi v2, tenang): empat bulan haram, Rajab salah satunya; dosa lebih berat, pahala lebih besar.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.58,
+        "similarity_boost": 0.78,
+        "style": 0.14,
+        "speed": 1.005,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 9,
+      "speaker": "pak_ustadz",
+      "voice": "id_sesepuh_jawa",
+      "voice_id": "dgTSn4AlkvZkqa3gYPpC",
+      "model": "eleven_v3",
+      "emotion": "elder_wise",
+      "energy": 2,
+      "pace": "slower",
+      "intent": "Pak Ustadz menjelaskan dengan bijak dan pelan: yang diminta cuma dua.",
+      "pause_before": 0.18,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 10,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Twist dalam episode: Pak RT tegas membuang daftar dan memasang papan baru.",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 11,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "amused",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Detektif salah nebak #2: Pak RT tertawa yakin menuduh Bu RT — tebakan yang juga salah.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [
+        "laughs"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 12,
+      "speaker": "narrator",
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_multilingual_v2",
+      "emotion": "cheerful_casual",
+      "energy": 3,
+      "pace": "faster",
+      "intent": "CTA tebak di dalam video: tanya penonton, kasih petunjuk penentu (ketiduran di pos ronda), janji jawaban besok.",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.44,
+        "similarity_boost": 0.78,
+        "style": 0.34,
+        "speed": 1.2,
+        "use_speaker_boost": true
+      }
+    }
+  ]
+}

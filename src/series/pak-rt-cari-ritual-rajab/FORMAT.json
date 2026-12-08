@@ -1,0 +1,16 @@
+{
+  "slug": "pak-rt-cari-ritual-rajab",
+  "channel": "cerita.kampung",
+  "date": "2026-12-08",
+  "format": "paradox_explainer",
+  "hook_type": "question",
+  "ending_type": "callback",
+  "look": "golden_warm",
+  "world_domain": "market",
+  "narration": "narrator_vo",
+  "narrator_voice": "id_male_warm",
+  "recurring_roles": [
+    "pak_rt"
+  ],
+  "series_part": null
+}
