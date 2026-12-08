@@ -288,11 +288,16 @@ export function buildRajabProps(root: THREE.Group, assets: LoadedAssets): void {
     ],
     { titleSize: 116, bodySize: 66 },
   );
+  // [FIX 2026-12-08 integrasi: kertas dibungkus Group bernama — gate
+  // qa_prop_readability hanya mengenali THREE.Group (findGroup cek
+  // o.isGroup); plane telanjang tidak ditemukan → [PROP_FEATURE].]
+  const kertasGroup = new THREE.Group();
+  kertasGroup.name = "kertas_ritual_rajab";
+  kertasGroup.position.set(-0.04, 1.6, 0);
+  kertasGroup.rotation.y = -Math.PI / 2;
   const kertas = textPlane(kertasTex, 0.58, 0.72);
-  kertas.name = "kertas_ritual_rajab";
-  kertas.position.set(-0.04, 1.6, 0);
-  kertas.rotation.y = -Math.PI / 2;
-  papan.add(kertas);
+  kertasGroup.add(kertas);
+  papan.add(kertasGroup);
   pin(-0.055, 1.93, -0.24, papan);
   pin(-0.055, 1.93, 0.24, papan);
 
@@ -349,11 +354,15 @@ export function buildRajabProps(root: THREE.Group, assets: LoadedAssets): void {
     ["RAJAB:", "BANYAKIN BAIK,", "KURANGIN NAKAL"],
     { w: 1024, h: 640, style: "poster_kertas", fontSize: 72 },
   );
+  // [FIX 2026-12-08 integrasi: sama seperti kertas — bungkus Group
+  // bernama supaya gate qa_prop_readability menemukannya.]
+  const papanBaruGroup = new THREE.Group();
+  papanBaruGroup.name = "papan_baru_rajab";
+  papanBaruGroup.position.set(4.16, 1.55, -20.8);
+  papanBaruGroup.rotation.y = -Math.PI / 2;
   const papanBaru = textPlane(papanBaruTex, 0.55, 0.45);
-  papanBaru.name = "papan_baru_rajab";
-  papanBaru.position.set(4.16, 1.55, -20.8);
-  papanBaru.rotation.y = -Math.PI / 2;
-  root.add(papanBaru);
+  papanBaruGroup.add(papanBaru);
+  root.add(papanBaruGroup);
   pin(4.145, 1.75, -21.02, root);
   pin(4.145, 1.75, -20.58, root);
 
@@ -524,11 +533,17 @@ export function buildRajabProps(root: THREE.Group, assets: LoadedAssets): void {
 
   // =========================================================================
   // 4. PAPAN IURAN WARGA (sig_papan_iuran_warga)
-  //    [-3.8, 0, -14.0] on the west fence, faces EAST (rotation.y = +PI/2).
+  //    [-4.2, 0, -21.5] on the west fence, faces EAST (rotation.y = +PI/2).
+  //    [FIX 2026-12-08 integrasi #2: posisi [-3.35,-17.7] (percobaan
+  //    pertama) ternyata BERDIRI 0,2 m di belakang Bu RT [-3.4,-17.5] —
+  //    gate [BOARD_CLIPPED] S6/S7 86% + S10 14%. Posisi BARU di pagar
+  //    barat, 2,0 m di utara lapak [-4.2,-19.5] (clear 1,82 m): terbaca
+  //    penuh di S9 (frame lapak), keluar frame di S2/S3/S4/S6/S7/S10/
+  //    S12/S15/S16/S17/S20/S21/S1 — gate yang menentukan.]
   // =========================================================================
   const iuran = new THREE.Group();
   iuran.name = "papan_iuran_warga";
-  iuran.position.set(-3.8, 0, -14.0);
+  iuran.position.set(-4.2, 0, -21.5);
   const iuranSig = new THREE.Group();
   iuranSig.name = "sig_papan_iuran_warga";
   iuran.add(iuranSig);

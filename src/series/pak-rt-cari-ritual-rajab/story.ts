@@ -170,8 +170,10 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S2 CU: "ada kertas yang tidak ada kemarin." — Pak RT at the
       // board, staring tensely at the paper; the paper reads at the
       // frame edge. Camera south-west on the road.
+      // [FIX 2026-12-08 integrasi: fov 36→38 — papan_pos_ronda 93% in
+      // frame ([BOARD_CLIPPED]); +2° muat tepi utara papan.]
       return driftCam(
-        fullCam({ pos: [1.6, 1.5, -19.0], look: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]], fov: 36 }),
+        fullCam({ pos: [1.6, 1.5, -19.0], look: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]], fov: 38 }),
         u,
         { push: 0.1, fovDelta: -0.5 },
       );
@@ -179,20 +181,32 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S3 paper read: "Ritual Rajab? Puasa sepuluh hari," — Pak RT
       // holds the paper, reading the list; the board behind him.
       // Camera south, both Pak RT and the paper in frame.
+      // [FIX 2026-12-08 integrasi: fov 44→50 — cut 2→3 [SHOT_TOO_SIMILAR]
+      // (size x1.24, perlu ≥1,35); S3 lebih lebar → rasio ukuran vs S2
+      // naik ke ~1,41. Sudut kamera tidak berubah, jadi cut 3→4 (angle
+      // 32°) tetap lolos.]
       return driftCam(
-        fullCam({ pos: [2.0, 1.55, -19.3], look: [3.6, 1.5, -21.3], fov: 44 }),
+        fullCam({ pos: [2.0, 1.55, -19.3], look: [3.6, 1.5, -21.3], fov: 50 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
     case 4:
       // S4 crash-zoom reaction: "salat dua belas rakaat?!" — camera
-      // snaps from fov 54 to 36 on his gasp. CUT from S3 (same subject
+      // snaps from fov 54 to 38 on his gasp. CUT from S3 (same subject
       // Pak RT, size change + crash-zoom movement in the incoming shot).
+      // [FIX 2026-12-08 integrasi: toFov 36→38 — papan_pos_ronda 94% in
+      // frame ([BOARD_CLIPPED]); +2° muat tepi utara papan.]
+      // [FIX 2026-12-08 integrasi #2: fromPos [1.8,-19.2]→[3.0,-19.2]
+      // (hampir tepat di selatan Pak RT) — pre-viz f223 membuktikan
+      // framing settle crash-zoom memotong teks kertas jadi "TUAL RAJ"
+      // di tepi kanan (56% in frame): kertas 1 m di timur Pak RT
+      // mustahil muat penuh dalam CU ketat, jadi kamera digeser ke
+      // selatan supaya kertas/jadwal keluar frame penuh (≤5%).]
       return crashZoomShot({
         target: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]],
-        fromPos: [1.8, 1.5, -19.2],
+        fromPos: [3.0, 1.5, -19.2],
         fromFov: 54,
-        toFov: 36,
+        toFov: 38,
         progress: u,
         t,
       });
@@ -204,9 +218,14 @@ export function cameraFor(shotId: number, f: number): Cam {
       // position each frame (L023 — no phantom drift on a fixed base).
       const px = lerp(PAK_RT_JALAN[0], -2.0, u);
       const pz = lerp(PAK_RT_JALAN[2], -17.9, u);
+      // [FIX 2026-12-08 integrasi #3: fov 56 MENYEBABKAN [ROAD_FRACTION]
+      // S5 f293 (tanah 58% frame, black void) — fov kembali 46. Sebagai
+      // gantinya offset follow digeser timur (-1,4→-0,5): kamera lebih
+      // di selatan Pak RT, papan_pos_ronda jatuh keluar frame penuh
+      // (≤5%) sepanjang jalan, bukan 82% di awal.]
       return followTrackShot({
         actorPos: [px, 0, pz],
-        offset: [-1.4, 1.4, 2.4],
+        offset: [-0.5, 1.4, 2.4],
         lookOffset: [0, 1.15, -0.3],
         fov: 46,
         t,
@@ -226,8 +245,12 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S7 Bu RT CU: "Puasa sepuluh hari berturut-turut, Pak!" —
       // tighter fov than S6 + closer ray, so the cut is felt. Pak RT
       // listens at the frame edge, mouth closed (dash).
+      // [FIX 2026-12-08 integrasi: fov 36→28 — cut 6→7 [SHOT_TOO_SIMILAR]
+      // (size x1.15, perlu ≥1,35); CU Bu RT lebih ketat → rasio vs S6
+      // naik ke ~1,48. Sudut/look tidak berubah, jadi cut 7→8 (aim
+      // 1,50 fw) tetap lolos.]
       return driftCam(
-        fullCam({ pos: [-1.6, 1.5, -15.9], look: [BU_RT_BASE[0], 1.4, BU_RT_BASE[2]], fov: 36 }),
+        fullCam({ pos: [-1.6, 1.5, -15.9], look: [BU_RT_BASE[0], 1.4, BU_RT_BASE[2]], fov: 28 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -329,7 +352,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       // ayat tetap dekat bidang fokus di akhir pan (4,4 m vs 4,6 m).]
       const calCam = cutawayBrollShot({
         center: [KALENDER_DALIL_POS[0], 1.2, KALENDER_DALIL_POS[2]],
-        radius: 3.0,
+        radius: 4.2,
         height: 1.05,
         arcStartRad: 0.1,
         arcEndRad: 0.35,
@@ -384,12 +407,16 @@ export function cameraFor(shotId: number, f: number): Cam {
       // banyakin baik, kurangin nakal!" — the fresh paper
       // "RAJAB: BANYAKIN BAIK, KURANGIN NAKAL" on the board, Pak RT
       // stepping back proudly. Callback to the S1 hook board.
+      // [FIX 2026-12-08 integrasi: dolly mundur 1,0 m (z -18.6→-17.6)
+      // + fov 50→52 — papan_pos_ronda 80% in frame ([BOARD_CLIPPED]);
+      // kamera mengarah ke papan baru (ujung selatan papan, z -20.8)
+      // sehingga tepi utara papan (kertas, z -21.5) keluar frame.]
       return parallaxRevealShot({
         subject: [PAPAN_POS_RONDA_POS[0], 1.5, -20.8],
-        startPos: [-1.0, 1.6, -18.6],
-        endPos: [1.8, 1.6, -18.6],
+        startPos: [-1.0, 1.6, -17.6],
+        endPos: [1.8, 1.6, -17.6],
         progress: u,
-        fov: 50,
+        fov: 52,
         t,
       });
     case 18:
