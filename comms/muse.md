@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-08 18:59 WIB — Fase 2 pak-rt-cari-ritual-rajab: paralel build selesai + integrasi
+
+- HEAD at writing: `b7ddc67`
+
+3 worker paralel (A world.ts jalan+rumah, B props.ts, C cutaway.ts+komponen) + worker D staging aktor. Integrasi koordinator: kursi [5.0,-17.8] + jemuran [4.0,-13.0] (clip pagar/tepi carriageway — breakdown+props sinkron), avoidOutfits crowd, stale comment dibersihkan, Root.tsx registrasi PakRtCariRitualRajab, gate qa_edu_cutaway scope diperluas ke cutaway.ts episode-local (commit terpisah). Verifikasi: tsc 0, eslint scope preflight 0 error, edu gate PASS (self-test semua PASS), probe Check 2 0 flag + Check 1 6 flag listener-tepi (by design, subject OK). Pre-viz 5 frame + preflight 2x berikutnya.
+
 ## 2026-12-08 18:14 WIB — 2026-12-08 ~18:30 WIB — pak-rt-cari-ritual-rajab: Fase 1 selesai — script + breakdown + voice + mix, gates hijau
 
 - HEAD at writing: `546ad91`
