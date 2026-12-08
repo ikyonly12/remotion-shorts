@@ -1,0 +1,16 @@
+{
+  "slug": "kampung-ini-berubah-sendiri",
+  "channel": "cerita.kampung",
+  "date": "2026-12-08",
+  "format": "cold_open_rewind",
+  "hook_type": "visual_only",
+  "ending_type": "twist_reversal",
+  "look": "teal_orange_cinema",
+  "world_domain": "street_kampung",
+  "narration": "narrator_vo",
+  "narrator_voice": "id_male_doc",
+  "recurring_roles": [
+    "pak_rt"
+  ],
+  "series_part": null
+}
