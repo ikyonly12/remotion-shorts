@@ -163,7 +163,7 @@ export const LOCATIONS: LocationBible[] = [
       // the >= 6 ambient floor — all on the lot terrace or the west
       // ground, never on a sightline, never in the carriageway.
       { id: "pot_bunga_teras", role: "ambient", kind: "potted_plant", x: 2.9, y: 0, z: -17.6, radius: 0.2, height: 0.68, explicitColor: "#4d6646" },
-      { id: "kursi_kayu_teras", role: "ambient", kind: "chair", x: 5.0, y: 0, z: -17.8, radius: 0.3, height: 0.9, explicitColor: "#7a5a38" }, // [FIX 2026-12-08 integrasi: x 4.6→5.0, kursi lama clip pagar depan x 4.33..4.51]
+      { id: "kursi_kayu_teras", role: "ambient", kind: "chair", x: 5.0, y: 0, z: -18.2, radius: 0.3, height: 0.9, explicitColor: "#7a5a38" }, // [FIX 2026-12-08 integrasi: x 4.6→5.0 (clip pagar depan x 4.33..4.51), z -17.8→-18.2 (clearance rumah 2,40→2,79 m ≥ 2,52 m)]
       { id: "tong_sampah_rumah", role: "ambient", kind: "trash_can", x: 3.6, y: 0, z: -18.2, radius: 0.2, height: 0.72, explicitColor: "#505a64" },
       { id: "jemuran_baju", role: "ambient", kind: "prop", x: 4.0, y: 0, z: -13.0, radius: 0.8, height: 1.8, explicitColor: "#c9b458" }, // [FIX 2026-12-08 integrasi: x 3.4→4.0, jemuran lama straddle tepi carriageway (terrace mulai x 3.85)]
       { id: "sepeda_onthel", role: "ambient", kind: "vehicle", x: -3.6, y: 0, z: -16.0, radius: 0.7, height: 1.1, explicitColor: "#3e627a" },

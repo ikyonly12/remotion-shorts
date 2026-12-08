@@ -599,9 +599,11 @@ export function buildRajabProps(root: THREE.Group, assets: LoadedAssets): void {
   root.add(pot);
 
   // [FIX 2026-12-08 integrasi: x 4.6→5.0 — kursi lama menabrak pagar
-  // depan rendah (x 4.33..4.51); 5.0 clear pagar 0.26 m.]
+  // depan rendah (x 4.33..4.51); 5.0 clear pagar 0.26 m. z -17.8→-18.2
+  // (koreksi 2026-12-08: [5.0,-17.8] jarak ke pusat rumah 2,40 m <
+  // clearance 2,52 m di qa_breakdown; -18.2 → 2,79 m, lolos).]
   const kursi = placeCC0Model(assets.glbs.woodenchair_01, {
-    pos: [5.0, 0, -17.8],
+    pos: [5.0, 0, -18.2],
     targetHeight: 0.9,
     rotY: 0.6,
     label: "kursi_kayu_teras",

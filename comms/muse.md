@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-08 19:33 WIB — Pre-viz Rajab: S9 tiang listrik diperbaiki + kursi clearance
+
+- HEAD at writing: `4275511`
+
+Preflight 1 gagal qa_occlusion 10x (S9): look [-3.1,-19.2] tepat di tiang listrik [-3.02,-19.2] — tiang putih belah frame (pre-viz f570). Fix: look ke kepala Darto, fov 46→55, kamera mundur ke -15.5 (wajah Pak RT utuh, tiang ke tepi kiri, lapak+kurma di tepi kiri). Re-pre-viz f570 VERIFIKASI. Kursi [5.0,-17.8]→[5.0,-18.2] (clearance rumah 2,40→2,79 m ≥ 2,52 m, qa_breakdown 0 violations). Occlusion 0 fail (5 warn HERO_OCCLUSION — Darto di belakang Pak RT 2/5 ray, verifikasi di stills). tsc 0.
+
 ## 2026-12-08 19:18 WIB — Pre-viz Rajab: cutaway diperbaiki + terverifikasi
 
 - HEAD at writing: `8460377`

@@ -243,14 +243,21 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 9:
       // S9 Pak Darto medium: "Terus makan kurma tujuh biji tengah
       // malam!" — wider than S8 (Pak Darto + the cart's near side +
-      // kurma basket read), different ray (south, not south-east). CUT
-      // from S8 (same subject, size change + drift movement in the
-      // incoming shot). Look [-3.1, -19.2] sits BETWEEN Pak Darto
-      // [-2.4, -19.0] and the cart [-4.2, -19.5] so his head box stays
-      // in frame at u=0.99 ([SPEAKER_FRAMING_BOX] L131: the lapak-centred
-      // look [-3.4, -19.2] pushed his head corner to ndc 0.98).
+      // kurma basket read). CUT from S8 (same subject, size change
+      // + drift movement in the incoming shot).
+      // [FIX 2026-12-08 integrasi: look LAMA [-3.1, -19.2] (tengah antara
+      // Darto dan lapak) TEPAT di tiang listrik jalan (pole [-3.02,
+      // -19.2], garis tiang tiap 14 m dari createVillageStreet) — tiang
+      // putih tebal membelah frame jadi dua di pre-viz f570 + preflight
+      // qa_occlusion FAIL 10x [OCCLUSION_FACE]/[CHARACTER_VISIBILITY].
+      // Look BARU ke kepala Darto (PAK_DARTO_BASE): tiang jatuh ke
+      // sepertiga kiri frame DI BELAKANG bahu Darto (0,2 m di utara
+      // Darto), bukan di tengah; fov 46→55 + kamera mundur 1,3 m ke
+      // selatan supaya Pak RT (pendengar) + sisi timur lapak +
+      // keranjang kurma tetap masuk frame — pre-viz f570 pertama
+      // (kamera di -16.8) masih memotong wajah Pak RT di tepi kiri.]
       return driftCam(
-        fullCam({ pos: [-0.6, 1.6, -16.8], look: [-3.1, 1.3, -19.2], fov: 46 }),
+        fullCam({ pos: [-0.6, 1.6, -15.5], look: [PAK_DARTO_BASE[0], 1.4, PAK_DARTO_BASE[2]], fov: 55 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
