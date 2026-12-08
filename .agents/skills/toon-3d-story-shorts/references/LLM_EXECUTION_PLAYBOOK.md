@@ -562,14 +562,23 @@ schedule changes). Full numbers: `~/workspace/production-booster/laporan.md`.
   If a coordinator must stop mid-episode, it hands off via STATE.md + the
   tracked item — never via a bare status message. Saves ~8 min + re-read tokens.
 
-### 5D. What Fase 1 deliberately does NOT change
-- B2 parallel stills is LIVE (commit `e616991`, 2026-12-07 — STILLS_JOBS=3,
-  ~23 → ~10 min; rollback `--stills-jobs 1`).
+### 5D. What Fase 1 deliberately does NOT change — UPDATED 2026-12-08 (analisis 1 jam)
+- B2 parallel stills is LIVE (commit `e616991`, 2026-12-07) — STILLS_JOBS=6
+  since 2026-12-08 (was 3; ~23 → ~10 min with 3 jobs, ~8 min with 6);
+  rollback `--stills-jobs 1`.
 - Shard cap stays 20 (user decision 2026-12-07 — never 40).
-- Preflight gates stay sequential (parallel preflight is BLOCKED on the same
-  lock); only the `qa_contract.mjs` §10–§17 self-test cache (B4) is live:
-  sub-gate self-tests re-run only when a gate script / core module / config
-  file changes (`--no-cache` forces a full run).
+- Preflight gates stay SEQUENTIAL by default (2026-12-08, analisis 1 jam —
+  parallel was implemented, MEASURED, and reverted to opt-in: 4 workers on
+  this 1.5-CPU VM made it SLOWER, full parallel preflight 4m28 s vs ~2.5 min
+  sequential — per-gate inflation ~3–4x from CPU contention, plus a
+  qa_contract cache miss to 222 s because the cache key hashes `scripts/*`
+  and editing `check_and_render.py` invalidated it. Opt-in only:
+  `--preflight-parallel`; `run_gates_parallel()` in
+  `scripts/check_and_render.py` documents the numbers). `tsc` + `eslint`
+  run FIRST (fail-fast) instead of last. The `qa_contract.mjs` §10–§17
+  self-test cache (B4) stays live: sub-gate self-tests re-run only when a
+  gate script / core module / config file changes (`--no-cache` forces a
+  full run).
 
 ### 5E. Micro-fix standing authorization (L-MUS-023, 2026-12-07)
 - If R2 fails ONLY on generator bugs + at most 4 real defects, the coordinator
@@ -591,3 +600,23 @@ schedule changes). Full numbers: `~/workspace/production-booster/laporan.md`.
   something real, was already fixed (occlusion artifact, checklist
   generator), or was right and fed wrong data (cast_gender). Never kill a
   gate on vibes or on one silent episode.
+
+### 5G. Fast path — when a slot is tight (2026-12-08, analisis 1 jam)
+- Pre-viz 5 key frames instead of 16–18: S1 hook, mystery-note CU, cutaway,
+  closing wide, + 1 riskiest camera. Saves ~19 min of machine time
+  (18 × ~90 s → 5 × ~90 s). The cloud stills QA (62 stills, 1080p) stays
+  the final guard and catches MORE than pre-viz — pre-viz only catches
+  defects EARLIER. If R1 then needs a fix round (~25 min), the saving is
+  roughly a wash: use the fast path when the slot matters, full pre-viz
+  when the episode carries a new rig/prop/world risk.
+- B3 (§5A) is a RULE, not a suggestion: the episode brief must spawn the
+  voice worker and the world worker IN PARALLEL after the script locks.
+  kampung-ini-berubah-sendiri ran Fase 1 (23 min) then Fase 2 (115 min)
+  strictly sequentially because one coordinator did everything serially —
+  that is the bug B3 exists to prevent.
+- Machine floor (measured 2026-12-08, full 69 s episode): render ~28.5 min
+  + stills ~8–12 min + pre-viz ~7–27 min + preflight ~1.5–2.5 min/run +
+  downloads ~4 min ≈ 50–85 min BEFORE any agent work. A 1-hour full
+  episode is NOT possible — see `~/workspace/production-speed/analisis-1-jam.md`
+  for the measured floor and the levers that need a user decision
+  (Ramadan world template reuse, shorter video).

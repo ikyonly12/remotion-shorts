@@ -29,6 +29,45 @@ def run(cmd: list[str], check: bool = True, capture: bool = False) -> subprocess
     return subprocess.run(cmd, check=check, text=True, capture_output=capture, shell=(os.name == "nt" and cmd[0] in ("npx", "npm")))
 
 
+def run_gates_parallel(cmds: list[list[str]], max_workers: int = 4) -> None:
+    """Run preflight gate commands concurrently; report in original order.
+
+    All preflight gates are read-only in normal mode (verified 2026-12-08 on
+    a delivered episode: a full gate run leaves `git status` unchanged;
+    qa_contract writes only its gitignored self-test cache, qa_lipsync
+    writes only inside its --self-test temp fixtures). Every gate still
+    runs; failures are collected and raised together (better than fail-fast:
+    one fix cycle sees ALL failures at once).
+    MEASURED 2026-12-08: parallel is SLOWER on this VM (1.5 shared CPUs,
+    shared with the live coordinator). 4 workers: qa_contract 16 s -> 222 s
+    (cache miss: the key hashes scripts/*, so editing this file invalidated
+    it and all §10-17 self-tests re-ran), qa_scene_physics 25 s -> 99 s,
+    qa_occlusion 6 s -> 27 s — ~3-4x inflation per gate from CPU contention;
+    full parallel preflight 4m28 s vs ~2.5 min sequential. Do NOT make this
+    the default on this hardware. Opt-in only: --preflight-parallel.
+    """
+    from concurrent.futures import ThreadPoolExecutor
+
+    def _one(cmd: list[str]) -> tuple[list[str], int, float, str]:
+        t0 = time.time()
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        return (cmd, res.returncode, time.time() - t0, (res.stdout or "") + (res.stderr or ""))
+
+    print(f"[PREFLIGHT PARALLEL] {len(cmds)} gates, {max_workers} workers", flush=True)
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        results = list(pool.map(_one, cmds))
+    failures: list[str] = []
+    for cmd, rc, dt, out in results:
+        name = cmd[1].split("/")[-1] if len(cmd) > 1 else cmd[0]
+        print(f"[GATE {'PASS' if rc == 0 else 'FAIL'} {dt:5.1f}s] {name}", flush=True)
+        if out.strip():
+            print(out.rstrip(), flush=True)
+        if rc != 0:
+            failures.append(f"{name} (exit {rc})")
+    if failures:
+        raise RuntimeError("Preflight gates failed: " + ", ".join(failures))
+
+
 def ffprobe_duration(path: str) -> float:
     out = subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", path],
@@ -221,7 +260,7 @@ def check_v3_anti_laziness_gates(slug: str, ep_dir: str, lines_json: str, legacy
     print(f"[ANTI-LAZINESS PASS] v3.3 Ledger, 2D-Welded Props, Zero Green-White Signs, Road Zoning, Cultural Fit, Room Shell, Organic/Comedic SFX, Voice Casting, {len(used_fams)} camera families & {len(acting_poses)} acting poses OK!", flush=True)
 
 
-def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: bool = False) -> tuple[float, int]:
+def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: bool = False, parallel_gates: bool = False) -> tuple[float, int]:
     ep_dir = os.path.join("src", "series", slug)
     lines_json = os.path.join(ep_dir, "voice", "lines.json")
     voice_wav = os.path.join(ep_dir, "voice", "voice.wav")
@@ -324,26 +363,36 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
         raise RuntimeError(f"Audio QA failed: dur={dur:.2f}s, lufs={lufs:.2f}")
 
     run(["node", "scripts/test_subtitles.mjs", words_json])
-    run(["node", "scripts/qa_camera.mjs", os.path.join(ep_dir, "story.ts")])
+    # Speed (2026-12-08, analisis 1 jam): tsc + eslint FIRST (fail-fast) —
+    # they used to run last, so a type error was only found after ~2 min of
+    # gates. They only read files; no gate depends on their output.
+    run(["npx", "tsc", "--noEmit"])
+    run(["npx", "eslint", "src/core", ep_dir, "src/Root.tsx"])
+    # All node gates below are read-only in normal mode (verified 2026-12-08),
+    # so they CAN run concurrently — see run_gates_parallel(). Default is
+    # sequential: parallel measured SLOWER on this 1.5-CPU VM (2026-12-08).
+    # The list preserves the old sequential order for the report.
+    gate_cmds: list[list[str]] = []
+    gate_cmds.append(["node", "scripts/qa_camera.mjs", os.path.join(ep_dir, "story.ts")])
     # L152–L156: the edu-cutaway visual gate — backdrop, label size, belt
     # flip, brain detail, mechanism motion (static, no render).
-    run(["node", "scripts/qa_edu_cutaway.mjs", slug])
-    run(["node", "scripts/qa_occlusion.mjs", os.path.join(ep_dir, "story.ts")])
+    gate_cmds.append(["node", "scripts/qa_edu_cutaway.mjs", slug])
+    gate_cmds.append(["node", "scripts/qa_occlusion.mjs", os.path.join(ep_dir, "story.ts")])
     # L131: the real-3D sightline gate — auditCameraLineOfSight raycast
     # against the episode's real meshes (counter/jars/shelter/posts).
     # It was never called with episode data before; the analytic
     # qa_occlusion gate alone cannot see the hero set.
-    run(["node", "scripts/qa_sightline.mjs", os.path.join(ep_dir, "story.ts")])
-    run(["node", "scripts/qa_contract.mjs"])
-    run(["node", "scripts/qa_scene_physics.mjs"])
+    gate_cmds.append(["node", "scripts/qa_sightline.mjs", os.path.join(ep_dir, "story.ts")])
+    gate_cmds.append(["node", "scripts/qa_contract.mjs"])
+    gate_cmds.append(["node", "scripts/qa_scene_physics.mjs"])
     # L-MUS-009: rider hands must be on the handlebar grips (replays the
     # real toon.ts draw calls; mau-uduk-gak S10/S2 shipped dangling hands).
-    run(["node", "scripts/qa_rider_grip.mjs"])
+    gate_cmds.append(["node", "scripts/qa_rider_grip.mjs"])
     # L-MUS-010: wide-shot readability (replays the real horizon/house
     # builders + projects the episode's real cameras; mau-uduk-gak S11
     # f758 shipped floating canopy balls, floating heads, a black road
     # void, and a pole tip at the frame edge).
-    run(["node", "scripts/qa_wide_readability.mjs", "--slug", slug])
+    gate_cmds.append(["node", "scripts/qa_wide_readability.mjs", "--slug", slug])
     # L-MUS-012: hero-prop readability — distinguishing features, support
     # contact, labels, face staging, board clipping, never-visible props
     # (replays the real world builder + projects the episode's real
@@ -351,12 +400,12 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     # stills caught: smooth floating durians, red-on-red rooster comb,
     # faceless lion-cat, featureless lele pipe, unlabeled pile,
     # side-profile Bu RT, clipped boards).
-    run(["node", "scripts/qa_prop_readability.mjs", "--slug", slug])
+    gate_cmds.append(["node", "scripts/qa_prop_readability.mjs", "--slug", slug])
     breakdown_ts = os.path.join(ep_dir, "breakdown.ts")
     if os.path.exists(breakdown_ts):
-        run(["node", "scripts/qa_breakdown.mjs", breakdown_ts])
+        gate_cmds.append(["node", "scripts/qa_breakdown.mjs", breakdown_ts])
     else:
-        run(["node", "scripts/qa_breakdown.mjs"])
+        gate_cmds.append(["node", "scripts/qa_breakdown.mjs"])
     # S6c (Stage 1): the world audit is a HARD preflight gate — it replays
     # the REAL createVillageStreet geometry from world.ts and checks every
     # declared prop and every literal placement against it. A breakdown
@@ -364,8 +413,8 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     # the gutter, props in the far-side gutter, undeclared dressing).
     world_ts = os.path.join(ep_dir, "world.ts")
     if os.path.exists(breakdown_ts) and os.path.exists(world_ts):
-        run(["node", "scripts/qa_world_audit.mjs", breakdown_ts, world_ts])
-        run(["node", "scripts/qa_world_collapse.mjs", breakdown_ts, world_ts, "--slug", slug])
+        gate_cmds.append(["node", "scripts/qa_world_audit.mjs", breakdown_ts, world_ts])
+        gate_cmds.append(["node", "scripts/qa_world_collapse.mjs", breakdown_ts, world_ts, "--slug", slug])
     elif os.path.exists(breakdown_ts):
         raise RuntimeError(f"World audit cannot run: {ep_dir} has breakdown.ts but no world.ts — every episode needs a real world.ts to audit against")
     # S7 (Stage 2): the set-logic gate runs on the same pair — semantic
@@ -374,14 +423,14 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     # lot). A breakdown that passes the world audit can still fail here
     # (a character staged in the gutter, a plant on the plank deck).
     if os.path.exists(breakdown_ts) and os.path.exists(world_ts):
-        run(["node", "scripts/qa_set_logic.mjs", breakdown_ts, world_ts])
+        gate_cmds.append(["node", "scripts/qa_set_logic.mjs", breakdown_ts, world_ts])
     # S1/S5 (Stage 3): the set-novelty gate runs on the same pair — seed
     # uniqueness, dressing copy, set-content hash/similarity, cast
     # rotation and 3-in-a-row archetype. A breakdown that passes the
     # world audit and the set-logic gate can still fail here (same seed
     # as the previous episode, same dressing block, same hero outfits).
     if os.path.exists(breakdown_ts) and os.path.exists(world_ts):
-        run(["node", "scripts/qa_set_novelty.mjs", slug, breakdown_ts, world_ts])
+        gate_cmds.append(["node", "scripts/qa_set_novelty.mjs", slug, breakdown_ts, world_ts])
     # S9/S10 (Stage 5): the archetype-structure gate (a pesisir street
     # builds its sea, no heavy house on a stilt deck, no house overlapping
     # a hero lot) and the scale gate (macro convention + one prop = one
@@ -390,12 +439,12 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     # time lock (S10d) are hard failures for Rule-B episodes, legacy
     # warnings otherwise.
     if os.path.exists(breakdown_ts) and os.path.exists(world_ts):
-        run(["node", "scripts/qa_archetype.mjs", breakdown_ts, world_ts])
-        run(["node", "scripts/qa_scale.mjs", breakdown_ts, world_ts])
-    run(["node", "scripts/qa_transitions.mjs", os.path.join(ep_dir, "story.ts")])
+        gate_cmds.append(["node", "scripts/qa_archetype.mjs", breakdown_ts, world_ts])
+        gate_cmds.append(["node", "scripts/qa_scale.mjs", breakdown_ts, world_ts])
+    gate_cmds.append(["node", "scripts/qa_transitions.mjs", os.path.join(ep_dir, "story.ts")])
     blueprint_md = os.path.join(ep_dir, "BLUEPRINT.md")
     if os.path.exists(blueprint_md):
-        run(["node", "scripts/qa_blueprint.mjs", ep_dir])
+        gate_cmds.append(["node", "scripts/qa_blueprint.mjs", ep_dir])
     elif not legacy:
         raise RuntimeError(f"[BLUEPRINT_MISSING] Missing {blueprint_md} — L118 requires a complete BLUEPRINT.md Shot Synchronization Matrix before building/rendering a non-legacy episode!")
     else:
@@ -404,23 +453,28 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     # and differ in SHAPE (format / hook / ending / look / world / narrator / cast) from the channel's recent episodes.
     # Episodes classified as legacy in config/story_formats.json are exempt inside the gate itself.
     if not legacy:
-        run(["node", "scripts/qa_story_variety.mjs", slug])
+        gate_cmds.append(["node", "scripts/qa_story_variety.mjs", slug])
     else:
         print("[STORY VARIETY SKIP] --legacy exempt", flush=True)
     # L122/L123: far background must show the place (no empty fog wall) and the drawn gender must match the voice model.
-    run(["node", "scripts/qa_far_field.mjs", slug] + (["--report"] if legacy else []))
-    run(["node", "scripts/qa_cast_gender.mjs", slug] + (["--report"] if legacy else []))
+    gate_cmds.append(["node", "scripts/qa_far_field.mjs", slug] + (["--report"] if legacy else []))
+    gate_cmds.append(["node", "scripts/qa_cast_gender.mjs", slug] + (["--report"] if legacy else []))
     # L124: the world must be its OWN place (SitePlan: typology, edges, house grammar, plot rhythm, signatures) — not the same street in a new colour.
-    run(["node", "scripts/qa_site_plan.mjs", slug] + (["--report"] if legacy else []))
+    gate_cmds.append(["node", "scripts/qa_site_plan.mjs", slug] + (["--report"] if legacy else []))
     # P8: the DENAH itself must vary (hero lot z, vista, staging zone, bend/plaza feature, camera axis) —
     # and the layout's signature feature must actually be filmed, shot 1 must not be copy-pasted.
-    run(["node", "scripts/qa_floor_plan.mjs", slug] + (["--report"] if legacy else []))
-    run(["node", "scripts/qa_lipsync.mjs", ep_dir] + (["--grandfathered"] if legacy else []))
+    gate_cmds.append(["node", "scripts/qa_floor_plan.mjs", slug] + (["--report"] if legacy else []))
+    gate_cmds.append(["node", "scripts/qa_lipsync.mjs", ep_dir] + (["--grandfathered"] if legacy else []))
     # Shot-contrast gate: every same-scene cut must change shot size or camera angle clearly (a cut that is not felt reads as a broken video).
-    run(["node", "scripts/qa_shot_contrast.mjs", ep_dir.replace("\\", "/").rstrip("/") + "/story.ts"] + (["--grandfathered"] if legacy else []))
+    gate_cmds.append(["node", "scripts/qa_shot_contrast.mjs", ep_dir.replace("\\", "/").rstrip("/") + "/story.ts"] + (["--grandfathered"] if legacy else []))
+    # Dispatch: sequential by default (parallel measured slower on this VM —
+    # see run_gates_parallel); opt in with --preflight-parallel.
+    if parallel_gates:
+        run_gates_parallel(gate_cmds)
+    else:
+        for _cmd in gate_cmds:
+            run(_cmd)
     check_v3_anti_laziness_gates(slug, ep_dir, lines_json, legacy=legacy)
-    run(["npx", "tsc", "--noEmit"])
-    run(["npx", "eslint", "src/core", ep_dir, "src/Root.tsx"])
     print("[PREFLIGHT PASS] TypeScript, ESLint, Blueprint, Lipsync, Prop Contract, StoryBreakdown, World Audit, Set Logic, World Collapse Guard, Archetype Structure, Scale, Transitions, Anti-Laziness v3.3, Subtitle CSS, Camera Diversity, Shot Contrast, Story Variety, Far-Field Silhouettes, Cast Gender, TTS, & -14 LUFS verified!", flush=True)
     # Frame count MUST match the composition (story.ts TOTAL), not the
     # audio duration rounded: mix 65.32 s -> round(65.32*30) = 1960, but
@@ -474,10 +528,10 @@ def resolve_prev_episode(slug: str):
 ACTIONS_POOL = int(os.environ.get("ACTIONS_POOL", "40"))
 MAX_SHARDS = 20
 
-# B2 (Fase 1 quick wins, L-MUS-014) — parallel stills dispatches (matrix 3).
+# B2 (Fase 1 quick wins, L-MUS-014) — parallel stills dispatches (matrix 6 since 2026-12-08, was 3).
 # 1 = legacy single dispatch. The workflow file needs NO change: each dispatch
 # is a separate run of render-stills.yml with its own frame chunk.
-STILLS_JOBS = 3
+STILLS_JOBS = 6
 
 
 def trigger_and_wait_workflow(workflow: str, fields: dict[str, str], poll_sec: int = 12, ref: str | None = None) -> str:
@@ -940,10 +994,11 @@ def main():
     ap.add_argument("--frames", default=None, help="Comma-separated frame list for the stills stage; when omitted, auto-generated from the story SHOTS (mid-shot per shot + u~=0.05/0.95 for moving-camera shots)")
     ap.add_argument("--frame-end", type=int, default=0)
     ap.add_argument("--shards", type=int, default=0, help="render: shard count (0 = adaptive from the free job slots of the account pool)")
-    ap.add_argument("--stills-jobs", type=int, default=STILLS_JOBS, help="stills: parallel render-stills.yml dispatches (default 3; 1 = legacy single dispatch)")
+    ap.add_argument("--stills-jobs", type=int, default=STILLS_JOBS, help="stills: parallel render-stills.yml dispatches (default 6; 1 = legacy single dispatch)")
     ap.add_argument("--user-override", default=None, help="clip / lab-stills: the user's own words asking for a clip before the probe grid is green (recorded in clip_trigger.json); render: the user's own words ordering a render with a RED stills checklist (recorded in render_trigger.json)")
     ap.add_argument("--rebuild-audio", action="store_true")
     ap.add_argument("--legacy", action="store_true", help="Exempt frozen historical pre-v3.3 episode from new-episode novelty locks")
+    ap.add_argument("--preflight-parallel", action="store_true", help="Preflight gates run concurrently (default: sequential — parallel measured SLOWER on this 1.5-CPU VM, see run_gates_parallel)")
     ap.add_argument("--bench-comps", default=None, help="render-bench: COMP:a-b[,COMP:a-b] frame ranges to time")
     ap.add_argument("--bench-run", default=None, help="render-bench: judge this finished run id again (no dispatch)")
     ap.add_argument("--bench-only", default=None, help="render-bench: comma list of config ids (baseline always added)")
@@ -965,15 +1020,16 @@ def main():
     if not args.slug or not args.comp:
         ap.error("--slug and --comp are required for episode stages")
 
-    dur, total_frames = check_preflight(args.slug, args.comp, rebuild_audio=args.rebuild_audio, legacy=args.legacy)
+    dur, total_frames = check_preflight(args.slug, args.comp, rebuild_audio=args.rebuild_audio, legacy=args.legacy, parallel_gates=args.preflight_parallel)
     frame_end = args.frame_end if args.frame_end > 0 else total_frames - 1
 
     if args.stage in ("stills", "all"):
         # L131: never fall back to the old 5-frame default — a shot with
         # no still is a shot nobody reviewed.
         frames_arg = args.frames or stills_frames_for_slug(args.slug)
-        # B2 (Fase 1): 3 parallel stills dispatches (one frame chunk each) —
-        # same stills, same scale, only the schedule is parallel (~23 -> ~10 min).
+        # B2 (Fase 1): 6 parallel stills dispatches (one frame chunk each) —
+        # same stills, same scale, only the schedule is parallel (~23 -> ~10 min
+        # with 3 jobs; ~8 min with 6 jobs, 2026-12-08 analisis 1 jam).
         run_ids = dispatch_stills_parallel(args.comp, frames_arg, jobs=args.stills_jobs)
         out_stills = os.path.join("out", "qa", args.slug, "stills")
         os.makedirs(out_stills, exist_ok=True)
