@@ -856,16 +856,22 @@ export function createKampungIniBerubahSendiriWorld(): StoryWorld {
     new THREE.CircleGeometry(0.62, 24),
     new THREE.MeshStandardMaterial({ color: "#e8d5a8", roughness: 0.9, side: THREE.DoubleSide }),
   );
-  drumSkinW.position.set(3.45, 0.65, -24.0);
+  // [FIX 2026-12-08 stills R1: the skins were COPLANAR with the drum
+  // body caps (both x=3.45 / 4.55) - the S7 macro showed a pixelated
+  // radial starburst (CircleGeometry fan triangulation winning the
+  // z-fight per-fragment), not a drum skin. Both skins now sit 3 cm
+  // PROUD of their cap (W 3.42, E 4.58) so the skin wins cleanly at
+  // every distance; the rim torus still overlaps the skin edge.]
+  drumSkinW.position.set(3.42, 0.65, -24.0);
   drumSkinW.rotation.y = -Math.PI / 2;
-  bedugDrum.add(track(drumMeshes, drumSkinW, -0.55, 0, 0));
+  bedugDrum.add(track(drumMeshes, drumSkinW, -0.58, 0, 0));
   const drumSkinE = new THREE.Mesh(
     new THREE.CircleGeometry(0.62, 24),
     new THREE.MeshStandardMaterial({ color: "#e8d5a8", roughness: 0.9, side: THREE.DoubleSide }),
   );
-  drumSkinE.position.set(4.55, 0.65, -24.0);
+  drumSkinE.position.set(4.58, 0.65, -24.0);
   drumSkinE.rotation.y = Math.PI / 2;
-  bedugDrum.add(track(drumMeshes, drumSkinE, 0.55, 0, 0));
+  bedugDrum.add(track(drumMeshes, drumSkinE, 0.58, 0, 0));
   const drumRimW = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.04, 8, 24), sigMat("#3a2a1a", 0.8));
   drumRimW.position.set(3.45, 0.65, -24.0);
   drumRimW.rotation.y = Math.PI / 2;
@@ -1118,7 +1124,7 @@ export function createKampungIniBerubahSendiriWorld(): StoryWorld {
     [4.6, 2.4, -2.0],
     [6.4, 2.4, 5.0],
     [6.35, 2.4, 12.0],
-    [5.2, 2.2, -24.6],
+    [5.2, 2.2, -25.6], // [FIX 2026-12-08 stills R1: was z -24.6 - hung exactly over the R of the POS RONDA sign (read 'POS FONDA' in S11-S16); moved 1.0 m north, still under the post roof, clears the R by 4.7-10.6 deg in S12-S16 (projection-checked)]
   ] as const) {
     const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.2, 6), sigMat("#3a2a1a", 0.8));
     cord.position.set(lx, ly + 0.22, lz);

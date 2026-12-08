@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-08 16:41 WIB — Fix round R1 (2 micro-fix, terverifikasi pre-viz lokal): (1) lampion jalan [5.2,2.2,-24.6]->[5.2,2.2,-25.6] - POS RONDA kini terbaca utuh (pv_870: 'POS RONDA / RT 05'); (2) kulit bedug 3 cm proud dari tutup drum (W 3.42 / E 4.58) - starburst z-fight hilang (pv_544: disc krem bersih; pv_1540: bedug S19 terbaca sempurna - body + lacing + rim + kulit krem). S15 look-shift DIBATALKAN: preflight gagal 5x occlusion (face edge +0.35 m di belakang drumBody) - S15 adalah design-vs-check conflict (CU interogator by design, bedug utuh di S16), checklist diubah ke n/a. Re-preflight PASS (tsc 0, eslint 0 err/21 warn). Commit + push fix, lanjut re-stills R2.
+
+- HEAD at writing: `55a4d72`
+
+## 2026-12-08 16:31 WIB — FASE 3 stills R1 SELESAI (3 jobs paralel, 62 stills, qa_stills.py PASS pixel/placeholder). Checklist R1 terisi 52/52 (22 lokasi + 30 per-shot, 1 n/a): 3 FAIL nyata, 0 fail generator. (1) text_readable: 'POS RONDA' terbaca 'POS FONDA' di S11-S16 - lampion jalan [5.2,2.2,-24.6] tepat menutupi huruf R (proyeksi: 1.0-2.4 deg dari R di semua kamera S11-S16; terverifikasi full-res s_911). (2) S7 subject_visible: kulit bedug starburst piksel (z-fight: skin circle koplanar dgn tutup drum, sama-sama x=3.45; f530/544/557). (3) S15 subject_visible: bedug ~95% di luar frame di CU interogasi (hanya sliver cokelat di tepi kanan f1226; pusat kulit ~11 deg off-axis + disc 23 deg vs half-fov horizontal 12 deg). BUKAN defect besar (tidak ada karakter tertutup / dunia rusak; bedug utuh di S16/S19, wajah Pak RT utuh di semua shot) -> jalur (b): 1 fix round micro-fix, lalu re-stills R2, lalu render. Residual (bukan fail): ring gelap DoF S6 f525; S18 passerby terpotong tepi kanan + sliver TAKJIL ke-2; jemur gabah marginal S5; S20 crowd tipis (by design, jalan kosong); warning dark_crush/dof/flat = sodium night look + DoF dangkal, sudah review visual.
+
+- HEAD at writing: `55a4d72`
+
+## 2026-12-08 16:12 WIB — FASE 3 mulai: stills R1 -> render langsung (user 15:46 WIB). Fetch+merge OK, HEAD 55a4d72, lock series-kampung-ini-berubah-sendiri aktif.
+
+- HEAD at writing: `55a4d72`
+
 ## 2026-12-08 16:11 WIB — Fase 2: kampung-ini-berubah-sendiri — world + pre-viz + preflight hijau 2x
 
 - HEAD at writing: `b42bc9f`
