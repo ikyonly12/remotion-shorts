@@ -23,8 +23,10 @@
 // (see breakdown.ts header). Hero lot RIGHT z=-9 (pos ronda centre
 // [5.0, 0, -9.0], front faces WEST); road |x| <= 2.4, z -22..22.
 // Speakers stand on the road east edge (x=2.0), never behind the ronda
-// table. Pak Darto stands 1.5 m south of Pak RT (never on his camera
-// axis, L045).
+// table. Pak Darto stands 1.6 m EAST + 1.5 m south of Pak RT, so the
+// pair is diagonal — never on his camera axis (L045; the old "1.5 m
+// south" base [2.0, -10.5] sat dead on the south cameras' ray and hid
+// ~70% of him — fixed in pre-viz 2026-12-08, see breakdown.ts).
 //
 // Scene taxonomy: `scene` encodes the BLUEPRINT's stagings of the TWO
 // exterior locations — `pos_ronda` (hook / hypothesis / trials 1+3 /
@@ -54,10 +56,12 @@ import {
   Kick,
   ShotSpec,
   clamp01,
+  corridorPerspectiveShot,
   driftCam,
   fullCam,
   glide,
   lerp,
+  macroInsertShot,
   parallaxRevealShot,
   shotAt,
   twoShotDialogue,
@@ -66,6 +70,7 @@ import { WordTiming } from "../../core/Subtitles";
 import {
   NASI_POS,
   PAK_DARTO_BASE,
+  PAK_DARTO_SOLO,
   PAK_RT_BASE,
   PAK_RT_JALAN,
   PAK_RT_SLEEP,
@@ -127,8 +132,8 @@ export const DOF_STOPS: DofStop[] = [
   { f: 295, cInf: 13.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
   { f: 351, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
   { f: 428, cInf: 13.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
-  { f: 502, cInf: 14.0, focus: () => [PAK_DARTO_BASE[0], 1.45, PAK_DARTO_BASE[2]] },
-  { f: 569, cInf: 13.0, focus: () => [PAK_DARTO_BASE[0], 1.4, PAK_DARTO_BASE[2]] },
+  { f: 502, cInf: 14.0, focus: () => [PAK_DARTO_SOLO[0], 1.45, PAK_DARTO_SOLO[2]] },
+  { f: 569, cInf: 13.0, focus: () => [PAK_DARTO_SOLO[0], 1.4, PAK_DARTO_SOLO[2]] },
   { f: 626, cInf: 10.5, focus: () => [PAPAN_UJI_POS[0], 1.5, PAPAN_UJI_POS[2]] },
   { f: 708, cInf: 14.0, focus: () => [PAK_RT_JALAN[0], 1.4, PAK_RT_JALAN[2]] },
   { f: 805, cInf: 10.5, focus: () => [NASI_POS[0], 0.3, NASI_POS[2]] },
@@ -155,8 +160,12 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S1 hook: Pak RT at the pos ronda, phone raised high, orange
       // street-lamp light on his face. Camera SOUTH-WEST of him on the
       // road, looking north-east — the ronda post sits whole behind him.
+      // Look is 0.25 m WEST of Pak RT: the iuran board's north edge
+      // [4.0, 1.69, -9.0] otherwise sits 10% in frame at the right
+      // edge (preflight 3 [BOARD_CLIPPED]) — the shift puts it ~2 deg
+      // clear of the frame at every drift sample.
       return driftCam(
-        fullCam({ pos: [-0.2, 1.55, -6.8], look: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]], fov: 44 }),
+        fullCam({ pos: [-0.2, 1.55, -6.8], look: [PAK_RT_BASE[0] - 0.25, 1.45, PAK_RT_BASE[2]], fov: 44 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -179,10 +188,12 @@ export function cameraFor(shotId: number, f: number): Cam {
       );
     case 4:
       // S4 two-shot: Pak RT + Pak Darto side by side on the road east
-      // edge, 1.5 m apart in z — the pair axis runs north-south, so the
-      // twoShotDialogue camera stands SOUTH on the road (midZ + 5.07 m)
-      // looking north; both men whole, the ronda post at the frame's
-      // right edge.
+      // edge — the pair is DIAGONAL (1.6 m east, 1.5 m south), so the
+      // twoShotDialogue camera standing SOUTH on the road (midZ + dist)
+      // looking north sees them side by side, both whole, the ronda
+      // post at the frame's right edge. (A north-south pair would stack
+      // on this camera — the old [2.0, -10.5] Darto base hid ~70% of
+      // him behind Pak RT; fixed in pre-viz 2026-12-08.)
       return twoShotDialogue({
         leftChar: [PAK_RT_BASE[0], 0, PAK_RT_BASE[2]],
         rightChar: [PAK_DARTO_BASE[0], 0, PAK_DARTO_BASE[2]],
@@ -191,10 +202,21 @@ export function cameraFor(shotId: number, f: number): Cam {
       });
     case 5:
       // S5 Pak RT points at the glass of iced tea on the ronda table:
-      // "Fakta satu! Minum air es habis makan," — camera SOUTH-EAST,
-      // the table + glass in the foreground.
+      // "Fakta satu! Minum air es habis makan," — camera SOUTH-EAST.
+      // The pointing arm indicates the table (north-east of him); the
+      // table itself sits just below the frame in this MCU — an MCU
+      // centred on his face cannot also hold a table 0.8 m below the
+      // lens at 1.3 m (pre-viz S5 f390, 2026-12-08). The table+glass
+      // are established in the S3/S4 wides and the S7 close-up.
+      // Camera at [4.0, 1.55, -7.0] — NOT [3.5, -6.5]: that spot is 0.34 m from the papan
+      // uji board [3.3, -6.2] and the sightline to Pak RT crosses the
+      // board (preflight 2, 15x [HERO_OCCLUSION]). From [4.0, -7.0]
+      // the sightline crosses the board plane (x=3.3) at z=-7.7, 0.85 m
+      // clear of the board's south edge, and the board sits ~94 deg
+      // off-axis (out of frame). The anthurium [4.6, -6.4] is 0.85 m
+      // away, 135 deg off-axis (behind the lens).
       return driftCam(
-        fullCam({ pos: [3.5, 1.55, -6.5], look: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]], fov: 42 }),
+        fullCam({ pos: [4.0, 1.55, -7.0], look: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]], fov: 42 }),
         u,
         { push: 0.1, fovDelta: -1.0 },
       );
@@ -210,17 +232,21 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 7:
       // S7 close: Pak Darto lifts the glass and drinks the iced tea.
       // Camera WEST of him on the road, the ronda post behind him.
+      // Darto stands at the SOLO spot [2.0, -10.5] here (not the group
+      // base [3.6, -10.5] — that puts the bench in the foreground of
+      // this close-up; see breakdown.ts PAK_DARTO_SOLO).
       return driftCam(
-        fullCam({ pos: [0.5, 1.5, -8.5], look: [PAK_DARTO_BASE[0], 1.4, PAK_DARTO_BASE[2]], fov: 42 }),
+        fullCam({ pos: [0.5, 1.5, -8.5], look: [PAK_DARTO_SOLO[0], 1.4, PAK_DARTO_SOLO[2]], fov: 42 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
     case 8:
       // S8 CU: Pak Darto clutches his jaw — "Yang beku cuma giginya,
       // ngilu sampai ke ubun-ubun." Camera SOUTH-WEST (third distinct
-      // ray for his close-ups), the fan + bench out of frame.
+      // ray for his close-ups), the fan + bench out of frame. Same SOLO
+      // spot as S7 ([2.0, -10.5]).
       return driftCam(
-        fullCam({ pos: [0.2, 1.5, -11.8], look: [PAK_DARTO_BASE[0], 1.4, PAK_DARTO_BASE[2]], fov: 38 }),
+        fullCam({ pos: [0.2, 1.5, -11.8], look: [PAK_DARTO_SOLO[0], 1.4, PAK_DARTO_SOLO[2]], fov: 38 }),
         u,
         { push: 0.1, fovDelta: -0.5 },
       );
@@ -228,27 +254,34 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S9 cutaway papan uji block 1: the chalkboard reads
       // "FAKTA 1 — SALAH". The board stands at the lot's south edge
       // facing west; camera due WEST on the road centre, the board
-      // whole in frame (hampir-menang papan_skor precedent).
+      // whole in frame (hampir-menang papan_skor precedent). fov 50
+      // (not 44): at fov 44 the 1.3 m board frame overflows the 9:16
+      // frame and the outer letters clip — pre-viz S9 f670, 2026-12-08.
       return driftCam(
-        fullCam({ pos: [0.6, 1.6, -6.2], look: [PAPAN_UJI_POS[0], 1.5, PAPAN_UJI_POS[2]], fov: 44 }),
+        fullCam({ pos: [0.6, 1.6, -6.2], look: [PAPAN_UJI_POS[0], 1.5, PAPAN_UJI_POS[2]], fov: 50 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
     case 10:
       // S10 on the street: Pak RT holds the plate of rice, "belum lima
-      // detik, masih bersih, boleh dimakan!" — camera on the road WEST
-      // side looking south-east (never on a house plot).
+      // detik, masih bersih, boleh dimakan!" — a corridor-perspective
+      // shot down the alley (camera on the road WEST side looking
+      // south-east, never on a house plot). corridorPerspectiveShot
+      // with target = the look point reproduces the staged camera
+      // exactly (pos [-1.5, 1.55, -3.0], look [1.0, 1.4, -5.0]).
       return driftCam(
-        fullCam({ pos: [-1.5, 1.55, -3.0], look: [PAK_RT_JALAN[0], 1.4, PAK_RT_JALAN[2]], fov: 44 }),
+        fullCam(corridorPerspectiveShot({ target: [PAK_RT_JALAN[0], 1.4, PAK_RT_JALAN[2]], posOffset: [-2.5, 0.15, 2.0], fov: 44 })),
         u,
         { push: 0.1, fovDelta: -1.0 },
       );
     case 11:
-      // S11 low close: the rice on the asphalt, ants queueing up.
+      // S11 macro insert: the rice on the asphalt, ants queueing up.
       // CROSS-AXIS shot — camera NORTH of the rice looking SOUTH down
       // the road (the bend/junction reads behind the rice).
+      // macroInsertShot with target = the rice mound reproduces the
+      // staged camera exactly (pos [0.5, 0.9, -7.5], look [0.5, 0.3, -5.0]).
       return driftCam(
-        fullCam({ pos: [NASI_POS[0], 0.9, -7.5], look: [NASI_POS[0], 0.3, NASI_POS[2]], fov: 44 }),
+        fullCam(macroInsertShot({ target: [NASI_POS[0], 0.3, NASI_POS[2]], offset: [0, 0.6, -2.5], fov: 44 })),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -269,8 +302,13 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S13 wide: Pak RT lies down on the ronda bench, the fan
       // spinning beside him — "semalaman, angin masuk badan, bisa
       // gawat!" Camera on the road looking south-east at the bench.
+      // Look is 0.45 m WEST of his sleep spot: the iuran board's
+      // north edge [4.0, 1.69, -9.0] otherwise sits 15% in frame at
+      // the right edge (preflight 3 [BOARD_CLIPPED]) — the shift puts
+      // it ~1.6 deg clear at every drift sample; the fan stays in
+      // frame (~6 deg right of centre).
       return driftCam(
-        fullCam({ pos: [0, 1.7, -6.0], look: [PAK_RT_SLEEP[0], 0.9, PAK_RT_SLEEP[2]], fov: 50 }),
+        fullCam({ pos: [0, 1.7, -6.0], look: [PAK_RT_SLEEP[0] - 0.45, 0.9, PAK_RT_SLEEP[2]], fov: 50 }),
         u,
         { push: 0.1, fovDelta: -1.0 },
       );

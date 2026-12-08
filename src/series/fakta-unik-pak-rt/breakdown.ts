@@ -43,22 +43,32 @@ import { V3 } from "../../core/camera";
 // inside the ronda post.
 // ---------------------------------------------------------------------------
 export const PAK_RT_BASE: V3 = [2.0, 0, -9.0];
-export const PAK_DARTO_BASE: V3 = [2.0, 0, -10.5]; // 1.5 m south of Pak RT — never on his camera axis (L045)
+export const PAK_DARTO_BASE: V3 = [3.6, 0, -10.5]; // 1.6 m EAST + 1.5 m south of Pak RT — the pair is DIAGONAL, never on his camera axis (L045). [FIX 2026-12-08 pre-viz S3 f240] the Fase 1 base [2.0, -10.5] sat dead on the S3/S4 south cameras' ray through Pak RT, hiding ~60-70% of Darto (breakdown.ts:162 already warned a hero directly behind another is ~70% covered — the "1.5 m south" placement WAS that case: from a south camera, south IS the axis). The east offset puts him clear of the bench's east edge (bench x ends 3.425) and south of the post's south face (post z ends -10.05), on the plaza curb.
+export const PAK_DARTO_SOLO: V3 = [2.0, 0, -10.5]; // solo-shot spot for S7/S8 ONLY (his close-ups). The group base [3.6, -10.5] puts the ronda bench [3.2, -10.5] in the S7 foreground — the bench fills the lower 60% of the close-up and hides Darto's drinking action (pre-viz S7 f535, 2026-12-08). At [2.0, -10.5] the bench is 16.6 deg off the S7 look axis (out of frame) and 12.4 deg off the S8 axis (out). The re-block is masked: S6->S7 is a subject change + dissolve, S8->S9 a scene change, S19->S20 a cutaway + time jump — Darto never jumps within a continuous sequence (S3/S4/S20/S22 all use the group base, S7/S8 both use the solo spot).
 export const PAK_RT_JALAN: V3 = [1.0, 0, -5.0]; // street spot for trial 2 (holds the plate of rice)
 export const PAK_RT_SLEEP: V3 = [3.2, 0, -10.5]; // lying on the ronda bench (trial 3)
 export const NASI_POS: V3 = [0.5, 0, -5.0]; // rice on the asphalt, road centre-east
 export const POS_RONDA_POS: V3 = [5.0, 0, -9.0]; // small ronda/guard post (SitePlan signature pos_satpam_kecil)
-export const MEJA_RONDA_POS: V3 = [3.2, 0, -8.0]; // ronda table with the glass of iced tea
+export const MEJA_RONDA_POS: V3 = [3.3, 0, -7.7]; // ronda table with the glass of iced tea — [FIX 2026-12-08 preflight 6] was [3.2, 0, -8.0], inside the staging-corridor keep-out (x 0..5.75, z -10.2..-7.8) → [SET_KEEPOUT]. A grid search over the lot (exact THREE projection + ray-box occlusion, all 3 silhouette cameras + visibility) found [3.3, -7.7]: centre 0.1 m south of the corridor (keep-out is a centre-point test), post clearance 2.14 m vs 1.92 m, board 1.50 m vs 1.12 m, silhouette separations 0.21 (beat 2/S3 vs board) / 0.13 (beat 5/S10 vs post) / 0.11 (beat 8/S15 vs board), and visible in the S3 wide (85 px, rays pass west of the board). [5.6, -7.0] (tried first) passed the contract checks but failed [PROP_NEVER_VISIBLE] — occluded by the board in S10/S12 and by the post in S15, out of frame in S3. [3.3, -7.7] restores the table to the S3/S4 foreground beside the heroes (1.8 m from Pak RT), as originally staged.
 export const BANGKU_RONDA_POS: V3 = [3.2, 0, -10.5]; // ronda bench (sleep spot)
 export const KIPAS_POS: V3 = [4.2, 0, -11.5]; // standing fan east of the bench, facing Pak RT
-export const PAPAN_UJI_POS: V3 = [2.9, 0, -6.2]; // scoreboard chalkboard, lot south edge, faces WEST
+export const PAPAN_UJI_POS: V3 = [3.3, 0, -6.2]; // scoreboard chalkboard, lot south edge, faces WEST. [FIX 2026-12-08 pre-viz S4 f320] was [2.9, -6.2]: its near leg sat dead-centre on the S4 two-shot ray (camera [2.8, -3.36] → look [2.8, -9.75]) and split Pak RT from Pak Darto with a brown bar. At x=3.3 the near leg is ~12 deg off-axis (right frame edge, clear of Darto) and the S9 board fits the frame better (2.7 m vs 2.3 m); still on the cross road (lot terrace starts x=3.65).
 export const GERBANG_POS: V3 = [0, 0, -20]; // cluster gate (portal) at the north end
 export const LAMPU_JALAN_POS: V3 = [-2.8, 0, -6.0]; // orange street lamp, west road edge
+// The S3 wide is a north-facing camera at [0.0, 1.6, -2.0] looking at
+// Pak RT [2.0, -9.0]; the southern pair sits almost exactly ON the
+// camera->look ray (angle -1.3..+6.3 deg vs the crowd's +4.3..+5.6 deg)
+// and would cover Pak RT's torso/face (figure half-width ~4.45 deg at
+// that distance). These positions keep every villager WEST of the ray,
+// on the road (southern pair) or the curb (northern pair), while
+// leaving the 1.5 m gap that S3 frames behind Pak RT — verified in
+// pre-viz S3 f240. The north pair sits on the plaza curb (groundY
+// 0.14), the south pair on the road (groundY 0).
 export const CROWD_POS: V3[] = [
   [1.0, 0, -11.0],
-  [1.5, 0, -7.5],
+  [0.2, 0, -7.5],
   [0.5, 0, -10.0],
-  [2.0, 0, -7.0],
+  [0.6, 0, -7.0],
 ];
 export const CUTAWAY_ORIGIN: V3 = [0, 0, 140];
 export const CUTAWAY_CORE: V3 = [0, 1.35, 140];
@@ -134,7 +144,16 @@ export const LOCATIONS: LocationBible[] = [
       // (meja_ronda builder / NASI_POS story const, like the chicken in
       // ini-pernah-terjadi which is a trajectory const, not a bible prop).
       { id: "tong_sampah_ronda", role: "ambient", kind: "trash_can", x: 7.6, y: 0, z: -11.5, radius: 0.2, height: 0.72, explicitColor: "#505a64" },
-      { id: "pot_anthurium_ronda", role: "ambient", kind: "potted_plant", x: 4.2, y: 0, z: -6.4, radius: 0.2, height: 0.68, explicitColor: "#4d6646" },
+      { id: "pot_anthurium_ronda", role: "ambient", kind: "potted_plant", x: 4.6, y: 0, z: -6.4, radius: 0.2, height: 0.68, explicitColor: "#4d6646" }, // [FIX 2026-12-08] was x=4.2 — moved east with the papan uji board ([2.9,-6.2]->[3.3,-6.2]) so the plant stays 1.3 m clear of it
+      // [FIX 2026-12-08 preflight 4] [LIVED_IN_DENSITY]: the episode
+      // declared only 4 ambient props (< 6). Two more real CC0 pieces
+      // on the lot's north edge (plaza curb, top 0.14 — hence y 0.14):
+      // a spare wooden chair west of the bench and a water barrel east
+      // of the fan. Both read in the S3/S13 wides behind the bench and
+      // sit north of every hero from every south camera, so they never
+      // touch a sightline.
+      { id: "kursi_kayu_ronda", role: "ambient", kind: "chair", x: 2.8, y: 0.14, z: -11.75, radius: 0.3, height: 0.9, explicitColor: "#7a5a38" },
+      { id: "tong_kayu_ronda", role: "ambient", kind: "barrel", x: 5.6, y: 0.14, z: -11.6, radius: 0.35, height: 0.9, explicitColor: "#7a5a38" },
     ],
     baseMaterialPalette: [
       { id: "aspal_klaster", albedoHex: "#6e6e6a", roughness: 0.86 },
@@ -145,12 +164,12 @@ export const LOCATIONS: LocationBible[] = [
     hazardWatchlist: [
       "Cluster gate (portal) at z=-20 spans the road — posts at x=+-2.6, OUTSIDE the carriageway (|x| <= 2.4); the opening clears the 4.8 m road. Never stage a camera or actor inside a post.",
       "Ronda post stands on the reserved right lot (x 2.4..8.6, z -12.1..-5.9), never blocking the 4.8 m carriageway; speakers stand on the CUSTOMER side (road east edge x=2.0), never behind the 0.75 m ronda table.",
-      "S5 camera (3.5, 1.55, -6.5) stands on the lot terrace — 0.67 m from the papan uji board [2.9, -6.2]; the board sits ~87° off the S5 look axis (out of the 9:16 frame at fov 42).",
+      "S5 camera (4.0, 1.55, -7.0) stands on the lot terrace — the papan uji board [3.3, -6.2] is 0.7 m west of it; the sightline to Pak RT crosses the board plane (x=3.3) at z=-7.7, 0.85 m clear of the board's south edge, and the board sits ~94° off the S5 look axis (out of the 9:16 frame at fov 42). [The old S5 camera (3.5, 1.55, -6.5) was 0.34 m from the board and the sightline crossed it — 15x [HERO_OCCLUSION] in preflight 2, 2026-12-08; the board's east move (pre-viz fix for S4) broke S5, so the CAMERA moved, not the board.]",
       "S10 camera (-1.5, 1.55, -3.0) stands on the road WEST side — clear of the east house plots and the bench (3.2, -10.5).",
       "S11 low close: the camera [0.5, 0.9, -7.5] looks SOUTH at the rice [0.5, -5.0] — the t_junction mouth is south of the rice; the camera never enters the junction.",
       "S15 north camera (1.0, 1.8, -18) looks south down the whole street — the vista house (-6, 0, -27) is behind the camera; the gate portal (z=-20) is 2 m north of the camera, the lens looks UNDER it (portal height 3.2 m, camera 1.8 m).",
-      "S13/S14 bench zone: Pak RT lies on the bench [3.2, -10.5] (radius 0.7, fully inside the lot terrace x 2.4..8.6); the fan [4.2, -11.5] stands 1.41 m from the bench centre (clear of bench 0.7 + fan 0.3) and east of it, so the two never merge in the S15 north camera (beat 8 [SILHOUETTE] fix); the S14 camera [1.2, 1.3, -8.5] is clear of the table [3.2, -8.0] and the crowd.",
-      "Pak Darto (S20/S22) stands at [2.0, 0, -10.5], 1.5 m south of Pak RT [2.0, 0, -9.0] — never on his camera axis (L045: a hero directly behind another on the axis is ~70% covered).",
+      "S13/S14 bench zone: Pak RT lies on the bench [3.2, -10.5] (radius 0.7, fully inside the lot terrace x 2.4..8.6); the fan [4.2, -11.5] stands 1.41 m from the bench centre (clear of bench 0.7 + fan 0.3) and east of it, so the two never merge in the S15 north camera (beat 8 [SILHOUETTE] fix); the S14 camera [1.2, 1.3, -8.5] is clear of the table [3.3, -7.7] (south of the camera, below its sightline to the bench) and the crowd.",
+      "Pak Darto (S20/S22) stands at [3.6, 0, -10.5], 1.6 m east + 1.5 m south of Pak RT [2.0, 0, -9.0] — the pair is diagonal, never on his camera axis (L045: a hero directly behind another on the axis is ~70% covered; the old [2.0, -10.5] base was exactly that case from the south cameras — fixed in pre-viz, 2026-12-08).",
       "Night shoot: the orange street lamp [-2.8, -6.0] is the ONLY warm practical in the street shots; the cool moon spill (light_cool_bulan) is a sky disc + ground wash, never a second lamp post that could be mistaken for the warm one.",
     ],
     hazardCorridors: [{ id: "aspal_carriageway", axis: "x", centerCoord: 0, halfWidth: 2.4 }],
@@ -332,6 +351,8 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
       "street_lamp_02",
       "metal_trash_can",
       "anthurium_botany_01",
+      "barrel_01",
+      "woodenchair_01",
     ],
     newAssetsAdded: [
       "createIlusiTruthRig (in-world bespoke rig: 'FAKTA' stamp + 'TERASA BENAR' lamp + balance scale + warm orange-night backdrop + warm hanging lamp, L152-L156 pattern)",

@@ -6,6 +6,22 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-08 10:19 WIB — FASE 2 fakta-unik-pak-rt: dunia + pre-viz + preflight HIJAU 2x — STOP di preflight (tanpa stills/render)
+
+- HEAD at writing: `fcba743`
+
+- HEAD at writing: `fcba743` (Fase 1) + working tree Fase 2 (belum commit saat log ditulis)
+- commits: (Fase 2 commit menyusul — world.ts + FaktaUnikPakRt.tsx + Root.tsx + story/breakdown/BLUEPRINT edits)
+- files/areas: src/series/fakta-unik-pak-rt/ only (+ Root.tsx 1 baris Composition, di luar lock tapi wajib untuk preflight)
+- locks: series-fakta-unik-pak-rt (parent) sampai 2026-12-10 08:05 WIB — dipakai, tidak klaim ulang
+- lessons: none (semua fix episode-local staging/geometry; tidak ada gate baru — tapi 3 aturan gate yang dipelajari dicatat di header world.ts: raw Box/Cylinder mesh HARUS world-coord, keep-out staging corridor, SILHOUETTE NDC 0.08)
+- breaking/API notes: none — tidak sentuh path Claude paper-world, file skill/gate bersama, atau src/core/toon.ts
+- verification: PREFLIGHT HIJAU 2x identik (attempt 10 + 11, tanpa perubahan kode di antaranya): tsc 0 error, eslint 0 error + 21 warnings (pre-existing non-pure-animation Fase 1), SEMUA gate lolos termasuk qa_story_variety (illusory truth vs gosip-tiga-kampung TIDAK di-flag — stop condition tidak terpicu), qa_occlusion, qa_sightline, qa_prop_readability, qa_camera, qa_shot_contrast PASS, qa_lipsync hanya warn (2 long word 1 viseme), mix -14.28 LUFS
+- pre-viz (MUSE ONLY, scale 0.25, sequential): S1 f40, S3 f240, S4 f320, S5 f390, S7 f535, S9 f670, S11 f840, S13 f1000, S15 f1200, S16 f1310, S18 f1540 — semua PASS setelah fix. Re-verifikasi pasca-fix: S1 f40 (look shift -0.25 m: board iuran out of frame, Pak RT + phone jelas), S13 f1000 (look shift -0.45 m: board out of frame, fan in frame tipis di kanan kepala Pak RT — S14 showcase fan), S3 f240 (meja baru [3.3,-7.7] di mid-ground, kursi+barrel dressing hadir)
+- defects found/fixed DURING build (pre-viz): (1) kipas_angin registry collision dgn tiba-tiba-desember -> id kipas_angin_ronda; pos_satpam_kecil -> pos_ronda (spec beda dgn ini-pernah-terjadi); (2) Darto hidden di belakang Pak RT (base [2.0,-10.5] on-axis) -> PAK_DARTO_BASE [3.6,-10.5] diagonal + PAK_DARTO_SOLO [2.0,-10.5] khusus S7/S8; (3) kaki aktor tenggelam 0.14 m di plaza curb -> y=0.14 groundY di makeHero/standingCrowd; (4) kaki papan uji belah S4 two-shot -> PAPAN_UJI_POS [2.9,-6.2]->[3.3,-6.2]; (5) S9 board crop di fov 44 -> fov 50; (6) S18 caption out of frame -> [0.4,2.2,-0.6]; (7) S7 straw invisible = limitasi engine toon.ts (faceFront menutup prop di wajah) — ACCEPTED, gelas tetap terbaca
+- preflight attempts 1-9 (semua latent Fase 1, baru ketahuan di full preflight): (1) qa_occlusion 20x S3 — raw mesh iuran/papan uji di dalam group ter-transform dibaca gate sbg world-coord (phantom) -> kedua group ke origin + world-coord children; (2) qa_occlusion 15x S5 — kamera S5 0.34 m dari board (REAL) -> kamera S5 [3.5,-6.5]->[4.0,1.55,-7.0]; (3) qa_prop_readability — post group name -> sig_pos_ronda, S1 look -0.25 m, S13 look -0.45 m (BOARD_CLIPPED iuran); (4-5) qa_breakdown LIVED_IN_DENSITY (4 ambient < 6) -> tambah kursi_kayu_ronda [2.8,-11.75] + tong_kayu_ronda [5.6,-11.6]; DECK_OVERHANG kursi -> [2.8,-11.75]; (6-8) meja_ronda: [SET_KEEPOUT] koridor staging [3.2,-8.0] -> [3.4,-7.5] (SILHOUETTE beat 5 vs post) -> [3.0,-7.5] (SILHOUETTE beat 8 vs board) -> [3.7,-7.4] (SILHOUETTE beat 2 vs board) -> [5.6,-7.0] (lolos breakdown, gagal [PROP_NEVER_VISIBLE] — tertutup board di S10/S12 + post di S15) -> FINAL [3.3,-7.7] (grid search exact THREE + ray-box: koridor 0.1 m, post 2.14 m, board 1.50 m, silhouette 0.21/0.13/0.11, visible S3 85 px); (9) CAMERA_ENTROPY (hanya 2 family) -> S10 pakai corridorPerspectiveShot + S11 pakai macroInsertShot (kamera rendered IDENTIK, helper mengekspresikan grammar shot yang memang sudah berbeda)
+- left / handoff: FASE 2 SELESAI di preflight hijau 2x — STOP, JANGAN stills/render (tugas parent/koordinator). Catatan untuk stills: fan S13 terbaca tipis (ring di kanan kepala Pak RT); pole silhouette far-field di atas backdrop cutaway S16 (minor, bukan gate); S2/S6/S8/S10/S12/S14/S17/S19/S20/S21/S22 belum pre-viz (stills grid mencakup semua shot). Preflight butuh 11 attempt total — mayoritas latent Fase 1 (Fase 1 tidak menjalankan qa_set_logic/qa_prop_readability full/anti-laziness).
+
 ## 2026-12-08 08:22 WIB — Fase 1 fakta-unik-pak-rt selesai
 
 - HEAD at writing: `0b21fe2`
