@@ -112,54 +112,69 @@ const onBrowserLog = (l) => {
 	if (l.type === "error" || l.type === "warning") console.log(`[${l.type}]`, l.text.slice(0, 300));
 };
 
-const serveUrl = await bundle({
-	entryPoint: path.resolve("src/index.ts"),
-	publicDir: path.resolve("public"),
-});
-const browser = await openBrowser("chrome", { browserExecutable, chromiumOptions });
-const composition = await selectComposition({
-	serveUrl,
-	id: compId,
-	puppeteerInstance: browser,
-	chromiumOptions,
-	timeoutInMilliseconds,
-});
-if (!jobs) jobs = [[renderStart, renderEnd, out]];
-fs.mkdirSync("out/ci", { recursive: true });
-const frameCount = jobs.reduce((n, [s, e]) => n + e - s + 1, 0);
-console.log(
-	`rendering ${compId} ${jobs.length} range(s), ${frameCount} frames (${jobs.map(([s, e]) => `${s}-${e}`).join(" ")}) at scale ${scale}, crf ${crf}, concurrency ${concurrency}, gl ${chromiumOptions.gl}${chromiumOptions.enableMultiProcessOnLinux ? " multi-process" : ""}${shardIndex !== null ? ` (shard ${shardIndex + 1}/${shardCount})` : ""}`,
-);
-
-let done = 0;
-let lastPct = -1;
-for (const [s, e, o] of jobs) {
-	const n = e - s + 1;
-	await renderMedia({
-		codec: "h264",
-		composition,
-		serveUrl,
-		frameRange: [s, e],
-		scale,
-		crf,
-		muted: true,
-		outputLocation: o,
-		overwrite: true,
-		puppeteerInstance: browser,
-		browserExecutable,
-		chromiumOptions,
-		concurrency,
-		timeoutInMilliseconds,
-		onProgress: ({ progress }) => {
-			const pct = Math.floor(((done + progress * n) / frameCount) * 100);
-			if (pct !== lastPct && pct % 10 === 0) {
-				lastPct = pct;
-				console.log(`render progress ${pct}%`);
-			}
-		},
-		onBrowserLog,
-	});
-	done += n;
-	console.log("done", o);
+const serveUrl =
+	process.env.BUNDLE_DIR && fs.existsSync(process.env.BUNDLE_DIR)
+		? path.resolve(process.env.BUNDLE_DIR)
+		: await bundle({
+				entryPoint: path.resolve("src/index.ts"),
+				publicDir: path.resolve("public"),
+				rspack: process.env.REMOTION_RSPACK !== "0",
+				symlinkPublicDir: process.platform !== "win32",
+			});
+if (process.env.BUNDLE_DIR && !fs.existsSync(path.join(serveUrl, "public")) && fs.existsSync(path.resolve("public"))) {
+	fs.symlinkSync(path.resolve("public"), path.join(serveUrl, "public"), process.platform === "win32" ? "junction" : "dir");
 }
-await browser.close({ silent: true });
+const browser = await openBrowser("chrome", { browserExecutable, chromiumOptions });
+try {
+	const composition = await selectComposition({
+		serveUrl,
+		id: compId,
+		puppeteerInstance: browser,
+		chromiumOptions,
+		timeoutInMilliseconds,
+	});
+	if (!jobs) jobs = [[renderStart, renderEnd, out]];
+	fs.mkdirSync("out/ci", { recursive: true });
+	const frameCount = jobs.reduce((n, [s, e]) => n + e - s + 1, 0);
+	console.log(
+		`rendering ${compId} ${jobs.length} range(s), ${frameCount} frames (${jobs.map(([s, e]) => `${s}-${e}`).join(" ")}) at scale ${scale}, crf ${crf}, concurrency ${concurrency}, gl ${chromiumOptions.gl}${chromiumOptions.enableMultiProcessOnLinux ? " multi-process" : ""}${shardIndex !== null ? ` (shard ${shardIndex + 1}/${shardCount})` : ""}`,
+	);
+
+	let done = 0;
+	let lastPct = -1;
+	const imageFormat = process.env.IMAGE_FORMAT || "jpeg";
+	const jpegQuality = Number(process.env.JPEG_QUALITY || 92);
+	for (const [s, e, o] of jobs) {
+		const n = e - s + 1;
+		await renderMedia({
+			codec: "h264",
+			composition,
+			serveUrl,
+			frameRange: [s, e],
+			scale,
+			crf,
+			imageFormat,
+			...(imageFormat === "jpeg" ? { jpegQuality } : {}),
+			muted: true,
+			outputLocation: o,
+			overwrite: true,
+			puppeteerInstance: browser,
+			browserExecutable,
+			chromiumOptions,
+			concurrency,
+			timeoutInMilliseconds,
+			onProgress: ({ progress }) => {
+				const pct = Math.floor(((done + progress * n) / frameCount) * 100);
+				if (pct !== lastPct && pct % 10 === 0) {
+					lastPct = pct;
+					console.log(`render progress ${pct}%`);
+				}
+			},
+			onBrowserLog,
+		});
+		done += n;
+		console.log("done", o);
+	}
+} finally {
+	await browser.close({ silent: true });
+}

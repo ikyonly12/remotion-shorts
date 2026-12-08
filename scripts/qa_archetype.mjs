@@ -364,16 +364,12 @@ function selfTest() {
   console.log("[ARCHETYPE SELF-TEST PASS] pesisir builds sea+pier+boats, brick-on-deck rejected (static + builder throw), coastal-without-sea rejected, gang clamps ≤3.2 m, lereng terraces, zero lot overlap (incl. variable_width lot in the middle leg).");
 }
 
-const isCliMain =
-  Boolean(process.argv[1]) &&
-  path.resolve(process.argv[1]).toLowerCase() === path.resolve(fileURLToPath(import.meta.url)).toLowerCase();
-
-if (isCliMain) {
-  if (process.argv.includes("--self-test")) {
+export function runCli(args = process.argv.slice(2)) {
+  if (args.includes("--self-test")) {
     selfTest();
-    process.exit(0);
+    return 0;
   }
-  const [breakdownPath, worldPath] = process.argv.slice(2);
+  const [breakdownPath, worldPath] = args;
   assert.ok(breakdownPath && worldPath, "Usage: node scripts/qa_archetype.mjs <breakdown.ts> <world.ts> | --self-test");
   const bdMod = loadTsModule(breakdownPath);
   const breakdown = bdMod.STORY_BREAKDOWN || bdMod.BREAKDOWN || bdMod.SCRATCH_BREAKDOWN;
@@ -389,4 +385,13 @@ if (isCliMain) {
   }
   assert.equal(res.violations.length, 0, `${worldPath} failed the archetype-structure audit (${res.violations.length} violations)`);
   console.log("[ARCHETYPE QA PASS] Archetypes change structure, not just palette; no heavy house on a deck; every coastal horizon has a sea; no house overlaps a hero lot.");
+  return 0;
+}
+
+const isCliMain =
+  Boolean(process.argv[1]) &&
+  path.resolve(process.argv[1]).toLowerCase() === path.resolve(fileURLToPath(import.meta.url)).toLowerCase();
+
+if (isCliMain) {
+  process.exit(runCli(process.argv.slice(2)));
 }

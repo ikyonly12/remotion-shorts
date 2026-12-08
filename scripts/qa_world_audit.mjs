@@ -85,39 +85,9 @@ if (typeof globalThis.document === "undefined") {
   };
 }
 
-const modCache = new Map();
-
+import { loadTs } from "./lib/load_ts.mjs";
 function loadTsModule(relOrAbs) {
-  const absPath = path.resolve(relOrAbs);
-  if (modCache.has(absPath)) return modCache.get(absPath);
-  const src = fs.readFileSync(absPath, "utf8");
-  const { outputText } = ts.transpileModule(src, {
-    fileName: absPath,
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2022,
-      esModuleInterop: true,
-    },
-  });
-  const mod = { exports: {} };
-  modCache.set(absPath, mod.exports);
-  const localRequire = (spec) => {
-    if (spec.startsWith(".")) {
-      const target = path.resolve(path.dirname(absPath), spec);
-      if (fs.existsSync(target + ".ts")) return loadTsModule(target + ".ts");
-      if (fs.existsSync(target + ".tsx")) return loadTsModule(target + ".tsx");
-      if (fs.existsSync(target) && target.endsWith(".json")) {
-        return JSON.parse(fs.readFileSync(target, "utf8"));
-      }
-    }
-    return require(spec);
-  };
-  const fn = new vm.Script(`(function(exports, require, module, __filename, __dirname) {\n${outputText}\n})`, {
-    filename: absPath,
-  }).runInThisContext();
-  fn(mod.exports, localRequire, mod, absPath, path.dirname(absPath));
-  modCache.set(absPath, mod.exports);
-  return mod.exports;
+  return loadTs(relOrAbs);
 }
 
 // ---- world.ts parsing (same balanced-block approach as qa_occlusion.mjs) ----
@@ -479,12 +449,8 @@ export function auditWorldVsBreakdown(breakdown, breakdownModule, worldTxt, mods
   return { violations, warnings, streets: replayed.length, literals: literals.length, props: allProps.length };
 }
 
-const isCliMain =
-  Boolean(process.argv[1]) &&
-  path.resolve(process.argv[1]).toLowerCase() === path.resolve(fileURLToPath(import.meta.url)).toLowerCase();
-
-if (isCliMain) {
-  const [breakdownPath, worldPath] = process.argv.slice(2);
+export function runCli(args = process.argv.slice(2)) {
+  const [breakdownPath, worldPath] = args;
   assert.ok(breakdownPath && worldPath, "Usage: node scripts/qa_world_audit.mjs <breakdown.ts> <world.ts>");
   const bdMod = loadTsModule(breakdownPath);
   const breakdown = bdMod.STORY_BREAKDOWN || bdMod.BREAKDOWN;
@@ -500,4 +466,13 @@ if (isCliMain) {
   }
   assert.equal(res.violations.length, 0, `${worldPath} failed the world-vs-breakdown audit (${res.violations.length} violations)`);
   console.log("[WORLD AUDIT PASS] Breakdown declarations match the real world.ts geometry: no prop on water/void, no ground blanket over water, every world prop declared.");
+  return 0;
+}
+
+const isCliMain =
+  Boolean(process.argv[1]) &&
+  path.resolve(process.argv[1]).toLowerCase() === path.resolve(fileURLToPath(import.meta.url)).toLowerCase();
+
+if (isCliMain) {
+  process.exit(runCli(process.argv.slice(2)));
 }

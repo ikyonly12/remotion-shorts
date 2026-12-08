@@ -619,36 +619,34 @@ function selfTest() {
   console.log("[FLOOR PLAN SELF-TEST PASS] negative controls fail (identical denah / copy-pasted S1 / unfilmed bend), varied plan passes, determinism + baseline report-only hold.");
 }
 
+export function runCli(args = process.argv.slice(2)) {
+  process.chdir(REPO_ROOT);
+  if (args.includes("--self-test")) {
+    selfTest();
+    return 0;
+  } else if (args.includes("--fingerprint")) {
+    const slug = args.find((a) => !a.startsWith("--"));
+    if (!slug) {
+      console.error("Usage: node scripts/qa_floor_plan.mjs --fingerprint <slug>");
+      return 2;
+    }
+    console.log(JSON.stringify(floorPlanFingerprint(slug)));
+    return 0;
+  } else {
+    const slug = args.find((a) => !a.startsWith("--"));
+    if (!slug) {
+      console.error("Usage: node scripts/qa_floor_plan.mjs --self-test | <slug> [--report]");
+      return 2;
+    }
+    const res = auditEpisode(slug, { report: args.includes("--report") });
+    return res.violations.length && !res.reportOnly ? 1 : 0;
+  }
+}
+
 const isCliMain =
   Boolean(process.argv[1]) &&
   path.resolve(process.argv[1]).toLowerCase() === path.resolve(fileURLToPath(import.meta.url)).toLowerCase();
 
 if (isCliMain) {
-  process.chdir(REPO_ROOT);
-  const args = process.argv.slice(2);
-  if (args.includes("--self-test")) {
-    selfTest();
-  } else if (args.includes("--fingerprint")) {
-    // Machine-readable floor-plan fingerprint for learn_from_episode.py
-    // (--mode learn records it in the anti-repetition ledger under
-    // `floor_plan`, so the next roll can avoid the last denah even when
-    // the episode folder lives on another machine). Prints ONLY JSON on
-    // stdout so the caller can json.loads it; warnings go to stderr.
-    // Exit 0 even when the fingerprint is null (no parseable street) —
-    // a missing fingerprint must never break the episode close.
-    const slug = args.find((a) => !a.startsWith("--"));
-    if (!slug) {
-      console.error("Usage: node scripts/qa_floor_plan.mjs --fingerprint <slug>");
-      process.exit(2);
-    }
-    console.log(JSON.stringify(floorPlanFingerprint(slug)));
-  } else {
-    const slug = args.find((a) => !a.startsWith("--"));
-    if (!slug) {
-      console.error("Usage: node scripts/qa_floor_plan.mjs --self-test | <slug> [--report]");
-      process.exit(2);
-    }
-    const res = auditEpisode(slug, { report: args.includes("--report") });
-    process.exit(res.violations.length && !res.reportOnly ? 1 : 0);
-  }
+  process.exit(runCli(process.argv.slice(2)));
 }

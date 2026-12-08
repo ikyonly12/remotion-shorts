@@ -410,20 +410,25 @@ function selfTest() {
   process.exit(ok ? 0 : 1);
 }
 
-function main() {
-  const arg = process.argv[2];
-  if (arg === "--self-test") selfTest();
+export function runCli(argv = process.argv.slice(2)) {
+  const arg = argv[0];
+  if (arg === "--self-test") { selfTest(); return 0; }
   if (!arg || arg.startsWith("-")) {
     console.error("usage: node scripts/qa_edu_cutaway.mjs <slug> | --self-test");
-    process.exit(2);
+    return 2;
   }
   const sources = rigSourcesForSlug(arg);
   if (!hasCutaway(sources)) {
     console.log(`qa_edu_cutaway: SKIP (${arg}) — no cutaway rig found`);
-    process.exit(0);
+    return 0;
   }
   const ok = report(arg, runChecks(sources));
-  process.exit(ok ? 0 : 1);
+  return ok ? 0 : 1;
 }
 
-main();
+if (
+  Boolean(process.argv[1]) &&
+  path.basename(process.argv[1]).toLowerCase() === "qa_edu_cutaway.mjs"
+) {
+  process.exit(runCli(process.argv.slice(2)));
+}

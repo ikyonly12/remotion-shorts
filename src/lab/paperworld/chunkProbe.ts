@@ -30,9 +30,14 @@ export function routeFrames(b: ChunkBands): number {
   const w = 2 * TRAVEL.dist_low * Math.tan(THREE.MathUtils.degToRad(TRAVEL.fov / 2)) * TRAVEL.aspect;
   return Math.max(2, Math.round(len / (TRAVEL.pace_w_s * w) * TRAVEL.fps));
 }
+const routeCurveCache = new WeakMap<ChunkBands["route"], THREE.CatmullRomCurve3>();
 export function routeCam(b: ChunkBands, f: number, climb?: { ratio: number; frames: number }): THREE.PerspectiveCamera {
   // a smooth route (Catmull-Rom): a polyline corner would teleport the camera, which is not a pop of the world
-  const curve = new THREE.CatmullRomCurve3(b.route.map((ll) => { const p = project(ll as [number, number]); return new THREE.Vector3(p.x, 0.08, p.z); }));
+  let curve = routeCurveCache.get(b.route);
+  if (!curve) {
+    curve = new THREE.CatmullRomCurve3(b.route.map((ll) => { const p = project(ll as [number, number]); return new THREE.Vector3(p.x, 0.08, p.z); }));
+    routeCurveCache.set(b.route, curve);
+  }
   const u = Math.min(0.999, Math.max(0, f / (routeFrames(b) - 1)));
   const look = curve.getPointAt(u), tg = curve.getTangentAt(u);
   // the travel lens of the Style Pack (low flight): what the world is judged through

@@ -59,18 +59,37 @@ class WorldNormalPass extends NormalPass {
   }
 }
 
-type PostToggles = { ink: boolean; ao: boolean; lens: boolean; pre: boolean; bloom: boolean; grade: boolean; grain: boolean };
-const getToggles = (mode: RenderMode): PostToggles => ({
-  ink: mode === "toon_ink",
-  ao: mode === "cinematic_pbr",
-  lens: true,
-  pre: true,
-  bloom: true,
-  grade: true,
-  // v3.0 Lean Encoding: disable temporal per-frame GrainEffect in cinematic_pbr (saves ~10-11 Mbps / 100 MB of random noise!)
-  grain: false,
-  ...((getInputProps() as { post?: Partial<PostToggles> }).post ?? {}),
-});
+type PostToggles = {
+  ink: boolean;
+  ao: boolean;
+  lens: boolean;
+  pre: boolean;
+  bloom: boolean;
+  grade: boolean;
+  grain: boolean;
+  msaa: boolean;
+  draft: boolean;
+  simpleDissolve: boolean;
+};
+const getToggles = (mode: RenderMode): PostToggles => {
+  const post = (getInputProps() as { post?: Partial<PostToggles> }).post ?? {};
+  const draft = Boolean(post.draft);
+  (globalThis as { __STORY_DRAFT_MODE?: boolean }).__STORY_DRAFT_MODE = draft;
+  return {
+    ink: mode === "toon_ink",
+    ao: !draft && mode === "cinematic_pbr",
+    lens: !draft,
+    pre: !draft,
+    bloom: true,
+    grade: true,
+    // v3.0 Lean Encoding: disable temporal per-frame GrainEffect in cinematic_pbr (saves ~10-11 Mbps / 100 MB of random noise!)
+    grain: false,
+    msaa: !draft,
+    draft,
+    simpleDissolve: draft,
+    ...post,
+  };
+};
 const dprOverride = () => (getInputProps() as { post?: { dpr?: number } }).post?.dpr;
 
 const makeBloom = (mode: RenderMode) => {
@@ -146,7 +165,7 @@ const InnerScene: React.FC<{
   useEffect(() => () => { fx.ink.dispose(); fx.normalPass.dispose(); world.dispose?.(); }, [fx, world]);
 
   const composer = useMemo(() => {
-    const c = new EffectComposer(gl, { multisampling: 4 });
+    const c = new EffectComposer(gl, { multisampling: on.msaa ? 4 : 0 });
     c.addPass(new RenderPass(scene, camera as THREE.PerspectiveCamera));
     if (on.ink) c.addPass(fx.ink);
     if (on.ao) {
@@ -362,10 +381,15 @@ export const ShortComposition: React.FC<{
     if (!assetsReady) return <AbsoluteFill style={{ background: bgColor }} />;
 
     const flash = flashAt >= 0 && f >= flashAt && f < flashAt + 4 ? [1, 0.75, 0.45, 0.2][f - flashAt] : 0;
+    const rawLayers = layersAt(effShots, f);
+    const activeLayers =
+      getToggles(renderMode).simpleDissolve && rawLayers.length > 1
+        ? [{ ...rawLayers.reduce((best, cur) => (cur.alpha >= best.alpha ? cur : best), rawLayers[0]), alpha: 1 }]
+        : rawLayers;
 
     return (
       <AbsoluteFill style={{ background: bgColor }}>
-        {layersAt(effShots, f).map((l, i) => (
+        {activeLayers.map((l, i) => (
           <ShotCanvas
             key={i ? "over" : "base"}
             shotId={l.id}

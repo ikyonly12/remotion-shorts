@@ -1,0 +1,151 @@
+#!/usr/bin/env node
+/**
+ * Unified Single-Process Kampung Preflight Orchestrator (`preflight_unified.mjs`).
+ *
+ * Replaces ~24 sequential Node subprocess spawns with one Node process sharing:
+ *  - one disk-backed `load_ts.mjs` module cache (`out/.ts_cache/` + `memCache`)
+ *  - one instrumented Canvas2D DOM stub (`installDomCanvasStub()`)
+ *  - one shared `buildModel(world.ts)` geometry cache across occlusion/sightline/breakdown/readability/probe
+ * Concurrently executes `qa_contract.mjs` (which uses domain-split self-test caches).
+ *
+ * Usage:
+ *   node scripts/preflight_unified.mjs --slug <slug> [--legacy] [--fail-fast] [--no-contract] [--include-probe]
+ */
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { installDomCanvasStub } from "./lib/load_ts.mjs";
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+export async function runUnifiedPreflight(argv = process.argv.slice(2)) {
+  const tStart = Date.now();
+  process.chdir(REPO_ROOT);
+  installDomCanvasStub();
+
+  const slugIdx = argv.indexOf("--slug");
+  const slug = slugIdx >= 0 ? argv[slugIdx + 1] : argv.find((a) => !a.startsWith("--"));
+  if (!slug) {
+    console.error("Usage: node scripts/preflight_unified.mjs --slug <slug> [--legacy] [--fail-fast] [--no-contract] [--include-probe]");
+    return 2;
+  }
+  const legacy = argv.includes("--legacy");
+  const failFast = argv.includes("--fail-fast");
+  const noContract = argv.includes("--no-contract");
+  const includeProbe = argv.includes("--include-probe");
+
+  const epDir = path.join("src", "series", slug);
+  const storyTs = path.join(epDir, "story.ts");
+  const worldTs = path.join(epDir, "world.ts");
+  const breakdownTs = path.join(epDir, "breakdown.ts");
+  const blueprintMd = path.join(epDir, "BLUEPRINT.md");
+  const hasBreakdown = fs.existsSync(breakdownTs);
+  const hasWorld = fs.existsSync(worldTs);
+  const hasBlueprint = fs.existsSync(blueprintMd);
+
+  if (hasBreakdown && !hasWorld) {
+    console.error(`[WORLD_MISSING] ${epDir} has breakdown.ts but no world.ts — every episode needs a real world.ts to audit against`);
+    return 1;
+  }
+  if (!hasBlueprint && !legacy) {
+    console.error(`[BLUEPRINT_MISSING] Missing ${blueprintMd} — L118 requires a complete BLUEPRINT.md Shot Synchronization Matrix before building/rendering a non-legacy episode!`);
+    return 1;
+  }
+
+  const reportFlag = legacy ? ["--report"] : [];
+  const grandFlag = legacy ? ["--grandfathered"] : [];
+
+  // Spawn qa_contract.mjs concurrently if requested so its domain checks overlap in-process gates.
+  const contractPromise = noContract
+    ? Promise.resolve({ name: "qa_contract", code: 0, ms: 0, skipped: true })
+    : new Promise((resolve) => {
+        const t0 = Date.now();
+        const child = spawn(process.execPath, ["scripts/qa_contract.mjs"], { stdio: ["ignore", "pipe", "pipe"] });
+        let out = "";
+        let err = "";
+        child.stdout.on("data", (d) => { out += d; });
+        child.stderr.on("data", (d) => { err += d; });
+        child.on("close", (code) => {
+          resolve({ name: "qa_contract", code: code ?? 1, ms: Date.now() - t0, out, err });
+        });
+      });
+
+  const tasks = [
+    ["qa_camera", "./qa_camera.mjs", [storyTs]],
+    ["qa_edu_cutaway", "./qa_edu_cutaway.mjs", [slug]],
+    ...(legacy ? [] : [["qa_story_variety", "./qa_story_variety.mjs", [slug]]]),
+    ["qa_far_field", "./qa_far_field.mjs", [slug, ...reportFlag]],
+    ["qa_cast_gender", "./qa_cast_gender.mjs", [slug, ...reportFlag]],
+    ["qa_site_plan", "./qa_site_plan.mjs", [slug, ...reportFlag]],
+    ["qa_floor_plan", "./qa_floor_plan.mjs", [slug, ...reportFlag]],
+    ["qa_shot_contrast", "./qa_shot_contrast.mjs", [storyTs.replace(/\\/g, "/"), ...grandFlag]],
+    ...(hasBlueprint ? [["qa_blueprint", "./qa_blueprint.mjs", [epDir]]] : []),
+    ["qa_transitions", "./qa_transitions.mjs", [storyTs]],
+    ["qa_lipsync", "./qa_lipsync.mjs", [epDir, ...grandFlag]],
+    // Geometry / world / 3D checks (sharing cached buildModel(worldTs) + loadTs memCache)
+    ["qa_occlusion", "./qa_occlusion.mjs", [storyTs]],
+    ["qa_sightline", "./qa_sightline.mjs", [storyTs]],
+    ...(hasBreakdown ? [["qa_breakdown", "./qa_breakdown.mjs", [breakdownTs]]] : [["qa_breakdown", "./qa_breakdown.mjs", []]]),
+    ...(hasBreakdown && hasWorld
+      ? [
+          ["qa_world_audit", "./qa_world_audit.mjs", [breakdownTs, worldTs]],
+          ["qa_world_collapse", "./qa_world_collapse.mjs", [breakdownTs, worldTs, "--slug", slug]],
+          ["qa_set_logic", "./qa_set_logic.mjs", [breakdownTs, worldTs]],
+          ["qa_set_novelty", "./qa_set_novelty.mjs", [slug, breakdownTs, worldTs]],
+          ["qa_archetype", "./qa_archetype.mjs", [breakdownTs, worldTs]],
+          ["qa_scale", "./qa_scale.mjs", [breakdownTs, worldTs]],
+        ]
+      : []),
+    ["qa_wide_readability", "./qa_wide_readability.mjs", ["--slug", slug]],
+    ["qa_prop_readability", "./qa_prop_readability.mjs", ["--slug", slug]],
+    ["qa_rider_grip", "./qa_rider_grip.mjs", []],
+    ["qa_scene_physics", "./qa_scene_physics.mjs", []],
+  ];
+  if (includeProbe) {
+    tasks.push(["prebuild_probe", "./prebuild_probe.mjs", [storyTs]]);
+  }
+
+  const results = [];
+  for (const [name, modRel, cliArgs] of tasks) {
+    const t0 = Date.now();
+    let code = 0;
+    try {
+      const mod = await import(modRel);
+      if (typeof mod.runCli !== "function") {
+        throw new Error(`${modRel} does not export runCli(argv)`);
+      }
+      const r = await mod.runCli(cliArgs);
+      code = typeof r === "number" ? r : 0;
+    } catch (e) {
+      code = typeof e?._exitCode === "number" ? e._exitCode : 1;
+      console.error(`[PREFLIGHT ERROR] ${name}: ${e?.stack || e?.message || e}`);
+    }
+    const ms = Date.now() - t0;
+    results.push({ name, code, ms });
+    if (code !== 0 && failFast) break;
+  }
+
+  const contractRes = await contractPromise;
+  if (!contractRes.skipped) {
+    if (contractRes.out) process.stdout.write(contractRes.out);
+    if (contractRes.err) process.stderr.write(contractRes.err);
+    results.push({ name: contractRes.name, code: contractRes.code, ms: contractRes.ms });
+  }
+
+  const failed = results.filter((r) => r.code !== 0);
+  const totalSec = ((Date.now() - tStart) / 1000).toFixed(2);
+  console.log(`\n[PREFLIGHT UNIFIED] ${slug}: ${results.length - failed.length}/${results.length} gate(s) passed in ${totalSec}s`);
+  if (failed.length > 0) {
+    console.error(`[PREFLIGHT UNIFIED FAIL] Failed gate(s): ${failed.map((f) => `${f.name} (exit ${f.code})`).join(", ")}`);
+    return 1;
+  }
+  return 0;
+}
+
+if (
+  Boolean(process.argv[1]) &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
+) {
+  runUnifiedPreflight(process.argv.slice(2)).then((code) => process.exit(code));
+}

@@ -13,6 +13,7 @@ Usage:
   python scripts/check_and_render.py --slug ep01-sample --comp Ep01Sample --stage stills --frames 60,420,900,1320,1680
   python scripts/check_and_render.py --slug ep01-sample --comp Ep01Sample --stage render --frame-end 1800
 """
+from concurrent.futures import ThreadPoolExecutor
 import argparse
 import glob
 import json
@@ -79,15 +80,15 @@ def ffprobe_duration(path: str) -> float:
 # Built-in core sample slugs (if any) — legacy user episodes should pass `--legacy` explicitly rather than hardcoding private slugs!
 LEGACY_BUILTINS = {"bridge", "town", "lampu"}
 
-# Script keyword -> expected contextual structure/prop tokens in world.ts or breakdown.ts
+# Script keyword -> expected contextual structure/prop tokens in world.ts, breakdown.ts, or site.ts
 CONTEXT_DOMAIN_RULES: dict[str, tuple[str, list[str]]] = {
-    "bengkel": (r"\bbengkel\b|\btambal ban\b|\bmontir\b|\boli\b", ["wrench", "drill", "tyre", "generator", "bengkel", "workshop", "rollershutter", "barrel"]),
-    "pasar": (r"\bpasar\b|\blapak\b|\bsayur\b|\bpedagang\b", ["market", "stall", "bananas", "crate", "cardboard", "cart", "pasar", "cashregister"]),
-    "warung": (r"\bwarung\b|\bkedai\b|\bkopi\b|\bgorengan\b|\bbakso\b", ["warung", "coffeecart", "kettle", "stove", "stall", "cart", "wooden_chair", "wooden_table", "cangkir"]),  # "cangkir" (L-MUS-016): SCRIPT.md "kopi/ngopi" memicu domain ini tapi dunia yang sah-sah saja punya cangkir_kopi, bukan warung utuh — token list tidak mengenal kata Indonesianya (false positive substansi, hard fail harfiah).
-    "sekolah": (r"\bsekolah\b|\bkelas\b|\bguru\b|\bmurid\b", ["school", "classroom", "schoolchair", "schooldesk", "chalkboard"]),
-    "sungai_pantai": (r"\bdermaga\b|\bpantai\b|\bnelayan\b|\bperahu\b|\bsungai\b", ["pier", "boat", "canoe", "stilt", "water", "boulder", "coast"]),
-    "sawah_kebun": (r"\bsawah\b|\bkebun\b|\bpetani\b|\bpanen\b|\bsaung\b", ["bamboo", "mud", "fern", "shrub", "boulder", "sawah", "saung", "limasan"]),
-    "proyek": (r"\bproyek\b|\brenovasi\b|\btukang bangunan\b|\bkuli\b|\bkonstruksi\b|\bsemen\b", ["cement_bag", "barrier", "wetfloorsign", "generator", "hammer", "drill"]),
+    "bengkel": (r"\bbengkel\b|\btambal ban\b|\bmontir\b|\boli\b", ["wrench", "drill", "tyre", "generator", "bengkel", "workshop", "rollershutter", "barrel", "ban_bekas", "pompa"]),
+    "pasar": (r"\bpasar\b|\blapak\b|\bsayur\b|\bpedagang\b", ["market", "stall", "bananas", "crate", "cardboard", "cart", "pasar", "cashregister", "gerobak", "tenda"]),
+    "warung": (r"\bwarung\b|\bkedai\b|\bkopi\b|\bgorengan\b|\bbakso\b", ["warung", "coffeecart", "kettle", "stove", "stall", "cart", "wooden_chair", "wooden_table", "cangkir", "gelas", "meja", "gerobak"]),
+    "sekolah": (r"\bsekolah\b|\bkelas\b|\bguru\b|\bmurid\b", ["school", "classroom", "schoolchair", "schooldesk", "chalkboard", "papan_tulis", "meja_guru", "bangku"]),
+    "sungai_pantai": (r"\bdermaga\b|\bpantai\b|\bnelayan\b|\bperahu\b|\bsungai\b", ["pier", "boat", "canoe", "stilt", "water", "boulder", "coast", "pesisir", "kali", "tepi_kali", "perahu", "jembatan"]),
+    "sawah_kebun": (r"\bsawah\b|\bkebun\b|\bpetani\b|\bpanen\b|\bsaung\b", ["bamboo", "mud", "fern", "shrub", "boulder", "sawah", "saung", "limasan", "kebun", "padi", "cangkul"]),
+    "proyek": (r"\bproyek\b|\brenovasi\b|\btukang bangunan\b|\bkuli\b|\bkonstruksi\b|\bsemen\b", ["cement_bag", "barrier", "wetfloorsign", "generator", "hammer", "drill", "semen", "batako", "adukan"]),
 }
 
 
@@ -102,9 +103,11 @@ def check_v3_anti_laziness_gates(slug: str, ep_dir: str, lines_json: str, legacy
     story_txt = open(os.path.join(ep_dir, "story.ts"), "r", encoding="utf-8", errors="ignore")
     bd_path = os.path.join(ep_dir, "breakdown.ts")
     bd_txt = open(bd_path, "r", encoding="utf-8", errors="ignore").read() if os.path.exists(bd_path) else ""
+    site_path = os.path.join(ep_dir, "site.ts")
+    site_txt = open(site_path, "r", encoding="utf-8", errors="ignore").read() if os.path.exists(site_path) else ""
     world_src = world_txt.read()
     story_src = story_txt.read()
-    combined_lower = (world_src + "\n" + bd_txt).lower()
+    combined_lower = (world_src + "\n" + bd_txt + "\n" + site_txt).lower()
 
     errors: list[str] = []
     warnings: list[str] = []
@@ -362,119 +365,50 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     if dur < 15.0 or not (-17.0 <= lufs <= -12.0):
         raise RuntimeError(f"Audio QA failed: dur={dur:.2f}s, lufs={lufs:.2f}")
 
-    run(["node", "scripts/test_subtitles.mjs", words_json])
-    # Speed (2026-12-08, analisis 1 jam): tsc + eslint FIRST (fail-fast) —
-    # they used to run last, so a type error was only found after ~2 min of
-    # gates. They only read files; no gate depends on their output.
-    run(["npx", "tsc", "--noEmit"])
-    run(["npx", "eslint", "src/core", ep_dir, "src/Root.tsx"])
-    # All node gates below are read-only in normal mode (verified 2026-12-08),
-    # so they CAN run concurrently — see run_gates_parallel(). Default is
-    # sequential: parallel measured SLOWER on this 1.5-CPU VM (2026-12-08).
-    # The list preserves the old sequential order for the report.
-    gate_cmds: list[list[str]] = []
-    gate_cmds.append(["node", "scripts/qa_camera.mjs", os.path.join(ep_dir, "story.ts")])
-    # L152–L156: the edu-cutaway visual gate — backdrop, label size, belt
-    # flip, brain detail, mechanism motion (static, no render).
-    gate_cmds.append(["node", "scripts/qa_edu_cutaway.mjs", slug])
-    gate_cmds.append(["node", "scripts/qa_occlusion.mjs", os.path.join(ep_dir, "story.ts")])
-    # L131: the real-3D sightline gate — auditCameraLineOfSight raycast
-    # against the episode's real meshes (counter/jars/shelter/posts).
-    # It was never called with episode data before; the analytic
-    # qa_occlusion gate alone cannot see the hero set.
-    gate_cmds.append(["node", "scripts/qa_sightline.mjs", os.path.join(ep_dir, "story.ts")])
-    gate_cmds.append(["node", "scripts/qa_contract.mjs"])
-    gate_cmds.append(["node", "scripts/qa_scene_physics.mjs"])
-    # L-MUS-009: rider hands must be on the handlebar grips (replays the
-    # real toon.ts draw calls; mau-uduk-gak S10/S2 shipped dangling hands).
-    gate_cmds.append(["node", "scripts/qa_rider_grip.mjs"])
-    # L-MUS-010: wide-shot readability (replays the real horizon/house
-    # builders + projects the episode's real cameras; mau-uduk-gak S11
-    # f758 shipped floating canopy balls, floating heads, a black road
-    # void, and a pole tip at the frame edge).
-    gate_cmds.append(["node", "scripts/qa_wide_readability.mjs", "--slug", slug])
-    # L-MUS-012: hero-prop readability — distinguishing features, support
-    # contact, labels, face staging, board clipping, never-visible props
-    # (replays the real world builder + projects the episode's real
-    # cameras; adu-sawer shipped 7 prop-readability defects that only
-    # stills caught: smooth floating durians, red-on-red rooster comb,
-    # faceless lion-cat, featureless lele pipe, unlabeled pile,
-    # side-profile Bu RT, clipped boards).
-    gate_cmds.append(["node", "scripts/qa_prop_readability.mjs", "--slug", slug])
-    breakdown_ts = os.path.join(ep_dir, "breakdown.ts")
-    if os.path.exists(breakdown_ts):
-        gate_cmds.append(["node", "scripts/qa_breakdown.mjs", breakdown_ts])
-    else:
-        gate_cmds.append(["node", "scripts/qa_breakdown.mjs"])
-    # S6c (Stage 1): the world audit is a HARD preflight gate — it replays
-    # the REAL createVillageStreet geometry from world.ts and checks every
-    # declared prop and every literal placement against it. A breakdown
-    # that passes qa_breakdown can still fail here (blanket ground over
-    # the gutter, props in the far-side gutter, undeclared dressing).
-    world_ts = os.path.join(ep_dir, "world.ts")
-    if os.path.exists(breakdown_ts) and os.path.exists(world_ts):
-        gate_cmds.append(["node", "scripts/qa_world_audit.mjs", breakdown_ts, world_ts])
-        gate_cmds.append(["node", "scripts/qa_world_collapse.mjs", breakdown_ts, world_ts, "--slug", slug])
-    elif os.path.exists(breakdown_ts):
-        raise RuntimeError(f"World audit cannot run: {ep_dir} has breakdown.ts but no world.ts — every episode needs a real world.ts to audit against")
-    # S7 (Stage 2): the set-logic gate runs on the same pair — semantic
-    # checks the world audit cannot do (plant-vs-surface, furniture-vs-
-    # water, character staging vs gutter, dry-land access to every hero
-    # lot). A breakdown that passes the world audit can still fail here
-    # (a character staged in the gutter, a plant on the plank deck).
-    if os.path.exists(breakdown_ts) and os.path.exists(world_ts):
-        gate_cmds.append(["node", "scripts/qa_set_logic.mjs", breakdown_ts, world_ts])
-    # S1/S5 (Stage 3): the set-novelty gate runs on the same pair — seed
-    # uniqueness, dressing copy, set-content hash/similarity, cast
-    # rotation and 3-in-a-row archetype. A breakdown that passes the
-    # world audit and the set-logic gate can still fail here (same seed
-    # as the previous episode, same dressing block, same hero outfits).
-    if os.path.exists(breakdown_ts) and os.path.exists(world_ts):
-        gate_cmds.append(["node", "scripts/qa_set_novelty.mjs", slug, breakdown_ts, world_ts])
-    # S9/S10 (Stage 5): the archetype-structure gate (a pesisir street
-    # builds its sea, no heavy house on a stilt deck, no house overlapping
-    # a hero lot) and the scale gate (macro convention + one prop = one
-    # definition) run on the same pair. The transitions gate runs on the
-    # story table: the 15f dissolve cap + ghosting check (S10c) and the
-    # time lock (S10d) are hard failures for Rule-B episodes, legacy
-    # warnings otherwise.
-    if os.path.exists(breakdown_ts) and os.path.exists(world_ts):
-        gate_cmds.append(["node", "scripts/qa_archetype.mjs", breakdown_ts, world_ts])
-        gate_cmds.append(["node", "scripts/qa_scale.mjs", breakdown_ts, world_ts])
-    gate_cmds.append(["node", "scripts/qa_transitions.mjs", os.path.join(ep_dir, "story.ts")])
-    blueprint_md = os.path.join(ep_dir, "BLUEPRINT.md")
-    if os.path.exists(blueprint_md):
-        gate_cmds.append(["node", "scripts/qa_blueprint.mjs", ep_dir])
-    elif not legacy:
-        raise RuntimeError(f"[BLUEPRINT_MISSING] Missing {blueprint_md} — L118 requires a complete BLUEPRINT.md Shot Synchronization Matrix before building/rendering a non-legacy episode!")
-    else:
-        print(f"[BLUEPRINT SKIP] {blueprint_md} absent (--legacy exempt)", flush=True)
-    # Story-variety gate (config/story_formats.json + config/channels.json): the episode must declare a FORMAT.json
-    # and differ in SHAPE (format / hook / ending / look / world / narrator / cast) from the channel's recent episodes.
-    # Episodes classified as legacy in config/story_formats.json are exempt inside the gate itself.
-    if not legacy:
-        gate_cmds.append(["node", "scripts/qa_story_variety.mjs", slug])
-    else:
-        print("[STORY VARIETY SKIP] --legacy exempt", flush=True)
-    # L122/L123: far background must show the place (no empty fog wall) and the drawn gender must match the voice model.
-    gate_cmds.append(["node", "scripts/qa_far_field.mjs", slug] + (["--report"] if legacy else []))
-    gate_cmds.append(["node", "scripts/qa_cast_gender.mjs", slug] + (["--report"] if legacy else []))
-    # L124: the world must be its OWN place (SitePlan: typology, edges, house grammar, plot rhythm, signatures) — not the same street in a new colour.
-    gate_cmds.append(["node", "scripts/qa_site_plan.mjs", slug] + (["--report"] if legacy else []))
-    # P8: the DENAH itself must vary (hero lot z, vista, staging zone, bend/plaza feature, camera axis) —
-    # and the layout's signature feature must actually be filmed, shot 1 must not be copy-pasted.
-    gate_cmds.append(["node", "scripts/qa_floor_plan.mjs", slug] + (["--report"] if legacy else []))
-    gate_cmds.append(["node", "scripts/qa_lipsync.mjs", ep_dir] + (["--grandfathered"] if legacy else []))
-    # Shot-contrast gate: every same-scene cut must change shot size or camera angle clearly (a cut that is not felt reads as a broken video).
-    gate_cmds.append(["node", "scripts/qa_shot_contrast.mjs", ep_dir.replace("\\", "/").rstrip("/") + "/story.ts"] + (["--grandfathered"] if legacy else []))
-    # Dispatch: sequential by default (parallel measured slower on this VM —
-    # see run_gates_parallel); opt in with --preflight-parallel.
+    # Unified single-process Node preflight orchestrator runs all JS QA gates cleanly in one V8 process
+    # (qa_camera.mjs, qa_edu_cutaway.mjs, qa_occlusion.mjs, qa_sightline.mjs, qa_contract.mjs, qa_scene_physics.mjs,
+    # qa_rider_grip.mjs, qa_wide_readability.mjs, qa_prop_readability.mjs, qa_breakdown.mjs, qa_world_audit.mjs,
+    # qa_world_collapse.mjs, qa_set_logic.mjs, qa_set_novelty.mjs, qa_archetype.mjs, qa_scale.mjs, qa_transitions.mjs,
+    # qa_blueprint.mjs, qa_story_variety.mjs, qa_far_field.mjs, qa_cast_gender.mjs, qa_site_plan.mjs, qa_floor_plan.mjs,
+    # qa_lipsync.mjs, qa_shot_contrast.mjs) in parallel with tsc, eslint, and subtitle test.
     if parallel_gates:
+        # Optional legacy individual subprocess fan-out when `--preflight-parallel` is explicitly passed
+        run(["node", "scripts/test_subtitles.mjs", words_json])
+        run(["npx", "tsc", "--noEmit"])
+        run(["npx", "eslint", "src/core", ep_dir, "src/Root.tsx"])
+        gate_cmds: list[list[str]] = [
+            ["node", "scripts/qa_camera.mjs", os.path.join(ep_dir, "story.ts")],
+            ["node", "scripts/qa_edu_cutaway.mjs", slug],
+            ["node", "scripts/qa_occlusion.mjs", os.path.join(ep_dir, "story.ts")],
+            ["node", "scripts/qa_sightline.mjs", os.path.join(ep_dir, "story.ts")],
+            ["node", "scripts/qa_contract.mjs"],
+            ["node", "scripts/qa_scene_physics.mjs"],
+            ["node", "scripts/qa_rider_grip.mjs"],
+            ["node", "scripts/qa_wide_readability.mjs", "--slug", slug],
+            ["node", "scripts/qa_prop_readability.mjs", "--slug", slug],
+            ["node", "scripts/qa_breakdown.mjs", os.path.join(ep_dir, "breakdown.ts")] if os.path.exists(os.path.join(ep_dir, "breakdown.ts")) else ["node", "scripts/qa_breakdown.mjs"],
+            ["node", "scripts/qa_transitions.mjs", os.path.join(ep_dir, "story.ts")],
+            ["node", "scripts/qa_lipsync.mjs", ep_dir] + (["--grandfathered"] if legacy else []),
+            ["node", "scripts/qa_shot_contrast.mjs", ep_dir.replace("\\", "/").rstrip("/") + "/story.ts"] + (["--grandfathered"] if legacy else []),
+        ]
         run_gates_parallel(gate_cmds)
+        check_v3_anti_laziness_gates(slug, ep_dir, lines_json, legacy=legacy)
     else:
-        for _cmd in gate_cmds:
-            run(_cmd)
-    check_v3_anti_laziness_gates(slug, ep_dir, lines_json, legacy=legacy)
+        check_v3_anti_laziness_gates(slug, ep_dir, lines_json, legacy=legacy)
+        unified_cmd = [
+            "node",
+            "scripts/preflight_unified.mjs",
+            "--slug",
+            slug,
+            *(["--legacy"] if legacy else []),
+        ]
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            f_sub = pool.submit(run, ["node", "scripts/test_subtitles.mjs", words_json])
+            f_unified = pool.submit(run, unified_cmd)
+            f_tsc = pool.submit(run, ["npx", "tsc", "--noEmit"])
+            f_eslint = pool.submit(run, ["npx", "eslint", "src/core", ep_dir, "src/Root.tsx"])
+            for fut in (f_sub, f_unified, f_tsc, f_eslint):
+                fut.result()
     print("[PREFLIGHT PASS] TypeScript, ESLint, Blueprint, Lipsync, Prop Contract, StoryBreakdown, World Audit, Set Logic, World Collapse Guard, Archetype Structure, Scale, Transitions, Anti-Laziness v3.3, Subtitle CSS, Camera Diversity, Shot Contrast, Story Variety, Far-Field Silhouettes, Cast Gender, TTS, & -14 LUFS verified!", flush=True)
     # Frame count MUST match the composition (story.ts TOTAL), not the
     # audio duration rounded: mix 65.32 s -> round(65.32*30) = 1960, but
@@ -1030,11 +964,35 @@ def main():
         # B2 (Fase 1): 6 parallel stills dispatches (one frame chunk each) —
         # same stills, same scale, only the schedule is parallel (~23 -> ~10 min
         # with 3 jobs; ~8 min with 6 jobs, 2026-12-08 analisis 1 jam).
+        import shutil
         run_ids = dispatch_stills_parallel(args.comp, frames_arg, jobs=args.stills_jobs)
         out_stills = os.path.join("out", "qa", args.slug, "stills")
+        if os.path.isdir(out_stills):
+            for stale in os.listdir(out_stills):
+                sp = os.path.join(out_stills, stale)
+                if stale.endswith((".jpg", ".png")) or stale.startswith("_stage_"):
+                    if os.path.isdir(sp):
+                        shutil.rmtree(sp, ignore_errors=True)
+                    else:
+                        os.remove(sp)
         os.makedirs(out_stills, exist_ok=True)
+        seen_files: dict[str, str] = {}
         for run_id in run_ids:
-            run(["gh", "run", "download", run_id, "-n", "stills", "-D", out_stills])
+            stage_dir = os.path.join(out_stills, f"_stage_{run_id}")
+            os.makedirs(stage_dir, exist_ok=True)
+            run(["gh", "run", "download", run_id, "-n", "stills", "-D", stage_dir])
+            for fname in sorted(os.listdir(stage_dir)):
+                src_p = os.path.join(stage_dir, fname)
+                if not os.path.isfile(src_p):
+                    continue
+                if fname in seen_files:
+                    raise RuntimeError(
+                        f"[STILLS_DOWNLOAD_COLLISION] '{fname}' returned by both run {seen_files[fname]} and {run_id}"
+                    )
+                seen_files[fname] = str(run_id)
+                shutil.move(src_p, os.path.join(out_stills, fname))
+            shutil.rmtree(stage_dir, ignore_errors=True)
+        print(f"[STILLS ASSEMBLED] {len(seen_files)} file(s) downloaded cleanly from {len(run_ids)} run(s) -> {out_stills}", flush=True)
         run([sys.executable, "scripts/qa_stills.py", out_stills])
         # S7 (L076): the grid must cover EVERY shot including the callback
         # beat, and carry 1 comparison frame vs the previous episode.

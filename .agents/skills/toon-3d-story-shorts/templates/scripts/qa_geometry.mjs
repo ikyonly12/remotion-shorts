@@ -44,55 +44,12 @@ import path from "node:path";
 import vm from "node:vm";
 import { createRequire } from "node:module";
 import * as THREE from "three";
-import ts from "typescript";
+import { loadTs, installDomCanvasStub } from "./lib/load_ts.mjs";
 
-// Headless canvas stub (same as qa_scene_physics.mjs): Canvas2D textures
-// in src/core/ run in pure Node with this in place.
-if (typeof globalThis.document === "undefined") {
-  const noop = () => {};
-  const grad = { addColorStop: noop };
-  const baseCtx = {
-    fillStyle: "", strokeStyle: "", lineWidth: 1, lineCap: "butt", lineJoin: "miter",
-    font: "", textAlign: "left", textBaseline: "alphabetic", globalAlpha: 1,
-    globalCompositeOperation: "source-over",
-    getImageData: (_x, _y, w, h) => ({ data: new Uint8ClampedArray(Math.max(4, Math.round(w) * Math.round(h) * 4)) }),
-    createImageData: (w, h) => ({ data: new Uint8ClampedArray(Math.max(4, Math.round(w) * Math.round(h) * 4)) }),
-    createLinearGradient: () => grad, createRadialGradient: () => grad, createPattern: () => null,
-    measureText: (txt) => ({ width: String(txt || "").length * 10 }),
-  };
-  const fakeCtx = new Proxy(baseCtx, {
-    get(target, prop) { if (prop in target) return target[prop]; return noop; },
-    set(target, prop, value) { target[prop] = value; return true; },
-  });
-  globalThis.document = { createElement: () => ({ width: 256, height: 256, getContext: () => fakeCtx }) };
-}
-
-const require = createRequire(import.meta.url);
-const modCache = new Map();
+installDomCanvasStub();
 
 export function loadTsModule(relOrAbs) {
-  const absPath = path.resolve(relOrAbs);
-  if (modCache.has(absPath)) return modCache.get(absPath);
-  const src = fs.readFileSync(absPath, "utf8");
-  const { outputText } = ts.transpileModule(src, {
-    fileName: absPath,
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
-  });
-  const mod = { exports: {} };
-  modCache.set(absPath, mod.exports);
-  const localRequire = (spec) => {
-    if (spec.startsWith(".")) {
-      const target = path.resolve(path.dirname(absPath), spec);
-      if (fs.existsSync(target + ".ts")) return loadTsModule(target + ".ts");
-      if (fs.existsSync(target + ".tsx")) return loadTsModule(target + ".tsx");
-      if (fs.existsSync(target) && target.endsWith(".json")) return JSON.parse(fs.readFileSync(target, "utf8"));
-    }
-    return require(spec);
-  };
-  const fn = new vm.Script(`(function(exports, require, module, __filename, __dirname) {\n${outputText}\n})`, { filename: absPath }).runInThisContext();
-  fn(mod.exports, localRequire, mod, absPath, path.dirname(absPath));
-  modCache.set(absPath, mod.exports);
-  return mod.exports;
+  return loadTs(relOrAbs);
 }
 
 const DUMMY_ASSETS = { hdris: {}, pbr: {}, glbs: {} };
@@ -315,7 +272,36 @@ function dressedNormalsFor(rotY, sideDetail) {
  * Never throws for a missing/odd world file: it reports via
  * `unreplayable` / `errors` so callers can fail closed.
  */
-export function buildModel(worldPath) {
+const _modelCache = new Map();
+
+export function buildModel(worldPath, opts = {}) {
+  const absPath = path.resolve(worldPath);
+  if (!opts.fresh && _modelCache.has(absPath)) {
+    const cached = _modelCache.get(absPath);
+    return {
+      ...cached,
+      boxes: [...cached.boxes],
+      streets: [...cached.streets],
+      heroLots: [...cached.heroLots],
+      unreplayable: [...cached.unreplayable],
+      errors: [...cached.errors],
+      counts: { ...cached.counts },
+    };
+  }
+  const built = _buildModelUncached(worldPath);
+  if (!opts.fresh) _modelCache.set(absPath, built);
+  return {
+    ...built,
+    boxes: [...built.boxes],
+    streets: [...built.streets],
+    heroLots: [...built.heroLots],
+    unreplayable: [...built.unreplayable],
+    errors: [...built.errors],
+    counts: { ...built.counts },
+  };
+}
+
+function _buildModelUncached(worldPath) {
   const boxes = [];
   const rootGroup = new THREE.Group();
   rootGroup.name = "qa_geometry_root";

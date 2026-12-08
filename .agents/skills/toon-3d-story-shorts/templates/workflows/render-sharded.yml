@@ -101,10 +101,31 @@ jobs:
     outputs:
       shards: ${{ steps.plan.outputs.shards }}
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - id: plan
         run: python3 -c "import json,os; n=max(1,min(20,int(os.environ['SHARDS']))); print('shards='+json.dumps(list(range(n))))" >> "$GITHUB_OUTPUT"
         env:
           SHARDS: ${{ inputs.shards }}
+      - name: Build single shared Rspack bundle
+        run: |
+          node -e 'const path=require("node:path"),fs=require("node:fs"),{bundle}=require("@remotion/bundler");(async()=>{const out=path.resolve("out/remotion-bundle");await bundle({entryPoint:path.resolve("src/index.ts"),publicDir:path.resolve("public"),outDir:out,rspack:true,symlinkPublicDir:true});const pubLink=path.join(out,"public");try{if(fs.lstatSync(pubLink).isSymbolicLink())fs.unlinkSync(pubLink);else fs.rmSync(pubLink,{recursive:true,force:true});}catch{}})();'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: remotion-bundle
+          path: out/remotion-bundle
+          retention-days: 1
+      - name: Upload mastered audio stem for stitch
+        if: ${{ inputs.audio_path != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: audio-stem
+          path: ${{ inputs.audio_path }}
+          retention-days: 1
 
   render:
     needs: plan
@@ -116,6 +137,11 @@ jobs:
         shard: ${{ fromJson(needs.plan.outputs.shards) }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: remotion-bundle
+          path: out/remotion-bundle
+      - run: ln -sfn "$PWD/public" out/remotion-bundle/public
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -136,6 +162,7 @@ jobs:
       - name: Render shard
         env:
           LP_NUM_THREADS: "4"
+          BUNDLE_DIR: out/remotion-bundle
           COMP_ID: ${{ inputs.comp }}
           FRAME_START: ${{ inputs.frame_start }}
           FRAME_END: ${{ inputs.frame_end }}
@@ -162,8 +189,12 @@ jobs:
       contents: read
       actions: write
     steps:
-      - uses: actions/checkout@v4
+      - name: Download mastered audio stem
         if: ${{ inputs.audio_path != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: audio-stem
+          path: audio-stem
       - uses: actions/download-artifact@v4
         with:
           pattern: part-*
@@ -183,15 +214,19 @@ jobs:
           cat list.txt
           ffmpeg -y -f concat -safe 0 -i list.txt -c copy "../video-only.mp4"
           cd ..
-          if [ -n "$AUDIO_PATH" ] && [ -f "$AUDIO_PATH" ]; then
-            echo "Finalizing lean high-realism broadcast MP4 (<= 55 MB target) + muxing $AUDIO_PATH"
+          AUDIO_FILE=""
+          if [ -n "$AUDIO_PATH" ] && [ -d audio-stem ]; then
+            AUDIO_FILE=$(find audio-stem -type f | head -n 1)
+          fi
+          if [ -n "$AUDIO_FILE" ] && [ -f "$AUDIO_FILE" ]; then
+            echo "Finalizing lean high-realism broadcast MP4 (<= 55 MB target) + muxing $AUDIO_FILE"
             # [STITCH_MUX_APAD] 2026-12-06 mau-uduk-gak run 47649032047: -shortest
             # dropped the last video frame (1937 vs 1938) because the mix
             # (64.59 s) is 0.01 s shorter than the video (1938 f @ 30 fps =
             # 64.60 s). Pad the audio to the exact video duration and cap the
             # output with -t instead, so the mux can never eat a frame.
             DUR=$(python3 -c "print(($FRAME_END - $FRAME_START + 1) / 30)")
-            ffmpeg -y -i video-only.mp4 -i "$AUDIO_PATH" \
+            ffmpeg -y -i video-only.mp4 -i "$AUDIO_FILE" \
               -map 0:v:0 -map 1:a:0 \
               -c:v libx264 -crf 20 -preset medium -maxrate 6800k -bufsize 13600k -pix_fmt yuv420p -movflags +faststart \
               -c:a aac -b:a 128k -ar 48000 -af apad -t "$DUR" "$OUT_NAME"

@@ -244,16 +244,12 @@ function selfTest() {
   console.log("[SCALE SELF-TEST PASS] macro monument / unsupported / undeclared rejected, prop conflict rejected (static + registry throw), supported macro + single definition passes.");
 }
 
-const isCliMain =
-  Boolean(process.argv[1]) &&
-  path.resolve(process.argv[1]).toLowerCase() === path.resolve(fileURLToPath(import.meta.url)).toLowerCase();
-
-if (isCliMain) {
-  if (process.argv.includes("--self-test")) {
+export function runCli(args = process.argv.slice(2)) {
+  if (args.includes("--self-test")) {
     selfTest();
-    process.exit(0);
+    return 0;
   }
-  const [breakdownPath, worldPath] = process.argv.slice(2);
+  const [breakdownPath, worldPath] = args;
   assert.ok(breakdownPath && worldPath, "Usage: node scripts/qa_scale.mjs <breakdown.ts> <world.ts> | --self-test");
   const bdMod = loadTsModule(breakdownPath);
   const breakdown = bdMod.STORY_BREAKDOWN || bdMod.BREAKDOWN || bdMod.SCRATCH_BREAKDOWN;
@@ -269,4 +265,13 @@ if (isCliMain) {
   }
   assert.equal(res.violations.length, 0, `${worldPath} failed the scale audit (${res.violations.length} violations)`);
   console.log("[SCALE QA PASS] No macro monument, every macro rig declared + supported, one prop = one definition.");
+  return 0;
+}
+
+const isCliMain =
+  Boolean(process.argv[1]) &&
+  path.resolve(process.argv[1]).toLowerCase() === path.resolve(fileURLToPath(import.meta.url)).toLowerCase();
+
+if (isCliMain) {
+  process.exit(runCli(process.argv.slice(2)));
 }

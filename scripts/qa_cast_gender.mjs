@@ -21,9 +21,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const args = process.argv.slice(2);
-const REPORT = args.includes("--report");
-const slug = args.find((a) => !a.startsWith("--"));
+let REPORT = false;
+let slug = null;
 
 const FEMALE = ["bu_", "ibu_", "mbak_", "mbok_", "neng_", "nenek_", "teh_", "eyang_putri", "emak_", "ceu_", "kak_putri"];
 const MALE = ["pak_", "bapak_", "mas_", "bang_", "kang_", "om_", "kakek_", "cak_", "eyang_kakung", "aa_"];
@@ -177,7 +176,7 @@ function run(slugName) {
   const fail = problems.length > 0 && !grand && !REPORT;
   for (const p of problems) console.log(`${fail ? "  FAIL" : "  WARN"} ${p}`);
   console.log(`[CAST_GENDER ${fail ? "FAIL" : "PASS"}] ${slugName}: ${rows.length} speaking hero(es)${grand ? " (grandfathered, report-only)" : ""}${problems.length && !fail ? ` — ${problems.length} issue(s) reported` : ""}`);
-  if (fail) process.exit(1);
+  return fail ? 1 : 0;
 }
 
 function selfTest() {
@@ -205,9 +204,15 @@ function selfTest() {
   console.log("[CAST_GENDER SELF-TEST PASS] 8 controls (mismatch, undeclared, id-prefix, facial hair, unbound, preset/spread/inline)");
 }
 
-if (args.includes("--self-test")) selfTest();
-else if (slug) run(slug);
-else if (import.meta.url === `file://${process.argv[1].replace(/\\/g, "/")}` || process.argv[1]?.endsWith("qa_cast_gender.mjs")) {
+export function runCli(args = process.argv.slice(2)) {
+  REPORT = args.includes("--report");
+  slug = args.find((a) => !a.startsWith("--"));
+  if (args.includes("--self-test")) { selfTest(); return 0; }
+  if (slug) return run(slug) ?? 0;
   console.error("usage: qa_cast_gender.mjs <slug> [--report] | --self-test");
-  process.exit(2);
+  return 2;
+}
+
+if (import.meta.url === `file://${process.argv[1].replace(/\\/g, "/")}` || process.argv[1]?.endsWith("qa_cast_gender.mjs")) {
+  process.exit(runCli(process.argv.slice(2)));
 }

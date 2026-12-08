@@ -96,6 +96,25 @@ function rigSourcesForSlug(slug) {
       sources.push({ file: abs, src });
     }
   }
+  // Episode-local rig modules (e.g. ./cutaway.ts): world.ts imports them
+  // as siblings, not via ../../core — scan them too, or a rig built in
+  // an episode-local file is invisible to the gate (Rajab 2026-12-08:
+  // rig in cutaway.ts failed EDU_VOID_BACKDROP + EDU_MECHANISM_STATIC
+  // although the rig itself passes all five tokens). Only files whose
+  // name says rig/cutaway are admitted, so story.ts / breakdown.ts
+  // (which merely mention "cutaway" in prose) stay out.
+  const localRe = /from\s+["'](\.\/[^"']+)["']/g;
+  while ((m = localRe.exec(worldSrc)) !== null) {
+    const rel = m[1];
+    if (!/cutaway|rig/i.test(path.basename(rel))) continue;
+    const abs = path.resolve(epDir, rel + (rel.endsWith(".ts") || rel.endsWith(".tsx") ? "" : ".ts"));
+    if (seen.has(abs) || !fs.existsSync(abs)) continue;
+    seen.add(abs);
+    const src = fs.readFileSync(abs, "utf8");
+    if (/cutaway/i.test(src) || /create\w*Rig/.test(src)) {
+      sources.push({ file: abs, src });
+    }
+  }
   return sources;
 }
 
@@ -391,20 +410,25 @@ function selfTest() {
   process.exit(ok ? 0 : 1);
 }
 
-function main() {
-  const arg = process.argv[2];
-  if (arg === "--self-test") selfTest();
+export function runCli(argv = process.argv.slice(2)) {
+  const arg = argv[0];
+  if (arg === "--self-test") { selfTest(); return 0; }
   if (!arg || arg.startsWith("-")) {
     console.error("usage: node scripts/qa_edu_cutaway.mjs <slug> | --self-test");
-    process.exit(2);
+    return 2;
   }
   const sources = rigSourcesForSlug(arg);
   if (!hasCutaway(sources)) {
     console.log(`qa_edu_cutaway: SKIP (${arg}) — no cutaway rig found`);
-    process.exit(0);
+    return 0;
   }
   const ok = report(arg, runChecks(sources));
-  process.exit(ok ? 0 : 1);
+  return ok ? 0 : 1;
 }
 
-main();
+if (
+  Boolean(process.argv[1]) &&
+  path.basename(process.argv[1]).toLowerCase() === "qa_edu_cutaway.mjs"
+) {
+  process.exit(runCli(process.argv.slice(2)));
+}

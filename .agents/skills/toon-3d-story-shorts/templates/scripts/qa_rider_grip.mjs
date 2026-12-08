@@ -196,8 +196,7 @@ function selfTest(toonPath) {
   return 0;
 }
 
-function main() {
-  const args = process.argv.slice(2);
+export function runCli(args = process.argv.slice(2)) {
   const selfTestFlag = args.includes("--self-test");
   const toonIdx = args.indexOf("--toon");
   const toonPath = toonIdx >= 0 ? args[toonIdx + 1] : TOON_DEFAULT;
@@ -217,4 +216,9 @@ function main() {
   return 0;
 }
 
-process.exit(main());
+if (
+  Boolean(process.argv[1]) &&
+  path.basename(process.argv[1]).toLowerCase() === "qa_rider_grip.mjs"
+) {
+  process.exit(runCli(process.argv.slice(2)));
+}

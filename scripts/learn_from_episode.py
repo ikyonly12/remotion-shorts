@@ -1326,10 +1326,41 @@ def cmd_audit_gates() -> int:
     return 0
 
 
+def cmd_recall_concise(slug: str) -> int:
+    """Compact <40-line memory recall + declarative episode quickstart for low-token episode builds."""
+    ledger = _load_json(EXP_DIR / "anti_repetition_ledger.json", {})
+    lessons_db = _load_lessons({"lessons": []})
+    recent_archs = [e.get("archetype") for e in (ledger.get("used_village_archetypes") or [])[-3:] if e.get("archetype")]
+    recent_seeds = [e.get("seed") for e in (ledger.get("used_village_archetypes") or [])[-3:] if e.get("seed") is not None]
+    recent_themes = [e.get("theme") for e in (ledger.get("used_story_themes") or [])[-3:] if e.get("theme")]
+    active = [ls for ls in lessons_db.get("lessons", []) if _is_active_lesson(ls)]
+    top = sorted(
+        active,
+        key=lambda x: ({"critical": 3, "high": 2, "medium": 1, "low": 0}.get(x.get("severity", "medium"), 1), x.get("hits", 1)),
+        reverse=True,
+    )[:8]
+    print(f"=== CONCISE EPISODE RECALL: {slug} ===")
+    print(f"Blocked recent archetypes (last 2): {recent_archs[-2:] or ['none']}")
+    print(f"Blocked recent seeds: {recent_seeds[-3:] or ['none']}")
+    print(f"Recent themes (avoid repeat): {recent_themes[-2:] or ['none']}")
+    print("Top Active Guardrails:")
+    for ls in top:
+        rule = str(ls.get("rule") or ls.get("title") or "").strip().splitlines()[0][:110]
+        print(f"  - [{ls.get('id')}] ({ls.get('severity', 'med')}) {rule}")
+    print("Declarative Build Flow (Schema v4):")
+    print(f"  1. node scripts/plan_episode.mjs --channel cerita.kampung --slug {slug}")
+    print(f"  2. node scripts/plan_site.mjs --slug {slug} --brief \"<lokasi/cerita>\"")
+    print(f"  3. Author src/series/{slug}/episode.spec.json (episodeSchema.ts)")
+    print(f"  4. node scripts/compile_episode.mjs src/series/{slug}/episode.spec.json")
+    print(f"  5. python scripts/check_and_render.py --slug {slug} --comp <Comp> --stage preflight")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Self-Evolving Learning by Experience Engine (v3.0)")
     ap.add_argument("--mode", choices=["recall", "learn", "feedback", "critique", "draft-lessons", "audit-gates"], required=True)
     ap.add_argument("--slug", default="")
+    ap.add_argument("--concise", action="store_true", help="Emit a compact <40-line action recall + declarative schema guide")
     ap.add_argument("--mp4", default="")
     ap.add_argument("--qa-dir", default="")
     ap.add_argument("--defects", default="", help="Path to the episode's QA defects file (JSON, see DEFECTS_FILE_SCHEMA in this script). Overrides <qa-dir>/defects.json and qa/<slug>/defects.json.")
@@ -1349,7 +1380,7 @@ def main() -> int:
         print(f"[{args.mode.upper()} FAIL] --slug <slug> is required for --mode {args.mode}", file=sys.stderr)
         return 2
     if args.mode == "recall":
-        return cmd_recall(args.slug)
+        return cmd_recall_concise(args.slug) if args.concise else cmd_recall(args.slug)
     if args.mode == "draft-lessons":
         return cmd_draft_lessons(args.slug, args.defects, args.qa_dir, args.auto_sync)
     if args.mode == "critique":

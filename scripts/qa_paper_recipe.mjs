@@ -7,28 +7,12 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import { build } from "esbuild";
+import { fileURLToPath } from "node:url";
+import { installPaperCanvasStub, loadBundledPaperModule } from "./lib/paper_bundle.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-// DOM canvas stub (as qa_paper_travel.mjs): printed faces draw on canvases; geometry is what is checked
-const noop = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : noop), apply: () => noop, construct: () => noop });
-const img = (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(Math.max(1, (w | 0) * (h | 0)) * 4) });
-const ctx = new Proxy({}, {
-  get: (_, k) => k === "createImageData" ? (w, h) => img(typeof w === "object" ? w.width : w, h ?? w?.height)
-    : k === "getImageData" ? (_x, _y, w, h) => img(w, h)
-    : k === "measureText" ? (t) => ({ width: String(t).length * 10 }) : k === "canvas" ? { width: 0, height: 0 } : noop,
-  set: () => true,
-});
-globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, style: {}, toDataURL: () => "" }) };
-globalThis.DOMMatrix ??= noop;
-globalThis.Path2D ??= noop;
-
-const out = path.join(ROOT, "out", `.paper_recipe_${process.pid}.mjs`);
-fs.mkdirSync(path.dirname(out), { recursive: true });
-await build({ entryPoints: [path.join(ROOT, "src/lab/paperworld/recipeProbe.ts")], bundle: true, platform: "node", format: "esm", outfile: out, logLevel: "error" });
-let mod;
-try { mod = await import(pathToFileURL(out).href); } finally { fs.rmSync(out, { force: true }); }
+installPaperCanvasStub({ headlessGeom: true });
+const mod = await loadBundledPaperModule("src/lab/paperworld/recipeProbe.ts");
 const bands = JSON.parse(fs.readFileSync(path.join(ROOT, "config/paper_quality.json"), "utf8")).recipe;
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 

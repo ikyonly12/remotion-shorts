@@ -993,6 +993,49 @@ function checkLabelContrast(worldSrc) {
   return failures;
 }
 
+/** Catch CanvasTextures created with 0 draw calls (transparent) or pure solid-fill artwork/signboards. */
+function checkBlankTextures(root, candidates) {
+  const failures = [];
+  const labelGroups = new Set(
+    (candidates || [])
+      .filter((c) => c.group && LABEL_KINDS.has(c.kind))
+      .map((c) => c.group),
+  );
+  const artNameRe = /sign|board|papan|spanduk|poster|calendar|clock|screen|tv|monitor|book|menu|label|wallart|painting/i;
+  const seenTex = new Set();
+
+  root.traverse((o) => {
+    if (!o.isMesh || !o.material) return;
+    let p = o;
+    while (p) {
+      if (p.name && EXEMPT_NAME_PREFIXES.some((pre) => p.name.startsWith(pre))) return;
+      p = p.parent;
+    }
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const mat of mats) {
+      const tex = mat?.map;
+      if (!tex || (!tex.isCanvasTexture && !tex.image?.__drawOps)) continue;
+      if (seenTex.has(tex)) continue;
+      seenTex.add(tex);
+      const ops = tex.image?.__drawOps;
+      if (!ops) continue;
+      const objLabel = `${o.name || o.parent?.name || "(mesh)"}`;
+      const inLabelProp = [...labelGroups].some((g) => isInGroup(o, g));
+      const isNamedArt = artNameRe.test(o.name || "") || artNameRe.test(o.parent?.name || "");
+      if (ops.totalOps === 0) {
+        failures.push(
+          `[PROP_BLANK_CANVAS] Texture on '${objLabel}' (${tex.image?.width ?? "?"}x${tex.image?.height ?? "?"}) has 0 Canvas2D draw calls — the prop texture is blank.`,
+        );
+      } else if ((inLabelProp || isNamedArt) && ops.nonBgOps === 0) {
+        failures.push(
+          `[PROP_BLANK_CANVAS] Surface texture on '${objLabel}' painted only a solid background (${ops.fills} full-bg fill(s), 0 text/strokes/shapes) — sign/board/art renders blank.`,
+        );
+      }
+    }
+  });
+  return failures;
+}
+
 // ---- episode runner ----
 
 function shotAt(shots, f) {
@@ -1053,6 +1096,7 @@ function checkEpisode(slug) {
   failures.push(...checkNeverVisible(slug, candidates, shots, evalCam, toggles, world));
   failures.push(...checkFaceProfile(worldSrc, shots));
   failures.push(...checkLabelContrast(worldSrc));
+  failures.push(...checkBlankTextures(world, candidates));
   return { failures, warnings, candidates: candidates.map((c) => `${c.id} (${c.kind}, ${c.source})`) };
 }
 
@@ -1186,6 +1230,32 @@ function selfTest() {
   ]);
   const fSandalSameCol = checkFeatures({ id: "sandal_test", kind: "sandal", shape: "new sandal with V straps", group: sandalSameCol, source: "registered" });
   assert(has(fSandalSameCol, "[PROP_FEATURE_LOW_CONTRAST]"), `(a13) same-colour sandal straps must FAIL [PROP_FEATURE_LOW_CONTRAST]; got: ${fSandalSameCol.join(" | ") || "(pass)"}`);
+  // (a14) Blank & solid-fill CanvasTextures must FAIL [PROP_BLANK_CANVAS].
+  {
+    const mkCanvasTex = (w, h, ops) => {
+      const t = new THREE.CanvasTexture({ width: w, height: h, __drawOps: ops });
+      t.isCanvasTexture = true;
+      return t;
+    };
+    const blankPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.2, 0.7),
+      new THREE.MeshBasicMaterial({ map: mkCanvasTex(256, 128, { fills: 0, nonBgFills: 0, strokes: 0, texts: 0, images: 0, nonBgOps: 0, totalOps: 0 }) }),
+    );
+    blankPlane.name = "papan_menu";
+    const solidBoard = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.2, 0.7),
+      new THREE.MeshBasicMaterial({ map: mkCanvasTex(256, 128, { fills: 1, nonBgFills: 0, strokes: 0, texts: 0, images: 0, nonBgOps: 0, totalOps: 1 }) }),
+    );
+    solidBoard.name = "sign_kosong";
+    const okBoard = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.2, 0.7),
+      new THREE.MeshBasicMaterial({ map: mkCanvasTex(256, 128, { fills: 2, nonBgFills: 1, strokes: 1, texts: 1, images: 0, nonBgOps: 3, totalOps: 4 }) }),
+    );
+    okBoard.name = "sign_ok";
+    const gTex = synthGroup([blankPlane, solidBoard, okBoard]);
+    const fTex = checkBlankTextures(gTex, []);
+    assert(fTex.filter((f) => f.startsWith("[PROP_BLANK_CANVAS]")).length === 2, `(a14) blank & solid-only CanvasTextures must fail [PROP_BLANK_CANVAS] x2; got: ${fTex.join(" | ") || "(pass)"}`);
+  }
 
   // (b) Synthetic POSITIVE controls — the fixed versions must PASS.
   const durianFixed = synthGroup([
@@ -1266,19 +1336,18 @@ function selfTest() {
     console.error(`[PROP_READABILITY SELF-TEST FAIL]\n${failures.join("\n")}`);
     return 1;
   }
-  console.log("[PROP_READABILITY SELF-TEST PASS] (a) 13 negative controls fail as required (smooth/floating durian, red-on-red comb, faceless cat, featureless lele, unlabeled pile, floating perch 1.11 m, clipped board, occluded ray, side-profile dialogue, low-contrast label, strapless sandal, same-colour sandal straps); (b) 7 positive controls pass (spiky durian, cream chicken, lion-cat, lele, labeled pile, seated perch, fixed sandal); (c) old adu-sawer numbers fail the thresholds (gap 0.105, comb 24.0); (d) gate PASSES mau-uduk-gak.");
+  console.log("[PROP_READABILITY SELF-TEST PASS] (a) 14 negative controls fail as required (smooth/floating durian, red-on-red comb, faceless cat, featureless lele, unlabeled pile, floating perch 1.11 m, clipped board, occluded ray, side-profile dialogue, low-contrast label, strapless sandal, same-colour sandal straps, blank/solid CanvasTextures); (b) 7 positive controls pass (spiky durian, cream chicken, lion-cat, lele, labeled pile, seated perch, fixed sandal); (c) old adu-sawer numbers fail the thresholds (gap 0.105, comb 24.0); (d) gate PASSES mau-uduk-gak.");
   return 0;
 }
 
-function main() {
-  const args = process.argv.slice(2);
+export function runCli(args = process.argv.slice(2)) {
   if (args.includes("--self-test")) return selfTest();
   const slugIdx = args.indexOf("--slug");
-  if (slugIdx < 0 || !args[slugIdx + 1]) {
+  const slug = slugIdx >= 0 ? args[slugIdx + 1] : args.find((a) => !a.startsWith("--"));
+  if (!slug) {
     console.error("Usage: node scripts/qa_prop_readability.mjs --slug <slug> | --self-test");
     return 1;
   }
-  const slug = args[slugIdx + 1];
   const result = checkEpisode(slug);
   if (Array.isArray(result)) {
     for (const f of result) console.error(f);
@@ -1295,4 +1364,9 @@ function main() {
   return 0;
 }
 
-process.exit(main());
+if (
+  Boolean(process.argv[1]) &&
+  path.basename(process.argv[1]).toLowerCase() === "qa_prop_readability.mjs"
+) {
+  process.exit(runCli(process.argv.slice(2)));
+}

@@ -1,0 +1,16 @@
+{
+  "category": "gate",
+  "defect_class": "QA_CAMERA_BOUNDARY_FRAME_LEAK",
+  "enforced_by_gate": "None - this lesson documents a gate BEHAVIOUR (qa_camera.mjs), not a defect the gate enforces. The gate's frame->breakdown-entry lookup is the cause; no gate enforces against it.",
+  "gate_change": "None - no gate script changed. The gate fix (use the entry whose range STARTS at or before the frame and ENDS after it, exclusive end) is a follow-up for the gate owner; until then, the workaround below applies.",
+  "id": "L-MUS-036_QA_CAMERA_BOUNDARY_FRAME_LEAK",
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "qa_evidence": "2026-12-08 pak-rt-cari-ritual-rajab fix round: changing ONLY the S1 breakdown entry's speakingActor pos (PAK_RT_BASE [3.2,-21.0] -> [3.2,-20.0]) false-failed the NEXT shot's gate check: qa_camera reported '[CAMERA_HEAD_CROP] Shot 2 (u=0.00, f=48): subject pak_rt head box ndc=(1.50, 0.47)'. f48 is S2's start frame, which is also S1's entry range END (S1 f0-48). The gate maps a frame to the FIRST breakdown entry whose range contains it (inclusive end), so at the boundary frame it used S1's (new) pos for S2's head-box check. Before the change both entries shared PAK_RT_BASE, so the leak was invisible. Reverting the S1 breakdown pos to PAK_RT_BASE (keeping the world.ts S1 staging change, which is what the render actually uses) restored preflight PASS; the S1 world/breakdown drift is a qa_world_audit WARNING only.",
+  "recurrence": 1,
+  "rule": "When editing a breakdown entry's speakingActor pos, remember qa_camera maps a story frame to the FIRST entry whose range contains it (inclusive end): a pos change in entry N leaks into shot N+1's gate check at the boundary frame (entry N's end == shot N+1's start). Either keep the breakdown pos shared with the next entry, or expect a false [CAMERA_HEAD_CROP] on the next shot and revert the breakdown (the world.ts staging is what the render uses; a world/breakdown drift is only a qa_world_audit warning).",
+  "severity": "low",
+  "status": "active",
+  "weight": 1.0
+}

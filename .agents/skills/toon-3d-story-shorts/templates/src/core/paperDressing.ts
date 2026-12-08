@@ -14,6 +14,21 @@ import dressJson from "../../config/paper_dressing.json";
 import type { PaperKit } from "./paperWorld";
 import { rng } from "./paperWorld";
 import { buildRecipe, instanceRecipe, type RegionPal } from "./paperRecipe";
+import { PAL } from "./paperStylePack";
+
+const liftCloudMat = (g: THREE.Object3D) => {
+  g.traverse((o) => {
+    const ms = (o as THREE.Mesh).material;
+    if (!ms) return;
+    const arr = Array.isArray(ms) ? ms : [ms];
+    (o as THREE.Mesh).material = arr.map((mat) => {
+      const m0 = (mat as THREE.MeshStandardMaterial).clone();
+      m0.emissive.set(PAL.paper.white);
+      m0.emissiveIntensity = 0.2;
+      return m0;
+    });
+  });
+};
 
 type Range = [number, number];
 export type DressDoc = {
@@ -113,12 +128,13 @@ export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; 
       k++;
       const sightClr = wf * halfW * M.fg.sight_r * (L.ta ? 0.85 : 1);
       if (cutsSight(p, sightClr, lens, (o) => Math.abs(o.t - L.t) < 1e-6)) continue;
-      const c = sized(kit, M.fg.recipe, 20 + k, region, undefined, wf * halfW * 1.8);
+      const c = sized(kit, M.fg.recipe, 20 + k, region, undefined, wf * halfW * 1.65);
       c.position.copy(p);
-      // Face camera side slightly angled up toward overhead sun & hemisphere sky so clouds read cream-white, never grey shadow slabs
+      // Tilt gently toward zenith sky + warm bounce lift so floating paper clouds read crisp cream-white even in low afternoon sun
       const y0 = p.y, yaw0 = Math.atan2(-dir.x, -dir.z) + (R() - 0.5) * 0.45, ph = k * 0.7;
       c.rotation.order = "YXZ";
-      c.rotation.set(-0.92, yaw0, 0);
+      c.rotation.set(-0.45, yaw0, 0);
+      liftCloudMat(c);
       anims.push((wt) => { c.position.y = y0 + Math.sin(wt * 1.4 + ph) * 0.06; c.rotation.y = yaw0 + Math.sin(wt * 0.9 + ph) * 0.08; });
       fg.add(c);
     }
@@ -138,12 +154,13 @@ export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; 
         const p = L.pos.clone().addScaledVector(dir, f * D).addScaledVector(right, side);
         mk++;
         if (p.y < 2.5 || cutsSight(p, Math.max(2.6, wf * halfW * MC.sight_r), taLens, (o) => Math.abs(o.t - L.t) < 1e-6)) continue;
-        const c = sized(kit, MC.recipe, 140 + mk, region, undefined, wf * halfW * 1.1);
+        const c = sized(kit, MC.recipe, 140 + mk, region, undefined, wf * halfW * 1.05);
         c.position.copy(p);
-        c.scale.z *= 0.35;
+        c.scale.z *= 0.6;
         const y0 = p.y, yaw0 = Math.atan2(-dir.x, -dir.z) + (RM() - 0.5) * 0.35, ph = mk * 0.9;
         c.rotation.order = "YXZ";
-        c.rotation.set(-1.05, yaw0, 0);
+        c.rotation.set(-0.48, yaw0, 0);
+        liftCloudMat(c);
         anims.push((wt) => { c.position.y = y0 + Math.sin(wt * 1.1 + ph) * 0.12; c.rotation.y = yaw0 + Math.sin(wt * 0.7 + ph) * 0.06; });
         midClouds.add(c);
       }
@@ -382,6 +399,7 @@ export function buildSetDressing(kit: PaperKit, region: string, pal: RegionPal, 
         const c = sized(kit, "awan", 300 + out.length, pal, undefined, wf * halfW(f * D) * 2);
         c.position.copy(p);
         c.rotation.y = Math.atan2(g.x, g.z) + (R() - 0.5) * 0.4;
+        liftCloudMat(c);
         // never across a sightline of the descent before this view has passed (it slides away afterwards)
         // never across a sightline of the descent before this view has passed (it slides away afterwards), except
         // max_cut brief wipes, as a foreground prop

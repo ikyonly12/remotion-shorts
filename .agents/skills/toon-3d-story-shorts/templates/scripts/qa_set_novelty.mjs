@@ -320,12 +320,7 @@ export function checkNovelty({ slug, breakdown, worldTxt, ledger, sitePlan = nul
   return { violations, warnings, fingerprint: fp };
 }
 
-const isCliMain =
-  Boolean(process.argv[1]) &&
-  path.resolve(process.argv[1]).toLowerCase() === path.resolve(fileURLToPath(import.meta.url)).toLowerCase();
-
-if (isCliMain) {
-  const rawArgs = process.argv.slice(2);
+export function runCli(rawArgs = process.argv.slice(2)) {
   const ledgerIdx = rawArgs.indexOf("--ledger");
   const ledgerPath = ledgerIdx >= 0 ? path.resolve(rawArgs[ledgerIdx + 1]) : DEFAULT_LEDGER;
   const args = ledgerIdx >= 0 ? rawArgs.filter((a, i) => i !== ledgerIdx && i !== ledgerIdx + 1) : rawArgs;
@@ -337,7 +332,7 @@ if (isCliMain) {
     assert.ok(breakdown, `Expected ${breakdownPath} to export STORY_BREAKDOWN or BREAKDOWN`);
     const worldTxt = fs.readFileSync(path.resolve(worldPath), "utf8");
     console.log(JSON.stringify(parseEpisodeFingerprint(breakdown, worldTxt, loadSitePlan(worldPath)), null, 2));
-    process.exit(0);
+    return 0;
   }
   const [slug, breakdownPath, worldPath] = args;
   assert.ok(slug && breakdownPath && worldPath, "Usage: node scripts/qa_set_novelty.mjs <slug> <breakdown.ts> <world.ts> [--ledger <path>]");
@@ -356,4 +351,13 @@ if (isCliMain) {
   }
   assert.equal(res.violations.length, 0, `${slug} failed the set-novelty gate (${res.violations.length} violations)`);
   console.log("[SET NOVELTY PASS] Street seed, dressing, set content and cast are all new vs the ledger baseline.");
+  return 0;
+}
+
+const isCliMain =
+  Boolean(process.argv[1]) &&
+  path.resolve(process.argv[1]).toLowerCase() === path.resolve(fileURLToPath(import.meta.url)).toLowerCase();
+
+if (isCliMain) {
+  process.exit(runCli(process.argv.slice(2)));
 }

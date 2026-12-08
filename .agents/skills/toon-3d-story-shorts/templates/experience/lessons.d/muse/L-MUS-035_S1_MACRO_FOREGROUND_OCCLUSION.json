@@ -1,0 +1,16 @@
+{
+  "category": "camera",
+  "defect_class": "MACRO_FOREGROUND_ACTOR_OCCLUDES_PROP",
+  "enforced_by_gate": "qa_stills_checklist.mjs subject_visible (human review) - no static gate checks prop occlusion by a foreground actor: qa_occlusion checks the SUBJECT's face rays, qa_prop_readability checks the prop face's NDC corners, neither catches an actor standing between the macro camera and the prop. This lesson is enforced by human stills review at FULL RES.",
+  "gate_change": "None - no gate script changed. A 'no actor inside a macro shot frustum' static check would be the gate fix (follow-up for the gate owner); until then, macro shots are verified by full-res stills review.",
+  "id": "L-MUS-035_S1_MACRO_FOREGROUND_OCCLUSION",
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "qa_evidence": "2026-12-08 pak-rt-cari-ritual-rajab R1 still s_24: the S1 hook macro of the kertas 'RITUAL RAJAB???' had Pak RT's peci (foreground, out of focus, bottom-right ~35% of frame) covering the paper's lines 3-4 endings ('TENGAH MAL' / 'POTON'). The paper texture is FINE (proven by S3 s_147 + S20 s_1730, all 4 lines read fully, and by the texture code: fillText maxWidth w*0.86 compresses, never clips). Root cause: Pak RT was staged at PAK_RT_BASE [3.2,-21.0], BETWEEN the macro camera [2.45,1.7,-21.2] and the paper [4.05,1.6,-21.5]. The 270px pre-viz (pv_24) did NOT show the occlusion clearly (the dark peci blends with the frame edge at small size). Fix (commit eaccedc): Pak RT staged 1 m south in S1 only ([3.2,-20.0]); pre-viz f24 verifies the paper clean; S1->S2 dissolve covers him stepping up to the board.",
+  "recurrence": 1,
+  "rule": "For a macro/close-up of a prop, NO actor may stand between the camera and the prop: check the staging position against the macro camera's frustum (actor bearing vs look direction, and distance). If the actor must be at the prop, stage them OUTSIDE the macro shot (they enter in the next shot, covered by the dissolve/cut). Verify macros at FULL RES (cloud stills), never 270px pre-viz: a dark foreground occlusion blends with the frame edge at small size.",
+  "severity": "medium",
+  "status": "active",
+  "weight": 1.0
+}

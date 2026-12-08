@@ -70,35 +70,12 @@ const OPEN_MOUTHS = new Set(["smile", "smileWide", "grin", "laugh", "o", "O", "t
 // L036: NO hardcoded episode slugs in this file — sync_skill.py copies it into
 // the distributable skill templates, where any shipped-episode slug is a
 // private-release leak and fails --check. Grandfathering is a CLI flag.
-const GRANDFATHERED = process.argv.includes("--grandfathered");
+import { loadTs } from "./lib/load_ts.mjs";
+let GRANDFATHERED = process.argv.includes("--grandfathered");
 const isWordToken = (w) => Boolean(w.replace(/[^a-z0-9]/gi, ""));
 
-// --- load the REAL speechLipAt from src/core/toon.ts (same pattern as qa_contract.mjs) ---
-const modCache = new Map();
-function loadTsModule(relOrAbs) {
-  const absPath = path.resolve(relOrAbs);
-  if (modCache.has(absPath)) return modCache.get(absPath);
-  const src = fs.readFileSync(absPath, "utf8");
-  const { outputText } = ts.transpileModule(src, {
-    fileName: absPath,
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
-  });
-  const mod = { exports: {} };
-  modCache.set(absPath, mod.exports);
-  const localRequire = (spec) => {
-    if (spec.startsWith(".")) {
-      const target = path.resolve(path.dirname(absPath), spec);
-      if (fs.existsSync(target + ".ts")) return loadTsModule(target + ".ts");
-      if (fs.existsSync(target + ".tsx")) return loadTsModule(target + ".tsx");
-    }
-    return require(spec);
-  };
-  const fn = new vm.Script(`(function(exports, require, module, __filename, __dirname) {\n${outputText}\n})`, {
-    filename: absPath,
-  }).runInThisContext();
-  fn(mod.exports, localRequire, mod, absPath, path.dirname(absPath));
-  return mod.exports;
-}
+// --- load the REAL speechLipAt from src/core/toon.ts ---
+const loadTsModule = (relOrAbs) => loadTs(relOrAbs);
 const { speechLipAt } = loadTsModule(path.join(REPO, "src/core/toon.ts"));
 assert.equal(typeof speechLipAt, "function", "speechLipAt did not load from src/core/toon.ts");
 
@@ -515,23 +492,33 @@ function selfTest() {
   console.log("[LIPSYNC SELF-TEST PASS] tagged-gap vocalization passes with [LIPSYNC_TAG_GAP] warn, the same energetic gap without a tag still fails, and tag tokens are excluded from the lines/words token count.");
 }
 
-const arg = process.argv[2];
-if (arg === "--self-test") { selfTest(); process.exit(0); }
-let dirs;
-if (!arg || arg === "--grandfathered") { console.error("Usage: node scripts/qa_lipsync.mjs <src/series/<slug>|--all> [--grandfathered] | --self-test"); process.exit(2); }
-if (arg === "--all") {
-  dirs = fs.readdirSync(path.join(REPO, "src/series")).map((d) => path.join(REPO, "src/series", d))
-    .filter((d) => fs.existsSync(path.join(d, "voice", "words.json")));
-} else {
-  dirs = [path.resolve(arg)];
+export function runCli(argv = process.argv.slice(2)) {
+  GRANDFATHERED = argv.includes("--grandfathered");
+  const arg = argv.find((a) => !a.startsWith("--")) || argv[0];
+  if (arg === "--self-test") { selfTest(); return 0; }
+  let dirs;
+  if (!arg || arg === "--grandfathered") { console.error("Usage: node scripts/qa_lipsync.mjs <src/series/<slug>|--all> [--grandfathered] | --self-test"); return 2; }
+  if (arg === "--all") {
+    dirs = fs.readdirSync(path.join(REPO, "src/series")).map((d) => path.join(REPO, "src/series", d))
+      .filter((d) => fs.existsSync(path.join(d, "voice", "words.json")));
+  } else {
+    dirs = [path.resolve(arg)];
+  }
+  let exitCode = 0;
+  for (const dir of dirs) {
+    const r = checkEpisode(dir);
+    const status = r.failures.length ? "FAIL" : r.warnings.length ? "WARN" : "PASS";
+    if (r.failures.length) exitCode = 1;
+    console.log(`[LIPSYNC ${status}] ${r.slug}: ${r.stats ? `${r.stats.words} words, speakers=${r.stats.speakers.join(",") || "none"}, voice=${r.stats.dur.toFixed(2)}s, lastWordEnd=${r.stats.lastE.toFixed(2)}s, medianWordRMS=${r.stats.medRms.toFixed(4)}` : "no stats"}`);
+    for (const m of r.failures) console.error(`  [FAIL] ${m}`);
+    for (const m of r.warnings) console.log(`  [WARN] ${m}`);
+  }
+  return exitCode;
 }
-let exitCode = 0;
-for (const dir of dirs) {
-  const r = checkEpisode(dir);
-  const status = r.failures.length ? "FAIL" : r.warnings.length ? "WARN" : "PASS";
-  if (r.failures.length) exitCode = 1;
-  console.log(`[LIPSYNC ${status}] ${r.slug}: ${r.stats ? `${r.stats.words} words, speakers=${r.stats.speakers.join(",") || "none"}, voice=${r.stats.dur.toFixed(2)}s, lastWordEnd=${r.stats.lastE.toFixed(2)}s, medianWordRMS=${r.stats.medRms.toFixed(4)}` : "no stats"}`);
-  for (const m of r.failures) console.error(`  [FAIL] ${m}`);
-  for (const m of r.warnings) console.log(`  [WARN] ${m}`);
+
+if (
+  Boolean(process.argv[1]) &&
+  path.basename(process.argv[1]).toLowerCase() === "qa_lipsync.mjs"
+) {
+  process.exit(runCli(process.argv.slice(2)));
 }
-process.exit(exitCode);

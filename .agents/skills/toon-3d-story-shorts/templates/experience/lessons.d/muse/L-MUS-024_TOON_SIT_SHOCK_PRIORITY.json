@@ -1,0 +1,16 @@
+{
+  "category": "pose",
+  "defect_class": "SIT_MODE_SWALLOWS_HANDS_UP_SHOCK",
+  "enforced_by_gate": "None — pose-logic fix in src/core/toon.ts; no static gate checks arm-chain branch priority. Verified by tsc 0 errors + eslint 0 errors + code review of the fall-through. Visual confirmation via pre-viz frame S9 NOT run (episode coordinator using the machine, RAM tight) — honest gap, to be confirmed on the cloud stills grid.",
+  "gate_change": "src/core/toon.ts bodyFront arms chain (commit with this lesson): sit branch changed from `if (mode === \"sit\")` to `if (mode === \"sit\" && armPose !== \"hands_up_shock\")`, so an explicit shock falls through to the `mode === \"fall\" || armPose === \"hands_up_shock\"` raised-arms branch. No gate script changed — there is no gate for this; do not claim one.",
+  "id": "L-MUS-024_TOON_SIT_SHOCK_PRIORITY",
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "qa_evidence": "2026-12-07 ini-pernah-terjadi S9: Pak RT trips while seated, mode sit + armPose hands_up_shock — arms rendered hanging (seated pose) instead of raised in shock, contradicting the shocked face + camera kick that otherwise sold the trip. Root cause: the arms if-else chain in bodyFront (toon.ts:1172) checked mode === \"sit\" FIRST, before any armPose branch, so the explicit gesture never reached the shock branch. The raised-arm geometry is relative to shoulder/chin (sh(), HH), so it is safe for a seated torso. Only the sit+hands_up_shock combination changes behaviour; all other seated poses and the riding branch (which has its own hands_up_shock arm) are untouched. Caution from this fix: an earlier edit attempt hit the WRONG `if (mode === \"sit\")` — the legs chain at line 1078 — and was reverted before applying the fix at the arms chain (line 1172); always disambiguate by surrounding context.",
+  "recurrence": 1,
+  "rule": "In the toon.ts arms chain, an explicit armPose (hands_up_shock, and by extension any gesture armPose) must win over the mode branch: never let a mode check (sit, walk, etc.) precede and swallow an explicit armPose. When adding a new armPose, place its branch BEFORE the generic mode branches or add it to the mode condition as an exclusion.",
+  "severity": "medium",
+  "status": "active",
+  "weight": 1.0
+}

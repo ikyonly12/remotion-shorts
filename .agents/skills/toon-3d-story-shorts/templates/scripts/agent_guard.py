@@ -667,9 +667,9 @@ def self_test() -> int:
         ("claude", "src/series/bar/story.ts", "FAIL"),  # expired lock -> episode folder still needs YOUR lock
         ("claude", "src/series/baz/world.ts", None), ("claude", "src/core/looks.ts", None),
         ("claude", "src/core/vehicles.ts", "FAIL"), ("claude", "src/core/toon.ts", "FAIL"),
-        ("muse", "src/core/paperMood.ts", "FAIL"), ("claude", "src/core/paperMood.ts", None),
+        ("muse", "src/core/paperMood.ts", "FAIL"), ("antigravity", "src/core/paperMood.ts", None),
         ("claude", "scripts/some_new_tool.py", None), ("muse", "src/Root.tsx", "FAIL"),
-        ("antigravity", "experience/lessons.json", "FAIL"), ("claude", "studios/dunia-bungkus/x.mjs", None),
+        ("antigravity", "experience/lessons.json", "FAIL"), ("antigravity", "studios/dunia-bungkus/x.mjs", None),
     ]
     bad = 0
     for agent, p, want in cases:

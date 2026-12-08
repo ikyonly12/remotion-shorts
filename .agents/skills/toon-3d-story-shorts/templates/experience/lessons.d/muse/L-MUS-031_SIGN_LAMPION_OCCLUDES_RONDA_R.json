@@ -1,0 +1,16 @@
+{
+  "category": "camera",
+  "defect_class": "HANGING_PROP_OCCLUDES_SIGN_TEXT",
+  "enforced_by_gate": "None - qa_occlusion.mjs checks face rays, not sign-text rays; qa_site_plan.mjs lints only sign CONTENT ([SIGN_EMPTY_TEXT]/[SIGN_PLACEHOLDER_TEXT]), not whether a foreground prop covers a letter. No static gate projects hanging dressing onto sign text. Verified by full-res cloud stills R1/R2. Do not claim a gate enforces this.",
+  "gate_change": "world.ts (commit 605ba4a): street lampion [5.2,2.2,-24.6] -> [5.2,2.2,-25.6]. No gate script changed - there is no gate for this; do not claim one.",
+  "id": "L-MUS-031_SIGN_LAMPION_OCCLUDES_RONDA_R",
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "qa_evidence": "2026-12-08 kampung-ini-berubah-sendiri stills R1: 'POS RONDA' read 'POS FONDA' in EVERY pos ronda shot S11-S16 (verified full-res s_911 + sheet #31-45). Root: the street ketupat lampion at [5.2,2.2,-24.6] hung 0.03 m in front of the sign plane (x 5.23) at the R's height (y 2.2 vs sign y 2.08-2.60) and z -24.6, the R's own z. Pinhole projection into all 8 S11-S16 cameras: lampion 1.0-2.4 deg from the R centre - it sat ON the letter from every angle. Fix: moved 1.0 m north to z -25.6 (still under the post roof, past the sign's north end); re-projection clears the R by 4.7-10.6 deg in S12-S16 (3.8 deg in S11, still clear of the letter). R2 cloud still s_911 reads 'POS RONDA / RT 05' fully.",
+  "recurrence": 1,
+  "rule": "When hanging any dressing (lampion, lantern, cable, banner) within ~1.5 m of a sign, project the prop into EVERY camera that films that sign and require >=4 deg angular separation from every letter of the sign text - not just clearance from the sign board or the hero. A prop that is clear of the hero's feet and clear of the sign plane can still sit exactly on a letter from the cameras' side. If separation is <4 deg, move the prop along the sign plane (past the sign's end) rather than toward/away from the camera.",
+  "severity": "high",
+  "status": "active",
+  "weight": 1.0
+}

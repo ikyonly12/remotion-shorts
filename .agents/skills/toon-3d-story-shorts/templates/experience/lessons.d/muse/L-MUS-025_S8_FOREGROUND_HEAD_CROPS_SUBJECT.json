@@ -1,0 +1,16 @@
+{
+  "category": "camera",
+  "defect_class": "FOREGROUND_HERO_HEAD_CROPS_RIDER",
+  "enforced_by_gate": "None — camera-offset fix in story.ts cameraFor case 8; no static gate checks whether a standing hero sits on a tracking shot's sightline. Verified by local pre-viz re-render pv_681 PASS (rider whole and centred, Pak RT out of frame). Visual confirmation on the cloud stills grid NOT yet run — fix uncommitted/unrendered at lesson time; to be confirmed on the stills grid.",
+  "gate_change": "story.ts cameraFor case 8 (commit with this lesson): S8 followTrack offset changed from [2.2, 1.6, 2.0] (south-east of the rider) to [-2.2, 1.6, 2.0] (2.2 m WEST of her, road centre), tracking south with her. No gate script changed — there is no gate for this; do not claim one.",
+  "id": "L-MUS-025_S8_FOREGROUND_HEAD_CROPS_SUBJECT",
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "qa_evidence": "2026-12-07 ini-pernah-terjadi S8 (f657..706): Mbak Rini rides SOUTH toward camera on the road east side (x=1.0), camera tracking from the SOUTH-EAST at offset [2.2, 1.6, 2.0]. Pak RT stands at [1.5, -9.5] exactly on that sightline, so his giant head filled the foreground and Mbak Rini was cropped + occluded behind him for the whole second half of the shot. Root cause: the followTrack offset was chosen for a retreating south-east tracking angle without checking who stands on the camera-to-subject ray — a standing hero between camera and a moving subject will dominate the foreground in 9:16. Pre-viz pv_681 caught it during the OPSI A build; from the west Pak RT is 19 deg off-axis (out of the 9:16 frame) and the rider stays whole and centred, with the warung + spanduk passing in the background EAST.",
+  "recurrence": 1,
+  "rule": "Before placing a tracking/follow camera, check the full camera-to-subject ray for standing heroes: if any hero stands on (or near) the sightline between camera and a moving subject, move the camera to the opposite side of the subject's path. A foreground hero head in 9:16 swallows the subject — never track from the side where another hero waits on the ray.",
+  "severity": "high",
+  "status": "active",
+  "weight": 1.0
+}

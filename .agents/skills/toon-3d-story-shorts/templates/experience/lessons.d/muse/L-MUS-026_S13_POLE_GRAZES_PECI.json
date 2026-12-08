@@ -1,0 +1,16 @@
+{
+  "category": "camera",
+  "defect_class": "UTILITY_POLE_GRAZES_HERO_PECI",
+  "enforced_by_gate": "None — staging fix in breakdown.ts (PAK_RT_GATE) + story.ts S13 camera look; no static gate checks whether a street pole sits on a shot's sightline. Verified by local pre-viz re-render pv_1153 PASS (pole out of the 9:16 frame, peci clear). Visual confirmation on the cloud stills grid NOT yet run — fix uncommitted/unrendered at lesson time; to be confirmed on the stills grid.",
+  "gate_change": "breakdown.ts (commit with this lesson): new constant PAK_RT_GATE [0.6, 0, -17.4] — Pak RT stands 1.0 m SOUTH of the gate line (old position -18.4). story.ts S13 camera look follows PAK_RT_GATE; S12 two-shot camera tightened to [1.25, 1.24, -12.4] to match. No gate script changed — there is no gate for this; do not claim one.",
+  "id": "L-MUS-026_S13_POLE_GRAZES_PECI",
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "qa_evidence": "2026-12-07 ini-pernah-terjadi S13 (f1117..1189, gate zone, OPSI A): Pak RT at [0.6, -18.4] declaring at the sky, low angle from the east [3.0, 1.05, -18.2]. The street's west utility pole [-2.82, -19.2] (createVillageStreet, poleZs -19.2/-5.2/8.8, poleSide -1) stands exactly on the S13 camera's sightline at that staging — pre-viz pv_1153 proved the pole grazes his peci in frame. Root cause: the gate-zone staging was placed on the gate line without checking the pole line against the low-angle sightline; a thin vertical pole on the look axis reads as a scratch across the hero's head at 9:16. Fix: Pak RT moved 1 m south to -17.4, where the pole sits ~28 deg off the S13 look axis (out of the 9:16 frame); the S12 two-shot tightens to 1.36 m separation (camera 4.80 m, speaker 4.65 m — under the 5.8 m cap).",
+  "recurrence": 1,
+  "rule": "When staging a hero near a street, check every utility pole / flag pole / portal post against EACH shot's camera look axis, not just against the hero's ground position: a pole that is clear of the hero's feet can still sit exactly on the sightline and graze the head. If a pole is within ~10 deg of the look axis, move the hero (or the camera) until the pole is >20 deg off-axis / out of the 9:16 frame.",
+  "severity": "medium",
+  "status": "active",
+  "weight": 1.0
+}

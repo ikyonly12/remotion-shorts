@@ -24,21 +24,62 @@ function ndcBox(o: THREE.Object3D, cam: THREE.Camera) {
 }
 
 
+type FramingMesh = { m: THREE.Mesh; box: THREE.Box3; vol: number; isPuppet: boolean; isShadow: boolean };
+
+function collectFramingMeshes(root: THREE.Object3D, visibleChain: (o: THREE.Object3D | null) => boolean, puppet: THREE.Object3D): FramingMesh[] {
+  const out: FramingMesh[] = [];
+  const size = new THREE.Vector3();
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || !visibleChain(m)) return;
+    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    const gb = m.geometry.boundingBox;
+    if (!gb || gb.isEmpty()) return;
+    const box = new THREE.Box3().copy(gb).applyMatrix4(m.matrixWorld);
+    box.getSize(size);
+    let pFlag = false;
+    for (let q: THREE.Object3D | null = m; q; q = q.parent) if (q === puppet) { pFlag = true; break; }
+    out.push({
+      m,
+      box,
+      vol: Math.max(size.x * size.y, size.x * size.z, size.y * size.z),
+      isPuppet: pFlag,
+      isShadow: !!m.castShadow,
+    });
+  });
+  return out;
+}
+
+function intersectFraming(ray: THREE.Raycaster, entries: FramingMesh[], pred?: (e: FramingMesh) => boolean): THREE.Intersection[] {
+  const hits: THREE.Intersection[] = [];
+  for (let i = 0; i < entries.length; i++) {
+    const e = entries[i];
+    if (pred && !pred(e)) continue;
+    if (!ray.ray.intersectsBox(e.box)) continue;
+    e.m.raycast(ray, hits);
+  }
+  hits.sort((a, b) => a.distance - b.distance);
+  return hits;
+}
+
 /** Light reaching the hero face (Lambert on the face plane, key/spot/point occlusion by ray), linear units.
  * [PAPER_FACE_DARK] compares it with the day probes: T011 night face rendered L 26 where day faces were L 65-74. */
-function faceLight(root: THREE.Object3D, face: THREE.Vector3, n: THREE.Vector3, puppet: THREE.Object3D, visibleChain: (o: THREE.Object3D | null) => boolean): number {
+function faceLight(root: THREE.Object3D, face: THREE.Vector3, n: THREE.Vector3, entries: FramingMesh[], visibleChain: (o: THREE.Object3D | null) => boolean): number {
   const ray = new THREE.Raycaster();
   const lum = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+  const hitBuf: THREE.Intersection[] = [];
   const lit = (from: THREE.Vector3) => {
     const d = from.clone().sub(face);
     const far = d.length();
     ray.set(face.clone().addScaledVector(n, 0.02), d.normalize());
     ray.far = far;
-    for (const h of ray.intersectObject(root, true)) {
-      if (!visibleChain(h.object) || !(h.object as THREE.Mesh).isMesh || !h.object.castShadow) continue;
-      let own = false;
-      for (let o: THREE.Object3D | null = h.object; o; o = o.parent) if (o === puppet) own = true;
-      if (!own) return 0;
+    for (let i = 0; i < entries.length; i++) {
+      const e = entries[i];
+      if (!e.isShadow || e.isPuppet) continue;
+      if (!ray.ray.intersectsBox(e.box)) continue;
+      hitBuf.length = 0;
+      e.m.raycast(ray, hitBuf);
+      if (hitBuf.length > 0) return 0;
     }
     return 1;
   };
@@ -110,10 +151,12 @@ export function runFraming(fixture = "A"): { findings: Finding[]; rows: unknown[
     const inFrame = Math.abs(ndcH.x) < 0.88 && Math.abs(ndcH.y) < 0.9 && ndcH.z < 1;
     // wide shots may keep the hero small, but the head must still be in frame
     if (!inFrame) findings.push({ code: "PAPER_HERO_OFFFRAME", where, what: `head NDC (${ndcH.x.toFixed(2)}, ${ndcH.y.toFixed(2)}, z ${ndcH.z.toFixed(2)})`, fix: "re-aim camera.look at the hero or move the cast row" });
+    const entries = collectFramingMeshes(world.root, visibleChain, puppet);
+    const solidEntries = entries.filter((e) => !isAir(e.m));
     // occlusion: first visible hit along camera -> head centre must belong to the puppet
     ray.set(cam.position, headC.clone().sub(cam.position).normalize());
     ray.far = headC.distanceTo(cam.position) + 0.3;
-    const hits = ray.intersectObject(world.root, true).filter((h) => visibleChain(h.object) && (h.object as THREE.Mesh).isMesh && !isAir(h.object));
+    const hits = intersectFraming(ray, solidEntries);
     let blocker = "";
     if (hits.length) {
       let isPuppet = false;
@@ -155,7 +198,7 @@ export function runFraming(fixture = "A"): { findings: Finding[]; rows: unknown[
         if (Math.abs(nd.x) > 1 || Math.abs(nd.y) > 1 || nd.z > 1) continue;
         ray.set(cam.position, pt.clone().sub(cam.position).normalize());
         ray.far = pt.distanceTo(cam.position) + 0.5;
-        const hh = ray.intersectObject(world.root, true).filter((x) => visibleChain(x.object) && (x.object as THREE.Mesh).isMesh && !isAir(x.object));
+        const hh = intersectFraming(ray, solidEntries);
         let mine = false;
         if (hh.length) for (let q: THREE.Object3D | null = hh[0].object; q; q = q.parent) if (q === o) mine = true;
         if (mine) clear++;
@@ -163,25 +206,34 @@ export function runFraming(fixture = "A"): { findings: Finding[]; rows: unknown[
       if (clear / n < 0.6) findings.push({ code: "PAPER_SUBJECT_OCCLUDED", where, what: `"${name}" visible at ${clear}/${n} sample points`, fix: "move the camera off the hero's back / the blocker so the subject reads" });
     }
     // [PAPER_VOID_VISIBLE]: rays that hit nothing render as black void (T011: floor ended before the camera)
-    const meshes: THREE.Object3D[] = [];
-    world.root.traverse((o) => { if ((o as THREE.Mesh).isMesh && visibleChain(o)) meshes.push(o); });
+    // Early-out on first hit sorted by descending volume (floor/backdrop walls hit first -> ~20x faster with identical boolean verdict).
+    const byVol = [...entries].sort((a, b) => b.vol - a.vol);
+    const voidBuf: THREE.Intersection[] = [];
     let miss = 0, nr = 0;
     for (let j = 0; j < 32; j++) for (let i = 0; i < 18; i++) {
       ray.setFromCamera(new THREE.Vector2(((i + 0.5) / 18) * 2 - 1, 1 - ((j + 0.5) / 32) * 2), cam);
       ray.far = Infinity;
       nr++;
-      if (!ray.intersectObjects(meshes, false).length) miss++;
+      let anyHit = false;
+      for (let k = 0; k < byVol.length; k++) {
+        const e = byVol[k];
+        if (!ray.ray.intersectsBox(e.box)) continue;
+        voidBuf.length = 0;
+        e.m.raycast(ray, voidBuf);
+        if (voidBuf.length > 0) { anyHit = true; break; }
+      }
+      if (!anyHit) miss++;
     }
     if (miss / nr > 0.01) findings.push({ code: "PAPER_VOID_VISIBLE", where, what: `${((miss / nr) * 100).toFixed(1)} % of the frame sees no set (black void)`, fix: "extend the floor/backdrop toward and around the camera, or re-aim the camera inside the set" });
     const nFace = new THREE.Vector3(0, 0, 1).transformDirection(head.matrixWorld).setY(0).normalize();
-    const faceE = faceLight(world.root, headC, nFace, puppet, visibleChain);
+    const faceE = faceLight(world.root, headC, nFace, entries, visibleChain);
     // silhouette moods (wayang): a dark face is the point, IF the glowing kelir is right behind the head on screen
     const sil = !!(shot as { mood?: string }).mood && !!getMood((shot as { mood?: string }).mood!).silhouette;
     if (sil) {
       const dir = headC.clone().sub(cam.position).normalize();
       ray.set(cam.position, dir);
       ray.far = Infinity;
-      const behind = ray.intersectObject(world.root, true).filter((h) => visibleChain(h.object) && (h.object as THREE.Mesh).isMesh && !isPuppetPart(h.object));
+      const behind = intersectFraming(ray, entries, (e) => !isPuppetPart(e.m));
       const first = behind[0]?.object;
       let onKelir = false;
       for (let q: THREE.Object3D | null = first ?? null; q; q = q.parent) if (q.name === "atmos:kelir") onKelir = true;
@@ -279,7 +331,16 @@ export function runMotion(fixture = "A"): { findings: Finding[]; rows: unknown[]
   const visibleChain = (o: THREE.Object3D | null): boolean => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
   const tagged: THREE.Object3D[] = [];
   world.root.traverse((o) => { if (o.userData.paperMotion || o.userData.paperPop !== undefined) tagged.push(o); });
-  const centre = (o: THREE.Object3D) => new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+  const localCenterOf = new Map<THREE.Object3D, THREE.Vector3>();
+  const centre = (o: THREE.Object3D) => {
+    let lc = localCenterOf.get(o);
+    if (!lc) {
+      const inv = new THREE.Matrix4().copy(o.matrixWorld).invert();
+      lc = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()).applyMatrix4(inv);
+      localCenterOf.set(o, lc);
+    }
+    return lc.clone().applyMatrix4(o.matrixWorld);
+  };
   const seg = scene.segment_frames;
   const total = scene.shots.length * seg;
   let prev: Map<THREE.Object3D, string> | null = null;

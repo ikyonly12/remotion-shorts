@@ -12,50 +12,14 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { createRequire } from "node:module";
-import ts from "typescript";
-
-const require = createRequire(import.meta.url);
-const modCache = new Map();
+import { loadTs, installDomCanvasStub } from "./lib/load_ts.mjs";
+installDomCanvasStub();
 
 function loadTsModule(relOrAbs) {
-  const absPath = path.resolve(relOrAbs);
-  if (modCache.has(absPath)) return modCache.get(absPath);
-  const src = fs.readFileSync(absPath, "utf8");
-  const { outputText } = ts.transpileModule(src, {
-    fileName: absPath,
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2022,
-      esModuleInterop: true,
-    },
-  });
-  const mod = { exports: {} };
-  modCache.set(absPath, mod.exports);
-  const localRequire = (spec) => {
-    if (spec.startsWith(".")) {
-      const target = path.resolve(path.dirname(absPath), spec);
-      if (fs.existsSync(target + ".ts")) return loadTsModule(target + ".ts");
-      if (fs.existsSync(target + ".tsx")) return loadTsModule(target + ".tsx");
-      if (fs.existsSync(target) && target.endsWith(".json")) {
-        return JSON.parse(fs.readFileSync(target, "utf8"));
-      }
-    }
-    return require(spec);
-  };
-  const fn = new vm.Script(`(function(exports, require, module, __filename, __dirname) {\n${outputText}\n})`, {
-    filename: absPath,
-  }).runInThisContext();
-  fn(mod.exports, localRequire, mod, absPath, path.dirname(absPath));
-  modCache.set(absPath, mod.exports);
-  return mod.exports;
+  return loadTs(relOrAbs);
 }
 
-const targetArg = process.argv[2] || "src/calibration/calibrationBreakdown.ts";
 const bp = loadTsModule("src/core/sceneBlueprint.ts");
-const cb = loadTsModule(targetArg);
-
-const breakdown = cb.CALIBRATION_BREAKDOWN || cb.STORY_BREAKDOWN || cb.BREAKDOWN;
-assert.ok(breakdown, `Expected ${targetArg} to export CALIBRATION_BREAKDOWN, STORY_BREAKDOWN, or BREAKDOWN`);
 
 /**
  * Real `[ARCH_DIVERSITY]` + `[LIVED_IN_DENSITY]` gates (Stage 3, S5e —
@@ -136,7 +100,12 @@ export function checkEpisodeDiversity(breakdown, slug, ledger) {
   }
   return violations;
 }
-const audit = bp.validateStoryBreakdown(breakdown);
+export async function runCli(argv = process.argv.slice(2)) {
+  const targetArg = argv[0] || "src/calibration/calibrationBreakdown.ts";
+  const cb = loadTsModule(targetArg);
+  const breakdown = cb.CALIBRATION_BREAKDOWN || cb.STORY_BREAKDOWN || cb.BREAKDOWN;
+  assert.ok(breakdown, `Expected ${targetArg} to export CALIBRATION_BREAKDOWN, STORY_BREAKDOWN, or BREAKDOWN`);
+  const audit = bp.validateStoryBreakdown(breakdown);
 const beats = breakdown.beats;
 console.log(`[BREAKDOWN AUDIT] "${breakdown.title}" (${targetArg}) -> valid=${audit.valid}, violations=${audit.violations.length}`);
 if (!audit.valid) {
@@ -571,4 +540,13 @@ if (episodeMatch && !episodeMatch[1].startsWith("scratch-")) {
   }
 }
 
-console.log("[BREAKDOWN QA PASS] LocationBible x MoodRecipe, horizon grounding, real-world logic, script-visual, & v2.1 speaker/sync/locomotion/door/asset gates verified.");
+  console.log("[BREAKDOWN QA PASS] LocationBible x MoodRecipe, horizon grounding, real-world logic, script-visual, & v2.1 speaker/sync/locomotion/door/asset gates verified.");
+  return 0;
+}
+
+if (
+  Boolean(process.argv[1]) &&
+  path.basename(process.argv[1]).toLowerCase() === "qa_breakdown.mjs"
+) {
+  runCli(process.argv.slice(2)).then((code) => process.exit(code));
+}

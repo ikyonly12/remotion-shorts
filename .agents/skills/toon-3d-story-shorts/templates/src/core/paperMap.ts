@@ -19,6 +19,7 @@ import { stepped } from "./paperMotion";
 import { PAL } from "./paperStylePack";
 import { DRESS, pickMapRecipe } from "./paperDressing";
 import { buildRecipe, instanceRecipe } from "./paperRecipe";
+import { isHeadlessPaperGeom } from "./paperHeadless";
 const MAPC = PAL.map, LMK = PAL.landmarks;
 
 export type PaperReliefDoc = {
@@ -66,8 +67,27 @@ export function pointInPoly(x: number, y: number, poly: number[][]): boolean {
   }
   return c;
 }
+const islandBounds = new WeakMap<PaperMapDoc["islands"], [number, number, number, number][]>();
 export function onLand(ll: LonLat, m: PaperMapDoc = PAPER_MAP): boolean {
-  return m.islands.some((i) => pointInPoly(ll[0], ll[1], i.outline));
+  let bounds = islandBounds.get(m.islands);
+  if (!bounds) {
+    bounds = m.islands.map((isl) => {
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const [lon, lat] of isl.outline) {
+        if (lon < x0) x0 = lon; if (lon > x1) x1 = lon;
+        if (lat < y0) y0 = lat; if (lat > y1) y1 = lat;
+      }
+      return [x0, x1, y0, y1];
+    });
+    islandBounds.set(m.islands, bounds);
+  }
+  const lon = ll[0], lat = ll[1];
+  for (let i = 0; i < m.islands.length; i++) {
+    const b = bounds[i];
+    if (lon < b[0] || lon > b[1] || lat < b[2] || lat > b[3]) continue;
+    if (pointInPoly(lon, lat, m.islands[i].outline)) return true;
+  }
+  return false;
 }
 export function regionById(id: string, m: PaperMapDoc = PAPER_MAP): MapRegion {
   const r = m.regions.find((q) => q.id === id);
@@ -234,10 +254,10 @@ export function printMaterial(kind: PrintKind, u: MapUniforms): THREE.MeshStanda
       vec3 inkCol = ${kind === "high" ? "cHigh" : "cLand"} * (0.9 + 0.2 * pvnoise(p * 0.85));
       // terraced sawah contour bands on lowlands, mossy canopy stipple on highlands
       ${kind === "high" ? "inkCol *= 0.88 + 0.22 * pvnoise(p * 4.5);" : "inkCol *= 0.93 + 0.1 * smoothstep(0.35, 0.65, pvnoise(p * 2.2)) + 0.05 * step(0.55, pfr(pvnoise(p * 0.7) * 6.0));"}
-      // antique cartographer parchment plan: organic topo contours & subtle warm wash (replaces uniform diagonal cardboard stripes)
+      // antique cartographer parchment plan: organic topo contours & warm watercolor island wash
       float topo = 1.0 - smoothstep(0.03, 0.08, abs(pfr(pvnoise(p * 0.55) * 5.0) - 0.5));
-      vec3 pencil = mix(uPaper, mix(uPaper, cLand, 0.24), pvnoise(p * 0.45) * 0.7);
-      pencil = mix(pencil, uHatch, topo * ${kind === "high" ? "0.28" : "0.15"});
+      vec3 pencil = mix(mix(uPaper, cLand, 0.36), mix(uPaper, cLand, 0.5), pvnoise(p * 0.45) * 0.7);
+      pencil = mix(pencil, uHatch, topo * ${kind === "high" ? "0.26" : "0.14"});
       pencil = mix(pencil, uLine, 0.07 * pvnoise(p * 6.5));
       float ink = pinkAt(p);
       // wet halo: the spreading edge pools rich pigment along the reveal front
@@ -369,7 +389,7 @@ export function buildMapLabels(kit: PaperKit, m: PaperMapDoc = PAPER_MAP): { roo
     const cv = document.createElement("canvas");
     cv.width = 2048;
     cv.height = 512;
-    const ctx = cv.getContext("2d");
+    const ctx = isHeadlessPaperGeom() ? null : cv.getContext("2d");
     if (ctx) {
       if (lbl.kind !== "sea") {
         ctx.fillStyle = ML.fill;

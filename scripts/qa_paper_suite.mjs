@@ -1,0 +1,89 @@
+#!/usr/bin/env node
+/**
+ * qa_paper_suite.mjs — Unified T0 Paperworld Gate Runner (warm-cached esbuild + parallel worker fanout).
+ * Replaces serial repeated esbuild + CPU runs of individual qa_paper_*.mjs gates with one command.
+ *
+ * Usage:
+ *   node scripts/qa_paper_suite.mjs [--quick] [--self-tests] [--quality]
+ */
+import { spawn } from "node:child_process";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const argv = process.argv.slice(2);
+const wantQuality = argv.includes("--quality");
+const wantSelfTests = argv.includes("--self-tests");
+const wantQuick = argv.includes("--quick");
+
+const tasks = [
+  { name: "paper_lint", cmd: process.execPath, args: ["scripts/qa_paper_lint.mjs"] },
+  { name: "paperworld", cmd: process.execPath, args: ["scripts/qa_paperworld.mjs"] },
+  { name: "paper_print", cmd: process.execPath, args: ["scripts/qa_paper_print.mjs"] },
+  { name: "paper_chunks", cmd: process.execPath, args: ["scripts/qa_paper_chunks.mjs"] },
+  { name: "paperlab_framing", cmd: process.execPath, args: ["scripts/qa_paperlab_framing.mjs"] },
+  { name: "paper_recipe", cmd: process.execPath, args: ["scripts/qa_paper_recipe.mjs"] },
+  {
+    name: "paper_travel",
+    cmd: process.execPath,
+    args: ["scripts/qa_paper_travel.mjs", wantQuality ? "--quality" : "--self-test"],
+  },
+];
+
+if (!wantQuick) {
+  tasks.push({ name: "paper_opt_quality_selftest", cmd: "python", args: ["scripts/qa_paper_opt_quality.py", "--self-test"] });
+}
+if (wantSelfTests) {
+  tasks.push(
+    { name: "paper_lint_selftest", cmd: process.execPath, args: ["scripts/qa_paper_lint.mjs", "--self-test"] },
+    { name: "paperworld_selftest", cmd: process.execPath, args: ["scripts/qa_paperworld.mjs", "--self-test"] },
+    { name: "paper_print_selftest", cmd: process.execPath, args: ["scripts/qa_paper_print.mjs", "--self-test"] },
+    { name: "paper_chunks_selftest", cmd: process.execPath, args: ["scripts/qa_paper_chunks.mjs", "--self-test"] },
+    { name: "paper_recipe_selftest", cmd: process.execPath, args: ["scripts/qa_paper_recipe.mjs", "--self-test"] },
+    { name: "paper_mood_selftest", cmd: process.execPath, args: ["scripts/qa_paper_mood.mjs", "--self-test"] },
+  );
+}
+
+function runOne(task) {
+  return new Promise((resolve) => {
+    const t0 = performance.now();
+    const child = spawn(task.cmd, task.args, { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] });
+    let out = "";
+    child.stdout.on("data", (d) => { out += d; });
+    child.stderr.on("data", (d) => { out += d; });
+    child.on("close", (code) => {
+      resolve({ name: task.name, code: code ?? 1, s: (performance.now() - t0) / 1000, out });
+    });
+  });
+}
+
+// Warm bundle cache sequentially for the shared travel/lab entries? Not needed because tmpOut -> atomic rename
+// is process-safe, so run with bounded concurrency directly.
+const tAll = performance.now();
+const maxWorkers = Math.max(2, Math.min(os.cpus().length, 6));
+const results = [];
+let idx = 0;
+
+async function worker() {
+  while (idx < tasks.length) {
+    const t = tasks[idx++];
+    results.push(await runOne(t));
+  }
+}
+
+await Promise.all(Array.from({ length: Math.min(maxWorkers, tasks.length) }, () => worker()));
+
+const ordered = tasks.map((t) => results.find((r) => r.name === t.name));
+let failed = 0;
+for (const r of ordered) {
+  const tag = r.code === 0 ? "PASS" : "FAIL";
+  console.log(`[${tag}] ${r.name.padEnd(28)} ${r.s.toFixed(2)}s`);
+  if (r.code !== 0) {
+    failed++;
+    console.log(r.out.trim().split(/\r?\n/).map((l) => `  | ${l}`).join("\n"));
+  }
+}
+const totalS = (performance.now() - tAll) / 1000;
+console.log(`\n[PAPER_SUITE ${failed ? "FAIL" : "PASS"}] ${ordered.length - failed}/${ordered.length} gates passed in ${totalS.toFixed(2)}s`);
+process.exit(failed ? 1 : 0);

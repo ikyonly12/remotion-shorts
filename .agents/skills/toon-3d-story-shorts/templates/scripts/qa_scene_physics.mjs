@@ -62,38 +62,9 @@ if (typeof globalThis.document === "undefined") {
   };
 }
 
-const require = createRequire(import.meta.url);
-const modCache = new Map();
-
+import { loadTs } from "./lib/load_ts.mjs";
 function loadTsModule(relPath) {
-  const absPath = path.resolve(relPath);
-  if (modCache.has(absPath)) return modCache.get(absPath);
-  const src = fs.readFileSync(absPath, "utf8");
-  const { outputText } = ts.transpileModule(src, {
-    fileName: absPath,
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2022,
-      esModuleInterop: true,
-    },
-  });
-  const mod = { exports: {} };
-  modCache.set(absPath, mod.exports);
-  const localRequire = (spec) => {
-    if (spec.startsWith(".")) {
-      const target = path.resolve(path.dirname(absPath), spec);
-      if (fs.existsSync(target + ".ts")) return loadTsModule(target + ".ts");
-      if (fs.existsSync(target + ".tsx")) return loadTsModule(target + ".tsx");
-      if (fs.existsSync(target) && target.endsWith(".json")) return JSON.parse(fs.readFileSync(target, "utf8"));
-    }
-    return require(spec);
-  };
-  const fn = new vm.Script(`(function(exports, require, module, __filename, __dirname) {\n${outputText}\n})`, {
-    filename: absPath,
-  }).runInThisContext();
-  fn(mod.exports, localRequire, mod, absPath, path.dirname(absPath));
-  modCache.set(absPath, mod.exports);
-  return mod.exports;
+  return loadTs(relPath);
 }
 
 /** Computes volumetric overlap ratio (0..1) relative to the smaller Box3. */
@@ -261,7 +232,7 @@ const isCliMain =
   Boolean(process.argv[1]) &&
   path.resolve(process.argv[1]).toLowerCase() === path.resolve(fileURLToPath(import.meta.url)).toLowerCase();
 
-if (isCliMain) {
+export function runCli() {
 const dummyAssets = { hdris: {}, pbr: {}, glbs: {} };
 const arch = loadTsModule("src/core/architecture.ts");
 const warungMod = loadTsModule("src/core/warungAudioProps.ts");
@@ -474,4 +445,9 @@ console.log(`[SCENE PHYSICS QA] real-episode street: water x=[${epWater[0].xMin.
 console.log(
   `[SCENE PHYSICS QA PASS] Real Three.js Box3 checks verified: roadside zoning (${goodAudit.colliderCount} colliders, 0 violations), desa_lereng_gunung Pos Ronda (${lerengAudit.colliderCount} colliders, 0 violations), perumahan_lama_80an (${perumAudit.colliderCount} colliders, 0 violations), wrappedProps (${wrapAudit.colliderCount} colliders, 0 violations), horizon corridor (0 intruders), Helmholtz cutaway (${cutAudit.colliderCount} colliders, 0 violations), negative [ROAD_RIGHT_OF_WAY_3D], [REAL_3D_COLLISION], [FLOATING_PROP_3D] & bedroom shell OK.`,
 );
+return 0;
+}
+
+if (isCliMain) {
+  process.exit(runCli() ?? 0);
 }

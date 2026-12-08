@@ -14,7 +14,7 @@ fs.mkdirSync(REMOTION_TMP, { recursive: true });
 process.env.TEMP = process.env.TMP = REMOTION_TMP;
 
 import { bundle } from "@remotion/bundler";
-import { renderStill, selectComposition } from "@remotion/renderer";
+import { openBrowser, renderStill, selectComposition } from "@remotion/renderer";
 
 const [prefix, frames, scale = "0.5"] = process.argv.slice(2);
 if (!prefix || !frames) {
@@ -46,14 +46,22 @@ const browserExecutable =
 
 const chromiumOptions =
   os.platform() === "win32" && browserExecutable === winChrome
-    ? { gl: "angle" }
-    : { gl: "swangle", flags: { "enable-unsafe-swiftshader": true, "disable-dev-shm-usage": true } };
+    ? { gl: process.env.GL || "angle" }
+    : { gl: process.env.GL || "swangle", flags: { "enable-unsafe-swiftshader": true, "disable-dev-shm-usage": true } };
 
 fs.mkdirSync(path.dirname(path.resolve(`${prefix}0.jpg`)), { recursive: true });
-const serveUrl = await bundle({
-  entryPoint: path.resolve(process.env.ENTRY || process.env.BRIDGE_ENTRY || "src/index.ts"),
-  publicDir: path.resolve("public"),
-});
+const serveUrl =
+  process.env.BUNDLE_DIR && fs.existsSync(process.env.BUNDLE_DIR)
+    ? path.resolve(process.env.BUNDLE_DIR)
+    : await bundle({
+        entryPoint: path.resolve(process.env.ENTRY || process.env.BRIDGE_ENTRY || "src/index.ts"),
+        publicDir: path.resolve("public"),
+        rspack: process.env.REMOTION_RSPACK !== "0",
+        symlinkPublicDir: process.platform !== "win32",
+      });
+if (process.env.BUNDLE_DIR && !fs.existsSync(path.join(serveUrl, "public")) && fs.existsSync(path.resolve("public"))) {
+  fs.symlinkSync(path.resolve("public"), path.join(serveUrl, "public"), process.platform === "win32" ? "junction" : "dir");
+}
 const baseProps = process.env.INPUT_PROPS ? JSON.parse(process.env.INPUT_PROPS) : {};
 let variants = [{ id: "", props: baseProps }];
 if (process.env.SWEEP) {
@@ -71,30 +79,40 @@ const onBrowserLog = (l) => {
   if (l.type === "error" || l.type === "warning") console.log(`[${l.type}]`, l.text.slice(0, 300));
 };
 
-for (const variant of variants) {
-const composition = await selectComposition({
-  serveUrl,
-  id: process.env.COMP || "BridgeShort",
-  inputProps: variant.props,
+const browser = await openBrowser("chrome", {
   ...(browserExecutable ? { browserExecutable } : {}),
   chromiumOptions,
 });
-for (const f of frames.split(",").map(Number)) {
-  const t0 = Date.now();
-  await renderStill({
-    composition,
-    serveUrl,
-    frame: f,
-    inputProps: variant.props,
-    output: variant.id ? `${prefix}${variant.id}_f${f}.jpg` : `${prefix}${f}.jpg`,
-    imageFormat: "jpeg",
-    jpegQuality: 88,
-    scale: Number(scale),
-    ...(browserExecutable ? { browserExecutable } : {}),
-    chromiumOptions,
-    timeoutInMilliseconds: 180000,
-    onBrowserLog,
-  });
-  console.log("still", variant.id || "-", f, ((Date.now() - t0) / 1000).toFixed(1) + "s");
-}
+try {
+  for (const variant of variants) {
+    const composition = await selectComposition({
+      serveUrl,
+      id: process.env.COMP || "BridgeShort",
+      inputProps: variant.props,
+      puppeteerInstance: browser,
+      ...(browserExecutable ? { browserExecutable } : {}),
+      chromiumOptions,
+    });
+    for (const f of frames.split(",").map(Number)) {
+      const t0 = Date.now();
+      await renderStill({
+        composition,
+        serveUrl,
+        frame: f,
+        inputProps: variant.props,
+        output: variant.id ? `${prefix}${variant.id}_f${f}.jpg` : `${prefix}${f}.jpg`,
+        imageFormat: "jpeg",
+        jpegQuality: 88,
+        scale: Number(scale),
+        puppeteerInstance: browser,
+        ...(browserExecutable ? { browserExecutable } : {}),
+        chromiumOptions,
+        timeoutInMilliseconds: 180000,
+        onBrowserLog,
+      });
+      console.log("still", variant.id || "-", f, ((Date.now() - t0) / 1000).toFixed(1) + "s");
+    }
+  }
+} finally {
+  await browser.close({ silent: true });
 }

@@ -1,0 +1,16 @@
+{
+  "category": "camera",
+  "defect_class": "LOOK_POINT_MOVE_FAILS_OCCLUSION_FACE_EDGE",
+  "enforced_by_gate": "qa_occlusion.mjs [CHARACTER_VISIBILITY] (O2) - the gate casts the subject's face rays around the shot's LOOK point, so a look point moved toward a prop puts the face-edge rays inside the prop. This lesson is enforced by that gate: the fix attempt below failed it 5x and was reverted.",
+  "gate_change": "None - the gate already enforces this; no gate script changed. The lesson documents the constraint the gate proved.",
+  "id": "L-MUS-033_LOOK_POINT_MOVE_FAILS_FACE_EDGE",
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "qa_evidence": "2026-12-08 kampung-ini-berubah-sendiri fix round R1: to show more of the bedug in the S15 interrogation CU, the look was shifted east from Pak RT's face (3.0,1.2,-23.4) to (3.2,1.15,-23.7) with fov 42->46. The look point itself stayed OUTSIDE the drum AABB (x 3.35+), but re-preflight failed qa_occlusion 5x: '[OCCLUSION FAIL] shot 15 f1184-1267 - subject face edge (+0.35 m lateral) is behind a prop (PROP mesh:drumBody)'. The gate's face box extends +/-0.35 m laterally around the look point, and the +0.35 m edge landed inside the drum's silhouette from that camera. The change was reverted; S15 is a design-vs-check conflict (interrogator CU by design, bedug whole in S16) and its checklist check was set n/a instead.",
+  "recurrence": 1,
+  "rule": "When reframing a CU to include a neighbouring prop, move the CAMERA, never the look point toward the prop: the occlusion gate anchors the subject's face box (+/-0.35 m lateral) on the look point, so a look point within ~0.4 m of a prop's silhouette fails the face-edge rays even when the look point itself is outside the prop's AABB. If the reframing cannot be done by moving the camera alone, the shot is a design-vs-check conflict - record it as n/a with the design reason, do not force the look point.",
+  "severity": "medium",
+  "status": "active",
+  "weight": 1.0
+}

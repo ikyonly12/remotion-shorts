@@ -217,14 +217,14 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
   const dest = regionById(T.region, m);
   const dp = project(dest.centre, m);
   if (twoStep && taCutS !== null) {
-    // 18 rich coastal/corridor blooms across Java & Sumatra (leading smoothly ahead of the plane so islands are vivid, never barren cardboard)
+    // 18 broad coastal/corridor blooms across Java & Sumatra (leading smoothly ahead so islands look full of green/gold life, while downstream pieces still pop up)
     for (let k = 0; k < 18; k++) {
       const t = 0.08 + (k / 17) * Math.max(0.5, taCutS - 0.35);
-      const tLead = Math.min(taCutS - 0.05, t + (skipS !== null && t < skipS ? Math.min(0.45, skipS - t - 0.05) : 0.45));
+      const tLead = Math.min(taCutS - 0.05, t + (skipS !== null && t < skipS ? Math.min(0.65, skipS - t - 0.05) : 0.65));
       const p = route.getPointAt(progress(tLead));
       if (!onLand(unproject({ x: p.x, z: p.z }, m), m)) continue;
-      const t0 = skipS !== null && t >= skipS ? Math.max(skipS - 0.15, t - 0.35) : Math.max(0, t - 0.5);
-      blooms.push({ x: p.x, z: p.z, r: TRAVEL.bloom_r * 13.5, t0, dur: TRAVEL.bloom_dur * 1.5 });
+      const t0 = skipS !== null && t >= skipS ? Math.max(skipS - 0.35, t - 0.45) : Math.max(0, t - 0.65);
+      blooms.push({ x: p.x, z: p.z, r: TRAVEL.bloom_r * 19.0, t0, dur: TRAVEL.bloom_dur * 1.4 });
     }
     for (let t = taCutS + 0.05; t < tArrive - 0.3 && blooms.length < 40; t += TRAVEL.bloom_every_s) {
       const p = route.getPointAt(progress(t));
@@ -654,6 +654,7 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
     const isTA = onMap && cp.ground > cp.dist * 2.5;
     mapStage.visible = onMap;
     setStage.visible = !onMap;
+    labels.root.visible = isTA;
     layers.midClouds.visible = isTA;
     layers.ridge.visible = onMap && !isTA;
     // camera

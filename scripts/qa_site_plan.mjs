@@ -38,10 +38,9 @@ import { loadTs } from "./lib/load_ts.mjs";
 // The world audit installs the full canvas stub (getImageData / createImageData / gradients) on import.
 import "./qa_world_audit.mjs";
 
-const args = process.argv.slice(2);
-const SELF = args.includes("--self-test");
-const REPORT = args.includes("--report");
-const slug = args.find((a) => !a.startsWith("--"));
+let REPORT = false;
+let SELF = false;
+let slug = null;
 
 const THREE = createRequire(import.meta.url)("three");
 
@@ -525,14 +524,25 @@ function auditEpisode(slugName) {
       return;
     }
     console.error(`[SITE PLAN FAIL] ${slugName}: ${problems.length} violation(s)`);
-    process.exit(1);
+    return 1;
   }
   console.log(`[SITE PLAN PASS] ${slugName}`);
+  return 0;
 }
 
-if (SELF) selfTest();
-else if (slug) auditEpisode(slug);
-else {
+export function runCli(argv = process.argv.slice(2)) {
+  SELF = argv.includes("--self-test");
+  REPORT = argv.includes("--report");
+  slug = argv.find((a) => !a.startsWith("--"));
+  if (SELF) { selfTest(); return 0; }
+  if (slug) return auditEpisode(slug);
   console.error("Usage: node scripts/qa_site_plan.mjs --self-test | <slug> [--report]");
-  process.exit(2);
+  return 2;
+}
+
+if (
+  Boolean(process.argv[1]) &&
+  path.basename(process.argv[1]).toLowerCase() === "qa_site_plan.mjs"
+) {
+  process.exit(runCli(process.argv.slice(2)));
 }

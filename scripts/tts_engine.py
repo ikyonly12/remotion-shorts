@@ -40,8 +40,8 @@ import sys
 import tempfile
 import urllib.parse
 import urllib.request
+import wave
 import numpy as np
-from scipy.io import wavfile
 
 SR = 48000
 
@@ -470,7 +470,11 @@ async def run_edge(cfg: dict, out_wav: str, out_words: str):
     raw_wav = out_wav + ".raw.wav"
     peak = max(1e-6, float(np.max(np.abs(full))))
     pcm = np.clip(full / peak * 0.9, -1.0, 1.0)
-    wavfile.write(raw_wav, SR, (pcm * 32767.0).astype(np.int16))
+    with wave.open(raw_wav, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(SR)
+        wf.writeframes((pcm * 32767.0).astype("<i2").tobytes())
 
     subprocess.run([
         "ffmpeg", "-v", "error", "-y", "-i", raw_wav,
@@ -716,7 +720,11 @@ def run_elevenlabs(cfg: dict, out_wav: str, out_words: str):
     raw_wav = out_wav + ".raw.wav"
     peak = max(1e-6, float(np.max(np.abs(full))))
     pcm = np.clip(full / peak * 0.9, -1.0, 1.0)
-    wavfile.write(raw_wav, SR, (pcm * 32767.0).astype(np.int16))
+    with wave.open(raw_wav, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(SR)
+        wf.writeframes((pcm * 32767.0).astype("<i2").tobytes())
     subprocess.run([
         "ffmpeg", "-v", "error", "-y", "-i", raw_wav,
         "-af", MASTER_VOCAL_AF_EL,

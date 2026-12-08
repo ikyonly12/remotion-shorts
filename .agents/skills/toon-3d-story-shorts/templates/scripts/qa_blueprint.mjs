@@ -155,16 +155,15 @@ function selfTest() {
   console.log("[BLUEPRINT SELF-TEST PASS] Matrix completeness, closed-mouth check, and words.json speaker check verified.");
 }
 
-const isMain = process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]));
-if (isMain) {
-  const arg = process.argv[2];
+export function runCli(argv = process.argv.slice(2)) {
+  const arg = argv[0];
   if (!arg) {
     console.error("Usage: node scripts/qa_blueprint.mjs <src/series/<slug> | BLUEPRINT.md> [--self-test]");
-    process.exit(2);
+    return 2;
   }
   if (arg === "--self-test") {
     selfTest();
-    process.exit(0);
+    return 0;
   }
   const resolved = path.resolve(arg);
   const bpPath = fs.existsSync(resolved) && fs.statSync(resolved).isDirectory()
@@ -172,7 +171,7 @@ if (isMain) {
     : resolved;
   if (!fs.existsSync(bpPath)) {
     console.error(`[BLUEPRINT_INCOMPLETE] Missing ${bpPath} — create BLUEPRINT.md BEFORE writing world/story code (L118).`);
-    process.exit(1);
+    return 1;
   }
   const epDir = path.dirname(bpPath);
   const storyPath = path.join(epDir, "story.ts");
@@ -188,6 +187,12 @@ if (isMain) {
   });
   for (const w of warnings) console.warn(`[BLUEPRINT WARN] ${w}`);
   for (const f of failures) console.error(`[BLUEPRINT FAIL] ${f}`);
-  if (failures.length > 0) process.exit(1);
+  if (failures.length > 0) return 1;
   console.log(`[BLUEPRINT PASS] ${path.relative(process.cwd(), bpPath)}: ${shotCount} shots verified against speakers, closed mouths, and DoF targets.`);
+  return 0;
+}
+
+const isMain = process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]));
+if (isMain) {
+  process.exit(runCli(process.argv.slice(2)));
 }

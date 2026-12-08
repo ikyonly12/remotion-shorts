@@ -11,42 +11,18 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import * as THREE from "three";
 import vm from "node:vm";
 import { createRequire } from "node:module";
 import ts from "typescript";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { argv as nodeArgv } from "node:process";
-
-const require = createRequire(import.meta.url);
+import { loadTs, installDomCanvasStub } from "./lib/load_ts.mjs";
+installDomCanvasStub();
 
 function loadTsModule(relPath) {
-  const absPath = path.resolve(relPath);
-  const src = fs.readFileSync(absPath, "utf8");
-  const { outputText } = ts.transpileModule(src, {
-    fileName: absPath,
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2022,
-      jsx: ts.JsxEmit.React,
-      esModuleInterop: true,
-    },
-  });
-  const mod = { exports: {} };
-  const localRequire = (spec) => {
-    if (spec.startsWith(".")) {
-      const target = path.resolve(path.dirname(absPath), spec);
-      if (fs.existsSync(target + ".ts")) return loadTsModule(target + ".ts");
-      if (fs.existsSync(target + ".tsx")) return loadTsModule(target + ".tsx");
-      if (target.endsWith(".json") && fs.existsSync(target)) return JSON.parse(fs.readFileSync(target, "utf8"));
-    }
-    return require(spec);
-  };
-  const fn = new vm.Script(`(function(exports, require, module, __filename, __dirname) {\n${outputText}\n})`, {
-    filename: absPath,
-  }).runInThisContext();
-  fn(mod.exports, localRequire, mod, absPath, path.dirname(absPath));
-  return mod.exports;
+  return loadTs(relPath, { jsx: "react" });
 }
 
 // 1. Canonical umbrella >= 2.0x head width in toon.ts
@@ -368,6 +344,20 @@ const wmTight = subMod.resolveWatermarkPosition({ bottomPx: 90, wmFontSize: 24, 
 assert.equal(wmTight.mode, "top", "Low bottomPx must automatically relocate watermark to top safe margin to avoid subtitle collision");
 assert.ok(archSrc.includes("rightHouseAnchors") && !archSrc.includes("[poleX + alleyWidthM + 1.4, 3.6"), "Cross-alley utility cables must anchor to real building eaves (>=4.45m) instead of hanging at 3.6m");
 
+// 7h. Shader/Lighting blind-spot invariant: `twoTone()` onBeforeCompile hook + `applyPBRShotLighting()` wiring
+const shadeMod = loadTsModule("src/core/shade.ts");
+const matTest = new THREE.MeshLambertMaterial({ color: "#e0c8a0" });
+shadeMod.twoTone(matTest, 0.85);
+assert.ok(typeof matTest.onBeforeCompile === "function", "[SHADER_MATERIAL_BROKEN] twoTone() must attach onBeforeCompile");
+const fakeShader = {
+  uniforms: {},
+  fragmentShader: "#include <common>\n#include <lights_fragment_begin>\n#include <lights_fragment_end>\n",
+};
+matTest.onBeforeCompile(fakeShader);
+assert.ok(fakeShader.uniforms.uLitCol && fakeShader.uniforms.uShadeCol && fakeShader.uniforms.uSunGlowStr === undefined, "twoTone must inject TONE uniforms");
+assert.ok(fakeShader.fragmentShader.includes("sunVis = 1.0") && fakeShader.fragmentShader.includes("smoothstep( 0.0, uTerm, ndl )"), "[SHADER_MATERIAL_BROKEN] twoTone shader transform missing sunVis / N.L terminator");
+assert.ok(whSrc.includes("export function applyPBRShotLighting") && whSrc.includes("toneFarField(fogColor)") && whSrc.includes("setPBRWetness(scene"), "[SHADER_MATERIAL_BROKEN] applyPBRShotLighting missing toneFarField / wetness sync");
+
 // 8. S6e — real-episode scenario: the world audit runs on a REAL
 // breakdown + world.ts pair, not synthetic data. The scratch pair
 // (src/series/scratch-stage1/) is the passing fixture: two real streets
@@ -476,128 +466,124 @@ const collapseMod = await import("./qa_world_collapse.mjs");
 const collapseRes = collapseMod.runCollapseSelfTests();
 assert.equal(collapseRes.passed, 4, "Expected all 4 world-collapse guard controls to pass");
 
-// B4 (Fase 1 quick wins, L-MUS-014) — cache the §10–§17 sub-gate self-tests.
-// Those self-tests verify the GATE SCRIPTS, not the episode: their result can
-// only change when a gate script, a core module, or a config file changes.
-// Key = sha256 over scripts/*.mjs|*.py + src/core/*.ts|*.tsx + config/*.json
-// + this file. The cache lives in out/ (gitignored), so a cache hit writes
-// nothing to the repo. Pass --no-cache to force a full re-run.
+// B4 (split per-domain caches + parallel execution) — cache §10–§17 sub-gate self-tests by section inputs.
 const __qaContractDir = path.dirname(fileURLToPath(import.meta.url));
 const __qaContractRoot = path.resolve(__qaContractDir, "..");
-const SELFTEST_CACHE_FILE = path.join(__qaContractRoot, "out", ".qa_contract_selftest_cache.json");
-function computeSelfTestCacheKey() {
+const SELFTEST_CACHE_FILE = path.join(__qaContractRoot, "out", ".qa_contract_selftest_cache_v2.json");
+
+function hashFiles(relList) {
   const hash = crypto.createHash("sha256");
-  const relFiles = ["scripts/qa_contract.mjs"];
-  for (const dir of ["scripts", "src/core", "config"]) {
-    const absDir = path.join(__qaContractRoot, dir);
-    if (!fs.existsSync(absDir)) continue;
-    for (const f of fs.readdirSync(absDir).sort()) {
-      if (!/\.(mjs|py|ts|tsx|json)$/.test(f)) continue;
-      const abs = path.join(absDir, f);
-      if (!fs.statSync(abs).isFile()) continue;
-      relFiles.push(path.join(dir, f));
-    }
-  }
-  for (const rel of relFiles.sort()) {
+  hash.update("scripts/qa_contract.mjs");
+  hash.update(fs.readFileSync(path.join(__qaContractRoot, "scripts/qa_contract.mjs")));
+  for (const rel of [...new Set(relList)].sort()) {
+    const abs = path.join(__qaContractRoot, rel);
+    if (!fs.existsSync(abs)) continue;
     hash.update(rel);
-    hash.update(fs.readFileSync(path.join(__qaContractRoot, rel)));
+    hash.update(fs.readFileSync(abs));
   }
   return hash.digest("hex");
 }
-function readSelfTestCache(key) {
+
+function readSelfTestCacheMap() {
   try {
     const data = JSON.parse(fs.readFileSync(SELFTEST_CACHE_FILE, "utf8"));
-    return !!key && data && data.key === key && data.passed === true;
+    return data && typeof data === "object" ? data : {};
   } catch {
-    return false;
+    return {};
   }
 }
-function writeSelfTestCache(key) {
-  fs.mkdirSync(path.dirname(SELFTEST_CACHE_FILE), { recursive: true });
-  fs.writeFileSync(SELFTEST_CACHE_FILE, JSON.stringify({ key, passed: true, at: new Date().toISOString() }) + "\n", "utf8");
-}
-let selfTestCacheKey = null;
-try {
-  selfTestCacheKey = computeSelfTestCacheKey();
-} catch {
-  selfTestCacheKey = null;
-}
-const selfTestCacheHit =
-  selfTestCacheKey !== null && !nodeArgv.includes("--no-cache") && readSelfTestCache(selfTestCacheKey);
-if (selfTestCacheHit) {
-  console.log(`[CONTRACT QA CACHE] §10–§17 sub-gate self-tests skipped — inputs unchanged (key ${selfTestCacheKey.slice(0, 12)}). Use --no-cache to force a full re-run.`);
-}
-if (!selfTestCacheHit) {
-  // §10 Channel Styles + Look Bible + Story Variety (config/*.json is the single source of truth)
-  const childProc = await import("node:child_process");
-  for (const [script, args] of [["scripts/qa_channels.mjs", []], ["scripts/qa_story_variety.mjs", ["--self-test"]]]) {
-    const r = childProc.spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
-    assert.equal(r.status, 0, `${script} failed:
-  ${r.stdout}
-  ${r.stderr}`);
-  }
 
-  // §11 Voice Direction v2 (config/voice_direction.json): validator + compiler negative controls, directed synthesis
-  // (offline fake ElevenLabs, zero credits) and the audio acting gate.
-  const pyBin = process.platform === "win32" ? "python" : "python3";
-  for (const script of ["scripts/voice_direction.py", "scripts/pronounce.py", "scripts/tts_directed.py", "scripts/qa_voice_acting.py"]) {
-    const r = childProc.spawnSync(pyBin, [script, "--self-test"], { encoding: "utf8" });
-    assert.equal(r.status, 0, `${script} --self-test failed:
-  ${r.stdout}
-  ${r.stderr}`);
-  }
-  const shotRes = childProc.spawnSync(process.execPath, ["scripts/qa_shot_contrast.mjs", "--self-test"], { encoding: "utf8" });
-  assert.equal(shotRes.status, 0, `qa_shot_contrast --self-test failed:
-  ${shotRes.stdout}
-  ${shotRes.stderr}`);
-  // §12 (L122/L123) Far-field silhouettes (no empty fog backdrop) + cast-gender coherence (look <-> voice model <-> id)
-  // §13 (L124) Site plan: 14 kampung typologies build real streets (edges, grammar houses, yards), never collapse into one template
-  for (const [script, args] of [["scripts/qa_far_field.mjs", ["--self-test"]], ["scripts/qa_cast_gender.mjs", ["--self-test"]], ["scripts/qa_site_plan.mjs", ["--self-test"]]]) {
-    const r = childProc.spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
-    assert.equal(r.status, 0, `${script} --self-test failed:
-  ${r.stdout}
-  ${r.stderr}`);
-  }
-  // §14 (P8) Floor-plan fingerprint gate: the denah itself must vary — hero lot z, vista, staging zone,
-  // bend/plaza feature and camera axis vs the last site-planned episodes; the bend must be filmed;
-  // shot 1 must not be copy-pasted. (qa_site_plan --self-test re-runs here so §14 alone proves both
-  // halves of the floor-plan system: the v2 plan rolls and the gate that audits it.)
-  for (const [script, args] of [["scripts/qa_floor_plan.mjs", ["--self-test"]], ["scripts/qa_site_plan.mjs", ["--self-test"]]]) {
-    const r = childProc.spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
-    assert.equal(r.status, 0, `${script} ${args.join(" ")} failed:
-  ${r.stdout}
-  ${r.stderr}`);
-  }
-  // §15 (L-MUS-009) Rider hands on grips: riding wrists are welded to the
-  // handlebar grip anchors ([RIDER_GRIP] in src/core/toon.ts) and the gate
-  // replays the real draw calls across facings/builds/modes; the negative
-  // control proves it catches the mau-uduk-gak S10/S2 dangling hands.
-  for (const [script, args] of [["scripts/qa_rider_grip.mjs", ["--self-test"]]]) {
-    const r = childProc.spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
-    assert.equal(r.status, 0, `${script} ${args.join(" ")} failed:\n${r.stdout}\n${r.stderr}`);
-  }
-  // §16 (L-MUS-010) Wide-shot readability: horizon canopies are multi-lobed
-  // clusters (not single spheres), vines have stems, and wide shots are
-  // projected for rider size / road fraction; the negative controls prove
-  // the gate catches the mau-uduk-gak S11 f758 unreadable world.
-  for (const [script, args] of [["scripts/qa_wide_readability.mjs", ["--self-test"]]]) {
-    const r = childProc.spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
-    assert.equal(r.status, 0, `${script} ${args.join(" ")} failed:\n${r.stdout}\n${r.stderr}`);
-  }
-  // §17 (L-MUS-012) Prop readability: every hero prop must carry its
-  // distinguishing features (durian = spikes + stem; rooster = comb + beak +
-  // tail; lele = head + eye + fin + whisker + tail; lion-cat = face + mane),
-  // rest on a support, carry a readable label when it is a pile/box/shop/
-  // sign/board, never stage a speaking subject in side/back profile, never
-  // cut a text board mid-word at the frame edge, and appear on screen at
-  // least once; the negative controls prove the gate catches all 7 adu-sawer
-  // prop defects (smooth floating durians, red-on-red rooster comb, faceless
-  // lion-cat, featureless lele pipe, unlabeled pile, side-profile Bu RT,
-  // clipped boards) and the positive control proves it passes mau-uduk-gak.
-  for (const [script, args] of [["scripts/qa_prop_readability.mjs", ["--self-test"]]]) {
-    const r = childProc.spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
-    assert.equal(r.status, 0, `${script} ${args.join(" ")} failed:\n${r.stdout}\n${r.stderr}`);
-  }
-  writeSelfTestCache(selfTestCacheKey);
+function writeSelfTestCacheMap(map) {
+  fs.mkdirSync(path.dirname(SELFTEST_CACHE_FILE), { recursive: true });
+  fs.writeFileSync(SELFTEST_CACHE_FILE, JSON.stringify(map, null, 2) + "\n", "utf8");
 }
-console.log(`[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics, clean commercial release gates, §8 real-episode world audit, §8B bespoke setting / anti-collapse & §9 real-episode set-logic audit §10 channel styles / look bible / story variety & §11 Voice Direction v2 (validator, compiler, directed synthesis, pronunciation layer, audio acting gate, shot-contrast gate) & §12 far-field silhouettes + cast-gender coherence & §13 site-plan typologies / house grammar / edges & §14 floor-plan fingerprint gate (denah similarity, bend filmed, cross-axis, S1 copy-paste) & §15 rider hands on grips (grip anchors, replay gate) & §16 wide-shot readability (canopy clusters, vine stems, rider size, road fraction) & §17 prop readability (features, support contact, labels, face staging, board clipping, never-visible) verified.${selfTestCacheHit ? ' (§10–§17 sub-gate self-tests skipped: cache hit, inputs unchanged.)' : ''}`);
+
+const pyBin = process.platform === "win32" ? "python" : "python3";
+const SECTIONS = [
+  {
+    id: "sec10_variety",
+    watch: ["scripts/qa_channels.mjs", "scripts/qa_story_variety.mjs", "scripts/lib/load_ts.mjs", "config/channels.json", "config/story_formats.json", "config/looks.json", "src/core/channels.ts", "src/core/looks.ts", "src/core/qualityProfile.ts"],
+    cmds: [[process.execPath, ["scripts/qa_channels.mjs"]], [process.execPath, ["scripts/qa_story_variety.mjs", "--self-test"]]],
+  },
+  {
+    id: "sec11_voice",
+    watch: ["scripts/voice_direction.py", "scripts/pronounce.py", "scripts/tts_directed.py", "scripts/tts_engine.py", "scripts/qa_voice_acting.py", "scripts/qa_shot_contrast.mjs", "scripts/lib/load_ts.mjs", "config/voice_direction.json", "config/channels.json", "src/core/camera.ts", "src/core/shotContrast.ts"],
+    cmds: [
+      [pyBin, ["scripts/voice_direction.py", "--self-test"]],
+      [pyBin, ["scripts/pronounce.py", "--self-test"]],
+      [pyBin, ["scripts/tts_directed.py", "--self-test"]],
+      [pyBin, ["scripts/qa_voice_acting.py", "--self-test"]],
+      [process.execPath, ["scripts/qa_shot_contrast.mjs", "--self-test"]],
+    ],
+  },
+  {
+    id: "sec12_14_world",
+    watch: ["scripts/qa_far_field.mjs", "scripts/qa_cast_gender.mjs", "scripts/qa_site_plan.mjs", "scripts/qa_floor_plan.mjs", "scripts/lib/load_ts.mjs", "src/core/farField.ts", "src/core/horizon.ts", "src/core/sitePlan.ts", "src/core/typologies.ts", "src/core/houseGrammar.ts", "src/core/architecture.ts", "src/core/cast.ts", "src/core/toon.ts", "config/kampung_typologies.json", "config/voice_direction.json"],
+    cmds: [
+      [process.execPath, ["scripts/qa_far_field.mjs", "--self-test"]],
+      [process.execPath, ["scripts/qa_cast_gender.mjs", "--self-test"]],
+      [process.execPath, ["scripts/qa_site_plan.mjs", "--self-test"]],
+      [process.execPath, ["scripts/qa_floor_plan.mjs", "--self-test"]],
+    ],
+  },
+  {
+    id: "sec15_grip",
+    watch: ["scripts/qa_rider_grip.mjs", "scripts/lib/load_ts.mjs", "src/core/toon.ts"],
+    cmds: [[process.execPath, ["scripts/qa_rider_grip.mjs", "--self-test"]]],
+  },
+  {
+    id: "sec16_wide",
+    watch: ["scripts/qa_wide_readability.mjs", "scripts/qa_geometry.mjs", "scripts/lib/load_ts.mjs", "src/core/architecture.ts", "src/core/horizon.ts", "src/core/propContract.ts"],
+    cmds: [[process.execPath, ["scripts/qa_wide_readability.mjs", "--self-test"]]],
+  },
+  {
+    id: "sec17_props",
+    watch: ["scripts/qa_prop_readability.mjs", "scripts/qa_geometry.mjs", "scripts/lib/load_ts.mjs", "src/core/heroProps.ts", "src/core/propContract.ts", "src/core/textures.ts"],
+    cmds: [[process.execPath, ["scripts/qa_prop_readability.mjs", "--self-test"]]],
+  },
+];
+
+const noCache = nodeArgv.includes("--no-cache");
+const cacheMap = noCache ? {} : readSelfTestCacheMap();
+const staleSections = [];
+let cachedCount = 0;
+for (const sec of SECTIONS) {
+  const key = hashFiles(sec.watch);
+  sec.key = key;
+  if (!noCache && cacheMap[sec.id]?.key === key && cacheMap[sec.id]?.passed === true) {
+    cachedCount++;
+  } else {
+    staleSections.push(sec);
+  }
+}
+const selfTestCacheHit = staleSections.length === 0;
+if (selfTestCacheHit) {
+  console.log(`[CONTRACT QA CACHE] All ${SECTIONS.length} §10–§17 sub-gate domain caches hit. Use --no-cache to force a full re-run.`);
+} else {
+  if (cachedCount > 0) {
+    console.log(`[CONTRACT QA CACHE] ${cachedCount}/${SECTIONS.length} sections cached; running ${staleSections.length} stale section(s): ${staleSections.map((s) => s.id).join(", ")}`);
+  }
+  const childProc = await import("node:child_process");
+  const runAsync = (cmd, args) =>
+    new Promise((resolve) => {
+      const child = childProc.spawn(cmd, args, { stdio: ["ignore", "pipe", "pipe"] });
+      let out = "";
+      let err = "";
+      child.stdout.on("data", (d) => { out += d; });
+      child.stderr.on("data", (d) => { err += d; });
+      child.on("close", (code) => resolve({ cmd: `${cmd} ${args.join(" ")}`, code, out, err }));
+    });
+
+  // Run independent commands across stale sections in parallel
+  await Promise.all(
+    staleSections.map(async (sec) => {
+      const results = await Promise.all(sec.cmds.map(([cmd, args]) => runAsync(cmd, args)));
+      for (const r of results) {
+        assert.equal(r.code, 0, `${r.cmd} failed (exit ${r.code}):\n${r.out}\n${r.err}`);
+      }
+      cacheMap[sec.id] = { key: sec.key, passed: true, at: new Date().toISOString() };
+    }),
+  );
+  writeSelfTestCacheMap(cacheMap);
+}
+console.log(`[CONTRACT QA PASS] Real propContract.ts + v3.3 2D-welded props, zero green-white signs, visible sunlight/god-rays, varied architecture/crowd (w/ avoidOutfits dedup), Camera Grammar v3.3, bodyBack clean nape, safe watermark spacing, real-3D Box3 physics, twoTone shader + applyPBRShotLighting invariants, clean commercial release gates, §8 real-episode world audit, §8B bespoke setting / anti-collapse & §9 real-episode set-logic audit §10 channel styles / look bible / story variety & §11 Voice Direction v2 & §12 far-field + cast-gender & §13 site-plan & §14 floor-plan & §15 rider grip & §16 wide readability & §17 prop readability verified.${selfTestCacheHit ? ' (§10–§17 caches hit.)' : ''}`);

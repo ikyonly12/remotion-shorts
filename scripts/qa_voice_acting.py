@@ -42,31 +42,73 @@ GAP_LINE = 0.3  # a silence > this inside a legacy run starts a new line
 def _f0_track(y: np.ndarray, sr: int, fmin=70, fmax=400, frame=0.04, hop=0.01) -> np.ndarray:
     n, h = int(sr * frame), int(sr * hop)
     lo, hi = int(sr / fmax), int(sr / fmin)
-    out = []
-    for i in range(0, len(y) - n, h):
-        x = y[i:i + n] - y[i:i + n].mean()
-        if np.sqrt((x ** 2).mean()) < 0.01:
-            continue
-        ac = np.correlate(x, x, "full")[n - 1:]
-        if ac[0] <= 0:
-            continue
-        seg = ac[lo:hi]
-        k = int(np.argmax(seg))
-        if seg[k] / ac[0] > 0.45:
-            out.append(sr / (lo + k))
-    return np.array(out)
+    if len(y) <= n or n <= 0 or h <= 0 or hi <= lo:
+        return np.array([], dtype=np.float64)
+    windows = np.lib.stride_tricks.sliding_window_view(y, n)[:-1:h]
+    if len(windows) == 0:
+        return np.array([], dtype=np.float64)
+    X = windows.astype(np.float64, copy=False) - windows.mean(axis=1, keepdims=True)
+    rms = np.sqrt((X * X).mean(axis=1))
+    X_act = X[rms >= 0.01]
+    if len(X_act) == 0:
+        return np.array([], dtype=np.float64)
+    fft_n = 1 << (2 * n - 1).bit_length()
+    F = np.fft.rfft(X_act, n=fft_n, axis=1)
+    ac = np.fft.irfft(F.real * F.real + F.imag * F.imag, n=fft_n, axis=1)[:, :n]
+    ac0 = ac[:, 0]
+    seg = ac[:, lo:hi]
+    k = np.argmax(seg, axis=1)
+    peak = seg[np.arange(len(X_act)), k]
+    valid = (ac0 > 0) & ((peak / np.where(ac0 > 0, ac0, 1.0)) > 0.45)
+    return sr / (lo + k[valid])
 
 
 def _load_wav16k(path: pathlib.Path) -> tuple[np.ndarray, int]:
-    from scipy.io import wavfile
-    from scipy.signal import resample_poly
+    import wave
 
-    sr, y = wavfile.read(str(path))
-    y = y.astype(np.float64)
-    if y.ndim > 1:
-        y = y.mean(axis=1)
+    try:
+        with wave.open(str(path), "rb") as wf:
+            sr = wf.getframerate()
+            ch = wf.getnchannels()
+            sw = wf.getsampwidth()
+            frames = wf.readframes(wf.getnframes())
+        if sw == 1:
+            y = (np.frombuffer(frames, dtype=np.uint8).astype(np.float64) - 128.0) / 128.0
+        elif sw == 2:
+            y = np.frombuffer(frames, dtype="<i2").astype(np.float64) / 32768.0
+        elif sw == 3:
+            b = np.frombuffer(frames, dtype=np.uint8).reshape(-1, 3)
+            raw = b[:, 0].astype(np.int32) | (b[:, 1].astype(np.int32) << 8) | (b[:, 2].astype(np.int32) << 16)
+            raw = np.where(raw & 0x800000, raw - 0x1000000, raw)
+            y = raw.astype(np.float64) / 8388608.0
+        elif sw == 4:
+            y = np.frombuffer(frames, dtype="<i4").astype(np.float64) / 2147483648.0
+        else:
+            raise wave.Error("unsupported width")
+        if ch > 1:
+            y = y.reshape(-1, ch).mean(axis=1)
+    except Exception:
+        from scipy.io import wavfile
+        sr, y = wavfile.read(str(path))
+        y = y.astype(np.float64)
+        if y.ndim > 1:
+            y = y.mean(axis=1)
     y /= max(1e-9, np.abs(y).max())
-    return resample_poly(y, 16000, sr), 16000
+    if sr != 16000 and len(y) > 0:
+        n_out = max(1, int(round(len(y) * 16000 / sr)))
+        spec = np.fft.rfft(y)
+        if n_out <= len(y):
+            half = n_out // 2 + 1
+            cut = spec[:half].copy()
+            if n_out % 2 == 0 and len(cut) > 1:
+                cut[-1] = cut[-1].real
+            y = np.fft.irfft(cut, n=n_out) * (n_out / len(y))
+        else:
+            pad = np.zeros(n_out // 2 + 1, dtype=spec.dtype)
+            m = min(len(spec), len(pad))
+            pad[:m] = spec[:m]
+            y = np.fft.irfft(pad, n=n_out) * (n_out / len(y))
+    return y, 16000
 
 
 def _group_lines(words: list[dict], v2: bool) -> list[dict]:
@@ -514,7 +556,7 @@ def self_test() -> int:
 
             # [ACTING_GAP] listens (L174): a 1.2 s word gap filled with audible tag audio is not dead air;
             # the same gap with true silence still fails.
-            from scipy.io import wavfile as _wf
+            import wave as _wv
 
             def gap_fixture(d: str, audible: bool) -> pathlib.Path:
                 vd = pathlib.Path(d) / "voice"
@@ -551,7 +593,12 @@ def self_test() -> int:
                 y = (0.3 * np.sin(2 * np.pi * 220 * tt))[:, None] * np.ones((1, 2))
                 if not audible:
                     y[int(2.3 * sr):int(3.7 * sr), :] = 0.0  # true silence across the whole 1.31 s word gap (2.39-3.7)
-                _wf.write(str(vd / "voice.wav"), sr, (np.clip(y, -1, 1) * 32767).astype(np.int16))
+                _pcm = (np.clip(y, -1, 1) * 32767).astype("<i2")
+                with _wv.open(str(vd / "voice.wav"), "wb") as _wf_out:
+                    _wf_out.setnchannels(2)
+                    _wf_out.setsampwidth(2)
+                    _wf_out.setframerate(int(sr))
+                    _wf_out.writeframes(_pcm.tobytes())
                 meta = {"engine": "elevenlabs", "model": "eleven_multilingual_v2", "direction_version": 2,
                         "config_sha": VD.sha256_file(VD.CONFIG_PATH), "lines_sha": VD.sha256_file(vd / "lines.json"),
                         "lines": [{"line": i, "speaker": l["speaker"], "voice": "id_male_doc",

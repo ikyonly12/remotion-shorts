@@ -17,9 +17,9 @@ import pathlib
 import subprocess
 import sys
 import tempfile
+import wave
 
 import numpy as np
-from scipy.io import wavfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import tts_engine as T  # noqa: E402
@@ -142,7 +142,12 @@ def synth_directed(ep_cfg: dict, lines_path: str, out_wav: str, out_words: str, 
     raw_wav = out_wav + ".raw.wav"
     os.makedirs(os.path.dirname(os.path.abspath(out_wav)), exist_ok=True)
     peak = max(1e-6, float(np.max(np.abs(full))))
-    wavfile.write(raw_wav, SR, (np.clip(full / peak * 0.9, -1, 1) * 32767.0).astype(np.int16))
+    pcm16 = (np.clip(full / peak * 0.9, -1, 1) * 32767.0).astype("<i2")
+    with wave.open(str(raw_wav), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(int(SR))
+        wf.writeframes(pcm16.tobytes())
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw_wav, "-af", T.MASTER_VOCAL_AF_EL, "-ac", "2", "-ar", str(SR), "-c:a", "pcm_s24le", out_wav], check=True)
     os.remove(raw_wav)
     pathlib.Path(out_words).write_text(json.dumps(all_words, ensure_ascii=False, indent=2), encoding="utf-8")

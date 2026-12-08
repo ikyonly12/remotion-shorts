@@ -19,6 +19,7 @@ import { stepped } from "./paperMotion";
 import { PAL } from "./paperStylePack";
 import { DRESS, pickMapRecipe } from "./paperDressing";
 import { buildRecipe, instanceRecipe } from "./paperRecipe";
+import { isHeadlessPaperGeom } from "./paperHeadless";
 const MAPC = PAL.map, LMK = PAL.landmarks;
 
 export type PaperReliefDoc = {
@@ -66,8 +67,27 @@ export function pointInPoly(x: number, y: number, poly: number[][]): boolean {
   }
   return c;
 }
+const islandBounds = new WeakMap<PaperMapDoc["islands"], [number, number, number, number][]>();
 export function onLand(ll: LonLat, m: PaperMapDoc = PAPER_MAP): boolean {
-  return m.islands.some((i) => pointInPoly(ll[0], ll[1], i.outline));
+  let bounds = islandBounds.get(m.islands);
+  if (!bounds) {
+    bounds = m.islands.map((isl) => {
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const [lon, lat] of isl.outline) {
+        if (lon < x0) x0 = lon; if (lon > x1) x1 = lon;
+        if (lat < y0) y0 = lat; if (lat > y1) y1 = lat;
+      }
+      return [x0, x1, y0, y1];
+    });
+    islandBounds.set(m.islands, bounds);
+  }
+  const lon = ll[0], lat = ll[1];
+  for (let i = 0; i < m.islands.length; i++) {
+    const b = bounds[i];
+    if (lon < b[0] || lon > b[1] || lat < b[2] || lat > b[3]) continue;
+    if (pointInPoly(lon, lat, m.islands[i].outline)) return true;
+  }
+  return false;
 }
 export function regionById(id: string, m: PaperMapDoc = PAPER_MAP): MapRegion {
   const r = m.regions.find((q) => q.id === id);
@@ -369,7 +389,7 @@ export function buildMapLabels(kit: PaperKit, m: PaperMapDoc = PAPER_MAP): { roo
     const cv = document.createElement("canvas");
     cv.width = 2048;
     cv.height = 512;
-    const ctx = cv.getContext("2d");
+    const ctx = isHeadlessPaperGeom() ? null : cv.getContext("2d");
     if (ctx) {
       if (lbl.kind !== "sea") {
         ctx.fillStyle = ML.fill;

@@ -180,6 +180,72 @@ export type FrameStats = {
 };
 
 const V = new THREE.Vector3();
+const _M4 = new THREE.Matrix4();
+const _M4W = new THREE.Matrix4();
+const _TMP_MESH = new THREE.Mesh();
+
+type RayEntry = {
+  m: THREE.Mesh;
+  role: PaperRole | null;
+  box: THREE.Box3;
+  instBoxes?: THREE.Box3[];
+};
+
+function buildRayEntry(m: THREE.Mesh, role: PaperRole | null): RayEntry | null {
+  if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+  const gBox = m.geometry.boundingBox;
+  if (!gBox || gBox.isEmpty()) return null;
+  const im = m as unknown as THREE.InstancedMesh;
+  if (im.isInstancedMesh) {
+    if (im.count === 0) return null;
+    const instBoxes: THREE.Box3[] = new Array(im.count);
+    const totalBox = new THREE.Box3();
+    for (let i = 0; i < im.count; i++) {
+      im.getMatrixAt(i, _M4);
+      _M4W.multiplyMatrices(m.matrixWorld, _M4);
+      const b = new THREE.Box3().copy(gBox).applyMatrix4(_M4W);
+      instBoxes[i] = b;
+      totalBox.union(b);
+    }
+    return { m, role, box: totalBox, instBoxes };
+  }
+  return { m, role, box: new THREE.Box3().copy(gBox).applyMatrix4(m.matrixWorld) };
+}
+
+function intersectEntries(
+  ray: THREE.Raycaster,
+  entries: RayEntry[],
+  out: THREE.Intersection[] = [],
+  pred?: (e: RayEntry) => boolean,
+): THREE.Intersection[] {
+  out.length = 0;
+  for (let i = 0; i < entries.length; i++) {
+    const e = entries[i];
+    if (pred && !pred(e)) continue;
+    if (!ray.ray.intersectsBox(e.box)) continue;
+    const im = e.m as unknown as THREE.InstancedMesh;
+    if (e.instBoxes) {
+      _TMP_MESH.geometry = im.geometry;
+      _TMP_MESH.material = im.material;
+      for (let k = 0; k < e.instBoxes.length; k++) {
+        if (!ray.ray.intersectsBox(e.instBoxes[k])) continue;
+        im.getMatrixAt(k, _M4);
+        _TMP_MESH.matrixWorld.multiplyMatrices(im.matrixWorld, _M4);
+        const before = out.length;
+        _TMP_MESH.raycast(ray, out);
+        for (let h = before; h < out.length; h++) {
+          out[h].object = im;
+          out[h].instanceId = k;
+        }
+      }
+    } else {
+      e.m.raycast(ray, out);
+    }
+  }
+  out.sort((a, b) => a.distance - b.distance);
+  return out;
+}
+
 function projectBox(objs: THREE.Object3D[], cam: THREE.Camera): [number, number, number, number] | null {
   let x0 = 9, x1 = -9, y0 = 9, y1 = -9, any = false;
   for (const root of objs) root.traverse((o) => {
@@ -265,15 +331,21 @@ export function probeFrame(root: THREE.Object3D, cam: THREE.PerspectiveCamera, f
     const c = new THREE.Box3().setFromObject(heroes[0]).getCenter(new THREE.Vector3());
     subjectDist = c.distanceTo(cam.position);
   }
+  const rayEntries: RayEntry[] = [];
+  for (const m of meshes) {
+    const e = buildRayEntry(m, roleOf(m));
+    if (e) rayEntries.push(e);
+  }
+  const hitBuf: THREE.Intersection[] = [];
+  const isGround = (e: RayEntry) => e.role === "ground";
   // rays
   const [nx, ny] = b.rays;
   const ray = new THREE.Raycaster();
   // reach: how far the top row can see before the ground stops it (x subject distance; Infinity = horizon in frame)
-  const grounds = meshes.filter((m) => roleOf(m) === "ground");
   let reach = 0;
   for (let i = 0; i < nx && subjectDist; i += Math.max(1, Math.floor(nx / 6))) {
     ray.setFromCamera(new THREE.Vector2(((i + 0.5) / nx) * 2 - 1, 1 - 0.5 / ny * 2), cam);
-    const g = ray.intersectObjects(grounds, false)[0];
+    const g = intersectEntries(ray, rayEntries, hitBuf, isGround)[0];
     reach = Math.max(reach, g ? g.distance / subjectDist : Infinity);
   }
   if (!subjectDist) reach = Infinity;
@@ -288,7 +360,7 @@ export function probeFrame(root: THREE.Object3D, cam: THREE.PerspectiveCamera, f
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
     n++;
     ray.setFromCamera(new THREE.Vector2(((i + 0.5) / nx) * 2 - 1, 1 - ((j + 0.5) / ny) * 2), cam);
-    const hit = ray.intersectObjects(meshes, false).find((h) => roleOf(h.object) !== "wipe");
+    const hit = intersectEntries(ray, rayEntries, hitBuf).find((h) => roleOf(h.object) !== "wipe");
     if (!hit) { sky++; continue; }
     const role = roleOf(hit.object);
     if (role === "sky") { sky++; continue; }

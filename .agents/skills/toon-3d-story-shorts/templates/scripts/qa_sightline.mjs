@@ -57,46 +57,17 @@ import { auditCameraLineOfSight } from "./qa_scene_physics.mjs";
 
 const require = createRequire(import.meta.url);
 
-const args = process.argv.slice(2);
-const storyArg = args.find((a) => !a.startsWith("--"));
-const opt = (name) => {
-  const i = args.indexOf(name);
-  return i >= 0 ? args[i + 1] : null;
-};
-const onlyShot = opt("--shot") ? Number(opt("--shot")) : null;
-if (!storyArg) {
-  console.error("Usage: node scripts/qa_sightline.mjs <story.ts path> [--world <world.ts path>] [--shot <id>]");
-  process.exit(2);
-}
-const storyPath = path.resolve(storyArg);
-const worldPath = path.resolve(opt("--world") || path.join(path.dirname(storyPath), "world.ts"));
+let storyArg = null;
+let onlyShot = null;
+let storyPath = "";
+let worldPath = "";
 
 // ---- camera sampling: execute the story's own evaluator (same pattern
 // as qa_occlusion.mjs sampleCameras) ----
-const modCache = new Map();
+import { loadTs, installDomCanvasStub } from "./lib/load_ts.mjs";
+installDomCanvasStub();
 function loadTsModule(relOrAbs) {
-  const absPath = path.resolve(relOrAbs);
-  if (modCache.has(absPath)) return modCache.get(absPath);
-  const src = fs.readFileSync(absPath, "utf8");
-  const { outputText } = ts.transpileModule(src, {
-    fileName: absPath,
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
-  });
-  const mod = { exports: {} };
-  modCache.set(absPath, mod.exports);
-  const localRequire = (spec) => {
-    if (spec.startsWith(".")) {
-      const target = path.resolve(path.dirname(absPath), spec);
-      if (fs.existsSync(target + ".ts")) return loadTsModule(target + ".ts");
-      if (fs.existsSync(target + ".tsx")) return loadTsModule(target + ".tsx");
-      if (fs.existsSync(target) && target.endsWith(".json")) return JSON.parse(fs.readFileSync(target, "utf8"));
-    }
-    return require(spec);
-  };
-  const fn = new vm.Script(`(function(exports, require, module, __filename, __dirname) {\n${outputText}\n})`, { filename: absPath }).runInThisContext();
-  fn(mod.exports, localRequire, mod, absPath, path.dirname(absPath));
-  modCache.set(absPath, mod.exports);
-  return mod.exports;
+  return loadTs(relOrAbs);
 }
 
 function sampleCameras() {
@@ -130,50 +101,62 @@ function sampleCameras() {
 }
 
 // ---- main ----
-const samples = sampleCameras();
-console.log(`[SIGHTLINE QA] ${samples.length} camera samples from executed story.ts evaluator (${storyPath})`);
-
-if (!fs.existsSync(worldPath)) {
-  console.error(`[SIGHTLINE FAIL] [SIGHTLINE_MODEL_EMPTY] No world.ts at ${worldPath} — no geometry to raycast against.`);
-  process.exit(1);
-}
-const model = buildModel(worldPath);
-for (const e of model.errors) console.warn(`[SIGHTLINE WARN] geometry model note: ${e}`);
-const houseCount = model.houseGroups;
-console.log(`[SIGHTLINE QA] Geometry (real builder replay): ${houseCount} house groups + ${model.boxes.length} occluder boxes + ${model.rootGroup ? "real mesh scene" : "NO MESH SCENE"}.`);
-if (model.hasStreetCall && (model.unreplayable.length > 0 || houseCount === 0)) {
-  for (const reason of model.unreplayable) console.error(`[SIGHTLINE FAIL] [SIGHTLINE_MODEL_EMPTY] ${reason}`);
-  if (houseCount === 0) console.error(`[SIGHTLINE FAIL] [SIGHTLINE_MODEL_EMPTY] Street declared but replay produced ZERO house groups — sightline verdicts would be vacuous.`);
-  process.exit(1);
-}
-if (samples.length === 0) {
-  console.error(`[SIGHTLINE FAIL] No camera samples parsed from story.ts — cannot verify any sightline.`);
-  process.exit(1);
-}
-
-// Build the audit shot list: centre ray + 5 face rays per sample, plus
-// 9 path-sweep points per shot (min-clear checked with the subject look).
-const auditShots = [];
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const len = (a) => Math.hypot(a[0], a[1], a[2]);
-const norm = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
-for (const s of samples) {
-  const fwd = norm(sub(s.look, s.pos));
-  let right = norm(cross(fwd, [0, 1, 0]));
-  if (len(right) < 0.5) right = [1, 0, 0];
-  auditShots.push({ id: `shot ${s.shot} f${s.frame} centre`, pos: s.pos, look: s.look });
-  const facePts = [
-    ["left-eye", [s.look[0] - right[0] * 0.11, s.look[1], s.look[2] - right[2] * 0.11]],
-    ["right-eye", [s.look[0] + right[0] * 0.11, s.look[1], s.look[2] + right[2] * 0.11]],
-    ["mouth", [s.look[0], s.look[1] - 0.12, s.look[2]]],
-    ["chin", [s.look[0], s.look[1] - 0.22, s.look[2]]],
-    ["crown", [s.look[0], s.look[1] + 0.27, s.look[2]]],
-  ];
-  for (const [name, p] of facePts) {
-    auditShots.push({ id: `shot ${s.shot} f${s.frame} face:${name}`, pos: s.pos, look: p });
+export function runCli(args = process.argv.slice(2)) {
+  storyArg = args.find((a) => !a.startsWith("--"));
+  const opt = (name) => {
+    const i = args.indexOf(name);
+    return i >= 0 ? args[i + 1] : null;
+  };
+  onlyShot = opt("--shot") ? Number(opt("--shot")) : null;
+  if (!storyArg) {
+    console.error("Usage: node scripts/qa_sightline.mjs <story.ts path> [--world <world.ts path>] [--shot <id>]");
+    return 2;
   }
-}
+  storyPath = path.resolve(storyArg);
+  worldPath = path.resolve(opt("--world") || path.join(path.dirname(storyPath), "world.ts"));
+
+  const samples = sampleCameras();
+  console.log(`[SIGHTLINE QA] ${samples.length} camera samples from executed story.ts evaluator (${storyPath})`);
+
+  if (!fs.existsSync(worldPath)) {
+    console.error(`[SIGHTLINE FAIL] [SIGHTLINE_MODEL_EMPTY] No world.ts at ${worldPath} — no geometry to raycast against.`);
+    return 1;
+  }
+  const model = buildModel(worldPath);
+  for (const e of model.errors) console.warn(`[SIGHTLINE WARN] geometry model note: ${e}`);
+  const houseCount = model.houseGroups;
+  console.log(`[SIGHTLINE QA] Geometry (real builder replay): ${houseCount} house groups + ${model.boxes.length} occluder boxes + ${model.rootGroup ? "real mesh scene" : "NO MESH SCENE"}.`);
+  if (model.hasStreetCall && (model.unreplayable.length > 0 || houseCount === 0)) {
+    for (const reason of model.unreplayable) console.error(`[SIGHTLINE FAIL] [SIGHTLINE_MODEL_EMPTY] ${reason}`);
+    if (houseCount === 0) console.error(`[SIGHTLINE FAIL] [SIGHTLINE_MODEL_EMPTY] Street declared but replay produced ZERO house groups — sightline verdicts would be vacuous.`);
+    return 1;
+  }
+  if (samples.length === 0) {
+    console.error(`[SIGHTLINE FAIL] No camera samples parsed from story.ts — cannot verify any sightline.`);
+    return 1;
+  }
+
+  const auditShots = [];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const len = (a) => Math.hypot(a[0], a[1], a[2]);
+  const norm = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  for (const s of samples) {
+    const fwd = norm(sub(s.look, s.pos));
+    let right = norm(cross(fwd, [0, 1, 0]));
+    if (len(right) < 0.5) right = [1, 0, 0];
+    auditShots.push({ id: `shot ${s.shot} f${s.frame} centre`, pos: s.pos, look: s.look });
+    const facePts = [
+      ["left-eye", [s.look[0] - right[0] * 0.11, s.look[1], s.look[2] - right[2] * 0.11]],
+      ["right-eye", [s.look[0] + right[0] * 0.11, s.look[1], s.look[2] + right[2] * 0.11]],
+      ["mouth", [s.look[0], s.look[1] - 0.12, s.look[2]]],
+      ["chin", [s.look[0], s.look[1] - 0.22, s.look[2]]],
+      ["crown", [s.look[0], s.look[1] + 0.27, s.look[2]]],
+    ];
+    for (const [name, p] of facePts) {
+      auditShots.push({ id: `shot ${s.shot} f${s.frame} face:${name}`, pos: s.pos, look: p });
+    }
+  }
 // Path sweep: 9 interpolated positions per shot between its first and
 // last sampled cameras. A path that runs through a house mass fails even
 // when both endpoints are clear (hampir-menang S14).
@@ -217,9 +200,18 @@ for (const v of result.violations) {
   seen.add(key);
   violations.push(v);
 }
-if (violations.length > 0) {
-  for (const v of violations) console.error(`[SIGHTLINE FAIL] ${v}`);
-  console.error(`[SIGHTLINE QA FAIL] ${violations.length} sightline violation(s) (${result.violations.length} raw ray hits) — fix story.ts / world.ts before cloud render.`);
-  process.exit(1);
+  if (violations.length > 0) {
+    for (const v of violations) console.error(`[SIGHTLINE FAIL] ${v}`);
+    console.error(`[SIGHTLINE QA FAIL] ${violations.length} sightline violation(s) (${result.violations.length} raw ray hits) — fix story.ts / world.ts before cloud render.`);
+    return 1;
+  }
+  console.log(`[SIGHTLINE QA PASS] Every sampled centre ray, face ray and camera-path point is clear of real geometry.`);
+  return 0;
 }
-console.log(`[SIGHTLINE QA PASS] Every sampled centre ray, face ray and camera-path point is clear of real geometry.`);
+
+if (
+  Boolean(process.argv[1]) &&
+  path.basename(process.argv[1]).toLowerCase() === "qa_sightline.mjs"
+) {
+  process.exit(runCli(process.argv.slice(2)));
+}

@@ -117,12 +117,11 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
-import { createRequire } from "node:module";
-import ts from "typescript";
+import { pathToFileURL } from "node:url";
 import { buildModel } from "./qa_geometry.mjs";
+import { loadTs, installDomCanvasStub } from "./lib/load_ts.mjs";
 
-const require = createRequire(import.meta.url);
+installDomCanvasStub();
 
 // ---- thresholds (calibrated; see header) ----
 const WARN_SINGLE_BARE = 0.25; // one bare plane >= 25% of frame rays -> warn (L033)
@@ -133,20 +132,10 @@ const GRID_NX = 7; // rays across (portrait width)
 const GRID_NY = 11; // rays down (portrait height)
 const ASPECT = 9 / 16;
 
-const args = process.argv.slice(2);
-const storyArg = args.find((a) => !a.startsWith("--"));
-const opt = (name) => {
-  const i = args.indexOf(name);
-  return i >= 0 ? args[i + 1] : null;
-};
-const onlyShot = opt("--shot") ? Number(opt("--shot")) : null;
-const verbose = args.includes("--verbose");
-if (!storyArg) {
-  console.error("Usage: node scripts/qa_occlusion.mjs <story.ts path> [--world <world.ts path>] [--shot <id>] [--verbose]");
-  process.exit(2);
-}
-const storyPath = path.resolve(storyArg);
-const worldPath = path.resolve(opt("--world") || path.join(path.dirname(storyPath), "world.ts"));
+let storyPath = "";
+let worldPath = "";
+let onlyShot = null;
+let verbose = false;
 
 // ---- tiny vec helpers ----
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -158,34 +147,7 @@ const norm = (a) => {
   return [a[0] / l, a[1] / l, a[2] / l];
 };
 
-// ---- TS module loader (same pattern as qa_breakdown.mjs) ----
-const modCache = new Map();
-function loadTsModule(relOrAbs) {
-  const absPath = path.resolve(relOrAbs);
-  if (modCache.has(absPath)) return modCache.get(absPath);
-  const src = fs.readFileSync(absPath, "utf8");
-  const { outputText } = ts.transpileModule(src, {
-    fileName: absPath,
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
-  });
-  const mod = { exports: {} };
-  modCache.set(absPath, mod.exports);
-  const localRequire = (spec) => {
-    if (spec.startsWith(".")) {
-      const target = path.resolve(path.dirname(absPath), spec);
-      if (fs.existsSync(target + ".ts")) return loadTsModule(target + ".ts");
-      if (fs.existsSync(target + ".tsx")) return loadTsModule(target + ".tsx");
-      if (fs.existsSync(target) && target.endsWith(".json")) return JSON.parse(fs.readFileSync(target, "utf8"));
-    }
-    return require(spec);
-  };
-  const fn = new vm.Script(`(function(exports, require, module, __filename, __dirname) {\n${outputText}\n})`, {
-    filename: absPath,
-  }).runInThisContext();
-  fn(mod.exports, localRequire, mod, absPath, path.dirname(absPath));
-  modCache.set(absPath, mod.exports);
-  return mod.exports;
-}
+const loadTsModule = (relOrAbs) => loadTs(relOrAbs);
 
 // ---- camera sampling: execute the story's own evaluator ----
 const num = (expr) => {
@@ -497,60 +459,71 @@ function billboardHitT(origin, dir, cx, cz, halfW, halfH, cy) {
 }
 
 // ---- main ----
-const { samples, source } = sampleCameras();
-console.log(`[OCCLUSION QA] ${samples.length} camera samples from ${source} (${storyPath})`);
-
-let boxes = [];
-let crowdCards = [];
-let heroCardsByShot = new Map();
-let modelEmpty = false;
-let modelFailCount = 0;
-if (fs.existsSync(worldPath)) {
-  const worldTxt = fs.readFileSync(worldPath, "utf8");
-  const model = buildModel(worldPath);
-  boxes = model.boxes;
-  boxes.push(...parseHeroPosts(worldTxt, path.dirname(worldPath)));
-  crowdCards = parseCrowdCards(worldTxt);
-  heroCardsByShot = parseHeroCards(worldTxt, path.dirname(worldPath));
-  const houseCount = model.houseGroups;
-  const streetNote = model.streets.map((st) => `${st.key}: ${st.archetype} seed=${st.seed} L=${st.lengthM}m alley=${st.alleyWidthM}m layout=${st.layout} lot=${st.reserveHeroLot ? `${st.reserveHeroLot.side}@z=${st.reserveHeroLot.z}` : "none"} sideDetail=${st.sideDetail}`).join(" | ");
-  console.log(`[OCCLUSION QA] Geometry (real builder replay): ${houseCount} house groups + ${boxes.filter((b) => b.kind === "house").length} house-mesh boxes + ${boxes.filter((b) => b.kind === "pole").length} poles + ${boxes.filter((b) => b.kind === "counter").length} counters + ${boxes.filter((b) => b.kind === "jar").length} jars + ${boxes.filter((b) => b.kind === "prop").length} props + ${crowdCards.length} crowd cards + ${[...heroCardsByShot.values()].flat().length} hero cards. ${streetNote || "(no createVillageStreet call found)"}`);
-  for (const e of model.errors) console.warn(`[OCCLUSION WARN] geometry model note: ${e}`);
-  // FAIL-CLOSED (L131): a declared street that replays to zero houses —
-  // or any unreplayable street — means the gate cannot see the world it
-  // is supposed to clear. Passing over an empty model is exactly how
-  // hampir-menang shipped with 0 fails and 14 occluded shots.
-  if (model.hasStreetCall && (model.unreplayable.length > 0 || houseCount === 0)) {
-    modelEmpty = true;
-    modelFailCount = model.unreplayable.length + (houseCount === 0 ? 1 : 0);
-    for (const reason of model.unreplayable) {
-      console.error(`[OCCLUSION FAIL] [OCCLUSION_MODEL_EMPTY] ${reason}`);
-    }
-    if (houseCount === 0) {
-      console.error(`[OCCLUSION FAIL] [OCCLUSION_MODEL_EMPTY] Street declared in world.ts but the real-builder replay produced ZERO house boxes — the occlusion model is empty, so no sightline verdict is trustworthy. Fix the street call (archetype/seed/layout/site) until the replay yields houses.`);
-    }
+export function runCli(argv = process.argv.slice(2)) {
+  const storyArg = argv.find((a) => !a.startsWith("--"));
+  const opt = (name) => {
+    const i = argv.indexOf(name);
+    return i >= 0 ? argv[i + 1] : null;
+  };
+  onlyShot = opt("--shot") ? Number(opt("--shot")) : null;
+  verbose = argv.includes("--verbose");
+  if (!storyArg) {
+    console.error("Usage: node scripts/qa_occlusion.mjs <story.ts path> [--world <world.ts path>] [--shot <id>] [--verbose]");
+    return 2;
   }
-} else {
-  console.log(`[OCCLUSION QA] No world.ts at ${worldPath} — geometry unavailable, raycast skipped.`);
-}
+  storyPath = path.resolve(storyArg);
+  worldPath = path.resolve(opt("--world") || path.join(path.dirname(storyPath), "world.ts"));
 
-let warnings = 0;
-let failures = 0;
-const fail = (msg) => {
-  console.error(`[OCCLUSION FAIL] ${msg}`);
-  failures++;
-};
-const warn = (msg) => {
-  console.warn(`[OCCLUSION WARN] ${msg}`);
-  warnings++;
-};
+  const { samples, source } = sampleCameras();
+  console.log(`[OCCLUSION QA] ${samples.length} camera samples from ${source} (${storyPath})`);
 
-if (modelEmpty) {
-  const nFail = modelFailCount;
-  console.log(`[OCCLUSION QA DONE] warnings=0 failures=${nFail} (model empty — see [OCCLUSION_MODEL_EMPTY] above)`);
-  console.error(`[OCCLUSION QA FAIL] Geometry model is empty/unreplayable — fix story.ts / world.ts before cloud render.`);
-  process.exit(1);
-}
+  let boxes = [];
+  let crowdCards = [];
+  let heroCardsByShot = new Map();
+  let modelEmpty = false;
+  let modelFailCount = 0;
+  if (fs.existsSync(worldPath)) {
+    const worldTxt = fs.readFileSync(worldPath, "utf8");
+    const model = buildModel(worldPath);
+    boxes = model.boxes;
+    boxes.push(...parseHeroPosts(worldTxt, path.dirname(worldPath)));
+    crowdCards = parseCrowdCards(worldTxt);
+    heroCardsByShot = parseHeroCards(worldTxt, path.dirname(worldPath));
+    const houseCount = model.houseGroups;
+    const streetNote = model.streets.map((st) => `${st.key}: ${st.archetype} seed=${st.seed} L=${st.lengthM}m alley=${st.alleyWidthM}m layout=${st.layout} lot=${st.reserveHeroLot ? `${st.reserveHeroLot.side}@z=${st.reserveHeroLot.z}` : "none"} sideDetail=${st.sideDetail}`).join(" | ");
+    console.log(`[OCCLUSION QA] Geometry (real builder replay): ${houseCount} house groups + ${boxes.filter((b) => b.kind === "house").length} house-mesh boxes + ${boxes.filter((b) => b.kind === "pole").length} poles + ${boxes.filter((b) => b.kind === "counter").length} counters + ${boxes.filter((b) => b.kind === "jar").length} jars + ${boxes.filter((b) => b.kind === "prop").length} props + ${crowdCards.length} crowd cards + ${[...heroCardsByShot.values()].flat().length} hero cards. ${streetNote || "(no createVillageStreet call found)"}`);
+    for (const e of model.errors) console.warn(`[OCCLUSION WARN] geometry model note: ${e}`);
+    if (model.hasStreetCall && (model.unreplayable.length > 0 || houseCount === 0)) {
+      modelEmpty = true;
+      modelFailCount = model.unreplayable.length + (houseCount === 0 ? 1 : 0);
+      for (const reason of model.unreplayable) {
+        console.error(`[OCCLUSION FAIL] [OCCLUSION_MODEL_EMPTY] ${reason}`);
+      }
+      if (houseCount === 0) {
+        console.error(`[OCCLUSION FAIL] [OCCLUSION_MODEL_EMPTY] Street declared in world.ts but the real-builder replay produced ZERO house boxes — the occlusion model is empty, so no sightline verdict is trustworthy. Fix the street call (archetype/seed/layout/site) until the replay yields houses.`);
+      }
+    }
+  } else {
+    console.log(`[OCCLUSION QA] No world.ts at ${worldPath} — geometry unavailable, raycast skipped.`);
+  }
+
+  let warnings = 0;
+  let failures = 0;
+  const fail = (msg) => {
+    console.error(`[OCCLUSION FAIL] ${msg}`);
+    failures++;
+  };
+  const warn = (msg) => {
+    console.warn(`[OCCLUSION WARN] ${msg}`);
+    warnings++;
+  };
+
+  if (modelEmpty) {
+    const nFail = modelFailCount;
+    console.log(`[OCCLUSION QA DONE] warnings=0 failures=${nFail} (model empty — see [OCCLUSION_MODEL_EMPTY] above)`);
+    console.error(`[OCCLUSION QA FAIL] Geometry model is empty/unreplayable — fix story.ts / world.ts before cloud render.`);
+    return 1;
+  }
 if (samples.length === 0) {
   warn("No camera samples parsed from story.ts nor breakdown.ts — occlusion checks skipped.");
 } else if (boxes.length === 0 && crowdCards.length === 0) {
@@ -809,8 +782,17 @@ if (samples.length === 0) {
   }
 }
 
-console.log(`[OCCLUSION QA DONE] warnings=${warnings} failures=${failures}`);
-if (failures > 0) {
-  console.error(`[OCCLUSION QA FAIL] ${failures} hard gate(s) failed — fix story.ts / world.ts before cloud render.`);
-  process.exit(1);
+  console.log(`[OCCLUSION QA DONE] warnings=${warnings} failures=${failures}`);
+  if (failures > 0) {
+    console.error(`[OCCLUSION QA FAIL] ${failures} hard gate(s) failed — fix story.ts / world.ts before cloud render.`);
+    return 1;
+  }
+  return 0;
+}
+
+if (
+  Boolean(process.argv[1]) &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
+) {
+  process.exit(runCli(process.argv.slice(2)));
 }

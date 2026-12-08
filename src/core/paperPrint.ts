@@ -10,6 +10,7 @@ import * as THREE from "three";
 import motifsJson from "../../config/paper_motifs.json";
 import { PAL } from "./paperStylePack";
 import type { PaperKit } from "./paperWorld";
+import { isHeadlessPaperGeom } from "./paperHeadless";
 
 export type GenId = "ovals4" | "bands" | "rosette" | "cloud" | "lozenge" | "tumpal" | "stripes" | "spiral" | "checker" | "waves" | "concentric" | "dots" | "zigzag";
 type P = Record<string, number | number[] | number[][] | string | boolean>;
@@ -254,10 +255,12 @@ export function printTexture(id: string, opts: { colors?: string[]; tile_m?: num
   if (hit) return hit;
   const cv = document.createElement("canvas");
   cv.width = cv.height = px;
-  const ctx = cv.getContext("2d")!;
-  const img = ctx.createImageData(px, px);
-  img.data.set(printPixels(def, colors, px, seed));
-  ctx.putImageData(img, 0, 0);
+  if (!isHeadlessPaperGeom()) {
+    const ctx = cv.getContext("2d")!;
+    const img = ctx.createImageData(px, px);
+    img.data.set(printPixels(def, colors, px, seed));
+    ctx.putImageData(img, 0, 0);
+  }
   const t = new THREE.CanvasTexture(cv);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(1 / tile, 1 / tile);

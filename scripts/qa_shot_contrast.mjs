@@ -329,4 +329,6 @@ function main(argv) {
   return 0;
 }
 
+export { main as runCli };
+
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) process.exit(main(process.argv.slice(2)));

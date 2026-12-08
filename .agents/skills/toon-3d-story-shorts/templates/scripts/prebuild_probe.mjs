@@ -66,7 +66,9 @@ const ASPECT = 9 / 16; // vertical 1080x1920 video
 const NDC_LIMIT = 0.9;
 const ENCLOSE_DIST_M = 0.35;
 const ENCLOSE_MIN_HITS = 5; // of 7 rays
+const THIN_SLAB_Y_DIST_M = 0.25;
 const DEFAULT_HEAD_HEIGHT = 1.48; // standing; beats declare 1.24 for seated
+const SEATED_HEAD_HEIGHT_WARN = 1.32;
 const HEAD_HALF_WIDTH = 0.25;
 const HEAD_CROWN_UP = 0.3;
 const HEAD_CHIN_DOWN = 0.2;
@@ -154,6 +156,18 @@ function resolveBeats(storyPath, storyMod) {
   return { beats: beats ?? [], shotBeats };
 }
 
+function effectiveHeadHeight(actor) {
+  if (actor.headHeight != null) return { hh: actor.headHeight, seatedNote: null };
+  const posture = `${actor.mode ?? ""} ${actor.pose ?? ""}`.toLowerCase();
+  if (/crouch|squat|jongkok/.test(posture)) {
+    return { hh: 1.04, seatedNote: `${actor.id} omits crouch headHeight (inferred 1.04)` };
+  }
+  if (/\bsit\b|seated|duduk|kneel|lutut|sleep_desk/.test(posture)) {
+    return { hh: 1.24, seatedNote: `${actor.id} omits seated headHeight (inferred 1.24)` };
+  }
+  return { hh: DEFAULT_HEAD_HEIGHT, seatedNote: null };
+}
+
 function beatActors(beat) {
   if (!beat) return [];
   const list = [];
@@ -200,7 +214,8 @@ function checkNdc(samples, beats, shotBeats) {
         let right = norm(cross(fwd, [0, 1, 0]));
         if (len(right) < 0.5) right = [1, 0, 0];
         const [x, baseY, z] = actor.pos;
-        const cy = baseY + (actor.headHeight ?? DEFAULT_HEAD_HEIGHT);
+        const { hh } = effectiveHeadHeight(actor);
+        const cy = baseY + hh;
         const pts = {
           centre: [x, cy, z],
           crown: [x, cy + HEAD_CROWN_UP, z],
@@ -215,10 +230,12 @@ function checkNdc(samples, beats, shotBeats) {
         }
       }
     }
+    const seatedNotes = actors.map((a) => effectiveHeadHeight(a).seatedNote).filter(Boolean);
     rows.push({
-      shot: shotId, status: worst > NDC_LIMIT ? "FLAG" : "OK",
-      reason: `actors: ${actors.map((a) => `${a.id}(hh=${a.headHeight ?? DEFAULT_HEAD_HEIGHT})`).join(", ")} — worst |ndc| ${worst.toFixed(2)}` +
-        (worstActor ? ` (${worstActor} ${worstPoint} @ f${worstU})` : ""),
+      shot: shotId, status: worst > NDC_LIMIT || seatedNotes.length ? "FLAG" : "OK",
+      reason: `actors: ${actors.map((a) => `${a.id}(hh=${effectiveHeadHeight(a).hh})`).join(", ")} — worst |ndc| ${worst.toFixed(2)}` +
+        (worstActor ? ` (${worstActor} ${worstPoint} @ f${worstU})` : "") +
+        (seatedNotes.length ? ` [${seatedNotes.join("; ")}]` : ""),
       worst,
     });
   }
@@ -229,14 +246,14 @@ function checkNdc(samples, beats, shotBeats) {
 // Mesh filter mirrors auditCameraLineOfSight (qa_scene_physics.mjs):
 // skip ground planes, giant sky domes, BackSide shells and near-invisible
 // transparent materials. Everything else is a real surface.
+const _meshBoxMap = new WeakMap();
 function collectBlockMeshes(rootGroup) {
   rootGroup.updateMatrixWorld(true);
   const meshes = [];
-  const tmpBox = new THREE.Box3();
   const tmpSize = new THREE.Vector3();
   rootGroup.traverseVisible((obj) => {
     if (!obj.isMesh || !obj.visible) return;
-    tmpBox.setFromObject(obj);
+    const tmpBox = new THREE.Box3().setFromObject(obj);
     if (tmpBox.isEmpty()) return;
     tmpBox.getSize(tmpSize);
     if (tmpBox.max.y <= 0.16 && tmpSize.x > 6) return; // ground / pavement
@@ -244,6 +261,7 @@ function collectBlockMeshes(rootGroup) {
     const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
     if (mat && mat.side === THREE.BackSide) return; // inverted chamber shell
     if (mat && mat.transparent && (mat.opacity ?? 1) < 0.35) return;
+    _meshBoxMap.set(obj, tmpBox.clone().expandByScalar(ENCLOSE_DIST_M + 0.02));
     meshes.push(obj);
   });
   return meshes;
@@ -252,22 +270,44 @@ function collectBlockMeshes(rootGroup) {
 const AXES = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 const AXIS_NAMES = ["+X", "-X", "+Y", "-Y", "+Z", "-Z"];
 
+function isEnclosedHits(hits) {
+  if (hits.length >= ENCLOSE_MIN_HITS) return { enclosed: true, reason: `${hits.length}/7 rays` };
+  const byDir = new Map(hits.map((h) => [h.dir, h]));
+  const py = byDir.get("+Y"), ny = byDir.get("-Y");
+  if (py && ny && py.dist <= THIN_SLAB_Y_DIST_M && ny.dist <= THIN_SLAB_Y_DIST_M && (py.object === ny.object || py.dist + ny.dist <= ENCLOSE_DIST_M)) {
+    return { enclosed: true, reason: `thin_slab_Y (+Y ${py.dist.toFixed(2)}m, -Y ${ny.dist.toFixed(2)}m)` };
+  }
+  for (const [a, b] of [["+X", "-X"], ["+Z", "-Z"]]) {
+    const ha = byDir.get(a), hb = byDir.get(b);
+    if (ha && hb && ha.object && ha.object === hb.object) {
+      return { enclosed: true, reason: `thin_slab_${a[1]} (${a} ${ha.dist.toFixed(2)}m, ${b} ${hb.dist.toFixed(2)}m)` };
+    }
+  }
+  return { enclosed: false, reason: null };
+}
+
 /** Count, for one camera, how many of the 7 rays hit a mesh within ENCLOSE_DIST_M. */
 function enclosureHits(meshes, cam) {
   const ray = new THREE.Raycaster();
   ray.near = 0.01;
   ray.far = ENCLOSE_DIST_M;
   const origin = new THREE.Vector3(cam.pos[0], cam.pos[1], cam.pos[2]);
+  const nearMeshes = [];
+  for (const m of meshes) {
+    const eb = _meshBoxMap.get(m);
+    if (!eb || eb.containsPoint(origin)) nearMeshes.push(m);
+  }
+  if (nearMeshes.length === 0) return [];
   const lookDir = norm(sub(cam.look, cam.pos));
   const dirs = [...AXES, lookDir];
   const names = [...AXIS_NAMES, "look"];
   const hits = [];
   for (let i = 0; i < dirs.length; i++) {
     ray.set(origin, new THREE.Vector3(dirs[i][0], dirs[i][1], dirs[i][2]));
-    const found = ray.intersectObjects(meshes, false);
+    const found = ray.intersectObjects(nearMeshes, false);
     if (found.length > 0) {
       const h = found[0];
-      hits.push({ dir: names[i], dist: h.distance, mesh: h.object?.name || h.object?.parent?.name || "mesh" });
+      hits.push({ dir: names[i], dist: h.distance, mesh: h.object?.name || h.object?.parent?.name || "mesh", object: h.object });
     }
   }
   return hits;
@@ -298,16 +338,21 @@ function checkEnclosure(samples, model) {
     const rows = [];
     for (const [shotId, cams] of [...byShot.entries()].sort((a, b) => a[0] - b[0])) {
       let worst = null;
+      let worstEnc = { enclosed: false, reason: null };
       for (const cam of cams) {
         const hits = enclosureHits(meshes, cam);
-        if (!worst || hits.length > worst.hits.length) worst = { frame: cam.frame, hits };
+        const enc = isEnclosedHits(hits);
+        if (!worst || (enc.enclosed && !worstEnc.enclosed) || (enc.enclosed === worstEnc.enclosed && hits.length > worst.hits.length)) {
+          worst = { frame: cam.frame, hits };
+          worstEnc = enc;
+        }
       }
       rows.push({
         shot: shotId,
-        status: worst.hits.length >= ENCLOSE_MIN_HITS ? "FLAG" : "OK",
+        status: worstEnc.enclosed ? "FLAG" : "OK",
         hits: worst.hits.length,
         detail: worst.hits.length > 0
-          ? `worst sample f${worst.frame}: ${worst.hits.length}/7 rays within ${ENCLOSE_DIST_M} m (${worst.hits.map((h) => `${h.dir} ${h.dist.toFixed(2)}m '${h.mesh}'`).join(", ")})`
+          ? `worst sample f${worst.frame}: ${worst.hits.length}/7 rays within ${ENCLOSE_DIST_M} m${worstEnc.reason ? ` [${worstEnc.reason}]` : ""} (${worst.hits.map((h) => `${h.dir} ${h.dist.toFixed(2)}m '${h.mesh}'`).join(", ")})`
           : `worst sample f${worst.frame}: 0/7 rays within ${ENCLOSE_DIST_M} m`,
       });
     }
@@ -358,84 +403,103 @@ function selfTest() {
   const worst = Math.max(Math.abs(n.x), Math.abs(n.y));
   ok("(c) NDC straight-ahead head is near frame centre", worst < 0.1, `worst |ndc| ${worst.toFixed(3)}`);
 
+  // (d) Thin horizontal roof slab: only +Y/-Y rays hit (< 5/7), MUST STILL flag enclosed.
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(6, 0.16, 6), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+  slab.name = "selftest-roof-slab";
+  const slabScene = new THREE.Group();
+  slabScene.add(slab);
+  slabScene.updateMatrixWorld(true);
+  const slabHits = enclosureHits(collectBlockMeshes(slabScene), { pos: [0, 0, 0], look: [0, 0, -5], fov: 46 });
+  const slabEnc = isEnclosedHits(slabHits);
+  ok("(d) camera inside thin roof slab flags enclosed despite < 5/7 rays", slabHits.length < ENCLOSE_MIN_HITS && slabEnc.enclosed, `${slabHits.length}/7 rays (${slabEnc.reason})`);
+
+  // (e) Seated posture without explicit headHeight resolves 1.24 + seated note.
+  const sitHh = effectiveHeadHeight({ id: "pak_sit", pos: [0, 0, 0], mode: "sit" });
+  ok("(e) seated actor defaults to 1.24m with warning", sitHh.hh === 1.24 && Boolean(sitHh.seatedNote), `hh=${sitHh.hh}`);
+
   console.log(pass ? "[PROBE SELF-TEST] ALL PASS" : "[PROBE SELF-TEST] FAILURES — fix the probe before using it");
   return pass;
 }
 
 // ---- main ----
-const args = process.argv.slice(2);
-if (args.includes("--self-test")) {
-  process.exit(selfTest() ? 0 : 1);
-}
-const storyArg = args.find((a) => !a.startsWith("--"));
-const opt = (name) => {
-  const i = args.indexOf(name);
-  return i >= 0 ? args[i + 1] : null;
-};
-if (!storyArg) {
-  console.error("Usage: node scripts/prebuild_probe.mjs <story.ts path> [--world <world.ts path>] [--self-test]");
-  process.exit(2);
-}
-const storyPath = path.resolve(storyArg);
-const worldPath = path.resolve(opt("--world") || path.join(path.dirname(storyPath), "world.ts"));
-// buildModel() loads "src/core/..." relative to the repo root.
-process.chdir(REPO_ROOT);
+export function runCli(args = process.argv.slice(2)) {
+  if (args.includes("--self-test")) {
+    return selfTest() ? 0 : 1;
+  }
+  const storyArg = args.find((a) => !a.startsWith("--"));
+  const opt = (name) => {
+    const i = args.indexOf(name);
+    return i >= 0 ? args[i + 1] : null;
+  };
+  if (!storyArg) {
+    console.error("Usage: node scripts/prebuild_probe.mjs <story.ts path> [--world <world.ts path>] [--self-test]");
+    return 2;
+  }
+  const storyPath = path.resolve(storyArg);
+  const worldPath = path.resolve(opt("--world") || path.join(path.dirname(storyPath), "world.ts"));
+  process.chdir(REPO_ROOT);
 
-const t0 = Date.now();
-console.log(`[PROBE] story=${path.relative(REPO_ROOT, storyPath)} world=${path.relative(REPO_ROOT, worldPath)}`);
-console.log("[PROBE] ADVISORY only — findings below, exit code is always 0.");
+  const t0 = Date.now();
+  console.log(`[PROBE] story=${path.relative(REPO_ROOT, storyPath)} world=${path.relative(REPO_ROOT, worldPath)}`);
+  console.log("[PROBE] ADVISORY only — findings below, exit code is always 0.");
 
-let storyMod = null;
-try {
-  storyMod = loadTsModule(storyPath);
-} catch (e) {
-  console.log(`[PROBE] FINDING: story.ts could not be executed (${e.message}) — no camera samples, both checks skipped.`);
-  console.log(`[PROBE] done in ${((Date.now() - t0) / 1000).toFixed(1)}s — 0 findings (probe itself could not run)`);
-  process.exit(0);
-}
-const samples = sampleCameras(storyMod);
-console.log(`[PROBE] ${samples.length} camera samples (u = 0 / 0.5 / 1 per shot)`);
-if (samples.length === 0) {
-  console.log("[PROBE] FINDING: no camera samples parsed from story.ts — both checks skipped.");
+  let storyMod = null;
+  try {
+    storyMod = loadTsModule(storyPath);
+  } catch (e) {
+    console.log(`[PROBE] FINDING: story.ts could not be executed (${e.message}) — no camera samples, both checks skipped.`);
+    console.log(`[PROBE] done in ${((Date.now() - t0) / 1000).toFixed(1)}s — 0 findings (probe itself could not run)`);
+    return 0;
+  }
+  const samples = sampleCameras(storyMod);
+  console.log(`[PROBE] ${samples.length} camera samples (u = 0 / 0.5 / 1 per shot)`);
+  if (samples.length === 0) {
+    console.log("[PROBE] FINDING: no camera samples parsed from story.ts — both checks skipped.");
+    console.log(`[PROBE] done in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+    return 0;
+  }
+
+  const { beats, shotBeats } = resolveBeats(storyPath, storyMod);
+
+  console.log(`\n[PROBE] Check 1 — NDC head-box (flag |ndc| > ${NDC_LIMIT})`);
+  const ndcRows = checkNdc(samples, beats, shotBeats);
+  let ndcFlags = 0;
+  for (const r of ndcRows) {
+    if (r.status === "FLAG") ndcFlags++;
+    console.log(`  S${r.shot} ${r.status} — ${r.reason}`);
+  }
+
+  console.log(`\n[PROBE] Check 2 — camera enclosure (flag >= ${ENCLOSE_MIN_HITS}/7 rays or thin-slab Y within ${ENCLOSE_DIST_M} m)`);
+  let encFlags = 0;
+  if (!fs.existsSync(worldPath)) {
+    console.log("  FINDING: no world.ts — enclosure check skipped (NDC check above still stands).");
+  } else {
+    const model = buildModel(worldPath);
+    for (const e of model.errors) console.log(`  [PROBE WARN] geometry model note: ${e}`);
+    console.log(`  geometry: ${model.houseGroups} house groups + ${model.boxes.length} boxes + ${model.rootGroup ? "real mesh scene" : "NO MESH SCENE"}${model.unreplayable.length ? `; unreplayable: ${model.unreplayable.join(" | ")}` : ""}`);
+    if (model.hasStreetCall && model.houseGroups === 0) {
+      console.log("  FINDING: street declared but replay produced 0 house groups — enclosure verdicts would be vacuous.");
+    }
+    const enc = checkEnclosure(samples, model);
+    if (enc.note) console.log(`  FINDING: ${enc.note}.`);
+    else console.log(`  raycastable meshes: ${enc.meshCount}`);
+    for (const r of enc.rows) {
+      if (r.status === "FLAG") encFlags++;
+      console.log(`  S${r.shot} ${r.status} — ${r.detail}`);
+    }
+    if (model.boxes.length > 0 && enc.meshCount === 0) {
+      console.log("  NOTE: boxes exist but no raycastable meshes — interior shells built with the episode-local box() helper are NOT replayed by buildModel, so Check 2 cannot see them.");
+    }
+  }
+
+  console.log(`\n[PROBE] summary: Check 1 (NDC) ${ndcFlags} flag(s), Check 2 (enclosure) ${encFlags} flag(s) — advisory, fix at the builder's judgement.`);
   console.log(`[PROBE] done in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
-  process.exit(0);
+  return 0;
 }
 
-const { beats, shotBeats } = resolveBeats(storyPath, storyMod);
-
-// ---- Check 1 ----
-console.log(`\n[PROBE] Check 1 — NDC head-box (flag |ndc| > ${NDC_LIMIT})`);
-const ndcRows = checkNdc(samples, beats, shotBeats);
-let ndcFlags = 0;
-for (const r of ndcRows) {
-  if (r.status === "FLAG") ndcFlags++;
-  console.log(`  S${r.shot} ${r.status} — ${r.reason}`);
+if (
+  Boolean(process.argv[1]) &&
+  path.basename(process.argv[1]).toLowerCase() === "prebuild_probe.mjs"
+) {
+  process.exit(runCli(process.argv.slice(2)));
 }
-
-// ---- Check 2 ----
-console.log(`\n[PROBE] Check 2 — camera enclosure (flag >= ${ENCLOSE_MIN_HITS}/7 rays within ${ENCLOSE_DIST_M} m)`);
-let encFlags = 0;
-if (!fs.existsSync(worldPath)) {
-  console.log("  FINDING: no world.ts — enclosure check skipped (NDC check above still stands).");
-} else {
-  const model = buildModel(worldPath);
-  for (const e of model.errors) console.log(`  [PROBE WARN] geometry model note: ${e}`);
-  console.log(`  geometry: ${model.houseGroups} house groups + ${model.boxes.length} boxes + ${model.rootGroup ? "real mesh scene" : "NO MESH SCENE"}${model.unreplayable.length ? `; unreplayable: ${model.unreplayable.join(" | ")}` : ""}`);
-  if (model.hasStreetCall && model.houseGroups === 0) {
-    console.log("  FINDING: street declared but replay produced 0 house groups — enclosure verdicts would be vacuous.");
-  }
-  const enc = checkEnclosure(samples, model);
-  if (enc.note) console.log(`  FINDING: ${enc.note}.`);
-  else console.log(`  raycastable meshes: ${enc.meshCount}`);
-  for (const r of enc.rows) {
-    if (r.status === "FLAG") encFlags++;
-    console.log(`  S${r.shot} ${r.status} — ${r.detail}`);
-  }
-  if (model.boxes.length > 0 && enc.meshCount === 0) {
-    console.log("  NOTE: boxes exist but no raycastable meshes — interior shells built with the episode-local box() helper are NOT replayed by buildModel, so Check 2 cannot see them.");
-  }
-}
-
-console.log(`\n[PROBE] summary: Check 1 (NDC) ${ndcFlags} flag(s), Check 2 (enclosure) ${encFlags} flag(s) — advisory, fix at the builder's judgement.`);
-console.log(`[PROBE] done in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
-process.exit(0);

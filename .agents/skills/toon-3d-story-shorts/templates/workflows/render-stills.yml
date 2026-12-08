@@ -21,6 +21,10 @@ on:
         description: "Optional repo path to a style-lab sweep JSON ({variants:[{id,props}]}): every frame x every variant in ONE job (L167). Empty = one variant."
         required: false
         default: ""
+      gl:
+        description: "Chromium GL backend (swangle or angle-egl)"
+        required: false
+        default: "swangle"
       dispatch_id:
         description: "Unique id set by scripts/check_and_render.py (<agent>-<uuid>); shown in the run name so each agent waits on its own run"
         required: false
@@ -44,10 +48,16 @@ jobs:
           key: remotion-browser-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Ensure headless Chrome for Remotion
         run: npx remotion browser ensure
+      - name: Mesa software GL (llvmpipe) for angle-egl
+        if: ${{ inputs.gl != '' && inputs.gl != 'swangle' && inputs.gl != 'swiftshader' }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libegl-mesa0 libgl1-mesa-dri libgles2
       - name: Render stills
         env:
           COMP: ${{ inputs.comp }}
           SWEEP: ${{ inputs.sweep }}
+          GL: ${{ inputs.gl }}
         run: node scripts/render-still.mjs out/stills/s_ "${{ inputs.frames }}" "${{ inputs.scale }}"
       - uses: actions/upload-artifact@v4
         with:

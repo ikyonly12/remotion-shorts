@@ -297,8 +297,12 @@ export const cardLightAngle = (sunDir: THREE.Vector3, camRight: THREE.Vector3, m
   return Math.round(Math.atan2(sy, sx) / (Math.PI / 4)) * (Math.PI / 4);
 };
 
-const tier = (d: number): [number, number, number] =>
-  d < 3.2 ? [1800, 3000, 3.0] : d < 6.5 ? [1080, 1800, 1.8] : d < 16 ? [480, 800, 0.8] : [240, 400, 0.4];
+const tier = (d: number): [number, number, number] => {
+  if ((globalThis as { __STORY_DRAFT_MODE?: boolean }).__STORY_DRAFT_MODE) {
+    return d < 5.0 ? [720, 1200, 1.2] : [360, 600, 0.6];
+  }
+  return d < 3.2 ? [1800, 3000, 3.0] : d < 6.5 ? [1080, 1800, 1.8] : d < 16 ? [480, 800, 0.8] : [240, 400, 0.4];
+};
 
 const blobHex = (light: LightKey) => {
   const c = LIGHTS[light].blob;

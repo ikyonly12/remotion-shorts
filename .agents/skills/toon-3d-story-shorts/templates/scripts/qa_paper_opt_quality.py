@@ -15,6 +15,7 @@ Image maths only (no rendering). Exit 1 when the baseline itself is missing or -
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor
 import glob
 import json
 import os
@@ -29,66 +30,122 @@ QUALITY = os.path.join(ROOT, "config", "paper_quality.json")
 
 def ssim(a: np.ndarray, b: np.ndarray) -> float:
     """Gaussian SSIM (Wang 2004, sigma 1.5) on luma in [0, 255]."""
-    a, b = a.astype(np.float64), b.astype(np.float64)
-    c1, c2 = (0.01 * 255) ** 2, (0.03 * 255) ** 2
+    # float32 keeps GaussianBlur SSE/AVX2 vectorized (~3-4x faster than float64 on HD frames) with <1e-5 diff
+    a, b = a.astype(np.float32), b.astype(np.float32)
+    c1, c2 = np.float32((0.01 * 255) ** 2), np.float32((0.03 * 255) ** 2)
     g = lambda x: cv2.GaussianBlur(x, (11, 11), 1.5)  # noqa: E731
     ma, mb = g(a), g(b)
     va, vb, cov = g(a * a) - ma * ma, g(b * b) - mb * mb, g(a * b) - ma * mb
     m = ((2 * ma * mb + c1) * (2 * cov + c2)) / ((ma * ma + mb * mb + c1) * (va + vb + c2))
-    return float(m.mean())
+    return float(m.mean(dtype=np.float64))
+
+
+def _de2000_core(lab1: np.ndarray, lab2: np.ndarray) -> np.ndarray:
+    """Exact CIEDE2000 kernel (Sharma 2005) without pow(7) or radians/degrees overhead."""
+    dtype = lab1.dtype if np.issubdtype(lab1.dtype, np.floating) else np.float64
+    f25_7 = dtype.type(25.0 ** 7)
+    deg2rad = dtype.type(np.pi / 180.0)
+    rad2deg = dtype.type(180.0 / np.pi)
+    L1, a1, b1 = lab1[..., 0], lab1[..., 1], lab1[..., 2]
+    L2, a2, b2 = lab2[..., 0], lab2[..., 1], lab2[..., 2]
+    C1, C2 = np.sqrt(a1 * a1 + b1 * b1), np.sqrt(a2 * a2 + b2 * b2)
+    Cm = (C1 + C2) * dtype.type(0.5)
+    Cm2 = Cm * Cm
+    Cm7 = Cm2 * Cm2 * Cm2 * Cm
+    G = dtype.type(0.5) * (dtype.type(1.0) - np.sqrt(Cm7 / (Cm7 + f25_7)))
+    a1p, a2p = (dtype.type(1.0) + G) * a1, (dtype.type(1.0) + G) * a2
+    C1p, C2p = np.sqrt(a1p * a1p + b1 * b1), np.sqrt(a2p * a2p + b2 * b2)
+    h1p = (np.arctan2(b1, a1p) * rad2deg) % dtype.type(360.0)
+    h2p = (np.arctan2(b2, a2p) * rad2deg) % dtype.type(360.0)
+    dLp, dCp = L2 - L1, C2p - C1p
+    dh = h2p - h1p
+    cprod = C1p * C2p
+    zero = dtype.type(0.0)
+    dh = np.where(cprod == zero, zero, np.where(dh > dtype.type(180.0), dh - dtype.type(360.0), np.where(dh < dtype.type(-180.0), dh + dtype.type(360.0), dh)))
+    dHp = dtype.type(2.0) * np.sqrt(cprod) * np.sin(dh * (dtype.type(0.5) * deg2rad))
+    Lpm, Cpm = (L1 + L2) * dtype.type(0.5), (C1p + C2p) * dtype.type(0.5)
+    hs = h1p + h2p
+    hpm = np.where(cprod == zero, hs, np.where(np.abs(h1p - h2p) > dtype.type(180.0), np.where(hs < dtype.type(360.0), (hs + dtype.type(360.0)) * dtype.type(0.5), (hs - dtype.type(360.0)) * dtype.type(0.5)), hs * dtype.type(0.5)))
+    T = (dtype.type(1.0) - dtype.type(0.17) * np.cos((hpm - dtype.type(30.0)) * deg2rad)
+         + dtype.type(0.24) * np.cos((dtype.type(2.0) * hpm) * deg2rad)
+         + dtype.type(0.32) * np.cos((dtype.type(3.0) * hpm + dtype.type(6.0)) * deg2rad)
+         - dtype.type(0.20) * np.cos((dtype.type(4.0) * hpm - dtype.type(63.0)) * deg2rad))
+    u = (hpm - dtype.type(275.0)) * dtype.type(0.04)
+    dth = dtype.type(30.0) * np.exp(-(u * u))
+    Cpm2 = Cpm * Cpm
+    Cpm7 = Cpm2 * Cpm2 * Cpm2 * Cpm
+    Rc = dtype.type(2.0) * np.sqrt(Cpm7 / (Cpm7 + f25_7))
+    L50 = Lpm - dtype.type(50.0)
+    L50_2 = L50 * L50
+    Sl = dtype.type(1.0) + dtype.type(0.015) * L50_2 / np.sqrt(dtype.type(20.0) + L50_2)
+    Sc, Sh = dtype.type(1.0) + dtype.type(0.045) * Cpm, dtype.type(1.0) + dtype.type(0.015) * Cpm * T
+    Rt = -np.sin((dtype.type(2.0) * dth) * deg2rad) * Rc
+    tC, tH = dCp / Sc, dHp / Sh
+    return np.sqrt(np.maximum(zero, (dLp / Sl) ** 2 + tC * tC + tH * tH + Rt * tC * tH))
 
 
 def de2000(lab1: np.ndarray, lab2: np.ndarray) -> np.ndarray:
-    """CIEDE2000 per pixel (Sharma 2005), lab = float L* a* b*."""
-    L1, a1, b1 = lab1[..., 0], lab1[..., 1], lab1[..., 2]
-    L2, a2, b2 = lab2[..., 0], lab2[..., 1], lab2[..., 2]
-    C1, C2 = np.hypot(a1, b1), np.hypot(a2, b2)
-    Cm = (C1 + C2) / 2
-    G = 0.5 * (1 - np.sqrt(Cm ** 7 / (Cm ** 7 + 25.0 ** 7)))
-    a1p, a2p = (1 + G) * a1, (1 + G) * a2
-    C1p, C2p = np.hypot(a1p, b1), np.hypot(a2p, b2)
-    h1p = np.degrees(np.arctan2(b1, a1p)) % 360
-    h2p = np.degrees(np.arctan2(b2, a2p)) % 360
-    dLp, dCp = L2 - L1, C2p - C1p
-    dh = h2p - h1p
-    dh = np.where(C1p * C2p == 0, 0, np.where(dh > 180, dh - 360, np.where(dh < -180, dh + 360, dh)))
-    dHp = 2 * np.sqrt(C1p * C2p) * np.sin(np.radians(dh / 2))
-    Lpm, Cpm = (L1 + L2) / 2, (C1p + C2p) / 2
-    hs = h1p + h2p
-    hpm = np.where(C1p * C2p == 0, hs, np.where(np.abs(h1p - h2p) > 180, np.where(hs < 360, (hs + 360) / 2, (hs - 360) / 2), hs / 2))
-    T = 1 - 0.17 * np.cos(np.radians(hpm - 30)) + 0.24 * np.cos(np.radians(2 * hpm)) + 0.32 * np.cos(np.radians(3 * hpm + 6)) - 0.20 * np.cos(np.radians(4 * hpm - 63))
-    dth = 30 * np.exp(-(((hpm - 275) / 25) ** 2))
-    Rc = 2 * np.sqrt(Cpm ** 7 / (Cpm ** 7 + 25.0 ** 7))
-    Sl = 1 + 0.015 * (Lpm - 50) ** 2 / np.sqrt(20 + (Lpm - 50) ** 2)
-    Sc, Sh = 1 + 0.045 * Cpm, 1 + 0.015 * Cpm * T
-    Rt = -np.sin(np.radians(2 * dth)) * Rc
-    return np.sqrt((dLp / Sl) ** 2 + (dCp / Sc) ** 2 + (dHp / Sh) ** 2 + Rt * (dCp / Sc) * (dHp / Sh))
+    """CIEDE2000 per pixel (Sharma 2005), lab = float L* a* b* (L2-chunked on large 1D pixel slices)."""
+    if lab1.ndim == 2 and lab1.shape[0] > 65536:
+        out = np.empty(lab1.shape[0], dtype=lab1.dtype)
+        for i in range(0, lab1.shape[0], 65536):
+            j = min(i + 65536, lab1.shape[0])
+            out[i:j] = _de2000_core(lab1[i:j], lab2[i:j])
+        return out
+    return _de2000_core(lab1, lab2)
 
 
-def lab(img_bgr: np.ndarray) -> np.ndarray:
-    x = cv2.cvtColor(img_bgr.astype(np.float32) / 255.0, cv2.COLOR_BGR2LAB)   # float input -> L 0..100, a/b real
-    return x.astype(np.float64)
+def lab(img_bgr: np.ndarray, dtype=np.float64) -> np.ndarray:
+    x = cv2.cvtColor(img_bgr.astype(np.float32) * np.float32(1.0 / 255.0), cv2.COLOR_BGR2LAB)   # float input -> L 0..100, a/b real
+    return x if dtype == np.float32 else x.astype(dtype)
 
 
 def compare(pa: str, pb: str) -> dict:
     a, b = cv2.imread(pa), cv2.imread(pb)
     if a is None or b is None or a.shape != b.shape:
         return {"ok": False, "why": f"unreadable or size mismatch {None if a is None else a.shape} vs {None if b is None else b.shape}"}
-    d = de2000(lab(a), lab(b))
+    diff_mask = np.any(a != b, axis=2)
+    n_nz = int(np.count_nonzero(diff_mask))
+    if n_nz == 0:
+        return {"ok": True, "ssim": 1.0, "de_mean": 0.0, "de_p99": 0.0}
+    total_px = a.shape[0] * a.shape[1]
+    # Reshape as 1-row image (1, n_nz, 3) so OpenCV cvtColor uses SIMD vector loop across columns, not per-row overhead
+    ad = lab(a[diff_mask].reshape(1, n_nz, 3), dtype=np.float32)[0]
+    bd = lab(b[diff_mask].reshape(1, n_nz, 3), dtype=np.float32)[0]
+    d_nz = de2000(ad, bd)
+    de_mean = float(d_nz.sum(dtype=np.float64) / total_px)
+    n_zero = total_px - n_nz
+    pos = 0.99 * (total_px - 1)
+    k0 = int(pos)
+    k1 = min(k0 + 1, total_px - 1)
+    frac = pos - k0
+    if k1 < n_zero:
+        de_p99 = 0.0
+    else:
+        idx0, idx1 = k0 - n_zero, k1 - n_zero
+        if k1 == k0 or idx0 < 0:
+            v1 = float(np.partition(d_nz, idx1)[idx1])
+            de_p99 = v1 if k1 == k0 else frac * v1
+        else:
+            part = np.partition(d_nz, (idx0, idx1))
+            de_p99 = float(part[idx0]) * (1.0 - frac) + float(part[idx1]) * frac
     return {"ok": True, "ssim": ssim(cv2.cvtColor(a, cv2.COLOR_BGR2GRAY), cv2.cvtColor(b, cv2.COLOR_BGR2GRAY)),
-            "de_mean": float(d.mean()), "de_p99": float(np.percentile(d, 99))}
+            "de_mean": de_mean, "de_p99": de_p99}
+
+
+def _worker_init() -> None:
+    cv2.setNumThreads(1)
+
+
+def _compare_pair(pair: tuple[str, str]) -> dict:
+    return compare(pair[0], pair[1])
 
 
 def frames(d: str) -> dict[str, str]:
     return {os.path.basename(p): p for p in sorted(glob.glob(os.path.join(d, "*.png")))}
 
 
-def judge_sets(base: dict[str, str], cand: dict[str, str], band: dict) -> tuple[list[dict], dict]:
-    """Per frame metrics of cand vs base (common names); issues when the WORST frame breaks the band."""
-    common = sorted(set(base) & set(cand))
-    if not common:
-        return [{"code": "PAPER_OPT_NO_FRAMES", "why": "no frame in common with the baseline"}], {}
-    ms = [compare(base[n], cand[n]) for n in common]
+def _score_metrics(ms: list[dict], band: dict) -> tuple[list[dict], dict]:
     bad = [m for m in ms if not m["ok"]]
     if bad:
         return [{"code": "PAPER_OPT_QUALITY_LOSS", "why": bad[0]["why"]}], {}
@@ -104,6 +161,21 @@ def judge_sets(base: dict[str, str], cand: dict[str, str], band: dict) -> tuple[
     return iss, s
 
 
+def judge_sets(base: dict[str, str], cand: dict[str, str], band: dict) -> tuple[list[dict], dict]:
+    """Per frame metrics of cand vs base (common names); issues when the WORST frame breaks the band."""
+    common = sorted(set(base) & set(cand))
+    if not common:
+        return [{"code": "PAPER_OPT_NO_FRAMES", "why": "no frame in common with the baseline"}], {}
+    pairs = [(base[n], cand[n]) for n in common]
+    workers = min(len(pairs), os.cpu_count() or 4, 8)
+    if workers > 2 and os.path.getsize(pairs[0][0]) > 200_000:
+        with ProcessPoolExecutor(max_workers=workers, initializer=_worker_init) as pool:
+            ms = list(pool.map(_compare_pair, pairs))
+    else:
+        ms = [compare(pa, pb) for pa, pb in pairs]
+    return _score_metrics(ms, band)
+
+
 def bench(out_dir: str, band: dict) -> int:
     summ = json.load(open(os.path.join(out_dir, "bench_summary.json"), encoding="utf-8"))
     base_id = summ["grid"]["baseline"]
@@ -114,15 +186,16 @@ def bench(out_dir: str, band: dict) -> int:
     ref_id = grid_now.get("quality_ref") or summ["grid"].get("quality_ref") or base_id
     res = summ["results"]
     verdicts, rc = {}, 0
+    jobs: list[tuple[str, str, dict[str, str], dict[str, str], str]] = []
     if ref_id != base_id:
         for v in summ["variants"]:
             cid, comp = v["label"].split("__", 1)
             if cid != base_id or not res.get(v["label"], {}).get("ok") or not res.get(f"{ref_id}__{comp}", {}).get("ok"):
                 continue
-            iss, s = judge_sets(frames(os.path.join(out_dir, f"bench-{ref_id}__{comp}")), frames(os.path.join(out_dir, f"bench-{v['label']}")), band)
-            if iss:
-                print(f"  [PAPER_OPT_BASELINE_DRIFT] production {v['label']} differs from the one-tab reference (ssim {s['ssim_min']:.4f}, "
-                      f"p99 dE00 {s['de_p99_max']:.2f}) — the CURRENT render setup is not deterministic on {comp}; FIX: adopt an EQUAL config")
+            f_ref = frames(os.path.join(out_dir, f"bench-{ref_id}__{comp}"))
+            f_cand = frames(os.path.join(out_dir, f"bench-{v['label']}"))
+            jobs.append(("drift", v["label"], f_ref, f_cand, comp))
+    cand_meta: list[tuple[str, str, float]] = []
     for v in summ["variants"]:
         cid, comp = v["label"].split("__", 1)
         if cid in (base_id, ref_id):
@@ -137,14 +210,47 @@ def bench(out_dir: str, band: dict) -> int:
             print(f"[PAPER_OPT_NO_FRAMES] {v['label']}: {str(rc_.get('error', 'no artifact'))[:120]}")
             verdicts[v["label"]] = {"accepted": False, "why": "no frames"}
             continue
-        iss, s = judge_sets(frames(os.path.join(out_dir, f"bench-{ref_label}")), frames(os.path.join(out_dir, f"bench-{v['label']}")), band)
+        f_ref = frames(os.path.join(out_dir, f"bench-{ref_label}"))
+        f_cand = frames(os.path.join(out_dir, f"bench-{v['label']}"))
         speed = rb["s_per_frame"] / rc_["s_per_frame"]
-        ok = not iss
-        verdicts[v["label"]] = {"accepted": ok and speed > 1.0, "speedup": round(speed, 3), **{k: round(x, 4) for k, x in s.items()},
-                                "issues": iss}
-        tag = "EQUAL" if ok else "LOSS"
-        print(f"  {v['label']:<34} {speed:5.2f}x  {tag:5} " + (f"ssim {s['ssim_min']:.4f} dE {s['de_mean_max']:.2f} p99 {s['de_p99_max']:.2f}" if s else "")
-              + "".join(f"\n    [{i['code']}] {i['why']} — FIX: reject this config (quality first) or fix what it drops" for i in iss))
+        jobs.append(("cand", v["label"], f_ref, f_cand, comp))
+        cand_meta.append((v["label"], comp, speed))
+    speed_by_label = {lbl: spd for lbl, _, spd in cand_meta}
+
+    # Fan out all image-pair comparisons across one process pool to avoid repeated Windows spawn overhead.
+    flat_pairs: list[tuple[str, str]] = []
+    job_slices: list[tuple[str, str, str, int, int, bool]] = []
+    for kind, lbl, f_ref, f_cand, comp in jobs:
+        common = sorted(set(f_ref) & set(f_cand))
+        start = len(flat_pairs)
+        for n in common:
+            flat_pairs.append((f_ref[n], f_cand[n]))
+        job_slices.append((kind, lbl, comp, start, len(common), bool(common)))
+    all_ms: list[dict] = []
+    if flat_pairs:
+        for k in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+            os.environ.setdefault(k, "1")
+        workers = min(len(flat_pairs), os.cpu_count() or 4, 6)
+        with ProcessPoolExecutor(max_workers=workers, initializer=_worker_init) as pool:
+            all_ms = list(pool.map(_compare_pair, flat_pairs, chunksize=max(2, len(flat_pairs) // (workers * 3))))
+
+    for kind, lbl, comp, start, count, has_common in job_slices:
+        if not has_common:
+            iss, s = [{"code": "PAPER_OPT_NO_FRAMES", "why": "no frame in common with the baseline"}], {}
+        else:
+            iss, s = _score_metrics(all_ms[start:start + count], band)
+        if kind == "drift":
+            if iss:
+                print(f"  [PAPER_OPT_BASELINE_DRIFT] production {lbl} differs from the one-tab reference (ssim {s['ssim_min']:.4f}, "
+                      f"p99 dE00 {s['de_p99_max']:.2f}) — the CURRENT render setup is not deterministic on {comp}; FIX: adopt an EQUAL config")
+        else:
+            speed = speed_by_label[lbl]
+            ok = not iss
+            verdicts[lbl] = {"accepted": ok and speed > 1.0, "speedup": round(speed, 3), **{k: round(x, 4) for k, x in s.items()},
+                             "issues": iss}
+            tag = "EQUAL" if ok else "LOSS"
+            print(f"  {lbl:<34} {speed:5.2f}x  {tag:5} " + (f"ssim {s['ssim_min']:.4f} dE {s['de_mean_max']:.2f} p99 {s['de_p99_max']:.2f}" if s else "")
+                  + "".join(f"\n    [{i['code']}] {i['why']} — FIX: reject this config (quality first) or fix what it drops" for i in iss))
     json.dump(verdicts, open(os.path.join(out_dir, "opt_quality.json"), "w", encoding="utf-8"), indent=1)
     acc = sorted(((x["speedup"], k) for k, x in verdicts.items() if x["accepted"]), reverse=True)
     print(f"[PAPER_OPT_QUALITY] accepted (faster + equal): {', '.join(f'{k} {s:.2f}x' for s, k in acc) or 'none'}")

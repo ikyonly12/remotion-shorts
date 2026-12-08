@@ -17,17 +17,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import { build } from "esbuild";
+import { fileURLToPath } from "node:url";
+import { loadBundledPaperModule } from "./lib/paper_bundle.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 
 async function load() {
-  const out = path.join(ROOT, "out", `.paper_print_${process.pid}.mjs`);
-  fs.mkdirSync(path.dirname(out), { recursive: true });
-  await build({ entryPoints: [path.join(ROOT, "src/core/paperPrint.ts")], bundle: true, platform: "node", format: "esm", outfile: out, logLevel: "error" });
-  try { return await import(pathToFileURL(out).href); } finally { fs.rmSync(out, { force: true }); }
+  return loadBundledPaperModule("src/core/paperPrint.ts");
 }
 
 /** per-tile stats from RGBA pixels */

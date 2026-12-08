@@ -9,6 +9,7 @@ import * as THREE from "three";
 import { puffs, rng, type PaperKit } from "./paperWorld";
 import { stepped } from "./paperMotion";
 import { PAL } from "./paperStylePack";
+import { isHeadlessPaperGeom } from "./paperHeadless";
 
 export type BatikPattern = "kawung" | "parang" | "truntum" | "mega_mendung";
 export type BatikColors = { bg: string; fg: string; accent: string };
@@ -65,24 +66,26 @@ export function batikTexture(p: BatikPattern, c: BatikColors, tile_m = 0.5, px =
   const key = `${p}:${c.bg}:${c.fg}:${c.accent}:${tile_m}:${px}`;
   const hit = texCache.get(key);
   if (hit) return hit;
-  const cols = [hex(c.bg), hex(c.fg), hex(c.accent)];
-  const r = rng(p.length * 977 + px);
   const cv = document.createElement("canvas");
   cv.width = cv.height = px;
-  const ctx = cv.getContext("2d")!;
-  const img = ctx.createImageData(px, px);
-  for (let y = 0; y < px; y++) for (let x = 0; x < px; x++) {
-    // 2x2 supersample so the motif edges are clean but still a little "canting" wax-uneven (tiny seeded jitter)
-    let acc = [0, 0, 0];
-    for (const [sx, sy] of [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) {
-      const k = motif(p, (x + sx) / px, (y + sy) / px);
-      acc = acc.map((v, i) => v + cols[k][i]);
+  if (!isHeadlessPaperGeom()) {
+    const cols = [hex(c.bg), hex(c.fg), hex(c.accent)];
+    const r = rng(p.length * 977 + px);
+    const ctx = cv.getContext("2d")!;
+    const img = ctx.createImageData(px, px);
+    for (let y = 0; y < px; y++) for (let x = 0; x < px; x++) {
+      // 2x2 supersample so the motif edges are clean but still a little "canting" wax-uneven (tiny seeded jitter)
+      let acc = [0, 0, 0];
+      for (const [sx, sy] of [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) {
+        const k = motif(p, (x + sx) / px, (y + sy) / px);
+        acc = acc.map((v, i) => v + cols[k][i]);
+      }
+      const wax = 1 - 0.05 * r();
+      const i = (y * px + x) * 4;
+      img.data[i] = (acc[0] / 4) * wax; img.data[i + 1] = (acc[1] / 4) * wax; img.data[i + 2] = (acc[2] / 4) * wax; img.data[i + 3] = 255;
     }
-    const wax = 1 - 0.05 * r();
-    const i = (y * px + x) * 4;
-    img.data[i] = (acc[0] / 4) * wax; img.data[i + 1] = (acc[1] / 4) * wax; img.data[i + 2] = (acc[2] / 4) * wax; img.data[i + 3] = 255;
+    ctx.putImageData(img, 0, 0);
   }
-  ctx.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(cv);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(1 / tile_m, 1 / tile_m);

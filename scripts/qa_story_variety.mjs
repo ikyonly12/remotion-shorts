@@ -117,35 +117,45 @@ function printHistory(cfg) {
   }
 }
 
-const arg = process.argv[2];
-if (!arg) { console.error("Usage: node scripts/qa_story_variety.mjs <slug>|--history|--self-test"); process.exit(2); }
-if (arg === "--self-test") { selfTest(); process.exit(0); }
-const cfg = loadConfig(ROOT);
-if (arg === "--history") { printHistory(cfg); process.exit(0); }
+export function runCli(argv = process.argv.slice(2)) {
+  const arg = argv[0];
+  if (!arg) { console.error("Usage: node scripts/qa_story_variety.mjs <slug>|--history|--self-test"); return 2; }
+  if (arg === "--self-test") { selfTest(); return 0; }
+  const cfg = loadConfig(ROOT);
+  if (arg === "--history") { printHistory(cfg); return 0; }
 
-const slug = path.basename(arg.replace(/[\\/]+$/, ""));
-const dir = path.join(SERIES, slug);
-if (!fs.existsSync(dir)) { console.error(`[STORY VARIETY] no such episode folder ${dir}`); process.exit(2); }
-if (cfg.formatsCfg.legacy.episodes.includes(slug)) {
-  console.log(`[STORY VARIETY] ${slug} is a classified legacy episode — not gated (it feeds history for the next episode).`);
-  process.exit(0);
+  const slug = path.basename(arg.replace(/[\\/]+$/, ""));
+  const dir = path.join(SERIES, slug);
+  if (!fs.existsSync(dir)) { console.error(`[STORY VARIETY] no such episode folder ${dir}`); return 2; }
+  if (cfg.formatsCfg.legacy.episodes.includes(slug)) {
+    console.log(`[STORY VARIETY] ${slug} is a classified legacy episode — not gated (it feeds history for the next episode).`);
+    return 0;
+  }
+  const fp = path.join(dir, "FORMAT.json");
+  if (!fs.existsSync(fp)) {
+    console.error(`[FORMAT_UNDECLARED] ${path.relative(ROOT, dir)}/FORMAT.json is missing. Run: node scripts/plan_episode.mjs --channel <id> --slug ${slug}`);
+    return 1;
+  }
+  const decl = readJson(fp);
+  const declErrors = validateDeclaration({ ...decl, slug });
+  if (declErrors.length) { console.error(declErrors.join("\n")); return 1; }
+  const history = buildHistory(ROOT, cfg, { excludeSlug: slug });
+  const measured = measureEpisode(SERIES, slug);
+  const { errors, warnings } = evaluate(cfg, history, { ...decl, slug }, measured);
+  console.log(`[STORY VARIETY] ${slug} · channel ${decl.channel} · format ${decl.format} · look ${decl.look} · ${measured ? "structure measured" : "pre-production (declaration only — story.ts/voice not written yet)"}`);
+  for (const w of warnings) console.log("  WARN", w);
+  if (errors.length) {
+    for (const e of errors) console.error("  FAIL", e);
+    console.error(`\n[STORY VARIETY FAIL] ${errors.length} violation(s). Fix the episode or re-plan: node scripts/plan_episode.mjs --channel ${decl.channel}`);
+    return 1;
+  }
+  console.log("[STORY VARIETY PASS]");
+  return 0;
 }
-const fp = path.join(dir, "FORMAT.json");
-if (!fs.existsSync(fp)) {
-  console.error(`[FORMAT_UNDECLARED] ${path.relative(ROOT, dir)}/FORMAT.json is missing. Run: node scripts/plan_episode.mjs --channel <id> --slug ${slug}`);
-  process.exit(1);
+
+if (
+  Boolean(process.argv[1]) &&
+  path.basename(process.argv[1]).toLowerCase() === "qa_story_variety.mjs"
+) {
+  process.exit(runCli(process.argv.slice(2)));
 }
-const decl = readJson(fp);
-const declErrors = validateDeclaration({ ...decl, slug });
-if (declErrors.length) { console.error(declErrors.join("\n")); process.exit(1); }
-const history = buildHistory(ROOT, cfg, { excludeSlug: slug });
-const measured = measureEpisode(SERIES, slug);
-const { errors, warnings } = evaluate(cfg, history, { ...decl, slug }, measured);
-console.log(`[STORY VARIETY] ${slug} · channel ${decl.channel} · format ${decl.format} · look ${decl.look} · ${measured ? "structure measured" : "pre-production (declaration only — story.ts/voice not written yet)"}`);
-for (const w of warnings) console.log("  WARN", w);
-if (errors.length) {
-  for (const e of errors) console.error("  FAIL", e);
-  console.error(`\n[STORY VARIETY FAIL] ${errors.length} violation(s). Fix the episode or re-plan: node scripts/plan_episode.mjs --channel ${decl.channel}`);
-  process.exit(1);
-}
-console.log("[STORY VARIETY PASS]");

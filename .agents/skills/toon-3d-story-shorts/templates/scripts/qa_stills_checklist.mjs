@@ -152,11 +152,17 @@ function kindForLocation(loc) {
   return "generic";
 }
 
+function compactPrompt(text, maxLen = 96) {
+  const s = String(text ?? "").replace(/\s+/g, " ").trim();
+  return s.length <= maxLen ? s : `${s.slice(0, maxLen - 3)}...`;
+}
+
 function cmdInit(args) {
   const breakdownPath = args["--breakdown"];
   const storyPath = args["--story"];
   const outPath = args["--out"];
-  assert.ok(breakdownPath && outPath, "Usage: qa_stills_checklist.mjs init --breakdown <bd.ts> [--story <story.ts>] [--slug <slug>] --out <checklist.json>");
+  const compact = Boolean(args["--compact"]);
+  assert.ok(breakdownPath && outPath, "Usage: qa_stills_checklist.mjs init --breakdown <bd.ts> [--story <story.ts>] [--slug <slug>] [--compact] --out <checklist.json>");
   const bdMod = loadTsModule(breakdownPath);
   const breakdown = bdMod.STORY_BREAKDOWN || bdMod.BREAKDOWN;
   assert.ok(breakdown, `Expected ${breakdownPath} to export STORY_BREAKDOWN or BREAKDOWN`);
@@ -173,6 +179,7 @@ function cmdInit(args) {
     const kind = kindForLocation(loc);
     const checks = [...COMMON_CHECKS, ...(KIND_CHECKS[kind] ?? [])].map((c) => ({
       ...c,
+      text: compact ? compactPrompt(c.text) : c.text,
       verdict: null,
       frame: null,
       note: "",
@@ -217,8 +224,8 @@ function cmdInit(args) {
         const kind = propKinds.get(sh.subject);
         const shotChecks = [
           isActor
-            ? { id: "hero_visible", must: "see", text: `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.`, verdict: null, frame: null, note: "" }
-            : { id: "subject_visible", must: "see", text: `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'${kind ? `, kind ${kind}` : ""}): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.`, verdict: null, frame: null, note: "" },
+            ? { id: "hero_visible", must: "see", text: compact ? `S${sh.id} (f${sh.a}-${sh.b}, '${sh.subject}'): full face visible, no crop/occlusion.` : `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.`, verdict: null, frame: null, note: "" }
+            : { id: "subject_visible", must: "see", text: compact ? `S${sh.id} (f${sh.a}-${sh.b}, '${sh.subject}'): full prop/board visible & legible.` : `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'${kind ? `, kind ${kind}` : ""}): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.`, verdict: null, frame: null, note: "" },
         ];
         // L-MUS-009: riding shots get a second per-shot check — the rider's
         // hands must be ON the handlebar grips, not dangling (mau-uduk-gak
@@ -226,7 +233,7 @@ function cmdInit(args) {
         // (or carry a ride mode on the shot).
         const riding = /_moto$/.test(sh.subject ?? "") || sh.mode === "ride_moto" || sh.mode === "ride_bike";
         if (riding) {
-          shotChecks.push({ id: "rider_hands_on_grips", must: "see", text: `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'): the rider's BOTH hands are visibly ON the handlebar grips — fingers at the bar ends, arms reaching forward to the grips. Dangling arms / hands at hip height / "no-hands freestyle" = FAIL (L-MUS-009; the [RIDER_GRIP] gate in qa_rider_grip.mjs enforces this in code — this check is the human-eye confirmation on the still).`, verdict: null, frame: null, note: "" });
+          shotChecks.push({ id: "rider_hands_on_grips", must: "see", text: compact ? `S${sh.id}: both hands on handlebar grips.` : `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'): the rider's BOTH hands are visibly ON the handlebar grips — fingers at the bar ends, arms reaching forward to the grips. Dangling arms / hands at hip height / "no-hands freestyle" = FAIL (L-MUS-009; the [RIDER_GRIP] gate in qa_rider_grip.mjs enforces this in code — this check is the human-eye confirmation on the still).`, verdict: null, frame: null, note: "" });
         }
         // L-MUS-010: wide outdoor shots get a pole-tip check — a utility
         // pole standing just outside the frame leaves only its black
@@ -236,7 +243,7 @@ function cmdInit(args) {
         // fully in frame or fully out — never a lone tip at the edge.
         const wideOutdoor = /street|bend|lapangan|gang|jalan/.test(sh.scene ?? "") && (sh.light === "day" || sh.light === "golden");
         if (wideOutdoor) {
-          shotChecks.push({ id: "no_pole_tip_at_edge", must: "not-see", text: `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'): NO pole / crossarm / cable tip cut off at the frame edge — every pole in or near the frame is either FULLY visible (pole + crossarm + base) or FULLY out of frame. A lone black stick/tip peeking in at the top edge = FAIL (L-MUS-010; mau-uduk-gak f758 top-right). Check BOTH the mid-shot still and a u≈0.05/u≈0.95 still — the pole may enter the frame as the camera moves.`, verdict: null, frame: null, note: "" });
+          shotChecks.push({ id: "no_pole_tip_at_edge", must: "not-see", text: compact ? `S${sh.id}: no cut-off utility pole/cable tip at edge.` : `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'): NO pole / crossarm / cable tip cut off at the frame edge — every pole in or near the frame is either FULLY visible (pole + crossarm + base) or FULLY out of frame. A lone black stick/tip peeking in at the top edge = FAIL (L-MUS-010; mau-uduk-gak f758 top-right). Check BOTH the mid-shot still and a u≈0.05/u≈0.95 still — the pole may enter the frame as the camera moves.`, verdict: null, frame: null, note: "" });
         }
         shots.push({
           id: sh.id, a: sh.a, b: sh.b, subject: sh.subject ?? "",
@@ -250,6 +257,7 @@ function cmdInit(args) {
 
   const checklist = {
     slug,
+    ...(compact ? { compact: true } : {}),
     generated_from: { breakdown: breakdownPath, story: storyPath ?? null, generated_at: new Date().toISOString() },
     locations,
     shots,
@@ -457,6 +465,10 @@ function cmdSelfTest() {
       check("init: halaman_balai -> balai", kindOf("halaman_balai") === "balai");
       check("init: interior locations carry interior_ceiling, no outdoor checks", gen.locations.filter((l) => l.kind === "interior").every((l) => l.checks.some((c) => c.id === "interior_ceiling") && !l.checks.some((c) => c.id === "lot_access")));
       check("init: halaman_balai carries no lot_access/houses_differ", !gen.locations.find((l) => l.id === "halaman_balai").checks.some((c) => c.id === "lot_access" || c.id === "houses_differ_from_each_other"));
+      const compactOut = path.join(tmp, "init-compact.json");
+      check("init --compact exits 0", cmdInit({ "--breakdown": bdPath, "--story": storyPath, "--slug": "tiba-tiba-desember", "--compact": true, "--out": compactOut }) === 0);
+      const compactGen = JSON.parse(fs.readFileSync(compactOut, "utf8"));
+      check("init --compact preserves shots & shrinks byte size", compactGen.compact === true && compactGen.shots.length === gen.shots.length && fs.statSync(compactOut).size < fs.statSync(outPath).size);
     } else {
       console.log("  [self-test] SKIP init-on-episode (tiba-tiba-desember not in this checkout)");
     }

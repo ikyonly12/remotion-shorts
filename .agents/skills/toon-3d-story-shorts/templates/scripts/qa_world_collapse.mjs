@@ -76,33 +76,9 @@ if (typeof globalThis.document === "undefined") {
   };
 }
 
-const modCache = new Map();
-
+import { loadTs } from "./lib/load_ts.mjs";
 function loadTsModule(relOrAbs) {
-  const absPath = path.resolve(relOrAbs);
-  if (modCache.has(absPath)) return modCache.get(absPath);
-  const src = fs.readFileSync(absPath, "utf8");
-  const { outputText } = ts.transpileModule(src, {
-    fileName: absPath,
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
-  });
-  const mod = { exports: {} };
-  modCache.set(absPath, mod.exports);
-  const localRequire = (spec) => {
-    if (spec.startsWith(".")) {
-      const target = path.resolve(path.dirname(absPath), spec);
-      if (fs.existsSync(target + ".ts")) return loadTsModule(target + ".ts");
-      if (fs.existsSync(target + ".tsx")) return loadTsModule(target + ".tsx");
-      if (fs.existsSync(target) && target.endsWith(".json")) return JSON.parse(fs.readFileSync(target, "utf8"));
-    }
-    return require(spec);
-  };
-  const fn = new vm.Script(`(function(exports, require, module, __filename, __dirname) {\n${outputText}\n})`, {
-    filename: absPath,
-  }).runInThisContext();
-  fn(mod.exports, localRequire, mod, absPath, path.dirname(absPath));
-  modCache.set(absPath, mod.exports);
-  return mod.exports;
+  return loadTs(relOrAbs);
 }
 
 function balancedBlock(txt, openIdx) {
@@ -422,16 +398,11 @@ export function runCollapseSelfTests() {
   return { passed: 4 };
 }
 
-const isCliMain =
-  Boolean(process.argv[1]) &&
-  path.resolve(process.argv[1]).toLowerCase() === path.resolve(fileURLToPath(import.meta.url)).toLowerCase();
-
-if (isCliMain) {
-  const args = process.argv.slice(2);
+export function runCli(args = process.argv.slice(2)) {
   if (args.includes("--self-test")) {
     const res = runCollapseSelfTests();
     console.log(`[WORLD COLLAPSE QA PASS] All ${res.passed}/4 anti-collapse & multi-seed isolation controls passed.`);
-    process.exit(0);
+    return 0;
   }
   const slugIdx = args.indexOf("--slug");
   const slug = slugIdx >= 0 ? args[slugIdx + 1] : "";
@@ -449,7 +420,16 @@ if (isCliMain) {
   console.log(`[WORLD COLLAPSE] "${slug || breakdownPath}" -> streets=${res.streetCount} horizons=${res.horizonCount} violations=${res.violations.length}`);
   if (res.violations.length) {
     console.error(res.violations.join("\n"));
-    process.exit(1);
+    return 1;
   }
   console.log("[WORLD COLLAPSE PASS] Unique seeds, bespoke setting hygiene & zero spatial/horizon collapse verified.");
+  return 0;
+}
+
+const isCliMain =
+  Boolean(process.argv[1]) &&
+  path.resolve(process.argv[1]).toLowerCase() === path.resolve(fileURLToPath(import.meta.url)).toLowerCase();
+
+if (isCliMain) {
+  process.exit(runCli(process.argv.slice(2)));
 }

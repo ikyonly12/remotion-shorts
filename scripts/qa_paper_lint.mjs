@@ -16,6 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadBundledPaperModule } from "./lib/paper_bundle.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
@@ -51,14 +52,9 @@ function engineFiles() {
 }
 
 /** [PAPER_STYLE_SCHEMA]: every config/paper_style_<id>.json validated by the engine's own validator
- * (src/core/paperStylePack.ts validateStylePack, bundled with esbuild — one rule, not a copy). */
+ * (src/core/paperStylePack.ts validateStylePack, cached esbuild bundle — one rule, not a copy). */
 async function styleValidator() {
-  const { build } = await import("esbuild");
-  const { pathToFileURL } = await import("node:url");
-  const out = path.join(ROOT, "out", `.paper_style_${process.pid}.mjs`);
-  fs.mkdirSync(path.dirname(out), { recursive: true });
-  await build({ entryPoints: [path.join(ROOT, "src/core/paperStylePack.ts")], bundle: true, platform: "node", format: "esm", outfile: out, logLevel: "error" });
-  try { return await import(pathToFileURL(out).href); } finally { fs.rmSync(out, { force: true }); }
+  return loadBundledPaperModule("src/core/paperStylePack.ts");
 }
 export async function lintStylePacks(mod) {
   const files = fs.readdirSync(path.join(ROOT, "config")).filter((f) => /^paper_style_[a-z0-9_]+\.json$/.test(f));

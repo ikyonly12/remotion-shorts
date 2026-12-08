@@ -253,8 +253,7 @@ function selfTest() {
   return 0;
 }
 
-function main() {
-  const args = process.argv.slice(2);
+export function runCli(args = process.argv.slice(2)) {
   if (args.includes("--self-test")) return selfTest();
   const slugIdx = args.indexOf("--slug");
   const failures = [...checkCanopy(), ...checkVine()];
@@ -268,4 +267,9 @@ function main() {
   return 0;
 }
 
-process.exit(main());
+if (
+  Boolean(process.argv[1]) &&
+  path.basename(process.argv[1]).toLowerCase() === "qa_wide_readability.mjs"
+) {
+  process.exit(runCli(process.argv.slice(2)));
+}

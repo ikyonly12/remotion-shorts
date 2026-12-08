@@ -1,0 +1,16 @@
+{
+  "category": "camera",
+  "defect_class": "PROP_ON_SIGHTLINE_FILLS_FRAME",
+  "enforced_by_gate": "None — no static gate models a fat CC0 prop 1 m from the lens on the camera sightline (qa_sightline/qa_occlusion passed preflight 2x green while the lamp hid the face in every S5/S19 still). Enforced by the stills checklist hero_visible + no_pole_tip_at_edge and by local pre-viz. Do not claim a static gate enforces this.",
+  "gate_change": "No gate script changed in this round (shared gates out of scope for a fix round). Episode fix in src/series/ini-pernah-terjadi/world.ts + breakdown.ts: lampu_teras_warung moved [3.1,-7.5] -> [2.8,-6.5].",
+  "id": "L-MUS-027",
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "qa_evidence": "2026-12-07 ini-pernah-terjadi R1 stills: S5 s_347/s_392/s_437 + S19 s_1679/s_1728/s_1777 — Pak RT's face totally hidden by the street lamp's black blurred lantern head (~80% of frame); only torso + legs visible. Root cause: the Fase 2 fix moved the lamp from z=-10.0 to z=-7.5 to clear the S1 spanduk, which put the pole axis 12° off-axis in S5 and ~2° (dead centre) in S19, ~1 m from both lenses; the lantern head (~0.64 m wide) + scrolls subtend 10-25° at that distance, so the face band is covered even though the pole axis is near the frame edge. Moving the lamp EAST along z=-7.5 does NOT work: the S11 chicken track looks due east at z=-7.0 (an east lamp parks on the S11 edge) and east also pushes it onto the S21 frame edge. The fix moves it SOUTH-WEST to the lot's south edge [2.8,-6.5]: 56° off-axis in S5, ~32° in S19, 32° in S1, still in-frame left in S21 (9°, as in R1), clear of the S11 track (36°), 0.67 m from the fern [3.4,-6.8], 2.0 m from the yard-tree trunk [4.55,-5.5] and west of its canopy box. Fix geometry computed per-camera (off-axis angles + head half-width). HONEST: the fix was NEVER verified — no pre-viz/preflight/stills report was delivered before the 22:34 WIB production stop, and R2 cloud stills never ran; render proceeds on direct user override (2026-12-08 00:13 WIB).",
+  "recurrence": 1,
+  "rule": "When a prop lands on a camera sightline, do not nudge it along the same sightline or along one axis and hope: compute the pole-axis off-axis angle for EVERY shot camera (a fat lantern head needs axis angle > half-hfov + head half-width at that distance, with margin — at 1 m from the lens the head alone is 10-25° wide), and check the move against the neighbouring shots' edges (S11 track, S21 edge) and clearances (fern, trunk, canopy, lincak) before committing. A fix that clears two shots by pushing the prop onto a third shot's frame edge is not a fix. Pre-viz the moved prop in all affected shots; hand angle math is error-prone (one wrong |look| flips a 2° dead-centre into a 20° 'clear').",
+  "severity": "high",
+  "status": "active",
+  "weight": 1.0
+}

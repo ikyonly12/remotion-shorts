@@ -170,14 +170,16 @@ export function canvasToPBRMaps(
   if (hit) return hit;
 
   const { bumpStrength = 2.2, minRough = 0.55, maxRough = 0.95 } = opts;
-  const img = albedoTex.image as HTMLCanvasElement | undefined;
-  if (!img || !img.getContext) {
-    // Fallback neutral 2x2 maps if texture has no 2D canvas backing
+  const img = albedoTex.image as (HTMLCanvasElement & { __isHeadlessStub?: boolean }) | undefined;
+  if (!img || !img.getContext || img.__isHeadlessStub) {
+    // Fallback neutral 1x1 maps when texture has no real browser pixel backing (headless Node stubs)
     const flatN = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1);
     flatN.needsUpdate = true;
     const flatR = new THREE.DataTexture(new Uint8Array([215, 215, 215, 255]), 1, 1);
     flatR.needsUpdate = true;
-    return { map: albedoTex, normalMap: flatN, roughnessMap: flatR };
+    const res = { map: albedoTex, normalMap: flatN, roughnessMap: flatR };
+    pbrGenCache.set(cacheKey, res);
+    return res;
   }
 
   const w = img.width;

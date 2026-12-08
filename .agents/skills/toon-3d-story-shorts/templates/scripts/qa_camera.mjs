@@ -26,11 +26,12 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const arg = process.argv[2];
-if (!arg) {
-  console.error("Usage: node scripts/qa_camera.mjs <story.ts path>");
-  process.exit(2);
-}
+export async function runCli(argv = process.argv.slice(2)) {
+  const arg = argv[0];
+  if (!arg) {
+    console.error("Usage: node scripts/qa_camera.mjs <story.ts path>");
+    return 2;
+  }
 
 const txt = fs.readFileSync(path.resolve(arg), "utf8");
 
@@ -535,8 +536,17 @@ try {
   warn(`[CAMERA G11] skipped: evaluator execution failed (${e.message}).`);
 }
 
-console.log(`[CAMERA QA DONE] warnings=${warnings} failures=${failures}`);
-if (failures > 0) {
-  console.error(`[CAMERA QA FAIL] ${failures} hard gate(s) failed — fix story.ts before cloud render.`);
-  process.exit(1);
+  console.log(`[CAMERA QA DONE] warnings=${warnings} failures=${failures}`);
+  if (failures > 0) {
+    console.error(`[CAMERA QA FAIL] ${failures} hard gate(s) failed — fix story.ts before cloud render.`);
+    return 1;
+  }
+  return 0;
+}
+
+if (
+  Boolean(process.argv[1]) &&
+  path.basename(process.argv[1]).toLowerCase() === "qa_camera.mjs"
+) {
+  runCli(process.argv.slice(2)).then((code) => process.exit(code));
 }

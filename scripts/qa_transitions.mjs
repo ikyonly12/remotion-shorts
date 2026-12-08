@@ -40,38 +40,10 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
-import { createRequire } from "node:module";
-import ts from "typescript";
-
-const require = createRequire(import.meta.url);
+import { loadTs } from "./lib/load_ts.mjs";
 
 function loadTsModule(relPath) {
-  const absPath = path.resolve(relPath);
-  const src = fs.readFileSync(absPath, "utf8");
-  const { outputText } = ts.transpileModule(src, {
-    fileName: absPath,
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2022,
-      jsx: ts.JsxEmit.React,
-      esModuleInterop: true,
-    },
-  });
-  const mod = { exports: {} };
-  const localRequire = (spec) => {
-    if (spec.startsWith(".")) {
-      const target = path.resolve(path.dirname(absPath), spec);
-      if (fs.existsSync(target + ".ts")) return loadTsModule(target + ".ts");
-      if (fs.existsSync(target + ".tsx")) return loadTsModule(target + ".tsx");
-    }
-    return require(spec);
-  };
-  const fn = new vm.Script(`(function(exports, require, module, __filename, __dirname) {\n${outputText}\n})`, {
-    filename: absPath,
-  }).runInThisContext();
-  fn(mod.exports, localRequire, mod, absPath, path.dirname(absPath));
-  return mod.exports;
+  return loadTs(relPath, { jsx: "react" });
 }
 
 // ---------- static SHOTS parsing ----------
@@ -306,45 +278,54 @@ function auditEpisode(cam, storyPath, { strict, grandfathered }) {
 
 // ---------- CLI ----------
 
-const args = process.argv.slice(2);
-const strict = args.includes("--strict");
-const grandfathered = args.includes("--grandfathered");
-const cam = loadTsModule("src/core/camera.ts");
+export function runCli(args = process.argv.slice(2)) {
+  const strict = args.includes("--strict");
+  const grandfathered = args.includes("--grandfathered");
+  const cam = loadTsModule("src/core/camera.ts");
 
-if (args.includes("--self-test")) {
-  selfTest(cam);
-  process.exit(0);
-}
-
-let targets = args.filter((a) => !a.startsWith("--"));
-if (args.includes("--all") || targets.length === 0) {
-  targets = fs
-    .readdirSync("src/series", { withFileTypes: true })
-    .filter((e) => e.isDirectory())
-    .map((e) => path.join("src/series", e.name, "story.ts"))
-    .filter((p) => fs.existsSync(p))
-    .sort();
-  if (targets.length === 0) {
-    console.error("Usage: node scripts/qa_transitions.mjs <story.ts path> [--strict] [--grandfathered] | --all | --self-test");
-    process.exit(2);
+  if (args.includes("--self-test")) {
+    selfTest(cam);
+    return 0;
   }
-  console.log(`[TRANSITIONS QA] Scanning ${targets.length} episode story tables (--all)${strict ? " --strict" : ""}${grandfathered ? " --grandfathered" : ""}`);
-}
 
-let failures = 0;
-let warnings = 0;
-for (const t of targets) {
-  if (!fs.existsSync(t)) {
-    console.error(`[TRANSITIONS QA] story file not found: ${t}`);
-    process.exit(2);
+  let targets = args.filter((a) => !a.startsWith("--"));
+  if (args.includes("--all") || targets.length === 0) {
+    targets = fs
+      .readdirSync("src/series", { withFileTypes: true })
+      .filter((e) => e.isDirectory())
+      .map((e) => path.join("src/series", e.name, "story.ts"))
+      .filter((p) => fs.existsSync(p))
+      .sort();
+    if (targets.length === 0) {
+      console.error("Usage: node scripts/qa_transitions.mjs <story.ts path> [--strict] [--grandfathered] | --all | --self-test");
+      return 2;
+    }
+    console.log(`[TRANSITIONS QA] Scanning ${targets.length} episode story tables (--all)${strict ? " --strict" : ""}${grandfathered ? " --grandfathered" : ""}`);
   }
-  const r = auditEpisode(cam, t, { strict, grandfathered });
-  failures += r.failures;
-  warnings += r.warnings;
+
+  let failures = 0;
+  let warnings = 0;
+  for (const t of targets) {
+    if (!fs.existsSync(t)) {
+      console.error(`[TRANSITIONS QA] story file not found: ${t}`);
+      return 2;
+    }
+    const r = auditEpisode(cam, t, { strict, grandfathered });
+    failures += r.failures;
+    warnings += r.warnings;
+  }
+
+  console.log(`[TRANSITIONS QA DONE] failures=${failures} warnings=${warnings}`);
+  if (failures > 0) {
+    console.error("[TRANSITIONS QA FAIL] Location/subject change(s) cut in hard — declare transition: \"dissolve\" (or a legacy xfade > 0) on the incoming shot.");
+    return 1;
+  }
+  return 0;
 }
 
-console.log(`[TRANSITIONS QA DONE] failures=${failures} warnings=${warnings}`);
-if (failures > 0) {
-  console.error("[TRANSITIONS QA FAIL] Location/subject change(s) cut in hard — declare transition: \"dissolve\" (or a legacy xfade > 0) on the incoming shot.");
-  process.exit(1);
+if (
+  Boolean(process.argv[1]) &&
+  path.basename(process.argv[1]).toLowerCase() === "qa_transitions.mjs"
+) {
+  process.exit(runCli(process.argv.slice(2)));
 }

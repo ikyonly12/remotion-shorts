@@ -506,12 +506,8 @@ export function auditSetLogic(breakdown, breakdownModule, worldTxt, mods = {}) {
   };
 }
 
-const isCliMain =
-  Boolean(process.argv[1]) &&
-  path.resolve(process.argv[1]).toLowerCase() === path.resolve(fileURLToPath(import.meta.url)).toLowerCase();
-
-if (isCliMain) {
-  const [breakdownPath, worldPath] = process.argv.slice(2);
+export function runCli(args = process.argv.slice(2)) {
+  const [breakdownPath, worldPath] = args;
   assert.ok(breakdownPath && worldPath, "Usage: node scripts/qa_set_logic.mjs <breakdown.ts> <world.ts>");
   const bdMod = loadTsModule(breakdownPath);
   const breakdown = bdMod.STORY_BREAKDOWN || bdMod.BREAKDOWN;
@@ -527,4 +523,13 @@ if (isCliMain) {
   }
   assert.equal(res.violations.length, 0, `${worldPath} failed the set-logic audit (${res.violations.length} violations)`);
   console.log("[SET LOGIC PASS] No plant on water/deck/tile, no furniture on water/void, no character in/on the gutter, every hero lot reachable on dry land.");
+  return 0;
+}
+
+const isCliMain =
+  Boolean(process.argv[1]) &&
+  path.resolve(process.argv[1]).toLowerCase() === path.resolve(fileURLToPath(import.meta.url)).toLowerCase();
+
+if (isCliMain) {
+  process.exit(runCli(process.argv.slice(2)));
 }

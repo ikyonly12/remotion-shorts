@@ -30,10 +30,9 @@ if (typeof globalThis.document === "undefined") {
   globalThis.document = { createElement: () => ({ width: 256, height: 256, getContext: () => ctx }) };
 }
 
-const args = process.argv.slice(2);
-const REPORT = args.includes("--report");
-const SELF = args.includes("--self-test");
-const slug = args.find((a) => !a.startsWith("--"));
+let REPORT = false;
+let SELF = false;
+let slug = null;
 
 function balanced(txt, open) {
   let d = 0;
@@ -142,7 +141,7 @@ function auditEpisode(slugName) {
   const worldPath = path.join("src", "series", slugName, "world.ts");
   if (!fs.existsSync(worldPath)) {
     console.error(`[FAR_FIELD] ${worldPath} not found`);
-    process.exit(1);
+    return 1;
   }
   const txt = fs.readFileSync(worldPath, "utf8");
   const ff = loadTs("src/core/farField.ts");
@@ -172,12 +171,23 @@ function auditEpisode(slugName) {
   const fail = problems.length > 0 && !grandfathered && !REPORT;
   for (const p of problems) console.log(`${fail || (!grandfathered && !REPORT) ? "  FAIL" : "  WARN"} ${p}`);
   console.log(`[FAR_FIELD ${fail ? "FAIL" : "PASS"}] ${slugName}: ${calls} horizon call(s)${grandfathered ? " (grandfathered, report-only)" : ""}${problems.length && !fail ? ` — ${problems.length} issue(s) reported` : ""}`);
-  if (fail) process.exit(1);
+  if (fail) return 1;
+  return 0;
 }
 
-if (SELF) selfTest();
-else if (slug) auditEpisode(slug);
-else {
+export function runCli(argv = process.argv.slice(2)) {
+  REPORT = argv.includes("--report");
+  SELF = argv.includes("--self-test");
+  slug = argv.find((a) => !a.startsWith("--"));
+  if (SELF) { selfTest(); return 0; }
+  if (slug) return auditEpisode(slug);
   console.error("usage: qa_far_field.mjs --self-test | <slug> [--report]");
-  process.exit(2);
+  return 2;
+}
+
+if (
+  Boolean(process.argv[1]) &&
+  path.basename(process.argv[1]).toLowerCase() === "qa_far_field.mjs"
+) {
+  process.exit(runCli(process.argv.slice(2)));
 }

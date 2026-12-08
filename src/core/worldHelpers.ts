@@ -246,10 +246,21 @@ export function createSkyRig(root: THREE.Object3D, opts: { shadowRange?: number;
   const fill = new THREE.DirectionalLight("#9fb8ff", 0.35);
   root.add(hemi, sun, sun.target, fill, fill.target);
 
-  const cloudMaps = {} as Record<LightKey, THREE.Texture[]>;
-  for (const k of Object.keys(LOOK) as LightKey[]) {
-    cloudMaps[k] = [0, 1, 2, 3].map((s) => cloudHD(s, LOOK[k].cloud));
-  }
+  const cloudCache: Partial<Record<LightKey, THREE.Texture[]>> = {};
+  const getCloudList = (k: LightKey): THREE.Texture[] => {
+    let list = cloudCache[k];
+    if (!list) {
+      list = [0, 1, 2, 3].map((s) => cloudHD(s, LOOK[k].cloud));
+      cloudCache[k] = list;
+    }
+    return list;
+  };
+  const cloudMaps = new Proxy(cloudCache as Record<LightKey, THREE.Texture[]>, {
+    get: (target, prop) => {
+      if (typeof prop === "string" && prop in LOOK) return getCloudList(prop as LightKey);
+      return Reflect.get(target, prop);
+    },
+  });
   const clouds: THREE.Mesh[] = [];
   if (withClouds) {
     for (let i = 0; i < 12; i++) {
