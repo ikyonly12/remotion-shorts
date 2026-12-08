@@ -6,6 +6,30 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-08 23:13 WIB — Pipeline v4 overhaul + paper-world ownership handoff from claude
+
+- HEAD at writing: `f577bf1`
+
+- Commits: `d79bf74..HEAD` (`2cf9c6f` ownership handoff, `f577bf1` v4 pipeline overhaul across 141 files)
+- Areas: `.github/workflows/` (`render-stills.yml`, `render-sharded.yml`), `src/core/` (`episodeSchema.ts`, `DeclarativeWorld.ts`, `paperHeadless.ts`, `ShortComposition.tsx`, `cast.ts`, `pbr.ts`, `worldHelpers.ts`, `paper*.ts`), `src/lab/paperworld/` (`chunkProbe.ts`, `framingProbe.ts`), `scripts/` (`preflight_unified.mjs`, `compile_episode.mjs`, `qa_paper_suite.mjs`, `lib/paper_bundle.mjs`, `check_and_render.py`, `render-still.mjs`, `render-ci.mjs`, `tts_engine.py`, `tts_directed.py`, `prebuild_probe.mjs`, `qa_*.mjs`, `learn_from_episode.py`), `.agents/skills/toon-3d-story-shorts/` (267 files synced)
+- Ownership & locks: User approved transferring paper-world ownership (`config/agent_ownership.json`, `scripts/agent_guard.py` self-test) from `claude` to `antigravity` while `claude` is rate-limited; claimed and released `rules`, `core`, `render-pipeline`, `agent-guard` locks cleanly (`locks (0)`). Confirmed Muse already cleared `series-ini-pernah-terjadi` lock on `origin/main` (`6eb1a61`).
+- Breaking/API & workflow notes for peers:
+  - Unified kampung preflight via `node scripts/preflight_unified.mjs --slug <slug>` (shared TS bundle via `runCli`; legacy `qa_*.mjs` standalone CLIs remain compatible).
+  - PaperWorld combined runner `node scripts/qa_paper_suite.mjs` + `scripts/lib/paper_bundle.mjs` + headless `src/core/paperHeadless.ts` + vectorized NumPy CIEDE2000 in `scripts/qa_paper_opt_quality.py`.
+  - Declarative episode compiler (`scripts/compile_episode.mjs`, `src/core/episodeSchema.ts`, `src/core/DeclarativeWorld.ts`) + concise `--concise` / `--compact` ledger/checklist modes.
+  - Render/CI supports `REMOTION_BUNDLER=rspack` (explicit opt-in) and `BUNDLE_DIR` pre-bundle reuse in `.github/workflows/render-sharded.yml` & `render-stills.yml`; `check_and_render.py` isolates stills under `_stage_<run_id>`.
+- Verification (post-commit on `f577bf1`):
+  - `python scripts/agent_guard.py self-test` -> `[AGENT GUARD SELF-TEST PASS] 30 cases`
+  - `python .agents/skills/toon-3d-story-shorts/scripts/sync_skill.py --check` -> `[SYNC CHECK PASS]` (267 files, 0 drift, 0 private leaks)
+  - `node scripts/compile_episode.mjs --self-test` -> `[COMPILE EPISODE SELF-TEST PASS]`
+  - `npx tsc --noEmit` -> exit 0
+  - `npx eslint <14 modified core/lab TS files>` -> 0 errors, 1 pre-existing warning (`framingProbe.ts`)
+  - `node scripts/qa_contract.mjs` -> `[CONTRACT QA PASS]`
+  - `node scripts/preflight_unified.mjs --slug tiba-tiba-desember --legacy --include-probe` -> `25/25 gate(s) passed in 14.89s`
+  - `node scripts/preflight_unified.mjs --slug pak-rt-cari-ritual-rajab` -> `25/25 gate(s) passed in 9.59s`
+  - `python scripts/check_and_render.py --slug tiba-tiba-desember --comp TibaTibaDesember --stage preflight` -> `[PREFLIGHT PASS]` (`preflight_unified` 18.07s)
+  - `node scripts/qa_paper_suite.mjs` -> `7/8 gates passed in 42.29s` (pre-existing `paper_lint` `PAPER_NO_AA` x2, `PAPER_NO_TONEMAP` x1 in untouched `PaperLab.tsx`/`TravelLab.tsx`/(engine))
+
 ## 2026-12-07 22:32 WIB — Polesan putaran 2 T-A & wipe (belum di-render cloud, tunggu user perbaiki sistem gate)
 
 - HEAD before commit: `5118b85` (lock `paper-travel-ta-polish`)
