@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-08 21:15 WIB — Rajab DELIVERED — video render sukses (run 48073854685)
+
+- HEAD at writing: `eaccedc`
+
+Fase 2+3 pak-rt-cari-ritual-rajab SELESAI. Stills R1 (57 stills, 21/21 shot): 2 defect — S6 wajah Pak RT terpotong di tepi kanan (s_331/353/375), S1 peci Pak RT menutupi ujung baris 3-4 kertas hook (s_24). Micro-fix 1 round (commit eaccedc): kamera S6 mundur 1,5 m + look midpoint 3D + fov 42->46; staging S1 1 m ke selatan; preflight hijau lagi; verifikasi pre-viz f24+f353 lolos. Checklist R1 diisi jujur (2 FAIL, keduanya sudah diperbaiki + diverifikasi pre-viz) — render via --user-override atas perintah user 2026-12-08 20:11 WIB (abis R1 langsung render). Render run 48073854685 SUCCESS (22 mnt, 20 shard + stitch). Video terverifikasi: out/final/pak-rt-cari-ritual-rajab/pak-rt-cari-ritual-rajab-1080p.mp4 — 1937 frame, 64,567 dtk, 1080x1920 @30fps, 27,19 MB; audio -14,2 LUFS, LRA 5,5, peak -1,3 dBFS, korelasi 0,99912; no silence/black/white/frozen. Residual: DoF 0,63 (ref 0,35-0,60), POPS 27 frame (kelas yang sama dengan episode sebelumnya, mostly di cut/opener fade). Catatan: runtime restart mematikan proses render-dispatch lokal setelah workflow ter-dispatch (run_id null di trigger); run 48073854685 dilanjutkan manual (gh run watch + download + short_qa) — TIDAK ada double render. Lessons L-MUS-034 (two-shot face cut), L-MUS-035 (macro foreground occlusion), L-MUS-036 (qa_camera boundary-frame leak). Lock series/root-tsx/gate-edu dilepas.
+
 ## 2026-12-08 19:33 WIB — Pre-viz Rajab: S9 tiang listrik diperbaiki + kursi clearance
 
 - HEAD at writing: `4275511`
