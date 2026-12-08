@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-08 17:29 WIB — Kampung Ini Berubah Sendiri DELIVERED 17:28 WIB
+
+- HEAD at writing: `abb789a`
+
+Video final terkirim ke parent sebagai lampiran video langsung + grid + paket upload (slot malam 19:00-20:00). Render run 48034283002 SUCCESS, 2070f/69.0s/1080x1920/31.6MB, checklist R2 hijau 0 fail, LUFS -14.3, korelasi 0.9991. Lock series-kampung-ini-berubah-sendiri dilepas. Follow-up terpisah: qa_shot_contrast baca roll radian sebagai derajat.
+
 ## 2026-12-08 17:28 WIB — RENDER SELESAI + VERIFIKASI: run 48034283002 success (20 shards, frames 0-2069, checklist-gate passed). Download sempat gagal (gh timeout 'context deadline exceeded') - retry manual berhasil: out/final/kampung-ini-berubah-sendiri/kampung-ini-berubah-sendiri-1080p.mp4 (31.587.312 B). Verifikasi short_qa.py: 2070f, 69.00 dtk, 1080x1920@30, 3.66 Mbps; LUFS -14.3 (target -14.2), LRA 2.9, Peak -1.7 dBFS; SILENCES none; black [] / white [] / frozen >=12f []; POPS 8 terjelaskan (f299 crash-zoom S4 + word highlight + gasp; f1201-1204 kick 'Ngaku!' S15; f1955 dissolve S22; f2041/2043 kick closing S22). Korelasi audio vs mix.wav 0.9991 @ lag 0, RMS ratio 0.995, per-segmen 0.999. Lessons L-MUS-031/032/033 ditulis (audit-gates: 032 + 033 VALID, 031 UNENFORCED - jujur, tidak ada gate untuk oklusi teks papan; sama seperti L-MUS-030 yang sudah ada di ledger). Siap diserahkan ke koordinator.
 
 - HEAD at writing: `605ba4a`
