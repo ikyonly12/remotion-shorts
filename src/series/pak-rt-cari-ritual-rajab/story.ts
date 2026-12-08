@@ -295,30 +295,63 @@ export function cameraFor(shotId: number, f: number): Cam {
       // first half of the orbit arc around the calendar rig; the 12
       // month tiles read, the 4 haram tiles start lighting up in
       // sequence. Diorama group only (jalan_kampung hidden this shot).
+      // [FIX 2026-12-08 integrasi: radius 2.6→3.0 — iris lebih lebar
+      // supaya judul "EMPAT BULAN HARAM" tidak terpotong (pre-viz).]
       return cutawayBrollShot({
         center: [KALENDER_DALIL_POS[0], 1.2, KALENDER_DALIL_POS[2]],
-        radius: 2.6,
+        radius: 3.0,
         height: 1.05,
         arcStartRad: -0.35,
         arcEndRad: 0.1,
         fov: 38,
         progress: u,
       });
-    case 14:
+    case 14: {
       // S14 DALIL CUTAWAY part 2: "Di bulan haram, dosa lebih berat,
-      // pahala lebih besar." — second half of the orbit arc; all 4
-      // haram tiles (Dzulqaidah, Dzulhijjah, Muharram, Rajab) glow,
-      // Rajab highlighted by the rotating golden ring; the ayat board
-      // (QS At-Taubah 9:36) reads on the side placard east of the calendar.
-      return cutawayBrollShot({
+      // pahala lebih besar." — first half (u 0→0.5): second half of the
+      // orbit arc; all 4 haram tiles glow, Rajab highlighted by the
+      // rotating golden ring. Second half (u 0.5→1): smooth pan+dolly
+      // to the ayat placard east of the calendar, so QS At-Taubah 9:36
+      // actually READS on screen. [FIX 2026-12-08 integrasi: pre-viz
+      // membuktikan orbit terkunci (radius 2.6) TIDAK PERNAH membingkai
+      // papan ayat — komentar lama yang mengklaim ayat "terbaca" salah.
+      // Radius 2.6→3.0 + pan ke pose face-on papan ayat (jarak 4,6 m,
+      // iris 1,68 m muat placard 1,5 m). Ayat muncul pas narasi sampai
+      // "dosa lebih berat". DoF: stop S14 tetap fokus tengah kalender —
+      // jarak kamera→fokus ikut membesar saat dolly ke selatan, jadi
+      // ayat tetap dekat bidang fokus di akhir pan (4,4 m vs 4,6 m).]
+      const calCam = cutawayBrollShot({
         center: [KALENDER_DALIL_POS[0], 1.2, KALENDER_DALIL_POS[2]],
-        radius: 2.6,
+        radius: 3.0,
         height: 1.05,
         arcStartRad: 0.1,
         arcEndRad: 0.35,
         fov: 38,
         progress: u,
       });
+      const ayatCam: Cam = {
+        pos: [0.34, 1.5, 2.39],
+        look: [2.05, 1.35, -1.88],
+        fov: 36,
+        roll: 0,
+      };
+      const sRaw = clamp01((u - 0.5) / 0.5);
+      const s = sRaw * sRaw * (3 - 2 * sRaw);
+      return {
+        pos: [
+          lerp(calCam.pos[0], ayatCam.pos[0], s),
+          lerp(calCam.pos[1], ayatCam.pos[1], s),
+          lerp(calCam.pos[2], ayatCam.pos[2], s),
+        ],
+        look: [
+          lerp(calCam.look[0], ayatCam.look[0], s),
+          lerp(calCam.look[1], ayatCam.look[1], s),
+          lerp(calCam.look[2], ayatCam.look[2], s),
+        ],
+        fov: lerp(calCam.fov, ayatCam.fov, s),
+        roll: 0,
+      };
+    }
     case 15:
       // S15 Pak Ustadz CU: "Cuma dua: perbanyak amal baik, jangan
       // zalimi diri sendiri." — tighter fov than S12 + closer ray, so

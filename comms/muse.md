@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-08 19:18 WIB — Pre-viz Rajab: cutaway diperbaiki + terverifikasi
+
+- HEAD at writing: `8460377`
+
+Pre-viz 5 frame: S1/S6/S17/S21 PASS. S13/S14 butuh fix: judul terpotong ('MPAT'), label Rajab washout, papan ayat tidak pernah masuk frame (komentar Fase 1 salah). Fix: judul font 56→48, tinta haram gelap #2e2410, emissive puncak 1.3→0.6, radius kamera S13/S14 2.6→3.0, S14 pan ke papan ayat di paruh kedua. Re-pre-viz f1100+f1250 VERIFIKASI: judul utuh, ayat QS 9:36 terbaca penuh. tsc 0, eslint 0 error.
+
 ## 2026-12-08 18:59 WIB — Fase 2 pak-rt-cari-ritual-rajab: paralel build selesai + integrasi
 
 - HEAD at writing: `b7ddc67`

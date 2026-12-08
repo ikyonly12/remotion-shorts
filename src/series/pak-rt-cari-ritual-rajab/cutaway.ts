@@ -245,8 +245,11 @@ export function buildDalilCutaway(root: THREE.Group, assets: LoadedAssets): void
   group.add(board);
 
   // ---- Title + hadits citation (both centred, in-frame in S13/S14) ----
+  // [FIX 2026-12-08 integrasi: font 56→48 — judul "EMPAT BULAN HARAM"
+  // terpotong di tepi frame pada pre-viz S13 (iris ±0,52 m); 48 muat
+  // dengan margin, dibantu radius kamera 3,0 m di story.ts.]
   const title = makeLabel("dalil_title", ["EMPAT BULAN HARAM"], "papan_kayu_cat", 1.6, 0.3, {
-    fontSize: 56,
+    fontSize: 48,
     bg: "#4a3423",
     accentBg: "#d9a24e",
     accentCol: "#f2e7ce",
@@ -274,7 +277,10 @@ export function buildDalilCutaway(root: THREE.Group, assets: LoadedAssets): void
         fontSize: 44,
         bg: isHaram ? "#8a6d1f" : "#6b4c32",
         accentBg: "#d9a24e",
-        accentCol: isHaram ? "#ffe9a8" : "#f2e7ce",
+        // [FIX 2026-12-08 integrasi: teks haram "#ffe9a8"→"#2e2410" —
+        // tinta terang hilang saat petak menyala (emissive kuning);
+        // tinta gelap terbaca di petak menyala MAUPUN belum menyala.]
+        accentCol: isHaram ? "#2e2410" : "#f2e7ce",
         standard: true,
         emissive: "#facc15",
       });
@@ -341,7 +347,9 @@ export function buildDalilCutaway(root: THREE.Group, assets: LoadedAssets): void
     // 4 petak bulan haram menyala BERGILIRAN (stepped emissive change).
     haramTileMats.forEach((mat, i) => {
       const u = smooth01((localT - haramTileAt[i]) / 0.4);
-      mat.emissiveIntensity = 0.05 + u * 1.3;
+      // [FIX 2026-12-08 integrasi: puncak 1.3→0.6 — emissive penuh
+      // membanjiri muka petak sampai label "RAJAB" tak terbaca.]
+      mat.emissiveIntensity = 0.05 + u * 0.6;
     });
     // The ring flares gold once its tile (Rajab) is lit (S14).
     const rajabU = smooth01((localT - HARAM_AT["RAJAB"]) / 0.5);
