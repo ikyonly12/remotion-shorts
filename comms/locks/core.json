@@ -1,0 +1,10 @@
+{
+  "area": "core",
+  "owner": "antigravity",
+  "paths": [
+    "src/core/"
+  ],
+  "since": "2026-12-08T16:03:50Z",
+  "expires": "2026-12-10T16:03:50Z",
+  "note": "Pipeline v4 overhaul: DeclarativeWorld, episodeSchema, ShortComposition, worldHelpers, cast, pbr, paperworld perf"
+}
