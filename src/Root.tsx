@@ -23,6 +23,7 @@ import { TibaTibaDesember, TIBA_TIBA_DESEMBER_FRAMES } from "./series/tiba-tiba-
 import { HihuStandarAlarmPalsu, HIHU_ALARM_PALSU_FRAMES } from "./series/hihu-standar-alarm-palsu/HihuStandarAlarmPalsu";
 import { IniPernahTerjadi, INI_PERNAH_TERJADI_FRAMES } from "./series/ini-pernah-terjadi/IniPernahTerjadi";
 import { FaktaUnikPakRt, FAKTA_UNIK_PAK_RT_FRAMES } from "./series/fakta-unik-pak-rt/FaktaUnikPakRt";
+import { KampungIniBerubahSendiri, KAMPUNG_INI_BERUBAH_SENDIRI_FRAMES } from "./series/kampung-ini-berubah-sendiri/KampungIniBerubahSendiri";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 import { ScratchStage1 } from "./series/scratch-stage1/ScratchStage1";
 import { ScratchStage2 } from "./series/scratch-stage2/ScratchStage2";
@@ -223,6 +224,14 @@ export const RemotionRoot: React.FC = () => {
 				id="FaktaUnikPakRt"
 				component={FaktaUnikPakRt}
 				durationInFrames={FAKTA_UNIK_PAK_RT_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="KampungIniBerubahSendiri"
+				component={KampungIniBerubahSendiri}
+				durationInFrames={KAMPUNG_INI_BERUBAH_SENDIRI_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}

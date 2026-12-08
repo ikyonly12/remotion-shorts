@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-08 16:11 WIB — Fase 2: kampung-ini-berubah-sendiri — world + pre-viz + preflight hijau 2x
+
+- HEAD at writing: `b42bc9f`
+
+World baru total (seed 366353, hero lot kanan z=-16, vista house [8,0,-30], tembok pondok + gerbang, pos ronda, bedug, becak, tenda takjil, lampion ketupat, tempat wudu). Pre-viz 16 frame: f30, f412, f180, f1120, f544, f592, f1499, f1200, f1300, f650, f800, f1613, f1953, f1574, f90 (S2 baru), f724 (S10 baru) — semua terverifikasi setelah fix. Defect: D1-D6 (gate/lampion/crowd/bedug/tenda/S18), occlusion 50->0 fail, sightline becakHandle phantom, prop rumah deregistered, clearance pot, NO_SURFACE gerbang/wudu pindah z -26 -> -24.5, shot contrast S1->S2/S2->S3/S9->S10 (kamera S2 ke barat fov 32, S10 fov 28). Preflight hijau 2x identik (#6, #7): tsc 0 error, eslint 0 error, 21 warnings, semua gate PASS. Occlusion 0 fail / 16 warn (S10 lampionTassel edge warn terverifikasi benign di f724). Root-cause: qa_shot_contrast baca Cam.roll sebagai derajat padahal camera.ts simpan radian — metrik roll tidak pernah fire; dilaporkan ke koordinator. Siap stills R1.
+
 ## 2026-12-08 11:51 WIB — Fakta Unik Pak RT DELIVERED (slot siang)
 
 - HEAD at writing: `69638d8`

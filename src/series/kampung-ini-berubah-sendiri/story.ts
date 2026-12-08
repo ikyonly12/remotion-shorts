@@ -19,16 +19,22 @@
 // format band 2.5-3.0 s + 0.2 tol). Shortest shot S7 = 32f (1.1 s, real
 // voice timing for "Bedug di pos ronda.").
 //
-// GEOMETRY — from SITE_PLAN.md (SitePlan v2 roll, seed 366353), NOT yet
-// measured against a built street: the world worker MUST verify every
-// base against the real `createVillageStreet` replay before stills
-// (see breakdown.ts header). Hero lot RIGHT z=-16 (rumah Pak RT centre
-// [5.3, 0, -16.0], front faces WEST); road |x| <= 2.2, z -25..25.
-// Pak RT stands at the gate [3.0, -16.0] — 0.5 m east of the lampion
-// [2.5, -16.0], so the S3 lampion close-up and the S7 bedug macro both
+// GEOMETRY — VERIFIED 2026-12-08 (Fase 2) against the REAL
+// `createVillageStreet` replay (seed 366353): hero lot RIGHT pos
+// [5.55, 0, -16.0] rotY -PI/2 (front faces WEST); the street leaves the
+// lot EMPTY and world.ts builds the house (createModularBuilding
+// house_limasan, merged box x 4.02..10.89, z -18.83..-13.17, h 5.78).
+// Pondok wall east face x -3.74 (h 2.92); utility poles x -2.62, z -20 /
+// -6 / 8. Tenda takjil [-3.2, -18.4] (moved 1.6 m south from the Fase 1
+// [-3.2, -20.0] — the z -20 pole pierced the old canopy); tempat wudu
+// [-3.3, -22.0] (moved east from [-3.8, -23.5], which was inside the
+// wall, then 1.5 m south in preflight #2 with the gerbang move). Pak RT
+// stands at the gate [3.0, -16.0] — 0.5 m east of the lampion
+// [2.5, -16.4], so the S3 lampion close-up and the S7 bedug macro both
 // clear the 0.5 m G9 macro clearance. Pos ronda + bedug north on the
 // east shoulder [bedug 4.0, -24.0; post 6.2, -24.6]; tenda takjil
-// against the pondok wall [-3.2, -20.0]; gerbang pondok [-2.8, -26.0].
+// [-3.2, -18.4] against the pondok wall; gerbang pondok [-2.8, -24.5]
+// (north gate, filmed in S5/S21 — NOT in S8).
 //
 // Scene taxonomy: `scene` encodes the BLUEPRINT's stagings of the THREE
 // non-cutaway locations on the ONE rolled site — `rumah_pak_rt` (hook /
@@ -163,15 +169,22 @@ export function cameraFor(shotId: number, f: number): Cam {
       // blinks. Camera on the road south-east of the gate, looking
       // north-west; the gate + lampion + house front whole in frame.
       return driftCam(
-        fullCam({ pos: [0.6, 1.5, -13.2], look: [2.5, 1.6, -16.0], fov: 46 }),
+        fullCam({ pos: [0.6, 1.5, -13.2], look: [2.5, 1.6, -16.4], fov: 46 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
     case 2:
       // S2 MCU: "Pagi itu, Pak RT membuka pintu —" — Pak RT at the gate,
       // the lampion swinging beside him. Camera south-west on the road.
+      // [FIX 2026-12-08 preflight #2 (shot contrast): the camera was
+      // (0.4, 1.55, -14.2) fov 42 — the S1->S2 cut (size x1.27, angle
+      // 25 deg) and the S2->S3 cut (size x1.03, angle 25 deg) both read
+      // as the same shot. The camera moved WEST to (-0.5, -14.2) and the
+      // fov tightened to 32: the azimuth swings 32 deg from S1 and 32
+      // deg back to S3, so both cuts are felt; the lampion reads at the
+      // left edge, Pak RT centre-right. Face rays clear gatePostN.]
       return driftCam(
-        fullCam({ pos: [0.4, 1.55, -14.2], look: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]], fov: 42 }),
+        fullCam({ pos: [-0.5, 1.55, -14.2], look: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]], fov: 32 }),
         u,
         { push: 0.1, fovDelta: -0.5 },
       );
@@ -181,21 +194,24 @@ export function cameraFor(shotId: number, f: number): Cam {
       // frame; Pak RT's shoulder at the right edge, reaching toward it.
       // NOT a macroInsertShot: the lampion is 0.5 m from Pak RT's base,
       // and the shot wants them together (G9 macro is for standalone
-      // props only). Camera (1.2, 1.6, -14.0) looks at (2.6, 1.6, -16.0)
-      // so the lampion [2.5, -16] sits centre-left and Pak RT [3.0, -16]
+      // props only). Camera (1.2, 1.6, -14.0) looks at (2.6, 1.6, -16.4)
+      // so the lampion [2.5, -16.4] sits centre-left and Pak RT [3.0, -16]
       // reads at the right edge: at 2.4 m, fov 44 gives a 12.7 deg
       // half-width and Pak RT sits at 9.5 deg off-centre (0.75 NDC).
       return driftCam(
-        fullCam({ pos: [1.2, 1.6, -14.0], look: [2.6, 1.6, -16.0], fov: 44 }),
+        fullCam({ pos: [1.2, 1.6, -14.0], look: [2.6, 1.6, -16.4], fov: 44 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
     case 4:
       // S4 crash-zoom shock: "[gasps] Loh... kemarin pagar saya masih
-      // kosong!" — camera snaps from fov 54 to 36 on his gasp.
+      // kosong!" — camera snaps from fov 54 to 36 on his gasp. [FIX
+      // 2026-12-08 preflight: fromPos was (1.0, 1.5, -13.5) — the
+      // +0.35 m face-edge ray grazed gatePostN at the snap start
+      // (f234); moved 0.3 m west so the ray clears by 0.16 m.]
       return crashZoomShot({
         target: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]],
-        fromPos: [1.0, 1.5, -13.5],
+        fromPos: [0.7, 1.5, -13.5],
         fromFov: 54,
         toFov: 36,
         progress: u,
@@ -231,34 +247,63 @@ export function cameraFor(shotId: number, f: number): Cam {
         t,
       });
     case 7:
-      // S7 macro insert: the bedug. "Bedug di pos ronda." — camera
-      // NORTH of the bedug looking south (2.5 m); the bedug's skin +
-      // stand fill the frame. Macro target is 0.85 m from the nearest
-      // hero base (PAK_RT_RONDA, 0.85 m) — clears the 0.5 m G9 floor;
-      // Pak RT himself is at the gate, 8 m away, off-frame.
+      // S7 macro insert: the bedug. "Bedug di pos ronda." — camera DUE
+      // WEST of the bedug looking east (2.55 m); the bedug's west skin
+      // reads FACE-ON, centred, with the rope lacing + stand in frame
+      // and the pos ronda behind it. [FIX 2026-12-08 pre-viz: the Fase 1
+      // offset [0, 0.5, -2.5] (due south) showed a FEATURELESS brown
+      // blur — the skin faces west and the drum's side had no detail.
+      // FIX 2026-12-08 preflight: the SW offset [-2.0, 0.5, -1.5] still
+      // aimed at the drum's CENTRE (4.0, 1.0, -24.0), which sits INSIDE
+      // the drum's own AABB — the occlusion gate casts its face rays
+      // around the LOOK point, so it failed the macro as a hidden face
+      // (only `sign:` boxes are exempt). The target is now 0.4 m WEST
+      // of the skin (3.05, 0.65, -24.0) with a due-west offset, so every
+      // gate ray clears the drum's AABB and the skin stays centred (it
+      // lies on the camera axis, 0.4 m behind the look point).] Macro
+      // target is 0.69 m from the nearest hero base (PAK_RT_RONDA,
+      // 0.85 m before the move) — clears the 0.5 m G9 floor; Pak RT
+      // himself is at the gate, 8 m away, off-frame.
       return driftCam(
-        fullCam(macroInsertShot({ target: [BEDUG_POS[0], 1.0, BEDUG_POS[2]], offset: [0, 0.5, -2.5], fov: 44 })),
+        fullCam(macroInsertShot({ target: [BEDUG_POS[0] - 0.95, 0.65, BEDUG_POS[2]], offset: [-2.55, 0.5, 0], fov: 44 })),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
     case 8:
       // S8 tenda takjil: "Tenda takjil berdiri di ujung gang." — camera
-      // on the road looking north-west at the tent against the pondok
-      // wall (dressed wall: gerbang + wudu + oil lamp in frame, never
-      // bare plaster alone). Pak RT off-frame behind the camera.
+      // on the road looking north-west at the lean-to tent against the
+      // pondok wall (dressed wall: pilasters + cap + trees above it;
+      // the gerbang sits 21 deg off-axis, OUT of this frame; the wudu
+      // trough's south end reads at the left edge (12 deg) — a bonus
+      // signature glimpse. Both read fully in the S5/S21 wides). Pak RT
+      // off-frame behind the camera. [FIX 2026-12-08 pre-viz: the Fase 1/2 camera
+      // (-0.6, 1.6, -15.9) put the tent's south front pole DEAD-CENTRE
+      // in the frame (0.1 m from the camera->tent ray, 1.5 m from the
+      // camera), blocking the tent — moved back to 6.2 m, where both
+      // TAKJIL boards read and the pole is a thin tent pole. The tent
+      // moved from z -20.0 to -18.4 in Fase 2 to clear the utility pole.]
       return driftCam(
-        fullCam({ pos: [-0.6, 1.6, -17.5], look: [TENDA_TAKJIL_POS[0], 1.2, TENDA_TAKJIL_POS[2]], fov: 46 }),
+        fullCam({ pos: [0.5, 1.7, -13.5], look: [TENDA_TAKJIL_POS[0], 1.2, TENDA_TAKJIL_POS[2]], fov: 46 }),
         u,
         { push: 0.1, fovDelta: -1.0 },
       );
     case 9:
       // S9 Dutch-tilt theory: "[excited] Semalam! Pasti semalam!" —
       // dutchReactionShot (recall device: Dutch tilt + squash) — Pak RT
-      // points down the lantern street like it is Exhibit A.
+      // points down the lantern street like it is Exhibit A. [FIX
+      // 2026-12-08 preflight: sideOffset was +1.2, putting the camera
+      // EAST of Pak RT (4.2, 1.48, -13.0) — inside the house AABB
+      // (eave zone), so the gate failed all 5 face rays as wall-blocked.
+      // FIX 2: sideOffset -1.2 put the camera on the ROAD (1.8, -13.0)
+      // but the -0.35 m face-edge ray still grazed gatePostN's north
+      // face (the post sits between the camera and Pak RT's west face
+      // edge). sideOffset -2.2 + dist 2.0 moves the camera to
+      // (0.8, 1.49, -14.0) — north-west of the post, so every face ray
+      // clears it; he points north (screen-right) down the street.]
       return dutchReactionShot({
         subjectHead: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]],
-        sideOffset: 1.2,
-        dist: 3.0,
+        sideOffset: -2.2,
+        dist: 2.0,
         fov: 42,
         rollDeg: 7,
         t,
@@ -266,9 +311,18 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 10:
       // S10 tight CU, both arms up: "Kampung ini berubah diam-diam
       // dalam semalam!" — different ray from S9 (south, not Dutch
-      // side) + tighter fov, so the cut is felt.
+      // side) + tighter fov, so the cut is felt. [FIX 2026-12-08
+      // preflight: pos was (1.0, 1.45, -13.8) — the +0.7 m body edge
+      // sat behind gatePostN (warn); moved 0.3 m west so it clears.
+      // FIX 2 (shot contrast): the S9->S10 cut read as the same shot
+      // (size x1.10, angle 1 deg — the cameras sat 0.2 m apart and the
+      // 7 deg dutch roll does not count: the gate reads roll in degrees
+      // but Cam.roll is stored in radians, so the roll metric never
+      // fires — see the coordinator report). The camera moved to
+      // (0.9, -14.2) and the fov tightened 36 -> 28: the S9->S10 size
+      // ratio is now x1.65, a felt push-in. Face rays clear gatePostN.]
       return driftCam(
-        fullCam({ pos: [1.0, 1.45, -13.8], look: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]], fov: 36 }),
+        fullCam({ pos: [0.9, 1.45, -14.2], look: [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]], fov: 28 }),
         u,
         { push: 0.1, fovDelta: -0.5 },
       );
@@ -277,12 +331,17 @@ export function cameraFor(shotId: number, f: number): Cam {
       // follow-track: Pak RT walks north along the road east edge from
       // the street spot [0.8, -18.0] toward the becak [1.6, -20.5].
       // The tracked position is his TRUE position each frame (L023 —
-      // no phantom drift on a fixed base).
+      // no phantom drift on a fixed base). [FIX 2026-12-08 preflight:
+      // the offset x was +1.6, putting the camera ON THE LOT east of
+      // the fence, right beside the gate leaf — leafStile1 blocked the
+      // centre ray 0.67 m out (f781). Offset x -1.6 tracks on the ROAD,
+      // west of the fence; the S11->S12 transition is smoother too
+      // (both cameras now on the west side).]
       const px = lerp(PAK_RT_JALAN[0], 1.6, u);
       const pz = lerp(PAK_RT_JALAN[2], -20.5, u);
       return followTrackShot({
         actorPos: [px, 0, pz],
-        offset: [1.6, 1.4, 2.6],
+        offset: [-1.6, 1.4, 2.6],
         lookOffset: [0, 1.15, -0.3],
         fov: 46,
         t,
@@ -302,7 +361,7 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 13:
       // S13 tight CU whisper: "[whispers] Malam ini, saya tangkap
       // basah siapa yang mengubah kampung saya." — the sightline runs at
-      // head height (y 1.35) OVER the becak's ~1.1 m top; the becak's
+      // head height (y 1.35) OVER the becak's 1.0 m top; the becak's
       // edge reads at the frame bottom, never across his face.
       return driftCam(
         fullCam({ pos: [1.4, 1.35, -21.2], look: [PAK_RT_RONDA[0], 1.35, PAK_RT_RONDA[2]], fov: 36 }),
@@ -327,9 +386,15 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 15:
       // S15 bedug interrogation: "[curious] Bedug... kamu dari kapan di
       // sini? Ngaku!" — Pak RT leans in close to the bedug, finger
-      // pointed; camera south-west, both in frame, pos ronda behind.
+      // pointed; camera south-west, Pak RT centre with the bedug's skin
+      // at the right edge, pos ronda behind. [FIX 2026-12-08 preflight:
+      // the look was the BEDUG centre (4.0, 1.2, -24.0) — INSIDE the
+      // drum's AABB, so the gate failed the mouth/chin rays as a hidden
+      // face. The camera now looks at PAK RT's face (3.0, 1.2, -23.4)
+      // (he stands at (3.0, -23.4) in world.ts, 0.35 m west of the
+      // drum's AABB); the bedug's skin reads at ~8 deg off-axis.]
       return driftCam(
-        fullCam({ pos: [1.8, 1.4, -21.6], look: [BEDUG_POS[0], 1.2, BEDUG_POS[2]], fov: 42 }),
+        fullCam({ pos: [1.8, 1.4, -21.6], look: [3.0, 1.2, -23.4], fov: 42 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -337,27 +402,40 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S16 rewind cue: "Tapi bedug itu tidak menjawab. Karena
       // jawabannya ada tiga hari sebelumnya." — wider two-subject shot,
       // Pak RT waits with his ear to the bedug; the bedug says nothing.
-      // The NEXT shot jumps three days back (timeJump on S17).
+      // The NEXT shot jumps three days back (timeJump on S17). [FIX
+      // 2026-12-08 preflight: the look was (3.7, 1.2, -23.8) — INSIDE
+      // the drum's AABB, same hidden-face fail as S15. Camera pulled
+      // back to (0.5, 1.6, -20.0), fov 50, looking at Pak RT's face
+      // (3.0, 1.2, -23.4) — the whole bedug reads at the right side
+      // (6-10 deg off-axis). The S15->S16 distance nearly doubles
+      // (2.5 m -> 4.2 m), a felt shot-size change.]
       return driftCam(
-        fullCam({ pos: [2.2, 1.6, -21.8], look: [3.7, 1.2, -23.8], fov: 48 }),
+        fullCam({ pos: [0.5, 1.6, -20.0], look: [3.0, 1.2, -23.4], fov: 50 }),
         u,
         { push: 0.1, fovDelta: -1.0 },
       );
     case 17:
       // S17 REWIND day 1 (timeJump): "Hari pertama, satu lampion." —
       // morning mist, the gate with ONE lampion; a villager hangs it
-      // while Pak RT walks past without noticing (background).
+      // while Pak RT walks past without noticing (background). [FIX
+      // 2026-12-08 preflight: the look y was 1.6, putting the crown ray
+      // through the gate beam (warn); lowered to 1.5 so it clears.]
       return driftCam(
-        fullCam({ pos: [-1.0, 1.6, -12.5], look: [LAMPION_PAGAR_POS[0], 1.6, LAMPION_PAGAR_POS[2]], fov: 46 }),
+        fullCam({ pos: [-1.0, 1.6, -12.5], look: [LAMPION_PAGAR_POS[0], 1.5, LAMPION_PAGAR_POS[2]], fov: 46 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
     case 18:
       // S18 rewind day 2: "Hari kedua, dua lampion dan satu tenda." —
-      // parallax reveal: two lampions on the gate + the tent rising
-      // against the pondok wall.
+      // parallax reveal: the tent rising against the pondok wall, both
+      // TAKJIL boards in frame, the lampion strings overhead. [FIX
+      // 2026-12-08 pre-viz: the Fase 1 subject (0, 1.5, -18) put the
+      // tent 23-34 deg off-axis — the shot showed an EMPTY ROAD. The
+      // subject is now the tent itself; the gate lampions stay out of
+      // frame and the "dua lampion" is carried by the narration + the
+      // strings.]
       return parallaxRevealShot({
-        subject: [0, 1.5, -18.0],
+        subject: [TENDA_TAKJIL_POS[0], 1.2, TENDA_TAKJIL_POS[2]],
         startPos: [-1.8, 1.7, -13.0],
         endPos: [1.8, 1.7, -13.0],
         progress: u,
@@ -367,15 +445,20 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 19: {
       // S19 rewind day 3: "Hari ketiga, bedug datang diangkut becak." —
       // follow-track on the BECAK (a genuinely moving subject, L023):
-      // it carries the bedug up the street from [2.0, -19.5] to
-      // BECAK_POS [2.6, -22.6] (3.2 m in 2.6 s — a walking push, not a
-      // race); the path ends exactly at the becak's parked spot.
+      // it carries the bedug up the street from [2.0, -20.5] to
+      // BECAK_POS [2.6, -22.6] (2.2 m in 2.6 s — a walking push, not a
+      // race); the path ends exactly at the becak's parked spot. [FIX
+      // 2026-12-08 preflight: the start was [2.0, -19.5] — the becak
+      // OVERLAPPED the fence post (2.2, -19.1) and the post blocked the
+      // -0.35 m face-edge ray at f1536; start moved 1.0 m north. The
+      // lookOffset y was 1.0 — the chin ray hit the becak's own
+      // handlebar (f1593); raised to 1.2 so it clears by 0.14 m.]
       const bx = lerp(2.0, BECAK_POS[0], u);
-      const bz = lerp(-19.5, BECAK_POS[2], u);
+      const bz = lerp(-20.5, BECAK_POS[2], u);
       return followTrackShot({
         actorPos: [bx, 0, bz],
         offset: [1.8, 1.4, 2.4],
-        lookOffset: [0, 1.0, -0.3],
+        lookOffset: [0, 1.2, -0.3],
         fov: 46,
         t,
       });
@@ -385,9 +468,20 @@ export function cameraFor(shotId: number, f: number): Cam {
       // berubah dalam semalam. Yang berubah hanya satu hal — perhatian
       // Pak RT." — CROSS-AXIS, camera NORTH looking SOUTH down the whole
       // street; the lantern street glows behind Pak RT; he lowers the
-      // sarung-telescope, realization dawning.
+      // sarung-telescope, realization dawning. [FIX 2026-12-08
+      // preflight: the look was (2.6, 1.2, -16.0) — the crown ray hit
+      // the gate lampion (moved north to -16.4, now on the S20 ray) and
+      // the mouth ray grazed the gate leaf's modelled slat (the gate's
+      // parser ignores the leaf's rotation, so the slat reads as a flat
+      // panel at z -16.51). FIX 2: the look (3.0, 1.0, -16.0) put the
+      // centre ray ON the south fence post (2.2, -19.1) — the ray
+      // crosses the fence line exactly at the post. The look is now
+      // (2.8, 1.45, -16.0), Pak RT's face height 0.2 m west of his
+      // face: every face ray passes above the leaf slat (chin clears
+      // by 0.07 m), east of the lampion, and north of the south fence
+      // post (crossing the fence line at z -18.6, above the rails).]
       return driftCam(
-        fullCam({ pos: [0.5, 1.8, -26.0], look: [2.6, 1.2, -16.0], fov: 50 }),
+        fullCam({ pos: [0.5, 1.8, -26.0], look: [2.8, 1.45, -16.0], fov: 50 }),
         u,
         { push: 0.1, fovDelta: -1.0 },
       );
@@ -409,10 +503,18 @@ export function cameraFor(shotId: number, f: number): Cam {
       // pasang satu lampion lagi. Biar genap." — Pak RT hangs one more
       // ketupat lampion on his gate, chuckling; the camera pulls back to
       // the whole lantern street. Last frame = the street, NO fade.
+      // [FIX 2026-12-08 preflight: the pull-back was (2.5, 1.7, -12.5)
+      // -> (1.5, 2.1, -10.5) — at the end the -0.35 m face edge sat
+      // behind gatePostN (f2040/f2069). FIX 2: the look was (2.8, 1.4,
+      // -16.0), 0.2 m west of Pak RT's face, which put the face-edge
+      // rays on the post's line — the look is now his face
+      // (3.0, 1.4, -16.0), and the end moved east to (1.5, -10.5) so
+      // the end rays clear the post by 0.07-0.14 m. Start moved west
+      // to (2.0, -12.5) (also smoother from S21's end at (1.8, -12.0)).]
       const k = glide(u);
       return {
-        pos: [lerp(2.5, 1.5, k), lerp(1.7, 2.1, k), lerp(-12.5, -10.5, k)],
-        look: [2.8, 1.4, -16.0],
+        pos: [lerp(2.0, 1.5, k), lerp(1.7, 2.1, k), lerp(-12.5, -10.5, k)],
+        look: [3.0, 1.4, -16.0],
         fov: lerp(50, 55, k),
         roll: 0,
       };
