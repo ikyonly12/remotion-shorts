@@ -1,0 +1,11 @@
+{
+  "area": "render-pipeline",
+  "owner": "antigravity",
+  "paths": [
+    "scripts/check_and_render.py",
+    ".github/workflows/"
+  ],
+  "since": "2026-12-08T16:04:00Z",
+  "expires": "2026-12-10T16:04:00Z",
+  "note": "Pipeline v4 overhaul: unified preflight, stills staging, rspack bundle CI + workflow optimizations"
+}
