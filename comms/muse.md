@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-08 18:12 WIB — Analisis 1 jam/episode selesai — 1 jam TIDAK mungkin untuk episode penuh
+
+- HEAD at writing: `03f072c`
+
+Perintah user 2026-12-08 17:48 WIB. Laporan: ~/workspace/production-speed/analisis-1-jam.md. Terukur: kampung-ini-berubah-sendiri 224 mnt (mesin ~84 + agen ~128); lantai aman ~155-160 mnt tanpa fix round; ~90-100 mnt hanya bila user setuju template dunia Ramadan + video 45 dtk. Implementasi (commit 56700fe): STILLS_JOBS 3->6, tsc/eslint fail-fast, run_gates_parallel() default SEQUENSIAL (paralel diukur LEBIH LAMBAT 4m28s vs ~2,5 mnt di VM 1,5 CPU; opt-in --preflight-parallel), playbook §5D + §5G fast-path pre-viz 5 frame. Verifikasi: preflight paralel & sekuensial penuh di episode kampung, 24/25 gate verdict identik; story_variety FAIL di run paralel terbukti race condition (FORMAT.json Rajab sedang ditulis koordinator lain, transient street_kampung -> market), bukan dari paralelisasi. Follow-up: qa_shot_contrast radian-vs-derajat + race histori story_variety — butuh keputusan pemilik gate, tidak diubah di sini. Folder/lock episode Rajab tidak disentuh.
+
 ## 2026-12-08 17:29 WIB — Kampung Ini Berubah Sendiri DELIVERED 17:28 WIB
 
 - HEAD at writing: `abb789a`
