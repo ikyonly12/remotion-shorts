@@ -80,8 +80,9 @@
 //   close-up and hid the glass action. At the solo spot the bench is
 //   16.6 deg off the S7 look axis and 12.4 deg off S8 (both out of
 //   frame). The re-block is masked by subject/scene changes (S6->S7,
-//   S8->S9, S19->S20); S3/S4/S20/S22 keep the group base, S7/S8 both
-//   use the solo spot — Darto never jumps inside a continuous pair.
+//   S8->S9, S19->S20); S3/S4/S20 keep the group base, S7/S8 both
+//   use the solo spot, S22 the S22 spot [2.9,-10.2] (breakdown.ts
+//   PAK_DARTO_S22) — Darto never jumps inside a continuous pair.
 // - [FIX 2026-12-08 pre-viz S9 f670] S9 camera fov 44 -> 50: at fov 44
 //   the 1.3 m board frame overflowed the 9:16 frame and the outer
 //   letters ("F", "H") clipped at the frame edges. At fov 50 the board
@@ -200,6 +201,7 @@ import {
   MEJA_RONDA_POS,
   NASI_POS,
   PAK_DARTO_BASE,
+  PAK_DARTO_S22,
   PAK_DARTO_SOLO,
   PAK_RT_BASE,
   PAK_RT_JALAN,
@@ -1038,6 +1040,16 @@ export function createFaktaUnikPakRtWorld(): StoryWorld {
   scaleBeam.add(panBukti);
   cutawayGroup.add(scaleBeam);
   // Pan tags (on the backdrop, under each pan).
+  // R1 FIX 2026-12-08: the tags sat directly behind the foreground
+  // lamp (sering, x 0.5) and scale post (bukti, x 1.5) — from the
+  // left-side cutaway cameras the occluders project ~0.3-0.5 m right
+  // onto the tag plane, so SERING read "SERI/DIDENG" and BUKTI "BU"
+  // in every S16-S19 still. seringTag moves left to x 0.05 (clear of
+  // the lamp-bulb projection, worst left edge x 0.38 in S18) and
+  // buktiTag moves right to x 1.95 (clear of the post projection,
+  // worst right edge x 1.62 in S16). Both stay under their pans'
+  // half of the rig; text is centred so the wording clears by more
+  // than the blank tag edge does.
   const seringTagTex = signBoardTex("fupr_sering_tag", ["SERING", "DIDENGAR"], {
     style: "poster_kertas",
     w: 512,
@@ -1048,10 +1060,10 @@ export function createFaktaUnikPakRtWorld(): StoryWorld {
   });
   seringTagTex.repeat.x = 1;
   const seringTag = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.55, 0.28),
+    new THREE.PlaneGeometry(0.5, 0.28),
     new THREE.MeshStandardMaterial({ map: seringTagTex, side: THREE.FrontSide, transparent: false, opacity: 1, roughness: 0.85 }),
   );
-  seringTag.position.set(0.5, 0.95, -0.6);
+  seringTag.position.set(0.05, 0.95, -0.6);
   cutawayGroup.add(seringTag);
   const buktiTagTex = signBoardTex("fupr_bukti_tag", ["BUKTI"], {
     style: "poster_kertas",
@@ -1066,7 +1078,7 @@ export function createFaktaUnikPakRtWorld(): StoryWorld {
     new THREE.PlaneGeometry(0.55, 0.2),
     new THREE.MeshStandardMaterial({ map: buktiTagTex, side: THREE.FrontSide, transparent: false, opacity: 1, roughness: 0.85 }),
   );
-  buktiTag.position.set(1.5, 0.95, -0.6);
+  buktiTag.position.set(1.95, 0.95, -0.6); // R1 fix: was x 1.5, behind the scale-post projection (see seringTag note above)
   cutawayGroup.add(buktiTag);
   // Captions (toggled per shot: S18 FAMILIAR, S19 Pengulangan). Placed
   // HIGH on the backdrop [0.4, 2.2] — between the title (y 2.7..3.2)
@@ -1678,9 +1690,12 @@ export function createFaktaUnikPakRtWorld(): StoryWorld {
       }
 
       if (shotId === 21) {
-        // Close on the phone screen: "Grup WA: FAKTA UNIK" — the same
-        // group that sent the first three facts. Phone raised high in
-        // his right hand, grinning. Narrator VO — mouth closed.
+        // Phone close-up: "Grup WA: FAKTA UNIK" is the SAME group that
+        // sent the first three facts — phone raised high in his right
+        // hand, grinning. Narrator VO — mouth closed. R1 FIX: the
+        // screen shows NO text (HeldProp phone has no text channel);
+        // the beat is the phone held high + grin + narration, and the
+        // camera (story.ts case 21) now frames the raised hand.
         actors.push(
           makeHero("pak_rt", PAK_RT_BASE[0], PAK_RT_BASE[2], OUTFIT_PAK_RT, {
             steps: [
@@ -1698,6 +1713,9 @@ export function createFaktaUnikPakRtWorld(): StoryWorld {
         // Final pull-back: Pak RT grinning with the phone, Pak Darto
         // facepalming beside him — the whole pos ronda + street +
         // portal in the morning light. Narrator VO — mouths closed.
+        // Darto stands at the S22 spot [2.9, -10.2], NOT the group
+        // base — see breakdown.ts PAK_DARTO_S22 (group base cannot be
+        // framed with Pak RT without clipping the east boards).
         actors.push(
           makeHero("pak_rt", PAK_RT_BASE[0], PAK_RT_BASE[2], OUTFIT_PAK_RT, {
             steps: [
@@ -1710,7 +1728,7 @@ export function createFaktaUnikPakRtWorld(): StoryWorld {
           }),
         );
         actors.push(
-          makeHero("pak_darto", PAK_DARTO_BASE[0], PAK_DARTO_BASE[2], OUTFIT_PAK_DARTO, {
+          makeHero("pak_darto", PAK_DARTO_S22[0], PAK_DARTO_S22[2], OUTFIT_PAK_DARTO, {
             steps: [
               { afterSec: 0, pose: "facepalm" as ArmPose, expr: "pained" as Expr },
               { afterSec: sw(0.5), pose: "facepalm" as ArmPose, expr: "nervous" as Expr },

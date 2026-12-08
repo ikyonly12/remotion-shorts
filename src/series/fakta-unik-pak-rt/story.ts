@@ -70,6 +70,7 @@ import { WordTiming } from "../../core/Subtitles";
 import {
   NASI_POS,
   PAK_DARTO_BASE,
+  PAK_DARTO_S22,
   PAK_DARTO_SOLO,
   PAK_RT_BASE,
   PAK_RT_JALAN,
@@ -146,8 +147,8 @@ export const DOF_STOPS: DofStop[] = [
   { f: 1463, cInf: 10.5, focus: () => [0.9, 1.25, CUTAWAY_Z] },
   { f: 1621, cInf: 10.5, focus: () => [-0.5, 1.4, CUTAWAY_Z] },
   { f: 1740, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
-  { f: 1879, cInf: 12.0, focus: () => [PAK_RT_BASE[0], 1.2, PAK_RT_BASE[2]] },
-  { f: 1946, cInf: 14.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
+  { f: 1879, cInf: 12.0, focus: () => [PAK_RT_BASE[0], 1.7, PAK_RT_BASE[2]] }, // S21 phone close-up: focus between face and raised hand (R1 fix)
+  { f: 1946, cInf: 14.0, focus: () => [(PAK_RT_BASE[0] + PAK_DARTO_S22[0]) / 2, 1.4, (PAK_RT_BASE[2] + PAK_DARTO_S22[2]) / 2] }, // S22 pair midpoint, S22 spot (R1 fix)
 ];
 
 export function cameraFor(shotId: number, f: number): Cam {
@@ -387,12 +388,25 @@ export function cameraFor(shotId: number, f: number): Cam {
         t,
       });
     case 21:
-      // S21 close on the phone screen: "Grup WA: FAKTA UNIK" — the
-      // same group that sent the first three facts. Camera SOUTH-WEST,
-      // close on his raised hand (not a macro rig: the phone is a 2D
-      // HeldProp welded to the wrist, L041).
+      // S21 phone close-up: Pak RT holds the phone HIGH, grinning —
+      // the same group that sent the first three facts ("Dan sumber
+      // ketiga fakta itu? Grup yang sama."). Camera SOUTH-WEST, look
+      // raised to [base+0.25, 1.75] so the raised hand + phone AND the
+      // face share the frame (R1 FIX 2026-12-08: look was [base, 1.2]
+      // at fov 40 — torso/face only, hands + phone out of frame in
+      // f1882/1912/1942; pre-viz pv_1912 then showed the phone in
+      // frame but the face's left edge cropped at look x base+0.25 /
+      // fov 44 — widened to fov 50; look x back to base (2.0) so the
+      // face is centred and the iuran board's far edge (12% in frame
+      // at f1882 with look x 2.25, [BOARD_CLIPPED]) swings out of
+      // frame. Phone sits ~0.85w, face centred, both in frame.) The
+      // phone is a 2D HeldProp welded to the wrist (L041) with a plain
+      // blue screen — NO screen text is rendered (no text channel;
+      // toon.ts off-limits), so the blueprint must not claim "Grup WA:
+      // FAKTA UNIK" on screen; the group identity is carried by the
+      // narration + S20 ("Grup WA ngirim fakta baru!").
       return driftCam(
-        fullCam({ pos: [0.8, 1.4, -7.6], look: [PAK_RT_BASE[0], 1.2, PAK_RT_BASE[2]], fov: 40 }),
+        fullCam({ pos: [0.8, 1.4, -7.6], look: [PAK_RT_BASE[0], 1.75, PAK_RT_BASE[2]], fov: 50 }),
         u,
         { push: 0.1, fovDelta: -0.5 },
       );
@@ -400,10 +414,20 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S22 final button, pull-back: Pak RT grinning with the phone,
       // Pak Darto facepalming beside him — the whole pos ronda + street
       // + portal in the morning light. Last frame = the street, NO fade.
+      // R1 FIX 2026-12-08: look was [1.2, 1.35, -8.5] with pos x
+      // 2.5->1.5 — the pair was pushed right and Darto (x=3.6) fell
+      // beyond half-hfov, entirely out of frame in f1976. Look is now
+      // [1.8, 1.35, -9.75] and Darto stands at the S22 spot [2.9,
+      // -10.2] (breakdown.ts PAK_DARTO_S22, not the group base):
+      // pair-midpoint look [2.8, ...] clipped the iuran board (79%,
+      // f1977) and papan uji (24%, f2004) — [BOARD_CLIPPED] — and
+      // the east camera glide put the papan uji on the camera->Darto
+      // ray (qa_occlusion fail). Camera pos stays on the original
+      // west glide (x 2.5->1.5).
       const k = glide(u);
       return {
         pos: [lerp(2.5, 1.5, k), lerp(1.7, 2.1, k), lerp(-5.0, -3.0, k)],
-        look: [1.2, 1.35, -8.5],
+        look: [1.8, 1.35, -9.75],
         fov: lerp(50, 55, k),
         roll: 0,
       };
