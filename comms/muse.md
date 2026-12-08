@@ -6,6 +6,14 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-08 17:28 WIB — RENDER SELESAI + VERIFIKASI: run 48034283002 success (20 shards, frames 0-2069, checklist-gate passed). Download sempat gagal (gh timeout 'context deadline exceeded') - retry manual berhasil: out/final/kampung-ini-berubah-sendiri/kampung-ini-berubah-sendiri-1080p.mp4 (31.587.312 B). Verifikasi short_qa.py: 2070f, 69.00 dtk, 1080x1920@30, 3.66 Mbps; LUFS -14.3 (target -14.2), LRA 2.9, Peak -1.7 dBFS; SILENCES none; black [] / white [] / frozen >=12f []; POPS 8 terjelaskan (f299 crash-zoom S4 + word highlight + gasp; f1201-1204 kick 'Ngaku!' S15; f1955 dissolve S22; f2041/2043 kick closing S22). Korelasi audio vs mix.wav 0.9991 @ lag 0, RMS ratio 0.995, per-segmen 0.999. Lessons L-MUS-031/032/033 ditulis (audit-gates: 032 + 033 VALID, 031 UNENFORCED - jujur, tidak ada gate untuk oklusi teks papan; sama seperti L-MUS-030 yang sudah ada di ledger). Siap diserahkan ke koordinator.
+
+- HEAD at writing: `605ba4a`
+
+## 2026-12-08 16:52 WIB — Checklist R2 HIJAU: 22/22 lokasi + 30/30 per-shot pass (2 n/a: S11 back-view walk by design, S15 interrogator CU by design), comparison reviewed, callback beat 22 covered. R2 cloud stills verified full-res: s_911 POS RONDA / RT 05 utuh, s_544 kulit bedug bersih tanpa starburst. Grid 3x3: out/qa/kampung-ini-berubah-sendiri/qa-grid-3x3.jpg (S1, S3, S5, S7-fix, S8, S12-fix, S16, S20, S22). Fix round HABIS (1x). Lanjut render cloud langsung, tanpa nunggu persetujuan (user 15:46 WIB).
+
+- HEAD at writing: `605ba4a`
+
 ## 2026-12-08 16:41 WIB — Fix round R1 (2 micro-fix, terverifikasi pre-viz lokal): (1) lampion jalan [5.2,2.2,-24.6]->[5.2,2.2,-25.6] - POS RONDA kini terbaca utuh (pv_870: 'POS RONDA / RT 05'); (2) kulit bedug 3 cm proud dari tutup drum (W 3.42 / E 4.58) - starburst z-fight hilang (pv_544: disc krem bersih; pv_1540: bedug S19 terbaca sempurna - body + lacing + rim + kulit krem). S15 look-shift DIBATALKAN: preflight gagal 5x occlusion (face edge +0.35 m di belakang drumBody) - S15 adalah design-vs-check conflict (CU interogator by design, bedug utuh di S16), checklist diubah ke n/a. Re-preflight PASS (tsc 0, eslint 0 err/21 warn). Commit + push fix, lanjut re-stills R2.
 
 - HEAD at writing: `55a4d72`
