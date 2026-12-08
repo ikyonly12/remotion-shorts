@@ -96,6 +96,25 @@ function rigSourcesForSlug(slug) {
       sources.push({ file: abs, src });
     }
   }
+  // Episode-local rig modules (e.g. ./cutaway.ts): world.ts imports them
+  // as siblings, not via ../../core — scan them too, or a rig built in
+  // an episode-local file is invisible to the gate (Rajab 2026-12-08:
+  // rig in cutaway.ts failed EDU_VOID_BACKDROP + EDU_MECHANISM_STATIC
+  // although the rig itself passes all five tokens). Only files whose
+  // name says rig/cutaway are admitted, so story.ts / breakdown.ts
+  // (which merely mention "cutaway" in prose) stay out.
+  const localRe = /from\s+["'](\.\/[^"']+)["']/g;
+  while ((m = localRe.exec(worldSrc)) !== null) {
+    const rel = m[1];
+    if (!/cutaway|rig/i.test(path.basename(rel))) continue;
+    const abs = path.resolve(epDir, rel + (rel.endsWith(".ts") || rel.endsWith(".tsx") ? "" : ".ts"));
+    if (seen.has(abs) || !fs.existsSync(abs)) continue;
+    seen.add(abs);
+    const src = fs.readFileSync(abs, "utf8");
+    if (/cutaway/i.test(src) || /create\w*Rig/.test(src)) {
+      sources.push({ file: abs, src });
+    }
+  }
   return sources;
 }
 
