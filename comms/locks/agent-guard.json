@@ -1,0 +1,10 @@
+{
+  "area": "agent-guard",
+  "owner": "antigravity",
+  "paths": [
+    "scripts/agent_guard.py"
+  ],
+  "since": "2026-12-08T16:05:21Z",
+  "expires": "2026-12-10T16:05:21Z",
+  "note": "Transfer paper-world ownership self-test from claude to antigravity"
+}
