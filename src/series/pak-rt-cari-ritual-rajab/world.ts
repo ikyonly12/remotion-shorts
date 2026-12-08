@@ -717,8 +717,12 @@ export function createPakRtCariRitualRajabWorld(): StoryWorld {
       if (shotId === 1) {
         // S1 hook macro: Pak RT at the board, reading the pinned paper
         // tensely; narrator VO, mouth CLOSED (dash).
+        // [FIX 2026-12-08 R1: staged 1 m south of the board ([3.2,-20.0])
+        // — at PAK_RT_BASE his peci filled the macro's bottom-right and
+        // covered the paper's lines 3-4 endings (R1 still s_24); the
+        // S1->S2 dissolve covers him stepping up to the board.]
         actors.push(
-          makeHero("pak_rt", PAK_RT_BASE[0], PAK_RT_BASE[2], OUTFIT_PAK_RT, {
+          makeHero("pak_rt", 3.2, -20.0, OUTFIT_PAK_RT, {
             steps: [{ afterSec: 0, pose: "idle", expr: "nervous" }],
             prop: null,
             lip: lipPakRt,

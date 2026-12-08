@@ -250,7 +250,7 @@ export const STORY_BEATS: StoryBeat[] = [
     id: 1, label: "Hook — Kertas RITUAL RAJAB di Papan Pos Ronda", locationId: "jalan_kampung_klaster", mood: MORNING_MIST,
     camera: { pos: [2.45, 1.7, -21.2], look: [4.05, 1.6, -21.5], fov: 40, roll: 0 },
     beatIntent: "HOOK detik 1-2 (S1-S2): macro close-up kertas 'RITUAL RAJAB???' di papan pos ronda (S1) — lalu CU Pak RT menatap tegang (S2). Narator L1 dari frame pertama (TIDAK ADA opening pagi yang lambat): 'Di papan pos ronda pagi ini — ada kertas yang tidak ada kemarin.' CLUE 1 visual: jadwal ronda di sebelah kertas, tulisan tangan yang sama.",
-    speakingActor: { id: "pak_rt", pos: PAK_RT_BASE, isDialogue: false },
+    speakingActor: { id: "pak_rt", pos: PAK_RT_BASE, isDialogue: false }, // NOTE: world.ts stages him 1 m south in S1 only ([3.2,-20.0], R1 fix 2026-12-08 — his peci covered the hook paper in the S1 macro). Breakdown keeps PAK_RT_BASE here: qa_camera maps story f48 to this entry's range end, so a different pos here breaks S2's head-box check ([CAMERA_HEAD_CROP] false fail). The S1 world/breakdown drift is a qa_world_audit WARNING only.
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { pak_rt: "baca_kertas_tegang" },

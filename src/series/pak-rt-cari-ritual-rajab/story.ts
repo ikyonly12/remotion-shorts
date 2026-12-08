@@ -236,8 +236,12 @@ export function cameraFor(shotId: number, f: number): Cam {
       // arrived at Bu RT's terrace (the last steps were covered
       // off-screen during the S5->S6 cut); two-shot, Bu RT + Pak RT,
       // the terrace + papan iuran in frame.
+      // [FIX 2026-12-08 R1: camera 1.5 m further south + look at the
+      // true 3D midpoint + fov 42→46 — R1 stills (s_331/s_353/s_375)
+      // cut Pak RT's right cheek/eye at the frame edge; the two faces
+      // (1.22 m apart) could not both fit whole at 2.5 m / fov 42.]
       return driftCam(
-        fullCam({ pos: [-1.2, 1.5, -15.8], look: [-2.9, 1.4, -17.6], fov: 42 }),
+        fullCam({ pos: [-1.2, 1.5, -14.3], look: [-2.9, 1.4, -17.85], fov: 46 }),
         u,
         { push: 0.1, fovDelta: -0.5 },
       );
