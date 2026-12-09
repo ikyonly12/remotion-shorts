@@ -1047,6 +1047,20 @@ def main():
             )
         if chk.returncode != 0:
             print(f"[CHECKLIST_NOT_GREEN] checklist has FAIL verdicts (exit {chk.returncode}) -> USER OVERRIDE: {args.user_override!r}", flush=True)
+        # Edu-cutaway frame gate (L-MUS-046, P4): the stills exist now, so
+        # the cutaway text is measured on real pixels — contrast, occlusion
+        # and readable-hold seconds. A failing cutaway blocks the render
+        # like a red checklist, with the same user-override escape
+        # (recorded in render_trigger.json below).
+        edu_frames = run(["node", "scripts/qa_edu_cutaway.mjs", args.slug, "--frames",
+                          os.path.join("out", "qa", args.slug, "stills")], check=False)
+        edu_frames_green = edu_frames.returncode == 0
+        if not edu_frames_green and not args.user_override:
+            raise RuntimeError(
+                f"Edu-cutaway frame gate FAILED (qa_edu_cutaway.mjs --frames exit {edu_frames.returncode}) — fix the cutaway contrast/occlusion/readable-hold, re-still, or render only on the user's explicit --user-override order"
+            )
+        if not edu_frames_green:
+            print(f"[EDU_CUTAWAY_NOT_GREEN] frame gate failed (exit {edu_frames.returncode}) -> USER OVERRIDE: {args.user_override!r}", flush=True)
         # L131 (task G): the checklist check above is the ONLY path that
         # may set checklist_green=true. The workflow's checklist-gate job
         # fails any direct dispatch that leaves it false. Record the
@@ -1061,6 +1075,7 @@ def main():
             "comp": args.comp,
             "checklist_path": checklist_path,
             "checklist_green": chk.returncode == 0,
+            "edu_cutaway_frames_green": edu_frames_green,
             "user_override": args.user_override if chk.returncode != 0 else None,
             "checklist_checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "run_id": None,

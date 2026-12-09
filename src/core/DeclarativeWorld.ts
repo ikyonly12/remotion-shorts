@@ -529,7 +529,12 @@ export function createDeclarativeWorld(spec: DeclarativeEpisodeSpec, deps: Decla
           ];
       const seatLift = (st.mode ?? "stand") === "sit" ? (st.seatLift ?? 0.2) : 0;
       const y = basePos[1] + seatLift;
-      const key = `${st.actorId}_${facing}_${expr}_lip${lipKey}_${act.pose}_${propKey}_b${blink}_s${sqBucket}_r${breath.keyBucket}`;
+      // Walk/run phase bucket (L-MUS-043): the Pool only redraws a card
+      // when its key changes — without a phase bucket the walk pose never
+      // advances (same wagon-wheel aliasing as the per-episode makeHero
+      // keys had). Mirrors the crowd key in src/core/cast.ts.
+      const qPh = st.mode === "walk" || st.mode === "run" ? Math.round(u * 12) : 0;
+      const key = `${st.actorId}_${facing}_${expr}_lip${lipKey}_${act.pose}_${propKey}_b${blink}_s${sqBucket}_r${breath.keyBucket}_p${qPh}`;
 
       actors.push({
         key,
@@ -590,6 +595,9 @@ export function createDeclarativeWorld(spec: DeclarativeEpisodeSpec, deps: Decla
               seed,
               editorial: true,
               mode: st.mode ?? "stand",
+              // L-MUS-043: the front branch dropped `phase` (back/side pass
+              // `phase: u`) so front-facing walks never lifted a foot.
+              phase: u,
             });
           }
         },

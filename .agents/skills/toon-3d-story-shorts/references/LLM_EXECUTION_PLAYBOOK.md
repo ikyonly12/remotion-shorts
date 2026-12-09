@@ -453,6 +453,11 @@ must match the world, or the gates verify phantoms):**
   frame edge) in every shot where the narration names it. A held paper must
   never cover the speaker's mouth/chin. A clue prop's text must actually
   render (never placeholder dots).
+- **Residual yang sudah diketahui di kelas framing kaki/gag/prop (kaki di
+  luar frame, hero prop tertutup/terpotong, prop pegangan menutupi wajah,
+  teks clue tidak terbaca) wajib diperbaiki di fix round, bukan dicatat lalu
+  dikirim — residual yang dicatat tanpa diperbaiki adalah cacat, bukan
+  dokumentasi (P6.2, L-MUS-048).**
 - Every declared light effect (god rays, volumetric) must be VISIBLE in its
   shot's still — a label in `story.ts` is not a beam.
 - Every declared light pair must be named in ≥1 shot (R2: pair in plan,

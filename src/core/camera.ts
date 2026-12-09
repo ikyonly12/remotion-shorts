@@ -10,7 +10,7 @@ export type Cam = { pos: V3; look: V3; fov: number; roll: number };
 export type CamPatch = Partial<Cam> & { pos: V3; look: V3 };
 export type CamKey = { f: number; dur?: number; cut?: boolean; s: (f: number) => CamPatch };
 export type DofStop = { f: number; cInf: number; focus?: (f: number) => V3 };
-export type Kick = { t: number; amp: number; dur?: number };
+export type Kick = { t: number; amp: number; dur?: number; motivation?: string };
 export type ShotSpec = {
   id: number;
   a: number;
