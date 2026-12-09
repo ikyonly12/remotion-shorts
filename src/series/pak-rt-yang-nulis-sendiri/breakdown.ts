@@ -363,7 +363,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 6, label: "Nemu Doa — Dijadikan Password Ritual", locationId: "jalan_pesantren_rel", mood: DAYLIGHT,
-    camera: { pos: [1.4, 1.5, -19.0], look: [PAK_RT_BASE[0], 1.2, PAK_RT_BASE[2]], fov: 42, roll: 0 },
+    camera: { pos: [3.28, 1.4, -18.35], look: [3.03, 1.32, PAK_RT_BASE[2]], fov: 42, roll: 0 }, // CAMERA_ENTROPY fix (2026-12-09): speakerCloseShot u=0 pose
     beatIntent: "RE-HOOK ~25 dtk (S9): Pak RT menemukan buku doa kecil di meja ronda dan mengangkatnya, panik lagi: '[gasps] Nah! Ini ritualnya! Harus dibaca tujuh kali, kalau salah nggak sah!' — dia memperlakukan doa kayak password. 'Tujuh kali' adalah KARANGAN Pak RT yang panik, bukan ajaran — diluruskan N7+N8. (Buku doa = 2D-welded HeldProp, L019 — bukan placed 3D prop.)",
     speakingActor: { id: "pak_rt", pos: PAK_RT_BASE, isDialogue: true },
     maxSinglePoseSec: 1.7,
@@ -372,7 +372,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 7, label: "Pak Ustadz Datang — Doa Boleh Dibaca, Sanad Lemah", locationId: "jalan_pesantren_rel", mood: DAYLIGHT,
-    camera: { pos: [1.0, 1.6, -26.5], look: [PAK_USTADZ_BASE[0], 1.4, PAK_USTADZ_BASE[2]], fov: 46, roll: 0 },
+    camera: { pos: [0.5, 1.4, -26.4], look: [1.0, 1.15, -23.7], fov: 46, roll: 0 }, // CAMERA_ENTROPY fix (2026-12-09): followTrackShot u=0 pose, north-side offset preserves cross-axis
     beatIntent: "Pak Ustadz masuk dari utara sambil ketawa (S10-S11): '[chuckles] Doa ini terkenal, isinya baik — boleh dibaca. Tapi sanadnya lemah.' S10 medium (dia jalan 1,5 m ke mark-nya sambil bicara; kamera utara melihat ke SELATAN — cross-axis); S11 CU lebih ketat (cut, size x2,58). Pak RT mendengarkan di tepi frame (mulut tertutup, dash).",
     speakingActor: { id: "pak_ustadz", pos: PAK_USTADZ_BASE, isDialogue: true },
     maxSinglePoseSec: 1.7,
@@ -400,7 +400,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 10, label: "Misteri Penutup — Kotak Terkunci di Loteng", locationId: "musala_interior", mood: MUSALA_MOOD,
-    camera: { pos: [0, 2.35, 0.5], look: [0, 2.6, -3.0], fov: 46, roll: 0 }, // S16 FIX (Fase 2, 2026-12-09, pre-viz f1490): camera raised so the box clears the loft edge (was y 1.2 — box hidden behind the loft)
+    camera: { pos: [-0.6, 2.35, 0.5], look: [0, 2.6, -3.0], fov: 46, roll: 0 }, // CAMERA_ENTROPY fix (2026-12-09): parallaxRevealShot u=0 pose, slide ±0.6 m at y 2.35. S16 FIX (Fase 2, 2026-12-09, pre-viz f1490): camera raised so the box clears the loft edge (was y 1.2 — box hidden behind the loft)
     beatIntent: "CLOSING MYSTERY + CTA (S16-S17): narrator — 'Pak RT nemu kotak terkunci di loteng musala. Isinya apa? Komen tebakan kalian!' S16 medium look-up: Pak RT di tangga loteng menatap kotak kayu berdebu bergembok tua; S17 CU kotak + teks layar 'KOTAK LOTENG MUSALA — ISINYA APA? KOMEN TEBAKAN KALIAN'. Misteri TIDAK diungkap di episode ini (jawaban musim: surat + checklist persiapan Ramadan generasi dulu, dibuka awal Ramadan).",
     maxSinglePoseSec: 1.7,
     xfade: 0,

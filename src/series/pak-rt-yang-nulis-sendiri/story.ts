@@ -95,10 +95,13 @@ import {
   clamp01,
   cutawayBrollShot,
   driftCam,
+  followTrackShot,
   fullCam,
   lerp,
   macroInsertShot,
+  parallaxRevealShot,
   shotAt,
+  speakerCloseShot,
 } from "../../core/camera";
 import { WordTiming } from "../../core/Subtitles";
 import {
@@ -375,24 +378,34 @@ export function cameraFor(shotId: number, f: number): Cam {
       // finds the small doa book on the ronda table and holds it up,
       // panicking — treating the doa like a password. The "seven
       // times" rule is HIS panicked invention, corrected by N7+N8.
-      return driftCam(
-        fullCam({ pos: [1.4, 1.5, -19.0], look: [PAK_RT_BASE[0], 1.2, PAK_RT_BASE[2]], fov: 42 }),
-        u,
-        { push: 0.1, fovDelta: -0.5 },
-      );
-    case 10:
+      // CAMERA_ENTROPY fix (2026-12-09): speakerCloseShot
+      // (speaker_mcu family) — a proper MCU on the panicking speaker;
+      // camera due south of him (pos ronda yard, between the two
+      // pre-viz-verified spots S6 [3.3,-17.5] / S7 [2.6,-19.1]),
+      // viewing direction still north like the old camera, so no new
+      // cross-axis flip vs S8/S10.
+      return speakerCloseShot({ speakerBase: PAK_RT_BASE, fov: 42, progress: u, t: f });
+    case 10: {
       // S10 Pak Ustadz enters (f922-1053): "[chuckles] Doa ini
       // terkenal, isinya baik — boleh dibaca." — Pak Ustadz walks in
       // from the north [1.0, -24.0] to [1.0, -22.5] (breakdown
-      // actorMotion, 3.8 s) while speaking. Camera NORTH of him
-      // looking SOUTH down the street (cross-axis): Pak Ustadz + the
-      // road + the pos ronda behind him. He walks AWAY from the camera
-      // into his mark, never across its ray.
-      return driftCam(
-        fullCam({ pos: [1.0, 1.6, -26.5], look: [PAK_USTADZ_BASE[0], 1.4, PAK_USTADZ_BASE[2]], fov: 46 }),
-        u,
-        { push: 0.1, fovDelta: -0.5 },
-      );
+      // actorMotion, 3.8 s) while speaking.
+      // CAMERA_ENTROPY fix (2026-12-09): followTrackShot
+      // (follow_track family) tracking his walk. Offset z NEGATIVE
+      // keeps the camera NORTH of him looking SOUTH (cross-axis,
+      // same side as the old camera and as S11) — he walks away from
+      // the camera into his mark, never across its ray. Walk spans
+      // 114f of the 131f shot (3.8 s), so actorPos interpolates on
+      // walkU, not u.
+      const walkU = clamp01((f - s.a) / 114);
+      return followTrackShot({
+        actorPos: [1.0, 0, lerp(-24.0, -22.5, walkU)],
+        offset: [-0.5, 1.4, -2.4],
+        lookOffset: [0, 1.15, 0.3],
+        fov: 46,
+        t: f,
+      });
+    }
     case 11:
       // S11 Pak Ustadz CU (f1053-1131): "Tapi sanadnya lemah." —
       // tighter fov than S10 + closer ray, so the cut is felt (size
@@ -488,11 +501,20 @@ export function cameraFor(shotId: number, f: number): Cam {
       // only the ladder + Pak RT's back filmed. Raised to y 2.35 so
       // the sightline clears the loft edge (2.51 at the notch) and the
       // box reads with Pak RT below it.
-      return driftCam(
-        fullCam({ pos: [0, 2.35, 0.5], look: [0, 2.6, -3.0], fov: 46 }),
-        u,
-        { push: 0.05, fovDelta: -0.5 },
-      );
+      // CAMERA_ENTROPY fix (2026-12-09): parallaxRevealShot
+      // (foreground_frame family) — lateral slide ±0.6 m at y 2.35,
+      // symmetric around the verified camera, look locked on the box;
+      // the loft edge / ladder sweep the foreground as the reveal.
+      // Sightline height at the loft edge is unchanged by the slide
+      // (y 2.35 -> 2.6), only the crossing x shifts — verify in pre-viz.
+      return parallaxRevealShot({
+        subject: [0, 2.6, -3.0],
+        startPos: [-0.6, 2.35, 0.5],
+        endPos: [0.6, 2.35, 0.5],
+        progress: u,
+        fov: 46,
+        t: f,
+      });
     case 17:
       // S17 box CU + CTA (f1528-1599, MUSALA INTERIOR): "Isinya apa?
       // Komen tebakan kalian!" — close on the locked box + rusty
