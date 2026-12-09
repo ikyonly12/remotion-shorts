@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 21:14 WIB — Fase 2 ep3: waivers + gate fixes + S10 reframe
+
+- HEAD at writing: `fd8ac12`
+
+Koordinator: PROP_READABILITY_WAIVERS kotak+rak di story.ts (951dbeb, gate PASS WAIVED); root-fix [SILHOUETTE] 1D->2D di propContract.ts + L-MUS-038 (qa_contract self-test hijau, qa_breakdown ep3 0 violations); S10 reframe MCU supaya head box Pak RT masuk frame (L-MUS-039); SCRIPT.md stale lines diperbaiki. Shared lock core-propcontract-silhouette released. Lanjut: unified preflight.
+
 ## 2026-12-09 21:09 WIB — world: bedug-bunyi-sendiri DONE (4cf4ac0)
 
 - HEAD at writing: `15ea57c`
