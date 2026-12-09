@@ -1,0 +1,10 @@
+{
+  "area": "experience-lessons-runtime-waiver",
+  "owner": "muse",
+  "paths": [
+    "experience/lessons.d/muse/"
+  ],
+  "since": "2026-12-09T16:31:34Z",
+  "expires": "2026-12-11T16:31:34Z",
+  "note": "Lesson L-MUS-040 runtime waiver mechanism (user dual-waiver 23:27 WIB)"
+}
