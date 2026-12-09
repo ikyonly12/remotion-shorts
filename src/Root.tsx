@@ -26,6 +26,7 @@ import { FaktaUnikPakRt, FAKTA_UNIK_PAK_RT_FRAMES } from "./series/fakta-unik-pa
 import { KampungIniBerubahSendiri, KAMPUNG_INI_BERUBAH_SENDIRI_FRAMES } from "./series/kampung-ini-berubah-sendiri/KampungIniBerubahSendiri";
 import { PakRtCariRitualRajab, PAK_RT_CARI_RITUAL_RAJAB_FRAMES } from "./series/pak-rt-cari-ritual-rajab/PakRtCariRitualRajab";
 import { PakRtYangNulisSendiri, PAK_RT_YANG_NULIS_SENDIRI_FRAMES } from "./series/pak-rt-yang-nulis-sendiri/PakRtYangNulisSendiri";
+import { BedugBunyiSendiri, BEDUG_BUNYI_SENDIRI_FRAMES } from "./series/bedug-bunyi-sendiri/BedugBunyiSendiri";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 import { ScratchStage1 } from "./series/scratch-stage1/ScratchStage1";
 import { ScratchStage2 } from "./series/scratch-stage2/ScratchStage2";
@@ -250,6 +251,14 @@ export const RemotionRoot: React.FC = () => {
 				id="PakRtYangNulisSendiri"
 				component={PakRtYangNulisSendiri}
 				durationInFrames={PAK_RT_YANG_NULIS_SENDIRI_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="BedugBunyiSendiri"
+				component={BedugBunyiSendiri}
+				durationInFrames={BEDUG_BUNYI_SENDIRI_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}
