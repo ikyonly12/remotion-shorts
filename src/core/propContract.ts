@@ -312,10 +312,16 @@ export function validateAndSnapProps(
         const pa = projectNdc([a.x, a.snappedY + (a.height ?? 1.2) * 0.65, a.z], camSpec);
         const pb = projectNdc([b.x, b.snappedY + (b.height ?? 1.2) * 0.65, b.z], camSpec);
         if (pa.inFront && pb.inFront && Math.abs(pa.x) < 0.95 && Math.abs(pb.x) < 0.95) {
+          // L-MUS-038 (2026-12-09): the old check compared NDC x only, so
+          // two props stacked vertically in the frame failed as a "merge"
+          // although their silhouettes never overlap (ep3 BEAT 4: bedug vs
+          // jejak_sandal_basah, ndcDx 0.074 but ndcDy 0.54 — 0.28 NDC of
+          // clear vertical gap). A visual merge needs BOTH axes close.
           const ndcDx = Math.abs(pa.x - pb.x);
-          if (ndcDx < silhouetteMarginNdc) {
+          const ndcDy = Math.abs(pa.y - pb.y);
+          if (ndcDx < silhouetteMarginNdc && ndcDy < silhouetteMarginNdc) {
             violations.push(
-              `[SILHOUETTE] Hero props '${a.id}' & '${b.id}' visually merge in active camera (ndcDx=${ndcDx.toFixed(3)} < ${silhouetteMarginNdc})`,
+              `[SILHOUETTE] Hero props '${a.id}' & '${b.id}' visually merge in active camera (ndcDx=${ndcDx.toFixed(3)}, ndcDy=${ndcDy.toFixed(3)} < ${silhouetteMarginNdc})`,
             );
           }
         }
