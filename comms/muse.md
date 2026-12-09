@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 13:20 WIB — Koordinator: mekanisme waiver [ACTING_WPS] terpasang (85fcda4)
+
+- HEAD at writing: `1755c60`
+
+HEAD: 85fcda4 (release lock scripts: 1755c60). Mekanisme (b) parent 2026-12-09 ~13:11 WIB, preseden SHOT_CONTRAST_WAIVERS: deklarasi waiver per-episode di story.ts episode (export const ACTING_WPS_WAIVER = { reason }), gate scripts/qa_voice_acting.py membaca via regex (pola export const TOTAL yang sudah dipakai check_and_render.py). Waiver valid hanya memaafkan sisi lambat (wps < wps_min) dan dilaporkan [ACTING_WPS WAIVED] + alasan — bukan PASS diam-diam. Tanpa alasan = diabaikan (tetap FAIL); waiver di WPS yang sudah lolos = warn unused; wps > wps_max tetap FAIL. wps_min 2,3 di config/voice_direction.json TIDAK diubah; episode tanpa waiver tidak terpengaruh (tidak ada slug episode di scripts/). Alasan waiver: keputusan user 2026-12-09 13:08 WIB (gas rekomendasi, opsi A): WPS 2,10 diterima demi artikulasi jelas. Lock scripts diklaim lalu dilepas setelah push; lock series-pak-rt-yang-nulis-sendiri tetap aktif. Verifikasi: self-test lolos (4 kasus waiver baru: tanpa waiver FAIL, waiver valid WAIVED+pass, tanpa alasan diabaikan, waiver di WPS lolos warn unused); gate ep2 -> WAIVED exit 0 (wps 2,10, stats wps_waived true); gate pak-rt-cari-ritual-rajab -> PASS normal (2,37, tanpa waiver); tsc 0; eslint story.ts 0 error 16 warnings (kelas benign sama). Waktu fase: mekanisme waiver ~8 mnt (13:12-13:20 WIB). Sisa: worker world build (0cd6dc2f) jalan paralel (world.ts + component + Root.tsx + fix S1); lalu pre-viz + unified preflight + stills R1 + render.
+
 ## 2026-12-09 13:10 WIB — Koordinator Fase 2+3 ep2 — WAIVER WPS disetujui user; preflight TIDAK PUNYA jalur waiver — STOP, lapor parent
 
 - HEAD at writing: `7913e20`
