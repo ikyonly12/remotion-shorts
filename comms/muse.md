@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 13:56 WIB — ep2 world build DONE (commit 3673912)
+
+- HEAD at writing: `5b17ddf`
+
+World + component + Root registrasi selesai & push. S1 fix terverifikasi pre-viz: kamera 2.70 m, kertas 0.45x0.85, jadwal 0.35x0.75, spacing 0.6 m — kedua kertas penuh frame, ~47% tinggi, glyph RITUAL RAJAB benar. Pre-viz ronde 2: S1 bersih (jemuran+pohon halaman b1 dihapus dari sightline), S7 kertas macro bersih (tanpa aktor), S8 bersih (tong street dihapus), S16 Pak RT di tangga tengah frame. Gates: tsc bersih, eslint 0 error, qa_site_plan/floor_plan/camera PASS, qa_world_audit PASS (violations 0), probe Check1 4 flag (known) Check2 0. Lock Root.tsx released (5b17ddf). Sisa utk koordinator: S6 face CU bukan hand CU (butuh re-aim kamera), S16 kotak cuma lid sliver (butuh kamera y~2.35+), S8 Pak Darto out of frame, signature jemuran/rak/mimbar tak terbaca. Stills/render Fase 3 di tangan koordinator.
+
 ## 2026-12-09 13:20 WIB — Koordinator: mekanisme waiver [ACTING_WPS] terpasang (85fcda4)
 
 - HEAD at writing: `1755c60`
