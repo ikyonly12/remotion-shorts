@@ -56,6 +56,7 @@ import {
   cardLightAngle, idleBreath, lipSyncAt, locomotionPhase, stageScene,
 } from "../../core/cast";
 import { createMakeHero } from "../../core/hero";
+import { Pen, rrect } from "../../core/toon";
 import { createHorizonEnvironment } from "../../core/horizon";
 import { LightKey } from "../../core/lights";
 import { synthesizeMoodRecipe } from "../../core/sceneBlueprint";
@@ -175,38 +176,39 @@ const LANTERN_PROP = { kind: "lantern" as const, col: "#ffb35c", lit: true };
 // once per hand: left hand = salt pouch (cream, tied), right hand = glowing
 // phone (dark slab + bright screen + halo). (p, hx, hy, u) are the hand
 // coordinates on the 2D card.
+// DIPERBAIKI Fase 2 (stills run 48426918053 crash: `p.save is not a
+// function`): `p` di sini adalah Pen (toon.ts), BUKAN CanvasRenderingContext2D
+// — Pen tidak punya save/fillStyle/beginPath/roundRect/fillText. Draw WAJIB
+// pakai method Pen (poly/ell/stroke/dot/band); satu-satunya akses raw
+// context adalah p.g untuk teks label (dengan koordinat hasil p.P()).
 const GARAM_HP_PROP = {
   kind: "custom" as const,
-  draw(p: CanvasRenderingContext2D, hx: number, hy: number) {
+  draw(p: Pen, hx: number, hy: number, u: number) {
     const isLeft = hx < 300;
-    p.save();
     if (isLeft) {
-      // Salt pouch: cream sack, cinched neck, tied cord.
-      p.fillStyle = "#e8ddc2";
-      p.beginPath();
-      p.moveTo(hx - 13, hy + 10); p.lineTo(hx - 16, hy - 14);
-      p.quadraticCurveTo(hx - 6, hy - 24, hx + 4, hy - 22);
-      p.lineTo(hx + 14, hy - 12); p.lineTo(hx + 12, hy + 10);
-      p.quadraticCurveTo(hx, hy + 16, hx - 13, hy + 10);
-      p.fill();
-      p.strokeStyle = "#8a7a5a"; p.lineWidth = 2; p.stroke();
-      p.strokeStyle = "#6b4a2e"; p.lineWidth = 3;
-      p.beginPath(); p.moveTo(hx - 10, hy - 14); p.lineTo(hx + 8, hy - 14); p.stroke();
-      p.fillStyle = "#8a7a5a"; p.font = "bold 10px sans-serif";
-      p.fillText("GARAM", hx - 12, hy + 2);
+      // Salt pouch: cream sack (poly), cinched neck + tied cord (stroke).
+      p.poly([
+        [hx - 13 * u, hy + 10 * u], [hx - 16 * u, hy - 14 * u],
+        [hx - 6 * u, hy - 24 * u], [hx + 4 * u, hy - 22 * u],
+        [hx + 14 * u, hy - 12 * u], [hx + 12 * u, hy + 10 * u],
+      ], "#e8ddc2", 2 * u);
+      p.stroke([[hx - 10 * u, hy - 14 * u], [hx + 8 * u, hy - 14 * u]], 3 * u, "#6b4a2e");
+      // Label "GARAM" via the raw context (Pen has no text method).
+      const [tx, ty] = p.P(hx - 12 * u, hy + 2 * u);
+      p.g.save();
+      p.g.font = `bold ${Math.max(8, 10 * u)}px sans-serif`;
+      p.g.fillStyle = "#8a7a5a";
+      p.g.fillText("GARAM", tx, ty);
+      p.g.restore();
     } else {
-      // Glowing phone: dark slab, bright screen, halo.
-      p.fillStyle = "#ffb35c"; p.globalAlpha = 0.35;
-      p.beginPath(); p.arc(hx, hy, 24, 0, Math.PI * 2); p.fill();
-      p.globalAlpha = 1;
-      p.fillStyle = "#1a1d24";
-      p.beginPath(); p.roundRect(hx - 9, hy - 20, 18, 38, 4); p.fill();
-      p.fillStyle = "#cfe8ff";
-      p.beginPath(); p.roundRect(hx - 6, hy - 16, 12, 30, 2); p.fill();
-      p.fillStyle = "#1a1d24"; p.fillRect(hx - 6, hy - 3, 12, 2);
-      p.fillRect(hx - 6, hy + 2, 12, 2);
+      // Glowing phone: halo (ell), dark slab (poly), bright screen (poly),
+      // speaker lines (stroke).
+      p.ell(hx, hy, 24 * u, 24 * u, "rgba(255,179,92,0.35)", 0);
+      p.poly(rrect(hx - 9 * u, hy - 20 * u, hx + 9 * u, hy + 18 * u, 4 * u), "#1a1d24", 2 * u);
+      p.poly(rrect(hx - 6 * u, hy - 16 * u, hx + 6 * u, hy + 14 * u, 2 * u), "#cfe8ff", 0);
+      p.stroke([[hx - 6 * u, hy - 3 * u], [hx + 6 * u, hy - 3 * u]], 2 * u, "#1a1d24");
+      p.stroke([[hx - 6 * u, hy + 2 * u], [hx + 6 * u, hy + 2 * u]], 2 * u, "#1a1d24");
     }
-    p.restore();
   },
 };
 
