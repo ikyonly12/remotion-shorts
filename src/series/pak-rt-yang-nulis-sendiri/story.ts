@@ -502,15 +502,18 @@ export function cameraFor(shotId: number, f: number): Cam {
       // the sightline clears the loft edge (2.51 at the notch) and the
       // box reads with Pak RT below it.
       // CAMERA_ENTROPY fix (2026-12-09): parallaxRevealShot
-      // (foreground_frame family) — lateral slide ±0.6 m at y 2.35,
+      // (foreground_frame family) — lateral slide ±0.4 m at y 2.35,
       // symmetric around the verified camera, look locked on the box;
       // the loft edge / ladder sweep the foreground as the reveal.
       // Sightline height at the loft edge is unchanged by the slide
-      // (y 2.35 -> 2.6), only the crossing x shifts — verify in pre-viz.
+      // (y 2.35 -> 2.6), only the crossing x shifts. Slide CAPPED at
+      // ±0.4 m: pre-viz proved the box reads at camera x +0.50 (f1510)
+      // but vanishes at +0.60 (f1527, blank wall) — something occludes
+      // past +0.5; ±0.4 keeps margin. Re-verify at f1527 after any change.
       return parallaxRevealShot({
         subject: [0, 2.6, -3.0],
-        startPos: [-0.6, 2.35, 0.5],
-        endPos: [0.6, 2.35, 0.5],
+        startPos: [-0.4, 2.35, 0.5],
+        endPos: [0.4, 2.35, 0.5],
         progress: u,
         fov: 46,
         t: f,

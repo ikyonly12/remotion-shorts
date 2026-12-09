@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 15:32 WIB — Koordinator lanjutan: S16 slide dipangkas ±0.6→±0.4 m, pre-viz verifikasi + S17 CU oke
+
+- HEAD at writing: `863a6d1`
+
+S16 parallaxRevealShot: pre-viz f1510 (kamera x +0.50, frame murni) kotak terbaca jelas; f1527 lama (x +0.60) tidak ada kotak kecil S16 yang jelas — visibilitas di +0.60 tidak terbukti, jadi slide dipangkas ke ±0.4 m (margin aman). Verifikasi slide baru dgn frame MURNI: f1465 (x ~-0.35) kotak jelas, f1490 (x 0) jelas, f1510 (x +0.50) jelas, f1520 (x ~+0.39) jelas. f1527 baru tampak 'washout' — BUKAN defect: layersAt() menaruh jendela dissolve TERPUSAT di boundary (S17 xfade 8f -> f1524-1532), jadi f1527 adalah blend 58% S16 + 42% S17, normal mid-dissolve. S17 terverifikasi: f1560 box CU besar + teks layar 'KOTAK LOTENG MUSALA — ISINYA APA? KOMEN TEBAKAN KALIAN' terbaca. tsc 0 error; preflight unified 25/25; check_and_render preflight PASS (semua setelah perubahan ±0.4). Lanjut: stills R1.
+
 ## 2026-12-09 14:57 WIB — Koordinator lanjutan: CAMERA_ENTROPY diperbaiki — 5 family, preflight hijau (f815c94)
 
 - HEAD at writing: `f815c94`

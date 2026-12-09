@@ -400,7 +400,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 10, label: "Misteri Penutup — Kotak Terkunci di Loteng", locationId: "musala_interior", mood: MUSALA_MOOD,
-    camera: { pos: [-0.6, 2.35, 0.5], look: [0, 2.6, -3.0], fov: 46, roll: 0 }, // CAMERA_ENTROPY fix (2026-12-09): parallaxRevealShot u=0 pose, slide ±0.6 m at y 2.35. S16 FIX (Fase 2, 2026-12-09, pre-viz f1490): camera raised so the box clears the loft edge (was y 1.2 — box hidden behind the loft)
+    camera: { pos: [-0.4, 2.35, 0.5], look: [0, 2.6, -3.0], fov: 46, roll: 0 }, // CAMERA_ENTROPY fix (2026-12-09): parallaxRevealShot u=0 pose, slide ±0.4 m at y 2.35 (capped from ±0.6: box hidden at camera x +0.60, f1527; reads at +0.50, f1510). S16 FIX (Fase 2, 2026-12-09, pre-viz f1490): camera raised so the box clears the loft edge (was y 1.2 — box hidden behind the loft)
     beatIntent: "CLOSING MYSTERY + CTA (S16-S17): narrator — 'Pak RT nemu kotak terkunci di loteng musala. Isinya apa? Komen tebakan kalian!' S16 medium look-up: Pak RT di tangga loteng menatap kotak kayu berdebu bergembok tua; S17 CU kotak + teks layar 'KOTAK LOTENG MUSALA — ISINYA APA? KOMEN TEBAKAN KALIAN'. Misteri TIDAK diungkap di episode ini (jawaban musim: surat + checklist persiapan Ramadan generasi dulu, dibuka awal Ramadan).",
     maxSinglePoseSec: 1.7,
     xfade: 0,
