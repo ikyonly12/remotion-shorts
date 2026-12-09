@@ -209,6 +209,39 @@ export const ACTING_WPS_WAIVER = {
   reason: "Keputusan user 2026-12-10 03:09 WIB (aturan berdiri: selalu pakai rekomendasi — jangan tanya lagi selama itu yang terbaik untuk video + channel agar ga repetitif; Opsi A satu-satunya jalan yang bisa). WPS 2,13 vs gate 2,3 — gap 0,17. Pelan karena dialog v3 (~1,79 kata/dtk, gasp + jeda dramatis yang SENGAJA) dan kata CCTV yang dieja Si-Si-Ti-Vi, bukan narator lambat (id_male_doc ~2,61 kata/dtk di take ini). Trim L11 + rapatkan jeda sudah ditempuh (57,45 -> 54,47 dtk); re-voice ulang semua dialog v3 dilarang take-1-only dan belum tentu berhasil. Artikulasi di atas pace sesuai instruksi user. Preseden: ep 2 (waiver 2,10), ep 3 (2,28), ep 4 (2,26).",
 };
 
+// [BREAKDOWN] waiver (Fase 2, 2026-12-10): SATU pelanggaran [CLEARANCE]
+// 'musala' vs 'tasbih_tua' (dist 0.00 m) + 50 pelanggaran koridor jalan
+// (10 beat x 5 prop story-locked) — [ROAD_RIGHT_OF_WAY] pintu_rumah_pak_rt
+// + [HAZARD_ZONE] sandal_kecil_rapih / sandal_besar_aus / kembang_api_kecil
+// / pagar_bambu. Alasan:
+// (1) Tasbih di atas tutup kotak DI LOTENG (interior musala, y 2.6), BUKAN
+// di luar bangunan. Gate memodelkan musala sebagai lingkaran padat
+// (radius 2.75) sehingga isi interior apa pun "bertabrakan" dengannya —
+// model lingkaran tidak bisa menyatakan isi bangunan berongga. Kotak
+// (penopang tasbih) sudah exempt via support inside-musala di breakdown.ts;
+// tasbih sendiri tetap dideklarasikan on-top-of kotak (relasi fisik primer
+// — ia bersandar di tutup kotak, diverifikasi Box3 [PROP_FLOATING] di
+// qa_prop_readability).
+// (2) Pintu + keempat prop jalan adalah posisi STORY-LOCKED (story.ts:
+// pintu [-2.5, -6.0] teras depan rumah hero lot; sandal di macro S8/S9;
+// kembang api di S10; pagar di S13) — memindah = mengubah cerita yang
+// user approve. Gate XZ-only buta geometri nyata: pintu adalah dinding
+// tipis di x -2.5 (0.6 m DI LUAR carriageway |x| ≤ 1.9), BUKAN lingkaran
+// r 1.5 m yang menembus jalan; sandal/kembang api/pagar adalah benda kecil
+// DI ATAS permukaan jalan (tempat rombongan berjalan — bukan penghalang),
+// diverifikasi Box3 + pre-viz (tidak ada yang menghalangi jalan).
+// Preseden: ep 4 (story.ts BREAKDOWN_WAIVER 2026-12-10 01:20 WIB) memaafkan
+// klaster pintu yang SAMA (ROAD_RIGHT_OF_WAY + HAZARD_ZONE + CLEARANCE +
+// DECK_OVERHANG) dengan alasan identik; root-fix gate (height-aware
+// clearance + terrace exemption) dicatat sebagai hutang, bukan dikerjakan
+// sekarang. Waiver ini hanya memaafkan pasangan/prop yang didaftar, bukan
+// CLEARANCE/ROAD/HAZARD lain.
+export const BREAKDOWN_WAIVER = {
+  reason: "Fase 2 2026-12-10: (1) tasbih_tua di atas kotak di LOTENG (interior musala, y 2.6) — model lingkaran gate tidak bisa menyatakan isi bangunan berongga; kotak penopangnya sudah exempt via inside-musala, tasbih tetap on-top-of kotak (relasi primer). (2) Pintu + 4 prop jalan story-locked (pintu dinding tipis x -2.5 di luar carriageway; sandal/kembang api/pagar benda kecil di atas permukaan jalan, bukan penghalang) — gate XZ-only buta geometri nyata (Box3 + pre-viz). (3) jemuran_sarung_panjang di teras musala [-8.5, -20.8]: 0.39 m DI DEPAN muka musala (z -21.19), tidak menabrak badan — gate memodelkan musala sebagai lingkaran padat r 2.75 sehingga apa pun di teras depan 'bertabrakan' (dist 4.06 m < 4.47 m); posisi lama [-8.0, -15.0] justru DI DALAM rumah b1 hasil roll (replay). Preseden ep 4 (waiver 2026-12-10 01:20 WIB, klaster pintu yang sama).",
+  classes: ["CLEARANCE", "ROAD_RIGHT_OF_WAY", "HAZARD_ZONE"],
+  props: ["musala", "tasbih_tua", "pintu_rumah_pak_rt", "sandal_kecil_rapih", "sandal_besar_aus", "kembang_api_kecil", "pagar_bambu", "jemuran_sarung_panjang"],
+};
+
 // [CHANNEL_RUNTIME]: TIDAK ADA waiver — runtime 54,47 dtk LOLOS format
 // (35-52 + tol 3 = maks 55) dan band channel (50-70). Tidak dideklarasikan.
 
@@ -216,11 +249,11 @@ export const ACTING_WPS_WAIVER = {
 // breakdown.ts Fase 2 WAJIB memakai nilai ini, jangan redeclare.
 export const PAK_RT_DOOR: [number, number, number] = [-2.5, 0, -6.0];
 export const BUDI_POS: [number, number, number] = [-2.5, 0.15, -6.3];
-export const MBAK_RINI_POS: [number, number, number] = [-3.5, 0, -8.0];
+export const MBAK_RINI_POS: [number, number, number] = [-3.2, 0, -6.6]; // DIPINDAH Fase 2 2026-12-10 (dari [-3.5, -8.0]): posisi lama membuat twoShotDialogue S5 menaruh kamera 8.88 m dari Mbak Rini — qa_breakdown [SPEAKER_FRAMING] (batas 5.8 m) + kepala cuma 3.7% tinggi frame. Posisi baru 0.92 m dari Pak RT (jarak bisik — wajar untuk saksi berbisik) → kamera S5 ~5.14 m dari kepalanya (lolos 5.8 m, kepala ~6.4% frame). Narasi tidak berubah (tetap berbisik bersaksi di jalan).
 export const MUSALA_POS: [number, number, number] = [-6.0, 0, -24.0];
 export const LANTERN_POS: [number, number, number] = [1.5, 0, -12.0];
 export const PAK_RT_STREET: [number, number, number] = [0.0, 0, -9.0];
-export const PAK_RT_FENCE: [number, number, number] = [0.5, 0, -10.0];
+export const PAK_RT_FENCE: [number, number, number] = [-1.2, 0, -12.8]; // DIPINDAH Fase 2 (dari [0.5, -10.0] -> [-2.0, -11.0] -> [-1.2, -12.8]): posisi [1.0, -9.5] menaruh pagar DI JALUR rombongan S4 (x 0.6..1.5) + di sightline kamera S4 (pre-viz pv_418); [-2.0, -11.0] gagal [CLEARANCE] vs sandal kecil (1.12 m < 1.37 m) DAN jalan S15 (x -2.5) menembus panelnya. Di [-1.2, -12.8] Pak RT 0.5 m di utara pagar (panel x -1.95..-0.45, z -12.3), 0.55 m dari jalur jalan S15 (x -2.5), 1.05 m dari jalur rombongan; sparkler [-0.6, -10.8] 1.62 m di selatan pagar, tetap terlihat saat Pak RT mengintip ke selatan.
 export const TASBIH_POS: [number, number, number] = [-6.0, 2.6, -24.0];
 export const PAPAN_SUBUH_POS: [number, number, number] = [1.0, 1.2, -2.5];
 
@@ -334,11 +367,22 @@ export function cameraFor(shotId: number, f: number): Cam {
       // Rombongan apa jam empat pagi?!" — camera tracks alongside the
       // procession of neat children walking in the dark toward the
       // musala, lantern glow at the back.
+      // DIPERBAIKI Fase 2 (pre-viz pv_418): offset lama [2.0, 1.6, -3.0]
+      // menaruh kamera 3.6 m dari Budi + TEPAT di belakang pagar bambu
+      // (z -9.5) — satu wajah anak memenuhi frame, rombongan tak
+      // terlihat, pagar menutupi tengah frame. Offset baru [2.0, 2.0,
+      // -5.0] (kamera 5.4 m di belakang-timur rombongan, 2 m di atas
+      // tanah) + lookOffset [0, 1.1, -0.3] (bidik 0.3 m di belakang
+      // Budi — Pak Ustadz di ujung selatan kolom tetap di dalam frame,
+      // [EDGE_CROP_ACTOR] ndcX -0.85 -> ~-0.68; lookOffset -0.8
+      // menaruhnya di tepi frame). Pagar juga DIPINDAH ke barat
+      // ([-1.2, -12.3]) supaya tidak di jalur rombongan / sightline
+      // (lihat PAK_RT_FENCE).
       const walkU = clamp01((f - s.a) / Math.max(1, s.b - s.a));
       return followTrackShot({
         actorPos: [1.0, 0, lerp(-8.0, -12.0, walkU)],
-        offset: [2.0, 1.6, -3.0],
-        lookOffset: [0, 1.2, 0.3],
+        offset: [2.0, 2.0, -5.0],
+        lookOffset: [0, 1.1, -0.3],
         fov: 46,
         t: f,
       });
@@ -484,10 +528,19 @@ export function cameraFor(shotId: number, f: number): Cam {
       // dawn light rays break through. Light-ray payoff.
       // DIVERSIFIKASI KAMERA (restruktur Opsi A): craneSweepShot
       // belum pernah dipakai ep 2/3/4.
+      // DIPERBAIKI Fase 2 (pre-viz pv_1533/pv_1560 + raycast diag):
+      // rute lama [-3.0, 4.5, -10.0] -> [-4.5, 2.0, -16.0] TERBANG
+      // KE MUKA b1 (raycast: b1 d=4.33 m di tengah frame, musala
+      // d=9.26 m di belakangnya) — musala tertutup rumah, god rays
+      // tak terlihat, permukaan hijau (tanah/rumput) memenuhi frame.
+      // Rute baru DI ATAS JALAN (x -1.0..-1.5), timur muka b1 (-4.77):
+      // sightline ke musala bersih (di z -21, x ~-4.0, 0.77 m timur
+      // muka b1). Ujung [-1.5, 2.5, -17.5] 0.9 m selatan tiang lampu
+      // jalan z -18.4.
       return craneSweepShot({
         focusPoint: [MUSALA_POS[0], 2.5, MUSALA_POS[2]],
-        startPos: [-3.0, 4.5, -10.0],
-        endPos: [-4.5, 2.0, -16.0],
+        startPos: [-1.0, 4.5, -10.0],
+        endPos: [-1.5, 2.5, -17.5],
         progress: u,
         fovStart: 58,
         fovEnd: 44,
@@ -495,15 +548,24 @@ export function cameraFor(shotId: number, f: number): Cam {
       });
     case 17:
       // S17 CTA (f1489-1539): "Komen tebakan kalian!" —
-      // parallaxRevealShot (foreground_frame family): lateral slide
-      // ±0.4 m, look locked on Pak RT at the musala in the dawn
-      // light; the street sweeps the foreground as the reveal.
+      // parallaxRevealShot (foreground_frame family): lateral slide,
+      // look locked on Pak RT at the musala in the dawn light; the
+      // street sweeps the foreground as the reveal.
       // On-screen text: "MEREKA SIAPA? DAN KOTAK ITU... ISINYA APA?
       // KOMEN TEBAKAN KALIAN". Last frame = Pak RT, NO fade.
+      // DIPERBAIKI Fase 2 (pre-viz pv_1596): kamera lama [-5.5, 1.5,
+      // -17.0] -> [-4.5, 1.5, -17.0] cuma 3 m dari Pak RT + 1 m slide
+      // — frame penuh dinding muka musala, tanpa kubah/menara/langit
+      // fajar/god rays. Kamera baru ditarik ke z -14 (6 m dari Pak RT),
+      // naik ke y 2.0, slide 1.5 m, bidik naik ke y 1.8 — muka musala
+      // + dasar kubah + langit fajar terbaca di belakang Pak RT.
       return parallaxRevealShot({
-        subject: [-5.0, 1.35, -20.0],
-        startPos: [-5.5, 1.5, -17.0],
-        endPos: [-4.5, 1.5, -17.0],
+        // subject = PAK_RT_FAJAR_END [-5.0, 0, -20.0] (breakdown.ts;
+        // hardcoded here — story.ts must not import breakdown.ts,
+        // circular dependency).
+        subject: [-5.0, 1.8, -20.0],
+        startPos: [-5.5, 2.0, -14.0],
+        endPos: [-4.0, 2.0, -14.0],
         progress: u,
         fov: 46,
         t: f,
