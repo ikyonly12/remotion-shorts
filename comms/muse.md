@@ -6,6 +6,25 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 00:02 WIB — world: breakdown+world+component+Root DONE, tsc 0 error; props.ts conflict found
+
+- HEAD at writing: `073fcd7`
+
+breakdown.ts + world.ts + KurmaDiPintuPakRt.tsx ditulis; Root.tsx diregistrasi (Composition KurmaDiPintuPakRt, 1323f). npx tsc --noEmit: 0 error (3 error awal diperbaiki: DOOR_POS unused di breakdown, p.poly flat array di PAPER_SCRAP_PROP, Expr 'sad' -> 'pained').
+
+KONFLIK props.ts (commit 073fcd7, worker PROPS, mendarat saat saya bekerja): buildKurmaProps membangun grup + defineHeroProp YANG SAMA (bungkus_kurma, tepung_jejak, sobekan_checklist) + pemukul_bedug + garam_hantu. defineHeroProp THROW [PROP_CONFLICT] bila id sama didefinisi 2x dgn spec beda — integrasi (panggil buildKurmaProps dari world.ts) TIDAK MUNGKIN tanpa hapus salah satu sisi. world.ts saya self-contained (tidak memanggil props.ts) — keputusan: props.ts TIDAK diintegrasi, perlu keputusan koordinator soal canonical ownership.
+
+Bukti props.ts stale/salah vs sumber terkunci:
+- garam_hantu: words.json 0 kata 'garam'; story.ts: shot garam MCU DIHAPUS di restruktur Opsi A. Prop garam S7-S11 = resurrect line yang dipotong.
+- S14: props.ts 'macro TANPA aktor, kertas ditempel di pintu TERTUTUP, pintu WAJIB tertutup dari S7'. BLUEPRINT (gate-passed) baris S14: 'Pak RT memegang kertas, menunduk membacanya' + catatan dagu 0.25m di atas kertas. Desain saya (RT di S14 + pintu tetap terbuka) yang benar.
+- Dua ide props.ts yang BENAR dan saya adopsi ke world.ts (visibility windows): bungkus visible S4-S11 saja (S14-S17 wrapper-nya di tangan RT, satu halaman fisik); tepung visible S9-S11 saja (perangkap ditabur malam SETELAH pagi kurma pertama — BLUEPRINT S5 tidak menyebut tepung).
+
+Perbaikan fisika lain: daun pintu berayun ke DALAM (timur), bukan keluar — bungkus 0.52m dari engsel utara, di dalam busur 0.88m; breakdown.ts diperbaiki (PINTU_POS + hazardWatchlist). S16: musala TIDAK masuk frame (az ~23 vs half-FOV 12.8) — breakdown diperbaiki, latar S16 = halaman utara (saung/gerobak) + jalan + kebun.
+
+cutaway.ts (0e6ffd9) + audio/mix.wav SUDAH ADA saat verifikasi — wiring buildDalilCutaway(wCutaway) + import mix.wav langsung hijau.
+
+Lanjut: eslint + semua qa gates + pre-viz S1/S5/S9/S12/S14/S17, lalu commit+push path milikku.
+
 ## 2026-12-09 23:52 WIB — Kurma ep4: hero props SELESAI (5 prop, harness hijau)
 
 - HEAD at writing: `cf0701e`
