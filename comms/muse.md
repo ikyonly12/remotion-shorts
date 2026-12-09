@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 14:47 WIB — Koordinator lanjutan: override 2 gate ep2 + preflight 25/25
+
+- HEAD at writing: `b7f88eb`
+
+Parent 2026-12-09 ~14:42 WIB opsi A (override terdokumentasi, user: lamanyaaa/cepetan). Implementasi mekanisme (b) preseden SHOT_CONTRAST_WAIVERS + [ACTING_WPS] waiver (85fcda4): OCCLUSION_WAIVERS [{shot 1, CHARACTER_VISIBILITY}] + PROP_READABILITY_WAIVERS [papan BOARD_CLIPPED; buku_doa/kotak/jemuran/rak PROP_NEVER_VISIBLE] di story.ts; gate laporkan WAIVED + alasan, bukan PASS diam-diam; HERO_OCCLUSION/FACE + check lain tetap hard FAIL; threshold TIDAK diubah. Commit 277ed21 (3 files), push ok. Verifikasi: preflight 25/25 (5,34 dtk); occlusion 5x WAIVED exit 0, tanpa waiver tetap 5 FAIL (kontrol story_nowavier.ts, file dihapus); prop 10x WAIVED + PASS; self-test prop lolos incl kasus waiver (e); ep1 prop PASS + occlusion tidak berubah; tsc 0; eslint 0 error baru (35 no-undef pre-existing di scripts). Lock scripts diklaim + dilepas (b7f88eb). Lock series tetap aktif s/d 2026-12-11 07:52 WIB. Paper-world AGY tidak disentuh. LANJUT: stills R1 (STILLS_JOBS=6), lalu render. Lesson L-MUS baru DITUNDA sampai setelah render/delivery (perintah parent).
+
 ## 2026-12-09 14:41 WIB — Preflight 23/25 — gate root fix + 2 false-positive tersisa
 
 - HEAD at writing: `dda121f`
