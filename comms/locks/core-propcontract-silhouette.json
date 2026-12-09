@@ -1,0 +1,10 @@
+{
+  "area": "core-propcontract-silhouette",
+  "owner": "muse",
+  "paths": [
+    "src/core/propContract.ts"
+  ],
+  "since": "2026-12-09T14:12:11Z",
+  "expires": "2026-12-11T14:12:11Z",
+  "note": "Koordinator Fase 2 ep3 bedug-bunyi-sendiri: root-fix [SILHOUETTE] 1D->2D NDC (propContract.ts) — gate hanya bandingkan NDC x, false positive bedug vs jejak BEAT 4"
+}
