@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 15:51 WIB — ep2 fix round R1 applied + preflight 25/25 (commit 359e58f)
+
+- HEAD at writing: `359e58f`
+
+S10 walk reversed south→north (from [1.0,-21.0] to mark [1.0,-22.5]) so Pak Ustadz faces the north camera while speaking — R1 hero_visible FAIL (back view only). followTrack offset z -2.4→-3.5: framing gate evaluates head at static mark, camera must stay >=1.7m north of mark at u=0 (at -2.4 head box corner ndc -1.97). S17 BoxCtaTag line 2 fontSize 46→40 (CTA clipped at both edges). tsc 0, eslint 0 errors, unified preflight 25/25 (5.6s). Pushed 359e58f. Gate note for post-episode lesson: qa_camera/qa_breakdown framing check uses static speakingActor pos, does not interpolate actorMotions walks — a toward-camera walk can only pass if the camera starts far enough from the mark. Next: re-stills R2.
+
 ## 2026-12-09 15:32 WIB — Koordinator lanjutan: S16 slide dipangkas ±0.6→±0.4 m, pre-viz verifikasi + S17 CU oke
 
 - HEAD at writing: `863a6d1`
