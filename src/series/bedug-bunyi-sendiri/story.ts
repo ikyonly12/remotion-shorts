@@ -402,10 +402,16 @@ export function cameraFor(shotId: number, f: number): Cam {
       // lateral slide ±0.4 m, look locked on the box; the loft edge /
       // ladder sweep the foreground as the reveal. The padlock + the
       // FRESH SCRATCH beside it must READ (Fase 2: verify at stills).
+      // (Fix 2026-12-09 koordinator: slide path was at z 0.5, as far as
+      // the S17 medium — apparent size x1.07 vs S17, [SHOT_TOO_SIMILAR]
+      // at the cut. Moved to z -0.7 so S18 is a TRUE CU: size step
+      // S17->S18 ~1.44x and S18->S19 ~1.50x, both felt. z -0.7 is inside
+      // space S19's camera already uses; verify foreground + scratch
+      // in pre-viz/stills.)
       return parallaxRevealShot({
         subject: [0, 2.6, -3.0],
-        startPos: [-0.4, 2.35, 0.5],
-        endPos: [0.4, 2.35, 0.5],
+        startPos: [-0.4, 2.35, -0.7],
+        endPos: [0.4, 2.35, -0.7],
         progress: u,
         fov: 46,
         t: f,
