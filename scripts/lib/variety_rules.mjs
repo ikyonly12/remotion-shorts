@@ -92,10 +92,32 @@ export function allowedChoices(cfg, channelId, history) {
 }
 
 /**
- * Evaluate one candidate. `candidate` = FORMAT.json fields + `slug`; `measured` = measureEpisode() or null
- * (pre-production). Returns { errors, warnings } with stable [TAGS].
+ * Parse the per-episode [CHANNEL_RUNTIME] waiver from a story.ts source text.
+ *
+ * Follows the [ACTING_WPS] precedent (scripts/qa_voice_acting.py, commit 85fcda4,
+ * SHOT_CONTRAST_WAIVERS L-MUS-017): the declaration lives in the episode's own file,
+ * not in a shared config, so no episode slug ever leaks into scripts/. The gate never
+ * executes story.ts, it only regex-matches the const. Returns the reason string, ""
+ * when the const is declared without a reason (not auditable — the caller must ignore
+ * it and still fail), or null when there is no declaration at all. Fail-closed: any
+ * parse problem means "no waiver".
  */
-export function evaluate(cfg, history, candidate, measured) {
+const RUNTIME_WAIVER_RE = /export\s+const\s+CHANNEL_RUNTIME_WAIVER\s*=\s*\{\s*reason\s*:\s*(?:"([^"\\]*)"|'([^'\\]*)')/;
+const RUNTIME_WAIVER_DECL_RE = /export\s+const\s+CHANNEL_RUNTIME_WAIVER\s*=/;
+export function parseRuntimeWaiver(text) {
+  if (typeof text !== "string") return null;
+  if (!RUNTIME_WAIVER_DECL_RE.test(text)) return null;
+  const m = RUNTIME_WAIVER_RE.exec(text);
+  if (!m) return "";
+  return (m[1] ?? m[2] ?? "").trim();
+}
+
+/**
+ * Evaluate one candidate. `candidate` = FORMAT.json fields + `slug`; `measured` = measureEpisode() or null
+ * (pre-production). `waivers` = { runtime: parseRuntimeWaiver(story.ts) } — null/undefined when the
+ * episode declares no waiver. Returns { errors, warnings } with stable [TAGS].
+ */
+export function evaluate(cfg, history, candidate, measured, waivers = {}) {
   const errors = [], warnings = [];
   const E = (tag, msg) => errors.push(`[${tag}] ${msg}`);
   const W = (tag, msg) => warnings.push(`[${tag}] ${msg}`);
@@ -160,7 +182,26 @@ export function evaluate(cfg, history, candidate, measured) {
     if (measured.shots && !within(measured.shots, fmt.shots, 1)) E("STRUCTURE_SHOTS", `${measured.shots} shots; ${fmt.id} wants ${fmt.shots.join("-")}`);
     if (measured.durationS != null) {
       if (!within(measured.durationS, fmt.runtime_s, 3)) E("STRUCTURE_RUNTIME", `${measured.durationS}s; ${fmt.id} wants ${fmt.runtime_s.join("-")}s`);
-      if (!within(measured.durationS, ch.pacing.runtime_s, 3)) E("CHANNEL_RUNTIME", `${measured.durationS}s; ${ch.id} runs ${ch.pacing.runtime_s.join("-")}s`);
+      // [CHANNEL_RUNTIME] waiver (per-episode, SHOT_CONTRAST_WAIVERS precedent, commit 85fcda4):
+      // an episode may declare `export const CHANNEL_RUNTIME_WAIVER = { reason: "..." }` in its
+      // own story.ts. A valid waiver excuses ONLY the short side (runtime below the channel
+      // band); a runtime above the band still FAILs, a waiver without a reason is ignored,
+      // and a waiver on an already-passing runtime warns as unused. The channel band itself
+      // is never changed by a waiver.
+      const rtWaiver = typeof waivers?.runtime === "string" ? waivers.runtime : null;
+      const rtDeclared = rtWaiver !== null;
+      if (!within(measured.durationS, ch.pacing.runtime_s, 3)) {
+        const shortSide = measured.durationS < ch.pacing.runtime_s[0] - 3;
+        if (shortSide && rtWaiver) {
+          warnings.push(`[CHANNEL_RUNTIME WAIVED] ${measured.durationS}s; ${ch.id} runs ${ch.pacing.runtime_s.join("-")}s — ${rtWaiver}`);
+        } else {
+          if (rtDeclared && !rtWaiver) warnings.push("[CHANNEL_RUNTIME] CHANNEL_RUNTIME_WAIVER declared in story.ts without a reason — ignored (a waiver without a reason is not auditable)");
+          else if (rtWaiver && !shortSide) warnings.push(`[CHANNEL_RUNTIME] waiver declared in story.ts but runtime ${measured.durationS}s is ABOVE the ${ch.pacing.runtime_s.join("-")}s band — a runtime waiver excuses only the short side`);
+          E("CHANNEL_RUNTIME", `${measured.durationS}s; ${ch.id} runs ${ch.pacing.runtime_s.join("-")}s`);
+        }
+      } else if (rtWaiver) {
+        warnings.push(`[CHANNEL_RUNTIME] waiver declared in story.ts but runtime ${measured.durationS}s already passes the ${ch.pacing.runtime_s.join("-")}s band — waiver unused`);
+      }
     }
     if (measured.meanShotS != null && !within(measured.meanShotS, ch.pacing.mean_shot_s, 0.2)) E("CHANNEL_PACING", `mean shot ${measured.meanShotS}s; ${ch.id} cuts every ${ch.pacing.mean_shot_s.join("-")}s`);
     if (measured.wordsPerS != null && !within(measured.wordsPerS, ch.pacing.words_per_s, 0.35)) W("CHANNEL_WPS", `${measured.wordsPerS} words/s; ${ch.id} speaks ${ch.pacing.words_per_s.join("-")}`);
