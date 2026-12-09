@@ -111,7 +111,8 @@
 // lima jejak menuntut step tops 0,15/0,30/0,45 + lantai serambi y 0,45
 // beyond z -19,45 (P5 di [2.43, -19,6] — lihat props.ts), TAPI lantai
 // 0,45 TIDAK BOLEH menutupi mark Pak RT [3.0, -20.0] (kepalanya naik ke
-// y 1,90 dan keluar dari frame CU S10 yang terkunci). world.ts membangun:
+// y 1,90 — kamera S10 sudah di-reframe koordinator 2026-12-09 supaya
+// head box masuk frame, lihat story.ts case 10 + L-MUS-039). world.ts membangun:
 // landing sempit x 1,9..3,1, z -19,9..-19,45 (menopang P5) + platform
 // timur x 3,1..5,35, z -21,3..-19,45 dengan cutout tanah x 3,1..4,6,
 // z -21,6..-20,2 (bedug + sarung + garam + tripod HP tetap di tanah

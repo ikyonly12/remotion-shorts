@@ -119,6 +119,23 @@ export const ACTING_WPS_WAIVER = {
   reason: "User approved 2026-12-09 20:18 WIB ('iyaudah gas'). WPS 2,28 vs gate 2,3 — gap 0,02. Pelan karena gasp + jeda dramatis yang SENGAJA di dialog v3 (~1,67 kata/dtk, adegan horor-komedi malam), bukan narator lambat (id_male_doc sudah 2,84, ujung atas kalibrasi; id_male juga dicoba: 2,21). Artikulasi di atas pace sesuai instruksi user.",
 };
 
+// [PROP_READABILITY] WAIVERS — per-episode, koordinator decision 2026-12-09
+// ~21:10 WIB (bukan user — gate false positive terbukti, preseden ep 2
+// commit 277ed21, L-MUS-017). Gate (scripts/qa_prop_readability.mjs)
+// melaporkan WAIVED dengan alasan ini, bukan PASS diam-diam.
+export const PROP_READABILITY_WAIVERS = [
+  {
+    prop: "kotak_loteng_musala",
+    check: "PROP_NEVER_VISIBLE",
+    reason: "Koordinator decision 2026-12-09 ~21:10 WIB: kotak misteri loteng, subjek S17-S19 — terbaik 614 px di S19 f1577 (jauh di atas ambang 40 px) dan goresan baru terbaca jelas di pre-viz S18/S19; raycast gate menandainya occluded via diorama cutaway yang visible=false saat interior + Box3 hill longgar. Label sengaja faded/unreadable karena itu misterinya (sama seperti ep 2).",
+  },
+  {
+    prop: "rak_sandal_santri",
+    check: "PROP_NEVER_VISIBLE",
+    reason: "Koordinator decision 2026-12-09 ~21:10 WIB: set-dressing di serambi musala, bukan subjek shot mana pun — terbaik 155 px di S13 f1067 tapi raycast gate menandainya occluded (limit diketahui, sama seperti ep 2 yang me-waive prop ini di 149 px). Defect nyata terkait SUDAH diperbaiki: rak sebelumnya tidak dibangun sama sekali di buildBedugMusalaProps, kini dibangun di world.ts.",
+  },
+];
+
 // Fase 1 actor/staging positions — SINGLE source of truth (lihat header).
 // breakdown.ts Fase 2 WAJIB memakai nilai ini, jangan redeclare.
 export const PAK_RT_BASE: [number, number, number] = [3.0, 0, -20.0];
@@ -281,9 +298,17 @@ export function cameraFor(shotId: number, f: number): Cam {
       );
     case 10:
       // S10 re-hook part 1 (f791-837): "HP ngerekam kosong, ..." —
-      // CU on the old phone: the recording shows NOTHING.
+      // MCU of Pak RT holding the old phone: his panicked face (top of
+      // frame) + the phone in his hands (bottom) whose recording shows
+      // NOTHING. (Fix 2026-12-09 koordinator: the Fase 1 camera was a
+      // tight phone CU, look [3.0, 1.2, -20.0] — Pak RT's head-box crown
+      // projected to ndc y 1.60, failing [SPEAKER_FRAMING_BOX] L131 for
+      // the whole shot; the speaker's face must be visible while he
+      // speaks the re-hook line. Look raised to head-chest midpoint so
+      // the whole head box fits; phone stays prominent in the lower
+      // frame. DOF focus stays on the phone.)
       return driftCam(
-        fullCam({ pos: [2.5, 1.4, -19.0], look: [3.0, 1.2, -20.0], fov: 36 }),
+        fullCam({ pos: [2.5, 1.45, -18.9], look: [3.0, 1.42, -20.0], fov: 38 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -315,7 +340,9 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 13:
       // S13 Pak Ustadz CU (f983-1071): "Rajab ini waktunya latihan." —
       // tighter fov than S12 + closer ray, so the cut is felt (size
-      // x2.58). Pak RT listens at the frame edge, mouth closed (dash).
+      // x2.58). Pak RT is NOT in frame here (measured 22.6 deg off-axis
+      // vs 9.16 deg half-FOV) — CU of Pak Ustadz alone; the old comment
+      // "listens at the frame edge" was wrong, corrected 2026-12-09.
       return driftCam(
         fullCam({ pos: [1.0, 1.5, -24.8], look: [PAK_USTADZ_BASE[0], 1.4, PAK_USTADZ_BASE[2]], fov: 32 }),
         u,
