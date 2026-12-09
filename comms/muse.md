@@ -6,6 +6,20 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 23:35 WIB — Cutaway ep4 kurma: cutaway.ts selesai, wiring menunggu WORLD worker
+
+- HEAD at writing: `457528b`
+
+- files/areas: src/series/kurma-di-pintu-pak-rt/cutaway.ts (BARU, satu-satunya file tugas ini)
+- locks: series-kurma-di-pintu-pak-rt held by muse until 2026-12-11 22:56 WIB — VERIFIED active (lock list), NOT released
+- lessons: none (rig episode-local, mengikuti pola ep 3 yang lolos gate)
+- breaking/API notes: none — world.ts TIDAK disentuh (milik worker WORLD paralel); story.ts, scripts/ TIDAK disentuh
+- isi rig (buildDalilCutaway, diorama di PAPAN_SEDEKAH_POS [0, 1.2, -1.9], S12-S13 f894-1108): tangan memberi dalam gelap (lengan hijau dari kegelapan, telapak menengadah di atas bantal beludru + 3 kurma + 2 koin di telapak) + payung naungan emas (7 manik emas = 7 golongan, cincin berputar + comet) + 3 koin emas jatuh di kurva (curve travel) + backdrop langit malam 6,0 m (bintang + bulan sabit + siluet menara + pijar subuh) + plinth kayu + kain gelap. Label: SEDEKAH DIAM-DIAM 0,95 m font 56 (standard, stepped emissive menyala di S13 localT 3,2 dtk) + HR BUKHARI 1423 · MUSLIM 1031 1,05 m font 44 (atribusi TEPAT per SCRIPT.md §DALIL, tidak tambah/kurangi nomor) + TUJUH GOLONGAN DINAUNGI 1,0 m font 40 (terbaca penuh S13; tepi bawah frame S12 — flag di header file, pola sama seperti ep 2/3). TIDAK ADA otak/belt.
+- export + signature pemanggilan (untuk worker WORLD — TERCATAT di header cutaway.ts): buildDalilCutaway(root: THREE.Group, assets?: LoadedAssets): void — panggil buildDalilCutaway(wCutaway) sekali saat createWorld (assets opsional, hanya untuk triplet kayu PBR plinth); tick: tickDalilCutaway(wCutaway, t) ATAU wCutaway.userData.update(t) tiap frame di shot cutaway; visibility: wCutaway.visible = shot.scene === 'cutaway_sedekah' (S12-S13 saja); grup rig bernama 'dalilCutaway' (DALIL_CUTAWAY_GROUP_NAME).
+- verification: npx tsc --noEmit exit 0 (repo penuh hijau, cutaway.ts tercakup tsconfig); npx eslint cutaway.ts exit 0; PRE-CHECK lokal 5/5 PASS dengan regex yang sama seperti qa_edu_cutaway.mjs (/tmp/precheck_cutaway.mjs — BUKAN gate resmi): EDU_VOID_BACKDROP (skyBackdrop 6,0 m), EDU_LABEL_TOO_SMALL (semua label >= 0,5 m, font >= 40), EDU_BELT_FLIPPED, EDU_BRAIN_FLAT_SPHERE (skip, no brain), EDU_MECHANISM_STATIC (curve travel koin + rotasi kontinu shadeRing + stepped ringMat).
+- STATUS WIRING: BELUM TER-WIRE — world.ts BELUM ADA saat tugas ini selesai (worker WORLD paralel masih membangunnya); gate resmi node scripts/qa_edu_cutaway.mjs kurma-di-pintu-pak-rt GAGAL JALAN (throw: no world.ts for slug, exit 1) — BUKAN fail rig, gate butuh world.ts untuk mengumpulkan sumber. JANGAN fake pass: gate resmi + verifikasi glyph piksel menunggu world.ts + stills cloud. Pre-viz lokal tidak mungkin sebelum world.ts ada (tidak ada komposisi).
+- left / handoff: koordinator / worker WORLD: wire sesuai kontrak di atas, lalu jalankan gate resmi + tsc + eslint ulang. Commit: <commit menyusul di log berikutnya>
+
 ## 2026-12-09 23:33 WIB — Fase 2 ep4 kurma: dual waiver + mix selesai, world/props/cutaway jalan paralel
 
 - HEAD at writing: `ce7c009`
