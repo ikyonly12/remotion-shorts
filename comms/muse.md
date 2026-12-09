@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 23:23 WIB — Restruktur Fase 1 ep4 kurma SELESAI dikerjakan — DUA GATE GAGAL, BERHENTI per tugas (tanpa commit)
+
+- HEAD at writing: `b4ee98d`
+
+Opsi A dieksekusi penuh: potong L2+L4 (11->9 line, 108->95 kata), re-voice SEKALI narator id_male_warm take 1 (5 line, dialog Pak RT/Slamet dipertahankan verbatim dari take id_male), stitch voice.wav+words.json+voice_meta.json (level narator di-match RMS per line, -3.6/-5.4/-3.3/-1.5 dB), retime story 19->17 shot TOTAL 1323f/44.09 dtk mean 2.59 dtk, SCRIPT.md+FORMAT.json konsisten. HASIL GATE ASLI: [ACTING_WPS] FAIL 2.26 < 2.3 (99 kata/span 43.74 dtk; warm hanya ~2.67 kata/dtk di narator vs id_male ~2.71 — proyeksi tugas ~2.44 KELIRU); variety similarity LOLOS 0.37 vs ep3 dan 0.58 vs ep2 (<0.60) TAPI gate FAIL [CHANNEL_RUNTIME] 44.1 dtk < lantai channel 50 dtk (format 35-52 vs channel 50-70, irisan hanya 50-52 dtk). Checks lain lolos: emotion spread 15.4%, max gap 0.73 dtk, tsc 0 error, RT 3 token utuh. TIDAK ada waiver, TIDAK ada commit, TIDAK ada mix (menunggu keputusan parent/user). File diubah hanya di src/series/kurma-di-pintu-pak-rt/** + comms/muse.md (uncommitted).
+
+## 2026-12-09 23:14 WIB — Restruktur Fase 1 ep4 kurma (Opsi A, user approved 23:10 WIB)
+
+- HEAD at writing: `b4ee98d`
+
+Potong L2+L4 (11->9 line, 108->95 kata), re-voice narator id_male_warm sekali, retime story 19->17 shot, verifikasi 2 gate (WPS + variety). Lock series-kurma-di-pintu-pak-rt aktif (muse, s.d. 11 Des 22:56 WIB). Fase 2 TIDAK dimulai.
+
 ## 2026-12-09 23:12 WIB — Fase 2 ep4 kurma: koordinator restruktur + Fase 2 mulai (Opsi A approved user 23:10 WIB)
 
 - HEAD at writing: `a4ce1f7`
