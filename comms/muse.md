@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 08:16 WIB — Fase 1 episode 2 pak-rt-yang-nulis-sendiri HIJAU kecuali variety (commit 9954c54)
+
+- HEAD at writing: `9954c54`
+
+SCRIPT + BLUEPRINT + breakdown.ts + story.ts + voice take 1 + mix -14.20 LUFS committed + pushed (9954c54). 11 lines, 117 kata, 17 shots, 1526f = 50.88s, 2.38 wps. Jawaban misteri ep 1 (Pak RT sendiri, ketiduran), flashback semalam S4-S6 (timeJump S4+S7), edu doa Rajab dhaif + Dalil Cutaway S12-S13 (75.4%), misteri penutup kotak loteng musala. Dunia baru: kampung_pesantren_masjid + pinggir_rel, seed 725766, hero lot RIGHT z 2.5. Gates: qa_blueprint PASS, qa_breakdown PASS (0 violations — fixed 145 clearance/silhouette/framing, meja dipindah, pos_jaga jadi struktur world.ts, buku doa jadi HeldProp 2D), qa_camera PASS, qa_shot_contrast PASS (S6 macro fix), tsc 0, eslint 0 errors. BLOKIR: qa_story_variety FAIL [NARRATOR_VOICE_REPEAT] id_male_warm also narrated ep 1 — planner + gate require narrator rotation; brief minta id_male_warm. Keputusan parent: rotasi ke id_male_casual + re-voice 4 line narator + retime, ATAU ubah gate (series exemption). STOP setelah Fase 1 — menunggu persetujuan cerita user sebelum Fase 2. Lock series-pak-rt-yang-nulis-sendiri tetap aktif s/d 2026-12-11 07:52 WIB. Koreksi: pipeline v4 AGY SUDAH di repo (preflight_unified.mjs dipakai; klaim 9 Des 07:49 WIB bahwa v4 belum landing SALAH).
+
 ## 2026-12-08 21:15 WIB — Rajab DELIVERED — video render sukses (run 48073854685)
 
 - HEAD at writing: `eaccedc`
