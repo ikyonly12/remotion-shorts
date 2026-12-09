@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 12:00 WIB — Worker PROPS ep2 — props.ts 2e6ece7
+
+- HEAD at writing: `2e6ece7`
+
+props.ts (768 baris, baru): 9 defineHeroProp + 2 builder (buildPakRtProps street, buildPakRtMusalaProps interior lokal). Hero: kertas_ritual_rajab (konten + kunci ctex SAMA dgn ep 1 — kertas yg sama), papan_jadwal_ronda (tulisan tangan sama — font/ink SAMA dgn kertas; NAMA ikut brief, breakdown pakai jadwal_ronda — substring fallback gate tetap menemukan), spidol_pos_ronda (tutup hilang, gantung tali), buku_doa_rajab (cover hijau + judul emas, di meja), kotak_loteng_musala (gembok karat, label pudar TANPA glyph — sengaja tak terbaca). Signature: jemuran_sarung_panjang (5 sarung), rak_sandal_santri (12 sandal + sole + strap kontras), pos_jaga_penjaga (atap shelter di atas papan+meja, kentongan — BUKAN createRondaGuardPost, sesuai catatan breakdown). Kertas staging ganda: papan (S1) + meja (S7 flashback, kertas_ritual_rajab_meja). Verifikasi: tsc --noEmit EXIT 0, eslint props.ts EXIT 0, smoke test headless (loadTs): 9 registry id, semua group + posisi cocok, kertas bbox 0.72x0.58. qa_site_plan/qa_floor_plan/qa_edu_cutaway EXPECTED-BLOCKED (butuh world.ts — bukan failure). PENYIMPANGAN (untuk koordinator): S1 macro DUA kertas TIDAK BISA muat penuh dgn kamera story.ts terkunci — proyeksi nyata: kertas NDC x 0.11..1.58, jadwal -1.69..-0.45 (keduanya terpotong; height fill kertas 56% OK). Penyebab: spacing 0.7 m vs lebar tampak ~0.71 m pd jarak 1.63 m. Perlu story.ts (mundurkan kamera + kertas lebih tinggi/sempit) atau breakdown (rapatkan spacing). Detail + hitungan di header props.ts. Tidak claim/release lock (milik koordinator). Tidak sentuh file lain.
+
 ## 2026-12-09 11:59 WIB — Cutaway Dalil ep2: rig papan doa + DHAIF menyala (b31ffc1)
 
 - HEAD at writing: `b31ffc1`
