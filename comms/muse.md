@@ -6,6 +6,34 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 23:52 WIB — Kurma ep4: hero props SELESAI (5 prop, harness hijau)
+
+- HEAD at writing: `cf0701e`
+
+Worker PROPS ep4 kurma-di-pintu-pak-rt selesai. Lock series-kurma-di-pintu-pak-rt terverifikasi (muse, s.d. 11 Des 22:56 WIB) — TIDAK release (dipakai worker lain).
+
+- files/areas: src/series/kurma-di-pintu-pak-rt/props.ts (baru) + comms/muse.md (log ini). TIDAK sentuh paper-world, story.ts, world.ts, scripts/, atau file agen lain.
+- locks: series-kurma-di-pintu-pak-rt tetap dipegang muse s.d. 11 Des 22:56 WIB.
+- lessons: none (tidak ada lesson baru; 2 temuan desain dicatat di bawah untuk koordinator, bukan gate baru).
+- breaking/API notes for others (world.ts WAJIB): import ./props.ts; panggil buildKurmaProps(wStreet) + updateKurmaProps(f, shotId) tiap frame; toggle .visible per KURMA_PROP_SHOTS (bungkus S4-S11, tepung S9-S11 SAJA — flour di S5 = continuity error, garam S7-S11, sobekan S14-S17, pemukul S1-S3); DEPENDENCY: tangga pintu top y=0.15 (x -0.2..1.2, z -8.6..-8.0); pintu TERTUTUP dari S7, panel depan z=-7.95 (sobekan S14 menempel di situ, back embedded 0.001 m); pintu TERBUKA S4-S6, panel parkir jauh dari sightline S5/S10/S11; dinding depan z=-8.0 di tiang pintu timur (peg garam menancap 0.06 m); S14 macro TANPA aktor; toon.ts JANGAN gambar mallet 2D untuk Slamet S1-S3 dan JANGAN gambar kertas 2D di tangan RT S14-S17 (keduanya 3D di sini); garam dipegang S4 = 2D HeldProp custom (spec GARAM_HANTU_2D di props.ts, preseden ep3 SALT_PHONE_PROP); SLAMET_HAND [2.2, 1.35, -19.2].
+- verification: npx tsc --noEmit -> 1 error repo-wide, BUKAN file ini: breakdown.ts:111 DOOR_POS unused (file worker world, untracked, bukan milik saya — TIDAK disentuh); npx eslint props.ts -> exit 0; harness /tmp/verify-kurma-props.mjs -> ALL CHECKS PASSED (registry 5/5, kotak_loteng_musala TIDAK diregistrasi/dibangun; visibility proyeksi kamera story.ts: bungkus 158px S5 (46px S4, 155px S10), tepung 90px S10 (41px S9 u0.05, 41px S11), sobekan 507px S14 (136px S15, 399px S16, 318px S17), pemukul 1670px S1 (906px S2, 319px S3), garam 292px S9 (180px S7); floating audit 0; sightline S5/S11/S14/S1 clear; text planes FrontSide + repeat.x=1 + unlit; sobekan updateKurmaProps S15 ikut walk lerp -8.0->-10.0 minus 0.12, flip yaw S15/S16 PI, S14/S17 0); GLYPH high-mag (headless Chromium, draw callback asli, 2x): 'BUAT PAK RT' terbaca huruf-per-huruf, tidak mirror; checklist '1.'/'2.' crisp + coretan pudar, '3.' faint — LOLOS L060; node scripts/qa_prop_readability.mjs --slug kurma-di-pintu-pak-rt -> [PROP_WORLD_UNBUILDABLE] ENOENT world.ts (exit 0/1 — world.ts belum ada, worker world paralel) — BUKAN fail props; gate jalan setelah world.ts memanggil builder di atas.
+- fixes selama build (harness menemukan 3 defect nyata): (1) tepung flat 0.004 m -> gate-style px cuma 4-8px (gate ukur kolom tengah vertikal) -> tambah heap tuangan 0.045 m (set dressing jujur) -> 41-90px; (2) sightline S5/S11 BLOCKED oleh model dinding solid tanpa lubang pintu di harness -> dinding dimodel dgn lubang pintu (x 0.05..0.95) + panel pintu cuma occluder S14; (3) pemukul di tangan bawah/timur -> NDC x 1.79 (di luar frame S1) -> tangan dipindah ke [2.2,1.35,-19.2] (timur-laut dada, menghadap bedug) + pose mallet terangkat -> 1670px S1, NDC (0.30,0.08), jarak dari wajah Slamet 0.37 NDC.
+- left / handoff: (a) S9 flour MARGINAL: gate-style 41px u0.05 in-frame, u0.5/u0.95 center out-of-frame (speakerCloseShot lihat setinggi kepala; flour di tepi bawah frame) — gate lolos via S10/S11, tapi beat re-hook S9 ingin flour+jejak IN frame: keputusan koordinator/story (story.ts locked); (b) S1 mallet SANGAT prominent (corner box 392x1734px, ~90% tinggi frame) — cek di stills apakah terbaca 'mallet dipegang' bukan 'tongkat raksasa'; (c) repo tsc 1 error di breakdown.ts (worker world) — bukan blocker props; (d) qa_prop_readability + preflight menunggu world.ts; (e) kotak_loteng_musala TIDAK dibangun — benar, hanya disebut di CTA.
+
+## 2026-12-09 23:42 WIB — BLUEPRINT.md ep4 selesai + qa_blueprint PASS (17 shot, retimed words.json id_male_warm). Catatan jujur di BLUEPRINT: S1 risiko kepala Slamet terpotong (0,89 m dari kamera) — verifikasi pre-viz; S14 dagu di tepi macro — verifikasi pre-viz.
+
+- HEAD at writing: `cf0701e`
+
+## 2026-12-09 23:39 WIB — Kurma ep4: hero props dimulai
+
+- HEAD at writing: `cf0701e`
+
+Worker PROPS ep4 kurma-di-pintu-pak-rt mulai. Lock series-kurma-di-pintu-pak-rt terverifikasi (muse, s.d. 11 Des 22:56 WIB) — tidak release. Baca SCRIPT.md §Dunia + story.ts (17 shot, posisi lock: BUNGKUS_POS [0.5,0.15,-8.3], DOOR_POS [0,0,-8.0], PAK_SLAMET_BASE [2.0,0,-19.0]). Rencana: props.ts dgn defineHeroProp untuk bungkus_kurma, tepung_jejak, sobekan_checklist, pemukul_bedug, garam_hantu (TANPA kotak_loteng_musala — tidak tampil ep ini). world.ts BELUM ada (worker world paralel) — qa_prop_readability akan dicatat [PROP_WORLD_UNBUILDABLE], verifikasi via harness proyeksi + glyph high-mag.
+
+## 2026-12-09 23:36 WIB — World build ep4: plan_site roll PERTAMA (bend, bendAt +12,67) TERBUKTI tidak bisa difilmkan kamera story.ts yang terkunci (bend selalu di ujung selatan z +2,6..+13; tidak ada sampel kamera di side leg / look ke selatan sejauh itu) — re-roll sah per playbook §1E/L1 §7 + SITE_PLAN.md (--avoid-layout bend,dead_end --force): layout straight, staging north, seed/typologi/hero/vista/light pair/signatures TETAP SAMA (660497). Lanjut BLUEPRINT.md.
+
+- HEAD at writing: `cf0701e`
+
 ## 2026-12-09 23:35 WIB — Cutaway ep4 kurma: commit 0e6ffd9 pushed
 
 - HEAD at writing: `0e6ffd9`
