@@ -359,7 +359,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 3, label: "Ejek Diri — Interogasi Satu Kampung", locationId: "jalan_gelap", mood: NIGHT,
-    camera: { pos: [-2.21, 1.39, -3.2], look: [-2.47, 1.32, -6.0], fov: 40, roll: 0 },
+    camera: { pos: [-1.3, 1.4, -3.2], look: [-2.47, 1.32, -6.0], fov: 40, roll: 0 }, // S3 u=0 (DIPERBAIKI Fase 2, qa_shot_contrast: S2->S3 terlalu mirip — sideOffset 1.2, kamera 35° timur-selatan, 3/4 view)
     beatIntent: "KOMEDI C1 (S3): Pak RT (v3) '[chuckles] Saya interogasi satu kampung... ternyata anak sembilan tahun!' — CU Pak RT ketawa sendiri (ejek diri). Pintu di belakangnya (background).",
     speakingActor: { id: "pak_rt", pos: PAK_RT_DOOR, isDialogue: true },
     maxSinglePoseSec: 2.0,
@@ -471,9 +471,9 @@ export const STORY_BEATS: StoryBeat[] = [
     requiredInFrameProps: ["pagar_bambu"],
   },
   {
-    id: 12, label: "Tasbih Tua + Fajar + CTA Tebak", locationId: "musala", mood: DAWN,
+    id: 12, label: "Tasbih Tua + Fajar Walk", locationId: "musala", mood: DAWN,
     camera: { pos: [-5.9, 2.9, -22.8], look: [-6.0, 2.6, -24.0], fov: 40, roll: 0 },
-    beatIntent: "PENUTUP + MISTERI BARU (S14–S17): S14 MACRO tasbih tua di atas tutup kotak loteng (narrator VO 'Tasbih tua di atas tutup kotak — punya siapa?') — TIDAK ADA aktor di frame; S15 follow-track walk fajar Pak RT [-2.5, -6.0]→[-2.5, -14.0] KE ARAH kamera (cross-axis, walk-phase terlihat, fajar pecah + god rays MULAI); S16 crane sweep dawn look ke musala (god rays WAJIB TERLIHAT; Pak RT pindah OFF-SCREEN ke [-4.0, -20.0] selama shot ini); S17 parallax reveal CTA Pak RT di depan musala fajar + teks 'MEREKA SIAPA? / DAN KOTAK ITU... / ISINYA APA? / KOMEN TEBAKAN KALIAN'. S14 light 'night' (lampu kecil loteng); S15–S17 day.",
+    beatIntent: "PENUTUP (S14–S15): S14 MACRO tasbih tua di atas tutup kotak loteng (narrator VO 'Tasbih tua di atas tutup kotak — punya siapa?') — TIDAK ADA aktor di frame; S15 follow-track walk fajar Pak RT [-2.5, -6.0]→[-2.5, -14.0] KE ARAH kamera (cross-axis, walk-phase terlihat, fajar pecah + god rays MULAI). S14 light 'night' (lampu kecil loteng); S15 day.",
     maxSinglePoseSec: 2.4,
     xfade: 0,
     characterStates: { pak_rt: "jalan_fajar" },
@@ -482,6 +482,37 @@ export const STORY_BEATS: StoryBeat[] = [
     ],
     passiveActors: [{ id: "pak_rt", pos: PAK_RT_DOOR }],
     requiredInFrameProps: ["tasbih_tua", "kotak_loteng", "musala"],
+  },
+  {
+    // DIPISAH Fase 2 (qa_camera [CAMERA_HEAD_CROP] S16/S17): beat 12 lama
+    // mencakup S14–S17 dengan SATU passiveActors pak_rt di PAK_RT_DOOR.
+    // Gate qa_camera G11 memakai posisi STATIS itu untuk semua shot di
+    // beat — untuk S16/S17 (kamera di z -10..-17.5 menghadap utara) Pak RT
+    // di [-2.5, -6.0] ada DI BELAKANG kamera (ndc 99.00, inFront=false),
+    // padahal posisi nyatanya [-4.0, -20.0] (S17) / off-screen (S16).
+    // Satu posisi statis tidak bisa melayani S15 (kamera menghadap selatan
+    // ke pintu) DAN S17 (kamera menghadap utara ke musala) sekaligus —
+    // gate tidak menginterpolasi actorMotions (hutang root-fix tercatat).
+    // Beat 13 ini khusus S16 (TANPA aktor — Pak RT off-screen; subjeknya
+    // MUSALA), beat 14 khusus S17 (pak_rt di PAK_RT_FAJAR_END).
+    id: 13, label: "Crane Musala Dawn", locationId: "musala", mood: DAWN,
+    camera: { pos: [-1.75, 3.75, -13.75], look: [-6.0, 5.0, -24.0], fov: 51, roll: 0 },
+    beatIntent: "CRANE (S16): crane sweep dawn look ke musala (god rays WAJIB TERLIHAT; kubah + menara di atas atap). TIDAK ADA aktor di frame — Pak RT pindah OFF-SCREEN ke [-4.0, -20.0] selama shot ini; subjek S16 adalah MUSALA. S16 day.",
+    maxSinglePoseSec: 2.4,
+    xfade: 0,
+    characterStates: {},
+    passiveActors: [],
+    requiredInFrameProps: ["musala"],
+  },
+  {
+    id: 14, label: "CTA Tebak", locationId: "musala", mood: DAWN,
+    camera: { pos: [-2.0, 2.0, -14.0], look: [-4.0, 1.8, -20.0], fov: 46, roll: 0 },
+    beatIntent: "PENUTUP + MISTERI BARU (S17): parallax reveal CTA Pak RT di depan musala fajar + teks 'MEREKA SIAPA? / DAN KOTAK ITU... / ISINYA APA? / KOMEN TEBAKAN KALIAN'. Pak RT di [-4.0, -20.0], 1.25 m di depan muka musala. S17 day.",
+    maxSinglePoseSec: 2.4,
+    xfade: 0,
+    characterStates: { pak_rt: "idle_fajar" },
+    passiveActors: [{ id: "pak_rt", pos: PAK_RT_FAJAR_END }],
+    requiredInFrameProps: ["musala"],
   },
 ];
 

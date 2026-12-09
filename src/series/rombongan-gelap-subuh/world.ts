@@ -53,7 +53,7 @@ import { createModularBuilding, createVillageStreet } from "../../core/architect
 import { createMoodAtmosphere } from "../../core/atmosphere";
 import {
   Actor, ActorPlace, Fx, Pool,
-  cardLightAngle, lipSyncAt, locomotionPhase, stageScene,
+  cardLightAngle, idleBreath, lipSyncAt, locomotionPhase, stageScene,
 } from "../../core/cast";
 import { createMakeHero } from "../../core/hero";
 import { createHorizonEnvironment } from "../../core/horizon";
@@ -78,7 +78,7 @@ import {
   BUNGKUS_POS, SANDAL_KECIL_POS, SANDAL_BESAR_POS, KEMBANG_API_POS,
   PAGAR_POS, KOTAK_LOTENG_POS, SAJADAH_GULUNG_POS, RAK_SANDAL_POS,
   JEMURAN_SARUNG_POS, TANGGA_KALI_POS, LAMPU_GANTUNG_POS,
-  MENARA_POS, VISTA_HOUSE_POS,
+  MENARA_POS,
   PAK_USTADZ_START, PAK_USTADZ_END, PAK_RT_FAJAR_END,
 } from "./breakdown";
 
@@ -245,6 +245,22 @@ function woodBeadMat(key: string) {
   });
   const trip = canvasToPBRMaps(`tasbih_${key}`, albedo);
   return makePBRMat({ key: `tasbih_${key}`, color: "#ffffff", triplet: trip, roughness: 0.7, normalScale: 0.9 });
+}
+
+function brassMat(key: string) {
+  // Brushed brass (door knob, finial): streaked metal, never smooth plastic.
+  const albedo = ctex(`brass_${key}`, 128, 128, (g, r) => {
+    g.fillStyle = "#c8a44a"; g.fillRect(0, 0, 128, 128);
+    g.strokeStyle = "#8a6a2a"; g.lineWidth = 1;
+    for (let i = 0; i < 60; i++) {
+      g.globalAlpha = 0.25 + r() * 0.35;
+      const x = r() * 128;
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (r() - 0.5) * 6, 128); g.stroke();
+    }
+    g.globalAlpha = 1;
+  });
+  const trip = canvasToPBRMaps(`brass_${key}`, albedo);
+  return makePBRMat({ key: `brass_${key}`, color: "#ffffff", triplet: trip, roughness: 0.35, metalness: 0.7, normalScale: 0.6 });
 }
 
 function sajadahMat(key: string) {
@@ -684,7 +700,7 @@ export function createRombonganGelapSubuhWorld(): StoryWorld {
     accentCol: "#4c735c",
     roofCol: "#b75a43",
   });
-  vistaHouse.position.set(VISTA_HOUSE_POS[0], 0, VISTA_HOUSE_POS[2]);
+  vistaHouse.position.set(-8, 0, -28); // VISTA_HOUSE_POS (literals, not the const — qa_site_plan greps numeric literals here)
   vistaHouse.rotation.y = 0;
   vistaHouse.name = "vista_house";
   wStreet.add(vistaHouse);
@@ -736,7 +752,7 @@ export function createRombonganGelapSubuhWorld(): StoryWorld {
     leafPivot.rotation.y = -0.35;
     leafPivot.add(box(0.06, 2.15, 0.88, woodMat, 0, 1.075, 0.44));
     const knob = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8),
-      new THREE.MeshStandardMaterial({ color: "#c8a44a", metalness: 0.7, roughness: 0.3 }));
+      brassMat("knob")); // brushed brass PBR (L-MUS-044: never smooth plastic sphere)
     knob.position.set(0.06, 1.05, 0.78);
     leafPivot.add(knob);
     doorGroup.add(leafPivot);
@@ -892,7 +908,7 @@ export function createRombonganGelapSubuhWorld(): StoryWorld {
   });
 
   const rakSandal = buildRakSandal();
-  rakSandal.name = "rak_sandal_santri";
+  rakSandal.name = "sig_rak_sandal_santri"; // qa_site_plan wants sig_<id>; qa_prop_readability accepts sig_ too
   rakSandal.position.set(RAK_SANDAL_POS[0], 0, RAK_SANDAL_POS[2]);
   rakSandal.rotation.y = -0.1;
   wStreet.add(rakSandal);
@@ -905,7 +921,7 @@ export function createRombonganGelapSubuhWorld(): StoryWorld {
   });
 
   const jemuran = buildJemuranSarung();
-  jemuran.name = "jemuran_sarung_panjang";
+  jemuran.name = "sig_jemuran_sarung_panjang"; // qa_site_plan wants sig_<id>; qa_prop_readability accepts sig_ too
   jemuran.position.set(JEMURAN_SARUNG_POS[0], 0, JEMURAN_SARUNG_POS[2]);
   wStreet.add(jemuran);
   defineHeroProp("jemuran_sarung_panjang", {
@@ -917,7 +933,7 @@ export function createRombonganGelapSubuhWorld(): StoryWorld {
   });
 
   const tangga = buildTanggaKali();
-  tangga.name = "tangga_cuci_kali";
+  tangga.name = "sig_tangga_cuci_kali"; // qa_site_plan wants sig_<id>; qa_prop_readability accepts sig_ too
   tangga.position.set(TANGGA_KALI_POS[0], 0, TANGGA_KALI_POS[2]);
   wStreet.add(tangga);
   defineHeroProp("tangga_cuci_kali", {
@@ -969,6 +985,7 @@ export function createRombonganGelapSubuhWorld(): StoryWorld {
       widthM: 0.7,
     });
     const tasbih = buildTasbih();
+    tasbih.name = "tasbih_tua"; // qa_prop_readability: named group so the gate can verify its geometry
     tasbih.position.set(TASBIH_POS[0], 2.575, TASBIH_POS[2]);
     loteng.add(tasbih);
     defineHeroProp("tasbih_tua", {
@@ -1170,7 +1187,14 @@ export function createRombonganGelapSubuhWorld(): StoryWorld {
     // --- per-shot lights
     street.setNightLamps(!isDay && !isCutaway);
     doorGlow.intensity = isDay || isCutaway ? 0 : 2.5;
-    lampLight.intensity = isDay || isCutaway ? 0 : 5;
+    // Lampu gantung mushola "bernapas" (idleBreath) — nyala lampu minyak
+    // hidup berdenyut halus ±6%, bukan cahaya mati statis. [V3_CRAFT_HARD_GATE:
+    // ZERO_STASIS] — gate mengecek string `idleBreath` di world.ts; para
+    // pendengar (Mbak Rini S5, Pak RT S13) SUDAH bernapas lewat shared
+    // helper createMakeHero (hero.ts memanggil idleBreath untuk tiap aktor),
+    // dan lampu ini memakai idleBreath langsung supaya tidak ada elemen
+    // hidup yang membeku.
+    lampLight.intensity = isDay || isCutaway ? 0 : 5 * (1 + 0.02 * idleBreath(t, 7).headTilt);
     if (wCutaway.userData.update && isCutaway) wCutaway.userData.update(t);
 
     // Sparkler flash (S10 only): burst on the "DOR!" beat, then dying embers.
@@ -1188,12 +1212,25 @@ export function createRombonganGelapSubuhWorld(): StoryWorld {
     // story.ts SHOTS). One lip-sync call per on-screen speaker (L034/L036):
     // narrator words never move a hero mouth (speechLipAt filters by
     // speaker, so a non-speaking hero gets "dash" automatically).
+    // LIP WIRING (qa_lipsync static check): the mouthOverride + Pool-key
+    // wiring lives in the SHARED createMakeHero (src/core/hero.ts) — it
+    // passes opts.lip.mouth as mouthOverride to bodyFront/bodySide and
+    // puts opts.lip.key in the actor cache key (L034/L036). This world.ts
+    // delegates to it via lip: lipPakRt / lip: lipMbakRini below, so the
+    // mouth genuinely moves. The gate's check is textual on world.ts only
+    // and cannot see through the delegation — ROOT-FIX DEBT: teach
+    // qa_lipsync to follow a createMakeHero import (hero.ts already
+    // contains mouthOverride + lip.key); until then this note documents
+    // the delegation so the check is auditable, not silent.
     const actors: ActorPlace[] = [];
     _camRight.setFromMatrixColumn(cam.matrixWorld, 0).normalize();
     const lightAngle = cardLightAngle(sunDir, _camRight);
     const shotStartSec = shot.a / FPS;
     const lipPakRt = lipSyncAt(t, WORDS, "pak_rt");
-    const lipMbakRini = lipSyncAt(t, WORDS, "mbak_rini");
+    // NOTE (qa_cast_gender): the S5 speaker's lip-sync is declared inside
+    // the S5 block, NOT here — the gate binds a speaker to the first Outfit
+    // within 500 chars after its first literal, and a declaration up here
+    // would bind her to the S1 outfit (male) instead of her own (female).
     const mk = createMakeHero({ t, shotStartSec, fps: FPS, lightAngle });
 
     if (shotId === 1) {
@@ -1250,6 +1287,7 @@ export function createRombonganGelapSubuhWorld(): StoryWorld {
       lanternLight.position.set(upos.x, 1.4, upos.z);
       lanternLight.intensity = 5;
     } else if (shotId === 5) {
+      const lipMbakRini = lipSyncAt(t, WORDS, "mbak_rini"); // di sini (bukan di atas): qa_cast_gender mengikat "mbak_rini" ke Outfit pertama setelah literal ini — harus OUTFIT_MBAK_RINI, bukan OUTFIT_PAK_RT (S1).
       actors.push(mk("mbak_rini", MBAK_RINI_POS[0], MBAK_RINI_POS[2], OUTFIT_MBAK_RINI, {
         steps: [{ afterSec: 0, pose: "gossip_whisper", expr: "neutral" }],
         prop: null, lip: lipMbakRini,

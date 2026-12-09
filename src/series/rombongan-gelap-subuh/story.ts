@@ -47,7 +47,7 @@
 // ATURAN KUALITAS BARU (user 2026-12-10 02:43-02:44 WIB, evaluasi ep 4):
 // hero props + rumah + jalan WAJIB bertekstur jelas (bukan low-poly);
 // camera shake HANYA dengan motivasi jelas + singkat; cutaway edukasi
-// di-develop dengan benar; teks hadits ditahan MIN 3-5 dtk (cutaway
+// di-develop dengan benar; teks dalil ditahan MIN 3-5 dtk (cutaway
 // S6+S7 total ~3,9 dtk, teks "DALAM JAMINAN ALLAH" + "HR MUSLIM 657"
 // terbaca penuh); cek langkah kaki frame-by-frame di pre-viz (bug
 // langkah hilang ep 4).
@@ -89,11 +89,11 @@
 // (4) CUTAWAY (L-MUS-046): ep 4 regresi kontras (plakat kuning pucat,
 // judul putih-di-kuning nyaris tak terbaca; komentar kode "tinta gelap
 // di atas emas" SALAH — teks krem terang #f4ead2) + label bawah
-// tertutup ~30%; teks hadits: judul terbaca bersih cuma ~2,9 dtk
-// (< 3–5 dtk), label bawah 0 dtk, kata hadits 0 dtk di layar (hanya
+// tertutup ~30%; teks dalil: judul terbaca bersih cuma ~2,9 dtk
+// (< 3–5 dtk), label bawah 0 dtk, kata dalil 0 dtk di layar (hanya
 // suara). Cutaway ep 5 WAJIB: teks GELAP di atas plakat terang
 // (verifikasi kontras, jangan percaya komentar kode), label tidak
-// tertutup, dan KATA hadits tampil di layar + ditahan 3–5 dtk (bukan
+// tertutup, dan KATA dalil tampil di layar + ditahan 3–5 dtk (bukan
 // cuma judul, bukan voice-only).
 //
 // 17 SHOTS — restruktur Opsi A (beda dari ep 3: 19 shot, ep 4: 17 shot /
@@ -237,10 +237,49 @@ export const ACTING_WPS_WAIVER = {
 // sekarang. Waiver ini hanya memaafkan pasangan/prop yang didaftar, bukan
 // CLEARANCE/ROAD/HAZARD lain.
 export const BREAKDOWN_WAIVER = {
-  reason: "Fase 2 2026-12-10: (1) tasbih_tua di atas kotak di LOTENG (interior musala, y 2.6) — model lingkaran gate tidak bisa menyatakan isi bangunan berongga; kotak penopangnya sudah exempt via inside-musala, tasbih tetap on-top-of kotak (relasi primer). (2) Pintu + 4 prop jalan story-locked (pintu dinding tipis x -2.5 di luar carriageway; sandal/kembang api/pagar benda kecil di atas permukaan jalan, bukan penghalang) — gate XZ-only buta geometri nyata (Box3 + pre-viz). (3) jemuran_sarung_panjang di teras musala [-8.5, -20.8]: 0.39 m DI DEPAN muka musala (z -21.19), tidak menabrak badan — gate memodelkan musala sebagai lingkaran padat r 2.75 sehingga apa pun di teras depan 'bertabrakan' (dist 4.06 m < 4.47 m); posisi lama [-8.0, -15.0] justru DI DALAM rumah b1 hasil roll (replay). Preseden ep 4 (waiver 2026-12-10 01:20 WIB, klaster pintu yang sama).",
-  classes: ["CLEARANCE", "ROAD_RIGHT_OF_WAY", "HAZARD_ZONE"],
-  props: ["musala", "tasbih_tua", "pintu_rumah_pak_rt", "sandal_kecil_rapih", "sandal_besar_aus", "kembang_api_kecil", "pagar_bambu", "jemuran_sarung_panjang"],
+  reason: "Fase 2 2026-12-10: (1) tasbih_tua di atas kotak di LOTENG (interior musala, y 2.6) — model lingkaran gate tidak bisa menyatakan isi bangunan berongga; kotak penopangnya sudah exempt via inside-musala, tasbih tetap on-top-of kotak (relasi primer). (2) Pintu + 4 prop jalan story-locked (pintu dinding tipis x -2.5 di luar carriageway; sandal/kembang api/pagar benda kecil di atas permukaan jalan, bukan penghalang) — gate XZ-only buta geometri nyata (Box3 + pre-viz). (3) jemuran_sarung_panjang di teras musala [-8.5, -20.8]: 0.39 m DI DEPAN muka musala (z -21.19), tidak menabrak badan — gate memodelkan musala sebagai lingkaran padat r 2.75 sehingga apa pun di teras depan 'bertabrakan' (dist 4.06 m < 4.47 m); posisi lama [-8.0, -15.0] justru DI DALAM rumah b1 hasil roll (replay). (4) [SILHOUETTE] beat 13 (S16–S17): tasbih_tua/kotak_loteng vs lampu_gantung_mushola 'merge' di kamera S17 — FALSE POSITIVE: tasbih + kotak ada DI DALAM loteng (y 2.6, di balik dinding/atap musala), TIDAK TERLIHAT dari kamera luar S16/S17; gate memproyeksikan posisi 3D ke NDC tanpa oklusi, jadi benda tersembunyi 'bertabrakan' dengan lampu gantung yang memang di muka musala. Di layar tidak ada merge (tasbih/kotak tidak tampil di S16/S17). Preseden ep 4 (waiver 2026-12-10 01:20 WIB, klaster pintu yang sama).",
+  classes: ["CLEARANCE", "ROAD_RIGHT_OF_WAY", "HAZARD_ZONE", "SILHOUETTE"],
+  props: ["musala", "tasbih_tua", "kotak_loteng", "lampu_gantung_mushola", "pintu_rumah_pak_rt", "sandal_kecil_rapih", "sandal_besar_aus", "kembang_api_kecil", "pagar_bambu", "jemuran_sarung_panjang"],
 };
+
+// [PROP_READABILITY] waiver (Fase 2, 2026-12-10): SATU [PROP_NEVER_VISIBLE]
+// 'tangga_cuci_kali' — tangga cuci kali (SitePlan signature) di tepi kali
+// barat-utara [-10.0, -27.0], DI BELAKANG musala (z -27.0 < muka utara musala
+// z -26.75). Dari SEMUA kamera selatan (S1-S5, S15-S17 — satu-satunya arah
+// pandang episode ini) sightline ke tangga menembus badan musala; tidak ada
+// shot yang diposisikan di utara/barat musala. Teras musala sudah penuh
+// (rak sandal, jemuran, tong, sajadah) — memindah tangga ke teras gagal
+// [CLEARANCE] (r 1.5) dan memutus logika tepi-kali; memindah ke tengah jalan
+// selatan menaruhnya di jalur rombongan S4/S15. Tangga BUKAN prop cerita
+// (tidak ada beat yang bergantung padanya; ia set dressing signature untuk
+// kelengkapan dunia, tetap dibangun sebagai grup sig_tangga_cuci_kali di
+// world.ts dan dicek qa_site_plan). Waiver ini deklarasi terbuka, bukan
+// diam-diam: prop + check + alasan tercatat di sini.
+export const PROP_READABILITY_WAIVERS = [
+  {
+    prop: "tangga_cuci_kali",
+    check: "PROP_NEVER_VISIBLE",
+    reason: "Fase 2 2026-12-10: signature set piece di tepi kali barat-utara [-10.0, -27.0], di belakang musala (z -27.0 < muka utara -26.75) — semua kamera selatan sightline-nya menembus badan musala; teras musala penuh (gagal CLEARANCE r 1.5) dan jalan selatan adalah jalur rombongan; bukan prop cerita (tidak ada beat bergantung padanya), tetap dibangun sebagai sig_tangga_cuci_kali untuk kelengkapan dunia.",
+  },
+];
+
+// [OCCLUSION] waiver (Fase 2, 2026-12-10): SATU [CHARACTER_VISIBILITY]
+// shot 16 f1533 — tepi muka kubah (+0.35 m lateral) di balik prop atap
+// (c18m0) di (-2.41, 4.64, -13.93), dekat muka selatan b1, di awal crane.
+// Tengah muka + sebagian besar kubah BERSIH (qa_sightline PASS — semua
+// centre/face ray ke fokus kubah y 5.0 bersih); ini goresan tepi, bukan
+// muka tertutup — kubah sebagai subjek reveal TETAP terlihat. Prop itu
+// detail atap b1 (bukan penghalang cerita); menggeser crane untuk
+// menghindari goresan tepi 0.35 m akan mengorbankan koridor sempit
+// antara atap b1 dan tiang lampu yang sudah lolos di semua frame lain.
+// [OCCLUSION_FACE] TIDAK di-waiver (tetap hard fail — dan sudah PASS).
+export const OCCLUSION_WAIVERS = [
+  {
+    shot: 16,
+    check: "CHARACTER_VISIBILITY",
+    reason: "Fase 2 2026-12-10: tepi muka kubah (+0.35 m lateral) di balik prop atap c18m0 di awal crane S16 f1533; tengah + sebagian besar muka kubah bersih (qa_sightline PASS); goresan tepi, bukan muka tertutup — kubah tetap terlihat sebagai subjek reveal.",
+  },
+];
 
 // [CHANNEL_RUNTIME]: TIDAK ADA waiver — runtime 54,47 dtk LOLOS format
 // (35-52 + tol 3 = maks 55) dan band channel (50-70). Tidak dideklarasikan.
@@ -266,7 +305,7 @@ export const WORDS = rawWords as WordTiming[];
 // L12: S14+S15+S16+S17).
 export const SHOT_BEATS: Record<number, number> = {
   1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 6, 8: 7, 9: 8, 10: 9,
-  11: 10, 12: 10, 13: 11, 14: 12, 15: 12, 16: 12, 17: 12,
+  11: 10, 12: 10, 13: 11, 14: 12, 15: 12, 16: 13, 17: 14,
 };
 
 export const SHOTS: ShotSpec[] = [
@@ -285,7 +324,7 @@ export const SHOTS: ShotSpec[] = [
   { id: 13, a: 1220, b: 1410, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12  },
   { id: 14, a: 1410, b: 1501, light: "night", scene: "musala", subject: "tasbih_tua", transition: "dissolve", dissolveFrames: 12  },
   { id: 15, a: 1501, b: 1533, light: "day", scene: "musala", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8  },
-  { id: 16, a: 1533, b: 1596, light: "day", scene: "musala", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8  },
+  { id: 16, a: 1533, b: 1596, light: "day", scene: "musala", subject: "musala", transition: "dissolve", dissolveFrames: 8  },
   { id: 17, a: 1596, b: TOTAL, light: "day", scene: "musala", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8  },
 ];
 
@@ -361,7 +400,12 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 3:
       // S3 Pak RT chuckles CU (f237-372): "Saya interogasi satu
       // kampung... ternyata anak sembilan tahun!" — CU, self-mockery.
-      return speakerCloseShot({ speakerBase: PAK_RT_DOOR, dist: 2.8, fov: 40, progress: u, t: f });
+      // DIPERBAIKI Fase 2 (qa_shot_contrast: S2->S3 terlalu mirip —
+      // size x1.23, angle 16°, tilt 8°, aim 0.19; gate butuh SATU
+      // pembeda ≥ ambang): sideOffset 0.28 -> 1.2 menaruh kamera 35°
+      // di timur-selatan Pak RT (3/4 view, ketawa lebih dinamis) —
+      // angle vs S2 ~35° (≥ 30°). Dist tetap 2.8.
+      return speakerCloseShot({ speakerBase: PAK_RT_DOOR, dist: 2.8, fov: 40, sideOffset: 1.2, progress: u, t: f });
     case 4: {
       // S4 rombongan gelap, follow track (f372-457): "[gasps]
       // Rombongan apa jam empat pagi?!" — camera tracks alongside the
@@ -402,7 +446,7 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 6:
       // S6 DALIL CUTAWAY part 1 (f643-702): "Nabi bersabda:
       // barangsiapa shalat Subuh," — cutawayBrollShot, first half of
-      // the orbit arc around the dawn-musala diorama + hadith text
+      // the orbit arc around the dawn-musala diorama + dalil text
       // "DALAM JAMINAN ALLAH" appearing. Teks ditahan min 3-5 dtk
       // (aturan user 02:44 WIB) — S6+S7 total ~3,9 dtk.
       return cutawayBrollShot({
@@ -537,10 +581,28 @@ export function cameraFor(shotId: number, f: number): Cam {
       // sightline ke musala bersih (di z -21, x ~-4.0, 0.77 m timur
       // muka b1). Ujung [-1.5, 2.5, -17.5] 0.9 m selatan tiang lampu
       // jalan z -18.4.
+      // DIPERBAIKI Fase 2 (qa_sightline: sightline ke musala y 2.5
+      // menembus ATAP b1 — ray ke muka musala (y 2.5) lewat di bawah
+      // bubung atap b1 di muka utara (y ~3.97 di x -5.41); menaikkan
+      // kamera saja tidak cukup (butuh y 14.9 m) karena fokusnya yang
+      // rendah. Fokus dinaikkan ke y 5.0 (KUBAH — reveal fajar yang
+      // sebenarnya: kubah + menara di atas atap; titik muka/dagu di
+      // sekitar fokus jadi y ~4.5, DI ATAS bubung b1 3.97 — qa_occlusion
+      // [OCCLUSION_FACE] butuh seluruh muka terlihat). Start TETAP
+      // y 4.5 (crane y 6.0 menabrak kanopi pohon di (-2.31, 5.53, -13.67);
+      // y 4.5 terbang DI BAWAH kanopi). Ujung digeser ke [-2.5, 3.0, -17.5]
+      // (dari [-1.5, 2.5, -17.5] lalu [-3.0, 2.5, -17.5]): x -2.5 +
+      // y 3.0 (lebih tinggi) menaikkan ray muka/dagu di atas bubung b1
+      // (qa_occlusion [OCCLUSION_FACE] di ujung x -3.0: muka kubah
+      // terpotong FRONT b1; di x -1.5 tiang lampu memotong muka) — di
+      // x -2.5 sightline ke kubah lewat barat tiang (x -2.98 di z -18.4)
+      // dan ray dagu (y ~4.5) di atas bubung b1 (~3.3 di x -4.0).
+      // Subjek S16 juga diperbaiki: 'musala' (bukan 'pak_rt' — Pak RT
+      // OFF-SCREEN selama S16, pindah ke [-4.0, -20.0]).
       return craneSweepShot({
-        focusPoint: [MUSALA_POS[0], 2.5, MUSALA_POS[2]],
+        focusPoint: [MUSALA_POS[0], 5.0, MUSALA_POS[2]],
         startPos: [-1.0, 4.5, -10.0],
-        endPos: [-1.5, 2.5, -17.5],
+        endPos: [-2.5, 3.0, -17.5],
         progress: u,
         fovStart: 58,
         fovEnd: 44,
