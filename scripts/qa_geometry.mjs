@@ -116,6 +116,45 @@ function parseRotY(expr) {
 }
 
 /**
+ * Resolve a raw-mesh literal's WORLD position by walking up the `.add()`
+ * chain, composing each ancestor Group's `position.set` + `rotation.y`.
+ * The raw-mesh replay assumes the mesh's parent group sits at the origin;
+ * a mesh inside a transformed group (kipasHead inside kipas at
+ * [2.45,0,-2.8]) was replayed at its LOCAL position — a phantom at the
+ * origin ([0,1.25,0]) that false-blocked the S14 sightline
+ * (pak-rt-yang-nulis-sendiri, 2026-12-09; the real render shows Pak RT
+ * fully visible). Returns null when an ancestor transform cannot be
+ * resolved — the caller skips the mesh rather than misplacing it.
+ */
+function resolveMeshWorldPos(worldTxt, meshIndex, varName, localPos, worldDir) {
+  let pos = [localPos[0], localPos[1], localPos[2]];
+  let cur = varName;
+  for (let depth = 0; depth < 4; depth++) {
+    const addM = worldTxt.slice(meshIndex).match(new RegExp(`(\\w+)\\.add\\(\\s*${cur}\\s*\\)`));
+    if (!addM) break;
+    const parent = addM[1];
+    const pPosM = worldTxt.match(new RegExp(`${parent}\\.position\\.set\\(\\s*([^)]+)\\)`));
+    const pRotM = worldTxt.match(new RegExp(`${parent}\\.rotation\\.y\\s*=\\s*([^;\\n]+)`));
+    if (!pPosM && !pRotM) break; // parent has no transform: local == world
+    const pPos = pPosM ? parseVecArg(pPosM[1], worldDir) : [0, 0, 0];
+    if (!pPos) return null;
+    let rotY = 0;
+    if (pRotM) {
+      const r = parseRotY(pRotM[1].trim());
+      if (r === null || r === "__LOT_ROTY__") return null;
+      rotY = r;
+    }
+    const c = Math.cos(rotY);
+    const s = Math.sin(rotY);
+    const x = pos[0];
+    const z = pos[2];
+    pos = [pPos[0] + x * c + z * s, pPos[1] + pos[1], pPos[2] - x * s + z * c];
+    cur = parent;
+  }
+  return pos;
+}
+
+/**
  * Parse every `createVillageStreet({...})` call out of world.ts, with the
  * full layout/edge/sideDetail fields the old qa_occlusion parser dropped.
  * Returns { streets, unreplayable } — same shape as qa_world_audit's
@@ -542,8 +581,12 @@ function _buildModelUncached(worldPath) {
       const geoArgs = m[3].split(",").map((x) => Number(x.trim()));
       const posM = worldTxt.slice(m.index, m.index + 1500).match(new RegExp(`${varName}\\.position\\.set\\(\\s*([^)]+)\\)`));
       if (!posM) continue;
-      const pos = parseVecArg(posM[1], worldDir);
-      if (!pos) continue;
+      const localPos = parseVecArg(posM[1], worldDir);
+      if (!localPos) continue;
+      // Compose ancestor Group transforms (kipasHead fix, 2026-12-09):
+      // the literal position is LOCAL to its parent group, not world.
+      const pos = resolveMeshWorldPos(worldTxt, m.index, varName, localPos, worldDir);
+      if (!pos) continue; // unresolvable ancestor transform: skip, no phantom
       let min, max, kind = "prop";
       if (geoKind === "BoxGeometry" && geoArgs.length >= 3) {
         min = [pos[0] - geoArgs[0] / 2, pos[1] - geoArgs[1] / 2, pos[2] - geoArgs[2] / 2];
