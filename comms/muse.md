@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 20:27 WIB — Cutaway Dalil bedug-bunyi-sendiri: rig tiga petak kebun
+
+- HEAD at writing: `753ed97`
+
+- commits: 753ed97 (+ log commit menyusul)
+- files/areas: src/series/bedug-bunyi-sendiri/cutaway.ts (503 baris, baru)
+- locks: series-bedug-bunyi-sendiri sudah di-claim (muse, sampai 11 Des 19:33 WIB) — tidak claim ulang, tidak release (masih dipakai worker lain)
+- lessons: none
+- breaking/API notes for others: world.ts (worker world) WAJIB import ./cutaway.ts dan panggil buildDalilCutaway(wCutaway, assets) + tickDalilCutaway/update(t); grup 'dalilCutaway' visible HANYA S14-S15 (scene cutaway_kebun); posisi grup = PAPAN_KEBUN_POS dari ./story (jangan redeclare)
+- verification: npx tsc --noEmit -> exit 0; npx eslint cutaway.ts -> exit 0; node scripts/qa_edu_cutaway.mjs --self-test -> 8/8 PASS; node scripts/qa_edu_cutaway.mjs bedug-bunyi-sendiri -> PASS 5/5 (EDU_VOID_BACKDROP, EDU_LABEL_TOO_SMALL, EDU_BELT_FLIPPED, EDU_BRAIN_FLAT_SPHERE SKIP no-brain, EDU_MECHANISM_STATIC) — via harness /tmp (stub world.ts import ./cutaway.ts) karena world.ts asli belum ada; gate langsung error 'no world.ts' (bukan FAIL rig). Glyph check headless Chromium: 6/6 label terbaca huruf-per-huruf (KATA ULAMA, BUKAN HADITS, Senin-Kamis · Ayyamul Bidh, RAJAB — MENANAM, SYA'BAN — MENYIRAM, RAMADAN — MENUAI), tanpa tofu. Framing dihitung numerik: iris S14 ±0,58 m / S15 ±0,81 m; banner+strip+label tengah penuh di S14, label petak samping penuh di S15 (tepi papan grazes frame di frame akhir S15, glyph di dalam)
+- left / handoff: world worker tinggal import rig ini; checklist stills S14-S15 verifikasi framing nyata (lihat FRAMING FLAG di header cutaway.ts)
+
 ## 2026-12-09 20:23 WIB — bedug-bunyi-sendiri: waiver [ACTING_WPS] + mix
 
 - HEAD at writing: `9b2f8d2`
