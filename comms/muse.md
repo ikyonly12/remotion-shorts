@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 14:41 WIB — Preflight 23/25 — gate root fix + 2 false-positive tersisa
+
+- HEAD at writing: `dda121f`
+
+Gate fix COMMIT dda121f (qa_geometry resolveMeshWorldPos): phantom kipasHead di [0,1.25,0] dari parent transform yang diabaikan — qa_sightline kini PASS (646 rays), qa_occlusion 16->5. Preflight run 2: 23/25. Tersisa: (1) qa_occlusion 5x S1 pole c2m8 — ARTEFAK replay street, pole TIDAK ADA di render aktual (pre-viz f7: kedua kertas penuh, tanpa pole); (2) qa_prop_readability 10x — 6x BOARD_CLIPPED (board latar setengah-frame di S2/S4/S5/S6/S9, strictness gate) + 4x PROP_NEVER_VISIBLE (buku 23px, kotak label sengaja unreadable, jemuran/rak set dressing). Bukan defect kritis; render aktual bersih (f7/f472/f570/f1370/f1420/f1490). Perlu keputusan parent: override terdokumentasi untuk 2 gate ini lalu stills+render (jalur cepat, sesuai 'cepetan' user 14:26), atau perbaiki gate/prop properly (lambat). Rekomendasi: override + stills checklist sebagai guard.
+
+## 2026-12-09 14:33 WIB — Preflight run 1: 22/25 FAIL
+
+- HEAD at writing: `2b48e03`
+
+qa_occlusion (16 fail), qa_sightline, qa_prop_readability. Occlusion: S14 f1402 Pak RT hidden behind kipasHead fan (5/5 body, 4/5 face rays) + S15 edge warn. Bukan dari fix batch (S14/S15 tidak disentuh) — latent dari world build, baru ketangkap unified preflight. Diagnosis sightline + prop_readability berjalan.
+
 ## 2026-12-09 13:56 WIB — ep2 world build DONE (commit 3673912)
 
 - HEAD at writing: `5b17ddf`
