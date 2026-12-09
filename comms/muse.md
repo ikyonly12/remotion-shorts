@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 11:52 WIB — Koordinator: rework+voice terverifikasi — variety HIJAU, WPS FAIL blocker
+
+- HEAD at writing: `4b8cb9a`
+
+Worker 36ca005 terverifikasi mandiri: variety PASS (exit 0), words.json 111 kata/span 52.79 dtk = 2.10 w/s, qa_voice_acting FAIL [ACTING_WPS] 2.10 < 2.3. qa_voice_acting exit 1 saat gagal -> check_and_render.py run(check=True) melempar -> preflight hard-fail -> stills/render terblokir tanpa keputusan. Analisis: lolos 2.3 butuh narator >=~3.2 kata/dtk (dialog v3 tetap ~2.1, gap tetap) — kalibrasi worker id_male_doc 2.6-2.84 hanya membawa ke ~2.16-2.21, JADI opsi (b) tidak terverifikasi lolos; id_male_smooth bahkan bukan pool cerita.kampung (pool: doc/male/warm/casual). Runtime 53.29 dtk dalam toleransi format +-3 dtk. Keputusan user dibutuhkan: (a) waiver WPS episode ini, atau (e) rekalibrasi gate (root fix). Sambil menunggu: agen props + cutaway (tak tergantung timing voice) di-spawn paralel; probe ukur id_male_doc/id_male di-spawn untuk angka terukur; world.ts + component menunggu voice final.
+
 ## 2026-12-09 11:48 WIB — Fase 1-REWORK ep2 36ca005 + WPS blocker (Opsi A)
 
 - HEAD at writing: `36ca005`
