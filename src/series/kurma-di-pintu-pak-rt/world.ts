@@ -1420,19 +1420,24 @@ export function createKurmaDiPintuPakRtWorld(): StoryWorld {
       if (shotId === 1) {
         // S1 HOOK two-shot (f0-106): Pak RT foreground gasping
         // (flashlight in hand), Pak Slamet behind caught with the
-        // mallet in hand. S1 FRAMING RISK (measured): Slamet is only
+        // mallet in hand. Poses (ACTING_VARIETY root fix 2026-12-10:
+        // world.ts was all-"idle", 0 expressive ArmPose — the
+        // check_and_render anti-laziness gate blocks that): Pak RT
+        // hands_up_shock = gasp "[gasps] Pak Slamet?!"; Slamet
+        // two_hand_hold = both hands sheepishly gripping the mallet.
+        // S1 FRAMING RISK (measured): Slamet is only
         // 0.89 m from the camera — his head may clip the right frame
         // edge. Verify at pre-viz S1; coordinator's call.
         actors.push(
           makeHero("pak_rt", PAK_RT_BASE[0], PAK_RT_BASE[2], OUTFIT_PAK_RT, {
-            steps: [{ afterSec: 0, pose: "idle", expr: "shock" }],
+            steps: [{ afterSec: 0, pose: "hands_up_shock", expr: "shock" }],
             prop: FLASHLIGHT_PROP,
             lip: lipPakRt,
           }),
         );
         actors.push(
           makeHero("pak_slamet", PAK_SLAMET_BASE[0], PAK_SLAMET_BASE[2], OUTFIT_PAK_SLAMET, {
-            steps: [{ afterSec: 0, pose: "idle", expr: "nervous" }],
+            steps: [{ afterSec: 0, pose: "two_hand_hold", expr: "nervous" }],
             prop: MALLET_PROP,
             lip: lipPakSlamet,
           }),
@@ -1456,17 +1461,20 @@ export function createKurmaDiPintuPakRtWorld(): StoryWorld {
         // S3 two-shot ngaku (f175-271): "...jadi saya latihan
         // diam-diam buat sahur." — Pak Slamet center, Pak RT
         // listening at the frame edge. L-034 DIHITUNG: separasi 3.42°
-        // vs half-FOV 13.43° — kedua wajah muat.
+        // vs half-FOV 13.43° — kedua wajah muat. Poses: Slamet keeps
+        // two_hand_hold on the mallet (sheepish confession); Pak RT
+        // arms_crossed = stern listening (flashlight welded to his
+        // crossed right hand).
         actors.push(
           makeHero("pak_slamet", PAK_SLAMET_BASE[0], PAK_SLAMET_BASE[2], OUTFIT_PAK_SLAMET, {
-            steps: [{ afterSec: 0, pose: "idle", expr: "nervous" }],
+            steps: [{ afterSec: 0, pose: "two_hand_hold", expr: "nervous" }],
             prop: MALLET_PROP,
             lip: lipPakSlamet,
           }),
         );
         actors.push(
           makeHero("pak_rt", PAK_RT_BASE[0], PAK_RT_BASE[2], OUTFIT_PAK_RT, {
-            steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
+            steps: [{ afterSec: 0, pose: "arms_crossed", expr: "neutral" }],
             prop: FLASHLIGHT_PROP,
             lip: lipPakRt,
           }),
@@ -1488,10 +1496,11 @@ export function createKurmaDiPintuPakRtWorld(): StoryWorld {
       } else if (shotId === 6) {
         // S6 gasp CU (f424-506): "[gasps] Kurma? Siapa yang naruh
         // kurma di pintu saya?!" — CU of Pak RT at the door, morning
-        // light starting to break. No flashlight (dawn).
+        // light starting to break. No flashlight (dawn). Pose:
+        // hands_up_shock = gasp (same shock beat as S1, no prop).
         actors.push(
           makeHero("pak_rt", PAK_RT_DOOR[0], PAK_RT_DOOR[2], OUTFIT_PAK_RT, {
-            steps: [{ afterSec: 0, pose: "idle", expr: "shock" }],
+            steps: [{ afterSec: 0, pose: "hands_up_shock", expr: "shock" }],
             prop: null,
             lip: lipPakRt,
             groundY: 0.02,
@@ -1544,12 +1553,10 @@ export function createKurmaDiPintuPakRtWorld(): StoryWorld {
       } else if (shotId === 8) {
         // S8 CU interogasi (f568-648): narrator "Bu RT, Pak Darto,
         // Mbak Rini — bukan semua." — CU of Bu RT shaking her head.
-        // Pak RT is staged at the frame edge [0.5, -8.0] anyway
-        // (measured OUT of frame, 18.4° off-axis vs 10.9° half-FOV —
-        // ep3 S13 precedent: harmless, he is not the speaker).
+        // Pose: shrug = "bukan saya" denial (no prop).
         actors.push(
           makeHero("bu_rt", BU_RT_POS[0], BU_RT_POS[2], OUTFIT_BU_RT, {
-            steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
+            steps: [{ afterSec: 0, pose: "shrug", expr: "neutral" }],
             prop: null,
             lip: null,
             groundY: 0.02,
@@ -1570,10 +1577,11 @@ export function createKurmaDiPintuPakRtWorld(): StoryWorld {
         // Re-hook (f648 = 21.6 s). The speakerCloseShot camera looks
         // down at the flour (look y 1.2); his face sits high in
         // frame, chin toward the top — he is staged looking down so
-        // it reads intentional.
+        // it reads intentional. Pose: laugh_bounce = "[chuckles]" at
+        // his own flour-covered foot (no prop).
         actors.push(
           makeHero("pak_rt", PAK_RT_DOOR[0], PAK_RT_DOOR[2], OUTFIT_PAK_RT, {
-            steps: [{ afterSec: 0, pose: "idle", expr: "grin" }],
+            steps: [{ afterSec: 0, pose: "laugh_bounce", expr: "grin" }],
             prop: null,
             lip: lipPakRt,
             groundY: 0.02,
@@ -1584,12 +1592,11 @@ export function createKurmaDiPintuPakRtWorld(): StoryWorld {
         // sobekan buku lama —" — Pak RT holds the paper up to read
         // it; the 3D sobekan prop is visible ONLY in this shot
         // (toggled above). NO 2D HeldProp paper here (never two
-        // papers). He looks DOWN at the paper — the S14 chin risk:
-        // his face (y 1.45) sits 0.25 m above the paper target on
-        // the camera axis; verify at pre-viz S14.
+        // papers). Pose: two_hand_hold = both hands up holding the
+        // paper to read (hands reach toward the 3D sobekan).
         actors.push(
           makeHero("pak_rt", PAK_RT_DOOR[0], PAK_RT_DOOR[2], OUTFIT_PAK_RT, {
-            steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
+            steps: [{ afterSec: 0, pose: "two_hand_hold", expr: "neutral" }],
             prop: null,
             lip: null,
             groundY: 0.02,

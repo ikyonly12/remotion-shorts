@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 01:44 WIB — FIX root ACTING_VARIETY ep4 kurma — 5 pose ekspresif di world.ts
+
+- HEAD at writing: `154f36d`
+
+BLOKER stills R1: check_and_render.py check_preflight gagal [V3_CRAFT_HARD_GATE:ACTING_VARIETY] — world.ts 100% pose 'idle', 0 ArmPose ekspresif (butuh >=3). DEFECT NYATA (bukan false positive): ep3 pakai 3 distinct (hands_up_shock, peek_lean, two_hand_hold); unified preflight 25/25 tidak mencakup gate anti-laziness ini. FIX (root, bukan patch): 5 pose distinct, masing-masing dimotivasi beat — S1 Pak RT hands_up_shock (gasp 'Pak Slamet?!'), S1/S3 Slamet two_hand_hold (pegang pemukul malu-malu), S3 Pak RT arms_crossed (mendengarkan tegas), S6 Pak RT hands_up_shock (gasp kurma), S8 Bu RT shrug ('bukan saya'), S9 Pak RT laugh_bounce ('[chuckles] keinjak sendiri'), S14 Pak RT two_hand_hold (pegang kertas baca). S7/S15 walk + S16 back-view tetap idle (walk swing / back rig tak dukung pose). Verifikasi: grep 5 distinct, tsc 0 error, pre-viz lokal 5 frame (pv_53/465/608/700/1142): S1 two-shot ok (kedua wajah + bedug, teks terbaca; tangan Slamet out-of-frame — pose tak terlihat di S1, wajar CU framing), S6 gasp ok, S8 Bu RT shrug ok (sliver kepala Pak RT di tepi kanan — residu, preseden ep3 S13), S9 laugh ok (tepung putih terlihat sebagian di tepi bawah; jejak kecil belum terbaca di 540px — cek stills cloud full-res), S14 two_hand_hold lebih baik dari idle (tangan ke arah kertas; kertas tetap menutup mulut/dagu seperti sebelum fix — staging macro, kertas subjek shot; '1. ... 2. ...' terbaca, kepala utuh). Lanjut: commit+push lalu stills R1.
+
+## 2026-12-10 01:35 WIB — Stills+render+verifikasi ep4 kurma-di-pintu-pak-rt MULAI
+
+- HEAD at writing: `154f36d`
+
+Lock series-kurma-di-pintu-pak-rt terverifikasi (muse, s.d. 11 Des 22:56 WIB) — TIDAK release. HEAD 154f36d (preflight 25/25). Working tree bersih untuk file episode (hanya .githooks/_py.sh modified + experience/critiques/adu-sawer.json untracked — milik agen lain, TIDAK disentuh). Tahap 1: stills R1 via check_and_render.py --slug kurma-di-pintu-pak-rt --comp KurmaDiPintuPakRt --stage stills (frames auto dari story.ts, 17 shot, TOTAL 1323f).
+
 ## 2026-12-10 01:34 WIB — Pre-viz verifikasi fix framing S7/S14 ep4 kurma
 
 - HEAD at writing: `fd29a80`
