@@ -6,6 +6,40 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 03:39 WIB — P1–P6 ep4 gates DONE + ep4 closed (3 commit, push)
+
+- HEAD at writing: `fd41d0d`
+
+- HEAD at writing: 76242a8 (pushed); locks sysfix-ep4-gates + sysfix-ep4-learn released.
+
+Commits: 5f1ce45 (gates+wiring, 14 file, +3793), 6f08565 (ep4 close: critique + learn 78.0/100), 76242a8 (lesson gate_change, 7 file).
+- P1 qa_walk_cycle.mjs (baru, --self-test PASS): static [WALK_PHASE_DROPPED]/[WALK_PHASE_KEY] + frame [WALK_FROZEN]. src/core/hero.ts (shared createMakeHero, phase ke semua facing + key bucket) + src/core/DeclarativeWorld.ts (front branch phase + key). CATATAN: 18 makeHero per-episode BELUM dimigrasi ke hero.ts (shipped episode tidak disentuh); Fase 2 ep5 putuskan pakai helper atau patch world.ts sendiri. strideX (fore-aft swing) BELUM diimplementasi — proposal di header gate, butuh pre-viz.
+- P2 qa_prop_readability.mjs: [PROP_HERO_UNTEXTURED]/[PROP_ORGANIC_BOX]; src/core/texturedProps.ts (createTexturedDate/createRaffiaStrand/createFootprint, referensi saja, belum dipakai episode mana pun). Checklist: hero_prop_textured + light_effect_visible.
+- P3 qa_kick_visibility.mjs (baru): jalanin logika camera.ts asli (evalKicks), lantai 2px; [KICK_UNMOTIVATED] (motivation: string wajib, komentar tidak dihitung) + [KICK_UNDER_DISSOLVE] + [KICK_AT_END]. src/core/camera.ts: Kick.motivation. Frame mode TIDAK dibuat (spesifikasi §F di header gate, butuh kalibrasi pre-viz).
+- P4 qa_edu_cutaway.mjs: frame mode [EDU_CUTAWAY_CONTRAST]/[EDU_CUTAWAY_OCCLUDED]/[EDU_TEXT_HOLD_SHORT] + static [EDU_GLOW_WASHOUT]/[EDU_HADITH_TEXT_MISSING]; check_and_render.py: frame gate di render stage (sebelum render_trigger.json, --user-override tetap bisa).
+- P5 qa_postvideo.mjs (baru, pertama di preflight): FAIL bila episode sebelumnya belum punya critique + learn + defects.json + dokumen evaluasi. qa_postvideo --slug rombongan-gelap-subuh kini PASS (kurma closed).
+- P6 checklist: feet_visible, hero_prop_fully_visible, no_face_occlusion_by_held_prop, clue_text_renders + playbook kalimat P6.2.
+- learn_from_episode.py: _parse_qa_report utamakan mp4_qa/report.md (skor kurma 57.0 palsu dari metrik default -> 78.0 asli, weakness hanya DoF 0.78). defects.json disejajarkan ke defect_class lesson (11 rename, gitignored). learn: 7 kelas, 6 boost (L-MUS-043..048 recurrence 1->2), 1 baru L-MUS-050 GOD_RAYS.
+- L-MUS-043..048 + 050 kini audit-gates VALID (gate_change commit 5f1ce45). Audit keseluruhan MASIH FAIL karena lesson lama (1 FICTITIOUS + 84 NEEDS_GATE_CHANGE + 47 UNENFORCED, termasuk L-MUS-049 feedback lesson yang by-design human-only) — di luar scope.
+- Pembuktian: 6 self-test PASS; tsc clean; preflight mau-uduk-gak 25/28 (gagal variety/kick/wide = cacat asli episode itu + artefak folder ep5 in-flight, bukan regresi); preflight kurma 22/28 (6 gagal = 5 gate baru + variety artefak ep5; 22 gate lama tetap hijau).
+- DITAHAN (proposal, bukan bug): migrasi makeHero ke hero.ts; strideX; kick frame mode; oklusi raycast 3D; OCR; seksi qa_contract untuk gate baru (fixture belum repo-local); eslint node globals untuk scripts/.
+
+## 2026-12-10 03:24 WIB — Fase 1 ep5 lanjut (Opsi A): variety PASS, voice take 1 selesai, STOP di WPS 2,02
+
+- HEAD at writing: `6b18bfc`
+
+Restruktur Opsi A (user 03:09 WIB) selesai: 12 line (split L6 petunjuk), Dalil Cutaway maju ke ~42% (S6 f643), saksi diganti Bu RT -> Mbak Rini (id_female), diversifikasi kamera (over-shoulder S2, two-shot S5, dutch S10, orbit S11, crane S16 — 10 family). qa_story_variety PASS: 0,49 vs ep 2 / 0,46 vs ep 3 / 0,33 vs ep 4 (draf awal 0,83 vs ep 2 FAIL). tsc clean (0 error) untuk folder ep 5.
+
+Voice take 1 (ElevenLabs direct, id_male_doc narator v2 + id_bapak_tegas + id_female): voice.wav 57,45 dtk, 115 kata, voice_meta.json ok. qa_voice_acting FAIL: [ACTING_WPS] 2,02 < 2,3 (dialog v3 1,65 kata/dtk vs narator v2 2,61; L11 paling lambat 1,09 — 8,28 dtk/9 kata) + [ACTING_GAP] 0,84 dtk > 0,8 dtk (L1->L2). Runtime suara 57,45 dtk > cap format 55 dtk (52+tol 3) — akan FAIL [STRUCTURE_RUNTIME] setelah retime; channel band 50-70 dtk aman.
+
+STOP sesuai aturan (WPS < 2,3 butuh keputusan waiver user). Rekomendasi ke user: trim L11 (buang jeda '...') + rapatkan jeda L1->L2 + waiver WPS -> runtime ~54 dtk; re-voice HANYA line yang dipotong. File uncommitted di working tree (SCRIPT.md, story.ts, voice/lines.json, voice/words.json real take, voice.wav, voice_meta.json). Lock series-rombongan-gelap-subuh diperbarui s.d. 12 Des 03:11 WIB. Catatan evaluasi ep 4 (L-MUS-043-046) tetap ada di SCRIPT.md + story.ts untuk Fase 2. Koordinator gate-fix 39b294d8 masih bekerja di shared code (file-file baru qa_walk_cycle/qa_postvideo/qa_kick_visibility, src/core/hero.ts, texturedProps.ts) — tidak disentuh.
+
+## 2026-12-10 03:07 WIB — Fase 1 ep5 rombongan-gelap-subuh — STOP: variety FAIL 0.83 vs ep2, butuh keputusan restruktur
+
+- HEAD at writing: `f32b473`
+
+SCRIPT.md + FORMAT.json + voice/lines.json + draft story.ts + estimated words.json ditulis (11 line, 112 kata, 17 shot, TOTAL estimasi 1539f ~51,3 dtk, narator id_male_doc, cutaway ~59,8%). Pre-production variety PASS; full variety FAIL [TEMPLATE_TOO_SIMILAR] 0.83 vs pak-rt-yang-nulis-sendiri (batas 0,60), WARN 0.58 vs bedug-bunyi-sendiri, 0.45 vs kurma-di-pintu-pak-rt. Diagnosa (templateSimilarity): beats 11~10, shots 17=17, runtime 51,3~53,3, cutawayPos 0,60~0,71, oneLocation 0,79+0,71, camera cosine 0,983, roleVoices jaccard 0,67, roles 0,67. Satu knob saja TIDAK cukup (beats 12 -> 0,69; cutaway 45% -> 0,72, tetap FAIL). Opsi restruktur (simulasi dgn lib repo): A (rekomendasi) 12 line + dalil maju ~45% + saksi Mbak Rini + kamera diversifikasi -> 0,49/0,46/0,33; B (Bu RT tetap) 12 line + dalil ~45% + dominantShare 0,69 (seksi fajar lebih panjang) -> 0,47/0,47/0,34. Keduanya pertahankan 112 kata, ~51 dtk, 17 shot, narator id_male_doc. PERINTAH PARENT 03:04 WIB: variety gagal butuh restruktur -> BERHENTI + laporkan, jangan restruktur diam-diam. Voice BELUM di-generate (variety dulu sebelum voice, sesuai brief); WPS BELUM terukur (2,36 hanya artefak estimasi draft, bukan hasil take). Catatan evaluasi ep 4 L-MUS-043-046 sudah masuk SCRIPT.md + story.ts (walk-phase fix wajib Fase 2: teruskan phase ke bodyFront/bodySide di makeHero; kick sub-visible L-MUS-045; tekstur+god rays L-MUS-044; kontras cutaway + kata hadits di layar 3-5 dtk L-MUS-046). Main sudah sync (0 behind/ahead, evaluasi f9bb9d7 masuk; gate-fix 39b294d8 belum push apa-apa). File Fase 1 DIBIARKAN UNCOMMITTED di working tree (preseden ep 4) sampai user putuskan restruktur; lock series-rombongan-gelap-subuh aktif s.d. 12 Des 02:53 WIB.
+
 ## 2026-12-10 03:02 WIB — Evaluasi ep4 kurma-di-pintu-pak-rt — 6 lesson + playbook/kontrak
 
 - HEAD at writing: `5ab77cd`
