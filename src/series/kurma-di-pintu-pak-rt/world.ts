@@ -783,9 +783,17 @@ export function createKurmaDiPintuPakRtWorld(): StoryWorld {
   flourPatch.position.set(0, 0.155, -0.1); // on the step, north of the bundle
   flourPatch.receiveShadow = true;
   tepung.add(flourPatch);
-  const printMat = new THREE.MeshStandardMaterial({ color: "#d9cdb5", roughness: 0.95 });
   // Small child footprints in the flour on the step (the S11 macro).
-  for (const [px, pz, rot] of [[-0.12, -0.18, 0.2], [0.1, -0.05, -0.15], [-0.08, 0.08, 0.3], [0.14, -0.22, -0.1]] as const) {
+  // R1 FIX 2026-12-10 (root cause, QA grid R1): the prints were
+  // INVISIBLE in every S9/S10/S11 still — printMat #d9cdb5 (pale tan)
+  // vs flour #f5f0e6 (off-white) has ~no contrast at video scale, AND
+  // 2 of the 4 step prints sat UNDER the bungkus box (box 0.35 x 0.25
+  // centred on the patch covers local x -0.175..0.175, z -0.125..0.125).
+  // Fix: prints now #8a7355 (dark warm brown — reads on white flour AND
+  // on the grey apron) and all 4 step prints sit OUTSIDE the box
+  // footprint while staying inside the flour patch (r 0.3 @ (0,-0.1)).
+  const printMat = new THREE.MeshStandardMaterial({ color: "#8a7355", roughness: 0.95 });
+  for (const [px, pz, rot] of [[-0.12, -0.18, 0.2], [0.22, -0.02, -0.15], [-0.22, 0.02, 0.3], [0.14, -0.22, -0.1]] as const) {
     const print = box(0.05, 0.01, 0.11, printMat, px, 0.16, pz);
     print.rotation.y = rot;
     tepung.add(print);

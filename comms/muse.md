@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 01:59 WIB — QA GRID R1 ep4 kurma — 1 defect NYATA: jejak kaki kecil tak terlihat; fix root + re-stills
+
+- HEAD at writing: `c5fcd18`
+
+Grid R1 (45 stills, 17/17 shot, qa_stills pixel PASS): S1 two-shot PASS (kedua wajah + bedug + teks), S2 Slamet CU PASS, S3 two-shot PASS (mallet di tangan Slamet, overlap visual wajar), S4 PASS (wajah penuh, pintu terbuka), S5 PASS ('BUAT PAK RT' terbaca huruf-per-huruf di crop full-res, 3 kurma + rafia merah/hijau jelas), S6 gasp PASS, S7 RESIDU (Bu RT + Pak RT penuh; Pak Darto setengah terlihat; Mbak Rini hanya sliver di tepi kiri — SUDAH terverifikasi pre-viz, posisi -0.89 NDC corner by design, TIDAK diperbaiki di ronde ini), S8 PASS (Bu RT shrug; sliver kepala Pak RT di tepi kanan — residu preseden ep3 S13), S9 SEBAGIAN (tepung putih terlihat; jejak TIDAK terlihat; kaki out-of-frame MCU), S10 rafia PASS / jejak TIDAK terlihat, S11 FAIL (makro jejak: tepung putih bersih, NOL jejak di 3 frame s_830/860/890), S12 PASS (label SEDEKAH DIAM-DIAM + HR BUKHARI 1423 MUSLIM 1031 terbaca; TUJUH GOLONGAN tengah ~30% tertutup tangan = residu yang sudah diterima), S13 PASS (label sama; SEDEKAH DIAM-DIAM agak pudar di papan emas tapi terbaca), S14 PASS ('1. ... 2. ...' terbaca, kepala utuh; kertas menutup mulut = staging macro pre-existing), S15 PASS, S16 PASS (back view by design, preseden ep3 S16 n/a; kepala hitam = backlit), S17 PASS (CTA 3 baris legibel). Label cutaway label_hr_bukhari + label_sedekah_diam ADA dan terbaca — warning [WORLD_BREAKDOWN_DRIFT] TIDAK terkonfirmasi visual. DEFECT R1 (1): jejak kaki kecil tak terlihat di S9/S10/S11. ROOT: printMat #d9cdb5 vs tepung #f5f0e6 nyaris tanpa kontras + 2 dari 4 print di bawah bungkus. FIX (world.ts, 1 ronde): printMat -> #8a7355 + 2 print dipindah keluar footprint bungkus (tetap dalam patch r0.3). Verifikasi pre-viz lokal pv_860/pv_703: jejak cokelat kini JELAS di S11 (2 di tepung + trail di apron) + 1 print terlihat di S9. Lanjut: commit+push fix, stills R1 dipindah ke stills-R1/, re-stills penuh.
+
 ## 2026-12-10 01:44 WIB — FIX root ACTING_VARIETY ep4 kurma — 5 pose ekspresif di world.ts
 
 - HEAD at writing: `154f36d`
