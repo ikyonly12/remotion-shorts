@@ -56,6 +56,21 @@
 // papers so h/span >= 0.78 keeps the 40% height fill) or from
 // breakdown.ts (reduce the spacing). This file builds the props at
 // the locked sizes/positions and does NOT silently shrink them.
+//
+// S1 FIX APPLIED (Fase 2, world worker, 2026-12-09 — this file +
+// story.ts + breakdown.ts): camera pulled back to 2.70 m (story.ts
+// offset [-2.65, 0.17, -0.5], target [3.85, 1.6, -21.3]); papers
+// rebuilt taller/narrower — kertas 0.45 x 0.85 m, jadwal 0.35 x 0.75 m
+// (registry below matches); spacing tightened 0.7 -> 0.6 m
+// (breakdown.ts JADWAL_RONDA_POS z -21.6, still >= 0.52 m
+// [CLEARANCE]). Span 1.00 m, h/span = 0.85. Re-projection (real
+// THREE.PerspectiveCamera, 1080x1920): u=0 width 86.1% / height
+// 41.3%, u=1 width 88.9% / height 42.6% — both papers fully in
+// frame, pair height inside 40-80%. The table staging of the kertas
+// (S7) keeps the OLD 0.58 x 0.72 m plane + its own 1024x1280 texture
+// (different ctex key) so it is not distorted by the tall board
+// texture. Texture canvases were re-sized to match the new plane
+// aspects exactly (no stretch): kertas 720x1360, jadwal 672x1440.
 import * as THREE from "three";
 import { defineHeroProp } from "../../core/heroProps";
 import { NOINK } from "../../core/ink";
@@ -345,8 +360,8 @@ function registerHeroProps(): void {
     kind: "paper",
     shape: "handwritten poster_kertas sheet, taped + pinned on the board",
     colorHex: "#f5efdc",
-    heightM: 0.72,
-    widthM: 0.58,
+    heightM: 0.85, // S1 FIX: was 0.72 — taller/narrower so the S1 macro fits both papers
+    widthM: 0.45, // S1 FIX: was 0.58
   });
   defineHeroProp("papan_pos_ronda", {
     kind: "board",
@@ -357,10 +372,10 @@ function registerHeroProps(): void {
   });
   defineHeroProp("papan_jadwal_ronda", {
     kind: "paper",
-    shape: "handwritten poster_kertas jadwal sheet, same hand as the kertas, pinned 0.7 m north of it",
+    shape: "handwritten poster_kertas jadwal sheet, same hand as the kertas, pinned 0.6 m north of it",
     colorHex: "#f5efdc",
-    heightM: 0.6,
-    widthM: 0.42,
+    heightM: 0.75, // S1 FIX: was 0.6
+    widthM: 0.35, // S1 FIX: was 0.42
   });
   defineHeroProp("spidol_pos_ronda", {
     kind: "prop",
@@ -439,12 +454,14 @@ export function buildPakRtProps(root: THREE.Group): void {
 
   // Kertas "RITUAL RAJAB???" — the hook, the SAME paper as episode 1
   // (identical canvas content + ctex key: continuity by construction).
-  // 0.58 x 0.72 m, centre y 1.6. 1024x1280 px on 0.58 m => title glyphs
-  // ~0.07 m tall: readable in the S1 macro AND the S2 medium.
+  // 0.45 x 0.85 m, centre y 1.6 (S1 FIX: was 0.58 x 0.72 m — taller/
+  // narrower so the S1 macro fits both papers; canvas 720x1360
+  // matches the plane aspect exactly). 720x1360 px on 0.45 m => title
+  // glyphs ~0.05 m tall: readable in the S1 macro AND the S2 medium.
   const kertasTex = handwrittenPaperTex(
     "rajab_kertas_ritual",
-    1024,
-    1280,
+    720,
+    1360,
     "RITUAL RAJAB???",
     [
       "1. PUASA 10 HARI",
@@ -452,25 +469,26 @@ export function buildPakRtProps(root: THREE.Group): void {
       "3. KURMA 7 BIJI TENGAH MALAM",
       "4. DILARANG POTONG KUKU",
     ],
-    { titleSize: 116, bodySize: 66 },
+    { titleSize: 82, bodySize: 46 },
   );
   // Group-named (qa_prop_readability only recognises THREE.Group).
   const kertasGroup = new THREE.Group();
   kertasGroup.name = "kertas_ritual_rajab";
   kertasGroup.position.set(-0.04, 1.6, 0);
   kertasGroup.rotation.y = -Math.PI / 2;
-  const kertas = textPlane(kertasTex, 0.58, 0.72);
+  const kertas = textPlane(kertasTex, 0.45, 0.85);
   kertasGroup.add(kertas);
   papan.add(kertasGroup);
   pin(-0.055, 1.93, -0.24, papan);
   pin(-0.055, 1.93, 0.24, papan);
 
-  // Jadwal ronda — SAME handwriting as the kertas (clue 1), 0.42 x 0.6 m,
-  // centre y 1.6, 0.7 m north of the kertas (z -21.7 world).
+  // Jadwal ronda — SAME handwriting as the kertas (clue 1), 0.35 x 0.75 m,
+  // centre y 1.6, 0.6 m north of the kertas (z -21.6 world; S1 FIX: was
+  // 0.42 x 0.6 m at 0.7 m / z -21.7; canvas 672x1440 matches the plane).
   const jadwalTex = handwrittenPaperTex(
     "rajab_jadwal_ronda",
-    768,
-    1024,
+    672,
+    1440,
     "JADWAL RONDA",
     [
       "SENIN — PAK RT",
@@ -479,17 +497,17 @@ export function buildPakRtProps(root: THREE.Group): void {
       "KAMIS — BU RT",
       "JUMAT — PAK RT",
     ],
-    { titleSize: 92, bodySize: 56, ruled: true },
+    { titleSize: 80, bodySize: 49, ruled: true },
   );
   const jadwalGroup = new THREE.Group();
   jadwalGroup.name = "papan_jadwal_ronda";
-  jadwalGroup.position.set(-0.04, 1.6, -0.7);
+  jadwalGroup.position.set(-0.04, 1.6, -0.6);
   jadwalGroup.rotation.y = -Math.PI / 2;
-  const jadwal = textPlane(jadwalTex, 0.42, 0.6);
+  const jadwal = textPlane(jadwalTex, 0.35, 0.75);
   jadwalGroup.add(jadwal);
   papan.add(jadwalGroup);
-  pin(-0.055, 1.87, -0.88, papan);
-  pin(-0.055, 1.87, -0.52, papan);
+  pin(-0.055, 1.87, -0.78, papan);
+  pin(-0.055, 1.87, -0.42, papan);
 
   // Spidol pos ronda — hangs on a string from a nail on the board's west
   // face, 0.8 m proud of the face at [3.2, 1.2, -20.5] world. Cap is OFF
@@ -515,16 +533,32 @@ export function buildPakRtProps(root: THREE.Group): void {
   // 2. KERTAS DI MEJA RONDA (flashback staging, S7) + BUKU DOA (S9)
   //    The SAME paper, second staging: lying flat on the meja ronda top
   //    (world.ts builds the table, top y 0.80) while Pak RT sleep-writes
-  //    on it — the S7 macro subject. Same texture, same handwriting.
+  //    on it — the S7 macro subject. Same content as the board kertas but
+  //    its OWN 1024x1280 texture (ctex key rajab_kertas_ritual_meja) at
+  //    the old 0.58 x 0.72 m plane — the board texture went tall/narrow
+  //    in the S1 fix and would distort here.
   //    Group name is suffixed so it never collides with the board
   //    instance; kindFromName() has no pattern for it, so the gate
   //    never flags it [PROP_UNREGISTERED].
   // =========================================================================
+  const kertasMejaTex = handwrittenPaperTex(
+    "rajab_kertas_ritual_meja",
+    1024,
+    1280,
+    "RITUAL RAJAB???",
+    [
+      "1. PUASA 10 HARI",
+      "2. SALAT 12 RAKAAT",
+      "3. KURMA 7 BIJI TENGAH MALAM",
+      "4. DILARANG POTONG KUKU",
+    ],
+    { titleSize: 116, bodySize: 66 },
+  );
   const kertasMeja = new THREE.Group();
   kertasMeja.name = "kertas_ritual_rajab_meja";
   kertasMeja.position.set(3.5, 0.8, -19.35);
   kertasMeja.rotation.y = 0.5;
-  const kertasFlat = textPlane(kertasTex, 0.58, 0.72);
+  const kertasFlat = textPlane(kertasMejaTex, 0.58, 0.72);
   kertasFlat.rotation.x = -Math.PI / 2; // face up; title reads from the south
   kertasFlat.position.y = 0.004;
   kertasMeja.add(kertasFlat);

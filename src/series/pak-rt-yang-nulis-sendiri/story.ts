@@ -67,9 +67,22 @@
 // Cross-axis: S10-S11 camera north [1.0, 1.6, -26.5] looking SOUTH
 // down the street — [NO_CROSS_AXIS] satisfied. Shot 1 (macro close-up
 // of the TWO papers side by side) targets the papers' midpoint
-// [3.85, 1.6, -21.35] with a MIRRORED offset (z -0.3, north side) vs
+// [3.85, 1.6, -21.3] with a MIRRORED offset (z -0.5, north side) vs
 // episode 1's shot 1 (z +0.3) at a different board position — not a
-// copy-paste; the macro ray passes 0.51 m clear of Pak RT's spot.
+// copy-paste; the macro ray passes ~0.49 m clear of Pak RT's spot
+// (no actor staged in S1 anyway, L-035).
+// S1 FIX (Fase 2, world worker, 2026-12-09 — props-worker projection
+// proved the locked S1 camera (1.63 m, fov 40) could NOT fit both
+// papers: NDC x 0.11..1.62 / -1.72..-0.45, only ~57% of the pair
+// visible): camera pulled back to 2.70 m (offset [-2.65, 0.17, -0.5]),
+// papers rebuilt taller/narrower in props.ts (kertas 0.45x0.85,
+// jadwal 0.35x0.75) and spacing tightened 0.7 -> 0.6 m in
+// breakdown.ts (still clears the 0.52 m [CLEARANCE] floor). Verified
+// by re-projection with a real THREE.PerspectiveCamera (1080x1920):
+// u=0 width fill 86.1% / height fill 41.3%, u=1 (push 0.05 m, fov
+// 39.5) width 88.9% / height 42.6% — both papers fully in frame,
+// pair height inside the 40-80% band at every frame of the shot.
+// h/span = 0.85/1.00 = 0.85 (>= 0.78).
 // DoF: cInf REDUCED ~15-20% vs episode 1 (which measured 0.63, ref
 // 0.35-0.60): macro 8.5, faces 10.5, wides 11.5 — target ~0.45-0.55
 // if the metric scales linearly with cInf; VERIFY at pre-viz/stills
@@ -151,7 +164,7 @@ export const KICKS: Kick[] = [
 ];
 
 export const DOF_STOPS: DofStop[] = [
-  { f: 0, cInf: 8.5, focus: () => [3.85, 1.6, -21.35] },
+  { f: 0, cInf: 8.5, focus: () => [3.85, 1.6, -21.3] }, // S1 FIX: midpoint moved -21.35 -> -21.3 (spacing 0.6 m)
   { f: 15, cInf: 10.5, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
   { f: 118, cInf: 11.5, focus: () => [3.5, 1.3, -21.0] },
   { f: 201, cInf: 11.0, focus: () => [3.0, 1.35, -21.0] },
@@ -179,20 +192,25 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S1 HOOK (f0-15, gasp audio only, NO words): macro close-up of
       // the TWO papers side by side on the pos ronda board — kertas
       // "RITUAL RAJAB" [4.0, 1.6, -21.0] + "JADWAL RONDA"
-      // [4.0, 1.6, -21.7], same handwriting — plus on-screen text
+      // [4.0, 1.6, -21.6], same handwriting — plus on-screen text
       // "TULISAN YANG SAMA" + "KAMPUNG RAMADHAN" overlay. Camera
-      // targets the papers' MIDPOINT [3.85, 1.6, -21.35] so both fit
+      // targets the papers' MIDPOINT [3.85, 1.6, -21.3] so both fit
       // with margin; due WEST of the board, target 0.15 m west of the
       // paper face so every gate ray clears the board's AABB
       // (bedug-macro precedent: never aim at a prop centre inside its
       // own AABB). L-035: NO actor in this shot — Pak RT enters in S2
       // (during the 15f macro he steps up to the board just out of
-      // frame); the macro ray passes 0.51 m clear of his spot anyway.
-      // Offset z MIRRORED (-0.3, north side) vs episode 1's shot 1
+      // frame); the macro ray passes ~0.49 m clear of his spot anyway.
+      // Offset z MIRRORED (-0.5, north side) vs episode 1's shot 1
       // (+0.3) so [S1_COPY_PASTE] does not fire on the same hook
       // concept.
+      // S1 FIX (Fase 2, 2026-12-09): offset [-1.6, 0.1, -0.3] (1.63 m)
+      // could NOT fit both papers (see header) — pulled back to
+      // [-2.65, 0.17, -0.5] (2.70 m) with the taller/narrower papers
+      // from props.ts; verified by real projection (width 86-89%,
+      // height 41-43%, both papers fully in frame).
       return driftCam(
-        fullCam(macroInsertShot({ target: [3.85, 1.6, -21.35], offset: [-1.6, 0.1, -0.3], fov: 40 })),
+        fullCam(macroInsertShot({ target: [3.85, 1.6, -21.3], offset: [-2.65, 0.17, -0.5], fov: 40 })),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -412,7 +430,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     default:
-      return fullCam({ pos: [2.25, 1.7, -21.65], look: [3.85, 1.6, -21.35], fov: 40 });
+      return fullCam({ pos: [1.2, 1.77, -21.8], look: [3.85, 1.6, -21.3], fov: 40 }); // S1 FIX: 2.70 m macro (was [2.25, 1.7, -21.65] -> [3.85, 1.6, -21.35])
   }
 }
 
@@ -422,5 +440,5 @@ export function evalCam(f: number): Cam {
 }
 
 export function lowHeroPreviewCam(): Cam {
-  return fullCam({ pos: [2.25, 1.7, -21.65], look: [3.85, 1.6, -21.35], fov: 40 });
+  return fullCam({ pos: [1.2, 1.77, -21.8], look: [3.85, 1.6, -21.3], fov: 40 }); // S1 FIX: 2.70 m macro
 }

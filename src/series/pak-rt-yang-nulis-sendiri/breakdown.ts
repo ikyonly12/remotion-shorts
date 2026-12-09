@@ -12,7 +12,7 @@
 // pos ronda malam sebelumnya, ngigau sambil nulis pakai spidol pos
 // ronda. Petunjuk yang disebar di ep 1 dan dicocokkan di sini: (1)
 // tulisan tangan di kertas SAMA PERSIS dengan coretan Pak RT di papan
-// JADWAL RONDA 0,7 m di sebelahnya (S1/S2/S7 visual); (2) spidol yang
+// JADWAL RONDA 0,6 m di sebelahnya (S1/S2/S7 visual); (2) spidol yang
 // dipakai = spidol pos ronda, tutupnya hilang (S7 visual); (3) N3
 // mengatakannya eksplisit: "Semalam dia ketiduran di pos ronda."
 //
@@ -68,8 +68,9 @@ import { V3 } from "../../core/camera";
 // staging north, vista house (6, 0, -34).
 // Pak RT stands at the board [3.0, -21.0] for the hook — 1.0 m west
 // of the kertas [4.0, -21.0], so the S1 two-paper macro (target the
-// MIDPOINT [3.85, 1.6, -21.35], camera [2.25, 1.7, -21.65]) clears the
-// 0.5 m G9 macro clearance AND the camera ray passes 0.51 m north of
+// MIDPOINT [3.85, 1.6, -21.3], camera [1.2, 1.77, -21.8], 2.70 m —
+// S1 FIX Fase 2, 2026-12-09, see story.ts header) clears the
+// 0.5 m G9 macro clearance AND the camera ray passes ~0.49 m from
 // Pak RT's spot — no actor stands between the macro camera and the
 // papers (L-035: Pak RT enters the frame in S2, never in S1 — during
 // the 15-frame S1 macro he is stepping up to the board just out of
@@ -84,7 +85,7 @@ export const PAK_DARTO_BASE: V3 = [2.0, 0, -18.5]; // Pak Darto laughing visuall
 export const PAK_USTADZ_BASE: V3 = [1.0, 0, -22.5]; // Pak Ustadz stops on the road north (walks in from [1.0, -24.0] during S10)
 export const PAPAN_POS_RONDA_POS: V3 = [4.0, 0, -21.0]; // pos ronda board, east shoulder north — faces WEST (toward the road)
 export const KERTAS_RITUAL_POS: V3 = [4.0, 1.6, -21.0]; // "RITUAL RAJAB" paper pinned on the board's west face
-export const JADWAL_RONDA_POS: V3 = [4.0, 1.6, -21.7]; // "JADWAL RONDA" in Pak RT's handwriting, pinned 0.7 m north of the kertas (CLUE 1) — 0.7 m clears the [CLEARANCE] 0.52 m paper-paper requirement
+export const JADWAL_RONDA_POS: V3 = [4.0, 1.6, -21.6]; // "JADWAL RONDA" in Pak RT's handwriting, pinned 0.6 m north of the kertas (CLUE 1) — 0.6 m clears the [CLEARANCE] 0.52 m paper-paper requirement. S1 FIX (Fase 2, 2026-12-09): was 0.7 m / z -21.7 — tightened so the S1 macro fits both papers (span 1.00 m, h/span 0.85) at the 2.70 m camera.
 export const SPIDOL_POS: V3 = [3.2, 1.2, -20.5]; // pos ronda marker hanging on a long string from the board's west face, 0.8 m proud of the face, cap LOST (CLUE 1 — same marker that wrote the kertas; south end of the board, 0.8 m west so it does not merge with the kertas in the S3 wide camera [SILHOUETTE]; 0.8 m west clears the [CLEARANCE] 0.42 m paper-marker requirement)
 export const MEJA_RONDA_POS: V3 = [3.5, 0, -19.3]; // small ronda table, 1.7 m south of the board (clears the [CLEARANCE] 1.62 m board-table requirement) — Pak RT sleeps on it in the flashback and finds the doa book on it in S9
 export const MUSALA_POS: V3 = [5.4, 0, 2.5]; // Musala on the reserved right lot (centre) — front faces WEST toward the street
@@ -132,7 +133,7 @@ export const LOCATIONS: LocationBible[] = [
       // (same handwriting — the reveal depends on it).
       { id: "kertas_ritual_rajab", role: "hero", kind: "paper", x: KERTAS_RITUAL_POS[0], y: 1.6, z: KERTAS_RITUAL_POS[2], radius: 0.15, height: 0.4, explicitColor: "#f5efdc", support: { relation: "attached-to", targetId: "papan_pos_ronda" } },
       // Jadwal ronda (CLUE 1): "JADWAL RONDA" in Pak RT's handwriting,
-      // pinned 0.7 m north of the kertas on the same board — the camera
+      // pinned 0.6 m north of the kertas on the same board — the camera
       // shows both handwritings side by side in S1/S2. Attached to the
       // board (L066). The handwriting MUST LOOK THE SAME as the kertas
       // (same hand — the reveal depends on it).

@@ -35,8 +35,8 @@ Dalil yang dipakai (dari `~/workspace/viral-kampung/riset-ramadhan-edukasi.md` �
 |---|---|
 | Papan pos ronda | [4.0, 0, -21.0] (bahu timur utara, menghadap barat) |
 | Kertas "RITUAL RAJAB" | [4.0, 1.6, -21.0] (menempel di papan) |
-| Jadwal ronda (tulisan Pak RT) | [4.0, 1.6, -21.7] (0,7 m di utara kertas) |
-| Titik tengah dua kertas (target macro S1) | [3.85, 1.6, -21.35] |
+| Jadwal ronda (tulisan Pak RT) | [4.0, 1.6, -21.6] (0,6 m di utara kertas — S1 FIX Fase 2, 2026-12-09: was 0,7 m) |
+| Titik tengah dua kertas (target macro S1) | [3.85, 1.6, -21.3] (S1 FIX: kamera mundur ke 2,70 m, offset [-2.65, 0.17, -0.5]) |
 | Spidol pos ronda | [3.2, 1.2, -20.5] (tergantung di papan, 0,8 m di depan muka papan, tutup hilang, ujung selatan papan) |
 | Meja ronda | [3.5, 0, -19.3] (meja kecil 1,7 m di selatan papan) |
 | Pak RT (papan) | [3.0, 0, -21.0] |
@@ -65,7 +65,7 @@ Dalil yang dipakai (dari `~/workspace/viral-kampung/riset-ramadhan-edukasi.md` �
 
 | Shot | Time/Frames | Speaker & Spoken Words | Subject & Sightline Action | Mouths Closed Rule | Camera, Transition & DoF Target |
 |---|---|---|---|---|---|
-| 1 | f0-f15 · 0.0-0.5 s | Pak RT (v3): [gasps] — audio tag saja, TANPA kata | DUA kertas berdampingan mengisi frame (kertas "RITUAL RAJAB" + papan "JADWAL RONDA", tulisan SAMA PERSIS); teks layar "TULISAN YANG SAMA" + overlay tipografi "KAMPUNG RAMADHAN" ~0,5-1 dtk; TIDAK ADA aktor di antara kamera dan kertas (L-035) | Tidak ada aktor di frame — tidak ada mulut yang perlu ditutup; narator diam (dash); gasp Pak RT off-screen | Macro close-up dua kertas (target titik tengah [3.85, 1.6, -21.35]); cut-in opening (no incoming transition); DoF target titik tengah kertas [3.85, 1.6, -21.35] cInf 8.5 |
+| 1 | f0-f15 · 0.0-0.5 s | Pak RT (v3): [gasps] — audio tag saja, TANPA kata | DUA kertas berdampingan mengisi frame (kertas "RITUAL RAJAB" + papan "JADWAL RONDA", tulisan SAMA PERSIS); teks layar "TULISAN YANG SAMA" + overlay tipografi "KAMPUNG RAMADHAN" ~0,5-1 dtk; TIDAK ADA aktor di antara kamera dan kertas (L-035) | Tidak ada aktor di frame — tidak ada mulut yang perlu ditutup; narator diam (dash); gasp Pak RT off-screen | Macro close-up dua kertas (target titik tengah [3.85, 1.6, -21.3], kamera 2,70 m — S1 FIX); cut-in opening (no incoming transition); DoF target titik tengah kertas [3.85, 1.6, -21.3] cInf 8.5 |
 | 2 | f15-f118 · 0.5-3.9 s | Pak RT (v3): "[gasps] Tulisannya... sama persis kayak tulisan saya?!" | Pak RT CU menatap papan "JADWAL RONDA" di sebelah kertas, tulisan SAMA PERSIS, muka pucat; kamera push-in pelan | Pak RT yang bicara; tidak ada karakter lain di frame — mulut karakter lain tidak terlihat (dash) | CU drift + push; dissolve 12f dari S1; DoF target wajah Pak RT [3.0, 1.45, -21.0] cInf 10.5 |
 | 3 | f118-f201 · 3.9-6.7 s | Narator (v2): "Kemarin kalian nebak siapa yang nempelin kertas ini." | Wide pos ronda pagi: Pak RT + papan + jemuran sarung + jalan pesantren; setup misteri | Pak RT diam — mulut tertutup (dash); narator VO | Wide drift; dissolve 8f dari S2 (same subject Pak RT, CU→wide); DoF target Pak RT + papan [3.5, 1.3, -21.0] cInf 11.5 |
 | 4 | f201-f354 · 6.7-11.8 s | Narator (v2): "Jawabannya bikin Pak RT sendiri kaget." + "Banyak yang nebak Pak RT sendiri — bener!" | Medium Pak RT di papan: reaksi sadar + reveal jawaban; jemuran sarung + jalan pesantren di belakang | Pak RT diam — mulut tertutup (dash); narator VO | Medium drift; dissolve 8f dari S3 (same subject Pak RT, wide→medium); DoF target Pak RT [3.0, 1.35, -21.0] cInf 11.0 |

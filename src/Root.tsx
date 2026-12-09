@@ -25,6 +25,7 @@ import { IniPernahTerjadi, INI_PERNAH_TERJADI_FRAMES } from "./series/ini-pernah
 import { FaktaUnikPakRt, FAKTA_UNIK_PAK_RT_FRAMES } from "./series/fakta-unik-pak-rt/FaktaUnikPakRt";
 import { KampungIniBerubahSendiri, KAMPUNG_INI_BERUBAH_SENDIRI_FRAMES } from "./series/kampung-ini-berubah-sendiri/KampungIniBerubahSendiri";
 import { PakRtCariRitualRajab, PAK_RT_CARI_RITUAL_RAJAB_FRAMES } from "./series/pak-rt-cari-ritual-rajab/PakRtCariRitualRajab";
+import { PakRtYangNulisSendiri, PAK_RT_YANG_NULIS_SENDIRI_FRAMES } from "./series/pak-rt-yang-nulis-sendiri/PakRtYangNulisSendiri";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 import { ScratchStage1 } from "./series/scratch-stage1/ScratchStage1";
 import { ScratchStage2 } from "./series/scratch-stage2/ScratchStage2";
@@ -241,6 +242,14 @@ export const RemotionRoot: React.FC = () => {
 				id="PakRtCariRitualRajab"
 				component={PakRtCariRitualRajab}
 				durationInFrames={PAK_RT_CARI_RITUAL_RAJAB_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="PakRtYangNulisSendiri"
+				component={PakRtYangNulisSendiri}
+				durationInFrames={PAK_RT_YANG_NULIS_SENDIRI_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}
