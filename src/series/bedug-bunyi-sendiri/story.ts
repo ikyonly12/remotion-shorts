@@ -40,18 +40,18 @@
 // variety 0,55 (PASS, masih WARN ≥0,5 — wajar, format serial yang
 // sama). JANGAN kembalikan ke 17 shot tanpa mengecek variety lagi.
 //
-// [ACTING_WPS] STATUS — GATE FAIL, KEPUTUSAN USER MENUNGGU (2026-12-09
-// malam). id_male take: 54.40 s, WPS 2.21. id_male_doc take (INI):
-// 52.65 s, WPS 2.28 < 2.3. Keduanya di bawah lantai keras 2,3.
-// TIDAK ada waiver yang dideklarasikan di sini — waiver butuh keputusan
-// user (preseden ep 2: user pilih waiver 2026-12-09 13:08 WIB untuk
-// 2,10). JANGAN re-voice lagi tanpa keputusan itu. Bila user memilih
-// waiver: tambahkan ACTING_WPS_WAIVER di sini + catat di SCRIPT.md +
-// comms/muse.md. Bila user memilih re-voice (mis. id_male_warm —
-// kalibrasi 2,9-3,9, TAPI narator ep 1): retime TOTAL/SHOTS/KICKS/
-// DOF_STOPS dari words.json baru + remix. Narrator id_male_doc sudah
-// di ujung atas kalibrasi (2,84 kata/dtk); dialog v3 (~1,67 kata/dtk —
-// gasp + jeda dramatis) yang menarik total ke bawah, bukan narator.
+// [ACTING_WPS] WAIVED — keputusan user 2026-12-09 20:18 WIB
+// ("iyaudah gas"). id_male take: 54.40 s, WPS 2.21. id_male_doc take
+// (INI): 52.65 s, WPS 2.28 < 2.3 — gap 0,02. Keduanya di bawah lantai
+// keras 2,3, tapi user menerima 2,28 demi artikulasi jelas. Pelan
+// karena gasp + jeda dramatis yang SENGAJA di dialog v3 (~1,67
+// kata/dtk, adegan horor-komedi malam), bukan narator lambat:
+// id_male_doc sudah di ujung atas kalibrasi (2,84 kata/dtk);
+// id_male juga dicoba (2,21). Gate (scripts/qa_voice_acting.py)
+// melaporkan WAIVED dengan alasan ini, bukan PASS diam-diam;
+// wps_min 2,3 di config/voice_direction.json TIDAK diubah. Preseden:
+// ep 2 (user pilih waiver 2026-12-09 13:08 WIB untuk 2,10).
+// Waiver ini hanya memaafkan sisi lambat (wps < wps_min).
 //
 // GEOMETRY — Fase 1 ESTIMASI (belum ada SitePlan roll; plan_site.mjs
 // Fase 2). Musala di hero lot, bedug di serambi [4.0, 1.2, -21.0];
@@ -107,6 +107,17 @@ import {
 import { WordTiming } from "../../core/Subtitles";
 
 import rawWords from "./voice/words.json";
+
+// [ACTING_WPS] WAIVER — per-episode, user decision 2026-12-09 20:18 WIB
+// ("iyaudah gas"): WPS 2,28 < 2,3 diterima demi artikulasi jelas.
+// Gate (scripts/qa_voice_acting.py) melaporkan WAIVED dengan alasan
+// ini, bukan PASS diam-diam; wps_min 2,3 di config/voice_direction.json
+// TIDAK diubah. Preseden: ep 2 (waiver 2,10, 2026-12-09 13:08 WIB);
+// SHOT_CONTRAST_WAIVERS (qa_shot_contrast.mjs, L-MUS-017). Waiver ini
+// hanya memaafkan sisi lambat (wps < wps_min), bukan sisi cepat.
+export const ACTING_WPS_WAIVER = {
+  reason: "User approved 2026-12-09 20:18 WIB ('iyaudah gas'). WPS 2,28 vs gate 2,3 — gap 0,02. Pelan karena gasp + jeda dramatis yang SENGAJA di dialog v3 (~1,67 kata/dtk, adegan horor-komedi malam), bukan narator lambat (id_male_doc sudah 2,84, ujung atas kalibrasi; id_male juga dicoba: 2,21). Artikulasi di atas pace sesuai instruksi user.",
+};
 
 // Fase 1 actor/staging positions — SINGLE source of truth (lihat header).
 // breakdown.ts Fase 2 WAJIB memakai nilai ini, jangan redeclare.

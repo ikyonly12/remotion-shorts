@@ -6,6 +6,16 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 20:23 WIB — bedug-bunyi-sendiri: waiver [ACTING_WPS] + mix
+
+- HEAD at writing: `9b2f8d2`
+
+- commits: (this commit)
+- files/areas: src/series/bedug-bunyi-sendiri/ only (story.ts waiver, SCRIPT.md CATATAN PACING, audio/{audio_plan.json,mix.wav})
+- locks: series-bedug-bunyi-sendiri tetap aktif (muse, s/d 11 Des 19:33 WIB) — tidak di-release, Fase 2 menunggu approval cerita user
+- verification: python3 scripts/qa_voice_acting.py bedug-bunyi-sendiri -> [ACTING_WPS WAIVED] 2.28 words/s < 2.3 (user approved 2026-12-09 20:18 WIB 'iyaudah gas'), [ACTING PASS], exit 0; mix hybrid_mix.py -> -14.20 LUFS (mixer), ffmpeg loudnorm verifikasi -14.31 LUFS, TP -1.87 dBTP, LRA 3.00, 48 kHz stereo, 52.65 dtk; tsc exit 0
+- left / handoff: Fase 2 (world/pre-viz/preflight/stills/render) menunggu approval cerita user. CATATAN: SCRIPT.md baris 10 + 53 masih tertulis 'waiver menunggu keputusan user' (di luar scope tugas ini — hanya CATATAN PACING yang diupdate); SITE_PLAN.md + site.ts untracked di folder episode bukan milik worker ini, tidak di-stage.
+
 ## 2026-12-09 19:44 WIB — Fase 1 ep3 bedug-bunyi-sendiri: story + voice selesai, WPS GAGAL — keputusan user menunggu
 
 - HEAD at writing: `b6fb937`
