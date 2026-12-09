@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 16:07 WIB — ep2 S10 fix part 2: world.ts true walk+facing (commit b41c07a), pre-viz face verified
+
+- HEAD at writing: `b41c07a`
+
+359e58f changed camera+breakdown but NOT the render: world.ts S10 staging hardcoded locomotionPhase([1.0,-24.0]) + facing back, so R2 stills still showed empty f929 + back view f987/f1045. Root cause: true actor position/facing live in world.ts, breakdown actorMotions is gate-facing only. Fix: locomotionPhase from [1.0,-21.0], facing front. Pre-viz f929/f987/f1045 (7.3 min): face fully visible all three frames. Preflight 25/25. Pushed b41c07a. Next: re-stills R3 to verify on cloud stills.
+
 ## 2026-12-09 15:51 WIB — ep2 fix round R1 applied + preflight 25/25 (commit 359e58f)
 
 - HEAD at writing: `359e58f`
