@@ -217,7 +217,7 @@ export const DOF_STOPS: DofStop[] = [
   { f: 991, cInf: 8.5, focus: () => [PAPAN_SEDEKAH_POS[0], 1.2, PAPAN_SEDEKAH_POS[2]] }, // S13 cutaway 2
   { f: 1108, cInf: 7.0, focus: () => [0.5, 1.2, -8.0] }, // S14 macro sobekan kertas
   { f: 1176, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.35, PAK_RT_DOOR[2]] }, // S15 walk "'satu... dua...'"
-  { f: 1226, cInf: 10.0, focus: () => [1.5, 2.2, -18.0] }, // S16 RT menengok musala
+  { f: 1226, cInf: 10.0, focus: () => [0.5, 1.35, -10.0] }, // S16 RT menengok musala — FOKUS DI KEPALA PAK RT [0.5, 1.35, -10.0] (fix 2026-12-10): fokus lama [1.5, 2.2, -18.0] ~11,5 m dari kamera sementara RT berhenti ~3,5 m — RT blur, tidak ada subjek tajam (pre-viz pv_1263). Literal (bukan PAK_RT_WALK_END): const itu hidup di breakdown.ts, yang import DARI story.ts — import balik = circular.
   { f: 1264, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.35, PAK_RT_DOOR[2]] }, // S17 CTA
 ];
 
@@ -231,10 +231,17 @@ export function cameraFor(shotId: number, f: number): Cam {
       // two-shot — Pak RT foreground gasping, Pak Slamet behind caught
       // with the bedug mallet in hand, musala dark behind. On-screen
       // text "TERNYATA... PAK SLAMET?!" + "KAMPUNG RAMADHAN" overlay.
-      // L-034: hitung angular separation SEBELUM kunci kamera di Fase 2;
-      // kedua wajah + margin harus muat.
+      // L-034 DIHITUNG (fix 2026-12-10, bukan tebak): kamera lama
+      // [1.2, 1.5, -18.6] fov 44 hanya 0.89 m dari Slamet — kepala
+      // Slamet ±15.7° vs half-FOV 12.8° (pre-viz pv_60: satu wajah
+      // raksasa memenuhi frame, two-shot tidak terbaca). Kamera baru
+      // ditarik ke barat jalan [-0.5, 1.5, -19.0] + fov 54: separasi
+      // angular kedua kepala 15.9°, wajah RT 13% / Slamet 20% tinggi
+      // frame (gap badan ~6°), bedug center ndc 0.93 (drum kanan
+      // sedikit terpotong tepi — konteks, bukan subjek), kontras
+      // S1→S2 size x2.04 + angle 54° (gate butuh salah satu).
       return driftCam(
-        fullCam({ pos: [1.2, 1.5, -18.6], look: [2.5, 1.45, -19.5], fov: 44 }),
+        fullCam({ pos: [-0.5, 1.5, -19.0], look: [2.5, 1.45, -19.5], fov: 54 }),
         u,
         { push: 0.1, fovDelta: -0.5 },
       );
@@ -312,8 +319,13 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S9 tepung (f648-759): "[chuckles] Tepungnya keinjak... sama
       // saya sendiri!" — MCU of Pak RT looking down at his own
       // flour-covered foot on the doorstep + the small footprints in
-      // the flour. Re-hook (f648 = 21.6 s).
-      return speakerCloseShot({ speakerBase: PAK_RT_DOOR, fov: 42, progress: u, t: f });
+      // the flour. Re-hook (f648 = 21.6 s). NUDGE 2026-12-10: dist
+      // 2.65 -> 3.2 + fov 42 -> 46 — pre-viz pv_700: tepung + jejak
+      // TIDAK terlihat (hanya bungkus mengintip di tepi bawah; tepung
+      // 25° di bawah sumbu pandang vs half-FOV 21°). Dengan dist 3.2 /
+      // fov 46 tepung di ndc.y -0.77 (u=0) / -0.88 (u=1) — masuk frame
+      // bawah, wajah tetap di tengah (ndc.y ~0.11).
+      return speakerCloseShot({ speakerBase: PAK_RT_DOOR, dist: 3.2, fov: 46, progress: u, t: f });
     case 10:
       // S10 clue macro 1 (f759-827): "Petunjuknya: tali rafia
       // warna-warni, ..." — MACRO close-up of the colourful raffia

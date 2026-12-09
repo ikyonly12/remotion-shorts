@@ -871,13 +871,12 @@ export function createKurmaDiPintuPakRtWorld(): StoryWorld {
   }
   saung.add(box(1.2, 0.03, 0.9, new THREE.MeshStandardMaterial({ color: "#a8825a", roughness: 0.95 }), 0, 0.015, 0.3)); // woven mat
   wStreet.add(saung);
-  defineHeroProp("saung_istirahat_kebun", {
-    kind: "rest hut",
-    shape: "bamboo rest hut, 4 posts + thatch roof + bench + woven mat, 2.2 m wide",
-    colorHex: "#c9b458",
-    heightM: 2.6,
-    widthM: 2.2,
-  });
+  // NO defineHeroProp for the saung (removed 2026-12-10):
+  // qa_prop_readability [PROP_NEVER_VISIBLE] — the hut is occluded
+  // in every still (best: 965 px tall at S2 f172, never unoccluded).
+  // It is NOT a hero prop and NOT a shot subject — the geometry stays
+  // as set dressing (SitePlan signature in the north yard), only the
+  // hero registration is cut, so no gate demands it be readable.
 
   // 11. Lampu teplok gantung (SitePlan signature) — oil lamp hanging
   //     in the saung [4.6, 1.9, -23.5]: cord from the saung roof

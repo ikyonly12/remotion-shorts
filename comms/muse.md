@@ -6,6 +6,24 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 01:18 WIB — FIX ep4 kurma — semua perbaikan selesai, preflight 24/25
+
+- HEAD at writing: `ee273cb`
+
+S1: kamera [-0.5,1.5,-19.0] fov 54 (L-034 dihitung) — pre-viz pv_60 baru: kedua wajah utuh + margin (RT 13% / Slamet 20%), bedug di tepi kiri frame; qa_camera PASS (0 fail), qa_shot_contrast PASS (0 weak, S1→S2 size x2.04 + angle 54°), qa_occlusion PASS. S16: fokus [0.5,1.35,-10.0] — pre-viz pv_1245: RT tajam (dulu blur pv_1263); sempat bug PAK_RT_WALK_END (const itu di breakdown.ts, story.ts import balik = circular) → diperbaiki ke literal [0.5,1.35,-10.0], tsc bersih, f1245 render OK. S9: dist 3.2 fov 46 — pre-viz pv_700 (u=0) + pv_750 (u=1): tepung + bungkus TERBACA di tepi bawah frame. Saung: defineHeroProp dihapus (geometri tetap) — qa_prop_readability PASS (7 hero props). Sightline: gate fix skip chin y<0 (lock gate-sightline-chin-below-ground) — ep4 PASS (646→631 rays, 15 chin macro di-skip: S5/S10/S11), regresi ep2 PASS (646 rays, unchanged) + ep3 PASS (722 rays, unchanged); lesson L-MUS-041. props.ts: git rm (zero imports terverifikasi ulang; world.ts tidak panggil buildKurmaProps). Breakdown: 122→60 pelanggaran (18 CLEARANCE + 30 HAZARD + 6 DECK + 6 ROAD) — gerobak [2.6,-22.2] + tong [2.4,-20.6] + keset [0.5,-7.0] pindah (pre-viz pv_150/pv_220/pv_530: gerobak di tepi kiri S2, terlihat di S3, keset terlihat di S7); radius jujur (bedug 0.55, saung 1.1, gerobak 0.75, bungkus 0.18); support TRUE (bungkus→tepung, tepung→pintu, sobekan→bungkus, keset→pintu, tempayan→pintu attached-to — 'inside' tempayan DITOLAK gate [SUPPORT_INSIDE] karena 1.72m > r 1.5, diganti attached-to valid ≤1.95m); saung dideklarasi di jalan_pagi (SUPPORT_TARGET 0); beat 1/6 kamera = pose baru S1/S9; beat 5 pak_rt walk start [0.5,-6.0]; beat 4 hapus required bungkus. Tempayan SENGAJA tidak dipindah ke x>=2.0 (itu di DALAM ruang gelap pintu — invisible gate-gaming). S12/S13: RESIDUAL — strip 'TUJUH GOLONGAN DINAUNGI' tengah ~30% tertutup tangan+pedestal di S13 f1050 + f1090 (crop diperbesar diverifikasi); frasa pulih lewat narasi + fragmen tepi; tidak diperbaiki (cutaway worker mendokumentasikan pola orbit sebagai intent; bar 'jelas tidak terbaca' tidak terpenuhi). PREFLIGHT UNIFIED 24/25 — hanya qa_breakdown gagal (60 pelanggaran door-cluster struktural, butuh keputusan gate-level: height-aware clearance / terrace exemption / multi-support / waiver mechanism; tidak ada fix jujur di scope episode). STOP di sini, lapor blocker ke koordinator.
+
+## 2026-12-10 01:00 WIB — FIX ep4 kurma — langkah 1: gate gagal terverifikasi
+
+- HEAD at writing: `ee273cb`
+
+qa_camera: 1 FAIL — Shot 7 [CAMERA_HEAD_CROP] u=0 f506, pak_rt head ndc=(-1.11,0.71) (gate pakai posisi statis PAK_RT_DOOR padahal aktor jalan; S1 lolos gate tapi pre-viz pv_60 konfirmasi defect nyata: satu wajah raksasa memenuhi frame). qa_shot_contrast: 1 FAIL — S1→S2 [SHOT_TOO_SIMILAR] size x1.23 (≥1.35), angle 29° (≥30°), aim 0.60 (≥0.8). qa_sightline: 5 FAIL — S5 face:chin f331-f423, ray hit jalan 1.27-1.31m (chin y=-0.07 di bawah permukaan). qa_breakdown: 122 violations (72 CLEARANCE, 30 HAZARD_ZONE, 6 SUPPORT_TARGET, 6 ROAD_RIGHT_OF_WAY, 6 DECK_OVERHANG, 2 SCRIPT_VISUAL_MATCH). qa_prop_readability: 1 FAIL — saung_istirahat_kebun never readable. Preflight baseline 20/25. Pre-viz: pv_60 S1 defect nyata; pv_1263 S16 RT blur (fokus salah); pv_700 S9 tepung+jejak TIDAK terlihat (hanya bungkus mengintip di tepi bawah); pv_950 S12 label TUJUH GOLONGAN tengah tertutup tangan (header cutaway: terbaca penuh di S13 — verifikasi S13 dulu). Rencana S1: kamera [-0.5,1.5,-19.0] look MID fov 54 (dihitung L-034: separasi 15.9°, wajah 13%/20%, bedug center ndc 0.93, kontras size 2.04 + angle 54°).
+
+## 2026-12-10 00:42 WIB — FIX+PREFLIGHT ep4 kurma — mulai
+
+- HEAD at writing: `392c67a`
+
+Worker FIX+PREFLIGHT ep4 kurma. Lock series-kurma-di-pintu-pak-rt muse s/d 11 Des 22:56 WIB terverifikasi. Keadaan: unified preflight 20/25 (gagal qa_camera, qa_shot_contrast, qa_sightline, qa_breakdown, qa_prop_readability). Langkah 1: jalankan gate gagal dengan argumen benar.
+
 ## 2026-12-10 00:39 WIB — world: COMMITTED 3163f03 + pushed; root lock released (489e10f); episode lock dipertahankan
 
 - HEAD at writing: `489e10f`
