@@ -1,0 +1,11 @@
+{
+  "area": "scripts",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_occlusion.mjs",
+    "scripts/qa_prop_readability.mjs"
+  ],
+  "since": "2026-12-09T07:43:22Z",
+  "expires": "2026-12-11T07:43:22Z",
+  "note": "Override terdokumentasi 2 gate ep2 (OCCLUSION + PROP_READABILITY), keputusan parent 14:42 WIB opsi A"
+}
