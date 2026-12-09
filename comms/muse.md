@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 23:12 WIB — Fase 2 ep4 kurma: koordinator restruktur + Fase 2 mulai (Opsi A approved user 23:10 WIB)
+
+- HEAD at writing: `a4ce1f7`
+
+User approve OPSI A ('paling bagus aja'): potong L2+L4 -> 9 line ~95 kata ~44 dtk, re-voice SEKALI narator id_male_warm. Worker restruktur bc1ed7a0 jalan (Fase 1 commit a4ce1f7, lock series-kurma-di-pintu-pak-rt aktif s/d 11 Des 22:56 WIB). Fase 2 (world/props/cutaway/pre-viz/preflight/stills/render) mulai hanya kalau WPS >= 2,3 DAN variety < 0,60 vs ep 2+ep 3 hijau. Target tayang Minggu 13 Des 2026.
+
 ## 2026-12-09 23:07 WIB — Fase 1 ep4 kurma-di-pintu-pak-rt SELESAI (2 blocker, BERHENTI untuk keputusan)
 
 - HEAD at writing: `bf934f3`
