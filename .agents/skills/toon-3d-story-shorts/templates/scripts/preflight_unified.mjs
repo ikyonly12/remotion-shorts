@@ -72,7 +72,13 @@ export async function runUnifiedPreflight(argv = process.argv.slice(2)) {
       });
 
   const tasks = [
+    // P5 (L-MUS-047): the previous episode must be closed (critique +
+    // learn + defects.json + evaluation doc) before this one builds —
+    // first, so a blocked episode fails fast.
+    ["qa_postvideo", "./qa_postvideo.mjs", ["--slug", slug]],
     ["qa_camera", "./qa_camera.mjs", [storyTs]],
+    // P1 (L-MUS-043): walk phase must reach every facing + Pool key.
+    ["qa_walk_cycle", "./qa_walk_cycle.mjs", [slug]],
     ["qa_edu_cutaway", "./qa_edu_cutaway.mjs", [slug]],
     ...(legacy ? [] : [["qa_story_variety", "./qa_story_variety.mjs", [slug]]]),
     ["qa_far_field", "./qa_far_field.mjs", [slug, ...reportFlag]],
@@ -80,6 +86,8 @@ export async function runUnifiedPreflight(argv = process.argv.slice(2)) {
     ["qa_site_plan", "./qa_site_plan.mjs", [slug, ...reportFlag]],
     ["qa_floor_plan", "./qa_floor_plan.mjs", [slug, ...reportFlag]],
     ["qa_shot_contrast", "./qa_shot_contrast.mjs", [storyTs.replace(/\\/g, "/"), ...grandFlag]],
+    // P3 (L-MUS-045): kicks must be motivated, visible, and timed.
+    ["qa_kick_visibility", "./qa_kick_visibility.mjs", [storyTs]],
     ...(hasBlueprint ? [["qa_blueprint", "./qa_blueprint.mjs", [epDir]]] : []),
     ["qa_transitions", "./qa_transitions.mjs", [storyTs]],
     ["qa_lipsync", "./qa_lipsync.mjs", [epDir, ...grandFlag]],

@@ -59,6 +59,18 @@
  *           Back-facing heroes (an intentional OTS shoulder) never count
  *           as blockers.
  *
+ * WAIVERS (per-episode, SHOT_CONTRAST_WAIVERS precedent, L-MUS-017) — an
+ * episode may declare `export const OCCLUSION_WAIVERS = [{ shot, check,
+ * reason }]` in its own story.ts. Only check "CHARACTER_VISIBILITY" is
+ * waivable (the centre/edge sightline fails: a macro whose look point is
+ * a board, not a face, or a replay-artifact blocker that does not exist
+ * in the actual render — proven by pre-viz). HERO_OCCLUSION and
+ * OCCLUSION_FACE stay hard fails. A waived failure is reported
+ * `[OCCLUSION WAIVED]` with the reason — never a silent PASS. Entries
+ * with a non-integer shot, a wrong check, or a missing/empty reason are
+ * kept invalid so runCli can warn and ignore them. An unused waiver
+ * warns. The declaration lives in the episode's file, never in scripts/.
+ *
  * CALIBRATION (validated against all 8 delivered episodes): O1 is a
  * WARNING, not a hard fail — the same lesson as `qa_camera.mjs` G2-G6.
  * The raycast measures GEOMETRIC background, not rendered pixels: it sees
@@ -148,6 +160,25 @@ const norm = (a) => {
 };
 
 const loadTsModule = (relOrAbs) => loadTs(relOrAbs);
+
+/** Waiver declarations live in the episode's own story.ts (`OCCLUSION_WAIVERS`,
+ * SHOT_CONTRAST_WAIVERS precedent, L-MUS-017). A waiver names one shot + the
+ * check it excuses ("CHARACTER_VISIBILITY" only — HERO_OCCLUSION and
+ * OCCLUSION_FACE stay hard fails) + a short reason. Entries with a
+ * non-integer shot, a wrong check, or a missing/empty reason are kept with
+ * valid: false so runCli can warn and ignore them — a waiver without a
+ * reason is not auditable, so it must never silently excuse a failure. */
+export function normalizeOcclusionWaivers(raw) {
+  if (raw == null) return [];
+  if (!Array.isArray(raw)) throw new Error("OCCLUSION_WAIVERS must be an array of { shot, check, reason }");
+  return raw.map((w) => ({
+    shot: w?.shot,
+    check: w?.check,
+    reason: typeof w?.reason === "string" ? w.reason : "",
+    valid:
+      !!w && Number.isInteger(w?.shot) && w?.check === "CHARACTER_VISIBILITY" && typeof w?.reason === "string" && w.reason.trim().length > 0,
+  }));
+}
 
 // ---- camera sampling: execute the story's own evaluator ----
 const num = (expr) => {
@@ -518,6 +549,35 @@ export function runCli(argv = process.argv.slice(2)) {
     warnings++;
   };
 
+  // ---- per-episode [CHARACTER_VISIBILITY] waivers (OCCLUSION_WAIVERS) ----
+  // Loaded from the episode's own story.ts (SHOT_CONTRAST_WAIVERS precedent):
+  // a waiver excuses ONLY O2 [CHARACTER_VISIBILITY] centre/edge failures for
+  // its shot, and is reported [OCCLUSION WAIVED] with the reason — never a
+  // silent PASS. Invalid entries warn and are ignored; unused waivers warn.
+  let occlusionWaivers = [];
+  try {
+    const storyMod = loadTsModule(storyPath);
+    occlusionWaivers = normalizeOcclusionWaivers(storyMod.OCCLUSION_WAIVERS);
+  } catch (e) {
+    warn(`OCCLUSION_WAIVERS in story.ts could not be read (${e.message}) — waivers ignored (fail-closed).`);
+  }
+  for (const w of occlusionWaivers) {
+    if (!w.valid) {
+      warn(`[OCCLUSION_WAIVER_NO_REASON] waiver for shot ${w.shot ?? "?"} has no usable reason (shot must be an integer, check must be "CHARACTER_VISIBILITY", reason non-empty) — ignored, the shot is judged normally.`);
+    }
+  }
+  const usedWaivers = new Set();
+  const waiverFor = (shot) => occlusionWaivers.find((w) => w.valid && w.shot === shot && w.check === "CHARACTER_VISIBILITY");
+  const waiveOrFail = (shot, msg) => {
+    const w = waiverFor(shot);
+    if (w) {
+      usedWaivers.add(`${w.shot}|${w.check}`);
+      warn(`[OCCLUSION WAIVED] ${msg} — waived: ${w.reason}`);
+    } else {
+      fail(msg);
+    }
+  };
+
   if (modelEmpty) {
     const nFail = modelFailCount;
     console.log(`[OCCLUSION QA DONE] warnings=0 failures=${nFail} (model empty — see [OCCLUSION_MODEL_EMPTY] above)`);
@@ -764,7 +824,8 @@ if (samples.length === 0) {
       // counter, a jar, a prop, a front facade, a wall, a crowd card —
       // anything on the centre sightline hides the main character.
       const what = centreBlock.kind === "crowd" ? "a crowd dancer" : centreBlock.kind === "inside" ? "the camera sitting inside solid geometry" : centreBlock.kind === "pole" ? "a pole/post" : centreBlock.kind === "counter" ? "the shelter counter" : centreBlock.kind === "jar" ? "a kerupuk jar" : centreBlock.kind === "prop" ? "a set prop" : centreBlock.kind === "front" ? "a detailed FRONT facade" : "a house wall";
-      fail(
+      waiveOrFail(
+        s.shot,
         `O2 [CHARACTER_VISIBILITY] ${tag} — the main character is HIDDEN: ${what} (${centreBlock.label}) blocks the centre sightline ${centreBlock.t.toFixed(2)}m from the camera, ${(targetDist - centreBlock.t).toFixed(2)}m before the subject (Rule A: the speaking character must NEVER be blocked). Move the camera, the subject, or the blocker so the sightline is clear.`,
       );
     } else if (edgeBlock) {
@@ -772,7 +833,8 @@ if (samples.length === 0) {
       // subject — hard FAIL. Only the wide two-shot partner edge
       // (+/-0.7 m) stays a warning.
       if (Math.abs(edgeBlock.off) <= 0.35) {
-        fail(
+        waiveOrFail(
+          s.shot,
           `O2 [CHARACTER_VISIBILITY] ${tag} — subject face edge (${edgeBlock.off > 0 ? "+" : ""}${edgeBlock.off}m lateral) is behind a ${edgeBlock.kind} (${edgeBlock.label}) ${edgeBlock.t.toFixed(2)}m out. Half the subject's face/body is hidden behind it — move the camera or the blocker so the whole face clears.`,
         );
       } else {
@@ -781,6 +843,12 @@ if (samples.length === 0) {
     }
   }
 }
+
+  for (const w of occlusionWaivers) {
+    if (w.valid && !usedWaivers.has(`${w.shot}|${w.check}`)) {
+      warn(`[OCCLUSION_WAIVER_UNUSED] waiver for shot ${w.shot} is declared but no [CHARACTER_VISIBILITY] failure needed it — the waiver excuses nothing; remove it if the shot stays clear.`);
+    }
+  }
 
   console.log(`[OCCLUSION QA DONE] warnings=${warnings} failures=${failures}`);
   if (failures > 0) {

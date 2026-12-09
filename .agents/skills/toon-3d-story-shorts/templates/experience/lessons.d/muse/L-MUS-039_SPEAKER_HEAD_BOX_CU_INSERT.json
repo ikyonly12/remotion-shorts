@@ -1,0 +1,16 @@
+{
+  "category": "qa_defect",
+  "defect_class": "SPEAKER_HEAD_BOX_OUT_OF_FRAME_CU_INSERT",
+  "enforced_by_gate": "scripts/qa_breakdown.mjs real-camera framing checks [SPEAKER_FRAMING_BOX] [L131] (speaker head box: eyes +/-0.11 m, crown +0.27 m, chin -0.22 m; limit |ndc| <= 0.96)",
+  "gate_change": "No gate script changed — the gate was right. Episode fix in src/series/bedug-bunyi-sendiri/story.ts (commit with this lesson): S10 camera reframed from a tight phone CU (pos [2.5, 1.4, -19.0], look [3.0, 1.2, -20.0], fov 36) to an MCU (pos [2.5, 1.45, -18.9], look [3.0, 1.42, -20.0], fov 38) so Pak RT's panicked face (top of frame) and the phone in his hands (bottom) are both visible; DOF focus stays on the phone.",
+  "id": "L-MUS-039_SPEAKER_HEAD_BOX_CU_INSERT",
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "qa_evidence": "2026-12-09 bedug-bunyi-sendiri qa_breakdown: [SPEAKER_FRAMING_BOX] Shot 10 (u=0.00/0.50/0.98): speaker 'pak_rt' head box leaves the frame — corner ndc=(-0.58, 1.60) (limit |ndc| <= 0.96). The Fase 1 camera was drawn on the subject (the phone) alone: look at phone height y 1.2 put the head-box crown (y 1.75) at ndc y 1.60 for the whole shot, while Pak RT speaks the re-hook line. The world build knew ('kepalanya naik ke y 1,90 dan keluar dari frame CU S10 yang terkunci') but left the locked camera untouched. After the reframe qa_breakdown passes with 0 violations.",
+  "recurrence": 1,
+  "rule": "Every dialogue shot — including CU/insert shots whose subject is a prop — must keep the speaking actor's whole head box in frame ([SPEAKER_FRAMING_BOX] L131). When drawing a CU on a held object, aim at the head-chest midpoint, not at the object: the face carries the line, the object is evidence in the lower frame. Never leave a known head-out-of-frame in place because 'the camera is locked' — Fase 2 may reframe a camera when a real framing gate fails.",
+  "severity": "high",
+  "status": "active",
+  "weight": 1.0
+}

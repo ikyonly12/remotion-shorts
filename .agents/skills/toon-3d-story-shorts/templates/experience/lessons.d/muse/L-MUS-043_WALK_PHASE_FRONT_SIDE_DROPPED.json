@@ -1,0 +1,16 @@
+{
+  "category": "pose",
+  "defect_class": "WALK_PHASE_NOT_PASSED_TO_BODYFRONT_BODYSIDE",
+  "enforced_by_gate": "scripts/qa_walk_cycle.mjs [WALK_PHASE_DROPPED] [WALK_PHASE_KEY] + src/core/hero.ts + src/core/DeclarativeWorld.ts",
+  "gate_change": "commit 5f1ce45: scripts/qa_walk_cycle.mjs (new gate; static + frame mode; --self-test PASS; FAILs on kurma S7/S15) + src/core/hero.ts (shared createMakeHero; phase forwarded to all facings; phase-bucketed pool key) + src/core/DeclarativeWorld.ts (front-branch phase wiring + key bucket)",
+  "id": "L-MUS-043_WALK_PHASE_FRONT_SIDE_DROPPED",
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "qa_evidence": "2026-12-10 evaluasi ep4 kurma-di-pintu-pak-rt, diverifikasi frame + kode. Frame: S7 f506-566 (11 frame) + S15 f1176-1224 (9 frame) — Pak RT 'meluncur' (glide): kedua kaki tongkat hitam vertikal paralel, tidak pernah menekuk/terangkat/bergantian; lengan menggantung tanpa ayunan; tubuh bertranslasi sementara kaki statis. S15 solo full-body center frame = kasus terburuk (~1,6 dtk). S9 f680/703/730: kaki di luar frame (cacat framing terpisah, L-MUS-048). ROOT CAUSE KODE (world.ts makeHero draw dispatch): phase HANYA diteruskan ke bodyBack (phase: opts.phase ?? 0); cabang bodyFront (facing front, else) dan bodySide TIDAK meneruskan phase -> bodyFront/bodySide default phase=0 -> sin(2*pi*0)=0 dan sin(2*pi*0.5)=0 -> kedua kaki up=0 selamanya, sway=0, bob konstan. locomotionPhase (cast.ts) SUDAH dihitung di S7/S15 dan diteruskan ke opts makeHero (phase: walk7.phase) tapi dibuang di cabang front/side. makeHero bersifat per-episode (didefinisikan di tiap world.ts, tanpa shared export); locomotionPhase dipakai di 11+ folder episode -> bug SISTEMIK lintas channel, menjelaskan keluhan user 'sering banget satu langkah kakinya hilang'. Tambahan S15: walk melintasi anak tangga 0,15 m tanpa perubahan y — kaki menembus/inkonsisten kontak tanah (f1182-1200 kaki di atas/di belakang balok, f1206-1218 sudah di depannya).",
+  "recurrence": 1,
+  "rule": "Every walk toward or sideways to the camera MUST pass locomotion phase to the draw function: makeHero front branch -> bodyFront({phase: opts.phase ?? 0, ...}), side branch -> bodySide({phase: opts.phase ?? 0, ...}); phase must come from locomotionPhase (distance-bound, never time-based). A walk shot is not done until pre-viz frame-diff shows alternating foot lift + bob. Never ship a translating character with phase=0 — a frozen billboard sliding forward IS the 'langkah kaki hilang' bug. If the walk crosses a step, the actor's groundY must step down with it.",
+  "severity": "high",
+  "status": "active",
+  "weight": 1.0
+}

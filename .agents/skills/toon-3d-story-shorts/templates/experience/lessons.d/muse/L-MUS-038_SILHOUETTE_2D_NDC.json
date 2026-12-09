@@ -1,0 +1,16 @@
+{
+  "category": "gate_false_positive",
+  "defect_class": "SILHOUETTE_1D_NDC_X_ONLY",
+  "enforced_by_gate": "scripts/qa_breakdown.mjs -> src/core/sceneBlueprint.ts validateStoryBreakdown -> src/core/propContract.ts validateAndSnapProps [SILHOUETTE]",
+  "gate_change": "src/core/propContract.ts (commit with this lesson): the silhouette anti-merge check now requires BOTH NDC axes close (ndcDx < 0.08 AND ndcDy < 0.08) instead of NDC x only; violation message now reports ndcDx and ndcDy. Strictly a relaxation for vertically separated props — no previously-passing case can newly fail, and the qa_contract.mjs negative self-test (bench_a vs sign_overlap, same height/depth, ndcDy ~ 0) still trips [SILHOUETTE].",
+  "id": "L-MUS-038_SILHOUETTE_2D_NDC",
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "qa_evidence": "2026-12-09 bedug-bunyi-sendiri qa_breakdown BEAT 4: [SILHOUETTE] bedug_musala & jejak_sandal_basah ndcDx=0.074 < 0.08 — proven false positive by real projection (THREE.PerspectiveCamera, 1080x1920, fov 46, S7 camera): bedug centre NDC (0.273, -0.066) spanning y -0.325..+0.212, jejak NDC (0.199, -0.606); vertical gap 0.28 NDC between bedug bottom edge and jejak — silhouettes never overlap. Precedent fixes in shipped episodes (tiba-tiba-desember, ini-pernah-terjadi) moved props to satisfy the 1D check; moving the bedug/jejak/camera here would be gaming a buggy gate (all three inputs locked in story.ts, macros S8/S9 target them exactly).",
+  "recurrence": 1,
+  "rule": "The [SILHOUETTE] anti-merge check must compare 2D NDC distance (x AND y), never x alone: two hero props stacked vertically in the frame do not visually merge. When a [SILHOUETTE] failure shows a large NDC y gap, verify with a real camera projection before moving any prop or camera — if the silhouettes do not overlap in 2D, the gate is wrong, not the staging.",
+  "severity": "medium",
+  "status": "active",
+  "weight": 1.0
+}

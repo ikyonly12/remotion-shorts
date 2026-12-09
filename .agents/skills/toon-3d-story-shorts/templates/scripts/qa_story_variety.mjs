@@ -21,16 +21,35 @@
  * Episodes listed under legacy.episodes in config/story_formats.json are classified, never gated (they feed
  * history so the NEXT episode must differ from them). Any other src/series/<slug> without FORMAT.json fails
  * FORMAT_UNDECLARED, so the gate cannot be dodged by omission.
+ *
+ * [CHANNEL_RUNTIME] waiver (per-episode, SHOT_CONTRAST_WAIVERS precedent, commit 85fcda4): an episode may
+ * declare `export const CHANNEL_RUNTIME_WAIVER = { reason: "..." }` in its own story.ts. A valid waiver
+ * excuses ONLY the short side (runtime below the channel band) and is reported as
+ * [CHANNEL_RUNTIME WAIVED] with the reason, never as a silent PASS; a waiver without a reason is ignored,
+ * a runtime above the band still FAILs, and the channel band itself is never changed.
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { measureEpisode, readJson } from "./lib/episode_metrics.mjs";
-import { allowedChoices, buildHistory, evaluate, loadConfig, validateDeclaration } from "./lib/variety_rules.mjs";
+import { allowedChoices, buildHistory, evaluate, loadConfig, parseRuntimeWaiver, validateDeclaration } from "./lib/variety_rules.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SERIES = path.join(ROOT, "src", "series");
+
+// Read the per-episode [CHANNEL_RUNTIME] waiver from the episode's own story.ts
+// (same declaration pattern as the [ACTING_WPS] waiver in qa_voice_acting.py).
+// Returns the reason string, "" when declared without a reason, null when absent.
+function readRuntimeWaiver(dir) {
+  const p = path.join(dir, "story.ts");
+  if (!fs.existsSync(p)) return null;
+  try {
+    return parseRuntimeWaiver(fs.readFileSync(p, "utf-8"));
+  } catch {
+    return null;
+  }
+}
 
 function selfTest() {
   const cfg = loadConfig(ROOT);
@@ -45,7 +64,8 @@ function selfTest() {
   });
   const past = (o) => ({ channel: "kota.neon", legacy: false, date: "2026-12-01", roles: [], roleVoices: [], recurringRoles: [], metrics: null, narratorVoice: null, ...o });
   const tags = (r) => r.errors.map((e) => e.match(/^\[([A-Z_]+)\]/)[1]);
-  const run = (hist, cand, m = meas()) => evaluate(cfg, hist, cand, m);
+  const warns = (r) => r.warnings.join(" | ");
+  const run = (hist, cand, m = meas(), w = {}) => evaluate(cfg, hist, cand, m, w);
 
   // clean baseline passes
   const clean = run([], mk());
@@ -76,6 +96,7 @@ function selfTest() {
     ["STRUCTURE_BEATS", meas({ beats: 12 + 6 })],
     ["STRUCTURE_SHOTS", meas({ shots: 40 })],
     ["STRUCTURE_RUNTIME", meas({ durationS: 90 })],
+    ["CHANNEL_RUNTIME", meas({ durationS: 30 })],
     ["CHANNEL_PACING", meas({ meanShotS: 5.5 })],
     ["STRUCTURE_LOCATIONS", meas({ locations: 1 })],
     ["STRUCTURE_CUTAWAY", meas({ cutawayBlocks: 5 })],
@@ -85,6 +106,15 @@ function selfTest() {
     const r = run([], mk(), m);
     assert(tags(r).includes(tag), `measured control ${tag} did not fire (got: ${tags(r).join(", ") || "nothing"})`);
   }
+  // [CHANNEL_RUNTIME] waiver (per-episode declaration in story.ts, SHOT_CONTRAST_WAIVERS
+  // precedent): excuses ONLY the short side, needs a reason, reported WAIVED never silent PASS
+  const rt = (m, w) => run([], mk(), m, w);
+  assert(!tags(rt(meas({ durationS: 30 }), { runtime: "user approved 2026-12-09" })).includes("CHANNEL_RUNTIME"), "short runtime + valid waiver must not fail");
+  assert(warns(rt(meas({ durationS: 30 }), { runtime: "user approved 2026-12-09" })).includes("[CHANNEL_RUNTIME WAIVED]"), "waiver must be reported WAIVED, got: " + warns(rt(meas({ durationS: 30 }), { runtime: "user approved 2026-12-09" })));
+  assert(tags(rt(meas({ durationS: 30 }), { runtime: "" })).includes("CHANNEL_RUNTIME"), "waiver without a reason must be ignored (still fail)");
+  assert(tags(rt(meas({ durationS: 60 }), { runtime: "user approved" })).includes("CHANNEL_RUNTIME"), "waiver must not excuse the long side");
+  assert(!tags(rt(meas({ durationS: 44 }), { runtime: "user approved" })).includes("CHANNEL_RUNTIME"), "in-band runtime + waiver must not fail");
+  assert(warns(rt(meas({ durationS: 44 }), { runtime: "user approved" })).includes("waiver unused"), "in-band runtime + waiver must warn unused");
   // ROLE_OVERUSED: a role in 2 of the last 5 -> third use blocked unless declared recurring
   const hist = [1, 2].map((i) => past({ slug: `h${i}`, format: i === 1 ? "split_screen_ab" : "countdown_vignettes", hook: i === 1 ? "question" : "number_shock", ending: i === 1 ? "open_question" : "moral_line", look: i === 1 ? "teal_orange_cinema" : "sodium_vapor_night", world: i === 1 ? "interior" : "multi_stop_route", narratorVoice: i === 1 ? "id_male_young" : "id_male_energetic", roles: ["rafi"] }));
   assert(tags(run(hist, mk(), meas({ roles: ["rafi", "sinta"] }))).includes("ROLE_OVERUSED"), "control ROLE_OVERUSED did not fire");
@@ -99,7 +129,7 @@ function selfTest() {
   const ac = allowedChoices(cfg, "kota.neon", hClone);
   assert(!ac.formats.includes("split_screen_ab"), "allowedChoices offered a format inside the window");
   assert(!ac.looks.includes("sodium_vapor_night"), "allowedChoices offered a look inside the window");
-  console.log("[STORY VARIETY SELF-TEST PASS] 13 declaration controls + 7 measured controls + role/template/series-regular/allowed-choices checks.");
+  console.log("[STORY VARIETY SELF-TEST PASS] 13 declaration controls + 8 measured controls + 6 runtime-waiver checks + role/template/series-regular/allowed-choices checks.");
 }
 
 function printHistory(cfg) {
@@ -141,7 +171,8 @@ export function runCli(argv = process.argv.slice(2)) {
   if (declErrors.length) { console.error(declErrors.join("\n")); return 1; }
   const history = buildHistory(ROOT, cfg, { excludeSlug: slug });
   const measured = measureEpisode(SERIES, slug);
-  const { errors, warnings } = evaluate(cfg, history, { ...decl, slug }, measured);
+  const waivers = { runtime: readRuntimeWaiver(dir) };
+  const { errors, warnings } = evaluate(cfg, history, { ...decl, slug }, measured, waivers);
   console.log(`[STORY VARIETY] ${slug} · channel ${decl.channel} · format ${decl.format} · look ${decl.look} · ${measured ? "structure measured" : "pre-production (declaration only — story.ts/voice not written yet)"}`);
   for (const w of warnings) console.log("  WARN", w);
   if (errors.length) {

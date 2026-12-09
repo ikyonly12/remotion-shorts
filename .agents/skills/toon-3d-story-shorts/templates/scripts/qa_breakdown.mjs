@@ -19,6 +19,186 @@ function loadTsModule(relOrAbs) {
   return loadTs(relOrAbs);
 }
 
+/**
+ * Per-episode [BREAKDOWN] waiver (mirror [CHANNEL_RUNTIME] commit bf71b4d /
+ * [ACTING_WPS] commit 85fcda4, SHOT_CONTRAST_WAIVERS L-MUS-017): an episode may
+ * declare `export const BREAKDOWN_WAIVER = { reason, classes, props }` in its
+ * own story.ts. The gate never executes story.ts, it only regex-matches the
+ * const. A waiver excuses ONLY violations whose class is in `classes` AND
+ * whose involved props are ALL in `props` — a violation of a waived class
+ * between props outside the set, or of any other class, still FAILs. The
+ * waiver is reported as [BREAKDOWN WAIVED] with the reason, never as a
+ * silent PASS; a waiver without a reason is ignored (still FAIL); a waiver
+ * whose scope matches nothing warns unused. The audit model and thresholds
+ * are never changed by a waiver, and the gate still measures + reports
+ * every violation.
+ *
+ * parseBreakdownWaiver(text) returns null when there is no declaration,
+ * { reason: "", classes, props } when declared without a reason (not
+ * auditable — the caller must ignore it), or the parsed waiver. Fail-closed:
+ * any parse problem means "no waiver" (null) or "no reason".
+ */
+const BREAKDOWN_WAIVER_DECL_RE = /export\s+const\s+BREAKDOWN_WAIVER\s*=\s*\{/;
+const BREAKDOWN_WAIVER_REASON_RE = /reason\s*:\s*(?:"([^"\\]*)"|'([^'\\]*)')/;
+const QUOTED_STR_RE = /"([^"\\]+)"|'([^'\\]+)'/g;
+
+function waiverObjectBody(text) {
+  const m = BREAKDOWN_WAIVER_DECL_RE.exec(text);
+  if (!m) return null;
+  let i = m.index + m[0].length - 1; // at the opening '{'
+  let depth = 0;
+  let quote = null;
+  for (; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === "\\") { i++; continue; }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; continue; }
+    if (ch === "{") depth++;
+    else if (ch === "}") {
+      depth--;
+      if (depth === 0) return text.slice(m.index + m[0].length, i);
+    }
+  }
+  return null; // unbalanced — fail closed
+}
+
+export function parseBreakdownWaiver(text) {
+  if (typeof text !== "string") return null;
+  const body = waiverObjectBody(text);
+  if (body === null) return null;
+  const rm = BREAKDOWN_WAIVER_REASON_RE.exec(body);
+  const reason = (rm ? (rm[1] ?? rm[2] ?? "") : "").trim();
+  const parseArr = (key) => {
+    const am = new RegExp(key + "\\s*:\\s*\\[([^\\]]*)\\]").exec(body);
+    if (!am) return [];
+    const out = [];
+    for (const qm of am[1].matchAll(QUOTED_STR_RE)) out.push(qm[1] ?? qm[2]);
+    return out;
+  };
+  return { reason, classes: parseArr("classes"), props: parseArr("props") };
+}
+
+/**
+ * Parse one audit violation string into its class tag + involved prop ids,
+ * using the message grammar of src/core/propContract.ts (validateAndSnapProps).
+ * The string may carry a `[BEAT:n @ loc]` prefix — the tag regex skips it
+ * (the prefix contains ':' so it never matches [A-Z_]+). Returns
+ * { tag, props } with props=null when the class is known but the message
+ * grammar is unrecognized (fail-closed: such a violation can never be
+ * waived), or null when no class tag is present at all.
+ */
+const VIOLATION_TAG_RE = /\[([A-Z_]+)\]/;
+export function parseViolationScope(v) {
+  if (typeof v !== "string") return null;
+  const tm = VIOLATION_TAG_RE.exec(v);
+  if (!tm) return null;
+  const tag = tm[1];
+  switch (tag) {
+    case "DECK_OVERHANG": {
+      // '[id]' (x=.., r=..) overhangs <surface> [..] — the surface id is unquoted
+      const qm = /'([^']+)'/.exec(v);
+      return { tag, props: qm ? [qm[1]] : null };
+    }
+    case "ROAD_RIGHT_OF_WAY":
+    case "REAL_WORLD_LOGIC": {
+      // Structure '[id]' (kind) intrudes into '[corridor]' — the corridor is not a prop
+      const sm = /Structure '([^']+)'/.exec(v);
+      return { tag, props: sm ? [sm[1]] : null };
+    }
+    case "HAZARD_ZONE": {
+      // Prop '[id]' (kind) stands inside active corridor '[corridor]'
+      const pm = /Prop '([^']+)'/.exec(v);
+      return { tag, props: pm ? [pm[1]] : null };
+    }
+    case "CLEARANCE": {
+      // '[a]' and '[b]' overlap in XZ
+      const cm = /'([^']+)' and '([^']+)'/.exec(v);
+      return { tag, props: cm ? [cm[1], cm[2]] : null };
+    }
+    case "SILHOUETTE": {
+      // Hero props '[a]' & '[b]' visually merge
+      const sm = /'([^']+)' & '([^']+)'/.exec(v);
+      return { tag, props: sm ? [sm[1], sm[2]] : null };
+    }
+    default:
+      return { tag, props: null };
+  }
+}
+
+export function violationIsWaived(v, waiver) {
+  if (!waiver || !waiver.reason) return false;
+  const scope = parseViolationScope(v);
+  if (!scope || scope.props === null) return false;
+  if (!waiver.classes.includes(scope.tag)) return false;
+  return scope.props.every((p) => waiver.props.includes(p));
+}
+
+// Read the per-episode [BREAKDOWN] waiver from the episode's own story.ts
+// (same declaration pattern as the [ACTING_WPS] / [CHANNEL_RUNTIME] waivers).
+// Returns the parsed waiver, or null when there is no story.ts / declaration.
+export function readBreakdownWaiver(dir) {
+  const p = path.join(dir, "story.ts");
+  if (!fs.existsSync(p)) return null;
+  try {
+    return parseBreakdownWaiver(fs.readFileSync(p, "utf-8"));
+  } catch {
+    return null;
+  }
+}
+
+function selfTest() {
+  // (1) parse: full declaration, double-quoted reason + arrays
+  const decl = [
+    "export const BREAKDOWN_WAIVER = {",
+    '  reason: "doorstep cluster, gate XZ-only blind to 1m vertical split",',
+    '  classes: ["DECK_OVERHANG", "ROAD_RIGHT_OF_WAY", "HAZARD_ZONE", "CLEARANCE"],',
+    '  props: ["pintu_rumah_pak_rt", "bungkus_kurma", "tepung_jejak", "sobekan_checklist", "keset_pintu", "tempayan_air_pintu"],',
+    "};",
+  ].join("\n");
+  const w = parseBreakdownWaiver(decl);
+  assert.ok(w && w.reason.startsWith("doorstep cluster"), "parseBreakdownWaiver must return the reason");
+  assert.deepEqual(w.classes, ["DECK_OVERHANG", "ROAD_RIGHT_OF_WAY", "HAZARD_ZONE", "CLEARANCE"], "parseBreakdownWaiver must parse classes");
+  assert.equal(w.props.length, 6, "parseBreakdownWaiver must parse all 6 doorstep props");
+  // (2) no declaration -> null; declared without reason -> "" (ignored)
+  assert.equal(parseBreakdownWaiver("export const X = 1;"), null, "no declaration must parse to null");
+  assert.equal(
+    parseBreakdownWaiver('export const BREAKDOWN_WAIVER = { classes: ["CLEARANCE"], props: ["a"] };').reason,
+    "",
+    "declaration without reason must parse to empty reason",
+  );
+  // (3) all 10 ep4 doorstep shapes (verbatim from the 2026-12-10 run) + valid waiver -> all waived
+  const ep4 = [
+    "[BEAT:3 @ jalan_pagi] [DECK_OVERHANG] 'pintu_rumah_pak_rt' (x=0.50, r=1.50) overhangs teras_pintu [-0.3..2.75]",
+    "[BEAT:3 @ jalan_pagi] [ROAD_RIGHT_OF_WAY] Structure 'pintu_rumah_pak_rt' (house) intrudes into 'aspal_carriageway' (-1.00m < required 2.30m clearance from center)",
+    "[BEAT:3 @ jalan_pagi] [HAZARD_ZONE] Prop 'bungkus_kurma' (prop) stands inside active corridor 'aspal_carriageway' (dist=0.50m < 1.85m)",
+    "[BEAT:3 @ jalan_pagi] [HAZARD_ZONE] Prop 'tepung_jejak' (prop) stands inside active corridor 'aspal_carriageway' (dist=0.50m < 1.85m)",
+    "[BEAT:3 @ jalan_pagi] [HAZARD_ZONE] Prop 'sobekan_checklist' (prop) stands inside active corridor 'aspal_carriageway' (dist=0.50m < 1.85m)",
+    "[BEAT:3 @ jalan_pagi] [HAZARD_ZONE] Prop 'keset_pintu' (prop) stands inside active corridor 'aspal_carriageway' (dist=0.50m < 1.85m)",
+    "[BEAT:3 @ jalan_pagi] [HAZARD_ZONE] Prop 'tempayan_air_pintu' (prop) stands inside active corridor 'aspal_carriageway' (dist=1.90m < 1.85m)",
+    "[BEAT:3 @ jalan_pagi] [CLEARANCE] 'pintu_rumah_pak_rt' and 'bungkus_kurma' overlap in XZ (dist=0.30m < required 1.90m)",
+    "[BEAT:3 @ jalan_pagi] [CLEARANCE] 'pintu_rumah_pak_rt' and 'sobekan_checklist' overlap in XZ (dist=0.00m < required 1.92m)",
+    "[BEAT:3 @ jalan_pagi] [CLEARANCE] 'tepung_jejak' and 'sobekan_checklist' overlap in XZ (dist=0.30m < required 1.02m)",
+  ];
+  assert.equal(ep4.filter((v) => violationIsWaived(v, w)).length, 10, "all 10 ep4 doorstep violations must be waived by a valid waiver");
+  // (4) same 10 + waiver without reason -> none waived
+  const noReason = { reason: "", classes: w.classes, props: w.props };
+  assert.equal(ep4.filter((v) => violationIsWaived(v, noReason)).length, 0, "waiver without a reason must waive nothing");
+  // (5) out of scope stays a failure: prop outside the set, class outside the list
+  const outsideProp = "[BEAT:3 @ jalan_pagi] [CLEARANCE] 'pintu_rumah_pak_rt' and 'kursi_tamu' overlap in XZ (dist=0.30m < required 1.90m)";
+  assert.equal(violationIsWaived(outsideProp, w), false, "CLEARANCE against a prop outside the set must NOT be waived");
+  const outsideClass = "[BEAT:3 @ jalan_pagi] [CAMERA_DIVERSITY] Beat 3 repeats the previous camera";
+  assert.equal(violationIsWaived(outsideClass, w), false, "a class outside the waiver list must NOT be waived");
+  const silhouette = "[BEAT:3 @ jalan_pagi] [SILHOUETTE] Hero props 'pintu_rumah_pak_rt' & 'bungkus_kurma' visually merge in active camera (ndcDx=0.010, ndcDy=0.010 < 0.08)";
+  assert.equal(violationIsWaived(silhouette, w), false, "SILHOUETTE is not in the waiver classes even when its props are in the set");
+  // (6) waiver with reason but empty scope waives nothing
+  const emptyScope = { reason: "x", classes: [], props: [] };
+  assert.equal(ep4.filter((v) => violationIsWaived(v, emptyScope)).length, 0, "a waiver with an empty scope must waive nothing");
+  console.log("[BREAKDOWN SELF-TEST PASS] parse (full/no-decl/no-reason) + 10 ep4 doorstep shapes waived + no-reason ignored + out-of-scope prop/class/silhouette still fail + empty scope waives nothing.");
+}
+
 const bp = loadTsModule("src/core/sceneBlueprint.ts");
 
 /**
@@ -101,6 +281,10 @@ export function checkEpisodeDiversity(breakdown, slug, ledger) {
   return violations;
 }
 export async function runCli(argv = process.argv.slice(2)) {
+  if (argv[0] === "--self-test") {
+    selfTest();
+    return 0;
+  }
   const targetArg = argv[0] || "src/calibration/calibrationBreakdown.ts";
   const cb = loadTsModule(targetArg);
   const breakdown = cb.CALIBRATION_BREAKDOWN || cb.STORY_BREAKDOWN || cb.BREAKDOWN;
@@ -108,10 +292,38 @@ export async function runCli(argv = process.argv.slice(2)) {
   const audit = bp.validateStoryBreakdown(breakdown);
 const beats = breakdown.beats;
 console.log(`[BREAKDOWN AUDIT] "${breakdown.title}" (${targetArg}) -> valid=${audit.valid}, violations=${audit.violations.length}`);
-if (!audit.valid) {
+if (audit.violations.length) {
   console.error(audit.violations.join("\n"));
 }
-assert.equal(audit.valid, true, `${targetArg} failed Prop Contract / Horizon Grounding / Script-Visual audit`);
+// [BREAKDOWN] per-episode waiver (mirror [CHANNEL_RUNTIME] commit bf71b4d /
+// [ACTING_WPS] commit 85fcda4): the gate still measures + reports EVERY
+// violation above; a valid waiver only changes the verdict for violations
+// inside its declared scope (class in `classes` AND every involved prop
+// in `props`). Anything outside the scope still FAILs; a waiver without a
+// reason is ignored; the audit model / thresholds are never changed.
+const waiver = readBreakdownWaiver(path.dirname(path.resolve(targetArg)));
+const waiverDeclared = waiver !== null;
+const waived = [];
+const remaining = [];
+for (const v of audit.violations) {
+  if (waiver?.reason && violationIsWaived(v, waiver)) waived.push(v);
+  else remaining.push(v);
+}
+if (waived.length) {
+  const byClass = {};
+  for (const v of waived) byClass[parseViolationScope(v)?.tag ?? "?"] = (byClass[parseViolationScope(v)?.tag ?? "?"] ?? 0) + 1;
+  const summary = Object.entries(byClass).map(([t, n]) => `${t} x${n}`).join(", ");
+  console.log(`[BREAKDOWN WAIVED] ${waived.length} violation(s) waived (${summary}) — ${waiver.reason}`);
+}
+if (waiverDeclared && !waiver.reason) {
+  console.warn(`[BREAKDOWN] BREAKDOWN_WAIVER declared in story.ts without a reason — ignored (a waiver without a reason is not auditable)`);
+}
+if (waiver?.reason && waived.length === 0 && audit.violations.length > 0) {
+  console.warn(`[BREAKDOWN] BREAKDOWN_WAIVER declared in story.ts but no violation matched its scope (classes=${JSON.stringify(waiver.classes)} props=${JSON.stringify(waiver.props)}) — waiver unused, all violations still stand`);
+} else if (waiver?.reason && audit.violations.length === 0) {
+  console.warn(`[BREAKDOWN] BREAKDOWN_WAIVER declared in story.ts but the audit has 0 violations — waiver unused`);
+}
+assert.equal(remaining.length, 0, `${targetArg} failed Prop Contract / Horizon Grounding / Script-Visual audit (${remaining.length} unwaived violation(s))`);
 
 const moods = audit.synthesizedMoods;
 if (targetArg.endsWith("calibrationBreakdown.ts")) {
@@ -540,7 +752,7 @@ if (episodeMatch && !episodeMatch[1].startsWith("scratch-")) {
   }
 }
 
-  console.log("[BREAKDOWN QA PASS] LocationBible x MoodRecipe, horizon grounding, real-world logic, script-visual, & v2.1 speaker/sync/locomotion/door/asset gates verified.");
+  console.log(`[BREAKDOWN QA PASS] LocationBible x MoodRecipe, horizon grounding, real-world logic, script-visual, & v2.1 speaker/sync/locomotion/door/asset gates verified.${waived.length ? ` (${waived.length} violation(s) waived — see [BREAKDOWN WAIVED] above, not a silent pass.)` : ""}`);
   return 0;
 }
 

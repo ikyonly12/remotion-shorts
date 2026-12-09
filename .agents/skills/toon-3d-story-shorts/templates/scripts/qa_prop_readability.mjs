@@ -73,6 +73,36 @@
  *     transparent atmosphere (god rays, glows), and far-field/sun groups
  *     are not occluders — mau-uduk-gak's far-field windows otherwise
  *     "block" every ray to the nasi uduk from 0.14 m.
+ *   [PROP_HERO_UNTEXTURED] (L-MUS-044) a mesh of a hero prop that IS an
+ *     organic thing (a date/fruit, a footprint, a fiber strand, a leaf —
+ *     see ORGANIC_* below) must not be a smooth flat-coloured ball/capsule
+ *     or a box the [PROP_ORGANIC_BOX] check already flagged: a
+ *     MeshStandardMaterial (or equivalent) with no map/bumpMap/normalMap.
+ *     A canvas texture from paint.ts (ctex), textures.ts (signBoardTex)
+ *     or pbr.ts (canvasToPBRMaps / makePBRMat triplet) counts — no new
+ *     texture system was invented for this.
+ *   [PROP_ORGANIC_BOX] (L-MUS-044) an organic hero-prop form must not be
+ *     built from a plain BoxGeometry: a fiber/strand (raffia, string, tali)
+ *     as a long flat ribbon, a footprint (jejak/tapak) as a thin slab, a
+ *     named fruit (kurma/date/buah) as a fruit-sized box.
+ *
+ * HERO-PROP IDENTIFICATION (L-MUS-044, explicit rule): the two texture
+ * tokens reuse the discovery mechanism above — the defineHeroProp registry
+ * (src/core/heroProps.ts) via collectCandidates (registered /
+ * registered-unlocated / unregistered / structural) — and run on every
+ * LOCATED candidate group, exactly like [PROP_FEATURE]/[PROP_FLOATING].
+ * What "organic" means is defined ONLY by the ORGANIC_* regexes below,
+ * matched against the prop's declared kind + shape text — never guessed
+ * from the mesh alone. SCOPE LIMIT (deliberate, measured): a broad "every
+ * hero-prop mesh must be textured" rule is NOT implemented, because it
+ * fails mau-uduk-gak — shipped clean, self-test (d) — whose nasi_uduk_daun
+ * is flat leaf-packet boxes and whose hp_pak_rt body is a flat slab-phone
+ * box. So: animals (chicken/cat/goat — toon-style smooth bodies) and
+ * manufactured props (phone/shop/packet/box) are OUT of scope for
+ * [PROP_HERO_UNTEXTURED]; the token targets props that ARE an organic
+ * thing, where a smooth flat surface reads as plastic food/skin
+ * (ep4 kurma = smooth sphere, rafia = flat ribbon, jejak = flat slab).
+ * The stills checklist remains the backstop for texture on everything else.
  *
  * LIMITS (honest): the feature locators work on geometry signatures,
  * not pixels — a feature can pass here and still read poorly in a
@@ -87,6 +117,18 @@
  * at the origin is meaningless; the stills checklist covers them.
  * The visibility body box excludes rope-thin cylinders and flat discs,
  * so a misplaced rope cannot drag a prop's bbox off the prop itself.
+ *
+ * WAIVERS (per-episode, SHOT_CONTRAST_WAIVERS precedent, L-MUS-017) — an
+ * episode may declare `export const PROP_READABILITY_WAIVERS = [{ prop,
+ * check, reason }]` in its own story.ts. Only checks "BOARD_CLIPPED"
+ * (a location-backdrop board legitimately half-in-frame in shots whose
+ * subject is not the board) and "PROP_NEVER_VISIBLE" (set-dressing
+ * props that are never a shot's subject) are waivable — every other
+ * check stays a hard fail. A waived violation is reported
+ * `[<CHECK> WAIVED]` with the reason — never a silent PASS. Entries
+ * with a non-string/empty prop, a wrong check, or a missing/empty
+ * reason are warned and ignored; an unused waiver warns. The
+ * declaration lives in the episode's file, never in scripts/.
  *
  * Usage:
  *   node scripts/qa_prop_readability.mjs --slug <slug>
@@ -103,6 +145,21 @@ const MIN_VISIBLE_PX = 40; // px — a hero prop must be >= 40 px tall in at lea
 const BOARD_MIN_FRAC = 0.05; // a text face < 5% visible is out of frame (not clipped)
 const BOARD_MAX_FRAC = 0.95; // > 95% visible is whole (not clipped)
 const LABEL_CONTRAST_MIN = 3.0; // WCAG ratio for a signBoardTex label with literal colours
+
+// ---- L-MUS-044: organic hero-prop vocabulary (matched against a prop's
+// declared kind + shape text from defineHeroProp — never guessed from mesh).
+const ORGANIC_FIBER_RE = /rafia|raffia|string|tali|serat|fiber|fibre|strand|benang|rope/i;
+const ORGANIC_FOOTPRINT_RE = /footprint|jejak|tapak|telapak|footstep/i;
+const ORGANIC_FRUIT_RE = /kurma|date|durian|mangga|jeruk|apel|anggur|buah|fruit|pisang|banana/i;
+const ORGANIC_LEAF_RE = /daun|leaf/i;
+const ORGANIC_CONTAINER_RE = /packet|wrapped|bungkus|kotak|box|bundle|parcel|kantong|sack|karung/i;
+const TEXTURE_MIN_DIM = 0.05; // m — meshes smaller than this (eyes, beads, rivets) are exempt
+const RIBBON_MAX_THICK = 0.012; // m — a fiber ribbon <= 12 mm thick (ep4 raffia: 8 mm; mau-uduk-gak tie: 20 mm, exempt)
+const RIBBON_MIN_ASPECT = 20; // a fiber strand is long AND thin: maxDim/minDim >= 20 (ep4 raffia: 45; mau-uduk-gak tie: 9.5, exempt)
+const PRINT_MAX_THICK = 0.02; // m — a footprint slab <= 20 mm thick (ep4 prints: 10 mm)
+const PRINT_MAX_DIM = 0.3; // m — a footprint is small; a bigger thin box is a plate/tray, not a print
+const FRUIT_BOX_MAX_DIM = 0.15; // m — a fruit-sized box (a bigger box is a container)
+const FRUIT_BOX_MIN_DIM = 0.03; // m — smaller than this is a bead/rivet, not a fruit
 
 const LABEL_KINDS = new Set(["pile", "box", "shop", "sign", "board"]);
 
@@ -179,10 +236,20 @@ function meshRecords(group) {
     const size = new THREE.Vector3(); box.getSize(size);
     const center = new THREE.Vector3(); box.getCenter(center);
     const color = o.material && o.material.color ? `#${o.material.color.getHexString()}` : null;
+    // L-MUS-044: material texture slots + kind, for [PROP_HERO_UNTEXTURED].
+    // Multi-material meshes are rare in props; any slot on any material counts.
+    const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+    const hasBump = mats.some((m) => !!m.bumpMap);
+    const hasNormal = mats.some((m) => !!m.normalMap);
+    const matIsStandard = mats.some((m) => m.isMeshStandardMaterial || m.isMeshPhysicalMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial);
+    const matType = mats[0]?.type ?? null;
+    const transparent = mats.some((m) => !!m.transparent);
+    const emissive = mats.some((m) => m.emissive && m.emissive.getHex() !== 0 && (m.emissiveIntensity ?? 1) > 0);
     recs.push({
       mesh: o, geo: o.geometry.type, params: o.geometry.parameters || {},
       size, center, local: o.position.clone(), rot: o.rotation.clone(),
       color, box, hasMap: !!(o.material && o.material.map),
+      hasBump, hasNormal, matIsStandard, matType, transparent, emissive,
     });
   });
   return recs;
@@ -508,6 +575,92 @@ function checkUnlocated(c) {
   return [`[PROP_FEATURE] ${c.id} (${c.kind}): declared via defineHeroProp but no built group named '${c.id}' (or 'sig_${c.id}') exists in the world — its geometry cannot be verified at all (adu-sawer: the lele/bucket/durians/sack were jumbled into one unregistered tableau group, so the lele shipped as a bent blue pipe). Name the subgroup '${c.id}' (one line: <group>.name = "${c.id}") so the gate can check it.`];
 }
 
+// ---- L-MUS-044: hero-prop texture + organic shape (ep4 kurma/rafia/jejak) ----
+
+/** Whether the prop's declared kind/shape names an organic topic item. */
+function isOrganicTopic(c) {
+  const text = `${c.kind ?? ""} ${c.shape ?? ""}`;
+  return ORGANIC_FIBER_RE.test(text) || ORGANIC_FOOTPRINT_RE.test(text)
+    || ORGANIC_FRUIT_RE.test(text) || ORGANIC_LEAF_RE.test(text);
+}
+
+/**
+ * BoxGeometry meshes that stand in for an organic form (ep4: rafia ribbons,
+ * footprint slabs). Returns [{ rec, why }]. Measured boundaries (see
+ * constants): ep4 raffia 0.36x0.008 m (aspect 45) vs mau-uduk-gak leaf tie
+ * 0.19x0.02 m (aspect 9.5, exempt); ep4 prints 0.05x0.01x0.11 m.
+ * A fruit-sized box is only flagged when the shape does NOT also name a
+ * container (packet/wrapped/bundle) — a wrapped packet IS a box.
+ */
+function flaggedOrganicBoxes(c, recs) {
+  const text = `${c.kind ?? ""} ${c.shape ?? ""}`;
+  const isFiber = ORGANIC_FIBER_RE.test(text);
+  const isFootprint = ORGANIC_FOOTPRINT_RE.test(text);
+  const isFruitBox = ORGANIC_FRUIT_RE.test(text) && !ORGANIC_CONTAINER_RE.test(text);
+  if (!isFiber && !isFootprint && !isFruitBox) return [];
+  const out = [];
+  for (const r of recs) {
+    if (r.geo !== "BoxGeometry" || r.params.width == null || r.params.height == null || r.params.depth == null) continue;
+    const d = [r.params.width, r.params.height, r.params.depth];
+    const mn = Math.min(...d), mx = Math.max(...d);
+    if (isFiber && mn <= RIBBON_MAX_THICK && mx / mn >= RIBBON_MIN_ASPECT) {
+      out.push({ rec: r, why: `fiber/strand built as a long flat ribbon box (${d.map((v) => v.toFixed(3)).join("x")} m, aspect ${(mx / mn).toFixed(0)}:1) — it reads as a plastic strip, not twisted fiber (ep4: raffia was three 0.36x0.008x0.02 m boxes). Build the strand from twisted cylinders/tubes (src/core/texturedProps.ts createRaffiaStrand).` });
+      continue;
+    }
+    if (isFootprint && mn <= PRINT_MAX_THICK && mx <= PRINT_MAX_DIM) {
+      out.push({ rec: r, why: `footprint built as a thin slab box (${d.map((v) => v.toFixed(3)).join("x")} m) — it reads as a cardboard cutout, not a foot (ep4: prints were 0.05x0.01x0.11 m boxes; the R1 fix only changed their colour). Build the print foot-shaped: heel + toes (src/core/texturedProps.ts createFootprint).` });
+      continue;
+    }
+    if (isFruitBox && mx <= FRUIT_BOX_MAX_DIM && mx >= FRUIT_BOX_MIN_DIM) {
+      out.push({ rec: r, why: `fruit built as a fruit-sized box (${d.map((v) => v.toFixed(3)).join("x")} m) — a fruit is not a cube. Build it as a textured ellipsoid (src/core/texturedProps.ts createTexturedDate).` });
+    }
+  }
+  return out;
+}
+
+function checkOrganicBox(c) {
+  const failures = [];
+  if (!c.group) return failures;
+  const recs = meshRecords(c.group);
+  for (const { rec, why } of flaggedOrganicBoxes(c, recs)) {
+    failures.push(`[PROP_ORGANIC_BOX] ${c.id}: ${describeMesh(rec)} — ${why}`);
+  }
+  return failures;
+}
+
+/**
+ * [PROP_HERO_UNTEXTURED]: an untextured mesh in an organic-topic hero prop.
+ * A mesh fails when its material is a standard/physical (or equivalent)
+ * material with no map/bumpMap/normalMap AND it is either a smooth curved
+ * organic form (Sphere/Capsule — a flat-coloured ball reads as moulded
+ * plastic; ep4 kurma: SphereGeometry(0.032,10,8), #6e3a1e, roughness 0.7,
+ * no maps) or a box the [PROP_ORGANIC_BOX] check already flagged (ep4
+ * raffia ribbons + footprint slabs are flat-colour boxes too, so they fail
+ * BOTH tokens). Exempt: tiny meshes (< 0.05 m, eyes/beads), flat discs
+ * (CircleGeometry spreads/water), rope-thin cylinders, transparent meshes
+ * (glass/glows) and emissive meshes (lamps). Box/cylinder/plane meshes of
+ * manufactured props are not flagged here — see the header scope limit.
+ */
+function checkHeroTexture(c) {
+  const failures = [];
+  if (!c.group) return failures;
+  if (!isOrganicTopic(c)) return failures;
+  const recs = meshRecords(c.group);
+  const organicBoxSet = new Set(flaggedOrganicBoxes(c, recs).map((b) => b.rec));
+  for (const r of recs) {
+    if (!r.matIsStandard) continue;
+    if (r.hasMap || r.hasBump || r.hasNormal) continue;
+    if (r.transparent || r.emissive) continue;
+    if (r.geo === "CircleGeometry") continue;
+    if (r.geo === "CylinderGeometry" && minDim(r) / 2 <= 0.015) continue;
+    if (maxDim(r) < TEXTURE_MIN_DIM) continue;
+    const isOrganicForm = r.geo === "SphereGeometry" || r.geo === "CapsuleGeometry";
+    if (!isOrganicForm && !organicBoxSet.has(r)) continue;
+    failures.push(`[PROP_HERO_UNTEXTURED] ${c.id}: ${describeMesh(r)} (${r.color ?? "?"}) uses ${r.matType ?? "MeshStandardMaterial"} with no map/bumpMap/normalMap — a smooth flat-coloured organic form reads as moulded plastic (ep4: kurma were smooth #6e3a1e spheres with no bump/normal; rafia/jejak were flat-colour boxes). Give it a procedural canvas texture: paint.ts ctex as map + bumpMap, or pbr.ts canvasToPBRMaps + makePBRMat (src/core/texturedProps.ts is the reference pattern).`);
+  }
+  return failures;
+}
+
 // ---- floating ----
 
 function worldMeshRecords(root) {
@@ -775,7 +928,27 @@ function visibleFraction(cornersNdc) {
   return polyArea(poly) / total;
 }
 
-function checkBoards(slug, faces, shots, evalCam, toggles) {
+/** Waiver declarations live in the episode's own story.ts (`PROP_READABILITY_WAIVERS`,
+ * SHOT_CONTRAST_WAIVERS precedent, L-MUS-017). A waiver names one hero prop + the
+ * check it excuses ("BOARD_CLIPPED" or "PROP_NEVER_VISIBLE") + a short reason.
+ * Entries with a non-string/empty prop, a wrong check, or a missing/empty reason
+ * are kept with valid: false so checkEpisode can warn and ignore them — a waiver
+ * without a reason is not auditable, so it must never silently excuse a violation. */
+export function normalizePropWaivers(raw) {
+  if (raw == null) return [];
+  if (!Array.isArray(raw)) throw new Error("PROP_READABILITY_WAIVERS must be an array of { prop, check, reason }");
+  return raw.map((w) => ({
+    prop: w?.prop,
+    check: w?.check,
+    reason: typeof w?.reason === "string" ? w.reason : "",
+    valid:
+      !!w && typeof w?.prop === "string" && w.prop.trim().length > 0 &&
+      (w?.check === "BOARD_CLIPPED" || w?.check === "PROP_NEVER_VISIBLE") &&
+      typeof w?.reason === "string" && w.reason.trim().length > 0,
+  }));
+}
+
+function checkBoards(slug, faces, shots, evalCam, toggles, waivers = new Map(), waivedOut = []) {
   const failures = [];
   for (const face of faces) {
     const visibleIn = toggles[face.propId];
@@ -797,7 +970,13 @@ function checkBoards(slug, faces, shots, evalCam, toggles) {
         if (normal.dot(toCam) <= 0.05) continue;
         const frac = visibleFraction(corners);
         if (frac > BOARD_MIN_FRAC && frac < BOARD_MAX_FRAC) {
-          failures.push(`[BOARD_CLIPPED] ${slug} S${shot.id} (f${f}): '${face.propId}' text face is ${(frac * 100).toFixed(0)}% in frame — cut mid-word at the frame edge (adu-sawer S1/S3: 'PE…'/'MA…'). Frame the board whole or out of frame, never half-in.`);
+          const w = waivers.get(`${face.propId}|BOARD_CLIPPED`);
+          if (w) {
+            w.used = true;
+            waivedOut.push(`[BOARD_CLIPPED WAIVED] ${slug} S${shot.id} (f${f}): '${face.propId}' text face is ${(frac * 100).toFixed(0)}% in frame — waived: ${w.reason}`);
+          } else {
+            failures.push(`[BOARD_CLIPPED] ${slug} S${shot.id} (f${f}): '${face.propId}' text face is ${(frac * 100).toFixed(0)}% in frame — cut mid-word at the frame edge (adu-sawer S1/S3: 'PE…'/'MA…'). Frame the board whole or out of frame, never half-in.`);
+          }
           break; // one failure per prop per shot
         }
       }
@@ -839,7 +1018,7 @@ function bodyBox(group) {
   return found ? box : new THREE.Box3();
 }
 
-function checkNeverVisible(slug, candidates, shots, evalCam, toggles, root) {
+function checkNeverVisible(slug, candidates, shots, evalCam, toggles, root, waivers = new Map(), waivedOut = []) {
   const failures = [];
   for (const c of candidates) {
     if (!c.group) continue;
@@ -885,7 +1064,13 @@ function checkNeverVisible(slug, candidates, shots, evalCam, toggles, root) {
       if (seen) break;
     }
     if (!seen) {
-      failures.push(`[PROP_NEVER_VISIBLE] ${slug}: '${c.id}' is never readable in any still frame (best: ${bestPx.toFixed(0)} px tall at ${bestDesc || "—"}, needs >= ${MIN_VISIBLE_PX} px in-frame AND unoccluded) — it exists in the code but never appears on screen (adu-sawer: the goat was in-frame in S8/S17 but occluded in every still). Move it into an open sightline or cut it.`);
+      const w = waivers.get(`${c.id}|PROP_NEVER_VISIBLE`);
+      if (w) {
+        w.used = true;
+        waivedOut.push(`[PROP_NEVER_VISIBLE WAIVED] ${slug}: '${c.id}' is never readable in any still frame (best: ${bestPx.toFixed(0)} px tall at ${bestDesc || "—"}) — waived: ${w.reason}`);
+      } else {
+        failures.push(`[PROP_NEVER_VISIBLE] ${slug}: '${c.id}' is never readable in any still frame (best: ${bestPx.toFixed(0)} px tall at ${bestDesc || "—"}, needs >= ${MIN_VISIBLE_PX} px in-frame AND unoccluded) — it exists in the code but never appears on screen (adu-sawer: the goat was in-frame in S8/S17 but occluded in every still). Move it into an open sightline or cut it.`);
+      }
     }
   }
   return failures;
@@ -1074,6 +1259,29 @@ function checkEpisode(slug) {
   const liveGroups = new Set(candidates.filter((c) => c.source === "structural").map((c) => c.group));
   const supportBoxes = worldRecs.filter((r) => ![...liveGroups].some((g) => isInGroup(r.mesh, g))).map((r) => r.box);
   const warnings = [];
+  // ---- per-episode readability waivers (PROP_READABILITY_WAIVERS) ----
+  // Declarations live in the episode's own story.ts (SHOT_CONTRAST_WAIVERS
+  // precedent): a waiver excuses ONLY [BOARD_CLIPPED] / [PROP_NEVER_VISIBLE]
+  // for its prop, and is reported WAIVED with the reason — never a silent
+  // PASS. Invalid entries warn and are ignored; unused waivers warn.
+  const propWaivers = new Map();
+  try {
+    for (const w of normalizePropWaivers(storyMod.PROP_READABILITY_WAIVERS)) {
+      if (!w.valid) {
+        warnings.push(`[PROP_READABILITY_WAIVER_NO_REASON] waiver for prop '${w.prop ?? "?"}' / check '${w.check ?? "?"}' has no usable reason (prop must name a hero prop, check must be BOARD_CLIPPED or PROP_NEVER_VISIBLE, reason non-empty) — ignored, the prop is judged normally.`);
+        continue;
+      }
+      const key = `${w.prop}|${w.check}`;
+      if (propWaivers.has(key)) {
+        warnings.push(`[PROP_READABILITY_WAIVER_DUPLICATE] waiver for '${w.prop}' / ${w.check} is declared twice — the first entry wins.`);
+        continue;
+      }
+      propWaivers.set(key, { reason: w.reason, used: false });
+    }
+  } catch (e) {
+    failures.push(`[PROP_READABILITY_WAIVER_INVALID] PROP_READABILITY_WAIVERS in story.ts is not an array of { prop, check, reason } (${e.message}) — waivers ignored (fail-closed).`);
+  }
+  const waivedOut = [];
   for (const c of candidates) {
     if (c.source === "registered-unlocated") {
       if (SHARED_BUILDER_KINDS.has(c.kind)) {
@@ -1088,12 +1296,18 @@ function checkEpisode(slug) {
     }
     failures.push(...checkFeatures(c));
     failures.push(...checkFloating(c, worldRecs));
+    failures.push(...checkHeroTexture(c)); // L-MUS-044
+    failures.push(...checkOrganicBox(c)); // L-MUS-044
   }
   failures.push(...checkPosAt(storyMod, shots, supportBoxes));
   const toggles = parseVisibilityToggles(worldSrc);
   const faces = boardFaces(candidates);
-  failures.push(...checkBoards(slug, faces, shots, evalCam, toggles));
-  failures.push(...checkNeverVisible(slug, candidates, shots, evalCam, toggles, world));
+  failures.push(...checkBoards(slug, faces, shots, evalCam, toggles, propWaivers, waivedOut));
+  failures.push(...checkNeverVisible(slug, candidates, shots, evalCam, toggles, world, propWaivers, waivedOut));
+  warnings.push(...waivedOut);
+  for (const [key, w] of propWaivers) {
+    if (!w.used) warnings.push(`[PROP_READABILITY_WAIVER_UNUSED] waiver for '${key.replace("|", "' / ")}' is declared but no violation needed it — the waiver excuses nothing; remove it if the prop stays readable.`);
+  }
   failures.push(...checkFaceProfile(worldSrc, shots));
   failures.push(...checkLabelContrast(worldSrc));
   failures.push(...checkBlankTextures(world, candidates));
@@ -1257,6 +1471,40 @@ function selfTest() {
     assert(fTex.filter((f) => f.startsWith("[PROP_BLANK_CANVAS]")).length === 2, `(a14) blank & solid-only CanvasTextures must fail [PROP_BLANK_CANVAS] x2; got: ${fTex.join(" | ") || "(pass)"}`);
   }
 
+  // (a15) [L-MUS-044] ep4 kurma/rafia/jejak, rebuilt VERBATIM from
+  // kurma-di-pintu-pak-rt/world.ts (dates: SphereGeometry(0.032,10,8) scale
+  // (1,0.75,1.5), #6e3a1e, no maps; raffia: three box(0.36,0.008,0.02);
+  // prints: box(0.05,0.01,0.11) + adult box(0.09,0.01,0.22)).
+  const dateMatA15 = new THREE.MeshStandardMaterial({ color: "#6e3a1e", roughness: 0.7 });
+  const bungkusEp4 = synthGroup([
+    synthMesh(new THREE.BoxGeometry(0.35, 0.12, 0.25), "#b59f88", 0, 0.06, 0), // kraft bundle — a packet, legitimately a box
+    ...[[-0.09, 0], [0, 0.03], [0.09, -0.02]].map(([dx, dz]) => {
+      const d = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), dateMatA15);
+      d.scale.set(1, 0.75, 1.5); d.position.set(dx, 0.135, dz); return d;
+    }),
+    ...["#c63d28", "#f0b429", "#3a7a4a"].map((col, i) =>
+      synthMesh(new THREE.BoxGeometry(0.36, 0.008, 0.02), col, -0.08 + i * 0.08, 0.125, 0)),
+  ]);
+  const candBungkus = { id: "bungkus_kurma", kind: "wrapped bundle", shape: "kraft paper bundle, 3 dates + 'BUAT PAK RT' paper + colourful raffia string, 0.35x0.25 m", group: bungkusEp4, source: "registered" };
+  const fBungkusTex = checkHeroTexture(candBungkus);
+  assert(fBungkusTex.filter((f) => f.startsWith("[PROP_HERO_UNTEXTURED]")).length === 6, `(a15) ep4 bungkus_kurma must FAIL [PROP_HERO_UNTEXTURED] x6 (3 smooth dates + 3 flat raffia ribbons); got: ${fBungkusTex.join(" | ") || "(pass)"}`);
+  const fBungkusBox = checkOrganicBox(candBungkus);
+  assert(fBungkusBox.filter((f) => f.startsWith("[PROP_ORGANIC_BOX]")).length === 3, `(a15) ep4 bungkus_kurma must FAIL [PROP_ORGANIC_BOX] x3 (raffia ribbons, not the kraft bundle box); got: ${fBungkusBox.join(" | ") || "(pass)"}`);
+  const jejakEp4 = synthGroup([
+    ...[[-0.12, -0.18], [0.22, -0.02], [-0.22, 0.02], [0.14, -0.22]].map(([px, pz]) =>
+      synthMesh(new THREE.BoxGeometry(0.05, 0.01, 0.11), "#8a7355", px, 0.16, pz)),
+    synthMesh(new THREE.BoxGeometry(0.09, 0.01, 0.22), "#8a7355", 0.05, 0.025, 0.45),
+  ]);
+  const candJejak = { id: "tepung_jejak", kind: "flour spread", shape: "white flour patch 1.2 m wide + small child footprints + one adult footprint", group: jejakEp4, source: "registered" };
+  const fJejakBox = checkOrganicBox(candJejak);
+  assert(fJejakBox.filter((f) => f.startsWith("[PROP_ORGANIC_BOX]")).length === 5, `(a15) ep4 tepung_jejak must FAIL [PROP_ORGANIC_BOX] x5 (4 child + 1 adult slab prints); got: ${fJejakBox.join(" | ") || "(pass)"}`);
+  const fJejakTex = checkHeroTexture(candJejak);
+  assert(fJejakTex.filter((f) => f.startsWith("[PROP_HERO_UNTEXTURED]")).length === 5, `(a15) ep4 tepung_jejak must FAIL [PROP_HERO_UNTEXTURED] x5 (the slab prints are flat-colour boxes too — both tokens); got: ${fJejakTex.join(" | ") || "(pass)"}`);
+  // (a15b) The tokens stay distinct: a smooth date is NOT a box.
+  const dateOnly = synthGroup([(() => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), dateMatA15); d.scale.set(1, 0.75, 1.5); return d; })()]);
+  assert(checkOrganicBox({ id: "kurma_only", kind: "food", shape: "3 dates", group: dateOnly, source: "registered" }).length === 0, "(a15b) a smooth date sphere must NOT fail [PROP_ORGANIC_BOX] — it is not a box (only [PROP_HERO_UNTEXTURED])");
+  assert(checkHeroTexture({ id: "kurma_only", kind: "food", shape: "3 dates", group: dateOnly, source: "registered" }).length === 1, "(a15b) a smooth date sphere must fail [PROP_HERO_UNTEXTURED] x1");
+
   // (b) Synthetic POSITIVE controls — the fixed versions must PASS.
   const durianFixed = synthGroup([
     synthMesh(new THREE.BoxGeometry(0.5, 0.35, 0.4), "#d8c49a", 0, 0.95, 0),
@@ -1316,6 +1564,44 @@ function selfTest() {
   ]);
   const bSandal = checkFeatures({ id: "sandal_fixed", kind: "sandal", shape: "new green sandal with V straps, toe post and heel strap", group: sandalFixed, source: "registered" });
   assert(bSandal.length === 0, `(b) fixed sandal (sole+straps, contrasting) must PASS; got: ${bSandal.join(" | ")}`);
+  // (b) [L-MUS-044] Textured ellipsoid kurma (map + bump) + twisted-cylinder
+  // raffia + foot-shaped print (heel + toes, mapped) must PASS both tokens.
+  const texDateMat = new THREE.MeshStandardMaterial({ color: "#6e3a1e", roughness: 0.55 });
+  texDateMat.map = {}; texDateMat.bumpMap = {};
+  const kurmaTextured = synthGroup([
+    (() => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.032, 24, 18), texDateMat); d.scale.set(1, 0.75, 1.5); d.position.set(0, 0.135, 0); return d; })(),
+    ...["#c63d28", "#f0b429", "#3a7a4a"].map((col, i) => {
+      const s = synthMesh(new THREE.CylinderGeometry(0.004, 0.004, 0.36, 6), col, -0.08 + i * 0.08, 0.125, 0);
+      s.rotation.z = Math.PI / 2; return s;
+    }),
+  ]);
+  const candKurmaTex = { id: "bungkus_kurma", kind: "wrapped bundle", shape: "kraft paper bundle, 3 dates + 'BUAT PAK RT' paper + colourful raffia string, 0.35x0.25 m", group: kurmaTextured, source: "registered" };
+  const bKurmaTex = [...checkHeroTexture(candKurmaTex), ...checkOrganicBox(candKurmaTex)];
+  assert(bKurmaTex.length === 0, `(b) textured kurma + twisted-cylinder raffia must PASS both tokens; got: ${bKurmaTex.join(" | ")}`);
+  const printTexMat = new THREE.MeshStandardMaterial({ color: "#8a7355", roughness: 0.95 });
+  printTexMat.map = {};
+  const printShaped = synthGroup([
+    (() => { const h = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 8), printTexMat); h.scale.set(1, 0.15, 1.4); h.position.set(0, 0.005, -0.03); return h; })(),
+    ...[[-0.02, 0.045], [-0.007, 0.055], [0.007, 0.055], [0.02, 0.045]].map(([x, z]) => {
+      const t = new THREE.Mesh(new THREE.SphereGeometry(0.008, 8, 6), printTexMat);
+      t.scale.set(1, 0.4, 1.2); t.position.set(x, 0.004, z); return t;
+    }),
+  ]);
+  const candPrintTex = { id: "tepung_jejak", kind: "flour spread", shape: "white flour patch 1.2 m wide + small child footprints + one adult footprint", group: printShaped, source: "registered" };
+  const bPrintTex = [...checkHeroTexture(candPrintTex), ...checkOrganicBox(candPrintTex)];
+  assert(bPrintTex.length === 0, `(b) foot-shaped print (heel + toes, mapped) must PASS both tokens; got: ${bPrintTex.join(" | ")}`);
+  // (b2) [L-MUS-044] The reference builders in src/core/texturedProps.ts
+  // pass both tokens on the same ep4 candidate declarations.
+  const texturedMod = loadTsModule("src/core/texturedProps.ts");
+  const refBundle = new THREE.Group();
+  refBundle.add(texturedMod.createTexturedDate({ key: "selftest" }));
+  refBundle.add(texturedMod.createRaffiaStrand({ key: "selftest", length: 0.36 }));
+  const refPrintGroup = new THREE.Group();
+  refPrintGroup.add(texturedMod.createFootprint({ key: "selftest" }));
+  const bRefBundle = [...checkHeroTexture({ ...candBungkus, group: refBundle }), ...checkOrganicBox({ ...candBungkus, group: refBundle })];
+  assert(bRefBundle.length === 0, `(b2) reference builders (textured date + raffia strand) must PASS both tokens; got: ${bRefBundle.join(" | ")}`);
+  const bRefPrint = [...checkHeroTexture({ ...candJejak, group: refPrintGroup }), ...checkOrganicBox({ ...candJejak, group: refPrintGroup })];
+  assert(bRefPrint.length === 0, `(b2) reference builder (footprint) must PASS both tokens; got: ${bRefPrint.join(" | ")}`);
   const gapFixed = 1.445 - supportHeightAt([new THREE.Box3(new THREE.Vector3(-0.3, 1.125, -0.06), new THREE.Vector3(0.02, 1.445, 0.26))], -0.15, 0.1, 1.445);
   assert(gapFixed <= FLOAT_EPS, `(b) fixed chicken perch (y 1.445 on durian top 1.445) must PASS, gap ${gapFixed.toFixed(3)}`);
 
@@ -1332,11 +1618,44 @@ function selfTest() {
   const mugFails = Array.isArray(mug) ? mug : mug.failures;
   assert(mugFails.length === 0, `(d) gate must PASS mau-uduk-gak; got:\n${mugFails.join("\n")}`);
 
+  // (e) Per-episode readability waivers (PROP_READABILITY_WAIVERS precedent).
+  const wValid = normalizePropWaivers([{ prop: "papan_test", check: "BOARD_CLIPPED", reason: "backdrop" }]);
+  assert(wValid.length === 1 && wValid[0].valid, `(e) valid waiver must normalize valid; got: ${JSON.stringify(wValid)}`);
+  const wNoReason = normalizePropWaivers([{ prop: "papan_test", check: "BOARD_CLIPPED", reason: "  " }]);
+  assert(wNoReason.length === 1 && !wNoReason[0].valid, `(e) waiver without a reason must be invalid; got: ${JSON.stringify(wNoReason)}`);
+  const wBadCheck = normalizePropWaivers([{ prop: "papan_test", check: "PROP_FLOATING", reason: "x" }]);
+  assert(wBadCheck.length === 1 && !wBadCheck[0].valid, `(e) waiver with a non-waivable check must be invalid; got: ${JSON.stringify(wBadCheck)}`);
+  let threw = false;
+  try { normalizePropWaivers({ prop: "x" }); } catch { threw = true; }
+  assert(threw, `(e) non-array PROP_READABILITY_WAIVERS must throw (fail-closed)`);
+  // (e2) BOARD_CLIPPED waived: the (a8) half-out board fails without a waiver, waives with one.
+  const faceE2 = { propId: "board_test", mesh: boardA8, rec: { center: new THREE.Vector3(1.5, 1.5, 0) } };
+  const shotsE2 = [{ id: 1, a: 0, b: 30 }];
+  const evalCamE2 = () => ({ pos: [0, 1.5, 6], look: [0, 1.5, 0], fov: 50 });
+  const fBoardNoWaiver = checkBoards("test-ep", [faceE2], shotsE2, evalCamE2, {});
+  assert(fBoardNoWaiver.length === 1 && fBoardNoWaiver[0].startsWith("[BOARD_CLIPPED]"), `(e2) half-out board must FAIL [BOARD_CLIPPED] without a waiver; got: ${fBoardNoWaiver.join(" | ") || "(pass)"}`);
+  const wMapE2 = new Map([["board_test|BOARD_CLIPPED", { reason: "backdrop test", used: false }]]);
+  const waivedE2 = [];
+  const fBoardWaived = checkBoards("test-ep", [faceE2], shotsE2, evalCamE2, {}, wMapE2, waivedE2);
+  assert(fBoardWaived.length === 0 && waivedE2.length === 1 && waivedE2[0].startsWith("[BOARD_CLIPPED WAIVED]") && wMapE2.get("board_test|BOARD_CLIPPED").used, `(e2) waived board must report [BOARD_CLIPPED WAIVED] with no failure; got failures: ${fBoardWaived.join(" | ") || "(none)"}, waived: ${waivedE2.join(" | ") || "(none)"}`);
+  // (e3) PROP_NEVER_VISIBLE waived: a prop parked out of frame fails without a waiver, waives with one.
+  const hiddenGroup = synthGroup([synthMesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), "#8a3a2e", 50, 0.5, 0)]);
+  const rootE3 = new THREE.Group();
+  rootE3.add(hiddenGroup);
+  rootE3.updateMatrixWorld(true);
+  const candE3 = [{ id: "hidden_test", kind: "prop", group: hiddenGroup, source: "registered" }];
+  const fHiddenNoWaiver = checkNeverVisible("test-ep", candE3, shotsE2, evalCamE2, {}, rootE3);
+  assert(fHiddenNoWaiver.length === 1 && fHiddenNoWaiver[0].startsWith("[PROP_NEVER_VISIBLE]"), `(e3) out-of-frame prop must FAIL [PROP_NEVER_VISIBLE] without a waiver; got: ${fHiddenNoWaiver.join(" | ") || "(pass)"}`);
+  const wMapE3 = new Map([["hidden_test|PROP_NEVER_VISIBLE", { reason: "set-dressing test", used: false }]]);
+  const waivedE3 = [];
+  const fHiddenWaived = checkNeverVisible("test-ep", candE3, shotsE2, evalCamE2, {}, rootE3, wMapE3, waivedE3);
+  assert(fHiddenWaived.length === 0 && waivedE3.length === 1 && waivedE3[0].startsWith("[PROP_NEVER_VISIBLE WAIVED]") && wMapE3.get("hidden_test|PROP_NEVER_VISIBLE").used, `(e3) waived prop must report [PROP_NEVER_VISIBLE WAIVED] with no failure; got failures: ${fHiddenWaived.join(" | ") || "(none)"}, waived: ${waivedE3.join(" | ") || "(none)"}`);
+
   if (failures.length) {
     console.error(`[PROP_READABILITY SELF-TEST FAIL]\n${failures.join("\n")}`);
     return 1;
   }
-  console.log("[PROP_READABILITY SELF-TEST PASS] (a) 14 negative controls fail as required (smooth/floating durian, red-on-red comb, faceless cat, featureless lele, unlabeled pile, floating perch 1.11 m, clipped board, occluded ray, side-profile dialogue, low-contrast label, strapless sandal, same-colour sandal straps, blank/solid CanvasTextures); (b) 7 positive controls pass (spiky durian, cream chicken, lion-cat, lele, labeled pile, seated perch, fixed sandal); (c) old adu-sawer numbers fail the thresholds (gap 0.105, comb 24.0); (d) gate PASSES mau-uduk-gak.");
+  console.log("[PROP_READABILITY SELF-TEST PASS] (a) 15 negative controls fail as required (smooth/floating durian, red-on-red comb, faceless cat, featureless lele, unlabeled pile, floating perch 1.11 m, clipped board, occluded ray, side-profile dialogue, low-contrast label, strapless sandal, same-colour sandal straps, blank/solid CanvasTextures, ep4 kurma/rafia/jejak [PROP_HERO_UNTEXTURED]/[PROP_ORGANIC_BOX]); (b) 10 positive controls pass (spiky durian, cream chicken, lion-cat, lele, labeled pile, seated perch, fixed sandal, textured kurma + twisted-cylinder raffia, foot-shaped print, reference texturedProps builders); (c) old adu-sawer numbers fail the thresholds (gap 0.105, comb 24.0); (d) gate PASSES mau-uduk-gak; (e) waivers normalize + waive [BOARD_CLIPPED]/[PROP_NEVER_VISIBLE] with reason, ignore reason-less and non-waivable checks.");
   return 0;
 }
 

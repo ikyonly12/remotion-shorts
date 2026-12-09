@@ -18,6 +18,13 @@ Measured from words.json timing (reliable) and voice.wav pitch (advisory only):
                          or stress one word, so the line ships flat. Pre-gate v2 episodes (config/gate_baselines.json
                          `voice_acting`) are report-only for this check only.
 
+  [ACTING_WPS] waiver (per-episode, SHOT_CONTRAST_WAIVERS precedent): an episode may declare
+  `export const ACTING_WPS_WAIVER = { reason: "..." }` in its own story.ts. A valid waiver
+  excuses ONLY the slow side (wps < wps_min) and is reported as [ACTING_WPS WAIVED] with the
+  reason — never a silent PASS. No reason = ignored (still FAILs); a waiver on a WPS that
+  already passes warns as unused; a rushed WPS (> wps_max) still FAILs. wps_min itself is
+  never changed for one episode.
+
   python scripts/qa_voice_acting.py <slug>                 # gate a v2 episode (exit 1 on any error)
   python scripts/qa_voice_acting.py <slug> --report        # same, never fails (diagnostic)
   python scripts/qa_voice_acting.py --legacy-report        # measure every pre-v2 episode (old moods mapped), never fails
@@ -27,6 +34,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 import statistics
 import sys
 
@@ -134,6 +142,35 @@ def _group_lines(words: list[dict], v2: bool) -> list[dict]:
     return segs
 
 
+_WPS_WAIVER_RE = re.compile(
+    r"""export\s+const\s+ACTING_WPS_WAIVER\s*=\s*\{\s*reason\s*:\s*(?:"([^"\\]*)"|'([^'\\]*)')"""
+)
+
+
+def load_wps_waiver(story_path: pathlib.Path) -> tuple[str | None, bool]:
+    """Read the per-episode [ACTING_WPS] waiver from the episode's own story.ts.
+
+    Follows the SHOT_CONTRAST_WAIVERS precedent (qa_shot_contrast.mjs, L-MUS-017):
+    the declaration lives in the episode's file, not in a shared config, so no episode
+    slug ever leaks into scripts/. Returns (reason, declared): reason is None when there
+    is no declaration at all; declared is True when the const is present but its reason
+    is missing/empty — such a waiver is not auditable, so the caller must ignore it
+    (still FAIL) and warn. The reason must be a single-line string without its own
+    quote character; the gate never executes story.ts, it only regex-matches the const
+    (the same `export const X = ...` regex pattern check_and_render.py already uses
+    for TOTAL). Fail-closed: any read/parse problem means "no waiver".
+    """
+    try:
+        text = story_path.read_text(encoding="utf-8")
+    except OSError:
+        return None, False
+    m = _WPS_WAIVER_RE.search(text)
+    if not m:
+        return None, False
+    reason = (m.group(1) if m.group(1) is not None else m.group(2) or "").strip()
+    return (reason if reason else None), True
+
+
 def evaluate(voice_dir: pathlib.Path, *, legacy: bool = False, f0: bool = True, dcfg: dict | None = None,
              no_voc_report_only: bool = False) -> tuple[list[str], list[str], dict]:
     dcfg = dcfg or VD.load_config()
@@ -166,14 +203,24 @@ def evaluate(voice_dir: pathlib.Path, *, legacy: bool = False, f0: bool = True, 
     stats: dict = {"words": len(words), "lines": len(segs), "wps": round(wps, 2), "max_gap": round(max_gap, 2), "end_s": round(end, 1)}
 
     if not legacy:
+        waiver_reason, waiver_declared = load_wps_waiver(voice_dir.parent / "story.ts")
         if wps > g["wps_max"]:
             errors.append(f"[ACTING_WPS] {wps:.2f} words/s > {g['wps_max']} — rushed. Shorten the text or add pauses; the compiler already caps speed at {dcfg['limits']['speed_max']}")
         if wps < g["wps_min"]:
-            errors.append(f"[ACTING_WPS] {wps:.2f} words/s < {g['wps_min']} — dragging; trim pauses or lengthen the lines")
+            if waiver_reason:
+                warns.append(f"[ACTING_WPS WAIVED] {wps:.2f} words/s < {g['wps_min']} — {waiver_reason}")
+                stats["wps_waived"] = True
+                stats["wps_waiver_reason"] = waiver_reason
+            else:
+                if waiver_declared:
+                    warns.append("[ACTING_WPS] ACTING_WPS_WAIVER declared in story.ts without a reason — ignored (a waiver without a reason is not auditable)")
+                errors.append(f"[ACTING_WPS] {wps:.2f} words/s < {g['wps_min']} — dragging; trim pauses or lengthen the lines")
         elif wps < g["wps_warn_min"]:
             warns.append(f"[ACTING_WPS] {wps:.2f} words/s is on the slow side (soft band {g['wps_warn_min']}-{g['wps_warn_max']}); fine only if the story needs the weight — shorts die when they drag")
         elif wps > g["wps_warn_max"]:
             warns.append(f"[ACTING_WPS] {wps:.2f} words/s is on the fast side (soft band {g['wps_warn_min']}-{g['wps_warn_max']}); check articulation by ear")
+        if waiver_reason and wps >= g["wps_min"]:
+            warns.append(f"[ACTING_WPS] waiver declared in story.ts but WPS {wps:.2f} already passes the {g['wps_min']} floor — waiver unused")
         if end > g["max_runtime_s"]:
             errors.append(f"[ACTING_RUNTIME] speech ends at {end:.1f}s > {g['max_runtime_s']}s — cut words from the script; do not speed the voice up")
         if max_gap > g["max_gap_s"]:
@@ -612,6 +659,39 @@ def self_test() -> int:
                 assert "[ACTING_GAP]" not in tags(e), f"audible tag audio in the gap must not fail [ACTING_GAP], got {e}"
                 e, _, _ = evaluate(gap_fixture(dg2, audible=False), f0=False)
                 assert "[ACTING_GAP]" in tags(e), f"true silence in the gap must still fail [ACTING_GAP], got {e}"
+
+            # [ACTING_WPS] waiver (per-episode declaration in story.ts, SHOT_CONTRAST_WAIVERS
+            # precedent): a waived slow episode reports WAIVED, not FAIL; without a waiver
+            # (or without a reason) the same timing still FAILs; a waiver on passing WPS
+            # warns as unused.
+            def waiver_case(d: str, slow: bool, waiver: str | None) -> pathlib.Path:
+                # Slow the whole synthesis (words AND wav stay in sync): scaling words.json
+                # alone would desync it from voice.wav and trip [ACTING_GAP] on real silence.
+                fetch = TD.fake_fetch_factory(sec_per_char=0.09) if slow else TD.fake_fetch_factory()
+                vd = build(d, v3ep, fetch)
+                if waiver is not None:
+                    (vd.parent / "story.ts").write_text(
+                        "export const ACTING_WPS_WAIVER = {\n"
+                        f"  reason: '{waiver}',\n"
+                        "};\n",
+                        encoding="utf-8",
+                    )
+                return vd
+
+            with tempfile.TemporaryDirectory() as dw1, tempfile.TemporaryDirectory() as dw2, tempfile.TemporaryDirectory() as dw3, tempfile.TemporaryDirectory() as dw4:
+                e, _, st = evaluate(waiver_case(dw1, slow=True, waiver=None), f0=False)
+                assert st["wps"] < dcfg["acting_gate"]["wps_min"], st
+                assert "[ACTING_WPS]" in tags(e), f"slow episode without a waiver must fail [ACTING_WPS], got {e}"
+                e, w, st = evaluate(waiver_case(dw2, slow=True, waiver="Keputusan user 2026-12-09 (gas rekomendasi, opsi A): WPS diterima demi artikulasi jelas."), f0=False)
+                assert not e, f"waived slow episode must pass, got {e}"
+                assert "[ACTING_WPS WAIVED]" in tags(w), f"waiver must be reported WAIVED, got {w}"
+                assert st.get("wps_waived") is True, st
+                e, w, _ = evaluate(waiver_case(dw3, slow=True, waiver=""), f0=False)
+                assert "[ACTING_WPS]" in tags(e), f"waiver without a reason must be ignored (still fail), got {e}"
+                assert any("without a reason" in x for x in w), f"empty-reason waiver must warn, got {w}"
+                e, w, _ = evaluate(waiver_case(dw4, slow=False, waiver="Keputusan user 2026-12-09 (gas rekomendasi, opsi A): WPS diterima demi artikulasi jelas."), f0=False)
+                assert not e, f"passing episode must pass, got {e}"
+                assert any("waiver unused" in x for x in w), f"waiver on passing WPS must warn as unused, got {w}"
     print("[ACTING GATE SELF-TEST PASS] directed audio passes; engine-ignores-direction (spread collapses), rushed, too long, stale audio, missing pause, wrong engine meta and inverted pace each fail with their own tag; high-emotion lines without a vocalization tag fail [ACTING_NO_VOCALIZATION] ([pause] does not count) and pre-gate episodes are report-only for it; [ACTING_GAP] listens to the wav, so audible tag audio in a word gap is not dead air but true silence still fails; [ACTING_PACE] (L175) compares v2 lines only and fails only a material inversion (clear 1.40x/0.55x inversions fail, a 1.03x noise-level inversion only warns, all-v2 and mixed v3/v2 controls pass, wild v3 rates cannot move the verdict).")
     return 0
 

@@ -1,0 +1,16 @@
+{
+  "category": "gate_false_positive",
+  "defect_class": "CHANNEL_RUNTIME_NO_WAIVER_PATH",
+  "enforced_by_gate": "scripts/qa_story_variety.mjs -> scripts/lib/variety_rules.mjs evaluate() [CHANNEL_RUNTIME]",
+  "gate_change": "scripts/lib/variety_rules.mjs (this commit): evaluate() takes optional 5th arg waivers={runtime}; new parseRuntimeWaiver(storyTsText) reads `export const CHANNEL_RUNTIME_WAIVER = { reason }` from the episode's own story.ts (regex only, never executes it); scripts/qa_story_variety.mjs reads it via readRuntimeWaiver() and passes it through. A valid waiver excuses ONLY the short side (runtime below the channel band) and is reported as [CHANNEL_RUNTIME WAIVED] with the reason, never a silent PASS; a waiver without a reason is ignored (still FAIL); a runtime above the band still FAILs; a waiver on an already-passing runtime warns unused. Channel band 50-70s in config/channels.json NOT changed. Self-test: 6 new runtime-waiver checks (short+valid→WAIVED, short+empty→FAIL, long+waiver→FAIL, in-band+waiver→unused warn) + CHANNEL_RUNTIME measured control (durationS 30).",
+  "id": "L-MUS-040_RUNTIME_WAIVER",
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "qa_evidence": "2026-12-09 kurma-di-pintu-pak-rt restruktur Opsi A: 44,09 dtk (format 35-52 dtk mengizinkan) vs band channel 50-70 dtk → [CHANNEL_RUNTIME] FAIL, padahal cacat nyata (TEMPLATE_TOO_SIMILAR 0,73 vs ep 3) SUDAH diperbaiki ke 0,37 — gate tidak punya jalur waiver sama sekali (grep qa_story_variety.mjs: tidak ada 'waiver'). User approve dual waiver 2026-12-09 23:27 WIB ('gas yang terbaik aja bos'): WPS 2,26 + runtime 44,1 dtk. Preseden: WPS waiver mechanism commit 85fcda4 (ACTING_WPS_WAIVER, SHOT_CONTRAST_WAIVERS L-MUS-017). Sistemik: format mengizinkan 35-52 dtk tapi channel menuntut 50-70 dtk — irisannya cuma 50-52 dtk; episode 50,09 dtk lolos, restruktur 44,09 dtk jatuh di luar irisan. Bukan kesalahan eksekusi — tegangan format-vs-channel, hutang root-fix pasca-ep 4.",
+  "recurrence": 1,
+  "rule": "When a gate has no waiver path at all and the defect it flags is a threshold artifact (not a real craft defect), build the per-episode waiver mechanism following the SHOT_CONTRAST_WAIVERS precedent before waiving anything: declaration in the episode's own file with a mandatory reason, reported WAIVED never silent PASS, excusing only the side the case needs, thresholds never changed, self-test controls for valid/empty/long-side/unused. Never waive by editing a threshold or by a silent pass.",
+  "severity": "medium",
+  "status": "active",
+  "weight": 1.0
+}

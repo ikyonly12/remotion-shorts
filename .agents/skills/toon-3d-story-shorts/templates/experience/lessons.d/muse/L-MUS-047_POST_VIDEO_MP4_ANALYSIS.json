@@ -1,0 +1,16 @@
+{
+  "category": "process",
+  "defect_class": "POST_VIDEO_ANALYSIS_STEP_NEVER_RUN",
+  "enforced_by_gate": "scripts/qa_postvideo.mjs [PREV_EPISODE_UNCLOSED]",
+  "gate_change": "commit 5f1ce45: scripts/qa_postvideo.mjs (new gate; wired FIRST in preflight_unified.mjs; FAILs until previous episode has critique + learn trace + defects.json + evaluation doc)",
+  "id": "L-MUS-047_POST_VIDEO_MP4_ANALYSIS",
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "qa_evidence": "2026-12-10 evaluasi ep4. Playbook SUDAH punya Stage 6.5 'Multimodal MP4 Critique (NEVER Skip!)' + §5B 'Learn AFTER delivery (≤24 h)' — tapi ep 4 TIDAK PUNYA critique record, TIDAK ADA defects.json, TIDAK ADA --mode learn, TIDAK ADA entri Stage 6.5 di comms/muse.md; out/qa/kurma-di-pintu-pak-rt/mp4_qa/ hanya berisi metrik otomatis short_qa.py. SEMUA cacat dalam evaluasi ini (walk beku, kick tak terlihat, hero prop datar, judul S13 tak terbaca, label tertutup, kaki di luar frame, kertas petunjuk kosong, god rays hilang) terlihat di MP4 FINAL dan lolos preflight 25/25 + checklist stills 61/61 + 26/26 hijau. User yang menemukannya dengan MENONTON video (voice note 02:43-02:44 WIB) — sistem tidak pernah menontonnya. Aturan user 2026-12-10 02:44 WIB: habis bikin video, TONTON + ANALISIS lagi video finalnya dan temukan masalahnya.",
+  "recurrence": 1,
+  "rule": "After EVERY episode delivery, before the next episode's world build: watch the final mp4 end-to-end (or extract per-shot mids + motion sequences for walks/kicks/cutaways), write defects.json + an evaluation doc, run --mode critique + --mode learn, and root-cause every defect found into a lesson + a gate/check fix. The close is DONE only when the critique record + learn + defects.json + evaluation doc exist and are linked in comms; 'watched it' without a written record = skipped. Findings feed the NEXT episode's build (walk-phase, texture, kick, text-hold checks) — the next episode's world builder must read the previous evaluation before building.",
+  "severity": "high",
+  "status": "active",
+  "weight": 1.0
+}

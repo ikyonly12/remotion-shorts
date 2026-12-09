@@ -63,6 +63,9 @@ import { loadTsModule } from "./qa_world_audit.mjs";
 //   [DEPTH_FOREGROUND] foreground_prop, [DEPTH_LAYERS] depth_layers,
 //   [PROP_REAL_CONTENT] hero_prop_real_content, [NO_VISIBLE_TWINS] no_visible_twins,
 //   [LIGHT_PAIR_IN_FRAME] light_pair_in_frame.
+//   [HERO_PROP_TEXTURED] hero_prop_textured, [LIGHT_EFFECT_VISIBLE] light_effect_visible,
+//   [FEET_VISIBLE] feet_visible, [HERO_PROP_FULLY_VISIBLE] hero_prop_fully_visible,
+//   [NO_FACE_OCCLUSION_HELD_PROP] no_face_occlusion_by_held_prop, [CLUE_TEXT_RENDERS] clue_text_renders.
 const COMMON_CHECKS = [
   { id: "text_readable", must: "see", text: "All text / signs in frame read correctly — not mirrored, not cut at the frame edge." },
   { id: "hero_visible", must: "see", text: "Speaking / hero character's WHOLE FACE visible — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member. A single visible eye or a half-face does NOT pass (hampir-menang: 6 of 7 'pass' verdicts were wrong on this lax reading). Per-shot verdicts below enforce this per shot, not per location." },
@@ -157,6 +160,61 @@ function compactPrompt(text, maxLen = 96) {
   return s.length <= maxLen ? s : `${s.slice(0, maxLen - 3)}...`;
 }
 
+// ---- L-MUS-044 / L-MUS-048 per-shot detection (evaluasi ep 4, §10 P2.1/P2.3/P6) ----
+// Every new check below is CONDITIONAL: it is only generated when the
+// episode's own data declares the feature. An old episode without the
+// feature gets no check at all (never a false FAIL). The detectors read
+// only story.ts + breakdown.ts (+ FORMAT.json next to story.ts for the
+// episode-level light declaration) — world.ts is never loaded here.
+//   hero_prop_textured / hero_prop_fully_visible: the shot subject is a
+//     declared hero prop (role "hero", kind not house/shop for texture;
+//     a house/shop front is a building, not a prop — its texture is
+//     covered by depth_layers), OR an undeclared subject the beat
+//     explicitly names as a MACRO ("S10 MACRO tali rafia") — the
+//     breakdown of kurma ep 4 never declares tali_rafia / jejak_kaki_kecil
+//     as props, but beat 7's beatIntent names both macros. Animals and
+//     crowd-like subjects (antrean/kerumunan/warga/rombongan/...) are
+//     never props. Cutaway scenes are excluded (the diorama board is
+//     covered by the cutaway checks, not by prop-texture language).
+//   light_effect_visible: the episode declares a light effect —
+//     FORMAT.json (series_note etc.) for the whole episode, or a beat's
+//     label/beatIntent for that beat — AND the shot's light is daylight
+//     ("day"/"golden") AND the scene is not a cutaway (world.ts sets
+//     godRaysOpacity 0 for cutaway). A bare light:"day" NEVER declares
+//     the effect by itself: daylight without a declared effect gets no
+//     check. (kurma ep 4: FORMAT.json series_note declares
+//     "god rays/volumetric" for the morning; world.ts applies
+//     godRaysOpacity ~0.55 to every non-cutaway day shot S7–S17.)
+//   feet_visible: (a) shot.mode walk/run; (b) the shot's beat has an
+//     actorMotions walk/run for the shot's subject AND the shot's length
+//     matches the motion duration within 8 frames (builders time a walk
+//     to fill its shot — kurma S7 62f = 2.07s, S15 50f = 1.67s); (c) the
+//     beat is a feet/flour/footprint gag (label/beatIntent + a
+//     requiredInFrameProps id both match kaki/tepung/jejak/...) and the
+//     shot subject is the actor (kurma S9: "Tepungnya keinjak...").
+//     A shot whose duration does NOT match its beat's walk gets no check
+//     from (b) — the reviewer is never asked to judge feet on a shot
+//     where the actor stands still.
+//   no_face_occlusion_by_held_prop: the shot's beat says an actor holds
+//     something (beatIntent/label: memegang/membawa/mengangkat/menenteng/
+//     menggenggam/menjinjing/menggendong) and the shot subject is an
+//     actor or a holdable prop (kertas/papan/kotak/hp/ember/...). The
+//     signal is sparse by design (3 beats repo-wide): no holding verb,
+//     no check. Builders: write "memegang <prop>" in the beatIntent
+//     whenever an actor holds a prop, or this check cannot fire.
+//   clue_text_renders: the shot subject itself is a paper/note-like
+//     clue prop (kertas/sobekan/checklist/catatan/note/paper/surat/
+//     amplop/bungkus/pesan/tulisan/dokumen). A beat labelled "Petunjuk"
+//     alone is NOT enough: kurma S10/S11 are visual clues (rafia,
+//     footprints) with no text to render — only S5/S14 carry clue text.
+const LIGHT_EFFECT_RE = /god[- ]?rays?|volumetric|light[- ]?rays?|sun[- ]?rays?|sunbeams?|berkas cahaya|sinar (matahari|pagi)/i;
+const DAY_LIGHTS = new Set(["day", "golden"]);
+const HOLD_VERB_RE = /memegang|membawa|mengangkat|menenteng|menggenggam|menjinjing|menggendong/i;
+const HOLDABLE_PROP_RE = /kertas|sobekan|checklist|catatan|note|paper|surat|amplop|papan|kotak|buku|hp|phone|ponsel|ember|tas|keranjang|nampan|payung|bungkus|paket/i;
+const CLUE_PAPER_RE = /kertas|sobekan|checklist|catatan|note|paper|surat|amplop|bungkus|pesan|tulisan|dokumen/i;
+const FEET_GAG_RE = /kaki|tepung|jejak|footprint|telapak/i;
+const CROWD_SUBJECT_RE = /antrean|kerumunan|crowd|warga|rombongan|jamaah|penonton|perayaan/i;
+
 function cmdInit(args) {
   const breakdownPath = args["--breakdown"];
   const storyPath = args["--story"];
@@ -216,9 +274,37 @@ function cmdInit(args) {
         for (const pa of b.passiveActors ?? []) if (pa.id) actorIds.add(pa.id);
       }
       const propKinds = new Map();
+      const heroPropIds = new Set();
       for (const loc of breakdown.locations ?? []) {
-        for (const pr of [...(loc.heroProps ?? []), ...(loc.ambientProps ?? [])]) propKinds.set(pr.id, pr.kind);
+        for (const pr of [...(loc.heroProps ?? []), ...(loc.ambientProps ?? [])]) {
+          propKinds.set(pr.id, pr.kind);
+          if (pr.role === "hero") heroPropIds.add(pr.id);
+        }
       }
+      // L-MUS-044/048: beat lookup for the per-shot detectors below.
+      // SHOT_BEATS is optional (legacy stories lack it) — without it the
+      // beat-derived checks (light/feet/held-prop) simply do not fire;
+      // the subject-derived checks (texture/fully-visible/clue-text)
+      // still work from the subject id alone.
+      const beatsById = new Map();
+      for (const b of breakdown.beats ?? []) beatsById.set(b.id, b);
+      const shotBeats = storyMod.SHOT_BEATS ?? {};
+      const beatOfShot = (sh) => {
+        const bid = shotBeats[sh.id] ?? shotBeats[String(sh.id)];
+        if (bid == null) return undefined;
+        return beatsById.get(Number(bid)) ?? beatsById.get(bid);
+      };
+      const beatText = (b) => `${b.label ?? ""} ${b.beatIntent ?? ""}`;
+      // L-MUS-044: episode-level light declaration lives in FORMAT.json
+      // next to story.ts (kurma: series_note "pagi TAMBAH light ray ...
+      // (god rays/volumetric)"). Absent file / no match => beat level only.
+      let formatDeclaresLight = false;
+      try {
+        const fmtPath = path.join(path.dirname(path.resolve(storyPath)), "FORMAT.json");
+        if (fs.existsSync(fmtPath)) formatDeclaresLight = LIGHT_EFFECT_RE.test(fs.readFileSync(fmtPath, "utf8"));
+      } catch { /* no FORMAT.json — beat-level declaration only */ }
+      const beatDeclaresLight = new Map();
+      for (const b of breakdown.beats ?? []) beatDeclaresLight.set(b.id, LIGHT_EFFECT_RE.test(beatText(b)));
       for (const sh of storyShots) {
         const isActor = actorIds.has(sh.subject);
         const kind = propKinds.get(sh.subject);
@@ -244,6 +330,69 @@ function cmdInit(args) {
         const wideOutdoor = /street|bend|lapangan|gang|jalan/.test(sh.scene ?? "") && (sh.light === "day" || sh.light === "golden");
         if (wideOutdoor) {
           shotChecks.push({ id: "no_pole_tip_at_edge", must: "not-see", text: compact ? `S${sh.id}: no cut-off utility pole/cable tip at edge.` : `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'): NO pole / crossarm / cable tip cut off at the frame edge — every pole in or near the frame is either FULLY visible (pole + crossarm + base) or FULLY out of frame. A lone black stick/tip peeking in at the top edge = FAIL (L-MUS-010; mau-uduk-gak f758 top-right). Check BOTH the mid-shot still and a u≈0.05/u≈0.95 still — the pole may enter the frame as the camera moves.`, verdict: null, frame: null, note: "" });
+        }
+        // L-MUS-044 (P2.1) + L-MUS-048 (P6): per-shot checks below.
+        // cmdCheck already enforces ANY generated check (verdict + frame
+        // inside the shot's range; fail blocks GREEN), so no cmdCheck
+        // change is needed. All six are conditional — see the detector
+        // notes above cmdInit.
+        const beat = beatOfShot(sh);
+        const isCutaway = /cutaway/i.test(sh.scene ?? "");
+        const subjKind = propKinds.get(sh.subject);
+        const isCrowdOrAnimal = (sh.subject && CROWD_SUBJECT_RE.test(sh.subject)) || subjKind === "animal";
+        // Undeclared macro subject: the beat names this exact subject as
+        // a MACRO (kurma beat 7: "S10 MACRO tali rafia", "S11 MACRO
+        // jejak kaki kecil") — the only machine-readable link for props
+        // the breakdown never declares.
+        const macroNamed = Boolean(
+          beat && /macro/i.test(beatText(beat)) && sh.subject &&
+          beatText(beat).toLowerCase().includes(sh.subject.replace(/_/g, " ")),
+        );
+        const isHeroProp = heroPropIds.has(sh.subject);
+        const isUndeclaredPropShot = !isActor && sh.subject != null && !propKinds.has(sh.subject) && macroNamed;
+        // P2.1 hero_prop_textured: hero prop (not a building front) or
+        // undeclared macro prop; never cutaway, crowd, or animal.
+        if (!isCutaway && !isCrowdOrAnimal && ((isHeroProp && subjKind !== "house" && subjKind !== "shop") || isUndeclaredPropShot)) {
+          shotChecks.push({ id: "hero_prop_textured", must: "see", text: compact ? `S${sh.id} ('${sh.subject}'): hero prop bertekstur nyata (crop 1:1).` : `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'): hero prop menunjukkan tekstur nyata pada crop 1:1 — bump / kerut / serat terbaca di still — bukan permukaan halus datar (bola mulus tanpa kerut) atau kotak pipih (rafia / jejak berbentuk balok). Periksa pada crop 1:1 makro dari still shot INI (L-MUS-044; [HERO_PROP_TEXTURE]).`, verdict: null, frame: null, note: "" });
+        }
+        // P2.3 light_effect_visible: declared effect + daylight + not cutaway.
+        if (!isCutaway && DAY_LIGHTS.has(sh.light) && (formatDeclaresLight || (beat && beatDeclaresLight.get(beat.id)))) {
+          shotChecks.push({ id: "light_effect_visible", must: "see", text: compact ? `S${sh.id}: efek cahaya yang dideklarasikan (god rays/volumetric) terlihat di still.` : `Shot ${sh.id} (f ${sh.a}–${sh.b}): efek cahaya yang dideklarasikan (god rays / volumetric) benar-benar terlihat di still — berkas cahaya / kabut terang terbaca di layar, bukan sekadar label di story.ts / FORMAT.json. Jika framing shot ini tidak bisa menunjukkan efeknya (CU wajah ketat / makro tanpa latar), tandai n/a dengan catatan — jangan pass (L-MUS-044; [LIGHT_EFFECT_VISIBLE]).`, verdict: null, frame: null, note: "" });
+        }
+        // P6 feet_visible: shot mode walk/run, or the beat's walk motion
+        // fills this shot (duration match ±8f), or a feet/flour/footprint
+        // gag beat with this actor as subject.
+        let feetVisible = /^(walk|run)$/.test(sh.mode ?? "");
+        if (beat && Array.isArray(beat.actorMotions)) {
+          for (const m of beat.actorMotions) {
+            if ((m.mode === "walk" || m.mode === "run") && m.id === sh.subject && typeof m.durationSec === "number") {
+              if (Math.abs((sh.b - sh.a) - m.durationSec * 30) <= 8) feetVisible = true;
+            }
+          }
+        }
+        if (beat && isActor && FEET_GAG_RE.test(beatText(beat)) && (beat.requiredInFrameProps ?? []).some((p) => FEET_GAG_RE.test(p))) feetVisible = true;
+        if (feetVisible) {
+          shotChecks.push({ id: "feet_visible", must: "see", text: compact ? `S${sh.id} ('${sh.subject}'): kaki terlihat di frame dan tampak sedang melangkah.` : `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'): kaki terlihat di frame dan tampak sedang melangkah — telapak naik-turun bergantian, bukan kaki lurus paralel membeku seperti tongkat; kaki tidak terpotong keluar frame. Verifikasi pada still dari shot INI — bila aktor tidak berjalan di shot ini, tandai n/a dengan catatan (L-MUS-043/048; [FEET_VISIBLE]).`, verdict: null, frame: null, note: "" });
+        }
+        // P6 hero_prop_fully_visible: hero prop subject (any kind,
+        // including a building front) or undeclared macro prop; never
+        // cutaway, crowd, or animal.
+        if (!isCutaway && !isCrowdOrAnimal && (isHeroProp || isUndeclaredPropShot)) {
+          shotChecks.push({ id: "hero_prop_fully_visible", must: "see", text: compact ? `S${sh.id} ('${sh.subject}'): hero prop SEPENUHNYA di frame.` : `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'): hero prop SEPENUHNYA di frame — tidak tertutup kaki / tangan / badan karakter, tidak terpotong tepi frame (L-MUS-048; [HERO_PROP_FULLY_VISIBLE]).`, verdict: null, frame: null, note: "" });
+        }
+        // P6 no_face_occlusion_by_held_prop: the beat says an actor
+        // holds something and this shot's subject is an actor or the
+        // held prop itself. Per-shot (NOT common): a location-level
+        // check cannot say WHICH shot's face is covered (kurma S14).
+        if (beat && HOLD_VERB_RE.test(beatText(beat)) && (isActor || (sh.subject && HOLDABLE_PROP_RE.test(sh.subject)))) {
+          shotChecks.push({ id: "no_face_occlusion_by_held_prop", must: "not-see", text: compact ? `S${sh.id}: prop yang dipegang tidak menutupi wajah pembicara.` : `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'): prop yang dipegang (kertas / papan / kotak) TIDAK menutupi mulut / dagu / wajah pembicara — wajah pembicara tetap terbaca penuh; bila prop menutupi wajah, kecilkan atau geser ke dada (L-MUS-048; [NO_FACE_OCCLUSION_HELD_PROP]).`, verdict: null, frame: null, note: "" });
+        }
+        // P6 clue_text_renders: the shot subject IS a paper/note-like
+        // clue prop. Per-shot (NOT common): a "Petunjuk" beat label
+        // alone is not enough — visual clues (rafia, footprints) carry
+        // no text. Only shots whose subject is the text-bearing prop.
+        if (sh.subject && CLUE_PAPER_RE.test(sh.subject) && !isCutaway) {
+          shotChecks.push({ id: "clue_text_renders", must: "see", text: compact ? `S${sh.id} ('${sh.subject}'): teks pada clue terbaca di still.` : `Shot ${sh.id} (f ${sh.a}–${sh.b}, subject '${sh.subject}'): teks pada clue (kertas / catatan / checklist) benar-benar terbaca di still — kata / angka / coretan terbaca, bukan placeholder kosong ('1. ..', '...', garis coretan) (L-MUS-048; [CLUE_TEXT_RENDERS]).`, verdict: null, frame: null, note: "" });
         }
         shots.push({
           id: sh.id, a: sh.a, b: sh.b, subject: sh.subject ?? "",
@@ -486,6 +635,170 @@ function cmdSelfTest() {
     check("check: n/a without a note is INCOMPLETE (exit 1)", cmdCheck({ _: [write(mk([pass("text_readable"), na("lot_access", "")], [pass("hero_visible")]))] }) === 1);
     check("check: null verdict is INCOMPLETE (exit 1)", cmdCheck({ _: [write(mk([{ id: "text_readable", must: "see", text: "t", verdict: null, frame: null, note: "" }], [pass("hero_visible")]))] }) === 1);
     check("check: fail verdict still blocks GREEN (exit 1)", cmdCheck({ _: [write(mk([{ id: "text_readable", must: "see", text: "t", verdict: "fail", frame: 50, note: "cut" }], [pass("hero_visible")]))] }) === 1);
+    // 4. L-MUS-044/048 per-shot checks (evaluasi ep 4, P2.1/P2.3/P6):
+    // synthetic fixtures in tmp (import-free .ts, so loadTsModule can
+    // read them) + the real kurma episode when present.
+    const NEW_IDS = ["hero_prop_textured", "light_effect_visible", "feet_visible", "hero_prop_fully_visible", "no_face_occlusion_by_held_prop", "clue_text_renders"];
+    const newIdsOf = (gen, shotId) => (gen.shots.find((s) => s.id === shotId)?.checks ?? []).filter((c) => NEW_IDS.includes(c.id)).map((c) => c.id).sort();
+    const expectNew = (label, gen, expected) => {
+      for (const [shotId, ids] of Object.entries(expected)) {
+        check(`${label}: S${shotId} new checks = [${ids.join(", ")}]`, JSON.stringify(newIdsOf(gen, Number(shotId))) === JSON.stringify([...ids].sort()));
+      }
+    };
+    const fixtureDir = path.join(tmp, "fixture-a");
+    fs.mkdirSync(fixtureDir, { recursive: true });
+    fs.writeFileSync(path.join(fixtureDir, "breakdown.ts"), `
+export const STORY_BREAKDOWN = {
+  title: "Fixture With Features",
+  locations: [{ id: "loc_a", name: "Loc A", heroProps: [
+    { id: "bungkus_fixture", role: "hero", kind: "prop", x: 0, y: 0, z: 0, radius: 0.2, height: 0.2 },
+    { id: "tepung_fixture", role: "hero", kind: "prop", x: 0, y: 0, z: 0, radius: 0.6, height: 0.05 },
+    { id: "sobekan_fixture", role: "hero", kind: "prop", x: 0, y: 1.2, z: 0, radius: 0.2, height: 0.3 },
+    { id: "rumah_fixture", role: "hero", kind: "house", x: 5, y: 0, z: -5, radius: 2, height: 3 },
+    { id: "kucing_fixture", role: "hero", kind: "animal", x: 1, y: 0, z: 0, radius: 0.2, height: 0.3 },
+  ], ambientProps: [] }],
+  beats: [
+    { id: 1, label: "Hook", locationId: "loc_a", beatIntent: "Pembuka.", speakingActor: { id: "pak_rt", pos: [0, 0, 0] } },
+    { id: 2, label: "Jalan Pagi", locationId: "loc_a", beatIntent: "Pak RT jalan pagi (god rays) ke arah tetangga.", actorMotions: [{ id: "pak_rt", mode: "walk", from: [0, 0, 0], to: [0, 0, -2], durationSec: 2.0 }], passiveActors: [{ id: "pak_rt", pos: [0, 0, 0] }] },
+    { id: 3, label: "Tepung Keinjak", locationId: "loc_a", beatIntent: "Pak RT menunduk melihat kaki sendiri bertepung.", speakingActor: { id: "pak_rt", pos: [0, 0, 0] }, requiredInFrameProps: ["tepung_fixture"] },
+    { id: 4, label: "Petunjuk Makro", locationId: "loc_a", beatIntent: "S6 MACRO tali rafia warna-warni; S7 MACRO jejak kaki kecil.", requiredInFrameProps: ["bungkus_fixture", "tepung_fixture"] },
+    { id: 5, label: "Sobekan + CTA", locationId: "loc_a", beatIntent: "S9 walk Pak RT memegang kertas (god rays).", actorMotions: [{ id: "pak_rt", mode: "walk", from: [0, 0, 0], to: [0, 0, -2], durationSec: 1.67 }], passiveActors: [{ id: "pak_rt", pos: [0, 0, 0] }], requiredInFrameProps: ["sobekan_fixture"] },
+  ],
+};
+`, "utf8");
+    fs.writeFileSync(path.join(fixtureDir, "story.ts"), `
+export const SHOT_BEATS = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 4, 6: 4, 7: 4, 8: 4, 9: 5, 10: 5, 11: 1, 12: 5 };
+export const SHOTS = [
+  { id: 1, a: 0, b: 60, light: "night", scene: "jalan", subject: "pak_rt" },
+  { id: 2, a: 60, b: 120, light: "day", scene: "jalan", subject: "pak_rt" },
+  { id: 3, a: 120, b: 180, light: "day", scene: "jalan", subject: "pak_rt" },
+  { id: 4, a: 180, b: 240, light: "day", scene: "jalan", subject: "bungkus_fixture" },
+  { id: 5, a: 240, b: 300, light: "day", scene: "jalan", subject: "rumah_fixture" },
+  { id: 6, a: 300, b: 360, light: "day", scene: "jalan", subject: "tali_rafia" },
+  { id: 7, a: 360, b: 420, light: "day", scene: "jalan", subject: "jejak_kaki_kecil" },
+  { id: 8, a: 420, b: 480, light: "day", scene: "cutaway_x", subject: "papan_fixture" },
+  { id: 9, a: 480, b: 530, light: "day", scene: "jalan", subject: "pak_rt" },
+  { id: 10, a: 530, b: 590, light: "day", scene: "jalan", subject: "sobekan_fixture" },
+  { id: 11, a: 590, b: 650, light: "night", scene: "jalan", subject: "kucing_fixture" },
+  { id: 12, a: 650, b: 710, light: "day", scene: "jalan", subject: "pak_rt" },
+];
+`, "utf8");
+    const fixAOut = path.join(tmp, "fixture-a.json");
+    check("fixture A init exits 0", cmdInit({ "--breakdown": path.join(fixtureDir, "breakdown.ts"), "--story": path.join(fixtureDir, "story.ts"), "--slug": "fixture-a", "--out": fixAOut }) === 0);
+    const fixA = JSON.parse(fs.readFileSync(fixAOut, "utf8"));
+    expectNew("fixture A", fixA, {
+      1: [], 2: ["feet_visible", "light_effect_visible"], 3: ["feet_visible"],
+      4: ["clue_text_renders", "hero_prop_fully_visible", "hero_prop_textured"],
+      5: ["hero_prop_fully_visible"],
+      6: ["hero_prop_fully_visible", "hero_prop_textured"],
+      7: ["hero_prop_fully_visible", "hero_prop_textured"],
+      8: [],
+      9: ["feet_visible", "light_effect_visible", "no_face_occlusion_by_held_prop"],
+      10: ["clue_text_renders", "hero_prop_fully_visible", "hero_prop_textured", "light_effect_visible", "no_face_occlusion_by_held_prop"],
+      11: [], 12: ["light_effect_visible", "no_face_occlusion_by_held_prop"],
+    });
+    // Fixture B: no features at all — zero new checks anywhere.
+    const fixtureBDir = path.join(tmp, "fixture-b");
+    fs.mkdirSync(fixtureBDir, { recursive: true });
+    fs.writeFileSync(path.join(fixtureBDir, "breakdown.ts"), `
+export const STORY_BREAKDOWN = {
+  title: "Fixture Without Features",
+  locations: [{ id: "loc_b", name: "Loc B", heroProps: [], ambientProps: [] }],
+  beats: [{ id: 1, label: "Ngobrol", locationId: "loc_b", beatIntent: "Dua warga ngobrol.", speakingActor: { id: "pak_rt", pos: [0, 0, 0] } }],
+};
+`, "utf8");
+    fs.writeFileSync(path.join(fixtureBDir, "story.ts"), `
+export const SHOT_BEATS = { 1: 1, 2: 1 };
+export const SHOTS = [
+  { id: 1, a: 0, b: 60, light: "night", scene: "jalan", subject: "pak_rt" },
+  { id: 2, a: 60, b: 120, light: "night", scene: "jalan", subject: "bu_rt" },
+];
+`, "utf8");
+    const fixBOut = path.join(tmp, "fixture-b.json");
+    check("fixture B init exits 0", cmdInit({ "--breakdown": path.join(fixtureBDir, "breakdown.ts"), "--story": path.join(fixtureBDir, "story.ts"), "--slug": "fixture-b", "--out": fixBOut }) === 0);
+    const fixB = JSON.parse(fs.readFileSync(fixBOut, "utf8"));
+    check("fixture B: no new checks on any shot", fixB.shots.every((s) => !s.checks.some((c) => NEW_IDS.includes(c.id))));
+    // Fixture C: FORMAT.json declares the light effect episode-wide —
+    // every daylight non-cutaway shot gets the light check, night and
+    // cutaway shots do not (no beat mentions the effect at all).
+    const fixtureCDir = path.join(tmp, "fixture-c");
+    fs.mkdirSync(fixtureCDir, { recursive: true });
+    fs.writeFileSync(path.join(fixtureCDir, "FORMAT.json"), JSON.stringify({ slug: "fixture-c", series_note: "pagi TAMBAH light ray matahari pagi (god rays/volumetric)" }), "utf8");
+    fs.writeFileSync(path.join(fixtureCDir, "breakdown.ts"), `
+export const STORY_BREAKDOWN = {
+  title: "Fixture Format Light",
+  locations: [{ id: "loc_c", name: "Loc C", heroProps: [], ambientProps: [] }],
+  beats: [
+    { id: 1, label: "Pagi", locationId: "loc_c", beatIntent: "Pagi di jalan.", speakingActor: { id: "pak_rt", pos: [0, 0, 0] } },
+    { id: 2, label: "Siang", locationId: "loc_c", beatIntent: "Siang di jalan.", speakingActor: { id: "pak_rt", pos: [0, 0, 0] } },
+  ],
+};
+`, "utf8");
+    fs.writeFileSync(path.join(fixtureCDir, "story.ts"), `
+export const SHOT_BEATS = { 1: 1, 2: 2, 3: 1, 4: 2 };
+export const SHOTS = [
+  { id: 1, a: 0, b: 60, light: "day", scene: "jalan", subject: "pak_rt" },
+  { id: 2, a: 60, b: 120, light: "golden", scene: "jalan", subject: "pak_rt" },
+  { id: 3, a: 120, b: 180, light: "night", scene: "jalan", subject: "pak_rt" },
+  { id: 4, a: 180, b: 240, light: "day", scene: "cutaway_x", subject: "papan_x" },
+];
+`, "utf8");
+    const fixCOut = path.join(tmp, "fixture-c.json");
+    check("fixture C init exits 0", cmdInit({ "--breakdown": path.join(fixtureCDir, "breakdown.ts"), "--story": path.join(fixtureCDir, "story.ts"), "--slug": "fixture-c", "--out": fixCOut }) === 0);
+    const fixC = JSON.parse(fs.readFileSync(fixCOut, "utf8"));
+    expectNew("fixture C", fixC, { 1: ["light_effect_visible"], 2: ["light_effect_visible"], 3: [], 4: [] });
+    // Real episode: kurma-di-pintu-pak-rt (L-MUS-044/048 origin) — the
+    // exact shot sets the evaluation's defects map to.
+    const kurmaBd = path.join(root, "src/series/kurma-di-pintu-pak-rt/breakdown.ts");
+    const kurmaStory = path.join(root, "src/series/kurma-di-pintu-pak-rt/story.ts");
+    if (fs.existsSync(kurmaBd)) {
+      const kurmaOut = path.join(tmp, "kurma.json");
+      check("kurma init exits 0", cmdInit({ "--breakdown": kurmaBd, "--story": kurmaStory, "--slug": "kurma-di-pintu-pak-rt", "--out": kurmaOut }) === 0);
+      const kurma = JSON.parse(fs.readFileSync(kurmaOut, "utf8"));
+      expectNew("kurma", kurma, {
+        1: [], 2: [], 3: [], 4: [],
+        5: ["clue_text_renders", "hero_prop_fully_visible", "hero_prop_textured"],
+        6: [], 7: ["feet_visible", "light_effect_visible"], 8: ["light_effect_visible"],
+        9: ["feet_visible", "light_effect_visible"],
+        10: ["hero_prop_fully_visible", "hero_prop_textured", "light_effect_visible"],
+        11: ["hero_prop_fully_visible", "hero_prop_textured", "light_effect_visible"],
+        12: [], 13: [],
+        14: ["clue_text_renders", "hero_prop_fully_visible", "hero_prop_textured", "light_effect_visible", "no_face_occlusion_by_held_prop"],
+        15: ["feet_visible", "light_effect_visible", "no_face_occlusion_by_held_prop"],
+        16: ["light_effect_visible", "no_face_occlusion_by_held_prop"],
+        17: ["light_effect_visible", "no_face_occlusion_by_held_prop"],
+      });
+    }
+    // tiba-tiba-desember (when present): no light/feet/held/clue checks
+    // anywhere (it declares none of those features); texture + fully
+    // only on its declared hero-prop shots S20/S23.
+    if (fs.existsSync(bdPath)) {
+      const tibaOut = path.join(tmp, "tiba-new.json");
+      check("tiba init exits 0", cmdInit({ "--breakdown": bdPath, "--story": storyPath, "--slug": "tiba-tiba-desember", "--out": tibaOut }) === 0);
+      const tiba = JSON.parse(fs.readFileSync(tibaOut, "utf8"));
+      const noisy = ["light_effect_visible", "feet_visible", "no_face_occlusion_by_held_prop", "clue_text_renders"];
+      check("tiba: no light/feet/held/clue checks on any shot", tiba.shots.every((s) => !s.checks.some((c) => noisy.includes(c.id))));
+      check("tiba S20 has hero_prop_textured + hero_prop_fully_visible", ["hero_prop_textured", "hero_prop_fully_visible"].every((id) => newIdsOf(tiba, 20).includes(id)));
+      check("tiba S23 has hero_prop_textured + hero_prop_fully_visible", ["hero_prop_textured", "hero_prop_fully_visible"].every((id) => newIdsOf(tiba, 23).includes(id)));
+    }
+    // Enforcement: check() blocks GREEN on a fail verdict in a NEW check
+    // (fixture A fully passed, then one new check failed).
+    const fillAllPass = (gen) => {
+      for (const loc of gen.locations) for (const c of loc.checks) { c.verdict = "pass"; c.frame = 30; }
+      for (const sh of gen.shots) for (const c of sh.checks) { c.verdict = "pass"; c.frame = Math.floor((sh.a + sh.b) / 2); }
+      gen.grid.comparison = { required: true, verdict: "pass", frame: 30, prev_episode: "prev", note: "different" };
+      return gen;
+    };
+    const greenFile = write(fillAllPass(JSON.parse(fs.readFileSync(fixAOut, "utf8"))));
+    check("check: fixture A all-pass (incl. new checks) is GREEN (exit 0)", cmdCheck({ _: [greenFile] }) === 0);
+    const failFeet = JSON.parse(fs.readFileSync(greenFile, "utf8"));
+    const feetCheck = failFeet.shots.find((s) => s.id === 9).checks.find((c) => c.id === "feet_visible");
+    feetCheck.verdict = "fail"; feetCheck.note = "kaki beku, tidak melangkah";
+    check("check: fail on feet_visible blocks GREEN (exit 1)", cmdCheck({ _: [write(failFeet)] }) === 1);
+    const failTexture = JSON.parse(fs.readFileSync(greenFile, "utf8"));
+    const texCheck = failTexture.shots.find((s) => s.id === 4).checks.find((c) => c.id === "hero_prop_textured");
+    texCheck.verdict = "fail"; texCheck.note = "kurma halus tanpa kerut";
+    check("check: fail on hero_prop_textured blocks GREEN (exit 1)", cmdCheck({ _: [write(failTexture)] }) === 1);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
