@@ -88,6 +88,18 @@
  * The visibility body box excludes rope-thin cylinders and flat discs,
  * so a misplaced rope cannot drag a prop's bbox off the prop itself.
  *
+ * WAIVERS (per-episode, SHOT_CONTRAST_WAIVERS precedent, L-MUS-017) — an
+ * episode may declare `export const PROP_READABILITY_WAIVERS = [{ prop,
+ * check, reason }]` in its own story.ts. Only checks "BOARD_CLIPPED"
+ * (a location-backdrop board legitimately half-in-frame in shots whose
+ * subject is not the board) and "PROP_NEVER_VISIBLE" (set-dressing
+ * props that are never a shot's subject) are waivable — every other
+ * check stays a hard fail. A waived violation is reported
+ * `[<CHECK> WAIVED]` with the reason — never a silent PASS. Entries
+ * with a non-string/empty prop, a wrong check, or a missing/empty
+ * reason are warned and ignored; an unused waiver warns. The
+ * declaration lives in the episode's file, never in scripts/.
+ *
  * Usage:
  *   node scripts/qa_prop_readability.mjs --slug <slug>
  *   node scripts/qa_prop_readability.mjs --self-test
@@ -775,7 +787,27 @@ function visibleFraction(cornersNdc) {
   return polyArea(poly) / total;
 }
 
-function checkBoards(slug, faces, shots, evalCam, toggles) {
+/** Waiver declarations live in the episode's own story.ts (`PROP_READABILITY_WAIVERS`,
+ * SHOT_CONTRAST_WAIVERS precedent, L-MUS-017). A waiver names one hero prop + the
+ * check it excuses ("BOARD_CLIPPED" or "PROP_NEVER_VISIBLE") + a short reason.
+ * Entries with a non-string/empty prop, a wrong check, or a missing/empty reason
+ * are kept with valid: false so checkEpisode can warn and ignore them — a waiver
+ * without a reason is not auditable, so it must never silently excuse a violation. */
+export function normalizePropWaivers(raw) {
+  if (raw == null) return [];
+  if (!Array.isArray(raw)) throw new Error("PROP_READABILITY_WAIVERS must be an array of { prop, check, reason }");
+  return raw.map((w) => ({
+    prop: w?.prop,
+    check: w?.check,
+    reason: typeof w?.reason === "string" ? w.reason : "",
+    valid:
+      !!w && typeof w?.prop === "string" && w.prop.trim().length > 0 &&
+      (w?.check === "BOARD_CLIPPED" || w?.check === "PROP_NEVER_VISIBLE") &&
+      typeof w?.reason === "string" && w.reason.trim().length > 0,
+  }));
+}
+
+function checkBoards(slug, faces, shots, evalCam, toggles, waivers = new Map(), waivedOut = []) {
   const failures = [];
   for (const face of faces) {
     const visibleIn = toggles[face.propId];
@@ -797,7 +829,13 @@ function checkBoards(slug, faces, shots, evalCam, toggles) {
         if (normal.dot(toCam) <= 0.05) continue;
         const frac = visibleFraction(corners);
         if (frac > BOARD_MIN_FRAC && frac < BOARD_MAX_FRAC) {
-          failures.push(`[BOARD_CLIPPED] ${slug} S${shot.id} (f${f}): '${face.propId}' text face is ${(frac * 100).toFixed(0)}% in frame — cut mid-word at the frame edge (adu-sawer S1/S3: 'PE…'/'MA…'). Frame the board whole or out of frame, never half-in.`);
+          const w = waivers.get(`${face.propId}|BOARD_CLIPPED`);
+          if (w) {
+            w.used = true;
+            waivedOut.push(`[BOARD_CLIPPED WAIVED] ${slug} S${shot.id} (f${f}): '${face.propId}' text face is ${(frac * 100).toFixed(0)}% in frame — waived: ${w.reason}`);
+          } else {
+            failures.push(`[BOARD_CLIPPED] ${slug} S${shot.id} (f${f}): '${face.propId}' text face is ${(frac * 100).toFixed(0)}% in frame — cut mid-word at the frame edge (adu-sawer S1/S3: 'PE…'/'MA…'). Frame the board whole or out of frame, never half-in.`);
+          }
           break; // one failure per prop per shot
         }
       }
@@ -839,7 +877,7 @@ function bodyBox(group) {
   return found ? box : new THREE.Box3();
 }
 
-function checkNeverVisible(slug, candidates, shots, evalCam, toggles, root) {
+function checkNeverVisible(slug, candidates, shots, evalCam, toggles, root, waivers = new Map(), waivedOut = []) {
   const failures = [];
   for (const c of candidates) {
     if (!c.group) continue;
@@ -885,7 +923,13 @@ function checkNeverVisible(slug, candidates, shots, evalCam, toggles, root) {
       if (seen) break;
     }
     if (!seen) {
-      failures.push(`[PROP_NEVER_VISIBLE] ${slug}: '${c.id}' is never readable in any still frame (best: ${bestPx.toFixed(0)} px tall at ${bestDesc || "—"}, needs >= ${MIN_VISIBLE_PX} px in-frame AND unoccluded) — it exists in the code but never appears on screen (adu-sawer: the goat was in-frame in S8/S17 but occluded in every still). Move it into an open sightline or cut it.`);
+      const w = waivers.get(`${c.id}|PROP_NEVER_VISIBLE`);
+      if (w) {
+        w.used = true;
+        waivedOut.push(`[PROP_NEVER_VISIBLE WAIVED] ${slug}: '${c.id}' is never readable in any still frame (best: ${bestPx.toFixed(0)} px tall at ${bestDesc || "—"}) — waived: ${w.reason}`);
+      } else {
+        failures.push(`[PROP_NEVER_VISIBLE] ${slug}: '${c.id}' is never readable in any still frame (best: ${bestPx.toFixed(0)} px tall at ${bestDesc || "—"}, needs >= ${MIN_VISIBLE_PX} px in-frame AND unoccluded) — it exists in the code but never appears on screen (adu-sawer: the goat was in-frame in S8/S17 but occluded in every still). Move it into an open sightline or cut it.`);
+      }
     }
   }
   return failures;
@@ -1074,6 +1118,29 @@ function checkEpisode(slug) {
   const liveGroups = new Set(candidates.filter((c) => c.source === "structural").map((c) => c.group));
   const supportBoxes = worldRecs.filter((r) => ![...liveGroups].some((g) => isInGroup(r.mesh, g))).map((r) => r.box);
   const warnings = [];
+  // ---- per-episode readability waivers (PROP_READABILITY_WAIVERS) ----
+  // Declarations live in the episode's own story.ts (SHOT_CONTRAST_WAIVERS
+  // precedent): a waiver excuses ONLY [BOARD_CLIPPED] / [PROP_NEVER_VISIBLE]
+  // for its prop, and is reported WAIVED with the reason — never a silent
+  // PASS. Invalid entries warn and are ignored; unused waivers warn.
+  const propWaivers = new Map();
+  try {
+    for (const w of normalizePropWaivers(storyMod.PROP_READABILITY_WAIVERS)) {
+      if (!w.valid) {
+        warnings.push(`[PROP_READABILITY_WAIVER_NO_REASON] waiver for prop '${w.prop ?? "?"}' / check '${w.check ?? "?"}' has no usable reason (prop must name a hero prop, check must be BOARD_CLIPPED or PROP_NEVER_VISIBLE, reason non-empty) — ignored, the prop is judged normally.`);
+        continue;
+      }
+      const key = `${w.prop}|${w.check}`;
+      if (propWaivers.has(key)) {
+        warnings.push(`[PROP_READABILITY_WAIVER_DUPLICATE] waiver for '${w.prop}' / ${w.check} is declared twice — the first entry wins.`);
+        continue;
+      }
+      propWaivers.set(key, { reason: w.reason, used: false });
+    }
+  } catch (e) {
+    failures.push(`[PROP_READABILITY_WAIVER_INVALID] PROP_READABILITY_WAIVERS in story.ts is not an array of { prop, check, reason } (${e.message}) — waivers ignored (fail-closed).`);
+  }
+  const waivedOut = [];
   for (const c of candidates) {
     if (c.source === "registered-unlocated") {
       if (SHARED_BUILDER_KINDS.has(c.kind)) {
@@ -1092,8 +1159,12 @@ function checkEpisode(slug) {
   failures.push(...checkPosAt(storyMod, shots, supportBoxes));
   const toggles = parseVisibilityToggles(worldSrc);
   const faces = boardFaces(candidates);
-  failures.push(...checkBoards(slug, faces, shots, evalCam, toggles));
-  failures.push(...checkNeverVisible(slug, candidates, shots, evalCam, toggles, world));
+  failures.push(...checkBoards(slug, faces, shots, evalCam, toggles, propWaivers, waivedOut));
+  failures.push(...checkNeverVisible(slug, candidates, shots, evalCam, toggles, world, propWaivers, waivedOut));
+  warnings.push(...waivedOut);
+  for (const [key, w] of propWaivers) {
+    if (!w.used) warnings.push(`[PROP_READABILITY_WAIVER_UNUSED] waiver for '${key.replace("|", "' / ")}' is declared but no violation needed it — the waiver excuses nothing; remove it if the prop stays readable.`);
+  }
   failures.push(...checkFaceProfile(worldSrc, shots));
   failures.push(...checkLabelContrast(worldSrc));
   failures.push(...checkBlankTextures(world, candidates));
@@ -1332,11 +1403,44 @@ function selfTest() {
   const mugFails = Array.isArray(mug) ? mug : mug.failures;
   assert(mugFails.length === 0, `(d) gate must PASS mau-uduk-gak; got:\n${mugFails.join("\n")}`);
 
+  // (e) Per-episode readability waivers (PROP_READABILITY_WAIVERS precedent).
+  const wValid = normalizePropWaivers([{ prop: "papan_test", check: "BOARD_CLIPPED", reason: "backdrop" }]);
+  assert(wValid.length === 1 && wValid[0].valid, `(e) valid waiver must normalize valid; got: ${JSON.stringify(wValid)}`);
+  const wNoReason = normalizePropWaivers([{ prop: "papan_test", check: "BOARD_CLIPPED", reason: "  " }]);
+  assert(wNoReason.length === 1 && !wNoReason[0].valid, `(e) waiver without a reason must be invalid; got: ${JSON.stringify(wNoReason)}`);
+  const wBadCheck = normalizePropWaivers([{ prop: "papan_test", check: "PROP_FLOATING", reason: "x" }]);
+  assert(wBadCheck.length === 1 && !wBadCheck[0].valid, `(e) waiver with a non-waivable check must be invalid; got: ${JSON.stringify(wBadCheck)}`);
+  let threw = false;
+  try { normalizePropWaivers({ prop: "x" }); } catch { threw = true; }
+  assert(threw, `(e) non-array PROP_READABILITY_WAIVERS must throw (fail-closed)`);
+  // (e2) BOARD_CLIPPED waived: the (a8) half-out board fails without a waiver, waives with one.
+  const faceE2 = { propId: "board_test", mesh: boardA8, rec: { center: new THREE.Vector3(1.5, 1.5, 0) } };
+  const shotsE2 = [{ id: 1, a: 0, b: 30 }];
+  const evalCamE2 = () => ({ pos: [0, 1.5, 6], look: [0, 1.5, 0], fov: 50 });
+  const fBoardNoWaiver = checkBoards("test-ep", [faceE2], shotsE2, evalCamE2, {});
+  assert(fBoardNoWaiver.length === 1 && fBoardNoWaiver[0].startsWith("[BOARD_CLIPPED]"), `(e2) half-out board must FAIL [BOARD_CLIPPED] without a waiver; got: ${fBoardNoWaiver.join(" | ") || "(pass)"}`);
+  const wMapE2 = new Map([["board_test|BOARD_CLIPPED", { reason: "backdrop test", used: false }]]);
+  const waivedE2 = [];
+  const fBoardWaived = checkBoards("test-ep", [faceE2], shotsE2, evalCamE2, {}, wMapE2, waivedE2);
+  assert(fBoardWaived.length === 0 && waivedE2.length === 1 && waivedE2[0].startsWith("[BOARD_CLIPPED WAIVED]") && wMapE2.get("board_test|BOARD_CLIPPED").used, `(e2) waived board must report [BOARD_CLIPPED WAIVED] with no failure; got failures: ${fBoardWaived.join(" | ") || "(none)"}, waived: ${waivedE2.join(" | ") || "(none)"}`);
+  // (e3) PROP_NEVER_VISIBLE waived: a prop parked out of frame fails without a waiver, waives with one.
+  const hiddenGroup = synthGroup([synthMesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), "#8a3a2e", 50, 0.5, 0)]);
+  const rootE3 = new THREE.Group();
+  rootE3.add(hiddenGroup);
+  rootE3.updateMatrixWorld(true);
+  const candE3 = [{ id: "hidden_test", kind: "prop", group: hiddenGroup, source: "registered" }];
+  const fHiddenNoWaiver = checkNeverVisible("test-ep", candE3, shotsE2, evalCamE2, {}, rootE3);
+  assert(fHiddenNoWaiver.length === 1 && fHiddenNoWaiver[0].startsWith("[PROP_NEVER_VISIBLE]"), `(e3) out-of-frame prop must FAIL [PROP_NEVER_VISIBLE] without a waiver; got: ${fHiddenNoWaiver.join(" | ") || "(pass)"}`);
+  const wMapE3 = new Map([["hidden_test|PROP_NEVER_VISIBLE", { reason: "set-dressing test", used: false }]]);
+  const waivedE3 = [];
+  const fHiddenWaived = checkNeverVisible("test-ep", candE3, shotsE2, evalCamE2, {}, rootE3, wMapE3, waivedE3);
+  assert(fHiddenWaived.length === 0 && waivedE3.length === 1 && waivedE3[0].startsWith("[PROP_NEVER_VISIBLE WAIVED]") && wMapE3.get("hidden_test|PROP_NEVER_VISIBLE").used, `(e3) waived prop must report [PROP_NEVER_VISIBLE WAIVED] with no failure; got failures: ${fHiddenWaived.join(" | ") || "(none)"}, waived: ${waivedE3.join(" | ") || "(none)"}`);
+
   if (failures.length) {
     console.error(`[PROP_READABILITY SELF-TEST FAIL]\n${failures.join("\n")}`);
     return 1;
   }
-  console.log("[PROP_READABILITY SELF-TEST PASS] (a) 14 negative controls fail as required (smooth/floating durian, red-on-red comb, faceless cat, featureless lele, unlabeled pile, floating perch 1.11 m, clipped board, occluded ray, side-profile dialogue, low-contrast label, strapless sandal, same-colour sandal straps, blank/solid CanvasTextures); (b) 7 positive controls pass (spiky durian, cream chicken, lion-cat, lele, labeled pile, seated perch, fixed sandal); (c) old adu-sawer numbers fail the thresholds (gap 0.105, comb 24.0); (d) gate PASSES mau-uduk-gak.");
+  console.log("[PROP_READABILITY SELF-TEST PASS] (a) 14 negative controls fail as required (smooth/floating durian, red-on-red comb, faceless cat, featureless lele, unlabeled pile, floating perch 1.11 m, clipped board, occluded ray, side-profile dialogue, low-contrast label, strapless sandal, same-colour sandal straps, blank/solid CanvasTextures); (b) 7 positive controls pass (spiky durian, cream chicken, lion-cat, lele, labeled pile, seated perch, fixed sandal); (c) old adu-sawer numbers fail the thresholds (gap 0.105, comb 24.0); (d) gate PASSES mau-uduk-gak; (e) waivers normalize + waive [BOARD_CLIPPED]/[PROP_NEVER_VISIBLE] with reason, ignore reason-less and non-waivable checks.");
   return 0;
 }
 

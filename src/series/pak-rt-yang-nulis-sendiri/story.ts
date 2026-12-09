@@ -122,6 +122,59 @@ export const ACTING_WPS_WAIVER = {
   reason: 'Keputusan user 2026-12-09 13:08 WIB (gas rekomendasi, opsi A): WPS 2,10 < 2,3 diterima demi artikulasi jelas; narator id_male_casual mentok ~2,22, re-voice id_male cuma ~2,33 (margin 0,03).',
 };
 
+// [OCCLUSION] WAIVERS — per-episode, parent decision 2026-12-09 ~14:42 WIB
+// (opsi A, override terdokumentasi): S1 macro dua kertas — tidak ada
+// karakter/wajah di shot ini; pole c2m8 artefak replay street builder,
+// tidak ada di render aktual (pre-viz f7: kedua kertas penuh dalam
+// frame, tidak ada pole di depan board). Gate salah mengira look point
+// board sebagai face edge. Hanya memaafkan [CHARACTER_VISIBILITY] shot 1;
+// HERO_OCCLUSION / OCCLUSION_FACE tetap hard FAIL. Gate
+// (scripts/qa_occlusion.mjs) melaporkan WAIVED dengan alasan ini, bukan
+// PASS diam-diam. Preseden: SHOT_CONTRAST_WAIVERS (L-MUS-017).
+export const OCCLUSION_WAIVERS = [
+  {
+    shot: 1,
+    check: "CHARACTER_VISIBILITY",
+    reason: "Keputusan parent 2026-12-09 ~14:42 WIB (opsi A): S1 macro dua kertas — tidak ada karakter/wajah; pole c2m8 artefak replay street builder, tidak ada di render aktual (pre-viz f7: kedua kertas penuh dalam frame, tidak ada pole di depan board).",
+  },
+];
+
+// [PROP_READABILITY] WAIVERS — per-episode, parent decision 2026-12-09
+// ~14:42 WIB (opsi A, override terdokumentasi). Papan pos ronda backdrop
+// lokasi — wajar terpotong sebagian di shot yang subjeknya bukan board.
+// Buku doa / kotak loteng / jemuran / rak sandal set-dressing, bukan
+// subjek shot mana pun. Hanya memaafkan [BOARD_CLIPPED] dan
+// [PROP_NEVER_VISIBLE] untuk prop yang disebutkan; check lain tetap hard
+// FAIL. Gate (scripts/qa_prop_readability.mjs) melaporkan WAIVED dengan
+// alasan ini, bukan PASS diam-diam.
+export const PROP_READABILITY_WAIVERS = [
+  {
+    prop: "papan_pos_ronda",
+    check: "BOARD_CLIPPED",
+    reason: "Keputusan parent 2026-12-09 ~14:42 WIB (opsi A): papan pos ronda backdrop lokasi — wajar terpotong sebagian di shot yang subjeknya bukan board (S2/S4/S5/S6/S9); subjek shot (kertas ritual) terbaca penuh.",
+  },
+  {
+    prop: "buku_doa_rajab",
+    check: "PROP_NEVER_VISIBLE",
+    reason: "Keputusan parent 2026-12-09 ~14:42 WIB (opsi A): set-dressing di meja ronda, bukan subjek shot mana pun; terbaik 23 px.",
+  },
+  {
+    prop: "kotak_loteng_musala",
+    check: "PROP_NEVER_VISIBLE",
+    reason: "Keputusan parent 2026-12-09 ~14:42 WIB (opsi A): kotak misteri loteng, subjek S17 (614 px) tapi raycast gate menandainya occluded; label sengaja faded/unreadable karena itu misterinya.",
+  },
+  {
+    prop: "jemuran_sarung_panjang",
+    check: "PROP_NEVER_VISIBLE",
+    reason: "Keputusan parent 2026-12-09 ~14:42 WIB (opsi A): set-dressing signature kampung, bukan subjek shot mana pun; terbaik 337 px.",
+  },
+  {
+    prop: "rak_sandal_santri",
+    check: "PROP_NEVER_VISIBLE",
+    reason: "Keputusan parent 2026-12-09 ~14:42 WIB (opsi A): set-dressing signature kampung, bukan subjek shot mana pun; terbaik 149 px.",
+  },
+];
+
 export const TOTAL = 1599; // 53.29s @ 30fps (RETIMED from real voice/words.json take 3 FINAL — last word ends 53.29 s; 111 aligner words, 2.10 w/s; first word starts f15 — f0-f15 is the [gasps] tag audio over the S1 macro)
 export const TOTAL_FRAMES = TOTAL;
 export const WORDS = rawWords as WordTiming[];
