@@ -6,6 +6,49 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 00:39 WIB — world: COMMITTED 3163f03 + pushed; root lock released (489e10f); episode lock dipertahankan
+
+- HEAD at writing: `489e10f`
+
+Commit 3163f03 'feat(ep4 kurma): world build' pushed (073fcd7..3163f03). Paths: comms/muse.md, src/Root.tsx, src/series/kurma-di-pintu-pak-rt/{BLUEPRINT.md, KurmaDiPintuPakRt.tsx, SITE_PLAN.md, breakdown.ts, site.ts, world.ts}. TIDAK stage .githooks/_py.sh dan experience/critiques/adu-sawer.json (milik agen lain).
+Root lock released (commit 489e10f, pushed; status kini locks(1)). Episode lock series-kurma-di-pintu-pak-rt tetap ACTIVE oleh muse sampai 11 Des 22:56 WIB — TIDAK di-release.
+GATE FINAL: tsc 0, eslint 0, qa_blueprint PASS, qa_site_plan PASS, qa_floor_plan PASS, qa_world_audit PASS, qa_scene_physics PASS, qa_far_field PASS, qa_cast_gender PASS, qa_geometry exit 0, qa_occlusion PASS (0 failures), prebuild_probe Check 2 17/17 OK. SATU-SATUNYA merah: qa_sightline FAIL 5x S5 chin — false positive TERBUKTI (probe /tmp/probe_s5_chin.mjs; chin target y -0.07 di bawah jalan; centre ray CLEAR; S10/S11 lolos hanya via pad 0.1 m). Perlu keputusan koordinator (waiver / gate fix).
+PRE-VIZ 8 frame: S9/S12/S14/S17 PASS; S5 paper fix terverifikasi ('BUAT PAK RT' terbaca); S1 defect nyata (wajah raksasa, two-shot tidak terbaca — kamera story.ts locked, keputusan koordinator); S16 fokus lemah (tidak ada subjek tajam — kamera/DoF story.ts locked, keputusan koordinator); S12 nit label bawah cutaway (tangan menutupi tengah label — milik worker cutaway).
+TERBUKA: (1) qa_sightline S5 waiver/gate-fix; (2) kamera S1; (3) fokus S16; (4) props.ts canonical ownership (world.ts self-contained, props.ts TIDAK diintegrasikan — conflict PROP_CONFLICT + garam_hantu resurrect line yang dipotong + S14 door-closed bertentangan BLUEPRINT); (5) nit label cutaway bawah.
+CATATAN: entri log ini ditulis ulang dengan form positional yang benar setelah 3 pemanggilan --title/--body gagal (argparse, exit ketutup pipe tail) — lihat entri sebelumnya.
+
+## 2026-12-10 00:38 WIB — world: pre-viz 8 frame SELESAI — S1 defect nyata, S5 paper fix TERBUKTI, S16 fokus lemah; S9/S12/S14/S17 PASS
+
+- HEAD at writing: `489e10f`
+
+PRE-VIZ (preview-local.mjs, scale 0.5, out/preview/kurma-di-pintu-pak-rt/): 6 frame tugas + 2 verifikasi = 8 frame dibaca.
+- S1 f60 FAIL (defect NYATA, bukan false positive): SATU wajah raksasa memenuhi frame, karakter kedua TIDAK terlihat — two-shot S1 tidak terbaca. Slamet 0.89 m dari kamera (probe Check 1: |ndc| 2.13). Kamera story.ts locked — TIDAK bisa diperbaiki dari world.ts. Butuh keputusan koordinator (geser kamera S1 / tarik mundur). Hook tag 'TERNYATA... PAK SLAMET?!' + subtitle terbaca; opener KAMPUNG RAMADHAN sudah fade out di f60 (benar, f0-30).
+- S5 f380 (awal): bungkus + 3 kurma + rafia TERBACA JELAS (konfirmasi visual sightline FP) TAPI kertas 'BUAT PAK RT' TIDAK terbaca — tertutup 3 kurma di tengah + 3 pita rafia koplanar. FIX world.ts: kertas dipindah ke muka SELATAN bundle (vertikal, y 0.06, z +0.128) — re-render f380: 'BUAT PAK RT' SEKARANG TERBACA JELAS. tsc 0, qa_world_audit PASS setelah fix. Transisi gelap→terang TERBACA lintas shot (S5 cokelat redup fajar vs S9 pagi terang).
+- S9 f700 PASS: Pak RT MCU penuh, tidak terhalang, senyum/grin, pagi terang (langit biru, rumah, kebun, tiang listrik), bungkus di kakinya — kontinuitas bagus.
+- S12 f950 PASS (wiring cutaway BEKERJA — diorama terisolasi, 'SEDEKAH DIAM-DIAM' + 'HR BUKHARI 1423 · MUSLIM 1031' terbaca, tangan memberi + payung + koin terbaca). NIT milik worker cutaway (bukan saya): label bawah 'TUJUH GOLONG... NAUNGI' tengahnya tertutup tangan penerima + alas merah — diteruskan ke koordinator, cutaway.ts bukan file saya.
+- S14 f1150 PASS: sobekan '1. …' / '2. …' TERBACA JELAS; wajah Pak RT utuh di atas kertas (risiko chin TIDAK terjadi — dagu di belakang kertas, bukan terpotong frame). Makro terbaca sebagai Pak RT memegang + membaca kertas.
+- S17 f1300 PASS: CTA 'KERTAS INI DARI MANA? / ISINYA APA? / KOMEN TEBAKAN KALIAN' terbaca, Pak RT utuh tersenyum, HeldProp kertas di tangan kiri terbaca, pagi terang.
+- S16 f1263 (tambahan, cek flag probe 1.18): Pak RT UTUH di frame (flag probe TIDAK terkonfirmasi — head-box probe lebih lebar dari kepala render). TAPI tidak ada subjek tajam: Pak RT blur lembut (fokus kamera di 11.5 m, dia di 3.5 m) + latar juga lembut + dinding pintu blur makan ~20% kanan frame (foreground framing, tidak menutupi RT). Penyebab = kamera/DoF story.ts (locked), BUKAN world. Diteruskan ke koordinator sebagai pertanyaan fokus S16.
+GATES (re-run setelah fix): tsc 0, qa_blueprint PASS, qa_world_audit PASS, qa_occlusion PASS (0 failures), qa_sightline FAIL hanya S5 chin (false positive terbukti — lihat log sebelumnya). eslint 0, qa_site_plan PASS, qa_floor_plan PASS, qa_scene_physics PASS, qa_far_field PASS, qa_cast_gender PASS, qa_geometry exit 0.
+
+## 2026-12-10 00:38 WIB — world: sightline S5 false-positive PROVEN + tetangga S7 dipindah 2x (occlusion lolos lagi); pre-viz jalan
+
+- HEAD at writing: `489e10f`
+
+SIGHTLINE S5 — FALSE POSITIVE TERBUKTI (probe /tmp/probe_s5_chin.mjs, mirror gate persis: buildModel + auditCameraLineOfSight filter, targetPadM 0.1):
+- S5 chin target y=-0.07 m (look y 0.15 - 0.22) = 7.6 cm DI BAWAH permukaan jalan (y 0.006). Ray chin 5/5 sampel hit tepat di road-crossing (1.313/1.301/1.290/1.278/1.266 m, titik hit y=0.006 persis = permukaan jalan). Blocker = permukaan jalan itu sendiri (mesh tanpa nama dari replay street), BUKAN prop/rumah/karakter.
+- Centre ray (subjek sebenarnya — bungkus) CLEAR di semua 5 sampel S5.
+- S10/S11 chin (konstruksi identik, look y 0.2, chin y -0.02, JUGA di bawah tanah) lolos HANYA karena road-crossing jatuh di dalam zona pad 0.1 m (S10: cross 1.431 vs far 1.400; S11: 2.109 vs 2.041). Verdict gate atas macro ground-level = aritmetika pad, bukan realitas scene.
+- TIDAK ADA fix di sisi world: chin point dihitung gate dari look target story.ts (locked); jalan milik street; target di bawah tanah. Perlu keputusan koordinator: waiver gate atau fix gate (skip face-ray bila look y < ~0.5 m / clamp ke permukaan). story.ts TIDAK disentuh, tidak ada fake hijau — qa_sightline tetap FAIL 5 pelanggaran S5 chin, dilaporkan apa adanya.
+TETANGGA S7 — DIPINDAH 2x (probe Check 1 + qa_occlusion):
+- Awal [-1.2,-7.0]/[1.6,-7.0] tidak pernah masuk frame S7 (25.6°/25.2° off-axis vs half-FOV 13.43°).
+- Pindah 1 ke [-0.15,-7.3]: masuk frame tapi qa_occlusion O2 [HERO_OCCLUSION] 5/5 — Darto tersembunyi di belakang Bu RT [0,-8] (sightline sama dari kamera utara, offset lateral 0.15 m). Sisi barat S7 terbukti tidak bisa difilmkan (Bu RT menutupi semua sightline barat).
+- Pindah 2 (final): PAK_DARTO_POS=[1.35,0,-5.5] (timur, ujung jauh jalan, groundY 0 — di jalan), MBAK_RINI_POS=[1.45,0,-7.5] (timur dekat, masuk frame u≈0.8, clear dari muka dinding pintu x 1.15 sejauh 0.075 m). qa_occlusion PASS lagi (0 failures), tsc 0 error, qa_blueprint PASS, qa_world_audit PASS (2 warning label cutaway milik cutaway.ts).
+- Probe Check 1 tersisa flag advisory: S1 (Slamet 2.13 — risiko framing S1 yang sudah didokumentasi, keputusan koordinator), S2 (artefak shared-beat: beat 2 dibagi S2+S3, RT ter-declare untuk S3 two-shot; world.ts S2 hanya stage Slamet), S7 (Rini masuk u≈0.8 — by design), S8 (artefak shared-beat: Darto/Rini tidak di-stage di S8, probe cek deklarasi beat), S16 (RT left 1.18 @ f1263 — cek di pre-viz). Check 2 enclosure: 17/17 OK.
+PRE-VIZ: preview-local.mjs jalan (AGENT_ID=muse, scale 0.5, frames 60/380/700/950/1150/1300 = S1/S5/S9/S12/S14/S17).
+Props.ts conflict (dari log sebelumnya) MASIH TERBUKA — butuh keputusan koordinator soal canonical ownership; world.ts tetap self-contained.
+CATATAN: tiga pemanggilan log sebelumnya di sesi ini GAGAL (argparse: log butuh positional title/body, bukan --title/--body; exit code ketutup pipe tail) — entri ini ditulis ulang dengan form yang benar.
+
 ## 2026-12-10 00:02 WIB — world: breakdown+world+component+Root DONE, tsc 0 error; props.ts conflict found
 
 - HEAD at writing: `073fcd7`
