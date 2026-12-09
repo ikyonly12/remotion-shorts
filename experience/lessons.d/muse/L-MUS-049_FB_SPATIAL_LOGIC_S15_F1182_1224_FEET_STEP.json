@@ -1,0 +1,12 @@
+{
+  "id": "L-MUS-049_FB_SPATIAL_LOGIC_S15_F1182_1224_FEET_STEP",
+  "category": "spatial_logic",
+  "severity": "high",
+  "weight": 0.9,
+  "recurrence": 1,
+  "origin_episodes": [
+    "kurma-di-pintu-pak-rt"
+  ],
+  "enforced_by_gate": "human_feedback:spatial_logic",
+  "rule": "S15 f1182-1224 feet/step ground contact incoherent (feet stand ON/behind the step, then the step appears to shift under them); S5 brown soil vs S10 dark green grass at the same location; S7 'street, houses' background is a blank cream wall. Fix: ground feet consistently on one surface per shot, keep one ground per location, never stage a street against a bare wall."
+}

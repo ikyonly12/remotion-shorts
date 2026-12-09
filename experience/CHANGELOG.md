@@ -363,3 +363,20 @@ All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-rend
 - Metrics: size=17.6MB (2.15Mbps), LRA=2.6, dark=3.8%, DoF=0.72, camFams=6, archDiv=1.0
 - Multimodal critique Dimensi 1: Dimensi 1 = 8.0/10 (>= 7.0)
 - QA defects: no defects file found (qa/<slug>/defects.json, --defects, or <qa-dir>/defects.json) — no defect lessons created; QA final must write the file.
+
+## [2026-12-09 20:16] Human Feedback Ingested (`kurma-di-pintu-pak-rt` / spatial_logic)
+- [HIGH] S15 f1182-1224 feet/step ground contact incoherent (feet stand ON/behind the step, then the step appears to shift under them); S5 brown soil vs S10 dark green grass at the same location; S7 'street, houses' background is a blank cream wall. Fix: ground feet consistently on one surface per shot, keep one ground per location, never stage a street against a bare wall. -> `L-MUS-049_FB_SPATIAL_LOGIC_S15_F1182_1224_FEET_STEP`
+
+## [2026-12-09 20:31] Auto-Learn from Episode `kurma-di-pintu-pak-rt`
+- Evaluated `kurma-di-pintu-pak-rt`: Composite **78.0/100** (vs Champion `wrapped-akun-patungan-rt05` `95.0/100` -> BELOW CHAMPION)
+- Metrics: size=18.84MB (3.44Mbps), LRA=5.2, dark=16.1%, DoF=0.78, camFams=5, archDiv=1.0
+- Multimodal critique Dimensi 1: Dimensi 1 = 6.5/10 (< 7.0) but resolved by feedback lesson(s): L-MUS-049_FB_SPATIAL_LOGIC_S15_F1182_1224_FEET_STEP
+- Boosted defect lesson `L-MUS-043_WALK_PHASE_FRONT_SIDE_DROPPED` (class WALK_PHASE_NOT_PASSED_TO_BODYFRONT_BODYSIDE) -> w=1.0 (recurrence x2)
+- Boosted defect lesson `L-MUS-048_FEET_AND_HERO_PROP_IN_FRAME` (class FEET_OR_HERO_PROP_OUT_OF_FRAME_OR_BLOCKED) -> w=1.0 (recurrence x2)
+- Boosted defect lesson `L-MUS-044_HERO_PROP_TEXTURE_REQUIRED` (class HERO_PROP_FLAT_UNCUT_TEXTURED_SURFACES) -> w=1.0 (recurrence x2)
+- Boosted defect lesson `L-MUS-045_KICK_INVISIBLE_OR_MISTIMED` (class KICK_INVISIBLE_OR_MISTIMED) -> w=1.0 (recurrence x2)
+- Boosted defect lesson `L-MUS-046_CUTAWAY_TEXT_READABLE_HOLD` (class CUTAWAY_TEXT_UNREADABLE_OR_TOO_SHORT) -> w=1.0 (recurrence x2)
+- Created defect lesson `L-MUS-050_QA_DEFECT_GOD_RAYS_DECLARED_NOT_VISIBLE` (class GOD_RAYS_DECLARED_NOT_VISIBLE) at close — NO draft existed; QA final should run --mode draft-lessons first so defects are reviewed before close
+- Boosted defect lesson `L-MUS-047_POST_VIDEO_MP4_ANALYSIS` (class POST_VIDEO_ANALYSIS_STEP_NEVER_RUN) -> w=1.0 (recurrence x2)
+- Boosted lesson `L008_AUDIO_SPECTRUM_AND_DOF_PRECISION` -> w=1.0 (recurrence x10)
+- Weaknesses detected: DoF bokeh separation still mild (native med=0.78 > 0.75)

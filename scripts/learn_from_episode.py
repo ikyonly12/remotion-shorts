@@ -939,7 +939,16 @@ def cmd_learn(
     metrics = {}
     if mp4.exists():
         metrics.update(_probe_mp4(mp4))
-    metrics.update(_parse_qa_report(qa_dir / "report.md"))
+    # The short_qa report lives under <qa-dir>/mp4_qa/report.md (the
+    # mp4_qa stage writes it there); fall back to <qa-dir>/report.md for
+    # older layouts. Reading a missing path used to silently return {}
+    # and score the episode on default metrics (kurma-di-pintu-pak-rt
+    # scored a misleading 57.0 that way: low-mud 40.0% / DoF 1.00 defaults
+    # instead of the measured 17.3% / 0.78).
+    qa_report = qa_dir / "mp4_qa" / "report.md"
+    if not qa_report.exists():
+        qa_report = qa_dir / "report.md"
+    metrics.update(_parse_qa_report(qa_report))
     metrics.update(_inspect_episode_code(slug))
 
     score, weaknesses = compute_composite_score(metrics)

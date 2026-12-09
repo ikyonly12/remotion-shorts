@@ -1624,6 +1624,94 @@
         ],
         "plan": "c0b3c746"
       }
+    },
+    {
+      "episode": "kurma-di-pintu-pak-rt",
+      "archetype": "kampung_pinggir_hutan_kebun",
+      "time_of_day": "morning_mist",
+      "mood": "morning_mist",
+      "sign_styles": [
+        "poster_kertas",
+        "spanduk_warung"
+      ],
+      "uses_crowd": false,
+      "street_seed": 660497,
+      "street_layout": "straight",
+      "street_length_m": 52,
+      "street_alley_width_m": 3.7,
+      "street_gutter": false,
+      "hero_lot": {
+        "side": "right",
+        "z": -17,
+        "width": 6.2
+      },
+      "floor_plan": {
+        "slug": "kurma-di-pintu-pak-rt",
+        "layout": "straight",
+        "lengthM": 52,
+        "seed": 660497,
+        "heroSide": "right",
+        "heroZ": -17,
+        "heroZBucket": -17,
+        "vistaX": -8,
+        "vistaMode": "house",
+        "vistaZ": -31,
+        "vistaBucket": "-8",
+        "axis": "z",
+        "featureKind": "none",
+        "featureBucket": null,
+        "stagingZone": "north",
+        "stagingCentroid": [
+          0.8,
+          -9.89
+        ],
+        "stagingSamples": 85
+      },
+      "set_hash": "3a571e018f0fc105",
+      "dressing": [],
+      "cast": [
+        {
+          "role": "pak_rt",
+          "outfit": "83d8e8dad863",
+          "hat": "peci",
+          "jacket": "#3a5a7a"
+        },
+        {
+          "role": "pak_slamet",
+          "outfit": "e25d35324e74",
+          "hat": "peci",
+          "jacket": "#6b4a2e"
+        }
+      ],
+      "site": {
+        "typology": "kampung_pinggir_hutan_kebun",
+        "secondary": "kampung_pasar_tradisional",
+        "layout": "straight",
+        "edges": "kebun|houses",
+        "signatures": [
+          "gerobak_dorong_parkir",
+          "lampu_teplok_gantung",
+          "saung_istirahat_kebun"
+        ],
+        "morphology": [
+          "typology:kampung_pinggir_hutan_kebun",
+          "secondary:kampung_pasar_tradisional",
+          "layout:straight",
+          "edges:kebun|houses",
+          "roof:miring_tunggal",
+          "wall:plaster",
+          "facade:kios",
+          "floors:1",
+          "hero:right:-17",
+          "vista:-8",
+          "staging:north",
+          "light:lampu-minyak-di-saung",
+          "sig:lampu_teplok_gantung",
+          "sig:saung_istirahat_kebun",
+          "sig:gerobak_dorong_parkir"
+        ],
+        "plan": "d3b3fd08"
+      }
     }
   ],
   "available_village_archetypes": [
@@ -1672,7 +1760,8 @@
     "harbolnas-duabelas-duabelas",
     "mau-uduk-gak",
     "adu-sawer",
-    "tiba-tiba-desember"
+    "tiba-tiba-desember",
+    "kurma-di-pintu-pak-rt"
   ],
   "used_voice_casts": {
     "kampung-nyiram-aspal-subuh": {

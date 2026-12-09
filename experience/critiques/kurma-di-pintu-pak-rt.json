@@ -1,0 +1,24 @@
+{
+  "episode_id": "kurma-di-pintu-pak-rt",
+  "date": "2026-12-09",
+  "mp4": "out/final/kurma-di-pintu-pak-rt/kurma-di-pintu-pak-rt-1080p.mp4",
+  "dimensions": {
+    "dim1": 6.5,
+    "dim2": 6.5,
+    "dim3": 6.0,
+    "dim4": 6.0,
+    "dim5": 6.5,
+    "dim6": 8.5,
+    "dim7": 6.0
+  },
+  "notes": {
+    "dim1": "S15 f1182-1224: kaki berdiri DI ATAS/di belakang anak tangga, lalu balok terkesan bergeser ke belakang di bawahnya — kontak tanah inkonsisten. S5 tanah cokelat vs S10 rumput hijau gelap di lokasi yang seharusnya sama. S7 latar 'street, houses' justru dinding/bukit krem polos tanpa rumah/jalan. Dinding polos makan frame (S15 kiri ~30%, S16 kanan ~35-40%, S4 kanan ~25%). Layout jalan + hero lot sendiri koheren (S1 bersih), tapi tiga inkonsistensi spasial di atas terlihat penonton — di bawah ambang 7.",
+    "dim2": "Kurma bola halus tanpa bump/normal (S5/S10/S11); rafia 3 kotak pipih, bukan serat; jejak kotak kardus tan (S10/S11). S16 kepala+peci Pak RT siluet hitam total tanpa detail. Tidak ada prop melayang; semua prop grounded. Skala tokoh timpang ~2x di S1 (minor).",
+    "dim3": "Label 'BUAT PAK RT' terbaca; banner 'HR BUKHARI 1423 · MUSLIM 1031' terbaca penuh 7,13 dtk. Tapi judul S13 putih-di-kuning pucat nyaris tak terbaca (regresi vs S12); label bawah 'TUJUH GOLONGAN DINAUNGI' tertutup ~30% di semua frame (0 dtk terbaca penuh); kata hadits tidak pernah tampil sebagai teks (hanya suara); papan 'GEROBAK KAYU' S3 terpotong; label S11 miring/terpotong tepi kotak.",
+    "dim4": "Tidak ada walk-cycle sama sekali di jalan menghadap kamera (S7/S15: kaki tongkat paralel beku, lengan menggantung tanpa ayunan, tubuh meluncur); S9 kaki di luar frame sehingga gag tepung tanpa payoff; S3 Pak RT terhalang Slamet (wajah terpotong). Lip-sync tidak dikeluhkan; ekspresi tidak dianalisis ulang di evaluasi ini.",
+    "dim5": "Atmosfer malam subuh dipertahankan (sodium vapor, sesuai aturan). Tapi god rays TIDAK terlihat di S15/S16 padahal shot dilabeli 'god rays' dan aturan pagi berlaku sejak ep 4. DoF 0,78 (di atas referensi 0,35-0,60; tren 0,63→0,69→0,82→0,78).",
+    "dim6": "Tidak ada temuan audio di evaluasi: -14,3 LUFS, LRA 5,2 LU, narasi v3 id_male_warm natural; tidak ada silence/mud yang dilaporkan.",
+    "dim7": "3/3 kick gagal terlihat: S1 f98 tanpa displacement terbaca, S9 f755-761 seluruhnya di bawah cross-dissolve, S17 f1323 di frame terakhir video. 5 pops (f578/608/825/1223/1224); ghosting dissolve (S9 f757-758, f506/f566, f1176/f1224). Dissolve dipakai pada pergantian lokasi (Rule B). Subtitle tidak dikeluhkan."
+  },
+  "dim1_blocked": true
+}
