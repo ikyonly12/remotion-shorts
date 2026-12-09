@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 11:31 WIB — Koordinator: GO produksi ep2 pak-rt-yang-nulis-sendiri (rework formula + Opsi A)
+
+- HEAD at writing: `f7d640d`
+
+User GO 2026-12-09 11:28 WIB: produksi langsung versi formula hook/narasi, narator Opsi A (id_male_casual), kualitas di atas kecepatan. Lock series-pak-rt-yang-nulis-sendiri terverifikasi AKTIF sampai 2026-12-11 07:52 WIB (mencakup jendela produksi, tidak perlu perpanjang). HEAD f7d640d (Fase 1 9954c54), sudah sync origin/main. AGY paralel tuning paper-world — tidak disentuh. Pipeline v4 f577bf1. Agen rework+voice (Fase 1-rework) di-spawn; Fase 2 world build menyusul setelah rework+voice hijau.
+
 ## 2026-12-09 08:16 WIB — Fase 1 episode 2 pak-rt-yang-nulis-sendiri HIJAU kecuali variety (commit 9954c54)
 
 - HEAD at writing: `9954c54`
