@@ -3,26 +3,44 @@
   "model": "eleven_multilingual_v2",
   "direction_version": 2,
   "config_sha": "2018c31be85ffc7ed079166bacea67b5629134d957f982aa16c61c2a88c30489",
-  "lines_sha": "084005beca841cc0b3a4e4c24b9cc28b99ee1db2bbd57ad55667e451f0298a95",
-  "generated_at": "2026-12-09T00:57:36.397351+00:00",
+  "lines_sha": "017b3463472ecb45b62a853daca9528a4d769bc2948ca65672e8132213c36406",
+  "generated_at": "2026-12-09T04:39:19.488761+00:00",
   "pronounced_as": [
-    "Kemarin kalian nebak siapa yang nempelin kertas ini. Jawabannya bikin Pak er té sendiri kaget.",
-    "Banyak yang nebak Pak er té sendiri — bener! Semalam dia ketiduran di pos ronda.",
-    "[laughs] Pak er té nuduh saya, nuduh Pak Darto — ternyata dia sendiri!",
-    "Saya nuduh Pak Darto, nuduh Bu er té... ternyata saya sendiri?",
-    "Pak er té nemu kotak terkunci di loteng musala. Isinya apa? Komen tebakan kalian!"
+    "Kemarin kalian nebak siapa yang nempelin kertas ini. Jawabannya bikin Pak Er-Te sendiri kaget.",
+    "Banyak yang nebak Pak Er-Te sendiri — bener! Semalam dia ketiduran di pos ronda.",
+    "[laughs] Pak Er-Te nuduh saya, nuduh Pak Darto — ternyata dia sendiri!",
+    "Pak Er-Te nemu kotak terkunci di loteng musala. Isinya apa? Komen tebakan kalian!"
   ],
   "lines": [
     {
       "line": 0,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "realization",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Hook detik 1-2: kaget membaca tulisan yang sama persis dengan tulisannya sendiri — gasp membuka episode.",
+      "pause_before": 0.25,
+      "beats": [],
+      "tags": [
+        "gasps"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 1,
       "speaker": "narrator",
-      "voice": "id_male_warm",
-      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
       "model": "eleven_multilingual_v2",
       "emotion": "curious",
       "energy": 3,
       "pace": "faster",
-      "intent": "Hook detik 1-2: hasil misteri langsung — jawabannya bikin Pak RT sendiri kaget.",
+      "intent": "Setup 2-6 dtk: kemarin kalian nebak siapa penempelnya, jawabannya bikin Pak RT sendiri kaget.",
       "pause_before": 0.12,
       "beats": [],
       "tags": [],
@@ -35,29 +53,10 @@
       }
     },
     {
-      "line": 1,
-      "speaker": "pak_rt",
-      "voice": "id_bapak_tegas",
-      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
-      "model": "eleven_v3",
-      "emotion": "realization",
-      "energy": 4,
-      "pace": "normal",
-      "intent": "Kaget membaca tulisan yang sama persis dengan tulisannya sendiri.",
-      "pause_before": 0.25,
-      "beats": [],
-      "tags": [
-        "gasps"
-      ],
-      "settings": {
-        "stability": 0.5
-      }
-    },
-    {
       "line": 2,
       "speaker": "narrator",
-      "voice": "id_male_warm",
-      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
       "model": "eleven_multilingual_v2",
       "emotion": "neutral_narration",
       "energy": 3,
@@ -118,27 +117,10 @@
       "voice": "id_bapak_tegas",
       "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
       "model": "eleven_v3",
-      "emotion": "rueful",
-      "energy": 3,
-      "pace": "normal",
-      "intent": "Pak RT malu mengakui dua tuduhannya salah — ternyata dia sendiri.",
-      "pause_before": 0.22,
-      "beats": [],
-      "tags": [],
-      "settings": {
-        "stability": 0.5
-      }
-    },
-    {
-      "line": 6,
-      "speaker": "pak_rt",
-      "voice": "id_bapak_tegas",
-      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
-      "model": "eleven_v3",
       "emotion": "panic",
       "energy": 4,
       "pace": "fast",
-      "intent": "Panik lagi: doa dikira password ritual yang harus dibaca tujuh kali.",
+      "intent": "Re-hook: panik lagi, doa dikira password ritual yang harus dibaca tujuh kali.",
       "pause_before": 0.05,
       "beats": [],
       "tags": [
@@ -149,7 +131,7 @@
       }
     },
     {
-      "line": 7,
+      "line": 6,
       "speaker": "pak_ustadz",
       "voice": "id_sesepuh_jawa",
       "voice_id": "dgTSn4AlkvZkqa3gYPpC",
@@ -168,10 +150,10 @@
       }
     },
     {
-      "line": 8,
+      "line": 7,
       "speaker": "narrator",
-      "voice": "id_male_warm",
-      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
       "model": "eleven_multilingual_v2",
       "emotion": "explain_calm",
       "energy": 2,
@@ -189,7 +171,7 @@
       }
     },
     {
-      "line": 9,
+      "line": 8,
       "speaker": "pak_rt",
       "voice": "id_bapak_tegas",
       "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
@@ -206,10 +188,10 @@
       }
     },
     {
-      "line": 10,
+      "line": 9,
       "speaker": "narrator",
-      "voice": "id_male_warm",
-      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
       "model": "eleven_multilingual_v2",
       "emotion": "curious",
       "energy": 3,

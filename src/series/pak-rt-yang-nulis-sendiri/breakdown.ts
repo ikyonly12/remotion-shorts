@@ -1,19 +1,19 @@
 // Pak RT Yang Nulis Sendiri?! — StoryBreakdown (v3.3).
 // World + shot plan only. NO final frame timing here: `audioCueFrame` /
 // `visualCueFrame` live in `story.ts`, whose shot table is RETIMED to the
-// REAL `voice/words.json` (take 1 FINAL, 121 aligner words / 117 script
-// words, last word ends 50.88 s, 2.38 w/s; shot starts are
+// REAL `voice/words.json` (take 3 FINAL, 111 aligner words / 107 script
+// words, last word ends 53.29 s, 2.10 w/s; shot starts are
 // round(word.s * 30), split lines cut at the phrase boundary — see
-// story.ts header). Words start at f0 (NO leading silence — the hook is
-// the mystery paper in seconds 1-2, with narration from the first frame).
+// story.ts header). Words start at f15 (0.50 s) — f0-f15 is the [gasps]
+// tag audio over the S1 macro (no words in S1).
 //
 // JAWABAN MISTERI EP 1 — DIUNGKAP DI EPISODE INI: siapa yang nempelin
 // kertas "RITUAL RAJAB"? PAK RT SENDIRI yang nulis waktu ketiduran di
 // pos ronda malam sebelumnya, ngigau sambil nulis pakai spidol pos
 // ronda. Petunjuk yang disebar di ep 1 dan dicocokkan di sini: (1)
 // tulisan tangan di kertas SAMA PERSIS dengan coretan Pak RT di papan
-// JADWAL RONDA 0,7 m di sebelahnya (S2/S6 visual); (2) spidol yang
-// dipakai = spidol pos ronda, tutupnya hilang (S6 visual); (3) L3
+// JADWAL RONDA 0,7 m di sebelahnya (S1/S2/S7 visual); (2) spidol yang
+// dipakai = spidol pos ronda, tutupnya hilang (S7 visual); (3) N3
 // mengatakannya eksplisit: "Semalam dia ketiduran di pos ronda."
 //
 // MISTERI PENUTUP — KOTAK LOTENG MUSALA (jawaban untuk AKHIR MUSIM,
@@ -30,10 +30,10 @@
 // staging north, vista house (6, 0, -34) (off-centre), light pair warm
 // "lampu gantung mushola" / cool "kabut pagi biru". Far field theme
 // "kampung", landmarks baliho / minaret / cerobong. SATU pagi + SATU
-// FLASHBACK semalam (S4-S6, night) di tengah episode — timeJump: true
+// FLASHBACK semalam (S5-S7, night) di tengah episode — timeJump: true
 // di beat 3 (lompatan terjadi di tengah beat, kata "Semalam"), beat 4
 // (seluruhnya di dalam flashback) dan beat 5 (kembali ke pagi — G14
-// [TIME_JUMP_UNMARKED] mengharuskan marker di shot S7 juga; catatan
+// [TIME_JUMP_UNMARKED] mengharuskan marker di shot S8 juga; catatan
 // SCRIPT.md yang bilang kembali tidak perlu timeJump DIKOREKSI di sini
 // karena gate yang menentukan).
 //
@@ -54,9 +54,9 @@
 // riwayat Musnad Ahmad 2346 / At-Thabrani Al-Ausath 3939 + backdrop
 // musala >= 2 m + label >= 0,5 m font >= 40. TIDAK ADA otak/belt di
 // rig ini (token terkait SKIP). Teks doa di layar HARUS cocok
-// kata-per-kata dengan riset §4.3; narasi L9 hanya menyampaikan
-// statusnya. "Harus dibaca tujuh kali" (L7) adalah KARANGAN Pak RT
-// yang panik — bukan ajaran; L8 + L9 meluruskannya.
+// kata-per-kata dengan riset §4.3; narasi N8 hanya menyampaikan
+// statusnya. "Harus dibaca tujuh kali" (N6) adalah KARANGAN Pak RT
+// yang panik — bukan ajaran; N7 + N8 meluruskannya.
 import { LocationBible, StoryBeat, StoryBreakdown } from "../../core/sceneBlueprint";
 import { V3 } from "../../core/camera";
 
@@ -67,10 +67,13 @@ import { V3 } from "../../core/camera";
 // hero lot right x 2.3..8.8, z -0.6..5.6, lot centre [5.4, 0, 2.5],
 // staging north, vista house (6, 0, -34).
 // Pak RT stands at the board [3.0, -21.0] for the hook — 1.0 m west
-// of the kertas [4.0, -21.0], so the S1 paper macro (target 0.15 m
-// west of the paper face) clears the 0.5 m G9 macro clearance AND no
-// actor stands between the macro camera and the paper (L-035: Pak RT
-// enters in S2, never in S1). Speakers stand on the CUSTOMER side
+// of the kertas [4.0, -21.0], so the S1 two-paper macro (target the
+// MIDPOINT [3.85, 1.6, -21.35], camera [2.25, 1.7, -21.65]) clears the
+// 0.5 m G9 macro clearance AND the camera ray passes 0.51 m north of
+// Pak RT's spot — no actor stands between the macro camera and the
+// papers (L-035: Pak RT enters the frame in S2, never in S1 — during
+// the 15-frame S1 macro he is stepping up to the board just out of
+// frame, gasping as he reads). Speakers stand on the CUSTOMER side
 // (road edge), never behind a table or cart.
 // ---------------------------------------------------------------------------
 export const PAK_RT_BASE: V3 = [3.0, 0, -21.0];
@@ -125,11 +128,12 @@ export const LOCATIONS: LocationBible[] = [
       // read in pixels — verify via high-magnification glyph inspection
       // (L060: "RITUAL RAJAB" + the ritual list, NOT mirrored).
       // Attached to the board (L066 — exempt from [CLEARANCE] against
-      // its carrier).
+      // its carrier). S1 films it SIDE BY SIDE with the jadwal ronda
+      // (same handwriting — the reveal depends on it).
       { id: "kertas_ritual_rajab", role: "hero", kind: "paper", x: KERTAS_RITUAL_POS[0], y: 1.6, z: KERTAS_RITUAL_POS[2], radius: 0.15, height: 0.4, explicitColor: "#f5efdc", support: { relation: "attached-to", targetId: "papan_pos_ronda" } },
       // Jadwal ronda (CLUE 1): "JADWAL RONDA" in Pak RT's handwriting,
       // pinned 0.7 m north of the kertas on the same board — the camera
-      // shows both handwritings side by side in S2. Attached to the
+      // shows both handwritings side by side in S1/S2. Attached to the
       // board (L066). The handwriting MUST LOOK THE SAME as the kertas
       // (same hand — the reveal depends on it).
       { id: "jadwal_ronda", role: "hero", kind: "paper", x: JADWAL_RONDA_POS[0], y: 1.6, z: JADWAL_RONDA_POS[2], radius: 0.15, height: 0.4, explicitColor: "#f5efdc", support: { relation: "attached-to", targetId: "papan_pos_ronda" } },
@@ -147,7 +151,7 @@ export const LOCATIONS: LocationBible[] = [
       { id: "meja_ronda", role: "hero", kind: "prop", x: MEJA_RONDA_POS[0], y: 0, z: MEJA_RONDA_POS[2], radius: 0.6, height: 0.8, explicitColor: "#674d31" },
       // Jemuran sarung panjang (SitePlan signature): long sarong
       // clothesline on the east shoulder, faces the road. Reads in the
-      // S3/S7 wides. Real footprint x 4.0..5.2 — clear of the
+      // S3/S8 wides. Real footprint x 4.0..5.2 — clear of the
       // carriageway.
       { id: "jemuran_sarung_panjang", role: "hero", kind: "prop", x: JEMURAN_SARUNG_POS[0], y: 0, z: JEMURAN_SARUNG_POS[2], radius: 1.2, height: 1.8, explicitColor: "#3c6b66" },
       // Pos jaga penjaga (SitePlan signature) is NOT a separate placed
@@ -155,7 +159,7 @@ export const LOCATIONS: LocationBible[] = [
       // clearance radius would overlap them ([CLEARANCE] cannot express
       // containment). It is built in world.ts (Fase 2) as a roof
       // structure over the board + table geometry above, and filmed in
-      // S1/S2/S4-S6 — a signature nobody sees is not a signature.
+      // S1/S2/S5-S7 — a signature nobody sees is not a signature.
       // (Removed from heroProps 2026-12-09 after qa_breakdown flagged
       // 8x [CLEARANCE] pos_jaga vs board/table/spidol/kursi.)
     ],
@@ -184,12 +188,12 @@ export const LOCATIONS: LocationBible[] = [
       "Hero lot (musala) x 2.3..8.5, z -0.6..5.6 — the musala, hanging lamp and terrace props sit on it, never in the 4.6 m carriageway (|x| <= 2.3). Speakers stand at the lot edge [3.0, -21.0] (board) or on the road, never behind the board. The Fase 1 musala circle [5.4, 2.5] r 2.0 is the CLEARANCE CORE — the real footprint is measured in Fase 2; the pot [2.9, 0.5], trash can [3.6, 4.8] and bale [4.0, -12.0] all sit WEST of the front wall, clear of the body.",
       "Papan pos ronda [4.0, -21.0] stands on the east SHOULDER (x > 2.3), clear of the carriageway; Pak RT reads it from [3.0, -21.0] — 1.0 m west of the board, on the S2 camera ray but never blocking the paper (the S2 camera looks at him with the paper at the frame edge). S1 has NO actor in frame (L-035).",
       "Rel (railway) on the WEST edge (x < -2.3): an active rail embankment — no actor, prop or camera may stand on the track bed; the sepeda_onthel [-3.6, -16.0] sits on the west GROUND clear of the rails (hazardCorridors below).",
-      "Meja ronda [3.5, -19.3] is a table on the east SHOULDER — its west edge (2.9) stays clear of the carriageway (|x| <= 2.3); Pak RT sleeps on its WEST side [3.0, -19.3] in the flashback, never behind the table from the S4/S5 cameras (cameras look from the south-west). The meja sits 1.7 m south of the board (clearance board-table 1.62 m) so the board props never merge with it in the S1/S2 cameras.",
+      "Meja ronda [3.5, -19.3] is a table on the east SHOULDER — its west edge (2.9) stays clear of the carriageway (|x| <= 2.3); Pak RT sleeps on its WEST side [3.0, -19.3] in the flashback, never behind the table from the S5/S6 cameras (cameras look from the south-west). The meja sits 1.7 m south of the board (clearance board-table 1.62 m) so the board props never merge with it in the S1/S2 cameras.",
       "Kertas 'RITUAL RAJAB' text MUST read in pixels (L060: high-magnification glyph inspection before stills) — a mirrored or unreadable paper kills the hook, the reveal AND the CTA. The paper is a poster_kertas signBoardTex, never a flipped canvas (repeat.x = 1). The jadwal ronda handwriting MUST LOOK THE SAME as the kertas (same hand — the S2 reveal depends on it).",
       "House side walls facing the street WAJIB have terrace/fence/carport detail (L033) — never a bare plaster side filling the frame. The east houses face WEST (detailed fronts toward the road); the S3/S7 wides show fronts, not blank sides.",
-      "Pak Ustadz walks from [1.0, -24.0] to [1.0, -22.5] during S10 (walk, on screen) — the camera stands NORTH of him [1.0, -26.5] looking SOUTH, so he walks AWAY from the camera into his mark; he never crosses the camera ray. Pak RT moves from the ronda table (flashback) to Bu RT's terrace [2.8, -17.5] OFF-SCREEN during the S6->S7 dissolve (fakta-unik precedent: repositioning off-screen between shots, never a visible teleport mid-shot).",
+      "Pak Ustadz walks from [1.0, -24.0] to [1.0, -22.5] during S10 (walk, on screen) — the camera stands NORTH of him [1.0, -26.5] looking SOUTH, so he walks AWAY from the camera into his mark; he never crosses the camera ray. Pak RT moves from the ronda table (flashback) to Bu RT's terrace [2.8, -17.5] OFF-SCREEN during the S7->S8 dissolve (fakta-unik precedent: repositioning off-screen between shots, never a visible teleport mid-shot).",
       "Fresh green daylight + morning fog: the cool 'kabut pagi biru' source is the MORNING FOG (blue haze + cool wash) — NOT a second lamp that could be mistaken for the warm hanging lamp.",
-      "Night flashback (S4-S6): the pos ronda lamp is the warm source (still lit at night); the cool source is moonlight. The flashback is a DIFFERENT TIME (semalam) — timeJump: true on shots S4 + S7 and beats 3 + 4 + 5 (G14).",
+      "Night flashback (S5-S7): the pos ronda lamp is the warm source (still lit at night); the cool source is moonlight. The flashback is a DIFFERENT TIME (semalam) — timeJump: true on shots S5 + S8 and beats 3 + 4 + 5 (G14).",
     ],
     hazardCorridors: [
       { id: "aspal_carriageway", axis: "x", centerCoord: 0, halfWidth: 2.3 },
@@ -310,26 +314,26 @@ const CUTAWAY_MOOD = { timeOfDay: "morning" as const, weather: "clear" as const,
 
 export const STORY_BEATS: StoryBeat[] = [
   {
-    id: 1, label: "Hook — Kertas RITUAL RAJAB di Papan Pos Ronda", locationId: "jalan_pesantren_rel", mood: DAYLIGHT,
-    camera: { pos: [2.25, 1.7, -20.7], look: [3.85, 1.6, -21.0], fov: 40, roll: 0 },
-    beatIntent: "HOOK detik 1-2 (S1): macro close-up kertas 'RITUAL RAJAB' di papan pos ronda + overlay tipografi 'KAMPUNG RAMADHAN' (~0,5-1 dtk). Narator L1 dari frame pertama (TIDAK ADA opening pagi yang lambat): 'Kemarin kalian nebak siapa yang nempelin kertas ini.' L-035: TIDAK ADA aktor di frame ini — Pak RT masuk di S2, bukan S1 — jadi kamera macro tidak pernah terhalang.",
-    maxSinglePoseSec: 1.7,
-    xfade: 0,
-    characterStates: {},
-  },
-  {
-    id: 2, label: "Tulisannya Sama Persis?!", locationId: "jalan_pesantren_rel", mood: DAYLIGHT,
+    id: 1, label: "Hook — Dua Kertas, Tulisan Sama Persis?!", locationId: "jalan_pesantren_rel", mood: DAYLIGHT,
     camera: { pos: [1.2, 1.5, -18.6], look: [3.2, 1.45, -21.0], fov: 38, roll: 0 },
-    beatIntent: "Pak RT CU menatap papan 'JADWAL RONDA' di sebelah kertas — tulisan SAMA PERSIS (S2): ekor narasi L1 'Jawabannya bikin Pak RT sendiri kaget.' (f78-f157, mulut Pak RT TERTUTUP) lalu L2 '[gasps] Tulisannya... sama persis kayak tulisan saya?!' (f157-f248, dia bicara). Kamera di barat-selatan jalan, look di antara wajah Pak RT [3.0, -21.0] dan kertas [4.0, -21.0] supaya keduanya masuk frame (Pak RT NDC x ~-0.27, kertas ~+0.87 di tepi kanan); push-in pelan selama jeda narasi→dialog.",
+    beatIntent: "HOOK detik 1-2 (S1-S2): S1 macro DUA kertas berdampingan (kertas 'RITUAL RAJAB' + papan 'JADWAL RONDA', tulisan SAMA PERSIS) + teks layar 'TULISAN YANG SAMA' + overlay tipografi 'KAMPUNG RAMADHAN' (~0,5-1 dtk) + gasp Pak RT [gasps] (audio tag, tanpa kata, f0-f15); S2 Pak RT CU '[gasps] Tulisannya... sama persis kayak tulisan saya?!' (f15-f118, dia bicara). Beat camera = S2 CU (kamera dialog beat ini — S1 macro tidak punya aktor; L-035: Pak RT masuk frame di S2, bukan S1; ray macro S1 lewat 0,51 m dari posisinya).",
     speakingActor: { id: "pak_rt", pos: PAK_RT_BASE, isDialogue: true },
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { pak_rt: "kaget_tulisan_sama" },
   },
   {
-    id: 3, label: "Banyak yang Nebak Pak RT Sendiri — Bener!", locationId: "jalan_pesantren_rel", mood: DAYLIGHT,
+    id: 2, label: "Setup — Kemarin Kalian Nebak", locationId: "jalan_pesantren_rel", mood: DAYLIGHT,
     camera: { pos: [0.5, 1.8, -17.5], look: [3.0, 1.3, -21.0], fov: 52, roll: 0 },
-    beatIntent: "REVEAL (S3-S4): narrator VO 'Banyak yang nebak Pak RT sendiri — bener!' (S3, wide pagi: Pak RT + papan + jemuran sarung) lalu 'Semalam dia ketiduran di pos ronda.' (S4) — kata 'Semalam' MEMICU flashback: S4 sudah MALAM (pos ronda gelap, Pak RT terlelap di meja ronda). timeJump: true karena lompatan waktu terjadi DI TENGAH beat ini.",
+    beatIntent: "SETUP 2-6 dtk (S3): narrator VO 'Kemarin kalian nebak siapa yang nempelin kertas ini.' (S3, wide pagi: Pak RT + papan + jemuran sarung) — Pak RT tetap menatap papan dengan muka kaget (state kaget_tulisan_sama dipertahankan dari beat 1).",
+    maxSinglePoseSec: 1.7,
+    xfade: 0,
+    characterStates: { pak_rt: "kaget_tulisan_sama" },
+  },
+  {
+    id: 3, label: "Banyak yang Nebak Pak RT Sendiri — Bener!", locationId: "jalan_pesantren_rel", mood: DAYLIGHT,
+    camera: { pos: [1.0, 1.6, -18.0], look: [3.0, 1.35, -21.0], fov: 44, roll: 0 },
+    beatIntent: "REVEAL (S4-S5): narrator VO 'Jawabannya bikin Pak RT sendiri kaget.' (S4, medium Pak RT di papan) lalu 'Banyak yang nebak Pak RT sendiri — bener!' (S4) lalu 'Semalam dia ketiduran di pos ronda.' (S5) — kata 'Semalam' MEMICU flashback: S5 sudah MALAM (pos ronda gelap, Pak RT terlelap di meja ronda). timeJump: true karena lompatan waktu terjadi DI TENGAH beat ini.",
     timeJump: true,
     maxSinglePoseSec: 1.7,
     xfade: 0,
@@ -338,7 +342,7 @@ export const STORY_BEATS: StoryBeat[] = [
   {
     id: 4, label: "Flashback — Ngigau Menulis Daftar Ritual", locationId: "jalan_pesantren_rel", mood: NIGHT_FLASHBACK,
     camera: { pos: [1.8, 1.4, -18.6], look: [3.2, 1.0, -19.3], fov: 36, roll: 0 },
-    beatIntent: "FLASHBACK semalam (S5-S6, night): Pak RT tertidur di meja ronda, ngigau sambil menulis — '[whispers] Puasa sepuluh hari... salat dua belas rakaat... jangan potong kuku...' S5 CU tangan menulis pakai spidol pos ronda (tutup hilang); S6 close-up kertas di meja + spidol — kertas yang SAMA dengan S1. timeJump: true (seluruh beat ini di dalam flashback).",
+    beatIntent: "FLASHBACK semalam (S6-S7, night): Pak RT tertidur di meja ronda, ngigau sambil menulis — '[whispers] Puasa sepuluh hari... salat dua belas rakaat... jangan potong kuku...' S6 CU tangan menulis pakai spidol pos ronda (tutup hilang); S7 close-up kertas di meja + spidol — kertas yang SAMA dengan S1. timeJump: true (seluruh beat ini di dalam flashback).",
     speakingActor: { id: "pak_rt", pos: PAK_RT_TIDUR, isDialogue: true, headHeight: 1.0 }, // slumped asleep — head rests ~1.0 m, NOT the standing 1.45 m ([SPEAKER_FRAMING] MCU check)
     timeJump: true,
     maxSinglePoseSec: 1.7,
@@ -348,7 +352,7 @@ export const STORY_BEATS: StoryBeat[] = [
   {
     id: 5, label: "Bu RT Ngakak — Dua Tuduhan Salah", locationId: "jalan_pesantren_rel", mood: DAYLIGHT,
     camera: { pos: [-0.5, 1.5, -14.5], look: [3.65, 1.42, -17.25], fov: 46, roll: 0 },
-    beatIntent: "KEMBALI KE PAGI (S7): Bu RT (v3) '[laughs] Pak RT nuduh saya, nuduh Pak Darto — ternyata dia sendiri!' — two-shot Bu RT + Pak RT, Pak Darto tertawa visual di tepi frame. L-034 (DIHITUNG, bukan ditebak): kepala Bu RT [4.5, 1.4, -17.0] dan Pak RT [2.8, 1.45, -17.5] berjarak 1,77 m; dari kamera [-0.5, 1.5, -14.5] angular separation = 15,71°, jarak kamera→Bu RT 5,59 m (di bawah batas [SPEAKER_FRAMING] 5,8 m); horizontal FOV pada fov 46 = 2*atan(tan(23°)*1080/1920) = 26,86° — kedua wajah + lebar kepala (~5,4°) = ~21,1° < 26,86° ✓ muat dengan margin ~2,9° tiap sisi. timeJump: true (kembali ke masa kini — G14 mengharuskan marker di shot S7).",
+    beatIntent: "KEMBALI KE PAGI (S8): Bu RT (v3) '[laughs] Pak RT nuduh saya, nuduh Pak Darto — ternyata dia sendiri!' — two-shot Bu RT + Pak RT, Pak Darto tertawa visual di tepi frame. L-034 (DIHITUNG, bukan ditebak): kepala Bu RT [4.5, 1.4, -17.0] dan Pak RT [2.8, 1.45, -17.5] berjarak 1,77 m; dari kamera [-0.5, 1.5, -14.5] angular separation = 15,71°, jarak kamera→Bu RT 5,59 m (di bawah batas [SPEAKER_FRAMING] 5,8 m); horizontal FOV pada fov 46 = 2*atan(tan(23°)*1080/1920) = 26,86° — kedua wajah + lebar kepala (~5,4°) = ~21,1° < 26,86° ✓ muat dengan margin ~2,9° tiap sisi. timeJump: true (kembali ke masa kini — G14 mengharuskan marker di shot S8).",
     speakingActor: { id: "bu_rt", pos: BU_RT_BASE, isDialogue: true },
     timeJump: true,
     maxSinglePoseSec: 1.7,
@@ -357,26 +361,16 @@ export const STORY_BEATS: StoryBeat[] = [
     passiveActors: [{ id: "pak_rt", pos: PAK_RT_DENGAR }, { id: "pak_darto", pos: PAK_DARTO_BASE }],
   },
   {
-    id: 6, label: "Ternyata Saya Sendiri?", locationId: "jalan_pesantren_rel", mood: DAYLIGHT,
-    camera: { pos: [1.2, 1.5, -15.8], look: [PAK_RT_DENGAR[0], 1.4, PAK_RT_DENGAR[2]], fov: 36, roll: 0 },
-    beatIntent: "Pak RT malu menunduk (S8): 'Saya nuduh Pak Darto, nuduh Bu RT... ternyata saya sendiri?' — CU, Bu RT di tepi frame mendengarkan (mulut tertutup, dash).",
-    speakingActor: { id: "pak_rt", pos: PAK_RT_DENGAR, isDialogue: true },
-    maxSinglePoseSec: 1.7,
-    xfade: 0,
-    characterStates: { pak_rt: "malu_menunduk" },
-    passiveActors: [{ id: "bu_rt", pos: BU_RT_BASE }],
-  },
-  {
-    id: 7, label: "Nemu Doa — Dijadikan Password Ritual", locationId: "jalan_pesantren_rel", mood: DAYLIGHT,
+    id: 6, label: "Nemu Doa — Dijadikan Password Ritual", locationId: "jalan_pesantren_rel", mood: DAYLIGHT,
     camera: { pos: [1.4, 1.5, -19.0], look: [PAK_RT_BASE[0], 1.2, PAK_RT_BASE[2]], fov: 42, roll: 0 },
-    beatIntent: "Pak RT menemukan buku doa kecil di meja ronda dan mengangkatnya, panik lagi (S9): '[gasps] Nah! Ini ritualnya! Harus dibaca tujuh kali, kalau salah nggak sah!' — dia memperlakukan doa kayak password. 'Tujuh kali' adalah KARANGAN Pak RT yang panik, bukan ajaran — diluruskan L8+L9. (Buku doa = 2D-welded HeldProp, L019 — bukan placed 3D prop.)",
+    beatIntent: "RE-HOOK ~25 dtk (S9): Pak RT menemukan buku doa kecil di meja ronda dan mengangkatnya, panik lagi: '[gasps] Nah! Ini ritualnya! Harus dibaca tujuh kali, kalau salah nggak sah!' — dia memperlakukan doa kayak password. 'Tujuh kali' adalah KARANGAN Pak RT yang panik, bukan ajaran — diluruskan N7+N8. (Buku doa = 2D-welded HeldProp, L019 — bukan placed 3D prop.)",
     speakingActor: { id: "pak_rt", pos: PAK_RT_BASE, isDialogue: true },
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { pak_rt: "panik_nemu_doa" },
   },
   {
-    id: 8, label: "Pak Ustadz Datang — Doa Boleh Dibaca, Sanad Lemah", locationId: "jalan_pesantren_rel", mood: DAYLIGHT,
+    id: 7, label: "Pak Ustadz Datang — Doa Boleh Dibaca, Sanad Lemah", locationId: "jalan_pesantren_rel", mood: DAYLIGHT,
     camera: { pos: [1.0, 1.6, -26.5], look: [PAK_USTADZ_BASE[0], 1.4, PAK_USTADZ_BASE[2]], fov: 46, roll: 0 },
     beatIntent: "Pak Ustadz masuk dari utara sambil ketawa (S10-S11): '[chuckles] Doa ini terkenal, isinya baik — boleh dibaca. Tapi sanadnya lemah.' S10 medium (dia jalan 1,5 m ke mark-nya sambil bicara; kamera utara melihat ke SELATAN — cross-axis); S11 CU lebih ketat (cut, size x2,58). Pak RT mendengarkan di tepi frame (mulut tertutup, dash).",
     speakingActor: { id: "pak_ustadz", pos: PAK_USTADZ_BASE, isDialogue: true },
@@ -387,15 +381,15 @@ export const STORY_BEATS: StoryBeat[] = [
     passiveActors: [{ id: "pak_rt", pos: PAK_RT_BASE }],
   },
   {
-    id: 9, label: "Dalil Cutaway — Doa Rajab Itu Dhaif", locationId: "cutaway_doa", mood: CUTAWAY_MOOD,
+    id: 8, label: "Dalil Cutaway — Doa Rajab Itu Dhaif", locationId: "cutaway_doa", mood: CUTAWAY_MOOD,
     camera: { pos: [0, 2.25, 0.6], look: [0, 1.65, -2.0], fov: 38, roll: 0 },
-    beatIntent: "DALIL CUTAWAY (S12-S13, single_mid, mulai 75.4% runtime): narrator v2 tenang — 'Doa ini dhaif kata ulama — tapi isinya baik, jadi boleh dibaca.' Visual: papan doa dengan teks doa lengkap + label 'DHAIF — kata para ulama' MENYALA BERGILIRAN + placard riwayat (Musnad Ahmad 2346, At-Thabrani Al-Ausath 3939). NO science mechanism — this is a dalil visualisation (qa_edu_cutaway checked Fase 1: NOT a blocker).",
+    beatIntent: "DALIL CUTAWAY (S12-S13, single_mid, mulai 70.7% runtime): narrator v2 tenang — 'Doa ini dhaif kata ulama — tapi isinya baik, jadi boleh dibaca.' Visual: papan doa dengan teks doa lengkap + label 'DHAIF — kata para ulama' MENYALA BERGILIRAN + placard riwayat (Musnad Ahmad 2346, At-Thabrani Al-Ausath 3939). NO science mechanism — this is a dalil visualisation (qa_edu_cutaway checked Fase 1: NOT a blocker).",
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: {},
   },
   {
-    id: 10, label: "Baca Doa Pelan-Pelan Bareng Warga", locationId: "musala_interior", mood: MUSALA_MOOD,
+    id: 9, label: "Baca Doa Pelan-Pelan Bareng Warga", locationId: "musala_interior", mood: MUSALA_MOOD,
     camera: { pos: [0, 1.5, 1.5], look: [0, 1.2, -1.0], fov: 38, roll: 0 },
     beatIntent: "Musala interior (S14-S15): Pak RT baca doa pelan-pelan dengan tenang — 'Baik... saya baca pelan-pelan saja, bareng warga di musala.' S14 CU membaca (warga di sekeliling, rak sandal santri terbaca); S15 wide bersih-bersih (warga menyapu, ember, Pak RT ikut membersihkan).",
     speakingActor: { id: "pak_rt", pos: PAK_RT_MUSALA, isDialogue: true },
@@ -404,7 +398,7 @@ export const STORY_BEATS: StoryBeat[] = [
     characterStates: { pak_rt: "baca_doa_tenang" },
   },
   {
-    id: 11, label: "Misteri Penutup — Kotak Terkunci di Loteng", locationId: "musala_interior", mood: MUSALA_MOOD,
+    id: 10, label: "Misteri Penutup — Kotak Terkunci di Loteng", locationId: "musala_interior", mood: MUSALA_MOOD,
     camera: { pos: [0, 1.2, 0.5], look: [0, 2.6, -3.0], fov: 46, roll: 0 },
     beatIntent: "CLOSING MYSTERY + CTA (S16-S17): narrator — 'Pak RT nemu kotak terkunci di loteng musala. Isinya apa? Komen tebakan kalian!' S16 medium look-up: Pak RT di tangga loteng menatap kotak kayu berdebu bergembok tua; S17 CU kotak + teks layar 'KOTAK LOTENG MUSALA — ISINYA APA? KOMEN TEBAKAN KALIAN'. Misteri TIDAK diungkap di episode ini (jawaban musim: surat + checklist persiapan Ramadan generasi dulu, dibuka awal Ramadan).",
     maxSinglePoseSec: 1.7,
@@ -422,11 +416,10 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
     { actorId: "pak_rt", fromState: "kaget_tulisan_sama", toState: "ungkap_jawaban", triggerBeatId: 3 },
     { actorId: "pak_rt", fromState: "ungkap_jawaban", toState: "tidur_ngigau_nulis", triggerBeatId: 4 },
     { actorId: "pak_rt", fromState: "tidur_ngigau_nulis", toState: "malu_dituduh", triggerBeatId: 5 },
-    { actorId: "pak_rt", fromState: "malu_dituduh", toState: "malu_menunduk", triggerBeatId: 6 },
-    { actorId: "pak_rt", fromState: "malu_menunduk", toState: "panik_nemu_doa", triggerBeatId: 7 },
-    { actorId: "pak_rt", fromState: "panik_nemu_doa", toState: "dengar_ustadz", triggerBeatId: 8 },
-    { actorId: "pak_rt", fromState: "dengar_ustadz", toState: "baca_doa_tenang", triggerBeatId: 10 },
-    { actorId: "pak_rt", fromState: "baca_doa_tenang", toState: "nemu_kotak", triggerBeatId: 11 },
+    { actorId: "pak_rt", fromState: "malu_dituduh", toState: "panik_nemu_doa", triggerBeatId: 6 },
+    { actorId: "pak_rt", fromState: "panik_nemu_doa", toState: "dengar_ustadz", triggerBeatId: 7 },
+    { actorId: "pak_rt", fromState: "dengar_ustadz", toState: "baca_doa_tenang", triggerBeatId: 9 },
+    { actorId: "pak_rt", fromState: "baca_doa_tenang", toState: "nemu_kotak", triggerBeatId: 10 },
   ],
   propTimelines: [
     // The kertas stays pinned on the board the whole episode EXCEPT the
@@ -434,7 +427,7 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
     // being written — it is "parked" in both stagings (board vs table),
     // never absent: the mystery paper is the episode's through-line.
     // The doa book is a 2D-welded HeldProp (L019), not a placed prop,
-    // so it has no timeline entry; the kotak appears only in beat 11
+    // so it has no timeline entry; the kotak appears only in beat 10
     // (the closing mystery). The pos jaga shelter is a world.ts
     // structure, not a placed prop (see heroProps note).
     { propId: "musala", statesByBeat: Object.fromEntries(STORY_BEATS.map((b) => [b.id, "parked"])) },
@@ -445,7 +438,7 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
     { propId: "meja_ronda", statesByBeat: Object.fromEntries(STORY_BEATS.map((b) => [b.id, "parked"])) },
     { propId: "jemuran_sarung_panjang", statesByBeat: Object.fromEntries(STORY_BEATS.map((b) => [b.id, "parked"])) },
     { propId: "rak_sandal_santri", statesByBeat: Object.fromEntries(STORY_BEATS.map((b) => [b.id, "parked"])) },
-    { propId: "kotak_loteng_musala", statesByBeat: Object.fromEntries(STORY_BEATS.map((b) => [b.id, b.id >= 11 ? "parked" : "absent"])) },
+    { propId: "kotak_loteng_musala", statesByBeat: Object.fromEntries(STORY_BEATS.map((b) => [b.id, b.id >= 10 ? "parked" : "absent"])) },
   ],
   worldContext: {
     settingType: "kampung_pesantren_masjid", // SitePlan v2 (seed 725766, tag pak-rt-yang-nulis-sendiri)

@@ -8,7 +8,7 @@
   "look": "fresh_green_daylight",
   "world_domain": "street_kampung",
   "narration": "narrator_vo",
-  "narrator_voice": "id_male_warm",
+  "narrator_voice": "id_male_casual",
   "recurring_roles": ["pak_rt"],
   "series_part": null
 }

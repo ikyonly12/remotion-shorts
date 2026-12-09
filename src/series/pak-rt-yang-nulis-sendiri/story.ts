@@ -1,9 +1,17 @@
 // Story timeline, 17 Camera Grammar v3.3 shots, DoF stops & impact kicks
 // for "Pak RT Yang Nulis Sendiri?!"
-// (pak-rt-yang-nulis-sendiri, RETIMED 2026-12-09 from the real ElevenLabs
-// `voice/words.json` TAKE 1 FINAL: 121 aligner words (117 per script —
-// the 5 audio tags are filtered from the alignment; 3 em-dash tokens
-// count in the aligner), last word ends 50.88 s, 2.38 w/s).
+// (pak-rt-yang-nulis-sendiri, RETIMED 2026-12-09 REWORK from the real
+// ElevenLabs `voice/words.json` TAKE 3 FINAL: 111 aligner words (107
+// per script — the 5 audio tags are filtered from the alignment; 4
+// em-dash tokens count in the aligner), last word ends 53.29 s,
+// 2.10 w/s).
+//
+// REWORK (formula hook/narasi, user GO 2026-12-09 11:28 WIB): line lama
+// L2 (gasp "Tulisannya...") dipindah ke depan jadi N1 (hook detik 1-2);
+// L1 lama jadi N2 (setup); L6 lama ("Saya nuduh Pak Darto...") DIPOTONG
+// (mengulang N5); narator dirotasi id_male_warm -> id_male_casual
+// (Opsi A — qa_story_variety HIJAU). RT/RW di-respell "Er-Te"/"Er-We"
+// di teks TTS (probe-measured); words.json me-regroup kembali ke "RT".
 //
 // JAWABAN MISTERI EP 1 — DIUNGKAP DI EPISODE INI: siapa yang nempelin
 // kertas "RITUAL RAJAB"? PAK RT SENDIRI yang nulis waktu ketiduran di
@@ -16,16 +24,18 @@
 // dulu; tiap episode 1 petunjuk; kotak dibuka awal Ramadan (8 Feb 2027).
 //
 // TIMING — REAL (retimed 2026-12-09 from the real ElevenLabs
-// `voice/words.json` take 1). Words start at f0 (NO leading silence —
-// the hook is the mystery paper in seconds 1-2, narrated from the
-// first frame). Every shot starts on the first word of its phrase and
-// ends on the next shot's first word, so inter-line pauses ride on the
-// outgoing shot's tail (jamu-air-gula / fakta-unik retime precedent).
-// Shot starts are round(word.s * 30); split lines cut at the phrase
-// boundary (L1 "Jawabannya", L3 "Semalam", L4 "jangan", L8 "Tapi", L9
-// "tapi", L10 "bareng", L11 "Isinya"). Longest shot S2 = 170f (5.67 s,
-// under the 6.5 s [CHECK SHOTS] cap); mean shot 89.8f (2.99 s,
-// channel band 2.5-3.0 s + 0.2 tol = max 3.2 s).
+// `voice/words.json` take 3). Words start at f15 (0.50 s) — f0-f15 is
+// ONLY the [gasps] tag audio over the S1 macro (no words in S1). Every
+// shot starts on the first word of its phrase and ends on the next
+// shot's first word, so inter-line pauses ride on the outgoing shot's
+// tail (jamu-air-gula / fakta-unik retime precedent). Shot starts are
+// round(word.s * 30); split lines cut at the phrase boundary (N2
+// "Jawabannya", N3 "Semalam", N4 "jangan", N7 "Tapi", N8 "tapi", N9
+// "bareng", N10 "Isinya"). S4 spans the N2 tail (narrator) + N3 head
+// (narrator) — mapped to beat 3 (the reveal lands in S4). Longest shot
+// S9 = 157f (5.23 s, under the 6.5 s shot-length cap); mean shot
+// 94.1f (3.14 s, channel band 2.5-3.0 s + 0.2 tol = max 3.2 s).
+// Shortest shot S1 = 15f (0.50 s, the gasp flash — by design).
 //
 // GEOMETRY — Fase 1 ESTIMASI from SitePlan v2 (seed 725766, straight,
 // 58 m, alley 4.6 m, edges rel|houses): hero lot RIGHT musala
@@ -45,20 +55,21 @@
 // built via createPBRRoomShell, NOT a second SitePlan roll, per-shot
 // .visible group with LOCAL coordinates).
 // Dissolves follow Rule B: 12f on a scene/subject/time change, 8f
-// where the subject stays, `cut` ONLY on S5 (same subject Pak RT,
+// where the subject stays, `cut` ONLY on S6 (same subject Pak RT,
 // flashback wide -> CU sleep-writing + push movement) and S11 (same
 // subject Pak Ustadz, medium -> CU + push movement).
-// Time: ONE morning + ONE FLASHBACK semalam (S4-S6, night). timeJump:
-// true on shot S4 (day -> night, narrated "Semalam") AND shot S7
+// Time: ONE morning + ONE FLASHBACK semalam (S5-S7, night). timeJump:
+// true on shot S5 (day -> night, narrated "Semalam") AND shot S8
 // (night -> day, return to the present) — G14 [TIME_JUMP_UNMARKED]
 // requires the marker on BOTH jumps; the cutaway diorama is exempt
 // from time continuity (scene contains "cutaway") and the musala
 // interior uses atemporal light "indoor".
 // Cross-axis: S10-S11 camera north [1.0, 1.6, -26.5] looking SOUTH
 // down the street — [NO_CROSS_AXIS] satisfied. Shot 1 (macro close-up
-// of the mystery paper on the pos ronda board) uses a MIRRORED offset
-// (z -0.3, south side) vs episode 1's shot 1 (z +0.3) at a different
-// board position — not a copy-paste.
+// of the TWO papers side by side) targets the papers' midpoint
+// [3.85, 1.6, -21.35] with a MIRRORED offset (z -0.3, north side) vs
+// episode 1's shot 1 (z +0.3) at a different board position — not a
+// copy-paste; the macro ray passes 0.51 m clear of Pak RT's spot.
 // DoF: cInf REDUCED ~15-20% vs episode 1 (which measured 0.63, ref
 // 0.35-0.60): macro 8.5, faces 10.5, wides 11.5 — target ~0.45-0.55
 // if the metric scales linearly with cInf; VERIFY at pre-viz/stills
@@ -79,7 +90,6 @@ import {
 import { WordTiming } from "../../core/Subtitles";
 import {
   PAK_RT_BASE,
-  PAK_RT_DENGAR,
   PAK_RT_TIDUR,
   PAK_USTADZ_BASE,
   PAPAN_DOA_POS,
@@ -87,63 +97,65 @@ import {
 
 import rawWords from "./voice/words.json";
 
-export const TOTAL = 1526; // 50.88s @ 30fps (RETIMED from real voice/words.json take 1 FINAL — last word ends 50.88 s; 121 aligner words, 2.38 w/s; words start at f0, no leading silence)
+export const TOTAL = 1599; // 53.29s @ 30fps (RETIMED from real voice/words.json take 3 FINAL — last word ends 53.29 s; 111 aligner words, 2.10 w/s; first word starts f15 — f0-f15 is the [gasps] tag audio over the S1 macro)
 export const TOTAL_FRAMES = TOTAL;
 export const WORDS = rawWords as WordTiming[];
 
-// Shot id -> structural beat id (11 beats = 11 voice lines, 17 shots).
-// S2 spans the L1 tail (narrator) + L2 (Pak RT dialogue) — mapped to
-// beat 2 because Pak RT speaks for most of the shot (mouth gate).
+// Shot id -> structural beat id (10 beats = 10 voice lines, 17 shots).
+// S1+S2 share beat 1 (the hook gasp line N1: S1 = gasp audio over the
+// macro, S2 = the spoken words). S4 spans the N2 tail + N3 head
+// (narrator) — mapped to beat 3 because the reveal ("bener!") lands
+// there.
 export const SHOT_BEATS: Record<number, number> = {
-  1: 1, 2: 2, 3: 3, 4: 3, 5: 4, 6: 4, 7: 5, 8: 6, 9: 7, 10: 8,
-  11: 8, 12: 9, 13: 9, 14: 10, 15: 10, 16: 11, 17: 11,
+  1: 1, 2: 1, 3: 2, 4: 3, 5: 3, 6: 4, 7: 4, 8: 5, 9: 6, 10: 7,
+  11: 7, 12: 8, 13: 8, 14: 9, 15: 9, 16: 10, 17: 10,
 };
 
 export const SHOTS: ShotSpec[] = [
-  { id: 1, a: 0, b: 78, light: "day", scene: "jalan_pesantren_rel", subject: "kertas_ritual_rajab" },
-  { id: 2, a: 78, b: 248, light: "day", scene: "jalan_pesantren_rel", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 3, a: 248, b: 312, light: "day", scene: "jalan_pesantren_rel", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 4, a: 312, b: 362, light: "night", scene: "jalan_pesantren_rel", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12, timeJump: true },
-  { id: 5, a: 362, b: 474, light: "night", scene: "jalan_pesantren_rel", subject: "pak_rt", transition: "cut" },
-  { id: 6, a: 474, b: 543, light: "night", scene: "jalan_pesantren_rel", subject: "kertas_ritual_rajab", transition: "dissolve", dissolveFrames: 8 },
-  { id: 7, a: 543, b: 684, light: "day", scene: "jalan_pesantren_rel", subject: "bu_rt", transition: "dissolve", dissolveFrames: 12, timeJump: true },
-  { id: 8, a: 684, b: 808, light: "day", scene: "jalan_pesantren_rel", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 9, a: 808, b: 964, light: "day", scene: "jalan_pesantren_rel", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 10, a: 964, b: 1079, light: "day", scene: "jalan_pesantren_rel", subject: "pak_ustadz", transition: "dissolve", dissolveFrames: 12 },
-  { id: 11, a: 1079, b: 1151, light: "day", scene: "jalan_pesantren_rel", subject: "pak_ustadz", transition: "cut" },
-  { id: 12, a: 1151, b: 1207, light: "day", scene: "cutaway_doa", subject: "papan_doa", transition: "dissolve", dissolveFrames: 12 },
-  { id: 13, a: 1207, b: 1270, light: "day", scene: "cutaway_doa", subject: "papan_doa", transition: "dissolve", dissolveFrames: 8 },
-  { id: 14, a: 1270, b: 1337, light: "indoor", scene: "musala_interior", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 15, a: 1337, b: 1394, light: "indoor", scene: "musala_interior", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 16, a: 1394, b: 1467, light: "indoor", scene: "musala_interior", subject: "kotak_loteng_musala", transition: "dissolve", dissolveFrames: 12 },
-  { id: 17, a: 1467, b: TOTAL, light: "indoor", scene: "musala_interior", subject: "kotak_loteng_musala", transition: "dissolve", dissolveFrames: 8 },
+  { id: 1, a: 0, b: 15, light: "day", scene: "jalan_pesantren_rel", subject: "kertas_ritual_rajab" },
+  { id: 2, a: 15, b: 118, light: "day", scene: "jalan_pesantren_rel", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 3, a: 118, b: 201, light: "day", scene: "jalan_pesantren_rel", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 4, a: 201, b: 354, light: "day", scene: "jalan_pesantren_rel", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 5, a: 354, b: 417, light: "night", scene: "jalan_pesantren_rel", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12, timeJump: true },
+  { id: 6, a: 417, b: 528, light: "night", scene: "jalan_pesantren_rel", subject: "pak_rt", transition: "cut" },
+  { id: 7, a: 528, b: 612, light: "night", scene: "jalan_pesantren_rel", subject: "kertas_ritual_rajab", transition: "dissolve", dissolveFrames: 8 },
+  { id: 8, a: 612, b: 765, light: "day", scene: "jalan_pesantren_rel", subject: "bu_rt", transition: "dissolve", dissolveFrames: 12, timeJump: true },
+  { id: 9, a: 765, b: 922, light: "day", scene: "jalan_pesantren_rel", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 10, a: 922, b: 1053, light: "day", scene: "jalan_pesantren_rel", subject: "pak_ustadz", transition: "dissolve", dissolveFrames: 12 },
+  { id: 11, a: 1053, b: 1131, light: "day", scene: "jalan_pesantren_rel", subject: "pak_ustadz", transition: "cut" },
+  { id: 12, a: 1131, b: 1218, light: "day", scene: "cutaway_doa", subject: "papan_doa", transition: "dissolve", dissolveFrames: 12 },
+  { id: 13, a: 1218, b: 1334, light: "day", scene: "cutaway_doa", subject: "papan_doa", transition: "dissolve", dissolveFrames: 8 },
+  { id: 14, a: 1334, b: 1403, light: "indoor", scene: "musala_interior", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 15, a: 1403, b: 1451, light: "indoor", scene: "musala_interior", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 16, a: 1451, b: 1528, light: "indoor", scene: "musala_interior", subject: "kotak_loteng_musala", transition: "dissolve", dissolveFrames: 12 },
+  { id: 17, a: 1528, b: TOTAL, light: "indoor", scene: "musala_interior", subject: "kotak_loteng_musala", transition: "dissolve", dissolveFrames: 8 },
 ];
 
 export const KICKS: Kick[] = [
-  { t: 4.11, amp: 0.04, dur: 6 }, // Punch: "kaget." — S2 (f123)
-  { t: 9.87, amp: 0.04, dur: 6 }, // Punch: "bener!" — S3 (f296)
-  { t: 31.41, amp: 0.05, dur: 7 }, // Panic button: "sah!" — S9 (f942)
-  { t: 50.54, amp: 0.05, dur: 7 }, // CTA button: "kalian!" — S17 (f1516)
+  { t: 8.20, amp: 0.04, dur: 6 }, // Punch: "kaget." — S4 (f246)
+  { t: 10.90, amp: 0.04, dur: 6 }, // Punch: "bener!" — S4 (f327)
+  { t: 30.07, amp: 0.05, dur: 7 }, // Panic button: "sah!" — S9 (f902)
+  { t: 52.77, amp: 0.05, dur: 7 }, // CTA button: "kalian!" — S17 (f1583)
 ];
 
 export const DOF_STOPS: DofStop[] = [
-  { f: 0, cInf: 8.5, focus: () => [3.85, 1.6, -21.0] },
-  { f: 78, cInf: 10.5, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
-  { f: 248, cInf: 11.5, focus: () => [3.5, 1.3, -21.0] },
-  { f: 312, cInf: 11.0, focus: () => [PAK_RT_TIDUR[0], 1.0, PAK_RT_TIDUR[2]] },
-  { f: 362, cInf: 10.5, focus: () => [3.2, 1.0, -19.3] },
-  { f: 474, cInf: 10.5, focus: () => [3.3, 0.9, -19.3] },
-  { f: 543, cInf: 11.0, focus: () => [3.65, 1.42, -17.25] },
-  { f: 684, cInf: 10.5, focus: () => [PAK_RT_DENGAR[0], 1.4, PAK_RT_DENGAR[2]] },
-  { f: 808, cInf: 10.5, focus: () => [PAK_RT_BASE[0], 1.2, PAK_RT_BASE[2]] },
-  { f: 964, cInf: 10.5, focus: () => [PAK_USTADZ_BASE[0], 1.4, PAK_USTADZ_BASE[2]] },
-  { f: 1079, cInf: 10.5, focus: () => [PAK_USTADZ_BASE[0], 1.4, PAK_USTADZ_BASE[2]] },
-  { f: 1151, cInf: 10.0, focus: () => [PAPAN_DOA_POS[0], 1.2, PAPAN_DOA_POS[2]] },
-  { f: 1207, cInf: 10.0, focus: () => [PAPAN_DOA_POS[0], 1.2, PAPAN_DOA_POS[2]] },
-  { f: 1270, cInf: 10.5, focus: () => [0, 1.2, -1.0] },
-  { f: 1337, cInf: 11.5, focus: () => [0, 1.0, -1.0] },
-  { f: 1394, cInf: 10.5, focus: () => [0, 2.6, -3.0] },
-  { f: 1467, cInf: 10.0, focus: () => [0, 2.6, -3.0] },
+  { f: 0, cInf: 8.5, focus: () => [3.85, 1.6, -21.35] },
+  { f: 15, cInf: 10.5, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
+  { f: 118, cInf: 11.5, focus: () => [3.5, 1.3, -21.0] },
+  { f: 201, cInf: 11.0, focus: () => [3.0, 1.35, -21.0] },
+  { f: 354, cInf: 11.0, focus: () => [PAK_RT_TIDUR[0], 1.0, PAK_RT_TIDUR[2]] },
+  { f: 417, cInf: 10.5, focus: () => [3.2, 1.0, -19.3] },
+  { f: 528, cInf: 10.5, focus: () => [3.3, 0.9, -19.3] },
+  { f: 612, cInf: 11.0, focus: () => [3.65, 1.42, -17.25] },
+  { f: 765, cInf: 10.5, focus: () => [PAK_RT_BASE[0], 1.2, PAK_RT_BASE[2]] },
+  { f: 922, cInf: 10.5, focus: () => [PAK_USTADZ_BASE[0], 1.4, PAK_USTADZ_BASE[2]] },
+  { f: 1053, cInf: 10.5, focus: () => [PAK_USTADZ_BASE[0], 1.4, PAK_USTADZ_BASE[2]] },
+  { f: 1131, cInf: 10.0, focus: () => [PAPAN_DOA_POS[0], 1.2, PAPAN_DOA_POS[2]] },
+  { f: 1218, cInf: 10.0, focus: () => [PAPAN_DOA_POS[0], 1.2, PAPAN_DOA_POS[2]] },
+  { f: 1334, cInf: 10.5, focus: () => [0, 1.2, -1.0] },
+  { f: 1403, cInf: 11.5, focus: () => [0, 1.0, -1.0] },
+  { f: 1451, cInf: 10.5, focus: () => [0, 2.6, -3.0] },
+  { f: 1528, cInf: 10.0, focus: () => [0, 2.6, -3.0] },
 ];
 
 export function cameraFor(shotId: number, f: number): Cam {
@@ -152,45 +164,62 @@ export function cameraFor(shotId: number, f: number): Cam {
 
   switch (shotId) {
     case 1:
-      // S1 HOOK (f0-78, words from f0): macro close-up of the mystery
-      // paper "RITUAL RAJAB" on the pos ronda board — the paper fills
-      // the frame; the jadwal ronda glimpses at the edge (CLUE 1).
-      // Camera due WEST of the paper, target 0.15 m west of the paper
-      // face so every gate ray clears the board's AABB (bedug-macro
-      // precedent: never aim at a prop centre inside its own AABB).
-      // L-035: NO actor in this shot — Pak RT enters in S2. Offset z
-      // MIRRORED (-0.3, south side) vs episode 1's shot 1 (+0.3) so
-      // [S1_COPY_PASTE] does not fire on the same hook concept.
+      // S1 HOOK (f0-15, gasp audio only, NO words): macro close-up of
+      // the TWO papers side by side on the pos ronda board — kertas
+      // "RITUAL RAJAB" [4.0, 1.6, -21.0] + "JADWAL RONDA"
+      // [4.0, 1.6, -21.7], same handwriting — plus on-screen text
+      // "TULISAN YANG SAMA" + "KAMPUNG RAMADHAN" overlay. Camera
+      // targets the papers' MIDPOINT [3.85, 1.6, -21.35] so both fit
+      // with margin; due WEST of the board, target 0.15 m west of the
+      // paper face so every gate ray clears the board's AABB
+      // (bedug-macro precedent: never aim at a prop centre inside its
+      // own AABB). L-035: NO actor in this shot — Pak RT enters in S2
+      // (during the 15f macro he steps up to the board just out of
+      // frame); the macro ray passes 0.51 m clear of his spot anyway.
+      // Offset z MIRRORED (-0.3, north side) vs episode 1's shot 1
+      // (+0.3) so [S1_COPY_PASTE] does not fire on the same hook
+      // concept.
       return driftCam(
-        fullCam(macroInsertShot({ target: [3.85, 1.6, -21.0], offset: [-1.6, 0.1, -0.3], fov: 40 })),
+        fullCam(macroInsertShot({ target: [3.85, 1.6, -21.35], offset: [-1.6, 0.1, -0.3], fov: 40 })),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
     case 2:
-      // S2 CU (f78-248): ekor narasi L1 "Jawabannya bikin Pak RT
-      // sendiri kaget." (f78-f157, mulut Pak RT TERTUTUP) lalu L2
-      // "[gasps] Tulisannya... sama persis kayak tulisan saya?!"
-      // (f157-f248, dia bicara). Pak RT at the board, staring tensely
+      // S2 CU (f15-118): Pak RT "[gasps] Tulisannya... sama persis
+      // kayak tulisan saya?!" — Pak RT at the board, staring tensely
       // at the jadwal ronda beside the kertas; the paper reads at the
       // frame edge. Camera south-west on the road (look between his
       // face and the paper so both read: him NDC x ~-0.27, paper
-      // ~+0.87), slow push-in across the narration->dialogue gap.
+      // ~+0.87), slow push-in.
       return driftCam(
         fullCam({ pos: [1.2, 1.5, -18.6], look: [3.2, 1.45, -21.0], fov: 38 }),
         u,
         { push: 0.1, fovDelta: -0.5 },
       );
     case 3:
-      // S3 wide reveal (f248-312): "Banyak yang nebak Pak RT sendiri
-      // — bener!" — wide of the pos ronda in the morning: Pak RT + the
-      // board + jemuran sarung + the pesantren street. The answer lands.
+      // S3 wide setup (f118-201): narrator "Kemarin kalian nebak
+      // siapa yang nempelin kertas ini." — wide of the pos ronda in
+      // the morning: Pak RT + the board + jemuran sarung + the
+      // pesantren street.
       return driftCam(
         fullCam({ pos: [0.5, 1.8, -17.5], look: [3.0, 1.3, -21.0], fov: 52 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
     case 4:
-      // S4 FLASHBACK (f312-362, NIGHT): "Semalam dia ketiduran di pos
+      // S4 medium reveal (f201-354): narrator "Jawabannya bikin Pak RT
+      // sendiri kaget." + "Banyak yang nebak Pak RT sendiri — bener!"
+      // — medium on Pak RT at the board, reacting as the answer lands;
+      // the reveal punch "bener!" hits at f327. Tighter than the S3
+      // wide (size x1.44: fov 44 at 3.6 m vs fov 52 at 4.3 m) so the
+      // S3->S4 dissolve is felt.
+      return driftCam(
+        fullCam({ pos: [1.0, 1.6, -18.0], look: [3.0, 1.35, -21.0], fov: 44 }),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
+    case 5:
+      // S5 FLASHBACK (f354-417, NIGHT): "Semalam dia ketiduran di pos
       // ronda." — the word "Semalam" triggers the jump: pos ronda at
       // night, Pak RT slumped asleep over the ronda table, marker in
       // hand, the pos lamp glowing warm. timeJump: true on this shot
@@ -200,23 +229,23 @@ export function cameraFor(shotId: number, f: number): Cam {
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
-    case 5:
-      // S5 sleep-writing CU (f362-474, NIGHT): "[whispers] Puasa
+    case 6:
+      // S6 sleep-writing CU (f417-528, NIGHT): "[whispers] Puasa
       // sepuluh hari... salat dua belas rakaat..." — close on his hand
       // writing the list with the pos ronda marker, eyes closed. CUT
-      // from S4 (same subject Pak RT, size change x2.01 + push
+      // from S5 (same subject Pak RT, size change x2.01 + push
       // movement in the incoming shot).
       return driftCam(
         fullCam({ pos: [1.8, 1.4, -18.6], look: [3.2, 1.0, -19.3], fov: 36 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
-    case 6:
-      // S6 paper clue (f474-543, NIGHT): "jangan potong kuku..." —
+    case 7:
+      // S7 paper clue (f528-612, NIGHT): "jangan potong kuku..." —
       // MACRO close-up of the paper on the table + the marker (cap
       // lost) — the SAME paper as S1, being written. The whisper
       // continues over this shot (Pak RT's face off-frame). Tighter
-      // than S5 (size x2.35) so the S5->S6 dissolve is felt
+      // than S6 (size x2.35) so the S6->S7 dissolve is felt
       // ([SHOT_TOO_SIMILAR] fix 2026-12-09: fov 40->28 + camera
       // closer, 1.7 m -> 0.9 m).
       return driftCam(
@@ -224,8 +253,8 @@ export function cameraFor(shotId: number, f: number): Cam {
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
-    case 7:
-      // S7 two-shot (f543-684, back to DAY): Bu RT "[laughs] Pak RT
+    case 8:
+      // S8 two-shot (f612-765, back to DAY): Bu RT "[laughs] Pak RT
       // nuduh saya, nuduh Pak Darto — ternyata dia sendiri!" — Bu RT
       // + Pak RT (L-034: angular separation 15.71° vs horizontal FOV
       // 26.86° at fov 46 — both faces + margins fit, computed not
@@ -239,28 +268,19 @@ export function cameraFor(shotId: number, f: number): Cam {
         u,
         { push: 0.1, fovDelta: -0.5 },
       );
-    case 8:
-      // S8 ashamed CU (f684-808): "Saya nuduh Pak Darto, nuduh Bu
-      // RT... ternyata saya sendiri?" — Pak RT CU, head bowed in
-      // shame; Bu RT at the frame edge listening (mouth closed, dash).
-      return driftCam(
-        fullCam({ pos: [1.2, 1.5, -15.8], look: [PAK_RT_DENGAR[0], 1.4, PAK_RT_DENGAR[2]], fov: 36 }),
-        u,
-        { push: 0.05, fovDelta: -0.5 },
-      );
     case 9:
-      // S9 doa book find (f808-964): "[gasps] Nah! Ini ritualnya!
+      // S9 doa book find (f765-922): "[gasps] Nah! Ini ritualnya!
       // Harus dibaca tujuh kali, kalau salah nggak sah!" — Pak RT
       // finds the small doa book on the ronda table and holds it up,
       // panicking — treating the doa like a password. The "seven
-      // times" rule is HIS panicked invention, corrected by L8+L9.
+      // times" rule is HIS panicked invention, corrected by N7+N8.
       return driftCam(
         fullCam({ pos: [1.4, 1.5, -19.0], look: [PAK_RT_BASE[0], 1.2, PAK_RT_BASE[2]], fov: 42 }),
         u,
         { push: 0.1, fovDelta: -0.5 },
       );
     case 10:
-      // S10 Pak Ustadz enters (f964-1079): "[chuckles] Doa ini
+      // S10 Pak Ustadz enters (f922-1053): "[chuckles] Doa ini
       // terkenal, isinya baik — boleh dibaca." — Pak Ustadz walks in
       // from the north [1.0, -24.0] to [1.0, -22.5] (breakdown
       // actorMotion, 3.8 s) while speaking. Camera NORTH of him
@@ -273,7 +293,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.1, fovDelta: -0.5 },
       );
     case 11:
-      // S11 Pak Ustadz CU (f1079-1151): "Tapi sanadnya lemah." —
+      // S11 Pak Ustadz CU (f1053-1131): "Tapi sanadnya lemah." —
       // tighter fov than S10 + closer ray, so the cut is felt (size
       // x2.58). Pak RT listens at the frame edge, mouth closed (dash).
       // CUT from S10 (same subject, size change + push movement).
@@ -283,7 +303,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 12:
-      // S12 DALIL CUTAWAY part 1 (f1151-1207): "Doa ini dhaif kata
+      // S12 DALIL CUTAWAY part 1 (f1131-1218): "Doa ini dhaif kata
       // ulama —" — cutawayBrollShot, first half of the orbit arc
       // around the doa board; the full doa text reads, the DHAIF label
       // starts lighting up. Diorama group only (street hidden).
@@ -297,7 +317,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         progress: u,
       });
     case 13: {
-      // S13 DALIL CUTAWAY part 2 (f1207-1270): "tapi isinya baik, jadi
+      // S13 DALIL CUTAWAY part 2 (f1218-1334): "tapi isinya baik, jadi
       // boleh dibaca." — first half (u 0→0.5): second half of the
       // orbit arc; the DHAIF label glows fully. Second half (u 0.5→1):
       // smooth pan+dolly to the DHAIF status label east of the board,
@@ -338,7 +358,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       };
     }
     case 14:
-      // S14 calm reading (f1270-1337, MUSALA INTERIOR, local coords):
+      // S14 calm reading (f1334-1403, MUSALA INTERIOR, local coords):
       // "Baik... saya baca pelan-pelan saja," — Pak RT reads the doa
       // slowly and calmly, warga around him; the rak sandal santri
       // reads in frame. Interior group only (street hidden).
@@ -348,7 +368,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 15:
-      // S15 bersih-bersih wide (f1337-1394, MUSALA INTERIOR): "bareng
+      // S15 bersih-bersih wide (f1403-1451, MUSALA INTERIOR): "bareng
       // warga di musala." — wide: warga cleaning the musala (brooms,
       // bucket), Pak RT cleaning with them; the mimbar + rak sandal
       // read. Same subject Pak RT, CU -> wide (dissolve 8f).
@@ -358,7 +378,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.1, fovDelta: -0.5 },
       );
     case 16:
-      // S16 loteng discovery (f1394-1467, MUSALA INTERIOR): "Pak RT
+      // S16 loteng discovery (f1451-1528, MUSALA INTERIOR): "Pak RT
       // nemu kotak terkunci di loteng musala." — look-up medium: Pak RT
       // on the attic ladder staring at the dusty locked box with the
       // old rusty padlock. He climbed up off-screen during the S15->S16
@@ -369,7 +389,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 17:
-      // S17 box CU + CTA (f1467-1526, MUSALA INTERIOR): "Isinya apa?
+      // S17 box CU + CTA (f1528-1599, MUSALA INTERIOR): "Isinya apa?
       // Komen tebakan kalian!" — close on the locked box + rusty
       // padlock + faded UNREADABLE label (deliberate — a clue, not an
       // answer). On-screen text: "KOTAK LOTENG MUSALA — ISINYA APA?
@@ -380,7 +400,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     default:
-      return fullCam({ pos: [2.25, 1.7, -20.7], look: [3.85, 1.6, -21.0], fov: 40 });
+      return fullCam({ pos: [2.25, 1.7, -21.65], look: [3.85, 1.6, -21.35], fov: 40 });
   }
 }
 
@@ -390,5 +410,5 @@ export function evalCam(f: number): Cam {
 }
 
 export function lowHeroPreviewCam(): Cam {
-  return fullCam({ pos: [2.25, 1.7, -20.7], look: [3.85, 1.6, -21.0], fov: 40 });
+  return fullCam({ pos: [2.25, 1.7, -21.65], look: [3.85, 1.6, -21.35], fov: 40 });
 }
