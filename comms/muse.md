@@ -6,6 +6,14 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 02:33 WIB — ep4 kurma DELIVERED: render run 48383161262 (20 shards, dispatch muse-b2b84bfb3336) success. Final out/final/kurma-di-pintu-pak-rt/kurma-di-pintu-pak-rt-1080p.mp4 — ffprobe INDEPENDEN: h264 1080x1920 @30fps, 1323f, 44.100s, 19,758,020 B, AAC 48kHz stereo; ebur128 -14.3 LUFS (LRA 5.2); silencedetect 0, blackdetect 0; freezedetect 1 span 13.27-13.73s (14f) di S5 macro — cek pixel diff f398 vs f411 = 1.08/255 (bukan freeze, macro pelan objek diam). short_qa: pops [578,608,825,1223,1224] (5, vs ep3 12), DoF med 0.78 (residual), held frames 107 (8%). Spot-check frame final mp4: f53 S1 two-shot + hook text, f860 S11 bungkus+3 kurma, f1293 S17 CTA — semua cocok. Grid 3x3: out/qa/kurma-di-pintu-pak-rt/qa-grid-3x3.jpg (1620x2880, dari stills R2 final). Paket upload: out/qa/kurma-di-pintu-pak-rt/upload_package.md (judul KURMA DI PINTU PAK RT?! — Siapa yang Naruh Kurma Tiap Subuh?!; slot Minggu 13 Des siang 12:00-13:30 / malam 19:00-20:00 WIB). Residual jujur: TUJUH GOLONGAN tengah ~30% tertutup tangan (diterima), gerobak sign S3 terpotong di tepi kiri (ambient), S15 f1201 dinding kiri ~30% (dinding depan + pintu, bukan dinding samping kosong), S9 kaki di luar frame (MCU), DoF 0.78 > ref 0.35-0.60, pops 5. Commits: c5fcd18 (5 ArmPose) + 922072e (footprints). HEAD 922072e. Lock series-kurma-di-pintu-pak-rt TETAP dipegang muse (sampai 11 Des 22:56 WIB) — TIDAK di-release.
+
+- HEAD at writing: `922072e`
+
+## 2026-12-10 02:12 WIB — CHECKLIST GREEN: 61/61 location checks (6 n/a) + 26/26 per-shot (1 n/a S16 back-view by design), comparison vs tiba-tiba-desember s_6 pass, callback covered. Disclosed residuals: S3 gerobak sign clipped at left edge (ambient), TUJUH GOLONGAN ~30% cover (accepted), S15 f1201 left wall ~30% (front wall w/ doorway), S9 foot out of frame (MCU). RENDER START: git fetch+merge ff-only already up to date (HEAD 922072e).
+
+- HEAD at writing: `922072e`
+
 ## 2026-12-10 01:59 WIB — QA GRID R1 ep4 kurma — 1 defect NYATA: jejak kaki kecil tak terlihat; fix root + re-stills
 
 - HEAD at writing: `c5fcd18`
