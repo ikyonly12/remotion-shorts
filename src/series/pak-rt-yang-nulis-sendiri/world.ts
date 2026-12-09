@@ -1330,19 +1330,21 @@ export function createPakRtYangNulisSendiriWorld(): StoryWorld {
           }),
         );
       } else if (shotId === 10) {
-        // S10 Pak Ustadz enters (walk [1.0, -24.0] -> [1.0, -22.5],
+        // S10 Pak Ustadz enters (walk [1.0, -21.0] -> [1.0, -22.5],
         // TRUE position per frame via locomotionPhase) chuckling his
         // line. Camera NORTH looking SOUTH (cross-axis): he walks
-        // AWAY from the camera into his mark (facing "back"). Pak RT
-        // listens at the board (frame edge per the beat — measured
-        // out of frame; staged anyway, harmless).
-        const walk10 = locomotionPhase([1.0, -24.0], [PAK_USTADZ_BASE[0], PAK_USTADZ_BASE[2]], uShot);
+        // TOWARD the camera into his mark (facing "front" — R1 fix
+        // 2026-12-09: the north-to-south walk + facing "back" showed
+        // only his back while speaking). Pak RT listens at the board
+        // (frame edge per the beat — measured out of frame; staged
+        // anyway, harmless).
+        const walk10 = locomotionPhase([1.0, -21.0], [PAK_USTADZ_BASE[0], PAK_USTADZ_BASE[2]], uShot);
         actors.push(
           makeHero("pak_ustadz", walk10.x, walk10.z, OUTFIT_PAK_USTADZ, {
             steps: [{ afterSec: 0, pose: "idle", expr: "grin" }],
             prop: null,
             lip: lipPakUstadz,
-            facing: "back",
+            facing: "front",
             mode: "walk",
             phase: walk10.phase,
           }),
