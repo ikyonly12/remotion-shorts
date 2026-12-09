@@ -317,7 +317,7 @@ export const DOF_STOPS: DofStop[] = [
   { f: 1410, cInf: 7.0, focus: () => [TASBIH_POS[0], 2.6, TASBIH_POS[2]] }, // S14 macro tasbih
   { f: 1501, cInf: 10.0, focus: () => [-4.0, 1.35, -12.0] }, // S15 walk fajar
   { f: 1533, cInf: 9.0, focus: () => [MUSALA_POS[0], 2.5, MUSALA_POS[2]] }, // S16 dawn look musala (crane)
-  { f: 1596, cInf: 9.0, focus: () => [-5.0, 1.35, -20.0] }, // S17 CTA
+  { f: 1596, cInf: 9.0, focus: () => [-4.0, 1.8, -20.0] }, // S17 CTA (DIPINDAH Fase 2: Pak RT [-4.0, -20.0], kamera jalan)
 ];
 
 export function cameraFor(shotId: number, f: number): Cam {
@@ -553,19 +553,22 @@ export function cameraFor(shotId: number, f: number): Cam {
       // street sweeps the foreground as the reveal.
       // On-screen text: "MEREKA SIAPA? DAN KOTAK ITU... ISINYA APA?
       // KOMEN TEBAKAN KALIAN". Last frame = Pak RT, NO fade.
-      // DIPERBAIKI Fase 2 (pre-viz pv_1596): kamera lama [-5.5, 1.5,
-      // -17.0] -> [-4.5, 1.5, -17.0] cuma 3 m dari Pak RT + 1 m slide
-      // — frame penuh dinding muka musala, tanpa kubah/menara/langit
-      // fajar/god rays. Kamera baru ditarik ke z -14 (6 m dari Pak RT),
-      // naik ke y 2.0, slide 1.5 m, bidik naik ke y 1.8 — muka musala
-      // + dasar kubah + langit fajar terbaca di belakang Pak RT.
+      // DIPERBAIKI Fase 2 (pre-viz pv_1596, ronde 2): kamera [-5.5, 2.0,
+      // -14.0] -> [-4.0, 2.0, -14.0] + Pak RT [-5.0, -20.0] KEDUANYA
+      // DI DALAM footprint XZ rumah b1 hasil roll (x -10.13..-4.77,
+      // z -20.28..-13.89) — frame jadi interior (plafon gelap menutupi
+      // 1/3 atas, tanpa musala/langit fajar/god rays). Pak RT pindah ke
+      // [-4.0, -20.0] (0.77 m timur muka b1 + 1.25 m selatan muka
+      // musala); kamera pindah ke JALAN (x -2.0..-3.0, timur b1),
+      // 6 m dari Pak RT, y 2.0, slide 1.0 m, bidik y 1.8 — muka musala
+      // + langit fajar + god rays terbaca di belakang Pak RT.
       return parallaxRevealShot({
-        // subject = PAK_RT_FAJAR_END [-5.0, 0, -20.0] (breakdown.ts;
+        // subject = PAK_RT_FAJAR_END [-4.0, 0, -20.0] (breakdown.ts;
         // hardcoded here — story.ts must not import breakdown.ts,
         // circular dependency).
-        subject: [-5.0, 1.8, -20.0],
-        startPos: [-5.5, 2.0, -14.0],
-        endPos: [-4.0, 2.0, -14.0],
+        subject: [-4.0, 1.8, -20.0],
+        startPos: [-2.0, 2.0, -14.0],
+        endPos: [-3.0, 2.0, -14.0],
         progress: u,
         fov: 46,
         t: f,

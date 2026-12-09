@@ -1149,7 +1149,15 @@ export function createRombonganGelapSubuhWorld(): StoryWorld {
       godRaysShimmer: 0.18,
       godRaysTime: t,
       sunFlareOpacity: isCutaway ? 0.08 : light === "night" ? 0.12 : 0.2,
-      hideClouds: true,
+      // hideClouds HANYA untuk cutaway + malam — JANGAN true untuk
+      // day (L-MUS-050 ROOT CAUSE, Fase 2 2026-12-10): worldHelpers
+      // mematikan god rays bila hideClouds (raysActive line 471 +
+      // pbrSunny line 634 keduanya mensyaratkan !hideClouds; sunFlare
+      // juga dimatikan line 648). hideClouds: true di sini membuat
+      // godRaysOpacity 0.7 TIDAK PERNAH tampil — pre-viz pv_1515/
+      // pv_1533/pv_1560/pv_1596: langit fajar datar tanpa ray. Awan
+      // fajar yang tampil di day shot itu natural (sky rig withClouds).
+      hideClouds: isCutaway || light === "night",
     });
 
     // --- visibility groups (L090 anti-collapse)

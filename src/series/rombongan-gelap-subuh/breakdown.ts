@@ -51,7 +51,9 @@
 // lot). Jalan 46 m membentang z -23..+23; musala berdiri di ujung UTARA
 // jalan — muka selatan (z ~-21,25) di dalam jalan, badan (z -26,75..-21,25)
 // di tanah utara — jalan berakhir DI musala (vista house (-8, -28) di
-// belakangnya, mengintip di barat musala). S17 Pak RT di [-5.0, -20.0]
+// belakangnya, mengintip di barat musala). S17 Pak RT di [-4.0, -20.0]
+// (DIPINDAH Fase 2 dari [-5.0, -20.0] — posisi lama di dalam footprint
+// rumah b1, pre-viz pv_1596 jadi interior).
 // berdiri 1,5 m di depan muka musala. RISIKO: rumah tepi barat hasil roll
 // di z -21..-24 bisa bertabrakan dengan musala — diverifikasi replay
 // createVillageStreet + Box3 di world.ts; bila tabrakan, musala digeser
@@ -153,7 +155,7 @@ export const ANAK_ROMBONGAN_START: V3 = [1.0, 0, -8.0]; // Rombongan: posisi awa
 export const ANAK_ROMBONGAN_END: V3 = [1.0, 0, -12.0]; // Rombongan: posisi akhir S4 = awal S11/S12 (lalu ke -13.0).
 export const PAK_USTADZ_START: V3 = [1.5, 0, -7.0]; // Pak Ustadz: 1 m di belakang rombongan (S4 start).
 export const PAK_USTADZ_END: V3 = [1.5, 0, -11.0]; // Pak Ustadz: akhir S4 (lalu ke LANTERN_POS [1.5, -12.0] di S11/S12).
-export const PAK_RT_FAJAR_END: V3 = [-5.0, 0, -20.0]; // Pak RT: posisi S17 (depan musala fajar) — pindah off-screen selama S16.
+export const PAK_RT_FAJAR_END: V3 = [-4.0, 0, -20.0]; // Pak RT: posisi S17 (depan musala fajar) — pindah off-screen selama S16. DIPINDAH Fase 2 (dari [-5.0, -20.0], pre-viz pv_1596): posisi lama DI DALAM footprint XZ rumah b1 hasil roll (x -10.13..-4.77, z -20.28..-13.89) — kamera + Pak RT di dalam rumah, frame jadi interior (plafon gelap, tanpa musala/langit fajar). Di [-4.0, -20.0]: 0.77 m di TIMUR muka b1 (x -4.77) + 1.25 m di selatan muka musala (z -21.25) + 0.7 m di selatan rak sandal ([-4.0, -20.7]) + 1.41 m dari tong sampah ([-3.0, -19.0]).
 
 export const LOCATIONS: LocationBible[] = [
   {
@@ -289,7 +291,7 @@ export const LOCATIONS: LocationBible[] = [
       "S14 loteng: kamera DI DALAM loteng (y 2.9) — atap musala disembunyikan di S14; grup loteng (lantai y 2.27 + dinding + kotak + tasbih) HANYA tampil di S14. Lampu kecil hangat di loteng (S14 light 'night').",
       "S15 follow-track: Pak RT jalan 8 m dalam 1.07 dtk KE ARAH kamera utara (cross-axis) — walk-phase HARUS terlihat (L-MUS-043); fajar pecah + god rays MULAI di sini.",
       "S16 crane: god rays WAJIB TERLIHAT (L-MUS-044/050) — sunRays + light pair; musala + menara + vista house + jemuran + tangga kali di frame.",
-      "S17 CTA: Pak RT [-5.0, -20.0] 1.5 m di depan muka musala — pindah off-screen selama S16 (bukan teleport di tengah shot).",
+      "S17 CTA: Pak RT [-4.0, -20.0] 1.25 m di depan muka musala — pindah off-screen selama S16 (bukan teleport di tengah shot). DIPINDAH Fase 2 dari [-5.0, -20.0] (di dalam footprint rumah b1, pv_1596 jadi interior).",
     ],
     hazardCorridors: [
       { id: "aspal_carriageway", axis: "x", centerCoord: 0, halfWidth: 1.9 },
@@ -471,7 +473,7 @@ export const STORY_BEATS: StoryBeat[] = [
   {
     id: 12, label: "Tasbih Tua + Fajar + CTA Tebak", locationId: "musala", mood: DAWN,
     camera: { pos: [-5.9, 2.9, -22.8], look: [-6.0, 2.6, -24.0], fov: 40, roll: 0 },
-    beatIntent: "PENUTUP + MISTERI BARU (S14–S17): S14 MACRO tasbih tua di atas tutup kotak loteng (narrator VO 'Tasbih tua di atas tutup kotak — punya siapa?') — TIDAK ADA aktor di frame; S15 follow-track walk fajar Pak RT [-2.5, -6.0]→[-2.5, -14.0] KE ARAH kamera (cross-axis, walk-phase terlihat, fajar pecah + god rays MULAI); S16 crane sweep dawn look ke musala (god rays WAJIB TERLIHAT; Pak RT pindah OFF-SCREEN ke [-5.0, -20.0] selama shot ini); S17 parallax reveal CTA Pak RT di depan musala fajar + teks 'MEREKA SIAPA? / DAN KOTAK ITU... / ISINYA APA? / KOMEN TEBAKAN KALIAN'. S14 light 'night' (lampu kecil loteng); S15–S17 day.",
+    beatIntent: "PENUTUP + MISTERI BARU (S14–S17): S14 MACRO tasbih tua di atas tutup kotak loteng (narrator VO 'Tasbih tua di atas tutup kotak — punya siapa?') — TIDAK ADA aktor di frame; S15 follow-track walk fajar Pak RT [-2.5, -6.0]→[-2.5, -14.0] KE ARAH kamera (cross-axis, walk-phase terlihat, fajar pecah + god rays MULAI); S16 crane sweep dawn look ke musala (god rays WAJIB TERLIHAT; Pak RT pindah OFF-SCREEN ke [-4.0, -20.0] selama shot ini); S17 parallax reveal CTA Pak RT di depan musala fajar + teks 'MEREKA SIAPA? / DAN KOTAK ITU... / ISINYA APA? / KOMEN TEBAKAN KALIAN'. S14 light 'night' (lampu kecil loteng); S15–S17 day.",
     maxSinglePoseSec: 2.4,
     xfade: 0,
     characterStates: { pak_rt: "jalan_fajar" },
