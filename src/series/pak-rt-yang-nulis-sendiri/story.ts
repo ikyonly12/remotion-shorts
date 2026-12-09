@@ -388,19 +388,24 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 10: {
       // S10 Pak Ustadz enters (f922-1053): "[chuckles] Doa ini
       // terkenal, isinya baik — boleh dibaca." — Pak Ustadz walks in
-      // from the north [1.0, -24.0] to [1.0, -22.5] (breakdown
+      // from the south [1.0, -21.0] to [1.0, -22.5] (breakdown
       // actorMotion, 3.8 s) while speaking.
       // CAMERA_ENTROPY fix (2026-12-09): followTrackShot
       // (follow_track family) tracking his walk. Offset z NEGATIVE
       // keeps the camera NORTH of him looking SOUTH (cross-axis,
-      // same side as the old camera and as S11) — he walks away from
-      // the camera into his mark, never across its ray. Walk spans
-      // 114f of the 131f shot (3.8 s), so actorPos interpolates on
-      // walkU, not u.
+      // same side as the old camera and as S11) — he walks TOWARD
+      // the camera into his mark, face visible the whole shot
+      // (R1 fix 2026-12-09: the north-to-south walk showed only his
+      // back while speaking, failing hero_visible). Offset -3.5 m
+      // (not -2.4): the framing gate evaluates the head at the
+      // STATIC mark, so the camera must stay >= ~1.7 m north of the
+      // mark at u=0 — at -2.4 the head box corner hit ndc -1.97.
+      // Walk spans 114f of the 131f shot (3.8 s), so actorPos
+      // interpolates on walkU, not u.
       const walkU = clamp01((f - s.a) / 114);
       return followTrackShot({
-        actorPos: [1.0, 0, lerp(-24.0, -22.5, walkU)],
-        offset: [-0.5, 1.4, -2.4],
+        actorPos: [1.0, 0, lerp(-21.0, -22.5, walkU)],
+        offset: [-0.5, 1.4, -3.5],
         lookOffset: [0, 1.15, 0.3],
         fov: 46,
         t: f,

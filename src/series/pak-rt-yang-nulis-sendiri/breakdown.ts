@@ -82,7 +82,7 @@ export const PAK_RT_TIDUR: V3 = [3.0, 0, -19.3]; // Pak RT asleep at the ronda t
 export const PAK_RT_DENGAR: V3 = [2.8, 0, -17.5]; // Pak RT listening at Bu RT's terrace (beats 5-6) — road east edge, 1.7 m WEST of Bu RT (never the same spot as another actor)
 export const BU_RT_BASE: V3 = [4.5, 0, -17.0]; // Bu RT on her east terrace
 export const PAK_DARTO_BASE: V3 = [2.0, 0, -18.5]; // Pak Darto laughing visually (no line this episode) — road east edge, south of Pak RT
-export const PAK_USTADZ_BASE: V3 = [1.0, 0, -22.5]; // Pak Ustadz stops on the road north (walks in from [1.0, -24.0] during S10)
+export const PAK_USTADZ_BASE: V3 = [1.0, 0, -22.5]; // Pak Ustadz stops on the road north (walks in from [1.0, -21.0] during S10, from the south toward the camera — R1 fix 2026-12-09)
 export const PAPAN_POS_RONDA_POS: V3 = [4.0, 0, -21.0]; // pos ronda board, east shoulder north — faces WEST (toward the road)
 export const KERTAS_RITUAL_POS: V3 = [4.0, 1.6, -21.0]; // "RITUAL RAJAB" paper pinned on the board's west face
 export const JADWAL_RONDA_POS: V3 = [4.0, 1.6, -21.6]; // "JADWAL RONDA" in Pak RT's handwriting, pinned 0.6 m north of the kertas (CLUE 1) — 0.6 m clears the [CLEARANCE] 0.52 m paper-paper requirement. S1 FIX (Fase 2, 2026-12-09): was 0.7 m / z -21.7 — tightened so the S1 macro fits both papers (span 1.00 m, h/span 0.85) at the 2.70 m camera.
@@ -192,7 +192,7 @@ export const LOCATIONS: LocationBible[] = [
       "Meja ronda [3.5, -19.3] is a table on the east SHOULDER — its west edge (2.9) stays clear of the carriageway (|x| <= 2.3); Pak RT sleeps on its WEST side [3.0, -19.3] in the flashback, never behind the table from the S5/S6 cameras (cameras look from the south-west). The meja sits 1.7 m south of the board (clearance board-table 1.62 m) so the board props never merge with it in the S1/S2 cameras.",
       "Kertas 'RITUAL RAJAB' text MUST read in pixels (L060: high-magnification glyph inspection before stills) — a mirrored or unreadable paper kills the hook, the reveal AND the CTA. The paper is a poster_kertas signBoardTex, never a flipped canvas (repeat.x = 1). The jadwal ronda handwriting MUST LOOK THE SAME as the kertas (same hand — the S2 reveal depends on it).",
       "House side walls facing the street WAJIB have terrace/fence/carport detail (L033) — never a bare plaster side filling the frame. The east houses face WEST (detailed fronts toward the road); the S3/S7 wides show fronts, not blank sides.",
-      "Pak Ustadz walks from [1.0, -24.0] to [1.0, -22.5] during S10 (walk, on screen) — the camera stands NORTH of him [1.0, -26.5] looking SOUTH, so he walks AWAY from the camera into his mark; he never crosses the camera ray. Pak RT moves from the ronda table (flashback) to Bu RT's terrace [2.8, -17.5] OFF-SCREEN during the S7->S8 dissolve (fakta-unik precedent: repositioning off-screen between shots, never a visible teleport mid-shot).",
+      "Pak Ustadz walks from [1.0, -21.0] to [1.0, -22.5] during S10 (walk, on screen) — the camera stands NORTH of him [1.0, -26.5] looking SOUTH, so he walks TOWARD the camera into his mark, face visible the whole shot; he never crosses the camera ray. (R1 fix 2026-12-09: the north-to-south walk showed only his back while speaking.) Pak RT moves from the ronda table (flashback) to Bu RT's terrace [2.8, -17.5] OFF-SCREEN during the S7->S8 dissolve (fakta-unik precedent: repositioning off-screen between shots, never a visible teleport mid-shot).",
       "Fresh green daylight + morning fog: the cool 'kabut pagi biru' source is the MORNING FOG (blue haze + cool wash) — NOT a second lamp that could be mistaken for the warm hanging lamp.",
       "Night flashback (S5-S7): the pos ronda lamp is the warm source (still lit at night); the cool source is moonlight. The flashback is a DIFFERENT TIME (semalam) — timeJump: true on shots S5 + S8 and beats 3 + 4 + 5 (G14).",
     ],
@@ -373,12 +373,12 @@ export const STORY_BEATS: StoryBeat[] = [
   {
     id: 7, label: "Pak Ustadz Datang — Doa Boleh Dibaca, Sanad Lemah", locationId: "jalan_pesantren_rel", mood: DAYLIGHT,
     camera: { pos: [0.5, 1.4, -26.4], look: [1.0, 1.15, -23.7], fov: 46, roll: 0 }, // CAMERA_ENTROPY fix (2026-12-09): followTrackShot u=0 pose, north-side offset preserves cross-axis
-    beatIntent: "Pak Ustadz masuk dari utara sambil ketawa (S10-S11): '[chuckles] Doa ini terkenal, isinya baik — boleh dibaca. Tapi sanadnya lemah.' S10 medium (dia jalan 1,5 m ke mark-nya sambil bicara; kamera utara melihat ke SELATAN — cross-axis); S11 CU lebih ketat (cut, size x2,58). Pak RT mendengarkan di tepi frame (mulut tertutup, dash).",
+    beatIntent: "Pak Ustadz masuk dari selatan sambil ketawa (S10-S11): '[chuckles] Doa ini terkenal, isinya baik — boleh dibaca. Tapi sanadnya lemah.' S10 medium (dia jalan 1,5 m ke mark-nya sambil bicara, menghadap kamera; kamera utara melihat ke SELATAN — cross-axis); S11 CU lebih ketat (cut, size x2,58). Pak RT mendengarkan di tepi frame (mulut tertutup, dash).",
     speakingActor: { id: "pak_ustadz", pos: PAK_USTADZ_BASE, isDialogue: true },
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { pak_rt: "dengar_ustadz", pak_ustadz: "datang_ketawa" },
-    actorMotions: [{ id: "pak_ustadz", mode: "walk", from: [1.0, 0, -24.0], to: PAK_USTADZ_BASE, durationSec: 3.8 }],
+    actorMotions: [{ id: "pak_ustadz", mode: "walk", from: [1.0, 0, -21.0], to: PAK_USTADZ_BASE, durationSec: 3.8 }],
     passiveActors: [{ id: "pak_rt", pos: PAK_RT_BASE }],
   },
   {

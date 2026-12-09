@@ -181,7 +181,7 @@ const BoxCtaTag: React.FC = () => {
           style={{
             fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
             fontWeight: 800,
-            fontSize: 46,
+            fontSize: 40,
             letterSpacing: "0.02em",
             whiteSpace: "nowrap",
             color: "#ffffff",
