@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 01:34 WIB — Pre-viz verifikasi fix framing S7/S14 ep4 kurma
+
+- HEAD at writing: `fd29a80`
+
+pv_1150 (S14): kepala Pak RT UTUH dalam frame (peci terbaca penuh, ruang di atas kepala), sobekan '1. ... 2. ...' tetap besar + legibel — pull-back macro z 1.2 -> 1.8 terverifikasi visual. pv_550 (S7, u=0.71, bersih tanpa dissolve): Bu RT + Pak RT utuh dalam frame; sliver ungu di tepi kiri = tetangga yang head-centre-nya di luar frame (framing choice per aturan L131, bukan defect). pv_567 (u=0.98) termakan dissolve S7->S8 jadi verifikasi S7 mengandalkan gate math eksak (probe projectNdc: corner mbak_rini -0.89) + pv_550. Lesson L-MUS-042 JSON valid. Status akhir: preflight 25/25, qa_breakdown self-test PASS, ep2/ep3 regresi PASS.
+
+## 2026-12-10 01:31 WIB — Waiver qa_breakdown + preflight 25/25 ep4 kurma (mekanisme + 4 framing fix)
+
+- HEAD at writing: `fd29a80`
+
+Mekanisme waiver qa_breakdown per-episode (preseden runtime bf71b4d / WPS 85fcda4, lesson L-MUS-042): parseBreakdownWaiver() regex-only dari story.ts + parseViolationScope() grammar propContract + violationIsWaiver scope ketat (class + semua prop terlibat). story.ts: BREAKDOWN_WAIVER 4 class + 6 prop doorstep. Verifikasi: self-test 6 checks PASS; ep4 tanpa waiver FAIL 60; dengan waiver [BREAKDOWN WAIVED] 60 (DECK_OVERHANG x6, ROAD_RIGHT_OF_WAY x6, HAZARD_ZONE x30, CLEARANCE x18); dummy out-of-scope (kursi_tamu_dummy, scratch copy) tetap FAIL 2 unwaived; regresi ep2 + ep3 PASS 0 violations. Waiver UNMASK 4x [PASSIVE_FRAMING_BOX] (L131) yang selama ini tertutup assert audit — DIPERBAIKI BENERAN (bukan di-waive): S7 lookOffset.x +0.15*walkU (mbak_rini -1.06 -> -0.89), S14 macro offset z 1.2 -> 1.8 (crown Pak RT 1.32-1.40 -> 0.90), keduanya DIHITUNG via probe projectNdc. Preflight unified: 25/25 PASS (14.24 dtk). Pre-viz pv_567/pv_1150 sedang dirender untuk verifikasi visual S7/S14. Lock gate-breakdown-waiver dipegang muse; lock episode series-kurma-di-pintu-pak-rt tetap aktif s.d. 11 Des 22:56 WIB (jangan release).
+
 ## 2026-12-10 01:18 WIB — FIX ep4 kurma — semua perbaikan selesai, preflight 24/25
 
 - HEAD at writing: `ee273cb`

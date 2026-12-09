@@ -153,6 +153,30 @@ export const CHANNEL_RUNTIME_WAIVER = {
   reason: "User approved 2026-12-09 23:27 WIB ('gas yang terbaik aja bos'). Runtime 44,1 dtk vs band channel 50-70 dtk — masih di dalam jendela format 35-52 dtk; riset hook tidak menemukan bukti 50-65 dtk mengalahkan 30-45 dtk; similarity sudah diperbaiki 0,73 → 0,37 vs ep 3 (cacat nyata sudah beres); cerita tetap persis yang user approve (9 line, restruktur Opsi A).",
 };
 
+// [BREAKDOWN] WAIVER — per-episode, koordinator 2026-12-10 01:20 WIB.
+// Mekanisme waiver dibangun mengikuti preseden [CHANNEL_RUNTIME]
+// commit bf71b4d / [ACTING_WPS] commit 85fcda4 (lesson L-MUS-042):
+// gate (scripts/qa_breakdown.mjs) melaporkan WAIVED dengan alasan ini,
+// bukan PASS diam-diam; model/threshold gate TIDAK diubah. Scope ketat:
+// hanya 4 class di klaster pintu + 6 prop doorstep — pelanggaran di luar
+// set itu tetap FAIL. Alasan: 60 pelanggaran = 6 beat (3, 4, 5, 6, 7, 9)
+// x 10 pelanggaran IDENTIK, semuanya klaster pintu story-locked
+// [0.5,-8.0] (anak tangga = inti cerita yang user approve, restage =
+// mengubah cerita). Gate XZ-only buta pemisahan vertikal 1 m (sobekan
+// di daun pintu 1,2 m vs tepung di 0,2 m; jarak XZ 0,00 itu BENAR);
+// koridor abstrak 3,7 m menutupi anak tangga padahal geometri nyata
+// (Box3) lolos semua gate geometri (qa_site_plan, qa_floor_plan,
+// qa_world_audit, qa_scene_physics, qa_geometry); pre-viz S4/S5/S9/S14
+// terverifikasi area pintu terbaca benar. Perbaikan model gate penuh
+// (height-aware clearance + terrace exemption) dicatat sebagai hutang
+// root-fix, bukan dikerjakan sekarang (bedah besar, risiko melemahkan
+// gate untuk episode lain).
+export const BREAKDOWN_WAIVER = {
+  reason: "Koordinator 2026-12-10 01:20 WIB: 60 pelanggaran = 6 beat (3, 4, 5, 6, 7, 9) x 10 IDENTIK, klaster pintu story-locked [0.5,-8.0] (anak tangga = inti cerita yang user approve; restage = mengubah cerita). Gate XZ-only buta pemisahan vertikal 1 m (sobekan di daun pintu 1,2 m vs tepung 0,2 m); koridor abstrak 3,7 m vs geometri nyata (Box3) yang lolos semua gate geometri; pre-viz S4/S5/S9/S14 terverifikasi pintu terbaca benar. Root-fix gate (height-aware clearance + terrace exemption) dicatat sebagai hutang, bukan dikerjakan sekarang.",
+  classes: ["DECK_OVERHANG", "ROAD_RIGHT_OF_WAY", "HAZARD_ZONE", "CLEARANCE"],
+  props: ["pintu_rumah_pak_rt", "bungkus_kurma", "tepung_jejak", "sobekan_checklist", "keset_pintu", "tempayan_air_pintu"],
+};
+
 // Fase 1 actor/staging positions — SINGLE source of truth (lihat header).
 // breakdown.ts Fase 2 WAJIB memakai nilai ini, jangan redeclare.
 export const PAK_RT_BASE: [number, number, number] = [3.0, 0, -20.0];
@@ -301,7 +325,13 @@ export function cameraFor(shotId: number, f: number): Cam {
       return followTrackShot({
         actorPos: [0.5, 0, lerp(-6.0, -8.0, walkU)],
         offset: [-0.5, 1.4, -3.5],
-        lookOffset: [0, 1.15, 0.3],
+        // lookOffset.x +0.15*walkU (fix 2026-12-10, DIHITUNG): pan the look
+        // toward the neighbours (+x = camera-left, mbak_rini side) as the
+        // track ends — mbak_rini's head-box corner was ndc -1.06 at u=1
+        // ([PASSIVE_FRAMING_BOX] L131, masked until the audit waiver let
+        // the framing checks run); +0.15 puts her corner at -0.89, u=0
+        // unchanged. Pak RT (subject) shifts ~0.1 NDC right at the end.
+        lookOffset: [0.15 * walkU, 1.15, 0.3],
         fov: 46,
         t: f,
       });
@@ -376,8 +406,15 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S14 macro sobekan kertas (f1108-1176): "Kertas pembungkusnya
       // sobekan buku lama —" — MACRO close-up of the torn old paper:
       // aged handwriting, the partial checklist "1. … 2. …".
+      // offset z 1.2 -> 1.8 (fix 2026-12-10, DIHITUNG): pull the macro
+      // back 0.6 m — Pak RT's crown was ndc y 1.32-1.40 ([PASSIVE_FRAMING_BOX]
+      // L131, masked until the audit waiver let the framing checks run;
+      // head centre 0.64-0.67, macro only 1.24 m from the paper, crown
+      // 0.55 m above the look point); z=1.8 puts the worst corner at 0.90.
+      // Paper still fills ~27% of frame height, "1. … 2. …" legible —
+      // verify at pre-viz (pv_1150) + cloud stills.
       return driftCam(
-        fullCam(macroInsertShot({ target: [0.5, 1.2, -8.0], offset: [0.1, 0.3, 1.2], fov: 40 })),
+        fullCam(macroInsertShot({ target: [0.5, 1.2, -8.0], offset: [0.1, 0.3, 1.8], fov: 40 })),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
