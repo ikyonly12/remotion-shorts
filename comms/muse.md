@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 14:57 WIB — Koordinator lanjutan: CAMERA_ENTROPY diperbaiki — 5 family, preflight hijau (f815c94)
+
+- HEAD at writing: `f815c94`
+
+Parent 2026-12-09 ~14:49 WIB OPSI A: PERBAIKI kamera, JANGAN waive [V3_CRAFT_HARD_GATE:CAMERA_ENTROPY] (defect nyata: story.ts ep2 hanya macro x2 + cutaway x4). Rework 3 shot (story.ts + breakdown.ts, commit f815c94, push ok): S9 doa book find -> speakerCloseShot (speaker_mcu, MCU Pak RT panik; kamera due south di pos ronda yard, antara spot pre-viz-verified S6/S7, arah pandang tetap utara); S10 Pak Ustadz enters -> followTrackShot (follow_track, tracking walk 3.8 s / walkU 114f; offset z NEGATIF, kamera NORTH looking SOUTH, cross-axis sama seperti kamera lama + S11); S16 loteng discovery -> parallaxRevealShot (foreground_frame, slide ±0.6 m di y 2.35 simetris di sekitar kamera terverifikasi, look terkunci di kotak; tinggi sightline di loft edge tidak berubah). Cerita/dialog/timing voice/dunia TIDAK berubah. Verifikasi: tsc 0 errors; family 5 (macro, cutaway, speaker_mcu, follow_track, foreground_frame); preflight_unified 25/25; check_and_render --stage preflight PASS (Anti-Laziness incl. CAMERA_ENTROPY). Berikutnya: pre-viz S9/S10/S16 (f843/987/1045/1451/1527), stills R1, render. Lock series aktif s/d 2026-12-11 07:52 WIB. Paper-world AGY tidak disentuh.
+
 ## 2026-12-09 14:47 WIB — Koordinator lanjutan: override 2 gate ep2 + preflight 25/25
 
 - HEAD at writing: `b7f88eb`
