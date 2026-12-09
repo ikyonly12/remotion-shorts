@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 20:40 WIB — bedug-bunyi-sendiri: hero props (bedug + sarung + jejak + hp + garam + kotak)
+
+- HEAD at writing: `4b9e88b`
+
+- commits: (this commit)
+- files/areas: src/series/bedug-bunyi-sendiri/props.ts (baru, ~800 baris)
+- locks: series-bedug-bunyi-sendiri sudah di-claim (muse, sampai 11 Des 19:33 WIB) — tidak claim ulang, tidak release (masih dipakai worker lain)
+- lessons: none
+- breaking/API notes for others: world.ts (worker world) WAJIB: import ./props.ts; panggil buildBedugProps(wStreet) + buildBedugMusalaProps(interiorRoot); panggil updateBedugProps(f, shotId) dari updateScene tiap frame (pemukul bunyi S1+S11, sway di luar itu; builder return { malletPivot }, helper bedugMalletSwingAt(f, shotId) pure); sebut literal sig_bedug_dan_kentongan di world.ts (qa_site_plan text gate); toggle hp_cctv visible shot 7-9 saja (dipasang S6, dipegang lagi S10 — 2D); OUTFIT_PAK_SLAMET sarung HARUS base #2e4a6b + stripes gold #e8c95a (konstanta SARUNG_SLAMET_* diekspor props.ts); TANGGA SERAMBI wajib step tops 0.15/0.30/0.45, nosing z -18.55/-18.85/-19.15, lantai serambi y 0.45 beyond z -19.45 (jejak prints 0.006 m di atasnya); kotak di interior LOCAL [0,2.6,-3.0] (lantai loteng y 2.4); hp dipegang = stock HeldProp { kind: 'phone' }; garam dipegang = custom HeldProp (pouch #d9cdb5 + tie #8a6a45, ~16u x 22u) — TIDAK ada stock salt kind; OPEN: S6 butuh Pak RT pegang garam + hp SEKALIGUS, toon.ts hanya 1 HeldProp/hero — saran custom draw gabungan (phone di wrist + pouch di wrist cermin) atau pouch di ikat pinggang, keputusan world worker/koordinator
+- verification: npx tsc --noEmit -> exit 0 (0 error file ini); npx eslint props.ts -> exit 0; harness /tmp/verify-bedug-props.mjs -> ALL 28 CHECKS PASSED (registry 6/6; visibility proyeksi kamera story.ts: bedug 2808px S11, sarung 837px S8, jejak 908px S9, hp 287px S3, garam 149px S7, kotak 614px S19; floating audit 0; S1 sightline ke bedug clear; pouch tersembunyi di balik drum di S1/S11; GORESAN high-mag: cluster 52x91px S18 + 126x216px S19, kontras RGB 229; label kotak tepat 1 textured face, tanpa glyph; mallet strike f7/f14 S1 + f846 S11 = 0.120 rad = sentuh drumhead, rest -0.10 rad); node scripts/qa_prop_readability.mjs --slug bedug-bunyi-sendiri -> [PROP_WORLD_UNBUILDABLE] world build threw ENOENT world.ts (exit 1) — world.ts belum ada (worker world), BUKAN fail props; gate akan jalan setelah world.ts memanggil builder di atas
+- left / handoff: gate prop readability + stills grid menunggu world.ts; S1 corner: ujung atas sarung masuk frame S1 di pojok kanan-bawah (ndc 0.91,-0.72, flash 0,5 dtk, tidak menutup bedug) — dinilai acceptable, bukan defect; kotak shape string beda dari ep 2 hanya klausa goresan (box sama, state baru; registry per-process jadi tidak konflik)
+
 ## 2026-12-09 20:27 WIB — Cutaway Dalil bedug-bunyi-sendiri: rig tiga petak kebun
 
 - HEAD at writing: `753ed97`
