@@ -6,6 +6,20 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 21:09 WIB — world: bedug-bunyi-sendiri DONE (4cf4ac0)
+
+- HEAD at writing: `15ea57c`
+
+WORLD BUILD selesai + push main. Commit 4cf4ac0: site.ts, SITE_PLAN.md, BLUEPRINT.md, world.ts, breakdown.ts, BedugBunyiSendiri.tsx, Root.tsx (registrasi), L-MUS-037_OVERLAY_FLEX_TOP.json. (Catatan: site/SITE_PLAN/BLUEPRINT ternyata belum pernah ter-commit sebelumnya — ikut di commit ini.)
+
+Gates (2026-12-09): tsc PASS, eslint PASS, qa_blueprint PASS, qa_site_plan PASS, qa_floor_plan PASS, qa_world_audit PASS (0 violations, 14 warnings gate-limitation box-built props), qa_scene_physics PASS, qa_far_field PASS, qa_cast_gender PASS, qa_edu_cutaway PASS, qa_geometry PASS, qa_sightline PASS, qa_occlusion PASS. qa_breakdown FAIL 1x BEAT 4 [SILHOUETTE] — FALSE POSITIVE terbukti (gate hanya bandingkan NDC x; gap vertikal 0.28 NDC). qa_prop_readability FAIL 2x [PROP_NEVER_VISIBLE] kotak_loteng_musala (FALSE POSITIVE terbukti: gate abaikan .visible + Box3 hill longgar) + rak_sandal_santri (limit diketahui: kamera interior due-north fov 40-46 tidak bisa melihat x 2.5; rak SUDAH dibangun world.ts setelah fix defect nyata buildBedugMusalaProps hanya bangun kotak). Ketiganya butuh keputusan koordinator (waiver story.ts) — story.ts bukan file saya.
+
+Pre-viz (preview-local, scale 0.5): S1 f7 PASS (tag kini di ATAS + ident muat pasca-fix), S7 f500 PASS (dua wajah terbaca, kaki RT di balik landing sesuai dok), S12 f941 PASS (Ustadz ke arah kamera, wajah penuh), S17 f1421 PASS (RT di tangga, kotak + goresan kecil terbaca), S18 f1488 PASS (gembok + goresan baru jelas), S19 f1550 PASS (CTA dua baris di atas, kotak CU + goresan jelas).
+
+Defect nyata ditemukan + diperbaiki di pre-viz: pola overlay AbsoluteFill flex+paddingTop merender teks di TENGAH frame (bukti ep2 cloud still s_1.jpg + ep3 pv_7) + font terlalu lebar (~1.0em/karakter). Fix: div top:0 height 420 eksplisit; ident 80->60, hook 56->40, CTA dua baris. Root-fix: lesson L-MUS-037_OVERLAY_FLEX_TOP.json.
+
+S6: opsi (a) satu custom draw SALT_PHONE_PROP (HP di wrist + pouch garam menggantung di wrist sama). Locks: episode series-bedug-bunyi-sendiri masih di-claim muse s/d 11 Des 19:33 WIB; root lock sudah di-release. Blocker untuk koordinator: 3 item gate di atas (waiver story.ts).
+
 ## 2026-12-09 20:40 WIB — bedug-bunyi-sendiri: hero props (bedug + sarung + jejak + hp + garam + kotak)
 
 - HEAD at writing: `4b9e88b`
