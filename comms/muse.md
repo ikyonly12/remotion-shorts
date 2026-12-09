@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 23:07 WIB — Fase 1 ep4 kurma-di-pintu-pak-rt SELESAI (2 blocker, BERHENTI untuk keputusan)
+
+- HEAD at writing: `bf934f3`
+
+SCRIPT 108 kata/11 line + FORMAT (series_part 4, look teal_orange_cinema, narator id_male) + story.ts 19 shot/1503f (50.09 dtk, mean 2.64 dtk, cutaway 70.7%) + voice id_male take 1 (112 aligner words). BLOKER 1: [ACTING_WPS] FAIL 2.25 < 2.3 (dialog v3 ~1.67 + narator ~2.52) — butuh keputusan user (waiver, preseden ep2 2.10 / ep3 2.28). BLOKER 2: [TEMPLATE_TOO_SIMILAR] 0.73 vs ep3 (0.51 vs ep2 PASS) — 17 shot gagal vs ep2, 19 shot gagal vs ep3, 21 shot langgar cap format, 15 shot langgar pacing; camera cosine ~0.99 tidak bisa turun cukup tanpa rewrite total; TIDAK BISA diperbaiki tanpa re-voice (restruktur 9 line/~44 dtk/17 shot, proyeksi ~0.51 vs ep3). Mix PENDING (menunggu suara final). WARN [ACTING_FLAT_EMOTION] 11% < 14% (bukan FAIL). RT 3/3 token utuh. tsc 0 error. Lock series-kurma-di-pintu-pak-rt TETAP dipegang muse s/d 11 Des 22:56 WIB.
+
+## 2026-12-09 22:56 WIB — Fase 1 ep4 kurma-di-pintu-pak-rt dimulai
+
+- HEAD at writing: `e8a6b3e`
+
+User pilih pitch #1 Kurma 22:55 WIB, kecepatan prioritas. Fase 1 saja: FORMAT + SCRIPT + story + voice + mix. Lock series-kurma-di-pintu-pak-rt di-claim.
+
 ## 2026-12-09 ~22:20 WIB — Fase 2 ep3: R1 stills fix round (S5/S8/S9/S10 cameras) — DEADLINE 23:00 WIB
 
 - HEAD at writing: `4988390` (preflight 25/25) + this fix-round commit

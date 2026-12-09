@@ -1,0 +1,235 @@
+{
+  "engine": "elevenlabs",
+  "model": "eleven_multilingual_v2",
+  "direction_version": 2,
+  "config_sha": "2018c31be85ffc7ed079166bacea67b5629134d957f982aa16c61c2a88c30489",
+  "lines_sha": "356049a264e98f705067b3cbad479c53edb52a09e8b31d827484920d22448a67",
+  "generated_at": "2026-12-09T16:00:11.338193+00:00",
+  "pronounced_as": [
+    "Subuh, Pak Er-Te buka pintu — bungkusan kurma, kertas 'Buat Pak Er-Te'.",
+    "Tiap pagi tiga biji kurma muncul. Bu Er-Te, Pak Darto, Mbak Rini — bukan semua."
+  ],
+  "lines": [
+    {
+      "line": 0,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "panic",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Hook detik 1-2: pengungkapan misteri ep 3 — Pak RT mergokin Pak Slamet di musala jam 2 pagi, pemukul bedug di tangan.",
+      "pause_before": 0.05,
+      "beats": [],
+      "tags": [
+        "gasps"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 1,
+      "speaker": "narrator",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_multilingual_v2",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Setup/callback tebakan penonton (tanpa @username): bukan hantu.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.42,
+        "similarity_boost": 0.78,
+        "style": 0.32,
+        "speed": 1.1,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 2,
+      "speaker": "pak_slamet",
+      "voice": "id_bapak_jawa",
+      "voice_id": "4hS23Muwz8lyRmm6e832",
+      "model": "eleven_v3",
+      "emotion": "rueful",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Pak Slamet ngaku malu-malu: dulu diketawain, latihan diam-diam buat sahur.",
+      "pause_before": 0.22,
+      "beats": [],
+      "tags": [
+        "sighs"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 3,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "amused",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Pak RT ketawa sama diri sendiri: garam sia-sia (callback ep 3).",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [
+        "chuckles"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 4,
+      "speaker": "narrator",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_multilingual_v2",
+      "emotion": "wonder_awe",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Hook misteri BARU: subuh, bungkusan kurma di depan pintu.",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.78,
+        "style": 0.3,
+        "speed": 1.04,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 5,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "panic",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Gasp misteri baru + teks layar 'SIAPA YANG NARUH KURMA?'.",
+      "pause_before": 0.05,
+      "beats": [],
+      "tags": [
+        "gasps"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 6,
+      "speaker": "narrator",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_multilingual_v2",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Investigasi: interogasi tiga warga gagal semua.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.42,
+        "similarity_boost": 0.78,
+        "style": 0.32,
+        "speed": 1.1,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 7,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "amused",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Re-hook ~25 dtk + komedi: jebakan tepung makan korban sendiri.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [
+        "chuckles"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 8,
+      "speaker": "narrator",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_multilingual_v2",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "3 petunjuk tersebar: rafia mainan anak, jejak kaki kecil, selalu 3 biji.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.42,
+        "similarity_boost": 0.78,
+        "style": 0.32,
+        "speed": 1.1,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 9,
+      "speaker": "narrator",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_multilingual_v2",
+      "emotion": "explain_calm",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Dalil Cutaway (narasi v2 tenang): sedekah sembunyi-sembunyi, HR Bukhari 1423, Muslim 1031.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.58,
+        "similarity_boost": 0.78,
+        "style": 0.14,
+        "speed": 1.005,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 10,
+      "speaker": "narrator",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_multilingual_v2",
+      "emotion": "wonder_awe",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Penutup + CTA: sobekan checklist lama = petunjuk kotak loteng; tebak isinya!",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.78,
+        "style": 0.3,
+        "speed": 1.04,
+        "use_speaker_boost": true
+      }
+    }
+  ]
+}
