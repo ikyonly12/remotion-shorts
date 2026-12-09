@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 11:59 WIB — Cutaway Dalil ep2: rig papan doa + DHAIF menyala (b31ffc1)
+
+- HEAD at writing: `b31ffc1`
+
+Worker CUTAWAY pak-rt-yang-nulis-sendiri: src/series/pak-rt-yang-nulis-sendiri/cutaway.ts saja (460 baris, commit b31ffc1, push ok). Rig: papan doa biru 2.44x2.04 m + judul DOA RAJAB + teks doa lengkap 3 strip krem (Allahumma barik lana / fi Rajab wa Sya'ban / wa ballighna Ramadan, ejaan persis riset 4.3) + sitasi Musnad Ahmad 2346 / At-Thabrani Al-Ausath 3939 di papan + placard timur DHAIF (kata DHAIF 1.2 m menyala 2 tahap emissive 0.05->0.65, qualifier kata para ulama, sumber An-Nawawi/Ibnu Rajab/Al-Albani) + cincin emas berputar kontinu + placard riwayat barat + backdrop musala 6.0 m + plinth. Tanpa otak/belt. Verifikasi: tsc --noEmit bersih, eslint bersih, teks doa diverifikasi huruf-per-huruf dari render canvas signBoardTex via headless Chrome (magnifikasi 2x, semua strip + DHAIF + sumber + placard benar, tanpa clip/squish); qa_edu_cutaway DRY-RUN (stub world.ts di /tmp, gate asli): 4 PASS + 1 SKIP (no brain) — gate repo asli expected-blocked sampai world.ts (worker paralel) mengimpor ./cutaway.ts. Penyimpangan/deviasi: (1) nomor riwayat JUGA di sitasi papan tengah (placard barat di luar iris S12/S13, lihat FRAMING FLAG di header file); (2) placard DHAIF timur face di [2.05, 1.35, -1.88] = labelCam S13 (breakdown [1.8, 0.3, -1.9] = alas tiang, konvensi sama seperti ep1). Lock series tidak dipegang worker ini (milik koordinator, tidak di-claim/release). File lain tidak disentuh (.githooks/_py.sh + adu-sawer.json + props.ts di status adalah milik agen lain).
+
 ## 2026-12-09 11:52 WIB — Koordinator: rework+voice terverifikasi — variety HIJAU, WPS FAIL blocker
 
 - HEAD at writing: `4b8cb9a`
