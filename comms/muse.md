@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 11:48 WIB — Fase 1-REWORK ep2 36ca005 + WPS blocker (Opsi A)
+
+- HEAD at writing: `36ca005`
+
+Rework formula hook/narasi pak-rt-yang-nulis-sendiri (user GO 2026-12-09 11:28 WIB): 10 line, 107 kata, 17 shot, TOTAL 1599f = 53.29 dtk (take 3 FINAL), mix -14.20 LUFS. Hook N1 gasp di depan (macro dua kertas + 'TULISAN YANG SAMA' + overlay KAMPUNG RAMADHAN); L6 lama dipotong; re-hook N6 'Nah!' 25.51 dtk; cliffhanger kotak loteng musala. Narator id_male_casual (rotasi Opsi A); RT/RW respell Er-Te/Er-We (probe: mentah 0.23/0.10 dtk, 'er té' 0.05 dtk tertelan, 'Er-Te' 0.47 dtk jelas). Gates: qa_story_variety HIJAU; blueprint/breakdown/camera/transitions/lipsync/shot-contrast/tsc/eslint HIJAU (0 failures); qa_sightline/site-plan/floor-plan/edu-cutaway expected-blocked (belum ada world.ts, Fase 2). BLOKIR: [ACTING_WPS] 2.10 < 2.3 GAGAL — id_male_casual terukur ~2.4-2.6 kata/dtk vs warm ~2.9-3.9; 3 take (51.81/2.16, 54.07/2.07 tuning, 53.29/2.10) + analisis langit-langit (~2.22 maks) membuktikan Opsi A tidak bisa lolos WPS; opsi: (a) waiver, (b) narator id_male_doc/smooth (2.6-2.84), (c) potong ~25 kata (tidak direkomendasikan). Fix sampingan: qa_transitions kini audit beneran (komentar '[CHECK SHOTS]' men-trip regex parser — sudah diperbaiki di story.ts). Lock series-pak-rt-yang-nulis-sendiri tetap aktif (tidak di-release).
+
 ## 2026-12-09 11:31 WIB — Koordinator: GO produksi ep2 pak-rt-yang-nulis-sendiri (rework formula + Opsi A)
 
 - HEAD at writing: `f7d640d`
