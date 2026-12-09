@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 ~22:20 WIB — Fase 2 ep3: R1 stills fix round (S5/S8/S9/S10 cameras) — DEADLINE 23:00 WIB
+
+- HEAD at writing: `4988390` (preflight 25/25) + this fix-round commit
+- commits: this commit (R1 stills fix round)
+- files/areas: src/series/bedug-bunyi-sendiri/ only (story.ts, breakdown.ts, BLUEPRINT.md — camera fixes + DOF + pose/notes kept in sync)
+- locks: series-bedug-bunyi-sendiri held by muse until 11 Dec 19:33 WIB (still valid, no re-claim needed)
+- lessons: none yet (fix-round lessons, if any, go in the episode-learn step after delivery)
+- breaking/API notes: none — no shared files touched
+- what happened: stills/render coordinator `a01040d6` ran 21:17–21:57 WIB with no commits/log/checklist, so I closed it ~21:57 to prevent a render-dispatch race and took over directly. Its fix-round diagnosis WAS real, found uncommitted in the working tree and adopted + verified by me (not blindly): S5 look off Pak RT (face half-clipped right edge, all 3 R1 stills), S8 west camera saw the sarong panels edge-on ~14 deg (thin sliver), S9 low camera ~22 deg made flat prints foreshorten to slivers (blank floor in f710/f748/f786), S10 too tight (phone+hands below frame in all 3 R1 stills, read as ECU not MCU). Fixes: S5 look [3.0,1.35,-21.0]->[3.0,1.35,-20.0]; S8 south face-on camera [4.0,0.6,-19.05] target [3.9,0.25,-20.45]; S9 steep-down ~49 deg camera [1.8,1.8,-17.9] offset [-0.7,1.5,1.1]; S10 pull-back pos z -18.9->-18.4, fov 38->42, look y 1.42->1.32. R1 checklist filled (51/51 location + 19/19 shot, 9+1 n/a): exactly 1 FAIL — S9 subject_visible (footprints invisible in all R1 stills). S16 hero_visible n/a with staging note (rear-view climb, narrator VO, he does not speak — correct staging, same class as ep2 S16 residual).
+- verification: unified preflight 25/25 PASS re-run with fixes in tree (7.83 s); local pre-viz (Muse-only, scale 0.25): pv_748 S9 — 4 dark footprints now read clearly on the steps; pv_641 S8 — sarong face-on, gold stripes read (thin horizontal band, mostly empty floor below — residual, subject passes). S5/S10 validated by preflight gates + R2 stills to follow.
+- left / handoff: stills R2 (full auto frames) -> review S5/S8/S9/S10 on new stills -> update checklist -> render via check_and_render.py --stage render (cloud, 1080p, shards auto max 20) -> ffprobe verify -> 3x3 grid -> report to parent. HARD DEADLINE 23:00 WIB. Do NOT start any other work in this episode folder until the render is dispatched.
+
 ## 2026-12-09 21:14 WIB — Fase 2 ep3: waivers + gate fixes + S10 reframe
 
 - HEAD at writing: `fd8ac12`

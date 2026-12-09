@@ -191,10 +191,10 @@ export const DOF_STOPS: DofStop[] = [
   { f: 15, cInf: 10.5, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] },
   { f: 82, cInf: 11.5, focus: () => [3.0, 1.3, -21.0] },
   { f: 169, cInf: 11.5, focus: () => [3.0, 1.3, -21.0] },
-  { f: 236, cInf: 11.0, focus: () => [3.0, 1.35, -21.0] },
+  { f: 236, cInf: 11.0, focus: () => [3.0, 1.35, -20.0] }, // S5 look on Pak RT (R1 fix)
   { f: 296, cInf: 10.5, focus: () => [PAK_RT_BASE[0], 1.2, PAK_RT_BASE[2]] },
   { f: 422, cInf: 10.5, focus: () => [PAK_SLAMET_BASE[0], 1.42, PAK_SLAMET_BASE[2]] },
-  { f: 577, cInf: 8.5, focus: () => [3.8, 0.4, -20.5] }, // S8 macro sarung
+  { f: 577, cInf: 8.5, focus: () => [3.9, 0.25, -20.45] }, // S8 macro sarung (R1 fix: south face-on)
   { f: 706, cInf: 8.5, focus: () => [2.5, 0.3, -19.0] }, // S9 macro jejak sandal
   { f: 791, cInf: 10.5, focus: () => [PAK_RT_BASE[0], 1.2, PAK_RT_BASE[2]] },
   { f: 837, cInf: 8.5, focus: () => [3.85, 1.2, -21.0] }, // S11 bedug berbunyi lagi
@@ -257,8 +257,15 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S5 arrival medium (f236-296): narrator "musala kosong." —
       // medium on Pak RT at the empty musala. Tighter than the S4 wide
       // (size x1.44) so the S4->S5 dissolve is felt.
+      // R1 FIX 2026-12-09 (stills f239/f266/f292): the old look
+      // [3.0, 1.35, -21.0] sat 1 m NORTH of Pak RT (the bedug plane),
+      // so from this pos Pak RT sat ~11 deg off-axis vs ~13 deg
+      // horizontal half-FOV (fov 44) and his face was half-clipped at
+      // the right frame edge in ALL 3 R1 stills. Look is now ON Pak RT
+      // (PAK_RT_BASE z -20.0); pos/fov untouched so the S4->S5 size
+      // step is unchanged.
       return driftCam(
-        fullCam({ pos: [1.0, 1.6, -18.0], look: [3.0, 1.35, -21.0], fov: 44 }),
+        fullCam({ pos: [1.0, 1.6, -18.0], look: [3.0, 1.35, -20.0], fov: 44 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -282,8 +289,17 @@ export function cameraFor(shotId: number, f: number): Cam {
       // ketinggalan dekat bedug, ..." — MACRO close-up of the
       // forgotten sarong near the bedug (Pak Slamet's sarong — the
       // re-watch clue).
+      // R1 FIX 2026-12-09 (stills f583/f641/f699): the old west-side
+      // offset [-1.2, 0.3, -0.3] saw the sarung panels at a ~14 deg
+      // grazing angle (the two 0.5x0.4 m cloth panels face +/-z) — the
+      // cloth collapsed to a thin black diagonal sliver between the
+      // blue stand posts and read as NOTHING in all 3 R1 stills. The
+      // camera now stands SOUTH of the sarung looking north, face-on
+      // to the south panel (as the props.ts header intended), so the
+      // cloth + gold stripes fill the frame. Sightline clears the
+      // platform south strip (top y 0.45) by ~0.05 m at z -19.45.
       return driftCam(
-        fullCam(macroInsertShot({ target: [3.8, 0.4, -20.5], offset: [-1.2, 0.3, -0.3], fov: 40 })),
+        fullCam(macroInsertShot({ target: [3.9, 0.25, -20.45], offset: [0.1, 0.35, 1.4], fov: 40 })),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -291,8 +307,15 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S9 clue macro 2 (f706-791): "...jejak sandal basah di tangga."
       // — MACRO close-up of the wet sandal footprints on the musala
       // stairs.
+      // R1 FIX 2026-12-09 (stills f710/f748/f786): the old offset
+      // [-1.0, 0.4, -0.5] put the camera 0.7 m high looking down ~22
+      // deg at the horizontal step tops, so the flat 0.27 m prints
+      // foreshortened to slivers — blank beige floor in all 3 R1
+      // stills (the prints exist, verified in props.ts/world.ts).
+      // New offset [-0.7, 1.5, 1.1] looks down ~49 deg from the
+      // south-west, so the step tops + all 5 prints face the lens.
       return driftCam(
-        fullCam(macroInsertShot({ target: [2.5, 0.3, -19.0], offset: [-1.0, 0.4, -0.5], fov: 42 })),
+        fullCam(macroInsertShot({ target: [2.5, 0.3, -19.0], offset: [-0.7, 1.5, 1.1], fov: 42 })),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -307,8 +330,17 @@ export function cameraFor(shotId: number, f: number): Cam {
       // speaks the re-hook line. Look raised to head-chest midpoint so
       // the whole head box fits; phone stays prominent in the lower
       // frame. DOF focus stays on the phone.)
+      // R1 FIX 2026-12-09 (stills f793/f814/f834): the reframe still
+      // missed — camera 1.2 m from the face at fov 38 gave a frame
+      // height of only ~0.83 m at the subject plane, so the hands +
+      // phone (two_hand_hold, ~1.0-1.15 m) sat BELOW the frame in ALL
+      // 3 R1 stills and the shot read as an ECU, not the intended MCU.
+      // Pulled back (pos z -18.9 -> -18.4) + widened (fov 38 -> 42) +
+      // look lowered (1.42 -> 1.32): frame now covers y ~0.68-1.96 at
+      // the subject, face fully in frame AND the phone reads in the
+      // lower frame. Peci-top clipping is acceptable (S2 ships so).
       return driftCam(
-        fullCam({ pos: [2.5, 1.45, -18.9], look: [3.0, 1.42, -20.0], fov: 38 }),
+        fullCam({ pos: [2.5, 1.45, -18.4], look: [3.0, 1.32, -20.0], fov: 42 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );

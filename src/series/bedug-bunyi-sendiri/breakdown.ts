@@ -143,7 +143,7 @@ import {
 // on the road just north of the lot. Speakers stand on the CUSTOMER
 // side (road edge / forecourt), never behind a table or cart.
 // ---------------------------------------------------------------------------
-export const SARUNG_BEDUG_POS: V3 = [3.8, 0, -20.5]; // forgotten sarong on the ground by the bedug (S8 macro target [3.8, 0.4, -20.5]) — THE SAME cloth as Pak Slamet's sarung (Outfit pattern 'stripes' #2e4a6b + gold #e8c95a (SARUNG_SLAMET_*, props.ts), S7); the re-watch clue
+export const SARUNG_BEDUG_POS: V3 = [3.8, 0, -20.5]; // forgotten sarong on the ground by the bedug (S8 macro target [3.9, 0.25, -20.45], R1 fix 2026-12-09) — THE SAME cloth as Pak Slamet's sarung (Outfit pattern 'stripes' #2e4a6b + gold #e8c95a (SARUNG_SLAMET_*, props.ts), S7); the re-watch clue
 export const JEJAK_SANDAL_POS: V3 = [2.5, 0, -19.0]; // wet sandal footprints at the foot of the musala stairs (S9 macro target [2.5, 0.3, -19.0])
 export const MUSALA_POS: V3 = [5.35, 0, -17.5]; // Musala LOT ANCHOR (measured replay, createVillageStreet heroLots — world.ts places the building HERE, literal, rotY -PI/2; front faces WEST toward the street). MEASURED body: x 5.35..10.07, z -20.02..-14.98, y 0..3.55; roof to 5.08; front canopy x 3.82..5.0, y 2.29..2.54, z -20.14..-14.86 (sodium lamp hangs BELOW it, y 2.0). Terrace zone x 3.25..7.45, z -20.6..-14.4.
 export const MUSALA_CENTRE: V3 = [7.71, 0, -17.5]; // Musala VISUAL CENTRE (body x 5.35..10.07 -> centre 7.71) — for world.ts (dome / serambi placement); the heroProps entry uses the ANCHOR (see musala comment) because the gates model a house by its anchor point.
@@ -251,8 +251,8 @@ export const LOCATIONS: LocationBible[] = [
       "Hero lot (musala) x 3.25..7.45, z -20.6..-14.4 (terrace terukur) — the musala, sodium lamp and terrace props sit on it, never in the 4.0 m carriageway (|x| <= 2.0). Speakers stand at the lot forecourt [3.0, -20.0] / [2.0, -19.0] or on the road, never behind the bedug. The musala circle is the LOT ANCHOR [5.35, -17.5] r 2.0 (measured body x 5.35..10.07, visual centre [7.71, -17.5]); the pot [2.9, -15.2], trash can [3.6, -14.8] and bale [2.8, -10.6] all sit WEST of the front wall, clear of the body.",
       "Bedug [4.0, -21.0] stands 0.4 m NORTH of the lot's north edge (z -20.6) — the world-built serambi roof MUST extend north to cover it, or the bedug reads as standing in the street, not 'di serambi'. The S1/S11 macro cameras (west of the bedug, looking east) must have a clear ray: no actor, no jemuran pole, no yard tree between camera and bedug face (L-035).",
       "Pos ronda [4.4, -27.2] is a shelter at the street's north end — no actor, prop or camera may stand inside its roof footprint except the bench + lamp it contains; the S12/S13 cameras sit just south of it (z -24.5/-24.8) looking SOUTH, so the shelter is behind them, never in frame.",
-      "Sarung ketinggalan [3.8, -20.5] is a FLAT cloth (height 0.4) against the bedug stand — the S8 macro (camera [2.6, 0.7, -20.8], 1.2 m) must frame the cloth FULLY with margin; the cloth's kain/pola MUST match Pak Slamet's sarung in S7 (#2e4a6b + gold stripes #e8c95a, pattern 'stripes') or the re-watch clue dies.",
-      "Jejak sandal basah [2.5, -19.0] are flat prints (height 0.05) at the foot of the musala stairs — the S9 macro (camera [1.5, 0.7, -19.5], 1.1 m) must frame them FULLY; they sit on the road EAST edge (|x| 2.5 > 2.0), clear of the carriageway, and clear of Pak Slamet's feet [2.0, -19.0] by 0.5 m.",
+      "Sarung ketinggalan [3.9, -20.45] is a FLAT cloth (height 0.4) against the bedug stand — the S8 macro (camera [4.0, 0.6, -19.05] SOUTH of the sarung, looking north face-on to the south panel, 1.44 m; R1 fix 2026-12-09 — the old west camera [2.6, 0.7, -20.8] saw the panels edge-on at ~14 deg and the cloth read as nothing) must frame the cloth FULLY with margin; the cloth's kain/pola MUST match Pak Slamet's sarung in S7 (#2e4a6b + gold stripes #e8c95a, pattern 'stripes') or the re-watch clue dies.",
+      "Jejak sandal basah [2.5, -19.0] are flat prints (height 0.05) at the foot of the musala stairs — the S9 macro (camera [1.8, 1.8, -17.9], 1.99 m, looking down ~49 deg; R1 fix 2026-12-09 — the old low camera [1.5, 0.7, -19.5] looked down only ~22 deg and the flat prints foreshortened to invisible slivers) must frame them FULLY; they sit on the road EAST edge (|x| 2.5 > 2.0), clear of the carriageway, and clear of Pak Slamet's feet [2.0, -19.0] by 0.5 m.",
       "West edge is SAWAH (x < -2.0): a wet field, not a hazard corridor — no actor, prop or camera may stand IN the sawah water; the sepeda_onthel [-3.2, -16.0] sits on the west GROUND strip clear of the field (hazardCorridors below list only the carriageway).",
       "S7 two-shot (L-034, DIHITUNG bukan ditebak): kepala Pak Slamet [2.0, 1.42, -19.0] dan Pak RT [3.0, 1.45, -20.0] berjarak 1,41 m; dari kamera [-0.5, 1.5, -14.5] angular separation = 3,42°, jarak kamera→Slamet 5,15 m; horizontal FOV pada fov 46 = 26,84° — kedua wajah + lebar kepala (~2,7° + ~2,1°) = ~8,2° < 26,84° ✓ muat dengan margin ~9° tiap sisi, TAPI kepala rapat (jarak antar tepi ~1,0°) dan bahu Slamet (±3,1°) hampir menyentuh tepi kiri wajah Pak RT — VERIFIKASI di pre-viz S7: wajah Pak RT jangan sampai tertutup bahu Slamet.",
       "Pak Ustadz walks from [1.0, -21.0] to [1.0, -22.5] during S12 (walk, on screen) — the camera stands NORTH of him [0.5, -24.5] looking SOUTH, so he walks TOWARD the camera into his mark, face visible the whole shot; he never crosses the camera ray. (Ep 2 S10 lesson: never film a speaking walker from behind.) Pak RT moves from the street (S13) to the musala interior ladder (S16) OFF-SCREEN during the S15->S16 dissolve (fakta-unik precedent: repositioning off-screen between shots, never a visible teleport mid-shot).",
@@ -419,7 +419,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 5, label: "Petunjuk 1 — Sarung Ketinggalan", locationId: "jalan_musala_malam", mood: NIGHT,
-    camera: { pos: [2.6, 0.7, -20.8], look: [3.8, 0.4, -20.5], fov: 40, roll: 0 }, // S8 macro u=0 pose
+    camera: { pos: [4.0, 0.6, -19.05], look: [3.9, 0.25, -20.45], fov: 40, roll: 0 }, // S8 macro u=0 pose (R1 fix 2026-12-09: south face-on, was west grazing [2.6, 0.7, -20.8])
     beatIntent: "PETUNJUK VISUAL 1 (S8): narrator VO 'Petunjuknya aneh: sarung ketinggalan dekat bedug, ...' — MACRO sarung ketinggalan di dekat bedug (sarung Pak Slamet — kain/pola SAMA dengan yang dipakainya di S7; penonton yang menonton ulang akan sadar). TIDAK ADA aktor di frame (macro prop saja).",
     maxSinglePoseSec: 1.7,
     xfade: 0,
@@ -427,7 +427,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 6, label: "Petunjuk 2+3 — Jejak Sandal + Ketukan Rapi", locationId: "jalan_musala_malam", mood: NIGHT,
-    camera: { pos: [1.5, 0.7, -19.5], look: [2.5, 0.3, -19.0], fov: 42, roll: 0 }, // S9 macro u=0 pose
+    camera: { pos: [1.8, 1.8, -17.9], look: [2.5, 0.3, -19.0], fov: 42, roll: 0 }, // S9 macro u=0 pose (R1 fix 2026-12-09: steep ~49 deg down, was low grazing [1.5, 0.7, -19.5])
     beatIntent: "PETUNJUK VISUAL 2+3 (S9): narrator VO '...jejak sandal basah di tangga.' (ekor N5) lalu 'Ketukannya makin rapi tiap malam — kayak orang latihan.' (N6) — MACRO jejak sandal basah di tangga musala; ketukan rapi = orang latihan, bukan hantu. TIDAK ADA aktor di frame (macro prop saja).",
     maxSinglePoseSec: 1.7,
     xfade: 0,
@@ -435,7 +435,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 7, label: "Re-hook — HP Ngerekam Kosong, Bedug Tetap Bunyi!", locationId: "jalan_musala_malam", mood: NIGHT,
-    camera: { pos: [2.5, 1.4, -19.0], look: [3.0, 1.2, -20.0], fov: 36, roll: 0 },
+    camera: { pos: [2.5, 1.45, -18.4], look: [3.0, 1.32, -20.0], fov: 42, roll: 0 }, // S10 MCU u=0 pose (R1 fix 2026-12-09: pulled back + widened so the phone reads; Fase 1 pose [2.5, 1.4, -19.0]/fov 36 was the tight phone CU)
     beatIntent: "RE-HOOK ~26 dtk (S10-S11): Pak RT (v3) '[gasps] HP ngerekam kosong, tapi bedugnya tetap bunyi!' — S10 CU HP bekas: rekaman CCTV menunjukkan KOSONG (Pak RT memegang HP, muka panik); S11 macro bedug berbunyi LAGI, close-up, tidak ada siapa-siapa di sana (narasi Pak RT jadi VO atas macro).",
     speakingActor: { id: "pak_rt", pos: PAK_RT_BASE, isDialogue: true },
     maxSinglePoseSec: 1.7,
