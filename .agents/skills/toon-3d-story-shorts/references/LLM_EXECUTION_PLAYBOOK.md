@@ -410,6 +410,14 @@ a deliverable, never a substitute for the cloud stills grid, never a render.
    Is every head whole? Is any camera inside a roof/wall (plain-colour frame)?
 3. **Props** → pre-viz 2 frames (hero-prop close-ups). Is the distinguishing
    feature visible? Is the content REAL (a book with text, not blank pages)?
+   Is the TEXTURE visible at a 1:1 crop — a smooth untextured hero prop fails
+   here, not in stills (flat colour + roughness alone is not texture)?
+3b. **Motion** → pre-viz a 3-frame sequence across any walk (start/mid/end)
+   and across any camera kick. A translating character MUST show alternating
+   foot lift + body bob — a figure sliding with frozen legs is the walk bug.
+   A kick MUST show a readable frame-to-frame displacement — an amp that
+   measures as nothing is not a punch, remove it or raise it by measurement.
+   Never place a kick under a dissolve or on the last frames of the video.
 4. **Preflight** (§3) → **cloud stills** → checklist → render.
 
 **Pre-build checklist (BEFORE writing `world.ts`/`story.ts` — declarations
@@ -419,6 +427,34 @@ must match the world, or the gates verify phantoms):**
   the rendered seated head was ~1.04 m — 7 cropped close-ups passed green).
 - Every hero prop's content must be REAL (drawn text/lines, never blank
   pages, never an empty board).
+- Every walk MUST wire its phase to EVERY facing: the locomotion phase
+  (distance-bound, from `locomotionPhase` in `src/core/cast.ts`) must reach
+  the character draw call for front AND side AND back — a phase computed but
+  passed to only one draw call is a frozen walk (legs never lift, body never
+  bobs) even though the character translates. Verify in pre-viz (stage 3b),
+  never by reading the wiring.
+- Every hero/topic prop must carry visible texture at delivery framing
+  (bump/normal/roughness variation or a canvas texture). Organic shapes are
+  never plain boxes: fruit is a textured ellipsoid, a footprint is
+  foot-shaped (heel + toes), string is strands, not flat bands. Verify at a
+  1:1 crop in pre-viz (stage 3).
+- Every camera kick declares its motivation in `story.ts` (which beat, why
+  the camera reacts), lasts at most 7 frames, never overlaps a dissolve
+  window, and never starts within the last 10 frames of the video.
+- Every must-read on-screen text (cutaway titles, labels, hadith/verse text)
+  must be READABLE — contrast + zero occlusion — for its full hold, minimum
+  3–5 s by length. Measure READABLE seconds, not on-screen seconds. A
+  glow/lit effect that floods its plaque, or a hand/prop covering any part
+  of a label, fails the check. The hadith/verse wording (or its key phrase)
+  appears as on-screen text when it is the education beat, not voice-only.
+- When the beat involves feet, flour, or footprints, feet + the gag object
+  must be inside the frame (verify by probe/NDC, not by eye). The hero prop
+  must be fully visible (not blocked by a character, not clipped at the
+  frame edge) in every shot where the narration names it. A held paper must
+  never cover the speaker's mouth/chin. A clue prop's text must actually
+  render (never placeholder dots).
+- Every declared light effect (god rays, volumetric) must be VISIBLE in its
+  shot's still — a label in `story.ts` is not a beam.
 - Every declared light pair must be named in ≥1 shot (R2: pair in plan,
   never filmed).
 - Every orbit/travel path must be checked against roof/wall geometry — run
@@ -505,6 +541,8 @@ After GitHub Actions finishes `render-sharded.yml` and you run `scripts/short_qa
    5. **Story State, Clock & Vehicle Continuity**: Sleeping actors stay asleep until wake beat, clocks agree, vehicles never teleport?
    6. **Audio Realism & Commercial Safety**: Commercial-safe CC0/PD audio for real-world sounds (`comedic_gag` clearly intentional), Voice DSP active on megaphones/phones/walls, elder voice sounds genuinely elder?
    7. **Transitions, Framing & Subtitles**: Cross-dissolve on every location/subject change (jump cut = defect), hard cut ONLY on same-subject size/angle change with camera movement, no half-sliced edge actors, legible gold subtitles & clean watermark clearance?
+
+   > **Motion & text addendum (L-MUS-043–048):** the 7 dimensions are scored on stills and miss MOTION and READABILITY. During the MP4 watch, also check: (a) every walk — extract 3+ frames across it; alternating foot lift + bob must be visible, a sliding figure with frozen legs is a defect; (b) every kick — it must read as a displacement, never under a dissolve, never on the last frames; (c) every must-read text — readable (contrast + 0% occlusion) for its full hold, min 3–5 s by length; (d) hero prop fully visible whenever the narration names it; feet + the gag object in frame when the beat involves them; (e) every declared light effect actually visible. Record failures in `defects.json` like any other defect class.
 3. Log metrics & any discovered flaws permanently into the shared Experience Brain:
    ```bash
    python -u scripts/learn_from_episode.py --mode critique --slug <slug> --scores <scores.json>
@@ -547,6 +585,7 @@ schedule changes). Full numbers: `~/workspace/production-booster/laporan.md`.
 - Order: verify (ffprobe, audio correlation, LUFS, `short_qa.py`) → DELIVER the
   video to the user → THEN run §4 critique + draft-lessons + learn (≤24 h,
   logged in the tracked item).
+- The close is DONE only when the critique record (`--mode critique`), `--mode learn`, `qa/<slug>/defects.json`, and the evaluation doc all exist and are linked in the comms log. "Watched it" without a written record = skipped. The NEXT episode's world build must read the previous episode's evaluation before building — walk-phase, texture, kick, and text-hold findings carry forward; a new episode never re-discovers the previous episode's defect.
 - The automated verification above still gates delivery; only the 7-dimension
   critique + lesson writing move after delivery. If the post-delivery critique
   finds a ship-blocking defect, it becomes a revision + re-delivery — disclose

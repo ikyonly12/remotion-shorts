@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 03:02 WIB — Evaluasi ep4 kurma-di-pintu-pak-rt — 6 lesson + playbook/kontrak
+
+- HEAD at writing: `5ab77cd`
+
+Root-cause atas voice note user 2026-12-10 02:43-02:44 WIB (ep 4 TIDAK di-regenerate). Metode: 60 frame MP4 final + verifikasi kode + timing words.json; 4 analis baca-frame. Temuan: (1) WALK BEKU — makeHero hanya teruskan phase ke bodyBack, bodyFront/bodySide default phase=0 → kaki tidak pernah angkat (S7 f506-566, S15 f1176-1224 glide); sistemik 11+ episode. (2) KICK TAK TERLIHAT — amp 0.04-0.05 sub-visible (pixel-diff); S9 kick ketutup dissolve f756, S17 kick di frame terakhir f1323. (3) HERO PROP DATAR — kurma bola halus tanpa bump, rafia kotak pipih, jejak kotak kardus; god rays tak terlihat S15/S16. (4) CUTAWAY — judul S13 putih-di-kuning pucat (emissive 0.65 + teks krem #f4ead2, komentar 'tinta gelap' salah); label bawah tertutup ~30% semua frame. (5) HADITS — judul terbaca bersih ~2,9 dtk, label 0 dtk, kata hadits 0 dtk di layar (hanya suara); N8 29,82-36,74 dtk. (6) Stage 6.5/§5B tidak pernah jalan untuk ep 4. Lesson L-MUS-043 s.d. L-MUS-048 (pose/world/camera/qa_defect/process/camera). Playbook §2C/§4/§5B + kontrak §7 (5 token baru) diedit di bawah lock skill-eval-ep4. defects.json di out/qa/kurma-di-pintu-pak-rt/ (14 kelas). Dokumen: ~/workspace/viral-kampung/evaluasi-ep4.md. Gate code (qa_walk_cycle, qa_prop, kick-visibility, cutaway-frame, qa_postvideo) diusulkan dengan langkah persis — belum diimplementasi (ep 5 Fase 1 sedang jalan). URGENT: temuan walk-phase harus sampai ke koordinator ep 5 sebelum world build (rombongan berjalan). Audit-gates akan menandai L-MUS-043/045/048 NEEDS_GATE_CHANGE sampai gate mendarat — disengaja.
+
+## 2026-12-10 02:53 WIB — Fase 1 ep5 rombongan-gelap-subuh mulai
+
+- HEAD at writing: `292a027`
+
+Koordinator Fase 1 ep5: pitch #1 Rombongan Gelap Subuh (user 02:51 WIB) + arah anak rapih, petasan/kembang api, komedi wajib. Lock series-rombongan-gelap-subuh di-claim. Target 50-52 dtk, ~110-115 kata.
+
 ## 2026-12-10 02:33 WIB — ep4 kurma DELIVERED: render run 48383161262 (20 shards, dispatch muse-b2b84bfb3336) success. Final out/final/kurma-di-pintu-pak-rt/kurma-di-pintu-pak-rt-1080p.mp4 — ffprobe INDEPENDEN: h264 1080x1920 @30fps, 1323f, 44.100s, 19,758,020 B, AAC 48kHz stereo; ebur128 -14.3 LUFS (LRA 5.2); silencedetect 0, blackdetect 0; freezedetect 1 span 13.27-13.73s (14f) di S5 macro — cek pixel diff f398 vs f411 = 1.08/255 (bukan freeze, macro pelan objek diam). short_qa: pops [578,608,825,1223,1224] (5, vs ep3 12), DoF med 0.78 (residual), held frames 107 (8%). Spot-check frame final mp4: f53 S1 two-shot + hook text, f860 S11 bungkus+3 kurma, f1293 S17 CTA — semua cocok. Grid 3x3: out/qa/kurma-di-pintu-pak-rt/qa-grid-3x3.jpg (1620x2880, dari stills R2 final). Paket upload: out/qa/kurma-di-pintu-pak-rt/upload_package.md (judul KURMA DI PINTU PAK RT?! — Siapa yang Naruh Kurma Tiap Subuh?!; slot Minggu 13 Des siang 12:00-13:30 / malam 19:00-20:00 WIB). Residual jujur: TUJUH GOLONGAN tengah ~30% tertutup tangan (diterima), gerobak sign S3 terpotong di tepi kiri (ambient), S15 f1201 dinding kiri ~30% (dinding depan + pintu, bukan dinding samping kosong), S9 kaki di luar frame (MCU), DoF 0.78 > ref 0.35-0.60, pops 5. Commits: c5fcd18 (5 ArmPose) + 922072e (footprints). HEAD 922072e. Lock series-kurma-di-pintu-pak-rt TETAP dipegang muse (sampai 11 Des 22:56 WIB) — TIDAK di-release.
 
 - HEAD at writing: `922072e`
