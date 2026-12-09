@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 16:19 WIB — ep2 stills R3 GREEN + checklist green (51/51 + 25/25), render next
+
+- HEAD at writing: `33cdc20`
+
+Stills R3 (09:07-09:15, 7.8 min, 45 stills, 17/17 shots): S10 FIXED — Pak Ustadz front view, whole face visible f929/f987 full-res (walk reversed + facing front, 359e58f/b41c07a). S17 CTA glyph-measured COMPLETE: first 'I' 7px = interior 'I' 7px — the R1 'half-clipped' reading was a small-scale misreading (L060 class); fontSize 40 also shrank the line (span 1008->877px). Contact sheet: no regressions. Grid rebuilt from R3 stills (qa-grid-3x3.jpg, 1620x2880). Checklist filled honestly, qa_stills_checklist.mjs check PASS: 51/51 locations (9 n/a) + 25/25 shots, comparison vs tiba-tiba-desember pass. Next: cloud render.
+
 ## 2026-12-09 16:07 WIB — ep2 S10 fix part 2: world.ts true walk+facing (commit b41c07a), pre-viz face verified
 
 - HEAD at writing: `b41c07a`
