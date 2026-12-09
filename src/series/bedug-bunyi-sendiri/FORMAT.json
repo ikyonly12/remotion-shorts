@@ -1,0 +1,17 @@
+{
+  "channel": "cerita.kampung",
+  "date": "2026-12-09",
+  "ending_type": "cliffhanger",
+  "format": "micro_series_cliffhanger",
+  "hook_type": "cold_dialogue",
+  "look": "sodium_vapor_night",
+  "narration": "narrator_vo",
+  "narrator_voice": "id_male_doc",
+  "recurring_roles": [
+    "pak_rt"
+  ],
+  "series_note": "Serial misteri Ramadan ep 3 (ep 1 ritual-rajab, ep 2 yang-nulis-sendiri). series_part 3 = jalur resmi gate untuk serial: membebaskan FORMAT_REPEAT / ENDING_REPEAT / WORLD_REPEAT / ROLE_OVERUSED (variety_rules.mjs isSeriesPart, format allows_recurring_cast=true; format ini 'shares cast and world on purpose (the ONLY format allowed to)'). Hook cold_dialogue (bukan result_first ep 2) + look sodium_vapor_night (bukan fresh_green_daylight ep 2 / golden_warm ep 1) + narator id_male (bukan id_male_casual ep 2) tetap dirotasi. TIDAK ada label 'Part 3' di video/caption (aturan user: tanpa penomoran episode).",
+  "series_part": 3,
+  "slug": "bedug-bunyi-sendiri",
+  "world_domain": "street_kampung"
+}

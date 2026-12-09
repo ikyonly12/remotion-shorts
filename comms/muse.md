@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 19:44 WIB — Fase 1 ep3 bedug-bunyi-sendiri: story + voice selesai, WPS GAGAL — keputusan user menunggu
+
+- HEAD at writing: `b6fb937`
+
+SCRIPT.md + FORMAT.json + story.ts (19 shot, TOTAL 1580f/52.65s) + voice (id_male_doc take) selesai. WPS: id_male 2.21, id_male_doc 2.28 — KEDUANYA < 2.3, gate [ACTING_WPS] FAIL. TIDAK ada waiver dideklarasikan; JANGAN re-voice lagi tanpa keputusan user (opsi: waiver 2.28 / re-voice id_male_warm). Penyebab: dialog v3 ~1.67 wps (gasp + jeda dramatis), narator sudah 2.84 (ujung kalibrasi). qa_story_variety PASS 0.55 (17 shot FAIL 0.69 -> split 19 shot: S12+S13 walk+CU Pak Ustadz, S4+S5 wide+medium kedatangan). RT/CCTV/HP terverifikasi utuh di words.json. Mix -14.2 LUFS PENDING (menunggu suara final). Fase 2 (world/pre-viz/preflight/stills/render) MENUNGGU approval cerita + keputusan WPS user.
+
+## 2026-12-09 19:33 WIB — Fase 1 ep3 bedug-bunyi-sendiri dimulai
+
+- HEAD at writing: `b6fb937`
+
+Koordinator e8785c06. User pilih ide #1 BEDUG BUNYI SENDIRI (19:31 WIB). Slot tayang Sabtu 12 Des 2026. Lock series-bedug-bunyi-sendiri diklaim. Fase 1 saja: FORMAT/SCRIPT/story/voice/mix. Fase 2 menunggu approval cerita user. Misteri ep3: siapa mukul bedug jam 2 pagi (jawaban ep4: Pak Slamet latihan tabuh diam-diam buat sahur — JANGAN diungkap di ep3). Petunjuk kotak loteng ep3: goresan baru di samping gembok.
+
 ## 2026-12-09 16:43 WIB — ep2 DELIVERED: final video verified (run 48269740302, 53.30 s, 21.92 MB)
 
 - HEAD at writing: `94f986b`
