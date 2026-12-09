@@ -97,6 +97,18 @@ import {
 
 import rawWords from "./voice/words.json";
 
+// [ACTING_WPS] WAIVER — per-episode, user decision 2026-12-09 13:08 WIB
+// ("gas rekomendasi", opsi A): WPS 2,10 < 2,3 diterima demi artikulasi
+// jelas; narator id_male_casual mentok ~2,22, re-voice id_male cuma ~2,33
+// (margin 0,03). Gate (scripts/qa_voice_acting.py) melaporkan WAIVED
+// dengan alasan ini, bukan PASS diam-diam; wps_min 2,3 di
+// config/voice_direction.json TIDAK diubah. Preseden:
+// SHOT_CONTRAST_WAIVERS (qa_shot_contrast.mjs, L-MUS-017). Waiver ini
+// hanya memaafkan sisi lambat (wps < wps_min), bukan sisi cepat.
+export const ACTING_WPS_WAIVER = {
+  reason: 'Keputusan user 2026-12-09 13:08 WIB (gas rekomendasi, opsi A): WPS 2,10 < 2,3 diterima demi artikulasi jelas; narator id_male_casual mentok ~2,22, re-voice id_male cuma ~2,33 (margin 0,03).',
+};
+
 export const TOTAL = 1599; // 53.29s @ 30fps (RETIMED from real voice/words.json take 3 FINAL — last word ends 53.29 s; 111 aligner words, 2.10 w/s; first word starts f15 — f0-f15 is the [gasps] tag audio over the S1 macro)
 export const TOTAL_FRAMES = TOTAL;
 export const WORDS = rawWords as WordTiming[];
