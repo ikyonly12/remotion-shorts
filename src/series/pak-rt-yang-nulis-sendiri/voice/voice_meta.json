@@ -1,0 +1,230 @@
+{
+  "engine": "elevenlabs",
+  "model": "eleven_multilingual_v2",
+  "direction_version": 2,
+  "config_sha": "2018c31be85ffc7ed079166bacea67b5629134d957f982aa16c61c2a88c30489",
+  "lines_sha": "084005beca841cc0b3a4e4c24b9cc28b99ee1db2bbd57ad55667e451f0298a95",
+  "generated_at": "2026-12-09T00:57:36.397351+00:00",
+  "pronounced_as": [
+    "Kemarin kalian nebak siapa yang nempelin kertas ini. Jawabannya bikin Pak er té sendiri kaget.",
+    "Banyak yang nebak Pak er té sendiri — bener! Semalam dia ketiduran di pos ronda.",
+    "[laughs] Pak er té nuduh saya, nuduh Pak Darto — ternyata dia sendiri!",
+    "Saya nuduh Pak Darto, nuduh Bu er té... ternyata saya sendiri?",
+    "Pak er té nemu kotak terkunci di loteng musala. Isinya apa? Komen tebakan kalian!"
+  ],
+  "lines": [
+    {
+      "line": 0,
+      "speaker": "narrator",
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_multilingual_v2",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "faster",
+      "intent": "Hook detik 1-2: hasil misteri langsung — jawabannya bikin Pak RT sendiri kaget.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.42,
+        "similarity_boost": 0.78,
+        "style": 0.32,
+        "speed": 1.2,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 1,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "realization",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Kaget membaca tulisan yang sama persis dengan tulisannya sendiri.",
+      "pause_before": 0.25,
+      "beats": [],
+      "tags": [
+        "gasps"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 2,
+      "speaker": "narrator",
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_multilingual_v2",
+      "emotion": "neutral_narration",
+      "energy": 3,
+      "pace": "fast",
+      "intent": "Narator mengungkap jawaban + menyiapkan flashback semalam (timeJump).",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.78,
+        "style": 0.22,
+        "speed": 1.176,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 3,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "whisper_conspire",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Flashback: Pak RT ngigau sambil menulis daftar ritual di pos ronda.",
+      "pause_before": 0.18,
+      "beats": [],
+      "tags": [
+        "whispers"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 4,
+      "speaker": "bu_rt",
+      "voice": "id_ibu_sepuh",
+      "voice_id": "37ZTcFBU288KqDf2Y681",
+      "model": "eleven_v3",
+      "emotion": "amused",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Bu RT ngakak: tuduhan Pak RT berbalik ke dirinya sendiri.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [
+        "laughs"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 5,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "rueful",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Pak RT malu mengakui dua tuduhannya salah — ternyata dia sendiri.",
+      "pause_before": 0.22,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 6,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "panic",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Panik lagi: doa dikira password ritual yang harus dibaca tujuh kali.",
+      "pause_before": 0.05,
+      "beats": [],
+      "tags": [
+        "gasps"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 7,
+      "speaker": "pak_ustadz",
+      "voice": "id_sesepuh_jawa",
+      "voice_id": "dgTSn4AlkvZkqa3gYPpC",
+      "model": "eleven_v3",
+      "emotion": "elder_wise",
+      "energy": 2,
+      "pace": "slower",
+      "intent": "Pak Ustadz menenangkan: doa terkenal dan baik, tapi sanadnya lemah.",
+      "pause_before": 0.18,
+      "beats": [],
+      "tags": [
+        "chuckles"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 8,
+      "speaker": "narrator",
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_multilingual_v2",
+      "emotion": "explain_calm",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Dalil Cutaway (narasi v2 tenang): doa dhaif tapi boleh dibaca sebagai doa.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.58,
+        "similarity_boost": 0.78,
+        "style": 0.14,
+        "speed": 1.005,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 9,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "tender_soft",
+      "energy": 2,
+      "pace": "normal",
+      "intent": "Pak RT tenang: baca doa pelan-pelan bareng warga di musala.",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 10,
+      "speaker": "narrator",
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_multilingual_v2",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "faster",
+      "intent": "CTA misteri penutup: kotak loteng musala — isinya apa?",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.42,
+        "similarity_boost": 0.78,
+        "style": 0.32,
+        "speed": 1.2,
+        "use_speaker_boost": true
+      }
+    }
+  ]
+}
