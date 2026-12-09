@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 13:10 WIB — Koordinator Fase 2+3 ep2 — WAIVER WPS disetujui user; preflight TIDAK PUNYA jalur waiver — STOP, lapor parent
+
+- HEAD at writing: `7913e20`
+
+User 2026-12-09 13:08 WIB gas rekomendasi = OPSI A waiver WPS. WPS 2,10 < 2,3 diterima apa adanya, JANGAN re-voice. Waiver dicatat di SCRIPT.md CATATAN PACING + log ini. VERIFIKASI: qa_voice_acting.py TIDAK PUNYA flag waiver/override (hanya --report diagnostik); gate_baselines.json voice_acting hanya membuat [ACTING_NO_VOCALIZATION] report-only untuk episode pre-gate — bukan WPS. check_preflight() di check_and_render.py memanggil qa_voice_acting.py check=True untuk SEMUA stage (preflight/stills/all/render) sebelum logika stage; check_preflight TIDAK PUNYA parameter user_override. --user-override hanya menutup checklist stills di render (render_trigger.json checklist_green=false, preseden ep 1) dan TIDAK PERNAH tercapai karena check_preflight gagal duluan. preflight_unified.mjs TIDAK MEMUAT voice gate — unified preflight bisa hijau sendiri, tapi check_and_render.py --stage stills/render tetap hard-fail di check_preflight. Ukur ulang --report: satu-satunya error [ACTING_WPS] 2,10 < 2,3 (111 kata, 53,3 dtk); sisanya lolos. TIDAK ADA worker Fase 2 yang di-spawn; TIDAK ADA perubahan gate/config; TIDAK ADA edit shared file. BUTUH KEPUTUSAN PARENT: cara membuat jalur waiver yang sah — opsi: (a) --user-override passthrough ke check_preflight untuk voice gate (butuh lock shared scripts/check_and_render.py + artefak waiver tercatat); (b) deklarasi waiver per-episode yang dibaca gate (preseden SHOT_CONTRAST_WAIVERS, dilaporkan WAIVED bukan PASS diam-diam); (c) rekalibrasi wps_min di config/voice_direction.json (root fix, mengubah standar semua episode). World build + pre-viz + unified preflight secara teknis TIDAK diblokir gate ini, parent boleh mengizinkan jalan paralel sambil mekanisme waiver dibangun. S1 fix sudah siap di brief world (kamera mundur 2,7-3,2 m + kertas lebih tinggi/sempit, atau rapatkan spacing di breakdown.ts). Lock series aktif sampai 2026-12-11 07:52 WIB.
+
 ## 2026-12-09 12:00 WIB — Worker PROPS ep2 — props.ts 2e6ece7
 
 - HEAD at writing: `2e6ece7`
