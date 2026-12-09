@@ -590,19 +590,20 @@ export function cameraFor(shotId: number, f: number): Cam {
       // sekitar fokus jadi y ~4.5, DI ATAS bubung b1 3.97 — qa_occlusion
       // [OCCLUSION_FACE] butuh seluruh muka terlihat). Start TETAP
       // y 4.5 (crane y 6.0 menabrak kanopi pohon di (-2.31, 5.53, -13.67);
-      // y 4.5 terbang DI BAWAH kanopi). Ujung digeser ke [-2.5, 3.0, -17.5]
-      // (dari [-1.5, 2.5, -17.5] lalu [-3.0, 2.5, -17.5]): x -2.5 +
-      // y 3.0 (lebih tinggi) menaikkan ray muka/dagu di atas bubung b1
-      // (qa_occlusion [OCCLUSION_FACE] di ujung x -3.0: muka kubah
-      // terpotong FRONT b1; di x -1.5 tiang lampu memotong muka) — di
-      // x -2.5 sightline ke kubah lewat barat tiang (x -2.98 di z -18.4)
-      // dan ray dagu (y ~4.5) di atas bubung b1 (~3.3 di x -4.0).
+      // y 4.5 terbang DI BAWAH kanopi). Ujung DIPERBAIKI (fix round, stills
+      // s_1592: ujung lama [-2.5, 3.0, -17.5] menaruh kamera RENDAH + DEKAT
+      // dinding b1 — frame akhir crane 2/3 dinding krem + atap, kubah cuma
+      // mengintip. Ujung baru [-1.0, 4.5, -14.0]: crane jadi push-in datar
+      // 4 m (level y 4.5, x -1.0) — berakhir SEBELUM dinding b1 + tiang
+      // lampu jadi masalah (sightline ke kubah lewat barat tiang x -3.2 di
+      // z -18.4; ray dagu y 4.5 di atas bubung b1 3.4). Frame akhir mirip
+      // s_1564 (tengah crane, kubah + menara di atas atap) — reveal utuh.
       // Subjek S16 juga diperbaiki: 'musala' (bukan 'pak_rt' — Pak RT
       // OFF-SCREEN selama S16, pindah ke [-4.0, -20.0]).
       return craneSweepShot({
         focusPoint: [MUSALA_POS[0], 5.0, MUSALA_POS[2]],
         startPos: [-1.0, 4.5, -10.0],
-        endPos: [-2.5, 3.0, -17.5],
+        endPos: [-1.0, 4.5, -14.0],
         progress: u,
         fovStart: 58,
         fovEnd: 44,

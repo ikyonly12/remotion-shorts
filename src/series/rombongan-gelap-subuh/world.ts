@@ -56,6 +56,7 @@ import {
   cardLightAngle, idleBreath, lipSyncAt, locomotionPhase, stageScene,
 } from "../../core/cast";
 import { createMakeHero } from "../../core/hero";
+import { NOINK } from "../../core/ink";
 import { Pen, rrect } from "../../core/toon";
 import { createHorizonEnvironment } from "../../core/horizon";
 import { LightKey } from "../../core/lights";
@@ -707,6 +708,73 @@ export function createRombonganGelapSubuhWorld(): StoryWorld {
   vistaHouse.name = "vista_house";
   wStreet.add(vistaHouse);
 
+  // ------------------------------------------- explicit dawn god rays ------
+  // L-MUS-050 (FIX ROUND, stills): the built-in sunRays (worldHelpers)
+  // are enabled (godRaysOpacity 0.7, hideClouds fixed) but NEVER READ as
+  // distinct shafts in the S15–S17 stills — the 5 beams are 4–6 m wide,
+  // soft, and their world anchor (look + sunDir*2.5) sits off-frame
+  // (S15 ~33 deg left, S16 inside the musala, S17 ~21 deg right), so
+  // against the bright dawn sky they wash out to a general glow. These
+  // EXPLICIT narrow shafts are the fix: 0.7–1.1 m wide, 9–13 m tall,
+  // gradient texture (bright centre, fading edges + top/bottom), additive,
+  // slanted ~20 deg top-toward-east to match the dawn sun (az 75, el 18),
+  // placed static in the world along the dawn street + musala terrace so
+  // every S15/S16/S17 camera (all looking north/north-west) sees 2–4 of
+  // them against the darker houses. Visible ONLY for day street shots
+  // (S15–S17); toggled in updateScene. Crossed pairs (rotY 0 + ~0.7) so
+  // they read from both the S15 follow-track and the S16/S17 north-west
+  // angles.
+  const dawnRayTex = ctex("dawn_ray_shaft", 64, 256, (g) => {
+    const hgrad = g.createLinearGradient(0, 0, 64, 0);
+    hgrad.addColorStop(0, "rgba(255,224,160,0)");
+    hgrad.addColorStop(0.35, "rgba(255,224,160,0.85)");
+    hgrad.addColorStop(0.5, "rgba(255,236,190,1)");
+    hgrad.addColorStop(0.65, "rgba(255,224,160,0.85)");
+    hgrad.addColorStop(1, "rgba(255,224,160,0)");
+    g.fillStyle = hgrad;
+    g.fillRect(0, 0, 64, 256);
+    g.globalCompositeOperation = "destination-in";
+    const vgrad = g.createLinearGradient(0, 0, 0, 256);
+    vgrad.addColorStop(0, "rgba(255,255,255,1)");
+    vgrad.addColorStop(0.55, "rgba(255,255,255,0.75)");
+    vgrad.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = vgrad;
+    g.fillRect(0, 0, 64, 256);
+  });
+  const dawnRays = new THREE.Group();
+  dawnRays.name = "dawn_god_rays";
+  // [x, z, width, height, rotY] — along the S15 walk + S16/S17 musala view.
+  const RAY_DEFS: Array<[number, number, number, number, number]> = [
+    [0.6, -8.5, 0.9, 11, 0],
+    [1.4, -11.0, 0.7, 12, 0.7],
+    [-0.6, -12.5, 1.1, 10, 0],
+    [0.2, -15.0, 0.8, 12, 0.7],
+    [-1.2, -18.5, 1.0, 11, 0],
+    [-3.0, -20.0, 0.8, 10, 0.7],
+    [0.8, -20.5, 0.9, 13, 0],
+  ];
+  for (const [rx, rz, rw, rh, rotY] of RAY_DEFS) {
+    const mat = new THREE.MeshBasicMaterial({
+      map: dawnRayTex,
+      color: new THREE.Color("#ffe9bb"),
+      transparent: true,
+      opacity: 0.6,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      fog: false,
+    });
+    const beam = new THREE.Mesh(new THREE.PlaneGeometry(rw, rh), mat);
+    beam.position.set(rx, rh * 0.42, rz);
+    beam.rotation.set(0, rotY, -0.32); // slant top toward the eastern sun
+    beam.layers.set(NOINK); // no-ink layer (same as built-in sunRays)
+    beam.renderOrder = 4;
+    beam.frustumCulled = false;
+    dawnRays.add(beam);
+  }
+  dawnRays.visible = false;
+  wStreet.add(dawnRays);
+
   // --------------------------------------------------- door set (Pak RT) ---
   // The front door of Pak RT's house at the road edge. The set faces EAST
   // (toward the road): front wall at local x -0.65..-0.45 (world -3.15..-2.95),
@@ -1185,6 +1253,9 @@ export function createRombonganGelapSubuhWorld(): StoryWorld {
     musalaGroup.visible = isStreet && shotId !== 14;
     loteng.visible = shotId === 14;
     bungkus.visible = shotId === 1 || shotId === 2;
+    // Explicit dawn god rays (L-MUS-050 fix round): ONLY day street shots
+    // (S15–S17). Night + cutaway stay ray-free.
+    dawnRays.visible = isDay && isStreet;
 
     // --- per-shot lights
     street.setNightLamps(!isDay && !isCutaway);

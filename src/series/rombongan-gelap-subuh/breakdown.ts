@@ -496,7 +496,7 @@ export const STORY_BEATS: StoryBeat[] = [
     // Beat 13 ini khusus S16 (TANPA aktor — Pak RT off-screen; subjeknya
     // MUSALA), beat 14 khusus S17 (pak_rt di PAK_RT_FAJAR_END).
     id: 13, label: "Crane Musala Dawn", locationId: "musala", mood: DAWN,
-    camera: { pos: [-1.75, 3.75, -13.75], look: [-6.0, 5.0, -24.0], fov: 51, roll: 0 },
+    camera: { pos: [-1.0, 4.5, -12.0], look: [-6.0, 5.0, -24.0], fov: 51, roll: 0 },
     beatIntent: "CRANE (S16): crane sweep dawn look ke musala (god rays WAJIB TERLIHAT; kubah + menara di atas atap). TIDAK ADA aktor di frame — Pak RT pindah OFF-SCREEN ke [-4.0, -20.0] selama shot ini; subjek S16 adalah MUSALA. S16 day.",
     maxSinglePoseSec: 2.4,
     xfade: 0,
