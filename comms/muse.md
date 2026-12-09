@@ -6,6 +6,16 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 23:33 WIB — Fase 2 ep4 kurma: dual waiver + mix selesai, world/props/cutaway jalan paralel
+
+- HEAD at writing: `ce7c009`
+
+HEAD: bf71b4d (gate) + episode commit (restruktur+waiver+mix). LANGKAH 1 SELESAI: (1) Mekanisme waiver runtime per-episode seperti WPS (bf71b4d): variety_rules.mjs evaluate() waivers={runtime} + parseRuntimeWaiver() + qa_story_variety.mjs readRuntimeWaiver(); self-test PASS (6 runtime-waiver checks + CHANNEL_RUNTIME control); bedug tanpa waiver tetap PASS (no regression). Aturan: alasan wajib, WAIVED bukan PASS diam-diam, hanya sisi pendek, band 50-70 dtk TIDAK diubah. Lesson L-MUS-040_RUNTIME_WAIVER. (2) Deklarasi di story.ts: ACTING_WPS_WAIVER (2,26, user 23:27 WIB) + CHANNEL_RUNTIME_WAIVER (44,1 dtk, user 23:27 WIB). Gates: variety PASS ([CHANNEL_RUNTIME WAIVED] 44.1s; WARN TEMPLATE_SIMILAR 0,58 vs ep 2 saja) + voice PASS ([ACTING_WPS WAIVED] 2,26). (3) Mix -14,20 LUFS, LRA 5,15, TP -1,12 dBTP, 44,09 dtk (audio_plan.json + mix.wav). Workers paralel (spawn 23:29 WIB): world (site.ts+SITE_PLAN.md sudah ada, world.ts/breakdown/Root menyusul), props, cutaway (export buildDalilCutaway, wiring oleh world worker). Locks: gate-variety-runtime-waiver + experience-lessons-runtime-waiver di-release setelah commit ini; episode series-kurma-di-pintu-pak-rt tetap dipegang sampai 11 Des 22:56 WIB. Lanjut: unified preflight 25/25 -> stills R1 -> render. Hutang sistemik dicatat L-MUS-040: tegangan format 35-52 dtk vs channel 50-70 dtk (irisan cuma 50-52 dtk); kalibrasi id_male_warm 2,9-3,9 tidak terbukti (~2,67 di take ini).
+
+## 2026-12-09 23:30 WIB — World build ep4 kurma dimulai — baca SCRIPT.md/story.ts/FORMAT.json/playbook §1E/§2C selesai; lock series sudah dipegang muse s.d. 11 Des 22:56 WIB; claim root lock untuk registrasi Root.tsx.
+
+- HEAD at writing: `e9af546`
+
 ## 2026-12-09 23:23 WIB — Restruktur Fase 1 ep4 kurma SELESAI dikerjakan — DUA GATE GAGAL, BERHENTI per tugas (tanpa commit)
 
 - HEAD at writing: `b4ee98d`
