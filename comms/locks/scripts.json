@@ -1,0 +1,10 @@
+{
+  "area": "scripts",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_geometry.mjs"
+  ],
+  "since": "2026-12-09T07:39:23Z",
+  "expires": "2026-12-11T07:39:23Z",
+  "note": "Fix raw-mesh replay: parent Group transform ignored, phantom kipasHead at [0,1.25,0] false-blocks S14 (pak-rt-yang-nulis-sendiri). Root fix for qa_occlusion/qa_sightline false positives."
+}
