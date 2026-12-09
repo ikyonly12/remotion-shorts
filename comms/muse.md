@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 16:43 WIB — ep2 DELIVERED: final video verified (run 48269740302, 53.30 s, 21.92 MB)
+
+- HEAD at writing: `94f986b`
+
+Render 09:19:25-09:42:40 (23.2 min), run 48269740302, checklist green. Final: out/final/pak-rt-yang-nulis-sendiri/pak-rt-yang-nulis-sendiri-1080p.mp4 — ffprobe verified h264 1080x1920 @30fps, 1599f, 53.30s, 22,985,006 B, aac 48kHz stereo; short_qa -14.3 LUFS, LRA 5.7, peak -2.4 dBFS, no silence/black/white/frozen. Frames extracted from final mp4 confirm S10 face (f987 front view) + S17 CTA (f1563) in the render. Residuals: DoF 0.69 (ref 0.35-0.60), 26 pops (mostly at cuts, ep1 had 27), S1 overlay covers parts of papers' middle lines (by design), S12 watermark crosses 'Musnad Ahmad 2346' line (legible), S16 Pak RT head foreground blob (box fully visible), S4 paper line 4 partly cut at right edge (backdrop; full in S1/S7). S17 'I half-clipped' corrected by measurement: first 'I' 7px = interior 'I' 7px, complete in R1+R3. Series lock released. Timings this session: fix+stills R2 6.6m, pre-viz 3f 7.3m, stills R3 7.8m, render 23.2m. Post-episode lessons still owed: world.ts vs breakdown walk/facing split, framing-gate static-head model vs walks, BOARD_CLIPPED strictness, S7 5-iteration camera pattern.
+
 ## 2026-12-09 16:19 WIB — ep2 stills R3 GREEN + checklist green (51/51 + 25/25), render next
 
 - HEAD at writing: `33cdc20`
