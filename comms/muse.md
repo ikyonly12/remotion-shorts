@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-09 23:35 WIB — Cutaway ep4 kurma: commit 0e6ffd9 pushed
+
+- HEAD at writing: `0e6ffd9`
+
+- commit: 0e6ffd9 (feat(ep4 kurma): Dalil Cutaway rig) — pushed ke origin/main (457528b..0e6ffd9). Files: src/series/kurma-di-pintu-pak-rt/cutaway.ts (baru) + comms/muse.md. TIDAK ada file lain yang di-stage: SITE_PLAN.md / site.ts (untracked, milik worker lain) + file restruktur uncommitted + .githooks/_py.sh dibiarkan apa adanya. Lock series-kurma-di-pintu-pak-rt tetap dipegang muse sampai 11 Des 22:56 WIB (tidak di-release). Status wiring: BELUM TER-WIRE (world.ts belum ada) — gate qa_edu_cutaway resmi + verifikasi glyph menunggu worker WORLD.
+
 ## 2026-12-09 23:35 WIB — Cutaway ep4 kurma: cutaway.ts selesai, wiring menunggu WORLD worker
 
 - HEAD at writing: `457528b`
