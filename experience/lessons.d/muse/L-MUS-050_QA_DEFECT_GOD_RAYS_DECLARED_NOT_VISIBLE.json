@@ -7,9 +7,10 @@
   "origin_episodes": [
     "kurma-di-pintu-pak-rt"
   ],
-  "enforced_by_gate": "qa/kurma-di-pintu-pak-rt/defects.json",
+  "enforced_by_gate": "scripts/qa_stills_checklist.mjs light_effect_visible",
   "rule": "QA defect class 'GOD_RAYS_DECLARED_NOT_VISIBLE': S15 f1201 / S16 f1245: no god rays / light ray visible although shots are labeled 'god rays' and the morning light-direction rule (add light ray) applies since ep 4. — fix the root cause and refine this rule via --mode feedback.",
   "status": "active",
   "defect_class": "GOD_RAYS_DECLARED_NOT_VISIBLE",
-  "qa_evidence": "S15 f1201 / S16 f1245: no god rays / light ray visible although shots are labeled 'god rays' and the morning light-direction rule (add light ray) applies since ep 4."
+  "qa_evidence": "S15 f1201 / S16 f1245: no god rays / light ray visible although shots are labeled 'god rays' and the morning light-direction rule (add light ray) applies since ep 4.",
+  "gate_change": "commit 5f1ce45: scripts/qa_stills_checklist.mjs (new light_effect_visible check; declared light effects must be visible in stills; ep4: S7-S11, S14-S17)"
 }

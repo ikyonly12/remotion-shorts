@@ -1,8 +1,8 @@
 {
   "category": "qa_defect",
   "defect_class": "CUTAWAY_TEXT_UNREADABLE_OR_TOO_SHORT",
-  "enforced_by_gate": "WEAK — scripts/qa_edu_cutaway.mjs scans cutaway.ts SOURCE (static code patterns), never the rendered frames; stills checklist item cutaway_labels_readable passed while the S13 title was unreadable and the bottom label 30% occluded (it checks presence, not contrast/occlusion/duration).",
-  "gate_change": "PROPOSED, not implemented in this commit: extend qa_edu_cutaway.mjs with FRAME-based checks on the cutaway stills — title/label contrast + occlusion measurement + readable-hold duration from story.ts ranges x voice/words.json; FAIL if any must-read text is <3 s readable or >0% occluded. Playbook/quality-contract text rule added this commit. Exact steps in ~/workspace/viral-kampung/evaluasi-ep4.md.",
+  "enforced_by_gate": "scripts/qa_edu_cutaway.mjs [EDU_GLOW_WASHOUT] [EDU_HADITH_TEXT_MISSING] [EDU_CUTAWAY_CONTRAST] [EDU_CUTAWAY_OCCLUDED] [EDU_TEXT_HOLD_SHORT] + scripts/check_and_render.py edu_cutaway_frames_green",
+  "gate_change": "commit 5f1ce45: scripts/qa_edu_cutaway.mjs (frame mode + [EDU_GLOW_WASHOUT]/[EDU_HADITH_TEXT_MISSING] static tokens; FAILs on kurma S13) + scripts/check_and_render.py (edu-cutaway frame gate in render stage, before render_trigger.json)",
   "id": "L-MUS-046_CUTAWAY_TEXT_READABLE_HOLD",
   "origin_episodes": [
     "kurma-di-pintu-pak-rt"

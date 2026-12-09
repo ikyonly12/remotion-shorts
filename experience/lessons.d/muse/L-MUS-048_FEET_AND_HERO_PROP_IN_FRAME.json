@@ -1,8 +1,8 @@
 {
   "category": "camera",
   "defect_class": "FEET_OR_HERO_PROP_OUT_OF_FRAME_OR_BLOCKED",
-  "enforced_by_gate": "NONE for this class — stills checklist per-shot items are hero_visible (face only), subject_visible, no_pole_tip_at_edge; per-location hero_prop_real_content checks content presence, not full visibility / blocking / feet.",
-  "gate_change": "PROPOSED, not implemented in this commit: stills-checklist additions (feet_visible when the beat involves feet; hero_prop_fully_visible when the narration names the prop; no_face_occlusion_by_held_prop; clue_text_renders) + probe-based NDC verification for feet/prop bounds. Playbook text rule added this commit. Exact steps in ~/workspace/viral-kampung/evaluasi-ep4.md.",
+  "enforced_by_gate": "scripts/qa_stills_checklist.mjs feet_visible (also hero_prop_fully_visible, no_face_occlusion_by_held_prop, clue_text_renders)",
+  "gate_change": "commit 5f1ce45: scripts/qa_stills_checklist.mjs (new per-shot checks feet_visible, hero_prop_fully_visible, no_face_occlusion_by_held_prop, clue_text_renders; ep4: S7/S9/S15, S5/S10/S11/S14, S14-S17, S5/S14) + playbook P6.2 residual rule",
   "id": "L-MUS-048_FEET_AND_HERO_PROP_IN_FRAME",
   "origin_episodes": [
     "kurma-di-pintu-pak-rt"

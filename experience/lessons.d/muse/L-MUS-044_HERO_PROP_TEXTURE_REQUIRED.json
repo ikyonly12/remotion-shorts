@@ -1,8 +1,8 @@
 {
   "category": "world",
   "defect_class": "HERO_PROP_FLAT_UNCUT_TEXTURED_SURFACES",
-  "enforced_by_gate": "NONE — quality contract has no general texture requirement (texture mentioned only for signage [COLOR] and light-cone feathering [L038]); stills checklist hero_prop_real_content checks content presence, not texture; no check verifies light-direction labels (god rays) are actually visible.",
-  "gate_change": "PROPOSED, not implemented in this commit: (1) new stills-checklist item hero_prop_textured — macro 1:1 crop inspection of the topic prop before render; (2) qa_prop texture audit — flag MeshStandardMaterial without map/bumpMap/normalMap on hero-prop meshes, and flag box() used for organic shapes (dates, footprints, raffia strands); (3) stills check for light-direction labels (god rays / volumetric must be visible in the still, not just declared in story.ts). Playbook/quality-contract text rule added this commit. Exact steps in ~/workspace/viral-kampung/evaluasi-ep4.md.",
+  "enforced_by_gate": "scripts/qa_prop_readability.mjs [PROP_HERO_UNTEXTURED] [PROP_ORGANIC_BOX] + scripts/qa_stills_checklist.mjs hero_prop_textured + src/core/texturedProps.ts",
+  "gate_change": "commit 5f1ce45: scripts/qa_prop_readability.mjs (new [PROP_HERO_UNTEXTURED]/[PROP_ORGANIC_BOX] tokens; FAILs on kurma kurma/rafia/jejak) + src/core/texturedProps.ts (reference builders createTexturedDate/createRaffiaStrand/createFootprint) + scripts/qa_stills_checklist.mjs (new hero_prop_textured + light_effect_visible checks)",
   "id": "L-MUS-044_HERO_PROP_TEXTURE_REQUIRED",
   "origin_episodes": [
     "kurma-di-pintu-pak-rt"

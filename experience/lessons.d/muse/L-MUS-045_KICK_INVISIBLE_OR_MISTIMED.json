@@ -1,8 +1,8 @@
 {
   "category": "camera",
   "defect_class": "KICK_INVISIBLE_OR_MISTIMED",
-  "enforced_by_gate": "NONE — no gate measures kick visibility or timing (preflight 25/25; stills checklist has no motion item; KICKS in story.ts carry only a one-word comment as 'motivation').",
-  "gate_change": "PROPOSED, not implemented in this commit: pre-viz kick-visibility check — frame-diff MAD + shift measurement on kick frames vs in-shot controls; FAIL if no readable displacement, or if the kick window overlaps a dissolve, or if the kick starts within 10 frames of the video end. Playbook text rule added this commit (written motivation + duration cap + placement bans). Exact steps in ~/workspace/viral-kampung/evaluasi-ep4.md.",
+  "enforced_by_gate": "scripts/qa_kick_visibility.mjs [KICK_UNMOTIVATED] [KICK_UNDER_DISSOLVE] [KICK_AT_END] + src/core/camera.ts",
+  "gate_change": "commit 5f1ce45: scripts/qa_kick_visibility.mjs (new gate; runs real camera.ts evalKicks; 2px floor; FAILs on kurma 6x) + src/core/camera.ts (Kick.motivation field; motivation must be a string, not a comment)",
   "id": "L-MUS-045_KICK_INVISIBLE_OR_MISTIMED",
   "origin_episodes": [
     "kurma-di-pintu-pak-rt"

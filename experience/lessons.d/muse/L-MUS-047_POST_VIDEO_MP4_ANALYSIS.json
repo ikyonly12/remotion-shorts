@@ -1,8 +1,8 @@
 {
   "category": "process",
   "defect_class": "POST_VIDEO_ANALYSIS_STEP_NEVER_RUN",
-  "enforced_by_gate": "PARTIAL — learn_from_episode.py --mode learn REFUSES when no critique record exists (fail closed), and playbook §5B orders critique + draft-lessons + learn ≤24 h after delivery; but NOTHING blocks the NEXT episode from starting when the previous episode was never closed — the close step has no gate on the next episode's Fase 1, so a skipped close is silent.",
-  "gate_change": "Playbook §5B + Stage 6.5 made checkable this commit: the close is DONE only when the critique record + --mode learn + defects.json + evaluation doc exist and are linked in comms, and the next episode's world build must read the previous evaluation before building. PROPOSED (not implemented): a lightweight gate (qa_postvideo.mjs) that fails the NEXT episode's preflight / world-build start if the previous episode has no critique/learn record. Exact steps in ~/workspace/viral-kampung/evaluasi-ep4.md.",
+  "enforced_by_gate": "scripts/qa_postvideo.mjs [PREV_EPISODE_UNCLOSED]",
+  "gate_change": "commit 5f1ce45: scripts/qa_postvideo.mjs (new gate; wired FIRST in preflight_unified.mjs; FAILs until previous episode has critique + learn trace + defects.json + evaluation doc)",
   "id": "L-MUS-047_POST_VIDEO_MP4_ANALYSIS",
   "origin_episodes": [
     "kurma-di-pintu-pak-rt"
