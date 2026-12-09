@@ -1,8 +1,9 @@
-// Story timeline, 19 Camera Grammar v3.3 shots, DoF stops & impact kicks
+// Story timeline, 17 Camera Grammar v3.3 shots, DoF stops & impact kicks
 // for "Kurma di Pintu Pak RT"
-// (kurma-di-pintu-pak-rt, Fase 1, 2026-12-09, TIMED from the real
-// ElevenLabs `voice/words.json` — id_male take: 112 aligner words
-// (108 per script), last word ends 50.09 s, 2.25 w/s gate).
+// (kurma-di-pintu-pak-rt, Fase 1 RESTRUKTUR Opsi A, 2026-12-09, TIMED from
+// the stitched `voice/words.json` — id_male_warm narrator take (5 lines,
+// single take) + kept dialog audio (Pak RT / Pak Slamet, id_male take):
+// 99 aligner words (95 per script), last word ends 44.09 s, 2.26 w/s gate).
 //
 // PEMBUKA — JAWABAN MISTERI EP 3, DIUNGKAP DI EPISODE INI: siapa yang
 // mukul bedug jam 2 pagi? PAK SLAMET latihan tabuh bedug diam-diam
@@ -20,44 +21,50 @@
 // Petunjuk ep 4: kertas pembungkus kurma = SOBEKAN buku catatan lama
 // + coretan "1. … 2. …" kayak potongan checklist.
 //
-// [ACTING_WPS] PENDING — KEPUTUSAN USER DITUNGGU. Gate
-// (scripts/qa_voice_acting.py) FAIL: 2.25 < 2.3 (id_male take,
-// 112 kata / 50.09 dtk). Proyeksi sudah diperkirakan di SCRIPT.md
-// (dialog v3 36 kata ~1,67 kata/dtk + narator id_male ~2,52).
-// JANGAN tambah deklarasi ACTING_WPS_WAIVER di sini sebelum user
-// menyetujui — preseden: ep 2 (waiver 2,10, user 2026-12-09 13:08 WIB),
-// ep 3 (waiver 2,28, user 2026-12-09 20:18 WIB). Mix PENDING
-// (menunggu suara final). WARN [ACTING_FLAT_EMOTION]: narrator emotion
-// tempo spread 11% < target 14% — WARN saja, bukan FAIL.
-// RT terverifikasi dari words.json: 3 token "RT" utuh (N5 x2, N7 x1)
-// — respell "Er-Te" bekerja + regroup kembali ke "RT".
+// [ACTING_WPS] FAIL 2026-12-09 — Gate (scripts/qa_voice_acting.py):
+// 2.26 < 2.3 (99 kata / 44.09 dtk, span 43.74 dtk). Re-voice SEKALI
+// narator id_male_warm (take 1, tanpa retake) TIDAK cukup: warm ~2,67
+// kata/dtk di line narator vs id_male ~2,71 — proyeksi 2,44 di tugas
+// ternyata keliru (kalibrasi 2,9–3,9 tidak terbukti di take ini);
+// dialog v3 yang dipertahankan tetap pelan (29 kata, gasp/sighs/
+// chuckles + jeda dramatis). SESUAI TUGAS: BERHENTI setelah satu
+// re-voice — JANGAN loop re-voice, JANGAN fake hijau, JANGAN waive
+// diam-diam, TIDAK ADA deklarasi ACTING_WPS_WAIVER di sini. Keputusan
+// (waiver preseden ep 2/3, potong kata lagi, atau opsi lain) menunggu
+// parent/user. Checks lain gate ini LOLOS: narrator emotion tempo
+// spread 15,4% (target ≥14%), max gap 0,73 dtk (gasp, bukan dead air),
+// pauses + pace + vocalization OK. RT terverifikasi dari words.json
+// baru: 3 token "RT" utuh ("RT", "RT'.", "RT," — sama seperti take
+// lama) — respell "Er-Te" bekerja. Mix PENDING (menunggu keputusan
+// suara final).
 //
-// 19 SHOTS — BUKAN 17 (perubahan struktur Fase 1, 2026-12-09 malam):
-// qa_story_variety FAIL [TEMPLATE_TOO_SIMILAR] 0.65 vs ep 2
-// (pak-rt-yang-nulis-sendiri) pada 17 shot. Dua split ASLI (bukan
-// padding angka), preseden ep 3 (0.69 → 0.55 via 2 split): (a) S3+S4
-// — pengakuan Pak Slamet dipecah CU ("Ketukan saya dulu diketawain...")
-// lalu two-shot ("...jadi saya latihan diam-diam buat sahur."); shot
-// S3 lama 181f/6,03 dtk juga terpecah, memperbaiki pacing; (b) S17+S18
-// — jalan Pak RT dipecah follow-track ("'satu... dua...'") lalu
-// medium menengok musala ("kayak potongan checklist."). Hasil yang
-// diharapkan: variety < 0,60 — VERIFIKASI dengan qa_story_variety
-// setelah file ini (lihat bawah).
+// KEPUTUSAN 2026-12-09 23:27 WIB (user, "gas yang terbaik aja bos"):
+// DUAL WAIVER Opsi A — ACTING_WPS_WAIVER (2,26) + CHANNEL_RUNTIME_WAIVER
+// (44,1 dtk) dideklarasikan di bawah; mekanisme waiver runtime dibangun
+// seperti WPS (scripts/lib/variety_rules.mjs, preseden commit 85fcda4).
 //
-// TIMING — REAL (from the real ElevenLabs `voice/words.json`,
-// id_male take). Words start at f11 (0.35 s) — f0-f11 is ONLY the
+// 17 SHOTS — RESTRUKTUR Opsi A (user approved 2026-12-09 23:10 WIB):
+// potong L2 (narrator callback "Banyak yang nebak hantu...") + L4
+// (Pak RT garam sia-sia) → 9 line, 95 kata. Shot yang dihapus HANYA
+// yang melayani line itu: old S2 (wide musala, L2) + old S5 (garam MCU,
+// L4). Dua split variety Fase 1 DIPERTAHANKAN: pengakuan Slamet (S2+S3)
+// dan jalan Pak RT (S15+S16). Hasil variety: VERIFIKASI dengan
+// qa_story_variety setelah file ini (lihat bawah).
+//
+// TIMING — REAL (from the stitched `voice/words.json`, warm take +
+// kept dialog). Words start at f11 (0.35 s) — f0-f11 is ONLY the
 // [gasps] tag audio over the S1 reveal (no words in S1's first 11f).
 // Every shot starts on the first word of its phrase and ends on the
 // next shot's first word, so inter-line pauses ride on the outgoing
 // shot's tail (jamu-air-gula / fakta-unik / ep2 / ep3 retime
-// precedent). Split lines cut at the phrase boundary (L3 "jadi" f238,
-// L5 "bungkusan" f507, L7 "Bu" f731, L9 "jejak" f994, L10 "—" f1154,
-// L11 "—" f1343 + "kayak" f1402 + "Isinya" f1438). Longest shot S15 =
-// 125f (4.17 s, under the 6.5 s shot-length cap); mean shot 79.1f
-// (2.64 s, channel band 2.5-3.0 s). Shortest shot S17 = 53f (1.77 s).
-// Re-hook L8 starts f810 (27.0 s, target ~25 s — 2 dtk telat, masih
-// dalam toleransi narasi; catat). Dalil Cutaway L10 starts f1062
-// (35.4 s = 70.7% runtime, format window 40-80%).
+// precedent). Split lines cut at the phrase boundary (L2 "jadi" f175,
+// L3 "bungkusan" f331, L5 "Bu" f568, L7 "jejak" f827, L8 "salah" f991,
+// L9 "'satu..." f1176 + "kayak" f1226 + "Isinya" f1264). Longest shot
+// S13 = 117f (3.90 s, under the 6.5 s shot-length cap); mean shot
+// 77.8f (2.59 s, channel band 2.5-3.0 s). Shortest shot S16 = 38f
+// (1.27 s). Re-hook L6 starts f648 (21.6 s, target ~25 s — 3,4 dtk
+// LEBIH AWAL karena 2 line dipotong; catat). Dalil Cutaway L8 starts
+// f894 (29.8 s = 67.6% runtime, format window 40-80%).
 //
 // GEOMETRY — Fase 1 ESTIMASI (belum ada SitePlan roll; plan_site.mjs
 // Fase 2). Musala di hero lot (pembuka 2 pagi — staging SAMA dengan
@@ -70,11 +77,11 @@
 // divergensi world.ts vs breakdown.ts menyebabkan bug S10 ep 2).
 //
 // Scene taxonomy: `scene` encodes the stagings — `musala_malam` (the
-// ONE rolled site: musala + jalan kampung malam, S1-S5) plus
+// ONE rolled site: musala + jalan kampung malam, S1-S3) plus
 // `jalan_pagi` (the SAME rolled site di pagi hari: pintu rumah Pak RT
-// + jalan kampung subuh→pagi, S6-S13 + S16-S19 — BUKAN seed kedua,
+// + jalan kampung subuh→pagi, S4-S11 + S14-S17 — BUKAN seed kedua,
 // time passage subuh→pagi ditandai cahaya) plus `cutaway_sedekah`
-// (the isolated Dalil Cutaway diorama, S14-S15 only — NOT a second
+// (the isolated Dalil Cutaway diorama, S12-S13 only — NOT a second
 // street, per-shot .visible group).
 // Dissolves follow Rule B: 12f on a scene/subject change, 8f where the
 // subject stays. No `cut` in Fase 1 (Fase 2 may convert where legal:
@@ -86,10 +93,10 @@
 // Light (ARAH CAHAYA — user 2026-12-09 22:46 WIB, standing rule):
 // subuh PERTAHANKAN atmosfer malam ep 3 (sodium_vapor_night);
 // pagi TAMBAH light ray matahari pagi (god rays/volumetric) lewat
-// pintu/gang. Per-shot `light`: "night" (S1-S8, 2 pagi + subuh gelap)
-// → "day" (S9-S19, pagi + light ray). Fase 2: sunRays pagi +
+// pintu/gang. Per-shot `light`: "night" (S1-S6, 2 pagi + subuh gelap)
+// → "day" (S7-S17, pagi + light ray). Fase 2: sunRays pagi +
 // SitePlan lightPair; verifikasi di pre-viz/stills.
-// Cross-axis: S9 camera north looking SOUTH down the street —
+// Cross-axis: S7 camera north looking SOUTH down the street —
 // [NO_CROSS_AXIS] satisfied. Shot 1 (reveal CU: Pak Slamet ketahuan,
 // pemukul di tangan) BEDA dari ep 3 S1 (macro bedug) dan ep 2 S1
 // (macro kertas) — bukan copy-paste.
@@ -97,10 +104,10 @@
 // 0.35-0.60, tren naik 0,63→0,69→0,82): macro 7.0, faces 9.0,
 // wides 10.0, cutaway 8.5 — target ~0,45-0,55 jika metrik berskala
 // linear dengan cInf; VERIFY at pre-viz/stills (Fase 2), do not assume.
-// Camera families (CAMERA_ENTROPY, min 4): macro (S7 kurma, S12 rafia,
-// S13 jejak+kurma, S16 sobekan), cutaway (S14/S15), speaker MCU
-// (S5 garam, S8 gasp, S11 tepung), follow track (S9 montase, S17
-// walk), foreground frame / parallax reveal (S19 CTA) — 5 families.
+// Camera families (CAMERA_ENTROPY, min 4): macro (S5 kurma, S10 rafia,
+// S11 jejak+kurma, S14 sobekan), cutaway (S12/S13), speaker MCU
+// (S6 gasp, S9 tepung), follow track (S7 montase, S15 walk),
+// foreground frame / parallax reveal (S17 CTA) — 5 families.
 import {
   Cam,
   DofStop,
@@ -121,6 +128,31 @@ import { WordTiming } from "../../core/Subtitles";
 
 import rawWords from "./voice/words.json";
 
+// [ACTING_WPS] WAIVER — per-episode, user decision 2026-12-09 23:27 WIB
+// ("gas yang terbaik aja bos"): WPS 2,26 < 2,3 diterima demi artikulasi jelas.
+// Gate (scripts/qa_voice_acting.py) melaporkan WAIVED dengan alasan
+// ini, bukan PASS diam-diam; wps_min 2,3 di config/voice_direction.json
+// TIDAK diubah. Preseden: ep 2 (waiver 2,10, 2026-12-09 13:08 WIB);
+// ep 3 (waiver 2,28, 2026-12-09 20:18 WIB). Waiver ini hanya
+// memaafkan sisi lambat (wps < wps_min), bukan sisi cepat.
+export const ACTING_WPS_WAIVER = {
+  reason: "User approved 2026-12-09 23:27 WIB ('gas yang terbaik aja bos'). WPS 2,26 vs gate 2,3 — gap 0,04. Pelan karena gasp + jeda dramatis yang SENGAJA di dialog v3 (~1,67 kata/dtk), bukan narator lambat (id_male_warm sudah di-probe: ~2,67 kata/dtk di take ini, kalibrasi 2,9-3,9 tidak terbukti; id_male juga dicoba: 2,25). Artikulasi di atas pace sesuai instruksi user.",
+};
+
+// [CHANNEL_RUNTIME] WAIVER — per-episode, user decision 2026-12-09 23:27 WIB
+// ("gas yang terbaik aja bos"): runtime 44,1 dtk diterima meski di bawah
+// band channel 50-70 dtk. Gate (scripts/lib/variety_rules.mjs) melaporkan
+// WAIVED dengan alasan ini, bukan PASS diam-diam; band channel 50-70 dtk
+// di config/channels.json TIDAK diubah. Alasan: masih di dalam jendela
+// format micro_series_cliffhanger (35-52 dtk); riset hook tidak menemukan
+// bukti 50-65 dtk mengalahkan 30-45 dtk; similarity — cacat nyata yang
+// user minta dijaga — sudah benar-benar diperbaiki (0,73 → 0,37 vs ep 3).
+// Waiver ini hanya memaafkan sisi pendek (runtime di bawah band), bukan
+// sisi panjang. Mekanisme dibangun seperti WPS (preseden commit 85fcda4).
+export const CHANNEL_RUNTIME_WAIVER = {
+  reason: "User approved 2026-12-09 23:27 WIB ('gas yang terbaik aja bos'). Runtime 44,1 dtk vs band channel 50-70 dtk — masih di dalam jendela format 35-52 dtk; riset hook tidak menemukan bukti 50-65 dtk mengalahkan 30-45 dtk; similarity sudah diperbaiki 0,73 → 0,37 vs ep 3 (cacat nyata sudah beres); cerita tetap persis yang user approve (9 line, restruktur Opsi A).",
+};
+
 // Fase 1 actor/staging positions — SINGLE source of truth (lihat header).
 // breakdown.ts Fase 2 WAJIB memakai nilai ini, jangan redeclare.
 export const PAK_RT_BASE: [number, number, number] = [3.0, 0, -20.0];
@@ -131,67 +163,62 @@ export const PAK_RT_DOOR: [number, number, number] = [0.5, 0, -8.0];
 export const BUNGKUS_POS: [number, number, number] = [0.5, 0.15, -8.3];
 export const PAPAN_SEDEKAH_POS: [number, number, number] = [0, 1.2, -1.9];
 
-export const TOTAL = 1503; // 50.09s @ 30fps (REAL from voice/words.json — id_male take: 112 aligner words, 2.25 w/s gate; first word starts f11 — f0-f11 is the [gasps] tag audio over the S1 reveal)
+export const TOTAL = 1323; // 44.10s @ 30fps (REAL from stitched voice/words.json — id_male_warm narrator take + kept id_male/id_bapak dialog: 99 aligner words, 95 script words, 2.26 w/s gate — see header)
 export const TOTAL_FRAMES = TOTAL;
 export const WORDS = rawWords as WordTiming[];
 
-// Shot id -> structural beat id (11 beats = 11 voice lines, 19 shots).
-// S1+S2 share nothing (S1 = L1 reveal, S2 = L2 callback). Split lines
-// share their beat across both shots (L3: S3+S4, L5: S6+S7, L7: S9+S10,
-// L9: S12+S13, L10: S14+S15, L11: S16+S17+S18+S19).
+// Shot id -> structural beat id (9 beats = 9 voice lines, 17 shots).
+// Split lines share their beat across both shots (L2: S2+S3, L3: S4+S5,
+// L5: S7+S8, L7: S10+S11, L8: S12+S13, L9: S14+S15+S16+S17).
 export const SHOT_BEATS: Record<number, number> = {
-  1: 1, 2: 2, 3: 3, 4: 3, 5: 4, 6: 5, 7: 5, 8: 6, 9: 7, 10: 7,
-  11: 8, 12: 9, 13: 9, 14: 10, 15: 10, 16: 11, 17: 11, 18: 11, 19: 11,
+  1: 1, 2: 2, 3: 2, 4: 3, 5: 3, 6: 4, 7: 5, 8: 5, 9: 6, 10: 7,
+  11: 7, 12: 8, 13: 8, 14: 9, 15: 9, 16: 9, 17: 9,
 };
 
 export const SHOTS: ShotSpec[] = [
-  { id: 1, a: 0, b: 102, light: "night", scene: "musala_malam", subject: "pak_rt" },
-  { id: 2, a: 102, b: 169, light: "night", scene: "musala_malam", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 3, a: 169, b: 238, light: "night", scene: "musala_malam", subject: "pak_slamet", transition: "dissolve", dissolveFrames: 12 },
-  { id: 4, a: 238, b: 350, light: "night", scene: "musala_malam", subject: "pak_slamet", transition: "dissolve", dissolveFrames: 8 },
-  { id: 5, a: 350, b: 446, light: "night", scene: "musala_malam", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 6, a: 446, b: 507, light: "night", scene: "jalan_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 7, a: 507, b: 594, light: "night", scene: "jalan_pagi", subject: "bungkus_kurma", transition: "dissolve", dissolveFrames: 8 },
-  { id: 8, a: 594, b: 677, light: "night", scene: "jalan_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 9, a: 677, b: 731, light: "day", scene: "jalan_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 10, a: 731, b: 810, light: "day", scene: "jalan_pagi", subject: "bu_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 11, a: 810, b: 921, light: "day", scene: "jalan_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 12, a: 921, b: 994, light: "day", scene: "jalan_pagi", subject: "tali_rafia", transition: "dissolve", dissolveFrames: 8 },
-  { id: 13, a: 994, b: 1062, light: "day", scene: "jalan_pagi", subject: "jejak_kaki_kecil", transition: "dissolve", dissolveFrames: 8 },
-  { id: 14, a: 1062, b: 1154, light: "day", scene: "cutaway_sedekah", subject: "papan_sedekah", transition: "dissolve", dissolveFrames: 12 },
-  { id: 15, a: 1154, b: 1279, light: "day", scene: "cutaway_sedekah", subject: "papan_sedekah", transition: "dissolve", dissolveFrames: 8 },
-  { id: 16, a: 1279, b: 1343, light: "day", scene: "jalan_pagi", subject: "sobekan_checklist", transition: "dissolve", dissolveFrames: 12 },
-  { id: 17, a: 1343, b: 1396, light: "day", scene: "jalan_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 18, a: 1396, b: 1438, light: "day", scene: "jalan_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 19, a: 1438, b: TOTAL, light: "day", scene: "jalan_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 1, a: 0, b: 106, light: "night", scene: "musala_malam", subject: "pak_rt" },
+  { id: 2, a: 106, b: 175, light: "night", scene: "musala_malam", subject: "pak_slamet", transition: "dissolve", dissolveFrames: 12 },
+  { id: 3, a: 175, b: 271, light: "night", scene: "musala_malam", subject: "pak_slamet", transition: "dissolve", dissolveFrames: 8 },
+  { id: 4, a: 271, b: 331, light: "night", scene: "jalan_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 5, a: 331, b: 424, light: "night", scene: "jalan_pagi", subject: "bungkus_kurma", transition: "dissolve", dissolveFrames: 8 },
+  { id: 6, a: 424, b: 506, light: "night", scene: "jalan_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 7, a: 506, b: 568, light: "day", scene: "jalan_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 8, a: 568, b: 648, light: "day", scene: "jalan_pagi", subject: "bu_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 9, a: 648, b: 759, light: "day", scene: "jalan_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 10, a: 759, b: 827, light: "day", scene: "jalan_pagi", subject: "tali_rafia", transition: "dissolve", dissolveFrames: 8 },
+  { id: 11, a: 827, b: 894, light: "day", scene: "jalan_pagi", subject: "jejak_kaki_kecil", transition: "dissolve", dissolveFrames: 8 },
+  { id: 12, a: 894, b: 991, light: "day", scene: "cutaway_sedekah", subject: "papan_sedekah", transition: "dissolve", dissolveFrames: 12 },
+  { id: 13, a: 991, b: 1108, light: "day", scene: "cutaway_sedekah", subject: "papan_sedekah", transition: "dissolve", dissolveFrames: 8 },
+  { id: 14, a: 1108, b: 1176, light: "day", scene: "jalan_pagi", subject: "sobekan_checklist", transition: "dissolve", dissolveFrames: 12 },
+  { id: 15, a: 1176, b: 1226, light: "day", scene: "jalan_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 16, a: 1226, b: 1264, light: "day", scene: "jalan_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 17, a: 1264, b: TOTAL, light: "day", scene: "jalan_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
 ];
 
 export const KICKS: Kick[] = [
   { t: 3.27, amp: 0.04, dur: 6 }, // Punch: "bedug?!" — S1 (f98)
-  { t: 30.57, amp: 0.05, dur: 7 }, // Re-hook punch: "sendiri!" — S11 (f917)
-  { t: 50.09, amp: 0.05, dur: 7 }, // CTA button: "kalian!" — S19 (f1503)
+  { t: 25.18, amp: 0.05, dur: 7 }, // Re-hook punch: "sendiri!" — S9 (f755)
+  { t: 44.09, amp: 0.05, dur: 7 }, // CTA button: "kalian!" — S17 (f1323)
 ];
 
 export const DOF_STOPS: DofStop[] = [
   { f: 0, cInf: 9.0, focus: () => [PAK_RT_BASE[0], 1.45, PAK_RT_BASE[2]] }, // S1 reveal CU
-  { f: 102, cInf: 10.0, focus: () => [3.0, 1.3, -21.0] }, // S2 wide musala malam
-  { f: 169, cInf: 9.0, focus: () => [PAK_SLAMET_BASE[0], 1.42, PAK_SLAMET_BASE[2]] }, // S3 Slamet CU
-  { f: 238, cInf: 9.0, focus: () => [PAK_SLAMET_BASE[0], 1.42, PAK_SLAMET_BASE[2]] }, // S4 two-shot ngaku
-  { f: 350, cInf: 9.0, focus: () => [PAK_RT_BASE[0], 1.2, PAK_RT_BASE[2]] }, // S5 garam MCU
-  { f: 446, cInf: 10.0, focus: () => [PAK_RT_DOOR[0], 1.3, PAK_RT_DOOR[2]] }, // S6 door wide subuh
-  { f: 507, cInf: 7.0, focus: () => [BUNGKUS_POS[0], 0.15, BUNGKUS_POS[2]] }, // S7 macro bungkusan kurma
-  { f: 594, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.2, PAK_RT_DOOR[2]] }, // S8 gasp CU
-  { f: 677, cInf: 10.0, focus: () => [PAK_RT_DOOR[0], 1.3, PAK_RT_DOOR[2]] }, // S9 montase interogasi wide
-  { f: 731, cInf: 9.0, focus: () => [0, 1.4, -8.0] }, // S10 CU Bu RT geleng
-  { f: 810, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.2, PAK_RT_DOOR[2]] }, // S11 tepung
-  { f: 921, cInf: 7.0, focus: () => [0.5, 0.2, -8.3] }, // S12 macro tali rafia
-  { f: 994, cInf: 7.0, focus: () => [0.5, 0.2, -8.3] }, // S13 macro jejak + 3 kurma
-  { f: 1062, cInf: 8.5, focus: () => [PAPAN_SEDEKAH_POS[0], 1.2, PAPAN_SEDEKAH_POS[2]] }, // S14 cutaway 1
-  { f: 1154, cInf: 8.5, focus: () => [PAPAN_SEDEKAH_POS[0], 1.2, PAPAN_SEDEKAH_POS[2]] }, // S15 cutaway 2
-  { f: 1279, cInf: 7.0, focus: () => [0.5, 1.2, -8.0] }, // S16 macro sobekan kertas
-  { f: 1343, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.35, PAK_RT_DOOR[2]] }, // S17 walk "'satu... dua...'"
-  { f: 1396, cInf: 10.0, focus: () => [1.5, 2.2, -18.0] }, // S18 RT menengok musala
-  { f: 1438, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.35, PAK_RT_DOOR[2]] }, // S19 CTA
+  { f: 106, cInf: 9.0, focus: () => [PAK_SLAMET_BASE[0], 1.42, PAK_SLAMET_BASE[2]] }, // S2 Slamet CU
+  { f: 175, cInf: 9.0, focus: () => [PAK_SLAMET_BASE[0], 1.42, PAK_SLAMET_BASE[2]] }, // S3 two-shot ngaku
+  { f: 271, cInf: 10.0, focus: () => [PAK_RT_DOOR[0], 1.3, PAK_RT_DOOR[2]] }, // S4 door wide subuh
+  { f: 331, cInf: 7.0, focus: () => [BUNGKUS_POS[0], 0.15, BUNGKUS_POS[2]] }, // S5 macro bungkusan kurma
+  { f: 424, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.2, PAK_RT_DOOR[2]] }, // S6 gasp CU
+  { f: 506, cInf: 10.0, focus: () => [PAK_RT_DOOR[0], 1.3, PAK_RT_DOOR[2]] }, // S7 montase interogasi wide
+  { f: 568, cInf: 9.0, focus: () => [0, 1.4, -8.0] }, // S8 CU Bu RT geleng
+  { f: 648, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.2, PAK_RT_DOOR[2]] }, // S9 tepung
+  { f: 759, cInf: 7.0, focus: () => [0.5, 0.2, -8.3] }, // S10 macro tali rafia
+  { f: 827, cInf: 7.0, focus: () => [0.5, 0.2, -8.3] }, // S11 macro jejak + 3 kurma
+  { f: 894, cInf: 8.5, focus: () => [PAPAN_SEDEKAH_POS[0], 1.2, PAPAN_SEDEKAH_POS[2]] }, // S12 cutaway 1
+  { f: 991, cInf: 8.5, focus: () => [PAPAN_SEDEKAH_POS[0], 1.2, PAPAN_SEDEKAH_POS[2]] }, // S13 cutaway 2
+  { f: 1108, cInf: 7.0, focus: () => [0.5, 1.2, -8.0] }, // S14 macro sobekan kertas
+  { f: 1176, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.35, PAK_RT_DOOR[2]] }, // S15 walk "'satu... dua...'"
+  { f: 1226, cInf: 10.0, focus: () => [1.5, 2.2, -18.0] }, // S16 RT menengok musala
+  { f: 1264, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.35, PAK_RT_DOOR[2]] }, // S17 CTA
 ];
 
 export function cameraFor(shotId: number, f: number): Cam {
@@ -200,7 +227,7 @@ export function cameraFor(shotId: number, f: number): Cam {
 
   switch (shotId) {
     case 1:
-      // S1 HOOK REVEAL (f0-102, gasp audio f0-11, words f11-98):
+      // S1 HOOK REVEAL (f0-106, gasp audio f0-11, words f11-98):
       // two-shot — Pak RT foreground gasping, Pak Slamet behind caught
       // with the bedug mallet in hand, musala dark behind. On-screen
       // text "TERNYATA... PAK SLAMET?!" + "KAMPUNG RAMADHAN" overlay.
@@ -212,40 +239,26 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.1, fovDelta: -0.5 },
       );
     case 2:
-      // S2 wide musala malam (f102-169): narrator "Banyak yang nebak
-      // hantu... ternyata bukan." — wide of the musala at night: Pak RT
-      // + Pak Slamet + the bedug + the dark kampung street.
-      return driftCam(
-        fullCam({ pos: [0.5, 1.8, -17.5], look: [3.0, 1.3, -21.0], fov: 52 }),
-        u,
-        { push: 0.05, fovDelta: -0.5 },
-      );
-    case 3:
-      // S3 Slamet CU (f169-238): "Ketukan saya dulu diketawain..." —
+      // S2 Slamet CU (f106-175): "Ketukan saya dulu diketawain..." —
       // CU of Pak Slamet, caught and embarrassed, mallet still in hand.
-      // (19-shot split: S3 CU lalu S4 two-shot — dua sudut pada satu
+      // (split: S2 CU lalu S3 two-shot — dua sudut pada satu
       // pengakuan.)
       return driftCam(
         fullCam({ pos: [1.0, 1.5, -17.0], look: [PAK_SLAMET_BASE[0], 1.42, PAK_SLAMET_BASE[2]], fov: 36 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
-    case 4:
-      // S4 two-shot ngaku (f238-350): "...jadi saya latihan diam-diam
+    case 3:
+      // S3 two-shot ngaku (f175-271): "...jadi saya latihan diam-diam
       // buat sahur." — Pak Slamet center, Pak RT listening at the
-      // frame edge. Wider than the S3 CU (size step felt).
+      // frame edge. Wider than the S2 CU (size step felt).
       return driftCam(
         fullCam({ pos: [-0.5, 1.5, -14.5], look: [2.5, 1.42, -19.5], fov: 46 }),
         u,
         { push: 0.1, fovDelta: -0.5 },
       );
-    case 5:
-      // S5 garam MCU (f350-446): "[chuckles] Jadi bukan hantu... saya
-      // bawa garam sia-sia!" — speaker MCU on Pak RT (salt pouch in
-      // hand, 2D-welded held prop).
-      return speakerCloseShot({ speakerBase: PAK_RT_BASE, fov: 42, progress: u, t: f });
-    case 6:
-      // S6 door wide subuh (f446-507): narrator "Subuh, Pak RT buka
+    case 4:
+      // S4 door wide subuh (f271-331): narrator "Subuh, Pak RT buka
       // pintu —" — wide of Pak RT's door in the pre-dawn dark: the
       // door opens, morning light not yet in. sodium_vapor_night.
       return driftCam(
@@ -253,8 +266,8 @@ export function cameraFor(shotId: number, f: number): Cam {
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
-    case 7:
-      // S7 macro bungkusan kurma (f507-594): "...bungkusan kurma,
+    case 5:
+      // S5 macro bungkusan kurma (f331-424): "...bungkusan kurma,
       // kertas 'Buat Pak RT'." — MACRO close-up of the package on the
       // doorstep: 3 dates, the paper, the colourful raffia string.
       // L-035: NO actor in this shot — Pak RT enters in S8.
@@ -263,8 +276,8 @@ export function cameraFor(shotId: number, f: number): Cam {
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
-    case 8:
-      // S8 gasp CU (f594-677): "[gasps] Kurma? Siapa yang naruh kurma
+    case 6:
+      // S6 gasp CU (f424-506): "[gasps] Kurma? Siapa yang naruh kurma
       // di pintu saya?!" — CU of Pak RT at the door, morning light
       // starting to break. On-screen text "SIAPA YANG NARUH KURMA?"
       return driftCam(
@@ -272,8 +285,8 @@ export function cameraFor(shotId: number, f: number): Cam {
         u,
         { push: 0.1, fovDelta: -0.5 },
       );
-    case 9: {
-      // S9 montase interogasi wide (f677-731): narrator "Tiap pagi
+    case 7: {
+      // S7 montase interogasi wide (f506-568): narrator "Tiap pagi
       // tiga biji kurma muncul." — follow-track wide: Pak RT walks
       // down the morning street (god rays breaking through the gang)
       // toward the neighbours. Face visible (walks TOWARD camera).
@@ -286,8 +299,8 @@ export function cameraFor(shotId: number, f: number): Cam {
         t: f,
       });
     }
-    case 10:
-      // S10 CU interogasi (f731-810): narrator "Bu RT, Pak Darto, Mbak
+    case 8:
+      // S8 CU interogasi (f568-648): narrator "Bu RT, Pak Darto, Mbak
       // Rini — bukan semua." — CU of Bu RT shaking her head (Pak RT
       // at the frame edge, out of focus). Non-speaking role.
       return driftCam(
@@ -295,14 +308,14 @@ export function cameraFor(shotId: number, f: number): Cam {
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
-    case 11:
-      // S11 tepung (f810-921): "[chuckles] Tepungnya keinjak... sama
+    case 9:
+      // S9 tepung (f648-759): "[chuckles] Tepungnya keinjak... sama
       // saya sendiri!" — MCU of Pak RT looking down at his own
       // flour-covered foot on the doorstep + the small footprints in
-      // the flour. Re-hook (f810 = 27.0 s).
+      // the flour. Re-hook (f648 = 21.6 s).
       return speakerCloseShot({ speakerBase: PAK_RT_DOOR, fov: 42, progress: u, t: f });
-    case 12:
-      // S12 clue macro 1 (f921-994): "Petunjuknya: tali rafia
+    case 10:
+      // S10 clue macro 1 (f759-827): "Petunjuknya: tali rafia
       // warna-warni, ..." — MACRO close-up of the colourful raffia
       // string (a child's toy string — the re-watch clue).
       return driftCam(
@@ -310,8 +323,8 @@ export function cameraFor(shotId: number, f: number): Cam {
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
-    case 13:
-      // S13 clue macro 2 (f994-1062): "...jejak kaki kecil, kurma
+    case 11:
+      // S11 clue macro 2 (f827-894): "...jejak kaki kecil, kurma
       // selalu tiga biji." — MACRO close-up of the small footprints
       // in the flour + the 3 dates, morning light rays across.
       return driftCam(
@@ -319,8 +332,8 @@ export function cameraFor(shotId: number, f: number): Cam {
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
-    case 14:
-      // S14 DALIL CUTAWAY part 1 (f1062-1154): "Nabi bersabda: tujuh
+    case 12:
+      // S12 DALIL CUTAWAY part 1 (f894-991): "Nabi bersabda: tujuh
       // golongan dinaungi Allah —" — cutawayBrollShot, first half of
       // the orbit arc around the giving hand + shade canopy diorama.
       // Diorama group only (street hidden).
@@ -333,8 +346,8 @@ export function cameraFor(shotId: number, f: number): Cam {
         fov: 38,
         progress: u,
       });
-    case 15:
-      // S15 DALIL CUTAWAY part 2 (f1154-1279): "salah satunya
+    case 13:
+      // S13 DALIL CUTAWAY part 2 (f991-1108): "salah satunya
       // bersedekah diam-diam, sampai tangan kirinya tak tahu." —
       // second half of the orbit arc; the "HR BUKHARI 1423 · MUSLIM
       // 1031" label + "SEDEKAH DIAM-DIAM" text read on screen.
@@ -347,8 +360,8 @@ export function cameraFor(shotId: number, f: number): Cam {
         fov: 38,
         progress: u,
       });
-    case 16:
-      // S16 macro sobekan kertas (f1279-1343): "Kertas pembungkusnya
+    case 14:
+      // S14 macro sobekan kertas (f1108-1176): "Kertas pembungkusnya
       // sobekan buku lama —" — MACRO close-up of the torn old paper:
       // aged handwriting, the partial checklist "1. … 2. …".
       return driftCam(
@@ -356,10 +369,10 @@ export function cameraFor(shotId: number, f: number): Cam {
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
-    case 17: {
-      // S17 walk "'satu... dua...'" (f1343-1396): follow-track — Pak RT
+    case 15: {
+      // S15 walk "'satu... dua...'" (f1176-1226): follow-track — Pak RT
       // walks holding the torn paper, morning light (god rays).
-      // (19-shot split: S17 walk lalu S18 medium menengok musala.)
+      // (split: S15 walk lalu S16 medium menengok musala.)
       const walkU = clamp01((f - s.a) / Math.max(1, s.b - s.a));
       return followTrackShot({
         actorPos: [0.5, 0, lerp(-8.0, -10.0, walkU)],
@@ -369,8 +382,8 @@ export function cameraFor(shotId: number, f: number): Cam {
         t: f,
       });
     }
-    case 18:
-      // S18 RT menengok musala (f1396-1438): "kayak potongan
+    case 16:
+      // S16 RT menengok musala (f1226-1264): "kayak potongan
       // checklist." — medium: Pak RT stops, looks up the street
       // toward the musala in the morning light.
       return driftCam(
@@ -378,8 +391,8 @@ export function cameraFor(shotId: number, f: number): Cam {
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
-    case 19:
-      // S19 CTA (f1438-1503): "Isinya apa? Komen tebakan kalian!" —
+    case 17:
+      // S17 CTA (f1264-1323): "Isinya apa? Komen tebakan kalian!" —
       // parallaxRevealShot (foreground_frame family): lateral slide
       // ±0.4 m, look locked on Pak RT holding the torn paper; the
       // morning street + musala sweep the foreground as the reveal.

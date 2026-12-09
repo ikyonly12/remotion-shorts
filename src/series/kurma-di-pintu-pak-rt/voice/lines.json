@@ -1,1 +1,102 @@
-{"default_voice":"id_male","direction_version":2,"lang":"id","lines":[{"emotion":"panic","energy":4,"intent":"Hook detik 1-2: pengungkapan misteri ep 3 — Pak RT mergokin Pak Slamet di musala jam 2 pagi, pemukul bedug di tangan.","model":"eleven_v3","pace":"fast","speaker":"pak_rt","text":"[gasps] Pak Slamet?! Kamu yang mukul bedug?!","voice":"id_bapak_tegas"},{"emotion":"curious","energy":3,"intent":"Setup/callback tebakan penonton (tanpa @username): bukan hantu.","model":"eleven_multilingual_v2","pace":"normal","speaker":"narrator","text":"Banyak yang nebak hantu... ternyata bukan.","voice":"id_male"},{"emotion":"rueful","energy":2,"intent":"Pak Slamet ngaku malu-malu: dulu diketawain, latihan diam-diam buat sahur.","model":"eleven_v3","pace":"slow","speaker":"pak_slamet","text":"[sighs] Ketukan saya dulu diketawain... jadi saya latihan diam-diam buat sahur.","voice":"id_bapak_jawa"},{"emotion":"amused","energy":3,"intent":"Pak RT ketawa sama diri sendiri: garam sia-sia (callback ep 3).","model":"eleven_v3","pace":"normal","speaker":"pak_rt","text":"[chuckles] Jadi bukan hantu... saya bawa garam sia-sia!","voice":"id_bapak_tegas"},{"emotion":"wonder_awe","energy":3,"intent":"Hook misteri BARU: subuh, bungkusan kurma di depan pintu.","model":"eleven_multilingual_v2","pace":"normal","speaker":"narrator","text":"Subuh, Pak RT buka pintu — bungkusan kurma, kertas 'Buat Pak RT'.","voice":"id_male"},{"emotion":"panic","energy":4,"intent":"Gasp misteri baru + teks layar 'SIAPA YANG NARUH KURMA?'.","model":"eleven_v3","pace":"fast","speaker":"pak_rt","text":"[gasps] Kurma? Siapa yang naruh kurma di pintu saya?!","voice":"id_bapak_tegas"},{"emotion":"curious","energy":3,"intent":"Investigasi: interogasi tiga warga gagal semua.","model":"eleven_multilingual_v2","pace":"normal","speaker":"narrator","text":"Tiap pagi tiga biji kurma muncul. Bu RT, Pak Darto, Mbak Rini — bukan semua.","voice":"id_male"},{"emotion":"amused","energy":3,"intent":"Re-hook ~25 dtk + komedi: jebakan tepung makan korban sendiri.","model":"eleven_v3","pace":"normal","speaker":"pak_rt","text":"[chuckles] Tepungnya keinjak... sama saya sendiri!","voice":"id_bapak_tegas"},{"emotion":"curious","energy":3,"intent":"3 petunjuk tersebar: rafia mainan anak, jejak kaki kecil, selalu 3 biji.","model":"eleven_multilingual_v2","pace":"normal","speaker":"narrator","text":"Petunjuknya: tali rafia warna-warni, jejak kaki kecil, kurma selalu tiga biji.","voice":"id_male"},{"emotion":"explain_calm","energy":2,"intent":"Dalil Cutaway (narasi v2 tenang): sedekah sembunyi-sembunyi, HR Bukhari 1423, Muslim 1031.","model":"eleven_multilingual_v2","pace":"slow","speaker":"narrator","text":"Nabi bersabda: tujuh golongan dinaungi Allah — salah satunya bersedekah diam-diam, sampai tangan kirinya tak tahu.","voice":"id_male"},{"emotion":"wonder_awe","energy":3,"intent":"Penutup + CTA: sobekan checklist lama = petunjuk kotak loteng; tebak isinya!","model":"eleven_multilingual_v2","pace":"normal","speaker":"narrator","text":"Kertas pembungkusnya sobekan buku lama — 'satu... dua...' kayak potongan checklist. Isinya apa? Komen tebakan kalian!","voice":"id_male"}],"pronounce":{"CCTV":"Si-Si-Ti-Vi","RT":"Er-Te","RW":"Er-We"}}
+{
+  "default_voice": "id_male_warm",
+  "direction_version": 2,
+  "lang": "id",
+  "lines": [
+    {
+      "emotion": "panic",
+      "energy": 4,
+      "intent": "Hook detik 1-2: pengungkapan misteri ep 3 — Pak RT mergokin Pak Slamet di musala jam 2 pagi, pemukul bedug di tangan.",
+      "model": "eleven_v3",
+      "pace": "fast",
+      "speaker": "pak_rt",
+      "text": "[gasps] Pak Slamet?! Kamu yang mukul bedug?!",
+      "voice": "id_bapak_tegas"
+    },
+    {
+      "emotion": "rueful",
+      "energy": 2,
+      "intent": "Pak Slamet ngaku malu-malu: dulu diketawain, latihan diam-diam buat sahur.",
+      "model": "eleven_v3",
+      "pace": "slow",
+      "speaker": "pak_slamet",
+      "text": "[sighs] Ketukan saya dulu diketawain... jadi saya latihan diam-diam buat sahur.",
+      "voice": "id_bapak_jawa"
+    },
+    {
+      "emotion": "wonder_awe",
+      "energy": 3,
+      "intent": "Hook misteri BARU: subuh, bungkusan kurma di depan pintu.",
+      "model": "eleven_multilingual_v2",
+      "pace": "normal",
+      "speaker": "narrator",
+      "text": "Subuh, Pak RT buka pintu — bungkusan kurma, kertas 'Buat Pak RT'.",
+      "voice": "id_male_warm"
+    },
+    {
+      "emotion": "panic",
+      "energy": 4,
+      "intent": "Gasp misteri baru + teks layar 'SIAPA YANG NARUH KURMA?'.",
+      "model": "eleven_v3",
+      "pace": "fast",
+      "speaker": "pak_rt",
+      "text": "[gasps] Kurma? Siapa yang naruh kurma di pintu saya?!",
+      "voice": "id_bapak_tegas"
+    },
+    {
+      "emotion": "curious",
+      "energy": 3,
+      "intent": "Investigasi: interogasi tiga warga gagal semua.",
+      "model": "eleven_multilingual_v2",
+      "pace": "normal",
+      "speaker": "narrator",
+      "text": "Tiap pagi tiga biji kurma muncul. Bu RT, Pak Darto, Mbak Rini — bukan semua.",
+      "voice": "id_male_warm"
+    },
+    {
+      "emotion": "amused",
+      "energy": 3,
+      "intent": "Re-hook ~25 dtk + komedi: jebakan tepung makan korban sendiri.",
+      "model": "eleven_v3",
+      "pace": "normal",
+      "speaker": "pak_rt",
+      "text": "[chuckles] Tepungnya keinjak... sama saya sendiri!",
+      "voice": "id_bapak_tegas"
+    },
+    {
+      "emotion": "curious",
+      "energy": 3,
+      "intent": "3 petunjuk tersebar: rafia mainan anak, jejak kaki kecil, selalu 3 biji.",
+      "model": "eleven_multilingual_v2",
+      "pace": "normal",
+      "speaker": "narrator",
+      "text": "Petunjuknya: tali rafia warna-warni, jejak kaki kecil, kurma selalu tiga biji.",
+      "voice": "id_male_warm"
+    },
+    {
+      "emotion": "explain_calm",
+      "energy": 2,
+      "intent": "Dalil Cutaway (narasi v2 tenang): sedekah sembunyi-sembunyi, HR Bukhari 1423, Muslim 1031.",
+      "model": "eleven_multilingual_v2",
+      "pace": "slow",
+      "speaker": "narrator",
+      "text": "Nabi bersabda: tujuh golongan dinaungi Allah — salah satunya bersedekah diam-diam, sampai tangan kirinya tak tahu.",
+      "voice": "id_male_warm"
+    },
+    {
+      "emotion": "wonder_awe",
+      "energy": 3,
+      "intent": "Penutup + CTA: sobekan checklist lama = petunjuk kotak loteng; tebak isinya!",
+      "model": "eleven_multilingual_v2",
+      "pace": "normal",
+      "speaker": "narrator",
+      "text": "Kertas pembungkusnya sobekan buku lama — 'satu... dua...' kayak potongan checklist. Isinya apa? Komen tebakan kalian!",
+      "voice": "id_male_warm"
+    }
+  ],
+  "pronounce": {
+    "CCTV": "Si-Si-Ti-Vi",
+    "RT": "Er-Te",
+    "RW": "Er-We"
+  }
+}

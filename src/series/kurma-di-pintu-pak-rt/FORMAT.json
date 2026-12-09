@@ -1,1 +1,17 @@
-{"channel":"cerita.kampung","date":"2026-12-09","ending_type":"cliffhanger","format":"micro_series_cliffhanger","hook_type":"cold_dialogue","look":"teal_orange_cinema","narration":"narrator_vo","narrator_voice":"id_male","recurring_roles":["pak_rt"],"series_note":"Serial misteri Ramadan ep 4 (ep 1 ritual-rajab, ep 2 yang-nulis-sendiri, ep 3 bedug-bunyi-sendiri). series_part 4 = jalur resmi gate untuk serial: membebaskan FORMAT_REPEAT / ENDING_REPEAT / WORLD_REPEAT / ROLE_OVERUSED (variety_rules.mjs isSeriesPart; format ini 'shares cast and world on purpose'). Hook cold_dialogue (pengungkapan bedug ep 3 di detik 1 — Pak RT mergokin Pak Slamet) + look teal_orange_cinema BARU (ep 1 golden_warm, ep 2 fresh_green_daylight, ep 3 sodium_vapor_night) + narator id_male (rotasi terakhir dari pool: ep 1 id_male_warm, ep 2 id_male_casual, ep 3 id_male_doc). TIDAK ada label 'Part 4' di video/caption (aturan user: tanpa penomoran episode). ARAH CAHAYA (user 2026-12-09 22:46 WIB, standing rule): subuh PERTAHANKAN atmosfer malam ep 3 (sodium_vapor_night); pagi TAMBAH light ray matahari pagi (god rays/volumetric) — intent dicatat di story.ts; Fase 2 menerapkannya di world build (sunRays pagi + SitePlan lightPair), bukan di grade.","series_part":4,"slug":"kurma-di-pintu-pak-rt","world_domain":"street_kampung"}
+{
+  "channel": "cerita.kampung",
+  "date": "2026-12-09",
+  "ending_type": "cliffhanger",
+  "format": "micro_series_cliffhanger",
+  "hook_type": "cold_dialogue",
+  "look": "teal_orange_cinema",
+  "narration": "narrator_vo",
+  "narrator_voice": "id_male_warm",
+  "recurring_roles": [
+    "pak_rt"
+  ],
+  "series_note": "Serial misteri Ramadan ep 4 (ep 1 ritual-rajab, ep 2 yang-nulis-sendiri, ep 3 bedug-bunyi-sendiri). series_part 4 = jalur resmi gate untuk serial: membebaskan FORMAT_REPEAT / ENDING_REPEAT / WORLD_REPEAT / ROLE_OVERUSED (variety_rules.mjs isSeriesPart; format ini 'shares cast and world on purpose'). Hook cold_dialogue (pengungkapan bedug ep 3 di detik 1 — Pak RT mergokin Pak Slamet) + look teal_orange_cinema BARU (ep 1 golden_warm, ep 2 fresh_green_daylight, ep 3 sodium_vapor_night) + narator id_male_warm (RESTRUKTUR Opsi A 2026-12-09: re-voice narator dari id_male ke id_male_warm + potong L2/L4; ep 1 id_male_warm, ep 2 id_male_casual, ep 3 id_male_doc). TIDAK ada label 'Part 4' di video/caption (aturan user: tanpa penomoran episode). ARAH CAHAYA (user 2026-12-09 22:46 WIB, standing rule): subuh PERTAHANKAN atmosfer malam ep 3 (sodium_vapor_night); pagi TAMBAH light ray matahari pagi (god rays/volumetric) — intent dicatat di story.ts; Fase 2 menerapkannya di world build (sunRays pagi + SitePlan lightPair), bukan di grade.",
+  "series_part": 4,
+  "slug": "kurma-di-pintu-pak-rt",
+  "world_domain": "street_kampung"
+}
