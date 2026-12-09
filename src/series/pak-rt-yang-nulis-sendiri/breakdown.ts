@@ -251,7 +251,7 @@ export const LOCATIONS: LocationBible[] = [
     hazardWatchlist: [
       "Interior is a per-shot .visible group with LOCAL coordinates (L090) — never co-visible with the street; the prayer hall and the attic are two zones of the SAME interior location (attic floor y 2.4, north end z -4..-2).",
       "Kotak label MUST NOT read (deliberate — the faded label is a clue, not the answer). If the label accidentally reads in stills, blur/fade it in world.ts.",
-      "Pak RT climbs to the attic during the S15->S16 dissolve (off-screen) — never a visible teleport mid-shot. The S16 camera looks UP at the loft (low angle); the ladder must read in frame so the climb is believable.",
+      "Pak RT climbs to the attic during the S15->S16 dissolve (off-screen) — never a visible teleport mid-shot. The S16 camera is raised to y 2.35 (was 1.2 low angle — the box was hidden behind the loft edge); the ladder must read in frame so the climb is believable.",
       "Rak sandal santri MUST read in S14/S15 (SitePlan signature — a signature nobody sees is not a signature).",
     ],
   },
@@ -342,7 +342,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 4, label: "Flashback — Ngigau Menulis Daftar Ritual", locationId: "jalan_pesantren_rel", mood: NIGHT_FLASHBACK,
-    camera: { pos: [1.8, 1.4, -18.6], look: [3.2, 1.0, -19.3], fov: 36, roll: 0 },
+    camera: { pos: [3.3, 1.45, -17.5], look: [3.25, 0.9, -19.3], fov: 44, roll: 0 }, // S6 FIX (Fase 2, 2026-12-09, pre-viz f472): camera due south so the head no longer blocks the hand/paper; fov 44 so the whole head stays in frame ([CAMERA_HEAD_CROP] at fov 40)
     beatIntent: "FLASHBACK semalam (S6-S7, night): Pak RT tertidur di meja ronda, ngigau sambil menulis — '[whispers] Puasa sepuluh hari... salat dua belas rakaat... jangan potong kuku...' S6 CU tangan menulis pakai spidol pos ronda (tutup hilang); S7 close-up kertas di meja + spidol — kertas yang SAMA dengan S1. timeJump: true (seluruh beat ini di dalam flashback).",
     speakingActor: { id: "pak_rt", pos: PAK_RT_TIDUR, isDialogue: true, headHeight: 1.0 }, // slumped asleep — head rests ~1.0 m, NOT the standing 1.45 m ([SPEAKER_FRAMING] MCU check)
     timeJump: true,
@@ -400,7 +400,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 10, label: "Misteri Penutup — Kotak Terkunci di Loteng", locationId: "musala_interior", mood: MUSALA_MOOD,
-    camera: { pos: [0, 1.2, 0.5], look: [0, 2.6, -3.0], fov: 46, roll: 0 },
+    camera: { pos: [0, 2.35, 0.5], look: [0, 2.6, -3.0], fov: 46, roll: 0 }, // S16 FIX (Fase 2, 2026-12-09, pre-viz f1490): camera raised so the box clears the loft edge (was y 1.2 — box hidden behind the loft)
     beatIntent: "CLOSING MYSTERY + CTA (S16-S17): narrator — 'Pak RT nemu kotak terkunci di loteng musala. Isinya apa? Komen tebakan kalian!' S16 medium look-up: Pak RT di tangga loteng menatap kotak kayu berdebu bergembok tua; S17 CU kotak + teks layar 'KOTAK LOTENG MUSALA — ISINYA APA? KOMEN TEBAKAN KALIAN'. Misteri TIDAK diungkap di episode ini (jawaban musim: surat + checklist persiapan Ramadan generasi dulu, dibuka awal Ramadan).",
     maxSinglePoseSec: 1.7,
     xfade: 0,

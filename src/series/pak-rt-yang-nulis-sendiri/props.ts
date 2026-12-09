@@ -557,9 +557,9 @@ export function buildPakRtProps(root: THREE.Group): void {
   const kertasMeja = new THREE.Group();
   kertasMeja.name = "kertas_ritual_rajab_meja";
   kertasMeja.position.set(3.5, 0.8, -19.35);
-  kertasMeja.rotation.y = 0.5;
+  kertasMeja.rotation.y = 0.5 - Math.PI / 2; // S7 FIX (Fase 2, 2026-12-09, pre-viz f570): was 0.5 — text read ~90° sideways in the S7 macro (S7 camera looks east, so the title must point east); now the title reads horizontally in the macro
   const kertasFlat = textPlane(kertasMejaTex, 0.58, 0.72);
-  kertasFlat.rotation.x = -Math.PI / 2; // face up; title reads from the south
+  kertasFlat.rotation.x = -Math.PI / 2; // face up; title reads from the west
   kertasFlat.position.y = 0.004;
   kertasMeja.add(kertasFlat);
   root.add(kertasMeja);

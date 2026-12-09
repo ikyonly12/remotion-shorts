@@ -169,7 +169,7 @@ export const DOF_STOPS: DofStop[] = [
   { f: 118, cInf: 11.5, focus: () => [3.5, 1.3, -21.0] },
   { f: 201, cInf: 11.0, focus: () => [3.0, 1.35, -21.0] },
   { f: 354, cInf: 11.0, focus: () => [PAK_RT_TIDUR[0], 1.0, PAK_RT_TIDUR[2]] },
-  { f: 417, cInf: 10.5, focus: () => [3.2, 1.0, -19.3] },
+  { f: 417, cInf: 10.5, focus: () => [3.25, 0.9, -19.3] }, // S6 FIX: focus on the hand/paper, not the head
   { f: 528, cInf: 10.5, focus: () => [3.3, 0.9, -19.3] },
   { f: 612, cInf: 11.0, focus: () => [3.65, 1.42, -17.25] },
   { f: 765, cInf: 10.5, focus: () => [PAK_RT_BASE[0], 1.2, PAK_RT_BASE[2]] },
@@ -263,10 +263,18 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S6 sleep-writing CU (f417-528, NIGHT): "[whispers] Puasa
       // sepuluh hari... salat dua belas rakaat..." — close on his hand
       // writing the list with the pos ronda marker, eyes closed. CUT
-      // from S5 (same subject Pak RT, size change x2.01 + push
-      // movement in the incoming shot).
+      // from S5 (same subject Pak RT, size change + push movement in
+      // the incoming shot).
+      // S6 FIX (Fase 2, 2026-12-09, pre-viz f472): the old camera
+      // ([1.8, 1.4, -18.6] look [3.2, 1.0, -19.3]) put the sleeping
+      // head exactly on the look target, so the face filled the whole
+      // frame and the hand/paper never filmed. New camera due SOUTH of
+      // the table ([3.3, 1.45, -17.5], look [3.25, 0.9, -19.3]) —
+      // the sightline to the paper no longer passes through the head:
+      // head at the left third, hand + paper centred. S5->S6 cut is
+      // felt via ~58° angle change (SW -> S).
       return driftCam(
-        fullCam({ pos: [1.8, 1.4, -18.6], look: [3.2, 1.0, -19.3], fov: 36 }),
+        fullCam({ pos: [3.3, 1.45, -17.5], look: [3.25, 0.9, -19.3], fov: 44 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -275,11 +283,21 @@ export function cameraFor(shotId: number, f: number): Cam {
       // MACRO close-up of the paper on the table + the marker (cap
       // lost) — the SAME paper as S1, being written. The whisper
       // continues over this shot (Pak RT's face off-frame). Tighter
-      // than S6 (size x2.35) so the S6->S7 dissolve is felt
-      // ([SHOT_TOO_SIMILAR] fix 2026-12-09: fov 40->28 + camera
-      // closer, 1.7 m -> 0.9 m).
+      // than S6 (size x1.48) so the S6->S7 dissolve is felt.
+      // S7 FIX (Fase 2, 2026-12-09, pre-viz f570 x5): paper rotated so
+      // the text reads horizontally (was ~90° sideways); pull-back to
+      // 1.8 m FAILED — a dark foreground wall slab south of the table
+      // occludes the paper's right lines from that spot; widening fov
+      // to 60-62 at 0.9 m STILL clipped the last "M"/"KU" of lines 3-4
+      // — the flat paper's near edge is much closer than its far edge,
+      // so the frame is narrowest exactly at the bottom lines; raising
+      // the camera to 1.9 m evened the near/far distance but the slab
+      // (left edge ~19° right of view) still covers the line ends.
+      // Camera shifted 0.2 m NORTH so the view rotates ~16° away from
+      // the slab (slab now ~35° right, outside the 27° half-fov);
+      // text reads at a slight ~16° slant, natural for a desk paper.
       return driftCam(
-        fullCam({ pos: [2.6, 1.3, -18.9], look: [3.3, 0.9, -19.3], fov: 28 }),
+        fullCam({ pos: [2.6, 1.9, -19.1], look: [3.3, 0.9, -19.3], fov: 54 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -409,12 +427,16 @@ export function cameraFor(shotId: number, f: number): Cam {
       );
     case 16:
       // S16 loteng discovery (f1451-1528, MUSALA INTERIOR): "Pak RT
-      // nemu kotak terkunci di loteng musala." — look-up medium: Pak RT
-      // on the attic ladder staring at the dusty locked box with the
-      // old rusty padlock. He climbed up off-screen during the S15->S16
-      // dissolve.
+      // nemu kotak terkunci di loteng musala." — medium: Pak RT on the
+      // attic ladder staring at the dusty locked box with the old rusty
+      // padlock. He climbed up off-screen during the S15->S16 dissolve.
+      // S16 FIX (Fase 2, 2026-12-09, pre-viz f1490): the old camera
+      // (y 1.2, look-up) hid the box behind the loft edge (y 2.40) —
+      // only the ladder + Pak RT's back filmed. Raised to y 2.35 so
+      // the sightline clears the loft edge (2.51 at the notch) and the
+      // box reads with Pak RT below it.
       return driftCam(
-        fullCam({ pos: [0, 1.2, 0.5], look: [0, 2.6, -3.0], fov: 46 }),
+        fullCam({ pos: [0, 2.35, 0.5], look: [0, 2.6, -3.0], fov: 46 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
