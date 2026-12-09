@@ -6,6 +6,16 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 03:58 WIB — Fase 1 ep5 rombongan-gelap-subuh SELESAI (Opsi A) — COMMIT TERTAHAN (cek keamanan git config)
+
+- HEAD at writing: (belum commit — lihat blocker di bawah)
+
+Opsi A (user 03:09 WIB) selesai penuh. Trim L11 + re-voice L11 saja (8,28 -> 6,11 dtk) + rapatkan jeda L1->L2 0,84 -> 0,41 dtk + cut tambahan 0,15 dtk di jeda L1->L2 (sunyi terverifikasi) -> voice 54,47 dtk (dari 57,45), TOTAL 1634f, mean shot 3,20 dtk (PAS di batas gate; TOTAL 1634 = batas atas yang lolos). WPS 2,13 WAIVED (deklarasi ACTING_WPS_WAIVER di story.ts, preseden ep 2/3/4); max gap 0,41 dtk; runtime TANPA waiver (54,47 dalam format <=55 + channel 50-70). Mix audio/mix.wav -14,20 LUFS (loudnorm -14,27, TP -2,22, LRA 2,90); ambience jangkrik 0-50 dtk -> burung fajar + ayam dari 50 dtk; SFX bedug/kenong/gong/kendang/angklung dipetakan ke words.json riil. Retime story.ts dari words.json riil; kicks f39/f969/f1623 — semua punya field motivation: (gate baru qa_kick_visibility PASS; kick #3 dipindah f1624 -> f1623 karena frame terakhir f1633 butuh runway >=10f). SCRIPT.md diperbarui ke angka terukur + catatan gate P1-P6 (commit 5f1ce45) + L-MUS-050. Catatan L-MUS-043 walk-phase tetap ada di story.ts + SCRIPT.md untuk Fase 2 (helper src/core/hero.ts tersedia — Fase 2 putuskan pakai helper atau patch world.ts sendiri).
+
+Gates (2026-12-10 ~03:55 WIB): qa_voice_acting [ACTING PASS] (WPS 2,13 WAIVED; WARN [ACTING_F0] advisory) · qa_story_variety [STORY VARIETY PASS] (WARN [CHANNEL_WPS] 2,2 saja) · qa_kick_visibility [KICK QA PASS] (3 kick, 32,8/59,5/45,4 px) · npx tsc --noEmit 0 error.
+
+**BLOCKER — COMMIT + PUSH BELUM DILAKUKAN.** Saat commit, hatch-git memindah `.git/config` ke `.git/config.untrusted.*` karena berisi `core.hooksPath = .githooks` (diset oleh `agent_guard.py install` — hook agent-guard repo sendiri, commit-msg + pre-push). Satu-satunya entry yang dibuang = hooksPath; config sekarang identik minus hooksPath. Peringatan keamanan sistem melarang menjalankan perintah git di konten itu dan mengaktifkan ulang hooks tanpa persetujuan user (hooks bisa menjalankan kode). Maka: hooksPath TIDAK dipulihkan, config .untrusted TIDAK dipakai, dan commit/push DITAHAN sampai user/parent menyetujui. File Fase 1 lengkap dan terverifikasi di working tree (uncommitted): src/series/rombongan-gelap-subuh/ (SCRIPT.md, story.ts, voice/, audio/audio_plan.json, audio/mix.wav). Lock series-rombongan-gelap-subuh aktif s.d. 2026-12-12 03:25 WIB. Setelah persetujuan: stage hanya src/series/rombongan-gelap-subuh/** + comms/muse.md, commit dengan trailer `Agent: muse`, push (fetch + merge --ff-only dulu). Fase 2 menyusul setelah commit ini.
+
 ## 2026-12-10 03:39 WIB — P1–P6 ep4 gates DONE + ep4 closed (3 commit, push)
 
 - HEAD at writing: `fd41d0d`
