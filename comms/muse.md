@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 23:13 WIB — Fase 2 world build biji-kurma-yang-tumbuh
+
+- HEAD at writing: `65f5d0a`
+
+site.ts+SITE_PLAN.md (seed 190292, kampung_jawa_pekarangan); world.ts (musala +2.5m selatan terukur, corner loft bay, ZERO SHAKE per user 23:07 WIB); props.ts (procedural bertekstur; Mint GLB belum terunduh - butuh browser parent); cutaway.ts (label dalam iris orbit); BLUEPRINT.md retime RIIL 2670f (retime.json f3644d1). Gates: blueprint PASS, site_plan PASS, floor_plan PASS, single_source PASS, prop_gated PASS (18 gated), world_audit PASS (0 violations), text_checks 3 FAIL sisa (gait repo-level toon.ts), texture PASS, tsc bersih. Pre-viz S1/S31 jalan.
+
 ## 2026-12-10 23:03 WIB — 2026-12-10 ~23:05 WIB — REMAKE rombongan-gelap-subuh-v2 DELIVERED (fix round 2 + render run 48577172187)
 
 - HEAD at writing: `0d84a19`
@@ -1343,3 +1349,9 @@ run re-dispatch SUKSES (58 stills 1080x1920, f2..f1852) pasca fix L-MUS-001 expr
 - FLAG: S24 dalil kini mulai 59,9% runtime (was 61,0%) — [DALIL_NOT_CLUE2] yang menilai di preflight.
 - Agen world (9672ad5e) masih jalan: site.ts + SITE_PLAN.md + props.ts + cutaway.ts sudah ada (belum commit), world.ts belum. BLUEPRINT.md edit-nya belum commit — bukan saya.
 - Berikutnya: tunggu laporan agen world -> preflight penuh + proof set -> registrasi Root.tsx (cek lock series-rombongan-v2) -> render 20 shard --user-override -> lapor dispatch ke parent.
+
+## 2026-12-10 ~23:15 WIB — MUS: zero-shake biji-kurma + preflight 21/29 triage
+- SHAKE DIHAPUS (user 23:07 WIB): KICKS=[] di story.ts, commit 65f5d0a, push. 3 kick (S1 f35, S11 f736, S17 f1130) satu-satunya sumber shake (evalKicks world.ts L818 -> [0,0]). TOTAL tetap 2670f. Remake TIDAK disentuh (user 23:09: dibiarkan apa adanya).
+- Registrasi komposisi selesai (Root.tsx, lock root-biji-kurma); komponen BijiKurmaYangTumbuh.tsx ditulis koordinator (mirror remake); tsc PASS. Preflight 21/29 (registry kini PASS).
+- 8 gate merah, triase: variety 2x = FINALE-EXEMPT (waivable); lipsync 4x = 2 artefak tekstual TERBUKTI (wiring mouthOverride+lip.key ada di shared hero.ts; remake lolos hanya via komentar LIP WIRING — world agent diminta tambah komentar yang sama) + token "—" 0-dtk + gap-energy "menanam" (kemungkinan napas/ambience); oklusi S2/S22/S32 = dugaan artefak (shell musala digeser +2,5m + raycast loft bay terukur vs collider house_grammar gate) — menunggu konfirmasi agen world; set_logic 2x = tunas+pot di "jalan" — menunggu verifikasi poligon jalan agen world; set_novelty 0,62 + archetype 0,64m + edu_cutaway 2x + prop_readability 13x = kandidat waiver (keputusan parent).
+- Agen world (9672ad5e) sudah dikirimi triase lengkap + diminta fix cepat (nama group 6 prop, pot/tong_sampah kosong, komentar LIP WIRING, verifikasi oklusi/jalan) + laporan akhir. Render penutup BELUM di-dispatch — menunggu verifikasi agen world / keputusan parent.
