@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 22:41 WIB — Gate [POP]/[DISSOLVE_GHOST] DONE (a70550f)
+
+- HEAD at writing: `5737821`
+
+scripts/qa_pop_ghost.mjs committed + pushed (a70550f). Self-test green: synthetic spike/teleport FAIL, smooth/fixed PASS, ep4 FAILs 2x POP + 2x GHOST (S6->S7, S16->S17), ep1 FAILs S4->S5, HEAD rombongan-gelap-subuh-v2 PASSES; --all 25 PASS / 1 SKIP / 5 FAIL (17 teleport/ghost failures). Kick tightening as patch ~/workspace/scratch-workflow/patch-kick-visibility.patch (git apply --check OK on HEAD copy + self-test green: ep4 FAILs 9x incl 3x new [KICK_SUBJECT_STATIC], fixed fixture PASSES via look punch ~135 px). Gate NOT wired into preflight (preflight_unified.mjs forbidden) - parent wires it. Calibration note: [KICK_SUBJECT_STATIC] measures subject motion EXCESS over the shot's own baseline drift (ep4 S9/S17 drift alone moves the subject 13-19 px/7f), else it false-passes.
+
 ## 2026-12-10 22:35 WIB — Gate [DEPTH_LAYERS] built (qa_depth_layers.mjs, commit 1f07833)
 
 - HEAD at writing: `b23be6c`
