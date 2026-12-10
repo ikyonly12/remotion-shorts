@@ -122,10 +122,10 @@ export const SANDAL_BESAR_ROW: V3 = [0.5, 0.15, -11.0]; // Sepasang sandal besar
 export const KEMBANG_API_POS2: V3 = [-0.6, 0.3, -10.8]; // Sparkler kecil di tanah di belakang Pak RT (S34–S35) — menyala terang 5,1 dtk.
 export const PAGAR_POS: V3 = [-1.2, 0, -12.3]; // Pagar bambu (panel x -1.95..-0.45) — Pak RT [-1.2, -12.8] 0.5 m di utaranya, kepala 1.32 m melewati pagar 1.2 m.
 export const KOTAK_LOTENG_POS: V3 = [-6.0, 2.42, -24.0]; // Kotak loteng (centre; atas 2.57) — tasbih di atas tutupnya; terlihat lewat jendela loteng muka selatan (S13 plant, S24 remind).
-export const SAJADAH_GULUNG_POS: V3 = [-6.3, 0, -20.5]; // Sajadah digulung bersandar di muka musala.
+export const SAJADAH_GULUNG_POS: V3 = [-6.3, 0, -22.35]; // Sajadah digulung bersandar di muka musala (SHIFTED; world.ts:1358 memakai const ini — dulu -20.5, diperbaiki preflight 2026-12-10).
 export const RAK_SANDAL_POS: V3 = [-4.0, 0, -20.7]; // Rak sandal santri di muka musala (timur).
-export const JEMURAN_SARUNG_POS: V3 = [-8.5, 0, -20.8]; // Jemuran sarung panjang (SitePlan signature) — tali + sarung-sarung di teras musala.
-export const TANGGA_KALI_POS: V3 = [-10.0, 0, -27.0]; // Tangga cuci kali (SitePlan signature) — barat-utara, di tepi kali.
+export const JEMURAN_SARUNG_POS: V3 = [-4.6, 0, -2.5]; // Jemuran sarung panjang (SitePlan signature) — tali + sarung-sarung di teras musala (world.ts:1380; dulu [-8.5, -20.8], diperbaiki preflight 2026-12-10).
+export const TANGGA_KALI_POS: V3 = [4.05, 0, -0.8]; // Tangga cuci kali (SitePlan signature) — tepi timur kali (world.ts:1386; dulu [-10.0, -27.0] di dalam vista house, diperbaiki preflight 2026-12-10).
 export const LAMPU_GANTUNG_POS: V3 = [-5.0, 2.2, -21.2]; // Lampu gantung mushola (warm half light pair) — di bawah kanopi muka musala.
 export const MENARA_POS: V3 = [-8.2, 0, -26.0]; // Menara musala (7.5 m) — landmark SitePlan.
 export const VISTA_HOUSE_POS: V3 = [-8, 0, -28]; // Vista house (SitePlan) — mengintip di barat musala.
@@ -144,7 +144,23 @@ export const LOCATIONS: LocationBible[] = [
     surfaces: [
       { id: "jalan_utama", kind: "road", topY: 0.006, xMin: -2.8, xMax: 2.8, zMin: -23, zMax: 23 },
       { id: "tanah_barat", kind: "ground", topY: -0.02, xMin: -13, xMax: -2.8, zMin: -23, zMax: 23 },
-      { id: "tanah_timur", kind: "ground", topY: -0.02, xMin: 2.8, xMax: 13, zMin: -23, zMax: 23 },
+      // tanah_timur SPLIT (preflight 2026-12-10): blanket lama x 2.8..13
+      // menelan zona air kali (4x [SURFACE_OVERLAP], 33.7 m2 per leg).
+      // Kali membelah sisi timur jadi 2 strip per leg — strip barat
+      // (jalan->kali) + strip timur (kali->batas) — plus 3 permukaan air
+      // kali_timur_w0/w1/w2 dengan batas persis replay street
+      // (qa_world_audit replayStreets). Ground di-inset ~0.02 m dari tepi
+      // air supaya tidak ada overlap float >0.01 m2. Preseden: adu-sawer
+      // tanah_timur_utara/tengah/selatan.
+      { id: "tanah_timur_w0_a", kind: "ground", topY: -0.02, xMin: 2.8, xMax: 3.69, zMin: -23, zMax: -7.67 },
+      { id: "tanah_timur_w0_b", kind: "ground", topY: -0.02, xMin: 5.93, xMax: 13, zMin: -23, zMax: -7.67 },
+      { id: "tanah_timur_w1_a", kind: "ground", topY: -0.02, xMin: 2.8, xMax: 4.27, zMin: -7.67, zMax: 7.67 },
+      { id: "tanah_timur_w1_b", kind: "ground", topY: -0.02, xMin: 6.51, xMax: 13, zMin: -7.67, zMax: 7.67 },
+      { id: "tanah_timur_w2_a", kind: "ground", topY: -0.02, xMin: 2.8, xMax: 3.64, zMin: 7.67, zMax: 23 },
+      { id: "tanah_timur_w2_b", kind: "ground", topY: -0.02, xMin: 5.88, xMax: 13, zMin: 7.67, zMax: 23 },
+      { id: "kali_timur_w0", kind: "water", topY: -0.18, xMin: 3.71, xMax: 5.91, zMin: -23, zMax: -7.67 },
+      { id: "kali_timur_w1", kind: "water", topY: -0.18, xMin: 4.29, xMax: 6.49, zMin: -7.67, zMax: 7.67 },
+      { id: "kali_timur_w2", kind: "water", topY: -0.18, xMin: 3.66, xMax: 5.86, zMin: 7.67, zMax: 23 },
       { id: "tanah_utara", kind: "ground", topY: -0.02, xMin: -13, xMax: 13, zMin: -37, zMax: -23 },
       { id: "tanah_selatan", kind: "ground", topY: -0.02, xMin: -13, xMax: 13, zMin: 23, zMax: 37 },
       { id: "lot_hero", kind: "terrace", topY: 0, xMin: -7.3, xMax: -3.1, zMin: -12.1, zMax: -5.9 },
@@ -240,7 +256,11 @@ export const LOCATIONS: LocationBible[] = [
     horizon: { biome: "indoor_enclosed", terrainRadiusM: 10, center: [1, 1.2, -2.5] },
     worldClockTime: "05:30",
     surfaces: [
-      { id: "lantai_diorama", kind: "ground", topY: 0, xMin: -6, xMax: 6, zMin: -6, zMax: 6 },
+      // interior_floor (was ground, preflight 2026-12-10): lantai chamber
+      // cutaway di world origin — blanket ground-nya menelan zona air
+      // kali w1 (20.5 m2 [SURFACE_OVERLAP]). Preseden: lantai cutaway
+      // episode lain semuanya interior_floor.
+      { id: "lantai_diorama", kind: "interior_floor", topY: 0, xMin: -6, xMax: 6, zMin: -6, zMax: 6 },
     ],
     heroProps: [
       // Papan Subuh (plakat terang, teks GELAP — L-MUS-046): "DALAM

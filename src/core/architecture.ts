@@ -1102,6 +1102,21 @@ export interface VillageStreetOpts {
   withDrainGutter?: boolean;
   nightLampsOn?: boolean;
   /**
+   * Per-pole lateral offsets (2026-12-10, rombongan-gelap-subuh-v2).
+   * `{ z, dx }` shifts the utility pole at street-z `z` laterally by
+   * `dx` metres (positive = east). A pole that lands on a face line
+   * MUST be declared here — never patched at runtime in world.ts:
+   * the QA gates replay the street call from its literals, so a
+   * runtime pole.position.x patch is invisible to them and the
+   * replay keeps failing a pole the render already moved
+   * (rombongan-gelap-subuh-v2 S3/S6/S8: 30 occlusion + 31 sightline
+   * fails on a pole the world had shifted 0.54 m west). The overhead
+   * cables are deliberately NOT shifted: they still terminate on the
+   * 1.15 m crossarm, exactly like the old runtime shift — replay and
+   * render agree by construction. Default: no offsets.
+   */
+  poleOffsets?: Array<{ z: number; dx: number }>;
+  /**
    * Street layout grammar (Stage 3, S1a): `"straight"` (default) |
    * `"t_junction"` | `"bend"` (L-turn) | `"variable_width"` (three widths)
    * | `"plaza"` (widened mid-street section) | `"dead_end"` (cul-de-sac).
@@ -1735,6 +1750,7 @@ export function createVillageStreet(opts: VillageStreetOpts): {
     alleyWidthM: rawAlleyWidthM = pal.defaultWidthM,
     withDrainGutter = false,
     nightLampsOn = false,
+    poleOffsets = [],
     layout = "straight",
     reserveHeroLot,
     sideDetail = "none",
@@ -2450,7 +2466,13 @@ export function createVillageStreet(opts: VillageStreetOpts): {
       withStreetLamp: true,
       withCoils: true,
     });
-    p.group.position.set(pos[0], 0, pos[2]);
+    // poleOffsets (2026-12-10): shift ONLY the pole group laterally;
+    // the overhead cables stay anchored at the unshifted poleXAt
+    // endpoints (they terminate on the 1.15 m crossarm either way),
+    // so the gate replay and the render agree.
+    const poleDxAt = (z: number): number =>
+      poleOffsets.find((o) => Math.abs(o.z - z) < 0.01)?.dx ?? 0;
+    p.group.position.set(pos[0] + poleDxAt(pos[2]), 0, pos[2]);
     p.setLampOn(nightLampsOn);
     group.add(p.group);
     poles.push(p);

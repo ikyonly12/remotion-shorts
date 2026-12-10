@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 18:09 WIB — PREFLIGHT v2 run4: HIJAU 28/28 (EXIT 0). Perjalanan: run1 21/28 -> run2 26/28 -> run3 27/28 (sisa prop sandal_kecil) -> run4 28/28. Fix dalam 1 putaran: (1) poleOffsets deklaratif di architecture.ts + replay qa_geometry.mjs + world.ts (hapus runtime pole-shift) — occlusion 30 + sightline 46 -> 0. (2) qa_sightline.mjs: skip mouth sub-ground + single-face-ray -> WARN (selaras qa_occlusion >=2-ray). (3) story.ts: kick#2 'mengikuti'->'karena', komen S26 'tangan kiri'->'genggaman kiri', S4 sideOffset 0.95 (1.1/1.0 memotong kotak kepala Pak RT [PASSIVE_FRAMING_BOX] ndc -1.01/-0.97 vs limit 0.96), S26 dist 3.0, S38 pos z -8.2, 9x PROP_READABILITY_WAIVERS, sajadah_gulung masuk BREAKDOWN_WAIVER props + klausul (5). (4) world.ts: toggle bungkus '<=2', sajadah pakai const, fallback buildSandal tekstur untuk kid pairs saat GLB absen (headless) — PROP_FEATURE hilang, gate PASS. (5) breakdown.ts: tanah_timur split 6 ground + 3 kali water, lantai_diorama interior_floor, 3 const drift diperbaiki. tsc bersih. Commit berikut ini.
+
+- HEAD at writing: `4e247bf`
+
+## 2026-12-10 17:58 WIB — PREFLIGHT v2 run1: EXIT=1, 21/28 gates pass. FAIL: edu_cutaway, shot_contrast(3), kick(1), occlusion(30), sightline(46), world_audit(4), prop_readability(11). Triase+BUKTI (probe out/verify_rays.mjs + out/probe_props_v2.mjs + out/probe_cams_v2.mjs): (a) occlusion/sightline pole c23m0 = replay gate tidak melihat runtime shift tiang ke x=-3.4 (world.ts:976) — real raycast S3/S5/S6/S8 CLEAR; S15/S30 crown-only (prop tasbih, tanpa wajah) + S28 mouth sub-ground (kelas chin-ray ep4). (b) prop: bungkus toggle-parser gap (visible=false menang atas '||'), sajadah/rak/tasbih/papan real-clear tapi AABB-blocked, sandal GLB kosong headless (comp preload OK), kotak sengaja tersembunyi (loteng.visible=false), tangga dressing tak pernah terbingkai. (c) shot contrast: 3 cut lemah NYATA (no timeJump -> waiver tidak berlaku) — kamera diukur, kandidat tweak siap. (d) edu: marker 'tangan kiri' di komen S26 (visual direction) mencemari operative clause; hadits ADA verbatim di cutaway. (e) kick#2: motivasi tanpa marker kata. +BARU: world_audit 4x SURFACE_OVERLAP (tanah_timur menelan kali + lantai_diorama kind ground). Rencana 1 putaran: poleOffsets deklaratif (architecture+qa_geometry+world), sightline mouth-skip + single-face-ray warn, toggle bungkus '<=2', komen S26, motivasi kick, 3 tweak kamera, 9 waiver PROP_NEVER_VISIBLE, breakdown split kali + interior_floor + 3 const drift.
+
+- HEAD at writing: `4e247bf`
+
+## 2026-12-10 17:42 WIB — PREFLIGHT v2 start: run preflight resmi remake rombongan-gelap-subuh-v2 (state: world 4e247bf, voice 27bd4a2, waivers cd1a38b)
+
+- HEAD at writing: `4e247bf`
+
 ## 2026-12-10 17:39 WIB — PRE-VIZ R2 re-check: S8/S9 FIXED, S15 improved, S34 marginal — NO 3rd round
 
 - HEAD at writing: `d9488e5`

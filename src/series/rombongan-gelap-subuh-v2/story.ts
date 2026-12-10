@@ -298,10 +298,70 @@ export const ACTING_FLAT_EMOTION_WAIVER = {
 // (beat 7 kamera wider S14, beat 8 plant + beat 13 banding dipecah,
 // beat 19 freeze di-tengah; kamera shot S25 + S37 ikut diperbaiki).
 export const BREAKDOWN_WAIVER = {
-  reason: "Fase 1 remake 2026-12-10 (preseden ep 5 asli): (1) tasbih_tua di atas kotak di LOTENG (interior musala, y 2.6) — model lingkaran gate tidak bisa menyatakan isi bangunan berongga. (2) Pintu + 4 prop jalan story-locked (pintu dinding tipis x -2.5 di luar carriageway; sandal/kembang api/pagar benda kecil di atas permukaan jalan, bukan penghalang) — gate XZ-only buta geometri nyata (Box3 + pre-viz). (3) jemuran_sarung_panjang di teras musala [-8.5, -20.8]: 0.39 m DI DEPAN muka musala (z -21.19), tidak menabrak badan — gate memodelkan musala sebagai lingkaran padat r 2.75. (4) [SILHOUETTE] tasbih/kotak vs lampu_gantung_mushola di beat 15 + 17 — FALSE POSITIVE: tasbih + kotak DI DALAM loteng, tidak terlihat dari kamera luar beat itu; gate proyeksi NDC tanpa oklusi. [SCRIPT_VISUAL_MATCH] + [SPEAKER_FRAMING] TIDAK di-waiver — diperbaiki (beat 7/8/13/19).",
+  reason: "Fase 1 remake 2026-12-10 (preseden ep 5 asli): (1) tasbih_tua di atas kotak di LOTENG (interior musala, y 2.6) — model lingkaran gate tidak bisa menyatakan isi bangunan berongga. (2) Pintu + 4 prop jalan story-locked (pintu dinding tipis x -2.5 di luar carriageway; sandal/kembang api/pagar benda kecil di atas permukaan jalan, bukan penghalang) — gate XZ-only buta geometri nyata (Box3 + pre-viz). (3) jemuran_sarung_panjang — dulu di teras musala [-8.5, -20.8], 0.39 m DI DEPAN muka musala (z -21.19), tidak menabrak badan — gate memodelkan musala sebagai lingkaran padat r 2.75; preflight Fase 2 jemuran PINDAH ke teras rumah lot [-4.6, -2.5] (world.ts:1380) dan tidak lagi menyentuh lingkaran musala sama sekali. (4) [SILHOUETTE] tasbih/kotak vs lampu_gantung_mushola di beat 15 + 17 — FALSE POSITIVE: tasbih + kotak DI DALAM loteng, tidak terlihat dari kamera luar beat itu; gate proyeksi NDC tanpa oklusi. (5) sajadah_gulung — PREFLIGHT Fase 2: breakdown const diperbaiki ke posisi dunia yang SEBENARNYA [-6.3, -22.35] (dulu -20.5, bohong — dunia sudah di -22.35 sejak world build); sajadah bersandar DI MUKA musala yang digeser (front -22.6), 0.25 m di depannya, BUKAN di dalam bangunan — gate memodelkan musala sebagai lingkaran padat r 2.75 sehingga apa pun di muka 'bertabrakan' (dist 1.68 m < 3.22 m), kelas yang sama dengan (3). [SCRIPT_VISUAL_MATCH] + [SPEAKER_FRAMING] TIDAK di-waiver — diperbaiki (beat 7/8/13/19).",
   classes: ["CLEARANCE", "ROAD_RIGHT_OF_WAY", "HAZARD_ZONE", "SILHOUETTE"],
-  props: ["musala", "tasbih_tua", "kotak_loteng", "lampu_gantung_mushola", "pintu_rumah_pak_rt", "sandal_kecil_biru", "sandal_besar_aus", "kembang_api_kecil", "pagar_bambu", "jemuran_sarung_panjang"],
+  props: ["musala", "tasbih_tua", "kotak_loteng", "lampu_gantung_mushola", "pintu_rumah_pak_rt", "sandal_kecil_biru", "sandal_besar_aus", "kembang_api_kecil", "pagar_bambu", "jemuran_sarung_panjang", "sajadah_gulung"],
 };
+
+// [PROP_READABILITY] WAIVER — per-episode, deklarasi preflight Fase 2
+// (preseden pak-rt-yang-nulis-sendiri, PROP_READABILITY_WAIVERS commit
+// 277ed21). Semua 9 entri di bawah TERBUKTI di preflight run 1
+// (probe out/probe_props_v2.mjs + out/probe_props_v2b.mjs, real-mesh
+// raycast + frame pixel count): gate membangun dunia headless TANPA GLB
+// dan TANPA updateScene, lalu raycast AABB (Box3) — bukan mesh nyata —
+// sehingga (a) prop di balik AABB hedge/rumah padat dilaporkan tak
+// terlihat padahal mesh-nya CLEAR, (b) grup GLB kosong dilaporkan tak
+// terlihat padahal GLB di-preload di render nyata. bungkus_kurma TIDAK
+// di-waiver di sini: toggle-nya diperbaiki (world.ts shotId <= 2).
+// sandal_kecil_biru TIDAK bisa di-waiver (check-nya PROP_FEATURE, bukan
+// PROP_NEVER_VISIBLE) — tetap merah, lihat laporan preflight.
+export const PROP_READABILITY_WAIVERS = [
+  {
+    prop: "sandal_besar_aus",
+    check: "PROP_NEVER_VISIBLE",
+    reason: "Headless GLB artifact: gate tidak me-load GLB, grup sandal_besar_aus + sandal_besar_aus_wear terdampar di world origin (0,0,0) tanpa mesh; di render nyata pasangan ini di SANDAL_BESAR_POS [0.5, 0, -11.0] (GLB di-preload, RombonganGelapSubuhV2.tsx:295) dan dibidik macro S23/S24. Verifikasi di stills cloud.",
+  },
+  {
+    prop: "sajadah_gulung",
+    check: "PROP_NEVER_VISIBLE",
+    reason: "False positive AABB: gate-AABB terhalang yard AABB rumah jalan, tapi real-mesh raycast centre/top/bottom CLEAR di S15 f919/f898 (10 frame real-clear, 631 px di S15 f919).",
+  },
+  {
+    prop: "rak_sandal_santri",
+    check: "PROP_NEVER_VISIBLE",
+    reason: "False positive AABB: gate-clear 0 frame, real-mesh CLEAR 5 frame — S4 f178/f203/f227 (151-159 px) dan S32 f2097 / S33 f2106 (258 px di S27).",
+  },
+  {
+    prop: "jemuran_sarung_panjang",
+    check: "PROP_NEVER_VISIBLE",
+    reason: "False positive AABB: real-mesh centre+top CLEAR di S7 f412 (355 px) dan S18 f1035; gate-AABB memblokir semua frame. Prop di teras musala [-4.6, -2.5] (breakdown const diperbaiki preflight).",
+  },
+  {
+    prop: "tangga_cuci_kali",
+    check: "PROP_NEVER_VISIBLE",
+    reason: "Set dressing by design: di tepi timur kali [4.05, 0, -0.8], tidak ada shot yang membingkai tepi timur kali — bukan prop cerita. Kandidat de-registrasi di episode berikut, bukan di sini.",
+  },
+  {
+    prop: "tasbih_tua",
+    check: "PROP_NEVER_VISIBLE",
+    reason: "False positive AABB: gate-AABB terhalang yard AABB; real-mesh centre+top CLEAR di S30 f1879/f1893 (66 px) dan S15 f939 (6 frame real-clear; bottom point menyerempet sill bay-nya sendiri, wajar).",
+  },
+  {
+    prop: "kotak_loteng",
+    check: "PROP_NEVER_VISIBLE",
+    reason: "Sengaja tersembunyi by design: kotak DI DALAM shell musala padat (loteng.visible = false, world.ts updateScene) — misteri semusim, dibuka pas awal Ramadan; yang terlihat episode ini tasbih di atas tutupnya (clue), bukan kotaknya.",
+  },
+  {
+    prop: "papan_subuh",
+    check: "PROP_NEVER_VISIBLE",
+    reason: "False positive AABB: real-mesh centre+top CLEAR di semua 8 frame px>=40 (1072 px di S32 f2097); gate-AABB terhalang grup STREET padahal wStreet.visible=false di shot cutaway.",
+  },
+  {
+    prop: "dudukan_papan",
+    check: "PROP_NEVER_VISIBLE",
+    reason: "Self-occlusion di joint: real ray menyerempet slab dasar rig cutaway sendiri (0.25 m di depan pedestal); papan di komposisi yang sama 1072 px real-clear. Verifikasi pedestal terbaca di bawah papan di stills cloud.",
+  },
+];
 
 // Fase 1 actor/staging positions — SINGLE source of truth (lihat header).
 // breakdown.ts Fase 2 WAJIB memakai nilai ini, jangan redeclare.
@@ -383,7 +443,7 @@ export const KICKS: Kick[] = [
   // TIDAK BOLEH ketutup dissolve dan TIDAK BOLEH mulai <10 frame sebelum
   // akhir video.
   { t: 2.03, amp: 0.04, dur: 6, motivation: "Hook: Pak RT terkejut saat sadar Budi yang naruh kurma — kamera menghentak untuk menjual keterkejutan itu." }, // Punch: "Budi?!" — S2 (f61, sesudah dissolve masuk S2 berakhir f57)
-  { t: 51.47, amp: 0.05, dur: 7, motivation: "Tebakan salah: Pak RT yakin hantu kepala rombongan — kamera menghentak mengikuti gasp yakinnya, tepat sebelum gambar membantahnya." }, // Punch: "Pasti hantu!" — S26 (f1544, sesudah dissolve masuk S26 berakhir f1536; DIGESER dari anchor kata "hantu" +0,07 dtk karena voice riil lebih cepat — kata "hantu" mulai DI DALAM dissolve; kick tetap di dalam kata "hantu")
+  { t: 51.47, amp: 0.05, dur: 7, motivation: "Tebakan salah: Pak RT yakin hantu kepala rombongan — kamera menghentak karena gasp yakinnya, tepat sebelum gambar membantahnya." }, // Punch: "Pasti hantu!" — S26 (f1544, sesudah dissolve masuk S26 berakhir f1536; DIGESER dari anchor kata "hantu" +0,07 dtk karena voice riil lebih cepat — kata "hantu" mulai DI DALAM dissolve; kick tetap di dalam kata "hantu")
   { t: 71.67, amp: 0.05, dur: 7, motivation: "Re-hook: cahaya hantu tiba-tiba ternyata kembang api — kamera menghentak mengikuti reaksi kaget Pak RT." }, // Re-hook punch: "DOR!" — S34 (f2150, sesudah dissolve masuk S34 berakhir f2146; DIGESER dari anchor "DOR!" -0,04 dtk karena voice riil lebih cepat — "DOR!" berakhir DI DALAM dissolve; kick jatuh di awal kata "Cahaya", masih di line L15 yang sama)
 ];
 
@@ -476,7 +536,12 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S3b Budi CU (f175-230): tighter — Budi menunduk malu, mengangguk
       // pelan. L2 berlanjut (narator VO). Perubahan ukuran shot di
       // tengah line = perubahan visual tiap ~3 dtk.
-      return speakerCloseShot({ speakerBase: BUDI_POS, dist: 2.2, fov: 38, sideOffset: 0.6, progress: u, t: f });
+      // sideOffset 0.95 (was 0.6, preflight 2026-12-10): cut 3→4 di bawah
+      // ambang gate (angle 24°) — 0.95 -> angle ~31°, Budi tetap in frame.
+      // 1.1 dan 1.0 dicoba dulu tapi memotong kotak kepala Pak RT (passive
+      // partner) di ujung shot: [PASSIVE_FRAMING_BOX] corner ndc -1.01 /
+      // -0.97 vs limit 0.96; 0.95 menjaga corner di dalam frame.
+      return speakerCloseShot({ speakerBase: BUDI_POS, dist: 2.2, fov: 38, sideOffset: 0.95, progress: u, t: f });
     case 5:
       // S4 Pak RT chuckles CU (f230-382): L3 komedi C1 — "[chuckles]
       // Saya interogasi satu kampung... ternyata anak sembilan tahun!"
@@ -702,11 +767,14 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 26:
       // S21a tebakan salah (f1524-1621): L12 — "[gasps] Pasti hantu
       // kepala rombongan! Garam, CCTV, mana HP saya?!" — kantong garam
-      // di tangan kiri + HP bercahaya di tangan kanan, KEDUANYA TERLIHAT
+      // di genggaman kiri + HP bercahaya di tangan kanan, KEDUANYA TERLIHAT
       // besar di frame (HeldProp custom). DI BACKGROUND SHOT YANG SAMA:
       // lentera bergerak tenang menjauh + gema suara dewasa — bantahan
       // terlihat SEMENTARA dia menebak. Inilah mesin Columbo.
-      return speakerCloseShot({ speakerBase: PAK_RT_FENCE, dist: 2.6, fov: 42, progress: u, t: f });
+      // dist 3.0 (was 2.6, preflight 2026-12-10): cut 26→27 di bawah
+      // ambang gate (size 1.23) — 3.0 -> size 1.44; juga melonggarkan
+      // frame sehingga bantahan latar (lentera) makin terbaca.
+      return speakerCloseShot({ speakerBase: PAK_RT_FENCE, dist: 3.0, fov: 42, progress: u, t: f });
     case 27:
       // S21b tebakan salah tighter (f1621-1707): tighter — garam + HP
       // makin besar di frame; lentera tetap di background. L12
@@ -837,8 +905,11 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S31 FREEZE push-in (f2480-2580): push-in ke deret sandal —
       // frame TERAKHIR = sandal (bukti), bukan wajah generik. L17
       // berlanjut. Last frame = freeze sandal, NO fade.
+      // pos z -8.2 (was -7.5, preflight 2026-12-10): cut 37→38 di bawah
+      // ambang gate (size 1.19) — straight push-in -> size 1.46, deret
+      // sandal tetap in frame di ujung (rowL -0.92, adult 0.92).
       return driftCam(
-        fullCam({ pos: [-1.5, 1.6, -7.5], look: [-0.5, 0.4, -10.5], fov: 44 }),
+        fullCam({ pos: [-1.5, 1.55, -8.2], look: [-0.5, 0.4, -10.5], fov: 44 }),
         u,
         { push: 0.15, fovDelta: -0.5 },
       );

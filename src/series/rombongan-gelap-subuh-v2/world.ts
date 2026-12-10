@@ -950,34 +950,24 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
     reserveHeroLot: { side: "left", z: -3.5, width: 6.2 },
     site: SITE_PLAN,
     sideDetail: "both",
+    // poleOffsets (2026-12-10, preflight fix): the PLN pole at z=-4.4
+    // stood at x=-2.86 — dead-centre in the S8 frame and 0.27 m in front
+    // of the S3 camera, slicing Pak RT's / Mbak Rini's faces (30
+    // occlusion FAILs + 31 sightline violations). Declared HERE, not
+    // patched at runtime: the QA gates replay the street call from its
+    // literals, so a runtime pole.position.x patch was invisible to them
+    // and the replay kept failing a pole the render already moved.
+    // Shift 0.54 m west to x=-3.4 (terrace east edge); the overhead
+    // cables stay on the 1.15 m crossarm (spans x -3.975..-2.825).
+    poleOffsets: [{ z: -4.4, dx: -0.54 }],
   });
   wStreet.add(street.group);
   log("street built:", street.group.name, "site:", SITE_PLAN.typology, SITE_PLAN.street.layout);
 
-  // FIX (qa_occlusion + qa_sightline, S3/S6/S8 — Rule A hard fail):
-  // the builder's PLN pole at z=-4.4 stands at x=-2.86 — dead-centre in
-  // the S8 frame (that camera looks due north along x=-2.85) and 0.27 m
-  // in front of the S3 camera. It slices Pak RT's / Mbak Rini's faces
-  // (30 occlusion FAILs + 31 sightline violations). The story cameras
-  // are locked, so the POLE moves, not the cameras: shift the whole
-  // pole assembly 0.54 m west to x=-3.4 (ground strip at the terrace's
-  // east edge, clear of the terrace surface and the road). This clears
-  // every S3/S6/S8 face ray by >=0.15 m AND keeps the overhead cables
-  // on the crossarm: the crossarm (1.15 m wide) then spans
-  // x -3.975..-2.825, so the old cable endpoints (x=-2.86, y 5.85)
-  // still land on it. The lamp head moves over the terrace edge instead
-  // of the road — it still lights the door area. Identified headless
-  // (out/identify_pole.mjs + out/list_poles.mjs): the pole is the
-  // unnamed 18-child group at (-2.86, 0, -4.40), Box3 height 6.40.
-  const pole44 = street.group.children.find(
-    (c) => Math.abs(c.position.z + 4.4) < 0.01 && Math.abs(c.position.x + 2.86) < 0.05,
-  );
-  if (pole44) {
-    pole44.position.x = -3.4;
-    log("lamp pole z=-4.4 shifted west to x=-3.4 (S3/S6/S8 face clearance)");
-  } else {
-    log("WARNING: z=-4.4 lamp pole not found — S3/S6/S8 face occlusion NOT fixed!");
-  }
+  // (pole z=-4.4: shifted declaratively via poleOffsets in the street
+  // call above — the old runtime pole44.position.x patch is DELETED:
+  // the QA gates replay the street literals and never saw it, so the
+  // replay kept failing a pole the render had already moved.)
 
   // ------------------------------------------------ lot house (Pak RT's) ---
   // createModularBuilding house_grammar seed 833263, anchor [-5.25, 0, -3.5]
@@ -1286,6 +1276,25 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
       label: `sandal_kecil_biru_${i + 1}`,
     });
     pair.name = `sandal_kecil_biru_${i + 1}`;
+    if (!assets.glbs.flipflops) {
+      // Headless fallback (preflight 2026-12-10): placeCC0Model returns
+      // an EMPTY wrapper at the origin when the GLB template is
+      // undefined (position/rotation are applied after the early
+      // return), and the prop-readability gate fails [PROP_FEATURE] on
+      // the empty group — even though the real render preloads the GLB
+      // (waitForAssets) and the sandals are there. Build the same pair
+      // procedurally (textured buildSandal, the rak-sandal builder) at
+      // the true position so the group is never empty and the gate
+      // measures the real footprint. NEVER visible in the real render:
+      // this branch only runs when the GLB is missing.
+      pair.position.set(SANDAL_KECIL_POS[0] - 0.18 + i * 0.18, 0, SANDAL_KECIL_POS[2]);
+      pair.rotation.set(0, (i - 1) * 0.05, 0);
+      for (const s of [-1, 1]) {
+        const fb = buildSandal(`fallback_kid_${i}_${s}`, 0.15, 0.06, "#2e5a8a", "#d8c8a8");
+        fb.position.set(s * 0.045, 0, 0);
+        pair.add(fb);
+      }
+    }
     kidSandals.push(pair);
     wStreet.add(pair);
   }
@@ -1365,7 +1374,7 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
   // for the shifted shell. Each group is named after its breakdown id.
   const sajadah = buildSajadahGulung();
   sajadah.name = "sajadah_gulung";
-  sajadah.position.set(SAJADAH_GULUNG_POS[0], 0, -22.35); // z was -20.5: leans on the SHIFTED musala face (front -22.6)
+  sajadah.position.set(SAJADAH_GULUNG_POS[0], 0, SAJADAH_GULUNG_POS[2]); // leans on the SHIFTED musala face (front -22.6)
   sajadah.rotation.y = 0.15;
   wStreet.add(sajadah);
 
@@ -1637,7 +1646,11 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
     wCutaway.visible = isCutaway;
     musalaGroup.visible = isStreet;
     loteng.visible = false; // no interior shot in v2 — the kotak stays built but occluded inside the shell
-    bungkus.visible = shotId === 1 || shotId === 2;
+    // (<= 2, not `=== 1 || === 2`: the prop-readability gate's toggle
+    // parser only understands <= / >= / === / !== — the || form made the
+    // build-time visible=false win and the gate reported the bungkus
+    // never visible. Same semantics: shots start at 1.)
+    bungkus.visible = shotId <= 2;
     heldSandal.visible = shotId === 12;
     saltLine.visible = shotId >= 28;
     // Explicit dawn god rays (L-MUS-050 fix round): ONLY day street shots

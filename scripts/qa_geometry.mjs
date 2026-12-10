@@ -195,6 +195,17 @@ export function parseStreetCalls(worldTxt) {
       const width = (lotM[1].match(/width:\s*([\d.]+)/) || [])[1];
       if (side && z !== undefined) reserveHeroLot = { side, z: Number(z), width: width ? Number(width) : 6.2 };
     }
+    // poleOffsets: `poleOffsets: [{ z: -4.4, dx: -0.54 }, ...]` — per-pole
+    // lateral shifts declared in the street call (2026-12-10; see
+    // architecture.ts). Without this the replay used the unshifted pole
+    // and failed faces the render had already cleared.
+    let poleOffsets = null;
+    const poM = block.match(/poleOffsets:\s*\[([\s\S]*?)\]/);
+    if (poM) {
+      const parsed = [...poM[1].matchAll(/\{\s*z:\s*(-?[\d.]+)\s*,\s*dx:\s*(-?[\d.]+)\s*\}/g)]
+        .map((mm) => ({ z: Number(mm[1]), dx: Number(mm[2]) }));
+      if (parsed.length) poleOffsets = parsed;
+    }
     const assignRe = /\b(\w+)\s*=\s*createVillageStreet\s*\(/g;
     let varName = null;
     for (const am of worldTxt.matchAll(assignRe)) { if (am.index < m.index) varName = am[1]; else break; }
@@ -221,6 +232,7 @@ export function parseStreetCalls(worldTxt) {
       plazaExtraM: numField("plazaExtraM") ?? undefined,
       edgeLeft: str("edgeLeft") ?? undefined, edgeRight: str("edgeRight") ?? undefined,
       sideDetail: str("sideDetail") || "none", offset, customPaletteIdent: palIdent,
+      poleOffsets: poleOffsets ?? undefined,
       hasSite: /site:\s*SITE_PLAN/.test(block),
     });
   }
@@ -395,6 +407,7 @@ function _buildModelUncached(worldPath) {
           widthProfile: st.widthProfile, plazaAt: st.plazaAt, plazaLenM: st.plazaLenM,
           plazaExtraM: st.plazaExtraM, withDrainGutter: st.withDrainGutter,
           reserveHeroLot: st.reserveHeroLot ?? undefined,
+          poleOffsets: st.poleOffsets ?? undefined,
           edgeLeft: st.edgeLeft, edgeRight: st.edgeRight,
           sideDetail: st.sideDetail !== "none" ? st.sideDetail : undefined,
           customPalette: customPalette ?? undefined,
