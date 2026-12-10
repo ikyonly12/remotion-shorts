@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 22:21 WIB — N-4 PROP_ASSEMBLY gate built
+
+- HEAD at writing: `2e1cf3c`
+
+Built scripts/qa_prop_assembly.mjs (commit c21a2cd, pushed). [PROP_ASSEMBLY_DETACHED] FAIL when a child part anchor projects > max(child screen radius, 5% frame width) from its parent anchor in the prop's subject shots, or child in frame while parent out of frame. Undeclared multi-part props WARN [PROP_ASSEMBLY_UNKNOWN] only. Self-test 10/10: R1-11 negative fixture FAILs (S35 burst 238.8 px vs limit 109.4 px, all 5 u samples); HEAD tree PASS (0 FAIL, 2 WARN: kembang_api_kecil + lampu_gantung_mushola still declare no parts). parts: schema documented in gate header; NO episode file migrated. Not wired into preflight_unified.mjs (separate step).
+
 ## 2026-12-10 22:20 WIB — W-3 [VERIFY_NO_SKIP] gate baru + patch preflight
 
 - HEAD at writing: `c21a2cd`
