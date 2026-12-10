@@ -1,0 +1,10 @@
+{
+  "area": "series-rombongan-v2",
+  "owner": "muse",
+  "paths": [
+    "src/series/rombongan-gelap-subuh-v2/"
+  ],
+  "since": "2026-12-10T07:38:58Z",
+  "expires": "2026-12-12T07:38:58Z",
+  "note": "Remake ep 5 rombongan-gelap-subuh (user 2026-12-10 14:34 WIB) — Fase 1 cerita: story.ts + breakdown.ts + SCRIPT.md + FORMAT.json di folder baru"
+}
