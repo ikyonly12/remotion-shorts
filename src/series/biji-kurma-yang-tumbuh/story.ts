@@ -187,6 +187,16 @@ export const ACTING_WPS_WAIVER = {
 };
 
 
+// [ACTING_GAP] WAIVER — per-episode, deklarasi Fase 2 (preseden
+// [ACTING_WPS] di atas + preseden remake rombongan-gelap-subuh-v2).
+// 4 jeda di bawah adalah beat VISUAL yang disetujui user (bukan dead air
+// yang terlewat): macro tunas, ngumpet, macro kotak, ekor cutaway.
+// Gate melaporkan [ACTING_GAP WAIVED] dengan alasan ini, bukan PASS
+// diam-diam; max_gap 0,8 dtk TIDAK diubah.
+export const ACTING_GAP_WAIVER = {
+  reason: "4 jeda sunyi SENGAJA (true silence, diukur dari words.json RIIL): macro tunas Clue 1 3,34 dtk + ngumpet visual 2,84 dtk + macro kotak loteng 2,34 dtk + ekor cutaway dalil 1,82 dtk — beat VISUAL (clue harus KELIHATAN tanpa narasi menimpanya; user 2026-12-10 13:09-13:20 WIB: visual yang bener, adegan jelas, durasi boleh sampai 120 dtk; user 2026-12-10 02:44 WIB: teks hadits ditahan supaya sempat dibaca). Mengisi jeda dengan narasi = telling-over-showing yang user kondem; memangkasnya = membatalkan keterbacaan clue. max_gap 0,8 dtk TIDAK diubah.",
+};
+
 // [VARIETY — FINALE CONTINUITY] — keputusan parent 2026-12-10 (bukan
 // silent pass): HOOK cold_dialogue + NARRATOR id_male_doc SAMA dengan
 // rombongan-gelap-subuh-v2 DENGAN SENGAJA — episode ini penutup Rajab
