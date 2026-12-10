@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 22:31 WIB — N-5 [TEXT_OCCLUDED] gate built (ab03fa7)
+
+- HEAD at writing: `1533a31`
+
+scripts/qa_text_occluded.mjs (954 lines, new file, NOT wired to preflight_unified.mjs). Raycast camera->5x3 grid on every 3D text plane (signBoardTex/makeLabel/kind:text heroProps); FAIL [TEXT_OCCLUDED] when any ray hits a nearer box first (buildModel AABBs + parsed raffia strands). Self-test 16/16: synthetic R2-3 fixture FAILs pre-fix (0.37m strands) / PASSes fixed (0.24m); HEAD v2 PASS (55 samples, 0 FAIL); real pre-fix tree 3198a5a FAILs S1 (23 FAILs, all R2-3 label-vs-raffia). Key finding: spec literal 4-corners+centre sampling MISSES R2-3 (probe 0/5) — strands cross the label top edge — so the gate samples a 5x3 grid that includes those 5 points. Scratch fixture kept at ~/workspace/scratch-workflow/r2-prefix (sparse 3198a5a extract, 2.2M). Lock gate-text-occluded released.
+
 ## 2026-12-10 22:29 WIB — N-1 [SUBTITLE_COVERS_FACE] gate built (a78346d)
 
 - HEAD at writing: `a78346d`
