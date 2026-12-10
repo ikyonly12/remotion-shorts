@@ -1,0 +1,10 @@
+{
+  "area": "gate-subtitle-face",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_subtitle_face.mjs"
+  ],
+  "since": "2026-12-10T15:17:32Z",
+  "expires": "2026-12-12T15:17:32Z",
+  "note": "N-1 SUBTITLE_COVERS_FACE"
+}
