@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 03:48 WIB — Ep2 tasbih-yang-buram: fix round R4 (proof set: wajah keluar frame S10/S23) + re-proof
+
+- HEAD at writing: `c3b558a`
+
+R4 (2026-12-11, 1x revisi QA): proof set 9 frame (runs 48640873193/48640872454, qa_stills PIXEL PASS) membuktikan 2 cacat RIIL: S10 wajah Adi setengah keluar frame bawah (s_686) + S23 hanya puncak kepala (s_1669) di MCU pembicara. AKAR: speakerCloseShot default headHeight 1.48 = BERDIRI; Adi/Ayah DUDUK (1,1/1,3) — 7 call tanpa headHeight membidik 0,2-0,4 m di atas wajah; DoF stops SUDAH pakai tinggi duduk (bukti kameranya yang salah). Fix: (1) headHeight di 7 call story.ts (S1 1,3; S2/S3/S10/S23/S26 1,1; S13 1,3; Kang Udin/Bu Ratna berdiri dibiarkan); (2) headHeight dideklarasikan di SEMUA speakingActor/passiveActors Adi/Ayah di breakdown.ts (25 deklarasi — R2 hanya menambal 4 beat, model gate vs kamera menyimpang); (3) S6 look y 1,0 -> 1,05 (percobaan 0,9 salah arah, corner 0,97 -> 1,25; wajah ternyata SUDAH di frame S6 sebagian besar shot, hanya mahkota tipis di ujung push-in — beatIntent beat 4 dikoreksi). GAP GATE (dilaporkan, bukan di-fix di sini): [SPEAKER/PASSIVE_FRAMING_BOX] memakai headHeight deklarasi breakdown, bukan param riil kamera story.ts — itulah kenapa gate PASS sementara render rusak; [PASSIVE_FRAMING_BOX] tidak bisa di-waive (parseViolationScope fail-closed, props null). Verifikasi: tsc 0; qa_breakdown PASS (199 waived, 0 framing); qa_blueprint PASS; qa_shot_contrast PASS; qa_occlusion 0 fail; qa_ndc_subject tetap 5 FAIL S6 saja (gap gate 2D HeldProp, sudah didokumentasikan). Frame lain proof set: S1 hook OK (CU ketat, subtitle menimpa mata — dicatat), S9 macro manik OK, S15 wide OK (god ray + tikar + 2 karakter), S16/S17 teras OK (Kang Udin terlihat lewat pintu terbuka, sandal Mint biru kelihatan), S25 foto HP OK (baju BIRU terbaca), S29 freeze tasbih OK tapi gelap + dinding kosong dominan (dicatat buat Stage 6.5). Commit + push R4, re-dispatch proof-stills buat verifikasi S10/S23/S6.
+
 ## 2026-12-11 03:47 WIB — Ep6 lampu-pos-ronda: integrasi fix round — preflight 28/41 -> 36/41, anti-laziness PASS
 
 - HEAD at writing: `27ad1d7`

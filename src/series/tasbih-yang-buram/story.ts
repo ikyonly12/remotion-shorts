@@ -375,20 +375,32 @@ export function cameraFor(shotId: number, f: number): Cam {
 
   switch (shotId) {
     case 1:
+      // [ROOT FIX 2026-12-11 (MUS, proof set R4)] speakerCloseShot
+      // default headHeight 1.48 = BERDIRI; Adi DUDUK (kepala 1,1) dan
+      // Ayah DUDUK (kepala 1,3). 7 call tanpa headHeight (S1, S2, S3,
+      // S10, S13, S23, S26) membidik 0,2-0,4 m DI ATAS wajah: S10
+      // wajah setengah keluar frame, S23 hanya puncak kepala
+      // (proof s_686 / s_1669). DoF stops SUDAH pakai tinggi duduk
+      // (Adi 1,15 / Ayah 1,3) — kameranya yang salah, bukan DoF.
+      // Kang Udin + Bu Ratna BERDIRI (1,48) — call mereka dibiarkan.
+      // GAP GATE (dilaporkan ke koordinator, bukan di-fix di sini):
+      // [SPEAKER/PASSIVE_FRAMING_BOX] tidak menangkap ini karena
+      // model gate memakai headHeight deklarasi breakdown, bukan
+      // param riil yang dipakai kamera di story.ts.
       // S1 HOOK (f0-89): Ayah MCU — "[sighs] Kamu beneran nggak ngambil,
       // Di?" — detik 0-3 NOL tulisan di layar: tanpa overlay, tanpa
       // teks, tanpa tipografi. Hook visual + suara saja. Ayah duduk di
       // tikar, menatap Adi; Adi (punggung, tepi frame) terlihat.
-      return speakerCloseShot({ speakerBase: AYAH_POS, dist: 2.2, fov: 40, progress: u, t: f });
+      return speakerCloseShot({ speakerBase: AYAH_POS, headHeight: 1.3, dist: 2.2, fov: 40, progress: u, t: f });
     case 2:
       // S2 Adi MCU (f89-138): L2 awal — "[whispers] Nggak, Yah.
       // Sumpah, aku nggak ngambil apa-apa." — Adi menatap ayahnya,
       // suara pelan, takut tapi tegas.
-      return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.4, fov: 42, progress: u, t: f });
+      return speakerCloseShot({ speakerBase: ADI_POS, headHeight: 1.1, dist: 2.4, fov: 42, progress: u, t: f });
     case 3:
       // S3 Adi tighter CU (f138-187): L2 berlanjut (ekor line) — sisi
       // berlawanan dari S2, lebih dekat; mata Adi berkaca-kaca.
-      return speakerCloseShot({ speakerBase: ADI_POS, dist: 1.85, fov: 38, sideOffset: -1.0, progress: u, t: f });
+      return speakerCloseShot({ speakerBase: ADI_POS, headHeight: 1.1, dist: 1.85, fov: 38, sideOffset: -1.0, progress: u, t: f });
     case 4:
       // S4 WIDE kontrakan (f187-256): L3 narator VO awal — "Hari
       // pertama, siang itu. Adi pulang dari musala dengan satu barang
@@ -410,8 +422,20 @@ export function cameraFor(shotId: number, f: number): Cam {
       // nemu di lantai musala, dekat kotak amal." — CU tangan Adi
       // mengulurkan tasbih; Ayah di latar buram. Tasbih BERTEKSTUR
       // (manik kayu coklat, bukan bola mulus).
+      // LOOK 2026-12-11 (MUS, proof set R4): look y 1,0 → 1,05.
+      // Percobaan pertama (look 0,9) SALAH ARAH: menurunkan look
+      // mendorong kepala Adi makin KELUAR atas (corner 0,97 → 1,25).
+      // Kenyataannya wajah Adi SUDAH di frame S6 di sebagian besar
+      // shot (gate: head centre in frame di u=0/0,5; hanya mahkota
+      // yang tipis 0,01 di u=0,99 saat push-in) — beatIntent lama
+      // ("wajah SENGAJA tidak di-frame") tidak sesuai render. Menaikkan
+      // look 0,05 m menahan mahkota tetap di dalam frame sepanjang
+      // push-in (corner ~0,87) sementara tasbih di tangan hanya turun
+      // ~0,1 ndc. Subjek tetap tangan + tasbih; wajah di tepi atas
+      // hanya konteks siapa yang mengulurkan. beatIntent beat 4
+      // diperbarui mengikuti fakta ini.
       return driftCam(
-        fullCam({ pos: [0.6, 1.3, -0.2], look: [0.1, 1.0, -1.2], fov: 40 }),
+        fullCam({ pos: [0.6, 1.3, -0.2], look: [0.1, 1.05, -1.2], fov: 40 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -469,7 +493,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S10 Adi CU (f636-737): L6 — "[sighs] Hurufnya nggak kebaca,
       // Yah. Kecil banget." — Adi mengintip manik dari dekat, lalu
       // menggeleng.
-      return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.2, fov: 40, progress: u, t: f });
+      return speakerCloseShot({ speakerBase: ADI_POS, headHeight: 1.1, dist: 2.2, fov: 40, progress: u, t: f });
     case 11:
       // S11 Two-shot Adi + Ayah (f737-792): L7 celah 1 awal — "Huruf
       // di tasbih ini buram." — dua orang di meja kecil, lampu di atas
@@ -499,7 +523,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       // pemilik kontrakan udah datang." — Ayah memegang amplop, wajah
       // berat; surat/amplop BERTEKSTUR (kertas, bukan bidang putih
       // polos).
-      return speakerCloseShot({ speakerBase: AYAH_POS, dist: 2.4, fov: 42, sideOffset: 0.8, progress: u, t: f });
+      return speakerCloseShot({ speakerBase: AYAH_POS, headHeight: 1.3, dist: 2.4, fov: 42, sideOffset: 0.8, progress: u, t: f });
     case 14:
       // S14 CU surat dinding (f922-997): L8 berlanjut — "Kita
       // nunggak dua bulan." — amplop + kertas tertempel di dinding
@@ -606,7 +630,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       // vs S22 ~x1,45; S23->S24 tetap lolos (S24 wide width 2,22 vs
       // S23 akhir ~1,08 -> ~x2,05). Kepala Adi muat (frame vertikal
       // ~1,14 m di subjek).
-      return speakerCloseShot({ speakerBase: ADI_POS, dist: 1.55, fov: 34, progress: u, t: f });
+      return speakerCloseShot({ speakerBase: ADI_POS, headHeight: 1.1, dist: 1.55, fov: 34, progress: u, t: f });
     case 24:
       // S24 Adi wider (f1694-1744): L14 berlanjut — "Aku pakai baju
       // biru kemarin." — wider, Adi menunjuk bajunya sendiri; baju
@@ -631,7 +655,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S26 Adi MCU celah 3 (f1861-1913): L16 awal — "[sighs] Bukti apa
       // yang harus aku cari selanjutnya?" — Adi menatap tasbih di
       // tangannya, lalu ke kamera; pertanyaan CTA, tanpa fakta baru.
-      return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.2, fov: 40, sideOffset: 0.8, progress: u, t: f });
+      return speakerCloseShot({ speakerBase: ADI_POS, headHeight: 1.1, dist: 2.2, fov: 40, sideOffset: 0.8, progress: u, t: f });
     case 27:
       // S27 Adi tighter + tasbih (f1913-1965): L16 berlanjut (ekor) —
       // tighter CU, tasbih di tepi bawah frame; Adi menggenggamnya.

@@ -207,26 +207,37 @@ export const LOCATIONS: LocationBible[] = [
 
 const SIANG = { timeOfDay: "midday" as const, weather: "clear" as const, tone: "warm" as const, indoor: true as const };
 
+// [HEADHEIGHT RULE 2026-12-11 (MUS, proof set R4)] Adi DUDUK (kepala
+// 1,1) dan Ayah DUDUK (kepala 1,3) di SELURUH episode — headHeight ini
+// dideklarasikan di SETIAP speakingActor/passiveActors mereka, bukan
+// per-beat whack-a-mole. Alasan: gate [SPEAKER/PASSIVE_FRAMING_BOX]
+// memodelkan kepala dari field ini (default 1,48 = berdiri); kamera
+// story.ts JUGA memakai headHeight yang sama (speakerCloseShot +
+// overShoulderShot). Kalau keduanya tidak sama-sama 1,1/1,3, model
+// gate dan kamera riil menyimpang — R2 hanya menambal 4 beat, R4
+// menambal sisanya setelah proof set membuktikan S10/S23 wajah keluar
+// frame (kamera membidik 1,48) sementara gate PASS (model 1,48).
+// Kang Udin + Bu Ratna BERDIRI — mereka tetap default 1,48.
 export const STORY_BEATS: StoryBeat[] = [
   {
     id: 1, label: "Hook — Kamu Beneran Nggak Ngambil, Di?", locationId: "kontrakan_adi", mood: SIANG,
     camera: { pos: [-1.02, 1.4, 1.4], look: [-1.27, 1.32, -0.8], fov: 40, roll: 0 }, // S1 Ayah MCU u=0 (speakerCloseShot dist 2,2)
     beatIntent: "HOOK detik 0–3 (S1): Ayah MCU — '[sighs] Kamu beneran nggak ngambil, Di?' — NOL tulisan di layar (tanpa overlay/teks/tipografi). Ayah duduk di tikar menatap Adi; Adi hanya punggung di tepi frame.",
-    speakingActor: { id: "ayah", pos: AYAH_POS, isDialogue: true },
+    speakingActor: { id: "ayah", pos: AYAH_POS, isDialogue: true, headHeight: 1.3 },
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { ayah: "tanya_pelan", adi: "membeku" },
-    passiveActors: [{ id: "adi", pos: ADI_POS }],
+    passiveActors: [{ id: "adi", pos: ADI_POS, headHeight: 1.1 }],
   },
   {
     id: 2, label: "Adi Menjawab — Sumpah, Nggak Ngambil", locationId: "kontrakan_adi", mood: SIANG,
     camera: { pos: [0.28, 1.4, 1.2], look: [0.03, 1.32, -1.2], fov: 42, roll: 0 }, // S2 Adi MCU u=0 (dist 2,4; S3 tighter CU sisi berlawanan)
     beatIntent: "JAWABAN (S2–S3): Adi (v3) '[whispers] Nggak, Yah. Sumpah, aku nggak ngambil apa-apa.' — S2 MCU, S3 tighter CU sisi berlawanan, mata berkaca-kaca. Ayah mendengarkan.",
-    speakingActor: { id: "adi", pos: ADI_POS, isDialogue: true },
+    speakingActor: { id: "adi", pos: ADI_POS, isDialogue: true, headHeight: 1.1 },
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { adi: "takut_tegas", ayah: "mendengar" },
-    passiveActors: [{ id: "ayah", pos: AYAH_POS }],
+    passiveActors: [{ id: "ayah", pos: AYAH_POS, headHeight: 1.3 }],
   },
   {
     id: 3, label: "Narator — Hari Pertama, Satu Barang di Saku", locationId: "kontrakan_adi", mood: SIANG,
@@ -235,16 +246,16 @@ export const STORY_BEATS: StoryBeat[] = [
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { adi: "merogoh_saku", ayah: "duduk" },
-    passiveActors: [{ id: "adi", pos: ADI_POS, headHeight: 1.1 }, { id: "ayah", pos: AYAH_POS }], // Adi DUDUK di lantai (anak 12 thn) — kepala RIIL ~1,1 m (S5 speakerCloseShot headHeight 1.1), BUKAN default berdiri 1,48 (gate [PASSIVE_FRAMING_BOX] membaca field ini; preseden penutup L-035)
+    passiveActors: [{ id: "adi", pos: ADI_POS, headHeight: 1.1 }, { id: "ayah", pos: AYAH_POS, headHeight: 1.3 }], // Adi DUDUK di lantai (anak 12 thn) — kepala RIIL ~1,1 m (S5 speakerCloseShot headHeight 1.1), BUKAN default berdiri 1,48 (gate [PASSIVE_FRAMING_BOX] membaca field ini; preseden penutup L-035)
   },
   {
     id: 4, label: "Tasbih Diulurkan — Nemu di Lantai Musala", locationId: "kontrakan_adi", mood: SIANG,
     camera: { pos: [0.6, 1.3, -0.2], look: [0.1, 1.0, -1.2], fov: 40, roll: 0 }, // S6 CU tangan u=0 (S7 OTS ke Ayah)
-    beatIntent: "BUKTI PERTAMA (S6–S7): Adi 'Ini tasbihnya. Aku nemu di lantai musala, dekat kotak amal.' — S6 CU tangan Adi mengulurkan tasbih (2D HeldProp, BERTEKSTUR); S7 OTS dari bahu Adi, Ayah menerima tasbih (2D), mengerutkan dahi. Tasbih TIDAK tertutup Ayah. TIDAK ADA speakingActor di beat ini: wajah Adi SENGAJA tidak di-frame (S6 insert tangan + S7 OTS punggung — suara di atas insert, bukan cacat framing; [SPEAKER_FRAMING] hanya berlaku bila pembicara di-frame).",
+    beatIntent: "BUKTI PERTAMA (S6–S7): Adi 'Ini tasbihnya. Aku nemu di lantai musala, dekat kotak amal.' — S6 CU tangan Adi mengulurkan tasbih (2D HeldProp, BERTEKSTUR); S7 OTS dari bahu Adi, Ayah menerima tasbih (2D), mengerutkan dahi. Tasbih TIDAK tertutup Ayah. TIDAK ADA speakingActor di beat ini: S6 CU tangan (wajah Adi terlihat di tepi atas frame — bukan subjek; subjek tetap tangan + tasbih) + S7 OTS punggung — suara di atas insert, bukan cacat framing; [SPEAKER_FRAMING] hanya berlaku bila pembicara di-frame. (Koreksi R4 2026-12-11: beatIntent lama bilang wajah SENGAJA tidak di-frame, tapi render + gate membuktikan wajah memang di frame S6 di sebagian besar shot — hanya mahkota yang tipis di ujung push-in, diperbaiki look S6 y 1,05.)",
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { adi: "mengulur_tasbih", ayah: "menerima" },
-    passiveActors: [{ id: "adi", pos: ADI_POS }, { id: "ayah", pos: AYAH_POS, headHeight: 1.3 }], // Ayah DUDUK di tikar — kepala RIIL ~1,3 m (DoF focus S7 1,3), BUKAN default berdiri 1,48 ([PASSIVE_FRAMING_BOX] S7)
+    passiveActors: [{ id: "adi", pos: ADI_POS, headHeight: 1.1 }, { id: "ayah", pos: AYAH_POS, headHeight: 1.3 }], // Ayah DUDUK di tikar — kepala RIIL ~1,3 m (DoF focus S7 1,3), BUKAN default berdiri 1,48 ([PASSIVE_FRAMING_BOX] S7)
   },
   {
     id: 5, label: "Clue 1 — Macro Tasbih Sunyi", locationId: "kontrakan_adi", mood: SIANG,
@@ -268,11 +279,11 @@ export const STORY_BEATS: StoryBeat[] = [
     id: 7, label: "Adi Mengintip — Hurufnya Nggak Kebaca", locationId: "kontrakan_adi", mood: SIANG,
     camera: { pos: [0.28, 1.4, 1.0], look: [0.03, 1.32, -1.2], fov: 40, roll: 0 }, // S10 Adi CU u=0 (dist 2,2)
     beatIntent: "REAKSI (S10): Adi '[sighs] Hurufnya nggak kebaca, Yah. Kecil banget.' — CU mengintip manik dari dekat, lalu menggeleng.",
-    speakingActor: { id: "adi", pos: ADI_POS, isDialogue: true },
+    speakingActor: { id: "adi", pos: ADI_POS, isDialogue: true, headHeight: 1.1 },
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { adi: "mengintip_kecewa", ayah: "mendengar" },
-    passiveActors: [{ id: "ayah", pos: AYAH_POS }],
+    passiveActors: [{ id: "ayah", pos: AYAH_POS, headHeight: 1.3 }],
   },
   {
     id: 8, label: "Celah 1 — Di Bawah Lampu, Mungkin Terbaca", locationId: "kontrakan_adi", mood: SIANG,
@@ -282,17 +293,17 @@ export const STORY_BEATS: StoryBeat[] = [
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { adi: "duduk", ayah: "duduk" },
-    passiveActors: [{ id: "adi", pos: ADI_POS }, { id: "ayah", pos: AYAH_POS }],
+    passiveActors: [{ id: "adi", pos: ADI_POS, headHeight: 1.1 }, { id: "ayah", pos: AYAH_POS, headHeight: 1.3 }],
   },
   {
     id: 9, label: "Tanam — Surat Pemilik Kontrakan, Nunggak Dua Bulan", locationId: "kontrakan_adi", mood: SIANG,
     camera: { pos: [-0.5, 1.4, 1.6], look: [-1.2, 1.32, -0.8], fov: 42, roll: 0 }, // S13 Ayah MCU u=0 (dist 2,4, side +0,8; S14 CU surat dinding)
     beatIntent: "TANAM (S13–S14): Ayah '[sighs] Surat dari pemilik kontrakan udah datang. Kita nunggak dua bulan.' — S13 MCU Ayah memegang amplop (2D HeldProp), wajah berat (surat dinding TIDAK di frame S13 — terukur 26° off-axis — BUKAN cacat: surat dinding DIUNGKAP di S14); S14 CU amplop + kertas di dinding barat (teks TIDAK perlu terbaca). Rumah terancam hilang.",
-    speakingActor: { id: "ayah", pos: AYAH_POS, isDialogue: true },
+    speakingActor: { id: "ayah", pos: AYAH_POS, isDialogue: true, headHeight: 1.3 },
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { ayah: "berat_surat", adi: "mendengar" },
-    passiveActors: [{ id: "adi", pos: ADI_POS }],
+    passiveActors: [{ id: "adi", pos: ADI_POS, headHeight: 1.1 }],
   },
   {
     id: 10, label: "Narator — Kontrakan Ini Sempit", locationId: "kontrakan_adi", mood: SIANG,
@@ -301,7 +312,7 @@ export const STORY_BEATS: StoryBeat[] = [
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { adi: "duduk", ayah: "duduk" },
-    passiveActors: [{ id: "adi", pos: ADI_POS }, { id: "ayah", pos: AYAH_POS }],
+    passiveActors: [{ id: "adi", pos: ADI_POS, headHeight: 1.1 }, { id: "ayah", pos: AYAH_POS, headHeight: 1.3 }],
   },
   {
     id: 11, label: "Kang Udin Masuk — Adi Nggak Bohong", locationId: "kontrakan_adi", mood: SIANG,
@@ -311,7 +322,7 @@ export const STORY_BEATS: StoryBeat[] = [
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { kang_udin: "tegas_masuk", adi: "duduk", ayah: "duduk" },
-    passiveActors: [{ id: "adi", pos: ADI_POS }, { id: "ayah", pos: AYAH_POS }],
+    passiveActors: [{ id: "adi", pos: ADI_POS, headHeight: 1.1 }, { id: "ayah", pos: AYAH_POS, headHeight: 1.3 }],
     actorMotions: [{ id: "kang_udin", mode: "walk", from: [2.0, 0, 2.5], to: [1.6, 0, 1.4], durationSec: 2.9 }],
     doorClearances: [{ actorId: "kang_udin", actorPos: KANG_UDIN_POS, doorHinge: [0.9, 0, 2.5], doorWidth: 0.8 }],
   },
@@ -323,7 +334,7 @@ export const STORY_BEATS: StoryBeat[] = [
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { kang_udin: "yakin_menatap", adi: "duduk", ayah: "duduk" },
-    passiveActors: [{ id: "adi", pos: ADI_POS }, { id: "ayah", pos: AYAH_POS }],
+    passiveActors: [{ id: "adi", pos: ADI_POS, headHeight: 1.1 }, { id: "ayah", pos: AYAH_POS, headHeight: 1.3 }],
   },
   {
     id: 13, label: "Bu Ratna Mengejek — Mantan Pemabuk Itu?", locationId: "kontrakan_adi", mood: SIANG,
@@ -333,7 +344,7 @@ export const STORY_BEATS: StoryBeat[] = [
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { bu_ratna: "mengejek", adi: "duduk", ayah: "duduk" },
-    passiveActors: [{ id: "adi", pos: ADI_POS }, { id: "ayah", pos: AYAH_POS }],
+    passiveActors: [{ id: "adi", pos: ADI_POS, headHeight: 1.1 }, { id: "ayah", pos: AYAH_POS, headHeight: 1.3 }],
   },
   {
     id: 14, label: "Recall — Baju Adi di Episode 1 Warna Apa?", locationId: "kontrakan_adi", mood: SIANG,
@@ -342,17 +353,17 @@ export const STORY_BEATS: StoryBeat[] = [
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { adi: "duduk", ayah: "duduk" },
-    passiveActors: [{ id: "adi", pos: ADI_POS, headHeight: 1.1 }, { id: "ayah", pos: AYAH_POS }], // S22 tilt-down ke baju — kepala Adi DUDUK ~1,1 m (DoF focus S22 1,0–1,15), BUKAN default berdiri 1,48 ([PASSIVE_FRAMING_BOX] S22; mahkota kepala memang di tepi atas frame karena kamera menunduk ke baju — subjek shot ini baju, bukan wajah)
+    passiveActors: [{ id: "adi", pos: ADI_POS, headHeight: 1.1 }, { id: "ayah", pos: AYAH_POS, headHeight: 1.3 }], // S22 tilt-down ke baju — kepala Adi DUDUK ~1,1 m (DoF focus S22 1,0–1,15), BUKAN default berdiri 1,48 ([PASSIVE_FRAMING_BOX] S22; mahkota kepala memang di tepi atas frame karena kamera menunduk ke baju — subjek shot ini baju, bukan wajah)
   },
   {
     id: 15, label: "Bantahan — Baju Biru", locationId: "kontrakan_adi", mood: SIANG,
     camera: { pos: [0.28, 1.4, 1.0], look: [0.03, 1.32, -1.2], fov: 40, roll: 0 }, // S23 Adi MCU u=0 (dist 2,2; S24 wider menunjuk baju)
     beatIntent: "BANTAHAN TERLIHAT (S23–S24): Adi 'Baju biru. Aku pakai baju biru kemarin.' — S23 MCU singkat yakin; S24 wider, Adi menunjuk bajunya sendiri (baju biru BERTEKSTUR jelas). Klaim 'baju merah' (saksi palsu) dibantah gambar di shot yang SAMA dengan narasi bantahan.",
-    speakingActor: { id: "adi", pos: ADI_POS, isDialogue: true },
+    speakingActor: { id: "adi", pos: ADI_POS, isDialogue: true, headHeight: 1.1 },
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { adi: "menunjuk_baju", ayah: "mendengar" },
-    passiveActors: [{ id: "ayah", pos: AYAH_POS }],
+    passiveActors: [{ id: "ayah", pos: AYAH_POS, headHeight: 1.3 }],
   },
   {
     id: 16, label: "Bukti Foto — Foto Warga Menunjukkan Biru", locationId: "kontrakan_adi", mood: SIANG,
@@ -371,7 +382,7 @@ export const STORY_BEATS: StoryBeat[] = [
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { adi: "bertanya_cta", ayah: "mendengar" },
-    passiveActors: [{ id: "ayah", pos: AYAH_POS }],
+    passiveActors: [{ id: "ayah", pos: AYAH_POS, headHeight: 1.3 }],
   },
   {
     id: 18, label: "Penutup — Sidang Tinggal Dua Hari, Tasbih Masih Buram", locationId: "kontrakan_adi", mood: SIANG,
@@ -380,7 +391,7 @@ export const STORY_BEATS: StoryBeat[] = [
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { adi: "berlutut_tasbih", ayah: "duduk", kang_udin: "duduk" },
-    passiveActors: [{ id: "ayah", pos: AYAH_POS }, { id: "kang_udin", pos: KANG_UDIN_POS }],
+    passiveActors: [{ id: "ayah", pos: AYAH_POS, headHeight: 1.3 }, { id: "kang_udin", pos: KANG_UDIN_POS }],
   },
 ];
 

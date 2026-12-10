@@ -20,19 +20,19 @@
 
 | # | Frame | Dtk | Line / Beat | Zona | Subjek | Kamera | Transisi |
 |---|-------|-----|-------------|------|--------|--------|----------|
-| S1 | 0–89 | 3,0 | L1 HOOK | Z1 | ayah | speakerCloseShot, dist 2,2, fov 40 — Ayah MCU, NOL tulisan di layar | — (shot pertama) |
-| S2 | 89–138 | 1,6 | L2a | Z1 | adi | speakerCloseShot, dist 2,4, fov 42 — Adi MCU | dissolve 12f |
-| S3 | 138–187 | 1,6 | L2b | Z1 | adi | speakerCloseShot, dist 1,85, fov 38, side −1,0 — Adi tighter CU, sisi berlawanan | dissolve 8f (subjek sama) |
+| S1 | 0–89 | 3,0 | L1 HOOK | Z1 | ayah | speakerCloseShot, dist 2,2, fov 40, headHeight 1,3 — Ayah MCU, NOL tulisan di layar | — (shot pertama) |
+| S2 | 89–138 | 1,6 | L2a | Z1 | adi | speakerCloseShot, dist 2,4, fov 42, headHeight 1,1 — Adi MCU | dissolve 12f |
+| S3 | 138–187 | 1,6 | L2b | Z1 | adi | speakerCloseShot, dist 1,85, fov 38, headHeight 1,1, side −1,0 — Adi tighter CU, sisi berlawanan | dissolve 8f (subjek sama) |
 | S4 | 187–256 | 2,3 | L3a | Z1+Z5+Z6 | adi | driftCam wide, pos [1.8,1.6,2.2] look [−0.8,1.0,−1.5], fov 50 — wide kontrakan, god ray dari jendela atas | dissolve 12f |
 | S5 | 256–326 | 2,3 | L3b | Z1 | adi | speakerCloseShot, dist 2,0, fov 40, side +1,0 — Adi merogoh saku, keluarkan tasbih | dissolve 8f |
-| S6 | 326–396 | 2,3 | L4a | Z2 | tasbih | driftCam CU tangan Adi mengulurkan tasbih, pos [0.6,1.3,−0.2] look [0.1,1.0,−1.2], fov 40 | dissolve 12f |
+| S6 | 326–396 | 2,3 | L4a | Z2 | tasbih | driftCam CU tangan Adi mengulurkan tasbih, pos [0.6,1.3,−0.2] look [0.1,1.05,−1.2], fov 40 | dissolve 12f |
 | S7 | 396–465 | 2,3 | L4b | Z1 | ayah | overShoulderShot OTS dari bahu kanan Adi ke Ayah, anchor Adi, distBack 1,8, height 1,6, fov 44 (shoulderOffset default 0,42) | dissolve 12f |
 | S8 | 465–540 | 2,5 | SUNYI (macro) | Z2 | tasbih | macroInsertShot tasbih, offset [0.1,0.35,1.2], fov 40 — TANPA KATA, manik ujung berhuruf BURAM | dissolve 12f |
 | S9 | 540–636 | 3,2 | L5 | Z2 | tasbih | macroInsertShot manik ujung, offset [−0.5,0.4,1.0], fov 40 — sudut beda dari S8, narator VO | dissolve 8f (subjek sama) |
-| S10 | 636–737 | 3,4 | L6 | Z1 | adi | speakerCloseShot, dist 2,2, fov 40 — Adi CU mengintip huruf | dissolve 12f |
+| S10 | 636–737 | 3,4 | L6 | Z1 | adi | speakerCloseShot, dist 2,2, fov 40, headHeight 1,1 — Adi CU mengintip huruf | dissolve 12f |
 | S11 | 737–792 | 1,8 | L7a | Z1+Z2 | adi | driftCam two-shot Adi + Ayah, pos [1.6,1.5,0.6] look [0.0,1.2,−1.6], fov 48 — lampu di atas meja menyala | dissolve 12f |
 | S12 | 792–846 | 1,8 | L7b | Z2 | tasbih_coklat | driftCam push-in lampu + tasbih_coklat di bawahnya, pos [1.2,1.7,−0.6] look [0.7,1.3,−2.3], fov 42 — cahaya jatuh DARI ATAS | dissolve 12f |
-| S13 | 846–922 | 2,5 | L8a | Z1+Z3 | ayah | speakerCloseShot, dist 2,4, fov 42, side +0,8 — Ayah MCU, amplop di tangan | dissolve 12f |
+| S13 | 846–922 | 2,5 | L8a | Z1+Z3 | ayah | speakerCloseShot, dist 2,4, fov 42, headHeight 1,3, side +0,8 — Ayah MCU, amplop di tangan | dissolve 12f |
 | S14 | 922–997 | 2,5 | L8b | Z3 | surat | driftCam CU surat di dinding, pos [−1.2,1.5,0.6] look [−2.5,1.5,−0.6], fov 40 — teks surat TIDAK perlu terbaca | dissolve 12f |
 | S15 | 997–1092 | 3,2 | L9 | Z1+Z5+Z6 | adi | driftCam wide, pos [2.2,1.6,2.4] look [−1.5,1.0,−1.8], fov 52 — wide kontrakan sempit gelap, god ray dari jendela atas, Adi kecil di tengah | dissolve 12f |
 | S16 | 1092–1179 | 2,9 | L10a | Z4 | kang_udin | driftCam pintu terbuka, pos [−0.8,1.5,0.4] look [1.8,1.3,1.6], fov 48 — Kang Udin melangkah masuk, langkah jelas | dissolve 12f |
@@ -42,10 +42,10 @@
 | S20 | 1429–1496 | 2,2 | L12a | Z4 | bu_ratna | driftCam medium dari barat-daya, pos [0.6,1.5,4.0] look [2.0,1.3,1.8], fov 48 — Bu Ratna di ambang pintu | dissolve 12f |
 | S21 | 1496–1564 | 2,3 | L12b | Z4 | bu_ratna | speakerCloseShot, dist 1,85, fov 38, side −1,0 — tighter CU, dagu terangkat mengejek | dissolve 8f (subjek sama) |
 | S22 | 1564–1644 | 2,7 | L13 recall | Z1 | adi | driftCam tilt-down baju BIRU Adi, pos [0.9,1.4,0.6] look [0.0,0.9,−1.2], fov 44 — biru memenuhi frame bawah | dissolve 12f |
-| S23 | 1644–1694 | 1,7 | L14a | Z1 | adi | speakerCloseShot, dist 1,55, fov 34 — Adi MCU "Baju biru." | dissolve 12f |
+| S23 | 1644–1694 | 1,7 | L14a | Z1 | adi | speakerCloseShot, dist 1,55, fov 34, headHeight 1,1 — Adi MCU "Baju biru." | dissolve 12f |
 | S24 | 1694–1744 | 1,7 | L14b | Z1 | adi | driftCam wider, pos [1.4,1.5,0.8] look [0.0,1.0,−1.2], fov 48 — Adi menunjuk bajunya | dissolve 8f (subjek sama) |
 | S25 | 1744–1861 | 3,9 | L15 | Z4 | foto_warga | macroInsertShot layar HP Kang Udin, offset [0.2,0.3,1.0], fov 40 — foto Adi berbaju biru | dissolve 12f |
-| S26 | 1861–1913 | 1,7 | L16a | Z1 | adi | speakerCloseShot, dist 2,2, fov 40, side +0,8 — Adi MCU celah 3 / CTA | dissolve 12f |
+| S26 | 1861–1913 | 1,7 | L16a | Z1 | adi | speakerCloseShot, dist 2,2, fov 40, headHeight 1,1, side +0,8 — Adi MCU celah 3 / CTA | dissolve 12f |
 | S27 | 1913–1965 | 1,7 | L16b | Z1+Z2 | adi | speakerCloseShot, dist 1,85, fov 38, side −1,0 — tighter CU, tasbih di tepi bawah frame | dissolve 8f (subjek sama) |
 | S28 | 1965–2025 | 2,0 | L17a | Z1+Z6 | adi | driftCam wide tiga orang, pos [1.8,1.6,2.4] look [−0.5,1.1,−1.2], fov 50 — Bu Ratna sudah pergi (pintu kosong) | dissolve 12f |
 | S29 | 2025–2156 | 4,4 | L17b + freeze | Z2 | tasbih | parallaxRevealShot push-in tasbih di tangan Adi, startPos [1.4,1.5,−0.8] → endPos [1.0,1.2,−1.4], fov 44 — 2,5 dtk terakhir TANPA KATA (freeze CTA) | dissolve 12f |
