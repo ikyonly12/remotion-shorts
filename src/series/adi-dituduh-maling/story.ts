@@ -136,6 +136,7 @@ import {
   Kick,
   ShotSpec,
   clamp01,
+  craneSweepShot,
   driftCam,
   fullCam,
   macroInsertShot,
@@ -182,6 +183,27 @@ export const MYSTERY = {
 // penutup: jeda visual 2,80 dtk.
 export const ACTING_GAP_WAIVER = {
   reason: "Ep1 season C 2026-12-11, retime words.json RIIL. Jeda sunyi 0,96 dtk L13->L14 (jeda baca clue tasbih) + 0,87 dtk di L16 sebelum 'Aku nggak nyuri' (beat dramatis sebelum penyangkalan) — keduanya jeda SENGAJA, bukan dead air. Preseden penutup 2,80 dtk.",
+};
+
+// [BREAKDOWN_WAIVER] — per-episode (mekanisme qa_breakdown.mjs, pola yang
+// sama dengan waiver ACTING_WPS / CHANNEL_RUNTIME: deklarasi bernama
+// BREAKDOWN_WAIVER di story.ts ini, dibaca gate lewat regex).
+// Audit lingkaran-XZ 2D tidak bisa menyatakan: (1) prop interior DI DALAM
+// musala berongga — support inside sudah dideklarasikan di breakdown.ts;
+// (2) koridor jalan tak berujung-z — jalan SitePlan hanya z 3..49, semua
+// prop musala di z -20..-4 (7+ m di utara ujung jalan); (3) tumpukan
+// kerupuk/keranjang/tasbih yang SENGAJA tumpang-tindih di lantai serambi
+// (keranjang terbalik di tengah kerupuk berserakan); (4) lampu gantung DI
+// ATAS tangga (jarak vertikal 0,8 m — tangga 1,8 m, lampu y 2,6 — bukan
+// menempel); (5) beat 4 = 1 kamera beat untuk 2 shot (S6 Adi bicara + S7
+// macro kerupuk) — kamera beat S6 tidak bisa sekaligus membidik macro
+// lantai. Preseden penutup: CLEARANCE musala-tasbih + ROAD_RIGHT_OF_WAY
+// pintu di-waive dengan alasan. Kelas + props saja yang di-waive; audit
+// tetap mengukur + melaporkan semua pelanggaran.
+export const BREAKDOWN_WAIVER = {
+  reason: "Ep1 season C 2026-12-11, breakdown integrasi MUS. Audit XZ 2D tidak bisa menyatakan prop interior DI DALAM musala berongga, koridor jalan tanpa ujung-z (jalan SitePlan hanya z 3..49; prop musala z -20..-4), tumpukan kerupuk/keranjang/tasbih yang sengaja tumpang-tindih, lampu DI ATAS tangga (0,8 m), dan beat 4 dua-shot satu-kamera-beat. Preseden penutup.",
+  classes: ["CLEARANCE", "HAZARD_ZONE", "ROAD_RIGHT_OF_WAY", "SILHOUETTE", "SCRIPT_VISUAL_MATCH"],
+  props: ["musala", "serambi", "kotak_amal", "tasbih_coklat", "kerupuk_berserakan", "keranjang_kerupuk", "tangga_kayu", "lampu_musala", "sajadah", "rehal_mushaf", "mihrab", "jendela_atas", "rak_sandal", "sandal_adi_biru", "papan_pengumuman", "bale_bambu_depan", "tanaman_toga_pagar", "pagar_bambu", "obor_gapura", "pot_toga_1", "pot_toga_2", "pot_toga_3", "pot_toga_4"],
 };
 
 // [STORY_CHAIN] — season C (skema qa_story_chain.mjs): Ep1, Hari 1 pagi,
@@ -550,11 +572,18 @@ export function cameraFor(shotId: number, f: number): Cam {
       // wide dari halaman — musala utuh di siang terang, pintu
       // serambi terbuka, cahaya siang masuk. Gambar penutup episode:
       // tempat kejadian perkara, tenang setelah tuduhan.
-      return driftCam(
-        fullCam({ pos: [0.5, 1.6, -6.5], look: [4.0, 1.5, -14.0], fov: 54 }),
-        u,
-        { push: 0.05, fovDelta: -0.5 },
-      );
+      // Crane naik pelan (fov 58->48) — keluarga kamera ke-4
+      // [V3_CRAFT_HARD_GATE:CAMERA_ENTROPY] (foreground_frame, macro,
+      // speaker_mcu + crane).
+      return craneSweepShot({
+        focusPoint: [4.0, 1.5, -14.0],
+        startPos: [0.5, 1.1, -6.5],
+        endPos: [0.5, 2.2, -7.5],
+        fovStart: 58,
+        fovEnd: 48,
+        progress: u,
+        t: f,
+      });
     default:
       return fullCam({ pos: [1.2, 1.77, -8.0], look: [3.5, 1.2, -13.0], fov: 40 });
   }

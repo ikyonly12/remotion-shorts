@@ -980,6 +980,14 @@ export function createAdiDituduhMalingWorld(): StoryWorld {
     tasbih.visible = true;
     sandalAdi.visible = true;
     godRays.visible = true;
+    // Set piece "always" (breakdown shots) — gating runtime eksplisit
+    // (qa_prop_gated menuntut .visible di update(), bukan cuma deklarasi).
+    mihrab.visible = true;
+    jendela.visible = true;
+    menara.visible = true;
+    pagar.visible = true;
+    ketapang.visible = true;
+    papan.visible = true;
     // Tasbih + kerupuk hanya "jatuh" setelah S1 (hook: kerupuk mulai
     // jatuh di S1) — keduanya SUDAH di lantai sejak S1; tidak ada
     // gating per-shot (keduanya subjek S7/S23 dan latar S29).
@@ -1043,13 +1051,13 @@ export function createAdiDituduhMalingWorld(): StoryWorld {
         { id: "pengajian_5", gender: "female", x: 4.6, z: -12.6, facing: "front", expr: "neutral", outfit: { hat: "hijab", hatCol: "#7a6a3a" } },
       ], t, lightAngle, FPS, { avoidOutfits: [OUTFIT_BU_RATNA, OUTFIT_ADI] }));
       actors.push(mk("adi", ADI_POS[0], ADI_POS[2], OUTFIT_ADI, {
-        steps: [{ afterSec: 0, pose: "idle", expr: "shock" }],
+        steps: [{ afterSec: 0, pose: "idle", expr: "nervous" }],
         prop: KERANJANG_HP_PROP as never, propHand: "right", lip: null, facing: "front",
       }));
     } else if (shotId === 5) {
       // Adi CU membeku (L3b VO).
       actors.push(mk("adi", ADI_POS[0], ADI_POS[2], OUTFIT_ADI, {
-        steps: [{ afterSec: 0, pose: "idle", expr: "shock" }],
+        steps: [{ afterSec: 0, pose: "idle", expr: "nervous" }],
         prop: KERANJANG_HP_PROP as never, propHand: "right", lip: null, facing: "front",
       }));
     } else if (shotId === 6) {
@@ -1103,9 +1111,9 @@ export function createAdiDituduhMalingWorld(): StoryWorld {
         prop: null, lip: speechLipAt(t, WORDS, "bu_ratna"), facing: "front",
       }));
     } else if (shotId === 15) {
-      // Pak RT MCU sidang (L9a).
+      // Pak RT MCU sidang (L9a) — tangan bersedekap, tegas mengumumkan sidang.
       actors.push(mk("pak_rt", PAK_RT_POS[0], PAK_RT_POS[2], OUTFIT_PAK_RT, {
-        steps: [{ afterSec: 0, pose: "idle", expr: "stern" }],
+        steps: [{ afterSec: 0, pose: "arms_crossed", expr: "stern" }],
         prop: null, lip: speechLipAt(t, WORDS, "pak_rt"), facing: "front",
       }));
     } else if (shotId === 16) {
@@ -1142,9 +1150,9 @@ export function createAdiDituduhMalingWorld(): StoryWorld {
         { id: "pengajian_3", gender: "female", x: 4.2, z: -11.6, facing: "front", expr: "neutral", outfit: { hat: "hijab", hatCol: "#6a4a5a" } },
       ], t, lightAngle, FPS, { avoidOutfits: [OUTFIT_BU_RATNA, OUTFIT_ADI] }));
     } else if (shotId === 20) {
-      // Kang Udin di tangga, wide (L12a VO) — obeng di tangan, diam.
+      // Kang Udin di tangga, wide (L12a VO) — obeng di tangan, membungkuk bekerja.
       actors.push(mk("kang_udin", KANG_UDIN_POS[0], KANG_UDIN_POS[2], OUTFIT_KANG_UDIN, {
-        steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
+        steps: [{ afterSec: 0, pose: "lean_work", expr: "neutral" }],
         prop: OBENG_HP_PROP as never, propHand: "right", lip: null, facing: "front",
         y: KANG_UDIN_POS[1],
       }));
@@ -1170,9 +1178,9 @@ export function createAdiDituduhMalingWorld(): StoryWorld {
         prop: TASBIH_HP_PROP as never, propHand: "right", lip: null, mode: "crouch", facing: "front",
       }));
     } else if (shotId === 25) {
-      // Adi CU, tasbih di genggaman (L15a VO).
+      // Adi CU, tasbih di genggaman dua tangan (L15a VO) — menatap bukti itu.
       actors.push(mk("adi", ADI_POS[0], ADI_POS[2], OUTFIT_ADI, {
-        steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
+        steps: [{ afterSec: 0, pose: "two_hand_hold", expr: "neutral" }],
         prop: TASBIH_HP_PROP as never, propHand: "right", lip: null, facing: "front",
       }));
     } else if (shotId === 26) {

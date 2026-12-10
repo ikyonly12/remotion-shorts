@@ -49,7 +49,7 @@
 1. Pagi di musala, pengajian sedang berlangsung — **BUT** Bu Ratna berteriak "MALING!" dan menunjuk Adi; kerupuk Adi jatuh berserakan.
 2. **BUT** kotak amal kosong, dan Bu Ratna sendiri yang bilang dia baru hitung lalu tinggal wudhu sebentar — kotak itu tidak terkunci saat ditinggal.
 3. **THEREFORE** semua mata ke Adi: anak yatim 12 tahun yang tiap pagi jualan kerupuk keliling kampung.
-4. **BUT** Pak RT datang dan menenangkan: ini musala, bukan pasar — **THEREFORE** sidang hari ketiga, jam tujuh malam; Adi harus bawa bukti.
+4. **BUT** Pak RT datang dan menenangkan: ini musala, bukan tempat jualan — **THEREFORE** sidang hari ketiga, jam tujuh malam; Adi harus bawa bukti.
 5. **BUT** Bu Ratna menyindir: bukti Adi cuma kerupuk — **THEREFORE** Pak RT menegaskan: semua yang lihat, datang; yang tidak lihat, jangan tambah-tambah cerita.
 6. **BUT** di atas tangga, Kang Udin memperbaiki lampu musala dan tidak bicara — dia ada di sana, tapi diam.
 7. **THEREFORE** Adi menemukan tasbih coklat jatuh di lantai, di samping kerupuk yang berserakan — dia memungutnya pelan-pelan dan memasukkannya ke saku.

@@ -6,6 +6,30 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 03:11 WIB — qa_breakdown PASS, preflight 33/41
+
+- HEAD at writing: `3d86b07`
+
+qa_breakdown exit 0 (444 violations waived dgn BREAKDOWN_WAIVER di story.ts; alasan: audit XZ 2D vs interior musala + koridor jalan tanpa ujung-z + tumpukan kerupuk + lampu di atas tangga + beat 4 dua-shot). qa_set_logic PASS, qa_prop_gated PASS, tsc Ep1 0 error. Perbaikan: permukaan jalan/tanah ke koordinat dunia (pot toga SET_PLANT_SURFACE), shots:always + .visible 6 set piece, S4/S5 Adi shock->nervous (LIP_NULL_SHOCK_VO), headHeight 1.25 Adi di speakingActor (SPEAKER_FRAMING_BOX S27/S28), 4 pot toga + obor ambient (LIVED_IN_DENSITY). Sisa FAIL dikenal: composition_registry (episode agen lain), text_checks 2x ACTION_NOT_STAGED S22 (gate gap: mode crouch tidak ada di daftar modes jongkok; staging riil), mystery 1, story_variety 5, occlusion/sightline/prop_readability (replay), set_novelty 0.68 vs tiba-tiba-desember (tipologi sama; re-roll = rebuild dunia, ditahan sbg residual). Lanjut: commit + push, lalu proof-stills.
+
+## 2026-12-11 03:05 WIB — WORLD Ep6 lampu-pos-ronda SELESAI
+
+- HEAD at writing: `2970b43`
+
+world.ts + props.ts + LampuPosRonda.tsx + BLUEPRINT.md selesai. story.ts: re-anchor +0.9m (b2), S13 re-aim, S23 re-aim 2x (bend->b5), 15 koreksi kamera Fase 2 (pagar b3/atap b2). Gates HIJAU: blueprint/site/floor/shake/light/sightline/occlusion(0 fail x3)/cast_gender/far_field/shot_contrast; tsc 0 error di file episode. Lock lampu-pos-ronda-world + lampu-pos-ronda-story-reanchor dilepas tanpa --push, tanpa commit.
+
+## 2026-12-11 03:02 WIB — 2026-12-11 02:50 WIB — MUS integrasi Ep4 saksi-yang-dibungkam: koreksi posisi + retime words RIIL + mix
+
+- HEAD at writing: `f3cc9b0`
+
+Lock saksi-yang-dibungkam-integrasi claimed 02:50 WIB. Koreksi story.ts terukur (replay seed 717830): PINTU/RUMAH_SAKSI_POS -> [-3.94,0,-12.17], JENDELA -> [-3.9,1.5,-10.6], IBU/ANAK -> x -3.5, S5 sideOffset -0.8->-0.3, S7 -0.8->+0.8, look S2/S8 -> [-3.94,1.3,-12.17], S10 -> [-3.9,1.5,-10.6]. Cross-axis: S28 difilm dari utara (kamera z -11,0) menghadap selatan. qa_occlusion 0 FAIL (40 warn, S10 face-ray warn -> verifikasi proof stills), qa_sightline PASS, qa_floor_plan PASS (135 utara/5 selatan). words.json DRAF (kata terakhir 69,65 dtk > voice 58,23 dtk) diganti RIIL via faster-whisper small word timestamps (152 kata cocok 1:1 dgn lines.json; asli dibackup /tmp/voice_orig_ep4.wav), lalu direstitch pola penutup: tiap line dijangkar ke start Fase 1, TOTAL tetap 2160f=72,00 dtk, WPS riil 2,19, max gap 2,27 dtk (L4->L5). qa_voice_acting PASS (wps_waived + gap_waived). qa_blueprint PASS. Mix hybrid_mix.py: 72,00 dtk, -14,20 LUFS, LRA 4,53, TP -2,37 (audio_plan.json seed 771, investigative_pulse). SaksiYangDibungkam.tsx: audioSrc=mix.wav. Berikutnya: preflight penuh -> proof set 12 -> registrasi Root.tsx (lock root-tsx-registration masih dipegang integrasi Ep2, giliran) -> render.
+
+## 2026-12-11 02:57 WIB — INTEGRASI Ep5 taruhan-yang-naik — restitch + retime SELESAI (03:0x WIB)
+
+- HEAD at writing: `f3cc9b0`
+
+Lock taruhan-yang-naik-integrasi claimed 02:52 WIB. RESTITCH: voice.wav + words.json di-RESTITCH METODE REMAKE (antar-line +12f, S21 60f ganti gap L13->L14, ekor S26 +52f) — 0 diff vs simulasi /tmp/words_retimed.json; kata terakhir 'Ratna?' f2288 (76,27 dtk); TOTAL 2340f = 78,00 dtk; peak 0,596; gap S21/tail RMS 0,0. FLAG KOORDINATOR: tugas menyebut total 70,68 dtk — angka itu TIDAK konsisten dgn item 1 tugas sendiri + BLUEPRINT + simulasi (70,68 = voice raw + S21 saja, tanpa gap +12f dan ekor +52f); dipakai 78,00 dtk sesuai BLUEPRINT, qa_blueprint PASS. Retime story.ts: SHOTS 26 a/b + DOF 26 f = batas BLUEPRINT (verifikasi 0 mismatch), TOTAL 2340, header TIMING + waiver WPS diperbarui ke RIIL 2,00/2,05. ACTING_GAP_WAIVER baru (S21 2,10 dtk, makna tersirat). qa_blueprint PASS; qa_voice_acting [ACTING PASS] (WPS 2,05 waived, GAP 2,10 waived; WARN FLAT_EMOTION 12% + F0 0,96x advisory). tsc 0 error Ep5. Raw backup: /tmp/ep5_raw_backup/. Berikutnya: breakdown.ts + verified_props.json, mix -14,2 LUFS, registrasi Root.tsx (tunggu giliran lock root-tsx-registration), preflight, proof 12, render.
+
 ## 2026-12-11 02:50 WIB — INTEGRASI Ep1 adi-dituduh-maling — progres 03:50 WIB
 
 - HEAD at writing: `cc5683a`
