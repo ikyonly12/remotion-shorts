@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 22:28 WIB — gate-texture-stats DONE (cea2732)
+
+- HEAD at writing: `7ea9a06`
+
+qa_texture.mjs extended (+702/-18, pushed). (a) Texture DATA stats: pure-JS PNG decode (sharp absent from repo) + JPEG via system ffmpeg when present; gradient energy / Laplacian variance / HF ratio / stddev; flat base map FAILs [TEXTURE_FLAT_DATA], smooth-gradient WARNs [TEXTURE_LOW_DETAIL]; only base-color judged. (b) Smooth-sphere audit FAILs [TEXTURE_SMOOTH_SPHERE] (kurma ep 4). (c) Scatter-shape claims vs plank boxes FAIL [SHAPE_CLAIM_MISMATCH] (R1-21). Self-test 21/21 green (was 12 checks). Fixtures: Mint GLB PASS (diffuse lapVar 57.6), 3DAssets FAIL, kurma FAIL, R1-21 plank FAIL, v2 salt grains no false positive, v2 now 1 error (tumit menipis only). Verified 0 refs to qa_texture.mjs in preflight_unified.mjs / check_and_render.py (file NOT wired yet - wiring is a separate step). Lock gate-texture-stats released.
+
 ## 2026-12-10 22:28 WIB — P-1/P-2/P-3 NDC promotions (qa_ndc_subject, a796258)
 
 - HEAD at writing: `cea2732`
