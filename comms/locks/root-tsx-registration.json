@@ -4,7 +4,7 @@
   "paths": [
     "src/Root.tsx"
   ],
-  "since": "2026-12-10T20:02:17Z",
-  "expires": "2026-12-12T20:02:17Z",
-  "note": "MUS registrasi komposisi SaksiYangDibungkam di Root.tsx (Ep4 season C)"
+  "since": "2026-12-10T20:18:24Z",
+  "expires": "2026-12-12T20:18:24Z",
+  "note": "MUS registrasi komposisi LampuPosRonda di Root.tsx (Ep6 season C) — antre setelah SaksiYangDibungkam (Ep4, hunk sudah di worktree, belum commit)"
 }
