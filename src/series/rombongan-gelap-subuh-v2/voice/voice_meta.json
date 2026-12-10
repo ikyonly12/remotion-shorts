@@ -1,0 +1,331 @@
+{
+  "engine": "elevenlabs",
+  "model": "eleven_multilingual_v2",
+  "direction_version": 2,
+  "config_sha": "86137470d4f5ceaeb0379f67b1ac04724ea0aa64fff7e29dc0f548a9f655c8f3",
+  "lines_sha": "b15320598995079c1aa6a401d6b614af1cb1faf4a0f0f485787fa3c2386aefa1",
+  "generated_at": "2026-12-10T08:57:47.391169+00:00",
+  "pronounced_as": [
+    "[gasps] Pasti hantu kepala rombongan! Garam, Si-Si-Ti-Vi, mana Ha-Pe saya?!",
+    "[gasps] dor! Cahaya hantu!... eh, kembang api?!"
+  ],
+  "lines": [
+    {
+      "line": 0,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "panic",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Hook detik 1-2: REPLAY macro bungkusan ep 4 + reveal — Pak RT mergokin tangan kecil Budi meletakkan bungkusan kurma.",
+      "pause_before": 0.05,
+      "beats": [],
+      "tags": [
+        "gasps"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 1,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_multilingual_v2",
+      "emotion": "tender_soft",
+      "energy": 2,
+      "pace": "normal",
+      "intent": "Budi ngaku malu-malu: sedekah diam-diam dari uang jajan. Budi TIDAK bersuara (diam di kamera, menunduk malu).",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.6,
+        "similarity_boost": 0.78,
+        "style": 0.16,
+        "speed": 1.0,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 2,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "amused",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Komedi C1: Pak RT mengejek diri sendiri — interogasi satu kampung, ternyata anak sembilan tahun.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [
+        "chuckles"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 3,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "panic",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Anomali baru, 1 kalimat: rombongan + sosok berlantera lewat dalam gelap jam 4 pagi. Look → seen → react.",
+      "pause_before": 0.05,
+      "beats": [],
+      "tags": [
+        "gasps"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 4,
+      "speaker": "mbak_rini",
+      "voice": "id_female",
+      "voice_id": "52LXmmR0nGnIcDs1TL3f",
+      "model": "eleven_v3",
+      "emotion": "gossip_hush",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Saksi Mbak Rini TERLIHAT (two-shot + menunjuk): tiga subuh berturut-turut, sebelum azan, ke arah musala.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 5,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Clue 1: Pak RT jongkok, menghitung deret sandal jepit biru anak (3 pasang, rapih). Macro ditahan, dilihat + direaksi.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 6,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "excited",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "TEORI PERTAMA (diucapkan eksplisit supaya bisa dibatalkan Clue 2): anak-anak main subuh-subuhan sendiri, nggak ada yang jagain.",
+      "pause_before": 0.05,
+      "beats": [],
+      "tags": [
+        "chuckles"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 7,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "whisper_conspire",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Pak RT ngumpet (sarung di kepala, komedi C4 visual) untuk menguji teorinya: tunggu dan lihat sendiri.",
+      "pause_before": 0.18,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 8,
+      "speaker": "pak_ustadz",
+      "voice": "id_sesepuh_jawa",
+      "voice_id": "dgTSn4AlkvZkqa3gYPpC",
+      "model": "eleven_v3",
+      "emotion": "elder_wise",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Clue 2 — suara dewasa BENAR-BENAR TERDENGAR: Pak Ustadz memimpin hafalan (Al-Ikhlas 112:1), anak-anak menggema. Suara ini bukti, bukan narasi. Identitas TIDAK disebut (jawaban tetap ep 6).",
+      "pause_before": 0.18,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 9,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "realization",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Pembalikan: teori pertama retak di wajah Pak RT — ada suara dewasa, lentera di belakang.",
+      "pause_before": 0.25,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 10,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "wonder_awe",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Clue 2 (lanjutan): macro sandal besar yang AUS — tumit menipis, tali diperbaiki rafia — di belakang deret kecil.",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 11,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "panic",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Tebakan salah + komedi C3: garam + HP TERLIHAT di tangan; di background shot yang SAMA lentera bergerak tenang + gema suara dewasa (bantahan terlihat).",
+      "pause_before": 0.05,
+      "beats": [],
+      "tags": [
+        "gasps"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 12,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_multilingual_v2",
+      "emotion": "deadpan",
+      "energy": 2,
+      "pace": "normal",
+      "intent": "Narator menohok tebakan Pak RT dengan buktinya (kering, lucu): hantu kok ngajarin hafalan, hantu kok pakai sandal.",
+      "pause_before": 0.25,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.64,
+        "similarity_boost": 0.78,
+        "style": 0.06,
+        "speed": 1.019,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 13,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_multilingual_v2",
+      "emotion": "explain_calm",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Dalil Cutaway (PINDAH dari posisi Clue 2 ke 77,5% runtime, sesudah pembalikan): kenapa mereka segitunya ke musala — hadits Subuh, HR Muslim 657. Teks hadits tampil di layar + ditahan.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.58,
+        "similarity_boost": 0.78,
+        "style": 0.14,
+        "speed": 1.005,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 14,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "panic",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Try/fail re-hook: kilat kembang api TERLIHAT 4 dtk (wide) + close percik — Pak RT salah baca sebagai cahaya hantu.",
+      "pause_before": 0.05,
+      "beats": [],
+      "tags": [
+        "gasps"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 15,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_multilingual_v2",
+      "emotion": "deadpan",
+      "energy": 2,
+      "pace": "normal",
+      "intent": "Vonis try/fail (narator kering): bukan hantu — jebakan garam resmi gagal.",
+      "pause_before": 0.25,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.64,
+        "similarity_boost": 0.78,
+        "style": 0.06,
+        "speed": 1.019,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 16,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "CTA SATU pertanyaan yang menyebut bukti (sandal). Freeze di deret kecil + besar + lentera. Tanpa fakta baru (tasbih sudah ditanam 2x).",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    }
+  ]
+}

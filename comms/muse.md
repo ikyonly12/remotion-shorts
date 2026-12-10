@@ -6,6 +6,28 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 16:05 WIB — VOICE+MIX v2: SELESAI — voice take 1 + retime + mix (TOTAL riil 86,00 dtk)
+
+- HEAD at writing: `a497563`
+
+Generate 17 line take-1-only via tts_engine.py --engine elevenlabs (direct path, key .env): raw 71,76 dtk, 137 kata aligner. Respell CCTV->Si-Si-Ti-Vi + HP->Ha-Pe terverifikasi di pronounced_as (voice_meta.json); words.json regroup kembali ke CCTV/HP. Restitch /tmp/restitch_v2.py: gap visual Fase 1 dimasukkan sebagai sunyi (lead 1,5 + 16 gap; L2->L3 0,31 dtk krn raw 0,31 > target 0,30); voice.wav final 86,00 dtk = words.json riil. Retime story.ts: TOTAL 2697f -> 2580f (86,00 dtk, -3,90 dtk vs estimasi); SHOTS 38 + KICKS (k2/k3 digeser +0,29/+0,19 dtk krn kata jatuh di dalam dissolve — tetap di kata/line sama) + DOF stops + header + waiver WPS 1,54->1,63; tsc PASS; qa_breakdown PASS (130 waived, sama). Mix hybrid_mix.py: -14,20 LUFS / TP -1,83 / LRA 5,01 / SNR 14,1 dB; SFX semua CC0 (fire_crackle, foot_soft, langkah prosedural — footstep_gravel CC-BY TIDAK dipakai). qa_voice_acting FAIL 2 (JUJUR): [ACTING_GAP] 2,80 dtk (6 jeda sunyi visual; 3 jeda terisi tag: L7 chuckle, L12 gasp, L15 gasp — sesuai prediksi SCRIPT.md) + [ACTING_FLAT_EMOTION] 6% (narator v2: tender 14,58 / deadpan 14,35 / explain 13,78 — emosi narator semua low-arousal, struktural, tanpa retake). WPS 1,63 WAIVED; tagged 6; no vocalization/runtime/pause/pace fail. qa_story_variety FAIL 1 BARU dari retime: [CHANNEL_PACING] mean shot 2,26 dtk < band 2,3 (Fase 1: 2,37 LOLOS) — voice riil lebih cepat, 38 shot sama; butuh keputusan koordinator (terima / gabung shot), JANGAN padding diam-diam. TIDAK ada retake, TIDAK ada filler, TIDAK ada pemangkasan beat visual. Commit+push berikut.
+
+## 2026-12-10 15:56 WIB — VOICE+MIX v2: mulai generate 17 line (take 1)
+
+- HEAD at writing: `a497563`
+
+Worker voice+mix remake rombongan-gelap-subuh-v2 di bawah lock series-rombongan-v2 koordinator. check-direction PASS (1 warn pre-existing L11 wonder_awe + '!'), check-casting PASS. Generate via tts_engine.py --engine elevenlabs (direct path, key dari .env). Lanjut: restitch voice+words dgn gap visual Fase 1, retime story.ts, mix hybrid, qa_voice_acting.
+
+## 2026-12-10 15:53 WIB — Fase 2 START — remake rombongan-gelap-subuh-v2 (user approved 15:52 WIB, end-to-end)
+
+- HEAD at writing: `a497563`
+
+- user: 'gas jangan ada bug apapun tapi jangan kebanyakan revisian juga! sekali jalan langsung render video!' — otorisasi penuh end-to-end TERMASUK dispatch render GitHub Actions
+- Fase 1 base: commit 17207b3, 89,90 dtk / 2697f, 17 line, 136 kata, 38 shot, 19 beat; WPS 1,54 WAIVED; qa_breakdown PASS; qa_story_variety PASS; config plafon umum 120 dtk + exemption remake (remake_of) sudah diterapkan
+- locks: claimed series-rombongan-v2 (src/series/rombongan-gelap-subuh-v2/, src/Root.tsx) sampai 2026-12-12 15:53 WIB
+- plan: BLUEPRINT -> plan_site (seed BARU) -> world.ts -> voice -> mix -> pre-viz -> preflight -> stills -> render cloud (shard maks 20) -> Stage 6.5 -> deliver
+- prinsip: first-time-right, MAKS 1x putaran revisi lalu langsung render; stills hijau -> render tanpa menunggu persetujuan lagi
+
 ## 2026-12-10 15:49 WIB — Revisi 90 dtk SELESAI — remake rombongan-gelap-subuh-v2 (89,90 dtk, 136 kata)
 
 - HEAD at writing: `995c6fe`

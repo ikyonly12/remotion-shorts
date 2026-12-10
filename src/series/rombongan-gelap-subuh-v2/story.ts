@@ -45,31 +45,35 @@
 // Muslim 657; misteri penutup kotak loteng (tasbih = petunjuk ep 5,
 // kotak dibuka awal Ramadan 8 Feb 2027).
 //
-// TIMING — ESTIMASI Fase 1 (~/workspace/viral-kampung/diagnosis-ep5-misteri.md
-// §6.1 + riset film-mystery §7.2, diadaptasi ke 120 dtk, LALU DIPOTONG ke
-// 90 dtk — revisi 2026-12-10 15:34 WIB, perintah user "maksimal di 90 detik
-// ajadeh"): TOTAL 2697f (89,90 dtk) dari pace TERUKUR ep 5 (narator ~2,61
-// kata/dtk, dialog v3 ~1,79 kata/dtk, Pak Ustadz pelan ~1,50 kata/dtk, gap
-// antar-line 0,30 dtk — hitung di /tmp/retime_v2.py). words.json di folder
-// ini adalah ESTIMASI dengan timing yang sama — DIGANTI words.json RIIL
-// setelah voice Fase 2, lalu story.ts di-retime (preseden ep 5 asli:
-// retime dari words.json riil, TOTAL 1634f). JANGAN jadikan angka Fase 1
-// ini acuan final. Cara memotong (BUKAN keterbacaan clue): lead replay
-// macro 2,0→1,5 dtk; hold tasbih plant 3,0→1,5 dtk + remind 2,0→1,0 dtk;
-// orbit lentera 4,0→2,5 dtk; look merayap 3,0→1,0 dtk; garis garam
-// 4,0→2,0 dtk; banding 2,0→1,5 dtk; ekor cutaway 3,0→1,0 dtk (teks hadits
-// total 7,0→5,1 dtk, tetap ≥5 dtk); kilat close 2,0→1,0 dtk (kilat total
-// 6,1→5,1 dtk, tetap ≥3–5 dtk); react sandal 1,5→0,7 dtk; ekor rombongan
-// 1,3→0,5 dtk; + 24 kata naskah dipotong (lihat SCRIPT.md §Perubahan
-// revisi 90 dtk). Yang TIDAK dipotong: macro deret 2,5 dtk + macro besar
-// (tetap dibaca selama L6/L11), teks hadits ≥5 dtk, kilat ≥5 dtk.
-// Beat map terukur (estimasi revisi): 0–13 dtk bayar misteri lama
-// (S1–S5) · 13–17 dtk anomali (L4 mulai 13,1 dtk) · 17–33 dtk Clue 1 +
-// teori pertama (S8–S14) · 33–55 dtk Clue 2 membalik Clue 1 (S15–S25) ·
-// 55–66 dtk tebakan salah + bantahan terlihat (S26–S30) · 66–81 dtk
-// dalil (S31–S33, 76,2%) + try/fail kembang api (S34–S36) · 81–90 dtk
-// freeze + CTA (S37–S38). Shot terpanjang 4,7 dtk; mean shot 2,37 dtk
-// (band channel 2,5–3,0 + tol 0,2 → [2,3–3,2] — LOLOS).
+// TIMING — RIIL Fase 2 (retime 2026-12-10 dari words.json RIIL take 1,
+// voice generate + restitch /tmp/restitch_v2.py; preseden ep 5 asli:
+// retime dari words.json riil, TOTAL 1634f). Estimasi Fase 1 adalah
+// 2697f (89,90 dtk) — voice RIIL lebih cepat 3,90 dtk: TOTAL 2580f
+// (86.00 dtk), 17 line, 137 kata aligner (136 kata script +
+// token "—" L16, preseden ep 5: 115 aligner vs 112 script), 38 shot,
+// 19 beat, WPS riil 1,63 (waiver di bawah, diperbarui dari 1,54).
+// Gaps antar-line = target Fase 1 (base 0,30 dtk + beat visual: react
+// 0,7 + plant 1,5 + orbit 2,5 + merayap 1,0 + banding 1,5 + garis garam
+// 2,0 + remind 1,0 + ekor cutaway 1,0 + kilat close 1,0 + ekor rombongan
+// 0,5 dtk) — kecuali L2→L3 yang 0,31 dtk (raw voice 0,31 > target 0,30;
+// tidak dipangkas). Split mid-line ~55,5% span line (L4 45,6%);
+// S31/S32 split di batas kalimat ("Nabi" f1961). Kicks: k2/k3
+// digeser dari anchor kata (+0,29/+0,19 dtk) karena voice riil menaruh
+// "hantu"/"DOR!" DI DALAM dissolve masuk — kick tetap di kata yang
+// sama (k2) / line yang sama (k3, awal "Cahaya").
+// Beat map RIIL: 0–12,7 dtk bayar misteri lama (S1–S5) · 12,7–15,3 dtk
+// anomali (L4 mulai 12,7 dtk) · 15,3–31,4 dtk Clue 1 + teori pertama
+// (S8–S14) · 31,4–50,8 dtk Clue 2 membalik Clue 1 (S15–S25) ·
+// 50,8–63,1 dtk tebakan salah + bantahan terlihat (S26–S30) ·
+// 63,1–78,9 dtk dalil (S31–S33, cutaway mulai 76.0%)
+// + try/fail kembang api (S34–S36) · 78,9–86,0 dtk freeze + CTA
+// (S37–S38). Shot terpanjang 152f (5.07 dtk, S5);
+// mean shot 2.26 dtk — DI BAWAH band channel 2,5–3,0 + tol
+// 0,2 → [2,3–3,2] (Fase 1: 2,37 LOLOS). Penyebab: voice riil lebih
+// cepat (TOTAL 86,00 vs estimasi 89,90) dengan 38 shot yang sama —
+// retime mengikuti voice, bukan sebaliknya. DILAPORKAN ke koordinator
+// (qa_story_variety [CHANNEL_PACING]); JANGAN tambah shot/padding
+// diam-diam untuk mengejar band.
 //
 // GEOMETRY — Fase 1 ESTIMASI (belum ada SitePlan roll; plan_site.mjs
 // Fase 2). Posisi di bawah MENGAMBIL nilai terukur ep 5 asli sebagai
@@ -194,7 +198,7 @@ export const MYSTERY = {
 // (alasan diajukan ke user bersama cerita ini; preseden ep 2–5: waiver
 // 2,10 / 2,28 / 2,26 / 2,13 — waiver ini LEBIH BESAR dan alasannya
 // struktural):
-// WPS estimasi 1,54 < 2,3. Penyebabnya BUKAN narator lambat — narator
+// WPS riil 1,63 < 2,3 (diukur dari words.json RIIL Fase 2; estimasi 1,54). Penyebabnya BUKAN narator lambat — narator
 // id_male_doc ~2,61 kata/dtk dan dialog v3 ~1,79 kata/dtk (sama seperti
 // ep 5 asli) — melainkan ~19 dtk keheningan visual yang SENGAJA tersisa
 // setelah revisi 90 dtk: lead replay macro 1,5 dtk + tasbih plant 1,5 dtk
@@ -215,9 +219,9 @@ export const MYSTERY = {
 // koordinator: TERIMA waiver ini. Gate (scripts/qa_voice_acting.py)
 // melaporkan WAIVED dengan alasan ini, bukan PASS diam-diam; wps_min 2,3
 // di config/voice_direction.json TIDAK diubah. Angka WPS FINAL diukur
-// ulang dari words.json RIIL Fase 2 (estimasi 1,54 bisa bergeser ±0,1).
+// ulang dari words.json RIIL Fase 2: 1,63 (estimasi 1,54).
 export const ACTING_WPS_WAIVER = {
-  reason: "Fase 1 remake revisi 90 dtk 2026-12-10 (user 14:34 WIB — remake dengan visual + gaya bercerita yang bener; user 13:20 WIB — durasi boleh sampai 120 dtk asal jelas; user 15:34 WIB — maksimal 90 dtk). WPS estimasi 1,54 vs gate 2,3 — gap 0,76. Bukan narator lambat (id_male_doc ~2,61 kata/dtk, dialog v3 ~1,79 kata/dtk, sama seperti ep 5 asli): ~19 dtk keheningan visual SENGAJA — lead replay macro + tasbih plant/remind + orbit lentera + merayap + banding + garis garam + ekor cutaway + kilat close + react sandal + jeda base antar-line — adalah perbaikan diagnosis (clue ≥1,5–2,5 dtk, aksi 3–5 dtk, teks hadits ≥5 dtk). Revisi 90 dtk sudah memangkas jeda visual ~30→~19 dtk + 24 kata; memangkas lebih jauh = membatalkan perbaikan. Menambah kata filler = telling-over-showing lagi. Preseden ep 2 (2,10), ep 3 (2,28), ep 4 (2,26), ep 5 (2,13).",
+  reason: "Fase 1 remake revisi 90 dtk 2026-12-10 (user 14:34 WIB — remake dengan visual + gaya bercerita yang bener; user 13:20 WIB — durasi boleh sampai 120 dtk asal jelas; user 15:34 WIB — maksimal 90 dtk). WPS riil 1,63 vs gate 2,3 — gap 0,67. Bukan narator lambat (id_male_doc ~2,61 kata/dtk, dialog v3 ~1,79 kata/dtk, sama seperti ep 5 asli): ~19 dtk keheningan visual SENGAJA — lead replay macro + tasbih plant/remind + orbit lentera + merayap + banding + garis garam + ekor cutaway + kilat close + react sandal + jeda base antar-line — adalah perbaikan diagnosis (clue ≥1,5–2,5 dtk, aksi 3–5 dtk, teks hadits ≥5 dtk). Revisi 90 dtk sudah memangkas jeda visual ~30→~19 dtk + 24 kata; memangkas lebih jauh = membatalkan perbaikan. Menambah kata filler = telling-over-showing lagi. Preseden ep 2 (2,10), ep 3 (2,28), ep 4 (2,26), ep 5 (2,13).",
 };
 
 // [CHANNEL_RUNTIME] — TIDAK ADA waiver di sini lagi (dihapus revisi
@@ -227,7 +231,7 @@ export const ACTING_WPS_WAIVER = {
 // config/channels.json cerita.kampung runtime 50–120;
 // config/voice_direction.json acting_gate max_runtime_s 72→120), sesuai
 // perintah user 2026-12-10 13:20 WIB ("durasi boleh sampai MAKSIMAL
-// 2 menit, asal isinya jelas"). Runtime remake ini 89,90 dtk LOLOS di
+// 2 menit, asal isinya jelas"). Runtime remake ini 86,00 dtk LOLOS di
 // bawah plafon 120 — tidak butuh waiver. (D) exemption remake juga
 // diterapkan di gate (scripts/lib/variety_rules.mjs + FORMAT.json
 // `remake_of`): HOOK/LOOK/NARRATOR repeat terhadap episode yang
@@ -284,7 +288,7 @@ export const SANDAL_KECIL_POS: [number, number, number] = [-1.0, 0.15, -10.0];
 export const SANDAL_BESAR_POS: [number, number, number] = [0.5, 0.15, -11.0];
 export const KEMBANG_API_POS: [number, number, number] = [-0.6, 0.3, -10.8];
 
-export const TOTAL = 2697; // 89,90 dtk @ 30fps (ESTIMASI Fase 1 revisi 90 dtk — 136 kata script, mean shot 2,37 dtk; retime dari words.json RIIL di Fase 2)
+export const TOTAL = 2580; // 86.00 dtk @ 30fps (RIIL Fase 2 — retime dari words.json RIIL take 1, 2026-12-10; 137 kata aligner / 136 kata script, mean shot 2.26 dtk)
 export const TOTAL_FRAMES = TOTAL;
 export const WORDS = rawWords as WordTiming[];
 
@@ -303,43 +307,43 @@ export const SHOT_BEATS: Record<number, number> = {
 
 export const SHOTS: ShotSpec[] = [
   { id: 1, a: 0, b: 45, light: "night", scene: "jalan_gelap", subject: "bungkus_kurma" },
-  { id: 2, a: 45, b: 151, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 3, a: 151, b: 201, light: "night", scene: "jalan_gelap", subject: "budi", transition: "dissolve", dissolveFrames: 12 },
-  { id: 4, a: 201, b: 251, light: "night", scene: "jalan_gelap", subject: "budi", transition: "dissolve", dissolveFrames: 8 },
-  { id: 5, a: 251, b: 392, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 6, a: 392, b: 436, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 7, a: 436, b: 504, light: "night", scene: "jalan_gelap", subject: "rombongan", transition: "dissolve", dissolveFrames: 12 },
-  { id: 8, a: 504, b: 577, light: "night", scene: "jalan_gelap", subject: "mbak_rini", transition: "dissolve", dissolveFrames: 12 },
-  { id: 9, a: 577, b: 645, light: "night", scene: "jalan_gelap", subject: "mbak_rini", transition: "dissolve", dissolveFrames: 8 },
-  { id: 10, a: 645, b: 728, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 11, a: 728, b: 803, light: "night", scene: "jalan_gelap", subject: "sandal_kecil", transition: "dissolve", dissolveFrames: 12 },
-  { id: 12, a: 803, b: 824, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 13, a: 824, b: 907, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 14, a: 907, b: 983, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 15, a: 983, b: 1028, light: "night", scene: "jalan_gelap", subject: "tasbih_tua", transition: "dissolve", dissolveFrames: 12 },
-  { id: 16, a: 1028, b: 1092, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 17, a: 1092, b: 1152, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 18, a: 1152, b: 1219, light: "night", scene: "jalan_gelap", subject: "rombongan", transition: "dissolve", dissolveFrames: 12 },
-  { id: 19, a: 1219, b: 1294, light: "night", scene: "jalan_gelap", subject: "lentera", transition: "dissolve", dissolveFrames: 12 },
-  { id: 20, a: 1294, b: 1377, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 21, a: 1377, b: 1453, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 22, a: 1453, b: 1483, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 23, a: 1483, b: 1538, light: "night", scene: "jalan_gelap", subject: "sandal_besar", transition: "dissolve", dissolveFrames: 12 },
-  { id: 24, a: 1538, b: 1591, light: "night", scene: "jalan_gelap", subject: "sandal_besar", transition: "dissolve", dissolveFrames: 8 },
-  { id: 25, a: 1591, b: 1636, light: "night", scene: "jalan_gelap", subject: "sandal_kecil", transition: "dissolve", dissolveFrames: 12 },
-  { id: 26, a: 1636, b: 1727, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 27, a: 1727, b: 1809, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 28, a: 1809, b: 1869, light: "night", scene: "jalan_gelap", subject: "garam_hantu", transition: "dissolve", dissolveFrames: 12 },
-  { id: 29, a: 1869, b: 1969, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 30, a: 1969, b: 1999, light: "night", scene: "jalan_gelap", subject: "tasbih_tua", transition: "dissolve", dissolveFrames: 12 },
-  { id: 31, a: 1999, b: 2056, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 32, a: 2056, b: 2179, light: "day", scene: "cutaway_subuh", subject: "papan_subuh", transition: "dissolve", dissolveFrames: 12 },
-  { id: 33, a: 2179, b: 2209, light: "day", scene: "cutaway_subuh", subject: "papan_subuh", transition: "dissolve", dissolveFrames: 8 },
-  { id: 34, a: 2209, b: 2331, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 35, a: 2331, b: 2361, light: "night", scene: "jalan_gelap", subject: "kembang_api_kecil", transition: "dissolve", dissolveFrames: 12 },
-  { id: 36, a: 2361, b: 2438, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 37, a: 2438, b: 2577, light: "day", scene: "jalan_gelap", subject: "sandal_kecil", transition: "dissolve", dissolveFrames: 12 },
-  { id: 38, a: 2577, b: 2697, light: "day", scene: "jalan_gelap", subject: "sandal_kecil", transition: "dissolve", dissolveFrames: 8 },
+  { id: 2, a: 45, b: 120, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 3, a: 120, b: 175, light: "night", scene: "jalan_gelap", subject: "budi", transition: "dissolve", dissolveFrames: 12 },
+  { id: 4, a: 175, b: 230, light: "night", scene: "jalan_gelap", subject: "budi", transition: "dissolve", dissolveFrames: 8 },
+  { id: 5, a: 230, b: 382, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 6, a: 382, b: 410, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 7, a: 410, b: 458, light: "night", scene: "jalan_gelap", subject: "rombongan", transition: "dissolve", dissolveFrames: 12 },
+  { id: 8, a: 458, b: 531, light: "night", scene: "jalan_gelap", subject: "mbak_rini", transition: "dissolve", dissolveFrames: 12 },
+  { id: 9, a: 531, b: 599, light: "night", scene: "jalan_gelap", subject: "mbak_rini", transition: "dissolve", dissolveFrames: 8 },
+  { id: 10, a: 599, b: 681, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 11, a: 681, b: 755, light: "night", scene: "jalan_gelap", subject: "sandal_kecil", transition: "dissolve", dissolveFrames: 12 },
+  { id: 12, a: 755, b: 776, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 13, a: 776, b: 837, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 14, a: 837, b: 896, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 15, a: 896, b: 941, light: "night", scene: "jalan_gelap", subject: "tasbih_tua", transition: "dissolve", dissolveFrames: 12 },
+  { id: 16, a: 941, b: 987, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 17, a: 987, b: 1032, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 18, a: 1032, b: 1084, light: "night", scene: "jalan_gelap", subject: "rombongan", transition: "dissolve", dissolveFrames: 12 },
+  { id: 19, a: 1084, b: 1159, light: "night", scene: "jalan_gelap", subject: "lentera", transition: "dissolve", dissolveFrames: 12 },
+  { id: 20, a: 1159, b: 1254, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 21, a: 1254, b: 1340, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 22, a: 1340, b: 1370, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 23, a: 1370, b: 1426, light: "night", scene: "jalan_gelap", subject: "sandal_besar", transition: "dissolve", dissolveFrames: 12 },
+  { id: 24, a: 1426, b: 1479, light: "night", scene: "jalan_gelap", subject: "sandal_besar", transition: "dissolve", dissolveFrames: 8 },
+  { id: 25, a: 1479, b: 1524, light: "night", scene: "jalan_gelap", subject: "sandal_kecil", transition: "dissolve", dissolveFrames: 12 },
+  { id: 26, a: 1524, b: 1621, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 27, a: 1621, b: 1707, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 28, a: 1707, b: 1767, light: "night", scene: "jalan_gelap", subject: "garam_hantu", transition: "dissolve", dissolveFrames: 12 },
+  { id: 29, a: 1767, b: 1864, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 30, a: 1864, b: 1894, light: "night", scene: "jalan_gelap", subject: "tasbih_tua", transition: "dissolve", dissolveFrames: 12 },
+  { id: 31, a: 1894, b: 1961, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 32, a: 1961, b: 2104, light: "day", scene: "cutaway_subuh", subject: "papan_subuh", transition: "dissolve", dissolveFrames: 12 },
+  { id: 33, a: 2104, b: 2134, light: "day", scene: "cutaway_subuh", subject: "papan_subuh", transition: "dissolve", dissolveFrames: 8 },
+  { id: 34, a: 2134, b: 2252, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 35, a: 2252, b: 2282, light: "night", scene: "jalan_gelap", subject: "kembang_api_kecil", transition: "dissolve", dissolveFrames: 12 },
+  { id: 36, a: 2282, b: 2367, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 37, a: 2367, b: 2480, light: "day", scene: "jalan_gelap", subject: "sandal_kecil", transition: "dissolve", dissolveFrames: 12 },
+  { id: 38, a: 2480, b: 2580, light: "day", scene: "jalan_gelap", subject: "sandal_kecil", transition: "dissolve", dissolveFrames: 8 },
 ];
 
 export const KICKS: Kick[] = [
@@ -348,50 +352,50 @@ export const KICKS: Kick[] = [
   // pre-viz, jangan naikkan amp membabi buta tanpa cek. Timing: kick
   // TIDAK BOLEH ketutup dissolve dan TIDAK BOLEH mulai <10 frame sebelum
   // akhir video.
-  { t: 2.10, amp: 0.04, dur: 6, motivation: "Hook: Pak RT terkejut saat sadar Budi yang naruh kurma — kamera menghentak untuk menjual keterkejutan itu." }, // Punch: "Budi?!" — S2 (f63, sesudah dissolve masuk S2 berakhir f57)
-  { t: 55.20, amp: 0.05, dur: 7, motivation: "Tebakan salah: Pak RT yakin hantu kepala rombongan — kamera menghentak mengikuti gasp yakinnya, tepat sebelum gambar membantahnya." }, // Punch: "Pasti hantu!" — S26 (f1656, sesudah dissolve masuk S26 berakhir f1648)
-  { t: 74.17, amp: 0.05, dur: 7, motivation: "Re-hook: cahaya hantu tiba-tiba ternyata kembang api — kamera menghentak mengikuti reaksi kaget Pak RT." }, // Re-hook punch: "DOR!" — S34 (f2225, sesudah dissolve masuk S34 berakhir f2221)
+  { t: 2.03, amp: 0.04, dur: 6, motivation: "Hook: Pak RT terkejut saat sadar Budi yang naruh kurma — kamera menghentak untuk menjual keterkejutan itu." }, // Punch: "Budi?!" — S2 (f61, sesudah dissolve masuk S2 berakhir f57)
+  { t: 51.47, amp: 0.05, dur: 7, motivation: "Tebakan salah: Pak RT yakin hantu kepala rombongan — kamera menghentak mengikuti gasp yakinnya, tepat sebelum gambar membantahnya." }, // Punch: "Pasti hantu!" — S26 (f1544, sesudah dissolve masuk S26 berakhir f1536; DIGESER dari anchor kata "hantu" +0,07 dtk karena voice riil lebih cepat — kata "hantu" mulai DI DALAM dissolve; kick tetap di dalam kata "hantu")
+  { t: 71.67, amp: 0.05, dur: 7, motivation: "Re-hook: cahaya hantu tiba-tiba ternyata kembang api — kamera menghentak mengikuti reaksi kaget Pak RT." }, // Re-hook punch: "DOR!" — S34 (f2150, sesudah dissolve masuk S34 berakhir f2146; DIGESER dari anchor "DOR!" -0,04 dtk karena voice riil lebih cepat — "DOR!" berakhir DI DALAM dissolve; kick jatuh di awal kata "Cahaya", masih di line L15 yang sama)
 ];
 
 export const DOF_STOPS: DofStop[] = [
   { f: 0, cInf: 7.0, focus: () => [BUDI_POS[0], 0.15, BUDI_POS[2]] }, // S1 macro bungkusan (replay ep 4)
   { f: 45, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.45, PAK_RT_DOOR[2]] }, // S2 reveal Budi + Pak RT
-  { f: 151, cInf: 9.0, focus: () => [BUDI_POS[0], 1.1, BUDI_POS[2]] }, // S3a Budi over-shoulder CU
-  { f: 201, cInf: 9.0, focus: () => [BUDI_POS[0], 1.1, BUDI_POS[2]] }, // S3b Budi CU
-  { f: 251, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.35, PAK_RT_DOOR[2]] }, // S4 Pak RT chuckles CU
-  { f: 392, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.35, PAK_RT_DOOR[2]] }, // S5 LOOK Pak RT
-  { f: 436, cInf: 10.0, focus: () => [1.0, 1.2, -10.0] }, // S6 SEEN rombongan wide
-  { f: 504, cInf: 9.0, focus: () => [-3.0, 1.4, -7.0] }, // S7 Mbak Rini + Pak RT two-shot
-  { f: 577, cInf: 9.0, focus: () => [MBAK_RINI_POS[0], 1.4, MBAK_RINI_POS[2]] }, // S8 Mbak Rini menunjuk CU
-  { f: 645, cInf: 9.0, focus: () => [-1.0, 0.9, -10.0] }, // S9 LOOK Pak RT jongkok
-  { f: 728, cInf: 7.0, focus: () => [SANDAL_KECIL_POS[0], 0.15, SANDAL_KECIL_POS[2]] }, // S10 macro deret sandal biru
-  { f: 803, cInf: 9.0, focus: () => [-1.0, 1.0, -10.0] }, // S11 REACT ambil satu sandal
-  { f: 824, cInf: 9.0, focus: () => [PAK_RT_STREET[0], 1.35, PAK_RT_STREET[2]] }, // S12a teori MCU
-  { f: 907, cInf: 10.0, focus: () => [-0.5, 1.0, -10.0] }, // S12b teori wider
-  { f: 983, cInf: 9.0, focus: () => [TASBIH_POS[0], 2.6, TASBIH_POS[2]] }, // S13 tasbih plant (jendela loteng)
-  { f: 1028, cInf: 10.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S14a ngumpet wide
-  { f: 1092, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S14b ngumpet peek CU
-  { f: 1152, cInf: 10.0, focus: () => [1.0, 1.2, -10.0] }, // S15 rombongan lewat wide + sosok
-  { f: 1219, cInf: 9.0, focus: () => [LANTERN_POS[0], 1.4, LANTERN_POS[2]] }, // S16 sosok closer (lentera)
-  { f: 1294, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S17a Pak RT bisik CU
-  { f: 1377, cInf: 9.0, focus: () => [LANTERN_POS[0], 1.4, LANTERN_POS[2]] }, // S17b over-shoulder ke rombongan
-  { f: 1453, cInf: 9.0, focus: () => [0.5, 0.5, -11.0] }, // S18 LOOK merayap ke titik sosok
-  { f: 1483, cInf: 7.0, focus: () => [SANDAL_BESAR_POS[0], 0.15, SANDAL_BESAR_POS[2]] }, // S19a macro sandal besar
-  { f: 1538, cInf: 7.0, focus: () => [SANDAL_BESAR_POS[0], 0.15, SANDAL_BESAR_POS[2]] }, // S19b macro closer (aus)
-  { f: 1591, cInf: 9.0, focus: () => [-0.2, 0.4, -10.5] }, // S20 banding kecil vs besar
-  { f: 1636, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S21a tebakan salah
-  { f: 1727, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S21b tebakan salah tighter
-  { f: 1809, cInf: 7.0, focus: () => [-1.0, 0.05, -11.5] }, // S22 garis garam ditabur
-  { f: 1869, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S23 terpeleset
-  { f: 1969, cInf: 9.0, focus: () => [TASBIH_POS[0], 2.6, TASBIH_POS[2]] }, // S24 tasbih remind (kilau)
-  { f: 1999, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S25a Pak RT menunggu (tanya dalil)
-  { f: 2056, cInf: 8.5, focus: () => [PAPAN_SUBUH_POS[0], 1.2, PAPAN_SUBUH_POS[2]] }, // S25b cutaway 1
-  { f: 2179, cInf: 8.5, focus: () => [PAPAN_SUBUH_POS[0], 1.2, PAPAN_SUBUH_POS[2]] }, // S26 cutaway 2
-  { f: 2209, cInf: 9.0, focus: () => [PAK_RT_STREET[0], 1.35, PAK_RT_STREET[2]] }, // S27 kilat kembang api wide
-  { f: 2331, cInf: 7.0, focus: () => [KEMBANG_API_POS[0], 0.3, KEMBANG_API_POS[2]] }, // S28 kilat close
-  { f: 2361, cInf: 9.0, focus: () => [PAK_RT_STREET[0], 1.35, PAK_RT_STREET[2]] }, // S29 reaksi Pak RT
-  { f: 2438, cInf: 9.0, focus: () => [-0.5, 0.6, -10.5] }, // S30 FREEZE wide (fajar)
-  { f: 2577, cInf: 9.0, focus: () => [-0.5, 0.4, -10.5] }, // S31 FREEZE push-in
+  { f: 120, cInf: 9.0, focus: () => [BUDI_POS[0], 1.1, BUDI_POS[2]] }, // S3a Budi over-shoulder CU
+  { f: 175, cInf: 9.0, focus: () => [BUDI_POS[0], 1.1, BUDI_POS[2]] }, // S3b Budi CU
+  { f: 230, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.35, PAK_RT_DOOR[2]] }, // S4 Pak RT chuckles CU
+  { f: 382, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.35, PAK_RT_DOOR[2]] }, // S5 LOOK Pak RT
+  { f: 410, cInf: 10.0, focus: () => [1.0, 1.2, -10.0] }, // S6 SEEN rombongan wide
+  { f: 458, cInf: 9.0, focus: () => [-3.0, 1.4, -7.0] }, // S7 Mbak Rini + Pak RT two-shot
+  { f: 531, cInf: 9.0, focus: () => [MBAK_RINI_POS[0], 1.4, MBAK_RINI_POS[2]] }, // S8 Mbak Rini menunjuk CU
+  { f: 599, cInf: 9.0, focus: () => [-1.0, 0.9, -10.0] }, // S9 LOOK Pak RT jongkok
+  { f: 681, cInf: 7.0, focus: () => [SANDAL_KECIL_POS[0], 0.15, SANDAL_KECIL_POS[2]] }, // S10 macro deret sandal biru
+  { f: 755, cInf: 9.0, focus: () => [-1.0, 1.0, -10.0] }, // S11 REACT ambil satu sandal
+  { f: 776, cInf: 9.0, focus: () => [PAK_RT_STREET[0], 1.35, PAK_RT_STREET[2]] }, // S12a teori MCU
+  { f: 837, cInf: 10.0, focus: () => [-0.5, 1.0, -10.0] }, // S12b teori wider
+  { f: 896, cInf: 9.0, focus: () => [TASBIH_POS[0], 2.6, TASBIH_POS[2]] }, // S13 tasbih plant (jendela loteng)
+  { f: 941, cInf: 10.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S14a ngumpet wide
+  { f: 987, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S14b ngumpet peek CU
+  { f: 1032, cInf: 10.0, focus: () => [1.0, 1.2, -10.0] }, // S15 rombongan lewat wide + sosok
+  { f: 1084, cInf: 9.0, focus: () => [LANTERN_POS[0], 1.4, LANTERN_POS[2]] }, // S16 sosok closer (lentera)
+  { f: 1159, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S17a Pak RT bisik CU
+  { f: 1254, cInf: 9.0, focus: () => [LANTERN_POS[0], 1.4, LANTERN_POS[2]] }, // S17b over-shoulder ke rombongan
+  { f: 1340, cInf: 9.0, focus: () => [0.5, 0.5, -11.0] }, // S18 LOOK merayap ke titik sosok
+  { f: 1370, cInf: 7.0, focus: () => [SANDAL_BESAR_POS[0], 0.15, SANDAL_BESAR_POS[2]] }, // S19a macro sandal besar
+  { f: 1426, cInf: 7.0, focus: () => [SANDAL_BESAR_POS[0], 0.15, SANDAL_BESAR_POS[2]] }, // S19b macro closer (aus)
+  { f: 1479, cInf: 9.0, focus: () => [-0.2, 0.4, -10.5] }, // S20 banding kecil vs besar
+  { f: 1524, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S21a tebakan salah
+  { f: 1621, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S21b tebakan salah tighter
+  { f: 1707, cInf: 7.0, focus: () => [-1.0, 0.05, -11.5] }, // S22 garis garam ditabur
+  { f: 1767, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S23 terpeleset
+  { f: 1864, cInf: 9.0, focus: () => [TASBIH_POS[0], 2.6, TASBIH_POS[2]] }, // S24 tasbih remind (kilau)
+  { f: 1894, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S25a Pak RT menunggu (tanya dalil)
+  { f: 1961, cInf: 8.5, focus: () => [PAPAN_SUBUH_POS[0], 1.2, PAPAN_SUBUH_POS[2]] }, // S25b cutaway 1
+  { f: 2104, cInf: 8.5, focus: () => [PAPAN_SUBUH_POS[0], 1.2, PAPAN_SUBUH_POS[2]] }, // S26 cutaway 2
+  { f: 2134, cInf: 9.0, focus: () => [PAK_RT_STREET[0], 1.35, PAK_RT_STREET[2]] }, // S27 kilat kembang api wide
+  { f: 2252, cInf: 7.0, focus: () => [KEMBANG_API_POS[0], 0.3, KEMBANG_API_POS[2]] }, // S28 kilat close
+  { f: 2282, cInf: 9.0, focus: () => [PAK_RT_STREET[0], 1.35, PAK_RT_STREET[2]] }, // S29 reaksi Pak RT
+  { f: 2367, cInf: 9.0, focus: () => [-0.5, 0.6, -10.5] }, // S30 FREEZE wide (fajar)
+  { f: 2480, cInf: 9.0, focus: () => [-0.5, 0.4, -10.5] }, // S31 FREEZE push-in
 ];
 
 export function cameraFor(shotId: number, f: number): Cam {
@@ -411,7 +415,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 2:
-      // S2 REVEAL (f45-151): SATU detail berubah — tangan kecil Budi
+      // S2 REVEAL (f45-120): SATU detail berubah — tangan kecil Budi
       // meletakkan bungkusan di anak tangga; Budi jongkok, Pak RT
       // menjulang di pintu. L1: "[gasps] Budi?! Kamu yang naruh
       // kurma?!" — gasp + teks layar "TERNYATA... BUDI?!".
@@ -421,7 +425,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.1, fovDelta: -0.5 },
       );
     case 3:
-      // S3a Budi over-shoulder (f151-201): L2 pengakuan (narator VO) —
+      // S3a Budi over-shoulder (f120-175): L2 pengakuan (narator VO) —
       // Budi malu-malu, koko + peci rapih; bahu Pak RT di tepi bawah
       // frame. Fase 2 verifikasi di pre-viz: bahu jangan mendominasi.
       return driftCam(
@@ -439,22 +443,22 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 4:
-      // S3b Budi CU (f201-251): tighter — Budi menunduk malu, mengangguk
+      // S3b Budi CU (f175-230): tighter — Budi menunduk malu, mengangguk
       // pelan. L2 berlanjut (narator VO). Perubahan ukuran shot di
       // tengah line = perubahan visual tiap ~3 dtk.
       return speakerCloseShot({ speakerBase: BUDI_POS, dist: 2.2, fov: 38, sideOffset: 0.6, progress: u, t: f });
     case 5:
-      // S4 Pak RT chuckles CU (f251-392): L3 komedi C1 — "[chuckles]
+      // S4 Pak RT chuckles CU (f230-382): L3 komedi C1 — "[chuckles]
       // Saya interogasi satu kampung... ternyata anak sembilan tahun!"
       // — CU, ejek diri. Kamera 35° timur-selatan (3/4 view).
       return speakerCloseShot({ speakerBase: PAK_RT_DOOR, dist: 2.8, fov: 40, sideOffset: 1.2, progress: u, t: f });
     case 6:
-      // S5 LOOK (f392-436): Pak RT menoleh ke jalan, mata membesar —
+      // S5 LOOK (f382-410): Pak RT menoleh ke jalan, mata membesar —
       // dia mendengar sesuatu. L4 mulai: "[gasps] Rombongan apa jam
       // empat pagi?!" — look, SEBELUM seen.
       return speakerCloseShot({ speakerBase: PAK_RT_DOOR, dist: 2.6, fov: 42, sideOffset: -0.8, progress: u, t: f });
     case 7: {
-      // S6 SEEN rombongan wide (f436-504): yang dilihat Pak RT —
+      // S6 SEEN rombongan wide (f410-458): yang dilihat Pak RT —
       // rombongan gelap (anak-anak rapih) jalan KE ARAH kamera, cahaya
       // lentera hangat di BELAKANG barisan (baru glow-nya yang terbaca;
       // sosoknya jelas di S18–S19). L4 berlanjut (voice-over rombongan).
@@ -469,7 +473,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       });
     }
     case 8:
-      // S7 two-shot saksi (f504-577): Mbak Rini TERLIHAT berbisik ke
+      // S7 two-shot saksi (f458-531): Mbak Rini TERLIHAT berbisik ke
       // Pak RT (L5: "Tiga subuh berturut-turut, Pak RT...") — two-shot,
       // dia menunjuk ke arah rombongan. Perbaikan diagnosis: saksi
       // tidak lagi off-screen.
@@ -480,12 +484,12 @@ export function cameraFor(shotId: number, f: number): Cam {
         t: f,
       });
     case 9:
-      // S8 Mbak Rini menunjuk CU (f577-645): tighter — jarinya menunjuk
+      // S8 Mbak Rini menunjuk CU (f531-599): tighter — jarinya menunjuk
       // ke jalan, wajahnya serius-berbisik. L5 berlanjut ("...selalu
       // sebelum azan, ke arah musala!"). Eyeline-nya = arah rombongan.
       return speakerCloseShot({ speakerBase: MBAK_RINI_POS, dist: 2.4, fov: 40, sideOffset: 0.9, progress: u, t: f });
     case 10:
-      // S9 LOOK Pak RT jongkok (f645-728): Pak RT jongkok di pinggir
+      // S9 LOOK Pak RT jongkok (f599-681): Pak RT jongkok di pinggir
       // jalan, menunjuk ke tanah. L6 mulai: "Sandal jepit biru...
       // berbaris rapih." — look, SEBELUM macro.
       return driftCam(
@@ -494,7 +498,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 11:
-      // S10 MACRO deret sandal biru (f728-803): 3 PASANG sandal jepit
+      // S10 MACRO deret sandal biru (f681-755): 3 PASANG sandal jepit
       // BIRU Mint berbaris rapih (6 sandal, bertekstur, mengisi ≥25%
       // lebar frame) + jejak kaki kecil di sampingnya. L6 berlanjut
       // ("Satu... dua... tiga pasang."). L-035: TIDAK ADA aktor di
@@ -505,20 +509,20 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 12:
-      // S11 REACT ambil satu sandal (f803-824): Pak RT mengangkat satu
+      // S11 REACT ambil satu sandal (f755-776): Pak RT mengangkat satu
       // sandal biru, membaliknya, wajah close-up — dia menghitung dan
       // sadar: ini sandal anak-anak, rapih. Tanpa kata baru (ekor L6).
       // Build note Fase 2: sandal yang diangkat = instans GLB yang
       // sama, dianimasikan mengikuti tangan (bukan HeldProp 2D).
       return speakerCloseShot({ speakerBase: [-1.0, 0, -10.0], dist: 2.2, fov: 40, progress: u, t: f });
     case 13:
-      // S12a teori MCU (f824-907): L7 TEORI PERTAMA, diucapkan
+      // S12a teori MCU (f776-837): L7 TEORI PERTAMA, diucapkan
       // eksplisit: "Pasti anak-anak main subuh-subuhan sendiri! Nggak
       // ada yang jagain!" — MCU, yakin. Teori ini yang akan dibatalkan
       // Clue 2.
       return speakerCloseShot({ speakerBase: PAK_RT_STREET, dist: 2.6, fov: 42, progress: u, t: f });
     case 14:
-      // S12b teori wider (f907-983): wider — deret sandal biru di
+      // S12b teori wider (f837-896): wider — deret sandal biru di
       // foreground bawah frame, Pak RT di belakangnya. L7 berlanjut.
       // Gambarnya: teori + buktinya dalam satu frame.
       // DIPERBAIKI Fase 1 (qa_breakdown [SILHOUETTE] beat 7): kamera
@@ -532,7 +536,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 15:
-      // S13 TASBIH PLANT (f983-1028): Pak RT berjalan melewati teras
+      // S13 TASBIH PLANT (f896-941): Pak RT berjalan melewati teras
       // musala; kamera tilt up ke jendela loteng — DI DALAMNYA: kotak
       // tua + tasbih di atas tutupnya, terlihat 1,5 dtk. Pak RT TIDAK
       // menyadarinya (penonton yang melihat — superior knowledge).
@@ -543,7 +547,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 16:
-      // S14a ngumpet wide (f1028-1092): Pak RT ngumpet di balik pagar,
+      // S14a ngumpet wide (f941-987): Pak RT ngumpet di balik pagar,
       // sarung di kepala (komedi C4 VISUAL). L8 berbisik: "Kalau memang
       // sendirian... saya tunggu di sini. Saya lihat sendiri!"
       return driftCam(
@@ -552,11 +556,11 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 17:
-      // S14b ngumpet peek CU (f1092-1152): tighter — Pak RT mengintip
+      // S14b ngumpet peek CU (f987-1032): tighter — Pak RT mengintip
       // di atas pagar, mata waspada. L8 berlanjut.
       return speakerCloseShot({ speakerBase: PAK_RT_FENCE, dist: 2.4, fov: 40, sideOffset: 0.5, progress: u, t: f });
     case 18: {
-      // S15 rombongan lewat wide + sosok (f1152-1219): rombongan lewat
+      // S15 rombongan lewat wide + sosok (f1032-1084): rombongan lewat
       // di depan tempat Pak RT ngumpet — dan DI BELAKANG barisan:
       // SOSOK TINGGI berlantera, MUNCUL di frame (siluet backlit,
       // wajah TIDAK dikenali — jawaban tetap ep 6). L9: suara dewasa
@@ -571,7 +575,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       });
     }
     case 19:
-      // S16 sosok closer (f1219-1294): ORBIT ARC mengelilingi sosok
+      // S16 sosok closer (f1084-1159): ORBIT ARC mengelilingi sosok
       // berlantera — lentera DI TANGANNYA, di belakang barisan; langkah
       // pelan penjaga; cahaya hangat. Gema hafalan berlanjut (ambience).
       // Tanpa kata — penonton diberi 2,5 dtk untuk menyerap bukti ini.
@@ -587,12 +591,12 @@ export function cameraFor(shotId: number, f: number): Cam {
         t: f,
       });
     case 20:
-      // S17a Pak RT bisik CU (f1294-1377): reaksi — teori retak di
+      // S17a Pak RT bisik CU (f1159-1254): reaksi — teori retak di
       // wajahnya. L10 berbisik: "Suara dewasa... lentera di belakang...
       // jalannya pelan. Jadi mereka nggak sendirian?"
       return speakerCloseShot({ speakerBase: PAK_RT_FENCE, dist: 2.4, fov: 40, sideOffset: -0.6, progress: u, t: f });
     case 21:
-      // S17b over-shoulder ke rombongan (f1377-1453): dari balik bahu
+      // S17b over-shoulder ke rombongan (f1254-1340): dari balik bahu
       // Pak RT — rombongan menjauh, lentera di belakang. L10 berlanjut.
       // Penonton + Pak RT sama-sama melihat buktinya.
       // DIPERBAIKI Fase 1 (qa_breakdown [SPEAKER_FRAMING_BOX] shot 21):
@@ -616,7 +620,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 22:
-      // S18 LOOK merayap (f1453-1483): Pak RT merayap ke titik tempat
+      // S18 LOOK merayap (f1340-1370): Pak RT merayap ke titik tempat
       // sosok tadi berdiri, menunduk. Tanpa kata — ketegangan sebelum
       // macro. Walk-phase HARUS terlihat (L-MUS-043).
       // DIPERBAIKI Fase 1 (qa_breakdown [SPEAKER_FRAMING_BOX] shot 22):
@@ -632,7 +636,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 23:
-      // S19a MACRO sandal besar (f1483-1538): sepasang sandal besar di
+      // S19a MACRO sandal besar (f1370-1426): sepasang sandal besar di
       // UJUNG BELAKANG deret — posisi spasialnya sendiri adalah argumen
       // ("ada yang jalan di belakang"). L11: "Sandal besar, aus...
       // yang jalan di belakang, kakinya segede ini?!"
@@ -642,7 +646,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 24:
-      // S19b MACRO closer aus (f1538-1591): tighter — AUS KELIHATAN:
+      // S19b MACRO closer aus (f1426-1479): tighter — AUS KELIHATAN:
       // tumit menipis/licin, tali diperbaiki lilitan rafia, debu di
       // footbed. L11 berlanjut. Build note: treatment aus WAJIB
       // diverifikasi pre-viz close-up SEBELUM stills.
@@ -652,7 +656,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 25:
-      // S20 banding kecil vs besar (f1591-1636): SATU frame — deret
+      // S20 banding kecil vs besar (f1479-1524): SATU frame — deret
       // kecil biru + sepasang besar aus berdampingan. Pembalikan Clue 1
       // jadi gambar: barisan rapih itu DIKAWAL. Tanpa kata (ekor L11).
       // DIPERBAIKI Fase 1 (qa_breakdown [SCRIPT_VISUAL_MATCH] beat 11):
@@ -666,7 +670,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 26:
-      // S21a tebakan salah (f1636-1727): L12 — "[gasps] Pasti hantu
+      // S21a tebakan salah (f1524-1621): L12 — "[gasps] Pasti hantu
       // kepala rombongan! Garam, CCTV, mana HP saya?!" — kantong garam
       // di tangan kiri + HP bercahaya di tangan kanan, KEDUANYA TERLIHAT
       // besar di frame (HeldProp custom). DI BACKGROUND SHOT YANG SAMA:
@@ -674,12 +678,12 @@ export function cameraFor(shotId: number, f: number): Cam {
       // terlihat SEMENTARA dia menebak. Inilah mesin Columbo.
       return speakerCloseShot({ speakerBase: PAK_RT_FENCE, dist: 2.6, fov: 42, progress: u, t: f });
     case 27:
-      // S21b tebakan salah tighter (f1727-1809): tighter — garam + HP
+      // S21b tebakan salah tighter (f1621-1707): tighter — garam + HP
       // makin besar di frame; lentera tetap di background. L12
       // berlanjut.
       return speakerCloseShot({ speakerBase: PAK_RT_FENCE, dist: 2.0, fov: 38, sideOffset: 0.4, progress: u, t: f });
     case 28:
-      // S22 garis garam ditabur (f1809-1869): close-up tangan Pak RT
+      // S22 garis garam ditabur (f1707-1767): close-up tangan Pak RT
       // menabur garam — garis putih TERLIHAT terbentuk di jalan.
       // Tanpa kata (ekor L12). Prop komedi di layar.
       // CATATAN: subject shot ini "garam_hantu", BUKAN "pak_rt" —
@@ -693,7 +697,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 29:
-      // S23 terpeleset (f1869-1969): Pak RT menginjak garis garamnya
+      // S23 terpeleset (f1767-1864): Pak RT menginjak garis garamnya
       // sendiri, terpeleset kecil (slapstick terlihat). L13 narator
       // kering: "Hantu kok ngajarin hafalan? Hantu kok pakai sandal?"
       // — vonis atas tebakannya, menyebut bukti.
@@ -706,7 +710,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         t: f,
       });
     case 30:
-      // S24 TASBIH REMIND (f1969-1999): Pak RT mendongak ke loteng
+      // S24 TASBIH REMIND (f1864-1894): Pak RT mendongak ke loteng
       // musala — tasbih BERKILAU di cahaya lentera lewat jendela
       // loteng (1 dtk). Tanam (S13) → ingat (S24) → payoff di akhir
       // musim. Tanpa kata; wajahnya bingung sekilas.
@@ -716,13 +720,13 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 31:
-      // S25a Pak RT menunggu (f1999-2056): Pak RT duduk di dekat garis
+      // S25a Pak RT menunggu (f1894-1961): Pak RT duduk di dekat garis
       // garam, menatap musala. L14 bagian tanya: "Kenapa mereka
       // segitunya ke musala jam empat pagi?" — pertanyaan ini yang
       // memotivasi cutaway (bukan ceramah tanpa sebab).
       return speakerCloseShot({ speakerBase: PAK_RT_FENCE, dist: 2.8, fov: 40, progress: u, t: f });
     case 32:
-      // S25b DALIL CUTAWAY part 1 (f2056-2179): diorama musala fajar +
+      // S25b DALIL CUTAWAY part 1 (f1961-2104): diorama musala fajar +
       // papan "DALAM JAMINAN ALLAH" + KATA hadits tampil di layar.
       // L14 bagian hadits: "Nabi bersabda: barangsiapa shalat Subuh,
       // ia berada dalam jaminan Allah." Teks ditahan S32+S33 total
@@ -737,7 +741,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         progress: u,
       });
     case 33:
-      // S26 DALIL CUTAWAY part 2 (f2179-2209): orbit berlanjut; label
+      // S26 DALIL CUTAWAY part 2 (f2104-2134): orbit berlanjut; label
       // "HR MUSLIM 657" terbaca penuh. Teks hadits TETAP di layar.
       // Cutaway mulai 76,2% runtime — JAUH dari posisi Clue 2.
       return cutawayBrollShot({
@@ -750,7 +754,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         progress: u,
       });
     case 34:
-      // S27 kilat kembang api wide (f2209-2331): TRY/FAIL — Pak RT
+      // S27 kilat kembang api wide (f2134-2252): TRY/FAIL — Pak RT
       // menunggu di garis garamnya; KILAT TERLIHAT: sparkler menyala
       // terang di belakangnya 4,1 dtk. L15: "[gasps] DOR! Cahaya
       // hantu!... eh, kembang api?!" — Dutch reaction CU.
@@ -763,7 +767,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         t: f,
       });
     case 35:
-      // S28 kilat close (f2331-2361): close-up sparkler — percik +
+      // S28 kilat close (f2252-2282): close-up sparkler — percik +
       // wajah anak-anak yang gembira diterangi kilau. Kilat total
       // S27+S28 = 5,1 dtk terlihat (≥3–5 dtk, aturan user 13:20 WIB).
       // Tanpa kata baru (ekor L15).
@@ -773,12 +777,12 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 36:
-      // S29 reaksi Pak RT (f2361-2438): Pak RT belepotan garam,
+      // S29 reaksi Pak RT (f2282-2367): Pak RT belepotan garam,
       // menyadari jebakannya gagal. L16 narator (kering): "Bukan hantu.
       // Bocah main kembang api — jebakan garam resmi gagal."
       return speakerCloseShot({ speakerBase: PAK_RT_STREET, dist: 2.6, fov: 42, sideOffset: -0.8, progress: u, t: f });
     case 37:
-      // S30 FREEZE wide (f2438-2577): FREEZE di gambar paling
+      // S30 FREEZE wide (f2367-2480): FREEZE di gambar paling
       // telling — deret sandal biru kecil + sepasang besar aus +
       // lentera hangat di background, fajar pecah + god rays. Pak RT
       // di tepi frame menunjuk sandal. L17 CTA mulai: "Sandal kecil
@@ -800,7 +804,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         t: f,
       });
     case 38:
-      // S31 FREEZE push-in (f2577-2697): push-in ke deret sandal —
+      // S31 FREEZE push-in (f2480-2580): push-in ke deret sandal —
       // frame TERAKHIR = sandal (bukti), bukan wajah generik. L17
       // berlanjut. Last frame = freeze sandal, NO fade.
       return driftCam(
