@@ -813,13 +813,19 @@ export function createAdiDituduhMalingWorld(): StoryWorld {
   keranjang.name = "keranjang_kerupuk";
   wStreet.add(keranjang);
   const kerupuk = createKerupukScatter("adi");
+  // FIX (MUS 2026-12-11): KERUPUK_POS[1] = SERAMBI_FLOOR_TOP 0.12 —
+  // potongan duduk di atas lantai (pusat piece 0.014 di dalam grup,
+  // setengah tebal ~0.012–0.017); nilai lama 0.05 menguburnya.
   kerupuk.position.set(KERUPUK_POS[0], KERUPUK_POS[1], KERUPUK_POS[2]);
   kerupuk.name = "kerupuk_berserakan";
   wStreet.add(kerupuk);
 
   // --- tasbih coklat di lantai, di samping kerupuk (S22–S23)
+  // FIX (MUS 2026-12-11): TASBIH_POS[1] = 0.128 SUDAH = origin grup
+  // (pusat manik di atas lantai serambi 0.12) — JANGAN tambah +0.01
+  // lagi; nilai lama 0.02+0.01=0.03 mengubur tasbih 8 cm di bawah lantai.
   const tasbih = createTasbihCoklat("adi");
-  tasbih.position.set(TASBIH_POS[0], TASBIH_POS[1] + 0.01, TASBIH_POS[2]);
+  tasbih.position.set(TASBIH_POS[0], TASBIH_POS[1], TASBIH_POS[2]);
   tasbih.rotation.x = -Math.PI / 2 + 0.2;
   tasbih.rotation.z = 0.7;
   tasbih.name = "tasbih_coklat";

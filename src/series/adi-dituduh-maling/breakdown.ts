@@ -64,12 +64,12 @@ export const LOCATIONS: LocationBible[] = [
       // tali, jatuh di lantai di samping kerupuk. End bead PLAIN (huruf R
       // BELUM terbaca di Ep1 — pertama terbaca Ep6 di bawah lampu pos
       // ronda). Macro S23, dipungut S24, masuk saku S26.
-      { id: "tasbih_coklat", role: "hero", kind: "prop", x: TASBIH_POS[0], y: 0.02, z: TASBIH_POS[2], radius: 0.12, height: 0.03, explicitColor: "#5d3a1e", support: { relation: "on-top-of", targetId: "serambi" } , shots: "always" },
+      { id: "tasbih_coklat", role: "hero", kind: "prop", x: TASBIH_POS[0], y: TASBIH_POS[1], z: TASBIH_POS[2], radius: 0.12, height: 0.03, explicitColor: "#5d3a1e", support: { relation: "on-top-of", targetId: "serambi" } , shots: "always" },
       // Kerupuk berserakan (makna tersirat: harga diri Adi yang jatuh):
       // 12 kerupuk bertekstur di lantai, macro S7. Keranjang terbalik di
       // sampingnya — support on-top-of TIDAK dideklarasikan (keranjang
       // terbalik DI SAMPING kerupuk, bukan di bawahnya).
-      { id: "kerupuk_berserakan", role: "hero", kind: "prop", x: KERUPUK_POS[0], y: 0.05, z: KERUPUK_POS[2], radius: 0.45, height: 0.06, explicitColor: "#f2d492", support: { relation: "on-top-of", targetId: "serambi" } , shots: "always" },
+      { id: "kerupuk_berserakan", role: "hero", kind: "prop", x: KERUPUK_POS[0], y: KERUPUK_POS[1], z: KERUPUK_POS[2], radius: 0.45, height: 0.06, explicitColor: "#f2d492", support: { relation: "on-top-of", targetId: "serambi" } , shots: "always" },
       { id: "keranjang_kerupuk", role: "hero", kind: "prop", x: KERUPUK_POS[0] - 0.15, y: 0.2, z: KERUPUK_POS[2] - 0.1, radius: 0.28, height: 0.3, explicitColor: "#c8a86a", support: { relation: "on-top-of", targetId: "serambi" } , shots: "always" },
       // Tangga kayu + lampu gantung: Kang Udin diam di atas tangga (y 0,9)
       // memperbaiki lampu — saksi yang takut bersaksi. S20 wide timur,
@@ -216,7 +216,7 @@ export const STORY_BEATS: StoryBeat[] = [
     characterStates: { adi: "penasaran" },
     requiredInFrameProps: ["tasbih_coklat"] },
   { id: 14, label: "Tasbih coklat, jatuh di lantai", locationId: "musala_siang", mood: DAY,
-    camera: { pos: [2.7, 0.4, -11.4], look: [2.6, 0.02, -12.8], fov: 40, roll: 0 },
+    camera: { pos: [2.7, 0.4, -11.4], look: [TASBIH_POS[0], TASBIH_POS[1], TASBIH_POS[2]], fov: 40, roll: 0 },
     beatIntent: "L14 narator VO (S23–S24): MACRO tasbih coklat — butiran kayu BERTEKSTUR + simpul tali — lalu CU tangan Adi memungutnya pelan-pelan. NO actors antara kamera dan subject di S23 (L-035).",
     maxSinglePoseSec: 1.7, xfade: 12,
     characterStates: { adi: "memungut" },

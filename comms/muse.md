@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 03:44 WIB — Ep1 adi-dituduh-maling FIX S23/S7: tasbih + kerupuk naik ke atas lantai serambi
+
+- HEAD at writing: `5afbfaf`
+
+Fix round 1 (QA maks 1 revisi): tasbih coklat + kerupuk scatter terkubur di bawah lantai serambi (y 0.02/0.05 vs permukaan 0.12) — frame S23 f1617 lantai kosong. story.ts: SERAMBI_FLOOR_TOP=0.12 baru; TASBIH_POS y 0.02->0.128 (pusat manik), KERUPUK_POS y 0.05->0.12; DOF S7/S23 + macro target S7/S23 kini pakai konstanta [1] (dulu literal 0.05/0.02). world.ts: tasbih pakai TASBIH_POS[1] langsung (hapus +0.01). breakdown.ts: tasbih/kerupuk y + beat-14 camera look pakai konstanta. Pre-viz lokal 0.5: pv_1617 tasbih loop coklat TERLIHAT jelas (1549 px coklat gelap di crop tengah), pv_450 kerupuk berserakan TERLIHAT (13722 px krem). tsc --noEmit exit 0. Lock: adi-dituduh-maling-fix-s23. Lanjut: commit+push, lalu proof-stills ulang.
+
 ## 2026-12-11 03:37 WIB — Ep3 tawaran-yang-menghina integrasi — breakdown.ts + anti-laziness 3/3 + S22 framing fix (commit 6a4fe20, pushed 79a0fb6..6a4fe20). breakdown.ts baru (17 beat, kamera riil probe evalCam; qa_breakdown PASS, 445 XZ di-waive via BREAKDOWN_WAIVER story.ts, preseden Ep1; 6 non-XZ diperbaiki jujur). S7 wide -> craneSweepShot (CAMERA_ENTROPY keluarga ke-4); S15 ibu_simpan -> peek_lean (ACTING_VARIETY pose ke-3); anti-laziness PASS. S22 [L131] kepala Pak RT di luar frame (ndc 1,08) -> kamera mundur+tengah fov 54. S14 subject -> kerupuk_disimpan (qa_ndc_subject 5 FAIL -> 0); warung.name -> warung_sore (qa_prop_gated FAIL -> PASS); tanah_timur dibelah di sekeliling kali (qa_world_audit PASS). tsc bersih, shot contrast PASS. Sisa preflight 5 FAIL (limitasi gate / agen lain): composition_registry (2 ep lain), story_variety (4, serial-inherent), occlusion + sightline (b2 false positive replay), prop_readability (2 sandal sole/strap, GLB tidak dimuat headless). Keputusan render di tangan koordinator.
 
 - HEAD at writing: `6a4fe20`

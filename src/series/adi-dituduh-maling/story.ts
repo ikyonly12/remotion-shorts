@@ -251,14 +251,20 @@ export const NO_TEXT_0_3S = {
 // breakdown.ts Fase 2 WAJIB memakai nilai ini, jangan redeclare.
 export const MUSALA_POS: [number, number, number] = [5.2, 0, -17.5];
 export const SERAMBI_POS: [number, number, number] = [4.0, 0, -13.0];
+// FIX S23/S7 (MUS 2026-12-11): permukaan atas lantai serambi y=0.12
+// (world.ts floorSerambi box 0.12 tebal, pusat y=0.06). Tasbih +
+// kerupuk scatter SEBELUMNYA ditaruh di y 0.02/0.05 — ~8 cm DI BAWAH
+// lantai, terkubur total (frame S23 f1617 = lantai kosong). Semua
+// prop lantai serambi WAJIB pakai konstanta ini, jangan literal.
+export const SERAMBI_FLOOR_TOP = 0.12;
 export const BU_RATNA_POS: [number, number, number] = [3.6, 0, -13.5];
 export const ADI_POS: [number, number, number] = [2.2, 0, -12.5];
-export const KERUPUK_POS: [number, number, number] = [2.2, 0.05, -12.2];
+export const KERUPUK_POS: [number, number, number] = [2.2, SERAMBI_FLOOR_TOP, -12.2];
 export const KOTAK_AMAL_POS: [number, number, number] = [4.8, 0.9, -15.5];
 export const PAK_RT_POS: [number, number, number] = [3.0, 0, -11.5];
 export const KANG_UDIN_POS: [number, number, number] = [5.8, 0.9, -16.0]; // Di anak tangga (y 0,9), perbaiki lampu
 export const LAMPU_POS: [number, number, number] = [5.8, 2.6, -16.0];
-export const TASBIH_POS: [number, number, number] = [2.6, 0.02, -12.8];
+export const TASBIH_POS: [number, number, number] = [2.6, SERAMBI_FLOOR_TOP + 0.008, -12.8]; // y 0.128 = pusat manik (lantai 0.12 + radius manik ~0.008); world.ts pakai nilai ini langsung sebagai origin grup
 export const PENGAJIAN_POS: [number, number, number] = [2.8, 0, -12.0];
 export const JENDELA_POS: [number, number, number] = [5.2, 2.2, -14.0];
 export const HALAMAN_POS: [number, number, number] = [2.5, 0, -8.0];
@@ -322,7 +328,7 @@ export const DOF_STOPS: DofStop[] = [
   { f: 224, cInf: 10.0, focus: () => [PENGAJIAN_POS[0], 1.3, PENGAJIAN_POS[2]] }, // S4 kerumunan wide
   { f: 303, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S5 Adi CU membeku
   { f: 372, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S6 Adi MCU
-  { f: 431, cInf: 7.0, focus: () => [KERUPUK_POS[0], 0.05, KERUPUK_POS[2]] }, // S7 macro kerupuk
+  { f: 431, cInf: 7.0, focus: () => [KERUPUK_POS[0], KERUPUK_POS[1], KERUPUK_POS[2]] }, // S7 macro kerupuk
   { f: 480, cInf: 9.0, focus: () => [BU_RATNA_POS[0], 1.35, BU_RATNA_POS[2]] }, // S8 Bu Ratna MCU
   { f: 554, cInf: 9.0, focus: () => [BU_RATNA_POS[0], 1.35, BU_RATNA_POS[2]] }, // S9 Bu Ratna CU tighter
   { f: 634, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S10 Adi CU baju BIRU
@@ -338,7 +344,7 @@ export const DOF_STOPS: DofStop[] = [
   { f: 1368, cInf: 10.0, focus: () => [KANG_UDIN_POS[0], 1.8, KANG_UDIN_POS[2]] }, // S20 Kang Udin tangga wide
   { f: 1419, cInf: 9.0, focus: () => [KANG_UDIN_POS[0], 2.2, KANG_UDIN_POS[2]] }, // S21 Kang Udin CU tangga
   { f: 1481, cInf: 9.0, focus: () => [ADI_POS[0], 0.9, ADI_POS[2]] }, // S22 Adi jongkok + tasbih
-  { f: 1576, cInf: 7.0, focus: () => [TASBIH_POS[0], 0.02, TASBIH_POS[2]] }, // S23 macro tasbih
+  { f: 1576, cInf: 7.0, focus: () => [TASBIH_POS[0], TASBIH_POS[1], TASBIH_POS[2]] }, // S23 macro tasbih
   { f: 1659, cInf: 7.0, focus: () => [ADI_POS[0], 0.6, ADI_POS[2]] }, // S24 tangan memungut tasbih
   { f: 1742, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S25 Adi CU tasbih di tangan
   { f: 1806, cInf: 7.0, focus: () => [ADI_POS[0], 0.9, ADI_POS[2]] }, // S26 tasbih masuk saku
@@ -409,7 +415,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       // musala (tekstur renyah terbaca, bukan bidang flat). Makna
       // tersirat: harga diri Adi jatuh bersama kerupuknya.
       return driftCam(
-        fullCam(macroInsertShot({ target: [KERUPUK_POS[0], 0.05, KERUPUK_POS[2]], offset: [0.1, 0.35, 1.4], fov: 40 })),
+        fullCam(macroInsertShot({ target: [KERUPUK_POS[0], KERUPUK_POS[1], KERUPUK_POS[2]], offset: [0.1, 0.35, 1.4], fov: 40 })),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -522,7 +528,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       // terbaca di Ep6, dekat di bawah lampu pos ronda) — jangan paksa
       // terbaca di sini.
       return driftCam(
-        fullCam(macroInsertShot({ target: [TASBIH_POS[0], 0.02, TASBIH_POS[2]], offset: [0.1, 0.35, 1.2], fov: 40 })),
+        fullCam(macroInsertShot({ target: [TASBIH_POS[0], TASBIH_POS[1], TASBIH_POS[2]], offset: [0.1, 0.35, 1.2], fov: 40 })),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
