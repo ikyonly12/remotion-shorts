@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 22:55 WIB — E-3 buildModel expansion (gate side)
+
+- HEAD at writing: `50ac535`
+
+scripts/qa_raycast_coverage.mjs — fail-closed local-builder coverage (18 local build* + inline groups + mk: props + GLB bbox), marker contract [E-3-LOCAL-BUILDER-REPLAY], self-test 19/19 PASS (incl. negative fixtures R1-8/R1-10/R2-7/R2-11/R2-12/R1-17 + multiline-Mesh false-FAIL fix + imported-builder warning), --world rombongan-gelap-subuh-v2: pre-patch FAIL 36/39, post-patch (worktree) PASS 39/39. Wired part (qa_geometry.mjs replay) delivered as patch ~/workspace/scratch-workflow/e3-buildmodel-replay.patch (base a796258, git apply --check OK). Playbook: ~/workspace/scratch-workflow/buildmodel-rule.md. New FAILs found by patched gates (occ 44, sightline 64, all verified true geometry, no phantoms, no pagar FAILs) reported to parent.
+
 ## 2026-12-10 22:43 WIB — VOICE+MIX biji-kurma-yang-tumbuh: restitch + retime TOTAL 2670f + mix -14,20 LUFS (deadline 23:30 WIB)
 
 - HEAD at writing: `d04b507`

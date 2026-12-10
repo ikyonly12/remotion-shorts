@@ -33,9 +33,32 @@
  *   5. `checkBuilderCoverage(builders)` — FAIL-CLOSED: any builder with no
  *      model (`model: null | "none" | missing`) FAILs `[RAYCAST_COVERAGE]`
  *      instead of silently passing. A missing model is a defect, not a pass.
+ *   6. `scanWorldBuilders(worldPath)` / `checkWorldCoverage(worldPath)` —
+ *      E-3 (preflight-perfect-spec §3.2): the RECOGNIZED-BUILDER inventory
+ *      for an episode's `world.ts`. Every local `build*` function with
+ *      geometry, every inline `box()` / `cyl()` / `PlaneGeometry` site
+ *      (e.g. the door-set walls), every `placeCC0Model` GLB placement and
+ *      every core-builder call is listed with the model that replays it —
+ *      and a builder with no model FAILs `[RAYCAST_COVERAGE]`. The list of
+ *      what `buildModel()` replays is NOT a stale claim: local-builder
+ *      coverage is true only when `scripts/qa_geometry.mjs` carries the
+ *      `[E-3-LOCAL-BUILDER-REPLAY]` marker (see `buildModelSupportsLocalBuilders`).
+ *
+ * PLAYBOOK RULE (E-3, binding for world builds — also in
+ * `~/workspace/scratch-workflow/buildmodel-rule.md`):
+ *   **A new builder without a model pair in `buildModel()` + `--self-test`
+ *   must not be merged.** If you add a `build*` function, an inline
+ *   `box()`/`cyl()` group, a `PlaneGeometry` mesh or a `placeCC0Model`
+ *   call to a `world.ts`, either `buildModel()` already replays that
+ *   pattern (see the registry in `scanWorldBuilders`) or you extend the
+ *   replay FIRST (the E-3 patch pattern) and prove it with
+ *   `node scripts/qa_raycast_coverage.mjs --world <world.ts>` (exit 0)
+ *   plus the gate `--self-test`. A builder the raycast gates cannot see
+ *   is a blind spot, not a pass — `checkWorldCoverage` fails closed.
  *
  * Usage:
  *   node scripts/qa_raycast_coverage.mjs                                  # scan public/models/** GLBs
+ *   node scripts/qa_raycast_coverage.mjs --world <world.ts>               # E-3: fail-closed builder coverage for one episode
  *   node scripts/qa_raycast_coverage.mjs --glb <file> [--target-height h] [--scale s] [--pos x,y,z] [--rot-y deg]
  *   node scripts/qa_raycast_coverage.mjs --check-coverage <builders.json>
  *   node scripts/qa_raycast_coverage.mjs --self-test
@@ -288,6 +311,468 @@ export function checkBuilderCoverage(builders) {
   return { errors, warnings, covered, uncovered, total: (builders || []).length };
 }
 
+// ---- (6) E-3: fail-closed coverage of EPISODE-LOCAL builders ----
+// Spec: preflight-perfect-spec.md §3.2 E-3 + §2.1 (occlusion/sightline
+// rows); research static-bug-detection §4 (e) + §2.2 #2.
+//
+// Problem: `buildModel()` (scripts/qa_geometry.mjs) is an allowlist. It
+// replays the street, the warung shelter, motorbikes, signposts, raw
+// top-level Mesh literals and standalone createModularBuilding calls —
+// but NEVER a local episode builder (`buildKembangApi`,
+// `buildPagarBambu`, `buildSajadahGulung`, ...), NEVER an interior
+// `box()`/`cyl()` group (the door-set walls), NEVER a `PlaneGeometry`
+// mesh, and NEVER a `placeCC0Model` GLB placement. Those geometries
+// were invisible to every raycast gate: the starburst leaked into 8
+// shots (R1-8), a fence pole covered Pak RT's face (R1-10/R2-7), poles
+// could not be checked as subjects (R2-11/R2-12), and the door-set
+// wall never existed as a mesh (R1-17).
+//
+// This section is the gate side of E-3: it inventories EVERY geometry
+// site in an episode `world.ts` and fails closed on any site with no
+// model. The replay side lives in `scripts/qa_geometry.mjs` (the E-3
+// patch — `replayLocalBuilders`, marker `[E-3-LOCAL-BUILDER-REPLAY]`);
+// this gate does NOT trust a registry claim about it. It reads the
+// qa_geometry.mjs source for the marker (`buildModelSupportsLocalBuilders`)
+// and only then counts local builders as modelled. Before the patch
+// lands, every local builder FAILs — that is the correct verdict, not
+// a false positive: the geometry really is invisible to the gates.
+//
+// Recognized-builder inventory (what counts as "modelled"):
+//   - local `build*` function with geometry AND the replay marker
+//     present in qa_geometry.mjs AND only supported constructs in its
+//     body (Box/Cylinder/Sphere/Cone/Circle/Plane/TorusGeometry,
+//     box()/cyl()/strut() factories, nested build* calls, placeCC0Model,
+//     known core builders) -> "buildModel"
+//   - inline `box()`/`cyl()`/`PlaneGeometry` site outside any build*
+//     body (door-set walls, dawn-ray planes, tread/wear overlay planes)
+//     AND the replay marker present -> "buildModel"
+//   - `placeCC0Model(assets.glbs.<key>, ...)` whose GLB resolves to a
+//     file under public/ and parses via parseGlbBbox -> "glb"
+//   - core builders buildModel() replays today (createVillageStreet,
+//     createJavaneseWarungSaung, createMotorbikeRig, createPBRSignPost,
+//     createModularBuilding; createRaffiaStrand only with the marker)
+//     -> "buildModel"
+//   - top-level raw `new THREE.Mesh(new THREE.Box|CylinderGeometry)`
+//     literals -> "buildModel" (replayed by qa_geometry.mjs today)
+//
+// Known limitations (honest, not hidden):
+//   - Actors are 2D cards, lights/sky/far-field/canvas textures are
+//     not occluder geometry: other `create*` calls are skipped, not
+//     flagged. A NEW occluding core builder must be added to
+//     KNOWN_REPLAYED_CORE + replayed in buildModel() first.
+//   - A builder whose body uses an unsupported construct (e.g.
+//     TubeGeometry directly) FAILs even after the patch, until the
+//     replay learns that construct. The scanner and the replay share
+//     the SUPPORTED_GEOMETRIES + factory contract above.
+//   - Placement precision (single-source positions, pole-shift
+//     arithmetic) is NOT checked here — that is [SINGLE_SOURCE_POSITION].
+//     This gate checks EXISTENCE of a model, not its exact coordinates.
+
+export const LOCAL_BUILDER_REPLAY_MARKER = "[E-3-LOCAL-BUILDER-REPLAY]";
+const GEOMETRY_MODULE_PATH = path.join(REPO_ROOT, "scripts", "qa_geometry.mjs");
+const GLB_REGISTRY_PATH = path.join(REPO_ROOT, "src", "core", "glbRegistry.ts");
+
+// Core builders buildModel() replays (qa_geometry.mjs). createRaffiaStrand
+// is replayed ONLY by the E-3 patch (analytic tube AABB).
+export const KNOWN_REPLAYED_CORE = [
+  "createVillageStreet",
+  "createJavaneseWarungSaung",
+  "createMotorbikeRig",
+  "createPBRSignPost",
+  "createModularBuilding",
+];
+export const PATCH_ONLY_CORE = ["createRaffiaStrand"];
+
+// Geometry types the E-3 local-builder replay understands.
+// TorusGeometry: a flat ring — modelled as its ring-plane box
+// (2(R+r) x 2(R+r) x 2r, oriented by the mesh matrix); the bicycle
+// wheels in `mk("sepeda_onthel", ...)` are the reason it is listed.
+export const SUPPORTED_GEOMETRIES = [
+  "BoxGeometry",
+  "CylinderGeometry",
+  "SphereGeometry",
+  "ConeGeometry",
+  "CircleGeometry",
+  "PlaneGeometry",
+  "TorusGeometry",
+];
+// Local mesh factories an episode world.ts may define (v2: box/cyl/strut).
+const LOCAL_FACTORIES = ["box", "cyl", "strut"];
+
+/**
+ * Does the buildModel() implementation actually replay local episode
+ * builders? True only when scripts/qa_geometry.mjs carries BOTH the
+ * E-3 marker comment AND the replayLocalBuilders function. Pass
+ * `sourceText` in tests to avoid depending on the repo file's state.
+ */
+export function buildModelSupportsLocalBuilders(sourceText = null) {
+  const src =
+    sourceText ??
+    (fs.existsSync(GEOMETRY_MODULE_PATH) ? fs.readFileSync(GEOMETRY_MODULE_PATH, "utf8") : "");
+  return src.includes(LOCAL_BUILDER_REPLAY_MARKER) && /function\s+replayLocalBuilders\s*\(/.test(src);
+}
+
+function balancedBlockLocal(txt, openIdx) {
+  let depth = 0;
+  for (let i = openIdx; i < txt.length; i++) {
+    if (txt[i] === "{") depth++;
+    else if (txt[i] === "}") {
+      depth--;
+      if (depth === 0) return txt.slice(openIdx, i + 1);
+    }
+  }
+  return null;
+}
+
+function lineOf(txt, idx) {
+  return txt.slice(0, idx).split("\n").length;
+}
+
+/** Function-body spans (incl. the signature) for `function <name>(...) {` defs. */
+function functionBodySpans(txt, names) {
+  const spans = [];
+  for (const name of names) {
+    const re = new RegExp(`function\\s+${name}\\s*\\([^)]*\\)\\s*(?::[^{]+)?\\{`, "g");
+    let m;
+    while ((m = re.exec(txt)) !== null) {
+      const openIdx = txt.indexOf("{", m.index);
+      const block = openIdx >= 0 ? balancedBlockLocal(txt, openIdx) : null;
+      if (block) spans.push({ name, start: m.index, end: openIdx + block.length });
+    }
+  }
+  return spans;
+}
+
+function insideAnySpan(spans, idx) {
+  return spans.some((s) => idx >= s.start && idx < s.end);
+}
+
+/** True when idx sits after `//` on its own line (a comment, not code). */
+function inLineComment(txt, idx) {
+  const lineStart = txt.lastIndexOf("\n", idx - 1) + 1;
+  return txt.slice(lineStart, idx).includes("//");
+}
+
+/**
+ * Does a local builder body use only constructs the E-3 replay
+ * understands? Returns { ok, reason } — reason names the first
+ * unsupported construct, so the FAIL tells the builder what to fix.
+ */
+export function usesOnlySupportedLocalGeometry(body, worldTxt) {
+  const geoRe = /new THREE\.Mesh\(\s*new THREE\.(\w+)\s*\(/g;
+  let m;
+  while ((m = geoRe.exec(body)) !== null) {
+    if (!SUPPORTED_GEOMETRIES.includes(m[1])) {
+      return { ok: false, reason: `uses unsupported geometry ${m[1]} (replay knows: ${SUPPORTED_GEOMETRIES.join(", ")})` };
+    }
+  }
+  // A Mesh whose geometry is a variable / helper result, not a literal
+  // `new THREE.<Geo>Geometry(...)` — the replay cannot size it.
+  // NOTE: the trailing \S is load-bearing. Without it, `\s*` backtracks
+  // into partial whitespace on a MULTILINE literal (`new THREE.Mesh(\n
+  // new THREE.SphereGeometry(...))`) and the negative lookahead passes
+  // on the leftover space — a false FAIL (buildSaungMinyak, 2026-12-10).
+  const meshRe = /new THREE\.Mesh\(\s*(?!new THREE\.)\S/g;
+  if (meshRe.test(body)) {
+    return { ok: false, reason: "uses a THREE.Mesh whose geometry is not a literal `new THREE.<Geo>Geometry(...)`" };
+  }
+  // Local factories must exist in the file, or the replay cannot call them.
+  for (const f of LOCAL_FACTORIES) {
+    if (new RegExp(`\\b${f}\\s*\\(`).test(body) && !new RegExp(`function\\s+${f}\\s*\\(`).test(worldTxt)) {
+      return { ok: false, reason: `calls local factory ${f}() but world.ts defines no \`function ${f}(\`` };
+    }
+  }
+  // Unknown core builders inside a local builder: only known-replayed
+  // ones (plus patch-only raffia) are supported.
+  const createRe = /\b(create[A-Z][A-Za-z0-9_]*)\s*\(/g;
+  while ((m = createRe.exec(body)) !== null) {
+    if (!KNOWN_REPLAYED_CORE.includes(m[1]) && !PATCH_ONLY_CORE.includes(m[1])) {
+      return { ok: false, reason: `calls core builder ${m[1]}() which buildModel() does not replay` };
+    }
+  }
+  return { ok: true, reason: "" };
+}
+
+/** Resolve a `placeCC0Model` asset key to a GLB file under public/. Exported
+ *  so the E-3 replay in qa_geometry.mjs uses the same resolution. */
+export function resolveGlbAssetPath(worldTxt, key) {
+  const findIn = (txt) => {
+    const m = txt.match(new RegExp(`${key}\\s*:\\s*"([^"]+\\.glb)"`));
+    return m ? m[1] : null;
+  };
+  let rel = findIn(worldTxt);
+  if (!rel && fs.existsSync(GLB_REGISTRY_PATH)) {
+    rel = findIn(fs.readFileSync(GLB_REGISTRY_PATH, "utf8"));
+  }
+  if (!rel) return null;
+  for (const cand of [path.join(REPO_ROOT, "public", rel), path.join(REPO_ROOT, "public", "models", rel)]) {
+    if (fs.existsSync(cand)) return cand;
+  }
+  return null;
+}
+
+/**
+ * Inventory every geometry site in an episode world.ts.
+ * Returns { builders: [{name, kind, model, reason, line, count}], errors, warnings }.
+ * kind: local-builder | inline-group | plane | glb | core-builder | raw-mesh.
+ * model: "buildModel" | "glb" | null (null = blind spot = FAIL).
+ * Pass opts.geometrySourceText to override the qa_geometry.mjs marker read (tests).
+ */
+export function scanWorldBuilders(worldPath, opts = {}) {
+  const absPath = path.resolve(worldPath);
+  const worldTxt = fs.readFileSync(absPath, "utf8");
+  const localReplay = buildModelSupportsLocalBuilders(opts.geometrySourceText ?? null);
+  const builders = [];
+  const errors = [];
+  const warnings = [];
+
+  // ---- (a) local build* function definitions ----
+  const builderSpans = [];
+  const defRe = /function\s+(build[A-Za-z0-9_]*)\s*\([^)]*\)\s*(?::[^{]+)?\{|const\s+(build[A-Za-z0-9_]*)\s*=\s*(?:\([^)]*\)|[A-Za-z0-9_]+)\s*=>\s*\{/g;
+  let dm;
+  while ((dm = defRe.exec(worldTxt)) !== null) {
+    const name = dm[1] || dm[2];
+    const openIdx = worldTxt.indexOf("{", dm.index);
+    const block = openIdx >= 0 ? balancedBlockLocal(worldTxt, openIdx) : null;
+    if (!block) continue;
+    const body = block;
+    builderSpans.push({ name, start: dm.index, end: openIdx + block.length });
+    const hasMesh = /new THREE\.Mesh\s*\(/.test(body);
+    const hasFactory = new RegExp(`\\b(?:${LOCAL_FACTORIES.join("|")})\\s*\\(`).test(body);
+    const hasNested = /\bbuild[A-Za-z0-9_]*\s*\(/.test(body.replace(new RegExp(`function\\s+${name}\\b`), ""));
+    const hasGlb = /placeCC0Model\s*\(/.test(body);
+    const hasCore = [...KNOWN_REPLAYED_CORE, ...PATCH_ONLY_CORE].some((c) => new RegExp(`\\b${c}\\s*\\(`).test(body));
+    if (!hasMesh && !hasFactory && !hasNested && !hasGlb && !hasCore) continue; // not a geometry builder
+    const line = lineOf(worldTxt, dm.index);
+    if (!hasMesh && !hasFactory && !hasNested && hasGlb) {
+      builders.push({ name, kind: "local-builder", model: "glb", reason: "", line, count: 1 });
+      continue;
+    }
+    if (!hasMesh && !hasFactory && !hasNested && hasCore) {
+      builders.push({ name, kind: "local-builder", model: "buildModel", reason: "", line, count: 1 });
+      continue;
+    }
+    if (!localReplay) {
+      builders.push({
+        name, kind: "local-builder", model: null,
+        reason: "no model in buildModel(): local-builder replay not present in scripts/qa_geometry.mjs (E-3 patch not applied)",
+        line, count: 1,
+      });
+      continue;
+    }
+    const sup = usesOnlySupportedLocalGeometry(body, worldTxt);
+    builders.push({
+      name, kind: "local-builder", model: sup.ok ? "buildModel" : null,
+      reason: sup.ok ? "" : `no model in buildModel(): ${sup.reason}`,
+      line, count: 1,
+    });
+  }
+
+  // Imported builders: `build*` calls with no definition in this file
+  // (e.g. buildDalilCutaway from ./cutaway) are NOT replayed by the
+  // local-builder replay and are NOT counted as builders here — they
+  // belong to another gate (qa_edu_cutaway for the cutaway). Warn so a
+  // silently-unmodelled builder is visible instead of invisible.
+  {
+    const definedNames = new Set(builderSpans.map((s) => s.name));
+    const seenWarn = new Set();
+    // `build[A-Z]...`: the bare callback parameter `build(g)` in the mk()
+    // helper is NOT a builder — requiring the capital after `build`
+    // excludes it.
+    const callRe = /\b(build[A-Z][A-Za-z0-9_]*)\s*\(/g;
+    let cm;
+    while ((cm = callRe.exec(worldTxt)) !== null) {
+      const name = cm[1];
+      if (definedNames.has(name) || seenWarn.has(name)) continue;
+      if (inLineComment(worldTxt, cm.index)) continue;
+      seenWarn.add(name);
+      warnings.push(`[RAYCAST_COVERAGE] imported builder '${name}' is called but not defined in world.ts — not replayed by buildModel() (covered by its own gate, if any)`);
+    }
+  }
+
+  // Spans to exclude from the inline scan: builder bodies + the local
+  // mesh-factory definitions (their `new THREE.Mesh` is the factory
+  // itself, not a geometry site).
+  const excludeSpans = [...builderSpans, ...functionBodySpans(worldTxt, LOCAL_FACTORIES)];
+
+  // ---- (b) inline geometry sites outside any build* body ----
+  // Grouped by the parent group in `.add(...)`: door-set walls land on
+  // `doorGroup`, dawn-ray planes on `dawnRays`, tread/wear planes on the
+  // GLB wrapper (`pair` / `adultWear`).
+  const inlineSites = new Map(); // parent -> { kinds:Set, count, firstLine }
+  // Ambient props are built via mk("name", pos, (g) => {...}) — the
+  // callback param is always `g`, so attribute those sites to the mk
+  // name instead of the meaningless `g`.
+  const mkNameBefore = (idx) => {
+    const all = [...worldTxt.slice(0, idx).matchAll(/mk\(\s*"([^"]+)"/g)];
+    return all.length ? all[all.length - 1][1] : null;
+  };
+  const noteInline = (parent, kind, idx) => {
+    if (parent === "g") {
+      const mkName = mkNameBefore(idx);
+      if (mkName) parent = `mk:${mkName}`;
+    }
+    const key = parent || `inline@${lineOf(worldTxt, idx)}`;
+    if (!inlineSites.has(key)) inlineSites.set(key, { kinds: new Set(), count: 0, firstLine: lineOf(worldTxt, idx) });
+    const s = inlineSites.get(key);
+    s.kinds.add(kind);
+    s.count += 1;
+  };
+  const parentOfMeshVar = (varName, fromIdx) => {
+    const m = worldTxt.slice(fromIdx).match(new RegExp(`(\\w+)\\.add\\(\\s*${varName}\\s*\\)`));
+    return m ? m[1] : null;
+  };
+  // box()/cyl() calls (skip the `function box(` / `function cyl(` signatures).
+  const fcRe = /\b(box|cyl)\s*\(/g;
+  let fm;
+  while ((fm = fcRe.exec(worldTxt)) !== null) {
+    if (worldTxt.slice(Math.max(0, fm.index - 9), fm.index) === "function ") continue;
+    if (inLineComment(worldTxt, fm.index)) continue;
+    if (insideAnySpan(excludeSpans, fm.index)) continue;
+    let parent = null;
+    const before = worldTxt.slice(Math.max(0, fm.index - 40), fm.index);
+    const addM = before.match(/(\w+)\.add\(\s*$/);
+    if (addM) parent = addM[1];
+    else {
+      const assignM = worldTxt.slice(0, fm.index).match(/const\s+(\w+)\s*=\s*$/);
+      if (assignM) parent = parentOfMeshVar(assignM[1], fm.index);
+    }
+    noteInline(parent, "inline-group", fm.index);
+  }
+  // Any other `new THREE.Mesh(new THREE.<Geo>Geometry(...))` outside builders
+  // (PlaneGeometry beams/overlays, SphereGeometry knobs, ...).
+  const meshRe2 = /const\s+(\w+)\s*=\s*new THREE\.Mesh\(\s*new THREE\.(\w+)\s*\(|(\w+)\.add\(\s*new THREE\.Mesh\(\s*new THREE\.(\w+)\s*\(/g;
+  while ((fm = meshRe2.exec(worldTxt)) !== null) {
+    if (inLineComment(worldTxt, fm.index)) continue;
+    if (insideAnySpan(excludeSpans, fm.index)) continue;
+    const geo = fm[2] || fm[4];
+    // Top-level `const v = new Mesh(new Box|CylinderGeometry(...))` is a
+    // raw-mesh literal (section (e) below) — replayed by buildModel()
+    // today, not an inline site. Other geometries (Plane/Sphere/...)
+    // assigned to a const ARE inline sites (knob, overlay planes).
+    if (fm[1] && (geo === "BoxGeometry" || geo === "CylinderGeometry")) continue;
+    if (!SUPPORTED_GEOMETRIES.includes(geo)) {
+      // Unsupported inline geometry: a site the replay cannot model.
+      builders.push({
+        name: `inline@${lineOf(worldTxt, fm.index)}`, kind: "inline-mesh", model: null,
+        reason: `no model in buildModel(): inline ${geo} is not a supported replay geometry`,
+        line: lineOf(worldTxt, fm.index), count: 1,
+      });
+      continue;
+    }
+    let parent = fm[3] || null;
+    if (fm[1]) parent = parentOfMeshVar(fm[1], fm.index);
+    noteInline(parent, geo === "PlaneGeometry" ? "plane" : "inline-mesh", fm.index);
+  }
+  for (const [parent, s] of inlineSites) {
+    const kinds = [...s.kinds];
+    builders.push({
+      name: parent,
+      kind: kinds.includes("inline-group") ? "inline-group" : kinds[0],
+      model: localReplay ? "buildModel" : null,
+      reason: localReplay
+        ? ""
+        : "no model in buildModel(): inline geometry replay not present in scripts/qa_geometry.mjs (E-3 patch not applied)",
+      line: s.firstLine,
+      count: s.count,
+    });
+  }
+
+  // ---- (c) placeCC0Model GLB placements ----
+  const glbSites = new Map(); // key -> { count, firstLine }
+  const glbRe = /placeCC0Model\s*\(\s*assets\.glbs\.(\w+)\s*,/g;
+  while ((fm = glbRe.exec(worldTxt)) !== null) {
+    const key = fm[1];
+    if (!glbSites.has(key)) glbSites.set(key, { count: 0, firstLine: lineOf(worldTxt, fm.index) });
+    glbSites.get(key).count += 1;
+  }
+  for (const [key, s] of glbSites) {
+    const file = resolveGlbAssetPath(worldTxt, key);
+    if (!file) {
+      builders.push({
+        name: `glb:${key}`, kind: "glb", model: null,
+        reason: `no model in buildModel(): GLB asset '${key}' does not resolve to a file under public/`,
+        line: s.firstLine, count: s.count,
+      });
+      continue;
+    }
+    try {
+      parseGlbBbox(file);
+      builders.push({ name: `glb:${key}`, kind: "glb", model: "glb", reason: "", line: s.firstLine, count: s.count });
+    } catch (err) {
+      builders.push({
+        name: `glb:${key}`, kind: "glb", model: null,
+        reason: `no model in buildModel(): GLB bbox unreadable (${err.message})`,
+        line: s.firstLine, count: s.count,
+      });
+    }
+  }
+  // placeCC0Model with a non-assets.glbs.* first arg: unresolvable.
+  const glbOtherRe = /placeCC0Model\s*\(\s*(?!assets\.glbs\.)([^\s,)]+)/g;
+  while ((fm = glbOtherRe.exec(worldTxt)) !== null) {
+    builders.push({
+      name: `glb:${fm[1]}`, kind: "glb", model: null,
+      reason: "no model in buildModel(): placeCC0Model asset is not assets.glbs.<key> — cannot resolve the GLB file",
+      line: lineOf(worldTxt, fm.index), count: 1,
+    });
+  }
+
+  // ---- (d) core-builder calls buildModel() replays ----
+  for (const name of [...KNOWN_REPLAYED_CORE, ...PATCH_ONLY_CORE]) {
+    const count = (worldTxt.match(new RegExp(`\\b${name}\\s*\\(`, "g")) || []).length;
+    if (count === 0) continue;
+    const patchOnly = PATCH_ONLY_CORE.includes(name);
+    builders.push({
+      name, kind: "core-builder",
+      model: patchOnly && !localReplay ? null : "buildModel",
+      reason: patchOnly && !localReplay
+        ? "no model in buildModel(): createRaffiaStrand replay is part of the E-3 patch (not applied)"
+        : "",
+      line: lineOf(worldTxt, worldTxt.search(new RegExp(`\\b${name}\\s*\\(`))),
+      count,
+    });
+  }
+
+  // ---- (e) top-level raw Mesh literals (replayed by qa_geometry.mjs today) ----
+  const rawRe = /const\s+(\w+)\s*=\s*new THREE\.Mesh\(\s*new THREE\.(BoxGeometry|CylinderGeometry)\s*\(/g;
+  while ((fm = rawRe.exec(worldTxt)) !== null) {
+    if (insideAnySpan(excludeSpans, fm.index)) continue;
+    builders.push({ name: `mesh:${fm[1]}`, kind: "raw-mesh", model: "buildModel", reason: "", line: lineOf(worldTxt, fm.index), count: 1 });
+  }
+
+  for (const b of builders) {
+    if (!b.model) {
+      errors.push(
+        `[RAYCAST_COVERAGE] builder '${b.name}' (${b.kind}, world.ts:${b.line}) has no model in buildModel() — ${b.reason}`,
+      );
+    }
+  }
+  return { builders, errors, warnings };
+}
+
+/**
+ * Fail-closed coverage verdict for one episode world.ts.
+ * Returns { builders, errors, warnings, covered, uncovered, total }.
+ * Exit contract for the CLI: errors.length > 0 -> FAIL (exit 1).
+ */
+export function checkWorldCoverage(worldPath, opts = {}) {
+  const scan = scanWorldBuilders(worldPath, opts);
+  let covered = 0;
+  let uncovered = 0;
+  for (const b of scan.builders) {
+    if (b.model) covered += 1;
+    else uncovered += 1;
+  }
+  return {
+    builders: scan.builders,
+    errors: scan.errors,
+    warnings: scan.warnings,
+    covered,
+    uncovered,
+    total: scan.builders.length,
+  };
+}
+
 // ---- repo scan: every GLB under public/models must yield a bbox ----
 export function scanGlbDir(dir = DEFAULT_MODELS_DIR) {
   const found = [];
@@ -367,6 +852,40 @@ export function runCli(argv = process.argv.slice(2)) {
       return 1;
     }
     console.log(`[RAYCAST_COVERAGE] PASS: ${r.covered}/${r.total} builder(s) modelled`);
+    return 0;
+  }
+
+  // E-3: fail-closed builder coverage for one episode world.ts.
+  const worldIdx = argv.indexOf("--world");
+  const positionalWorld = argv.find((a) => !a.startsWith("--") && a.endsWith("world.ts"));
+  const worldArg = worldIdx >= 0 ? argv[worldIdx + 1] : positionalWorld;
+  if (worldArg) {
+    const file = path.resolve(worldArg);
+    if (!fs.existsSync(file)) {
+      console.error(`[RAYCAST_COVERAGE] world.ts not found: ${file}`);
+      return 2;
+    }
+    let r;
+    try {
+      r = checkWorldCoverage(file);
+    } catch (err) {
+      console.error(`[RAYCAST_COVERAGE] cannot scan ${file}: ${err.message}`);
+      return 2;
+    }
+    for (const b of r.builders) {
+      const mark = b.model ? "MODELLED " : "MISSING  ";
+      const extra = b.count > 1 ? ` x${b.count}` : "";
+      console.log(
+        `[RAYCAST_COVERAGE] ${mark}${b.name} (${b.kind}${extra}, world.ts:${b.line}) -> ${b.model ?? "NO MODEL"}${b.reason ? ` — ${b.reason}` : ""}`,
+      );
+    }
+    for (const w of r.warnings) console.error(w);
+    if (r.errors.length > 0) {
+      for (const e of r.errors) console.error(e);
+      console.error(`[RAYCAST_COVERAGE] FAIL: ${r.uncovered}/${r.total} builder(s) without a model in ${path.relative(REPO_ROOT, file)}`);
+      return 1;
+    }
+    console.log(`[RAYCAST_COVERAGE] PASS: ${r.covered}/${r.total} builder(s) modelled in ${path.relative(REPO_ROOT, file)}`);
     return 0;
   }
 
@@ -550,6 +1069,165 @@ function selfTest() {
       threwBad = true;
     }
     check("non-GLB file throws", threwBad);
+
+    // ---- E-3: builder coverage fixtures (synthetic world.ts) ----
+    const NO_MARKER = "// qa_geometry.mjs without the E-3 replay\n";
+    const WITH_MARKER = `// ${LOCAL_BUILDER_REPLAY_MARKER}\nfunction replayLocalBuilders() {}\n`;
+    const fixtureWorld = `
+function box(w, h, d, mat, x, y, z) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); return m; }
+function cyl(r1, r2, h, mat, x = 0, y = 0, z = 0) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 12), mat); m.position.set(x, y, z); return m; }
+function buildKembangApi() {
+  const g = new THREE.Group();
+  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), {});
+  tip.position.set(-0.098, 0.367, 0); g.add(tip);
+  const burst = new THREE.Group();
+  for (let i = 0; i < 12; i++) {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.16, 6), {});
+    cone.position.set(0, 0, 0); burst.add(cone);
+  }
+  g.add(burst); return g;
+}
+function buildPagarBambu() {
+  const g = new THREE.Group();
+  for (let i = 0; i <= 10; i++) { const x = -0.75 + i * 0.15; g.add(cyl(0.028, 0.028, 1.2, {}, x, 0.6, 0)); }
+  return g;
+}
+function buildSajadahGulung() {
+  const g = new THREE.Group();
+  const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.15, 20), {});
+  g.add(roll); return g;
+}
+const doorGroup = new THREE.Group();
+doorGroup.add(box(0.15, 3.0, 1.0, {}, -0.55, 1.5, -0.45));
+doorGroup.add(box(2.24, 3.0, 0.2, {}, -1.57, 1.5, -1.4));
+`;
+    const fixturePath = path.join(tmp, "world.ts");
+    fs.writeFileSync(fixturePath, fixtureWorld);
+
+    // 12. Marker detection: replay present iff marker + function both exist.
+    check(
+      "buildModelSupportsLocalBuilders: marker + function -> true, either missing -> false",
+      buildModelSupportsLocalBuilders(WITH_MARKER) === true &&
+        buildModelSupportsLocalBuilders(NO_MARKER) === false &&
+        buildModelSupportsLocalBuilders(`// ${LOCAL_BUILDER_REPLAY_MARKER}\n`) === false &&
+        buildModelSupportsLocalBuilders("function replayLocalBuilders() {}\n") === false,
+    );
+
+    // 13. Pre-patch (no marker): starburst + fence poles + sajadah roll +
+    // door-set walls ALL FAIL [RAYCAST_COVERAGE] (R1-8 / R1-10 / R2-7 / R1-17).
+    const prePatch = checkWorldCoverage(fixturePath, { geometrySourceText: NO_MARKER });
+    check(
+      "pre-patch fixture: 4 builders without a model FAIL [RAYCAST_COVERAGE]",
+      prePatch.errors.length === 4 &&
+        prePatch.uncovered === 4 && prePatch.covered === 0 &&
+        ["buildKembangApi", "buildPagarBambu", "buildSajadahGulung", "doorGroup"].every((n) =>
+          prePatch.errors.some((e) => e.includes(`'${n}'`) && e.includes("[RAYCAST_COVERAGE]")),
+        ),
+      JSON.stringify(prePatch.errors),
+    );
+
+    // 14. Post-patch (marker present): the same fixture is fully modelled.
+    const postPatch = checkWorldCoverage(fixturePath, { geometrySourceText: WITH_MARKER });
+    check(
+      "post-patch fixture: same 4 builders MODELLED, 0 errors",
+      postPatch.errors.length === 0 && postPatch.covered === 4 && postPatch.uncovered === 0,
+      JSON.stringify(postPatch),
+    );
+
+    // 15. Unsupported construct FAILs even with the marker (contract boundary).
+    const tubePath = path.join(tmp, "world-tube.ts");
+    fs.writeFileSync(
+      tubePath,
+      `function buildRaffiaBad() {
+  const g = new THREE.Group();
+  const tube = new THREE.Mesh(new THREE.TubeGeometry({}, 64, 0.003, 6, false), {});
+  g.add(tube); return g;
+}
+`,
+    );
+    const tube = checkWorldCoverage(tubePath, { geometrySourceText: WITH_MARKER });
+    check(
+      "TubeGeometry builder FAILs even with the marker (unsupported construct)",
+      tube.errors.length === 1 && tube.errors[0].includes("TubeGeometry") && tube.errors[0].includes("[RAYCAST_COVERAGE]"),
+      JSON.stringify(tube.errors),
+    );
+
+    // 16. GLB placement resolves to a real bbox (Mint flip-flops).
+    const glbWorldPath = path.join(tmp, "world-glb.ts");
+    fs.writeFileSync(
+      glbWorldPath,
+      `const ASSETS = { glbs: { flipflops: "models/mint/rubber-flip-flops/rubber-flip-flops.glb" } };
+const pair = placeCC0Model(assets.glbs.flipflops, { pos: [0, 0, 0], targetHeight: 0.27 });
+`,
+    );
+    const glbScan = scanWorldBuilders(glbWorldPath, { geometrySourceText: NO_MARKER });
+    check(
+      "placeCC0Model Mint GLB resolves to a parsed bbox (model glb)",
+      glbScan.builders.some((b) => b.name === "glb:flipflops" && b.model === "glb") && glbScan.errors.length === 0,
+      JSON.stringify(glbScan.builders),
+    );
+
+    // 17. Core builder + raw Mesh literal are already modelled today.
+    const coreWorldPath = path.join(tmp, "world-core.ts");
+    fs.writeFileSync(
+      coreWorldPath,
+      `const street = createVillageStreet({ key: "s", archetype: "ks_test", seed: 1 });
+const pole = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3, 0.2), {});
+pole.position.set(1, 1.5, -2);
+`,
+    );
+    const core = checkWorldCoverage(coreWorldPath, { geometrySourceText: NO_MARKER });
+    check(
+      "createVillageStreet + raw Mesh literal are MODELLED without the patch",
+      core.errors.length === 0 && core.covered === 2 &&
+        core.builders.some((b) => b.name === "createVillageStreet" && b.model === "buildModel") &&
+        core.builders.some((b) => b.name === "mesh:pole" && b.model === "buildModel"),
+      JSON.stringify(core.builders),
+    );
+
+    // 18. Multiline `new THREE.Mesh(\n new THREE.SphereGeometry(...))`
+    // is a literal geometry, NOT a variable-geometry Mesh (buildSaungMinyak
+    // false FAIL, 2026-12-10: the old meshRe backtracked into partial
+    // whitespace and the negative lookahead passed on leftover space).
+    check(
+      "multiline Mesh literal passes usesOnlySupportedLocalGeometry",
+      usesOnlySupportedLocalGeometry(
+        `function buildSaungMinyak() {
+  const g = new THREE.Group();
+  const lampGlass = new THREE.Mesh(
+    new THREE.SphereGeometry(0.09, 12, 10),
+    new THREE.MeshStandardMaterial({ color: "#f2e4ce" }),
+  );
+  lampGlass.position.set(0, 1.88, 0);
+  g.add(lampGlass);
+  return g;
+}
+`,
+        "",
+      ).ok === true,
+    );
+
+    // 19. A `build*` call with no definition in world.ts (imported
+    // builder, e.g. buildDalilCutaway) warns but is not counted as a
+    // builder and does not fail the gate.
+    const impPath = path.join(tmp, "world-imported.ts");
+    fs.writeFileSync(
+      impPath,
+      `import { buildDalilCutaway } from "./cutaway";
+function createWorld() {
+  const wCutaway = new THREE.Group();
+  buildDalilCutaway(wCutaway, {});
+  return wCutaway;
+}
+`,
+    );
+    const imp = checkWorldCoverage(impPath, { geometrySourceText: WITH_MARKER });
+    check(
+      "imported builder warns (not counted, not a FAIL)",
+      imp.errors.length === 0 && imp.warnings.some((w) => w.includes("buildDalilCutaway")) &&
+        !imp.builders.some((b) => b.name === "buildDalilCutaway"),
+      JSON.stringify(imp),
+    );
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -558,7 +1236,7 @@ function selfTest() {
     console.error(`[SELF-TEST] FAIL: ${failures} case(s) failed`);
     return 1;
   }
-  console.log("[SELF-TEST] PASS: all 11 cases green");
+  console.log("[SELF-TEST] PASS: all 19 cases green");
   return 0;
 }
 
