@@ -1,0 +1,151 @@
+{
+ "slug": "taruhan-yang-naik",
+ "method": "METODE REMAKE (penutup commit 27bd4a2): voice di-RESTITCH dgn gap visual Fase 1 (antar-line +12f, beat sunyi S21 60f menggantikan gap L13->L14, ekor freeze S26 +52f); kata pertama dijangkar f1",
+ "total_frames": 2340,
+ "total_s": 78.0,
+ "total_fase1_frames": 2340,
+ "total_fase1_s": 78.0,
+ "delta_frames": 0,
+ "last_word": {
+  "word": "Ratna?",
+  "end_s": 76.26666666666667,
+  "end_f": 2288
+ },
+ "freeze_tail_f": 52,
+ "silent_beats_f": {
+  "S21_wide_sunyi": 60,
+  "S26_freeze_cta": 52
+ },
+ "wps_real_total": 2.0,
+ "wps_real_last_word": 2.05,
+ "lines": [
+  {
+   "line": 0,
+   "start_s": 0.03333333333333333,
+   "end_s": 3.433333333333333,
+   "start_f": 1,
+   "end_f": 103,
+   "shift_f": 0
+  },
+  {
+   "line": 1,
+   "start_s": 3.933333333333333,
+   "end_s": 8.3,
+   "start_f": 118,
+   "end_f": 249,
+   "shift_f": 12
+  },
+  {
+   "line": 2,
+   "start_s": 9.133333333333333,
+   "end_s": 13.166666666666666,
+   "start_f": 274,
+   "end_f": 395,
+   "shift_f": 24
+  },
+  {
+   "line": 3,
+   "start_s": 13.733333333333333,
+   "end_s": 19.5,
+   "start_f": 412,
+   "end_f": 585,
+   "shift_f": 36
+  },
+  {
+   "line": 4,
+   "start_s": 20.033333333333335,
+   "end_s": 23.066666666666666,
+   "start_f": 601,
+   "end_f": 692,
+   "shift_f": 48
+  },
+  {
+   "line": 5,
+   "start_s": 23.6,
+   "end_s": 27.666666666666668,
+   "start_f": 708,
+   "end_f": 830,
+   "shift_f": 60
+  },
+  {
+   "line": 6,
+   "start_s": 28.166666666666668,
+   "end_s": 32.3,
+   "start_f": 845,
+   "end_f": 969,
+   "shift_f": 72
+  },
+  {
+   "line": 7,
+   "start_s": 33.4,
+   "end_s": 39.36666666666667,
+   "start_f": 1002,
+   "end_f": 1181,
+   "shift_f": 84
+  },
+  {
+   "line": 8,
+   "start_s": 40.36666666666667,
+   "end_s": 44.93333333333333,
+   "start_f": 1211,
+   "end_f": 1348,
+   "shift_f": 96
+  },
+  {
+   "line": 9,
+   "start_s": 45.4,
+   "end_s": 49.7,
+   "start_f": 1362,
+   "end_f": 1491,
+   "shift_f": 108
+  },
+  {
+   "line": 10,
+   "start_s": 50.2,
+   "end_s": 54.733333333333334,
+   "start_f": 1506,
+   "end_f": 1642,
+   "shift_f": 120
+  },
+  {
+   "line": 11,
+   "start_s": 55.8,
+   "end_s": 58.4,
+   "start_f": 1674,
+   "end_f": 1752,
+   "shift_f": 132
+  },
+  {
+   "line": 12,
+   "start_s": 59.0,
+   "end_s": 60.233333333333334,
+   "start_f": 1770,
+   "end_f": 1807,
+   "shift_f": 144
+  },
+  {
+   "line": 13,
+   "start_s": 62.333333333333336,
+   "end_s": 66.2,
+   "start_f": 1870,
+   "end_f": 1986,
+   "shift_f": 204
+  },
+  {
+   "line": 14,
+   "start_s": 66.66666666666667,
+   "end_s": 69.6,
+   "start_f": 2000,
+   "end_f": 2088,
+   "shift_f": 216
+  },
+  {
+   "line": 15,
+   "start_s": 70.13333333333334,
+   "end_s": 76.26666666666667,
+   "start_f": 2104,
+   "end_f": 2288,
+   "shift_f": 228
+  }
+ ]
+}

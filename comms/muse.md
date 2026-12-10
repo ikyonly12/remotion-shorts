@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 03:51 WIB — INTEGRASI Ep5 taruhan-yang-naik — PREFLIGHT 36/41 + KONTRAS/S20 FIX + COMMIT SIAP
+
+- HEAD at writing: `d6638d0`
+
+Preflight 36/41 (naik dari 35/41): qa_prop_gated HIJAU sesudah podiumBalai.visible + lampuMinyakGroup.visible di world.ts update() (gate menuntut assignment pada variabel grup bernama, bukan mesh dalam). qa_shot_contrast HIJAU (25 cut, 0 weak): S2 fov 54->61 (size 1,36; beat 2 narator VO jadi batas fov 54 tidak berlaku; 10 orang -0,78..0,64), S26 startPos x 0,3->1,2 (angle 34,7°). S20 OCCLUSION REAL FIX: twoShotDialogue dari selatan menutup Adi 100% kepala — diganti kamera samping timur [2,2,1,32,-11,75] look [-0,6,1,25,-11,75] f44 (ayah -0,38 / Adi +0,41 NDC, separasi 0,79); qa_camera 0 FAIL 33 WARN, qa_floor_plan PASS (120 north / 10 east-west), qa_blueprint PASS, qa_breakdown PASS (241 waived). FORMAT.json lama SALAH (countdown_vignettes/sodium_vapor_night/id_male_warm/rice_field) dikoreksi ke micro_series_cliffhanger series_part 5, fresh_green_daylight, id_male_doc, interior; qa_story_variety 9->4 FAIL (HOOK/LOOK/NARRATOR_REPEAT + TEMPLATE_TOO_SIMILAR vs Ep3 — sifat serial, sama seperti Ep1/Ep2, dilaporkan bukan di-fix). SISA FAIL preflight (5): composition_registry (Root.tsx belum diregistrasi — lock root-tsx-registration masih dipegang sesi Ep6 sampai 2026-12-13 03:18 WIB, Ep4+Ep6 sudah ter-registrasi+commit; TUNGGU giliran), mystery CLUE_2_REFRAMES (kanon: reframe Clue 1 di Ep10), story_variety 4 struktural, occlusion/sightline MODEL_EMPTY (gable replay, preseden Ep1). tsc repo-wide exit 0 (koordinator hapus impor twoShotDialogue tak terpakai di story.ts; fix ikut commit ini). Total 78,00 dtk, mix -14,20 LUFS. LANGKAH BERIKUT: commit+push path episode ini, lalu registrasi Root.tsx saat lock bebas, proof-stills 12, render.
+
 ## 2026-12-11 03:48 WIB — Ep2 tasbih-yang-buram: fix round R4 (proof set: wajah keluar frame S10/S23) + re-proof
 
 - HEAD at writing: `c3b558a`
