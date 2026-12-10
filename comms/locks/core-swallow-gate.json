@@ -1,0 +1,10 @@
+{
+  "area": "core-swallow-gate",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_prop_readability.mjs"
+  ],
+  "since": "2026-12-10T06:41:12Z",
+  "expires": "2026-12-12T06:41:12Z",
+  "note": "self-test (b2): kontrol positif sandal Swallow dewasa"
+}
