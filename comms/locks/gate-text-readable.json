@@ -1,0 +1,10 @@
+{
+  "area": "gate-text-readable",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_text_readable.mjs"
+  ],
+  "since": "2026-12-10T15:17:28Z",
+  "expires": "2026-12-12T15:17:28Z",
+  "note": "TEXT_READABLE font-metric"
+}
