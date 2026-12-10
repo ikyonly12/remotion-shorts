@@ -6,6 +6,23 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 21:57 WIB — 2026-12-10 ~22:00 WIB — FIX ROUND 2 rombongan-gelap-subuh-v2: 9 perbaikan + 4 waiver, preflight 29/29
+
+- HEAD at writing: `9d95016`
+
+Fix round 2 (TERBATAS, satu-satunya ronde kedua — parent decision; bukan preseden) atas checklist R2 MERAH 13 FAIL. 6 subagent paralel (kamera, bungkus, tangan S35, tiang, S22, waiver) kembalikan spesifikasi + bukti NDC/ray; editor (muse) terapkan semua.
+- S1: kamera offset [0,0.35,1.7] fov 42 (kotak ±0.52, label ±0.39, utuh); kurma roughness 0.85 + wrinkleCol #2a1408 + y 0.145 + radius 0.034 (kilap mati, kerut terbaca); rafia length 0.24, sebar sumbu X (z -0.12..0.12, 8 mm dari bidang label — tidak lewati kertas).
+- S4: speakerCloseShot headHeight 0.95 (Budi ANAK, kepala asli ~1.10 — BUKAN jongkok); mata +0.18 (0.74 NDC di atas subtitle), dagu -0.13, peci +0.62.
+- S10: look y 0.3->0.52; peci +0.79, sandal -0.43 (di atas subtitle).
+- S26: pagar geser 1.5 m ke utara (dz -1.5) — tiang ujung selatan lepas dari dagu (0/441 titik wajah terblokir, minClear 0.165 m); efek samping S14 pagar sebagian keluar frame (dilaporkan).
+- S35: kamera mundur z -9.0, look y 0.5, fov 46 (gagang utuh alas -0.72, burst + wajah aman); Budi pindah (-0.46,-11.1) pose two_hand_hold + mirror — tangan di garis gagang (15.5/29.3 px, ketinggian layar 0.25-0.26 m, dot ~78 px) — rekonsiliasi NDC terverifikasi.
+- S38: pompa pindah z -20.0->-14.2 (keluar frame S38, x +1.05; S37 aman +0.96). Tiang jemuran TIDAK digeser (jendela kosong, biaya struktural: pasak terkubur di b2, kain hilang dari S15/S30, kain nyasar ke S37) — RESIDUAL.
+- S22 merayap: RESIDUAL — kneel memang diterapkan tapi tidak terbaca di front view (rig tidak sediakan cue merayap; butuh bodySide kneel — kerja shared-code, di luar fix round). Komentar world.ts dikoreksi jujur.
+- 4 waiver dideklarasikan STILLS_CHECKLIST_WAIVERS di story.ts (S21 hero_visible, S32 subject_visible, S35 hero_prop_textured, S37 no_pole_tip_at_edge) — semua terverifikasi BENAR di stills R2.
+- Preflight sempat 27/29 (qa_camera + qa_breakdown FAIL S4): akar — breakdown memodelkan Budi dgn headHeight default dewasa 1.48 + mencantumkan Pak RT sbg pasif di beat 2 padahal world.ts S4 tidak men-stage dia. Perbaikan DATA (bukan gate): Budi headHeight 0.95 + Pak RT dihapus dari passiveActors beat 2. Preflight kini 29/29 HIJAU, tsc bersih.
+- RENCANA BERUBAH (user): re-stills DIBATALKAN — langsung render pakai --user-override setelah preflight hijau. Stage 6.5 jadi satu-satunya cek visual.
+- Lock series-rombongan-v2 MASIH AKTIF (sampai 12 Des 20:32 WIB).
+
 ## 2026-12-10 21:39 WIB — FASE 1 biji-kurma-yang-tumbuh selesai (cerita+blueprint+gate kering; voice+mix TERBLOKIR policy egress)
 
 - HEAD at writing: `efb49f9`

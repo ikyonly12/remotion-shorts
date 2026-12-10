@@ -323,7 +323,15 @@ export const STORY_BEATS: StoryBeat[] = [
     maxSinglePoseSec: 2.4,
     xfade: 0,
     characterStates: { pak_rt: "dengar_budi", budi: "malu_ngaku" },
-    passiveActors: [{ id: "budi", pos: BUDI_POS }, { id: "pak_rt", pos: PAK_RT_DOOR }],
+    // FIX R2 (S4 gate): Pak RT REMOVED from beat-2 passiveActors — he is
+    // staged ONLY in S3 (world.ts shot-3 block, OTS); in S4 Budi is alone
+    // ("No Pak RT — he would block the macro", world.ts shot-4 block).
+    // G11 reads the beat's actors for EVERY shot in the beat, so keeping
+    // him here false-failed S4's head box (ndc 1.11–1.38) for an actor
+    // who is not in the render. Budi headHeight 0.95: he is a KID (real
+    // head centre y ~1.10, DoF focus f175); the 1.48 default is an
+    // adult's and made his box leave the frame too.
+    passiveActors: [{ id: "budi", pos: BUDI_POS, headHeight: 0.95 }],
   },
   {
     id: 3, label: "Ejek Diri — Interogasi Satu Kampung", locationId: "jalan_gelap", mood: NIGHT,

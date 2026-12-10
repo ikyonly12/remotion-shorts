@@ -367,6 +367,38 @@ export const PROP_READABILITY_WAIVERS = [
   },
 ];
 
+// [STILLS_CHECKLIST] WAIVERS — per-episode, deklarasi R2 2026-12-10
+// (preseden: SHOT_CONTRAST_WAIVERS L-MUS-017; bentuk { shot, check,
+// reason } mengikuti OCCLUSION_WAIVERS di pak-rt-yang-nulis-sendiri).
+// CATATAN: scripts/qa_stills_checklist.mjs TIDAK membaca konstanta ini —
+// deklarasi ini dokumentasi + jejak audit; render memakai
+// --user-override. Hanya memaafkan 4 check yang didaftar di bawah;
+// check lain di shot yang sama tetap hard FAIL (S35
+// hero_prop_fully_visible dan S38 no_pole_tip_at_edge TIDAK di-waiver).
+// Threshold check TIDAK diubah; verdict dilaporkan WAIVED, bukan PASS.
+export const STILLS_CHECKLIST_WAIVERS = [
+  {
+    shot: 21,
+    check: "hero_visible",
+    reason: "Staging back-view OTS SENGAJA (shot 21, f1254-1340): Pak RT hanya punggung + peci hitam di kiri, TIDAK menutupi rombongan — rombongan 4-5 anak + sosok berlantera (lentera menyala di tangan) terlihat jelas di s_1258/s_1297/s_1335. Wajah Pak RT memang tidak terlihat di shot ini; itu staging, bukan oklusi. Checklist R2 f1297 FAIL literal (wajah tidak terlihat) dimaafkan.",
+  },
+  {
+    shot: 32,
+    check: "subject_visible",
+    reason: "Close-up dalil SENGAJA (shot 32, f1961-2104): semua teks terbaca penuh di s_2032 — 'DALAM JAMINAN ALLAH', 'barangsiapa shalat Subuh, ia berada dalam jaminan Allah.', 'HR MUSLIM 657' — subtitle 'Subuh,' hanya menimpa latar papan, bukan teks dalil. Papan utuh tampil di shot berikut, S33 s_2119 (S33 subject_visible PASS f2119). Papan terpotong tepi kiri/kanan/bawah di S32 adalah framing close-up, bukan subjek hilang.",
+  },
+  {
+    shot: 35,
+    check: "hero_prop_textured",
+    reason: "Burst kembang api adalah prop EFEK CAHAYA (shot 35, f2252-2282): starburst putih menyala + gagang cokelat di s_2267/s_2279 — permukaan polos/halus adalah sifat efek cahaya, check tekstur (bump/kerut/serat, L-MUS-044) tidak berlaku seperti prop padat. Hanya check ini yang di-waiver; hero_prop_fully_visible S35 (gagang terpotong tepi bawah, tanpa tangan di frame) TIDAK di-waiver.",
+  },
+  {
+    shot: 37,
+    check: "no_pole_tip_at_edge",
+    reason: "Tiang gelap + kuning di trotoar S37 (f2367-2480): alas kedua tiang terlihat di s_2373/s_2423/s_2473 dan tiang terbaca jelas sebagai tiang jalanan — bukan ujung hitam misterius di tepi atas yang dijaga check ini (L-MUS-010); di s_2373 tiang gelap tampil utuh ujung+alas. Ujung atas tiang kuning memang keluar tepi atas di s_2423/s_2473 — itulah yang dimaafkan. Hanya S37; S38 no_pole_tip_at_edge (f2485, alas tidak terlihat) TIDAK di-waiver.",
+  },
+];
+
 // Fase 1 actor/staging positions — SINGLE source of truth (lihat header).
 // breakdown.ts Fase 2 WAJIB memakai nilai ini, jangan redeclare.
 export const PAK_RT_DOOR: [number, number, number] = [-2.5, 0, -6.0];
@@ -520,7 +552,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       // ep 4 langsung mengenali gambar kemarin. Tanpa kata (gasp audio
       // mulai f~40). Overlay "KAMPUNG RAMADHAN" (f0-24).
       return driftCam(
-        fullCam(macroInsertShot({ target: [BUDI_POS[0], 0.15, BUDI_POS[2]], offset: [0.1, 0.35, 1.4], fov: 40 })),
+        fullCam(macroInsertShot({ target: [BUDI_POS[0], 0.15, BUDI_POS[2]], offset: [0, 0.35, 1.7], fov: 42 })),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -558,7 +590,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       // 1.1 dan 1.0 dicoba dulu tapi memotong kotak kepala Pak RT (passive
       // partner) di ujung shot: [PASSIVE_FRAMING_BOX] corner ndc -1.01 /
       // -0.97 vs limit 0.96; 0.95 menjaga corner di dalam frame.
-      return speakerCloseShot({ speakerBase: BUDI_POS, dist: 2.2, fov: 38, sideOffset: 0.95, progress: u, t: f });
+      return speakerCloseShot({ speakerBase: BUDI_POS, dist: 2.2, fov: 38, sideOffset: 0.95, headHeight: 0.95, progress: u, t: f });
     case 5:
       // S4 Pak RT chuckles CU (f230-382): L3 komedi C1 — "[chuckles]
       // Saya interogasi satu kampung... ternyata anak sembilan tahun!"
@@ -612,7 +644,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       // jalan, menunjuk ke tanah. L6 mulai: "Sandal jepit biru...
       // berbaris rapih." — look, SEBELUM macro.
       return driftCam(
-        fullCam({ pos: [-0.3, 1.0, -7.5], look: [-1.0, 0.3, -10.0], fov: 44 }),
+        fullCam({ pos: [-0.3, 1.0, -7.5], look: [-1.0, 0.52, -10.0], fov: 44 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -1006,7 +1038,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       // kids' faces (y ~0.85): tip ndc (-0.34,-0.15), Budi face
       // (+0.41,+0.42), kid2 face (-0.24,+0.44) — all in frame.
       return driftCam(
-        fullCam({ pos: [-0.45, 1.15, -9.55], look: [-0.65, 0.6, -11.3], fov: 44 }),
+        fullCam({ pos: [-0.45, 1.15, -9.0], look: [-0.65, 0.5, -11.3], fov: 46 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );

@@ -1438,19 +1438,19 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
     bungkus.add(box(0.35, 0.12, 0.25, kraft, 0, 0.06, 0));
     for (let i = 0; i < 3; i++) {
       const date = createTexturedDate({
-        key: `kurma_v2_${i}`, radius: 0.032, skinCol: "#6e3a1e", wrinkleCol: "#4a2812",
-        squash: [1, 0.75, 1.5],
+        key: `kurma_v2_${i}`, radius: 0.034, skinCol: "#6e3a1e", wrinkleCol: "#2a1408",
+        squash: [1, 0.75, 1.5], roughness: 0.85,
       });
-      date.position.set(-0.1 + i * 0.1, 0.135, -0.07);
+      date.position.set(-0.1 + i * 0.1, 0.145, -0.07);
       date.rotation.y = (i - 1) * 0.2;
       bungkus.add(date);
     }
     for (let i = 0; i < 3; i++) {
       const strand = createRaffiaStrand({
-        key: `raffia_v2_${i}`, length: 0.37, radius: 0.014,
+        key: `raffia_v2_${i}`, length: 0.24, radius: 0.014,
         colors: ["#c0392b", "#f1c40f", "#27ae60"],
       });
-      strand.position.set(0, 0.125, 0.055 + i * 0.025);
+      strand.position.set((i - 1) * 0.05, 0.125, 0);
       strand.rotation.y = Math.PI / 2;
       bungkus.add(strand);
     }
@@ -1632,7 +1632,7 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
   // ---------------------------------------------------------- pagar bambu ---
   const pagar = buildPagarBambu();
   pagar.name = "pagar_bambu";
-  pagar.position.set(PAGAR_POS[0], PAGAR_POS[1], PAGAR_POS[2]);
+  pagar.position.set(PAGAR_POS[0], PAGAR_POS[1], PAGAR_POS[2] - 1.5); // S26/S27 fix: pagar 1,5 m ke utara agar tiang ujung selatan lepas dari wajah Pak RT (sebelumnya dia berdiri DI DALAM garis pagar; transisi bersih di -1,34 m)
   pagar.rotation.y = Math.PI / 2;
   wStreet.add(pagar);
 
@@ -1698,7 +1698,7 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
 
   const pompa = buildPompaAir();
   pompa.name = "sig_pompa_air_tangan";
-  pompa.position.set(3.0, 0, -20.0); // inner bank (w0 x 2.76..3.71), 1.5 m north of the w0 footbridge
+  pompa.position.set(3.0, 0, -14.2); // S38 fix: keluar dari frame S38 (dulu -20.0); kini ~3 m di selatan footbridge w0
   pompa.rotation.y = -0.4;
   wStreet.add(pompa);
 
@@ -2318,12 +2318,15 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
       lanternLight.intensity = 5;
     } else if (shotId === 22) {
       // Pak RT creeps toward the fence (L11 "Aku harus tahu...").
-      // FIX R2 (stills s_1342/s_1355): mode "walk" + pose "idle" left
-      // him standing UPRIGHT, strolling — the narration says MERAYAP
-      // (creep). mode "kneel" drops the torso 1.0*HH (head ~1.15 m,
-      // knees on the ground) and the slow stride (0.5 m) reads as a
-      // low creep forward; expr "nervous" = wary. The S22 camera
-      // (from the east) already frames the kneeling profile.
+      // RESIDUAL (stills s_1342/s_1355/s_1367): mode "kneel" IS applied
+      // (torso dropped 1.0*HH, head ~1.15 m) but does NOT read as a
+      // creep in front view — bodyFront hides the kneel legs behind
+      // the torso oval, the torso stays upright (no forward pitch),
+      // the head stays up (lookDown is never forwarded by hero.ts),
+      // and phase is dead for kneel so he glides instead of stepping.
+      // facing "front" is head-on, NOT a profile. Real fix needs a
+      // rig change (bodySide kneel, or a front-view creep pose) —
+      // do NOT re-tweak this block; it cannot express a creep.
       const pos = locomotionPhase([-1.2, -12.8], [-0.6, -12.0], clamp01(uShot), 0.5);
       actors.push(mk("pak_rt", pos.x, pos.z, OUTFIT_PAK_RT, {
         steps: [{ afterSec: 0, pose: "idle", expr: "nervous" }],
@@ -2450,13 +2453,28 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
       }));
       lanternLight.intensity = 0;
     } else if (shotId === 35) {
-      // Sparkler close-up: two kids kneeling BEHIND the sparkler (1 m
-      // behind it, faces at the top edge of the macro frame), grinning,
-      // lit from below by the spark light. No words. "kneel", not
-      // "crouch": toon.ts crouch reads as standing (STILLS FIX R1).
-      actors.push(mk("budi", -0.5, -11.8, OUTFIT_BUDI, {
-        steps: [{ afterSec: 0, pose: "idle", expr: "grin" }],
-        prop: null, lip: null, mode: "kneel",
+      // Sparkler close-up: two kids kneeling BEHIND the sparkler (faces
+      // at the top edge of the macro frame), grinning, lit from below
+      // by the spark light. No words. "kneel", not "crouch": toon.ts
+      // crouch reads as standing (STILLS FIX R1).
+      // FIX R2 (stills s_2254/s_2267/s_2279): the stick was planted in
+      // the ground with NO hand on it. Budi now holds it: pose
+      // "two_hand_hold" + mirror (hands fall on the WEST side of his
+      // card, onto the stick), kneeling 0.3 m behind the sparkler at
+      // (-0.46, -11.1) so his card plane is close enough to the stick
+      // plane for the 2D hands to read as gripping it in projection.
+      // LIMIT (jujur): no ArmPose puts a hand at world y 0.25-0.35 —
+      // "point"+kneel is y 0.38 but projects 188 px PAST the burst tip
+      // with Budi's face out of frame. two_hand_hold hands sit at
+      // world y ~0.11, but in the S35 camera they land ON the stick's
+      // screen line at stick-height ~0.30 (outer hand 2 px off the
+      // line, NDC (-0.26, -0.72)) — gripping the stick low, in the
+      // contract zone in screen space. CAMERA NOTE: keep the frame
+      // open down to NDC y ~-0.85 so both hands stay visible. Kid2
+      // untouched.
+      actors.push(mk("budi", -0.46, -11.1, OUTFIT_BUDI, {
+        steps: [{ afterSec: 0, pose: "two_hand_hold", expr: "grin" }],
+        prop: null, lip: null, mode: "kneel", mirror: true,
       }));
       actors.push(mk("kid2", -0.85, -11.9, OUTFIT_KID_2, {
         steps: [{ afterSec: 0, pose: "idle", expr: "grin" }],
