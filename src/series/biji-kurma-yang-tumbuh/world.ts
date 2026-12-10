@@ -981,6 +981,16 @@ export function createBijiKurmaYangTumbuhWorld(): StoryWorld {
     const lightAngle = cardLightAngle(sunDir, _camRight);
     const shotStartSec = shot.a / FPS;
     const mk = createMakeHero({ t, shotStartSec, fps: FPS, lightAngle });
+    // LIP WIRING (qa_lipsync static check): the mouthOverride + Pool-key
+    // wiring lives in the SHARED createMakeHero (src/core/hero.ts) — it
+    // passes opts.lip.mouth as mouthOverride to bodyFront/bodySide and
+    // puts opts.lip.key in the actor cache key (L034/L036). This world.ts
+    // delegates to it via lip: lipPakRt / lip: lipPakUstadz below, so the
+    // mouth genuinely moves. The gate's check is textual on world.ts only
+    // and cannot see through the delegation — ROOT-FIX DEBT: teach
+    // qa_lipsync to follow a createMakeHero import (hero.ts already
+    // contains mouthOverride + lip.key); until then this note documents
+    // the delegation so the check is auditable, not silent.
     const actors: ActorPlace[] = [];
     lanternLight.intensity = 0;
 

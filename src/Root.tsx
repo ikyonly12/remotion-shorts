@@ -30,12 +30,14 @@ import { BedugBunyiSendiri, BEDUG_BUNYI_SENDIRI_FRAMES } from "./series/bedug-bu
 import { KurmaDiPintuPakRt, KURMA_DI_PINTU_PAK_RT_FRAMES } from "./series/kurma-di-pintu-pak-rt/KurmaDiPintuPakRt";
 import { RombonganGelapSubuh, ROMBONGAN_GELAP_SUBUH_FRAMES } from "./series/rombongan-gelap-subuh/RombonganGelapSubuh";
 import { RombonganGelapSubuhV2, ROMBONGAN_GELAP_SUBUH_V2_FRAMES } from "./series/rombongan-gelap-subuh-v2/RombonganGelapSubuhV2";
+import { BijiKurmaYangTumbuh, BIJI_KURMA_YANG_TUMBUH_FRAMES } from "./series/biji-kurma-yang-tumbuh/BijiKurmaYangTumbuh";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 import { ScratchStage1 } from "./series/scratch-stage1/ScratchStage1";
 import { ScratchStage2 } from "./series/scratch-stage2/ScratchStage2";
 import { ScratchStage3 } from "./series/scratch-stage3/ScratchStage3";
 import { ScratchStage5 } from "./series/scratch-stage5/ScratchStage5";
 import { ScratchSiteLab } from "./series/scratch-sitelab/ScratchSiteLab";
+import { SwallowPreview } from "./series/scratch-swallow/SwallowPreview";
 import { PaperLabFixture, PAPER_LAB_FRAMES } from "./lab/paperworld/PaperLab";
 import { PaperLabTravel, PAPER_TRAVEL_FRAMES } from "./lab/paperworld/TravelLab";
 
@@ -291,6 +293,14 @@ export const RemotionRoot: React.FC = () => {
 				height={1920}
 			/>
 			<Composition
+				id="BijiKurmaYangTumbuh"
+				component={BijiKurmaYangTumbuh}
+				durationInFrames={BIJI_KURMA_YANG_TUMBUH_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
 				id="CalibrationPBR"
 				component={CalibrationPBR}
 				durationInFrames={CALIBRATION_PBR_FRAMES}
@@ -339,6 +349,15 @@ export const RemotionRoot: React.FC = () => {
 				id="ScratchSiteLab"
 				component={ScratchSiteLab}
 				durationInFrames={240}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			{/* Swallow jepit scratch (sculpted sandal preview — NOT an episode) */}
+			<Composition
+				id="SwallowPreview"
+				component={SwallowPreview}
+				durationInFrames={180}
 				fps={30}
 				width={1080}
 				height={1920}
