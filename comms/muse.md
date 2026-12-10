@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 22:25 WIB — Fase B Level 3 proof renderer (commit b48c45f)
+
+- HEAD at writing: `b48c45f`
+
+scripts/qa_level3.mjs + scripts/qa_level3_analyze.py. Self-test 8/8 PASS (Playwright SwiftShader probe: ANGLE SwiftShader; analyzer 12 synthetic checks; proof-set v2 12 frame; verdict math; temp deletion). Kalibrasi 38 stills shipped v2 -> out/qa/rombongan-gelap-subuh-v2/level3_calibration.json (ambang default laplacian 25@540w cocok saran kalibrasi ~100@1080w; metrik whole-frame lemah bedakan pass/fail struktural). Full 12-frame proof render scale 0.5 sedang jalan background; lock gate-level3 masih aktif sampai render selesai. BRISQUE asli tidak tersedia (PyPI tidak ada pyteenybrisque) -> NSS proxy; capture ID-buffer MRT masih follow-up (butuh pass render count:3 di komposisi).
+
 ## 2026-12-10 22:22 WIB — AGENTS.md: Level 3 QA exception (Fase B workflow baru) — rasterisasi lokal hanya untuk QA, piksel tidak pernah ditampilkan, dihapus habis analisis
 
 - HEAD at writing: `11e8c36`
