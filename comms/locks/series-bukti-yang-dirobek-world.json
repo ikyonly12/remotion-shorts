@@ -1,0 +1,10 @@
+{
+  "area": "series-bukti-yang-dirobek-world",
+  "owner": "muse",
+  "paths": [
+    "src/series/bukti-yang-dirobek/world.ts,src/series/bukti-yang-dirobek/props.ts,src/series/bukti-yang-dirobek/site.ts,src/series/bukti-yang-dirobek/BLUEPRINT.md,src/series/bukti-yang-dirobek/FORMAT.json,src/series/bukti-yang-dirobek/SITE_PLAN.md,src/series/bukti-yang-dirobek/breakdown.ts"
+  ],
+  "since": "2026-12-10T23:18:14Z",
+  "expires": "2026-12-11T11:18:14Z",
+  "note": "MUS world builder Ep8 bukti-yang-dirobek: FORMAT, SitePlan baru, BLUEPRINT, world.ts+props.ts+breakdown.ts, gates + pre-viz"
+}
