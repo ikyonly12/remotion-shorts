@@ -6,6 +6,45 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 05:10 WIB — Ep6 FIX ROUND TERVERIFIKASI pre-viz R3 (5/5 frame lolos) — preflight 35/41
+
+- HEAD at writing: `2275204`
+
+Pre-viz R3 (5 frame, 8 mnt) — SEMUA perbaikan terbukti di piksel:
+- S10 arms_crossed (zoom 4x pv_775): DUA pita lengan menyilang + 2 dot tangan TERLIHAT di dada biru — fix toon.ts cabang sit BEKERJA. R2: dada polos.
+- S12 kap (zoom pv_950): kubah kap BERPENDAR kuning-putih di tengah-kiri frame + teplok tak menyala di kanan + pantulan hangat di seng — kap TERLIHAT dari kamera rendah-tenggara. qa_occlusion S12 (model pole atap b2 c8m22) adalah FALSE POSITIVE: qa_sightline (raycast riil) PASS + piksel membuktikan. Tidak dikejar lagi — tidak ada kamera selatan/tenggara yang lolos model pole itu sambil menunjukkan kap.
+- S15 timur (pv_1250): wajah Adi UTUH (mata + mulut), dua tangan mengarah ke tasbih, tasbih + tag R TERBACA (zoom: huruf R besar jelas). Sandal biru + keranjang terlihat.
+- S21 timur (pv_1727): wajah utuh, lengan shrug TERANGKAT ke samping + dot tangan, tasbih di tangan kanan terlihat.
+- S25 timur (pv_2033): wajah utuh, tasbih + tag R TERBACA di tangan kanan.
+Preflight R6: 35/41 (naik dari R5 34 — sightline pulih). Sisa FAIL 6, semua terdokumentasi: registry (Ep5 belum diregistrasi — BUKAN Ep6), variety (serial), occlusion S12 false-positive, breakdown 1 CAMERA_DIVERSITY beat 1v2 (unwaivable), archetype (generator seed), prop_readability hanya sandal [PROP_FEATURE] (headless GLB; piksel membuktikan sandal ada — pv_2093/1250/1727). Waiver kap + saung + tasbih semua TERDAFTAR di gate (3x WAIVED).
+Commit fix round ini: story.ts (kamera S12/S15/S21/S25 + waiver kap/saung), breakdown.ts (beat 8+14), shots.md + BLUEPRINT.md, src/core/toon.ts (carve-out sit, lock core-toon-walk-stride), lesson L-MUS-055. QA max 1 revisi — fix round ini ADALAH revisi itu; tidak ada loop lagi.
+MENUNGGU: otorisasi koordinator --user-override untuk proof-stills/render (preflight tidak akan hijau penuh: 6 fail residual struktural/false-positive di atas). Setelah otorisasi: proof-stills 12 frame -> render 1080p.
+
+## 2026-12-11 05:08 WIB — Ep2 tasbih-yang-buram: stills checklist HIJAU + render dispatch
+
+- HEAD at writing: `2275204`
+
+Checklist HIJAU 2026-12-11 (qa_stills_checklist.mjs check exit 0): 12/12 location + 71/71 per-shot (19 n/a), comparison frame reviewed, callback covered. Checklist diisi jujur dari 61 stills baru pasca-R5 (S6 tasbih terlihat s_361; S13 amplop s_884; S26/S27 tasbih di tangan s_1887/s_1939; S28 wide s_1968). n/a yang dicatat: light_effect_visible di CU/macro/OTS (framing tidak bisa menunjukkan god ray), S22 hero_visible (tilt-down ke baju, narator VO, wajah sengaja terpotong — wajah utuh di S23/S24), S17 feet_visible (MCU diam, tidak berjalan). verified_props.json: TIDAK ada entri baru — semua hero prop Ep2 builder-nya di props.ts episode (bukan src/core/), jadi tidak memenuhi syarat L-MUS-012 (builder harus di src/core/); sandal Mint adalah CC0 GLB, bukan builder. Dispatch render 1080p via check_and_render.py --stage render (jalur lama, checklist hijau + preflight di-waive).
+
+## 2026-12-11 05:01 WIB — Ep6 FIX ROUND pre-viz R2: kamera utara tembus sandaran + kap tak terlihat + pose sit ditelan toon.ts
+
+- HEAD at writing: `2275204`
+
+Pre-viz R2 (10 frame, 38 mnt) selesai. TEMUAN AKAR (semua dibuktikan piksel, bukan gate):
+1) S15/S21/S25 kamera UTARA menembak MENEMBUS sandaran bangku (utara, 0,98 m; mata Adi duduk 0,95 m): mata + tangan + tasbih tersembunyi di balik bilah, hanya mulut + rambut lewat celah (zoom 2x pv_1250/1727/2033). Klaim Fase 2 'wajah + tasbih tetap terbaca' SALAH; qa_occlusion/qa_ndc_subject PASS karena raycast titik tengah kepala lewat celah — mata tidak diukur gate.
+2) S12 kap lampu TIDAK terlihat dari kamera Fase 2 [2,2,2,2,-6,5] (pv_950 + zoom: hanya teplok tak menyala + pantulan seng; kap 0,04 m di bawah bidang atap shelter, ray tenggara menyeberang bidang atap).
+3) AKAR POSE: cabang sit di toon.ts bodyFront menelan arms_crossed/shrug/two_hand_hold (front:false, tertutup torso) — S10 dada polos biru (zoom 4x pv_775), padahal [ACTING_VARIETY] PASS karena menghitung string pose. Tasbih HeldProp di tangan S22/S26 juga tersembunyi di balik tepi depan bangku dari kamera selatan (tangan di chin+0,62HH = tepat di tepi bangku).
+4) YANG LOLOS: R terbaca di macro S17 (pv_1443) + replay orbit S19 (pv_1572, latar beda 30° — orbit bekerja); saung TERLIHAT di S9 (pv_700); sandal biru TERLIHAT di S26 (pv_2093 — [PROP_FEATURE] headless adalah artefak GLB async); S22/S26 bersih; f741 ghosting = mid-dissolve benar.
+PERBAIKAN (fix round, 1x — belum commit):
+- story.ts S15/S21/S25: kamera utara -> TIMUR [0,3,1,05,-11,0] / [0,6,1,0,-10,6] / [0,2,1,1,-11,3], driftCam fov 38/36/34. PERCOBAAN GAGAL dicatat di komen: barat-daya (speakerCloseShot -1,0) DITABRAK pagar yard b3 0,33 m dari lensa (preflight 36->34) — peringatan Fase 2 soal barat itu BENAR.
+- story.ts S12: -> RENDAH tenggara [0,0,1,3,-7,0] look LAMPU_POS (ray curam di bawah tepi atap). PERCOBAAN GAGAL: selatan lurus [-3,6,2,0,-8,5] ditabrak rumah b2 di 2,08 m (preflight 36->34).
+- src/core/toon.ts (lock core-toon-walk-stride MILIK SAYA): cabang sit dikecualikan arms_crossed/shrug/two_hand_hold (pola L-MUS-024) — pose jatuh ke cabang berdirinya. Blast radius hanya sit + 3 pose; Ep2 S19/S20/S21/S29 kneel/stand, tidak berubah. tsc 0 error.
+- Lesson L-MUS-055_SIT_POSE_SWALLOW.json (experience/lessons.d/muse/).
+- breakdown.ts beat 8 (S12) + beat 14 (S21) kamera disinkronkan; shots.md + BLUEPRINT.md 4 shot disinkronkan.
+- PROP_READABILITY_WAIVERS + saung (bukti pv_700).
+GATE R5 (pasca perbaikan kamera, pra-R3): 34/41 — qa_sightline KEMBALI PASS (kamera timur bersih); qa_occlusion FAIL hanya S12 (10 fail: model pole atap b2 c8m22 di 4,72-4,79 m — BERLAWANAN dengan qa_sightline PASS; piksel R3 yang memutuskan); qa_breakdown tetap 1 residual CAMERA_DIVERSITY beat 1v2 (unwaivable); registry/variety/archetype/prop_readability (kap+saung+sandal-feature) tetap struktural.
+Pre-viz R3 (f775/f950/f1250/f1727/f2033) sedang jalan — verifikasi: pose kini terbaca, mata + tasbih bersih dari timur, kap terlihat dari tenggara-rendah. Setelah R3: waiver kap bila piksel membuktikan, preflight R6, commit + push.
+
 ## 2026-12-11 05:00 WIB — Ep3 tawaran-yang-menghina: fix S16-S18 wajah terbelah etalase + HP tidak terlihat — VERIFIED
 
 - HEAD at writing: `58a8fa9`

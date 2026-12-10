@@ -310,6 +310,16 @@ export const PROP_READABILITY_WAIVERS = [
     check: "PROP_NEVER_VISIBLE",
     reason: "Tasbih 3D visible=false by default (world.ts:409), hanya dinyalakan di blok shot S17/S19 (world.ts:492) — build statis gate tidak mengevaluasi toggle per-shot sehingga terukur 0 px; huruf R terbaca di macro S17 (3,1 dtk) + replay S19, diverifikasi crop 2x proof set.",
   },
+  {
+    prop: "saung_istirahat_kebun",
+    check: "PROP_NEVER_VISIBLE",
+    reason: "Saung TERLIHAT jelas di S9 (pre-viz pv_700 f700, R2 2026-12-11: gazebo atap limas + 4 tiang + deck di sisi kanan frame, struktur utuh dan bertekstur) — gate sendiri mengukur 610 px di S9 f741 namun mengklaim 'centre occluded' karena saung off-centre (kanan frame) dan gate mengukur piksel tengah prop, bukan keterbacaan struktur; diverifikasi visual pre-viz + proof set.",
+  },
+  {
+    prop: "kap_lampu_sodium",
+    check: "PROP_NEVER_VISIBLE",
+    reason: "Kap TERLIHAT dan MENYALA di piksel: pre-viz R3 pv_950 f950 (kamera baru rendah-tenggara) menunjukkan kubah kap berpendar kuning-putih di tengah-kiri frame + teplok tak menyala di kanan + pantulan hangat di seng atap; pv_2093 f2093 (S26) menunjukkan kubah yang sama berpendar di tepi atas frame. Gate mengukur 120 px di S26 namun mengklaim 'centre occluded' (model statisnya tidak melihat kap dari kamera baru + kap terpotong tepi atas di S26); qa_occlusion ikut FAIL S12 karena model pole-nya (atap b2 c8m22) — sementara qa_sightline (raycast geometri riil) PASS dan piksel membuktikan kap terlihat. Diverifikasi visual pre-viz + proof set.",
+  },
 ];
 
 // [BREAKDOWN_WAIVER] — per-episode (pola Ep4 saksi-yang-dibungkam,
@@ -549,16 +559,33 @@ export function cameraFor(shotId: number, f: number): Cam {
       // ([-2,1,1,4,-9,0]) ray-nya menembus atap b2 (c8m22,
       // y 2,37..2,57) — kepala lampu (y 2,8) hanya 0,23 m di atas
       // atap, jadi sightline dari bawah SELALU menyerempet atap.
-      // Kamera baru [2,2,2,0,-6,5] (tinggi, di timur jalan): ray
+      // Kamera Fase 2 [2,2,2,0,-6,5] (tinggi, di timur jalan): ray
       // 0,13 m di atas atap, 0,32 m di timur tiang shelter, di atas
-      // pagar (y 2,0–2,8 > 1,09) — lampu bersih di frame.
+      // pagar (y 2,0–2,8 > 1,09) — klaim "lampu bersih di frame".
       // KOREKSI Fase 2c (qa_occlusion): center ray lolos tapi chin
       // ray model gate (0,15 m di bawah look point, y 2,65)
       // menyentuh sudut atas atap (2,57). Kamera naik ke y 2,2 +
       // look ke y 2,9 (tepi atas kap lampu): chin ray 0,11 m di
       // atas atap.
+      // KOREKSI INTEGRASI pre-viz R2 (pv_950, 2026-12-11, MUS):
+      // klaim Fase 2/2c SALAH di piksel — kap lampu TIDAK terlihat
+      // dari [2,2,2,2,-6,5]: kap (y 2,8) tergantung 0,04 m DI
+      // BAWAH bidang atap shelter (2,84 di x -3,6) dan ray dari
+      // tenggara menyerempet tepi timur atap; yang terlihat hanya
+      // teplok (tak menyala) + pantulan hangat di seng. Gate
+      // (raycast titik) tidak menangkap ini — mata menangkapnya.
+      // PERCOBAAN GAGAL: kamera tepat di selatan [-3,6,2,0,-8,5]
+      // — ray DITABRAK geometri rumah b2 di 2,08 m (qa_occlusion /
+      // qa_sightline FAIL, preflight 36 -> 34). Jadi selatan lurus
+      // TERTUTUP b2.
+      // Kamera baru RENDAH dari tenggara [0,0,1,3,-7,0], look
+      // LAMPU_POS: ray naik CURAM (1,5 m per 5,9 m) — lewat 0,31 m
+      // di BAWAH tepi selatan atap (z -10,225, y 2,37 vs atap 2,68)
+      // dan 0,26 m di bawah bidang atap sampai ke kap; kap
+      // terlihat dari BAWAH (sesuai brief "tilt-up"), bukan dari
+      // samping atap. Tiang (x -2,75) 1,06 m di utara ray — bersih.
       return driftCam(
-        fullCam({ pos: [2.2, 2.2, -6.5], look: [-3.6, 2.9, -11.5], fov: 40 }),
+        fullCam({ pos: [0.0, 1.3, -7.0], look: [-3.6, 2.8, -11.5], fov: 40 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -600,10 +627,32 @@ export function cameraFor(shotId: number, f: number): Cam {
       // dari lensa. Barat TIDAK ADA ruang kamera (dinding b2).
       // "Sisi berlawanan" = kamera UTARA [-2,8,1,25,-13,4] (di utara
       // shelter, timur garis atap b2): ray ke Adi 0,13 m di barat
-      // tiang lampu, 0,21 m di barat tiang shelter — wajah + tasbih
-      // tetap terbaca (billboard menghadap kamera).
+      // tiang lampu, 0,21 m di barat tiang shelter — klaim "wajah +
+      // tasbih tetap terbaca (billboard menghadap kamera)".
+      // KOREKSI INTEGRASI pre-viz R2 (pv_1250, 2026-12-11, MUS):
+      // klaim Fase 2 SALAH di piksel — kamera utara menembak
+      // MENEMBUS sandaran bangku (sisi UTARA, tinggi 0,98 m;
+      // mata Adi duduk 0,95 m): mata + alis + tangan + tasbih
+      // TERSEMBUNYI di balik bilah sandaran, hanya mulut + rambut
+      // yang terlihat lewat celah. Gate (raycast titik tengah
+      // kepala) lolos karena ray tengah lewat celah — mata tidak
+      // diukur gate.
+      // PERCOBAAN GAGAL: "sisi berlawanan" BARAT-DAYA via
+      // speakerCloseShot sideOffset -1,0 (kamera [-3,9,0,87,-8,8])
+      // — barat TIDAK ADA ruang kamera (peringatan Fase 2 itu
+      // BENAR): kamera berjalan MASUK ke AABB pagar yard b3
+      // (c11m0, x -3,78..-2,82) dan sightline ditabrak pagar
+      // 0,33 m dari lensa (qa_occlusion / qa_sightline FAIL,
+      // preflight 36 -> 34). Barat-daya TERTUTUP pagar.
+      // Kamera baru sisi TIMUR (jalan timur, x +0,3): ray ke Adi
+      // lurus ke barat (z -11,0) — pagar b3 di selatan ray (ujung
+      // utara z -9,66), tiang lampu 0,5 m di utara ray, sandaran
+      // 0,2 m di utara ray (di BELAKANG Adi dari sisi ini),
+      // keranjang 0,6 m di selatan ray. "Sisi berlawanan" dari S14
+      // (tenggara) = timur: ayunan sudut ~70°, kontras kuat.
+      // Wajah + dua tangan + tasbih bersih, latar dinding shelter.
       return driftCam(
-        fullCam({ pos: [-2.8, 1.25, -13.4], look: [-2.9, 0.9, -11.0], fov: 38 }),
+        fullCam({ pos: [0.3, 1.05, -11.0], look: [-2.9, 0.85, -11.0], fov: 38 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -694,8 +743,16 @@ export function cameraFor(shotId: number, f: number): Cam {
       // KOREKSI KAMERA Fase 2: sideOffset -1,4 (kamera x -4,30)
       // menaruh kamera di barat pagar/dinding — sama seperti S15:
       // "sisi berlawanan" = kamera UTARA [-2,8,1,25,-13,4], fov 36.
+      // KOREKSI INTEGRASI pre-viz R2 (pv_1727, 2026-12-11, MUS):
+      // sama seperti S15 — kamera utara menembak menembus sandaran
+      // bangku: mata Adi tersembunyi di balik bilah, hanya mulut
+      // yang terlihat; shrug + tasbih tidak terbaca. Barat-daya
+      // juga TERTUTUP (pagar b3, lihat S15). Kamera baru sisi
+      // TIMUR [0,6,1,0,-10,6] (sedikit selatan-timur dari S15 —
+      // beda sudut + fov 36): sandaran di belakang Adi, wajah +
+      // shrug + tasbih bersih.
       return driftCam(
-        fullCam({ pos: [-2.8, 1.25, -13.4], look: [-2.9, 0.9, -11.0], fov: 36 }),
+        fullCam({ pos: [0.6, 1.0, -10.6], look: [-2.9, 0.9, -11.0], fov: 36 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -758,8 +815,15 @@ export function cameraFor(shotId: number, f: number): Cam {
       // dari lensa + tiang c11m0 memotong wajah. Sama seperti S15:
       // "sisi berlawanan" = kamera UTARA [-2,8,1,25,-13,4], fov 34
       // (lebih ketat — CU tighter penutup sebelum freeze).
+      // KOREKSI INTEGRASI pre-viz R2 (pv_2033, 2026-12-11, MUS):
+      // sama seperti S15/S21 — kamera utara menembak menembus
+      // sandaran bangku: mata Adi tersembunyi di balik bilah, hanya
+      // mulut yang terlihat; tasbih di tangan tidak terbaca.
+      // Barat-daya juga TERTUTUP (pagar b3, lihat S15). Kamera baru
+      // sisi TIMUR [0,2,1,1,-11,3] (fov 34 — CU tighter tetap):
+      // sandaran di belakang Adi, wajah + tasbih bersih.
       return driftCam(
-        fullCam({ pos: [-2.8, 1.25, -13.4], look: [-2.9, 0.9, -11.0], fov: 34 }),
+        fullCam({ pos: [0.2, 1.1, -11.3], look: [-2.9, 0.9, -11.0], fov: 34 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );

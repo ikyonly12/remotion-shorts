@@ -1177,7 +1177,14 @@ export const bodyFront = (p: Pen, outfit: Outfit, opts: FrontOpts = {}) => {
   const arms: Arm[] = [];
   // [TOON_SIT_SHOCK_PRIORITY] L-MUS-024: explicit hands_up_shock must win over sit — the sit
   // branch used to swallow it, so arms hung during a seated shock/trip (S9 ini-pernah-terjadi).
-  if (mode === "sit" && armPose !== "hands_up_shock") {
+  // [TOON_SIT_POSE_PRIORITY] 2026-12-11 (MUS, Ep6 lampu-pos-ronda pre-viz R2): the same swallow
+  // ate arms_crossed / shrug / two_hand_hold in sit mode — S10 Adi duduk "arms_crossed" tampil
+  // dada polos biru (lengan gantung front:false tertutup torso), S15 two_hand_hold + S21 shrug
+  // tidak terbaca sama sekali. [ACTING_VARIETY] menghitung string pose di world.ts, jadi gate
+  // PASS sementara piksel tidak berubah — pose ekspresif harus jatuh ke cabang berdirinya
+  // (geometri sama, chin/HH sudah sit-aware). Blast radius: hanya sit + 3 pose ini (Ep2
+  // S19/S20/S21/S29 pose-nya kneel/stand, bukan sit — tidak berubah).
+  if (mode === "sit" && armPose !== "hands_up_shock" && armPose !== "arms_crossed" && armPose !== "shrug" && armPose !== "two_hand_hold") {
     for (const side of [-1, 1]) {
       // [SIT_PROP] root fix 2026-12-11 (MUS, Ep2 tasbih-yang-buram):
       // a sitting character holding a HeldProp must SHOW it. Before,

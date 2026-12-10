@@ -22,20 +22,20 @@
 | S9 | 659–745 | 22,0–24,8 | Z3 | L6a | Kang Udin | Wide dari belakang, berjalan menjauh ke gelap, fov 52, menghadap timur | dissolve 12f |
 | S10 | 745–832 | 24,8–27,7 | Z2+Z5 | L6b | Adi | MS Adi sendirian di bangku, drift, fov 46 | dissolve 12f |
 | S11 | 832–911 | 27,7–30,4 | Z2 | L7 | Adi | Speaker CU, dist 2,2, fov 40, headHeight 0,95 | dissolve 12f |
-| S12 | 911–998 | 30,4–33,3 | Z1+Z4 | L8a | Lampu pos ronda | Tilt-up ke kap lampu sodium, drift, fov 44 | dissolve 12f |
+| S12 | 911–998 | 30,4–33,3 | Z1+Z4 | L8a | Lampu pos ronda | Tilt-up ke kap lampu sodium RENDAH dari tenggara [0,0,1,3,-7,0], drift, fov 40 (koreksi integrasi pre-viz R2: kamera lama [2,2,2,2,-6,5] tidak melihat kap; selatan lurus ditabrak rumah b2) | dissolve 12f |
 | S13 | 998–1084 | 33,3–36,1 | Z6 | L8b | Kampung gelap | Wide menghadap barat-laut: rumah gelap, hanya lampu pos nyala di tepi kiri frame, fov 54 | dissolve 12f |
 | S14 | 1084–1195 | 36,1–39,8 | Z2 | L9a | Adi | Speaker MCU tasbih dari saku, dist 2,6, fov 42, headHeight 0,95 | dissolve 12f |
-| S15 | 1195–1305 | 39,8–43,5 | Z2 | L9b | Adi (tangan) | Speaker CU tangan + tasbih, dist 1,85, fov 38, sideOffset -1,0 | dissolve 8f |
+| S15 | 1195–1305 | 39,8–43,5 | Z2 | L9b | Adi (tangan) | CU tangan + tasbih dari TIMUR [0,3,1,05,-11,0], drift, fov 38 (koreksi integrasi pre-viz R2: kamera utara menembus sandaran bangku; barat-daya ditabrak pagar b3) | dissolve 8f |
 | S16 | 1305–1397 | 43,5–46,6 | Z2 | L10 | Tasbih | CU tasbih di tangan terangkat ke lampu, offset [0,1, 0,3, 1,2], fov 40 | dissolve 12f |
 | S17 | 1397–1489 | 46,6–49,6 | Z2+Z4 | L11 | Tasbih (macro R) | Macro manik ujung, offset [-0,3, 0,25, 1,0], fov 40 — HURUF R TERBACA | dissolve 12f |
 | S18 | 1489–1545 | 49,6–51,5 | Z2 | L12a | Adi | Speaker CU, dist 2,2, fov 40, headHeight 0,95 | dissolve 12f |
 | S19 | 1545–1599 | 51,5–53,3 | Z2+Z4 | L12b | Tasbih (macro R) | Macro R replay sudut beda, offset [0,35, 0,2, 1,1], fov 42 | dissolve 12f |
 | S20 | 1599–1680 | 53,3–56,0 | Z1+Z2 | L13 | Adi + lampu | MS Adi di bawah + lampu di atas satu frame, fov 48 | dissolve 12f |
-| S21 | 1680–1775 | 56,0–59,2 | Z2 | L14 | Adi | Speaker CU whispers, dist 1,85, fov 38, sideOffset -1,4 | dissolve 8f |
+| S21 | 1680–1775 | 56,0–59,2 | Z2 | L14 | Adi | CU whispers dari TIMUR [0,6,1,0,-10,6], drift, fov 36 (koreksi integrasi pre-viz R2: kamera utara menembus sandaran bangku) | dissolve 8f |
 | S22 | 1775–1850 | 59,2–61,7 | Z1+Z2 | L15a | Adi | Wide pos ronda malam, drift, fov 52 | dissolve 12f |
 | S23 | 1850–1913 | 61,7–63,8 | Z1+Z3 | L15b | Pos ronda | Wider menghadap selatan, drift, fov 54 | dissolve 8f |
 | S24 | 1913–1995 | 63,8–66,5 | Z2 | L16a | Adi | Speaker MCU menatap kamera, dist 2,2, fov 40, headHeight 0,95 | dissolve 12f |
-| S25 | 1995–2071 | 66,5–69,0 | Z2 | L16b | Adi | Speaker CU tighter, dist 1,85, fov 38, sideOffset -1,0 | dissolve 8f |
+| S25 | 1995–2071 | 66,5–69,0 | Z2 | L16b | Adi | CU tighter dari TIMUR [0,2,1,1,-11,3], drift, fov 34 (koreksi integrasi pre-viz R2: kamera utara menembus sandaran bangku) | dissolve 8f |
 | S26 | 2071–2114 | 69,0–70,5 | Z1+Z2 | — (sunyi) | Adi | Parallax reveal freeze Adi + lampu pos ronda, fov 46 | dissolve 12f |
 
 ## Perubahan visual tiap ~3 detik (cek)

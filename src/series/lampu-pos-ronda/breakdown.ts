@@ -191,7 +191,7 @@ export const STORY_BEATS: StoryBeat[] = [
     maxSinglePoseSec: 1.7, xfade: 12,
     characterStates: { adi: "memohon" } },
   { id: 8, label: "Lampu pos ronda itu satu-satunya yang nyala.", locationId: "pos_ronda_malam", mood: NIGHT,
-    camera: { pos: [2.2, 2.2, -6.5], look: [-3.6, 2.9, -11.5], fov: 40, roll: 0 },
+    camera: { pos: [0.0, 1.3, -7.0], look: [-3.6, 2.8, -11.5], fov: 40, roll: 0 }, // Kamera beat = S12 RIIL story.ts case 12 (koreksi integrasi pre-viz R2: kamera lama [2,2,2,2,-6,5] tidak melihat kap — kap 0,04 m di bawah bidang atap; percobaan selatan lurus [-3,6,2,0,-8,5] ditabrak rumah b2 di 2,08 m; kamera baru RENDAH dari tenggara, ray curam di bawah tepi atap).
     beatIntent: "L8 narator VO (S12–S13): tilt-up ke kap lampu sodium (logam berkarat + kaca, cahaya kuning TURUN dari atas) → wide kampung gelap menghadap BARAT-LAUT (re-aim Fase 2): rumah-rumah GELAP tanpa lampu, hanya lampu pos ronda menyala di tepi kiri frame.",
     maxSinglePoseSec: 1.7, xfade: 12,
     characterStates: { adi: "diam" },
@@ -228,7 +228,7 @@ export const STORY_BEATS: StoryBeat[] = [
     characterStates: { adi: "diam_menunggu" },
     requiredInFrameProps: ["kap_lampu_sodium"] },
   { id: 14, label: "R... siapa yang punya huruf ini?", locationId: "pos_ronda_malam", mood: NIGHT,
-    camera: { pos: [-2.8, 1.25, -13.4], look: [-2.9, 0.9, -11.0], fov: 36, roll: 0 },
+    camera: { pos: [0.6, 1.0, -10.6], look: [-2.9, 0.9, -11.0], fov: 36, roll: 0 }, // Kamera beat = S21 RIIL story.ts case 21 (koreksi integrasi pre-viz R2: kamera utara [-2,8,1,25,-13,4] menembak menembus sandaran bangku — mata Adi tersembunyi; percobaan barat-daya ditabrak pagar b3; kamera baru sisi TIMUR).
     beatIntent: "L14 Adi [whispers] (S21): CU ketat, berbisik ke TASBIH (bukan ke kamera) 'R... siapa yang punya huruf ini?' — dia TIDAK tahu R itu siapa, hanya tahu hurufnya R.",
     speakingActor: { id: "adi", pos: ADI_POS, isDialogue: true, headHeight: 0.95 },
     maxSinglePoseSec: 1.7, xfade: 8,
