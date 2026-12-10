@@ -1,0 +1,10 @@
+{
+  "area": "tawaran-yang-menghina-integrasi",
+  "owner": "muse",
+  "paths": [
+    "src/series/tawaran-yang-menghina/"
+  ],
+  "since": "2026-12-10T19:43:24Z",
+  "expires": "2026-12-12T19:43:24Z",
+  "note": "MUS integrasi Ep3 tawaran-yang-menghina: retime words.json, BLUEPRINT, komposisi .tsx + registrasi Root.tsx, mix, preflight, proof, render"
+}
