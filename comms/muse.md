@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 00:37 WIB — MP4 PENUTUP READY 00:35 WIB (run 48599174544 SUCCESS)
+
+- HEAD at writing: `b4584dd`
+
+Run 48599174544 conclusion=success (20/20 shard + stitch). MP4 out/final/biji-kurma-yang-tumbuh/biji-kurma-yang-tumbuh-1080p.mp4 — ffprobe: h264 1080x1920 @30fps, 2670 frame, 89,00 dtk, 38.640.839 byte, AAC 48kHz stereo. Loudness -14,2 LUFS (LRA 5,6). Manual ffmpeg: 0 frame hitam, 0 frame beku, 0 segmen senyap >=1 dtk. short_qa.py OOM-killed (SIGKILL, sama seperti remake) SETELAH download selesai — verifikasi manual ffmpeg dipakai sebagai ganti. Perintah percepatan user 00:16: MP4 dilaporkan SEGERA tanpa tunggu Stage 6.5; Stage 6.5 ketat-cepat + grid/upload package menyusul.
+
 ## 2026-12-10 23:59 WIB — PLAN JOB LOLOS — render penutup 48599174544 sedang jalan (fix SwallowPreview tervalidasi)
 
 - HEAD at writing: `4a264ab`
