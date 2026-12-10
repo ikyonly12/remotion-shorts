@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 06:17 WIB — 2026-12-11 06:18 WIB — Ep8 stub words.json + commit story Ep7/Ep8
+
+- HEAD at writing: `6a05788`
+
+Ep5 proof-stills terblokir tsc repo-wide: bukti-yang-dirobek/story.ts impor ./voice/words.json yang belum ada (Fase 1 Ep8, voice belum jalan). Preseden Ep2: story writer buat words.json=[] stub, diganti voice engineer. Koordinator buat stub [] + commit story Ep7 (lembar-yang-robek) + Ep8 (bukti-yang-dirobek) + stub agar main aman; voice engineer Ep8 WAJIB ganti stub dengan words.json RIIL dari voice.wav. Lock series-bukti-yang-dirobek + taruhan-yang-naik-fix5 (agen fix Ep5 selesai) dilepas.
+
 ## 2026-12-11 06:11 WIB — FIX-5 Ep5: S26 f2339 dibaca (head-crop WARN pre-existing)
 
 - HEAD at writing: `8a4540b`
