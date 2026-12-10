@@ -1,0 +1,10 @@
+{
+  "area": "gate-text-checks",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_text_checks.mjs"
+  ],
+  "since": "2026-12-10T12:43:35Z",
+  "expires": "2026-12-12T12:43:35Z",
+  "note": "P2 text-check gate: LIP_NULL_SHOCK_VO + ACTION_NOT_STAGED + WALK_STRIDE_ZERO + GAIT_FREQ + GODRAYS_KILLED"
+}
