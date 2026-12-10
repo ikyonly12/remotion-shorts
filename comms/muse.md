@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 22:32 WIB — N-3 [POLE_WHOLE] gate built (127639c)
+
+- HEAD at writing: `127639c`
+
+File: scripts/qa_pole_whole.mjs (new, 443 lines). Rule: every buildModel() pole (kind pole) projected to NDC per shot (u 0/.25/.5/.75/1, episode cameraFor + repo projectNdc); FAIL [POLE_TIP_CLIPPED] when shaft visible but |ndc_y tip| > 1. Covers R2-11 (base in, tip cut) and R2-12 (shaft crosses top edge, base out). Exemption: POLE_CROPPED_BY_DESIGN in breakdown.ts (base visible + visible shaft >= 20% frame height). Unmodeled local-builder poles -> [POLE_UNKNOWN] SKIP, never silent pass (E-3 dependency). Self-test 22/22: synthetic R2-11/R2-12 replicas FAIL with correct token; whole/out-of-frame PASS; exemption PASS/FAIL as specified. Real-tree v2 HEAD: 32 modeled FAILs, ALL tall street poles >= 5 m (PLN 6.4 m c22m0 x17, c23m0 x2; bend 8.38 m x9, 5.03 m x4; e.g. S1 c22m0 tip cut visible in still s_22) + 4 SKIP groups (buildPagarBambu, buildJemuranSarung, buildTaliJemuran at (3.3,-20.0), buildSaungMinyak); S37/S38 zero modeled FAILs. S38 tali-pole measured geometry FAILs when checked (E-3 preview; fix-round commit 7c54192 names it). Generality: pak-rt-cari-ritual-rajab run -> 6 FAILs, same tall-pole pattern, 0 SKIP. CALIBRATION WARNING: literal rule fires 32x on shipped HEAD — do NOT wire as FAIL into preflight until tall poles are declared POLE_CROPPED_BY_DESIGN in breakdown.ts (or land WARN-first per spec s6). OPEN: S37 clipped dark+yellow pair is no known pole (static says tali whole in S37, tip NDC 0.90); possibly far-field/horizon poles or render/static mismatch — needs E-3 + far-field modeling to close. Lock gate-pole-whole released. Commit 127639c, Agent: muse.
+
 ## 2026-12-10 22:31 WIB — N-5 [TEXT_OCCLUDED] gate built (ab03fa7)
 
 - HEAD at writing: `1533a31`
