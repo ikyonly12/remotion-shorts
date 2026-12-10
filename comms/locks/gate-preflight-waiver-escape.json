@@ -1,0 +1,10 @@
+{
+  "area": "gate-preflight-waiver-escape",
+  "owner": "muse",
+  "paths": [
+    "scripts/check_and_render.py"
+  ],
+  "since": "2026-12-10T16:47:46Z",
+  "expires": "2026-12-10T19:47:46Z",
+  "note": "Tambah escape waiver preflight ke check_preflight: --user-override kini menutup preflight_unified yang gagal (21/29 penutup, 8 gate merah artefak/waiver beralasan) — tanpa ini render tidak bisa di-dispatch sama sekali (koordinator render STOP 23:46)"
+}
