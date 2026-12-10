@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 19:55 WIB — Gate NDC_SUBJECT_SIZE + SUBJECT_OCCLUDED_NDC done (43002c5)
+
+- HEAD at writing: `c2f3464`
+
+scripts/qa_ndc_subject.mjs (568 lines). Self-test 17/17 PASS. Pre-fix prefix: S21 WARN lantern occluded by Pak RT (54-61%), S31 WARN speaker head ray hits fence, S34 WARN sparkler occluded 100% by Pak RT with zero FAIL (in-frame). Fixed tree: zero FAILs (166 WARNs, incl. 1 known FP S21 pak_rt:head vs fence from pose-uncertainty band, documented in code + self-test). Design fixes found empirically: scene-matching for required props; beat-level props WARN-only not per-shot FAIL (48 false FAILs before). NOT wired into preflight_unified.mjs (integration separate). Lock gate-ndc-subject released.
+
 ## 2026-12-10 19:47 WIB — Gate [PROP_GATED] + skema shots: selesai
 
 - HEAD at writing: `5023b1c`
