@@ -35,7 +35,65 @@
 //    Occlusion is WARN-only by design (report §4b mitigation): AABB is
 //    coarse and there is no raycast confirmation yet ([RAYCAST_COVERAGE]
 //    is the P1 sibling gate). A WARN here means "prove it in the proof
-//    set", not "definitely blocked".
+//    set", not "definitely blocked". P-1/P-2/P-3 promotions below are the
+//    exception: see "PROMOTIONS P-1/P-2/P-3" after the exemptions list.
+//
+// PROMOTIONS P-1/P-2/P-3 (preflight-perfect-spec §3.3, §6.1 step 7).
+// Calibration: the promotions land WARN-first for 1 episode. The flag
+// PROMOTE_TO_FAIL (env) / --promote-to-fail (CLI) flips them to FAIL;
+// default is WARN with the NEW token, so the calibration episode can
+// measure the new tokens without blocking the render. Graduate by wiring
+// PROMOTE_TO_FAIL=1 (or flipping the default here) after 1 episode with
+// no false positive on the new tokens.
+//  - P-1 [SUBJECT_OCCLUDED]: an actor/head target (incl. cam-derived)
+//    whose CENTRE ray camera->target-centre hits a nearer box first while
+//    screen overlap is >= 10%.
+//  - P-2 [SUBJECT_CLIPPED]: a PROP that is the shot's own subject, not
+//    macro, whose AABB corner leaves |ndc| > 1 (centre still in frame).
+//    Macro = projected rect width > 50% of frame width OR camera
+//    distance < 1.5 m — for macro, a corner out stays WARN (legit close-up).
+//  - P-3 [SUBJECT_TOO_SMALL]: a hero prop in its key shot (the shot where
+//    it is `subject`) projecting to < 2% of frame width.
+// CALIBRATION EVIDENCE (measured 2026-12-10 on rombongan-gelap-subuh-v2
+// HEAD vs the pre-fix scratch tree; probes in
+// ~/workspace/scratch-workflow/ndc_occl_probe.mjs + ndc_probe.mjs):
+//  - P-1 promotes on CENTRE ray only, actor/head targets only. Corner
+//    rays NEVER promote: the pose-uncertainty head band's lower tail
+//    (y≈1.03) ray-hits the 1.2 m fence top on HEAD in S16/S17/S20/S21/
+//    S22/S26/S27 (frac 0.27-0.33) — the exact same signature as the real
+//    pre-fix S31 seated-head case (frac 0.29, centre miss, 4 lower-corner
+//    hits). No AABB rule separates them; that class needs a pose
+//    declaration (P2) or real-mesh raycast, so R1-10/R2-7 stay WARN.
+//    Prop targets NEVER promote yet either: on HEAD the S1 box is
+//    centre-ray HIT at frac 1.00 on all 5 u (and S2 0.95, S14 sandal
+//    0.63, S37 sandal 0.68-0.75) while the shipped stills show the props
+//    visible — the static prop/actor positions disagree with the render
+//    (held props, world.ts staging). Prop occlusion needs
+//    [RAYCAST_COVERAGE] cross-confirmation with real meshes.
+//    What DOES promote, verified: pre-fix S3/S4 Budi (actor, centre HIT,
+//    frac 0.80-0.89) = R1-1, and pre-fix S21 pak_ustadz body/head
+//    (centre HIT, frac 0.54-0.61) = R1-5. HEAD has ZERO actor/head
+//    centre-ray hits, so HEAD stays green under promotion.
+//  - P-2 promotes for PROP subjects only. Actor subjects stay WARN:
+//    a body box's bottom corners leave the frame in any chest-up medium
+//    shot (HEAD S21/S31/S34 pak_rt visible 71-80% — framing, not a clip;
+//    head crop is G11's job). Non-subject (beat-level) props stay WARN
+//    (48 false FAILs before the beat-level evidence). Measured macro
+//    on HEAD: S1 box wFrac 0.55-0.58, S37/S38 sandal wFrac 0.74/1.32 —
+//    all WARN, HEAD green. NOTE: on the available pre-fix tree S1 (box,
+//    wFrac 0.74, dist 1.40 m) and S35 (sparkler, wFrac 0.53, dist 0.99 m)
+//    are BOTH macro by the spec definition, so R2-1/R2-3 and R2-10/R1-13
+//    do NOT promote on that tree — the FAIL path is proven by the
+//    synthetic non-macro fixtures in the self-test, same defect class.
+//  - P-3 promotes for PROP subjects only; beat-level props stay WARN.
+//    HEAD has zero too-small WARNs, so HEAD is green. NOTE: the real
+//    tasbih loop box projects 13-19% of frame width (143-201 px @1080),
+//    NOT < 2% — the "tasbih kecil" defect is the BEADS, not the loop
+//    box, so P-3 as specified does not catch the real S15/S30; and the
+//    real garam (R1-20, ~25 px ≈ 2.3%) has NO heroProp box at all (2D
+//    HeldProp) and sits just ABOVE the 2% line. Both need P2 data work
+//    (bead-level box / garam prop box) — the mechanism is proven by the
+//    synthetic fixtures below.
 //
 // Boxes come from breakdown.ts: heroProps (x/y/z/radius/height) and beat
 // actors (speakingActor + passiveActors pos). Actors are 2D cards — their
@@ -61,9 +119,11 @@
 //    (e.g. tasbih inside the musala attic, seen through the window — the
 //    AABB cannot represent the window opening, so the pair is skipped).
 //
-// Usage: node scripts/qa_ndc_subject.mjs [story.ts] [--self-test]
+// Usage: node scripts/qa_ndc_subject.mjs [story.ts] [--self-test] [--promote-to-fail]
 //   Default story: src/series/rombongan-gelap-subuh-v2/story.ts
 //   Exit 1 on any FAIL; warnings never fail the gate.
+//   PROMOTE_TO_FAIL=1 (env) or --promote-to-fail: P-1/P-2/P-3 emit FAIL
+//   with the new tokens instead of calibration WARNs.
 //   --self-test: synthetic projection/occlusion unit checks + fixed-state
 //   episode assertions (S21/S31 clean after the R2 fix, S34 sparkler
 //   in-frame). The PRE-FIX detection proof (S21/S31 WARN, S34 out-of-frame
@@ -87,6 +147,65 @@ let warnings = 0;
 let failures = 0;
 const warn = (m) => { warnings++; console.log(`[WARN] ${m}`); };
 const fail = (m) => { failures++; console.error(`[FAIL] ${m}`); };
+
+// P-1/P-2/P-3 calibration flag (§6.1 step 7): default WARN-dulu for 1
+// episode. Flip with PROMOTE_TO_FAIL=1 or --promote-to-fail.
+const PROMOTE = process.argv.includes("--promote-to-fail")
+  || /^(1|true|yes)$/i.test(process.env.PROMOTE_TO_FAIL || "");
+const MACRO_WIDTH_FRAC = 0.5; // >50% of frame width
+const MACRO_DIST_M = 1.5; // camera distance < 1.5 m
+
+// A subject is macro (legit close-up) when its projected rect fills more
+// than half the frame width OR the camera is closer than 1.5 m.
+function isMacro(wFrac, camDist) { return wFrac > MACRO_WIDTH_FRAC || camDist < MACRO_DIST_M; }
+
+// P-2 decision: a PROP that is the shot's own subject, not macro, with a
+// corner out of frame (or <25% visible) is a clipped subject -> FAIL
+// [SUBJECT_CLIPPED]. Anything else stays WARN (macro close-up, actor
+// framing, beat-level prop). Returns "FAIL" | "WARN" | null (no finding).
+function decideClip({ kind, isSubject, clipped, wFrac, camDist }) {
+  if (!clipped) return null;
+  if (isSubject && kind === "prop" && !isMacro(wFrac, camDist)) return "FAIL";
+  return "WARN";
+}
+
+// P-3 decision: a hero PROP in its key shot (isSubject) projecting to
+// <2% of frame width is too small to read -> FAIL [SUBJECT_TOO_SMALL].
+// Beat-level props stay WARN. Returns "FAIL" | "WARN" | null.
+function decideTooSmall({ kind, isSubject, wFrac }) {
+  if (kind !== "prop" || wFrac >= TOO_SMALL_WARN_FRAC) return null;
+  return isSubject ? "FAIL" : "WARN";
+}
+
+// P-1 decision: an ACTOR/HEAD target whose CENTRE ray hits a nearer box
+// first while screen overlap >= 10% is confirmed occluded -> FAIL
+// [SUBJECT_OCCLUDED]. Corner-ray hits NEVER promote (HEAD false-positive
+// evidence, see header): the pose-band tail ray-hits the fence on the
+// shipped tree. Prop targets NEVER promote yet (S1 HEAD phantom, see
+// header): they need [RAYCAST_COVERAGE] mesh cross-confirmation.
+// Returns "FAIL" | "WARN".
+function decideOcclusion({ kind, frac, centreRayHit }) {
+  if ((kind === "actor" || kind === "head") && frac >= 0.1 && centreRayHit) return "FAIL";
+  return "WARN";
+}
+
+// Emit a promotion finding: FAIL with the new token when the calibration
+// flag is on, else WARN with the same token marked as calibration
+// ("would FAIL"). findings[] records the promoted token either way so the
+// calibration episode can count it.
+function emitPromotion(findings, { shot, u, code, level, id, why, extra, message }, promote) {
+  const rec = { shot, u, code, level, id, why, ...extra };
+  if (level === "FAIL" && !promote) {
+    rec.level = "WARN";
+    rec.calibration = true;
+    warn(`[${code}] ${message} (calibration: would FAIL with --promote-to-fail / PROMOTE_TO_FAIL=1 — see header P-1/P-2/P-3.)`);
+  } else if (level === "FAIL") {
+    fail(`[${code}] ${message}`);
+  } else {
+    warn(`[${code}] ${message}`);
+  }
+  findings.push(rec);
+}
 
 // ---------------------------------------------------------------- geometry
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -261,7 +380,8 @@ function cameraDerivedBoxes(sh, beat, storyMod, beatsMod, storySrc) {
 }
 
 // ---------------------------------------------------------------- gate
-function runGate(storyPath) {
+function runGate(storyPath, opts = {}) {
+  const promote = opts.promote ?? PROMOTE;
   const storyMod = loadTsModule(path.resolve(storyPath));
   const dir = path.dirname(path.resolve(storyPath));
   const beatsPath = path.join(dir, "breakdown.ts");
@@ -398,13 +518,29 @@ function runGate(storyPath) {
         } else {
           if (!isSubject) beatPropSeen.add(`${beat.id}|${t.id}`);
           if (pr.outCorner || pr.visibleFrac < 0.25) {
-            warn(`[NDC_SUBJECT_SIZE] Shot ${sh.id} (u=${u}, f=${f}): '${t.id}' is partially cropped — corner ndc=(${pr.outCorner ? `${pr.outCorner.x.toFixed(2)}, ${pr.outCorner.y.toFixed(2)}` : "in"}), centre in-frame, visible ${(pr.visibleFrac * 100).toFixed(0)}%. Check the proof set: a macro fill is fine, an accidental crop is not.`);
-            findings.push({ shot: sh.id, u, code: "NDC_SUBJECT_SIZE", level: "WARN", id: t.id, why: "partial-crop", ndc: pr.outCorner ? [pr.outCorner.x, pr.outCorner.y] : null, visibleFrac: pr.visibleFrac });
+            // P-2: a non-macro PROP subject with a corner out of frame is
+            // clipped, not a close-up. Macro / actor / beat-level stay WARN.
+            const wFrac = (pr.rect.x1 - pr.rect.x0) / FRAME_W;
+            const camDist = Math.hypot(...sub([t.cx, t.cy, t.cz], cam.pos));
+            const clip = decideClip({ kind: t.kind, isSubject, clipped: true, wFrac, camDist });
+            if (clip === "FAIL") {
+              emitPromotion(findings, { shot: sh.id, u, code: "SUBJECT_CLIPPED", level: "FAIL", id: t.id, why: "partial-crop", extra: { ndc: pr.outCorner ? [pr.outCorner.x, pr.outCorner.y] : null, visibleFrac: pr.visibleFrac, wFrac, camDist }, message: `Shot ${sh.id} (u=${u}, f=${f}): shot subject '${t.id}' is CLIPPED — corner ndc=(${pr.outCorner ? `${pr.outCorner.x.toFixed(2)}, ${pr.outCorner.y.toFixed(2)}` : "in"}), centre in-frame, visible ${(pr.visibleFrac * 100).toFixed(0)}%, width ${(wFrac * 100).toFixed(0)}% of frame, camera ${camDist.toFixed(2)} m away (not macro: width <= 50% and distance >= 1.5 m).` }, promote);
+            } else {
+              const macroNote = (isSubject && t.kind === "prop") ? ` Macro (width ${(wFrac * 100).toFixed(0)}% / camera ${camDist.toFixed(2)} m) — a close-up crop is legitimate.` : "";
+              warn(`[NDC_SUBJECT_SIZE] Shot ${sh.id} (u=${u}, f=${f}): '${t.id}' is partially cropped — corner ndc=(${pr.outCorner ? `${pr.outCorner.x.toFixed(2)}, ${pr.outCorner.y.toFixed(2)}` : "in"}), centre in-frame, visible ${(pr.visibleFrac * 100).toFixed(0)}%. Check the proof set: a macro fill is fine, an accidental crop is not.${macroNote}`);
+              findings.push({ shot: sh.id, u, code: "NDC_SUBJECT_SIZE", level: "WARN", id: t.id, why: "partial-crop", ndc: pr.outCorner ? [pr.outCorner.x, pr.outCorner.y] : null, visibleFrac: pr.visibleFrac });
+            }
           } else if (t.kind === "prop") {
             const wFrac = (pr.rect.x1 - pr.rect.x0) / FRAME_W;
             if (wFrac < TOO_SMALL_WARN_FRAC) {
-              warn(`[NDC_SUBJECT_SIZE] Shot ${sh.id} (u=${u}, f=${f}): '${t.id}' projects to ${(wFrac * 100).toFixed(1)}% of frame width (${Math.round(pr.rect.x1 - pr.rect.x0)} px @1080) — too small to read.`);
-              findings.push({ shot: sh.id, u, code: "NDC_SUBJECT_SIZE", level: "WARN", id: t.id, why: "too-small", wFrac });
+              // P-3: a hero prop in its key shot (isSubject) that small is
+              // unreadable. Beat-level props stay WARN.
+              if (decideTooSmall({ kind: t.kind, isSubject, wFrac }) === "FAIL") {
+                emitPromotion(findings, { shot: sh.id, u, code: "SUBJECT_TOO_SMALL", level: "FAIL", id: t.id, why: "too-small", extra: { wFrac }, message: `Shot ${sh.id} (u=${u}, f=${f}): hero prop '${t.id}' in its key shot projects to ${(wFrac * 100).toFixed(1)}% of frame width (${Math.round(pr.rect.x1 - pr.rect.x0)} px @1080) — too small to read.` }, promote);
+              } else {
+                warn(`[NDC_SUBJECT_SIZE] Shot ${sh.id} (u=${u}, f=${f}): '${t.id}' projects to ${(wFrac * 100).toFixed(1)}% of frame width (${Math.round(pr.rect.x1 - pr.rect.x0)} px @1080) — too small to read.`);
+                findings.push({ shot: sh.id, u, code: "NDC_SUBJECT_SIZE", level: "WARN", id: t.id, why: "too-small", wFrac });
+              }
             }
           }
         }
@@ -433,10 +569,17 @@ function runGate(storyPath) {
           // The ray test only CONFIRMS a medium screen overlap (frac >=
           // 0.10). A lone ray through a tiny box (e.g. the sparkler stick
           // crossing Pak RT at frac 0.08) is not occlusion — coverage is.
+          // P-1: the CENTRE ray is computed for every candidate (frac >=
+          // 0.10), not just the medium-overlap band — a 54% screen
+          // overlap (pre-fix S21) still needs the centre ray to promote.
+          // Corner rays are only consulted for the WARN path: they never
+          // promote (HEAD false-positive evidence, see header).
           let rayHit = null;
-          if (frac >= 0.1 && frac < OCCLUDE_WARN_FRAC) {
-            rayHit = segHitsBox(cam.pos, tCentre, o);
-            if (!rayHit) {
+          let centreRayHit = null;
+          if (frac >= 0.1) {
+            centreRayHit = segHitsBox(cam.pos, tCentre, o);
+            rayHit = centreRayHit;
+            if (!rayHit && frac < OCCLUDE_WARN_FRAC) {
               for (const c of boxCorners(t)) { rayHit = segHitsBox(cam.pos, c, o); if (rayHit) break; }
             }
           }
@@ -446,8 +589,13 @@ function runGate(storyPath) {
             const how = frac >= OCCLUDE_WARN_FRAC
               ? `screen overlap ${(frac * 100).toFixed(0)}% of '${t.id}' covered by nearer '${o.id}' (depth ${oPr.depth.toFixed(2)} m vs ${tPr.depth.toFixed(2)} m)`
               : `ray camera->'${t.id}' hits '${o.id}' at (${rayHit.point.map((v) => v.toFixed(2)).join(", ")})`;
-            warn(`[SUBJECT_OCCLUDED_NDC] Shot ${sh.id} (u=${u}, f=${f}): '${t.id}' may be occluded — ${how}. AABB is coarse and actor boxes are standing-figure approximations: confirm in the proof set; do NOT auto-fail.`);
-            findings.push({ shot: sh.id, u, code: "SUBJECT_OCCLUDED_NDC", level: "WARN", id: t.id, occluder: o.id, frac, rayHit: rayHit ? rayHit.point : null });
+            // P-1: actor/head target + centre-ray confirmation promotes.
+            if (decideOcclusion({ kind: t.kind, frac, centreRayHit: Boolean(centreRayHit) }) === "FAIL") {
+              emitPromotion(findings, { shot: sh.id, u, code: "SUBJECT_OCCLUDED", level: "FAIL", id: t.id, why: "occluded-raycast-confirmed", extra: { occluder: o.id, frac, rayHit: centreRayHit ? centreRayHit.point : null }, message: `Shot ${sh.id} (u=${u}, f=${f}): '${t.id}' is OCCLUDED — ${how}; centre ray camera->'${t.id}' hits nearer '${o.id}' first at (${centreRayHit.point.map((v) => v.toFixed(2)).join(", ")}).` }, promote);
+            } else {
+              warn(`[SUBJECT_OCCLUDED_NDC] Shot ${sh.id} (u=${u}, f=${f}): '${t.id}' may be occluded — ${how}. AABB is coarse and actor boxes are standing-figure approximations: confirm in the proof set; do NOT auto-fail.`);
+              findings.push({ shot: sh.id, u, code: "SUBJECT_OCCLUDED_NDC", level: "WARN", id: t.id, occluder: o.id, frac, rayHit: rayHit ? rayHit.point : null });
+            }
           }
         }
       }
@@ -504,6 +652,58 @@ function selfTest() {
   const f2Pr = projectBox(farBox2, cam, projectNdc);
   assert(rectOverlapFrac(nPr.rect, f2Pr.rect) < 0.01, `separated boxes must not overlap`, state);
   assert(!segHitsBox(cam.pos, [farBox2.cx, farBox2.cy, farBox2.cz], nearBox), `ray to separated box must miss`, state);
+  // 3b. P-1/P-2/P-3 promotion decisions (spec §3.3). Fixtures are the
+  // named checklist FAILs, modelled at the measured geometry.
+  // --- P-1 [SUBJECT_OCCLUDED]: geometry -> decision chain.
+  const occFrac = frac; // collinear boxes above: frac > 0.9, centre ray hit
+  assert(decideOcclusion({ kind: "actor", frac: occFrac, centreRayHit: true }) === "FAIL", `P-1: collinear actor boxes (frac ${(occFrac * 100).toFixed(0)}%, centre ray hit) must promote to FAIL`, state);
+  assert(decideOcclusion({ kind: "head", frac: 0.84, centreRayHit: true }) === "FAIL", `P-1 R1-1 (S3 Budi head, frac 0.84, centre ray hit) must FAIL`, state);
+  assert(decideOcclusion({ kind: "actor", frac: 0.54, centreRayHit: true }) === "FAIL", `P-1 R1-5 (S21 pak_ustadz, frac 0.54, centre ray hit) must FAIL`, state);
+  assert(decideOcclusion({ kind: "head", frac: 0.29, centreRayHit: false }) === "WARN", `P-1 R1-10/R2-7 class (head, frac 0.29, centre ray MISS, corner-only) must stay WARN — same signature as the HEAD fence FP`, state);
+  assert(decideOcclusion({ kind: "head", frac: 0.32, centreRayHit: false }) === "WARN", `P-1 HEAD FP signature (head vs fence, frac 0.32, centre miss, S16/S17/S20/S21/S22/S26/S27) must stay WARN`, state);
+  assert(decideOcclusion({ kind: "prop", frac: 1.00, centreRayHit: true }) === "WARN", `P-1 HEAD S1 phantom (prop box, frac 1.00, centre ray hit, still visible in render) must stay WARN — props need mesh raycast`, state);
+  assert(decideOcclusion({ kind: "actor", frac: 0.05, centreRayHit: true }) === "WARN", `P-1: overlap below the 0.10 floor must stay WARN even with a centre-ray hit`, state);
+  assert(decideOcclusion({ kind: "actor", frac: 0.60, centreRayHit: false }) === "WARN", `P-1: corner-only confirmation must never promote`, state);
+  // Corner-only geometry exists (thin pole over a chin): centre ray
+  // misses the pole, a lower-corner ray hits it — the R1-10/R2-7 shape.
+  const poleBox = { id: "pole", cx: 0.22, cy: 1.0, cz: -2.5, hx: 0.03, hy: 0.6, hz: 0.03 };
+  const chinBox = { id: "chin", cx: 0.35, cy: 1.38, cz: -5, hx: 0.11, hy: 0.35, hz: 0.11 };
+  assert(!segHitsBox(cam.pos, [chinBox.cx, chinBox.cy, chinBox.cz], poleBox), `P-1 fixture: centre ray to the chin must MISS the thin pole`, state);
+  assert(boxCorners(chinBox).some((c) => segHitsBox(cam.pos, c, poleBox)), `P-1 fixture: some corner ray to the chin must HIT the thin pole`, state);
+  // --- P-2 [SUBJECT_CLIPPED]: macro definition + scoping.
+  assert(isMacro(0.51, 3.0) === true, `P-2: width 51% is macro`, state);
+  assert(isMacro(0.2, 1.49) === true, `P-2: camera 1.49 m is macro`, state);
+  assert(isMacro(0.50, 1.5) === false, `P-2: exactly 50% / 1.5 m is NOT macro (strict > / <)`, state);
+  assert(decideClip({ kind: "prop", isSubject: true, clipped: true, wFrac: 0.30, camDist: 3.0 }) === "FAIL", `P-2 R2-1/R2-3 (kotak, non-macro, corner out) must FAIL`, state);
+  assert(decideClip({ kind: "prop", isSubject: true, clipped: true, wFrac: 0.20, camDist: 2.0 }) === "FAIL", `P-2 R2-10/R1-13 (gagang, non-macro, corner out) must FAIL`, state);
+  assert(decideClip({ kind: "prop", isSubject: true, clipped: true, wFrac: 0.74, camDist: 3.5 }) === "WARN", `P-2 HEAD S37/S38 sandal (macro by width 74%) must stay WARN`, state);
+  assert(decideClip({ kind: "prop", isSubject: true, clipped: true, wFrac: 0.53, camDist: 0.99 }) === "WARN", `P-2 pre-fix S35 sparkler (macro by width 53% + dist 0.99 m) must stay WARN`, state);
+  assert(decideClip({ kind: "prop", isSubject: true, clipped: true, wFrac: 0.20, camDist: 1.40 }) === "WARN", `P-2 pre-fix S1 box (macro by dist 1.40 m) must stay WARN`, state);
+  assert(decideClip({ kind: "actor", isSubject: true, clipped: true, wFrac: 0.20, camDist: 3.0 }) === "WARN", `P-2: actor subjects stay WARN (chest-up framing, not a clip)`, state);
+  assert(decideClip({ kind: "prop", isSubject: false, clipped: true, wFrac: 0.30, camDist: 3.0 }) === "WARN", `P-2: beat-level (non-subject) props stay WARN`, state);
+  assert(decideClip({ kind: "prop", isSubject: true, clipped: false, wFrac: 0.30, camDist: 3.0 }) === null, `P-2: no corner out means no finding`, state);
+  // Geometry -> decision chain: a non-macro box with its centre in-frame
+  // but a corner out (|ndc| > 1) must clip-FAIL.
+  const clipBox = { id: "kotak", cx: 1.2, cy: 1.5, cz: -5, hx: 0.3, hy: 0.3, hz: 0.3 };
+  const clipPr = projectBox(clipBox, cam, projectNdc);
+  assert(!clipPr.behind && Math.abs(clipPr.centreNdc.x) < 1 && clipPr.outCorner, `P-2 fixture: box centre must be in-frame with a corner out, got centre=(${clipPr.centreNdc.x.toFixed(2)}) outCorner=${JSON.stringify(clipPr.outCorner)}`, state);
+  const clipWFrac = (clipPr.rect.x1 - clipPr.rect.x0) / FRAME_W;
+  const clipDist = Math.hypot(clipBox.cx - cam.pos[0], clipBox.cy - cam.pos[1], clipBox.cz - cam.pos[2]);
+  assert(clipWFrac > 0.25 && clipWFrac < 0.30 && clipDist > 1.5, `P-2 fixture: box must be non-macro (wFrac=${clipWFrac.toFixed(3)}, dist=${clipDist.toFixed(2)} m)`, state);
+  assert(decideClip({ kind: "prop", isSubject: true, clipped: true, wFrac: clipWFrac, camDist: clipDist }) === "FAIL", `P-2 fixture: geometry-derived non-macro clipped prop subject must FAIL`, state);
+  // --- P-3 [SUBJECT_TOO_SMALL]: key-shot hero prop < 2% of frame width.
+  assert(decideTooSmall({ kind: "prop", isSubject: true, wFrac: 0.014 }) === "FAIL", `P-3 R1-4/R1-9 class (tasbih beads, ~15 px @1080) must FAIL`, state);
+  assert(decideTooSmall({ kind: "prop", isSubject: true, wFrac: 0.019 }) === "FAIL", `P-3 R1-20 class (garam, ~20 px @1080) must FAIL`, state);
+  assert(decideTooSmall({ kind: "prop", isSubject: true, wFrac: 0.023 }) === null, `P-3 boundary: 25 px (2.3%) is ABOVE the 2% line — no finding (real R1-20 garam sits here)`, state);
+  assert(decideTooSmall({ kind: "prop", isSubject: true, wFrac: 0.167 }) === null, `P-3 gap: real tasbih LOOP box (16.7% of frame) is not < 2% — the defect is the beads, not the loop`, state);
+  assert(decideTooSmall({ kind: "prop", isSubject: false, wFrac: 0.014 }) === "WARN", `P-3: beat-level props stay WARN`, state);
+  assert(decideTooSmall({ kind: "actor", isSubject: true, wFrac: 0.014 }) === null, `P-3: actors are never too-small findings`, state);
+  // Geometry -> decision chain: a tiny box 8 m away projects < 2%.
+  const tinyBox = { id: "beads", cx: 0, cy: 1.5, cz: -8, hx: 0.02, hy: 0.02, hz: 0.02 };
+  const tinyPr = projectBox(tinyBox, cam, projectNdc);
+  const tinyWFrac = (tinyPr.rect.x1 - tinyPr.rect.x0) / FRAME_W;
+  assert(!tinyPr.behind && tinyWFrac < 0.02, `P-3 fixture: tiny box must project < 2% (got ${(tinyWFrac * 100).toFixed(2)}%)`, state);
+  assert(decideTooSmall({ kind: "prop", isSubject: true, wFrac: tinyWFrac }) === "FAIL", `P-3 fixture: geometry-derived too-small prop subject must FAIL`, state);
   // 4. Episode fixed-state assertions (working tree = post-R2-fix state).
   const storyPath = path.join(ROOT, "src/series/rombongan-gelap-subuh-v2/story.ts");
   if (!fs.existsSync(storyPath)) {
@@ -525,19 +725,51 @@ function selfTest() {
     assert(s31.length === 0, `S31 (fixed) must have no occlusion WARN, got ${JSON.stringify(s31)}`, state);
     assert(s34fail.length === 0, `S34 (fixed) must have no FAIL (sparkler in-frame), got ${JSON.stringify(s34fail)}`, state);
     assert(res.failures === 0, `fixed tree must have zero NDC FAILs, got ${res.failures}: ${JSON.stringify(res.findings.filter((x) => x.level === "FAIL").slice(0, 3))}`, state);
+    // P-1/P-2/P-3 calibration: HEAD must emit NONE of the new tokens in
+    // default mode (no promotion candidate survives on the fixed tree).
+    const NEW_TOKENS = ["SUBJECT_OCCLUDED", "SUBJECT_CLIPPED", "SUBJECT_TOO_SMALL"];
+    const headNew = res.findings.filter((x) => NEW_TOKENS.includes(x.code));
+    assert(headNew.length === 0, `fixed tree must emit no promotion tokens in calibration mode, got ${JSON.stringify(headNew.slice(0, 3))}`, state);
+    // HEAD under --promote-to-fail must still PASS: the calibrated rules
+    // (centre-ray-only, actor/head-only for P-1; prop-subject-only for
+    // P-2/P-3) were measured to keep HEAD green.
+    const beforePromote = { w: warnings, f: failures };
+    const resPromote = runGate(storyPath, { promote: true });
+    const promoteFails = resPromote.findings.filter((x) => x.level === "FAIL");
+    assert(promoteFails.length === 0, `fixed tree must have zero FAILs even with --promote-to-fail, got ${JSON.stringify(promoteFails.slice(0, 3))}`, state);
+    assert(resPromote.failures - beforePromote.f === 0, `fixed tree promote-mode failure delta must be 0, got ${resPromote.failures - beforePromote.f}`, state);
+    warnings = beforePromote.w; failures = beforePromote.f;
     // 5. Pre-fix detection proof (only when the HEAD-archive scratch copy
     // exists — it is not part of the repo, so this is skipped elsewhere).
     const prefixPath = path.join(process.env.HOME || "~", "workspace/scratch-p0/ndc-prefix/src/series/rombongan-gelap-subuh-v2/story.ts");
     if (fs.existsSync(prefixPath)) {
       const pre = runGate(prefixPath);
-      const pre21 = pre.findings.filter((x) => x.shot === 21 && x.code === "SUBJECT_OCCLUDED_NDC" && x.id.startsWith("pak_ustadz"));
+      // Calibration mode: P-1 candidates emit the NEW token as WARN.
+      const pre21 = pre.findings.filter((x) => x.shot === 21 && x.code === "SUBJECT_OCCLUDED" && x.id.startsWith("pak_ustadz"));
+      const pre21cal = pre21.filter((x) => x.level === "WARN" && x.calibration === true);
       const pre31 = pre.findings.filter((x) => x.shot === 31 && x.code === "SUBJECT_OCCLUDED_NDC" && x.id.includes("speaker") && x.occluder === "pagar_bambu");
+      const pre31promoted = pre.findings.filter((x) => x.shot === 31 && x.code === "SUBJECT_OCCLUDED");
       const pre34fail = pre.findings.filter((x) => x.shot === 34 && x.level === "FAIL");
       const pre34occ = pre.findings.filter((x) => x.shot === 34 && x.code === "SUBJECT_OCCLUDED_NDC" && x.id === "kembang_api_kecil");
-      assert(pre21.length > 0, `S21 (pre-fix) must WARN the lantern occluded by Pak RT, got none`, state);
+      assert(pre21cal.length > 0, `S21 (pre-fix) must WARN [SUBJECT_OCCLUDED] in calibration mode (R1-5 lantern occluded by Pak RT), got ${JSON.stringify(pre.findings.filter((x) => x.shot === 21 && x.code === "SUBJECT_OCCLUDED"))}`, state);
       assert(pre31.length > 0, `S31 (pre-fix) must WARN the speaker head occluded by the fence, got none`, state);
+      assert(pre31promoted.length === 0, `S31 (pre-fix) must NOT promote (corner-only ray, same signature as HEAD FP), got ${JSON.stringify(pre31promoted)}`, state);
       assert(pre34fail.length === 0, `S34 (pre-fix) must have no FAIL (sparkler in-frame, only occluded), got ${JSON.stringify(pre34fail)}`, state);
       assert(pre34occ.length > 0, `S34 (pre-fix) must WARN the sparkler occluded by Pak RT, got none`, state);
+      // Promote mode on the pre-fix tree: R1-1 (S3/S4 Budi) + R1-5 (S21)
+      // FAIL with [SUBJECT_OCCLUDED]; S31/S35/S1 stay un-promoted.
+      const beforePrePromote = { w: warnings, f: failures };
+      const preP = runGate(prefixPath, { promote: true });
+      const preP21 = preP.findings.filter((x) => x.shot === 21 && x.code === "SUBJECT_OCCLUDED" && x.level === "FAIL" && x.id.startsWith("pak_ustadz"));
+      const preP3 = preP.findings.filter((x) => (x.shot === 3 || x.shot === 4) && x.code === "SUBJECT_OCCLUDED" && x.level === "FAIL" && x.id.startsWith("budi"));
+      const preP31 = preP.findings.filter((x) => x.shot === 31 && x.code === "SUBJECT_OCCLUDED");
+      const prePClip = preP.findings.filter((x) => x.code === "SUBJECT_CLIPPED");
+      assert(preP21.length > 0, `S21 (pre-fix, promote) must FAIL [SUBJECT_OCCLUDED] (R1-5), got none`, state);
+      assert(preP3.length > 0, `S3/S4 (pre-fix, promote) must FAIL [SUBJECT_OCCLUDED] (R1-1 Budi occluded by Pak RT), got none`, state);
+      assert(preP31.length === 0, `S31 (pre-fix, promote) must still not promote [SUBJECT_OCCLUDED], got ${JSON.stringify(preP31)}`, state);
+      assert(prePClip.length === 0, `pre-fix tree must emit no [SUBJECT_CLIPPED] (S1 box + S35 sparkler are macro by the spec definition), got ${JSON.stringify(prePClip.slice(0, 3))}`, state);
+      assert(preP.failures - beforePrePromote.f > 0, `pre-fix promote run must add FAILs, got delta ${preP.failures - beforePrePromote.f}`, state);
+      warnings = beforePrePromote.w; failures = beforePrePromote.f;
     } else {
       console.log("[SELF-TEST] pre-fix detection proof skipped: scratch prefix not present.");
     }
