@@ -199,6 +199,24 @@ export const LOCATIONS: LocationBible[] = [
       "Jam di lokasi ini (bila ada) HARUS ~13:00 (siang) — sinkron worldClockTime 13:00.",
       "Street +14 m timur (x ~11–17): dinding timur balai (x 5.5) berjarak ~3.35 m dari rumah deret barat. Balai TIDAK di hero lot (hero lot kiri z 2 = lot jalan).",
     ],
+    hazardCorridors: [
+      // [V3.2_ROAD_ZONING] — jalan kampung (createVillageStreet,
+      // variable_width 50 m, digeser +14 m timur di world.ts):
+      // carriageway sepanjang Z, z -25..+25, pusat x 14 (dunia).
+      // halfWidth 2,75 = LEBAR MAKSIMUM leg tengah (cap builder
+      // variable_width: halfWidth = clamp(w/2, 1,5, 2,75); leg
+      // masuk 1,5–1,9, leg tengah sampai 2,75) — amplop konservatif,
+      // bukan angka ukur leg per leg. TIDAK ADA bangunan di
+      // dalamnya: dinding timur balai (x 5,5) berjarak 5,75 m dari
+      // tepi carriageway (x 11,25); hero lot kiri z 2 adalah lot
+      // PINGGIR jalan (lokal x ≈ -5,4..-6,1 → dunia ≈ 7,9–8,6),
+      // di luar carriageway.
+      { id: "jalan_kampung_carriageway", axis: "x", centerCoord: 14, halfWidth: 2.75 },
+      // Selokan terbuka (signature SitePlan): parit 8 m sepanjang
+      // X di tepi selatan halaman, z -1,5, lebar ~0,7 m — koridor
+      // bahaya terbuka, tidak ada struktur/bangunan di atasnya.
+      { id: "selokan_terbuka", axis: "z", centerCoord: -1.5, halfWidth: 0.35 },
+    ],
   },
 ];
 
@@ -260,7 +278,7 @@ export const STORY_BEATS: StoryBeat[] = [
   {
     id: 6, label: "Ibu 1 Curiga — Kok Bu Ratna Buru-Buru?", locationId: "balai_warga", mood: SIANG,
     camera: { pos: [-1.61, 1.4, -10.4], look: [-0.89, 1.32, -13], fov: 42, roll: 0 }, // S8 ibu 1 MCU u=0
-    beatIntent: "IBU-IBU 1 (S8–S9): '[curious] Tapi kok Bu Ratna buru-buru bubarin pengajian... padahal dia bendahara?' — S8 MCU (menoleh ke Bu Ratna, ragu); S9 wider + Ibu 2 (dua wajah: ibu 1 ragu, ibu 2 mulai bereaksi). 'Kok' diucapkan KARAKTER (keraguan warga) — dibolehkan. Warga mulai terbelah lewat wajah.",
+    beatIntent: "IBU-IBU 1 (S8–S9): '[curious] Tapi kok Bu Ratna buru-buru bubarin pengajian... padahal dia bendahara?' — S8 MCU (angkat bahu bingung — pose shrug, menoleh ke Bu Ratna, ragu); S9 wider + Ibu 2 (Ibu 1 berbisik ke Ibu 2 — pose gossip_whisper, dua wajah: ibu 1 ragu, ibu 2 mulai bereaksi). 'Kok' diucapkan KARAKTER (keraguan warga) — dibolehkan. Warga mulai terbelah lewat wajah.",
     speakingActor: { id: "ibu_ibu_1", pos: IBU1_POS, isDialogue: true },
     maxSinglePoseSec: 1.7,
     xfade: 0,
@@ -279,7 +297,7 @@ export const STORY_BEATS: StoryBeat[] = [
   {
     id: 8, label: "Bu Ratna — Saya yang Paling Tahu", locationId: "balai_warga", mood: SIANG,
     camera: { pos: [1.11, 1.4, -11.2], look: [1.8, 1.32, -13.8], fov: 42, roll: 0 }, // S12 Bu Ratna MCU u=0
-    beatIntent: "BU RATNA (S12–S13): '[sighs] Saya juga sedih. Tapi kotak amal itu yang pegang saya tiap hari. Saya yang paling tahu.' — S12 MCU (berdiri, tangan di dada — akimbo, wajah prihatin yang dipentaskan); S13 CU tighter, mata menatap warga (bukan kamera). Ironi dramatis: dia memang yang paling tahu — dia yang ambil — tapi tidak diucapkan.",
+    beatIntent: "BU RATNA (S12–S13): '[sighs] Saya juga sedih. Tapi kotak amal itu yang pegang saya tiap hari. Saya yang paling tahu.' — S12 MCU (berdiri, tangan di dada — akimbo, wajah prihatin yang dipentaskan); S13 CU tighter, lengan terlipat (pose arms_crossed — sinis, 'saya yang paling tahu'), mata menatap warga (bukan kamera). Ironi dramatis: dia memang yang paling tahu — dia yang ambil — tapi tidak diucapkan.",
     speakingActor: { id: "bu_ratna", pos: BU_RATNA_POS, isDialogue: true },
     maxSinglePoseSec: 1.7,
     xfade: 0,
@@ -316,7 +334,7 @@ export const STORY_BEATS: StoryBeat[] = [
   {
     id: 12, label: "Adi Berjanji — Aku Nggak Ngambil", locationId: "balai_warga", mood: SIANG,
     camera: { pos: [-0.22, 1.17, -9.8], look: [-0.46, 1.09, -12], fov: 40, roll: 0 }, // S19 Adi MCU u=0
-    beatIntent: "ADI (S19): '[nervous] Yah... aku nggak ngambil. Aku janji.' — Adi MCU menatap ayahnya (bukan kamera), suara gemetar, keranjang kerupuk di samping kaki. Ayah diam — mulut tertutup.",
+    beatIntent: "ADI (S19): '[nervous] Yah... aku nggak ngambil. Aku janji.' — Adi MCU menatap ayahnya (bukan kamera), suara gemetar, kedua tangan terkatup di depan dada (pose two_hand_hold — janji bersungguh-sungguh), keranjang kerupuk di samping kaki. Ayah diam — mulut tertutup.",
     speakingActor: { id: "adi", pos: ADI_POS, headHeight: 1.25, isDialogue: true },
     maxSinglePoseSec: 1.7,
     xfade: 0,
@@ -334,8 +352,8 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 14, label: "Wide Sunyi — Seluruh Kampung Menahan Napas", locationId: "balai_warga", mood: SIANG,
-    camera: { pos: [5.2, 1.8, -11.5], look: [-0.75, 1.2, -11.7], fov: 54, roll: 0 }, // S21 wide sunyi u=0 (KOREKSI INTEGRASI ronde 4: dinding timur, dz -0,2 = EAST-WEST — [NO_CROSS_AXIS] terpenuhi)
-    beatIntent: "BEAT SUNYI (S21, 2,0 dtk, TANPA KATA): wide sunyi dari TIMUR menghadap BARAT (cross-axis) — semua kepala menatap Adi, tidak ada yang bergerak. Makna tersirat episode ini: seluruh kampung menahan napas menunggu bukti. Jangan isi dengan narasi. Pak RT + Bu Ratna + Ibu 2 di luar frame (di luar half-FOV 16°) — tetap di-stage.",
+    camera: { pos: [5.2, 1.85, -11.5], look: [-0.75, 1.2, -11.7], fov: 54, roll: 0 }, // S21 wide sunyi u=0 (KOREKSI FIX-5 2026-12-11: craneSweepShot — titik TENGAH crane y 1,85 / fov 54; start y 2,1 f56 → end y 1,6 f52; kamera tetap di dinding timur menghadap BARAT)
+    beatIntent: "BEAT SUNYI (S21, 2,0 dtk, TANPA KATA): wide sunyi dari TIMUR menghadap BARAT (cross-axis) — kamera crane turun pelan (craneSweepShot y 2,1 → 1,6, fov 56 → 52, fokus tetap ke Adi) — semua kepala menatap Adi, tidak ada yang bergerak. Makna tersirat episode ini: seluruh kampung menahan napas menunggu bukti. Jangan isi dengan narasi. Pak RT + Bu Ratna + Ibu 2 di luar frame (di luar half-FOV 16°) — tetap di-stage.",
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { adi: "pained_menunggu", ayah: "menunduk_nervous", pemilik_kontrakan: "idle_stern", ibu_ibu_1: "menatap" },
@@ -374,6 +392,45 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
   title: "Taruhan yang Naik",
   locations: LOCATIONS,
   beats: STORY_BEATS,
+  // [worldContext] — WAJIB v3.1 (anti-laziness [LEDGER_REPEAT_BLOCK]:
+  // breakdown tanpa worldContext = hard FAIL di check_and_render.py).
+  // Semua nilai dari data RIIL episode (site.ts seed 560426,
+  // typology kampung_betawi_pinggir_kota; FORMAT.json look
+  // fresh_green_daylight = siang terang; struktur + aset yang
+  // benar-benar dibangun di world.ts/props.ts — bukan karangan).
+  // villageArchetype TIDAK mengulang 2 entri terakhir ledger
+  // (kampung_pinggir_hutan_kebun + unknown) — lolos repeat block.
+  worldContext: {
+    settingType: "balai_warga_siang",
+    villageArchetype: "ks_kampung_betawi_pinggir_kota_60426",
+    primaryTimeMood: "siang_terang",
+    contextualStructures: [
+      "Balai warga bespoke (paviliun pemakaian pertama di season C: plester krem #e0d4ba, atap pelana genteng, jendela tinggi utara + timur, pintu selatan terbuka ~100° ke teras, podium dais 0,06 m + meja pidato kayu jati 1,05 m)",
+      "Teras balai + halaman tanah + 1 anak tangga 0,06 m + 4 tikar pandan 2,6x1,6 m + 2 bangku kayu kosong di sisi dinding + papan pengumuman 'SIDANG WARGA / HARI 3 — JAM 19.00'",
+      "Jalan kampung variable_width 50 m (gang 4,1 m) + reserveHeroLot kiri z 2 — lot jalan KOSONG, balai BUKAN di hero lot + vista house [6,0,-30]",
+      "Selokan terbuka + papan (8 m, tepi selatan halaman) + tenda hajatan loreng biru-putih + spanduk 'MUSYAWARAH WARGA / RT 05' di atas pintu — 3 signature SitePlan",
+      "Lampu minyak fisik di dinding teras (light pair warm — siang: TIDAK menyala, tanpa PointLight) + permukaan air selokan (light pair cool, pantul langit siang yang dingin)",
+    ],
+    cc0AssetsUsed: [
+      "mint-rubber-flip-flops (sandal Adi, biru, CC0 terverifikasi Ep1, placeCC0Model)",
+      "asphalt_02 (AmbientCG PBR — permukaan jalan kampung; fallback roadPbr SitePlan concrete_floor_damaged_01 yang tidak di-preload)",
+      "clay_plaster (AmbientCG PBR — dinding vista house)",
+      "clay_roof_tiles_02 (AmbientCG PBR — atap vista house)",
+      "concrete_moss (AmbientCG PBR — plinth/pavement vista house + street)",
+    ],
+    newAssetsAdded: [
+      "Surat kontrakan set (kertas bertekstur: kop + stempel merah RT 05 + lipatan, TANPA angka tunggakan — hero prop, createSuratKontrakan di props.ts)",
+      "Meja podium + teko + gelas set (kayu jati + plat kuningan — createMejaPodium/createTekoAir di props.ts)",
+      "Tikar pandan + bangku balai set (createTikar/createBangkuBalai di props.ts)",
+      "Keranjang kerupuk balai set (3 kerupuk bertekstur di atas — createKeranjangKerupukBalai di props.ts)",
+      "Papan pengumuman balai set ('SIDANG WARGA / HARI 3 — JAM 19.00 / BALAI WARGA' — createPapanPengumumanBalai di props.ts)",
+      "Selokan + tenda hajatan + spanduk acara set (3 signature SitePlan — createSelokan/createTendaHajatan/createSpandukAcara di props.ts)",
+      "Balai warga set (bespoke pavilion + teras + atap pelana + jendela tinggi — world.ts)",
+    ],
+    surpriseDevices: ["surat_macro_clue", "baju_biru_recall_cu", "wide_sunyi_tanpa_kata", "freeze_cta_fourth_wall"],
+    signStylesUsed: ["spanduk_warung"],
+    roadZoningApplied: true,
+  },
 };
 
 // [NARRATED_ENTITIES] — deklaratif (qa_mystery.mjs): Clue 1 = surat

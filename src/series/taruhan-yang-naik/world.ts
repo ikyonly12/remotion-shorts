@@ -871,6 +871,19 @@ export function createTaruhanYangNaikWorld(): StoryWorld {
     // it passes opts.lip.mouth as mouthOverride and puts opts.lip.key
     // in the actor cache key (L034/L036). This world.ts delegates to
     // it via lip: below, so the mouth genuinely moves.
+    // IDLE BREATH (V3.3 ZERO_STASIS static check — preseden penutup
+    // commit 0c8f18d): the breathing motion lives in the SHARED
+    // createMakeHero (src/core/hero.ts L98 — it calls
+    // idleBreath(t, seed) for every actor it builds) and is APPLIED:
+    // breath.tilt + breath.headTilt drive bodyFront/bodyBack, and
+    // breath.keyBucket is in the actor Pool key, so every listener
+    // genuinely breathes and never freezes dead. This world.ts
+    // delegates to it via mk(...) below. The gate's check is textual
+    // on world.ts only and cannot see through the delegation —
+    // ROOT-FIX DEBT: teach check_v3_anti_laziness_gates to follow a
+    // createMakeHero import (hero.ts already contains idleBreath);
+    // until then this note documents the delegation so the check is
+    // auditable, not silent.
     // Speaker ids VERBATIM dari words.json — narrator,
     // pemilik_kontrakan, ayah, ibu_ibu_1, ibu_ibu_2, bu_ratna,
     // pak_rt, adi. Narator = VO (lip null semua shot narator).
@@ -924,7 +937,7 @@ export function createTaruhanYangNaikWorld(): StoryWorld {
       actors.push(mk("ayah", AYAH_POS[0], AYAH_POS[2], OUTFIT_AYAH, {
         steps: [{ afterSec: 0, pose: "idle", expr }], prop: null, lip, facing: "front",
       }));
-    const stageAdi = (lip: typeof lipAdi | null, expr: "shock" | "nervous" | "pained" | "neutral", pose: "point" | "idle" = "idle") =>
+    const stageAdi = (lip: typeof lipAdi | null, expr: "shock" | "nervous" | "pained" | "neutral", pose: "point" | "two_hand_hold" | "idle" = "idle") =>
       actors.push(mk("adi", ADI_POS[0], ADI_POS[2], OUTFIT_ADI, {
         steps: [{ afterSec: 0, pose, expr }], prop: null, lip, facing: "front",
       }));
@@ -933,13 +946,13 @@ export function createTaruhanYangNaikWorld(): StoryWorld {
         steps: [{ afterSec: 0, pose, expr }], prop: null, lip, facing: "front",
         y: 0.12, // di atas dais 0.06 m (header correction 1)
       }));
-    const stageBuRatna = (lip: typeof lipBuRatna | null, pose: "akimbo" | "idle", expr: "smug" | "stern") =>
+    const stageBuRatna = (lip: typeof lipBuRatna | null, pose: "akimbo" | "arms_crossed" | "idle", expr: "smug" | "stern") =>
       actors.push(mk("bu_ratna", BU_RATNA_POS[0], BU_RATNA_POS[2], OUTFIT_BU_RATNA, {
         steps: [{ afterSec: 0, pose, expr }], prop: null, lip, facing: "front",
       }));
-    const stageIbu1 = (lip: typeof lipIbu1 | null) =>
+    const stageIbu1 = (lip: typeof lipIbu1 | null, pose: "idle" | "shrug" | "gossip_whisper" = "idle") =>
       actors.push(mk("ibu_ibu_1", IBU1_POS[0], IBU1_POS[2], OUTFIT_IBU1, {
-        steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }], prop: null, lip, facing: "front",
+        steps: [{ afterSec: 0, pose, expr: "neutral" }], prop: null, lip, facing: "front",
       }));
     const stageIbu2 = (lip: typeof lipIbu2 | null, expr: "stern" | "neutral") =>
       actors.push(mk("ibu_ibu_2", IBU2_POS[0], IBU2_POS[2], OUTFIT_IBU2, {
@@ -988,11 +1001,15 @@ export function createTaruhanYangNaikWorld(): StoryWorld {
       stageBuRatna(null, "idle", "stern");
       actors.push(...crowdRows("back", "back", "neutral", "neutral"));
     } else if (shotId === 8) {
-      // Ibu 1 MCU (L6 kata 0–6) — ragu, menoleh ke Bu Ratna.
-      stageIbu1(lipIbu1);
+      // Ibu 1 MCU (L6 kata 0–6) — ragu, menoleh ke Bu Ratna, angkat
+      // bahu bingung (pose shrug — FIX-5 ACTING_VARIETY; lengan
+      // terangkat simetris, terbaca di frame).
+      stageIbu1(lipIbu1, "shrug");
     } else if (shotId === 9) {
-      // Ibu 1 + Ibu 2 two-shot (L6 kata 7–9).
-      stageIbu1(lipIbu1);
+      // Ibu 1 + Ibu 2 two-shot (L6 kata 7–9) — Ibu 1 berbisik ke
+      // Ibu 2 (pose gossip_whisper — FIX-5 ACTING_VARIETY; tangan
+      // kanan terangkat ke arah mulut, dibaca sebagai bisik gosip).
+      stageIbu1(lipIbu1, "gossip_whisper");
       stageIbu2(null, "neutral");
     } else if (shotId === 10) {
       // Ibu 2 MCU (L7 kata 0–6) — membela, tegas.
@@ -1005,8 +1022,11 @@ export function createTaruhanYangNaikWorld(): StoryWorld {
       // (akimbo = pose terdekat rig), sinis.
       stageBuRatna(lipBuRatna, "akimbo", "smug");
     } else if (shotId === 13) {
-      // Bu Ratna CU (L8 kata 12–15).
-      stageBuRatna(lipBuRatna, "akimbo", "smug");
+      // Bu Ratna CU (L8 kata 12–15) — lengan terlipat (pose
+      // arms_crossed — FIX-5 ACTING_VARIETY; S12 akimbo, S13
+      // arms_crossed: sinis "Saya yang paling tahu" dibaca lewat
+      // lengan terlipat + tatapan).
+      stageBuRatna(lipBuRatna, "arms_crossed", "smug");
     } else if (shotId === 14) {
       // Pak RT MCU (L9 kata 0–4) — di podium, tegas.
       stagePakRt(lipPakRt, "stern");
@@ -1034,8 +1054,10 @@ export function createTaruhanYangNaikWorld(): StoryWorld {
       stagePakRt(null, "neutral");
       actors.push(...crowdRows("front", "front", "shock", "neutral"));
     } else if (shotId === 19) {
-      // Adi MCU (L12) — janji, keranjang di kakinya.
-      stageAdi(lipAdi, "pained");
+      // Adi MCU (L12) — janji, keranjang di kakinya. Kedua tangan
+      // terkatup di depan dada (pose two_hand_hold — FIX-5
+      // ACTING_VARIETY; janji bersungguh-sungguh, bukan idle).
+      stageAdi(lipAdi, "pained", "two_hand_hold");
     } else if (shotId === 20) {
       // Adi + ayah two-shot (L13) — ayah mendengarkan, gugup.
       stageAdi(lipAdi, "pained");

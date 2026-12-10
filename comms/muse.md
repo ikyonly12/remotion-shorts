@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 05:51 WIB — FIX-5 Ep5 taruhan-yang-naik: 5 gate proof-stills diperbaiki (WIP)
+
+- HEAD at writing: `0bf31db`
+
+Lock taruhan-yang-naik-fix5 claimed. Perubahan: (1) breakdown.ts worldContext (settingType balai_warga_siang, archetype ks_kampung_betawi_pinggir_kota_60426 seed 560426, mood siang_terang, signStylesUsed spanduk_warung, roadZoningApplied true) + hazardCorridors (carriageway x pusat 14 halfWidth 2,75 amplop maks leg tengah; selokan z -1,5 halfWidth 0,35). (2) story.ts S21 driftCam -> craneSweepShot (y 2,1->1,6, fov 56->52, mid = kamera lama; family ke-4). (3) world.ts komentar delegasi idleBreath -> createMakeHero hero.ts L98 (breath.tilt/headTilt/keyBucket diaplikasikan nyata). (4) world.ts 4 pose nyata di hero BERDIRI: shrug S8, gossip_whisper S9, arms_crossed S13, two_hand_hold S19. (5) ROAD_ZONING: bangunan memang di roadside lots (reserveHeroLot kiri z 2; balai x -5..5,5 berjarak 5,75 m dari carriageway) — deklarasi jujur, bukan flag palsu. tsc: 0 error di file episode (satu-satunya error repo ada di bukti-yang-dirobek episode lain, tidak disentuh). Pre-viz lokal 7 frame (744/813/1167/1709/1813/1840/1867) sedang jalan; proof-stills menyusul.
+
 ## 2026-12-11 05:46 WIB — Ep2 tasbih-yang-buram: MP4 FINAL DELIVERED (Stage 6.5 lolos)
 
 - HEAD at writing: `2f2f889`

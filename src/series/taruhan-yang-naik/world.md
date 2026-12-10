@@ -120,13 +120,19 @@ BLUEPRINT.md). 1 set utama, kamera locked, NOL shake.
   punggung ke kamera. S2 wide kerumunan (dari teras, UTARA):
   semua hero + 12 warga menghadap kamera. S3 ayah MCU. S4 macro
   surat (ayah VO). S5/S6 pemilik MCU/CU. S7 wide balai (narator VO).
-  S8/S9 Ibu 1 MCU + two-shot. S10/S11 Ibu 2 MCU/CU. S12/S13 Bu
-  Ratna MCU/CU (akimbo, smug). S14–S17 Pak RT MCU/wider/CU/wider
+  S8/S9 Ibu 1 MCU + two-shot (S8 shrug, S9 gossip_whisper). S10/S11 Ibu 2 MCU/CU. S12/S13 Bu
+  Ratna MCU/CU (S12 akimbo, S13 arms_crossed, smug). S14–S17 Pak RT MCU/wider/CU/wider
   (di dais, y 0.12). S18 wide terbelah (shock kiri / neutral kanan).
-  S19 Adi MCU. S20 Adi + ayah two-shot. S21 wide sunyi 2,0 dtk
-  TANPA KATA (kamera timur → barat). S22 CU baju BIRU (narator VO
+  S19 Adi MCU (two_hand_hold). S20 Adi + ayah two-shot. S21 wide sunyi 2,0 dtk
+  TANPA KATA (crane turun y 2,1 → 1,6, fov 56 → 52, kamera timur → barat). S22 CU baju BIRU (narator VO
   recall). S23 Adi MCU. S24 Pak RT MCU. S25/S26 Adi MCU + CU
   push-in + freeze tail 52f.
+- FIX-5 2026-12-11 (MUS): worldContext + roadZoningApplied +
+  hazardCorridors di breakdown.ts; S21 craneSweepShot (family kamera
+  ke-4); idleBreath didelegasikan ke shared createMakeHero (hero.ts
+  L98); 4 pose ekspresif nyata (shrug S8, gossip_whisper S9,
+  arms_crossed S13, two_hand_hold S19) — semua hero BERDIRI (bukan
+  sit), jadi pose tidak ditelan cabang sit toon.ts.
 - Lip-sync: speechLipAt(t, WORDS, id) untuk 7 pembicara (id VERBATIM
   words.json: pemilik_kontrakan, ayah, ibu_ibu_1, ibu_ibu_2,
   bu_ratna, pak_rt, adi); narator VO = lip null. mouthOverride +

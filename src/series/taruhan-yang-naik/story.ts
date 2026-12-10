@@ -113,13 +113,14 @@
 // 0,82→0,78→0,77, ref 0.35–0.60): macro 7.0, faces 9.0, wides 10.0 —
 // target ~0,45–0,55 jika metrik berskala linear dengan cInf; VERIFY at
 // pre-viz/stills (Fase 2), do not assume.
-// Camera families (CAMERA_ENTROPY, min 4) — 5 family: macro (S4 surat
-// kontrakan, S22 baju biru Adi), speaker MCU/CU (S3, S5–S6, S8, S10–
-// S12, S14, S16, S19, S23–S26), two-shot (S9 ibu-ibu 1 + ibu-ibu 2,
-// S13 Bu Ratna + pengajian, S15 Pak RT + balai, S17 Pak RT wider,
-// S20 Adi + ayah), wide establish (S1 hook, S2 kerumunan, S7 balai,
-// S18 terbelah, S21 sunyi), parallax reveal / freeze (S26 push-in
-// penutup).
+// Camera families (CAMERA_ENTROPY, min 4 gate) — 4 family RIIL di
+// story.ts (gate mengukur dari NAMA FUNGSI kamera, bukan label shot):
+// macro (macroInsertShot S4 surat, S22 baju biru), speaker_mcu
+// (speakerCloseShot S3/S5–S6/S8/S10–S14/S16/S19/S23–S25), foreground_
+// frame (parallaxRevealShot S26 push-in penutup), crane (craneSweepShot
+// S21 wide sunyi — FIX-5 2026-12-11). driftCam/fullCam wide establish
+// (S1/S2/S7/S9/S15/S17/S18/S20) TIDAK dihitung gate sebagai family —
+// framing wide/two-shot tetap ada, hanya tidak menambah entropi.
 // Camera shake — NOL di episode ini (aturan user 2026-12-10 23:07 WIB):
 // KICKS = [] (lihat di bawah). Aturan umum baru: shake maksimal 2
 // detik dan HANYA di punch line — tapi episode ini NOL.
@@ -154,6 +155,7 @@ import {
   Kick,
   ShotSpec,
   clamp01,
+  craneSweepShot,
   driftCam,
   fullCam,
   macroInsertShot,
@@ -533,14 +535,16 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 8:
       // S8 IBU 1 MCU (f700-789): L6 mulai — "[curious] Tapi kok Bu
       // Ratna buru-buru bubarin pengajian..." — ibu-ibu 1 di deret
-      // kiri, menoleh ke arah Bu Ratna. "Kok" di sini diucapkan
+      // kiri, menoleh ke arah Bu Ratna, angkat bahu bingung (pose
+      // shrug — FIX-5 ACTING_VARIETY). "Kok" di sini diucapkan
       // KARAKTER (keraguan warga), bukan narator — dibolehkan.
       return speakerCloseShot({ speakerBase: IBU1_POS, dist: 2.6, fov: 42, sideOffset: -0.8, progress: u, t: f });
     case 9:
       // S9 IBU 1 wider + IBU 2 (f789-837): L6 berlanjut — "...padahal
-      // dia bendahara?" — wider: ibu 1 + ibu 2 di sebelahnya mulai
-      // bereaksi (menggeleng kecil). Warga mulai terbelah, terbaca
-      // lewat dua wajah dalam satu frame. KOREKSI INTEGRASI: kamera
+      // dia bendahara?" — wider: ibu 1 berbisik ke ibu 2 (pose
+      // gossip_whisper — FIX-5 ACTING_VARIETY) + ibu 2 di sebelahnya
+      // mulai bereaksi (menggeleng kecil). Warga mulai terbelah,
+      // terbaca lewat dua wajah dalam satu frame. KOREKSI INTEGRASI: kamera
       // Fase 1 [-1, 1,5, -10,5] TIDAK memuat ibu2 (ndc 1,68) — kamera
       // mundur ke [-1, 1,5, -9,2] + look [0, 1,3, -13,2]; terukur
       // ibu1 -0,81 / ibu2 0,64 — dua wajah dalam satu frame.
@@ -567,9 +571,11 @@ export function cameraFor(shotId: number, f: number): Cam {
       return speakerCloseShot({ speakerBase: BU_RATNA_POS, dist: 2.6, fov: 42, sideOffset: -0.8, progress: u, t: f });
     case 13:
       // S13 BU RATNA CU (f1139-1196): L8 berlanjut — "Saya yang paling
-      // tahu." — CU tighter, sisi berlawanan, mata menatap warga
-      // (bukan kamera). Ironi dramatis: dia memang yang paling tahu
-      // — dia yang ambil — tapi tidak diucapkan.
+      // tahu." — CU tighter, sisi berlawanan, lengan terlipat (pose
+      // arms_crossed — FIX-5 ACTING_VARIETY; S12 akimbo, S13
+      // arms_crossed), mata menatap warga (bukan kamera). Ironi
+      // dramatis: dia memang yang paling tahu — dia yang ambil —
+      // tapi tidak diucapkan.
       return speakerCloseShot({ speakerBase: BU_RATNA_POS, dist: 1.85, fov: 38, sideOffset: 1.0, progress: u, t: f });
     case 14:
       // S14 PAK RT MCU (f1196-1283): L9 mulai — "[exhales] Tenang
@@ -618,7 +624,9 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 19:
       // S19 ADI MCU (f1658-1761): L12 — "[nervous] Yah... aku nggak
       // ngambil. Aku janji." — Adi menatap ayahnya (bukan kamera),
-      // suara gemetar, keranjang kerupuk di samping kaki.
+      // suara gemetar, kedua tangan terkatup di depan dada (pose
+      // two_hand_hold — FIX-5 ACTING_VARIETY), keranjang kerupuk di
+      // samping kaki.
       return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.2, fov: 40, headHeight: 1.25, progress: u, t: f });
     case 20:
       // S20 ADI + AYAH two-shot (f1761-1810): L13 — "Aku buktikan,
@@ -652,11 +660,25 @@ export function cameraFor(shotId: number, f: number): Cam {
       // w3 0,25 / w7 0,52 — semua dalam frame, L131 head-box terburuk
       // ≤0,96, EDGE_CROP aman (ibu1 0,75 ≤ 0,84). Ibu 2 + deret belakang
       // di luar frame (diterima, world.md keputusan 6).
-      return driftCam(
-        fullCam({ pos: [5.2, 1.8, -11.5], look: [-0.75, 1.2, -11.7], fov: 54 }),
-        u,
-        { push: 0.05, fovDelta: -0.5 },
-      );
+      // FIX-5 2026-12-11 (CAMERA_ENTROPY): S21 jadi craneSweepShot —
+      // family ke-4 (macro S4/S22 + speaker_mcu + foreground_frame
+      // S26 + crane S21). Crane turun pelan y 2,1 → 1,6 + fov 56 →
+      // 52 sepanjang 60f sunyi: kamera "menunduk" bersama balai yang
+      // menahan napas; titik TENGAH (u 0,5) = kamera lama persis
+      // ([5,2, 1,85, -11,5] f54) supaya framing terverifikasi tidak
+      // berubah. Start/end tetap di dinding timur (x 5,2, dz -0,2 +
+      // dx -5,95 = EAST-WEST murni — [NO_CROSS_AXIS] tetap terpenuhi
+      // di semua u). NOL shake: crane = gerakan kamera halus, bukan
+      // KICKS (KICKS=[] tetap).
+      return craneSweepShot({
+        focusPoint: [-0.75, 1.2, -11.7],
+        startPos: [5.2, 2.1, -11.5],
+        endPos: [5.2, 1.6, -11.5],
+        fovStart: 56,
+        fovEnd: 52,
+        progress: u,
+        t: f,
+      });
     case 22:
       // S22 CU BAJU BIRU (f1870-1947): KOREKSI INTEGRASI ronde 3 (L131):
       // target y 0,9 -> 0,78 — kepala Adi kini KELUAR PENUH dari frame
