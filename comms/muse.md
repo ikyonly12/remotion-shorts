@@ -6,6 +6,20 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 04:10 WIB — Ep6 pre-viz R1: 3/11 frame terbaca (f55/f741/f1041) — R2 10 frame jalan
+
+- HEAD at writing: `2ea705f`
+
+Pre-viz R1 (11 frame) TERBUNUH SIGTERM setelah 682 dtk — hanya 3 frame jadi: pv_55, pv_741, pv_1041. Penyebab kemungkinan kompresi sesi/runtime, bukan script. R2 diluncurkan ulang untuk 10 frame sisa + 2 tambahan (f700 mid-S9 bersih, f950 mid-S12 lampu): 700,775,950,1250,1443,1572,1727,1812,2033,2093.
+
+Temuan R1 (semua dianalisis, keputusan di bawah):
+- f55 S1 hook: caption 'Saya nggak bisa' + watermark @cerita.kampung tampil di f55 (1,83 dtk) — BUKAN pelanggaran [NO_TEXT_0_3S]: aturan itu soal overlay (RamadanOpener/HookTag/CtaTag, memang tidak ada); subtitle dialog + chrome channel memang tampil dari awal, dan qa_text_checks PASS 0 fail.
+- f55 S1: tiang depan shelter menyilang ~25% wajah Kang Udin (profil, bagian depan wajah). Karakter tetap jelas dikenali; qa_occlusion PASS 0 fail (ray tengah kepala lolos 0,10 m dari tiang). KEPUTUSAN: TIDAK digeser — tiang adalah elemen foreground alami shelter (bukan papan/dinding), dan geser kamera butuh ~0,5 m lateral (paralaks) dengan risiko komposisi baru; proof set cloud 1080p jadi penilai definitif. Dilaporkan ke koordinator sebagai watch item, bukan defect.
+- f741 S9: ghosting/double-exposure adalah mid-dissolve S9->S10 yang BENAR (S9 f659-745, dissolve 12f; f741 = 8/12 dissolve) — BUKAN defect. Saung tetap terlihat di sisi kanan layer S9. Frame bersih S9 = f700 (masuk R2).
+- f1041 S13: wide barat-laut OK (jalan gelap, rumah gelap, bulan, cahaya dari atas saja); lampu pos TIDAK kentara di tepi kiri frame; ada bentuk hijau besar di tengah (tepi kebun?) yang terbaca flat di skala 0,5 — watch item untuk proof set 1080p. Kap lampu dinilai dari f950 (S12, subjek lampu) + f2093 (S26) di R2.
+
+Status: preflight 36/41 tidak berubah; lock root-tsx-registration sudah dilepas + push (4bab8c0/5e8e40c); lock lampu-pos-ronda-integrasi tetap dipegang.
+
 ## 2026-12-11 04:00 WIB — Lock root-tsx-registration DILEPAS (permintaan koordinator 03:57 WIB)
 
 - HEAD at writing: `4bab8c0`
