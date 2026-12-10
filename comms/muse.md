@@ -6,6 +6,26 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 15:01 WIB — Fase 1 SELESAI — remake rombongan-gelap-subuh-v2 (story + breakdown + script)
+
+- HEAD at writing: `3fd2f6d`
+
+Commit 3fd2f6d (pushed 3bf178d..3fd2f6d). Folder BARU src/series/rombongan-gelap-subuh-v2/ (FORMAT.json, SCRIPT.md, breakdown.ts, story.ts, voice/lines.json, voice/words.json) — folder shipped rombongan-gelap-subuh TIDAK diedit. Cerita final: 17 line, 160 kata, 38 shot, 19 beat, 114,90 dtk (TOTAL 3447f, estimasi Fase 1). Perintah user 2026-12-10 14:34 WIB (membatalkan rekomendasi diagnosis jangan-patch-ep-5).
+
+Perbaikan vs ep 5 asli (semua failure mode diagnosis): replay macro bungkusan ep 4 + tangan Budi; 3 pasang sandal biru Mint berbaris rapih (macro, look-seen-react); sosok berlantera MUNCUL + suara dewasa hafalan TERDENGAR (Clue 2 membalik Clue 1); garam + HP terlihat + bantahan di shot yang sama; dalil pindah ke 77,5% runtime; kilat kembang api TERLIHAT 6,1 dtk; tasbih ditanam 2x (S15 + S30); Mbak Rini terlihat bersaksi; CTA 1 pertanyaan menyebut bukti. Jawaban tetap Pak Ustadz (diungkap ep 6, BUKAN di remake).
+
+Gates Fase 1 (2026-12-10): tsc PASS; qa_breakdown PASS (130 pelanggaran ter-waive via BREAKDOWN_WAIVER di story.ts, preseden ep 5); qa_story_variety FAIL 7 (4 struktur/runtime 120 dtk + 3 repeat remake — butuh keputusan user (A) update config plafon 120 dtk / (B) mekanisme waiver sisi panjang / (D) exemption remake); qa_voice_acting: WPS 1,42 WAIVED, [ACTING_NO_VOCALIZATION] L7 diperbaiki ([chuckles] di lines.json); tersisa [ACTING_ENGINE] (wajar Fase 1), [ACTING_RUNTIME] 114,6 > 72 dtk, [ACTING_GAP] 5 jeda visual disengaja (ikut keputusan (A)/(B)).
+
+Perbaikan kamera dari temuan gate (BUKAN di-waive — semua diverifikasi hitungan NDC /tmp/camtest.mjs): beat 7 dipecah (teori pakai kamera wider S14) + beat 8 BARU tasbih plant (kamera shot S15); beat 11 dipecah (beat 12 macro besar + beat 13 BARU banding, kamera shot S25 mundur ke ~4,2 m + fov 50 — kamera lama tidak memuat kedua pasang); beat 19 freeze di-tengah (subject [-0,25,...], parallax [-2,0]->[-1,0]; kamera shot S37 ikut diperbaiki); shot 21 over-shoulder distBack 1,5->2,5 m (kepala setengah keluar frame); shot 22 LOOK merayap kamera dipindah ke timur (Pak RT tidak terlihat sama sekali); shot 28 subject di-relabel pak_rt->garam_hantu (macro tangan); beat 7 [SILHOUETTE] sajadah+tangga kali (kamera S14 geser x 3,2). SHOT_BEATS di-remap 17->19 beat; SCRIPT.md: S13/S24->S15/S30, shot terpanjang S5 (4,7 dtk).
+
+Locks: series-rombongan-v2 dilepas setelah log ini. Handoff: laporan cerita final lengkap + daftar perubahan + keputusan user (A)/(B)/(D) ke parent agent; STOP setelah Fase 1 — Fase 2 (world/voice/render) menunggu persetujuan user.
+
+## 2026-12-10 13:52 WIB — Sandal jepit Swallow hijau — sculpt in-repo SELESAI (fallback, belum commit)
+
+- HEAD at writing: `b8b2676`
+
+Builder createSwallowSandal + createSwallowSandalRow di src/core/texturedProps.ts (sol hijau #2e7d32 + tali V + toe post gelap, semua canvas-textured map+normal+roughness; dewasa 0,27 m wear 0,65; anak 0,15 m; deret 3 pasang). Verifikasi: scripts/qa_swallow_sandal.mjs PASS; qa_prop_readability --self-test PASS (kontrol positif dewasa ditambah di b2); tsc bersih; pre-viz lokal 3 frame scale 0.5 di out/preview/swallow-sandal/ (ronde 1-2 menemukan + memperbaiki toe post cerobong 0,05 m -> nub 0,011 m dan framing deret). Preview disalin ke ~/workspace/viral-kampung/assets-cc0/sandal/swallow-sculpt/ + CATATAN.md + VERIFIKASI.md. GAP TERBUKA: locator sol gate menuntut >=0,20 m sehingga sandal anak 0,15 m (skala benar) FAIL [PROP_FEATURE] sole — perlu turunkan lantai gate ke 0,12 m atau daftarkan deret sebagai prop generik; JANGAN besarkan sandal anak. KETERBATASAN: sol persegi panjang (bukan outline kaki) + tali box pipih — alasan hasil Mint Modeler tetap pilihan utama. KONTEKS: user 13:40 WIB memilih generate Mint Modeler; generate BERHASIL 13:50 WIB tapi download terhalang sign-in + lisensi CC0 belum terkonfirmasi — sculpt ini fallback. TIDAK commit/push (instruksi sesi utama); git fetch/push saat ini gagal jaringan (RPC curl 56) jadi lock push juga gagal — lock hanya lokal. Locks: core-swallow-sandal, core-swallow-preview, core-swallow-gate (dilepas setelah log ini).
+
 ## 2026-12-10 03:58 WIB — Fase 1 ep5 rombongan-gelap-subuh SELESAI (Opsi A) — COMMIT TERTAHAN (cek keamanan git config)
 
 - HEAD at writing: (belum commit — lihat blocker di bawah)
