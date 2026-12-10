@@ -1,0 +1,10 @@
+{
+  "area": "adi-dituduh-maling-fix-s23",
+  "owner": "muse",
+  "paths": [
+    "src/series/adi-dituduh-maling/story.ts,src/series/adi-dituduh-maling/world.ts,src/series/adi-dituduh-maling/breakdown.ts,src/series/adi-dituduh-maling/props.ts"
+  ],
+  "since": "2026-12-10T20:34:44Z",
+  "expires": "2026-12-12T20:34:44Z",
+  "note": "MUS fix S23 tasbih terkubur + S7 kerupuk scatter terkubur di bawah lantai serambi (y<0.12); naikkan ke atas permukaan lantai + update konstanta"
+}
