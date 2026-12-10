@@ -1,0 +1,10 @@
+{
+  "area": "tasbih-yang-buram-integrasi",
+  "owner": "muse",
+  "paths": [
+    "src/series/tasbih-yang-buram/**"
+  ],
+  "since": "2026-12-10T19:25:14Z",
+  "expires": "2026-12-12T19:25:14Z",
+  "note": "MUS integrasi Ep2 tasbih-yang-buram: koreksi WPS/re-anchor, BLUEPRINT, SitePlan, mix, preflight, proof, render"
+}
