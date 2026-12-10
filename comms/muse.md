@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 03:14 WIB — BLOCKER: proof-stills tertahan preflight 33/41
+
+- HEAD at writing: `fded34e`
+
+Commit fded34e pushed. check_and_render.py --stage proof-stills GAGAL di check_preflight (preflight_unified exit 1). Preflight 33/41; 8 FAIL sisa semuanya residual dikenal di luar scope Ep1: composition_registry (episode saksi-yang-dibungkam agen lain), text_checks 2x ACTION_NOT_STAGED S22 (gate gap: mode crouch tidak ada di daftar modes jongkok; staging riil mode crouch + kamera headHeight 0,95), mystery 1 (tasbih_tua fallback; penutup shipped 8/9 juga), story_variety 5 (serial; shipped episode juga FAIL), occlusion/sightline/prop_readability (replay limitation gable ExtrudeGeometry), set_novelty 0.68 vs tiba-tiba-desember (tipologi sama; re-roll = rebuild dunia). Gate wajib SEMUA HIJAU: shake_zero, light_above_only, story_chain, texture, breakdown, blueprint, lipsync, shot_contrast, dof_coc, cast_gender, site_plan, floor_plan. Perlu otorisasi --user-override (mekanisme penutup, commit 9731382; tercatat lantang + render_trigger.json) untuk lanjut proof-stills -> render. Perintah siap: python3 scripts/check_and_render.py --stage proof-stills --slug adi-dituduh-maling --comp AdiDituduhMaling --user-override "<kata-kata user/koordinator>". Lock adi-dituduh-maling-integrasi MASIH dipegang sampai keputusan ini.
+
 ## 2026-12-11 03:11 WIB — qa_breakdown PASS, preflight 33/41
 
 - HEAD at writing: `3d86b07`
