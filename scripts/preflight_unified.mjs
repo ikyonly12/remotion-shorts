@@ -72,6 +72,11 @@ export async function runUnifiedPreflight(argv = process.argv.slice(2)) {
       });
 
   const tasks = [
+    // P0 [COMPOSITION_REGISTRY]: a dead <Composition> outside RemotionRoot's
+    // return passed 28/28 preflight + tsc and only died at cloud stills
+    // dispatch (commit 4e247bf, 6/6 stills runs failed). Repo-wide and cheap,
+    // so it runs first and fails fast before per-episode gates burn time.
+    ["qa_composition_registry", "./qa_composition_registry.mjs", []],
     // P5 (L-MUS-047): the previous episode must be closed (critique +
     // learn + defects.json + evaluation doc) before this one builds —
     // first, so a blocked episode fails fast.
