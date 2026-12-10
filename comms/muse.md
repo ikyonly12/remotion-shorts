@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 05:41 WIB — 2026-12-11 07:10 WIB — Ep5 SCRIPT.md dibuat (copy script.md)
+
+- HEAD at writing: `9c7a978`
+
+check_and_render.py --stage proof-stills gagal: RuntimeError Missing episode files SCRIPT.md. Ep5 hanya punya script.md lowercase (story writer); semua episode lain punya SCRIPT.md uppercase. Fix: cp script.md SCRIPT.md (110 baris, identik, lowercase dibiarkan). Pelajaran sistem: story-writer brief harus minta SCRIPT.md uppercase; check_preflight butuh file itu.
+
 ## 2026-12-11 05:40 WIB — 2026-12-11 07:00 WIB — Ep5 TaruhanYangNaik registrasi Root.tsx
 
 - HEAD at writing: `8ff0b92`
