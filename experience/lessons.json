@@ -1,6 +1,6 @@
 {
   "schema_version": "3.3.0",
-  "updated_at": "2026-12-09",
+  "updated_at": "2026-12-10",
   "champion_episode": "wrapped-akun-patungan-rt05",
   "champion_score": 95.0,
   "lessons": [
@@ -99,7 +99,7 @@
       "category": "audio_visual",
       "severity": "medium",
       "weight": 1.0,
-      "recurrence": 10,
+      "recurrence": 13,
       "origin_episodes": [
         "kampung-bentar-doang",
         "kampung-nyiram-aspal-subuh",
@@ -110,7 +110,8 @@
         "jamu-air-gula",
         "hampir-menang",
         "adu-sawer",
-        "kurma-di-pintu-pak-rt"
+        "kurma-di-pintu-pak-rt",
+        "rombongan-gelap-subuh"
       ],
       "enforced_by_gate": "short_qa.py",
       "rule": "Maintain broadcast audio clarity (LUFS -14.2..-14.6, LRA 3.5-5.0, low<250Hz <= 22%, SNR >= 14.5 dB), shadow crush dark<28 <= 8%, and stronger optical bokeh separation (dof_bg_subj <= 0.72 native median by increasing foreground/background depth spread & cInf 14-18 on MCU)."

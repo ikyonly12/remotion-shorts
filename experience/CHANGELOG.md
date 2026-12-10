@@ -380,3 +380,35 @@ All automatic evolutions triggered by `scripts/learn_from_episode.py` (post-rend
 - Boosted defect lesson `L-MUS-047_POST_VIDEO_MP4_ANALYSIS` (class POST_VIDEO_ANALYSIS_STEP_NEVER_RUN) -> w=1.0 (recurrence x2)
 - Boosted lesson `L008_AUDIO_SPECTRUM_AND_DOF_PRECISION` -> w=1.0 (recurrence x10)
 - Weaknesses detected: DoF bokeh separation still mild (native med=0.78 > 0.75)
+
+## [2026-12-10 00:21] QA Defect Draft Lessons (`rombongan-gelap-subuh`)
+- Drafted 6 lesson(s) from out/qa/rombongan-gelap-subuh/defects.json: L-MUS-051_QA_DEFECT_WALK_STRIDE_TOO_SUBTLE_NO_FORWARD_SWING, L-MUS-052_QA_DEFECT_POPS_REGRESSION_AT_DISSOLVES_AND_KICKS, L-MUS-053_QA_DEFECT_DOF_STILL_ABOVE_REFERENCE, L-MUS-054_QA_DEFECT_GOD_RAYS_SOFT_IN_CLOSEUP_ONLY, L-MUS-055_QA_DEFECT_KICK_READABLE_AND_MOTIVATED, L-MUS-056_QA_DEFECT_CUTAWAY_TEXT_READABLE_AND_HELD
+
+## [2026-12-10 00:22] Auto-Learn from Episode `rombongan-gelap-subuh`
+- Evaluated `rombongan-gelap-subuh`: Composite **43.0/100** (vs Champion `wrapped-akun-patungan-rt05` `95.0/100` -> BELOW CHAMPION)
+- Metrics: size=NoneMB (NoneMbps), LRA=None, dark=None%, DoF=None, camFams=9, archDiv=1.0
+- Multimodal critique Dimensi 1: Dimensi 1 = 8.0/10 (>= 7.0)
+- QA defects: no defects file found (qa/<slug>/defects.json, --defects, or <qa-dir>/defects.json) — no defect lessons created; QA final must write the file.
+- Boosted lesson `L008_AUDIO_SPECTRUM_AND_DOF_PRECISION` -> w=1.0 (recurrence x11)
+- Weaknesses detected: Audio low-mud elevated (40.0% > 24%); File size bloated (120.0 MB > 55 MB target; 15.0 Mbps); DoF bokeh separation still mild (native med=1.00 > 0.75)
+
+## [2026-12-10 00:22] Auto-Learn from Episode `rombongan-gelap-subuh`
+- Evaluated `rombongan-gelap-subuh`: Composite **43.0/100** (vs Champion `wrapped-akun-patungan-rt05` `95.0/100` -> BELOW CHAMPION)
+- Metrics: size=NoneMB (NoneMbps), LRA=None, dark=None%, DoF=None, camFams=9, archDiv=1.0
+- Multimodal critique Dimensi 1: Dimensi 1 = 8.0/10 (>= 7.0)
+- QA defects: no defects file found (qa/<slug>/defects.json, --defects, or <qa-dir>/defects.json) — no defect lessons created; QA final must write the file.
+- Boosted lesson `L008_AUDIO_SPECTRUM_AND_DOF_PRECISION` -> w=1.0 (recurrence x12)
+- Weaknesses detected: Audio low-mud elevated (40.0% > 24%); File size bloated (120.0 MB > 55 MB target; 15.0 Mbps); DoF bokeh separation still mild (native med=1.00 > 0.75)
+
+## [2026-12-10 00:22] Auto-Learn from Episode `rombongan-gelap-subuh`
+- Evaluated `rombongan-gelap-subuh`: Composite **75.0/100** (vs Champion `wrapped-akun-patungan-rt05` `95.0/100` -> BELOW CHAMPION)
+- Metrics: size=24.21MB (3.58Mbps), LRA=3.0, dark=24.4%, DoF=0.77, camFams=9, archDiv=1.0
+- Multimodal critique Dimensi 1: Dimensi 1 = 8.0/10 (>= 7.0)
+- Promoted draft defect lesson `L-MUS-051_QA_DEFECT_WALK_STRIDE_TOO_SUBTLE_NO_FORWARD_SWING` (class WALK_STRIDE_TOO_SUBTLE_NO_FORWARD_SWING) to active
+- Promoted draft defect lesson `L-MUS-052_QA_DEFECT_POPS_REGRESSION_AT_DISSOLVES_AND_KICKS` (class POPS_REGRESSION_AT_DISSOLVES_AND_KICKS) to active
+- Promoted draft defect lesson `L-MUS-053_QA_DEFECT_DOF_STILL_ABOVE_REFERENCE` (class DOF_STILL_ABOVE_REFERENCE) to active
+- Promoted draft defect lesson `L-MUS-054_QA_DEFECT_GOD_RAYS_SOFT_IN_CLOSEUP_ONLY` (class GOD_RAYS_SOFT_IN_CLOSEUP_ONLY) to active
+- Created defect lesson `L-MUS-055_QA_DEFECT_KICK_READABLE_AND_MOTIVATED` (class KICK_READABLE_AND_MOTIVATED) at close — NO draft existed; QA final should run --mode draft-lessons first so defects are reviewed before close
+- Created defect lesson `L-MUS-056_QA_DEFECT_CUTAWAY_TEXT_READABLE_AND_HELD` (class CUTAWAY_TEXT_READABLE_AND_HELD) at close — NO draft existed; QA final should run --mode draft-lessons first so defects are reviewed before close
+- Boosted lesson `L008_AUDIO_SPECTRUM_AND_DOF_PRECISION` -> w=1.0 (recurrence x13)
+- Weaknesses detected: DoF bokeh separation still mild (native med=0.77 > 0.75)

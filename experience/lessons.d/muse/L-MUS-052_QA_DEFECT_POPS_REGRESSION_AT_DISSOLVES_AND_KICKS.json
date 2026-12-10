@@ -1,0 +1,15 @@
+{
+  "id": "L-MUS-052_QA_DEFECT_POPS_REGRESSION_AT_DISSOLVES_AND_KICKS",
+  "category": "qa_defect",
+  "severity": "medium",
+  "weight": 0.9,
+  "recurrence": 1,
+  "origin_episodes": [
+    "rombongan-gelap-subuh"
+  ],
+  "enforced_by_gate": "qa/rombongan-gelap-subuh/defects.json",
+  "rule": "QA defect class 'POPS_REGRESSION_AT_DISSOLVES_AND_KICKS': 12 unplanned pops (short_qa): f39-43 (S1 kick), f223/238 (S2), f865-871 (S8/S9 boundary), f1596 (S16/S17). Vs ep 4's 5 pops. f39-43 is the MOTIVATED kick (planned, has motivation field) — flagged only because short_qa ran without shots.json planned-flash list, so it is a measurement artifact, not a real defect. f865-871 + f1596 sit on cross-dissolves (dissolve ghosting reads as a frame-diff spike); f223/238 are inside S2 (subtitle/word-highlight change + slight camera drift). Net real defect: dissolve ghosting still reads as pops at 2 boundaries; the kick pops are false positives of the QA harness. — fix the root cause and refine this rule via --mode feedback.",
+  "status": "active",
+  "defect_class": "POPS_REGRESSION_AT_DISSOLVES_AND_KICKS",
+  "qa_evidence": "12 unplanned pops (short_qa): f39-43 (S1 kick), f223/238 (S2), f865-871 (S8/S9 boundary), f1596 (S16/S17). Vs ep 4's 5 pops. f39-43 is the MOTIVATED kick (planned, has motivation field) — flagged only because short_qa ran without shots.json planned-flash list, so it is a measurement artifact, not a real defect. f865-871 + f1596 sit on cross-dissolves (dissolve ghosting reads as a frame-diff spike); f223/238 are inside S2 (subtitle/word-highlight change + slight camera drift). Net real defect: dissolve ghosting still reads as pops at 2 boundaries; the kick pops are false positives of the QA harness."
+}

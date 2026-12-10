@@ -1,0 +1,24 @@
+{
+  "episode_id": "rombongan-gelap-subuh",
+  "date": "2026-12-10",
+  "mp4": "out/final/rombongan-gelap-subuh/rombongan-gelap-subuh-1080p.mp4",
+  "dimensions": {
+    "dim1": 8.0,
+    "dim2": 8.5,
+    "dim3": 8.5,
+    "dim4": 7.5,
+    "dim5": 8.0,
+    "dim6": 8.5,
+    "dim7": 8.0
+  },
+  "notes": {
+    "dim1": "Bespoke kampung-pesantren SitePlan (straight street, hero lot left z=-9, musala at north end [-6,-24], vista house, minaret/pohon_rimbun/menara_air far-field); musala siting verified by replay; S16 crane + S17 terrace spatially coherent. Minus: tangga cuci kali sits behind the musala (invisible from all southern cameras — waived, environmental).",
+    "dim2": "No floating/colliding props; tasbih on box lid, sandals on street, lantern held, fence/door grounded; Pak RT walks on street. Minus: none observed in video review.",
+    "dim3": "Hook tag TERNYATA... BUDI?!, DOR! tag, CTA 3 lines, cutaway hadith (dark on light, held ~4.7s), subtitles gold karaoke all readable. Minus: GARAM pouch label is small (10px) and only readable in close inspection.",
+    "dim4": "Expressions cycle (Pak RT gasp/laugh/shock, Budi shy, Mbak Rini whisper, Pak Ustadz solemn); lip-sync per words (qa_lipsync PASS). Minus: walk reads as a shuffle — vertical lift only, no forward stride (strideX=0 in walk mode), and S15 gait frequency 6.5 Hz blurs steps (see defects.json).",
+    "dim5": "Night sodium_vapor_night preserved (ep 3 atmosphere); dawn warm + explicit god-ray shafts visible in S16/S17 wides (warm golden column + wash on musala wall). Minus: DoF 0.77 vs ref 0.35-0.60 (background melts to blobs in close-ups); S15 close-up rays read as warm wash, not distinct shafts.",
+    "dim6": "4 distinct voices (Pak RT, Mbak Rini, narrator, Pak Ustadz visual-only), CC0 SFX, -14.3 LUFS / LRA 3.0 / peak -2.1, no silences; WPS 2.13 waived (articulation over pace). Minus: none observed.",
+    "dim7": "Dissolves on location/subject changes, cuts only same-subject; subtitles legible. Minus: 12 pops in short_qa (f39-43 kick = planned/motivated, flagged only because shots.json not passed; f865-871 + f1596 are dissolve ghosting at boundaries)."
+  },
+  "dim1_blocked": false
+}

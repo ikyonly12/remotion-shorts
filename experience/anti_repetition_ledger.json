@@ -1712,6 +1712,228 @@
         ],
         "plan": "d3b3fd08"
       }
+    },
+    {
+      "episode": "rombongan-gelap-subuh",
+      "archetype": "unknown",
+      "time_of_day": "golden_afternoon",
+      "mood": "golden_afternoon",
+      "sign_styles": [
+        "poster_kertas"
+      ],
+      "uses_crowd": false,
+      "street_seed": 432293,
+      "street_layout": "straight",
+      "street_length_m": 46,
+      "street_alley_width_m": 3.8,
+      "street_gutter": false,
+      "hero_lot": {
+        "side": "left",
+        "z": -9,
+        "width": 6.2
+      },
+      "floor_plan": {
+        "slug": "rombongan-gelap-subuh",
+        "layout": "straight",
+        "lengthM": 46,
+        "seed": 432293,
+        "heroSide": "left",
+        "heroZ": -9,
+        "heroZBucket": -9,
+        "vistaX": -8,
+        "vistaMode": "house",
+        "vistaZ": -28,
+        "vistaBucket": "-8",
+        "axis": "z",
+        "featureKind": "none",
+        "featureBucket": null,
+        "stagingZone": "north",
+        "stagingCentroid": [
+          -1.49,
+          -10.9
+        ],
+        "stagingSamples": 85
+      },
+      "set_hash": "46a366ffe2eb46b6",
+      "dressing": [],
+      "cast": [],
+      "site": {
+        "typology": "kampung_pesantren_masjid",
+        "secondary": "kampung_tepi_kali",
+        "layout": "straight",
+        "edges": "houses|tembok",
+        "signatures": [
+          "jemuran_sarung_panjang",
+          "rak_sandal_santri",
+          "tangga_cuci_kali"
+        ],
+        "morphology": [
+          "typology:kampung_pesantren_masjid",
+          "secondary:kampung_tepi_kali",
+          "layout:straight",
+          "edges:houses|tembok",
+          "roof:pelana_genteng",
+          "wall:plaster",
+          "facade:kios",
+          "floors:1",
+          "hero:left:-9",
+          "vista:-8",
+          "staging:south",
+          "light:lampu-gantung-mushola",
+          "sig:jemuran_sarung_panjang",
+          "sig:rak_sandal_santri",
+          "sig:tangga_cuci_kali"
+        ],
+        "plan": "7324a7f3"
+      }
+    },
+    {
+      "episode": "rombongan-gelap-subuh",
+      "archetype": "unknown",
+      "time_of_day": "golden_afternoon",
+      "mood": "golden_afternoon",
+      "sign_styles": [
+        "poster_kertas"
+      ],
+      "uses_crowd": false,
+      "street_seed": 432293,
+      "street_layout": "straight",
+      "street_length_m": 46,
+      "street_alley_width_m": 3.8,
+      "street_gutter": false,
+      "hero_lot": {
+        "side": "left",
+        "z": -9,
+        "width": 6.2
+      },
+      "floor_plan": {
+        "slug": "rombongan-gelap-subuh",
+        "layout": "straight",
+        "lengthM": 46,
+        "seed": 432293,
+        "heroSide": "left",
+        "heroZ": -9,
+        "heroZBucket": -9,
+        "vistaX": -8,
+        "vistaMode": "house",
+        "vistaZ": -28,
+        "vistaBucket": "-8",
+        "axis": "z",
+        "featureKind": "none",
+        "featureBucket": null,
+        "stagingZone": "north",
+        "stagingCentroid": [
+          -1.49,
+          -10.9
+        ],
+        "stagingSamples": 85
+      },
+      "set_hash": "46a366ffe2eb46b6",
+      "dressing": [],
+      "cast": [],
+      "site": {
+        "typology": "kampung_pesantren_masjid",
+        "secondary": "kampung_tepi_kali",
+        "layout": "straight",
+        "edges": "houses|tembok",
+        "signatures": [
+          "jemuran_sarung_panjang",
+          "rak_sandal_santri",
+          "tangga_cuci_kali"
+        ],
+        "morphology": [
+          "typology:kampung_pesantren_masjid",
+          "secondary:kampung_tepi_kali",
+          "layout:straight",
+          "edges:houses|tembok",
+          "roof:pelana_genteng",
+          "wall:plaster",
+          "facade:kios",
+          "floors:1",
+          "hero:left:-9",
+          "vista:-8",
+          "staging:south",
+          "light:lampu-gantung-mushola",
+          "sig:jemuran_sarung_panjang",
+          "sig:rak_sandal_santri",
+          "sig:tangga_cuci_kali"
+        ],
+        "plan": "7324a7f3"
+      }
+    },
+    {
+      "episode": "rombongan-gelap-subuh",
+      "archetype": "unknown",
+      "time_of_day": "golden_afternoon",
+      "mood": "golden_afternoon",
+      "sign_styles": [
+        "poster_kertas"
+      ],
+      "uses_crowd": false,
+      "street_seed": 432293,
+      "street_layout": "straight",
+      "street_length_m": 46,
+      "street_alley_width_m": 3.8,
+      "street_gutter": false,
+      "hero_lot": {
+        "side": "left",
+        "z": -9,
+        "width": 6.2
+      },
+      "floor_plan": {
+        "slug": "rombongan-gelap-subuh",
+        "layout": "straight",
+        "lengthM": 46,
+        "seed": 432293,
+        "heroSide": "left",
+        "heroZ": -9,
+        "heroZBucket": -9,
+        "vistaX": -8,
+        "vistaMode": "house",
+        "vistaZ": -28,
+        "vistaBucket": "-8",
+        "axis": "z",
+        "featureKind": "none",
+        "featureBucket": null,
+        "stagingZone": "north",
+        "stagingCentroid": [
+          -1.49,
+          -10.9
+        ],
+        "stagingSamples": 85
+      },
+      "set_hash": "46a366ffe2eb46b6",
+      "dressing": [],
+      "cast": [],
+      "site": {
+        "typology": "kampung_pesantren_masjid",
+        "secondary": "kampung_tepi_kali",
+        "layout": "straight",
+        "edges": "houses|tembok",
+        "signatures": [
+          "jemuran_sarung_panjang",
+          "rak_sandal_santri",
+          "tangga_cuci_kali"
+        ],
+        "morphology": [
+          "typology:kampung_pesantren_masjid",
+          "secondary:kampung_tepi_kali",
+          "layout:straight",
+          "edges:houses|tembok",
+          "roof:pelana_genteng",
+          "wall:plaster",
+          "facade:kios",
+          "floors:1",
+          "hero:left:-9",
+          "vista:-8",
+          "staging:south",
+          "light:lampu-gantung-mushola",
+          "sig:jemuran_sarung_panjang",
+          "sig:rak_sandal_santri",
+          "sig:tangga_cuci_kali"
+        ],
+        "plan": "7324a7f3"
+      }
     }
   ],
   "available_village_archetypes": [
@@ -1761,7 +1983,8 @@
     "mau-uduk-gak",
     "adu-sawer",
     "tiba-tiba-desember",
-    "kurma-di-pintu-pak-rt"
+    "kurma-di-pintu-pak-rt",
+    "rombongan-gelap-subuh"
   ],
   "used_voice_casts": {
     "kampung-nyiram-aspal-subuh": {

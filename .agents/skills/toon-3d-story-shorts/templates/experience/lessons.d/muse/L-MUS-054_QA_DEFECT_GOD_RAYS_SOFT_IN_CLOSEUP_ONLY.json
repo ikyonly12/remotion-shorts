@@ -1,0 +1,15 @@
+{
+  "id": "L-MUS-054_QA_DEFECT_GOD_RAYS_SOFT_IN_CLOSEUP_ONLY",
+  "category": "qa_defect",
+  "severity": "low",
+  "weight": 0.9,
+  "recurrence": 1,
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "enforced_by_gate": "qa/rombongan-gelap-subuh/defects.json",
+  "rule": "QA defect class 'GOD_RAYS_SOFT_IN_CLOSEUP_ONLY': Explicit dawn rays (fix round, 7 narrow shafts) read clearly in the WIDE shots — S16 f1564/f1592 (warm golden column right side) and S17 f1598 (warm wash on musala wall + Pak RT) — but NOT as distinct shafts in the S15 close-up (f1517/f1520: warm dawn glow only, rays are far background + out of focus). The payoff lands where the camera is wide; the close-up relies on ambient dawn. Acceptable for this episode (the wide reveal carries it), but a close-up needs a NEAR ray (within 3-5 m of the subject) to read. — fix the root cause and refine this rule via --mode feedback.",
+  "status": "active",
+  "defect_class": "GOD_RAYS_SOFT_IN_CLOSEUP_ONLY",
+  "qa_evidence": "Explicit dawn rays (fix round, 7 narrow shafts) read clearly in the WIDE shots — S16 f1564/f1592 (warm golden column right side) and S17 f1598 (warm wash on musala wall + Pak RT) — but NOT as distinct shafts in the S15 close-up (f1517/f1520: warm dawn glow only, rays are far background + out of focus). The payoff lands where the camera is wide; the close-up relies on ambient dawn. Acceptable for this episode (the wide reveal carries it), but a close-up needs a NEAR ray (within 3-5 m of the subject) to read."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "L-MUS-051_QA_DEFECT_WALK_STRIDE_TOO_SUBTLE_NO_FORWARD_SWING",
+  "category": "qa_defect",
+  "severity": "high",
+  "weight": 0.9,
+  "recurrence": 1,
+  "origin_episodes": [
+    "engine_calibration"
+  ],
+  "enforced_by_gate": "qa/rombongan-gelap-subuh/defects.json",
+  "rule": "QA defect class 'WALK_STRIDE_TOO_SUBTLE_NO_FORWARD_SWING': S15 f1505/1515/1525 + S4 f400/410/420: feet lift vertically only (max ~15-25 screen px) with NO forward/back stride — walk reads as a shuffle/glide, not a clear step. Root cause: bodyFront walk branch computes strideX ONLY for run mode (strideX = running ? ... : 0); walk mode gets vertical lift (up = max(0,sin)*lift*0.65) but zero horizontal swing. Compounded by S15 gait frequency: 8 m in 32 f at strideM 1.15 = 6.96 cycles in 1.07 s (6.5 Hz, sprint frequency) so steps blur; a natural walk is ~2 Hz. The L-MUS-043 fix (phase -> bodyFront via createMakeHero) IS in place and the phase DOES reach the renderer (feet differ by ~10-15 px across frames), but the amplitude + no-stride make it unreadable at normal viewing distance. This is the same user complaint as ep 4 ('satu langkah kaki hilang') in a subtler form — the fix addressed the frozen leg, not the stride. — fix the root cause and refine this rule via --mode feedback.",
+  "status": "active",
+  "defect_class": "WALK_STRIDE_TOO_SUBTLE_NO_FORWARD_SWING",
+  "qa_evidence": "S15 f1505/1515/1525 + S4 f400/410/420: feet lift vertically only (max ~15-25 screen px) with NO forward/back stride — walk reads as a shuffle/glide, not a clear step. Root cause: bodyFront walk branch computes strideX ONLY for run mode (strideX = running ? ... : 0); walk mode gets vertical lift (up = max(0,sin)*lift*0.65) but zero horizontal swing. Compounded by S15 gait frequency: 8 m in 32 f at strideM 1.15 = 6.96 cycles in 1.07 s (6.5 Hz, sprint frequency) so steps blur; a natural walk is ~2 Hz. The L-MUS-043 fix (phase -> bodyFront via createMakeHero) IS in place and the phase DOES reach the renderer (feet differ by ~10-15 px across frames), but the amplitude + no-stride make it unreadable at normal viewing distance. This is the same user complaint as ep 4 ('satu langkah kaki hilang') in a subtler form — the fix addressed the frozen leg, not the stride."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "L-MUS-053_QA_DEFECT_DOF_STILL_ABOVE_REFERENCE",
+  "category": "qa_defect",
+  "severity": "medium",
+  "weight": 0.9,
+  "recurrence": 1,
+  "origin_episodes": [
+    "rombongan-gelap-subuh"
+  ],
+  "enforced_by_gate": "qa/rombongan-gelap-subuh/defects.json",
+  "rule": "QA defect class 'DOF_STILL_ABOVE_REFERENCE': DoF med 0.77 (ref ~0.35-0.60), essentially unchanged from ep 4 (0.78) despite cInf reduction to macro 7.0 / faces 9.0 / wides 10.0 / cutaway 8.5. The background blur is heavy in close-ups (S2 Budi CU, S15 Pak RT) — faces are sharp but the world behind melts to blobs, which flattens depth. The cInf->DoF mapping is not linear (or the metric's native scale differs); further blind cInf cuts risk soft faces. — fix the root cause and refine this rule via --mode feedback.",
+  "status": "active",
+  "defect_class": "DOF_STILL_ABOVE_REFERENCE",
+  "qa_evidence": "DoF med 0.77 (ref ~0.35-0.60), essentially unchanged from ep 4 (0.78) despite cInf reduction to macro 7.0 / faces 9.0 / wides 10.0 / cutaway 8.5. The background blur is heavy in close-ups (S2 Budi CU, S15 Pak RT) — faces are sharp but the world behind melts to blobs, which flattens depth. The cInf->DoF mapping is not linear (or the metric's native scale differs); further blind cInf cuts risk soft faces."
+}
