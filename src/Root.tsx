@@ -376,3 +376,12 @@ export const RemotionRoot: React.FC = () => {
 		</>
 	);
 };
+import { RombonganGelapSubuhV2, ROMBONGAN_GELAP_SUBUH_V2_FRAMES } from "./series/rombongan-gelap-subuh-v2/RombonganGelapSubuhV2";
+			<Composition
+				id="RombonganGelapSubuhV2"
+				component={RombonganGelapSubuhV2}
+				durationInFrames={ROMBONGAN_GELAP_SUBUH_V2_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>

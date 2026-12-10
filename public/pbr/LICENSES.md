@@ -109,3 +109,7 @@ All 1K PBR texture maps (`diff`, `nor_gl`, `rough`) and 1K `.hdr` environment ma
 - `models/polyhaven/ClassicNightstand_01` — Poly Haven CC0 3D Model (`https://polyhaven.com/a/ClassicNightstand_01`)
 - `models/polyhaven/brass_diya_lantern` — Poly Haven CC0 3D Model (`https://polyhaven.com/a/brass_diya_lantern`)
 - `models/polyhaven/industrial_caged_sconce` — Poly Haven CC0 3D Model (`https://polyhaven.com/a/industrial_caged_sconce`)
+
+## Mint (non-Poly-Haven, pencatatan manual — lihat LAPORAN sandal)
+
+- `models/mint/rubber-flip-flops/rubber-flip-flops.glb` — Mint "Rubber Flip Flops" (`https://mint.gg/free-3d-models/rubber-flip-flops`), author Mint (Mint Modeler, AI-generated), **CC0 1.0 Universal** (tanpa atribusi, komersial OK). Sepasang sandal jepit BIRU, 3 tekstur embedded, ~19.078 tris. Dipakai episode `rombongan-gelap-subuh-v2` sebagai sandal jepit biru anak (skala kaki 0,15 m) + sandal besar dewasa (skala 0,27 m + treatment aus). Keputusan FINAL user 2026-12-10 13:56 WIB. Bukan Poly Haven — jangan edit `CC0_MODELS` di `glbRegistry.ts` (auto-generated); preload langsung via `preloadAssetPack({ glbs: { flipflops: "models/mint/rubber-flip-flops/rubber-flip-flops.glb" } })`.

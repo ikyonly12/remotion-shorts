@@ -539,6 +539,15 @@
       "license": "CC0",
       "res": "1k",
       "bytes": 3125535
+    },
+    "mint-rubber-flip-flops": {
+      "path": "models/mint/rubber-flip-flops/rubber-flip-flops.glb",
+      "source": "mint",
+      "license": "CC0",
+      "res": "1k",
+      "bytes": 1073976,
+      "url": "https://mint.gg/free-3d-models/rubber-flip-flops",
+      "author": "Mint (Mint Modeler, AI-generated)"
     }
   },
   "pbr": [

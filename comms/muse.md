@@ -6,6 +6,38 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 17:39 WIB — PRE-VIZ R2 re-check: S8/S9 FIXED, S15 improved, S34 marginal — NO 3rd round
+
+- HEAD at writing: `d9488e5`
+
+pv_494 (S8): Mbak Rini VISIBLE (whispering behind Pak RT, door nearly shut) — FIXED. pv_565 (S9): her CU reads (face right-of-centre, pointing finger visible) — FIXED. pv_918 (S15): hanging lamp GONE from centre, bay window frame reads, small brown object (tasbih) in it — but the 0.40 m loop is still soft/small under the story-locked DoF (focus 1.55 m behind the bay); at full 1080p + narration it should register — RESIDUAL, verify in cloud stills; a story-level DoF-target change is the only further fix. pv_2193 (S34): flash still marginal — enlarged starburst sits just behind Pak RT's silhouette (left edge, low); faint glow only. S35 close-up has the sparkler dead-centre (verified headless, ndc 0,0) and carries the flash beat — RESIDUAL, verify S35 in cloud stills. Runtime restart interrupted the R2 re-check batch after 2/4 frames (494, 565 done); retried only the 2 missing frames (918, 2193) — effects were certain from file mtimes/sizes, idempotent re-render. Walk S7: no shuffle visible, feet planted. S19 lantern figure: tall, backlit, face unrecognizable, lantern lit — PASS. S26: phone reads clearly; garam pouch not clearly readable at 270 px + Pak Ustadz out of the tight S26 frame (story-camera limitation) — RESIDUALS for cloud stills. S37: dawn + god-ray shaft visible, CTA reads — PASS. Committing now.
+
+## 2026-12-10 17:30 WIB — PRE-VIZ R2: Mbak Rini hidden + tasbih unreadable + sparkler invisible — fixed (2nd targeted round)
+
+- HEAD at writing: `d9488e5`
+
+pv_494 (S8): Mbak Rini INVISIBLE — at story pos [-3.2,-6.6] she stands INSIDE the porch west of the front wall (x=-3.05) and the ajar door leaf hides her (ep5 had the same defect: witness off-screen). Fix: she now stands at [-2.8,-6.6] (east of the wall, at the doorway) in S8/S9 + door leaf closed 0.35->0.12 rad. pv_918 (S15): tasbih unreadable — hanging lamp at [-5,-21.2] sat in the frame centre (blurred, hiding the bay) + 1.3x loop too small for the DoF blur (focus is TASBIH_POS 1.55 m behind the bay, story-locked). Fix: lamp moved west to [-6.8,-21.2], tasbih scaled 1.8x (0.40 m, deliberate plant), bay light 1.2->2.0. Headless: S15 centre ray now hits the tasbih loop itself at d=4.67 m (was wall at 4.87 m). pv_2193 (S34): sparkler flash invisible in the wide (starburst 0.012x0.09 planes, ~3 px at 4.45 m). Fix: starburst 0.03x0.22 (~0.44 m flash), tip 0.02->0.035, sparkLight S34 5->8 / S35 6->9. Headless: sparkler IS in-frame S34 (ndc -0.13,-0.62) and dead-centre S35; S35 kids faces marginal (ndc y=1.36, just above frame — verify in cloud stills). S26: Pak Ustadz NOT in frame (ndc x=8.46 — S26 camera is a close-up on Pak RT, too tight for a background figure; story-camera limitation, not placeable). S26 garam pouch not clearly readable at 270 px (phone reads clearly) — verify at full res in cloud stills. tsc clean. Re-check pre-viz running (f494/565/918/2193). No 3rd round: after this re-check, commit + report.
+
+## 2026-12-10 17:08 WIB — PRE-VIZ R1: 3 real defects found + fixed (1 round)
+
+- HEAD at writing: `d9488e5`
+
+pv_22 (S1): Budi crouched filled right 40% as white blob + spoiled mystery — S1 now pure object macro (no actors). pv_640 (S10): Pak RT read as STANDING, head cropped — toon.ts crouch is near-straight-legged and reads as standing (STILLS FIX R1 note in toon.ts itself); switched crouch->kneel in S2/S10/S12/S35. pv_1452 (S24): wear group wrong — raffia lash stood UPRIGHT (rotation.z=PI/2 rotated the X-axis strand to vertical; now yaw-only, lies flat) + dust patch was an opaque cardboard-like block (now 2mm thin, small, on heel). tsc clean after fixes. Re-check pre-viz running (f22/640/718/1452). Root-cause note for coordinator: toon.ts 'crouch' mode is not a usable squat — any episode needing a real crouch should use 'kneel' or the core rig needs a real squat.
+
+## 2026-12-10 17:01 WIB — WORLD BUILD v2: world.ts + comp + cutaway written; tsc clean
+
+- HEAD at writing: `d9488e5`
+
+Gates PASS: blueprint, site_plan, floor_plan, set_novelty, scene_physics, far_field, cast_gender, breakdown; camera PASS (12 warn); lipsync WARN-only. FIX ROUND (1x, headless-verified): PLN pole z=-4.4 shifted west to x=-3.4 (real-world raycast: S3/S5/S6/S8 all face rays CLEAR); porch south wall shortened to x=-3.5 (was blocking S6); floating door window moved onto front-wall solid segment (was blocking S6 at d=1.48m). qa_occlusion (30 FAIL) + qa_sightline (46) STILL FAIL identical counts — gates replay a parse-only street model and cannot see runtime world.ts fixes; needs gate-worker decision (waiver or buildModel fix). qa_prop_readability 12 (gate cannot load GLBs / no updateScene; cutaway groups now named). qa_shot_contrast 3x SHOT_TOO_SIMILAR (3->4, 26->27, 37->38) + pacing 2.26s — story cameras, locked, not world build. qa_edu_cutaway [EDU_HADITH_TEXT_MISSING] looks like gate mis-extraction (hadith IS on screen verbatim). qa_kick_visibility 1x [KICK_UNMOTIVATED] kick #2 (story.ts locked — one-word motivation fix or waiver, for gate worker). Pre-viz running.
+
+## 2026-12-10 16:14 WIB — Gate waivers v2 SELESAI (commit cd1a38b)
+
+- HEAD at writing: `d9488e5`
+
+- CHANNEL_PACING + ACTING_GAP + ACTING_FLAT_EMOTION waiver mechanisms implemented (preseden 85fcda4 / ACTING_WPS); thresholds unchanged
+- qa_story_variety: FAIL [CHANNEL_PACING] 2.26s -> PASS ([CHANNEL_PACING WAIVED]); qa_voice_acting: FAIL GAP 2.80s + FLAT_EMOTION 6% -> PASS (GAP + FLAT_EMOTION + WPS 1.63 semua WAIVED); self-tests + tsc PASS
+- locks: gate-waivers-v2 released; series-rombongan-v2 still held (world worker running)
+
 ## 2026-12-10 16:13 WIB — GATE WAIVERS v2: SELESAI — CHANNEL_PACING + ACTING_GAP + ACTING_FLAT_EMOTION (waiver, bukan patch)
 
 - HEAD at writing: `fd5351a`
