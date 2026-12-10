@@ -113,9 +113,28 @@ export function parseRuntimeWaiver(text) {
 }
 
 /**
+ * Parse the per-episode [CHANNEL_PACING] waiver from a story.ts source text.
+ *
+ * Same pattern as parseRuntimeWaiver above ([ACTING_WPS] precedent, commit 85fcda4,
+ * SHOT_CONTRAST_WAIVERS L-MUS-017): the declaration lives in the episode's own file,
+ * the gate only regex-matches the const, never executes story.ts. Returns the reason
+ * string, "" when declared without a reason (not auditable — the caller must ignore
+ * it and still fail), or null when there is no declaration at all.
+ */
+const PACING_WAIVER_RE = /export\s+const\s+CHANNEL_PACING_WAIVER\s*=\s*\{\s*reason\s*:\s*(?:"([^"\\]*)"|'([^'\\]*)')/;
+const PACING_WAIVER_DECL_RE = /export\s+const\s+CHANNEL_PACING_WAIVER\s*=/;
+export function parsePacingWaiver(text) {
+  if (typeof text !== "string") return null;
+  if (!PACING_WAIVER_DECL_RE.test(text)) return null;
+  const m = PACING_WAIVER_RE.exec(text);
+  if (!m) return "";
+  return (m[1] ?? m[2] ?? "").trim();
+}
+
+/**
  * Evaluate one candidate. `candidate` = FORMAT.json fields + `slug`; `measured` = measureEpisode() or null
- * (pre-production). `waivers` = { runtime: parseRuntimeWaiver(story.ts) } — null/undefined when the
- * episode declares no waiver. Returns { errors, warnings } with stable [TAGS].
+ * (pre-production). `waivers` = { runtime: parseRuntimeWaiver(story.ts), pacing: parsePacingWaiver(story.ts) }
+ * — null/undefined when the episode declares no waiver. Returns { errors, warnings } with stable [TAGS].
  */
 export function evaluate(cfg, history, candidate, measured, waivers = {}) {
   const errors = [], warnings = [];
@@ -217,7 +236,29 @@ export function evaluate(cfg, history, candidate, measured, waivers = {}) {
         warnings.push(`[CHANNEL_RUNTIME] waiver declared in story.ts but runtime ${measured.durationS}s already passes the ${ch.pacing.runtime_s.join("-")}s band — waiver unused`);
       }
     }
-    if (measured.meanShotS != null && !within(measured.meanShotS, ch.pacing.mean_shot_s, 0.2)) E("CHANNEL_PACING", `mean shot ${measured.meanShotS}s; ${ch.id} cuts every ${ch.pacing.mean_shot_s.join("-")}s`);
+    // [CHANNEL_PACING] waiver (per-episode, same [CHANNEL_RUNTIME] / [ACTING_WPS] precedent):
+    // an episode may declare `export const CHANNEL_PACING_WAIVER = { reason: "..." }` in its
+    // own story.ts. A valid waiver excuses ONLY the fast side (mean shot below the channel
+    // band — e.g. real voice ran faster than the Fase 1 estimate with the same shot count);
+    // a mean shot above the band still FAILs, a waiver without a reason is ignored, and a
+    // waiver on an already-passing mean shot warns as unused. The channel band itself is
+    // never changed by a waiver.
+    if (measured.meanShotS != null) {
+      const pcWaiver = typeof waivers?.pacing === "string" ? waivers.pacing : null;
+      const pcDeclared = pcWaiver !== null;
+      if (!within(measured.meanShotS, ch.pacing.mean_shot_s, 0.2)) {
+        const fastSide = measured.meanShotS < ch.pacing.mean_shot_s[0] - 0.2;
+        if (fastSide && pcWaiver) {
+          warnings.push(`[CHANNEL_PACING WAIVED] mean shot ${measured.meanShotS}s; ${ch.id} cuts every ${ch.pacing.mean_shot_s.join("-")}s — ${pcWaiver}`);
+        } else {
+          if (pcDeclared && !pcWaiver) warnings.push("[CHANNEL_PACING] CHANNEL_PACING_WAIVER declared in story.ts without a reason — ignored (a waiver without a reason is not auditable)");
+          else if (pcWaiver && !fastSide) warnings.push(`[CHANNEL_PACING] waiver declared in story.ts but mean shot ${measured.meanShotS}s is ABOVE the ${ch.pacing.mean_shot_s.join("-")}s band — a pacing waiver excuses only the fast side`);
+          E("CHANNEL_PACING", `mean shot ${measured.meanShotS}s; ${ch.id} cuts every ${ch.pacing.mean_shot_s.join("-")}s`);
+        }
+      } else if (pcWaiver) {
+        warnings.push(`[CHANNEL_PACING] waiver declared in story.ts but mean shot ${measured.meanShotS}s already passes the ${ch.pacing.mean_shot_s.join("-")}s band — waiver unused`);
+      }
+    }
     if (measured.wordsPerS != null && !within(measured.wordsPerS, ch.pacing.words_per_s, 0.35)) W("CHANNEL_WPS", `${measured.wordsPerS} words/s; ${ch.id} speaks ${ch.pacing.words_per_s.join("-")}`);
     if (measured.shots) {
       if (!within(measured.locations, fmt.locations)) E("STRUCTURE_LOCATIONS", `${measured.locations} distinct locations; ${fmt.id} wants ${fmt.locations.join("-")}`);

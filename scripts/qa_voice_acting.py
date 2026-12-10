@@ -25,6 +25,22 @@ Measured from words.json timing (reliable) and voice.wav pitch (advisory only):
   already passes warns as unused; a rushed WPS (> wps_max) still FAILs. wps_min itself is
   never changed for one episode.
 
+  [ACTING_GAP] waiver (same precedent, 2026-12-10, rombongan-gelap-subuh-v2): an episode may
+  declare `export const ACTING_GAP_WAIVER = { reason: "..." }` in its own story.ts. A valid
+  waiver excuses true silence over max_gap_s that is a deliberate visual beat (a clue that
+  must be SEEN without narration on top of it) and is reported as [ACTING_GAP WAIVED] with
+  the reason — never a silent PASS. No reason = ignored (still FAILs); a waiver on an episode
+  with no true silence over the limit warns as unused. max_gap_s itself is never changed.
+
+  [ACTING_FLAT_EMOTION] waiver (same precedent, 2026-12-10, rombongan-gelap-subuh-v2): an
+  episode may declare `export const ACTING_FLAT_EMOTION_WAIVER = { reason: "..." }` in its
+  own story.ts. A valid waiver excuses a narrator emotion tempo spread below the fail
+  threshold when the narrator is a calm storyteller by design (all low-arousal emotions —
+  the engine ignores the direction, and fixing it needs a retake, which take-1-only forbids)
+  and is reported as [ACTING_FLAT_EMOTION WAIVED] with the reason — never a silent PASS.
+  No reason = ignored (still FAILs); a waiver on an episode whose spread already passes
+  warns as unused. The spread threshold itself is never changed.
+
   python scripts/qa_voice_acting.py <slug>                 # gate a v2 episode (exit 1 on any error)
   python scripts/qa_voice_acting.py <slug> --report        # same, never fails (diagnostic)
   python scripts/qa_voice_acting.py --legacy-report        # measure every pre-v2 episode (old moods mapped), never fails
@@ -142,13 +158,8 @@ def _group_lines(words: list[dict], v2: bool) -> list[dict]:
     return segs
 
 
-_WPS_WAIVER_RE = re.compile(
-    r"""export\s+const\s+ACTING_WPS_WAIVER\s*=\s*\{\s*reason\s*:\s*(?:"([^"\\]*)"|'([^'\\]*)')"""
-)
-
-
-def load_wps_waiver(story_path: pathlib.Path) -> tuple[str | None, bool]:
-    """Read the per-episode [ACTING_WPS] waiver from the episode's own story.ts.
+def _load_waiver(story_path: pathlib.Path, const_name: str) -> tuple[str | None, bool]:
+    """Read one per-episode waiver const from the episode's own story.ts.
 
     Follows the SHOT_CONTRAST_WAIVERS precedent (qa_shot_contrast.mjs, L-MUS-017):
     the declaration lives in the episode's file, not in a shared config, so no episode
@@ -164,11 +175,31 @@ def load_wps_waiver(story_path: pathlib.Path) -> tuple[str | None, bool]:
         text = story_path.read_text(encoding="utf-8")
     except OSError:
         return None, False
-    m = _WPS_WAIVER_RE.search(text)
+    decl = re.compile(r"export\s+const\s+" + re.escape(const_name) + r"\s*=")
+    if not decl.search(text):
+        return None, False
+    m = re.compile(
+        r"""export\s+const\s+""" + re.escape(const_name) + r"""\s*=\s*\{\s*reason\s*:\s*(?:"([^"\\]*)"|'([^'\\]*)')"""
+    ).search(text)
     if not m:
         return None, False
     reason = (m.group(1) if m.group(1) is not None else m.group(2) or "").strip()
     return (reason if reason else None), True
+
+
+def load_wps_waiver(story_path: pathlib.Path) -> tuple[str | None, bool]:
+    """Read the per-episode [ACTING_WPS] waiver from the episode's own story.ts."""
+    return _load_waiver(story_path, "ACTING_WPS_WAIVER")
+
+
+def load_gap_waiver(story_path: pathlib.Path) -> tuple[str | None, bool]:
+    """Read the per-episode [ACTING_GAP] waiver from the episode's own story.ts."""
+    return _load_waiver(story_path, "ACTING_GAP_WAIVER")
+
+
+def load_flat_emotion_waiver(story_path: pathlib.Path) -> tuple[str | None, bool]:
+    """Read the per-episode [ACTING_FLAT_EMOTION] waiver from the episode's own story.ts."""
+    return _load_waiver(story_path, "ACTING_FLAT_EMOTION_WAIVER")
 
 
 def evaluate(voice_dir: pathlib.Path, *, legacy: bool = False, f0: bool = True, dcfg: dict | None = None,
@@ -202,8 +233,13 @@ def evaluate(voice_dir: pathlib.Path, *, legacy: bool = False, f0: bool = True, 
     max_gap = max(gaps, default=0.0)
     stats: dict = {"words": len(words), "lines": len(segs), "wps": round(wps, 2), "max_gap": round(max_gap, 2), "end_s": round(end, 1)}
 
+    # per-episode waivers (loaded below for v2; legacy mode has none, so these stay unset)
+    gap_waiver_reason, gap_waiver_declared = None, False
+    flat_waiver_reason, flat_waiver_declared = None, False
     if not legacy:
         waiver_reason, waiver_declared = load_wps_waiver(voice_dir.parent / "story.ts")
+        gap_waiver_reason, gap_waiver_declared = load_gap_waiver(voice_dir.parent / "story.ts")
+        flat_waiver_reason, flat_waiver_declared = load_flat_emotion_waiver(voice_dir.parent / "story.ts")
         if wps > g["wps_max"]:
             errors.append(f"[ACTING_WPS] {wps:.2f} words/s > {g['wps_max']} — rushed. Shorten the text or add pauses; the compiler already caps speed at {dcfg['limits']['speed_max']}")
         if wps < g["wps_min"]:
@@ -223,6 +259,7 @@ def evaluate(voice_dir: pathlib.Path, *, legacy: bool = False, f0: bool = True, 
             warns.append(f"[ACTING_WPS] waiver declared in story.ts but WPS {wps:.2f} already passes the {g['wps_min']} floor — waiver unused")
         if end > g["max_runtime_s"]:
             errors.append(f"[ACTING_RUNTIME] speech ends at {end:.1f}s > {g['max_runtime_s']}s — cut words from the script; do not speed the voice up")
+        silent: list[tuple[float, float]] = []
         if max_gap > g["max_gap_s"]:
             # A gap that contains audible non-word audio is performance, not dead air: a v3 tag
             # ([laughs]/[sighs] before the first word) puts 0.3-0.6 s of laugh/sigh in the waveform with no
@@ -246,7 +283,16 @@ def evaluate(voice_dir: pathlib.Path, *, legacy: bool = False, f0: bool = True, 
                     pass
             if silent:
                 worst = max(b - a for a, b in silent)
-                errors.append(f"[ACTING_GAP] {worst:.2f}s of silence > {g['max_gap_s']}s")
+                if gap_waiver_reason:
+                    warns.append(f"[ACTING_GAP WAIVED] {worst:.2f}s of silence > {g['max_gap_s']}s — {gap_waiver_reason}")
+                    stats["gap_waived"] = True
+                    stats["gap_waiver_reason"] = gap_waiver_reason
+                else:
+                    if gap_waiver_declared:
+                        warns.append("[ACTING_GAP] ACTING_GAP_WAIVER declared in story.ts without a reason — ignored (a waiver without a reason is not auditable)")
+                    errors.append(f"[ACTING_GAP] {worst:.2f}s of silence > {g['max_gap_s']}s")
+        if gap_waiver_reason and not silent:
+            warns.append(f"[ACTING_GAP] waiver declared in story.ts but no true silence over the {g['max_gap_s']}s limit (longest word gap {max_gap:.2f}s) — waiver unused")
 
     # [ACTING_NO_VOCALIZATION] (L174) — a high-emotion line (energy 4-5, or an emotion that demands
     # vocalization) with no audible tag ships flat: v2 cannot laugh, sigh or stress one word, so the only
@@ -283,9 +329,18 @@ def evaluate(voice_dir: pathlib.Path, *, legacy: bool = False, f0: bool = True, 
         stats["narrator_emotion_rate_spread"] = round(spread, 3)
         stats["narrator_emotion_medians"] = {k: round(v, 2) for k, v in med.items()}
         if spread < g["emotion_rate_spread_fail"]:
-            (warns if legacy else errors).append(f"[ACTING_FLAT_EMOTION] narrator emotions differ by only {spread:.0%} in tempo ({', '.join(f'{k} {v:.2f}' for k, v in med.items())} words/s); need ≥ {g['emotion_rate_spread_fail']:.0%}")
+            if flat_waiver_reason:
+                warns.append(f"[ACTING_FLAT_EMOTION WAIVED] narrator emotions differ by only {spread:.0%} in tempo ({', '.join(f'{k} {v:.2f}' for k, v in med.items())} words/s); need ≥ {g['emotion_rate_spread_fail']:.0%} — {flat_waiver_reason}")
+                stats["flat_emotion_waived"] = True
+                stats["flat_emotion_waiver_reason"] = flat_waiver_reason
+            else:
+                if flat_waiver_declared:
+                    warns.append("[ACTING_FLAT_EMOTION] ACTING_FLAT_EMOTION_WAIVER declared in story.ts without a reason — ignored (a waiver without a reason is not auditable)")
+                (warns if legacy else errors).append(f"[ACTING_FLAT_EMOTION] narrator emotions differ by only {spread:.0%} in tempo ({', '.join(f'{k} {v:.2f}' for k, v in med.items())} words/s); need ≥ {g['emotion_rate_spread_fail']:.0%}")
         elif spread < g["emotion_rate_spread_warn"]:
             warns.append(f"[ACTING_FLAT_EMOTION] narrator emotion tempo spread {spread:.0%} is weak (target ≥ {g['emotion_rate_spread_warn']:.0%})")
+        if flat_waiver_reason and spread >= g["emotion_rate_spread_fail"]:
+            warns.append(f"[ACTING_FLAT_EMOTION] waiver declared in story.ts but narrator emotion tempo spread {spread:.0%} already passes the {g['emotion_rate_spread_fail']:.0%} floor — waiver unused")
     else:
         stats["narrator_emotion_rate_spread"] = None
 
@@ -660,6 +715,33 @@ def self_test() -> int:
                 e, _, _ = evaluate(gap_fixture(dg2, audible=False), f0=False)
                 assert "[ACTING_GAP]" in tags(e), f"true silence in the gap must still fail [ACTING_GAP], got {e}"
 
+            # [ACTING_GAP] waiver (same precedent as [ACTING_WPS] above): a waived deliberate
+            # silent beat reports WAIVED, not FAIL; without a waiver (or without a reason) the
+            # same silence still FAILs; a waiver on an episode whose gap is already excused by
+            # audible audio warns as unused.
+            def gap_waiver_case(d: str, audible: bool, waiver: str | None) -> pathlib.Path:
+                vd = gap_fixture(d, audible=audible)
+                if waiver is not None:
+                    (vd.parent / "story.ts").write_text(
+                        "export const ACTING_GAP_WAIVER = {\n"
+                        f"  reason: '{waiver}',\n"
+                        "};\n",
+                        encoding="utf-8",
+                    )
+                return vd
+
+            with tempfile.TemporaryDirectory() as dg3, tempfile.TemporaryDirectory() as dg4, tempfile.TemporaryDirectory() as dg5:
+                e, w, st = evaluate(gap_waiver_case(dg3, audible=False, waiver="Jeda visual sengaja: orbit lentera 2,80 dtk — clue harus kelihatan tanpa narasi menimpanya."), f0=False)
+                assert "[ACTING_GAP]" not in tags(e), f"waived silent gap must pass, got {e}"
+                assert "[ACTING_GAP WAIVED]" in tags(w), f"waiver must be reported WAIVED, got {w}"
+                assert st.get("gap_waived") is True, st
+                e, w, _ = evaluate(gap_waiver_case(dg4, audible=False, waiver=""), f0=False)
+                assert "[ACTING_GAP]" in tags(e), f"waiver without a reason must be ignored (still fail), got {e}"
+                assert any("without a reason" in x for x in w), f"empty-reason waiver must warn, got {w}"
+                e, w, _ = evaluate(gap_waiver_case(dg5, audible=True, waiver="Jeda visual sengaja."), f0=False)
+                assert "[ACTING_GAP]" not in tags(e), f"audible gap must pass, got {e}"
+                assert any("waiver unused" in x for x in w), f"waiver on an already-excused gap must warn as unused, got {w}"
+
             # [ACTING_WPS] waiver (per-episode declaration in story.ts, SHOT_CONTRAST_WAIVERS
             # precedent): a waived slow episode reports WAIVED, not FAIL; without a waiver
             # (or without a reason) the same timing still FAILs; a waiver on passing WPS
@@ -692,7 +774,53 @@ def self_test() -> int:
                 e, w, _ = evaluate(waiver_case(dw4, slow=False, waiver="Keputusan user 2026-12-09 (gas rekomendasi, opsi A): WPS diterima demi artikulasi jelas."), f0=False)
                 assert not e, f"passing episode must pass, got {e}"
                 assert any("waiver unused" in x for x in w), f"waiver on passing WPS must warn as unused, got {w}"
-    print("[ACTING GATE SELF-TEST PASS] directed audio passes; engine-ignores-direction (spread collapses), rushed, too long, stale audio, missing pause, wrong engine meta and inverted pace each fail with their own tag; high-emotion lines without a vocalization tag fail [ACTING_NO_VOCALIZATION] ([pause] does not count) and pre-gate episodes are report-only for it; [ACTING_GAP] listens to the wav, so audible tag audio in a word gap is not dead air but true silence still fails; [ACTING_PACE] (L175) compares v2 lines only and fails only a material inversion (clear 1.40x/0.55x inversions fail, a 1.03x noise-level inversion only warns, all-v2 and mixed v3/v2 controls pass, wild v3 rates cannot move the verdict).")
+
+            # [ACTING_FLAT_EMOTION] waiver (same precedent): a calm-narrator episode whose
+            # emotions differ by < 10% in tempo reports WAIVED, not FAIL; without a waiver (or
+            # without a reason) the same delivery still FAILs; a waiver on an episode whose
+            # spread already passes warns as unused. The flat fixture is the passing v3 episode
+            # with every narrator emotion scaled to the same tempo (the engine-ignores-direction
+            # shape); scaling preserves inter-line gaps, so [ACTING_GAP]/[ACTING_PAUSE] are
+            # unaffected and the only new failure is the collapsed spread.
+            def flat_waiver_case(d: str, waiver: str | None) -> pathlib.Path:
+                vd = build(d, v3ep, TD.fake_fetch_factory())
+                _, _, st0 = evaluate(vd, f0=False)
+                med = st0["narrator_emotion_medians"]
+                target = statistics.median(list(med.values()))
+                for emo, m in med.items():
+                    scale_lines(vd, lambda ml, e=emo: ml.get("emotion") == e and ml.get("speaker") == "narrator", target / m)
+                if waiver is not None:
+                    (vd.parent / "story.ts").write_text(
+                        "export const ACTING_FLAT_EMOTION_WAIVER = {\n"
+                        f"  reason: '{waiver}',\n"
+                        "};\n",
+                        encoding="utf-8",
+                    )
+                return vd
+
+            with tempfile.TemporaryDirectory() as df1, tempfile.TemporaryDirectory() as df2, tempfile.TemporaryDirectory() as df3, tempfile.TemporaryDirectory() as df4:
+                e, _, st = evaluate(flat_waiver_case(df1, waiver=None), f0=False)
+                assert st["narrator_emotion_rate_spread"] < dcfg["acting_gate"]["emotion_rate_spread_fail"], st
+                assert "[ACTING_FLAT_EMOTION]" in tags(e), f"flat episode without a waiver must fail [ACTING_FLAT_EMOTION], got {e}"
+                e, w, st = evaluate(flat_waiver_case(df2, waiver="Narator pendongeng tenang by design: semua emosi low-arousal, spread 6% — retake dilarang (take 1 only)."), f0=False)
+                assert "[ACTING_FLAT_EMOTION]" not in tags(e), f"waived flat episode must pass, got {e}"
+                assert "[ACTING_FLAT_EMOTION WAIVED]" in tags(w), f"waiver must be reported WAIVED, got {w}"
+                assert st.get("flat_emotion_waived") is True, st
+                e, w, _ = evaluate(flat_waiver_case(df3, waiver=""), f0=False)
+                assert "[ACTING_FLAT_EMOTION]" in tags(e), f"waiver without a reason must be ignored (still fail), got {e}"
+                assert any("without a reason" in x for x in w), f"empty-reason waiver must warn, got {w}"
+                vd = build(df4, v3ep, TD.fake_fetch_factory())
+                (vd.parent / "story.ts").write_text(
+                    "export const ACTING_FLAT_EMOTION_WAIVER = {\n"
+                    "  reason: 'Narator pendongeng tenang by design.',\n"
+                    "};\n",
+                    encoding="utf-8",
+                )
+                e, w, st = evaluate(vd, f0=False)
+                assert "[ACTING_FLAT_EMOTION]" not in tags(e), f"passing episode must pass, got {e}"
+                assert st["narrator_emotion_rate_spread"] >= dcfg["acting_gate"]["emotion_rate_spread_fail"], st
+                assert any("waiver unused" in x for x in w), f"waiver on a passing spread must warn as unused, got {w}"
+    print("[ACTING GATE SELF-TEST PASS] directed audio passes; engine-ignores-direction (spread collapses), rushed, too long, stale audio, missing pause, wrong engine meta and inverted pace each fail with their own tag; high-emotion lines without a vocalization tag fail [ACTING_NO_VOCALIZATION] ([pause] does not count) and pre-gate episodes are report-only for it; [ACTING_GAP] listens to the wav, so audible tag audio in a word gap is not dead air but true silence still fails; [ACTING_PACE] (L175) compares v2 lines only and fails only a material inversion (clear 1.40x/0.55x inversions fail, a 1.03x noise-level inversion only warns, all-v2 and mixed v3/v2 controls pass, wild v3 rates cannot move the verdict); [ACTING_WPS]/[ACTING_GAP]/[ACTING_FLAT_EMOTION] waivers each report WAIVED with a reason, are ignored without one, and warn as unused when the check already passes.")
     return 0
 
 

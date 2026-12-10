@@ -1,7 +1,8 @@
 // Rombongan Gelap Subuh — REMAKE — StoryBreakdown (v3.3).
 // World + shot plan only. NO final frame timing here: `audioCueFrame` /
 // `visualCueFrame` live in `story.ts`, whose shot table is ESTIMASI Fase 1
-// (TOTAL 2697f, 89,90 dtk — retime revisi 90 dtk; retime dari words.json RIIL di Fase 2).
+// (TOTAL 2580f, 86,00 dtk — retime RIIL Fase 2 dari words.json take 1;
+// estimasi Fase 1 2697f/89,90 dtk).
 //
 // JAWABAN MISTERI EP 4 — DIUNGKAP DI REMAKE INI: siapa yang naruh kurma
 // di pintu Pak RT? BUDI, anak 9 tahun, sedekah diam-diam dari uang

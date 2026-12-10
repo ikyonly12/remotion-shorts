@@ -6,6 +6,27 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 16:13 WIB — GATE WAIVERS v2: SELESAI — CHANNEL_PACING + ACTING_GAP + ACTING_FLAT_EMOTION (waiver, bukan patch)
+
+- HEAD at writing: `fd5351a`
+
+Mekanisme waiver baru mengikuti PERSIS preseden [CHANNEL_RUNTIME] (commit 85fcda4) + [ACTING_WPS]: deklarasi per-episode di story.ts dengan reason WAJIB, dilaporkan WAIVED (bukan silent PASS), tanpa reason = diabaikan (tetap FAIL), ambang gate TIDAK diubah (pacing band 2,5-3,0 dtk, max_gap 0,8 dtk, emotion spread 10% semua tetap).
+
+Files (lock gate-waivers-v2, area series-rombongan-v2):
+- scripts/lib/variety_rules.mjs: parsePacingWaiver() + logika [CHANNEL_PACING] di evaluate() — waiver hanya memaafkan sisi cepat (mean shot di bawah band).
+- scripts/qa_story_variety.mjs: readPacingWaiver(), wiring waivers.pacing, doc header, +6 kontrol self-test pacing (valid lolos + WAIVED, tanpa reason tetap fail, sisi lambat tetap fail, in-band warn unused).
+- scripts/qa_voice_acting.py: _load_waiver() generik (load_wps_waiver dipertahankan sebagai wrapper) + load_gap_waiver()/load_flat_emotion_waiver(); [ACTING_GAP WAIVED] + [ACTING_FLAT_EMOTION WAIVED] di evaluate(); docstring; self-test: 3 kontrol GAP (gap_fixture) + 4 kontrol FLAT_EMOTION (fixture v3 diskala ke tempo sama).
+- src/series/rombongan-gelap-subuh-v2/story.ts: CHANNEL_PACING_WAIVER + ACTING_GAP_WAIVER + ACTING_FLAT_EMOTION_WAIVER (reason jujur spesifik, single-line).
+- src/series/rombongan-gelap-subuh-v2/breakdown.ts: komentar baris 4 diperbarui TOTAL 2697f/89,90 dtk -> 2580f/86,00 dtk (riil Fase 2).
+
+Verifikasi (sebelum -> sesudah):
+- qa_story_variety v2: FAIL [CHANNEL_PACING] mean shot 2.26s -> PASS, WARN [CHANNEL_PACING WAIVED] mean shot 2.26s.
+- qa_voice_acting v2: FAIL [ACTING_GAP] 2.80s + [ACTING_FLAT_EMOTION] 6% -> PASS, WARN [ACTING_GAP WAIVED] 2.80s + [ACTING_FLAT_EMOTION WAIVED] 6% (+ [ACTING_WPS WAIVED] 1.63 tetap). Tidak ada error lain; [ACTING_F0] advisory tetap warn.
+- Self-test: qa_story_variety --self-test PASS (13+8+6 runtime+6 pacing+...); qa_voice_acting.py --self-test PASS.
+- npx tsc --noEmit PASS.
+
+Tidak disentuh: world.ts / BLUEPRINT.md / site.ts (worker world), folder shipped rombongan-gelap-subuh/, file uncommitted agen lain. Handoff ke koordinator: preflight gate waiver v2 hijau; lanjut world/stills.
+
 ## 2026-12-10 16:05 WIB — VOICE+MIX v2: SELESAI — voice take 1 + retime + mix (TOTAL riil 86,00 dtk)
 
 - HEAD at writing: `a497563`

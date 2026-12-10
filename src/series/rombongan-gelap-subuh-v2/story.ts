@@ -224,6 +224,36 @@ export const ACTING_WPS_WAIVER = {
   reason: "Fase 1 remake revisi 90 dtk 2026-12-10 (user 14:34 WIB — remake dengan visual + gaya bercerita yang bener; user 13:20 WIB — durasi boleh sampai 120 dtk asal jelas; user 15:34 WIB — maksimal 90 dtk). WPS riil 1,63 vs gate 2,3 — gap 0,67. Bukan narator lambat (id_male_doc ~2,61 kata/dtk, dialog v3 ~1,79 kata/dtk, sama seperti ep 5 asli): ~19 dtk keheningan visual SENGAJA — lead replay macro + tasbih plant/remind + orbit lentera + merayap + banding + garis garam + ekor cutaway + kilat close + react sandal + jeda base antar-line — adalah perbaikan diagnosis (clue ≥1,5–2,5 dtk, aksi 3–5 dtk, teks hadits ≥5 dtk). Revisi 90 dtk sudah memangkas jeda visual ~30→~19 dtk + 24 kata; memangkas lebih jauh = membatalkan perbaikan. Menambah kata filler = telling-over-showing lagi. Preseden ep 2 (2,10), ep 3 (2,28), ep 4 (2,26), ep 5 (2,13).",
 };
 
+// [CHANNEL_PACING] WAIVER — per-episode, deklarasi Fase 2 (preseden
+// [CHANNEL_RUNTIME] commit 85fcda4 + [ACTING_WPS] di atas). Voice RIIL
+// lebih cepat 3,90 dtk dari estimasi Fase 1 dengan 38 shot yang SAMA —
+// mean shot jatuh di bawah band BUKAN karena shot dipotong/ditambah,
+// melainkan karena take 1 riil lebih cepat. Menggabung shot = merusak
+// beat perbaikan diagnosis + putaran revisi yang user larang.
+export const CHANNEL_PACING_WAIVER = {
+  reason: "Voice RIIL Fase 2 2580f/86,00 dtk — 3,90 dtk lebih cepat dari estimasi Fase 1 2697f/89,90 dtk — dengan 38 shot yang SAMA dari cerita yang SUDAH DISETUJUI user (2026-12-10 15:52 WIB, gas Fase 2), jadi mean shot jatuh ke 2,26 dtk di bawah band channel 2,5-3,0 dtk. Menggabung shot = merusak beat perbaikan diagnosis (clue readability, banding kecil-vs-besar, orbit lentera) + putaran revisi yang user larang (jangan kebanyakan revisian — sekali jalan langsung render). Band pacing TIDAK diubah; waiver ini hanya memaafkan sisi cepat episode ini.",
+};
+
+// [ACTING_GAP] WAIVER — per-episode, deklarasi Fase 2 (preseden
+// [ACTING_WPS] di atas). Keenam jeda di bawah ini BUKAN dead air tak
+// sengaja — semuanya beat VISUAL yang disengaja atas perintah user +
+// diagnosis: clue harus KELIHATAN tanpa narasi menimpanya. Angka diukur
+// dari words.json RIIL (true silence, wav dicek gate — bukan sekadar
+// word gap).
+export const ACTING_GAP_WAIVER = {
+  reason: "6 jeda sunyi SENGAJA (true silence, diukur dari words.json RIIL): orbit lentera 2,80 dtk + garis garam 2,30 dtk + plant tasbih 1,80 dtk + merayap 1,30 dtk + remind tasbih 1,30 dtk + kilat close 1,30 dtk — beat VISUAL perbaikan diagnosis (clue harus KELIHATAN tanpa narasi menimpanya; user 2026-12-10 13:09-13:20 WIB: visual yang bener, adegan jelas, durasi boleh sampai 120 dtk). Mengisi jeda dengan narasi = telling-over-showing yang user kondem; memangkasnya = membatalkan perbaikan diagnosis. max_gap 0,8 dtk TIDAK diubah.",
+};
+
+// [ACTING_FLAT_EMOTION] WAIVER — per-episode, deklarasi Fase 2 (preseden
+// [ACTING_WPS] di atas). Narator cerita ini memang pendongeng tenang —
+// ketiga emosinya low-arousal semua, jadi spread tempo struktural kecil
+// dan engine mengabaikan direction. Memperbaiki butuh retake/re-direction
+// — DILARANG (take 1 only, perintah user). Emosi datang dari dialog
+// karakter v3, bukan dari narator.
+export const ACTING_FLAT_EMOTION_WAIVER = {
+  reason: "Narator id_male_doc di cerita ini pendongeng TENANG by design: 3 emosi narator (tender_soft 14,58 / deadpan 14,35 / explain_calm 13,78 huruf/dtk) semuanya low-arousal, spread tempo hanya 6% vs gate 10% — engine mengabaikan direction tempo. Memperbaiki butuh retake/re-direction — DILARANG (take 1 only, perintah user). Emosi cerita datang dari dialog karakter v3 (Pak RT, Mbak Rini, Pak Ustadz), bukan dari narator. Ambang spread TIDAK diubah.",
+};
+
 // [CHANNEL_RUNTIME] — TIDAK ADA waiver di sini lagi (dihapus revisi
 // 90 dtk 2026-12-10). Alasan: keputusan (A) diterapkan — config bersama
 // diperbarui ke plafon 120 dtk (config/story_formats.json

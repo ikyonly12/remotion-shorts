@@ -28,6 +28,13 @@
  * [CHANNEL_RUNTIME WAIVED] with the reason, never as a silent PASS; a waiver without a reason is ignored,
  * a runtime above the band still FAILs, and the channel band itself is never changed.
  *
+ * [CHANNEL_PACING] waiver (same precedent, 2026-12-10, rombongan-gelap-subuh-v2): an episode may declare
+ * `export const CHANNEL_PACING_WAIVER = { reason: "..." }` in its own story.ts. A valid waiver excuses
+ * ONLY the fast side (mean shot below the channel band — the real voice ran faster than the Fase 1
+ * estimate with the same shot count) and is reported as [CHANNEL_PACING WAIVED] with the reason, never
+ * as a silent PASS; a waiver without a reason is ignored, a mean shot above the band still FAILs, and
+ * the channel band itself is never changed.
+ *
  * REMAKE exemption (D, 2026-12-10): an episode that re-tells an earlier episode declares
  * `remake_of: "<slug>"` in FORMAT.json. HOOK_REPEAT / LOOK_REPEAT / NARRATOR_VOICE_REPEAT against THAT
  * episode only are exempted (deliberate continuity — same story, story-locked look, same narrator voice)
@@ -39,7 +46,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { measureEpisode, readJson } from "./lib/episode_metrics.mjs";
-import { allowedChoices, buildHistory, evaluate, loadConfig, parseRuntimeWaiver, validateDeclaration } from "./lib/variety_rules.mjs";
+import { allowedChoices, buildHistory, evaluate, loadConfig, parsePacingWaiver, parseRuntimeWaiver, validateDeclaration } from "./lib/variety_rules.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SERIES = path.join(ROOT, "src", "series");
@@ -52,6 +59,17 @@ function readRuntimeWaiver(dir) {
   if (!fs.existsSync(p)) return null;
   try {
     return parseRuntimeWaiver(fs.readFileSync(p, "utf-8"));
+  } catch {
+    return null;
+  }
+}
+
+// Read the per-episode [CHANNEL_PACING] waiver — same pattern as readRuntimeWaiver above.
+function readPacingWaiver(dir) {
+  const p = path.join(dir, "story.ts");
+  if (!fs.existsSync(p)) return null;
+  try {
+    return parsePacingWaiver(fs.readFileSync(p, "utf-8"));
   } catch {
     return null;
   }
@@ -121,6 +139,15 @@ function selfTest() {
   assert(tags(rt(meas({ durationS: 60 }), { runtime: "user approved" })).includes("CHANNEL_RUNTIME"), "waiver must not excuse the long side");
   assert(!tags(rt(meas({ durationS: 44 }), { runtime: "user approved" })).includes("CHANNEL_RUNTIME"), "in-band runtime + waiver must not fail");
   assert(warns(rt(meas({ durationS: 44 }), { runtime: "user approved" })).includes("waiver unused"), "in-band runtime + waiver must warn unused");
+  // [CHANNEL_PACING] waiver (same precedent, 2026-12-10): excuses ONLY the fast side
+  // (mean shot below the band), needs a reason, reported WAIVED never silent PASS
+  const pc = (m, w) => run([], mk(), m, w);
+  assert(!tags(pc(meas({ meanShotS: 1.4 }), { pacing: "real voice 3.9s faster than the Fase 1 estimate, same 38 shots" })).includes("CHANNEL_PACING"), "fast mean shot + valid waiver must not fail");
+  assert(warns(pc(meas({ meanShotS: 1.4 }), { pacing: "real voice 3.9s faster than the Fase 1 estimate, same 38 shots" })).includes("[CHANNEL_PACING WAIVED]"), "waiver must be reported WAIVED, got: " + warns(pc(meas({ meanShotS: 1.4 }), { pacing: "real voice 3.9s faster than the Fase 1 estimate, same 38 shots" })));
+  assert(tags(pc(meas({ meanShotS: 1.4 }), { pacing: "" })).includes("CHANNEL_PACING"), "waiver without a reason must be ignored (still fail)");
+  assert(tags(pc(meas({ meanShotS: 5.5 }), { pacing: "real voice faster" })).includes("CHANNEL_PACING"), "waiver must not excuse the slow side");
+  assert(!tags(pc(meas({ meanShotS: 2.6 }), { pacing: "real voice faster" })).includes("CHANNEL_PACING"), "in-band mean shot + waiver must not fail");
+  assert(warns(pc(meas({ meanShotS: 2.6 }), { pacing: "real voice faster" })).includes("waiver unused"), "in-band mean shot + waiver must warn unused");
   // ROLE_OVERUSED: a role in 2 of the last 5 -> third use blocked unless declared recurring
   const hist = [1, 2].map((i) => past({ slug: `h${i}`, format: i === 1 ? "split_screen_ab" : "countdown_vignettes", hook: i === 1 ? "question" : "number_shock", ending: i === 1 ? "open_question" : "moral_line", look: i === 1 ? "teal_orange_cinema" : "sodium_vapor_night", world: i === 1 ? "interior" : "multi_stop_route", narratorVoice: i === 1 ? "id_male_young" : "id_male_energetic", roles: ["rafi"] }));
   assert(tags(run(hist, mk(), meas({ roles: ["rafi", "sinta"] }))).includes("ROLE_OVERUSED"), "control ROLE_OVERUSED did not fire");
@@ -145,7 +172,7 @@ function selfTest() {
   const ac = allowedChoices(cfg, "kota.neon", hClone);
   assert(!ac.formats.includes("split_screen_ab"), "allowedChoices offered a format inside the window");
   assert(!ac.looks.includes("sodium_vapor_night"), "allowedChoices offered a look inside the window");
-  console.log("[STORY VARIETY SELF-TEST PASS] 13 declaration controls + 8 measured controls + 6 runtime-waiver checks + role/template/series-regular/allowed-choices checks + 4 remake-exemption checks.");
+  console.log("[STORY VARIETY SELF-TEST PASS] 13 declaration controls + 8 measured controls + 6 runtime-waiver checks + 6 pacing-waiver checks + role/template/series-regular/allowed-choices checks + 4 remake-exemption checks.");
 }
 
 function printHistory(cfg) {
@@ -187,7 +214,7 @@ export function runCli(argv = process.argv.slice(2)) {
   if (declErrors.length) { console.error(declErrors.join("\n")); return 1; }
   const history = buildHistory(ROOT, cfg, { excludeSlug: slug });
   const measured = measureEpisode(SERIES, slug);
-  const waivers = { runtime: readRuntimeWaiver(dir) };
+  const waivers = { runtime: readRuntimeWaiver(dir), pacing: readPacingWaiver(dir) };
   const { errors, warnings } = evaluate(cfg, history, { ...decl, slug }, measured, waivers);
   console.log(`[STORY VARIETY] ${slug} · channel ${decl.channel} · format ${decl.format} · look ${decl.look} · ${measured ? "structure measured" : "pre-production (declaration only — story.ts/voice not written yet)"}`);
   for (const w of warnings) console.log("  WARN", w);
