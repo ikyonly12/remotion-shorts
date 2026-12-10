@@ -1,0 +1,10 @@
+{
+  "area": "gate-raycast-coverage",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_raycast_coverage.mjs"
+  ],
+  "since": "2026-12-10T12:40:03Z",
+  "expires": "2026-12-12T12:40:03Z",
+  "note": "P1 gate [RAYCAST_COVERAGE] + GLB bbox parser: new qa_raycast_coverage.mjs only (deadline user 1 jam)"
+}
