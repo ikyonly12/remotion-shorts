@@ -6,6 +6,19 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 21:01 WIB — RE-STILLS + CHECKLIST R2 rombongan-gelap-subuh-v2: MERAH 13 FAIL — STOP, tunggu keputusan parent
+
+- HEAD at writing: `1c3b311`
+
+Re-stills cloud selesai ~20:45 WIB: 80 stills (38/38 shot), contact sheet + grid 3x3 rebuilt (out/qa/rombongan-gelap-subuh-v2/qa-grid-3x3.jpg). Review 4 reviewer paralel (A S1-10, B S11-20, C S21-30, D S31-38) + 39 check lokasi koordinator; semua FAIL kunci diverifikasi ulang koordinator di still (s_22/s_202/s_640/s_1355/crop wajah s_1572).
+
+CHECKLIST R2 (out/qa/.../stills_checklist.json, out/ gitignored — tidak di-commit, preseden ad7a1df): 39/39 location + 57/57 per-shot terisi, 0 NULL, validator exit 1 [STILLS CHECKLIST FAIL], 13 FAIL:
+SHOT (12): S1 subject_visible + hero_prop_textured + hero_prop_fully_visible (kotak terpotong tepi kiri; kurma bola mulus tanpa tekstur; label 'BUAT PAK RT' sebagian tertutup) — f22; S4 hero_visible (subtitle menutupi mata Budi + dagu terpotong) — f202; S10 hero_visible (peci terpotong tepi atas) — f640; S21 hero_visible (Pak RT back-view, wajah tak pernah terlihat) — f1297; S26 hero_visible (tiang menutupi dagu/rahang) — f1572; S32 subject_visible (papan dalil terpotong close-up; teks tetap terbaca penuh) — f2032; S35 hero_prop_textured (burst putih polos halus) + hero_prop_fully_visible (gagang terpotong tepi bawah, tanpa tangan) — f2267; S37 no_pole_tip_at_edge — f2423; S38 no_pole_tip_at_edge — f2485.
+LOKASI (1): jalan_gelap hero_visible (agregat per-shot S4/S10/S21/S26) — f202. Grid comparison PASS f82 vs ep5 s_48 (replay beat S1-S2 disengaja, dunia baru).
+R1 TERATASI: 10/13 shot FAIL (S3, S8/S9, S15/S30 tekstur, S23/S24 aus, S25 salib, S31, S35 subject) + lokasi narrator_mouth_closed (S29 mulut tertutup f1772) + narration_action_visible (S12 sandal di tangan f765). SISA R1: S21, S35 textured, S35 fully_visible. BARU vs R1 (9 shot FAIL): S1x3, S4, S10, S26, S32, S37/S38 pole — review R1 meleset, semua terverifikasi nyata di still R2.
+TEMUAN DI LUAR CHECKLIST: S22 'merayap' TIDAK terbaca — Pak RT berdiri tegak di f1355/f1367 padahal desain 'kneeling head mid-path' + 'Walk-phase HARUS terlihat (L-MUS-043)'; kemungkinan penyebab world.ts:2059 'crouch reads as standing'. S1 kurma = kelas cacat lama ep 4 (L-MUS-044), bukan regresi fix round. S35 textured: burst efek cahaya — apakah check tekstur berlaku, perlu keputusan.
+STOP SESUAI BRIEF: fix round ke-2 TIDAK dimulai (batas maks 1x sudah dipakai); render TIDAK di-dispatch (L140: render hanya setelah checklist HIJAU). Menunggu keputusan parent. Lock series-rombongan-v2 dipertahankan s/d 12 Des 20:32 WIB. Laporan lengkap ke parent menyusul.
+
 ## 2026-12-10 20:27 WIB — FIX ROUND PENGGANTI rombongan-gelap-subuh-v2 selesai — commit pending
 
 - HEAD at writing: `354ca6d`
