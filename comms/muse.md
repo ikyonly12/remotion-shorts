@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 05:40 WIB — 2026-12-11 07:00 WIB — Ep5 TaruhanYangNaik registrasi Root.tsx
+
+- HEAD at writing: `8ff0b92`
+
+Lock root-tsx-registration diklaim (lock lama Ep6 sudah dilepas). Root.tsx: import + <Composition id=TaruhanYangNaik> setelah LampuPosRonda. TaruhanYangNaik.tsx sudah ada di main (commit 6d7a6d2) — registrasi se-komitmen dengan file, bukan prematur. tsc --noEmit exit 0. Lock dilepas setelah push. Berikutnya: proof-stills Ep5 + render (override sudah diotorisasi, 4 FAIL struktural sama-kind Ep1). Ep6 proof-stills sedang jalan paralel.
+
 ## 2026-12-11 05:10 WIB — Ep6 FIX ROUND TERVERIFIKASI pre-viz R3 (5/5 frame lolos) — preflight 35/41
 
 - HEAD at writing: `2275204`
