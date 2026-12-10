@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 19:58 WIB — Gate [TEXT_CHECKS] done (898422f)
+
+- HEAD at writing: `0064b9e`
+
+LIP_NULL_SHOCK_VO + ACTION_NOT_STAGED + WALK_STRIDE_ZERO + GAIT_FREQ + GODRAYS_KILLED in scripts/qa_text_checks.mjs, --self-test 22/22 green. Verified FAIL on real cases (HEAD v2: 9 FAIL incl S29 LIP, S10-12/S22/S28/S29 ACTION, S7/S18 GAIT 2.94/2.71Hz, WALK; ep4: 11 GODRAYS FAILs S5-S17). Working-tree v2: LIP/ACTION fixed, 3 residual FAILs (WALK + GAIT S7/S18). NOT wired into preflight_unified.mjs (integration separate). Real time ~50 min (19:43-20:33, incl 3 bug fixes found on real files).
+
 ## 2026-12-10 19:55 WIB — Gate NDC_SUBJECT_SIZE + SUBJECT_OCCLUDED_NDC done (43002c5)
 
 - HEAD at writing: `c2f3464`
