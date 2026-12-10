@@ -6,6 +6,40 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 05:46 WIB — Ep2 tasbih-yang-buram: MP4 FINAL DELIVERED (Stage 6.5 lolos)
+
+- HEAD at writing: `2f2f889`
+
+MP4: out/final/tasbih-yang-buram/tasbih-yang-buram-1080p.mp4 (29.005.522 byte, 27,7 MB). ffprobe: h264 1080x1920 @30fps, durasi 71,87 dtk, 2156 frame, bitrate 3228 kb/s; 0 frame hitam, 0 frame beku, 0 segmen senyap >=1 dtk; loudness -14,40 LUFS (mix -14,20; selisih 0,2 LU pasca-AAC, dalam toleransi). Render: GitHub Actions run 48659295786 SUCCESS (checklist-gate + plan + 15 shard render job; semua job hijau); download 'stitched' sempat gagal sekali (context deadline exceeded, timeout Azure) — retry gh run download berhasil. Stage 6.5 (tonton video final): NOL shake (frame berurutan S10 f686/688/690 + freeze S29 f2148/2150/2152 pixel-stabil kecuali lip-sync), cahaya hanya dari atas (god ray dari clerestory + lampu gantung), S6 tasbih TERLIHAT di tangan Adi di video final (f361), S16 Kang Udin melangkah masuk dengan benar (f1100/1135/1170), S29 freeze benar-benar beku. Catatan sisa (bukan blocker): frame freeze S29 gelap (dark_crush ~38%, dinding kosong dominan); subtitle kadang menimpa mulut di CU ketat (S1/S10/S23); lampu gantung tidak masuk frame S12 (narasi 'di bawah lampu' didukung cahaya, bukan fixture); kaki Kang Udin terpotong di ujung S16 (s_1174) tapi utuh di tengah (s_1135); S27 mahkota ndc 1,03 di u=0,98 (WARN kalibrasi v2, ujung topi saja). Makna tersirat: 'Tasbih buram di tangan anak yang dituduh adalah kebenaran yang belum bisa dibaca orang lain, di dalam kontrakan sempit yang gelap — rumah yang terancam hilang.' Locks di-release setelah commit ini.
+
+## 2026-12-11 05:44 WIB — Ep7 season C lembar-yang-robek Fase 1 SELESAI (story writer)
+
+- HEAD at writing: `630eddf`
+
+- files: src/series/lembar-yang-robek/{SCRIPT.md, story.ts, shots.md, voice/words.stub.json} (BARU, slug lembar-yang-robek)
+- cerita: Hari 3 subuh, Adi + Kang Udin menyelinap ke musala (reuse set Ep1, 5/5 berubah: waktu/cahaya/staging/kamera/dressing); temukan LEDGER ARISAN — 1 lembar sobekan buku arisan terselip di bawah sajadah imam (Z4, visual, bukan narasi); HP Kang Udin MATI (S18, tanpa backup); cliffhanger Bu Ratna memergoki di pintu (S24 siluet backlit -> S25 CU)
+- angka: 155 kata (narator 72 + dialog 83), 18 line, 28 shot, 19 beat, 2100f = 70,00 dtk estimasi, mean shot 2,50 dtk; WPS estimasi 2,21 -> ACTING_WPS_WAIVER di story.ts (preseden Ep1 2,15, penutup 1,73); 3 celah kontribusi via voice: L3 recall huruf R Ep6, L14 dilema moral bawa/tinggal, L18 prediksi langkah Bu Ratna
+- kanon dipatuhi: Rp500.000 TIDAK disebut (cek dialog NIHIL); R=Ratna TIDAK diungkap; tanpa sidang; narator tanpa deduksi (cek NIHIL: berarti/ternyata/kalian sadar/ini artinya); detik 0-3 nol tulisan (NO_TEXT_0_3S f0-90); tags 7 line semua dari audio_tags.allowed; 1 suara/speaker (id_male_doc/id_male_warm/id_male_casual/id_female_ratna); KICKS=[]; cahaya sodium dari atas + biru subuh lewat jendela
+- voice/words.stub.json = placeholder estimasi (155 kata, timing per frame estimasi); voice engineer WAJIB ganti import story.ts ke ./voice/words.json RIIL (retime Whisper, preseden Ep1-Ep6). JANGAN pakai stub sebagai final.
+- verification: tsc --noEmit proyek -> story.ts lembar-yang-robek BERSIH (0 error); rantai frame SHOTS kontinu 0-2100; DOF_STOPS 28 = shot starts; SHOT_BEATS 28 ids 1-28
+- TIDAK commit/push (koordinator yang commit, sesuai brief)
+- CATATAN untuk koordinator: tsc proyek menemukan error di episode lain src/series/bukti-yang-dirobek/story.ts(168,22) Cannot find module ./voice/words.json — BUKAN area saya, tidak saya sentuh
+- locks: claimed series-lembar-yang-robek / released sesudah log ini
+
+## 2026-12-11 05:43 WIB — Ep8 season C bukti-yang-dirobek Fase 1 selesai
+
+- HEAD at writing: `630eddf`
+
+- files: src/series/bukti-yang-dirobek/story.ts, SCRIPT.md, shots.md (BARU; TIDAK commit/push — koordinator yang commit)
+- slug bukti-yang-dirobek; 161 kata; 17 line; 29 shot; 19 beat; 2190f = 73,00 dtk estimasi Fase 1; mean shot 2,52 dtk (dalam band channel 2,5-3,0); WPS estimasi 2,21 (waiver ACTING_WPS dideklarasi di story.ts, preseden Ep1 2,15)
+- cerita: rapat darurat Hari 3 pagi di balai (reuse set Ep5, 5/5 berubah: waktu pagi, cahaya, staging, kamera, dressing); Bu Ratna rebut + robek lembar ledger Ep7 di depan warga (S13-S14); Pak RT umumkan sidang putusan malam ini jam 19:00 (BUKAN putusan); akhir Adi sendirian di balai kosong pegang tasbih
+- 3 celah kontribusi: L3 narator recall Ep7 + spot clue macro lembar; L16 Adi pilihan moral (berjuang/nyerah); L12 Bu Ratna vote pihak + visual S18 tak ada tangan terangkat. Narator hanya fakta + celah terbuka, nol deduksi (verifikasi: dialog bersih dari berarti/ternyata/kalian sadar/ini artinya/Rp/500)
+- kanon dijaga: Rp500.000 tidak disebut; R=Ratna tidak diungkap; anak kecil TANPA SUARA (S21 visual 2,0 dtk); 8 suara berbeda, satu per speaker; tags hanya allowed (excited/angry/shouts/sad); KICKS=[]; NO_TEXT_0_3S f0-90
+- kontinuitas Ep7 (lembar-yang-robek, agen paralel): isi lembar konsisten (kop BUKU ARISAN, nama RATNA, lingkaran merah tanggal jatuh tempo, tanpa angka rupiah); nama RATNA di lembar TIDAK dihubungkan dengan tasbih (itu Ep9)
+- verification: word count 161 (script python per-line); shot frames kontigu 0-2190, 29 shot, SHOT_BEATS 29/29, DOF stops 29; tsc --noEmit: SATU-SATUNYA error di file ini TS2307 missing ./voice/words.json (ekspektasi — voice engineer Fase 2; pola Ep1). Error lain di tsc milik episode agen lain (lembar-yang-robek, parallaxRevealShot unused) — tidak disentuh
+- locks: series-bukti-yang-dirobek claimed (sampai 2026-12-13 05:37 WIB) — DIBIARKAN AKTIF sampai koordinator commit, baru boleh release; JANGAN sentuh paper-world AGY
+- handoff koordinator: butuh voice engineer (voice/words.json + lines.json), plan_episode.mjs untuk FORMAT.json (series_part 8), lalu Fase 2 world/breakdown/preflight
+
 ## 2026-12-11 05:41 WIB — 2026-12-11 07:10 WIB — Ep5 SCRIPT.md dibuat (copy script.md)
 
 - HEAD at writing: `9c7a978`
