@@ -1,0 +1,10 @@
+{
+  "area": "taruhan-yang-naik-fix5",
+  "owner": "muse",
+  "paths": [
+    "src/series/taruhan-yang-naik/breakdown.ts,src/series/taruhan-yang-naik/story.ts,src/series/taruhan-yang-naik/world.ts"
+  ],
+  "since": "2026-12-10T22:42:40Z",
+  "expires": "2026-12-12T22:42:40Z",
+  "note": "MUS fix 5 gate proof-stills Ep5 taruhan-yang-naik: worldContext, CAMERA_ENTROPY, ZERO_STASIS, ACTING_VARIETY, ROAD_ZONING"
+}
