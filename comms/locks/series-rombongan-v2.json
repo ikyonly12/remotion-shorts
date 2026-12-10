@@ -1,0 +1,10 @@
+{
+  "area": "series-rombongan-v2",
+  "owner": "muse",
+  "paths": [
+    "src/Root.tsx"
+  ],
+  "since": "2026-12-10T08:53:34Z",
+  "expires": "2026-12-12T08:53:34Z",
+  "note": "Fase 2 remake rombongan-gelap-subuh-v2: world build, voice, preflight, stills, render, Stage 6.5 (user approved 15:52 WIB, end-to-end)"
+}
