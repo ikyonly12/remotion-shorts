@@ -1,0 +1,168 @@
+{
+ "slug": "tasbih-yang-buram",
+ "method": "METODE REMAKE (biji-kurma-yang-tumbuh, commit 27bd4a2): voice di-RESTITCH dgn gap visual Fase 1 (base 0,30 + macro tasbih S8 2,5 dtk L4->L5 + freeze CTA S29 2,5 dtk setelah L17; raw gap > target dipertahankan: L5->L6 0,63, L7->L8 0,68, L11->L12 0,45, L15->L16 0,78). TOTAL = kata terakhir berakhir + freeze 2,5 dtk. Shot di-jangkar ulang ke words.json restitched di Fase 2 (bukan scale uniform) — story.ts BELUM diubah di sini.",
+ "total_frames": 2156,
+ "total_s": 71.86666666666666,
+ "total_fase1_frames": 2460,
+ "total_fase1_s": 82.0,
+ "delta_frames": -304,
+ "last_word": {
+  "word": "buram.",
+  "end_s": 69.3657,
+  "end_f": 2081
+ },
+ "freeze_tail_f": 75,
+ "wps_real": 2.09,
+ "wps_real_151_tokens": 2.1,
+ "mean_shot_s_if_shots_unchanged": 2.48,
+ "silent_beats_f": {
+  "S8_macro_tasbih": 75,
+  "S29_freeze_cta": 75
+ },
+ "lines": [
+  {
+   "line": 1,
+   "start_s": 1.0203,
+   "end_s": 2.9599,
+   "start_f": 31,
+   "end_f": 89,
+   "shift_s": 0.0
+  },
+  {
+   "line": 2,
+   "start_s": 3.2599,
+   "end_s": 6.2398,
+   "start_f": 98,
+   "end_f": 187,
+   "shift_s": 0.0379
+  },
+  {
+   "line": 3,
+   "start_s": 6.5398,
+   "end_s": 10.8532,
+   "start_f": 196,
+   "end_f": 326,
+   "shift_s": 0.2379
+  },
+  {
+   "line": 4,
+   "start_s": 11.1532,
+   "end_s": 15.4948,
+   "start_f": 335,
+   "end_f": 465,
+   "shift_s": 0.4179
+  },
+  {
+   "line": 5,
+   "start_s": 17.9948,
+   "end_s": 21.1984,
+   "start_f": 540,
+   "end_f": 636,
+   "shift_s": 2.7979
+  },
+  {
+   "line": 6,
+   "start_s": 21.8274,
+   "end_s": 24.5561,
+   "start_f": 655,
+   "end_f": 737,
+   "shift_s": 2.7979
+  },
+  {
+   "line": 7,
+   "start_s": 24.8561,
+   "end_s": 28.1993,
+   "start_f": 746,
+   "end_f": 846,
+   "shift_s": 2.8979
+  },
+  {
+   "line": 8,
+   "start_s": 28.8793,
+   "end_s": 33.2193,
+   "start_f": 866,
+   "end_f": 997,
+   "shift_s": 2.8979
+  },
+  {
+   "line": 9,
+   "start_s": 33.5193,
+   "end_s": 36.4049,
+   "start_f": 1006,
+   "end_f": 1092,
+   "shift_s": 3.0979
+  },
+  {
+   "line": 10,
+   "start_s": 36.7049,
+   "end_s": 42.2071,
+   "start_f": 1101,
+   "end_f": 1266,
+   "shift_s": 3.3179
+  },
+  {
+   "line": 11,
+   "start_s": 42.5071,
+   "end_s": 47.6355,
+   "start_f": 1275,
+   "end_f": 1429,
+   "shift_s": 3.4979
+  },
+  {
+   "line": 12,
+   "start_s": 48.0867,
+   "end_s": 52.1347,
+   "start_f": 1443,
+   "end_f": 1564,
+   "shift_s": 3.4979
+  },
+  {
+   "line": 13,
+   "start_s": 52.4347,
+   "end_s": 54.8131,
+   "start_f": 1573,
+   "end_f": 1644,
+   "shift_s": 3.6779
+  },
+  {
+   "line": 14,
+   "start_s": 55.1131,
+   "end_s": 58.1251,
+   "start_f": 1653,
+   "end_f": 1744,
+   "shift_s": 3.8979
+  },
+  {
+   "line": 15,
+   "start_s": 58.4251,
+   "end_s": 62.0441,
+   "start_f": 1753,
+   "end_f": 1861,
+   "shift_s": 3.9479
+  },
+  {
+   "line": 16,
+   "start_s": 62.82,
+   "end_s": 65.5041,
+   "start_f": 1885,
+   "end_f": 1965,
+   "shift_s": 3.9479
+  },
+  {
+   "line": 17,
+   "start_s": 65.8041,
+   "end_s": 69.3657,
+   "start_f": 1974,
+   "end_f": 2081,
+   "shift_s": 4.1479
+  }
+ ],
+ "notes_for_coordinator": [
+  "TOTAL 2156f (71.87 dtk) — -304f vs estimasi Fase 1: voice mentah 65,22 dtk LEBIH CEPAT dari estimasi (71,9 dtk); selisih BUKAN beat visual hilang — macro 2,5 + freeze 2,5 + base 16x0,3 tetap ada di restitch. DALAM band brief 60-90 dtk.",
+  "WPS riil 2,09 (150 kata / 71,87 dtk) — masih < gate 2,3, waiver [ACTING_WPS] di story.ts tetap berlaku (estimasi 1,83 -> perbarui ke 2,09 saat terapkan retime).",
+  "Mean shot 2,48 dtk JIKA shot Fase 1 tidak diubah — sedikit di bawah band channel 2,5-3,0; Fase 2 WAJIB re-anchor shot ke words.json restitched ini (bukan scale uniform).",
+  "words.json restitched SUDAH di-overwrite (file ini); voice.wav SUDAH di-restitch ke TOTAL (== total_s).",
+  "Token ke-151 di words.json adalah '—' (L5, em-dash) — alignment ElevenLabs; hitungan kata naskah tetap 150.",
+  "Tag L12 di lines.json memakai [snorts] (allowed) menggantikan [scoffs] di script.md — [scoffs] TIDAK ada di config audio_tags.allowed dan gate FAIL; kata-kata tidak berubah. script.md sebaiknya dikoreksi penulis (atau config ditambah)."
+ ]
+}

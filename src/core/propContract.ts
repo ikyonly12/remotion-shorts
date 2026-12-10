@@ -75,6 +75,18 @@ export interface PlacedPropSpec {
   actualFootprint?: { width: number; depth: number };
   visibilityPriority?: number;
   criticalPoints?: V3[];
+  /**
+   * P2 declarative visibility window (qa_prop_gated.mjs schema, single
+   * source of truth — the runtime `.visible` assignment in world.ts
+   * update() MUST equal this set over 1..N, else [PROP_VISIBLE_WRONG_SHOT]):
+   * - `number[]` — visible exactly in those shots, e.g. [8, 9, 10, 29]
+   * - `"always"` — set piece, visible whenever its scene is active
+   * - `">=N"` / `"<=N"` — from / until shot N (inclusive)
+   * - `"N..M"` — inclusive range, e.g. "8..24"
+   * PHYSICAL window (when the prop EXISTS on screen) — NOT the shots
+   * where it must be READ (those live in STORY_BEATS.requiredInFrameProps).
+   */
+  shots?: number[] | "always" | `>=${number}` | `<=${number}` | `${number}..${number}`;
 }
 
 export interface ContractResult {

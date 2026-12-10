@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 03:18 WIB — Ep2 tasbih-yang-buram: fix round R2 selesai, preflight 36/41
+
+- HEAD at writing: `c81db54`
+
+Perbaikan akar R2: (1) S12 subject tasbih->tasbih_coklat (qa_mystery 7/7 PASS); (2) S18 fov 36->30 + S23 fov 38->34 — dist dijepit min 1,85 speakerCloseShot, size digerakkan via fov (qa_shot_contrast 0 weak PASS); (3) S20 kamera pindah ke driftCam barat-daya [0,6,1,5,4,0] fov 48 — daun timur halangi tepi wajah (qa_occlusion 0 FAIL, 32 WARN); (4) dapur_amben DIPOTONG (0 px, tidak dirujuk naskah — bukan di-waive); sandal Adi dipindah ke tepi tikar [-0,4,0,-0,5] (masuk frame S15/S28, 13 px di S4); PROP_READABILITY_WAIVERS tikar+sandal (prop datar, metrik vertikal gate tidak bisa 40 px); (5) SitePlan re-roll desa_lereng_terasering (qa_set_novelty PASS — roll gang_padat_kota gagal 0,74 vs adu-sawer, kampung_jawa_pekarangan gagal 0,84 vs tiba-tiba-desember; signature+DNA per tipologi deterministik); (6) FORMAT.json look golden_warm->fresh_green_daylight (cocok komposisi; LOOK_REPEAT hilang). SISA FAIL 5 (struktural, bukan cacat episode): qa_composition_registry (Ep1 belum registrasi — bukan path/lock saya), qa_ndc_subject (S6 saja, gap gate 2D HeldProp), qa_story_variety (narator id_male_doc + template 0,74 vs Ep1 / 0,62 vs lampu-pos-ronda — sifat serial), qa_site_plan + qa_floor_plan (interior-only). Jalur render = JALUR LAMA (stills checklist hijau); proof-set trigger tidak bisa hijau karena preflight tidak hijau. Berikutnya: commit+push, proof-stills 12 frame, stills penuh + checklist, render.
+
 ## 2026-12-11 03:16 WIB — MUS integrasi Ep3 tawaran-yang-menghina: preflight 23/31 -> 26/31, fix gate + waiver prop
 
 - HEAD at writing: `5796f5b`

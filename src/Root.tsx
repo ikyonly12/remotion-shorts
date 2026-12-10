@@ -35,6 +35,7 @@ import { AdiDituduhMaling, ADI_DITUDUH_MALING_FRAMES } from "./series/adi-ditudu
 import { TasbihYangBuram, TASBIH_YANG_BURAM_FRAMES } from "./series/tasbih-yang-buram/TasbihYangBuram";
 import { TawaranYangMenghina, TAWARAN_YANG_MENGHINA_FRAMES } from "./series/tawaran-yang-menghina/TawaranYangMenghina";
 import { SaksiYangDibungkam, SAKSI_YANG_DIBUNGKAM_FRAMES } from "./series/saksi-yang-dibungkam/SaksiYangDibungkam";
+import { LampuPosRonda, LAMPU_POS_RONDA_FRAMES } from "./series/lampu-pos-ronda/LampuPosRonda";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 import { ScratchStage1 } from "./series/scratch-stage1/ScratchStage1";
 import { ScratchStage2 } from "./series/scratch-stage2/ScratchStage2";
@@ -331,6 +332,14 @@ export const RemotionRoot: React.FC = () => {
 				id="SaksiYangDibungkam"
 				component={SaksiYangDibungkam}
 				durationInFrames={SAKSI_YANG_DIBUNGKAM_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="LampuPosRonda"
+				component={LampuPosRonda}
+				durationInFrames={LAMPU_POS_RONDA_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}

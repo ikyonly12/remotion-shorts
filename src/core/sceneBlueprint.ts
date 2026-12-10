@@ -142,6 +142,15 @@ export interface StoryBeat {
   characterStates?: Record<string, string>;
   /** Longest continuous unchanged acting pose hold in this beat (seconds); speaking characters MUST stay <= 2.4s! */
   maxSinglePoseSec?: number;
+  /**
+   * P2 Clue 2 reframe declaration (qa_mystery.mjs [CLUE_2_REFRAMES]): the
+   * beat where Clue 1's prop is shown AGAIN with a different camera family
+   * than its debut shot. The gate verifies (a) clue1_prop is the subject
+   * of `shot`, (b) that shot's camera family differs from Clue 1's debut.
+   * Declaring this replaces the gate's derivation (earliest first-subject
+   * clue prop + search in the 33–60% Clue 2 window).
+   */
+  reframes?: { clue1_prop: string; shot: number };
 }
 
 export interface CharacterStateTransition {

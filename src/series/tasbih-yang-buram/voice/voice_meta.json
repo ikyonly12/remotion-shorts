@@ -1,0 +1,323 @@
+{
+ "engine": "elevenlabs",
+ "model": "eleven_multilingual_v2",
+ "direction_version": 2,
+ "config_sha": "86137470d4f5ceaeb0379f67b1ac04724ea0aa64fff7e29dc0f548a9f655c8f3",
+ "lines_sha": "be2e3e2dc033ac777d11013bd42c26a65c6f10024f8a9a9e5d861293036607c9",
+ "generated_at": "2026-12-10T19:10:11.062201+00:00",
+ "pronounced_as": [
+  "Baju Adi di episode satu warna apa ya?"
+ ],
+ "lines": [
+  {
+   "line": 0,
+   "speaker": "ayah",
+   "voice": "id_male",
+   "voice_id": "R86jddkroI9bJwXFfjsr",
+   "model": "eleven_v3",
+   "emotion": "rueful",
+   "energy": 2,
+   "pace": "slow",
+   "intent": "HOOK detik 0-3, NOL tulisan: Ayah duduk di tikar, menatap Adi lama, bertanya pelan dan berat — bukan menuduh, tapi takut jawabannya.",
+   "pause_before": 0.22,
+   "beats": [],
+   "tags": [
+    "sighs"
+   ],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 1,
+   "speaker": "adi",
+   "voice": "id_male_casual",
+   "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+   "model": "eleven_v3",
+   "emotion": "whisper_conspire",
+   "energy": 2,
+   "pace": "slow",
+   "intent": "Adi tidak membela diri dengan kata-kata — dia berbisik pelan, takut tapi tegas, sebelum menunjukkan tasbih.",
+   "pause_before": 0.18,
+   "beats": [],
+   "tags": [
+    "whispers"
+   ],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 2,
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+   "model": "eleven_v3",
+   "emotion": "neutral_narration",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Narator VO membuka hari pertama: Adi pulang dari musala dengan satu barang di sakunya — fakta, tanpa deduksi.",
+   "pause_before": 0.1,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 3,
+   "speaker": "adi",
+   "voice": "id_male_casual",
+   "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+   "model": "eleven_v3",
+   "emotion": "curious",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Adi mengulurkan tasbih — bukti pertama, ditunjukkan bukan diceritakan; nadanya jujur dan terbuka.",
+   "pause_before": 0.12,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 4,
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+   "model": "eleven_v3",
+   "emotion": "curious",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Narator VO: tasbih coklat, manik ujung berhuruf — TAPI buram. Clue 1 dibacakan sebagai fakta, jawabannya ditahan.",
+   "pause_before": 0.12,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 5,
+   "speaker": "adi",
+   "voice": "id_male_casual",
+   "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+   "model": "eleven_v3",
+   "emotion": "rueful",
+   "energy": 2,
+   "pace": "slow",
+   "intent": "Adi mengintip manik dari dekat, lalu menggeleng — hurufnya kecil dan tidak terbaca; kecewa, bukan panik.",
+   "pause_before": 0.22,
+   "beats": [],
+   "tags": [
+    "sighs"
+   ],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 6,
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+   "model": "eleven_v3",
+   "emotion": "wonder_awe",
+   "energy": 2,
+   "pace": "slow",
+   "intent": "CELAH 1: narator hanya memberi fakta + celah terbuka — di bawah lampu, mungkin terbaca. Janji episode berikut, bukan jawaban.",
+   "pause_before": 0.2,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 7,
+   "speaker": "ayah",
+   "voice": "id_male",
+   "voice_id": "R86jddkroI9bJwXFfjsr",
+   "model": "eleven_v3",
+   "emotion": "rueful",
+   "energy": 2,
+   "pace": "slow",
+   "intent": "Ayah meletakkan amplop di meja — surat pemilik kontrakan, nunggak dua bulan. TANAM: rumah terancam hilang; suaranya berat.",
+   "pause_before": 0.22,
+   "beats": [],
+   "tags": [
+    "sighs"
+   ],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 8,
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+   "model": "eleven_v3",
+   "emotion": "neutral_narration",
+   "energy": 2,
+   "pace": "slow",
+   "intent": "Narator VO SENGAJA hanya deskripsi fakta visual — kontrakan sempit, dinding gelap, lantai dingin. Kesimpulan 'rumah terancam' TIDAK diucapkan; dibiarkan terbaca dari gambar.",
+   "pause_before": 0.1,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 9,
+   "speaker": "kang_udin",
+   "voice": "id_male_warm",
+   "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+   "model": "eleven_v3",
+   "emotion": "authority",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Kang Udin masuk lewat pintu dan membela Adi — tegas, mantap, saksi yang melihat sendiri dari jendela musala.",
+   "pause_before": 0.08,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 10,
+   "speaker": "kang_udin",
+   "voice": "id_male_warm",
+   "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+   "model": "eleven_v3",
+   "emotion": "curious",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "CELAH 2: Kang Udin menatap penonton langsung — soal kepercayaan: percaya mantan pemabuk, atau bendahara dermawan? Nada naik di akhir.",
+   "pause_before": 0.12,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 11,
+   "speaker": "bu_ratna",
+   "voice": "id_female_ratna",
+   "voice_id": "ByhtTqAIWVBpr3VOqHjx",
+   "model": "eleven_v3",
+   "emotion": "sarcastic",
+   "energy": 4,
+   "pace": "fast",
+   "intent": "Bu Ratna di ambang pintu, senyum mengejek — teori salah diucapkan eksplisit: Kang Udin mantan pemabuk, siapa yang mau percaya? Tajam dan meremehkan.",
+   "pause_before": 0.12,
+   "beats": [],
+   "tags": [
+    "snorts"
+   ],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 12,
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+   "model": "eleven_v3",
+   "emotion": "curious",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "RECALL Ep1 (pengecualian TUNING v5 yang dibolehkan): narator bertanya, kamera turun ke baju BIRU — penonton MELIHAT jawabannya sebelum Adi mengucapkannya.",
+   "pause_before": 0.12,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 13,
+   "speaker": "adi",
+   "voice": "id_male_casual",
+   "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+   "model": "eleven_v3",
+   "emotion": "authority",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Adi singkat dan yakin — menunjuk bajunya sendiri: biru, bukan merah.",
+   "pause_before": 0.08,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 14,
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+   "model": "eleven_v3",
+   "emotion": "realization",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Narator SENGAJA dua fakta berdampingan tanpa kata 'palsu'/'bohong' — ada yang bilang merah, foto warga menunjukkan biru. Penonton yang menyimpulkan.",
+   "pause_before": 0.25,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 15,
+   "speaker": "adi",
+   "voice": "id_male_casual",
+   "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+   "model": "eleven_v3",
+   "emotion": "curious",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "CELAH 3 / CTA: Adi menatap tasbih di tangannya, lalu ke kamera — satu pertanyaan yang menyebut bukti, tanpa fakta baru.",
+   "pause_before": 0.12,
+   "beats": [],
+   "tags": [
+    "sighs"
+   ],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 16,
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+   "model": "eleven_v3",
+   "emotion": "neutral_narration",
+   "energy": 2,
+   "pace": "slow",
+   "intent": "Narator VO menutup: sidang warga tinggal dua hari lagi, tasbih ini masih buram — lalu freeze push-in tasbih 2,5 dtk tanpa kata.",
+   "pause_before": 0.1,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.5
+   }
+  }
+ ],
+ "restitch": {
+  "method": "remake (penutup commit 27bd4a2): raw 65,22 dtk -> restitch dgn gap visual Fase 1 (base 0,30 + macro 2,5 + freeze 2,5; raw gap > target dipertahankan: L5->L6 0,63, L7->L8 0,68, L11->L12 0,45, L15->L16 0,78)",
+  "total_s": 71.86666666666666,
+  "total_frames": 2156,
+  "last_word_end_s": 69.3657,
+  "voice_wav_s": 71.86666666666666,
+  "wps_real": 2.09,
+  "agent": "muse"
+ }
+}

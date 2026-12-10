@@ -1138,7 +1138,13 @@ export const bodyFront = (p: Pen, outfit: Outfit, opts: FrontOpts = {}) => {
     for (const [side, ph] of [[-1, 0], [1, 0.5]] as const) {
       const sVal = Math.sin(two * (phase + ph));
       const up = Math.max(0, sVal) * L;
-      const strideX = running ? Math.cos(two * (phase + ph)) * 24 * u : 0;
+      // [WALK_STRIDE_ZERO] root fix 2026-12-11 (MUS, Ep2 tasbih-yang-buram):
+      // walk branch was 0 — the foot only lifted, never swung forward, so
+      // every walk read as a shuffle (qa_text_checks FAILs every episode
+      // unconditionally). Walk gets half the run amplitude (12u vs 24u,
+      // same phase as the lift: lift walk = 0.65x run, stride walk = 0.5x
+      // run) — a clear forward swing, not a shuffle, not a run.
+      const strideX = running ? Math.cos(two * (phase + ph)) * 24 * u : mode === "walk" ? Math.cos(two * (phase + ph)) * 12 * u : 0;
       const hx = 300 + side * 15 * u, fx = 300 + side * 22 * u + strideX, fy = sole - 4 * u - up;
       const kneeBend = running ? 18 * u + up * 0.35 : 1.5 * u + up * 0.16;
       const k: P2 = [(hx + fx) / 2 + side * kneeBend, (hipY + fy) / 2 - up * (running ? 0.22 : 0.08)];
