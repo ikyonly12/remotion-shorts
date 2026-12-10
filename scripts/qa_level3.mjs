@@ -131,6 +131,21 @@ function run(cmd, args, opts = {}) {
   });
 }
 
+function makeLevel3TempDir(slug) {
+  // Temp frames MUST live on the big disk (REPO_ROOT/out, gitignored),
+  // NEVER on /tmp: /tmp is a 512M tmpfs on this VM and a 12-frame run
+  // died on frame 12 with ENOSPC (2026-12-10, rerun proc_ad28356c4439).
+  // Fail fast when < 2GB is free on that filesystem.
+  const parent = path.join(REPO_ROOT, "out");
+  fs.mkdirSync(parent, { recursive: true });
+  const st = fs.statfsSync(parent);
+  const freeBytes = st.bavail * st.bsize;
+  if (freeBytes < 2 * 1024 ** 3) {
+    throw new Error(`[QA_LEVEL3] disk low on ${parent}: ${(freeBytes / 1024 ** 2).toFixed(0)}MB free (< 2GB) — refusing to render`);
+  }
+  return fs.mkdtempSync(path.join(parent, `qa-level3-tmp-${slug}-`));
+}
+
 function findChromium() {
   const cache = path.join(os.homedir(), ".cache", "ms-playwright");
   const cands = [];
@@ -274,16 +289,18 @@ export async function runProofRender({ slug, comp, scale = 0.5, withDiffs = fals
   const renderFrames = withDiffs
     ? [...new Set(frames.flatMap((f) => [f, f + 2]))].sort((a, b) => a - b)
     : frames;
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `qa-level3-${slug}-`));
+  const tmpDir = makeLevel3TempDir(slug);
   const prefix = path.join(tmpDir, "pv_");
   console.log(`[QA_LEVEL3] slug=${slug} comp=${compId} scale=${scale} frames=${frames.join(",")}${withDiffs ? " (+2 diff frames)" : ""}`);
-  console.log(`[QA_LEVEL3] temp dir ${tmpDir} — frames are read by program only, deleted after analysis.`);
+  console.log(`[QA_LEVEL3] temp dir ${tmpDir} (big disk, not /tmp tmpfs) — frames are read by program only, deleted after analysis.`);
   const t0 = Date.now();
   let report;
   try {
     const r = await run(process.execPath, [path.join(REPO_ROOT, "scripts", "render-still.mjs"), prefix, renderFrames.join(","), String(scale)], {
       cwd: REPO_ROOT,
-      env: { ...process.env, COMP: compId, AGENT_ID: "muse" },
+      // TMPDIR -> big disk too: the browser profile + node temp files must
+      // not land on the 512M /tmp tmpfs either (same ENOSPC class).
+      env: { ...process.env, COMP: compId, AGENT_ID: "muse", TMPDIR: tmpDir },
       stream: (chunk) => {
         for (const line of chunk.split("\n")) {
           if (/^still /.test(line)) console.log(`[QA_LEVEL3] ${line}`);
