@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 03:58 WIB — Ep1 adi-dituduh-maling FIX S23/S7: SELESAI + proof-stills ulang HIJAU
+
+- HEAD at writing: `27a0901`
+
+VERIFIKASI: pre-viz lokal pv_1617 tasbih TERLIHAT (1549 px coklat), pv_450 kerupuk TERLIHAT (13722 px krem). Proof-stills ulang #1 GAGAL BUKAN karena fix: kedua run (48644122210, 48644122782) bundle fail 'Module not found LampuPosRonda' — Root.tsx di main sudah meregistrasi Ep6 sementara LampuPosRonda.tsx belum ter-commit (race antar-agen); setelah Ep6 commit c3b558a mendarat, proof-stills ulang #2 (run 48644810286 success + 48644811857) 9/9 stills, [QA PASS] pixel checks clean. Cloud s_1617 BARU (1080x1920): loop tasbih coklat jelas di tengah frame di atas lantai serambi + subtitle 'jatuh di lantai,' (17850 px coklat di crop tengah); s_737: kerupuk berserakan jelas (333124 px krem). Warnings QA (bukan fail): s_1617 flat_patch 61% + dof 0.91 (wajar: macro lantai), s_1528/s_1700 flat+dark. Checklist stills_checklist.json BELUM ada (tugas koordinator/render gate, tidak diisi palsu). Residual: breakdown.ts surfaces serambi topY 0.06 (=pusat box, bukan permukaan 0.12) + lantai_aula topY 0.05 (vs permukaan riil 0.10) — tidak dipakai gate support (carrier heroProp yang dipakai), dibiarkan, follow-up opsional. Lock adi-dituduh-maling-fix-s23 dirilis. Render --stage render = tugas koordinator.
+
 ## 2026-12-11 03:55 WIB — Ep6 lampu-pos-ronda: BREAKDOWN_WAIVER + root fix — breakdown 1051 -> 1 residual
 
 - HEAD at writing: `6d7a6d2`
