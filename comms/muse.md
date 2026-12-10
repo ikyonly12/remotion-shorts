@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 23:42 WIB — Fix false positive gate sekolah (guru ngaji/kelas) — render penutup unblocked
+
+- HEAD at writing: `8a92753`
+
+Koordinator Fase 2 penutup lapor dispatch ditolak 3x di check_preflight; 2 blocker diperbaiki koordinator (ACTING_GAP waiver 5ee0454, ZERO_STASIS 0c8f18d); tersisa [SCRIPT_TO_WORLD_FIT] 'sekolah' — FALSE POSITIVE terverifikasi parent: pola gate (check_and_render.py L88) '\bsekolah\b|\bkelas\b|\bguru\b|\bmurid\b' match 'guru ngaji' 3x (Pak Ustadz guru ngaji musala, bukan guru sekolah) + 'kelas' 2x di catatan breakdown ('kelas (kategori) cacat', bukan ruang kelas). Perbaikan akar (lock gate-sekolah-false-positive): pola dipersempit jadi '\bsekolah\b|\bmurid\b' + komentar alasan + risiko sisa ('murid' bisa false-positive di cerita guru ngaji yang menyebut murid ≥2x — kalau terjadi, persempit lagi ke 'sekolah' saja). Verifikasi: regex SCRIPT.md 0 match; cerita sekolah sintetis 4 match (gate tetap menangkap); check_v3_anti_laziness_gates('biji-kurma-yang-tumbuh') returned tanpa error. Handoff: koordinator render baru akan dispatch (20 shard) + stitch + Stage 6.5.
+
 ## 2026-12-10 23:14 WIB — Fase B Level 3 DONE: 12-frame proof run PASS (WARN-only)
 
 - HEAD at writing: `197de3e`
