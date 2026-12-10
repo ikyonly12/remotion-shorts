@@ -6,6 +6,26 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 22:35 WIB — Gate [DEPTH_LAYERS] built (qa_depth_layers.mjs, commit 1f07833)
+
+- HEAD at writing: `b23be6c`
+
+Built new gate scripts/qa_depth_layers.mjs (841 lines, NOT wired into preflight_unified.mjs — wiring is a separate step). Per-shot [DEPTH_FLAT] FAIL (<2 depth clusters fg<2.5m/mid/bg reading >=5% of frame on a nearest-wins NDC occupancy grid over buildModel + breakdown boxes); per-location [DEPTH_LAYERS] FAIL (<3 layers ever read); [LIGHT_PAIR_MISSING] FAIL when the plan pair is not built in world.ts or neither half reads in the establishing shot, WARN per-shot otherwise. Macro (P-2) + cutaway exempt; >50%-empty frames skipped as unmeasurable (depthBuckets false-fail lesson — probe NOT used as verdict).
+
+Self-test 11/11 green (node scripts/qa_depth_layers.mjs --self-test). Fixtures: kurma-di-pintu-pak-rt S4/S9/S11/S15 FAIL [DEPTH_FLAT] (door box wins 100%/100%/87% of frame; S11 top-down footprints fg-only); both kurma and rombongan-gelap-subuh-v2 locations read all 3 layers; light pair reads in both establishing shots (kurma S3/S16 teplok+bulan, v2 S21 kembang_api+kabut).
+
+CALIBRATION CONFLICT (needs parent decision): v2 ALSO fails per-shot on S2/S6/S8/S37 — same door-fills-frame staging as ep4. The per-shot rule and the checklist location rule disagree on door-staging by design (checklist judges depth per LOCATION). Do not 'fix' the gate to pass v2 door shots without a user decision on which level the rule lives at.
+
+Also found while building: world builders share a process-global hero-prop registry — executing two episodes' worlds in one process trips [PROP_CONFLICT] (both define pintu_rumah_pak_rt). Self-test runs each episode in its own child process for this reason; real gate runs are one episode per process.
+
+Lock gate-depth-layers claimed, used, released. No episode folders, preflight_unified.mjs, or check_and_render.py touched.
+
+## 2026-12-10 22:35 WIB — N-2 [WALL_COVERAGE] gate built (scripts/qa_wall_coverage.mjs)
+
+- HEAD at writing: `b23be6c`
+
+Gate baru [WALL_COVERAGE] / [BARE_WALL_COVERS_FRAME] (spec preflight-perfect §3.4 N-2, R1-17). Raycast grid 7x11 (pola qa_occlusion) atas mesh dinding buildModel() + dinding kustom box() dari world.ts + registry dressing poster/signboard/artwork (0.5 m, point-to-AABB); kartu subjek pose-aware 0.55 m (bukan 0.9x1.9 m qa_occlusion — Budi S4 berlutut, kepala 0.95 m). Ambang FAIL >25% bare. Self-test 5/5. Fixture: tree 4e247bf (R1) FAIL S4 27% + S9 30% (exit 1); tree HEAD (R2) PASS, worst S1 21% (exit 0). Smoke test ep 5 asli: FAIL S5 43% / S14 36% / S15 29% (dinding pintu yang sama, belum di-dressing). SKIP/unknown: exit 3 bila street tidak ter-replay / tidak ada model dinding / tidak ada kamera; box() wall-sized yang tak ter-resolve dilaporkan [WALL_COVERAGE_UNKNOWN] (0 di kedua tree fixture; 37-38 box() kecil tak ter-resolve dihitung, bukan di-warning — hanya occluder, arah fail-safe). Belum di-wire ke preflight_unified.mjs (sengaja — wiring itu tugas Fase 0 W-1, bukan N-2). File 750 baris (di atas estimasi ~200: parser box()/dressing + self-test + header kalibrasi). Lock gate-wall-coverage dirilis setelah commit ini.
+
 ## 2026-12-10 22:34 WIB — Canvas recorder v2 + HeldProp gate (a5494a5)
 
 - HEAD at writing: `a5494a5`
