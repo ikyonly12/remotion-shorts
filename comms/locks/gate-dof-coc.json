@@ -1,0 +1,10 @@
+{
+  "area": "gate-dof-coc",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_dof_coc.mjs"
+  ],
+  "since": "2026-12-10T12:34:44Z",
+  "expires": "2026-12-10T15:34:44Z",
+  "note": "P0 gate [DOF_COC]+[FOCUS_TARGET_MISMATCH]: new qa_dof_coc.mjs only (deadline user 1 jam)"
+}
