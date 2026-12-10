@@ -32,7 +32,7 @@
 // (Pak RT)" — brief v5 merumuskan celah ke-3 sebagai gosip warga
 // ("Jangan beli kerupuknya, nanti ketularan maling."); Pak RT tetap
 // muncul dengan perintah deadline (L15) tapi bukan celah yang
-// dihitung. (4) Ep1 script.md memakai tag audio [trembling]/[calm]/
+// dihitung. (4) Ep1 SCRIPT.md memakai tag audio [trembling]/[calm]/
 // [scoffs]/[softly] yang TIDAK ADA di config/audio_tags.allowed —
 // episode ini HANYA memakai tag dari daftar allowed.
 //

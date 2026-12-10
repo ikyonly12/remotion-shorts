@@ -1,7 +1,7 @@
 # BLUEPRINT — Tawaran yang Menghina (Episode 3, season C "Anak yang Difitnah")
 
 - **Slug:** `tawaran-yang-menghina` · **Set:** Warung, sore (SET BARU) · **27 shot · 1997f = 66,57 dtk** @ 30fps · mean shot **2,47 dtk** (RETIME words.json RIIL Fase 2, 2026-12-11)
-- **Sumber:** `story.ts` (SHOTS + cameraFor + DOF_STOPS) + `script.md` (17 line, 153 kata) + `voice/words.json` **RIIL** (voice engineer, 153 kata, audio berakhir 64,68 dtk)
+- **Sumber:** `story.ts` (SHOTS + cameraFor + DOF_STOPS) + `SCRIPT.md` (17 line, 153 kata) + `voice/words.json` **RIIL** (voice engineer, 153 kata, audio berakhir 64,68 dtk)
 - **Zona (6):** Z1 Etalase warung · Z2 Bangku ibu-ibu · Z3 Jalan depan warung (Adi + keranjang) · Z4 Sudut warung (telepon) · Z5 Tanah depan warung (kerupuk jatuh) · Z6 Latar jalan kampung sore (wide penutup)
 - **Zero shake total** (KICKS=[]) · **Light:** golden sore, god rays HANYA dari atas (sunAz 270, sunEl 28) · **Detik 0–3 NOL tulisan** (f0–90)
 
