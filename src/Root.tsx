@@ -29,6 +29,7 @@ import { PakRtYangNulisSendiri, PAK_RT_YANG_NULIS_SENDIRI_FRAMES } from "./serie
 import { BedugBunyiSendiri, BEDUG_BUNYI_SENDIRI_FRAMES } from "./series/bedug-bunyi-sendiri/BedugBunyiSendiri";
 import { KurmaDiPintuPakRt, KURMA_DI_PINTU_PAK_RT_FRAMES } from "./series/kurma-di-pintu-pak-rt/KurmaDiPintuPakRt";
 import { RombonganGelapSubuh, ROMBONGAN_GELAP_SUBUH_FRAMES } from "./series/rombongan-gelap-subuh/RombonganGelapSubuh";
+import { RombonganGelapSubuhV2, ROMBONGAN_GELAP_SUBUH_V2_FRAMES } from "./series/rombongan-gelap-subuh-v2/RombonganGelapSubuhV2";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 import { ScratchStage1 } from "./series/scratch-stage1/ScratchStage1";
 import { ScratchStage2 } from "./series/scratch-stage2/ScratchStage2";
@@ -282,6 +283,14 @@ export const RemotionRoot: React.FC = () => {
 				height={1920}
 			/>
 			<Composition
+				id="RombonganGelapSubuhV2"
+				component={RombonganGelapSubuhV2}
+				durationInFrames={ROMBONGAN_GELAP_SUBUH_V2_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
 				id="CalibrationPBR"
 				component={CalibrationPBR}
 				durationInFrames={CALIBRATION_PBR_FRAMES}
@@ -376,12 +385,3 @@ export const RemotionRoot: React.FC = () => {
 		</>
 	);
 };
-import { RombonganGelapSubuhV2, ROMBONGAN_GELAP_SUBUH_V2_FRAMES } from "./series/rombongan-gelap-subuh-v2/RombonganGelapSubuhV2";
-			<Composition
-				id="RombonganGelapSubuhV2"
-				component={RombonganGelapSubuhV2}
-				durationInFrames={ROMBONGAN_GELAP_SUBUH_V2_FRAMES}
-				fps={30}
-				width={1080}
-				height={1920}
-			/>

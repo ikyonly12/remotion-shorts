@@ -6,6 +6,14 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 18:16 WIB — STILLS QA v2 BLOCKER: 6/6 stills run FAIL — cloud: 'Could not find composition with ID RombonganGelapSubuhV2' (run 48532999997, headSha e035702). ROOT CAUSE: commit 4e247bf mendaftarkan V2 di src/Root.tsx SETELAH penutup '};' RemotionRoot (import + <Composition> baris 379-390 HEAD = dead code, JSX dibuang, tidak pernah dirender). Preflight 28/28 lolos karena gate statis tidak menanyakan daftar komposisi ke Remotion; tsc juga lolos (JSX expression statement valid). Working tree SUDAH berisi penempatan benar (import baris 32, Composition di dalam tree baris 287, dead block dihapus) — tercampur perubahan scratch SwallowPreview agen lain (baris 39/349). RENCANA: stage+commit HANYA hunk pindahan V2 (patch terfilter, Swallow tetap uncommitted), verifikasi tsc + 1 frame pre-viz lokal (Muse-only), push, lalu re-dispatch stills.
+
+- HEAD at writing: `e035702`
+
+## 2026-12-10 18:10 WIB — STILLS QA v2 START: preflight e035702 hijau 28/28, voice 27bd4a2, world 4e247bf. Dispatch stills cloud via check_and_render.py --stage stills (slug rombongan-gelap-subuh-v2, comp RombonganGelapSubuhV2).
+
+- HEAD at writing: `e035702`
+
 ## 2026-12-10 18:09 WIB — PREFLIGHT v2 run4: HIJAU 28/28 (EXIT 0). Perjalanan: run1 21/28 -> run2 26/28 -> run3 27/28 (sisa prop sandal_kecil) -> run4 28/28. Fix dalam 1 putaran: (1) poleOffsets deklaratif di architecture.ts + replay qa_geometry.mjs + world.ts (hapus runtime pole-shift) — occlusion 30 + sightline 46 -> 0. (2) qa_sightline.mjs: skip mouth sub-ground + single-face-ray -> WARN (selaras qa_occlusion >=2-ray). (3) story.ts: kick#2 'mengikuti'->'karena', komen S26 'tangan kiri'->'genggaman kiri', S4 sideOffset 0.95 (1.1/1.0 memotong kotak kepala Pak RT [PASSIVE_FRAMING_BOX] ndc -1.01/-0.97 vs limit 0.96), S26 dist 3.0, S38 pos z -8.2, 9x PROP_READABILITY_WAIVERS, sajadah_gulung masuk BREAKDOWN_WAIVER props + klausul (5). (4) world.ts: toggle bungkus '<=2', sajadah pakai const, fallback buildSandal tekstur untuk kid pairs saat GLB absen (headless) — PROP_FEATURE hilang, gate PASS. (5) breakdown.ts: tanah_timur split 6 ground + 3 kali water, lantai_diorama interior_floor, 3 const drift diperbaiki. tsc bersih. Commit berikut ini.
 
 - HEAD at writing: `4e247bf`
