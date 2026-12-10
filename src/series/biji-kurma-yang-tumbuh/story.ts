@@ -55,14 +55,13 @@
 // (6) CTA 1 pertanyaan menyebut bukti (L18: tiga biji → tiga tunas →
 // biji keempat), tanpa fakta baru.
 //
-// TIMING — ESTIMASI Fase 1 (2654f = 88,47 dtk; retime dari words.json
-// RIIL di Fase 2): 19 line, 154 kata script (157 entri aligner incl.
+// TIMING — RIIL Fase 2 (2670f = 89,00 dtk; retime dari words.json
+// RIIL take 1 restitched, 2026-12-10): 19 line, 154 kata script (157 entri aligner incl.
 // 3 token "—" mandiri, preseden remake), 35 shot, 21 beat (19 line +
 // 2 beat visual tanpa kata: beat 5 macro tunas + beat 10 ngumpet;
 // kotak macro S32 + flash S35 menempel pada beat 20/21). Mean shot
-// 2,53 dtk (band channel 2,5–3,0). Shot terpanjang 150f (5,00 dtk,
-// S25 ekor cutaway + S11 teori). WPS estimasi 1,81 (154 kata / span
-// suara 85,10 dtk) — di bawah gate 2,3, waiver di bawah. Jeda visual
+// 2,54 dtk (band channel 2,5–3,0). Shot terpanjang 197f (6,57 dtk,
+// S25 ekor cutaway). WPS riil 1,73 (154 kata / 89,00 dtk) — di bawah gate 2,3, waiver di bawah. Jeda visual
 // SENGAJA: macro tunas 3,0 + ngumpet 2,5 + ekor cutaway 1,5 + kotak
 // macro 2,0 + flash sangkar 3,0 dtk + jeda base antar-line 17×0,3 dtk.
 //
@@ -166,7 +165,7 @@ export const MYSTERY = {
 // [ACTING_WPS] WAIVER — per-episode, deklarasi Fase 1 (alasan diajukan
 // ke user bersama cerita ini; preseden ep 2–5 + remake: waiver 2,10 /
 // 2,28 / 2,26 / 2,13 / 1,63):
-// WPS estimasi 1,81 < 2,3 (154 kata / span suara ~85,10 dtk).
+// WPS riil 1,73 < 2,3 (154 kata / 89,00 dtk).
 // Penyebabnya BUKAN narator lambat — narator id_male_doc ~2,6 kata/dtk
 // dan dialog v3 ~1,8 kata/dtk (sama seperti remake) — melainkan ~15 dtk
 // keheningan visual yang SENGAJA: macro tunas 3,0 dtk + ngumpet 2,5 dtk
@@ -182,10 +181,29 @@ export const MYSTERY = {
 // 3,0 dtk supaya kebaca). Rekomendasi koordinator: TERIMA waiver ini.
 // Gate (scripts/qa_voice_acting.py) melaporkan WAIVED dengan alasan
 // ini, bukan PASS diam-diam; wps_min 2,3 di config/voice_direction.json
-// TIDAK diubah. Angka WPS FINAL diukur ulang dari words.json RIIL
-// Fase 2.
+// TIDAK diubah. Angka WPS FINAL diukur dari words.json RIIL
+// Fase 2 (restitched): 1,73.
 export const ACTING_WPS_WAIVER = {
-  reason: "Fase 1 penutup Rajab 2026-12-10 (pitch #1 dipilih user 20:39 WIB; user 13:20 WIB — durasi boleh sampai 120 dtk asal jelas). WPS estimasi 1,81 vs gate 2,3 — gap 0,49. Bukan narator lambat (id_male_doc ~2,6 kata/dtk, dialog v3 ~1,8 kata/dtk, sama seperti remake): ~15 dtk keheningan visual SENGAJA — macro tunas 3,0 + ngumpet 2,5 + ekor cutaway 1,5 + kotak macro 2,0 + flash sangkar 3,0 + jeda base antar-line — adalah perbaikan keterbacaan clue (macro ≥2,5–3,0 dtk, teks hadits ≥5 dtk, aksi 3–5 dtk). Menambah kata filler = telling-over-showing lagi; memangkas visual = membatalkan perbaikan. Preseden ep 2 (2,10), ep 3 (2,28), ep 4 (2,26), ep 5 (2,13), remake (1,63).",
+  reason: "Fase 1 penutup Rajab 2026-12-10 (pitch #1 dipilih user 20:39 WIB; user 13:20 WIB — durasi boleh sampai 120 dtk asal jelas). WPS riil 1,73 vs gate 2,3 — gap 0,57. Bukan narator lambat (id_male_doc ~2,6 kata/dtk, dialog v3 ~1,8 kata/dtk, sama seperti remake): ~15 dtk keheningan visual SENGAJA — macro tunas 3,0 + ngumpet 2,5 + ekor cutaway 1,5 + kotak macro 2,0 + flash sangkar 3,0 + jeda base antar-line — adalah perbaikan keterbacaan clue (macro ≥2,5–3,0 dtk, teks hadits ≥5 dtk, aksi 3–5 dtk). Menambah kata filler = telling-over-showing lagi; memangkas visual = membatalkan perbaikan. Preseden ep 2 (2,10), ep 3 (2,28), ep 4 (2,26), ep 5 (2,13), remake (1,63).",
+};
+
+
+// [VARIETY — FINALE CONTINUITY] — keputusan parent 2026-12-10 (bukan
+// silent pass): HOOK cold_dialogue + NARRATOR id_male_doc SAMA dengan
+// rombongan-gelap-subuh-v2 DENGAN SENGAJA — episode ini penutup Rajab
+// yang MEMBUKA jawaban misteri remake di detik 1-2 DALAM GAMBAR
+// (struktur serial: finale melanjutkan episode sebelumnya, bukan
+// mengulang). Gate qa_story_variety.mjs saat ini hanya mengenal
+// `remake_of` (FORMAT.json) sebagai exemption — koordinator workflow
+// baru me-wire `finale_of` dengan pola yang sama (keputusan D remake).
+// Sampai gate di-wire, [HOOK_REPEAT] + [NARRATOR_VOICE_REPEAT]
+// terhadap rombongan-gelap-subuh-v2 DILAPORKAN sebagai FINALE-EXEMPT
+// beralasan, bukan PASS diam-diam dan bukan FAIL yang memblokir
+// render. Mengubah hook/narator = memutus kontinuitas finale yang
+// user setujui (pitch #1, 20:39 WIB; cerita APPROVED 22:15 WIB).
+export const FINALE_CONTINUITY = {
+  finale_of: "rombongan-gelap-subuh-v2",
+  reason: "Penutup Rajab (series_part 6): pembuka WAJIB replay jawaban misteri remake (Pak Ustadz) dalam gambar detik 1-2 + narator yang sama menjaga kontinuitas suara finale. Bukan pengulangan template — template similarity 0,51 (di bawah 0,60) setelah L14 dipecah.",
 };
 
 // [BREAKDOWN_WAIVER] — dideklarasikan SETELAH qa_breakdown pertama (2026-12-10,
@@ -205,7 +223,7 @@ export const BREAKDOWN_WAIVER = {
   props: ["musala", "tasbih_tua", "pintu_rumah_pak_rt"],
 };
 
-// [CHANNEL_RUNTIME] — TIDAK ADA waiver di sini (runtime 88,47 dtk
+// [CHANNEL_RUNTIME] — TIDAK ADA waiver di sini (runtime 89,00 dtk
 // LOLOS band channel 50–120 dtk; config plafon 120 dtk per keputusan
 // (A) remake — lihat SCRIPT.md §Rekonsiliasi).
 
@@ -227,7 +245,7 @@ export const TASBIH_POS: [number, number, number] = [-5.2, 2.9, -17.5];
 export const SANGKAR_POS: [number, number, number] = [3.2, 2.0, -3.0];
 export const PAPAN_JARIYAH_POS: [number, number, number] = [0, 1.2, -1.9];
 
-export const TOTAL = 2654; // 88,47 dtk @ 30fps (ESTIMASI Fase 1 — retime dari words.json RIIL di Fase 2; 154 kata script / 157 entri aligner incl. 3 token "—", mean shot 2,53 dtk)
+export const TOTAL = 2670; // 89,00 dtk @ 30fps (RIIL Fase 2 — retime dari words.json RIIL di Fase 2; 154 kata script / 157 entri aligner incl. 3 token "—", mean shot 2,54 dtk)
 export const TOTAL_FRAMES = TOTAL;
 export const WORDS = rawWords as WordTiming[];
 
@@ -242,41 +260,41 @@ export const SHOT_BEATS: Record<number, number> = {
 };
 
 export const SHOTS: ShotSpec[] = [
-  { id: 1, a: 0, b: 70, light: "golden", scene: "musala_pagi", subject: "pak_rt" },
-  { id: 2, a: 70, b: 115, light: "golden", scene: "musala_pagi", subject: "pak_ustadz", transition: "dissolve", dissolveFrames: 12 },
-  { id: 3, a: 115, b: 172, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 4, a: 172, b: 272, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 5, a: 272, b: 305, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 6, a: 305, b: 397, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 7, a: 397, b: 487, light: "golden", scene: "musala_pagi", subject: "tunas_kurma", transition: "dissolve", dissolveFrames: 12 },
-  { id: 8, a: 487, b: 545, light: "golden", scene: "musala_pagi", subject: "tunas_kurma", transition: "dissolve", dissolveFrames: 8 },
-  { id: 9, a: 545, b: 600, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 10, a: 600, b: 690, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 11, a: 690, b: 759, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 12, a: 759, b: 849, light: "golden", scene: "musala_pagi", subject: "tunas_kurma", transition: "dissolve", dissolveFrames: 12 },
-  { id: 13, a: 849, b: 920, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 14, a: 920, b: 958, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 15, a: 958, b: 1033, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 16, a: 1033, b: 1111, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 17, a: 1111, b: 1180, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 18, a: 1180, b: 1237, light: "golden", scene: "musala_pagi", subject: "budi", transition: "dissolve", dissolveFrames: 12 },
-  { id: 19, a: 1237, b: 1326, light: "golden", scene: "musala_pagi", subject: "botol_air_lubang", transition: "dissolve", dissolveFrames: 12 },
-  { id: 20, a: 1326, b: 1395, light: "golden", scene: "musala_pagi", subject: "tunas_kurma", transition: "dissolve", dissolveFrames: 12 },
-  { id: 21, a: 1395, b: 1428, light: "golden", scene: "musala_pagi", subject: "tunas_kurma", transition: "dissolve", dissolveFrames: 8 },
-  { id: 22, a: 1428, b: 1520, light: "golden", scene: "musala_pagi", subject: "pak_ustadz", transition: "dissolve", dissolveFrames: 12 },
-  { id: 23, a: 1520, b: 1620, light: "golden", scene: "musala_pagi", subject: "pak_ustadz", transition: "dissolve", dissolveFrames: 8 },
-  { id: 24, a: 1620, b: 1720, light: "day", scene: "cutaway_jariyah", subject: "papan_jariyah", transition: "dissolve", dissolveFrames: 12 },
-  { id: 25, a: 1720, b: 1870, light: "day", scene: "cutaway_jariyah", subject: "papan_jariyah", transition: "dissolve", dissolveFrames: 8 },
-  { id: 26, a: 1870, b: 1970, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 27, a: 1970, b: 2063, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 28, a: 2063, b: 2140, light: "golden", scene: "musala_pagi", subject: "tunas_kurma", transition: "dissolve", dissolveFrames: 12 },
-  { id: 29, a: 2140, b: 2199, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 30, a: 2199, b: 2280, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 31, a: 2280, b: 2358, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 32, a: 2358, b: 2418, light: "golden", scene: "musala_pagi", subject: "kotak_loteng", transition: "dissolve", dissolveFrames: 12 },
-  { id: 33, a: 2418, b: 2500, light: "golden", scene: "musala_pagi", subject: "tunas_kurma", transition: "dissolve", dissolveFrames: 12 },
-  { id: 34, a: 2500, b: 2565, light: "golden", scene: "musala_pagi", subject: "tunas_kurma", transition: "dissolve", dissolveFrames: 8 },
-  { id: 35, a: 2565, b: 2654, light: "golden", scene: "musala_pagi", subject: "sangkar_burung", transition: "dissolve", dissolveFrames: 12 },
+  { id: 1, a: 0, b: 119, light: "golden", scene: "musala_pagi", subject: "pak_rt" },
+  { id: 2, a: 119, b: 163, light: "golden", scene: "musala_pagi", subject: "pak_ustadz", transition: "dissolve", dissolveFrames: 12 },
+  { id: 3, a: 163, b: 218, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 4, a: 218, b: 313, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 5, a: 313, b: 362, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 6, a: 362, b: 444, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 7, a: 444, b: 533, light: "golden", scene: "musala_pagi", subject: "tunas_kurma", transition: "dissolve", dissolveFrames: 12 },
+  { id: 8, a: 533, b: 594, light: "golden", scene: "musala_pagi", subject: "tunas_kurma", transition: "dissolve", dissolveFrames: 8 },
+  { id: 9, a: 594, b: 652, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 10, a: 652, b: 712, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 11, a: 712, b: 757, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 12, a: 757, b: 839, light: "golden", scene: "musala_pagi", subject: "tunas_kurma", transition: "dissolve", dissolveFrames: 12 },
+  { id: 13, a: 839, b: 901, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 14, a: 901, b: 934, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 15, a: 934, b: 1009, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 16, a: 1009, b: 1101, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 17, a: 1101, b: 1171, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 18, a: 1171, b: 1229, light: "golden", scene: "musala_pagi", subject: "budi", transition: "dissolve", dissolveFrames: 12 },
+  { id: 19, a: 1229, b: 1329, light: "golden", scene: "musala_pagi", subject: "botol_air_lubang", transition: "dissolve", dissolveFrames: 12 },
+  { id: 20, a: 1329, b: 1398, light: "golden", scene: "musala_pagi", subject: "tunas_kurma", transition: "dissolve", dissolveFrames: 12 },
+  { id: 21, a: 1398, b: 1431, light: "golden", scene: "musala_pagi", subject: "tunas_kurma", transition: "dissolve", dissolveFrames: 8 },
+  { id: 22, a: 1431, b: 1512, light: "golden", scene: "musala_pagi", subject: "pak_ustadz", transition: "dissolve", dissolveFrames: 12 },
+  { id: 23, a: 1512, b: 1600, light: "golden", scene: "musala_pagi", subject: "pak_ustadz", transition: "dissolve", dissolveFrames: 8 },
+  { id: 24, a: 1600, b: 1700, light: "day", scene: "cutaway_jariyah", subject: "papan_jariyah", transition: "dissolve", dissolveFrames: 12 },
+  { id: 25, a: 1700, b: 1897, light: "day", scene: "cutaway_jariyah", subject: "papan_jariyah", transition: "dissolve", dissolveFrames: 8 },
+  { id: 26, a: 1897, b: 2025, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 27, a: 2025, b: 2145, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 28, a: 2145, b: 2215, light: "golden", scene: "musala_pagi", subject: "tunas_kurma", transition: "dissolve", dissolveFrames: 12 },
+  { id: 29, a: 2215, b: 2268, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 30, a: 2268, b: 2330, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 31, a: 2330, b: 2388, light: "golden", scene: "musala_pagi", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 32, a: 2388, b: 2448, light: "golden", scene: "musala_pagi", subject: "kotak_loteng", transition: "dissolve", dissolveFrames: 12 },
+  { id: 33, a: 2448, b: 2522, light: "golden", scene: "musala_pagi", subject: "tunas_kurma", transition: "dissolve", dissolveFrames: 12 },
+  { id: 34, a: 2522, b: 2581, light: "golden", scene: "musala_pagi", subject: "tunas_kurma", transition: "dissolve", dissolveFrames: 8 },
+  { id: 35, a: 2581, b: 2670, light: "golden", scene: "musala_pagi", subject: "sangkar_burung", transition: "dissolve", dissolveFrames: 12 },
 ];
 
 export const KICKS: Kick[] = [
@@ -285,47 +303,47 @@ export const KICKS: Kick[] = [
   // pre-viz, jangan naikkan amp membabi buta tanpa cek. Timing: kick
   // TIDAK BOLEH ketutup dissolve dan TIDAK BOLEH mulai <10 frame sebelum
   // akhir video.
-  { t: 1.03, amp: 0.04, dur: 6, motivation: "Hook: Pak RT sadar sosok berlantera itu Pak Ustadz — kamera menghentak untuk menjual keterkejutan itu." }, // Punch: "Ternyata... Pak Ustadz?!" — S1 (f31, tidak ada dissolve masuk S1)
-  { t: 24.6, amp: 0.05, dur: 7, motivation: "Tebakan salah: Pak RT yakin ada yang ngerebut tanah musala — kamera menghentak karena yakinnya, tepat sebelum gambar membantahnya." }, // Punch: "patok batas!" — S11 (f738, sesudah dissolve masuk S11 berakhir f702)
-  { t: 38.0, amp: 0.05, dur: 7, motivation: "Arc beat: Pak RT bawa garam lalu BERHENTI SENDIRI — kamera menghentak mengikuti reaksi sadarnya, bukan hantu, tanaman." }, // Punch: "Eh, nggak" — S17 (f1140, sesudah dissolve masuk S17 berakhir f1123)
+  { t: 1.17, amp: 0.04, dur: 6, motivation: "Hook: Pak RT sadar sosok berlantera itu Pak Ustadz — kamera menghentak untuk menjual keterkejutan itu." }, // Punch: "Ternyata... Pak Ustadz?!" — S1 (f35, tidak ada dissolve masuk S1)
+  { t: 24.53, amp: 0.05, dur: 7, motivation: "Tebakan salah: Pak RT yakin ada yang ngerebut tanah musala — kamera menghentak karena yakinnya, tepat sebelum gambar membantahnya." }, // Punch: "patok batas!" — S11 (f736, sesudah dissolve masuk S11 berakhir f720)
+  { t: 37.67, amp: 0.05, dur: 7, motivation: "Arc beat: Pak RT bawa garam lalu BERHENTI SENDIRI — kamera menghentak mengikuti reaksi sadarnya, bukan hantu, tanaman." }, // Punch: "Eh, nggak" — S17 (f1130, sesudah dissolve masuk S17 berakhir f1113)
 ];
 
 export const DOF_STOPS: DofStop[] = [
   { f: 0, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.45, PAK_RT_DOOR[2]] }, // S1 deep fajar
-  { f: 70, cInf: 9.0, focus: () => [PAK_USTADZ_POS[0], 1.4, PAK_USTADZ_POS[2]] }, // S2 Pak Ustadz senyum
-  { f: 115, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.35, PAK_RT_DOOR[2]] }, // S3 Pak RT mendengar
-  { f: 172, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.35, PAK_RT_DOOR[2]] }, // S4 chuckles CU
-  { f: 272, cInf: 9.0, focus: () => [PAK_RT_TUNAS[0], 1.2, PAK_RT_TUNAS[2]] }, // S5 look tunas
-  { f: 305, cInf: 9.0, focus: () => [PAK_RT_TUNAS[0], 1.2, PAK_RT_TUNAS[2]] }, // S6 gasp tunas
-  { f: 397, cInf: 7.0, focus: () => [TUNAS_POS[0], 0.15, TUNAS_POS[2]] }, // S7 macro tunas
-  { f: 487, cInf: 7.0, focus: () => [TUNAS_POS[0], 0.3, TUNAS_POS[2]] }, // S8 macro rafia
-  { f: 545, cInf: 9.0, focus: () => [PAK_RT_TUNAS[0], 1.3, PAK_RT_TUNAS[2]] }, // S9 react
-  { f: 600, cInf: 9.0, focus: () => [PAK_RT_TUNAS[0], 1.3, PAK_RT_TUNAS[2]] }, // S10 teori MCU
-  { f: 690, cInf: 10.0, focus: () => [PAK_RT_TUNAS[0], 1.0, PAK_RT_TUNAS[2]] }, // S11 teori wider
-  { f: 759, cInf: 7.0, focus: () => [-2.4, 0.15, -14.35] }, // S12 tanah basah macro — DIPERBAIKI: titik tengah tunas–tanah basah (target lama menaruh anchor tunas di luar frustum)
-  { f: 849, cInf: 9.0, focus: () => [PAK_RT_TUNAS[0], 1.2, PAK_RT_TUNAS[2]] }, // S13 meteran MCU
-  { f: 920, cInf: 7.0, focus: () => [-1.6, 0.8, -14.2] }, // S14 meteran CU
-  { f: 958, cInf: 10.0, focus: () => [PAK_RT_NGUMPET[0], 1.0, PAK_RT_NGUMPET[2]] }, // S15 ngumpet wide
-  { f: 1033, cInf: 9.0, focus: () => [PAK_RT_NGUMPET[0], 0.9, PAK_RT_NGUMPET[2]] }, // S16 ketiduran
-  { f: 1111, cInf: 9.0, focus: () => [PAK_RT_NGUMPET[0], 1.1, PAK_RT_NGUMPET[2]] }, // S17 bangun
-  { f: 1180, cInf: 9.0, focus: () => [BUDI_POS[0], 1.0, BUDI_POS[2]] }, // S18 Budi siram
-  { f: 1237, cInf: 7.0, focus: () => [BOTOL_POS[0], 0.1, BOTOL_POS[2]] }, // S19 macro botol
-  { f: 1326, cInf: 7.0, focus: () => [TUNAS_POS[0], 0.2, TUNAS_POS[2]] }, // S20 macro rafia
-  { f: 1395, cInf: 7.0, focus: () => [TUNAS_POS[0], 0.2, TUNAS_POS[2]] }, // S21 macro rafia replay
-  { f: 1428, cInf: 9.0, focus: () => [PAK_USTADZ_POS[0], 1.4, PAK_USTADZ_POS[2]] }, // S22 Pak Ustadz MCU
-  { f: 1520, cInf: 10.0, focus: () => [PAK_USTADZ_POS[0], 1.4, PAK_USTADZ_POS[2]] }, // S23 Pak Ustadz wider
-  { f: 1620, cInf: 8.5, focus: () => [PAPAN_JARIYAH_POS[0], 1.2, PAPAN_JARIYAH_POS[2]] }, // S24 cutaway 1
-  { f: 1720, cInf: 8.5, focus: () => [PAPAN_JARIYAH_POS[0], 1.2, PAPAN_JARIYAH_POS[2]] }, // S25 cutaway 2
-  { f: 1870, cInf: 9.0, focus: () => [PAK_RT_TANAM[0], 0.8, PAK_RT_TANAM[2]] }, // S26 menanam MCU
-  { f: 1970, cInf: 7.0, focus: () => [PAK_RT_TANAM[0], 0.5, PAK_RT_TANAM[2]] }, // S27 tangan menanam
-  { f: 2063, cInf: 10.0, focus: () => [-2.0, 1.0, -14.5] }, // S28 tunas wide
-  { f: 2140, cInf: 9.0, focus: () => [PAK_RT_TUNAS[0], 1.3, PAK_RT_TUNAS[2]] }, // S29 RT + Budi
-  { f: 2199, cInf: 9.0, focus: () => [PAK_RT_TUNAS[0], 1.4, PAK_RT_TUNAS[2]] }, // S30 menengadah
-  { f: 2280, cInf: 9.0, focus: () => [-3.5, 2.0, -17.0] }, // S31 menengadah tighter
-  { f: 2358, cInf: 7.0, focus: () => [KOTAK_POS[0], 2.6, KOTAK_POS[2]] }, // S32 kotak macro
-  { f: 2418, cInf: 9.0, focus: () => [-2.0, 1.0, -14.5] }, // S33 freeze CTA
-  { f: 2500, cInf: 9.0, focus: () => [-2.0, 0.8, -14.5] }, // S34 freeze push-in
-  { f: 2565, cInf: 9.0, focus: () => [SANGKAR_POS[0], 2.0, SANGKAR_POS[2]] }, // S35 flash sangkar
+  { f: 119, cInf: 9.0, focus: () => [PAK_USTADZ_POS[0], 1.4, PAK_USTADZ_POS[2]] }, // S2 Pak Ustadz senyum
+  { f: 163, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.35, PAK_RT_DOOR[2]] }, // S3 Pak RT mendengar
+  { f: 218, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.35, PAK_RT_DOOR[2]] }, // S4 chuckles CU
+  { f: 313, cInf: 9.0, focus: () => [PAK_RT_TUNAS[0], 1.2, PAK_RT_TUNAS[2]] }, // S5 look tunas
+  { f: 362, cInf: 9.0, focus: () => [PAK_RT_TUNAS[0], 1.2, PAK_RT_TUNAS[2]] }, // S6 gasp tunas
+  { f: 444, cInf: 7.0, focus: () => [TUNAS_POS[0], 0.15, TUNAS_POS[2]] }, // S7 macro tunas
+  { f: 533, cInf: 7.0, focus: () => [TUNAS_POS[0], 0.3, TUNAS_POS[2]] }, // S8 macro rafia
+  { f: 594, cInf: 9.0, focus: () => [PAK_RT_TUNAS[0], 1.3, PAK_RT_TUNAS[2]] }, // S9 react
+  { f: 652, cInf: 9.0, focus: () => [PAK_RT_TUNAS[0], 1.3, PAK_RT_TUNAS[2]] }, // S10 teori MCU
+  { f: 712, cInf: 10.0, focus: () => [PAK_RT_TUNAS[0], 1.0, PAK_RT_TUNAS[2]] }, // S11 teori wider
+  { f: 757, cInf: 7.0, focus: () => [-2.4, 0.15, -14.35] }, // S12 tanah basah macro — DIPERBAIKI: titik tengah tunas–tanah basah (target lama menaruh anchor tunas di luar frustum)
+  { f: 839, cInf: 9.0, focus: () => [PAK_RT_TUNAS[0], 1.2, PAK_RT_TUNAS[2]] }, // S13 meteran MCU
+  { f: 901, cInf: 7.0, focus: () => [-1.6, 0.8, -14.2] }, // S14 meteran CU
+  { f: 934, cInf: 10.0, focus: () => [PAK_RT_NGUMPET[0], 1.0, PAK_RT_NGUMPET[2]] }, // S15 ngumpet wide
+  { f: 1009, cInf: 9.0, focus: () => [PAK_RT_NGUMPET[0], 0.9, PAK_RT_NGUMPET[2]] }, // S16 ketiduran
+  { f: 1101, cInf: 9.0, focus: () => [PAK_RT_NGUMPET[0], 1.1, PAK_RT_NGUMPET[2]] }, // S17 bangun
+  { f: 1171, cInf: 9.0, focus: () => [BUDI_POS[0], 1.0, BUDI_POS[2]] }, // S18 Budi siram
+  { f: 1229, cInf: 7.0, focus: () => [BOTOL_POS[0], 0.1, BOTOL_POS[2]] }, // S19 macro botol
+  { f: 1329, cInf: 7.0, focus: () => [TUNAS_POS[0], 0.2, TUNAS_POS[2]] }, // S20 macro rafia
+  { f: 1398, cInf: 7.0, focus: () => [TUNAS_POS[0], 0.2, TUNAS_POS[2]] }, // S21 macro rafia replay
+  { f: 1431, cInf: 9.0, focus: () => [PAK_USTADZ_POS[0], 1.4, PAK_USTADZ_POS[2]] }, // S22 Pak Ustadz MCU
+  { f: 1512, cInf: 10.0, focus: () => [PAK_USTADZ_POS[0], 1.4, PAK_USTADZ_POS[2]] }, // S23 Pak Ustadz wider
+  { f: 1600, cInf: 8.5, focus: () => [PAPAN_JARIYAH_POS[0], 1.2, PAPAN_JARIYAH_POS[2]] }, // S24 cutaway 1
+  { f: 1700, cInf: 8.5, focus: () => [PAPAN_JARIYAH_POS[0], 1.2, PAPAN_JARIYAH_POS[2]] }, // S25 cutaway 2
+  { f: 1897, cInf: 9.0, focus: () => [PAK_RT_TANAM[0], 0.8, PAK_RT_TANAM[2]] }, // S26 menanam MCU
+  { f: 2025, cInf: 7.0, focus: () => [PAK_RT_TANAM[0], 0.5, PAK_RT_TANAM[2]] }, // S27 tangan menanam
+  { f: 2145, cInf: 10.0, focus: () => [-2.0, 1.0, -14.5] }, // S28 tunas wide
+  { f: 2215, cInf: 9.0, focus: () => [PAK_RT_TUNAS[0], 1.3, PAK_RT_TUNAS[2]] }, // S29 RT + Budi
+  { f: 2268, cInf: 9.0, focus: () => [PAK_RT_TUNAS[0], 1.4, PAK_RT_TUNAS[2]] }, // S30 menengadah
+  { f: 2330, cInf: 9.0, focus: () => [-3.5, 2.0, -17.0] }, // S31 menengadah tighter
+  { f: 2388, cInf: 7.0, focus: () => [KOTAK_POS[0], 2.6, KOTAK_POS[2]] }, // S32 kotak macro
+  { f: 2448, cInf: 9.0, focus: () => [-2.0, 1.0, -14.5] }, // S33 freeze CTA
+  { f: 2522, cInf: 9.0, focus: () => [-2.0, 0.8, -14.5] }, // S34 freeze push-in
+  { f: 2581, cInf: 9.0, focus: () => [SANGKAR_POS[0], 2.0, SANGKAR_POS[2]] }, // S35 flash sangkar
 ];
 
 export function cameraFor(shotId: number, f: number): Cam {
@@ -334,7 +352,7 @@ export function cameraFor(shotId: number, f: number): Cam {
 
   switch (shotId) {
     case 1:
-      // S1 HOOK REPLAY FAJAR (f0-70): fajar pecah — Pak RT foreground
+      // S1 HOOK REPLAY FAJAR (f0-119): fajar pecah — Pak RT foreground
       // di pintu (terkejut), sosok berlantera di belakang barisan di
       // ujung jalan membuka lenteranya. L1: "[gasps] Ternyata... Pak
       // Ustadz?!" + teks layar "TERNYATA... PAK USTADZ?!" + overlay
@@ -346,7 +364,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.1, fovDelta: -0.5 },
       );
     case 2:
-      // S2 Pak Ustadz senyum CU (f70-115): L2 narator VO — "Kemarin
+      // S2 Pak Ustadz senyum CU (f119-163): L2 narator VO — "Kemarin
       // banyak yang nebak hantu... ternyata Pak Ustadz." Wajah teduh,
       // lentera hangat di tangan (2D HeldProp + PointLight).
       return driftCam(
@@ -355,18 +373,18 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 3:
-      // S3 Pak RT mendengar (f115-172): L2 berlanjut — Pak RT di pintu
+      // S3 Pak RT mendengar (f163-218): L2 berlanjut — Pak RT di pintu
       // menoleh ke arah musala, senyum malu mulai muncul. Perubahan
       // ukuran shot di tengah line = perubahan visual tiap ~3 dtk.
       return speakerCloseShot({ speakerBase: PAK_RT_DOOR, dist: 2.6, fov: 42, sideOffset: -0.8, progress: u, t: f });
     case 4:
-      // S4 Pak RT chuckles CU (f172-272): L3 komedi — "[chuckles] Saya
+      // S4 Pak RT chuckles CU (f218-313): L3 komedi — "[chuckles] Saya
       // siapin garam... ternyata guru ngaji!" — CU, ejek diri. Kamera
       // 35° timur-selatan (3/4 view). Garam TIDAK terlihat (sudah
       // disimpan — leluconnya di kata, bukan di prop).
       return speakerCloseShot({ speakerBase: PAK_RT_DOOR, dist: 2.8, fov: 40, sideOffset: 1.2, progress: u, t: f });
     case 5:
-      // S5 LOOK tunas (f272-305): Pak RT pulang dari musala, berhenti
+      // S5 LOOK tunas (f313-362): Pak RT pulang dari musala, berhenti
       // di depan tunas — menoleh, mata membesar. L4 mulai: "[gasps]
       // Ini... pohon apa?!" — look, SEBELUM seen. (Pak RT pindah dari
       // pintu ke tunas OFF-SCREEN selama dissolve S4→S5.)
@@ -376,12 +394,12 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 6:
-      // S6 GASP tunas tighter (f305-397): L4 berlanjut — "Siapa yang
+      // S6 GASP tunas tighter (f362-444): L4 berlanjut — "Siapa yang
       // nanam ini?!" — tighter CU, tunas hijau masuk tepi bawah frame.
       // Teks layar "SIAPA YANG NANAM INI?!".
       return speakerCloseShot({ speakerBase: PAK_RT_TUNAS, dist: 2.2, fov: 40, progress: u, t: f });
     case 7:
-      // S7 MACRO tunas + rafia (f397-487, 3,0 dtk, TANPA KATA): Clue 1
+      // S7 MACRO tunas + rafia (f444-533, 3,0 dtk, TANPA KATA): Clue 1
       // terbaca — tiga tunas hijau berbaris rapih, masing-masing
       // ditandai tali rafia warna-warni. L-035: TIDAK ADA aktor di
       // antara kamera macro dan tunas. Penonton kenal rafia itu dari
@@ -392,7 +410,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 8:
-      // S8 macro rafia (f487-545): L5 narator VO — "Tiga tunas hijau
+      // S8 macro rafia (f533-594): L5 narator VO — "Tiga tunas hijau
       // berbaris rapih, ditandai tali rafia warna-warni." — macro
       // bergeser ke tali rafia (sudut beda dari S7).
       return driftCam(
@@ -401,11 +419,11 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 9:
-      // S9 REACT Pak RT (f545-600): L5 berlanjut — Pak RT jongkok di
+      // S9 REACT Pak RT (f594-652): L5 berlanjut — Pak RT jongkok di
       // samping tunas, menyipitkan mata, jari menunjuk barisan tunas.
       return speakerCloseShot({ speakerBase: PAK_RT_TUNAS, dist: 3.0, fov: 46, headHeight: 1.15, progress: u, t: f }); // DIPERBAIKI 2026-12-10: dist 3.0/fov 46 supaya S9→S10 (CU) terbaca ×1,7 (sebelumnya ×1,29)
     case 10:
-      // S10 TEORI CU (f600-690): L6 TEORI PERTAMA, diucapkan eksplisit:
+      // S10 TEORI CU (f652-712): L6 TEORI PERTAMA, diucapkan eksplisit:
       // "Ada yang mau ngerebut tanah musala! Ini patok batas!" — CU
       // ketat dari sisi berlawanan (sideOffset -1.0), yakin. Teori ini
       // yang akan dibatalkan Clue 2. DIPERBAIKI 2026-12-10: S9→S10
@@ -413,7 +431,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       // + fov 38 + sisi berlawanan.
       return speakerCloseShot({ speakerBase: PAK_RT_TUNAS, dist: 1.85, fov: 38, sideOffset: -1.0, progress: u, t: f });
     case 11:
-      // S11 TEORI wider (f690-759): wider — barisan tunas di foreground
+      // S11 TEORI wider (f712-757): wider — barisan tunas di foreground
       // bawah frame, Pak RT di belakangnya menunjuk. L6 berlanjut.
       // Gambarnya: teori + "bukti"nya dalam satu frame (yang akan
       // dibaca ulang oleh Clue 2).
@@ -423,7 +441,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 12:
-      // S12 TANAH BASAH macro (f759-849): L7 narator VO — "Tapi
+      // S12 TANAH BASAH macro (f757-839): L7 narator VO — "Tapi
       // tanahnya basah tiap pagi, sebelum Subuh." — macro menunduk ke
       // tanah basah di sekitar tunas (kilau air pagi, god rays).
       return driftCam(
@@ -432,12 +450,12 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 13:
-      // S13 METERAN MCU (f849-920): L8 komedi detektif tanah — "Tanah,
+      // S13 METERAN MCU (f839-901): L8 komedi detektif tanah — "Tanah,
       // kamu saksi! Saya tunggu semalaman!" — Pak RT jongkok, meteran
       // (2D HeldProp) di tangan, mengukur tunas pakai jari.
       return speakerCloseShot({ speakerBase: PAK_RT_TUNAS, dist: 3.0, fov: 46, headHeight: 1.15, progress: u, t: f }); // DIPERBAIKI 2026-12-10: dist 3.0/fov 46 supaya S13→S14 (CU dist 1.85) terbaca ×1,7 — S14 tidak bisa lebih dekat dari floor 1.85
     case 14:
-      // S14 METERAN CU (f920-958): tighter CU Pak RT jongkok (dist 1.7,
+      // S14 METERAN CU (f901-934): tighter CU Pak RT jongkok (dist 1.7,
       // fov 38, sisi berlawanan dari S13) — wajah + tangan memegang
       // meteran (2D HeldProp) di tepi bawah frame, angka meteran
       // terbaca. L8 berlanjut (ekor line). DIPERBAIKI 2026-12-10: macro
@@ -446,7 +464,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       // membingkai pembicara.
       return speakerCloseShot({ speakerBase: PAK_RT_TUNAS, dist: 1.7, fov: 38, headHeight: 1.15, sideOffset: -1.4, progress: u, t: f }); // sideOffset -1.4: sudut vs S13 ~34° (DIPERBAIKI dari 28°)
     case 15:
-      // S15 NGUMPET wide (f958-1033, 2,5 dtk, TANPA KATA): Pak RT
+      // S15 NGUMPET wide (f934-1009, 2,5 dtk, TANPA KATA): Pak RT
       // ngumpet di balik bale bambu, sarung di kepala (komedi VISUAL),
       // mengintip ke arah tunas. Malam berganti pagi di dalam shot
       // (cahaya fajar naik — transisi gelap→terang TERBACA).
@@ -456,12 +474,12 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 16:
-      // S16 KETIDURAN CU (f1033-1111): L9 narator VO (deadpan) — "Pak
+      // S16 KETIDURAN CU (f1009-1101): L9 narator VO (deadpan) — "Pak
       // RT ngumpet semalaman... lalu ketiduran." — CU Pak RT terkulai,
       // sarung melorot menutupi mata. Komedi try/fail.
       return speakerCloseShot({ speakerBase: PAK_RT_NGUMPET, dist: 2.2, fov: 42, headHeight: 1.0, progress: u, t: f });
     case 17:
-      // S17 BANGUN (f1111-1180): L10 ARC BEAT — "[chuckles] Eh, nggak.
+      // S17 BANGUN (f1101-1171): L10 ARC BEAT — "[chuckles] Eh, nggak.
       // Ini bukan hantu. Ini... tanaman." — Pak RT terbangun, melihat
       // Budi menyiram; tangan yang memegang garam (2D HeldProp)
       // BERHENTI di tengah jalan lalu turun. Garam tetap di tangan —
@@ -471,13 +489,13 @@ export function cameraFor(shotId: number, f: number): Cam {
       // terpisah TIDAK muat dalam satu frame 9:16 fov 50, dihitung).
       return speakerCloseShot({ speakerBase: PAK_RT_NGUMPET, dist: 3.0, fov: 46, sideOffset: -1.0, progress: u, t: f }); // DIPERBAIKI 2026-12-10: S16→S17 x1.30 — pull-back saat terbangun (CU terlelap → MS bangun, sisi berlawanan)
     case 18:
-      // S18 BUDI SIRAM CU (f1180-1237): L10 berlanjut — Budi (koko +
+      // S18 BUDI SIRAM CU (f1171-1229): L10 berlanjut — Budi (koko +
       // peci RAPIH) jongkok menyiram tunas dengan botol air, ketawa
       // kecil melihat Pak RT ketiduran. Budi TIDAK bicara (tidak ada
       // suara anak di pool) — pengakuannya lewat narator + visual.
       return speakerCloseShot({ speakerBase: BUDI_POS, dist: 2.4, fov: 42, headHeight: 1.05, progress: u, t: f });
     case 19:
-      // S19 MACRO BOTOL (f1237-1326): L11 narator VO — "Budi datang
+      // S19 MACRO BOTOL (f1229-1329): L11 narator VO — "Budi datang
       // membawa botol air, tutupnya dilubangi." — macro botol air
       // mineral bekas, tutup dilubangi, tetesan air jatuh ke tanah.
       return driftCam(
@@ -486,7 +504,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 20:
-      // S20 MACRO RAFIA (f1326-1395): L12 narator VO — "Rafia itu tali
+      // S20 MACRO RAFIA (f1329-1398): L12 narator VO — "Rafia itu tali
       // bungkusan kurma yang dia sedekahkan." — macro tali rafia di
       // tunas, warna-warni, simpul anak-anak. Clue 2 MEREFRAME Clue 1.
       return driftCam(
@@ -495,7 +513,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 21:
-      // S21 MACRO RAFIA replay (f1395-1428): sudut replay komposisi
+      // S21 MACRO RAFIA replay (f1398-1431): sudut replay komposisi
       // macro bungkusan ep 4 (3 kurma + rafia + label) — penonton
       // MENGENALI tali yang sama. L12 berlanjut (ekor line).
       return driftCam(
@@ -504,14 +522,14 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 22:
-      // S22 PAK USTADZ MCU (f1428-1520): L13 kalimat penutup — "Rajab
+      // S22 PAK USTADZ MCU (f1431-1512): L13 kalimat penutup — "Rajab
       // itu bulan menanam — dan sebulan ini, kampung kita sudah
       // menanam." — MCU teduh, god rays pagi di belakang. 1-2 line
       // Pak Ustadz (id_sesepuh_jawa) — identitasnya SUDAH dibuka di S1,
       // jadi suaranya adalah penutup, bukan pengungkapan.
       return speakerCloseShot({ speakerBase: PAK_USTADZ_POS, dist: 2.6, fov: 40, progress: u, t: f });
     case 23:
-      // S23 PAK USTADZ wider (f1520-1620): wider — Pak Ustadz + Budi +
+      // S23 PAK USTADZ wider (f1512-1600): wider — Pak Ustadz + Budi +
       // tunas dalam satu frame. L13 berlanjut. Gambarnya: yang menanam
       // dan yang ditanam, bersama.
       return driftCam(
@@ -520,7 +538,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 24:
-      // S24 DALIL CUTAWAY part 1 (f1620-1720, mulai 61,0% runtime):
+      // S24 DALIL CUTAWAY part 1 (f1600-1700, mulai 59,9% runtime):
       // L14 narator v2 tenang — "Nabi bersabda: amal manusia terputus
       // kecuali tiga —" — cutawayBrollShot, first half orbit diorama
       // tunas tumbuh (biji → tunas → pohon kurma).
@@ -534,7 +552,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         progress: u,
       });
     case 25:
-      // S25 DALIL CUTAWAY part 2 (f1720-1870): "— sedekah jariyah,
+      // S25 DALIL CUTAWAY part 2 (f1700-1897): "— sedekah jariyah,
       // ilmu yang bermanfaat, atau anak saleh yang mendoakannya." —
       // second half orbit; teks hadits "HR MUSLIM 1631" + "SEDEKAH
       // JARIYAH" terbaca di layar (teks total ~8 dtk incl. S24, ≥5 dtk).
@@ -551,13 +569,13 @@ export function cameraFor(shotId: number, f: number): Cam {
         progress: u,
       });
     case 26:
-      // S26 MENANAM MCU (f1870-1970): L15 arc Pak RT — "Saya nyari
+      // S26 MENANAM MCU (f1897-2025): L15 arc Pak RT — "Saya nyari
       // ritual... ternyata ritualnya ya ini: nanam, tiap hari,
       // diam-diam." — MCU Pak RT jongkok, tangan menggali tanah di
       // samping tiga tunas Budi.
       return speakerCloseShot({ speakerBase: PAK_RT_TANAM, dist: 3.0, fov: 46, headHeight: 1.15, progress: u, t: f }); // DIPERBAIKI 2026-12-10: dist 3.0/fov 46 (MS) supaya S26→S27 (CU dist 1.85) terbaca ×1,7
     case 27:
-      // S27 MENANAM CU (f1970-2063): tighter CU Pak RT jongkok (dist
+      // S27 MENANAM CU (f2025-2145): tighter CU Pak RT jongkok (dist
       // 1.7, fov 38, sisi berlawanan dari S26) — wajah + tangan
       // meletakkan biji keempat ke tanah di tepi bawah frame, menutupnya
       // pelan. L15 berlanjut (ekor line). Aksi ditunjukkan JELAS, bukan
@@ -566,7 +584,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       // ekor dialog WAJIB membingkai pembicara.
       return speakerCloseShot({ speakerBase: PAK_RT_TANAM, dist: 1.7, fov: 38, headHeight: 1.15, sideOffset: -1.4, progress: u, t: f }); // sideOffset -1.4: sudut vs S26 ~34° (DIPERBAIKI dari 26°)
     case 28:
-      // S28 TUNAS wide (f2063-2140): L16 narator VO (tender) — "Pak RT
+      // S28 TUNAS wide (f2145-2215): L16 narator VO (tender) — "Pak RT
       // menanam biji keempat sendiri, di samping tiga tunas Budi." —
       // wide halaman musala pagi: 3 tunas + gundukan biji keempat,
       // god rays lewat sela musala.
@@ -576,7 +594,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 29:
-      // S29 RT + BUDI (f2140-2199): L16 berlanjut — Pak RT + Budi
+      // S29 RT + BUDI (f2215-2268): L16 berlanjut — Pak RT + Budi
       // berdiri di samping tunas, Budi tersenyum, Pak RT mengangguk.
       // Gambar penutup arc: yang dicari, yang menanam, yang ditanam.
       return driftCam(
@@ -585,7 +603,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 30:
-      // S30 MENENGADAH (f2199-2280): L17 — "Delapan Februari? Ada yang
+      // S30 MENENGADAH (f2268-2330): L17 — "Delapan Februari? Ada yang
       // tahu kapan kotak ini dibuka?" — Pak RT menengadah ke jendela
       // loteng musala. Kamera tilt up mengikuti arah pandangnya.
       // DIPERBAIKI 2026-12-10: bidikan lama [0.0, 1.5, -12.0] look
@@ -610,7 +628,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 31:
-      // S31 MENENGADAH wider (f2280-2358): wider — Pak RT kecil di
+      // S31 MENENGADAH wider (f2330-2388): wider — Pak RT kecil di
       // bawah frame menengadah, jendela loteng + musala utuh di atas
       // (dua elemen dalam satu frame). L17 berlanjut (ekor line).
       // DIPERBAIKI 2026-12-10: bidikan lama [-1.0, 1.5, -13.0] hanya
@@ -626,7 +644,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 32:
-      // S32 KOTAK macro (f2358-2418, 2,0 dtk, TANPA KATA): lewat
+      // S32 KOTAK macro (f2388-2448, 2,0 dtk, TANPA KATA): lewat
       // jendela loteng — kotak tua, gembok MENGKILAP (baru diminyaki),
       // tulisan kapur "8 FEB" di atas tutup, di samping tasbih tua.
       // Petunjuk kotak BARU. Kotak TIDAK dibuka.
@@ -636,7 +654,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 33:
-      // S33 FREEZE CTA (f2418-2500): L18 CTA — "Tiga biji jadi tiga
+      // S33 FREEZE CTA (f2448-2522): L18 CTA — "Tiga biji jadi tiga
       // tunas — biji keempat jadi apa? Komen tebakan kalian!" —
       // parallaxRevealShot: freeze tunas + biji keempat = bukti untuk
       // ditebak. 1 pertanyaan, tanpa fakta baru.
@@ -649,7 +667,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         t: f,
       });
     case 34:
-      // S34 FREEZE push-in (f2500-2565): push-in RENDAH + DEKAT ke
+      // S34 FREEZE push-in (f2522-2581): push-in RENDAH + DEKAT ke
       // tunas (kamera 1,0 m, 3,7 m dari tunas, fov 38) — L18 berlanjut
       // (ekor line). Last frame SEBELUM flash = tunas yang hidup
       // (tesis arc dalam satu shot). DIPERBAIKI 2026-12-10: S33→S34
@@ -661,7 +679,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.2, fovDelta: -1.0 },
       );
     case 35:
-      // S35 FLASH SANGKAR (f2565-2654, 3,0 dtk, TANPA KATA): jembatan
+      // S35 FLASH SANGKAR (f2581-2670, 3,0 dtk, TANPA KATA): jembatan
       // serial — sangkar burung tergantung di pohon mangga, bergoyang
       // pelan; kicau burung jam 3 pagi (SFX, bukan suara karakter).
       // Gambar tanpa penjelasan. BUKAN fakta baru di CTA (datang
