@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 22:20 WIB — W-3 [VERIFY_NO_SKIP] gate baru + patch preflight
+
+- HEAD at writing: `c21a2cd`
+
+Gate baru scripts/qa_verify_no_skip.mjs (~200 baris): kontrak {checked, skipped}, exit 3 = SKIP input utama, aggregateGateResults (murni, teruji terisolasi), waiver episode VERIFY_NO_SKIP_WAIVER di story.ts (regex, tanpa reason = diabaikan, WAIVED dilaporkan bukan PASS diam-diam). Self-test 6/6 grup PASS; CLI --slug rombongan-gelap-subuh-v2 exit 0 (checked=3); fixture tanpa world.ts exit 3. Patch integrasi preflight_unified.mjs diserahkan di ~/workspace/scratch-workflow/patch-verify-no-skip.patch (git apply --check OK thd salinan HEAD; node --check OK; smoke-run symlinked: preflight patched 28/28 PASS + garis [VERIFY_NO_SKIP] per gate, dan gate stub exit-3 -> preflight exit 1 dgn pesan SKIP REQUIRED). Integrasi ke preflight_unified.mjs DITAHAN sesuai tugas (file repo tidak disentuh). Lock: gate-verify-no-skip.
+
 ## 2026-12-10 22:20 WIB — W-2 checklist gate copy (scripts/qa_checklist_complete.mjs)
 
 - HEAD at writing: `44d2640`
