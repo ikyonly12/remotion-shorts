@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 04:43 WIB — Ep4 saksi-yang-dibungkam FIX S25 TERVERIFIKASI cloud — proof-stills ulang hijau
+
+- HEAD at writing: `e00ff27`
+
+Cloud proof-stills ulang: EXIT=0, run 48653561301 + 48653561408 (dispatch_id unknown-fbd0b2031653 / unknown-cafcd492eab8), [QA PASS] pixel & placeholder checks passed cleanly. Preflight 38/41 — 3 FAIL residual yang sudah diotorisasi (qa_composition_registry, qa_story_variety, qa_set_novelty) di-waive via user-override, tidak disentuh. Frame S25 baru s_1913: 6 keping kerupuk bertekstur renyah JELAS di tengah frame mengambang di atas air selokan (riak terlihat) + 1 keping tegak di dinding barat — cacat 'selokan kosong' TERTUTUP. Pre-viz lokal pv_1913/pv_1855 sudah memprediksi hasil ini; S24 tidak rusak (keranjang menuang, cakram mendarat di air). Commit fix: cfa8402 (props.ts/story.ts/world.ts). Lock saksi-yang-dibungkam-fix-s25 DILEPAS (e00ff27). Residual dicatat (bukan blocker): air terbaca biru gelap/navy, bukan hijau keruh — tekstur riak ada, tapi pantulan/env membuat hue gelap; flat_patch s_1913 70,98% + dark_crush 39,97% (warning, bukan fail); stills_checklist.json belum ada — TODO koordinator di --stage render, TIDAK diisi palsu. Render (--stage render) TIDAK didispatch — tugas koordinator.
+
 ## 2026-12-11 04:38 WIB — Ep2 tasbih-yang-buram: fix round R5 (stills: tasbih S6 tidak pernah tergambar) + re-proof
 
 - HEAD at writing: `cfa8402`
