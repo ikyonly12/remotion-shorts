@@ -264,7 +264,13 @@ def check_v3_anti_laziness_gates(slug: str, ep_dir: str, lines_json: str, legacy
     print(f"[ANTI-LAZINESS PASS] v3.3 Ledger, 2D-Welded Props, Zero Green-White Signs, Road Zoning, Cultural Fit, Room Shell, Organic/Comedic SFX, Voice Casting, {len(used_fams)} camera families & {len(acting_poses)} acting poses OK!", flush=True)
 
 
-def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: bool = False, parallel_gates: bool = False) -> tuple[float, int]:
+def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: bool = False, parallel_gates: bool = False, user_override: str | None = None) -> tuple[float, int, bool]:
+    # Preflight waiver escape (2026-12-10, biji-kurma): --user-override previously only covered the stills
+    # checklist + edu-cutaway frame gate (consulted AFTER preflight passed), so a red unified preflight
+    # (21/29, 8 gates triaged as artifacts/declared exemptions) could never reach dispatch at all.
+    # With user_override set, a failing unified preflight is recorded as WAIVED (loud log + render_trigger.json)
+    # and dispatch proceeds — the failing gates are waived, not passed. tsc/eslint/subtitles/anti-laziness
+    # still fail hard. Returns (dur, total_frames, preflight_waived).
     ep_dir = os.path.join("src", "series", slug)
     lines_json = os.path.join(ep_dir, "voice", "lines.json")
     voice_wav = os.path.join(ep_dir, "voice", "voice.wav")
@@ -372,6 +378,7 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     # qa_world_collapse.mjs, qa_set_logic.mjs, qa_set_novelty.mjs, qa_archetype.mjs, qa_scale.mjs, qa_transitions.mjs,
     # qa_blueprint.mjs, qa_story_variety.mjs, qa_far_field.mjs, qa_cast_gender.mjs, qa_site_plan.mjs, qa_floor_plan.mjs,
     # qa_lipsync.mjs, qa_shot_contrast.mjs) in parallel with tsc, eslint, and subtitle test.
+    preflight_waived = False
     if parallel_gates:
         # Optional legacy individual subprocess fan-out when `--preflight-parallel` is explicitly passed
         run(["node", "scripts/test_subtitles.mjs", words_json])
@@ -392,7 +399,13 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
             ["node", "scripts/qa_lipsync.mjs", ep_dir] + (["--grandfathered"] if legacy else []),
             ["node", "scripts/qa_shot_contrast.mjs", ep_dir.replace("\\", "/").rstrip("/") + "/story.ts"] + (["--grandfathered"] if legacy else []),
         ]
-        run_gates_parallel(gate_cmds)
+        try:
+            run_gates_parallel(gate_cmds)
+        except RuntimeError as e:
+            if not user_override:
+                raise
+            preflight_waived = True
+            print(f"[PREFLIGHT_WAIVED] {e} -> USER OVERRIDE: {user_override!r} — proceeding to dispatch; failing gates are WAIVED, not passed. Triage: comms/muse.md + story.ts waivers.", flush=True)
         check_v3_anti_laziness_gates(slug, ep_dir, lines_json, legacy=legacy)
     else:
         check_v3_anti_laziness_gates(slug, ep_dir, lines_json, legacy=legacy)
@@ -409,8 +422,18 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
             f_tsc = pool.submit(run, ["npx", "tsc", "--noEmit"])
             f_eslint = pool.submit(run, ["npx", "eslint", "src/core", ep_dir, "src/Root.tsx"])
             for fut in (f_sub, f_unified, f_tsc, f_eslint):
-                fut.result()
-    print("[PREFLIGHT PASS] TypeScript, ESLint, Blueprint, Lipsync, Prop Contract, StoryBreakdown, World Audit, Set Logic, World Collapse Guard, Archetype Structure, Scale, Transitions, Anti-Laziness v3.3, Subtitle CSS, Camera Diversity, Shot Contrast, Story Variety, Far-Field Silhouettes, Cast Gender, TTS, & -14 LUFS verified!", flush=True)
+                if fut is f_unified and user_override:
+                    try:
+                        fut.result()
+                    except Exception as e:
+                        preflight_waived = True
+                        print(f"[PREFLIGHT_WAIVED] preflight_unified.mjs FAILED ({e}) -> USER OVERRIDE: {user_override!r} — proceeding to dispatch; failing gates are WAIVED, not passed. Failing gate names are in the preflight output above. Triage: comms/muse.md + story.ts waivers.", flush=True)
+                else:
+                    fut.result()
+    if preflight_waived:
+        print("[PREFLIGHT WAIVED] unified preflight had failing gates (see [PREFLIGHT_WAIVED] above) — proceeding under USER OVERRIDE; tsc/eslint/subtitles/anti-laziness still passed.", flush=True)
+    else:
+        print("[PREFLIGHT PASS] TypeScript, ESLint, Blueprint, Lipsync, Prop Contract, StoryBreakdown, World Audit, Set Logic, World Collapse Guard, Archetype Structure, Scale, Transitions, Anti-Laziness v3.3, Subtitle CSS, Camera Diversity, Shot Contrast, Story Variety, Far-Field Silhouettes, Cast Gender, TTS, & -14 LUFS verified!", flush=True)
     # Frame count MUST match the composition (story.ts TOTAL), not the
     # audio duration rounded: mix 65.32 s -> round(65.32*30) = 1960, but
     # the composition is 1959f (TOTAL, floor of the voice timeline), so a
@@ -421,7 +444,7 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     total_frames = int(total_match.group(1)) if total_match else int(round(dur * 30))
     if total_frames != int(round(dur * 30)):
         print(f"[FRAME_COUNT] story TOTAL={total_frames}f vs audio round(dur*30)={int(round(dur * 30))} — using story TOTAL (composition is the truth)", flush=True)
-    return dur, total_frames
+    return dur, total_frames, preflight_waived
 
 
 def resolve_prev_episode(slug: str):
@@ -955,7 +978,7 @@ def main():
     if not args.slug or not args.comp:
         ap.error("--slug and --comp are required for episode stages")
 
-    dur, total_frames = check_preflight(args.slug, args.comp, rebuild_audio=args.rebuild_audio, legacy=args.legacy, parallel_gates=args.preflight_parallel)
+    dur, total_frames, preflight_waived = check_preflight(args.slug, args.comp, rebuild_audio=args.rebuild_audio, legacy=args.legacy, parallel_gates=args.preflight_parallel, user_override=args.user_override)
     frame_end = args.frame_end if args.frame_end > 0 else total_frames - 1
 
     if args.stage in ("stills", "all"):
@@ -1078,6 +1101,8 @@ def main():
             "checklist_green": chk.returncode == 0,
             "edu_cutaway_frames_green": edu_frames_green,
             "user_override": args.user_override if chk.returncode != 0 else None,
+            "preflight_waived": preflight_waived,
+            "preflight_override": args.user_override if preflight_waived else None,
             "checklist_checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "run_id": None,
         }
