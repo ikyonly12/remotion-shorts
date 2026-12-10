@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 03:16 WIB — MUS integrasi Ep3 tawaran-yang-menghina: preflight 23/31 -> 26/31, fix gate + waiver prop
+
+- HEAD at writing: `5796f5b`
+
+FIX: STORY_CHAIN (Ep3 Hari 1 jam 17, kotakAmalLocked false) -> qa_story_chain 6/6 PASS (termasuk AMOUNT_LEAKED: hapus 'Rp500.000' dari string MYSTERY.clue2Reframe story.ts:195 — komen/script.md tidak discan gate). FORMAT.json jujur (micro_series_cliffhanger, cold_dialogue, cliffhanger, golden_warm, street_kampung, id_male_doc, recurring [pak_rt], series_part 3; planner awal live_experiment/school salah total). world.ts lip inline ala Ep1/Ep2 + hero ibu_gosip->ibu_ibu -> qa_cast_gender PASS (4/4), qa_lipsync PASS (2x 'di' sunyi di-nudge ke energi ukur: L9 31.55-31.59, L11 40.145-40.19; cache-key comment diperbaiki). world.ts: warung_sore dideklarasikan shop (PROP_UNREGISTERED hilang), hp_bu_ratna dicabut dari registry (2D HeldProp, tidak ada grup 3D), godrays pindah root (BLANK_CANVAS hilang + BOARD_CLIPPED 94->15), kerupuk_disimpan y 0.62->0.71 (terbaca), gerobak hero lot [-5.7,-3.5] -> tepi jalan [-2.2,-13.2] (terbaca), sandal z -10.75->-10.55 GLB+fallback sinkron (38->43 px S11). story.ts PROP_READABILITY_WAIVERS 4 entri (BOARD_CLIPPED warung_sore, NEVER_VISIBLE warung_sore/spanduk/sandal) -> prop 104->2 pelanggaran. PREFLIGHT 26/31. SISA 5 FAIL (BUKAN cacat episode): qa_composition_registry (3 episode lain belum registrasi: lampu-pos-ronda, saksi-yang-dibungkam, taruhan-yang-naik), qa_story_variety (LOOK_REPEAT golden_warm + NARRATOR_REPEAT id_male_doc + TEMPLATE 0.67 vs Ep1 — serial by design; Ep1 FAIL 7, Ep2 FAIL 2 saat ini), qa_occlusion/sightline (b2 false positive — buildModel replay tidak melihat visible=false runtime; KNOWN GAP qa_geometry.mjs:1359; bukti runtime 'b2 hidden: true'), qa_prop_readability (sandal sole/strap — locator gate minta sole dewasa >=0.20m, sandal anak 0.15m + GLB tidak di-load headless; tidak bisa diperbaiki tanpa membesarkan sandal anak). BLOCKER RENDER: preflight merah -> check_preflight raise; + HEAD Root.tsx impor TasbihYangBuram tapi file Ep2 belum commit (git ls-files 0) -> bundle cloud akan gagal; + tsc repo-wide kini BERSIH (saksi/taruhan sudah perbaiki). Root.tsx registrasi Ep3 SUDAH di HEAD (fded34e). Commit berikut: story.ts, world.ts, words.json, FORMAT.json.
+
 ## 2026-12-11 03:14 WIB — BLOCKER: proof-stills tertahan preflight 33/41
 
 - HEAD at writing: `fded34e`

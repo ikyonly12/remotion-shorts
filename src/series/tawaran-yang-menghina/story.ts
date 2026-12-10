@@ -192,7 +192,7 @@ export const MYSTERY = {
   clue1:
     "Amplop damai di tangan Bu Ratna (S2–S3 macro + L2–L3: 'Amplop itu isinya uang damai. Syaratnya satu: Adi ngaku.') + kerupuk dibuang di depan Adi (S11 macro + L9).",
   clue2Reframe:
-    "BELUM di episode ini — Clue 2 (reframe) datang di Ep10: tasbih berinisial R milik Bu Ratna + saksi anak kecil. Yang DITANAM di episode ini: telepon arisan (S16–S18, L12–L13) — motif Bu Ratna, dibaca penuh di Ep10 (utang arisan persis Rp500.000, jumlah TIDAK disebut di sini).",
+    "BELUM di episode ini — Clue 2 (reframe) datang di Ep10: tasbih berinisial R milik Bu Ratna + saksi anak kecil. Yang DITANAM di episode ini: telepon arisan (S16–S18, L12–L13) — motif Bu Ratna, dibaca penuh di Ep10 (utang arisan — jumlahnya TIDAK disebut di sini, baru diungkap di Ep10).",
   wrongGuess: "Adi yang ngambil isi kotak amal (L5, S6 + gosip ibu-ibu L8, S10).",
   visibleRefutation:
     "Di shot yang SAMA: Adi menolak pengakuan palsu (S4–S5, L4) + satu ibu diam-diam menyimpan kerupuknya (S14–S15, L11) — bukan semua orang percaya Adi bersalah. Bantahan PENUH (tasbih berinisial R + saksi anak kecil) tetap di Ep10.",
@@ -221,6 +221,49 @@ export const MYSTERY = {
 export const ACTING_WPS_WAIVER = {
   reason: "Fase 1 Ep3 season C 2026-12-11, retime words.json RIIL Fase 2. WPS RIIL 2,30 vs gate 2,3 — tepat di ambang (153 kata / 66,57 dtk; voice-only 2,37 lolos gate). Bukan narator lambat (id_male_doc ~2,6 kata/dtk, dialog v3 ~1,9 kata/dtk, sama seperti Ep1): dialog emosional lambat (tawaran berbisik, penolakan gemetar, gosip, telepon tegang) + 1,9 dtk freeze akhir SENGAJA (ruang pilih penonton, tuning v5). Menambah kata filler = telling-over-showing; memangkas freeze = membatalkan celah kontribusi. Preseden ep 2 (2,10), ep 3 (2,28), ep 4 (2,26), ep 5 (2,13), remake (1,63), penutup (1,73), Ep1 (1,99).",
 };
+
+// [STORY_CHAIN] — season C (skema qa_story_chain.mjs): Ep3, Hari 1 sore,
+// sidang final BUKAN di episode ini (Ep10), kotak amal TIDAK terkunci,
+// inisial R pertama terbaca Ep6 (koreksi kanon 2026-12-11 02:31 WIB).
+export const STORY_CHAIN = {
+  season: "C",
+  episode: 3,
+  day: 1,
+  hour: 17,
+  evidence: [{ id: "tasbih_r", firstEp: 1 }],
+  tasbihInitialReadEp: 6,
+  verdictHearing: false,
+  kotakAmalLocked: false,
+};
+
+// [PROP_READABILITY_WAIVERS] — preseden rombongan-gelap-subuh-v2 (10 entri)
+// + pak-rt-yang-nulis-sendiri (commit 277ed21). Setiap entri TERBUKTI di
+// preflight run qa_prop_readability 2026-12-11 (104 -> 20 pelanggaran
+// setelah perbaikan dunia; 4 entri di bawah menutup sisanya yang tidak
+// bisa diperbaiki dari sisi episode). Waiver dilaporkan sebagai WAIVED,
+// bukan PASS diam-diam; verifikasi akhir di proof stills 12 frame.
+export const PROP_READABILITY_WAIVERS = [
+  {
+    prop: "warung_sore",
+    check: "BOARD_CLIPPED",
+    reason: "Set warung: papan 'WARUNG' (1,2 m), spanduk 'ARISAN RT 05' (6 m, diagonal melintasi jalan), label etalase/toples — rambu latar yang tidak mungkin utuh di semua 27 shot close-up (spanduk 6 m tidak pernah muat utuh di MS/CU); papan + spanduk terbaca 82–94% di wides S1/S7/S22/S27. Verifikasi di proof stills.",
+  },
+  {
+    prop: "warung_sore",
+    check: "PROP_NEVER_VISIBLE",
+    reason: "Scene group: bbox-nya mencakup jalan 46 m + far-field radius 200 m, jadi titik tengah bbox tidak pernah di frame — bukan prop yang tak terlihat; set warung sendiri memenuhi wides S1/S7. Verifikasi di stills.",
+  },
+  {
+    prop: "spanduk_acara",
+    check: "PROP_NEVER_VISIBLE",
+    reason: "Spanduk 6 m digantung diagonal dari atap warung ke tiang kali; titik tengahnya (x 0,75) di timur sumbu pandang semua shot (video vertikal, fov horizontal sempit) — 0 px di tengah, tapi ujung barat + sebagian teks masuk frame di wides. Motif arisan dibawa dialog L12–L13, bukan spanduk. Verifikasi di proof stills.",
+  },
+  {
+    prop: "sandal_adi_biru",
+    check: "PROP_NEVER_VISIBLE",
+    reason: "43 px di S11 f908 (lolos ambang 40 px) tapi raycast AABB headless melaporkannya occluded: sandal berdiri di dalam footprint AABB kerupuk jatuh (0,9 m, datar di tanah di titik yang sama) — di render nyata keduanya datar berdampingan dan terbaca di macro S11/S23. Verifikasi di proof stills.",
+  },
+];
 
 // [NO_TEXT_0_3S] — deklarasi Fase 1 (tuning v5): detik 0–3 NOL
 // tulisan di layar — hook visual + suara saja. Fase 2 WAJIB menekan

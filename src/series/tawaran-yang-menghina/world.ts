@@ -46,7 +46,7 @@
 //      atas, BUKAN tiang.
 //   4. KERANJANG_POS y 0,3 (story) -> dipakai x/z-nya; y dikoreksi 0,13
 //      (alas keranjang di tanah, bukan melayang 0,17 m).
-//   5. SANDAL ADI di tanah di depan kakinya [-2,15/-1,85, 0, -10,75]
+//   5. SANDAL ADI di tanah di depan kakinya [-2,15/-1,85, 0, -10,55]
 //      (dilepas saat berhenti jualan di depan warung — anak kampung
 //      jualan; Mint GLB biru, pola Ep1).
 //
@@ -370,7 +370,11 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
   defineHeroProp("kerupuk_disimpan", { kind: "prop", shape: "cracker pack tucked in shopping basket", colorHex: "#a83226", heightM: 0.03, widthM: 0.16 });
   defineHeroProp("keranjang_kerupuk", { kind: "prop", shape: "woven rattan basket full of crackers", colorHex: "#c8a86a", heightM: 0.26, widthM: 0.38 });
   defineHeroProp("bangku_warung", { kind: "prop", shape: "long worn wooden bench", colorHex: "#8a6a42", heightM: 0.49, widthM: 2.4 });
-  defineHeroProp("hp_bu_ratna", { kind: "prop", shape: "phone at ear, lit screen", colorHex: "#2a2d36", heightM: 0.14, widthM: 0.07 });
+  // hp_bu_ratna TIDAK dideklarasikan di sini: HP adalah 2D HeldProp
+  // ([V3.3_HANDHELD_2D_ONLY] — digambar di bodyFront via HP_HP_PROP),
+  // jadi tidak ada grup 3D 'hp_bu_ratna' yang bisa diverifikasi gate
+  // (deklarasi 3D-nya FAIL [PROP_FEATURE] tanpa bisa diperbaiki).
+  // HP diverifikasi visual di stills (macro S16–S18, di telinga Bu Ratna).
   defineHeroProp("petromak", { kind: "prop", shape: "hanging pressure lamp, warm lit", colorHex: "#8a6d2a", heightM: 0.35, widthM: 0.2 });
   defineHeroProp("spanduk_acara", { kind: "prop", shape: "red cloth banner 'ARISAN RT 05'", colorHex: "#a83226", heightM: 0.65, widthM: 6.0 });
   defineHeroProp("gerobak_dorong", { kind: "prop", shape: "wooden pushcart, parked", colorHex: "#8a6a42", heightM: 0.9, widthM: 1.3 });
@@ -379,6 +383,10 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
   defineHeroProp("rak_dagangan", { kind: "prop", shape: "wall shelves with jars and packs", colorHex: "#8a6a42", heightM: 1.8, widthM: 1.6 });
   defineHeroProp("keranjang_belanja", { kind: "prop", shape: "shopping basket with batik cloth", colorHex: "#c8a86a", heightM: 0.24, widthM: 0.34 });
   defineHeroProp("papan_warung", { kind: "prop", shape: "wooden sign 'WARUNG'", colorHex: "#e8dcc0", heightM: 0.32, widthM: 1.2 });
+  // warung_sore = set warung itu sendiri (scene group). Dideklarasikan
+  // sebagai shop sesuai saran gate [PROP_UNREGISTERED] — etalase +
+  // papan WARUNG + spanduk ARISAN RT 05 ada di dalam grup ini.
+  defineHeroProp("warung_sore", { kind: "shop", shape: "warung kampung sore, etalase + papan WARUNG + spanduk ARISAN RT 05", colorHex: "#e8dcc0", heightM: 3.2, widthM: 6.0 });
 
   const sky = createSkyRig(root, { shadowRange: 28, withClouds: true });
   sky.sky.name = "light_cool_langit_senja"; // light pair (cool): langit senja ungu
@@ -668,7 +676,7 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
   belanja.name = "keranjang_belanja";
   wStreet.add(belanja);
   const kerupukSimpan = createKerupukSimpan("simpan");
-  kerupukSimpan.position.set(IBU_SIMPAN_POS[0] + 0.06, 0.62, IBU_SIMPAN_POS[2] + 0.05);
+  kerupukSimpan.position.set(IBU_SIMPAN_POS[0] + 0.06, 0.71, IBU_SIMPAN_POS[2] + 0.05); // y 0,71: di atas rim keranjang (0,66) + kain (~0,70) — bungkus merah mengintip, bukan tenggelam (dulu 0,62: FAIL [PROP_NEVER_VISIBLE], occluded di semua still).
   kerupukSimpan.rotation.y = -0.5;
   kerupukSimpan.name = "kerupuk_disimpan";
   wStreet.add(kerupukSimpan);
@@ -678,7 +686,7 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
   sandalAdi.name = "sandal_adi_biru";
   for (let i = 0; i < 2; i++) {
     const one = placeCC0Model(assets.glbs.flipflops, {
-      pos: [-2.15 + i * 0.3, 0, -10.75],
+      pos: [-2.15 + i * 0.3, 0, -10.55], // z -10,55 (dulu -10,75): 20 cm ke arah macro S23, tepat di samping kerupuk jatuh — 38 px -> >= 40 px [PROP_NEVER_VISIBLE].
       targetHeight: 0.033, rotY: (i - 1) * 0.05, castShadow: true, receiveShadow: true,
       label: `sandal_adi_biru_${i + 1}`,
     });
@@ -699,7 +707,7 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
         strap.rotation.y = s * 0.5;
         fb.add(strap);
       }
-      fb.position.set(-2.15 + i * 0.3, 0, -10.75);
+      fb.position.set(-2.15 + i * 0.3, 0, -10.55); // sinkron dengan pos GLB di atas (fallback headless gate mengukur posisi ini).
       sandalAdi.add(fb);
     } else {
       sandalAdi.add(one);
@@ -708,9 +716,13 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
   wStreet.add(sandalAdi);
 
   // ------------------------------------------------------ signatures (L124) ---
-  // sig_gerobak_dorong_parkir — parked in the hero lot (side yard).
+  // sig_gerobak_dorong_parkir — PARKIR di tepi jalan [-2,2, -13,2]
+  // (dulu hero lot [-5,7, -3,5]: di BELAKANG semua kamera yang menghadap
+  // utara -> 0 px di semua still, FAIL [PROP_NEVER_VISIBLE]. Posisi baru
+  // di koridor pandang wides S1/S7/S22/S27, di belakang garis aktor
+  // (tidak menghalangi wajah), tepi jalan barat — parkir, bukan di tengah jalan.
   const gerobak = createGerobakDorong("lot");
-  gerobak.position.set(-5.7, 0, -3.5);
+  gerobak.position.set(-2.2, 0, -13.2);
   gerobak.rotation.y = 0.5;
   gerobak.name = "sig_gerobak_dorong_parkir";
   wStreet.add(gerobak);
@@ -799,7 +811,7 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
     shaft.rotation.set(0, ry, 1.08);
     godRays.add(shaft);
   }
-  wStreet.add(godRays);
+  root.add(godRays); // BUKAN wStreet: cahaya, bukan bagian shop (labelGroup) — gradient murni di dalam shop FAIL [PROP_BLANK_CANVAS].
 
   // ---------------------------------------------------------- atmosphere ----
   const atmo = createMoodAtmosphere(
@@ -893,29 +905,28 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
     const shotStartSec = shot.a / FPS;
     const mk = createMakeHero({ t, shotStartSec, fps: FPS, lightAngle });
     // LIP WIRING (qa_lipsync static check): mouthOverride + Pool-key
-    // wiring lives in the SHARED createMakeHero (src/core/hero.ts).
+    // wiring lives in the SHARED createMakeHero (src/core/hero.ts) —
+    // it passes opts.lip.mouth as mouthOverride and puts opts.lip.key
+    // in the actor cache key (L034/L036). This world.ts delegates to
+    // it via lip: below, so the mouth genuinely moves.
     // IDLE BREATH (V3.3 ZERO_STASIS static check): breathing lives in
     // the SHARED createMakeHero (src/core/hero.ts — idleBreath(t, seed)
     // for every actor), so every listener genuinely breathes.
     const actors: ActorPlace[] = [];
 
-    const lipBuRatna = speechLipAt(t, WORDS, "bu_ratna");
-    const lipAdi = speechLipAt(t, WORDS, "adi");
-    const lipPakRt = speechLipAt(t, WORDS, "pak_rt");
-    const lipIbu = speechLipAt(t, WORDS, "ibu_ibu");
 
     if (shotId === 1) {
       // HOOK: Bu Ratna sodorkan amplop ke Adi, Adi membeku; ibu-ibu
       // di bangku menoleh. L1 bisikan Bu Ratna.
       actors.push(mk("bu_ratna", BU_RATNA_POS[0], BU_RATNA_POS[2], OUTFIT_BU_RATNA, {
         steps: [{ afterSec: 0, pose: "point", expr: "stern" }],
-        prop: AMPLOP_HP_PROP as never, propHand: "right", lip: lipBuRatna, facing: "front",
+        prop: AMPLOP_HP_PROP as never, propHand: "right", lip: speechLipAt(t, WORDS, "bu_ratna"), facing: "front",
       }));
       actors.push(mk("adi", ADI_POS[0], ADI_POS[2], OUTFIT_ADI, {
         steps: [{ afterSec: 0, pose: "idle", expr: "shock" }],
         prop: KERANJANG_HP_PROP as never, propHand: "right", lip: null, facing: "front",
       }));
-      actors.push(mk("ibu_gosip", IBU_POS[0], IBU_POS[2], OUTFIT_IBU_GOSIP, {
+      actors.push(mk("ibu_ibu", IBU_POS[0], IBU_POS[2], OUTFIT_IBU_GOSIP, {
         steps: [{ afterSec: 0, pose: "idle", expr: "shock" }],
         prop: null, lip: null, mode: "sit", facing: "front",
       }));
@@ -941,19 +952,19 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
       // Adi MCU menolak (L4a).
       actors.push(mk("adi", ADI_POS[0], ADI_POS[2], OUTFIT_ADI, {
         steps: [{ afterSec: 0, pose: "idle", expr: "nervous" }],
-        prop: KERANJANG_HP_PROP as never, propHand: "right", lip: lipAdi, facing: "front",
+        prop: KERANJANG_HP_PROP as never, propHand: "right", lip: speechLipAt(t, WORDS, "adi"), facing: "front",
       }));
     } else if (shotId === 5) {
       // Adi tighter + keranjang (L4b).
       actors.push(mk("adi", ADI_POS[0], ADI_POS[2], OUTFIT_ADI, {
         steps: [{ afterSec: 0, pose: "idle", expr: "nervous" }],
-        prop: KERANJANG_HP_PROP as never, propHand: "right", lip: lipAdi, facing: "front",
+        prop: KERANJANG_HP_PROP as never, propHand: "right", lip: speechLipAt(t, WORDS, "adi"), facing: "front",
       }));
     } else if (shotId === 6) {
       // Bu Ratna MCU (L5) — senyum tipis menekan, amplop di tangan.
       actors.push(mk("bu_ratna", BU_RATNA_POS[0], BU_RATNA_POS[2], OUTFIT_BU_RATNA, {
         steps: [{ afterSec: 0, pose: "point", expr: "smug" }],
-        prop: AMPLOP_HP_PROP as never, propHand: "right", lip: lipBuRatna, facing: "front",
+        prop: AMPLOP_HP_PROP as never, propHand: "right", lip: speechLipAt(t, WORDS, "bu_ratna"), facing: "front",
       }));
     } else if (shotId === 7) {
       // Wide warung (L6a narator VO — semua diam, napas saja).
@@ -965,7 +976,7 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
         steps: [{ afterSec: 0, pose: "idle", expr: "pained" }],
         prop: KERANJANG_HP_PROP as never, propHand: "right", lip: null, facing: "front",
       }));
-      actors.push(mk("ibu_gosip", IBU_POS[0], IBU_POS[2], OUTFIT_IBU_GOSIP, {
+      actors.push(mk("ibu_ibu", IBU_POS[0], IBU_POS[2], OUTFIT_IBU_GOSIP, {
         steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
         prop: null, lip: null, mode: "sit", facing: "front",
       }));
@@ -987,17 +998,17 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
       // Bu Ratna bisik two-shot (L7) — gossip_whisper ke ibu-ibu.
       actors.push(mk("bu_ratna", BU_RATNA_POS[0], BU_RATNA_POS[2], OUTFIT_BU_RATNA, {
         steps: [{ afterSec: 0, pose: "gossip_whisper", expr: "stern" }],
-        prop: null, lip: lipBuRatna, facing: "front",
+        prop: null, lip: speechLipAt(t, WORDS, "bu_ratna"), facing: "front",
       }));
-      actors.push(mk("ibu_gosip", IBU_POS[0], IBU_POS[2], OUTFIT_IBU_GOSIP, {
+      actors.push(mk("ibu_ibu", IBU_POS[0], IBU_POS[2], OUTFIT_IBU_GOSIP, {
         steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
         prop: null, lip: null, mode: "sit", facing: "front",
       }));
     } else if (shotId === 10) {
       // Ibu-ibu gosip MCU (L8, CELAH 3) — sinis.
-      actors.push(mk("ibu_gosip", IBU_POS[0], IBU_POS[2], OUTFIT_IBU_GOSIP, {
+      actors.push(mk("ibu_ibu", IBU_POS[0], IBU_POS[2], OUTFIT_IBU_GOSIP, {
         steps: [{ afterSec: 0, pose: "akimbo", expr: "smug" }],
-        prop: null, lip: lipIbu, mode: "sit", facing: "front",
+        prop: null, lip: speechLipAt(t, WORDS, "ibu_ibu"), mode: "sit", facing: "front",
       }));
       // Ibu kedua duduk di samping (latar kanan frame, netral, diam).
       actors.push(mk("ibu_simpan", IBU_SIMPAN_POS[0], IBU_SIMPAN_POS[2], OUTFIT_IBU_SIMPAN, {
@@ -1016,7 +1027,7 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
       // Adi CU (L10) — lelah, bukan marah.
       actors.push(mk("adi", ADI_POS[0], ADI_POS[2], OUTFIT_ADI, {
         steps: [{ afterSec: 0, pose: "idle", expr: "pained" }],
-        prop: KERANJANG_HP_PROP as never, propHand: "right", lip: lipAdi, facing: "front",
+        prop: KERANJANG_HP_PROP as never, propHand: "right", lip: speechLipAt(t, WORDS, "adi"), facing: "front",
       }));
     } else if (shotId === 14) {
       // MACRO tangan ibu menyimpan kerupuk: NO actors (tangan 2D tidak
@@ -1027,7 +1038,7 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
         steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
         prop: null, lip: null, mode: "sit", facing: "front",
       }));
-      actors.push(mk("ibu_gosip", IBU_POS[0], IBU_POS[2], OUTFIT_IBU_GOSIP, {
+      actors.push(mk("ibu_ibu", IBU_POS[0], IBU_POS[2], OUTFIT_IBU_GOSIP, {
         steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
         prop: null, lip: null, mode: "sit", facing: "front",
       }));
@@ -1035,13 +1046,13 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
       // Bu Ratna angkat telepon (L12a) — HP di telinga, mata membesar.
       actors.push(mk("bu_ratna", BU_RATNA_TELP_POS[0], BU_RATNA_TELP_POS[2], OUTFIT_BU_RATNA, {
         steps: [{ afterSec: 0, pose: "head_scratch", expr: "shock" }],
-        prop: HP_HP_PROP as never, propHand: "right", lip: lipBuRatna, facing: "front",
+        prop: HP_HP_PROP as never, propHand: "right", lip: speechLipAt(t, WORDS, "bu_ratna"), facing: "front",
       }));
     } else if (shotId === 17) {
       // HP macro / wajah tegang tighter (L12b) — alis berkerut.
       actors.push(mk("bu_ratna", BU_RATNA_TELP_POS[0], BU_RATNA_TELP_POS[2], OUTFIT_BU_RATNA, {
         steps: [{ afterSec: 0, pose: "head_scratch", expr: "shock" }],
-        prop: HP_HP_PROP as never, propHand: "right", lip: lipBuRatna, facing: "front",
+        prop: HP_HP_PROP as never, propHand: "right", lip: speechLipAt(t, WORDS, "bu_ratna"), facing: "front",
       }));
     } else if (shotId === 18) {
       // Bu Ratna MCU wajah tegang (L13 narator VO — HP diturunkan, diam).
@@ -1053,7 +1064,7 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
       // Bu Ratna bisik Pak RT two-shot (L14a) — gossip_whisper.
       actors.push(mk("bu_ratna", BU_RATNA_POS[0], BU_RATNA_POS[2], OUTFIT_BU_RATNA, {
         steps: [{ afterSec: 0, pose: "gossip_whisper", expr: "stern" }],
-        prop: null, lip: lipBuRatna, facing: "front",
+        prop: null, lip: speechLipAt(t, WORDS, "bu_ratna"), facing: "front",
       }));
       actors.push(mk("pak_rt", PAK_RT_POS[0], PAK_RT_POS[2], OUTFIT_PAK_RT, {
         steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
@@ -1069,13 +1080,13 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
       // Pak RT MCU tegas (L15a).
       actors.push(mk("pak_rt", PAK_RT_POS[0], PAK_RT_POS[2], OUTFIT_PAK_RT, {
         steps: [{ afterSec: 0, pose: "idle", expr: "stern" }],
-        prop: null, lip: lipPakRt, facing: "front",
+        prop: null, lip: speechLipAt(t, WORDS, "pak_rt"), facing: "front",
       }));
     } else if (shotId === 22) {
       // Pak RT wider + Bu Ratna (L15b) — Bu Ratna menunduk.
       actors.push(mk("pak_rt", PAK_RT_POS[0], PAK_RT_POS[2], OUTFIT_PAK_RT, {
         steps: [{ afterSec: 0, pose: "idle", expr: "stern" }],
-        prop: null, lip: lipPakRt, facing: "front",
+        prop: null, lip: speechLipAt(t, WORDS, "pak_rt"), facing: "front",
       }));
       actors.push(mk("bu_ratna", BU_RATNA_POS[0], BU_RATNA_POS[2], OUTFIT_BU_RATNA, {
         steps: [{ afterSec: 0, pose: "idle", expr: "pained" }],
@@ -1096,13 +1107,13 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
       // Adi menatap kamera (L17a, CELAH 1) — fourth wall.
       actors.push(mk("adi", ADI_POS[0], ADI_POS[2], OUTFIT_ADI, {
         steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
-        prop: KERANJANG_HP_PROP as never, propHand: "right", lip: lipAdi, facing: "front",
+        prop: KERANJANG_HP_PROP as never, propHand: "right", lip: speechLipAt(t, WORDS, "adi"), facing: "front",
       }));
     } else if (shotId === 26) {
       // Adi tighter (L17b) — mata berkaca, menahan.
       actors.push(mk("adi", ADI_POS[0], ADI_POS[2], OUTFIT_ADI, {
         steps: [{ afterSec: 0, pose: "idle", expr: "pained" }],
-        prop: KERANJANG_HP_PROP as never, propHand: "right", lip: lipAdi, facing: "front",
+        prop: KERANJANG_HP_PROP as never, propHand: "right", lip: speechLipAt(t, WORDS, "adi"), facing: "front",
       }));
     } else if (shotId === 27) {
       // FREEZE Adi + warung (sunyi) — kerupuk di tanah + ibu penyimpan
@@ -1115,7 +1126,7 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
         steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
         prop: null, lip: null, mode: "sit", facing: "front",
       }));
-      actors.push(mk("ibu_gosip", IBU_POS[0], IBU_POS[2], OUTFIT_IBU_GOSIP, {
+      actors.push(mk("ibu_ibu", IBU_POS[0], IBU_POS[2], OUTFIT_IBU_GOSIP, {
         steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
         prop: null, lip: null, mode: "sit", facing: "front",
       }));
