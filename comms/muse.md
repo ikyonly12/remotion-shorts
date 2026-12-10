@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 22:33 WIB — Fase C enforcement prep (patches only)
+
+- HEAD at writing: `7e9ad39`
+
+Patch di ~/workspace/scratch-workflow/ (semua git apply --check OK vs HEAD, syntax OK): W-1 wire 10 gate (patch-preflight-wire-10-gates.patch; PRASYARAT P-a..P-d — W-2 copy+runCli, shim runCli qa_ndc_subject+qa_mystery, perbaiki argv.slice(2) qa_dof_coc, keputusan first-run checklist-missing); E-6 probe jadi gate (patch-prebuild-probe-gate.patch); proof-stills + decideRender + override dipersempit (patch-check-and-render-fase-c.patch); checklist scope proof-set (patch-qa-stills-checklist-proof-set.patch); aktivasi di fase-c-activation.md. File baru commit 64429c4 (pushed): scripts/qa_proof_pixels.py — 5 cek piksel §5.2, self-test 18/18, v2 27/29 PASS (2 FAIL = s_2579.jpg tidak ada di batch 80 frame). Fixture: proof_set self-test 12/12; decideRender checklist R2 nyata -> BLOCK [PROOF_SET_RED] 9 FAIL (brief bilang 6 — tabel §5.1 predates selector final; 7 FAIL riil setelah koreksi RULE §4, tetap BLOCK); override valid -> ALLOWED via OVERRIDE; checklist --proof-set v2 -> 12 shot/27 check/0 location, check kosong -> INCOMPLETE exit 1. Lock gate-fase-c released.
+
 ## 2026-12-10 22:32 WIB — N-3 [POLE_WHOLE] gate built (127639c)
 
 - HEAD at writing: `127639c`
