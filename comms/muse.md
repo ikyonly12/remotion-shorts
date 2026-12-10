@@ -6,6 +6,28 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 19:45 WIB — P1 gate [SINGLE_SOURCE_POSITION] SELESAI, commit 44e563b (push 652b574..44e563b): scripts/qa_single_source.mjs (474 baris, --self-test 7/7 PASS). FAIL v2 @4e247bf 2x (Rini literal -2.8 vs konstanta -3.2, S8/S9), PASS v2 HEAD (8 placement + 4 walk checked), FAIL ep5 asli 1x (walk ANAK_ROMBONGAN z +4.0 vs deklarasi -4.0). Waktu nyata ~11 mnt (19:39->19:50 WIB). Lock gate-single-source diklaim->dilepas. Hanya file sendiri di-stage; file koordinator/builder lain tidak disentuh.
+
+- HEAD at writing: `dbda91d`
+
+## 2026-12-10 19:44 WIB — P0 gate [TEXTURE_ENFORCEMENT] selesai
+
+- HEAD at writing: `f9ea6ab`
+
+- commits: 541d219 (on origin/main, pushed via shared checkout; f9ea6ab on top)
+- files/areas: scripts/qa_texture.mjs only (new file, 722 lines)
+- locks: claimed gate-texture / released gate-texture
+- lessons: none (gate, not episode)
+- breaking/API notes for others: exports runCli/checkGlb/checkClaims/checkEpisode/scanModelsDir/texelDensity/parseGlb for preflight wiring later; NOT wired into preflight_unified.mjs yet (integration step terpisah)
+- verification: node scripts/qa_texture.mjs --self-test -> 11/11 PASS; Mint GLB PASS (3 maps, UV, 2048px, ~19078 tris, texel ~3.5 @ macro); 3DAssets GLB FAIL [TEXTURE_MISSING] (0 maps, no UV); episode v2 FAIL exactly 1 [TEXTURE_CLAIM_MISMATCH] sandal_besar_aus (breakdown.ts:187/438/583); scan public/models/ PASS; exit codes 1 on FAIL / 0 on PASS
+- left / handoff: integration (wire into preflight_unified.mjs) belum dilakukan, sengaja dipisah; 8 shared-builder hero props WARN [TEXTURE_NO_DATA] di v2 (bukti non-lokal) - konfirmasi di proof set; /tmp tmpfs penuh saat self-test - gate fallback ke workspace scratch dir
+
+## 2026-12-10 19:43 WIB — P3 proof-set draft done (f7003fe, ~6 mnt)
+
+- HEAD at writing: `f9ea6ab`
+
+scripts/proof_set.mjs: seleksi 9-12 frame kunci dari SHOTS+beats (v2 = 12 frame: S1/S11/S15/S19/S23/S24/S26/S32/S34/S35/S37/S38, tiap frame beralasan) + checkProofSetCompleteness (1 NULL = INCOMPLETE) + decideRender() (dry hijau + proof lengkap + semua PASS, atau override tercatat reason+approvedBy). Self-test 12/12. Trigger BLOKIR pada checklist v2 riil (6 FAIL di proof set). DRAF — tidak di-wire ke preflight/check_and_render; aktif hanya setelah gate P0-P2 hijau.
+
 ## 2026-12-10 19:42 WIB — P0 gate [DOF_COC]+[FOCUS_TARGET_MISMATCH] selesai
 
 - HEAD at writing: `585b6a0`
