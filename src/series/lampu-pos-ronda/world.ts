@@ -498,9 +498,20 @@ export function createLampuPosRondaWorld(): StoryWorld {
     sandalAdi.visible = true;
     vistaHouse.visible = true;
     moonGroup.visible = true;
-    // Tasbih 3D HANYA di macro S17/S19 (prop-only). Di shot lain tasbih
-    // di saku (S1–S13) atau HeldProp 2D di tangan (S14+).
-    tasbih.visible = shotId === 17 || shotId === 19;
+    // Tasbih 3D di macro S17/S19 (prop-only) + S16 (FIX6: subjek S16
+    // adalah tasbih, tapi di s_1351 tasbih TIDAK TERLIHAT — HeldProp
+    // 2D di tangan kanan Adi jatuh di belakang tiang tepi frame dari
+    // kamera lama; tasbih 3D di TASBIH_POS [-2,9,0,75,-10,6] berada
+    // di depan dada Adi, di dalam frame kamera timur S16). Di shot
+    // lain tasbih di saku (S1–S13) atau HeldProp 2D di tangan (S14+,
+    // kecuali S16 yang kini pakai 3D).
+    tasbih.visible = shotId === 16 || shotId === 17 || shotId === 19;
+    // S16: loop menghadap TIMUR (+X) supaya terbaca dari kamera timur
+    // S16 (loop dibangun di bidang XY menghadap +Z/selatan — dari timur
+    // hanya terlihat sebagai garis tipis 4 px). S17/S19: tetap menghadap
+    // selatan + menengadah 0,25 (macro).
+    if (shotId === 16) tasbih.rotation.set(0, Math.PI / 2, 0);
+    else tasbih.rotation.set(-0.25, 0, 0);
     // Lampu sodium selalu menyala; teplok selalu dingin (intensitas 0).
     sodiumLight.intensity = 2.5;
     teplokLight.intensity = 0;

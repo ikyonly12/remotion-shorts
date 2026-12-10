@@ -11,11 +11,11 @@
 
 | Shot | Frame | Detik | Zona | Line | Subjek | Kamera | Transisi |
 |------|-------|-------|------|------|--------|--------|----------|
-| S1 | 0–110 | 0,0–3,7 | Z1+Z2 | L1 | Kang Udin + Adi | Two-shot bangku dari jalan, drift push-in, fov 50 | — (shot pembuka) |
+| S1 | 0–110 | 0,0–3,7 | Z1+Z2 | L1 | Kang Udin + Adi | Two-shot bangku dari jauh tenggara [1,07,1,5,-6,0], drift push-in, fov 50 (FIX6: kamera lama [-0,1,1,5,-8,0] menaruh tiang shelter di depan wajah Kang Udin; ronde 2 due-selatan [-3,85,1,5,-6,0] GAGAL — massa hijau foreground + tiang tetap di wajah; ronde 1 dipertahankan, residual: mata kanan Kang Udin sebagian tertutup tiang ~15-20%, perlu re-stage sandaran — dilaporkan ke koordinator) | — (shot pembuka) |
 | S2 | 110–180 | 3,7–6,0 | Z2 | L2a | Kang Udin | Speaker MCU, dist 2,6, fov 42, headHeight 1,05 | dissolve 12f |
 | S3 | 180–248 | 6,0–8,3 | Z1+Z4 | L2b | Pos ronda + lampu | Wide pos ronda + lampu sodium, drift, fov 52 | dissolve 12f |
-| S4 | 248–350 | 8,3–11,7 | Z2 | L3a | Kang Udin | Speaker MCU sisi lain, dist 2,8, fov 40, sideOffset 1,2 | dissolve 12f |
-| S5 | 350–453 | 11,7–15,1 | Z2 | L3b | Kang Udin | Speaker CU tighter, dist 1,85, fov 38, sideOffset -1,0 | dissolve 8f |
+| S4 | 248–350 | 8,3–11,7 | Z2 | L3a | Kang Udin | MCU sisi lain TINGGI dari tenggara [-1,0,1,5,-8,0], drift, fov 40 (FIX6: speakerCloseShot rendah menembus sandaran bangku — wajah strip-strip; ronde 2 due-selatan [-3,85,1,05,-8,4] GAGAL — tiang tepat di tengah wajah, mulut tertutup; ronde 1 dipertahankan karena mulut terlihat; residual: mata kanan tertutup tiang + 2 palang di dahi, perlu re-stage — dilaporkan) | dissolve 12f |
+| S5 | 350–453 | 11,7–15,1 | Z2 | L3b | Kang Udin | CU tighter HAMPIR DUE-SELATAN [-3,85,1,1,-9,2], drift push-in dari S4, fov 34 (FIX6 ronde 1: barat-daya [-3,9,1,6,-8,2] tiang di tengah wajah + palang di dahi; ronde 2: tiang MASIH di tengah wajah — hidung+mulut tertutup, dua mata terlihat, tanpa palang; paling bersih dari semua sudut; residual perlu re-stage sandaran — dilaporkan) | dissolve 8f |
 | S6 | 453–530 | 15,1–17,7 | Z2 | L4 | Kang Udin | Speaker MS pull-back, dist 3,0, fov 46 (Adi tepi frame) | dissolve 12f |
 | S7 | 530–611 | 17,7–20,4 | Z2 | L5 | Kang Udin | Speaker CU menatap kamera, dist 1,85, fov 38, sideOffset -1,4 | dissolve 8f |
 | S8 | 611–659 | 20,4–22,0 | Z2 | — (jeda) | Kang Udin | Wide bangku: Kang Udin berdiri, berbalik ke jalan, fov 50 | dissolve 12f |
@@ -24,9 +24,9 @@
 | S11 | 832–911 | 27,7–30,4 | Z2 | L7 | Adi | Speaker CU, dist 2,2, fov 40, headHeight 0,95 | dissolve 12f |
 | S12 | 911–998 | 30,4–33,3 | Z1+Z4 | L8a | Lampu pos ronda | Tilt-up ke kap lampu sodium RENDAH dari tenggara [0,0,1,3,-7,0], drift, fov 40 (koreksi integrasi pre-viz R2: kamera lama [2,2,2,2,-6,5] tidak melihat kap; selatan lurus ditabrak rumah b2) | dissolve 12f |
 | S13 | 998–1084 | 33,3–36,1 | Z6 | L8b | Kampung gelap | Wide menghadap barat-laut: rumah gelap, hanya lampu pos nyala di tepi kiri frame, fov 54 | dissolve 12f |
-| S14 | 1084–1195 | 36,1–39,8 | Z2 | L9a | Adi | Speaker MCU tasbih dari saku, dist 2,6, fov 42, headHeight 0,95 | dissolve 12f |
+| S14 | 1084–1195 | 36,1–39,8 | Z2 | L9a | Adi | MCU tasbih dari saku TINGGI dari tenggara [0,0,1,6,-8,6], drift, fov 42 (FIX6: speakerCloseShot rendah menaruh tiang shelter di tengah wajah Adi) | dissolve 12f |
 | S15 | 1195–1305 | 39,8–43,5 | Z2 | L9b | Adi (tangan) | CU tangan + tasbih dari TIMUR [0,3,1,05,-11,0], drift, fov 38 (koreksi integrasi pre-viz R2: kamera utara menembus sandaran bangku; barat-daya ditabrak pagar b3) | dissolve 8f |
-| S16 | 1305–1397 | 43,5–46,6 | Z2 | L10 | Tasbih | CU tasbih di tangan terangkat ke lampu, offset [0,1, 0,3, 1,2], fov 40 | dissolve 12f |
+| S16 | 1305–1397 | 43,5–46,6 | Z2 | L10 | Tasbih | CU tasbih di tangan dari TIMUR [0,5,1,05,-10,6], look dada/tangan [-2,9,0,85,-10,9], fov 36 (FIX6: kamera lama menaruh tiang di tepi kanan + tasbih 2D tidak terlihat — kamera timur pola R2; tasbih 3D visible di S16 + rotasi menghadap timur — loop menghadap selatan dari timur hanya garis 4 px; rotasi Y 90° di S16 saja, S17/S19 tetap selatan) | dissolve 12f |
 | S17 | 1397–1489 | 46,6–49,6 | Z2+Z4 | L11 | Tasbih (macro R) | Macro manik ujung, offset [-0,3, 0,25, 1,0], fov 40 — HURUF R TERBACA | dissolve 12f |
 | S18 | 1489–1545 | 49,6–51,5 | Z2 | L12a | Adi | Speaker CU, dist 2,2, fov 40, headHeight 0,95 | dissolve 12f |
 | S19 | 1545–1599 | 51,5–53,3 | Z2+Z4 | L12b | Tasbih (macro R) | Macro R replay sudut beda, offset [0,35, 0,2, 1,1], fov 42 | dissolve 12f |

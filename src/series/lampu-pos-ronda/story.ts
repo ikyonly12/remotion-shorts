@@ -120,10 +120,12 @@
 // pre-viz/stills (Fase 2), do not assume.
 // Camera families (CAMERA_ENTROPY, min 4) — 4 family TERHITUNG gate
 // (gate membaca NAMA HELPER di story.ts, bukan framing konseptual):
-// macro (S16 tasbih di tangan, S17 macro R), speaker MCU/CU (S2, S4–S7
-// Kang Udin; S11, S14–S15, S18, S21, S24–S25 Adi), foreground_frame
-// (S26 parallax reveal), orbit_arc (S19 macro R replay 30° — orbit,
-// bukan macro statis). S1 two-shot + wide establish (S3, S8–S10, S12–S13,
+// macro (S16 tasbih di tangan, S17 macro R), speaker MCU/CU (S2, S6–S7
+// Kang Udin; S11, S15, S18, S21, S24–S25 Adi — S4/S14 PINDAH ke
+// fullCam/driftCam di FIX6 karena speakerCloseShot rendah menembak
+// menembus sandaran bangku), foreground_frame (S26 parallax reveal),
+// orbit_arc (S19 macro R replay 30° — orbit, bukan macro statis). S1
+// two-shot + wide establish (S3, S8–S10, S12–S13,
 // S20, S22–S23) memakai fullCam/driftCam generik — BUKAN keluarga gate.
 // Camera shake — NOL di episode ini (aturan user 2026-12-10 23:07 WIB):
 // KICKS = [] (lihat di bawah). Aturan umum baru: shake maksimal 2
@@ -418,8 +420,34 @@ export function cameraFor(shotId: number, f: number): Cam {
       // Di. Saya nggak bisa bantu lagi." — NOL tulisan di layar f0-90
       // ([NO_TEXT_0_3S]). Lampu sodium di atas pos ronda menyala —
       // satu-satunya cahaya di frame.
+      // KOREKSI FIX6 (proof set cloud, koordinator + MUS baca frame
+      // s_55): kamera lama [-0,1,1,5,-8,0] menaruh tiang tenggara
+      // shelter (-2,63,-10,4) TEPAT di depan wajah Kang Udin — ~30-40%
+      // wajah kanan (mata + pipi) hilang di balik tiang; wajah Adi
+      // utuh. Akar: dari selatan, tiang itu jatuh di celah sempit
+      // antara kedua wajah dan menutupi sisi timur wajah Kang Udin.
+      // PERCOBAAN DITOLAK: kamera TIMUR (pola R2) — kedua duduk
+      // segaris sumbu X, dari timur mereka menumpuk (jarak sudut
+      // ~0-2 derajat); kamera BARAT — b2+b3 sambung tanpa celah
+      // (dinding x -4,15), tidak ada ruang.
+      // RONDE 1 (pre-viz pv_55): kamera jauh tenggara [1,07,1,5,-6,0]
+      // masih menaruh tiang di tepi timur wajah Kang Udin (mata kanan
+      // sebagian tertutup, ~15-20%) + palang sandaran menggores dahi;
+      // framing juga terlalu longgar (wajah ~10% lebar frame).
+      // RONDE 2 GAGAL (pre-viz pv_55): HAMPIR DUE-SELATAN
+      // [-3,85,1,5,-6,0] JAUH LEBIH BURUK — massa hijau foreground
+      // (tanaman tepi yard) menutup 2/3 frame, Adi tersembunyi di
+      // baliknya, dan tiang TETAP di tengah wajah Kang Udin.
+      // KESIMPULAN FIX6 (bukti 7 sudut kamera): tiang sandaran barat
+      // (x -3,68) berada tepat di x wajah Kang Udin dan jatuh di depan
+      // hidung+mulut dari SEMUA sudut selatan/barat/utara — TIDAK ADA
+      // kamera yang memberi wajah utuh (timur terhalang Adi). Perlu
+      // re-stage (turunkan/pindah sandaran) — di luar scope kamera,
+      // DILAPORKAN ke koordinator, jangan dipaksakan. Kamera ronde 1
+      // dipertahankan sebagai yang PALING BERSIH (wajah Kang Udin
+      // ~80%, Adi utuh). Verifikasi pre-viz ronde 1 (pv_55).
       return driftCam(
-        fullCam({ pos: [-0.1, 1.5, -8.0], look: [-3.3, 1.0, -11.1], fov: 50 }),
+        fullCam({ pos: [1.07, 1.5, -6.0], look: [-3.3, 1.0, -11.1], fov: 50 }),
         u,
         { push: 0.1, fovDelta: -0.5 },
       );
@@ -454,7 +482,33 @@ export function cameraFor(shotId: number, f: number): Cam {
       // (kamera utara = sisi berlawanan yang sesungguhnya, 180
       // derajat dari kamera selatan). S4 tetap di timur (1,8) dengan
       // dist/fov berbeda dari S2.
-      return speakerCloseShot({ speakerBase: KANG_UDIN_POS, dist: 2.8, fov: 40, headHeight: 1.05, sideOffset: 1.8, progress: u, t: f });
+      // KOREKSI FIX6 (proof set cloud s_299, koordinator + MUS):
+      // klaim Fase 2 SALAH di piksel — speakerCloseShot sideOffset
+      // 1,8 (kamera [-1,9,0,97,-8,4], RENDAH) menembak MENEMBUS
+      // sandaran bangku: tiang tegak membelah wajah Kang Udin di
+      // tengah + 2 palang sandaran memotong dahi/mata — wajah jadi
+      // strip-strip. Akar: dari tenggara, tiang sandaran barat
+      // (x -3,68) jatuh di depan muka + bilah sandaran (z -11,21)
+      // jatuh di depan wajah karena billboard miring (pitch).
+      // RONDE 1 (pre-viz pv_299): kamera TINGGI tenggara
+      // [-1,0,1,5,-8,0] MASIH menunjukkan tiang di tengah-kanan
+      // wajah + 2 palang di dahi/mata — ketinggian tidak membantu;
+      // TAPI mulut masih terlihat (penting untuk dialog L3).
+      // RONDE 2 GAGAL (pre-viz pv_299): HAMPIR DUE-SELATAN
+      // [-3,85,1,05,-8,4] menaruh tiang TEPAT di tengah wajah
+      // (hidung + mulut tertutup, dua mata terlihat) — lebih buruk
+      // untuk shot dialog (mulut hilang).
+      // KESIMPULAN FIX6: sama seperti S1 — tiang sandaran barat
+      // (x -3,68) di x wajah Kang Udin, tidak ada kamera yang
+      // memberi wajah utuh; perlu re-stage (DILAPORKAN ke
+      // koordinator). Kamera ronde 1 dipertahankan sebagai yang
+      // PALING BERSIH untuk dialog (mulut terlihat, mata kiri
+      // terlihat). Verifikasi pre-viz ronde 1 (pv_299).
+      return driftCam(
+        fullCam({ pos: [-1.0, 1.5, -8.0], look: [-3.7, 1.0, -11.2], fov: 40 }),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
     case 5:
       // S5 Kang Udin CU tighter (f350-453): L3 berlanjut — "Mereka
       // nggak teriak, cuma ngingetin." — tighter CU, sisi berlawanan
@@ -470,8 +524,27 @@ export function cameraFor(shotId: number, f: number): Cam {
       // (shelter/dinding vs jalan) = kontras sudut nyata. Sightline
       // bersih: tiang utara shelter 0,30 m, kentongan 1,0 m, tiang
       // lampu 0,79 m dari ray.
+      // KOREKSI FIX6 (proof set cloud s_401, koordinator + MUS):
+      // klaim Fase 2 SALAH TOTAL di piksel — kamera utara menembak
+      // MENEMBUS sandaran bangku: palang memotong mata/dahi, tiang
+      // vertikal menutup hidung + mulut (mulut tidak terlihat), peci
+      // terpotong tepi atas frame. PALING PARAH di episode ini.
+      // RONDE 1 (pre-viz pv_401): kamera BARAT-DAYA [-3,9,1,6,-8,2]
+      // MASIH menunjukkan tiang vertikal tepat di tengah wajah
+      // (hidung + mulut tertutup) + palang di dahi — tiang sandaran
+      // barat (x -3,68) berada tepat di x wajah Kang Udin dan jatuh
+      // di depan muka dari barat karena pitch billboard. Barat
+      // TERTUTUP untuk wajah Kang Udin.
+      // RONDE 2 (pre-viz pv_401): HAMPIR DUE-SELATAN [-3,85,1,1,-9,2]
+      // (fov 34, CU tighter) — push-in dari S4; tiang MASIH di tengah
+      // wajah (hidung + mulut tertutup, dua mata terlihat), TAPI tanpa
+      // palang di dahi dan wajah lebih besar — paling bersih dari
+      // semua sudut yang dicoba. KESIMPULAN FIX6: sama seperti S1/S4
+      // — tidak ada kamera yang memberi wajah utuh; perlu re-stage
+      // (DILAPORKAN ke koordinator). Kamera ronde 2 dipertahankan
+      // sebagai yang PALING BERSIH untuk CU ini.
       return driftCam(
-        fullCam({ pos: [-2.5, 1.35, -13.5], look: [-3.7, 1.0, -11.2], fov: 38 }),
+        fullCam({ pos: [-3.85, 1.1, -9.2], look: [-3.7, 1.0, -11.2], fov: 34 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -616,7 +689,23 @@ export function cameraFor(shotId: number, f: number): Cam {
       // terpotong pagar yard b3 di frame akhir (f1194, kamera
       // terdekat setelah push). sideOffset 1,0 (kamera x -1,90) —
       // sama seperti S11/S18/S24, deterministik bersih.
-      return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.6, fov: 42, headHeight: 0.95, sideOffset: 1.0, progress: u, t: f });
+      // KOREKSI FIX6 (proof set cloud s_1139, koordinator + MUS):
+      // klaim Fase 2c SALAH di piksel — speakerCloseShot sideOffset
+      // 1,0 (kamera [-1,9,0,87,-8,54], RENDAH) menaruh tiang
+      // tenggara shelter (-2,63,-10,4) TEPAT di tengah wajah Adi —
+      // wajah DIBELAH tiang (mata kiri + senyum di kiri tiang, pipi
+      // kanan di kanan tiang); bilah sandaran lewat di garis rambut.
+      // Kamera baru TINGGI dari tenggara [0,0,1,6,-8,6] (fov 42,
+      // MCU): ray ke wajah lewat 0,41 m di timur tiang; dari
+      // ketinggian ini sandaran jatuh di bawah/di belakang wajah
+      // seperti di S1 (s_55: wajah Adi utuh); tangan + saku tetap di
+      // tepi bawah frame (kamera menunduk). Sudut ~40 derajat dari
+      // S15 (timur) = kontras nyata.
+      return driftCam(
+        fullCam({ pos: [0.0, 1.6, -8.6], look: [-2.9, 0.95, -11.0], fov: 42 }),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
     case 15:
       // S15 Adi CU tangan + tasbih (f1195-1305): L9 berlanjut — "Saya
       // simpan terus, nggak berani lihat lagi." — tighter CU tangan
@@ -667,8 +756,24 @@ export function cameraFor(shotId: number, f: number): Cam {
       // tepi frame terpotong pagar. Offset [0,5,0,3,1,2] (kamera
       // x -2,40): 0,42 m di timur pagar, ray ke tasbih menyeberangi
       // garis pagar di utara ujung pagar (z -10,41 < -9,66).
+      // KOREKSI FIX6 (proof set cloud s_1351, koordinator + MUS):
+      // klaim Fase 2 SALAH di piksel — kamera [-2,4,1,05,-9,4]
+      // menaruh tiang/pintu gelap di tepi kanan frame yang memakan
+      // ~40% kanan wajah Adi (mata kanan tidak terlihat) DAN tasbih
+      // (subjek shot ini) TIDAK TERLIHAT sama sekali di mid-frame.
+      // Akar tasbih: tasbih 3D visible=false di S16 (hanya S17/S19);
+      // yang ada di S16 adalah HeldProp 2D di tangan kanan Adi (cabang
+      // sit toon.ts: tangan terangkat ke depan setinggi dada, di sisi
+      // kanan badan) — dari kamera tenggara-rendah, tangan itu jatuh
+      // DI BELAKANG tiang tepi kanan frame. Kamera baru TIMUR (pola
+      // R2 S15/S21): offset [3,4,0,2,0,3] dari target dada/tangan
+      // [-2,9,0,85,-10,9] → kamera [0,5,1,05,-10,6], look ke dada —
+      // tiang shelter + tiang lampu jatuh 0,5 m di utara/selatan ray,
+      // sandaran di belakang Adi; wajah utuh + tangan + tasbih 2D
+      // masuk frame (verifikasi pre-viz). macroInsertShot
+      // dipertahankan (keluarga macro untuk CAMERA_ENTROPY).
       return driftCam(
-        fullCam(macroInsertShot({ target: [TASBIH_POS[0], 0.75, TASBIH_POS[2]], offset: [0.5, 0.3, 1.2], fov: 40 })),
+        fullCam(macroInsertShot({ target: [-2.9, 0.85, -10.9], offset: [3.4, 0.2, 0.3], fov: 36 })),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
