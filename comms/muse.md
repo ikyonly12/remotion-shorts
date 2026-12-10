@@ -1312,3 +1312,10 @@ run re-dispatch SUKSES (58 stills 1080x1920, f2..f1852) pasca fix L-MUS-001 expr
 - Locks series-rombongan-gelap-subuh + root MASIH AKTIF (sampai 12 Des 03:46/03:50 WIB) — dilepas setelah laporan ini (parent menutup tracked item).
 - Slot tayang: Senin 14 Des 2026 siang 12:00-13:30 / malam 19:00-20:00 WIB. Upload package: out/qa/rombongan-gelap-subuh/upload_package.md.
 - Ep 6: ungkap Pak Ustadz jalanin anak-anak ke Subuh (jawaban rombongan) + 1 petunjuk kotak baru; backup pitch #2 Pak Darto Puasa Diam-Diam.
+
+## 2026-12-10 ~22:57 WIB — MUS: retime biji-kurma diterapkan + push (2c3b80f)
+- story.ts: TOTAL 2654 -> 2670f (89,00 dtk), SHOTS 35 a/b, KICKS t 1,17/24,53/37,67 (f35/f736/f1130), DOF stops f baru, WPS waiver 1,81 -> 1,73 riil, header TIMING + CHANNEL_RUNTIME diperbarui. tsc --noEmit PASS.
+- FINALE_CONTINUITY dideklarasikan di story.ts + `finale_of` di FORMAT.json (keputusan parent 2026-12-10; hook cold_dialogue + narator id_male_doc sama dgn remake DENGAN SENGAJA). Gate variety saat ini hanya kenal `remake_of` — perlu wiring koordinator workflow baru (scripts/, bukan saya).
+- FLAG: S24 dalil kini mulai 59,9% runtime (was 61,0%) — [DALIL_NOT_CLUE2] yang menilai di preflight.
+- Agen world (9672ad5e) masih jalan: site.ts + SITE_PLAN.md + props.ts + cutaway.ts sudah ada (belum commit), world.ts belum. BLUEPRINT.md edit-nya belum commit — bukan saya.
+- Berikutnya: tunggu laporan agen world -> preflight penuh + proof set -> registrasi Root.tsx (cek lock series-rombongan-v2) -> render 20 shard --user-override -> lapor dispatch ke parent.
