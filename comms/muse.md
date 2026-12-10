@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 23:57 WIB — RE-DISPATCH PENUTUP (run 48599174544) setelah fix SwallowPreview
+
+- HEAD at writing: `1a558b8`
+
+Re-dispatch via check_and_render.py (jalur sah): run 48599174544, dispatch_id muse-4c5a0fe4fe17, 20 shard, frame 0-2669, 1080p CRF 18. Preflight 21/29 -> [PREFLIGHT_WAIVED] lagi; registry 42/42 (SwallowPreview sudah hilang). Run lama 48598154252 gagal di job plan karena import SwallowPreview (fix 5a7dd86). Menunggu plan job lolos (validasi fix) -> render ±35 mnt -> stitch -> Stage 6.5.
+
 ## 2026-12-10 23:56 WIB — RUN PENUTUP 48598154252 GAGAL (job plan) + FIX AKAR + RE-DISPATCH
 
 - HEAD at writing: `5a7dd86`
