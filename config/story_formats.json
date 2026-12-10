@@ -167,8 +167,8 @@
     {
       "id": "micro_series_cliffhanger",
       "name": "Micro-series Part N (cliffhanger)",
-      "summary": "A 3-part arc across three uploads; each part is 35-50 s and ends unresolved with a 'Part N+1' card. Retention-focused; shares cast and world on purpose (the ONLY format allowed to).",
-      "beats": [7, 11], "shots": [12, 18], "runtime_s": [35, 52],
+      "summary": "A 3-part arc across three uploads; each part ends unresolved with a 'Part N+1' card. Retention-focused; shares cast and world on purpose (the ONLY format allowed to). Plafon runtime 120 dtk per perintah user 2026-12-10 13:20 WIB ('durasi boleh sampai MAKSIMAL 2 menit, asal isinya jelas').",
+      "beats": [7, 18], "shots": [12, 38], "runtime_s": [35, 120],
       "locations": [1, 3], "cutaway": { "policy": "none", "count": [0, 1], "start_at": [0.4, 0.8] },
       "narration": "narrator_vo", "cast": [2, 5],
       "hook_types": ["cold_dialogue", "result_first", "question"], "ending_types": ["cliffhanger"],

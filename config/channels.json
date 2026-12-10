@@ -44,7 +44,7 @@
       "pacing": {
         "runtime_s": [
           50,
-          70
+          120
         ],
         "mean_shot_s": [
           2.5,

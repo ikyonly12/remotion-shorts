@@ -1,7 +1,7 @@
 // Rombongan Gelap Subuh — REMAKE — StoryBreakdown (v3.3).
 // World + shot plan only. NO final frame timing here: `audioCueFrame` /
 // `visualCueFrame` live in `story.ts`, whose shot table is ESTIMASI Fase 1
-// (TOTAL 3447f, 114,90 dtk — retime dari words.json RIIL di Fase 2).
+// (TOTAL 2697f, 89,90 dtk — retime revisi 90 dtk; retime dari words.json RIIL di Fase 2).
 //
 // JAWABAN MISTERI EP 4 — DIUNGKAP DI REMAKE INI: siapa yang naruh kurma
 // di pintu Pak RT? BUDI, anak 9 tahun, sedekah diam-diam dari uang
@@ -81,8 +81,8 @@
 // - S30 tasbih remind: kilau tasbih HARUS terbaca dari kamera jalan
 //   (jarak ~6 m) — butuh PointLight hangat kecil di loteng + butiran
 //   tasbih bertekstur (bukan titik putih).
-// - S34–S35 kilat: sparkler HARUS menyala terang 6,1 dtk total (S27
-//   4,1 dtk wide + S28 2,0 dtk close) — PointLight kilau + bloom;
+// - S34–S35 kilat: sparkler HARUS menyala terang 5,1 dtk total (S27
+//   4,1 dtk wide + S28 1,0 dtk close) — PointLight kilau + bloom;
 //   verifikasi di pre-viz (ep 5 asli: 0 dtk cahaya terlihat).
 // - Walk-phase (L-MUS-043): world.ts pakai createMakeHero (src/core/hero.ts)
 //   — phase diteruskan ke bodyFront/bodySide/bodyBack + strideX walk +
@@ -92,7 +92,7 @@
 //   cuma dilabeli) — sunRays + SitePlan lightPair, verifikasi crop 1:1;
 //   JUGA di close-up (residual ep 5: S15 close-up cuma glow).
 // - Cutaway (L-MUS-046): teks GELAP di atas plakat TERANG; kata hadits
-//   tampil di layar + ditahan ~7 dtk (S32+S33); label "HR MUSLIM 657"
+//   tampil di layar + ditahan ~5,1 dtk (S32+S33); label "HR MUSLIM 657"
 //   tidak tertutup; font ≥40, label ≥0,5 m.
 
 import { LocationBible, StoryBeat, StoryBreakdown } from "../../core/sceneBlueprint";
@@ -118,7 +118,7 @@ const CUTAWAY = { timeOfDay: "dawn", weather: "clear", tone: "warm", hasWarmSour
 export const BUNGKUS_POS: V3 = [-2.5, 0.15, -6.3]; // Bungkus kurma di anak tangga pintu (S1–S2) — 3 kurma + kertas "BUAT PAK RT" + tali rafia warna-warni. REPLAY ep 4 (komposisi ep4_f377).
 export const SANDAL_KECIL_ROW: V3 = [-1.0, 0.15, -10.0]; // Deret 3 pasang sandal jepit BIRU anak (S10 macro, S25 banding, S37–S38 freeze) — Mint GLB, skala anak 0,15 m.
 export const SANDAL_BESAR_ROW: V3 = [0.5, 0.15, -11.0]; // Sepasang sandal besar AUS di ujung belakang deret (S23–S24 macro) — GLB sama, skala dewasa 0,27 m + treatment aus.
-export const KEMBANG_API_POS2: V3 = [-0.6, 0.3, -10.8]; // Sparkler kecil di tanah di belakang Pak RT (S34–S35) — menyala terang 6,1 dtk.
+export const KEMBANG_API_POS2: V3 = [-0.6, 0.3, -10.8]; // Sparkler kecil di tanah di belakang Pak RT (S34–S35) — menyala terang 5,1 dtk.
 export const PAGAR_POS: V3 = [-1.2, 0, -12.3]; // Pagar bambu (panel x -1.95..-0.45) — Pak RT [-1.2, -12.8] 0.5 m di utaranya, kepala 1.32 m melewati pagar 1.2 m.
 export const KOTAK_LOTENG_POS: V3 = [-6.0, 2.42, -24.0]; // Kotak loteng (centre; atas 2.57) — tasbih di atas tutupnya; terlihat lewat jendela loteng muka selatan (S13 plant, S24 remind).
 export const SAJADAH_GULUNG_POS: V3 = [-6.3, 0, -20.5]; // Sajadah digulung bersandar di muka musala.
@@ -171,7 +171,7 @@ export const LOCATIONS: LocationBible[] = [
       // lebih gelap) — di ujung belakang deret.
       { id: "sandal_besar_aus", role: "hero", kind: "prop", x: SANDAL_BESAR_ROW[0], y: 0.15, z: SANDAL_BESAR_ROW[2], radius: 0.4, height: 0.12, explicitColor: "#1e5c24" },
       // Kembang api kecil (S34–S35): sparkler di tanah, ujung menyala +
-      // kilau terang 6,1 dtk — PointLight + bloom.
+      // kilau terang 5,1 dtk — PointLight + bloom.
       { id: "kembang_api_kecil", role: "hero", kind: "prop", x: KEMBANG_API_POS2[0], y: 0.3, z: KEMBANG_API_POS2[2], radius: 0.08, height: 0.5, explicitColor: "#ffb35c" },
       // Pagar bambu (S16–S17, S26–S27): panel timur-barat
       // (x -1.95..-0.45) — Pak RT ngumpet 0.5 m di belakangnya, kepala
@@ -226,7 +226,7 @@ export const LOCATIONS: LocationBible[] = [
       "S26–S27: lentera di BACKGROUND harus TERLIHAT bergerak tenang sementara Pak RT menebak 'hantu' — bila tidak terbaca di stills, beat bantahan GAGAL.",
       "S28 garis garam: garis putih HARUS terbaca sebagai garis (lebar ≥0,15 m di frame, kontras dengan aspal).",
       "S30 tasbih remind: kilau tasbih HARUS terbaca dari kamera jalan (~6 m) — PointLight hangat kecil di loteng + butiran bertekstur.",
-      "S34–S35 kilat: sparkler HARUS menyala terang 6,1 dtk total — PointLight kilau + bloom; verifikasi pre-viz (ep 5 asli: 0 dtk cahaya terlihat).",
+      "S34–S35 kilat: sparkler HARUS menyala terang 5,1 dtk total — PointLight kilau + bloom; verifikasi pre-viz (ep 5 asli: 0 dtk cahaya terlihat).",
       "S37–S38 freeze fajar: god rays WAJIB TERLIHAT (L-MUS-044/050) — sunRays + light pair; musala + menara + vista house di background.",
     ],
     hazardCorridors: [
@@ -244,7 +244,7 @@ export const LOCATIONS: LocationBible[] = [
     heroProps: [
       // Papan Subuh (plakat terang, teks GELAP — L-MUS-046): "DALAM
       // JAMINAN ALLAH" + "HR MUSLIM 657" + kata hadits "barangsiapa shalat
-      // Subuh, ia berada dalam jaminan Allah" — tampil di layar ~7 dtk
+      // Subuh, ia berada dalam jaminan Allah" — tampil di layar ~5,1 dtk
       // (S32+S33).
       { id: "papan_subuh", role: "hero", kind: "prop", x: PAPAN_SUBUH_POS[0], y: 1.2, z: PAPAN_SUBUH_POS[2], radius: 0.8, height: 1.2, explicitColor: "#f2e4ce", support: { relation: "on-top-of", targetId: "dudukan_papan" } },
       // Dudukan papan (pedestal): papan berdiri di atasnya (atas 0.6).
@@ -266,7 +266,7 @@ export const LOCATIONS: LocationBible[] = [
       { id: "diorama_musala", albedoHex: "#e9dfca", roughness: 0.85 },
     ],
     hazardWatchlist: [
-      "Teks GELAP di atas plakat TERANG (jangan percaya komentar kode — ep 4: teks ternyata krem terang #f4ead2). Label tidak tertutup; kata hadits tampil di layar + ditahan ~7 dtk (L-MUS-046).",
+      "Teks GELAP di atas plakat TERANG (jangan percaya komentar kode — ep 4: teks ternyata krem terang #f4ead2). Label tidak tertutup; kata hadits tampil di layar + ditahan ~5,1 dtk (L-MUS-046).",
       "Mekanisme HARUS bergerak (lentera/cahaya bergiliran di diorama — [EDU_MECHANISM_STATIC]).",
       "Kamera orbit S32 (radius 3.0) + S33 (radius 4.2) mengelilingi papan — tidak ada prop di jalur orbit (radius ≥ 4.5 m dari [1.0, -2.5] harus kosong).",
     ],
@@ -312,8 +312,8 @@ export const STORY_BEATS: StoryBeat[] = [
     xfade: 0,
     characterStates: { pak_rt: "kaget_rombongan", budi: "ikut_rombongan" },
     actorMotions: [
-      { id: "anak_rombongan", mode: "walk", from: ANAK_ROMBONGAN_START, to: ANAK_ROMBONGAN_END, durationSec: 3.07 },
-      { id: "pak_ustadz", mode: "walk", from: PAK_USTADZ_START, to: PAK_USTADZ_END, durationSec: 3.07 },
+      { id: "anak_rombongan", mode: "walk", from: ANAK_ROMBONGAN_START, to: ANAK_ROMBONGAN_END, durationSec: 2.27 },
+      { id: "pak_ustadz", mode: "walk", from: PAK_USTADZ_START, to: PAK_USTADZ_END, durationSec: 2.27 },
     ],
     passiveActors: [
       { id: "anak_rombongan", pos: ANAK_ROMBONGAN_START },
@@ -352,7 +352,7 @@ export const STORY_BEATS: StoryBeat[] = [
   {
     id: 8, label: "Tasbih Plant — Kotak Loteng Terlihat", locationId: "jalan_gelap", mood: NIGHT,
     camera: { pos: [-4.0, 1.8, -18.0], look: [-6.0, 2.6, -24.0], fov: 44, roll: 0 },
-    beatIntent: "TASBIH PLANT (S15, 3 dtk, tanpa kata): kamera tilt up ke jendela loteng musala — DI DALAMNYA: kotak tua + tasbih di atas tutupnya, terlihat jelas. Pak RT berjalan melewati teras menuju musala dan TIDAK menyadarinya (penonton yang melihat — superior knowledge). Kamera ini = kamera shot S15 di story.ts (pos [-4.0, 1.8, -18.0]); beat 7 yang lama mencoba memuat plant ini dalam kamera teori dan GAGAL [SCRIPT_VISUAL_MATCH] — plant butuh kameranya sendiri. Petunjuk semusim: tasbih = petunjuk ep 5 (kotak dibuka awal Ramadan).",
+    beatIntent: "TASBIH PLANT (S15, 1,5 dtk, tanpa kata): kamera tilt up ke jendela loteng musala — DI DALAMNYA: kotak tua + tasbih di atas tutupnya, terlihat jelas. Pak RT berjalan melewati teras menuju musala dan TIDAK menyadarinya (penonton yang melihat — superior knowledge). Kamera ini = kamera shot S15 di story.ts (pos [-4.0, 1.8, -18.0]); beat 7 yang lama mencoba memuat plant ini dalam kamera teori dan GAGAL [SCRIPT_VISUAL_MATCH] — plant butuh kameranya sendiri. Petunjuk semusim: tasbih = petunjuk ep 5 (kotak dibuka awal Ramadan).",
     maxSinglePoseSec: 2.4,
     xfade: 0,
     characterStates: { pak_rt: "teori_pertama" },
@@ -425,7 +425,7 @@ export const STORY_BEATS: StoryBeat[] = [
   {
     id: 15, label: "Terpeleset + Tasbih Remind", locationId: "jalan_gelap", mood: NIGHT,
     camera: { pos: [0.66, 1.44, -6.55], look: [0.0, 1.4, -9.0], fov: 42, roll: 0.087 },
-    beatIntent: "VONIS + REMIND (S29–S30): Pak RT menginjak garis garamnya sendiri, terpeleset kecil (slapstick terlihat, Dutch 5°). L13 narator kering: 'Hantu kok ngajarin hafalan? Hantu kok pakai sandal?' — lalu S30 TASBIH REMIND: tasbih berkilau lewat jendela loteng (2 dtk, tanpa kata). Tanam (S15) → ingat (S30).",
+    beatIntent: "VONIS + REMIND (S29–S30): Pak RT menginjak garis garamnya sendiri, terpeleset kecil (slapstick terlihat, Dutch 5°). L13 narator kering: 'Hantu kok ngajarin hafalan? Hantu kok pakai sandal?' — lalu S30 TASBIH REMIND: tasbih berkilau lewat jendela loteng (1 dtk, tanpa kata). Tanam (S15) → ingat (S30).",
     maxSinglePoseSec: 2.0,
     xfade: 0,
     characterStates: { pak_rt: "terpeleset_garam" },
@@ -434,7 +434,7 @@ export const STORY_BEATS: StoryBeat[] = [
   {
     id: 16, label: "Dalil Cutaway — Dalam Jaminan Allah", locationId: "cutaway_subuh", mood: CUTAWAY,
     camera: { pos: [-0.03, 2.25, 0.32], look: [1.0, 1.65, -2.5], fov: 38, roll: 0 },
-    beatIntent: "DALIL CUTAWAY (S31–S33, mulai 77,5% runtime — JAUH dari posisi Clue 2): S31 Pak RT menunggu, L14 bagian tanya ('Kenapa mereka segitunya ke musala jam empat pagi?'); S32–S33 diorama musala fajar + papan 'DALAM JAMINAN ALLAH' + 'HR MUSLIM 657' + KATA hadits tampil di layar ~7 dtk (L14 bagian hadits, HR Muslim 657). Teks GELAP di plakat TERANG. Mekanisme bergerak (lentera/cahaya bergiliran). TIDAK ADA aktor di frame.",
+    beatIntent: "DALIL CUTAWAY (S31–S33, mulai 76,2% runtime — JAUH dari posisi Clue 2): S31 Pak RT menunggu, L14 bagian tanya ('Kenapa mereka segitunya ke musala?'); S32–S33 diorama musala fajar + papan 'DALAM JAMINAN ALLAH' + 'HR MUSLIM 657' + KATA hadits tampil di layar ~5,1 dtk (L14 bagian hadits, HR Muslim 657). Teks GELAP di plakat TERANG. Mekanisme bergerak (lentera/cahaya bergiliran). TIDAK ADA aktor di frame.",
     maxSinglePoseSec: 2.4,
     xfade: 0,
     characterStates: {},
@@ -443,7 +443,7 @@ export const STORY_BEATS: StoryBeat[] = [
   {
     id: 17, label: "Try/Fail — DOR! Cahaya Hantu!", locationId: "jalan_gelap", mood: NIGHT,
     camera: { pos: [0.66, 1.44, -6.55], look: [0.0, 1.4, -9.0], fov: 42, roll: 0.087 },
-    beatIntent: "TRY/FAIL RE-HOOK (S34–S35): Pak RT menunggu di garis garamnya; KILAT TERLIHAT — sparkler menyala terang 4,1 dtk wide (S34, Dutch) + 2,0 dtk close percik + wajah anak gembira (S35). L15: '[gasps] DOR! Cahaya hantu!... eh, kembang api?!' — kilat total 6,1 dtk (≥3–5 dtk, aturan user 13:20 WIB).",
+    beatIntent: "TRY/FAIL RE-HOOK (S34–S35): Pak RT menunggu di garis garamnya; KILAT TERLIHAT — sparkler menyala terang 4,1 dtk wide (S34, Dutch) + 1,0 dtk close percik + wajah anak gembira (S35). L15: '[gasps] DOR! Cahaya hantu!... eh, kembang api?!' — kilat total 5,1 dtk (≥3–5 dtk, aturan user 13:20 WIB).",
     speakingActor: { id: "pak_rt", pos: PAK_RT_STREET, isDialogue: true },
     maxSinglePoseSec: 1.8,
     xfade: 0,
@@ -539,10 +539,10 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
       "Bungkus kurma set (3 kurma bertekstur + kertas 'BUAT PAK RT' + tali rafia warna-warni — defineHeroProp bungkus_kurma; komposisi macro S1 SAMA dengan ep 4)",
       "Deret sandal biru set (3 pasang sandal jepit BIRU Mint berbaris rapih, bertekstur — defineHeroProp sandal_kecil_biru)",
       "Sandal besar aus set (GLB sama, skala dewasa + treatment aus: tumit menipis + tali rafia + debu + tint gelap — defineHeroProp sandal_besar_aus; verifikasi pre-viz close-up S24 SEBELUM stills)",
-      "Kembang api kecil set (sparkler di tanah + PointLight kilau terang 6,1 dtk — defineHeroProp kembang_api_kecil)",
+      "Kembang api kecil set (sparkler di tanah + PointLight kilau terang 5,1 dtk — defineHeroProp kembang_api_kecil)",
       "Sajadah digulung set (gulungan sajadah bertekstur bersandar di muka musala — defineHeroProp sajadah_gulung)",
       "Tasbih tua set (butiran kayu tua bertekstur di atas tutup kotak loteng — defineHeroProp tasbih_tua; terlihat lewat jendela loteng S13/S24)",
-      "Papan Subuh set (plakat terang + teks GELAP 'DALAM JAMINAN ALLAH' + 'HR MUSLIM 657' + kata hadits di layar ~7 dtk + diorama musala mini + menara — Dalil Cutaway rig untuk qa_edu_cutaway, dibangun di cutaway.ts)",
+      "Papan Subuh set (plakat terang + teks GELAP 'DALAM JAMINAN ALLAH' + 'HR MUSLIM 657' + kata hadits di layar ~5,1 dtk + diorama musala mini + menara — Dalil Cutaway rig untuk qa_edu_cutaway, dibangun di cutaway.ts)",
       "Lentera Pak Ustadz (2D-welded HeldProp kind 'lantern', carved wood, lit + 3D PointLight hangat — BUKAN prop 3D, v3.3 policy; ep 4 flashlight precedent)",
       "Garam + HP Pak RT S26–S27 (SATU HeldProp custom, propHand 'both' — kantong garam kiri + HP bercahaya kanan; garis garam putih di jalan S28)",
     ],

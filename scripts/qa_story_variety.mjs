@@ -27,6 +27,12 @@
  * excuses ONLY the short side (runtime below the channel band) and is reported as
  * [CHANNEL_RUNTIME WAIVED] with the reason, never as a silent PASS; a waiver without a reason is ignored,
  * a runtime above the band still FAILs, and the channel band itself is never changed.
+ *
+ * REMAKE exemption (D, 2026-12-10): an episode that re-tells an earlier episode declares
+ * `remake_of: "<slug>"` in FORMAT.json. HOOK_REPEAT / LOOK_REPEAT / NARRATOR_VOICE_REPEAT against THAT
+ * episode only are exempted (deliberate continuity — same story, story-locked look, same narrator voice)
+ * and reported as `[TAG REMAKE-EXEMPT]` warnings, never as silent PASS; the same repeat against any
+ * other episode still FAILs.
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -119,6 +125,16 @@ function selfTest() {
   const hist = [1, 2].map((i) => past({ slug: `h${i}`, format: i === 1 ? "split_screen_ab" : "countdown_vignettes", hook: i === 1 ? "question" : "number_shock", ending: i === 1 ? "open_question" : "moral_line", look: i === 1 ? "teal_orange_cinema" : "sodium_vapor_night", world: i === 1 ? "interior" : "multi_stop_route", narratorVoice: i === 1 ? "id_male_young" : "id_male_energetic", roles: ["rafi"] }));
   assert(tags(run(hist, mk(), meas({ roles: ["rafi", "sinta"] }))).includes("ROLE_OVERUSED"), "control ROLE_OVERUSED did not fire");
   assert(!tags(run(hist, mk({ recurring_roles: ["rafi"] }), meas({ roles: ["rafi", "sinta"] }))).includes("ROLE_OVERUSED"), "declared series regular must be allowed");
+  // REMAKE exemption (D, 2026-12-10): a remake (FORMAT.json `remake_of`) may repeat
+  // hook/look/narrator of the episode it remakes — continuity, not repetition;
+  // the same repeat against any OTHER episode still fails.
+  const hRem = [past({ slug: "p", format: "split_screen_ab", hook: "result_first", ending: "open_question", look: "neon_nocturne", world: "interior", narratorVoice: "id_male_smooth" })];
+  const remTags = tags(run(hRem, mk({ remake_of: "p" })));
+  assert(!remTags.includes("HOOK_REPEAT") && !remTags.includes("LOOK_REPEAT") && !remTags.includes("NARRATOR_VOICE_REPEAT"), `remake of its source must exempt hook/look/narrator repeats (got: ${remTags.join(", ") || "nothing"})`);
+  assert(warns(run(hRem, mk({ remake_of: "p" }))).includes("REMAKE-EXEMPT"), "remake exemption must be reported, never silent: " + warns(run(hRem, mk({ remake_of: "p" }))));
+  const hOther = [past({ slug: "q", format: "split_screen_ab", hook: "result_first", ending: "open_question", look: "neon_nocturne", world: "interior", narratorVoice: "id_male_smooth" })];
+  assert(tags(run(hOther, mk({ remake_of: "p" }))).includes("HOOK_REPEAT"), "remake exemption must NOT cover a different episode");
+  assert(tags(run(hRem, mk())).includes("HOOK_REPEAT"), "no remake_of declared must not exempt");
   // TEMPLATE_TOO_SIMILAR: a clone of the previous episode's shape
   const cloneM = meas();
   const hClone = [past({ slug: "clone", format: "split_screen_ab", hook: "question", ending: "open_question", look: "sodium_vapor_night", world: "interior", narratorVoice: "id_male_young", metrics: { ...cloneM, narratorVoice: "id_male_smooth" }, roleVoices: cloneM.roleVoices, roles: cloneM.roles })];
@@ -129,7 +145,7 @@ function selfTest() {
   const ac = allowedChoices(cfg, "kota.neon", hClone);
   assert(!ac.formats.includes("split_screen_ab"), "allowedChoices offered a format inside the window");
   assert(!ac.looks.includes("sodium_vapor_night"), "allowedChoices offered a look inside the window");
-  console.log("[STORY VARIETY SELF-TEST PASS] 13 declaration controls + 8 measured controls + 6 runtime-waiver checks + role/template/series-regular/allowed-choices checks.");
+  console.log("[STORY VARIETY SELF-TEST PASS] 13 declaration controls + 8 measured controls + 6 runtime-waiver checks + role/template/series-regular/allowed-choices checks + 4 remake-exemption checks.");
 }
 
 function printHistory(cfg) {

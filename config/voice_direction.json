@@ -372,7 +372,7 @@
     "pace_fast_ratio_fail": 0.90,
     "pause_honored_ratio": 0.7,
     "pause_tolerance_s": 0.04,
-    "max_runtime_s": 72,
+    "max_runtime_s": 120,
     "wps_warn_min": 2.6,
     "wps_warn_max": 3.4,
     "vocalization_emotions": [

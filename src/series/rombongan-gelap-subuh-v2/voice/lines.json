@@ -16,11 +16,11 @@
   {
    "emotion": "tender_soft",
    "energy": 2,
-   "intent": "Budi ngaku malu-malu: sedekah diam-diam dari uang jajan setelah dengar cerita Pak Ustadz. Budi TIDAK bersuara (diam di kamera, menunduk malu).",
+   "intent": "Budi ngaku malu-malu: sedekah diam-diam dari uang jajan. Budi TIDAK bersuara (diam di kamera, menunduk malu).",
    "model": "eleven_multilingual_v2",
    "pace": "normal",
    "speaker": "narrator",
-   "text": "Budi ngaku malu-malu: sedekah diam-diam dari uang jajan, habis dengar cerita Pak Ustadz.",
+   "text": "Budi ngaku malu-malu: sedekah diam-diam dari uang jajan.",
    "voice": "id_male_doc"
   },
   {
@@ -46,11 +46,11 @@
   {
    "emotion": "gossip_hush",
    "energy": 3,
-   "intent": "Saksi Mbak Rini TERLIHAT (two-shot + menunjuk): tiga subuh berturut-turut, selalu sebelum azan, ke arah musala.",
+   "intent": "Saksi Mbak Rini TERLIHAT (two-shot + menunjuk): tiga subuh berturut-turut, sebelum azan, ke arah musala.",
    "model": "eleven_v3",
    "pace": "normal",
    "speaker": "mbak_rini",
-   "text": "Tiga subuh berturut-turut, Pak RT... selalu sebelum azan, ke arah musala!",
+   "text": "Tiga subuh berturut-turut... sebelum azan, ke arah musala!",
    "voice": "id_female"
   },
   {
@@ -80,7 +80,7 @@
    "model": "eleven_v3",
    "pace": "slow",
    "speaker": "pak_rt",
-   "text": "Kalau memang sendirian... saya tunggu di sini. Saya lihat sendiri!",
+   "text": "Kalau memang sendirian... saya tunggu di sini.",
    "voice": "id_bapak_tegas"
   },
   {
@@ -96,11 +96,11 @@
   {
    "emotion": "realization",
    "energy": 3,
-   "intent": "Pembalikan: teori pertama retak di wajah Pak RT — ada suara dewasa, lentera di belakang, jalannya pelan kayak ngawal.",
+   "intent": "Pembalikan: teori pertama retak di wajah Pak RT — ada suara dewasa, lentera di belakang.",
    "model": "eleven_v3",
    "pace": "slow",
    "speaker": "pak_rt",
-   "text": "Suara dewasa... lentera di belakang... jalannya pelan. Jadi mereka nggak sendirian?",
+   "text": "Suara dewasa... lentera di belakang... Jadi mereka nggak sendirian?",
    "voice": "id_bapak_tegas"
   },
   {
@@ -110,7 +110,7 @@
    "model": "eleven_v3",
    "pace": "normal",
    "speaker": "pak_rt",
-   "text": "Sandal besar, aus... yang jalan di belakang, kakinya segede ini?!",
+   "text": "Sandal besar, aus... kakinya segede ini?!",
    "voice": "id_bapak_tegas"
   },
   {
@@ -140,7 +140,7 @@
    "model": "eleven_multilingual_v2",
    "pace": "slow",
    "speaker": "narrator",
-   "text": "Kenapa mereka segitunya ke musala jam empat pagi? Nabi bersabda: barangsiapa shalat Subuh, ia berada dalam jaminan Allah.",
+   "text": "Kenapa mereka segitunya ke musala? Nabi bersabda: barangsiapa shalat Subuh, ia berada dalam jaminan Allah.",
    "voice": "id_male_doc"
   },
   {
@@ -160,7 +160,7 @@
    "model": "eleven_multilingual_v2",
    "pace": "normal",
    "speaker": "narrator",
-   "text": "Bukan hantu. Bocah main kembang api — jebakan garam resmi gagal.",
+   "text": "Bukan hantu. — jebakan garam resmi gagal.",
    "voice": "id_male_doc"
   },
   {

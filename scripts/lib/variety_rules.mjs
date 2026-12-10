@@ -133,6 +133,17 @@ export function evaluate(cfg, history, candidate, measured, waivers = {}) {
   const prev = mine[mine.length - 1];
   const isSeriesPart = Number(candidate.series_part) >= 2 && fmt.allows_recurring_cast;
 
+  // (D) REMAKE exemption (2026-12-10, rombongan-gelap-subuh-v2): an episode that
+  // re-tells an earlier episode declares `remake_of: "<slug>"` in FORMAT.json.
+  // Its hook type, look and narrator voice are DELIBERATE continuity with the
+  // episode it remakes (same story told again, story-locked night look, same
+  // narrator voice) — repeating those against THAT episode only is exempted,
+  // reported as REMAKE-EXEMPT warnings, never as silent PASS. The same repeat
+  // against ANY OTHER episode still FAILs, and FORMAT/ENDING/WORLD/ROLE are
+  // already covered by `series_part` (isSeriesPart above), not by this.
+  const remakeOf = typeof candidate.remake_of === "string" && candidate.remake_of ? candidate.remake_of : null;
+  const isRemakeSource = (h) => remakeOf !== null && h.slug === remakeOf;
+
   // 1. format window
   const win = fmt.legacy ? R.legacy_format_window : R.format_window;
   const clash = recent(win).find((h) => h.format === fmt.id);
@@ -142,14 +153,16 @@ export function evaluate(cfg, history, candidate, measured, waivers = {}) {
   if (!fmt.hook_types.includes(candidate.hook_type)) E("FORMAT_HOOK_MISMATCH", `hook "${candidate.hook_type}" is not valid for ${fmt.id} (${fmt.hook_types.join(", ")})`);
   if (!fmt.ending_types.includes(candidate.ending_type)) E("FORMAT_ENDING_MISMATCH", `ending "${candidate.ending_type}" is not valid for ${fmt.id} (${fmt.ending_types.join(", ")})`);
   const hookClash = recent(R.hook_window).find((h) => h.hook === candidate.hook_type);
-  if (hookClash) E("HOOK_REPEAT", `hook type ${candidate.hook_type} already opened ${hookClash.slug}`);
+  if (hookClash && isRemakeSource(hookClash)) warnings.push(`[HOOK_REPEAT REMAKE-EXEMPT] hook type ${candidate.hook_type} repeats the remade episode ${hookClash.slug} — deliberate continuity, not repetition`);
+  else if (hookClash) E("HOOK_REPEAT", `hook type ${candidate.hook_type} already opened ${hookClash.slug}`);
   const endClash = recent(R.ending_window).find((h) => h.ending === candidate.ending_type);
   if (endClash && !isSeriesPart) E("ENDING_REPEAT", `ending type ${candidate.ending_type} already closed ${endClash.slug} (last ${R.ending_window})`);
 
   // 3. look
   if (!ch.looks.allowed.includes(candidate.look)) E("LOOK_NOT_FOR_CHANNEL", `look ${candidate.look} not allowed on ${ch.id} (${ch.looks.allowed.join(", ")})`);
   const lookClash = recent(R.look_window).find((h) => h.look === candidate.look);
-  if (lookClash) E("LOOK_REPEAT", `look ${candidate.look} already used by ${lookClash.slug} inside the last ${R.look_window} episodes — the colour script must change`);
+  if (lookClash && isRemakeSource(lookClash)) warnings.push(`[LOOK_REPEAT REMAKE-EXEMPT] look ${candidate.look} repeats the remade episode ${lookClash.slug} — story-locked night look, deliberate continuity`);
+  else if (lookClash) E("LOOK_REPEAT", `look ${candidate.look} already used by ${lookClash.slug} inside the last ${R.look_window} episodes — the colour script must change`);
 
   // 4. world domain
   if (!ch.world_domains.includes(candidate.world_domain)) E("WORLD_NOT_FOR_CHANNEL", `world ${candidate.world_domain} not allowed on ${ch.id}`);
@@ -160,7 +173,8 @@ export function evaluate(cfg, history, candidate, measured, waivers = {}) {
   const narrated = fmt.narration === "narrator_vo";
   if (narrated) {
     if (!ch.voice.narrator_pool.includes(candidate.narrator_voice)) E("NARRATOR_NOT_IN_POOL", `narrator ${candidate.narrator_voice} is not in ${ch.id}'s pool (${ch.voice.narrator_pool.join(", ")})`);
-    if (prev && prev.narratorVoice && prev.narratorVoice === candidate.narrator_voice) E("NARRATOR_VOICE_REPEAT", `narrator ${candidate.narrator_voice} also narrated ${prev.slug}`);
+    if (prev && prev.narratorVoice && prev.narratorVoice === candidate.narrator_voice && isRemakeSource(prev)) warnings.push(`[NARRATOR_VOICE_REPEAT REMAKE-EXEMPT] narrator ${candidate.narrator_voice} repeats the remade episode ${prev.slug} — same story, same voice, deliberate continuity`);
+    else if (prev && prev.narratorVoice && prev.narratorVoice === candidate.narrator_voice) E("NARRATOR_VOICE_REPEAT", `narrator ${candidate.narrator_voice} also narrated ${prev.slug}`);
   }
 
   // 6. recurring roles
