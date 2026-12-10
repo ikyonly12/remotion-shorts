@@ -1,0 +1,10 @@
+{
+  "area": "taruhan-yang-naik-voice",
+  "owner": "muse",
+  "paths": [
+    "src/series/taruhan-yang-naik/voice"
+  ],
+  "since": "2026-12-10T19:28:57Z",
+  "expires": "2026-12-12T19:28:57Z",
+  "note": "Voice engineer Ep5 taruhan-yang-naik: generate 16 line v3 + words.json"
+}
