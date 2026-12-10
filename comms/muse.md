@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 23:56 WIB — RUN PENUTUP 48598154252 GAGAL (job plan) + FIX AKAR + RE-DISPATCH
+
+- HEAD at writing: `5a7dd86`
+
+Run 48598154252 (dispatch 23:52 WIB, 20 shard) FAILED conclusion=failure — BUKAN ditolak gate: checklist-gate PASS, job plan GAGAL di 'Build single shared Rspack bundle': Module not found './series/scratch-swallow/SwallowPreview' (Root.tsx:40). AKAR: import masuk commit 238469b (Fase 2 biji-kurma) tapi src/series/scratch-swallow/ TIDAK PERNAH di-commit (untracked, hanya di working tree lokal) — main rusak untuk SEMUA render cloud; tsc lokal lolos karena file ada di disk. FIX (commit 5a7dd86, lock root-biji-kurma): hapus import + registrasi <Composition SwallowPreview> dari Root.tsx (scratch preview, bukan episode); file scratch tetap untracked di disk, tidak disentuh. Verifikasi: grep bersih, tsc PASS, registry 42/42 PASS. Pelajaran proses: preflight tidak menangkap 'Root.tsx import modul yang tidak ter-track di git' — kandidat gate baru untuk root-cause pass. Re-dispatch via check_and_render.py (jalur sah) sedang jalan.
+
 ## 2026-12-10 23:52 WIB — RENDER PENUTUP DI-DISPATCH 23:52 WIB (run 48598154252)
 
 - HEAD at writing: `bb0abfb`
