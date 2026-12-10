@@ -6,6 +6,38 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 19:42 WIB — P0 gate [DOF_COC]+[FOCUS_TARGET_MISMATCH] selesai
+
+- HEAD at writing: `585b6a0`
+
+Gate baru scripts/qa_dof_coc.mjs: hitung ulang formula render lensblur (c = cInf*s*(1-focus/d), nearScale 1.35, maxCoC 28) per DofStop + cek mismatch fokus vs titik aim kamera (limit 2,0 m) + CoC subjek di-frame (FAIL >6 px prop / >12 px wajah). Verifikasi: --self-test HIJAU (formula tasbih 6,37/4,79 m -> |c| 2,97 px; bead 0,043 m -> ~21 px; fokus-salah sintetis FAIL; CoC FAIL sintetis); run story v2: 38 stop, 0 FAIL 0 WARN; diagnostik: 56 subjek, 39 di-frame dan dicek (bukan gate vakum). tsc bersih. Lock gate-dof-coc.
+
+## 2026-12-10 19:35 WIB — P0 gate [COMPOSITION_REGISTRY] built + pushed (8 menit kerja nyata)
+
+- HEAD at writing: `a8255f6`
+
+- commits: a8255f6
+- files/areas: scripts/qa_composition_registry.mjs (new, 414 lines), scripts/preflight_unified.mjs (wired first in tasks)
+- locks: claimed gate-composition-registry / released gate-composition-registry
+- lessons: none (no new lesson file; gate enforces the 4e247bf dead-code class)
+- breaking/API notes for others: preflight now runs qa_composition_registry FIRST (repo-wide, no slug arg). It FAILs the whole preflight if any <Composition> is dead or any episode component is unregistered. Allowlist: ScratchStage1-5, ScratchSiteLab, PaperLabFixture/B/C, PaperLabTravel, SwallowPreview + '// NOT an episode' marker. Do NOT register scratch folders to satisfy it — use the marker/allowlist.
+- verification: node scripts/qa_composition_registry.mjs --self-test -> 7/7 PASS; gate on current Root.tsx -> PASS 42/42 live exit 0; --root /tmp/Root-broken.tsx (4e247bf) -> FAIL [COMPOSITION_DEAD]+[COMPOSITION_UNREGISTERED] exit 1; --root /tmp/Root-fixed.tsx (94a9f9a) -> PASS 41/41 exit 0; dynamic import + runCli([]) (exact preflight call) -> exit 0; npx tsc --noEmit -> 1 error only, in coordinator's uncommitted breakdown.ts (unused BUDI_S3_POS), 0 from this change (no .ts touched)
+- left / handoff: full-preflight run NOT done here (coordinator mid-fix-round; next coordinator preflight will exercise the wired gate). Real time start->push: 19:27:37 -> 19:35:36 WIB (~8 menit).
+
+## 2026-12-10 19:21 WIB — FIX R2: gates green, pre-viz starting
+
+- HEAD at writing: `ad7a1df`
+
+All world.ts/story.ts/breakdown.ts edits done. Gates: tsc clean; qa_breakdown PASS; qa_shot_contrast PASS (S29 camera moved west, angle 38.3deg vs S28); qa_camera PASS (beat-2 passiveActors reverted to BUDI_POS — Budi at BUDI_S3_POS only in S3, S4 needs BUDI_POS); qa_prop_readability PASS (lampu_gantung_mushola waived as set dressing, 10th entry — readable only at S8 edge pre-R2). S29 camcheck discrepancy resolved (old comment line-west -0.47 was wrong; new west camera frames whole line). Starting pre-viz batch (18 frames, scale 0.25).
+
+## 2026-12-10 18:56 WIB — FIX R2: koreksi item E — dinding krem JANGAN di-waive dulu; coba dressing di akar (poster + caping di muka utara rumah z -6.40) di world.ts; baru waive kalau merusak frame. Semua stills terverifikasi: S31 (tiang 55% + posisi duduk dicek — mode sit ada, kamera headHeight akan diturunkan ke 1.05 + pindah timur pagar), S12 (sandal tidak di tangan — GLB di tanah), S22 (berdiri tegak, bukan merayap — mode kneel), S29 (mulut O terbuka saat VO + tidak ada slip/garis — mode fall + expr nervous + kamera lebar), S36 (badan bersih, no garam — SALT_SPECK_PROP), S3 (Budi kolinear di balik Pak RT — Budi geser timur + kamera eksplisit), S21 (OTS kolinear — kamera lebar selatan), S5 (dinding krem = muka utara rumah z -6.42). Lanjut edit story.ts/world.ts/breakdown.ts.
+
+- HEAD at writing: `ad7a1df`
+
+## 2026-12-10 18:47 WIB — FIX ROUND v2 (1x, komprehensif): mulai. 10 merah terverifikasi dari stills cloud (S35 sparkler lepas + wajah terpotong, S8/S9 Rini tertutup/terpotong, S15/S30 tasbih kecil+blur, S23/S24 wear tak terbaca, S34 kilat tak terlihat, S25 salib bercahaya, S28 garam=papan, S11 sol datar, S18 sosok front-lit, S26 garam tak terlihat). Root cause utama: burst sparkler di x+0.1 padahal ujung tongkat di x-0.098; kamera S8/S9 pakai MBAK_RINI_POS [-3.2] padahal Rini ditempatkan di [-2.8]; fokus DoF tasbih 1.55 m di belakang bay; S34 sparkler 17° di luar frame horizontal.
+
+- HEAD at writing: `ad7a1df`
+
 ## 2026-12-10 18:46 WIB — STILLS QA v2 LANJUTAN — evaluasi 23 shot + 39 location + grid SELESAI (checklist terisi, 8 FAIL baru)
 
 - HEAD at writing: `94a9f9a`
