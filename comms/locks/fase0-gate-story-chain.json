@@ -1,0 +1,10 @@
+{
+  "area": "fase0-gate-story-chain",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_story_chain.mjs"
+  ],
+  "since": "2026-12-10T18:42:41Z",
+  "expires": "2026-12-10T21:42:41Z",
+  "note": "Fase 0 gate baru STORY_CHAIN"
+}
