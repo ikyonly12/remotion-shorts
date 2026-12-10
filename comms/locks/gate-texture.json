@@ -1,0 +1,10 @@
+{
+  "area": "gate-texture",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_texture.mjs"
+  ],
+  "since": "2026-12-10T12:43:14Z",
+  "expires": "2026-12-12T12:43:14Z",
+  "note": "P0 gate [TEXTURE_ENFORCEMENT]: new qa_texture.mjs only (deadline user 1 jam)"
+}
