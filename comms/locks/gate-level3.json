@@ -1,0 +1,10 @@
+{
+  "area": "gate-level3",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_level3.mjs"
+  ],
+  "since": "2026-12-10T15:17:40Z",
+  "expires": "2026-12-12T15:17:40Z",
+  "note": "Fase B Level 3 proof renderer"
+}
