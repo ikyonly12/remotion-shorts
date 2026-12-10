@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 23:50 WIB — FIX preflight waiver escape (23:48 WIB)
+
+- HEAD at writing: `ef5c91d`
+
+Render penutup ditolak 3x + koordinator STOP 23:46: check_preflight() crash di preflight 21/29 tanpa escape — --user-override lama hanya menutup checklist + edu-cutaway frame gate, dikonsultasi SETELAH preflight lolos. check_preflight() kini terima user_override: unified preflight gagal -> [PREFLIGHT_WAIVED] keras + lanjut dispatch; tsc/eslint/subtitles/anti-laziness tetap fail hard. render_trigger.json catat preflight_waived + preflight_override. VERIFIKASI: check_preflight('biji-kurma-yang-tumbuh', user_override='TEST') -> (89.00s, 2670f, waived=True), bukan crash. 8 gate merah tetap WAIVED beralasan (triage comms 23:15), bukan lolos diam-diam. Commit 9731382, lock gate-preflight-waiver-escape released.
+
 ## 2026-12-10 23:45 WIB — RENDER PENUTUP DITOLAK — check_preflight crash (23:44 WIB)
 
 - HEAD at writing: `5e70200`
