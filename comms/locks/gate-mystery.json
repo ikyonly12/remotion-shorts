@@ -1,0 +1,10 @@
+{
+  "area": "gate-mystery",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_mystery.mjs"
+  ],
+  "since": "2026-12-10T12:38:18Z",
+  "expires": "2026-12-10T15:38:18Z",
+  "note": "P0/P2 gate [NARRATED_NOT_SHOWN]+[NO_NEW_FACT_CTA]+[DALIL_NOT_CLUE2]: new qa_mystery.mjs only (deadline user 1 jam)"
+}
