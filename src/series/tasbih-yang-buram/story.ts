@@ -435,10 +435,13 @@ export function cameraFor(shotId: number, f: number): Cam {
       // (default) menaruh kepala Adi SETENGAH KELUAR frame kanan
       // (qa_breakdown [PASSIVE_FRAMING_BOX] S7, corner ndc 1,15-1,22)
       // — kamera terlalu dekat dengan bahu Adi. distBack 1,8 +
-      // shoulderOffset 0,15 + fov 44: kamera lebih jauh di belakang
-      // bahu Adi, kepala Adi utuh di dalam frame (gate 0 pelanggaran).
+      // fov 44 (shoulderOffset default 0,42 — overShoulderShot TIDAK
+      // punya param shoulderOffset; percobaan menulisnya di call
+      // ditolak tsc TS2353 dan diabaikan runtime, jadi dihapus):
+      // kamera lebih jauh di belakang bahu Adi, kepala Adi utuh di
+      // dalam frame (gate 0 pelanggaran).
       return driftCam(
-        fullCam(overShoulderShot({ anchor: ADI_POS, subject: AYAH_POS, shoulderSide: -1, distBack: 1.8, shoulderOffset: 0.15, height: 1.6, fov: 44 })),
+        fullCam(overShoulderShot({ anchor: ADI_POS, subject: AYAH_POS, shoulderSide: -1, distBack: 1.8, height: 1.6, fov: 44 })),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );

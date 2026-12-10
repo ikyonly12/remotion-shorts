@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 03:28 WIB — Ep2 tasbih-yang-buram: R3b shoulderOffset bukan param + re-dispatch proof-stills
+
+- HEAD at writing: `d65a6bc`
+
+R3b (2026-12-11): proof-stills #1 gagal di tsc TS2353 - shoulderOffset BUKAN param overShoulderShot (camera.ts:410); runtime esbuild mengabaikannya, jadi qa_breakdown PASS tadi (distBack 1.8 + fov 44) sudah kamera RIIL. Hapus key + perbaiki komentar/shots.md/BLUEPRINT.md (shoulderOffset default 0,42). tsc kini 0. Anti-laziness 3/3 LOLOS di run #1 (tidak ada error LEDGER/ENTROPY/VARIETY di /tmp/proof1.log; run mencapai [PREFLIGHT_WAIVED] lalu tsc). Commit + push R3b, re-dispatch proof-stills.
+
+## 2026-12-11 03:27 WIB — INTEGRASI Ep5 taruhan-yang-naik — RE-STAGE 9:16 + GATES HIJAU + MIX SELESAI
+
+- HEAD at writing: `d65a6bc`
+
+2026-12-11 ~04:10 WIB. ROOT DEFECT: blocking Fase 1/2 dirancang seolah 16:9 — di 9:16 (fov vertikal 52-54 = horizontal ~32 derajat) SEMUA wide gagal memuat subjek (terukur projectNdc: S1 pemilik 2,14; S2 ibu1 1,30/ibu2 -1,62; S18 split tidak terbaca; S9 ibu2 1,68; S21 pemilik -1,50). Perbaikan 4 ronde, SEMUA terverifikasi numerik sebelum diterapkan: (1) trio dirapatkan (pemilik 2,0->1,2; ayah -1,0->-0,7; surat 2,0->1,2) + jangkar split Ibu1/Ibu2 ke +-0,8 + Bu Ratna 1,5->1,9 + 4 warga dalam ke +-1,4 + kamera wide ke teras/dinding timur (S1 [0,5,1,5,-5,6] f50; S2 [0,1,7,-6] f54; S18 [0,1,8,-5] f56; S21 dinding timur [5,2,1,8,-11,5] f54); (2) S1 pindah ambang pintu->teras (beat-level SPEAKER_FRAMING butuh fov<=54 + |ndc|<=0,78); (3) L131 head-box: S4 kamera mundur/naik [1,3,1,6,-9] (wajah pemilik masuk penuh, surat tetap besar), S9 look -0,15, S21 look -0,75, S22 target y 0,78 (kepala Adi keluar penuh); (4) S21 ke dinding timur (dz -0,2 = east-west murni, [NO_CROSS_AXIS] terpenuhi). S2+S18 kini menghadap UTARA — cross-axis tinggal S21. GATES: qa_breakdown PASS (241 waived CLEARANCE 238 + SILHOUETTE 3, deklarasi BREAKDOWN_WAIVER di story.ts), qa_blueprint PASS, qa_floor_plan PASS (125 north / 5 east-west), qa_site_plan PASS, qa_story_chain 6/6 PASS, qa_shake_zero PASS, qa_light_above_only PASS, qa_cast_gender PASS, qa_lipsync WARN saja, qa_camera 0 FAIL / 34 WARN (Adi head-crop, verifikasi di stills), qa_mystery 6/7 (FAIL [CLUE_2_REFRAMES] = kanon: reframe Clue 1 DELIBERATELY ditunda ke Ep10, midpoint reframe Ep5 adalah recall baju-biru S22 — dilaporkan sebagai known gap, BUKAN di-hack), qa_voice_acting PASS (WPS 2,05 waived), tsc 0 error file episode. MIX: audio_plan.json (investigative_pulse seed 523) -> mix.wav -14,20 LUFS / LRA 5,13 / TP -1,75 dBTP, 78,00 dtk; audioSrc dipasang di TaruhanYangNaik.tsx. BLUEPRINT.md + world.md + breakdown.ts + story.ts diperbarui mengikuti re-stage. BERIKUTNYA: Root.tsx (tunggu lock root-tsx-registration), preflight, proof set 12, render. CATATAN: verified_props.json DITUNDA — aturannya butuh (1) builder di src/core/, (2) stills checklist hijau episode ini, (3) lesson; ketiganya belum ada untuk prop Ep5 (builder episode-lokal di props.ts). FLAG LAMA TETAP: total 78,00 dtk (BUKAN 70,68 dtk di task — 70,68 menghilangkan gap visual 6 dtk + ekor 1,73 dtk; BLUEPRINT + qa_blueprint PASS konfirmasi 78,00).
+
 ## 2026-12-11 03:26 WIB — Ep2 tasbih-yang-buram: fix round R3 (anti-laziness 3/3) + proof-stills
 
 - HEAD at writing: `302fdf3`
