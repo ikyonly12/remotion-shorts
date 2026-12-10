@@ -321,7 +321,9 @@ export const ANAK_LAIN_POS: [number, number, number] = [1.6, 0, -7.0];
 export const WARGA_POS: [number, number, number] = [-1.6, 0, -8.5];
 export const HP_POS: [number, number, number] = [-1.6, 1.2, -8.5];
 export const SELOKAN_POS: [number, number, number] = [2.8, 0, -8.0];
-export const KERUPUK_POS: [number, number, number] = [2.6, 0.05, -8.0];
+// FIX S25 (2026-12-11, MUS): x 2,6 -> 2,76 = tengah kanal selokan
+// (interior kanal x 2,59..2,93); target macro + fokus DoF S24/S25 ikut.
+export const KERUPUK_POS: [number, number, number] = [2.76, 0.05, -8.0];
 export const GANG_UJUNG_POS: [number, number, number] = [0, 0, -3.5];
 
 export const TOTAL = 2160; // 72,00 dtk @ 30fps (ESTIMASI Fase 1 — retime dari words.json RIIL di Fase 2; 152 kata script, mean shot 2,57 dtk)

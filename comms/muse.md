@@ -6,6 +6,20 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 04:34 WIB — Ep4 saksi-yang-dibungkam FIX S25 selesai (pre-viz OK, proof-stills ulang jalan)
+
+- HEAD at writing: `2d25ef6`
+
+Diagnosis: BUKAN mismatch target-vs-prop dan BUKAN drift/okusi kamera. Akar: ground plane jalan (packed-earth, y -0,02, architecture.ts STREET_GROUND_HALF 13) menutupi semua geometri di bawahnya — air selokan di y -0,06 dan 6 keping kerupuk di y -0,045 TIDAK PERNAH terlihat dari sudut mana pun. Bukti: proof cloud s_1913 (selokan kosong, tanah krem) + pre-viz lokal pv_1913 baseline (identik, cuma ujung keping 'stuck' +0,03 yang menyembul ~15 px). Bonus: 2 dari 6 keping di x 2,52/2,57 jatuh di luar/di dalam dinding barat (kanal tengah x 2,76, interior 2,59..2,93) dan titik mendarat S24 y -0,02 juga di bawah tanah.
+
+Fix (3 file, S25 saja; tanpa retime/voice/subtitle/shot lain):
+- props.ts createSelokan: air y -0,06 -> +0,025 (konvensi gutter jalan sendiri, topY 0,025; masih di bawah bibir dinding +0,15).
+- props.ts createKerupukSelokan: 6 keping y -0,045 -> +0,035 (mengambang di atas air); keping 'stuck' y -0,02 -> +0,06 (tegak penuh di muka dalam dinding barat).
+- world.ts: kerupukSelokan x 2,6 -> 2,76 (tengah kanal); jatuhEnd S24 y -0,02 -> +0,03 (mendarat di atas air, nyambung S25).
+- story.ts: KERUPUK_POS x 2,6 -> 2,76 (target macro + fokus DoF S24/S25 ikut; kamera S25 jadi [2,86, 0,45, -6,7] menghadap [2,76, 0,05, -8,0]).
+
+Verifikasi pre-viz lokal (scale 0,25): pv_1913 pasca-fix — air hijau gelap mengisi kanal + 6 keping kerupuk bertekstur jelas di tengah frame + 1 keping tegak di dinding barat; pv_1855 (S24) — keranjang menuang, cakram jatuh + mendarat di air, S24 TIDAK rusak. tsc --noEmit: tanpa error di file saksi. Cloud proof-stills ulang didispatch setelah push ini (run id menyusul di log berikut).
+
 ## 2026-12-11 04:10 WIB — Ep6 pre-viz R1: 3/11 frame terbaca (f55/f741/f1041) — R2 10 frame jalan
 
 - HEAD at writing: `2ea705f`

@@ -582,7 +582,13 @@ export function createSelokan(key: string): THREE.Group {
   const airMat = makePBRMat({ key: `saksi_airm_${key}`, color: "#4a5234", triplet: airTriplet, roughness: 0.25, metalness: 0.1 });
   const air = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 9.0), airMat);
   air.rotation.x = -Math.PI / 2;
-  air.position.set(0, -0.06, 0);
+  // FIX S25 (2026-12-11, MUS): air di y +0,025, BUKAN -0,06 — bidang
+  // tanah jalan (ground plane y -0,02, architecture.ts) menutupi semua
+  // yang di bawahnya, jadi air + kerupuk di -0,06/-0,045 TIDAK PERNAH
+  // terlihat (proof f1913: selokan kosong). +0,025 = konvensi gutter
+  // jalan sendiri (water topY 0,025), masih di bawah bibir dinding
+  // (+0,15) — selokan tetap terbaca sebagai parit, bukan genangan.
+  air.position.set(0, 0.025, 0);
   air.receiveShadow = true;
   air.name = "selokan_air_keruh";
   g.add(air);
@@ -626,14 +632,22 @@ export function createKerupukSelokan(key: string): THREE.Group {
   ];
   for (const [px, pz, ry, tilt] of spots) {
     const k = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.008, 14), krupukMat);
-    k.position.set(px, -0.045, pz);
+    // FIX S25 (2026-12-11, MUS): keping di y +0,035 — mengambang DI ATAS
+    // air (+0,025), bukan -0,045 di bawah ground plane (y -0,02) yang
+    // menelan semuanya di proof f1913. Ujung miring terendah ~+0,018,
+    // masih di atas tanah — tidak ada keping yang terpotong/terkubur.
+    k.position.set(px, 0.035, pz);
     k.rotation.set(0.12 + (tilt % 1) * 0.15, ry, (tilt % 1) * 0.2 - 0.1);
     k.castShadow = true;
     g.add(k);
   }
   // 1 keping menempel di dinding kanal (barat).
   const stuck = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.008, 14), krupukMat);
-  stuck.position.set(-0.16, -0.02, 0.08);
+  // FIX S25 (2026-12-11, MUS): y -0,02 -> +0,06 — tadinya cuma ujung
+  // atas (+0,03) yang menyembul di atas tanah (bercak oranye ~15 px di
+  // f1913); sekarang keping tegak penuh menempel di muka dalam dinding
+  // barat (x lokal -0,16 = 1 cm dari muka dinding).
+  stuck.position.set(-0.16, 0.06, 0.08);
   stuck.rotation.set(0, 0, Math.PI / 2 - 0.2);
   g.add(stuck);
   return g;

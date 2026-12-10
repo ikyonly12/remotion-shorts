@@ -352,7 +352,10 @@ export function createSaksiYangDibungkamWorld(): StoryWorld {
   selokan.name = "selokan_timur";
   root.add(selokan);
   const kerupukSelokan = createKerupukSelokan("saksi");
-  kerupukSelokan.position.set(2.6, 0, -8.0);
+  // FIX S25 (2026-12-11, MUS): x 2,6 -> 2,76 = tengah kanal selokan
+  // (selokan di 2,76; interior kanal x 2,59..2,93). Di 2,6 dua keping
+  // jatuh di luar/di dalam dinding barat (x 2,52 & 2,57) — bukan di air.
+  kerupukSelokan.position.set(2.76, 0, -8.0);
   kerupukSelokan.name = "kerupuk_di_selokan";
   root.add(kerupukSelokan);
 
@@ -385,7 +388,10 @@ export function createSaksiYangDibungkamWorld(): StoryWorld {
     kerupukJatuh.add(disc);
     jatuhDiscs.push(disc);
     jatuhStart.push(new THREE.Vector3(2.45 + (i % 2) * 0.08, 1.05 - i * 0.03, -8.0 + (i - 2) * 0.07));
-    jatuhEnd.push(new THREE.Vector3(2.62 + (i % 3) * 0.12, -0.02, -8.15 + (i - 2) * 0.14));
+    // FIX S25 (2026-12-11, MUS): titik mendarat y -0,02 -> +0,03 — di
+    // -0,02 cakram lenyap di bawah ground plane (y -0,02) di ujung jatuh
+    // S24; di +0,03 mendarat di atas air (+0,025), nyambung ke S25.
+    jatuhEnd.push(new THREE.Vector3(2.62 + (i % 3) * 0.12, 0.03, -8.15 + (i - 2) * 0.14));
   }
   root.add(kerupukJatuh);
 
