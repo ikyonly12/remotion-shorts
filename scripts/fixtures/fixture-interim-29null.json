@@ -1,0 +1,1136 @@
+{
+ "slug": "rombongan-gelap-subuh-v2-INTERIM-29NULL",
+ "generated_from": {
+  "breakdown": "src/series/rombongan-gelap-subuh-v2/breakdown.ts",
+  "story": "src/series/rombongan-gelap-subuh-v2/story.ts",
+  "generated_at": "2026-12-10T11:32:38.644Z"
+ },
+ "locations": [
+  {
+   "id": "jalan_gelap",
+   "name": "Jalan Kampung Pesantren — Gelap Sebelum Fajar (Malam) → Fajar",
+   "kind": "gang",
+   "beats": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    17,
+    18,
+    19
+   ],
+   "checks": [
+    {
+     "id": "text_readable",
+     "must": "see",
+     "text": "All text / signs in frame read correctly — not mirrored, not cut at the frame edge.",
+     "verdict": "pass",
+     "frame": 82,
+     "note": "'TERNYATA... BUDI?!', 'KAMPUNG RAMADHAN', subtitles and CTA all read; no mirrored/cut text. Kurma box label 'BU[AT] PAK RT' is partly covered by its own kurma graphic (same design as ep5)."
+    },
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Speaking / hero character's WHOLE FACE visible — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member. A single visible eye or a half-face does NOT pass (hampir-menang: 6 of 7 'pass' verdicts were wrong on this lax reading). Per-shot verdicts below enforce this per shot, not per location.",
+     "verdict": "fail",
+     "frame": 147,
+     "note": "Per-shot fails: S3 Budi hidden behind Pak RT's back; S21 Pak RT's face never visible (OTS back); S31 face half-covered by fence post."
+    },
+    {
+     "id": "hero_prop_consistent",
+     "must": "see",
+     "text": "Hero prop (if any in this location) has the same shape / colour / scale as in the other shots.",
+     "verdict": "pass",
+     "frame": 2423,
+     "note": "Blue small sandals + dark-blue big sandals with raffia lash + tasbih loop + lantern consistent in shape/colour/scale across S7/S14/S15/S19/S22/S25/S30/S37/S38."
+    },
+    {
+     "id": "hero_prop_real_content",
+     "must": "see",
+     "text": "Hero prop (scoreboard, warung note, phone screen, queue list, price board, gang sign) shows REAL readable story content — numbers / words / screen text that support the story. Empty, placeholder ('lorem', 'XXX', 'TODO', 'TEXT HERE'), or scribble lines = FAIL (P5, L147; lint [SIGN_EMPTY_TEXT] / [SIGN_PLACEHOLDER_TEXT] in qa_site_plan.mjs).",
+     "verdict": "pass",
+     "frame": 2423,
+     "note": "CTA text + kurma box label are real readable story words; no placeholder/scribble. (Sandals carry no text by nature; the hadith board is in the cutaway location.)"
+    },
+    {
+     "id": "no_visible_twins",
+     "must": "not-see",
+     "text": "No two villagers / crowd members with the same outfit+hair+pose standing side by side; no two same-kind objects (motorbikes, carts, chairs) with identical position, rotation and colour (P6, L148).",
+     "verdict": "pass",
+     "frame": 434,
+     "note": "Kids' shirts/peci differ (green/teal/purple/blue/white); no two same-kind objects with identical pose/colour side by side."
+    },
+    {
+     "id": "foreground_prop",
+     "must": "see",
+     "text": "Every shot in this location (except a cutaway chamber) has a foreground element (prop / character / object edge within ~2.5 m of the camera) readable in frame — not just the subject (P4, L151).",
+     "verdict": "pass",
+     "frame": 964,
+     "note": "Door/doorstep, fence, sandals and road foreground read in every shot; S25's foreground is open road (thin but present)."
+    },
+    {
+     "id": "depth_layers",
+     "must": "see",
+     "text": "At least 3 depth layers read in the stills of this location (except a cutaway chamber): foreground + midground (subject + surroundings) + background (houses / vista / far-field / sky). A single flat wall as the whole background = FAIL (P4, L151).",
+     "verdict": "pass",
+     "frame": 2423,
+     "note": "Foreground sandals/salt line + midground lantern figure + background houses/dawn sky; street CUs have wall + subject + street behind."
+    },
+    {
+     "id": "light_pair_in_frame",
+     "must": "see",
+     "text": "In the establishing / wide shot of this location, at least one of the plan's motivated light pair is visible in frame — the warm source (lamp / torch / petromak flame) and/or the cool source (mist / dusk sky / moon on water) — not just a variable name in world.ts (P7, L149; [SITE_LIGHT_MISSING] in qa_site_plan.mjs). If this location has no light pair in its plan, mark n/a with a note saying so (never pass — a pass claims the pair is visible).",
+     "verdict": "pass",
+     "frame": 434,
+     "note": "Lit lantern (warm) + dusk sky (cool) in the S7 wide; sodium street lamp + moon in S13/S20. (Plan pair 'lampu minyak di saung / kabut pagi di atas kali' reads as lantern + dusk/mist.)"
+    },
+    {
+     "id": "narrator_mouth_closed",
+     "must": "not-see",
+     "text": "During any narrator voiceover line or breath gap between dialogue words, NO on-screen character has an open/talking mouth (all non-speaking mouths strictly closed 'dash').",
+     "verdict": "fail",
+     "frame": 1815,
+     "note": "S29: Pak RT's mouth wide open (red oval) during narrator VO L13 ('Hantu kok ngajarin hafalan?'); blueprint requires mouth closed (dash). Other narrator-VO shots OK (S3/S4 Budi closed, S31 half-hidden closed, S36 closed)."
+    },
+    {
+     "id": "narration_action_visible",
+     "must": "see",
+     "text": "Every physical verb spoken in narration/dialogue (e.g. kicking air, looking down at kickstand, dismounting, pointing at victim) is explicitly performed on screen in that beat's frame (no empty bike or teleported standing pose).",
+     "verdict": "fail",
+     "frame": 765,
+     "note": "Narrated actions not performed on screen: S12 no sandal in hand ('mengangkat satu sandal'); S22 standing upright, not merayap/menunduk; S27 garam pouch not visible (HP only); S28 no sprinkling hand in either still; S29 no slip visible (startled behind fence, no salt line); S36 no salt on him ('belepotan garam'). S8 Mbak Rini's pointing finger also not visible (f494)."
+    },
+    {
+     "id": "gender_matches_voice",
+     "must": "see",
+     "text": "Every speaking character LOOKS like the gender of their voice and the script (L123): a woman shows visible hair, lashes, blush/lips or earrings (never a hat + bean that reads male); a man has no feminine cues. If the face and the voice model disagree, FAIL.",
+     "verdict": "pass",
+     "frame": 565,
+     "note": "Mbak Rini: hijab + lashes + blush + pink lips read female; Pak RT/Budi/Pak Ustadz read male with no feminine cues."
+    },
+    {
+     "id": "no_water_frontage",
+     "must": "not-see",
+     "text": "No water / gutter in front of the hero lot / warung door — the lot frontage is dry ground.",
+     "verdict": "pass",
+     "frame": 434,
+     "note": "Dry road in front of the hero lot; kali water is off-frame east, no water at the lot frontage."
+    },
+    {
+     "id": "no_plant_wrong_surface",
+     "must": "not-see",
+     "text": "No plant growing from water, road, plank deck, or indoor tile — plants grow from soil or pots only.",
+     "verdict": "pass",
+     "frame": 765,
+     "note": "Bushes/trees grow from ground; banana leaves overhang from ground-planted trees; none on water/road/tile."
+    },
+    {
+     "id": "no_furniture_on_water",
+     "must": "not-see",
+     "text": "No bench / table / chair / crate standing in water or over a void.",
+     "verdict": "pass",
+     "frame": 866,
+     "note": "Bench sits on ground; no furniture in or over water."
+    },
+    {
+     "id": "lot_access",
+     "must": "see",
+     "text": "Dry-land path from the road to the hero lot is visible and unobstructed (no water between road and lot door).",
+     "verdict": "pass",
+     "frame": 82,
+     "note": "Dry step + road from street to door, unobstructed."
+    },
+    {
+     "id": "no_character_in_gutter",
+     "must": "not-see",
+     "text": "No character standing in, or balancing on the lip of, the gutter.",
+     "verdict": "pass",
+     "frame": 434,
+     "note": "All characters on road/terrace; no gutter standing."
+    },
+    {
+     "id": "far_background_silhouettes",
+     "must": "see",
+     "text": "Beyond the stage, EVERY outdoor shot shows recognisable story-fitting silhouettes in the far background (roofs, palms, bamboo, poles, minaret, saung, stilt houses ... per the horizon farField theme) — not a bare fog wall, a lone lollipop tree or an empty ground edge (L122).",
+     "verdict": "pass",
+     "frame": 2324,
+     "note": "Roofs, palms, triangle pines, minaret dome, PLN pole and moon in the far background. Note: S25's far background is a mostly-bare hill with sparse palms; doorway CUs (S3/S4) have minimal far-field."
+    },
+    {
+     "id": "site_reads_as_its_own_place",
+     "must": "see",
+     "text": "The street reads as THIS story's place (typology in SITE_PLAN.md): its edge scenery (sawah / kali / lapangan / tembok / rel / kebun) is visible in the shot, not just a house row on both sides (L124).",
+     "verdict": "pass",
+     "frame": 412,
+     "note": "Tepi-kali street reads: house row one side + dark tanggul/open ground the other + jemuran crossing + bamboo fence — not a generic two-house-row street. Note: the kali water surface itself never clearly reads as water in any still."
+    },
+    {
+     "id": "houses_differ_from_each_other",
+     "must": "see",
+     "text": "Neighbouring houses differ in roof form, wall material, height/size, facade and add-ons (tangki, antena, jemuran, kanopi ...) and some stand set back behind a fence/yard — no row of look-alike houses (L124).",
+     "verdict": "pass",
+     "frame": 434,
+     "note": "2-storey wood house vs 1-storey brick vs white house; roofs/walls/facades differ; setbacks vary."
+    },
+    {
+     "id": "signatures_visible",
+     "must": "see",
+     "text": "At least one of the SITE_PLAN signature set pieces (sig_*) is visible in an establishing shot (L124).",
+     "verdict": "pass",
+     "frame": 1501,
+     "note": "sig_tali_jemuran_menyebrang (clothesline crossing the street with hanging cloths) visible in many wides; keramba/pompa not seen on camera."
+    },
+    {
+     "id": "no_giant_foliage_on_stage",
+     "must": "not-see",
+     "text": "No tree / foliage / dark mass dominating the frame behind or over the stage that the breakdown did not declare (horizon trees must stay outside the stage disc).",
+     "verdict": "pass",
+     "frame": 1297,
+     "note": "Banana-leaf masses frame the top edges of several CUs (~20% of frame) and one large round canopy hangs over the S21 background (~16% of frame) — none covers the subject or dominates the stage."
+    },
+    {
+     "id": "no_bare_side_wall",
+     "must": "not-see",
+     "text": "No single blank plaster side wall covering >~25% of the frame.",
+     "verdict": "fail",
+     "frame": 202,
+     "note": "S4 (and S3/S6) sit against a single blank cream plaster wall covering ~40-55% of the frame (S4 worst, f202). Note: ep5 passed the same class of doorstep wall — coordinator may waive as a style residual, but per the check text (>~25%) it fails."
+    }
+   ]
+  },
+  {
+   "id": "cutaway_subuh",
+   "name": "Dalil Cutaway — Diorama Musala Fajar (S32–S33)",
+   "kind": "cutaway",
+   "beats": [
+    16
+   ],
+   "checks": [
+    {
+     "id": "text_readable",
+     "must": "see",
+     "text": "All text / signs in frame read correctly — not mirrored, not cut at the frame edge.",
+     "verdict": "pass",
+     "frame": 2032,
+     "note": "'DALAM JAMINAN ALLAH' + hadith + 'HR MUSLIM 657' all read; no mirroring/cuts. Top band is low-contrast white-on-pale-orange but legible at full res."
+    },
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Speaking / hero character's WHOLE FACE visible — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member. A single visible eye or a half-face does NOT pass (hampir-menang: 6 of 7 'pass' verdicts were wrong on this lax reading). Per-shot verdicts below enforce this per shot, not per location.",
+     "verdict": "pass",
+     "frame": 2032,
+     "note": "No character face in the cutaway by design; board + diorama fully visible."
+    },
+    {
+     "id": "hero_prop_consistent",
+     "must": "see",
+     "text": "Hero prop (if any in this location) has the same shape / colour / scale as in the other shots.",
+     "verdict": "pass",
+     "frame": 2119,
+     "note": "Board + dome + minaret consistent S32->S33 (same diorama, camera orbits)."
+    },
+    {
+     "id": "hero_prop_real_content",
+     "must": "see",
+     "text": "Hero prop (scoreboard, warung note, phone screen, queue list, price board, gang sign) shows REAL readable story content — numbers / words / screen text that support the story. Empty, placeholder ('lorem', 'XXX', 'TODO', 'TEXT HERE'), or scribble lines = FAIL (P5, L147; lint [SIGN_EMPTY_TEXT] / [SIGN_PLACEHOLDER_TEXT] in qa_site_plan.mjs).",
+     "verdict": "pass",
+     "frame": 2032,
+     "note": "Real hadith text + 'HR MUSLIM 657', no placeholder/scribble."
+    },
+    {
+     "id": "no_visible_twins",
+     "must": "not-see",
+     "text": "No two villagers / crowd members with the same outfit+hair+pose standing side by side; no two same-kind objects (motorbikes, carts, chairs) with identical position, rotation and colour (P6, L148).",
+     "verdict": "pass",
+     "frame": 2032,
+     "note": "Diorama is unique; no clones."
+    },
+    {
+     "id": "foreground_prop",
+     "must": "see",
+     "text": "Every shot in this location (except a cutaway chamber) has a foreground element (prop / character / object edge within ~2.5 m of the camera) readable in frame — not just the subject (P4, L151).",
+     "verdict": "pass",
+     "frame": 2032,
+     "note": "Board + lower 'HR MUSLIM 657' plaque layered in the foreground plane; dome/minaret behind."
+    },
+    {
+     "id": "depth_layers",
+     "must": "see",
+     "text": "At least 3 depth layers read in the stills of this location (except a cutaway chamber): foreground + midground (subject + surroundings) + background (houses / vista / far-field / sky). A single flat wall as the whole background = FAIL (P4, L151).",
+     "verdict": "pass",
+     "frame": 2119,
+     "note": "Starry sky + minaret/dome + board + plaques read as layers (shallow diorama, but 3 layers present)."
+    },
+    {
+     "id": "light_pair_in_frame",
+     "must": "see",
+     "text": "In the establishing / wide shot of this location, at least one of the plan's motivated light pair is visible in frame — the warm source (lamp / torch / petromak flame) and/or the cool source (mist / dusk sky / moon on water) — not just a variable name in world.ts (P7, L149; [SITE_LIGHT_MISSING] in qa_site_plan.mjs). If this location has no light pair in its plan, mark n/a with a note saying so (never pass — a pass claims the pair is visible).",
+     "verdict": "pass",
+     "frame": 2032,
+     "note": "Warm dawn (gold dome, warm glow) + cool night sky (dark blue + stars) in the diorama."
+    },
+    {
+     "id": "narrator_mouth_closed",
+     "must": "not-see",
+     "text": "During any narrator voiceover line or breath gap between dialogue words, NO on-screen character has an open/talking mouth (all non-speaking mouths strictly closed 'dash').",
+     "verdict": "pass",
+     "frame": 2032,
+     "note": "Narrator VO only; no on-screen mouth (no characters)."
+    },
+    {
+     "id": "narration_action_visible",
+     "must": "see",
+     "text": "Every physical verb spoken in narration/dialogue (e.g. kicking air, looking down at kickstand, dismounting, pointing at victim) is explicitly performed on screen in that beat's frame (no empty bike or teleported standing pose).",
+     "verdict": "pass",
+     "frame": 2032,
+     "note": "Hadith text is on screen as the narrator speaks it (word-highlight subtitle visible)."
+    },
+    {
+     "id": "gender_matches_voice",
+     "must": "see",
+     "text": "Every speaking character LOOKS like the gender of their voice and the script (L123): a woman shows visible hair, lashes, blush/lips or earrings (never a hat + bean that reads male); a man has no feminine cues. If the face and the voice model disagree, FAIL.",
+     "verdict": "n/a",
+     "frame": null,
+     "note": "No speaking hero in the cutaway (narrator VO only)."
+    },
+    {
+     "id": "cutaway_top_not_empty",
+     "must": "see",
+     "text": "Top of the 9:16 frame is used — no more than ~15% empty headroom.",
+     "verdict": "pass",
+     "frame": 2119,
+     "note": "Top of frame: starry sky + minaret cone + dome fill the top; not empty."
+    },
+    {
+     "id": "cutaway_labels_readable",
+     "must": "see",
+     "text": "Cutaway labels / graph values are legible; data bars are visibly stepped.",
+     "verdict": "pass",
+     "frame": 2119,
+     "note": "'DALAM JAMINAN ALLAH' + hadith words + 'HR MUSLIM 657' all legible. Note: top band washes out at this orbit angle (white on pale orange) but still readable."
+    },
+    {
+     "id": "cutaway_no_floating",
+     "must": "not-see",
+     "text": "No floating objects without support (balls, frames, hoses that connect to nothing).",
+     "verdict": "pass",
+     "frame": 2119,
+     "note": "Board, plaques, minaret and dome are all grounded/supported; nothing floats."
+    },
+    {
+     "id": "cutaway_backdrop_layers",
+     "must": "see",
+     "text": "A real backdrop reads behind the mechanism (sky / gradient / layers / diorama wall) — never an empty void; foreground + midground + background layers read (L152).",
+     "verdict": "pass",
+     "frame": 2032,
+     "note": "Starry night sky + dawn gradient + god-ray triangle + dome behind the board."
+    },
+    {
+     "id": "cutaway_mechanism_moves",
+     "must": "see",
+     "text": "The mechanism visibly changes state between two stills of the cutaway (beam tips / meter climbs / light cascades / price flips) — not just a pulsing glow (L156).",
+     "verdict": "pass",
+     "frame": 2119,
+     "note": "God-ray cone visibly sweeps between f2032 (ray center-right behind board) and f2119 (ray at right edge); sun/dome parallax shifts with the orbit (cutaway.ts: godRay.rotation.y = t*0.25, lantern sways)."
+    },
+    {
+     "id": "cutaway_brain_detail",
+     "must": "see",
+     "text": "If the rig shows a brain/organ, its surface detail (gyri/folds) is visible and contrasting in the still — never a bare smooth ball; brain-less rigs mark N/A (L155).",
+     "verdict": "n/a",
+     "frame": null,
+     "note": "No brain/organ in this rig (hadith board + musala diorama); the detail is the hadith wording, covered by cutaway_labels_readable."
+    }
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "id": 1,
+   "a": 0,
+   "b": 45,
+   "subject": "bungkus_kurma",
+   "checks": [
+    {
+     "id": "subject_visible",
+     "must": "see",
+     "text": "Shot 1 (f 0–45, subject 'bungkus_kurma', kind prop): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.",
+     "verdict": "pass",
+     "frame": 22,
+     "note": "Makro kurma replay ep4 OK; bungkusan + 3 kurma + tali rafia memenuhi frame."
+    },
+    {
+     "id": "hero_prop_textured",
+     "must": "see",
+     "text": "Shot 1 (f 0–45, subject 'bungkus_kurma'): hero prop menunjukkan tekstur nyata pada crop 1:1 — bump / kerut / serat terbaca di still — bukan permukaan halus datar (bola mulus tanpa kerut) atau kotak pipih (rafia / jejak berbentuk balok). Periksa pada crop 1:1 makro dari still shot INI (L-MUS-044; [HERO_PROP_TEXTURE]).",
+     "verdict": "pass",
+     "frame": 22,
+     "note": "Tekstur kraft/kurma/rafia terbaca. Marginal: rafia menutup huruf 'P' pada label."
+    },
+    {
+     "id": "hero_prop_fully_visible",
+     "must": "see",
+     "text": "Shot 1 (f 0–45, subject 'bungkus_kurma'): hero prop SEPENUHNYA di frame — tidak tertutup kaki / tangan / badan karakter, tidak terpotong tepi frame (L-MUS-048; [HERO_PROP_FULLY_VISIBLE]).",
+     "verdict": "pass",
+     "frame": 22,
+     "note": "Bungkusan utuh di frame."
+    },
+    {
+     "id": "clue_text_renders",
+     "must": "see",
+     "text": "Shot 1 (f 0–45, subject 'bungkus_kurma'): teks pada clue (kertas / catatan / checklist) benar-benar terbaca di still — kata / angka / coretan terbaca, bukan placeholder kosong ('1. ..', '...', garis coretan) (L-MUS-048; [CLUE_TEXT_RENDERS]).",
+     "verdict": "pass",
+     "frame": 22,
+     "note": "'BUAT PAK RT' terbaca (rafia menutup huruf 'P' — marginal)."
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "a": 45,
+   "b": 120,
+   "subject": "pak_rt",
+   "checks": [
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Shot 2 (f 45–120, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+     "verdict": "pass",
+     "frame": 82,
+     "note": "Pak RT whole face (both eyes + mouth + chin), headroom OK; Budi bottom-right face visible too; 'TERNYATA... BUDI?!' reads. Minor: Budi reads standing beside the box, not kneeling as scripted."
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "a": 120,
+   "b": 175,
+   "subject": "budi",
+   "checks": [
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Shot 3 (f 120–175, subject 'budi'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+     "verdict": "fail",
+     "frame": 147,
+     "note": "Budi's face hidden behind Pak RT's back (OTS) — only a sliver of face at the left edge; Pak RT's back occupies ~70% of frame. Over-shoulder composition broken. Sparkler starburst (white plus) visible at right edge — see S25 artifact note."
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "a": 175,
+   "b": 230,
+   "subject": "budi",
+   "checks": [
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Shot 4 (f 175–230, subject 'budi'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+     "verdict": "pass",
+     "frame": 202,
+     "note": "Budi whole face (eyes + wavy closed mouth + chin); subtitle 'sedekah diam-diam dari' crosses his eye line but eyes still readable. Blank cream wall behind — see location no_bare_side_wall."
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "a": 230,
+   "b": 382,
+   "subject": "pak_rt",
+   "checks": [
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Shot 5 (f 230–382, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+     "verdict": "pass",
+     "frame": 306,
+     "note": "Pak RT whole face, laughing (closed happy eyes, open mouth, chin); door behind him; longest shot (152f)."
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "a": 382,
+   "b": 410,
+   "subject": "pak_rt",
+   "checks": [
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Shot 6 (f 382–410, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+     "verdict": "pass",
+     "frame": 396,
+     "note": "Pak RT whole face, wide eyes, mouth small dash mid-gasp; headroom OK."
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "a": 410,
+   "b": 458,
+   "subject": "rombongan",
+   "checks": [
+    {
+     "id": "subject_visible",
+     "must": "see",
+     "text": "Shot 7 (f 410–458, subject 'rombongan'): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.",
+     "verdict": "pass",
+     "frame": 434,
+     "note": "4-5 kids walking toward camera + tall lantern figure behind-left with lit lantern all read; kids' shirts/peci differ. Minor: one blue sandal pair lies loose on the road at the front kid's feet."
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "a": 458,
+   "b": 531,
+   "subject": "mbak_rini",
+   "checks": [
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Shot 8 (f 458–531, subject 'mbak_rini'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+     "verdict": "fail",
+     "frame": 494,
+     "note": "Mbak Rini setengah tertutup Pak RT (hanya separuh wajah); tidak terlihat berbisik/menunjuk."
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "a": 531,
+   "b": 599,
+   "subject": "mbak_rini",
+   "checks": [
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Shot 9 (f 531–599, subject 'mbak_rini'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+     "verdict": "fail",
+     "frame": 565,
+     "note": "Wajah Rini terpotong tepi kanan frame; tidak terlihat menunjuk."
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "a": 599,
+   "b": 681,
+   "subject": "pak_rt",
+   "checks": [
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Shot 10 (f 599–681, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    },
+    {
+     "id": "no_face_occlusion_by_held_prop",
+     "must": "not-see",
+     "text": "Shot 10 (f 599–681, subject 'pak_rt'): prop yang dipegang (kertas / papan / kotak) TIDAK menutupi mulut / dagu / wajah pembicara — wajah pembicara tetap terbaca penuh; bila prop menutupi wajah, kecilkan atau geser ke dada (L-MUS-048; [NO_FACE_OCCLUSION_HELD_PROP]).",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "a": 681,
+   "b": 755,
+   "subject": "sandal_kecil",
+   "checks": [
+    {
+     "id": "subject_visible",
+     "must": "see",
+     "text": "Shot 11 (f 681–755, subject 'sandal_kecil'): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.",
+     "verdict": "pass",
+     "frame": 718,
+     "note": "3 pasang rapih, ~87% lebar frame, V-strap jelas. TAPI sol pucat datar, tanpa tekstur."
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "a": 755,
+   "b": 776,
+   "subject": "pak_rt",
+   "checks": [
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Shot 12 (f 755–776, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    },
+    {
+     "id": "no_face_occlusion_by_held_prop",
+     "must": "not-see",
+     "text": "Shot 12 (f 755–776, subject 'pak_rt'): prop yang dipegang (kertas / papan / kotak) TIDAK menutupi mulut / dagu / wajah pembicara — wajah pembicara tetap terbaca penuh; bila prop menutupi wajah, kecilkan atau geser ke dada (L-MUS-048; [NO_FACE_OCCLUSION_HELD_PROP]).",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "a": 776,
+   "b": 837,
+   "subject": "pak_rt",
+   "checks": [
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Shot 13 (f 776–837, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+     "verdict": "pass",
+     "frame": 806,
+     "note": "Pak RT whole face, laughing (eyes closed arcs, open mouth); sandal pair visible on road bottom-right."
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "a": 837,
+   "b": 896,
+   "subject": "pak_rt",
+   "checks": [
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Shot 14 (f 837–896, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+     "verdict": "pass",
+     "frame": 866,
+     "note": "Pak RT whole face (eyes closed happy, mouth, chin); deret sandal visible tiny at his feet in foreground. Sparkler starburst visible at right near the fence (artifact, see S25)."
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "a": 896,
+   "b": 941,
+   "subject": "tasbih_tua",
+   "checks": [
+    {
+     "id": "subject_visible",
+     "must": "see",
+     "text": "Shot 15 (f 896–941, subject 'tasbih_tua', kind prop): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    },
+    {
+     "id": "hero_prop_textured",
+     "must": "see",
+     "text": "Shot 15 (f 896–941, subject 'tasbih_tua'): hero prop menunjukkan tekstur nyata pada crop 1:1 — bump / kerut / serat terbaca di still — bukan permukaan halus datar (bola mulus tanpa kerut) atau kotak pipih (rafia / jejak berbentuk balok). Periksa pada crop 1:1 makro dari still shot INI (L-MUS-044; [HERO_PROP_TEXTURE]).",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    },
+    {
+     "id": "hero_prop_fully_visible",
+     "must": "see",
+     "text": "Shot 15 (f 896–941, subject 'tasbih_tua'): hero prop SEPENUHNYA di frame — tidak tertutup kaki / tangan / badan karakter, tidak terpotong tepi frame (L-MUS-048; [HERO_PROP_FULLY_VISIBLE]).",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "a": 941,
+   "b": 987,
+   "subject": "pak_rt",
+   "checks": [
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Shot 16 (f 941–987, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+     "verdict": "pass",
+     "frame": 964,
+     "note": "Pak RT whole face over the bamboo fence; teal sarung on head reads — C4 visual works; fence slats cross his body, not his face."
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "a": 987,
+   "b": 1032,
+   "subject": "pak_rt",
+   "checks": [
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Shot 17 (f 987–1032, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+     "verdict": "pass",
+     "frame": 1009,
+     "note": "Pak RT whole face peeking over fence; foreground fence left does not cover the face."
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "a": 1032,
+   "b": 1084,
+   "subject": "rombongan",
+   "checks": [
+    {
+     "id": "subject_visible",
+     "must": "see",
+     "text": "Shot 18 (f 1032–1084, subject 'rombongan'): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.",
+     "verdict": "pass",
+     "frame": 1058,
+     "note": "Rombongan utuh. TAPI sosok berlantera front-lit, wajah JELAS dikenali (bukan backlit/tak dikenali sesuai brief)."
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "a": 1084,
+   "b": 1159,
+   "subject": "lentera",
+   "checks": [
+    {
+     "id": "subject_visible",
+     "must": "see",
+     "text": "Shot 19 (f 1084–1159, subject 'lentera'): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.",
+     "verdict": "pass",
+     "frame": 1121,
+     "note": "Sosok dari belakang, wajah tak terlihat, lentera menyala — sesuai brief."
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "a": 1159,
+   "b": 1254,
+   "subject": "pak_rt",
+   "checks": [
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Shot 20 (f 1159–1254, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+     "verdict": "pass",
+     "frame": 1206,
+     "note": "Pak RT whole face (eyes, gritted-teeth mouth, chin); fence slats foreground bottom-right, not on face. Residual: peci corner grazes the right frame edge (same class as ep5 S10 residual)."
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "a": 1254,
+   "b": 1340,
+   "subject": "pak_rt",
+   "checks": [
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Shot 21 (f 1254–1340, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+     "verdict": "fail",
+     "frame": 1297,
+     "note": "Pak RT seen ONLY from behind in all 3 stills (f1258/1297/1335) — back of head/body fills the left ~60% of frame; rombongan + lantern figure are blocked by his back, only a white sliver of the lantern-bearer shows. The OTS framing defeats the shot's purpose (audience + Pak RT see the evidence together)."
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "a": 1340,
+   "b": 1370,
+   "subject": "pak_rt",
+   "checks": [
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Shot 22 (f 1340–1370, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+     "verdict": "pass",
+     "frame": 1355,
+     "note": "Pak RT whole face (half-lidded eyes, dash mouth, chin); big sandals in foreground bottom. But he stands upright — merayap/menunduk not performed (see location narration_action_visible). Sparkler plus fragment at left edge (artifact, see S25)."
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "a": 1370,
+   "b": 1426,
+   "subject": "sandal_besar",
+   "checks": [
+    {
+     "id": "subject_visible",
+     "must": "see",
+     "text": "Shot 23 (f 1370–1426, subject 'sandal_besar'): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    },
+    {
+     "id": "hero_prop_textured",
+     "must": "see",
+     "text": "Shot 23 (f 1370–1426, subject 'sandal_besar'): hero prop menunjukkan tekstur nyata pada crop 1:1 — bump / kerut / serat terbaca di still — bukan permukaan halus datar (bola mulus tanpa kerut) atau kotak pipih (rafia / jejak berbentuk balok). Periksa pada crop 1:1 makro dari still shot INI (L-MUS-044; [HERO_PROP_TEXTURE]).",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    },
+    {
+     "id": "hero_prop_fully_visible",
+     "must": "see",
+     "text": "Shot 23 (f 1370–1426, subject 'sandal_besar'): hero prop SEPENUHNYA di frame — tidak tertutup kaki / tangan / badan karakter, tidak terpotong tepi frame (L-MUS-048; [HERO_PROP_FULLY_VISIBLE]).",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "a": 1426,
+   "b": 1479,
+   "subject": "sandal_besar",
+   "checks": [
+    {
+     "id": "subject_visible",
+     "must": "see",
+     "text": "Shot 24 (f 1426–1479, subject 'sandal_besar'): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    },
+    {
+     "id": "hero_prop_textured",
+     "must": "see",
+     "text": "Shot 24 (f 1426–1479, subject 'sandal_besar'): hero prop menunjukkan tekstur nyata pada crop 1:1 — bump / kerut / serat terbaca di still — bukan permukaan halus datar (bola mulus tanpa kerut) atau kotak pipih (rafia / jejak berbentuk balok). Periksa pada crop 1:1 makro dari still shot INI (L-MUS-044; [HERO_PROP_TEXTURE]).",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    },
+    {
+     "id": "hero_prop_fully_visible",
+     "must": "see",
+     "text": "Shot 24 (f 1426–1479, subject 'sandal_besar'): hero prop SEPENUHNYA di frame — tidak tertutup kaki / tangan / badan karakter, tidak terpotong tepi frame (L-MUS-048; [HERO_PROP_FULLY_VISIBLE]).",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "a": 1479,
+   "b": 1524,
+   "subject": "sandal_kecil",
+   "checks": [
+    {
+     "id": "subject_visible",
+     "must": "see",
+     "text": "Shot 25 (f 1479–1524, subject 'sandal_kecil'): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.",
+     "verdict": "fail",
+     "frame": 1501,
+     "note": "Both sandal rows ARE in frame (3 small pairs left, 1 big pair right) — but the UNLIT sparkler's starburst renders as a glowing white PLUS/CROSS dead-center between the rows, with its thin brown stick: it owns the frame center and the kecil-vs-besar banding does not read as intended. The sparkler (KEMBANG_API_POS [-0.6,0.3,-10.8]) is added to wStreet unconditionally in world.ts (only its PointLight is gated to S34-S35); it must be invisible until S34. Small sandals also read tiny at the left edge; foreground half is empty road."
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "a": 1524,
+   "b": 1621,
+   "subject": "pak_rt",
+   "checks": [
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Shot 26 (f 1524–1621, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+     "verdict": "pass",
+     "frame": 1572,
+     "note": "Pak RT gasp, wajah utuh; HP bercahaya JELAS. Kantung garam TIDAK terlihat di S26; Pak Ustadz/lentera tidak masuk frame (kamera sempit — sudah dicatat)."
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "a": 1621,
+   "b": 1707,
+   "subject": "pak_rt",
+   "checks": [
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Shot 27 (f 1621–1707, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+     "verdict": "pass",
+     "frame": 1664,
+     "note": "Pak RT whole face (wide eyes, open smile, chin). Notes: HP visible bottom-right in right hand (screen light gray, not clearly glowing); garam pouch NOT visible in left hand; no lantern in background (see location narration_action_visible); peci corner grazes top-right edge."
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "a": 1707,
+   "b": 1767,
+   "subject": "garam_hantu",
+   "checks": [
+    {
+     "id": "subject_visible",
+     "must": "see",
+     "text": "Shot 28 (f 1707–1767, subject 'garam_hantu'): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "a": 1767,
+   "b": 1864,
+   "subject": "pak_rt",
+   "checks": [
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Shot 29 (f 1767–1864, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "a": 1864,
+   "b": 1894,
+   "subject": "tasbih_tua",
+   "checks": [
+    {
+     "id": "subject_visible",
+     "must": "see",
+     "text": "Shot 30 (f 1864–1894, subject 'tasbih_tua', kind prop): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    },
+    {
+     "id": "hero_prop_textured",
+     "must": "see",
+     "text": "Shot 30 (f 1864–1894, subject 'tasbih_tua'): hero prop menunjukkan tekstur nyata pada crop 1:1 — bump / kerut / serat terbaca di still — bukan permukaan halus datar (bola mulus tanpa kerut) atau kotak pipih (rafia / jejak berbentuk balok). Periksa pada crop 1:1 makro dari still shot INI (L-MUS-044; [HERO_PROP_TEXTURE]).",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    },
+    {
+     "id": "hero_prop_fully_visible",
+     "must": "see",
+     "text": "Shot 30 (f 1864–1894, subject 'tasbih_tua'): hero prop SEPENUHNYA di frame — tidak tertutup kaki / tangan / badan karakter, tidak terpotong tepi frame (L-MUS-048; [HERO_PROP_FULLY_VISIBLE]).",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "a": 1894,
+   "b": 1961,
+   "subject": "pak_rt",
+   "checks": [
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Shot 31 (f 1894–1961, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "a": 1961,
+   "b": 2104,
+   "subject": "papan_subuh",
+   "checks": [
+    {
+     "id": "subject_visible",
+     "must": "see",
+     "text": "Shot 32 (f 1961–2104, subject 'papan_subuh', kind prop): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "a": 2104,
+   "b": 2134,
+   "subject": "papan_subuh",
+   "checks": [
+    {
+     "id": "subject_visible",
+     "must": "see",
+     "text": "Shot 33 (f 2104–2134, subject 'papan_subuh', kind prop): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "a": 2134,
+   "b": 2252,
+   "subject": "pak_rt",
+   "checks": [
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Shot 34 (f 2134–2252, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "a": 2252,
+   "b": 2282,
+   "subject": "kembang_api_kecil",
+   "checks": [
+    {
+     "id": "subject_visible",
+     "must": "see",
+     "text": "Shot 35 (f 2252–2282, subject 'kembang_api_kecil', kind prop): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    },
+    {
+     "id": "hero_prop_textured",
+     "must": "see",
+     "text": "Shot 35 (f 2252–2282, subject 'kembang_api_kecil'): hero prop menunjukkan tekstur nyata pada crop 1:1 — bump / kerut / serat terbaca di still — bukan permukaan halus datar (bola mulus tanpa kerut) atau kotak pipih (rafia / jejak berbentuk balok). Periksa pada crop 1:1 makro dari still shot INI (L-MUS-044; [HERO_PROP_TEXTURE]).",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    },
+    {
+     "id": "hero_prop_fully_visible",
+     "must": "see",
+     "text": "Shot 35 (f 2252–2282, subject 'kembang_api_kecil'): hero prop SEPENUHNYA di frame — tidak tertutup kaki / tangan / badan karakter, tidak terpotong tepi frame (L-MUS-048; [HERO_PROP_FULLY_VISIBLE]).",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "a": 2282,
+   "b": 2367,
+   "subject": "pak_rt",
+   "checks": [
+    {
+     "id": "hero_visible",
+     "must": "see",
+     "text": "Shot 36 (f 2282–2367, subject 'pak_rt'): WHOLE face visible in a still from THIS shot — both eyes + mouth + chin, head not cropped at the frame edge, face not covered by any prop, sign, wall, or crowd member.",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "a": 2367,
+   "b": 2480,
+   "subject": "sandal_kecil",
+   "checks": [
+    {
+     "id": "subject_visible",
+     "must": "see",
+     "text": "Shot 37 (f 2367–2480, subject 'sandal_kecil'): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    },
+    {
+     "id": "no_pole_tip_at_edge",
+     "must": "not-see",
+     "text": "Shot 37 (f 2367–2480, subject 'sandal_kecil'): NO pole / crossarm / cable tip cut off at the frame edge — every pole in or near the frame is either FULLY visible (pole + crossarm + base) or FULLY out of frame. A lone black stick/tip peeking in at the top edge = FAIL (L-MUS-010; mau-uduk-gak f758 top-right). Check BOTH the mid-shot still and a u≈0.05/u≈0.95 still — the pole may enter the frame as the camera moves.",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    },
+    {
+     "id": "light_effect_visible",
+     "must": "see",
+     "text": "Shot 37 (f 2367–2480): efek cahaya yang dideklarasikan (god rays / volumetric) benar-benar terlihat di still — berkas cahaya / kabut terang terbaca di layar, bukan sekadar label di story.ts / FORMAT.json. Jika framing shot ini tidak bisa menunjukkan efeknya (CU wajah ketat / makro tanpa latar), tandai n/a dengan catatan — jangan pass (L-MUS-044; [LIGHT_EFFECT_VISIBLE]).",
+     "verdict": null,
+     "frame": null,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "a": 2480,
+   "b": 2580,
+   "subject": "sandal_kecil",
+   "checks": [
+    {
+     "id": "subject_visible",
+     "must": "see",
+     "text": "Shot 38 (f 2480–2580, subject 'sandal_kecil'): the subject is FULLY in frame in a still from THIS shot — whole board/prop/scene visible, text not cut at the frame edge, nothing covering the subject.",
+     "verdict": "pass",
+     "frame": 2530,
+     "note": "3 small pairs fully visible at bottom, blue + textured. Notes: big pair cut at right edge in all 3 stills; first small pair drifts half out of frame left by f2574; sparkler plus artifact center-frame in all 3 stills (see S25)."
+    },
+    {
+     "id": "no_pole_tip_at_edge",
+     "must": "not-see",
+     "text": "Shot 38 (f 2480–2580, subject 'sandal_kecil'): NO pole / crossarm / cable tip cut off at the frame edge — every pole in or near the frame is either FULLY visible (pole + crossarm + base) or FULLY out of frame. A lone black stick/tip peeking in at the top edge = FAIL (L-MUS-010; mau-uduk-gak f758 top-right). Check BOTH the mid-shot still and a u≈0.05/u≈0.95 still — the pole may enter the frame as the camera moves.",
+     "verdict": "pass",
+     "frame": 2485,
+     "note": "No pole/crossarm/cable tip at the edges in f2485/f2530/f2574. Note: thin arm + black-dot hand of the exiting lantern figure grazes the top-right edge in all 3 stills — reads as a dangling black dot, not a pole tip, but sloppy at the edge."
+    },
+    {
+     "id": "light_effect_visible",
+     "must": "see",
+     "text": "Shot 38 (f 2480–2580): efek cahaya yang dideklarasikan (god rays / volumetric) benar-benar terlihat di still — berkas cahaya / kabut terang terbaca di layar, bukan sekadar label di story.ts / FORMAT.json. Jika framing shot ini tidak bisa menunjukkan efeknya (CU wajah ketat / makro tanpa latar), tandai n/a dengan catatan — jangan pass (L-MUS-044; [LIGHT_EFFECT_VISIBLE]).",
+     "verdict": "pass",
+     "frame": 2530,
+     "note": "Warm dawn wash + orange bokeh dust/sparks read across the road; shafts are soft/diffuse rather than defined beams."
+    }
+   ]
+  }
+ ],
+ "grid": {
+  "comparison": {
+   "required": true,
+   "verdict": "pass",
+   "frame": 82,
+   "prev_episode": "rombongan-gelap-subuh",
+   "note": "v2 world reads NEW vs ep5 (tepi-kali street, seed 833263, bamboo-fence hideout, jemuran crossing, salt line, lantern orbit, dawn freeze, cutaway diorama) — compare still is ep5 s_48.jpg (doorstep reveal). What repeats is the DELIBERATE S1-S2 replay beat (same characters/outfits/'TERNYATA... BUDI?!' staging = kwitansi visual, blueprint-exempt remake continuity), not the world. No cliche repeat."
+  }
+ },
+ "callback": {
+  "beat": null,
+  "label": null,
+  "covered": false,
+  "frame": null
+ }
+}

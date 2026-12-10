@@ -6,6 +6,19 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 22:20 WIB — W-2 checklist gate copy (scripts/qa_checklist_complete.mjs)
+
+- HEAD at writing: `44d2640`
+
+Lock: gate-checklist-complete (scripts/qa_checklist_complete.mjs) — claimed 15:17 WIB, pushed to main (28d4d54).
+
+Files: scripts/qa_checklist_complete.mjs (copied from ~/workspace/scratch-p0/qa_checklist_complete.mjs; only change: self-test now loads the real fixture instead of rebuilding the 29-NULL case in memory + header note), scripts/fixtures/fixture-interim-29null.json + scripts/fixtures/README-fixture.md (moved from scratch-p0; scratch originals deleted). No scripts/fixtures/ convention existed before; new dir holds this gate's fixture.
+Not touched: src/series/*, scripts/preflight_unified.mjs, scripts/check_and_render.py. Grep: 0 references to qa_checklist_complete/CHECKLIST_COMPLETE in preflight_unified.mjs + check_and_render.py — not wired (wiring is W-1, separate task).
+
+Verification (repo root): --self-test 15/15 ok, 0 FAIL, exit 0 (note: spec says 13/13 but the scratch file already had 14 checks; +1 new 'fixture file loads' check = 15). --slug rombongan-gelap-subuh-v2 PASS: 97 checks, 0 incomplete (82 pass, 13 fail, 2 n/a), exit 0. Fixture direct: FAIL 29 incomplete of 97 (57 pass, 9 fail, 2 n/a), exit 1. One NULL/incomplete check = FAIL [CHECKLIST_COMPLETE].
+Incident: self-test first failed with ENOSPC — /tmp (tmpfs 512M) was transiently 100% full from /tmp/subtitle-prefix (498M, another agent's scratch); it cleared itself minutes later and the re-run passed. No files of mine deleted; /tmp/subtitle-prefix left alone.
+Commit: (this push) Agent: muse.
+
 ## 2026-12-10 21:57 WIB — 2026-12-10 ~22:00 WIB — FIX ROUND 2 rombongan-gelap-subuh-v2: 9 perbaikan + 4 waiver, preflight 29/29
 
 - HEAD at writing: `9d95016`
