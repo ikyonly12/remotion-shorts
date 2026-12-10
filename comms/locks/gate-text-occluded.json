@@ -1,0 +1,10 @@
+{
+  "area": "gate-text-occluded",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_text_occluded.mjs"
+  ],
+  "since": "2026-12-10T15:17:31Z",
+  "expires": "2026-12-12T15:17:31Z",
+  "note": "N-5 TEXT_OCCLUDED"
+}
