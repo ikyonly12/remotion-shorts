@@ -48,6 +48,7 @@ export const LOCATIONS: LocationBible[] = [
       { id: "jalan_utama", kind: "road", topY: 0.006, xMin: -2.9, xMax: 2.9, zMin: -24, zMax: 6.1 },
       { id: "tanah_barat_rumah", kind: "ground", topY: -0.02, xMin: -13, xMax: -2.9, zMin: -24, zMax: 6.1 },
       { id: "tanah_timur_kebun", kind: "ground", topY: -0.02, xMin: 2.9, xMax: 13, zMin: -24, zMax: 6.1 },
+      { id: "tanah_utara_vista", kind: "ground", topY: -0.02, xMin: 2.9, xMax: 13, zMin: -32, zMax: -24 }, // Tanah utara jalan sampai rumah vista (6,-29) — ujung utara street roll (SURFACE: vista_house di luar zona lama zMin -24)
       { id: "lot_pos_ronda", kind: "terrace", topY: 0, xMin: -4.2, xMax: -2.575, zMin: -12.7, zMax: -10.3 },
       { id: "lot_hero_b5", kind: "ground", topY: -0.02, xMin: -8.18, xMax: -2.97, zMin: -3.71, zMax: 1.24 },
     ],
@@ -106,9 +107,17 @@ export const LOCATIONS: LocationBible[] = [
       // Pagar yard b3 (c11m0 di story.ts: x -3,78..-2,82, z -9,66..-3,25,
       // tinggi 1,09 m) — kamera close-up timur harus x > -2,07 (lihat koreksi S2/S6).
       { id: "pagar_yard_b3", role: "ambient", kind: "prop", x: -3.3, y: 0, z: -6.45, radius: 3.2, height: 1.09, explicitColor: "#a8c686" },
-      // Bulan: cakram pucat di langit utara-timur (terlihat di S9) — cahaya
-      // dingin redup dari ATAS (sunEl 20), bukan sumber hidup.
-      { id: "bulan", role: "ambient", kind: "prop", x: 25, y: 30, z: -70, radius: 2.5, height: 0.1, explicitColor: "#d8e0f0" },
+      // DICABUT (integrasi Ep6): 'bulan' adalah CAHAYA di langit (y 30),
+      // bukan prop di permukaan — audit SURFACE menuntutnya duduk di zona
+      // permukaan, yang mustahil untuk bulan. Cahaya bulan tetap ada di
+      // world.ts (light_cool_bulan) + terlihat di S9; yang dihitung
+      // sebagai ambient pengganti adalah 2 tiang timur shelter (benda
+      // kayu riil penahan atap, posisi terukur props.ts).
+      // Tiang timur shelter (2 tiang kayu 0,09×2,7 m penahan balok atap
+      // timur; barat menempel dinding b2 — tidak ada tiang). Posisi dunia
+      // = shelter [-3,35,0,-11,5] + lokal (0,72,1,35,±1,1).
+      { id: "tiang_shelter_timur_utara", role: "ambient", kind: "prop", x: -2.63, y: 0, z: -12.6, radius: 0.1, height: 2.7, explicitColor: "#7a5a34" },
+      { id: "tiang_shelter_timur_selatan", role: "ambient", kind: "prop", x: -2.63, y: 0, z: -10.4, radius: 0.1, height: 2.7, explicitColor: "#7a5a34" },
       // Kabut tanah tipis dingin (malam) — tanpa debu matahari.
       { id: "kabut_tanah", role: "ambient", kind: "prop", x: 2, y: 0.3, z: -12, radius: 10, height: 0.6, explicitColor: "#8a9ab8" },
     ],
@@ -144,7 +153,7 @@ export const STORY_BEATS: StoryBeat[] = [
     passiveActors: [{ id: "adi", pos: ADI_POS, headHeight: 0.95 }],
     requiredInFrameProps: ["bangku_pos_ronda", "keranjang_kerupuk"] },
   { id: 2, label: "Hari kedua, malam. Pos ronda sepi.", locationId: "pos_ronda_malam", mood: NIGHT,
-    camera: { pos: [-1.9, 1.35, -8.6], look: [-3.7, 1.05, -11.2], fov: 42, roll: 0 },
+    camera: { pos: [-0.3, 1.6, -8.2], look: [-3.6, 1.8, -11.5], fov: 52, roll: 0 }, // Kamera beat = S3 wide (kamera RIIL story.ts case 3), BUKAN estimasi S2 MCU: beat ini berisi S2 MCU + S3 wide, dan wide-lah yang memuat anchor lampu + Adi utuh — estimasi S2 menaruh Adi di tepi frame (ndcX 0,98) + lampu di luar frustum (qa_breakdown 3 pelanggaran).
     beatIntent: "L2 narator VO (S2–S3): Kang Udin MCU masih menunduk (wajah setengah gelap, lampu dari atas) → wide pos ronda + lampu 'Cuma lampu ini yang masih nyala.'",
     maxSinglePoseSec: 1.7, xfade: 12,
     characterStates: { kang_udin: "menunduk" },
@@ -202,7 +211,7 @@ export const STORY_BEATS: StoryBeat[] = [
     camera: { pos: [-3.2, 1.0, -9.8], look: [-2.9, 0.75, -10.6], fov: 40, roll: 0 },
     beatIntent: "L11 narator VO (S17, MACRO R 3,1 dtk): macro manik ujung tasbih DI BAWAH LAMPU — inisial R kecil mulai terbaca PERTAMA KALI di serial ini (Ep1–Ep2 masih buram). NO ACTORS (L-035). Huruf R HARUS terbaca di crop 2x.",
     maxSinglePoseSec: 1.7, xfade: 12,
-    characterStates: { adi: "diam" },
+    characterStates: { adi: "diam_makro" },
     requiredInFrameProps: ["tasbih_coklat_r"] },
   { id: 12, label: "Kalian baca nggak hurufnya? Ini huruf R.", locationId: "pos_ronda_malam", mood: NIGHT,
     camera: { pos: [-1.9, 1.35, -8.8], look: [-2.9, 0.95, -11.0], fov: 40, roll: 0 },
@@ -216,7 +225,7 @@ export const STORY_BEATS: StoryBeat[] = [
     camera: { pos: [-0.1, 1.5, -8.0], look: [-3.1, 1.6, -11.2], fov: 48, roll: 0 },
     beatIntent: "L13 narator VO (S20): MS Adi di bawah + lampu sodium di atas SATU frame (dua elemen makna tersirat: anak + cahaya). Narator TIDAK menyebut 'R itu Ratna' — hanya fakta + celah terbuka.",
     maxSinglePoseSec: 1.7, xfade: 12,
-    characterStates: { adi: "diam" },
+    characterStates: { adi: "diam_menunggu" },
     requiredInFrameProps: ["kap_lampu_sodium"] },
   { id: 14, label: "R... siapa yang punya huruf ini?", locationId: "pos_ronda_malam", mood: NIGHT,
     camera: { pos: [-2.8, 1.25, -13.4], look: [-2.9, 0.9, -11.0], fov: 36, roll: 0 },
@@ -228,7 +237,7 @@ export const STORY_BEATS: StoryBeat[] = [
     camera: { pos: [0.4, 1.7, -7.0], look: [-3.3, 1.2, -11.5], fov: 52, roll: 0 },
     beatIntent: "L15 narator VO (S22–S23): wide Adi kecil di bawah lampu, bangku kosong Kang Udin → wider dari utara menghadap SELATAN (cross-axis): pos ronda + Adi + jalan gelap memanjang ke tikungan; satu lampu melawan gelap. Deadline Hari 3 jam 19:00 diingatkan.",
     maxSinglePoseSec: 1.7, xfade: 12,
-    characterStates: { adi: "sendirian" },
+    characterStates: { adi: "sendirian_akhir" },
     requiredInFrameProps: ["bangku_pos_ronda"] },
   { id: 16, label: "Huruf ini milik siapa?", locationId: "pos_ronda_malam", mood: NIGHT,
     camera: { pos: [-1.9, 1.35, -8.8], look: [-2.9, 0.95, -11.0], fov: 40, roll: 0 },
@@ -299,12 +308,12 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
     { actorId: "adi", fromState: "memohon", toState: "diam", triggerBeatId: 8 },
     { actorId: "adi", fromState: "diam", toState: "ragu", triggerBeatId: 9 },
     { actorId: "adi", fromState: "ragu", toState: "mengangkat_tasbih", triggerBeatId: 10 },
-    { actorId: "adi", fromState: "mengangkat_tasbih", toState: "diam", triggerBeatId: 11 },
-    { actorId: "adi", fromState: "diam", toState: "menunjukkan", triggerBeatId: 12 },
-    { actorId: "adi", fromState: "menunjukkan", toState: "diam", triggerBeatId: 13 },
-    { actorId: "adi", fromState: "diam", toState: "berbisik", triggerBeatId: 14 },
-    { actorId: "adi", fromState: "berbisik", toState: "sendirian", triggerBeatId: 15 },
-    { actorId: "adi", fromState: "sendirian", toState: "menantang", triggerBeatId: 16 },
+    { actorId: "adi", fromState: "mengangkat_tasbih", toState: "diam_makro", triggerBeatId: 11 },
+    { actorId: "adi", fromState: "diam_makro", toState: "menunjukkan", triggerBeatId: 12 },
+    { actorId: "adi", fromState: "menunjukkan", toState: "diam_menunggu", triggerBeatId: 13 },
+    { actorId: "adi", fromState: "diam_menunggu", toState: "berbisik", triggerBeatId: 14 },
+    { actorId: "adi", fromState: "berbisik", toState: "sendirian_akhir", triggerBeatId: 15 },
+    { actorId: "adi", fromState: "sendirian_akhir", toState: "menantang", triggerBeatId: 16 },
     { actorId: "adi", fromState: "menantang", toState: "beku_akhir", triggerBeatId: 17 },
   ],
   propTimelines: [

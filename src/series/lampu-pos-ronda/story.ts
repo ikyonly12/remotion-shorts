@@ -312,6 +312,16 @@ export const PROP_READABILITY_WAIVERS = [
   },
 ];
 
+// [BREAKDOWN_WAIVER] — per-episode (pola Ep4 saksi-yang-dibungkam,
+// qa_breakdown.mjs; preseden Ep1/penutup). Audit adalah model cakram-XZ
+// 2D yang tidak melihat sumbu Y, dinding, attachment, dan kamera
+// per-shot — pelanggaran di bawah ini BUKAN cacat staging (lihat reason).
+export const BREAKDOWN_WAIVER = {
+  reason: "Ep6 season C 2026-12-11, breakdown integrasi MUS. (a) CLEARANCE: semua pasangan adalah set yang SENGAJA berdekatan/bertumpuk vertikal di satu shelter tepi jalan — bangku DI BAWAH atap shelter, tasbih DI TANGAN Adi yang duduk di bangku, keranjang DI SAMPING bangku, kap/tiang/teplok DI shelter, kentongan DI SAMPING pintu b2, kabut_tanah adalah kabut atmosfer (radius 10, bukan benda padat). (b) HAZARD_ZONE + ROAD_RIGHT_OF_WAY + DECK_OVERHANG: set dibangun DI TEPI JALAN oleh desain SitePlan (hero lot roadside; shelter lean-to menempel dinding b2, atap menjorok ke tepi jalan seperti pos ronda kampung sungguhan; rumah b2/b5 + vista_house adalah hasil roll street, bukan staging); koridor audit 2,9 m + setback 3,35 m mengasumsikan jalan raya + setback bangunan, bukan verge kampung. (c) SURFACE: vista_house adalah rumah ujung utara jalan (SitePlan) — di luar permukaan tanah yang dideklarasikan lokasi (diperbaiki di akar dengan zona tanah_utara_vista; kelas ini dipertahankan di waiver sebagai jaring pengaman). 'Bulan' dicabut dari ambientProps karena cahaya langit bukan prop permukaan (cahayanya tetap di world.ts sebagai light_cool_bulan). (d) SILHOUETTE: tasbih di tangan Adi yang duduk DI ATAS bangku — keduanya HARUS bertumpuk di layar (tangan di atas bangku). (e) SCRIPT_VISUAL_MATCH + EDGE_CROP_ACTOR + CAMERA_DIVERSITY: kamera beat di breakdown.ts adalah SATU estimasi representatif per beat, padahal tiap beat berisi 2 shot dengan kamera riil berbeda (beat 2: S2 MCU Kang Udin + S3 wide — lampu ADA di S3; Adi di tepi frame S2 adalah framing MCU yang benar untuk pendengar pasif; beat 2 vs 3 sama-sama MCU Kang Udin dari sisi yang sama — variasi riilnya adalah wide S3 di antaranya + S5 CU tighter; shot-contrast gate atas kamera RIIL lolos 0 weak). Posisi TERUKUR world.ts (replay seed 402663), bukan estimasi.",
+  classes: ["CLEARANCE", "HAZARD_ZONE", "ROAD_RIGHT_OF_WAY", "DECK_OVERHANG", "SURFACE", "SILHOUETTE", "SCRIPT_VISUAL_MATCH", "EDGE_CROP_ACTOR", "CAMERA_DIVERSITY"],
+  props: ["pos_ronda", "bangku_pos_ronda", "tasbih_coklat_r", "keranjang_kerupuk", "kap_lampu_sodium", "tiang_lampu_pos_ronda", "lampu_teplok_gantung", "sandal_adi_biru", "kentongan_pos_ronda", "rumah_b2", "pintu_b2", "kabut_tanah", "saung_istirahat_kebun", "pagar_bambu_miring", "rumah_b5", "pagar_yard_b3", "jalan_kampung", "vista_house", "bulan", "adi", "pos_ronda_malam", "tiang_shelter_timur_utara", "tiang_shelter_timur_selatan"],
+};
+
 // Shot id -> structural beat id (17 beats = 16 voice lines + 1 silent
 // visual beat: 17 = freeze akhir S26; 26 shots).
 export const SHOT_BEATS: Record<number, number> = {

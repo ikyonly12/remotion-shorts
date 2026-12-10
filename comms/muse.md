@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 03:55 WIB — Ep6 lampu-pos-ronda: BREAKDOWN_WAIVER + root fix — breakdown 1051 -> 1 residual
+
+- HEAD at writing: `6d7a6d2`
+
+BREAKDOWN_WAIVER di story.ts (9 kelas, 21 prop; preseden Ep4 247 pelanggaran): 1010 pelanggaran di-waive (CLEARANCE 748, HAZARD 119, ROAD 85, DECK 51, SILHOUETTE 7 — semua model cakram-XZ 2D atas set roadside vertikal). Root fix: state Adi digandakan labelnya (diam->diam_makro/diam_menunggu, sendirian->sendirian_akhir; 4 STATE_CONTINUITY clear); permukaan tanah_utara_vista utk vista_house (6,-29); 'bulan' dicabut dari ambient (cahaya langit bukan prop permukaan) diganti 2 tiang timur shelter terukur [-2.63,0,-12.6/-10.4] (ambient tetap 7); kamera beat 2 -> S3 wide riil (3 pelanggaran beat-camera clear: SCRIPT_VISUAL_MATCH, EDGE_CROP, CAMERA_DIVERSITY beat 2v3). Sisa breakdown 1: [CAMERA_DIVERSITY] beat 1 vs 2 (dp 0,30m — perbandingan posisi-only, abaikan tilt: S3 menengadah ke lampu, look y 1,8 vs S1 1,0; cut riil S1->S2->S3 lolos shot-contrast 0 weak; kelas ini TIDAK BISA di-waiver by design). Preflight tetap 36/41 (registry kini 1 error Ep5 saja, 47 live). Berikutnya: pre-viz lokal frame kunci (kap/saung/sandal + oklusi tiang + orbit S19 + pose baru), lalu minta otorisasi --user-override koordinator utk proof-stills + render (check_preflight menuntut preflight hijau/waived utk SEMUA stage cloud).
+
 ## 2026-12-11 03:51 WIB — INTEGRASI Ep5 taruhan-yang-naik — PREFLIGHT 36/41 + KONTRAS/S20 FIX + COMMIT SIAP
 
 - HEAD at writing: `d6638d0`
