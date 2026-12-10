@@ -1,0 +1,63 @@
+{
+ "slug": "saksi-yang-dibungkam",
+ "method": "METODE REMAKE (pola retime.json penutup biji-kurma-yang-tumbuh): voice RIIL di-RESTITCH — tiap line dijangkar ke start Fase 1-nya (BLUEPRINT matrix), timing intra-line dipertahankan; sisa jendela jadi jeda visual di dalam shot. BUKAN scale uniform. TOTAL tetap 2160f; SHOTS + DOF + BLUEPRINT matrix tidak berubah.",
+ "voice_orig_s": 58.23,
+ "voice_orig_last_word_e": 58.1,
+ "total_frames": 2160,
+ "total_s": 72.0,
+ "last_word": {
+  "word": "aku?",
+  "end_s": 69.479,
+  "end_f": 2084
+ },
+ "freeze_tail_f": 76,
+ "wps_real": 2.19,
+ "wps_voice_only": 2.61,
+ "line_shifts_s": {
+  "L1": 0.07,
+  "L2": 0.84,
+  "L3": 1.5,
+  "L4": 1.82,
+  "L5": 3.9,
+  "L6": 5.54,
+  "L7": 5.56,
+  "L8": 6.26,
+  "L9": 7.48,
+  "L10": 7.72,
+  "L11": 8.18,
+  "L12": 7.88,
+  "L13": 8.28,
+  "L14": 8.74,
+  "L15": 9.76,
+  "L16": 10.04,
+  "L17": 10.9,
+  "L18": 11.38
+ },
+ "gaps_f": {
+  "L1->L2": 33,
+  "L2->L3": 24,
+  "L3->L4": 25,
+  "L4->L5": 68,
+  "L5->L6": 60,
+  "L6->L7": 8,
+  "L7->L8": 29,
+  "L8->L9": 41,
+  "L9->L10": 7,
+  "L10->L11": 22,
+  "L11->L12": 4,
+  "L12->L13": 21,
+  "L13->L14": 18,
+  "L14->L15": 40,
+  "L15->L16": 13,
+  "L16->L17": 39,
+  "L17->L18": 14
+ },
+ "max_gap_f": 68,
+ "max_gap_s": 2.27,
+ "gap_beats": "Jeda visual hasil restitch (semua di dalam shot, gambar memegang beat): L1->L2 33f Adi menunggu di pintu; L4->L5 68f Adi memohon, ibu masuk frame; L5->L6 60f pintu menutup pelan (S8); L8->L9 41f macro uang menahan; L14->L15 40f HP di tangan Adi menahan; L16->L17 39f keranjang direbut; freeze S28 76f (69f shot + 7f ekor L18).",
+ "notes_for_coordinator": [
+  "words.json sebelumnya DRAF estimasi (kata terakhir 69,65 dtk > voice 58,23 dtk) — diganti whisper-aligned RIIL (faster-whisper small, word timestamps, 152 kata cocok 1:1 dgn lines.json), lalu direstitch seperti di atas. Voice TIDAK di-regenerate (take-1-only); asli 58,23 dtk dibackup /tmp/voice_orig_ep4.wav.",
+  "WPS riil (restitched span): 2,19 — waiver ACTING_WPS_WAIVER di story.ts diperbarui ke angka ini.",
+  "Semua line tetap di dalam jendela shot Fase 1-nya (BLUEPRINT matrix tidak berubah); mean shot tetap 2,57 dtk (band 2,5-3,0)."
+ ]
+}

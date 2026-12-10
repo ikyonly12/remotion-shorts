@@ -1,0 +1,334 @@
+{
+  "engine": "elevenlabs",
+  "model": "eleven_v3",
+  "direction_version": 2,
+  "config_sha": "86137470d4f5ceaeb0379f67b1ac04724ea0aa64fff7e29dc0f548a9f655c8f3",
+  "lines_sha": "6805504b21159701b4a9c2412b4625419da8e05b4df7fa11d4f330053c02fafc",
+  "generated_at": "2026-12-10T19:28:11.908432+00:00",
+  "pronounced_as": [
+    "Baju Adi di episode satu warna apa ya?",
+    "Foto kemarin sore masih tersimpan di Ha-Pe seorang warga."
+  ],
+  "lines": [
+    {
+      "line": 0,
+      "speaker": "adi",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "model": "eleven_v3",
+      "emotion": "panic",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "HOOK detik 0-2: Adi gugup mengetuk pintu rumah saksi, bertanya pelan-pelan apakah anak itu lihat kemarin sore — tag [nervous] sesuai script.",
+      "pause_before": 0.05,
+      "beats": [],
+      "tags": [
+        "nervous"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 1,
+      "speaker": "ibu_saksi",
+      "voice": "id_ibu_gosip",
+      "voice_id": "GUayVlRERCW3lAyesWtW",
+      "model": "eleven_v3",
+      "emotion": "whisper_conspire",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "CELAH 3 — Ibu saksi berbisik protektif menahan anaknya: jangan ikut campur, nanti dimusuhi kampung. Direction ibu: pelan, menahan, energy rendah (bukan gosip) — suara id_ibu_gosip per keputusan koordinator 02:32 WIB.",
+      "pause_before": 0.18,
+      "beats": [],
+      "tags": [
+        "whispers"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 2,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 2,
+      "pace": "normal",
+      "intent": "Narator membuka hari kedua: Adi mengetuk pintu rumah saksi kecil itu, pagi yang tenang sebelum pintu tertutup.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 3,
+      "speaker": "adi",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "model": "eleven_v3",
+      "emotion": "tender_soft",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Adi memohon lembut: dia cuma mau anak itu cerita apa yang dia lihat kemarin sore, bukan menuduh.",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 4,
+      "speaker": "ibu_saksi",
+      "voice": "id_ibu_gosip",
+      "voice_id": "GUayVlRERCW3lAyesWtW",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Ibu saksi tegas tapi takut, menyuruh Adi pulang: urusan orang besar bukan urusan anak kecil — direction ibu, bukan marah.",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 5,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Narator mencatat pintu itu tertutup sebelum Adi selesai bicara — pembungkaman yang pelan, bukan dibanting.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 6,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Narator membacakan Clue 1: anak itu kemarin main petak umpet di balik jendela musala, dia lihat semuanya.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 7,
+      "speaker": "bu_ratna",
+      "voice": "id_female_ratna",
+      "voice_id": "ByhtTqAIWVBpr3VOqHjx",
+      "model": "eleven_v3",
+      "emotion": "amused",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "TEORI PERTAMA diucapkan eksplisit: Bu Ratna menyuap anak lain dengan manis-menekan — bilang saja bajunya merah, nanti dikasih jajan.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [
+        "mischievously"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 8,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 2,
+      "pace": "normal",
+      "intent": "Narator mencatat anak itu mengangguk, uang jajan Bu Ratna sudah di tangannya — kesaksian yang dibeli.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 9,
+      "speaker": "adi",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "model": "eleven_v3",
+      "emotion": "angry",
+      "energy": 5,
+      "pace": "fast",
+      "intent": "Adi membela diri dengan teriakan pertama kalinya: bajunya biru, semua lihat di musala kemarin sore — tag [shouts] sesuai script.",
+      "pause_before": 0.06,
+      "beats": [],
+      "tags": [
+        "shouts"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 10,
+      "speaker": "bu_ratna",
+      "voice": "id_female_ratna",
+      "voice_id": "ByhtTqAIWVBpr3VOqHjx",
+      "model": "eleven_v3",
+      "emotion": "sarcastic",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Bu Ratna meremehkan dengan sinis: biru, merah, sama saja — yang penting kotak itu kosong, jumlah tidak disebut.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [
+        "sarcastic"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 11,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "CELAH 1 — Narator recall eksplisit (pengecualian v5 yang dianjurkan): baju Adi di episode 1 warna apa ya? Penonton disuruh cek lagi Ep1.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 12,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "wonder_awe",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Narator membuka bukti: foto kemarin sore masih tersimpan di HP seorang warga — kebenaran kecil di saku orang biasa.",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 13,
+      "speaker": "adi",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "CELAH 2 — Adi sebagai karakter bertanya ke penonton: foto ini buktinya apa menurut kalian? Bukan narator membacakan deduksi.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 14,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Narator menegaskan foto itu satu-satunya yang tersisa dari kemarin sore — penekanan tenang sebelum kerupuk dibuang.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 15,
+      "speaker": "bu_ratna",
+      "voice": "id_female_ratna",
+      "voice_id": "ByhtTqAIWVBpr3VOqHjx",
+      "model": "eleven_v3",
+      "emotion": "angry",
+      "energy": 5,
+      "pace": "fast",
+      "intent": "Bu Ratna marah merebut keranjang: kerupuk Adi yang bikin ribut, buang saja — amarahnya soal foto, bukan kerupuk.",
+      "pause_before": 0.06,
+      "beats": [],
+      "tags": [
+        "angry"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 16,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "rueful",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Narator getir: kerupuk Adi dibuang ke selokan, di depan matanya sendiri — Adi membeku, tidak melawan.",
+      "pause_before": 0.22,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 17,
+      "speaker": "adi",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "model": "eleven_v3",
+      "emotion": "rueful",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "CTA — Adi sedih menatap penonton sambil menggenggam HP: kalau foto ini hilang, siapa yang percaya aku? Tag [sad] sesuai script.",
+      "pause_before": 0.22,
+      "beats": [],
+      "tags": [
+        "sad"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    }
+  ]
+}

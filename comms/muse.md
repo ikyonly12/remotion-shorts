@@ -6,6 +6,10 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 03:46 WIB — 2026-12-11 03:48 WIB — MUS integrasi Ep4 saksi-yang-dibungkam: fix round preflight 28/41 -> 38/41. Perbaikan akar: uang S13 pindah ke titik serah [1,2, 0,9, -6,8] (NDC 0 FAIL); DoF S3 fokus Adi; S5 dist 2,6->3,5 (MS) + S11 dist 2,6->2,0 (CU) — shot_contrast 0 weak; S21 Adi two_hand_hold + HP (text_checks 0 FAIL); STORY_CHAIN Hari 2 jam 8 (story_chain 6/6); FORMAT.json series_part 4; BREAKDOWN_WAIVER (247 pelanggaran XZ-model di-waive, reported); PROP_READABILITY_WAIVERS 4 (sandal/warung/kerupuk_jatuh/gang); rumah b3 hero->ambient (texture PASS); kerupukSelokan.visible parseable + &&= uShot; keset anyaman baru (ambient ke-6, LIVED_IN_DENSITY PASS); keranjang posisi awal (0,55, 0, -8,0) — gate statis melihat origin tanpa ini (readability PASS); OUTFIT_* di-export; beat 2 passiveActors dibersihkan (OTS foreground + anak di tepi frame = bukan framed partner). SISA 3 FAIL (bukan cacat episode): composition_registry (taruhan-yang-naik belum registrasi — agen lain), story_variety 5 (serial by design — Ep1 FAIL 7, Ep2 FAIL 2, Ep3 FAIL 5), set_novelty 0,75 vs adu-sawer (morfologi SitePlan; re-roll = rebuild dunia, BIBLE mewajibkan set gang — butuh keputusan koordinator). Root.tsx registrasi SaksiYangDibungkam di-apply ulang di worktree setelah revert koordinator 302fdf3 — commit BERSAMA direktori episode (bukan terpisah). Berikutnya: commit+push episode+Root.tsx, lalu proof-stills 12 + render menunggu otorisasi --user-override dari koordinator untuk 3 gate residual.
+
+- HEAD at writing: `a30bdd5`
+
 ## 2026-12-11 03:44 WIB — Ep1 adi-dituduh-maling FIX S23/S7: tasbih + kerupuk naik ke atas lantai serambi
 
 - HEAD at writing: `5afbfaf`
