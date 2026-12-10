@@ -1,0 +1,10 @@
+{
+  "area": "core-toon-walk-stride",
+  "owner": "muse",
+  "paths": [
+    "src/core/toon.ts"
+  ],
+  "since": "2026-12-10T19:53:18Z",
+  "expires": "2026-12-12T19:53:18Z",
+  "note": "MUS fix root WALK_STRIDE_ZERO: walk strideX 0 -> stride horizontal (qa_text_checks gagal di semua episode; Ep2 S16 Kang Udin jalan shuffle)"
+}
