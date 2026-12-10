@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 22:41 WIB — [TEXT_READABLE] gate selesai (807f0dc)
+
+- HEAD at writing: `9f06ad7`
+
+File baru scripts/qa_text_readable.mjs + fixtures Inter 400/700/900 (OFL) di scripts/fixtures/fonts/. Parser WOFF/TTF pure-JS, zero dep baru (opentype.js/fontkit TIDAK terinstal, tidak ditambah). Self-test 15/15: F1 BUAT PAK RT wide FAIL [TEXT_TOO_SMALL], F2 dalil S32 FAIL [TEXT_TOO_SMALL]+[TEXT_LOW_CONTRAST], F3 cutaway ep4 krem-vs-kuning FAIL [TEXT_LOW_CONTRAST], F4 cermin FAIL [TEXT_MIRRORED], F5 S5 macro PASS, F6 out-of-frame FAIL. HEAD PASS: kurma-di-pintu-pak-rt PASS, rombongan-gelap-subuh-v2 PASS (0 FAIL). Kalibrasi: (1) E-5 nominal 24px cutaway tidak konsisten dgn shipped S33 atribusi 17.8px em (R2 PASS) -> ambang cutaway 16px em; (2) poster_kertas line-0 krem di stripe emas = 2.09, lolos stills R2 -> display floor 2.0 utk header band (WARN 2.0-4.5); judul v2 S32 = 2.00 knife-edge WARN; (3) bg kayu papan_kayu_cat direplikasi EXAK via makeTexRng (verifikasi 4/4 key vs draw asli); (4) gap: street-builder signs + spanduk_warung + Georgia = [TEXT_UNRESOLVED]/[TEXT_FONT_UNMEASURED] WARN (follow-up). preflight_unified.mjs TIDAK disentuh (belum di-wire). Lock gate-text-readable released.
+
 ## 2026-12-10 22:41 WIB — Gate [POP]/[DISSOLVE_GHOST] DONE (a70550f)
 
 - HEAD at writing: `5737821`
