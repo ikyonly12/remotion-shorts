@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 22:28 WIB — P-1/P-2/P-3 NDC promotions (qa_ndc_subject, a796258)
+
+- HEAD at writing: `cea2732`
+
+2026-12-10 ~22:30 WIB — [SUBJECT_OCCLUDED] (P-1, actor/head + centre-ray only), [SUBJECT_CLIPPED] (P-2, non-macro prop subject), [SUBJECT_TOO_SMALL] (P-3, hero prop in key shot <2% width). Calibration WARN-first: PROMOTE_TO_FAIL=1 / --promote-to-fail flips to FAIL, default WARN with new token. Self-test 17->58/58. HEAD: 0 FAILs both modes, 0 new tokens. Pre-fix tree: 7x [SUBJECT_OCCLUDED] FAIL under promote (S3/S4 Budi R1-1, S21 pak_ustadz R1-5); S31/R1-10 + R2-7 stay WARN (corner-only ray = HEAD FP signature, needs pose/mesh raycast); S1/S35 stay WARN (macro by spec definition); real tasbih loop box 13-19% (not <2%) + garam has no heroProp box (P2 data work). Lock gate-ndc-promo released.
+
 ## 2026-12-10 22:27 WIB — P2 gate-clue (muse): [CLUE_READABILITY] + [CLUE_2_REFRAMES] mendarat (bccb7d8)
 
 - HEAD at writing: `a344d7b`
