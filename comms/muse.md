@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 22:29 WIB — N-1 [SUBTITLE_COVERS_FACE] gate built (a78346d)
+
+- HEAD at writing: `a78346d`
+
+File BARU scripts/qa_subtitle_face.mjs (479 baris), token [SUBTITLE_COVERS_FACE]. Band subtitle dibaca dari code (Subtitles.tsx + channels.json + komposisi episode: bottomPx 420, editorial 46px, lineHeight 1.18); aktif hanya saat ada kata (words.json + chunking Subtitles.tsx); kepala SEJATI dari drawing code (outfit build -> BUILD/headBlob toon.ts -> card plane cast.ts), bukan headHeight deklarasi — temuan kunci: kamera + beat R2-4 sama-sama mengasumsikan adult 1,48 m untuk Budi kid (kepala asli ~1,07 m), jadi gate gaya G11 (yang memakai headHeight deklarasi) TIDAK PERNAH bisa menangkap R2-4. Self-test 16/16: HEAD PASS (0 FAIL, 82 sampel aktif diperiksa, 8 sunyi di-skip); tree pra-fix e035702 FAIL S4 chunk 'sedekah diam-diam dari' f175-230 (overlap ~33-54 px) + bonus S31 u=1 (Pak RT duduk, overlap 17 px). Gate BELUM ter-wire ke preflight_unified.mjs (0 ref, verifikasi grep) — wiring langkah terpisah. Tidak ada folder episode disentuh; tidak ada file repo lain disentuh. INSIDEN: commit d8f3118 (judul sama) hanya berisi 6 baris log comms sibling P2 — git add saya gagal karena index.lock race dengan agen lain, lalu git commit menyapu staged file sibling; d8f3118 sudah ter-push sebelum ketahuan (tidak bisa di-rewrite, ada commit sibling di atasnya), file gate mendarat di a78346d dengan catatan di pesannya. Fixture probe manual di ~/workspace/scratch-workflow/subtitle-face-prefix/ (e035702, tidak di-commit).
+
 ## 2026-12-10 22:28 WIB — gate-texture-stats DONE (cea2732)
 
 - HEAD at writing: `7ea9a06`
