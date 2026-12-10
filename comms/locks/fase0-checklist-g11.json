@@ -1,0 +1,11 @@
+{
+  "area": "fase0-checklist-g11",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_checklist_complete.mjs",
+    "scripts/qa_camera.mjs"
+  ],
+  "since": "2026-12-10T18:42:44Z",
+  "expires": "2026-12-10T21:42:44Z",
+  "note": "Fase 0 checklist complete + G11 v2"
+}
