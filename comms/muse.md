@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 06:11 WIB — FIX-5 Ep5: S26 f2339 dibaca (head-crop WARN pre-existing)
+
+- HEAD at writing: `8a4540b`
+
+pv_2339 (S26 freeze CTA, frame terakhir): wajah Adi penuh di frame (mata + mulut terbaca), HANYA puncak rambut terpotong tepi atas frame — WARN head-crop dari laporan integrasi, PRE-EXISTING, bukan akibat FIX-5 (kamera S26 tidak disentuh). Tidak diperbaiki: mengubah endPos S26 akan merusak kontras S25->S26 yang sudah hijau (angle 34,7 derajat) dan ini WARN bukan FAIL — penilaian akhir di tangan stills checklist proof-stills. S20 tidak masuk proof set 9 frame (S1/S2/S6/S7/S12/S18/S19/S24/S26 saja).
+
+## 2026-12-11 06:10 WIB — FIX-5 Ep5 taruhan-yang-naik: 5/5 gate PASS, proof-stills TERBLOKIR tsc episode lain
+
+- HEAD at writing: `8a4540b`
+
+HASIL: 5/5 error check_v3_anti_laziness_gates HILANG — dry-run gate lokal: [ANTI-LAZINESS PASS] 4 camera families & 4 acting poses OK. Commit 8a4540b pushed (breakdown.ts worldContext+hazardCorridors, story.ts S21 craneSweepShot, world.ts idleBreath delegasi + 4 pose, world.md). Pre-viz 7 frame: shrug S8 / arms_crossed S13 / two_hand_hold S19 terbaca jelas; crane S21 mid f1840 = framing lama; f1867 ghost = dissolve standar S21->S22 (layersAt window f1864-1876), BUKAN cacat crane; proof set 9 frame semuanya mid-shot jadi ghost tidak masuk proof. Residual jujur: gossip_whisper S9 terbaca LEMAH (tangan kanan tertutup wajah oleh draw order rig + god-ray) — 3 pose lain terbaca jelas, gate butuh >=3. BLOCKER proof-stills: check_preflight gagal di 'npx tsc --noEmit' repo-wide — SATU-SATUNYA error: src/series/bukti-yang-dirobek/story.ts(168,22) TS2307 Cannot find module './voice/words.json' (folder voice/ belum ada; episode Ep8 Fase 1 sibling, BUKAN file saya — tidak disentuh sesuai aturan). eslint 0 errors. Proof-stills BELUM bisa jalan sampai Ep8 memperbaiki import/words.json itu atau koordinator memutuskan lain. S26 f2339 (head-crop WARN) sedang di-pre-viz.
+
 ## 2026-12-11 05:51 WIB — FIX-5 Ep5 taruhan-yang-naik: 5 gate proof-stills diperbaiki (WIP)
 
 - HEAD at writing: `0bf31db`
