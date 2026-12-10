@@ -419,23 +419,31 @@ export function cameraFor(shotId: number, f: number): Cam {
       return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.0, fov: 40, sideOffset: 1.0, headHeight: 1.1, progress: u, t: f });
     case 6:
       // S6 Tasbih di tangan Adi (f326-396): L4 — "Ini tasbihnya. Aku
-      // nemu di lantai musala, dekat kotak amal." — CU tangan Adi
-      // mengulurkan tasbih; Ayah di latar buram. Tasbih BERTEKSTUR
-      // (manik kayu coklat, bukan bola mulus).
-      // LOOK 2026-12-11 (MUS, proof set R4): look y 1,0 → 1,05.
-      // Percobaan pertama (look 0,9) SALAH ARAH: menurunkan look
-      // mendorong kepala Adi makin KELUAR atas (corner 0,97 → 1,25).
-      // Kenyataannya wajah Adi SUDAH di frame S6 di sebagian besar
-      // shot (gate: head centre in frame di u=0/0,5; hanya mahkota
-      // yang tipis 0,01 di u=0,99 saat push-in) — beatIntent lama
-      // ("wajah SENGAJA tidak di-frame") tidak sesuai render. Menaikkan
-      // look 0,05 m menahan mahkota tetap di dalam frame sepanjang
-      // push-in (corner ~0,87) sementara tasbih di tangan hanya turun
-      // ~0,1 ndc. Subjek tetap tangan + tasbih; wajah di tepi atas
-      // hanya konteks siapa yang mengulurkan. beatIntent beat 4
-      // diperbarui mengikuti fakta ini.
+      // nemu di lantai musala, dekat kotak amal." — Adi mengulurkan
+      // tasbih; Ayah di latar buram. Tasbih BERTEKSTUR (manik kayu
+      // coklat, bukan bola mulus).
+      // RE-FRAME 2026-12-11 (MUS, stills R5): kamera lama (look
+      // [0,1, 1,05, -1,2] = tepat di wajah Adi) TIDAK PERNAH
+      // menunjukkan tasbih — stills s_330/s_361/s_391 hanya wajah Adi
+      // yang memenuhi frame; tangan + tasbih 2D (HeldProp di
+      // pergelangan, lengan menggantung di sisi badan, y ~0,5) berada
+      // di bawah tepi bawah frame. Suara bilang "Ini tasbihnya" tapi
+      // video tidak menunjukkan tasbih = mismatch cerita-visual.
+      // Kamera baru: medium shot dari depan-BARAT DAYA, look di dada/
+      // tangan (y 0,8) — wajah Adi (atas frame) + tangan dengan tasbih
+      // (bawah frame) SAMA-SAMA terlihat; Ayah tetap buram di latar.
+      // (Percobaan look 0,9 di R4 hanya memperbaiki mahkota di tepi
+      // frame — tidak menyentuh akar: subjek shot ini tasbih, bukan
+      // wajah. Gate [PASSIVE_FRAMING_BOX] S6 lolos dengan framing ini
+      // karena kepala Adi utuh di dalam frame.)
+      // SUDUT 2026-12-11 (MUS): kamera pertama dari tenggara (pos x
+      // +0,9) nyaris identik dengan S5 (speakerCloseShot side +1,0) —
+      // gate [SHOT_TOO_SIMILAR] S5->S6 (size x1,10, angle 9°). Kamera
+      // dipindah ke barat daya (pos x -0,9): sudut vs S5 ~55° (>=30°),
+      // tasbih tetap di tangan kanan Adi (billboard toon menghadap
+      // kamera) dan tetap terbaca; latar berubah ke dinding timur.
       return driftCam(
-        fullCam({ pos: [0.6, 1.3, -0.2], look: [0.1, 1.05, -1.2], fov: 40 }),
+        fullCam({ pos: [-0.9, 1.2, 0.4], look: [0.0, 0.8, -1.2], fov: 44 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );

@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 04:38 WIB — Ep2 tasbih-yang-buram: fix round R5 (stills: tasbih S6 tidak pernah tergambar) + re-proof
+
+- HEAD at writing: `cfa8402`
+
+R5 (2026-12-11, revisi ke-2 — BUKAN loop: cacat baru yang hanya bisa ditemukan stills penuh, checklist tidak bisa hijau tanpanya): stills 61 frame membuktikan S6 subjek 'tasbih' TIDAK PERNAH di frame (s_330/s_361/s_391 hanya wajah Adi; suara 'Ini tasbihnya' tanpa tasbih di layar). AKAR (toon.ts, bukan kamera): lengan sit front:false sehingga drawHeldProp (hanya front arms) tidak pernah jalan untuk karakter DUDUK + prop — S6/S7/S13 HeldProp (tasbih, amplop) diam-diam tidak tergambar. Fix ROOT di src/core/toon.ts [SIT_PROP] (lock core-toon-walk-stride): di cabang sit, tangan prop jadi front arm terangkat ke depan (cermin kasus prop generik); tangan lain tetap menggantung. Blast radius: hanya episode ini yang staging sit + HeldProp riil (grep) — episode lain sit + prop:null tidak berubah. Fix kamera S6: medium shot look dada/tangan y 0,8 (dari tenggara, lalu pindah ke barat daya pos x -0,9 karena [SHOT_TOO_SIMILAR] S5->S6 angle 9 derajat; kini ~55 derajat). Verifikasi: pre-viz pv_361 (2x) — tasbih coklat TERLIHAT di tangan kanan Adi (lingkaran manik + manik ujung); tsc 0; qa_breakdown PASS (199 waived); qa_blueprint PASS; qa_shot_contrast PASS; qa_occlusion 0 fail; qa_camera 0 fail (41 warn, incl. S27 head-crop u=0,98 ndc 1,03 — WARN kalibrasi v2, verifikasi di stills baru). Commit + push R5, re-dispatch proof-stills (verifikasi S6/S7/S13 cloud).
+
 ## 2026-12-11 04:34 WIB — Ep4 saksi-yang-dibungkam FIX S25 selesai (pre-viz OK, proof-stills ulang jalan)
 
 - HEAD at writing: `2d25ef6`

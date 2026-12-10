@@ -1178,7 +1178,31 @@ export const bodyFront = (p: Pen, outfit: Outfit, opts: FrontOpts = {}) => {
   // [TOON_SIT_SHOCK_PRIORITY] L-MUS-024: explicit hands_up_shock must win over sit — the sit
   // branch used to swallow it, so arms hung during a seated shock/trip (S9 ini-pernah-terjadi).
   if (mode === "sit" && armPose !== "hands_up_shock") {
-    for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
+    for (const side of [-1, 1]) {
+      // [SIT_PROP] root fix 2026-12-11 (MUS, Ep2 tasbih-yang-buram):
+      // a sitting character holding a HeldProp must SHOW it. Before,
+      // both sit arms were front:false, and drawHeldProp runs ONLY for
+      // front arms — so S6/S7/S13 HeldProps (tasbih, amplop) were
+      // silently NEVER drawn (stills s_330/s_361/s_391: suara bilang
+      // "Ini tasbihnya" tapi video hanya wajah Adi, tanpa tasbih).
+      // The prop hand mirrors the generic standing prop arm below
+      // (raised forward at chest level, front:true); the other hand
+      // keeps hanging. Blast radius: only episodes staging sit +
+      // real HeldProp are affected (grep: only tasbih-yang-buram does)
+      // and for them this is the fix, not a break — the prop was
+      // staged to be shown.
+      const isPropHand =
+        prop !== null &&
+        (propHand === "both" ||
+          (propHand === "left" && side === -1) ||
+          (propHand === "right" && side === 1));
+      if (isPropHand) {
+        const S = sh(side);
+        arms.push({ pts: [S, [tcx + side * (1.12 * T.a + 8 * u), S[1] + 0.36 * HH], [tcx + side * (0.92 * T.a + 14 * u), S[1] + 0.5 * HH]], front: true });
+      } else {
+        arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
+      }
+    }
   } else if (riding) {
     if (armPose === "hands_up_shock") {
       for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.18 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.28 * T.a + 22 * u), sh(side)[1] - 0.68 * HH]], front: true });

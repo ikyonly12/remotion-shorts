@@ -250,8 +250,8 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 4, label: "Tasbih Diulurkan — Nemu di Lantai Musala", locationId: "kontrakan_adi", mood: SIANG,
-    camera: { pos: [0.6, 1.3, -0.2], look: [0.1, 1.0, -1.2], fov: 40, roll: 0 }, // S6 CU tangan u=0 (S7 OTS ke Ayah)
-    beatIntent: "BUKTI PERTAMA (S6–S7): Adi 'Ini tasbihnya. Aku nemu di lantai musala, dekat kotak amal.' — S6 CU tangan Adi mengulurkan tasbih (2D HeldProp, BERTEKSTUR); S7 OTS dari bahu Adi, Ayah menerima tasbih (2D), mengerutkan dahi. Tasbih TIDAK tertutup Ayah. TIDAK ADA speakingActor di beat ini: S6 CU tangan (wajah Adi terlihat di tepi atas frame — bukan subjek; subjek tetap tangan + tasbih) + S7 OTS punggung — suara di atas insert, bukan cacat framing; [SPEAKER_FRAMING] hanya berlaku bila pembicara di-frame. (Koreksi R4 2026-12-11: beatIntent lama bilang wajah SENGAJA tidak di-frame, tapi render + gate membuktikan wajah memang di frame S6 di sebagian besar shot — hanya mahkota yang tipis di ujung push-in, diperbaiki look S6 y 1,05.)",
+    camera: { pos: [-0.9, 1.2, 0.4], look: [0.0, 0.8, -1.2], fov: 44, roll: 0 }, // S6 medium shot u=0 (S7 OTS ke Ayah)
+    beatIntent: "BUKTI PERTAMA (S6–S7): Adi 'Ini tasbihnya. Aku nemu di lantai musala, dekat kotak amal.' — S6 medium shot Adi mengulurkan tasbih di tangan kanan (2D HeldProp, BERTEKSTUR — TERLIHAT di frame, pre-viz pv_361); S7 OTS dari bahu Adi, Ayah menerima tasbih (2D), mengerutkan dahi. Tasbih TIDAK tertutup Ayah. TIDAK ADA speakingActor di beat ini: S6 medium (wajah + tangan sama-sama di frame; subjek tetap tasbih di tangan) + S7 OTS punggung — suara di atas insert, bukan cacat framing; [SPEAKER_FRAMING] hanya berlaku bila pembicara di-frame. (Koreksi R5 2026-12-11: tasbih 2D TIDAK PERNAH tergambar di S6/S7/S13 — akar di toon.ts: lengan sit front:false sehingga drawHeldProp tidak jalan; diperbaiki [SIT_PROP] di toon.ts + kamera S6 jadi medium shot. Koreksi R4 soal mahkota sudah tidak relevan.)",
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { adi: "mengulur_tasbih", ayah: "menerima" },

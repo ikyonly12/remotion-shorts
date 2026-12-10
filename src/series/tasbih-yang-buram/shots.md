@@ -25,7 +25,7 @@
 | S3 | 138–187 | 1,6 | L2b | Z1 | adi | speakerCloseShot, dist 1,85, fov 38, headHeight 1,1, side −1,0 — Adi tighter CU, sisi berlawanan | dissolve 8f (subjek sama) |
 | S4 | 187–256 | 2,3 | L3a | Z1+Z5+Z6 | adi | driftCam wide, pos [1.8,1.6,2.2] look [−0.8,1.0,−1.5], fov 50 — wide kontrakan, god ray dari jendela atas | dissolve 12f |
 | S5 | 256–326 | 2,3 | L3b | Z1 | adi | speakerCloseShot, dist 2,0, fov 40, side +1,0 — Adi merogoh saku, keluarkan tasbih | dissolve 8f |
-| S6 | 326–396 | 2,3 | L4a | Z2 | tasbih | driftCam CU tangan Adi mengulurkan tasbih, pos [0.6,1.3,−0.2] look [0.1,1.05,−1.2], fov 40 | dissolve 12f |
+| S6 | 326–396 | 2,3 | L4a | Z2 | tasbih | driftCam medium shot Adi mengulurkan tasbih di tangan kanan, pos [−0.9,1.2,0.4] look [0.0,0.8,−1.2], fov 44 | dissolve 12f |
 | S7 | 396–465 | 2,3 | L4b | Z1 | ayah | overShoulderShot OTS dari bahu kanan Adi ke Ayah, anchor Adi, distBack 1,8, height 1,6, fov 44 (shoulderOffset default 0,42) | dissolve 12f |
 | S8 | 465–540 | 2,5 | SUNYI (macro) | Z2 | tasbih | macroInsertShot tasbih, offset [0.1,0.35,1.2], fov 40 — TANPA KATA, manik ujung berhuruf BURAM | dissolve 12f |
 | S9 | 540–636 | 3,2 | L5 | Z2 | tasbih | macroInsertShot manik ujung, offset [−0.5,0.4,1.0], fov 40 — sudut beda dari S8, narator VO | dissolve 8f (subjek sama) |
