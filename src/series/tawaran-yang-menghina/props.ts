@@ -147,6 +147,41 @@ export function createAmplopDamai(key: string): THREE.Group {
   return g;
 }
 
+/**
+ * HP di telinga Bu Ratna — slab 3D KHUSUS readability S16/S17 (FIX
+ * 2026-12-11 [MUS-S17]). MENGAPA 3D, bukan 2D HeldProp: HP 2D stock
+ * ({ kind: "phone" } + pose head_scratch) TERSEMBUNYI oleh draw order
+ * bodyFront — tangan + HP digambar SEBELUM kepala, dan posisinya
+ * (0,42*H.a dari pusat kepala) jatuh DI DALAM elips kepala + hijab,
+ * jadi kepala/hijab menutup HP sepenuhnya (terbukti di cloud s_1357
+ * dan pre-viz f1282: tidak ada HP di telinga mana pun). TIDAK ADA
+ * armPose bodyFront yang meletakkan tangan di telinga DI LUAR siluet
+ * kepala (head_scratch/facepalm/gossip_whisper semua di dalam), dan
+ * mk() tidak meneruskan `wave` (tangan terangkat di luar kepala).
+ * Jadi untuk CU "HP di telinga" satu-satunya jalan episode-local
+ * adalah slab 3D di posisi telinga — pola yang sama dengan amplop 3D
+ * yang HANYA tampil di macro S3 (bukan attachPropToActorSocket: slab
+ * statis di world, digate visible hanya S16/S17, Bu Ratna berdiri
+ * diam sehingga tidak ada drift). Body gelap #2a2d36 + layar menyala
+ * #8cd3ff (persis tampilan stock 2D HeldProp) menghadap barat, ke
+ * kamera S16/S17. Posisi world di world.ts: [-4,67, 1,40, -12,83]
+ * (di telinga kanan Bu Ratna, 0,03 m di depan kartu 2D-nya).
+ */
+export function createHpDiTelinga(key: string): THREE.Group {
+  const g = new THREE.Group();
+  const bodyMat = makePBRMat({ key: `hptel_body_${key}`, color: "#2a2d36", roughness: 0.55 });
+  const body = box(0.012, 0.16, 0.08, bodyMat); // x tebal, y tinggi, z lebar
+  g.add(body);
+  const screen = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.06, 0.13),
+    new THREE.MeshBasicMaterial({ color: "#8cd3ff" }),
+  );
+  screen.rotation.y = -Math.PI / 2; // hadap barat (-x), ke kamera S16/S17
+  screen.position.set(-0.007, 0, 0);
+  g.add(screen);
+  return g;
+}
+
 // --------------------------------------------------------------- kerupuk ---
 
 /** Renyah cracker skin: cream-golden base + brown blisters + speckles. */

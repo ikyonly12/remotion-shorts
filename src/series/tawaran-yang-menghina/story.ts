@@ -541,21 +541,60 @@ export function cameraFor(shotId: number, f: number): Cam {
       // jatuh tempo hari itu — jumlah TIDAK disebut, dia yang ambil
       // TIDAK disebut. (Bu Ratna pindah ke sudut warung OFF-SCREEN
       // selama dissolve S15→S16.)
-      return speakerCloseShot({ speakerBase: BU_RATNA_TELP_POS, dist: 2.4, fov: 42, headHeight: 1.45, progress: u, t: f });
+      // FIX 2026-12-11 [MUS-S17]: kamera SELATAN (speakerCloseShot
+      // dist 2,4) MENEMBUS etalase — palang atas etalase (y 1,30–1,36)
+      // memotong wajah TEPAT di mata/hidung (bukti pre-viz f1282) dan
+      // HP tidak terlihat. Kamera dipindah ke BARAT-LAUT, di dalam
+      // kios (x -7,0, z -14,2): etalase (x -4,78..-3,62, z -12,78..
+      // -12,22) jatuh DI BELAKANG Bu Ratna, palang NW-nya ~6,9° dari
+      // pusat kepala vs radius wajah ~5,1° — wajah UTUH. Jarak 2,69 m
+      // (rasio ukuran vs S17 = 1,38 ≥ 1,35 — kontras shot terjaga).
+      return driftCam(
+        fullCam({ pos: [-7.0, 1.5, -14.2], look: [-4.6, 1.35, -13.0], fov: 42 }),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
     case 17:
       // S17 HP macro / wajah tegang tighter (f1310-1404): L12
       // berlanjut — "iya, saya tahu. Nanti saya urus." — tighter CU,
-      // sisi berlawanan: HP di telinga + wajah Bu Ratna yang menegang
-      // (alis berkerut, senyum hilang). TANAM terbaca dari wajah,
-      // bukan dari kata.
-      return speakerCloseShot({ speakerBase: BU_RATNA_TELP_POS, dist: 1.85, fov: 38, headHeight: 1.45, sideOffset: -1.0, progress: u, t: f });
+      // HP di telinga + wajah Bu Ratna yang menegang (alis berkerut,
+      // senyum hilang). TANAM terbaca dari wajah, bukan dari kata.
+      // FIX 2026-12-11 [MUS-S17]: kamera SELATAN (dist 1,85,
+      // sideOffset -1,0) menaruh TIANG BARAT etalase TEPAT di sisi
+      // kanan wajah + palang atas di mulut (bukti cloud s_1357), dan
+      // HP tidak terlihat (terkubur di balik tiang). Kamera dipindah
+      // ke BARAT, di dalam kios (x -6,5, z -13,4): etalase di belakang
+      // Bu Ratna; sudut NW-nya ~8,8° dari pusat kepala vs radius
+      // wajah ~6,5° — wajah UTUH, HP di telinga kanan (sisi kamera)
+      // tidak lagi tertutup tiang. HP-nya sendiri adalah slab 3D
+      // readability (world.ts hpTelinga, S17 saja — HP 2D HeldProp
+      // tersembunyi di balik kepala/hijab oleh draw order bodyFront,
+      // tidak ada armPose yang meletakkan HP di telinga di luar
+      // siluet kepala; pola amplop 3D S3). Jarak 1,94 m, fov 38
+      // (tighter CU dipertahankan).
+      return driftCam(
+        fullCam({ pos: [-6.5, 1.45, -13.4], look: [-4.6, 1.38, -13.0], fov: 38 }),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
     case 18:
       // S18 Bu Ratna MCU wajah tegang (f1404-1499): L13 narator VO —
       // "Bu Ratna angkat telepon. Wajahnya langsung berubah tegang."
       // — MCU Bu Ratna menundukkan HP, menatap kosong ke arah Adi
       // (bukan ke kamera). Fakta visual + celah terbuka: telepon
       // dari siapa, kenapa wajahnya berubah.
-      return speakerCloseShot({ speakerBase: BU_RATNA_TELP_POS, dist: 2.6, fov: 42, headHeight: 1.45, sideOffset: 0.8, progress: u, t: f });
+      // FIX 2026-12-11 [MUS-S17]: kamera SELATAN (dist 2,6,
+      // sideOffset 0,8) menaruh palang atas etalase TEPAT di
+      // hidung/mulut — mata di atas palang, mulut di bawah (bukti
+      // cloud s_1451). Kamera dipindah ke BARAT-LAUT, di dalam kios
+      // (x -7,2, z -13,6): sudut NW etalase ~6,4° dari pusat kepala
+      // vs radius wajah ~4,7° — wajah UTUH. Jarak 2,67 m (rasio vs
+      // S17 = 1,38 ≥ 1,35 — kontras shot terjaga).
+      return driftCam(
+        fullCam({ pos: [-7.2, 1.5, -13.6], look: [-4.6, 1.35, -13.0], fov: 42 }),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
     case 19:
       // S19 Bu Ratna bisik Pak RT two-shot (f1499-1570): L14 mulai
       // — "[whispers] Pak RT, majuin sidangnya." — two-shot: Bu

@@ -65,8 +65,25 @@
 // low-poly flat. Baju Adi BIRU (#1c5fa8) — kontinuitas Ep1. Ibu kedua
 // (penyimpan kerupuk) dibedakan dari ibu gosip lewat pakaian (hijau
 // sage + hijab biru + keranjang belanja, vs ungu + hijab coklat).
+//   6. ETALASE MENGHALANGI S16–S18 (FIX 2026-12-11 [MUS-S17] —
+//      ditemukan koordinator di proof-stills cloud s_1357/s_1451 +
+//      pre-viz lokal f1282): etalase [-4,2, -12,5] (tiang y 0..1,3,
+//      palang atas y 1,30..1,36) berdiri 0,5 m DI DEPAN Bu Ratna telp
+//      [-4,6, -13,0] — SEMUA kamera selatan (speakerCloseShot, z +
+//      dist) melihat palang/tiang TEPAT di wajah (S16: palang di mata,
+//      S17: tiang barat di sisi kanan wajah + HP terkubur, S18: palang
+//      di hidung/mulut) karena palang setinggi mulut dan 0,5 m di depan
+//      kepala: dari selatan sudut pisahnya < radius wajah untuk SEMUA
+//      jarak/tinggi. Perbaikan: kamera S16–S18 dipindah ke BARAT /
+//      BARAT-LAUT di dalam kios (story.ts case 16–18, driftCam
+//      eksplisit) — etalase jatuh di belakang Bu Ratna, sudut pisah
+//      sudut NW-nya 6,4–8,8° vs radius wajah 4,7–6,5°. S16 ikut
+//      diperbaiki (cacat yang sama, tidak masuk proof set 9 frame).
+//      Aktor TIDAK pindah (S16–S18 tetap di BU_RATNA_TELP_POS); yang
+//      pindah hanya kamera. Aktor 2D billboard menghadap kamera, jadi
+//      wajah tetap front-facing dari barat.
 // KARAKTER tidak pernah terhalang: tidak ada tiang/papan di antara
-// kamera story.ts dan subjek (lihat koreksi 2–3; pagar bambu selatan
+// kamera story.ts dan subjek (lihat koreksi 2–3, 6; pagar bambu selatan
 // rendah 0,45 m; spanduk y >= 2,6 di atas semua kepala).
 // TRANSISI: 1 set — semua dissolve (Rule B, di story.ts SHOTS).
 //
@@ -120,6 +137,7 @@ import {
 } from "./story";
 import {
   createAmplopDamai,
+  createHpDiTelinga,
   createKerupukScatter,
   createKerupukSimpan,
   createKeranjangKerupuk,
@@ -370,11 +388,15 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
   defineHeroProp("kerupuk_disimpan", { kind: "prop", shape: "cracker pack tucked in shopping basket", colorHex: "#a83226", heightM: 0.03, widthM: 0.16 });
   defineHeroProp("keranjang_kerupuk", { kind: "prop", shape: "woven rattan basket full of crackers", colorHex: "#c8a86a", heightM: 0.26, widthM: 0.38 });
   defineHeroProp("bangku_warung", { kind: "prop", shape: "long worn wooden bench", colorHex: "#8a6a42", heightM: 0.49, widthM: 2.4 });
-  // hp_bu_ratna TIDAK dideklarasikan di sini: HP adalah 2D HeldProp
-  // ([V3.3_HANDHELD_2D_ONLY] — digambar di bodyFront via HP_HP_PROP),
-  // jadi tidak ada grup 3D 'hp_bu_ratna' yang bisa diverifikasi gate
-  // (deklarasi 3D-nya FAIL [PROP_FEATURE] tanpa bisa diperbaiki).
-  // HP diverifikasi visual di stills (macro S16–S18, di telinga Bu Ratna).
+  // hp_bu_ratna (2D HeldProp via HP_HP_PROP) tetap terpasang di S16–S18
+  // tapi TERSEMBUNYI oleh draw order bodyFront (tangan + HP digambar
+  // sebelum kepala, posisinya di dalam elips kepala + hijab — FIX
+  // 2026-12-11 [MUS-S17], bukti cloud s_1357 + pre-viz f1282). Karena
+  // itu S16/S17 memakai slab 3D readability hp_di_telinga (props.ts
+  // createHpDiTelinga — pola amplop 3D yang hanya tampil di macro S3;
+  // BUKAN attachPropToActorSocket) di posisi telinga; dideklarasikan di
+  // sini supaya gate [PROP_UNREGISTERED] tidak FAIL.
+  defineHeroProp("hp_di_telinga", { kind: "phone", shape: "slab_phone, dark body + lit blue screen, at ear", colorHex: "#2a2d36", heightM: 0.16, widthM: 0.08 });
   defineHeroProp("petromak", { kind: "prop", shape: "hanging pressure lamp, warm lit", colorHex: "#8a6d2a", heightM: 0.35, widthM: 0.2 });
   defineHeroProp("spanduk_acara", { kind: "prop", shape: "red cloth banner 'ARISAN RT 05'", colorHex: "#a83226", heightM: 0.65, widthM: 6.0 });
   defineHeroProp("gerobak_dorong", { kind: "prop", shape: "wooden pushcart, parked", colorHex: "#8a6a42", heightM: 0.9, widthM: 1.3 });
@@ -593,6 +615,18 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
   etalase.position.set(ETALASE_POS[0], ETALASE_POS[1], ETALASE_POS[2]);
   etalase.name = "etalase_warung";
   warung.add(etalase);
+  // --- HP 3D di telinga Bu Ratna (readability S17 — FIX MUS-S17,
+  // lihat createHpDiTelinga di props.ts): slab di telinga kanan
+  // [-4,67, 1,40, -12,83] — 0,03 m di depan kartu 2D Bu Ratna (di sisi
+  // kamera barat S17), layar #8cd3ff menghadap barat. Tepi selatannya
+  // (z -12,79) berhenti 0,01 m di utara palang atas etalase (z -12,78)
+  // supaya tidak berpotongan. Visibility digate di bawah (S17 saja —
+  // posisi slab dioptimasi untuk kamera S17; kartu 2D me-billboard ke
+  // tiap kamera sehingga satu posisi tidak pas untuk S16 juga).
+  const hpTelinga = createHpDiTelinga("bu_ratna");
+  hpTelinga.position.set(-4.67, 1.4, -12.83);
+  hpTelinga.name = "hp_di_telinga";
+  warung.add(hpTelinga);
   // --- rak dagangan on the north wall interior.
   const rak = createRakDagangan("utara");
   rak.position.set(-5.0, 0, -15.88);
@@ -893,6 +927,13 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
     // Amplop 3D HANYA di macro S3 (S2/S6 pakai 2D HeldProp di tangan Bu
     // Ratna — dua amplop sekaligus = double prop).
     amplop.visible = shotId === 3;
+    // HP 3D di telinga HANYA di S17 (subjek shot = HP; S16 tidak butuh
+    // HP terlihat — subjeknya bu_ratna — dan posisi slab ini
+    // dioptimasi untuk kamera S17: kartu 2D Bu Ratna me-billboard ke
+    // tiap kamera, jadi satu posisi slab tidak bisa pas di telinga
+    // untuk S16 DAN S17 sekaligus. S18 HP diturunkan ke dada — 2D
+    // HeldProp idle+prop yang tampil di sana, bukan slab ini).
+    hpTelinga.visible = shotId === 17;
     // Kerupuk jatuh HANYA dari S11 (ia jatuh di S11; sebelumnya masih di
     // keranjang Adi). S23 replay macro tetap menampilkannya.
     kerupuk.visible = shotId >= 11;
