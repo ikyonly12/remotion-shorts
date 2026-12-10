@@ -1,0 +1,10 @@
+{
+  "area": "proof-set",
+  "owner": "muse",
+  "paths": [
+    "scripts/proof_set.mjs"
+  ],
+  "since": "2026-12-10T12:40:51Z",
+  "expires": "2026-12-12T12:40:51Z",
+  "note": "P3 proof-set draft: new scripts/proof_set.mjs only (deadline user 1 jam)"
+}
