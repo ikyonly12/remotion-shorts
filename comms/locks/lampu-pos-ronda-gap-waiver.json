@@ -1,0 +1,10 @@
+{
+  "area": "lampu-pos-ronda-gap-waiver",
+  "owner": "muse",
+  "paths": [
+    "src/series/lampu-pos-ronda/story.ts"
+  ],
+  "since": "2026-12-10T19:35:31Z",
+  "expires": "2026-12-12T19:35:31Z",
+  "note": "Tambah ACTING_GAP_WAIVER: jeda dramatis 0,88 dtk di dalam L3 Kang Udin"
+}
