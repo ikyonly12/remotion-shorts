@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 22:27 WIB — P2 gate-clue (muse): [CLUE_READABILITY] + [CLUE_2_REFRAMES] mendarat (bccb7d8)
+
+- HEAD at writing: `a344d7b`
+
+Self-test 27/27; fixture ep 5 asli FAIL exit 1 (CLUE_2_REFRAMES FAIL + 3 gate lama FAIL; readability PASS 68/79/80), remake v2 9/9 PASS exit 0. Skema + rencana migrasi ~14 prop di ~/workspace/scratch-workflow/p2-schema.md (tidak di-commit). qa_mystery BELUM ter-wire ke preflight (0 ref, verifikasi grep) - wiring langkah terpisah. Tidak ada folder episode disentuh. Catatan: contoh shots [11,25,37,38] di brief adalah shot RELEVANSI (rumahnya NARRATED_ENTITIES.shots), bukan jendela fisik heroProps (sandal = always) - didokumentasikan di p2-schema.md §1. Pre-existing: --all exit 2 karena hihu-standar-motor-trust-issue tanpa ekspor TOTAL (HEAD juga exit 2); 3 FAIL --all dari [DALIL_NOT_CLUE2] legacy.
+
 ## 2026-12-10 22:25 WIB — N-7 [POSE_IMPLEMENTED] gate built (a670c10)
 
 - HEAD at writing: `a670c10`
