@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 04:00 WIB — Lock root-tsx-registration DILEPAS (permintaan koordinator 03:57 WIB)
+
+- HEAD at writing: `4bab8c0`
+
+Lock `root-tsx-registration` dilepas via agent_guard.py (commit 4bab8c0, sudah push ke main). Alasan: registrasi LampuPosRonda SUDAH ter-commit di src/Root.tsx (import baris 38 + Composition baris 340-341, terverifikasi) sehingga lock sudah memenuhi tujuannya; lock itu memblokir registrasi Ep5 TaruhanYangNaik (agen Ep5 sudah push 6d7a6d2 tapi proof-stills/render tertahan). Lock integrasi Ep6 `lampu-pos-ronda-integrasi` TETAP dipegang untuk sisa kerja (preflight 36/41, menunggu otorisasi --user-override untuk proof-stills/render). Pre-viz lokal 11 frame masih menunggu hasil render.
+
 ## 2026-12-11 03:58 WIB — Ep1 adi-dituduh-maling FIX S23/S7: SELESAI + proof-stills ulang HIJAU
 
 - HEAD at writing: `27a0901`
