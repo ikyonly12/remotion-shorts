@@ -6,6 +6,14 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 19:47 WIB — Gate [PROP_GATED] + skema shots: selesai
+
+- HEAD at writing: `5023b1c`
+
+- gate baru: scripts/qa_prop_gated.mjs (12 self-test PASS); sparkler pre-fix (HEAD) FAIL [PROP_GATED], post-fix PASS+WARN undeclared; v2 working tree: 10 FAIL (hero prop tanpa deklarasi — migrasi pending), 3 gated, 12 WARN
+- commit: (menyusul)
+- lock: gate-prop-gated (claim, push)
+
 ## 2026-12-10 19:45 WIB — P1 gate [SINGLE_SOURCE_POSITION] SELESAI, commit 44e563b (push 652b574..44e563b): scripts/qa_single_source.mjs (474 baris, --self-test 7/7 PASS). FAIL v2 @4e247bf 2x (Rini literal -2.8 vs konstanta -3.2, S8/S9), PASS v2 HEAD (8 placement + 4 walk checked), FAIL ep5 asli 1x (walk ANAK_ROMBONGAN z +4.0 vs deklarasi -4.0). Waktu nyata ~11 mnt (19:39->19:50 WIB). Lock gate-single-source diklaim->dilepas. Hanya file sendiri di-stage; file koordinator/builder lain tidak disentuh.
 
 - HEAD at writing: `dbda91d`
