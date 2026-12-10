@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 23:14 WIB — Fase B Level 3 DONE: 12-frame proof run PASS (WARN-only)
+
+- HEAD at writing: `197de3e`
+
+Full proof run rombongan-gelap-subuh-v2 @scale 0.5: 12/12 frame render lokal 1106.3s (92.2s/frame), analisis programatik, 3 WARN [L3_NSS_HIGH] saja (S1 f22 70.69, S15 f918 62.19, S32 f2032 62.47); nol WARN focus/grain/text/washout/silhouette/shaft. Temp dir di out/ (big disk) + dihapus habis analisis. Report angka: out/qa/rombongan-gelap-subuh-v2/level3.json. Catatan jujur: metrik whole-frame/center-crop TIDAK menangkap kurma flat di f22 (lap 158, grain 6.66 sehat) — butuh crop region subjek / ID-buffer untuk diskriminasi itu; CTA-freeze belum dihitung sebagai text-frame (isText heuristic). ENOSPC /tmp (rerun 2) sudah diperbaiki via temp di out/ (commit 50ac535).
+
 ## 2026-12-10 23:13 WIB — Fase 2 world build biji-kurma-yang-tumbuh
 
 - HEAD at writing: `65f5d0a`
