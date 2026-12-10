@@ -1,0 +1,10 @@
+{
+  "area": "lampu-pos-ronda-world",
+  "owner": "muse",
+  "paths": [
+    "src/series/lampu-pos-ronda/world.ts,src/series/lampu-pos-ronda/props.ts,src/series/lampu-pos-ronda/site.ts,src/series/lampu-pos-ronda/BLUEPRINT.md"
+  ],
+  "since": "2026-12-10T19:31:16Z",
+  "expires": "2026-12-12T19:31:16Z",
+  "note": "MUS world builder Ep6 lampu-pos-ronda"
+}
