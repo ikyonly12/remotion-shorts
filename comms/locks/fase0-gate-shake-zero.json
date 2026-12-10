@@ -1,0 +1,10 @@
+{
+  "area": "fase0-gate-shake-zero",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_shake_zero.mjs"
+  ],
+  "since": "2026-12-10T18:42:42Z",
+  "expires": "2026-12-10T21:42:42Z",
+  "note": "Fase 0 gate baru SHAKE_ZERO"
+}
