@@ -110,12 +110,11 @@
 // (S5 look Pak RT, S17 bangun), two-shot (S18 Budi + Pak RT),
 // dutch reaction (TIDAK dipakai — tidak ada gasp dutch di episode
 // ini; kick gasp cukup).
-// Camera shake (aturan user 02:43 WIB): KICKS di bawah adalah punch
-// 6–7 frame pada 3 beat gasp/emphasis (S1 "Ternyata... Pak Ustadz?!",
-// S11 "patok batas!", S17 "Eh, nggak") — masing-masing bermotivasi
-// jelas, singkat, dan di-timing agar TIDAK ketutup dissolve dan TIDAK
-// di frame terakhir (L-MUS-045). TIDAK ADA shake berkelanjutan di shot
-// mana pun.
+// Camera shake — NOL di episode ini (aturan user 2026-12-10 23:07 WIB,
+// meng-override 02:43 WIB): KICKS = [] (lihat di bawah). Aturan umum
+// baru: shake maksimal 2 detik dan HANYA di punch line — tapi episode
+// penutup ini NOL shake sama sekali. TIDAK ADA shake berkelanjutan di
+// shot mana pun, dan TIDAK ADA kick punch di shot mana pun.
 //
 // TEKSTUR (aturan user 2026-12-10 13:17–13:19 WIB): SEMUA objek
 // terlihat WAJIB bertekstur jelas, tanpa kecuali — terutama tunas
@@ -297,16 +296,16 @@ export const SHOTS: ShotSpec[] = [
   { id: 35, a: 2581, b: 2670, light: "golden", scene: "musala_pagi", subject: "sangkar_burung", transition: "dissolve", dissolveFrames: 12 },
 ];
 
-export const KICKS: Kick[] = [
-  // L-MUS-045: kick ep 4 (offset 0,028-0,05 m) TIDAK TERLIHAT di video
-  // final — amp di bawah kemungkinan juga sub-visible; VERIFIKASI di
-  // pre-viz, jangan naikkan amp membabi buta tanpa cek. Timing: kick
-  // TIDAK BOLEH ketutup dissolve dan TIDAK BOLEH mulai <10 frame sebelum
-  // akhir video.
-  { t: 1.17, amp: 0.04, dur: 6, motivation: "Hook: Pak RT sadar sosok berlantera itu Pak Ustadz — kamera menghentak untuk menjual keterkejutan itu." }, // Punch: "Ternyata... Pak Ustadz?!" — S1 (f35, tidak ada dissolve masuk S1)
-  { t: 24.53, amp: 0.05, dur: 7, motivation: "Tebakan salah: Pak RT yakin ada yang ngerebut tanah musala — kamera menghentak karena yakinnya, tepat sebelum gambar membantahnya." }, // Punch: "patok batas!" — S11 (f736, sesudah dissolve masuk S11 berakhir f720)
-  { t: 37.67, amp: 0.05, dur: 7, motivation: "Arc beat: Pak RT bawa garam lalu BERHENTI SENDIRI — kamera menghentak mengikuti reaksi sadarnya, bukan hantu, tanaman." }, // Punch: "Eh, nggak" — S17 (f1130, sesudah dissolve masuk S17 berakhir f1113)
-];
+// [ZERO SHAKE — user 2026-12-10 23:07 WIB, meng-override persetujuan
+// cerita soal shake] Episode penutup ini NOL camera shake sama sekali
+// ("di video baru nanti jangan ada lagi!"). 3 kick bermotivasi Fase 1
+// (S1 f35 "Ternyata... Pak Ustadz?!", S11 f736 "patok batas!",
+// S17 f1130 "Eh, nggak") DIHAPUS. Aturan umum baru: shake maksimal
+// 2 detik dan HANYA di punch line — tapi episode ini NOL.
+// KICKS kosong = evalKicks() mengembalikan [0,0] tiap frame (world.ts
+// L818); TOTAL/SHOTS/DOF/audio TIDAK BERUBAH (kick hanya offset kamera
+// dalam shot, bukan durasi).
+export const KICKS: Kick[] = [];
 
 export const DOF_STOPS: DofStop[] = [
   { f: 0, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.45, PAK_RT_DOOR[2]] }, // S1 deep fajar
