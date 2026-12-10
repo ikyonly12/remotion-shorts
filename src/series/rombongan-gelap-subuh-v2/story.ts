@@ -1,0 +1,829 @@
+// Story timeline, 38 Camera Grammar v3.3 shots, DoF stops & impact kicks
+// for "Rombongan Gelap Subuh" — REMAKE (rombongan-gelap-subuh-v2, Fase 1,
+// 2026-12-10). MEMBATALKAN rekomendasi diagnosis "jangan patch ep 5,
+// perbaiki lewat pembuka ep 6" — user 2026-12-10 14:34 WIB memerintahkan
+// videonya dibuat ULANG "dengan visual yang bener dan gaya bercerita
+// yang bener". Folder shipped rombongan-gelap-subuh TIDAK diedit.
+//
+// DIAGNOSIS EP 5 ASLI (~/workspace/viral-kampung/diagnosis-ep5-misteri.md):
+// misteri ep 5 TIDAK PERNAH PUNYA GAMBAR — skor beat sheet 0/6.
+// Yang diperbaiki di remake ini (satu-per-satu, lihat MYSTERY di bawah):
+// (1) opening REPLAY macro bungkusan kurma ep 4 (S1 — komposisi SAMA
+// dengan ep4_f377: 3 kurma + tali rafia + label "BUAT PAK RT" memenuhi
+// frame), lalu 1 detail berubah: tangan kecil Budi meletakkan bungkusan
+// (S2) — kwitansi visual, bukan staging baru;
+// (2) Clue 1 (S10–S11): 3 PASANG sandal jepit BIRU anak berbaris rapih
+// (bukan 2 buah beda warna), macro 2,5 dtk + Pak RT MELIHAT lalu
+// MENGAMBIL satu (look → seen → react);
+// (3) TEORI PERTAMA diucapkan eksplisit (L7: "anak-anak main
+// subuh-subuhan sendiri, nggak ada yang jagain") supaya Clue 2 bisa
+// membatalkannya;
+// (4) Clue 2 (S18–S19 + S23–S24): sosok tinggi berlantera MUNCUL di
+// frame (siluet backlit, wajah TIDAK dikenali — jawaban tetap ep 6) +
+// suara dewasa memimpin hafalan BENAR-BENAR TERDENGAR (L9, Pak Ustadz
+// id_sesepuh_jawa, "Qul huwallahu ahad...") + sandal besar yang AUS
+// (macro closer S24: tumit menipis + tali diperbaiki rafia — aus
+// KELIHATAN, bukan cuma dinarasikan);
+// (5) tebakan salah (L12) DIBANTAH gambar DI SHOT YANG SAMA (S26):
+// lentera bergerak tenang di background + gema suara dewasa, garam +
+// HP TERLIHAT di tangan — plus narator menohok (L13);
+// (6) dalil PINDAH dari posisi Clue 2 (39,6% di ep 5 asli) ke 77,5%
+// runtime (S32–S33), SESUDAH pembalikan — bukan slide di tengah misteri;
+// (7) tasbih ditanam 2x SEBELUM CTA (S15 plant lewat jendela loteng +
+// S30 remind kilau) — bukan debut di CTA; CTA 1 pertanyaan menyebut
+// bukti (L17);
+// (8) re-hook petasan/kembang api TERLIHAT: kilat 4,1 dtk wide (S34) +
+// close percik 2,0 dtk (S35), look → seen → react;
+// (9) saksi Mbak Rini TERLIHAT selama kesaksian (S8–S9 two-shot +
+// menunjuk).
+//
+// YANG DIPERTAHANKAN dari ep 5 asli: jawaban misteri TETAP Pak Ustadz
+// yang sudah bertahun-tahun mengantar anak-anak ke Subuh berjamaah
+// (diungkap di EP 6, BUKAN di remake ini); pembuka tetap membayar
+// misteri ep 4 (Budi/kurma); judul upload tetap sama; narator
+// id_male_doc; Pak RT id_bapak_tegas; Mbak Rini id_female; dalil HR
+// Muslim 657; misteri penutup kotak loteng (tasbih = petunjuk ep 5,
+// kotak dibuka awal Ramadan 8 Feb 2027).
+//
+// TIMING — ESTIMASI Fase 1 (~/workspace/viral-kampung/diagnosis-ep5-misteri.md
+// §6.1 + riset film-mystery §7.2, diadaptasi ke 120 dtk): TOTAL 3447f
+// (114,90 dtk) dari pace TERUKUR ep 5 (narator ~2,61 kata/dtk, dialog v3
+// ~1,79 kata/dtk, Pak Ustadz pelan ~1,50 kata/dtk, gap antar-line 0,25
+// dtk — hitung di /tmp/remake_timing.py). words.json di folder ini
+// adalah ESTIMASI dengan timing yang sama — DIGANTI words.json RIIL
+// setelah voice Fase 2, lalu story.ts di-retime (preseden ep 5 asli:
+// retime dari words.json riil, TOTAL 1634f). JANGAN jadikan angka Fase 1
+// ini acuan final. Beat map terukur (estimasi): 0–10 dtk bayar misteri
+// lama (S1–S3) · 10–20 dtk anomali (L4 mulai 15,5 dtk) · 20–45 dtk
+// Clue 1 + teori pertama (S9–S14) · 45–70 dtk Clue 2 membalik Clue 1
+// (S18–S24) · 70–90 dtk tebakan salah + bantahan terlihat (S26–S30) ·
+// 90–105 dtk dalil (S31–S33, 77,5%) + try/fail kembang api (S34–S36) ·
+// 105–120 dtk freeze + CTA (S37–S38). Shot terpanjang 4,7 dtk; mean
+// shot 3,02 dtk (band channel 2,5–3,0 + tol 0,2 → maks 3,2 — LOLOS).
+//
+// GEOMETRY — Fase 1 ESTIMASI (belum ada SitePlan roll; plan_site.mjs
+// Fase 2). Posisi di bawah MENGAMBIL nilai terukur ep 5 asli sebagai
+// titik awal (staging yang sama: pintu, jalan, musala di ujung utara)
+// — Fase 2 me-roll SitePlan BARU (typology + seed baru, dunia WAJIB baru
+// total) dan MEMVERIFIKASI ULANG semua posisi (replay createVillageStreet
+// + qa_world_audit); angka di sini BUKAN hasil ukur dunia baru.
+// breakdown.ts Fase 2 WAJIB memakai nilai story.ts (jangan redeclare;
+// divergensi world.ts vs breakdown.ts menyebabkan bug S10 ep 2).
+//
+// Scene taxonomy: `scene` = stagings — `jalan_gelap` (SATU site: jalan
+// kampung gelap sebelum fajar, S1–S31 + S34–S36) plus `cutaway_subuh`
+// (diorama Dalil Cutaway, S32–S33 only — NOT a second street, per-shot
+// .visible group). S37–S38 tetap `jalan_gelap` (freeze di pinggir jalan,
+// fajar pecah — BUKAN lokasi baru). Dissolves follow Rule B: 12f on a
+// scene/subject change, 8f where the subject stays. No `cut` in Fase 1
+// (Fase 2 may convert where legal: same subject + size/angle change +
+// camera movement).
+// Time: gelap sebelum fajar → fajar menyingsing, SATU transisi cahaya
+// (gelap → light ray fajar) di S37 — DITANDAI cahaya (kilat kembang api
+// S34 → langit memutih S37). NO flashback, NO timeJump selain passage
+// gelap→fajar yang ditandai cahaya. The cutaway diorama is exempt from
+// time continuity (scene contains "cutaway").
+// Light (ARAH CAHAYA — user 2026-12-09 22:46 WIB, standing rule):
+// gelap sebelum fajar PERTAHANKAN atmosfer malam ep 3
+// (sodium_vapor_night); fajar TAMBAH light ray matahari terbit
+// (god rays/volumetric) lewat sela rumah dan pepohonan. Per-shot
+// `light`: "night" (S1–S31, S34–S36, gelap + lentera + senter) → "day"
+// (S32–S33 cutaway diorama + S37–S38, fajar + light ray). Fase 2:
+// sunRays fajar + SitePlan lightPair; god rays WAJIB terlihat JUGA di
+// close-up (residual ep 5: S15 close-up cuma glow) — verifikasi di
+// pre-viz/stills.
+// Cross-axis: S19 orbit sosok berlantera (east/west sweep) + S6/S18
+// follow-track menghadap selatan — [NO_CROSS_AXIS] satisfied. Shot 1
+// (replay macro bungkusan ep 4) BEDA dari ep 4 S1 dan ep 5 asli S1
+// (bukan staging baru — ini replay yang SENGAJA sama dengan ep 4).
+// DoF: cInf DIKURANGI seperti ep 4/5 (tren 0,63→0,69→0,82→0,78→0,77,
+// ref 0.35–0.60): macro 7.0, faces 9.0, wides 10.0, cutaway 8.5 —
+// target ~0,45–0,55 jika metrik berskala linear dengan cInf; VERIFY at
+// pre-viz/stills (Fase 2), do not assume.
+// Camera families (CAMERA_ENTROPY, min 4) — 12 family: macro (S1
+// bungkusan, S10 sandal kecil, S23–S24 sandal besar, S28 garam, S35
+// kembang api), cutaway (S32/S33), speaker MCU (S5, S13, S20, S26–S27,
+// S29, S31, S36), follow track (S7, S18), foreground frame / parallax
+// reveal (S37 CTA), over-shoulder (S3a Budi, S21b sosok), two-shot
+// dialogue (S8 Mbak Rini + Pak RT), dutch reaction (S29 slip, S34
+// gasp kembang api), orbit arc (S19 lentera), crane sweep TIDAK dipakai
+// (dunia 1 lokasi jalan — crane musala ep 5 asli dihapus bersama S16
+// lamanya; payoff fajar dipindah ke freeze S37–S38).
+// Camera shake (aturan user 02:43 WIB): KICKS di bawah adalah punch
+// 6–7 frame pada 3 beat gasp (S2 "Budi?!", S26 tebakan salah, S34
+// "DOR!") — masing-masing bermotivasi jelas, singkat, dan di-timing
+// agar TIDAK ketutup dissolve dan TIDAK di frame terakhir (L-MUS-045).
+// TIDAK ADA shake berkelanjutan di shot mana pun.
+//
+// ASET SANDAL (keputusan FINAL user 2026-12-10 13:56 WIB "ini aja yang
+// biru"): sandal jepit anak = jepit karet BIRU Mint
+// (~/workspace/viral-kampung/assets-cc0/sandal/mint-rubber-flip-flops/rubber-flip-flops.glb
+// — CC0 terverifikasi, 3 tekstur, ~19.078 tris). Skala dari panjang
+// kaki (anak ≈0,15 m, dewasa ≈0,27 m; targetHeight awal ≈0,03 anak /
+// 0,05–0,06 dewasa). JANGAN pakai slide silver, JANGAN pakai 3DAssets
+// Flip Flop Pair (flat, 0 tekstur). Sculpt Swallow + file Modeler TIDAK
+// dipakai. Sandal besar dewasa = GLB YANG SAMA, skala dewasa + treatment
+// AUS YANG KELIHATAN (build note Fase 2, WAJIB diverifikasi pre-viz
+// close-up S24 SEBELUM stills): (a) tekstur sol di-scuff — tumit
+// menipis/licin (chevron aus) + gradasi debu di footbed; (b) SATU tali
+// diperbaiki lilitan rafia (terlihat di macro); (c) tint lebih gelap
+// dari pasangan anak supaya terbaca sebagai pasangan BERBEDA, bukan
+// klon. Deret anak: 3 pasang (6 sandal) — JANGAN 2 buah (cacat ep 5
+// asli: "berbaris rapih" dengan 2 sandal beda warna).
+// Semua objek terlihat WAJIB bertekstur, tanpa kecuali (aturan user
+// 13:17–13:19 WIB). Walk: tambah strideX + cap gait ~2 Hz (residual
+// ep 5: stride masih shuffle, gait 6,5 Hz di S15). Peci/koko anak:
+// beri tekstur/naungan supaya peci putih tidak terbaca sebagai papan
+// kosong (diagnosis §6.3).
+import {
+  Cam,
+  DofStop,
+  Kick,
+  ShotSpec,
+  clamp01,
+  cutawayBrollShot,
+  driftCam,
+  dutchReactionShot,
+  followTrackShot,
+  fullCam,
+  lerp,
+  macroInsertShot,
+  orbitArcShot,
+  overShoulderShot,
+  parallaxRevealShot,
+  shotAt,
+  speakerCloseShot,
+  twoShotDialogue,
+} from "../../core/camera";
+import { WordTiming } from "../../core/Subtitles";
+
+import rawWords from "./voice/words.json";
+
+// [MYSTERY] — deklarasi struktur misteri (usulan diagnosis §6.4:
+// gate MYSTERY_IMAGE_PARITY / CLUE_READABILITY / CLUE_2_REFRAMES /
+// NO_NEW_FACT_CTA / DALIL_NOT_CLUE2 — gate-gate itu BELUM diimplementasi;
+// deklarasi ini ditulis sebagai teks terstruktur supaya gate bisa
+// membacanya nanti, dan supaya reviewer manusia bisa mengaudit parity
+// narasi-vs-gambar tanpa menonton dulu).
+export const MYSTERY = {
+  question:
+    "Siapa yang jalan bareng anak-anak ke musala jam 4 pagi — dan siapa yang bawa lentera di belakang?",
+  theoryFirst:
+    "Anak-anak main subuh-subuhan sendiri, nggak ada yang jagain (L7, diucapkan Pak RT di S13–S14).",
+  clue2Reframe:
+    "Sosok tinggi berlantera MUNCUL di belakang barisan (S18–S19) + suara dewasa memimpin hafalan BENAR-BENAR TERDENGAR (L9, S18) + sandal besar aus di belakang deret (S23–S24) — Clue 1 dibaca ulang: anak-anak TIDAK sendirian, ada orang dewasa yang mengawal mereka.",
+  wrongGuess: "Hantu kepala rombongan (L12, S26–S27).",
+  visibleRefutation:
+    "Di shot yang SAMA (S26): lentera bergerak tenang di background + gema suara dewasa — hantu tidak memimpin hafalan; garam + HP TERLIHAT di tangan Pak RT; L13 narator menyebut buktinya (hafalan + sandal).",
+  ctaQuestion:
+    "Sandal kecil rapih, sandal besar aus... siapa yang jalan di belakang mereka?",
+  evidence: ["sandal_kecil_biru", "sandal_besar_aus", "lentera_belakang", "suara_dewasa_hafalan"],
+};
+
+// [ACTING_WPS] WAIVER — per-episode, deklarasi Fase 1 (alasan diajukan
+// ke user bersama cerita ini; preseden ep 2–5: waiver 2,10 / 2,28 /
+// 2,26 / 2,13 — waiver ini LEBIH BESAR dan alasannya struktural):
+// WPS estimasi 1,42 < 2,3. Penyebabnya BUKAN narator lambat — narator
+// id_male_doc ~2,61 kata/dtk dan dialog v3 ~1,79 kata/dtk (sama seperti
+// ep 5 asli) — melainkan ~30 dtk keheningan visual yang SENGAJA dibeli
+// remake ini: macro replay 2,0 dtk + macro deret 2,5 dtk + macro sandal
+// besar 5,6 dtk + sosok closer 4,0 dtk + kilat kembang api 6,1 dtk +
+// freeze CTA 8,6 dtk + tanam/ingat tasbih 5,0 dtk. Waktu sunyi itu
+// adalah PERBAIKAN yang user perintahkan (2026-12-10 13:09–13:20 WIB:
+// "visual yang bener", "durasi boleh sampai 120 dtk asal isinya jelas",
+// "adegan bocah main petasan harus ditunjukkan dengan jelas") —
+// gate WPS mengukur kata/durasi, jadi ia menghukum cerita yang
+// bercerita lewat gambar. Alternatifnya: (a) tambah ~65 kata narasi
+// filler supaya WPS naik — itu mengembalikan telling-over-showing yang
+// user kondem; (b) potong ~30 dtk waktu visual — itu membatalkan
+// perbaikan diagnosis (clue readability butuh ≥3 dtk, aksi butuh 3–5
+// dtk). Rekomendasi koordinator: TERIMA waiver ini. Gate
+// (scripts/qa_voice_acting.py) melaporkan WAIVED dengan alasan ini,
+// bukan PASS diam-diam; wps_min 2,3 di config/voice_direction.json
+// TIDAK diubah. Angka WPS FINAL diukur ulang dari words.json RIIL
+// Fase 2 (estimasi 1,42 bisa bergeser ±0,1).
+export const ACTING_WPS_WAIVER = {
+  reason: "Fase 1 remake 2026-12-10 (user 14:34 WIB — remake dengan visual + gaya bercerita yang bener; user 13:20 WIB — durasi boleh sampai 120 dtk asal jelas). WPS estimasi 1,42 vs gate 2,3 — gap 0,88. Bukan narator lambat (id_male_doc ~2,61 kata/dtk, dialog v3 ~1,79 kata/dtk, sama seperti ep 5 asli): ~30 dtk keheningan visual SENGAJA — macro replay + macro deret/besar + sosok closer + kilat kembang api + freeze CTA + tanam/ingat tasbih — adalah perbaikan diagnosis (clue ≥3 dtk, aksi 3–5 dtk). Menambah kata filler = telling-over-showing lagi; memotong waktu visual = membatalkan perbaikan. Preseden ep 2 (2,10), ep 3 (2,28), ep 4 (2,26), ep 5 (2,13).",
+};
+
+// [CHANNEL_RUNTIME] WAIVER — per-episode, deklarasi Fase 1 (alasan
+// diajukan ke user bersama cerita ini). Runtime estimasi 114,90 dtk vs
+// band channel 50–70 dtk dan format 35–52 dtk. Alasan: keputusan user
+// 2026-12-10 13:20 WIB ("durasi boleh sampai MAKSIMAL 2 menit, asal
+// isinya jelas — jangan paksa kompres") + perintah remake 14:34 WIB.
+// CATATAN JUJUR — baca sebelum mengandalkan deklarasi ini: gate
+// scripts/lib/variety_rules.mjs HANYA memaafkan sisi PENDEK (runtime
+// di bawah band); runtime DI ATAS band TETAP FAIL [CHANNEL_RUNTIME]
+// meski waiver dideklarasikan (gate melaporkan "waiver declared but
+// runtime above band"). Deklarasi ini adalah jejak audit keputusan
+// user, BUKAN jalan lolos gate. Supaya preflight Fase 2 bisa hijau,
+// SALAH SATU harus diputuskan user (lihat SCRIPT.md §Rekonsiliasi):
+// (A) update config (story_formats.json + channels.json) untuk plafon
+// 120 dtk — perubahan aturan bersama; atau (B) mekanisme waiver baru
+// untuk sisi panjang ([CHANNEL_RUNTIME_LONG] / [STRUCTURE_LONG]) —
+// perubahan kode gate. CATATAN TAMBAHAN (hasil qa_story_variety
+// 2026-12-10): karena ini REMAKE dari episode yang BARU TAYANG (ep 5
+// asli), gate juga FAIL [HOOK_REPEAT] (cold_dialogue = ep 5),
+// [LOOK_REPEAT] (sodium_vapor_night = ep 5, story-locked: ⅔ episode
+// gelap sebelum fajar), [NARRATOR_VOICE_REPEAT] (id_male_doc = ep 5,
+// kontinuitas suara cerita yang sama) — `series_part: 5` hanya
+// membebaskan FORMAT/ENDING/WORLD/ROLE, bukan ketiganya; gate TIDAK
+// PUNYA konsep remake. Keputusan (D): exemption remake di gate, atau
+// terima ketiganya sebagai FAIL yang diketahui + dilaporkan (bukan
+// cacat cerita: mengubah look/narator/hook demi gate = merusak
+// kontinuitas remake). Sampai salah satu diputuskan, preflight akan
+// FAIL [STRUCTURE_RUNTIME] + [CHANNEL_RUNTIME] (+ [STRUCTURE_BEATS]
+// 17 line vs format 7–11+1, + [STRUCTURE_SHOTS] 38 shot vs 12–18+1,
+// + [HOOK_REPEAT] + [LOOK_REPEAT] + [NARRATOR_VOICE_REPEAT]) — itu
+// BUKAN cacat cerita, itu format lama (35–52 dtk) + gate tanpa konsep
+// remake yang belum diperbarui mengikuti perintah user 13:20 WIB.
+// JANGAN kompres cerita ke 55 dtk untuk mengejar gate — itu melanggar
+// perintah user.
+export const CHANNEL_RUNTIME_WAIVER = {
+  reason: "Fase 1 remake 2026-12-10 (user 13:20 WIB — durasi boleh sampai 120 dtk asal jelas; user 14:34 WIB — perintah remake). Runtime estimasi 114,90 dtk vs band channel 50–70 + format 35–52. Gate saat ini hanya memaafkan sisi pendek — deklarasi ini jejak audit keputusan user; jalan lolos preflight butuh keputusan config/waiver sisi panjang (lihat SCRIPT.md).",
+};
+
+// [BREAKDOWN] WAIVER — per-episode, deklarasi Fase 1 (preseden ep 5
+// asli, story.ts BREAKDOWN_WAIVER 2026-12-10 — klaster yang SAMA).
+// Audit qa_breakdown mengukur 116 pelanggaran kelas model-lingkaran
+// gate (bukan cacat staging): (1) tasbih_tua di atas kotak di LOTENG
+// (interior musala, y 2.6) — model lingkaran gate tidak bisa menyatakan
+// isi bangunan berongga; kotak penopangnya sudah exempt via
+// inside-musala, tasbih tetap on-top-of kotak (relasi primer).
+// (2) Pintu + 4 prop jalan story-locked (pintu dinding tipis x -2.5 di
+// luar carriageway; sandal/kembang api/pagar benda kecil di atas
+// permukaan jalan, bukan penghalang) — gate XZ-only buta geometri nyata
+// (Box3 + pre-viz). (3) jemuran_sarung_panjang di teras musala
+// [-8.5, -20.8]: 0.39 m DI DEPAN muka musala (z -21.19), tidak menabrak
+// badan — gate memodelkan musala sebagai lingkaran padat r 2.75
+// sehingga apa pun di teras depan 'bertabrakan' (dist 4.06 m < 4.47 m).
+// (4) [SILHOUETTE] beat 15 + 17 (dulu 13 + 15): tasbih_tua/kotak_loteng
+// vs lampu_gantung_mushola 'merge' di kamera — FALSE POSITIVE: tasbih
+// + kotak ada DI DALAM loteng (y 2.6, di balik dinding/atap musala),
+// TIDAK TERLIHAT dari kamera luar beat-beat itu; gate memproyeksikan
+// posisi 3D ke NDC tanpa oklusi, jadi benda tersembunyi 'bertabrakan'
+// dengan lampu gantung yang memang di muka musala. Di layar tidak ada
+// merge (tasbih/kotak tidak tampil di beat-beat itu; tampilnya di beat
+// 8 + 15 lewat jendela loteng, kamera khusus). Waiver ini HANYA
+// memaafkan kelas + prop yang didaftar — [SCRIPT_VISUAL_MATCH] +
+// [SPEAKER_FRAMING] TIDAK di-waiver: 4 pelanggaran itu DIPERBAIKI
+// (beat 7 kamera wider S14, beat 8 plant + beat 13 banding dipecah,
+// beat 19 freeze di-tengah; kamera shot S25 + S37 ikut diperbaiki).
+export const BREAKDOWN_WAIVER = {
+  reason: "Fase 1 remake 2026-12-10 (preseden ep 5 asli): (1) tasbih_tua di atas kotak di LOTENG (interior musala, y 2.6) — model lingkaran gate tidak bisa menyatakan isi bangunan berongga. (2) Pintu + 4 prop jalan story-locked (pintu dinding tipis x -2.5 di luar carriageway; sandal/kembang api/pagar benda kecil di atas permukaan jalan, bukan penghalang) — gate XZ-only buta geometri nyata (Box3 + pre-viz). (3) jemuran_sarung_panjang di teras musala [-8.5, -20.8]: 0.39 m DI DEPAN muka musala (z -21.19), tidak menabrak badan — gate memodelkan musala sebagai lingkaran padat r 2.75. (4) [SILHOUETTE] tasbih/kotak vs lampu_gantung_mushola di beat 15 + 17 — FALSE POSITIVE: tasbih + kotak DI DALAM loteng, tidak terlihat dari kamera luar beat itu; gate proyeksi NDC tanpa oklusi. [SCRIPT_VISUAL_MATCH] + [SPEAKER_FRAMING] TIDAK di-waiver — diperbaiki (beat 7/8/13/19).",
+  classes: ["CLEARANCE", "ROAD_RIGHT_OF_WAY", "HAZARD_ZONE", "SILHOUETTE"],
+  props: ["musala", "tasbih_tua", "kotak_loteng", "lampu_gantung_mushola", "pintu_rumah_pak_rt", "sandal_kecil_biru", "sandal_besar_aus", "kembang_api_kecil", "pagar_bambu", "jemuran_sarung_panjang"],
+};
+
+// Fase 1 actor/staging positions — SINGLE source of truth (lihat header).
+// breakdown.ts Fase 2 WAJIB memakai nilai ini, jangan redeclare.
+export const PAK_RT_DOOR: [number, number, number] = [-2.5, 0, -6.0];
+export const BUDI_POS: [number, number, number] = [-2.5, 0.15, -6.3];
+export const MBAK_RINI_POS: [number, number, number] = [-3.2, 0, -6.6];
+export const MUSALA_POS: [number, number, number] = [-6.0, 0, -24.0];
+export const LANTERN_POS: [number, number, number] = [1.5, 0, -12.0];
+export const PAK_RT_STREET: [number, number, number] = [0.0, 0, -9.0];
+export const PAK_RT_FENCE: [number, number, number] = [-1.2, 0, -12.8];
+export const TASBIH_POS: [number, number, number] = [-6.0, 2.6, -24.0];
+export const PAPAN_SUBUH_POS: [number, number, number] = [1.0, 1.2, -2.5];
+export const SANDAL_KECIL_POS: [number, number, number] = [-1.0, 0.15, -10.0];
+export const SANDAL_BESAR_POS: [number, number, number] = [0.5, 0.15, -11.0];
+export const KEMBANG_API_POS: [number, number, number] = [-0.6, 0.3, -10.8];
+
+export const TOTAL = 3447; // 114,90 dtk @ 30fps (ESTIMASI Fase 1 — 160 kata script, mean shot 3,02 dtk; retime dari words.json RIIL di Fase 2)
+export const TOTAL_FRAMES = TOTAL;
+export const WORDS = rawWords as WordTiming[];
+
+// Shot id -> structural beat id (19 beats = 17 voice lines + 2 silent
+// visual beats: 8 = tasbih plant, 13 = banding kecil-vs-besar; 38 shots).
+// Silent inserts attach to the nearest line beat (shot 1→1 replay hook,
+// shot 11→6 react, shot 15→8 tasbih plant, shot 19→10 figure closer,
+// shot 22→11 look, shot 25→13 banding, shot 30→15 tasbih remind,
+// shot 35→17 sparkler close). Nomor shot di sini = id tabel SHOTS.
+export const SHOT_BEATS: Record<number, number> = {
+  1: 1, 2: 1, 3: 2, 4: 2, 5: 3, 6: 4, 7: 4, 8: 5, 9: 5, 10: 6,
+  11: 6, 12: 6, 13: 7, 14: 7, 15: 8, 16: 9, 17: 9, 18: 10, 19: 10, 20: 11,
+  21: 11, 22: 11, 23: 12, 24: 12, 25: 13, 26: 14, 27: 14, 28: 14, 29: 15,
+  30: 15, 31: 16, 32: 16, 33: 16, 34: 17, 35: 17, 36: 18, 37: 19, 38: 19,
+};
+
+export const SHOTS: ShotSpec[] = [
+  { id: 1, a: 0, b: 60, light: "night", scene: "jalan_gelap", subject: "bungkus_kurma" },
+  { id: 2, a: 60, b: 166, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 3, a: 166, b: 248, light: "night", scene: "jalan_gelap", subject: "budi", transition: "dissolve", dissolveFrames: 12 },
+  { id: 4, a: 248, b: 323, light: "night", scene: "jalan_gelap", subject: "budi", transition: "dissolve", dissolveFrames: 8 },
+  { id: 5, a: 323, b: 465, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 6, a: 465, b: 509, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 7, a: 509, b: 601, light: "night", scene: "jalan_gelap", subject: "rombongan", transition: "dissolve", dissolveFrames: 12 },
+  { id: 8, a: 601, b: 702, light: "night", scene: "jalan_gelap", subject: "mbak_rini", transition: "dissolve", dissolveFrames: 12 },
+  { id: 9, a: 702, b: 793, light: "night", scene: "jalan_gelap", subject: "mbak_rini", transition: "dissolve", dissolveFrames: 8 },
+  { id: 10, a: 793, b: 876, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 11, a: 876, b: 951, light: "night", scene: "jalan_gelap", subject: "sandal_kecil", transition: "dissolve", dissolveFrames: 12 },
+  { id: 12, a: 951, b: 996, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 13, a: 996, b: 1079, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 14, a: 1079, b: 1155, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 15, a: 1155, b: 1245, light: "night", scene: "jalan_gelap", subject: "tasbih_tua", transition: "dissolve", dissolveFrames: 12 },
+  { id: 16, a: 1245, b: 1337, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 17, a: 1337, b: 1420, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 18, a: 1420, b: 1487, light: "night", scene: "jalan_gelap", subject: "rombongan", transition: "dissolve", dissolveFrames: 12 },
+  { id: 19, a: 1487, b: 1607, light: "night", scene: "jalan_gelap", subject: "lentera", transition: "dissolve", dissolveFrames: 12 },
+  { id: 20, a: 1607, b: 1709, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 21, a: 1709, b: 1799, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 22, a: 1799, b: 1889, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 23, a: 1889, b: 1982, light: "night", scene: "jalan_gelap", subject: "sandal_besar", transition: "dissolve", dissolveFrames: 12 },
+  { id: 24, a: 1982, b: 2065, light: "night", scene: "jalan_gelap", subject: "sandal_besar", transition: "dissolve", dissolveFrames: 8 },
+  { id: 25, a: 2065, b: 2125, light: "night", scene: "jalan_gelap", subject: "sandal_kecil", transition: "dissolve", dissolveFrames: 12 },
+  { id: 26, a: 2125, b: 2216, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 27, a: 2216, b: 2298, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 28, a: 2298, b: 2418, light: "night", scene: "jalan_gelap", subject: "garam_hantu", transition: "dissolve", dissolveFrames: 12 },
+  { id: 29, a: 2418, b: 2518, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 30, a: 2518, b: 2578, light: "night", scene: "jalan_gelap", subject: "tasbih_tua", transition: "dissolve", dissolveFrames: 12 },
+  { id: 31, a: 2578, b: 2671, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 32, a: 2671, b: 2792, light: "day", scene: "cutaway_subuh", subject: "papan_subuh", transition: "dissolve", dissolveFrames: 12 },
+  { id: 33, a: 2792, b: 2882, light: "day", scene: "cutaway_subuh", subject: "papan_subuh", transition: "dissolve", dissolveFrames: 8 },
+  { id: 34, a: 2882, b: 3005, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 35, a: 3005, b: 3065, light: "night", scene: "jalan_gelap", subject: "kembang_api_kecil", transition: "dissolve", dissolveFrames: 12 },
+  { id: 36, a: 3065, b: 3188, light: "night", scene: "jalan_gelap", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 37, a: 3188, b: 3326, light: "day", scene: "jalan_gelap", subject: "sandal_kecil", transition: "dissolve", dissolveFrames: 12 },
+  { id: 38, a: 3326, b: TOTAL, light: "day", scene: "jalan_gelap", subject: "sandal_kecil", transition: "dissolve", dissolveFrames: 8 },
+];
+
+export const KICKS: Kick[] = [
+  // L-MUS-045: kick ep 4 (offset 0,028-0,05 m) TIDAK TERLIHAT di video
+  // final — amp di bawah kemungkinan juga sub-visible; VERIFIKASI di
+  // pre-viz, jangan naikkan amp membabi buta tanpa cek. Timing: kick
+  // TIDAK BOLEH ketutup dissolve dan TIDAK BOLEH mulai <10 frame sebelum
+  // akhir video.
+  { t: 2.6, amp: 0.04, dur: 6, motivation: "Hook: Pak RT terkejut saat sadar Budi yang naruh kurma — kamera menghentak untuk menjual keterkejutan itu." }, // Punch: "Budi?!" — S2 (f78, sesudah dissolve masuk S2 berakhir f72)
+  { t: 71.5, amp: 0.05, dur: 7, motivation: "Tebakan salah: Pak RT yakin hantu kepala rombongan — kamera menghentak mengikuti gasp yakinnya, tepat sebelum gambar membantahnya." }, // Punch: "Pasti hantu!" — S26 (f2145, sesudah dissolve masuk S26 berakhir f2137)
+  { t: 96.6, amp: 0.05, dur: 7, motivation: "Re-hook: cahaya hantu tiba-tiba ternyata kembang api — kamera menghentak mengikuti reaksi kaget Pak RT." }, // Re-hook punch: "DOR!" — S34 (f2898, sesudah dissolve masuk S34 berakhir f2894)
+];
+
+export const DOF_STOPS: DofStop[] = [
+  { f: 0, cInf: 7.0, focus: () => [BUDI_POS[0], 0.15, BUDI_POS[2]] }, // S1 macro bungkusan (replay ep 4)
+  { f: 60, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.45, PAK_RT_DOOR[2]] }, // S2 reveal Budi + Pak RT
+  { f: 166, cInf: 9.0, focus: () => [BUDI_POS[0], 1.1, BUDI_POS[2]] }, // S3a Budi over-shoulder CU
+  { f: 248, cInf: 9.0, focus: () => [BUDI_POS[0], 1.1, BUDI_POS[2]] }, // S3b Budi CU
+  { f: 323, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.35, PAK_RT_DOOR[2]] }, // S4 Pak RT chuckles CU
+  { f: 465, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.35, PAK_RT_DOOR[2]] }, // S5 LOOK Pak RT
+  { f: 509, cInf: 10.0, focus: () => [1.0, 1.2, -10.0] }, // S6 SEEN rombongan wide
+  { f: 601, cInf: 9.0, focus: () => [-3.0, 1.4, -7.0] }, // S7 Mbak Rini + Pak RT two-shot
+  { f: 702, cInf: 9.0, focus: () => [MBAK_RINI_POS[0], 1.4, MBAK_RINI_POS[2]] }, // S8 Mbak Rini menunjuk CU
+  { f: 793, cInf: 9.0, focus: () => [-1.0, 0.9, -10.0] }, // S9 LOOK Pak RT jongkok
+  { f: 876, cInf: 7.0, focus: () => [SANDAL_KECIL_POS[0], 0.15, SANDAL_KECIL_POS[2]] }, // S10 macro deret sandal biru
+  { f: 951, cInf: 9.0, focus: () => [-1.0, 1.0, -10.0] }, // S11 REACT ambil satu sandal
+  { f: 996, cInf: 9.0, focus: () => [PAK_RT_STREET[0], 1.35, PAK_RT_STREET[2]] }, // S12a teori MCU
+  { f: 1079, cInf: 10.0, focus: () => [-0.5, 1.0, -10.0] }, // S12b teori wider
+  { f: 1155, cInf: 9.0, focus: () => [TASBIH_POS[0], 2.6, TASBIH_POS[2]] }, // S13 tasbih plant (jendela loteng)
+  { f: 1245, cInf: 10.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S14a ngumpet wide
+  { f: 1337, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S14b ngumpet peek CU
+  { f: 1420, cInf: 10.0, focus: () => [1.0, 1.2, -10.0] }, // S15 rombongan lewat wide + sosok
+  { f: 1487, cInf: 9.0, focus: () => [LANTERN_POS[0], 1.4, LANTERN_POS[2]] }, // S16 sosok closer (lentera)
+  { f: 1607, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S17a Pak RT bisik CU
+  { f: 1709, cInf: 9.0, focus: () => [LANTERN_POS[0], 1.4, LANTERN_POS[2]] }, // S17b over-shoulder ke rombongan
+  { f: 1799, cInf: 9.0, focus: () => [0.5, 0.5, -11.0] }, // S18 LOOK merayap ke titik sosok
+  { f: 1889, cInf: 7.0, focus: () => [SANDAL_BESAR_POS[0], 0.15, SANDAL_BESAR_POS[2]] }, // S19a macro sandal besar
+  { f: 1982, cInf: 7.0, focus: () => [SANDAL_BESAR_POS[0], 0.15, SANDAL_BESAR_POS[2]] }, // S19b macro closer (aus)
+  { f: 2065, cInf: 9.0, focus: () => [-0.2, 0.4, -10.5] }, // S20 banding kecil vs besar
+  { f: 2125, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S21a tebakan salah
+  { f: 2216, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S21b tebakan salah tighter
+  { f: 2298, cInf: 7.0, focus: () => [-1.0, 0.05, -11.5] }, // S22 garis garam ditabur
+  { f: 2418, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S23 terpeleset
+  { f: 2518, cInf: 9.0, focus: () => [TASBIH_POS[0], 2.6, TASBIH_POS[2]] }, // S24 tasbih remind (kilau)
+  { f: 2578, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S25a Pak RT menunggu (tanya dalil)
+  { f: 2671, cInf: 8.5, focus: () => [PAPAN_SUBUH_POS[0], 1.2, PAPAN_SUBUH_POS[2]] }, // S25b cutaway 1
+  { f: 2792, cInf: 8.5, focus: () => [PAPAN_SUBUH_POS[0], 1.2, PAPAN_SUBUH_POS[2]] }, // S26 cutaway 2
+  { f: 2882, cInf: 9.0, focus: () => [PAK_RT_STREET[0], 1.35, PAK_RT_STREET[2]] }, // S27 kilat kembang api wide
+  { f: 3005, cInf: 7.0, focus: () => [KEMBANG_API_POS[0], 0.3, KEMBANG_API_POS[2]] }, // S28 kilat close
+  { f: 3065, cInf: 9.0, focus: () => [PAK_RT_STREET[0], 1.35, PAK_RT_STREET[2]] }, // S29 reaksi Pak RT
+  { f: 3188, cInf: 9.0, focus: () => [-0.5, 0.6, -10.5] }, // S30 FREEZE wide (fajar)
+  { f: 3326, cInf: 9.0, focus: () => [-0.5, 0.4, -10.5] }, // S31 FREEZE push-in
+];
+
+export function cameraFor(shotId: number, f: number): Cam {
+  const s = SHOTS.find((x) => x.id === shotId) ?? SHOTS[0];
+  const u = clamp01((f - s.a) / Math.max(1, s.b - s.a));
+
+  switch (shotId) {
+    case 1:
+      // S1 REPLAY MACRO BUNGKUSAN EP 4 (f0-60): komposisi SAMA dengan
+      // ep4_f377 (macro bungkusan "BUAT PAK RT" ep 4) — 3 kurma + tali
+      // rafia + label memenuhi frame. Inilah kwitansi visual: penonton
+      // ep 4 langsung mengenali gambar kemarin. Tanpa kata (gasp audio
+      // mulai f~15). Overlay "KAMPUNG RAMADHAN" (f0-24).
+      return driftCam(
+        fullCam(macroInsertShot({ target: [BUDI_POS[0], 0.15, BUDI_POS[2]], offset: [0.1, 0.35, 1.4], fov: 40 })),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
+    case 2:
+      // S2 REVEAL (f60-166): SATU detail berubah — tangan kecil Budi
+      // meletakkan bungkusan di anak tangga; Budi jongkok, Pak RT
+      // menjulang di pintu. L1: "[gasps] Budi?! Kamu yang naruh
+      // kurma?!" — gasp + teks layar "TERNYATA... BUDI?!".
+      return driftCam(
+        fullCam({ pos: [-1.0, 1.5, -3.5], look: [-2.5, 1.3, -6.0], fov: 50 }),
+        u,
+        { push: 0.1, fovDelta: -0.5 },
+      );
+    case 3:
+      // S3a Budi over-shoulder (f166-248): L2 pengakuan (narator VO) —
+      // Budi malu-malu, koko + peci rapih; bahu Pak RT di tepi bawah
+      // frame. Fase 2 verifikasi di pre-viz: bahu jangan mendominasi.
+      return driftCam(
+        fullCam(
+          overShoulderShot({
+            anchor: PAK_RT_DOOR,
+            subject: BUDI_POS,
+            shoulderSide: -1,
+            distBack: 2.0,
+            height: 1.6,
+            fov: 40,
+          }),
+        ),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
+    case 4:
+      // S3b Budi CU (f248-323): tighter — Budi menunduk malu, mengangguk
+      // pelan. L2 berlanjut (narator VO). Perubahan ukuran shot di
+      // tengah line = perubahan visual tiap ~3 dtk.
+      return speakerCloseShot({ speakerBase: BUDI_POS, dist: 2.2, fov: 38, sideOffset: 0.6, progress: u, t: f });
+    case 5:
+      // S4 Pak RT chuckles CU (f323-465): L3 komedi C1 — "[chuckles]
+      // Saya interogasi satu kampung... ternyata anak sembilan tahun!"
+      // — CU, ejek diri. Kamera 35° timur-selatan (3/4 view).
+      return speakerCloseShot({ speakerBase: PAK_RT_DOOR, dist: 2.8, fov: 40, sideOffset: 1.2, progress: u, t: f });
+    case 6:
+      // S5 LOOK (f465-509): Pak RT menoleh ke jalan, mata membesar —
+      // dia mendengar sesuatu. L4 mulai: "[gasps] Rombongan apa jam
+      // empat pagi?!" — look, SEBELUM seen.
+      return speakerCloseShot({ speakerBase: PAK_RT_DOOR, dist: 2.6, fov: 42, sideOffset: -0.8, progress: u, t: f });
+    case 7: {
+      // S6 SEEN rombongan wide (f509-601): yang dilihat Pak RT —
+      // rombongan gelap (anak-anak rapih) jalan KE ARAH kamera, cahaya
+      // lentera hangat di BELAKANG barisan (baru glow-nya yang terbaca;
+      // sosoknya jelas di S18–S19). L4 berlanjut (voice-over rombongan).
+      // Teks layar "ROMBONGAN APA JAM 4 PAGI?".
+      const walkU = clamp01((f - s.a) / Math.max(1, s.b - s.a));
+      return followTrackShot({
+        actorPos: [1.0, 0, lerp(-8.0, -12.0, walkU)],
+        offset: [2.0, 2.0, -5.0],
+        lookOffset: [0, 1.1, -0.3],
+        fov: 46,
+        t: f,
+      });
+    }
+    case 8:
+      // S7 two-shot saksi (f601-702): Mbak Rini TERLIHAT berbisik ke
+      // Pak RT (L5: "Tiga subuh berturut-turut, Pak RT...") — two-shot,
+      // dia menunjuk ke arah rombongan. Perbaikan diagnosis: saksi
+      // tidak lagi off-screen.
+      return twoShotDialogue({
+        leftChar: MBAK_RINI_POS,
+        rightChar: PAK_RT_DOOR,
+        fov: 42,
+        t: f,
+      });
+    case 9:
+      // S8 Mbak Rini menunjuk CU (f702-793): tighter — jarinya menunjuk
+      // ke jalan, wajahnya serius-berbisik. L5 berlanjut ("...selalu
+      // sebelum azan, ke arah musala!"). Eyeline-nya = arah rombongan.
+      return speakerCloseShot({ speakerBase: MBAK_RINI_POS, dist: 2.4, fov: 40, sideOffset: 0.9, progress: u, t: f });
+    case 10:
+      // S9 LOOK Pak RT jongkok (f793-876): Pak RT jongkok di pinggir
+      // jalan, menunjuk ke tanah. L6 mulai: "Sandal jepit biru...
+      // berbaris rapih." — look, SEBELUM macro.
+      return driftCam(
+        fullCam({ pos: [-0.3, 1.0, -7.5], look: [-1.0, 0.3, -10.0], fov: 44 }),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
+    case 11:
+      // S10 MACRO deret sandal biru (f876-951): 3 PASANG sandal jepit
+      // BIRU Mint berbaris rapih (6 sandal, bertekstur, mengisi ≥25%
+      // lebar frame) + jejak kaki kecil di sampingnya. L6 berlanjut
+      // ("Satu... dua... tiga pasang."). L-035: TIDAK ADA aktor di
+      // antara kamera macro dan sandal.
+      return driftCam(
+        fullCam(macroInsertShot({ target: [-1.0, 0.15, -10.0], offset: [0.1, 0.35, 1.4], fov: 40 })),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
+    case 12:
+      // S11 REACT ambil satu sandal (f951-996): Pak RT mengangkat satu
+      // sandal biru, membaliknya, wajah close-up — dia menghitung dan
+      // sadar: ini sandal anak-anak, rapih. Tanpa kata baru (ekor L6).
+      // Build note Fase 2: sandal yang diangkat = instans GLB yang
+      // sama, dianimasikan mengikuti tangan (bukan HeldProp 2D).
+      return speakerCloseShot({ speakerBase: [-1.0, 0, -10.0], dist: 2.2, fov: 40, progress: u, t: f });
+    case 13:
+      // S12a teori MCU (f996-1079): L7 TEORI PERTAMA, diucapkan
+      // eksplisit: "Pasti anak-anak main subuh-subuhan sendiri! Nggak
+      // ada yang jagain!" — MCU, yakin. Teori ini yang akan dibatalkan
+      // Clue 2.
+      return speakerCloseShot({ speakerBase: PAK_RT_STREET, dist: 2.6, fov: 42, progress: u, t: f });
+    case 14:
+      // S12b teori wider (f1079-1155): wider — deret sandal biru di
+      // foreground bawah frame, Pak RT di belakangnya. L7 berlanjut.
+      // Gambarnya: teori + buktinya dalam satu frame.
+      // DIPERBAIKI Fase 1 (qa_breakdown [SILHOUETTE] beat 7): kamera
+      // lama [2.5, 1.6, -6.5] membuat sajadah_gulung + tangga_cuci_kali
+      // (latar jauh barat-utara) merge di frame (ndcDx 0,056 < 0,08);
+      // geser ke x 3,2 (ndcDx 0,103, diverifikasi /tmp/camtest.mjs) —
+      // speaker + deret tetap PASS.
+      return driftCam(
+        fullCam({ pos: [3.2, 1.6, -6.5], look: [-0.5, 1.0, -10.0], fov: 48 }),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
+    case 15:
+      // S13 TASBIH PLANT (f1155-1245): Pak RT berjalan melewati teras
+      // musala; kamera tilt up ke jendela loteng — DI DALAMNYA: kotak
+      // tua + tasbih di atas tutupnya, terlihat 3 dtk. Pak RT TIDAK
+      // menyadarinya (penonton yang melihat — superior knowledge).
+      // Surface job: kamera mengikuti Pak RT menuju musala. Tanpa kata.
+      return driftCam(
+        fullCam({ pos: [-4.0, 1.8, -18.0], look: [-6.0, 2.6, -24.0], fov: 44 }),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
+    case 16:
+      // S14a ngumpet wide (f1245-1337): Pak RT ngumpet di balik pagar,
+      // sarung di kepala (komedi C4 VISUAL). L8 berbisik: "Kalau memang
+      // sendirian... saya tunggu di sini. Saya lihat sendiri!"
+      return driftCam(
+        fullCam({ pos: [0.5, 1.5, -10.0], look: [-1.2, 1.0, -12.8], fov: 46 }),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
+    case 17:
+      // S14b ngumpet peek CU (f1337-1420): tighter — Pak RT mengintip
+      // di atas pagar, mata waspada. L8 berlanjut.
+      return speakerCloseShot({ speakerBase: PAK_RT_FENCE, dist: 2.4, fov: 40, sideOffset: 0.5, progress: u, t: f });
+    case 18: {
+      // S15 rombongan lewat wide + sosok (f1420-1487): rombongan lewat
+      // di depan tempat Pak RT ngumpet — dan DI BELAKANG barisan:
+      // SOSOK TINGGI berlantera, MUNCUL di frame (siluet backlit,
+      // wajah TIDAK dikenali — jawaban tetap ep 6). L9: suara dewasa
+      // memimpin hafalan, "Qul huwallahu ahad..." + anak-anak menggema.
+      const walkU = clamp01((f - s.a) / Math.max(1, s.b - s.a));
+      return followTrackShot({
+        actorPos: [1.0, 0, lerp(-8.0, -12.0, walkU)],
+        offset: [2.0, 2.0, -5.0],
+        lookOffset: [0, 1.1, -0.3],
+        fov: 46,
+        t: f,
+      });
+    }
+    case 19:
+      // S16 sosok closer (f1487-1607): ORBIT ARC mengelilingi sosok
+      // berlantera — lentera DI TANGANNYA, di belakang barisan; langkah
+      // pelan penjaga; cahaya hangat. Gema hafalan berlanjut (ambience).
+      // Tanpa kata — penonton diberi 4 dtk untuk menyerap bukti ini.
+      return orbitArcShot({
+        center: [LANTERN_POS[0], 0, LANTERN_POS[2]],
+        radius: 3.5,
+        height: 1.65,
+        startDeg: -35,
+        endDeg: 35,
+        progress: u,
+        fov: 44,
+        lookYOffset: 1.4,
+        t: f,
+      });
+    case 20:
+      // S17a Pak RT bisik CU (f1607-1709): reaksi — teori retak di
+      // wajahnya. L10 berbisik: "Suara dewasa... lentera di belakang...
+      // jalannya pelan. Jadi mereka nggak sendirian?"
+      return speakerCloseShot({ speakerBase: PAK_RT_FENCE, dist: 2.4, fov: 40, sideOffset: -0.6, progress: u, t: f });
+    case 21:
+      // S17b over-shoulder ke rombongan (f1709-1799): dari balik bahu
+      // Pak RT — rombongan menjauh, lentera di belakang. L10 berlanjut.
+      // Penonton + Pak RT sama-sama melihat buktinya.
+      // DIPERBAIKI Fase 1 (qa_breakdown [SPEAKER_FRAMING_BOX] shot 21):
+      // distBack lama 1,5 m menaruh kepala Pak RT di tepi kiri frame
+      // (corner ndc x -1,18 — setengah kepala keluar frame); distBack
+      // 2,5 m memuat head box penuh (worst 0,62, diverifikasi
+      // /tmp/camtest.mjs) — bahu tetap di tepi frame, lentera tetap
+      // di tengah.
+      return driftCam(
+        fullCam(
+          overShoulderShot({
+            anchor: PAK_RT_FENCE,
+            subject: LANTERN_POS,
+            shoulderSide: 1,
+            distBack: 2.5,
+            height: 1.5,
+            fov: 42,
+          }),
+        ),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
+    case 22:
+      // S18 LOOK merayap (f1799-1889): Pak RT merayap ke titik tempat
+      // sosok tadi berdiri, menunduk. Tanpa kata — ketegangan sebelum
+      // macro. Walk-phase HARUS terlihat (L-MUS-043).
+      // DIPERBAIKI Fase 1 (qa_breakdown [SPEAKER_FRAMING_BOX] shot 22):
+      // kamera lama [-0.5, 1.2, -8.5] menatap titik di tanah dari
+      // selatan — Pak RT (di utara titik) keluar frame total (corner
+      // ndc x -3,14); shot tentang dia merayap tapi dia tidak terlihat.
+      // Kamera baru dari timur (pos [2.5, 1.6, -9.5]) memuat kepala
+      // Pak RT (worst 0,58) + titik sosok (ndc [-0,13, -0,67]) dalam
+      // satu frame, diverifikasi /tmp/camtest.mjs.
+      return driftCam(
+        fullCam({ pos: [2.5, 1.6, -9.5], look: [-0.6, 0.7, -12.0], fov: 48 }),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
+    case 23:
+      // S19a MACRO sandal besar (f1889-1982): sepasang sandal besar di
+      // UJUNG BELAKANG deret — posisi spasialnya sendiri adalah argumen
+      // ("ada yang jalan di belakang"). L11: "Sandal besar, aus...
+      // yang jalan di belakang, kakinya segede ini?!"
+      return driftCam(
+        fullCam(macroInsertShot({ target: [0.5, 0.15, -11.0], offset: [-0.5, 0.4, 1.3], fov: 40 })),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
+    case 24:
+      // S19b MACRO closer aus (f1982-2065): tighter — AUS KELIHATAN:
+      // tumit menipis/licin, tali diperbaiki lilitan rafia, debu di
+      // footbed. L11 berlanjut. Build note: treatment aus WAJIB
+      // diverifikasi pre-viz close-up SEBELUM stills.
+      return driftCam(
+        fullCam(macroInsertShot({ target: [0.5, 0.15, -11.0], offset: [-0.2, 0.25, 0.9], fov: 36 })),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
+    case 25:
+      // S20 banding kecil vs besar (f2065-2125): SATU frame — deret
+      // kecil biru + sepasang besar aus berdampingan. Pembalikan Clue 1
+      // jadi gambar: barisan rapih itu DIKAWAL. Tanpa kata (ekor L11).
+      // DIPERBAIKI Fase 1 (qa_breakdown [SCRIPT_VISUAL_MATCH] beat 11):
+      // kamera lama [0.0, 0.8, -8.8] fov 42 TIDAK memuat kedua pasang —
+      // deret 1,5 m tidak muat di frame vertikal 9:16 dari jarak 2 m
+      // (NDC ±1,6–2,8); kamera baru mundur ke ~4,2 m + fov 50
+      // (NDC -0,69/+0,56, diverifikasi /tmp/camtest.mjs).
+      return driftCam(
+        fullCam({ pos: [-0.25, 1.4, -6.0], look: [-0.25, 0.15, -10.5], fov: 50 }),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
+    case 26:
+      // S21a tebakan salah (f2125-2216): L12 — "[gasps] Pasti hantu
+      // kepala rombongan! Garam, CCTV, mana HP saya?!" — kantong garam
+      // di tangan kiri + HP bercahaya di tangan kanan, KEDUANYA TERLIHAT
+      // besar di frame (HeldProp custom). DI BACKGROUND SHOT YANG SAMA:
+      // lentera bergerak tenang menjauh + gema suara dewasa — bantahan
+      // terlihat SEMENTARA dia menebak. Inilah mesin Columbo.
+      return speakerCloseShot({ speakerBase: PAK_RT_FENCE, dist: 2.6, fov: 42, progress: u, t: f });
+    case 27:
+      // S21b tebakan salah tighter (f2216-2298): tighter — garam + HP
+      // makin besar di frame; lentera tetap di background. L12
+      // berlanjut.
+      return speakerCloseShot({ speakerBase: PAK_RT_FENCE, dist: 2.0, fov: 38, sideOffset: 0.4, progress: u, t: f });
+    case 28:
+      // S22 garis garam ditabur (f2298-2418): close-up tangan Pak RT
+      // menabur garam — garis putih TERLIHAT terbentuk di jalan.
+      // Tanpa kata (ekor L12). Prop komedi di layar.
+      // CATATAN: subject shot ini "garam_hantu", BUKAN "pak_rt" —
+      // ini macro tangan, kepala pembicara memang di luar frame;
+      // memberi subject "pak_rt" membuat qa_breakdown L131
+      // [SPEAKER_FRAMING_BOX] FAIL (kepala ndc y 3,1). Jangan
+      // "betulkan" kembali ke "pak_rt".
+      return driftCam(
+        fullCam(macroInsertShot({ target: [-1.0, 0.05, -11.5], offset: [0.1, 0.5, 1.2], fov: 40 })),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
+    case 29:
+      // S23 terpeleset (f2418-2518): Pak RT menginjak garis garamnya
+      // sendiri, terpeleset kecil (slapstick terlihat). L13 narator
+      // kering: "Hantu kok ngajarin hafalan? Hantu kok pakai sandal?"
+      // — vonis atas tebakannya, menyebut bukti.
+      return dutchReactionShot({
+        subjectHead: [PAK_RT_FENCE[0], 1.4, -12.0],
+        sideOffset: 0.65,
+        dist: 2.45,
+        fov: 42,
+        rollDeg: 5.0,
+        t: f,
+      });
+    case 30:
+      // S24 TASBIH REMIND (f2518-2578): Pak RT mendongak ke loteng
+      // musala — tasbih BERKILAU di cahaya lentera lewat jendela
+      // loteng (2 dtk). Tanam (S13) → ingat (S24) → payoff di akhir
+      // musim. Tanpa kata; wajahnya bingung sekilas.
+      return driftCam(
+        fullCam({ pos: [-4.0, 1.8, -18.0], look: [-6.0, 2.6, -24.0], fov: 40 }),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
+    case 31:
+      // S25a Pak RT menunggu (f2578-2671): Pak RT duduk di dekat garis
+      // garam, menatap musala. L14 bagian tanya: "Kenapa mereka
+      // segitunya ke musala jam empat pagi?" — pertanyaan ini yang
+      // memotivasi cutaway (bukan ceramah tanpa sebab).
+      return speakerCloseShot({ speakerBase: PAK_RT_FENCE, dist: 2.8, fov: 40, progress: u, t: f });
+    case 32:
+      // S25b DALIL CUTAWAY part 1 (f2671-2792): diorama musala fajar +
+      // papan "DALAM JAMINAN ALLAH" + KATA hadits tampil di layar.
+      // L14 bagian hadits: "Nabi bersabda: barangsiapa shalat Subuh,
+      // ia berada dalam jaminan Allah." Teks ditahan S32+S33 total
+      // ~7 dtk (≥3–5 dtk, aturan user 02:44 WIB).
+      return cutawayBrollShot({
+        center: [PAPAN_SUBUH_POS[0], 1.2, PAPAN_SUBUH_POS[2]],
+        radius: 3.0,
+        height: 1.05,
+        arcStartRad: -0.35,
+        arcEndRad: 0.1,
+        fov: 38,
+        progress: u,
+      });
+    case 33:
+      // S26 DALIL CUTAWAY part 2 (f2792-2882): orbit berlanjut; label
+      // "HR MUSLIM 657" terbaca penuh. Teks hadits TETAP di layar.
+      // Cutaway mulai 77,5% runtime — JAUH dari posisi Clue 2.
+      return cutawayBrollShot({
+        center: [PAPAN_SUBUH_POS[0], 1.2, PAPAN_SUBUH_POS[2]],
+        radius: 4.2,
+        height: 1.05,
+        arcStartRad: 0.1,
+        arcEndRad: 0.35,
+        fov: 38,
+        progress: u,
+      });
+    case 34:
+      // S27 kilat kembang api wide (f2882-3005): TRY/FAIL — Pak RT
+      // menunggu di garis garamnya; KILAT TERLIHAT: sparkler menyala
+      // terang di belakangnya 4,1 dtk. L15: "[gasps] DOR! Cahaya
+      // hantu!... eh, kembang api?!" — Dutch reaction CU.
+      return dutchReactionShot({
+        subjectHead: [PAK_RT_STREET[0], 1.4, PAK_RT_STREET[2]],
+        sideOffset: 0.65,
+        dist: 2.45,
+        fov: 42,
+        rollDeg: 5.0,
+        t: f,
+      });
+    case 35:
+      // S28 kilat close (f3005-3065): close-up sparkler — percik +
+      // wajah anak-anak yang gembira diterangi kilau. Kilat total
+      // S27+S28 = 6,1 dtk terlihat (≥3–5 dtk, aturan user 13:20 WIB).
+      // Tanpa kata baru (ekor L15).
+      return driftCam(
+        fullCam(macroInsertShot({ target: [KEMBANG_API_POS[0], 0.3, KEMBANG_API_POS[2]], offset: [0.1, 0.4, 1.0], fov: 38 })),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
+    case 36:
+      // S29 reaksi Pak RT (f3065-3188): Pak RT belepotan garam,
+      // menyadari jebakannya gagal. L16 narator (kering): "Bukan hantu.
+      // Bocah main kembang api — jebakan garam resmi gagal."
+      return speakerCloseShot({ speakerBase: PAK_RT_STREET, dist: 2.6, fov: 42, sideOffset: -0.8, progress: u, t: f });
+    case 37:
+      // S30 FREEZE wide (f3188-3326): FREEZE di gambar paling
+      // telling — deret sandal biru kecil + sepasang besar aus +
+      // lentera hangat di background, fajar pecah + god rays. Pak RT
+      // di tepi frame menunjuk sandal. L17 CTA mulai: "Sandal kecil
+      // rapih, sandal besar aus... siapa yang jalan di belakang
+      // mereka? Komen tebakan kalian!" — SATU pertanyaan, menyebut
+      // bukti. Teks layar sama.
+      // DIPERBAIKI Fase 1 (qa_breakdown [SCRIPT_VISUAL_MATCH] beat 17):
+      // subject lama [-1.0, 0.6, -10.5] + endPos [-3.0, 2.0, -7.0]
+      // mendorong sandal besar keluar frame (NDC x=1,12); subject
+      // sekarang di TENGAH deret [-0.25, 0.6, -10.5], parallax
+      // [-2.0, 2.0, -7.0] → [-1.0, 2.0, -7.0] (NDC -0,53/+0,37 di
+      // awal, -0,78/+0,57 di akhir, diverifikasi /tmp/camtest.mjs).
+      return parallaxRevealShot({
+        subject: [-0.25, 0.6, -10.5],
+        startPos: [-2.0, 2.0, -7.0],
+        endPos: [-1.0, 2.0, -7.0],
+        progress: u,
+        fov: 46,
+        t: f,
+      });
+    case 38:
+      // S31 FREEZE push-in (f3326-3447): push-in ke deret sandal —
+      // frame TERAKHIR = sandal (bukti), bukan wajah generik. L17
+      // berlanjut. Last frame = freeze sandal, NO fade.
+      return driftCam(
+        fullCam({ pos: [-1.5, 1.6, -7.5], look: [-0.5, 0.4, -10.5], fov: 44 }),
+        u,
+        { push: 0.15, fovDelta: -0.5 },
+      );
+    default:
+      return fullCam({ pos: [-1.0, 1.5, -3.5], look: [-2.5, 1.3, -6.0], fov: 50 });
+  }
+}
+
+/** Frame-based camera evaluation: resolves the shot, then `cameraFor`. */
+export function evalCam(f: number): Cam {
+  return cameraFor(shotAt(SHOTS, f).id, f);
+}
+
+export function lowHeroPreviewCam(): Cam {
+  return fullCam({ pos: [-1.0, 1.5, -3.5], look: [-2.5, 1.3, -6.0], fov: 50 });
+}
