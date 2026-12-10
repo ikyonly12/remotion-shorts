@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 04:52 WIB — Stage 6.5 Ep1: PROP_HANDOFF tasbih
+
+- HEAD at writing: `7f08b8a`
+
+Stage 6.5 MP4 v1 menemukan tasbih GANDA di S24-S26: tasbih lantai visible=true selalu sementara hand prop TASBIH_HP_PROP muncul di tangan Adi mulai S24. Fix: world.ts tasbih.visible = shotId <= 23 (hanya s.d. S23 macro). Pre-viz lokal pv_1700: loop lantai hilang, tasbih tangan tetap terlihat; pv_1617 kontrol S23 tetap terlihat. tsc exit 0.
+
 ## 2026-12-11 04:43 WIB — Ep4 saksi-yang-dibungkam FIX S25 TERVERIFIKASI cloud — proof-stills ulang hijau
 
 - HEAD at writing: `e00ff27`

@@ -983,7 +983,11 @@ export function createAdiDituduhMalingWorld(): StoryWorld {
     rak.visible = true;
     keranjang.visible = true;
     kerupuk.visible = true;
-    tasbih.visible = true;
+    // [PROP_HANDOFF — Stage 6.5 2026-12-11, MUS] Tasbih lantai HANYA
+    // sampai S23 (macro). Mulai S24 Adi memungutnya (hand prop
+    // TASBIH_HP_PROP) lalu masuk saku S26 — tasbih lantai HARUS hilang,
+    // kalau tidak ada DUA tasbih dalam satu frame (S24–S26).
+    tasbih.visible = shotId <= 23;
     sandalAdi.visible = true;
     godRays.visible = true;
     // Set piece "always" (breakdown shots) — gating runtime eksplisit
@@ -995,8 +999,9 @@ export function createAdiDituduhMalingWorld(): StoryWorld {
     ketapang.visible = true;
     papan.visible = true;
     // Tasbih + kerupuk hanya "jatuh" setelah S1 (hook: kerupuk mulai
-    // jatuh di S1) — keduanya SUDAH di lantai sejak S1; tidak ada
-    // gating per-shot (keduanya subjek S7/S23 dan latar S29).
+    // jatuh di S1) — keduanya SUDAH di lantai sejak S1. Kerupuk tidak
+    // ada gating per-shot (tetap berserakan sampai akhir). Tasbih
+    // DIGATING di atas (visible s.d. S23) karena diambil Adi di S24.
     // Lampu gantung SIANG: mati (tidak ada PointLight siang).
 
     // --- actors
