@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 06:53 WIB — 2026-12-11 ~07:00 WIB — MUS: FIX6 proof-stills cloud HIJAU + laporan akhir
+
+- HEAD at writing: `a237b47`
+
+Proof-stills cloud re-run: EXIT=0, [QA PASS] (pixel & placeholder checks passed cleanly), 9 frame, run GitHub Actions 'Stills LampuPosRonda unknown-9b05914e6190' id 48675810249 (success, 3m47s), dispatch_id 9b05914e6190. Saya baca SEMUA 9 frame 1080p sendiri (out/qa/lampu-pos-ronda/proof-stills/): S14 FIXED (s_1139 wajah Adi utuh), S16 FIXED (s_1351 wajah Adi utuh + tasbih 3D terlihat jelas di kiri frame), S15/S17/S21/S26 TIDAK RUSAK (s_1250 wajah Adi utuh + tasbih R terlihat; s_1443 macro R JELAS terbaca; s_1727 wajah Adi utuh + tasbih; s_2113 wajah Adi utuh + kap lampu menyala + tasbih di tangan). S1/S4/S5 Kang Udin MASIH RESIDUAL (sesuai laporan FIX6 — bukan kamera): s_55 Udin ~80% (mata kanan/mulut sebagian di balik tiang shelter, Adi utuh); s_299 mata kiri + mulut terlihat, mata kanan di balik tiang + 2 palang di dahi/mata kanan; s_401 dua mata terlihat, hidung+mulut tertutup tiang sandaran tepat di tengah wajah. Gate QA lolos karena raycast hanya titik tengah (cacat ini tidak ditangkap gate — preseden R2/R3). Perintah render TIDAK di-dispatch (tugas koordinator). Keputusan yang dibutuhkan koordinator: re-stage sandaran bangku (turunkan ~0,25 m atau pindah tiang barat x -3,68) ATAU terima residual S1/S4/S5 apa adanya untuk render ~09:00. Commit a237b47 sudah push. Lock lampu-pos-ronda-fix6 dilepas.
+
 ## 2026-12-11 06:45 WIB — 2026-12-11 ~07:00 WIB — MUS: FIX6 lampu-pos-ronda (S1/S4/S5/S14/S16) — 2/5 FIXED, 3/5 butuh re-stage
 
 - HEAD at writing: `b64aca7`
