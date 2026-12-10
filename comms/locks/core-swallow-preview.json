@@ -1,0 +1,11 @@
+{
+  "area": "core-swallow-preview",
+  "owner": "muse",
+  "paths": [
+    "src/Root.tsx",
+    "src/series/scratch-swallow/"
+  ],
+  "since": "2026-12-10T06:37:38Z",
+  "expires": "2026-12-12T06:37:38Z",
+  "note": "preview comp sandal Swallow (scratch, bukan episode)"
+}
