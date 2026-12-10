@@ -1,0 +1,10 @@
+{
+  "area": "fase0-gate-light-above",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_light_above_only.mjs"
+  ],
+  "since": "2026-12-10T18:42:40Z",
+  "expires": "2026-12-10T21:42:40Z",
+  "note": "Fase 0 gate baru LIGHT_ABOVE_ONLY"
+}
