@@ -308,7 +308,17 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 2, label: "Pengakuan Budi — Sedekah Diam-diam", locationId: "jalan_gelap", mood: NIGHT,
-    camera: { pos: [-2.92, 1.6, -4.0], look: [-2.5, 1.2, -6.3], fov: 40, roll: 0 },
+    // FIX R2: S3 camera re-aimed (look [-2.15,1.2,-6.35], fov 48) so
+    // Budi's face is between Pak RT's head and the door — see
+    // story.ts case 3. NOTE: the beat-2 passiveActors keep Budi at
+    // BUDI_POS, NOT BUDI_S3_POS: this beat covers S3 AND S4, and Budi
+    // stands at BUDI_S3_POS only in S3 (world.ts shot-3 block); in S4
+    // he is back at BUDI_POS. qa_camera G11 reads the beat's actor
+    // position for EVERY shot in the beat — modelling him at
+    // BUDI_S3_POS made S4's head box leave the frame (ndc 1.22–1.48)
+    // even though the real S4 is fine. The S3 offset is verified by
+    // pre-viz/stills, not by this gate.
+    camera: { pos: [-2.92, 1.6, -4.0], look: [-2.15, 1.2, -6.35], fov: 48, roll: 0 },
     beatIntent: "PENGAKUAN (S3–S4): narrator VO 'Budi ngaku malu-malu: sedekah diam-diam dari uang jajan, habis dengar cerita Pak Ustadz.' Over-shoulder CU Budi (koko + peci rapih); bahu Pak RT di tepi bawah frame — VERIFIKASI pre-viz: bahu jangan mendominasi frame. Budi DIAM di kamera (menunduk, mengangguk) — tidak ada suara anak di pool.",
     maxSinglePoseSec: 2.4,
     xfade: 0,
@@ -343,7 +353,11 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 5, label: "Saksi Mbak Rini — Tiga Subuh Berturut-turut", locationId: "jalan_gelap", mood: NIGHT,
-    camera: { pos: [-2.85, 1.24, -1.48], look: [-2.85, 1.18, -6.3], fov: 42, roll: 0 },
+    // FIX R2: S8 camera = twoShotDialogue result (pos [-2.2,1.24,-1.91],
+    // look [-2.2,1.18,-6.15], fov 42) — the old camera put Rini
+    // near-collinear behind Pak RT (half-hidden). She stands at
+    // MBAK_RINI_POS [-1.9,-6.3] now (story.ts).
+    camera: { pos: [-2.2, 1.24, -1.91], look: [-2.2, 1.18, -6.15], fov: 42, roll: 0 },
     beatIntent: "SAKSI TERLIHAT (S8–S9): Mbak Rini (v3) 'Tiga subuh berturut-turut, Pak RT... selalu sebelum azan, ke arah musala!' — two-shot Mbak Rini + Pak RT mendengarkan, lalu CU Mbak Rini MENUNJUK ke arah rombongan (eyeline = arah rombongan). Perbaikan diagnosis: saksi tidak lagi off-screen.",
     speakingActor: { id: "mbak_rini", pos: MBAK_RINI_POS, isDialogue: true },
     maxSinglePoseSec: 2.0,
@@ -372,8 +386,14 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 8, label: "Tasbih Plant — Kotak Loteng Terlihat", locationId: "jalan_gelap", mood: NIGHT,
-    camera: { pos: [-4.0, 1.8, -18.0], look: [-6.0, 2.6, -24.0], fov: 44, roll: 0 },
-    beatIntent: "TASBIH PLANT (S15, 1,5 dtk, tanpa kata): kamera tilt up ke jendela loteng musala — DI DALAMNYA: kotak tua + tasbih di atas tutupnya, terlihat jelas. Pak RT berjalan melewati teras menuju musala dan TIDAK menyadarinya (penonton yang melihat — superior knowledge). Kamera ini = kamera shot S15 di story.ts (pos [-4.0, 1.8, -18.0]); beat 7 yang lama mencoba memuat plant ini dalam kamera teori dan GAGAL [SCRIPT_VISUAL_MATCH] — plant butuh kameranya sendiri. Petunjuk semusim: tasbih = petunjuk ep 5 (kotak dibuka awal Ramadan).",
+    // FIX R2: S15 camera aims at the ACTUAL beads (tilted loop centre
+    // [-5.53,2.5,-22.55]), not TASBIH_POS (1.55 m behind them) — see
+    // story.ts case 15.
+    // FIX R2b: y 1.95 -> 1.5, aim y 2.5 -> 2.35 (low camera, rays stay
+    // under the roof-slab AABB; the y 1.95 centre ray was blocked —
+    // qa_sightline/qa_occlusion FAIL).
+    camera: { pos: [-4.3, 1.5, -19.3], look: [-5.53, 2.35, -22.55], fov: 44, roll: 0 },
+    beatIntent: "TASBIH PLANT (S15, 1,5 dtk, tanpa kata): kamera tilt up ke jendela loteng musala — DI DALAMNYA: kotak tua + tasbih di atas tutupnya, terlihat jelas. Pak RT berjalan melewati teras menuju musala dan TIDAK menyadarinya (penonton yang melihat — superior knowledge). Kamera ini = kamera shot S15 di story.ts (pos [-4.3, 1.95, -19.3]); beat 7 yang lama mencoba memuat plant ini dalam kamera teori dan GAGAL [SCRIPT_VISUAL_MATCH] — plant butuh kameranya sendiri. Petunjuk semusim: tasbih = petunjuk ep 5 (kotak dibuka awal Ramadan).",
     maxSinglePoseSec: 2.4,
     xfade: 0,
     characterStates: { pak_rt: "teori_pertama" },
@@ -463,7 +483,11 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 17, label: "Try/Fail — DOR! Cahaya Hantu!", locationId: "jalan_gelap", mood: NIGHT,
-    camera: { pos: [0.66, 1.44, -6.55], look: [0.0, 1.4, -9.0], fov: 42, roll: 0.087 },
+    // FIX R2: S34 camera re-framed (pos [-0.3,1.44,-5.6], fov 50) so
+    // the sparkler tip (at [-0.65,0.6,-11.3]) is in frame — the old
+    // dutch (sideOffset 0.65, dist 2.45, fov 42) cut it out. See
+    // story.ts case 34.
+    camera: { pos: [-0.3, 1.44, -5.6], look: [0, 1.4, -9.0], fov: 50, roll: 0.087 },
     beatIntent: "TRY/FAIL RE-HOOK (S34–S35): Pak RT menunggu di garis garamnya; KILAT TERLIHAT — sparkler menyala terang 4,1 dtk wide (S34, Dutch) + 1,0 dtk close percik + wajah anak gembira (S35). L15: '[gasps] DOR! Cahaya hantu!... eh, kembang api?!' — kilat total 5,1 dtk (≥3–5 dtk, aturan user 13:20 WIB).",
     speakingActor: { id: "pak_rt", pos: PAK_RT_STREET, isDialogue: true },
     maxSinglePoseSec: 1.8,

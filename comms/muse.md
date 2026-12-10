@@ -6,6 +6,19 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 20:27 WIB — FIX ROUND PENGGANTI rombongan-gelap-subuh-v2 selesai — commit pending
+
+- HEAD at writing: `354ca6d`
+
+Worker pengganti (worker fix sebelumnya mati sebelum commit). Mewarisi diff uncommitted world.ts +601 / story.ts +186 / breakdown.ts +32, review + lengkapi + verifikasi, lalu commit.
+
+R2b (pre-viz): S12 headHeight 1.15 (kneel); S27 dist 2.8/fov 44 (wrists in frame); S29 kamera z -8.6 (wajah bebas tiang); S15/S30 kamera [-4.3,1.5,-19.3] aim y 2.35 (di bawah slab atap c6m20; gate AABB false-positive).
+R2c (preflight qa_shot_contrast): 26->27 S26 dist 4.2 + push 0 (push-in memakan widening; size 1.37); 28->29 S29 cam y 1.2->0.9 low-angle (tilt 16 deg). Temuan: gate roll membandingkan radian mentah vs floor 6 deg — roll TIDAK bisa clear cut; jangan andalkan roll.
+R2d (pre-viz pv_765): S12 sandal masih di tepi kanan — dist 2.9/fov 44 (half-width 0.64 m, sandal ndc +0.78); 12->13 jadi WEAK -> S13 dist 1.9 (tighter CU 'yakin', size 1.40).
+
+Verifikasi: tsc exit 0; FULL preflight 29/29 PASS (terakhir setelah semua edit); pre-viz batch 1 (14 frame) + batch 2 (9 frame: 765,1572,1664,1815,918,1879 @0.25; 718,1398,1452 @0.5) + pv_765 re-render + pv_806 (S13). Semua item daftar merah terverifikasi di pre-viz (lihat laporan ke koordinator). Sisa marginal jujur: S9 jari menunjuk tidak jelas; S28 tangan kecil dekat tiang; S29 garis garam di tepi bawah frame; S15/S30 loop tasbih bagian atas tertutup gable bay; S26 tiang bambu tipis melintasi wajah (tetap terbaca).
+Files: hanya src/series/rombongan-gelap-subuh-v2/{story,world,breakdown}.ts. Tidak sentuh file agen lain / folder shipped.
+
 ## 2026-12-10 19:58 WIB — Gate [TEXT_CHECKS] done (898422f)
 
 - HEAD at writing: `0064b9e`

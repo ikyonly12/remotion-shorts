@@ -153,8 +153,8 @@ import { canvasToPBRMaps, makePBRMat } from "../../core/pbr";
 import { createTexturedDate, createRaffiaStrand, createFootprint } from "../../core/texturedProps";
 import { buildDalilCutaway } from "./cutaway";
 import { SHOTS, KICKS, WORDS, cameraFor,
-  MUSALA_POS, PAK_RT_DOOR, BUDI_POS,
-  LANTERN_POS, PAK_RT_STREET, PAK_RT_FENCE,
+  MUSALA_POS, PAK_RT_DOOR, BUDI_POS, BUDI_S3_POS, MBAK_RINI_POS,
+  LANTERN_POS, PAK_RT_STREET, PAK_RT_FENCE, PAK_RT_SIT_POS,
   SANDAL_KECIL_POS, SANDAL_BESAR_POS, KEMBANG_API_POS,
 } from "./story";
 import {
@@ -257,6 +257,100 @@ const OUTFIT_KID_4 = {
 
 const LANTERN_PROP = { kind: "lantern" as const, col: "#ffb35c", lit: true };
 
+// Salt pouch drawing (shared by GARAM_HP_PROP + GARAM_ONLY_PROP): cream
+// sack, cinched neck + tied cord, "GARAM" label via the raw context.
+// FIX R2: enlarged 1.4x + stronger outline — the old pouch (30u wide)
+// was unreadable at CU distance, and the peek_lean pose hid it behind
+// the fence anyway (S26/S27 now use hands_up_shock, see below).
+function drawSaltPouch(p: Pen, hx: number, hy: number, u: number) {
+  p.poly([
+    [hx - 18 * u, hy + 14 * u], [hx - 22 * u, hy - 20 * u],
+    [hx - 8 * u, hy - 34 * u], [hx + 6 * u, hy - 31 * u],
+    [hx + 20 * u, hy - 17 * u], [hx + 17 * u, hy + 14 * u],
+  ], "#e8ddc2", 3 * u);
+  p.stroke([[hx - 14 * u, hy - 20 * u], [hx + 11 * u, hy - 20 * u]], 4 * u, "#6b4a2e");
+  // Label "GARAM" via the raw context (Pen has no text method).
+  const [tx, ty] = p.P(hx - 17 * u, hy + 3 * u);
+  p.g.save();
+  p.g.font = `bold ${Math.max(8, 12 * u)}px sans-serif`;
+  p.g.fillStyle = "#8a7a5a";
+  p.g.fillText("GARAM", tx, ty);
+  p.g.restore();
+}
+
+// Salt pouch only (S28): the scattering hand holds the pouch while the
+// grains fall below it. The draw runs once at the (single) wrist.
+const GARAM_ONLY_PROP = {
+  kind: "custom" as const,
+  draw(p: Pen, hx: number, hy: number, u: number) {
+    drawSaltPouch(p, hx, hy, u);
+    p.dot(hx, hy, 5.5 * u); // hand under the pouch
+  },
+};
+
+// Blue flip-flop in hand (S12): Pak RT lifts one small sandal and turns
+// it over — the sandal MUST be visible in his hands (2D HeldProp per
+// [V3.3_HANDHELD_2D_ONLY]; the 3D GLB design failed: the GLB sat on the
+// ground at [-1.0,0,-10.0], invisible in the CU, stills s_765). Drawn
+// tilted ~25°, sole toward the camera, thong straps + tread lines.
+const SANDAL_HAND_PROP = {
+  kind: "custom" as const,
+  draw(p: Pen, hx: number, hy: number, u: number) {
+    // Rotate local (dx,dy) by -25° around the wrist.
+    const c = Math.cos(-0.44), s = Math.sin(-0.44);
+    const R = (dx: number, dy: number): [number, number] =>
+      [hx + (dx * c - dy * s) * u, hy + (dx * s + dy * c) * u];
+    // Sole outline (kid sandal, ~42u tall, ~20u wide), Mint blue.
+    p.poly([
+      R(-8, -14), R(-10, -19), R(0, -21), R(10, -19), R(8, -14),
+      R(10, 0), R(9, 12), R(7, 19), R(0, 21), R(-7, 19), R(-9, 12), R(-10, 0),
+    ], "#3a5a8a", 2.5 * u);
+    // Tread lines across the sole.
+    for (const dy of [-8, 0, 8]) {
+      p.stroke([R(-8, dy), R(8, dy)], 2 * u, "#2a4a7a");
+    }
+    // Thong straps: toe post -> both sides.
+    p.stroke([R(0, -15), R(-7, 0)], 3 * u, "#1e3a5e");
+    p.stroke([R(0, -15), R(7, 0)], 3 * u, "#1e3a5e");
+    p.dot(R(0, -15)[0], R(0, -15)[1], 3 * u);
+    p.dot(hx, hy, 5.5 * u); // hand under the sandal
+  },
+};
+
+// Salt specks on the body (S36 "belepotan garam"): white grains across
+// the chest, shoulders and peci, anchored RELATIVE to the near wrist
+// (idle pose: wrist hangs at mid-torso, right edge) so the specks track
+// the real body layout. The hand dot is drawn last (the body skips its
+// own hand dot when a prop is present).
+const SALT_SPECK_PROP = {
+  kind: "custom" as const,
+  draw(p: Pen, hx: number, hy: number, u: number) {
+    const salt = "#f5f0e0";
+    // [dx, dy, r] in u units, relative to the wrist.
+    const specks: Array<[number, number, number]> = [
+      // Chest (on the red jacket).
+      [-30, -25, 4], [-15, -35, 3.5], [-45, -15, 4.5], [-20, -10, 3],
+      [-55, -30, 4], [-35, -45, 3.5], [-10, -20, 3], [-50, -5, 4],
+      [-25, -50, 3.5], [-40, -40, 4],
+      // Shoulders.
+      [-70, -55, 4], [-5, -55, 3.5],
+      // Peci (black hat — white salt reads hard here).
+      [-40, -120, 4], [-25, -125, 3.5], [-55, -120, 4],
+      // One on the cheek (he is COVERED in salt).
+      [-35, -80, 3],
+      // Arm.
+      [-5, -10, 3.5], [-75, -20, 3],
+    ];
+    for (const [dx, dy, r] of specks) {
+      p.ell(hx + dx * u, hy + dy * u, r * u, r * 0.7 * u, salt, 0);
+    }
+    // Two smears where the salt was wiped.
+    p.stroke([[hx - 50 * u, hy - 30 * u], [hx - 30 * u, hy - 25 * u]], 2 * u, salt);
+    p.stroke([[hx - 20 * u, hy - 40 * u], [hx - 5 * u, hy - 35 * u]], 2 * u, salt);
+    p.dot(hx, hy, 5.5 * u); // hand
+  },
+};
+
 // Garam + HP (S26–S27, C3 gag): a custom 2D HeldProp. The draw function
 // runs once per hand: left hand = salt pouch (cream, tied), right hand =
 // glowing phone (dark slab + bright screen + halo). (p, hx, hy, u) are
@@ -271,20 +365,7 @@ const GARAM_HP_PROP = {
   draw(p: Pen, hx: number, hy: number, u: number) {
     const isLeft = hx < 300;
     if (isLeft) {
-      // Salt pouch: cream sack (poly), cinched neck + tied cord (stroke).
-      p.poly([
-        [hx - 13 * u, hy + 10 * u], [hx - 16 * u, hy - 14 * u],
-        [hx - 6 * u, hy - 24 * u], [hx + 4 * u, hy - 22 * u],
-        [hx + 14 * u, hy - 12 * u], [hx + 12 * u, hy + 10 * u],
-      ], "#e8ddc2", 2 * u);
-      p.stroke([[hx - 10 * u, hy - 14 * u], [hx + 8 * u, hy - 14 * u]], 3 * u, "#6b4a2e");
-      // Label "GARAM" via the raw context (Pen has no text method).
-      const [tx, ty] = p.P(hx - 12 * u, hy + 2 * u);
-      p.g.save();
-      p.g.font = `bold ${Math.max(8, 10 * u)}px sans-serif`;
-      p.g.fillStyle = "#8a7a5a";
-      p.g.fillText("GARAM", tx, ty);
-      p.g.restore();
+      drawSaltPouch(p, hx, hy, u);
     } else {
       // Glowing phone: halo (ell), dark slab (poly), bright screen (poly),
       // speaker lines (stroke).
@@ -384,21 +465,6 @@ function sarungStripeMat(key: string, base: string, stripe: string) {
 }
 
 /** Dust / worn-footbed speckle (adult sandal wear treatment). */
-function dustMat(key: string) {
-  const albedo = ctex(`dust_${key}`, 128, 128, (g, r) => {
-    g.fillStyle = "#a89878"; g.fillRect(0, 0, 128, 128);
-    for (let i = 0; i < 260; i++) {
-      g.fillStyle = r() > 0.5 ? "#c8b898" : "#7a6a4a";
-      g.globalAlpha = 0.15 + r() * 0.4;
-      const s = 1 + r() * 4;
-      g.fillRect(r() * 128, r() * 128, s, s);
-    }
-    g.globalAlpha = 1;
-  });
-  const trip = canvasToPBRMaps(`dust_${key}`, albedo);
-  return makePBRMat({ key: `dust_${key}`, color: "#ffffff", triplet: trip, roughness: 1.0, normalScale: 0.5 });
-}
-
 /** Salt speckle (garam line on the road). */
 function saltMat(key: string) {
   const albedo = ctex(`salt_${key}`, 128, 128, (g, r) => {
@@ -413,6 +479,105 @@ function saltMat(key: string) {
   });
   const trip = canvasToPBRMaps(`salt_${key}`, albedo);
   return makePBRMat({ key: `salt_${key}`, color: "#ffffff", triplet: trip, roughness: 0.95, normalScale: 0.4 });
+}
+
+/** Worn footbed (adult sandals, S23/S24): dusty faded blue + dust
+ *  speckles + a dark heel-wear oval (thinned heel) + scuff streaks.
+ *  Applied as a thin overlay plane on each footbed — the GLB's own
+ *  footbed is smooth dark-blue plastic with no wear at all (stills
+ *  s_1398/s_1452). FIX R2: the old dust BOX read as a flat tan
+ *  cardboard rectangle; it is removed, the wear now lives IN the
+ *  footbed texture. */
+function wornFootbedMat(key: string) {
+  const albedo = ctex(`worn_${key}`, 256, 256, (g, r) => {
+    g.fillStyle = "#5a6a7a"; g.fillRect(0, 0, 256, 256);
+    // Dust speckles all over.
+    for (let i = 0; i < 320; i++) {
+      g.fillStyle = r() > 0.5 ? "#c8b898" : "#a89878";
+      g.globalAlpha = 0.2 + r() * 0.45;
+      const s = 1 + r() * 5;
+      g.fillRect(r() * 256, r() * 256, s, s);
+    }
+    // Heel-wear oval (thinned heel): dark, smooth, worn-through patch
+    // at the heel end — canvas TOP maps to the plane's -z (north) end,
+    // which is the heel (the old dust box sat at local z -0.1, "rear
+    // footbed"). The toe end (canvas bottom) stays dusty but intact.
+    g.globalAlpha = 0.55; g.fillStyle = "#2a2a30";
+    g.beginPath(); g.ellipse(128, 44, 72, 38, 0, 0, Math.PI * 2); g.fill();
+    g.globalAlpha = 0.3; g.fillStyle = "#8a7a5a";
+    g.beginPath(); g.ellipse(128, 44, 88, 50, 0, 0, Math.PI * 2); g.fill();
+    // Scuff streaks along the length.
+    g.globalAlpha = 0.15; g.strokeStyle = "#d8d0c0"; g.lineWidth = 2;
+    for (let i = 0; i < 22; i++) {
+      const x = r() * 256;
+      g.beginPath(); g.moveTo(x, r() * 256); g.lineTo(x + (r() - 0.5) * 30, r() * 256 + 20 + r() * 40); g.stroke();
+    }
+    g.globalAlpha = 1;
+  });
+  const trip = canvasToPBRMaps(`worn_${key}`, albedo);
+  return makePBRMat({ key: `worn_${key}`, color: "#ffffff", triplet: trip, roughness: 0.95, normalScale: 0.6 });
+}
+
+/** Tread texture (kid sandals, S11): Mint blue + tread grooves +
+ *  speckles. Applied as a thin overlay plane on each kid footbed —
+ *  the GLB footbeds were flat pale blue-grey with no texture at all
+ *  (stills s_718), violating "everything textured". */
+function sandalTreadMat(key: string) {
+  const albedo = ctex(`tread_${key}`, 128, 128, (g, r) => {
+    g.fillStyle = "#3a5a8a"; g.fillRect(0, 0, 128, 128);
+    // Tread grooves: dark bars across the width.
+    for (let i = 0; i < 5; i++) {
+      g.fillStyle = "#2a4a7a"; g.globalAlpha = 0.7;
+      g.fillRect(0, 12 + i * 24, 128, 9);
+    }
+    // Ball-of-foot wear patch (lighter, centre).
+    g.globalAlpha = 0.18; g.fillStyle = "#8aa0c0";
+    g.beginPath(); g.ellipse(64, 64, 34, 26, 0, 0, Math.PI * 2); g.fill();
+    // Speckles.
+    for (let i = 0; i < 140; i++) {
+      g.fillStyle = r() > 0.5 ? "#c8d0e0" : "#24385a";
+      g.globalAlpha = 0.15 + r() * 0.35;
+      const s = 1 + r() * 3;
+      g.fillRect(r() * 128, r() * 128, s, s);
+    }
+    g.globalAlpha = 1;
+  });
+  const trip = canvasToPBRMaps(`tread_${key}`, albedo);
+  return makePBRMat({ key: `tread_${key}`, color: "#ffffff", triplet: trip, roughness: 0.9, normalScale: 0.6 });
+}
+
+/** Framed poster motif (wall dressing, S3/S4/S5/S6): cream paper, green
+ *  border, crescent + mosque silhouette — NO text (avoids the 3D-text
+ *  glyph risk). A household poster on the house's north face, breaking
+ *  the bare cream wall behind the doorway. */
+function posterMotifMat(key: string) {
+  const albedo = ctex(`poster_${key}`, 256, 320, (g) => {
+    g.fillStyle = "#f2e8d0"; g.fillRect(0, 0, 256, 320);
+    // Green border.
+    g.strokeStyle = "#2e5a4a"; g.lineWidth = 12;
+    g.strokeRect(10, 10, 236, 300);
+    g.strokeStyle = "#c8a44a"; g.lineWidth = 3;
+    g.strokeRect(24, 24, 208, 272);
+    // Crescent (two offset circles) top-centre.
+    g.fillStyle = "#2e5a4a";
+    g.beginPath(); g.arc(128, 96, 42, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#f2e8d0";
+    g.beginPath(); g.arc(146, 86, 36, 0, Math.PI * 2); g.fill();
+    // Mosque silhouette: dome + minaret, bottom.
+    g.fillStyle = "#2e5a4a";
+    g.beginPath(); g.arc(128, 236, 52, Math.PI, 0); g.fill();
+    g.fillRect(76, 236, 104, 34);
+    g.fillRect(196, 168, 14, 102);
+    g.beginPath(); g.arc(203, 164, 12, Math.PI, 0); g.fill();
+    g.fillRect(60, 236, 12, 34);
+    // Stars.
+    g.fillStyle = "#c8a44a";
+    for (const [x, y] of [[52, 60], [204, 60], [40, 130], [216, 130]] as Array<[number, number]>) {
+      g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fill();
+    }
+  });
+  const trip = canvasToPBRMaps(`poster_${key}`, albedo);
+  return makePBRMat({ key: `poster_${key}`, color: "#ffffff", triplet: trip, roughness: 0.9, normalScale: 0.3 });
 }
 
 // ------------------------------------------- small 3D builders (grounded) ---
@@ -514,7 +679,10 @@ function buildTasbih() {
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2;
     const r = 0.085 + Math.sin(i * 1.7) * 0.008;
-    const bead = new THREE.Mesh(new THREE.SphereGeometry(0.012, 10, 8), beadMat);
+    // FIX R2: bead r 0.012 -> 0.016 (with the 2.6x bay scale the beads
+    // are 4.2 cm — they finally read as individual beads, not a smooth
+    // caterpillar; stills s_918/s_1879).
+    const bead = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), beadMat);
     bead.position.set(Math.cos(a) * r, 0.012, Math.sin(a) * r * 0.8);
     bead.castShadow = true;
     g.add(bead);
@@ -664,30 +832,53 @@ function buildMusalaDome() {
 }
 
 /** Sparkler (kembang api kecil): thin stick tilted ~15° + glowing tip +
- *  starburst planes. The 3D point light is driven in update() (S34–S35). */
+ *  3D cone burst radiating from the TRUE tip. The 3D point light is
+ *  driven in update() (S34–S35); the GROUP is gated to S34–S35 there
+ *  too (it used to be visible in every shot — see below).
+ *  FIX R2 (stills s_1481/s_1501/s_1521/s_2267): the old burst was 8 flat
+ *  MeshBasicMaterial planes at (0.1, 0.37) — but the stick's tilted tip
+ *  is at (-0.098, 0.367), so the burst floated ~0.2 m off the tip; and
+ *  from the front the crossed planes read EXACTLY as a glowing white
+ *  plus/cross (visible in S3/S12/S14/S22/S25/S36/S37/S38, including the
+ *  last frame). The new burst is 12 thin 3D cones + a core sphere AT the
+ *  true tip — spikes read as sparks from every angle, never as a cross.
+ *  FIX R2 (S35 faces): the old macro aimed at the stick's ground point
+ *  while the kids' faces were 31° above center — see story.ts case 35. */
 function buildKembangApi() {
   const g = new THREE.Group();
   const stick = cyl(0.008, 0.01, 0.38, new THREE.MeshStandardMaterial({ color: "#4a3a2a", roughness: 0.9 }));
   stick.position.set(0, 0.19, 0);
   stick.rotation.z = 0.26;
   g.add(stick);
+  // TRUE tip of the tilted stick: local (0, 0.38) rotated by rotZ 0.26
+  // -> (-sin(0.26)*0.38, cos(0.26)*0.38) = (-0.098, 0.367).
+  const TIP: [number, number, number] = [-0.098, 0.367, 0];
   const tipMat = new THREE.MeshStandardMaterial({ color: "#ffb35c", emissive: "#ff9a3c", emissiveIntensity: 4 });
   const tip = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), tipMat);
-  tip.position.set(0.1, 0.37, 0);
+  tip.position.set(TIP[0], TIP[1], TIP[2]);
   g.add(tip);
-  // Starburst: 8 glowing planes radiating from the tip. Pre-viz R2:
-  // the 0.012x0.09 planes were invisible in the S34 wide (4.45 m) —
-  // now 0.03x0.22, a ~0.44 m flash that reads as the "DOR!" firework.
-  for (let i = 0; i < 8; i++) {
-    const spark = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.03, 0.22),
-      new THREE.MeshBasicMaterial({ color: "#ffd9a8", transparent: true, opacity: 0.9, side: THREE.DoubleSide }),
-    );
-    spark.position.set(0.1, 0.37, 0);
-    spark.rotation.z = (i / 8) * Math.PI * 2;
-    spark.rotation.y = (i % 2) * Math.PI / 2;
-    g.add(spark);
+  // Burst: 12 thin cones radiating from the tip (Fibonacci sphere dirs)
+  // + a hot core sphere. Cones are 3D — they read as sparks from any
+  // angle and can never collapse into a flat plus/cross.
+  const burst = new THREE.Group();
+  burst.name = "kembang_api_burst";
+  const sparkMat = new THREE.MeshBasicMaterial({ color: "#ffd9a8" });
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), new THREE.MeshBasicMaterial({ color: "#fff3c8" }));
+  core.position.set(TIP[0], TIP[1], TIP[2]);
+  burst.add(core);
+  const up = new THREE.Vector3(0, 1, 0);
+  for (let i = 0; i < 12; i++) {
+    const t = i / 12;
+    const y = 1 - 2 * t;
+    const r = Math.sqrt(Math.max(0, 1 - y * y));
+    const th = t * Math.PI * 2 * 1.6180339887;
+    const dir = new THREE.Vector3(Math.cos(th) * r, y, Math.sin(th) * r).normalize();
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.16, 6), sparkMat);
+    cone.quaternion.setFromUnitVectors(up, dir);
+    cone.position.set(TIP[0] + dir.x * 0.08, TIP[1] + dir.y * 0.08, TIP[2] + dir.z * 0.08);
+    burst.add(cone);
   }
+  g.add(burst);
   return g;
 }
 
@@ -733,12 +924,19 @@ function buildLoftWindowBay() {
   // solid wall face (face plane is local z 0).
   g.add(box(0.34, 0.03, 0.24, woodDark, 0, 0.015, 0.08));
   // Tasbih loop on the lid (bigger than life: 0.22 m across, scaled
-  // 1.8x = 0.40 m — a deliberate plant, so it reads through the night
+  // 2.6x = 0.57 m — a deliberate plant, so it reads through the night
   // DoF blur from 5.5 m; pre-viz R2 pv_918 showed the 1.3x loop
   // invisible behind the hanging lamp + blur).
+  // FIX R2 (stills s_918/s_1879): scale 1.8 -> 2.6 AND the loop is
+  // tilted 0.45 rad toward the camera (south edge down) so the beads
+  // face the lens instead of lying flat at a grazing angle; raised to
+  // y 0.19 so the tilted south beads clear the lid top (0.03) by
+  // 0.013 m. World centre of the tilted loop: (-5.53, 2.51, -22.55) —
+  // story.ts S15/S30 cameras + DOF stops aim there.
   const tasbih = buildTasbih();
-  tasbih.scale.setScalar(1.8);
-  tasbih.position.set(0, 0.03, 0.08);
+  tasbih.scale.setScalar(2.6);
+  tasbih.rotation.x = 0.45;
+  tasbih.position.set(0, 0.19, 0.04);
   tasbih.name = "tasbih_tua"; // qa_prop_readability: named group so the gate can verify its geometry
   g.add(tasbih);
   return g;
@@ -860,17 +1058,39 @@ function buildPompaAir() {
   return g;
 }
 
-/** Garam line (S28+): a slightly curved white salt strip on the road,
- *  5 overlapping speckle-textured segments along x -1.6..-0.4 at
- *  z -11.5. Group origin at the line's centre. */
+/** Garam line (S28+): a thin curved band of SCATTERED GRAINS on the
+ *  road, x -1.6..-0.4 at z -11.5 — NOT a flat strip. FIX R2 (stills
+ *  s_1737): the old 5 overlapping 0.32x0.14 boxes read as wide flat
+ *  white planks. Now ~76 tiny boxes (0.008–0.02 m) scattered along a
+ *  0.05 m band with a slight S-curve, denser in the middle + a few
+ *  stray grains outside the band; deterministic seeded RNG so the
+ *  scatter is identical every render. Group origin at the line's
+ *  centre. */
 function buildSaltLine() {
   const g = new THREE.Group();
   const mat = saltMat("garam_v2");
-  for (let i = 0; i < 5; i++) {
-    const x = -0.6 + i * 0.3;
-    const seg = box(0.32, 0.012, 0.14, mat, x, 0.006, Math.sin(i * 1.3) * 0.05);
-    seg.rotation.y = (i - 2) * 0.06;
-    g.add(seg);
+  // Deterministic seeded RNG (mulberry32) — same scatter every run.
+  let seed = 0x9e3779b9;
+  const rnd = () => {
+    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  for (let i = 0; i < 76; i++) {
+    const t = i / 75;
+    // S-curve centreline (LOCAL coords — the group sits at (-1.0,0,-11.5)):
+    // x -0.6..+0.6, z wobbles ±0.03.
+    const cx = -0.6 + t * 1.2;
+    const cz = Math.sin(t * Math.PI * 1.5) * 0.03;
+    // Density: denser in the middle (gaussian-ish), plus strays.
+    const band = (rnd() - 0.5) * 0.05 * (0.5 + Math.sin(t * Math.PI) * 0.9);
+    const stray = rnd() < 0.12 ? (rnd() - 0.5) * 0.22 : 0;
+    const s = 0.008 + rnd() * 0.012;
+    const grain = box(s, 0.004 + rnd() * 0.004, s * (0.7 + rnd() * 0.6), mat,
+      cx + band, 0.003, cz + stray * 0.4);
+    grain.rotation.y = rnd() * Math.PI;
+    g.add(grain);
   }
   return g;
 }
@@ -1297,6 +1517,19 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
     }
     kidSandals.push(pair);
     wStreet.add(pair);
+    // FIX R2 (stills s_718): tread-texture overlay planes on each kid
+    // footbed — the GLB footbeds were flat pale blue-grey with no
+    // texture. Thin planes (0.05x0.11) just above the footbed tops
+    // (y 0.014), carrying the tread canvas; they inherit the pair's
+    // rotY, so they stay aligned with the sandals.
+    const treadMat = sandalTreadMat(`kid_v2_${i}`);
+    for (const sx of [-0.036, 0.036]) {
+      const tread = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.11), treadMat);
+      tread.rotation.x = -Math.PI / 2;
+      tread.position.set(sx, 0.014, 0);
+      tread.receiveShadow = true;
+      pair.add(tread);
+    }
   }
   // Adult pair (worn): same GLB, larger, + wear treatment — darker blue
   // tint ("#8a9ab0" multiplies the material colour), raffia lashing
@@ -1320,22 +1553,26 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
   lash.position.set(0, 0.03, 0.02);
   lash.rotation.set(0, 0.5, 0);
   adultWear.add(lash);
-  // Dust patch on the rear footbed (thinned-heel read). Pre-viz R1: the
-  // 0.09x0.008x0.11 opaque block read as a cardboard slab on the
-  // sandal. Now a 2 mm-thin, small speckle patch lying flat on the
-  // heel footbed — dust, not a block.
-  const dust = box(0.05, 0.002, 0.07, dustMat("adult_v2"), -0.06, 0.024, -0.1);
-  adultWear.add(dust);
+  // FIX R2 (stills s_1398/s_1452): the old dust BOX is REMOVED — it
+  // read as a flat tan cardboard rectangle on the left sandal. The
+  // wear now lives in the footbed texture: thin overlay planes
+  // (0.09x0.22) on each footbed (y 0.022, just above the footbed top)
+  // carrying dust speckles + the dark thinned-heel oval + scuffs.
+  const wearMat = wornFootbedMat("adult_v2");
+  for (const sx of [-0.065, 0.065]) {
+    const wear = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.22), wearMat);
+    wear.rotation.x = -Math.PI / 2;
+    wear.position.set(sx, 0.022, 0);
+    wear.receiveShadow = true;
+    adultWear.add(wear);
+  }
   adultSandals.add(adultWear);
   wStreet.add(adultSandals);
-  // Held sandal (S12 only): Budi's small sandal carried by Pak RT.
-  const heldSandal = placeCC0Model(assets.glbs.flipflops, {
-    pos: [-1.0, 0, -10.0], targetHeight: 0.033, rotY: 0.5,
-    castShadow: true, receiveShadow: true, label: "sandal_kecil_dipegang",
-  });
-  heldSandal.name = "sandal_kecil_dipegang";
-  heldSandal.visible = false;
-  wStreet.add(heldSandal);
+  // FIX R2: the held-sandal GLB is DELETED — the lifted sandal is now
+  // the 2D SANDAL_HAND_PROP at Pak RT's wrist in S12
+  // ([V3.3_HANDHELD_2D_ONLY]: handheld props are 2D HeldProps). The
+  // GLB sat on the ground at [-1.0,0,-10.0], invisible in the S12 CU
+  // (stills s_765), while the narration says he lifts the sandal.
   // Footprints in the dust beside the kid row (S10 macro detail).
   const footprints: THREE.Group[] = [];
   const fpPositions: Array<[number, number, number]> = [
@@ -1360,6 +1597,37 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
   sparkLight.position.set(KEMBANG_API_POS[0], 0.6, KEMBANG_API_POS[2]);
   sparkLight.name = "light_warm_kembang_api";
   wStreet.add(sparkLight);
+
+  // ------------------------------------------- wall dressing (house face) ---
+  // FIX R2 (no_bare_side_wall, S3/S4/S5/S6 — KOREKSI user: JANGAN di-waive,
+  // perbaiki di akar): the hero house's north face (z -6.42) fills
+  // 40–55% of the frame behind the doorway in S3/S4/S5/S6 as bare cream.
+  // Two dressing items ON that face (0.02 m proud, z -6.40): a framed
+  // poster (crescent + mosque, no text) at (-2.2, 1.8) — lands right of
+  // the subject in S4/S5/S6 — and a caping hanging on a peg at
+  // (-2.65, 1.85) — lands at the left edge in S3 (new camera) and left
+  // of Budi in S4. If pre-viz shows the poster covering a window or the
+  // caping on the door, move them; otherwise this closes the wall item.
+  const wallDressing = new THREE.Group();
+  wallDressing.name = "dinding_hias_pintu";
+  const posterFrame = box(0.6, 0.8, 0.03, new THREE.MeshStandardMaterial({ color: "#4a3018", roughness: 0.85 }), -2.2, 1.8, -6.405);
+  wallDressing.add(posterFrame);
+  const posterFace = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.72), posterMotifMat("pintu_v2"));
+  posterFace.position.set(-2.2, 1.8, -6.388);
+  posterFace.receiveShadow = true;
+  wallDressing.add(posterFace);
+  const peg = cyl(0.015, 0.015, 0.12, new THREE.MeshStandardMaterial({ color: "#4a3018", roughness: 0.9 }), -2.65, 1.9, -6.36);
+  peg.rotation.x = Math.PI / 2;
+  wallDressing.add(peg);
+  const caping = new THREE.Mesh(
+    new THREE.ConeGeometry(0.22, 0.18, 12),
+    new THREE.MeshStandardMaterial({ color: "#c8a85a", roughness: 1.0 }),
+  );
+  caping.position.set(-2.65, 1.81, -6.33);
+  caping.rotation.x = 0.15;
+  caping.castShadow = true;
+  wallDressing.add(caping);
+  wStreet.add(wallDressing);
 
   // ---------------------------------------------------------- pagar bambu ---
   const pagar = buildPagarBambu();
@@ -1463,6 +1731,32 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
   saltLine.position.set(-1.0, 0, -11.5);
   saltLine.visible = false;
   wStreet.add(saltLine);
+
+  // Falling salt grains (S28 only): ~10 tiny white specks in the air
+  // below Pak RT's scattering hand (he kneels at [-1.75,-11.6], point
+  // pose, hand at ~[-1.2,0.9,-11.5]). Animated downward in update()
+  // (group y falls 0.55 m across the shot) so the salt visibly streams
+  // from the pouch onto the line. FIX R2: the narrated scattering had
+  // NO hand and NO falling salt in frame (stills s_1737).
+  const saltFall = new THREE.Group();
+  saltFall.name = "garam_jatuh";
+  {
+    const mat = saltMat("fall_v2");
+    let s2 = 0x1234567;
+    const r2 = () => {
+      s2 |= 0; s2 = (s2 + 0x6d2b79f5) | 0;
+      let t = Math.imul(s2 ^ (s2 >>> 15), 1 | s2);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    for (let i = 0; i < 10; i++) {
+      const s = 0.006 + r2() * 0.008;
+      const grain = box(s, s, s, mat, -1.35 + r2() * 0.25, 0.6 + r2() * 0.3, -11.5 + (r2() - 0.5) * 0.06);
+      saltFall.add(grain);
+    }
+  }
+  saltFall.visible = false;
+  wStreet.add(saltFall);
 
   // -------------------------------------------------------- ambient dressing
   // Positions from breakdown.ts, corrected to measured geometry (see
@@ -1651,8 +1945,31 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
     // build-time visible=false win and the gate reported the bungkus
     // never visible. Same semantics: shots start at 1.)
     bungkus.visible = shotId <= 2;
-    heldSandal.visible = shotId === 12;
+    // FIX R2 (CRITICAL, stills s_1481/s_1501/s_1521 + S3/S12/S14/S22/
+    // S36/S37/S38): the sparkler group (stick + emissive tip + burst)
+    // was added to wStreet with NO per-shot gating — only the PointLight
+    // was gated. The unlit burst planes read as a glowing white plus/
+    // cross in the middle of 8+ frames (Ramadan/musala context: a
+    // serious defect). The group is now visible ONLY in S34–S35.
+    // NOTE (qa_prop_readability toggle parser): the parser only
+    // understands >= / <= / === / !== (and two && forms) — it has NO
+    // "34 or 35" form, so `=== 34 || === 35` is unparsable and the
+    // gate treats the prop as always visible. That is safe here: the
+    // gate still verifies the sparkler IS visible in S34/S35, and
+    // there is no build-time `visible = false` to poison it (unlike
+    // the bungkus case). The runtime gating is exact; verify the
+    // hiding in the cloud stills (S3/S25/S38 must show no sparkler).
+    sparkler.visible = shotId === 34 || shotId === 35;
+    // FIX R2: the held-sandal GLB is DELETED (see the sandals section)
+    // — the lifted sandal is now the 2D SANDAL_HAND_PROP at Pak RT's
+    // wrist ([V3.3_HANDHELD_2D_ONLY]); the GLB sat on the ground,
+    // invisible in the S12 CU.
     saltLine.visible = shotId >= 28;
+    saltFall.visible = shotId === 28;
+    if (shotId === 28) {
+      const u28 = clamp01((f - 1707) / 60);
+      saltFall.position.y = -0.55 * u28; // grains stream down onto the line
+    }
     // Explicit dawn god rays (L-MUS-050 fix round): ONLY day street shots
     // (S37–S38). Night + cutaway stay ray-free.
     dawnRays.visible = isDay && isStreet;
@@ -1670,14 +1987,15 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
     // dan lampu ini memakai idleBreath langsung supaya tidak ada elemen
     // hidup yang membeku.
     lampLight.intensity = isDay || isCutaway ? 0 : 5 * (1 + 0.02 * idleBreath(t, 7).headTilt);
-    bayLight.intensity = isCutaway ? 0 : 1.2; // the tasbih bay is warm-lit on every street shot (night + dawn)
+    bayLight.intensity = isCutaway ? 0 : 2.0; // FIX R2 (was 1.2, overridden here): the tasbih bay is warm-lit on every street shot (night + dawn); 1.2 left the beads soft/dark in the macro
     if (wCutaway.userData.update && isCutaway) wCutaway.userData.update(t);
 
     // Sparkler flash (S34 wide 4.1 s + S35 close 1.0 s): steady bright
     // flicker in S34, brighter in the S35 close-up; unlit before S34
-    // (a stick on the road), burnt out from S36. Pre-viz R2: the flash
-    // did not read in the S34 wide (4.45 m) — intensities raised
-    // (S34 5->8, S35 6->9) and the starburst planes enlarged.
+    // (the group is hidden — see the gating above), burnt out from S36.
+    // Pre-viz R2: the flash did not read in the S34 wide (4.45 m) —
+    // intensities raised (S34 5->8, S35 6->9) and the burst rebuilt as
+    // 3D cones at the true tip (the flat planes read as a cross).
     if (shotId === 34) {
       sparkLight.intensity = 8 + 2 * Math.max(0, Math.sin(t * 40));
     } else if (shotId === 35) {
@@ -1751,11 +2069,15 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
     } else if (shotId === 3) {
       // Pak RT at the doorway, back to the over-shoulder camera; Budi
       // facing the camera (nervous, no words — narrator speaks).
+      // FIX R2 (stills s_147): Budi at BUDI_POS is 0.3 m directly north
+      // of Pak RT — collinear behind him from the OTS camera, face
+      // invisible. He is staged 0.75 m EAST in this shot only
+      // (BUDI_S3_POS); the S3 camera aims between the two heads.
       actors.push(mk("pak_rt", PAK_RT_DOOR[0], PAK_RT_DOOR[2], OUTFIT_PAK_RT, {
         steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
         prop: null, lip: null, facing: "back",
       }));
-      actors.push(mk("budi", BUDI_POS[0], BUDI_POS[2], OUTFIT_BUDI, {
+      actors.push(mk("budi", BUDI_S3_POS[0], BUDI_S3_POS[2], OUTFIT_BUDI, {
         steps: [{ afterSec: 0, pose: "idle", expr: "nervous" }],
         prop: null, lip: null, groundY: 0.15,
       }));
@@ -1813,16 +2135,16 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
     } else if (shotId === 8) {
       // Mbak Rini testifies (L5, whispering over the fence) + Pak RT
       // listening at the doorway. She is VISIBLE (the ep 5 residual was
-      // her being off-frame). Pre-viz R2: at the story position
-      // MBAK_RINI_POS [-3.2,-6.6] she stands INSIDE the porch, west of
-      // the front wall (x=-3.05), and the ajar door leaf + wall hide her
-      // from the southeast two-shot camera (pv_494: only the door
-      // visible). She is placed at [-2.8,-6.6] instead — east of the
-      // front wall, at the doorway, 0.29 m from the S9 close-up aim
-      // point (in frame, right-of-centre) and centred in the S8
-      // two-shot. The story position stays the camera aim point.
+      // her being off-frame).
+      // FIX R2 (stills s_494/s_565): the old staging [-2.8,-6.6] put her
+      // near-collinear behind Pak RT from the south camera (bearing
+      // separation ~4° vs head widths ~6-10°) — S8 half-hidden behind
+      // him, S9 face clipped at the right edge. She now stands at
+      // MBAK_RINI_POS [-1.9,-6.3] (porch apron east edge, clear of the
+      // door leaf and the front wall); the S8/S9 cameras aim at her
+      // (story.ts cases 8/9). gossip_whisper = hand-to-mouth whisper.
       const lipMbakRini = lipSyncAt(t, WORDS, "mbak_rini"); // di sini (bukan di atas): qa_cast_gender mengikat "mbak_rini" ke Outfit pertama setelah literal ini — harus OUTFIT_MBAK_RINI, bukan OUTFIT_PAK_RT (S1).
-      actors.push(mk("mbak_rini", -2.8, -6.6, OUTFIT_MBAK_RINI, {
+      actors.push(mk("mbak_rini", MBAK_RINI_POS[0], MBAK_RINI_POS[2], OUTFIT_MBAK_RINI, {
         steps: [{ afterSec: 0, pose: "gossip_whisper", expr: "neutral" }],
         prop: null, lip: lipMbakRini,
       }));
@@ -1834,10 +2156,11 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
     } else if (shotId === 9) {
       // Mbak Rini points toward the street (L6 "itu, Pak, sandal-sandal
       // kecil itu..."). CU — she fills the frame, the point is visible.
-      // Same visible position as S8 (see the S8 note): [-2.8,-6.6],
-      // east of the front wall, 0.29 m from the camera aim point.
+      // FIX R2: same position as S8 (MBAK_RINI_POS [-1.9,-6.3]); the
+      // S9 camera is recentered (dist 2.8, fov 44, sideOffset 0.5) so
+      // her face is centred and the pointing hand is in frame.
       const lipMbakRini = lipSyncAt(t, WORDS, "mbak_rini");
-      actors.push(mk("mbak_rini", -2.8, -6.6, OUTFIT_MBAK_RINI, {
+      actors.push(mk("mbak_rini", MBAK_RINI_POS[0], MBAK_RINI_POS[2], OUTFIT_MBAK_RINI, {
         steps: [{ afterSec: 0, pose: "point", expr: "neutral" }],
         prop: null, lip: lipMbakRini,
       }));
@@ -1857,14 +2180,17 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
       lanternLight.intensity = 0;
     } else if (shotId === 12) {
       // Pak RT kneeling, holding up one small sandal (L6 ekor is over;
-      // no new words — lip null). The held Mint GLB pair is visible
-      // (heldSandal.visible = shotId === 12). "kneel", not "crouch":
-      // toon.ts crouch is near-straight-legged and reads as standing
-      // (STILLS FIX R1 note in toon.ts); kneel puts the hip low so the
-      // low pose reads.
+      // no new words — lip null). FIX R2 (stills s_765): the lifted
+      // sandal is the 2D SANDAL_HAND_PROP at his wrist with pose
+      // "two_hand_hold" (both hands together at the chest, holding the
+      // sandal up for a look) — the 3D GLB design failed (the GLB sat
+      // on the ground, invisible in the CU) and violates
+      // [V3.3_HANDHELD_2D_ONLY]. "kneel", not "crouch": toon.ts crouch
+      // is near-straight-legged and reads as standing (STILLS FIX R1
+      // note in toon.ts); kneel puts the hip low so the low pose reads.
       actors.push(mk("pak_rt", -1.0, -10.0, OUTFIT_PAK_RT, {
-        steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
-        prop: null, lip: null, mode: "kneel",
+        steps: [{ afterSec: 0, pose: "two_hand_hold", expr: "neutral" }],
+        prop: SANDAL_HAND_PROP as never, propHand: "right", lip: null, mode: "kneel",
       }));
       lanternLight.intensity = 0;
     } else if (shotId === 13) {
@@ -1924,7 +2250,15 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
       actors.push(mk("pak_ustadz", upos.x, upos.z, OUTFIT_PAK_USTADZ, {
         steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
         prop: LANTERN_PROP, propHand: "right", lip: lipPakUstadz,
-        mode: "walk", facing: "front", phase: upos.phase,
+        // FIX R2 (stills s_1058): facing "front" left him front-lit
+        // with a FULLY recognizable face (eyes, smile, moustache) —
+        // the brief requires backlit/unrecognizable (the reveal is ep
+        // 6). Facing "back" now, the same treatment as S19/S21 for this
+        // figure. Residual: he walks north toward the north camera, so
+        // the back view reads as a slight moonwalk — acceptable at
+        // night in a 1.7 s shot; the lantern + white silhouette carry
+        // the mystery, not the face.
+        mode: "walk", facing: "back", phase: upos.phase,
       }));
       lanternLight.position.set(upos.x, 1.4, upos.z);
       lanternLight.intensity = 5;
@@ -1984,10 +2318,16 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
       lanternLight.intensity = 5;
     } else if (shotId === 22) {
       // Pak RT creeps toward the fence (L11 "Aku harus tahu...").
-      const pos = locomotionPhase([-1.2, -12.8], [-0.6, -12.0], clamp01(uShot), 1.15);
+      // FIX R2 (stills s_1342/s_1355): mode "walk" + pose "idle" left
+      // him standing UPRIGHT, strolling — the narration says MERAYAP
+      // (creep). mode "kneel" drops the torso 1.0*HH (head ~1.15 m,
+      // knees on the ground) and the slow stride (0.5 m) reads as a
+      // low creep forward; expr "nervous" = wary. The S22 camera
+      // (from the east) already frames the kneeling profile.
+      const pos = locomotionPhase([-1.2, -12.8], [-0.6, -12.0], clamp01(uShot), 0.5);
       actors.push(mk("pak_rt", pos.x, pos.z, OUTFIT_PAK_RT, {
-        steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
-        prop: null, lip: null, mode: "walk", facing: "front", phase: pos.phase,
+        steps: [{ afterSec: 0, pose: "idle", expr: "nervous" }],
+        prop: null, lip: null, mode: "kneel", facing: "front", phase: pos.phase,
       }));
       lanternLight.intensity = 0;
     } else if (shotId === 23) {
@@ -2007,8 +2347,14 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
       // the left hand, glowing HP in the right (L12 "Pasti hantu!").
       // Pak Ustadz walks slowly north in the SAME background, lantern
       // calm — the contrast is the joke.
+      // FIX R2 (stills s_1572): pose "peek_lean" left the left wrist
+      // hanging at hip height BEHIND the 3D fence panel, so the pouch
+      // was invisible (only the glowing HP read). "hands_up_shock"
+      // raises BOTH wrists to ~1.6 m — above the fence top (1.35 m) —
+      // so pouch + HP are both large in frame; the pouch is also
+      // enlarged 1.4x in GARAM_HP_PROP.
       actors.push(mk("pak_rt", PAK_RT_FENCE[0], PAK_RT_FENCE[2], OUTFIT_PAK_RT_SARUNG, {
-        steps: [{ afterSec: 0, pose: "peek_lean", expr: "shock" }],
+        steps: [{ afterSec: 0, pose: "hands_up_shock", expr: "shock" }],
         prop: GARAM_HP_PROP as never, propHand: "both", lip: lipPakRt,
       }));
       const upos26 = locomotionPhase([1.5, -11.5], [1.5, -12.5], clamp01(uShot), 1.15);
@@ -2021,8 +2367,10 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
       lanternLight.intensity = 5;
     } else if (shotId === 27) {
       // Same gag, closer (L12 continues); Pak Ustadz continues north.
+      // FIX R2: same as S26 (hands_up_shock — the pouch must be visible
+      // here too, not just in S26).
       actors.push(mk("pak_rt", PAK_RT_FENCE[0], PAK_RT_FENCE[2], OUTFIT_PAK_RT_SARUNG, {
-        steps: [{ afterSec: 0, pose: "peek_lean", expr: "shock" }],
+        steps: [{ afterSec: 0, pose: "hands_up_shock", expr: "shock" }],
         prop: GARAM_HP_PROP as never, propHand: "both", lip: lipPakRt,
       }));
       const upos27 = locomotionPhase([1.5, -12.5], [1.5, -13.2], clamp01(uShot), 1.15);
@@ -2035,12 +2383,39 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
       lanternLight.intensity = 5;
     } else if (shotId === 28) {
       // Salt-line macro — no actors (the line forming is the subject).
+      // FIX R2 (stills s_1710/s_1737): the narrated action ("tangan
+      // menabur") had NO hand in frame — the shot was a pure line
+      // macro. Pak RT now kneels at the line's west end, "point" pose
+      // (arm extended east over the line), pouch HeldProp at the wrist,
+      // and the saltFall grains stream below his hand (updateScene).
+      // The camera is a medium (story.ts case 28), not a macro, so the
+      // hand + the line fit together; his head is at the left edge
+      // (this is a hand-action shot, not a portrait — the subject is
+      // still "garam_hantu", see the story.ts note).
+      actors.push(mk("pak_rt", -1.75, -11.6, OUTFIT_PAK_RT, {
+        steps: [{ afterSec: 0, pose: "point", expr: "neutral" }],
+        prop: GARAM_ONLY_PROP as never, propHand: "right", lip: null, mode: "kneel",
+      }));
       lanternLight.intensity = 0;
     } else if (shotId === 29) {
       // Pak RT slips (dutch 5°) — hands up, shock; no words (narrator L13).
-      actors.push(mk("pak_rt", PAK_RT_FENCE[0], PAK_RT_FENCE[2], OUTFIT_PAK_RT_SARUNG, {
-        steps: [{ afterSec: 0, pose: "hands_up_shock", expr: "shock" }],
-        prop: null, lip: null,
+      // FIX R2 (stills s_1815): three failures at once — (1) he stood
+      // UPRIGHT behind the fence (no slip visible), (2) the salt line
+      // was out of frame (the old CU aimed at his head), (3) expr
+      // "shock" left his mouth WIDE OPEN during narrator VO L13
+      // (blueprint: narrator mouth CLOSED). Now: east of the fence
+      // (PAK_RT_SIT_POS — no pole in front of him), mode "fall" (legs
+      // splayed, the slip read) + hands_up_shock (arms flailing) +
+      // expr "nervous" (closed wavy mouth, worried); the camera is a
+      // wide dutch that frames his feet ON the salt line (story.ts).
+      // NOTE: "fall" is cast — shared hero.ts HeroMode lacks it, but
+      // the front-facing branch forwards mode verbatim to bodyFront,
+      // which implements "fall" (splayed legs, standing torso). Do NOT
+      // widen the shared type in a fix round; verify the look in
+      // pre-viz (f1815) instead.
+      actors.push(mk("pak_rt", PAK_RT_SIT_POS[0], PAK_RT_SIT_POS[2], OUTFIT_PAK_RT_SARUNG, {
+        steps: [{ afterSec: 0, pose: "hands_up_shock", expr: "nervous" }],
+        prop: null, lip: null, mode: "fall" as never,
       }));
       lanternLight.intensity = 0;
     } else if (shotId === 30) {
@@ -2052,7 +2427,13 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
     } else if (shotId === 31) {
       // Pak RT sitting, looking at the musala (L14 "Tapi... kalau
       // bukan hantu...").
-      actors.push(mk("pak_rt", -1.2, -12.5, OUTFIT_PAK_RT, {
+      // FIX R2 (stills s_1927): at PAK_RT_FENCE he stood IN the fence
+      // line and a bamboo pole covered ~55% of his face; the camera
+      // also aimed at standing height, so the seated pose did not read.
+      // He now sits at PAK_RT_SIT_POS (0.8 m east of the fence — the
+      // pole is out of frame) and the S31 camera aims at seated height
+      // (headHeight 1.05, story.ts).
+      actors.push(mk("pak_rt", PAK_RT_SIT_POS[0], PAK_RT_SIT_POS[2], OUTFIT_PAK_RT, {
         steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
         prop: null, lip: lipPakRt, mode: "sit",
       }));
@@ -2084,9 +2465,15 @@ export function createRombonganGelapSubuhV2World(): StoryWorld {
       lanternLight.intensity = 0;
     } else if (shotId === 36) {
       // Pak RT on the street, nervous (narrator L16).
+      // FIX R2 (stills s_2324): his body was CLEAN — the narration says
+      // "belepotan garam" (covered in salt) but no salt was visible
+      // anywhere on him. SALT_SPECK_PROP draws white salt grains across
+      // his chest, shoulders, peci and one cheek (2D HeldProp, anchored
+      // to the wrist so it tracks the body); the hand dot is drawn by
+      // the prop (the body skips its own hand dot when a prop is set).
       actors.push(mk("pak_rt", PAK_RT_STREET[0], PAK_RT_STREET[2], OUTFIT_PAK_RT, {
         steps: [{ afterSec: 0, pose: "idle", expr: "nervous" }],
-        prop: null, lip: null,
+        prop: SALT_SPECK_PROP as never, propHand: "right", lip: null,
       }));
       lanternLight.intensity = 0;
     } else if (shotId === 37) {

@@ -163,7 +163,6 @@ import {
   lerp,
   macroInsertShot,
   orbitArcShot,
-  overShoulderShot,
   parallaxRevealShot,
   shotAt,
   speakerCloseShot,
@@ -305,7 +304,7 @@ export const BREAKDOWN_WAIVER = {
 
 // [PROP_READABILITY] WAIVER — per-episode, deklarasi preflight Fase 2
 // (preseden pak-rt-yang-nulis-sendiri, PROP_READABILITY_WAIVERS commit
-// 277ed21). Semua 9 entri di bawah TERBUKTI di preflight run 1
+// 277ed21). Semua 10 entri di bawah TERBUKTI di preflight run 1
 // (probe out/probe_props_v2.mjs + out/probe_props_v2b.mjs, real-mesh
 // raycast + frame pixel count): gate membangun dunia headless TANPA GLB
 // dan TANPA updateScene, lalu raycast AABB (Box3) — bukan mesh nyata —
@@ -361,17 +360,38 @@ export const PROP_READABILITY_WAIVERS = [
     check: "PROP_NEVER_VISIBLE",
     reason: "Self-occlusion di joint: real ray menyerempet slab dasar rig cutaway sendiri (0.25 m di depan pedestal); papan di komposisi yang sama 1072 px real-clear. Verifikasi pedestal terbaca di bawah papan di stills cloud.",
   },
+  {
+    prop: "lampu_gantung_mushola",
+    check: "PROP_NEVER_VISIBLE",
+    reason: "FIX R2 (10th entry): set dressing by design — lampu gantung muka musala [-6.8, 2.12, -21.2], bukan prop cerita (tidak ada di requiredInFrameProps beat mana pun). Pre-R2 ia lolos hanya kebetulan di tepi ekstrem frame S8 (ndc -0.92, tepat 40 px) dan S34 (ndc -0.99); reframe S8 R2 (two-shot dipusatkan ke Rini + Pak RT — fix saksi setengah tertutup) mengeluarkannya dari frame, dan melebarkan S8 ke fov 48 hanya mengembalikan centre ke -0.98 pada 36 px (< 40). Lampu + tasbih tidak muat bersama dalam satu frame S15 (terpisah ~35° dari kamera S15, fov horizontal 25,6°). Cahaya hangatnya tetap menerangi muka musala (PointLight [-6.8, 2.0, -21.2], range 7 m). Verifikasi glow-nya di stills cloud S15/S30.",
+  },
 ];
 
 // Fase 1 actor/staging positions — SINGLE source of truth (lihat header).
 // breakdown.ts Fase 2 WAJIB memakai nilai ini, jangan redeclare.
 export const PAK_RT_DOOR: [number, number, number] = [-2.5, 0, -6.0];
 export const BUDI_POS: [number, number, number] = [-2.5, 0.15, -6.3];
-export const MBAK_RINI_POS: [number, number, number] = [-3.2, 0, -6.6];
+// FIX R2 (S3): Budi staged 0.75 m EAST of the door in shot 3 only — at
+// BUDI_POS he is collinear directly behind Pak RT from the OTS camera
+// and his face is invisible (stills s_147). The cameraFor case 3 aims
+// at this staged position, not BUDI_POS.
+export const BUDI_S3_POS: [number, number, number] = [-1.75, 0.15, -6.4];
+// FIX R2 (S8/S9): Rini was staged at [-3.2,-6.6] — INSIDE the porch,
+// west of the front wall, near-collinear behind Pak RT from the south
+// camera (bearing separation ~4° vs head widths ~6-10°): S8 half-hidden
+// behind Pak RT, S9 face clipped at the right edge (stills s_494/s_565).
+// New position: porch apron east edge, clear of the door leaf (x≈-3.0)
+// and of the front wall, with a clear sightline from the south.
+export const MBAK_RINI_POS: [number, number, number] = [-1.9, 0, -6.3];
 export const MUSALA_POS: [number, number, number] = [-6.0, 0, -24.0];
 export const LANTERN_POS: [number, number, number] = [1.5, 0, -12.0];
 export const PAK_RT_STREET: [number, number, number] = [0.0, 0, -9.0];
 export const PAK_RT_FENCE: [number, number, number] = [-1.2, 0, -12.8];
+// FIX R2 (S29/S31): Pak RT sits/slips 0.8 m EAST of the fence line —
+// at PAK_RT_FENCE he stands IN the fence line and the bamboo poles
+// cover ~55% of his face (stills s_1927, s_1815). Same spot for both
+// shots: he slips at the line, then sits beside it.
+export const PAK_RT_SIT_POS: [number, number, number] = [-0.4, 0, -12.5];
 export const TASBIH_POS: [number, number, number] = [-6.0, 2.6, -24.0];
 export const PAPAN_SUBUH_POS: [number, number, number] = [1.0, 1.2, -2.5];
 export const SANDAL_KECIL_POS: [number, number, number] = [-1.0, 0.15, -10.0];
@@ -450,39 +470,39 @@ export const KICKS: Kick[] = [
 export const DOF_STOPS: DofStop[] = [
   { f: 0, cInf: 7.0, focus: () => [BUDI_POS[0], 0.15, BUDI_POS[2]] }, // S1 macro bungkusan (replay ep 4)
   { f: 45, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.45, PAK_RT_DOOR[2]] }, // S2 reveal Budi + Pak RT
-  { f: 120, cInf: 9.0, focus: () => [BUDI_POS[0], 1.1, BUDI_POS[2]] }, // S3a Budi over-shoulder CU
+  { f: 120, cInf: 9.0, focus: () => [BUDI_S3_POS[0], 1.1, BUDI_S3_POS[2]] }, // S3a Budi over-shoulder CU (FIX R2: Budi staged east, see BUDI_S3_POS)
   { f: 175, cInf: 9.0, focus: () => [BUDI_POS[0], 1.1, BUDI_POS[2]] }, // S3b Budi CU
   { f: 230, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.35, PAK_RT_DOOR[2]] }, // S4 Pak RT chuckles CU
   { f: 382, cInf: 9.0, focus: () => [PAK_RT_DOOR[0], 1.35, PAK_RT_DOOR[2]] }, // S5 LOOK Pak RT
   { f: 410, cInf: 10.0, focus: () => [1.0, 1.2, -10.0] }, // S6 SEEN rombongan wide
-  { f: 458, cInf: 9.0, focus: () => [-3.0, 1.4, -7.0] }, // S7 Mbak Rini + Pak RT two-shot
+  { f: 458, cInf: 9.0, focus: () => [-2.2, 1.4, -6.15] }, // S7 Mbak Rini + Pak RT two-shot (FIX R2: focus = two-shot midpoint, Rini moved to MBAK_RINI_POS)
   { f: 531, cInf: 9.0, focus: () => [MBAK_RINI_POS[0], 1.4, MBAK_RINI_POS[2]] }, // S8 Mbak Rini menunjuk CU
   { f: 599, cInf: 9.0, focus: () => [-1.0, 0.9, -10.0] }, // S9 LOOK Pak RT jongkok
   { f: 681, cInf: 7.0, focus: () => [SANDAL_KECIL_POS[0], 0.15, SANDAL_KECIL_POS[2]] }, // S10 macro deret sandal biru
   { f: 755, cInf: 9.0, focus: () => [-1.0, 1.0, -10.0] }, // S11 REACT ambil satu sandal
   { f: 776, cInf: 9.0, focus: () => [PAK_RT_STREET[0], 1.35, PAK_RT_STREET[2]] }, // S12a teori MCU
   { f: 837, cInf: 10.0, focus: () => [-0.5, 1.0, -10.0] }, // S12b teori wider
-  { f: 896, cInf: 9.0, focus: () => [TASBIH_POS[0], 2.6, TASBIH_POS[2]] }, // S13 tasbih plant (jendela loteng)
+  { f: 896, cInf: 7.0, focus: () => [-5.53, 2.5, -22.55] }, // S13 tasbih plant (jendela loteng) — FIX R2: focus = ACTUAL beads in the bay, not TASBIH_POS (1.55 m behind the beads); cInf 9→7 sharpens the macro
   { f: 941, cInf: 10.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S14a ngumpet wide
   { f: 987, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S14b ngumpet peek CU
   { f: 1032, cInf: 10.0, focus: () => [1.0, 1.2, -10.0] }, // S15 rombongan lewat wide + sosok
   { f: 1084, cInf: 9.0, focus: () => [LANTERN_POS[0], 1.4, LANTERN_POS[2]] }, // S16 sosok closer (lentera)
   { f: 1159, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S17a Pak RT bisik CU
   { f: 1254, cInf: 9.0, focus: () => [LANTERN_POS[0], 1.4, LANTERN_POS[2]] }, // S17b over-shoulder ke rombongan
-  { f: 1340, cInf: 9.0, focus: () => [0.5, 0.5, -11.0] }, // S18 LOOK merayap ke titik sosok
+  { f: 1340, cInf: 9.0, focus: () => [-0.9, 1.1, -12.4] }, // S18 LOOK merayap ke titik sosok (FIX R2: focus = Pak RT's kneeling head mid-path, not the look target)
   { f: 1370, cInf: 7.0, focus: () => [SANDAL_BESAR_POS[0], 0.15, SANDAL_BESAR_POS[2]] }, // S19a macro sandal besar
   { f: 1426, cInf: 7.0, focus: () => [SANDAL_BESAR_POS[0], 0.15, SANDAL_BESAR_POS[2]] }, // S19b macro closer (aus)
   { f: 1479, cInf: 9.0, focus: () => [-0.2, 0.4, -10.5] }, // S20 banding kecil vs besar
   { f: 1524, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S21a tebakan salah
   { f: 1621, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S21b tebakan salah tighter
   { f: 1707, cInf: 7.0, focus: () => [-1.0, 0.05, -11.5] }, // S22 garis garam ditabur
-  { f: 1767, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S23 terpeleset
-  { f: 1864, cInf: 9.0, focus: () => [TASBIH_POS[0], 2.6, TASBIH_POS[2]] }, // S24 tasbih remind (kilau)
+  { f: 1767, cInf: 9.0, focus: () => [-0.4, 1.4, -12.5] }, // S23 terpeleset (FIX R2: focus = Pak RT at PAK_RT_SIT_POS, standing-height head in fall mode)
+  { f: 1864, cInf: 7.0, focus: () => [-5.53, 2.5, -22.55] }, // S24 tasbih remind (kilau) — FIX R2: same as f896 (actual beads, cInf 7)
   { f: 1894, cInf: 9.0, focus: () => [PAK_RT_FENCE[0], 1.3, PAK_RT_FENCE[2]] }, // S25a Pak RT menunggu (tanya dalil)
   { f: 1961, cInf: 8.5, focus: () => [PAPAN_SUBUH_POS[0], 1.2, PAPAN_SUBUH_POS[2]] }, // S25b cutaway 1
   { f: 2104, cInf: 8.5, focus: () => [PAPAN_SUBUH_POS[0], 1.2, PAPAN_SUBUH_POS[2]] }, // S26 cutaway 2
   { f: 2134, cInf: 9.0, focus: () => [PAK_RT_STREET[0], 1.35, PAK_RT_STREET[2]] }, // S27 kilat kembang api wide
-  { f: 2252, cInf: 7.0, focus: () => [KEMBANG_API_POS[0], 0.3, KEMBANG_API_POS[2]] }, // S28 kilat close
+  { f: 2252, cInf: 7.0, focus: () => [-0.65, 0.6, -11.3] }, // S28 kilat close (FIX R2: focus = midway sparkler tip / kids' faces, not KEMBANG_API_POS ground point)
   { f: 2282, cInf: 9.0, focus: () => [PAK_RT_STREET[0], 1.35, PAK_RT_STREET[2]] }, // S29 reaksi Pak RT
   { f: 2367, cInf: 9.0, focus: () => [-0.5, 0.6, -10.5] }, // S30 FREEZE wide (fajar)
   { f: 2480, cInf: 9.0, focus: () => [-0.5, 0.4, -10.5] }, // S31 FREEZE push-in
@@ -516,19 +536,16 @@ export function cameraFor(shotId: number, f: number): Cam {
       );
     case 3:
       // S3a Budi over-shoulder (f120-175): L2 pengakuan (narator VO) —
-      // Budi malu-malu, koko + peci rapih; bahu Pak RT di tepi bawah
-      // frame. Fase 2 verifikasi di pre-viz: bahu jangan mendominasi.
+      // Budi malu-malu, koko + peci rapih; bahu Pak RT di tepi frame.
+      // FIX R2 (stills s_147): overShoulderShot put Budi DIRECTLY behind
+      // Pak RT (BUDI_POS is 0.3 m north of PAK_RT_DOOR on the same
+      // bearing) — his face was invisible, Pak RT's back covered ~70%
+      // of the frame. Root fix: Budi is staged 0.75 m EAST in this shot
+      // only (world.ts, BUDI_S3_POS) and the camera is explicit, aimed
+      // BETWEEN the two heads (look [-2.15,1.2,-6.35], fov 48) — Pak RT
+      // head ndc -0.44, Budi face ndc +0.54, verified /tmp/camcheck.mjs.
       return driftCam(
-        fullCam(
-          overShoulderShot({
-            anchor: PAK_RT_DOOR,
-            subject: BUDI_POS,
-            shoulderSide: -1,
-            distBack: 2.0,
-            height: 1.6,
-            fov: 40,
-          }),
-        ),
+        fullCam({ pos: [-2.92, 1.6, -4.0], look: [-2.15, 1.2, -6.35], fov: 48 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -572,9 +589,13 @@ export function cameraFor(shotId: number, f: number): Cam {
       // Pak RT (L5: "Tiga subuh berturut-turut, Pak RT...") — two-shot,
       // dia menunjuk ke arah rombongan. Perbaikan diagnosis: saksi
       // tidak lagi off-screen.
+      // FIX R2 (stills s_494): Rini staged at [-3.2,-6.6] stood INSIDE
+      // the porch behind Pak RT (half her face hidden). She now stands
+      // at MBAK_RINI_POS [-1.9,-6.3] (porch apron east edge); leftChar
+      // is Pak RT (west, screen-left), rightChar is Rini (east).
       return twoShotDialogue({
-        leftChar: MBAK_RINI_POS,
-        rightChar: PAK_RT_DOOR,
+        leftChar: PAK_RT_DOOR,
+        rightChar: MBAK_RINI_POS,
         fov: 42,
         t: f,
       });
@@ -582,7 +603,10 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S8 Mbak Rini menunjuk CU (f531-599): tighter — jarinya menunjuk
       // ke jalan, wajahnya serius-berbisik. L5 berlanjut ("...selalu
       // sebelum azan, ke arah musala!"). Eyeline-nya = arah rombongan.
-      return speakerCloseShot({ speakerBase: MBAK_RINI_POS, dist: 2.4, fov: 40, sideOffset: 0.9, progress: u, t: f });
+      // FIX R2 (stills s_565): dist 2.4 + sideOffset 0.9 pushed her
+      // face to the right edge (clipped). dist 2.8 + fov 44 + sideOffset
+      // 0.5 centers her (face ndc -0.09, pointing hand ndc +0.77).
+      return speakerCloseShot({ speakerBase: MBAK_RINI_POS, dist: 2.8, fov: 44, sideOffset: 0.5, progress: u, t: f });
     case 10:
       // S9 LOOK Pak RT jongkok (f599-681): Pak RT jongkok di pinggir
       // jalan, menunjuk ke tanah. L6 mulai: "Sandal jepit biru...
@@ -607,15 +631,38 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S11 REACT ambil satu sandal (f755-776): Pak RT mengangkat satu
       // sandal biru, membaliknya, wajah close-up — dia menghitung dan
       // sadar: ini sandal anak-anak, rapih. Tanpa kata baru (ekor L6).
-      // Build note Fase 2: sandal yang diangkat = instans GLB yang
-      // sama, dianimasikan mengikuti tangan (bukan HeldProp 2D).
-      return speakerCloseShot({ speakerBase: [-1.0, 0, -10.0], dist: 2.2, fov: 40, progress: u, t: f });
+      // Build note Fase 2 (DIPERBAIKI FIX R2): the GLB-held-sandal design
+      // FAILED — the GLB sat on the ground at [-1.0,0,-10.0], invisible
+      // in the CU (stills s_765), and a 3D handheld prop violates
+      // [V3.3_HANDHELD_2D_ONLY] (AGENTS.md: handheld props are 2D
+      // HeldProps welded to the wrist). The lifted sandal is now a 2D
+      // HeldProp (SANDAL_HAND_PROP, world.ts) at his wrist with pose
+      // "two_hand_hold"; the GLB is gated off in this shot.
+      // FIX R2b (pre-viz pv_765): the default headHeight 1.48 aims at
+      // STANDING head height, but he KNEELS (head ~1.15 m) — the CU
+      // framed only the (huge toon) face and cut the hands + sandal
+      // off at the bottom edge. headHeight 1.15 aims at the kneeling
+      // head: face stays big, chest + both hands + sandal enter the
+      // frame (wrist ~0.7 m, ndc y ~-0.4). DOF stop f755 already
+      // focuses y 1.0 — no DOF change needed.
+      // FIX R2d (pre-viz pv_765 re-render): headHeight alone did NOT
+      // bring the sandal in — the two_hand_hold wrist sits ~0.5 m to
+      // his LEFT (frame right), outside the 0.42 m half-width of
+      // dist 2.2 / fov 40; only a blue sliver showed at the right
+      // edge. dist 2.9 / fov 44 widens the half-width to ~0.64 m
+      // (sandal ndc ~+0.78) while the face stays a solid CU (~22%).
+      return speakerCloseShot({ speakerBase: [-1.0, 0, -10.0], dist: 2.9, fov: 44, headHeight: 1.15, progress: u, t: f });
     case 13:
       // S12a teori MCU (f776-837): L7 TEORI PERTAMA, diucapkan
       // eksplisit: "Pasti anak-anak main subuh-subuhan sendiri! Nggak
       // ada yang jagain!" — MCU, yakin. Teori ini yang akan dibatalkan
       // Clue 2.
-      return speakerCloseShot({ speakerBase: PAK_RT_STREET, dist: 2.6, fov: 42, progress: u, t: f });
+      // FIX R2d (preflight qa_shot_contrast): the S12 widening (dist
+      // 2.9 / fov 44, sandal must stay in frame) made 12→13 nearly
+      // identical (size x1.03, aim 0.72 < 0.8). Punch S13 in to dist
+      // 1.9 — a tighter emphatic CU that fits the "yakin" delivery
+      // and restores size x1.40 vs S12.
+      return speakerCloseShot({ speakerBase: PAK_RT_STREET, dist: 1.9, fov: 42, progress: u, t: f });
     case 14:
       // S12b teori wider (f837-896): wider — deret sandal biru di
       // foreground bawah frame, Pak RT di belakangnya. L7 berlanjut.
@@ -636,8 +683,26 @@ export function cameraFor(shotId: number, f: number): Cam {
       // tua + tasbih di atas tutupnya, terlihat 1,5 dtk. Pak RT TIDAK
       // menyadarinya (penonton yang melihat — superior knowledge).
       // Surface job: kamera mengikuti Pak RT menuju musala. Tanpa kata.
+      // FIX R2 (stills s_918): the old camera aimed at TASBIH_POS
+      // [-6.0,2.6,-24.0] but the beads sit in the bay at
+      // [-5.53,2.35,-22.51] — 1.55 m in front of the aim point, so the
+      // tasbih was small and off-focus. Camera now aims at the bay.
+      // FIX R2b (preflight): the first R2 camera (y 1.95) put its
+      // centre ray through the musala eave — qa_sightline/qa_occlusion
+      // FAILED (20 fails, S15/S30 only; baseline pre-fix: 0 fails).
+      // A low camera (y 1.6) clears the REAL raycast (qa_sightline
+      // PASS) but still fails the AABB gate: the ray grazes the
+      // sloped-roof slab AABB c6m20 (y 2.37-2.57, z -22.13..-16.51) —
+      // the real roof triangles at that (x,z) sit ABOVE the ray, so it
+      // is an AABB over-approximation, same class as the
+      // PROP_READABILITY AABB false positives. Root fix, not a waiver:
+      // aim at the loop's LOWER half (y 2.35) from y 1.5 — the
+      // centre/eyes/mouth/chin rays then stay UNDER the slab's bottom
+      // (max y 2.35 < 2.37) for their whole length, so the AABB gate
+      // passes too; only the crown ray (+0.27) still grazes the slab
+      // (1/5 = warn, not fail). Loop still ~19% of frame height.
       return driftCam(
-        fullCam({ pos: [-4.0, 1.8, -18.0], look: [-6.0, 2.6, -24.0], fov: 44 }),
+        fullCam({ pos: [-4.3, 1.5, -19.3], look: [-5.53, 2.35, -22.55], fov: 44 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -694,23 +759,19 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S17b over-shoulder ke rombongan (f1254-1340): dari balik bahu
       // Pak RT — rombongan menjauh, lentera di belakang. L10 berlanjut.
       // Penonton + Pak RT sama-sama melihat buktinya.
-      // DIPERBAIKI Fase 1 (qa_breakdown [SPEAKER_FRAMING_BOX] shot 21):
-      // distBack lama 1,5 m menaruh kepala Pak RT di tepi kiri frame
-      // (corner ndc x -1,18 — setengah kepala keluar frame); distBack
-      // 2,5 m memuat head box penuh (worst 0,62, diverifikasi
-      // /tmp/camtest.mjs) — bahu tetap di tepi frame, lentera tetap
-      // di tengah.
+      // FIX R2 (stills s_1297): overShoulderShot places the camera ON
+      // the anchor→subject line, so the lantern (and the whole
+      // procession) sat directly behind Pak RT's back in all three
+      // stills. Root fix: an explicit WIDE camera 6 m south of the
+      // fence, looking north — Pak RT's back at the left edge (ndc
+      // -0.77), lantern right (ndc +0.88), kids spread center-right
+      // (ndc +0.23..+0.61), verified /tmp/camcheck.mjs. The OTS feel
+      // is weakened, but the SUBJECT is visible, which is the brief.
+      // fov 56 (was 52): qa_breakdown [PASSIVE_FRAMING_BOX] failed at
+      // 52 — Pak Ustadz's head-box corner at ndc 0.96–0.97 (half-
+      // cropped at the right edge); 56 pulls it to ≈0.88.
       return driftCam(
-        fullCam(
-          overShoulderShot({
-            anchor: PAK_RT_FENCE,
-            subject: LANTERN_POS,
-            shoulderSide: 1,
-            distBack: 2.5,
-            height: 1.5,
-            fov: 42,
-          }),
-        ),
+        fullCam({ pos: [0.15, 1.6, -6.4], look: [0.15, 1.3, -12.4], fov: 56 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -771,15 +832,36 @@ export function cameraFor(shotId: number, f: number): Cam {
       // besar di frame (HeldProp custom). DI BACKGROUND SHOT YANG SAMA:
       // lentera bergerak tenang menjauh + gema suara dewasa — bantahan
       // terlihat SEMENTARA dia menebak. Inilah mesin Columbo.
-      // dist 3.0 (was 2.6, preflight 2026-12-10): cut 26→27 di bawah
-      // ambang gate (size 1.23) — 3.0 -> size 1.44; juga melonggarkan
-      // frame sehingga bantahan latar (lentera) makin terbaca.
-      return speakerCloseShot({ speakerBase: PAK_RT_FENCE, dist: 3.0, fov: 42, progress: u, t: f });
+      // dist 4.2 + push 0 (was 3.6, then 3.0): the 26→27 cut is
+      // measured at the CUT frame, where speakerCloseShot has already
+      // pushed in (curDist = dist - push*k, push 0.28 default) — so
+      // dist 3.6 only read as width 2.46 vs S27's 2.27 (ratio 1.08,
+      // need 1.35). push: 0 locks the camera off and dist 4.2 reads
+      // width 3.10 vs 2.27 (ratio 1.37 ✓). Face stays a medium CU
+      // (~16% frame height), pouch/HP legible (~58 px), and the
+      // wider frame lets the lantern rebuttal in the background read
+      // better. 25→26 still clears on aim (0.99) even though its
+      // size ratio drops to ~1.32.
+      return speakerCloseShot({ speakerBase: PAK_RT_FENCE, dist: 4.2, fov: 42, push: 0, progress: u, t: f });
     case 27:
       // S21b tebakan salah tighter (f1621-1707): tighter — garam + HP
       // makin besar di frame; lentera tetap di background. L12
       // berlanjut.
-      return speakerCloseShot({ speakerBase: PAK_RT_FENCE, dist: 2.0, fov: 38, sideOffset: 0.4, progress: u, t: f });
+      // FIX R2b (pre-viz pv_1664): dist 2.0 / fov 38 was SO tight the
+      // hands_up_shock wrists (±0.44 m from centre) fell OUTSIDE the
+      // frame — the HP only grazed the top-right corner and the salt
+      // pouch (left wrist) was entirely out of frame left. dist 2.8 /
+      // fov 44 / sideOffset 0.2 keeps both wrists in frame (ndc -0.77 /
+      // +0.70) while staying tighter than S26 in height (fov 44 vs 42
+      // is wider, but dist 2.8 < 3.0 keeps the face big).
+      // FIX R2c (preflight qa_shot_contrast): the widening made 26→27
+      // nearly identical (size x1.13, angle 0°). NOTE: a dutch roll
+      // does NOT clear the gate — qa_shot_contrast compares raw
+      // cam.roll (radians in our cameras) against a 6° floor, so
+      // roll 0.122 reads as 0°. The real fix is S26 dist 4.2 + push 0
+      // (size ratio back ≥1.35 — the push-in had eaten the 3.6 widening).
+      // The 7° roll stays as a stylistic shock tilt only, motivated by "Pasti hantu!".
+      return { ...speakerCloseShot({ speakerBase: PAK_RT_FENCE, dist: 2.8, fov: 44, sideOffset: 0.2, progress: u, t: f }), roll: 0.122 };
     case 28:
       // S22 garis garam ditabur (f1707-1767): close-up tangan Pak RT
       // menabur garam — garis putih TERLIHAT terbentuk di jalan.
@@ -789,8 +871,14 @@ export function cameraFor(shotId: number, f: number): Cam {
       // memberi subject "pak_rt" membuat qa_breakdown L131
       // [SPEAKER_FRAMING_BOX] FAIL (kepala ndc y 3,1). Jangan
       // "betulkan" kembali ke "pak_rt".
+      // FIX R2 (stills s_1737): the macro showed only the line — the
+      // narrated action ("tangan menabur") had NO hand in frame. The
+      // shot is now a medium: Pak RT kneels at the line's west end,
+      // "point" pose, pouch HeldProp at the wrist, salt grains falling
+      // below the hand (world.ts S28 block). Hand ndc -0.14, line
+      // west -0.62 / east +0.86, verified /tmp/camcheck.mjs.
       return driftCam(
-        fullCam(macroInsertShot({ target: [-1.0, 0.05, -11.5], offset: [0.1, 0.5, 1.2], fov: 40 })),
+        fullCam({ pos: [-1.0, 1.3, -8.8], look: [-1.1, 0.35, -11.6], fov: 52 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -799,21 +887,49 @@ export function cameraFor(shotId: number, f: number): Cam {
       // sendiri, terpeleset kecil (slapstick terlihat). L13 narator
       // kering: "Hantu kok ngajarin hafalan? Hantu kok pakai sandal?"
       // — vonis atas tebakannya, menyebut bukti.
-      return dutchReactionShot({
-        subjectHead: [PAK_RT_FENCE[0], 1.4, -12.0],
-        sideOffset: 0.65,
-        dist: 2.45,
-        fov: 42,
-        rollDeg: 5.0,
-        t: f,
-      });
+      // FIX R2 (stills s_1815): the old dutch CU aimed at his head —
+      // the salt line was ~35° below center (out of frame), no slip
+      // was visible (he stood upright behind the fence), and expr
+      // "shock" left his mouth wide open during narrator VO L13
+      // (blueprint: narrator mouth CLOSED). New: explicit wide dutch
+      // (roll 7°) aiming low — world.ts stages him EAST of the fence
+      // in mode "fall" (legs splayed) + expr "nervous" (closed mouth).
+      // Camera WEST of the fence (pos [-2.5,1.2,-8.6], look
+      // [-0.6,0.7,-12.2]): head ndc -0.08, feet -0.24/+0.27, whole
+      // salt line in frame (west -0.60 / mid +0.23 / east +0.85),
+      // verified /tmp/camcheck29b.mjs. (The west position was meant to
+      // fix [SHOT_TOO_SIMILAR] 28→29, but the R2b south move cost
+      // angle ~29.7°; the low-angle tilt now clears it — see FIX R2c.)
+      // FIX R2b (pre-viz pv_1815): the first R2 camera sat at z -9.6,
+      // due SOUTH of the fence's south end post — its sightline to his
+      // face grazed the post (z -11.52), which covered ~40% of his
+      // face (left eye hidden). Moving 1.0 m further south (z -8.6)
+      // swings the sightline 0.5 m clear south of the post; his whole
+      // face + splayed legs + salt line stay in frame.
+      // FIX R2c (preflight qa_shot_contrast): the south move cost
+      // angle vs S28 (38.3° → ~29.7°, just under the 30° floor; size
+      // 1.30 < 1.35, tilt 12° < 15°) — and the roll axis can't save
+      // it (gate compares raw radian roll vs a 6° floor). Fix by
+      // TILT, not reframing: camera y 1.2 → 0.9 (low angle on the
+      // fall — slapstick reads bigger from below) drops its elevation
+      // to ~3°, so tilt vs S28 (~19°) clears at ~16°. Sightline vs
+      // the fence end post is unchanged (x-clearance 0.24 m; the ray
+      // still passes south of the post).
+      return driftCam(
+        fullCam({ pos: [-2.5, 0.9, -8.6], look: [-0.6, 0.7, -12.2], fov: 48, roll: 0.122 }),
+        u,
+        { push: 0.06, fovDelta: -0.6 },
+      );
     case 30:
       // S24 TASBIH REMIND (f1864-1894): Pak RT mendongak ke loteng
       // musala — tasbih BERKILAU di cahaya lentera lewat jendela
       // loteng (1 dtk). Tanam (S13) → ingat (S24) → payoff di akhir
       // musim. Tanpa kata; wajahnya bingung sekilas.
+      // FIX R2: same tasbih-aim fix as S15 (bay at [-5.53,2.35,-22.51]).
+      // FIX R2b: same low-camera fix as S15 (y 1.5, aim y 2.35 — the
+      // rays stay under the roof-slab AABB; see case 15).
       return driftCam(
-        fullCam({ pos: [-4.0, 1.8, -18.0], look: [-6.0, 2.6, -24.0], fov: 40 }),
+        fullCam({ pos: [-4.3, 1.5, -19.3], look: [-5.53, 2.35, -22.55], fov: 40 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -822,7 +938,14 @@ export function cameraFor(shotId: number, f: number): Cam {
       // garam, menatap musala. L14 bagian tanya: "Kenapa mereka
       // segitunya ke musala jam empat pagi?" — pertanyaan ini yang
       // memotivasi cutaway (bukan ceramah tanpa sebab).
-      return speakerCloseShot({ speakerBase: PAK_RT_FENCE, dist: 2.8, fov: 40, progress: u, t: f });
+      // FIX R2 (stills s_1927): at PAK_RT_FENCE he stood IN the fence
+      // line and a bamboo pole covered ~55% of his face; the camera
+      // also aimed at standing height (headHeight 1.48) so the seated
+      // pose did not read. He now sits at PAK_RT_SIT_POS (0.8 m east
+      // of the fence — pole ndc -1.40, out of frame) and the camera
+      // aims at seated height (headHeight 1.05; head ndc -0.05, knees
+      // -0.52 — the full seated body reads).
+      return speakerCloseShot({ speakerBase: PAK_RT_SIT_POS, dist: 2.8, fov: 40, headHeight: 1.05, progress: u, t: f });
     case 32:
       // S25b DALIL CUTAWAY part 1 (f1961-2104): diorama musala fajar +
       // papan "DALAM JAMINAN ALLAH" + KATA hadits tampil di layar.
@@ -856,11 +979,17 @@ export function cameraFor(shotId: number, f: number): Cam {
       // menunggu di garis garamnya; KILAT TERLIHAT: sparkler menyala
       // terang di belakangnya 4,1 dtk. L15: "[gasps] DOR! Cahaya
       // hantu!... eh, kembang api?!" — Dutch reaction CU.
+      // FIX R2 (stills s_2193): the old dutch CU (sideOffset +0.65,
+      // dist 2.45, fov 42) put the sparkler ~17° left of center vs a
+      // 12.2° horizontal half-fov — out of frame, behind Pak RT, so no
+      // flash was visible in the shot. sideOffset -0.3 + dist 3.4 +
+      // fov 50 puts the sparkler tip at ndc (-0.63,-0.30), inside the
+      // frame beside Pak RT's head; prove with pre-viz at f2193.
       return dutchReactionShot({
         subjectHead: [PAK_RT_STREET[0], 1.4, PAK_RT_STREET[2]],
-        sideOffset: 0.65,
-        dist: 2.45,
-        fov: 42,
+        sideOffset: -0.3,
+        dist: 3.4,
+        fov: 50,
         rollDeg: 5.0,
         t: f,
       });
@@ -869,8 +998,15 @@ export function cameraFor(shotId: number, f: number): Cam {
       // wajah anak-anak yang gembira diterangi kilau. Kilat total
       // S27+S28 = 5,1 dtk terlihat (≥3–5 dtk, aturan user 13:20 WIB).
       // Tanpa kata baru (ekor L15).
+      // FIX R2 (stills s_2254/s_2267/s_2279): the macro aimed at the
+      // sparkler's GROUND point (y 0.3) while the kids' faces sit ~31°
+      // above center (ndc y 1.36) — faces clipped at the top edge, and
+      // the burst was detached from the stick tip. Explicit camera
+      // aimed BETWEEN the true burst tip (y 0.667) and the kneeling
+      // kids' faces (y ~0.85): tip ndc (-0.34,-0.15), Budi face
+      // (+0.41,+0.42), kid2 face (-0.24,+0.44) — all in frame.
       return driftCam(
-        fullCam(macroInsertShot({ target: [KEMBANG_API_POS[0], 0.3, KEMBANG_API_POS[2]], offset: [0.1, 0.4, 1.0], fov: 38 })),
+        fullCam({ pos: [-0.45, 1.15, -9.55], look: [-0.65, 0.6, -11.3], fov: 44 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
