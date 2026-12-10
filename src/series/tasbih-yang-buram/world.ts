@@ -1000,9 +1000,12 @@ export function createTasbihYangBuramWorld(): StoryWorld {
     } else if (shotId === 19) {
       // Kang Udin tighter (L11 berlanjut) — "Kalian percaya sama saya
       // nggak?" — menatap kamera/penonton langsung (celah kontribusi).
+      // Pose "shrug" (FIX 2026-12-11, MUS anti-laziness
+      // [ACTING_VARIETY]: bahu terangkat — pertanyaan yang menantang
+      // penonton menjawab; ArmPose riil di toon.ts, bukan string hiasan).
       const lipUdin = speechLipAt(t, WORDS, "kang_udin");
       actors.push(mk("kang_udin", KANG_UDIN_POS[0], KANG_UDIN_POS[2], OUTFIT_KANG_UDIN, {
-        steps: [{ afterSec: 0, pose: "idle", expr: "stern" }],
+        steps: [{ afterSec: 0, pose: "shrug", expr: "stern" }],
         prop: null, lip: lipUdin, facing: "front",
       }));
       actors.push(sitAdi(null));
@@ -1010,9 +1013,13 @@ export function createTasbihYangBuramWorld(): StoryWorld {
     } else if (shotId === 20 || shotId === 21) {
       // Bu Ratna di ambang pintu (L12, [snorts]) — Kang Udin OFF-SCREEN
       // (tidak staged: dia di sisi lain pintu; shots.md S20-S21).
+      // Pose "arms_crossed" (FIX 2026-12-11, MUS anti-laziness
+      // [ACTING_VARIETY]: tangan menyilang + dagu terangkat — mengejek;
+      // ArmPose riil di toon.ts). S20 medium + S21 CU sama-sama pakai
+      // pose ini (mengejek dari awal sampai akhir L12).
       const lipRatna = speechLipAt(t, WORDS, "bu_ratna");
       actors.push(mk("bu_ratna", BU_RATNA_POS[0], BU_RATNA_POS[2], OUTFIT_BU_RATNA, {
-        steps: [{ afterSec: 0, pose: "idle", expr: "smug" }],
+        steps: [{ afterSec: 0, pose: "arms_crossed", expr: "smug" }],
         prop: null, lip: lipRatna, facing: "front",
       }));
       actors.push(sitAdi(null));

@@ -388,6 +388,42 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
   title: "Tasbih yang Buram",
   locations: LOCATIONS,
   beats: STORY_BEATS,
+  // [worldContext] — WAJIB v3.1 (anti-laziness [LEDGER_REPEAT_BLOCK]:
+  // breakdown tanpa worldContext = hard FAIL di check_and_render.py).
+  // Ditambah 2026-12-11 (MUS) saat proof-stills diblokir 3 gate ini.
+  // Archetype gang_padat_kota = dunia RIIL episode ini (kontrakan
+  // sempit di gang padat — roll SitePlan #1 yang story-fit; 2 re-roll
+  // SitePlan sesudahnya hanya artefak gate set_novelty, dunia TIDAK
+  // memakai SitePlan). BUKAN kampung_jawa_pekarangan Ep1 (dunia baru
+  // tiap episode). Ledger terakhir: 'unknown' x3 (rombongan) — tidak
+  // ada pengulangan. signStylesUsed poster_kertas = surat tunggakan
+  // (paper notice di dinding barat, tekstur canvas di
+  // createSuratTunggakan — TIDAK ADA signBoardTex di interior ini).
+  worldContext: {
+    settingType: "kontrakan_sempit_siang",
+    villageArchetype: "gang_padat_kota",
+    primaryTimeMood: "siang_terang",
+    contextualStructures: [
+      "Kontrakan Adi (ruang tengah 6,0 x 5,5 m, dinding plester gelap + wainscot hijau 0,9 m, lantai ubin dingin, plafon 3,0 m) — 1 lokasi, 6 zona, interior-only",
+      "Meja tasbih sudut utara + lampu gantung di atasnya (cahaya jatuh DARI ATAS ke manik — janji 'di bawah lampu, mungkin terbaca')",
+      "Pintu kupu-tarung ganda 1,6 m + teras (S16 Kang Udin masuk, S17-S21 teras, S20-S21 Bu Ratna di ambang pintu)",
+      "Jendela atas (clerestory) barat — god ray siang masuk dari atas, bukan dari lantai",
+      "Surat tunggakan tertempel di dinding barat + jam dinding timur pukul 13:00 (sinkron worldClockTime)",
+    ],
+    cc0AssetsUsed: [
+      "mint-rubber-flip-flops (sandal Adi biru kid 0,15 m + sandal Ayah 0,27 m, CC0 terverifikasi, placeCC0Model)",
+      "clay_plaster (AmbientCG PBR, dinding plester gelap)",
+      "brown_planks_05 (AmbientCG PBR, atap teras)",
+    ],
+    newAssetsAdded: [
+      "Tasbih coklat set (33 butir kayu bertekstur + simpul tali, manik ujung BURAM — hero prop Clue 1, createTasbihKontrakan di props.ts)",
+      "Meja tasbih + lampu gantung set (hero prop, cahaya dari atas)",
+      "Keranjang kerupuk set (anyaman bertekstur — hero prop, BIBLE §3)",
+      "Surat tunggakan set (kertas berserat, poster_kertas — hero prop)",
+    ],
+    surpriseDevices: ["tasbih_macro_clue", "kang_udin_entrance_reveal", "foto_warga_refutation", "freeze_cta_fourth_wall"],
+    signStylesUsed: ["poster_kertas"],
+  },
 };
 
 // [NARRATED_ENTITIES] — P2 deklaratif (qa_mystery.mjs): menggantikan kamus

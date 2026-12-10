@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 03:26 WIB — Ep2 tasbih-yang-buram: fix round R3 (anti-laziness 3/3) + proof-stills
+
+- HEAD at writing: `302fdf3`
+
+R3 (2026-12-11): check_preflight memblokir proof-stills di 3 gate anti-laziness (BUKAN bagian preflight 41; --user-override tidak mem-bypass). Fix: (1) worldContext ditambah di breakdown.ts (settingType kontrakan_sempit_siang, archetype gang_padat_kota - dunia RIIL episode, bukan re-roll SitePlan; CC0: mint-rubber-flip-flops + clay_plaster + brown_planks_05 (keduanya dipakai world.ts: pbr preload + teras roof); signStylesUsed poster_kertas = surat tunggakan); (2) S7 kamera driftCam generik -> overShoulderShot (shot ini memang OTS sejak Fase 2; distBack 1.8 + shoulderOffset 0.15 + fov 44 setelah tuning - distBack 1.3 default menaruh kepala Adi setengah keluar frame [PASSIVE_FRAMING_BOX ndc 1.15-1.22]); (3) pose ArmPose riil: Kang Udin S19 shrug, Bu Ratna S20/S21 arms_crossed (existing: two_hand_hold S29) - total 3. Verifikasi: tsc 0 error, qa_breakdown PASS (199 waived), qa_blueprint PASS, qa_shot_contrast PASS, qa_occlusion 0 fail. Commit + push R3, lalu dispatch proof-stills.
+
 ## 2026-12-11 03:18 WIB — Ep2 tasbih-yang-buram: fix round R2 selesai, preflight 36/41
 
 - HEAD at writing: `c81db54`

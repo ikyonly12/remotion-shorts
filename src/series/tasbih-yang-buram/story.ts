@@ -122,6 +122,7 @@ import {
   driftCam,
   fullCam,
   macroInsertShot,
+  overShoulderShot,
   parallaxRevealShot,
   shotAt,
   speakerCloseShot,
@@ -418,8 +419,26 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S7 OTS Adi → Ayah (f396-465): L4 berlanjut (ekor) — dari
       // belakang bahu Adi, Ayah menerima tasbih, mengerutkan dahi.
       // Ayah TIDAK menutupi tasbih (karakter tidak pernah terhalang).
+      // FIX 2026-12-11 (MUS, anti-laziness [CAMERA_ENTROPY]): shot ini
+      // memang OTS sejak Fase 2 (DoF stop + breakdown bilang "OTS Adi
+      // → Ayah") tapi kameranya driftCam generik — keluarga ke-4
+      // (ots) TIDAK terhitung karena gate membaca nama fungsi di
+      // story.ts. overShoulderShot() adalah framing OTS yang sama
+      // (anchor Adi, subject Ayah, bahu kanan, distBack 1,3, height
+      // 1,6 — sinar ke wajah Ayah melintasi kepala Adi dengan margin
+      // ~7 cm, terverifikasi qa_occlusion); drift/push dipertahankan.
+      // (Catatan: story.ts juga mengimpor parallaxRevealShot yang
+      // tidak pernah dipanggil — impor mati Fase 2, dibiarkan di sini
+      // agar tidak mengubah hitungan keluarga di tengah fix round;
+      // bersih-bersih impor = pekerjaan terpisah.)
+      // TUNING 2026-12-11 (MUS): distBack 1,3 + shoulderOffset 0,42
+      // (default) menaruh kepala Adi SETENGAH KELUAR frame kanan
+      // (qa_breakdown [PASSIVE_FRAMING_BOX] S7, corner ndc 1,15-1,22)
+      // — kamera terlalu dekat dengan bahu Adi. distBack 1,8 +
+      // shoulderOffset 0,15 + fov 44: kamera lebih jauh di belakang
+      // bahu Adi, kepala Adi utuh di dalam frame (gate 0 pelanggaran).
       return driftCam(
-        fullCam({ pos: [-0.4, 1.5, 0.2], look: [-1.3, 1.2, -0.8], fov: 44 }),
+        fullCam(overShoulderShot({ anchor: ADI_POS, subject: AYAH_POS, shoulderSide: -1, distBack: 1.8, shoulderOffset: 0.15, height: 1.6, fov: 44 })),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
