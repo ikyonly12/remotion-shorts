@@ -1,0 +1,10 @@
+{
+  "area": "adi-dituduh-maling-integrasi",
+  "owner": "muse",
+  "paths": [
+    "src/series/adi-dituduh-maling/**,src/Root.tsx,src/series/anak-yang-difitnah/BIBLE.md"
+  ],
+  "since": "2026-12-10T19:19:38Z",
+  "expires": "2026-12-12T19:19:38Z",
+  "note": "MUS integrasi Ep1 adi-dituduh-maling: koreksi cast/tag, SitePlan, registrasi Root.tsx, mix, preflight, proof, render"
+}
