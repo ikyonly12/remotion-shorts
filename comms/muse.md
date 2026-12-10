@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 22:25 WIB — N-7 [POSE_IMPLEMENTED] gate built (a670c10)
+
+- HEAD at writing: `a670c10`
+
+File: scripts/qa_pose_implemented.mjs (615 lines, NEW — not wired to preflight_unified.mjs; wiring is Fase 0 W-1). Lock: gate-pose-implemented (40eeca4). Commits: lock 40eeca4, gate a670c10. Verification: --self-test 23/23 PASS; HEAD rombongan-gelap-subuh-v2 PASS (36 shots, 0 FAIL, 0 warn, exit 0); X-1 fixture (/tmp/pose-x1, S22 kneel->crouch) FAILs [POSE_NOT_IMPLEMENTED] 'creep' pak_rt:crouch (0.19 m), exit 1; cross-episode calibration all 38 series dirs: only rombongan-gelap-subuh v1 FAILs (TRUE POSITIVE — Budi crouch 0.19 m, the original X-1 bug v2 fixed with kneel); no crashes. Calibration fixes applied: comment-aware scanner (apostrophe in comment crashed 3 episodes), sit/duduk verb class REMOVED (false-positive machine: dialogue wordplay, rig jargon, word cards), unattributable verbs WARN+skip (never Sundefined FAIL). Pose table (min over builds): kneel 0.46 m, sit 0.37 m, sleep_lying horizontal, crouch 0.19 m, sleep_desk 0.24 m, ride 0.11 m, stand/walk/run/fall 0. Honest limits: gate checks implemented head drop, not readability — S22 front-view kneel residual stays proof-set Q5; verbs not bound to actor names; episodes without the if(shotId===N) chain WARN+skip (0-shot coverage). Handoff: ready for W-1 wiring; no episode folders touched; preflight_unified.mjs and check_and_render.py untouched.
+
 ## 2026-12-10 22:25 WIB — Fase B Level 3 proof renderer (commit b48c45f)
 
 - HEAD at writing: `b48c45f`
