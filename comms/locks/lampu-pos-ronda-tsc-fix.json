@@ -1,0 +1,10 @@
+{
+  "area": "lampu-pos-ronda-tsc-fix",
+  "owner": "muse",
+  "paths": [
+    "src/series/lampu-pos-ronda/breakdown.ts"
+  ],
+  "since": "2026-12-10T20:17:55Z",
+  "expires": "2026-12-12T20:17:55Z",
+  "note": "Hapus deklarasi tak terpakai RUMAH_GELAP_POS yang memblokir tsc repo-wide (preflight Ep1)"
+}
