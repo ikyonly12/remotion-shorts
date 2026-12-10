@@ -1,0 +1,527 @@
+{
+ "slug": "biji-kurma-yang-tumbuh",
+ "method": "METODE REMAKE (rombongan-gelap-subuh-v2, commit 27bd4a2; story.ts:48-74): voice di-RESTITCH dgn gap visual Fase 1 (base 0,30-0,34 + macro 3,0 + ngumpet 2,5 + ekor cutaway 1,5 + kotak 2,0; raw gap > target dipertahankan: L3->L4 0,9907, L9->L10 0,4583); TOTAL = kata terakhir berakhir + ekor flash S35 3,0 dtk (90f). Shot di-jangkar ulang ke words.json restitched (offset Fase 1: ekor +2f / lead -8f; split mid-line = fraksi span Fase 1; silent beat = durasi Fase 1). BUKAN scale uniform.",
+ "total_frames": 2670,
+ "total_s": 89.0,
+ "total_fase1_frames": 2654,
+ "total_fase1_s": 88.47,
+ "delta_frames": 16,
+ "scale_factor": 1.006029,
+ "last_word": {
+  "word": "kalian!",
+  "end_s": 86.0142,
+  "end_f": 2580
+ },
+ "flash_tail_f": 90,
+ "wps_real": 1.73,
+ "mean_shot_s": 2.54,
+ "longest_shot": {
+  "id": 25,
+  "frames": 197
+ },
+ "silent_beats_f": {
+  "S7_macro_tunas": 89,
+  "S15_ngumpet": 75,
+  "S25_ekor_teks_setelah_L15": 46,
+  "S32_kotak_macro": 60,
+  "S35_flash_sangkar": 89
+ },
+ "lines": [
+  {
+   "line": 1,
+   "start_s": 0.4559,
+   "end_s": 3.643,
+   "start_f": 14,
+   "end_f": 109,
+   "shift_s": 0.0
+  },
+  {
+   "line": 2,
+   "start_s": 3.983,
+   "end_s": 6.8956,
+   "start_f": 119,
+   "end_f": 207,
+   "shift_s": 0.24
+  },
+  {
+   "line": 3,
+   "start_s": 7.2256,
+   "end_s": 10.3556,
+   "start_f": 217,
+   "end_f": 311,
+   "shift_s": 0.4353
+  },
+  {
+   "line": 4,
+   "start_s": 11.3463,
+   "end_s": 14.7425,
+   "start_f": 340,
+   "end_f": 442,
+   "shift_s": 0.4353
+  },
+  {
+   "line": 5,
+   "start_s": 18.0825,
+   "end_s": 21.6778,
+   "start_f": 542,
+   "end_f": 650,
+   "shift_s": 3.6553
+  },
+  {
+   "line": 6,
+   "start_s": 22.0078,
+   "end_s": 25.1721,
+   "start_f": 660,
+   "end_f": 755,
+   "shift_s": 3.9053
+  },
+  {
+   "line": 7,
+   "start_s": 25.5121,
+   "end_s": 27.9104,
+   "start_f": 765,
+   "end_f": 837,
+   "shift_s": 4.1453
+  },
+  {
+   "line": 8,
+   "start_s": 28.2404,
+   "end_s": 31.0514,
+   "start_f": 847,
+   "end_f": 932,
+   "shift_s": 4.3953
+  },
+  {
+   "line": 9,
+   "start_s": 33.8914,
+   "end_s": 36.5242,
+   "start_f": 1017,
+   "end_f": 1096,
+   "shift_s": 6.9853
+  },
+  {
+   "line": 10,
+   "start_s": 36.9825,
+   "end_s": 40.9025,
+   "start_f": 1109,
+   "end_f": 1227,
+   "shift_s": 6.9853
+  },
+  {
+   "line": 11,
+   "start_s": 41.2425,
+   "end_s": 44.2554,
+   "start_f": 1237,
+   "end_f": 1328,
+   "shift_s": 7.1253
+  },
+  {
+   "line": 12,
+   "start_s": 44.5854,
+   "end_s": 47.6249,
+   "start_f": 1338,
+   "end_f": 1429,
+   "shift_s": 7.2053
+  },
+  {
+   "line": 13,
+   "start_s": 47.9549,
+   "end_s": 53.2616,
+   "start_f": 1439,
+   "end_f": 1598,
+   "shift_s": 7.3553
+  },
+  {
+   "line": 14,
+   "start_s": 53.6016,
+   "end_s": 56.9585,
+   "start_f": 1608,
+   "end_f": 1709,
+   "shift_s": 7.5753
+  },
+  {
+   "line": 15,
+   "start_s": 57.2885,
+   "end_s": 61.7052,
+   "start_f": 1719,
+   "end_f": 1851,
+   "shift_s": 7.7853
+  },
+  {
+   "line": 16,
+   "start_s": 63.5252,
+   "end_s": 71.4232,
+   "start_f": 1906,
+   "end_f": 2143,
+   "shift_s": 9.3853
+  },
+  {
+   "line": 17,
+   "start_s": 71.7632,
+   "end_s": 75.5373,
+   "start_f": 2153,
+   "end_f": 2266,
+   "shift_s": 9.5253
+  },
+  {
+   "line": 18,
+   "start_s": 75.8673,
+   "end_s": 79.5378,
+   "start_f": 2276,
+   "end_f": 2386,
+   "shift_s": 9.7353
+  },
+  {
+   "line": 19,
+   "start_s": 81.8778,
+   "end_s": 86.0142,
+   "start_f": 2456,
+   "end_f": 2580,
+   "shift_s": 11.9553
+  }
+ ],
+ "shots": [
+  {
+   "id": 1,
+   "a": 0,
+   "b": 119,
+   "dur_f": 119,
+   "fase1_a": 0,
+   "fase1_b": 70
+  },
+  {
+   "id": 2,
+   "a": 119,
+   "b": 163,
+   "dur_f": 44,
+   "fase1_a": 70,
+   "fase1_b": 115
+  },
+  {
+   "id": 3,
+   "a": 163,
+   "b": 218,
+   "dur_f": 55,
+   "fase1_a": 115,
+   "fase1_b": 172
+  },
+  {
+   "id": 4,
+   "a": 218,
+   "b": 313,
+   "dur_f": 95,
+   "fase1_a": 172,
+   "fase1_b": 272
+  },
+  {
+   "id": 5,
+   "a": 313,
+   "b": 362,
+   "dur_f": 49,
+   "fase1_a": 272,
+   "fase1_b": 305
+  },
+  {
+   "id": 6,
+   "a": 362,
+   "b": 444,
+   "dur_f": 82,
+   "fase1_a": 305,
+   "fase1_b": 397
+  },
+  {
+   "id": 7,
+   "a": 444,
+   "b": 533,
+   "dur_f": 89,
+   "fase1_a": 397,
+   "fase1_b": 487
+  },
+  {
+   "id": 8,
+   "a": 533,
+   "b": 594,
+   "dur_f": 61,
+   "fase1_a": 487,
+   "fase1_b": 545
+  },
+  {
+   "id": 9,
+   "a": 594,
+   "b": 652,
+   "dur_f": 58,
+   "fase1_a": 545,
+   "fase1_b": 600
+  },
+  {
+   "id": 10,
+   "a": 652,
+   "b": 712,
+   "dur_f": 60,
+   "fase1_a": 600,
+   "fase1_b": 690
+  },
+  {
+   "id": 11,
+   "a": 712,
+   "b": 757,
+   "dur_f": 45,
+   "fase1_a": 690,
+   "fase1_b": 759
+  },
+  {
+   "id": 12,
+   "a": 757,
+   "b": 839,
+   "dur_f": 82,
+   "fase1_a": 759,
+   "fase1_b": 849
+  },
+  {
+   "id": 13,
+   "a": 839,
+   "b": 901,
+   "dur_f": 62,
+   "fase1_a": 849,
+   "fase1_b": 920
+  },
+  {
+   "id": 14,
+   "a": 901,
+   "b": 934,
+   "dur_f": 33,
+   "fase1_a": 920,
+   "fase1_b": 958
+  },
+  {
+   "id": 15,
+   "a": 934,
+   "b": 1009,
+   "dur_f": 75,
+   "fase1_a": 958,
+   "fase1_b": 1033
+  },
+  {
+   "id": 16,
+   "a": 1009,
+   "b": 1101,
+   "dur_f": 92,
+   "fase1_a": 1033,
+   "fase1_b": 1111
+  },
+  {
+   "id": 17,
+   "a": 1101,
+   "b": 1171,
+   "dur_f": 70,
+   "fase1_a": 1111,
+   "fase1_b": 1180
+  },
+  {
+   "id": 18,
+   "a": 1171,
+   "b": 1229,
+   "dur_f": 58,
+   "fase1_a": 1180,
+   "fase1_b": 1237
+  },
+  {
+   "id": 19,
+   "a": 1229,
+   "b": 1329,
+   "dur_f": 100,
+   "fase1_a": 1237,
+   "fase1_b": 1326
+  },
+  {
+   "id": 20,
+   "a": 1329,
+   "b": 1398,
+   "dur_f": 69,
+   "fase1_a": 1326,
+   "fase1_b": 1395
+  },
+  {
+   "id": 21,
+   "a": 1398,
+   "b": 1431,
+   "dur_f": 33,
+   "fase1_a": 1395,
+   "fase1_b": 1428
+  },
+  {
+   "id": 22,
+   "a": 1431,
+   "b": 1512,
+   "dur_f": 81,
+   "fase1_a": 1428,
+   "fase1_b": 1520
+  },
+  {
+   "id": 23,
+   "a": 1512,
+   "b": 1600,
+   "dur_f": 88,
+   "fase1_a": 1520,
+   "fase1_b": 1620
+  },
+  {
+   "id": 24,
+   "a": 1600,
+   "b": 1700,
+   "dur_f": 100,
+   "fase1_a": 1620,
+   "fase1_b": 1720
+  },
+  {
+   "id": 25,
+   "a": 1700,
+   "b": 1897,
+   "dur_f": 197,
+   "fase1_a": 1720,
+   "fase1_b": 1870
+  },
+  {
+   "id": 26,
+   "a": 1897,
+   "b": 2025,
+   "dur_f": 128,
+   "fase1_a": 1870,
+   "fase1_b": 1970
+  },
+  {
+   "id": 27,
+   "a": 2025,
+   "b": 2145,
+   "dur_f": 120,
+   "fase1_a": 1970,
+   "fase1_b": 2063
+  },
+  {
+   "id": 28,
+   "a": 2145,
+   "b": 2215,
+   "dur_f": 70,
+   "fase1_a": 2063,
+   "fase1_b": 2140
+  },
+  {
+   "id": 29,
+   "a": 2215,
+   "b": 2268,
+   "dur_f": 53,
+   "fase1_a": 2140,
+   "fase1_b": 2199
+  },
+  {
+   "id": 30,
+   "a": 2268,
+   "b": 2330,
+   "dur_f": 62,
+   "fase1_a": 2199,
+   "fase1_b": 2280
+  },
+  {
+   "id": 31,
+   "a": 2330,
+   "b": 2388,
+   "dur_f": 58,
+   "fase1_a": 2280,
+   "fase1_b": 2358
+  },
+  {
+   "id": 32,
+   "a": 2388,
+   "b": 2448,
+   "dur_f": 60,
+   "fase1_a": 2358,
+   "fase1_b": 2418
+  },
+  {
+   "id": 33,
+   "a": 2448,
+   "b": 2522,
+   "dur_f": 74,
+   "fase1_a": 2418,
+   "fase1_b": 2500
+  },
+  {
+   "id": 34,
+   "a": 2522,
+   "b": 2581,
+   "dur_f": 59,
+   "fase1_a": 2500,
+   "fase1_b": 2565
+  },
+  {
+   "id": 35,
+   "a": 2581,
+   "b": 2670,
+   "dur_f": 89,
+   "fase1_a": 2565,
+   "fase1_b": 2654
+  }
+ ],
+ "kicks_retimed": [
+  {
+   "t_f": 35,
+   "t_s": 1.17,
+   "note": "k1 'Ternyata... Pak Ustadz?!' — L1 start +21f (Fase 1 f31); S1 tanpa dissolve masuk"
+  },
+  {
+   "t_f": 736,
+   "t_s": 24.53,
+   "note": "k2 'patok batas!' — L6 end -19f (Fase 1 f738); cek > S11.a+8 (dissolve masuk S11)"
+  },
+  {
+   "t_f": 1130,
+   "t_s": 37.67,
+   "note": "k3 'Eh, nggak' — L10 start +21f (Fase 1 f1140); cek > S17.a+12 (dissolve masuk S17)"
+  }
+ ],
+ "dof_stops_f": [
+  0,
+  119,
+  163,
+  218,
+  313,
+  362,
+  444,
+  533,
+  594,
+  652,
+  712,
+  757,
+  839,
+  901,
+  934,
+  1009,
+  1101,
+  1171,
+  1229,
+  1329,
+  1398,
+  1431,
+  1512,
+  1600,
+  1700,
+  1897,
+  2025,
+  2145,
+  2215,
+  2268,
+  2330,
+  2388,
+  2448,
+  2522,
+  2581
+ ],
+ "notes_for_coordinator": [
+  "TOTAL 2670f (89,00 dtk) — +16f vs estimasi Fase 1, BUKAN lebih pendek: durasi line RIIL ~sama dgn estimasi (69,77 vs 70,08 dtk); selisih 14,41 dtk voice mentah vs TOTAL Fase 1 itu beat visual sunyi yg SENGAJA (macro 3,0 + ngumpet 2,5 + ekor cutaway 1,5 + kotak 2,0 + flash 3,0 + base), BUKAN voice lebih cepat. Versi pendek 2312f (kata terakhir + flash saja, tanpa restitch) akan menghancurkan beat itu (macro S7 jadi ~4f) — JANGAN dipakai.",
+  "WPS riil 1,73 (waiver di story.ts bilang 1,81 estimasi — perbarui ke 1,73 saat terapkan retime).",
+  "Mean shot 2,54 dtk — DALAM band channel 2,5-3,0 (remake 2,26 FAIL [CHANNEL_PACING]; episode ini LOLOS).",
+  "Shot terpanjang S25 197f (6,57 dtk, cutaway orbit + teks hadits ditahan — ekor teks 46f setelah L15, sama dgn Fase 1).",
+  "WORDS di story.ts = words.json restitched (file sudah di-overwrite); TOTAL/SHOTS/KICKS/DOF di atas yg diterapkan ke story.ts.",
+  "voice.wav sudah di-restitch ke 89,00 dtk (== TOTAL); mix.wav dibangun dari voice restitched ini."
+ ]
+}

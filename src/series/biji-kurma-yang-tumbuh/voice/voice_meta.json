@@ -1,0 +1,397 @@
+{
+ "engine": "elevenlabs",
+ "model": "eleven_multilingual_v2",
+ "direction_version": 2,
+ "config_sha": "86137470d4f5ceaeb0379f67b1ac04724ea0aa64fff7e29dc0f548a9f655c8f3",
+ "lines_sha": "b88585bc5edec390a1e251c8dac4eeb96839c28265aade79ad9e696b58b1e828",
+ "generated_at": "2026-12-10T15:22:35.890409+00:00",
+ "pronounced_as": [
+  "Pak Er-Te ngumpet semalaman... lalu ketiduran.",
+  "Pak Er-Te menanam biji keempat sendiri, di samping tiga tunas Budi."
+ ],
+ "lines": [
+  {
+   "line": 0,
+   "speaker": "pak_rt",
+   "voice": "id_bapak_tegas",
+   "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+   "model": "eleven_v3",
+   "emotion": "panic",
+   "energy": 4,
+   "pace": "fast",
+   "intent": "Hook detik 1-2: REPLAY fajar pecah + sosok berlantera membuka lenteranya — Pak RT sadar itu Pak Ustadz (jawaban remake dibuka DALAM GAMBAR).",
+   "pause_before": 0.05,
+   "beats": [],
+   "tags": [
+    "gasps"
+   ],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 1,
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+   "model": "eleven_multilingual_v2",
+   "emotion": "neutral_narration",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Callback tebakan penonton (tanpa nama): kemarin banyak yang nebak hantu — ternyata Pak Ustadz.",
+   "pause_before": 0.1,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.78,
+    "style": 0.22,
+    "speed": 1.12,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "line": 2,
+   "speaker": "pak_rt",
+   "voice": "id_bapak_tegas",
+   "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+   "model": "eleven_v3",
+   "emotion": "amused",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Komedi + arc: Pak RT malu campur ketawa sama diri sendiri — garam yang dia siapkan ternyata buat guru ngaji.",
+   "pause_before": 0.1,
+   "beats": [],
+   "tags": [
+    "chuckles"
+   ],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 3,
+   "speaker": "pak_rt",
+   "voice": "id_bapak_tegas",
+   "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+   "model": "eleven_v3",
+   "emotion": "panic",
+   "energy": 4,
+   "pace": "fast",
+   "intent": "Hook misteri baru: Pak RT pulang dari musala, berhenti — tiga tunas hijau berbaris rapih di depan musala.",
+   "pause_before": 0.05,
+   "beats": [],
+   "tags": [
+    "gasps"
+   ],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 4,
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+   "model": "eleven_multilingual_v2",
+   "emotion": "curious",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Clue 1 (look → seen → react): tiga tunas + tali rafia warna-warni — penonton kenal rafia itu dari ep 4 SEBELUM Pak RT sadar.",
+   "pause_before": 0.12,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.42,
+    "similarity_boost": 0.78,
+    "style": 0.32,
+    "speed": 1.1,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "line": 5,
+   "speaker": "pak_rt",
+   "voice": "id_bapak_tegas",
+   "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+   "model": "eleven_v3",
+   "emotion": "authority",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "TEBAKAN SALAH Pak RT, diucapkan eksplisit supaya bisa dibantah gambar: patok batas = ada yang ngerebut tanah musala.",
+   "pause_before": 0.08,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 6,
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+   "model": "eleven_multilingual_v2",
+   "emotion": "neutral_narration",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Petunjuk pendukung: tanah basah tiap pagi sebelum Subuh — ada yang nyiram diam-diam.",
+   "pause_before": 0.1,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.78,
+    "style": 0.22,
+    "speed": 1.12,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "line": 7,
+   "speaker": "pak_rt",
+   "voice": "id_bapak_tegas",
+   "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+   "model": "eleven_v3",
+   "emotion": "authority",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Komedi detektif tanah: Pak RT interogasi tanah, ngukur tunas pakai jari + meteran, lalu pasang jebakan ngumpet semalaman.",
+   "pause_before": 0.08,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 8,
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+   "model": "eleven_multilingual_v2",
+   "emotion": "deadpan",
+   "energy": 2,
+   "pace": "slow",
+   "intent": "Komedi try/fail: jebakan ngumpet semalaman gagal dengan cara paling manusiawi — dia ketiduran.",
+   "pause_before": 0.25,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.64,
+    "similarity_boost": 0.78,
+    "style": 0.06,
+    "speed": 0.968,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "line": 9,
+   "speaker": "pak_rt",
+   "voice": "id_bapak_tegas",
+   "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+   "model": "eleven_v3",
+   "emotion": "amused",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "ARC BEAT: dia bawa garam lagi dari kebiasaan — lalu BERHENTI SENDIRI. Bukan hantu. Tanaman. Garam turun, tawa naik.",
+   "pause_before": 0.1,
+   "beats": [],
+   "tags": [
+    "chuckles"
+   ],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 10,
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+   "model": "eleven_multilingual_v2",
+   "emotion": "wonder_awe",
+   "energy": 2,
+   "pace": "slow",
+   "intent": "Bantahan terlihat: yang datang bukan orang dewasa — Budi dengan botol air mineral bekas, tutupnya dilubangi.",
+   "pause_before": 0.2,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.52,
+    "similarity_boost": 0.78,
+    "style": 0.26,
+    "speed": 0.968,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "line": 11,
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+   "model": "eleven_multilingual_v2",
+   "emotion": "realization",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Clue 2 MEREFRAME Clue 1: rafia = tali bungkusan kurma Budi — bukan patok batas, melainkan hadiah yang ditanam.",
+   "pause_before": 0.25,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.4,
+    "similarity_boost": 0.78,
+    "style": 0.42,
+    "speed": 1.06,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "line": 12,
+   "speaker": "pak_ustadz",
+   "voice": "id_sesepuh_jawa",
+   "voice_id": "dgTSn4AlkvZkqa3gYPpC",
+   "model": "eleven_v3",
+   "emotion": "elder_wise",
+   "energy": 2,
+   "pace": "slow",
+   "intent": "Kalimat penutup Pak Ustadz: Rajab itu bulan menanam — dan sebulan ini kampung sudah menanam. Pelan, berat, bijak.",
+   "pause_before": 0.18,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 13,
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+   "model": "eleven_multilingual_v2",
+   "emotion": "explain_calm",
+   "energy": 2,
+   "pace": "slow",
+   "intent": "Dalil Cutaway bag. 1 (61,4% runtime, di luar posisi Clue 2): HR Muslim 1631 — amal manusia terputus kecuali tiga. Narasi v2 tenang, teks hadits ditahan di layar.",
+   "pause_before": 0.12,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.58,
+    "similarity_boost": 0.78,
+    "style": 0.14,
+    "speed": 1.005,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "line": 14,
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+   "model": "eleven_multilingual_v2",
+   "emotion": "explain_calm",
+   "energy": 2,
+   "pace": "slow",
+   "intent": "Dalil Cutaway bag. 2: tiga perkara yang terus mengalir — sedekah jariyah, ilmu yang bermanfaat, anak saleh yang mendoakan.",
+   "pause_before": 0.12,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.58,
+    "similarity_boost": 0.78,
+    "style": 0.14,
+    "speed": 1.005,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "line": 15,
+   "speaker": "pak_rt",
+   "voice": "id_bapak_tegas",
+   "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+   "model": "eleven_v3",
+   "emotion": "rueful",
+   "energy": 2,
+   "pace": "slow",
+   "intent": "Arc Pak RT selesai: dari 'nyari ritual' jadi menanam sendiri — ritualnya ya ini: nanam, tiap hari, diam-diam.",
+   "pause_before": 0.22,
+   "beats": [],
+   "tags": [
+    "sighs"
+   ],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 16,
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+   "model": "eleven_multilingual_v2",
+   "emotion": "tender_soft",
+   "energy": 2,
+   "pace": "slow",
+   "intent": "Beat perubahan karakter (visual): Pak RT menanam biji keempat sendiri, di samping tiga tunas Budi.",
+   "pause_before": 0.2,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.6,
+    "similarity_boost": 0.78,
+    "style": 0.16,
+    "speed": 0.95,
+    "use_speaker_boost": true
+   }
+  },
+  {
+   "line": 17,
+   "speaker": "pak_rt",
+   "voice": "id_bapak_tegas",
+   "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+   "model": "eleven_v3",
+   "emotion": "curious",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Petunjuk kotak loteng (BARU, bukan ulangan): gembok MENGKILAP + kapur '8 FEB' — Pak RT menengadah, membaca, bertanya. Kotak TIDAK dibuka.",
+   "pause_before": 0.12,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.5
+   }
+  },
+  {
+   "line": 18,
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+   "model": "eleven_multilingual_v2",
+   "emotion": "curious",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "CTA SATU pertanyaan yang menyebut bukti (tiga biji → tiga tunas → biji keempat). Tanpa fakta baru. Flash sangkar datang SETELAH line ini.",
+   "pause_before": 0.12,
+   "beats": [],
+   "tags": [],
+   "settings": {
+    "stability": 0.42,
+    "similarity_boost": 0.78,
+    "style": 0.32,
+    "speed": 1.1,
+    "use_speaker_boost": true
+   }
+  }
+ ],
+ "restitch": {
+  "method": "remake (commit 27bd4a2): raw 74,06 dtk -> restitch dgn gap visual Fase 1 (base 0,30-0,34 + macro 3,0 + ngumpet 2,5 + ekor cutaway 1,5 + kotak 2,0; raw gap > target dipertahankan: L3->L4 0,9907, L9->L10 0,4583)",
+  "total_s": 89.0,
+  "total_frames": 2670,
+  "last_word_end_s": 86.0142,
+  "voice_wav_s": 89.0,
+  "wps_real": 1.73,
+  "done_at": "2026-12-10T15:43:39.737078+00:00",
+  "agent": "muse"
+ }
+}

@@ -1,0 +1,139 @@
+{
+ "_note": "POST-VOICE 2026-12-10 (Fase 2 voice+mix, take 1 + restitch gap visual Fase 1). Pagi fajar->pagi terang (bukan subuh gelap): bed ambience burung pagi 0-89,0; kokok ayam jauh di S15 ngumpet (fajar naik di dalam shot). Kicau jam 3 pagi S35 flash (86,03-89,00): korus burung menonjol gain -14 di atas bed -20. Waktu SFX dipetakan ke kata di words.json RESTITCHED (take final). Music bed investigative_pulse (misteri/detektif Pak RT, kontinuitas remake), seed beda (913 vs 512 remake) supaya notasi tidak sama persis. SEMUA SFX CC0 (file lokal terverifikasi di public/sfx/LICENSES.md; langkah ngumpet + siram air + pop/thud = prosedural sfx_gen.py, lisensi-free). Tanpa bedug (motif bedug = episode berikut, bukan di sini).",
+ "slug": "biji-kurma-yang-tumbuh",
+ "title": "Biji Kurma yang Tumbuh (Penutup Rajab)",
+ "duration": 89.0,
+ "target_lufs": -14.2,
+ "seed": 913,
+ "music": {
+  "genre": "investigative_pulse",
+  "bpm": 100,
+  "duck_db": -5.5,
+  "sections": [
+   {
+    "start": 0.0,
+    "end": 3.643,
+    "energy": "hook"
+   },
+   {
+    "start": 3.643,
+    "end": 14.7425,
+    "energy": "groove"
+   },
+   {
+    "start": 14.7425,
+    "end": 36.5242,
+    "energy": "tense"
+   },
+   {
+    "start": 36.5242,
+    "end": 53.2616,
+    "energy": "groove"
+   },
+   {
+    "start": 53.2616,
+    "end": 75.5373,
+    "energy": "peak"
+   },
+   {
+    "start": 75.5373,
+    "end": 89.0,
+    "energy": "payoff"
+   }
+  ]
+ },
+ "sfx": [
+  {
+   "t": 0.0,
+   "dur": 89.0,
+   "file": "public/sfx/ambience/amb_birds_morning.ogg",
+   "gain_db": -20.0,
+   "kind": "ambience",
+   "loop": true,
+   "fade_in": 1.5,
+   "note": "Bed ambience pagi (burung), 0-89,0 — fajar->pagi terang, episode pagi — CC0"
+  },
+  {
+   "t": 31.13,
+   "clip_dur": 2.0,
+   "file": "public/sfx/ambience/amb_rooster_far.ogg",
+   "gain_db": -18.0,
+   "kind": "rooster",
+   "note": "Kokok ayam jauh, penanda fajar naik di dalam shot ngumpet S15 (sunyi 2,5 dtk) — CC0"
+  },
+  {
+   "t": 3.643,
+   "clip_dur": 1.0,
+   "file": "public/sfx/nusantara/sting_kenong.ogg",
+   "gain_db": -14.0,
+   "kind": "kenong",
+   "note": "Punch 'Ustadz?!' (L1, kata berakhir 3,64) — CC0"
+  },
+  {
+   "t": 14.7425,
+   "clip_dur": 1.0,
+   "file": "public/sfx/nusantara/sting_kenong.ogg",
+   "gain_db": -14.0,
+   "kind": "kenong",
+   "note": "Punch misteri 'ini?!' (L4, kata berakhir 14,74) — CC0"
+  },
+  {
+   "t": 25.1721,
+   "kind": "pop",
+   "gain_db": -14.0,
+   "note": "Pop komedi teori salah 'batas!' (L6, kata berakhir 25,17) — prosedural"
+  },
+  {
+   "t": 36.5242,
+   "kind": "thud",
+   "gain_db": -18.0,
+   "note": "Terkulai pelan 'ketiduran.' (L9 deadpan, kata berakhir 36,52) — prosedural"
+  },
+  {
+   "t": 31.43,
+   "kind": "step",
+   "seed": 7,
+   "gain_db": -16.0,
+   "note": "Langkah Pak RT merapikan posisi ngumpet, beat sunyi S15 — prosedural"
+  },
+  {
+   "t": 32.23,
+   "kind": "step",
+   "seed": 8,
+   "gain_db": -16.0,
+   "note": "Langkah Pak RT merapikan posisi ngumpet, beat sunyi S15 — prosedural"
+  },
+  {
+   "t": 41.2425,
+   "dur": 3.0,
+   "kind": "water_pour",
+   "gain_db": -16.0,
+   "note": "Budi menyiram dgn botol air (L11, 41,24-44,26) — prosedural"
+  },
+  {
+   "t": 53.6016,
+   "clip_dur": 2.0,
+   "file": "public/sfx/nusantara/sting_gong_ageng.ogg",
+   "gain_db": -14.0,
+   "kind": "gong",
+   "note": "Dalil Cutaway dibuka (L14 mulai 53,60) — CC0"
+  },
+  {
+   "t": 85.71,
+   "clip_dur": 1.5,
+   "file": "public/sfx/nusantara/sting_angklung.ogg",
+   "gain_db": -14.0,
+   "kind": "angklung",
+   "note": "Button akhir CTA 'kalian!' (L19, kata berakhir 86,01) — CC0"
+  },
+  {
+   "t": 86.03,
+   "clip_dur": 3.0,
+   "file": "public/sfx/ambience/amb_birds_morning.ogg",
+   "gain_db": -14.0,
+   "kind": "birds",
+   "note": "KICAU JAM 3 PAGI — flash S35 sangkar (86,03-89,00): korus burung menonjol, tanpa penjelasan — CC0"
+  }
+ ],
+ "voice_fx": []
+}

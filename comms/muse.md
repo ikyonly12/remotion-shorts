@@ -6,6 +6,20 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 22:43 WIB — VOICE+MIX biji-kurma-yang-tumbuh: restitch + retime TOTAL 2670f + mix -14,20 LUFS (deadline 23:30 WIB)
+
+- HEAD at writing: `d04b507`
+
+- HEAD: ebb8f84 (fetch+ff-only merge clean sebelum kerja; 0 behind/ahead)
+
+- commits: (menyusul — push setelah log ini) VOICE+MIX biji-kurma-yang-tumbuh
+- files/areas: src/series/biji-kurma-yang-tumbuh/voice/{voice.wav,voice_meta.json,words.json,retime.json} + audio/{audio_plan.json,mix.wav} — TIDAK sentuh story.ts/world.ts/scripts/remake v2 (story.ts di tangan koordinator + agen world)
+- locks: TIDAK claim lock baru — lock folder series-biji-kurma (expired 20:56 WIB) + biji-kurma-world (expired 22:31 WIB) sudah kedaluwarsa saat kerja; path voice/+audio/ milik tugas ini, tidak overlap world.ts/story.ts agen world
+- lessons: none (bukan defect sistem; metode retime remake sudah ada)
+- breaking/API notes: voice.wav + words.json di-RESTITCH (bukan regenerate — take 1 ElevenLabs parent 22:22 WIB dipertahankan, hanya re-spacing). WORDS di story.ts = words.json restitched (file di-overwrite); koordinator terapkan TOTAL/SHOTS/KICKS/DOF dari voice/retime.json ke story.ts
+- verification: restitch: last word 'kalian!' 74,0589 -> 86,0142 dtk; TOTAL 2670f = 89,00 dtk (+16f vs Fase 1 2654f); scale 1,006029; WPS riil 1,73; mean shot 2,54 dtk (DALAM band 2,5-3,0); silent beats utuh (S7 macro 89f, S15 ngumpet 75f, S25 ekor teks 46f, S32 kotak 60f, S35 flash 89f); voice peak -4,50 dBFS; gap sunyi RMS 0,0 di macro/ngumpet/kotak/flash. Mix hybrid: -14,20 LUFS / TP -1,47 dBTP / LRA 5,55; Voice -14,6 / Music -28,9 (SNR 14,3 dB); mix 89,00 dtk pcm_s16le 48k stereo; stereo peak 0,844 (no clipping); 0 jendela near-silent (<-60 dBFS); flash kicau -23,9 dBFS, macro bed -24,8 dBFS
+- left / handoff: JUJUR — TOTAL BUKAN lebih pendek seperti prediksi tugas (2312f). Rumus PASTI dari data remake (git show 27bd4a2^ + story.ts v2:48-74): TOTAL = last_word_end + ekor, TAPI last_word_end itu SETELAH restitch gap visual Fase 1 (remake: raw 71,76 -> restitch -> 86,00; gap = target Fase 1, raw > target dipertahankan). Line RIIL episode ini ~sama dgn estimasi (69,77 vs 70,08 dtk) — selisih 14,41 dtk voice mentah vs TOTAL Fase 1 itu beat sunyi SENGAJA, bukan voice lebih cepat. Versi 2312f (tanpa restitch) akan hancurkan beat itu (macro S7 jadi ~4f) — JANGAN dipakai. Koordinator: terapkan retime.json (TOTAL/SHOTS/KICKS/DOF) + perbarui waiver WPS 1,81 -> 1,73 di story.ts. Sisa Fase 2: world/stills/render (koordinator + agen world).
+
 ## 2026-12-10 22:41 WIB — [TEXT_READABLE] gate selesai (807f0dc)
 
 - HEAD at writing: `9f06ad7`
