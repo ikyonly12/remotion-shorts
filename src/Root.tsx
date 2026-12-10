@@ -37,7 +37,6 @@ import { ScratchStage2 } from "./series/scratch-stage2/ScratchStage2";
 import { ScratchStage3 } from "./series/scratch-stage3/ScratchStage3";
 import { ScratchStage5 } from "./series/scratch-stage5/ScratchStage5";
 import { ScratchSiteLab } from "./series/scratch-sitelab/ScratchSiteLab";
-import { SwallowPreview } from "./series/scratch-swallow/SwallowPreview";
 import { PaperLabFixture, PAPER_LAB_FRAMES } from "./lab/paperworld/PaperLab";
 import { PaperLabTravel, PAPER_TRAVEL_FRAMES } from "./lab/paperworld/TravelLab";
 
@@ -349,15 +348,6 @@ export const RemotionRoot: React.FC = () => {
 				id="ScratchSiteLab"
 				component={ScratchSiteLab}
 				durationInFrames={240}
-				fps={30}
-				width={1080}
-				height={1920}
-			/>
-			{/* Swallow jepit scratch (sculpted sandal preview — NOT an episode) */}
-			<Composition
-				id="SwallowPreview"
-				component={SwallowPreview}
-				durationInFrames={180}
 				fps={30}
 				width={1080}
 				height={1920}
