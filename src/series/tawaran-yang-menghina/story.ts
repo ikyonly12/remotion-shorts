@@ -166,6 +166,7 @@ import {
   Kick,
   ShotSpec,
   clamp01,
+  craneSweepShot,
   driftCam,
   fullCam,
   macroInsertShot,
@@ -265,6 +266,34 @@ export const PROP_READABILITY_WAIVERS = [
   },
 ];
 
+// [BREAKDOWN_WAIVER] — per-episode (mekanisme qa_breakdown.mjs, pola yang
+// sama dengan waiver ACTING_WPS / PROP_READABILITY di atas + preseden Ep1
+// adi-dituduh-maling story.ts:188). Audit lingkaran-XZ 2D tidak bisa
+// menyatakan: (1) etalase/bangku/petromak MENEMPEL pada warung — audit
+// radius (warung r 3,0 + etalase r 0,8 = 4,02 m) menganggap bagian yang
+// menempel sebagai tabrakan dua objek terpisah; (2) koridor jalan strip-XZ
+// tanpa ujung-z — tepi timur lot warung (x -1,8) + prop apron (keranjang,
+// kerupuk, sandal, gerobak di x -1,6..-2,2) memang DI tepi jalan (aksi
+// terjadi di tepi lot, z -10..-13), bukan di tengah carriageway; (3)
+// klaster kerupuk jatuh + sandal + keranjang yang SENGAJA di titik yang
+// sama (sandal di samping kerupuk yang dibuang — makna visual, bukan
+// tabrakan); (4) spanduk DI ATAS jalan (y 2,9) — audit XZ-only tidak
+// melihat tinggi, jadi footprint-nya "menabrak" prop di bawahnya yang
+// vertikalnya terpisah 2+ m; (5) kerupuk_disimpan DI DALAM belanjaan
+// (diselipkan di balik kain — XZ 0,08 m, sengaja); (6) amplop (y 1,0 di
+// tangan Bu Ratna) vs petromak gantung (y 2,2) — terpisah vertikal 1,2 m.
+// Kelas + props saja yang di-waive; audit tetap mengukur + melaporkan
+// semua pelanggaran. 6 pelanggaran non-XZ (SPEAKER_FRAMING x2,
+// SCRIPT_VISUAL_MATCH x3, POSE_FREEZE x1) TIDAK di-waive — diperbaiki
+// jujur di breakdown.ts (beat 1/14 tanpa speakingActor karena wide/two-
+// shot; beat 2/10/16 anchor dirapikan ke kamera riil; beat 17
+// maxSinglePoseSec 2,1).
+export const BREAKDOWN_WAIVER = {
+  reason: "Ep3 season C 2026-12-11, breakdown integrasi MUS. Audit XZ 2D tidak bisa menyatakan bagian warung yang menempel (etalase/bangku/petromak), tepi lot di tepi jalan (apron x -1,6..-2,2), klaster kerupuk+sandal+keranjang yang sengaja di satu titik, spanduk DI ATAS jalan (y 2,9), kerupuk diselipkan DI DALAM belanjaan, dan amplop vs petromak yang terpisah vertikal 1,2 m. Preseden Ep1.",
+  classes: ["CLEARANCE", "HAZARD_ZONE", "ROAD_RIGHT_OF_WAY", "SILHOUETTE"],
+  props: ["warung_sore", "etalase", "spanduk_acara", "keranjang_kerupuk", "kerupuk_jatuh", "kerupuk_disimpan", "amplop", "sandal_adi_biru", "bangku_warung", "belanjaan_ibu", "gerobak_dorong", "petromak", "lapak_terpal_biru", "tumpukan_kayu", "tiang_spanduk_timur"],
+};
+
 // [NO_TEXT_0_3S] — deklarasi Fase 1 (tuning v5): detik 0–3 NOL
 // tulisan di layar — hook visual + suara saja. Fase 2 WAJIB menekan
 // subtitle/overlay pada f0–90; pelanggaran = FAIL gate teks.
@@ -315,7 +344,7 @@ export const SHOTS: ShotSpec[] = [
   { id: 11, a: 859, b: 911, light: "golden", scene: "warung_sore", subject: "kerupuk", transition: "dissolve", dissolveFrames: 12 },
   { id: 12, a: 911, b: 1003, light: "golden", scene: "warung_sore", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
   { id: 13, a: 1003, b: 1124, light: "golden", scene: "warung_sore", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
-  { id: 14, a: 1124, b: 1202, light: "golden", scene: "warung_sore", subject: "kerupuk", transition: "dissolve", dissolveFrames: 12 },
+  { id: 14, a: 1124, b: 1202, light: "golden", scene: "warung_sore", subject: "kerupuk_disimpan", transition: "dissolve", dissolveFrames: 12 },
   { id: 15, a: 1202, b: 1254, light: "golden", scene: "warung_sore", subject: "ibu_ibu", transition: "dissolve", dissolveFrames: 8 },
   { id: 16, a: 1254, b: 1310, light: "golden", scene: "warung_sore", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 12 },
   { id: 17, a: 1310, b: 1404, light: "golden", scene: "warung_sore", subject: "hp", transition: "dissolve", dissolveFrames: 8 },
@@ -420,11 +449,19 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S7 Wide warung (f545-617): L6 narator VO (RECALL Ep1) mulai
       // — "Kemarin, di musala, Adi dituduh maling." — wide: warung
       // utuh sore, etalase + bangku + jalan, god rays dari atas.
-      return driftCam(
-        fullCam({ pos: [0.0, 1.6, -7.0], look: [-4.0, 1.4, -13.0], fov: 52 }),
-        u,
-        { push: 0.05, fovDelta: -0.5 },
-      );
+      // Crane naik pelan (fov 58->48) — keluarga kamera ke-4
+      // [V3_CRAFT_HARD_GATE:CAMERA_ENTROPY] (foreground_frame, macro,
+      // speaker_mcu + crane; preseden Ep1). Gerakan naik = mengingat:
+      // kamera mengangkat saat narator kembali ke kemarin.
+      return craneSweepShot({
+        focusPoint: [-4.0, 1.4, -13.0],
+        startPos: [0.0, 1.1, -7.0],
+        endPos: [0.0, 2.2, -7.0],
+        fovStart: 58,
+        fovEnd: 48,
+        progress: u,
+        t: f,
+      });
     case 8:
       // S8 Adi MS — BAJU BIRU (f617-694): L6 berlanjut — "Hari ini,
       // tawaran damai datang ke warung." — MS Adi + keranjang,
@@ -542,8 +579,14 @@ export function cameraFor(shotId: number, f: number): Cam {
       // "Jam tujuh malam." — wider: Pak RT + Bu Ratna dalam satu
       // frame, Bu Ratna menunduk (permintaannya ditolak, tapi dia
       // tidak membantah di depan warga). Jam sidang ditegaskan ulang.
+      // KOREKSI integrasi 2026-12-11 [L131] SPEAKER_FRAMING_BOX: kamera
+      // lama [0,5, 1,6, -9,5] fov 50 menaruh kepala Pak RT DI LUAR frame
+      // kanan (ndc x 1,08–1,11 di u 0/0,5/0,98) — "dua orang satu frame"
+      // bohong. Kamera mundur + tengah ([-1,0, 1,6, -7,0], fov 54) agar
+      // keduanya masuk frame (sudut Pak RT ~12,7°, Bu Ratna ~12,5° dari
+      // sumbu — di dalam setengah-fov horizontal ~16°).
       return driftCam(
-        fullCam({ pos: [0.5, 1.6, -9.5], look: [-2.4, 1.3, -12.2], fov: 50 }),
+        fullCam({ pos: [-1.0, 1.6, -7.0], look: [-2.4, 1.3, -12.2], fov: 54 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );

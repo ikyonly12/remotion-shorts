@@ -461,7 +461,7 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
   // barat solid; atap seng miring tunggal + overhang (disangga braket,
   // BUKAN tiang timur — koreksi 3).
   const warung = new THREE.Group();
-  warung.name = "warung";
+  warung.name = "warung_sore"; // id prop breakdown.ts — qa_prop_gated memetakan var->id via .name (dulu "warung": gate tidak bisa mengaitkan warung.visible = true di update() ke id warung_sore)
   const wallMat = plasterMat("dinding", "#e4d6c7");
   const wallMat2 = plasterMat("dinding_biru", "#bfcbd3");
   const bataMat = brickMat("wainscot");
@@ -1034,8 +1034,12 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
       // ada di macro; yang difilm keranjang belanja + bungkusnya).
     } else if (shotId === 15) {
       // Ibu kedua wider (L11 ekor narator VO — diam, netral).
+      // peek_lean: baru saja menyembunyikan kerupuk (S14) — dia
+      // mencondongkan badan mengintip memastikan tak ada yang lihat.
+      // Pose ekspresif ke-3 [V3_CRAFT_HARD_GATE:ACTING_VARIETY]
+      // (gossip_whisper, head_scratch + peek_lean).
       actors.push(mk("ibu_simpan", IBU_SIMPAN_POS[0], IBU_SIMPAN_POS[2], OUTFIT_IBU_SIMPAN, {
-        steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
+        steps: [{ afterSec: 0, pose: "peek_lean", expr: "neutral" }],
         prop: null, lip: null, mode: "sit", facing: "front",
       }));
       actors.push(mk("ibu_ibu", IBU_POS[0], IBU_POS[2], OUTFIT_IBU_GOSIP, {
