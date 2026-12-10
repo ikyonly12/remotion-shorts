@@ -6,6 +6,19 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 23:00 WIB — Gate patches E-1/E-2/E-4/E-5 (.patch files in ~/workspace/scratch-workflow/)
+
+- HEAD at writing: `4ce27d5`
+
+4 wired-gate patches built in scratch (never edited the repo gates) against HEAD f83341e; all 4 apply cleanly (git apply --check OK on a fresh f83341e extract) and pass their self-tests from the patched extract.
+
+- E-1 qa_camera.mjs G11 v2 (535-line patch): pose band, headwear +0.15 m, mode-aware head centre (kneel/sit 0.43, crouch 0.18), Outfit build as stature source of truth (kid 0.95/adult 1.48), world.ts-placed actors, partial-overlap rule for background actors, sampling u=0/0.25/0.5/0.75/1, new --self-test 6/6 PASS. CALIBRATION (spec bands narrowed per the spec's own rule): up-band +0.25 -> 0.00 and down-band 0.45 -> 0.20, because the spec values false-positive on stills-verified PASS shots (pak-rt-cari-ritual-rajab S4/S7/S8, kurma S8, tiba-tiba-desember S5, kampung-ini-berubah-sendiri S10). Proof: HEAD tree fully clean; R2 tree fails exactly S4 (union chin -1.12) and S10 (union top 1.21); R1 tree fails S35 via HALF-CROPPED (both kids, 2/4 corners). Residuals: S10 HEAD margin is 0.01 NDC; kurma S16 (back-view, by design) still fails; hihu S1 / lele S11 fail on camera moves (unverified vs stills). Key root cause found: fix round 1 left the beat's Budi at the 1.48 m default while the camera aimed at 1.48 m and the rendered kid head sat at 1.10 m — the gate trusted the beat, so the chin cut slipped through; the Outfit build cannot go stale that way.
+- E-2 qa_shot_contrast.mjs (31-line patch): roll converted radians->degrees before comparing to the degree floor; self-test now passes roll in radians + regression assert (7 deg real must clear roll). Self-test PASS; live v2: 0 weak, PASS.
+- E-4 qa_prop_readability.mjs (313-line patch): parseVisibilityToggles fail-closed — unparsable .visible now FAILs [PROP_GATED_UNPARSABLE]; parser extended for production forms (shotId/f/scene/light comparisons, && / || chains, ! negation, const aliases, frame-range f semantics); comment text stripped before scanning. Self-test PASS (a)-(f); patched gate on v2 PASS, 0 unparsable; 36-episode survey unparsable=0 everywhere; HEAD-vs-patched diffs on 3 failing episodes identical.
+- E-5 qa_edu_cutaway.mjs (208-line patch): new [CUTAWAY_TEXT_IN_FRAME] — every cutaway text line projected to NDC, FAIL if out of frame or < 24 px @1080. Self-test PASS (incl. live v2 cutaway R2-8); live v2: all 8 checks green.
+
+Patch files: e1-qa_camera.patch, e2-qa_shot_contrast.patch, e4-qa_prop_readability.patch, e5-qa_edu_cutaway.patch in ~/workspace/scratch-workflow/. Verification extract: ~/workspace/scratch-workflow/verify-head/ (fresh f83341e archive, all 4 patches applied). E-4 self-test section (d) needs the mau-uduk-gak episode dir, so it was run from the repo root (PASS); the verify-head archive only contains the v2 episode. Lock gate-wired-patches held (expires 2026-12-12 22:17 WIB).
+
 ## 2026-12-10 22:55 WIB — E-3 buildModel expansion (gate side)
 
 - HEAD at writing: `50ac535`
