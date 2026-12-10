@@ -6,6 +6,17 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 23:03 WIB — 2026-12-10 ~23:05 WIB — REMAKE rombongan-gelap-subuh-v2 DELIVERED (fix round 2 + render run 48577172187)
+
+- HEAD at writing: `0d84a19`
+
+Video final: out/final/rombongan-gelap-subuh-v2/rombongan-gelap-subuh-v2-1080p.mp4 — ffprobe h264 1080x1920 @30fps, 2580 frame, 86,0 dtk, 46,16 MB (4,29 Mbps); loudnorm -14,32 LUFS / TP -1,85 / LRA 4,20; black/freeze/silence detect: none. Render run 48577172187 (20 shard, 0-2579) success ~22:52 WIB; dispatch 22:11 WIB --user-override (re-stills dibatalkan user).
+- Insiden download: gh run download gagal 2x (context deadline exceeded, lalu /tmp 100% penuh 512M — /tmp/wt-e3-check 441M milik agen lain, TIDAK dihapus); download ulang sukses dgn TMPDIR=~/workspace/.tmp-gh. short_qa.py OOM-killed (VM 6 GB) — diganti cek ffmpeg manual (loudnorm + black/freeze/silence detect).
+- Stage 6.5 (frame kunci + flow sheet 29 frame): 7/9 perbaikan TERKONFIRMASI di video final — S1 kotak utuh + label BUAT PAK RT terbaca penuh (pasca-overlay f24) + kurma matte tanpa kilap; S4 mata Budi bersih subtitle + dagu utuh; S10 peci utuh; S26 wajah bersih tiang + pouch GARAM + HP terbaca; S35 gagang utuh + tangan Budi menggenggam gagang. Residual jujur: S22 merayap tetap terbaca berdiri (rig); S38 satu tiang jemuran ujung terpotong (pompa keluar frame).
+- Fix round 2: commit 7c54192 (preflight 29/29, tsc bersih); lock series-rombongan-v2 RELEASED (849c983) untuk registrasi komposisi biji-kurma-yang-tumbuh.
+- Grid: out/qa/rombongan-gelap-subuh-v2/qa-grid-3x3.jpg; upload package: out/qa/rombongan-gelap-subuh-v2/upload_package.md.
+- Deadline user 23:00: file video selesai 22:53 (sebelum deadline); Stage 6.5 + laporan akhir ~23:05 (melewati jam 23:00 beberapa menit — verifikasi tidak dipotong).
+
 ## 2026-12-10 23:00 WIB — Gate patches E-1/E-2/E-4/E-5 (.patch files in ~/workspace/scratch-workflow/)
 
 - HEAD at writing: `4ce27d5`
