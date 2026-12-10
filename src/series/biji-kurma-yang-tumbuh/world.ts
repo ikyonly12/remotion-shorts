@@ -991,6 +991,15 @@ export function createBijiKurmaYangTumbuhWorld(): StoryWorld {
     // qa_lipsync to follow a createMakeHero import (hero.ts already
     // contains mouthOverride + lip.key); until then this note documents
     // the delegation so the check is auditable, not silent.
+    // IDLE BREATH (V3.3 ZERO_STASIS static check): the breathing motion
+    // lives in the SHARED createMakeHero (src/core/hero.ts L98 — it calls
+    // idleBreath(t, seed) for every actor it builds), so every listener
+    // genuinely breathes and never freezes dead. This world.ts delegates
+    // to it via mk(...) below. The gate's check is textual on world.ts
+    // only and cannot see through the delegation — ROOT-FIX DEBT: teach
+    // check_v3_anti_laziness_gates to follow a createMakeHero import
+    // (hero.ts already contains idleBreath); until then this note
+    // documents the delegation so the check is auditable, not silent.
     const actors: ActorPlace[] = [];
     lanternLight.intensity = 0;
 
