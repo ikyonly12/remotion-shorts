@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 22:34 WIB — Canvas recorder v2 + HeldProp gate (a5494a5)
+
+- HEAD at writing: `a5494a5`
+
+Commit a5494a5: scripts/lib/tracking_canvas_v2.mjs (NEW, 2D affine transform stack + per-call coords/style/tag, __getDrawCalls(), __drawOps v1-parity) + scripts/qa_heldprop.mjs (NEW, [HELDPROP_OCCLUDES] + [HAND_HOLDS_PROP]). Self-test 43/43 (recorder unit + v1 parity + real toon.ts renders: wrist dots match analytic two_hand_hold within 3px card, lantern prop box matches drawHeldProp geometry, occlusion PASS; S35 HEAD PASS wrist 0.0px from stick box, pre-fix idle-arms FAIL). load_ts.mjs NOT touched (wired qa_prop_readability); integration as ~/workspace/scratch-workflow/patch-load-ts-canvas-v2.patch (git apply --check OK vs HEAD copy, patched module smoke-tested). NOT wired to preflight_unified (wiring left to coordinator). Honest limits: story-comment NDCs (tip/face/hand) are ~0.1-0.3 NDC off our chain — comment treated as stale, sanity now cross-checks projectNdc vs THREE; wrists drawn off-card (kneel idle y~1015) are discarded as invisible (fail-closed); clip regions recorded but not enforced on bboxes; text metrics approximate (len*size*0.6).
+
+## 2026-12-10 22:34 WIB — N-6 gate done: qa_light_direction.mjs (commit 78a2378)
+
+- HEAD at writing: `db813c8`
+
+Tokens [LIGHT_DIRECTION] + [SILHOUETTE_READABLE] + [WASHOUT] — Lambertian three.js on CPU per shot (world-mode sun az/el + profileOverride, PointLights per-shot intensity/position, hemisphere, FogExp2; shadow-ray vs 228 buildModel AABBs). Self-test 7/7: F1 R1-19 (facing front + carried lantern) FAILs [LIGHT_DIRECTION]; F1c HEAD facing back rim headLum 0.0196 PASS; F2 ep4-style blob headLum ~0.002 FAILs [SILHOUETTE_READABLE] (threshold 0.008); F3 ep4 cutaway washout (cream #f4ead2 + emissive #facc15 x0.65) FAILs [WASHOUT]; F3c v2 judul WARN-only (dark-on-light, model omits env/IBL + AgX — documented); F3b bright-light PASS. HEAD run: 2 checked, 2 skipped, 36 warnings, 0 FAIL, exit 0. Root cause: R1-19 was facing front at 4e247bf + lantern I=5 at the figure; fix R2 facing back. HEAD declares no lighting_intent anywhere yet, so direction/silhouette checks SKIP/WARN until episodes declare intent in breakdown.ts; NaN irradiance throws, model errors become SKIP (never silent pass). Not wired to preflight_unified.mjs (separate wiring task). Lock gate-light-direction released.
+
 ## 2026-12-10 22:33 WIB — Fase C enforcement prep (patches only)
 
 - HEAD at writing: `7e9ad39`
