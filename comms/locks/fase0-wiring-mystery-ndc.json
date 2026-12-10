@@ -1,0 +1,12 @@
+{
+  "area": "fase0-wiring-mystery-ndc",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_mystery.mjs",
+    "scripts/qa_ndc_subject.mjs",
+    "scripts/preflight_unified.mjs"
+  ],
+  "since": "2026-12-10T18:46:05Z",
+  "expires": "2026-12-10T21:46:05Z",
+  "note": "Fase 0 runCli mystery+ndc + wire sisa gate"
+}
