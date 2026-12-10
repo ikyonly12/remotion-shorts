@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 21:39 WIB — FASE 1 biji-kurma-yang-tumbuh selesai (cerita+blueprint+gate kering; voice+mix TERBLOKIR policy egress)
+
+- HEAD at writing: `efb49f9`
+
+Koordinator muse, 2026-12-10 20:55-21:39 WIB (~44 mnt), 6 subagent paralel. File: src/series/biji-kurma-yang-tumbuh/ (FORMAT.json, SCRIPT.md, story.ts, breakdown.ts, voice/lines.json, voice/words.json ESTIMASI, BLUEPRINT.md, PROPS.md, GATES_FASE1.md). Cerita: 19 line, 154 kata, 35 shot, 21 beat, 2654f = 88,47 dtk, narator id_male_doc. Gates: tsc PASS, qa_mystery 5/5 PASS, qa_breakdown PASS (38 waived), qa_shot_contrast PASS, qa_camera 0 failures, qa_blueprint PASS, qa_composition_registry 42/42 PASS, qa_ndc_subject PASS (S30 diperbaiki 3 putaran). Residual: (1) qa_story_variety FAIL 2 HOOK_REPEAT+NARRATOR_REPEAT vs remake v2 — kontinuitas finale, butuh keputusan parent (exemption gate seperti keputusan (D) atau terima); (2) VOICE+MIX BLOKIR: POST ElevenLabs ditolak policy egress read_only_preparation sesi ini (403 Tunnel) — sintesis wajib dari sesi main agent; words.json masih estimasi; (3) qa_text_checks 7 FAIL tersisa terblokir world.ts Fase 2 (staging kneel/point sudah dispek di breakdown.ts); WALK_STRIDE_ZERO toon.ts residual ep 5; (4) qa_prop_gated/single_source/texture SKIP butuh world.ts; (5) GLB Mint tunas+botol belum di-download (butuh live browser). Lock series-biji-kurma dipertahankan untuk Fase 2. Folder remake v2 TIDAK disentuh.
+
 ## 2026-12-10 21:01 WIB — RE-STILLS + CHECKLIST R2 rombongan-gelap-subuh-v2: MERAH 13 FAIL — STOP, tunggu keputusan parent
 
 - HEAD at writing: `1c3b311`
