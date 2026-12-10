@@ -6,6 +6,10 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 22:22 WIB — AGENTS.md: Level 3 QA exception (Fase B workflow baru) — rasterisasi lokal hanya untuk QA, piksel tidak pernah ditampilkan, dihapus habis analisis
+
+- HEAD at writing: `11e8c36`
+
 ## 2026-12-10 22:21 WIB — N-4 PROP_ASSEMBLY gate built
 
 - HEAD at writing: `2e1cf3c`
