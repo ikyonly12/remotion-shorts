@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 23:45 WIB — RENDER PENUTUP DITOLAK — check_preflight crash (23:44 WIB)
+
+- HEAD at writing: `5e70200`
+
+Dispatch biji-kurma-yang-tumbuh via check_and_render.py --stage render --user-override GAGAL: check_preflight() (line 958->412) crash CalledProcessError — preflight_unified.mjs exit 1 (21/29). --user-override HANYA dikonsultasi SETELAH preflight, untuk stills checklist (l.1045) + edu frame gate (l.1059); check_preflight tidak punya escape override/waiver. Preseden remake: override tercatat dengan 'preflight HIJAU 29/29' — override tidak pernah menutup preflight. 8 gate merah sama seperti triase 23:15 (edu_cutaway 2 token, variety HOOK+NARRATOR FINALE-EXEMPT, lipsync 2 artefak tekstual, oklusi 30 FAIL S2/S22/S32 — SIGHTLINE QA geometri riil PASS, set_logic 2 tunas+pot di 'jalan', set_novelty 0,62, archetype 0,64m, prop_readability 13). Yang lolos di render stage: voice acting (WPS+gap waived), anti-laziness v3.3 PASS (SCRIPT_TO_WORLD_FIT fix 4aaff4a bekerja), subtitles 70 chunk 0 overflow, tsc, eslint 0 error, registry 43/43, shot contrast 0 weak, blueprint PASS, KICK QA SKIP (zero shake). TIDAK retry loop, TIDAK akali gate, TIDAK edit scripts/ — STOP per brief, menunggu keputusan parent. Lock series-biji-kurma + root-biji-kurma masih aktif (muse, s.d. 2026-12-12). Repo HEAD 5e70200.
+
 ## 2026-12-10 23:42 WIB — Fix false positive gate sekolah (guru ngaji/kelas) — render penutup unblocked
 
 - HEAD at writing: `8a92753`
