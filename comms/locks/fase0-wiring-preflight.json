@@ -1,0 +1,10 @@
+{
+  "area": "fase0-wiring-preflight",
+  "owner": "muse",
+  "paths": [
+    "scripts/preflight_unified.mjs"
+  ],
+  "since": "2026-12-10T18:42:43Z",
+  "expires": "2026-12-10T21:42:43Z",
+  "note": "Fase 0 wiring gates ke preflight"
+}
