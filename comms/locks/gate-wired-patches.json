@@ -1,0 +1,13 @@
+{
+  "area": "gate-wired-patches",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_camera.mjs",
+    "scripts/qa_shot_contrast.mjs",
+    "scripts/qa_prop_readability.mjs",
+    "scripts/qa_edu_cutaway.mjs"
+  ],
+  "since": "2026-12-10T15:17:33Z",
+  "expires": "2026-12-12T15:17:33Z",
+  "note": "E-1/E-2/E-4/E-5 deferred patches"
+}
