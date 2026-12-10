@@ -117,8 +117,15 @@ function run(cmd, args, opts = {}) {
     const child = spawn(cmd, args, { stdio: ["ignore", "pipe", "pipe"], ...opts });
     let out = "";
     let err = "";
-    child.stdout.on("data", (d) => { out += d; });
-    child.stderr.on("data", (d) => { err += d; });
+    const stream = opts.stream || null;
+    child.stdout.on("data", (d) => {
+      out += d;
+      if (stream) stream(String(d), "stdout");
+    });
+    child.stderr.on("data", (d) => {
+      err += d;
+      if (stream) stream(String(d), "stderr");
+    });
     child.on("error", reject);
     child.on("close", (code) => resolve({ code, out, err }));
   });
@@ -277,11 +284,21 @@ export async function runProofRender({ slug, comp, scale = 0.5, withDiffs = fals
     const r = await run(process.execPath, [path.join(REPO_ROOT, "scripts", "render-still.mjs"), prefix, renderFrames.join(","), String(scale)], {
       cwd: REPO_ROOT,
       env: { ...process.env, COMP: compId, AGENT_ID: "muse" },
+      stream: (chunk) => {
+        for (const line of chunk.split("\n")) {
+          if (/^still /.test(line)) console.log(`[QA_LEVEL3] ${line}`);
+        }
+      },
     });
     const renderSecs = (Date.now() - t0) / 1000;
     const perFrame = renderSecs / renderFrames.length;
     console.log(`[QA_LEVEL3] render: ${renderFrames.length} frame(s) in ${renderSecs.toFixed(1)}s (${perFrame.toFixed(1)}s/frame incl. bundle)`);
-    if (r.code !== 0) throw new Error(`render-still failed (${r.code}): ${(r.err || r.out).slice(0, 800)}`);
+    if (r.code !== 0) {
+      // Show the TAIL of the output: the actual error is at the end,
+      // the head is usually pages of benign [HORIZON_WARN] lines.
+      const tail = (r.out + "\n" + r.err).trim().split("\n").slice(-15).join("\n");
+      throw new Error(`render-still failed (${r.code}):\n${tail}`);
+    }
     if (perFrame > 60) {
       console.log(`[QA_LEVEL3] NOTE per-frame >60s — next run should use --scale 0.25 (occlusion math is scale-free; text px thresholds scale linearly)`);
     }
