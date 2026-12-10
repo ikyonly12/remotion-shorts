@@ -31,6 +31,9 @@ import { KurmaDiPintuPakRt, KURMA_DI_PINTU_PAK_RT_FRAMES } from "./series/kurma-
 import { RombonganGelapSubuh, ROMBONGAN_GELAP_SUBUH_FRAMES } from "./series/rombongan-gelap-subuh/RombonganGelapSubuh";
 import { RombonganGelapSubuhV2, ROMBONGAN_GELAP_SUBUH_V2_FRAMES } from "./series/rombongan-gelap-subuh-v2/RombonganGelapSubuhV2";
 import { BijiKurmaYangTumbuh, BIJI_KURMA_YANG_TUMBUH_FRAMES } from "./series/biji-kurma-yang-tumbuh/BijiKurmaYangTumbuh";
+import { AdiDituduhMaling, ADI_DITUDUH_MALING_FRAMES } from "./series/adi-dituduh-maling/AdiDituduhMaling";
+import { TasbihYangBuram, TASBIH_YANG_BURAM_FRAMES } from "./series/tasbih-yang-buram/TasbihYangBuram";
+import { TawaranYangMenghina, TAWARAN_YANG_MENGHINA_FRAMES } from "./series/tawaran-yang-menghina/TawaranYangMenghina";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 import { ScratchStage1 } from "./series/scratch-stage1/ScratchStage1";
 import { ScratchStage2 } from "./series/scratch-stage2/ScratchStage2";
@@ -295,6 +298,30 @@ export const RemotionRoot: React.FC = () => {
 				id="BijiKurmaYangTumbuh"
 				component={BijiKurmaYangTumbuh}
 				durationInFrames={BIJI_KURMA_YANG_TUMBUH_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="AdiDituduhMaling"
+				component={AdiDituduhMaling}
+				durationInFrames={ADI_DITUDUH_MALING_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="TasbihYangBuram"
+				component={TasbihYangBuram}
+				durationInFrames={TASBIH_YANG_BURAM_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="TawaranYangMenghina"
+				component={TawaranYangMenghina}
+				durationInFrames={TAWARAN_YANG_MENGHINA_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}

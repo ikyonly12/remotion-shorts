@@ -6,6 +6,198 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 02:50 WIB — INTEGRASI Ep1 adi-dituduh-maling — progres 03:50 WIB
+
+- HEAD at writing: `cc5683a`
+
+words.json direkonstruksi (Whisper small + koreksi silence, 156 entri) + boundary L16/L11 fix (lipsync PASS, voice ACTING PASS dgn ACTING_GAP_WAIVER); STORY_CHAIN ditambah (story_chain 6/6 PASS); BLUEPRINT.md dibuat (qa_blueprint PASS, 30 shot); FORMAT.json ditulis (micro_series_cliffhanger, series_part 1); mix.wav -14.20 LUFS LRA 4.81 TP -1.74 (72.03 dtk); Root.tsx registrasi AdiDituduhMaling; cast_gender diperbaiki (lip inline per mk — PASS); shot_contrast 3 cut lemah diperbaiki (S4 sisi timur, S6 dist 3.4, S12 sideOffset +0.9 — PASS 0 weak); DoF S30 diperbaiki (dof_coc 0 FAIL). Preflight 25/31. Sisa FAIL diketahui (bukan blocker render): composition_registry (saksi-yang-dibungkam milik agen lain), mystery 1 (tasbih_tua fallback — perlu breakdown.ts), story_variety 5 (repeat serial vs Rajab — penutup/remake juga FAIL gate ini), occlusion/sightline/prop_readability (MODEL_EMPTY replay — gable ExtrudeGeometry, penutup juga gagal occlusion). Mean shot 2.40 dtk di bawah band 2.5-3.0 — dilaporkan, tidak dipadatkan. Lanjut: commit+push, proof-stills 12, render.
+
+## 2026-12-11 02:50 WIB — WORLD Ep5 taruhan-yang-naik selesai
+
+- HEAD at writing: `b9c1b05`
+
+WORLD BUILDER Ep5 taruhan-yang-naik SELESAI (02:33-~05:00 WIB 2026-12-11). File: props.ts (11 builder bertekstur), world.ts (balai + street + vista + 26 shot staging), TaruhanYangNaik.tsx (tanpa audioSrc - mix belum ada), world.md, BLUEPRINT.md (retime). Gate: tsc 0 error; qa_site_plan PASS; qa_floor_plan PASS; qa_shake_zero PASS; qa_light_above_only PASS; qa_cast_gender PASS; qa_lipsync WARN (sama spt Ep1); qa_camera 0 FAIL/11 WARN; qa_blueprint FAIL - BLOKIR restitch audio (words.json masih RAW vs BLUEPRINT retime; terbukti benar via simulasi /tmp/words_retimed.json). Keputusan terukur: dais podium 0.06m, Ibu1/Ibu2 berdiri, surat 3D hanya S1+S4, street +14m timur, S18 terbelah via expr (bodySide tak dukung sit), expr angry->stern (tak ada di union), mode sit as never. Blocker eksternal: (1) audio restitch + words.json retime, (2) koordinator retime story.ts, (3) registrasi Root.tsx (di-lock agen lain).
+
+## 2026-12-11 02:50 WIB — MUS integrasi Ep3 tawaran-yang-menghina: retime+mix commit b9c1b05
+
+- HEAD at writing: `b9c1b05`
+
+RETIME selesai+commit b9c1b05 — SHOTS/DOF/BLUEPRINT/shots.md/script.md dari words.json riil: TOTAL 2160f->1997f (66,57 dtk; voice 64,68 dtk + freeze 1,9 dtk), 27 shot dipertahankan, mean 2,47 dtk, WPS riil 2,30 (voice-only 2,37). Batas shot di celah antar-kata (L4 pecah f360, L17 pecah f1883); voice TIDAK dipercepat. qa_blueprint PASS, qa_shot_contrast PASS (0 weak). Komposisi TawaranYangMenghina.tsx dibuat (golden_hour, profil sore = world.ts) + registrasi Root.tsx (setelah Tasbih; Root.tsx BELUM di-commit — hunk Ep1/Ep2 masih uncommitted di worktree, giliran). Mix hybrid_mix.py: 66,57 dtk, -14,20 LUFS, LRA 4,56, TP -2,15. Lock tawaran-yang-menghina-integrasi diklaim. Berikutnya: preflight unified.
+
+## 2026-12-11 02:49 WIB — MUS world saksi-yang-dibungkam SELESAI
+
+- HEAD at writing: `ead7a39`
+
+World Ep4 selesai ~02:26-02:56 WIB: world.ts + props.ts + world.md + BLUEPRINT.md + site.ts/SITE_PLAN.md + SaksiYangDibungkam.tsx + voice/words.json DRAF. 1 set gang depan rumah saksi pagi, 6 zona, 28 shot, 2160f. Gates: tsc file-episode bersih; site_plan PASS; blueprint PASS; shake_zero PASS; light_above_only PASS; camera 0 failures/11 warnings; floor_plan FAIL 1 [NO_CROSS_AXIS] (story-side); occlusion FAIL 40 + sightline FAIL 52 — SEMUA di S2/S5/S7/S8/S10, akar: posisi/kamera story.ts di dalam dinding b3, hilang setelah 8 koreksi story.ts (lihat world.md + laporan koordinator). Words.json masih DRAF — wajib diganti voice engineer. Root.tsx belum diregistrasi (Fase 2/integrator).
+
+## 2026-12-11 02:40 WIB — MUS world Ep3 tawaran-yang-menghina SELESAI
+
+- HEAD at writing: `37a8dae`
+
+Mulai ~02:22, selesai ~03:10 WIB 2026-12-11. Files: src/series/tawaran-yang-menghina/world.ts, props.ts, BLUEPRINT.md, site.ts+SITE_PLAN.md, world.md. 1 set WARUNG sore, 6 zona, 27 shot/18 beat/2160f=72.00dtk. Gates PASS: tsc 0, qa_blueprint, qa_site_plan, qa_floor_plan, qa_shake_zero (KICKS=0), qa_light_above_only (6/6); eslint 0 error 26 warning. Koreksi terukur: (1) b2 hidden (WARUNG_POS tabrakan rumah b2) + warung bespoke di slot b2; (2) yard y 0.012, step 0.05; (3) spanduk rotY -0.18, tiang timur di tepi kali; (4) tiang timur warung dihapus (di belakang kepala Adi S1); (5) keranjang y 0.13; (6) S15 jadi cross-axis (kamera timur->barat, dz 0.0) — klaim Fase 1 S7/S22 cross-axis SALAH ukur (keduanya utara), edit minimal story.ts case 15 + header (story lock sudah release). Masalah Fase 2: RETIME DRIFT — audio nyata 64.68dtk vs SHOTS 72.00dtk, dialog meluber (L4 S3, L5 S5, L7 S8, L10 S11, L12 S13, L17 S22-S24), S25-S27 SUNYI; story.ts HARUS diretime. TIDAK dilakukan: verified_props.json (butuh stills hijau), komposisi .tsx + Root.tsx (Root di-lock agen lain). Voice/, scripts/qa_*, paper-world tidak disentuh. No commit/push.
+
+## 2026-12-11 02:40 WIB — WORLD Ep6 lampu-pos-ronda MULAI (02:31 WIB)
+
+- HEAD at writing: `37a8dae`
+
+Lock lampu-pos-ronda-world + lampu-pos-ronda-story-reanchor claimed. SitePlan rolled: kampung_pinggir_hutan_kebun, bend, hero left z=2, vista [6,-29], staging north, light pair lampu-minyak-di-saung / cahaya-bulan. TEMUAN UKUR (replay out/replay_lampu*.mjs): story POS_RONDA [-4.5,-12] + KANG_UDIN [-4.6,-11.2] berada DI DALAM dinding rumah b2 (dinding timur x -4.15, pintu z -12.33..-11.41) — Kang Udin tak terlihat di semua close-up (ray S2/S4/S5 menembus dinding). Koreksi terukur: translasi set +0.9 m ke timur (x) + S13 re-aim (lampu 46-71 derajat off-axis di kamera aslinya, di luar frame). words.json RIIL ada (152 kata, 65.47 dtk vs estimasi story 74 dtk) — retime ekor jadi urusan koordinator/voice. Lanjut: re-anchor story.ts -> BLUEPRINT -> props.ts -> world.ts -> gates.
+
+## 2026-12-11 02:35 WIB — MUS Ep5 taruhan-yang-naik — VOICE SELESAI (16/16 line, 68,68 dtk, WPS 2,27 WAIVED)
+
+- HEAD at writing: `f53f9f4`
+
+Voice engineer Ep5 season C 'taruhan-yang-naik', 2026-12-11 02:28-02:37 WIB. Generate v3 take-1-only via scripts/tts_engine.py --engine elevenlabs (key .env, direct path, bukan MCP).
+
+CAST (koreksi koordinator diterapkan):
+- Narator id_male_doc v3 (L2/L5/L11/L14); Adi id_male_casual v3 (L12/L13/L16); Pak RT id_bapak_tegas v3 cast-lock (L9/L10/L15); Ayah id_male v3 (L3); Bu Ratna id_female_ratna v3 (L8).
+- Pemilik kontrakan id_male_warm v3 (L1/L4) — BUKAN id_male (Ayah sudah pakai id_male).
+- Ibu-ibu 1 id_ibu_gosip v3 (L6). DEVIASI TERCATAT: Ibu-ibu 2 id_ibu_sepuh v3 (L7), BUKAN id_ibu_gosip — validator [VOICE_CAST_DUP] menolak 2 speaker beda pakai 1 suara; lines.json gagal validasi kalau Ibu 1+2 sama-sama id_ibu_gosip. id_ibu_sepuh (Mama Mini, female old, expressive) satu-satunya suara ibu kampung lain di library; id_female/id_female_alt muda/calm, tidak cocok untuk ibu membela yang marah. Kalau koordinator mau suara lain untuk Ibu 2, cukup re-generate 1 line itu.
+- Tags 8 line sesuai script (L1/L4 [angry], L3/L12 [nervous], L6 [curious], L7 [angry], L8 [sighs], L9 [exhales]) — semua dari config/audio_tags.allowed. Validasi --check-direction PASS (16 line, 7 emosi) sebelum generate.
+- Kalimat kontribusi TUNING v5 dipertahankan verbatim (L5, L13, L16, L15, L14 recall). Tanpa deduksi narator.
+
+FILE (src/series/taruhan-yang-naik/voice/):
+- lines.json (direction v2, 16 line)
+- voice.wav 19.780.200 byte, 48 kHz stereo s24le, 68,68 dtk
+- words.json 156 kata, 16/16 line, speaker tag lengkap, monotonik, tanpa tag leak
+- voice_meta.json (engine elevenlabs, generated 2026-12-10T19:31:22Z)
+
+VERIFIKASI:
+- Durasi voice riil 68,68 dtk (estimasi script 78,00 dtk, -9,32 dtk / -11,9%). + beat sunyi S21 2,0 dtk (Fase 2 retime) = total 70,68 dtk, masih dalam band serial 60-90 dtk.
+- WPS riil 2,27 (voice-only) / 2,21 (inkl. sunyi 2 dtk) < gate 2,3 — WAIVED sesuai [ACTING_WPS] di story.ts (preseden Ep1 1,99, penutup 1,73). qa_voice_acting.py PASS (wps_waived true).
+- qa_voice_acting WARN (advisory, bukan fail): [ACTING_FLAT_EMOTION] narrator emotion tempo spread 11% (target >=14%); [ACTING_F0] high-arousal pitch 0,96x low-arousal (check by ear).
+- Level audio: semua line RMS 0,125-0,252 (tidak ada line senyap), peak 0,842 (tidak ada clip).
+- ARTIKULASI: transkripsi Scribe TIDAK bisa — key ElevenLabs di .env tidak punya permission speech_to_text (401 missing_permissions; TTS jalan normal). faster-whisper lokal tidak terinstal + tidak ada model lokal. Cek artikulasi terbatas pada integritas alignment + level + durasi per line — tidak ada line yang terindikasi cacat. L8 Bu Ratna 16 kata/5,97 dtk (2,68 w/s) paling padat, L16 Adi 11 kata/6,15 dtk (1,79 w/s) paling lambat — keduanya wajar untuk v3 emosional, bukan indikasi cacat.
+- tsc --noEmit: tidak ada error untuk taruhan-yang-naik (words.json kini ada). Satu error lampu-pos-ronda words.json muncul di run pertama — episode lain, pre-existing, tidak disentuh.
+- TIDAK ada retake. TIDAK ada commit/push. Lock taruhan-yang-naik-voice di-release setelah log ini (tanpa --push).
+- Catatan Fase 2: retime.json perlu sisipkan jeda sunyi S21 2,0 dtk antara L13 (voice line 12) dan L14 (voice line 13); TOTAL story.ts 2340f perlu retime dari durasi riil ini.
+
+## 2026-12-11 02:34 WIB — 2026-12-11 ~02:40 WIB — MUS: voice Ep6 lampu-pos-ronda SELESAI (16/16 line, words.json)
+
+- HEAD at writing: `98bb65a`
+
+VOICE ENGINEER Ep6 season C 'lampu-pos-ronda' (lock lampu-pos-ronda-voice, tanpa commit/push).
+- lines.json v2 (16 line, 8 emosi, model eleven_v3 semua, stability 0.5, tags 6 line sesuai script: L1 [sad], L3 [nervous], L7 [whispers], L9 [sighs], L12 [curious], L14 [whispers]) + generate via scripts/tts_engine.py --engine elevenlabs (direct path .env, take 1, 46 dtk, 16/16 sukses).
+- File: voice/lines.json, voice/voice.wav (65,47 dtk, 18.856.698 byte), voice/words.json (152/152 kata), voice/voice_meta.json.
+- Cast terverifikasi: narator id_male_doc W8aRyPTvOnlcvcu0uYX3 (77 kata), Adi id_male_casual Bwqn6cc0SdnxwdEP80mf (42 kata), Kang Udin id_male_warm uzkxbhFCx9Ni2LANf1zB (33 kata). Bu Ratna TIDAK di-generate. Narator TIDAK pernah ucap 'R' (cek words.json: 0 kata narator mengandung R); 'R' hanya Adi L12 (50,97 dtk) + L14 (54,84 dtk). Pronounce R->Er terverifikasi di voice_meta (pronounced_as).
+- Durasi riil: kata terakhir berakhir 65,47 dtk (f1964); + freeze 5,0 dtk = 70,47 dtk (2114f) vs estimasi Fase 1 2220f/74,00 dtk (delta -106f / -3,53 dtk) — Fase 2 retime re-anchor shots.
+- WPS RIIL: 2,32 (voice-only, gate) / 2,16 (total+freeze). Gate: WPS 2,32 LULUS floor 2,3 — waiver [ACTING_WPS] di story.ts TIDAK terpakai.
+- GATE qa_voice_acting.py: [ACTING FAIL] SATU error — [ACTING_GAP] 0,88 dtk true silence DALAM L3 Kang Udin ('saya.' 10,14 -> 'Mereka' 11,02): jeda dramatis antar-kalimat di dalam line ('...ke rumah saya. | Mereka nggak teriak...'), bukan dead air antar-line. Gap 0,91 dtk L8->L9 SUDAH dimaafkan gate (audio [sighs] terdengar). WARN lain: [ACTING_FLAT_EMOTION] spread narator 11% < target 14%; [ACTING_WPS] slow-side warn.
+- TIDAK retake (take 1 only; jeda 0,88 dtk adalah acting v3 yang wajar, bukan cacat artikulasi). REKOMENDASI ke koordinator: deklarasi ACTING_GAP_WAIVER di story.ts (preseden penutup biji-kurma commit 5ee0454, gate mendokumentasikannya) — story.ts TIDAK saya edit (lock anak-difitnah-ep6-story dipegang sesi muse Fase 1).
+- Artikulasi: STT ElevenLabs scribe_v2 GAGAL 401 Unauthorized (key TTS jalan, STT ditolak) — TIDAK bisa verifikasi transkrip audio. Cek pengganti via words.json: tidak ada kata <0,05 dtk; 'ke'/'di' 0,05 dtk = partikel normal; kata terpanjang 'Mereka' 1,12 dtk + 'pemabuk,' 1,06 dtk = penekanan wajar pasca-jeda. TIDAK ada line artikulasi jelek yang terdeteksi dari alignment.
+- Jam kerja: mulai ~02:31, selesai ~02:40 WIB 2026-12-11. Lock lampu-pos-ronda-voice dilepas setelah log ini (tanpa push).
+
+## 2026-12-11 02:30 WIB — VOICE Ep4 saksi-yang-dibungkam SELESAI (02:27-02:30 WIB)
+
+- HEAD at writing: `43b4b76`
+
+Voice Engineer Ep4 season C. 18 line / 152 kata, take 1 only, v3 stability 0.5, 7 tag audio (semua dari audio_tags.allowed). Cast per keputusan koordinator 02:32 WIB: narator id_male_doc, Adi id_male_casual, Bu Ratna id_female_ratna, Ibu saksi id_ibu_gosip (Arirang, GUayVlRE...) — BUKAN id_female_ratna: validator repo [VOICE_CAST_DUP] menolak 2 speaker beda pakai 1 suara (dibuktikan Ep3 + --check-direction awal). Atribusi speaker tetap ibu_saksi di words.json. Files: src/series/saksi-yang-dibungkam/voice/lines.json, voice.wav (58,23 dtk, 16,8 MB), words.json (152 kata), voice_meta.json. Verifikasi: --check-direction + --check-casting PASS (18 line, 11 emosi); qa_voice_acting [ACTING PASS] WPS 2,61 (voice-only), max_gap 0,4 dtk; words.json cocok 100% dengan teks script (18/18 line, 0 tag leak, 0 anomali timing); tsc: tidak ada error untuk episode ini (2 error TS2307 hanya milik Ep5/Ep6 agen lain). WPS riil 2,61 > gate 2,3 — waiver [ACTING_WPS] di story.ts jadi TIDAK TERPAKAI (gate WARN, tetap PASS); waiver [ACTING_GAP] juga tidak terpakai (gap maks 0,4 dtk). FLAG FASE 2: voice 58,23 dtk vs TOTAL story.ts 2160f = 72,00 dtk — voice 13,77 dtk LEBIH PENDEK dari estimasi Fase 1 (v3 lebih cepat dari asumsi dialog 1,9 kata/dtk; riil dialog ~2,6 kata/dtk; line paling lambat L11 1,99 + L10 2,08 wps). Retime Fase 2 wajib menjembatani ~11,5 dtk (setelah freeze akhir 2,3 dtk) via visual gaps ala retime.json penutup — JANGAN percepat voice. Artikulasi: cek STT tidak bisa — key ElevenLabs tanpa permission speech_to_text (401) + tidak ada whisper lokal; cek artikulasi terbatas pada alignment lengkap 152/152 kata + gate PASS. Rekomendasi: dengar-cek manusia L10 [shouts e5], L11 [sarcastic lambat], L18 [sad] saat mix/stills. TIDAK commit/push (diserahkan ke koordinator). Lock saksi-yang-dibungkam-voice dirilis.
+
+## 2026-12-11 02:30 WIB — Ep6 lampu-pos-ronda Fase 1 selesai (story writer)
+
+- HEAD at writing: `0caae95`
+
+Story Ep6 season C selesai 2026-12-11 ~02:45 WIB (mulai ~02:25). Slug lampu-pos-ronda, set BARU pos ronda malam, 152 kata (narator 77 + dialog 75), 16 line, 26 shot, 2220f = 74,00 dtk, mean shot 2,85 dtk, WPS est 2,05 (waiver di story.ts). File: src/series/lampu-pos-ronda/story.ts, script.md, shots.md (voice/words.json dibuat Fase 2; tsc hanya error TS2307 itu, sama seperti Ep1 Fase 1). 3 celah kontribusi via VOICE: (1) Narator L11 'Huruf itu sudah terbaca sebagian. Sisanya masih buram.' (2) Adi L12 'Kalian baca nggak hurufnya? Ini huruf R.' (3) Kang Udin L5 'Kalian percaya saya?' + recall L10 'Tasbih itu pertama kali jatuh di mana ya?'. Makna tersirat: lampu pos ronda satu-satunya yang menyala = satu-satunya cahaya kebenaran di tengah kampung gelap; huruf R baru terbaca sebagian = kebenaran mulai bisa dibaca tapi belum bisa dimengerti. PERTENTANGAN KANON dilapor ke koordinator: BIBLE.md §4 baris 2 + §2 dan header story.ts Ep1 bilang inisial R baru terbaca di Ep10; brief v5 Ep6 bilang PERTAMA KALI terbaca di Ep6 — episode ini ikut brief (R terbaca S17+S19, pemilik tetap diungkap Ep10). CAST koordinator 02:32 WIB dicatat di story.ts + script.md: Bu Ratna tetap id_female_ratna, warga/ibu-ibu id_ibu_gosip (GUayVlRERCW3lAyesWtW); Ep6 tidak punya speaker warga/ibu-ibu. Zero shake (KICKS=[]), light night sodium_vapor_night dari atas, tags 6 line semua dari audio_tags.allowed. TIDAK commit/push (perintah tugas).
+
+## 2026-12-11 02:27 WIB — Ep5 taruhan-yang-naik — story Fase 1 selesai
+
+- HEAD at writing: `bacdf73`
+
+- files: src/series/taruhan-yang-naik/story.ts, script.md, shots.md (baru, slug taruhan-yang-naik)
+- locks: claimed anak-difitnah-ep5-story / released (tanpa push)
+- story: Ep5 season C MIDPOINT, Balai warga siang (set baru, pemakaian pertama), 16 line, 156 kata, 26 shot, 17 beat, TOTAL 2340f = 78,00 dtk, mean shot 3,00 dtk, WPS estimasi 2,00 (waiver [ACTING_WPS] dideklarasikan di story.ts)
+- hook: pemilik kontrakan 'Kalau tidak terbukti, keluar dari kontrakan saya!' (L1) — koreksi: sidang TIDAK dimajukan, draf awal yang bilang 'sidang dimajukan' dibuang
+- 3 celah kontribusi via VOICE: L5 narator 'Sidang tinggal satu hari lagi. Besok jam tujuh malam.'; L13+L16 Adi 'Aku buktikan, Yah.' + 'Kalau kalian jadi aku, kalian percaya siapa? Aku, atau Bu Ratna?'; L15 Pak RT 'Besok jam tujuh, sidang final. Bawa bukti.' + bonus recall L14 'Baju Adi di episode satu warna apa ya? Cek lagi sebelum besok.'
+- makna tersirat: balai penuh tapi sunyi saat Adi berjanji = seluruh kampung menahan napas menunggu bukti; surat kontrakan di tangan pemilik = rumah di ujung tanduk
+- verification: word count 156 (script check), frame continuity 0-2340 OK, 26 DOF stops, KICKS=[], semua tag dari config/audio_tags.allowed (8 line), Rp500.000 hanya di catatan kanon — TIDAK di dialog
+- left / handoff: Fase 2 (voice words.json, world.ts, breakdown.ts, SitePlan roll) — story.ts impor ./voice/words.json, tsc gagal sampai file itu ada (sama seperti Ep1 Fase 1); TIDAK commit, TIDAK push (perintah koordinator)
+
+## 2026-12-11 02:26 WIB — VOICE Ep3 tawaran-yang-menghina SELESAI (17 line, qa_voice_acting PASS, WPS riil 2,37)
+
+- HEAD at writing: `c413bea`
+
+VOICE ENGINEER Ep3 season C (tawaran-yang-menghina), mulai 02:22 WIB, selesai ~02:32 WIB 2026-12-11. File: src/series/tawaran-yang-menghina/voice/{lines.json, voice.wav (64,68 dtk, 48 kHz 2ch), words.json (153 entri), voice_meta.json}. Semua v3 stability 0.5, take 1 only, NO retake. Cast: narator id_male_doc (7 line), Bu Ratna id_female_ratna ByhtTqAIWVBpr3VOqHjx (5 line), Adi id_male_casual (3 line), Pak RT id_bapak_tegas (1 line, cast lock), ibu-ibu id_ibu_gosip (1 line, L8). Generate: tts_engine.py --engine elevenlabs (direct path, key .env), check-direction + check-casting PASS (1 warn pre-existing L4 panic tanpa !/? — teks script tidak boleh diubah). Durasi suara riil 64,68 dtk (kata terakhir berakhir 64,68); narator 71 kata 2,81 kata/dtk; dialog 82 kata 2,27 kata/dtk; WPS voice-only 2,37 — LOLOS floor 2,3 (waiver [ACTING_WPS] di story.ts jadi TIDAK terpakai). qa_voice_acting.py: [ACTING PASS] (WPS 2,37; spread narator 20,7%; 8 tagged lines; max gap 0,85 dtk). Per-line: L1 2,54 / L2 2,88 / L3 3,70 / L4 4,65 / L5 3,91 / L6 4,78 / L7 2,54 / L8 2,73 / L9 3,94 / L10 3,84 / L11 3,77 / L12 4,90 / L13 2,95 / L14 4,10 / L15 2,88 / L16 3,26 / L17 3,98 dtk. Verifikasi: 17/17 line ter-generate, 0 tag bocor ke words.json, 'RT' regroup benar jadi token 'RT,' (pronounced_as Pak Er-Te), semua line RMS 0,39-0,50 (tidak ada line senyap), gap 0,85 dtk L9->L10 berisi [sighs] hidup (RMS 0,45) + gap 0,57 dtk L11->L12 berisi [gasps] hidup (RMS 0,49) — gate konfirmasi bukan dead air. Peak 1,0 / ~12,7 rb sampel clip = ciri pipeline yang sama di Ep1/penutup/tasbih, bukan cacat line. Artikulasi: tanpa STT lokal — cek durasi per kata: outlier hanya kata fungsi 0,04-0,05 dtk ('Bu','Pak','di', wajar) + kata akhir berpenekanan 0,8-1,12 dtk ('Arisan...' 1,12 dtk = jeda '...' + ekor gasp, disengaja); TIDAK ada line bermasalah, TIDAK ada retake. Kalimat kontribusi v5 UTUH verbatim (L3, L8, L16, L17 — tanpa deduksi 'kok/berarti'). DEVIASI CAST (perlu keputusan koordinator): brief v5 minta ibu-ibu = id_female_ratna, tapi validator repo [VOICE_CAST_DUP] menolak 2 speaker beda pakai 1 suara — generate literal GAGAL di check-direction. Solusi: L8 pakai id_ibu_gosip (Arirang, female middle-aged, role ibu_gosip — suara cewek, direction gosip, v3) — atribusi speaker tetap 'ibu_ibu' di words.json, gender voice cocok. Alternatif: koordinator waive [VOICE_CAST_DUP] lalu regenerate L8 saja dgn id_female_ratna. CATATAN Fase 2: voice riil 64,68 dtk vs estimasi Fase 1 72,00 dtk (-7,32 dtk) — story.ts TOTAL/SHOTS WAJIB re-anchor dari words.json (pola penutup/Ep1); proyeksi voice+freeze 1,9 dtk = 66,58 dtk -> WPS episode 2,30 (pas di floor) + mean shot 2,47 dtk (sedikit di bawah band 2,5-3,0 bila 27 shot dipertahankan — builder/koordinator putuskan retime/gabung shot). tsc: story.ts episode ini RESOLVE bersih (words.json ada); 2 error tersisa milik episode lain (Ep1 words.json hilang — blocker integrator 02:19; saksi-yang-dibungkam — bukan scope). TIDAK commit/push (sesuai instruksi tugas). Lock tawaran-yang-menghina-voice di-release setelah log ini, tanpa push.
+
+## 2026-12-11 02:25 WIB — MUS world Ep4 saksi-yang-dibungkam START 02:26 WIB: lock saksi-yang-dibungkam-world claimed; story/shots/script/BIBLE dibaca; mulai SitePlan roll + BLUEPRINT + world.ts (gang depan rumah saksi pagi, 6 zona, 28 shot, zero shake, god rays dari atas)
+
+- HEAD at writing: `ca145cf`
+
+## 2026-12-11 02:22 WIB — Ep2 tasbih-yang-buram — WORLD selesai (kontrakan Adi)
+
+- HEAD at writing: `0b86794`
+
+- files: src/series/tasbih-yang-buram/world.ts (baru), props.ts (baru), TasbihYangBuram.tsx (baru), world.md (baru); TIDAK commit, TIDAK push (sesuai tugas)
+- locks: claimed tasbih-yang-buram-world / released tasbih-yang-buram-world (tanpa --push)
+- lessons: (tidak ada lesson baru — temuan dicatat di world.md §2/§5 untuk Fase 2)
+- breaking/API notes: PINTU jadi pintu ganda 1,6 m (x 0,9..2,5) — koreksi terukur: pintu 1,0 m gagal sinar kepala S18 (x 1,02). Kamera S17-S21 berdiri di TERAS (z 3,25-4,2), memotret lewat pintu. breakdown.ts Fase 2 WAJIB pakai TASBIH_TABLE_SHOTS + visibilitas HP/pintu/lampu dari world.ts.
+- verification: tsc 0 error file episode (1 error tersisa milik Ep1 adi-dituduh-maling, voice/words.json belum ada); eslint 0 error; [SHAKE_ZERO] PASS; [LIGHT_ABOVE_ONLY] PASS 5/5; geomcheck 29 kamera ALL PASS; worldcheck headless 30/30 grup ALL PASS
+- left/handoff: registrasi Root.tsx + audio mix + verified_props.json = Fase 2/koordinator (lihat world.md §5)
+
+## 2026-12-11 02:22 WIB — 2026-12-11 02:22 WIB — MUS story Ep4 saksi-yang-dibungkam selesai (Fase 1)
+
+- HEAD at writing: `e17a882`
+
+Story writer Ep4 season C. Slug saksi-yang-dibungkam, set BARU gang depan rumah saksi pagi, 18 line / 152 kata / 28 shot / 19 beat, TOTAL 2160f = 72,00 dtk, mean shot 2,57 dtk, WPS estimasi 2,11 (waiver [ACTING_WPS] dideklarasi di story.ts, preseden Ep1 1,99). Files: src/series/saksi-yang-dibungkam/story.ts, script.md, shots.md (TIDAK commit/push — diserahkan ke koordinator). 3 celah kontribusi (voice): L12 narator recall 'Baju Adi di episode 1 warna apa ya?'; L14 Adi 'Foto ini buktinya apa menurut kalian?'; L2 Ibu 'Jangan ikut campur, Nak, nanti dimusuhi.' Makna tersirat: pintu yang ditutup di depan Adi = sistem yang menutup telinga sebelum mendengar; foto di HP warga = kebenaran kecil yang tersimpan di saku orang biasa. Kualitas: KICKS=[], god rays hanya dari atas, 7 tag audio SEMUA dari config/audio_tags.allowed, jumlah Rp500.000 tidak ada di dialog, narator tanpa deduksi terlarang. Pertentangan BIBLE vs brief v5 (brief menang, dirinci di script.md): Ep4 tanpa Kang Udin/tasbih Pak Haji; saksi palsu 'baju merah' ditarik dari Ep5 ke Ep4; set gang (bukan jalan+musala); tanpa Pak RT (celah 3 = Ibu saksi). Catatan: Ep1 memakai tag [trembling]/[calm]/[scoffs]/[softly] yang TIDAK ada di audio_tags.allowed — deviasi Ep1, bukan preseden; Ep4 patuh allowed. Ibu saksi = id_female_ratna (satu-satunya suara cewek di pool) dengan direction ibu, dicatat di script.md + story.ts. Fase 2 perlu: voice/words.json (story.ts mengimpor, tsc gagal sampai ada — sama seperti Ep1 Fase 1), SitePlan roll, breakdown.ts, world.ts.
+
+## 2026-12-11 02:21 WIB — MUS Ep3 tawaran-yang-menghina SELESAI 02:21 WIB
+
+- HEAD at writing: `454512f`
+
+153 kata, 72,00 dtk (2160f), 27 shot, 18 beat, WPS est 2,13 (waiver dideklarasi). File: src/series/tawaran-yang-menghina/story.ts + script.md + shots.md. 3 celah kontribusi via voice terverifikasi; tag audio 8 line semua dari config/audio_tags.allowed; Rp500.000 tidak muncul di dialog; 'arisan' hanya L12. Pertentangan brief vs BIBLE (set/waktu Ep3, suara Pak RT id_bapak_tegas, celah ke-3 gosip) dicatat di story.ts + script.md, brief menang. TIDAK commit/push (tugas story writer Fase 1).
+
+## 2026-12-11 02:19 WIB — ## 2026-12-11 02:20 WIB — MUS integrasi Ep1 adi-dituduh-maling mulai. Fase 2 selesai per brief; BLOKIR DITEMUKAN: voice/words.json HILANG dari disk (log voice 02:14 klaim 156 entri, file tidak ada di voice/ + tidak ada salinan di ~/workspace — akan direkonstruksi via ElevenLabs Scribe word-timestamps atas voice.wav riil, tanpa regenerate take-1). Lock adi-dituduh-maling-integrasi claimed. Git: 0 behind origin/main, 32 ahead (unpushed agen lain); working tree kotor milik koordinator wiring — commit hanya path episode + config/channels.json + scripts/tts_engine.py.
+
+- HEAD at writing: `454512f`
+
+## 2026-12-11 02:18 WIB — MUS Ep3 tawaran-yang-menghina mulai 02:17 WIB
+
+- HEAD at writing: `c65910f`
+
+Lock anak-difitnah-ep3-story diklaim. Template penutup + Ep1 story.ts + BIBLE + channels.json + audio_tags.allowed dibaca. Menulis story.ts + script.md + shots.md untuk slug tawaran-yang-menghina (set warung sore, Hari 1).
+
+## 2026-12-11 02:16 WIB — MUS world Ep1 adi-dituduh-maling selesai
+
+- HEAD at writing: `d070e4d`
+
+World builder Ep1 season C selesai 02:16 WIB (mulai ~02:12). File baru: src/series/adi-dituduh-maling/world.ts (paviliun musala terbuka, 6 zona, 30 shot), props.ts (tasbih 33 butir, kotak amal TERBUKA KOSONG, kerupuk, keranjang, sajadah, tangga, lampu, rak sandal, rehal, papan pengumuman, ketapang), AdiDituduhMaling.tsx (tanpa audio — mix Fase 2), world.md. Koreksi terukur: dinding selatan bukaan + pita kisi di JENDELA_POS persis (ray S21 lolos di x 6,03 y 2,28), sisi barat terbuka, kotak di atas lemari, tangga A-frame, sandal Mint GLB biru sepasang. Gate: tsc 0 error (stub words.json sementara, sudah dihapus), eslint bersih, qa_shake_zero PASS, qa_light_above_only PASS (7 deklarasi, 0 FAIL; sempat SKIP karena komentar di array raySpots — diperbaiki), qa_texture PASS. Belum: SitePlan (Fase 2 roll + verifikasi ulang posisi), words.json + mix.wav (voice engineer), Root.tsx (file bersama, ke koordinator), verified_props.json (butuh builder src/core + stills hijau + lesson). Lock adi-dituduh-maling-world di-release tanpa push.
+
+## 2026-12-11 02:15 WIB — VOICE Ep2 tasbih-yang-buram DONE (MUS) — 17/17 line v3, TOTAL riil 2156f/71,87 dtk, WPS riil 2,09
+
+- HEAD at writing: `12a6730`
+
+Files: src/series/tasbih-yang-buram/voice/{lines.json, voice.wav (restitched 71,87 dtk), words.json (restitched, 151 token), voice_meta.json (+restitch), retime.json}. Lock tasbih-yang-buram-voice claimed 02:08 WIB, released setelah selesai (tanpa push, tanpa commit — sesuai brief). Generate: tts_engine.py --engine elevenlabs, 17/17 line, raw 65,22 dtk, take 1 only, NO retake. Cast: narator id_male_doc, ayah id_male, Adi id_male_casual, Kang Udin id_male_warm, Bu Ratna id_female_ratna (ByhtTqAIWVBpr3VOqHjx) — v3 stability 0.5 semua. Restitch metode REMAKE penutup: base 0,30 + macro S8 2,5 dtk L4->L5 + freeze CTA 2,5 dtk; raw gap > target dipertahankan (L5->L6 0,63, L7->L8 0,68, L11->L12 0,45, L15->L16 0,78). TOTAL 2156f (71,87 dtk) vs Fase 1 2460f (82,00 dtk) = -304f; DALAM band 60-90 dtk. WPS riil 2,09 (150 kata/71,87 dtk); gate qa_voice_acting PASS (WPS + GAP WAIVED per story.ts; wps gate 2,21 dgn 151 token/69,4 dtk kata-terakhir). WARN [ACTING_FLAT_EMOTION] narrator tempo spread 13,9% vs target 14% (borderline, WARN saja). Verifikasi audio: peak 0,842, 0 clipping, semua line RMS 0,14-0,22, sigh [sighs] terverifikasi hidup di gap sebelum L6/L8/L16 + lead L1 (hook langsung bersuara 0,05 dtk). Kata '—' (L5) jadi token ke-151 di words.json; hitungan naskah tetap 150. DEVIASI: tag L12 [scoffs] di script.md TIDAK ada di config audio_tags.allowed (gate FAIL) -> lines.json pakai [snorts] (allowed, vocalisasi ejekan terdekat); kata-kata TIDAK berubah; script.md perlu dikoreksi penulis. Artikulasi: tanpa STT lokal (no whisper) — cek energi/durasi per kata: outlier hanya 'di' 0,05 dtk (wajar kata fungsi), '—' 0,04 dtk (token jeda), 'Kalian' L11 1,04 dtk (penekanan tanya, disengaja); TIDAK ada line bermasalah, TIDAK ada retake. CATATAN Fase 2: mean shot 2,48 dtk JIKA shot Fase 1 tak diubah (di bawah band 2,5-3,0) — builder WAJIB re-anchor shot ke words.json restitched (retime.json disediakan); story.ts BELUM diubah (bukan scope voice); waiver [ACTING_WPS] di story.ts menyebut estimasi 1,83 -> perbarui ke 2,09 saat terapkan retime. Jam: mulai ~02:13 WIB, generate 02:09-02:10 WIB (sistem 19:09 UTC), selesai verifikasi 02:15 WIB 2026-12-11.
+
+## 2026-12-11 02:14 WIB — 2026-12-11 02:12-02:14 WIB — VOICE Ep1 adi-dituduh-maling SELESAI (16 line, qa_voice_acting PASS)
+
+- HEAD at writing: `f596878`
+
+VOICE ENGINEER Ep1 season C (adi-dituduh-maling), take 1 + 1 putaran revisi gate (3 line). File: src/series/adi-dituduh-maling/voice/{lines.json, voice.wav (67,41 dtk), words.json (156 entri), voice_meta.json}. Semua v3 stability 0.5. Durasi suara riil 66,93 dtk (kata terakhir) / file 67,41 dtk; narator 61 kata 2,80 kata/dtk; dialog 94 kata 2,23 kata/dtk; WPS voice-only 2,33 (gate PASS, floor 2,3); proyeksi episode + freeze 5,2 dtk = 72,13 dtk -> WPS episode 2,15 (waiver [ACTING_WPS] di story.ts tetap relevan di level episode). qa_voice_acting.py: [ACTING PASS] (WPS 2,34; spread narator 11,9%; 8 tagged lines; max gap 0,63 dtk). Per-line: L1 1,57 dtk ... L16 4,45 dtk (detail di laporan koordinator). TIDAK commit/push (sesuai instruksi tugas). Lock adi-dituduh-maling-voice di-release setelah log ini, tanpa push.
+
+TEMUAN (keputusan koordinator):
+1. PAK RT = id_bapak_tegas, BUKAN id_male: cast lock config/voice_direction.json mengunci speaker pak_rt -> id_bapak_tegas; validator FAIL [VOICE_CAST_LOCK] bila pakai id_male. Dipakai id_bapak_tegas (kontinuitas suara Pak RT arc Rajab). Script/BIBLE menulis id_male — perlu keputusan: terima id_bapak_tegas atau ubah lock config.
+2. TAG SCRIPT DI LUAR KOSAKATA CONFIG: script.md menulis [trembling]/[calm]/[scoffs]/[softly] — keempatnya FAIL [VOICE_TAG_UNKNOWN] di validator (hanya tag di config audio_tags.allowed yang lolos). Dipetakan ke tag terdekat yang diizinkan: [nervous]/[exhales]/[sarcastic]/[whispers]; [shouts] L1 sesuai script. Kata TIDAK diubah. Root fix: tambah 4 tag itu ke config (perlu verifikasi v3 benar-benar memahaminya) ATAU ubah script.md ke tag pemetaan.
+3. REVISI GATE (1 putaran): qa_voice_acting FAIL awal [ACTING_NO_VOCALIZATION] L2/L5/L8 (Bu Ratna e4 tanpa tag) — v3 abaikan energy (stability-only), jadi menurunkan energy = bypass gate tanpa perubahan suara; perbaikan jujur: tambah [angry] ke L2/L5/L8 (tagged lines 5 -> 8, maks config 8). [ACTING_FLAT_EMOTION] awal spread 6% ikut lolos setelah regen (11,9%, variansi v3) — TIDAK perlu waiver story.ts.
+4. ARTIKULASI: verifikasi transkrip TIDAK MUNGKIN dengan key saat ini — ElevenLabs STT 401 missing_permissions speech_to_text (sama seperti temuan auditioner 02:05 WIB). Pengganti: alignment API lengkap 156/156 kata berurutan tanpa tag leak; RMS per line 0,068-0,140, peak <=0,61 (tanpa clipping, tanpa line senyap); L13 [whispers] paling pelan (RMS 0,068, peak 0,45). Cek dengar manusia tetap diperlukan: koordinator/user mohon dengar voice.wav sebelum render (khususnya L1 teriakan, L4 gemetar, L13 bisikan, L16 CTA).
+5. tsc --noEmit: 2 error TS6133 di AdiDituduhMaling.tsx + world.ts (unused, kerja Fase 2 agen lain, folder ini untracked) — story.ts + words.json TIDAK error.
+6. Kalimat kontribusi v5 TIDAK diubah (L9/L15/L16 sesuai script, tanpa deduksi).
+
+## 2026-12-11 02:08 WIB — Ep2 tasbih-yang-buram — story/script/shots selesai
+
+- HEAD at writing: `fc0f21c`
+
+Story writer Ep2 season C selesai 02:08 WIB. Slug tasbih-yang-buram, 150 kata, estimasi 82,00 dtk (2460f), 29 shot, 18 beat, 1 set (Kontrakan Adi, 6 zona). 3 celah kontribusi via voice: L7 narator 'Huruf di tasbih ini buram. Di bawah lampu, mungkin terbaca.'; L11 Kang Udin 'Saya lihat Bu Ratna buka kotak itu. Kalian percaya sama saya nggak?'; L16 Adi 'Bukti apa yang harus aku cari selanjutnya?'. Bu Ratna pakai id_female_ratna (audisi 02:05 WIB, bukan placeholder). Zero shake (KICKS=[]), god rays hanya dari atas, WPS waiver 1,83 + GAP waiver dideklarasikan di story.ts. BIBLE season C belum ada saat penulisan — dipakai brief kanonik v5. Files: src/series/tasbih-yang-buram/story.ts, script.md, shots.md (+ stub voice/words.json [] agar import story.ts lolos tsc; diganti words.json riil Fase 2). TIDAK commit/push (sesuai brief).
+
+## 2026-12-11 02:05 WIB — Ep1 season C story done (MUS)
+
+- HEAD at writing: `8274158`
+
+Story writer Ep1 season C 'Anak yang Difitnah' selesai 2026-12-11 ~02:10 WIB. Slug adi-dituduh-maling, 16 line, 155 kata, 30 shot, 17 beat, TOTAL 2340f = 78,00 dtk (ESTIMASI Fase 1, retime Fase 2). Voice Bu Ratna: id_female_ratna (audisi selesai 02:05 WIB, voice_id ByhtTqAIWVBpr3VOqHjx) — placeholder [BU_RATNA_FEMALE] TIDAK dipakai. Files: src/series/adi-dituduh-maling/story.ts, script.md, shots.md; src/series/anak-yang-difitnah/BIBLE.md. 3 celah kontribusi via voice: L15 narator 'Tiga hari lagi, Adi harus bawa sesuatu. Yang dia pegang sekarang cuma tasbih.', L16 Adi 'Kalau kalian jadi aku, kalian ngapain? Aku nggak nyuri.', L9 Pak RT 'Sidang tiga hari lagi, jam tujuh malam. Adi, bawa bukti.' Zero shake (KICKS=[]), god rays hanya dari atas, detik 0-3 nol tulisan ([NO_TEXT_0_3S] f0-90). WPS estimasi 1,99 — waiver [ACTING_WPS] dideklarasikan di story.ts (preseden penutup 1,73). Rp500.000 TIDAK disebut. Verifikasi: word count 155 (script), shot kontinu 0-2340, mean shot 2,60 dtk, narasi bebas frasa deduksi terlarang, story.ts transpile 0 diagnostic. Catatan Fase 2: voice/words.json belum ada (tsc gagal sampai file itu dibuat, sama seperti penutup Fase 1); SitePlan baru perlu di-roll + posisi diverifikasi ulang. TIDAK commit, TIDAK push (perintah tugas).
+
+## 2026-12-11 02:02 WIB — VOICE AUDITION Bu Ratna (season C) — pemenang id_female_ratna
+
+- HEAD at writing: `ccf60fc`
+
+Audisi 2026-12-11 02:00-02:05 WIB. 4 kandidat v3/stability 0.5, kalimat uji sama (lembut: 'Ngaku saja, Nak. Nanti Ibu maafkan.' / tuduhan: 'Dia yang ambil uang kotak amal itu!'), take 1. PEMENANG: id_female_ratna = voice_id ByhtTqAIWVBpr3VOqHjx ('Ratna - Striking and Assured', female middle-aged, shared library, sudah di-add ke akun). Alasan: kontras emosi tuduhan vs lembut paling besar (F0-std tuduhan 64.5 Hz, lift loudness 0.165->0.223 RMS, pacing paling deliberate 2.88/2.56 dtk) — otoritatif tapi hangat, cocok bendahara pengajian 40-50an. Kandidat lain: Arirang (id_ibu_gosip) — lift nada tuduhan paling tinggi (+58 Hz ke 303 Hz) tapi terasa terlalu ceria/energik untuk tuduhan tajam; Mama Mini (id_ibu_sepuh) — paling ekspresif merata (F0-std ~55 Hz) tapi usia 'old'/sepuh, terlalu tua untuk Bu Ratna 40-50an; Dewi (shared) — nyaris tanpa kontras emosi (F0 233->234 Hz) dan paling pelan, paling datar. Sample: /tmp/audisi-bu-ratna/{arirang,mama-mini,ratna,dewi}_{lembut,tuduhan}.mp3 (8 file). Config: config/channels.json narrator_pool + scripts/tts_engine.py ELEVENLABS_VOICES ditambah id_female_ratna (model v3, stability 0.5, roles bu_ratna/ibu_pengajian/authority_female); qa_channels.mjs PASS (23 voices). Verifikasi pool cowok via API: id_male_doc W8aRyPTvOnlcvcu0uYX3, id_male R86jddkroI9bJwXFfjsr, id_male_warm uzkxbhFCx9Ni2LANf1zB, id_male_casual Bwqn6cc0SdnxwdEP80mf — keempatnya masih ada di akun. Catatan: STT ElevenLabs balikan 401 (cek artikulasi via transkrip gagal) — seleksi pakai metadata + analisis akustik objektif (F0/RMS/durasi), bukan dengar langsung; koordinator/user mohon dengar sample sebelum Ep1. TIDAK commit/push (sesuai instruksi tugas). Lock voice-female-audition di-release tanpa push.
+
 ## 2026-12-11 00:37 WIB — MP4 PENUTUP READY 00:35 WIB (run 48599174544 SUCCESS)
 
 - HEAD at writing: `b4584dd`

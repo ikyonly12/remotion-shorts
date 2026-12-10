@@ -138,6 +138,8 @@ ELEVENLABS_VOICES = {
     # v3.0 Authentic Indonesian Kampung Character Voices (Shared Library -> Added to Account)
     "id_ibu_sepuh": {"id": "37ZTcFBU288KqDf2Y681", "name": "Mama Mini - Warm Husky Mother", "gender": "female", "age": "old", "energy": "expressive", "roles": ["ibu_warung", "emak", "elder_female"]},
     "id_ibu_gosip": {"id": "GUayVlRERCW3lAyesWtW", "name": "Arirang - Playful & Bubbly", "gender": "female", "age": "middle_aged", "energy": "energetic", "roles": ["ibu_gosip", "ibu_warung", "excited_female"]},
+    # Season C "Anak yang Difitnah" — Bu Ratna (bendahara pengajian, 40-50an): hangat-dermawan di depan umum, tajam saat menuduh. Audisi 2026-12-11 (v3, stability 0.5): menang atas Arirang/Mama Mini/Dewi — kontras emosi tuduhan vs lembut paling besar (F0-std 64.5 Hz, lift loudness jelas, pacing paling deliberate). Suara shared "Ratna - Striking and Assured", sudah di-add ke akun.
+    "id_female_ratna": {"id": "ByhtTqAIWVBpr3VOqHjx", "name": "Ratna - Striking and Assured", "gender": "female", "age": "middle_aged", "energy": "expressive", "roles": ["bu_ratna", "ibu_pengajian", "authority_female"]},
     "id_bapak_tegas": {"id": "sxYRUJ3RFLJ2dEsIEqsa", "name": "Tigor - Deep Masculine Crisp", "gender": "male", "age": "middle_aged", "energy": "stern", "roles": ["pak_rt", "angry_male", "authority"]},
     "id_bapak_jawa": {"id": "4hS23Muwz8lyRmm6e832", "name": "Alul - Warm Javanese Bapak", "gender": "male", "age": "middle_aged", "energy": "warm", "roles": ["bapak_kampung", "elder_chill", "warga"]},
     "id_sesepuh_jawa": {"id": "dgTSn4AlkvZkqa3gYPpC", "name": "Dk Tirta - Deep Javanese Elder", "gender": "male", "age": "old", "energy": "warm", "roles": ["sesepuh", "bapak_kampung", "wise_elder"]},

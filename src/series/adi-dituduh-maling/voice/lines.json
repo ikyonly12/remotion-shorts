@@ -1,0 +1,172 @@
+{
+ "default_voice": "id_male_doc",
+ "direction_version": 2,
+ "elevenlabs_model": "eleven_v3",
+ "lang": "id",
+ "lines": [
+  {
+   "emotion": "angry",
+   "energy": 5,
+   "intent": "HOOK detik 0-2: Bu Ratna berteriak menunjuk Adi, kerumunan menoleh — tag [shouts] sesuai script.",
+   "model": "eleven_v3",
+   "pace": "fast",
+   "speaker": "bu_ratna",
+   "text": "[shouts] MALING! Tangkap anak itu!",
+   "voice": "id_female_ratna"
+  },
+  {
+   "emotion": "angry",
+   "energy": 4,
+   "intent": "Tuduhan tajam: kotak amal kosong, Bu Ratna baru hitung lalu tinggal wudhu — tanam kotak tidak terkunci — tag [angry] ditambah pasca-gate qa_voice_acting [ACTING_NO_VOCALIZATION]: line e4 tanpa tag vokal dikirim datar oleh v3 (energy tidak sampai ke engine, hanya tag + tanda baca); preseden penutup: semua line e4 bertag.",
+   "model": "eleven_v3",
+   "pace": "fast",
+   "speaker": "bu_ratna",
+   "text": "[angry] Kotak amal musala kosong! Saya baru hitung tadi, terus saya tinggal wudhu sebentar!",
+   "voice": "id_female_ratna"
+  },
+  {
+   "emotion": "curious",
+   "energy": 3,
+   "intent": "Narator membuka misteri: pengajian bubar jadi kerumunan, semua mata ke satu anak — Adi.",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "narrator",
+   "text": "Pagi ini, pengajian bubar jadi kerumunan. Semua mata ke satu anak — Adi.",
+   "voice": "id_male_doc"
+  },
+  {
+   "emotion": "panic",
+   "energy": 4,
+   "intent": "Adi membela diri gemetar — tag [nervous] adalah pemetaan dari [trembling] di script, yang di luar kosakata tag config/voice_direction.json.",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "adi",
+   "text": "[nervous] Saya cuma jualan kerupuk, Bu. Saya nggak nyuri.",
+   "voice": "id_male_casual"
+  },
+  {
+   "emotion": "angry",
+   "energy": 4,
+   "intent": "TEORI PERTAMA diucapkan eksplisit: kerupuk berserakan, kotak kosong — siapa lagi kalau bukan Adi — tag [angry] ditambah pasca-gate qa_voice_acting [ACTING_NO_VOCALIZATION], alasan sama seperti L2.",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "bu_ratna",
+   "text": "[angry] Kerupukmu berserakan di mana-mana, tapi kotak amal kosong! Siapa lagi kalau bukan kamu?",
+   "voice": "id_female_ratna"
+  },
+  {
+   "emotion": "neutral_narration",
+   "energy": 2,
+   "intent": "Narator memperkenalkan korban: Adi dua belas tahun, anak yatim, tiap pagi jualan kerupuk keliling kampung.",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "narrator",
+   "text": "Adi, dua belas tahun, anak yatim. Tiap pagi jualan kerupuk keliling kampung.",
+   "voice": "id_male_doc"
+  },
+  {
+   "emotion": "authority",
+   "energy": 3,
+   "intent": "Pak RT menenangkan dengan tenang dan tegas — tag [exhales] adalah pemetaan dari [calm] di script, di luar kosakata tag config.",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "pak_rt",
+   "text": "[exhales] Tenang semua. Ini musala, bukan pasar.",
+   "voice": "id_bapak_tegas"
+  },
+  {
+   "emotion": "authority",
+   "energy": 4,
+   "intent": "Bu Ratna menegaskan otoritasnya: dia bendahara pengajian, dia yang pegang kotak tiap hari — tag [angry] ditambah pasca-gate qa_voice_acting [ACTING_NO_VOCALIZATION], alasan sama seperti L2.",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "bu_ratna",
+   "text": "[angry] Pak RT, saya bendahara pengajian. Saya yang pegang kotak ini tiap hari!",
+   "voice": "id_female_ratna"
+  },
+  {
+   "emotion": "authority",
+   "energy": 3,
+   "intent": "CELAH 3 — Pak RT mengumumkan perintah dan deadline: sidang tiga hari lagi jam tujuh malam, Adi bawa bukti.",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "pak_rt",
+   "text": "Sidang tiga hari lagi, jam tujuh malam. Adi, bawa bukti.",
+   "voice": "id_bapak_tegas"
+  },
+  {
+   "emotion": "sarcastic",
+   "energy": 4,
+   "intent": "Bu Ratna menyindir sinis — tag [sarcastic] adalah pemetaan dari [scoffs] di script, di luar kosakata tag config.",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "bu_ratna",
+   "text": "[sarcastic] Bukti? Anak ini buktinya cuma kerupuk!",
+   "voice": "id_female_ratna"
+  },
+  {
+   "emotion": "authority",
+   "energy": 3,
+   "intent": "Pak RT menetapkan aturan kesaksian: yang lihat datang, yang tidak lihat jangan tambah-tambah cerita.",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "pak_rt",
+   "text": "Semua yang lihat, datang. Yang tidak lihat, jangan tambah-tambah cerita.",
+   "voice": "id_bapak_tegas"
+  },
+  {
+   "emotion": "explain_calm",
+   "energy": 2,
+   "intent": "Narator menanam Kang Udin: di atas tangga memperbaiki lampu musala, dia tidak bicara — visual saja.",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "narrator",
+   "text": "Di atas tangga, Kang Udin memperbaiki lampu musala. Dia tidak bicara.",
+   "voice": "id_male_doc"
+  },
+  {
+   "emotion": "curious",
+   "energy": 2,
+   "intent": "Adi menemukan tasbih, berbisik pelan — tag [whispers] adalah pemetaan dari [softly] di script, di luar kosakata tag config.",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "adi",
+   "text": "[whispers] Ini... tasbih siapa?",
+   "voice": "id_male_casual"
+  },
+  {
+   "emotion": "curious",
+   "energy": 3,
+   "intent": "Narator membacakan Clue 1: tasbih coklat jatuh di lantai di samping kerupuk, Adi memungutnya pelan-pelan.",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "narrator",
+   "text": "Tasbih coklat, jatuh di lantai, di samping kerupuk yang berserakan. Adi memungutnya pelan-pelan.",
+   "voice": "id_male_doc"
+  },
+  {
+   "emotion": "wonder_awe",
+   "energy": 2,
+   "intent": "CELAH 1 — Narator hanya fakta dan celah terbuka: tiga hari lagi Adi harus bawa sesuatu, yang dia pegang sekarang cuma tasbih.",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "narrator",
+   "text": "Tiga hari lagi, Adi harus bawa sesuatu. Yang dia pegang sekarang cuma tasbih.",
+   "voice": "id_male_doc"
+  },
+  {
+   "emotion": "rueful",
+   "energy": 3,
+   "intent": "CELAH 2 / CTA — Adi menatap penonton: kalau kalian jadi aku, kalian ngapain? Aku nggak nyuri.",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "adi",
+   "text": "Kalau kalian jadi aku, kalian ngapain? Aku nggak nyuri.",
+   "voice": "id_male_casual"
+  }
+ ],
+ "pronounce": {
+  "MALING": "maling",
+  "RT": "Er-Te"
+ }
+}
