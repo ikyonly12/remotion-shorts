@@ -6,6 +6,10 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 03:37 WIB — Ep3 tawaran-yang-menghina integrasi — breakdown.ts + anti-laziness 3/3 + S22 framing fix (commit 6a4fe20, pushed 79a0fb6..6a4fe20). breakdown.ts baru (17 beat, kamera riil probe evalCam; qa_breakdown PASS, 445 XZ di-waive via BREAKDOWN_WAIVER story.ts, preseden Ep1; 6 non-XZ diperbaiki jujur). S7 wide -> craneSweepShot (CAMERA_ENTROPY keluarga ke-4); S15 ibu_simpan -> peek_lean (ACTING_VARIETY pose ke-3); anti-laziness PASS. S22 [L131] kepala Pak RT di luar frame (ndc 1,08) -> kamera mundur+tengah fov 54. S14 subject -> kerupuk_disimpan (qa_ndc_subject 5 FAIL -> 0); warung.name -> warung_sore (qa_prop_gated FAIL -> PASS); tanah_timur dibelah di sekeliling kali (qa_world_audit PASS). tsc bersih, shot contrast PASS. Sisa preflight 5 FAIL (limitasi gate / agen lain): composition_registry (2 ep lain), story_variety (4, serial-inherent), occlusion + sightline (b2 false positive replay), prop_readability (2 sandal sole/strap, GLB tidak dimuat headless). Keputusan render di tangan koordinator.
+
+- HEAD at writing: `6a4fe20`
+
 ## 2026-12-11 03:28 WIB — Ep2 tasbih-yang-buram: R3b shoulderOffset bukan param + re-dispatch proof-stills
 
 - HEAD at writing: `d65a6bc`
