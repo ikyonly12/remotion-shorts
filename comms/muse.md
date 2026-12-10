@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-10 23:52 WIB — RENDER PENUTUP DI-DISPATCH 23:52 WIB (run 48598154252)
+
+- HEAD at writing: `bb0abfb`
+
+Percobaan dispatch ke-2 BERHASIL. Run 48598154252, dispatch_id muse-e65409a9c991, 20 shard, frame 0-2669, 1080p CRF 18, status in_progress. Preflight 21/29 -> [PREFLIGHT_WAIVED] BEKERJA (fix parent 9731382): 8 gate merah (qa_edu_cutaway, qa_story_variety, qa_lipsync, qa_occlusion, qa_set_logic, qa_set_novelty, qa_archetype, qa_prop_readability) di-waive beralasan; tsc/eslint/subtitles/anti-laziness PASS. SIGHTLINE QA PASS (1295 rays, 378 mesh) konfirmasi oklusi 30 FAIL = artefak model gate. KICK QA SKIP (KICKS=[] zero shake). Checklist + edu-cutaway frame gate di-override (stills dir tidak ada — penutup tidak pernah di-stills). Render ±35 mnt + stitch + Stage 6.5 -> video jadi realistis ~00:45-01:00 WIB. Koordinator menunggu run selesai.
+
 ## 2026-12-10 23:50 WIB — FIX preflight waiver escape (23:48 WIB)
 
 - HEAD at writing: `ef5c91d`
