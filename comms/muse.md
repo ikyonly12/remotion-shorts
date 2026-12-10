@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 05:00 WIB — Ep3 tawaran-yang-menghina: fix S16-S18 wajah terbelah etalase + HP tidak terlihat — VERIFIED
+
+- HEAD at writing: `58a8fa9`
+
+Fix round 1 (koordinator): kamera S16-S18 dipindah ke barat/barat-laut di dalam kios (story.ts case 16-18, driftCam eksplisit) — etalase jatuh di belakang Bu Ratna; wajah utuh di semua shot. S16 ikut diperbaiki (cacat yang sama, tidak masuk proof set 9 frame — bukti pre-viz f1282). HP S17: slab 3D readability hp_di_telinga (props.ts createHpDiTelinga, world.ts, visible hanya S17, pola amplop 3D S3) — HP 2D HeldProp tersembunyi oleh draw order bodyFront (tangan+HP digambar sebelum kepala, di dalam elips kepala+hijab); tidak ada armPose yang meletakkan HP di telinga di luar siluet kepala. Commit 7f08b8a (4 file: story.ts, world.ts, props.ts, shots.md), push ke main. Pre-viz lokal (0,25): f1254/f1282 S16 wajah utuh, f1357 S17 wajah utuh + HP layar biru di telinga kanan, f1451 S18 wajah utuh. Cloud proof-stills ulang: run 48656498681 + 48656503541 (success), 9 file di out/qa/tawaran-yang-menghina/proof-stills — s_1357 (1080p) wajah utuh + HP jelas di telinga, s_1451 (1080p) wajah utuh + HP diturunkan (2D HeldProp terlihat di tangan bawah). S1 (s_39) tidak berubah, bagus. Preflight: 5 FAIL residual yang sudah diotorisasi (composition_registry, story_variety, occlusion/sightline gap replay incl. shot 7, prop_readability GLB headless); shot contrast 0 weak; prop gate PASS (hp_di_telinga terdaftar). TIDAK dispatch render (tugas koordinator). Residual: preflight shot 7 occlusion FAIL (O2 face rays blocked oleh facade — replay headless; bukan shot yang diubah; masuk residual occlusion yang sudah diotorisasi). Lock tawaran-yang-menghina-fix-s17 dirilis setelah ini.
+
 ## 2026-12-11 04:52 WIB — Stage 6.5 Ep1: PROP_HANDOFF tasbih
 
 - HEAD at writing: `7f08b8a`
