@@ -124,6 +124,10 @@ Progres eksekusi (diperbarui tiap fase):
   stdout = satu JSON. Uji agen baru: agen 1 (Bali) lolos gate biasa + suara, `--quality` terblok M12; agen 2
   (Sawerigading, hanya dari SKILL) lolos ketiga gate dalam 2 putaran -> `scene_journey_sawerigading.json` +
   gate suite `paper_journey_newagent`. **Menunggu: satu batch render semua frame yang menunggu mata user.**
+- **Arahan user 2026-12-11 22:47 WIB (set dongeng)**: "set bangunan dalam dongen itu sebaiknya gausah di buating
+  template set karena pasti relevansinya berantakan nantinya". Bangunan di set dongeng TIDAK dibuat sebagai template
+  set umum (fixture C generik bukan pola produksi); set tiap dongeng dirancang menurut ceritanya sendiri. Belum ada
+  pekerjaan set dongeng yang dimulai.
 
 Prinsip yang mengikat semua fase:
 1. **Tanpa hardcode.** Mesin = kode generik. Gaya, palet, motif, aset, dressing, kamera, cahaya, tokoh, musik = DATA (JSON)
