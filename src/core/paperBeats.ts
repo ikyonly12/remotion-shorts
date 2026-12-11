@@ -11,9 +11,16 @@ import { TIERS, type TiersDoc } from "./paperTiers";
 import castJson from "../../config/paper_characters.json";
 
 /** who can speak and which faces they print (config/paper_characters.json: characters, face_print.expressions) */
-const CAST_DOC = castJson as unknown as { characters: Record<string, unknown>; face_print: { expressions: Record<string, unknown> } };
-export type CastNames = { speakers: string[]; expressions: string[] };
-export const CAST_NAMES: CastNames = { speakers: Object.keys(CAST_DOC.characters).filter((k) => !k.startsWith("_")), expressions: Object.keys(CAST_DOC.face_print.expressions).filter((k) => k !== "blink" && !k.startsWith("_")) };
+const CAST_DOC = castJson as unknown as { characters: Record<string, unknown>; face_print: { expressions: Record<string, unknown> }; dialogue: { emotion: Record<string, { expression: string }> } };
+/** speakers, printed faces and the voice emotions -> face map (the one map, shared with the lip sync of phase 6) */
+export type CastNames = { speakers: string[]; expressions: string[]; emotions: Record<string, string> };
+export const CAST_NAMES: CastNames = {
+  speakers: Object.keys(CAST_DOC.characters).filter((k) => !k.startsWith("_")),
+  expressions: Object.keys(CAST_DOC.face_print.expressions).filter((k) => k !== "blink" && !k.startsWith("_")),
+  emotions: Object.fromEntries(Object.entries(CAST_DOC.dialogue.emotion).filter(([k]) => !k.startsWith("_")).map(([k, v]) => [k, v.expression])),
+};
+/** one aligned word, the shape of the repo's voice/words.json (paperCharacter DialogueWord) */
+export type BeatWord = { word: string; s: number; e: number; speaker: string; emotion: string; line: number };
 
 export type BeatShot = ShotSpec & {
   /** seconds (story timeline); ignored when t is given */
@@ -79,11 +86,26 @@ export function expandBeats(sheet: BeatSheet, fps: number, g: ShotGrammar = GRAM
   };
 }
 
-/** a writer's feeling word -> a printed expression (grammar dialogue.emotions; an expression name maps to itself) */
-export function expressionOf(emotion: string, g: ShotGrammar = GRAMMAR, cast: CastNames = CAST_NAMES): string | null {
+/** a line's emotion -> a printed expression: the voice emotions of config/paper_characters.json dialogue.emotion
+ * (the same map the lip sync uses), or an expression name itself */
+export function expressionOf(emotion: string, _g: ShotGrammar = GRAMMAR, cast: CastNames = CAST_NAMES): string | null {
   const e = (emotion ?? "").trim().toLowerCase();
-  const x = g.dialogue.emotions[e] ?? e;
+  const x = cast.emotions[e] ?? e;
   return cast.expressions.includes(x) ? x : null;
+}
+/** The beat lines as aligned words (seconds) until a voice track exists: each line's words share its window evenly,
+ * longer words longer. Feed them to paperCharacter dialoguePose(t, words, who) and the mouth opens per syllable,
+ * the face takes the line's emotion. A real voice/words.json replaces this with no change to the sheet. */
+export function beatWords(ex: Expanded): BeatWord[] {
+  const out: BeatWord[] = [];
+  ex.dialogue.forEach((c, line) => {
+    const ws = c.text.trim().split(/\s+/).filter(Boolean);
+    const len = ws.map((w) => Math.max(1, w.replace(/[^\p{L}\p{N}]/gu, "").length));
+    const tot = len.reduce((a, b) => a + b, 0), s0 = c.f0 / ex.fps, span = (c.f1 - c.f0) / ex.fps;
+    let acc = 0;
+    ws.forEach((w, i) => { const s = s0 + (span * acc) / tot; acc += len[i]; out.push({ word: w, s, e: s0 + (span * acc) / tot, speaker: c.who, emotion: c.emotion, line }); });
+  });
+  return out;
 }
 /** The face a speaker shows at frame f: the line they speak (mouth runs) or the last line's feeling, held to the end
  * of its beat; null = no line drives them (their action's own face). */
@@ -156,7 +178,7 @@ export function checkBeats(sheet: BeatSheet, fps: number, bands: { roles: string
   for (const b of sheet.beats) for (const l of b.lines ?? []) {
     if (!CAST_NAMES.speakers.includes(l.who)) schema(`beat ${b.id}: line by unknown speaker "${l.who}" — FIX: one of ${CAST_NAMES.speakers.join(", ")} (config/paper_characters.json)`, undefined, ["D1", "A1"]);
     if (!l.text?.trim()) schema(`beat ${b.id}: a line by ${l.who} has no words — FIX: text = what they say (the mouth runs for its length)`, undefined, ["D1", "A1"]);
-    if (!expressionOf(l.emotion, g)) schema(`beat ${b.id}: ${l.who}'s line feels "${l.emotion}", which no printed face shows — FIX: one of ${[...Object.keys(g.dialogue.emotions), ...CAST_NAMES.expressions].filter((x, i, a) => a.indexOf(x) === i).join(", ")}`, undefined, ["D1", "A1"]);
+    if (!expressionOf(l.emotion, g)) schema(`beat ${b.id}: ${l.who}'s line feels "${l.emotion}", which no printed face shows — FIX: one of ${[...Object.keys(CAST_NAMES.emotions), ...CAST_NAMES.expressions].filter((x, i, a) => a.indexOf(x) === i).join(", ")} (config/paper_characters.json dialogue.emotion)`, undefined, ["D1", "A1"]);
   }
   for (const c of ex.dialogue) {
     if (c.f1 > c.beatF1) out.push({ code: "PAPER_DIALOGUE_OVERFLOW", finding: ["D1", "K3"], msg: `beat ${c.beat}: ${c.who}'s line "${c.text}" runs to f${c.f1}, past the beat's end f${c.beatF1} (${g.dialogue.words_per_s} words/s) — FIX: fewer words, a longer shot, or split it over the next beat` });
@@ -191,7 +213,7 @@ export function beatsSelfTest(fps = 30, bands = { roles: ["depart", "danger", "c
     { id: "b2", role: "danger", event: "a wave rises over the bow", shots: [shot("2", { move: "track_left" }), shot("3", { size: "close", giant: true })] },
     { id: "b3", role: "climax", event: "the wave breaks; Kancil holds the mast", shots: [shot("4", { size: "close", move: "tilt_up" })] },
     { id: "b4", role: "arrive", event: "the boat touches the beach of the island", shots: [shot("5", { size: "wide", move: "pull_out", place: "pantai", transition: "wave_sweep" })] },
-    { id: "b5", role: "resolve", event: "Kirana looks back at the sea and smiles", shots: [shot("6", { size: "medium", move: "hold", place: "pantai" })], lines: [{ who: CAST_NAMES.speakers[0], text: "kita sampai", emotion: "relief" }] },
+    { id: "b5", role: "resolve", event: "Kirana looks back at the sea and smiles", shots: [shot("6", { size: "medium", move: "hold", place: "pantai" })], lines: [{ who: CAST_NAMES.speakers[0], text: "kita sampai", emotion: "tender_soft" }] },
   ] });
   const codes = (s: BeatSheet) => { const c = Array.from(new Set(checkBeats(s, fps, bands).map((i) => i.code))); return c.length ? c : ["(none)"]; };
   const res: { name: string; want: string; got: string[] }[] = [];
@@ -201,14 +223,17 @@ export function beatsSelfTest(fps = 30, bands = { roles: ["depart", "danger", "c
   {
     const ex = expandBeats(good(), fps), c = ex.dialogue[0], who = CAST_NAMES.speakers[0];
     const a = faceAt(ex.dialogue, who, c.f0), b = faceAt(ex.dialogue, who, c.f1), z = faceAt(ex.dialogue, who, c.beatF1);
-    const ok = a?.talking === true && a.expression === expressionOf("relief") && b?.talking === false && b.expression === a.expression && z === null;
+    const ok = a?.talking === true && a.expression === expressionOf("tender_soft") && b?.talking === false && b.expression === a.expression && z === null;
     res.push({ name: "a line drives mouth + face", want: "(none)", got: ok ? ["(none)"] : [`faceAt ${JSON.stringify([a, b, z])}`] });
+    const w = beatWords(ex), t0 = c.f0 / fps, t1 = c.f1 / fps;
+    const wok = w.length === 2 && w[0].speaker === who && Math.abs(w[0].s - t0) < 1e-9 && Math.abs(w[1].e - t1) < 1e-9 && w[0].e <= w[1].s + 1e-9 && w[0].emotion === "tender_soft";
+    res.push({ name: "lines as aligned words for the lip sync", want: "(none)", got: wok ? ["(none)"] : [`beatWords ${JSON.stringify(w)}`] });
   }
   v("a beat with no event", "PAPER_BEAT_SCHEMA", (s) => { s.beats[1].event = ""; });
-  v("line by a stranger", "PAPER_BEAT_SCHEMA", (s) => { s.beats[0].lines = [{ who: "nobody", text: "halo", emotion: "joy" }]; });
+  v("line by a stranger", "PAPER_BEAT_SCHEMA", (s) => { s.beats[0].lines = [{ who: "nobody", text: "halo", emotion: "happy" }]; });
   v("a feeling no face prints", "PAPER_BEAT_SCHEMA", (s) => { s.beats[0].lines = [{ who: CAST_NAMES.speakers[0], text: "halo", emotion: "smug" }]; });
-  v("a line longer than its beat", "PAPER_DIALOGUE_OVERFLOW", (s) => { s.beats[0].lines = [{ who: CAST_NAMES.speakers[0], text: Array(60).fill("kata").join(" "), emotion: "joy" }]; });
-  v("two speak at once", "PAPER_DIALOGUE_OVERLAP", (s) => { s.beats[0].lines = [{ who: CAST_NAMES.speakers[0], text: "ayo kita pergi", emotion: "joy", at: 0 }, { who: CAST_NAMES.speakers[1], text: "tunggu aku", emotion: "worry", at: 0.3 }]; });
+  v("a line longer than its beat", "PAPER_DIALOGUE_OVERFLOW", (s) => { s.beats[0].lines = [{ who: CAST_NAMES.speakers[0], text: Array(60).fill("kata").join(" "), emotion: "happy" }]; });
+  v("two speak at once", "PAPER_DIALOGUE_OVERLAP", (s) => { s.beats[0].lines = [{ who: CAST_NAMES.speakers[0], text: "ayo kita pergi", emotion: "excited", at: 0 }, { who: CAST_NAMES.speakers[1], text: "tunggu aku", emotion: "worried", at: 0.3 }]; });
   v("unknown view", "PAPER_BEAT_SCHEMA", (s) => { s.beats[0].shots[0].view = "overhead"; });
   v("unknown angle", "PAPER_BEAT_SCHEMA", (s) => { (s.beats[0].shots[0] as { angle?: string }).angle = "dutch"; });
   v("unknown move", "PAPER_BEAT_SCHEMA", (s) => { s.beats[0].shots[0].move = "whip"; });

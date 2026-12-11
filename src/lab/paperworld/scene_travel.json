@@ -103,7 +103,7 @@
       "id": "b5",
       "role": "resolve",
       "event": "Kirana and Kancil turn back toward the lens",
-      "lines": [{ "who": "kirana", "text": "Kita sampai!", "emotion": "joy" }],
+      "lines": [{ "who": "kirana", "text": "Kita sampai!", "emotion": "excited" }],
       "shots": [
         {
           "id": "5",

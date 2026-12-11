@@ -21,7 +21,7 @@ export type ShotGrammar = {
   anchors: Record<string, { x: number; y: number }>;
   composition: { tol: number; centered_tol: number; default_anchor: AnchorName };
   views: { default_view: string; deg: Record<string, number> };
-  dialogue: { words_per_s: number; lead_in_s: number; gap_s: number; emotions: Record<string, string> };
+  dialogue: { words_per_s: number; lead_in_s: number; gap_s: number };
   moves: Record<string, MoveDef>;
   move_rules: { dominant_min: number; flip_max: number; weak_ratio: number; hold_max_ratio: number; pan_9x16_max: number; follow_drift_max: number };
   giant: { ratio_min: number; look_up_deg: number; lens_h_frac: number };
