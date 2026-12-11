@@ -16,13 +16,13 @@ import { type TierIssue, type TierThreads, type TierTimeline, checkSceneTiers, c
 import { type TravelScene, type WorldState, PACE, TRAVEL_SCENE, TRAVEL_WORLD_STATE, travelFixturePlan, travelProbes } from "./TravelLab";
 import { type BeatIssue, type BoardFrame, type Expanded, beatsSelfTest, checkBeats, expandBeats } from "../../core/paperBeats";
 import { type Lens, type ShotIssue, type ShotMeasure, type SubjectBox, GRAMMAR, checkShot, measureShot, shotSelfTest } from "../../core/paperShot";
-import { type JourneyScene, checkJourney, journeySelfTest, planJourney } from "../../core/paperJourney";
+import { type JourneyScene, checkJourney, journeySelfTest, journeyShape, planJourney } from "../../core/paperJourney";
 import sceneJourney from "./scene_journey.json";
 import QUALITY from "../../../config/paper_quality.json";
 import REF_BENCH from "../../../docs/style_lab/paperworld/travel/ref_bench_odyssey.json";
 
 export const JOURNEY_SCENE = sceneJourney as unknown as JourneyScene;
-export { journeySelfTest, planJourney };
+export { journeySelfTest, journeyShape, planJourney };
 /** last measured screen speed of the travel camera (diagnostic, %w/s) */
 export const SPEED: { low_p50?: number; low_max?: number } = {};
 /** pieces of the last fixture run: all, folding up during the travel, standing from the start */
@@ -453,6 +453,26 @@ export function runJourney(j: JourneyScene = JOURNEY_SCENE, ws: WorldState = TRA
     ...jp.segments.filter((s) => s.kind === "tale").map((s) => s.kind === "tale" ? { what: `tale shot ${s.shot} = fixture ${s.fixture} shot ${s.fixtureShot}`, comp: `PaperLabFixture ${s.fixture}`, frame: s.fixtureF0 + Math.round((s.f1 - s.f0) / 2), journeyFrame: Math.round((s.f0 + s.f1) / 2) } : null).filter((x) => !!x),
   ];
   return { issues, plan: jp, travel: fx.plan, board, title: { ...TITLE } };
+}
+
+/** the codes a sheet author fixes in the sheet itself: they block at every phase (the phase verdict defers only engine
+ * findings of later phases; a seam that does not meet or a subtitle that flashes is never "later") */
+export const SHEET_CODES = /^PAPER_(JOURNEY_|NO_TITLE_CARD|TITLE_CARD_|SUBTITLE_|NARRATION_THIN|BEAT_|ARC_|NO_ARC|TRANSITION_|DIALOGUE_|TRAVEL_MARK|SHOT_SIZE_FLAT|SHOT_RHYTHM_SLOW)/;
+
+/** the route's own marks in seconds (what mood_keys[].t and probes[].t may name), from the sheet's travel block
+ * alone: the mood keys are left out so a wrong mark does not stop the listing */
+export function journeyMarks(j: JourneyScene = JOURNEY_SCENE, ws: WorldState = TRAVEL_WORLD_STATE) {
+  const ts = JSON.parse(JSON.stringify(planJourney(j).travelScene)) as TravelScene;
+  delete (ts.travel as { mood_keys?: unknown }).mood_keys;
+  delete (ts as { title_card?: unknown }).title_card;
+  const plan = travelFixturePlan(ts, ws);
+  const at = (u: number) => { let t = 0; while (t < plan.mapS && plan.progress(t) < u) t += 1 / TRAVEL.fps; return +t.toFixed(2); };
+  const r = (x: number | null) => (x === null ? null : +x.toFixed(2));
+  return {
+    flight_s: [0, plan.mapS], set_s: [plan.mapS, plan.totalS],
+    marks: { reveal: plan.reveals[0] ? at(plan.reveals[0].u0) : null, reveal_end: plan.reveals[0] ? at(plan.reveals[0].u1) : null, ta_cut: r(plan.taCutS), skip: r(plan.skipS), cut: r(plan.cutS) },
+    hard_cuts_s: plan.hardCuts.map((x) => +x.toFixed(2)),
+  };
 }
 
 /** The quality probes (composition, cast, light, life, story) on the journey's travel segment; the arc is the whole

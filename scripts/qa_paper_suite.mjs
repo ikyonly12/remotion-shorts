@@ -50,6 +50,9 @@ if (!wantQuick) {
   // the narration over the mix with a proxy voice (I7). Data and audio only, no render.
   tasks.push({ name: "paper_journey", cmd: process.execPath, args: ["scripts/qa_paper_journey.mjs", ...(wantQuality ? ["--quality"] : [])] });
   tasks.push({ name: "paper_voice", cmd: "python", args: ["scripts/qa_paper_voice.py"] });
+  // fase 10 (L1/L3): the live vocabulary prints, and the sheet a new agent wrote from SKILL.md alone stays green
+  tasks.push({ name: "paper_contract", cmd: process.execPath, args: ["scripts/paper_contract.mjs", "--json"] });
+  tasks.push({ name: "paper_journey_newagent", cmd: process.execPath, args: ["scripts/qa_paper_journey.mjs", "--scene", "src/lab/paperworld/scene_journey_sawerigading.json", ...(wantQuality ? ["--quality"] : [])] });
 }
 if (wantSelfTests) {
   tasks.push(

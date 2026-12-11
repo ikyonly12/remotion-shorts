@@ -114,6 +114,16 @@ Progres eksekusi (diperbarui tiap fase):
   (kunci muse)**. Fixture dongeng masih C generik (belum set Malin Kundang); narasi ElevenLabs asli menunggu izin user.
   **Menunggu: board perjalanan (PaperLabTravel scene_journey f36, f114, f234, f366, kartu judul f567; dongeng
   PaperLabFixture C f270) dirender dan disetujui mata user.**
+- **Fase 10 selesai teknis 2026-12-11 (claude, dari kode, tanpa still)**: SKILL lintas-LLM L1/L3.
+  `.agents/skills/paper-world/SKILL.md` (aturan, loop T0, tabel kode -> perbaikan, kapan berhenti) +
+  `references/DATA_CONTRACT.md` (setiap field lembar beat). `scripts/paper_contract.mjs` mencetak kosakata live dari
+  config (pin, mood, tanda, tingkat, transisi, sudut, cast, emosi, pita). `qa_paper_journey.mjs --scene` /
+  `qa_paper_voice.py --scene` untuk lembar mana pun; `journeyShape` menolak lembar rusak dengan pesan
+  `[PAPER_JOURNEY_SCHEMA] ... FIX:` (bukan stack trace); kesalahan lembar selalu memblok di fase berapa pun
+  (`SHEET_CODES`), temuan engine tetap ikut putusan fase; `--marks` mencetak tanda rute dalam detik; `--board`
+  stdout = satu JSON. Uji agen baru: agen 1 (Bali) lolos gate biasa + suara, `--quality` terblok M12; agen 2
+  (Sawerigading, hanya dari SKILL) lolos ketiga gate dalam 2 putaran -> `scene_journey_sawerigading.json` +
+  gate suite `paper_journey_newagent`. **Menunggu: satu batch render semua frame yang menunggu mata user.**
 
 Prinsip yang mengikat semua fase:
 1. **Tanpa hardcode.** Mesin = kode generik. Gaya, palet, motif, aset, dressing, kamera, cahaya, tokoh, musik = DATA (JSON)
@@ -326,6 +336,7 @@ Kolom "cek": `G` = gate statis/probe T0, `S` = metrik still T1, `V` = metrik kli
 | M9 | J5 menjanjikan `[PAPER_RENDER_BUDGET]` tetapi gatenya tidak ada; set pendaratan tumbuh ke 727 draw | probe draws | gate + plafon di `paper_quality.json` (L-CLA-018); instancing set → fase R/8 bila bench membuktikan draw mahal |
 | M10 | `[PAPER_ASSET_SIMPLE]` menghitung mesh setelah bake (= jumlah warna) → tidak akan pernah lolos | rumah 16 bagian terbaca 3 | `userData.paperParts` (L-CLA-019) |
 | M11 | papan resep T1 memakai warna kertas polos untuk peran `region:` (atap krem yang tak muncul di shot mana pun) | run 47705473790 | `boardRegion` + `[PAPER_BOARD_REGION_MISSING]` (L-CLA-020) |
+| M12 | uji agen baru fase 10: tujuan Bali (manik_angkeran) dan batu_menangis gagal `[PAPER_FAR_EMPTY]` (bagian jauh 0,014–0,024 < 0,03) dari lembar mana pun; toba/sawerigading/malin_kundang lolos | sapuan tujuan `--quality` | celah dressing B9 per tempat (fase 5), bukan lembar; dicoba siluet cakrawala di atas laut dan baris cakrawala berparameter, keduanya memperburuk -> dibatalkan. SKILL.md menyebutnya sebagai kode tanpa perbaikan lembar |
 
 ---
 

@@ -419,7 +419,7 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
     if (typeof k === "number") return k;
     const v = k === "reveal" ? (reveals[0] ? progressTime(reveals[0].u0) : null) : k === "reveal_end" ? (reveals[0] ? progressTime(reveals[0].u1) : null)
       : k === "ta_cut" ? taCutS : k === "skip" ? skipS : k === "cut" ? cutS : null;
-    if (v === null || v === undefined) throw new Error(`[PAPER_TRAVEL_MARK] mood key at "${k}", which this flight does not have — FIX: seconds, or one of reveal / reveal_end / ta_cut / skip / cut that the route has`);
+    if (v === null || v === undefined) throw new Error(`[PAPER_TRAVEL_MARK] mood key at "${k}", which this flight does not have — FIX: seconds, or a mark this route has (node scripts/qa_paper_journey.mjs --scene <sheet> --marks lists them in seconds; skip exists only on routes long enough to need a montage cut)`);
     return v;
   };
   const moodKeys: MoodKey[] | null = spec.mood_keys?.length

@@ -1,0 +1,113 @@
+# Journey beat sheet: the data contract
+
+One JSON object. Allowed words for every id field: `node scripts/paper_contract.mjs` (live from the configs; it
+prints the same list as `--json`). Limits marked *(band)* come from `config/paper_journey.json`,
+`config/paper_shot_grammar.json` or `config/paper_quality.json`; the vocabulary prints their current values.
+Working example: `src/lab/paperworld/scene_journey.json`.
+
+## Time
+
+All times are **seconds from the start of the film**. The film has two segments on one clock:
+
+```
+0 ............ travel.duration_s ............ duration_s + land_s ........ end
+   map flight (tier A, then B)   | landing set (tier B, title card) | the tale (tier C)
+```
+
+- The flight cuts to the landing set behind a cloud wipe at `travel.duration_s`.
+- The travel segment ends at `duration_s + land_s`; the first tale shot starts exactly there.
+- The film ends where the last shot ends. Runtime *(band 20-30 s)*.
+
+## Top level
+
+| field | type | meaning |
+|---|---|---|
+| `fps` | number | 30 |
+| `world_state` | string | where the last episode ended; the lab uses `src/lab/paperworld/world_state_fixture.json` (the plane starts in Jawa Tengah) |
+| `travel` | object | the flight (below) |
+| `shots` | array | the travel plan's map shots `{ id, kind: "travel" or "land", place, from?, to?, transition? }`; copy the example's two entries and change `to` / `place` to your pin, or `[]`. These entries belong to the flight planner and use its own words (`kind`, `transition: "land"`) and number ids; they are not beat shots and do not use the beat transition vocabulary |
+| `probes` | array | frames the gates inspect `{ probe: "J1_name", t }`, `t` = seconds or a mark (`reveal`, `cut`, `ta_cut`); one per beat is enough |
+| `beats` | array | the story (below) *(band 6-8 beats)* |
+| `title_card` | object | the printed banner in the landing set (below) |
+| `tale` | object | which tale fixture plays the tier-C shots (below) |
+
+## `travel`
+
+| field | type | meaning |
+|---|---|---|
+| `from` | `"@world_state"`, a pin id or `[lon, lat]` | start; use `"@world_state"` |
+| `to` | pin id | the destination tale's pin (vocabulary `travel.to`) |
+| `duration_s` | number | map flight seconds (the example: 14) |
+| `land_s` | number | landing-set seconds after the cloud wipe (the example: 7) |
+| `reveal` | `"auto"` | climbs over long sea crossings; keep `"auto"` |
+| `mood_from` | mood id | the light / sound mood at the start |
+| `mood_keys` | array | mood changes `{ t, mood }`: `t` = seconds or a mark: `skip` (montage cut, long routes only), `ta_cut` (the plane dives toward the place), `cut` (the cloud wipe), `reveal`, `reveal_end`. Which marks a route has, and when: `qa_paper_journey.mjs --scene <sheet> --marks`. The last key is the arrival mood |
+| `seed` | number | any integer; same seed = same film |
+
+## `beats[]`
+
+`{ id, role?, event, lines?, shots, key_shot? }`
+
+- `id`: `"b1"`, `"b2"`, ... unique.
+- `role`: an arc role, each used once, in the vocabulary's order (depart, danger, climax, arrive, resolve). A beat
+  may have no role (e.g. the title-card beat).
+- `event`: one plain sentence, who does what (it labels the board frame for the user).
+- `key_shot`: index of the shot used for the board frame (default 0).
+
+### `beats[].shots[]`
+
+| field | type | meaning |
+|---|---|---|
+| `id` | string | unique across the whole sheet: `"1"`, `"2"`, ... |
+| `t` | `[t0, t1]` | the shot's window; windows are back to back with no gap, the first starts at 0 |
+| `tier` | A, B or C | A = the map from high, B = map low / landing set, C = inside the tale. Run A, then B, then C, once each |
+| `size` | size id | extreme_wide, wide, medium, close |
+| `move` | move id | one committed camera move; `follow` locks onto the plane (use it for the flight and the set) |
+| `anchor` | anchor id | where the subject sits (thirds) |
+| `angle` | angle id | low shows more horizon and reads depth best in the set |
+| `view` | view id | where the lens stands around the subject (optional) |
+| `place` | `"map"`, a pin id or a tale set id | map shots: `"map"`; set shots: the destination pin; tale shots: the tale fixture shot's place |
+| `subject` | `"vehicle"`, `"landscape"` or a cast id | what the lens frames |
+| `transition` | transition id | the transition INTO this shot. A change of tier needs one allowed for that pair (A>B: cloud_sweep or crane; B>C: enter_gate or title_card). A change of place inside one tier (e.g. two tale places) needs a sweep (`cloud_sweep`, `wave_sweep`, `smoke_sweep`) or `travel_sweep` on one map, else `PAPER_TRANSITION_MISSING`. Leave it out only to continue the same place |
+
+Seconds per shot *(band ~2.5 s)*; vary the sizes (the gate flags a flat run of one size).
+
+During the flight (shots inside `[0, travel.duration_s]`) the map camera follows the route: `size`, `angle`,
+`view` and `anchor` on those shots label them for the board and the story gates but do not move the camera. From
+the cloud wipe on (the landing set) and in the tale, those fields frame the camera.
+
+### `beats[].lines[]`
+
+`{ who, text, emotion, at? }`
+
+- `who`: `narrator` or a cast id (the cast's mouths move on their lines).
+- `text`: what is said, in the film's language. It must fit inside its beat at the speech rate *(band: cast 2.6,
+  narrator 2.8 words/s)*.
+- `emotion`: an emotion id (it sets the printed face of the cast member).
+- `at`: optional seconds into the beat to start; lines without it follow each other.
+- Subtitles are cut into chunks of up to 3 words: reword so the last chunk of a line keeps 2+ words; no line may
+  start in the last 0.6 s of the film (not the beat); the narrator should speak on most beats.
+- The voice gate mixes the lines that fall in the travel sound (flight + landing set); words in the tale are
+  listed as a note, because the tale has its own sound.
+
+## `title_card`
+
+`{ text, sub?, t: [t0, t1] }`: `text` = the place or tale name *(band <= 26 chars)*, `sub` = the region. `t` lies
+inside the landing set (`duration_s` .. `duration_s + land_s`), held 1.6-4.5 s. Keep the set's shot a calm
+`follow` while it stands so the banner stays in frame.
+
+## `tale`
+
+`{ fixture, shots: { "<journey shot id>": <fixture shot id> } }`: every tier-C shot names the fixture shot it plays.
+A tale shot may be no longer than one fixture shot (fixture C: 2 s each). Fixture C is a generic village (the
+vocabulary lists its shots with place and mood); shot 5 (`gerbang`, the gate) suits the step into the tale.
+
+## Reading the gate output
+
+- `title card up A/B frames, min width W`: of the B frames the banner stands, A have all four corners in the safe
+  frame; W is its smallest width as a share of the frame. A < B is fine while the gate passes (it folds up and down).
+- `--marks`: `reveal` / `reveal_end` = the climb that shows the sea crossing (0 = it starts at once); `skip` = the
+  montage cut, present only when the flight is long for its `duration_s` (`null` otherwise); `ta_cut` = the dive
+  toward the place; `cut` = the cloud wipe, always at `duration_s`.
+- `--board`: one entry per frame for the user's eye. `journeyFrame` is the frame on the film clock; `frame` is the
+  frame inside the composition named in `comp` (for tale shots that is the tale fixture's own clock).

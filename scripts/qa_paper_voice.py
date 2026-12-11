@@ -17,6 +17,7 @@ ducking engages; the real voice file replaces it with --voice and no other chang
 
 Usage:
   python scripts/qa_paper_voice.py                     # builds the cues itself (node scripts/qa_paper_journey.mjs)
+  python scripts/qa_paper_voice.py --scene my.json     # the same for any journey beat sheet
   python scripts/qa_paper_voice.py --words w.json --sound s.json [--voice narration.wav] [--report r.json]
   python scripts/qa_paper_voice.py --self-test
 """
@@ -171,17 +172,28 @@ def main() -> int:
     ap.add_argument("--voice", default="")
     ap.add_argument("--report", default="")
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--scene", default="", help="a journey beat sheet (default: the fixture); passed to qa_paper_journey.mjs")
     a = ap.parse_args()
     if a.self_test:
         return self_test()
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="paper_voice_"))
     words_p, sound_p = a.words, a.sound
+    scene_arg = ["--scene", str(pathlib.Path(a.scene).resolve())] if a.scene else []
+
+    def journey(*cmd: str) -> bool:
+        r = subprocess.run(["node", "scripts/qa_paper_journey.mjs", *cmd, *scene_arg], cwd=REPO, capture_output=True, text=True)
+        if r.returncode:
+            print((r.stdout + r.stderr).strip(), file=sys.stderr)
+            print(f"[PAPER_VOICE FAIL] qa_paper_journey.mjs {cmd[0]} failed on this sheet: fix the journey gate first", file=sys.stderr)
+        return r.returncode == 0
     if not words_p:
         words_p = str(tmp / "words.json")
-        subprocess.run(["node", "scripts/qa_paper_journey.mjs", "--cues", words_p], cwd=REPO, check=True, capture_output=True)
+        if not journey("--cues", words_p):
+            return 1
     if not sound_p:
         sound_p = str(tmp / "sound.json")
-        subprocess.run(["node", "scripts/qa_paper_journey.mjs", "--sound-cues", sound_p], cwd=REPO, check=True, capture_output=True)
+        if not journey("--sound-cues", sound_p):
+            return 1
     words_doc = json.loads(pathlib.Path(words_p).read_text(encoding="utf-8"))
     sheet = json.loads(pathlib.Path(sound_p).read_text(encoding="utf-8"))
     voice = load_audio(a.voice) if a.voice else None

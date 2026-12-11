@@ -12,6 +12,7 @@ import { MOODS } from "./paperMood";
 import { chunkWords } from "./Subtitles";
 import journeyJson from "../../config/paper_journey.json";
 import sceneC from "../lab/paperworld/scene_c.json";
+import mapJson from "../../config/paper_map.json";
 
 export const JOURNEY = journeyJson;
 export type JourneyBands = typeof journeyJson;
@@ -88,10 +89,36 @@ export function segmentAt(p: JourneyPlan, f: number): { seg: JourneySegment; loc
 }
 
 /** The journey data gate (K7 shape, I7 words on screen; A5 timing is checked by the travel gate on the built set). */
+/** the top-level shape a sheet needs before the engine can plan it (contract: .agents/skills/paper-world/references/
+ * DATA_CONTRACT.md); every message names the field and the FIX, so a model can repair the sheet without reading code */
+export function journeyShape(j: unknown): string[] {
+  const out: string[] = [];
+  const o = j as Partial<JourneyScene> | null;
+  if (!o || typeof o !== "object" || Array.isArray(o)) return ["the sheet is not a JSON object — FIX: one object { fps, world_state, travel, shots, probes, beats, title_card, tale }"];
+  const pins = (mapJson.pins as { id: string }[]).map((x) => x.id);
+  if (typeof o.fps !== "number" || o.fps <= 0) out.push("fps is missing — FIX: \"fps\": 30");
+  if (typeof o.world_state !== "string") out.push("world_state is missing — FIX: \"world_state\": \"src/lab/paperworld/world_state_fixture.json\" (where the last episode ended)");
+  const t = o.travel;
+  if (!t || typeof t !== "object") out.push("travel is missing — FIX: travel { from, to, duration_s, land_s, mood_from, mood_keys }");
+  else {
+    const fromOk = t.from === "@world_state" || (typeof t.from === "string" && pins.includes(t.from)) || (Array.isArray(t.from) && t.from.length === 2 && t.from.every((x) => typeof x === "number"));
+    if (!fromOk) out.push(`travel.from "${String(t.from)}" is no start — FIX: "@world_state", a pin id or [lon, lat]`);
+    if (typeof t.to !== "string" || !pins.includes(t.to)) out.push(`travel.to "${String(t.to)}" is no pin — FIX: one of ${pins.join(", ")}`);
+    if (typeof t.duration_s !== "number" || t.duration_s <= 0) out.push("travel.duration_s is missing — FIX: the flight in seconds, e.g. 14");
+    if (t.land_s != null && (typeof t.land_s !== "number" || t.land_s < 0)) out.push("travel.land_s must be seconds >= 0 — FIX: the landing set's length, e.g. 7");
+  }
+  if (!Array.isArray(o.shots)) out.push("shots is missing — FIX: shots [] (the travel plan's map shots; [] lets the beats drive the cameras)");
+  if (!Array.isArray(o.probes)) out.push("probes is missing — FIX: probes [{ probe, t }] (t = seconds or a mark: reveal, cut, ta_cut)");
+  if (!Array.isArray(o.beats) || !o.beats.length) out.push("no beats — FIX: beats[] = the journey's beat sheet (src/core/paperBeats.ts)");
+  if (!o.tale || typeof o.tale !== "object" || typeof o.tale.fixture !== "string" || !o.tale.shots || typeof o.tale.shots !== "object") out.push(`tale is missing — FIX: tale { fixture: one of ${Object.keys(TALE_FIXTURES).join(", ")}, shots: { "<journey shot id>": <fixture shot id> } }`);
+  return out;
+}
+
 export function checkJourney(j: JourneyScene, b: JourneyBands = JOURNEY): JourneyIssue[] {
   const out: JourneyIssue[] = [];
   const add = (code: string, finding: string[], msg: string, frame?: number) => out.push({ code, finding, msg, frame });
-  if (!j.beats?.length) { add("PAPER_JOURNEY_SCHEMA", ["K7"], "no beats — FIX: beats[] = the journey's beat sheet (src/core/paperBeats.ts)"); return out; }
+  for (const m of journeyShape(j)) add("PAPER_JOURNEY_SCHEMA", ["K7", "L1"], m);
+  if (out.length) return out;
   const p = planJourney(j, b);
   // K7 shape: runtime, beat count, the tier path, the seam between travel and tale
   if (p.runtimeS < b.runtime_s[0] || p.runtimeS > b.runtime_s[1]) add("PAPER_JOURNEY_RUNTIME", ["K7"], `the journey runs ${p.runtimeS.toFixed(2)} s, outside ${b.runtime_s[0]}-${b.runtime_s[1]} s — FIX: shot windows (t) that end inside the band`);
@@ -144,6 +171,8 @@ export function journeySelfTest(good: JourneyScene, b: JourneyBands = JOURNEY): 
   v("tale shot the fixture lacks", "PAPER_JOURNEY_TALE", (j) => { const k = Object.keys(j.tale.shots)[0]; j.tale.shots[k] = 99; });
   v("unknown tale fixture", "PAPER_JOURNEY_TALE", (j) => { j.tale.fixture = "Z"; });
   v("no title card", "PAPER_NO_TITLE_CARD", (j) => { delete j.title_card; });
+  v("no travel block", "PAPER_JOURNEY_SCHEMA", (j) => { delete (j as Partial<JourneyScene>).travel; });
+  v("flies to no pin", "PAPER_JOURNEY_SCHEMA", (j) => { j.travel.to = "atlantis"; });
   v("a mood that does not exist", "PAPER_JOURNEY_SCHEMA", (j) => { j.travel.mood_keys = [{ t: 1, mood: "gloomy" }]; });
   v("narrator silent", "PAPER_NARRATION_THIN", (j) => { for (const bt of j.beats) bt.lines = (bt.lines ?? []).filter((l) => l.who !== GRAMMAR.dialogue.narrator); });
   v("a word flashes by", "PAPER_SUBTITLE_FLASH", (j) => { j.beats[0].lines = [{ who: GRAMMAR.dialogue.narrator, text: "Di balik awan, Sumatra terbentang luas.", emotion: "calm", at: 0.3 }]; });
