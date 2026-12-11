@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 08:07 WIB — TAHAN RENDER Ep7 lembar-yang-robek (perintah user 08:03 WIB) — proof/render STOP, tidak ada run Ep7 untuk di-cancel
+
+- HEAD at writing: `ac56a1b`
+
+Perintah user 08:03 WIB: TAHAN RENDER Ep7 sampai koordinator beri lampu hijau (root fix handheldSway di src/core/camera.ts + god-ray plane -> beam cone). Tindakan MUS: (1) Langkah proof-stills/render Ep7 DIHENTIKAN — belum pernah di-dispatch sama sekali (tahap saat perintah tiba: fix round preflight lokal, world.ts baru 3 dari 7 item selesai). (2) Cek gh run list (40 run terakhir): TIDAK ADA run proof-stills/render 'lembar-yang-robek' — tidak ada yang di-cancel oleh MUS. Dua run 'Stills BuktiYangDirobek' Ep8 (48687003512, 48687003259) sempat in_progress lalu tercatat 'completed cancelled' — BUKAN oleh MUS, dibiarkan/dicancel pihak lain. (3) Tidak ada proses lokal proof/render Ep7. (4) Fix round preflight DIBEKUKAN di tengah jalan, uncommitted: story.ts + breakdown.ts selesai, world.ts baru 3/7 (tasbih/senter deregister, lampu_sodium rename) — sisanya (serambi wrap, sajadah unroll + visible, gable CylinderGeometry, reserveHeroLot -11.7, sandal fallback, S26/S28 nervous, inline crouch helpers) DITUNDA supaya tidak bentrok dengan root-fix agent (lock core-camera-shake ac56a1b sudah diklaim). RENDER Ep7 TETAP HELD ganda: (a) hold user ini, (b) cacat suara 'Bu' sunyi L16 + L17 sunyi (domain voice engineer, belum diperbaiki). Status integrasi: commit 377d632 sudah di main; mix -14.2 LUFS terpasang; preflight terakhir 13 gate FAIL (triage lengkap di laporan integrasi). Menunggu lampu hijau koordinator (proof set 12 frame Ep6 0 shake + 0 ray tembus) sebelum lanjut proof-stills/render.
+
 ## 2026-12-11 08:07 WIB — TAHAN RENDER Ep6 lampu-pos-ronda (perintah user 08:03 WIB) — proof/render STOP, persiapan sampai proof-stills selesai
 
 - HEAD at writing: `3cdab76`
