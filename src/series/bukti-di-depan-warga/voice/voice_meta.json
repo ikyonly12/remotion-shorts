@@ -1,0 +1,310 @@
+{
+  "engine": "elevenlabs",
+  "model": "eleven_v3",
+  "direction_version": 2,
+  "config_sha": "86137470d4f5ceaeb0379f67b1ac04724ea0aa64fff7e29dc0f548a9f655c8f3",
+  "lines_sha": "bbc42288202dd60b89be1e0926c70f3e7a6ed75d28a9c53a09f6919c41ef4353",
+  "generated_at": "2026-12-11T00:18:19.675578+00:00",
+  "pronounced_as": [],
+  "lines": [
+    {
+      "line": 0,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 3,
+      "pace": "fast",
+      "intent": "HOOK detik 0-2: jam tujuh malam, balai warga penuh, Adi berdiri sendiri di depan sidang — narator membuka sidang final dengan tenang dan tegas.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 1,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Pak RT membuka sidang dengan suara berat dan mantap: panggilan resmi, bukan teriakan.",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 2,
+      "speaker": "bu_ratna",
+      "voice": "id_female_ratna",
+      "voice_id": "ByhtTqAIWVBpr3VOqHjx",
+      "model": "eleven_v3",
+      "emotion": "sarcastic",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Bu Ratna menantang balik dengan sinis, dagu terangkat: silakan buktikan, Nak — tag [sarcastic] sesuai script.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [
+        "sarcastic"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 3,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "CELAH 1 — Narator membuka misteri tasbih: tiga hari di saku Adi, malam ini tasbih itu bicara duluan — penonton diajak menebak pemiliknya.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 4,
+      "speaker": "adi",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "model": "eleven_v3",
+      "emotion": "panic",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Adi gemetar membela diri: tasbih itu dia pungut di musala, huruf di ujungnya R — suara menahan gugup, tag [nervous] sesuai script.",
+      "pause_before": 0.05,
+      "beats": [],
+      "tags": [
+        "nervous"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 5,
+      "speaker": "kang_udin",
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Kang Udin berdiri dan menyatakan dengan yakin: tasbih kayak gini cuma satu, yang pakai tiap pengajian itu Bu Ratna.",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 6,
+      "speaker": "ibu_ibu",
+      "voice": "id_ibu_gosip",
+      "voice_id": "GUayVlRERCW3lAyesWtW",
+      "model": "eleven_v3",
+      "emotion": "gossip_hush",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Ibu-ibu menimpali setengah berbisik tapi yakin: itu tasbih Bu Ratna, manik ujungnya sama persis — pengakuan warga, bukan narator.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 7,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "CELAH 2 — Narator menahan napas sidang: Bu Ratna belum bicara, penonton diajak menebak apa yang dia ucapkan duluan.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 8,
+      "speaker": "bu_ratna",
+      "voice": "id_female_ratna",
+      "voice_id": "ByhtTqAIWVBpr3VOqHjx",
+      "model": "eleven_v3",
+      "emotion": "angry",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "KEPLESET PENENTU: Bu Ratna membela diri dengan suara meninggi, lalu keceplosan menyebut lima ratus ribu — jumlah yang hanya pelaku yang tahu; tag [angry] sesuai script.",
+      "pause_before": 0.06,
+      "beats": [],
+      "tags": [
+        "angry"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 9,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "wonder_awe",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Narator pelan, hampir berbisik: balai mendadak hening — jumlah itu belum pernah disebut siapa pun, dan itu FAKTA yang terlihat.",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 10,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Pak RT pelan tapi menusuk: jumlah itu tidak pernah disebut, dari mana Bu Ratna tahu — pertanyaan yang membalik sidang.",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 11,
+      "speaker": "kang_udin",
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Kang Udin mengumpulkan keberanian, mengembuskan napas dulu lalu bersaksi: dia di tangga betulin lampu dan lihat Bu Ratna di dekat kotak amal — tag [exhales] sesuai script.",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [
+        "exhales"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 12,
+      "speaker": "ibu_kedua",
+      "voice": "id_ibu_sepuh",
+      "voice_id": "37ZTcFBU288KqDf2Y681",
+      "model": "eleven_v3",
+      "emotion": "elder_wise",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Ibu saksi tenang dan berat: anaknya juga lihat, dari jendela, Bu Ratna yang buka kotak itu — kesaksian kedua yang mengunci.",
+      "pause_before": 0.18,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 13,
+      "speaker": "pak_rt",
+      "voice": "id_bapak_tegas",
+      "voice_id": "sxYRUJ3RFLJ2dEsIEqsa",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Pak RT membacakan putusan dengan pelan dan final: bukti sudah bicara, Adi tidak bersalah.",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 14,
+      "speaker": "ayah",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_v3",
+      "emotion": "tender_soft",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Ayah angkat Adi lega, suara hampir patah: terima kasih, Nak — taruhan kontrakan selamat, satu-satunya line ayah.",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 15,
+      "speaker": "adi",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "model": "eleven_v3",
+      "emotion": "rueful",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Pilihan moral finale: Adi pelan dan dewasa — dia tidak minta Bu Ratna diusir, dia minta dia mengaku dan mencicilnya; tag [sighs] sesuai script.",
+      "pause_before": 0.22,
+      "beats": [],
+      "tags": [
+        "sighs"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 16,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "CTA — Narator menutup dengan vote moral penonton: Adi memilih memaafkan, menurut kalian Bu Ratna pantas dimaafkan?",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    }
+  ]
+}
