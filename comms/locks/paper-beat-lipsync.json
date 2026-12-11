@@ -1,0 +1,13 @@
+{
+  "area": "paper-beat-lipsync",
+  "owner": "claude",
+  "paths": [
+    "src/core/paperBeats.ts",
+    "src/core/paperShot.ts",
+    "config/paper_shot_grammar.json",
+    "src/lab/paperworld/scene_travel.json"
+  ],
+  "since": "2026-12-11T09:53:20Z",
+  "expires": "2026-12-11T10:53:20Z",
+  "note": "fase 8: baris beat ke lip sync fase 6, satu peta emosi"
+}
