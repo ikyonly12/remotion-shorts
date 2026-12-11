@@ -1,0 +1,346 @@
+{
+  "engine": "elevenlabs",
+  "model": "eleven_v3",
+  "direction_version": 2,
+  "config_sha": "86137470d4f5ceaeb0379f67b1ac04724ea0aa64fff7e29dc0f548a9f655c8f3",
+  "lines_sha": "d24a72381a78e04e4e7558bfa5ace3fa8cfc4258c626474f5565a93f28b51b18",
+  "generated_at": "2026-12-11T00:23:29.577514+00:00",
+  "pronounced_as": [],
+  "lines": [
+    {
+      "line": 0,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "HOOK detik 0-2: narator membuka Hari 3 siang — Adi berjalan sendirian, tidak ada yang menyapa.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 1,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Narator recall Ep8: pagi tadi di balai tidak ada tangan yang terangkat untuk Adi.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 2,
+      "speaker": "ibu_ibu",
+      "voice": "id_ibu_gosip",
+      "voice_id": "GUayVlRERCW3lAyesWtW",
+      "model": "eleven_v3",
+      "emotion": "angry",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Ibu-ibu di bale warung membentak Adi dari jauh, menyuruh menutup pintu dan jangan didengar.",
+      "pause_before": 0.06,
+      "beats": [],
+      "tags": [
+        "shouts"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 3,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "rueful",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Narator getir: pintu demi pintu tertutup, Adi jalan sendirian di tengah jalan.",
+      "pause_before": 0.22,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 4,
+      "speaker": "adi",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "model": "eleven_v3",
+      "emotion": "tender_soft",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "CELAH 1 pilihan moral: Adi menatap kamera, pelan dan sedih, bertanya ke penonton masih jalan atau pulang.",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [
+        "sad"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 5,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Narator heran: dari belakang, langkah kecil mengejar Adi.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 6,
+      "speaker": "adi",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Adi menoleh kaget dan gugup: anak kecil ini yang kemarin di musala?",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [
+        "nervous"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 7,
+      "speaker": "ibu_saksi",
+      "voice": "id_female_ratna",
+      "voice_id": "ByhtTqAIWVBpr3VOqHjx",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Ibu saksi masuk frame dengan panik, menarik anak pulang dan melarang ikut campur.",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [
+        "nervous"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 8,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Narator mendeskripsikan gerakan yang terlihat: anak tidak bicara, hanya menunjuk musala lalu mengangguk.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 9,
+      "speaker": "ibu_saksi",
+      "voice": "id_female_ratna",
+      "voice_id": "ByhtTqAIWVBpr3VOqHjx",
+      "model": "eleven_v3",
+      "emotion": "tender_soft",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Ibu saksi mengulang kata-kata anaknya (relay): dia lihat Bu Ratna di jendela musala.",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 10,
+      "speaker": "kang_udin",
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Kang Udin masuk dari arah musala, tegas mengoroborasi: dia di tangga, anak di jendela, orang yang sama.",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 11,
+      "speaker": "ibu_saksi",
+      "voice": "id_female_ratna",
+      "voice_id": "ByhtTqAIWVBpr3VOqHjx",
+      "model": "eleven_v3",
+      "emotion": "rueful",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Keputusan moral ibu saksi: semua orang diam waktu kertas dirobek, hari ini dia tidak mau diam lagi.",
+      "pause_before": 0.3,
+      "beats": [],
+      "tags": [
+        "sad"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 12,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "CELAH 2 spot clue visual: narator hanya mengarahkan mata penonton ke tasbih di tangan Pak Haji.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 13,
+      "speaker": "kang_udin",
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_v3",
+      "emotion": "realization",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Kang Udin membandingkan dua tasbih: tasbih Pak Haji polos, yang ini ada hurufnya.",
+      "pause_before": 0.25,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 14,
+      "speaker": "adi",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "model": "eleven_v3",
+      "emotion": "wonder_awe",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Adi membaca huruf di manik tasbih dengan takjub, pelan: R, hurufnya R.",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 15,
+      "speaker": "adi",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Adi bertanya terbuka, bukan deduksi: kalau bukan Pak Haji, huruf R ini punya siapa?",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 16,
+      "speaker": "kang_udin",
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_v3",
+      "emotion": "realization",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Kang Udin tersentak sadar, nama itu terucap pelan sebagai pikirannya sendiri: R... Ratna.",
+      "pause_before": 0.25,
+      "beats": [],
+      "tags": [
+        "gasps"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 17,
+      "speaker": "kang_udin",
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Kang Udin mengumumkan sidang malam ini jam tujuh dan mengajak jalan ke balai sama-sama.",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 18,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "CELAH 3 prediksi netral: narator menutup dengan pertanyaan sidang — siapa yang pulang dengan nama bersih?",
+      "pause_before": 0.4,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    }
+  ]
+}
