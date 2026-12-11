@@ -37,6 +37,7 @@ import { TawaranYangMenghina, TAWARAN_YANG_MENGHINA_FRAMES } from "./series/tawa
 import { SaksiYangDibungkam, SAKSI_YANG_DIBUNGKAM_FRAMES } from "./series/saksi-yang-dibungkam/SaksiYangDibungkam";
 import { LampuPosRonda, LAMPU_POS_RONDA_FRAMES } from "./series/lampu-pos-ronda/LampuPosRonda";
 import { TaruhanYangNaik, TARUHAN_YANG_NAIK_FRAMES } from "./series/taruhan-yang-naik/TaruhanYangNaik";
+import { BuktiYangDirobek, BUKTI_YANG_DIROBEK_FRAMES } from "./series/bukti-yang-dirobek/BuktiYangDirobek";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 import { ScratchStage1 } from "./series/scratch-stage1/ScratchStage1";
 import { ScratchStage2 } from "./series/scratch-stage2/ScratchStage2";
@@ -349,6 +350,14 @@ export const RemotionRoot: React.FC = () => {
 				id="TaruhanYangNaik"
 				component={TaruhanYangNaik}
 				durationInFrames={TARUHAN_YANG_NAIK_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="BuktiYangDirobek"
+				component={BuktiYangDirobek}
+				durationInFrames={BUKTI_YANG_DIROBEK_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}
