@@ -1,0 +1,10 @@
+{
+  "area": "paper-character-6-suite",
+  "owner": "claude",
+  "paths": [
+    "scripts/qa_paper_suite.mjs"
+  ],
+  "since": "2026-12-11T07:19:25Z",
+  "expires": "2026-12-13T07:19:25Z",
+  "note": "Fase 6: daftarkan gate tokoh (qa_paper_character) di suite"
+}
