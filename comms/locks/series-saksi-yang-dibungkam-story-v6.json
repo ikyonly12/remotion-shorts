@@ -1,0 +1,12 @@
+{
+  "area": "series-saksi-yang-dibungkam-story-v6",
+  "owner": "muse",
+  "paths": [
+    "src/series/saksi-yang-dibungkam/SCRIPT.md",
+    "src/series/saksi-yang-dibungkam/story.ts",
+    "src/series/saksi-yang-dibungkam/shots.md"
+  ],
+  "since": "2026-12-11T01:15:09Z",
+  "expires": "2026-12-13T01:15:09Z",
+  "note": "Regenerate Ep4 story v6: hapus foto/pertanyaan baju, saksi palsu bohong soal WAKTU 17:30, flashback 1 detik Adi biru"
+}
