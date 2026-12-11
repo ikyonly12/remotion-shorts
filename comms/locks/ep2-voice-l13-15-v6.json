@@ -1,0 +1,14 @@
+{
+  "area": "ep2-voice-l13-15-v6",
+  "owner": "muse",
+  "paths": [
+    "src/series/tasbih-yang-buram/voice/lines.json",
+    "src/series/tasbih-yang-buram/voice/words.json",
+    "src/series/tasbih-yang-buram/voice/voice.wav",
+    "src/series/tasbih-yang-buram/voice/voice_meta.json",
+    "src/series/tasbih-yang-buram/audio/voice.wav"
+  ],
+  "since": "2026-12-11T01:28:35Z",
+  "expires": "2026-12-13T01:28:35Z",
+  "note": "MUS voice fix Ep2 v6: re-voice L13-L15 only (recall baju + foto dihapus), restitch + retime, TOTAL 2156f dipertahankan"
+}
