@@ -14,12 +14,18 @@
   "face_print": {
     "_doc": "atlas cell px (one face) and the grid. Each cell maps onto the head card's bounding square, so cell_px >= the head's on-screen px in the closest shot keeps >= 1 texel / px ([PAPER_FACE_PRINT_LOW]).",
     "cell_px": 512,
+    "max_atlas_px": 8192,
     "expressions": {
       "neutral":    { "brow_lift": 0.0,  "brow_tilt": 0.0,  "eye_open": 1.0,  "iris_dy": 0.0,   "smile": 0.0 },
       "happy":      { "brow_lift": 0.03, "brow_tilt": -0.04, "eye_open": 0.8, "iris_dy": 0.0,   "smile": 0.6 },
       "surprised":  { "brow_lift": 0.08, "brow_tilt": 0.03, "eye_open": 1.3,  "iris_dy": -0.01, "smile": 0.0 },
       "determined": { "brow_lift": -0.03, "brow_tilt": 0.12, "eye_open": 0.85, "iris_dy": 0.0,  "smile": -0.15 },
       "worried":    { "brow_lift": 0.04, "brow_tilt": -0.14, "eye_open": 1.05, "iris_dy": 0.01, "smile": -0.4 },
+      "angry":      { "brow_lift": -0.05, "brow_tilt": 0.22, "eye_open": 0.9, "iris_dy": 0.0,  "smile": -0.5 },
+      "sad":        { "brow_lift": 0.02, "brow_tilt": -0.2, "eye_open": 0.72, "iris_dy": 0.015, "smile": -0.35 },
+      "sly":        { "brow_lift": -0.01, "brow_tilt": 0.06, "eye_open": 0.62, "iris_dy": 0.0,  "smile": 0.35 },
+      "calm":       { "brow_lift": 0.01, "brow_tilt": -0.02, "eye_open": 0.88, "iris_dy": 0.0,  "smile": 0.2 },
+      "curious":    { "brow_lift": 0.05, "brow_tilt": 0.05, "eye_open": 1.12, "iris_dy": -0.008, "smile": 0.08 },
       "blink":      { "brow_lift": 0.0,  "brow_tilt": 0.0,  "eye_open": 0.0,  "iris_dy": 0.0,   "smile": 0.0 }
     },
     "mouths": {
@@ -38,6 +44,47 @@
     "glint": "#ffffff",
     "tongue": "#c9575a",
     "teeth": "#fbf7ee"
+  },
+  "dialogue": {
+    "_doc": "lip-sync + emotion from a words.json ({word, s, e, speaker, emotion, line}; the repo's voice alignment). Mouth: the active word of THIS speaker is split into syllables (vowels, or dur / syllable_s); the edges of each syllable (closure) close the lips, the middle opens to vowel_mouth of the syllable's vowel. Expression: while a line of the speaker runs (first word - word_lead_s .. last word + line_hold_s) the face takes emotion[line emotion].expression; outside, the action's own expression. An emotion may override vowel_mouth (whisper -> small, shout -> wide). Unknown emotion -> fallback + [PAPER_EMOTION_UNMAPPED].",
+    "word_lead_s": 0.02, "word_tail_s": 0.03, "min_word_s": 0.08, "syllable_s": 0.13,
+    "closure": [0.16, 0.88],
+    "vowel_mouth": { "a": "open", "i": "smile", "e": "smile", "o": "o", "u": "o" },
+    "rest_mouth": "closed",
+    "line_hold_s": 0.6,
+    "fallback": "neutral",
+    "emotion": {
+      "neutral":           { "expression": "neutral" },
+      "neutral_narration": { "expression": "neutral" },
+      "happy":             { "expression": "happy" },
+      "amused":            { "expression": "happy" },
+      "cheerful_casual":   { "expression": "happy" },
+      "excited":           { "expression": "happy", "vowel_mouth": { "a": "wide" } },
+      "tender_soft":       { "expression": "calm" },
+      "calm":              { "expression": "calm" },
+      "explain_calm":      { "expression": "calm" },
+      "elder_wise":        { "expression": "calm" },
+      "curious":           { "expression": "curious" },
+      "surprised":         { "expression": "surprised", "vowel_mouth": { "a": "wide" } },
+      "shock":             { "expression": "surprised", "vowel_mouth": { "a": "wide", "o": "wide" } },
+      "wonder_awe":        { "expression": "surprised" },
+      "realization":       { "expression": "surprised" },
+      "hook_punchy":       { "expression": "surprised", "vowel_mouth": { "a": "wide" } },
+      "determined":        { "expression": "determined" },
+      "authority":         { "expression": "determined" },
+      "tense":             { "expression": "determined" },
+      "angry":             { "expression": "angry", "vowel_mouth": { "a": "wide", "i": "wide", "e": "wide" } },
+      "worried":           { "expression": "worried" },
+      "fear":              { "expression": "worried" },
+      "panic":             { "expression": "worried", "vowel_mouth": { "a": "wide" } },
+      "sad":               { "expression": "sad" },
+      "rueful":            { "expression": "sad" },
+      "sly":               { "expression": "sly" },
+      "sarcastic":         { "expression": "sly" },
+      "deadpan":           { "expression": "sly", "vowel_mouth": { "a": "smile", "o": "smile", "u": "smile" } },
+      "gossip_hush":       { "expression": "sly", "vowel_mouth": { "a": "smile", "o": "smile", "u": "smile" } },
+      "whisper_conspire":  { "expression": "sly", "vowel_mouth": { "a": "smile", "o": "smile", "u": "smile" } }
+    }
   },
   "body_plans": {
     "biped": {

@@ -19,6 +19,10 @@
  *          [PAPER_CAST_UNSELECTED] is reported but never blocks the gate itself: it blocks the SCENE that builds the cast.
  * Modes:  (none) gate · --json per variant x action table · --self-test broken inputs must each raise their code ·
  *         --proposal  print the proposed variants (id, picks, labels) for the user to choose from ·
+ *         --dialogue <words.json>  check lips + faces on an episode's voice alignment ({word,s,e,speaker,emotion,line};
+ *                     speakers are character ids) instead of the built-in fixture
+ *         --faces <out.json>  flat preview of each picked head at every expression, labelled with the line emotions
+ *                     that play it (rasterise with scripts/paper_character_sheet.py: faces_<char>.png)
  *         --actions <out.json>  flat preview of each picked variant in every action of its plan (peak key);
  *                     rasterise with scripts/paper_character_sheet.py like the sheet (action_<char>.png)
  *         --sheet <out.json>  flat vector preview polygons of every variant (scripts/paper_character_sheet.py rasterises
@@ -72,6 +76,16 @@ if (arg("--actions")) {
   process.exit(0);
 }
 
+if (arg("--faces")) {
+  const s = mod.CAST.sheet;
+  const out = { w: s.preview_w, h: s.preview_w, label_h: s.label_h, cols: 5, name: "faces", chars: {} };
+  for (const id of Object.keys(mod.CAST.characters)) if (mod.CAST.selected[id]) out.chars[id] = mod.facePanels(id, s.preview_w, s.preview_w);
+  fs.mkdirSync(path.dirname(path.resolve(arg("--faces"))), { recursive: true });
+  fs.writeFileSync(arg("--faces"), JSON.stringify(out));
+  console.log(`[PAPER_CHARACTER FACES] ${Object.keys(out.chars).length} picked character(s) -> ${arg("--faces")}`);
+  process.exit(0);
+}
+
 if (arg("--sheet")) {
   const s = mod.CAST.sheet;
   const out = { w: s.preview_w, h: s.preview_h, label_h: s.label_h, chars: {} };
@@ -85,6 +99,13 @@ if (arg("--sheet")) {
 const { issues, rows } = mod.runCast(bands, mod.CAST, { actions: has("--all-actions") ? "all" : "acting" });
 if (has("--json")) console.log(JSON.stringify(rows, null, 1));
 else for (const r of rows) console.log(`  ${r.id.padEnd(10)} ${r.action.padEnd(10)} face.cam ${r.facing.toFixed(2)}  head ${(r.headH * 100).toFixed(1)} %  body ${(r.leadH * 100).toFixed(1)} %  joints moving ${r.moving}`);
+// dialogue: lips on the speaker's words, face on the line's emotion (the fixture, or --dialogue <voice/words.json>)
+const wordsFile = arg("--dialogue");
+const words = wordsFile ? JSON.parse(fs.readFileSync(wordsFile, "utf8")) : mod.DIALOGUE_FIXTURE;
+const dlg = mod.runDialogue(Array.isArray(words) ? words : words.words, mod.CAST);
+issues.push(...dlg.issues);
+console.log(`  dialogue (${wordsFile ?? "fixture"}):`);
+for (const r of dlg.rows) console.log(`  ${r.id.padEnd(10)} ${String(r.words).padStart(3)} words  speaking ${r.speakingFrames} f  open ${(r.openShare * 100).toFixed(0)} %  mouths ${r.mouths.join("/")}  faces ${r.expressions.join("/")}`);
 const pending = issues.filter((i) => i.code === "PAPER_CAST_UNSELECTED");
 for (const p of pending) console.log(`  PENDING [${p.code}] ${p.where}: waiting for the user's pick (node scripts/qa_paper_character.mjs --proposal)`);
 const gate = issues.filter((i) => i.code !== "PAPER_CAST_UNSELECTED");
