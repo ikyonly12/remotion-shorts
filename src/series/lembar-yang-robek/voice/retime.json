@@ -1,0 +1,166 @@
+{
+ "slug": "lembar-yang-robek",
+ "method": "RETIME (MUS 2026-12-11): kata pertama dijangkar f3; shot boundaries digeser ke batas line RIIL words.json; L12 v3 meregang 10,17 dtk (kata 'mati.' saja 4,68 dtk) sehingga S18-S20 jadi tiga shot Kang Udin/HP; S24 gabung lipat + masuk saku (dulu S22+S23); S25 gabung wide pintu + CU Bu Ratna jadi satu push-in (dulu S24+S25); jumlah shot tetap 28 seperti disetujui Fase 1; ekor freeze S28 150f",
+ "total_frames": 2313,
+ "total_s": 77.1,
+ "total_fase1_frames": 2100,
+ "total_fase1_s": 70.0,
+ "delta_frames": 213,
+ "last_word": {
+  "word": "duluan?",
+  "end_s": 72.1104,
+  "end_f": 2163
+ },
+ "freeze_tail_f": 150,
+ "silent_beats_f": {
+  "S28_freeze_cta": 150
+ },
+ "wps_real_total": 2.01,
+ "wps_real_last_word": 2.15,
+ "lines": [
+  {
+   "line": 0,
+   "start_s": 0.0951,
+   "end_s": 3.1665,
+   "start_f": 3,
+   "end_f": 95,
+   "shift_f": 3
+  },
+  {
+   "line": 1,
+   "start_s": 3.2665,
+   "end_s": 6.656,
+   "start_f": 98,
+   "end_f": 200,
+   "shift_f": 8
+  },
+  {
+   "line": 2,
+   "start_s": 6.776,
+   "end_s": 8.7689,
+   "start_f": 203,
+   "end_f": 263,
+   "shift_f": 17
+  },
+  {
+   "line": 3,
+   "start_s": 9.1436,
+   "end_s": 12.3528,
+   "start_f": 274,
+   "end_f": 371,
+   "shift_f": 1
+  },
+  {
+   "line": 4,
+   "start_s": 12.5528,
+   "end_s": 16.7041,
+   "start_f": 377,
+   "end_f": 501,
+   "shift_f": -13
+  },
+  {
+   "line": 5,
+   "start_s": 16.8041,
+   "end_s": 19.7355,
+   "start_f": 504,
+   "end_f": 592,
+   "shift_f": -3
+  },
+  {
+   "line": 6,
+   "start_s": 20.0135,
+   "end_s": 23.8976,
+   "start_f": 600,
+   "end_f": 717,
+   "shift_f": 6
+  },
+  {
+   "line": 7,
+   "start_s": 24.1215,
+   "end_s": 28.0575,
+   "start_f": 724,
+   "end_f": 842,
+   "shift_f": 1
+  },
+  {
+   "line": 8,
+   "start_s": 28.2575,
+   "end_s": 31.8433,
+   "start_f": 848,
+   "end_f": 955,
+   "shift_f": 8
+  },
+  {
+   "line": 9,
+   "start_s": 32.3026,
+   "end_s": 35.9626,
+   "start_f": 969,
+   "end_f": 1079,
+   "shift_f": 21
+  },
+  {
+   "line": 10,
+   "start_s": 36.0626,
+   "end_s": 38.5599,
+   "start_f": 1082,
+   "end_f": 1157,
+   "shift_f": 17
+  },
+  {
+   "line": 11,
+   "start_s": 38.8586,
+   "end_s": 49.0346,
+   "start_f": 1166,
+   "end_f": 1471,
+   "shift_f": 26
+  },
+  {
+   "line": 12,
+   "start_s": 49.2546,
+   "end_s": 54.859,
+   "start_f": 1478,
+   "end_f": 1646,
+   "shift_f": 218
+  },
+  {
+   "line": 13,
+   "start_s": 54.979,
+   "end_s": 58.0662,
+   "start_f": 1649,
+   "end_f": 1742,
+   "shift_f": 233
+  },
+  {
+   "line": 14,
+   "start_s": 58.1662,
+   "end_s": 62.2252,
+   "start_f": 1745,
+   "end_f": 1867,
+   "shift_f": 239
+  },
+  {
+   "line": 15,
+   "start_s": 62.4887,
+   "end_s": 65.4047,
+   "start_f": 1875,
+   "end_f": 1962,
+   "shift_f": 240
+  },
+  {
+   "line": 16,
+   "start_s": 65.5047,
+   "end_s": 69.7025,
+   "start_f": 1965,
+   "end_f": 2091,
+   "shift_f": 240
+  },
+  {
+   "line": 17,
+   "start_s": 69.8225,
+   "end_s": 72.1104,
+   "start_f": 2095,
+   "end_f": 2163,
+   "shift_f": 220
+  }
+ ]
+}

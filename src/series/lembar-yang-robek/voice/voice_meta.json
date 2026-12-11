@@ -1,0 +1,333 @@
+{
+  "engine": "elevenlabs",
+  "model": "eleven_multilingual_v2",
+  "direction_version": 2,
+  "config_sha": "86137470d4f5ceaeb0379f67b1ac04724ea0aa64fff7e29dc0f548a9f655c8f3",
+  "lines_sha": "fd4f3d655773225c8e28ff6f0a4db6da30617d64f62ea5a88d00382826788064",
+  "generated_at": "2026-12-10T23:19:28.487530+00:00",
+  "pronounced_as": [
+    "[nervous] Saya foto dulu, biar ada bukti. ha pé saya... mati."
+  ],
+  "lines": [
+    {
+      "line": 0,
+      "speaker": "kang_udin",
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_v3",
+      "emotion": "whisper_conspire",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "HOOK detik 0-3, NOL tulisan: Kang Udin + Adi menyelinap masuk musala gelap; bisikan pelan menahan, jangan sampai ada lampu lain yang nyala.",
+      "pause_before": 0.18,
+      "beats": [],
+      "tags": [
+        "whispers"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 1,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Narator VO membuka hari ketiga: subuh, musala gelap, cuma satu lampu yang nyala — fakta, tanpa deduksi.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 2,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "CELAH 1 (recall episode lalu, pengecualian tuning v5 yang dianjurkan): narator bertanya soal huruf di tasbih Ep6 — penonton diajak mengingat, jawabannya tidak diucapkan di sini.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 3,
+      "speaker": "kang_udin",
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_v3",
+      "emotion": "rueful",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Kang Udin menunduk, suara berat: dia kemarin menyerah di Ep6, tapi semalam tidak bisa tidur — itu alasan dia kembali menemani Adi.",
+      "pause_before": 0.22,
+      "beats": [],
+      "tags": [
+        "nervous"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 4,
+      "speaker": "adi",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "model": "eleven_v3",
+      "emotion": "tender_soft",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Adi lega: Kang Udin balik nemenin dia — dia tidak sendirian lagi menghadapi sidang. Hangat, pelan, tulus.",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 5,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Narator VO: mereka mencari bukti sebelum sidang jam tujuh malam — fakta situasi, tanpa deduksi.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 6,
+      "speaker": "kang_udin",
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_v3",
+      "emotion": "whisper_conspire",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Kang Udin berbisik di depan kotak amal yang sudah kosong dari kemarin — jalan buntu, harus cari yang lain.",
+      "pause_before": 0.18,
+      "beats": [],
+      "tags": [
+        "whispers"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 7,
+      "speaker": "adi",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Adi menemukan ujung kertas nyelip di bawah sajadah imam — mata membesar, suara naik penasaran, memanggil Kang Udin.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [
+        "curious"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 8,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "wonder_awe",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Narator VO: selembar kertas robek dari buku, terselip di bawah sajadah — clue 1 dibacakan sebagai fakta, jawabannya ditahan.",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 9,
+      "speaker": "kang_udin",
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_v3",
+      "emotion": "realization",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Kang Udin membaca lembar itu di bawah lampu — tersentak: ini buku arisan, nama Bu Ratna ada di sini. Teori pertama diucapkan eksplisit.",
+      "pause_before": 0.25,
+      "beats": [],
+      "tags": [
+        "gasps"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 10,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Narator VO menanam reframe: satu lembar sobekan, tidak ada salinannya — bukti ini rapuh.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 11,
+      "speaker": "kang_udin",
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_v3",
+      "emotion": "realization",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Kang Udin mau memotret sebagai backup, lalu sadar HP-nya mati — reframe clue: lembar ini SATU-SATUNYA bukti, tanpa salinan.",
+      "pause_before": 0.25,
+      "beats": [],
+      "tags": [
+        "nervous"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 12,
+      "speaker": "adi",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "model": "eleven_v3",
+      "emotion": "rueful",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Adi menimbang dilema moral dengan berat: bawa berarti bukti, tinggal berarti bisa dihilangkan. Ragu, pelan, menatap lembar lalu pintu.",
+      "pause_before": 0.22,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 13,
+      "speaker": "adi",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "CELAH 2: Adi menatap kamera, bertanya langsung ke penonton — pilihan moral: bawa atau tinggal? Nada naik di akhir.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 14,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Narator VO: Adi melipat lembar itu ke saku — paralel visual tasbih Ep1 masuk saku. Fakta, tanpa komentar moral.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 15,
+      "speaker": "bu_ratna",
+      "voice": "id_female_ratna",
+      "voice_id": "ByhtTqAIWVBpr3VOqHjx",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Bu Ratna di ambang pintu, berbisik tajam: dia sudah tahu. Nada tantangan, bukan teriakan — tenang tapi mengancam.",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [
+        "whispers"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 16,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Narator VO menutup situasi cliffhanger: lembar di tangan Adi, Bu Ratna di pintu, sidang jam tujuh malam — tiga fakta berdampingan, tanpa kesimpulan.",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 17,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "CELAH 3 / CTA: narator bertanya prediksi ke penonton — Bu Ratna bakal ngapain duluan? Pertanyaan menggantung sebelum freeze akhir 5 detik.",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    }
+  ]
+}

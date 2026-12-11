@@ -1,0 +1,242 @@
+{
+  "slug": "lembar-yang-robek",
+  "engine": "elevenlabs",
+  "model": "eleven_multilingual_v2",
+  "direction_version": 2,
+  "generated_at": "2026-12-10T23:19:28.487530+00:00",
+  "voice_wav": "voice/voice.wav",
+  "words_json": "voice/words.json",
+  "duration_s": 72.11,
+  "words": 155,
+  "lines": 4,
+  "cast": {
+    "kang_udin": {
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_v3",
+      "lines": [
+        0,
+        3,
+        6,
+        9,
+        11
+      ]
+    },
+    "narrator": {
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "lines": [
+        1,
+        2,
+        5,
+        8,
+        10,
+        14,
+        16,
+        17
+      ]
+    },
+    "adi": {
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "model": "eleven_v3",
+      "lines": [
+        4,
+        7,
+        12,
+        13
+      ]
+    },
+    "bu_ratna": {
+      "voice": "id_female_ratna",
+      "voice_id": "ByhtTqAIWVBpr3VOqHjx",
+      "model": "eleven_v3",
+      "lines": [
+        15
+      ]
+    }
+  },
+  "per_line": [
+    {
+      "line": 0,
+      "speaker": "kang_udin",
+      "voice": "id_male_warm",
+      "model": "eleven_v3",
+      "emotion": "whisper_conspire",
+      "energy": 2,
+      "pace": "slow",
+      "text": "[whispers] Pelan, Di. Jangan nyalain lampu lain."
+    },
+    {
+      "line": 1,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 3,
+      "pace": "normal",
+      "text": "Hari ketiga, subuh. Musala gelap, cuma satu lampu nyala."
+    },
+    {
+      "line": 2,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "text": "Tasbih di episode enam tuh huruf apa ya?"
+    },
+    {
+      "line": 3,
+      "speaker": "kang_udin",
+      "voice": "id_male_warm",
+      "model": "eleven_v3",
+      "emotion": "rueful",
+      "energy": 2,
+      "pace": "slow",
+      "text": "[nervous] Semalam saya pulang, tapi saya nggak bisa tidur."
+    },
+    {
+      "line": 4,
+      "speaker": "adi",
+      "voice": "id_male_casual",
+      "model": "eleven_v3",
+      "emotion": "tender_soft",
+      "energy": 3,
+      "pace": "normal",
+      "text": "Kang Udin balik nemenin saya. Saya nggak sendirian lagi."
+    },
+    {
+      "line": 5,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 3,
+      "pace": "normal",
+      "text": "Mereka nyari bukti, sebelum sidang jam tujuh malam."
+    },
+    {
+      "line": 6,
+      "speaker": "kang_udin",
+      "voice": "id_male_warm",
+      "model": "eleven_v3",
+      "emotion": "whisper_conspire",
+      "energy": 2,
+      "pace": "slow",
+      "text": "[whispers] Kotak amal udah kosong dari kemarin. Cari yang lain."
+    },
+    {
+      "line": 7,
+      "speaker": "adi",
+      "voice": "id_male_casual",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 4,
+      "pace": "fast",
+      "text": "[curious] Kang, lihat! Di bawah sajadah imam, ada kertas nyelip."
+    },
+    {
+      "line": 8,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "model": "eleven_v3",
+      "emotion": "wonder_awe",
+      "energy": 2,
+      "pace": "slow",
+      "text": "Selembar kertas, robek dari buku. Terselip di bawah sajadah."
+    },
+    {
+      "line": 9,
+      "speaker": "kang_udin",
+      "voice": "id_male_warm",
+      "model": "eleven_v3",
+      "emotion": "realization",
+      "energy": 4,
+      "pace": "normal",
+      "text": "[gasps] Ini... buku arisan. Nama Bu Ratna ada di sini."
+    },
+    {
+      "line": 10,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 2,
+      "pace": "slow",
+      "text": "Satu lembar sobekan. Nggak ada salinannya."
+    },
+    {
+      "line": 11,
+      "speaker": "kang_udin",
+      "voice": "id_male_warm",
+      "model": "eleven_v3",
+      "emotion": "realization",
+      "energy": 3,
+      "pace": "normal",
+      "text": "[nervous] Saya foto dulu, biar ada bukti. HP saya... mati."
+    },
+    {
+      "line": 12,
+      "speaker": "adi",
+      "voice": "id_male_casual",
+      "model": "eleven_v3",
+      "emotion": "rueful",
+      "energy": 2,
+      "pace": "slow",
+      "text": "Kalau kita bawa, ini bukti. Kalau kita tinggal, dia bisa hilangin."
+    },
+    {
+      "line": 13,
+      "speaker": "adi",
+      "voice": "id_male_casual",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "text": "Kalian jadi aku, bawa atau tinggal?"
+    },
+    {
+      "line": 14,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 2,
+      "pace": "slow",
+      "text": "Adi melipat lembar itu, masukin ke saku. Sama kayak tasbih kemarin."
+    },
+    {
+      "line": 15,
+      "speaker": "bu_ratna",
+      "voice": "id_female_ratna",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 3,
+      "pace": "slow",
+      "text": "[whispers] Subuh-subuh... kalian cari apa di musala saya?"
+    },
+    {
+      "line": 16,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 3,
+      "pace": "normal",
+      "text": "Lembar itu di tangan Adi. Bu Ratna berdiri di pintu. Sidang jam tujuh malam."
+    },
+    {
+      "line": 17,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "text": "Menurut kalian, Bu Ratna bakal ngapain duluan?"
+    }
+  ]
+}
