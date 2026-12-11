@@ -131,6 +131,8 @@ export type SceneBands = {
   layer_min_share: number;          // a depth bin counts as a layer when this share of rays hits objects in it
   depth_layers_min: number;
   foreground_min_share: number;
+  /** a foreground piece may cover at most this share of the subject screen box (B11), on at most subject_cover_frame_share of a shot; nearer than subject_cover_near x the subject distance counts as cover */
+  subject_cover_max?: number; subject_cover_frame_share?: number; subject_cover_near?: number;
   far_min_share: number;
   /** geometry-aware far edge: a downward oblique lens cannot see past where its top ray meets the ground, so the far
    * bin starts at min(depth_bins[2], far_reach_frac x that reach) and the set bin is compressed with it; a lens whose
@@ -171,6 +173,8 @@ export type FrameStats = {
   subjectH: number | null; subjectBox: [number, number, number, number] | null;
   leadH: number | null; headH: number | null; headY: number | null; facing: number | null; facePrinted: boolean | null; headSegments: number | null;
   layers: number; binShares: number[]; fgShare: number; farShare: number; skyShare: number;
+  /** share of the rays inside the subject's screen box whose first hit is something nearer than the subject (null = no subject) */
+  subjectCover: number | null;
   farEdge: number; topDown: boolean;   // the far bin edge used (x subject distance), true = no far field exists
   practicals: number; rim: boolean; slivers: { name: string; h: number; aspect: number }[];
   texel: { role: string; perPx: number }[]; shadowTexelPx: number | null;
@@ -281,6 +285,76 @@ function textureWidth(mat: THREE.Material): number {
   return w;
 }
 
+function textureSize(mat: THREE.Material): [number, number] {
+  let best: [number, number] = [0, 0];
+  const take = (t: unknown) => {
+    const tx = t as THREE.Texture;
+    if (!tx || !tx.isTexture) return;
+    const img = tx.image as { width?: number; height?: number } | undefined;
+    const w = (img?.width ?? 0) * Math.max(1, Math.abs(tx.repeat?.x ?? 1)), h = (img?.height ?? 0) * Math.max(1, Math.abs(tx.repeat?.y ?? 1));
+    if (w * h > best[0] * best[1]) best = [w, h];
+  };
+  const m = mat as THREE.MeshStandardMaterial & { uniforms?: Record<string, { value: unknown }> };
+  take(m.map);
+  for (const u of Object.values(m.uniforms ?? {})) take(u?.value);
+  return best;
+}
+
+/** texels per screen pixel over the visible surface of m: area-weighted 10th percentile (p10) and the visible pixel
+ * area (px). Each triangle is sampled at barycentric points; at each point the screen size of one texel comes from the
+ * projected uv Jacobian (world position is affine in uv on a triangle), so a big map triangle that only partly shows,
+ * perspective foreshortening and tiled / atlas uvs are measured where they show. null = no uv or nothing visible. */
+export function surfaceTexelDensity(m: THREE.Mesh, cam: THREE.Camera, ts: [number, number], frameW: number, frameH: number): { p10: number; px: number } | null {
+  const g = m.geometry, pos = g.getAttribute("position") as THREE.BufferAttribute, uv = g.getAttribute("uv") as THREE.BufferAttribute;
+  if (!pos || !uv) return null;
+  const idx = g.getIndex();
+  const tris = (idx ? idx.count : pos.count) / 3;
+  const step = Math.max(1, Math.floor(tris / 1500));
+  const W = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], U = [new THREE.Vector2(), new THREE.Vector2(), new THREE.Vector2()];
+  const f1 = new THREE.Vector3(), f2 = new THREE.Vector3(), du = new THREE.Vector3(), dv = new THREE.Vector3(), P = new THREE.Vector3(), Q = new THREE.Vector3();
+  const BARY: [number, number][] = [];
+  for (let i = 0; i <= 4; i++) for (let j = 0; i + j <= 4; j++) BARY.push([(i + 0.5) / 5.5, (j + 0.5) / 5.5]);
+  const toPx = (v: THREE.Vector3): [number, number] | null => {
+    Q.copy(v).applyMatrix4(cam.matrixWorldInverse);
+    if (Q.z > -1e-4) return null;
+    Q.copy(v).project(cam);
+    return [Q.x * frameW / 2, Q.y * frameH / 2];
+  };
+  const samples: [number, number][] = [];
+  let px = 0;
+  for (let t = 0; t < tris; t += step) {
+    for (let k = 0; k < 3; k++) {
+      const vi = idx ? idx.getX(t * 3 + k) : t * 3 + k;
+      W[k].fromBufferAttribute(pos, vi).applyMatrix4(m.matrixWorld);
+      U[k].fromBufferAttribute(uv, vi);
+    }
+    const e1x = U[1].x - U[0].x, e1y = U[1].y - U[0].y, e2x = U[2].x - U[0].x, e2y = U[2].y - U[0].y;
+    const det = e1x * e2y - e1y * e2x;
+    if (Math.abs(det) < 1e-12) continue;
+    f1.subVectors(W[1], W[0]); f2.subVectors(W[2], W[0]);
+    du.copy(f1).multiplyScalar(e2y).addScaledVector(f2, -e1y).divideScalar(det * ts[0]);   // world step of one texel in u
+    dv.copy(f2).multiplyScalar(e1x).addScaledVector(f1, -e2x).divideScalar(det * ts[1]);   // ... in v
+    const regionTexels = Math.abs(det) / 2 * ts[0] * ts[1] / BARY.length * step;
+    for (const [a, b] of BARY) {
+      P.copy(W[0]).addScaledVector(f1, a).addScaledVector(f2, b);
+      const s0 = toPx(P);
+      if (!s0 || Math.abs(s0[0]) > frameW / 2 || Math.abs(s0[1]) > frameH / 2) continue;
+      const su = toPx(P.clone().add(du)), sv = toPx(P.clone().add(dv));
+      if (!su || !sv) continue;
+      const texelPx = Math.abs((su[0] - s0[0]) * (sv[1] - s0[1]) - (su[1] - s0[1]) * (sv[0] - s0[0]));   // px area of one texel
+      if (!(texelPx > 0)) continue;
+      const w = texelPx * regionTexels;
+      samples.push([1 / Math.sqrt(texelPx), w]);
+      px += w;
+    }
+  }
+  if (!samples.length) return null;
+  samples.sort((x, y) => x[0] - y[0]);
+  let acc = 0;
+  for (const [d, w] of samples) { acc += w; if (acc >= 0.1 * px) return { p10: d, px }; }
+  return { p10: samples[samples.length - 1][0], px };
+}
+
 /** World bounding sphere of a mesh as three.js culls it: an instanced mesh by the sphere of ALL its instances (its
  * geometry's sphere sits at the local origin: phase 5a, every instanced ridge / chunk piece was dropped from the depth
  * rays once the giant map moved the route ~100 units off the origin). false = an empty instanced mesh. */
@@ -356,11 +430,16 @@ export function probeFrame(root: THREE.Object3D, cam: THREE.PerspectiveCamera, f
   const topDown = cap < 1 + (b.far_min_gap ?? 0);
   if (!topDown && cap < edges[2]) { edges[1] = 1 + ((cap - 1) * (edges[1] - 1)) / (edges[2] - 1); edges[2] = cap; }
   const bins = new Array(edges.length + 1).fill(0);
-  let fg = 0, far = 0, sky = 0, n = 0;
+  let fg = 0, far = 0, sky = 0, n = 0, inSub = 0, cov = 0;
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
     n++;
-    ray.setFromCamera(new THREE.Vector2(((i + 0.5) / nx) * 2 - 1, 1 - ((j + 0.5) / ny) * 2), cam);
+    const ndc = new THREE.Vector2(((i + 0.5) / nx) * 2 - 1, 1 - ((j + 0.5) / ny) * 2);
+    ray.setFromCamera(ndc, cam);
     const hit = intersectEntries(ray, rayEntries, hitBuf).find((h) => roleOf(h.object) !== "wipe");
+    // a foreground piece must FRAME the subject, not cover it (finding B11): rays inside the subject's screen box
+    // whose first hit is a non-cast object clearly nearer than the subject
+    const inBox = !!subjectBox && !!subjectDist && ndc.x >= subjectBox[0] && ndc.x <= subjectBox[2] && ndc.y >= subjectBox[1] && ndc.y <= subjectBox[3];
+    if (inBox) { inSub++; if (hit && !["hero", "lead", "cast", "fx", "sky", "ground"].includes(roleOf(hit.object) ?? "") && hit.distance < subjectDist! * (b.subject_cover_near ?? 0.9)) cov++; }
     if (!hit) { sky++; continue; }
     const role = roleOf(hit.object);
     if (role === "sky") { sky++; continue; }
@@ -435,20 +514,22 @@ export function probeFrame(root: THREE.Object3D, cam: THREE.PerspectiveCamera, f
     }
   });
   for (const o of byRole.get("practical") ?? []) if (shown(o) && frustum.containsPoint(o.getWorldPosition(new THREE.Vector3()))) practicals++;
-  // texel density of the hero, the lead and the ground: texture texels per screen pixel across the object
+  // texel density of the hero, the lead and the ground: texture texels per screen pixel ON THE VISIBLE SURFACE. Measured
+  // per triangle (uv area x texture size vs projected pixel area), so a tiled / atlas UV, a mesh that runs past the
+  // frame edge and a part behind the camera count as the eye sees them; the old box-width ratio read a giant map plane
+  // as 0 texel/px. The worst 10 % of the visible pixels (area-weighted) is the object's density: the near, magnified
+  // part is where blur shows.
   const texel: FrameStats["texel"] = [];
   for (const role of ["hero", "lead", "ground"] as PaperRole[]) {
     let worst = Infinity;
     for (const m of meshes) {
-      if (roleOf(m) !== role) continue;
+      if (roleOf(m) !== role || (m as unknown as THREE.InstancedMesh).isInstancedMesh) continue;
       const mats = Array.isArray(m.material) ? m.material : [m.material];
-      const tw = Math.max(...mats.map(textureWidth));
-      if (!tw) continue;
-      const pb = projectBox([m], cam);
-      if (!pb) continue;
-      const px = Math.max(1, (pb[2] - pb[0]) / 2 * frameW);
-      if (px < 0.15 * frameW) continue;                 // small on screen: magnification does not show
-      worst = Math.min(worst, tw / px);
+      const ts = mats.map(textureSize).reduce((a, b) => (a[0] * a[1] >= b[0] * b[1] ? a : b), [0, 0] as [number, number]);
+      if (!ts[0] || !ts[1]) continue;
+      const d = surfaceTexelDensity(m, cam, ts, frameW, frameH);
+      if (!d || d.px < (0.15 * frameW) ** 2) continue;  // small on screen: magnification does not show
+      worst = Math.min(worst, d.p10);
     }
     if (Number.isFinite(worst)) texel.push({ role, perPx: +worst.toFixed(2) });
   }
@@ -463,7 +544,7 @@ export function probeFrame(root: THREE.Object3D, cam: THREE.PerspectiveCamera, f
   });
   return {
     frame, subjectDist, subjectH: hFrac(subjectBox), subjectBox, leadH: hFrac(leadBox), headH, headY, facing, facePrinted, headSegments,
-    layers, binShares: binShares.map((s) => +s.toFixed(3)), fgShare: +(fg / n).toFixed(3), farShare: +(far / n).toFixed(3), skyShare: +(sky / n).toFixed(3), farEdge: +Math.min(99, edges[2]).toFixed(2), topDown,
+    layers, binShares: binShares.map((s) => +s.toFixed(3)), fgShare: +(fg / n).toFixed(3), subjectCover: inSub ? +(cov / inSub).toFixed(3) : null, farShare: +(far / n).toFixed(3), skyShare: +(sky / n).toFixed(3), farEdge: +Math.min(99, edges[2]).toFixed(2), topDown,
     practicals, rim, slivers, texel, shadowTexelPx, draws, snap, limbs,
   };
 }
@@ -482,6 +563,8 @@ export function checkShotFrames(stats: FrameStats[], b: SceneBands, opts: { shot
   // sampled frames lack them (a passing transition frame is not the shot)
   let f = bad((s) => s.layers < need(s));
   if (f.length > stats.length * (b.depth_layers_frame_share ?? 0)) out.push({ code: "PAPER_DEPTH_LAYERS", frame: f[0], finding: ["B3"], msg: `${tag}: ${Math.min(...stats.map((s) => s.layers))} depth layer(s) < ${b.depth_layers_min} (top-down: ${b.top_down_layers}) on ${span(f)} — FIX: dress foreground / subject / set / far silhouettes (paperDressing layers)` });
+  f = bad((s) => s.subjectCover !== null && s.subjectCover > (b.subject_cover_max ?? 1));
+  if (f.length > stats.length * (b.subject_cover_frame_share ?? 0)) { const worst = Math.max(...stats.map((s) => s.subjectCover ?? 0)); out.push({ code: "PAPER_FG_COVERS_SUBJECT", frame: f[0], finding: ["B11"], msg: `${tag}: something nearer than the subject covers up to ${Math.round(worst * 100)} % of it (> ${Math.round((b.subject_cover_max ?? 1) * 100)} %) on ${span(f)} — FIX: the foreground frames the subject from the frame edge (paper_dressing fg side / inner), it never sits over it` }); }
   f = bad((s) => s.fgShare < b.foreground_min_share);
   if (f.length > stats.length / 2) out.push({ code: "PAPER_NO_FOREGROUND", frame: f[0], finding: ["B4"], msg: `${tag}: no foreground object (< ${b.foreground_min_share * 100} % of the frame nearer than ${b.depth_bins[0]}x the subject) on ${span(f)} — FIX: an occluder passes the frame edge (rock, post, leaves, smoke card)` });
   f = bad((s) => !s.topDown && s.farShare < b.far_min_share);

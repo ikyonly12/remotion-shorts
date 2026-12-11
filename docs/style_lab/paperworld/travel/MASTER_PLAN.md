@@ -68,6 +68,15 @@ Progres eksekusi (diperbarui tiap fase):
   `framing=0`, `cues=0`, `mix/sound=0`; `qa_paper_travel` hanya menyisakan 15 temuan fase 6–8, **0** temuan 5a/§3a/§3b).
   `qa_paper_chunks.mjs` dipasang ke `check_and_render.py`. **Menunggu: T1 still 5a.3 terbaru disetujui mata user sebelum lanjut Fase 5b.**
 
+- **Gate fase 2026-12-11 (claude, gate pra-render)**: putusan gate paper kini membaca fase dari katalog §2 ini
+  (`scripts/lib/paper_phase.mjs`, `config/prerender_gates.json` `paper.current_phase` = `5a`): temuan fase <= sekarang
+  memblokir, temuan fase berikut dicetak TODO dan tidak boleh bertambah dari `config/paper_gate_baseline.json`
+  (`[PAPER_DEFERRED_GREW]`). Suite kini menjalankan gate travel asli (dulu hanya `--self-test`, sehingga regresi
+  e44e72f 15 -> 21 lolos). Diperbaiki: `liftCloudMat` membungkus material tunggal jadi array (awan tak tergambar &
+  tak kena ray), ukur texel per titik permukaan (dulu rasio lebar kotak membaca peta raksasa 0 texel/px), tekstur
+  serat dari data `looks.json fibre.px = 2048` (C11/J2). Sisa blokir: `[PAPER_DEPTH_LAYERS]` land (set.fg.inner 0.62
+  menghapus lapis depan; 0.35 menutup pesawat di still) -> butuh still + mata user. Naik fase = ubah `current_phase`.
+
 Prinsip yang mengikat semua fase:
 1. **Tanpa hardcode.** Mesin = kode generik. Gaya, palet, motif, aset, dressing, kamera, cahaya, tokoh, musik = DATA (JSON)
    yang dibaca mesin. LLM mana pun memproduksi video dengan menulis data + menjalankan perintah, tanpa mengedit kode inti.
@@ -146,6 +155,7 @@ Kolom "cek": `G` = gate statis/probe T0, `S` = metrik still T1, `V` = metrik kli
 | B8 | laut ref: beberapa lapis kartu ombak yang bergoyang + motif pusaran + garis tinta | ya | bidang teal + kurva gelap | S detail + G lapis air | 3, 7 |
 | B9 | latar jauh berupa siluet berlapis (kota, tebing, gunung) | ya | kosong/fog | G `[PAPER_FAR_EMPTY]` | 5 |
 | B10 | arsitektur interior terbuka (istana tanpa atap) untuk sudut oblik | ya | tidak ada | resep | 4 |
+| B11 | latar depan membingkai subjek dari tepi frame, tidak menutupinya (still 5a.3: awan/prop depan sempat menutup pesawat saat mendarat) | ya | menutup | G `[PAPER_FG_COVERS_SUBJECT]` (aktif setelah ambang `subject_cover_max` dikalibrasi dari still) | 5 |
 
 ### C. Permukaan, material, konstruksi kertas
 | # | temuan | ref | kita | cek | fase |

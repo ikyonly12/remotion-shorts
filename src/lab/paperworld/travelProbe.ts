@@ -440,7 +440,7 @@ export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion
   const med = parts.length ? parts[Math.floor(parts.length / 2)] : 0;
   if (parts.length && med < bands.asset_parts_min) issues.push({ code: "PAPER_ASSET_SIMPLE", finding: ["C7"], msg: `set dressing objects have a median of ${med} part(s) (< ${bands.asset_parts_min}): boxes + triangles — FIX: kit-of-parts recipes (paperRecipe: windows, trims, ornaments, props)` });
   world.dispose();
-  const rows = Object.entries(byStage).flatMap(([stage, ss]) => ss.map((s) => ({ stage, frame: s.frame, subjectH: s.subjectH?.toFixed(3), leadH: s.leadH?.toFixed(3), headH: s.headH?.toFixed(3), facing: s.facing?.toFixed(2), layers: s.layers, bins: s.binShares.join("/"), sky: s.skyShare, fg: s.fgShare, far: s.farShare, practicals: s.practicals, rim: s.rim, slivers: s.slivers.length, texel: s.texel.map((x) => `${x.role}:${x.perPx}`).join(" "), shadowPx: s.shadowTexelPx, draws: s.draws })));
+  const rows = Object.entries(byStage).flatMap(([stage, ss]) => ss.map((s) => ({ stage, frame: s.frame, subjectH: s.subjectH?.toFixed(3), leadH: s.leadH?.toFixed(3), headH: s.headH?.toFixed(3), facing: s.facing?.toFixed(2), layers: s.layers, bins: s.binShares.join("/"), sky: s.skyShare, fg: s.fgShare, cover: s.subjectCover, far: s.farShare, practicals: s.practicals, rim: s.rim, slivers: s.slivers.length, texel: s.texel.map((x) => `${x.role}:${x.perPx}`).join(" "), shadowPx: s.shadowTexelPx, draws: s.draws })));
   return { issues, rows };
 }
 

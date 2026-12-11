@@ -1,0 +1,16 @@
+{
+  "id": "L-CLA-024_PAPER_PHASE_GATE",
+  "category": "qa",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [
+    "paperworld-travel-lab"
+  ],
+  "status": "active",
+  "defect_class": "PAPER_GATE_NEVER_RAN",
+  "enforced_by_gate": "scripts/lib/paper_phase.mjs (phase verdict from MASTER_PLAN §2 catalog + config/prerender_gates.json paper.current_phase, ratchet config/paper_gate_baseline.json [PAPER_DEFERRED_GREW]) used by qa_paper_travel.mjs and qa_paper_lint.mjs; scripts/qa_paper_phase.mjs [PAPER_PHASE_UNKNOWN_FINDING]; qa_paper_suite.mjs runs the real travel gate",
+  "rule": "A gate that always fails gets skipped, and a skipped gate lets regressions through. Split every paper finding by the phase that fixes it (read from the plan's catalog, never a list in code): findings of the current or a done phase block, later-phase findings print as TODO and may not grow past a recorded baseline. Verify a change with the gate itself, not its --self-test: the self-test only proves the checker catches synthetic cases, not that the fixture is clean. A three.js mesh whose material became an array while its geometry has no groups is neither drawn nor ray-cast: keep a single material single. Measure texel density per visible surface point (projected uv Jacobian), not texture width over a projected box: a map plane larger than the frame reads as 0 texel/px.",
+  "qa_evidence": "2026-12-11, no renders. qa_paper_suite ran qa_paper_travel --self-test only; e44e72f was verified the same way and took the travel fixture from 15 to 21 issues. Bisect: liftCloudMat wrapped single cloud materials in arrays -> clouds invisible to render and probe (fix: 21 -> 17); mid_clouds.inner 0.72 -> 0.68 restores the reveal depth layers. Texel: ground read 0 / 0.16 texel/px by the box ratio, 1.35-4.7 by the surface measure; the lead's head was really 0.86 (TEX 512) -> fibre.px 2048 from looks.json. Remaining blocking: PAPER_DEPTH_LAYERS land (set.fg.inner 0.62 drops the foreground layer; 0.35 covered the plane in still 5a.3), needs a still and the user's eye.",
+  "gate_change": "New scripts/lib/paper_phase.mjs, scripts/qa_paper_phase.mjs, config/paper_gate_baseline.json, config/prerender_gates.json paper block; qa_paper_travel default mode = phase verdict (--all-phases old behaviour, --write-baseline), lint issues split per line; qa_paper_lint phase verdict; suite runs the real travel gate (+ travel/phase self-tests under --self-tests); paperFrameProbe surfaceTexelDensity + subjectCover ([PAPER_FG_COVERS_SUBJECT], finding B11, off until subject_cover_max is calibrated); paperWorld fibre size from look data."
+}

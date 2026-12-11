@@ -875,7 +875,7 @@ def lab_media_gate(cfg: dict, out_dir: str, scale: str, stills: str | None = Non
 
 def lab_clip(lab: str, frame_start: int, frame_end: int, ref: str | None, scale: str, comp: str | None = None, user_override: str | None = None) -> None:
     cfg = lab_config(lab)
-    lab_static_gates(cfg)
+    lab_static_gates(cfg, user_override)
     with open(cfg["grid_status"], encoding="utf-8") as fh:
         grid = json.load(fh)
     not_green = {k: v for k, v in grid["probes"].items() if v != "pass"}

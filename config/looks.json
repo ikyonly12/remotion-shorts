@@ -144,7 +144,7 @@
       "version": "0.1.0",
       "status": "lookdev",
       "edge": { "color": "#efe3c6", "depth_scale": 1.0 },
-      "fibre": { "tile_m": 0.9, "strength": 0.16, "bump": 0.016, "streak": 0.55, "seed": 11 },
+      "fibre": { "tile_m": 0.9, "strength": 0.16, "bump": 0.016, "streak": 0.55, "seed": 11, "px": 2048 },
       "light": {
         "key": { "color": "#ffe1b5", "intensity": 2.6, "az_deg": -38, "el_deg": 30 },
         "fill": { "sky": "#d2def0", "ground": "#b39572", "intensity": 1.15 },

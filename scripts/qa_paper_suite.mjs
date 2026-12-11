@@ -24,10 +24,13 @@ const tasks = [
   { name: "paper_chunks", cmd: process.execPath, args: ["scripts/qa_paper_chunks.mjs"] },
   { name: "paperlab_framing", cmd: process.execPath, args: ["scripts/qa_paperlab_framing.mjs"] },
   { name: "paper_recipe", cmd: process.execPath, args: ["scripts/qa_paper_recipe.mjs"] },
+  { name: "paper_phase", cmd: process.execPath, args: ["scripts/qa_paper_phase.mjs"] },
   {
     name: "paper_travel",
     cmd: process.execPath,
-    args: ["scripts/qa_paper_travel.mjs", wantQuality ? "--quality" : "--self-test"],
+    // the REAL fixture gate (phase verdict, scripts/lib/paper_phase.mjs); it ran only --self-test until 2026-12-11, so
+    // a dressing change that broke the fixture (e44e72f: 15 -> 21 issues) passed the suite. --quality = all probes.
+    args: ["scripts/qa_paper_travel.mjs", ...(wantQuality ? ["--quality"] : [])],
   },
 ];
 
@@ -42,6 +45,8 @@ if (wantSelfTests) {
     { name: "paper_chunks_selftest", cmd: process.execPath, args: ["scripts/qa_paper_chunks.mjs", "--self-test"] },
     { name: "paper_recipe_selftest", cmd: process.execPath, args: ["scripts/qa_paper_recipe.mjs", "--self-test"] },
     { name: "paper_mood_selftest", cmd: process.execPath, args: ["scripts/qa_paper_mood.mjs", "--self-test"] },
+    { name: "paper_phase_selftest", cmd: process.execPath, args: ["scripts/qa_paper_phase.mjs", "--self-test"] },
+    { name: "paper_travel_selftest", cmd: process.execPath, args: ["scripts/qa_paper_travel.mjs", "--self-test"] },
   );
 }
 

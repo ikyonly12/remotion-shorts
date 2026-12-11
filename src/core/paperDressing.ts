@@ -16,17 +16,24 @@ import { rng } from "./paperWorld";
 import { buildRecipe, instanceRecipe, type RegionPal } from "./paperRecipe";
 import { PAL } from "./paperStylePack";
 
+// Keep the material's SHAPE: a single material stays single. Wrapping it in an array (the 2026-12-07 version did
+// `[ms].map(...)`) makes three.js draw / ray-cast the mesh per geometry group, and these cloud geometries have no
+// groups, so the clouds were neither rendered nor hit: qa_paper_travel went 15 -> 21 issues (PAPER_DEPTH_LAYERS,
+// PAPER_NO_FOREGROUND on travel/reveal/land) at e44e72f. Bisected 2026-12-11 (claude, gate pra-render Langkah 0).
+const liftOne = (mat: THREE.Material) => {
+  const m0 = (mat as THREE.MeshStandardMaterial).clone();
+  if (m0.emissive) {
+    m0.emissive.set(PAL.paper.white);
+    m0.emissiveIntensity = 0.2;
+  }
+  return m0;
+};
 const liftCloudMat = (g: THREE.Object3D) => {
   g.traverse((o) => {
-    const ms = (o as THREE.Mesh).material;
+    const mesh = o as THREE.Mesh;
+    const ms = mesh.material;
     if (!ms) return;
-    const arr = Array.isArray(ms) ? ms : [ms];
-    (o as THREE.Mesh).material = arr.map((mat) => {
-      const m0 = (mat as THREE.MeshStandardMaterial).clone();
-      m0.emissive.set(PAL.paper.white);
-      m0.emissiveIntensity = 0.2;
-      return m0;
-    });
+    mesh.material = Array.isArray(ms) ? ms.map(liftOne) : liftOne(ms);
   });
 };
 

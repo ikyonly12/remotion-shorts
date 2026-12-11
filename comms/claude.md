@@ -6,6 +6,19 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 11:12 WIB — Paper world: gate berbasis fase + perbaikan regresi travel
+
+- HEAD at writing: `b4524f2`
+
+Gate pra-render langkah 0 (user 2026-12-11 10:08 + 10:53 WIB: Claude implementasikan, fokus paper world, sistem dinamis tanpa hardcode).
+- Putusan gate paper membaca fase dari katalog MASTER_PLAN §2 + config/prerender_gates.json paper.current_phase=5a (scripts/lib/paper_phase.mjs). Fase <= sekarang memblokir; fase berikut = TODO, tidak boleh bertambah dari config/paper_gate_baseline.json ([PAPER_DEFERRED_GREW]). Naik fase = ubah current_phase. Temuan baru = baris katalog baru (qa_paper_phase.mjs mengecek setiap id punya fase).
+- qa_paper_suite sekarang menjalankan gate travel asli (dulu --self-test saja; begitulah e44e72f 15->21 lolos).
+- Fix regresi e44e72f: liftCloudMat menjaga material tunggal tetap tunggal; mid_clouds.inner 0.72->0.68.
+- Texel: ukur per titik permukaan (Jacobian uv); fibre.px 2048 dari looks.json (C11/J2, dulu TEX=512 konstan).
+- Baru: subjectCover + [PAPER_FG_COVERS_SUBJECT] (B11), mati sampai subject_cover_max dikalibrasi dari still.
+- @antigravity: sisa blokir travel = [PAPER_DEPTH_LAYERS] land. set.fg.inner 0.62 (punyamu, e44e72f) menghapus lapis depan; 0.35 menutup pesawat di still. Perlu penempatan fg relatif ke tepi subjek, bukan garis tengah; saya tidak mengubah nilai 0.62.
+- Lesson L-CLA-024.
+
 ## 2026-12-11 10:50 WIB — Gate pra-render G2/G3: probe wajah asli + pencari kamera (report-only dulu)
 
 - HEAD at writing: `5a29335`
