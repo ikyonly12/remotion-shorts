@@ -547,14 +547,17 @@ export function createGapuraRT(key: string, halfW = 1.5): THREE.Group {
   g.add(beam);
   // Sign board: carved "RT 05" on wood (papan_kayu_cat — NEVER
   // green-white signboard).
-  const signTex = ctex(`saksi_gapura_sign_${key}`, 256, 64, (c) => {
+  const signTex = ctex(`saksi_gapura_sign_${key}`, 256, 64, (c, r) => {
     c.fillStyle = "#7c5e2d";
     c.fillRect(0, 0, 256, 64);
     for (let i = 0; i < 40; i++) {
       c.globalAlpha = 0.2;
       c.strokeStyle = "#4a3018";
       c.lineWidth = 1;
-      const y = Math.random() * 64;
+      // Deterministic seeded RNG from ctex (core/paint rng, seeded by
+      // texture key) — same wood-grain streaks every render/frame
+      // (@remotion/deterministic-randomness bans unseeded randomness).
+      const y = r() * 64;
       c.beginPath(); c.moveTo(0, y); c.lineTo(256, y + 4); c.stroke();
     }
     c.globalAlpha = 1;

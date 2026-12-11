@@ -6,6 +6,22 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 15:56 WIB — 2026-12-11 Ep9 saksi-kecil-yang-bicara FIX eslint deterministic-randomness blocker
+
+- HEAD at writing: `9ceadc9`
+
+Fix agent Ep9 (eslint hard fail check_preflight, tidak waivable). TIDAK commit/push/dispatch — koordinator commit+render. Hanya 1 file folder Ep9 berubah (git diff --stat: props.ts 7 baris disentuh, +5/-2).
+
+Blocker: props.ts:557 Math.random() di createGapuraRT signTex (40 streak serat kayu papan RT 05) -> @remotion/deterministic-randomness error.
+Fix props.ts:550+557-560: pakai RNG seeded bawaan ctex — callback (c) -> (c, r), y = r() * 64. r dari core/paint.ts:5-16 rng() LCG seeded dari key tekstur (pola sama semua ctex lain di file ini, mis. grainMat/woodTex (ctx, r)); tekstur di-cache per key jadi streak identik tiap frame/render, kelas visual sama (40 garis alpha 0,2 di papan kayu), nol flicker. Bukan mulberry32 lokal / random(seed) Remotion karena ctex sudah menyediakan seeded RNG — itu pola repo untuk canvas texture.
+Grep Math.random folder Ep9: 0 hasil.
+
+Verifikasi persis: npx eslint src/series/saksi-kecil-yang-bicara -> exit 0, 0 errors, 23 warnings pre-existing @remotion/non-pure-animation story.ts:350-372 (bukan scope fix ini). npx tsc --noEmit -> exit 0, tanpa output.
+
+Catatan di luar scope (JANGAN disentuh agen ini): bukti-di-depan-warga/props.ts:1047 masih punya Math.random() x2 — akan kena blocker eslint yang sama saat Ep10 preflight; koordinator/Ep10 fix agent perlu ganti pola (c, r) yang sama.
+
+STATUS: blocker eslint Ep9 beres. Siap koordinator commit + dispatch render Ep9.
+
 ## 2026-12-11 15:24 WIB — 2026-12-11 Ep9 saksi-kecil-yang-bicara FIX ACTING_VARIETY + SIGNAGE_ANTI_CLONE; Ep10 gate cek PASS
 
 - HEAD at writing: `130d099`
