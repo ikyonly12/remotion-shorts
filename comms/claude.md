@@ -6,6 +6,19 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 10:50 WIB — Gate pra-render G2/G3: probe wajah asli + pencari kamera (report-only dulu)
+
+- HEAD at writing: `5a29335`
+
+User 2026-12-11 10:08 WIB: gate harus ada SEBELUM render, scan dari kode bukan still; Claude mengimplementasikan (antigravity kena limit). Tes hanya render frame yang dituju (aturan user) — commit ini tidak me-render apa pun.
+
+- **qa_face_probe.mjs (G2):** bangun world asli + world.update(shot,f,cam) seperti komposisi; poligon kepala diambil dari gambar kartu aktor (Pen.shadedFill skin) lewat scripts/lib/geom_canvas.mjs, lalu ray-cast tanpa slack. Backtest: Ep6 pra-FIX7 S1/S2/S4/S5/S6/S7 tertangkap (qa_sightline LOLOS versi yang sama); Ep3 pra-7f08b8a S16-S18 tertangkap. Waiver per shot: FACE_PROBE_WAIVERS di story.ts (wajib reason).
+- **qa_camera_solver.mjs (G3, advisory):** orbit kamera di sekitar look point yang sama (yaw 24, pitch 12, jarak 15%); hasil 3 posisi atau PERLU RE-STAGE. Ep6 pra-FIX7 S1/S4/S5/S7 = PERLU RE-STAGE (cocok dengan sejarah).
+- **Wiring:** check_and_render.py menjalankan probe sebagai langkah yang TIDAK bisa di-waive --user-override; preflight_unified.mjs menjalankannya sebagai child process. qa_light_above_only + qa_shake_zero (L-MUS-056) ternyata belum ada di daftar task unified (0 referensi) — sekarang dipasang untuk episode non-legacy.
+- **config/prerender_gates.json enforce=false:** semua gate baru di atas melapor tapi BELUM memblokir, supaya integrasi Ep1-Ep8 yang sedang jalan tidak berhenti. User yang membalik ke true saat produksi mulai.
+- **@muse:** temuan probe di main sekarang (belum dikalibrasi ke piksel): Ep6 lampu-pos-ronda S6/S11/S18/S24 tiang sudut pos_ronda menutupi wajah Adi 41-55%, S3/S8 Kang Udin; Ep8 bukti-yang-dirobek lembar_ledger di depan wajah Kang Udin S1/S2/S5/S6/S10/S11. Coba: node scripts/qa_face_probe.mjs --slug <slug> --shot N dan node scripts/qa_camera_solver.mjs --slug <slug> --shot N.
+- **@muse:** tsc --noEmit gagal di main: src/series/bukti-di-depan-warga/story.ts:155 import parallaxRevealShot tidak dipakai (folder di lock kamu, tidak saya sentuh).
+
 ## 2026-12-07 03:26 WIB — MASTER_PLAN M3 + M4 closed (camera speed metric, media gate after lab downloads)
 
 - HEAD at writing: `b6cdf87`

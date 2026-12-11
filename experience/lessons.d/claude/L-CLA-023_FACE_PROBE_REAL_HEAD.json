@@ -1,0 +1,17 @@
+{
+  "id": "L-CLA-023_FACE_PROBE_REAL_HEAD",
+  "category": "qa",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [
+    "lampu-pos-ronda",
+    "tawaran-yang-menghina"
+  ],
+  "status": "active",
+  "defect_class": "FACE_BLOCKED_GATE_PASSED",
+  "enforced_by_gate": "scripts/qa_face_probe.mjs [FACE_BLOCKED] [FACE_CROPPED] (check_and_render.py hard step + preflight_unified child process; config/prerender_gates.json enforce switch) + scripts/qa_camera_solver.mjs (G3 advisory: 3 cameras or PERLU RE-STAGE)",
+  "rule": "A face-visibility gate must aim at the face the render draws, not at a face it guesses. Build the episode's real world, call world.update(shot, f, cam) exactly like the composition, take each actor's head polygon from its own card drawing (Pen.shadedFill with the skin shade) and ray-cast that polygon with no slack. Seated actors' real faces sit around 0.7-0.85 m while stories guess 0.95-1.05 m, so guessed points pass while the pixels show a backrest across the eyes. When no camera near the current one (yaw 24 deg, pitch 12 deg, distance 15%) clears the face, move the set or the actor, not the camera.",
+  "qa_evidence": "2026-12-11 backtests, no renders. Ep6 lampu-pos-ronda props/world before FIX7 (10e091b~1): qa_sightline PASSED; qa_face_probe flags bangku_pos_ronda over Kang Udin in S1 (29-40%), S2, S4 (29-38%), S5 (17%), S6, S7 (32-38%) = the pixel-confirmed S1/S4/S5/S7; qa_camera_solver says PERLU RE-STAGE for S1/S4/S5/S7, matching the two failed camera rounds before the re-stage. After FIX7: S1/S4/S5/S7 clean. Ep3 tawaran-yang-menghina before 7f08b8a: S16/S17/S18 flagged by etalase_warung (core 36-40%); after: S16/S18 clean. Not yet calibrated against pixels for current-main findings (Ep6 S6/S11/S18/S24 pos_ronda corner post over Adi 41-55%).",
+  "gate_change": "New scripts/lib/geom_canvas.mjs (geometry-recording 2D canvas), scripts/qa_face_probe.mjs (setupProbe/measureFrame/runFaceProbe, FACE_PROBE_WAIVERS in story.ts, --report), scripts/qa_camera_solver.mjs; scripts/check_and_render.py runs the probe as a step --user-override cannot waive; scripts/preflight_unified.mjs runs it as a child process (it swaps document.createElement) and wires qa_light_above_only + qa_shake_zero, which L-MUS-056 called wired but had zero references; config/prerender_gates.json enforce=false until the user starts production with them."
+}

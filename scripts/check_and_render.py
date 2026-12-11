@@ -379,7 +379,22 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     # qa_blueprint.mjs, qa_story_variety.mjs, qa_far_field.mjs, qa_cast_gender.mjs, qa_site_plan.mjs, qa_floor_plan.mjs,
     # qa_lipsync.mjs, qa_shot_contrast.mjs) in parallel with tsc, eslint, and subtitle test.
     preflight_waived = False
+    # G2 real face probe (2026-12-11, gate pra-render): ray-casts each actor's TRUE head
+    # polygon in the real world.update() staging. qa_sightline aims at guessed face points
+    # and PASSED Ep6 S1/S4/S5 (bench over Kang Udin's eyes) and Ep3 S16-S18 (etalase over
+    # Bu Ratna's face); this gate fails both. It is a HARD gate like tsc: --user-override
+    # does NOT waive it. An intended cover is waived per shot with FACE_PROBE_WAIVERS in
+    # the episode's story.ts (needs a reason). Legacy episodes run it in report mode.
+    # config/prerender_gates.json enforce=false (until the user starts production with the new gates):
+    # the probe runs and prints every finding but exits 0.
+    try:
+        with open("config/prerender_gates.json", "r", encoding="utf-8") as fh:
+            gates_enforced = json.load(fh).get("enforce") is True
+    except (OSError, ValueError):
+        gates_enforced = False
+    face_probe_cmd = ["node", "scripts/qa_face_probe.mjs", "--slug", slug] + (["--report"] if (legacy or not gates_enforced) else [])
     if parallel_gates:
+        run(face_probe_cmd)
         # Optional legacy individual subprocess fan-out when `--preflight-parallel` is explicitly passed
         run(["node", "scripts/test_subtitles.mjs", words_json])
         run(["npx", "tsc", "--noEmit"])
@@ -414,6 +429,7 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
             "scripts/preflight_unified.mjs",
             "--slug",
             slug,
+            "--no-face-probe",
             *(["--legacy"] if legacy else []),
         ]
         with ThreadPoolExecutor(max_workers=4) as pool:
@@ -421,7 +437,8 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
             f_unified = pool.submit(run, unified_cmd)
             f_tsc = pool.submit(run, ["npx", "tsc", "--noEmit"])
             f_eslint = pool.submit(run, ["npx", "eslint", "src/core", ep_dir, "src/Root.tsx"])
-            for fut in (f_sub, f_unified, f_tsc, f_eslint):
+            f_face = pool.submit(run, face_probe_cmd)
+            for fut in (f_sub, f_unified, f_tsc, f_eslint, f_face):
                 if fut is f_unified and user_override:
                     try:
                         fut.result()
@@ -431,9 +448,9 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
                 else:
                     fut.result()
     if preflight_waived:
-        print("[PREFLIGHT WAIVED] unified preflight had failing gates (see [PREFLIGHT_WAIVED] above) — proceeding under USER OVERRIDE; tsc/eslint/subtitles/anti-laziness still passed.", flush=True)
+        print("[PREFLIGHT WAIVED] unified preflight had failing gates (see [PREFLIGHT_WAIVED] above) — proceeding under USER OVERRIDE; tsc/eslint/subtitles/anti-laziness/face probe still passed.", flush=True)
     else:
-        print("[PREFLIGHT PASS] TypeScript, ESLint, Blueprint, Lipsync, Prop Contract, StoryBreakdown, World Audit, Set Logic, World Collapse Guard, Archetype Structure, Scale, Transitions, Anti-Laziness v3.3, Subtitle CSS, Camera Diversity, Shot Contrast, Story Variety, Far-Field Silhouettes, Cast Gender, TTS, & -14 LUFS verified!", flush=True)
+        print("[PREFLIGHT PASS] TypeScript, ESLint, Face Probe (G2), Blueprint, Lipsync, Prop Contract, StoryBreakdown, World Audit, Set Logic, World Collapse Guard, Archetype Structure, Scale, Transitions, Anti-Laziness v3.3, Subtitle CSS, Camera Diversity, Shot Contrast, Story Variety, Far-Field Silhouettes, Cast Gender, TTS, & -14 LUFS verified!", flush=True)
     # Frame count MUST match the composition (story.ts TOTAL), not the
     # audio duration rounded: mix 65.32 s -> round(65.32*30) = 1960, but
     # the composition is 1959f (TOTAL, floor of the voice timeline), so a

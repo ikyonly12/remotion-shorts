@@ -1,0 +1,4 @@
+{
+  "_doc": "Pre-render gates added 2026-12-11 (gate pra-render): qa_face_probe (G2, check_and_render.py hard step), qa_light_above_only + qa_shake_zero (preflight_unified). enforce=false: they run and print every finding but do not block, so episodes already in integration are not stopped mid-flight. The user flips enforce to true when production starts; then face probe failures block stills/render and cannot be waived by --user-override (per-shot FACE_PROBE_WAIVERS in story.ts instead).",
+  "enforce": false
+}
