@@ -29,6 +29,7 @@ import { DRESS, buildMapLayers, buildSetDressing } from "./paperDressing";
 import { createChunkWorld } from "./paperWorldChunks";
 import { printFace } from "./paperPrint";
 import { TIERS, destinationMotif, specHash } from "./paperTiers";
+import { type Pace, type ShotSpec, type SubjectBox, shotCamera } from "./paperShot";
 const TRV = PAL.travel;
 
 // ---------------------------------------------------------------- numbers (map units unless noted; set stage = metres)
@@ -52,9 +53,16 @@ export type TravelSpec = {
    * (montage, MASTER_PLAN decision 3); false = never skip ([PAPER_TRAVEL_TOO_LONG] instead) */
   skip?: boolean;
   seed?: number;
+  /** phase 8: the set stage's shots (from the scene's beat sheet, windows in seconds of the whole travel). Each runs
+   * ONE committed move from paperShot.shotCamera around the landing (a "follow" locks the lens to the gliding vehicle);
+   * consecutive shots with the same size / move / anchor / tier are one continuous move, any other boundary is a
+   * plain cut (plan.hardCuts, no cloud wipe). Absent = the legacy descending orbit. */
+  land_shots?: { spec: ShotSpec; t0: number; t1: number }[];
+  /** the reference pace the land shots move at (travelProbe PACE: bench camera speed + clip band) */
+  pace?: Pace;
 };
 export type Stage = "map" | "set";
-export type PlanePose = { stage: Stage; pos: THREE.Vector3; yaw: number; bank: number; pitch: number; scale: number; alt01: number; /** 0..1: the riders turn to the camera (arrival) */ lookBack?: number };
+export type PlanePose = { stage: Stage; pos: THREE.Vector3; yaw: number; bank: number; pitch: number; scale: number; alt01: number; /** 0..1: the riders turn to the camera (arrival) */ lookBack?: number; /** world yaw the riders turn toward (the land shots' lens); absent = the legacy LAND_ORBIT turn */ lookYaw?: number };
 /** dist = lens -> subject (plane) distance; ground = lens -> page distance along the view axis (the pace / zoom scale) */
 export type CamPose = { stage: Stage; pos: THREE.Vector3; look: THREE.Vector3; fov: number; pitchDeg: number; dist: number; ground: number; azim: number; alt01: number };
 export type TravelPlan = {
@@ -63,6 +71,8 @@ export type TravelPlan = {
   /** T-A -> T-B tier cut time (behind a cloud bank) and montage skip time; cuts = all declared cuts ascending */
   taCutS: number | null;
   skipS: number | null; cuts: number[];
+  /** plain cuts between set-stage shots (no cloud wipe; the camera may jump there) */
+  hardCuts: number[];
   route: THREE.QuadraticBezierCurve3; routeLen: number;
   progress: (t: number) => number;
   altitude01: (u: number) => number;
@@ -88,6 +98,10 @@ export type TravelPlan = {
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 /** landing orbit of the set camera (rad, to the plane's left) */
 export const LAND_ORBIT = 1.0;
+/** where the set-stage glide starts, relative to the landing spot (metres) */
+const SET_START = new THREE.Vector3(2, 2.2, 6.5);
+/** the kancil turns only its head-and-shoulders share of the rider's turn toward the lens */
+const KANCIL_TURN = 0.3;
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 /** Pure plan of one travel shot pair (map flight [+ cloud wipe + landing set]). */
@@ -280,6 +294,8 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
     return { pos: new THREE.Vector3(p[0], p[1], p[2]), look, azim, yaw };
   };
   const UP_Y = new THREE.Vector3(0, 1, 0);
+  /** the riders turn toward the last land shot's lens (set once the camera exists) */
+  let riderYaw: number | undefined;
   const plane = (t: number): PlanePose => {
     if (cutS === null || t < cutS) {
       const u = progress(t);
@@ -310,13 +326,31 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
     const k = clamp01((t - mapS) / Math.max(0.1, landS));
     const ktd = 0.7;
     const s = smootherstep(0, 1, Math.min(1, k / 0.92));
-    const start = new THREE.Vector3(2, 2.2, 6.5);
+    const start = SET_START.clone();
     const pos = start.clone().lerp(landing, s);
     pos.y = k < ktd ? lerp(2.2, 0.25, smootherstep(0, ktd, k)) : 0.25;
     pos.y += 0.04 * Math.sin(t * 1.7) * (1 - k);
     const yaw = Math.atan2(landing.x - start.x, landing.z - start.z);
-    return { stage: "set", pos, yaw, bank: 0.12 * (1 - s), pitch: k < ktd ? -0.06 : 0, scale: TRAVEL.plane_set_len, alt01: 0, lookBack: smootherstep(0.55, 0.9, k) };
+    return { stage: "set", pos, yaw, bank: 0.12 * (1 - s), pitch: k < ktd ? -0.06 : 0, scale: TRAVEL.plane_set_len, alt01: 0, lookBack: smootherstep(0.55, 0.9, k), lookYaw: riderYaw };
   };
+  // ---- set-stage shots (phase 8): one committed move per shot, merged where the move carries on
+  const landShots = (spec.land_shots ?? []).filter((x) => x.t1 > mapS).sort((a, b) => a.t0 - b.t0);
+  if (landShots.length && !spec.pace) throw new Error("[PAPER_SHOT_SCHEMA] land_shots need spec.pace (travelProbe PACE) — FIX: pass the reference pace with the shots");
+  const landPace: Pace = spec.pace ?? { ref_pct_w_s: 0, ratio: [1, 1] };
+  const same = (a: ShotSpec, b: ShotSpec) => a.size === b.size && a.move === b.move && (a.anchor ?? "") === (b.anchor ?? "") && (a.tier ?? "") === (b.tier ?? "");
+  const landGroups: { t0: number; t1: number; shots: { spec: ShotSpec; t0: number; t1: number }[] }[] = [];
+  for (const sh of landShots) {
+    const last = landGroups[landGroups.length - 1];
+    if (last && same(last.shots[last.shots.length - 1].spec, sh.spec)) { last.shots.push(sh); last.t1 = sh.t1; }
+    else landGroups.push({ t0: Math.max(mapS, sh.t0), t1: sh.t1, shots: [sh] });
+  }
+  const hardCuts = landGroups.slice(1).map((g) => g.t0);
+  // the vehicle faces along its glide; each shot's view (grammar views) places the lens around that front
+  const landYaw = Math.atan2(landing.x - SET_START.x, landing.z - SET_START.z);
+  const landFacing = new THREE.Vector3(Math.sin(landYaw), 0, Math.cos(landYaw));
+  /** the vehicle as a shot subject: its measured box (STYLE travel set_subject_*, x plane_set_len) */
+  const setSubject = (p: PlanePose): SubjectBox => ({
+    center: p.pos.clone().add(new THREE.Vector3(0, TRAVEL.set_subject_cy * p.scale, 0)), height: TRAVEL.set_subject_h * p.scale });
   // ---- camera
   const camera = (t: number): CamPose => {
     const pl = plane(t);
@@ -336,6 +370,16 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
       const p = polarCameraPos({ target: [look.x, look.y, look.z], azim, pitchDeg, dist, time: t, drift: 0.04 * dist / TRAVEL.dist_low });
       return { stage: "map", pos: new THREE.Vector3(p[0], p[1], p[2]), look, fov: TRAVEL.fov, pitchDeg, dist, ground, azim, alt01: a01 };
     }
+    if (landGroups.length) {
+      const g = landGroups.find((x) => t < x.t1) ?? landGroups[landGroups.length - 1];
+      const spec = (g.shots.find((x) => t < x.t1) ?? g.shots[g.shots.length - 1]).spec;
+      const secs = Math.max(1 / TRAVEL.fps, g.t1 - g.t0);
+      const subj = spec.move === "follow" ? setSubject(pl) : setSubject(plane(totalS));
+      const L = shotCamera(spec, { ...subj, facing: landFacing }, clamp01((t - g.t0) / secs), secs, TRAVEL.set_fov1, TRAVEL.aspect, landPace);
+      const off = L.pos.clone().sub(L.look), dist = off.length();
+      const pitchDeg = THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(off.y / dist, -1, 1)));
+      return { stage: "set", pos: L.pos, look: L.look, fov: L.fov, pitchDeg, dist, ground: dist, azim: Math.atan2(off.x, off.z), alt01: 0 };
+    }
     // set stage: behind-above at 45 deg, descending to eye level (~5 deg) as the plane lands
     const k = clamp01((t - mapS) / Math.max(0.1, landS));
     const e = smootherstep(0, 1, k);
@@ -348,6 +392,7 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
     const p = polarCameraPos({ target: [look.x, look.y, look.z], azim, pitchDeg, dist, time: t, drift: 0.03 });
     return { stage: "set", pos: new THREE.Vector3(p[0], p[1], p[2]), look, fov, pitchDeg, dist, ground: dist, azim, alt01: 0 };
   };
+  if (landGroups.length) { const c = camera(totalS), p = plane(totalS); riderYaw = Math.atan2(c.pos.x - p.pos.x, c.pos.z - p.pos.z); }
   // ---- mood: origin -> destination over the last 45 % of the flight (light follows the story, user decision)
   const moodIds = { from: spec.mood_from ?? (F.region ? regionById(F.region, m).mood : "tenang_pagi"), to: spec.mood_to ?? dest.mood };
   const mFrom = getMood(moodIds.from);
@@ -363,7 +408,7 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
   const corridor: { x: number; z: number }[] = [];
   for (let i = 0; i <= 60; i++) { const p = route.getPointAt(i / 60); corridor.push({ x: p.x, z: p.z }); }
   return {
-    spec, fromLL: F.ll, toLL: T.ll, fromRegion: F.region, toRegion: T.region, mapS, landS, totalS, frames, cutS, taCutS, skipS, cuts, route, routeLen, progress,
+    spec, fromLL: F.ll, toLL: T.ll, fromRegion: F.region, toRegion: T.region, mapS, landS, totalS, frames, cutS, taCutS, skipS, cuts, hardCuts, route, routeLen, progress,
     altitude01, reveals, ink, setInk, plane, camera, worldT, mood, moodIds, wipe, corridor, landing, cruiseRatio, paceOver,
   };
 }
@@ -468,9 +513,11 @@ export function buildPlaneRig(kit: PaperKit, motif: string | null = null) {
     body.rotation.set(-p.pitch, 0, p.bank);
     // on arrival she turns on the seat toward the camera (it ends ~LAND_ORBIT to the plane's left) and waves
     const lb = p.lookBack ?? 0;
-    kirana.root.rotation.y = -lb * (LAND_ORBIT + 0.9);
+    // land shots: turn toward their lens (the shortest way round); legacy: the descending orbit ends LAND_ORBIT left
+    const turn = p.lookYaw === undefined ? null : Math.atan2(Math.sin(p.lookYaw - p.yaw), Math.cos(p.lookYaw - p.yaw));
+    kirana.root.rotation.y = turn === null ? -lb * (LAND_ORBIT + 0.9) : lb * turn;
     kirana.pose({ t: worldT, seat: 1, idleDeg: 2, blinkPeriod: 3.2, mouth: lb > 0.5 ? "o" : "smile", armR: 0.9 + 0.25 * Math.sin(worldT * 2) + lb * 1.2 });
-    kancil.root.rotation.y = -lb * LAND_ORBIT * 0.6;
+    kancil.root.rotation.y = turn === null ? -lb * LAND_ORBIT * 0.6 : lb * turn * KANCIL_TURN;
     kancil.pose({ t: worldT, sit: 1, earFlick: 0.6 });
   };
   return { root, body, kirana, kancil, pose };

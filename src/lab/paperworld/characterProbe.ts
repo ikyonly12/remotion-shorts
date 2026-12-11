@@ -6,14 +6,16 @@ import * as THREE from "three";
 import { createPaperKit, resolvePaperLook } from "../../core/paperWorld";
 import { type FrameStats, type SceneBands, checkRigs, checkShotFrames, probeFrame, tagRole } from "../../core/paperFrameProbe";
 import {
-  type ActionDef, type CastDoc, type Character, type V3, type Variant, CAST, buildCharacter, buildVariantSheet, faceAtlas, projectCharacterPolys, proposeVariants, selectedVariant, validateCast,
+  type ActionDef, type CastDoc, type CharPose, type Character, type DialogueWord, type V3, type Variant, CAST, buildCharacter, buildVariantSheet, dialogueFace, dialoguePose, faceAtlas, projectCharacterPolys, proposeVariants, selectedVariant, validateCast,
 } from "../../core/paperCharacter";
+import fixtureJson from "./dialogue_fixture.json";
 
 export type Issue = { code: string; msg: string; where?: string; frame?: number; finding?: string[] };
 /** MASTER_PLAN findings each cast code answers (the phase verdict reads them) */
 export const CAST_FINDINGS: Record<string, string[]> = {
   PAPER_CHAR_SCHEMA: ["D5"], PAPER_GENDER_CUE: ["D5"], PAPER_VARIANT_COUNT: ["D8"], PAPER_VARIANT_TOO_SIMILAR: ["D8"], PAPER_CAST_SELECTED_UNKNOWN: ["D8"],
   PAPER_CAST_UNSELECTED: ["D8"], PAPER_ACTION_LOOP_POP: ["D3"], PAPER_CAST_NONDETERMINISTIC: ["D5"], PAPER_FACE_PRINT_LOW: ["D1"],
+  PAPER_LIP_FROZEN: ["D1", "D3"], PAPER_LIP_LEAK: ["D1", "D3"], PAPER_EXPRESSION_MISMATCH: ["D1"], PAPER_EMOTION_UNMAPPED: ["D1"], PAPER_JAW_INVERTED: ["D1"],
 };
 export { CAST, proposeVariants, validateCast };
 
@@ -121,6 +123,62 @@ export function runCast(b: SceneBands, doc: CastDoc = CAST, opts: { actions?: "a
   return tag();
 }
 
+// ---------------------------------------------------------------- dialogue: lips follow the speaker's words, face the line's emotion
+export const DIALOGUE_FIXTURE: DialogueWord[] = (fixtureJson as { words: DialogueWord[] }).words;
+export type DialogueRow = { id: string; words: number; speakingFrames: number; openShare: number; mouths: string[]; expressions: string[] };
+/**
+ * Every cast member with a pick, posed through dialoguePose() at probe fps over a words.json track (the gate fixture or
+ * an episode's voice/words.json). `tamper` edits the pose fields (self-tests).
+ */
+/** a hinged jaw (bird "beak_lo") must swing DOWN when the mouth opens, never up over the eyes */
+export function jawCheck(ch: Character, doc: CastDoc = CAST, tamper?: (ch: Character) => void): Issue[] {
+  const jaw = ch.root.getObjectByName("beak_lo");
+  if (!jaw) return [];
+  const fp = doc.face_print, mouths = Object.keys(fp.mouths);
+  const widest = mouths.reduce((a, m) => (fp.mouths[m].open > fp.mouths[a].open ? m : a), mouths[0]);
+  const low = (mouth: string) => { ch.pose({ action: "idle", t: 0, mouth, talking: false, blink: false }); tamper?.(ch); ch.root.updateMatrixWorld(true); return new THREE.Box3().setFromObject(jaw); };
+  const shut = low(doc.dialogue.rest_mouth), open = low(widest);
+  if (open.min.y < shut.min.y - 1e-4) return [];
+  return [{ code: "PAPER_JAW_INVERTED", where: ch.id, msg: `${ch.id}: the lower jaw rises when the mouth opens ("${widest}": lowest point ${open.min.y.toFixed(3)} vs shut ${shut.min.y.toFixed(3)}): it swings up over the face — FIX: open the hinge downward`, finding: CAST_FINDINGS.PAPER_JAW_INVERTED }];
+}
+export function runDialogue(words: readonly DialogueWord[] = DIALOGUE_FIXTURE, doc: CastDoc = CAST, tamper?: (p: CharPose, id: string) => void): { issues: Issue[]; rows: DialogueRow[] } {
+  const issues: Issue[] = [], rows: DialogueRow[] = [];
+  const d = doc.dialogue, fps = doc.probe.fps, rest = d.rest_mouth;
+  const end = Math.max(0, ...words.map((w) => w.e)) + d.line_hold_s + 0.5;
+  const cast = Object.keys(doc.characters).filter((id) => doc.selected[id]);
+  for (const emo of new Set(words.filter((w) => w.speaker && cast.includes(w.speaker) && w.emotion !== undefined).map((w) => w.emotion!)))
+    if (!d.emotion[emo]) issues.push({ code: "PAPER_EMOTION_UNMAPPED", where: `dialogue.emotion.${emo}`, msg: `line emotion "${emo}" has no face in config dialogue.emotion: it would play as "${d.fallback}" — FIX: map it to an expression (and vowel_mouth if the voice is loud / hushed)` });
+  for (const id of cast) {
+    const mine = words.filter((w) => w.speaker === id);
+    if (!mine.length) continue;
+    const ch = buildCharacter(kit(), id, {}, doc);
+    issues.push(...jawCheck(ch, doc));
+    const frames: { t: number; mouth: string; expression: string; f: ReturnType<typeof dialogueFace> }[] = [];
+    for (let i = 0; i <= Math.ceil(end * fps); i++) {
+      const t = i / fps, f = dialogueFace(t, words, id, doc);
+      const p: CharPose = { action: "idle", t, blink: false, ...dialoguePose(t, words, id, doc) };
+      tamper?.(p, id);
+      const r = ch.pose(p);
+      frames.push({ t, mouth: r.mouth, expression: r.expression, f });
+    }
+    const leak = frames.filter((x) => !x.f.speaking && x.mouth !== rest);
+    if (leak.length) issues.push({ code: "PAPER_LIP_LEAK", where: id, frame: Math.round(leak[0].t * fps), msg: `${id}: the mouth moves on ${leak.length} frame(s) where ${id} says nothing (first f${Math.round(leak[0].t * fps)}): another speaker's or the narrator's words drive it — FIX: pose with dialoguePose(t, words, "${id}")` });
+    let frozen = 0, firstFrozen = "";
+    for (const w of mine) {
+      if (w.e - w.s < 2 * d.syllable_s || !/[\p{L}\p{N}]/u.test(w.word)) continue;
+      const inW = frames.filter((x) => x.t >= w.s && x.t <= w.e);
+      if (new Set(inW.map((x) => x.mouth)).size < 2 || !inW.some((x) => x.mouth !== rest)) { frozen++; firstFrozen ||= `"${w.word}" @ ${w.s.toFixed(2)} s`; }
+    }
+    if (frozen) issues.push({ code: "PAPER_LIP_FROZEN", where: id, msg: `${id}: the mouth does not open and close on ${frozen} spoken word(s) (first ${firstFrozen}) — FIX: explicit mouth from dialoguePose (not a fixed action mouth / talk cycle)` });
+    const wrong = frames.filter((x) => x.f.inLine && x.f.expression && x.expression !== x.f.expression);
+    if (wrong.length) issues.push({ code: "PAPER_EXPRESSION_MISMATCH", where: id, frame: Math.round(wrong[0].t * fps), msg: `${id}: on ${wrong.length} frame(s) of a spoken line the face shows "${wrong[0].expression}" instead of "${wrong[0].f.expression}" (line emotion "${wrong[0].f.emotion}") — FIX: pass dialoguePose's expression to pose()` });
+    const speaking = frames.filter((x) => x.f.speaking);
+    rows.push({ id, words: mine.length, speakingFrames: speaking.length, openShare: speaking.length ? speaking.filter((x) => x.mouth !== rest).length / speaking.length : 0, mouths: [...new Set(speaking.map((x) => x.mouth))], expressions: [...new Set(frames.filter((x) => x.f.inLine).map((x) => x.expression))] });
+  }
+  for (const i of issues) i.finding ??= CAST_FINDINGS[i.code];
+  return { issues, rows };
+}
+
 // ---------------------------------------------------------------- variant sheet (flat vector preview, not a still)
 export type SheetPanel = { char: string; id: string; letter: string; labels: string[]; picks: Record<string, string>; polys: ReturnType<typeof projectCharacterPolys> };
 export function sheetPanels(charId: string, W: number, H: number, doc: CastDoc = CAST, pose = { action: "idle", t: 0.4 }): SheetPanel[] {
@@ -150,6 +208,28 @@ export function actionPanels(charId: string, W: number, H: number, doc: CastDoc 
     ch.pose({ action: name, t: Math.min(peak.t, 0.999) * a.loop_s, blink: false });
     const cam = closeupCamera(ch, { ...doc, probe: { ...doc.probe, az_deg: s.az_deg, el_deg: s.el_deg, frame_h_share: doc.probe.frame_h_share * 0.8 } });
     return { char: charId, id: `${v.id} · ${name}`, letter: v.letter, labels: [`${a.expression}${a.mouth ? " / " + a.mouth : ""}${a.talking ? " / talking" : ""}`, `key t = ${peak.t}`], picks: v.picks, polys: projectCharacterPolys(ch.root, cam, W, H) };
+  });
+}
+/** the picked variant's head, front 3/4, at every expression with a speaking mouth, labelled with the line emotions
+ *  (config dialogue.emotion) that play it: the board iky checks emotion -> face on (flat preview, not a still) */
+export function facePanels(charId: string, W: number, H: number, doc: CastDoc = CAST): SheetPanel[] {
+  const v = selectedVariant(charId, doc);
+  const s = doc.sheet, mouth = doc.dialogue.vowel_mouth.a;
+  const byExpr = new Map<string, string[]>();
+  for (const [emo, m] of Object.entries(doc.dialogue.emotion)) byExpr.set(m.expression, [...(byExpr.get(m.expression) ?? []), emo]);
+  return Object.keys(doc.face_print.expressions).filter((e) => e !== "blink").map((expression) => {
+    const ch = buildCharacter(kit(), charId, { variant: v }, doc);
+    ch.pose({ action: "idle", t: 0, expression, mouth, talking: false, blink: false });
+    ch.root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(ch.head);
+    const c = box.getCenter(new THREE.Vector3()), h = Math.max(1e-3, box.max.y - box.min.y);
+    const cam = new THREE.PerspectiveCamera(doc.probe.fov, W / H, 0.01, 200);
+    const dist = h / 0.7 / (2 * Math.tan(THREE.MathUtils.degToRad(doc.probe.fov / 2)));
+    const az = THREE.MathUtils.degToRad(s.az_deg), el = THREE.MathUtils.degToRad(s.el_deg);
+    cam.position.set(c.x + Math.sin(az) * Math.cos(el) * dist, c.y + Math.sin(el) * dist, c.z + Math.cos(az) * Math.cos(el) * dist);
+    cam.lookAt(c);
+    cam.updateProjectionMatrix();
+    return { char: charId, id: expression, letter: v.letter, labels: [(byExpr.get(expression) ?? ["(no line emotion)"]).join(", ")], picks: v.picks, polys: projectCharacterPolys(ch.root, cam, W, H) };
   });
 }
 /** one face cell per expression x mouth of a variant (vector, for the sheet's expression strip) */
@@ -196,5 +276,16 @@ export function selfTest(b: SceneBands): { name: string; want: string; got: stri
   let got: string[] = [];
   try { buildCharacter(kit(), "kirana", {}, un); } catch (e) { got = [/\[(PAPER_[A-Z_]+)\]/.exec((e as Error).message)?.[1] ?? "THREW"]; }
   out.push({ name: "unpicked in a scene", want: "PAPER_CAST_UNSELECTED", got });
+  // dialogue: lips and face against the fixture
+  const dlg = (name: string, want: string, tamper?: (p: CharPose, id: string) => void, words: readonly DialogueWord[] = DIALOGUE_FIXTURE) => out.push({ name, want, got: codes(runDialogue(words, CAST, tamper).issues) });
+  dlg("mouth shut while talking", "PAPER_LIP_FROZEN", (p) => { p.mouth = CAST.dialogue.rest_mouth; });
+  dlg("mouth on someone else's words", "PAPER_LIP_LEAK", (p, id) => { const other = Object.keys(CAST.characters).find((x) => x !== id)!; Object.assign(p, dialoguePose(p.t, DIALOGUE_FIXTURE, other)); });
+  dlg("talk cycle ignores the words", "PAPER_LIP_LEAK", (p) => { p.talking = true; });
+  dlg("face ignores the emotion", "PAPER_EXPRESSION_MISMATCH", (p) => { delete p.expression; });
+  dlg("emotion with no face", "PAPER_EMOTION_UNMAPPED", undefined, DIALOGUE_FIXTURE.map((w) => (w.speaker === "kancil" ? { ...w, emotion: "grumpy_unknown" } : w)));
+  const bird = Object.keys(CAST.characters).find((id) => CAST.characters[id].plan === "bird")!;
+  out.push({ name: "jaw opens upward", want: "PAPER_JAW_INVERTED", got: codes(jawCheck(buildCharacter(kit(), bird, { variant: proposeVariants(bird)[0], sheet: true }), CAST, (ch) => { const j = ch.root.getObjectByName("beak_lo")!; j.rotation.x = -j.rotation.x; })) });
+  docCase("emotion -> unknown face", "PAPER_CHAR_SCHEMA", (d) => { d.dialogue.emotion.angry.expression = "furious"; });
+  docCase("atlas over GPU limit", "PAPER_CHAR_SCHEMA", (d) => { d.face_print.max_atlas_px = 2048; });
   return out;
 }

@@ -13,7 +13,11 @@ import { createPaperKit, resolvePaperLook } from "../../core/paperWorld";
 import { type FrameStats, type PaperRole, type ProbeIssue, type SceneBands, checkRigs, checkShotFrames, checkShotSizes, probeFrame, roleOf, tagRole } from "../../core/paperFrameProbe";
 import { type TravelCueSheet, buildTravelCues, checkTravelCues } from "../../core/paperTravelSound";
 import { type TierIssue, type TierThreads, type TierTimeline, checkSceneTiers, checkTierContinuity, checkTierTransitions, measureTierThreads, tierSelfTest, tierTimeline } from "../../core/paperTiers";
-import { type TravelScene, type WorldState, TRAVEL_SCENE, TRAVEL_WORLD_STATE, travelFixturePlan, travelProbes } from "./TravelLab";
+import { type TravelScene, type WorldState, PACE, TRAVEL_SCENE, TRAVEL_WORLD_STATE, travelFixturePlan, travelProbes } from "./TravelLab";
+import { type BeatIssue, type BoardFrame, type Expanded, beatsSelfTest, checkBeats, expandBeats } from "../../core/paperBeats";
+import { type Lens, type ShotIssue, type ShotMeasure, type SubjectBox, GRAMMAR, checkShot, measureShot, shotSelfTest } from "../../core/paperShot";
+import QUALITY from "../../../config/paper_quality.json";
+import REF_BENCH from "../../../docs/style_lab/paperworld/travel/ref_bench_odyssey.json";
 
 /** last measured screen speed of the travel camera (diagnostic, %w/s) */
 export const SPEED: { low_p50?: number; low_max?: number } = {};
@@ -30,6 +34,79 @@ export function checkTiers(plan: TravelPlan, world: ReturnType<typeof createTrav
   return [...checkTierTransitions(tl), ...checkTierContinuity(tl, th)].map(tierIssue);
 }
 export { travelProbes };
+
+// ---------------------------------------------------------------- phase 8: beat sheet + shot grammar on the real lens
+const Q = QUALITY as unknown as { scene: SceneBands & { shot_size_edges: [number, number]; shot_size_classes_min: number }; story: { arc_roles: string[] }; clip: Record<string, { min_ratio?: number; max_ratio?: number }> };
+const BENCH = REF_BENCH as unknown as { mean_shot_s?: number };
+export { PACE };
+export const BEAT_BANDS = { roles: Q.story.arc_roles, edges: Q.scene.shot_size_edges, classesMin: Q.scene.shot_size_classes_min, refMeanShot: BENCH.mean_shot_s };
+/** the fixture's expanded beat sheet, per-shot lens measures and board frames (phase 8; printed by qa_paper_travel.mjs) */
+export const SHOTS: { expanded?: Expanded; measures?: ShotMeasure[]; board?: BoardFrame[] } = {};
+const beatIssue = (i: BeatIssue | ShotIssue, frame?: number): Issue => ({ code: i.code, frame, msg: `${i.msg} (findings ${i.finding.join(", ")})` });
+/** The scene's story view: from the beat sheet when there is one (checkStory reads it). */
+export function storyOf(scene: TravelScene): { shots: { id: number | string; beat?: { event?: string } }[]; arc?: { role: string }[]; title_card?: unknown } {
+  if (!scene.beats) return scene as unknown as { shots: { id: number | string }[] };
+  const ex = expandBeats({ beats: scene.beats }, TRAVEL.fps);
+  return { ...ex.story, title_card: scene.title_card };
+}
+/** The lens and the subject (the vehicle with its riders) at every frame of [f0, f1). */
+function lensPath(world: ReturnType<typeof createTravelWorld>, f0: number, f1: number): { lenses: Lens[]; subjects: (SubjectBox | null)[] } {
+  const cam = new THREE.PerspectiveCamera(TRAVEL.fov, ASPECT, 0.1, 2000);
+  let veh: THREE.Object3D | null = null;
+  world.root.traverse((o) => { if (o.userData.vehicle) veh = o; });
+  const lenses: Lens[] = [], subjects: (SubjectBox | null)[] = [];
+  const dir = new THREE.Vector3();
+  for (let f = f0; f < f1; f++) {
+    const u = world.update(f, cam);
+    cam.updateMatrixWorld();
+    cam.getWorldDirection(dir);
+    lenses.push({ pos: cam.position.clone(), look: cam.position.clone().addScaledVector(dir, Math.max(1e-3, cam.position.distanceTo(u.focus))), fov: cam.fov });
+    const v = veh as THREE.Object3D | null;
+    if (v && v.visible) { const b = new THREE.Box3().setFromObject(v); subjects.push({ center: b.getCenter(new THREE.Vector3()), height: b.getSize(new THREE.Vector3()).y }); }
+    else subjects.push(null);
+  }
+  return { lenses, subjects };
+}
+/** [PAPER_BEAT_SCHEMA] [PAPER_ARC_ORDER] [PAPER_SHOT_*] [PAPER_COMPOSITION_*] [PAPER_GIANT_NOT_LOW] [PAPER_TRANSITION_*]:
+ * the beat sheet's data rules, then every shot's declared grammar against the lens the plan really flies. */
+export function checkBeatShots(scene: TravelScene, plan: TravelPlan, world: ReturnType<typeof createTravelWorld>): Issue[] {
+  if (!scene.beats) return [{ code: "PAPER_BEAT_SCHEMA", msg: "the scene has no beat sheet — FIX: beats[] = { id, role, event, shots[] } (src/core/paperBeats.ts) (findings A1, A2)" }];
+  const sheet = { beats: scene.beats };
+  // the arc's missing roles are reported once, by checkStory (PAPER_NO_ARC); the rest of the sheet's rules here
+  const out: Issue[] = checkBeats(sheet, TRAVEL.fps, BEAT_BANDS).filter((i) => i.code !== "PAPER_NO_ARC").map((i) => beatIssue(i));
+  const ex = expandBeats(sheet, TRAVEL.fps);
+  if (ex.frames !== plan.frames) out.push({ code: "PAPER_BEAT_SCHEMA", msg: `the beat sheet covers ${ex.frames} frame(s), the flight ${plan.frames} — FIX: shot windows t over the whole flight (findings K3)` });
+  // a shot must not straddle a cut of the plan (a cut inside a shot is an undeclared transition)
+  for (const c of plan.cuts) {
+    const f = Math.round(c * TRAVEL.fps);
+    const s = ex.shots.find((x) => x.f0 < f && x.f1 > f);
+    if (s) out.push({ code: "PAPER_TRANSITION_MISSING", frame: f, msg: `the plan cuts at f${f} inside shot ${s.id} (f${s.f0}-${s.f1}) — FIX: start a shot at the cut with its transition (findings G3)` });
+  }
+  // a plain cut of the set stage must sit on a shot boundary whose transition is a cut (never inside a shot)
+  for (const c of plan.hardCuts ?? []) {
+    const f = Math.round(c * TRAVEL.fps);
+    const s = ex.shots.find((x) => x.f0 === f);
+    const kind = s?.transition ? GRAMMAR.transitions[s.transition]?.kind : undefined;
+    if (!s || kind !== "cut") out.push({ code: "PAPER_TRANSITION_MISSING", frame: f, msg: `the set stage cuts at f${f} ${s ? `into shot ${s.id} declared "${s.transition ?? "none"}"` : "inside a shot"} — FIX: transition "cut" on the shot that starts there, or keep size / move / anchor so the move carries on (findings G3)` });
+  }
+  const measures: ShotMeasure[] = [];
+  for (const s of ex.shots) {
+    const p = lensPath(world, s.f0, Math.min(s.f1, plan.frames));
+    const m = measureShot(s.id, p.lenses, p.subjects, TRAVEL.fps, ASPECT, GRAMMAR.beats.board_key);
+    measures.push(m);
+    // a landscape shot (the place is the subject) has no subject rules; its move still counts
+    const spec = s.subject === "landscape" ? { ...s, anchor: undefined } : s;
+    out.push(...checkShot(spec, s.subject === "landscape" ? { ...m, at: null, subjectH: null, lookUpDeg: null } : m, PACE).map((i) => beatIssue(i, s.f0)));
+  }
+  // board: one still per beat at its hero shot's key moment, moved off a wipe
+  const board = ex.board.map((b) => {
+    let f = b.frame;
+    for (let d = 0; d < 60 && plan.wipe(f / TRAVEL.fps).on; d++) f += f < plan.frames / 2 ? 1 : -1;
+    return { ...b, frame: f };
+  });
+  SHOTS.expanded = ex; SHOTS.measures = measures; SHOTS.board = board;
+  return out;
+}
 export type Issue = { code: string; msg: string; frame?: number };
 const ASPECT = 1080 / 1920;
 const near = (a: LonLat, b: LonLat, tol = 0.05) => Math.hypot(a[0] - b[0], a[1] - b[1]) <= tol;
@@ -64,7 +141,7 @@ export function checkScene(scene: TravelScene, ws: WorldState, m: PaperMapDoc = 
 /** Plan-level motion rules: no camera / plane teleport inside a shot, smooth riders, world on twos. */
 export function checkMotion(plan: TravelPlan): Issue[] {
   const out: Issue[] = [];
-  const cuts = plan.cuts;
+  const cuts = [...plan.cuts, ...(plan.hardCuts ?? [])];   // a plain cut between set shots may jump too
   // teleports are judged on SCREEN, per layer the viewer sees (phase 5a: at cruise the lens rides 100+ units up with
   // the plane, a world-unit or camera-travel limit would call a locked-on climb a jump):
   //   subject  the plane's motion RELATIVE to the lens, as a fraction of the frame height at the plane's distance
@@ -306,6 +383,7 @@ export function runFixture(scene: TravelScene = TRAVEL_SCENE, ws: WorldState = T
   const rising = all.filter((p) => Number.isFinite(p.riseT0)).length, standing = all.filter((p) => p.riseT0 === -Infinity).length;
   INK.total = all.length; INK.rising = rising; INK.standing = standing;
   issues.push(...checkTiers(plan, world));
+  issues.push(...checkBeatShots(scene, plan, world));
   if (rising < 8) issues.push({ code: "PAPER_INK_NOTHING_RISES", msg: `only ${rising} pieces fold up during the travel (of ${all.length}; ${standing} stand from the start) — FIX: the route must cross unvisited land, or the blooms are too small` });
   world.dispose();
   return { issues, rows: fr.rows, plan };
@@ -350,6 +428,21 @@ export function selfTest(): { name: string; want: string; got: string[] }[] {
   // three tiers (5b): the fixture's own timeline + measured threads, each broken on purpose
   if (!TIER.timeline || !TIER.threads) { const w = createTravelWorld(resolvePaperLook(), plan); checkTiers(plan, w); w.dispose(); }
   res.push(...tierSelfTest(TIER.timeline!, TIER.threads!));
+  // phase 8: the shot grammar generates + measures every move / anchor / giant case; the beat sheet's data rules
+  res.push(...shotSelfTest(PACE, TRAVEL.fps, ASPECT));
+  res.push(...beatsSelfTest(TRAVEL.fps, BEAT_BANDS));
+  // ... and on the real lens: a declared move the lens does not make, a plain cut inside a shot (one world, the
+  // fixture's own plan; only the declarations / cuts change)
+  if (TRAVEL_SCENE.beats?.length) {
+    const w = createTravelWorld(resolvePaperLook(), plan);
+    const lie = JSON.parse(JSON.stringify(TRAVEL_SCENE)) as TravelScene;
+    const last = lie.beats![lie.beats!.length - 1].shots;
+    last[last.length - 1].move = "crane_up";
+    res.push({ name: "declared move the lens skips", want: "PAPER_SHOT_MOVE_MUDDY", got: codes(checkBeatShots(lie, plan, w)) });
+    const mid = (plan.hardCuts[0] ?? plan.mapS + 1) - 0.5;
+    res.push({ name: "plain cut inside a shot", want: "PAPER_TRANSITION_MISSING", got: codes(checkBeatShots(TRAVEL_SCENE, { ...plan, hardCuts: [mid] }, w)) });
+    w.dispose();
+  }
   res.push({ name: "wipe clouds out of focus", want: "PAPER_WIPE_BLURRED", got: codes(checkTravelOptics(plan, [], (md, dist, g) => moodToLens(md, dist, g, 0), [{ frame: Math.round((plan.cutS ?? plan.mapS) * TRAVEL.fps), focusDist: 14, wipeDist: 1.1, wipeCover: 0 }])) });
   return res;
 }
@@ -403,7 +496,7 @@ export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion
   const plan = travelFixturePlan(scene, ws);
   const world = createTravelWorld(resolvePaperLook(), plan);
   const cam = new THREE.PerspectiveCamera(TRAVEL.fov, ASPECT, 0.1, 2000);
-  const issues: ProbeIssue[] = [...checkStory(scene as unknown as StoryScene, story)];
+  const issues: ProbeIssue[] = [...checkStory(storyOf(scene) as StoryScene, story)];
   world.update(0, cam);
   issues.push(...checkRigs(world.root, bands));          // structure first: one connected paper object per rig
   // shots: the low flight, the high reveal (a wide establishing shot: the island is the subject, not the plane) and

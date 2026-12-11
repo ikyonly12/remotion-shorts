@@ -29,7 +29,7 @@
  * Verdict: only findings of the current MASTER_PLAN phase or earlier block (config/prerender_gates.json paper.current_phase,
  *          scripts/lib/paper_phase.mjs); later-phase findings print as TODO and are ratcheted by config/paper_gate_baseline.json.
  *          --all-phases: every issue blocks · --write-baseline: record today's deferred counts (after the user accepts them)
- * Modes:  (none) gate the fixture · --json per-frame table · --self-test broken inputs must each raise their code ·
+ * Modes:  (none) gate the fixture (prints shots / board / dialogue; --board <out.json> writes the board frames) · --json per-frame table · --self-test broken inputs must each raise their code ·
  *         --hits <frame>  diagnostic: the probe ray grid at one frame (role + depth bin per ray)
  *         --cues <out.json>  write the flight's sound cue sheet (src/core/paperTravelSound.ts) and check its sync;
  *                            then scripts/paper_sound_mix.py + scripts/qa_paper_sound.py (check_and_render.py runs all 3)
@@ -130,6 +130,21 @@ if (mod.TIER.timeline) {
   console.log(`  tiers: ${tl.segments.map((s) => `${s.tier}(${s.kind} f${s.f0}-${s.f1 - 1})`).join(" -> ")}; transitions ${tl.transitions.map((t) => `${t.from}>${t.to} f${t.frame} ${t.kind}`).join(", ") || "none"}`);
   for (const s of th.segments) console.log(`    ${s.tier} ${s.kind.padEnd(8)} frames ${s.frames.join(",").padEnd(12)} stock ${Object.values(s.stock).join("/")} motif ${s.motifHits} palette ${s.palette ?? "-"} cast ${Object.keys(s.cast).join("+") || "-"} rider ${s.riderRatio?.toFixed(3) ?? "-"} landmarks ${s.landmarks.join("+") || "-"}`);
   console.log(`    key light (deg in frame): ${Object.entries(th.light).map(([f, a]) => `f${f} ${a === null ? "-" : Math.round(a)}`).join(", ")}`);
+}
+if (mod.SHOTS.expanded) {
+  // phase 8: each shot's declared vs measured move, the board (one still per beat) and the dialogue cues
+  const ex = mod.SHOTS.expanded, ms = mod.SHOTS.measures ?? [];
+  for (const s of ex.shots) {
+    const m = ms.find((x) => x.id === s.id);
+    const mv = m ? `${m.move.axis ?? "none"} ${(m.move.share * 100).toFixed(0)}% ${m.move.pace.toFixed(1)}%w/s` : "-";
+    const at = m?.at ? `at ${m.at.x.toFixed(2)},${m.at.y.toFixed(2)} h ${m.subjectH?.toFixed(2)}` : "";
+    console.log(`  shot ${String(s.id).padEnd(3)} f${s.f0}-${s.f1 - 1} ${String(s.role ?? "").padEnd(7)} ${s.size} ${s.move}${s.anchor ? " " + s.anchor : ""}${s.transition ? " <" + s.transition : ""} | measured ${mv} ${at}`);
+  }
+  if (fx.plan?.hardCuts?.length) console.log(`  plain cuts (no wipe): ${fx.plan.hardCuts.map((c) => `f${Math.round(c * 30)}`).join(", ")}`);
+  console.log(`  board: ${(mod.SHOTS.board ?? []).map((b) => `${b.beat}${b.role ? "/" + b.role : ""} f${b.frame}`).join(", ")}`);
+  for (const c of ex.dialogue ?? []) console.log(`  line ${c.beat} ${c.who} f${c.f0}-${c.f1 - 1} ${c.emotion}->${c.expression ?? "?"} "${c.text}"`);
+  const out = arg("--board");
+  if (out) { fs.writeFileSync(out, JSON.stringify({ fps: ex.fps, board: mod.SHOTS.board, shots: ex.shots.map((s) => ({ id: s.id, beat: s.beat, f0: s.f0, f1: s.f1, size: s.size, move: s.move })), dialogue: ex.dialogue }, null, 1) + "\n"); console.log(`  board written to ${out}`); }
 }
 if (fx.plan) console.log(`  route ${fx.plan.routeLen.toFixed(1)} map units, reveals ${JSON.stringify(fx.plan.reveals.map((r) => [+r.u0.toFixed(2), +r.u1.toFixed(2)]))}, ${fx.plan.frames} frames, cut ${fx.plan.cutS} s`);
 // the travel lab config must name the probe frames the plan resolves (stills land on the right frames)

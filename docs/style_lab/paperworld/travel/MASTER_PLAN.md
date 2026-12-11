@@ -86,6 +86,20 @@ Progres eksekusi (diperbarui tiap fase):
   -> motif pulau), mis. Sumatra Barat = kaluak paku, Jawa = parang rusak, Bali = endek; dulu selalu kawung.
   Gate travel: 0 temuan 5b. **Menunggu: board 3 tingkat (T-A ~f124, T-B peta ~f276, T-B set ~f405/f457, T-C dari
   PaperLab) dirender dan disetujui mata user**; `current_phase` tetap `5a` sampai still 5a & board 5b disetujui.
+- **Fase 8 selesai teknis 2026-12-11 (claude, dari kode, tanpa still)**: `config/paper_shot_grammar.json` (ukuran
+  shot, jangkar sepertiga, sudut tingkat low/mid/high, posisi lensa sekeliling subjek `views`, gerak + aturan satu gerak
+  tegas, raksasa, transisi, ritme, dialog) + `src/core/paperShot.ts` (`shotCamera` membangkitkan lensa dari ShotSpec;
+  `measureMove` mengurai jalur lensa nyata jadi dolly/truck/pedestal/pan/tilt/orbit; `[PAPER_SHOT_MOVE_MUDDY]`
+  `[PAPER_SHOT_MOVE_WEAK]` F3, `[PAPER_SHOT_PAN_9X16]` F6, `[PAPER_COMPOSITION_OFF]`/`_CENTERED` F5, `[PAPER_GIANT_NOT_LOW]`
+  F7) + `src/core/paperBeats.ts` (lembar beat = yang ditulis LLM: peran busur, kejadian, shot, baris dialog; board 1
+  still per beat; `[PAPER_BEAT_SCHEMA]` `[PAPER_ARC_ORDER]` `[PAPER_SHOT_SIZE_FLAT]` `[PAPER_SHOT_RHYTHM_SLOW]`
+  `[PAPER_TRANSITION_MISSING]`/`_UNKNOWN`/`_OFF_MAP`, `[PAPER_DIALOGUE_OVERFLOW]`/`_OVERLAP` D1). Dialog: tiap baris
+  `{who, text, emotion}` jadi jendela mulut (kata / words_per_s) + ekspresi cetak (`expressionOf`, `faceAt` -> CharPose
+  `{expression, talking}` paperCharacter). Travel ulang: kamera set dari shot beat (follow pesawat dari 3/4 depan, cut
+  biasa `plan.hardCuts`, push-in ke sepertiga kanan); penumpang menoleh ke lensa shot terakhir (tanpa LAND_ORBIT);
+  dressing jauh tidak ditumpuk per view (draw set ~1100 -> ~490). Gate travel PASS (blocker 5a DEPTH_LAYERS juga
+  hilang, FACE_AWAY hilang). **Menunggu: board per beat (b1 f55, b2 f166, b3 f276, b4 f375, b5 f450) dirender dan
+  disetujui mata user**; klip T2 kamera/flow 0,7–1,3x sesudahnya.
 
 Prinsip yang mengikat semua fase:
 1. **Tanpa hardcode.** Mesin = kode generik. Gaya, palet, motif, aset, dressing, kamera, cahaya, tokoh, musik = DATA (JSON)

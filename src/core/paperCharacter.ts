@@ -38,9 +38,18 @@ export type ActionDef = { acting: boolean; loop_s: number; expression: string; m
 export type Expr = { brow_lift: number; brow_tilt: number; eye_open: number; iris_dy: number; smile: number };
 export type MouthDef = { open: number; w: number; round: number };
 export type FacePrint = {
-  cell_px: number; expressions: Record<string, Expr>; mouths: Record<string, MouthDef>; talk_cycle: string[]; talk_hz: number;
+  cell_px: number; max_atlas_px: number; expressions: Record<string, Expr>; mouths: Record<string, MouthDef>; talk_cycle: string[]; talk_hz: number;
   blink_period_s: number; blink_s: number; ink: string; eye_white: string; glint: string; tongue: string; teeth: string;
 };
+/** lip-sync + emotion from a words.json (see config "dialogue") */
+export type DialogueDef = {
+  word_lead_s: number; word_tail_s: number; min_word_s: number; syllable_s: number; closure: [number, number];
+  vowel_mouth: Record<string, string>; rest_mouth: string; line_hold_s: number; fallback: string;
+  emotion: Record<string, { expression: string; vowel_mouth?: Record<string, string> }>;
+};
+/** one aligned word of a voice track (the repo's voice/words.json) */
+export type DialogueWord = { word: string; s: number; e: number; speaker?: string; emotion?: string; line?: number };
+export type DialogueFace = { speaking: boolean; inLine: boolean; mouth: string; expression?: string; emotion?: string; unmapped?: string };
 export type CastDoc = {
   version: number;
   proposal: { count: number; min_distance: number };
@@ -48,6 +57,7 @@ export type CastDoc = {
   probe: { az_deg: number; el_deg: number; frame_h_share: number; fov: number; samples: number; fps: number };
   sheet: { gap_h: number; az_deg: number; el_deg: number; preview_w: number; preview_h: number; label_h: number };
   face_print: FacePrint;
+  dialogue: DialogueDef;
   body_plans: Record<PlanId, Record<string, number | number[]>>;
   actions: Record<PlanId, Record<string, ActionDef>>;
   characters: Record<string, CharDef>;
@@ -569,11 +579,63 @@ export function buildCharacter(kit: PaperKit, charId: string, opts: BuildOpts = 
     const blink = p.blink ?? (fp.blink_period_s > 0 && ((p.t + blinkPhase) % fp.blink_period_s) < fp.blink_s);
     const expression = blink ? "blink" : p.expression ?? a.expression;
     built.setFace(expression, mouth);
-    if (beak) beak.rotation.x = -fp.mouths[mouth].open * 0.6;
+    if (beak) beak.rotation.x = fp.mouths[mouth].open * 0.6;   // +x tips the +z lower jaw DOWN (open)
     return { expression, mouth };
   };
   pose({ t: 0 });
   return { id: charId, variant, plan: def.plan, root, head: built.head, hand: built.hand, joints: ctx.joints, height: spec.height, pose, setFace: built.setFace };
+}
+
+// ---------------------------------------------------------------- dialogue: mouth from the words, face from the line's emotion
+const lineSpans = new WeakMap<readonly DialogueWord[], Map<string, { s: number; e: number; emotion?: string }>>();
+const spanKey = (w: DialogueWord, i: number) => `${w.speaker ?? ""}|${w.line ?? `w${i}`}`;
+function spansOf(words: readonly DialogueWord[]) {
+  let m = lineSpans.get(words);
+  if (m) return m;
+  m = new Map();
+  words.forEach((w, i) => {
+    const k = spanKey(w, i), cur = m!.get(k);
+    if (!cur) m!.set(k, { s: w.s, e: w.e, emotion: w.emotion });
+    else { cur.s = Math.min(cur.s, w.s); cur.e = Math.max(cur.e, w.e); cur.emotion ??= w.emotion; }
+  });
+  lineSpans.set(words, m);
+  return m;
+}
+const spoken = (w: DialogueWord) => /[\p{L}\p{N}]/u.test(w.word);
+/**
+ * The face of `speaker` at time t (seconds) of a voice track: the mouth follows THIS speaker's aligned words (other
+ * speakers and the narrator never move it), the expression follows the emotion of the line being spoken (held
+ * line_hold_s after it). Feed it to pose(): `ch.pose({ action, t, ...dialoguePose(t, WORDS, "kirana") })`.
+ */
+export function dialogueFace(t: number, words: readonly DialogueWord[], speaker: string, doc: CastDoc = CAST): DialogueFace {
+  const d = doc.dialogue, rest = d.rest_mouth;
+  const mine = (w: DialogueWord) => w.speaker === speaker;
+  let line: { s: number; e: number; emotion?: string } | undefined;
+  for (const [k, sp] of spansOf(words)) if (k.startsWith(`${speaker}|`) && t >= sp.s - d.word_lead_s && t <= sp.e + d.line_hold_s) { line = sp; break; }
+  const emo = line?.emotion;
+  const map = emo !== undefined ? d.emotion[emo] : undefined;
+  const em = map ?? d.emotion[d.fallback];
+  const face: DialogueFace = { speaking: false, inLine: !!line, mouth: rest, expression: line ? em?.expression : undefined, emotion: emo };
+  if (line && emo !== undefined && !map) face.unmapped = emo;
+  const w = words.find((x) => mine(x) && spoken(x) && t >= x.s - d.word_lead_s && t <= x.e + d.word_tail_s);
+  if (!w) return face;
+  const clean = w.word.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
+  const dur = Math.max(d.min_word_s, w.e - w.s);
+  const u = Math.min(Math.max((t - w.s) / dur, 0), 0.999);
+  const vowels = clean.match(/[aiueo]/g) ?? [];
+  const n = Math.max(1, vowels.length, Math.ceil(dur / d.syllable_s));
+  const pos = u * n, idx = Math.min(n - 1, Math.floor(pos)), ph = pos - idx;
+  face.speaking = true;
+  if (ph < d.closure[0] || ph > d.closure[1]) return face;
+  const v = vowels.length ? vowels[idx % vowels.length] : "a";
+  const wordMap = (w.emotion !== undefined ? d.emotion[w.emotion] : undefined) ?? em;
+  face.mouth = wordMap?.vowel_mouth?.[v] ?? d.vowel_mouth[v] ?? d.vowel_mouth.a;
+  return face;
+}
+/** dialogueFace as pose() fields: explicit mouth (no talk cycle), the line's expression where a line runs */
+export function dialoguePose(t: number, words: readonly DialogueWord[], speaker: string, doc: CastDoc = CAST): Pick<CharPose, "mouth" | "expression" | "talking"> {
+  const f = dialogueFace(t, words, speaker, doc);
+  return f.expression ? { mouth: f.mouth, expression: f.expression, talking: false } : { mouth: f.mouth, talking: false };
 }
 
 // ---------------------------------------------------------------- variant sheet (3D lab group) + flat preview
@@ -655,6 +717,21 @@ export function validateCast(doc: CastDoc = CAST): CastIssue[] {
   const bad = (code: string, where: string, msg: string) => out.push({ code, where, msg });
   const fp = doc.face_print;
   if (!(fp.cell_px >= 128)) bad("PAPER_CHAR_SCHEMA", "face_print.cell_px", "must be >= 128");
+  const atlasH = Object.keys(fp.expressions).length * fp.cell_px, atlasW = Object.keys(fp.mouths).length * fp.cell_px;
+  if (!(fp.max_atlas_px > 0) || Math.max(atlasH, atlasW) > fp.max_atlas_px) bad("PAPER_CHAR_SCHEMA", "face_print", `face atlas ${atlasW} x ${atlasH} px exceeds max_atlas_px ${fp.max_atlas_px} (GPU texture limit): fewer expressions / mouths or a smaller cell_px`);
+  const dl = doc.dialogue;
+  if (!dl) bad("PAPER_CHAR_SCHEMA", "dialogue", "missing (lip-sync + emotion map)");
+  else {
+    if (!fp.mouths[dl.rest_mouth]) bad("PAPER_CHAR_SCHEMA", "dialogue.rest_mouth", `unknown mouth "${dl.rest_mouth}"`);
+    for (const v of "aiueo") if (!fp.mouths[dl.vowel_mouth[v]]) bad("PAPER_CHAR_SCHEMA", `dialogue.vowel_mouth.${v}`, `vowel "${v}" needs a known mouth`);
+    if (!(dl.closure[0] >= 0 && dl.closure[0] < dl.closure[1] && dl.closure[1] <= 1)) bad("PAPER_CHAR_SCHEMA", "dialogue.closure", "needs 0 <= open < close <= 1");
+    if (!(dl.syllable_s > 0 && dl.min_word_s > 0 && dl.line_hold_s >= 0)) bad("PAPER_CHAR_SCHEMA", "dialogue", "syllable_s, min_word_s > 0, line_hold_s >= 0");
+    if (!dl.emotion[dl.fallback]) bad("PAPER_CHAR_SCHEMA", "dialogue.fallback", `fallback "${dl.fallback}" is not in dialogue.emotion`);
+    for (const [e, m] of Object.entries(dl.emotion)) {
+      if (!fp.expressions[m.expression] || m.expression === "blink") bad("PAPER_CHAR_SCHEMA", `dialogue.emotion.${e}`, `unknown expression "${m.expression}"`);
+      for (const [v, mo] of Object.entries(m.vowel_mouth ?? {})) if (!fp.mouths[mo]) bad("PAPER_CHAR_SCHEMA", `dialogue.emotion.${e}.vowel_mouth.${v}`, `unknown mouth "${mo}"`);
+    }
+  }
   for (const k of ["neutral", "blink"]) if (!fp.expressions[k]) bad("PAPER_CHAR_SCHEMA", `face_print.expressions.${k}`, "required expression missing");
   if (!fp.mouths.closed) bad("PAPER_CHAR_SCHEMA", "face_print.mouths.closed", "required mouth missing");
   for (const m of fp.talk_cycle) if (!fp.mouths[m]) bad("PAPER_CHAR_SCHEMA", "face_print.talk_cycle", `unknown mouth "${m}"`);

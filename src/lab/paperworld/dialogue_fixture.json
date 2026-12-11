@@ -1,0 +1,397 @@
+{
+ "_doc": "phase-6 dialogue gate fixture (scripts/qa_paper_character.mjs): words.json-shaped lines for the cast + narrator; speakers are character ids; emotions use the voice direction vocabulary. Timing is synthetic, in the shape of the voice alignment.",
+ "words": [
+  {
+   "word": "Pagi",
+   "s": 0.5,
+   "e": 0.81,
+   "speaker": "narrator",
+   "emotion": "neutral_narration",
+   "line": 0
+  },
+  {
+   "word": "itu",
+   "s": 0.85,
+   "e": 1.105,
+   "speaker": "narrator",
+   "emotion": "neutral_narration",
+   "line": 0
+  },
+  {
+   "word": "langit",
+   "s": 1.145,
+   "e": 1.565,
+   "speaker": "narrator",
+   "emotion": "neutral_narration",
+   "line": 0
+  },
+  {
+   "word": "masih",
+   "s": 1.605,
+   "e": 1.97,
+   "speaker": "narrator",
+   "emotion": "neutral_narration",
+   "line": 0
+  },
+  {
+   "word": "jingga.",
+   "s": 2.01,
+   "e": 2.43,
+   "speaker": "narrator",
+   "emotion": "neutral_narration",
+   "line": 0
+  },
+  {
+   "word": "Kancil!",
+   "s": 3.14,
+   "e": 3.56,
+   "speaker": "kirana",
+   "emotion": "excited",
+   "line": 1
+  },
+  {
+   "word": "Lihat,",
+   "s": 3.72,
+   "e": 4.085,
+   "speaker": "kirana",
+   "emotion": "excited",
+   "line": 1
+  },
+  {
+   "word": "pesawatnya",
+   "s": 4.245,
+   "e": 4.885,
+   "speaker": "kirana",
+   "emotion": "excited",
+   "line": 1
+  },
+  {
+   "word": "sudah",
+   "s": 4.925,
+   "e": 5.29,
+   "speaker": "kirana",
+   "emotion": "excited",
+   "line": 1
+  },
+  {
+   "word": "siap!",
+   "s": 5.33,
+   "e": 5.64,
+   "speaker": "kirana",
+   "emotion": "excited",
+   "line": 1
+  },
+  {
+   "word": "Hehe,",
+   "s": 6.35,
+   "e": 6.66,
+   "speaker": "kancil",
+   "emotion": "sly",
+   "line": 2
+  },
+  {
+   "word": "siap",
+   "s": 6.82,
+   "e": 7.13,
+   "speaker": "kancil",
+   "emotion": "sly",
+   "line": 2
+  },
+  {
+   "word": "juga",
+   "s": 7.17,
+   "e": 7.48,
+   "speaker": "kancil",
+   "emotion": "sly",
+   "line": 2
+  },
+  {
+   "word": "untuk",
+   "s": 7.52,
+   "e": 7.885,
+   "speaker": "kancil",
+   "emotion": "sly",
+   "line": 2
+  },
+  {
+   "word": "nyasar,",
+   "s": 7.925,
+   "e": 8.345,
+   "speaker": "kancil",
+   "emotion": "sly",
+   "line": 2
+  },
+  {
+   "word": "Kirana?",
+   "s": 8.505,
+   "e": 8.925,
+   "speaker": "kancil",
+   "emotion": "sly",
+   "line": 2
+  },
+  {
+   "word": "Jangan",
+   "s": 9.635,
+   "e": 10.055,
+   "speaker": "kirana",
+   "emotion": "angry",
+   "line": 3
+  },
+  {
+   "word": "mulai,",
+   "s": 10.095,
+   "e": 10.46,
+   "speaker": "kirana",
+   "emotion": "angry",
+   "line": 3
+  },
+  {
+   "word": "ya!",
+   "s": 10.62,
+   "e": 10.82,
+   "speaker": "kirana",
+   "emotion": "angry",
+   "line": 3
+  },
+  {
+   "word": "Tenang,",
+   "s": 11.53,
+   "e": 11.95,
+   "speaker": "bangau",
+   "emotion": "elder_wise",
+   "line": 4
+  },
+  {
+   "word": "anak-anak.",
+   "s": 12.11,
+   "e": 12.64,
+   "speaker": "bangau",
+   "emotion": "elder_wise",
+   "line": 4
+  },
+  {
+   "word": "Angin",
+   "s": 12.8,
+   "e": 13.165,
+   "speaker": "bangau",
+   "emotion": "elder_wise",
+   "line": 4
+  },
+  {
+   "word": "selatan",
+   "s": 13.205,
+   "e": 13.68,
+   "speaker": "bangau",
+   "emotion": "elder_wise",
+   "line": 4
+  },
+  {
+   "word": "bersahabat",
+   "s": 13.72,
+   "e": 14.36,
+   "speaker": "bangau",
+   "emotion": "elder_wise",
+   "line": 4
+  },
+  {
+   "word": "hari",
+   "s": 14.4,
+   "e": 14.71,
+   "speaker": "bangau",
+   "emotion": "elder_wise",
+   "line": 4
+  },
+  {
+   "word": "ini.",
+   "s": 14.75,
+   "e": 15.005,
+   "speaker": "bangau",
+   "emotion": "elder_wise",
+   "line": 4
+  },
+  {
+   "word": "Tapi",
+   "s": 15.715,
+   "e": 16.025,
+   "speaker": "kancil",
+   "emotion": "worried",
+   "line": 5
+  },
+  {
+   "word": "awan",
+   "s": 16.065,
+   "e": 16.375,
+   "speaker": "kancil",
+   "emotion": "worried",
+   "line": 5
+  },
+  {
+   "word": "di",
+   "s": 16.415,
+   "e": 16.615,
+   "speaker": "kancil",
+   "emotion": "worried",
+   "line": 5
+  },
+  {
+   "word": "sana",
+   "s": 16.655,
+   "e": 16.965,
+   "speaker": "kancil",
+   "emotion": "worried",
+   "line": 5
+  },
+  {
+   "word": "kok",
+   "s": 17.005,
+   "e": 17.26,
+   "speaker": "kancil",
+   "emotion": "worried",
+   "line": 5
+  },
+  {
+   "word": "hitam?",
+   "s": 17.3,
+   "e": 17.665,
+   "speaker": "kancil",
+   "emotion": "worried",
+   "line": 5
+  },
+  {
+   "word": "Kita",
+   "s": 18.375,
+   "e": 18.685,
+   "speaker": "kirana",
+   "emotion": "determined",
+   "line": 6
+  },
+  {
+   "word": "terbang",
+   "s": 18.725,
+   "e": 19.2,
+   "speaker": "kirana",
+   "emotion": "determined",
+   "line": 6
+  },
+  {
+   "word": "sekarang,",
+   "s": 19.24,
+   "e": 19.77,
+   "speaker": "kirana",
+   "emotion": "determined",
+   "line": 6
+  },
+  {
+   "word": "sebelum",
+   "s": 19.93,
+   "e": 20.405,
+   "speaker": "kirana",
+   "emotion": "determined",
+   "line": 6
+  },
+  {
+   "word": "hujan.",
+   "s": 20.445,
+   "e": 20.81,
+   "speaker": "kirana",
+   "emotion": "determined",
+   "line": 6
+  },
+  {
+   "word": "Dulu",
+   "s": 21.52,
+   "e": 21.83,
+   "speaker": "bangau",
+   "emotion": "sad",
+   "line": 7
+  },
+  {
+   "word": "sarangku",
+   "s": 21.87,
+   "e": 22.4,
+   "speaker": "bangau",
+   "emotion": "sad",
+   "line": 7
+  },
+  {
+   "word": "hanyut",
+   "s": 22.44,
+   "e": 22.86,
+   "speaker": "bangau",
+   "emotion": "sad",
+   "line": 7
+  },
+  {
+   "word": "di",
+   "s": 22.9,
+   "e": 23.1,
+   "speaker": "bangau",
+   "emotion": "sad",
+   "line": 7
+  },
+  {
+   "word": "sungai",
+   "s": 23.14,
+   "e": 23.56,
+   "speaker": "bangau",
+   "emotion": "sad",
+   "line": 7
+  },
+  {
+   "word": "itu.",
+   "s": 23.6,
+   "e": 23.855,
+   "speaker": "bangau",
+   "emotion": "sad",
+   "line": 7
+  },
+  {
+   "word": "Maaf",
+   "s": 24.565,
+   "e": 24.875,
+   "speaker": "kirana",
+   "emotion": "tender_soft",
+   "line": 8
+  },
+  {
+   "word": "ya,",
+   "s": 24.915,
+   "e": 25.115,
+   "speaker": "kirana",
+   "emotion": "tender_soft",
+   "line": 8
+  },
+  {
+   "word": "Bangau.",
+   "s": 25.275,
+   "e": 25.695,
+   "speaker": "kirana",
+   "emotion": "tender_soft",
+   "line": 8
+  },
+  {
+   "word": "Wah,",
+   "s": 26.405,
+   "e": 26.66,
+   "speaker": "kancil",
+   "emotion": "surprised",
+   "line": 9
+  },
+  {
+   "word": "pulaunya",
+   "s": 26.82,
+   "e": 27.35,
+   "speaker": "kancil",
+   "emotion": "surprised",
+   "line": 9
+  },
+  {
+   "word": "kelihatan!",
+   "s": 27.39,
+   "e": 27.975,
+   "speaker": "kancil",
+   "emotion": "surprised",
+   "line": 9
+  }
+ ]
+}
