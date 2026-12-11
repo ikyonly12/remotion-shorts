@@ -49,7 +49,7 @@ import { ScratchStage5 } from "./series/scratch-stage5/ScratchStage5";
 import { ScratchSiteLab } from "./series/scratch-sitelab/ScratchSiteLab";
 import { PaperLabFixture, PAPER_LAB_FRAMES } from "./lab/paperworld/PaperLab";
 import { PaperLabTravel, PAPER_TRAVEL_FRAMES } from "./lab/paperworld/TravelLab";
-import { PaperLabJourney, PAPER_JOURNEY_FRAMES } from "./lab/paperworld/JourneyLab";
+import { PaperLabJourney, PAPER_JOURNEY_FRAMES, paperJourneyFrames } from "./lab/paperworld/JourneyLab";
 
 export const RemotionRoot: React.FC = () => {
 	return (
@@ -487,6 +487,7 @@ export const RemotionRoot: React.FC = () => {
 				id="PaperLabJourney"
 				component={PaperLabJourney}
 				durationInFrames={PAPER_JOURNEY_FRAMES}
+				calculateMetadata={({ props }) => ({ durationInFrames: paperJourneyFrames(props) })}
 				fps={30}
 				width={1080}
 				height={1920}

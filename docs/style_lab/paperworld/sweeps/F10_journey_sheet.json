@@ -1,0 +1,330 @@
+{
+ "_doc": "Fase 10 batch board (user 2026-12-11 22:15 WIB: GitHub Actions sekali ini): the new-agent sheet scene_journey_sawerigading.json on PaperLabJourney",
+ "variants": [
+  {
+   "id": "sawerigading",
+   "props": {
+    "journey": {
+     "_doc": "newagent2: journey from the world state (Jawa Tengah) across the Java Sea to Sawerigading's pin (Luwu, Sulawesi), landing set with title card, then into the tale (fixture C).",
+     "fps": 30,
+     "world_state": "src/lab/paperworld/world_state_fixture.json",
+     "travel": {
+      "from": "@world_state",
+      "to": "sawerigading",
+      "duration_s": 14,
+      "land_s": 7,
+      "reveal": "auto",
+      "mood_from": "hangat_kampung",
+      "mood_keys": [
+       {
+        "t": 2.4,
+        "mood": "badai"
+       },
+       {
+        "t": "skip",
+        "mood": "heroik"
+       },
+       {
+        "t": "ta_cut",
+        "mood": "tenang_pagi"
+       }
+      ],
+      "seed": 7
+     },
+     "shots": [
+      {
+       "id": 1,
+       "kind": "travel",
+       "place": "map",
+       "from": "@world_state",
+       "to": "sawerigading"
+      },
+      {
+       "id": 2,
+       "kind": "land",
+       "place": "sawerigading",
+       "transition": "land"
+      }
+     ],
+     "probes": [
+      {
+       "probe": "J1_depart_jawa",
+       "t": 1.2
+      },
+      {
+       "probe": "J2_storm_sea",
+       "t": 4.0
+      },
+      {
+       "probe": "J3_sulawesi_reveal",
+       "t": 8.6
+      },
+      {
+       "probe": "J4_tb_low",
+       "t": 12.2
+      },
+      {
+       "probe": "J5_cloud_cut",
+       "t": "cut"
+      },
+      {
+       "probe": "J6_title_card",
+       "t": 18.9
+      },
+      {
+       "probe": "J7_tale_gate",
+       "t": 22.0
+      }
+     ],
+     "title_card": {
+      "text": "Sawerigading",
+      "sub": "Luwu, Sulawesi",
+      "t": [
+       17.2,
+       20.6
+      ]
+     },
+     "beats": [
+      {
+       "id": "b1",
+       "role": "depart",
+       "event": "the paper plane lifts off from Jawa Tengah and turns east over the map",
+       "lines": [
+        {
+         "who": "narrator",
+         "text": "Pesawat kertas terbang ke timur.",
+         "emotion": "neutral_narration"
+        }
+       ],
+       "shots": [
+        {
+         "id": "1",
+         "t": [
+          0,
+          2.4
+         ],
+         "tier": "A",
+         "size": "wide",
+         "move": "follow",
+         "anchor": "center",
+         "place": "map",
+         "subject": "vehicle"
+        }
+       ]
+      },
+      {
+       "id": "b2",
+       "role": "danger",
+       "event": "a storm rolls over the Java Sea and the plane bucks in the wind",
+       "lines": [
+        {
+         "who": "narrator",
+         "text": "Badai mengamuk di Laut Jawa.",
+         "emotion": "tense"
+        }
+       ],
+       "shots": [
+        {
+         "id": "2",
+         "t": [
+          2.4,
+          5.2
+         ],
+         "tier": "A",
+         "size": "medium",
+         "move": "follow",
+         "anchor": "center",
+         "place": "map",
+         "subject": "vehicle"
+        }
+       ]
+      },
+      {
+       "id": "b3",
+       "role": "climax",
+       "event": "the plane breaks through the clouds and Sulawesi opens up below",
+       "lines": [
+        {
+         "who": "narrator",
+         "text": "Di balik awan, Sulawesi menanti.",
+         "emotion": "wonder_awe"
+        },
+        {
+         "who": "kirana",
+         "text": "Lihat, itu Sulawesi!",
+         "emotion": "excited"
+        }
+       ],
+       "shots": [
+        {
+         "id": "3",
+         "t": [
+          5.2,
+          7.8
+         ],
+         "tier": "A",
+         "size": "extreme_wide",
+         "move": "follow",
+         "anchor": "center",
+         "place": "map",
+         "subject": "vehicle",
+         "transition": "cloud_sweep"
+        },
+        {
+         "id": "4",
+         "t": [
+          7.8,
+          10.4
+         ],
+         "tier": "A",
+         "size": "wide",
+         "move": "follow",
+         "anchor": "center",
+         "place": "map",
+         "subject": "vehicle"
+        }
+       ]
+      },
+      {
+       "id": "b4",
+       "role": "arrive",
+       "event": "the plane drops low over the Gulf of Bone toward the Luwu coast",
+       "lines": [
+        {
+         "who": "narrator",
+         "text": "Mereka turun ke pantai Luwu.",
+         "emotion": "calm"
+        }
+       ],
+       "shots": [
+        {
+         "id": "5",
+         "t": [
+          10.4,
+          14
+         ],
+         "tier": "B",
+         "size": "wide",
+         "move": "follow",
+         "anchor": "center",
+         "place": "map",
+         "subject": "vehicle",
+         "transition": "cloud_sweep"
+        }
+       ]
+      },
+      {
+       "id": "b5",
+       "event": "the plane glides in over the waves and lands on the sand of Luwu",
+       "lines": [
+        {
+         "who": "narrator",
+         "text": "Ombak Teluk Bone menyambut mereka.",
+         "emotion": "tender_soft"
+        }
+       ],
+       "shots": [
+        {
+         "id": "6",
+         "t": [
+          14,
+          17
+         ],
+         "tier": "B",
+         "angle": "low",
+         "size": "medium",
+         "move": "follow",
+         "anchor": "center",
+         "place": "sawerigading",
+         "subject": "vehicle",
+         "transition": "cloud_sweep"
+        }
+       ]
+      },
+      {
+       "id": "b6",
+       "event": "a printed banner folds up from the sand: the land of Sawerigading",
+       "lines": [
+        {
+         "who": "narrator",
+         "text": "Selamat datang di tanah Sawerigading.",
+         "emotion": "elder_wise"
+        },
+        {
+         "who": "kirana",
+         "text": "Akhirnya kita sampai!",
+         "emotion": "excited"
+        }
+       ],
+       "shots": [
+        {
+         "id": "7",
+         "t": [
+          17,
+          21
+         ],
+         "tier": "B",
+         "angle": "low",
+         "size": "medium",
+         "move": "follow",
+         "anchor": "center",
+         "place": "sawerigading",
+         "subject": "vehicle"
+        }
+       ]
+      },
+      {
+       "id": "b7",
+       "role": "resolve",
+       "event": "the gate glows open and the tale of the great sailor of Luwu begins",
+       "lines": [
+        {
+         "who": "narrator",
+         "text": "Kisah sang pelaut Luwu dimulai.",
+         "emotion": "elder_wise"
+        }
+       ],
+       "shots": [
+        {
+         "id": "8",
+         "t": [
+          21,
+          23
+         ],
+         "tier": "C",
+         "size": "wide",
+         "move": "push_in",
+         "anchor": "center",
+         "place": "gerbang",
+         "subject": "landscape",
+         "transition": "title_card"
+        },
+        {
+         "id": "9",
+         "t": [
+          23,
+          25
+         ],
+         "tier": "C",
+         "size": "extreme_wide",
+         "move": "crane_up",
+         "anchor": "center",
+         "place": "bukit",
+         "subject": "landscape",
+         "transition": "smoke_sweep"
+        }
+       ]
+      }
+     ],
+     "tale": {
+      "fixture": "C",
+      "shots": {
+       "8": 5,
+       "9": 6
+      }
+     }
+    }
+   }
+  }
+ ]
+}

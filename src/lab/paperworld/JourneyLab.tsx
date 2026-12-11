@@ -11,15 +11,19 @@ import { Subtitles } from "../../core/Subtitles";
 import JOURNEY_BANDS from "../../../config/paper_journey.json";
 import { PaperLabFixture } from "./PaperLab";
 import { PaperLabTravel, type TravelScene } from "./TravelLab";
+import type { JourneyScene } from "../../core/paperJourney";
 import { JOURNEY_SCENE, planJourney } from "./travelProbe";
 
 export const PAPER_JOURNEY_PLAN = planJourney(JOURNEY_SCENE);
 export const PAPER_JOURNEY_FRAMES = PAPER_JOURNEY_PLAN.frames;
 
-export type PaperLabJourneyProps = { look?: DeepPartial<PaperLook>; subtitles?: boolean };
+/** journey: any beat sheet (the data contract in .agents/skills/paper-world); absent = scene_journey.json */
+export type PaperLabJourneyProps = { look?: DeepPartial<PaperLook>; subtitles?: boolean; journey?: JourneyScene };
+/** the composition's length for a sheet (Root.tsx calculateMetadata) */
+export const paperJourneyFrames = (props: PaperLabJourneyProps) => (props.journey ? planJourney(props.journey).frames : PAPER_JOURNEY_FRAMES);
 
-export const PaperLabJourney: React.FC<PaperLabJourneyProps> = ({ look, subtitles = true }) => {
-  const jp = PAPER_JOURNEY_PLAN;
+export const PaperLabJourney: React.FC<PaperLabJourneyProps> = ({ look, subtitles = true, journey }) => {
+  const jp = useMemo(() => (journey ? planJourney(journey) : PAPER_JOURNEY_PLAN), [journey]);
   const words = useMemo(() => jp.words.map(({ word, s, e, speaker }) => ({ word, s, e, speaker })), [jp]);
   const sub = JOURNEY_BANDS.subtitles;
   return (
