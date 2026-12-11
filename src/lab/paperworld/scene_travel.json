@@ -14,5 +14,113 @@
     { "probe": "T4_cloud_cut", "t": "cut" },
     { "probe": "T5_set_approach", "t": 11.6 },
     { "probe": "T6_eye_level", "t": 15.95 }
+  ],
+  "_beats": "Phase 8 beat sheet (src/core/paperBeats.ts, config/paper_shot_grammar.json): each shot's window t sits on the plan's timeline, starting at the plan's cuts (montage skip 3.7 s, T-A -> T-B 7.4 s, map -> set 11 s). The lens itself comes from the travel plan; the gate measures it against the shot's declared size / move / anchor. This 16 s flight has no danger or climax event yet: the full arc comes with fixture v2 (phase 9).",
+  "beats": [
+    {
+      "id": "b1",
+      "role": "depart",
+      "event": "the paper plane lifts off from Jawa Tengah and heads out over the map",
+      "shots": [
+        {
+          "id": "1",
+          "t": [
+            0,
+            3.7
+          ],
+          "tier": "A",
+          "size": "wide",
+          "move": "follow",
+          "anchor": "center",
+          "place": "map",
+          "subject": "vehicle"
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "event": "after the sea crossing the plane flies high along the coast of Sumatra",
+      "shots": [
+        {
+          "id": "2",
+          "t": [
+            3.7,
+            7.4
+          ],
+          "tier": "A",
+          "size": "wide",
+          "move": "follow",
+          "anchor": "center",
+          "place": "map",
+          "subject": "vehicle",
+          "transition": "cloud_sweep"
+        }
+      ]
+    },
+    {
+      "id": "b3",
+      "event": "the plane drops low over Sumatra Barat toward Malin Kundang's pin",
+      "shots": [
+        {
+          "id": "3",
+          "t": [
+            7.4,
+            11
+          ],
+          "tier": "B",
+          "size": "wide",
+          "move": "follow",
+          "anchor": "center",
+          "place": "map",
+          "subject": "vehicle",
+          "transition": "cloud_sweep"
+        }
+      ]
+    },
+    {
+      "id": "b4",
+      "role": "arrive",
+      "event": "the plane comes down onto the beach by Malin Kundang's village",
+      "shots": [
+        {
+          "id": "4",
+          "t": [
+            11,
+            14
+          ],
+          "tier": "B",
+          "angle": "low",
+          "size": "medium",
+          "move": "follow",
+          "place": "malin_kundang",
+          "subject": "vehicle",
+          "transition": "cloud_sweep",
+          "anchor": "center"
+        }
+      ]
+    },
+    {
+      "id": "b5",
+      "role": "resolve",
+      "event": "Kirana and Kancil turn back toward the lens",
+      "lines": [{ "who": "kirana", "text": "Kita sampai!", "emotion": "joy" }],
+      "shots": [
+        {
+          "id": "5",
+          "t": [
+            14,
+            16
+          ],
+          "tier": "B",
+          "angle": "low",
+          "size": "medium",
+          "move": "push_in",
+          "place": "malin_kundang",
+          "subject": "vehicle",
+          "anchor": "right_third",
+          "transition": "cut"
+        }
+      ]
+    }
   ]
 }

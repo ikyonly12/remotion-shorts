@@ -11,6 +11,10 @@ import { LENS_DEFAULTS, PaperPost } from "../../core/paperCraft3d";
 import { type DeepPartial, type PaperLook, resolvePaperLook } from "../../core/paperWorld";
 import { type TravelPlan, type TravelSpec, TRAVEL, createTravelPlan, createTravelWorld, moodToLens } from "../../core/paperTravel";
 import type { LonLat } from "../../core/paperMap";
+import { type Beat, expandBeats } from "../../core/paperBeats";
+import type { Pace } from "../../core/paperShot";
+import QUALITY from "../../../config/paper_quality.json";
+import REF_BENCH from "../../../docs/style_lab/paperworld/travel/ref_bench_odyssey.json";
 import sceneTravel from "./scene_travel.json";
 import worldStateFixture from "./world_state_fixture.json";
 
@@ -19,15 +23,32 @@ export type TravelScene = {
   travel: Omit<TravelSpec, "from" | "visited"> & { from: string | LonLat };
   shots: { id: number; kind: "travel" | "land"; place: string; from?: string; to?: string; transition?: string }[];
   probes: { probe: string; t: number | "reveal" | "cut" | "ta_cut" }[];
+  /** phase 8 beat sheet (src/core/paperBeats.ts): arc roles, events, one ShotSpec per shot on the plan's timeline */
+  beats?: Beat[];
+  title_card?: unknown;
 };
 export type WorldState = { last_region: string | null; last_pos: LonLat; visited: string[]; episodes: { slug: string; from: string | LonLat; to: string }[] };
 export const TRAVEL_SCENE = sceneTravel as unknown as TravelScene;
 export const TRAVEL_WORLD_STATE = worldStateFixture as unknown as WorldState;
 
+const CLIP = (QUALITY as unknown as { clip: Record<string, { min_ratio?: number; max_ratio?: number }> }).clip;
+const BENCH = REF_BENCH as unknown as { motion?: { camera_tex_pct_w_s?: number; camera_pct_w_s?: number } };
+/** the pace every shot moves at and is judged against: the reference's textured-pixel flow (M3) and the clip band */
+export const PACE: Pace = {
+  ref_pct_w_s: BENCH.motion?.camera_tex_pct_w_s ?? BENCH.motion?.camera_pct_w_s ?? 0,
+  ratio: [CLIP.PAPER_CAMERA_SPEED?.min_ratio ?? 0.7, CLIP.PAPER_CAMERA_SPEED?.max_ratio ?? 1.3],
+};
+/** the beat sheet's shots as timed specs (seconds of the whole travel): the set stage's lens runs them */
+export function landShotsOf(scene: TravelScene): TravelSpec["land_shots"] {
+  if (!scene.beats?.length) return undefined;
+  const ex = expandBeats({ beats: scene.beats }, TRAVEL.fps);
+  return ex.shots.map((s) => ({ spec: s, t0: s.f0 / TRAVEL.fps, t1: s.f1 / TRAVEL.fps }));
+}
+
 /** The fixture's plan: "@world_state" = start where the last episode ended; visited regions stay inked. */
 export function travelFixturePlan(scene: TravelScene = TRAVEL_SCENE, ws: WorldState = TRAVEL_WORLD_STATE): TravelPlan {
   const from = scene.travel.from === "@world_state" ? ws.last_pos : scene.travel.from;
-  return createTravelPlan({ ...scene.travel, from, visited: ws.visited });
+  return createTravelPlan({ ...scene.travel, from, visited: ws.visited, land_shots: landShotsOf(scene), pace: PACE });
 }
 export const PAPER_TRAVEL_FRAMES = Math.round((TRAVEL_SCENE.travel.duration_s + (TRAVEL_SCENE.travel.land_s ?? 0)) * TRAVEL.fps);
 /** Probe frames (named), resolved against the plan: "reveal" = mid of the first high reveal, "cut" = the cloud cut. */

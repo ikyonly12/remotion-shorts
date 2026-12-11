@@ -401,8 +401,16 @@ export function buildSetDressing(kit: PaperKit, region: string, pal: RegionPal, 
     const farM: Range = Number.isFinite(reach) && reach < S.far.m[1] ? [cap * 1.03, reach * 0.96] : S.far.m;
     return { D, fwd, g, right, tanV, halfW, pitch, reach, midM, farM };
   };
+  // a view whose far band an earlier view already frames (band centres closer than half the frame width there) adds
+  // no far silhouettes: a lens that holds its direction would otherwise stack per_view mountains in one cone (draws)
+  const farBands: { c: THREE.Vector3; hw: number }[] = [];
   for (const pass of ["fg", "far", "mid"] as const) for (const v of views) {
     const { D, fwd, g, right, tanV, halfW, pitch, reach, midM, farM } = geom(v);
+    if (pass === "far") {
+      const m = (farM[0] + farM[1]) / 2, c = v.pos.clone().addScaledVector(g, m * D * Math.cos(pitch)).setY(0), hw = halfW(m * D);
+      if (farBands.some((b) => b.c.distanceTo(c) < Math.min(b.hw, hw))) continue;
+      farBands.push({ c, hw });
+    }
     if (pass === "fg") {
     // foreground: on the view line, straddling a frame edge
     for (let i = 0; i < S.fg.per_view; i++) {

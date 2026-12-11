@@ -1,0 +1,81 @@
+{
+  "_doc": "Paper-world shot grammar (MASTER_PLAN phase 8, findings A1 A2 B2 D6 F1-F7 G1 G3 K3). Read by src/core/paperShot.ts (camera per shot: size -> distance, anchor -> composition, move -> path, tier -> pitch, giant -> low angle) and src/core/paperBeats.ts (beat sheet -> timed shot list -> board frames). Size classes and the subtitle band are NOT repeated here: they come from config/paper_quality.json scene (shot_size_edges, subject_band, subtitle_zone); tier pitch bands come from config/paper_tiers.json; the pace reference comes from the reference bench (motion.camera_tex_pct_w_s) with clip.PAPER_CAMERA_SPEED ratios.",
+  "sizes": {
+    "_doc": "subject_h = the subject's projected height as a fraction of the 9:16 frame height the camera solves for (paperShot.framingDistance). landscape = the place is the subject (a reveal): no subject size, no composition rule.",
+    "extreme_wide": { "subject_h": null, "landscape": true },
+    "wide": { "subject_h": 0.14 },
+    "medium": { "subject_h": 0.32 },
+    "close": { "subject_h": 0.55 }
+  },
+  "anchors": {
+    "_doc": "Where the subject sits across the frame, as NDC x (-1 left edge .. 1 right edge). Thirds = +-1/3. y = the subject's centre height in NDC: above the middle so the subtitle band (bottom) stays clear.",
+    "left_third": { "x": -0.3333, "y": 0.12 },
+    "center": { "x": 0, "y": 0.12 },
+    "right_third": { "x": 0.3333, "y": 0.12 }
+  },
+  "composition": {
+    "_doc": "F5. A subject shot whose anchor is a third must land within tol of it (NDC x) at the shot's key moment; a medium / close shot that declares no anchor must not sit dead centre (|x| < centered_tol).",
+    "tol": 0.12,
+    "centered_tol": 0.08,
+    "default_anchor": "left_third"
+  },
+  "views": {
+    "_doc": "F5 / D2. Where the lens stands around the subject, degrees from its front (it faces the lens at 0; + = toward the subject's left). A character shot defaults to default_view so faces read.",
+    "default_view": "front_3q",
+    "deg": { "front": 0, "front_3q": 35, "side": 90, "back_3q": 145, "back": 180 }
+  },
+  "dialogue": {
+    "_doc": "D1 / A1. A beat's lines drive the speaker's mouth and face: each line runs words / words_per_s seconds, lines follow each other gap_s apart after lead_in_s into the beat (or at their own at). emotion = a word the writer uses -> a face_print expression of config/paper_characters.json (an expression name maps to itself). The speaker talks (face_print talk_cycle at talk_hz) while the line runs and keeps the line's expression until their next line or the beat ends.",
+    "words_per_s": 2.6,
+    "lead_in_s": 0.25,
+    "gap_s": 0.2,
+    "emotions": { "calm": "neutral", "neutral": "neutral", "joy": "happy", "happy": "happy", "relief": "happy", "proud": "happy", "surprise": "surprised", "wonder": "surprised", "shock": "surprised", "resolve": "determined", "brave": "determined", "anger": "determined", "fear": "worried", "sad": "worried", "worry": "worried", "doubt": "worried" }
+  },
+  "moves": {
+    "_doc": "F3 / F6. axis = the camera-space component that carries the move (paperShot.measureMove): dolly (along the view), truck (sideways), pedestal (up/down), pan (yaw), tilt (pitch), orbit (sideways around a fixed look point), follow (the lens rides with a moving subject: the subject holds its place in frame while the world flows past). sign = +1 / -1 along that axis (dolly + = forward, pedestal + = up, truck + = right). amp = how much of the move happens per second, in % of the frame width per second, as a fraction of the reference pace. vertical9x16 = the move reads as vertical in a 9:16 frame (preferred over a horizontal pan).",
+    "push_in": { "axis": "dolly", "sign": 1, "amp": 1.0 },
+    "pull_out": { "axis": "dolly", "sign": -1, "amp": 1.0 },
+    "track_left": { "axis": "truck", "sign": -1, "amp": 1.0 },
+    "track_right": { "axis": "truck", "sign": 1, "amp": 1.0 },
+    "crane_up": { "axis": "pedestal", "sign": 1, "amp": 1.0, "vertical9x16": true },
+    "crane_down": { "axis": "pedestal", "sign": -1, "amp": 1.0, "vertical9x16": true },
+    "tilt_up": { "axis": "tilt", "sign": 1, "amp": 0.6, "vertical9x16": true },
+    "tilt_down": { "axis": "tilt", "sign": -1, "amp": 0.6, "vertical9x16": true },
+    "orbit_left": { "axis": "orbit", "sign": -1, "amp": 0.8 },
+    "orbit_right": { "axis": "orbit", "sign": 1, "amp": 0.8 },
+    "follow": { "axis": "follow", "sign": 0, "amp": 1.0 },
+    "hold": { "axis": null, "sign": 0, "amp": 0 }
+  },
+  "move_rules": {
+    "_doc": "dominant_min = share of the shot's camera motion that the declared axis must carry (one committed move, F3). flip_max = share of steps allowed to run against the move's sign (a move that goes back and forth is not committed). weak_ratio = a declared move below this fraction of the reference pace reads as a hold. hold_max_ratio = a hold above this fraction of the reference pace is not a hold. pan_9x16_max = a horizontal pan may carry at most this share of a 9:16 shot (F6: crane / tilt instead). follow_drift_max = how far (NDC) a followed subject may drift across the frame during its shot.",
+    "dominant_min": 0.6,
+    "flip_max": 0.15,
+    "weak_ratio": 0.25,
+    "hold_max_ratio": 0.15,
+    "pan_9x16_max": 0.5,
+    "follow_drift_max": 0.1
+  },
+  "giant": {
+    "_doc": "F7. A giant subject (taller than ratio_min x the lead) is shot from below: the lens sits below the subject's centre and looks up at least look_up_deg.",
+    "ratio_min": 3,
+    "look_up_deg": 6,
+    "lens_h_frac": 0.15
+  },
+  "transitions": {
+    "_doc": "G1 / G3. Every transition a shot list may name. kind wipe = a full-frame paper card that sweeps across (sweep_s = how long it covers, layers_min = parallax layers); move = the camera travels on to the next place without a cut (needs both shots on the same map / table); card = a title or gate card; cut = a plain cut, only inside one tier and one place. The tier table (config/paper_tiers.json transitions) still decides which of these a tier change may use.",
+    "cloud_sweep": { "kind": "wipe", "sweep_s": [0.4, 0.6], "layers_min": 2 },
+    "wave_sweep": { "kind": "wipe", "sweep_s": [0.4, 0.6], "layers_min": 2 },
+    "smoke_sweep": { "kind": "wipe", "sweep_s": [0.4, 0.6], "layers_min": 2 },
+    "travel_sweep": { "kind": "move", "same_map": true },
+    "crane": { "kind": "move", "same_map": true },
+    "enter_gate": { "kind": "card" },
+    "title_card": { "kind": "card" },
+    "cut": { "kind": "cut" }
+  },
+  "beats": {
+    "_doc": "A1 / A2 / K3. Every beat carries an event (who does what) and at least one shot; the arc roles (config/paper_quality.json story.arc_roles) must all appear, in that order. shot_s = default shot length when a shot gives none (the reference cuts every 3.5 s; rhythm_ratio_max = mean shot length may be at most this many times the reference). board_key = where in a beat's hero shot its board still is taken (0..1).",
+    "shot_s": 2.5,
+    "rhythm_ratio_max": 1.5,
+    "board_key": 0.5
+  }
+}

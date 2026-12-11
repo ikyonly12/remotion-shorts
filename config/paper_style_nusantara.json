@@ -188,6 +188,8 @@
     "fov": 28,
     "plane_map_len": 1.2,
     "plane_set_len": 2.2,
+    "set_subject_h": 0.57,
+    "set_subject_cy": 0.236,
     "alt_low": 0.9,
     "alt_high": 4.6,
     "pitch_low": 26,
@@ -229,7 +231,7 @@
     "tb_len": 1.85,
     "tb_s": 3.6,
     "tb_pace_w_s": 0.21,
-    "_doc": "map units unless noted; set stage = metres. plane_set_len metres; lead_frac = look-at leads the plane by this x frame height; reveal_min_sea = a sea run >= this share of the route climbs to a high reveal; bloom_* = papercraft ink lifecycle (+dt / bloom_dur in); wipe_half_s = cloud bank covers [cut - w, cut + w]; pace_w_s = ground speed in frame widths per second at the subject (reference pace, giant map); ratio_max = cap of the cruise camera distance / dist_low (a longer route flies faster); cruise_lead_s / cruise_tail_s = low flight before the climb / after the descent; climb_min_s = shortest climb / descent; zoom_ln_per_s = fastest zoom of the page (ln of the lens->page distance per second; [PAPER_CAMERA_JUMP] allows 4 %/frame = 1.18), sets the climb time and caps the cruise ratio; plane_dist_ratio_max = how far the lens backs off the PLANE at cruise (x dist_low): the page falls away, the hero stays readable (MASTER_PLAN 6.1 T-A); ta_* / tb_* = three-tier giant map parameters (T-A high oblique whole-island map -> cloud wipe -> T-B low island approach); aspect = frame width / height"
+    "_doc": "map units unless noted; set stage = metres. plane_set_len metres; lead_frac = look-at leads the plane by this x frame height; reveal_min_sea = a sea run >= this share of the route climbs to a high reveal; bloom_* = papercraft ink lifecycle (+dt / bloom_dur in); wipe_half_s = cloud bank covers [cut - w, cut + w]; pace_w_s = ground speed in frame widths per second at the subject (reference pace, giant map); ratio_max = cap of the cruise camera distance / dist_low (a longer route flies faster); cruise_lead_s / cruise_tail_s = low flight before the climb / after the descent; climb_min_s = shortest climb / descent; zoom_ln_per_s = fastest zoom of the page (ln of the lens->page distance per second; [PAPER_CAMERA_JUMP] allows 4 %/frame = 1.18), sets the climb time and caps the cruise ratio; plane_dist_ratio_max = how far the lens backs off the PLANE at cruise (x dist_low): the page falls away, the hero stays readable (MASTER_PLAN 6.1 T-A); ta_* / tb_* = three-tier giant map parameters (T-A high oblique whole-island map -> cloud wipe -> T-B low island approach); aspect = frame width / height; set_subject_h / set_subject_cy = the landed vehicle + riders as a shot subject: box height and box-centre height above the plane origin, x plane_set_len (measured on the built rig, phase 8)"
   },
   "travel_sound": {
     "wind_low_db": -14,
