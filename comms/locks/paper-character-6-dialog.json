@@ -1,0 +1,10 @@
+{
+  "area": "paper-character-6-dialog",
+  "owner": "claude",
+  "paths": [
+    "src/core/paperCharacter.ts,config/paper_characters.json,src/lab/paperworld/characterProbe.ts,src/lab/paperworld/dialogue_fixture.json,scripts/qa_paper_character.mjs,docs/style_lab/paperworld/characters/"
+  ],
+  "since": "2026-12-11T09:36:20Z",
+  "expires": "2026-12-13T09:36:20Z",
+  "note": "Fase 6 lanjutan (iky 14:22 WIB): mulut ikut kata dialog, ekspresi ikut emosi baris"
+}
