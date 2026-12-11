@@ -1,0 +1,15 @@
+{
+  "area": "series-taruhan-yang-naik-world-v6",
+  "owner": "muse",
+  "paths": [
+    "src/series/taruhan-yang-naik/world.ts",
+    "src/series/taruhan-yang-naik/props.ts",
+    "src/series/taruhan-yang-naik/breakdown.ts",
+    "src/series/taruhan-yang-naik/site.ts",
+    "src/series/taruhan-yang-naik/BLUEPRINT.md",
+    "src/series/taruhan-yang-naik/shots.md"
+  ],
+  "since": "2026-12-11T01:22:34Z",
+  "expires": "2026-12-13T01:22:34Z",
+  "note": "World regen v6 Ep5: replace god-ray planes with createLightBeam, S22 framing y 0.95, BLUEPRINT sync"
+}
