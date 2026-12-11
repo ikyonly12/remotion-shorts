@@ -11,6 +11,7 @@
 - **TANPA penomoran episode di mana pun** (keputusan user 2026-12-05).
 - **Detik 0–3 NOL tulisan di layar** (tuning v5): hook visual + suara saja. Fase 2 WAJIB menekan subtitle/overlay pada f0–90 ([NO_TEXT_0_3S] di story.ts).
 - **Jumlah Rp500.000 TIDAK disebut di episode ini** (kanon v5 — hanya Bu Ratna yang tahu, dia kepleset sebut di Ep10).
+- **FIX v6 2026-12-11:** bukti gambar warga DIHAPUS (tidak ada bukti gambar di dalam cerita); pertanyaan recall warna baju TIDAK ADA; baju BIRU Adi staging eksplisit S1/S5–S7/S10–S11/S23–S24/S26 (lihat catatan produksi) — SATU-SATUNYA bukti baju biru di serial, tanpa dialog/teks/pertanyaan. TIDAK ADA line dialog/narasi yang berubah — voice.wav + words.json RIIL tetap berlaku.
 
 ## Dialog lengkap
 
@@ -78,16 +79,18 @@
 | 9 | Inisial R di manik ujung tasbih | TIDAK ADA yang tahu di Ep1 | — (pertama TERBACA Ep6 di bawah lampu pos ronda; dibaca sebagai milik Bu Ratna + bukti di Ep10) |
 | 10 | Saksi anak kecil lihat Bu Ratna dari jendela | TIDAK ADA yang tahu di Ep1 | — (baru Ep10) |
 | 11 | Ayah angkat Adi nunggak kontrakan 2 bulan, terancam diusir | TIDAK ADA yang tahu di Ep1 | — (ditanam Ep2) |
+| 12 | Baju Adi BIRU (visual saja — tanpa dialog/teks/pertanyaan) | Penonton (melihat, bukan diberi tahu) | S1 hook, S5–S7, S10–S11, S23–S24, S26 — SATU-SATUNYA bukti baju biru di serial (v6: bukti gambar warga DIHAPUS) |
 
 Aturan ledger: tidak ada fakta baru di CTA (L16 hanya menunjuk bukti yang sudah ada: tasbih). Freeze S29–S30 bukan fakta baru — gambar tanpa kata setelah CTA.
 
 ## 3 celah kontribusi penonton (TUNING v5 — via VOICE, bukan teks)
 
-1. **Narator (awal/tengah, fakta + celah terbuka) — L15:** "Tiga hari lagi, Adi harus bawa sesuatu. Yang dia pegang sekarang cuma tasbih." — Penonton diajak menebak: apa yang harus Adi bawa? Apakah tasbih itu cukup jadi bukti?
-2. **Adi (pilihan moral) — L16:** "Kalau kalian jadi aku, kalian ngapain? Aku nggak nyuri." — Penonton diajak memposisikan diri: membela diri, diam, atau cari bukti? (CTA episode.)
-3. **Pak RT (perintah + deadline) — L9:** "Sidang tiga hari lagi, jam tujuh malam. Adi, bawa bukti." — Penonton diajak jadi saksi: siapa yang benar-benar lihat? Apa bukti yang bisa dibawa?
+1. **Bu Ratna (awal, tebak/spot) — L1 + S1 hook:** "[shouts] MALING! Tangkap anak itu!" + jari menunjuk Adi yang membeku — penonton diajak menebak SEBELUM nama disebut: siapa anak yang ditunjuk? Apa yang dia curi? (Pembawa tantangan = Bu Ratna; ajakan via suara + gambar, tanpa teks.)
+2. **Pak RT (tengah, perintah + deadline) — L9:** "Sidang tiga hari lagi, jam tujuh malam. Adi, bawa bukti." — Penonton diajak jadi saksi: siapa yang benar-benar lihat? Apa bukti yang bisa dibawa?
+3. **Narator (akhir, tebak bukti) — L15:** "Tiga hari lagi, Adi harus bawa sesuatu. Yang dia pegang sekarang cuma tasbih." — Penonton diajak menebak: apa yang harus Adi bawa? Apakah tasbih itu cukup jadi bukti?
+4. **Adi (akhir, pilihan moral) — L16:** "Kalau kalian jadi aku, kalian ngapain? Aku nggak nyuri." — Penonton diajak memposisikan diri: membela diri, diam, atau cari bukti? (CTA episode.)
 
-**Larangan yang dipatuhi:** narator TIDAK membacakan deduksi penonton — tidak ada "kok...?", "berarti...", "ternyata...", "kalian sadar nggak...?", "ini artinya..." di naskah mana pun. Narator hanya fakta + celah terbuka. Pengecualian recall episode lalu ("Baju Adi di episode 1 warna apa ya?") tidak relevan di Ep1 — tidak dipaksakan.
+**Larangan yang dipatuhi:** narator TIDAK membacakan deduksi penonton di naskah mana pun. Narator hanya fakta + celah terbuka. Pengecualian recall episode lalu tidak relevan di Ep1 — tidak dipaksakan.
 
 ## Makna tersirat (satu kalimat)
 
@@ -95,7 +98,7 @@ Kerupuk yang jatuh berserakan adalah harga diri Adi yang jatuh di depan pengajia
 
 ## Catatan produksi (Fase 2)
 
-- **Baju Adi BIRU** (kemeja biru) di S10–S11 — fakta visual untuk bantahan nanti (saksi palsu bilang "baju merah"). Jangan ubah warna; jangan sebut warna baju di dialog.
+- **Baju Adi BIRU — staging eksplisit v6 (SATU-SATUNYA bukti baju biru di serial):** kemeja BIRU terbaca jelas sejak S1 hook (wide serambi, Adi membeku di tengah lantai), S5 CU membeku (biru mengisi dada/bahu frame), S6 MCU, S7 macro kerupuk (ujung kemeja BIRU di tepi atas frame), S10 CU + S11 MS + keranjang, S23 macro tasbih (lengan BIRU menunjuk), S24 CU tangan memungut (lengan BIRU), S26 tasbih masuk saku kemeja BIRU. Penonton HARUS bisa melihat biru tanpa ada yang memberi tahu — JANGAN sebut warna baju di dialog/narasi, JANGAN ada teks, JANGAN ada pertanyaan recall warna baju. Bukti gambar warga sebagai bukti DIHAPUS v6 — tidak ada bukti gambar di dalam cerita. Jangan ubah warna; world agent WAJIB verifikasi biru terbaca di pre-viz/stills tiap shot di atas.
 - **Tasbih coklat:** butiran kayu BERTEKSTUR + simpul tali (S23 macro 2,6 dtk). Inisial R di manik ujung TIDAK terbaca di Ep1 — jangan paksa close-up inisial; R pertama terbaca di Ep6 dekat di bawah lampu pos ronda, dibaca sebagai milik Bu Ratna + bukti di Ep10 (koreksi kanon 2026-12-11 02:31 WIB).
 - **Kotak amal:** kayu bertekstur, TERBUKA dan KOSONG terlihat jelas di S3/S14 (foreground). Jangan isi, jangan tutup.
 - **Kang Udin:** di tangga sisi timur (y 0,9), obeng di tangan, lampu di atasnya. Dia TIDAK bicara di episode ini — tanam visual saja; bahasa tubuh menghindar (takut tidak dipercaya).

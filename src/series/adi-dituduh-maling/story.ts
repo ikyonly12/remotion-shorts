@@ -16,9 +16,24 @@
 // dipakai sebagai bukti sidang — koreksi kanon 2026-12-11 02:31 WIB).
 // perbaiki lampu musala di tangga, lihat dari jendela atas, tidak
 // lapor karena takut tidak dipercaya (ditanam visual S20–S21, belum
-// bicara sebagai saksi). Saksi palsu bilang baju merah, padahal Adi
-// pakai BIRU di Ep1 + foto warga — baju BIRU Adi difilmkan jelas di
-// S10–S11 (bukan dialog, melainkan fakta visual untuk bantahan nanti).
+// bicara sebagai saksi). Saksi palsu bohong soal WAKTU (bilang Adi
+// di dekat kotak jam 17:30, padahal Adi masih jualan di warung) —
+// baju BIRU Adi difilmkan jelas sejak S1 hook (wide) +
+// S5–S7 + S10–S11 + S23–S24 + S26 (bukan dialog, melainkan fakta
+// visual untuk bantahan nanti — SATU-SATUNYA bukti baju biru di
+// serial; v6 2026-12-11: bukti gambar warga DIHAPUS, tidak ada bukti
+// gambar di dalam cerita, tidak ada pertanyaan recall warna baju).
+//
+// FIX v6 2026-12-11 (story fix agent MUS): (1) bukti gambar warga
+// DIHAPUS dari semua komentar + MYSTERY.visibleRefutation — tidak ada
+// bukti gambar di dalam cerita; (2) pertanyaan recall warna baju
+// TIDAK ADA di episode ini (dan tidak boleh dipakai di Ep4/6/9/10); (3) staging visual
+// baju BIRU Adi ditulis eksplisit di S1/S5–S7/S10/S23/S24/S26 —
+// penonton melihat biru tanpa ada yang memberi tahu (tanpa dialog,
+// tanpa teks, tanpa pertanyaan); (4) Rp500.000 tetap TIDAK disebut;
+// (5) tasbih: Adi memungut + memasukkan ke saku diam-diam (S22–S26).
+// TIDAK ADA line dialog/narasi yang berubah — voice.wav + words.json
+// RIIL tetap berlaku apa adanya.
 // Ayah angkat Adi terancam diusir kontrakan (nunggak 2 bulan, ditanam
 // di Ep2 — TIDAK disebut di Ep1). Deadline: sidang warga Hari 3 jam
 // 19:00. Hanya 1 sidang final (Ep10); Ep8 rapat darurat, BUKAN sidang.
@@ -30,16 +45,18 @@
 // pelanggaran = FAIL gate teks. Tidak ada overlay "KAMPUNG RAMADHAN"
 // di episode ini (pembuka serial baru, bukan arc Ramadan).
 //
-// TUNING v5 — 3 CELAH KONTRIBUSI PENONTON VIA VOICE (bukan teks):
-// (1) Narator (v3 id_male_doc) awal/tengah, hanya fakta + celah
-// terbuka — L15: "Tiga hari lagi, Adi harus bawa sesuatu. Yang dia
-// pegang sekarang cuma tasbih." (2) Adi (id_male_casual), pilihan
-// moral — L16: "Kalau kalian jadi aku, kalian ngapain? Aku nggak
-// nyuri." (3) Pak RT, perintah + deadline — L9: "Sidang tiga hari
-// lagi, jam tujuh malam. Adi, bawa bukti." DILARANG narator membacakan
-// deduksi penonton ("kok...?", "berarti...", "ternyata...", "kalian
-// sadar nggak...?", "ini artinya...") — narator di episode ini HANYA
-// fakta + celah terbuka; tidak ada satu pun kalimat deduksi.
+// TUNING v5 — 4 CELAH KONTRIBUSI PENONTON VIA VOICE (bukan teks):
+// (1) Bu Ratna (id_female_ratna), awal, tebak/spot — L1 + S1 hook:
+// "[shouts] MALING! Tangkap anak itu!" + jari menunjuk Adi yang
+// membeku (penonton menebak siapa yang ditunjuk, sebelum nama disebut).
+// (2) Pak RT, tengah, perintah + deadline — L9: "Sidang tiga hari
+// lagi, jam tujuh malam. Adi, bawa bukti." (3) Narator (v3
+// id_male_doc), akhir, hanya fakta + celah terbuka — L15: "Tiga hari
+// lagi, Adi harus bawa sesuatu. Yang dia pegang sekarang cuma tasbih."
+// (4) Adi (id_male_casual), akhir, pilihan moral — L16: "Kalau kalian
+// jadi aku, kalian ngapain? Aku nggak nyuri." DILARANG narator membacakan
+// deduksi penonton — narator di episode ini HANYA fakta + celah
+// terbuka; tidak ada satu pun kalimat deduksi.
 //
 // MAKNA TERSIRAT (bukan dialog): kerupuk jatuh berserakan = harga
 // diri Adi jatuh; tasbih dimasukkan ke saku = bukti yang dibawa
@@ -53,8 +70,10 @@
 // kalau bukan kamu?") — teori ini yang akan dibatalkan bukti Ep10;
 // (3) tebakan salah BELUM dibantah di episode ini — bantahan visual
 // datang di Ep10 (R dibaca sebagai milik Bu Ratna + saksi anak kecil)
-// dan saat saksi palsu bilang "baju merah" (baju Adi BIRU, S10–S11 + foto
-// warga); R sendiri pertama TERBACA di Ep6 di bawah lampu pos ronda.
+// dan saat saksi palsu bohong soal WAKTU di Ep4 (bilang Adi di dekat
+// kotak jam 17:30, padahal Adi masih jualan di warung — flashback
+// visual 1 detik Adi BIRU vs saksi palsu, tanpa narator/teks/pertanyaan);
+// R sendiri pertama TERBACA di Ep6 di bawah lampu pos ronda.
 // (4) CTA = 1 pertanyaan Adi (L16) yang menunjuk bukti yang
 // sudah ada (tasbih), tanpa fakta baru.
 //
@@ -166,7 +185,7 @@ export const MYSTERY = {
     "BELUM di episode ini — Clue 2 (reframe): R pertama kali TERBACA di Ep6 di bawah lampu pos ronda (Adi hanya tahu hurufnya R); maknanya sebagai milik Bu Ratna + bukti sidang baru dibaca di Ep10 bersama saksi anak kecil. Tasbih di Ep1 difilmkan sebagai benda jatuh yang dipungut Adi, BUKAN sebagai bukti yang sudah dibaca.",
   wrongGuess: "Adi yang ngambil isi kotak amal (L5, S8–S9).",
   visibleRefutation:
-    "DITUNDA ke Ep10 (R dibaca sebagai milik Bu Ratna + saksi anak kecil lihat Bu Ratna dari jendela musala) dan ke episode saksi palsu ('baju merah' vs baju Adi BIRU di Ep1 S10–S11 + foto warga). R sendiri pertama TERBACA di Ep6 di bawah lampu pos ronda. Di Ep1 TIDAK ADA bantahan — penonton hanya diberi tasbih + kotak terbuka + baju biru sebagai bahan.",
+    "DITUNDA ke Ep10 (R dibaca sebagai milik Bu Ratna + saksi anak kecil lihat Bu Ratna dari jendela musala) dan ke Ep4 (saksi palsu bohong soal WAKTU — 'Adi di dekat kotak jam 17:30' padahal Adi masih jualan di warung; flashback visual 1 detik Adi BIRU vs saksi palsu, tanpa narator/teks/pertanyaan). R sendiri pertama TERBACA di Ep6 di bawah lampu pos ronda. Di Ep1 TIDAK ADA bantahan — penonton hanya diberi tasbih + kotak terbuka + baju biru sebagai bahan.",
   ctaQuestion:
     "Kalau kalian jadi aku, kalian ngapain? Aku nggak nyuri. (L16 Adi, S27–S28 — 1 pertanyaan, menunjuk bukti yang sudah ada: tasbih.)",
   evidence: ["tasbih_coklat", "kotak_amal_terbuka_kosong", "kerupuk_berserakan", "baju_biru_adi"],
@@ -364,6 +383,9 @@ export function cameraFor(shotId: number, f: number): Cam {
       // menunjuk Adi, Adi membeku di tengah lantai, kerupuk mulai
       // jatuh, pengajian menoleh. L1: "[shouts] MALING! Tangkap anak
       // itu!" — NOL tulisan di layar f0-90 ([NO_TEXT_0_3S]).
+      // BAJU BIRU v6: kemeja BIRU Adi terbaca jelas di wide ini sejak
+      // detik 0 — SATU-SATUNYA bukti baju biru di serial (tanpa dialog,
+      // tanpa teks, tanpa pertanyaan).
       return driftCam(
         fullCam({ pos: [1.5, 1.6, -8.5], look: [3.6, 1.3, -13.5], fov: 54 }),
         u,
@@ -400,7 +422,9 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 5:
       // S5 Adi CU membeku (f303-372): L3 berlanjut — "Semua mata ke
       // satu anak — Adi." — Adi membeku, mata membesar, keranjang
-      // kerupuk miring di tangan.
+      // kerupuk miring di tangan. BAJU BIRU v6: kemeja BIRU Adi
+      // mengisi dada/bahu frame CU ini — biru terbaca jelas tanpa
+      // ada yang menyebut warna.
       return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.4, fov: 42, headHeight: 1.25, progress: u, t: f });
     case 6:
       // S6 Adi MCU (f372-431): L4 mulai — "[nervous] Saya cuma
@@ -414,6 +438,9 @@ export function cameraFor(shotId: number, f: number): Cam {
       // "Saya nggak nyuri." — macro kerupuk jatuh berserakan di lantai
       // musala (tekstur renyah terbaca, bukan bidang flat). Makna
       // tersirat: harga diri Adi jatuh bersama kerupuknya.
+      // BAJU BIRU v6: tepi atas frame — ujung kemeja BIRU Adi (bahu/
+      // lengan) masuk frame macro ini, biru tetap terbaca selagi
+      // kamera di lantai.
       return driftCam(
         fullCam(macroInsertShot({ target: [KERUPUK_POS[0], KERUPUK_POS[1], KERUPUK_POS[2]], offset: [0.1, 0.35, 1.4], fov: 40 })),
         u,
@@ -432,7 +459,8 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S10 Adi CU — BAJU BIRU (f634-693): L6 narator VO — "Adi, dua
       // belas tahun, anak yatim." — CU Adi, kemeja BIRU jelas terbaca
       // (fakta visual untuk bantahan nanti: saksi palsu bilang "baju
-      // merah"). Adi TIDAK bicara di shot ini.
+      // merah"). Adi TIDAK bicara di shot ini. v6: ini SATU-SATUNYA
+      // bukti baju biru di serial — tanpa bukti gambar, tanpa pertanyaan.
       return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.2, fov: 40, headHeight: 1.25, progress: u, t: f });
     case 11:
       // S11 Adi MS + keranjang (f693-782): L6 berlanjut — "Tiap pagi
@@ -526,7 +554,8 @@ export function cameraFor(shotId: number, f: number): Cam {
       // berserakan." — macro butiran kayu BERTEKSTUR + simpul tali.
       // Inisial R di manik ujung TIDAK terbaca di jarak ini (pertama
       // terbaca di Ep6, dekat di bawah lampu pos ronda) — jangan paksa
-      // terbaca di sini.
+      // terbaca di sini. BAJU BIRU v6: tepi frame — lengan kemeja
+      // BIRU Adi yang menunjuk tasbih masuk macro ini.
       return driftCam(
         fullCam(macroInsertShot({ target: [TASBIH_POS[0], TASBIH_POS[1], TASBIH_POS[2]], offset: [0.1, 0.35, 1.2], fov: 40 })),
         u,
@@ -537,6 +566,8 @@ export function cameraFor(shotId: number, f: number): Cam {
       // "Adi memungutnya pelan-pelan." — CU tangan Adi mengambil
       // tasbih dari lantai (tangan + tasbih di tepi bawah frame,
       // kepala Adi tetap di frame — ekor dialog membingkai pembicara).
+      // BAJU BIRU v6: lengan kemeja BIRU terlihat jelas saat tangan
+      // memungut — biru terbaca di CU tangan ini.
       return speakerCloseShot({ speakerBase: ADI_POS, dist: 1.85, fov: 38, headHeight: 0.95, sideOffset: -1.0, progress: u, t: f });
     case 25:
       // S25 Adi CU tasbih di tangan (f1742-1806): L15 narator VO
