@@ -1602,6 +1602,17 @@ function selfTest() {
   assert(bRefBundle.length === 0, `(b2) reference builders (textured date + raffia strand) must PASS both tokens; got: ${bRefBundle.join(" | ")}`);
   const bRefPrint = [...checkHeroTexture({ ...candJejak, group: refPrintGroup }), ...checkOrganicBox({ ...candJejak, group: refPrintGroup })];
   assert(bRefPrint.length === 0, `(b2) reference builder (footprint) must PASS both tokens; got: ${bRefPrint.join(" | ")}`);
+  // (b2) [L-MUS-044] The Swallow jepit builder in src/core/texturedProps.ts:
+  // the ADULT sandal must PASS checkFeatures (sole + contrasting V straps)
+  // and both texture tokens. The CHILD sandal is deliberately NOT asserted
+  // here: its true-scale 0.15 m sole cannot meet the sole locator's 0.20 m
+  // floor (gate gap, see texturedProps.ts header) — do not "fix" it by
+  // inflating the child sandal.
+  const refSandal = new THREE.Group();
+  refSandal.add(texturedMod.createSwallowSandal({ key: "selftest", size: "adult", wear: 0.65 }));
+  const candSandal = { id: "sandal_swallow", kind: "sandal", shape: "green Swallow flip-flop sandal with V straps and toe post", group: refSandal, source: "registered" };
+  const bRefSandal = [...checkFeatures(candSandal), ...checkHeroTexture(candSandal), ...checkOrganicBox(candSandal)];
+  assert(bRefSandal.length === 0, `(b2) reference builder (adult Swallow sandal) must PASS checkFeatures + both tokens; got: ${bRefSandal.join(" | ")}`);
   const gapFixed = 1.445 - supportHeightAt([new THREE.Box3(new THREE.Vector3(-0.3, 1.125, -0.06), new THREE.Vector3(0.02, 1.445, 0.26))], -0.15, 0.1, 1.445);
   assert(gapFixed <= FLOAT_EPS, `(b) fixed chicken perch (y 1.445 on durian top 1.445) must PASS, gap ${gapFixed.toFixed(3)}`);
 

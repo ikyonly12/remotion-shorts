@@ -11,6 +11,7 @@ Enforces Zero-Local-Rendering policy:
 Usage:
   python scripts/check_and_render.py --slug ep01-sample --comp Ep01Sample --stage preflight
   python scripts/check_and_render.py --slug ep01-sample --comp Ep01Sample --stage stills --frames 60,420,900,1320,1680
+  python scripts/check_and_render.py --slug ep01-sample --comp Ep01Sample --stage proof-stills
   python scripts/check_and_render.py --slug ep01-sample --comp Ep01Sample --stage render --frame-end 1800
 """
 from concurrent.futures import ThreadPoolExecutor
@@ -508,6 +509,14 @@ MAX_SHARDS = 20
 # is a separate run of render-stills.yml with its own frame chunk.
 STILLS_JOBS = 6
 
+# Fase 0 (P3 proof set): --stage proof-stills renders only the 9-12 key
+# frames selected by scripts/proof_set.mjs (1-2 render-stills.yml jobs,
+# not 6). proof_set_trigger.json (ditulis proof_set.mjs decideRender())
+# adalah jalur BARU menuju render; jalur checklist penuh tetap ada.
+PROOF_SET_MAX_JOBS = 2
+PROOF_SET_JSON = "proof_set.json"
+PROOF_SET_TRIGGER_JSON = "proof_set_trigger.json"
+
 
 def trigger_and_wait_workflow(workflow: str, fields: dict[str, str], poll_sec: int = 12, ref: str | None = None) -> str:
     """Dispatch a workflow and wait for THIS dispatch's run. Every dispatch carries a unique dispatch_id that the
@@ -682,6 +691,185 @@ def stills_frames_for_slug(slug: str) -> str:
     frames = sorted(f for f in frames if f >= 0)
     print(f"[STILLS_COVERAGE] {len(shots)} shots, {moving} moving-camera -> {len(frames)} frames: {','.join(map(str, frames))}", flush=True)
     return ",".join(map(str, frames))
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Fase 0 (P3 proof set): --stage proof-stills + jalur render baru.
+# Proof set = 9-12 frame kunci (bukti clue, bantahan, freeze CTA, cutaway
+# teks, transisi paling berisiko) yang dipilih scripts/proof_set.mjs dari
+# SHOTS + STORY_BEATS — bukan sampling buta. Modul .mjs itu TIDAK diubah
+# di sini; Python ini hanya memanggil CLI-nya dan mem-parse stdout-nya.
+# ---------------------------------------------------------------------------------------------------------------
+
+def proof_set_shot_ranges(slug: str) -> dict[int, tuple[int, int]]:
+    """Rentang [a, b) tiap shot dari story.ts (regex yang sama dengan
+    stills_frames_for_slug, termasuk b=TOTAL). Dipakai untuk menghitung u
+    tiap frame proof set."""
+    story_path = os.path.join("src", "series", slug, "story.ts")
+    txt = open(story_path, encoding="utf-8").read()
+    total_m = re.search(r"(?:const|let|var)\s+TOTAL\s*=\s*(\d+)", txt)
+    total_frames = int(total_m.group(1)) if total_m else None
+    ranges: dict[int, tuple[int, int]] = {}
+    for m in re.finditer(r"\{\s*id:\s*(\d+)[^}]*?a:\s*(\d+)[^}]*?b:\s*(\d+|TOTAL)", txt):
+        b_raw = m.group(3)
+        b_val = total_frames if b_raw == "TOTAL" else int(b_raw)
+        if b_val is None:
+            raise RuntimeError(f"Shot {m.group(1)} ends at TOTAL but no TOTAL const found in {story_path}")
+        ranges[int(m.group(1))] = (int(m.group(2)), b_val)
+    return ranges
+
+
+def select_proof_set(slug: str) -> tuple[str, list[dict]]:
+    """Jalankan `node scripts/proof_set.mjs --slug <slug>`, parse stdout-nya
+    (baris detail `S<id> f<frame> [<kategori>] <subject> — <alasan>`; fallback
+    ke baris ringkasan `S<id>@f<frame>(<kategori>)`), tulis
+    out/qa/<slug>/proof_set.json. Mengembalikan (path, frames) — frames:
+    [{shotId, frame, u, category, reason, subject}]."""
+    res = subprocess.run(["node", "scripts/proof_set.mjs", "--slug", slug],
+                         capture_output=True, text=True, check=False)
+    if res.stdout.strip():
+        print(res.stdout, end="", flush=True)
+    if res.stderr.strip():
+        print(res.stderr, end="", flush=True)
+    if res.returncode != 0:
+        raise RuntimeError(f"[PROOF_SET] proof_set.mjs --slug {slug} exit {res.returncode} — perbaiki story.ts/breakdown.ts dulu")
+    frames: dict[int, dict] = {}
+    for line in res.stdout.splitlines():
+        m = re.match(r"\s*S(\d+)\s+f(\d+)\s+\[([^\]]+)\]\s*(.*?)\s+—\s+(.*)$", line)
+        if m:
+            shot_id, frame, cat = int(m.group(1)), int(m.group(2)), m.group(3)
+            subject = (m.group(4) or "").strip() or None
+            frames[shot_id] = {"shotId": shot_id, "frame": frame, "category": cat,
+                               "reason": m.group(5).strip(), "subject": subject}
+    if not frames:
+        for line in res.stdout.splitlines():
+            for sm in re.finditer(r"S(\d+)@f(\d+)\(([^)]+)\)", line):
+                shot_id, frame, cat = int(sm.group(1)), int(sm.group(2)), sm.group(3)
+                frames.setdefault(shot_id, {"shotId": shot_id, "frame": frame, "category": cat,
+                                            "reason": "", "subject": None})
+    if not frames:
+        raise RuntimeError(f"[PROOF_SET] tidak ada frame ter-parse dari output proof_set.mjs untuk {slug}")
+    ranges = proof_set_shot_ranges(slug)
+    out_frames = []
+    for f in sorted(frames.values(), key=lambda x: x["frame"]):
+        a, b = ranges.get(f["shotId"], (None, None))
+        f["u"] = round((f["frame"] - a) / max(1, b - a), 2) if a is not None and b is not None else None
+        out_frames.append(f)
+    qa_dir = os.path.join("out", "qa", slug)
+    os.makedirs(qa_dir, exist_ok=True)
+    ps_path = os.path.join(qa_dir, PROOF_SET_JSON)
+    with open(ps_path, "w", encoding="utf-8") as fh:
+        json.dump({"slug": slug, "scale": 1, "maxJobs": PROOF_SET_MAX_JOBS, "frames": out_frames}, fh, indent=2)
+    print(f"[PROOF_SET] {len(out_frames)} frame -> {ps_path}", flush=True)
+    return ps_path, out_frames
+
+
+def read_proof_set_trigger(slug: str) -> tuple[bool, dict | None]:
+    """Baca out/qa/<slug>/proof_set_trigger.json (ditulis oleh
+    `node scripts/proof_set.mjs --slug <slug> --checklist ... --dry-ok`
+    saat decideRender() MENGIZINKAN render). Hijau = dryOk + proof set
+    lengkap + nol FAIL + tanpa override. File hilang/rusak/basi (frame
+    tidak sama dengan proof_set.json saat ini) -> (False, record|None).
+    Override via proof_set.mjs (blockedBy + override tercatat) TIDAK
+    pernah dihitung hijau di sini — override render tetap lewat
+    --user-override di --stage render, seperti jalur lama."""
+    path = os.path.join("out", "qa", slug, PROOF_SET_TRIGGER_JSON)
+    if not os.path.exists(path):
+        return False, None
+    try:
+        rec = json.load(open(path, encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        print(f"[PROOF_SET_TRIGGER] {path} tidak bisa dibaca ({exc}) -> dianggap TIDAK hijau", flush=True)
+        return False, None
+    if not isinstance(rec, dict):
+        return False, None
+    green = (
+        bool(rec.get("dryOk"))
+        and bool(rec.get("proofSetComplete"))
+        and rec.get("proofSetFailed", 1) == 0
+        and not rec.get("blockedBy")
+        and not rec.get("override")
+    )
+    if green:
+        ps_path = os.path.join("out", "qa", slug, PROOF_SET_JSON)
+        if os.path.exists(ps_path):
+            try:
+                ps = json.load(open(ps_path, encoding="utf-8"))
+                current = [f.get("frame") for f in ps.get("frames", [])]
+                if current and list(rec.get("proofSetFrames", [])) != current:
+                    print(f"[PROOF_SET_TRIGGER] {path} BASI (frame tidak sama dengan {ps_path}) -> dianggap TIDAK hijau; "
+                          "jalankan ulang proof-stills + isi checklist proof set", flush=True)
+                    return False, rec
+            except (json.JSONDecodeError, OSError, ValueError, TypeError):
+                pass
+    return green, rec
+
+
+def proof_stills(slug: str, comp: str, ref: str | None, preflight_waived: bool = False) -> None:
+    """Stage --stage proof-stills (Fase 0, P3): pilih 9-12 frame kunci via
+    proof_set.mjs, dispatch render-stills.yml dalam 1-2 job (bukan 6),
+    unduh ke out/qa/<slug>/proof-stills/ (pola unduh yang sama dengan blok
+    stills: stage dir per run, collision check, qa_stills.py), lalu cek
+    kelengkapan proof set secara ADVISORY via proof_set.mjs --checklist
+    bila checklist sudah ada. TIDAK memblokir: checklist manusia diisi
+    SETELAH melihat proof stills ini; gate kerasnya hidup di --stage
+    render (decideRender). Bila checklist belum ada, dicatat sebagai TODO
+    — jangan pura-pura cek jalan."""
+    import shutil
+    ps_path, frames = select_proof_set(slug)
+    frames_arg = ",".join(str(f["frame"]) for f in frames)
+    jobs = min(PROOF_SET_MAX_JOBS, len(frames))
+    run_ids = dispatch_stills_parallel(comp, frames_arg, jobs=jobs)
+    out_proof = os.path.join("out", "qa", slug, "proof-stills")
+    if os.path.isdir(out_proof):
+        for stale in os.listdir(out_proof):
+            sp = os.path.join(out_proof, stale)
+            if stale.endswith((".jpg", ".png")) or stale.startswith("_stage_"):
+                if os.path.isdir(sp):
+                    shutil.rmtree(sp, ignore_errors=True)
+                else:
+                    os.remove(sp)
+    os.makedirs(out_proof, exist_ok=True)
+    seen_files: dict[str, str] = {}
+    for run_id in run_ids:
+        stage_dir = os.path.join(out_proof, f"_stage_{run_id}")
+        os.makedirs(stage_dir, exist_ok=True)
+        run(["gh", "run", "download", run_id, "-n", "stills", "-D", stage_dir])
+        for fname in sorted(os.listdir(stage_dir)):
+            src_p = os.path.join(stage_dir, fname)
+            if not os.path.isfile(src_p):
+                continue
+            if fname in seen_files:
+                raise RuntimeError(
+                    f"[PROOF_STILLS_DOWNLOAD_COLLISION] '{fname}' returned by both run {seen_files[fname]} and {run_id}"
+                )
+            seen_files[fname] = str(run_id)
+            shutil.move(src_p, os.path.join(out_proof, fname))
+        shutil.rmtree(stage_dir, ignore_errors=True)
+    print(f"[PROOF_STILLS ASSEMBLED] {len(seen_files)} file(s) downloaded cleanly from {len(run_ids)} run(s) -> {out_proof}", flush=True)
+    run([sys.executable, "scripts/qa_stills.py", out_proof])
+    # Cek kelengkapan proof set (checkProofSetCompleteness via decideRender
+    # di proof_set.mjs). --dry-ok hanya bila preflight HIJAU (bukan waived):
+    # dryOk yang bohong akan menulis proof_set_trigger.json hijau palsu.
+    # Bila decideRender MENGIZINKAN, proof_set_trigger.json ditulis DI SINI
+    # (oleh proof_set.mjs) dan dibaca --stage render nanti.
+    checklist_path = os.path.join("out", "qa", slug, "stills_checklist.json")
+    if not os.path.exists(checklist_path):
+        print(f"[PROOF_SET_CHECKLIST_TODO] {checklist_path} belum ada — cek kelengkapan proof set "
+              "(checkProofSetCompleteness) baru bisa jalan setelah checklist di-init + diisi dari proof stills ini; "
+              "gate kerasnya di --stage render.", flush=True)
+    else:
+        cmd = ["node", "scripts/proof_set.mjs", "--slug", slug, "--checklist", checklist_path]
+        if not preflight_waived:
+            cmd.append("--dry-ok")
+        res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        if res.stdout.strip():
+            print(res.stdout, end="", flush=True)
+        if res.stderr.strip():
+            print(res.stderr, end="", flush=True)
+        print(f"[PROOF_SET_CHECKLIST] proof_set.mjs --checklist exit {res.returncode} (advisory di stage proof-stills; "
+              "bukan gate — gate kerasnya di --stage render)", flush=True)
+    print(f"[PROOF_STILLS READY] proof set: {ps_path} | stills: {out_proof}", flush=True)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -960,7 +1148,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--slug", default=None)
     ap.add_argument("--comp", default=None)
-    ap.add_argument("--stage", choices=["preflight", "stills", "render", "all", "lab-stills", "clip", "render-bench"], default="preflight")
+    ap.add_argument("--stage", choices=["preflight", "stills", "proof-stills", "render", "all", "lab-stills", "clip", "render-bench"], default="preflight")
     ap.add_argument("--lab", default=None, help="style-lab id (docs/style_lab/<lab>/lab.json) for --stage lab-stills|clip")
     ap.add_argument("--sweep", default=None, help="lab-stills: repo path to a sweep JSON (L167)")
     ap.add_argument("--scale", default="0.5", help="lab stages: render scale (default 0.5 = like the reference)")
@@ -1062,39 +1250,61 @@ def main():
              "--slug", args.slug, "--out", checklist_path])
         print(f"[STILLS READY] QA passed | stills: {out_stills} | grid: {sheet_out} | checklist: {checklist_path}", flush=True)
 
+    if args.stage == "proof-stills":
+        # Fase 0 (P3): hanya 9-12 frame kunci via proof_set.mjs, 1-2 job
+        # cloud (bukan 6). Preflight sudah jalan di atas (dry verification
+        # hijau dulu, baru proof set dipilih). "all" TIDAK memasukkan
+        # proof-stills — "all" tetap stills penuh + render.
+        proof_stills(args.slug, args.comp, args.ref, preflight_waived=preflight_waived)
+
     if args.stage in ("render", "all"):
-        # S7 (L075): the stills checklist is a HARD gate before the
-        # 20-shard render — it must exist, be complete (every check has a
-        # verdict + verifying frame), and be green (no FAIL verdicts).
-        # A FAIL verdict means: fix round, re-still, update the verdict.
-        # USER OVERRIDE (2026-12-08): --user-override carrying the user's
-        # own words lets the render proceed with a RED checklist, ONLY on
-        # the user's explicit order. The override + the red state are
-        # recorded in render_trigger.json (checklist_green stays False
-        # there); the workflow input must still be "true" or its
-        # checklist-gate job refuses the run. Never use this to silently
-        # bypass the gate — the trigger log is the audit trail.
-        checklist_path = os.path.join("out", "qa", args.slug, "stills_checklist.json")
-        if not os.path.exists(checklist_path):
+        # S7 (L075) + Fase 0 (P3 proof set): DUA jalur menuju render.
+        # JALUR BARU (proof set): out/qa/<slug>/proof_set_trigger.json hijau
+        # (dry hijau + proof set lengkap + semua PASS, tanpa override —
+        # ditulis scripts/proof_set.mjs decideRender()) DAN preflight hijau
+        # (bukan waived). JALUR LAMA (fallback, tetap ada): stills
+        # checklist penuh hijau. Keduanya TIDAK menghapus edu-cutaway frame
+        # gate di bawah. --user-override tetap escape hatch seperti dulu.
+        qa_dir = os.path.join("out", "qa", args.slug)
+        checklist_path = os.path.join(qa_dir, "stills_checklist.json")
+        proof_set_green, proof_set_record = read_proof_set_trigger(args.slug)
+        if proof_set_green and preflight_waived:
+            print("[PROOF_SET_NOT_GREEN] proof_set_trigger.json hijau tapi preflight di-WAIVE (bukan hijau) -> jalur proof-set TIDAK berlaku; fallback ke checklist lama / override", flush=True)
+            proof_set_green = False
+        chk_green = False
+        chk = None
+        if os.path.exists(checklist_path):
+            chk = run(["node", "scripts/qa_stills_checklist.mjs", "check", checklist_path,
+                       "--stills-dir", os.path.join("out", "qa", args.slug, "stills")], check=False)
+            chk_green = chk.returncode == 0
+        elif not proof_set_green:
             raise RuntimeError(
                 f"Stills checklist missing: {checklist_path} — run the stills stage and fill one verdict + frame per check "
-                f"(scripts/qa_stills_checklist.mjs) before rendering"
+                f"(scripts/qa_stills_checklist.mjs) before rendering, or render via the proof-set path "
+                f"(proof_set_trigger.json hijau: node scripts/proof_set.mjs --slug {args.slug} --checklist <path> --dry-ok)"
             )
-        chk = run(["node", "scripts/qa_stills_checklist.mjs", "check", checklist_path,
-                   "--stills-dir", os.path.join("out", "qa", args.slug, "stills")], check=False)
-        if chk.returncode != 0 and not args.user_override:
+        if not proof_set_green and not chk_green and not args.user_override:
             raise RuntimeError(
-                f"Stills checklist NOT GREEN (qa_stills_checklist.mjs check exit {chk.returncode}) — fix round, re-still, update the verdicts, or render only on the user's explicit --user-override order"
+                f"Stills checklist NOT GREEN (qa_stills_checklist.mjs check exit {chk.returncode if chk is not None else 'n/a'}) "
+                "and no green proof_set_trigger.json — fix round, re-still, update the verdicts, or render only on the user's explicit --user-override order"
             )
-        if chk.returncode != 0:
+        if proof_set_green:
+            print(f"[PROOF_SET_GREEN] proof_set_trigger.json hijau ({len(proof_set_record.get('proofSetFrames', []))} frame) -> render diizinkan via jalur proof-set", flush=True)
+        elif not chk_green:
             print(f"[CHECKLIST_NOT_GREEN] checklist has FAIL verdicts (exit {chk.returncode}) -> USER OVERRIDE: {args.user_override!r}", flush=True)
         # Edu-cutaway frame gate (L-MUS-046, P4): the stills exist now, so
         # the cutaway text is measured on real pixels — contrast, occlusion
         # and readable-hold seconds. A failing cutaway blocks the render
         # like a red checklist, with the same user-override escape
-        # (recorded in render_trigger.json below).
+        # (recorded in render_trigger.json below). Frame dir: stills penuh
+        # bila ada, else proof-stills (proof set SELALU memuat frame
+        # cutaway, jadi gate tetap diukur di piksel nyata — gate-nya
+        # sendiri tidak berubah, hanya sumber pikselnya).
+        edu_frames_dir = os.path.join(qa_dir, "stills")
+        if not os.path.isdir(edu_frames_dir):
+            edu_frames_dir = os.path.join(qa_dir, "proof-stills")
         edu_frames = run(["node", "scripts/qa_edu_cutaway.mjs", args.slug, "--frames",
-                          os.path.join("out", "qa", args.slug, "stills")], check=False)
+                          edu_frames_dir], check=False)
         edu_frames_green = edu_frames.returncode == 0
         if not edu_frames_green and not args.user_override:
             raise RuntimeError(
@@ -1102,12 +1312,19 @@ def main():
             )
         if not edu_frames_green:
             print(f"[EDU_CUTAWAY_NOT_GREEN] frame gate failed (exit {edu_frames.returncode}) -> USER OVERRIDE: {args.user_override!r}", flush=True)
-        # L131 (task G): the checklist check above is the ONLY path that
-        # may set checklist_green=true. The workflow's checklist-gate job
-        # fails any direct dispatch that leaves it false. Record the
-        # trigger (via / run_id / checklist state / timestamp) so every
-        # render's provenance is auditable in the repo.
-        qa_dir = os.path.join("out", "qa", args.slug)
+        # L131 (task G) + Fase 0 (P3): the checklist check above OR the
+        # proof-set check above are the ONLY paths that may set the
+        # workflow's checklist_green input "true". The workflow's
+        # checklist-gate job fails any direct dispatch that leaves it
+        # false. Record the trigger (via / run_id / checklist + proof-set
+        # state / timestamp) so every render's provenance is auditable in
+        # the repo. USER OVERRIDE (2026-12-08): --user-override carrying
+        # the user's own words lets the render proceed with a RED checklist
+        # (and a red edu-cutaway gate), ONLY on the user's explicit order.
+        # The override + the red state are recorded in render_trigger.json
+        # (checklist_green / proof_set_green stay False there). Never use
+        # this to silently bypass the gate — the trigger log is the audit
+        # trail.
         trigger_log = os.path.join(qa_dir, "render_trigger.json")
         os.makedirs(qa_dir, exist_ok=True)
         trigger = {
@@ -1115,9 +1332,13 @@ def main():
             "slug": args.slug,
             "comp": args.comp,
             "checklist_path": checklist_path,
-            "checklist_green": chk.returncode == 0,
+            "checklist_green": chk_green,
+            "proof_set_green": proof_set_green,
+            "proof_set_trigger_path": os.path.join(qa_dir, PROOF_SET_TRIGGER_JSON) if proof_set_green else None,
+            "via_proof_set": proof_set_green,
             "edu_cutaway_frames_green": edu_frames_green,
-            "user_override": args.user_override if chk.returncode != 0 else None,
+            "edu_cutaway_frames_dir": edu_frames_dir,
+            "user_override": args.user_override if (not chk_green and not proof_set_green) else None,
             "preflight_waived": preflight_waived,
             "preflight_override": args.user_override if preflight_waived else None,
             "checklist_checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -1142,7 +1363,12 @@ def main():
         trigger["run_id"] = run_id
         with open(trigger_log, "w", encoding="utf-8") as fh:
             json.dump(trigger, fh, indent=2)
-        state = "checklist green" if chk.returncode == 0 else f"USER OVERRIDE ({args.user_override!r}), checklist NOT green"
+        if proof_set_green:
+            state = "proof-set green"
+        elif chk_green:
+            state = "checklist green"
+        else:
+            state = f"USER OVERRIDE ({args.user_override!r}), checklist NOT green"
         print(f"[RENDER TRIGGER] [CHECKLIST_BYPASS] {trigger_log} (via check_and_render.py, {state}, run_id={run_id})", flush=True)
         out_dir = os.path.join("out", "final", args.slug)
         os.makedirs(out_dir, exist_ok=True)

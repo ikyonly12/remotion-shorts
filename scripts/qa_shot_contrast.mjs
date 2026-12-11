@@ -49,7 +49,10 @@ const angDiff = (a, b) => {
   return d > 180 ? 360 - d : d;
 };
 
-/** Camera descriptor: framing width at the subject, azimuth / elevation around it. */
+/** Camera descriptor: framing width at the subject, azimuth / elevation around it.
+ *  `roll` is reported in DEGREES — the production camera carries it in RADIANS
+ *  (see src/core/camera.ts: `rollDeg * Math.PI / 180`), so it is converted here;
+ *  comparing raw radians against the 6-degree floor (E-2) could never clear. */
 export function describe(cam) {
   const d = sub(cam.pos, cam.look);
   const dist = Math.max(1e-3, len(d));
@@ -58,7 +61,7 @@ export function describe(cam) {
     width: 2 * dist * Math.tan((fov / 2) / RAD),
     az: Math.atan2(d[0], d[2]) * RAD,
     el: Math.atan2(d[1], Math.hypot(d[0], d[2])) * RAD,
-    roll: cam.roll ?? 0,
+    roll: (cam.roll ?? 0) * RAD,
     look: cam.look,
   };
 }
@@ -222,8 +225,12 @@ function selfTest() {
   assert(contrast(base, { ...base, pos: [0, 4.6, 3.2] }).clears.includes("tilt"), "high angle is distinct by tilt");
   // same position, camera swings to another subject: aim
   assert(contrast(base, { ...base, look: [3.5, 1.4, 0] }).clears.includes("aim"), "pointing elsewhere is distinct by aim");
-  // dutch roll
-  assert(contrast(base, { ...base, roll: 9 }).clears.includes("roll"), "dutch roll counts");
+  // dutch roll — production roll is in RADIANS (0.157 rad = 9°)
+  assert(contrast(base, { ...base, roll: 0.157 }).clears.includes("roll"), "dutch roll counts");
+  // E-2 regression: 0.122 rad is a real 7° dutch — it MUST clear the 6° floor
+  // (before the fix the raw radian value 0.122 was compared against 6 and never cleared)
+  assert(contrast(base, { ...base, roll: 0.122 }).clears.includes("roll"), "0.122 rad (7 deg) roll must clear");
+  assert(!contrast(base, { ...base, roll: 0.05 }).clears.includes("roll"), "0.05 rad (2.9 deg) roll must not clear");
   // wrap-around of the azimuth (350° vs 10° is 20°, not 340°)
   assert(angDiff(350, 10) === 20, "azimuth wraps");
   // fov change alone changes framing width: 40 -> 62 at same distance is x1.6

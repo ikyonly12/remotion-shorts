@@ -8,7 +8,11 @@
  * exact defect classes found in cloud stills QA R1-R2 + final-video QA R1 of
  * ep07 BEFORE any cloud render.
  * CALIBRATION (validated against all 8 delivered episodes): G1, G3-combo,
- * G9, G10 and G11 are hard FAILs. G1 flags a logic error (fake drift on a
+ * G9 and G10 are hard FAILs. G11 v2's head-BOX check is WARN (2026-12-11
+ * calibration: mass false positives on R2-PASS shots — the 1.34 m union
+ * box cannot fit a tight MCU; see the G11 header comment); only G11's
+ * head-BEHIND-camera check (centre point, box-independent) stays a hard
+ * FAIL. G1 flags a logic error (fake drift on a
  * stationary actor). G3-combo (tight end fov + big pull) crops the face at
  * u=1 — a structural defect, not a nuance (L131: it was a warning and the
  * face crop shipped anyway). Numeric framing floors (macro distance, OTS
@@ -19,9 +23,13 @@
  * the build agent to verify the exact frame in stills instead of guessing.
  * G11 (L131) is geometric, not numeric: it executes the story's own
  * camera evaluator and projects the speaker's HEAD BOX (not a single
- * point, not a distance number) at u=0/0.5/1 — the L027 rule as
+ * point, not a distance number) at u=0/0.25/0.5/0.75/1 — the L027 rule as
  * CORRECTED (dist alone never guaranteed a whole head in frame:
  * hampir-menang S10/S17 at dist 2.8 shipped with 0% face visible).
+ * G11 v2 adds a pose-uncertainty band on head height ([headHeight -
+ * 0.45, headHeight + 0.25]) and a +0.15 m headwear allowance above the
+ * crown for peci / caping / hijab (outfit read from the episode's
+ * world.ts OUTFIT_* consts).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -255,7 +263,7 @@ for (const body of callBlock("overShoulderShot")) {
 for (const cb of callBlockAt("speakerCloseShot")) {
   const dist = numOpt(cb.body, "dist", 2.2);
   if (dist < 2.4) {
-    warn(`Shot ${cb.shot ?? "?"}: speakerCloseShot dist=${dist}m — a close MCU risks cropping the face / cutting the hat (ep07: dist 2.2). G11 enforces the corrected rule geometrically (head box at u=0/0.5/1); dist >= 2.4 alone does NOT prove the head fits. [L027]`);
+    warn(`Shot ${cb.shot ?? "?"}: speakerCloseShot dist=${dist}m — a close MCU risks cropping the face / cutting the hat (ep07: dist 2.2). G11 v2 checks the corrected rule geometrically (head box at u=0/0.25/0.5/0.75/1, WARN during v2 calibration); dist >= 2.4 alone does NOT prove the head fits. [L027]`);
   }
 }
 
@@ -440,15 +448,49 @@ const shotLights = [...txt.matchAll(/\{\s*id:\s*(\d+)[^}]*?light:\s*"(\w+)"/g)].
 }
 
 
-// G11 [L131] GEOMETRIC HEAD-BOX CHECK (the L027 rule as CORRECTED):
-// execute the story's own camera evaluator, sample u=0/0.5/1, and project
-// the SHOT SUBJECT's HEAD BOX (eyes +/-0.11 m lateral, crown +0.27 m,
-// chin -0.22 m around the head point) to NDC with the REAL projectNdc
-// from src/core/propContract.ts. A numeric dist can never prove a whole
-// head in frame (hampir-menang S10/S17: dist 2.8, 0% face visible — the
-// camera sat behind the counter side panel). FAIL [CAMERA_HEAD_CROP] if
-// any head-box corner leaves |ndc| <= 0.98 or goes behind the camera at
+// G11 [L131] GEOMETRIC HEAD-BOX CHECK v2 (the L027 rule as CORRECTED):
+// execute the story's own camera evaluator, sample u=0/0.25/0.5/0.75/1,
+// and project the SHOT SUBJECT's HEAD BOX (eyes +/-0.11 m lateral,
+// crown +0.27 m, chin -0.22 m around the head point) to NDC with the REAL
+// projectNdc from src/core/propContract.ts. A numeric dist can never prove
+// a whole head in frame (hampir-menang S10/S17: dist 2.8, 0% face visible
+// — the camera sat behind the counter side panel). FAIL [CAMERA_HEAD_CROP]
+// if any head-box corner leaves |ndc| <= 0.98 or goes behind the camera at
 // any sampled u.
+// v2 vs v1: (a) POSE-UNCERTAINTY BAND — the drawn head height is not the
+// declared headHeight: kneel/crouch/lean drops it, stretch raises it, so
+// the box spans [headHeight - 0.45, headHeight + 0.25]: crown at
+// headY + 0.27 + 0.25, chin at headY - 0.22 - 0.45. (b) HEADWEAR
+// ALLOWANCE — +0.15 m above the crown when the subject's outfit wears
+// peci / caping / hijab (outfits live in the episode's world.ts as
+// OUTFIT_<ACTOR> consts with a `hat:` field — breakdown.ts actors carry
+// no outfit, so G11 text-scans world.ts; a spread `...OUTFIT_X` inherits
+// X's hat; an actor-level `outfit.hat` / `hat` field on the beat actor,
+// when present, wins). (c) SAMPLING u = 0 / 0.25 / 0.5 / 0.75 / 1
+// (was 0 / 0.5 / 1) so a mid-shot drift out of frame is caught.
+// CALIBRATION (2026-12-11, Fase 0 builder 7) — v2 as FAIL produced MASS
+// FALSE POSITIVES, so the box check is WARN until recalibrated (the
+// head-behind-camera check below stays FAIL: it uses the centre point,
+// not the box). rombongan-gelap-subuh-v2 R2 (97 checks, 0 incomplete):
+// v2 FAILED 4 shots / 16 entries — S4 (R2 hero_visible FAIL, but v2
+// fails on the TOP/crown while R2's defect was chin-cut + subtitle over
+// the eyes, i.e. a different defect), S13, S17, S20 (all R2 all-pass,
+// ndc.y up to 1.22 — FALSE POSITIVES). biji-kurma-yang-tumbuh (shipped
+// MP4, checklist all NULL so no R2 anchor): v2 FAILED 6 shots / 27
+// entries — S6, S10, S14, S16, S22, S27. Decomposition (diagnostic
+// /tmp/g11diag.mjs, top-corner |ndc.y|, limit 0.98): the REAL crown
+// (v1 +0.27) sits at 0.48–0.65, +headwear only (+0.42) at 0.65–0.88,
+// +band only (+0.52) at 0.76–1.03 (borderline), v2 full (+0.67) at
+// 0.93–1.26. The v2 union box is 1.34 m tall (crown +0.67 / chin -0.67
+// around the head point) — it cannot fit an intentional tight MCU at
+// 1.7–2.2 m, and the +0.25 stretch never co-occurs with the -0.45
+// crouch in one frame. Do NOT silently loosen the band: recalibration
+// (e.g. band keyed to the beat's actual pose/mode, or a tighter limit)
+// is a follow-up decision for the parent/coordinator. SEPARATE COVERAGE
+// GAP (not calibration): v2 R2 S10's REAL peci crop ("ujung atas peci
+// Pak RT terpotong tepi atas frame") is invisible to G11 v1 AND v2 —
+// SHOT_BEATS maps S10 to beat 6, whose speaking/passive actors do not
+// include pak_rt, so G11 skips the shot entirely.
 // SUBJECT, not speaker: the checked actor is SHOTS[].subject — the beat's
 // speakingActor may be a voiceover for a prop shot (hampir-menang S6/S7:
 // subject = papan_skor, speaker Bagas speaks off-camera; checking him
@@ -486,6 +528,42 @@ try {
       const l = Math.hypot(a[0], a[1], a[2]) || 1;
       return [a[0] / l, a[1] / l, a[2] / l];
     };
+    // G11 v2 headwear: outfits live in the episode's world.ts as
+    // OUTFIT_<ACTOR> consts with `hat: "peci" | "caping" | "hijab" | ...`.
+    // Text-scan only (never import world.ts: it pulls the whole Three.js
+    // scene graph). A spread `...OUTFIT_X` inherits X's hat.
+    const HEADWEAR_HATS = new Set(["peci", "caping", "hijab"]);
+    const normId = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+    const headwearByActor = new Map(); // normalized OUTFIT suffix -> hat
+    const worldPath = path.join(path.dirname(path.resolve(arg)), "world.ts");
+    if (fs.existsSync(worldPath)) {
+      const wTxt = fs.readFileSync(worldPath, "utf8");
+      const rawHats = new Map();
+      const spreads = new Map();
+      for (const m of wTxt.matchAll(/const\s+(OUTFIT_[A-Z0-9_]+)\s*=\s*\{([\s\S]*?)\n\};/g)) {
+        const hatM = m[2].match(/hat:\s*["']([^"']+)["']/);
+        if (hatM) rawHats.set(m[1], hatM[1]);
+        const spreadM = m[2].match(/\.\.\.(OUTFIT_[A-Z0-9_]+)/);
+        if (spreadM) spreads.set(m[1], spreadM[1]);
+      }
+      for (const [name, hat] of rawHats) headwearByActor.set(normId(name.replace(/^OUTFIT_/, "")), hat);
+      for (const [name, base] of spreads) {
+        if (!headwearByActor.has(normId(name.replace(/^OUTFIT_/, ""))) && rawHats.has(base)) {
+          headwearByActor.set(normId(name.replace(/^OUTFIT_/, "")), rawHats.get(base));
+        }
+      }
+    }
+    const actorHasHeadwear = (actor) => {
+      const hat = actor?.outfit?.hat ?? actor?.hat ?? null;
+      if (typeof hat === "string") return HEADWEAR_HATS.has(hat);
+      if (!actor?.id) return false;
+      const id = normId(actor.id);
+      for (const [key, hat] of headwearByActor) {
+        if (!HEADWEAR_HATS.has(hat)) continue;
+        if (id === key || id.startsWith(key) || key.startsWith(id)) return true;
+      }
+      return false;
+    };
     const beatById = new Map(beats.map((b) => [b.id, b]));
     for (const sh of shots) {
       const beat = beatById.get(shotBeats[sh.id]);
@@ -497,8 +575,14 @@ try {
       if (!actor) continue; // prop/scene subject — not a framing check
       const headY = actor.pos[1] + (actor.headHeight ?? 1.48);
       const head = [actor.pos[0], headY, actor.pos[2]];
+      // G11 v2 head box: pose-uncertainty band [headHeight - 0.45,
+      // headHeight + 0.25] around the declared head point, plus +0.15 m
+      // headwear allowance above the crown for peci / caping / hijab.
+      const hasHeadwear = actorHasHeadwear(actor);
+      const topDy = 0.27 + 0.25 + (hasHeadwear ? 0.15 : 0);
+      const botDy = -0.22 - 0.45;
       const span = Math.max(1, sh.b - sh.a);
-      const frames = [...new Set([sh.a, Math.floor((sh.a + sh.b) / 2), Math.max(sh.a, sh.b - 1)])];
+      const frames = [...new Set([sh.a, Math.round(sh.a + 0.25 * span), Math.floor((sh.a + sh.b) / 2), Math.round(sh.a + 0.75 * span), Math.max(sh.a, sh.b - 1)])];
       for (const f of frames) {
         let cam = null;
         try {
@@ -511,7 +595,7 @@ try {
         if (Math.hypot(right[0], right[1], right[2]) < 0.5) right = [1, 0, 0];
         const corners = [];
         for (const sgn of [-1, 1]) {
-          for (const dy of [0.27, -0.22]) {
+          for (const dy of [topDy, botDy]) {
             corners.push([head[0] + right[0] * 0.11 * sgn, head[1] + dy, head[2] + right[2] * 0.11 * sgn]);
           }
         }
@@ -525,7 +609,11 @@ try {
           }
         }
         if (worst) {
-          fail(`[CAMERA_HEAD_CROP] Shot ${sh.id} (u=${u}, f=${f}): subject '${actor.id}' head box leaves the frame — corner ndc=(${worst.x.toFixed(2)}, ${worst.y.toFixed(2)}) inFront=${worst.inFront} (limit |ndc| <= 0.98). The head is cropped at this frame even though the dist number may look fine; re-aim / widen / move the camera so the WHOLE head (crown to chin, both eyes) stays in frame at u=0, 0.5 and 1. [L131]`);
+          // G11 v2 box check is WARN, not FAIL: calibration (see header
+          // comment) showed mass false positives on R2-PASS shots — the
+          // 1.34 m union box cannot fit an intentional tight MCU. The
+          // head-behind-camera check below stays a hard FAIL.
+          warn(`[CAMERA_HEAD_CROP] Shot ${sh.id} (u=${u}, f=${f}): subject '${actor.id}' head box leaves the frame — corner ndc=(${worst.x.toFixed(2)}, ${worst.y.toFixed(2)}) inFront=${worst.inFront} (limit |ndc| <= 0.98). Head box v2: crown +${topDy.toFixed(2)} m / chin ${botDy.toFixed(2)} m around headHeight ${actor.headHeight ?? 1.48} (pose band + headwear ${hasHeadwear ? "+0.15 m" : "none"}). WARN during v2 calibration — verify in stills whether the real head/hat is cropped; do not treat this as a render blocker until the band is recalibrated. [L131]`);
         } else if (!centreNdc.inFront) {
           fail(`[CAMERA_HEAD_CROP] Shot ${sh.id} (u=${u}, f=${f}): subject '${actor.id}' head is BEHIND the camera. [L131]`);
         }

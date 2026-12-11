@@ -21,12 +21,20 @@
  * cited still files exist or that a frame lies inside its shot's range
  * — that stays with `qa_stills_checklist.mjs check`.
  *
+ * The CLI / exported `runCli(argv)` additionally requires GREEN for
+ * exit 0: a complete checklist with open fail verdicts still exits 1,
+ * because preflight must not render while findings are uncleared.
+ * `auditChecklist` stays the pure completeness audit; `runCli` is the
+ * preflight-facing entry point (same argv convention as
+ * `qa_camera.mjs`: args after the script name).
+ *
  * Usage (run from the repo root):
  *   node scripts/qa_checklist_complete.mjs out/qa/<slug>/stills_checklist.json
  *   node scripts/qa_checklist_complete.mjs --slug <slug>
  *   node scripts/qa_checklist_complete.mjs --self-test
  *
- * Exit codes: 0 = complete, 1 = incomplete (FAIL), 2 = usage / IO error.
+ * Exit codes: 0 = complete AND green (no fail verdicts), 1 = incomplete
+ * (NULL / unfilled) or any fail verdict, 2 = usage / IO error.
  *
  * Self-test fixture: scripts/fixtures/fixture-interim-29null.json
  * (reconstruction of the v2 interim state with 29 NULL verdicts — see
@@ -189,17 +197,16 @@ function selfTest() {
   check("29-NULL interim: exactly 29 incomplete", r29.incomplete.length === 29);
   check("29-NULL interim: all 29 are 'no verdict'", r29.incomplete.every((p) => p.reason.startsWith("no verdict")));
 
-  // CLI end-to-end on real files in tmp.
+  // CLI end-to-end on real files in tmp (via the exported runCli,
+  // argv = args after the script name, same convention as qa_camera).
   const write = (obj, name) => { const f = path.join(tmp, name); fs.writeFileSync(f, JSON.stringify(obj), "utf8"); return f; };
-  const completeFile = write(mk([pass("text_readable"), na("lot_access", "n/a reason")], [pass("hero_visible"), fail("subject_visible")]), "complete.json");
+  const greenFile = write(mk([pass("text_readable"), na("lot_access", "n/a reason")], [pass("hero_visible")]), "green.json");
+  const mixedFile = write(mk([pass("text_readable"), na("lot_access", "n/a reason")], [pass("hero_visible"), fail("subject_visible")]), "mixed.json");
   const nullFile = write(interim, "interim.json");
-  const runCli = (file) => {
-    const data = readChecklist(file);
-    return data ? printReport(auditChecklist(data)) : 2;
-  };
-  check("CLI: complete fixture exits 0", runCli(completeFile) === 0);
-  check("CLI: 29-NULL fixture exits 1", runCli(nullFile) === 1);
-  check("CLI: missing file exits 2", readChecklist(path.join(tmp, "nope.json")) === null);
+  check("CLI: complete+green fixture exits 0", runCli([greenFile]) === 0);
+  check("CLI: complete but NOT GREEN (fail verdict) exits 1", runCli([mixedFile]) === 1);
+  check("CLI: 29-NULL fixture exits 1", runCli([nullFile]) === 1);
+  check("CLI: missing file exits 2", runCli([path.join(tmp, "nope.json")]) === 2);
 
   fs.rmSync(tmp, { recursive: true, force: true });
   if (failures > 0) {
@@ -210,21 +217,48 @@ function selfTest() {
   return 0;
 }
 
-function main(argv) {
-  const args = argv.slice(2);
-  if (args.includes("--self-test")) return selfTest();
-  if (args.includes("--help") || args.includes("-h")) {
+/**
+ * Preflight-facing entry point (exported for `preflight_unified.mjs`).
+ * argv = args after the script name (same convention as qa_camera.mjs).
+ * Exit 0 = checklist complete AND green (no fail verdicts);
+ * exit 1 = incomplete (NULL / unfilled) or any fail verdict;
+ * exit 2 = usage / IO error.
+ */
+export function runCli(argv = process.argv.slice(2)) {
+  if (argv.includes("--self-test")) return selfTest();
+  if (argv.includes("--help") || argv.includes("-h")) {
     console.log("usage: qa_checklist_complete.mjs <stills_checklist.json> | --slug <slug> | --self-test");
     return 0;
   }
-  const target = resolveTarget(args);
+  const target = resolveTarget(argv);
   if (target.error) {
     console.error(`[CHECKLIST_COMPLETE] ERROR — ${target.error}`);
     return 2;
   }
   const data = readChecklist(target.file);
   if (!data) return 2;
-  return printReport(auditChecklist(data));
+  const report = auditChecklist(data);
+  if (report.incomplete.length > 0) return printReport(report); // 1
+  if (report.counts.fail > 0) {
+    console.log(
+      `[CHECKLIST_COMPLETE] NOT GREEN — ${report.slug}: ${report.total} checks, 0 incomplete ` +
+        `but ${report.counts.fail} fail verdict(s) still open — clear the findings (fix round) before render.`,
+    );
+    return 1;
+  }
+  return printReport(report); // 0
 }
 
-process.exitCode = main(process.argv);
+function main(argv) {
+  return runCli(argv);
+}
+
+// Only run the CLI when invoked directly as a script — importing this
+// module (e.g. preflight_unified.mjs importing runCli) must NOT execute
+// main() with the importer's argv (same guard as qa_camera.mjs).
+if (
+  Boolean(process.argv[1]) &&
+  path.basename(process.argv[1]).toLowerCase() === "qa_checklist_complete.mjs"
+) {
+  process.exitCode = main(process.argv.slice(2));
+}

@@ -1250,11 +1250,15 @@ function selfTest() {
 }
 
 // ── CLI ────────────────────────────────────────────────────────────────────
-
-function main() {
-  const args = process.argv.slice(2);
+// Exported `runCli(argv)` is what `scripts/preflight_unified.mjs` calls.
+// It returns the process exit code instead of calling process.exit, so
+// importing this module never kills the importer (same pattern as
+// qa_camera.mjs / qa_text_checks.mjs). The CLI below only runs when this
+// file is invoked directly as a script.
+export function runCli(argv = process.argv.slice(2)) {
+  const args = argv.slice();
   if (args.includes("--self-test")) {
-    process.exit(selfTest() ? 0 : 1);
+    return selfTest() ? 0 : 1;
   }
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   let dirs = [];
@@ -1272,7 +1276,7 @@ function main() {
     dirs = [fs.existsSync(path.join(target, "story.ts")) ? target : path.dirname(target)];
   } else {
     console.error("Usage: node scripts/qa_mystery.mjs <episode-dir> | --all | --self-test");
-    process.exit(2);
+    return 2;
   }
   let totalFail = 0;
   for (const dir of dirs) {
@@ -1282,10 +1286,15 @@ function main() {
       totalFail += printResults(path.basename(dir), results);
     } catch (err) {
       console.error(`[ERROR] ${dir}: ${err.message}`);
-      process.exit(2);
+      return 2;
     }
   }
-  process.exit(totalFail > 0 ? 1 : 0);
+  return totalFail > 0 ? 1 : 0;
 }
 
-main();
+if (
+  Boolean(process.argv[1]) &&
+  path.basename(process.argv[1]).toLowerCase() === "qa_mystery.mjs"
+) {
+  process.exit(runCli(process.argv.slice(2)));
+}

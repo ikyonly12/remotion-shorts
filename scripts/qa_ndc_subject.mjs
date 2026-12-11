@@ -782,19 +782,31 @@ function selfTest() {
 }
 
 // ---------------------------------------------------------------- CLI
-const args = process.argv.slice(2);
-const isSelfTest = args.includes("--self-test");
-if (isSelfTest) {
-  process.exit(selfTest());
+// Exported `runCli(argv)` is what `scripts/preflight_unified.mjs` calls.
+// It returns the process exit code instead of calling process.exit, so
+// importing this module never kills the importer (same pattern as
+// qa_camera.mjs). The CLI below only runs when this file is invoked
+// directly as a script.
+export function runCli(argv = process.argv.slice(2)) {
+  const args = argv.slice();
+  if (args.includes("--self-test")) return selfTest();
+  const promote = args.includes("--promote-to-fail") || PROMOTE;
+  const storyArg = args.find((a) => !a.startsWith("--"));
+  const storyPath = storyArg
+    ? path.resolve(storyArg)
+    : path.join(ROOT, "src/series/rombongan-gelap-subuh-v2/story.ts");
+  const res = runGate(storyPath, { promote });
+  console.log(`[NDC QA DONE] story=${path.relative(ROOT, storyPath)} warnings=${res.warnings} failures=${res.failures}`);
+  if (res.failures > 0) {
+    console.error(`[NDC QA FAIL] ${res.failures} hard gate(s) failed — fix story.ts / breakdown.ts before cloud render.`);
+    return 1;
+  }
+  return 0;
 }
-const storyArg = args.find((a) => !a.startsWith("--"));
-const storyPath = storyArg
-  ? path.resolve(storyArg)
-  : path.join(ROOT, "src/series/rombongan-gelap-subuh-v2/story.ts");
-const res = runGate(storyPath);
-console.log(`[NDC QA DONE] story=${path.relative(ROOT, storyPath)} warnings=${res.warnings} failures=${res.failures}`);
-if (res.failures > 0) {
-  console.error(`[NDC QA FAIL] ${res.failures} hard gate(s) failed — fix story.ts / breakdown.ts before cloud render.`);
-  process.exit(1);
+
+if (
+  Boolean(process.argv[1]) &&
+  path.basename(process.argv[1]).toLowerCase() === "qa_ndc_subject.mjs"
+) {
+  process.exit(runCli(process.argv.slice(2)));
 }
-process.exit(0);
