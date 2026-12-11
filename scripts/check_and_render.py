@@ -1296,7 +1296,7 @@ def main():
         if proof_set_green:
             print(f"[PROOF_SET_GREEN] proof_set_trigger.json hijau ({len(proof_set_record.get('proofSetFrames', []))} frame) -> render diizinkan via jalur proof-set", flush=True)
         elif not chk_green:
-            print(f"[CHECKLIST_NOT_GREEN] checklist has FAIL verdicts (exit {chk.returncode}) -> USER OVERRIDE: {args.user_override!r}", flush=True)
+            print(f"[CHECKLIST_NOT_GREEN] checklist has FAIL verdicts (exit {chk.returncode if chk is not None else 'missing'}) -> USER OVERRIDE: {args.user_override!r}", flush=True)
         # Edu-cutaway frame gate (L-MUS-046, P4): the stills exist now, so
         # the cutaway text is measured on real pixels — contrast, occlusion
         # and readable-hold seconds. A failing cutaway blocks the render
