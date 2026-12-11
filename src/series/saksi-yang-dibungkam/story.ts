@@ -1,24 +1,32 @@
-// Story timeline, 28 Camera Grammar v3.3 shots, DoF stops & zero kicks
+// Story timeline, 29 Camera Grammar v3.3 shots, DoF stops & zero kicks
 // for "Saksi yang Dibungkam" — EPISODE 4 season C "Anak yang Difitnah"
-// (saksi-yang-dibungkam, Fase 1, 2026-12-11). Hari 2 pagi: Adi mengetuk
-// pintu rumah anak kecil saksi; ibunya menarik anak itu masuk dan
-// melarang ikut campur; Bu Ratna menyuap anak lain untuk bersaksi
-// palsu ("bajunya merah") — dibantah foto HP warga (baju Adi BIRU);
-// kerupuk Adi dibuang ke selokan di depan matanya.
+// (saksi-yang-dibungkam, REGENERATE v6, 2026-12-11). Hari 2 pagi: Adi
+// mengetuk pintu rumah anak kecil saksi; ibunya menarik anak itu masuk
+// dan melarang ikut campur; Bu Ratna menyuap anak lain untuk bersaksi
+// palsu — BOHONGNYA SOAL WAKTU (v6): anak itu bilang Adi di dekat
+// kotak amal jam setengah enam sore, padahal Adi jam itu masih jualan
+// di warung; Kang Udin LIHAT Adi di warung jam itu tapi BELUM BERANI
+// bersaksi (takut tidak dipercaya, mantan pemabuk), jadi warga percaya
+// anak itu dulu — USAHA 1 GAGAL. Flashback SUNYI 1 detik (S19): Adi
+// berbaju BIRU di musala kemarin sore (replay visual Ep1), tanpa
+// narator, tanpa teks, tanpa pertanyaan, sekali saja. TIDAK ADA gambar
+// bukti di episode ini (v6: gambar di HP warga DIHAPUS TOTAL); kerupuk Adi
+// dibuang ke selokan di depan matanya.
 //
-// CERITA KANONIK v5 (jangan ubah — lihat src/series/anak-yang-difitnah/BIBLE.md):
+// CERITA KANONIK v6 (jangan ubah — lihat
+// ~/workspace/viral-kampung/season-C-shared-context.md):
 // Bu Ratna bendahara pengajian, sebenarnya yang ambil untuk tutup utang
 // arisan Rp500.000 — JUMLAH TIDAK DISEBUT di Ep1–Ep9, hanya Bu Ratna
 // yang tahu, dia kepleset sebut di Ep10. Saksi anak kecil lihat Bu Ratna
 // dari jendela musala (dia main petak umpet di balik jendela musala;
-// ibunya melarang ikut campur). Saksi palsu bilang baju merah, padahal
-// Adi pakai BIRU di Ep1 + foto warga. Bukti final: tasbih berinisial R
+// ibunya melarang ikut campur). Saksi palsu bohong soal WAKTU (jam
+// 17:30), BUKAN warna baju; TIDAK ADA gambar bukti; pertanyaan
+// soal warna baju Adi DIHAPUS. Bukti final: tasbih berinisial R
 // milik Bu Ratna + saksi anak kecil. Deadline: sidang warga Hari 3 jam
 // 19:00. Hanya 1 sidang final (Ep10); Ep8 rapat darurat, BUKAN sidang.
 // Ayah angkat Adi terancam diusir kontrakan (nunggak 2 bulan, ditanam
-// Ep2 — TIDAK disebut di episode ini). Kang Udin TIDAK muncul di
-// episode ini (brief v5 menang atas outline BIBLE §5 — lihat
-// script.md § Pertentangan).
+// Ep2 — TIDAK disebut di episode ini). Kang Udin MUNCUL di episode ini
+// (v6, BARU) tapi TANPA line — diam di ujung gang, menunduk, pergi.
 //
 // HOOK — DETIK 0-3 NOL TULISAN DI LAYAR (tuning v5): hook visual +
 // suara saja — Adi mengetuk pintu, "Kamu lihat kan kemarin sore?"
@@ -27,44 +35,48 @@
 // f0–90); pelanggaran = FAIL gate teks.
 //
 // TUNING v5 — 3 CELAH KONTRIBUSI PENONTON VIA VOICE (bukan teks):
-// (1) Narator (v3 id_male_doc), PENGECUALIAN RECALL eksplisit yang
-// dianjurkan — L12: "Baju Adi di episode 1 warna apa ya?" (menyuruh
-// penonton cek lagi Ep1 — bagus, bukan dilarang). (2) Adi
-// (id_male_casual), kalimat karakter — L14: "Foto ini buktinya apa
-// menurut kalian?" (3) Ibu saksi (id_female_ratna, direction ibu) —
-// L2: "Jangan ikut campur, Nak, nanti dimusuhi." DILARANG narator
-// membacakan deduksi penonton ("kok...?", "berarti...", "ternyata...",
-// "kalian sadar nggak...?", "ini artinya...") — narator di episode ini
-// HANYA fakta + celah terbuka; tidak ada satu pun kalimat deduksi.
+// (1) Ibu saksi (id_female_ratna, direction ibu), AWAL — L2: "Jangan
+// ikut campur, Nak, nanti dimusuhi." (2) Narator (v3 id_male_doc),
+// TENGAH, tebak — L13: "Jam setengah enam. Adi di warung, atau di
+// dekat kotak?" (dua klaim bertabrakan, tanpa deduksi). (3) Adi
+// (id_male_casual), AKHIR, pilih — L18: "Menurut kalian, Kang Udin
+// harus bicara, atau diam saja?" DILARANG narator membacakan deduksi
+// penonton ("kok...?", "berarti...", "ternyata...", "kalian sadar
+// nggak...?", "ini artinya...") — narator di episode ini HANYA fakta +
+// celah terbuka; tidak ada satu pun kalimat deduksi. TIDAK ADA recall
+// soal warna baju Adi (v6: pertanyaan itu DIHAPUS).
 //
 // MAKNA TERSIRAT (bukan dialog): pintu yang ditutup di depan Adi =
-// sistem yang menutup telinga sebelum mendengar; foto di HP warga =
-// kebenaran kecil yang tersimpan di saku orang biasa. Keduanya
-// disampaikan LEWAT GAMBAR (S8 pintu tertutup pelan, S20 macro foto
-// HP), bukan lewat narasi.
+// sistem yang menutup telinga sebelum mendengar; diamnya Kang Udin =
+// kebenaran yang sudah melihat tapi belum berani bersuara. Keduanya
+// disampaikan LEWAT GAMBAR (S8 pintu tertutup pelan, S20–S23 Kang Udin
+// di ujung gang, menunduk, pergi), bukan lewat narasi.
 //
 // STRUKTUR MISTERI (riset film-mystery-craft + diagnosis ep 5):
 // (1) Clue 1 terbaca (look → seen → react): pintu tertutup di depan
 // Adi (S8–S9, L6) + anak saksi mengintip dari jendela (S10, L7 —
 // dia main petak umpet di balik jendela musala kemarin, dia lihat
 // semuanya); (2) TEORI PERTAMA / klaim palsu diucapkan eksplisit
-// (L8 Bu Ratna menyuap anak lain: "bilang saja bajunya merah");
-// (3) tebakan salah DIBANTAH gambar DI SHOT YANG SAMA: foto HP warga
-// di S20 menunjukkan Adi berbaju BIRU — klaim "merah" (L8/L11)
-// runtuh di depan mata, tanpa narator yang menjelaskan; (4) CTA = 1
-// pertanyaan Adi (L18) yang menunjuk bukti yang sudah ada (foto HP),
-// tanpa fakta baru.
+// (L8 Bu Ratna menyuap anak lain: "bilang saja kamu lihat Adi dekat
+// kotak jam setengah enam sore"); (3) klaim palsu itu DIBANTAH OLEH
+// ADI (L10: "Jam setengah enam aku masih jualan di warung!") TAPI
+// bantahan itu TIDAK DIDUKUNG — satu-satunya yang melihat (Kang Udin,
+// L12) DIAM, jadi warga percaya anak yang disuap dulu (usaha 1 GAGAL);
+// (4) clue visual sunyi 1 detik (S19 flashback Adi BIRU di musala,
+// tanpa kata) — penonton connect sendiri, sekali saja; (5) CTA = 1
+// pertanyaan Adi (L18) yang menunjuk dilema yang sudah ada (Kang Udin
+// bicara atau diam), tanpa fakta baru.
 //
-// TIMING — RETIME FASE 2 (integrasi 2026-12-11, voice/retime.json):
-// words.json DRAF diganti RIIL (faster-whisper word timestamps atas
-// voice.wav take-1, 152 kata cocok 1:1 dgn lines.json), lalu voice
-// di-RESTITCH (pola retime.json penutup): tiap line dijangkar ke start
-// Fase 1-nya, timing intra-line dipertahankan, sisa jendela jadi jeda
-// visual di dalam shot. TOTAL tetap 2160f = 72,00 dtk @ 30fps; SHOTS +
-// DOF + BLUEPRINT matrix TIDAK BERUBAH. Voice riil 58,23 dtk, kata
-// terakhir berakhir f2084 (69,48 dtk), freeze S28 76f (2,53 dtk).
-// Mean shot 2,57 dtk (band channel 2,5–3,0). WPS riil 2,19 (span
-// restitched) / 2,61 (voice-only) — lihat [ACTING_WPS] di bawah.
+// TIMING — ESTIMASI FASE 1 v6 (2026-12-11, regenerate story):
+// TOTAL 2190f = 73,00 dtk @ 30fps; 29 shot; 163 kata. Narator 74 kata
+// @ ~2,6 kata/dtk ≈ 28,5 dtk; dialog 89 kata @ ~1,9 kata/dtk ≈ 46,8
+// dtk; flashback sunyi S19 30f (1,0 dtk); freeze akhir S29 121f
+// (4,03 dtk). Estimasi kasar dijumlah mentah ±75 dtk — voice RIIL
+// Fase 2 yang menentukan; TOTAL + SHOTS WAJIB di-retime dari
+// words.json RIIL (preseden Ep1–Ep10). words.json LAMA (152 kata v5)
+// SUDAH TIDAK COCOK dengan naskah v6 — voice engineer WAJIB
+// regenerate penuh. Mean shot 2,52 dtk (band channel 2,5–3,0).
+// WPS estimasi 163 / 73,0 = 2,23 — lihat [ACTING_WPS] di bawah.
 //
 // GEOMETRY — KOREKSI TERUKUR Fase 2 (replay seed 717830, integrasi
 // 2026-12-11): SitePlan roll Fase 2 (typology gang_padat_kota, seed
@@ -79,12 +91,13 @@
 // (x +2,8), ujung gang selatan terbuka (z -3,5).
 //
 // Scene taxonomy: `scene` = stagings — `gang_saksi` (SATU site:
-// gang + rumah saksi + selokan pagi, S1–S28). TIDAK ADA cutaway di
-// episode ini (tanpa dalil — beat agama mendarat di resolusi musim;
-// episode ini murni misteri + bantahan visual). Dissolves follow
-// Rule B: 12f on a scene/subject change, 8f where the subject stays.
-// No `cut` in Fase 1 (Fase 2 may convert where legal: same subject +
-// size/angle change + camera movement).
+// gang + rumah saksi + selokan pagi, S1–S29) + `musala_flashback`
+// (SATU shot insert S19: replay visual Ep1, 30f sunyi). TIDAK ADA
+// cutaway dalil di episode ini (tanpa dalil — beat agama mendarat di
+// resolusi musim; episode ini murni misteri + bantahan yang gagal).
+// Dissolves follow Rule B: 12f on a scene/subject change, 8f where
+// the subject stays. No `cut` in Fase 1 (Fase 2 may convert where
+// legal: same subject + size/angle change + camera movement).
 // Time: pagi, SATU mood golden pagi — DITANDAI cahaya, bukan timeJump.
 // Per-shot `light`: "golden" semua shot.
 // Light (ARAH CAHAYA — user 2026-12-09 22:46 WIB, standing rule):
@@ -94,9 +107,9 @@
 // close-up (residual ep 5: S15 close-up cuma glow) — verifikasi di
 // pre-viz/stills.
 // Cross-axis: S10/S11 kamera menghadap barat ke jendela/pintu +
-// S28 freeze difilm DARI UTARA menghadap SELATAN ke Adi (kamera
-// z -11,0, subjek z -8,5) — [NO_CROSS_AXIS] satisfied (koreksi terukur
-// Fase 2: 140 sample lain menghadap utara; S28 satu-satunya selatan).
+// S20/S22/S23 menghadap selatan ke ujung gang (Kang Udin) + S29 freeze
+// difilm DARI UTARA menghadap SELATAN ke Adi (kamera z -11,0, subjek
+// z -8,5) — [NO_CROSS_AXIS] satisfied.
 // Shot 1 (wide gang + Adi mengetuk pintu) BEDA dari S1 episode mana
 // pun — bukan copy-paste.
 // DoF: cInf DIKURANGI seperti ep 4/5/penutup/Ep1 (tren 0,63→0,69→
@@ -104,12 +117,13 @@
 // target ~0,45–0,55 jika metrik berskala linear dengan cInf; VERIFY at
 // pre-viz/stills (Fase 2), do not assume.
 // Camera families (CAMERA_ENTROPY, min 4) — 4 family TERDETEKSI gate
-// (v3.3 anti-laziness): macro (S13 uang jajan, S20 foto HP, S25 kerupuk
-// di selokan), speaker MCU/CU (S4–S7, S9, S11, S14–S15, S17–S19, S21,
-// S23, S26–S27 — speakerCloseShot + twoShotDialogue S12), over-shoulder
+// (v3.3 anti-laziness): macro (S13 uang jajan, S26 kerupuk di selokan),
+// speaker MCU/CU (S4–S7, S9, S11, S14–S15, S17–S18, S21–S22, S24,
+// S27–S28 — speakerCloseShot + twoShotDialogue S12), over-shoulder
 // (S2 pintu retak OTS Adi — overShoulderShot), foreground_frame /
-// parallax reveal / freeze (S28 CTA — parallaxRevealShot). Wides S1/S3/
-// S16/S22/S24 driftCam (bukan family gate, tapi variasi framing nyata).
+// parallax reveal / freeze (S29 CTA — parallaxRevealShot). Wides S1/S3/
+// S16/S20/S23 driftCam (bukan family gate, tapi variasi framing nyata).
+// Flashback S19 = insert sunyi 30f (bukan family gate).
 // Camera shake — NOL di episode ini (aturan user 2026-12-10 23:07 WIB):
 // KICKS = [] (lihat di bawah). Aturan umum baru: shake maksimal 2
 // detik dan HANYA di punch line — tapi episode ini NOL.
@@ -118,12 +132,13 @@
 //
 // TEKSTUR (aturan user 2026-12-10 13:17–13:19 WIB): SEMUA objek
 // terlihat WAJIB bertekstur jelas, tanpa kecuali — terutama pintu
-// rumah saksi (kayu bertekstur), gorden jendela, uang jajan, layar HP
-// + foto di dalamnya (bukan bidang putih flat), kerupuk di selokan
-// (tekstur renyah + air selokan bertekstur), keranjang anyaman Adi.
+// rumah saksi (kayu bertekstur), gorden jendela, uang jajan, kerupuk
+// di selokan (tekstur renyah + air selokan bertekstur), keranjang
+// anyaman Adi. TIDAK ADA HP/gambar bukti di episode ini (v6: dihapus).
 // Walk: Adi berjalan pendek dari pintu ke tengah gang (S14→S15,
 // OFF-SCREEN selama dissolve) — tidak ada stride/gait panjang yang
-// perlu di-cap.
+// perlu di-cap. Kang Udin pergi dari ujung gang (S23, OFF-SCREEN
+// selama dissolve).
 // SUARA: Narator id_male_doc (v3), Adi id_male_casual (v3), Bu Ratna
 // id_female_ratna (v3, voice_id ByhtTqAIWVBpr3VOqHjx, "Ratna –
 // Striking and Assured", female middle-aged, eleven_v3, stability
@@ -166,57 +181,55 @@ export const MYSTERY = {
   question:
     "Siapa yang mau bersaksi untuk Adi?",
   theoryFirst:
-    "Bajunya merah — anak yang disuap Bu Ratna (L8, S12–S13: 'Nak, bilang saja bajunya merah. Nanti ibu kasih jajan.').",
+    "Adi di dekat kotak jam setengah enam sore — anak yang disuap Bu Ratna (L8, S12–S13: 'Nak, bilang saja kamu lihat Adi dekat kotak jam setengah enam sore. Nanti ibu kasih jajan.').",
   clue1:
     "Pintu rumah saksi tertutup pelan di depan Adi (S8–S9 + L6) + anak saksi mengintip dari jendela (S10 + L7: kemarin main petak umpet di balik jendela musala, dia lihat semuanya).",
   clue2Reframe:
-    "Foto HP warga (S20 macro + L13): foto kemarin sore menunjukkan Adi berbaju BIRU di musala — klaim 'merah' dibaca ulang sebagai kesaksian yang dibeli, bukan yang dilihat.",
-  wrongGuess: "Bajunya merah — Adi yang dekat kotak (L8, S12–S13).",
+    "Kang Udin di ujung gang (S20 + L12): dia lihat Adi di warung jam itu — tapi dia diam. Bantahan Adi (L10: 'Jam setengah enam aku masih jualan di warung!') tidak didukung siapa pun, jadi klaim palsu soal waktu menang dulu; usaha 1 GAGAL.",
+  wrongGuess: "Adi di dekat kotak jam setengah enam sore (L8, S12–S13).",
   visibleRefutation:
-    "Di shot yang SAMA dengan klaim yang masih menggantung (S20, 3,5 dtk macro): layar HP menampilkan foto Adi berbaju BIRU di musala kemarin sore — penonton yang nonton Ep1 mengenali baju yang sama (Ep1 S10–S11); L12 narator sudah menyuruh penonton cek dulu ('Baju Adi di episode 1 warna apa ya?').",
+    "TIDAK ADA bantahan yang menang di episode ini. Yang ada: (a) bantahan lisan Adi (L10, S15–S16) yang diabaikan; (b) flashback SUNYI 1 detik (S19, 30f, tanpa kata): Adi berbaju BIRU di musala kemarin sore — penonton connect sendiri dengan Ep1, sekali saja, tanpa narator yang menjelaskan; (c) Kang Udin yang melihat tapi diam (S20–S23).",
   ctaQuestion:
-    "Kalau foto ini hilang, siapa yang percaya aku? (L18 Adi, S26–S27 — 1 pertanyaan, menunjuk bukti yang sudah ada: foto HP.)",
-  evidence: ["pintu_tertutup", "anak_di_jendela", "foto_hp_biru", "kerupuk_dibuang"],
+    "Menurut kalian, Kang Udin harus bicara, atau diam saja? (L18 Adi, S27–S28 — 1 pertanyaan, menunjuk dilema yang sudah ada: Kang Udin diam.)",
+  evidence: ["pintu_tertutup", "anak_di_jendela", "kesaksian_waktu_palsu", "kang_udin_diam", "flashback_biru_1dtk", "kerupuk_dibuang"],
 };
 
 // [ACTING_WPS] WAIVER — per-episode (alasan diajukan ke koordinator;
 // preseden ep 2–5 + remake + penutup + Ep1: waiver 2,10 / 2,28 / 2,26 /
-// 2,13 / 1,63 / 1,73 / 1,99). WPS RIIL 2,19 < 2,3 (152 kata / span
-// restitched 69,41 dtk; voice-only 2,61). Penyebabnya BUKAN narator
-// lambat — narator id_male_doc ~2,6 kata/dtk dan dialog v3 ~1,9
-// kata/dtk (sama seperti Ep1) — melainkan dialog emosional yang lambat
-// (ketukan gugup Adi, bisikan ibu yang menahan anak, pembelaan Adi yang
-// diteriakkan, pertanyaan sedih penutup) + jeda visual SENGAJA hasil
-// restitch (voice riil 58,23 dtk vs TOTAL 72,00 dtk — selisih dijembatani
-// jeda visual di dalam shot, bukan filler) + 2,3 dtk freeze akhir SENGAJA
-// (ruang tebak penonton, tuning v5). Menambah kata narasi filler supaya
-// WPS naik = telling-over-showing yang user kondem; memotong freeze akhir
-// = membatalkan ruang tebak penonton (tuning v5). Rekomendasi: TERIMA
-// waiver ini. Gate (scripts/qa_voice_acting.py) melaporkan WAIVED
-// dengan alasan ini, bukan PASS diam-diam; wps_min 2,3 di
-// config/voice_direction.json TIDAK diubah. Angka WPS FINAL diukur
-// dari words.json RIIL restitched (voice/retime.json).
+// 2,13 / 1,63 / 1,73 / 1,99). WPS ESTIMASI FASE 1 v6 2,23 < 2,3 (163
+// kata / TOTAL 73,00 dtk). Penyebabnya BUKAN narator lambat — narator
+// id_male_doc ~2,6 kata/dtk dan dialog v3 ~1,9 kata/dtk (sama seperti
+// Ep1) — melainkan dialog emosional yang lambat (ketukan gugup Adi,
+// bisikan ibu yang menahan anak, pembelaan Adi yang diteriakkan,
+// pertanyaan sedih penutup) + flashback sunyi S19 1,0 dtk SENGAJA +
+// 4,0 dtk freeze akhir SENGAJA (ruang tebak penonton, tuning v5).
+// Menambah kata narasi filler supaya WPS naik = telling-over-showing
+// yang user kondem; memotong freeze akhir = membatalkan ruang tebak
+// penonton (tuning v5). Rekomendasi: TERIMA waiver ini. Gate
+// (scripts/qa_voice_acting.py) melaporkan WAIVED dengan alasan ini,
+// bukan PASS diam-diam; wps_min 2,3 di config/voice_direction.json
+// TIDAK diubah. Angka WPS FINAL diukur dari words.json RIIL Fase 2
+// (voice engineer WAJIB perbarui angka ini — words.json v5 152 kata
+// sudah tidak cocok dengan naskah v6 163 kata).
 export const ACTING_WPS_WAIVER = {
-  reason: "Fase 2 Ep4 season C 2026-12-11. WPS riil 2,19 vs gate 2,3 — gap 0,11 (152 kata / span restitched 69,41 dtk; voice-only 2,61). Bukan narator lambat (id_male_doc ~2,6 kata/dtk, dialog v3 ~1,9 kata/dtk, sama seperti Ep1): dialog emosional lambat (ketukan gugup Adi, bisikan ibu, pembelaan Adi, pertanyaan sedih penutup) + jeda visual SENGAJA hasil restitch (voice riil 58,23 dtk vs TOTAL 72,00 dtk) + 2,3 dtk freeze akhir SENGAJA (ruang tebak penonton, tuning v5). Menambah kata filler = telling-over-showing; memangkas freeze = membatalkan celah kontribusi. Preseden ep 2 (2,10), ep 3 (2,28), ep 4 (2,26), ep 5 (2,13), remake (1,63), penutup (1,73), Ep1 (1,99).",
+  reason: "Regenerate Ep4 season C v6 2026-12-11. WPS estimasi Fase 1 2,23 vs gate 2,3 — gap 0,07 (163 kata / TOTAL 73,00 dtk). Bukan narator lambat (id_male_doc ~2,6 kata/dtk, dialog v3 ~1,9 kata/dtk, sama seperti Ep1): dialog emosional lambat (ketukan gugup Adi, bisikan ibu, pembelaan Adi, pertanyaan sedih penutup) + flashback sunyi S19 1,0 dtk SENGAJA + 4,0 dtk freeze akhir SENGAJA (ruang tebak penonton, tuning v5). Menambah kata filler = telling-over-showing; memangkas freeze = membatalkan celah kontribusi. Preseden ep 2 (2,10), ep 3 (2,28), ep 4 v5 (2,19), ep 5 (2,13), remake (1,63), penutup (1,73), Ep1 (1,99). Angka final dari words.json RIIL Fase 2.",
 };
 
 // [ACTING_GAP] WAIVER — per-episode (preseden penutup). Jeda sunyi
-// SENGAJA hasil restitch voice RIIL (voice/retime.json — tiap line
-// dijangkar ke start Fase 1-nya; sisa jendela = jeda visual di dalam
-// shot, gambar memegang beat): L1->L2 33f Adi menunggu di pintu;
-// L4->L5 68f (2,27 dtk, terpanjang) Adi memohon, ibu masuk frame;
-// L5->L6 60f pintu menutup pelan (S8); L8->L9 41f macro uang menahan;
-// L14->L15 40f HP di tangan Adi menahan; L16->L17 39f keranjang
-// direbut; + freeze akhir S28 76f (2,53 dtk, Adi di gang, HP di
-// genggaman, keranjang kosong di kaki) — beat VISUAL supaya pertanyaan
-// L18 menggantung dan penonton sempat menilai foto bukti (tuning v5;
-// user 2026-12-10 13:09-13:20 WIB: visual yang bener, adegan jelas,
-// durasi boleh sampai 120 dtk). Mengisi jeda dengan narasi =
-// telling-over-showing yang user kondem. Gate melaporkan
-// [ACTING_GAP WAIVED] dengan alasan ini, bukan PASS diam-diam;
-// max_gap 0,8 dtk TIDAK diubah.
+// SENGAJA (estimasi Fase 1 v6 — voice RIIL Fase 2 menentukan angka
+// final; voice engineer WAJIB perbarui): L1->L2 33f Adi menunggu di
+// pintu; L4->L5 68f (2,27 dtk, terpanjang) Adi memohon, ibu masuk
+// frame; L5->L6 60f pintu menutup pelan (S8); L8->L9 41f macro uang
+// menahan; L16->L17 39f keranjang direbut; + flashback sunyi S19 30f
+// (1,0 dtk, Adi biru di musala, tanpa kata) + freeze akhir S29 121f
+// (4,03 dtk, Adi di gang, keranjang kosong di kaki) — beat VISUAL
+// supaya pertanyaan L18 menggantung (tuning v5; user 2026-12-10
+// 13:09-13:20 WIB: visual yang bener, adegan jelas, durasi boleh
+// sampai 120 dtk). Mengisi jeda dengan narasi = telling-over-showing
+// yang user kondem. Gate melaporkan [ACTING_GAP WAIVED] dengan alasan
+// ini, bukan PASS diam-diam; max_gap 0,8 dtk TIDAK diubah.
 export const ACTING_GAP_WAIVER = {
-  reason: "Jeda sunyi SENGAJA hasil restitch voice RIIL (voice/retime.json): L1->L2 33f Adi menunggu di pintu; L4->L5 68f (2,27 dtk) Adi memohon, ibu masuk frame; L5->L6 60f pintu menutup pelan (S8); L8->L9 41f macro uang menahan; L14->L15 40f HP di tangan Adi menahan; L16->L17 39f keranjang direbut; + freeze akhir S28 76f (2,53 dtk, Adi di gang, HP di genggaman, keranjang kosong di kaki) — beat VISUAL supaya pertanyaan L18 menggantung dan penonton sempat menilai foto bukti (tuning v5; user 2026-12-10 13:09-13:20 WIB: visual yang bener, adegan jelas, durasi boleh sampai 120 dtk). Mengisi jeda dengan narasi = telling-over-showing yang user kondem. max_gap 0,8 dtk TIDAK diubah.",
+  reason: "Jeda sunyi SENGAJA (estimasi Fase 1 v6): L1->L2 33f Adi menunggu di pintu; L4->L5 68f (2,27 dtk) Adi memohon, ibu masuk frame; L5->L6 60f pintu menutup pelan (S8); L8->L9 41f macro uang menahan; L16->L17 39f keranjang direbut; + flashback sunyi S19 30f (1,0 dtk, Adi biru di musala, tanpa kata) + freeze akhir S29 121f (4,03 dtk, Adi di gang, keranjang kosong di kaki) — beat VISUAL supaya pertanyaan L18 menggantung (tuning v5; user 2026-12-10 13:09-13:20 WIB: visual yang bener, adegan jelas, durasi boleh sampai 120 dtk). Mengisi jeda dengan narasi = telling-over-showing yang user kondem. max_gap 0,8 dtk TIDAK diubah.",
 };
 
 // [NO_TEXT_0_3S] — deklarasi Fase 1 (tuning v5): detik 0–3 NOL
@@ -253,15 +266,19 @@ export const STORY_CHAIN = {
 // disengaja menempel/tergantung); (c) HP/keranjang/uang/sandal adalah
 // prop DIBAWA/DIPEGANGl aktor yang berjalan DI DALAM gang (koridor =
 // gang itu sendiri — prop yang dibawa TIDAK BISA di luar koridor);
+// v6: HP sudah tidak ada di episode ini — "HP" di butir ini usang,
+// dipertahankan hanya sebagai jejak audit; world agent hapus prop HP.
 // (d) kabel_semrawut adalah kawat gantung (radius 0,15 m, bentang
 // 6,85 m — cakram audit menabrak semua yang dilewatinya). Audit tetap
 // mengukur + melaporkan semua pelanggaran; waiver hanya menandai
 // kelas+prop ini sebagai model-artifact, bukan PASS diam-diam.
 // Preseden: Ep1 (461 pelanggaran kelas sama, shipped), penutup.
+// v6: prop gambar-HP warga DIHAPUS dari daftar — gambar HP sudah tidak ada
+// di episode ini (world agent hapus propnya dari world.ts).
 export const BREAKDOWN_WAIVER = {
   reason: "Ep4 season C 2026-12-11, breakdown integrasi MUS. Audit XZ 2D tidak bisa menyatakan prop menempel di muka rumah b3, prop di dalam selokan, prop dibawa aktor di dalam gang (koridor = gang itu sendiri), kabel gantung di atas kepala, dan klaster halaman (jemuran + pot-pot sengaja berdekatan di halaman). Posisi TERUKUR world.ts (replay seed 717830), bukan estimasi. Preseden Ep1/penutup.",
   classes: ["CLEARANCE", "HAZARD_ZONE"],
-  props: ["pintu_rumah_saksi", "jendela_rumah_saksi", "rumah_saksi_b3", "kerupuk_di_selokan", "selokan_timur", "keranjang_kerupuk", "hp_foto_warga", "uang_jajan", "sandal_adi_biru", "warung_pojok_gang", "cermin_cembung", "kabel_semrawut", "kerupuk_jatuh", "jemuran_halaman", "pot_tanaman_1", "pot_tanaman_2", "keset_pintu_saksi"],
+  props: ["pintu_rumah_saksi", "jendela_rumah_saksi", "rumah_saksi_b3", "kerupuk_di_selokan", "selokan_timur", "keranjang_kerupuk", "uang_jajan", "sandal_adi_biru", "warung_pojok_gang", "cermin_cembung", "kabel_semrawut", "kerupuk_jatuh", "jemuran_halaman", "pot_tanaman_1", "pot_tanaman_2", "keset_pintu_saksi"],
 };
 
 // [PROP_READABILITY_WAIVERS] — per-episode (preseden SHOT_CONTRAST_WAIVERS
@@ -277,7 +294,7 @@ export const BREAKDOWN_WAIVER = {
 // terbaca di motion S24, bukan di stills sampel). Yang memverifikasi
 // model + teksturnya adalah proof set 12 frame + Stage 6.5 (tonton
 // video final). Uang jajan + keranjang TIDAK di-waive — diperbaiki
-// (uang pindah ke titik serah [1,2, 0,9, -6,8]; keranjang S28
+// (uang pindah ke titik serah [1,2, 0,9, -6,8]; keranjang S29
 // digeser x 0,3 -> 0,55 keluar dari balik badan Adi).
 export const PROP_READABILITY_WAIVERS = [
   {
@@ -318,24 +335,35 @@ export const GANG_TENGAH_POS: [number, number, number] = [0, 0, -9.0];
 export const ADI_GANG_POS: [number, number, number] = [0.0, 0, -8.5];
 export const BU_RATNA_POS: [number, number, number] = [0.8, 0, -6.5];
 export const ANAK_LAIN_POS: [number, number, number] = [1.6, 0, -7.0];
+// v6: Kang Udin MUNCUL (tanpa line) — berdiri di ujung gang selatan,
+// menunduk, lalu pergi (S20–S23). Diamnya = beat gagalnya usaha 1.
+export const KANG_UDIN_POS: [number, number, number] = [0, 0, -3.5];
+// v6: HP_POS/WARGA_POS USANG — gambar HP dihapus dari cerita; story
+// sudah tidak memakai konstanta ini. World agent: hapus prop HP/gambar
+// dari world.ts + konstanta ini bila tidak dipakai file lain.
 export const WARGA_POS: [number, number, number] = [-1.6, 0, -8.5];
 export const HP_POS: [number, number, number] = [-1.6, 1.2, -8.5];
+// v6: posisi flashback S19 — PLACEHOLDER. Flashback = replay visual
+// Ep1 (Adi biru di musala, dekat kotak amal). World agent tentukan
+// staging flashback final + sesuaikan posisi ini dan focus DOF S19.
+export const FLASHBACK_ADI_POS: [number, number, number] = [0, 1.15, -8.5];
 export const SELOKAN_POS: [number, number, number] = [2.8, 0, -8.0];
 // FIX S25 (2026-12-11, MUS): x 2,6 -> 2,76 = tengah kanal selokan
 // (interior kanal x 2,59..2,93); target macro + fokus DoF S24/S25 ikut.
 export const KERUPUK_POS: [number, number, number] = [2.76, 0.05, -8.0];
 export const GANG_UJUNG_POS: [number, number, number] = [0, 0, -3.5];
 
-export const TOTAL = 2160; // 72,00 dtk @ 30fps (ESTIMASI Fase 1 — retime dari words.json RIIL di Fase 2; 152 kata script, mean shot 2,57 dtk)
+export const TOTAL = 2190; // 73,00 dtk @ 30fps (ESTIMASI Fase 1 v6 — retime dari words.json RIIL di Fase 2; 163 kata script, mean shot 2,52 dtk)
 export const TOTAL_FRAMES = TOTAL;
 export const WORDS = rawWords as WordTiming[];
 
-// Shot id -> structural beat id (19 beats = 18 voice lines + 1 silent
-// visual beat: 19 = freeze akhir S28; 28 shots).
+// Shot id -> structural beat id (20 beats = 18 voice lines + 2 silent
+// visual beat: 12 = flashback sunyi S19, 20 = freeze akhir S29;
+// 29 shots).
 export const SHOT_BEATS: Record<number, number> = {
   1: 1, 2: 2, 3: 3, 4: 3, 5: 4, 6: 4, 7: 5, 8: 5, 9: 6, 10: 7,
   11: 7, 12: 8, 13: 8, 14: 9, 15: 10, 16: 10, 17: 11, 18: 11, 19: 12, 20: 13,
-  21: 14, 22: 15, 23: 16, 24: 16, 25: 17, 26: 18, 27: 18, 28: 19,
+  21: 14, 22: 15, 23: 16, 24: 17, 25: 17, 26: 18, 27: 19, 28: 19, 29: 20,
 };
 
 export const SHOTS: ShotSpec[] = [
@@ -357,16 +385,17 @@ export const SHOTS: ShotSpec[] = [
   { id: 16, a: 1155, b: 1226, light: "golden", scene: "gang_saksi", subject: "adi", transition: "dissolve", dissolveFrames: 8 },
   { id: 17, a: 1226, b: 1297, light: "golden", scene: "gang_saksi", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 12 },
   { id: 18, a: 1297, b: 1368, light: "golden", scene: "gang_saksi", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 8 },
-  { id: 19, a: 1368, b: 1460, light: "golden", scene: "gang_saksi", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
-  { id: 20, a: 1460, b: 1564, light: "golden", scene: "gang_saksi", subject: "foto_hp", transition: "dissolve", dissolveFrames: 12 },
-  { id: 21, a: 1564, b: 1659, light: "golden", scene: "gang_saksi", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
-  { id: 22, a: 1659, b: 1751, light: "golden", scene: "gang_saksi", subject: "adi", transition: "dissolve", dissolveFrames: 8 },
-  { id: 23, a: 1751, b: 1806, light: "golden", scene: "gang_saksi", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 12 },
-  { id: 24, a: 1806, b: 1861, light: "golden", scene: "gang_saksi", subject: "kerupuk", transition: "dissolve", dissolveFrames: 12 },
-  { id: 25, a: 1861, b: 1965, light: "golden", scene: "gang_saksi", subject: "kerupuk", transition: "dissolve", dissolveFrames: 12 },
-  { id: 26, a: 1965, b: 2028, light: "golden", scene: "gang_saksi", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
-  { id: 27, a: 2028, b: 2091, light: "golden", scene: "gang_saksi", subject: "adi", transition: "dissolve", dissolveFrames: 8 },
-  { id: 28, a: 2091, b: 2160, light: "golden", scene: "gang_saksi", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
+  { id: 19, a: 1368, b: 1398, light: "golden", scene: "musala_flashback", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
+  { id: 20, a: 1398, b: 1490, light: "golden", scene: "gang_saksi", subject: "kang_udin", transition: "dissolve", dissolveFrames: 12 },
+  { id: 21, a: 1490, b: 1582, light: "golden", scene: "gang_saksi", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
+  { id: 22, a: 1582, b: 1674, light: "golden", scene: "gang_saksi", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
+  { id: 23, a: 1674, b: 1729, light: "golden", scene: "gang_saksi", subject: "kang_udin", transition: "dissolve", dissolveFrames: 12 },
+  { id: 24, a: 1729, b: 1784, light: "golden", scene: "gang_saksi", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 12 },
+  { id: 25, a: 1784, b: 1839, light: "golden", scene: "gang_saksi", subject: "kerupuk", transition: "dissolve", dissolveFrames: 12 },
+  { id: 26, a: 1839, b: 1943, light: "golden", scene: "gang_saksi", subject: "kerupuk", transition: "dissolve", dissolveFrames: 12 },
+  { id: 27, a: 1943, b: 2006, light: "golden", scene: "gang_saksi", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
+  { id: 28, a: 2006, b: 2069, light: "golden", scene: "gang_saksi", subject: "adi", transition: "dissolve", dissolveFrames: 8 },
+  { id: 29, a: 2069, b: 2190, light: "golden", scene: "gang_saksi", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
 ];
 
 // [ZERO SHAKE — user 2026-12-10 23:07 WIB] Episode ini NOL camera
@@ -396,16 +425,17 @@ export const DOF_STOPS: DofStop[] = [
   { f: 1155, cInf: 9.0, focus: () => [ADI_GANG_POS[0], 1.0, ADI_GANG_POS[2]] }, // S16 Adi MS baju BIRU
   { f: 1226, cInf: 9.0, focus: () => [BU_RATNA_POS[0], 1.35, BU_RATNA_POS[2]] }, // S17 Bu Ratna MCU
   { f: 1297, cInf: 9.0, focus: () => [BU_RATNA_POS[0], 1.35, BU_RATNA_POS[2]] }, // S18 Bu Ratna CU tighter
-  { f: 1368, cInf: 9.0, focus: () => [ADI_GANG_POS[0], 1.15, ADI_GANG_POS[2]] }, // S19 Adi CU baju BIRU (recall)
-  { f: 1460, cInf: 7.0, focus: () => [HP_POS[0], 1.2, HP_POS[2]] }, // S20 macro foto HP
-  { f: 1564, cInf: 9.0, focus: () => [ADI_GANG_POS[0], 1.15, ADI_GANG_POS[2]] }, // S21 Adi + HP
-  { f: 1659, cInf: 10.0, focus: () => [ADI_GANG_POS[0], 1.1, ADI_GANG_POS[2]] }, // S22 Adi + HP + warga
-  { f: 1751, cInf: 9.0, focus: () => [BU_RATNA_POS[0], 1.35, BU_RATNA_POS[2]] }, // S23 Bu Ratna merebut keranjang
-  { f: 1806, cInf: 9.0, focus: () => [KERUPUK_POS[0], 0.3, KERUPUK_POS[2]] }, // S24 kerupuk dituang ke selokan
-  { f: 1861, cInf: 7.0, focus: () => [KERUPUK_POS[0], 0.05, KERUPUK_POS[2]] }, // S25 macro kerupuk di selokan
-  { f: 1965, cInf: 9.0, focus: () => [ADI_GANG_POS[0], 1.15, ADI_GANG_POS[2]] }, // S26 Adi CU
-  { f: 2028, cInf: 9.0, focus: () => [ADI_GANG_POS[0], 1.15, ADI_GANG_POS[2]] }, // S27 Adi CU tighter + HP
-  { f: 2091, cInf: 10.0, focus: () => [ADI_GANG_POS[0], 1.0, ADI_GANG_POS[2]] }, // S28 freeze gang
+  { f: 1368, cInf: 9.0, focus: () => [FLASHBACK_ADI_POS[0], 1.15, FLASHBACK_ADI_POS[2]] }, // S19 flashback sunyi 1 dtk — focus ikut staging flashback final (world agent)
+  { f: 1398, cInf: 10.0, focus: () => [KANG_UDIN_POS[0], 1.2, KANG_UDIN_POS[2]] }, // S20 Kang Udin di ujung gang
+  { f: 1490, cInf: 9.0, focus: () => [ADI_GANG_POS[0], 1.15, ADI_GANG_POS[2]] }, // S21 Adi CU tebak waktu
+  { f: 1582, cInf: 9.0, focus: () => [ADI_GANG_POS[0], 1.25, ADI_GANG_POS[2]] }, // S22 Adi memohon ke Kang Udin
+  { f: 1674, cInf: 9.0, focus: () => [KANG_UDIN_POS[0], 1.2, KANG_UDIN_POS[2]] }, // S23 Kang Udin menunduk, pergi
+  { f: 1729, cInf: 9.0, focus: () => [BU_RATNA_POS[0], 1.35, BU_RATNA_POS[2]] }, // S24 Bu Ratna merebut keranjang
+  { f: 1784, cInf: 9.0, focus: () => [KERUPUK_POS[0], 0.3, KERUPUK_POS[2]] }, // S25 kerupuk dituang ke selokan
+  { f: 1839, cInf: 7.0, focus: () => [KERUPUK_POS[0], 0.05, KERUPUK_POS[2]] }, // S26 macro kerupuk di selokan
+  { f: 1943, cInf: 9.0, focus: () => [ADI_GANG_POS[0], 1.15, ADI_GANG_POS[2]] }, // S27 Adi CU
+  { f: 2006, cInf: 9.0, focus: () => [ADI_GANG_POS[0], 1.15, ADI_GANG_POS[2]] }, // S28 Adi CU tighter
+  { f: 2069, cInf: 10.0, focus: () => [ADI_GANG_POS[0], 1.0, ADI_GANG_POS[2]] }, // S29 freeze gang
 ];
 
 export function cameraFor(shotId: number, f: number): Cam {
@@ -510,10 +540,11 @@ export function cameraFor(shotId: number, f: number): Cam {
       return speakerCloseShot({ speakerBase: ADI_PINTU_POS, dist: 2.0, fov: 42, headHeight: 1.25, sideOffset: 1.2, progress: u, t: f });
     case 12:
       // S12 BU RATNA + ANAK LAIN MASUK (f838-909): L8 mulai —
-      // "[mischievously] Nak, bilang saja bajunya merah." — two-shot:
-      // Bu Ratna masuk dari ujung gang selatan bersama anak lain,
-      // tangan di bahu anak itu (cerminan S2 — tapi tangan ini
-      // menyuap, bukan melindungi).
+      // "[mischievously] Nak, bilang saja kamu lihat Adi dekat kotak
+      // jam setengah enam sore." — two-shot: Bu Ratna masuk dari ujung
+      // gang selatan bersama anak lain, tangan di bahu anak itu
+      // (cerminan S2 — tapi tangan ini menyuap, bukan melindungi).
+      // Bohongnya soal WAKTU, bukan warna baju (v6).
       return twoShotDialogue({ leftChar: BU_RATNA_POS, rightChar: ANAK_LAIN_POS, fov: 46, heightOffset: 1.25, t: f });
     case 13:
       // S13 MACRO SUAP (f909-980, 2,4 dtk): L8 berlanjut — "Nanti ibu
@@ -527,21 +558,22 @@ export function cameraFor(shotId: number, f: number): Cam {
       );
     case 14:
       // S14 ANAK LAIN MENGANGGUK (f980-1084): L9 narator VO — "Anak
-      // itu mengangguk. Di tangannya, uang jajan Bu Ratna." — CU anak
+      // itu mengangguk. Uang jajan di tangannya." — CU anak
       // lain (headHeight 1,05 — anak lebih pendek dari Adi),
       // mengangguk pelan, uang + jajan di genggaman.
       return speakerCloseShot({ speakerBase: ANAK_LAIN_POS, dist: 2.4, fov: 42, headHeight: 1.05, progress: u, t: f });
     case 15:
       // S15 ADI MEMBELA DIRI (f1084-1155): L10 mulai — "[shouts]
-      // Bajuku biru!" — CU Adi di tengah gang (Adi pindah dari pintu
-      // ke tengah gang OFF-SCREEN selama dissolve S14→S15). Suara
-      // diteriakkan — pertama kalinya Adi tidak membeku.
+      // Jam setengah enam aku masih jualan di warung!" — CU Adi di
+      // tengah gang (Adi pindah dari pintu ke tengah gang OFF-SCREEN
+      // selama dissolve S14→S15). Suara diteriakkan — pertama kalinya
+      // Adi tidak membeku. Bantahannya soal WAKTU, bukan warna baju.
       return speakerCloseShot({ speakerBase: ADI_GANG_POS, dist: 2.2, fov: 40, headHeight: 1.25, progress: u, t: f });
     case 16:
-      // S16 ADI MS BAJU BIRU (f1155-1226): L10 berlanjut — "Kalian
-      // semua lihat di musala kemarin sore!" — MS Adi + keranjang
-      // kerupuk anyaman (bertekstur), kemeja BIRU terbaca jelas —
-      // fakta visual untuk bantahan S20. Jangan ganti warna.
+      // S16 ADI MS (f1155-1226): L10 berlanjut — ekor line — MS Adi +
+      // keranjang kerupuk anyaman (bertekstur), kemeja BIRU terbaca
+      // jelas (fakta visual, bukan bantahan yang diucapkan).
+      // Jangan ganti warna baju.
       return driftCam(
         fullCam({ pos: [1.5, 1.5, -6.0], look: [0.0, 1.0, -8.5], fov: 48 }),
         u,
@@ -549,58 +581,77 @@ export function cameraFor(shotId: number, f: number): Cam {
       );
     case 17:
       // S17 BU RATNA MCU (f1226-1297): L11 mulai — "[sarcastic]
-      // Biru, merah, sama saja." — MCU, sisi berlawanan dari S12
+      // Warung, musala, sama saja." — MCU, sisi berlawanan dari S12
       // (sideOffset -0,8) — meremehkan, tangan berkacak pinggang.
       return speakerCloseShot({ speakerBase: BU_RATNA_POS, dist: 2.6, fov: 42, headHeight: 1.45, sideOffset: -0.8, progress: u, t: f });
     case 18:
       // S18 BU RATNA CU TIGHTER (f1297-1368): L11 berlanjut — "Yang
       // penting kotak itu kosong." — tighter CU, sisi berlawanan dari
       // S17 (sideOffset 1,0). Kotak disebut "kosong" saja — JUMLAH
-      // TIDAK disebut (kanon v5).
+      // TIDAK disebut (kanon v6).
       return speakerCloseShot({ speakerBase: BU_RATNA_POS, dist: 1.85, fov: 38, headHeight: 1.45, sideOffset: 1.0, progress: u, t: f });
     case 19:
-      // S19 ADI CU — RECALL (f1368-1460): L12 narator VO (CELAH 1,
-      // PENGECUALIAN RECALL) — "Baju Adi di episode 1 warna apa ya?"
-      // — kamera TINGGAL di kemeja BIRU Adi; penonton yang ingat Ep1
-      // menjawab sendiri SEBELUM foto muncul di S20. Narator hanya
-      // bertanya, tidak membacakan deduksi.
-      return speakerCloseShot({ speakerBase: ADI_GANG_POS, dist: 2.2, fov: 40, headHeight: 1.25, progress: u, t: f });
-    case 20:
-      // S20 MACRO FOTO HP (f1460-1564, 3,5 dtk): L13 narator VO —
-      // "Foto kemarin sore masih tersimpan di HP seorang warga." —
-      // macro layar HP: foto Adi berbaju BIRU di musala kemarin sore
-      // HARUS terbaca (bantahan visual klaim "merah" L8/L11 DI SHOT
-      // YANG SAMA dengan klaimnya masih menggantung). Layar HP +
-      // foto bertekstur, bukan bidang putih flat. Verifikasi crop 2x.
+      // S19 FLASHBACK SUNYI 1 DETIK (f1368-1398, 30f, TANPA KATA):
+      // replay visual Ep1 — Adi berbaju BIRU di musala kemarin sore,
+      // di dekat kotak amal. TANPA narator ngomong, TANPA teks, TANPA
+      // pertanyaan, TANPA penjelasan. Sekali saja. Penonton connect
+      // sendiri. World agent: staging flashback (grup visual musala
+      // Ep1) — kamera di sini placeholder, sesuaikan dengan staging
+      // flashback final. Dissolve masuk + keluar (Rule B, scene
+      // berubah: gang_saksi -> musala_flashback -> gang_saksi).
       return driftCam(
-        fullCam(macroInsertShot({ target: [HP_POS[0], 1.2, HP_POS[2]], offset: [0.1, 0.3, 1.2], fov: 40 })),
+        fullCam({ pos: [0.5, 1.4, -6.5], look: [FLASHBACK_ADI_POS[0], 1.15, FLASHBACK_ADI_POS[2]], fov: 40 }),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
+    case 20:
+      // S20 KANG UDIN DI UJUNG GANG (f1398-1490): L12 narator VO —
+      // "Kang Udin di ujung gang. Dia lihat Adi di warung jam itu.
+      // Tapi dia diam." — wide dari utara menghadap SELATAN (cross-
+      // axis): Adi foreground tengah gang, Kang Udin di ujung gang
+      // selatan (z -3,5), berdiri diam. Dia satu-satunya yang bisa
+      // membantah — dan dia diam.
+      return driftCam(
+        fullCam({ pos: [0.5, 1.5, -11.0], look: [0, 1.2, -3.5], fov: 46 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
     case 21:
-      // S21 ADI + HP (f1564-1659): L14 (CELAH 2) — "Foto ini buktinya
-      // apa menurut kalian?" — MCU Adi mengangkat HP ke arah kamera
-      // (HP 2D HeldProp, welded ke pergelangan). Kalimat Adi sebagai
-      // karakter — boleh; bukan narator membacakan deduksi.
-      return speakerCloseShot({ speakerBase: ADI_GANG_POS, dist: 2.4, fov: 42, headHeight: 1.25, sideOffset: -0.8, progress: u, t: f });
+      // S21 ADI CU — TEBAK WAKTU (f1490-1582): L13 narator VO (CELAH
+      // 2, tebak) — "Jam setengah enam. Adi di warung, atau di dekat
+      // kotak?" — CU Adi menatap ke arah Kang Udin (selatan). Narator
+      // hanya menyodorkan dua klaim yang bertabrakan, tanpa deduksi.
+      return speakerCloseShot({ speakerBase: ADI_GANG_POS, dist: 2.2, fov: 40, headHeight: 1.25, progress: u, t: f });
     case 22:
-      // S22 ADI + HP + WARGA (f1659-1751): L15 narator VO — "Foto itu
-      // satu-satunya yang tersisa dari kemarin sore." — drift: Adi +
-      // HP + warga pemilik HP dalam satu frame. Foto itu kebenaran
-      // kecil yang tersimpan di saku orang biasa.
+      // S22 ADI MEMOHON KE KANG UDIN (f1582-1674): L14 — "Kang Udin,
+      // bilang ke mereka. Kang lihat aku di warung, kan?" — MCU Adi
+      // menghadap selatan ke arah Kang Udin (kamera di utara Adi,
+      // menengok selatan — cross-axis). Kalimat Adi sebagai karakter
+      // — boleh; bukan narator membacakan deduksi.
       return driftCam(
-        fullCam({ pos: [0.5, 1.4, -6.5], look: [-1.0, 1.2, -8.5], fov: 46 }),
+        fullCam({ pos: [0.8, 1.5, -10.5], look: [0.0, 1.2, -8.5], fov: 44 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
     case 23:
-      // S23 BU RATNA MEREBUT KERANJANG (f1751-1806): L16 mulai —
+      // S23 KANG UDIN PERGI (f1674-1729): L15 narator VO — "Kang Udin
+      // menunduk, lalu pergi." — Kang Udin menunduk, berbalik, pergi
+      // dari ujung gang (OFF-SCREEN selama dissolve S23→S24). Kamera
+      // menghadap selatan. Diamnya = usaha 1 GAGAL.
+      return driftCam(
+        fullCam({ pos: [0.5, 1.5, -6.5], look: [0, 1.2, -3.5], fov: 44 }),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
+    case 24:
+      // S24 BU RATNA MEREBUT KERANJANG (f1729-1784): L16 mulai —
       // "[angry] Kerupukmu ini yang bikin ribut." — MCU Bu Ratna
       // merebut keranjang anyaman Adi, sisi berlawanan dari S17
-      // (sideOffset 1,2). Amarahnya bukan soal kerupuk — soal foto.
+      // (sideOffset 1,2). Amarahnya bukan soal kerupuk — soal Adi
+      // yang berani membantah.
       return speakerCloseShot({ speakerBase: BU_RATNA_POS, dist: 2.6, fov: 42, headHeight: 1.45, sideOffset: 1.2, progress: u, t: f });
-    case 24:
-      // S24 KERUPUK DITUANG (f1806-1861): L16 berlanjut — "Buang
+    case 25:
+      // S25 KERUPUK DITUANG (f1784-1839): L16 berlanjut — "Buang
       // saja!" — kerupuk DITUANG dari keranjang ke selokan (aksi
       // ditunjukkan JELAS, bukan dipotong); tangan Bu Ratna +
       // keranjang masuk dari kiri frame, kerupuk jatuh ke air selokan
@@ -610,8 +661,8 @@ export function cameraFor(shotId: number, f: number): Cam {
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
-    case 25:
-      // S25 MACRO KERUPUK DI SELOKAN (f1861-1965, 3,5 dtk): L17
+    case 26:
+      // S26 MACRO KERUPUK DI SELOKAN (f1839-1943, 3,5 dtk): L17
       // narator VO — "Kerupuk Adi dibuang ke selokan, di depan
       // matanya sendiri." — macro kerupuk di air selokan: tekstur
       // renyah + air selokan bertekstur, bukan bidang cokelat flat.
@@ -620,26 +671,22 @@ export function cameraFor(shotId: number, f: number): Cam {
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
-    case 26:
-      // S26 ADI CU (f1965-2028): L18 mulai (CTA) — "[sad] Kalau foto
-      // ini hilang, siapa yang percaya aku?" — CU Adi, mata berkaca
-      // (bukan menangis — menahan), HP masih di genggaman.
-      return speakerCloseShot({ speakerBase: ADI_GANG_POS, dist: 2.2, fov: 40, headHeight: 1.25, progress: u, t: f });
     case 27:
-      // S27 ADI CU TIGHTER + HP (f2028-2091): L18 berlanjut (ekor
-      // line) — tighter CU, sisi berlawanan (sideOffset -1,0) — HP di
-      // genggaman Adi masuk tepi bawah frame: satu-satunya bukti yang
-      // tersisa, dipegang erat.
-      return speakerCloseShot({ speakerBase: ADI_GANG_POS, dist: 1.85, fov: 38, headHeight: 1.25, sideOffset: -1.0, progress: u, t: f });
+      // S27 ADI CU (f1943-2006): L18 mulai (CTA) — "[sad] Menurut
+      // kalian, Kang Udin harus bicara, atau diam saja?" — CU Adi,
+      // mata berkaca (bukan menangis — menahan).
+      return speakerCloseShot({ speakerBase: ADI_GANG_POS, dist: 2.2, fov: 40, headHeight: 1.25, progress: u, t: f });
     case 28:
-      // S28 FREEZE GANG (f2091-2160, 2,3 dtk, TANPA KATA): freeze Adi
-      // di tengah gang, HP di tangan, keranjang kosong di kaki, god
-      // rays pagi dari atas jatuh di gang. Difilm DARI UTARA menghadap
-      // SELATAN ke Adi (kamera z -11,0, subjek z -8,5) — cross-axis
-      // [NO_CROSS_AXIS]: satu-satunya shot menghadap selatan di episode
-      // ini (140 sample lain menghadap utara/barat). Pertanyaan L18
-      // menggantung — ruang tebak penonton (tuning v5). Gambar penutup
-      // episode: saksi yang dibungkam, bukti yang tersisa.
+      // S28 ADI CU TIGHTER (f2006-2069): L18 berlanjut (ekor
+      // line) — tighter CU, sisi berlawanan (sideOffset -1,0).
+      return speakerCloseShot({ speakerBase: ADI_GANG_POS, dist: 1.85, fov: 38, headHeight: 1.25, sideOffset: -1.0, progress: u, t: f });
+    case 29:
+      // S29 FREEZE GANG (f2069-2190, 4,0 dtk, TANPA KATA): freeze Adi
+      // di tengah gang, keranjang kosong di kaki, god rays pagi dari
+      // atas jatuh di gang. Difilm DARI UTARA menghadap SELATAN ke Adi
+      // (kamera z -11,0, subjek z -8,5) — cross-axis [NO_CROSS_AXIS].
+      // Pertanyaan L18 menggantung — ruang tebak penonton (tuning v5).
+      // Gambar penutup episode: saksi yang dibungkam, pembela yang diam.
       return parallaxRevealShot({
         subject: [ADI_GANG_POS[0], 1.0, ADI_GANG_POS[2]],
         startPos: [0.1, 1.5, -11.0],
