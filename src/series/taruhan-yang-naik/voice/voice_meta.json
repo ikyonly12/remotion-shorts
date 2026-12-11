@@ -3,7 +3,7 @@
  "model": "eleven_multilingual_v2",
  "direction_version": 2,
  "config_sha": "86137470d4f5ceaeb0379f67b1ac04724ea0aa64fff7e29dc0f548a9f655c8f3",
- "lines_sha": "00394dc376c8b66051dacc6591954d408d8b26605e180596f1dde16083cb3be2",
+ "lines_sha": "cea73ca00710570b18ab9e9aed40dcd5c26ad92bb28a0af0fc5aff17cc5562d4",
  "generated_at": "2026-12-10T19:31:22.950570+00:00",
  "pronounced_as": [],
  "lines": [
@@ -253,7 +253,7 @@
    "emotion": "curious",
    "energy": 3,
    "pace": "normal",
-   "intent": "RECALL eksplisit (pengecualian TUNING v5 yang dibolehkan): narator bertanya, kamera turun ke baju BIRU — penonton disuruh cek lagi bukti visual Ep1.",
+   "intent": "CELAH 3 (TUNING v5, FIX v6 2026-12-11): narator hanya memberi fakta + celah terbuka — Adi cuma punya satu hari, bukti apa yang bisa dia bawa besok? Penonton diajak menebak bukti; TANPA recall baju.",
    "pause_before": 0.12,
    "beats": [],
    "tags": [],
