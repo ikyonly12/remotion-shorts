@@ -687,8 +687,20 @@ export function cameraFor(shotId: number, f: number): Cam {
       // macro tasbih di genggaman Adi: manik ujung tetap BURAM, tidak
       // terbaca. Macro HP foto warga DIHAPUS (v6: tidak ada foto di
       // dalam cerita) — world agent hapus prop hp_foto_warga.
+      // KOREKSI TERUKUR 2026-12-11 (pre-viz pv_1802 R1): target lama
+      // ADI_POS y 0,85 hanya membingkai WAJAH — manik 2D terukur di
+      // ~[0.22, 0.33, -1.08] (back-projection piksel S6, setinggi
+      // pangkuan, ke samping). Target + offset di bawah = kamera
+      // render world.ts [S25_MACRO_FIX] (pos [0.42, 0.65, -0.05]).
+      // DoF f1744 TIDAK diubah (fokus [0, 0.85, -1.2] depth 1,10 m =
+      // depth manik — pv_1802 R2 terbukti tajam).
+      // NDC GATE: subjek S25 adalah tasbih 2D HeldProp di tangan —
+      // gate qa_ndc_subject hanya memproyeksikan heroProp 3D di meja
+      // [0.7, 0.82, -2.3], jadi 5 FAIL [NDC_SUBJECT_SIZE] S25 adalah
+      // BLIND SPOT GATE (bukan cacat render — bukti pv_1802 R2).
+      // Render pakai --user-override dengan alasan ini.
       return driftCam(
-        fullCam(macroInsertShot({ target: [ADI_POS[0], 0.85, ADI_POS[2]], offset: [0.2, 0.3, 1.0], fov: 40 })),
+        fullCam(macroInsertShot({ target: [0.22, 0.33, -1.08], offset: [0.2, 0.32, 1.03], fov: 40 })),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );

@@ -5,19 +5,22 @@
 // 150 kata script / 151 entri aligner incl. 1 token "—"; shot di-jangkar
 // ulang ke words.json restitched, bukan scale uniform — lihat story.ts).
 //
-// CERITA (kanon v5, BIBLE season C): Ayah angkat bertanya "Kamu beneran
+// CERITA (kanon v6, BIBLE season C): Ayah angkat bertanya "Kamu beneran
 // nggak ngambil, Di?" Adi membuktikan dirinya tidak bersalah dan
 // memeriksa tasbih yang ditemukannya di lantai musala — inisial di manik
 // ujung BURAM, belum terbaca. Kang Udin muncul sebagai pembela/saksi
 // ("Saya lihat Bu Ratna buka kotak itu"), Bu Ratna mengejeknya sebagai
 // mantan pemabuk. TANAM: kontrakan nunggak 2 bulan (surat pemilik
-// kontrakan). Adi pakai baju BIRU (kontinuitas Ep1). Jumlah uang TIDAK
-// disebut. Sidang warga tinggal 2 hari lagi.
+// kontrakan). Adi pakai baju BIRU (kontinuitas Ep1 — kostum saja, TIDAK
+// diungkit dalam dialog). Jumlah uang TIDAK disebut. Sidang warga
+// tinggal 2 hari lagi. v6 (2026-12-11): foto warga + recall "warna apa"
+// DIHAPUS — tidak ada foto di dalam cerita; S22-S25 kini beat
+// tasbih-satu-satunya-bukti + tekad Adi (L13-L15 baru).
 //
 // MISTERI (pola penutup Rajab): Clue 1 tasbih buram DILIHAT (S8 macro
-// sunyi 2,5 dtk + S9); teori salah "baju merah" + "kesaksian Kang Udin
-// bohong karena dia mantan pemabuk" (L12) DIBANTAH GAMBAR di episode ini
-// (S22 baju BIRU + S25 foto warga di HP); Clue 2 (inisial R milik Bu
+// sunyi 2,5 dtk + S9); teori salah "kesaksian Kang Udin bohong karena
+// dia mantan pemabuk" (L12) BELUM dibantah di episode ini (bantahan
+// saksi palsu soal WAKTU terjadi di Ep4); Clue 2 (inisial R milik Bu
 // Ratna) TIDAK dibuka — janji "di bawah lampu" untuk episode berikut.
 // CTA 1 pertanyaan menyebut bukti (L16, suara Adi).
 //
@@ -53,9 +56,11 @@
 //
 // TASBIH GANDA (jujur, bukan hilang): tasbih 3D di meja HANYA
 // S8–S24 + S29 (TASBIH_TABLE_SHOTS di world.ts); S1–S5 tasbih masih di
-// saku Adi (3D hidden); S6/S7/S26/S27/S28 tasbih 2D HeldProp di tangan
-// (V3.3_HANDHELD_2D_ONLY); S25 macro HP (3D hidden). TIDAK PERNAH
-// ganda. S29 Adi BERLUTUT di meja [0,35, -1,95] (pindah selama dissolve
+// saku Adi (3D hidden); S6/S7/S22/S24/S25/S26/S27/S28 tasbih 2D HeldProp
+// di tangan (V3.3_HANDHELD_2D_ONLY; v6: S22/S24/S25 baru masuk daftar
+// ini — Adi memegang tasbih dari S22 sampai S28; 3D di meja di S22/S24
+// di luar frame, lihat world.ts header §6). TIDAK PERNAH ganda DI
+// FRAME. S29 Adi BERLUTUT di meja [0,35, -1,95] (pindah selama dissolve
 // S28→S29), tangan mengapit tasbih 3D di atas kain — TIDAK ADA 2D held
 // prop di S29.
 //
@@ -76,7 +81,6 @@ import {
   SURAT_POS,
   JENDELA_POS,
   PINTU_POS,
-  HP_POS,
 } from "./story";
 
 // ---------------------------------------------------------------------------
@@ -97,7 +101,7 @@ export const LUKISAN_POS: V3 = [0.4, 1.75, -2.98]; // Lukisan pemandangan berbin
 export const JAM_POS: V3 = [3.38, 1.9, -1.0]; // Jam dinding, dinding timur — muka jam ~pukul 13:00 (siang).
 export const ATAP_TERAS_POS: V3 = [0.4, 3.0, 3.6]; // Atap teras (kamera S17–S21 berdiri di bawahnya).
 // Re-export story positions so the world audit can corroborate them.
-export { ADI_POS, AYAH_POS, TASBIH_POS, TASBIH_TABLE_POS, LAMPU_POS, KANG_UDIN_POS, BU_RATNA_POS, SURAT_POS, JENDELA_POS, PINTU_POS, HP_POS };
+export { ADI_POS, AYAH_POS, TASBIH_POS, TASBIH_TABLE_POS, LAMPU_POS, KANG_UDIN_POS, BU_RATNA_POS, SURAT_POS, JENDELA_POS, PINTU_POS };
 
 export const LOCATIONS: LocationBible[] = [
   {
@@ -147,11 +151,6 @@ export const LOCATIONS: LocationBible[] = [
       // dalam dari S16. Kind "house" (set piece pintu, preseden
       // penutup).
       { id: "pintu_kontrakan", role: "hero", kind: "house", x: PINTU_POS[0], y: 0, z: PINTU_POS[2], radius: 0.8, height: 2.1, explicitColor: "#7a5c3e", shots: "always" },
-      // HP foto warga (HERO S25 — BUKTI visual): bodi + layar
-      // menampilkan FOTO Adi berbaju BIRU (dilukis di canvas, bukan
-      // layar kosong/putih). HANYA terlihat di S25 (macro, TIDAK ADA
-      // aktor di frame — L-035).
-      { id: "hp_foto_warga", role: "hero", kind: "prop", x: HP_POS[0], y: 1.15, z: HP_POS[2], radius: 0.05, height: 0.15, explicitColor: "#1c1c22", shots: [25] },
       // Keranjang kerupuk anyaman Adi (BIBLE §3): anyaman + 7 kerupuk
       // bertekstur (bukan cakram polos) di lantai ruang tengah.
       { id: "keranjang_kerupuk", role: "hero", kind: "prop", x: KERANJANG_POS[0], y: 0, z: KERANJANG_POS[2], radius: 0.19, height: 0.18, explicitColor: "#b08d55", shots: "always" },
@@ -191,15 +190,15 @@ export const LOCATIONS: LocationBible[] = [
     hazardWatchlist: [
       "Pintu GANDA 1,6 m (x 0,9..2,5) — pintu 1,0 m GAGAL sinar kepala S18 (x 1,02, 0,48 m di barat bukaan, menembus dinding padat). Kedua daun berayun ke DALAM (timur -PI/2, barat +PI/2, menunjuk utara saat terbuka) dari S16 — TIDAK BOLEH menutupi sinar kamera S17–S21 (semua sinar terukur melintasi bukaan: S17 1,74, S18 1,02, S19 2,19, S20 2,20, S21 1,68). Sebelum S16 pintu TERTUTUP.",
       "Kamera S17–S21 berdiri DI TERAS (z 3,25–4,2, di SELATAN dinding selatan z 2,5), memotret ke UTARA lewat pintu terbuka — teras (slab z 2,5..4,6 + atap + tiang) WAJIB ada; kamera TIDAK BOLEH berdiri di dalam dinding. Pot teras di [-2,3, 4,2] + [3,1, 4,2] TIDAK BOLEH masuk sinar pintu.",
-      "Tasbih 3D TIDAK BOLEH ganda dengan 2D HeldProp: 3D hidden S1–S5 (di saku), S6/S7 (di tangan, 2D), S25 (macro HP), S26/S27/S28 (digenggam, 2D); 3D terlihat S8–S24 + S29 (shots: di heroProps + predikat (shotId >= 8 && shotId <= 24) || shotId === 29 di world.ts). S29 Adi BERLUTUT [0,35, -1,95], tangan mengapit tasbih 3D — TIDAK ADA 2D held prop di S29.",
-      "Macro S8/S9/S25 (L-035): TIDAK ADA aktor di antara kamera macro dan subjek (tasbih / HP). Tasbih di S8/S9 + HP di S25 adalah SATU-SATUNYA subjek frame.",
+      "Tasbih 3D TIDAK BOLEH ganda dengan 2D HeldProp: 3D hidden S1–S5 (di saku), S6/S7 (di tangan, 2D), S25 (di genggaman, 2D — v6 macro tasbih, BUKAN macro HP), S26/S27/S28 (digenggam, 2D); 3D terlihat S8–S24 + S29 (shots: di heroProps + predikat (shotId >= 8 && shotId <= 24) || shotId === 29 di world.ts). S29 Adi BERLUTUT [0,35, -1,95], tangan mengapit tasbih 3D — TIDAK ADA 2D held prop di S29.",
+      "Macro S8/S9 (L-035): TIDAK ADA aktor di antara kamera macro dan tasbih. S25 macro tasbih di genggaman: Adi DI-STAGE (tangannya yang memegang subjek — bukan penghalang; kamera menatap langsung ke genggaman, tasbih 2D HeldProp di genggaman setinggi pangkuan/samping, manik terukur [0.22, 0.33, -1.08] (KOREKSI TERUKUR 2026-12-11)).",
       "S20–S21 Bu Ratna TIDAK BOLEH menutupi Kang Udin — Kang Udin TIDAK di-stage di S20–S21 (OFF-SCREEN di sisi lain pintu); kamera dari sisi berlawanan.",
-      "S22 baju BIRU Adi HARUS memenuhi frame bawah dengan jelas (BUKTI visual bantahan 'baju merah') — kamera tilt-down look [0, 0,9, -1,2]; baju biru BERTEKSTUR (bukan bidang biru polos).",
-      "S25 layar HP HARUS menampilkan foto Adi berbaju BIRU (foto warga, dilukis di canvas) — BUKAN layar kosong/putih.",
+      "S22 Adi menatap tasbih di tangannya (v6): tasbih 2D HeldProp HARUS terlihat di bawah frame — medium shot, tangan terangkat setinggi dada ([SIT_PROP]).",
+      "S25 macro tasbih di genggaman Adi (v6): manik ujung tetap BURAM, tidak terbaca — TIDAK ADA foto/HP di shot ini.",
       "S14 teks surat TIDAK perlu terbaca (bukan teks layar) — amplop + kertas sebagai prop bertekstur (garis samar, bukan glyph).",
       "S16 Kang Udin MELANGKAH masuk ON-SCREEN (pintu [2,0, 2,5] → [1,6, 1,4], stride 0,65 m, ~1,8 langkah dalam 2,9 dtk) — langkah DITUNJUKKAN jelas, bukan shuffle; daun pintu terbuka TIDAK BOLEH bertabrakan dengan jalurnya.",
       "S28 Bu Ratna SUDAH PERGI (keluar OFF-SCREEN selama dissolve S27→S28) — TIDAK ADA teleport di dalam shot; pintu kosong di latar.",
-      "Cahaya HANYA dari ATAS: matahari siang di barat (sunAz -90, sunEl 55) lewat jendela ATAS + lampu gantung di atas meja tasbih (S11–S12). TIDAK PERNAH ada cahaya dari tanah/lantai. God-ray shaft eksplisit jendela → lantai, titik terendah y ~0,20, fade transparan di bawah.",
+      "Cahaya HANYA dari ATAS: matahari siang di barat (sunAz -90, sunEl 55) lewat jendela ATAS + lampu gantung di atas meja tasbih (S11–S12). TIDAK PERNAH ada cahaya dari tanah/lantai. God-ray eksplisit = createLightBeam() OPEN CONE jendela → lantai (to.y = 0, opacity 0,10, dust hanya di dalam cone) — TIDAK ADA lagi PlaneGeometry shaft.",
       "Jam dinding HARUS ~13:00 (siang) — sinkron worldClockTime 13:00 di semua jam di lokasi ini.",
     ],
   },
@@ -339,7 +338,7 @@ export const STORY_BEATS: StoryBeat[] = [
   {
     id: 13, label: "Bu Ratna Mengejek — Mantan Pemabuk Itu?", locationId: "kontrakan_adi", mood: SIANG,
     camera: { pos: [2.38, 1.4, 4.2], look: [2.13, 1.32, 1.8], fov: 42, roll: 0 }, // S20 Bu Ratna MCU u=0 (dist 2,4; S21 tighter CU; kamera DI TERAS)
-    beatIntent: "TEORI SALAH (S20–S21): Bu Ratna '[snorts] Kang Udin? Mantan pemabuk itu? Siapa yang mau percaya?' — S20 MCU di ambang pintu, senyum mengejek; S21 tighter CU, dagu terangkat. TIDAK menutupi Kang Udin (Kang Udin OFF-SCREEN, kamera dari sisi berlawanan). Implikasi 'kesaksian Kang Udin bohong' akan dibantah gambar S22–S25.",
+    beatIntent: "TEORI SALAH (S20–S21): Bu Ratna '[snorts] Kang Udin? Mantan pemabuk itu? Siapa yang mau percaya?' — S20 MCU di ambang pintu, senyum mengejek; S21 tighter CU, dagu terangkat. TIDAK menutupi Kang Udin (Kang Udin OFF-SCREEN, kamera dari sisi berlawanan). Implikasi 'kesaksian Kang Udin bohong' TIDAK dibantah di episode ini (v6: bantahan saksi palsu soal WAKTU terjadi di Ep4).",
     speakingActor: { id: "bu_ratna", pos: BU_RATNA_POS, isDialogue: true },
     maxSinglePoseSec: 1.7,
     xfade: 0,
@@ -347,32 +346,31 @@ export const STORY_BEATS: StoryBeat[] = [
     passiveActors: [{ id: "adi", pos: ADI_POS, headHeight: 1.1 }, { id: "ayah", pos: AYAH_POS, headHeight: 1.3 }],
   },
   {
-    id: 14, label: "Recall — Baju Adi di Episode 1 Warna Apa?", locationId: "kontrakan_adi", mood: SIANG,
-    camera: { pos: [0.9, 1.4, 0.6], look: [0.0, 0.9, -1.2], fov: 44, roll: 0 }, // S22 tilt-down u=0
-    beatIntent: "RECALL (S22, pengecualian TUNING v5 yang dibolehkan): narator VO 'Baju Adi di episode 1 warna apa ya?' — kamera tilt-down ke baju BIRU Adi, biru memenuhi frame bawah; penonton MELIHAT jawabannya SEBELUM Adi mengucapkannya (S23).",
+    id: 14, label: "Tasbih Satu-Satunya Bukti — Yang Adi Pegang", locationId: "kontrakan_adi", mood: SIANG,
+    camera: { pos: [0.9, 1.4, 0.6], look: [0.0, 0.9, -1.2], fov: 44, roll: 0 }, // S22 medium shot u=0 (v6)
+    beatIntent: "BUKTI SATU-SATUNYA (S22, v6): narator VO 'Yang Adi pegang sekarang cuma tasbih buram ini.' — medium shot Adi menatap tasbih di tangannya (2D HeldProp, tangan terangkat setinggi dada — TERLIHAT di bawah frame). v6: tilt-down ke baju + recall 'warna apa' DIHAPUS — baju biru hanya kostum kontinuitas Ep1, tidak diungkit.",
     maxSinglePoseSec: 1.7,
     xfade: 0,
-    characterStates: { adi: "duduk", ayah: "duduk" },
-    passiveActors: [{ id: "adi", pos: ADI_POS, headHeight: 1.1 }, { id: "ayah", pos: AYAH_POS, headHeight: 1.3 }], // S22 tilt-down ke baju — kepala Adi DUDUK ~1,1 m (DoF focus S22 1,0–1,15), BUKAN default berdiri 1,48 ([PASSIVE_FRAMING_BOX] S22; mahkota kepala memang di tepi atas frame karena kamera menunduk ke baju — subjek shot ini baju, bukan wajah)
+    characterStates: { adi: "menatap_tasbih", ayah: "duduk" },
+    passiveActors: [{ id: "adi", pos: ADI_POS, headHeight: 1.1 }, { id: "ayah", pos: AYAH_POS, headHeight: 1.3 }], // Adi DUDUK — kepala RIIL ~1,1 m (DoF focus S22 0,9), BUKAN default berdiri 1,48
   },
   {
-    id: 15, label: "Bantahan — Baju Biru", locationId: "kontrakan_adi", mood: SIANG,
-    camera: { pos: [0.28, 1.4, 1.0], look: [0.03, 1.32, -1.2], fov: 40, roll: 0 }, // S23 Adi MCU u=0 (dist 2,2; S24 wider menunjuk baju)
-    beatIntent: "BANTAHAN TERLIHAT (S23–S24): Adi 'Baju biru. Aku pakai baju biru kemarin.' — S23 MCU singkat yakin; S24 wider, Adi menunjuk bajunya sendiri (baju biru BERTEKSTUR jelas). Klaim 'baju merah' (saksi palsu) dibantah gambar di shot yang SAMA dengan narasi bantahan.",
+    id: 15, label: "Tekad — Aku Harus Buktiin Sendiri", locationId: "kontrakan_adi", mood: SIANG,
+    camera: { pos: [0.28, 1.4, 1.0], look: [0.03, 1.32, -1.2], fov: 40, roll: 0 }, // S23 Adi MCU u=0 (dist 1,55 fov 34; S24 wider menggenggam tasbih)
+    beatIntent: "TEKAD (S23–S24, v6): Adi 'Aku harus buktiin sendiri. Aku nggak mau kita diusir.' — S23 MCU singkat yakin; S24 wider, Adi menggenggam tasbih (2D HeldProp di tangan kanan). Ancaman usir (tunggakan L8) kini diucapkan Adi sendiri. v6: 'Baju biru' + menunjuk baju DIHAPUS.",
     speakingActor: { id: "adi", pos: ADI_POS, isDialogue: true, headHeight: 1.1 },
     maxSinglePoseSec: 1.7,
     xfade: 0,
-    characterStates: { adi: "menunjuk_baju", ayah: "mendengar" },
+    characterStates: { adi: "menggenggam_tasbih", ayah: "mendengar" },
     passiveActors: [{ id: "ayah", pos: AYAH_POS, headHeight: 1.3 }],
   },
   {
-    id: 16, label: "Bukti Foto — Foto Warga Menunjukkan Biru", locationId: "kontrakan_adi", mood: SIANG,
-    camera: { pos: [1.5, 1.45, 1.9], look: [1.3, 1.15, 0.9], fov: 40, roll: 0 }, // S25 macro HP u=0 (target + offset [0,2, 0,3, 1,0])
-    beatIntent: "BANTAHAN KEDUA (S25): narator VO — ada yang bilang bajunya merah, tapi foto warga memperlihatkan biru. Macro layar HP di tangan Kang Udin: foto Adi berbaju biru (foto warga, BUKTI visual). L-035: TIDAK ADA aktor di frame.",
+    id: 16, label: "Macro Tasbih di Genggaman — Tasbih Ini Diam Saja", locationId: "kontrakan_adi", mood: SIANG,
+    camera: { pos: [0.42, 0.65, -0.05], look: [0.22, 0.33, -1.08], fov: 40, roll: 0 }, // S25 macro tasbih di tangan Adi u=0 — [S25_MACRO_FIX] 2026-12-11: kamera render (world.ts override); manik 2D terukur di ~[0.22, 0.33, -1.08] (back-projection piksel S6), BUKAN ADI_POS y 0,85 — kamera story lama hanya membingkai wajah (pre-viz pv_1802 R1)
+    beatIntent: "MACRO GENGGAMAN (S25, v6): narator VO 'Tapi mulainya dari mana? Tasbih ini diam saja.' — macro tasbih di genggaman Adi: manik ujung tetap BURAM, tidak terbaca. TIDAK ADA speakingActor/passiveActors di beat ini: subjek macro adalah tangan + tasbih (2D HeldProp di pangkuan/samping, terukur [0.22, 0.33, -1.08]) — bukan wajah; kepala Adi di LUAR frame atas (NDC y ~2.0) — macro yang benar. Macro HP foto warga DIHAPUS (v6: tidak ada foto di dalam cerita) — TIDAK ADA requiredInFrameProps 3D di sini (tasbih 3D hidden di S25, 2D yang tampil; gate statis tidak bisa melihat HeldProp 2D).",
     maxSinglePoseSec: 1.7,
     xfade: 0,
-    characterStates: {},
-    requiredInFrameProps: ["hp_foto_warga"],
+    characterStates: { adi: "menggenggam_tasbih" },
   },
   {
     id: 17, label: "Celah 3 / CTA — Bukti Apa yang Harus Aku Cari?", locationId: "kontrakan_adi", mood: SIANG,
@@ -432,7 +430,7 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
       "Keranjang kerupuk set (anyaman bertekstur — hero prop, BIBLE §3)",
       "Surat tunggakan set (kertas berserat, poster_kertas — hero prop)",
     ],
-    surpriseDevices: ["tasbih_macro_clue", "kang_udin_entrance_reveal", "foto_warga_refutation", "freeze_cta_fourth_wall"],
+    surpriseDevices: ["tasbih_macro_clue", "kang_udin_entrance_reveal", "tasbih_macro_genggaman", "freeze_cta_fourth_wall"],
     signStylesUsed: ["poster_kertas"],
   },
 };

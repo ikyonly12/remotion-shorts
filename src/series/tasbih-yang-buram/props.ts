@@ -7,10 +7,13 @@
 //
 // TEXTURE RULE (user, standing, 2026-12-10 13:17-13:19 WIB): EVERY
 // visible object MUST be textured, no exceptions — especially the hero
-// props (tasbih coklat, surat kontrakan, kerupuk, HP warga dengan foto).
-// No flat/low-poly props. The Mint GLB sandals live in public/models
-// (preloaded by world.ts) — this file only holds the textured
-// procedural FALLBACK pair (GLB missing) + all other props.
+// props (tasbih coklat, surat kontrakan, kerupuk). No flat/low-poly
+// props. The Mint GLB sandals live in public/models (preloaded by
+// world.ts) — this file only holds the textured procedural FALLBACK
+// pair (GLB missing) + all other props.
+//
+// v6 (2026-12-11): HP foto warga DIHAPUS — tidak ada foto di dalam
+// cerita (createHpFoto dihapus; S25 kini macro tasbih di genggaman Adi).
 //
 // TASBIH (hero): 33 manik kayu coklat BERTEKSTUR (wood fiber, bukan
 // bola mulus) + manik ujung LEBIH BESAR dengan huruf yang BURAM —
@@ -394,73 +397,10 @@ export function createLampuGantung(key: string): THREE.Group {
   return g;
 }
 
-// ------------------------------------------------------------------ HP foto ---
-
-/**
- * HP Kang Udin (hero S25) — bodi + layar yang menampilkan FOTO WARGA:
- * Adi berbaju BIRU. Foto dilukis di canvas (bukan layar kosong/putih):
- * latar musala hijau + sosok anak berkemeja biru di tengah + vignette
- * foto. Di macro S25 foto harus terbaca sebagai foto, bukan bidang.
- */
-export function createHpFoto(key: string): THREE.Group {
-  const g = new THREE.Group();
-  g.name = "hp_foto_warga";
-  const bodyMat = makePBRMat({ key: `tasbih_hpbodym_${key}`, color: "#1c1c22", roughness: 0.4, metalness: 0.3 });
-  const body = box(0.075, 0.15, 0.009, bodyMat);
-  body.name = "hp_bodi";
-  g.add(body);
-  const photoTex = ctex(`tasbih_photo_${key}`, 128, 256, (c) => {
-    // Latar: dinding musala hijau + lantai.
-    c.fillStyle = "#285741";
-    c.fillRect(0, 0, 128, 170);
-    c.fillStyle = "#c8b898";
-    c.fillRect(0, 170, 128, 86);
-    // Lengkung mihrab samar.
-    c.strokeStyle = "#c9a44a";
-    c.lineWidth = 3;
-    c.beginPath();
-    c.arc(64, 120, 42, Math.PI, 0);
-    c.stroke();
-    // Sosok Adi: kepala + KEMEJA BIRU (bukti visual) + celana gelap.
-    c.fillStyle = "#e8b98d";
-    c.beginPath();
-    c.arc(64, 92, 14, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = "#1c191d";
-    c.beginPath();
-    c.arc(64, 86, 14, Math.PI, 0);
-    c.fill();
-    // Kemeja BIRU — warna yang dibantah "merah".
-    c.fillStyle = "#2e5fa8";
-    c.fillRect(44, 106, 40, 52);
-    c.fillStyle = "#24487f";
-    c.fillRect(44, 106, 40, 8);
-    // Lengan biru.
-    c.fillRect(38, 108, 8, 40);
-    c.fillRect(82, 108, 8, 40);
-    // Celana gelap + keranjang kerupuk kecil di samping.
-    c.fillStyle = "#3a3a3a";
-    c.fillRect(48, 158, 32, 34);
-    c.fillStyle = "#c8a86a";
-    c.fillRect(88, 172, 20, 14);
-    c.fillStyle = "#f2d8a0";
-    c.beginPath();
-    c.arc(98, 170, 6, 0, Math.PI * 2);
-    c.fill();
-    // Vignette foto + grain.
-    const vg = c.createRadialGradient(64, 128, 60, 64, 128, 150);
-    vg.addColorStop(0, "rgba(0,0,0,0)");
-    vg.addColorStop(1, "rgba(0,0,0,0.35)");
-    c.fillStyle = vg;
-    c.fillRect(0, 0, 128, 256);
-  });
-  const screenMat = new THREE.MeshBasicMaterial({ map: photoTex });
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.067, 0.134), screenMat);
-  screen.position.set(0, 0, 0.005);
-  screen.name = "hp_layar_foto_biru";
-  g.add(screen);
-  return g;
-}
+// (createHpFoto DIHAPUS v6 2026-12-11, MUS world regen: tidak ada foto
+// di dalam cerita — S25 kini macro tasbih di genggaman Adi, bukan macro
+// layar HP. Hapus juga defineHeroProp + staging HP di world.ts +
+// breakdown.ts + const HP_POS di story.ts.)
 
 // --------------------------------------------------------- keranjang kerupuk ---
 
@@ -679,8 +619,9 @@ export function createSandalFallback(key: string, len = 0.15): THREE.Group {
 /**
  * Tasbih di tangan (2D HeldProp, V3.3_HANDHELD_2D_ONLY) — lingkaran
  * manik coklat + manik ujung + rumbai, digenggam di pergelangan tangan.
- * Dipakai S6 (Adi mengulurkan), S7 (Ayah menerima), S26/S27/S28 (Adi
- * menggenggam). Macro S8/S9/S12/S29 memakai tasbih 3D di meja.
+ * Dipakai S6 (Adi mengulurkan), S7 (Ayah menerima), S22/S24 (Adi
+ * menatap/menggenggam — v6), S25 (macro di genggaman — v6), S26/S27/S28
+ * (Adi menggenggam). Macro S8/S9/S12/S29 memakai tasbih 3D di meja.
  */
 export const TASBIH_HELD_DRAW = {
   kind: "custom" as const,

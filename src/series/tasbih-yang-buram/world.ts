@@ -37,14 +37,27 @@
 //    around the tasbih; the 3D tasbih STAYS ON THE TABLE because the
 //    parallax camera targets TASBIH_POS exactly. No 2D held prop in
 //    S29 — the table tasbih IS the subject (last frame = tasbih buram).
-// 5. S25 PHONE MACRO: 3D phone at HP_POS, visible ONLY in S25, NO
-//    actors staged (macro rule L-035). The phone is tilted up with its
-//    bottom edge near the frame bottom, reading as held up into frame;
-//    its screen is a painted photo of Adi in a BLUE shirt (never a
-//    blank/white screen).
-// 6. S6/S7/S26/S27/S28 tasbih-in-hand: 2D HeldProp (V3.3 rule); the 3D
-//    tasbih is hidden in those shots so the prop never doubles.
-//    S1-S5 the tasbih is still in Adi's pocket — 3D hidden.
+// 5. S25 MACRO TASBIH DI TANGAN (v6 2026-12-11): macro tasbih di
+//    genggaman Adi — tasbih 2D HeldProp (TASBIH_HELD_DRAW) di tangan
+//    Adi. Kamera RENDER (override [S25_MACRO_FIX] di update(), pos
+//    [0.42, 0.65, -0.05], look [0.22, 0.33, -1.08], fov 40): manik
+//    2D TIDAK di ADI_POS y 0,85 — back-projection piksel S6 membuktikan
+//    manik di ~[0.22, 0.33, -1.08] (setinggi pangkuan, ke samping);
+//    kamera story (target ADI_POS y 0,85) HANYA membingkai wajah Adi
+//    dan tasbih jatuh di luar tepi kanan (pre-viz pv_1802 R1). Macro HP
+//    foto warga DIHAPUS — tidak ada foto di dalam cerita; prop
+//    hp_foto_warga + const HP_POS dihapus. story.ts cameraFor S25 MASIH
+//    kamera lama — sinkronkan (koordinator/story agent) ke nilai di
+//    atas; override ini yang dipakai render sampai saat itu.
+// 6. S6/S7/S22/S24/S25/S26/S27/S28 tasbih-in-hand: 2D HeldProp (V3.3
+//    rule); the 3D tasbih is hidden in S6/S7/S25/S26/S27/S28 so the
+//    prop never doubles (predikat tasbih.visible di update()). S1-S5
+//    the tasbih is still in Adi's pocket — 3D hidden. CATATAN v6:
+//    di S22/S24 Adi SUDAH memegang tasbih (2D) sementara 3D-nya masih
+//    di meja (jendela 8-24) — meja tasbih di luar frame S22/S24
+//    (kamera menatap Adi, meja ~23° off-axis), jadi tidak ganda DI
+//    FRAME; verifikasi di pre-viz S22/S24 — bila 3D-nya kelihatan,
+//    persempit jendela jadi 8-21 + update breakdown.ts.
 // 7. SANDALS: Mint GLB pair (kid 0.15 m -> targetHeight 0.033, adult
 //    0.27 m -> 0.06; v2 precedent) by the door, inside. NEVER the
 //    silver slide, NEVER the 3DAssets Flip Flop Pair (user decision
@@ -58,9 +71,11 @@
 // LIGHT — ONLY FROM ABOVE (user 2026-12-09 22:46 WIB): siang sun high
 // in the west (sunAz -90, sunEl 55) shining DOWN through the HIGH
 // window (Z5) + the pendant lamp ABOVE the tasbih table (S11-S12).
-// Explicit god-ray shafts run window -> floor, lowest point y ~0.20,
-// vertical fade to transparent at the bottom — light NEVER comes from
-// the ground. No light source sits at/below y 0.
+// Explicit light beams are createLightBeam() OPEN CONES (v6 root fix
+// 2026-12-11, MUS — PlaneGeometry shafts DIHAPUS, perintah user
+// 08:03 WIB: cone, bukan plane): from the high window opening down to
+// the floor (to.y = 0), opacity 0.10, dust ONLY inside the beam —
+// light NEVER comes from the ground. No light source sits at/below y 0.
 //
 // TEXTURE: every visible object textured (user standing rule) —
 // plaster stains, cold tile floor, woven tikar, wood-fiber tasbih
@@ -89,7 +104,7 @@ import { HeldProp } from "../../core/toon";
 import { defineHeroProp } from "../../core/heroProps";
 import { ctex } from "../../core/paint";
 import { canvasToPBRMaps, makePBRMat } from "../../core/pbr";
-import { createSkyRig, applyPBRShotLighting } from "../../core/worldHelpers";
+import { createSkyRig, applyPBRShotLighting, createLightBeam } from "../../core/worldHelpers";
 import { createHorizonEnvironment } from "../../core/horizon";
 import { StoryWorld } from "../../core/ShortComposition";
 import { Cam, FPS, V3, clamp01 } from "../../core/camera";
@@ -110,7 +125,6 @@ import {
   SURAT_POS,
   JENDELA_POS,
   PINTU_POS,
-  HP_POS,
 } from "./story";
 import {
   createTasbihKontrakan,
@@ -118,7 +132,6 @@ import {
   createTikar,
   createMejaTasbih,
   createLampuGantung,
-  createHpFoto,
   createKeranjangKerupuk,
   createLukisan,
   createJamDinding,
@@ -239,7 +252,6 @@ export function createTasbihYangBuramWorld(): StoryWorld {
   defineHeroProp("jendela_atas", { kind: "prop", shape: "window", colorHex: "#a8824e", heightM: 0.9, widthM: 1.2 });
   defineHeroProp("pintu_kontrakan", { kind: "prop", shape: "door", colorHex: "#7a5c3e", heightM: 2.1, widthM: 1.6 });
   defineHeroProp("sandal_adi_biru", { kind: "prop", shape: "sandals", colorHex: "#2e5a8a", heightM: 0.03, widthM: 0.15 });
-  defineHeroProp("hp_foto_warga", { kind: "prop", shape: "phone", colorHex: "#1c1c22", heightM: 0.15, widthM: 0.075 });
   defineHeroProp("keranjang_kerupuk", { kind: "prop", shape: "basket", colorHex: "#b08d55", heightM: 0.18, widthM: 0.38 });
   defineHeroProp("lukisan_dinding", { kind: "prop", shape: "painting", colorHex: "#4a6b4a", heightM: 0.44, widthM: 0.56 });
   defineHeroProp("jam_dinding", { kind: "prop", shape: "clock", colorHex: "#5d4126", heightM: 0.32, widthM: 0.32 });
@@ -719,56 +731,38 @@ export function createTasbihYangBuramWorld(): StoryWorld {
   }
   wRoom.add(sandalAyah);
 
-  // ------------------------------------------- HP foto warga (S25 only) ---
-  const hp = createHpFoto("warga");
-  hp.position.set(HP_POS[0], HP_POS[1], HP_POS[2]);
-  hp.rotation.set(-0.25, 0.35, 0.1); // tilted up toward the macro camera, bottom edge low in frame
-  hp.name = "hp_foto_warga";
-  hp.visible = false;
-  wRoom.add(hp);
+  // (HP foto warga DIHAPUS v6 2026-12-11, MUS world regen: tidak ada foto
+  // di dalam cerita. S25 kini macro tasbih di genggaman Adi — tasbih 2D
+  // HeldProp di tangan Adi, lihat cabang shotId === 25 di update().)
 
-  // ------------------------------------------- explicit god-ray shafts ----
-  // From the HIGH window only (Z5), slanting DOWN-east into the room.
-  // Texture fades to transparent at the BOTTOM (destination-in) AND
-  // the geometry never dips below y 0.20 — light NEVER comes from the
-  // ground ([LIGHT_ABOVE_ONLY]). Visible on ALL day shots incl.
-  // close-ups (user rule; ep 5 residual: close-up only glowed).
-  const rayTex = ctex("tasbih_ray", 64, 256, (g) => {
-    const grad = g.createLinearGradient(0, 0, 64, 0);
-    grad.addColorStop(0, "rgba(255,230,170,0)");
-    grad.addColorStop(0.5, "rgba(255,230,170,0.75)");
-    grad.addColorStop(1, "rgba(255,230,170,0)");
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 64, 256);
-    // Vertical fade to transparent at the bottom (light ends in air).
-    g.globalCompositeOperation = "destination-in";
-    const vgrad = g.createLinearGradient(0, 0, 0, 256);
-    vgrad.addColorStop(0, "rgba(0,0,0,1)");
-    vgrad.addColorStop(0.75, "rgba(0,0,0,0.9)");
-    vgrad.addColorStop(1, "rgba(0,0,0,0)");
-    g.fillStyle = vgrad;
-    g.fillRect(0, 0, 64, 256);
-    g.globalCompositeOperation = "source-over";
+  // ------------------------------------------- explicit god-ray beams ----
+  // createLightBeam() OPEN CONES from the HIGH window only (Z5),
+  // slanting DOWN-east into the room (sun el 55 from the west: a ray
+  // entering at y ~2.0 hits the floor ~1.4 m east of the wall).
+  // v6 root fix 2026-12-11 (MUS): the old 3 PlaneGeometry shafts
+  // (0.55x3.0, opacity 0.5) DIHAPUS — perintah user 08:03 WIB: cone,
+  // bukan plane. Each cone starts IN the window opening (x -2.55,
+  // y 1.9-2.1, z -2.6..-2.0 — inside the z -3.0..-1.8 / y 1.35..2.25
+  // opening) and ends AT the floor (to.y = 0); radiusBottom chosen so
+  // the floor spread never crosses a wall (beam 1: z -2.95..-2.25,
+  // north wall at z -3.0 — clear). Opacity 0.10 (<= 0.14 clamp).
+  // Dust motes live ONLY inside each cone (built into createLightBeam).
+  const beamWindow1 = createLightBeam({
+    from: [-2.55, 2.1, -2.6], to: [-1.1, 0, -2.6],
+    radiusTop: 0.12, radiusBottom: 0.35, opacity: 0.1, dustCount: 24,
+    name: "light_beam_window_1",
   });
-  const godRays = new THREE.Group();
-  godRays.name = "godrays_explicit";
-  // Shafts: window top (x -2.55, y 2.2) -> floor (x -0.4, y 0.3):
-  // length ~3.0, tilt ~48 deg from vertical (rotation.z -0.85).
-  const rayDefs: [number, number, number, number][] = [
-    [-1.5, 1.35, -2.45, 0.0],
-    [-1.35, 1.3, -2.05, 0.5],
-    [-1.65, 1.4, -2.8, -0.4],
-  ];
-  for (const [x, y, z, ry] of rayDefs) {
-    const shaft = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.55, 3.0),
-      new THREE.MeshBasicMaterial({ map: rayTex, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
-    );
-    shaft.position.set(x, y, z);
-    shaft.rotation.set(0, ry, -0.85);
-    godRays.add(shaft);
-  }
-  wRoom.add(godRays);
+  const beamWindow2 = createLightBeam({
+    from: [-2.55, 2.0, -2.3], to: [-1.15, 0, -2.3],
+    radiusTop: 0.12, radiusBottom: 0.45, opacity: 0.1, dustCount: 24,
+    name: "light_beam_window_2",
+  });
+  const beamWindow3 = createLightBeam({
+    from: [-2.55, 1.9, -2.0], to: [-1.2, 0, -2.0],
+    radiusTop: 0.12, radiusBottom: 0.45, opacity: 0.1, dustCount: 24,
+    name: "light_beam_window_3",
+  });
+  wRoom.add(beamWindow1, beamWindow2, beamWindow3);
 
   // ---------------------------------------------------------- atmosphere ----
   // Dust motes in the shaft + room (no ground mist — this is a dark
@@ -813,6 +807,25 @@ export function createTasbihYangBuramWorld(): StoryWorld {
       fov: baseCam.fov,
       roll: baseCam.roll,
     };
+    // [S25_MACRO_FIX] v6 2026-12-11 (MUS, pre-viz R1): story.ts S25 macro
+    // camera targets ADI_POS y 0,85 (body centre) — pre-viz pv_1802
+    // proves the 2D HeldProp beads sit at ~[0.22, 0.33, -1.08] (lap
+    // level, sideways; back-projected from the S6 pixels where the
+    // tasbih renders at image lower-right), so the story camera frames
+    // ONLY Adi's face and the tasbih falls outside the right edge
+    // (qa_ndc_subject S25 FAILs were REAL, not a static-model
+    // artefact). Override the RENDERED camera here (world.ts owns
+    // camSpec; applyPBRShotLighting positions the THREE camera from
+    // it) until story.ts cameraFor is synced to the same values —
+    // story.ts is off-limits for this agent, flag in the report.
+    // fov kept 40; DoF focus stays story [0, 0.85, -1.2] — its depth
+    // from this camera (1.10 m) equals the beads' depth, so the macro
+    // stays sharp. Face centre lands NDC y ~2.0 (out of frame, as a
+    // macro should); hand est. NDC (x -0.07, y +0.44) in frame.
+    if (shotId === 25) {
+      camSpec.pos = [0.42, 0.65, -0.05];
+      camSpec.look = [0.22, 0.33, -1.08];
+    }
 
     // --- lighting: ONE day-interior profile (no timeJump).
     const mood = synthesizeMoodRecipe(SIANG);
@@ -847,8 +860,13 @@ export function createTasbihYangBuramWorld(): StoryWorld {
     // --- visibility groups (prop-gated "always" window — the gate
     // needs the explicit .visible assignment in update()).
     // Tasbih 3D on the table: S8-S24 + S29. HIDDEN S1-S5 (still in
-    // Adi's pocket), S6/S7 (in hand — 2D HeldProp), S25 (phone macro),
-    // S26/S27/S28 (in Adi's hand — 2D HeldProp). Never doubled.
+    // Adi's pocket), S6/S7 (in hand — 2D HeldProp), S25 (in hand —
+    // 2D HeldProp, v6 macro genggaman), S26/S27/S28 (in Adi's hand —
+    // 2D HeldProp). Never doubled. NOTE v6: di S22/S24 Adi JUGA
+    // memegang tasbih (2D) sementara 3D-nya masih di meja — meja di
+    // luar frame S22/S24 (kamera menatap Adi, meja ~23° off-axis);
+    // bila pre-viz menunjukkan 3D-nya kelihatan, persempit jendela
+    // jadi (8..21) || 29 + update breakdown.ts.
     // Predicate form (BUKAN .includes()): qa_prop_gated only parses the
     // ||/&& predicate grammar — TASBIH_TABLE_SHOTS.includes(shotId)
     // was [PROP_GATED_UNPARSABLE] (fail-closed). Same set, parseable.
@@ -860,13 +878,10 @@ export function createTasbihYangBuramWorld(): StoryWorld {
     keranjang.visible = true;
     sandalAdi.visible = true;
     sandalAyah.visible = true;
-    godRays.visible = true;
     winFrame.visible = true;
     lukisan.visible = true;
     jam.visible = true;
     doorLeafGroup.visible = true;
-    // HP foto warga: ONLY the S25 macro.
-    hp.visible = shotId === 25;
     // Double door: CLOSED S1-S15, OPEN from S16 (Kang Udin enters
     // through it; the swing happens during the S15->S16 dissolve,
     // off-screen). East leaf -PI/2, west leaf +PI/2 (both point north
@@ -1025,26 +1040,48 @@ export function createTasbihYangBuramWorld(): StoryWorld {
       actors.push(sitAdi(null));
       actors.push(sitAyah(null));
     } else if (shotId === 22) {
-      // Tilt-down baju BIRU Adi (L13 recall, narator VO).
-      actors.push(sitAdi(null));
+      // S22 Adi + tasbih (f1564-1644): L13 narator VO (v6 BARU) —
+      // "Yang Adi pegang sekarang cuma tasbih buram ini." — medium shot
+      // Adi menatap tasbih di tangannya; tasbih 2D di tangan kanan
+      // ([SIT_PROP]: tangan terangkat setinggi dada) TERLIHAT di bawah
+      // frame. v6: tilt-down ke baju + recall "warna apa" DIHAPUS —
+      // bukti baju hanya visual Ep1, jangan diungkit di sini.
+      actors.push(sitAdi(null, { prop: TASBIH_HELD_DRAW }));
       actors.push(sitAyah(null));
     } else if (shotId === 23) {
-      // Adi MCU "Baju biru." (L14).
+      // Adi MCU "Aku harus buktiin sendiri." (L14, v6 BARU).
       const lipAdi = speechLipAt(t, WORDS, "adi");
       actors.push(sitAdi(lipAdi));
       actors.push(sitAyah(null));
     } else if (shotId === 24) {
-      // Adi wider, menunjuk bajunya (L14 ekor) — mk() literal (bukan
-      // helper sitAdi): qa_text_checks [ACTION_NOT_STAGED] hanya membaca
-      // mk() literal per blok shot; pose "point" HARUS terlihat di sini.
+      // Adi wider, menggenggam tasbih (L14 ekor, v6 BARU) — "Aku nggak
+      // mau kita diusir." — tasbih 2D di tangan kanan. v6: pose "point"
+      // (v5: menunjuk baju) DIHAPUS — tidak ada aksi menunjuk di L14
+      // v6; yang di-stage adalah genggaman tasbih (idle + HeldProp).
+      // mk() literal (bukan helper sitAdi): qa_text_checks
+      // [ACTION_NOT_STAGED] hanya membaca mk() literal per blok shot.
       const lipAdi = speechLipAt(t, WORDS, "adi");
       actors.push(mk("adi", ADI_POS[0], ADI_POS[2], OUTFIT_ADI, {
-        steps: [{ afterSec: 0, pose: "point", expr: "neutral" }],
-        prop: null, lip: lipAdi, mode: "sit", groundY: 0.02, facing: "front",
+        steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
+        prop: TASBIH_HELD_DRAW, propHand: "right", lip: lipAdi, mode: "sit", groundY: 0.02, facing: "front",
       }));
       actors.push(sitAyah(null));
     } else if (shotId === 25) {
-      // MACRO HP foto warga (L15 narator VO) — NO actors (L-035).
+      // MACRO TASBIH DI GENGGAMAN ADI (f1744-1861, v6): L15 narator VO
+      // — "Tapi mulainya dari mana? Tasbih ini diam saja." — macro
+      // tasbih di tangan Adi: manik ujung tetap BURAM, tidak terbaca.
+      // Macro HP foto warga DIHAPUS (v6: tidak ada foto di dalam
+      // cerita). Adi DI-STAGE di sini (bukan NO-actors): subjek macro
+      // adalah tangannya sendiri — tasbih 2D HeldProp. Kamera render
+      // = override [S25_MACRO_FIX] (pos [0.42, 0.65, -0.05], look
+      // [0.22, 0.33, -1.08]): manik 2D di pangkuan/samping, BUKAN di
+      // ADI_POS y 0,85 — kamera story lama hanya membingkai wajah
+      // (pre-viz pv_1802 R1). TIDAK ADA aktor di ANTARA kamera dan
+      // tasbih (L-035: tangan yang memegang bukan penghalang; kamera
+      // macro menatap langsung ke genggaman). 3D tasbih hidden
+      // (predikat di atas) — tidak ganda.
+      actors.push(sitAdi(null, { prop: TASBIH_HELD_DRAW }));
+      actors.push(sitAyah(null));
     } else if (shotId === 26 || shotId === 27) {
       // Adi MCU celah 3 / CTA (L16, [sighs]) — tasbih 2D digenggam.
       const lipAdi = speechLipAt(t, WORDS, "adi");
