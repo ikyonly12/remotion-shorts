@@ -1,0 +1,13 @@
+{
+  "area": "series-taruhan-yang-naik-story-v6",
+  "owner": "muse",
+  "paths": [
+    "src/series/taruhan-yang-naik/SCRIPT.md",
+    "src/series/taruhan-yang-naik/story.ts",
+    "src/series/taruhan-yang-naik/shots.md",
+    "src/series/taruhan-yang-naik/voice/words.stub.json"
+  ],
+  "since": "2026-12-11T01:15:03Z",
+  "expires": "2026-12-13T01:15:03Z",
+  "note": "Regenerate Ep5 story v6 (fix foto/warna/recall/Rp500rb) — story agent MUS"
+}
