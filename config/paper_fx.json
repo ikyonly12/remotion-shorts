@@ -1,0 +1,170 @@
+{
+  "version": "1.0.0",
+  "_doc": "Paper-world FX (phase 7): every effect is cut paper on the stop-motion steps, never realistic VFX. A mood switches them on with its `atmos` weights (config/paper_moods.json, 0..1 = share of pieces shown); a scene shot can add its own with `fx: {id: weight}`. `catalog` maps the words a writer or an LLM uses (Indonesian) to system ids, so a script can say \"api\" or \"kawanan burung\". Systems marked builtin live in src/core/paperAtmos.ts; the rest are built here by src/core/paperFx.ts from the numbers below (nothing about their size, count, speed or colour is in code). Placement is relative to the shot's focus and view (side, height, depth in metres) and is re-read on every stop-motion step, so a piece never slides between steps. Gate: scripts/qa_paper_light.mjs --fx (each system builds, moves on the steps, stays inside its box, a light-giving one adds a practical).",
+  "catalog": {
+    "air": [
+      "water"
+    ],
+    "api": [
+      "fire"
+    ],
+    "asap": [
+      "smoke"
+    ],
+    "hujan": [
+      "rain",
+      "rain_light"
+    ],
+    "petir": [
+      "lightning"
+    ],
+    "partikel": [
+      "dust_motes",
+      "embers",
+      "confetti",
+      "fireflies",
+      "petals",
+      "leaves"
+    ],
+    "angin": [
+      "wind"
+    ],
+    "kawanan_burung": [
+      "flock"
+    ],
+    "pusaran": [
+      "vortex"
+    ]
+  },
+  "builtin": [
+    "dust_motes",
+    "leaves",
+    "petals",
+    "fireflies",
+    "mist_low",
+    "embers",
+    "smoke",
+    "rain",
+    "rain_light",
+    "lightning",
+    "kelir",
+    "rays",
+    "confetti"
+  ],
+  "systems": {
+    "water": {
+      "what": "layered paper waves in a band on the floor in front of the cast, each layer bobbing and sliding out of phase, foam scallops on the crests",
+      "layers": 4,
+      "width_m": 11,
+      "layer_h_m": 0.32,
+      "z_from_focus_m": [
+        1.2,
+        3.6
+      ],
+      "y_m": 0.01,
+      "amp_m": 0.07,
+      "slide_m": 0.35,
+      "period_s": 2.6,
+      "scallops": 14,
+      "colors": [
+        "#1f5d86",
+        "#2d77a6",
+        "#3f93c2",
+        "#6cb7da"
+      ],
+      "foam": "#eef8fc"
+    },
+    "fire": {
+      "what": "a cut-paper fire beside the cast: flame tongues that swap shape on every step, embers above, a warm practical light that breathes with it",
+      "tongues": 7,
+      "radius_m": 0.32,
+      "height_m": [
+        0.28,
+        0.62
+      ],
+      "offset_from_focus_m": [
+        -0.6,
+        0,
+        0.7
+      ],
+      "flicker": [
+        1,
+        0.78,
+        1.14,
+        0.88,
+        1.05,
+        0.8
+      ],
+      "colors": [
+        "#ffd76a",
+        "#ff9a3c",
+        "#e8542a",
+        "#b8321f"
+      ],
+      "glow": 2.4,
+      "light": {
+        "color": "#ff9a3c",
+        "intensity": 4,
+        "distance": 5,
+        "decay": 1.6
+      },
+      "logs": "#5a3a24"
+    },
+    "flock": {
+      "what": "a flock of paper birds crossing the sky behind the cast in a loose V, wings flapping on the steps; the V drifts across the view and wraps around",
+      "birds": 9,
+      "span_m": 0.26,
+      "flap_steps": 4,
+      "depth_behind_focus_m": 3.5,
+      "path_m": 12,
+      "height_above_focus_m": [
+        0.9,
+        1.7
+      ],
+      "cross_s": 9,
+      "spread_m": 0.35,
+      "color": "#2b2430"
+    },
+    "vortex": {
+      "what": "a whirlpool / whirlwind of paper strips spiralling around a centre beside the cast (pusaran air on the floor, angin puting beliung upright)",
+      "strips": 18,
+      "radius_m": [
+        0.15,
+        0.75
+      ],
+      "height_m": 1.8,
+      "turn_s": 2.2,
+      "offset_from_focus_m": [
+        0.65,
+        0,
+        1.0
+      ],
+      "strip_m": [
+        0.32,
+        0.05
+      ],
+      "colors": [
+        "#d9d2c3",
+        "#b8b0a0",
+        "#8f8a80"
+      ]
+    },
+    "wind": {
+      "what": "cut-paper wind streaks (curled lines) sweeping across the frame; their speed and count follow the mood's wind",
+      "streaks": 12,
+      "len_m": [
+        0.6,
+        1.4
+      ],
+      "speed_m_s": 3.2,
+      "box_m": [
+        9,
+        3,
+        4
+      ],
+      "curl": 0.25,
+      "color": "#fffaf0",
+      "opacity": 0.55
+    }
+  }
+}

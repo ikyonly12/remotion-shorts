@@ -479,10 +479,12 @@ export class PaperGradeEffect extends Effect {
     u.get("contrast")!.value = 1;
     (u.get("tint")!.value as THREE.Vector3).set(0, 0, 0);
   }
-  /** apply() plus a mood (src/core/paperMood.ts): saturation x sat_mul, contrast, additive tint, vignette at least the mood's. */
-  applyMood(look: PaperLook, night: boolean, m: { sat_mul: number; contrast: number; tint: number[]; vignette: number }) {
+  /** apply() plus a mood (src/core/paperMood.ts): lift x lift_mul, saturation x sat_mul, contrast, additive tint, vignette at least the mood's.
+   *  Mirrored on the CPU by src/lab/paperworld/shadeProbe.ts (shade twin): change both together. */
+  applyMood(look: PaperLook, night: boolean, m: { sat_mul: number; contrast: number; tint: number[]; vignette: number; lift_mul?: number }) {
     this.apply(look, night);
     const u = this.uniforms;
+    u.get("lift")!.value = look.grade.lift * (m.lift_mul ?? 1);
     u.get("sat")!.value = look.grade.saturation * m.sat_mul;
     u.get("contrast")!.value = m.contrast;
     (u.get("tint")!.value as THREE.Vector3).fromArray(m.tint);

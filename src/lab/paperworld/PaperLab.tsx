@@ -48,7 +48,7 @@ const lerp3 = (a: number[], b: number[], u: number) => new THREE.Vector3(a[0] + 
 export type World = {
   root: THREE.Group;
   /** mood: grade numbers of the current mood (src/core/paperMood.ts); flashColor: lightning is cold, impacts warm */
-  update: (frame: number, cam: THREE.PerspectiveCamera) => { focus: number; flash: number; night: boolean; flashColor?: string; mood?: { exposure_mul: number; sat_mul: number; tint: number[]; contrast: number; vignette: number } };
+  update: (frame: number, cam: THREE.PerspectiveCamera) => { focus: number; flash: number; night: boolean; flashColor?: string; mood?: { exposure_mul: number; sat_mul: number; tint: number[]; contrast: number; vignette: number; lift_mul?: number } };
   dispose: () => void;
 };
 

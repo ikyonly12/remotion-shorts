@@ -23,7 +23,7 @@
       },
       "back": {
         "color": "#ffd59a",
-        "intensity": 0
+        "intensity": 0.5
       },
       "haze": {
         "color": "#f4e7d2",
@@ -31,14 +31,15 @@
       },
       "grade": {
         "exposure_mul": 1.0,
-        "sat_mul": 0.9,
+        "sat_mul": 0.8,
         "tint": [
           0.02,
           0.012,
           -0.01
         ],
-        "contrast": 0.92,
-        "vignette": 0.12
+        "contrast": 1.15,
+        "vignette": 0.12,
+        "lift_mul": 0.5
       },
       "practical_mul": 0,
       "motion": {
@@ -83,7 +84,7 @@
       },
       "back": {
         "color": "#ffd59a",
-        "intensity": 0
+        "intensity": 0.6
       },
       "haze": {
         "color": "#f1e2c8",
@@ -91,14 +92,15 @@
       },
       "grade": {
         "exposure_mul": 1.0,
-        "sat_mul": 1.0,
+        "sat_mul": 0.8,
         "tint": [
           0,
           0,
           0
         ],
-        "contrast": 1.0,
-        "vignette": 0
+        "contrast": 1.15,
+        "vignette": 0,
+        "lift_mul": 0.5
       },
       "practical_mul": 0,
       "motion": {
@@ -276,14 +278,15 @@
       },
       "grade": {
         "exposure_mul": 0.9,
-        "sat_mul": 0.6,
+        "sat_mul": 1.05,
         "tint": [
           -0.02,
           0.0,
           0.03
         ],
         "contrast": 1.15,
-        "vignette": 0.4
+        "vignette": 0.4,
+        "lift_mul": 0.2
       },
       "practical_mul": 0.6,
       "motion": {
@@ -330,7 +333,7 @@
       },
       "back": {
         "color": "#c9cfdc",
-        "intensity": 0
+        "intensity": 0.35
       },
       "haze": {
         "color": "#b8bcc6",
@@ -338,14 +341,15 @@
       },
       "grade": {
         "exposure_mul": 0.95,
-        "sat_mul": 0.45,
+        "sat_mul": 0.7,
         "tint": [
           -0.01,
           0.0,
           0.015
         ],
-        "contrast": 0.85,
-        "vignette": 0.3
+        "contrast": 1.15,
+        "vignette": 0.3,
+        "lift_mul": 0.6
       },
       "practical_mul": 0.4,
       "motion": {
@@ -462,14 +466,15 @@
       },
       "grade": {
         "exposure_mul": 1.0,
-        "sat_mul": 1.1,
+        "sat_mul": 0.8,
         "tint": [
           0.04,
           0.01,
           -0.04
         ],
         "contrast": 1.25,
-        "vignette": 0.5
+        "vignette": 0.5,
+        "lift_mul": 1
       },
       "practical_mul": 0.2,
       "motion": {
@@ -512,7 +517,7 @@
       "fill": {
         "sky": "#e9c99a",
         "ground": "#8a5a3a",
-        "mul": 0.9
+        "mul": 0.6
       },
       "back": {
         "color": "#ffd28a",
@@ -520,18 +525,19 @@
       },
       "haze": {
         "color": "#ffd9a0",
-        "density": 0.4
+        "density": 0.2
       },
       "grade": {
         "exposure_mul": 1.06,
-        "sat_mul": 1.2,
+        "sat_mul": 0.45,
         "tint": [
           0.04,
           0.015,
           -0.03
         ],
-        "contrast": 1.18,
-        "vignette": 0.25
+        "contrast": 1.25,
+        "vignette": 0.35,
+        "lift_mul": 0.1
       },
       "practical_mul": 1.0,
       "motion": {
@@ -574,7 +580,7 @@
       "fill": {
         "sky": "#dfe9f6",
         "ground": "#c4a27a",
-        "mul": 1.15
+        "mul": 0.55
       },
       "back": {
         "color": "#ffe0a0",
@@ -582,18 +588,19 @@
       },
       "haze": {
         "color": "#fff1d8",
-        "density": 0.2
+        "density": 0.1
       },
       "grade": {
         "exposure_mul": 1.08,
-        "sat_mul": 1.25,
+        "sat_mul": 0.7,
         "tint": [
           0.025,
           0.012,
           -0.02
         ],
-        "contrast": 1.05,
-        "vignette": 0.05
+        "contrast": 1.15,
+        "vignette": 0.05,
+        "lift_mul": 0
       },
       "practical_mul": 1.0,
       "motion": {

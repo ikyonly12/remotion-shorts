@@ -8,12 +8,15 @@
 //   smoke       grey paper curls rising and growing          rain / rain_light  paper strips on the wind + splash rings
 //   lightning   a cut-paper bolt in the sky + cold flash     kelir    wayang screen glowing behind the cast (blencong flicker)
 //   rays        cut-paper god-rays fanning from behind       confetti coloured paper raining + fluttering
+//   water / fire / flock / vortex / wind  phase 7 FX, numbers in config/paper_fx.json (src/core/paperFx.ts)
 // plus haze (vellum layers between the cast and the far set, density/colour from mood.haze) and impact bursts.
 import * as THREE from "three";
 import { circle, ellipse, polygon, ring, rng, star, type PaperKit, type PaperLook } from "./paperWorld";
 import { stepped } from "./paperMotion";
 import { lightningAt, type AtmosKind, type PaperMood } from "./paperMood";
 import { PAL } from "./paperStylePack";
+import { buildPaperFx } from "./paperFx";
+import { tagRole } from "./paperFrameProbe";
 const ATM = PAL.atmos;
 
 export type Impact = { t: number; pos: [number, number, number]; kind?: "debris" | "confetti"; strength?: number };
@@ -36,6 +39,8 @@ export function createAtmosphere(kit: PaperKit, look: PaperLook, opts: { seed?: 
   const r = rng(opts.seed ?? 4242);
   const group = new THREE.Group();
   group.name = "atmosphere";
+  // the air is alive: probes count its moving pieces as fx ([PAPER_DEAD_WORLD] needs movers in frame)
+  tagRole(group, "fx");
   const owned: { dispose: () => void }[] = [];
   const systems: Record<string, { root: THREE.Group; parts: P[]; step: (ts: number, w: number, m: PaperMood, focus: THREE.Vector3, cam: THREE.Camera) => void }> = {};
   const add = (id: string, parts: P[], step: (typeof systems)[string]["step"]) => {
@@ -256,6 +261,12 @@ export function createAtmosphere(kit: PaperKit, look: PaperLook, opts: { seed?: 
     });
     return imp;
   });
+  // ---------------------------------------------------------------- phase 7 FX (built after the bursts so their seeded layout is unchanged)
+  {
+    const fx = buildPaperFx(kit, r, look.motion.fps);
+    for (const s of fx.systems) add(s.id, s.parts, s.step);
+    owned.push(...fx.owned);
+  }
 
   let lastVisible: Record<string, number> = {};
   const update: Atmosphere["update"] = (t, mood, cam, focus) => {

@@ -10,7 +10,9 @@ import moodsJson from "../../config/paper_moods.json";
 import type { PaperLook, PaperLights } from "./paperWorld";
 import { PAL } from "./paperStylePack";
 
-export type AtmosKind = "dust_motes" | "leaves" | "petals" | "fireflies" | "mist_low" | "embers" | "smoke" | "rain" | "rain_light" | "lightning" | "kelir" | "rays" | "confetti";
+export type AtmosKind = "dust_motes" | "leaves" | "petals" | "fireflies" | "mist_low" | "embers" | "smoke" | "rain" | "rain_light" | "lightning" | "kelir" | "rays" | "confetti"
+  // phase 7 FX (src/core/paperFx.ts, config/paper_fx.json)
+  | "water" | "fire" | "flock" | "vortex" | "wind";
 export type PaperMood = {
   label: string;
   /** the cast reads as silhouettes against a glowing screen (wayang); gate [PAPER_SILHOUETTE_WEAK] replaces [PAPER_FACE_DARK] */
@@ -22,7 +24,8 @@ export type PaperMood = {
   fill: { sky: string; ground: string; mul: number };
   back: { color: string; intensity: number };
   haze: { color: string; density: number };
-  grade: { exposure_mul: number; sat_mul: number; tint: number[]; contrast: number; vignette: number };
+  /** lift_mul scales the look's black lift (grade.lift): 0 = true blacks, 1 = the look's milky paper floor (default) */
+  grade: { exposure_mul: number; sat_mul: number; tint: number[]; contrast: number; vignette: number; lift_mul?: number };
   practical_mul: number;
   motion: { wind_mul: number; idle_mul: number; flicker_mul: number };
   atmos: Partial<Record<AtmosKind, number>>;
@@ -62,6 +65,7 @@ export function blendMood(a: PaperMood, b: PaperMood, k: number): PaperMood {
     grade: {
       exposure_mul: lerp(a.grade.exposure_mul, b.grade.exposure_mul, k), sat_mul: lerp(a.grade.sat_mul, b.grade.sat_mul, k),
       tint: a.grade.tint.map((v, i) => lerp(v, b.grade.tint[i], k)), contrast: lerp(a.grade.contrast, b.grade.contrast, k), vignette: lerp(a.grade.vignette, b.grade.vignette, k),
+      lift_mul: lerp(a.grade.lift_mul ?? 1, b.grade.lift_mul ?? 1, k),
     },
     practical_mul: lerp(a.practical_mul, b.practical_mul, k),
     motion: { wind_mul: lerp(a.motion.wind_mul, b.motion.wind_mul, k), idle_mul: lerp(a.motion.idle_mul, b.motion.idle_mul, k), flicker_mul: lerp(a.motion.flicker_mul, b.motion.flicker_mul, k) },

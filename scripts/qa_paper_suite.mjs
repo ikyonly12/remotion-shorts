@@ -25,6 +25,10 @@ const tasks = [
   { name: "paperlab_framing", cmd: process.execPath, args: ["scripts/qa_paperlab_framing.mjs"] },
   { name: "paper_recipe", cmd: process.execPath, args: ["scripts/qa_paper_recipe.mjs"] },
   { name: "paper_phase", cmd: process.execPath, args: ["scripts/qa_paper_phase.mjs"] },
+  // phase 7 exit: light / grade per mood against the bench (CPU shade twin calibrated to stills, no render) and the FX
+  // systems (build, in frame, held on the stop-motion steps)
+  { name: "paper_light", cmd: process.execPath, args: ["scripts/qa_paper_light.mjs"] },
+  { name: "paper_fx", cmd: process.execPath, args: ["scripts/qa_paper_light.mjs", "--fx"] },
   {
     name: "paper_travel",
     cmd: process.execPath,
@@ -51,6 +55,7 @@ if (wantSelfTests) {
     { name: "paper_chunks_selftest", cmd: process.execPath, args: ["scripts/qa_paper_chunks.mjs", "--self-test"] },
     { name: "paper_recipe_selftest", cmd: process.execPath, args: ["scripts/qa_paper_recipe.mjs", "--self-test"] },
     { name: "paper_mood_selftest", cmd: process.execPath, args: ["scripts/qa_paper_mood.mjs", "--self-test"] },
+    { name: "paper_light_selftest", cmd: process.execPath, args: ["scripts/qa_paper_light.mjs", "--self-test"] },
     { name: "paper_phase_selftest", cmd: process.execPath, args: ["scripts/qa_paper_phase.mjs", "--self-test"] },
     { name: "paper_travel_selftest", cmd: process.execPath, args: ["scripts/qa_paper_travel.mjs", "--self-test"] },
     { name: "paper_character_selftest", cmd: process.execPath, args: ["scripts/qa_paper_character.mjs", "--self-test"] },

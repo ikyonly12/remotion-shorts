@@ -1,0 +1,153 @@
+{
+  "version": "1.0.0",
+  "_doc": "Phase 7 light/grade gate (scripts/qa_paper_light.mjs) on the CPU shade twin (src/core/paperShade.ts). The twin shades the REAL fixture world per probe and runs the renderer's post chain; its raw numbers are mapped to rendered-still numbers by 'calibration' (real = a * twin + b), fitted on real renders. Bands are RATIOS to the reference bench named in config/paper_quality.json (same metric definitions as scripts/ref_scan.py still_stats). Change numbers here, never in code. Re-fit 'calibration' whenever new real stills exist: node scripts/qa_paper_light.mjs --fit <stills_dir> --fixture A.",
+  "fixture": "C",
+  "gate_moods": [
+    "tenang_pagi",
+    "badai",
+    "wayang",
+    "heroik"
+  ],
+  "gate_moods_doc": "moods the fixture MUST cover (phase 7 exit: 4 moods, day + storm + night silhouette + backlit); every mood the fixture uses is judged",
+  "grid": [
+    54,
+    96
+  ],
+  "fx_probe": "07_loop",
+  "calibration": {
+    "fitted_on": "docs/style_lab/paperworld/review_T012.jpg rows A2 + B2 (14 real 216x384 tiles) vs the twin of fixtures A and B, 2026-12-11",
+    "sat": {
+      "a": 0.957,
+      "b": -2.42,
+      "r": 0.986,
+      "mae": 4.3
+    },
+    "luma_p5": {
+      "a": 1.231,
+      "b": -6.6,
+      "r": 0.979,
+      "mae": 3.3
+    },
+    "luma_p50": {
+      "a": 0.904,
+      "b": 2.17,
+      "r": 0.984,
+      "mae": 3.3
+    },
+    "luma_p95": {
+      "a": 0.884,
+      "b": 17.37,
+      "r": 0.957,
+      "mae": 3.9
+    },
+    "dof": "not calibrated: the twin's in-focus share does not track the real Laplacian profile (T012: r < 0.3), so DOF is reported, never judged here; the real gate is PAPER_DOF_PROFILE on stills"
+  },
+  "set": {
+    "_doc": "Mean over every probe of the fixture, the same aggregate qa_paper_media.py judges a still set by.",
+    "PAPER_LIGHT_PALE": {
+      "metric": "sat",
+      "min_ratio": 0.8,
+      "max_ratio": 1.25,
+      "finding": [
+        "E2"
+      ],
+      "fix": "raise or lower grade.sat_mul / coloured key and fill in config/paper_moods.json (qa_paper_light.mjs --suggest)"
+    },
+    "PAPER_LIGHT_MILKY": {
+      "metric": "luma_p5",
+      "max_ratio": 1.5,
+      "finding": [
+        "E1"
+      ],
+      "fix": "deeper blacks: lower grade.lift_mul, fill.mul or haze.density; raise grade.contrast"
+    }
+  },
+  "per_mood": {
+    "_doc": "Each probe alone, by its mood. A mood may sit away from the bench (grief is cooler than triumph) but not past these. Overrides are per mood id and must say why.",
+    "default": {
+      "sat_ratio": [
+        0.7,
+        1.35
+      ],
+      "luma_p5_max_ratio": 1.5,
+      "luma_p95_max": 247,
+      "luma_p50_range": [
+        45,
+        175
+      ]
+    },
+    "overrides": {
+      "duka": {
+        "sat_ratio": [
+          0.55,
+          1.1
+        ],
+        "why": "grief reads cool and quiet; the set mean still has to pass"
+      },
+      "badai": {
+        "sat_ratio": [
+          0.6,
+          1.2
+        ],
+        "why": "storm light is blue-grey; the set mean still has to pass"
+      },
+      "wayang": {
+        "luma_p50_range": [
+          20,
+          175
+        ],
+        "why": "silhouettes against the kelir: the frame is mostly shadow by design"
+      },
+      "misteri_malam": {
+        "luma_p50_range": [
+          20,
+          175
+        ],
+        "why": "night"
+      },
+      "heroik": {
+        "sat_ratio": [
+          0.7,
+          1.5
+        ],
+        "why": "golden-hour hero shots run hot by design; at grade.sat_mul 0.45 the twin of fixture C 05_transition reads golden with deep shadows, lower turns it sepia. The set mean still has to pass."
+      }
+    },
+    "rim_min": 0.25,
+    "rim_why": "config/paper_quality.json scene.rim_required: every mood needs a back light (back.intensity) or PAPER_NO_RIM fires on its shots"
+  },
+  "tune": {
+    "_doc": "--suggest searches these mood knobs, closest change first (cost = sum of |change| / span), so a mood keeps its character.",
+    "grade.lift_mul": {
+      "range": [
+        0,
+        1
+      ],
+      "step": 0.05,
+      "default": 1
+    },
+    "grade.contrast": {
+      "range": [
+        0.85,
+        1.35
+      ],
+      "step": 0.05
+    },
+    "grade.sat_mul": {
+      "range": [
+        0.4,
+        1.6
+      ],
+      "step": 0.05
+    },
+    "fill.mul_scale": {
+      "options": [
+        1,
+        0.85,
+        0.7,
+        0.55
+      ],
+      "why": "shadow floor: hemisphere fill is the light in every shadow"
+    }
+  }
+}

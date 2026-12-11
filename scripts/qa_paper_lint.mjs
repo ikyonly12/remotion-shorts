@@ -37,13 +37,13 @@ export function lintSource(file, src) {
   // GLSL sine hash (fract(sin(x) * 43758...)): sin() of a large argument is backend-precision, so the pattern moves
   // between GL backends (stills vs video, or a faster render backend) — Math.sin on the CPU is fine
   if (/(?<!Math\.)\bsin\s*\([^;`]*?\)\s*\*\s*4375\d/.test(code)) out.push({ code: "PAPER_GPU_SIN_HASH", file, n: 1, finding: ["J4"], msg: "a GLSL sin() hash (fract(sin(x) * 43758.5453)): its pattern differs per GL backend (SwiftShader vs Mesa), so stills and video / a faster backend disagree — FIX: a sine-free hash (Hoskins: fract(p * 0.1031), dot(p, p.yzx + 33.33)), same in the CPU twin" });
-  if (/antialias\s*:\s*false/.test(code) && !/SMAA|FXAA|TAA|msaa|samples\s*:\s*[1-9]/i.test(code)) out.push({ code: "PAPER_NO_AA", file, n: 1, finding: ["J1"], msg: "antialias:false and no SMAA / FXAA / MSAA pass: jagged edges and shimmer on thin cards — FIX: an AA pass in the lens chain (paperLightRig)" });
+  if (/antialias\s*:\s*false/.test(code) && !/SMAA|FXAA|TAA|msaa|(multi)?sampl(es|ing)\s*:\s*[1-9]/i.test(code)) out.push({ code: "PAPER_NO_AA", file, n: 1, finding: ["J1"], msg: "antialias:false and no SMAA / FXAA / MSAA pass: jagged edges and shimmer on thin cards — FIX: an AA pass in the lens chain (paperLightRig)" });
   return out;
 }
 
 export function lintToneMap(files) {
   const all = files.map(([, s]) => stripComments(s)).join("\n");
-  const flat = /NoToneMapping/.test(all), filmic = /ACESFilmic|AgX|Neutral(ToneMapping)?|filmic_curve|toneCurve/.test(all);
+  const flat = /NoToneMapping/.test(all), filmic = /ACESFilmic|ACES_FILMIC|AgX|AGX|Neutral(ToneMapping)?|filmic_curve|toneCurve/.test(all);
   return flat && !filmic ? [{ code: "PAPER_NO_TONEMAP", file: "(engine)", n: 1, finding: ["E11"], msg: "the renderer runs NoToneMapping and no filmic curve is configured: milky blacks, clipped highlights — FIX: a filmic tone curve in look.json, applied by the lens chain" }] : [];
 }
 
@@ -82,6 +82,7 @@ async function selfTest() {
     ["Date.now", "src/lab/paperworld/X.tsx", "const t = Date.now();", "PAPER_NONDETERMINISTIC"],
     ["no AA", "src/lab/paperworld/X.tsx", "gl={{ antialias: false }}", "PAPER_NO_AA"],
     ["AA pass present", "src/lab/paperworld/X.tsx", "gl={{ antialias: false }} new SMAAEffect()", null],
+    ["composer MSAA counts", "src/lab/paperworld/X.tsx", "gl={{ antialias: false }} new EffectComposer(gl, { multisampling: 4 })", null],
     ["GLSL sin hash", "src/core/paperX.ts", "const G = `float h(float x) { return fract(sin(x * 127.1) * 43758.5453); }`;", "PAPER_GPU_SIN_HASH"],
     ["CPU sin hash allowed", "src/core/paperX.ts", "const h = (x) => fr(Math.sin(x * 127.1) * 43758.5453);", null],
   ];
