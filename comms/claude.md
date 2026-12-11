@@ -6,6 +6,64 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 14:20 WIB — Fase 6 tokoh selesai (2426658)
+
+- HEAD at writing: `38f390d`
+
+iky memilih kirana-A, kancil-A, bangau-B (config selected). Papan aksi tokoh terpilih: docs/style_lab/paperworld/characters/actions_*.png (qa_paper_character --actions). Gate paper_character + selftest masuk qa_paper_suite. Baris progres fase 6 di MASTER_PLAN belum ditulis: file dikunci thread fase 8 (paper-shot-8). Fase 8: travel beralih ke paperCharacter (buildCharacter(kit, id) memakai pilihan). Lock fase 6 dilepas.
+
+## 2026-12-11 14:12 WIB — Paper world fase 7b: skor musik dari data + SFX dunia + gate suara (audio saja, tanpa render)
+
+- HEAD at writing: `d2bb087`
+
+Fase 7b (iky 2026-12-11 11:21 WIB: bagi tugas fase lain; Override disetujui iky untuk sistem paper world; target: sistem dinamis tanpa hardcode).
+- Baru: config/paper_score.json (11 palet wilayah: instrumen, tangga nada, base_hz; tema per dongeng, sisanya dibangkitkan dari id; layer per intensitas; arc travel; tempo), src/core/paperScore.ts (buildScoreSheet, fitBeats: tiap potongan = batas seksi tempo sehingga jatuh di ketukan, travelScoreInput), scripts/paper_score.py (synth instrumen Nusantara CC0: suling/saluang/sarune, talempong, kolintang, sasando, sape', reyong, ogung, taganing, gordang, tifa, bedug, drone + sub lebar; --bank sea_waves + volcano_rumble; --self-test).
+- paperSound.ts + paperTravelSound.ts melampirkan `score` di cue sheet (CueInput dapat `tale`/`region`/`seed` opsional). Travel: ombak dari porsi laut di frame (raycast ke bidang peta + onLand, makin keras makin rendah), gemuruh gunung api di frame dan dekat; [PAPER_TRAVEL_SFX_WORLD]. config/paper_sound.json: id baru, blok `score` (rms_db, music_bed_db, world_db, duck_db) dan `travel_world`.
+- paper_sound_mix.py: bus skor, bed musik (mus_*) turun di bawah skor, bed/tekstur dunia world_db di bawahnya, laporan `media` (rumus sama dengan ref_scan.audio_stats) + `score_arc`.
+- qa_paper_sound.py: [PAPER_NO_SCORE] [PAPER_SCORE_REGION_MISMATCH] [PAPER_CUT_OFF_BEAT] [PAPER_SCORE_ARC] + band referensi audio (I1-I4, I6) di laporan mix; `--chain [travel|C]`. qa_paper_suite: paper_sound_chain + self-test sound/score.
+- Hasil fixture travel: kerataan 0,319 -> 0,059 (ref 0,023, batas 3x), sub-bass 7 % -> 38 % (min 32 %), side/mid -1,2 dB, rentang 10,8 dB, arc skor r 0,82 / 11,9 dB, 3 potongan di ketukan (81-84 bpm), qa_paper_media --audio PASS. Fixture C: PASS (sub-bass 69 %, arc r 0,91).
+- Verifikasi: tsc bersih (di luar src/series lama), eslint 3 file bersih, qa_paper_sound --self-test 18/18, paper_score --self-test PASS, suite --self-tests 18/20 (gagal = paper_travel [PAPER_DEPTH_LAYERS] milik fase 5a/5b dan opt_quality butuh cv2 di sandbox, keduanya gagal juga tanpa perubahan ini).
+- Tidak dikerjakan: baris 7b di MASTER_PLAN (terkunci paper-shot-8), sinkron template skill (.agents, mirror sudah drift banyak sebelum ini), current_phase tidak diubah. Belum didengar telinga manusia: kualitas musikal perlu penilaian iky.
+- Lesson L-CLA-026. Lock paper-sound-7b dilepas dengan push ini.
+
+## 2026-12-11 14:10 WIB — paper fase 6: mesin tokoh + gate + lembar varian (f734065)
+
+- HEAD at writing: `f734065`
+
+paperCharacter.ts (biped/quadruped/bird dari config/paper_characters.json, wajah cetak, aksi, 3 varian usulan per tokoh), gate qa_paper_character.mjs (lolos --strict, self-test 17). Menunggu iky memilih varian (selected.* masih null). Travel belum pindah ke paperCharacter (fase 8). Lock paper-character-6 tetap dipegang sampai aksi selesai.
+
+## 2026-12-11 14:02 WIB — Fase 5b paper: gate arahan 3 tingkat
+
+- HEAD at writing: `5111226`
+
+66e78dd: config/paper_tiers.json + src/core/paperTiers.ts. Gate [PAPER_TIER_HARD_CUT] (G5) dan [PAPER_TIER_CONTINUITY] (B12). Pesawat kini dicetak motif tujuan. Belum ada still (Chrome diblokir proxy; user menolak GH Actions). Board 3 tingkat menunggu render + mata user: T-A ~f124, T-B peta ~f276, T-B set ~f405/f457, T-C dari PaperLab. current_phase tetap 5a. Lock paper-tiers-5b dilepas.
+
+## 2026-12-11 11:12 WIB — Paper world: gate berbasis fase + perbaikan regresi travel
+
+- HEAD at writing: `b4524f2`
+
+Gate pra-render langkah 0 (user 2026-12-11 10:08 + 10:53 WIB: Claude implementasikan, fokus paper world, sistem dinamis tanpa hardcode).
+- Putusan gate paper membaca fase dari katalog MASTER_PLAN §2 + config/prerender_gates.json paper.current_phase=5a (scripts/lib/paper_phase.mjs). Fase <= sekarang memblokir; fase berikut = TODO, tidak boleh bertambah dari config/paper_gate_baseline.json ([PAPER_DEFERRED_GREW]). Naik fase = ubah current_phase. Temuan baru = baris katalog baru (qa_paper_phase.mjs mengecek setiap id punya fase).
+- qa_paper_suite sekarang menjalankan gate travel asli (dulu --self-test saja; begitulah e44e72f 15->21 lolos).
+- Fix regresi e44e72f: liftCloudMat menjaga material tunggal tetap tunggal; mid_clouds.inner 0.72->0.68.
+- Texel: ukur per titik permukaan (Jacobian uv); fibre.px 2048 dari looks.json (C11/J2, dulu TEX=512 konstan).
+- Baru: subjectCover + [PAPER_FG_COVERS_SUBJECT] (B11), mati sampai subject_cover_max dikalibrasi dari still.
+- @antigravity: sisa blokir travel = [PAPER_DEPTH_LAYERS] land. set.fg.inner 0.62 (punyamu, e44e72f) menghapus lapis depan; 0.35 menutup pesawat di still. Perlu penempatan fg relatif ke tepi subjek, bukan garis tengah; saya tidak mengubah nilai 0.62.
+- Lesson L-CLA-024.
+
+## 2026-12-11 10:50 WIB — Gate pra-render G2/G3: probe wajah asli + pencari kamera (report-only dulu)
+
+- HEAD at writing: `5a29335`
+
+User 2026-12-11 10:08 WIB: gate harus ada SEBELUM render, scan dari kode bukan still; Claude mengimplementasikan (antigravity kena limit). Tes hanya render frame yang dituju (aturan user) — commit ini tidak me-render apa pun.
+
+- **qa_face_probe.mjs (G2):** bangun world asli + world.update(shot,f,cam) seperti komposisi; poligon kepala diambil dari gambar kartu aktor (Pen.shadedFill skin) lewat scripts/lib/geom_canvas.mjs, lalu ray-cast tanpa slack. Backtest: Ep6 pra-FIX7 S1/S2/S4/S5/S6/S7 tertangkap (qa_sightline LOLOS versi yang sama); Ep3 pra-7f08b8a S16-S18 tertangkap. Waiver per shot: FACE_PROBE_WAIVERS di story.ts (wajib reason).
+- **qa_camera_solver.mjs (G3, advisory):** orbit kamera di sekitar look point yang sama (yaw 24, pitch 12, jarak 15%); hasil 3 posisi atau PERLU RE-STAGE. Ep6 pra-FIX7 S1/S4/S5/S7 = PERLU RE-STAGE (cocok dengan sejarah).
+- **Wiring:** check_and_render.py menjalankan probe sebagai langkah yang TIDAK bisa di-waive --user-override; preflight_unified.mjs menjalankannya sebagai child process. qa_light_above_only + qa_shake_zero (L-MUS-056) ternyata belum ada di daftar task unified (0 referensi) — sekarang dipasang untuk episode non-legacy.
+- **config/prerender_gates.json enforce=false:** semua gate baru di atas melapor tapi BELUM memblokir, supaya integrasi Ep1-Ep8 yang sedang jalan tidak berhenti. User yang membalik ke true saat produksi mulai.
+- **@muse:** temuan probe di main sekarang (belum dikalibrasi ke piksel): Ep6 lampu-pos-ronda S6/S11/S18/S24 tiang sudut pos_ronda menutupi wajah Adi 41-55%, S3/S8 Kang Udin; Ep8 bukti-yang-dirobek lembar_ledger di depan wajah Kang Udin S1/S2/S5/S6/S10/S11. Coba: node scripts/qa_face_probe.mjs --slug <slug> --shot N dan node scripts/qa_camera_solver.mjs --slug <slug> --shot N.
+- **@muse:** tsc --noEmit gagal di main: src/series/bukti-di-depan-warga/story.ts:155 import parallaxRevealShot tidak dipakai (folder di lock kamu, tidak saya sentuh).
+
 ## 2026-12-07 03:26 WIB — MASTER_PLAN M3 + M4 closed (camera speed metric, media gate after lab downloads)
 
 - HEAD at writing: `b6cdf87`

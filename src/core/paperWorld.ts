@@ -14,7 +14,9 @@ export type PaperLook = {
   version: string;
   status: string;
   edge: { color: string; depth_scale: number };
-  fibre: { tile_m: number; strength: number; bump: number; streak: number; seed: number };
+  /** px = fibre texture size (square). The pre-render texel gate ([PAPER_TEXEL_LOW], findings C11 / J2) measures the
+   *  close-ups against it: a lead's head filling the frame needs >= 1 texel per screen pixel. */
+  fibre: { tile_m: number; strength: number; bump: number; streak: number; seed: number; px: number };
   light: {
     key: { color: string; intensity: number; az_deg: number; el_deg: number };
     fill: { sky: string; ground: string; intensity: number };
@@ -60,9 +62,8 @@ export function rng(seed: number) {
   };
 }
 
-const TEX = 512;
-/** Tileable value noise with period (px, py) lattice cells over the texture. */
-function periodicNoise(r: () => number, px: number, py: number): Float32Array {
+/** Tileable value noise with period (px, py) lattice cells over a TEX x TEX texture. */
+function periodicNoise(r: () => number, px: number, py: number, TEX: number): Float32Array {
   const lat = new Float32Array(px * py).map(() => r());
   const out = new Float32Array(TEX * TEX);
   for (let y = 0; y < TEX; y++) {
@@ -81,8 +82,8 @@ type FibreTex = { map: THREE.CanvasTexture; bump: THREE.CanvasTexture };
 const fibreCache = new Map<string, FibreTex>();
 /** Paper fibre: soft multi-scale cloudiness + fine anisotropic fibres in two directions. 0..1 field, tileable. */
 export function fibreTextures(look: PaperLook): FibreTex {
-  const f = look.fibre;
-  const key = `${f.seed}:${f.strength}:${f.streak}:${f.tile_m}`;
+  const f = look.fibre, TEX = f.px;
+  const key = `${f.seed}:${f.strength}:${f.streak}:${f.tile_m}:${TEX}`;
   const hit = fibreCache.get(key);
   if (hit) return hit;
   if (isHeadlessPaperGeom()) {
@@ -105,7 +106,7 @@ export function fibreTextures(look: PaperLook): FibreTex {
   const field = new Float32Array(TEX * TEX);
   let wsum = 0;
   for (const [px, py, w] of layers) {
-    const n = periodicNoise(r, px, py);
+    const n = periodicNoise(r, px, py, TEX);
     for (let i = 0; i < field.length; i++) field[i] += n[i] * w;
     wsum += w;
   }

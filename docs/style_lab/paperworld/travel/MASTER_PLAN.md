@@ -68,6 +68,25 @@ Progres eksekusi (diperbarui tiap fase):
   `framing=0`, `cues=0`, `mix/sound=0`; `qa_paper_travel` hanya menyisakan 15 temuan fase 6–8, **0** temuan 5a/§3a/§3b).
   `qa_paper_chunks.mjs` dipasang ke `check_and_render.py`. **Menunggu: T1 still 5a.3 terbaru disetujui mata user sebelum lanjut Fase 5b.**
 
+- **Gate fase 2026-12-11 (claude, gate pra-render)**: putusan gate paper kini membaca fase dari katalog §2 ini
+  (`scripts/lib/paper_phase.mjs`, `config/prerender_gates.json` `paper.current_phase` = `5a`): temuan fase <= sekarang
+  memblokir, temuan fase berikut dicetak TODO dan tidak boleh bertambah dari `config/paper_gate_baseline.json`
+  (`[PAPER_DEFERRED_GREW]`). Suite kini menjalankan gate travel asli (dulu hanya `--self-test`, sehingga regresi
+  e44e72f 15 -> 21 lolos). Diperbaiki: `liftCloudMat` membungkus material tunggal jadi array (awan tak tergambar &
+  tak kena ray), ukur texel per titik permukaan (dulu rasio lebar kotak membaca peta raksasa 0 texel/px), tekstur
+  serat dari data `looks.json fibre.px = 2048` (C11/J2). Sisa blokir: `[PAPER_DEPTH_LAYERS]` land (set.fg.inner 0.62
+  menghapus lapis depan; 0.35 menutup pesawat di still) -> butuh still + mata user. Naik fase = ubah `current_phase`.
+- **Fase 5b selesai teknis 2026-12-11 (claude, dari kode, tanpa still)**: `config/paper_tiers.json` (tingkat A/B/C,
+  pita pitch kamera, transisi sah per pasangan tingkat, benang merah + ambangnya) + `src/core/paperTiers.ts`:
+  `tierTimeline` menandai tiap frame A/B/C dari rencana perjalanan dan memberi transisi di tiap ganti tingkat
+  (fixture: A f0-221 -> sapuan awan f222 -> B peta f222-329 -> B set f330-479); `checkSceneTiers` memeriksa daftar shot.
+  `[PAPER_TIER_HARD_CUT]` (G5) + `[PAPER_TIER_CONTINUITY]` (B12, raycast per segmen: stok kertas, motif tujuan, palet,
+  spesifikasi tokoh + rasio penumpang/pesawat, landmark A -> B, sisi cahaya kunci), 10 kasus uji mandiri.
+  Pesawat kini dicetak motif tujuan (`destinationMotif`: motif pin -> motif yang dicetak resep landmark wilayah tujuan
+  -> motif pulau), mis. Sumatra Barat = kaluak paku, Jawa = parang rusak, Bali = endek; dulu selalu kawung.
+  Gate travel: 0 temuan 5b. **Menunggu: board 3 tingkat (T-A ~f124, T-B peta ~f276, T-B set ~f405/f457, T-C dari
+  PaperLab) dirender dan disetujui mata user**; `current_phase` tetap `5a` sampai still 5a & board 5b disetujui.
+
 Prinsip yang mengikat semua fase:
 1. **Tanpa hardcode.** Mesin = kode generik. Gaya, palet, motif, aset, dressing, kamera, cahaya, tokoh, musik = DATA (JSON)
    yang dibaca mesin. LLM mana pun memproduksi video dengan menulis data + menjalankan perintah, tanpa mengedit kode inti.
@@ -146,6 +165,8 @@ Kolom "cek": `G` = gate statis/probe T0, `S` = metrik still T1, `V` = metrik kli
 | B8 | laut ref: beberapa lapis kartu ombak yang bergoyang + motif pusaran + garis tinta | ya | bidang teal + kurva gelap | S detail + G lapis air | 3, 7 |
 | B9 | latar jauh berupa siluet berlapis (kota, tebing, gunung) | ya | kosong/fog | G `[PAPER_FAR_EMPTY]` | 5 |
 | B10 | arsitektur interior terbuka (istana tanpa atap) untuk sudut oblik | ya | tidak ada | resep | 4 |
+| B11 | latar depan membingkai subjek dari tepi frame, tidak menutupinya (still 5a.3: awan/prop depan sempat menutup pesawat saat mendarat) | ya | menutup | G `[PAPER_FG_COVERS_SUBJECT]` (aktif setelah ambang `subject_cover_max` dikalibrasi dari still) | 5 |
+| B12 | benang merah antar tingkat (§6.1): stok kertas, motif pulau tujuan, palet lokasi, spesifikasi tokoh + skala kendaraan/penumpang, landmark T-A muncul lagi di T-B, sisi cahaya kunci | ya | pesawat selalu batik kawung (Jawa) ke mana pun tujuannya | G `[PAPER_TIER_CONTINUITY]` (`config/paper_tiers.json` threads, `src/core/paperTiers.ts`) | 5b |
 
 ### C. Permukaan, material, konstruksi kertas
 | # | temuan | ref | kita | cek | fase |
@@ -208,6 +229,7 @@ Kolom "cek": `G` = gate statis/probe T0, `S` = metrik still T1, `V` = metrik kli
 | G2 | tepi wipe kita: pita persegi panjang navy lurus terlihat di frame awal | – | ya | S `[PAPER_WIPE_HARD_EDGE]` | 8 |
 | G3 | transisi sambung gerak (kamera menyusuri meja ke lokasi berikut) | ya | tidak | data `transition: travel_sweep` | 8 |
 | G4 | pusaran sebagai transisi ke dunia lain | ya | tidak | resep FX | 7, 8 |
+| G5 | setiap ganti tingkat = transisi bertanda `tier_out`/`tier_in` (awan menyapu, crane, gapura, kartu judul), tidak pernah potong keras; berlaku juga untuk daftar shot | ya | – | G `[PAPER_TIER_HARD_CUT]` (`config/paper_tiers.json` transitions) | 5b |
 
 ### H. Gerak dunia (mikro-animasi)
 | # | temuan | ref | kita | cek | fase |

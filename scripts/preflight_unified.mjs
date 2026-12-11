@@ -19,6 +19,19 @@ import { installDomCanvasStub } from "./lib/load_ts.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+// Gates added 2026-12-11 (gate pra-render). config/prerender_gates.json
+// enforce=false -> they run and print every finding but do not fail
+// preflight (episodes already in integration are not stopped mid-flight);
+// the user flips it to true when production starts.
+const NEW_GATES = new Set(["qa_face_probe", "qa_light_above_only", "qa_shake_zero"]);
+function newGatesEnforced() {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "config/prerender_gates.json"), "utf8")).enforce === true;
+  } catch {
+    return false;
+  }
+}
+
 export async function runUnifiedPreflight(argv = process.argv.slice(2)) {
   const tStart = Date.now();
   process.chdir(REPO_ROOT);
@@ -27,13 +40,16 @@ export async function runUnifiedPreflight(argv = process.argv.slice(2)) {
   const slugIdx = argv.indexOf("--slug");
   const slug = slugIdx >= 0 ? argv[slugIdx + 1] : argv.find((a) => !a.startsWith("--"));
   if (!slug) {
-    console.error("Usage: node scripts/preflight_unified.mjs --slug <slug> [--legacy] [--fail-fast] [--no-contract] [--include-probe]");
+    console.error("Usage: node scripts/preflight_unified.mjs --slug <slug> [--legacy] [--fail-fast] [--no-contract] [--include-probe] [--no-face-probe]");
     return 2;
   }
   const legacy = argv.includes("--legacy");
   const failFast = argv.includes("--fail-fast");
   const noContract = argv.includes("--no-contract");
   const includeProbe = argv.includes("--include-probe");
+  // check_and_render.py runs qa_face_probe itself as a HARD gate (not waivable by
+  // --user-override; per-shot FACE_PROBE_WAIVERS in story.ts instead), so it skips it here.
+  const noFaceProbe = argv.includes("--no-face-probe");
 
   const epDir = path.join("src", "series", slug);
   const storyTs = path.join(epDir, "story.ts");
@@ -114,11 +130,21 @@ export async function runUnifiedPreflight(argv = process.argv.slice(2)) {
     ["qa_prop_readability", "./qa_prop_readability.mjs", ["--slug", slug]],
     ["qa_rider_grip", "./qa_rider_grip.mjs", []],
     ["qa_scene_physics", "./qa_scene_physics.mjs", []],
+    // L-MUS-056 (user 2026-12-11 08:03 WIB: ZERO SHAKE + light only as cone beams
+    // from a real aperture to the floor). Both gates existed with core checks and
+    // self-tests but were NOT in this list (grep 2026-12-11: zero references), so
+    // preflight passed plane god-rays and handheld sway. New episodes only:
+    // legacy episodes predate the rule (Ep1-5 world swap is tracked separately).
+    ...(legacy ? [] : [
+      ["qa_light_above_only", "./qa_light_above_only.mjs", [slug]],
+      ["qa_shake_zero", "./qa_shake_zero.mjs", [slug]],
+    ]),
   ];
   if (includeProbe) {
     tasks.push(["prebuild_probe", "./prebuild_probe.mjs", [storyTs]]);
   }
 
+  const enforceNew = newGatesEnforced();
   const results = [];
   for (const [name, modRel, cliArgs] of tasks) {
     const t0 = Date.now();
@@ -130,6 +156,11 @@ export async function runUnifiedPreflight(argv = process.argv.slice(2)) {
       }
       const r = await mod.runCli(cliArgs);
       code = typeof r === "number" ? r : 0;
+      if (name === "qa_shake_zero" && code === 3) code = 0; // 3 = no story.ts to audit (skip), not a failure
+      if (code !== 0 && NEW_GATES.has(name) && !enforceNew) {
+        console.log(`[NEW GATE REPORT-ONLY] ${name} exit ${code} — findings above are NOT blocking yet (config/prerender_gates.json enforce=false)`);
+        code = 0;
+      }
     } catch (e) {
       code = typeof e?._exitCode === "number" ? e._exitCode : 1;
       console.error(`[PREFLIGHT ERROR] ${name}: ${e?.stack || e?.message || e}`);
@@ -137,6 +168,22 @@ export async function runUnifiedPreflight(argv = process.argv.slice(2)) {
     const ms = Date.now() - t0;
     results.push({ name, code, ms });
     if (code !== 0 && failFast) break;
+  }
+
+  // G2 real face probe (L-CLA, 2026-12-11): ray-casts the TRUE head polygon of
+  // every actor card in the real world.update() staging. qa_sightline aims at
+  // guessed face points and PASSED Ep6 S1/S4/S5 (bench backrest across Kang
+  // Udin's eyes) and Ep3 S16-S18 (etalase splitting Bu Ratna's face); this
+  // probe fails both. Runs as a CHILD process: it swaps
+  // document.createElement for a geometry-recording canvas, which must not
+  // leak into the in-process gates above.
+  if (!noFaceProbe && !(failFast && results.some((r) => r.code !== 0)) && hasWorld) {
+    const t0 = Date.now();
+    const code = await new Promise((resolve) => {
+      const child = spawn(process.execPath, ["scripts/qa_face_probe.mjs", "--slug", slug, ...reportFlag, ...(enforceNew ? [] : ["--report"])], { stdio: ["ignore", "inherit", "inherit"] });
+      child.on("close", (c) => resolve(c ?? 1));
+    });
+    results.push({ name: "qa_face_probe", code, ms: Date.now() - t0 });
   }
 
   const contractRes = await contractPromise;

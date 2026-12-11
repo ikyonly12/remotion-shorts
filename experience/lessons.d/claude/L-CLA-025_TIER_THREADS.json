@@ -1,0 +1,16 @@
+{
+  "id": "L-CLA-025_TIER_THREADS",
+  "category": "directing",
+  "severity": "medium",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [
+    "paperworld-travel-lab"
+  ],
+  "status": "active",
+  "defect_class": "PAPER_TIER_DRIFT",
+  "enforced_by_gate": "src/core/paperTiers.ts via qa_paper_travel.mjs: [PAPER_TIER_HARD_CUT] (G5, tierTimeline + checkSceneTiers) and [PAPER_TIER_CONTINUITY] (B12, measureTierThreads raycast per segment); thresholds and allowed transitions in config/paper_tiers.json",
+  "rule": "Classify every frame's directing tier (A inter-island map, B arrival/world-building, C dongeng) from the travel plan and shot kinds in data, and require a tagged transition from the data table at every tier change, never a hard cut. Check the threads that must survive a tier change by measuring what the camera actually sees (raycast the hit materials), not by reading config: paper stock, the destination's motif, location palette, cast spec and rider/vehicle scale, a T-A landmark visible again in T-B, key light side. Choose a motif by the most local data first (pin motif, then the motif the destination's own landmark recipes print, then the island list): a seeded pick from the island gave Lampung tapis for West Sumatra. Rider/vehicle height ratio moves with pose, so its tolerance must cover the pose range (0.05, not 0.02).",
+  "qa_evidence": "2026-12-11, no renders (Chrome download blocked by the proxy; user declined GitHub Actions). Fixture: A f0-221 -> cloud_sweep f222 -> B map f222-329 -> B set f330-479; all threads pass (stock 628/1119/611 hits, motif 45/65/58 hits, rider 0.465/0.460/0.459, key light 145 -> 149 deg). Before: the plane always printed kawung (Java) whatever the destination. Travel self-test 23 PASS; travel gate 0 findings from 5b, only the 5a DEPTH_LAYERS blocker left.",
+  "gate_change": "New config/paper_tiers.json, src/core/paperTiers.ts (tierTimeline, checkTierTransitions, checkSceneTiers, measureTierThreads, checkTierContinuity, tierSelfTest 10 cases, destinationMotif); plane rig prints the destination motif and tags vehicle/cast; textures, map landmarks and set dressing carry motif/landmark/recipe tags; travelProbe runs the tier checks; MASTER_PLAN rows B12, G5."
+}

@@ -9,10 +9,16 @@
   pan        constant-power from the cue's screen x
   rooms      two buses: "room" (interior, RT60 0.6 s, wetter) and "open" (RT60 1.8 s, thin) — the space you see is the
              space you hear
-  ducking    with --voice: beds + music dip up to 8 dB under speech (50 ms attack, 300 ms release)
+  score      the cue sheet's "score" (src/core/paperScore.ts) rendered by scripts/paper_score.py on its own bus at
+             config/paper_sound.json score.rms_db; music-category beds (mus_*) drop score.music_bed_db under it (the score
+             replaces them); ambience beds stay. Phase 7b: the mix finally HAS music (I1), sub-bass (I2), an arc (I3), width (I4)
+  ducking    with --voice: beds + music dip up to 8 dB under speech (50 ms attack, 300 ms release); the score score.duck_db
   master     ITU-R BS.1770-4 integrated loudness to config/paper_sound.json loudness_lufs (-14.2), sample-peak limiter
              at true_peak_db (-1 dBFS, 4x oversampled check)
-The report carries LUFS, peak and the silent windows (250 ms below -55 dBFS) for scripts/qa_paper_sound.py.
+The report carries LUFS, peak and the silent windows (250 ms below -55 dBFS) for scripts/qa_paper_sound.py, plus
+"score_arc" (score level per window vs the planned intensity) and "media" (the same statistics scripts/ref_scan.py
+audio_stats measures on a reference: flatness, sub-bass share, side/mid, dynamic range) so the reference bands
+(config/paper_quality.json audio) are judged before any render.
 """
 from __future__ import annotations
 
@@ -132,8 +138,11 @@ def mix(sheet: dict, voice: np.ndarray | None = None) -> tuple[np.ndarray, dict]
     n = int(round(sheet["frames"] / fps * SR))
     bus = {"room": np.zeros((n, 2)), "open": np.zeros((n, 2))}
     bedbus = np.zeros((n, 2))
+    score = sheet.get("score")
+    SC = PALETTE.get("score", {})
     for ci, c in enumerate(sheet["cues"]):
         spec = PALETTE["ids"].get(c["id"], {"role": "foley", "gain_db": 0})
+        music_bed = score and spec.get("role") == "bed" and (spec.get("category") == "music" or MANIFEST.get(c["id"], {}).get("category") == "music")
         x = load(c["id"])
         a = int(c["frame"] / fps * SR)
         if c.get("end") is not None:  # bed / texture span
@@ -169,7 +178,8 @@ def mix(sheet: dict, voice: np.ndarray | None = None) -> tuple[np.ndarray, dict]
             t = (max(0, a) + np.arange(len(y))) / SR * fps
             y = y * (10 ** (np.interp(t, [k[0] for k in keys], [k[1] for k in keys]) / 20))[:, None]
         gL, gR = pan_gains(c.get("pan", 0))
-        g = db(c.get("gain_db", 0) + spec.get("gain_db", 0))
+        under = SC.get("music_bed_db", -18.0) if music_bed else (SC.get("world_db", 0.0) if score and spec.get("role") in ("bed", "texture") else 0.0)
+        g = db(c.get("gain_db", 0) + spec.get("gain_db", 0) + under)
         y = y * g
         y[:, 0] *= gL * np.sqrt(2)
         y[:, 1] *= gR * np.sqrt(2)
@@ -183,6 +193,13 @@ def mix(sheet: dict, voice: np.ndarray | None = None) -> tuple[np.ndarray, dict]
         ir, w = wet[k]
         rv = np.stack([fftconvolve(x[:, ch], ir[:, ch])[:n] for ch in range(2)], axis=1)
         out += x + w * rv
+    sbus = np.zeros((n, 2))
+    if score:
+        import paper_score as PS  # noqa: E402  (scripts/ is on sys.path when run as a script)
+        y = PS.render(score)[:n]
+        sbus[: len(y)] = y
+        sbus *= db(SC.get("rms_db", -14.0)) / rms(sbus)
+        out += sbus
     if voice is not None:
         v = voice[:n] if len(voice) >= n else np.pad(voice, ((0, n - len(voice)), (0, 0)))
         e = np.sqrt(np.convolve(np.mean(v ** 2, axis=1), np.ones(2400) / 2400, mode="same"))
@@ -193,6 +210,8 @@ def mix(sheet: dict, voice: np.ndarray | None = None) -> tuple[np.ndarray, dict]
             cur += (d - cur) * k
             sm[i] = cur
         out = out - bedbus + bedbus * (10 ** (-sm / 20))[:, None] + v
+        if score:
+            out = out - sbus + sbus * (10 ** (-sm / 8 * SC.get("duck_db", 6.0) / 20))[:, None]
     L0 = lufs(out)
     target = PALETTE.get("loudness_lufs", -14.2)
     out *= db(target - L0)
@@ -209,9 +228,40 @@ def mix(sheet: dict, voice: np.ndarray | None = None) -> tuple[np.ndarray, dict]
         a = int(mk["frame"] / fps * SR)
         b = int(ks[j + 1]["frame"] / fps * SR) if j + 1 < len(ks) else n
         arc.append({"frame": mk["frame"], "mood": mk["mood"], "energy": moods[mk["mood"]]["energy"], "level_db": round(10 * np.log10(np.mean(out[a:b] ** 2) + 1e-12), 2)})
-    rep = {"arc": arc, "lufs": round(lufs(out), 2), "target_lufs": target, "peak_db": round(20 * np.log10(np.max(np.abs(out)) + 1e-12), 2),
+    rep = {"arc": arc, "media": media_stats(out), "lufs": round(lufs(out), 2), "target_lufs": target, "peak_db": round(20 * np.log10(np.max(np.abs(out)) + 1e-12), 2),
            "silent_windows_s": [round(i * 0.25, 2) for i in np.nonzero(st < -55)[0].tolist()], "seconds": round(n / SR, 2), "cues": len(sheet["cues"])}
+    if score:
+        # the score's arc: its own level per 0.5 s window (before the master) vs the planned intensity there
+        w = SR // 2
+        kk = np.array(score["intensity"], dtype=float)
+        lv, it = [], []
+        for i in range(0, n - w, w):
+            lv.append(10 * np.log10(np.mean(sbus[i : i + w] ** 2) + 1e-12))
+            it.append(float(np.interp((i + w / 2) / SR * fps, kk[:, 0], kk[:, 1])))
+        lv, it = np.array(lv), np.array(it)
+        r = float(np.corrcoef(lv, it)[0, 1]) if len(lv) > 2 and lv.std() > 0 and it.std() > 0 else 0.0
+        rep["score_arc"] = {"r": round(r, 3), "span_db": round(float(np.percentile(lv, 95) - np.percentile(lv, 10)), 2), "windows": len(lv)}
+        rep["score"] = {"palette": score["palette"], "region": score.get("region"), "tale": score.get("tale"), "beats": len(score["beats"]),
+                        "sections": score.get("sections", []), "share_db": round(20 * np.log10(rms(sbus) / rms(out - sbus)), 2) if rms(out - sbus) > 1e-9 else 99.0}
     return out, rep
+
+
+def media_stats(x: np.ndarray) -> dict:
+    """the statistics scripts/ref_scan.py audio_stats measures on a reference video's track (same maths), on the mix."""
+    m, s = x.mean(1), (x[:, 0] - x[:, 1]) / 2
+    per_s = [10 * np.log10(np.mean(x[i : i + SR] ** 2) + 1e-12) for i in range(0, len(x) - SR, SR)]
+    nn = min(len(m), SR * 60)
+    F = np.abs(np.fft.rfft(m[:nn] * np.hanning(nn))) ** 2
+    f = np.fft.rfftfreq(nn, 1 / SR)
+    tot = F.sum() + 1e-12
+    bands = {f"{a}-{b}": float(100 * F[(f >= a) & (f < b)].sum() / tot) for a, b in [(20, 80), (80, 250), (250, 1000), (1000, 4000), (4000, 10000), (10000, 20000)]}
+    hop, w = 1024, 2048
+    frames = [np.abs(np.fft.rfft(m[i : i + w] * np.hanning(w))) for i in range(0, len(m) - w, hop)]
+    flat = [np.exp(np.mean(np.log(fr + 1e-9))) / (np.mean(fr) + 1e-9) for fr in frames[::20]]
+    srms, mrms = np.sqrt((s ** 2).mean()) + 1e-12, np.sqrt((m ** 2).mean()) + 1e-12
+    return {"lufs": round(float(lufs(x)), 2), "band_pct": {k: round(v, 2) for k, v in bands.items()}, "sub_bass_pct": round(bands["20-80"], 2),
+            "flatness": round(float(np.median(flat)), 4), "stereo_side_mid_db": round(float(20 * np.log10(srms / mrms)), 2),
+            "dyn_range_db": round(float(np.percentile(per_s, 95) - np.percentile(per_s, 10)), 2) if per_s else 0.0}
 
 
 def main() -> int:
@@ -232,6 +282,9 @@ def main() -> int:
     if a.report:
         pathlib.Path(a.report).write_text(json.dumps(rep, indent=2), encoding="utf-8")
     print(f"[PAPER SOUND MIX] {a.out}: {rep['seconds']} s, {rep['cues']} cues, {rep['lufs']} LUFS (target {rep['target_lufs']}), peak {rep['peak_db']} dBFS, silent windows {len(rep['silent_windows_s'])}")
+    md = rep["media"]
+    sc = f", score {rep['score']['palette']} {rep['score']['beats']} beats, arc r {rep['score_arc']['r']} span {rep['score_arc']['span_db']} dB" if "score" in rep else ", NO SCORE"
+    print(f"   media: sub-bass {md['sub_bass_pct']} %, flatness {md['flatness']}, side/mid {md['stereo_side_mid_db']} dB, range {md['dyn_range_db']} dB{sc}")
     return 0
 
 

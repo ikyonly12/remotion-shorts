@@ -639,6 +639,9 @@ export function buildScatter(kit: PaperKit, corridor: XZ[], halfWidth: number, s
     const o = buildRecipe(kit, id, { seed: Math.round(p.x * 7 + p.z), region: regionAt(unproject(p, m), m)?.palette ?? m.regions[0].palette });
     const h = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).y;
     const wrap = new THREE.Group();
+    // what landmark of which region (the tier gate looks for the destination's landmark on screen, paperTiers.ts)
+    wrap.userData.landmark = p.kind;
+    wrap.userData.region = regionAt(unproject(p, m), m)?.id ?? null;
     wrap.add(o);
     o.scale.setScalar(DM.landmark_h * (p.kind === "gunung_api" ? 1.6 : 1) / Math.max(1e-3, h));
     root.add(wrap);

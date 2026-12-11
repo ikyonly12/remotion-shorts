@@ -26,6 +26,9 @@
  *   [PAPER_STRAY_CARD] [PAPER_NO_PRACTICAL] [PAPER_NO_RIM] [PAPER_TEXEL_LOW] [PAPER_SHADOW_SOFT] [PAPER_DEAD_WORLD]
  *   [PAPER_CAST_STATIC] [PAPER_SHOT_SIZE_FLAT] [PAPER_CAMERA_PITCH] [PAPER_POPUP_TINY] [PAPER_CAMERA_SPEED]
  *   [PAPER_ASSET_SIMPLE] [PAPER_SHOT_NO_BEAT] [PAPER_NO_ARC] [PAPER_NO_TITLE_CARD]   (--quality-self-test: synthetic scenes)
+ * Verdict: only findings of the current MASTER_PLAN phase or earlier block (config/prerender_gates.json paper.current_phase,
+ *          scripts/lib/paper_phase.mjs); later-phase findings print as TODO and are ratcheted by config/paper_gate_baseline.json.
+ *          --all-phases: every issue blocks · --write-baseline: record today's deferred counts (after the user accepts them)
  * Modes:  (none) gate the fixture · --json per-frame table · --self-test broken inputs must each raise their code ·
  *         --hits <frame>  diagnostic: the probe ray grid at one frame (role + depth bin per ray)
  *         --cues <out.json>  write the flight's sound cue sheet (src/core/paperTravelSound.ts) and check its sync;
@@ -122,6 +125,12 @@ if (has("--json")) console.log(JSON.stringify(fx.rows, null, 1));
 else for (const r of fx.rows.filter((r) => r.probe)) console.log(`  ${String(r.probe).padEnd(18)} f${String(r.frame).padStart(4)} ${r.stage.padEnd(4)} alt ${r.alt01} plane_h ${r.plane_h} pitch ${r.pitch} dist ${r.dist}`);
 if (mod.SPEED.low_p50 != null) console.log(`  low-flight camera speed p50 ${mod.SPEED.low_p50} %w/s, max ${mod.SPEED.low_max} %w/s (reference 18.7 %w/s; diagnostic, T2 video_bench decides)`);
 if (mod.INK.total != null) console.log(`  ink-in: ${mod.INK.rising} of ${mod.INK.total} pieces fold up during the travel, ${mod.INK.standing} stand from the start (visited)`);
+if (mod.TIER.timeline) {
+  const tl = mod.TIER.timeline, th = mod.TIER.threads;
+  console.log(`  tiers: ${tl.segments.map((s) => `${s.tier}(${s.kind} f${s.f0}-${s.f1 - 1})`).join(" -> ")}; transitions ${tl.transitions.map((t) => `${t.from}>${t.to} f${t.frame} ${t.kind}`).join(", ") || "none"}`);
+  for (const s of th.segments) console.log(`    ${s.tier} ${s.kind.padEnd(8)} frames ${s.frames.join(",").padEnd(12)} stock ${Object.values(s.stock).join("/")} motif ${s.motifHits} palette ${s.palette ?? "-"} cast ${Object.keys(s.cast).join("+") || "-"} rider ${s.riderRatio?.toFixed(3) ?? "-"} landmarks ${s.landmarks.join("+") || "-"}`);
+  console.log(`    key light (deg in frame): ${Object.entries(th.light).map(([f, a]) => `f${f} ${a === null ? "-" : Math.round(a)}`).join(", ")}`);
+}
 if (fx.plan) console.log(`  route ${fx.plan.routeLen.toFixed(1)} map units, reveals ${JSON.stringify(fx.plan.reveals.map((r) => [+r.u0.toFixed(2), +r.u1.toFixed(2)]))}, ${fx.plan.frames} frames, cut ${fx.plan.cutS} s`);
 // the travel lab config must name the probe frames the plan resolves (stills land on the right frames)
 const labFile = path.join(ROOT, "docs/style_lab/paperworld/travel/lab.json");
@@ -136,12 +145,28 @@ if (fs.existsSync(labFile) && JSON.parse(fs.readFileSync(labFile, "utf8")).quali
   const bench = JSON.parse(fs.readFileSync(path.join(ROOT, q.bench), "utf8"));
   for (const i of mod.runQuality(q.scene, q.story, bench).issues) fx.issues.push({ code: i.code, frame: i.frame, msg: `${i.msg} (findings ${i.finding.join(", ")})` });
   const { spawnSync } = await import("node:child_process");
-  const lint = spawnSync(process.execPath, [path.join(ROOT, "scripts/qa_paper_lint.mjs")], { encoding: "utf8" });
-  if (lint.status !== 0) fx.issues.push({ code: "PAPER_LINT", msg: (lint.stderr.trim().split(/\r?\n/).pop() ?? "engine lint failed") + " — FIX: node scripts/qa_paper_lint.mjs" });
+  const lint = spawnSync(process.execPath, [path.join(ROOT, "scripts/qa_paper_lint.mjs"), "--all-phases"], { encoding: "utf8" });
+  if (lint.status !== 0) {
+    // one issue per lint line, so each keeps its own finding id (phase verdict below); a crash stays one blocking issue
+    const lines = lint.stderr.split(/\r?\n/).filter((l) => /^\[[A-Z0-9_]+\] /.test(l) && !/^\[PAPER_LINT (FAIL|PASS)/.test(l));
+    for (const l of lines) fx.issues.push({ code: l.match(/^\[([A-Z0-9_]+)\]/)[1], msg: `${l.replace(/^\[[A-Z0-9_]+\] /, "")} — FIX: node scripts/qa_paper_lint.mjs` });
+    if (!lines.length) fx.issues.push({ code: "PAPER_LINT", msg: (lint.stderr.trim().split(/\r?\n/).pop() ?? "engine lint failed") + " — FIX: node scripts/qa_paper_lint.mjs" });
+  }
 }
-if (fx.issues.length) {
-  for (const i of fx.issues) console.error(`[${i.code}]${i.frame != null ? ` f${i.frame}` : ""} ${i.msg}`);
-  console.error(`[PAPER_TRAVEL FAIL] ${fx.issues.length} issue(s)`);
-  process.exit(1);
+// phase verdict (scripts/lib/paper_phase.mjs): only findings of the current or an earlier MASTER_PLAN phase block;
+// later-phase ones print as TODO and may not grow past config/paper_gate_baseline.json. --all-phases = every issue blocks.
+if (has("--all-phases")) {
+  if (fx.issues.length) {
+    for (const i of fx.issues) console.error(`[${i.code}]${i.frame != null ? ` f${i.frame}` : ""} ${i.msg}`);
+    console.error(`[PAPER_TRAVEL FAIL] ${fx.issues.length} issue(s) (all phases)`);
+    process.exit(1);
+  }
+} else {
+  const { loadPhaseConfig, phaseVerdict, reportVerdict, writeBaseline } = await import("./lib/paper_phase.mjs");
+  const pc = loadPhaseConfig(ROOT);
+  const v = phaseVerdict(fx.issues, pc);
+  if (has("--write-baseline")) console.log(`[PAPER_BASELINE WRITTEN] ${path.relative(ROOT, writeBaseline(v.counts, pc))}: ${JSON.stringify(v.counts)}`);
+  const code = reportVerdict("PAPER_TRAVEL", has("--write-baseline") ? { ...v, blocking: v.blocking.filter((i) => i.code !== "PAPER_DEFERRED_GREW") } : v, pc);
+  if (code || v.deferred.length) process.exit(code);
 }
 console.log("[PAPER_TRAVEL PASS] starts at the world state, every far move travels, ink before rise, smooth plane + camera, world on twos, plane 10-15 %, no void, cut hidden");

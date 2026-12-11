@@ -13,6 +13,7 @@
 // Mixer: scripts/paper_sound_mix.py; gate: scripts/qa_paper_sound.py ([PAPER_SFX_*], [PAPER_SILENCE_GAP], [PAPER_LOUDNESS]).
 import * as THREE from "three";
 import { getMood, lightningStrikes, MOODS } from "./paperMood";
+import { buildScoreSheet, type ScoreSheet } from "./paperScore";
 
 export type Cue = { id: string; frame: number; end?: number; gain_db: number; pan: number; room: "room" | "open"; fade_s?: number; vary?: number; why: string };
 export type CueSheet = {
@@ -20,6 +21,8 @@ export type CueSheet = {
   cues: Cue[];
   /** what the picture does, for the sync gate */
   events: { popups: number[]; impacts: number[]; strikes: number[]; gunungan: number[]; dissolves: number[]; moods: { frame: number; mood: string }[] };
+  /** the music (src/core/paperScore.ts): planned from the same shots, synthesised by scripts/paper_score.py */
+  score?: ScoreSheet;
 };
 export type CueShot = {
   start: number; end: number; place: string; mood: string; transition: string; interior: boolean; arrived: boolean; walkers: string[];
@@ -32,6 +35,10 @@ export type CueInput = {
   /** evaluate the world at a frame and return its camera */
   frameAt: (frame: number) => THREE.Camera;
   actorRoot: (who: string) => THREE.Object3D | undefined;
+  /** the tale (pin id) this scene tells: its region's instruments and its theme score the scene (else a neutral palette) */
+  tale?: string | null;
+  region?: string | null;
+  seed?: number;
 };
 
 const v = new THREE.Vector3();
@@ -128,5 +135,13 @@ export function buildPaperCues(p: CueInput): CueSheet {
     }
   }
   cues.sort((a, b) => a.frame - b.frame);
-  return { version: 1, fps: p.fps, frames: p.frames, cues, events: ev };
+  // ---- the score: every shot's mood sets its intensity (energy), impacts are its peaks, every cut is a beat
+  const anchors = p.shots.flatMap((s) => {
+    const e = getMood(s.mood).energy;
+    return [{ frame: s.start, i: 0.25 + 0.6 * e, why: `shot ${s.place} (${s.mood})` }, { frame: Math.max(s.start, s.end - 1), i: 0.25 + 0.6 * e, why: `shot ${s.place} ends` }];
+  });
+  for (const im of p.impacts) anchors.push({ frame: im.frame, i: Math.min(1, 0.75 + 0.15 * im.strength), why: `impact (${im.kind})` });
+  const cutsF = p.shots.slice(1).map((s) => ({ frame: s.start, kind: s.transition || "cut" }));
+  const score = buildScoreSheet({ fps: p.fps, frames: p.frames, seed: p.seed, tale: p.tale ?? null, region: p.region ?? null, cuts: cutsF, anchors, moods: ev.moods });
+  return { version: 1, fps: p.fps, frames: p.frames, cues, events: ev, score };
 }

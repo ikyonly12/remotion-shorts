@@ -8,8 +8,15 @@
 //   pieces folding up (in frame)  -> paper_fold clustered (>= 6 frames apart) + paper_rustle under a dense rise
 //   the cloud cut                 -> whoosh_soft into the bank, paper_rustle as it covers the frame
 //   mood from -> to               -> the two moods' beds, cross-faded where the light blends (moodIds)
+//   open sea filling the frame    -> sea_waves span, louder the more sea and the lower the plane (phase 7b, I5)
+//   a volcano in frame and near   -> volcano_rumble span, louder the nearer (phase 7b, I5)
+//   the whole flight              -> the SCORE (src/core/paperScore.ts): the destination tale's region palette and
+//                                    theme, beats fitted so every cloud cut lands on a beat, the travel arc
 import * as THREE from "three";
+import soundJson from "../../config/paper_sound.json";
 import { getMood, MOODS } from "./paperMood";
+import { LAYER, onLand, PAPER_RELIEF, project, unproject } from "./paperMap";
+import { buildScoreSheet, travelScoreInput, type ScoreSheet } from "./paperScore";
 import type { Cue, CueSheet } from "./paperSound";
 import { TRAVEL, type TravelWorld } from "./paperTravel";
 import { STYLE } from "./paperStylePack";
@@ -18,10 +25,17 @@ import { STYLE } from "./paperStylePack";
 export type TravelCue = Cue & { gain_keys?: [number, number][] };
 export type TravelCueSheet = Omit<CueSheet, "cues" | "events"> & {
   cues: TravelCue[];
-  events: CueSheet["events"] & { inks: number[]; cut: number[]; skips: number[]; reveals: number[]; wind: { frame: number; alt01: number; db: number }[] };
+  events: CueSheet["events"] & {
+    inks: number[]; cut: number[]; skips: number[]; reveals: number[]; wind: { frame: number; alt01: number; db: number }[];
+    /** world presence along the flight (0..1 per key frame): open sea in frame (low = louder), a near volcano in frame */
+    world: { sea: { frame: number; p: number }[]; volcano: { frame: number; p: number; id: string | null }[] };
+  };
+  score: ScoreSheet;
 };
 
 export const TRAVEL_SOUND = STYLE.travel_sound;
+type WorldSpec = { db: number; floor_db: number; min_s: number; alt_cut?: number; min_share?: number; near_units?: number };
+export const TRAVEL_WORLD = (soundJson as unknown as { travel_world: { key_every: number; grid: [number, number]; sea: WorldSpec; volcano: WorldSpec } }).travel_world;
 
 const v = new THREE.Vector3();
 const ndc = (p: THREE.Vector3, cam: THREE.Camera) => v.copy(p).project(cam);
@@ -31,7 +45,7 @@ export function buildTravelCues(world: TravelWorld): TravelCueSheet {
   const frames = plan.frames, mapF = Math.round(plan.mapS * fps);
   const cutF = plan.cutS === null ? null : Math.round(plan.cutS * fps);
   const cues: TravelCue[] = [];
-  const ev: TravelCueSheet["events"] = { popups: [], impacts: [], strikes: [], gunungan: [], dissolves: [], moods: [], inks: [], cut: [], skips: [], reveals: [], wind: [] };
+  const ev: TravelCueSheet["events"] = { popups: [], impacts: [], strikes: [], gunungan: [], dissolves: [], moods: [], inks: [], cut: [], skips: [], reveals: [], wind: [], world: { sea: [], volcano: [] } };
   const room = "open" as const;
 
   // ---- mood beds: from-mood until the light is half way, then the to-mood (cross-fade over the blend)
@@ -160,8 +174,63 @@ export function buildTravelCues(world: TravelWorld): TravelCueSheet {
     cues.push({ id: "whoosh_soft", frame: cutF - 12, gain_db: -4, pan: 0, room, why: "into the cloud bank" });
     cues.push({ id: "paper_rustle", frame: cutF - 2, gain_db: -9, pan: 0, room, vary: 0.05, why: "paper clouds cover the cut" });
   }
+  // ---- the world below: open sea filling the frame (surf), a volcano near and in frame (rumble). Measured from the
+  // camera the picture uses, so the sound is where the picture is.
+  const W = TRAVEL_WORLD;
+  const stageEnd = cutF ?? frames;
+  const ray = new THREE.Raycaster(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3(), ndcV = new THREE.Vector2();
+  const volcs = PAPER_RELIEF.mountains.filter((m) => m.kind === "gunung_api").map((m) => ({ id: m.id, ...project(m.at) }))
+    .filter((m) => !plan.corridor.some((c) => Math.hypot(c.x - m.x, c.z - m.z) < 1.0)); // the same keep-clear the relief uses
+  const seaX: number[] = [], volX: number[] = [];
+  for (let f = 0; f < stageEnd; f += W.key_every) {
+    const c = camAt(f), alt = plan.altitude01(plan.progress(f / fps));
+    let sea = 0, rays = 0, sx = 0;
+    for (let i = 0; i < W.grid[0]; i++) for (let j = 0; j < W.grid[1]; j++) {
+      ndcV.set(-1 + (2 * (i + 0.5)) / W.grid[0], -1 + (2 * (j + 0.5)) / W.grid[1]);
+      ray.setFromCamera(ndcV, c);
+      rays++;
+      if (ray.ray.intersectPlane(ground, hit) && !onLand(unproject({ x: hit.x, z: hit.z }))) { sea++; sx += ndcV.x; }
+    }
+    const share = sea / rays;
+    const low = Math.max(0, 1 - alt / (W.sea.alt_cut ?? 0.6));
+    const pSea = share >= (W.sea.min_share ?? 0.25) ? Math.min(1, share * low * 1.4) : 0;
+    ev.world.sea.push({ frame: f, p: +pSea.toFixed(3) });
+    seaX.push(sea ? sx / sea : 0);
+    let pv = 0, vid: string | null = null, vx = 0;
+    for (const m of volcs) {
+      const q = ndc(p.set(m.x, LAYER.land, m.z), c);
+      if (!(Math.abs(q.x) < 1 && Math.abs(q.y) < 1 && q.z < 1)) continue;
+      const d = c.position.distanceTo(p.set(m.x, LAYER.land, m.z));
+      const near = Math.max(0, 1 - d / (W.volcano.near_units ?? 9));
+      if (near > pv) { pv = near; vid = m.id; vx = q.x; }
+    }
+    ev.world.volcano.push({ frame: f, p: +pv.toFixed(3), id: vid });
+    volX.push(vx);
+  }
+  const spans = (keys: { frame: number; p: number }[], xs: number[], id: string, spec: WorldSpec) => {
+    let a = -1;
+    const flush = (b: number) => {
+      if (a < 0) return;
+      const run = keys.filter((k) => k.frame >= a && k.frame <= b);
+      if ((b - a) / fps >= spec.min_s) {
+        const ix = keys.findIndex((k) => k.frame === a);
+        const pan = xs.slice(ix, ix + run.length).reduce((s, x) => s + x, 0) / Math.max(1, run.length);
+        const gk: [number, number][] = run.map((k) => [k.frame, +(spec.floor_db + (spec.db - spec.floor_db) * Math.sqrt(k.p)).toFixed(2)]);
+        cues.push({ id, frame: a, end: Math.min(stageEnd, b + W.key_every), gain_db: 0, gain_keys: gk, pan: +(0.6 * pan).toFixed(2), room, fade_s: 0.5, why: `${id} in frame ${(a / fps).toFixed(1)}-${(b / fps).toFixed(1)} s` });
+      }
+      a = -1;
+    };
+    for (const k of keys) {
+      if (k.p > 0) { if (a < 0) a = k.frame; } else flush(k.frame - W.key_every);
+    }
+    flush(keys.length ? keys[keys.length - 1].frame : 0);
+  };
+  spans(ev.world.sea, seaX, "sea_waves", W.sea);
+  spans(ev.world.volcano, volX, "volcano_rumble", W.volcano);
+
   cues.sort((a, b) => a.frame - b.frame);
-  return { version: 1, fps, frames, cues, events: ev };
+  const score = buildScoreSheet(travelScoreInput(plan, fps, ev.moods, (plan.spec as { seed?: number }).seed));
+  return { version: 1, fps, frames, cues, events: ev, score };
 }
 
 export type TravelSoundIssue = { code: string; msg: string; frame?: number };
@@ -187,5 +256,23 @@ export function checkTravelCues(sheet: TravelCueSheet): TravelSoundIssue[] {
   }
   for (const f of sheet.events.inks) if (!near("ink_brush", f, -2, 2)) out.push({ code: "PAPER_TRAVEL_SFX_INK", frame: f, msg: `ink starts at f${f} with no ink_brush within +-2 frames — FIX: a brush on every run start and flood` });
   for (const f of [...sheet.events.cut, ...(sheet.events.skips ?? [])]) if (!near("whoosh_soft", f, -14, 0)) out.push({ code: "PAPER_TRAVEL_SFX_CUT", frame: f, msg: `cloud cut at f${f} with no whoosh_soft in the 14 frames before it — FIX: whoosh into the bank` });
+  // world SFX (I5): wherever the sea / a volcano is strongly present for min_s, its span plays there and is not at its floor
+  const fps = sheet.fps, W = TRAVEL_WORLD;
+  for (const [kind, id, spec] of [["sea", "sea_waves", W.sea], ["volcano", "volcano_rumble", W.volcano]] as const) {
+    const keys = sheet.events.world?.[kind] ?? [];
+    let run: number[] = [];
+    const check = () => {
+      if (run.length * W.key_every / fps >= spec.min_s) {
+        const f = run[Math.floor(run.length / 2)];
+        const c = sheet.cues.find((q) => q.id === id && q.frame <= f && (q.end ?? q.frame) >= f);
+        const k = c?.gain_keys?.reduce((best, x) => (Math.abs(x[0] - f) < Math.abs(best[0] - f) ? x : best), [Infinity, -99] as [number, number]);
+        if (!c || !k || k[1] < spec.floor_db + 6) out.push({ code: "PAPER_TRAVEL_SFX_WORLD", frame: f, msg: `${kind} fills the frame at f${f} (${(run.length * W.key_every / fps).toFixed(1)} s) but ${id} ${c ? "sits at its floor" : "does not play"} — FIX: buildTravelCues world spans (config/paper_sound.json travel_world)` });
+      }
+      run = [];
+    };
+    for (const k of keys) { if (k.p >= 0.5) run.push(k.frame); else check(); }
+    check();
+  }
+  if (!sheet.score) out.push({ code: "PAPER_NO_SCORE", msg: "the travel cue sheet has no score — FIX: buildScoreSheet(travelScoreInput(plan)) in buildTravelCues" });
   return out;
 }

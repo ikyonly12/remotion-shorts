@@ -27,6 +27,8 @@ import { createKancil } from "./paperAnimal";
 import { PAL, STYLE } from "./paperStylePack";
 import { DRESS, buildMapLayers, buildSetDressing } from "./paperDressing";
 import { createChunkWorld } from "./paperWorldChunks";
+import { printFace } from "./paperPrint";
+import { TIERS, destinationMotif, specHash } from "./paperTiers";
 const TRV = PAL.travel;
 
 // ---------------------------------------------------------------- numbers (map units unless noted; set stage = metres)
@@ -397,15 +399,19 @@ export function moodToLens(m: PaperMood, dist: number, ground = dist, wipeCover 
 }
 
 // ---------------------------------------------------------------- the meshes
-/** Paper plane rig in plane units (length 1, nose +z): folded glider printed with the dongeng page's batik, Kirana
- * seated mid-keel, Kancil behind her; Bangau is a separate rig (it flies alongside, its own smooth path). */
-export function buildPlaneRig(kit: PaperKit) {
+/** what a character is made of (costume, face, colours) without its size: the tier gate compares it across stages */
+const lookOf = (spec: object) => specHash(Object.fromEntries(Object.entries(spec).filter(([k]) => !/height|scale/i.test(k))));
+/** Paper plane rig in plane units (length 1, nose +z): folded glider printed with the destination's motif (the benang
+ * merah of the three tiers, config/paper_tiers.json plane_motif; no motif = the channel batik), Kirana seated mid-keel,
+ * Kancil behind her; Bangau is a separate rig (it flies alongside, its own smooth path). */
+export function buildPlaneRig(kit: PaperKit, motif: string | null = null) {
   const root = new THREE.Group();
   root.name = "travel:plane";
+  root.userData.vehicle = true;
   const body = new THREE.Group();   // banks / pitches
   root.add(body);
   const T = 0.012;
-  const page = batikFace(kit, "kawung", TRV.page, 0.18);
+  const page = motif ? printFace(kit, motif, { tile_m: TIERS.plane_motif.tile_m }) : batikFace(kit, "kawung", TRV.page, 0.18);
   const flat = (pts: [number, number][], y: number, color = TRV.sheet, printed = true) => {
     const mesh = kit.extrude(polygon(pts), T, color);
     if (printed) (mesh.material as THREE.Material[])[0] = page;
@@ -448,9 +454,11 @@ export function buildPlaneRig(kit: PaperKit) {
   // Kirana (working name; design per the channel format: cloth pilot cap + goggles, batik scarf, bob hair)
   const kirana = createPaperPuppet(kit, { ...STYLE.cast.kirana } as PuppetSpec);
   kirana.root.position.set(0, 0.075, 0.02);
+  kirana.root.userData.cast = { id: "kirana", spec: lookOf(STYLE.cast.kirana) };
   body.add(kirana.root);
   const kancil = createKancil(kit, { ...STYLE.cast.kancil, height: STYLE.cast.kancil_travel_height });
   kancil.root.position.set(0, 0.075, -0.2);
+  kancil.root.userData.cast = { id: "kancil", spec: lookOf(STYLE.cast.kancil) };
   body.add(kancil.root);
   root.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   const pose = (p: PlanePose, worldT: number) => {
@@ -527,6 +535,8 @@ export type TravelWorld = {
   plan: TravelPlan;
   /** sets everything for frame `frame` and the camera; returns the lens focus point, the mood, the stage, scales & wipe coverage */
   update: (frame: number, cam: THREE.PerspectiveCamera) => { focus: THREE.Vector3; mood: PaperMood; stage: Stage; dist: number; ground: number; wipeCover: number };
+  /** the region whose palette dresses the ground under the plane at a frame (null over the sea): tier gate */
+  paletteAt: (frame: number) => string | null;
   scatter: { pieces: ScatterPiece[] };
   setPieces: { piece: ScatterPiece; obj: THREE.Object3D }[];
   dispose: () => void;
@@ -613,7 +623,7 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
     setPieces.push({ piece, obj: d.obj });
   }
   // ---- riders + cloud bank
-  const rig = buildPlaneRig(kit);
+  const rig = buildPlaneRig(kit, destinationMotif(plan.spec.to, plan.toRegion, plan.spec.seed ?? 1, m));
   root.add(tagRole(rig.root, "hero"));
   tagRole(rig.kirana.root, "lead");
   tagRole(rig.kancil.root, "cast");
@@ -723,6 +733,10 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
   };
   return {
     // the land pieces the gates judge: landmarks + every inked chunk piece within half_width of the route
+    paletteAt: (frame: number) => {
+      const pl = plan.plane(frame / TRAVEL.fps);
+      return pl.stage === "set" ? dest.id : regionAt(unproject({ x: pl.pos.x, z: pl.pos.z }, m), m)?.id ?? null;
+    },
     root, plan, update, scatter: { pieces: [...scatter.pieces, ...chunks.piecesAlong(plan.corridor, DRESS.map.half_width)] }, setPieces,
     dispose: () => { map.dispose(); labels.dispose(); scatter.dispose(); chunks.dispose(); kit.dispose(); },
   };

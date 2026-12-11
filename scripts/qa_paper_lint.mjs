@@ -11,7 +11,8 @@
  *   [PAPER_NO_TONEMAP]        the renderer uses NoToneMapping and no filmic curve is configured (E11)
  * The literal rule covers the engine (src/core/paper*.ts); lab fixtures are test content. Vendored files (header
  * "vendored" / paperCraft*.ts) are exempt from the literal rule (kept byte-close to upstream),
- * never from determinism. Usage: node scripts/qa_paper_lint.mjs [--json] | --self-test
+ * never from determinism. Usage: node scripts/qa_paper_lint.mjs [--json] [--all-phases] | --self-test
+ * Verdict: later-phase findings print as TODO (scripts/lib/paper_phase.mjs); --all-phases = every issue blocks.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -126,6 +127,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const files = engineFiles();
   const issues = [...files.flatMap(([f, s]) => lintSource(f, s)), ...lintToneMap(files), ...(await lintStylePacks(await styleValidator()))];
   if (process.argv.includes("--json")) console.log(JSON.stringify(issues, null, 1));
+  if (!process.argv.includes("--all-phases")) {
+    // phase verdict (scripts/lib/paper_phase.mjs): later-phase findings (e.g. J1 AA, E11 tone map = phase 7) are TODO
+    const { loadPhaseConfig, phaseVerdict, reportVerdict } = await import("./lib/paper_phase.mjs");
+    const pc = loadPhaseConfig(ROOT);
+    const v = phaseVerdict(issues.map((i) => ({ ...i, msg: `${i.file}: ${i.msg} (findings ${i.finding.join(", ")})` })), pc);
+    process.exit(reportVerdict("PAPER_LINT", v, pc));
+  }
   for (const i of issues) console.error(`[${i.code}] ${i.file}: ${i.msg} (findings ${i.finding.join(", ")})`);
   const byCode = issues.reduce((a, i) => ({ ...a, [i.code]: (a[i.code] ?? 0) + i.n }), {});
   if (issues.length) { console.error(`[PAPER_LINT FAIL] ${Object.entries(byCode).map(([k, v]) => `${k} x${v}`).join(", ")} in ${new Set(issues.map((i) => i.file)).size} file(s)`); process.exit(1); }

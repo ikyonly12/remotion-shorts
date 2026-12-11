@@ -1,0 +1,17 @@
+{
+  "_doc": "Deferred (later-phase) paper gate findings per code, the ceiling scripts/lib/paper_phase.mjs ratchets against. Rewrite only with --write-baseline after the user accepts the state.",
+  "phase": "5a",
+  "deferred": {
+    "PAPER_CAST_STATIC": 1,
+    "PAPER_FACE_AWAY": 1,
+    "PAPER_FACE_BLANK": 1,
+    "PAPER_HERO_FACETED": 1,
+    "PAPER_NO_AA": 2,
+    "PAPER_NO_ARC": 1,
+    "PAPER_NO_RIM": 1,
+    "PAPER_NO_TITLE_CARD": 1,
+    "PAPER_NO_TONEMAP": 1,
+    "PAPER_SHADOW_SOFT": 3,
+    "PAPER_SHOT_NO_BEAT": 1
+  }
+}

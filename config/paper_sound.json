@@ -399,6 +399,56 @@
       "category": "nusantara",
       "synth": "scripts/audio_core/gamelan_synth.py",
       "gain_db": -6
+    },
+    "sea_waves": {
+      "role": "texture",
+      "category": "paper",
+      "synth": "scripts/paper_score.py",
+      "dur": [
+        20,
+        30
+      ],
+      "gain_db": 0,
+      "why": "surf under the plane when the frame shows sea up close (travel)"
+    },
+    "volcano_rumble": {
+      "role": "texture",
+      "category": "paper",
+      "synth": "scripts/paper_score.py",
+      "dur": [
+        15,
+        25
+      ],
+      "gain_db": 0,
+      "why": "earth rumble while a volcano is in frame and near (travel)"
+    }
+  },
+  "score": {
+    "_doc": "the SCORE bus (scripts/paper_score.py renders the cue sheet's score; src/core/paperScore.ts plans it). rms_db = RMS of the score bus over the whole video before the master (beds sit at -20 dBFS RMS: the score leads); music_bed_db = how far beds of category music (mus_*) drop under a score (the score replaces them, they would fight its key and tempo); ambience beds and textures (wind, sea, rumble) sit world_db under a score (the music leads; the world is heard under it, as in the reference, whose median spectral flatness is 0.023). duck_db = extra dip of the score under a voice. media = the reference audio bands (config/paper_quality.json audio) are judged on the mix report too.",
+    "rms_db": -8.0,
+    "music_bed_db": -18.0,
+    "duck_db": 6.0,
+    "world_db": -12.0
+  },
+  "travel_world": {
+    "_doc": "world sounds the flight passes over, measured from the camera (src/core/paperTravelSound.ts): sea = share of the frame (grid of grid[0] x grid[1] rays to the map plane) that is open sea, louder the lower the plane (alt01); volcano = a relief gunung_api inside the frame and nearer than near_units. every key_every frames. db = level at full presence; floor_db = level at zero (keys below floor_db are the span's silence); min_s = shortest span worth cueing.",
+    "key_every": 6,
+    "grid": [
+      6,
+      10
+    ],
+    "sea": {
+      "db": -4.0,
+      "floor_db": -40.0,
+      "alt_cut": 0.6,
+      "min_share": 0.25,
+      "min_s": 1.2
+    },
+    "volcano": {
+      "db": -6.0,
+      "floor_db": -40.0,
+      "near_units": 9.0,
+      "min_s": 0.8
     }
   }
 }

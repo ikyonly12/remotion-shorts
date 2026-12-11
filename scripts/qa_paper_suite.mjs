@@ -24,15 +24,24 @@ const tasks = [
   { name: "paper_chunks", cmd: process.execPath, args: ["scripts/qa_paper_chunks.mjs"] },
   { name: "paperlab_framing", cmd: process.execPath, args: ["scripts/qa_paperlab_framing.mjs"] },
   { name: "paper_recipe", cmd: process.execPath, args: ["scripts/qa_paper_recipe.mjs"] },
+  { name: "paper_phase", cmd: process.execPath, args: ["scripts/qa_paper_phase.mjs"] },
   {
     name: "paper_travel",
     cmd: process.execPath,
-    args: ["scripts/qa_paper_travel.mjs", wantQuality ? "--quality" : "--self-test"],
+    // the REAL fixture gate (phase verdict, scripts/lib/paper_phase.mjs); it ran only --self-test until 2026-12-11, so
+    // a dressing change that broke the fixture (e44e72f: 15 -> 21 issues) passed the suite. --quality = all probes.
+    args: ["scripts/qa_paper_travel.mjs", ...(wantQuality ? ["--quality"] : [])],
   },
+  // phase 6: the cast (config/paper_characters.json) — every variant x acting action framed T0 close-up: face toward
+  // camera, printed face legible, joints moving, no loose parts; an unpicked cast is PENDING, not a failure.
+  { name: "paper_character", cmd: process.execPath, args: ["scripts/qa_paper_character.mjs", ...(wantQuality ? ["--all-actions"] : [])] },
 ];
 
 if (!wantQuick) {
   tasks.push({ name: "paper_opt_quality_selftest", cmd: "python", args: ["scripts/qa_paper_opt_quality.py", "--self-test"] });
+  // phase 7b exit: the travel fixture's cue sheet (with its score) -> the mix -> qa_paper_sound (no-score, region,
+  // cut-on-beat, arc, sub-bass, stereo, dynamic range against the reference bands). Audio only, no render.
+  tasks.push({ name: "paper_sound_chain", cmd: "python", args: ["scripts/qa_paper_sound.py", "--chain", "travel"] });
 }
 if (wantSelfTests) {
   tasks.push(
@@ -42,6 +51,11 @@ if (wantSelfTests) {
     { name: "paper_chunks_selftest", cmd: process.execPath, args: ["scripts/qa_paper_chunks.mjs", "--self-test"] },
     { name: "paper_recipe_selftest", cmd: process.execPath, args: ["scripts/qa_paper_recipe.mjs", "--self-test"] },
     { name: "paper_mood_selftest", cmd: process.execPath, args: ["scripts/qa_paper_mood.mjs", "--self-test"] },
+    { name: "paper_phase_selftest", cmd: process.execPath, args: ["scripts/qa_paper_phase.mjs", "--self-test"] },
+    { name: "paper_travel_selftest", cmd: process.execPath, args: ["scripts/qa_paper_travel.mjs", "--self-test"] },
+    { name: "paper_character_selftest", cmd: process.execPath, args: ["scripts/qa_paper_character.mjs", "--self-test"] },
+    { name: "paper_sound_selftest", cmd: "python", args: ["scripts/qa_paper_sound.py", "--self-test"] },
+    { name: "paper_score_selftest", cmd: "python", args: ["scripts/paper_score.py", "--self-test"] },
   );
 }
 

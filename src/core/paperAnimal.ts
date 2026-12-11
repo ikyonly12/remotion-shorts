@@ -1,3 +1,5 @@
+// LEGACY (phase 6, 2026-12-11): new cast work goes to src/core/paperCharacter.ts (data config/paper_characters.json:
+// printed face, expressions, actions, proposed variants). This file stays until the travel scene switches (phase 8).
 // Card-built animal puppets for the paper world. First: SI KANCIL (the channel's fixed narrator, a mouse-deer).
 // Layered extruded cards like paperPuppet.ts: the root origin is at the feet (standing) or the belly (sitting), the
 // animal faces +z, its side profile is drawn in the XY plane and doubled so it reads from above and from behind.

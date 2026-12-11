@@ -1,0 +1,16 @@
+{
+  "id": "L-CLA-026_PAPER_SCORE_FROM_DATA",
+  "category": "audio",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [
+    "paperworld-travel-lab"
+  ],
+  "status": "active",
+  "defect_class": "PAPER_NO_SCORE",
+  "enforced_by_gate": "scripts/qa_paper_sound.py ([PAPER_NO_SCORE], [PAPER_SCORE_REGION_MISMATCH], [PAPER_CUT_OFF_BEAT], [PAPER_SCORE_ARC], and the reference audio bands of config/paper_quality.json judged on the mix report's media statistics); qa_paper_suite.mjs paper_sound_chain (travel fixture cue sheet -> mix -> gate, no render)",
+  "rule": "Music is planned from the same data as the picture, never written per video: the tale's pin gives the region's instrument palette and scale (config/paper_score.json), the tale's theme comes from data or is generated from its id, every cut is the edge of a tempo section so it lands on a beat, and the story's anchors give an intensity curve that switches layers and sets the level (a valley before the climax). Spectral flatness measures whether ANY broadband noise reaches the high bins: a tonal score alone is not enough, the world (beds, wind, sea) must sit well under it, and synthetic winds need little breath noise. Sub-bass and width come from a wide drone with a sine sub (L/R phase offset), not from mono gongs and panned notes (a panned mono note is still about -9 dB side/mid). Judge the reference bands on the mix report (same maths as ref_scan.audio_stats) so they fail before any render.",
+  "qa_evidence": "2026-12-11, audio only, no render. Travel fixture before: flatness 0.319 (13.9x ref 0.023), sub-bass 7 % (0.16x ref 46 %), side/mid -3.0 dB, range 7.6 dB -> [PAPER_NO_SCORE], [PAPER_SUB_BASS_LOW]. After: flatness 0.059, sub-bass 38 %, side/mid -1.2 dB, range 10.8 dB, score arc r 0.82 over 11.9 dB, 3 cuts on beats (81-84 bpm), qa_paper_media PASS. Fixture C: flatness 0.063, sub-bass 69 %, arc r 0.91. Score alone with suling breath 0.35 (gamelan_synth.suling): flatness 0.065; breath 0.06-0.09: 0.027. World beds at 0 dB under the score kept flatness at 0.11-0.14; -12 dB: 0.059.",
+  "gate_change": "New config/paper_score.json, src/core/paperScore.ts (buildScoreSheet, fitBeats, travelScoreInput), scripts/paper_score.py (synth + --bank sea_waves/volcano_rumble + --self-test); paperSound/paperTravelSound attach score; travel world SFX (sea, volcano) measured from the camera with [PAPER_TRAVEL_SFX_WORLD]; paper_sound_mix score bus + report media/score_arc; qa_paper_sound phase-7b codes + --chain; qa_paper_suite runs the chain and both self-tests."
+}
