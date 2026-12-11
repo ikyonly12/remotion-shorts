@@ -125,6 +125,12 @@ if (has("--json")) console.log(JSON.stringify(fx.rows, null, 1));
 else for (const r of fx.rows.filter((r) => r.probe)) console.log(`  ${String(r.probe).padEnd(18)} f${String(r.frame).padStart(4)} ${r.stage.padEnd(4)} alt ${r.alt01} plane_h ${r.plane_h} pitch ${r.pitch} dist ${r.dist}`);
 if (mod.SPEED.low_p50 != null) console.log(`  low-flight camera speed p50 ${mod.SPEED.low_p50} %w/s, max ${mod.SPEED.low_max} %w/s (reference 18.7 %w/s; diagnostic, T2 video_bench decides)`);
 if (mod.INK.total != null) console.log(`  ink-in: ${mod.INK.rising} of ${mod.INK.total} pieces fold up during the travel, ${mod.INK.standing} stand from the start (visited)`);
+if (mod.TIER.timeline) {
+  const tl = mod.TIER.timeline, th = mod.TIER.threads;
+  console.log(`  tiers: ${tl.segments.map((s) => `${s.tier}(${s.kind} f${s.f0}-${s.f1 - 1})`).join(" -> ")}; transitions ${tl.transitions.map((t) => `${t.from}>${t.to} f${t.frame} ${t.kind}`).join(", ") || "none"}`);
+  for (const s of th.segments) console.log(`    ${s.tier} ${s.kind.padEnd(8)} frames ${s.frames.join(",").padEnd(12)} stock ${Object.values(s.stock).join("/")} motif ${s.motifHits} palette ${s.palette ?? "-"} cast ${Object.keys(s.cast).join("+") || "-"} rider ${s.riderRatio?.toFixed(3) ?? "-"} landmarks ${s.landmarks.join("+") || "-"}`);
+  console.log(`    key light (deg in frame): ${Object.entries(th.light).map(([f, a]) => `f${f} ${a === null ? "-" : Math.round(a)}`).join(", ")}`);
+}
 if (fx.plan) console.log(`  route ${fx.plan.routeLen.toFixed(1)} map units, reveals ${JSON.stringify(fx.plan.reveals.map((r) => [+r.u0.toFixed(2), +r.u1.toFixed(2)]))}, ${fx.plan.frames} frames, cut ${fx.plan.cutS} s`);
 // the travel lab config must name the probe frames the plan resolves (stills land on the right frames)
 const labFile = path.join(ROOT, "docs/style_lab/paperworld/travel/lab.json");

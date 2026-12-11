@@ -340,6 +340,10 @@ export type SetView = { pos: THREE.Vector3; look: THREE.Vector3; fov: number; as
  *   far  silhouettes at m x the distance, scaled to clear the frame's top ray (probe: >= 3 x = far field)
  * lane = the glide path (from -> to): nothing but clouds may stand in it.
  */
+/** the landmark kind a recipe stands for (config/paper_dressing.json map.landmarks maps kind -> recipe; else the same id) */
+export function landmarkKindOf(recipe: string, d: DressDoc = DRESS): string {
+  return Object.entries(d.map.landmarks).find(([, r]) => r === recipe)?.[0] ?? recipe;
+}
 export function buildSetDressing(kit: PaperKit, region: string, pal: RegionPal, views: SetView[], lane: { from: THREE.Vector3; to: THREE.Vector3 }, seed: number, sight3d: (Sightline & { k: number })[] = [], d: DressDoc = DRESS): SetDressPiece[] {
   const S = d.set, R = rng(seed);
   const out: SetDressPiece[] = [];
@@ -359,6 +363,9 @@ export function buildSetDressing(kit: PaperKit, region: string, pal: RegionPal, 
     const k = w ? Math.min(w / Math.max(1e-3, sz.x, sz.z), h ? h / Math.max(1e-3, sz.y) : Infinity) : h ? h / Math.max(1e-3, sz.y) : s;
     g.scale.setScalar(k);
     const hinge = new THREE.Group();
+    // the recipe it stands for (the tier gate matches the destination's landmarks against it, paperTiers.ts)
+    hinge.userData.recipeKind = landmarkKindOf(id, d);
+    hinge.userData.region = region;
     hinge.add(g);
     if (shift) ({ x, z } = shift(Math.max(sz.x, sz.z) * k * 0.5));
     hinge.position.set(x, 0, z);

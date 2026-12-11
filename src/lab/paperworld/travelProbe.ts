@@ -12,12 +12,23 @@ import { type TravelPlan, TRAVEL, buildPlaneRig, createTravelWorld, moodToLens }
 import { createPaperKit, resolvePaperLook } from "../../core/paperWorld";
 import { type FrameStats, type PaperRole, type ProbeIssue, type SceneBands, checkRigs, checkShotFrames, checkShotSizes, probeFrame, roleOf, tagRole } from "../../core/paperFrameProbe";
 import { type TravelCueSheet, buildTravelCues, checkTravelCues } from "../../core/paperTravelSound";
+import { type TierIssue, type TierThreads, type TierTimeline, checkSceneTiers, checkTierContinuity, checkTierTransitions, measureTierThreads, tierSelfTest, tierTimeline } from "../../core/paperTiers";
 import { type TravelScene, type WorldState, TRAVEL_SCENE, TRAVEL_WORLD_STATE, travelFixturePlan, travelProbes } from "./TravelLab";
 
 /** last measured screen speed of the travel camera (diagnostic, %w/s) */
 export const SPEED: { low_p50?: number; low_max?: number } = {};
 /** pieces of the last fixture run: all, folding up during the travel, standing from the start */
 export const INK: { total?: number; rising?: number; standing?: number } = {};
+/** the fixture's three-tier timeline and the threads measured on it (phase 5b; printed by qa_paper_travel.mjs) */
+export const TIER: { timeline?: TierTimeline; threads?: TierThreads } = {};
+const tierIssue = (i: TierIssue): Issue => ({ code: i.code, frame: i.frame, msg: `${i.msg} (findings ${i.finding.join(", ")})` });
+/** [PAPER_TIER_HARD_CUT] + [PAPER_TIER_CONTINUITY] of a plan on its built world (MASTER_PLAN 6.1) */
+export function checkTiers(plan: TravelPlan, world: ReturnType<typeof createTravelWorld>): Issue[] {
+  const tl = tierTimeline(plan, undefined, TRAVEL.fps);
+  const th = measureTierThreads(world, plan, tl);
+  TIER.timeline = tl; TIER.threads = th;
+  return [...checkTierTransitions(tl), ...checkTierContinuity(tl, th)].map(tierIssue);
+}
 export { travelProbes };
 export type Issue = { code: string; msg: string; frame?: number };
 const ASPECT = 1080 / 1920;
@@ -284,6 +295,7 @@ export function runFixture(scene: TravelScene = TRAVEL_SCENE, ws: WorldState = T
   const issues = checkScene(scene, ws);
   if (issues.some((i) => i.code === "PAPER_TRAVEL_UNKNOWN_PIN")) return { issues, rows: [], plan: null };
   const plan = travelFixturePlan(scene, ws);
+  issues.push(...checkSceneTiers(scene.shots).map(tierIssue));
   issues.push(...checkMotion(plan));
   const fr = checkFrames(plan);
   issues.push(...fr.issues);
@@ -293,6 +305,7 @@ export function runFixture(scene: TravelScene = TRAVEL_SCENE, ws: WorldState = T
   const all = [...world.scatter.pieces, ...world.setPieces.map((s) => s.piece)];
   const rising = all.filter((p) => Number.isFinite(p.riseT0)).length, standing = all.filter((p) => p.riseT0 === -Infinity).length;
   INK.total = all.length; INK.rising = rising; INK.standing = standing;
+  issues.push(...checkTiers(plan, world));
   if (rising < 8) issues.push({ code: "PAPER_INK_NOTHING_RISES", msg: `only ${rising} pieces fold up during the travel (of ${all.length}; ${standing} stand from the start) — FIX: the route must cross unvisited land, or the blooms are too small` });
   world.dispose();
   return { issues, rows: fr.rows, plan };
@@ -334,6 +347,9 @@ export function selfTest(): { name: string; want: string; got: string[] }[] {
   res.push({ name: "silent cloud cut", want: "PAPER_TRAVEL_SFX_CUT", got: codes(checkTravelCues(quiet)) });
   res.push({ name: "T-A haze scaled to plane", want: "PAPER_TRAVEL_HAZE_SCALE", got: codes(checkTravelOptics(plan, [], (md, dist) => moodToLens(md, dist, dist))) });
   res.push({ name: "key light below T-A plane", want: "PAPER_LIGHT_UNDERNEATH", got: codes(checkTravelOptics(plan, [{ frame: 36, keyY: 20, planeY: 165, night: false }])) });
+  // three tiers (5b): the fixture's own timeline + measured threads, each broken on purpose
+  if (!TIER.timeline || !TIER.threads) { const w = createTravelWorld(resolvePaperLook(), plan); checkTiers(plan, w); w.dispose(); }
+  res.push(...tierSelfTest(TIER.timeline!, TIER.threads!));
   res.push({ name: "wipe clouds out of focus", want: "PAPER_WIPE_BLURRED", got: codes(checkTravelOptics(plan, [], (md, dist, g) => moodToLens(md, dist, g, 0), [{ frame: Math.round((plan.cutS ?? plan.mapS) * TRAVEL.fps), focusDist: 14, wipeDist: 1.1, wipeCover: 0 }])) });
   return res;
 }

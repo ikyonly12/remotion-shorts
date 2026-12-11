@@ -1,0 +1,135 @@
+{
+  "_doc": "Three-tier directing of the paper world (MASTER_PLAN 6.1, phase 5b). Read by src/core/paperTiers.ts and gated by [PAPER_TIER_CONTINUITY] / [PAPER_TIER_HARD_CUT] (scripts/qa_paper_travel.mjs). segment_tier maps a segment kind of a plan to its tier; transitions lists the allowed transition kinds per tier change (key 'from>to'); a change of tier inside a cut uses the cut's transition kind, a change without a cut is a camera move ('crane'). threads = what must stay the same across tiers, each with its tolerance. Nothing here is per-fixture: any travel, any destination, any LLM-written scene goes through the same data.",
+  "tiers": {
+    "A": {
+      "label": "antar-pulau / jarak jauh",
+      "camera": {
+        "pitch_deg": [
+          20,
+          45
+        ],
+        "subject": [
+          0.25,
+          0.45
+        ]
+      },
+      "world": "giant diorama map"
+    },
+    "B": {
+      "label": "tiba di pulau / world-building",
+      "camera": {
+        "pitch_deg": [
+          10,
+          25
+        ],
+        "subject": [
+          0.25,
+          0.45
+        ]
+      },
+      "world": "island chunk / landing set around the dongeng pin"
+    },
+    "C": {
+      "label": "dunia dongeng",
+      "camera": {
+        "pitch_deg": [
+          0,
+          10
+        ],
+        "subject": [
+          0.25,
+          0.45
+        ]
+      },
+      "world": "story set (STYLE_CARD_paperworld3d)"
+    }
+  },
+  "segment_tier": {
+    "map_high": "A",
+    "map_low": "B",
+    "set": "B",
+    "story": "C"
+  },
+  "transitions": {
+    "A>B": [
+      "cloud_sweep",
+      "crane"
+    ],
+    "B>A": [
+      "cloud_sweep",
+      "crane"
+    ],
+    "B>C": [
+      "enter_gate",
+      "title_card"
+    ],
+    "A>C": [
+      "enter_gate",
+      "title_card"
+    ],
+    "C>B": [
+      "cloud_sweep",
+      "crane"
+    ],
+    "C>A": [
+      "cloud_sweep",
+      "crane"
+    ]
+  },
+  "cut_transition": "cloud_sweep",
+  "shot_tiers": {
+    "_doc": "a scene's shot kind -> the tiers it spans (first, last); its transition word -> a tier transition kind (aliases)",
+    "travel": [
+      "A",
+      "B"
+    ],
+    "land": [
+      "B",
+      "B"
+    ],
+    "story": [
+      "C",
+      "C"
+    ]
+  },
+  "aliases": {
+    "land": "cloud_sweep",
+    "push_through": "enter_gate",
+    "title": "title_card"
+  },
+  "threads": {
+    "stock": {
+      "_doc": "the same paper stock (fibre bump texture) under the paper surfaces of every tier: share of a tier's paper hits on the dominant stock of the first tier",
+      "min_share": 0.9
+    },
+    "motif": {
+      "_doc": "a motif of the destination's island is seen in every tier (the plane is printed with it)",
+      "min_hits": 1
+    },
+    "palette": {
+      "_doc": "the location colour script: every tier's ground / dressing reads the destination region palette"
+    },
+    "cast": {
+      "_doc": "the same character specs in every tier, and the vehicle the same size relative to its riders (tolerance covers the riders' pose: turning, waving)",
+      "scale_tol": 0.05
+    },
+    "landmark": {
+      "_doc": "a destination landmark seen in tier A is seen again in tier B (projected size on screen)",
+      "min_frame_h": 0.012
+    },
+    "light": {
+      "_doc": "the key light comes from the same side of the frame on both sides of a tier change (angle of the key direction in the image plane)",
+      "max_turn_deg": 60
+    }
+  },
+  "plane_motif": {
+    "_doc": "the plane is printed with a motif of the destination island (benang merah); a pin may name its own in config/paper_map.json pins[].motif",
+    "source": "destination_island",
+    "tile_m": 0.18
+  },
+  "motif_island": {
+    "bali": "bali_nt",
+    "papua": "papua_maluku",
+    "seram": "papua_maluku"
+  }
+}

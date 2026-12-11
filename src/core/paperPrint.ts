@@ -268,6 +268,8 @@ export function printTexture(id: string, opts: { colors?: string[]; tile_m?: num
   t.generateMipmaps = true;
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.anisotropy = 8;
+  // which motif this is (the tier gate reads the destination motif off a ray hit, src/core/paperTiers.ts)
+  t.userData = { ...t.userData, motif: id };
   cache.set(key, t);
   return t;
 }
