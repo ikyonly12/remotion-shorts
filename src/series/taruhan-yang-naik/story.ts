@@ -449,7 +449,7 @@ export const DOF_STOPS: DofStop[] = [
   { f: 1658, cInf: 9.0, focus: () => [ADI_POS[0], 1.25, ADI_POS[2]] }, // S19 Adi MCU
   { f: 1761, cInf: 9.0, focus: () => [ADI_POS[0], 1.25, ADI_POS[2]] }, // S20 Adi + ayah
   { f: 1810, cInf: 10.0, focus: () => [ADI_POS[0], 1.25, ADI_POS[2]] }, // S21 wide sunyi
-  { f: 1870, cInf: 7.0, focus: () => [ADI_POS[0], 0.95, ADI_POS[2]] }, // S22 macro tangan Adi
+  { f: 1870, cInf: 7.0, focus: () => [-0.26, 0.59, ADI_POS[2]] }, // S22 macro tangan Adi (KOREKSI TERUKUR: tangan y 0,59, bukan 0,95)
   { f: 1947, cInf: 9.0, focus: () => [ADI_POS[0], 1.25, ADI_POS[2]] }, // S23 Adi MCU
   { f: 1993, cInf: 9.0, focus: () => [PAK_RT_POS[0], 1.35, PAK_RT_POS[2]] }, // S24 Pak RT MCU
   { f: 2096, cInf: 9.0, focus: () => [ADI_POS[0], 1.25, ADI_POS[2]] }, // S25 Adi MCU
@@ -689,14 +689,16 @@ export function cameraFor(shotId: number, f: number): Cam {
       // tangan Adi yang terkatup di depan dada — KOSONG, belum ada
       // bukti yang bisa dia bawa; pasangan visual L14 baru ("Bukti
       // apa yang bisa dia bawa besok?"). BUKAN lagi macro baju biru:
-      // bukti baju biru hanya 1x di Ep4, jangan diulang. Target y
-      // 0,78 -> 0,95 (tangan terkatup setinggi dada, pose two_hand_hold
-      // S19); kepala Adi di luar frame atas (framing choice, seperti
-      // S22 lama). PERHATIAN world agent: verifikasi ulang framing di
-      // pre-viz — angka L131 lama diukur untuk target y 0,78.
+      // bukti baju biru hanya 1x di Ep4, jangan diulang. KOREKSI
+      // TERUKUR 2026-12-11 (pre-viz pv_1908): target y 0,95 = MULUT,
+      // BUKAN tangan — frame lama CU wajah, tangan hanya di tepi
+      // bawah. Tangan terkatup (two_hand_hold) terukur y ~0,59,
+      // x ~-0,26; target [-0.26, 0.59, -12], offset [0.05, 0.05,
+      // 0.42], fov 40 — dagu keluar frame atas, tangan di tengah dan
+      // mengisi frame (revisi 2: offset 0,65 tangan terlalu kecil).
       // L14 narator VO — "Adi cuma punya satu hari."
       return driftCam(
-        fullCam(macroInsertShot({ target: [ADI_POS[0], 0.95, ADI_POS[2]], offset: [0.1, 0.3, 1.2], fov: 40 })),
+        fullCam(macroInsertShot({ target: [-0.26, 0.59, ADI_POS[2]], offset: [0.05, 0.05, 0.42], fov: 40 })),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );

@@ -5,7 +5,7 @@
 // 156 kata script; kata terakhir "Ratna?" f2288; shot di-jangkar ulang
 // ke words.json restitched, bukan scale uniform — lihat story.ts).
 //
-// CERITA (kanon v5, BIBLE season C): Hari 2 siang, balai warga —
+// CERITA (kanon v6, BIBLE season C): Hari 2 siang, balai warga —
 // pemilik kontrakan mengancam mengusir ayah angkat Adi + Adi (nunggak
 // 2 bulan, ditanam Ep2) bila Adi terbukti bersalah; warga terbelah dua
 // kelompok soal Bu Ratna (Ibu 1 curiga kenapa Bu Ratna buru-buru
@@ -22,10 +22,11 @@
 // (S18 wide, kiri ragu / kanan percaya — dibaca lewat ekspresi,
 // bukan profil duduk); teori pertama "Adi yang ngambil" masih hidup
 // dan diperkuat (ancaman usir + pembelaan Bu Ratna); bantahan visual
-// DITUNDA ke Ep10 (tasbih berinisial R + saksi anak kecil); yang
-// ditanam ulang: recall baju BIRU Adi (L14 + S22 CU, lawan tuduhan
-// saksi palsu "baju merah" yang dibantah Ep4). CTA 1 pertanyaan Adi
-// (L16) mengarah ke pihak yang sudah ada, tanpa fakta baru.
+// DITUNDA ke Ep10 (tasbih berinisial R + saksi anak kecil); TIDAK ADA
+// clue baru soal baju di sini — bukti baju biru hanya 1x di Ep4
+// (flashback 1 dtk, tanpa narasi); saksi palsu Ep4 bohong soal WAKTU
+// (Adi jam 17:30 masih di warung), bukan soal warna baju (fix v6).
+// CTA 1 pertanyaan Adi (L16) mengarah ke pihak yang sudah ada, tanpa fakta baru.
 //
 // SITEPLAN (L124) — DIPAKAI: roll `plan_site.mjs` typology
 // `kampung_betawi_pinggir_kota`, seed 560426, street variable_width
@@ -191,8 +192,8 @@ export const LOCATIONS: LocationBible[] = [
       "S21 wide sunyi: Pak RT + Bu Ratna + Ibu 2 di LUAR frame (di luar half-FOV 16°) — tetap di-stage; 'sunyi' dibaca dari Adi + ayah + pemilik + Ibu 1 + deret kiri yang terlihat. JANGAN tambah aktor/pindah kamera supaya mereka masuk frame.",
       "S18 wide terbelah: split dibaca lewat EKSPRESI (kiri 'shock' ragu, kanan 'neutral' mengangguk) — BUKAN profil duduk (bodySide tak dukung sit; warga duduk digambar menghadap depan). Ibu 1 vs Ibu 2 berdiri di sisi berlawanan sebagai jangkar split.",
       "S2/S18 wide dari podium menghadap SELATAN (cross-axis) + S21 dari timur menghadap BARAT — kamera TIDAK BOLEH menghadap utara di shot ini (duplikasi S1/S7).",
-      "God rays: 6 shaft eksplisit dari jendela utara + timur, miring TURUN, bottomY >= 0 (A: 0.17, B: 0.07). Matahari sunEl 55, sunAz 100, godRaysOpacity 0.7 di SEMUA shot siang. Cahaya TIDAK PERNAH dari tanah/lantai.",
-      "S22 CU baju BIRU Adi HARUS memenuhi frame dengan jelas (BUKTI visual recall lawan 'baju merah') — kemeja biru BERTEKSTUR (serat kain), BUKAN bidang biru polos; jangan ubah warna baju.",
+      "God rays: 5 cone beam createLightBeam dari jendela utara (3: x -1.2/0/1.2, y 2.4, z -16.4 -> lantai z -14.7) + timur (2: x 5.45, y 2.45, z -13/-15 -> lantai x 3.75), to lantai y=0, opacity 0.10–0.12 (FIX v6 / root fix 2026-12-11 — plane shaft lama DIGANTI). Matahari sunEl 55, sunAz 100, godRaysOpacity 0.7 di SEMUA shot siang (core clamp 0.14). Cahaya TIDAK PERNAH dari tanah/lantai.",
+      "S22 MACRO tangan Adi terkatup (KOSONG) HARUS memenuhi frame dengan jelas — kedua tangan Adi BERTEKSTUR (kulit + kuku + lipatan jari), pose two_hand_hold dari S19, target y 0,59 (KOREKSI TERUKUR 2026-12-11); BUKAN baju biru (fix v6 — bukti baju biru hanya 1x di Ep4).",
       "S4 macro surat: kop + stempel + lipatan HARUS terbaca; JUMLAH tunggakan TIDAK BOLEH terbaca (jangan tulis angka di surat).",
       "Papan pengumuman HARUS bertuliskan 'SIDANG WARGA / HARI 3 — JAM 19.00 / BALAI WARGA' — bukan teks placeholder/kosong.",
       "Pemilik kontrakan SATU-SATUNYA yang melangkah di episode ini (S1, satu langkah pendek dari pintu); Adi TIDAK jalan (berdiri di tempat saat berjanji S19–S20). Tidak ada stride/gait lain yang perlu di-cap.",
@@ -360,9 +361,9 @@ export const STORY_BEATS: StoryBeat[] = [
     passiveActors: [{ id: "adi", pos: ADI_POS, headHeight: 1.25 }, { id: "ayah", pos: AYAH_POS }, { id: "pemilik_kontrakan", pos: PEMILIK_POS }, { id: "ibu_ibu_1", pos: IBU1_POS }, { id: "ibu_ibu_2", pos: IBU2_POS }, { id: "bu_ratna", pos: BU_RATNA_POS }, { id: "pak_rt", pos: PAK_RT_POS, headHeight: 1.54 }],
   },
   {
-    id: 15, label: "Recall — Baju Adi Episode Satu Warna Apa?", locationId: "balai_warga", mood: SIANG,
-    camera: { pos: [-0.4, 1.08, -10.8], look: [-0.5, 0.78, -12], fov: 40, roll: 0 }, // S22 CU baju biru u=0 (KOREKSI INTEGRASI ronde 3: look y 0,78 — kepala Adi keluar penuh dari frame, L131)
-    beatIntent: "VO NARATOR (S22–S23): 'Baju Adi di episode satu warna apa ya? Cek lagi sebelum besok.' — S22 CU kemeja BIRU Adi (serat kain bertekstur): bukti visual sejak Ep1, diingatkan lewat gambar, bukan lewat dialog; jangan sebut warna di dialog; jangan ubah warna baju. S23 Adi MCU menatap kamera (fourth wall): penonton disuruh cek lagi. Pengecualian recall (tuning v5) — narator BOLEH tanya recall eksplisit.",
+    id: 15, label: "Tangan Kosong — Bukti Apa yang Bisa Dibawa Besok?", locationId: "balai_warga", mood: SIANG,
+    camera: { pos: [-0.21, 0.64, -11.58], look: [-0.26, 0.59, -12], fov: 40, roll: 0 }, // S22 macro tangan Adi u=0 (KOREKSI TERUKUR 2026-12-11: macroInsertShot target [-0.26,0.59,-12] + offset [0.05,0.05,0.42] — revisi 2, tangan mengisi frame — tangan terkatup y 0,59; target lama y 0,95 = mulut, frame lama CU wajah; dagu keluar frame atas)
+    beatIntent: "VO NARATOR (S22–S23): 'Adi cuma punya satu hari. Bukti apa yang bisa dia bawa besok?' (L14 BARU, fix v6) — S22 MACRO tangan Adi terkatup di depan dada, KOSONG, belum ada bukti (pose two_hand_hold dari S19, target y 0,59 — KOREKSI TERUKUR 2026-12-11); S23 Adi MCU menatap kamera (fourth wall): penonton diajak menebak bukti. BUKAN recall baju — bukti baju biru hanya 1x di Ep4, jangan diulang.",
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { adi: "menatap_kamera" },
@@ -427,7 +428,7 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
       "Selokan + tenda hajatan + spanduk acara set (3 signature SitePlan — createSelokan/createTendaHajatan/createSpandukAcara di props.ts)",
       "Balai warga set (bespoke pavilion + teras + atap pelana + jendela tinggi — world.ts)",
     ],
-    surpriseDevices: ["surat_macro_clue", "baju_biru_recall_cu", "wide_sunyi_tanpa_kata", "freeze_cta_fourth_wall"],
+    surpriseDevices: ["surat_macro_clue", "tangan_kosong_macro", "wide_sunyi_tanpa_kata", "freeze_cta_fourth_wall"],
     signStylesUsed: ["spanduk_warung"],
     roadZoningApplied: true,
   },
@@ -436,9 +437,9 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
 // [NARRATED_ENTITIES] — deklaratif (qa_mystery.mjs): Clue 1 = surat
 // kontrakan, debut S1 (di tangan pemilik) + terbaca 3D di S4 macro.
 // `shots:` = jendela BACA 3D (S4 macro — S1 dikecualikan: surat kecil
-// di wide, bukan jendela baca). Baju biru Adi (recall L14 + S22)
-// BUKAN prop registry — buktinya lewat outfit Adi, bukan prop; tidak
-// dideklarasikan di sini (sudah di MYSTERY story.ts).
+// di wide, bukan jendela baca). Tangan Adi KOSONG (L14 + S22, fix v6)
+// BUKAN prop registry — buktinya lewat pose two_hand_hold Adi, bukan
+// prop; tidak dideklarasikan di sini (sudah di MYSTERY story.ts).
 export const NARRATED_ENTITIES = [
   {
     prop: "surat_kontrakan",

@@ -64,9 +64,12 @@
 // ada registrasi baru yang diperlukan di sana.
 //
 // ZERO SHAKE: KICKS=[] di story.ts; kx=ky=0 di updateScene.
-// LIGHT HANYA DARI ATAS: god-ray shafts miring TURUN dari jendela
-// tinggi (utara + timur), bottomY >= 0 (gate qa_light_above_only);
-// tidak ada PointLight siang; matahari sunEl 55.
+// LIGHT HANYA DARI ATAS: god-ray CONE (createLightBeam) miring TURUN
+// dari jendela tinggi (utara + timur), from celah nyata -> to lantai
+// y=0, opacity 0.06–0.14 (gate qa_light_above_only); TIDAK ADA plane
+// shaft (root fix 2026-12-11 — plane lama DIGANTI, lihat seksi
+// "light beams (cone)" di bawah); tidak ada PointLight siang;
+// matahari sunEl 55.
 
 import * as THREE from "three";
 import { LoadedAssets, preloadAssetPack } from "../../core/assets";
@@ -87,7 +90,7 @@ import { createHorizonEnvironment } from "../../core/horizon";
 import { LightKey } from "../../core/lights";
 import { synthesizeMoodRecipe } from "../../core/sceneBlueprint";
 import { SITE_PLAN } from "./site";
-import { applyPBRShotLighting, createSkyRig } from "../../core/worldHelpers";
+import { applyPBRShotLighting, createLightBeam, createSkyRig } from "../../core/worldHelpers";
 import { StoryWorld } from "../../core/ShortComposition";
 import { Cam, FPS, V3 } from "../../core/camera";
 import { placeCC0Model } from "../../core/glbRegistry";
@@ -728,46 +731,31 @@ export function createTaruhanYangNaikWorld(): StoryWorld {
   lampuMinyakGroup.add(lampuMinyak);
   wStreet.add(lampuMinyakGroup);
 
-  // ------------------------------------------- explicit god-ray shafts ----
-  // Pola Ep1 (L-MUS-050): slanted gradient planes, terbaca di SEMUA
-  // shot siang termasuk close-up. SEMUA shaft miring TURUN dari
-  // jendela DI ATAS — tidak pernah dari tanah (gate
-  // qa_light_above_only). Set A: jendela tinggi utara [0,2.5,-16.5]
-  // -> lantai sekitar podium/Adi. Set B: jendela tinggi timur ->
-  // lantai barat. rx NEGATIF = ujung atas miring ke UTARA (ke
-  // jendela); rz POSITIF = ujung atas miring ke TIMUR.
-  const rayTex = ctex("taruhan_ray", 64, 256, (g) => {
-    const grad = g.createLinearGradient(0, 0, 64, 0);
-    grad.addColorStop(0, "rgba(255,230,170,0)");
-    grad.addColorStop(0.5, "rgba(255,230,170,0.75)");
-    grad.addColorStop(1, "rgba(255,230,170,0)");
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 64, 256);
-  });
-  const godRays = new THREE.Group();
-  godRays.name = "godrays_explicit";
-  // Ray tuples: [x, y, z, ry, rx, rz] — centre, yaw, X-tilt, Z-tilt.
-  // bottomY check (gate): cy - cos(rx)*((w/2)*|sin(rz)| + (h/2)*|cos(rz)|)
-  // A: 1.3 - cos(0.55)*(0.275*0.276 + 1.3*0.961) = 0.17 >= 0.
-  // B: 1.3 - 1*(0.275*0.565 + 1.3*0.825) = 0.07 >= 0.
-  const raySpots: [number, number, number, number, number, number][] = [
-    [-1.2, 1.3, -15.2, 0.0, -0.55, 0.28],
-    [0.0, 1.3, -15.3, 0.3, -0.55, 0.28],
-    [1.2, 1.3, -15.2, -0.3, -0.55, 0.28],
-    [4.6, 1.3, -13.0, 0.0, 0.0, 0.6],
-    [4.6, 1.3, -15.0, 0.0, 0.0, 0.6],
-    [-0.6, 1.25, -12.8, 0.2, -0.5, 0.28],
-  ];
-  for (const [x, y, z, ry, rx, rz] of raySpots) {
-    const shaft = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.55, 2.6),
-      new THREE.MeshBasicMaterial({ map: rayTex, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
-    );
-    shaft.position.set(x, y, z);
-    shaft.rotation.set(rx, ry, rz);
-    godRays.add(shaft);
-  }
-  wStreet.add(godRays);
+  // ------------------------------------------- light beams (cone) ----
+  // FIX v6 / root fix 2026-12-11 (user 08:03 WIB): god-ray PLANE lama
+  // (PlaneGeometry 0.55x2.6, opacity 0.5, tanpa vertical/view-angle
+  // fade — terbaca kotak + tembus atap/dinding) DIGANTI createLightBeam
+  // (open cone, 2 fade, dust HANYA di dalam beam, opacity 0.06–0.14).
+  // Setiap beam mulai dari CELAH NYATA dan berhenti di lantai y=0
+  // (gate: to.y di [-0,02, 0,05]; lantai top y 0,06 / dais top y 0,12 —
+  // ujung cone yang fade ke 0 tersembunyi di bawah permukaan itu).
+  // Set A — jendela tinggi utara [x,2.4,-16.5] -> lantai z -14.7
+  // (di atas podium/Adi, terbaca di close-up). Set B — jendela tinggi
+  // timur x 5.5 (z -13/-15) -> lantai barat x 3.75. Kemiringan ~55°
+  // mengikuti sunEl 55 (horizontal ~1,7 m per 2,4 m turun). Beam
+  // TIDAK PERNAH motong atap/dinding: segmennya seluruhnya di dalam
+  // balai (dari bukaan dinding ke lantai dalam); beam utara mendarat
+  // di atas dais (z -14,7 dalam rentang dais z -16,5..-14,0).
+  const lightBeams = new THREE.Group();
+  lightBeams.name = "light_beams";
+  // Set A — jendela tinggi utara (band y 2.0–2.8, x -3.5..3.5).
+  lightBeams.add(createLightBeam({ from: [-1.2, 2.4, -16.4], to: [-1.2, 0, -14.7], opacity: 0.1, name: "beam_utara_kiri" }));
+  lightBeams.add(createLightBeam({ from: [0.0, 2.4, -16.4], to: [0.0, 0, -14.7], opacity: 0.12, name: "beam_utara_tengah" }));
+  lightBeams.add(createLightBeam({ from: [1.2, 2.4, -16.4], to: [1.2, 0, -14.7], opacity: 0.1, name: "beam_utara_kanan" }));
+  // Set B — jendela tinggi timur (x 5.5, y 2.1–2.8, z -13/-15).
+  lightBeams.add(createLightBeam({ from: [5.45, 2.45, -13.0], to: [3.75, 0, -13.2], opacity: 0.1, name: "beam_timur_depan" }));
+  lightBeams.add(createLightBeam({ from: [5.45, 2.45, -15.0], to: [3.75, 0, -15.2], opacity: 0.1, name: "beam_timur_belakang" }));
+  wStreet.add(lightBeams);
 
   // ---------------------------------------------------------- atmosphere ----
   const atmo = createMoodAtmosphere(
@@ -840,7 +828,7 @@ export function createTaruhanYangNaikWorld(): StoryWorld {
     tenda.visible = true;
     spanduk.visible = true;
     lampuMinyak.visible = true;
-    godRays.visible = true;
+    lightBeams.visible = true;
     // Bangku sisi dinding KOSONG tapi SELALU ada (shots "always" di
     // breakdown.ts — gate PROP_GATED menuntut assignment runtime ini;
     // koreksi integrasi 2026-12-11, sebelumnya 2 FAIL).
@@ -1076,9 +1064,14 @@ export function createTaruhanYangNaikWorld(): StoryWorld {
       stagePakRt(null, "neutral");
       actors.push(...crowdRows("front", "back", "neutral", "neutral"));
     } else if (shotId === 22) {
-      // CU baju BIRU Adi (L14 kata 0–7, narator VO recall) — Adi
-      // subjeknya, tidak ada aktor lain di antara kamera dan Adi.
-      stageAdi(null, "neutral");
+      // MACRO TANGAN ADI (FIX v6 2026-12-11): tangan Adi terkatup di
+      // depan dada — KOSONG, belum ada bukti; pasangan visual L14 baru
+      // ("Bukti apa yang bisa dia bawa besok?"). Pose two_hand_hold
+      // dibawa dari S19 (tangan setinggi dada, target y 0,95 di
+      // story.ts). BUKAN lagi CU baju biru — bukti baju biru hanya 1x
+      // di Ep4, jangan diulang. Adi subjeknya, tidak ada aktor lain
+      // di antara kamera dan Adi.
+      stageAdi(null, "neutral", "two_hand_hold");
     } else if (shotId === 23) {
       // Adi MCU (L14 kata 8–11, narator VO).
       stageAdi(null, "pained");
