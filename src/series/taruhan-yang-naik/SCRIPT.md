@@ -3,7 +3,7 @@
 - **Channel:** cerita.kampung · **Format:** micro_series_cliffhanger
 - **Slug:** `taruhan-yang-naik` · **Season:** C "Anak yang Difitnah", episode 5 dari 10 (MIDPOINT)
 - **Set:** Balai warga, siang — PEMAKAIAN PERTAMA balai (set baru; dipakai ulang Ep8 + Ep10) · **Durasi:** 2340f = **78,00 dtk** @ 30fps (ESTIMASI Fase 1 — retime dari words.json RIIL di Fase 2) · **16 line · 156 kata** · **26 shot · 17 beat** · mean shot **3,00 dtk** (band channel 2,5–3,0)
-- **Look:** fresh_green_daylight / golden_warm siang (god rays dari ATAS lewat jendela tinggi balai — TIDAK PERNAH dari tanah) · **Hook:** cold_dialogue (ancaman pemilik kontrakan) · **Narator:** id_male_doc (v3) · **Ending:** pertanyaan moral Adi (celah kontribusi 2), CU tighter + push-in
+- **Look:** fresh_green_daylight / golden_warm siang (god rays dari ATAS lewat jendela tinggi balai — TIDAK PERNAH dari tanah) · **Hook:** cold_dialogue (ancaman pemilik kontrakan) · **Narator:** id_male_doc (v3) · **Ending:** pertanyaan moral Adi (celah kontribusi 4), CU tighter + push-in
 - **Suara:** narator id_male_doc v3 (4 line), pemilik kontrakan id_male v3 (2 line), ayah angkat id_male v3 (1 line), ibu-ibu 1 + ibu-ibu 2 id_female_ratna v3 (1 line masing-masing, direction berbeda), bu_ratna id_female_ratna v3 (1 line), pak_rt id_bapak_tegas v3 (3 line), adi id_male_casual v3 (3 line). Tags audio 8 line: L1 [angry], L3 [nervous], L4 [angry], L6 [curious], L7 [angry], L8 [sighs], L9 [exhales], L12 [nervous]. Semua tag dari config/audio_tags.allowed (config/voice_direction.json) — TIDAK ada tag asing. Stability 0.5, take 1 only.
 - **Pak RT = id_bapak_tegas** (cast lock config/voice_direction.json, kontinuitas Rajab) — BUKAN id_male.
 - **Pemilik kontrakan = id_male** (direction tegas/marah — dibedakan dari Ayah angkat yang juga id_male tapi direction nervous/pelan; dua peran cowok dengan direction berlawanan).
@@ -32,7 +32,7 @@
 | L12 | ADI (id_male_casual) | S19 | 57,1–60,3 | [nervous] Yah... aku nggak ngambil. Aku janji. | 6 |
 | L13 | ADI (id_male_casual) | S20 | 60,3–61,9 | Aku buktikan, Yah. | 3 |
 | — | (sunyi) | S21 | 61,9–63,9 | Wide balai sunyi, TANPA KATA (2,0 dtk) — semua menatap Adi | 0 |
-| L14 | NARATOR (id_male_doc) | S22–S23 | 63,9–68,5 | Baju Adi di episode satu warna apa ya? Cek lagi sebelum besok. | 12 |
+| L14 | NARATOR (id_male_doc) | S22–S23 | 63,9–68,5 | Adi cuma punya satu hari. Bukti apa yang bisa dia bawa besok? | 12 |
 | L15 | PAK RT (id_bapak_tegas) | S24 | 68,5–72,2 | Besok jam tujuh, sidang final. Bawa bukti. | 7 |
 | L16 | ADI (id_male_casual) | S25–S26 | 72,2–78,0 | Kalau kalian jadi aku, kalian percaya siapa? Aku, atau Bu Ratna? | 11 |
 
@@ -53,7 +53,7 @@
 3. **BUT** pengajian terancam bubar dan warga mulai terbelah: sebagian mulai ragu pada Bu Ratna ("kok buru-buru bubarin pengajian?"), sebagian masih percaya ("Bu Ratna itu dermawan, tiap minggu sedekah!").
 4. **BUT** Bu Ratna menegaskan dialah yang pegang kotak amal tiap hari — **THEREFORE** Pak RT harus memotong keributan: sidang TIDAK dimajukan, tetap besok jam tujuh, putusan berdasarkan bukti, bukan teriakan dan bukan gosip.
 5. **BUT** di tengah balai yang penuh, Adi berjanji di depan ayahnya: "Aku buktikan, Yah." — **THEREFORE** balai mendadak sunyi: seluruh kampung menahan napas menunggu bukti.
-6. **THEREFORE** narator mengingatkan bukti yang sudah ada (baju Adi di episode satu — recall eksplisit, pengecualian tuning v5) dan Pak RT menutup dengan perintah: besok jam tujuh, sidang final, bawa bukti — **BUT** Adi bertanya ke penonton: percaya siapa, aku atau Bu Ratna?
+6. **THEREFORE** narator membuka celah tebak: Adi cuma punya satu hari — bukti apa yang bisa dia bawa besok? — dan Pak RT menutup dengan perintah: besok jam tujuh, sidang final, bawa bukti — **BUT** Adi bertanya ke penonton: percaya siapa, aku atau Bu Ratna?
 
 ## Pertanyaan misteri (satu kalimat)
 
@@ -74,20 +74,21 @@
 | 5 | Bu Ratna yang pegang kotak amal tiap hari | Semua (diucapkan Bu Ratna sendiri) | S12–S13 (33,5–42,0 dtk) |
 | 6 | Sidang TIDAK dimajukan; tetap Hari 3 jam 19:00; putusan berdasarkan bukti | Semua | S14–S17 (42,0–52,5 dtk) |
 | 7 | Adi berjanji di depan ayahnya: "Aku buktikan, Yah." | Semua | S19–S20 (57,1–61,9 dtk) |
-| 8 | Baju Adi di episode satu (recall — bukti visual yang sudah ada) | Penonton (diingatkan) | S22–S23 (63,9–68,5 dtk) |
+| 8 | Adi cuma punya satu hari lagi — bukti apa yang bisa dia bawa ke sidang (celah tebak, pertanyaan terbuka) | Semua (sebagai pertanyaan) | S22–S23 (63,9–68,5 dtk) |
 | 9 | Jumlah Rp500.000 | HANYA Bu Ratna (TIDAK disebut) | — (baru Ep10) |
 | 10 | Inisial R di manik ujung tasbih | TIDAK ADA yang tahu di Ep5 | — (terbaca Ep6 di bawah lampu pos ronda; dipakai Ep10) |
 | 11 | Saksi anak kecil lihat Bu Ratna dari jendela | TIDAK ADA yang tahu di Ep5 | — (bicara Ep9; saksi Ep10) |
 
 Aturan ledger: tidak ada fakta baru di CTA (L16 hanya menunjuk pihak yang sudah ada: Adi vs Bu Ratna). Beat sunyi S21 bukan fakta baru — gambar tanpa kata setelah janji Adi.
 
-## 3 celah kontribusi penonton (TUNING v5 — via VOICE, bukan teks)
+## 4 celah kontribusi penonton (TUNING v5 — via VOICE, bukan teks)
 
 1. **Narator (awal/tengah, fakta + celah terbuka) — L5:** "Sidang tinggal satu hari lagi. Besok jam tujuh malam." — Penonton diajak menghitung mundur: apa yang masih bisa Adi lakukan dalam satu hari?
-2. **Adi (pilihan moral) — L13 + L16:** "Aku buktikan, Yah." + "Kalau kalian jadi aku, kalian percaya siapa? Aku, atau Bu Ratna?" — Penonton diajak memihak: membela Adi yang berjanji, atau Bu Ratna yang selama ini dermawan? (CTA episode — vote pihak.)
+2. **Narator (tengah/akhir, tebak) — L14:** "Adi cuma punya satu hari. Bukti apa yang bisa dia bawa besok?" — Penonton diajak menebak: bukti apa yang bisa dibawa anak yang tangannya kosong?
 3. **Pak RT (perintah + deadline) — L15:** "Besok jam tujuh, sidang final. Bawa bukti." — Penonton diajak jadi saksi: siapa yang benar-benar lihat? Bukti apa yang bisa dibawa?
+4. **Adi (pilihan moral) — L13 + L16:** "Aku buktikan, Yah." + "Kalau kalian jadi aku, kalian percaya siapa? Aku, atau Bu Ratna?" — Penonton diajak memihak: membela Adi yang berjanji, atau Bu Ratna yang selama ini dermawan? (CTA episode — vote pihak.)
 
-**Bonus (pengecualian recall, TUNING v5) — L14 narator:** "Baju Adi di episode satu warna apa ya? Cek lagi sebelum besok." — Narator BOLEH tanya recall episode lalu secara eksplisit; penonton disuruh cek lagi bukti visual yang sudah ada (baju BIRU Adi vs tuduhan saksi palsu "baju merah" yang dibantah Ep4).
+**Recall "Baju Adi warna apa?" DIHAPUS (fix v6, 2026-12-11):** bukti baju biru hanya muncul 1x di Ep4 (flashback 1 dtk Adi biru vs saksi palsu, tanpa narator ngomong, tanpa teks, tanpa pertanyaan) — JANGAN diulang di Ep5. Saksi palsu Ep4 bohong soal WAKTU (bilang Adi di dekat kotak jam 17:30, padahal Adi jam itu masih jualan di warung), BUKAN soal warna baju — dan bantahan soal waktu itu pun TIDAK dibahas di Ep5.
 
 **Larangan yang dipatuhi:** narator TIDAK membacakan deduksi penonton — tidak ada "kok...?", "berarti...", "ternyata...", "kalian sadar nggak...?", "ini artinya..." di line narator mana pun (L2/L5/L11/L14). Kata "kok" di L6 diucapkan IBU-IBU 1 sebagai karakter (keraguan warga, bukan deduksi narator) — dibolehkan: karakter BOLEH ucapkan pikirannya sendiri.
 
@@ -99,7 +100,7 @@ Balai warga yang penuh tapi sunyi saat Adi berjanji adalah seluruh kampung yang 
 
 - **Set BARU — balai warga, pemakaian pertama** (dipakai ulang Ep8 + Ep10): 6 zona — Z1 pintu/teras · Z2 tengah balai (Adi + ayah + pemilik) · Z3 podium depan (Pak RT) · Z4 deret ibu-ibu kiri (Ibu 1) · Z5 deret ibu-ibu kanan (Ibu 2 + Bu Ratna) · Z6 jendela tinggi (god rays dari atas). Denah/seed BARU total — jangan reuse denah musala Ep1 atau kontrakan Ep2.
 - **Surat kontrakan (hero prop):** kertas BERTEKSTUR (kop + stempel + lipatan), dipegang pemilik di S1 + macro S4 (2,9 dtk). Jumlah tunggakan TIDAK terbaca di kamera — jangan tulis angka di surat.
-- **Baju Adi BIRU** (kemeja biru, kontinuitas Ep1): difilmkan jelas di S22 CU (recall L14) — fakta visual, bukan dialog. Jangan ubah warna; jangan sebut warna baju di dialog.
+- **Tangan Adi KOSONG (S22 macro):** kedua tangan Adi terkatup di depan dada — kosong, belum ada bukti yang bisa dia bawa; pasangan visual L14 baru ("Bukti apa yang bisa dia bawa besok?"). JANGAN jadikan S22 macro baju — bukti baju biru hanya muncul 1x di Ep4 (flashback 1 dtk), jangan diulang di sini (fix v6). Baju Adi tetap BIRU (kontinuitas Ep1), tapi bukan clue di episode ini.
 - **Warga terbelah (visual, bukan cuma dialog):** S18 wide — dua kelompok terpisah jelas (kiri: yang ragu, menatap Bu Ratna; kanan: yang percaya, mengangguk ke Bu Ratna). Jangan campur jadi satu kerumunan netral.
 - **Beat sunyi S21 (2,0 dtk, TANPA KATA):** wide balai dari timur menghadap barat — semua kepala menatap Adi, tidak ada yang bergerak. Ini makna tersirat episode ini; jangan isi dengan narasi.
 - **God rays:** HANYA dari atas lewat jendela tinggi balai (siang). TIDAK PERNAH dari tanah (gate qa_light_above_only). Wajib terlihat juga di close-up.

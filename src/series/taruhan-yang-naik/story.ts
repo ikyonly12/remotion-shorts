@@ -29,18 +29,22 @@
 // f0–90); pelanggaran = FAIL gate teks. Tidak ada overlay "KAMPUNG
 // RAMADHAN" di episode ini (pembuka serial baru, bukan arc Ramadan).
 //
-// TUNING v5 — 3 CELAH KONTRIBUSI PENONTON VIA VOICE (bukan teks):
+// TUNING v5 — 4 CELAH KONTRIBUSI PENONTON VIA VOICE (bukan teks):
 // (1) Narator (v3 id_male_doc) awal/tengah, hanya fakta + celah
 // terbuka — L5: "Sidang tinggal satu hari lagi. Besok jam tujuh
-// malam." (2) Adi (id_male_casual), janji + pilihan moral — L13:
+// malam." (2) Narator, tebak — L14 (FIX v6 2026-12-11): "Adi cuma
+// punya satu hari. Bukti apa yang bisa dia bawa besok?" (3) Pak RT,
+// perintah + deadline — L15: "Besok jam tujuh, sidang final. Bawa
+// bukti." (4) Adi (id_male_casual), janji + pilihan moral — L13:
 // "Aku buktikan, Yah." + L16: "Kalau kalian jadi aku, kalian percaya
-// siapa? Aku, atau Bu Ratna?" (3) Pak RT, perintah + deadline — L15:
-// "Besok jam tujuh, sidang final. Bawa bukti." Bonus pengecualian
-// recall — L14 narator: "Baju Adi di episode satu warna apa ya? Cek
-// lagi sebelum besok." DILARANG narator membacakan deduksi penonton
-// ("kok...?", "berarti...", "ternyata...", "kalian sadar nggak...?",
-// "ini artinya...") — narator di episode ini HANYA fakta + celah
-// terbuka + 1 recall eksplisit; tidak ada satu pun kalimat deduksi.
+// siapa? Aku, atau Bu Ratna?" Recall "Baju Adi di episode satu warna
+// apa ya?" DIHAPUS (fix v6): bukti baju biru hanya 1x di Ep4
+// (flashback 1 dtk, tanpa narasi/teks/pertanyaan) — JANGAN diulang.
+// Saksi palsu Ep4 bohong soal WAKTU (Adi jam 17:30 masih jualan di
+// warung), BUKAN soal warna baju. DILARANG narator membacakan deduksi
+// penonton ("kok...?", "berarti...", "ternyata...", "kalian sadar
+// nggak...?", "ini artinya...") — narator di episode ini HANYA fakta
+// + celah terbuka + 1 tebak; tidak ada satu pun kalimat deduksi.
 // Kata "kok" di L6 diucapkan IBU-IBU 1 sebagai karakter (keraguan
 // warga) — dibolehkan: karakter BOLEH ucapkan pikirannya sendiri.
 //
@@ -57,11 +61,11 @@
 // Adi yang ngambil — didukung ancaman usir pemilik kontrakan (L1,
 // L4) dan pembelaan Bu Ratna atas citranya (L7–L8); (3) tebakan salah
 // BELUM dibantah di episode ini — bantahan visual datang di Ep10
-// (tasbih berinisial R + saksi anak kecil) dan sudah mulai ditanam
-// ulang lewat recall baju BIRU (L14 + S22, lawan tuduhan saksi palsu
-// "baju merah" yang dibantah Ep4); (4) CTA = 1 pertanyaan Adi (L16)
-// yang menunjuk pihak yang sudah ada (Adi vs Bu Ratna), tanpa fakta
-// baru.
+// (tasbih berinisial R + saksi anak kecil); bantahan saksi palsu di
+// Ep4 soal WAKTU (Adi jam 17:30 masih jualan di warung, bukan di
+// dekat kotak) TIDAK diulang/dibahas di sini; (4) CTA = 1 pertanyaan
+// Adi (L16) yang menunjuk pihak yang sudah ada (Adi vs Bu Ratna),
+// tanpa fakta baru.
 //
 // TIMING — RIIL FASE 2 (retime dari words.json RESTITCHED 2026-12-11,
 // METODE REMAKE penutup: antar-line +12f, beat sunyi S21 60f ganti gap
@@ -115,7 +119,7 @@
 // pre-viz/stills (Fase 2), do not assume.
 // Camera families (CAMERA_ENTROPY, min 4 gate) — 4 family RIIL di
 // story.ts (gate mengukur dari NAMA FUNGSI kamera, bukan label shot):
-// macro (macroInsertShot S4 surat, S22 baju biru), speaker_mcu
+// macro (macroInsertShot S4 surat, S22 tangan Adi), speaker_mcu
 // (speakerCloseShot S3/S5–S6/S8/S10–S14/S16/S19/S23–S25), foreground_
 // frame (parallaxRevealShot S26 push-in penutup), crane (craneSweepShot
 // S21 wide sunyi — FIX-5 2026-12-11). driftCam/fullCam wide establish
@@ -130,8 +134,9 @@
 // TEKSTUR (aturan user 2026-12-10 13:17–13:19 WIB): SEMUA objek
 // terlihat WAJIB bertekstur jelas, tanpa kecuali — terutama surat
 // kontrakan (kop + stempel + lipatan kertas BERTEKSTUR, bukan bidang
-// putih flat), baju BIRU Adi (serat kain), lantai balai (ubin/kayu),
-// podium + meja + kursi balai, jendela tinggi. Walk: pemilik
+// putih flat), tangan Adi yang terkatup (S22 macro), baju Adi tetap
+// biru (kontinuitas Ep1 — BUKAN clue di episode ini, fix v6), lantai
+// balai (ubin/kayu), podium + meja + kursi balai, jendela tinggi. Walk: pemilik
 // kontrakan masuk satu langkah pendek (S1); Adi TIDAK jalan di
 // episode ini (berdiri di tempat saat berjanji) — tidak ada
 // stride/gait yang perlu di-cap.
@@ -181,13 +186,13 @@ export const MYSTERY = {
   clue1:
     "Surat kontrakan di tangan pemilik (S1 + S4 macro + L3–L4: ayah nunggak 2 bulan) + warga terbelah dua kelompok (S18 wide + L11: sebagian ragu pada Bu Ratna, sebagian masih percaya).",
   clue2Reframe:
-    "BELUM di episode ini — Clue 2 (reframe) datang di Ep10: tasbih berinisial R milik Bu Ratna + saksi anak kecil. Yang ditanam ulang di sini: recall baju BIRU Adi (L14 + S22) sebagai bukti visual yang sudah ada, lawan tuduhan saksi palsu 'baju merah' yang dibantah Ep4.",
+    "BELUM di episode ini — Clue 2 (reframe) datang di Ep10: tasbih berinisial R milik Bu Ratna + saksi anak kecil. TIDAK ADA clue baru soal baju di sini — bukti baju biru hanya 1x di Ep4 (flashback 1 dtk, tanpa narasi); saksi palsu Ep4 bohong soal WAKTU (Adi jam 17:30 masih di warung), bukan soal warna baju (fix v6).",
   wrongGuess: "Adi yang ngambil isi kotak amal (L1/L4, S1/S5–S6).",
   visibleRefutation:
-    "DITUNDA ke Ep10 (tasbih berinisial R + saksi anak kecil lihat Bu Ratna dari jendela musala). Di Ep5 TIDAK ADA bantahan — penonton hanya diberi surat kontrakan + warga terbelah + recall baju biru sebagai bahan.",
+    "DITUNDA ke Ep10 (tasbih berinisial R + saksi anak kecil lihat Bu Ratna dari jendela musala). Di Ep5 TIDAK ADA bantahan — penonton hanya diberi surat kontrakan + warga terbelah sebagai bahan.",
   ctaQuestion:
     "Kalau kalian jadi aku, kalian percaya siapa? Aku, atau Bu Ratna? (L16 Adi, S25–S26 — 1 pertanyaan, menunjuk pihak yang sudah ada, tanpa fakta baru.)",
-  evidence: ["surat_kontrakan", "warga_terbelah", "baju_biru_adi", "sidang_hari_3_jam_19"],
+  evidence: ["surat_kontrakan", "warga_terbelah", "sidang_hari_3_jam_19"],
 };
 
 // [STORY_CHAIN] — season C (skema qa_story_chain.mjs): Ep5, Hari 2 siang,
@@ -444,7 +449,7 @@ export const DOF_STOPS: DofStop[] = [
   { f: 1658, cInf: 9.0, focus: () => [ADI_POS[0], 1.25, ADI_POS[2]] }, // S19 Adi MCU
   { f: 1761, cInf: 9.0, focus: () => [ADI_POS[0], 1.25, ADI_POS[2]] }, // S20 Adi + ayah
   { f: 1810, cInf: 10.0, focus: () => [ADI_POS[0], 1.25, ADI_POS[2]] }, // S21 wide sunyi
-  { f: 1870, cInf: 7.0, focus: () => [ADI_POS[0], 0.9, ADI_POS[2]] }, // S22 CU baju biru
+  { f: 1870, cInf: 7.0, focus: () => [ADI_POS[0], 0.95, ADI_POS[2]] }, // S22 macro tangan Adi
   { f: 1947, cInf: 9.0, focus: () => [ADI_POS[0], 1.25, ADI_POS[2]] }, // S23 Adi MCU
   { f: 1993, cInf: 9.0, focus: () => [PAK_RT_POS[0], 1.35, PAK_RT_POS[2]] }, // S24 Pak RT MCU
   { f: 2096, cInf: 9.0, focus: () => [ADI_POS[0], 1.25, ADI_POS[2]] }, // S25 Adi MCU
@@ -680,24 +685,25 @@ export function cameraFor(shotId: number, f: number): Cam {
         t: f,
       });
     case 22:
-      // S22 CU BAJU BIRU (f1870-1947): KOREKSI INTEGRASI ronde 3 (L131):
-      // target y 0,9 -> 0,78 — kepala Adi kini KELUAR PENUH dari frame
-      // (centre ndc 1,11–1,18 = framing choice, bukan kepala terpotong);
-      // macro baju biru murni, dada di tengah frame (ndc 0,26).
-      // L14 narator VO — "Baju Adi di
-      // episode satu warna apa ya?" — CU kemeja BIRU Adi (serat kain
-      // bertekstur): bukti visual yang sudah ada sejak Ep1, diingatkan
-      // lewat gambar, bukan lewat dialog. Jangan sebut warna di
-      // dialog; jangan ubah warna baju.
+      // S22 MACRO TANGAN ADI (f1870-1947, FIX v6 2026-12-11): macro
+      // tangan Adi yang terkatup di depan dada — KOSONG, belum ada
+      // bukti yang bisa dia bawa; pasangan visual L14 baru ("Bukti
+      // apa yang bisa dia bawa besok?"). BUKAN lagi macro baju biru:
+      // bukti baju biru hanya 1x di Ep4, jangan diulang. Target y
+      // 0,78 -> 0,95 (tangan terkatup setinggi dada, pose two_hand_hold
+      // S19); kepala Adi di luar frame atas (framing choice, seperti
+      // S22 lama). PERHATIAN world agent: verifikasi ulang framing di
+      // pre-viz — angka L131 lama diukur untuk target y 0,78.
+      // L14 narator VO — "Adi cuma punya satu hari."
       return driftCam(
-        fullCam(macroInsertShot({ target: [ADI_POS[0], 0.78, ADI_POS[2]], offset: [0.1, 0.3, 1.2], fov: 40 })),
+        fullCam(macroInsertShot({ target: [ADI_POS[0], 0.95, ADI_POS[2]], offset: [0.1, 0.3, 1.2], fov: 40 })),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
     case 23:
       // S23 ADI MCU menatap kamera (f1947-1993): L14 berlanjut (VO) —
-      // "Cek lagi sebelum besok." — Adi menatap langsung ke kamera
-      // (fourth wall): penonton disuruh cek lagi.
+      // "Bukti apa yang bisa dia bawa besok?" — Adi menatap langsung
+      // ke kamera (fourth wall): penonton diajak menebak bukti.
       return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.2, fov: 40, headHeight: 1.25, sideOffset: -1.0, progress: u, t: f });
     case 24:
       // S24 PAK RT MCU (f1993-2096): L15 — "Besok jam tujuh, sidang

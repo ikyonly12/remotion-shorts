@@ -32,7 +32,7 @@
 | S19 | 1714–1809 | 57,1–60,3 | Z2 | L12 | Adi | Speaker MCU, dist 2,2, fov 40, headHeight 1,25 | dissolve 12f |
 | S20 | 1809–1857 | 60,3–61,9 | Z2 | L13 | Adi + ayah | Two-shot dialogue, fov 44, heightOffset 1,25 | dissolve 8f |
 | S21 | 1857–1916 | 61,9–63,9 | Z2+Z3 | — (sunyi) | Balai | Wide sunyi dari timur menghadap barat, drift, fov 52 | dissolve 12f |
-| S22 | 1916–2000 | 63,9–66,7 | Z2 | L14a (VO) | Baju biru Adi | Macro/CU kemeja BIRU Adi, offset [0,1, 0,3, 1,2], fov 40 | dissolve 12f |
+| S22 | 1916–2000 | 63,9–66,7 | Z2 | L14a (VO) | Tangan Adi terkatup | Macro tangan Adi terkatup di depan dada (kosong), offset [0,1, 0,3, 1,2], fov 40 | dissolve 12f |
 | S23 | 2000–2055 | 66,7–68,5 | Z2 | L14b (VO) | Adi | Speaker MCU menatap kamera, dist 2,2, fov 40, sideOffset -1,0 | dissolve 8f |
 | S24 | 2055–2166 | 68,5–72,2 | Z3 | L15 | Pak RT | Speaker MCU, dist 2,6, fov 42, sideOffset 1,2 | dissolve 12f |
 | S25 | 2166–2250 | 72,2–75,0 | Z2 | L16a | Adi | Speaker MCU menatap kamera, dist 2,2, fov 40 | dissolve 12f |
@@ -40,7 +40,7 @@
 
 ## Perubahan visual tiap ~3 detik (cek)
 
-- Tidak ada shot yang diam tanpa perubahan >3,5 dtk kecuali macro/beat sunyi yang memang disengaja (S4 macro surat 2,9 dtk, S21 wide sunyi 2,0 dtk, S22 CU baju biru 2,8 dtk).
+- Tidak ada shot yang diam tanpa perubahan >3,5 dtk kecuali macro/beat sunyi yang memang disengaja (S4 macro surat 2,9 dtk, S21 wide sunyi 2,0 dtk, S22 macro tangan Adi 2,8 dtk).
 - Shot terpanjang: S2 127f (4,2 dtk) dan S18 139f (4,6 dtk) — keduanya wide kerumunan dengan drift + dua kelompok warga yang bergerak, masih dalam toleransi karena subjek ganda.
 - Setiap pergantian line = pergantian shot atau ukuran/angle (S2→S3, S3→S4, S5→S6, S8→S9, S10→S11, S12→S13, S14→S15, S16→S17, S19→S20, S22→S23, S25→S26).
 - Cross-axis: S2/S18 wide dari podium menghadap SELATAN ke pintu + S21 wide sunyi dari timur menghadap BARAT — [NO_CROSS_AXIS] terpenuhi (≥1 shot menghadap selatan/timur-barat).
@@ -57,6 +57,6 @@
 - **S18 (wide terbelah):** dua kelompok TERPISAH jelas — kiri (deret ibu 1) menatap Bu Ratna dengan ragu, kanan (deret ibu 2) mengangguk ke Bu Ratna. Jangan campur jadi satu kerumunan netral. Verifikasi di pre-viz/stills.
 - **S19–S20 (janji Adi):** S19 Adi menatap ayahnya (bukan kamera); S20 two-shot — tangan ayah di bahu Adi. Janji di depan ayahnya, bukan pidato ke kamera.
 - **S21 (wide sunyi):** 2,0 dtk TANPA KATA — semua kepala menatap Adi, tidak ada yang bergerak. Makna tersirat episode ini; jangan isi dengan narasi. Kamera dari timur menghadap barat (cross-axis).
-- **S22 (CU baju biru):** kemeja BIRU Adi, serat kain bertekstur — fakta visual untuk recall L14. Jangan ubah warna; jangan sebut warna di dialog.
-- **S23/S25 (tatap kamera):** Adi menatap langsung ke kamera (fourth wall) — penonton disuruh cek lagi (S23) dan ditanya memihak siapa (S25).
+- **S22 (macro tangan Adi, FIX v6):** kedua tangan Adi terkatup di depan dada — KOSONG, belum ada bukti; pasangan visual L14 baru ("Bukti apa yang bisa dia bawa besok?"). BUKAN macro baju — bukti baju biru hanya 1x di Ep4, jangan diulang. World agent: pose two_hand_hold S19 dibawa ke S22; verifikasi framing ulang di pre-viz (target y 0,95, bukan 0,78).
+- **S23/S25 (tatap kamera):** Adi menatap langsung ke kamera (fourth wall) — penonton diajak menebak bukti (S23) dan ditanya memihak siapa (S25).
 - **S26 (push-in penutup):** last frame = wajah Adi CU yang menunggu jawaban penonton (freeze penutup, vote pihak). Parallax reveal push-in, fov 38.
