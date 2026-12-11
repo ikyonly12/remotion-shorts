@@ -1,0 +1,10 @@
+{
+  "area": "lampu-pos-ronda-fix7",
+  "owner": "muse",
+  "paths": [
+    "src/series/lampu-pos-ronda"
+  ],
+  "since": "2026-12-11T00:03:25Z",
+  "expires": "2026-12-13T00:03:25Z",
+  "note": "FIX7 re-stage bangku pos ronda: turunkan sandaran ~0.25m agar wajah Kang Udin utuh S1/S4/S5/S7"
+}
