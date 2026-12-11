@@ -1,3 +1,5 @@
+// LEGACY (phase 6, 2026-12-11): new cast work goes to src/core/paperCharacter.ts (data config/paper_characters.json:
+// printed face, expressions, actions, proposed variants). This file stays until the travel scene switches (phase 8).
 // Hinged paper puppet for the paper-world 3D style. Every piece is a thin extruded cut-out, parented at a joint
 // pivot (hip, shoulder, neck), so the puppet walks and turns 360 degrees as a real object: from behind the back
 // hair piece covers the head (the 3D twin of bodyBack()). Face = swappable cut-outs (eyes, cheeks, 3 mouths).
