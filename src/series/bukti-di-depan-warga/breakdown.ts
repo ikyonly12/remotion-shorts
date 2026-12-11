@@ -310,7 +310,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 4, label: "Narator — Tasbih Itu Bicara Duluan", locationId: "balai_warga", mood: MALAM,
-    camera: { pos: [-1.2, 1.5, -9.0], look: [0, 1.0, -12.0], fov: 46, roll: 0 }, // S5 Adi MS u=0 (fullCam)
+    camera: { pos: [-1.7, 1.5, -8.9], look: [0, 1.0, -12.0], fov: 46, roll: 0 }, // S5 Adi MS u=0 (parallaxRevealShot startPos, fix CAMERA_ENTROPY)
     beatIntent: "VO NARATOR (S5–S6, L4): 'Tasbih itu tiga hari di saku Adi. Malam ini, tasbih itu bicara duluan. Siapa pemiliknya?' — CELAH 1 (tuning v5): tebak pemilik tasbih SEBELUM Kang Udin + ibu-ibu mengaitkannya. S5 MS Adi mengeluarkan tasbih dari saku; S6 MACRO tasbih di telapak tangan Adi di bawah lampu balai (Adi di BELAKANG tasbih — L-035).",
     maxSinglePoseSec: 1.7,
     xfade: 0,
@@ -431,7 +431,7 @@ export const STORY_BEATS: StoryBeat[] = [
   {
     id: 17, label: "Adi — Saya Tidak Minta Bu Ratna Diusir", locationId: "balai_warga", mood: MALAM,
     camera: { pos: [0.28, 1.17, -9.55], look: [0.03, 1.09, -12], fov: 40, roll: 0 }, // S25 Adi MCU u=0 (dist 2.45, headHeight 1.25)
-    beatIntent: "ADI (S25–S26, L16): '[sighs] Saya tidak minta Bu Ratna diusir. Saya minta dia mengaku, dan mencicilnya.' — S25 MCU Adi (pilihan moral); S26 two-shot Adi + Bu Ratna (Bu Ratna mendekati Adi ke [1.2,0,-12.8] selama dissolve, menunduk TANPA KATA — reaksi, bukan pengakuan verbal; kamera eksplisit di dalam balai).",
+    beatIntent: "ADI (S25–S26, L16): '[sighs] Saya tidak minta Bu Ratna diusir. Saya minta dia mengaku, dan mencicilnya.' — S25 MCU Adi (pilihan moral); S26 over-shoulder Adi -> Bu Ratna (Bu Ratna mendekati Adi ke [1.2,0,-12.8] selama dissolve, menunduk TANPA KATA — reaksi, bukan pengakuan verbal; kamera OTS [-2.90,1.5,-10.57] di dalam balai, fix CAMERA_ENTROPY).",
     speakingActor: { id: "adi", pos: ADI_POS, isDialogue: true },
     maxSinglePoseSec: 1.7,
     xfade: 0,

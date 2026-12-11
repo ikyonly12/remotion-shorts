@@ -15,7 +15,7 @@
 | S2 | 68–118 | 2,3–3,9 | Z1 | L1b | Adi | Speaker CU, dist 2,4, fov 42, headHeight 1,25 — semua mata padanya, warga blur di latar | dissolve 8f |
 | S3 | 118–212 | 3,9–7,1 | Z2 | L2 | Pak RT | Speaker MCU, dist 2,6, fov 42 | dissolve 12f |
 | S4 | 212–314 | 7,1–10,5 | Z3→Z2 | L3 | Bu Ratna | Speaker MCU, dist 2,8, fov 40, sideOffset 1,2 — menantang | dissolve 12f |
-| S5 | 314–370 | 10,5–12,3 | Z1 | L4a | Adi | MS Adi mengeluarkan tasbih dari saku, drift, fov 46 | dissolve 12f |
+| S5 | 314–370 | 10,5–12,3 | Z1 | L4a | Adi | MS Adi mengeluarkan tasbih dari saku, parallax reveal lateral 1,0 m [-1.7,1.5,-8.9]→[-0.7,1.45,-9.2], fov 46 | dissolve 12f |
 | S6 | 370–484 | 12,3–16,1 | Z4 | L4b (VO) | Tasbih | Macro tasbih di telapak tangan Adi di bawah lampu balai, offset [0,1, 0,35, 1,2], fov 40 | dissolve 12f |
 | S7 | 484–557 | 16,1–18,6 | Z1 | L5a | Adi | Speaker CU, dist 2,2, fov 40, headHeight 1,25 — tasbih terangkat | dissolve 12f |
 | S8 | 557–646 | 18,6–21,5 | Z4 | L5b | Tasbih (manik R) | Macro manik ujung, huruf R TERBACA di bawah lampu, offset [0,1, 0,3, 1,0], fov 40 | dissolve 12f |
@@ -36,7 +36,7 @@
 | S23 | 1712–1841 | 57,1–61,4 | Z2 | L14 | Pak RT | Speaker CU putusan, dist 2,2, fov 40 — tegas, pelan | dissolve 12f |
 | S24 | 1841–1899 | 61,4–63,3 | Z3 | L15 | Ayah angkat | Speaker CU lega, dist 2,2, fov 40 — menunduk, mata berkaca | dissolve 12f |
 | S25 | 1899–1974 | 63,3–65,8 | Z1 | L16a | Adi | Speaker MCU, dist 2,2, fov 40, headHeight 1,25 — pilihan moral | dissolve 12f |
-| S26 | 1974–2096 | 65,8–69,9 | Z1+Z2 | L16b | Adi + Bu Ratna | Two-shot, fov 44 — kamera eksplisit [0.6,1.5,-8.2] (koreksi Fase 2: twoShotDialogue menaruh kamera di luar balai; Bu Ratna di-stage [1.2,0,-12.8]) — Bu Ratna menunduk TANPA KATA | dissolve 8f |
+| S26 | 1974–2096 | 65,8–69,9 | Z1+Z2 | L16b | Adi + Bu Ratna | Over-shoulder Adi→Bu Ratna, fov 44 — kamera [-2.90,1.5,-10.57] di dalam balai (twoShotDialogue menaruh kamera di luar balai; Bu Ratna di-stage [1.2,0,-12.8], jarak kamera 4,64 m = framing lama) — Bu Ratna menunduk TANPA KATA, Adi foreground kiri tidak menghalangi | dissolve 8f |
 | S27 | 2096–2207 | 69,9–73,6 | Z1 | L17 | Adi | Speaker MCU menatap kamera, dist 2,2, fov 40 — CTA vote penonton | dissolve 8f |
 | S28 | 2207–2330 | 73,6–77,7 | Z6 | — (sunyi) | Balai malam | Wide balai dari halaman luar malam, crane naik pelan, fov 58→48 — lampu balai menyala, penutup serial | dissolve 12f |
 

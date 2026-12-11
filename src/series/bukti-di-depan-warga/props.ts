@@ -1033,7 +1033,7 @@ export function createKerambaIkan(key: string): THREE.Group {
     g.add(rail);
   }
   // Net sides (textured mesh — grid + algae stains).
-  const netTex = ctex(`finale_keramba_jaring_${key}`, 128, 128, (c) => {
+  const netTex = ctex(`finale_keramba_jaring_${key}`, 128, 128, (c, r) => {
     c.fillStyle = "#3a4a3a";
     c.fillRect(0, 0, 128, 128);
     c.strokeStyle = "#1c2a1c";
@@ -1044,7 +1044,7 @@ export function createKerambaIkan(key: string): THREE.Group {
     }
     c.globalAlpha = 0.3;
     c.fillStyle = "#5a7a4a";
-    for (let i = 0; i < 20; i++) c.fillRect(Math.random() * 128, Math.random() * 128, 8, 6);
+    for (let i = 0; i < 20; i++) c.fillRect(r() * 128, r() * 128, 8, 6); // seeded RNG ctex (deterministik, eslint no-restricted-properties)
     c.globalAlpha = 1;
   });
   const net = makePBRMat({ key: `finale_keramba_jaringm_${key}`, color: "#3a4a3a", map: netTex, roughness: 1.0, side: THREE.DoubleSide });

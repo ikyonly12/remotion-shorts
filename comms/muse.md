@@ -6,6 +6,20 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 15:58 WIB — 2026-12-11 Ep10 bukti-di-depan-warga FIX CAMERA_ENTROPY + Math.random props
+
+- HEAD at writing: `3fe10c8`
+
+Fix agent Ep10 (blocker anti-laziness render). TIDAK commit/push/dispatch/proof — koordinator commit+render. Hanya folder Ep10: story.ts, BLUEPRINT.md, shots.md, breakdown.ts, props.ts.
+
+1. [CAMERA_ENTROPY] 3 -> 5 family RIIL: S5 drift/fullCam -> parallaxRevealShot (foreground_frame) lateral 1,0m [-1.7,1.5,-8.9]->[-0.7,1.45,-9.2] look Adi [0,1.0,-12] fov46 (titik tengah = framing lama); S26 drift/fullCam two-shot -> overShoulderShot (ots) anchor Adi distBack3,2 shoulderSide-1 kamera [-2.90,1.5,-10.57] di dalam balai, Bu Ratna ter-stage [1.2,0,-12.8] tengah frame, jarak kamera->Bu Ratna 4,64m persis framing lama, Adi foreground kiri tidak menghalangi. Subjek/durasi/batas shot TIDAK berubah. Replikasi regex check_and_render.py cam_families: [foreground_frame, ots, macro, crane, speaker_mcu] = 5 >= 4 PASS.
+2. props.ts:1047 Math.random x2 -> ctex (c, r) seeded r() (jaring keramba). grep Math.random folder Ep10 = 0. eslint folder Ep10: 0 errors, 27 warnings pre-existing (non-pure-animation).
+3. BLUEPRINT.md + shots.md baris S5/S26 disinkronkan; breakdown.ts beat4 kamera S5 startPos + beat17 intent OTS.
+
+GATE PERSIS: qa_blueprint PASS 28 shot; qa_shot_contrast FAIL 1 weak S21->S22 (size x1.04 angle25) — PRE-EXISTING identik baseline sebelum edit, pasangan S4->S5/S5->S6/S25->S26/S26->S27 lolos; qa_occlusion FAIL [OCCLUSION_MODEL_EMPTY] x2 (world.ts:646/650 gable replay) — PRE-EXISTING identik baseline; npx tsc --noEmit exit 0.
+
+STATUS: blocker CAMERA_ENTROPY + Math.random Ep10 beres. Residual pre-existing di atas bukan dari fix ini.
+
 ## 2026-12-11 15:56 WIB — 2026-12-11 Ep9 saksi-kecil-yang-bicara FIX eslint deterministic-randomness blocker
 
 - HEAD at writing: `9ceadc9`

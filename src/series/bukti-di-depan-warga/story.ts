@@ -135,11 +135,13 @@
 // 0,78→0,77, ref 0.35–0.60): macro 7.0, faces 9.0, wides 10.0 —
 // target ~0,45–0,55 jika metrik berskala linear dengan cInf; VERIFY at
 // pre-viz/stills (Fase 2), do not assume.
-// Camera families (CAMERA_ENTROPY, min 4) — 5 family: macro (S6
-// tasbih, S8 manik R), speaker MCU/CU (S2, S3, S4, S7, S9, S11, S12,
-// S13, S14, S17, S19, S21, S22, S23, S24, S25, S27), two-shot (S10,
-// S18, S26), wide establish (S1, S15, S16, S20), parallax reveal /
-// crane (S28).
+// Camera families (CAMERA_ENTROPY, min 4) — 5 family gate riil:
+// macro (S6 tasbih, S8 manik R), speaker_mcu (S2, S3, S4, S7, S9,
+// S11, S12, S13, S14, S17, S19, S21, S22, S23, S24, S25, S27 + S18
+// two-shot), foreground_frame/parallax reveal (S5 tasbih keluar
+// saku), ots/over-shoulder (S26 Adi -> Bu Ratna menunduk), crane
+// (S28). Wide establish drift (S1, S10, S15, S16, S20) bukan family
+// gate. (Fix entropy 2026-12-11: S5+S26 diganti dari drift/fullCam.)
 // Camera shake — NOL di episode ini (aturan user 2026-12-10 23:07 WIB):
 // KICKS = [] (lihat di bawah). Aturan umum baru: shake maksimal 2
 // detik dan HANYA di punch line — tapi episode ini NOL (kepleset
@@ -177,6 +179,8 @@ import {
   driftCam,
   fullCam,
   macroInsertShot,
+  overShoulderShot,
+  parallaxRevealShot,
   shotAt,
   speakerCloseShot,
   twoShotDialogue,
@@ -414,11 +418,22 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 5:
       // S5 Adi MS (f314-370): L4a VO narator — "Tasbih itu tiga hari
       // di saku Adi." — Adi mengeluarkan tasbih dari saku kemeja BIRU.
-      return driftCam(
-        fullCam({ pos: [-1.2, 1.5, -9.0], look: [0, 1.0, -12.0], fov: 46 }),
-        u,
-        { push: 0.05, fovDelta: -0.5 },
-      );
+      // PARALLAX REVEAL (fix CAMERA_ENTROPY 2026-12-11, foreground_
+      // frame family): kamera meluncur lateral 1,0 m [-1.7,1.5,-8.9]
+      // -> [-0.7,1.45,-9.2] mengintip melewati lapisan warga/tikar
+      // foreground; tasbih ter-reveal dari balik bahu Adi seiring
+      // slide. Titik tengah [-1.2,1.48,-9.05] = framing drift lama
+      // [-1.2,1.5,-9.0] look [0,1.0,-12] fov 46 — subjek/ukuran sama,
+      // gerakan lateral riil (bukan drift push). Adi tidak terhalang:
+      // sightline ke dada/tangan Adi bersih di atas tikar warga.
+      return parallaxRevealShot({
+        subject: [ADI_POS[0], 1.0, ADI_POS[2]],
+        startPos: [-1.7, 1.5, -8.9],
+        endPos: [-0.7, 1.45, -9.2],
+        progress: u,
+        fov: 46,
+        t: f,
+      });
     case 6:
       // S6 MACRO tasbih (f370-484, 2,2 dtk): L4b VO — "Malam ini,
       // tasbih itu bicara duluan." — macro tasbih di telapak tangan
@@ -559,18 +574,37 @@ export function cameraFor(shotId: number, f: number): Cam {
       // dist 2,45 (audit 2026-12-11 [SPEAKER_FRAMING_BOX] seperti S7).
       return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.45, fov: 40, headHeight: 1.25, progress: u, t: f });
     case 26:
-      // S26 Two-shot (f1974-2096): L16b — "Saya minta dia mengaku,
+      // S26 Over-shoulder Adi -> Bu Ratna (f1974-2096): L16b — "Saya minta dia mengaku,
       // dan mencicilnya." — Adi + Bu Ratna dalam satu frame; Bu Ratna
       // menunduk TANPA KATA (reaksi, bukan pengakuan verbal).
       // KOREKSI KAMERA Fase 2 (world builder, 2026-12-11): twoShotDialogue
       // dari posisi kanon (Adi [0,-12] + Bu Ratna [1.8,-15.5], sep 3,94 m)
       // menaruh kamera di z -2,54 — DI LUAR balai; garis pandang ke Bu
       // Ratna terpotong dinding selatan (x 1,38 di z -7, di luar bukaan
-      // pintu). Kamera eksplisit di DALAM balai; Bu Ratna sudah turun
-      // dari dais mendekati Adi selama dissolve S25→S26 (di-stage
-      // [1.2,0,-12.8] di world.ts — menunduk di hadapan Adi).
+      // pintu). Bu Ratna sudah turun dari dais mendekati Adi selama
+      // dissolve S25→S26 (di-stage [1.2,0,-12.8] di world.ts — menunduk
+      // di hadapan Adi).
+      // OVER-SHOULDER (fix CAMERA_ENTROPY 2026-12-11, ots family):
+      // kamera di belakang bahu Adi (anchor ADI_POS, distBack 3,2,
+      // shoulderSide -1 -> pos [-2.90,1.5,-10.57] di DALAM balai),
+      // Bu Ratna ter-stage [1.2,0,-12.8] jadi subjek tengah frame
+      // yang menunduk menerima syarat Adi; Adi tetap terlihat utuh
+      // foreground kiri (facing front, lip terbaca) dan TIDAK
+      // menghalangi Bu Ratna (offset bahu 0,42 m dari sumbu pandang).
+      // Jarak kamera->Bu Ratna 4,64 m = PERSIS framing two-shot lama
+      // ([0.6,1.5,-8.2] -> [1.2,-12.8]), fov 44 sama — ukuran Bu
+      // Ratna tidak berubah, hanya grammar-nya jadi OTS riil.
       return driftCam(
-        fullCam({ pos: [0.6, 1.5, -8.2], look: [0.6, 1.2, -12.4], fov: 44 }),
+        fullCam(
+          overShoulderShot({
+            anchor: ADI_POS,
+            subject: [1.2, 0, -12.8],
+            shoulderSide: -1,
+            distBack: 3.2,
+            height: 1.5,
+            fov: 44,
+          }),
+        ),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
