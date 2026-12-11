@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 14:10 WIB — paper fase 6: mesin tokoh + gate + lembar varian (f734065)
+
+- HEAD at writing: `f734065`
+
+paperCharacter.ts (biped/quadruped/bird dari config/paper_characters.json, wajah cetak, aksi, 3 varian usulan per tokoh), gate qa_paper_character.mjs (lolos --strict, self-test 17). Menunggu iky memilih varian (selected.* masih null). Travel belum pindah ke paperCharacter (fase 8). Lock paper-character-6 tetap dipegang sampai aksi selesai.
+
 ## 2026-12-11 14:02 WIB — Fase 5b paper: gate arahan 3 tingkat
 
 - HEAD at writing: `5111226`
