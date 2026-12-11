@@ -196,40 +196,41 @@ export const MYSTERY = {
 
 // [ACTING_WPS] WAIVER — per-episode (alasan diajukan ke koordinator;
 // preseden ep 2–5 + remake + penutup + Ep1: waiver 2,10 / 2,28 / 2,26 /
-// 2,13 / 1,63 / 1,73 / 1,99). WPS ESTIMASI FASE 1 v6 2,23 < 2,3 (163
-// kata / TOTAL 73,00 dtk). Penyebabnya BUKAN narator lambat — narator
+// 2,13 / 1,63 / 1,73 / 1,99). WPS RIIL FASE 2 v6 2,26 < 2,3 (163
+// kata / span 72,12 dtk). Penyebabnya BUKAN narator lambat — narator
 // id_male_doc ~2,6 kata/dtk dan dialog v3 ~1,9 kata/dtk (sama seperti
 // Ep1) — melainkan dialog emosional yang lambat (ketukan gugup Adi,
 // bisikan ibu yang menahan anak, pembelaan Adi yang diteriakkan,
 // pertanyaan sedih penutup) + flashback sunyi S19 1,0 dtk SENGAJA +
-// 4,0 dtk freeze akhir SENGAJA (ruang tebak penonton, tuning v5).
+// 0,83 dtk freeze akhir (25f — PENDEK vs rencana 121f, overrun
+// L8/L12/L14 memakan ekor; retime.json M2).
 // Menambah kata narasi filler supaya WPS naik = telling-over-showing
 // yang user kondem; memotong freeze akhir = membatalkan ruang tebak
 // penonton (tuning v5). Rekomendasi: TERIMA waiver ini. Gate
 // (scripts/qa_voice_acting.py) melaporkan WAIVED dengan alasan ini,
 // bukan PASS diam-diam; wps_min 2,3 di config/voice_direction.json
 // TIDAK diubah. Angka WPS FINAL diukur dari words.json RIIL Fase 2
-// (voice engineer WAJIB perbarui angka ini — words.json v5 152 kata
-// sudah tidak cocok dengan naskah v6 163 kata).
+// (retime M2 2026-12-11: 2,26) — sudah diperbarui, bukan estimasi lagi.
 export const ACTING_WPS_WAIVER = {
-  reason: "Regenerate Ep4 season C v6 2026-12-11. WPS estimasi Fase 1 2,23 vs gate 2,3 — gap 0,07 (163 kata / TOTAL 73,00 dtk). Bukan narator lambat (id_male_doc ~2,6 kata/dtk, dialog v3 ~1,9 kata/dtk, sama seperti Ep1): dialog emosional lambat (ketukan gugup Adi, bisikan ibu, pembelaan Adi, pertanyaan sedih penutup) + flashback sunyi S19 1,0 dtk SENGAJA + 4,0 dtk freeze akhir SENGAJA (ruang tebak penonton, tuning v5). Menambah kata filler = telling-over-showing; memangkas freeze = membatalkan celah kontribusi. Preseden ep 2 (2,10), ep 3 (2,28), ep 4 v5 (2,19), ep 5 (2,13), remake (1,63), penutup (1,73), Ep1 (1,99). Angka final dari words.json RIIL Fase 2.",
+  reason: "Regenerate Ep4 season C v6 2026-12-11. WPS RIIL Fase 2 2,26 vs gate 2,3 — gap 0,04 (163 kata / span 72,12 dtk). Bukan narator lambat (id_male_doc ~2,6 kata/dtk, dialog v3 ~1,9 kata/dtk, sama seperti Ep1): dialog emosional lambat (ketukan gugup Adi, bisikan ibu, pembelaan Adi, pertanyaan sedih penutup) + flashback sunyi S19 1,0 dtk SENGAJA + freeze akhir 0,83 dtk (25f — PENDEK vs rencana 121f, overrun L8/L12/L14 memakan ekor; retime.json M2). Menambah kata filler = telling-over-showing; memangkas freeze = membatalkan celah kontribusi. Preseden ep 2 (2,10), ep 3 (2,28), ep 4 v5 (2,19), ep 5 (2,13), remake (1,63), penutup (1,73), Ep1 (1,99). Angka RIIL dari words.json retimed Fase 2.",
 };
 
 // [ACTING_GAP] WAIVER — per-episode (preseden penutup). Jeda sunyi
-// SENGAJA (estimasi Fase 1 v6 — voice RIIL Fase 2 menentukan angka
-// final; voice engineer WAJIB perbarui): L1->L2 33f Adi menunggu di
-// pintu; L4->L5 68f (2,27 dtk, terpanjang) Adi memohon, ibu masuk
-// frame; L5->L6 60f pintu menutup pelan (S8); L8->L9 41f macro uang
-// menahan; L16->L17 39f keranjang direbut; + flashback sunyi S19 30f
-// (1,0 dtk, Adi biru di musala, tanpa kata) + freeze akhir S29 121f
-// (4,03 dtk, Adi di gang, keranjang kosong di kaki) — beat VISUAL
-// supaya pertanyaan L18 menggantung (tuning v5; user 2026-12-10
+// SENGAJA (angka RIIL Fase 2, retime M2 2026-12-11 — voice RIIL
+// menentukan angka final): L3->L4 32f (1,07 dtk) narator membuka hari
+// kedua; L4->L5 93f (3,11 dtk, terpanjang) Adi memohon, ibu masuk
+// frame; L5->L6 56f (1,88 dtk) pintu menutup pelan (S8); L7->L8 38f
+// (1,25 dtk) Bu Ratna masuk gang; L10->L11 49f (1,63 dtk) warga
+// menatap; L11->L12 51f (1,71 dtk) flashback sunyi S19 30f (1,0 dtk,
+// Adi biru di musala, tanpa kata) di dalamnya; + freeze akhir S29 25f
+// (0,83 dtk — PENDEK vs rencana 121f, overrun L8/L12/L14) — beat
+// VISUAL supaya pertanyaan L18 menggantung (tuning v5; user 2026-12-10
 // 13:09-13:20 WIB: visual yang bener, adegan jelas, durasi boleh
 // sampai 120 dtk). Mengisi jeda dengan narasi = telling-over-showing
 // yang user kondem. Gate melaporkan [ACTING_GAP WAIVED] dengan alasan
 // ini, bukan PASS diam-diam; max_gap 0,8 dtk TIDAK diubah.
 export const ACTING_GAP_WAIVER = {
-  reason: "Jeda sunyi SENGAJA (estimasi Fase 1 v6): L1->L2 33f Adi menunggu di pintu; L4->L5 68f (2,27 dtk) Adi memohon, ibu masuk frame; L5->L6 60f pintu menutup pelan (S8); L8->L9 41f macro uang menahan; L16->L17 39f keranjang direbut; + flashback sunyi S19 30f (1,0 dtk, Adi biru di musala, tanpa kata) + freeze akhir S29 121f (4,03 dtk, Adi di gang, keranjang kosong di kaki) — beat VISUAL supaya pertanyaan L18 menggantung (tuning v5; user 2026-12-10 13:09-13:20 WIB: visual yang bener, adegan jelas, durasi boleh sampai 120 dtk). Mengisi jeda dengan narasi = telling-over-showing yang user kondem. max_gap 0,8 dtk TIDAK diubah.",
+  reason: "Jeda sunyi SENGAJA (angka RIIL Fase 2, retime M2 2026-12-11): L3->L4 32f (1,07 dtk) narator membuka hari kedua; L4->L5 93f (3,11 dtk, terpanjang) Adi memohon, ibu masuk frame; L5->L6 56f (1,88 dtk) pintu menutup pelan (S8); L7->L8 38f (1,25 dtk) Bu Ratna masuk gang; L10->L11 49f (1,63 dtk) warga menatap; L11->L12 51f (1,71 dtk) flashback sunyi S19 30f (1,0 dtk, Adi biru di musala, tanpa kata) di dalamnya; + freeze akhir S29 25f (0,83 dtk — PENDEK vs rencana 121f, overrun L8/L12/L14) — beat VISUAL supaya pertanyaan L18 menggantung (tuning v5; user 2026-12-10 13:09-13:20 WIB: visual yang bener, adegan jelas, durasi boleh sampai 120 dtk). Mengisi jeda dengan narasi = telling-over-showing yang user kondem. max_gap 0,8 dtk TIDAK diubah.",
 };
 
 // [NO_TEXT_0_3S] — deklarasi Fase 1 (tuning v5): detik 0–3 NOL
@@ -278,7 +279,7 @@ export const STORY_CHAIN = {
 export const BREAKDOWN_WAIVER = {
   reason: "Ep4 season C 2026-12-11, breakdown integrasi MUS. Audit XZ 2D tidak bisa menyatakan prop menempel di muka rumah b3, prop di dalam selokan, prop dibawa aktor di dalam gang (koridor = gang itu sendiri), kabel gantung di atas kepala, dan klaster halaman (jemuran + pot-pot sengaja berdekatan di halaman). Posisi TERUKUR world.ts (replay seed 717830), bukan estimasi. Preseden Ep1/penutup.",
   classes: ["CLEARANCE", "HAZARD_ZONE"],
-  props: ["pintu_rumah_saksi", "jendela_rumah_saksi", "rumah_saksi_b3", "kerupuk_di_selokan", "selokan_timur", "keranjang_kerupuk", "uang_jajan", "sandal_adi_biru", "warung_pojok_gang", "cermin_cembung", "kabel_semrawut", "kerupuk_jatuh", "jemuran_halaman", "pot_tanaman_1", "pot_tanaman_2", "keset_pintu_saksi"],
+  props: ["pintu_rumah_saksi", "jendela_rumah_saksi", "rumah_saksi_b3", "kerupuk_di_selokan", "selokan_timur", "keranjang_kerupuk", "uang_jajan", "sandal_adi_biru", "warung_pojok_gang", "cermin_cembung", "kabel_semrawut", "kerupuk_jatuh", "jemuran_halaman", "pot_tanaman_1", "pot_tanaman_2", "keset_pintu_saksi", "kotak_amal_musala", "dinding_musala_flashback", "sajadah_musala"],
 };
 
 // [PROP_READABILITY_WAIVERS] — per-episode (preseden SHOT_CONTRAST_WAIVERS
@@ -349,7 +350,7 @@ export const SELOKAN_POS: [number, number, number] = [2.8, 0, -8.0];
 export const KERUPUK_POS: [number, number, number] = [2.76, 0.05, -8.0];
 export const GANG_UJUNG_POS: [number, number, number] = [0, 0, -3.5];
 
-export const TOTAL = 2190; // 73,00 dtk @ 30fps (ESTIMASI Fase 1 v6 — retime dari words.json RIIL di Fase 2; 163 kata script, mean shot 2,52 dtk)
+export const TOTAL = 2190; // 73,00 dtk @ 30fps (RIIL Fase 2 — retime words.json M2 2026-12-11: voice restitched 73,00 dtk, kata terakhir f2165 + freeze 25f; 163 kata script, mean shot 2,52 dtk)
 export const TOTAL_FRAMES = TOTAL;
 export const WORDS = rawWords as WordTiming[];
 
@@ -522,8 +523,17 @@ export function cameraFor(shotId: number, f: number): Cam {
       // jendela rumah saksi: anak mengintip dari balik gorden
       // bertekstur, hanya mata + sebagian wajah. Dia MAU bicara, tapi
       // tidak boleh. Kamera menghadap barat — [NO_CROSS_AXIS].
+      // FIX S10 2026-12-11 (MUS, timebox): kamera z -8,5 -> -9,5.
+      // AKAR: tiang+disc cermin cembung di [-1,7, 0, -8,67] hanya
+      // 0,26 m dari kamera lama dan TEPAT di sightline (arah kamera
+      // dan arah cermin hampir identik) — terbukti pixel-diff world
+      // agent: wajah merah test hanya sliver 3 px di tepi kanan frame.
+      // Kamera baru 0,83 m di UTARA cermin (cermin 102° off-axis,
+      // keluar frame) + sudut pandang ke jendela lebih tegak lurus
+      // (24,6° dari normal, dulu 41°) sehingga celah gorden 0,22 m
+      // lebih terbuka. Look/fov TIDAK berubah.
       return driftCam(
-        fullCam({ pos: [-1.5, 1.5, -8.5], look: [-3.9, 1.5, -10.6], fov: 44 }),
+        fullCam({ pos: [-1.5, 1.5, -9.5], look: [-3.9, 1.5, -10.6], fov: 44 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );

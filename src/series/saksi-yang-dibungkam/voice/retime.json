@@ -1,63 +1,1040 @@
 {
  "slug": "saksi-yang-dibungkam",
- "method": "METODE REMAKE (pola retime.json penutup biji-kurma-yang-tumbuh): voice RIIL di-RESTITCH — tiap line dijangkar ke start Fase 1-nya (BLUEPRINT matrix), timing intra-line dipertahankan; sisa jendela jadi jeda visual di dalam shot. BUKAN scale uniform. TOTAL tetap 2160f; SHOTS + DOF + BLUEPRINT matrix tidak berubah.",
- "voice_orig_s": 58.23,
- "voice_orig_last_word_e": 58.1,
- "total_frames": 2160,
- "total_s": 72.0,
+ "method": "METODE REMAKE (penutup commit 27bd4a2; Ep5 taruhan-yang-naik): voice RIIL di-RESTITCH \u2014 tiap line dijangkar ke start Fase-1-nya (words.stub.json, terverifikasi 163 kata 1:1 dgn lines.json), timing intra-line dipertahankan. KARENA 3 line RIIL lebih panjang dari jendela estimasi Fase-1 (L8 +0,92 dtk, L12 +1,15 dtk, L14 +2,28 dtk), anchor-shift murni MUSTAHIL (tumpang tindih L8/L9 0,86 dtk, L12/L13 1,11 dtk, L14/L15 2,22 dtk): 8 line digeser maju minimal ke prev_end+gap_min (cascade; gap_min 0,08 dtk, L9->L10 0,20 dtk supaya napas [shouts] L10 utuh). 10/18 line TEPAT di anchor. TOTAL tetap 2190f. Voice TIDAK di-re-voice (take-1-only); segmen dipotong di batas energi (napas tag pra-kata dipertahankan; pad sunyi boleh dipangkas, RMS terverifikasi <0,01). BUKAN scale uniform.",
+ "voice_orig_s": 62.33,
+ "voice_orig_last_word_e": 62.3326,
+ "total_frames": 2190,
+ "total_s": 73.0,
  "last_word": {
-  "word": "aku?",
-  "end_s": 69.479,
-  "end_f": 2084
+  "word": "saja?",
+  "end_s": 72.1744,
+  "end_f": 2165
  },
- "freeze_tail_f": 76,
- "wps_real": 2.19,
- "wps_voice_only": 2.61,
- "line_shifts_s": {
-  "L1": 0.07,
-  "L2": 0.84,
-  "L3": 1.5,
-  "L4": 1.82,
-  "L5": 3.9,
-  "L6": 5.54,
-  "L7": 5.56,
-  "L8": 6.26,
-  "L9": 7.48,
-  "L10": 7.72,
-  "L11": 8.18,
-  "L12": 7.88,
-  "L13": 8.28,
-  "L14": 8.74,
-  "L15": 9.76,
-  "L16": 10.04,
-  "L17": 10.9,
-  "L18": 11.38
- },
- "gaps_f": {
-  "L1->L2": 33,
-  "L2->L3": 24,
-  "L3->L4": 25,
-  "L4->L5": 68,
-  "L5->L6": 60,
-  "L6->L7": 8,
-  "L7->L8": 29,
-  "L8->L9": 41,
-  "L9->L10": 7,
-  "L10->L11": 22,
-  "L11->L12": 4,
-  "L12->L13": 21,
-  "L13->L14": 18,
-  "L14->L15": 40,
-  "L15->L16": 13,
-  "L16->L17": 39,
-  "L17->L18": 14
- },
- "max_gap_f": 68,
- "max_gap_s": 2.27,
- "gap_beats": "Jeda visual hasil restitch (semua di dalam shot, gambar memegang beat): L1->L2 33f Adi menunggu di pintu; L4->L5 68f Adi memohon, ibu masuk frame; L5->L6 60f pintu menutup pelan (S8); L8->L9 41f macro uang menahan; L14->L15 40f HP di tangan Adi menahan; L16->L17 39f keranjang direbut; freeze S28 76f (69f shot + 7f ekor L18).",
+ "freeze_tail_f": 25,
+ "freeze_tail_s": 0.83,
+ "wps_real": 2.26,
+ "wps_voice_only": 2.62,
+ "lines": [
+  {
+   "line": 1,
+   "anchor_s": 0.0,
+   "start_s": 0.0551,
+   "end_s": 2.0051,
+   "start_f": 2,
+   "end_f": 60,
+   "shift_s": 0.0,
+   "pushed_s": 0.0551
+  },
+  {
+   "line": 2,
+   "anchor_s": 2.67,
+   "start_s": 2.67,
+   "end_s": 5.4624,
+   "start_f": 80,
+   "end_f": 164,
+   "shift_s": 0.4849,
+   "pushed_s": 0.0
+  },
+  {
+   "line": 3,
+   "anchor_s": 5.83,
+   "start_s": 5.83,
+   "end_s": 8.6027,
+   "start_f": 175,
+   "end_f": 258,
+   "shift_s": 0.7525,
+   "pushed_s": 0.0
+  },
+  {
+   "line": 4,
+   "anchor_s": 9.67,
+   "start_s": 9.67,
+   "end_s": 12.3906,
+   "start_f": 290,
+   "end_f": 372,
+   "shift_s": 1.6198,
+   "pushed_s": 0.0
+  },
+  {
+   "line": 5,
+   "anchor_s": 15.5,
+   "start_s": 15.5,
+   "end_s": 18.353,
+   "start_f": 465,
+   "end_f": 551,
+   "shift_s": 4.6492,
+   "pushed_s": 0.0
+  },
+  {
+   "line": 6,
+   "anchor_s": 20.23,
+   "start_s": 20.23,
+   "end_s": 22.6816,
+   "start_f": 607,
+   "end_f": 680,
+   "shift_s": 6.4262,
+   "pushed_s": 0.0
+  },
+  {
+   "line": 7,
+   "anchor_s": 22.93,
+   "start_s": 22.93,
+   "end_s": 26.6814,
+   "start_f": 688,
+   "end_f": 800,
+   "shift_s": 6.5546,
+   "pushed_s": 0.0
+  },
+  {
+   "line": 8,
+   "anchor_s": 27.93,
+   "start_s": 27.93,
+   "end_s": 33.5283,
+   "start_f": 838,
+   "end_f": 1006,
+   "shift_s": 7.5988,
+   "pushed_s": 0.0
+  },
+  {
+   "line": 9,
+   "anchor_s": 32.67,
+   "start_s": 33.6083,
+   "end_s": 36.1395,
+   "start_f": 1008,
+   "end_f": 1084,
+   "shift_s": 7.5788,
+   "pushed_s": 0.9383
+  },
+  {
+   "line": 10,
+   "anchor_s": 36.13,
+   "start_s": 36.3395,
+   "end_s": 39.2431,
+   "start_f": 1090,
+   "end_f": 1177,
+   "shift_s": 7.5271,
+   "pushed_s": 0.2095
+  },
+  {
+   "line": 11,
+   "anchor_s": 40.87,
+   "start_s": 40.87,
+   "end_s": 44.8922,
+   "start_f": 1226,
+   "end_f": 1347,
+   "shift_s": 8.7609,
+   "pushed_s": 0.0
+  },
+  {
+   "line": 12,
+   "anchor_s": 46.6,
+   "start_s": 46.6,
+   "end_s": 50.7811,
+   "start_f": 1398,
+   "end_f": 1523,
+   "shift_s": 10.3488,
+   "pushed_s": 0.0
+  },
+  {
+   "line": 13,
+   "anchor_s": 49.67,
+   "start_s": 50.8611,
+   "end_s": 53.8428,
+   "start_f": 1526,
+   "end_f": 1615,
+   "shift_s": 10.3088,
+   "pushed_s": 1.1911
+  },
+  {
+   "line": 14,
+   "anchor_s": 52.73,
+   "start_s": 53.9428,
+   "end_s": 59.2296,
+   "start_f": 1618,
+   "end_f": 1777,
+   "shift_s": 10.2088,
+   "pushed_s": 1.2128
+  },
+  {
+   "line": 15,
+   "anchor_s": 55.8,
+   "start_s": 59.3496,
+   "end_s": 60.9166,
+   "start_f": 1780,
+   "end_f": 1827,
+   "shift_s": 10.1088,
+   "pushed_s": 3.5496
+  },
+  {
+   "line": 16,
+   "anchor_s": 57.63,
+   "start_s": 60.9966,
+   "end_s": 63.8151,
+   "start_f": 1830,
+   "end_f": 1914,
+   "shift_s": 10.1053,
+   "pushed_s": 3.3666
+  },
+  {
+   "line": 17,
+   "anchor_s": 61.3,
+   "start_s": 63.9351,
+   "end_s": 66.7444,
+   "start_f": 1918,
+   "end_f": 2002,
+   "shift_s": 10.0053,
+   "pushed_s": 2.6351
+  },
+  {
+   "line": 18,
+   "anchor_s": 64.77,
+   "start_s": 66.8644,
+   "end_s": 72.1744,
+   "start_f": 2006,
+   "end_f": 2165,
+   "shift_s": 9.8418,
+   "pushed_s": 2.0944
+  }
+ ],
+ "gaps_s": [
+  {
+   "from_line": 1,
+   "to_line": 1,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 1,
+   "to_line": 1,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 1,
+   "to_line": 1,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 1,
+   "to_line": 1,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 1,
+   "to_line": 2,
+   "gap_s": 0.66
+  },
+  {
+   "from_line": 2,
+   "to_line": 2,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 2,
+   "to_line": 2,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 2,
+   "to_line": 2,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 2,
+   "to_line": 2,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 2,
+   "to_line": 2,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 2,
+   "to_line": 3,
+   "gap_s": 0.37
+  },
+  {
+   "from_line": 3,
+   "to_line": 3,
+   "gap_s": 0.03
+  },
+  {
+   "from_line": 3,
+   "to_line": 3,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 3,
+   "to_line": 3,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 3,
+   "to_line": 3,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 3,
+   "to_line": 3,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 3,
+   "to_line": 3,
+   "gap_s": 0.03
+  },
+  {
+   "from_line": 3,
+   "to_line": 3,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 3,
+   "to_line": 3,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 3,
+   "to_line": 4,
+   "gap_s": 1.07
+  },
+  {
+   "from_line": 4,
+   "to_line": 4,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 4,
+   "to_line": 4,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 4,
+   "to_line": 4,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 4,
+   "to_line": 4,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 4,
+   "to_line": 4,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 4,
+   "to_line": 4,
+   "gap_s": 0.03
+  },
+  {
+   "from_line": 4,
+   "to_line": 4,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 4,
+   "to_line": 4,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 4,
+   "to_line": 5,
+   "gap_s": 3.11
+  },
+  {
+   "from_line": 5,
+   "to_line": 5,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 5,
+   "to_line": 5,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 5,
+   "to_line": 5,
+   "gap_s": 0.03
+  },
+  {
+   "from_line": 5,
+   "to_line": 5,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 5,
+   "to_line": 5,
+   "gap_s": 0.03
+  },
+  {
+   "from_line": 5,
+   "to_line": 5,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 5,
+   "to_line": 5,
+   "gap_s": 0.03
+  },
+  {
+   "from_line": 5,
+   "to_line": 5,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 5,
+   "to_line": 6,
+   "gap_s": 1.88
+  },
+  {
+   "from_line": 6,
+   "to_line": 6,
+   "gap_s": 0.03
+  },
+  {
+   "from_line": 6,
+   "to_line": 6,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 6,
+   "to_line": 6,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 6,
+   "to_line": 6,
+   "gap_s": 0.11
+  },
+  {
+   "from_line": 6,
+   "to_line": 6,
+   "gap_s": 0.03
+  },
+  {
+   "from_line": 6,
+   "to_line": 6,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 6,
+   "to_line": 7,
+   "gap_s": 0.25
+  },
+  {
+   "from_line": 7,
+   "to_line": 7,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 7,
+   "to_line": 7,
+   "gap_s": 0.03
+  },
+  {
+   "from_line": 7,
+   "to_line": 7,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 7,
+   "to_line": 7,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 7,
+   "to_line": 7,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 7,
+   "to_line": 7,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 7,
+   "to_line": 7,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 7,
+   "to_line": 7,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 7,
+   "to_line": 7,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 7,
+   "to_line": 7,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 7,
+   "to_line": 7,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 7,
+   "to_line": 8,
+   "gap_s": 1.25
+  },
+  {
+   "from_line": 8,
+   "to_line": 8,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 8,
+   "to_line": 8,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 8,
+   "to_line": 8,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 8,
+   "to_line": 8,
+   "gap_s": 0.03
+  },
+  {
+   "from_line": 8,
+   "to_line": 8,
+   "gap_s": 0.11
+  },
+  {
+   "from_line": 8,
+   "to_line": 8,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 8,
+   "to_line": 8,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 8,
+   "to_line": 8,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 8,
+   "to_line": 8,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 8,
+   "to_line": 8,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 8,
+   "to_line": 8,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 8,
+   "to_line": 8,
+   "gap_s": 0.2
+  },
+  {
+   "from_line": 8,
+   "to_line": 8,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 8,
+   "to_line": 8,
+   "gap_s": 0.03
+  },
+  {
+   "from_line": 8,
+   "to_line": 8,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 8,
+   "to_line": 9,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 9,
+   "to_line": 9,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 9,
+   "to_line": 9,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 9,
+   "to_line": 9,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 9,
+   "to_line": 9,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 9,
+   "to_line": 9,
+   "gap_s": 0.03
+  },
+  {
+   "from_line": 9,
+   "to_line": 9,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 9,
+   "to_line": 10,
+   "gap_s": 0.2
+  },
+  {
+   "from_line": 10,
+   "to_line": 10,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 10,
+   "to_line": 10,
+   "gap_s": 0.1
+  },
+  {
+   "from_line": 10,
+   "to_line": 10,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 10,
+   "to_line": 10,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 10,
+   "to_line": 10,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 10,
+   "to_line": 10,
+   "gap_s": 0.03
+  },
+  {
+   "from_line": 10,
+   "to_line": 10,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 10,
+   "to_line": 11,
+   "gap_s": 1.63
+  },
+  {
+   "from_line": 11,
+   "to_line": 11,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 11,
+   "to_line": 11,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 11,
+   "to_line": 11,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 11,
+   "to_line": 11,
+   "gap_s": 0.1
+  },
+  {
+   "from_line": 11,
+   "to_line": 11,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 11,
+   "to_line": 11,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 11,
+   "to_line": 11,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 11,
+   "to_line": 11,
+   "gap_s": 0.1
+  },
+  {
+   "from_line": 11,
+   "to_line": 12,
+   "gap_s": 1.71
+  },
+  {
+   "from_line": 12,
+   "to_line": 12,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 12,
+   "to_line": 12,
+   "gap_s": 0.03
+  },
+  {
+   "from_line": 12,
+   "to_line": 12,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 12,
+   "to_line": 12,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 12,
+   "to_line": 12,
+   "gap_s": 0.02
+  },
+  {
+   "from_line": 12,
+   "to_line": 12,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 12,
+   "to_line": 12,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 12,
+   "to_line": 12,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 12,
+   "to_line": 12,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 12,
+   "to_line": 12,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 12,
+   "to_line": 12,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 12,
+   "to_line": 12,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 12,
+   "to_line": 12,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 12,
+   "to_line": 12,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 12,
+   "to_line": 13,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 13,
+   "to_line": 13,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 13,
+   "to_line": 13,
+   "gap_s": 0.02
+  },
+  {
+   "from_line": 13,
+   "to_line": 13,
+   "gap_s": 0.11
+  },
+  {
+   "from_line": 13,
+   "to_line": 13,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 13,
+   "to_line": 13,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 13,
+   "to_line": 13,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 13,
+   "to_line": 13,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 13,
+   "to_line": 13,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 13,
+   "to_line": 13,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 13,
+   "to_line": 14,
+   "gap_s": 0.1
+  },
+  {
+   "from_line": 14,
+   "to_line": 14,
+   "gap_s": 0.11
+  },
+  {
+   "from_line": 14,
+   "to_line": 14,
+   "gap_s": 0.07
+  },
+  {
+   "from_line": 14,
+   "to_line": 14,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 14,
+   "to_line": 14,
+   "gap_s": 0.07
+  },
+  {
+   "from_line": 14,
+   "to_line": 14,
+   "gap_s": 0.22
+  },
+  {
+   "from_line": 14,
+   "to_line": 14,
+   "gap_s": 0.19
+  },
+  {
+   "from_line": 14,
+   "to_line": 14,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 14,
+   "to_line": 14,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 14,
+   "to_line": 14,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 14,
+   "to_line": 14,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 14,
+   "to_line": 15,
+   "gap_s": 0.12
+  },
+  {
+   "from_line": 15,
+   "to_line": 15,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 15,
+   "to_line": 15,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 15,
+   "to_line": 15,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 15,
+   "to_line": 15,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 15,
+   "to_line": 16,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 16,
+   "to_line": 16,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 16,
+   "to_line": 16,
+   "gap_s": 0.03
+  },
+  {
+   "from_line": 16,
+   "to_line": 16,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 16,
+   "to_line": 16,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 16,
+   "to_line": 16,
+   "gap_s": 0.11
+  },
+  {
+   "from_line": 16,
+   "to_line": 16,
+   "gap_s": 0.11
+  },
+  {
+   "from_line": 16,
+   "to_line": 17,
+   "gap_s": 0.12
+  },
+  {
+   "from_line": 17,
+   "to_line": 17,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 17,
+   "to_line": 17,
+   "gap_s": 0.06
+  },
+  {
+   "from_line": 17,
+   "to_line": 17,
+   "gap_s": 0.03
+  },
+  {
+   "from_line": 17,
+   "to_line": 17,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 17,
+   "to_line": 17,
+   "gap_s": 0.03
+  },
+  {
+   "from_line": 17,
+   "to_line": 17,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 17,
+   "to_line": 17,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 17,
+   "to_line": 17,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 17,
+   "to_line": 18,
+   "gap_s": 0.12
+  },
+  {
+   "from_line": 18,
+   "to_line": 18,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 18,
+   "to_line": 18,
+   "gap_s": 0.07
+  },
+  {
+   "from_line": 18,
+   "to_line": 18,
+   "gap_s": 0.05
+  },
+  {
+   "from_line": 18,
+   "to_line": 18,
+   "gap_s": 0.04
+  },
+  {
+   "from_line": 18,
+   "to_line": 18,
+   "gap_s": 0.08
+  },
+  {
+   "from_line": 18,
+   "to_line": 18,
+   "gap_s": 0.12
+  },
+  {
+   "from_line": 18,
+   "to_line": 18,
+   "gap_s": 0.1
+  },
+  {
+   "from_line": 18,
+   "to_line": 18,
+   "gap_s": 0.1
+  }
+ ],
+ "max_gap_s": 3.11,
+ "gap_beats": "Jeda visual hasil restitch (semua di dalam/di batas shot, gambar memegang beat): L3->L4 1.07 dtk; L4->L5 3.11 dtk; L5->L6 1.88 dtk; L7->L8 1.25 dtk; L10->L11 1.63 dtk; L11->L12 1.71 dtk \u2014 L4->L5 Adi memohon lalu ibu masuk frame; L5->L6 pintu menutup pelan (S8); L11->L12 flashback sunyi S19 1,0 dtk di dalamnya; freeze S29 25f (0.83 dtk \u2014 PENDEK vs rencana 121f: overrun L8/L12/L14 memakan ekor; keputusan koordinator kalau mau freeze lebih panjang).",
+ "collisions_resolved": [
+  {
+   "lines": "L8->L9",
+   "overlap_s": 0.86,
+   "cause": "L8 RIIL 5,60 dtk vs estimasi Fase-1 4,68 dtk",
+   "fix": "L9 mulai 33,63 (+0,96 dari anchor 32,67)"
+  },
+  {
+   "lines": "L12->L13",
+   "overlap_s": 1.11,
+   "cause": "L12 RIIL 4,18 dtk vs estimasi 3,03 dtk",
+   "fix": "L13 mulai 50,90 (+1,23 dari anchor 49,67)"
+  },
+  {
+   "lines": "L14->L15",
+   "overlap_s": 2.22,
+   "cause": "L14 RIIL 5,29 dtk vs estimasi 3,01 dtk (Adi memohon pelan)",
+   "fix": "L14 mulai 54,04 (+1,31); L15 mulai 59,29 (+3,49 dari anchor 55,80)"
+  }
+ ],
+ "blueprint_notes": "L-cut jujur (suara lanjut melewati batas shot, didokumentasikan di BLUEPRINT.md): ekor L8 bu_ratna \"kasih jajan.\" di awal S14; ekor L14 adi di S23 + S24; ekor L16 bu_ratna di S26; ekor L18 adi di S29.",
  "notes_for_coordinator": [
-  "words.json sebelumnya DRAF estimasi (kata terakhir 69,65 dtk > voice 58,23 dtk) — diganti whisper-aligned RIIL (faster-whisper small, word timestamps, 152 kata cocok 1:1 dgn lines.json), lalu direstitch seperti di atas. Voice TIDAK di-regenerate (take-1-only); asli 58,23 dtk dibackup /tmp/voice_orig_ep4.wav.",
-  "WPS riil (restitched span): 2,19 — waiver ACTING_WPS_WAIVER di story.ts diperbarui ke angka ini.",
-  "Semua line tetap di dalam jendela shot Fase 1-nya (BLUEPRINT matrix tidak berubah); mean shot tetap 2,57 dtk (band 2,5-3,0)."
+  "words.json sebelumnya DENSE (voice 62,33 dtk, gap antar-line 0,08-0,39 dtk) \u2014 diganti retimed M2 + voice.wav di-restitch ke 73,00 dtk (sunyi disisipkan antar-line; durasi tuturan 62,33 dtk TIDAK berubah, tidak ada re-voice/time-stretch). Voice dense asli dibackup /tmp/voice_orig_ep4_dense.wav.",
+  "Freeze akhir HANYA 25f, bukan 121f rencana \u2014 overrun 3 line memakan ekor. Kalau koordinator mau freeze 121f, TOTAL harus naik ~3,1 dtk ATAU jeda dramatis L4->L5/L5->L6 dipangkas (melanggar anchor). Keputusan koordinator.",
+  "WPS riil (span): 2,26 \u2014 waiver ACTING_WPS_WAIVER di story.ts kini TERPAKAI (angka diperbarui ke 2,26); GAP maks 3,11 dtk \u2014 waiver ACTING_GAP_WAIVER TERPAKAI (daftar jeda diperbarui ke angka RIIL).",
+  "Semua line tetap di dalam/di batas jendela shot Fase-1-nya kecuali ekor L-cut di atas (BLUEPRINT.md diperbarui); mean shot tetap 2,52 dtk."
  ]
 }

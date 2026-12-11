@@ -1,1 +1,131 @@
-{"_note":"POST-VOICE Fase 2 integrasi 2026-12-11 (voice RIIL restitched 72,00 dtk, take 1; kata terakhir f2084/69,48 dtk + freeze S28 2,53 dtk). Pagi di gang depan rumah saksi: bed burung pagi + kampung siang tipis; kokok ayam TIDAK dipakai (bukan fajar). Waktu SFX dipetakan ke kata di words.json RESTITCHED. Music bed investigative_pulse (misteri/detektif, kontinuitas season C), seed beda (771) supaya notasi tidak sama persis dgn Ep3. SEMUA SFX CC0 (file lokal terverifikasi di public/sfx/LICENSES.md; tuang kerupuk = prosedural sfx_gen.py, lisensi-free). Tanpa bedug (motif bedug = episode berikut, bukan di sini).","duration":72.0,"music":{"bpm":100,"duck_db":-5.5,"genre":"investigative_pulse","sections":[{"end":1.59,"energy":"hook","start":0.0},{"end":13.22,"energy":"groove","start":1.59},{"end":31.32,"energy":"tense","start":13.22},{"end":51.5,"energy":"groove","start":31.32},{"end":65.02,"energy":"peak","start":51.5},{"end":72.0,"energy":"payoff","start":65.02}]},"seed":771,"sfx":[{"dur":72.0,"fade_in":1.5,"file":"public/sfx/ambience/amb_birds_morning.ogg","gain_db":-20.0,"kind":"ambience","loop":true,"note":"Bed ambience pagi (burung), 0-72,0 — gang pagi — CC0","t":0.0},{"dur":72.0,"fade_in":2.0,"file":"public/sfx/ambience/amb_kampung_day.ogg","gain_db":-28.0,"kind":"ambience","loop":true,"note":"Bed kampung siang tipis di bawah burung pagi, 0-72,0 — CC0","t":0.0},{"clip_dur":0.4,"file":"public/sfx/village/dull_thud.ogg","gain_db":-16.0,"kind":"thud","note":"Ketukan Adi di pintu (S1 hook, L1 mulai 0,07) — CC0","t":0.05},{"clip_dur":2.0,"file":"public/sfx/village/door_creak.ogg","gain_db":-16.0,"kind":"creak","note":"Pintu menutup PELAN di depan Adi (S8 f536-607, L5 ekor) — CC0","t":17.87},{"clip_dur":0.5,"file":"public/sfx/village/dull_thud.ogg","gain_db":-18.0,"kind":"thud","note":"Pintu klik tertutup (S8 akhir f607) — CC0","t":20.23},{"clip_dur":1.0,"file":"public/sfx/nusantara/sting_kenong.ogg","gain_db":-14.0,"kind":"kenong","note":"Punch 'Pintu itu tertutup sebelum Adi selesai bicara.' (L6 narator, kata berakhir 22,64) — CC0","t":22.64},{"clip_dur":1.0,"file":"public/sfx/nusantara/sting_kenong.ogg","gain_db":-14.0,"kind":"kenong","note":"Punch teriakan Adi 'Bajuku biru!' (L10, kata berakhir 40,18) — CC0","t":40.18},{"clip_dur":1.0,"file":"public/sfx/nusantara/sting_kenong.ogg","gain_db":-14.0,"kind":"kenong","note":"Punch bukti 'Foto kemarin sore masih tersimpan di HP seorang warga.' (L13 narator, kata berakhir 51,50) — CC0","t":51.5},{"dur":1.8,"gain_db":-16.0,"kind":"water_pour","note":"Kerupuk dituang dari keranjang ke selokan (S24 f1806-1861, L16 'Buang saja!' berakhir 60,70) — prosedural","t":60.2},{"clip_dur":1.5,"file":"public/sfx/nusantara/sting_angklung.ogg","gain_db":-14.0,"kind":"angklung","note":"Button akhir CTA 'siapa yang percaya aku?' (L18 Adi, kata berakhir 69,48) + freeze 2,53 dtk — CC0","t":69.48}],"slug":"saksi-yang-dibungkam","target_lufs":-14.2,"title":"Saksi yang Dibungkam (Season C Ep4)","voice_fx":[]}
+{
+ "_note": "RETIME M2 2026-12-11 (MUS): voice RIIL restitched 73,00 dtk, take 1; kata terakhir f2165/72,17 dtk + freeze S29 25f (0,83 dtk). Pagi di gang depan rumah saksi: bed burung pagi + kampung siang tipis; kokok ayam TIDAK dipakai (bukan fajar). Waktu SFX dipetakan ke kata di words.json RETIMED. Music bed investigative_pulse (misteri/detektif, kontinuitas season C), seed beda (771) supaya notasi tidak sama persis dgn Ep3. SEMUA SFX CC0 (file lokal terverifikasi di public/sfx/LICENSES.md; tuang kerupuk = prosedural sfx_gen.py, lisensi-free). Tanpa bedug (motif bedug = episode berikut, bukan di sini).",
+ "duration": 73.0,
+ "music": {
+  "bpm": 100,
+  "duck_db": -5.5,
+  "genre": "investigative_pulse",
+  "sections": [
+   {
+    "end": 1.59,
+    "energy": "hook",
+    "start": 0.0
+   },
+   {
+    "end": 13.22,
+    "energy": "groove",
+    "start": 1.59
+   },
+   {
+    "end": 31.32,
+    "energy": "tense",
+    "start": 13.22
+   },
+   {
+    "end": 51.5,
+    "energy": "groove",
+    "start": 31.32
+   },
+   {
+    "end": 65.02,
+    "energy": "peak",
+    "start": 51.5
+   },
+   {
+    "end": 73.0,
+    "energy": "payoff",
+    "start": 65.02
+   }
+  ]
+ },
+ "seed": 771,
+ "sfx": [
+  {
+   "dur": 73.0,
+   "fade_in": 1.5,
+   "file": "public/sfx/ambience/amb_birds_morning.ogg",
+   "gain_db": -20.0,
+   "kind": "ambience",
+   "loop": true,
+   "note": "Bed ambience pagi (burung), 0-73,0 \u2014 gang pagi \u2014 CC0",
+   "t": 0.0
+  },
+  {
+   "dur": 73.0,
+   "fade_in": 2.0,
+   "file": "public/sfx/ambience/amb_kampung_day.ogg",
+   "gain_db": -28.0,
+   "kind": "ambience",
+   "loop": true,
+   "note": "Bed kampung siang tipis di bawah burung pagi, 0-73,0 \u2014 CC0",
+   "t": 0.0
+  },
+  {
+   "clip_dur": 0.4,
+   "file": "public/sfx/village/dull_thud.ogg",
+   "gain_db": -16.0,
+   "kind": "thud",
+   "note": "Ketukan Adi di pintu (S1 hook, L1 mulai 0,06) \u2014 CC0",
+   "t": 0.05
+  },
+  {
+   "clip_dur": 2.0,
+   "file": "public/sfx/village/door_creak.ogg",
+   "gain_db": -16.0,
+   "kind": "creak",
+   "note": "Pintu menutup PELAN di depan Adi (S8 f536-607, L5 ekor) \u2014 CC0",
+   "t": 17.87
+  },
+  {
+   "clip_dur": 0.5,
+   "file": "public/sfx/village/dull_thud.ogg",
+   "gain_db": -18.0,
+   "kind": "thud",
+   "note": "Pintu klik tertutup (S8 akhir f607) \u2014 CC0",
+   "t": 20.23
+  },
+  {
+   "clip_dur": 1.0,
+   "file": "public/sfx/nusantara/sting_kenong.ogg",
+   "gain_db": -14.0,
+   "kind": "kenong",
+   "note": "Punch 'Pintu itu tertutup sebelum Adi selesai bicara.' (L6 narator, kata berakhir 22,68) \u2014 CC0",
+   "t": 22.68
+  },
+  {
+   "clip_dur": 1.0,
+   "file": "public/sfx/nusantara/sting_kenong.ogg",
+   "gain_db": -14.0,
+   "kind": "kenong",
+   "note": "Punch teriakan Adi 'Jam setengah enam aku masih jualan di warung!' (L10, kata berakhir 39,24) \u2014 CC0",
+   "t": 39.24
+  },
+  {
+   "clip_dur": 1.0,
+   "file": "public/sfx/nusantara/sting_kenong.ogg",
+   "gain_db": -14.0,
+   "kind": "kenong",
+   "note": "Punch tebak narator 'Jam setengah enam. Adi di warung, atau di dekat kotak?' (L13, kata berakhir 53,84) \u2014 CC0",
+   "t": 53.84
+  },
+  {
+   "dur": 1.8,
+   "gain_db": -16.0,
+   "kind": "water_pour",
+   "note": "Kerupuk dituang dari keranjang ke selokan (S25 f1784-1839, visual tuang; L16 'Buang saja!' kini berakhir 63,76 di S26 \u2014 SFX ikut VISUAL, bukan suara) \u2014 prosedural",
+   "t": 60.2
+  },
+  {
+   "clip_dur": 1.5,
+   "file": "public/sfx/nusantara/sting_angklung.ogg",
+   "gain_db": -14.0,
+   "kind": "angklung",
+   "note": "Button akhir CTA 'Menurut kalian, Kang Udin harus bicara, atau diam saja?' (L18 Adi, kata berakhir 72,17) + freeze 0,83 dtk \u2014 CC0",
+   "t": 72.17
+  }
+ ],
+ "slug": "saksi-yang-dibungkam",
+ "target_lufs": -14.2,
+ "title": "Saksi yang Dibungkam (Season C Ep4)",
+ "voice_fx": []
+}
