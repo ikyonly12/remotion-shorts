@@ -6,6 +6,81 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 07:38 WIB — 2026-12-11 07:40 WIB — FIX7 lampu-pos-ronda RE-STAGE sandaran bangku (S1/S4/S5/S7 FIXED pre-viz)
+
+- HEAD at writing: `46caa3d`
+
+RE-STAGE, bukan kamera (keputusan koordinator pasca-FIX6). Akar terukur di piksel pv_401 lama: dagu Kang Udin duduk y ~0,69 (menunduk ~0,65), mata ~0,85-0,90, mulut ~0,73 — jadi turun 0,25 m TIDAK cukup (puncak 0,745 masih setinggi mulut). Dipilih turun 0,40 m: props.ts createBangkuPosRonda tiang 0,72->0,32, palang 0,78/0,93->0,38/0,53, puncak sandaran 0,995->0,595 (~0,10 m di bawah dagu, ~0,055 di bawah dagu menunduk). Tiang tetap memanjang ke tanah (kaki belakang naik jadi sandaran); 2 palang tetap ada — bangku tetap terbaca di wide S26. Aktor TIDAK pindah, kamera S1/S4/S5/S7 TIDAK diubah, frames/WORDS/shot count TIDAK diubah, S14/S16/S17 TIDAK disentuh. heightM bangku 0,98->0,60 di world.ts defineHeroProp + breakdown.ts. shots.md S1/S4/S5/S7 dicatat FIX7. tsc --noEmit exit 0. Pre-viz lokal (Muse-only, scale 0,5, 7 frame, 1420 dtk; 1x gagal awal karena lock cache rspack proses pre-viz agen lain lembar-yang-robek, retry setelah proses itu selesai): pv_55 S1 Kang Udin + Adi UTUH (dua mata+hidung+mulut, tiang shelter hanya di celah antar wajah); pv_299 S4 wajah UTUH (palang hanya di dada); pv_401 S5 wajah UTUH (mulut 'o' bicara terlihat); pv_570 S7 (kamera utara) wajah UTUH — S7 yang ditandai FIX6 kemungkinan rusak kini TERBUKTI fixed; pv_1250 S15 Adi utuh + tasbih; pv_1727 S21 Adi utuh + tasbih di tangan; pv_2093 S26 Adi utuh + kap lampu menyala + bangku tetap terbaca (kursi barat kosong + sandaran rendah terlihat). Sisa: proof-stills cloud ulang + commit/push. Lock: lampu-pos-ronda-fix7 (aktif).
+
+## 2026-12-11 07:29 WIB — MUS integrasi Ep8 bukti-yang-dirobek: commit 182fc03
+
+- HEAD at writing: `46caa3d`
+
+Retime RESTITCH words.json RIIL (TOTAL TETAP 2190f/73,00 dtk; WPS voice 2,36 LOLOS); fix kamera S18 [3.0,1.7,-12.0]->[4.9,2.6,-9.3] fov 58 + S20 twoShotDialogue (pre-viz pv_1364 v2 + pv_1582 dibaca sendiri, DUA wajah utuh, TIDAK ADA tangan terangkat); mix 73,00 dtk -14,20 LUFS / LRA 6,38 / TP -2,02 dBTP (plan seed 937); audioSrc dipasang; registrasi Root.tsx + .tsx SATU commit 182fc03 (push ok). Root.tsx working tree dikembalikan ke kondisi semula (registrasi Ep7 LembarYangRobek tetap uncommitted utk integrator Ep7). qa_blueprint PASS; tsc 0. Berikutnya: preflight unified.
+
+## 2026-12-11 07:28 WIB — Ep10 bukti-di-depan-warga — VOICE DONE (MUS)
+
+- HEAD at writing: `a497553`
+
+Voice Engineer Ep10 FINALE season C (bukti-di-depan-warga), selesai 2026-12-11 ~07:30 WIB. Files: src/series/bukti-di-depan-warga/voice/{lines.json, voice.wav (71,57 dtk, 48 kHz stereo pcm_s24le), words.json (165 entri RIIL dari alignment ElevenLabs), voice_meta.json, voice.json} + audio/voice.wav (salinan stem). words.stub.json dipertahankan sebagai arsip. Generate: tts_engine.py --engine elevenlabs (direct path, key .env), 17/17 line, v3 stability 0.5, take 1 only, NO retake. Cast: narator id_male_doc, Pak RT id_bapak_tegas (lock), Bu Ratna id_female_ratna, Adi id_male_casual, Kang Udin id_male_warm, ibu_ibu id_ibu_gosip, ibu_kedua id_ibu_sepuh, ayah id_male — 1 suara/speaker, [VOICE_CAST_DUP] lolos. Tags 5 line (semua dari audio_tags.allowed): L3 [sarcastic], L5 [nervous], L9 [angry], L12 [exhales], L16 [sighs]. --check-direction PASS (17 line, 11 emosi; 1 WARN pre-existing L5 panic tanpa !/? — teks script tidak boleh diubah). qa_voice_acting.py: [ACTING PASS] — WPS riil voice-only 2,31 (165 kata / 71,57 dtk) LOLOS floor 2,3 (waiver [ACTING_WPS] di story.ts jadi TIDAK terpakai, gate WARN); max_gap 0,83 dtk (L15->L16) berisi [sighs] hidup RMS s.d. 0,24, bukan dead air (waiver [ACTING_GAP] juga tidak terpakai, gate WARN); tagged 5; spread emosi narator 14,8%; WPS episode 2,12 (165 kata / 77,67 dtk incl hening 2,0 + freeze 4,1 dtk). 'lima ratus ribu' HANYA 1x, di L9 riil 35,60-36,28 dtk (di dalam L9 33,35-37,00 dtk). ANOMALI — LAPOR EKSPLISIT (preseden 'Bu' Ep7): 2 kata 'Bu' jatuh di jendela sunyi alignment — L13 ibu_kedua 53,24-53,34 dtk (RMS 0,027) dan L17 narator 70,05-70,10 dtk (RMS 0,002); energi 'Bu' sebenarnya terukur tepat setelah jendela (L13 ~53,30-53,40 dtk, L17 ~70,12-70,16 dtk, menyatu dengan onset 'Ratna'). Kata TETAP terucap, hanya alignment ~50-80 ms lebih awal — integrator WAJIB nudge 2 jendela ini ke energi ukur (preseden Ep3: 2x 'di' sunyi di-nudge); words.json TIDAK diedit tangan (tetap alignment riil). story.ts: import words.stub.json -> words.json (pola Ep7/Ep8); hapus import parallaxRevealShot yang tidak terpakai (TS6133 pre-existing dari story writer). tsc: episode ini BERSIH (repo-wide 0 error saat cek akhir; 1 error TS2307 Ep9 saksi-kecil-yang-bicara dari run sebelumnya sudah hilang — agen Ep9). CATATAN integrator: voice riil 71,57 dtk vs estimasi Fase 1 73,9 dtk (-2,33 dtk); TOTAL 2340f + SHOTS WAJIB re-anchor dari words.json riil (retime urusan integrator, bukan voice). TIDAK commit/push (koordinator). Lock ep10-voice di-release setelah log ini.
+
+## 2026-12-11 07:18 WIB — Ep9 saksi-kecil-yang-bicara — Fase 1 SELESAI (MUS)
+
+- HEAD at writing: `045c4bf`
+
+Story writer Ep9 season C. File: src/series/saksi-kecil-yang-bicara/SCRIPT.md (19 line, 156 kata), story.ts (24 shot, 2070f = 69,0 dtk, KICKS=[], WPS est 2,26 + waiver ACTING_WPS), shots.md (6 zona Jalan kampung, set BARU), voice/words.stub.json (156 kata, stub SAJA). Beat: anak kecil bicara via relay ibu L10 ('Dia bilang, dia lihat Bu Ratna di jendela musala.') + pembalikan tasbih dua macro S16 polos vs S17 R + 'R... Ratna' L17 Kang Udin. Anak kecil TANPA line. Rp500.000 tidak disebut. Verifikasi: shot ranges kontigu 0-2070, stub 156 kata, tsc hanya error ekspektasi words.json belum ada (Fase 2, preseden Ep1). Lock dilepas. TIDAK commit/push (koordinator). Pertentangan BIBLE vs brief (brief menang) didokumentasikan di SCRIPT.md: pintu balai sudah ditutup di Ep8; ibu saksi = id_female_ratna (Ep4), id_ibu_sepuh tidak dipakai.
+
+## 2026-12-11 07:13 WIB — Ep7 lembar-yang-robek — WORLD BUILD SELESAI (Fase 2, MUS)
+
+- HEAD at writing: `ed49290`
+
+World builder Ep7 season C 'Lembar yang Robek' (musala SUBUH GELAP, reuse set Ep1, SitePlan baru seed 876998 kampung_sawah_pematang). TOTAL 2313f = 77,10 dtk (retime RIIL words.json), 28 shot, 19 beat.
+
+FILE DIBUAT/DIUBAH (tidak commit/push — koordinator yang commit):
+- src/series/lembar-yang-robek/FORMAT.json (baru; micro_series_cliffhanger, series_part 7)
+- site.ts + SITE_PLAN.md (baru; plan_site roll)
+- BLUEPRINT.md (baru; retime RIIL), SCRIPT.md + shots.md (retime + koreksi kamera S9/S16)
+- story.ts (retime TOTAL 2313; LEMBAR_POS z -18,0 -> -17,625; KOTAK_AMAL_POS [4,8,0,9,-15,5] -> [7,9,0,9,-15,5] dinding timur; S9 kamera custom fullCam; S16 kamera retarget [5,2,0,11,-16,65]; DOF S9/S16 ikut; ACTING_WPS_WAIVER angka RIIL 2,01/2,15)
+- props.ts (baru; lembar arisan hero, HP mati, senter mati, lampu sodium, sajadah imam flap, 3 signature sawah, petromak)
+- world.ts (baru; 6 zona, musala reuse Ep1, sodium satu-satunya cahaya interior, shaft biru subuh dari jendela ATAS, sandal Mint biru, lembar/hp handoff 3D<->HeldProp 2D)
+- LembarYangRobek.tsx (baru; tanpa audioSrc — mix belum ada; filter subtitle WORDS s>3,0 dtk untuk [NO_TEXT_0_3S])
+- src/Root.tsx (registrasi komposisi LembarYangRobek)
+
+GATE (semua hijau kecuali yang dicatat):
+- tsc --noEmit: 0 error (project-wide)
+- qa_blueprint: PASS 28 shot | qa_site_plan: PASS | qa_floor_plan: PASS | qa_shake_zero: PASS (KICKS=0) | qa_light_above_only: PASS (5/5) | qa_far_field: PASS | qa_cast_gender: PASS (adi/kang_udin male, bu_ratna female)
+- qa_story_variety: FAIL 4 — HOOK_REPEAT + NARRATOR_VOICE_REPEAT + TEMPLATE_TOO_SIMILAR 0,81/0,68 (sifat serial yang disengaja; preseden Ep1-Ep6, didokumentasi di FORMAT.json series_note; bukan di-fix)
+- qa_lipsync: FAIL 1 kata 'Bu' [66,81-66,89s] sunyi di voice.wav (words.json vs voice.wav misaligned — domain voice engineer) + 3 WARN viseme; dicatat sebagai WARN-only sesuai tugas
+- WPS RIIL 2,01 (total) / 2,15 (voice-only) < gate 2,3 — waiver diperbarui angka RIIL
+
+PRE-VIZ (Muse-only, scale 0,25, out/preview/lembar-yang-robek/): 3 ronde, 12 frame total. Ronde 1 menemukan 4 cacat, SEMUA diperbaiki + diverifikasi ronde 2/3:
+- pv_45 S1 hook: lemari kotak amal menutup Kang Udin -> kotak pindah dinding timur; ronde 2: dua sosok utuh masuk pintu, NOL subtitle f45
+- pv_880/pv_1050 S13/S16: lembar tak terlihat (cuma 1,5 cm menyembul) -> LEMBAR_POS ke tepi sajadah; S16 kertas diletakkan TERBUKA PENUH di lantai [5,2,-16,65] + kamera retarget; ronde 3 pv_1050: 'BUKU ARISAN' + 'RATNA' + lingkaran merah '12 DES' TERBACA
+- pv_810 S12: flap sajadah terangkat di tepi selatan + ujung kertas menyembul — OK
+- pv_640 S9: Kang Udin di kotak amal dinding timur — OK (kotak terlihat di lemari)
+- pv_1920 S25: Bu Ratna di ambang pintu, stern, terlihat penuh — OK
+- pv_2200 S28: ronde 1 Kang Udin tertutup daun pintu barat -> staging [5,2,-16,8]; ronde 2: ketiga sosok terlihat lewat pintu — OK
+- Residual: mode crouch rig shared (0,42*HH drop, kaki nyaris lurus) terbaca sebagai berdiri-rendah, bukan jongkok jelas (S8/S9/S11/S14); kneel terbaca jelas tapi ganti kata kerja — dibiarkan, dilaporkan. Asumsi '12 DES' di lembar butuh konfirmasi koordinator. voice_meta top-level model v2 vs per-line v3. Retime dikerjakan builder (catatan voice engineer: tugas integrator — koordinator verifikasi). Pre-viz = spot-check builder, BUKAN pengganti stills grid cloud.
+
+LOCK: series-lembar-yang-robek (s/d 2026-12-13 06:17 WIB) — belum dilepas, menunggu koordinator commit. TIDAK commit/push. Audio mix belum ada (integrator).
+
+## 2026-12-11 07:13 WIB — Ep10 bukti-di-depan-warga — story writer FINALE SELESAI (MUS)
+
+- HEAD at writing: `ed49290`
+
+- files: src/series/bukti-di-depan-warga/{SCRIPT.md, story.ts, shots.md, voice/words.stub.json} (BARU, tidak ada words.json — stub saja, Fase 2 ganti words.json RIIL)
+- 17 line / 165 kata (narator 53, dialog 112), 28 shot, 19 beat, 6 zona balai malam, TOTAL 2340f = 78,0 dtk, mean shot 2,79 dtk (dalam band 2,5-3,0), WPS estimasi 2,12 -> [ACTING_WPS_WAIVER] deklarasi di story.ts (preseden Ep1 2,15 / Ep2 2,10); [ACTING_GAP_WAIVER] untuk hening klimaks 2,0 dtk S15 + wide penutup 4,1 dtk S28
+- Beat kanon: hook balai penuh 19:00 + Adi di depan sidang; tasbih R dibuktikan LEWAT GAMBAR (Kang Udin: pakai tiap pengajian; ibu-ibu: manik ujung sama persis; macro S8 R terbaca); KEPLESET L9 'Saya tidak ambil lima ratus ribu itu!' di shot tighter sendiri S14 (SATU-SATUNYA penyebutan jumlah di dialog); saksi anak kecil TANPA line (ibu sampaikan L13, anak hanya menunjuk S22); putusan Pak RT L14; Adi menolak menuntut Bu Ratna diusir, minta mengaku + mencicil (L16); CTA vote L17
+- 3 celah kontribusi (voice, bukan teks): L4 Narator tebak pemilik tasbih; L8 Narator tebak ucapan Bu Ratna sebelum kepleset; L17 Narator vote pantaskah Bu Ratna dimaafkan. Narator tanpa deduksi (tidak ada berarti/ternyata/kalian sadar/ini artinya di dialog). Tags 5 line dari audio_tags.allowed (sarcastic/nervous/angry/exhales/sighs). KICKS=[], cahaya malam sodium_vapor_night hanya dari atas, cross-axis S20 menghadap selatan. Kotak loteng musala TIDAK disebut.
+- verification: npx tsc --noEmit (jsx react-jsx, resolveJsonModule) atas story.ts -> bersih, 0 error; SHOTS tiling 0->2340 tanpa gap (28 shot); stub 165 entri, 8 speaker, kata terakhir berakhir 73,83 dtk; grep: tidak ada words.json, tidak ada tag terlarang, 'lima ratus ribu' 1x di dialog (2 kutipan lain hanya di catatan produksi, preseden Ep1)
+- locks: series-bukti-di-depan-warga claimed 07:07 WIB, release setelah log ini. TIDAK commit/push (koordinator yang commit). Sisa untuk koordinator/Fase 2: voice engineer (lines.json + voice.wav + words.json RIIL + retime TOTAL/shots), world builder (SitePlan baru balai malam, reuse set Ep5/Ep8 dengan waktu/staging/kamera/dressing beda), integrasi.
+
+## 2026-12-11 07:07 WIB — Ep8 bukti-yang-dirobek — world build SELESAI (MUS)
+
+- HEAD at writing: `a762431`
+
+World builder Ep8 season C, 2026-12-11 ~07:10 WIB. Files: src/series/bukti-yang-dirobek/{world.ts,props.ts,breakdown.ts,site.ts,SITE_PLAN.md,FORMAT.json,BLUEPRINT.md,BuktiYangDirobek.tsx} + Root.tsx (registrasi komposisi). Set: balai warga pagi, reuse geometri Ep5; SitePlan baru seed 258058 (kampung_pinggir_rel + kebun, straight 56 m, hero lot kanan z -3.5, vista [8,0,-33]); hero props baru: lembar ledger (kop BUKU ARISAN + RATNA + lingkaran merah, TANPA rupiah), 2 belahan sobekan + 3 serpihan lantai, tasbih coklat (TANPA huruf R), lampu warung, pos jaga + lapak + saung (3 signature). Gates: qa_site_plan PASS, qa_floor_plan PASS, qa_blueprint PASS, qa_shake_zero PASS (KICKS=0), qa_light_above_only PASS, qa_lipsync PASS (WARN: 1x TAG_GAP + 4x viseme variety), qa_set_novelty PASS (WARN CAST_UNPARSEABLE — sama seperti Ep5, outfit tanpa anotasi : Outfit), tsc 0 error di file episode (5 error di lembar-yang-robek/Ep7, milik agen lain, TIDAK disentuh). qa_story_variety FAIL 6 (HOOK/LOOK/NARRATOR repeat + RECURRING_ROLES 3 + TEMPLATE 0.67/0.78) — BUKAN cacat Ep8: Ep5 yang sudah tayang FAIL 4 dengan jenis sama; gate tidak terkalibrasi untuk serial (narrator/look/template sama antar episode serial adalah kanon). Pre-viz lokal (Muse-only, scale 0.25): f30 hook OK; f350 S5 macro ledger TERBACA (kop + RATNA + lingkaran merah) setelah fix orientasi VERTIKAL (lembar datar = serpihan tipis, pre-viz pertama); f1075 S14 robekan TERBACA (2 belahan terpisah jelas, lingkaran merah di belahan kanan); f1400 S18 vote (TIDAK ADA tangan terangkat — benar); f1595 S20 two-shot GAGAL framing (hanya Ayah, Adi terpotong di tepi — kamera story.ts speakerCloseShot, BUKAN two-shot; story.ts milik ep8-voice); f1780 S23 pintu MENUTUP (hinge animasi jalan); f2070 S28 Adi sendirian + tasbih; f2150 S29 balai kosong + god rays jelas dari atas. Residual untuk koordinator: (1) story.ts retime pending (retime map di BLUEPRINT.md; subtitle di pre-viz geser 1 line vs kamera Fase 1, mis. f1075 subtitle L10 di shot S14/L9); (2) S20 kamera perlu jadi two-shot (story.ts); (3) S18 kamera [3.0,1.7,-12.0] duduk DI DALAM blok kursi depan-kanan — wide vote terbaca sebagai cluster wajah, bukan wide ruangan (story.ts); (4) NO_TEXT_0_3S TANPA mekanisme enforcement di mana pun (ShortComposition selalu render Subtitles; pre-viz f30 subtitle L1 tampil; Ep5 identik — butuh prop suppression shared, keputusan koordinator); (5) mix.wav belum ada (audio/ baru voice.wav) — komposisi dibuat TANPA audioSrc; (6) words.json speaker id RIIL ibu_ibu/ibu_kedua (bukan ibu_ibu_1/2 seperti komentar Fase 1) — lip wiring sudah pakai id riil. Locks: series-bukti-yang-dirobek-world + root-ep8 (release setelah log ini). TIDAK commit/push (koordinator yang commit).
+
 ## 2026-12-11 06:53 WIB — 2026-12-11 ~07:00 WIB — MUS: FIX6 proof-stills cloud HIJAU + laporan akhir
 
 - HEAD at writing: `a237b47`

@@ -327,6 +327,20 @@ export function createTasbihCoklatR(key: string): THREE.Group {
  * Bangku kayu pos ronda (2 orang, menghadap selatan / jalan).
  * Panjang X 1,3 m, dalam Z 0,45 m, duduk y 0,45, sandaran di sisi
  * utara (z -0,2 relatif). Serat kayu jelas. Origin di tengah bawah.
+ *
+ * FIX7 RE-STAGE (2026-12-11, MUS): sandaran DITURUNKAN 0,40 m
+ * (tiang 0,72 -> 0,32; palang 0,78/0,93 -> 0,38/0,53; puncak
+ * sandaran 0,995 -> 0,595). Akar: tiang sandaran barat (x -3,68)
+ * jatuh TEPAT di x wajah Kang Udin dan membelah hidung+mulut dari
+ * 7 sudut kamera (FIX6, bukti piksel pv_401: dagu Kang Udin duduk
+ * y ~0,69, menunduk ~0,65; mata ~0,85-0,90; mulut ~0,73) — turun
+ * 0,25 m saja TIDAK cukup (puncak 0,745 masih setinggi mulut).
+ * Puncak 0,595 kini ~0,10 m DI BAWAH dagu (0,055 di bawah dagu
+ * menunduk) sehingga wajah utuh dari S1/S4/S5/S7. Tiang tetap
+ * memanjang ke tanah (kaki belakang bangku naik jadi sandaran,
+ * seperti bangku kampung sungguhan) dan 2 palang tetap ada, jadi
+ * bangku tetap TERBACA sebagai bangku bersandaran di wide (S26).
+ * Aktor TIDAK pindah; kamera S1/S4/S5/S7 tidak diubah.
  */
 export function createBangkuPosRonda(key: string): THREE.Group {
   const g = new THREE.Group();
@@ -351,13 +365,15 @@ export function createBangkuPosRonda(key: string): THREE.Group {
   const stretcher2 = box(1.16, 0.05, 0.05, woodDark);
   stretcher2.position.set(0, 0.15, 0.16);
   g.add(stretcher2);
-  // Backrest (north side): 2 slats + 2 posts.
+  // Backrest (north side): 2 slats + 2 posts. FIX7: lowered 0,40 m
+  // (posts 0,72 -> 0,32; slats 0,78/0,93 -> 0,38/0,53) so the top
+  // (0,595) sits below the seated chin (~0,69; ~0,65 bowed).
   for (const bx of [-0.58, 0.58]) {
     const post = box(0.06, 0.55, 0.06, woodDark);
-    post.position.set(bx, 0.72, -0.21);
+    post.position.set(bx, 0.32, -0.21);
     g.add(post);
   }
-  for (const by of [0.78, 0.93]) {
+  for (const by of [0.38, 0.53]) {
     const slat = box(1.3, 0.09, 0.03, wood);
     slat.position.set(0, by, -0.21);
     g.add(slat);

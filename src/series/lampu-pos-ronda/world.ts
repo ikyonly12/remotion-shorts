@@ -216,7 +216,7 @@ export function createLampuPosRondaWorld(): StoryWorld {
 
   // ------------------------------------------------------------ hero props ---
   defineHeroProp("pos_ronda", { kind: "building", shape: "lean-to ronda shelter against house wall", colorHex: "#7a6242", heightM: 3.1, widthM: 2.4 });
-  defineHeroProp("bangku_pos_ronda", { kind: "prop", shape: "wooden bench, 2 seats, backrest", colorHex: "#7a5a34", heightM: 0.98, widthM: 1.3 });
+  defineHeroProp("bangku_pos_ronda", { kind: "prop", shape: "wooden bench, 2 seats, backrest", colorHex: "#7a5a34", heightM: 0.6, widthM: 1.3 }); // FIX7: backrest lowered 0,40 m (was 0.98) so top sits below seated chin
   defineHeroProp("tasbih_coklat_r", { kind: "prop", shape: "brown wooden prayer beads, 33 beads, flat end bead with carved initial R", colorHex: "#5d3a1e", heightM: 0.02, widthM: 0.11 });
   defineHeroProp("keranjang_kerupuk", { kind: "prop", shape: "woven rattan basket with crackers", colorHex: "#c8a86a", heightM: 0.26, widthM: 0.38 });
   defineHeroProp("kap_lampu_sodium", { kind: "prop", shape: "rusted sodium lamp head, glowing warm orange", colorHex: "#3f3d36", heightM: 0.22, widthM: 0.32 });

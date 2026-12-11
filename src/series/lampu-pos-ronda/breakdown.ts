@@ -61,7 +61,9 @@ export const LOCATIONS: LocationBible[] = [
       { id: "pos_ronda", role: "hero", kind: "house", x: -3.35, y: 0, z: -11.5, radius: 1.3, height: 3.1, explicitColor: "#7a6242", shots: "always" },
       // Bangku kayu pos ronda (serat bertekstur): Kang Udin + Adi duduk
       // berdampingan S1–S8; kursi Kang Udin KOSONG terlihat di S10/S22.
-      { id: "bangku_pos_ronda", role: "hero", kind: "prop", x: BANGKU_POS[0], y: 0, z: BANGKU_POS[2], radius: 0.65, height: 0.98, explicitColor: "#7a5a34", shots: "always" },
+      // FIX7: sandaran diturunkan 0,40 m (height 0,98 -> 0,60) — puncak
+      // sandaran kini di bawah dagu Kang Udin duduk.
+      { id: "bangku_pos_ronda", role: "hero", kind: "prop", x: BANGKU_POS[0], y: 0, z: BANGKU_POS[2], radius: 0.65, height: 0.6, explicitColor: "#7a5a34", shots: "always" },
       // Tasbih coklat berinisial R (CLUE 1 season C — PERTAMA KALI TERBACA
       // di episode ini, S17 macro + S19 replay): 33 butir kayu BERTEKSTUR
       // + simpul tali + manik ujung PIPIH berinisial R. 3D HANYA S17/S19.
