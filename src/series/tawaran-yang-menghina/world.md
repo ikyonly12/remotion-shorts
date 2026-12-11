@@ -22,7 +22,7 @@
   roadPbr asphalt_02.
 - Matahari sore: sunAz 270 (barat), sunEl 28 (golden hour), sun #ffb84a 1.6;
   fog #b8a8c8 density 0.004; hemi sky #8a7ab8 / ground #8a7a5a 0.55;
-  envIntensity 0.6; godRaysOpacity 0.7.
+  envIntensity 0.6; godRaysOpacity 0.7 (DIHAPUS v6 — built-in sunRays dimatikan, diganti 3 cone createLightBeam op 0,10; core clamp 0,14).
 - HDRI `pbr/hdri/bambanani_sunset_1k.hdr`; PBR concrete_moss, clay_plaster,
   brown_planks_05, corrugated_iron, brick_moss_001, bamboo_wall, asphalt_02.
 

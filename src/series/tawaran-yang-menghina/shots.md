@@ -41,6 +41,6 @@
 - **Shot 1 beda dari S1 episode mana pun:** wide warung sore + amplop disodorkan (bukan serambi musala Ep1, bukan fajar penutup).
 - **DoF:** macro 7.0 (S3, S11, S14, S17, S23), faces 9.0, wides 10.0 (S1, S7, S22, S27) — satu DofStop per shot di story.ts.
 - **Karakter tidak pernah terhalang:** framing tiap shot membingkai pembicara penuh (kepala + bahu); macro prop tidak menutupi wajah siapa pun.
-- **God rays dari atas:** wajib terlihat juga di close-up (S2, S4, S13, S18) — verifikasi di pre-viz/stills.
+- **Light beam cone dari atas (FIX root 2026-12-11):** 3 cone createLightBeam dari sela atap barat (opacity 0,10, dust hanya di dalam beam); built-in sunRays DIMATIKAN — keterbacaan shaft dinilai di video Stage 6.5 (pre-viz 0,25 terlalu halus).
 - **Perubahan visual tiap ~3 dtk:** tiap line ganti shot/ukuran/angle; line terpanjang (L4, 6,3 dtk) dipecah 2 shot (S4→S5), L9 (3,9 dtk) dipecah macro + react (S11→S12); L4 (4,6 dtk) dipecah S4→S5; L17 (4,0 dtk) dipecah S25→S26.
 - **Bu Ratna pindah posisi OFF-SCREEN:** ke sudut warung (Z4) selama dissolve S15→S16; Pak RT masuk OFF-SCREEN selama dissolve S18→S19.

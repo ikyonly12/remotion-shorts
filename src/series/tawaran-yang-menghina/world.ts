@@ -54,13 +54,23 @@
 // kx=ky=0 — kamera locked. (handheldSway ±0,006 m di dalam
 // speakerCloseShot/driftCam adalah drift organik grammar kamera, bukan
 // kick; tidak ada Kick yang dievaluasi di file ini.)
-// LIGHT (user 2026-12-09 22:46 WIB): SORE golden hour — matahari BARAT
-// rendah (sunAz 270, sunEl 28, dari ATAS, TIDAK PERNAH dari tanah) +
-// god rays eksplisit dari sela atap barat, miring ke bawah-timur ke
-// lantai teras + jalan di depan warung (S1/S7 + close-up S2/S4).
-// Petromak (light pair warm) menyala di depan warung; langit senja
-// ungu (light pair cool) di sky rig. Malam sodium_vapor_night TIDAK
-// dipakai episode ini.
+// LIGHT (user 2026-12-09 22:46 WIB + root fix 2026-12-11 08:03 WIB):
+// SORE golden hour — matahari BARAT rendah (sunAz 270, sunEl 28, dari
+// ATAS, TIDAK PERNAH dari tanah). Sinar eksplisit HANYA cone
+// createLightBeam dari celah NYATA (bukan plane — plane dibaca kotak +
+// tembus atap, [LIGHT_RAY_PLANE]): 2 dari sela atap barat (celah
+// y 2,6..3,1 antara puncak dinding barat dan atap seng, miring 28°
+// ke bawah-timur ke lantai, sejajar arah matahari) + 1 dari sisi
+// barat terbuka di bawah overhang selatan ke lantai teras. Opacity
+// 0,10 (batas 0,06–0,14), debu HANYA di dalam beam (helper). Beam
+// TIDAK motong atap/dinding: interior utara/selatan lewat di utara /
+// selatan counter (counter membayangi lantai tengah — di sana memang
+// TIDAK ada beam), beam teras mendarat di tepi patch cahaya di kaki
+// Adi. Built-in sunRays core DIMATIKAN (disableGodRays) — cone 6 m
+// core yang di-anchor dekat target akan menembus atap kios di shot
+// interior. Petromak (light pair warm) menyala di depan warung;
+// langit senja ungu (light pair cool) di sky rig. Malam
+// sodium_vapor_night TIDAK dipakai episode ini.
 // TEKSTUR: semua objek terlihat bertekstur (props.ts); tidak ada
 // low-poly flat. Baju Adi BIRU (#1c5fa8) — kontinuitas Ep1. Ibu kedua
 // (penyimpan kerupuk) dibedakan dari ibu gosip lewat pakaian (hijau
@@ -110,7 +120,7 @@ import { createHorizonEnvironment } from "../../core/horizon";
 import { LightKey } from "../../core/lights";
 import { synthesizeMoodRecipe } from "../../core/sceneBlueprint";
 import { SITE_PLAN } from "./site";
-import { applyPBRShotLighting, createSkyRig } from "../../core/worldHelpers";
+import { applyPBRShotLighting, createLightBeam, createSkyRig, updateLightBeam } from "../../core/worldHelpers";
 import { StoryWorld } from "../../core/ShortComposition";
 import { Cam, FPS, V3 } from "../../core/camera";
 import { placeCC0Model } from "../../core/glbRegistry";
@@ -796,56 +806,55 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
   jemuran.name = "jemuran";
   wStreet.add(jemuran);
 
-  // ------------------------------------------- explicit god-ray shafts ----
-  // Built-in sunRays at 0.7 never read in ep 5 (L-MUS-050) — explicit
-  // slanted gradient planes, crossed pairs, visible on ALL sore shots
-  // INCLUDING close-ups (user rule). ALL shafts slant DOWN-EAST from
-  // the WEST clerestory gap above the warung (sun az 270, el 28) —
-  // never from the ground (gate qa_light_above_only). Shafts sit at
-  // z <= -12,4 (BEHIND the actor line) so none crosses between a
-  // camera and a face. Texture fades vertically to transparent at the
-  // bottom (destination-in) AND bottomY stays >= 0,15.
-  const rayTex = ctex("taw_ray", 64, 256, (g) => {
-    const grad = g.createLinearGradient(0, 0, 64, 0);
-    grad.addColorStop(0, "rgba(255,214,140,0)");
-    grad.addColorStop(0.5, "rgba(255,214,140,0.75)");
-    grad.addColorStop(1, "rgba(255,214,140,0)");
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 64, 256);
-    // Vertical fade to transparent at the bottom (light ends above
-    // the ground even though the geometry reaches y ~0,2).
-    const vfade = g.createLinearGradient(0, 0, 0, 256);
-    vfade.addColorStop(0, "rgba(0,0,0,1)");
-    vfade.addColorStop(0.75, "rgba(0,0,0,1)");
-    vfade.addColorStop(1, "rgba(0,0,0,0)");
-    g.globalCompositeOperation = "destination-in";
-    g.fillStyle = vfade;
-    g.fillRect(0, 0, 64, 256);
-    g.globalCompositeOperation = "source-over";
+  // ------------------------------------------- explicit light beams ----
+  // ROOT FIX 2026-12-11 (user 08:03 WIB): 4 shaft plane lama (0,55x5,4,
+  // opacity 0,5) DIHAPUS — diganti 3 cone createLightBeam
+  // (src/core/worldHelpers.ts), opacity 0,10, dust 24 HANYA di dalam
+  // beam. Semua beam sejajar arah matahari (az 270, el 28°: turun
+  // ~28° ke timur), from = celah nyata, to = lantai y=0.
+  //   1. gap_utara — sela atap barat (x -7,35, y 2,95: di dalam celah
+  //      y 2,6..3,1 antara puncak dinding barat dan atap seng) z -15,6
+  //      -> lantai timur x -1,9. Sumbu 0,3 m di UTARA counter
+  //      (counter z -15,3..-12,9 membayangi lantai tengah, jadi di
+  //      sana memang tidak ada beam); tepi cone menyenggol sudut
+  //      barat-laut counter 0,06 m di ujung lantai (tak terlihat di
+  //      opacity 0,10); grazing tipis tepi atas rak utara = cahaya
+  //      jatuh di rak, bukan tembus.
+  //   2. gap_selatan — sela atap barat yang sama, z -12,4 -> lantai
+  //      timur x -1,9. Lewat 0,5 m di SELATAN counter; clears Bu
+  //      Ratna [-3,6, -12,0] sejauh 0,09 m (radius 0,31 di x -3,6 vs
+  //      jarak 0,40); melintasi kaca etalase bagian atas (kaca
+  //      mentransmisikan cahaya; bagian atas beam lewat di atas
+  //      kabinet y 1,36).
+  //   3. teras — sisi barat TERBUKA di bawah overhang selatan
+  //      (x -7,6 = tepi atap barat, y 2,9 di bawah underside atap
+  //      ~3,1) z -11,5 -> lantai teras x -2,3. Mendarat di tepi patch
+  //      cahaya di kaki Adi (ADI_POS [-2,0, -11,0] di tepi patch);
+  //      clears kepala ibu gosip 0,12 m dan Bu Ratna 0,17 m; TIDAK
+  //      masuk frame S16–S18 (kamera barat di dalam kios menghadap
+  //      timur/tenggara, beam di luar fov).
+  // Beam TIDAK PERNAH motong atap/dinding: ketiganya bermula di celah
+  // / sisi terbuka dan berakhir di lantai; tidak ada yang menembus
+  // bidang atap (y 2,7..3,15) atau dinding.
+  const lightBeams = new THREE.Group();
+  lightBeams.name = "light_beams_warung";
+  const beamGapUtara = createLightBeam({
+    from: [-7.35, 2.95, -15.6], to: [-1.9, 0, -15.6],
+    radiusTop: 0.12, radiusBottom: 0.4, opacity: 0.10, dustCount: 24,
+    name: "light_beam_gap_utara",
   });
-  const godRays = new THREE.Group();
-  godRays.name = "godrays_explicit";
-  // Ray tuples: [x, y, z, ry] — centre, yaw. rz fixed 1,08 rad (62 deg
-  // from vertical = sun el 28 deg): local +Y points up-west toward
-  // the sun. Plane 0,55 x 5,4: top end (-6,83, 2,97) under the roof
-  // west edge, bottom end (-2,07, 0,43) on the road east of the warung.
-  // bottomY = 1,7 - (0,275*sin(1,08) + 2,7*cos(1,08)) = 0,19 >= 0.
-  const raySpots: [number, number, number, number][] = [
-    [-4.45, 1.7, -15.8, 0.0],
-    [-4.45, 1.7, -14.6, 0.5],
-    [-4.45, 1.7, -13.4, -0.4],
-    [-4.45, 1.7, -12.4, 0.3],
-  ];
-  for (const [x, y, z, ry] of raySpots) {
-    const shaft = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.55, 5.4),
-      new THREE.MeshBasicMaterial({ map: rayTex, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
-    );
-    shaft.position.set(x, y, z);
-    shaft.rotation.set(0, ry, 1.08);
-    godRays.add(shaft);
-  }
-  root.add(godRays); // BUKAN wStreet: cahaya, bukan bagian shop (labelGroup) — gradient murni di dalam shop FAIL [PROP_BLANK_CANVAS].
+  const beamGapSelatan = createLightBeam({
+    from: [-7.35, 2.95, -12.4], to: [-1.9, 0, -12.4],
+    radiusTop: 0.12, radiusBottom: 0.4, opacity: 0.10, dustCount: 24,
+    name: "light_beam_gap_selatan",
+  });
+  const beamTeras = createLightBeam({
+    from: [-7.6, 2.9, -11.5], to: [-2.3, 0, -11.5],
+    radiusTop: 0.12, radiusBottom: 0.4, opacity: 0.10, dustCount: 24,
+    name: "light_beam_teras",
+  });
+  lightBeams.add(beamGapUtara, beamGapSelatan, beamTeras);
+  root.add(lightBeams); // BUKAN wStreet: cahaya, bukan bagian shop (labelGroup) — grup cahaya di dalam shop FAIL [PROP_BLANK_CANVAS].
 
   // ---------------------------------------------------------- atmosphere ----
   const atmo = createMoodAtmosphere(
@@ -894,14 +903,15 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
       hdriTex: assets.hdris.day,
       profileOverride,
       sunMode: "world",
-      godRaysAnchor: "world",
       sunAz: 270, // BARAT rendah — cahaya sore masuk lewat sela atap barat
       sunEl: 28, // golden hour dari atas, TIDAK PERNAH dari tanah
-      // God rays 0.7 on ALL sore shots, incl. close-ups (user rule;
-      // ep 5 residual: close-up S15 only glowed).
-      godRaysOpacity: 0.7,
-      godRaysShimmer: 0.18,
-      godRaysTime: t,
+      // Built-in sunRays DIMATIKAN (disableGodRays) — cone 6 m core
+      // yang di-anchor dekat target akan menembus atap kios di shot
+      // interior; sinar sore episode ini HANYA 3 cone createLightBeam
+      // eksplisit di atas (dari celah nyata, ke lantai). Nilai lama
+      // godRaysOpacity 0,7 DIHAPUS (di-clamp core ke 0,14 pun tetap
+      // deklarasi yang salah + sunRays core tidak dipakai di sini).
+      disableGodRays: true,
       sunFlareOpacity: 0.25,
       hideClouds: false,
     });
@@ -922,7 +932,13 @@ export function createTawaranYangMenghinaWorld(): StoryWorld {
     spandukPole.visible = true;
     tumpukan.visible = true;
     jemuran.visible = true;
-    godRays.visible = true;
+    // Sinar eksplisit: 3 cone createLightBeam (root fix 2026-12-11) —
+    // drift debu pelan + shimmer via updateLightBeam; built-in sunRays
+    // core dimatikan (disableGodRays di atas).
+    lightBeams.visible = true;
+    updateLightBeam(beamGapUtara, t);
+    updateLightBeam(beamGapSelatan, t);
+    updateLightBeam(beamTeras, t);
     belanja.visible = true;
     // Amplop 3D HANYA di macro S3 (S2/S6 pakai 2D HeldProp di tangan Bu
     // Ratna — dua amplop sekaligus = double prop).
