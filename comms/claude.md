@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 16:42 WIB — Fase 6: dialog -> mulut + ekspresi
+
+- HEAD at writing: `00a342d`
+
+dialoguePose(t, words, id) di paperCharacter: mulut per suku kata dari kata tokoh sendiri, ekspresi dari emosi baris (config dialogue.emotion, 30 emosi). Fase 8/scene: panggil ch.pose({action, t, ...dialoguePose(t, WORDS, id)}); speaker di words.json = id tokoh. Gate: LIP_FROZEN/LIP_LEAK/EXPRESSION_MISMATCH/EMOTION_UNMAPPED/JAW_INVERTED. Lock dilepas.
+
 ## 2026-12-11 14:20 WIB — Fase 6 tokoh selesai (2426658)
 
 - HEAD at writing: `38f390d`
