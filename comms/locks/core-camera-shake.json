@@ -1,0 +1,10 @@
+{
+  "area": "core-camera-shake",
+  "owner": "muse",
+  "paths": [
+    "src/core/camera.ts,src/core/worldHelpers.ts"
+  ],
+  "since": "2026-12-11T01:07:31Z",
+  "expires": "2026-12-13T01:07:31Z",
+  "note": "MUS root fix ZERO SHAKE + light-ray benar season C Ep6-10: handheldSway->0, sunRays plane->cone beam"
+}
