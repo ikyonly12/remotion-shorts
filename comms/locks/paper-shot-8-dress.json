@@ -1,0 +1,11 @@
+{
+  "area": "paper-shot-8-dress",
+  "owner": "claude",
+  "paths": [
+    "src/core/paperDressing.ts",
+    "config/paper_style_nusantara.json"
+  ],
+  "since": "2026-12-11T09:48:21Z",
+  "expires": "2026-12-11T11:48:21Z",
+  "note": "Fase 8: dressing jauh tidak ditumpuk per view + kotak subjek set (iky 14:09 WIB lanjut fase 8)"
+}
