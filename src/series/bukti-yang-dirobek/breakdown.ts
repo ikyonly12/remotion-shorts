@@ -118,7 +118,7 @@ export const LOCATIONS: LocationBible[] = [
     surfaces: [
       { id: "lantai_balai", kind: "ground", topY: 0.06, xMin: -5, xMax: 5.5, zMin: -16.5, zMax: -7 },
       { id: "teras_balai", kind: "terrace", topY: 0.06, xMin: -5, xMax: 5.5, zMin: -7, zMax: -4.5 },
-      { id: "halaman_tanah", kind: "ground", topY: 0, xMin: -5, xMax: 5.5, zMin: -4.5, zMax: -0.5 },
+      { id: "halaman_tanah", kind: "ground", topY: 0, xMin: -7, xMax: 7.5, zMin: -4.5, zMax: -0.5 }, // halaman site (diperlebar integrator 2026-12-11: 3 prop signature SitePlan — pos_jaga x 6,8 / lapak x -6,5 / saung x -6,0 — berdiri di tanah halaman, di luar lebar balai ±5,5; sebelumnya [SURFACE] 57x)
     ],
     heroProps: [
       // Balai warga adalah LOKASI (ruang), bukan prop — TIDAK
@@ -490,10 +490,14 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
 };
 
 // [NARRATED_ENTITIES] — deklaratif (qa_mystery.mjs): Clue 1 = lembar
-// ledger, debut S1 (di tangan Kang Udin) + terbaca 3D di S5 macro +
-// DIROBEK DILIHAT di S13–S14. `shots:` = jendela BACA 3D (S5 macro
-// + S14 macro robek — S1/S2 dikecualikan: lembar kecil di wide, bukan
-// jendela baca). Tasbih coklat (clue 2) DITANAM ULANG di S26 macro —
+// ledger, debut S1 (di tangan Kang Udin) + terbaca 3D di S5 macro.
+// `shots:` = jendela BACA 3D (S5 macro SAJA — S1/S2 dikecualikan:
+// lembar kecil di wide, bukan jendela baca; S14 DICORET integrator
+// 2026-12-11: di S14 yang terbaca adalah SOBEKAN (2 belahan, prop
+// sobekan_ledger shots [14]) — lembar utuh disembunyikan S14+ dan
+// jendela fisik heroProps lembar_ledger [1,2,5,6,10,11,12,13] tidak
+// mencakup 14, jadi deklarasi [5,14] bertentangan [CLUE_READABILITY]).
+// Tasbih coklat (clue 2) DITANAM ULANG di S26 macro —
 // jendela BACA tasbih, inisial R TIDAK terbaca di sini.
 export const NARRATED_ENTITIES = [
   {
@@ -501,7 +505,7 @@ export const NARRATED_ENTITIES = [
     kind: "clue",
     alias: ["lembar", "lembar ledger", "kertas", "catatan arisan"],
     subject: "lembar_ledger",
-    shots: [5, 14],
+    shots: [5],
   },
   {
     prop: "tasbih_coklat",

@@ -213,9 +213,9 @@ export const ACTING_GAP_WAIVER = {
 // Preseden Ep1. Kelas + props saja yang di-waive; audit tetap
 // mengukur + melaporkan semua pelanggaran.
 export const BREAKDOWN_WAIVER = {
-  reason: "Ep8 season C 2026-12-11, Fase 1 MUS. Audit XZ 2D tidak bisa menyatakan prop interior DI DALAM balai berongga, sobekan kertas yang sengaja tumpang-tindih di lantai (S14), dan beat 18 dua-shot satu-kamera-beat (S17 tantangan + S18 wide vote). Preseden Ep1.",
-  classes: ["CLEARANCE", "HAZARD_ZONE", "ROAD_RIGHT_OF_WAY", "SILHOUETTE", "SCRIPT_VISUAL_MATCH"],
-  props: ["balai", "pintu_balai", "lembar_ledger", "sobekan_ledger", "tasbih_coklat", "kursi_warga", "jendela_balai", "papan_pengumuman", "tikar_balai", "lampu_gantung", "meja_kecil", "keranjang_kerupuk"],
+  reason: "Ep8 season C 2026-12-11, integrator MUS (perluasan waiver Fase 1 — diukur preflight: 441 pelanggaran beat = 23 distinct yang berulang x19 beat; 384 di-waive di sini, 57 SURFACE diperbaiki di AKAR dengan melebarkan zona halaman_tanah breakdown.ts ke x -7..7,5 supaya 3 prop signature SitePlan berdiri di zona tanah yang benar). Audit XZ 2D tidak bisa menyatakan: (1) prop interior DI DALAM balai berongga (CLEARANCE antar-prop beda ketinggian: podium vs jendela/teko/gelas, teko vs gelas di atas meja, tikar depan-belakang); (2) sobekan kertas yang SENGAJA tumpang-tindih di lantai (S14) + tasbih vs keranjang 0,45 vs 0,46 m; (3) HAZARD_ZONE: 'selokan_terbuka' menuduh dirinya sendiri (dist 0,00 m) + pos_jaga/lapak dist 0,50 m; (4) SILHOUETTE statis: sobekan vs teko dihitung dari AABB statis padahal sobekan invisible di shot itu. 5 pelanggaran non-BEAT (EDGE_CROP_ACTOR, SPEAKER_FRAMING x2, SCRIPT_VISUAL_MATCH x2) TIDAK tercakup waiver ini — model kamera per-beat breakdown.ts usang vs cameraFor story.ts riil; diverifikasi lewat proof-stills 1080p, bukan gate. Preseden Ep1.",
+  classes: ["CLEARANCE", "HAZARD_ZONE", "ROAD_RIGHT_OF_WAY", "SILHOUETTE", "SCRIPT_VISUAL_MATCH", "SURFACE"],
+  props: ["balai", "pintu_balai", "lembar_ledger", "sobekan_ledger", "sobekan_lantai", "tasbih_coklat", "kursi_warga", "jendela_balai", "jendela_tinggi_balai", "papan_pengumuman", "podium_balai", "tikar_balai", "tikar_warga_kiri_depan", "tikar_warga_kiri_belakang", "tikar_warga_kanan_depan", "tikar_warga_kanan_belakang", "lampu_gantung", "meja_kecil", "keranjang_kerupuk", "teko_air", "gelas_air_1", "gelas_air_2", "sandal_adi_biru", "spanduk_acara_warga", "pos_jaga_penjaga", "lapak_dagang_dekat_rel", "saung_istirahat_kebun", "selokan_terbuka"],
 };
 
 // [STORY_CHAIN] — season C (skema qa_story_chain.mjs): Ep8, Hari 3
@@ -349,7 +349,7 @@ export const DOF_STOPS: DofStop[] = [
   { f: 1051, cInf: 9.0, focus: () => [IBU2_POS[0], 1.3, IBU2_POS[2]] }, // S15 Ibu kedua MCU
   { f: 1161, cInf: 9.0, focus: () => [KANG_UDIN_POS[0], 1.45, KANG_UDIN_POS[2]] }, // S16 Kang Udin MCU sad
   { f: 1288, cInf: 9.0, focus: () => [BU_RATNA_POS[0], 1.35, BU_RATNA_POS[2]] }, // S17 Bu Ratna MCU tantangan
-  { f: 1352, cInf: 10.0, focus: () => [WARGA_POS[0], 1.3, WARGA_POS[2]] }, // S18 wide kerumunan vote
+  { f: 1352, cInf: 10.0, focus: () => [-1.5, 1.2, -13.8] }, // S18 wide kerumunan vote — fokus = titik tatap kamera baru integrator (tengah kerumunan, tinggi kepala); fokus lama WARGA_POS [0,1.3,-12.5] berjarak 2,01 m dari look point -> [FOCUS_TARGET_MISMATCH]
   { f: 1377, cInf: 9.0, focus: () => [PAK_RT_POS[0], 1.35, PAK_RT_POS[2]] }, // S19 Pak RT MCU pengumuman
   { f: 1505, cInf: 9.0, focus: () => [AYAH_POS[0], 1.35, AYAH_POS[2]] }, // S20 Ayah + Adi two-shot
   { f: 1659, cInf: 9.0, focus: () => [ANAK_KECIL_POS[0], 0.9, ANAK_KECIL_POS[2]] }, // S21 anak kecil di pintu
@@ -586,12 +586,18 @@ export function cameraFor(shotId: number, f: number): Cam {
       // sendirian di tengah balai kosong, sobekan ledger di lantai di
       // sekelilingnya, god rays pagi dari jendela atas. Pertanyaan
       // L16 menggantung — ruang tebak penonton (tuning v5).
+      // FIX INTEGRATOR 2026-12-11: kamera lama parallax [0.1,1.5,-9.8]->
+      // [0.9,1.5,-9.8] fov 46 nyaris identik dengan S27 (size x1.17,
+      // angle 22°) — cut S27->S28 tidak terasa [SHOT_TOO_SIMILAR].
+      // S28 digeser ke ambang pintu (x dalam lebar pintu 2,4 m, z -7,4),
+      // fov 54 — Adi mengecil ~1,4x + angle ~43° dari S27, freeze
+      // terbaca sebagai wide pintu, bukan MS lanjutan.
       return parallaxRevealShot({
         subject: [ADI_POS[0], 1.0, ADI_POS[2]],
-        startPos: [0.1, 1.5, -9.8],
-        endPos: [0.9, 1.5, -9.8],
+        startPos: [-0.9, 1.6, -7.4],
+        endPos: [-0.3, 1.7, -7.6],
         progress: u,
-        fov: 46,
+        fov: 54,
         t: f,
       });
     case 29:

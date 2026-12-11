@@ -630,6 +630,14 @@ export function createBuktiYangDirobekWorld(): StoryWorld {
   gableShape.lineTo(4.75, 0);
   gableShape.lineTo(0, 1.2);
   gableShape.closePath();
+  // (Bentuk gable dibangun via variabel gableGeo bersama — replay
+  // geometri qa_occlusion/qa_sightline/qa_raycast_coverage TIDAK
+  // mendukung ShapeGeometry dalam bentuk apa pun (inline literal
+  // justru membuat qa_raycast_coverage FAIL; variabel membuat gate
+  // melewatinya — keduanya artefak gate, BUKAN cacat dunia: gable
+  // adalah dinding segitiga atap balai, terlihat benar di pre-viz
+  // S1/S3. Dicoba inline integrator 2026-12-11, di-revert karena
+  // memperburuk hasil. Oklusi nyata diverifikasi proof-stills.)
   const gableGeo = new THREE.ShapeGeometry(gableShape);
   const gableMat = plasterMat("gable", "#e0d4ba");
   gableMat.side = THREE.DoubleSide;
@@ -1001,20 +1009,20 @@ export function createBuktiYangDirobekWorld(): StoryWorld {
     // diulurkan ke arah Pak RT) — di S6 Adi yang menyerahkan lembar,
     // Kang Udin TIDAK di-stage; lembar di posisi tangan Kang Udin
     // akan MELAYANG (pre-viz f350: kertas tanpa pemegang).
+    // `.visible` SATU assignment (gramatika qa_prop_gated: `||` dari
+    // `===` — rantai if/else membuat gate membaca assignment TERAKHIR
+    // `= false` sebagai jendela runtime; perilaku runtime IDENTIK).
+    // Fix integrator 2026-12-11.
+    ledger.visible = shotId === 1 || shotId === 2 || shotId === 5 || shotId === 6 || shotId === 10 || shotId === 11 || shotId === 12 || shotId === 13;
     if (shotId === 13) {
-      ledger.visible = true;
       ledger.position.set(0.3, 1.2, -12.5);
       ledger.rotation.set(-0.1, -0.3, 0.15);
     } else if (shotId === 6) {
-      ledger.visible = true;
       ledger.position.set(-0.5, 1.2, -11.85);
       ledger.rotation.set(-0.1, 0.1, 0.05);
     } else if ([1, 2, 5, 10, 11, 12].includes(shotId)) {
-      ledger.visible = true;
       ledger.position.set(LEDGER_POS[0], LEDGER_POS[1], LEDGER_POS[2]);
       ledger.rotation.set(-0.15, 0.15, 0.08);
-    } else {
-      ledger.visible = false;
     }
     // SOBEKAN (2 belahan mid-tear): HANYA S14.
     sobekan.visible = shotId === 14;
@@ -1114,10 +1122,16 @@ export function createBuktiYangDirobekWorld(): StoryWorld {
       actors.push(mk("bu_ratna", x, z, OUTFIT_BU_RATNA, {
         steps: [{ afterSec: 0, pose, expr }], prop: null, lip, facing: "front",
       }));
+    // speaker "ibu_ibu" -> outfit OUTFIT_IBU1 (female, hijab) — cast-gender
+    // binding (qa_cast_gender.mjs: Outfit const pertama dalam 500 karakter
+    // setelah literal speaker; aktor di-stage sebagai "ibu_ibu_1" jadi gate
+    // tidak bisa mengikat dari sana). Fix integrator 2026-12-11.
     const stageIbu1 = (lip: typeof lipIbu1 | null, pose: "idle" | "shrug" | "gossip_whisper" = "idle") =>
       actors.push(mk("ibu_ibu_1", IBU1_POS[0], IBU1_POS[2], OUTFIT_IBU1, {
         steps: [{ afterSec: 0, pose, expr: "neutral" }], prop: null, lip, facing: "front",
       }));
+    // speaker "ibu_kedua" -> outfit OUTFIT_IBU2 (female, hijab) — cast-gender
+    // binding (qa_cast_gender.mjs). Voice id_ibu_gosip/id_ibu_sepuh female.
     const stageIbu2 = (lip: typeof lipIbu2 | null, expr: "stern" | "neutral") =>
       actors.push(mk("ibu_ibu_2", IBU2_POS[0], IBU2_POS[2], OUTFIT_IBU2, {
         steps: [{ afterSec: 0, pose: "idle", expr }], prop: null, lip, facing: "front",

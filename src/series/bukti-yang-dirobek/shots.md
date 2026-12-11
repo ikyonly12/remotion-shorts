@@ -38,7 +38,7 @@
 | S25 | 1911–1939 | 63,7–64,6 | Z2 | L16b | Adi | Speaker CU tighter, dist 1,85, fov 38, sideOffset -1,0 | dissolve 8f |
 | S26 | 1939–2003 | 64,6–66,8 | Z2 | L17a | Tasbih | CU tasbih di genggaman Adi, offset [0,1, 0,3, 1,1], fov 40 | dissolve 12f |
 | S27 | 2003–2051 | 66,8–68,4 | Z2 | L17b | Adi | MS Adi + balai kosong, drift, fov 46 | dissolve 8f |
-| S28 | 2051–2109 | 68,4–70,3 | Z2+Z6 | — (sunyi) | Adi | Parallax reveal freeze Adi, sobekan di lantai, god rays dari jendela atas | dissolve 12f |
+| S28 | 2051–2109 | 68,4–70,3 | Z2+Z6 | — (sunyi) | Adi | Parallax reveal freeze Adi dari ambang pintu (x -0,9→-0,3, z -7,4, fov 54) — wide pintu, sobekan di lantai, god rays dari jendela atas | dissolve 12f |
 | S29 | 2109–2190 | 70,3–73,0 | Z1 | — (sunyi) | Balai | Wide balai kosong dari pintu, crane naik, fov 58→48 | dissolve 12f |
 
 ## Perubahan visual tiap ~3 detik (cek)
