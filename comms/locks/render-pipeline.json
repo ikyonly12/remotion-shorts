@@ -1,0 +1,11 @@
+{
+  "area": "render-pipeline",
+  "owner": "claude",
+  "paths": [
+    "scripts/check_and_render.py",
+    "scripts/preflight_unified.mjs"
+  ],
+  "since": "2026-12-11T03:50:04Z",
+  "expires": "2026-12-11T09:50:04Z",
+  "note": "CLA gate pra-render: qa_face_probe hard step + wire qa_light_above_only/qa_shake_zero, report-only switch config/prerender_gates.json"
+}
