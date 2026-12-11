@@ -12,7 +12,10 @@
 // belum terbaca. Kang Udin muncul sebagai pembela/saksi ("Saya lihat
 // Bu Ratna buka kotak itu"), Bu Ratna mengejeknya sebagai mantan
 // pemabuk. TANAM: kontrakan nunggak 2 bulan (surat pemilik kontrakan).
-// Adi pakai baju BIRU (kontinuitas Ep1). Jumlah uang TIDAK disebut.
+// Adi pakai baju BIRU (kontinuitas Ep1, kostum saja — TIDAK diungkit
+// dalam dialog). Jumlah uang TIDAK disebut. v6 (2026-12-11): foto warga
+// + recall "warna apa" DIHAPUS; S22–S25 kini beat tasbih-satu-satunya-
+// bukti + tekad Adi (L13–L15 baru, 25 kata — total tetap 150 kata).
 //
 // SUARA (v3 semua, stability 0.5, take 1 only): narator id_male_doc,
 // ayah angkat id_male, Adi id_male_casual, Kang Udin id_male_warm,
@@ -29,18 +32,21 @@
 // visual + suara saja: Ayah Adi "Kamu beneran nggak ngambil, Di?"
 // (S1, Ayah MCU, tanpa overlay/teks apa pun).
 //
-// CELAH KONTRIBUSI PENONTON (via VOICE, bukan teks — 3 celah):
+// CELAH KONTRIBUSI PENONTON (via VOICE, bukan teks — 4 celah):
 // (1) Narator (v3 id_male_doc) hanya fakta + celah terbuka — L7:
 // "Huruf di tasbih ini buram. Di bawah lampu, mungkin terbaca."
 // (2) Kang Udin (id_male_warm) soal kepercayaan — L11: "Saya lihat Bu
 // Ratna buka kotak itu. Kalian percaya sama saya nggak?"
-// (3) Adi (id_male_casual) — L16: "Bukti apa yang harus aku cari
+// (3) Narator — L15: "Tapi mulainya dari mana? Tasbih ini diam saja."
+// (tebak langkah awal Adi).
+// (4) Adi (id_male_casual) — L16: "Bukti apa yang harus aku cari
 // selanjutnya?"
 // DILARANG narator membacakan deduksi penonton ("kok...?", "berarti...",
 // "ternyata...", "kalian sadar nggak...?", "ini artinya...") — TIDAK
-// ADA satu pun di naskah ini (diaudit di script.md). PENGECUALIAN yang
-// dipakai: narator BOLEH tanya recall episode lalu — L13: "Baju Adi di
-// episode 1 warna apa ya?"
+// ADA satu pun di naskah ini (diaudit di script.md). v6 (2026-12-11):
+// pertanyaan recall "Baju Adi di episode 1 warna apa ya?" (L13 lama)
+// DIHAPUS — recall bukan di Ep2; bukti baju hanya visual Ep1, jangan
+// diungkit di sini.
 //
 // STRUKTUR MISTERI (riset film-mystery-craft, pola penutup Rajab):
 // (1) Clue 1 terbaca (look → seen → react): tasbih coklat + manik
@@ -51,10 +57,12 @@
 // (L1, pertanyaan Ayah — dijawab Adi L2); (b) ejekan Bu Ratna L12:
 // Kang Udin mantan pemabuk, "Siapa yang mau percaya?" — implikasinya
 // kesaksian Kang Udin bohong.
-// (3) Tebakan salah DIBANTAH gambar DI EPISODE INI: "baju merah"
-// (saksi palsu, L15) dibantah visual — S22 kamera turun ke baju BIRU
-// Adi + S25 HP Kang Udin menunjukkan foto warga (Adi berbaju biru).
-// Penonton MELIHAT bantahannya sebelum/saat narator menyebutnya.
+// (3) Tebakan salah BELUM dibantah di episode ini: bantahan saksi
+// palsu soal WAKTU terjadi di Ep4 (flashback 1 detik Adi biru vs
+// saksi palsu — tanpa narator, tanpa teks, tanpa pertanyaan; v6).
+// Di sini penonton hanya MELIHAT clue-nya: tasbih buram (S8 macro
+// tanpa kata) + tasbih di bawah lampu (S12) + tasbih di genggaman
+// Adi (S25 macro).
 // (4) Clue 2 (tasbih = milik Bu Ratna, inisial R) TIDAK dibuka di
 // episode ini — inisial masih buram; pembacaan di bawah lampu adalah
 // janji episode berikut, bukan jawaban episode ini.
@@ -97,7 +105,7 @@
 // DoF: macro 7.0, faces 9.0, wides 10.0 (tren penutup 0,45–0,55;
 // VERIFY at pre-viz/stills, do not assume).
 // Camera families (min 4) — 7 family: macro (S8 tasbih, S9 manik,
-// S25 HP foto), speaker MCU (S1, S2, S10, S13, S17, S20, S23, S26),
+// S25 tasbih di tangan Adi — v6, macro HP foto DIHAPUS), speaker MCU (S1, S2, S10, S13, S17, S20, S23, S26),
 // speaker CU tighter (S3, S19, S21, S27), wide interior (S4, S15,
 // S28), over-shoulder (S7), two-shot (S11), parallax freeze (S29),
 // follow/enter (S16 pintu terbuka).
@@ -142,13 +150,13 @@ export const MYSTERY = {
   theoryFirst:
     "Tuduhan ke Adi (L1, pertanyaan Ayah — dijawab Adi L2) + ejekan Bu Ratna (L12, S20–S21): Kang Udin mantan pemabuk, 'Siapa yang mau percaya?' — implikasinya kesaksian Kang Udin bohong.",
   clue2Reframe:
-    "BELUM dibuka di episode ini: inisial di manik ujung tasbih masih BURAM (S8–S9, L5–L7). Pembacaan di bawah lampu (L7) adalah janji episode berikut, bukan jawaban episode ini. Yang DIBANTAH di episode ini adalah klaim 'baju merah' (L15): S22 kamera turun ke baju BIRU Adi + S25 HP Kang Udin menunjukkan foto warga (Adi berbaju biru) — bantahan terlihat, bukan dinarasikan.",
-  wrongGuess: "Adi pakai baju merah (saksi palsu, L15) + kesaksian Kang Udin bohong karena dia mantan pemabuk (L12).",
+    "BELUM dibuka di episode ini: inisial di manik ujung tasbih masih BURAM (S8–S9, L5–L7). Pembacaan di bawah lampu (L7) adalah janji episode berikut, bukan jawaban episode ini. Yang DITANAM di episode ini: tasbih satu-satunya barang bukti fisik Adi (L13–L15, S22–S25) + tekad Adi membuktikan sendiri (L14).",
+  wrongGuess: "Adi mencuri uang kotak amal (tuduhan L1) + kesaksian Kang Udin bohong karena dia mantan pemabuk (L12).",
   visibleRefutation:
-    "Di shot yang SAMA dengan narasi bantahan (S22–S25): baju BIRU Adi terlihat jelas di frame (S22 tilt-down + S23–S24 Adi menunjuk bajunya) + foto warga di HP Kang Udin menunjukkan Adi berbaju biru (S25 macro HP). L13–L15 narator hanya menunjuk buktinya — penonton sudah MELIHAT birunya.",
+    "Tidak ada tebakan yang dibantah tuntas di episode ini (v6: bantahan saksi palsu soal WAKTU terjadi di Ep4, bukan di sini). Yang TERLIHAT adalah clue-nya: manik ujung berhuruf tapi BURAM (S8 macro 2,5 dtk tanpa kata + S9), tasbih di bawah lampu (S12), tasbih di genggaman Adi (S25 macro).",
   ctaQuestion:
     "Bukti apa yang harus aku cari selanjutnya?",
-  evidence: ["tasbih_coklat", "baju_biru", "foto_warga", "surat_tunggakan"],
+  evidence: ["tasbih_coklat", "kesaksian_kang_udin", "surat_tunggakan"],
 };
 
 // [ACTING_WPS] WAIVER — per-episode, deklarasi Fase 1 (alasan diajukan
@@ -207,16 +215,17 @@ export const ACTING_GAP_WAIVER = {
 // TIDAK didaftarkan sebagai hero prop di breakdown.ts — ruang adalah
 // LOKASINYA, bukan prop di dalamnya (lingkaran r3,0-nya menelan semua
 // isi ruang); karena itu TIDAK ADA pasangan kontrakan_adi di waiver ini.
-// (2) SILHOUETTE — beat 16 (S25 macro HP): meja berada 3,2 m di
-// belakang HP sepanjang sightline yang sama, jadi pusat-pusatnya
-// berdekatan di NDC — TAPI terpisah jauh oleh DEPTH (HP 1,0 m dari
-// kamera, meja ~4 m, DoF cInf 7,0 mengaburkan meja); gate hanya
-// membandingkan pusat NDC, bukan ukuran/depth. HP TIDAK TERTUKAR dengan
-// meja di frame macro (HP mengisi frame, meja latar buram).
+// (2) SILHOUETTE — beat 16 (S25 macro tasbih di tangan Adi, v6):
+// meja tasbih berada ~1,1 m di belakang tangan Adi sepanjang
+// sightline yang sama, jadi pusat-pusatnya berdekatan di NDC — TAPI
+// terpisah oleh DEPTH (tasbih ~1,0 m dari kamera, meja ~2,2 m, DoF
+// cInf 7,0 mengaburkan meja); gate hanya membandingkan pusat NDC,
+// bukan ukuran/depth. Tasbih TIDAK TERTUKAR dengan meja di frame
+// macro (tasbih mengisi frame, meja latar buram).
 export const BREAKDOWN_WAIVER = {
-  reason: "Fase 2 season C Ep2 2026-12-11. CLEARANCE: gate lingkaran-XZ + buffer 0,22 m tidak melihat sumbu Y/dinding — stacking vertikal lampu y 2,3 di atas meja y 0,75 (lampu-meja/tasbih/gelas) + tasbih & gelas di atas meja yang sama + lukisan di dinding utara vs meja di depannya + adjacency didesain (sandal Ayah di dekat pintu, sandal Adi di tepi tikar, pot di samping tiang teras, keranjang di tepi tikar). Ruang shell TIDAK didaftarkan sebagai prop (ruang adalah lokasi). SILHOUETTE beat 16: meja 3,2 m di belakang HP sepanjang sightline yang sama — terpisah depth (HP 1,0 m, meja ~4 m, DoF 7,0), gate hanya bandingkan pusat NDC. Posisi TIDAK diubah (terukur world.ts) kecuali sandal Adi (dipindah ke tepi tikar 2026-12-11 agar terlihat di S15/S28). Preseden penutup (130 waived).",
+  reason: "Fase 2 season C Ep2 2026-12-11. CLEARANCE: gate lingkaran-XZ + buffer 0,22 m tidak melihat sumbu Y/dinding — stacking vertikal lampu y 2,3 di atas meja y 0,75 (lampu-meja/tasbih/gelas) + tasbih & gelas di atas meja yang sama + lukisan di dinding utara vs meja di depannya + adjacency didesain (sandal Ayah di dekat pintu, sandal Adi di tepi tikar, pot di samping tiang teras, keranjang di tepi tikar). Ruang shell TIDAK didaftarkan sebagai prop (ruang adalah lokasi). SILHOUETTE beat 16 (v6: S25 macro tasbih di tangan Adi): meja tasbih ~1,1 m di belakang tangan Adi sepanjang sightline yang sama — terpisah depth (tasbih ~1,0 m, meja ~2,2 m, DoF 7,0), gate hanya bandingkan pusat NDC. Posisi TIDAK diubah (terukur world.ts) kecuali sandal Adi (dipindah ke tepi tikar 2026-12-11 agar terlihat di S15/S28). Preseden penutup (130 waived).",
   classes: ["CLEARANCE", "SILHOUETTE"],
-  props: ["tikar_ruang_tengah", "keranjang_kerupuk", "meja_tasbih", "tasbih_coklat", "lampu_gantung", "gelas_air_meja", "lukisan_dinding", "pintu_kontrakan", "sandal_adi_biru", "sandal_ayah_biru", "pot_teras_barat", "tiang_teras_barat", "pot_teras_timur", "tiang_teras_timur", "hp_foto_warga"],
+  props: ["tikar_ruang_tengah", "keranjang_kerupuk", "meja_tasbih", "tasbih_coklat", "lampu_gantung", "gelas_air_meja", "lukisan_dinding", "pintu_kontrakan", "sandal_adi_biru", "sandal_ayah_biru", "pot_teras_barat", "tiang_teras_barat", "pot_teras_timur", "tiang_teras_timur"],
 };
 
 // [PROP_READABILITY_WAIVERS] — per-episode (preseden SHOT_CONTRAST_WAIVERS
@@ -280,6 +289,10 @@ export const SURAT_POS: [number, number, number] = [-2.5, 1.5, -0.6];
 export const JENDELA_POS: [number, number, number] = [-2.6, 1.8, -2.4];
 export const PINTU_POS: [number, number, number] = [2.0, 0, 2.5];
 export const HP_POS: [number, number, number] = [1.3, 1.15, 0.9];
+// HP_POS DIPERTAHANKAN SEMENTARA (v6 2026-12-11): story.ts TIDAK lagi
+// memakainya (S25 kini macro tasbih di tangan Adi), TAPI world.ts +
+// breakdown.ts masih mengimpornya untuk prop hp_foto_warga — agen world
+// yang menghapus prop itu wajib menghapus impor + const ini.
 // DAPUR_POS DIHAPUS 2026-12-11 (MUS, qa_prop_readability): sudut dapur /
 // amben tidak pernah masuk frame mana pun (0 px — semua kamera menengok
 // utara, dapur di sudut barat-daya) dan tidak dirujuk naskah/suara;
@@ -323,7 +336,7 @@ export const SHOTS: ShotSpec[] = [
   { id: 22, a: 1564, b: 1644, light: "day", scene: "kontrakan_adi", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
   { id: 23, a: 1644, b: 1694, light: "day", scene: "kontrakan_adi", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
   { id: 24, a: 1694, b: 1744, light: "day", scene: "kontrakan_adi", subject: "adi", transition: "dissolve", dissolveFrames: 8 },
-  { id: 25, a: 1744, b: 1861, light: "day", scene: "kontrakan_adi", subject: "foto_warga", transition: "dissolve", dissolveFrames: 12 },
+  { id: 25, a: 1744, b: 1861, light: "day", scene: "kontrakan_adi", subject: "tasbih", transition: "dissolve", dissolveFrames: 12 },
   { id: 26, a: 1861, b: 1913, light: "day", scene: "kontrakan_adi", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
   { id: 27, a: 1913, b: 1965, light: "day", scene: "kontrakan_adi", subject: "adi", transition: "dissolve", dissolveFrames: 8 },
   { id: 28, a: 1965, b: 2025, light: "day", scene: "kontrakan_adi", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
@@ -362,7 +375,7 @@ export const DOF_STOPS: DofStop[] = [
   { f: 1564, cInf: 9.0, focus: () => [ADI_POS[0], 0.9, ADI_POS[2]] }, // S22 Adi baju biru (tilt-down)
   { f: 1644, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S23 Adi MCU "Baju biru."
   { f: 1694, cInf: 9.0, focus: () => [ADI_POS[0], 1.0, ADI_POS[2]] }, // S24 Adi wider menunjuk baju
-  { f: 1744, cInf: 7.0, focus: () => [HP_POS[0], 1.15, HP_POS[2]] }, // S25 macro HP foto warga
+  { f: 1744, cInf: 7.0, focus: () => [ADI_POS[0], 0.85, ADI_POS[2]] }, // S25 macro tasbih di tangan Adi (v6 — macro HP foto DIHAPUS)
   { f: 1861, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S26 Adi MCU celah 3
   { f: 1913, cInf: 9.0, focus: () => [ADI_POS[0], 1.1, ADI_POS[2]] }, // S27 Adi tighter + tasbih
   { f: 1965, cInf: 10.0, focus: () => [ADI_POS[0], 1.0, ADI_POS[2]] }, // S28 wide tiga orang
@@ -620,18 +633,19 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S25).
       return speakerCloseShot({ speakerBase: BU_RATNA_POS, dist: 1.85, fov: 38, sideOffset: -1.0, progress: u, t: f });
     case 22:
-      // S22 Adi baju BIRU (f1564-1644): L13 narator VO (recall, BOLEH
-      // menurut TUNING v5) — "Baju Adi di episode 1 warna apa ya?" —
-      // kamera tilt-down ke baju BIRU Adi, biru memenuhi frame bawah;
-      // penonton MELIHAT jawabannya sebelum Adi mengucapkannya (S23).
+      // S22 Adi + tasbih (f1564-1644): L13 narator VO — "Yang Adi
+      // pegang sekarang cuma tasbih buram ini." — medium shot Adi
+      // menatap tasbih di tangannya; tasbih terlihat di bawah frame.
+      // v6: tilt-down ke baju + recall "warna apa" DIHAPUS — bukti
+      // baju hanya visual Ep1, jangan diungkit di sini.
       return driftCam(
         fullCam({ pos: [0.9, 1.4, 0.6], look: [0.0, 0.9, -1.2], fov: 44 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
     case 23:
-      // S23 Adi MCU (f1644-1694): L14 awal — "Baju biru." — Adi
-      // menatap kamera, singkat, yakin.
+      // S23 Adi MCU (f1644-1694): L14 awal — "Aku harus buktiin
+      // sendiri." — Adi menatap kamera, singkat, yakin (tekad).
       // FIX 2026-12-11 (MUS, qa_shot_contrast R2): S22->S23 LAMA size
       // x1,26 (butuh >=1,35) — S22 tilt-down lebar (width 1,65) vs S23
       // CU (width 1,29). S23 BARU fov 34 (dari 38): width ~1,14, size
@@ -640,22 +654,22 @@ export function cameraFor(shotId: number, f: number): Cam {
       // ~1,14 m di subjek).
       return speakerCloseShot({ speakerBase: ADI_POS, headHeight: 1.1, dist: 1.55, fov: 34, progress: u, t: f });
     case 24:
-      // S24 Adi wider (f1694-1744): L14 berlanjut — "Aku pakai baju
-      // biru kemarin." — wider, Adi menunjuk bajunya sendiri; baju
-      // biru BERTEKSTUR jelas (bukan bidang biru polos).
+      // S24 Adi wider (f1694-1744): L14 berlanjut — "Aku nggak mau
+      // kita diusir." — wider, Adi menggenggam tasbih; ancaman usir
+      // (tunggakan L8) kini diucapkan Adi sendiri.
       return driftCam(
         fullCam({ pos: [1.4, 1.5, 0.8], look: [0.0, 1.0, -1.2], fov: 48 }),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
     case 25:
-      // S25 Macro HP foto warga (f1744-1861): L15 narator VO — "Ada
-      // yang bilang bajunya merah. Tapi foto warga menunjukkan biru."
-      // — macro layar HP di tangan Kang Udin: foto Adi berbaju biru
-      // (foto warga, BUKTI visual). Bantahan "baju merah" terlihat di
-      // shot yang SAMA dengan narasinya.
+      // S25 Macro tasbih di tangan Adi (f1744-1861, v6): L15 narator
+      // VO — "Tapi mulainya dari mana? Tasbih ini diam saja." —
+      // macro tasbih di genggaman Adi: manik ujung tetap BURAM, tidak
+      // terbaca. Macro HP foto warga DIHAPUS (v6: tidak ada foto di
+      // dalam cerita) — world agent hapus prop hp_foto_warga.
       return driftCam(
-        fullCam(macroInsertShot({ target: [HP_POS[0], 1.15, HP_POS[2]], offset: [0.2, 0.3, 1.0], fov: 40 })),
+        fullCam(macroInsertShot({ target: [ADI_POS[0], 0.85, ADI_POS[2]], offset: [0.2, 0.3, 1.0], fov: 40 })),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );

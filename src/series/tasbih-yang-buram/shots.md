@@ -9,7 +9,7 @@
 
 | Zona | Isi | Shot |
 |------|-----|------|
-| Z1 Ruang tengah | Tikar, meja kecil, Ayah + Adi duduk | S1–S3, S10–S12 |
+| Z1 Ruang tengah | Tikar, meja kecil, Ayah + Adi duduk | S1–S3, S10–S12, S22–S27 |
 | Z2 Meja tasbih + lampu | Meja kecil sudut kamar, lampu di atas, tasbih | S6–S9, S11–S12, S28–S29 |
 | Z3 Dinding surat | Amplop + kertas tunggakan tertempel, dinding barat | S13–S14 |
 | Z4 Pintu / teras | Pintu depan, Kang Udin masuk, Bu Ratna di ambang | S16–S21 |
@@ -41,10 +41,10 @@
 | S19 | 1347–1429 | 2,7 | L11b | Z4 | kang_udin | speakerCloseShot, dist 1,85, fov 38, side +1,0 — tighter CU, menatap penonton langsung | dissolve 8f (subjek sama) |
 | S20 | 1429–1496 | 2,2 | L12a | Z4 | bu_ratna | driftCam medium dari barat-daya, pos [0.6,1.5,4.0] look [2.0,1.3,1.8], fov 48 — Bu Ratna di ambang pintu | dissolve 12f |
 | S21 | 1496–1564 | 2,3 | L12b | Z4 | bu_ratna | speakerCloseShot, dist 1,85, fov 38, side −1,0 — tighter CU, dagu terangkat mengejek | dissolve 8f (subjek sama) |
-| S22 | 1564–1644 | 2,7 | L13 recall | Z1 | adi | driftCam tilt-down baju BIRU Adi, pos [0.9,1.4,0.6] look [0.0,0.9,−1.2], fov 44 — biru memenuhi frame bawah | dissolve 12f |
-| S23 | 1644–1694 | 1,7 | L14a | Z1 | adi | speakerCloseShot, dist 1,55, fov 34, headHeight 1,1 — Adi MCU "Baju biru." | dissolve 12f |
-| S24 | 1694–1744 | 1,7 | L14b | Z1 | adi | driftCam wider, pos [1.4,1.5,0.8] look [0.0,1.0,−1.2], fov 48 — Adi menunjuk bajunya | dissolve 8f (subjek sama) |
-| S25 | 1744–1861 | 3,9 | L15 | Z4 | foto_warga | macroInsertShot layar HP Kang Udin, offset [0.2,0.3,1.0], fov 40 — foto Adi berbaju biru | dissolve 12f |
+| S22 | 1564–1644 | 2,7 | L13 (v6 BARU) | Z1 | adi | driftCam medium shot Adi menatap tasbih di tangannya, pos [0.9,1.4,0.6] look [0.0,0.9,−1.2], fov 44 — tasbih terlihat di bawah frame | dissolve 12f |
+| S23 | 1644–1694 | 1,7 | L14a (v6 BARU) | Z1 | adi | speakerCloseShot, dist 1,55, fov 34, headHeight 1,1 — Adi MCU "Aku harus buktiin sendiri." | dissolve 12f |
+| S24 | 1694–1744 | 1,7 | L14b (v6 BARU) | Z1 | adi | driftCam wider, pos [1.4,1.5,0.8] look [0.0,1.0,−1.2], fov 48 — Adi menggenggam tasbih | dissolve 8f (subjek sama) |
+| S25 | 1744–1861 | 3,9 | L15 (v6 BARU) | Z1 | tasbih | macroInsertShot tasbih di tangan Adi, target [ADI_POS, 0.85], offset [0.2,0.3,1.0], fov 40 — manik ujung tetap BURAM, tidak terbaca | dissolve 12f |
 | S26 | 1861–1913 | 1,7 | L16a | Z1 | adi | speakerCloseShot, dist 2,2, fov 40, headHeight 1,1, side +0,8 — Adi MCU celah 3 / CTA | dissolve 12f |
 | S27 | 1913–1965 | 1,7 | L16b | Z1+Z2 | adi | speakerCloseShot, dist 1,85, fov 38, side −1,0 — tighter CU, tasbih di tepi bawah frame | dissolve 8f (subjek sama) |
 | S28 | 1965–2025 | 2,0 | L17a | Z1+Z6 | adi | driftCam wide tiga orang, pos [1.8,1.6,2.4] look [−0.5,1.1,−1.2], fov 50 — Bu Ratna sudah pergi (pintu kosong) | dissolve 12f |
@@ -52,7 +52,7 @@
 
 ## Keluarga kamera (7 family — min 4 terpenuhi)
 
-1. **Macro** — S8 (tasbih), S9 (manik ujung), S25 (HP foto warga)
+1. **Macro** — S8 (tasbih), S9 (manik ujung), S25 (tasbih di tangan Adi — v6, macro HP foto DIHAPUS)
 2. **Speaker MCU** — S1, S2, S10, S13, S17, S23, S26 (S20 medium dari barat-daya, bukan MCU — lihat bawah)
 3. **Speaker CU tighter** — S3, S19, S21, S27
 4. **Wide interior** — S4, S15, S28
@@ -81,7 +81,7 @@ Shot terpanjang: S29 (4,6 dtk — freeze CTA dengan push-in kamera bergerak, buk
 - **S14:** teks surat TIDAK perlu terbaca (bukan teks layar) — amplop + kertas sebagai prop bertekstur.
 - **S16:** Kang Udin masuk ON-SCREEN lewat pintu (satu-satunya gerak masuk); langkah kaki ditunjukkan jelas.
 - **S20–S21:** Bu Ratna TIDAK menutupi Kang Udin — kamera dari sisi berlawanan; Kang Udin tidak ada di frame S20–S21 (dia di sisi lain pintu, OFF-SCREEN).
-- **S22:** baju BIRU Adi harus memenuhi frame bawah dengan jelas — ini BUKTI visual (bantahan "baju merah").
-- **S25:** layar HP menampilkan foto Adi berbaju biru (foto warga) — foto harus terbaca sebagai foto, bukan layar kosong/putih.
+- **S22:** Adi menatap tasbih di tangannya — tasbih harus terlihat di bawah frame (v6: tilt-down ke baju + recall "warna apa" DIHAPUS; baju biru hanya kostum kontinuitas Ep1, tidak diungkit).
+- **S25:** macro tasbih di genggaman Adi — manik ujung tetap BURAM, tidak terbaca (v6: macro HP foto warga DIHAPUS — tidak ada foto di dalam cerita; world agent hapus prop hp_foto_warga + staging HP).
 - **S28:** Bu Ratna sudah pergi — keluar OFF-SCREEN selama dissolve S27→S28 (tidak ada teleport di dalam shot).
 - **S29:** last frame = tasbih buram di tangan Adi (tesis episode).

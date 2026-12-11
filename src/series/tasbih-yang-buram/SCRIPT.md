@@ -17,15 +17,16 @@
 4. **THEREFORE** narator membuka celah pertama: "Di bawah lampu, mungkin terbaca." — **BUT** jawaban itu ditunda ke episode berikut.
 5. **BUT** ayah menunjukkan surat pemilik kontrakan: mereka nunggak dua bulan — rumah ini terancam hilang.
 6. **THEREFORE** Kang Udin masuk dan membela: "Saya lihat Bu Ratna buka kotak itu." — **BUT** Bu Ratna mengejeknya sebagai mantan pemabuk: "Siapa yang mau percaya?"
-7. **BUT** klaim "baju merah" (saksi palsu) dibantah GAMBAR: baju Adi BIRU (S22–S24) + foto warga di HP Kang Udin (S25).
-8. **THEREFORE** Adi bertanya — dan pertanyaan itu jadi CTA episode: "Bukti apa yang harus aku cari selanjutnya?" — **BUT** sidang warga tinggal dua hari lagi, dan tasbih ini masih buram.
+7. **BUT** tasbih ini satu-satunya barang bukti yang Adi pegang — dan tasbih itu diam saja, tidak bisa bicara.
+8. **THEREFORE** Adi memutuskan membuktikan sendiri: "Aku harus buktiin sendiri."
+9. **THEREFORE** Adi bertanya — dan pertanyaan itu jadi CTA episode: "Bukti apa yang harus aku cari selanjutnya?" — **BUT** sidang warga tinggal dua hari lagi, dan tasbih ini masih buram.
 
 ## Pertanyaan misteri (satu kalimat)
 
 **"Siapa yang ambil uang kotak amal musala — dan huruf apa yang buram di tasbih itu?"**
 
 - **Jawaban (TIDAK diungkap di episode ini):** inisial R milik Bu Ratna — hurufnya masih buram; pembacaan di bawah lampu adalah janji episode berikut.
-- **Yang DIBANTAH di episode ini:** klaim "baju merah" (saksi palsu) — dibantah visual S22 (baju biru) + S25 (foto warga).
+- **Yang DIBANTAH di episode ini:** TIDAK ADA tebakan yang dibantah tuntas di episode ini. Bantahan saksi palsu (soal WAKTU, bukan baju) terjadi di Ep4 — flashback 1 detik Adi biru vs saksi palsu, tanpa narator, tanpa teks, tanpa pertanyaan. Di sini penonton hanya MELIHAT clue-nya: tasbih buram (S8 macro tanpa kata + S9) + tasbih di bawah lampu (S12) + tasbih di genggaman Adi (S25 macro).
 - **Misteri yang TIDAK dijawab (jembatan serial):** siapa yang bisa dipercaya — Kang Udin si mantan pemabuk, atau Bu Ratna si bendahara dermawan? (dijawab bertahap Ep3–Ep10; sidang final Ep10).
 
 ## Information ledger (siapa tahu apa, kapan)
@@ -39,7 +40,7 @@
 | 5 | Kontrakan nunggak 2 bulan (surat pemilik kontrakan) | Ayah (+ penonton) | S13–S14 (L8) |
 | 6 | Kang Udin melihat Bu Ratna buka kotak amal | Kang Udin (+ penonton) | S18–S19 (L11, celah 2) |
 | 7 | Bu Ratna mengejek Kang Udin mantan pemabuk | Semua | S20–S21 (L12) |
-| 8 | Baju Adi BIRU (bukan merah) — recall Ep1 + foto warga | Penonton MELIHAT dulu (S22), Adi mengucap (S23–S24), foto warga (S25) | S22–S25 (L13–L15) |
+| 8 | Tasbih satu-satunya barang bukti Adi; Adi bertekad membuktikan sendiri | Adi (+ penonton) | S22–S25 (L13–L15) |
 | 9 | Sidang warga tinggal 2 hari lagi; tasbih masih buram | Semua | S28–S29 (L17) |
 
 Aturan ledger: tidak ada fakta baru di CTA (L16 hanya menunjuk bukti yang sudah ada: tasbih buram + kesaksian Kang Udin + baju biru). Narator TIDAK membacakan deduksi penonton di line mana pun (diaudit di bawah).
@@ -62,9 +63,9 @@ Hitungan kata: kata biasa, TIDAK termasuk audio tag dalam kurung siku (`[sighs]`
 | L10 | KANG UDIN (id_male_warm, v3) | Adi nggak bohong. Saya yang lihat sendiri, dari jendela musala. | 10 |
 | L11 | KANG UDIN (id_male_warm, v3) — CELAH 2 | Saya lihat Bu Ratna buka kotak itu. Kalian percaya sama saya nggak? | 12 |
 | L12 | BU RATNA (id_female_ratna, v3) | [snorts] Kang Udin? Mantan pemabuk itu? Siapa yang mau percaya? | 9 |
-| L13 | NARATOR (id_male_doc, v3) — RECALL Ep1 (pengecualian yang dibolehkan) | Baju Adi di episode 1 warna apa ya? | 8 |
-| L14 | ADI (id_male_casual, v3) | Baju biru. Aku pakai baju biru kemarin. | 7 |
-| L15 | NARATOR (id_male_doc, v3) | Ada yang bilang bajunya merah. Tapi foto warga menunjukkan biru. | 10 |
+| L13 | NARATOR (id_male_doc, v3) — v6 BARU | Yang Adi pegang sekarang cuma tasbih buram ini. | 8 |
+| L14 | ADI (id_male_casual, v3) — v6 BARU | Aku harus buktiin sendiri. Aku nggak mau kita diusir. | 9 |
+| L15 | NARATOR (id_male_doc, v3) — CELAH 3 (v6 BARU) | Tapi mulainya dari mana? Tasbih ini diam saja. | 8 |
 | L16 | ADI (id_male_casual, v3) — CELAH 3 / CTA | [sighs] Bukti apa yang harus aku cari selanjutnya? | 7 |
 | L17 | NARATOR (id_male_doc, v3) | Sidang warga tinggal dua hari lagi. Tasbih ini masih buram. | 10 |
 | **TOTAL** | | **17 line** | **150 kata** |
@@ -75,14 +76,16 @@ Narator TIDAK membacakan deduksi penonton — hasil audit per line narator (L3, 
 
 - "kok...?" — tidak ada. "berarti..." — tidak ada. "ternyata..." — tidak ada. "kalian sadar nggak...?" — tidak ada. "ini artinya..." — tidak ada.
 - L9 ("Kontrakan ini sempit. Dindingnya gelap, lantainya dingin.") SENGAJA hanya deskripsi fakta visual — kesimpulan "rumah terancam hilang" TIDAK diucapkan narator; ia dibiarkan terbaca dari gambar (S15) + surat (L8). Ini makna tersiratnya, bukan narasi.
-- L15 ("Ada yang bilang bajunya merah. Tapi foto warga menunjukkan biru.") SENGAJA dua fakta berdampingan tanpa kata "palsu"/"bohong" — penonton yang menyimpulkan; gambar (S22, S25) yang membantah.
-- L13 adalah pertanyaan recall episode lalu yang secara eksplisit DIBOLEHKAN pengecualian TUNING v5.
+- L13 (v6 BARU, "Yang Adi pegang sekarang cuma tasbih buram ini.") SENGAJA hanya fakta — tasbih satu-satunya barang bukti fisik; kesaksian Kang Udin (L10–L11) tidak disebut "bukti" di sini karena yang Adi pegang adalah bendanya.
+- L15 (v6 BARU, "Tapi mulainya dari mana? Tasbih ini diam saja.") SENGAJA pertanyaan terbuka + fakta visual — bukan deduksi; penonton yang menebak langkah awal Adi.
+- v6: pertanyaan recall "Baju Adi di episode 1 warna apa ya?" (L13 lama) + jawaban "Baju biru" (L14 lama) + "foto warga menunjukkan biru" (L15 lama) DIHAPUS — recall bukan di Ep2; bukti baju hanya visual Ep1, jangan diungkit; tidak ada foto di dalam cerita.
 
-### 3 celah kontribusi penonton (kalimat voice persis)
+### 4 celah kontribusi penonton (kalimat voice persis)
 
 1. **Narator (v3 id_male_doc), L7:** "Huruf di tasbih ini buram. Di bawah lampu, mungkin terbaca." — fakta + celah terbuka; penonton diajak membayangkan/menebak hurufnya sebelum episode berikut.
 2. **Kang Udin (id_male_warm), L11:** "Saya lihat Bu Ratna buka kotak itu. Kalian percaya sama saya nggak?" — soal kepercayaan; penonton diminta memihak: percaya mantan pemabuk, atau bendahara dermawan?
-3. **Adi (id_male_casual), L16:** "Bukti apa yang harus aku cari selanjutnya?" — CTA episode; penonton diminta mengusulkan bukti berikutnya di komentar.
+3. **Narator (v3 id_male_doc), L15 (v6 BARU):** "Tapi mulainya dari mana? Tasbih ini diam saja." — tebak langkah awal Adi; penonton diminta menebak bukti/langkah berikutnya sebelum CTA.
+4. **Adi (id_male_casual), L16:** "Bukti apa yang harus aku cari selanjutnya?" — CTA episode; penonton diminta mengusulkan bukti berikutnya di komentar.
 
 ## Beat map (18 beat, 29 shot)
 
@@ -101,9 +104,9 @@ Narator TIDAK membacakan deduksi penonton — hasil audit per line narator (L3, 
 | 11 | S16–S17 | 36,4–42,2 | L10 | Kang Udin masuk lewat pintu: "Adi nggak bohong. Saya yang lihat sendiri, dari jendela musala." |
 | 12 | S18–S19 | 42,2–47,6 | L11 | CELAH 2 (Kang Udin): "Saya lihat Bu Ratna buka kotak itu. Kalian percaya sama saya nggak?" |
 | 13 | S20–S21 | 47,6–52,1 | L12 | Bu Ratna [snorts]: "Kang Udin? Mantan pemabuk itu? Siapa yang mau percaya?" |
-| 14 | S22 | 52,1–54,8 | L13 | RECALL (narator): "Baju Adi di episode 1 warna apa ya?" — kamera turun ke baju BIRU |
-| 15 | S23–S24 | 54,8–58,1 | L14 | Adi: "Baju biru. Aku pakai baju biru kemarin." — menunjuk bajunya |
-| 16 | S25 | 58,1–62,0 | L15 | Narator VO: "Ada yang bilang bajunya merah. Tapi foto warga menunjukkan biru." — macro HP foto warga |
+| 14 | S22 | 52,1–54,8 | L13 | Narator VO (v6 BARU): "Yang Adi pegang sekarang cuma tasbih buram ini." — medium shot Adi menatap tasbih di tangannya |
+| 15 | S23–S24 | 54,8–58,1 | L14 | Adi (v6 BARU): "Aku harus buktiin sendiri. Aku nggak mau kita diusir." — MCU lalu wider, Adi menggenggam tasbih |
+| 16 | S25 | 58,1–62,0 | L15 | Narator VO (v6 BARU): "Tapi mulainya dari mana? Tasbih ini diam saja." — macro tasbih di genggaman Adi |
 | 17 | S26–S27 | 62,0–65,5 | L16 | CELAH 3 / CTA (Adi): "Bukti apa yang harus aku cari selanjutnya?" |
 | 18 | S28–S29 | 65,5–71,9 | L17 + freeze | Narator VO: "Sidang warga tinggal dua hari lagi. Tasbih ini masih buram." + freeze push-in tasbih 2,5 dtk tanpa kata |
 
@@ -119,17 +122,17 @@ Ayah meletakkan amplop di meja. Surat dari pemilik kontrakan. Mereka nunggak dua
 
 Bu Ratna muncul di ambang pintu dan tertawa kecil. "Kang Udin? Mantan pemabuk itu? Siapa yang mau percaya?"
 
-Tapi ada yang tidak cocok. Baju Adi di episode 1 warna apa? Biru. Adi memakainya kemarin. Ada yang bilang bajunya merah — foto warga menunjukkan biru. Dan tasbih di tangan Adi masih buram, sementara sidang warga tinggal dua hari lagi.
+Tasbih ini satu-satunya barang bukti yang Adi pegang. "Aku harus buktiin sendiri," kata Adi. "Aku nggak mau kita diusir." Tapi mulainya dari mana? Tasbih ini diam saja. Dan tasbih di tangan Adi masih buram, sementara sidang warga tinggal dua hari lagi.
 
 "Bukti apa yang harus aku cari selanjutnya?"
 
-## Durasi riil (Fase 2 — retime.json, words.json restitched)
+## Durasi riil (Fase 2 — retime.json, words.json restitched; v6 RETIME ULANG DIPERLUKAN)
 
-- Narator v3 (67 kata): L3, L5, L7, L9, L13, L15, L17 — kata terakhir berakhir 69,37 dtk (f2081)
-- Dialog v3 (83 kata): L1, L2, L4, L6, L8, L10, L11, L12, L14, L16
+- Narator v3 (65 kata, v6): L3, L5, L7, L9, L13, L15, L17 — L13/L15 BARU (8+8 kata, dulu 8+10)
+- Dialog v3 (85 kata, v6): L1, L2, L4, L6, L8, L10, L11, L12, L14, L16 — L14 BARU (9 kata, dulu 7)
 - Keheningan visual sengaja: macro tasbih 2,5 + freeze CTA 2,5 + jeda base antar-line 16×0,3: ≈ 9,8 dtk
-- **Total riil: 71,87 dtk (2156f)** — dalam band brief 60–90 dtk; target ~72 dtk tercapai (voice mentah 65,22 dtk lebih cepat dari estimasi Fase 1).
-- **WPS riil: 150 / 71,87 = 2,09** (gate 2,3) — lihat `[ACTING_WPS_WAIVER]` di story.ts (preseden penutup 1,73).
+- **Total: 71,87 dtk (2156f) DIPERTAHANKAN sampai retime riil** — dalam band brief 60–90 dtk; jumlah kata tetap 150 (L13–L15 baru = 25 kata, sama dengan yang lama), jadi durasi estimasi tidak berubah. Voice agent WAJIB regenerate L13–L15 + retime words.json (voice.wav + words.json lama masih berisi line lama — JANGAN dipakai).
+- **WPS: 150 / 71,87 = 2,09** (gate 2,3) — lihat `[ACTING_WPS_WAIVER]` di story.ts (preseden penutup 1,73).
 
 ## Catatan suara & casting
 
