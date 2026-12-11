@@ -1,0 +1,450 @@
+{
+  "version": "1.0.0",
+  "_doc": "Paper-world SCORE (MASTER_PLAN 6.3, phase 7b): music made by the system from data, never hand-written per video. Chain: tale (config/paper_map.json pin) -> its region -> the region's instrument palette + scale (regions, fallback islands) -> the tale's theme (tales[id].theme, else generated deterministically from the tale id inside the scale) -> the arc (intensity per frame: anchors the scene resolves, nudged by mood energy) -> layers switch on by intensity -> tempo map so every cut lands on a beat. Engine: src/core/paperScore.ts (score sheet from the picture's plan) + scripts/paper_score.py (synthesis, CC0 by construction: our own physical/additive models; Indonesian instruments have ~0 CC0 recordings). Mixer: scripts/paper_sound_mix.py (score bus); gate: scripts/qa_paper_sound.py ([PAPER_NO_SCORE], [PAPER_SCORE_REGION_MISMATCH], [PAPER_CUT_OFF_BEAT], [PAPER_SCORE_ARC] + the reference bands of config/paper_quality.json audio). A new region/tale = new data here, no code.",
+  "tempo": {
+    "_doc": "bpm of each section between two cuts = the bpm nearest default_bpm that fits a whole number of beats (prefer a multiple of prefer_beats_multiple) inside band; cut_tolerance_frames = how far a cut may sit from a beat",
+    "default_bpm": 84,
+    "band": [
+      72,
+      100
+    ],
+    "prefer_beats_multiple": 2,
+    "beats_per_bar": 4,
+    "phrase_bars": 4,
+    "cut_tolerance_frames": 2
+  },
+  "arc": {
+    "_doc": "intensity 0..1 per frame. anchors come from the scene (travel: travel_arc, named plan events + dt seconds); mood_weight nudges by (mood energy - mood_pivot); smooth_s eases between anchors. level_db = level span of the score bus at intensity 0 -> 1 (the loudness arc the reference has: a valley, a peak at the climax). min_span_db / min_r: [PAPER_SCORE_ARC] (measured level per section must follow intensity).",
+    "mood_weight": 0.25,
+    "mood_pivot": 0.4,
+    "smooth_s": 0.6,
+    "level_db": [
+      -22,
+      0
+    ],
+    "min_span_db": 6,
+    "min_r": 0.6,
+    "travel_arc": [
+      {
+        "at": "start",
+        "i": 0.38,
+        "why": "berangkat: tema dongeng tujuan diperkenalkan pelan"
+      },
+      {
+        "at": "reveal",
+        "i": 0.62,
+        "why": "naik ke pemandangan laut: orkestra mengembang"
+      },
+      {
+        "at": "ta_cut",
+        "dt": -0.6,
+        "i": 0.8,
+        "why": "menembus awan ke tingkat bawah"
+      },
+      {
+        "at": "ta_cut",
+        "dt": 1.2,
+        "i": 0.55,
+        "why": "terbang rendah: denyut tetap jalan"
+      },
+      {
+        "at": "cut",
+        "dt": -1.4,
+        "i": 0.12,
+        "why": "hening sebelum tiba (lembah, napas sebelum klimaks)"
+      },
+      {
+        "at": "cut",
+        "dt": 0.3,
+        "i": 1.0,
+        "why": "tiba di dunia dongeng: klimaks, gong"
+      },
+      {
+        "at": "end",
+        "dt": -1.5,
+        "i": 0.7,
+        "why": "resolusi"
+      },
+      {
+        "at": "end",
+        "i": 0.5,
+        "why": "resolusi, tema terakhir"
+      }
+    ]
+  },
+  "layers": {
+    "_doc": "a layer plays where intensity >= on; gain_db at intensity 1 (the arc fades it in over fade_in intensity); pan = stereo place (-1 left .. 1 right); role = which palette slot plays it. The drone is always on (it carries the sub-bass and keeps the score tonal under the quiet valley). width = how wide each struck note sounds (0 = a point at pan, 1 = as wide as a hall: the note plus a decorrelated copy in the side channel; the sustained drone and pad are wide by their own L/R detune and phase).",
+    "drone": {
+      "on": 0.0,
+      "fade_in": 0.0,
+      "gain_db": -1,
+      "pan": 0.0,
+      "role": "drone",
+      "width": 0.0
+    },
+    "melody": {
+      "on": 0.0,
+      "fade_in": 0.15,
+      "gain_db": -8,
+      "pan": -0.25,
+      "role": "lead",
+      "width": 0.6
+    },
+    "pulse": {
+      "on": 0.3,
+      "fade_in": 0.15,
+      "gain_db": -10,
+      "pan": 0.35,
+      "role": "pulse",
+      "width": 0.6
+    },
+    "strings": {
+      "on": 0.45,
+      "fade_in": 0.2,
+      "gain_db": -9,
+      "pan": 0.0,
+      "role": "pad",
+      "width": 0.0
+    },
+    "ostinato": {
+      "on": 0.5,
+      "fade_in": 0.15,
+      "gain_db": -14,
+      "pan": 0.6,
+      "role": "elaboration",
+      "width": 0.7
+    },
+    "hand_drum": {
+      "on": 0.45,
+      "fade_in": 0.15,
+      "gain_db": -11,
+      "pan": -0.45,
+      "role": "hand_drum",
+      "width": 0.5
+    },
+    "low_drum": {
+      "on": 0.55,
+      "fade_in": 0.2,
+      "gain_db": -7,
+      "pan": 0.0,
+      "role": "low_drum",
+      "width": 0.7
+    },
+    "double": {
+      "on": 0.75,
+      "fade_in": 0.1,
+      "gain_db": -12,
+      "pan": 0.45,
+      "role": "lead2",
+      "width": 0.7
+    },
+    "gong": {
+      "on": 0.0,
+      "fade_in": 0.0,
+      "gain_db": -9,
+      "pan": 0.1,
+      "role": "gong",
+      "width": 0.9
+    }
+  },
+  "space": {
+    "_doc": "stereo hall of the score bus (an open pendopo / a big paper sky): rt60 s, wet share, L/R decorrelated; drone_phase_deg = L/R phase offset of the drone (its sub-bass is wide like a hall, not a mono point); decor_ms = length of the decorrelation filter that gives struck notes their width; sub_db = a pure sine an octave-band low (40-80 Hz) under the drone: the film-score floor the reference has (46 % of its energy is 20-80 Hz)",
+    "rt60": 2.2,
+    "wet": 0.3,
+    "width_detune_hz": 0.7,
+    "drone_phase_deg": 90,
+    "decor_ms": 18,
+    "sub_db": -3
+  },
+  "scales": {
+    "_doc": "cents from the tonic; Javanese sets from scripts/audio_core/gamelan_synth.py (one tuning set; real gamelans vary)",
+    "slendro": [
+      0,
+      231,
+      474,
+      717,
+      955
+    ],
+    "pelog": [
+      0,
+      120,
+      258,
+      539,
+      675,
+      785,
+      943
+    ],
+    "pelog_selisir": [
+      0,
+      120,
+      258,
+      675,
+      785
+    ],
+    "degung": [
+      0,
+      120,
+      400,
+      700,
+      800
+    ],
+    "minang": [
+      0,
+      200,
+      400,
+      700,
+      900
+    ],
+    "batak": [
+      0,
+      200,
+      400,
+      700,
+      900
+    ],
+    "melayu": [
+      0,
+      200,
+      300,
+      500,
+      700,
+      800,
+      1000
+    ],
+    "dayak": [
+      0,
+      200,
+      500,
+      700,
+      900
+    ],
+    "diatonic": [
+      0,
+      200,
+      400,
+      500,
+      700,
+      900,
+      1100
+    ],
+    "tifa": [
+      0,
+      300,
+      500,
+      700,
+      1000
+    ]
+  },
+  "regions": {
+    "_doc": "palette per map region (config/paper_map.json regions). lead/lead2/pulse/elaboration/hand_drum/low_drum/gong/drone/pad = instrument ids of scripts/paper_score.py INSTRUMENTS. base_hz = tonic of the lead register; the drone sits 2-3 octaves under it.",
+    "jawa_tengah": {
+      "label": "gamelan Jawa",
+      "scale": "slendro",
+      "base_hz": 290,
+      "lead": "suling",
+      "lead2": "saron",
+      "pulse": "kenong",
+      "elaboration": "bonang",
+      "hand_drum": "kendang",
+      "low_drum": "bedug",
+      "gong": "gong_ageng",
+      "drone": "drone_gong",
+      "pad": "strings"
+    },
+    "jawa_timur": {
+      "label": "gamelan Jawa Timuran",
+      "scale": "pelog",
+      "base_hz": 300,
+      "lead": "suling",
+      "lead2": "saron",
+      "pulse": "kenong",
+      "elaboration": "bonang",
+      "hand_drum": "kendang",
+      "low_drum": "bedug",
+      "gong": "gong_ageng",
+      "drone": "drone_gong",
+      "pad": "strings"
+    },
+    "jawa_barat": {
+      "label": "degung + angklung Sunda",
+      "scale": "degung",
+      "base_hz": 310,
+      "lead": "suling",
+      "lead2": "angklung",
+      "pulse": "kenong",
+      "elaboration": "angklung",
+      "hand_drum": "kendang",
+      "low_drum": "bedug",
+      "gong": "gong_ageng",
+      "drone": "drone_gong",
+      "pad": "strings"
+    },
+    "sumatra_barat": {
+      "label": "talempong + saluang Minang",
+      "scale": "minang",
+      "base_hz": 330,
+      "lead": "saluang",
+      "lead2": "talempong",
+      "pulse": "talempong",
+      "elaboration": "talempong",
+      "hand_drum": "gendang",
+      "low_drum": "tambua",
+      "gong": "gong_ageng",
+      "drone": "drone_strings",
+      "pad": "strings"
+    },
+    "sumatra_utara": {
+      "label": "gondang Batak",
+      "scale": "batak",
+      "base_hz": 320,
+      "lead": "sarune",
+      "lead2": "talempong",
+      "pulse": "ogung",
+      "elaboration": "taganing",
+      "hand_drum": "taganing",
+      "low_drum": "gordang",
+      "gong": "gong_ageng",
+      "drone": "drone_strings",
+      "pad": "strings"
+    },
+    "sumatra_selatan": {
+      "label": "Melayu: gambus + gendang",
+      "scale": "melayu",
+      "base_hz": 300,
+      "lead": "suling",
+      "lead2": "gambus",
+      "pulse": "gambus",
+      "elaboration": "gambus",
+      "hand_drum": "gendang",
+      "low_drum": "tambua",
+      "gong": "gong_ageng",
+      "drone": "drone_strings",
+      "pad": "strings"
+    },
+    "bali_nusa_tenggara": {
+      "label": "gong kebyar Bali + sasando",
+      "scale": "pelog_selisir",
+      "base_hz": 300,
+      "lead": "suling",
+      "lead2": "sasando",
+      "pulse": "kenong",
+      "elaboration": "reyong",
+      "hand_drum": "kendang",
+      "low_drum": "bedug",
+      "gong": "gong_ageng",
+      "drone": "drone_gong",
+      "pad": "strings"
+    },
+    "kalimantan": {
+      "label": "sape' Dayak",
+      "scale": "dayak",
+      "base_hz": 280,
+      "lead": "sape",
+      "lead2": "suling",
+      "pulse": "kenong",
+      "elaboration": "sape",
+      "hand_drum": "gendang",
+      "low_drum": "tambua",
+      "gong": "gong_ageng",
+      "drone": "drone_strings",
+      "pad": "strings"
+    },
+    "sulawesi": {
+      "label": "kolintang Minahasa",
+      "scale": "diatonic",
+      "base_hz": 290,
+      "lead": "suling",
+      "lead2": "kolintang",
+      "pulse": "kolintang",
+      "elaboration": "kolintang",
+      "hand_drum": "gendang",
+      "low_drum": "tambua",
+      "gong": "gong_ageng",
+      "drone": "drone_strings",
+      "pad": "strings"
+    },
+    "maluku": {
+      "label": "totobuang + tifa Maluku",
+      "scale": "tifa",
+      "base_hz": 300,
+      "lead": "suling",
+      "lead2": "talempong",
+      "pulse": "talempong",
+      "elaboration": "talempong",
+      "hand_drum": "tifa",
+      "low_drum": "tifa_besar",
+      "gong": "gong_ageng",
+      "drone": "drone_strings",
+      "pad": "strings"
+    },
+    "papua": {
+      "label": "tifa Papua",
+      "scale": "tifa",
+      "base_hz": 280,
+      "lead": "suling",
+      "lead2": "kolintang",
+      "pulse": "tifa",
+      "elaboration": "tifa",
+      "hand_drum": "tifa",
+      "low_drum": "tifa_besar",
+      "gong": "gong_ageng",
+      "drone": "drone_strings",
+      "pad": "strings"
+    }
+  },
+  "islands": {
+    "_doc": "fallback palette when a region is not listed above (a new region gets its island's sound until it gets its own)",
+    "sumatra": "sumatra_barat",
+    "jawa": "jawa_tengah",
+    "bali": "bali_nusa_tenggara",
+    "kalimantan": "kalimantan",
+    "sulawesi": "sulawesi",
+    "seram": "maluku",
+    "papua": "papua",
+    "_default": "jawa_tengah"
+  },
+  "tales": {
+    "_doc": "optional per-tale theme (scale degrees, 0 = tonic, negative = below; one note per half beat, 16 = two bars). A tale with no entry gets a theme generated from its id inside its region's scale (deterministic). region_reason: allow a palette other than the tale's region (else [PAPER_SCORE_REGION_MISMATCH]).",
+    "malin_kundang": {
+      "theme": [
+        0,
+        2,
+        3,
+        4,
+        3,
+        2,
+        1,
+        0,
+        1,
+        2,
+        4,
+        5,
+        4,
+        2,
+        1,
+        0
+      ],
+      "why": "lagu ibu yang menunggu di pantai: naik penuh harap, turun pulang ke tonika"
+    }
+  },
+  "self_test_tale": "malin_kundang",
+  "winds": {
+    "_doc": "bamboo flutes: vibrato rate, breath = air noise share (RMS, riding the tone's envelope), the breath's band. Kept low: the score must read tonal (reference flatness 0.023; [PAPER_NO_SCORE] fails above 3x).",
+    "suling": {
+      "vib_hz": 5.2,
+      "breath": 0.06,
+      "band_hz": [
+        900,
+        4500
+      ]
+    },
+    "saluang": {
+      "vib_hz": 4.4,
+      "breath": 0.09,
+      "band_hz": [
+        600,
+        3200
+      ]
+    }
+  }
+}

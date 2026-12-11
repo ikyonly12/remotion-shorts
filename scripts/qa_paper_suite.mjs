@@ -36,6 +36,9 @@ const tasks = [
 
 if (!wantQuick) {
   tasks.push({ name: "paper_opt_quality_selftest", cmd: "python", args: ["scripts/qa_paper_opt_quality.py", "--self-test"] });
+  // phase 7b exit: the travel fixture's cue sheet (with its score) -> the mix -> qa_paper_sound (no-score, region,
+  // cut-on-beat, arc, sub-bass, stereo, dynamic range against the reference bands). Audio only, no render.
+  tasks.push({ name: "paper_sound_chain", cmd: "python", args: ["scripts/qa_paper_sound.py", "--chain", "travel"] });
 }
 if (wantSelfTests) {
   tasks.push(
@@ -47,6 +50,8 @@ if (wantSelfTests) {
     { name: "paper_mood_selftest", cmd: process.execPath, args: ["scripts/qa_paper_mood.mjs", "--self-test"] },
     { name: "paper_phase_selftest", cmd: process.execPath, args: ["scripts/qa_paper_phase.mjs", "--self-test"] },
     { name: "paper_travel_selftest", cmd: process.execPath, args: ["scripts/qa_paper_travel.mjs", "--self-test"] },
+    { name: "paper_sound_selftest", cmd: "python", args: ["scripts/qa_paper_sound.py", "--self-test"] },
+    { name: "paper_score_selftest", cmd: "python", args: ["scripts/paper_score.py", "--self-test"] },
   );
 }
 

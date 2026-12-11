@@ -6,6 +6,20 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 14:12 WIB — Paper world fase 7b: skor musik dari data + SFX dunia + gate suara (audio saja, tanpa render)
+
+- HEAD at writing: `d2bb087`
+
+Fase 7b (iky 2026-12-11 11:21 WIB: bagi tugas fase lain; Override disetujui iky untuk sistem paper world; target: sistem dinamis tanpa hardcode).
+- Baru: config/paper_score.json (11 palet wilayah: instrumen, tangga nada, base_hz; tema per dongeng, sisanya dibangkitkan dari id; layer per intensitas; arc travel; tempo), src/core/paperScore.ts (buildScoreSheet, fitBeats: tiap potongan = batas seksi tempo sehingga jatuh di ketukan, travelScoreInput), scripts/paper_score.py (synth instrumen Nusantara CC0: suling/saluang/sarune, talempong, kolintang, sasando, sape', reyong, ogung, taganing, gordang, tifa, bedug, drone + sub lebar; --bank sea_waves + volcano_rumble; --self-test).
+- paperSound.ts + paperTravelSound.ts melampirkan `score` di cue sheet (CueInput dapat `tale`/`region`/`seed` opsional). Travel: ombak dari porsi laut di frame (raycast ke bidang peta + onLand, makin keras makin rendah), gemuruh gunung api di frame dan dekat; [PAPER_TRAVEL_SFX_WORLD]. config/paper_sound.json: id baru, blok `score` (rms_db, music_bed_db, world_db, duck_db) dan `travel_world`.
+- paper_sound_mix.py: bus skor, bed musik (mus_*) turun di bawah skor, bed/tekstur dunia world_db di bawahnya, laporan `media` (rumus sama dengan ref_scan.audio_stats) + `score_arc`.
+- qa_paper_sound.py: [PAPER_NO_SCORE] [PAPER_SCORE_REGION_MISMATCH] [PAPER_CUT_OFF_BEAT] [PAPER_SCORE_ARC] + band referensi audio (I1-I4, I6) di laporan mix; `--chain [travel|C]`. qa_paper_suite: paper_sound_chain + self-test sound/score.
+- Hasil fixture travel: kerataan 0,319 -> 0,059 (ref 0,023, batas 3x), sub-bass 7 % -> 38 % (min 32 %), side/mid -1,2 dB, rentang 10,8 dB, arc skor r 0,82 / 11,9 dB, 3 potongan di ketukan (81-84 bpm), qa_paper_media --audio PASS. Fixture C: PASS (sub-bass 69 %, arc r 0,91).
+- Verifikasi: tsc bersih (di luar src/series lama), eslint 3 file bersih, qa_paper_sound --self-test 18/18, paper_score --self-test PASS, suite --self-tests 18/20 (gagal = paper_travel [PAPER_DEPTH_LAYERS] milik fase 5a/5b dan opt_quality butuh cv2 di sandbox, keduanya gagal juga tanpa perubahan ini).
+- Tidak dikerjakan: baris 7b di MASTER_PLAN (terkunci paper-shot-8), sinkron template skill (.agents, mirror sudah drift banyak sebelum ini), current_phase tidak diubah. Belum didengar telinga manusia: kualitas musikal perlu penilaian iky.
+- Lesson L-CLA-026. Lock paper-sound-7b dilepas dengan push ini.
+
 ## 2026-12-11 14:10 WIB — paper fase 6: mesin tokoh + gate + lembar varian (f734065)
 
 - HEAD at writing: `f734065`
