@@ -338,14 +338,10 @@ export const ANAK_LAIN_POS: [number, number, number] = [1.6, 0, -7.0];
 // v6: Kang Udin MUNCUL (tanpa line) — berdiri di ujung gang selatan,
 // menunduk, lalu pergi (S20–S23). Diamnya = beat gagalnya usaha 1.
 export const KANG_UDIN_POS: [number, number, number] = [0, 0, -3.5];
-// v6: HP_POS/WARGA_POS USANG — gambar HP dihapus dari cerita; story
-// sudah tidak memakai konstanta ini. World agent: hapus prop HP/gambar
-// dari world.ts + konstanta ini bila tidak dipakai file lain.
-export const WARGA_POS: [number, number, number] = [-1.6, 0, -8.5];
-export const HP_POS: [number, number, number] = [-1.6, 1.2, -8.5];
-// v6: posisi flashback S19 — PLACEHOLDER. Flashback = replay visual
-// Ep1 (Adi biru di musala, dekat kotak amal). World agent tentukan
-// staging flashback final + sesuaikan posisi ini dan focus DOF S19.
+// v6: posisi flashback S19 — Adi berdiri di [0, 0, -8,5] di depan
+// dinding musala (grup musala_flashback, world.ts), kepala y ~1,15 =
+// focus DOF S19; kotak amal kayu di [0,75, 0,275, -9,4] di kanannya.
+// Replay visual Ep1 (Adi biru di musala, dekat kotak amal), 30f sunyi.
 export const FLASHBACK_ADI_POS: [number, number, number] = [0, 1.15, -8.5];
 export const SELOKAN_POS: [number, number, number] = [2.8, 0, -8.0];
 // FIX S25 (2026-12-11, MUS): x 2,6 -> 2,76 = tengah kanal selokan

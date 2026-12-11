@@ -18,7 +18,7 @@
 | S4 | 232–290 | 7,7–9,7 | Z1 | L3b | Adi | Speaker CU di pintu, dist 2,4, fov 42, headHeight 1,25 | dissolve 12f |
 | S5 | 290–377 | 9,7–12,6 | Z1 | L4a | Adi | Speaker MS memohon, dist 3,5, fov 42, sideOffset -0,3 | dissolve 12f |
 | S6 | 377–465 | 12,6–15,5 | Z1 | L4b | Adi | Speaker CU tighter, dist 1,85, fov 38, sideOffset 1,0 | dissolve 8f |
-| S7 | 465–536 | 15,5–17,9 | Z1 | L5a | Ibu saksi | Speaker MCU, dist 2,6, fov 42, headHeight 1,45, sideOffset -0,8 | dissolve 12f |
+| S7 | 465–536 | 15,5–17,9 | Z1 | L5a | Ibu saksi | Speaker MCU, dist 2,6, fov 42, headHeight 1,45, sideOffset +0,8 | dissolve 12f |
 | S8 | 536–607 | 17,9–20,2 | Z1 | L5b | Pintu + Adi | CU pintu tertutup pelan, tangan Adi turun, fov 44 | dissolve 12f |
 | S9 | 607–688 | 20,2–22,9 | Z1 | L6 | Adi | Speaker MS di depan pintu tertutup, dist 3,0, fov 46, kepala tertunduk | dissolve 12f |
 | S10 | 688–763 | 22,9–25,4 | Z3 | L7a | Anak saksi | Jendela rumah: anak mengintip dari balik gorden, fov 44 | dissolve 12f |

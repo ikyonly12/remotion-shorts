@@ -1,30 +1,26 @@
 // World Episode 4 season C "Saksi yang Dibungkam" (saksi-yang-dibungkam,
-// Fase 2, 2026-12-11) — GANG DEPAN RUMAH SAKSI, pagi. 1 set, 6 zona,
-// 28 shot, 2160f = 72,00 dtk. Adi mengetuk pintu rumah anak kecil saksi;
-// ibunya menarik anak itu masuk dan melarang ikut campur; Bu Ratna
-// menyuap anak lain untuk bersaksi palsu ("bajunya merah") — dibantah
-// foto HP warga (baju Adi BIRU); kerupuk Adi dibuang ke selokan di depan
-// matanya.
+// REGENERATE v6, 2026-12-11) — GANG DEPAN RUMAH SAKSI, pagi. 1 set, 6 zona
+// + 1 insert flashback musala, 29 shot, 2190f = 73,00 dtk. Adi mengetuk
+// pintu rumah anak kecil saksi; ibunya menarik anak itu masuk dan
+// melarang ikut campur; Bu Ratna menyuap anak lain untuk bersaksi palsu
+// — BOHONGNYA SOAL WAKTU (v6): anak itu bilang Adi di dekat kotak amal
+// jam setengah enam sore, padahal Adi jam itu masih jualan di warung;
+// Kang Udin LIHAT Adi di warung jam itu tapi BELUM BERANI bersaksi,
+// jadi warga percaya anak yang disuap dulu — USAHA 1 GAGAL. Flashback
+// SUNYI 1 detik (S19): Adi berbaju BIRU di musala kemarin sore (replay
+// visual Ep1), tanpa narator/teks/pertanyaan, sekali saja. TIDAK ADA
+// gambar bukti di episode ini (v6: prop HP/gambar DIHAPUS TOTAL);
+// kerupuk Adi dibuang ke selokan di depan matanya.
 //
-// KOREKSI TERUKUR Fase 2 (diukur replay seed 717830; story.ts TIDAK
-// diedit — lock story milik story-writer; koreksi diterapkan DI SINI
-// dan dilaporkan ke koordinator sebagai diff story.ts, lihat bawah):
+// KOREKSI TERUKUR Fase 2 (diukur replay seed 717830; story.ts SUDAH
+// nilai terukur — diselaraskan integrasi 2026-12-11):
 //   1. Rumah saksi = rumah generated b3 (x -8,35..-3,78, z -14,69..-9,65,
-//      muka timur x=-3,94, plinth y 0..0,30). Posisi story
-//      PINTU_SAKSI_POS / RUMAH_SAKSI_POS [-4,2, 0, -12,0] BERADA DI DALAM
-//      DINDING b3 — aktor di sana tidak terlihat. World menaruh pintu di
-//      muka timur x=-3,94, z=-12,17 (door keepout b3); ibu/anak saksi
-//      berdiri di x=-3,5 (ambang pintu, di depan muka). Diff story:
-//      PINTU_SAKSI_POS -> [-3,94, 0, -12,17]; RUMAH_SAKSI_POS sama;
-//      IBU_POS -> [-3,5, 0, -12,0]; ANAK_SAKSI_POS -> [-3,5, 0, -11,6].
-//   2. Jendela saksi story [-4,2, 1,5, -10,6] juga di dalam dinding —
-//      world menaruh frame jendela di x=-3,78 (depan muka), diff story:
-//      JENDELA_SAKSI_POS -> [-3,9, 1,5, -10,6].
-//   3. S5/S7: speakerCloseShot menaruh kamera di selatan pembicara
-//      (speakerX + sideOffset); sideOffset -0,8 menaruh kamera DI DALAM
-//      dinding utara b3 (z=-9,65). Diff story: S5 sideOffset -0,8 -> -0,3
-//      (kamera x -3,5, timur muka); S7 sideOffset -0,8 -> +0,8 (x -2,7).
-//      S2/S8/S10 look -> muka timur (x -3,94 / -3,9), bukan -4,2.
+//      muka timur x=-3,94, plinth y 0..0,30). Pintu di muka timur
+//      x=-3,94, z=-12,17 (door keepout b3); ibu/anak saksi berdiri di
+//      x=-3,5 (ambang pintu, di depan muka).
+//   2. Jendela saksi di muka timur b3 (frame x=-3,78, z=-10,6).
+//   3. S5/S7: sideOffset terukur (S5 -0,3, S7 +0,8) — kamera tidak di
+//      dalam dinding utara b3 (z=-9,65). S2/S8/S10 look -> muka timur.
 //   4. Selokan dipersempit ke x 2,56..2,96 (tepi timur 2,96 bersih 0,03 m
 //      dari muka b6 x=2,99); withDrainGutter tetap false — jangan ada
 //      selokan generated kedua di x=1,69.
@@ -32,18 +28,23 @@
 //      di [1,5, -6,0]; cermin di tikungan z=-8,67; kabel di atas y 3,05+.
 // ZERO SHAKE TOTAL: KICKS=[] di story.ts; world tidak menambah offset
 // kamera apa pun (kx=ky=0) — gate [SHAKE_ZERO].
-// LIGHT RAYS HANYA DARI ATAS: matahari pagi dari TIMUR (sunAz +90),
-// god rays menembus sela atap gang, TIDAK PERNAH dari tanah/bawah —
-// gate [LIGHT_ABOVE_ONLY]. Shaft eksplisit (ray_*) dari atas, ujung
-// bawah pudar di y>=0,20 — terlihat juga di close-up (residual ep 5).
+// LIGHT RAYS HANYA DARI ATAS (root fix 2026-12-11, user 08:03 WIB):
+// matahari pagi dari TIMUR (sunAz +90); 4 beam createLightBeam()
+// (open cone, opacity 0,10) dari sela atap gang ke lantai y=0 —
+// TIDAK ADA lagi PlaneGeometry shaft (gate [LIGHT_ABOVE_ONLY] FAIL
+// 4x sebelum regen ini). Built-in sunRays dimatikan (godRaysOpacity 0)
+// supaya sinar hanya dari 4 beam eksplisit yang terverifikasi gate.
+// Beam TIDAK PERNAH motong atap/dinding (ujung atas di udara terbuka
+// gang, x -2,54..2,40 di antara muka rumah).
 // TEKSTUR: semua objek terlihat bertekstur (pintu kayu, gorden, uang,
-// layar HP + foto, kerupuk, selokan, keranjang). Sandal Adi = jepit
-// karet BIRU Mint (GLB placeCC0Model, anak 0,15 m); fallback prosedural
-// biru hanya bila GLB tidak termuat (headless). JANGAN silver slide,
-// JANGAN 3DAssets Flip Flop Pair.
+// kerupuk, selokan, keranjang, dinding musala flashback + kotak amal).
+// Sandal Adi = jepit karet BIRU Mint (GLB placeCC0Model, anak 0,15 m);
+// fallback prosedural biru hanya bila GLB tidak termuat (headless).
+// JANGAN silver slide, JANGAN 3DAssets Flip Flop Pair.
 // MAKNA TERSIRAT: pintu yang ditutup di depan Adi = sistem yang menutup
-// telinga sebelum mendengar; foto di HP warga = kebenaran kecil yang
-// tersimpan di saku orang biasa. Musala HANYA di dalam foto HP (S20).
+// telinga sebelum mendengar; diamnya Kang Udin di ujung gang = kebenaran
+// yang sudah melihat tapi belum berani bersuara. Musala HANYA di dalam
+// flashback sunyi S19 (grup visual musala Ep1, 30f).
 // Anak saksi + anak lain TIDAK bicara — tidak ada lip-sync untuk mereka.
 import * as THREE from "three";
 import { LoadedAssets, preloadAssetPack } from "../../core/assets";
@@ -61,7 +62,7 @@ import {
 } from "../../core/cast";
 import { createMakeHero } from "../../core/hero";
 import { HeldProp } from "../../core/toon";
-import { createSkyRig, applyPBRShotLighting } from "../../core/worldHelpers";
+import { createSkyRig, applyPBRShotLighting, createLightBeam, updateLightBeam } from "../../core/worldHelpers";
 import { Cam, FPS, V3, clamp01 } from "../../core/camera";
 import { LightKey } from "../../core/lights";
 import { synthesizeMoodRecipe } from "../../core/sceneBlueprint";
@@ -78,12 +79,13 @@ import {
   ADI_GANG_POS,
   BU_RATNA_POS,
   ANAK_LAIN_POS,
-  WARGA_POS,
+  KANG_UDIN_POS,
+  FLASHBACK_ADI_POS,
 } from "./story";
 import {
   createPintuSaksi,
   createJendelaSaksi,
-  createHpFotoSaksi,
+  createMusalaFlashbackSet,
   createKeranjangKerupukSaksi,
   createUangJajan,
   createSelokan,
@@ -94,7 +96,6 @@ import {
   createSandalFallbackSaksi,
   createKesetPintu,
   KERANJANG_HELD_DRAW,
-  HP_HELD_DRAW,
   UANG_HELD_DRAW,
 } from "./props";
 
@@ -138,8 +139,8 @@ const PAGI = synthesizeMoodRecipe({
 // (penutup precedent: nama langit = nama cool light hasil roll).
 
 // ---------------------------------------------------------------- outfits ---
-// Adi = Ep1 persis (baju BIRU #1c5fa8 — kontinuitas; S20 foto HP
-// membuktikan biru vs klaim saksi palsu "merah").
+// Adi = Ep1 persis (baju BIRU #1c5fa8 — kontinuitas; S19 flashback
+// replay visual Ep1, Adi biru di musala).
 export const OUTFIT_ADI = {
   jacket: "#1c5fa8",
   collar: "#ffffff",
@@ -203,11 +204,13 @@ export const OUTFIT_ANAK_LAIN = {
   build: "kid" as const,
   gender: "male" as const,
 };
-// Warga (pemilik HP): bapak-bapak abu-biru.
-export const OUTFIT_WARGA = {
-  jacket: "#5a6b7a",
-  collar: "#e8e0cc",
-  pants: "#4a4038",
+// Kang Udin = Ep2 persis (jaket hijau zaitun #5a6b4a, stubble — duda
+// mantan pemabuk, satu-satunya pembela Adi; di episode ini TANPA line,
+// hanya berdiri diam di ujung gang S20–S23).
+export const OUTFIT_KANG_UDIN = {
+  jacket: "#5a6b4a",
+  collar: "#d8dcc8",
+  pants: "#3a3630",
   boots: "#2a2018",
   skin: "#c99067",
   hair: "#2a2018",
@@ -240,7 +243,9 @@ export function createSaksiYangDibungkamWorld(): StoryWorld {
   defineHeroProp("rumah_saksi", { kind: "house", shape: "house_grammar", colorHex: "#bcd7e3", heightM: 6.73, widthM: 4.8 });
   defineHeroProp("pintu_rumah_saksi", { kind: "door", shape: "plank_door", colorHex: "#6a4a2a", heightM: 2.1, widthM: 1.32 });
   defineHeroProp("jendela_rumah_saksi", { kind: "window", shape: "frame_curtain", colorHex: "#8a6a42", heightM: 1.15, widthM: 1.3 });
-  defineHeroProp("hp_foto_warga", { kind: "phone", shape: "slab_phone", colorHex: "#1c1c22", heightM: 0.15, widthM: 0.075 });
+  defineHeroProp("kotak_amal_musala", { kind: "prop", shape: "open wooden charity box, empty", colorHex: "#7a5a3a", heightM: 0.55, widthM: 0.4 });
+  defineHeroProp("dinding_musala_flashback", { kind: "prop", shape: "mosque wall panel with mihrab arch", colorHex: "#285741", heightM: 2.6, widthM: 2.8 });
+  defineHeroProp("sajadah_musala", { kind: "prop", shape: "prayer rug", colorHex: "#8a3b4a", heightM: 0.01, widthM: 1.8 });
   defineHeroProp("keranjang_kerupuk", { kind: "basket", shape: "woven_basket", colorHex: "#b08d55", heightM: 0.2, widthM: 0.28 });
   defineHeroProp("kerupuk_di_selokan", { kind: "food", shape: "cracker_disc", colorHex: "#f2d8a0", heightM: 0.008, widthM: 0.11 });
   defineHeroProp("selokan_timur", { kind: "drain", shape: "channel", colorHex: "#8a8578", heightM: 0.3, widthM: 0.4 });
@@ -395,13 +400,8 @@ export function createSaksiYangDibungkamWorld(): StoryWorld {
   }
   root.add(kerupukJatuh);
 
-  // ------------------------------------------------------------ HP + uang ---
-  // 3D HANYA macro: HP S20, uang S13. Shot lain versi 2D di tangan.
-  const hp3D = createHpFotoSaksi("saksi");
-  hp3D.position.set(-1.6, 1.35, -8.5);
-  hp3D.rotation.set(-0.35, 0.5, 0);
-  hp3D.name = "hp_foto_warga";
-  root.add(hp3D);
+  // ------------------------------------------------------------ uang 3D ---
+  // 3D HANYA macro S13. Shot lain versi 2D di tangan.
   const uang3D = createUangJajan("saksi");
   // Titik serah TEPAT di tengah kedua tangan (Bu Ratna [0,8, -6,5] ->
   // anak lain [1,6, -7,0]): SAMA dengan target macro S13 + DoF S13
@@ -443,7 +443,7 @@ export function createSaksiYangDibungkamWorld(): StoryWorld {
 
   // ------------------------------------------------- halaman depan (hero lot) ---
   // Lot pahlawan (kiri, z -3,5) didandani sebagai halaman depan rumah
-  // saksi: jemuran + pot — dressing jujur, tidak terlihat di 28 shot
+  // saksi: jemuran + pot — dressing jujur, tidak terlihat di 29 shot
   // (kamera semua menghadap utara/barat), tapi dunia terasa utuh.
   const yard = new THREE.Group();
   yard.name = "halaman_rumah_saksi";
@@ -485,29 +485,38 @@ export function createSaksiYangDibungkamWorld(): StoryWorld {
   }
   root.add(yard);
 
-  // ------------------------------------------------- god rays (dari ATAS) ---
+  // ------------------------------------------- light beams (dari ATAS) ---
   // Sinar pagi menembus sela atap gang (matahari timur, sunAz +90):
-  // shaft miring, atas di timur (x+), bawah di barat — ujung bawah
-  // pudar di y>=0,20. TIDAK PERNAH dari tanah. Terlihat juga di
-  // close-up (residual ep 5: god ray wajib ada di CU).
-  const rayGroup = new THREE.Group();
-  rayGroup.name = "god_rays_pagi";
-  for (const [rx, ry, rz, rw, rlen, rrotZ, rrotY] of [
-    [-0.6, 2.1, -10.5, 0.55, 3.4, -0.6, 0.15],
-    [0.6, 2.0, -8.0, 0.45, 3.2, -0.6, -0.1],
-    [-1.2, 2.2, -6.5, 0.4, 3.0, -0.55, 0.3],
-    [1.4, 2.1, -11.5, 0.5, 3.3, -0.65, -0.25],
-  ] as const) {
-    const shaft = new THREE.Mesh(
-      new THREE.PlaneGeometry(rw, rlen),
-      new THREE.MeshBasicMaterial({ color: "#ffcf9a", transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
-    );
-    shaft.position.set(rx, ry, rz);
-    shaft.rotation.set(0, rrotY, rrotZ);
-    shaft.name = "ray_pagi";
-    rayGroup.add(shaft);
-  }
-  root.add(rayGroup);
+  // 4 beam createLightBeam() (open cone, root fix 2026-12-11 — BUKAN
+  // PlaneGeometry: shaft lama 4x [LIGHT_RAY_PLANE] FAIL, dihapus).
+  // Tiap beam: from = celah nyata di udara terbuka gang (y ~3,3-3,5,
+  // di antara muka rumah barat x -3,78 dan timur x 2,99 — TIDAK motong
+  // atap/dinding), to = lantai y=0, opacity 0,10 (gate 0,06-0,14),
+  // debu HANYA di dalam cone (dustCount 24/beam, helper). Miring dari
+  // timur (atas) ke barat (bawah) — arah matahari pagi. Beam 1/4 di
+  // dekat pintu (CU S4-S11), beam 2 di tengah gang (S15-S16/S20-S22),
+  // beam 3 di ujung selatan (S12-S14/S17-S18/S23) — god ray terlihat
+  // JUGA di close-up (residual ep 5).
+  const beamGroup = new THREE.Group();
+  beamGroup.name = "beams_pagi";
+  beamGroup.add(createLightBeam({ from: [0.36, 3.5, -10.5], to: [-2.04, 0, -10.5], radiusTop: 0.12, radiusBottom: 0.55, opacity: 0.1, color: "#ffcf9a", dustCount: 24, name: "beam_pagi_pintu" }));
+  beamGroup.add(createLightBeam({ from: [1.5, 3.32, -8.0], to: [-0.76, 0, -8.0], radiusTop: 0.12, radiusBottom: 0.55, opacity: 0.1, color: "#ffcf9a", dustCount: 24, name: "beam_pagi_gang" }));
+  beamGroup.add(createLightBeam({ from: [-0.42, 3.48, -6.5], to: [-2.54, 0, -6.5], radiusTop: 0.12, radiusBottom: 0.55, opacity: 0.1, color: "#ffcf9a", dustCount: 24, name: "beam_pagi_selatan" }));
+  beamGroup.add(createLightBeam({ from: [2.4, 3.41, -11.5], to: [-0.2, 0, -11.5], radiusTop: 0.12, radiusBottom: 0.55, opacity: 0.1, color: "#ffcf9a", dustCount: 24, name: "beam_pagi_pintu_utara" }));
+  root.add(beamGroup);
+
+  // ----------------------------------------- flashback musala (S19 saja) ---
+  // Insert SUNYI 1 detik (f1368-1398, 30f): replay visual Ep1 — Adi
+  // berbaju BIRU di musala kemarin sore, di dekat kotak amal. Grup ini
+  // HANYA terlihat di S19 (visible = shotId === 19 di update()).
+  // Staging: Adi di FLASHBACK_ADI_POS [0, 0, -8,5] (kepala y ~1,15 =
+  // focus DOF S19); dinding musala hijau + mihrab di belakangnya
+  // (z -10,4, 1,9 m di belakang Adi — menutup frame vertikal fov 40);
+  // sajadah di lantai; kotak amal kayu di kiri Adi. TIDAK ADA teks,
+  // TIDAK ADA narator — penonton connect sendiri, sekali saja.
+  const flashbackGroup = createMusalaFlashbackSet("saksi");
+  flashbackGroup.name = "musala_flashback";
+  root.add(flashbackGroup);
 
   // ------------------------------------------------------------- atmosfer ---
   const atmo = createMoodAtmosphere(
@@ -562,13 +571,17 @@ export function createSaksiYangDibungkamWorld(): StoryWorld {
       // Matahari pagi di TIMUR (sunAz +90), el 35 — cahaya hanya dari atas.
       sunAz: 90,
       sunEl: 35,
-      godRaysOpacity: 0.7,
+      // Built-in sunRays MATI (0): sinar hanya dari 4 beam eksplisit
+      // createLightBeam() di atas (terverifikasi gate, tidak dobel).
+      godRaysOpacity: 0,
       godRaysShimmer: 0.18,
       godRaysTime: t,
       sunFlareOpacity: 0.15,
       // hideClouds HANYA untuk cutaway — JANGAN true (L-MUS-050).
       hideClouds: false,
     });
+    // Debu di dalam beam: drift pelan sideways (updateLightBeam).
+    for (const b of beamGroup.children) updateLightBeam(b as THREE.Group, t, "#ffcf9a", 0.1);
 
     // ------------------------------------------- visibilitas eksplisit ---
     // Set dressing + hero set: selalu terlihat.
@@ -584,8 +597,11 @@ export function createSaksiYangDibungkamWorld(): StoryWorld {
     selokan.visible = true;
     sandalAdi.visible = true;
     yard.visible = true;
-    rayGroup.visible = true;
+    beamGroup.visible = true;
     atmo.group.visible = true;
+    // Flashback musala: HANYA S19 (30f sunyi). Di luar S19 grup
+    // disembunyikan — dinding musala TIDAK BOLEH bocor ke shot gang.
+    flashbackGroup.visible = shotId === 19;
     // Daun pintu: S2 ajar 0,45 rad, S7 ajar 0,35, S8 menutup pelan
     // 0,45->0 selama shot, S9+ tertutup. Makna: pintu ditutup di depan
     // Adi = sistem menutup telinga sebelum mendengar.
@@ -595,27 +611,26 @@ export function createSaksiYangDibungkamWorld(): StoryWorld {
     else pintuDaun.rotation.y = 0;
     // Wajah mengintip di jendela: HANYA S10.
     anakMengintip.visible = shotId === 10;
-    // HP 3D: HANYA macro S20. Uang 3D: HANYA macro S13.
-    hp3D.visible = shotId === 20;
+    // Uang 3D: HANYA macro S13. (HP 3D DIHAPUS v6 — tidak ada gambar bukti.)
     uang3D.visible = shotId === 13;
-    // Keranjang 3D: S24 (dituang, miring ke selokan) + S28 (kosong di
+    // Keranjang 3D: S25 (dituang, miring ke selokan) + S29 (kosong di
     // kaki Adi). Shot lain Adi membawa versi 2D — tidak dobel.
-    keranjang3D.visible = shotId === 24 || shotId === 28;
-    if (shotId === 24) {
+    keranjang3D.visible = shotId === 25 || shotId === 29;
+    if (shotId === 25) {
       keranjang3D.position.set(2.2, 1.05, -8.0);
       keranjang3D.rotation.z = -1.2;
-    } else if (shotId === 28) {
-      // S28: keranjang kosong di kaki Adi — digeser x 0,3 -> 0,55
+    } else if (shotId === 29) {
+      // S29: keranjang kosong di kaki Adi — digeser x 0,3 -> 0,55
       // (keluar dari balik badan Adi; [PROP_NEVER_VISIBLE] 40 px tapi
-      // terhalang di S28 — fix integrasi 2026-12-11).
+      // terhalang di S29 — fix integrasi 2026-12-11).
       keranjang3D.position.set(0.55, 0, -8.0);
       keranjang3D.rotation.z = 0;
     }
-    // Isi keranjang terlihat hanya di awal tuangan S24 (lalu jatuh).
-    keranjangIsi.visible = shotId === 24 && uShot < 0.25;
-    // Kerupuk jatuh: HANYA S24, animasi uShot (gravitasi).
-    kerupukJatuh.visible = shotId === 24;
-    if (shotId === 24) {
+    // Isi keranjang terlihat hanya di awal tuangan S25 (lalu jatuh).
+    keranjangIsi.visible = shotId === 25 && uShot < 0.25;
+    // Kerupuk jatuh: HANYA S25, animasi uShot (gravitasi).
+    kerupukJatuh.visible = shotId === 25;
+    if (shotId === 25) {
       for (let i = 0; i < 5; i++) {
         const ti = clamp01((uShot - i * 0.12) / 0.5);
         const e = ti * ti; // percepatan jatuh
@@ -627,15 +642,15 @@ export function createSaksiYangDibungkamWorld(): StoryWorld {
         jatuhDiscs[i].rotation.set(ti * 2.1, ti * 1.3, 0);
       }
     }
-    // Kerupuk mengambang: S24 (setelah mendarat) + S25 macro.
+    // Kerupuk mengambang: S25 (setelah mendarat) + S26 macro.
     // [PROP_GATED] gate hanya parse predikat shotId integer (tanpa
     // float) — jendela shot-level dideklarasikan di sini (upper bound
-    // S24+S25, cocok dengan shots: [24, 25] di breakdown.ts);
+    // S25+S26, cocok dengan shots: [25, 26] di breakdown.ts);
     // penyempitan uShot>0,6 diterapkan di baris &&= di bawah (regex
     // gate tidak membaca operator &&=, jadi jendela runtime tetap
     // tepat: kerupuk TIDAK muncul di selokan sebelum mendarat).
-    kerupukSelokan.visible = shotId === 24 || shotId === 25;
-    kerupukSelokan.visible &&= uShot > 0.6 || shotId === 25;
+    kerupukSelokan.visible = shotId === 25 || shotId === 26;
+    kerupukSelokan.visible &&= uShot > 0.6 || shotId === 26;
 
     // ------------------------------------------------------------ actors ---
     // LIP WIRING (qa_lipsync static check): mouthOverride + Pool-key
@@ -688,7 +703,7 @@ export function createSaksiYangDibungkamWorld(): StoryWorld {
       // S4: CU Adi — narator VO
       actors.push(adi(ADI_PINTU_POS, null, "nervous", "side", KERANJANG_HELD_DRAW, "left"));
     } else if (shotId === 5) {
-      // S5: MCU Adi — L4 "Kamu lihat kan kemarin sore?"
+      // S5: MCU Adi — L4 "Aku cuma mau kamu cerita apa yang kamu lihat."
       actors.push(adi(ADI_PINTU_POS, lipAdi(), "nervous", "front", KERANJANG_HELD_DRAW, "left"));
     } else if (shotId === 6) {
       // S6: CU Adi lebih rapat — L4 lanjutan
@@ -716,6 +731,8 @@ export function createSaksiYangDibungkamWorld(): StoryWorld {
       actors.push(adi(ADI_PINTU_POS, null, "nervous", "front", KERANJANG_HELD_DRAW, "left"));
     } else if (shotId === 12) {
       // S12: two-shot Bu Ratna + anak lain — L8 [mischievously]
+      // "Nak, bilang saja kamu lihat Adi dekat kotak jam setengah enam
+      // sore." — bohongnya soal WAKTU (v6), bukan warna baju.
       actors.push(mk("bu_ratna", BU_RATNA_POS[0], BU_RATNA_POS[2], OUTFIT_BU_RATNA, {
         steps: [{ afterSec: 0, pose: "idle", expr: "smug" }],
         prop: null, lip: lipRatna(), groundY: 0.02, facing: "front",
@@ -733,69 +750,101 @@ export function createSaksiYangDibungkamWorld(): StoryWorld {
         prop: UANG_HELD_DRAW, propHand: "right", lip: null, groundY: 0.02, facing: "front",
       }));
     } else if (shotId === 15) {
-      // S15: CU Adi — L10 [shouts] "Bukan aku!"
+      // S15: CU Adi — L10 [shouts] "Jam setengah enam aku masih jualan
+      // di warung!" — bantahan soal WAKTU (v6), bukan warna baju.
       actors.push(adi(ADI_GANG_POS, lipAdi(), "stern", "front", KERANJANG_HELD_DRAW, "left"));
     } else if (shotId === 16) {
       // S16: MS Adi, baju BIRU terlihat jelas — L10 lanjutan
       actors.push(adi(ADI_GANG_POS, lipAdi(), "stern", "front", KERANJANG_HELD_DRAW, "left"));
     } else if (shotId === 17) {
       // S17: MCU Bu Ratna bertolak pinggang — L11 [sarcastic]
+      // "Warung, musala, sama saja."
       actors.push(mk("bu_ratna", BU_RATNA_POS[0], BU_RATNA_POS[2], OUTFIT_BU_RATNA, {
         steps: [{ afterSec: 0, pose: "akimbo", expr: "smug" }],
         prop: null, lip: lipRatna(), groundY: 0.02, facing: "front",
       }));
     } else if (shotId === 18) {
-      // S18: CU Bu Ratna lebih rapat — L11 lanjutan
+      // S18: CU Bu Ratna lebih rapat — L11 lanjutan "Yang penting kotak
+      // itu kosong." — JUMLAH TIDAK disebut (kanon v6).
       actors.push(mk("bu_ratna", BU_RATNA_POS[0], BU_RATNA_POS[2], OUTFIT_BU_RATNA, {
         steps: [{ afterSec: 0, pose: "arms_crossed", expr: "smug" }],
         prop: null, lip: lipRatna(), groundY: 0.02, facing: "front",
       }));
     } else if (shotId === 19) {
-      // S19: CU Adi — narator VO (recall Ep1: baju warna apa?)
-      actors.push(adi(ADI_GANG_POS, null, "neutral", "front", KERANJANG_HELD_DRAW, "left"));
+      // S19: FLASHBACK SUNYI 1 detik (f1368-1398, 30f, TANPA KATA) —
+      // replay visual Ep1: Adi berbaju BIRU di musala kemarin sore, di
+      // dekat kotak amal (grup musala_flashback, HANYA terlihat S19).
+      // Adi menghadap kamera (front) supaya kemeja BIRU terbaca; TANPA
+      // lip, TANPA keranjang, TANPA narator/teks/pertanyaan. Sekali saja.
+      actors.push(adi(FLASHBACK_ADI_POS, null, "neutral", "front", null, "left"));
     } else if (shotId === 20) {
-      // S20: macro HP — TIDAK ADA aktor (foto = prop)
+      // S20: KANG UDIN DI UJUNG GANG (f1398-1490) — L12 narator VO:
+      // "Kang Udin di ujung gang. Dia lihat Adi di warung jam itu. Tapi
+      // dia diam." — wide dari utara menghadap SELATAN: Adi foreground
+      // tengah gang (punggung ke kamera, menghadap Kang Udin, keranjang
+      // di tangan), Kang Udin di ujung gang selatan (z -3,5), berdiri
+      // diam menghadap utara (front, ke arah Adi/kamera). TANPA line —
+      // diamnya = beat gagalnya usaha 1.
+      actors.push(adi(ADI_GANG_POS, null, "nervous", "back", KERANJANG_HELD_DRAW, "left"));
+      actors.push(mk("kang_udin", KANG_UDIN_POS[0], KANG_UDIN_POS[2], OUTFIT_KANG_UDIN, {
+        steps: [{ afterSec: 0, pose: "idle", expr: "pained" }],
+        prop: null, lip: null, groundY: 0.02, facing: "front",
+      }));
     } else if (shotId === 21) {
-      // S21: MCU Adi + HP — L14 "Foto ini buktinya apa menurut kalian?"
-      // [ACTION_NOT_STAGED] "mengangkat": Adi MENGANGKAT HP ke arah
-      // kamera — dipentaskan langsung via mk() (bukan helper adi(),
-      // yang tidak terbaca parseActors qa_text_checks): pose
-      // two_hand_hold (kedua tangan mengangkat HP) + HP 2D HeldProp
-      // welded ke pergelangan kanan. Fix integrasi 2026-12-11.
-      actors.push(mk("adi", ADI_GANG_POS[0], ADI_GANG_POS[2], OUTFIT_ADI, {
-        steps: [{ afterSec: 0, pose: "two_hand_hold", expr: "neutral" }],
-        prop: HP_HELD_DRAW, propHand: "right", lip: lipAdi(), groundY: 0.02, facing: "front",
-      }));
+      // S21: CU Adi — L13 narator VO (CELAH 2, tebak): "Jam setengah
+      // enam. Adi di warung, atau di dekat kotak?" — Adi menatap ke
+      // arah Kang Udin (selatan); narator hanya menyodorkan dua klaim
+      // yang bertabrakan, tanpa deduksi.
+      actors.push(adi(ADI_GANG_POS, null, "nervous", "front", KERANJANG_HELD_DRAW, "left"));
     } else if (shotId === 22) {
-      // S22: Adi + warga — narator VO (HP di tangan Adi)
-      actors.push(adi(ADI_GANG_POS, null, "neutral", "side", HP_HELD_DRAW, "right"));
-      actors.push(mk("warga", WARGA_POS[0], WARGA_POS[2], OUTFIT_WARGA, {
-        steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
-        prop: null, lip: null, groundY: 0.02, facing: "side",
-      }));
+      // S22: ADI MEMOHON KE KANG UDIN (f1582-1674) — L14: "Kang Udin,
+      // bilang ke mereka. Kang lihat aku di warung, kan?" — Adi
+      // menghadap selatan ke Kang Udin; kamera di utara Adi menengok
+      // selatan (cross-axis). Facing "side": profil 3/4 ke selatan —
+      // arah tetap ke Kang Udin TAPI wajah + lip tetap terbaca kamera
+      // (facing "back" akan menyembunyikan wajah selama line-nya).
+      actors.push(adi(ADI_GANG_POS, lipAdi(), "nervous", "side", KERANJANG_HELD_DRAW, "left"));
     } else if (shotId === 23) {
-      // S23: MCU Bu Ratna merebut keranjang — L16 [angry]
+      // S23: KANG UDIN PERGI (f1674-1729) — L15 narator VO: "Kang Udin
+      // menunduk, lalu pergi." — Kang Udin sendiri di ujung gang,
+      // membelakangi kamera (back = berbalik + pergi, OFF-SCREEN
+      // selama dissolve S23→S24). Diamnya = usaha 1 GAGAL.
+      actors.push(mk("kang_udin", KANG_UDIN_POS[0], KANG_UDIN_POS[2], OUTFIT_KANG_UDIN, {
+        steps: [{ afterSec: 0, pose: "idle", expr: "pained" }],
+        prop: null, lip: null, groundY: 0.02, facing: "back",
+      }));
+    } else if (shotId === 24) {
+      // S24: MCU Bu Ratna merebut keranjang — L16 [angry] "Kerupukmu
+      // ini yang bikin ribut." — Adi tidak di frame (keranjang direbut
+      // darinya — dia di luar frame, membeku).
       actors.push(mk("bu_ratna", BU_RATNA_POS[0], BU_RATNA_POS[2], OUTFIT_BU_RATNA, {
         steps: [{ afterSec: 0, pose: "idle", expr: "stern" }],
         prop: null, lip: lipRatna(), groundY: 0.02, facing: "front",
       }));
-    } else if (shotId === 24) {
-      // S24: keranjang dituang ke selokan — TIDAK ADA aktor
     } else if (shotId === 25) {
-      // S25: macro kerupuk mengambang — TIDAK ADA aktor
+      // S25: kerupuk dituang ke selokan (L16 "Buang saja!") — TIDAK ADA
+      // aktor (tangan Bu Ratna + keranjang 3D + 5 cakram jatuh).
     } else if (shotId === 26) {
-      // S26: CU Adi — L18 [sad] "Kerupukku..."
-      actors.push(adi(ADI_GANG_POS, lipAdi(), "pained", "front", HP_HELD_DRAW, "right"));
+      // S26: macro kerupuk mengambang di selokan (L17 narator VO) —
+      // TIDAK ADA aktor.
     } else if (shotId === 27) {
-      // S27: CU Adi lebih rapat — L18 lanjutan
-      actors.push(adi(ADI_GANG_POS, lipAdi(), "pained", "front", HP_HELD_DRAW, "right"));
+      // S27: CU Adi — L18 [sad] "Menurut kalian, Kang Udin harus
+      // bicara, atau diam saja?" — keranjang SUDAH direbut (S24):
+      // tangan Adi kosong (TIDAK ADA HP — v6, gambar dihapus).
+      actors.push(adi(ADI_GANG_POS, lipAdi(), "pained", "front", null, "left"));
     } else if (shotId === 28) {
-      // S28: freeze — Adi diam, HP di tangan, keranjang kosong di kaki
-      actors.push(adi(ADI_GANG_POS, null, "pained", "front", HP_HELD_DRAW, "right"));
+      // S28: CU Adi tighter — L18 lanjutan, tangan kosong.
+      actors.push(adi(ADI_GANG_POS, lipAdi(), "pained", "front", null, "left"));
+    } else if (shotId === 29) {
+      // S29: FREEZE — Adi diam di tengah gang, keranjang 3D kosong di
+      // kaki [0,55, 0, -8,0], god rays pagi dari atas. TANPA KATA
+      // (4,03 dtk) — pertanyaan L18 menggantung, ruang tebak penonton.
+      actors.push(adi(ADI_GANG_POS, null, "pained", "front", null, "left"));
     }
 
     // Narator TIDAK PERNAH dapat lip (L119) — semua lip di atas hanya
-    // adi / ibu_saksi / bu_ratna. Anak saksi + anak lain tidak bicara.
+    // adi / ibu_saksi / bu_ratna. Anak saksi + anak lain + Kang Udin
+    // tidak bicara (Kang Udin TANPA line di episode ini — v6).
     stageScene(root, pool, actorsPool, fxsPool, cam, light, actors, []);
     return camSpec.look;
   };

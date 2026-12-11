@@ -2,11 +2,12 @@
 //
 // TEXTURE RULE (user, standing, 2026-12-10 13:17-13:19 WIB): EVERY
 // visible object MUST be textured, no exceptions — especially the hero
-// props (pintu rumah saksi, jendela + gorden, uang jajan, layar HP +
-// foto di dalamnya, kerupuk di selokan, keranjang anyaman Adi, selokan).
-// No flat/low-poly props. Builders follow the repo pattern (ctex +
-// canvasToPBRMaps + makePBRMat). All positions are the world.ts
-// caller's job; builders only build (groups at the origin, named).
+// props (pintu rumah saksi, jendela + gorden, uang jajan, kerupuk di
+// selokan, keranjang anyaman Adi, selokan, dinding musala flashback +
+// kotak amal S19). No flat/low-poly props. Builders follow the repo
+// pattern (ctex + canvasToPBRMaps + makePBRMat). All positions are the
+// world.ts caller's job; builders only build (groups at the origin,
+// named). — v6: builder HP/gambar DIHAPUS (tidak ada gambar bukti).
 //
 // MEASURED GEOMETRY (replay out/replay_saksi.mjs + out/replay_saksi_b3.mjs,
 // street roll seed 717830 — rumah saksi = generated house b3):
@@ -297,80 +298,107 @@ export function createJendelaSaksi(key: string): THREE.Group {
   return g;
 }
 
-// ------------------------------------------------------------------ HP foto ---
+// ------------------------------------------- set flashback musala (S19) ---
 //
-// HP warga (hero S20–S22) — bodi + layar yang menampilkan FOTO:
-// Adi berbaju BIRU di musala kemarin sore. Foto dilukis di canvas
-// (bukan layar kosong/putih): dinding musala hijau + mihrab + sosok
-// anak berkemeja BIRU (persis Ep1 #1c5fa8) + keranjang kerupuk.
-// Di macro S20 (3,5 dtk) foto HARUS terbaca sebagai foto, bukan bidang.
+// Grup visual musala untuk flashback SUNYI 1 detik (S19, f1368-1398):
+// replay visual Ep1 — Adi berbaju BIRU di musala kemarin sore, di dekat
+// kotak amal. Dinding hijau + mihrab (canvas bertekstur), sajadah merah
+// di lantai, kotak amal kayu di kanan Adi. Posisi ABSOLUT (grup ditaruh
+// world.ts di origin): dinding [0, 1,3, -10,4] (2,8 x 2,6 — menutup
+// frame vertikal fov 40 dari kamera S19), sajadah [0, 0,012, -8,9],
+// kotak amal [-0,6, 0,275, -9,4] (kiri Adi — masuk frustum S19).
+// FLASHBACK_ADI_POS [0, 0, -8,5], menghadap kamera. Grup HANYA terlihat
+// di S19 (visible = shotId === 19) — v6, menggantikan foto HP.
 
-export function createHpFotoSaksi(key: string): THREE.Group {
+export function createMusalaFlashbackSet(key: string): THREE.Group {
   const g = new THREE.Group();
-  g.name = "hp_foto_warga";
-  const bodyMat = makePBRMat({ key: `saksi_hpbodym_${key}`, color: "#1c1c22", roughness: 0.4, metalness: 0.3 });
-  const body = box(0.075, 0.15, 0.009, bodyMat);
-  body.name = "hp_bodi";
-  g.add(body);
-  const photoTex = ctex(`saksi_photo_${key}`, 128, 256, (c) => {
-    // Latar: dinding musala hijau + lantai krem.
+  g.name = "musala_flashback";
+  // Dinding musala: hijau + lengkung mihrab emas + wainscot krem.
+  const wallTex = ctex(`saksi_musala_wall_${key}`, 256, 256, (c, r) => {
     c.fillStyle = "#285741";
-    c.fillRect(0, 0, 128, 168);
-    c.fillStyle = "#c8b898";
-    c.fillRect(0, 168, 128, 88);
-    // Lengkung mihrab + garis dinding.
-    c.strokeStyle = "#c9a44a";
-    c.lineWidth = 3;
-    c.beginPath();
-    c.arc(64, 118, 40, Math.PI, 0);
-    c.stroke();
-    c.strokeStyle = "rgba(201,164,74,0.5)";
+    c.fillRect(0, 0, 256, 256);
+    // Noda plester + serat halus.
+    for (let i = 0; i < 220; i++) {
+      c.globalAlpha = 0.06 + r() * 0.1;
+      c.fillStyle = r() < 0.5 ? "#1d4030" : "#35704f";
+      c.fillRect(r() * 256, r() * 256, 3, 3);
+    }
+    c.globalAlpha = 1;
+    // Garis horizontal dinding (nat).
+    c.strokeStyle = "rgba(201,164,74,0.35)";
     c.lineWidth = 1;
-    c.beginPath(); c.moveTo(10, 60); c.lineTo(118, 60); c.stroke();
-    // Sosok Adi: kepala + KEMEJA BIRU Ep1 (#1c5fa8) + celana gelap.
-    c.fillStyle = "#e8b98d";
+    c.beginPath(); c.moveTo(0, 64); c.lineTo(256, 64); c.stroke();
+    // Lengkung mihrab emas di tengah.
+    c.strokeStyle = "#c9a44a";
+    c.lineWidth = 5;
     c.beginPath();
-    c.arc(64, 90, 14, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = "#1c191d";
+    c.arc(128, 150, 52, Math.PI, 0);
+    c.stroke();
+    c.strokeStyle = "#c9a44a";
+    c.lineWidth = 2;
     c.beginPath();
-    c.arc(64, 84, 14, Math.PI, 0);
-    c.fill();
-    // Kemeja BIRU — warna yang dibantah "merah".
-    c.fillStyle = "#1c5fa8";
-    c.fillRect(44, 104, 40, 52);
-    c.fillStyle = "#ffffff";
-    c.fillRect(44, 104, 40, 6); // kerah putih Ep1
-    // Lengan biru.
-    c.fillStyle = "#1c5fa8";
-    c.fillRect(38, 106, 8, 40);
-    c.fillRect(82, 106, 8, 40);
-    // Celana gelap + keranjang kerupuk di samping kaki.
-    c.fillStyle = "#3a3a3a";
-    c.fillRect(48, 156, 32, 36);
-    c.fillStyle = "#b08d55";
-    c.fillRect(88, 170, 20, 14);
-    c.fillStyle = "#f2d8a0";
-    c.beginPath();
-    c.arc(98, 168, 6, 0, Math.PI * 2);
-    c.fill();
-    // Kotak amal musala samar di tepi kiri (konteks kemarin sore).
-    c.fillStyle = "#7a5a3a";
-    c.fillRect(6, 150, 22, 26);
-    c.fillStyle = "#5d4126";
-    c.fillRect(6, 150, 22, 5);
-    // Vignette foto + grain (terbaca sebagai FOTO, bukan render).
-    const vg = c.createRadialGradient(64, 128, 60, 64, 128, 150);
-    vg.addColorStop(0, "rgba(0,0,0,0)");
-    vg.addColorStop(1, "rgba(0,0,0,0.35)");
-    c.fillStyle = vg;
-    c.fillRect(0, 0, 128, 256);
+    c.arc(128, 150, 44, Math.PI, 0);
+    c.stroke();
+    c.beginPath(); c.moveTo(76, 150); c.lineTo(76, 200); c.stroke();
+    c.beginPath(); c.moveTo(180, 150); c.lineTo(180, 200); c.stroke();
+    // Wainscot krem di bawah.
+    c.fillStyle = "#c8b898";
+    c.fillRect(0, 210, 256, 46);
+    c.strokeStyle = "#a8906a";
+    c.lineWidth = 2;
+    c.beginPath(); c.moveTo(0, 210); c.lineTo(256, 210); c.stroke();
   });
-  const screenMat = new THREE.MeshBasicMaterial({ map: photoTex });
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.067, 0.134), screenMat);
-  screen.position.set(0, 0, 0.005);
-  screen.name = "hp_layar_foto_biru";
-  g.add(screen);
+  const wallTriplet = canvasToPBRMaps(`saksi_musala_wall_${key}`, wallTex);
+  const wallMat = makePBRMat({ key: `saksi_musala_wallm_${key}`, color: "#285741", triplet: wallTriplet, roughness: 0.9, side: THREE.DoubleSide });
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.6), wallMat);
+  wall.position.set(0, 1.3, -10.4);
+  wall.name = "dinding_musala_flashback";
+  g.add(wall);
+  // Sajadah merah berpola di lantai (Adi berdiri di atasnya).
+  const rugTex = ctex(`saksi_musala_rug_${key}`, 128, 192, (c, r) => {
+    c.fillStyle = "#8a3b4a";
+    c.fillRect(0, 0, 128, 192);
+    c.strokeStyle = "#c9a44a";
+    c.lineWidth = 4;
+    c.strokeRect(6, 6, 116, 180);
+    c.lineWidth = 2;
+    c.strokeRect(12, 12, 104, 168);
+    // Motif lengkung di ujung jauh.
+    c.beginPath();
+    c.arc(64, 52, 30, Math.PI, 0);
+    c.stroke();
+    // Bintik pola.
+    for (let i = 0; i < 60; i++) {
+      c.globalAlpha = 0.2 + r() * 0.3;
+      c.fillStyle = r() < 0.5 ? "#c9a44a" : "#5d2a34";
+      c.fillRect(16 + r() * 96, 90 + r() * 80, 3, 3);
+    }
+    c.globalAlpha = 1;
+  });
+  const rugTriplet = canvasToPBRMaps(`saksi_musala_rug_${key}`, rugTex);
+  const rugMat = makePBRMat({ key: `saksi_musala_rugm_${key}`, color: "#8a3b4a", triplet: rugTriplet, roughness: 0.95 });
+  const rug = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 2.4), rugMat);
+  rug.rotation.x = -Math.PI / 2;
+  rug.position.set(0, 0.012, -8.9);
+  rug.receiveShadow = true;
+  rug.name = "sajadah_musala";
+  g.add(rug);
+  // Kotak amal kayu di KIRI Adi (konteks "kemarin sore di musala") —
+  // x -0,6 supaya masuk frustum kamera S19 (kamera [0,5, 1,4, -6,5]
+  // look [0, 1,15, -8,5] fov 40: poros frame di z -9,4 ada di x -0,2;
+  // kotak di x +0,75 jatuh 19° off-axis, DI LUAR frustum horizontal
+  // ±11,5° — [SCRIPT_VISUAL_MATCH] FAIL; di x -0,6 anchor ~5,9°
+  // off-axis, masuk frame di samping kiri Adi).
+  const kotakMat = woodMat(`musala_kotak_${key}`, "#7a5a3a", "#5d4126", 0.8);
+  const kotak = box(0.4, 0.55, 0.3, kotakMat);
+  kotak.position.set(-0.6, 0.275, -9.4);
+  kotak.name = "kotak_amal_musala";
+  g.add(kotak);
+  const slotMat = makePBRMat({ key: `saksi_musala_slotm_${key}`, color: "#1c1210", roughness: 0.9 });
+  const slot = box(0.2, 0.012, 0.04, slotMat);
+  slot.position.set(-0.6, 0.556, -9.4);
+  slot.name = "kotak_amal_slot";
+  g.add(slot);
   return g;
 }
 
@@ -963,20 +991,6 @@ export const KERANJANG_KOSONG_HELD_DRAW = {
     p.stroke([[hx - 13 * u, hy - 2 * u], [hx + 13 * u, hy - 2 * u]], 1.5 * u, "#8a6a42");
     p.stroke([[hx - 11 * u, hy + 5 * u], [hx + 11 * u, hy + 5 * u]], 1.5 * u, "#8a6a42");
     p.poly(rrect(hx - 14 * u, hy - 10 * u, hx + 14 * u, hy - 6 * u, 2 * u), "#8a6a42", 0);
-  },
-};
-
-/** HP di tangan Adi (S21/S27/S28) — bodi gelap + layar foto biru kecil (Adi baju BIRU). */
-export const HP_HELD_DRAW = {
-  kind: "custom" as const,
-  draw(p: Pen, hx: number, hy: number, u: number) {
-    // Bodi HP.
-    p.poly(rrect(hx - 9 * u, hy - 16 * u, hx + 9 * u, hy + 16 * u, 3 * u), "#1c1c22", 1.5 * u);
-    // Layar: foto — dinding hijau + sosok biru.
-    p.poly(rrect(hx - 7 * u, hy - 14 * u, hx + 7 * u, hy + 14 * u, 1 * u), "#285741", 0);
-    p.ell(hx, hy - 7 * u, 3.5 * u, 3.5 * u, "#e8b98d", 0);
-    p.poly(rrect(hx - 5 * u, hy - 3 * u, hx + 5 * u, hy + 8 * u, 1 * u), "#1c5fa8", 0);
-    p.poly(rrect(hx - 5 * u, hy + 8 * u, hx + 5 * u, hy + 13 * u, 1 * u), "#3a3a3a", 0);
   },
 };
 
