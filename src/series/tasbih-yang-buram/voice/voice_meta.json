@@ -3,11 +3,9 @@
  "model": "eleven_multilingual_v2",
  "direction_version": 2,
  "config_sha": "86137470d4f5ceaeb0379f67b1ac04724ea0aa64fff7e29dc0f548a9f655c8f3",
- "lines_sha": "be2e3e2dc033ac777d11013bd42c26a65c6f10024f8a9a9e5d861293036607c9",
- "generated_at": "2026-12-10T19:10:11.062201+00:00",
- "pronounced_as": [
-  "Baju Adi di episode satu warna apa ya?"
- ],
+ "lines_sha": "d374341883738b01c43eb5820c6edce8fae81b222b50c3cf3ffb57624aa4ee59",
+ "generated_at": "2026-12-11T02:35:39.247892+00:00",
+ "pronounced_as": [],
  "lines": [
   {
    "line": 0,
@@ -231,11 +229,14 @@
    "model": "eleven_v3",
    "emotion": "curious",
    "energy": 3,
-   "pace": "normal",
-   "intent": "RECALL Ep1 (pengecualian TUNING v5 yang dibolehkan): narator bertanya, kamera turun ke baju BIRU — penonton MELIHAT jawabannya sebelum Adi mengucapkannya.",
+   "pace": "slow",
+   "intent": "Narator VO: tasbih buram di tangan Adi — satu-satunya barang bukti yang dia pegang sekarang. Fakta, tanpa deduksi.",
    "pause_before": 0.12,
    "beats": [],
-   "tags": [],
+   "tags": [
+    "sad",
+    "whispers"
+   ],
    "settings": {
     "stability": 0.5
    }
@@ -249,7 +250,7 @@
    "emotion": "authority",
    "energy": 3,
    "pace": "normal",
-   "intent": "Adi singkat dan yakin — menunjuk bajunya sendiri: biru, bukan merah.",
+   "intent": "Adi bertekad membuktikan sendiri — dia tidak mau mereka diusir dari kontrakan. TANAM nunggak 2 bulan diperkuat: ancaman usir.",
    "pause_before": 0.08,
    "beats": [],
    "tags": [],
@@ -263,13 +264,15 @@
    "voice": "id_male_doc",
    "voice_id": "W8aRyPTvOnlcvcu0uYX3",
    "model": "eleven_v3",
-   "emotion": "realization",
+   "emotion": "curious",
    "energy": 3,
-   "pace": "normal",
-   "intent": "Narator SENGAJA dua fakta berdampingan tanpa kata 'palsu'/'bohong' — ada yang bilang merah, foto warga menunjukkan biru. Penonton yang menyimpulkan.",
+   "pace": "slow",
+   "intent": "CELAH 3 / tebak langkah awal: narator hanya memberi fakta + celah terbuka — tasbih ini diam saja, mulainya dari mana? Penonton menebak langkah pertama Adi.",
    "pause_before": 0.25,
    "beats": [],
-   "tags": [],
+   "tags": [
+    "whispers"
+   ],
    "settings": {
     "stability": 0.5
    }
@@ -318,6 +321,24 @@
   "last_word_end_s": 69.3657,
   "voice_wav_s": 71.86666666666666,
   "wps_real": 2.09,
-  "agent": "muse"
+  "agent": "muse",
+  "fix_flat_emotion": {
+   "note": "L13 narator re-voice [sad] [whispers] pace slow (take 1): rate 15.12 -> 14.23; L15 narator re-voice [whispers] pace slow (take 1): rate 12.69 -> 11.64; start kedua line tetap, gap-after L13 0.2215 -> 0.0567, gap-after L15 0.7758 -> 0.4964; sigh L16 [62.144,62.564) dipindah ke 62.3236 agar tidak tertelan pertumbuhan L15 (attack utuh, tail 0.18s dikorbankan sebelum Bukti 62.82)",
+   "lines": {
+    "13": {
+     "rate_new": null,
+     "span_s": 2.811,
+     "gap_after_s": 0.056
+    },
+    "15": {
+     "rate_new": null,
+     "span_s": 3.352,
+     "gap_after_s": 0.497
+    }
+   },
+   "total_s": 71.86664583333334,
+   "total_frames": 2156,
+   "agent": "muse"
+  }
  }
 }

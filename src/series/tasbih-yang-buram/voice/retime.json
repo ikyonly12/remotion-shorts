@@ -1,6 +1,6 @@
 {
  "slug": "tasbih-yang-buram",
- "method": "METODE REMAKE (biji-kurma-yang-tumbuh, commit 27bd4a2): voice di-RESTITCH dgn gap visual Fase 1 (base 0,30 + macro tasbih S8 2,5 dtk L4->L5 + freeze CTA S29 2,5 dtk setelah L17; raw gap > target dipertahankan: L5->L6 0,63, L7->L8 0,68, L11->L12 0,45, L15->L16 0,78). TOTAL = kata terakhir berakhir + freeze 2,5 dtk. Shot di-jangkar ulang ke words.json restitched di Fase 2 (bukan scale uniform) — story.ts BELUM diubah di sini.",
+ "method": "METODE REMAKE (biji-kurma-yang-tumbuh, commit 27bd4a2): voice di-RESTITCH dgn gap visual Fase 1 (base 0,30 + macro tasbih S8 2,5 dtk L4->L5 + freeze CTA S29 2,5 dtk setelah L17; raw gap > target dipertahankan: L5->L6 0,63, L7->L8 0,68, L11->L12 0,45, L15->L16 0,78). TOTAL = kata terakhir berakhir + freeze 2,5 dtk. Shot di-jangkar ulang ke words.json restitched di Fase 2 (bukan scale uniform) — story.ts BELUM diubah di sini. | FIX L13 narator re-voice [sad] [whispers] pace slow (take 1): rate 15.12 -> 14.23; L15 narator re-voice [whispers] pace slow (take 1): rate 12.69 -> 11.64; start kedua line tetap, gap-after L13 0.2215 -> 0.0567, gap-after L15 0.7758 -> 0.4964; sigh L16 [62.144,62.564) dipindah ke 62.3236 agar tidak tertelan pertumbuhan L15 (attack utuh, tail 0.18s dikorbankan sebelum Bukti 62.82) total_frames tetap 2156, tail_freeze 2.50s",
  "total_frames": 2156,
  "total_s": 71.86666666666666,
  "total_fase1_frames": 2460,
@@ -119,25 +119,25 @@
   {
    "line": 13,
    "start_s": 52.4347,
-   "end_s": 54.8131,
+   "end_s": 55.2461,
    "start_f": 1573,
-   "end_f": 1644,
+   "end_f": 1657,
    "shift_s": 3.6779
   },
   {
    "line": 14,
-   "start_s": 55.1131,
-   "end_s": 58.1251,
-   "start_f": 1653,
-   "end_f": 1744,
+   "start_s": 55.3024,
+   "end_s": 58.7501,
+   "start_f": 1659,
+   "end_f": 1763,
    "shift_s": 3.8979
   },
   {
    "line": 15,
-   "start_s": 58.4251,
-   "end_s": 62.0441,
-   "start_f": 1753,
-   "end_f": 1861,
+   "start_s": 58.9716,
+   "end_s": 62.3232,
+   "start_f": 1769,
+   "end_f": 1870,
    "shift_s": 3.9479
   },
   {
@@ -163,6 +163,7 @@
   "Mean shot 2,48 dtk JIKA shot Fase 1 tidak diubah — sedikit di bawah band channel 2,5-3,0; Fase 2 WAJIB re-anchor shot ke words.json restitched ini (bukan scale uniform).",
   "words.json restitched SUDAH di-overwrite (file ini); voice.wav SUDAH di-restitch ke TOTAL (== total_s).",
   "Token ke-151 di words.json adalah '—' (L5, em-dash) — alignment ElevenLabs; hitungan kata naskah tetap 150.",
-  "Tag L12 di lines.json memakai [snorts] (allowed) menggantikan [scoffs] di script.md — [scoffs] TIDAK ada di config audio_tags.allowed dan gate FAIL; kata-kata tidak berubah. script.md sebaiknya dikoreksi penulis (atau config ditambah)."
+  "Tag L12 di lines.json memakai [snorts] (allowed) menggantikan [scoffs] di script.md — [scoffs] TIDAK ada di config audio_tags.allowed dan gate FAIL; kata-kata tidak berubah. script.md sebaiknya dikoreksi penulis (atau config ditambah).",
+  "REGEN v6 2026-12-11 (MUS voice): L13-L15 diganti (recall baju + foto DIHAPUS). Take v3 baru TIDAK muat di jendela lama masing-masing (L13 +0,27 dtk, L14 +0,44 dtk di atas jendela; kompresi dilarang) — ketiga line di-fit di dalam BLOK gabungan L13-L15 [52,4347-62,0441] dtk dgn jeda antar-line 0,30->0,22 dtk; L12/L16 + semua line lain TIDAK disentuh; TOTAL 2156f/71,87 dtk DIPERTAHANKAN. Dampak shot (urusan integrator, story.ts TIDAK disentuh): L13 berakhir 8f masuk S23 (narator VO, aman), L14 berakhir 19f masuk S25 macro tasbih (L-cut, mulut Adi tak terlihat di macro) — SHOTS S22-S25 perlu re-anchor ke words.json baru. WPS gate kini 2,21 (151 token / 68,35 dtk voice-only; waiver WPS tetap berlaku). qa_voice_acting: HANYA [ACTING_FLAT_EMOTION] FAIL (spread 4% < 10%; dulu 13,9% PASS — narator v3 tenang, semua emosi low-arousal; butuh ACTING_FLAT_EMOTION_WAIVER di story.ts oleh koordinator, preseden Ep9)."
  ]
 }

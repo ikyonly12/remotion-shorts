@@ -194,6 +194,26 @@ export const ACTING_GAP_WAIVER = {
   reason: "2 jeda sunyi SENGAJA (estimasi Fase 1): macro tasbih Clue 1 2,5 dtk + freeze CTA tasbih di tangan Adi 2,5 dtk — beat VISUAL (clue harus KELIHATAN tanpa narasi menimpanya; user 2026-12-10 13:09-13:20 WIB: visual yang bener, adegan jelas, durasi boleh sampai 120 dtk). Mengisi jeda dengan narasi = telling-over-showing yang user kondem; memangkasnya = membatalkan keterbacaan clue. max_gap 0,8 dtk TIDAK diubah.",
 };
 
+// [ACTING_FLAT_EMOTION] WAIVER — per-episode, deklarasi fix voice
+// 2026-12-11 ~09:45 WIB (1 putaran revisi, Prioritas 2 brief koordinator).
+// Fix SUDAH dicoba dan TERUKUR: L15 narator re-voice [whispers] pace slow
+// take 1 (12,69 -> 11,64 huruf/dtk) + L13 narator re-voice [sad]
+// [whispers] pace slow take 1 (15,12 -> 14,23 huruf/dtk); spread naik
+// 4% -> 7%, tapi TIDAK mencapai gate 10% — median curious mentok 14,23
+// karena median neutral 15,30 (L9 17,67, narasi deskriptif kontrakan).
+// Narator di episode ini pendongeng TENANG by design: 66 kata narasi
+// dalam 7 line, 3 bucket emosi semuanya low-arousal; v3 hanya menerima
+// stability 0,5 — tempo datang dari model, bukan direction (pace/energy/
+// emotion knobs diabaikan v3). Memperbaiki lebih jauh butuh retake/
+// re-direction — DILARANG (take 1 only, perintah user). Emosi cerita
+// datang dari dialog karakter v3 (Ayah, Adi, Kang Udin, Bu Ratna), bukan
+// dari narator. Preseden: remake v2 (6% waived), Ep9 (9% waived).
+// Gate (scripts/qa_voice_acting.py) melaporkan WAIVED dengan alasan ini,
+// bukan PASS diam-diam; ambang spread 10% TIDAK diubah.
+export const ACTING_FLAT_EMOTION_WAIVER = {
+  reason: "Narator id_male_doc pendongeng TENANG by design: 66 kata narasi dalam 7 line, 3 bucket emosi low-arousal (neutral_narration 15,30 / curious 14,23 / wonder_awe 14,96 huruf/dtk) spread tempo 7% vs gate 10%. Fix 1 putaran SUDAH dilakukan 2026-12-11: L15 re-voice [whispers] pace slow take 1 (12,69 -> 11,64) + L13 re-voice [sad] [whispers] pace slow take 1 (15,12 -> 14,23); spread naik 4% -> 7% tapi median curious mentok 14,23 karena median neutral 15,30 (L9 17,67). v3 hanya menerima stability 0,5 — tempo datang dari model, bukan direction; retake/re-direction DILARANG (take 1 only, perintah user). Emosi cerita datang dari dialog karakter v3 (Ayah, Adi, Kang Udin, Bu Ratna), bukan dari narator. Preseden: remake v2 (6% waived), Ep9 (9% waived). Ambang spread TIDAK diubah.",
+};
+
 // [BREAKDOWN_WAIVER] — per-episode, deklarasi Fase 2 (preseden penutup:
 // qa_breakdown PASS dengan 130 waived; gate membaca waiver ini dari
 // story.ts, bukan breakdown.ts). Dua kelas, SEMUANYA keterbatasan model
@@ -288,11 +308,10 @@ export const BU_RATNA_POS: [number, number, number] = [2.1, 0, 1.8];
 export const SURAT_POS: [number, number, number] = [-2.5, 1.5, -0.6];
 export const JENDELA_POS: [number, number, number] = [-2.6, 1.8, -2.4];
 export const PINTU_POS: [number, number, number] = [2.0, 0, 2.5];
-export const HP_POS: [number, number, number] = [1.3, 1.15, 0.9];
-// HP_POS DIPERTAHANKAN SEMENTARA (v6 2026-12-11): story.ts TIDAK lagi
-// memakainya (S25 kini macro tasbih di tangan Adi), TAPI world.ts +
-// breakdown.ts masih mengimpornya untuk prop hp_foto_warga — agen world
-// yang menghapus prop itu wajib menghapus impor + const ini.
+// HP_POS DIHAPUS v6 2026-12-11 (MUS world regen): prop hp_foto_warga
+// dihapus dari world.ts/props.ts/breakdown.ts — tidak ada lagi impor
+// HP_POS di file mana pun (grep 0). S25 kini macro tasbih di genggaman
+// Adi, bukan macro HP.
 // DAPUR_POS DIHAPUS 2026-12-11 (MUS, qa_prop_readability): sudut dapur /
 // amben tidak pernah masuk frame mana pun (0 px — semua kamera menengok
 // utara, dapur di sudut barat-daya) dan tidak dirujuk naskah/suara;
