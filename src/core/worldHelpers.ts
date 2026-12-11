@@ -35,29 +35,215 @@ const haloTex = () =>
     g.putImageData(im, 0, 0);
   });
 
-/** Soft feathered volumetric god-ray light-shaft texture (zero hard polygon edges, fades cleanly along all 4 sides). */
-const sunRayTex = () =>
-  ctex("sunGodRay", 128, 512, (g) => {
-    const im = g.createImageData(128, 512);
-    for (let y = 0; y < 512; y++) {
-      const v = y / 511; // 0 = upper sky source, 1 = ground dissipation
-      // Smooth envelope: ramps in near source (0..0.18), lingers across mid-shaft, feathers softly to 0 near ground
-      const yFade = Math.sin(Math.min(1, v / 0.22) * (Math.PI / 2)) * Math.pow(1 - v, 1.45);
-      for (let x = 0; x < 128; x++) {
-        const nx = (x - 63.5) / 63.5; // -1..+1 across beam width
-        const xFade = Math.exp(-((nx / 0.42) ** 2)) * (1 - clamp01((Math.abs(nx) - 0.72) / 0.28));
-        // Subtle fine filament streaks inside the beam so shafts read like real sunlit dust beams
-        const streak = 0.76 + 0.24 * Math.sin(nx * 14.0 + 0.7) * Math.cos(nx * 6.5);
-        const a = clamp01(xFade * yFade * streak);
-        const i = (y * 128 + x) * 4;
-        im.data[i] = 255;
-        im.data[i + 1] = 240;
-        im.data[i + 2] = 205;
-        im.data[i + 3] = Math.round(255 * a);
+/** Max god-ray / light-beam opacity anywhere (user 2026-12-11 08:03 WIB: 0.06-0.14, NEVER 0.5-0.7). */
+export const LIGHT_BEAM_MAX_OPACITY = 0.14;
+/** Clamp any beam opacity into [0, LIGHT_BEAM_MAX_OPACITY]. */
+export const clampRayOp = (v: number): number => Math.min(LIGHT_BEAM_MAX_OPACITY, Math.max(0, v));
+
+/**
+ * Light-beam shader — the CORRECT god-ray material (root fix 2026-12-11,
+ * user 2026-12-11 08:03 WIB). A real sunbeam is lit air, not a glowing
+ * rectangle: the beam is an OPEN CONE (see buildConeBeam), radially
+ * symmetric about its axis, so no cylindrical-billboarding pass is
+ * needed — the old crossed planes needed rotation hacks and still read
+ * as boxes. Alpha combines three terms:
+ *   - vertical power-fade: pow(vUv.y, 1.6) — 1 at the source (apex,
+ *     vUv.y = 1) fading to 0 at the far end (base, vUv.y = 0), so the
+ *     visible light dies BEFORE the floor instead of punching through it;
+ *   - view-angle silhouette fade: |dot(N, view)|^1.35 — the beam is
+ *     brightest face-on and dissolves at its silhouette edges, so no
+ *     hard polygon edge is ever visible;
+ *   - 3-axis dust noise: sin(x)*sin(y)*sin(z) filament streaks, the
+ *     "medium" (1-20 um dust, Mie forward scatter) made visible.
+ * Additive blending, no depth write, DoubleSide (the open cone is seen
+ * from outside and inside). Opacity MUST stay <= 0.14 (clampRayOp).
+ */
+function lightBeamMaterial(color: string, opacity: number): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uColor: { value: new THREE.Color(color) },
+      uOpacity: { value: clampRayOp(opacity) },
+      uTime: { value: 0 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      varying vec3 vNormal;
+      varying vec3 vWorldPos;
+      void main() {
+        vUv = uv;
+        vNormal = normalize(normalMatrix * normal);
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }`,
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      uniform float uTime;
+      varying vec2 vUv;
+      varying vec3 vNormal;
+      varying vec3 vWorldPos;
+      void main() {
+        vec3 V = normalize(cameraPosition - vWorldPos);
+        float viewFade = pow(abs(dot(normalize(vNormal), V)), 1.35);
+        float vertFade = pow(vUv.y, 1.6) * smoothstep(0.0, 0.12, vUv.y);
+        float n = 0.85 + 0.15 * sin(vWorldPos.x * 3.1 + uTime * 0.05)
+          * sin(vWorldPos.y * 2.3) * sin(vWorldPos.z * 2.7);
+        float a = uOpacity * vertFade * viewFade * n;
+        if (a < 0.003) discard;
+        gl_FragColor = vec4(uColor, a);
+      }`,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+  });
+}
+
+/**
+ * Build one open-cone light beam as a Group (cone mesh + dust motes).
+ * `from` = the REAL aperture (window / roof gap / lamp) — the narrow
+ * apex end. `to` = the floor hit (y ~= 0) — the wide base end; the beam
+ * STOPS there by construction (the cone's base is at `to`, and the
+ * shader fades alpha to 0 at the base, so no geometry or visible light
+ * crosses the floor, a roof, or a wall). Dust motes are sampled ONLY
+ * inside the cone volume (radius profile lerp) — never floating in the
+ * open room. `noInk` puts the beam on the NOINK layer (built-in sky
+ * beams only; episode beams stay on the default layer like the old
+ * explicit shafts did).
+ */
+function buildConeBeam(
+  from: V3,
+  to: V3,
+  radiusTop: number,
+  radiusBottom: number,
+  color: string,
+  opacity: number,
+  dustCount: number,
+  noInk: boolean,
+): THREE.Group {
+  const group = new THREE.Group();
+  const dir = new THREE.Vector3(from[0] - to[0], from[1] - to[1], from[2] - to[2]);
+  const height = Math.max(0.01, dir.length());
+  dir.normalize();
+  const mid: V3 = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2];
+  const geo = new THREE.CylinderGeometry(radiusTop, radiusBottom, height, 20, 1, true);
+  const mesh = new THREE.Mesh(geo, lightBeamMaterial(color, opacity));
+  mesh.position.set(mid[0], mid[1], mid[2]);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  mesh.name = "light_beam_cone";
+  mesh.renderOrder = 4;
+  mesh.frustumCulled = false;
+  if (noInk) mesh.layers.set(NOINK);
+  group.add(mesh);
+  // Dust motes INSIDE the beam only: sampled along the axis with the
+  // cone's radius profile, drifting slowly sideways via rotation in
+  // updateLightBeam (a few dozen motes, slow drift — never a dust storm).
+  if (dustCount > 0) {
+    const pos = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i++) {
+      const s = 0.08 + Math.random() * 0.87; // 0 = base (floor), 1 = apex (source)
+      const rAt = (radiusBottom + (radiusTop - radiusBottom) * s) * 0.85;
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.sqrt(Math.random()) * rAt;
+      pos[i * 3] = Math.cos(a) * r;
+      pos[i * 3 + 1] = -height / 2 + s * height;
+      pos[i * 3 + 2] = Math.sin(a) * r;
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    const dust = new THREE.Points(
+      dustGeo,
+      new THREE.PointsMaterial({
+        color: new THREE.Color(color),
+        size: 0.008,
+        transparent: true,
+        opacity: 0.4,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        sizeAttenuation: true,
+      }),
+    );
+    dust.name = "light_beam_dust";
+    dust.position.set(mid[0], mid[1], mid[2]);
+    dust.quaternion.copy(mesh.quaternion);
+    dust.renderOrder = 4;
+    dust.frustumCulled = false;
+    if (noInk) dust.layers.set(NOINK);
+    group.add(dust);
+  }
+  return group;
+}
+
+export type LightBeamOpts = {
+  /** REAL aperture the beam starts from (window / roof gap / lamp). Narrow apex end. */
+  from: V3;
+  /** Floor hit the beam stops at (y ~= 0). Wide base end. MUST be the floor — never below it. */
+  to: V3;
+  /** Cone radius at the source (default 0.12). */
+  radiusTop?: number;
+  /** Cone radius at the floor (default 0.55). */
+  radiusBottom?: number;
+  /** Beam opacity (default 0.10) — clamped to LIGHT_BEAM_MAX_OPACITY (0.14). */
+  opacity?: number;
+  /** Beam colour (default "#ffcf86"). */
+  color?: string;
+  /** Dust motes inside the beam (default 24). */
+  dustCount?: number;
+  /** Group name (default "light_beam"). */
+  name?: string;
+};
+
+/**
+ * Create one physically-correct light beam for an episode world.
+ * Replaces the old explicit god-ray pattern (PlaneGeometry 0.55x2.6,
+ * opacity 0.5, no vertical fade, no view-angle fade — read as a box and
+ * pierced roofs/walls). Contract the [LIGHT_ABOVE_ONLY] gate enforces:
+ * `to[1]` ~= 0 (ends at the floor), `from[1]` > 0.5 (starts above),
+ * opacity <= 0.14, cone geometry (never a plane). For lamp beams
+ * (sodium / lantern) pass the lamp position as `from` and the floor
+ * point under it as `to` — a lamp cone points DOWN from its fixture.
+ */
+export function createLightBeam(opts: LightBeamOpts): THREE.Group {
+  const {
+    from,
+    to,
+    radiusTop = 0.12,
+    radiusBottom = 0.55,
+    opacity = 0.1,
+    color = "#ffcf86",
+    dustCount = 24,
+    name = "light_beam",
+  } = opts;
+  const beam = buildConeBeam(from, to, radiusTop, radiusBottom, color, opacity, dustCount, false);
+  beam.name = name;
+  return beam;
+}
+
+/**
+ * Per-frame beam update: slow sideways dust drift (rotation about the
+ * beam axis) + shimmer time. Pass the beam Group returned by
+ * createLightBeam (or a built-in sunRays child). `color`/`opacity`
+ * override the shader uniforms when given (opacity is clamped to 0.14).
+ */
+export function updateLightBeam(beam: THREE.Group, t: number, color?: string, opacity?: number): void {
+  beam.traverse((child) => {
+    if ((child as THREE.Mesh).isMesh) {
+      const mat = (child as THREE.Mesh).material as THREE.ShaderMaterial;
+      if (mat && mat.uniforms && mat.uniforms.uOpacity) {
+        mat.uniforms.uTime.value = t;
+        if (color !== undefined) (mat.uniforms.uColor.value as THREE.Color).set(color);
+        if (opacity !== undefined) mat.uniforms.uOpacity.value = clampRayOp(opacity);
+      }
+    } else if ((child as THREE.Points).isPoints) {
+      child.rotation.y = t * 0.05;
+      if (opacity !== undefined) {
+        const pm = (child as THREE.Points).material as THREE.PointsMaterial;
+        pm.opacity = Math.min(0.6, clampRayOp(opacity) * 4);
       }
     }
-    g.putImageData(im, 0, 0);
   });
+}
 
 /** Soft warm directional sun-glare / lens-flare orb (subtle warm optical scatter when camera faces golden sun). */
 const sunFlareTex = () =>
@@ -87,7 +273,7 @@ export type SkyRig = {
   fog: THREE.Fog;
   sunDisc: THREE.Sprite;
   sunHalo: THREE.Sprite;
-  /** v3.3 Volumetric diagonal sunbeam god-ray shafts piercing rooftops/alleyways in golden/daylight shots. */
+  /** v3.3 Volumetric diagonal sunbeam god-ray shafts (OPEN CONES — root fix 2026-12-11, was crossed PlaneGeometry). */
   sunRays: THREE.Group;
   /** Per-shot frozen world anchor for god-rays when `godRaysAnchor: "world"` (L037): beams stay fixed in the world instead of sliding with the camera target. */
   rayAnchorCache: Map<number, { pos: THREE.Vector3; quat: THREE.Quaternion }>;
@@ -199,10 +385,19 @@ export function createSkyRig(root: THREE.Object3D, opts: { shadowRange?: number;
     root.add(m);
   }
 
-  // 3D Volumetric God-Ray Sunbeam Shafts (5 softly staggered crossed planes oriented along sun direction)
+  // 3D Volumetric God-Ray Sunbeam Shafts — OPEN CONES, not crossed planes
+  // (root fix 2026-12-11, user 2026-12-11 08:03 WIB). The old build was
+  // 5 x 2 crossed PlaneGeometry 4-6m x 19-24m with no view-angle fade:
+  // rectangles that read as boxes and pierced roofs/walls/floors (their
+  // 19-24m length ran far below the floor). A cone is radially symmetric
+  // about its axis, so no cylindrical-billboarding pass is needed. Beams
+  // are SHORT (6m) and centred HIGH (local y 2.8, base centreline
+  // ~1m above the floor, visible light faded to 0 before the base) with
+  // offsets shrunk toward the shot target — nothing crosses a roof or
+  // the floor. Opacity is clamped to 0.14 (never the old 0.5-0.7) in
+  // applyShotLighting / applyPBRShotLighting below.
   const sunRays = new THREE.Group();
   sunRays.name = "sun_god_rays";
-  const rayMap = sunRayTex();
   const rayOffsets: Array<[number, number, number, number, number]> = [
     [-3.4, 0.2, -3.2, 4.4, 20.0],
     [-1.2, 0.4, -1.6, 5.2, 22.0],
@@ -211,26 +406,20 @@ export function createSkyRig(root: THREE.Object3D, opts: { shadowRange?: number;
     [0.0, 0.5, -7.2, 6.2, 24.0],
   ];
   for (let ri = 0; ri < rayOffsets.length; ri++) {
-    const [ox, oy, oz, rw, rh] = rayOffsets[ri];
-    for (const rotY of [0, Math.PI * 0.42]) {
-      const mat = new THREE.MeshBasicMaterial({
-        map: rayMap,
-        color: new THREE.Color("#ffcf86"),
-        transparent: true,
-        opacity: 0.14,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-        blending: THREE.AdditiveBlending,
-        fog: false,
-      });
-      const beam = new THREE.Mesh(new THREE.PlaneGeometry(rw, rh), mat);
-      beam.position.set(ox, oy + rh * 0.28, oz);
-      beam.rotation.y = rotY + ri * 0.25;
-      beam.layers.set(NOINK);
-      beam.renderOrder = 4;
-      beam.frustumCulled = false;
-      sunRays.add(beam);
-    }
+    const [ox, , oz, rw] = rayOffsets[ri];
+    // Apex (narrow end) up-sun, base down-sun; local +Y maps to sunDir
+    // per-shot (see applyShotLighting), so "up" here is toward the sun.
+    const beam = buildConeBeam(
+      [ox * 0.3, 2.8 + 3.0, oz * 0.3],
+      [ox * 0.3, 2.8 - 3.0, oz * 0.3],
+      0.12,
+      rw * 0.25,
+      "#ffcf86",
+      0.1,
+      12,
+      true,
+    );
+    sunRays.add(beam);
   }
   sunRays.visible = false;
   root.add(sunRays);
@@ -466,8 +655,8 @@ export function applyShotLighting(
   }
 
   // v3.3 3D Volumetric God-Ray Sunbeam Shafts slanted along sunDir piercing over hero village street
-  const defaultRayOp = light === "golden" ? 0.17 : light === "day" ? 0.095 : 0;
-  const rayOp = opts.disableGodRays ? 0 : (opts.godRaysOpacity ?? defaultRayOp);
+  const defaultRayOp = light === "golden" ? 0.14 : light === "day" ? 0.095 : 0;
+  const rayOp = opts.disableGodRays ? 0 : clampRayOp(opts.godRaysOpacity ?? defaultRayOp);
   const raysActive = rayOp > 0.004 && !opts.hideClouds && (light === "golden" || light === "day");
   rig.sunRays.visible = raysActive;
   if (raysActive) {
@@ -494,10 +683,15 @@ export function applyShotLighting(
     }
     const rayColor = light === "golden" ? "#ffc97c" : "#fff1cf";
     let beamIdx = 0;
-    for (const child of rig.sunRays.children) {
-      const mat = (child as THREE.Mesh).material as THREE.MeshBasicMaterial;
-      mat.color.set(rayColor);
-      mat.opacity = rayOp * (0.7 + 0.45 * clamp01(sunFacing + 0.35)) * rayShimmerFactor(opts, beamIdx);
+    for (const beam of rig.sunRays.children) {
+      // Per-beam opacity is clamped to 0.14 (LIGHT_BEAM_MAX_OPACITY) —
+      // an episode passing godRaysOpacity 0.7 gets 0.14, never 0.7.
+      updateLightBeam(
+        beam as THREE.Group,
+        opts.godRaysTime ?? 0,
+        rayColor,
+        clampRayOp(rayOp * (0.7 + 0.45 * clamp01(sunFacing + 0.35)) * rayShimmerFactor(opts, beamIdx)),
+      );
       beamIdx++;
     }
   }
@@ -634,12 +828,15 @@ export function applyPBRShotLighting(
   const pbrSunny = !opts.hideClouds && !opts.disableGodRays && prof.scatter.sunGlowStr >= 0.24 && light !== "night" && light !== "indoor" && light !== "underwater";
   rig.sunRays.visible = pbrSunny && (opts.godRaysOpacity ?? 1) > 0.004;
   if (rig.sunRays.visible) {
-    const rayBase = opts.godRaysOpacity ?? (0.06 + prof.scatter.sunGlowStr * 0.16);
+    const rayBase = clampRayOp(opts.godRaysOpacity ?? (0.06 + prof.scatter.sunGlowStr * 0.16));
     let beamIdx = 0;
-    for (const child of rig.sunRays.children) {
-      const mat = (child as THREE.Mesh).material as THREE.MeshBasicMaterial;
-      mat.color.set(prof.scatter.sunGlowCol);
-      mat.opacity = rayBase * rayShimmerFactor(opts, beamIdx);
+    for (const beam of rig.sunRays.children) {
+      updateLightBeam(
+        beam as THREE.Group,
+        opts.godRaysTime ?? 0,
+        prof.scatter.sunGlowCol,
+        clampRayOp(rayBase * rayShimmerFactor(opts, beamIdx)),
+      );
       beamIdx++;
     }
   }

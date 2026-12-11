@@ -6,6 +6,115 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 08:19 WIB — 2026-12-11 08:25 WIB — ROOT FIX CORE SELESAI: ZERO SHAKE + light-beam cone (regen Ep1-5) — MUS
+
+- HEAD at writing: `63d33a0`
+
+HEAD at writing: ac56a1b (lock core-camera-shake claimed 08:07 WIB).
+
+PERINTAH: user 08:03 WIB ZERO SHAKE season C + 08:08 WIB TAHAN Ep6-10, regenerate Ep1-5 deadline 12:00 WIB + 08:12 WIB HAPUS proof set sebagai gate (verifikasi hanya lewat VIDEO render + Stage 6.5 full watch — TIDAK ADA proof-stills/stills yang dijalankan MUS). Scope MUS: core + gate SAJA. World.ts Ep6-10 TIDAK disentuh; world Ep1-5 dikerjakan agen world terpisah memakai helper beam baru.
+
+FILE DIUBAH (semua milik MUS, stage sendiri):
+- src/core/camera.ts: handheldSway() -> return { dp: [0,0,0], dl: [0,0,0] } (amp param dipertahankan, di-ignore, default 0; komen mengutip perintah user 08:03 WIB); 11 call-site amp literal 0.005-0.008 -> 0 (establishShot:499, dutchReactionShot:536, speakerCloseShot:570, twoShotDialogue:607, dutchActionShot:632, foregroundFrameShot:661, craneSweepShot:686, crashZoomShot:845, orbitArcShot:882, followTrackShot:917 via swayAmp, parallaxRevealShot:949); followTrackShot swayAmp default 0.011 -> 0 (L914). KICKS=[] sudah di semua Ep1-6 (bukan akar). Bukti before: grep handheldSway 11 call site + swayAmp default 0.011 (camera.ts:906 lama); after: grep handheldSway( semua arg 0, swayAmp = 0.
+- src/core/worldHelpers.ts: built-in sunRays PlaneGeometry 4-6m x 19-24m (crossed planes, tanpa view-angle fade, tembus atap/dinding) -> open cone via buildConeBeam (CylinderGeometry radiusTop 0.12, radiusBottom rw*0.25, 6 m, centre local y 2.8, offset x0.3; cone simetris radial jadi tanpa billboarding); ShaderMaterial baru (vertical pow(vUv.y,1.6) fade ke 0 di ujung jauh + |dot(N,V)|^1.35 silhouette + noise dust 3 arah); dust Points HANYA di dalam cone (12/beam built-in); opacity clamp LIGHT_BEAM_MAX_OPACITY 0.14 di applyShotLighting (default golden 0.17->0.14) + applyPBRShotLighting (episode godRaysOpacity 0.7 dirender 0.14); export baru createLightBeam({from: celah nyata, to: lantai y~=0, radiusTop 0.12, radiusBottom 0.55, opacity 0.10 default, dustCount 24}) + updateLightBeam(beam, t, color, opacity) + clampRayOp; sunRayTex (dipakai hanya sunRays lama) dihapus. tsc --noEmit exit 0 repo-wide.
+- scripts/qa_shake_zero.mjs (baru, untracked builder lain — MUS yang per luas + akan commit): SHAKE_FIELDS + swayAmp; cek handheldSway() call di story; checkCoreSway (d) — handheldSway harus return nol, default amp 0, core swayAmp default 0; auditEpisode jalankan core check tiap run; self-test 16 case. Bug ditemukan saat self-test: extractFunctionBody pertama mengekstrak '{ dp: V3; dl: V3 }' dari return-type annotation — diperbaiki (skip param list + skip balanced return-type block).
+- scripts/qa_light_above_only.mjs (baru, untracked builder lain — MUS yang per luas + akan commit): checkCoreBeams (PlaneGeometry di createSkyRig FAIL, clamp 0.14 wajib, createLightBeam wajib export); parseLightBeams/checkLightBeams ([LIGHT_BEAM_NO_FLOOR] to.y~=0 + from.y>0.5, [LIGHT_BEAM_OPACITY] >0.14); [LIGHT_RAY_PLANE] untuk SETIAP plane shaft (aturan lama T6 'faded plane PASS' DIPENSIUNKAN — perintah user cone, bukan plane); parse inline as-const loop (pola Ep4); self-test 17 case (T1-T17).
+- experience/lessons.d/muse/L-MUS-056_SHAKE_ZERO_LIGHT_BEAM_ROOT_FIX.json (baru).
+
+BUKTI GATE MENANGKAP (FAIL kode lama / PASS kode baru — bukan klaim):
+- Shake: gate baru di core HEAD (lama) -> Ep6 exit 1, 3 core failure (handheldSway nonzero + default amp 0.008 + swayAmp 0.011); checkCoreSway(HEAD camera.ts)=3 FAIL, (baru)=0. Self-test 16/16 exit 0. Setelah fix: qa_shake_zero PASS exit 0 di Ep1-5 + Ep6 (failures=0 warnings=0).
+- Light: checkCoreBeams(HEAD worldHelpers)=3 FAIL ([LIGHT_RAY_PLANE] + [LIGHT_BEAM_OPACITY] no clamp + no createLightBeam); (baru)=0 FAIL. Self-test 17/17 exit 0 (T15 OLD core FAIL 3 / T16 NEW core PASS / T17 inline loop FAIL 4x). Setelah fix core, gate di world nyata: Ep1 FAIL 6x, Ep2 FAIL 3x, Ep3 FAIL 4x, Ep4 FAIL 4x, Ep5 FAIL 6x — SEMUA [LIGHT_RAY_PLANE] shaft plane lama (tugas agen world Ep1-5: ganti ke createLightBeam); Ep6 PASS exit 0.
+- TEMUAN GATE PALSU (dilaporkan, sudah diperbaiki): Ep4 saksi-yang-dibungkam PASS light gate sebelum fix parser — 4 plane shaft (opacity 0.16) lolos karena loop inline 'as const' tidak ter-parse (SKIP -> PASS). Parser diperbaiki + T17; Ep4 kini FAIL 4x [LIGHT_RAY_PLANE] seperti seharusnya.
+- WIRING: WIRED (bukan BELUM TER-WIRE — klaim '0 referensi' di season-C-shared-context.md §5 sudah kedaluwarsa): scripts/preflight_unified.mjs:167 qa_shake_zero + :173 qa_light_above_only (diff Fase 0 uncommitted, bukan di main); runner preflight mengeksekusi runCli + exit nonzero -> [PREFLIGHT UNIFIED FAIL] return 1 (baca L200-285); scripts/check_and_render.py:415 memanggil preflight_unified.mjs, :431 waiver hanya via --user-override. CATATAN: wiring itu sendiri belum commit (milik agen Fase 0) — MUS tidak menyentuh preflight_unified.mjs / check_and_render.py.
+- SISA UNTUK AGEN LAIN (bukan MUS): (1) agen world Ep1-5: ganti SEMUA explicit plane shaft Ep1-5 ke createLightBeam (from celah nyata -> to lantai y=0, opacity 0.06-0.14) sampai qa_light_above_only PASS; (2) regen render Ep1-5 + Stage 6.5 full watch (bukti video 0 shake + 0 ray tembus — MUS tidak render apa pun); (3) qa_occlusion FAIL S12 Ep6 (tiang c8m22, laporan integrator 08:07 WIB) — BUKAN scope root fix, WAJIB dicek di video, jangan di-override diam-diam; (4) plot-hole baju v6 (§3 shared context) — domain story, bukan MUS.
+
+Lock core-camera-shake dilepas setelah commit ini.
+
+## 2026-12-11 08:18 WIB — 2026-12-11 ~08:20 WIB — MUS Ep3 tawaran-yang-menghina STORY v6 — selesai, TIDAK ada line dialog berubah
+
+- HEAD at writing: `863571c`
+
+STORY FIX v6 Ep3 (tawaran-yang-menghina, Warung sore, lawan). TIDAK ADA commit/push (koordinator yang commit).
+
+FILE DIUBAH (2, minimal diff, hanya komentar/catatan — NOL line dialog/narasi berubah):
+- src/series/tawaran-yang-menghina/story.ts (header kanon v5->v6 + 1 paragraf): hapus 'foto warga' sebagai bukti baju biru; saksi palsu Ep4 kini bohong soal WAKTU (bukan warna baju); baju BIRU Adi hanya bukti visual dari Ep1 (S8, bukan dialog).
+- src/series/tawaran-yang-menghina/SCRIPT.md (2 baris): kanon v5->v6 di catatan jumlah; catatan produksi Baju BIRU disesuaikan v6 (saksi palsu bohong soal waktu; tidak ada bukti gambar; jangan tanya recall warna baju).
+- TIDAK diubah: shots.md, voice/words.json, voice.wav, BLUEPRINT.md, world.ts, props.ts. voice/words.stub.json TIDAK ADA di folder ini (hanya lines.json/voice.wav/voice_meta.json/words.json) — dan tidak diperlukan karena tidak ada line yang berubah.
+
+FIX v6 (verifikasi):
+(1) Foto: SATU-SATUNYA kemunculan 'foto' di naskah/story/shots/words adalah story.ts:16 ('+ foto warga') — DIHAPUS. Grep pasca-edit: 0.
+(2) Recall 'Baju Adi warna apa?': tidak pernah ada di Ep3 (grep 0 sebelum dan sesudah edit). L6 narator ('Kemarin, di musala, Adi dituduh maling.') dipertahankan — itu orientasi/recap sekali, bukan pertanyaan recall; pengecualian v5 tetap dipakai di sini.
+(3) Jumlah Rp500.000: TIDAK ada di dialog/narasi/words.json (grep 'lima ratus ribu': 0; '500' hanya di dokumentasi internal: SCRIPT.md jawaban Ep10 + ledger baris 9 'TIDAK disebut' + komentar header story.ts — preseden sama di Ep1 story.ts:9, itu metadata produksi, bukan konten yang didengar penonton).
+(4) Telepon arisan TERTANAM: L12 '[gasps] Halo? Arisan... iya, saya tahu. Nanti saya urus.' (S16-S17) + L13 narator 'wajahnya langsung berubah tegang' — tanpa jumlah, tanpa menyebut dia yang ambil. Sudah ada di versi tayang, tidak diubah.
+(5) Tawaran amplop damai utuh: L1-L6 (bisikan + amplop + penolakan Adi + ancaman halus) tidak diubah.
+
+TUNING v5 — 3 celah kontribusi (semua via VOICE, bukan teks; terverifikasi masih ada):
+- AWAL — Narator, tebak (L3, 5,6-9,4 dtk): 'Amplop itu isinya uang damai. Syaratnya satu: Adi ngaku.' (kenapa Bu Ratna buru-buru nawarin damai?)
+- TENGAH — Ibu-ibu/Warga, gosip-nilai (L8, 25,8-28,6 dtk): 'Jangan beli kerupuknya, nanti ketularan maling.' (penonton diajak menilai/membela Adi)
+- AKHIR — Adi, pilih moral (L17, 60,7-64,7 dtk): 'Kalau kalian jadi aku, ngaku aja biar aman atau lawan?' (CTA)
+- Bonus: L16 narator (57,3-60,6 dtk) 'Sore ini, satu kerupuk dibuang. Satu kerupuk disimpan.' — celah terbuka tambahan.
+- Narator: NOL deduksi penonton — grep 'berarti'/'ternyata'/'kalian sadar' hanya 2 hit, keduanya di kalimat LARANGAN meta (SCRIPT.md:90, story.ts:55-56), bukan di dialog. Detik 0-3 NOL tulisan: [NO_TEXT_0_3S] f0-90 sudah dideklarasi di story.ts, tidak diubah.
+
+ANGKA: 153 kata (words.json RIIL: 17 line, narator 71 / bu_ratna 37 / adi 30 / pak_rt 9 / ibu_ibu 6 — cocok dengan tabel SCRIPT.md), 27 shot, TOTAL 1997f = 66,57 dtk (voice berakhir 64,68 dtk + freeze 1,9 dtk), WPS RIIL 2,30 — waiver [ACTING_WPS] sudah ada di story.ts (tidak diubah). KICKS=[] (zero shake). Shot tiling kontigu terverifikasi programatik: 27 shot, 0 gap, ujung akhir 1997 = TOTAL.
+
+VERIFIKASI: npx tsc --noEmit exit 0 (repo-wide, pasca-edit). Grep kata terlarang pasca-edit: 'foto' 0, 'warna apa' 0, 'lima ratus ribu' 0, 'baju merah' 0.
+
+LINE DIALOG/NARASI BERUBAH: TIDAK — voice TIDAK perlu regenerate; words.json/voice.wav tetap valid.
+
+MAKNA TERSIRAT: Amplop damai yang disodorkan di depan warung adalah harga diri Adi yang ditawar murah di depan umum, dan kerupuk yang disimpan diam-diam satu ibu adalah kepercayaan yang belum mati.
+
+Lock series-tawaran-yang-menghina-story-v6 dilepas setelah log ini. Lanjut: world agent bisa jalan (story final, tidak ada perubahan timing/shot/line).
+
+## 2026-12-11 08:11 WIB — STOP 08:08 WIB (user) — Ep10 bukti-di-depan-warga world PAUSED, fokus pindah regenerate Ep1-5
+
+- HEAD at writing: `88c9a4a`
+
+PERINTAH STOP user 08:08 WIB: TAHAN Ep6-10, fokus regenerate Ep1-5 (deadline 12:00). Pekerjaan world Ep10 DIHENTIKAN dengan aman di titik ini. TIDAK ada commit/push. Pre-viz background (proc_75fbee888cb6) DI-KILL (SIGTERM). Lock series-bukti-di-depan-warga-world TETAP DIPEGANG (sampai 2026-12-13 07:15 WIB) supaya tidak ada agen lain yang menyentuh folder episode saat jeda; lock root-tsx-registration SUDAH dilepas (08:0x, registrasi Root.tsx di-revert commit 18673da — JANGAN re-registrasi, integrator yang urus .tsx + registrasi).
+
+FILE YANG DIUBAH (working tree, uncommitted — git status):
+- world.ts (baru): balai z -18..-7, SitePlan tepi kali (archetype ks_kampung_tepi_kali_28590, variable_width 54 m, gang 3,3 m, edge kali|houses), far field sungai [pohon_rimbun, jembatan, bambu], light pair obor/bulan-di-air-kali, signature jemuran/keramba/pompa/obor, vista palette #d0cbb6/#734e34/#8e959c, lip-time restructure (t = retimed voice time, tf = frame time; speechLipAt(t, WORDS, sp) x8; crowdRows(tf) x25).
+- props.ts (baru): hapus saung/teplok/pagar; tambah createOborBambu, createTaliJemuran, createKerambaIkan, createPompaAirTangan; tasbih-R pola Ep6 + lembar bukti + lampu balai sodium.
+- breakdown.ts (baru): landmark OBOR/JEMURAN/KERAMBA/POMPA, heroProps signature baru, carriageway halfWidth 1,65, worldContext ks_kampung_tepi_kali_28590.
+- story.ts: case 22 sideOffset -1,5 (qa_shot_contrast); TOTAL 2330f/77,67 dtk, 28 shot.
+- shots.md + BLUEPRINT.md + FORMAT.json (series_note tepi kali + re-roll) + site.ts/SITE_PLAN.md (roll v2 tepi kali).
+- voice/words.json: "Bu" s 70.0467->70.13 e 70.0997->70.21; "Ratna" s 70.1597->70.22 (audit energi 24-bit, Whisper ~80 ms early). voice/retime.json: words_json_corrections didokumentasi.
+
+GATE (run terakhir 2026-12-11, setelah semua fix): qa_blueprint PASS (28 shot); qa_shot_contrast PASS (mean 2,77 dtk, 0 weak); qa_lipsync WARN-only exit 0 (165 kata; 2 TAG_GAP + 4 viseme warnings; flag "Bu" silent HILANG); qa_site_plan PASS; qa_set_novelty PASS (violations 0, warn CAST_UNPARSEABLE — preseden, biarkan); qa_floor_plan PASS; qa_far_field PASS; qa_cast_gender PASS (7 hero); qa_shake_zero PASS (KICKS=0); qa_light_above_only PASS (4 deklarasi, 0 FAIL); tsc --noEmit exit 0 (0 error repo-wide). qa_story_variety FAIL 6 pelanggaran — EXPECTED, exemption serial sudah di FORMAT.json, JANGAN revisi cerita.
+
+PRE-VIZ (AGENT_ID=muse, scale 0.25, out/preview/bukti-di-depan-warga/) — DIBACA SENDIRI, 2/8 frame:
+- pv_34.jpg (S1 hook f34): CACAT — frame coklat blur total, balai tidak terlihat. Penyebab: doorFrame SOLID box(2,6x2,2x0,12) di world.ts ~L566 menutup pintu + daun pintu ayun ke DALAM (rotation.y = side*1.75, komentar klaim OUT — salah tanda). FIX DIRENCANAKAN (BELUM diterapkan): doorFrame -> jambs + lintel; rotation.y -> -side*1.75.
+- pv_600.jpg (S8 macro R f600): CACAT — bukan macro: Adi MCU, tasbih ~20% tinggi frame, manik R kecil/gelap, TIDAK terbaca. FIX DIRENCANAKAN (BELUM diterapkan): S6 offset [0.1,0.35,1.2]->[0.05,0.18,0.45]; S8 [0.1,0.3,1.0]->[0.05,0.15,0.42].
+- pv_34 JUGA membuktikan subtitle tampil di f34 ("Balai warga penuh.") — [NO_TEXT_0_3S] TIDAK ditegakkan: tidak ada mekanisme di ShortComposition/Subtitles; semua episode .tsx hanya bawa komentar. FIX DIRENCANAKAN (BELUM diterapkan): .tsx words={WORDS.filter(w => w.s >= 3)} (subtitle saja; story.ts WORDS tetap verbatim).
+- Frame 742/1076/1525/1664/2035/2270 BELUM pernah di-render/dibaca (run di-kill saat stop).
+- God-ray plane: shaftDefs 5 PlaneGeometry opacity 0,32 di world.ts ~L799-814 — DIBIARKAN sesuai perintah user 08:03; agen root-fix (lock core-camera-shake) yang ganti ke beam cone. JANGAN disentuh.
+
+SAMPAI DI MANA BERHENTI: cascade re-roll tepi kali SELESAI + semua gate hijau (kecuali story_variety ekspektasi) + tsc 0 + pre-viz 2 frame dibaca + 3 cacat terdiagnosis dengan fix terencana TAPI BELUM diterapkan. Tidak ada langkah baru dimulai setelah perintah stop.
+
+BELUM SELESAI (saat lanjut): (1) terapkan fix pintu; (2) fix macro S6/S8; (3) fix subtitle .tsx; (4) pre-viz ulang f34/f420/f600 + frame sisa 742/1076/1525/1664/2035/2270, baca semua, perbaiki cacat baru; (5) re-run qa_blueprint + qa_shot_contrast + tsc; (6) log + lepas lock world + laporan akhir ke koordinator. SAAT LANJUT: baca dulu ~/workspace/viral-kampung/season-C-shared-context.md + comms/muse.md.
+
+## 2026-12-11 08:11 WIB — MUS Ep9 saksi-kecil-yang-bicara — STOP 08:11 WIB (perintah user: TAHAN Ep6-10, fokus regenerate Ep1-5)
+
+- HEAD at writing: `88c9a4a`
+
+STATUS: pekerjaan world Ep9 DIHENTIKAN 08:11 WIB 2026-12-11 atas perintah user (koordinator 08:08 WIB). Keadaan terakhir disimpan apa adanya, TANPA commit/push. Lock series-saksi-kecil-yang-bicara-world DITAHAN (muse, valid s.d. 2026-12-13 07:20 WIB) untuk lanjutan nanti — jangan diklaim agen lain. Saat lanjut: baca dulu ~/workspace/viral-kampung/season-C-shared-context.md + comms/muse.md ini.
+
+FILE YANG DIUBAH (segmen terakhir, setelah checkpoint):
+- story.ts: S14 camera headHeight 1.0->1.2, fov 38->44; S22 fov 48->54->58; tambah const PAGAR_BARAT_POS [-6.5,0,9.0] + PAGAR_TIMUR_POS [6.5,0,14.0].
+- breakdown.ts: headHeight ditambah ke 9 speakingActor (ibu_ibu_1 1.45, adi 1.25 x3, ibu_saksi 1.45 x3, kang_udin 1.45 x2); tambah blok re-export 34 POS const dari ./story (untuk qa_world_audit).
+- world.ts: import PAGAR_BARAT_POS/PAGAR_TIMUR_POS; pagarBarat/pagarTimur kini pakai const (bukan literal).
+- BLUEPRINT.md: baris S11 (kamera [-1.0,2.0,-7.0] look [0.3,1.1,1.8] fov 54), S14 (fov 44 headHeight 1.2), S20 (drift manual [-0.8,1.35,6.8] look [-1.0,1.25,1.3] fov 44), S22 (fov 58).
+- shots.md: S11 fov 54, S14 fov 44, S22 fov 58.
+
+HASIL RUN + BUKTI:
+- qa_breakdown (file path breakdown.ts): [BREAKDOWN QA PASS] — 220 violation di-waive (BREAKDOWN_WAIVER), 0 sisa. 5 framing violation S5/S14/S22 SUDAH TERATASI. Bukti: /tmp/qa_breakdown_ep9f.txt
+- qa_world_audit (breakdown.ts + world.ts): [WORLD AUDIT PASS] — 1 street replayed, 0 literal placements, 26 declared props, violations=0, warnings=0. 25 [WORLD_BREAKDOWN_DRIFT] SUDAH HILANG berkat re-export POS. Bukti: /tmp/qa_world_audit_ep9.txt
+- tsc --noEmit + qa_floor_plan SETELAH edit terakhir: ABORTED (tidak ada hasil). tsc terakhir sebelum edit ini 0 error repo-wide — WAJIB diulang saat lanjut.
+- God-ray: world.ts L654-676 masih pakai PlaneGeometry lama (6 shaft, opacity 0.5) — DIBIARKAN sesuai perintah user 08:03 WIB; agen root-fix yang mengganti dengan beam cone. Jangan disentuh.
+
+SAMPAI DI MANA BERHENTI: framing fix + breakdown + world-audit PASS. Belum jalan setelah edit terakhir: tsc, qa_floor_plan, qa_set_novelty, qa_far_field, qa_cast_gender, qa_story_variety, qa_shot_contrast, qa_camera, qa_blueprint ulang, qa_lipsync ulang. Registrasi Root.tsx BELUM (lock root-tsx-registration BELUM diklaim). Pre-viz lokal BELUM (tidak ada frame dibaca; verifikasi crop 2x S16/S17 BELUM).
+
+BELUM SELESAI / DITUNDA (untuk lanjutan): semua gate di atas; registrasi Root.tsx; pre-viz + baca frame + crop 2x S16/S17; log + release lock; laporan akhir ke koordinator. FAIL yang sudah diketahui dan menunggu integrator: qa_blueprint 11 [BLUEPRINT_SPEAKER_OMISSION] (voice 73,48 dtk > TOTAL 69 dtk — restitch ke ~2348f tugas integrator); qa_lipsync 3 gap Whisper; qa_story_variety ekspektasi FAIL struktural (serial exemption, sudah di FORMAT.json series_note).
+
 ## 2026-12-11 08:07 WIB — TAHAN RENDER Ep7 lembar-yang-robek (perintah user 08:03 WIB) — proof/render STOP, tidak ada run Ep7 untuk di-cancel
 
 - HEAD at writing: `ac56a1b`

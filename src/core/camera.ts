@@ -450,19 +450,27 @@ const _vDir = new THREE.Vector3();
 const _vRight = new THREE.Vector3();
 const _vUp = new THREE.Vector3(0, 1, 0);
 
-/** Deterministic organic micro-handheld drift (position & look offset, strictly continuous in t). */
-export function handheldSway(t: number, amp = 0.008): { dp: V3; dl: V3 } {
+/**
+ * Deterministic organic micro-handheld drift (position & look offset, strictly continuous in t).
+ *
+ * ZERO SHAKE — season C "Anak yang Difitnah" (perintah user 2026-12-11
+ * 08:03 WIB): this function MUST return zero displacement. The old body
+ * (Math.sin/cos * amp, default amp 0.008, 11 call sites at 0.005–0.011)
+ * produced ~0.4 deg ≈ 11 px of drift at 1080p — medium shake — while
+ * KICKS was already [] and the [SHAKE_ZERO] gate passed, because the
+ * gate never looked at the core. Signature kept so all 11 camera
+ * helpers keep compiling; amp is now ignored (kept as a parameter so
+ * call sites need no change) and defaults to 0. Do NOT re-enable drift
+ * here without an explicit user order: any nonzero amp reintroduces
+ * shake in every episode that uses these helpers, including already
+ * delivered ones on re-render.
+ */
+export function handheldSway(t: number, amp = 0): { dp: V3; dl: V3 } {
+  void t;
+  void amp;
   return {
-    dp: [
-      Math.sin(t * 1.73) * amp + Math.sin(t * 3.11) * amp * 0.45,
-      Math.cos(t * 1.37) * amp * 0.8 + Math.sin(t * 2.63) * amp * 0.35,
-      Math.sin(t * 1.07) * amp * 0.5,
-    ],
-    dl: [
-      Math.cos(t * 1.49) * amp * 0.55,
-      Math.sin(t * 1.91) * amp * 0.5,
-      0,
-    ],
+    dp: [0, 0, 0],
+    dl: [0, 0, 0],
   };
 }
 
@@ -488,7 +496,7 @@ export function establishShot(opts: {
     roll: 0,
   };
   if (swayT !== undefined) {
-    const sw = handheldSway(swayT, 0.006);
+    const sw = handheldSway(swayT, 0);
     base.pos = [base.pos[0] + sw.dp[0], base.pos[1] + sw.dp[1], base.pos[2] + sw.dp[2]];
     base.look = [base.look[0] + sw.dl[0], base.look[1] + sw.dl[1], base.look[2] + sw.dl[2]];
   }
@@ -525,7 +533,7 @@ export function dutchReactionShot(opts: {
   t?: number;
 }): Cam {
   const { subjectHead, sideOffset = 0.65, dist = 2.45, heightOffset = 0.04, fov = 42, rollDeg = 5.0, t = 0 } = opts;
-  const sw = handheldSway(t, 0.007);
+  const sw = handheldSway(t, 0);
   return {
     pos: [subjectHead[0] + sideOffset + sw.dp[0], subjectHead[1] + heightOffset + sw.dp[1], subjectHead[2] + dist + sw.dp[2]],
     look: [subjectHead[0] + sw.dl[0], subjectHead[1] + sw.dl[1], subjectHead[2]],
@@ -559,7 +567,7 @@ export function speakerCloseShot(opts: {
     t = 0,
   } = opts;
   const headY = speakerBase[1] + headHeight;
-  const sw = handheldSway(t, 0.006);
+  const sw = handheldSway(t, 0);
   const k = clamp01(progress);
   const curDist = Math.max(1.85, dist - push * k);
   return {
@@ -596,7 +604,7 @@ export function twoShotDialogue(opts: {
   const tanHalf = Math.tan(((fov * 0.5) * Math.PI) / 180);
   const reqDist = (sep * 0.5 + 0.58) / Math.max(0.1, tanHalf * aspect);
   const dist = Math.max(minDist, reqDist);
-  const sw = handheldSway(t, 0.005);
+  const sw = handheldSway(t, 0);
   return {
     pos: [midX + sw.dp[0], heightOffset + 0.06 + sw.dp[1], midZ + dist + sw.dp[2]],
     look: [midX + sw.dl[0], heightOffset + sw.dl[1], midZ],
@@ -621,7 +629,7 @@ export function dutchActionShot(opts: {
 }): Cam {
   const { subject, offset = [1.4, 0.25, 2.8], rollDeg = 6.5, fov = 48, progress = 0, push = 0.65, t = 0 } = opts;
   const k = glide(progress);
-  const sw = handheldSway(t, 0.008);
+  const sw = handheldSway(t, 0);
   const base: Cam = {
     pos: [subject[0] + offset[0], subject[1] + offset[1], subject[2] + offset[2]],
     look: [subject[0], subject[1] + 0.95, subject[2]],
@@ -650,7 +658,7 @@ export function foregroundFrameShot(opts: {
   const rx = -fz;
   const rz = fx;
   const k = glide(progress);
-  const sw = handheldSway(t, 0.005);
+  const sw = handheldSway(t, 0);
   const shift = sideShift * (1 - 0.28 * k);
   return {
     pos: [
@@ -675,7 +683,7 @@ export function craneSweepShot(opts: {
 }): Cam {
   const { focusPoint, startPos, endPos, fovStart = 58, fovEnd = 44, progress, t = 0 } = opts;
   const k = glide(progress);
-  const sw = handheldSway(t, 0.005);
+  const sw = handheldSway(t, 0);
   return {
     pos: [lerp(startPos[0], endPos[0], k) + sw.dp[0], lerp(startPos[1], endPos[1], k) + sw.dp[1], lerp(startPos[2], endPos[2], k) + sw.dp[2]],
     look: [focusPoint[0] + sw.dl[0], focusPoint[1] + sw.dl[1], focusPoint[2]],
@@ -834,7 +842,7 @@ export function crashZoomShot(opts: {
   // Fast cubic-out snap + subtle 4% damped overshoot settle
   const overshoot = snapU < 1 ? easeOut(snapU) : 1 + 0.04 * Math.exp(-(u - snapEndU) * 9) * Math.sin((u - snapEndU) * 28);
   const k = clamp01(overshoot);
-  const sw = handheldSway(t, 0.005);
+  const sw = handheldSway(t, 0);
   const pos = dollyTo(fromPos, target, pullFraction * k);
   return {
     pos: [pos[0] + sw.dp[0], pos[1] + sw.dp[1], pos[2] + sw.dp[2]],
@@ -871,7 +879,7 @@ export function orbitArcShot(opts: {
     t = 0,
   } = opts;
   const ang = (lerp(startDeg, endDeg, glide(progress)) * Math.PI) / 180;
-  const sw = handheldSway(t, 0.005);
+  const sw = handheldSway(t, 0);
   return {
     pos: [
       center[0] + Math.sin(ang) * radius + sw.dp[0],
@@ -903,7 +911,7 @@ export function followTrackShot(opts: {
     lookOffset = [0, 1.15, -0.35],
     fov = 46,
     rollDeg = 0,
-    swayAmp = 0.011,
+    swayAmp = 0, // ZERO SHAKE (user 2026-12-11 08:03 WIB): was 0.011 — must stay 0; handheldSway() returns zero regardless, this default must not re-arm it.
     t = 0,
   } = opts;
   const sw = handheldSway(t, swayAmp);
@@ -938,7 +946,7 @@ export function parallaxRevealShot(opts: {
 }): Cam {
   const { subject, startPos, endPos, progress, fov = 44, lookDrift = [0, 0, 0], t = 0 } = opts;
   const k = glide(progress);
-  const sw = handheldSway(t, 0.005);
+  const sw = handheldSway(t, 0);
   return {
     pos: [
       lerp(startPos[0], endPos[0], k) + sw.dp[0],
