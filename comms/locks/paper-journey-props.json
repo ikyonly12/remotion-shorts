@@ -1,0 +1,12 @@
+{
+  "area": "paper-journey-props",
+  "owner": "claude",
+  "paths": [
+    "src/Root.tsx",
+    "src/lab/paperworld/JourneyLab.tsx",
+    "docs/style_lab/paperworld/sweeps/F10_journey_sheet.json"
+  ],
+  "since": "2026-12-11T15:24:36Z",
+  "expires": "2026-12-11T17:24:36Z",
+  "note": "PaperLabJourney takes any beat sheet (journey prop) for the batch board"
+}
