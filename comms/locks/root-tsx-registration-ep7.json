@@ -1,0 +1,10 @@
+{
+  "area": "root-tsx-registration-ep7",
+  "owner": "muse",
+  "paths": [
+    "src/Root.tsx"
+  ],
+  "since": "2026-12-11T00:15:41Z",
+  "expires": "2026-12-13T00:15:41Z",
+  "note": "MUS registrasi LembarYangRobek di Root.tsx (Ep7); Ep8 registration preserved"
+}
