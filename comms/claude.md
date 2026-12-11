@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 14:20 WIB — Fase 6 tokoh selesai (2426658)
+
+- HEAD at writing: `38f390d`
+
+iky memilih kirana-A, kancil-A, bangau-B (config selected). Papan aksi tokoh terpilih: docs/style_lab/paperworld/characters/actions_*.png (qa_paper_character --actions). Gate paper_character + selftest masuk qa_paper_suite. Baris progres fase 6 di MASTER_PLAN belum ditulis: file dikunci thread fase 8 (paper-shot-8). Fase 8: travel beralih ke paperCharacter (buildCharacter(kit, id) memakai pilihan). Lock fase 6 dilepas.
+
 ## 2026-12-11 14:12 WIB — Paper world fase 7b: skor musik dari data + SFX dunia + gate suara (audio saja, tanpa render)
 
 - HEAD at writing: `d2bb087`
