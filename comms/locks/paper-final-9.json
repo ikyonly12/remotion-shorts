@@ -1,0 +1,20 @@
+{
+  "area": "paper-final-9",
+  "owner": "claude",
+  "paths": [
+    "src/core/paperJourney.ts",
+    "config/paper_journey.json",
+    "src/lab/paperworld/scene_journey.json",
+    "src/lab/paperworld/JourneyLab.tsx",
+    "src/lab/paperworld/TravelLab.tsx",
+    "src/core/paperBeats.ts",
+    "src/core/paperTravel.ts",
+    "src/lab/paperworld/travelProbe.ts",
+    "scripts/qa_paper_journey.mjs",
+    "config/paper_quality.json",
+    "scripts/qa_paper_suite.mjs"
+  ],
+  "since": "2026-12-11T14:00:44Z",
+  "expires": "2026-12-11T20:00:44Z",
+  "note": "fase 9: fixture v2 perjalanan tiga tingkat, kartu judul, narasi + subtitle"
+}
