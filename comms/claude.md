@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 16:49 WIB — Fase 8 paper world selesai teknis
+
+- HEAD at writing: `0ec11df`
+
+Lembar beat + tata bahasa shot dari data (paperShot, paperBeats, paper_shot_grammar.json); baris dialog {who,text,emotion} menggerakkan mulut + ekspresi (faceAt -> CharPose). Travel ulang: kamera set dari shot beat (follow 3/4 depan, cut biasa, push-in sepertiga kanan), penumpang menoleh ke lensa, dressing jauh tidak ditumpuk. Gate travel PASS. Menunggu board per beat f55/f166/f276/f375/f450 dicek mata iky. Commit 707bf87.
+
 ## 2026-12-11 16:42 WIB — Fase 6: dialog -> mulut + ekspresi
 
 - HEAD at writing: `00a342d`

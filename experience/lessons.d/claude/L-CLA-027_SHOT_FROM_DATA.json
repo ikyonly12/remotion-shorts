@@ -1,0 +1,16 @@
+{
+  "id": "L-CLA-027_SHOT_FROM_DATA",
+  "category": "directing",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [
+    "paperworld-travel-lab"
+  ],
+  "status": "active",
+  "defect_class": "PAPER_SHOT_MUDDY",
+  "enforced_by_gate": "src/core/paperShot.ts + src/core/paperBeats.ts via qa_paper_travel.mjs: [PAPER_SHOT_MOVE_MUDDY] [PAPER_SHOT_MOVE_WEAK] (F3) [PAPER_SHOT_PAN_9X16] (F6) [PAPER_COMPOSITION_OFF]/[_CENTERED] (F5) [PAPER_GIANT_NOT_LOW] (F7) on the real lens path per beat shot; [PAPER_BEAT_SCHEMA] [PAPER_ARC_ORDER] [PAPER_SHOT_SIZE_FLAT] [PAPER_SHOT_RHYTHM_SLOW] [PAPER_TRANSITION_*] [PAPER_DIALOGUE_OVERFLOW]/[_OVERLAP] on the beat sheet; bands in config/paper_shot_grammar.json",
+  "rule": "Let the LLM write only a beat sheet (arc role, event, shots as size/move/anchor/angle/view, lines as who/text/emotion) and generate every lens from it with one committed move per shot; then measure the lens the renderer actually uses (decompose each frame step into dolly/truck/pedestal/pan/tilt/orbit, share of the dominant axis) instead of trusting the declaration. A camera that blends pitch, distance, fov and an orbit at once reads as one muddy move (the old landing: orbit 42 %). Put the lens where faces read (views: front_3q by default) and turn riders toward the lens actually used, never by a hardcoded angle. When a lens holds its direction, dressing placed per sampled view stacks in one cone: skip a view whose far band an earlier view already frames, or the draw count explodes (1100 -> 490). Spoken lines are data too: their word count sets the mouth window, their feeling word maps to a printed expression, so mouth and face follow the dialogue without code.",
+  "qa_evidence": "2026-12-11, no renders (cloud Chrome blocked by the proxy; user declined GitHub Actions). Fixture shots: 1-3 wide follow on the map, 4 medium follow 3/4 front f330-419, plain cut f420, 5 medium push_in to the right third f420-479 (subject x 0.40); line b5 kirana f428-450 joy->happy. Travel gate PASS (the 5a DEPTH_LAYERS blocker and FACE_AWAY gone); travel self-test 68 cases; suite 16/17 (cv2 missing here only).",
+  "gate_change": "New config/paper_shot_grammar.json, src/core/paperShot.ts (shotCamera, measureMove, measureShot, checkShot, shotSelfTest), src/core/paperBeats.ts (expandBeats with board + dialogue cues, expressionOf, faceAt, checkBeats, beatsSelfTest); TravelSpec.land_shots + plan.hardCuts; rider lookYaw; set dressing dedupes far bands per view; qa_paper_travel prints shots/board/dialogue and --board <out.json>; MASTER_PLAN phase 8 bullet."
+}
