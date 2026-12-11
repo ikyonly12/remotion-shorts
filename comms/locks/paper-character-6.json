@@ -1,0 +1,10 @@
+{
+  "area": "paper-character-6",
+  "owner": "claude",
+  "paths": [
+    "src/core/paperCharacter.ts,src/core/paperPuppet.ts,src/core/paperAnimal.ts,config/paper_characters.json,scripts/qa_paper_character.mjs,scripts/paper_character_sheet.mjs,scripts/paper_character_sheet.py,docs/style_lab/paperworld/characters/"
+  ],
+  "since": "2026-12-11T04:27:40Z",
+  "expires": "2026-12-12T04:27:40Z",
+  "note": "Fase 6 paper world (Claude, atas izin iky 10:53/11:18 WIB): paperCharacter dari data, 3 varian per tokoh, gate face/away/static"
+}
