@@ -5,7 +5,7 @@
 // — Adi menolak pengakuan palsu, kerupuknya dibuang di depan matanya,
 // tapi satu ibu diam-diam menyimpan kerupuknya.
 //
-// CERITA KANONIK v5 (jangan ubah — lihat src/series/anak-yang-difitnah/BIBLE.md):
+// CERITA KANONIK v6 (jangan ubah — lihat src/series/anak-yang-difitnah/BIBLE.md):
 // Bu Ratna bendahara pengajian, sebenarnya yang ambil untuk tutup utang
 // arisan Rp500.000 — JUMLAH TIDAK DISEBUT di Ep1–Ep9, hanya Bu Ratna
 // yang tahu, dia kepleset sebut di Ep10. Telepon arisan DITANAM di
@@ -13,9 +13,10 @@
 // tegang — jumlah TIDAK disebut, dia yang ambil TIDAK disebut).
 // Kang Udin sedang perbaiki lampu musala di tangga, lihat dari jendela
 // atas (ditanam visual Ep1 S20–S21 — TIDAK muncul di episode ini).
-// Saksi palsu bilang baju merah, padahal Adi pakai BIRU di Ep1 + foto
-// warga — baju BIRU Adi tetap dipakai di episode ini (S8, bukan
-// dialog). Ayah angkat Adi terancam diusir kontrakan (nunggak 2 bulan,
+// Saksi palsu Ep4 bohong soal WAKTU (bukan warna baju — v6: tidak ada
+// bukti gambar di dalam cerita, tidak ada pertanyaan recall soal warna
+// baju). Baju BIRU Adi hanya bukti visual dari Ep1 — baju BIRU tetap
+// dipakai di episode ini (S8, bukan dialog). Ayah angkat Adi terancam diusir kontrakan (nunggak 2 bulan,
 // ditanam di Ep2 — TIDAK disebut di episode ini). Deadline: sidang
 // warga Hari 3 jam 19:00 — Bu Ratna minta dimajukan (L14), Pak RT
 // MENOLAK dan mempertahankan deadline (L15). Hanya 1 sidang final

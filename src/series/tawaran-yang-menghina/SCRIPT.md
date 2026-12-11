@@ -9,7 +9,7 @@
 - **Pak RT:** id_bapak_tegas (CAST LOCK brief v5 — BUKAN id_male; bertentangan dengan BIBLE §3, brief menang — lihat "Pertentangan brief vs BIBLE" di bawah).
 - **TANPA penomoran episode di mana pun** (keputusan user 2026-12-05).
 - **Detik 0–3 NOL tulisan di layar** (tuning v5): hook visual + suara saja. Fase 2 WAJIB menekan subtitle/overlay pada f0–90 ([NO_TEXT_0_3S] di story.ts).
-- **Jumlah Rp500.000 TIDAK disebut di episode ini** (kanon v5 — hanya Bu Ratna yang tahu, dia kepleset sebut di Ep10). Kata "arisan" BOLEH disebut (L12) — itu tanam motifnya, bukan jumlahnya.
+- **Jumlah Rp500.000 TIDAK disebut di episode ini** (kanon v6 — hanya Bu Ratna yang tahu, dia kepleset sebut di Ep10). Kata "arisan" BOLEH disebut (L12) — itu tanam motifnya, bukan jumlahnya.
 
 ## Dialog lengkap
 
@@ -102,7 +102,7 @@ Amplop damai yang disodorkan di depan warung adalah harga diri Adi yang ditawar 
 
 ## Catatan produksi (Fase 2)
 
-- **Baju Adi BIRU** (kemeja biru) di S8 — konsisten dengan Ep1 S10–S11; fakta visual untuk bantahan nanti (saksi palsu bilang "baju merah"). Jangan ubah warna; jangan sebut warna baju di dialog.
+- **Baju Adi BIRU** (kemeja biru) di S8 — konsisten dengan Ep1 S10–S11; bukti visual saja dari Ep1 (v6: saksi palsu Ep4 bohong soal WAKTU, bukan warna baju; tidak ada bukti gambar di dalam cerita; jangan tanya recall warna baju). Jangan ubah warna; jangan sebut warna baju di dialog.
 - **Amplop damai:** kertas BERTEKSTUR + lipatan, di tangan Bu Ratna (S3 macro 3,5 dtk). Jari Adi TIDAK menyentuhnya — penolakan terbaca dari gambar.
 - **Kerupuk:** tekstur renyah terbaca di macro S11 (3,0 dtk) + S23 replay — bukan bidang krem flat. Keranjang anyaman bertekstur (S5, S8).
 - **Ibu yang menyimpan kerupuk:** ibu KEDUA (IBU_SIMPAN_POS), bedakan dari ibu gosip (IBU_POS) lewat posisi + pakaian; geraknya diam-diam (menoleh memastikan tidak ada yang lihat) — jangan buat dia menoleh ke kamera.
