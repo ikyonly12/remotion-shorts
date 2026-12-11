@@ -1,0 +1,15 @@
+{
+  "area": "series-adi-dituduh-maling-world-v6",
+  "owner": "muse",
+  "paths": [
+    "src/series/adi-dituduh-maling/world.ts",
+    "src/series/adi-dituduh-maling/props.ts",
+    "src/series/adi-dituduh-maling/breakdown.ts",
+    "src/series/adi-dituduh-maling/site.ts",
+    "src/series/adi-dituduh-maling/BLUEPRINT.md",
+    "src/series/adi-dituduh-maling/shots.md"
+  ],
+  "since": "2026-12-11T01:26:16Z",
+  "expires": "2026-12-13T01:26:16Z",
+  "note": "WORLD REGEN Ep1 season C v6: ganti god-ray plane lama -> createLightBeam, verifikasi shake nol + baju biru"
+}
