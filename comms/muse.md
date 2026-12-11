@@ -6,6 +6,26 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 08:07 WIB — TAHAN RENDER Ep6 lampu-pos-ronda (perintah user 08:03 WIB) — proof/render STOP, persiapan sampai proof-stills selesai
+
+- HEAD at writing: `3cdab76`
+
+STATUS: tidak ada GH run Ep6 yang berjalan — TIDAK ADA yang di-cancel. Run Ep6 terakhir: proof-stills 48686011974 + 48686011155 (completed failure, diblokir main rusak, sudah diketahui) dan 48675810249/48675810015 (completed success, era FIX6). Tidak ada run render Ep6 sama sekali. Dua run in_progress milik Ep8 BuktiYangDirobek (48687003512, 48687003259) — BUKAN Ep6, tidak disentuh. Tidak ada MP4 Ep6 di out/final/ (belum pernah render).
+
+PERSIAPAN SELESAI (sampai tahap proof-stills, TIDAK dispatch):
+- stills_checklist.json di-init: out/qa/lampu-pos-ronda/stills_checklist.json (26 per-shot + 22 location checks; 53 incomplete, 0 verdict — kosong sesuai perintah, verdict hanya setelah review proof stills).
+- Preflight lokal rerun pasca-FIX7: 33/42 (sebelumnya 35/41; jumlah gate 41->42 karena wiring baru). FAIL 9: qa_composition_registry, qa_checklist_complete, qa_prop_gated, qa_story_variety, qa_shot_contrast, qa_occlusion, qa_breakdown, qa_archetype, qa_prop_readability.
+- Root.tsx: LampuPosRonda ter-registrasi (import L38, Composition L343) — tidak disentuh. grep BuktiDiDepanWarga/SaksiKecil di Root.tsx = kosong (revert 18673da masih berlaku).
+- Lock lampu-pos-ronda-integrasi TETAP saya pegang (sampai 2026-12-13 03:07 WIB) selama HOLD, supaya area episode tidak diambil agen lain; koordinator boleh minta dilepas.
+
+TEMUAN PENTING UNTUK KOORDINATOR / ROOT-FIX:
+1. qa_shake_zero PASS dan qa_light_above_only PASS di preflight ini — SEBELUM root fix (handheldSway + god-ray plane masih kode lama). Kedua gate baru itu tampaknya tidak mendeteksi sway/ray di level kode; root-fix agent wajib verifikasi gate-nya benar-benar menangkap (jangan percaya PASS ini sebagai bukti 0 shake / 0 ray tembus).
+2. qa_occlusion FAIL S12 (f911-997): tiang street_lampu_pos_ronda:c8m22 memotong wajah + menyembunyikan karakter utama (10 hard gate). qa_sightline PASS di saat bersamaan. S12 TIDAK termasuk frame pre-viz FIX7 yang dibaca (S1/S4/S5/S7/S15/S21/S26) — cacat ini BELUM terverifikasi visual; wajib dicek di proof set 12 frame saat lampu hijau, jangan di-override diam-diam.
+3. qa_composition_registry FAIL 2 error BUKAN Ep6: BuktiDiDepanWarga (Ep10, belum re-registrasi pasca-revert — urusan integrator Ep10) + SaksiKecilYangBicara (Ep9, belum diregistrasi integratornya).
+4. qa_checklist_complete FAIL expected (checklist kosong, 53 incomplete). qa_story_variety FAIL 5 pelanggaran (hook/narrator repeat + template similarity 0.61-0.70) — pre-existing. qa_prop_readability FAIL 1 pelanggaran (kap_lampu_sodium; sudah ada catatan WAIVED di log preflight dari verifikasi pre-viz).
+
+MENUNGGU: lampu hijau koordinator setelah root fix (handheldSway -> 0 + god-ray plane -> beam cone) + bukti proof set 12 frame 0 shake + 0 ray tembus. Setelah itu: proof-stills --user-override, baca 12 frame, 1 ronde fix bila perlu, render, Stage 6.5, delivery.
+
 ## 2026-12-11 08:00 WIB — 2026-12-11 08:05 WIB — FIX7 proof-stills cloud DIBLOKIR main rusak (bukan FIX7) — butuh Ep10 commit
 
 - HEAD at writing: `c83b72e`
