@@ -53,7 +53,11 @@ export function buildTravelCues(world: TravelWorld): TravelCueSheet {
   let tHalf = plan.mapS;
   for (let t = 0; t < plan.mapS; t += 1 / fps) if (plan.progress(t) >= 0.75) { tHalf = t; break; } // smootherstep(0.55, 0.95) = 0.5 at u 0.75
   const xF = from === to ? frames : Math.min(frames - 1, Math.round(tHalf * fps));
-  const runs = from === to ? [{ mood: from, a: 0, b: frames }] : [{ mood: from, a: 0, b: xF }, { mood: to, a: xF, b: frames }];
+  // phase 9: mood keys (a storm over the sea, the arrival mood) -> one bed run per key, cut at each key
+  const mk = plan.moodKeys?.filter((k, i, all) => i === 0 || k.mood !== all[i - 1].mood);
+  const runs = mk
+    ? mk.map((k, i) => ({ mood: k.mood, a: Math.min(frames - 1, k.frame), b: i + 1 < mk.length ? Math.min(frames, mk[i + 1].frame) : frames })).filter((r) => r.b > r.a)
+    : from === to ? [{ mood: from, a: 0, b: frames }] : [{ mood: from, a: 0, b: xF }, { mood: to, a: xF, b: frames }];
   for (const r of runs) {
     const m = getMood(r.mood);
     m.sound.bed.forEach((id, k) => cues.push({ id, frame: r.a, end: r.b, gain_db: m.sound.bed_db + 20 - (k ? 6 : 0), pan: 0, room, fade_s: MOODS.blend_s, why: `bed ${r.mood}` }));

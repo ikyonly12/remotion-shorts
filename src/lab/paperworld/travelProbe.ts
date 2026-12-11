@@ -8,7 +8,7 @@ import {
   mapPageHalf, riseProgress, unproject,
 } from "../../core/paperMap";
 import { DRESS } from "../../core/paperDressing";
-import { type TravelPlan, TRAVEL, buildPlaneRig, createTravelWorld, moodToLens } from "../../core/paperTravel";
+import { type TravelPlan, TITLE_CARD, TRAVEL, buildPlaneRig, createTravelWorld, moodToLens } from "../../core/paperTravel";
 import { createPaperKit, resolvePaperLook } from "../../core/paperWorld";
 import { type FrameStats, type PaperRole, type ProbeIssue, type SceneBands, checkRigs, checkShotFrames, checkShotSizes, probeFrame, roleOf, tagRole } from "../../core/paperFrameProbe";
 import { type TravelCueSheet, buildTravelCues, checkTravelCues } from "../../core/paperTravelSound";
@@ -16,9 +16,13 @@ import { type TierIssue, type TierThreads, type TierTimeline, checkSceneTiers, c
 import { type TravelScene, type WorldState, PACE, TRAVEL_SCENE, TRAVEL_WORLD_STATE, travelFixturePlan, travelProbes } from "./TravelLab";
 import { type BeatIssue, type BoardFrame, type Expanded, beatsSelfTest, checkBeats, expandBeats } from "../../core/paperBeats";
 import { type Lens, type ShotIssue, type ShotMeasure, type SubjectBox, GRAMMAR, checkShot, measureShot, shotSelfTest } from "../../core/paperShot";
+import { type JourneyScene, checkJourney, journeySelfTest, planJourney } from "../../core/paperJourney";
+import sceneJourney from "./scene_journey.json";
 import QUALITY from "../../../config/paper_quality.json";
 import REF_BENCH from "../../../docs/style_lab/paperworld/travel/ref_bench_odyssey.json";
 
+export const JOURNEY_SCENE = sceneJourney as unknown as JourneyScene;
+export { journeySelfTest, planJourney };
 /** last measured screen speed of the travel camera (diagnostic, %w/s) */
 export const SPEED: { low_p50?: number; low_max?: number } = {};
 /** pieces of the last fixture run: all, folding up during the travel, standing from the start */
@@ -384,9 +388,78 @@ export function runFixture(scene: TravelScene = TRAVEL_SCENE, ws: WorldState = T
   INK.total = all.length; INK.rising = rising; INK.standing = standing;
   issues.push(...checkTiers(plan, world));
   issues.push(...checkBeatShots(scene, plan, world));
+  issues.push(...checkTitleCard(plan, world));
   if (rising < 8) issues.push({ code: "PAPER_INK_NOTHING_RISES", msg: `only ${rising} pieces fold up during the travel (of ${all.length}; ${standing} stand from the start) — FIX: the route must cross unvisited land, or the blooms are too small` });
   world.dispose();
   return { issues, rows: fr.rows, plan };
+}
+
+/** last measured title card (diagnostic): frames fully up, of them on screen, min width (frame fractions) */
+export const TITLE: { up?: number; on?: number; widthMin?: number; frame?: number } = {};
+const A5 = (code: string, msg: string, frame?: number): Issue => ({ code, frame, msg: `${msg} (findings A5)` });
+/** [PAPER_TITLE_CARD_*] (A5): the in-set title card is read, not glimpsed. Its window sits inside the set stage and
+ * before the journey leaves it, it is held min_s..max_s, its text fits max_chars; while it is fully up the lens sees the
+ * whole board inside safe_margin for on_frac of the frames, at least width_min of the frame wide, never over the hero. */
+export function checkTitleCard(plan: TravelPlan, world: ReturnType<typeof createTravelWorld>, L: typeof TITLE_CARD = TITLE_CARD): Issue[] {
+  const tc = world.titleCard;
+  if (!tc) return [];
+  const out: Issue[] = [], sp = tc.spec, fps = TRAVEL.fps;
+  const held = sp.t1 - sp.t0;
+  if (sp.t0 < plan.mapS || sp.t1 > plan.totalS + 1e-6) out.push(A5("PAPER_TITLE_CARD_TIMING", `title card "${sp.text}" runs ${sp.t0}-${sp.t1} s, outside the landing set ${plan.mapS.toFixed(2)}-${plan.totalS.toFixed(2)} s — FIX: title_card.t inside the set stage (after the cloud cut), the tale comes after it`));
+  if (held < L.min_s || held > L.max_s) out.push(A5("PAPER_TITLE_CARD_TIMING", `title card held ${held.toFixed(2)} s, outside ${L.min_s}-${L.max_s} s — FIX: title_card.t long enough to read, short enough to keep the story moving`));
+  if (sp.text.length > L.max_chars) out.push(A5("PAPER_TITLE_CARD_TEXT", `title card text "${sp.text}" has ${sp.text.length} characters > ${L.max_chars} — FIX: the place name only, the rest in sub`));
+  const cam = new THREE.PerspectiveCamera(TRAVEL.fov, ASPECT, 0.1, 2000);
+  const f0 = Math.ceil((sp.t0 + L.fold_s) * fps), f1 = Math.floor((sp.t1 - L.fold_s) * fps);
+  let up = 0, on = 0, wMin = Infinity, badFrame: number | undefined, blocked: number | undefined;
+  for (let f = f0; f < f1; f += 2) {
+    world.update(f, cam);
+    up++;
+    const ndc = tc.corners().map((c) => c.clone().project(cam));
+    const xs = ndc.map((v) => v.x), ys = ndc.map((v) => v.y);
+    const bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys);
+    const lim = 1 - 2 * L.safe_margin, front = ndc.every((v) => v.z < 1);
+    if (front && bx0 >= -lim && bx1 <= lim && by0 >= -lim && by1 <= lim) on++;
+    else if (badFrame === undefined) badFrame = f;
+    wMin = Math.min(wMin, front ? (bx1 - bx0) / 2 : 0);
+    const hero = plan.plane(f / fps).pos.clone().project(cam);
+    if (blocked === undefined && hero.x > bx0 && hero.x < bx1 && hero.y > by0 && hero.y < by1) blocked = f;
+  }
+  TITLE.up = up; TITLE.on = on; TITLE.widthMin = up ? +wMin.toFixed(3) : 0; TITLE.frame = f0 + Math.max(0, Math.round((f1 - f0) / 2));
+  if (!up) out.push(A5("PAPER_TITLE_CARD_TIMING", `title card "${sp.text}" is never fully up (window ${held.toFixed(2)} s < 2 x fold ${L.fold_s} s) — FIX: a longer title_card.t`));
+  else {
+    if (on / up < L.on_frac) out.push(A5("PAPER_TITLE_CARD_OFFSCREEN", `title card "${sp.text}" is whole inside the ${L.safe_margin * 100}% safe frame in ${on}/${up} of its frames (< ${L.on_frac * 100}%) — FIX: the land shot's lens must hold still enough (hold / slow push) while it stands, or a shorter title_card.t`, badFrame));
+    if (wMin < L.width_min) out.push(A5("PAPER_TITLE_CARD_SMALL", `title card "${sp.text}" shrinks to ${(wMin * 100).toFixed(0)}% of the frame width (< ${L.width_min * 100}%) — FIX: a land shot that does not pull away while it stands`));
+    if (blocked !== undefined) out.push(A5("PAPER_TITLE_CARD_BLOCKS_HERO", `title card "${sp.text}" stands over the hero's centre at f${blocked} — FIX: the hero in the lower frame (anchor) or the card window after the landing`, blocked));
+  }
+  return out;
+}
+
+/** Phase 9 (K7 / A5 / I7): the journey gate. The journey's own data rules (paperJourney checkJourney), the whole beat
+ * sheet's rules once (arc, A>B>C transitions, dialogue), then every travel gate on the travel segment (motion, ink,
+ * tiers, shots, the in-set title card). Returns the plan's frames for the board (one per beat, the title card, the tale). */
+export function runJourney(j: JourneyScene = JOURNEY_SCENE, ws: WorldState = TRAVEL_WORLD_STATE) {
+  const jp = planJourney(j);
+  const seen = new Set<string>();
+  const issues: Issue[] = [];
+  const push = (i: Issue) => { const k = `${i.code}|${i.frame ?? ""}|${i.msg}`; if (!seen.has(k)) { seen.add(k); issues.push(i); } };
+  for (const i of checkJourney(j)) push({ code: i.code, frame: i.frame, msg: `${i.msg} (findings ${i.finding.join(", ")})` });
+  for (const i of checkBeats({ beats: j.beats }, TRAVEL.fps, BEAT_BANDS)) push(beatIssue(i));
+  const tscene = jp.travelScene as unknown as TravelScene;
+  const fx = runFixture(tscene, ws);
+  for (const i of fx.issues) push(i);
+  const board = [
+    ...(SHOTS.board ?? []).map((b) => ({ what: `${b.beat}${b.role ? ` ${b.role}` : ""}: ${b.event}`, comp: "PaperLabTravel", frame: b.frame, journeyFrame: b.frame })),
+    ...(TITLE.frame !== undefined ? [{ what: `title card "${j.title_card?.text ?? ""}"`, comp: "PaperLabTravel", frame: TITLE.frame, journeyFrame: TITLE.frame }] : []),
+    ...jp.segments.filter((s) => s.kind === "tale").map((s) => s.kind === "tale" ? { what: `tale shot ${s.shot} = fixture ${s.fixture} shot ${s.fixtureShot}`, comp: `PaperLabFixture ${s.fixture}`, frame: s.fixtureF0 + Math.round((s.f1 - s.f0) / 2), journeyFrame: Math.round((s.f0 + s.f1) / 2) } : null).filter((x) => !!x),
+  ];
+  return { issues, plan: jp, travel: fx.plan, board, title: { ...TITLE } };
+}
+
+/** The quality probes (composition, cast, light, life, story) on the journey's travel segment; the arc is the whole
+ * sheet's (runJourney), so the segment's own missing roles are not reported here. */
+export function runJourneyQuality(bands: SceneBands, story: StoryBands, bench: { motion?: { camera_pct_w_s?: number; camera_tex_pct_w_s?: number } }, j: JourneyScene = JOURNEY_SCENE, ws: WorldState = TRAVEL_WORLD_STATE): Issue[] {
+  const r = runQuality(bands, story, bench, planJourney(j).travelScene as unknown as TravelScene, ws);
+  return r.issues.filter((i) => i.code !== "PAPER_NO_ARC").map((i) => ({ code: i.code, frame: i.frame, msg: `${i.msg} (findings ${i.finding.join(", ")})` }));
 }
 
 /** Sound cue sheet of the fixture flight (plan 3b) + its travel sync check. */

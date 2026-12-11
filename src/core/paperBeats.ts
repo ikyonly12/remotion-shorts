@@ -75,7 +75,7 @@ export function expandBeats(sheet: BeatSheet, fps: number, g: ShotGrammar = GRAM
     for (const l of b.lines) {
       const f0 = l.at !== undefined ? bf0 + Math.round(l.at * fps) : cursor;
       const words = (l.text ?? "").trim().split(/\s+/).filter(Boolean).length;
-      const f1 = f0 + Math.max(1, Math.round((words / D.words_per_s) * fps));
+      const f1 = f0 + Math.max(1, Math.round((words / (l.who === D.narrator ? D.narrator_words_per_s : D.words_per_s)) * fps));
       cursor = f1 + Math.round(D.gap_s * fps);
       dialogue.push({ beat: b.id, who: l.who, text: l.text, emotion: l.emotion, expression: expressionOf(l.emotion, g), f0, f1, beatF1: bf1 });
     }
@@ -176,12 +176,12 @@ export function checkBeats(sheet: BeatSheet, fps: number, bands: { roles: string
   }
   // dialogue (D1): a known speaker, words, a feeling the face can print; the line fits its beat, no cross-talk
   for (const b of sheet.beats) for (const l of b.lines ?? []) {
-    if (!CAST_NAMES.speakers.includes(l.who)) schema(`beat ${b.id}: line by unknown speaker "${l.who}" — FIX: one of ${CAST_NAMES.speakers.join(", ")} (config/paper_characters.json)`, undefined, ["D1", "A1"]);
+    if (!CAST_NAMES.speakers.includes(l.who) && l.who !== g.dialogue.narrator) schema(`beat ${b.id}: line by unknown speaker "${l.who}" — FIX: one of ${[...CAST_NAMES.speakers, g.dialogue.narrator].join(", ")} (config/paper_characters.json; ${g.dialogue.narrator} = the voice-over)`, undefined, ["D1", "A1"]);
     if (!l.text?.trim()) schema(`beat ${b.id}: a line by ${l.who} has no words — FIX: text = what they say (the mouth runs for its length)`, undefined, ["D1", "A1"]);
     if (!expressionOf(l.emotion, g)) schema(`beat ${b.id}: ${l.who}'s line feels "${l.emotion}", which no printed face shows — FIX: one of ${[...Object.keys(CAST_NAMES.emotions), ...CAST_NAMES.expressions].filter((x, i, a) => a.indexOf(x) === i).join(", ")} (config/paper_characters.json dialogue.emotion)`, undefined, ["D1", "A1"]);
   }
   for (const c of ex.dialogue) {
-    if (c.f1 > c.beatF1) out.push({ code: "PAPER_DIALOGUE_OVERFLOW", finding: ["D1", "K3"], msg: `beat ${c.beat}: ${c.who}'s line "${c.text}" runs to f${c.f1}, past the beat's end f${c.beatF1} (${g.dialogue.words_per_s} words/s) — FIX: fewer words, a longer shot, or split it over the next beat` });
+    if (c.f1 > c.beatF1) out.push({ code: "PAPER_DIALOGUE_OVERFLOW", finding: ["D1", "K3"], msg: `beat ${c.beat}: ${c.who}'s line "${c.text}" runs to f${c.f1}, past the beat's end f${c.beatF1} (${c.who === g.dialogue.narrator ? g.dialogue.narrator_words_per_s : g.dialogue.words_per_s} words/s) — FIX: fewer words, a longer shot, or split it over the next beat` });
   }
   for (let i = 0; i < ex.dialogue.length; i++) for (let j = i + 1; j < ex.dialogue.length; j++) {
     const a = ex.dialogue[i], b = ex.dialogue[j];

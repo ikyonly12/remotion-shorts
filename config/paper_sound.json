@@ -430,6 +430,11 @@
     "duck_db": 6.0,
     "world_db": -12.0
   },
+  "voice": {
+    "_doc": "the VOICE (narration + cast lines, phase 9 I7). The mixer sets the voice level itself, whatever the file's level: the speech RMS (where it talks: within active_db of its loudest moment) goes to score.rms_db + over_score_db before the master, so a quiet or a hot narration file lands the same; the beds and the score duck under it (score.duck_db). Gate: scripts/qa_paper_voice.py (config/paper_journey.json voice).",
+    "over_score_db": 6.0,
+    "active_db": -30.0
+  },
   "travel_world": {
     "_doc": "world sounds the flight passes over, measured from the camera (src/core/paperTravelSound.ts): sea = share of the frame (grid of grid[0] x grid[1] rays to the map plane) that is open sea, louder the lower the plane (alt01); volcano = a relief gunung_api inside the frame and nearer than near_units. every key_every frames. db = level at full presence; floor_db = level at zero (keys below floor_db are the span's silence); min_s = shortest span worth cueing.",
     "key_every": 6,

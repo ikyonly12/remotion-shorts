@@ -18,7 +18,7 @@ import {
   type InkBloom, type InkState, type LonLat, type PaperMapDoc, type ScatterPiece, PAPER_MAP, buildMapLabels, buildMapRelief, buildPaperMap, buildScatter,
   firstFullInk, mapUniforms, onLand, printMaterial, project, regionAt, regionById, resolvePlace, riseProgress, unproject, uploadInk, visitedInk,
 } from "./paperMap";
-import { type PaperMood, blendMood, getMood } from "./paperMood";
+import { type MoodKey, type PaperMood, blendMood, getMood, moodAtFrame } from "./paperMood";
 import { stepped } from "./paperMotion";
 import { type PaperKit, type PaperLook, createPaperKit, polygon } from "./paperWorld";
 import { batikFace, megaMendungCloud } from "./paperNusantara";
@@ -30,6 +30,10 @@ import { createChunkWorld } from "./paperWorldChunks";
 import { printFace } from "./paperPrint";
 import { TIERS, destinationMotif, specHash } from "./paperTiers";
 import { type Pace, type ShotSpec, type SubjectBox, shotCamera } from "./paperShot";
+import { isHeadlessPaperGeom } from "./paperHeadless";
+import journeyJson from "../../config/paper_journey.json";
+/** phase 9 title card layout (config/paper_journey.json title_card) */
+export const TITLE_CARD = journeyJson.title_card;
 const TRV = PAL.travel;
 
 // ---------------------------------------------------------------- numbers (map units unless noted; set stage = metres)
@@ -47,6 +51,13 @@ export type TravelSpec = {
   /** regions already inked (world state visited); the origin's region is added */
   visited?: string[];
   mood_from?: string; mood_to?: string;
+  /** phase 9: mood changes along the journey (seconds of the whole travel, e.g. a storm over the sea for the danger
+   * beat): the light, grade and the sound beds take each key, eased over config/paper_moods.json blend_s. mood_from is
+   * the mood before the first key; with keys, mood_to is unused (the last key is the arrival mood). */
+  mood_keys?: { t: number | TravelMark; mood: string; snap?: boolean }[];
+  /** phase 9 (A5): the in-set title card, a printed banner on two poles standing in the landing set while [t0, t1)
+   * (seconds of the whole travel): it folds up at t0 in the lens's upper third and folds down at t1 */
+  title_card?: TitleCardSpec;
   /** landing set stage seconds after the cloud wipe (0 = no landing, the flight ends on the map) */
   land_s?: number;
   /** a route longer than the reference pace covers is cut short behind a cloud bank at the top of the cruise
@@ -62,6 +73,10 @@ export type TravelSpec = {
   pace?: Pace;
 };
 export type Stage = "map" | "set";
+/** a named time of the plan (resolved by createTravelPlan): the first high reveal's start / end (the sea crossing),
+ * the T-A -> T-B tier cut, the montage skip, the cloud cut into the set */
+export type TravelMark = "reveal" | "reveal_end" | "ta_cut" | "skip" | "cut";
+export type TitleCardSpec = { text: string; sub?: string; t0: number; t1: number };
 export type PlanePose = { stage: Stage; pos: THREE.Vector3; yaw: number; bank: number; pitch: number; scale: number; alt01: number; /** 0..1: the riders turn to the camera (arrival) */ lookBack?: number; /** world yaw the riders turn toward (the land shots' lens); absent = the legacy LAND_ORBIT turn */ lookYaw?: number };
 /** dist = lens -> subject (plane) distance; ground = lens -> page distance along the view axis (the pace / zoom scale) */
 export type CamPose = { stage: Stage; pos: THREE.Vector3; look: THREE.Vector3; fov: number; pitchDeg: number; dist: number; ground: number; azim: number; alt01: number };
@@ -85,6 +100,8 @@ export type TravelPlan = {
   mood: (t: number) => PaperMood;
   /** the mood ids the light blends between (the sound beds follow the same two) */
   moodIds: { from: string; to: string };
+  /** the mood runs in frames: [from] when the light blends by route progress, or [from, ...mood_keys] (sound beds) */
+  moodKeys: MoodKey[] | null;
   /** 0 = no cloud, 1 = the bank covers the frame; and the bank's vertical travel -1 (below) .. +1 (above) */
   wipe: (t: number) => { on: boolean; u: number };
   corridor: { x: number; z: number }[];
@@ -397,7 +414,19 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
   const moodIds = { from: spec.mood_from ?? (F.region ? regionById(F.region, m).mood : "tenang_pagi"), to: spec.mood_to ?? dest.mood };
   const mFrom = getMood(moodIds.from);
   const mTo = getMood(moodIds.to);
-  const mood = (t: number) => blendMood(mFrom, mTo, smootherstep(0.55, 0.95, progress(t)) * (t >= mapS ? 1 : 1));
+  const progressTime = (u: number) => { let tt = 0; while (tt < mapS && progress(tt) < u) tt += 1 / TRAVEL.fps; return tt; };
+  const markS = (k: number | TravelMark): number => {
+    if (typeof k === "number") return k;
+    const v = k === "reveal" ? (reveals[0] ? progressTime(reveals[0].u0) : null) : k === "reveal_end" ? (reveals[0] ? progressTime(reveals[0].u1) : null)
+      : k === "ta_cut" ? taCutS : k === "skip" ? skipS : k === "cut" ? cutS : null;
+    if (v === null || v === undefined) throw new Error(`[PAPER_TRAVEL_MARK] mood key at "${k}", which this flight does not have — FIX: seconds, or one of reveal / reveal_end / ta_cut / skip / cut that the route has`);
+    return v;
+  };
+  const moodKeys: MoodKey[] | null = spec.mood_keys?.length
+    ? [{ frame: 0, mood: moodIds.from }, ...spec.mood_keys.map((k) => ({ frame: Math.round(markS(k.t) * TRAVEL.fps), mood: k.mood, snap: k.snap })).sort((a, b) => a.frame - b.frame)]
+    : null;
+  if (moodKeys) moodIds.to = moodKeys[moodKeys.length - 1].mood;
+  const mood = (t: number) => moodKeys ? moodAtFrame(moodKeys, t * TRAVEL.fps, TRAVEL.fps) : blendMood(mFrom, mTo, smootherstep(0.55, 0.95, progress(t)));
   // the cloud bank rises through the frame around every declared cut (T-A -> T-B, montage skip, landing)
   const wipe = (t: number) => {
     if (!cuts.length) return { on: false, u: 0 };
@@ -409,7 +438,7 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
   for (let i = 0; i <= 60; i++) { const p = route.getPointAt(i / 60); corridor.push({ x: p.x, z: p.z }); }
   return {
     spec, fromLL: F.ll, toLL: T.ll, fromRegion: F.region, toRegion: T.region, mapS, landS, totalS, frames, cutS, taCutS, skipS, cuts, hardCuts, route, routeLen, progress,
-    altitude01, reveals, ink, setInk, plane, camera, worldT, mood, moodIds, wipe, corridor, landing, cruiseRatio, paceOver,
+    altitude01, reveals, ink, setInk, plane, camera, worldT, mood, moodIds, moodKeys, wipe, corridor, landing, cruiseRatio, paceOver,
   };
 }
 
@@ -579,6 +608,8 @@ export function buildBangau(kit: PaperKit) {
 
 export type TravelWorld = {
   root: THREE.Group;
+  /** phase 9 (A5): the in-set title card banner (null = the scene has none); corners = the board's 4 world corners */
+  titleCard: { obj: THREE.Group; spec: TitleCardSpec; corners: () => THREE.Vector3[] } | null;
   plan: TravelPlan;
   /** sets everything for frame `frame` and the camera; returns the lens focus point, the mood, the stage, scales & wipe coverage */
   update: (frame: number, cam: THREE.PerspectiveCamera) => { focus: THREE.Vector3; mood: PaperMood; stage: Stage; dist: number; ground: number; wipeCover: number };
@@ -669,6 +700,9 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
     if (piece.riseT0 === Infinity) { setStage.remove(d.obj); continue; }
     setPieces.push({ piece, obj: d.obj });
   }
+  // ---- phase 9 (A5): the in-set title card, a printed banner on two poles placed from the lens at its middle frame
+  const titleCard = plan.spec.title_card ? buildTitleCard(kit, plan, plan.spec.title_card) : null;
+  if (titleCard) setStage.add(tagRole(titleCard.obj, "dressing"));
   // ---- riders + cloud bank
   const rig = buildPlaneRig(kit, destinationMotif(plan.spec.to, plan.toRegion, plan.spec.seed ?? 1, m));
   root.add(tagRole(rig.root, "hero"));
@@ -752,6 +786,7 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
       sky.material.color.set(md.fill.sky);
       const ks = clamp01((t - plan.mapS) / landS);
       for (const f of setDrift) f(ks);
+      if (titleCard) titleCard.pose(t);
     }
     // riders: smooth
     rig.pose(pl, wt);
@@ -784,9 +819,100 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
       const pl = plan.plane(frame / TRAVEL.fps);
       return pl.stage === "set" ? dest.id : regionAt(unproject({ x: pl.pos.x, z: pl.pos.z }, m), m)?.id ?? null;
     },
-    root, plan, update, scatter: { pieces: [...scatter.pieces, ...chunks.piecesAlong(plan.corridor, DRESS.map.half_width)] }, setPieces,
+    root, plan, update, titleCard: titleCard ? { obj: titleCard.obj, spec: titleCard.spec, corners: titleCard.corners } : null, scatter: { pieces: [...scatter.pieces, ...chunks.piecesAlong(plan.corridor, DRESS.map.half_width)] }, setPieces,
     dispose: () => { map.dispose(); labels.dispose(); scatter.dispose(); chunks.dispose(); kit.dispose(); },
   };
 }
+/** The title card banner: a printed board (text on a canvas texture, skipped headless) on two poles, standing in the
+ * set where the lens sees it at the middle of its window (config/paper_journey.json title_card). It folds up from the
+ * ground at t0 and back down at t1 (fold_s each). corners() = the board's world corners (the A5 gate projects them). */
+function buildTitleCard(kit: PaperKit, plan: TravelPlan, spec: TitleCardSpec) {
+  const L = TITLE_CARD, C = (PAL.travel as unknown as { title_card: Record<string, string> }).title_card;
+  // where it stands: placed from the lens at one frame of its window, the frame whose placement the lens keeps whole
+  // inside the safe frame for the most frames while it is up (a moving lens: the board is not glued to one pose)
+  const lim = 1 - 2 * L.safe_margin, cam = new THREE.PerspectiveCamera(TRAVEL.fov, 9 / 16, 0.05, 2000);
+  const tUp0 = Math.max(plan.mapS + 1e-3, spec.t0 + L.fold_s), tUp1 = Math.min(plan.totalS - 1e-3, Math.max(tUp0, spec.t1 - L.fold_s));
+  const placeAt = (ta: number) => {
+    const cp = plan.camera(ta);
+    const fwd = cp.look.clone().sub(cp.pos).normalize();
+    const D = cp.look.distanceTo(cp.pos) * L.depth_frac;
+    const halfH = D * Math.tan(THREE.MathUtils.degToRad(cp.fov / 2)), halfW = halfH * (9 / 16);
+    const w = 2 * halfW * L.width_frac, h = w / L.aspect;
+    const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+    const up = new THREE.Vector3().crossVectors(right, fwd).normalize();
+    const centre = cp.pos.clone().addScaledVector(fwd, D).addScaledVector(up, L.center_ndc_y * halfH);
+    const yaw = Math.atan2(-fwd.x, -fwd.z), boardY = Math.max(h / 2 + 0.05, centre.y);
+    const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => new THREE.Vector3(sx * w / 2, boardY + sy * h / 2, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw).add(new THREE.Vector3(centre.x, 0, centre.z)));
+    return { centre, yaw, w, h, boardY, corners };
+  };
+  const frames: number[] = [];
+  for (let t = tUp0; t <= tUp1; t += 2 / TRAVEL.fps) frames.push(t);
+  const onScreen = (pl: ReturnType<typeof placeAt>) => frames.filter((t) => {
+    const cp = plan.camera(t);
+    cam.fov = cp.fov; cam.position.copy(cp.pos); cam.lookAt(cp.look); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    return pl.corners.every((c) => { const v = c.clone().project(cam); return v.z < 1 && Math.abs(v.x) <= lim && Math.abs(v.y) <= lim; });
+  }).length;
+  let best = placeAt((tUp0 + tUp1) / 2), bestN = onScreen(best);
+  for (let i = 0; i <= 8; i++) {
+    const cand = placeAt(tUp0 + ((tUp1 - tUp0) * i) / 8), n = onScreen(cand);
+    if (n > bestN) { best = cand; bestN = n; }
+  }
+  const { centre, w, h } = best;
+  const fwd = new THREE.Vector3(-Math.sin(best.yaw), 0, -Math.cos(best.yaw));
+  const obj = new THREE.Group();
+  obj.name = "travel:title_card";
+  const base = new THREE.Group();          // pivot on the ground under the board: the fold-up hinge
+  base.position.set(centre.x, 0, centre.z);
+  base.rotation.order = "YXZ";              // the fold (x) happens in the board's own frame, then the yaw to the lens
+  base.rotation.y = Math.atan2(-fwd.x, -fwd.z);
+  obj.add(base);
+  const boardY = Math.max(h / 2 + 0.05, centre.y);
+  // the board: printed front (canvas text), paper back, a dark folded edge
+  const cv = document.createElement("canvas");
+  cv.width = 2048;
+  cv.height = Math.round(2048 / L.aspect);
+  const ctx = isHeadlessPaperGeom() ? null : cv.getContext("2d");
+  if (ctx) {
+    ctx.fillStyle = C.board; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.strokeStyle = C.border; ctx.lineWidth = 22; ctx.strokeRect(34, 34, cv.width - 68, cv.height - 68);
+    ctx.lineWidth = 6; ctx.strokeRect(70, 70, cv.width - 140, cv.height - 140);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const big = Math.min(260, Math.floor((cv.width - 260) / Math.max(6, spec.text.length * 0.56)));
+    ctx.fillStyle = C.ink; ctx.font = `700 ${big}px Georgia, "Times New Roman", serif`;
+    ctx.fillText(spec.text, cv.width / 2, cv.height * (spec.sub ? 0.43 : 0.52));
+    if (spec.sub) { ctx.fillStyle = C.accent; ctx.font = `italic 600 ${Math.round(big * 0.42)}px Georgia, "Times New Roman", serif`; ctx.fillText(spec.sub, cv.width / 2, cv.height * 0.74); }
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const front = new THREE.MeshStandardMaterial({ map: tex, roughness: 1, metalness: 0 });
+  const board = new THREE.Mesh(new THREE.BoxGeometry(w, h, Math.max(0.01, w * 0.012)), [kit.edge(), kit.edge(), kit.edge(), kit.edge(), front, kit.face(C.board)]);
+  board.position.set(0, boardY, 0);
+  board.castShadow = true;
+  base.add(board);
+  const poleR = Math.max(0.015, w * 0.012);
+  for (const sx of [-1, 1]) {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(poleR, poleR, boardY + h / 2, 8), kit.face(C.pole));
+    pole.position.set(sx * (w / 2 - poleR * 2), (boardY + h / 2) / 2, -Math.max(0.01, w * 0.012));
+    pole.castShadow = true;
+    base.add(pole);
+  }
+  const fold = (t: number) => {
+    const up01 = clamp01((t - spec.t0) / L.fold_s), down01 = clamp01((t - spec.t1 + L.fold_s) / L.fold_s);
+    return Math.min(smootherstep(0, 1, up01), 1 - smootherstep(0, 1, down01));
+  };
+  const pose = (t: number) => {
+    const k = fold(t);
+    obj.visible = k > 1e-3;
+    base.rotation.x = -(1 - k) * Math.PI / 2;  // lies flat on the ground, folds up toward the lens
+  };
+  pose(0);
+  const corners = () => {
+    obj.updateMatrixWorld(true);
+    return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => board.localToWorld(new THREE.Vector3(sx * w / 2, sy * h / 2, 0)));
+  };
+  return { obj, spec, pose, corners };
+}
+
 /** Region of a map point (re-export for the gate). */
 export { regionAt };

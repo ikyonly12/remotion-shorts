@@ -100,6 +100,20 @@ Progres eksekusi (diperbarui tiap fase):
   dressing jauh tidak ditumpuk per view (draw set ~1100 -> ~490). Gate travel PASS (blocker 5a DEPTH_LAYERS juga
   hilang, FACE_AWAY hilang). **Menunggu: board per beat (b1 f55, b2 f166, b3 f276, b4 f375, b5 f450) dirender dan
   disetujui mata user**; klip T2 kamera/flow 0,7–1,3x sesudahnya.
+- **Fase 9 selesai teknis 2026-12-11 (claude, dari kode, tanpa still)**: satu linimasa perjalanan -> kartu judul ->
+  dongeng. `config/paper_journey.json` (pita runtime/beat/jalur tingkat, kartu judul, subtitle, suara) +
+  `src/core/paperJourney.ts` (`planJourney`: segmen travel + segmen dongeng per shot tingkat C, kata narator + tokoh jadi
+  subtitle; `checkJourney`: `[PAPER_JOURNEY_SCHEMA/RUNTIME/BEATS/TIERS/SEAM/TALE]` K7, `[PAPER_NO_TITLE_CARD]` A5,
+  `[PAPER_SUBTITLE_FLASH/FAST/LONG/TAIL]` + `[PAPER_NARRATION_THIN]` I7; 12 kasus uji mandiri). Kartu judul A5 =
+  spanduk kertas dicetak di dalam set (`buildTitleCard`: jangkar dicari agar 4 sudut di bingkai aman, di belakang tokoh,
+  lipat naik/turun) + `[PAPER_TITLE_CARD_TIMING/TEXT/OFFSCREEN/SMALL/BLOCKS_HERO]`. Mood per beat lewat `mood_keys`
+  bertanda (`skip`, `ta_cut`, ...) -> bed suara ikut. Narator di tata bahasa dialog (`narrator_words_per_s`). Suara I7:
+  `scripts/qa_paper_voice.py` (suara proxy dari kata -> mix -> tiap baris >= 8 dB di atas sisa, duck >= 2,5 dB);
+  mixer kini menyetel level suara ke skor + `voice.over_score_db`. J6 `qa_paper_encode.py`, K8 `qa_paper_approved.py`.
+  Komposisi `src/lab/paperworld/JourneyLab.tsx` (`PaperLabJourney`, 23 s, 690 frame) **belum terdaftar di Root.tsx
+  (kunci muse)**. Fixture dongeng masih C generik (belum set Malin Kundang); narasi ElevenLabs asli menunggu izin user.
+  **Menunggu: board perjalanan (PaperLabTravel scene_journey f36, f114, f234, f366, kartu judul f567; dongeng
+  PaperLabFixture C f270) dirender dan disetujui mata user.**
 
 Prinsip yang mengikat semua fase:
 1. **Tanpa hardcode.** Mesin = kode generik. Gaya, palet, motif, aset, dressing, kamera, cahaya, tokoh, musik = DATA (JSON)

@@ -46,6 +46,10 @@ if (!wantQuick) {
   // phase 7b exit: the travel fixture's cue sheet (with its score) -> the mix -> qa_paper_sound (no-score, region,
   // cut-on-beat, arc, sub-bass, stereo, dynamic range against the reference bands). Audio only, no render.
   tasks.push({ name: "paper_sound_chain", cmd: "python", args: ["scripts/qa_paper_sound.py", "--chain", "travel"] });
+  // phase 9 exit: the journey (travel -> title card -> tale, one timeline): seams, tiers, subtitles (A5, I7, K7), and
+  // the narration over the mix with a proxy voice (I7). Data and audio only, no render.
+  tasks.push({ name: "paper_journey", cmd: process.execPath, args: ["scripts/qa_paper_journey.mjs", ...(wantQuality ? ["--quality"] : [])] });
+  tasks.push({ name: "paper_voice", cmd: "python", args: ["scripts/qa_paper_voice.py"] });
 }
 if (wantSelfTests) {
   tasks.push(
@@ -64,6 +68,8 @@ if (wantSelfTests) {
     // phase 9: the delivery encode keeps the paper (J6) and approved stills hold the look (K8)
     { name: "paper_encode_selftest", cmd: "python", args: ["scripts/qa_paper_encode.py", "--self-test"] },
     { name: "paper_approved_selftest", cmd: "python", args: ["scripts/qa_paper_approved.py", "--self-test"] },
+    { name: "paper_journey_selftest", cmd: process.execPath, args: ["scripts/qa_paper_journey.mjs", "--self-test"] },
+    { name: "paper_voice_selftest", cmd: "python", args: ["scripts/qa_paper_voice.py", "--self-test"] },
   );
 }
 

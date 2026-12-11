@@ -1,0 +1,39 @@
+{
+  "_doc": "Paper-world JOURNEY (MASTER_PLAN phase 9, findings A5 I7 K7): one beat sheet on one timeline that runs the whole short-film path, T-A map flight (Jawa -> sea -> Sumatra) -> T-B landing set -> T-C inside the tale. src/core/paperJourney.ts expands it (travel segment = the TravelLab plan, tale segment = a PaperLab fixture shot entered through the B>C transition of config/paper_tiers.json), turns the narrator and cast lines into subtitle words, and checks it; scripts/qa_paper_journey.mjs is the gate. Every band here is data: a new journey only writes its scene file.",
+  "runtime_s": [20, 30],
+  "beats": [6, 8],
+  "tier_path": ["A", "B", "C"],
+  "tale_fixtures": ["C"],
+  "title_card": {
+    "_doc": "A5: the reference names the place on a board standing INSIDE the set (not a 2D overlay). The banner stands BEHIND the hero (depth_frac x the camera -> subject distance, so it parallaxes less than the set around it), width_frac of the frame wide there, centre at center_ndc_y (upper third), facing the lens, poles to the ground; paperTravel places it from the one frame of its window whose placement the moving lens keeps whole in the safe frame the longest. Gate: on screen with safe_margin on every side for at least on_frac of its window, width_min of the frame, never covering the hero's centre; held min_s..max_s; inside the set stage (after the cloud cut) and before the tale starts.",
+    "width_frac": 0.62,
+    "aspect": 3.2,
+    "depth_frac": 2.4,
+    "center_ndc_y": 0.42,
+    "fold_s": 0.45,
+    "safe_margin": 0.06,
+    "on_frac": 0.8,
+    "width_min": 0.42,
+    "min_s": 1.6,
+    "max_s": 4.5,
+    "max_chars": 26
+  },
+  "subtitles": {
+    "_doc": "I7 / D1: the lines (narrator + cast) are the only words on screen; chunked like src/core/Subtitles.tsx chunkWords (max_words, max_chars, a pause >= pause_s breaks). A chunk is on screen from lead_s before its first word to hold_s after its last (as Subtitles.tsx shows it). Reading bands: a chunk stays at least min_on_s; characters per second of a chunk <= max_cps (the chunks are word-synced to the voice, so the reader hears them: Indonesian words average ~6 letters, the channel pace 2.9-3.3 words/s of config/channels.json reads ~18-20 chars/s; 21 = faster than the fastest channel pace); narration should cover narration_cover_min of the runtime (the reference talks over most of the film), and no line starts in the last tail_s (it would be cut off by the end).",
+    "max_words": 3,
+    "max_chars": 22,
+    "pause_s": 0.22,
+    "lead_s": 0.04,
+    "hold_s": 0.14,
+    "min_on_s": 0.5,
+    "max_cps": 21,
+    "narration_cover_min": 0.4,
+    "tail_s": 0.6
+  },
+  "voice": {
+    "_doc": "I7: the voice over the score. qa_paper_journey.mjs --cues writes the subtitle words; scripts/qa_paper_voice.py builds a PROXY narration from them (speech-shaped tone, syllable rate from the words) until the real ElevenLabs narration exists, mixes it with the travel cues through scripts/paper_sound_mix.py --voice, and measures: the voice must sit voice_over_db_min above everything else while it speaks, and the music must dip at least duck_min_db under it (the mixer's ducking). The real narration replaces the proxy with no change here.",
+    "voice_over_db_min": 8,
+    "duck_min_db": 2.5,
+    "proxy_rms_db": -20
+  }
+}

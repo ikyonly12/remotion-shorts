@@ -13,6 +13,7 @@
              config/paper_sound.json score.rms_db; music-category beds (mus_*) drop score.music_bed_db under it (the score
              replaces them); ambience beds stay. Phase 7b: the mix finally HAS music (I1), sub-bass (I2), an arc (I3), width (I4)
   ducking    with --voice: beds + music dip up to 8 dB under speech (50 ms attack, 300 ms release); the score score.duck_db
+             the voice itself is set to config/paper_sound.json voice (score rms_db + over_score_db) whatever the file level
   master     ITU-R BS.1770-4 integrated loudness to config/paper_sound.json loudness_lufs (-14.2), sample-peak limiter
              at true_peak_db (-1 dBFS, 4x oversampled check)
 The report carries LUFS, peak and the silent windows (250 ms below -55 dBFS) for scripts/qa_paper_sound.py, plus
@@ -202,6 +203,13 @@ def mix(sheet: dict, voice: np.ndarray | None = None) -> tuple[np.ndarray, dict]
         out += sbus
     if voice is not None:
         v = voice[:n] if len(voice) >= n else np.pad(voice, ((0, n - len(voice)), (0, 0)))
+        # the voice level is the mixer's (config/paper_sound.json voice): speech RMS -> score rms_db + over_score_db
+        VC = PALETTE.get("voice", {})
+        if VC:
+            e0 = np.sqrt(np.convolve(np.mean(v ** 2, axis=1), np.ones(2400) / 2400, mode="same"))
+            act = 20 * np.log10(e0 + 1e-12) > VC.get("active_db", -45.0) + 20 * np.log10(np.max(e0) + 1e-12)
+            if act.any():
+                v = v * db(SC.get("rms_db", -14.0) + VC.get("over_score_db", 3.0)) / (np.sqrt(np.mean(v[act] ** 2)) + 1e-12)
         e = np.sqrt(np.convolve(np.mean(v ** 2, axis=1), np.ones(2400) / 2400, mode="same"))
         duck = np.clip((20 * np.log10(e + 1e-9) + 45) / 15, 0, 1) * 8  # dB of dip
         cur, sm = 0.0, np.empty(n)

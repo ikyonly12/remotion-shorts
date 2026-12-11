@@ -9,7 +9,7 @@ import { ThreeCanvas } from "@remotion/three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { LENS_DEFAULTS, PaperPost } from "../../core/paperCraft3d";
 import { type DeepPartial, type PaperLook, resolvePaperLook } from "../../core/paperWorld";
-import { type TravelPlan, type TravelSpec, TRAVEL, createTravelPlan, createTravelWorld, moodToLens } from "../../core/paperTravel";
+import { type TitleCardSpec, type TravelPlan, type TravelSpec, TRAVEL, createTravelPlan, createTravelWorld, moodToLens } from "../../core/paperTravel";
 import type { LonLat } from "../../core/paperMap";
 import { type Beat, expandBeats } from "../../core/paperBeats";
 import type { Pace } from "../../core/paperShot";
@@ -46,9 +46,14 @@ export function landShotsOf(scene: TravelScene): TravelSpec["land_shots"] {
 }
 
 /** The fixture's plan: "@world_state" = start where the last episode ended; visited regions stay inked. */
+/** phase 9 (A5): the scene's in-set title card { text, sub?, t: [t0, t1] } as the plan's banner spec */
+export function titleCardOf(scene: TravelScene): TitleCardSpec | undefined {
+  const tc = scene.title_card as { text?: string; sub?: string; t?: [number, number] } | undefined;
+  return tc?.text && tc.t ? { text: tc.text, sub: tc.sub, t0: tc.t[0], t1: tc.t[1] } : undefined;
+}
 export function travelFixturePlan(scene: TravelScene = TRAVEL_SCENE, ws: WorldState = TRAVEL_WORLD_STATE): TravelPlan {
   const from = scene.travel.from === "@world_state" ? ws.last_pos : scene.travel.from;
-  return createTravelPlan({ ...scene.travel, from, visited: ws.visited, land_shots: landShotsOf(scene), pace: PACE });
+  return createTravelPlan({ ...scene.travel, from, visited: ws.visited, land_shots: landShotsOf(scene), pace: PACE, title_card: titleCardOf(scene) });
 }
 export const PAPER_TRAVEL_FRAMES = Math.round((TRAVEL_SCENE.travel.duration_s + (TRAVEL_SCENE.travel.land_s ?? 0)) * TRAVEL.fps);
 /** Probe frames (named), resolved against the plan: "reveal" = mid of the first high reveal, "cut" = the cloud cut. */
@@ -70,11 +75,11 @@ export function travelProbes(plan: TravelPlan, scene: TravelScene = TRAVEL_SCENE
   });
 }
 
-const Inner: React.FC<{ look: PaperLook }> = ({ look }) => {
+const Inner: React.FC<{ look: PaperLook; tscene: TravelScene }> = ({ look, tscene }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const { camera, scene, gl } = useThree();
-  const plan = useMemo(() => travelFixturePlan(), []);
+  const plan = useMemo(() => travelFixturePlan(tscene), [tscene]);
   const world = useMemo(() => createTravelWorld(look, plan), [look, plan]);
   const post = useMemo(() => {
     // the vendored class is untyped (@ts-nocheck): the members this lab drives
@@ -97,8 +102,9 @@ const Inner: React.FC<{ look: PaperLook }> = ({ look }) => {
   return <primitive object={world.root} dispose={null} />;
 };
 
-export type PaperLabTravelProps = { look?: DeepPartial<PaperLook> };
-export const PaperLabTravel: React.FC<PaperLabTravelProps> = ({ look: override }) => {
+/** scene: any travel scene (phase 9: the journey's travel segment); absent = the fixture flight scene_travel.json */
+export type PaperLabTravelProps = { look?: DeepPartial<PaperLook>; scene?: TravelScene };
+export const PaperLabTravel: React.FC<PaperLabTravelProps> = ({ look: override, scene: tscene = TRAVEL_SCENE }) => {
   const look = useMemo(() => resolvePaperLook(override), [override]);
   const { width, height } = useVideoConfig();
   return (
@@ -111,7 +117,7 @@ export const PaperLabTravel: React.FC<PaperLabTravelProps> = ({ look: override }
         onCreated={({ gl }) => { gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; }}
         camera={{ fov: TRAVEL.fov, near: 0.1, far: 2000 }}
       >
-        <Inner look={look} />
+        <Inner look={look} tscene={tscene} />
       </ThreeCanvas>
     </AbsoluteFill>
   );

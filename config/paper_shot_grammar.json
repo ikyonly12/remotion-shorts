@@ -25,10 +25,12 @@
     "deg": { "front": 0, "front_3q": 35, "side": 90, "back_3q": 145, "back": 180 }
   },
   "dialogue": {
-    "_doc": "D1 / A1. A beat's lines drive the speaker's mouth and face: each line runs words / words_per_s seconds, lines follow each other gap_s apart after lead_in_s into the beat (or at their own at). emotion = a voice emotion of config/paper_characters.json dialogue.emotion (the one map the lip sync uses) or a face_print expression name. paperBeats beatWords() turns the lines into aligned words for paperCharacter dialoguePose (mouth per syllable, face from the line's emotion) until a real voice/words.json exists; the speaker keeps the line's expression until their next line or the beat ends.",
+    "_doc": "D1 / A1. A beat's lines drive the speaker's mouth and face: each line runs words / words_per_s seconds, lines follow each other gap_s apart after lead_in_s into the beat (or at their own at). emotion = a voice emotion of config/paper_characters.json dialogue.emotion (the one map the lip sync uses) or a face_print expression name. paperBeats beatWords() turns the lines into aligned words for paperCharacter dialoguePose (mouth per syllable, face from the line's emotion) until a real voice/words.json exists; the speaker keeps the line's expression until their next line or the beat ends. Phase 9: who = narrator (the storyteller voice-over, no face on screen) speaks at narrator_words_per_s (inside the channel words_per_s bands of config/channels.json); its emotion picks the voice delivery, and narrator lines become the subtitles with the cast's lines (paperJourney).",
     "words_per_s": 2.6,
     "lead_in_s": 0.25,
-    "gap_s": 0.2
+    "gap_s": 0.2,
+    "narrator": "narrator",
+    "narrator_words_per_s": 2.8
   },
   "moves": {
     "_doc": "F3 / F6. axis = the camera-space component that carries the move (paperShot.measureMove): dolly (along the view), truck (sideways), pedestal (up/down), pan (yaw), tilt (pitch), orbit (sideways around a fixed look point), follow (the lens rides with a moving subject: the subject holds its place in frame while the world flows past). sign = +1 / -1 along that axis (dolly + = forward, pedestal + = up, truck + = right). amp = how much of the move happens per second, in % of the frame width per second, as a fraction of the reference pace. vertical9x16 = the move reads as vertical in a 9:16 frame (preferred over a horizontal pan).",

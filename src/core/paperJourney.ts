@@ -1,0 +1,153 @@
+// Paper-world JOURNEY (MASTER_PLAN phase 9, findings A5 I7 K7): the whole short-film path from ONE beat sheet.
+//   T-A map flight (Jawa -> sea -> Sumatra) -> T-B landing set (with the in-set title card) -> T-C inside the tale.
+// A journey scene is a travel scene (src/lab/paperworld/TravelLab.tsx TravelScene: travel spec, beats, probes,
+// title_card) plus `tale`: which PaperLab fixture plays the T-C shots and which of its shots each one is. The shots
+// whose tier is the last of config/paper_journey.json tier_path belong to the tale; every other shot is the travel
+// plan's (map + set). The lines (narrator + cast) are the subtitles and the voice; the cast lines also drive the lip
+// sync (paperBeats beatWords). checkJourney is the data gate; the travel gates (scripts/qa_paper_travel.mjs probes)
+// run on the travel segment, the tale fixture keeps its own gates. Bands: config/paper_journey.json.
+import { type Beat, type BeatSheet, type BeatWord, type Expanded, beatWords, expandBeats } from "./paperBeats";
+import { GRAMMAR } from "./paperShot";
+import { MOODS } from "./paperMood";
+import { chunkWords } from "./Subtitles";
+import journeyJson from "../../config/paper_journey.json";
+import sceneC from "../lab/paperworld/scene_c.json";
+
+export const JOURNEY = journeyJson;
+export type JourneyBands = typeof journeyJson;
+
+/** the PaperLab fixtures a tale segment can play (config tale_fixtures must name these): shot ids in order, each
+ * segment_frames long, at the fixture's fps */
+type TaleFixtureDoc = { fps: number; segment_frames: number; shots: { id: number | string; place?: string; mood?: string }[] };
+export const TALE_FIXTURES: Record<string, TaleFixtureDoc> = { C: sceneC as unknown as TaleFixtureDoc };
+
+export type JourneyScene = {
+  fps: number;
+  world_state: string;
+  travel: { from: string | [number, number]; to: string; duration_s: number; land_s?: number; mood_from?: string; mood_keys?: { t: number | string; mood: string; snap?: boolean }[]; [k: string]: unknown };
+  shots: { id: number; kind: "travel" | "land"; place: string; from?: string; to?: string; transition?: string }[];
+  probes: { probe: string; t: number | string }[];
+  beats: Beat[];
+  title_card?: { text: string; sub?: string; t: [number, number] };
+  /** the tale segment: fixture = a TALE_FIXTURES key; shots = journey shot id -> the fixture's shot id it plays */
+  tale: { fixture: string; shots: Record<string, number | string> };
+};
+
+/** one segment of the journey timeline: the travel lab (from 0) or the tale fixture (fixture frames from0 ..) */
+export type JourneySegment =
+  | { kind: "travel"; f0: number; f1: number }
+  | { kind: "tale"; fixture: string; f0: number; f1: number; fixtureF0: number; shot: string; fixtureShot: number | string };
+export type SubtitleChunk = { text: string; s: number; e: number; speaker: string };
+export type JourneyPlan = {
+  fps: number; frames: number; runtimeS: number;
+  /** the full sheet expanded (shots, board, dialogue) */
+  ex: Expanded;
+  /** the travel scene for TravelLab / the travel gates: the beats minus the tale's shots, no tale block */
+  travelScene: Omit<JourneyScene, "tale">;
+  segments: JourneySegment[];
+  /** every line as aligned words (narrator + cast), the subtitle / voice source */
+  words: BeatWord[];
+  subtitles: SubtitleChunk[];
+};
+export type JourneyIssue = { code: string; finding: string[]; msg: string; frame?: number };
+
+const taleTier = (b: JourneyBands = JOURNEY) => b.tier_path[b.tier_path.length - 1];
+
+/** Expand a journey scene: timed shots, the travel / tale split, the segments and the subtitle chunks. */
+export function planJourney(j: JourneyScene, b: JourneyBands = JOURNEY): JourneyPlan {
+  const fps = j.fps;
+  const sheet: BeatSheet = { beats: j.beats };
+  const ex = expandBeats(sheet, fps);
+  const tt = taleTier(b);
+  const travelBeats = j.beats
+    .map((bt) => ({ ...bt, shots: bt.shots.filter((s) => s.tier !== tt) }))
+    .filter((bt) => bt.shots.length)
+    // a beat that lost its tale shots keeps no lines that run in the tale (they belong to the tale segment's subtitles)
+    .map((bt) => bt);
+  const { tale: _tale, ...rest } = j;
+  const travelScene = { ...rest, beats: travelBeats };
+  const travelF1 = Math.round((j.travel.duration_s + (j.travel.land_s ?? 0)) * fps);
+  const segments: JourneySegment[] = [{ kind: "travel", f0: 0, f1: travelF1 }];
+  const fx = TALE_FIXTURES[j.tale?.fixture ?? ""];
+  for (const s of ex.shots.filter((x) => x.tier === tt)) {
+    const fixtureShot = j.tale?.shots?.[s.id];
+    const k = fx ? fx.shots.findIndex((x) => String(x.id) === String(fixtureShot)) : -1;
+    segments.push({ kind: "tale", fixture: j.tale?.fixture ?? "", f0: s.f0, f1: s.f1, fixtureF0: k >= 0 && fx ? k * fx.segment_frames : 0, shot: s.id, fixtureShot: fixtureShot ?? "" });
+  }
+  const words = beatWords(ex);
+  const S = b.subtitles;
+  const subtitles = chunkWords(words.map((w) => ({ word: w.word, s: w.s, e: w.e, speaker: w.speaker })), S.max_words, S.max_chars)
+    .map((c) => ({ text: c.words.map((w) => w.word).join(" "), s: c.start, e: c.end, speaker: c.words[0].speaker ?? "" }));
+  return { fps, frames: ex.frames, runtimeS: ex.frames / fps, ex, travelScene, segments, words, subtitles };
+}
+
+/** Which segment plays at frame f (JourneyLab): the travel lab frame, or the tale fixture's frame. */
+export function segmentAt(p: JourneyPlan, f: number): { seg: JourneySegment; local: number } {
+  const seg = p.segments.find((s) => f >= s.f0 && f < s.f1) ?? p.segments[p.segments.length - 1];
+  return { seg, local: seg.kind === "travel" ? f : seg.fixtureF0 + (f - seg.f0) };
+}
+
+/** The journey data gate (K7 shape, I7 words on screen; A5 timing is checked by the travel gate on the built set). */
+export function checkJourney(j: JourneyScene, b: JourneyBands = JOURNEY): JourneyIssue[] {
+  const out: JourneyIssue[] = [];
+  const add = (code: string, finding: string[], msg: string, frame?: number) => out.push({ code, finding, msg, frame });
+  if (!j.beats?.length) { add("PAPER_JOURNEY_SCHEMA", ["K7"], "no beats — FIX: beats[] = the journey's beat sheet (src/core/paperBeats.ts)"); return out; }
+  const p = planJourney(j, b);
+  // K7 shape: runtime, beat count, the tier path, the seam between travel and tale
+  if (p.runtimeS < b.runtime_s[0] || p.runtimeS > b.runtime_s[1]) add("PAPER_JOURNEY_RUNTIME", ["K7"], `the journey runs ${p.runtimeS.toFixed(2)} s, outside ${b.runtime_s[0]}-${b.runtime_s[1]} s — FIX: shot windows (t) that end inside the band`);
+  if (j.beats.length < b.beats[0] || j.beats.length > b.beats[1]) add("PAPER_JOURNEY_BEATS", ["K7"], `${j.beats.length} beats, outside ${b.beats[0]}-${b.beats[1]} — FIX: one beat per story step (depart, danger, climax, arrive, the title card, resolve)`);
+  const path: string[] = [];
+  for (const s of p.ex.shots) if (s.tier && path[path.length - 1] !== s.tier) path.push(s.tier);
+  if (path.join(">") !== b.tier_path.join(">")) add("PAPER_JOURNEY_TIERS", ["K7"], `the shots run tiers ${path.join(" > ") || "(none)"}; a journey runs ${b.tier_path.join(" > ")} once — FIX: shot tiers in that order (map high, landing set, inside the tale)`);
+  const travelS = j.travel.duration_s + (j.travel.land_s ?? 0);
+  const firstTale = p.segments.find((s) => s.kind === "tale");
+  const lastTravel = Math.max(0, ...p.ex.shots.filter((s) => s.tier !== taleTier(b)).map((s) => s.f1));
+  if (Math.abs(lastTravel / p.fps - travelS) > 1 / p.fps) add("PAPER_JOURNEY_SEAM", ["K7"], `the travel shots end at ${(lastTravel / p.fps).toFixed(2)} s but the flight + set run ${travelS} s — FIX: travel.duration_s + land_s = the last travel shot's end`);
+  if (firstTale && Math.abs(firstTale.f0 - lastTravel) > 0) add("PAPER_JOURNEY_SEAM", ["K7"], `the tale starts at f${firstTale.f0}, the travel ends at f${lastTravel} — FIX: the first tale shot starts where the set stage ends`, firstTale.f0);
+  // the tale: a known fixture, each tale shot names one of its shots and fits inside it
+  const fx = TALE_FIXTURES[j.tale?.fixture ?? ""];
+  if (!b.tale_fixtures.includes(j.tale?.fixture ?? "") || !fx) add("PAPER_JOURNEY_TALE", ["K7"], `tale fixture "${j.tale?.fixture ?? ""}" — FIX: one of ${b.tale_fixtures.join(", ")} (config/paper_journey.json tale_fixtures)`);
+  else for (const s of p.segments) if (s.kind === "tale") {
+    const k = fx.shots.findIndex((x) => String(x.id) === String(s.fixtureShot));
+    if (k < 0) add("PAPER_JOURNEY_TALE", ["K7"], `tale shot ${s.shot} plays fixture ${s.fixture} shot "${s.fixtureShot}", which it does not have — FIX: tale.shots["${s.shot}"] = one of ${fx.shots.map((x) => x.id).join(", ")}`, s.f0);
+    else if ((s.f1 - s.f0) * (fx.fps / p.fps) > fx.segment_frames) add("PAPER_JOURNEY_TALE", ["K7"], `tale shot ${s.shot} runs ${((s.f1 - s.f0) / p.fps).toFixed(2)} s, longer than fixture ${s.fixture} shot ${s.fixtureShot} (${(fx.segment_frames / fx.fps).toFixed(2)} s) — FIX: a shorter window or two tale shots`, s.f0);
+  }
+  // moods named in the flight exist
+  for (const k of j.travel.mood_keys ?? []) if (!MOODS.moods[k.mood]) add("PAPER_JOURNEY_SCHEMA", ["K7"], `mood key "${k.mood}" is no mood — FIX: one of ${Object.keys(MOODS.moods).join(", ")}`);
+  if (!j.title_card) add("PAPER_NO_TITLE_CARD", ["A5"], "no in-set title card — FIX: title_card { text, sub, t: [t0, t1] inside the set stage }");
+  // I7: the words on screen (subtitles) are readable and the narration carries the film
+  const S = b.subtitles, D = GRAMMAR.dialogue;
+  for (const c of p.subtitles) {
+    // on screen as src/core/Subtitles.tsx shows it: lead_s before the first word to hold_s after the last
+    const dur = c.e - c.s + S.lead_s + S.hold_s, cps = c.text.replace(/\s+/g, "").length / Math.max(1e-3, dur);
+    if (dur < S.min_on_s) add("PAPER_SUBTITLE_FLASH", ["I7"], `subtitle "${c.text}" is on ${dur.toFixed(2)} s < ${S.min_on_s} s — FIX: reword the line so its last chunk keeps 2+ words (chunks of ${S.max_words} words / ${S.max_chars} chars), or a slower line`, Math.round(c.s * p.fps));
+    if (cps > S.max_cps) add("PAPER_SUBTITLE_FAST", ["I7"], `subtitle "${c.text}" reads at ${cps.toFixed(1)} chars/s > ${S.max_cps} — FIX: fewer words in that line`, Math.round(c.s * p.fps));
+    if (c.text.length > S.max_chars && !c.text.includes(" ")) add("PAPER_SUBTITLE_LONG", ["I7"], `subtitle word "${c.text}" is ${c.text.length} chars > ${S.max_chars} — FIX: a shorter word`);
+  }
+  const narr = p.ex.dialogue.filter((c) => c.who === D.narrator);
+  const cover = narr.reduce((s, c) => s + (c.f1 - c.f0), 0) / Math.max(1, p.frames);
+  if (cover < S.narration_cover_min) add("PAPER_NARRATION_THIN", ["I7"], `the narrator speaks ${(cover * 100).toFixed(0)}% of the film (< ${S.narration_cover_min * 100}%) — FIX: a narrator line on more beats (who: "${D.narrator}")`);
+  for (const c of p.ex.dialogue) if (c.f0 > p.frames - S.tail_s * p.fps) add("PAPER_SUBTITLE_TAIL", ["I7"], `${c.who}'s line "${c.text}" starts at f${c.f0}, inside the last ${S.tail_s} s — FIX: say it earlier`, c.f0);
+  return out;
+}
+
+/** Deliberately broken journeys: each must raise its code (the gate tests itself). good = the fixture journey. */
+export function journeySelfTest(good: JourneyScene, b: JourneyBands = JOURNEY): { name: string; want: string; got: string[] }[] {
+  const clone = () => JSON.parse(JSON.stringify(good)) as JourneyScene;
+  const res: { name: string; want: string; got: string[] }[] = [];
+  const v = (name: string, want: string, mut: (j: JourneyScene) => void) => { const j = clone(); mut(j); res.push({ name, want, got: checkJourney(j, b).map((i) => i.code) }); };
+  res.push({ name: "fixture journey is clean", want: "", got: checkJourney(clone(), b).map((i) => i.code) });
+  v("too long", "PAPER_JOURNEY_RUNTIME", (j) => { const last = j.beats[j.beats.length - 1], s = last.shots[last.shots.length - 1]; if (s.t) s.t = [s.t[0], s.t[0] + 20]; });
+  v("too few beats", "PAPER_JOURNEY_BEATS", (j) => { j.beats = j.beats.slice(0, 2).concat(j.beats.slice(-1)); });
+  v("never enters the tale", "PAPER_JOURNEY_TIERS", (j) => { for (const bt of j.beats) for (const s of bt.shots) if (s.tier === taleTier(b)) s.tier = "B"; });
+  v("travel and tale do not meet", "PAPER_JOURNEY_SEAM", (j) => { j.travel.land_s = (j.travel.land_s ?? 0) - 2; });
+  v("tale shot the fixture lacks", "PAPER_JOURNEY_TALE", (j) => { const k = Object.keys(j.tale.shots)[0]; j.tale.shots[k] = 99; });
+  v("unknown tale fixture", "PAPER_JOURNEY_TALE", (j) => { j.tale.fixture = "Z"; });
+  v("no title card", "PAPER_NO_TITLE_CARD", (j) => { delete j.title_card; });
+  v("a mood that does not exist", "PAPER_JOURNEY_SCHEMA", (j) => { j.travel.mood_keys = [{ t: 1, mood: "gloomy" }]; });
+  v("narrator silent", "PAPER_NARRATION_THIN", (j) => { for (const bt of j.beats) bt.lines = (bt.lines ?? []).filter((l) => l.who !== GRAMMAR.dialogue.narrator); });
+  v("a word flashes by", "PAPER_SUBTITLE_FLASH", (j) => { j.beats[0].lines = [{ who: GRAMMAR.dialogue.narrator, text: "Di balik awan, Sumatra terbentang luas.", emotion: "calm", at: 0.3 }]; });
+  v("a line too fast to read", "PAPER_SUBTITLE_FAST", (j) => { j.beats[0].lines = [{ who: GRAMMAR.dialogue.narrator, text: "Pemberangkatan internasional.", emotion: "calm", at: 0.3 }]; });
+  v("a line at the very end", "PAPER_SUBTITLE_TAIL", (j) => { const last = j.beats[j.beats.length - 1]; const s = last.shots[last.shots.length - 1]; const end = s.t ? s.t[1] : 0; const st = last.shots[0].t ? last.shots[0].t[0] : 0; last.lines = [...(last.lines ?? []), { who: GRAMMAR.dialogue.narrator, text: "Tamat.", emotion: "calm", at: end - st - 0.3 }]; });
+  return res;
+}

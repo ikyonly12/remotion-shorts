@@ -1,0 +1,78 @@
+{
+  "_doc": "Paper-world JOURNEY fixture v2 (MASTER_PLAN phase 9, K7): one beat sheet from the last episode's end (world_state last_pos, Jawa Tengah) across the sea (storm over the water: the danger beat) to Sumatra (high reveal: the climax), down to the landing set by Malin Kundang's village (T-B, the in-set title card names the place), then into the tale (T-C: fixture C's glowing gate shot, entered through the title card; fixture C is still the generic village, a Malin Kundang tale set does not exist yet). src/core/paperJourney.ts expands it; scripts/qa_paper_journey.mjs gates it (journey data + the travel gates on the travel segment); src/lab/paperworld/JourneyLab.tsx plays it. Shot windows t sit on the travel plan's timeline (T-A 0-10.4 s with the montage skip at 5.2, T-B 10.4-14, set 14-21), the tale follows at 21-23 s. Lines: narrator = the voice-over (the subtitles), kirana = her printed mouth + the subtitles.",
+  "fps": 30,
+  "world_state": "src/lab/paperworld/world_state_fixture.json",
+  "travel": {
+    "from": "@world_state", "to": "malin_kundang", "duration_s": 14, "land_s": 7, "reveal": "auto",
+    "mood_from": "hangat_kampung",
+    "mood_keys": [
+      { "t": 2.4, "mood": "badai" },
+      { "t": "skip", "mood": "heroik" },
+      { "t": "ta_cut", "mood": "tenang_pagi" }
+    ],
+    "seed": 3
+  },
+  "shots": [
+    { "id": 1, "kind": "travel", "place": "map", "from": "@world_state", "to": "malin_kundang" },
+    { "id": 2, "kind": "land", "place": "malin_kundang", "transition": "land" }
+  ],
+  "probes": [
+    { "probe": "J1_depart_ta", "t": 1.2 },
+    { "probe": "J2_storm_sea", "t": 4.0 },
+    { "probe": "J3_sumatra_reveal", "t": 7.8 },
+    { "probe": "J4_tb_low", "t": 12.2 },
+    { "probe": "J5_cloud_cut", "t": "cut" },
+    { "probe": "J6_title_card", "t": 18.9 }
+  ],
+  "title_card": { "text": "Malin Kundang", "sub": "Sumatra Barat", "t": [17.2, 20.6] },
+  "beats": [
+    {
+      "id": "b1", "role": "depart",
+      "event": "the paper plane lifts off from Jawa Tengah and heads out over the map",
+      "lines": [{ "who": "narrator", "text": "Pesawat kertas meninggalkan Jawa.", "emotion": "neutral_narration" }],
+      "shots": [{ "id": "1", "t": [0, 2.4], "tier": "A", "size": "wide", "move": "follow", "anchor": "center", "place": "map", "subject": "vehicle" }]
+    },
+    {
+      "id": "b2", "role": "danger",
+      "event": "a storm rolls over the sea and the plane bucks in the wind",
+      "lines": [{ "who": "narrator", "text": "Badai menghadang di atas laut.", "emotion": "tense" }],
+      "shots": [{ "id": "2", "t": [2.4, 5.2], "tier": "A", "size": "wide", "move": "follow", "anchor": "center", "place": "map", "subject": "vehicle" }]
+    },
+    {
+      "id": "b3", "role": "climax",
+      "event": "the plane breaks through the clouds and Sumatra opens up below",
+      "lines": [
+        { "who": "narrator", "text": "Di balik awan, Sumatra menanti.", "emotion": "wonder_awe" },
+        { "who": "kirana", "text": "Lihat, itu Sumatra!", "emotion": "excited" }
+      ],
+      "shots": [{ "id": "3", "t": [5.2, 10.4], "tier": "A", "size": "wide", "move": "follow", "anchor": "center", "place": "map", "subject": "vehicle", "transition": "cloud_sweep" }]
+    },
+    {
+      "id": "b4", "role": "arrive",
+      "event": "the plane drops low over Sumatra Barat and lands on the beach by the village",
+      "lines": [{ "who": "narrator", "text": "Mereka turun di pantai Sumatra Barat.", "emotion": "calm" }],
+      "shots": [
+        { "id": "4", "t": [10.4, 14], "tier": "B", "size": "wide", "move": "follow", "anchor": "center", "place": "map", "subject": "vehicle", "transition": "cloud_sweep" },
+        { "id": "5", "t": [14, 17], "tier": "B", "angle": "low", "size": "medium", "move": "follow", "anchor": "center", "place": "malin_kundang", "subject": "vehicle", "transition": "cloud_sweep" }
+      ]
+    },
+    {
+      "id": "b5",
+      "event": "a printed banner folds up from the sand: the village of Malin Kundang",
+      "lines": [
+        { "who": "narrator", "text": "Selamat datang di kampung Malin Kundang.", "emotion": "elder_wise" },
+        { "who": "kirana", "text": "Kita sampai!", "emotion": "excited" }
+      ],
+      "shots": [{ "id": "6", "t": [17, 21], "tier": "B", "angle": "low", "size": "medium", "move": "follow", "anchor": "center", "place": "malin_kundang", "subject": "vehicle" }]
+    },
+    {
+      "id": "b6", "role": "resolve",
+      "event": "the village gate glows open and the tale begins",
+      "lines": [{ "who": "narrator", "text": "Dongeng pun dimulai.", "emotion": "elder_wise" }],
+      "shots": [
+        { "id": "7", "t": [21, 23], "tier": "C", "size": "wide", "move": "push_in", "anchor": "center", "place": "gerbang", "subject": "landscape", "transition": "title_card" }
+      ]
+    }
+  ],
+  "tale": { "fixture": "C", "shots": { "7": 5 } }
+}

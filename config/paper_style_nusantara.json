@@ -117,6 +117,13 @@
         "ink": "#382214",
         "accent": "#b04832",
         "sea_ink": "#f0ead8"
+      },
+      "title_card": {
+        "board": "#f7edd7",
+        "border": "#8d6a3e",
+        "ink": "#382214",
+        "accent": "#b04832",
+        "pole": "#6b4a2e"
       }
     },
     "nusantara": {
