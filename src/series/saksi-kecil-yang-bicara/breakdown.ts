@@ -483,6 +483,9 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
       "Sumur timba + toga + jemuran + tumpukan kayu + pagar bambu set (props.ts)",
     ],
     surpriseDevices: ["tasbih_macro_polvs_R", "child_silent_testimony", "door_closing_hook", "silent_trio_walk"],
+    // Papan satu-satunya: papan kayu "RT 05" di gapura (createGapuraRT
+    // props.ts, ctex kayu #7c5e2d + huruf krem) = papan_kayu_cat.
+    signStylesUsed: ["papan_kayu_cat"],
     roadZoningApplied: true,
   },
 };

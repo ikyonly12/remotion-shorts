@@ -6,6 +6,19 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 15:24 WIB — 2026-12-11 Ep9 saksi-kecil-yang-bicara FIX ACTING_VARIETY + SIGNAGE_ANTI_CLONE; Ep10 gate cek PASS
+
+- HEAD at writing: `130d099`
+
+Fix agent Ep9 (blocker render anti-laziness, tidak bisa waiver). TIDAK commit/push/dispatch/proof — koordinator commit+render. Hanya 2 file folder Ep9 berubah (git diff --stat: breakdown.ts +3, world.ts 21 baris disentuh).
+
+1. [ACTING_VARIETY] 1 -> 5 expressive ArmPose RIIL ter-stage (bukan komentar; semua didukung rig toon.ts ArmPose:633-646): world.ts:951 S1 warga_barat_1 arms_crossed (tangan bersilang menolak dingin di ambang pintu; stageWarga dapat param pose :939); :966 S3 ibu_ibu_2 gossip_whisper (berbisik gosip di bale warung, menggantikan point duplikat ibu_ibu_1); :986 S7 Adi hands_up_shock (kaget ditarik baju anak; union stageAdi diperluas :907); :1005 S10 anak peek_lean (mengintip dari samping ibu saat relay; union stageAnak diperluas :926). two_hand_hold lama tetap (S7 anak, S15-S20 tasbih). Replikasi regex gate check_and_render.py:198-202: poses=[arms_crossed, gossip_whisper, hands_up_shock, peek_lean, two_hand_hold] = 5 >= 3 PASS.
+2. [SIGNAGE_ANTI_CLONE] breakdown.ts:488 signStylesUsed: ["papan_kayu_cat"] di worldContext. Bukti riil: satu-satunya papan = papan kayu 'RT 05' di gapura, createGapuraRT props.ts:548-568 (ctex kayu #7c5e2d + huruf krem, komentar kode sendiri menyebut papan_kayu_cat); tidak ada signBoardTex di world.ts/props.ts Ep9, tidak ada style terlarang plang_rt_rw/classic_enamel.
+3. Ep10 bukti-di-depan-warga dicek fungsi gate yang sama TANPA render: poses=[arms_crossed (S12 Bu Ratna ter-stage world.ts:1127), gossip_whisper, two_hand_hold] = 3 PASS; signStylesUsed=["spanduk_warung"] breakdown.ts:506 cocok signBoardTex style spanduk_warung props.ts:521. TIDAK diedit (scope: Ep10 hanya jika gate gagal). Catatan jujur: gossip_whisper Ep10 baru ada di union stageIbu1 world.ts:1050, belum pernah di-call (S11 ibu-ibu masih idle padahal line-nya gossip_hush) — gate string-count lolos, tapi koordinator boleh pasang stageIbu1(lipIbu1, 'gossip_whisper') di S11 kalau mau riil.
+4. Verifikasi: npx tsc --noEmit repo-wide exit 0 (izin koordinator kali ini).
+
+STATUS: blocker ACTING_VARIETY + SIGNAGE_ANTI_CLONE Ep9 beres; Ep10 kedua gate PASS. Siap koordinator commit + dispatch render Ep9 (dan Ep10 setelah registrasi Root).
+
 ## 2026-12-11 14:42 WIB — Ep6 lampu-pos-ronda AUDIT+FIX v6 — SIAP RENDER (1 residual model-gate S12)
 
 - HEAD at writing: `2dd4b37`

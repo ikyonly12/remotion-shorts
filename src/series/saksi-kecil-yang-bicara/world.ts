@@ -904,7 +904,7 @@ export function createSaksiKecilYangBicaraWorld(): StoryWorld {
     // Hero staging helpers (posisi dari story.ts, single source of truth).
     const stageAdi = (
       lip: typeof lipAdi | null, expr: "shock" | "nervous" | "pained" | "neutral",
-      opts: { pose?: "point" | "two_hand_hold" | "idle"; mode?: "walk" | "run"; phase?: number; x?: number; z?: number; facing?: "front" | "back"; prop?: typeof BASKET | null } = {},
+      opts: { pose?: "point" | "two_hand_hold" | "hands_up_shock" | "idle"; mode?: "walk" | "run"; phase?: number; x?: number; z?: number; facing?: "front" | "back"; prop?: typeof BASKET | null } = {},
     ) => actors.push(mk("adi", opts.x ?? ADI_TENGAH_POS[0], opts.z ?? ADI_TENGAH_POS[2], OUTFIT_ADI, {
       steps: [{ afterSec: 0, pose: opts.pose ?? "idle", expr }], prop: opts.prop ?? null, lip,
       facing: opts.facing ?? "front", mode: opts.mode, phase: opts.phase,
@@ -923,7 +923,7 @@ export function createSaksiKecilYangBicaraWorld(): StoryWorld {
       steps: [{ afterSec: 0, pose: opts.pose ?? "idle", expr }], prop: null, lip, facing: opts.facing ?? "front",
     }));
     const stageAnak = (
-      opts: { pose?: "idle" | "two_hand_hold" | "point"; expr?: "neutral" | "nervous" | "pained"; mode?: "walk" | "run"; phase?: number; x?: number; z?: number; facing?: "front" | "back" } = {},
+      opts: { pose?: "idle" | "two_hand_hold" | "point" | "peek_lean"; expr?: "neutral" | "nervous" | "pained"; mode?: "walk" | "run"; phase?: number; x?: number; z?: number; facing?: "front" | "back" } = {},
     ) => actors.push(mk("anak_kecil", opts.x ?? ANAK_POS[0], opts.z ?? ANAK_POS[2], OUTFIT_ANAK_KECIL, {
       steps: [{ afterSec: 0, pose: opts.pose ?? "idle", expr: opts.expr ?? "neutral" }], prop: null,
       lip: null, // anak TIDAK PERNAH bicara — mulut TERTUTUP (header 9)
@@ -936,9 +936,9 @@ export function createSaksiKecilYangBicaraWorld(): StoryWorld {
       lip: null, // Pak Haji BISU — tanpa line, tanpa gestur bicara
       facing: opts.facing ?? "front", mode: opts.mode, phase: opts.phase,
     }));
-    const stageWarga = (id: string, x: number, z: number, outfit: Outfit) =>
+    const stageWarga = (id: string, x: number, z: number, outfit: Outfit, pose: "idle" | "arms_crossed" = "idle") =>
       actors.push(mk(id, x, z, outfit, {
-        steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }], prop: null, lip: null, facing: "front",
+        steps: [{ afterSec: 0, pose, expr: "neutral" }], prop: null, lip: null, facing: "front",
       }));
 
     if (shotId === 1) {
@@ -948,7 +948,7 @@ export function createSaksiKecilYangBicaraWorld(): StoryWorld {
       const walk1 = locomotionPhase([ADI_START_POS[0], -11], [ADI_START_POS[0], -9.5], uShot, 0.9);
       stageAdi(null, "neutral", { mode: "walk", phase: walk1.phase, x: walk1.x, z: walk1.z, facing: "back", prop: BASKET });
       stageWarga("warga_timur_1", 4.0, -6, OUTFIT_WARGA_M);
-      stageWarga("warga_barat_1", -4.0, -8, OUTFIT_WARGA_F);
+      stageWarga("warga_barat_1", -4.0, -8, OUTFIT_WARGA_F, "arms_crossed"); // tangan bersilang: menolak dingin, tidak menyapa
     } else if (shotId === 2) {
       // Follow-track Adi dari belakang (L2 narator VO): warga
       // menutup pintu timur-2 + barat-2 saat Adi lewat.
@@ -958,12 +958,12 @@ export function createSaksiKecilYangBicaraWorld(): StoryWorld {
       stageWarga("warga_barat_2", -4.0, -3, OUTFIT_WARGA_M);
     } else if (shotId === 3) {
       // Ibu-ibu di bale warung (L3 [shouts]): satu menunjuk Adi,
-      // satu menutup tirai warung.
+      // satu berbisik gosip ke temannya (gossip_whisper).
       actors.push(mk("ibu_ibu_1", -5.4, 2.0, OUTFIT_IBU_GOSIP_1, {
         steps: [{ afterSec: 0, pose: "point", expr: "stern" }], prop: null, lip: lipIbuIbu, facing: "front",
       }));
       actors.push(mk("ibu_ibu_2", -6.1, 3.0, OUTFIT_IBU_GOSIP_2, {
-        steps: [{ afterSec: 0, pose: "point", expr: "stern" }], prop: null, lip: null, facing: "front",
+        steps: [{ afterSec: 0, pose: "gossip_whisper", expr: "stern" }], prop: null, lip: null, facing: "front",
       }));
     } else if (shotId === 4) {
       // Wide deretan pintu TERTUTUP (L4 narator VO): Adi kecil di
@@ -981,8 +981,9 @@ export function createSaksiKecilYangBicaraWorld(): StoryWorld {
       stageAdi(null, "neutral", { x: 0, z: 0, facing: "back", prop: BASKET });
     } else if (shotId === 7) {
       // Anak menarik ujung baju BIRU Adi (L7 [nervous]); Adi
-      // menoleh kaget. Anak TIDAK bicara (mulut tertutup).
-      stageAdi(lipAdi, "shock");
+      // menoleh kaget, dua tangan terangkat (hands_up_shock).
+      // Anak TIDAK bicara (mulut tertutup).
+      stageAdi(lipAdi, "shock", { pose: "hands_up_shock" });
       stageAnak({ pose: "two_hand_hold", expr: "nervous" });
     } else if (shotId === 8) {
       // Ibu saksi masuk dari selatan (L8 [nervous]): tangan ke bahu
@@ -1001,7 +1002,7 @@ export function createSaksiKecilYangBicaraWorld(): StoryWorld {
       // Anak digeser lebih dekat ke ibu (1,5, 1,6) supaya keduanya
       // muat di MCU ibu (dist 2,6, fov 42).
       stageIbuSaksi(lipIbuSaksi, "nervous");
-      stageAnak({ x: 1.5, z: 1.6, expr: "neutral" });
+      stageAnak({ x: 1.5, z: 1.6, expr: "neutral", pose: "peek_lean" }); // mengintip dari samping ibu saat relay
       stageAdi(null, "neutral");
     } else if (shotId === 11) {
       // Kang Udin masuk dari arah musala (L11 koroborasi): berjalan
