@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 14:02 WIB — Fase 5b paper: gate arahan 3 tingkat
+
+- HEAD at writing: `5111226`
+
+66e78dd: config/paper_tiers.json + src/core/paperTiers.ts. Gate [PAPER_TIER_HARD_CUT] (G5) dan [PAPER_TIER_CONTINUITY] (B12). Pesawat kini dicetak motif tujuan. Belum ada still (Chrome diblokir proxy; user menolak GH Actions). Board 3 tingkat menunggu render + mata user: T-A ~f124, T-B peta ~f276, T-B set ~f405/f457, T-C dari PaperLab. current_phase tetap 5a. Lock paper-tiers-5b dilepas.
+
 ## 2026-12-11 11:12 WIB — Paper world: gate berbasis fase + perbaikan regresi travel
 
 - HEAD at writing: `b4524f2`
