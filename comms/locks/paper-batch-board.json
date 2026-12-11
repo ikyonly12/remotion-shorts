@@ -1,0 +1,10 @@
+{
+  "area": "paper-batch-board",
+  "owner": "claude",
+  "paths": [
+    "docs/style_lab/paperworld/sweeps/F10_journey_board.json"
+  ],
+  "since": "2026-12-11T15:17:06Z",
+  "expires": "2026-12-11T18:17:06Z",
+  "note": "fase 10 batch board on GH Actions (user yes 22:15 WIB, once)"
+}
