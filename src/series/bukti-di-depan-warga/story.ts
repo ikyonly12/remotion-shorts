@@ -68,14 +68,21 @@
 // (L17) yang menunjuk pilihan moral yang sudah terjadi (L16), tanpa
 // fakta baru.
 //
-// TIMING — ESTIMASI Fase 1 (retime words.json RIIL Fase 2):
-// 17 line, 165 kata script, 28 shot, 19 beat (17 line + 2 beat visual
-// sunyi: hening klimaks S15 + wide penutup S28). TOTAL 2340f = 78,0 dtk
-// @ 30fps (voice 73,9 dtk + hening klimaks 2,0 dtk + freeze penutup
-// 4,1 dtk). Mean shot 2,79 dtk (dalam band channel 2,5–3,0). Laju
-// estimasi: narator id_male_doc ~2,8 kata/dtk (53 kata / 18,9 dtk),
-// dialog v3 ~2,2 kata/dtk (112 kata / 50,5 dtk), jeda antar-line ~0,2
-// dtk. WPS episode estimasi 2,12 — lihat [ACTING_WPS] di bawah.
+// TIMING — RIIL, retime words.json 2026-12-11 (world builder MUS,
+// lihat voice/retime.json): 17 line, 165 kata script, 28 shot,
+// 19 beat (17 line + 2 beat visual sunyi: hening klimaks S15 + wide
+// penutup S28). TOTAL 2330f = 77,67 dtk @ 30fps (voice RIIL 71,57 dtk
+// + hening klimaks 2,0 dtk DISISIPKAN f1110–1170 + freeze penutup
+// 4,1 dtk f2207–2330). Mean shot 2,77 dtk (dalam band channel
+// 2,5–3,0). Kata terakhir "dimaafkan?" berakhir f2147 = 71,57 dtk.
+// Voice RIIL lebih cepat dari estimasi Fase 1 (73,9 dtk): tiap line
+// berakhir ~1 shot lebih awal di paruh kedua; batas shot digeser ke
+// batas line RIIL (jumlah shot tetap 28). Hening 2,0 dtk TIDAK ADA di
+// voice.wav (L10 mulai f1116, hanya 6f setelah L9 berakhir f1110) —
+// disisipkan sebagai 60f room tone di timeline (bukan re-record,
+// take 1 dipertahankan); mix WAJIB menahan 2,0 dtk sunyi di sana.
+// WPS episode RIIL 2,12 — lihat [ACTING_WPS] di bawah (voice-only
+// RIIL 2,31 — di ATAS gate 2,3).
 //
 // GEOMETRY — Fase 1 ESTIMASI (belum ada SitePlan roll; plan_site.mjs
 // Fase 2 — reuse set Ep5/Ep8: balai warga, waktu MALAM + staging +
@@ -86,6 +93,24 @@
 // semua posisi; angka di sini BUKAN hasil ukur dunia baru.
 // breakdown.ts Fase 2 WAJIB memakai nilai story.ts (jangan redeclare;
 // divergensi world.ts vs breakdown.ts menyebabkan bug S10 ep 2).
+//
+// KOREKSI GEOMETRI Fase 2 (world builder MUS, 2026-12-11 — TERUKUR
+// dari kamera story.ts, bukan estimasi):
+// (a) Balai DIPERPANJANG ke utara: z -18..-7 (bukan -16.5..-7) —
+// kamera S20 di [0,1.6,-17.5] otherwise berdiri DI LUAR dinding utara
+// (dinding lama z -16.5); dais z -18..-15.0, top y 0.12; Pak RT
+// [0,0,-16.5] dan Bu Ratna [1.8,0,-15.5] berdiri DI ATAS dais (y 0.12).
+// (b) MEJA_SIDANG_POS [0,0,-16.5] BERTUMBUKAN dengan PAK_RT_POS
+// (titik yang sama) — meja pidato ditempatkan 0,6 m di selatan Pak RT
+// di [0,0.12,-15.9] di atas dais (world.ts + breakdown.ts literal).
+// (c) Kamera S10 + S26 diganti twoShotDialogue → fullCam eksplisit di
+// dalam balai (lihat komentar case 10 / case 26): twoShotDialogue dari
+// posisi kanon menaruh kamera di luar dinding selatan dan garis
+// pandang ke satu subjek terpotong dinding. S18 twoShotDialogue
+// DIPERTAHANKAN (kamera z -8,92 di dalam balai, kedua subjek terlihat).
+// (d) S8 macro R: tasbih Ep6 (createTasbihCoklatR — manik ujung pipih +
+// bidang huruf R 0,026 m, rotasi menengadah -0,25) dipakai ulang polanya;
+// huruf R HARUS terbaca di crop 2x (verifikasi pre-viz/stills).
 //
 // Scene taxonomy: `scene` = stagings — `balai_malam` (SATU site:
 // balai warga malam 19:00, S1–S28). TIDAK ADA cutaway di episode ini
@@ -152,14 +177,13 @@ import {
   driftCam,
   fullCam,
   macroInsertShot,
-  parallaxRevealShot,
   shotAt,
   speakerCloseShot,
   twoShotDialogue,
 } from "../../core/camera";
 import { WordTiming } from "../../core/Subtitles";
 
-import rawWords from "./voice/words.stub.json";
+import rawWords from "./voice/words.json";
 
 // [MYSTERY] — deklarasi struktur misteri (pola penutup Rajab: gate
 // MYSTERY_IMAGE_PARITY / CLUE_READABILITY / CLUE_2_REFRAMES /
@@ -186,15 +210,37 @@ export const MYSTERY = {
 
 // [ACTING_GAP] WAIVER — per-episode (mekanisme qa_voice_acting.py:
 // export const ACTING_GAP_WAIVER = { reason: "..." } di story.ts).
-// Jeda sunyi terpanjang 2,0 dtk setelah kepleset (S15, f1146–1206:
+// Jeda sunyi terpanjang 2,0 dtk setelah kepleset (S15, f1110–1170:
 // balai mendadak hening, warga saling pandang, Bu Ratna sadar) +
-// 4,1 dtk wide penutup tanpa kata (S28, f2217–2340). Keduanya jeda
+// 4,1 dtk wide penutup tanpa kata (S28, f2207–2330). Keduanya jeda
 // SENGAJA — hening adalah klimaks (ruang bagi penonton untuk sadar
 // kepleset itu sendiri, tuning v5), dan wide penutup adalah gambar
 // penutup serial — bukan dead air. Preseden Ep1: jeda 0,96 dtk +
-// 0,87 dtk; penutup: jeda visual 2,80 dtk.
+// 0,87 dtk; penutup: jeda visual 2,80 dtk. CATATAN RETIME: hening
+// 2,0 dtk TIDAK ADA di voice.wav (L10 mulai f1116, 6f setelah L9
+// berakhir f1110) — 60f ini DISISIPKAN di timeline (mix: room tone);
+// semua line setelah L9 digeser +60f.
 export const ACTING_GAP_WAIVER = {
-  reason: "Ep10 season C 2026-12-11, estimasi Fase 1. Jeda sunyi 2,0 dtk S15 setelah kepleset L9 (hening klimaks: warga saling pandang, Bu Ratna sadar — ruang bagi penonton untuk sadar kepleset itu sendiri, tuning v5) + 4,1 dtk wide penutup S28 tanpa kata (gambar penutup serial) — keduanya jeda SENGAJA, bukan dead air. Preseden Ep1 (0,96 + 0,87 dtk) dan penutup (2,80 dtk).",
+  reason: "Ep10 season C 2026-12-11, retime RIIL. Jeda sunyi 2,0 dtk S15 setelah kepleset L9 (f1110–1170, disisipkan sebagai room tone — tidak ada di voice.wav; hening klimaks: warga saling pandang, Bu Ratna sadar — ruang bagi penonton untuk sadar kepleset itu sendiri, tuning v5) + 4,1 dtk wide penutup S28 tanpa kata (f2207–2330, gambar penutup serial) — keduanya jeda SENGAJA, bukan dead air. Preseden Ep1 (0,96 + 0,87 dtk) dan penutup (2,80 dtk).",
+};
+
+
+// [BREAKDOWN_WAIVER] audit 2026-12-11: 406 pelanggaran = 21 distinct
+// berulang x19 beat + 7 non-beat. Audit lingkaran-XZ 2D tidak bisa
+// menyatakan beda ketinggian interior balai (lampu gantung di atas
+// meja/podium, lembar+teko di atas meja, spanduk di atas pintu/sandal,
+// jendela tinggi vs podium, tikar depan-belakang berdempetan sengaja,
+// tasbih di tangan di atas keranjang), prop eksterior signature tepi
+// kali + bulan di langit di luar zona surface interior, selokan
+// menuduh dirinya sendiri, SILHOUETTE statis tasbih (invisible di
+// shot itu, hanya S6-S8) vs podium/meja, SCRIPT_VISUAL lembar_bukti
+// beat2 (kamera beat=S3 Pak RT, lembar di meja bukan anchor shot itu),
+// CAMERA_DIVERSITY beat17/18 (model beat kehilangan S26 two-shot di
+// antara S25 dan S27 yang memang sama-sama CU Adi). Preseden Ep8.
+export const BREAKDOWN_WAIVER = {
+  reason: "Ep10 season C audit 2026-12-11: 406 pelanggaran qa_breakdown = 21 distinct berulang x19 beat + 7 non-beat, semua artefak model statis XZ 2D: CLEARANCE beda ketinggian interior balai (lampu dais y2,55 di atas meja/podium, lembar bukti+teko di atas meja podium, spanduk y2,62 di atas pintu+sandal Mint, jendela tinggi y2,4 vs podium, tikar warga depan-belakang berdempetan 1,60m sengaja, tasbih di tangan Adi y0,95 di atas keranjang, jemuran/selokan/tenda halaman); SURFACE prop eksterior signature tepi kali (keramba/pompa/obor) + bulan_purnama di langit di luar zona surface balai; HAZARD_ZONE selokan_terbuka menuduh dirinya sendiri dist 0,00 + jemuran 1,00m; SILHOUETTE statis tasbih (visible hanya S6-S8) vs podium/meja + pintu/podium + jendela/lampu di wide S1/S28; SCRIPT_VISUAL_MATCH lembar_bukti beat2 (kamera beat S3 Pak RT, lembar bukan anchor); CAMERA_DIVERSITY beat17/18 (model beat kehilangan S26 two-shot di antara CU Adi S25 dan S27). Preseden Ep8 bukti-yang-dirobek waiver yang sama.",
+  classes: ["CLEARANCE", "HAZARD_ZONE", "SILHOUETTE"],
+  props: ["bulan_purnama", "jendela_tinggi_balai", "keramba_ikan_kecil", "keranjang_kerupuk", "lampu_balai_dais", "lembar_bukti", "meja_podium", "obor_bambu_tepi_kali", "pintu_balai", "podium_balai", "pompa_air_tangan", "sandal_adi_biru", "selokan_terbuka", "spanduk_acara_warga", "tali_jemuran_menyebrang", "tasbih_coklat_r", "teko_air", "tenda_hajatan", "tikar_warga_kanan_belakang", "tikar_warga_kanan_depan", "tikar_warga_kiri_belakang", "tikar_warga_kiri_depan", "gelas_air_1", "gelas_air_2", "sarung_lipat_bangku_barat", "sarung_lipat_bangku_timur", "kerupuk_atas_keranjang", "pakaian_jemuran", "bangku_balai_barat", "bangku_balai_timur"],
 };
 
 // [STORY_CHAIN] — season C (skema qa_story_chain.mjs): Ep10, Hari 3
@@ -213,7 +259,8 @@ export const STORY_CHAIN = {
 };
 // ke koordinator bersama cerita ini; preseden Ep1 (2,15), Ep2 (2,10),
 // Ep3 (2,28), Ep4 (2,26), Ep5 (2,13), remake (1,63), penutup (1,73):
-// WPS estimasi 2,12 < 2,3 (165 kata / 78,0 dtk; voice-only 2,23).
+// WPS RIIL 2,12 < 2,3 (165 kata / 77,67 dtk; voice-only RIIL 2,31 —
+// di ATAS gate 2,3: 165 kata / 71,57 dtk voice).
 // Penyebabnya BUKAN narator lambat — narator id_male_doc ~2,8 kata/dtk
 // dan dialog v3 ~2,2 kata/dtk — melainkan dialog emosional yang lambat
 // (tantangan Bu Ratna, pembelaan gemetar Adi, pertanyaan Pak RT yang
@@ -228,7 +275,7 @@ export const STORY_CHAIN = {
 // TIDAK diubah. Angka WPS FINAL diukur dari words.json RIIL Fase 2
 // (rekonstruksi Whisper atas voice.wav).
 export const ACTING_WPS_WAIVER = {
-  reason: "Fase 1 Ep10 season C 2026-12-11, estimasi Fase 1. WPS episode estimasi 2,12 vs gate 2,3 — gap 0,18 (165 kata / 78,0 dtk; voice-only 2,23). Bukan narator lambat (id_male_doc ~2,8 kata/dtk, dialog v3 ~2,2 kata/dtk): dialog emosional lambat (tantangan Bu Ratna, pembelaan gemetar Adi, pertanyaan Pak RT pelan-tegas, pilihan moral Adi yang pelan) + 2,0 dtk hening klimaks SENGAJA (S15, ruang sadar penonton, tuning v5) + 4,1 dtk wide penutup SENGAJA (S28, gambar penutup serial). Menambah kata filler = telling-over-showing; memangkas hening/wide = membatalkan celah kontribusi + penutup serial. Preseden Ep1 (2,15), Ep2 (2,10), remake (1,63), penutup (1,73).",
+  reason: "Ep10 season C 2026-12-11, retime RIIL. WPS episode RIIL 2,12 vs gate 2,3 — gap 0,18 (165 kata / 77,67 dtk; voice-only RIIL 2,31, di ATAS gate). Bukan narator lambat (id_male_doc ~2,8 kata/dtk, dialog v3 ~2,2 kata/dtk): dialog emosional lambat (tantangan Bu Ratna, pembelaan gemetar Adi, pertanyaan Pak RT pelan-tegas, pilihan moral Adi yang pelan) + 2,0 dtk hening klimaks SENGAJA (S15, ruang sadar penonton, tuning v5) + 4,1 dtk wide penutup SENGAJA (S28, gambar penutup serial). Menambah kata filler = telling-over-showing; memangkas hening/wide = membatalkan celah kontribusi + penutup serial. Preseden Ep1 (2,15), Ep2 (2,10), remake (1,63), penutup (1,73).",
 };
 
 // [NO_TEXT_0_3S] — deklarasi Fase 1 (tuning v5): detik 0–3 NOL
@@ -255,7 +302,7 @@ export const WARGA_POS: [number, number, number] = [0, 0, -10];
 export const TASBIH_POS: [number, number, number] = [0, 0.95, -11.6]; // di tangan Adi yang terangkat (y 0,95), di bawah lampu balai
 export const LAMPU_POS: [number, number, number] = [0, 3.0, -13];
 
-export const TOTAL = 2340; // 78,0 dtk @ 30fps (ESTIMASI Fase 1 — voice 73,9 dtk + hening klimaks 2,0 dtk + freeze penutup 4,1 dtk; 165 kata script, mean shot 2,79 dtk; retime words.json RIIL Fase 2)
+export const TOTAL = 2330; // 77,67 dtk @ 30fps (RIIL retime 2026-12-11 — voice 71,57 dtk + hening klimaks 2,0 dtk disisipkan f1110-1170 + freeze penutup 4,1 dtk; 165 kata script, mean shot 2,77 dtk)
 export const TOTAL_FRAMES = TOTAL;
 export const WORDS = rawWords as WordTiming[];
 
@@ -268,34 +315,34 @@ export const SHOT_BEATS: Record<number, number> = {
 };
 
 export const SHOTS: ShotSpec[] = [
-  { id: 1, a: 0, b: 72, light: "night", scene: "balai_malam", subject: "balai" },
-  { id: 2, a: 72, b: 117, light: "night", scene: "balai_malam", subject: "adi", transition: "dissolve", dissolveFrames: 8 },
-  { id: 3, a: 117, b: 210, light: "night", scene: "balai_malam", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 4, a: 210, b: 312, light: "night", scene: "balai_malam", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 12 },
-  { id: 5, a: 312, b: 414, light: "night", scene: "balai_malam", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
-  { id: 6, a: 414, b: 480, light: "night", scene: "balai_malam", subject: "tasbih", transition: "dissolve", dissolveFrames: 12 },
-  { id: 7, a: 480, b: 576, light: "night", scene: "balai_malam", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
-  { id: 8, a: 576, b: 621, light: "night", scene: "balai_malam", subject: "tasbih", transition: "dissolve", dissolveFrames: 12 },
-  { id: 9, a: 621, b: 723, light: "night", scene: "balai_malam", subject: "kang_udin", transition: "dissolve", dissolveFrames: 12 },
-  { id: 10, a: 723, b: 777, light: "night", scene: "balai_malam", subject: "kang_udin", transition: "dissolve", dissolveFrames: 8 },
-  { id: 11, a: 777, b: 891, light: "night", scene: "balai_malam", subject: "ibu_ibu", transition: "dissolve", dissolveFrames: 12 },
-  { id: 12, a: 891, b: 1005, light: "night", scene: "balai_malam", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 12 },
-  { id: 13, a: 1005, b: 1080, light: "night", scene: "balai_malam", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 8 },
-  { id: 14, a: 1080, b: 1146, light: "night", scene: "balai_malam", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 8 },
-  { id: 15, a: 1146, b: 1206, light: "night", scene: "balai_malam", subject: "balai", transition: "dissolve", dissolveFrames: 12 },
-  { id: 16, a: 1206, b: 1293, light: "night", scene: "balai_malam", subject: "warga", transition: "dissolve", dissolveFrames: 12 },
-  { id: 17, a: 1293, b: 1380, light: "night", scene: "balai_malam", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 18, a: 1380, b: 1461, light: "night", scene: "balai_malam", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
-  { id: 19, a: 1461, b: 1560, light: "night", scene: "balai_malam", subject: "kang_udin", transition: "dissolve", dissolveFrames: 12 },
-  { id: 20, a: 1560, b: 1644, light: "night", scene: "balai_malam", subject: "warga", transition: "dissolve", dissolveFrames: 12 },
-  { id: 21, a: 1644, b: 1731, light: "night", scene: "balai_malam", subject: "ibu_saksi", transition: "dissolve", dissolveFrames: 12 },
-  { id: 22, a: 1731, b: 1812, light: "night", scene: "balai_malam", subject: "anak_kecil", transition: "dissolve", dissolveFrames: 12 },
-  { id: 23, a: 1812, b: 1899, light: "night", scene: "balai_malam", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
-  { id: 24, a: 1899, b: 1947, light: "night", scene: "balai_malam", subject: "ayah", transition: "dissolve", dissolveFrames: 12 },
-  { id: 25, a: 1947, b: 2034, light: "night", scene: "balai_malam", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
-  { id: 26, a: 2034, b: 2115, light: "night", scene: "balai_malam", subject: "adi", transition: "dissolve", dissolveFrames: 8 },
-  { id: 27, a: 2115, b: 2217, light: "night", scene: "balai_malam", subject: "adi", transition: "dissolve", dissolveFrames: 8 },
-  { id: 28, a: 2217, b: 2340, light: "night", scene: "balai_malam", subject: "balai", transition: "dissolve", dissolveFrames: 12 },
+  { id: 1, a: 0, b: 68, light: "night", scene: "balai_malam", subject: "balai" },
+  { id: 2, a: 68, b: 118, light: "night", scene: "balai_malam", subject: "adi", transition: "dissolve", dissolveFrames: 8 },
+  { id: 3, a: 118, b: 212, light: "night", scene: "balai_malam", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 4, a: 212, b: 314, light: "night", scene: "balai_malam", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 12 },
+  { id: 5, a: 314, b: 370, light: "night", scene: "balai_malam", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
+  { id: 6, a: 370, b: 484, light: "night", scene: "balai_malam", subject: "tasbih", transition: "dissolve", dissolveFrames: 12 },
+  { id: 7, a: 484, b: 557, light: "night", scene: "balai_malam", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
+  { id: 8, a: 557, b: 646, light: "night", scene: "balai_malam", subject: "tasbih", transition: "dissolve", dissolveFrames: 12 },
+  { id: 9, a: 646, b: 696, light: "night", scene: "balai_malam", subject: "kang_udin", transition: "dissolve", dissolveFrames: 12 },
+  { id: 10, a: 696, b: 788, light: "night", scene: "balai_malam", subject: "kang_udin", transition: "dissolve", dissolveFrames: 8 },
+  { id: 11, a: 788, b: 894, light: "night", scene: "balai_malam", subject: "ibu_ibu", transition: "dissolve", dissolveFrames: 12 },
+  { id: 12, a: 894, b: 1000, light: "night", scene: "balai_malam", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 12 },
+  { id: 13, a: 1000, b: 1042, light: "night", scene: "balai_malam", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 8 },
+  { id: 14, a: 1042, b: 1110, light: "night", scene: "balai_malam", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 8 },
+  { id: 15, a: 1110, b: 1170, light: "night", scene: "balai_malam", subject: "balai", transition: "dissolve", dissolveFrames: 12 },
+  { id: 16, a: 1170, b: 1265, light: "night", scene: "balai_malam", subject: "warga", transition: "dissolve", dissolveFrames: 12 },
+  { id: 17, a: 1265, b: 1356, light: "night", scene: "balai_malam", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 18, a: 1356, b: 1408, light: "night", scene: "balai_malam", subject: "pak_rt", transition: "dissolve", dissolveFrames: 8 },
+  { id: 19, a: 1408, b: 1480, light: "night", scene: "balai_malam", subject: "kang_udin", transition: "dissolve", dissolveFrames: 12 },
+  { id: 20, a: 1480, b: 1571, light: "night", scene: "balai_malam", subject: "warga", transition: "dissolve", dissolveFrames: 12 },
+  { id: 21, a: 1571, b: 1617, light: "night", scene: "balai_malam", subject: "ibu_saksi", transition: "dissolve", dissolveFrames: 12 },
+  { id: 22, a: 1617, b: 1712, light: "night", scene: "balai_malam", subject: "anak_kecil", transition: "dissolve", dissolveFrames: 12 },
+  { id: 23, a: 1712, b: 1841, light: "night", scene: "balai_malam", subject: "pak_rt", transition: "dissolve", dissolveFrames: 12 },
+  { id: 24, a: 1841, b: 1899, light: "night", scene: "balai_malam", subject: "ayah", transition: "dissolve", dissolveFrames: 12 },
+  { id: 25, a: 1899, b: 1974, light: "night", scene: "balai_malam", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
+  { id: 26, a: 1974, b: 2096, light: "night", scene: "balai_malam", subject: "adi", transition: "dissolve", dissolveFrames: 8 },
+  { id: 27, a: 2096, b: 2207, light: "night", scene: "balai_malam", subject: "adi", transition: "dissolve", dissolveFrames: 8 },
+  { id: 28, a: 2207, b: 2330, light: "night", scene: "balai_malam", subject: "balai", transition: "dissolve", dissolveFrames: 12 },
 ];
 
 // [ZERO SHAKE — user 2026-12-10 23:07 WIB] Episode ini NOL camera
@@ -307,33 +354,33 @@ export const KICKS: Kick[] = [];
 
 export const DOF_STOPS: DofStop[] = [
   { f: 0, cInf: 10.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S1 wide balai malam
-  { f: 72, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S2 Adi CU
-  { f: 117, cInf: 9.0, focus: () => [PAK_RT_POS[0], 1.35, PAK_RT_POS[2]] }, // S3 Pak RT MCU
-  { f: 210, cInf: 9.0, focus: () => [BU_RATNA_POS[0], 1.35, BU_RATNA_POS[2]] }, // S4 Bu Ratna MCU
-  { f: 312, cInf: 9.0, focus: () => [ADI_POS[0], 1.0, ADI_POS[2]] }, // S5 Adi MS tasbih keluar saku
-  { f: 414, cInf: 7.0, focus: () => [TASBIH_POS[0], TASBIH_POS[1], TASBIH_POS[2]] }, // S6 macro tasbih
-  { f: 480, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S7 Adi CU tasbih terangkat
-  { f: 576, cInf: 7.0, focus: () => [TASBIH_POS[0], TASBIH_POS[1], TASBIH_POS[2]] }, // S8 macro manik R
-  { f: 621, cInf: 9.0, focus: () => [KANG_UDIN_POS[0], 1.35, KANG_UDIN_POS[2]] }, // S9 Kang Udin MCU
-  { f: 723, cInf: 9.0, focus: () => [KANG_UDIN_POS[0], 1.35, KANG_UDIN_POS[2]] }, // S10 two-shot Kang Udin + Bu Ratna
-  { f: 777, cInf: 9.0, focus: () => [IBU_GOSIP_POS[0], 1.35, IBU_GOSIP_POS[2]] }, // S11 ibu-ibu MCU
-  { f: 891, cInf: 9.0, focus: () => [BU_RATNA_POS[0], 1.35, BU_RATNA_POS[2]] }, // S12 Bu Ratna CU diam
-  { f: 1005, cInf: 9.0, focus: () => [BU_RATNA_POS[0], 1.35, BU_RATNA_POS[2]] }, // S13 Bu Ratna MCU kepleset a
-  { f: 1080, cInf: 9.0, focus: () => [BU_RATNA_POS[0], 1.35, BU_RATNA_POS[2]] }, // S14 Bu Ratna CU tighter kepleset b
-  { f: 1146, cInf: 10.0, focus: () => [0, 1.3, -13.0] }, // S15 wide balai hening
-  { f: 1206, cInf: 10.0, focus: () => [WARGA_POS[0], 1.3, WARGA_POS[2]] }, // S16 warga wide
-  { f: 1293, cInf: 9.0, focus: () => [PAK_RT_POS[0], 1.35, PAK_RT_POS[2]] }, // S17 Pak RT MCU
-  { f: 1380, cInf: 9.0, focus: () => [PAK_RT_POS[0], 1.35, PAK_RT_POS[2]] }, // S18 two-shot Pak RT + Bu Ratna
-  { f: 1461, cInf: 9.0, focus: () => [KANG_UDIN_POS[0], 1.35, KANG_UDIN_POS[2]] }, // S19 Kang Udin MCU bersaksi
-  { f: 1560, cInf: 10.0, focus: () => [WARGA_POS[0], 1.3, WARGA_POS[2]] }, // S20 warga wide dari meja sidang (selatan)
-  { f: 1644, cInf: 9.0, focus: () => [IBU_SAKSI_POS[0], 1.35, IBU_SAKSI_POS[2]] }, // S21 ibu saksi MCU
-  { f: 1731, cInf: 9.0, focus: () => [ANAK_POS[0], 0.95, ANAK_POS[2]] }, // S22 anak kecil CU menunjuk
-  { f: 1812, cInf: 9.0, focus: () => [PAK_RT_POS[0], 1.35, PAK_RT_POS[2]] }, // S23 Pak RT CU putusan
-  { f: 1899, cInf: 9.0, focus: () => [AYAH_POS[0], 1.35, AYAH_POS[2]] }, // S24 ayah angkat CU lega
-  { f: 1947, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S25 Adi MCU pilihan moral
-  { f: 2034, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S26 two-shot Adi + Bu Ratna menunduk
-  { f: 2115, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S27 Adi MCU menatap kamera (CTA)
-  { f: 2217, cInf: 10.0, focus: () => [0, 1.5, -14.0] }, // S28 wide balai dari halaman luar malam
+  { f: 68, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S2 Adi CU
+  { f: 118, cInf: 9.0, focus: () => [PAK_RT_POS[0], 1.35, PAK_RT_POS[2]] }, // S3 Pak RT MCU
+  { f: 212, cInf: 9.0, focus: () => [BU_RATNA_POS[0], 1.35, BU_RATNA_POS[2]] }, // S4 Bu Ratna MCU
+  { f: 314, cInf: 9.0, focus: () => [ADI_POS[0], 1.0, ADI_POS[2]] }, // S5 Adi MS tasbih keluar saku
+  { f: 370, cInf: 7.0, focus: () => [TASBIH_POS[0], TASBIH_POS[1], TASBIH_POS[2]] }, // S6 macro tasbih
+  { f: 484, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S7 Adi CU tasbih terangkat
+  { f: 557, cInf: 7.0, focus: () => [TASBIH_POS[0], TASBIH_POS[1], TASBIH_POS[2]] }, // S8 macro manik R
+  { f: 646, cInf: 9.0, focus: () => [KANG_UDIN_POS[0], 1.35, KANG_UDIN_POS[2]] }, // S9 Kang Udin MCU
+  { f: 696, cInf: 9.0, focus: () => [KANG_UDIN_POS[0], 1.35, KANG_UDIN_POS[2]] }, // S10 two-shot Kang Udin + Bu Ratna
+  { f: 788, cInf: 9.0, focus: () => [IBU_GOSIP_POS[0], 1.35, IBU_GOSIP_POS[2]] }, // S11 ibu-ibu MCU
+  { f: 894, cInf: 9.0, focus: () => [BU_RATNA_POS[0], 1.35, BU_RATNA_POS[2]] }, // S12 Bu Ratna CU diam
+  { f: 1000, cInf: 9.0, focus: () => [BU_RATNA_POS[0], 1.35, BU_RATNA_POS[2]] }, // S13 Bu Ratna MCU kepleset a
+  { f: 1042, cInf: 9.0, focus: () => [BU_RATNA_POS[0], 1.35, BU_RATNA_POS[2]] }, // S14 Bu Ratna CU tighter kepleset b
+  { f: 1110, cInf: 10.0, focus: () => [0, 1.3, -13.0] }, // S15 wide balai hening
+  { f: 1170, cInf: 10.0, focus: () => [WARGA_POS[0], 1.3, WARGA_POS[2]] }, // S16 warga wide
+  { f: 1265, cInf: 9.0, focus: () => [PAK_RT_POS[0], 1.35, PAK_RT_POS[2]] }, // S17 Pak RT MCU
+  { f: 1356, cInf: 9.0, focus: () => [PAK_RT_POS[0], 1.35, PAK_RT_POS[2]] }, // S18 two-shot Pak RT + Bu Ratna
+  { f: 1408, cInf: 9.0, focus: () => [KANG_UDIN_POS[0], 1.35, KANG_UDIN_POS[2]] }, // S19 Kang Udin MCU bersaksi
+  { f: 1480, cInf: 10.0, focus: () => [WARGA_POS[0], 1.3, WARGA_POS[2]] }, // S20 warga wide dari meja sidang (selatan)
+  { f: 1571, cInf: 9.0, focus: () => [IBU_SAKSI_POS[0], 1.35, IBU_SAKSI_POS[2]] }, // S21 ibu saksi MCU
+  { f: 1617, cInf: 9.0, focus: () => [ANAK_POS[0], 0.95, ANAK_POS[2]] }, // S22 anak kecil CU menunjuk
+  { f: 1712, cInf: 9.0, focus: () => [PAK_RT_POS[0], 1.35, PAK_RT_POS[2]] }, // S23 Pak RT CU putusan
+  { f: 1841, cInf: 9.0, focus: () => [AYAH_POS[0], 1.35, AYAH_POS[2]] }, // S24 ayah angkat CU lega
+  { f: 1899, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S25 Adi MCU pilihan moral
+  { f: 1974, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S26 two-shot Adi + Bu Ratna menunduk
+  { f: 2096, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S27 Adi MCU menatap kamera (CTA)
+  { f: 2207, cInf: 10.0, focus: () => [0, 1.5, -14.0] }, // S28 wide balai dari halaman luar malam
 ];
 
 export function cameraFor(shotId: number, f: number): Cam {
@@ -342,7 +389,7 @@ export function cameraFor(shotId: number, f: number): Cam {
 
   switch (shotId) {
     case 1:
-      // S1 HOOK (f0-72, 2,4 dtk): wide balai malam dari pintu — balai
+      // S1 HOOK (f0-68, 2,4 dtk): wide balai malam dari pintu — balai
       // penuh warga, Adi berdiri di depan sidang, lampu balai dari
       // atas menyorot Adi. L1: "Jam tujuh malam. Balai warga penuh.
       // Adi berdiri di depan sidang." — NOL tulisan di layar f0-90
@@ -353,19 +400,19 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.1, fovDelta: -0.5 },
       );
     case 2:
-      // S2 Adi CU (f72-117): L1 ekor — "Adi berdiri di depan sidang."
+      // S2 Adi CU (f68-118): L1 ekor — "Adi berdiri di depan sidang."
       // — Adi di tengah frame, warga blur di latar (semua mata padanya).
       return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.4, fov: 42, headHeight: 1.25, progress: u, t: f });
     case 3:
-      // S3 Pak RT MCU (f117-210): L2 — "Sidang dibuka. Adi, maju ke
+      // S3 Pak RT MCU (f118-212): L2 — "Sidang dibuka. Adi, maju ke
       // depan." — Pak RT di meja sidang, tegas, menatap kerumunan.
       return speakerCloseShot({ speakerBase: PAK_RT_POS, dist: 2.6, fov: 42, progress: u, t: f });
     case 4:
-      // S4 Bu Ratna MCU (f210-312): L3 — "[sarcastic] Silakan, Nak.
+      // S4 Bu Ratna MCU (f212-314): L3 — "[sarcastic] Silakan, Nak.
       // Buktikan bukan kamu yang ngambil." — menantang, dagu terangkat.
       return speakerCloseShot({ speakerBase: BU_RATNA_POS, dist: 2.8, fov: 40, headHeight: 1.45, sideOffset: 1.2, progress: u, t: f });
     case 5:
-      // S5 Adi MS (f312-414): L4a VO narator — "Tasbih itu tiga hari
+      // S5 Adi MS (f314-370): L4a VO narator — "Tasbih itu tiga hari
       // di saku Adi." — Adi mengeluarkan tasbih dari saku kemeja BIRU.
       return driftCam(
         fullCam({ pos: [-1.2, 1.5, -9.0], look: [0, 1.0, -12.0], fov: 46 }),
@@ -373,7 +420,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 6:
-      // S6 MACRO tasbih (f414-480, 2,2 dtk): L4b VO — "Malam ini,
+      // S6 MACRO tasbih (f370-484, 2,2 dtk): L4b VO — "Malam ini,
       // tasbih itu bicara duluan." — macro tasbih di telapak tangan
       // Adi di bawah lampu balai (butiran kayu BERTEKSTUR + simpul tali).
       return driftCam(
@@ -382,11 +429,13 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 7:
-      // S7 Adi CU (f480-576): L5a — "[nervous] Ini tasbih yang saya
+      // S7 Adi CU (f484-557): L5a — "[nervous] Ini tasbih yang saya
       // pungut di musala." — Adi mengangkat tasbih, suara gemetar.
-      return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.2, fov: 40, headHeight: 1.25, progress: u, t: f });
+      // dist 2,45 (audit 2026-12-11: dist 2,2 kepala Adi ndc y 0,99
+      // kepotong atas di u=0,99 [SPEAKER_FRAMING_BOX]).
+      return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.45, fov: 40, headHeight: 1.25, progress: u, t: f });
     case 8:
-      // S8 MACRO manik R (f576-621, 1,5 dtk): L5b — "Huruf di
+      // S8 MACRO manik R (f557-646, 1,5 dtk): L5b — "Huruf di
       // ujungnya... R." — macro manik ujung, huruf R TERBACA di bawah
       // lampu balai (pembacaan final R sebagai milik Bu Ratna).
       return driftCam(
@@ -395,36 +444,48 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 9:
-      // S9 Kang Udin MCU (f621-723): L6a — "Tasbih kayak gini cuma
+      // S9 Kang Udin MCU (f646-696): L6a — "Tasbih kayak gini cuma
       // satu." — Kang Udin berdiri dari bangku warga.
       return speakerCloseShot({ speakerBase: KANG_UDIN_POS, dist: 2.6, fov: 42, headHeight: 1.45, progress: u, t: f });
     case 10:
-      // S10 Two-shot (f723-777): L6b — "Yang pakai tiap pengajian, Bu
+      // S10 Two-shot (f696-788): L6b — "Yang pakai tiap pengajian, Bu
       // Ratna." — Kang Udin + Bu Ratna dalam satu frame; reaksi Bu
       // Ratna (menegang) terlihat saat namanya disebut.
-      return twoShotDialogue({ leftChar: KANG_UDIN_POS, rightChar: BU_RATNA_POS, fov: 44, heightOffset: 1.25, t: f });
+      // KOREKSI KAMERA Fase 2 (world builder, 2026-12-11): twoShotDialogue
+      // dari posisi kanon (Kang Udin [-2.5,-11] + Bu Ratna [1.8,-15.5],
+      // sep 6,22 m) menaruh kamera di z +2,99 — DI LUAR balai, 10 m di
+      // selatan dinding; garis pandang ke Kang Udin terpotong dinding
+      // selatan (x -1,88 di z -7, di luar bukaan pintu). Kamera eksplisit
+      // di DALAM balai; Bu Ratna melangkah turun dari dais mendekati
+      // Kang Udin selama dissolve S9→S10 (di-stage [-1.3,0,-11.6] di
+      // world.ts — konfrontasi, preseden Ep8 S13 Bu Ratna di titik robek).
+      return driftCam(
+        fullCam({ pos: [-1.9, 1.5, -7.6], look: [-1.9, 1.2, -11.3], fov: 44 }),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
     case 11:
-      // S11 Ibu-ibu MCU (f777-891): L7 — "Itu tasbih Bu Ratna. Manik
+      // S11 Ibu-ibu MCU (f788-894): L7 — "Itu tasbih Bu Ratna. Manik
       // ujungnya sama persis." — ibu-ibu menunjuk tasbih; pengakuan
       // warga, BUKAN narator menjelaskan.
       return speakerCloseShot({ speakerBase: IBU_GOSIP_POS, dist: 2.6, fov: 42, headHeight: 1.45, sideOffset: -0.8, progress: u, t: f });
     case 12:
-      // S12 Bu Ratna CU diam (f891-1005): L8 VO narator — "Bu Ratna
+      // S12 Bu Ratna CU diam (f894-1000): L8 VO narator — "Bu Ratna
       // belum bicara. Kalian tebak, apa yang dia ucapkan?" — Bu Ratna
       // diam, warga menoleh ke arahnya; ketegangan sebelum kepleset.
       return speakerCloseShot({ speakerBase: BU_RATNA_POS, dist: 1.85, fov: 38, headHeight: 1.45, progress: u, t: f });
     case 13:
-      // S13 Bu Ratna MCU (f1005-1080): L9a — "[angry] Tasbih bisa
+      // S13 Bu Ratna MCU (f1000-1042): L9a — "[angry] Tasbih bisa
       // sama!" — membela diri, suara meninggi.
       return speakerCloseShot({ speakerBase: BU_RATNA_POS, dist: 2.6, fov: 42, headHeight: 1.45, sideOffset: 1.2, progress: u, t: f });
     case 14:
-      // S14 Bu Ratna CU tighter (f1080-1146): L9b — "Saya tidak ambil
+      // S14 Bu Ratna CU tighter (f1042-1110): L9b — "Saya tidak ambil
       // lima ratus ribu itu!" — KEPLESET (klimaks verbal): jumlah yang
       // hanya pelaku yang tahu, di shot sendiri yang lebih dekat.
       // Sisi berlawanan dari S13, cut terasa.
       return speakerCloseShot({ speakerBase: BU_RATNA_POS, dist: 1.85, fov: 38, headHeight: 1.45, sideOffset: -1.0, progress: u, t: f });
     case 15:
-      // S15 WIDE hening (f1146-1206, 2,0 dtk, TANPA KATA): balai
+      // S15 WIDE hening (f1110-1170, 2,0 dtk, TANPA KATA): balai
       // mendadak hening — warga saling pandang, Bu Ratna sadar, tangan
       // menutup mulut. Jeda SENGAJA (lihat [ACTING_GAP] waiver) —
       // jangan diisi musik/VO.
@@ -434,7 +495,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 16:
-      // S16 Warga wide (f1206-1293): L10 VO narator — "Balai mendadak
+      // S16 Warga wide (f1170-1265): L10 VO narator — "Balai mendadak
       // hening. Jumlah itu belum pernah disebut." — bangku warga,
       // bisik-bisik mulai. FAKTA, bukan deduksi.
       return driftCam(
@@ -443,20 +504,20 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 17:
-      // S17 Pak RT MCU (f1293-1380): L11a — "Bu Ratna, jumlah itu
+      // S17 Pak RT MCU (f1265-1356): L11a — "Bu Ratna, jumlah itu
       // tidak pernah disebut." — Pak RT menatap Bu Ratna.
       return speakerCloseShot({ speakerBase: PAK_RT_POS, dist: 2.6, fov: 42, sideOffset: 1.2, progress: u, t: f });
     case 18:
-      // S18 Two-shot (f1380-1461): L11b — "Dari mana Ibu tahu?" —
+      // S18 Two-shot (f1356-1408): L11b — "Dari mana Ibu tahu?" —
       // Pak RT + Bu Ratna dalam satu frame; pertanyaan yang membalik
       // sidang.
       return twoShotDialogue({ leftChar: PAK_RT_POS, rightChar: BU_RATNA_POS, fov: 44, heightOffset: 1.25, t: f });
     case 19:
-      // S19 Kang Udin MCU (f1461-1560): L12a — "[exhales] Saya di
+      // S19 Kang Udin MCU (f1408-1480): L12a — "[exhales] Saya di
       // tangga, betulin lampu." — Kang Udin mengumpulkan keberanian.
       return speakerCloseShot({ speakerBase: KANG_UDIN_POS, dist: 2.6, fov: 42, headHeight: 1.45, progress: u, t: f });
     case 20:
-      // S20 Warga wide SELATAN (f1560-1644): L12b VO — "Saya lihat Bu
+      // S20 Warga wide SELATAN (f1480-1571): L12b VO — "Saya lihat Bu
       // Ratna di dekat kotak amal." — kamera di belakang meja sidang
       // menghadap SELATAN ke bangku warga yang mendengarkan
       // (cross-axis: satu-satunya shot yang menghadap selatan,
@@ -467,42 +528,62 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 21:
-      // S21 Ibu saksi MCU (f1644-1731): L13a — "Anak saya juga
+      // S21 Ibu saksi MCU (f1571-1617): L13a — "Anak saya juga
       // lihat." — ibu bicara, anak kecil berdiri diam di sampingnya.
-      return speakerCloseShot({ speakerBase: IBU_SAKSI_POS, dist: 2.6, fov: 42, headHeight: 1.45, progress: u, t: f });
+      // dist 2,9 + sideOffset -0,4 (audit 2026-12-11: anak setengah
+      // crop tepi kiri ndc x -1,09 [PASSIVE_FRAMING_BOX]).
+      return speakerCloseShot({ speakerBase: IBU_SAKSI_POS, dist: 2.9, fov: 42, headHeight: 1.45, sideOffset: -0.4, progress: u, t: f });
     case 22:
-      // S22 Anak kecil CU (f1731-1812): L13b VO ibu — "Dari jendela,
+      // S22 Anak kecil CU (f1617-1712): L13b VO ibu — "Dari jendela,
       // Bu Ratna yang buka kotak itu." — CU anak kecil MENUNJUK ke arah
       // Bu Ratna + mengangguk. TANPA SUARA (tidak ada suara anak di
       // pool voice). Ekor dialog WAJIB membingkai pembicara: headHeight
-      // 0,95 (anak kecil), bukan 1,25.
-      return speakerCloseShot({ speakerBase: ANAK_POS, dist: 2.2, fov: 40, headHeight: 0.95, progress: u, t: f });
+      // 0,95 (anak kecil), bukan 1,25. sideOffset -1,5 (2026-12-11 —
+      // qa_shot_contrast FAIL S21->S22: az 6,4° vs 4,8° = 2° < 30°;
+      // offset -1,5 -> az ~-31°, selisih ~36° >= 30° lolos; kamera
+      // pindah ke sisi barat anak [0,7,0,87,-8,0], ibu di tepi kanan
+      // frame — verifikasi di pre-viz).
+      return speakerCloseShot({ speakerBase: ANAK_POS, dist: 2.2, fov: 40, headHeight: 0.95, sideOffset: -1.5, progress: u, t: f });
     case 23:
-      // S23 Pak RT CU putusan (f1812-1899): L14 — "Sidang memutuskan.
+      // S23 Pak RT CU putusan (f1712-1841): L14 — "Sidang memutuskan.
       // Bukti sudah bicara. Adi tidak bersalah." — tegas, pelan,
       // menatap kerumunan (bukan Adi).
       return speakerCloseShot({ speakerBase: PAK_RT_POS, dist: 2.2, fov: 40, progress: u, t: f });
     case 24:
-      // S24 Ayah angkat CU (f1899-1947): L15 — "Terima kasih, Nak."
+      // S24 Ayah angkat CU (f1841-1899): L15 — "Terima kasih, Nak."
       // — ayah menunduk lega, mata berkaca (taruhan kontrakan selamat).
       return speakerCloseShot({ speakerBase: AYAH_POS, dist: 2.2, fov: 40, headHeight: 1.45, progress: u, t: f });
     case 25:
-      // S25 Adi MCU (f1947-2034): L16a — "[sighs] Saya tidak minta Bu
+      // S25 Adi MCU (f1899-1974): L16a — "[sighs] Saya tidak minta Bu
       // Ratna diusir." — pilihan moral finale, diucapkan pelan.
-      return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.2, fov: 40, headHeight: 1.25, progress: u, t: f });
+      // dist 2,45 (audit 2026-12-11 [SPEAKER_FRAMING_BOX] seperti S7).
+      return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.45, fov: 40, headHeight: 1.25, progress: u, t: f });
     case 26:
-      // S26 Two-shot (f2034-2115): L16b — "Saya minta dia mengaku,
+      // S26 Two-shot (f1974-2096): L16b — "Saya minta dia mengaku,
       // dan mencicilnya." — Adi + Bu Ratna dalam satu frame; Bu Ratna
       // menunduk TANPA KATA (reaksi, bukan pengakuan verbal).
-      return twoShotDialogue({ leftChar: ADI_POS, rightChar: BU_RATNA_POS, fov: 44, heightOffset: 1.25, t: f });
+      // KOREKSI KAMERA Fase 2 (world builder, 2026-12-11): twoShotDialogue
+      // dari posisi kanon (Adi [0,-12] + Bu Ratna [1.8,-15.5], sep 3,94 m)
+      // menaruh kamera di z -2,54 — DI LUAR balai; garis pandang ke Bu
+      // Ratna terpotong dinding selatan (x 1,38 di z -7, di luar bukaan
+      // pintu). Kamera eksplisit di DALAM balai; Bu Ratna sudah turun
+      // dari dais mendekati Adi selama dissolve S25→S26 (di-stage
+      // [1.2,0,-12.8] di world.ts — menunduk di hadapan Adi).
+      return driftCam(
+        fullCam({ pos: [0.6, 1.5, -8.2], look: [0.6, 1.2, -12.4], fov: 44 }),
+        u,
+        { push: 0.05, fovDelta: -0.5 },
+      );
     case 27:
-      // S27 Adi MCU menatap kamera (f2115-2217): L17 — "Adi memilih
+      // S27 Adi MCU menatap kamera (f2096-2207): L17 — "Adi memilih
       // memaafkan. Menurut kalian, Bu Ratna pantas dimaafkan?" — Adi
       // menatap langsung ke kamera (breaking fourth wall, seperti L16
-      // Ep1) — vote penonton.
-      return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.2, fov: 40, headHeight: 1.25, progress: u, t: f });
+      // Ep1) — vote penonton. sideOffset -0,9 (audit 2026-12-11):
+      // beda sisi dari S25 (+0,28) supaya framing CTA tidak mengulang
+      // persis CU pilihan moral ([CAMERA_DIVERSITY] beat17/18).
+      return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.2, fov: 40, headHeight: 1.25, sideOffset: -0.9, progress: u, t: f });
     case 28:
-      // S28 WIDE penutup (f2217-2340, 4,1 dtk, TANPA KATA): wide balai
+      // S28 WIDE penutup (f2207-2330, 4,1 dtk, TANPA KATA): wide balai
       // dari halaman luar malam — lampu balai menyala dari dalam.
       // Crane naik pelan (fov 58->48). Gambar penutup serial: tempat
       // sidang, tenang setelah putusan.

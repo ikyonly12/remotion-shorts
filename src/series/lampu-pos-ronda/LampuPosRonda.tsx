@@ -13,6 +13,13 @@ import mixAudio from "./audio/mix.wav";
 // TIDAK ADA overlay teks di episode ini: [NO_TEXT_0_3S] (f0–90 nol
 // tulisan) + CTA hanya via VOICE (L16 Adi) — tidak ada RamadanOpener /
 // HookTag / CtaTag seperti arc Ramadan.
+// [NO_TEXT_0_3S] — subtitle DITEKAN f0–90 (audit+fix 2026-12-11, pola
+// Ep4/Ep7): ShortComposition TIDAK membaca deklarasi NO_TEXT_0_3S di
+// story.ts, jadi WORDS yang diteruskan ke Subtitles difilter s >= 3,0
+// dtk (seluruh L1 "Maaf, Di. Saya nggak bisa bantu lagi." s 0,06–2,80
+// dibuang; kata pertama yang lolos = "Hari" L2 s 3,30). Lip-sync TIDAK
+// terpengaruh — world.ts memakai WORDS mentah dari story.ts.
+const WORDS_SUB = WORDS.filter((w) => w.s >= 3);
 export const LAMPU_POS_RONDA_FRAMES = TOTAL_FRAMES;
 
 function resolveLampuPosRondaShotProfile(shotId: number): PbrQualityProfile | undefined {
@@ -50,7 +57,7 @@ export const LampuPosRonda: React.FC = () => (
     pbrProfile="midday_clear"
     resolveShotProfile={resolveLampuPosRondaShotProfile}
     subtitleStyle="editorial"
-    words={WORDS}
+    words={WORDS_SUB}
     audioSrc={mixAudio}
     watermark="@cerita.kampung"
     subtitleBottomPx={420}

@@ -1,0 +1,93 @@
+{
+ "_note": "AUDIT+FIX Ep10 2026-12-11 (MUS): voice take1 TIDAK di-revoice; audio/voice.wav = voice/voice.wav RIIL 71,57dtk + hening 2,0dtk disisipkan di 37,0 (setelah kepleset L9, S15) + pad freeze ke 77,6667 (=TOTAL 2330f). words untuk ducking mix digeser +2,0dtk line>=9 (words.json repo tetap mentah Whisper; subtitle shift di BuktiDiDepanWarga.tsx, lip shift di world.ts). Malam balai: jangkrik malam + room tone; musik drop total saat hening 37,0-39,2. SFX CC0 lokal public/sfx.",
+ "duration": 77.6667,
+ "seed": 1010,
+ "music": {
+  "bpm": 100,
+  "duck_db": -5.5,
+  "genre": "investigative_pulse",
+  "sections": [
+   {
+    "start": 0.0,
+    "end": 3.92,
+    "energy": "hook"
+   },
+   {
+    "start": 3.92,
+    "end": 29.79,
+    "energy": "groove"
+   },
+   {
+    "start": 29.79,
+    "end": 37.0,
+    "energy": "tense"
+   },
+   {
+    "start": 37.0,
+    "end": 39.2,
+    "energy": "drop"
+   },
+   {
+    "start": 39.2,
+    "end": 60.57,
+    "energy": "groove"
+   },
+   {
+    "start": 60.57,
+    "end": 71.57,
+    "energy": "peak"
+   },
+   {
+    "start": 71.57,
+    "end": 77.6667,
+    "energy": "payoff"
+   }
+  ]
+ },
+ "sfx": [
+  {
+   "t": 0.0,
+   "dur": 77.6667,
+   "fade_in": 1.5,
+   "file": "public/sfx/ambience/amb_night_crickets.ogg",
+   "gain_db": -24.0,
+   "kind": "ambience",
+   "loop": true,
+   "note": "Jangkrik malam balai 19:00 CC0"
+  },
+  {
+   "t": 0.0,
+   "dur": 77.6667,
+   "fade_in": 1.0,
+   "file": "public/sfx/ambience/amb_room_tone.ogg",
+   "gain_db": -30.0,
+   "kind": "ambience",
+   "loop": true,
+   "note": "Room tone balai, mengisi hening S15 CC0"
+  },
+  {
+   "t": 21.46,
+   "clip_dur": 1.0,
+   "file": "public/sfx/nusantara/sting_kenong.ogg",
+   "gain_db": -16.0,
+   "kind": "kenong",
+   "note": "Huruf R terbaca akhir L5 CC0"
+  },
+  {
+   "t": 61.17,
+   "clip_dur": 2.0,
+   "file": "public/sfx/nusantara/sting_gong_ageng.ogg",
+   "gain_db": -18.0,
+   "kind": "gong",
+   "note": "Putusan Adi tidak bersalah akhir L14 timeline CC0"
+  },
+  {
+   "t": 73.57,
+   "clip_dur": 1.5,
+   "file": "public/sfx/nusantara/sting_angklung.ogg",
+   "gain_db": -16.0,
+   "kind": "angklung",
+   "note": "Freeze penutup S28 CC0"
+  }
+ ]
+}

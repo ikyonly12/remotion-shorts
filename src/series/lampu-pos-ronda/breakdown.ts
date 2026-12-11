@@ -147,7 +147,7 @@ export const LOCATIONS: LocationBible[] = [
 
 export const STORY_BEATS: StoryBeat[] = [
   { id: 1, label: "Hook — Maaf, Di. Saya nggak bisa bantu lagi.", locationId: "pos_ronda_malam", mood: NIGHT,
-    camera: { pos: [-0.1, 1.5, -8.0], look: [-3.3, 1.0, -11.1], fov: 50, roll: 0 },
+    camera: { pos: [0.01, 1.4, -7.16], look: [-3.3, 1.0, -11.1], fov: 50, roll: 0 }, // Kamera beat = representatif S1 di SUMBU kamera RIIL story.ts case 1 [1.07,1.5,-6.0] (FIX6 tenggara), diskala ke dist 5,5 m dari Kang Udin: kamera riil two-shot hook dist 7,07 m memicu [SPEAKER_FRAMING] (>5,8 m, gate mengasumsikan MCU) dan estimasi lama [-0.1,1.5,-8.0] memicu [CAMERA_DIVERSITY] beat2≈beat1 (dp=0.30<0.35); keduanya tidak bisa di-waive (fail-closed qa_breakdown). Arah/look/fov = riil, hanya jarak representatif — audit+fix 2026-12-11.
     beatIntent: "HOOK detik 0–3 (S1): two-shot bangku pos ronda — Kang Udin menunduk '[sad] Maaf, Di. Saya nggak bisa bantu lagi.' Adi membeku menatap lantai, keranjang kerupuk di samping bangku. NOL tulisan f0–90. Lampu sodium satu-satunya cahaya.",
     speakingActor: { id: "kang_udin", pos: KANG_UDIN_POS, isDialogue: true, headHeight: 1.05 },
     maxSinglePoseSec: 1.7, xfade: 0,

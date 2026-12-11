@@ -10,14 +10,13 @@
 // menampilkan angka jumlah (hanya kop "BUKU ARISAN", nama "RATNA", dan
 // tanda jatuh tempo). R = Ratna TIDAK diungkap di sini (itu Ep9);
 // lembar ini membuktikan Bu Ratna punya utang arisan jatuh tempo,
-// BUKAN menghubungkannya dengan tasbih. Tasbih coklat: inisial R
-// PERTAMA TERBACA di Ep6 di bawah lampu pos ronda (Adi hanya tahu
-// hurufnya R); L3 episode ini hanya pertanyaan RECALL narator
-// ("Tasbih di episode enam tuh huruf apa ya?"), bukan fakta baru.
+// BUKAN menghubungkannya dengan clue episode lain. Clue lama TIDAK
+// ditampilkan/ditanyakan lagi di sini (v6: 1 clue 1x muncul, recall
+// dihapus); L3 celah spot narator ("Kalian lihat sesuatu yang aneh?").
 // Kotak amal sudah kosong dari kemarin (Ep1). Kang Udin menyerah di
 // Ep6 ("Maaf, Di. Saya nggak bisa bantu lagi.") — dia kembali di sini
 // karena semalam nggak bisa tidur (L4, motivasi eksplisit). HP Kang
-// Udin MATI (L12) — tidak ada backup foto, bukti hanya lembar fisik.
+// Udin MATI (L12) — tidak ada salinan/backup, bukti hanya lembar fisik.
 // Bu Ratna merobek lembar itu di Ep8 (rapat darurat, BUKAN sidang);
 // sidang final HANYA Ep10, Hari 3 jam 19:00.
 //
@@ -41,8 +40,7 @@
 // overlay apa pun pada f0–90; pelanggaran = FAIL gate teks.
 //
 // TUNING v5 — 3 CELAH KONTRIBUSI PENONTON VIA VOICE (bukan teks):
-// (1) Narator (awal, recall episode lalu) — L3: "Tasbih di episode
-// enam tuh huruf apa ya?" (pengecualian recall yang dianjurkan).
+// (1) Narator (awal, spot) — L3: "Kalian lihat sesuatu yang aneh?"
 // (2) Adi (tengah, pilihan moral) — L14: "Kalian jadi aku, bawa atau
 // tinggal?" (3) Narator (akhir, prediksi) — L18: "Menurut kalian, Bu
 // Ratna bakal ngapain duluan?" DILARANG narator membacakan deduksi
@@ -53,8 +51,7 @@
 // MAKNA TERSIRAT (bukan dialog): subuh gelap + satu lampu musala =
 // kebenaran kecil yang dicari dalam gelap (S2–S3 wide aula gelap,
 // S8 pencarian); lembar sobekan yang dilipat ke saku = bukti yang
-// rapuh, bisa hilang kapan saja (S22–S23 paralel tasbih Ep1 masuk
-// saku). Keduanya disampaikan LEWAT GAMBAR, bukan lewat narasi.
+// rapuh, bisa hilang kapan saja (S24 masuk saku). Keduanya disampaikan LEWAT GAMBAR, bukan lewat narasi.
 //
 // STRUKTUR MISTERI (riset film-mystery-craft + diagnosis ep 5):
 // (1) Clue 1 terbaca (look → seen → react): ujung kertas menyembul
@@ -69,17 +66,15 @@
 // fakta baru.
 //
 // TIMING — RIIL, retime words.json 2026-12-11 (voice engineer):
-// 18 line, 155 kata, 28 shot, 19 beat (18 line + 1 beat visual sunyi:
-// freeze akhir S28). TOTAL 2313f = 77,10 dtk @ 30fps (kata terakhir
-// L18 "duluan?" berakhir f2163 = 72,11 dtk + freeze akhir 150f = 5,0 dtk).
-// Mean shot 2,75 dtk (band channel 2,5–3,0). Retime vs Fase 1 (+213f):
-// L12 "HP saya... mati." v3 meregang 10,17 dtk (kata "mati." saja 4,68 dtk)
-// sehingga S18–S20 jadi tiga shot Kang Udin/HP (bukan satu); L13–L18
-// bergeser mundur; S24 menggabungkan lipat + masuk saku (dulu S22+S23)
-// dan S25 menggabungkan wide pintu + CU Bu Ratna jadi satu push-in
-// (dulu S24+S25) supaya jumlah shot tetap 28 seperti yang disetujui
-// Fase 1. WPS RIIL episode 2,01 (155 kata / 77,10 dtk), voice-only 2,15
-// (155 kata / 72,11 dtk) — lihat [ACTING_WPS] di bawah.
+// 18 line, 146 kata, 28 shot, 19 beat (18 line + 1 beat visual sunyi:
+// freeze akhir S28). TOTAL 2119f = 70,63 dtk @ 30fps (kata terakhir
+// L18 "duluan?" berakhir f1969 = 65,63 dtk + freeze akhir 150f = 5,0 dtk).
+// Mean shot 2,52 dtk. Retime v6 2026-12-11: L3/L12/L15 re-voice 1 line
+// saja (hapus recall clue lama + kata foto + kalimat clue lama), L12
+// baru 5,25 dtk (bukan 10,17) sehingga cascade L13+ maju 4,92 dtk dan
+// L16+ maju 6,48 dtk; S18–S20 tetap tiga shot Kang Udin/HP; jumlah
+// shot tetap 28. WPS RIIL episode 2,07 (146 kata / 70,63 dtk),
+// voice-only 2,22 (146 kata / 65,63 dtk) — lihat [ACTING_WPS].
 //
 // GEOMETRY — reuse geometri Ep1, SitePlan BARU di-roll Fase 2
 // (kampung_sawah_pematang, seed 876998, hero lot KIRI z=-11,5 —
@@ -123,7 +118,7 @@
 // terlihat WAJIB bertekstur jelas, tanpa kecuali — terutama lembar
 // arisan (serat kertas + tepi robek tidak rata + lipatan + tulisan
 // tangan), sajadah imam (motif tenun), kotak amal kayu (serat + cat),
-// tasbih coklat (butiran kayu BERTEKSTUR + simpul tali), HP Kang Udin
+// HP Kang Udin
 // (layar hitam MATI — jangan tampilkan UI menyala). Walk: Adi +
 // Kang Udin menyelinap langkah pendek pelan (S1, S8) — tidak ada
 // lari, tidak ada stride panjang yang perlu di-cap.
@@ -155,8 +150,8 @@ import {
 import { WordTiming } from "../../core/Subtitles";
 
 // FASE 2 (voice engineer, 2026-12-11): words.json RIIL dari voice.wav
-// (ElevenLabs v3 directed, 18 line, 155 kata, kata terakhir berakhir
-// 72,11 dtk). RETIME selesai 2026-12-11 oleh MUS (world builder):
+// (ElevenLabs v3 directed, 18 line, 146 kata, kata terakhir berakhir
+// 65,63 dtk). RETIME v6 selesai 2026-12-11 oleh MUS:
 // TOTAL/shots di-retime ke words.json RIIL — lihat voice/retime.json
 // (metode + per-line start/end/shift). words.stub.json dipertahankan
 // sebagai arsip estimasi Fase 1, BUKAN dipakai lagi.
@@ -187,13 +182,11 @@ export const MYSTERY = {
 
 // [ACTING_WPS] WAIVER — per-episode (mekanisme qa_voice_acting.py:
 // export const ACTING_WPS_WAIVER = { reason: "..." } di story.ts).
-// WPS RIIL 2,01 < 2,3 (155 kata / 77,10 dtk — retime words.json
-// 2026-12-11; voice-only 2,15 juga di bawah 2,3 — estimasi Fase 1
-// "voice-only ~2,38 lolos" ternyata SALAH karena L12 v3 meregang).
+// WPS RIIL 2,07 < 2,3 (146 kata / 70,63 dtk — retime v6 words.json
+// 2026-12-11; voice-only 2,22 juga di bawah 2,3).
 // Penyebabnya BUKAN narator lambat — narator id_male_doc ~2,8 kata/dtk
 // — melainkan dialog emosional yang lambat (bisikan menyelinap +
-// dilema moral Adi yang pelan + L12 "mati." v3 meregang 4,68 dtk +
-// bisikan Bu Ratna di pintu) + 5,0 dtk keheningan visual SENGAJA di
+// dilema moral Adi yang pelan + bisikan Bu Ratna di pintu) + 5,0 dtk keheningan visual SENGAJA di
 // akhir (freeze tiga sosok di bawah satu lampu, supaya pertanyaan L18
 // menggantung dan penonton sempat memprediksi). Menambah kata narasi
 // filler supaya WPS naik = telling-over-showing yang user kondem;
@@ -204,7 +197,7 @@ export const MYSTERY = {
 // Ep6 (2,32 lolos, waiver Fase 1 dipertahankan sebagai dokumentasi),
 // penutup (1,73).
 export const ACTING_WPS_WAIVER = {
-  reason: "Fase 2 Ep7 season C 2026-12-11, RIIL retime words.json. WPS episode RIIL 2,01 vs gate 2,3 — gap 0,29 (155 kata / 77,10 dtk; voice-only 2,15 juga di bawah gate). Bukan narator lambat (id_male_doc ~2,8 kata/dtk): dialog emosional lambat (bisikan menyelinap Kang Udin, dilema moral Adi, L12 v3 meregang — kata 'mati.' saja 4,68 dtk — bisikan Bu Ratna di pintu) + 5,0 dtk freeze akhir SENGAJA (ruang prediksi penonton, tuning v5). Menambah kata filler = telling-over-showing; memangkas freeze = membatalkan celah kontribusi. Preseden Ep1 (2,15), Ep6 (2,32), penutup (1,73).",
+  reason: "Ep7 season C 2026-12-11, RIIL retime v6 words.json. WPS episode RIIL 2,07 vs gate 2,3 — gap 0,23 (146 kata / 70,63 dtk; voice-only 2,22 juga di bawah gate). Bukan narator lambat (id_male_doc ~2,8 kata/dtk): dialog emosional lambat (bisikan menyelinap Kang Udin, dilema moral Adi, bisikan Bu Ratna di pintu) + 5,0 dtk freeze akhir SENGAJA (ruang prediksi penonton). Menambah kata filler = telling-over-showing; memangkas freeze = membatalkan celah kontribusi. Preseden Ep1 (2,15), Ep6 (2,32), penutup (1,73).",
 };
 
 // [NO_TEXT_0_3S] — deklarasi Fase 1 (tuning v5): detik 0–3 NOL
@@ -249,7 +242,7 @@ export const PINTU_POS: [number, number, number] = [4.0, 0, -10.5]; // Pintu ser
 export const BU_RATNA_POS: [number, number, number] = [4.0, 0, -10.8];
 export const HALAMAN_POS: [number, number, number] = [2.5, 0, -8.0]; // Halaman luar gelap (backlight pintu)
 
-export const TOTAL = 2313; // 77,10 dtk @ 30fps (RIIL retime words.json 2026-12-11; kata terakhir f2163 + freeze 150f; 155 kata, mean shot 2,75 dtk)
+export const TOTAL = 2119; // 70,63 dtk @ 30fps (RIIL retime v6 2026-12-11; kata terakhir f1969 + freeze 150f; 146 kata, mean shot 2,52 dtk)
 export const TOTAL_FRAMES = TOTAL;
 export const WORDS = rawWords as WordTiming[];
 
@@ -296,17 +289,17 @@ export const SHOTS: ShotSpec[] = [
   { id: 15, a: 969, b: 1020, light: "night", scene: "musala_subuh", subject: "kang_udin", transition: "dissolve", dissolveFrames: 12 },
   { id: 16, a: 1020, b: 1082, light: "night", scene: "musala_subuh", subject: "lembar_arisan", transition: "dissolve", dissolveFrames: 8 },
   { id: 17, a: 1082, b: 1166, light: "night", scene: "musala_subuh", subject: "kang_udin", transition: "dissolve", dissolveFrames: 12 },
-  { id: 18, a: 1166, b: 1256, light: "night", scene: "musala_subuh", subject: "hp_mati", transition: "dissolve", dissolveFrames: 12 },
-  { id: 19, a: 1256, b: 1331, light: "night", scene: "musala_subuh", subject: "kang_udin", transition: "dissolve", dissolveFrames: 12 },
-  { id: 20, a: 1331, b: 1478, light: "night", scene: "musala_subuh", subject: "kang_udin", transition: "dissolve", dissolveFrames: 12 },
-  { id: 21, a: 1478, b: 1558, light: "night", scene: "musala_subuh", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
-  { id: 22, a: 1558, b: 1649, light: "night", scene: "musala_subuh", subject: "adi", transition: "dissolve", dissolveFrames: 8 },
-  { id: 23, a: 1649, b: 1745, light: "night", scene: "musala_subuh", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
-  { id: 24, a: 1745, b: 1875, light: "night", scene: "musala_subuh", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
-  { id: 25, a: 1875, b: 1965, light: "night", scene: "musala_subuh", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 12 },
-  { id: 26, a: 1965, b: 2095, light: "night", scene: "musala_subuh", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
-  { id: 27, a: 2095, b: 2163, light: "night", scene: "musala_subuh", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
-  { id: 28, a: 2163, b: 2313, light: "night", scene: "musala_subuh", subject: "musala", transition: "dissolve", dissolveFrames: 12 },
+  { id: 18, a: 1166, b: 1219, light: "night", scene: "musala_subuh", subject: "hp_mati", transition: "dissolve", dissolveFrames: 12 },
+  { id: 19, a: 1219, b: 1272, light: "night", scene: "musala_subuh", subject: "kang_udin", transition: "dissolve", dissolveFrames: 12 },
+  { id: 20, a: 1272, b: 1330, light: "night", scene: "musala_subuh", subject: "kang_udin", transition: "dissolve", dissolveFrames: 12 },
+  { id: 21, a: 1330, b: 1410, light: "night", scene: "musala_subuh", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
+  { id: 22, a: 1410, b: 1501, light: "night", scene: "musala_subuh", subject: "adi", transition: "dissolve", dissolveFrames: 8 },
+  { id: 23, a: 1501, b: 1597, light: "night", scene: "musala_subuh", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
+  { id: 24, a: 1597, b: 1680, light: "night", scene: "musala_subuh", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
+  { id: 25, a: 1680, b: 1770, light: "night", scene: "musala_subuh", subject: "bu_ratna", transition: "dissolve", dissolveFrames: 12 },
+  { id: 26, a: 1770, b: 1900, light: "night", scene: "musala_subuh", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
+  { id: 27, a: 1900, b: 1968, light: "night", scene: "musala_subuh", subject: "adi", transition: "dissolve", dissolveFrames: 12 },
+  { id: 28, a: 1968, b: 2119, light: "night", scene: "musala_subuh", subject: "musala", transition: "dissolve", dissolveFrames: 12 },
 ];
 
 // [ZERO SHAKE — user 2026-12-10 23:07 WIB] Episode ini NOL camera
@@ -316,10 +309,10 @@ export const SHOTS: ShotSpec[] = [
 export const KICKS: Kick[] = [];
 
 export const DOF_STOPS: DofStop[] = [
-  { f: 0, cInf: 10.0, focus: () => [KANG_UDIN_POS[0], 1.35, KANG_UDIN_POS[2]] }, // S1 low wide aula gelap
-  { f: 95, cInf: 10.0, focus: () => [4.0, 1.5, -14.0] }, // S2 wide aula satu lampu
+  { f: 0, cInf: 10.0, focus: () => [4.0, 1.35, -11.0] }, // S1 low wide aula gelap — fokus di PINTU (aktor masuk di f0); KANG_UDIN_POS (-16,8) adalah posisi AKHIR jalan, 6,3 m dari look point (qa_dof_coc FAIL 2026-12-11 MUS)
+  { f: 95, cInf: 10.0, focus: () => [5.0, 1.4, -17.5] }, // S2 wide aula satu lampu — fokus di look point (mihrab/aula); fokus lama [4,0, 1,5, -14,0] 3,64 m dari look point (qa_dof_coc FAIL 2026-12-11 MUS)
   { f: 150, cInf: 9.0, focus: () => [LAMPU_POS[0], LAMPU_POS[1], LAMPU_POS[2]] }, // S3 lampu gantung
-  { f: 200, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S4 Adi CU recall
+  { f: 200, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S4 Adi CU spot
   { f: 274, cInf: 9.0, focus: () => [KANG_UDIN_POS[0], 1.35, KANG_UDIN_POS[2]] }, // S5 Kang Udin MCU
   { f: 312, cInf: 9.0, focus: () => [KANG_UDIN_POS[0], 1.35, KANG_UDIN_POS[2]] }, // S6 two-shot Kang Udin + Adi
   { f: 377, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S7 Adi MCU
@@ -336,14 +329,34 @@ export const DOF_STOPS: DofStop[] = [
   { f: 1166, cInf: 7.0, focus: () => [KANG_UDIN_POS[0], 1.0, KANG_UDIN_POS[2]] }, // S18 HP mati di tangan
   { f: 1256, cInf: 9.0, focus: () => [KANG_UDIN_POS[0], 1.35, KANG_UDIN_POS[2]] }, // S19 Kang Udin CU 'HP saya...'
   { f: 1331, cInf: 9.0, focus: () => [KANG_UDIN_POS[0], 1.2, KANG_UDIN_POS[2]] }, // S20 Kang Udin CU 'mati.' (HP hitam)
-  { f: 1478, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S21 Adi CU 'Kalau kita bawa, ini bukti.'
-  { f: 1558, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S22 Adi CU menoleh ke pintu
-  { f: 1649, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S23 Adi CU menatap kamera (CELAH 2)
-  { f: 1745, cInf: 9.0, focus: () => [ADI_POS[0], 0.95, ADI_POS[2]] }, // S24 Adi CU tangan melipat + masuk saku (L15)
-  { f: 1875, cInf: 10.0, focus: () => [PINTU_POS[0], 1.4, PINTU_POS[2]] }, // S25 wide pintu push-in ke Bu Ratna (L16)
-  { f: 1965, cInf: 10.0, focus: () => [4.3, 1.2, -14.0] }, // S26 three-shot freeze
-  { f: 2095, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S27 Adi CU prediksi
-  { f: 2163, cInf: 10.0, focus: () => [4.0, 1.5, -14.0] }, // S28 wide freeze tiga sosok
+  { f: 1330, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S21 Adi CU 'Kalau kita bawa, ini bukti.'
+  { f: 1410, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S22 Adi CU menoleh ke pintu
+  { f: 1501, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S23 Adi CU menatap kamera (CELAH 2)
+  { f: 1597, cInf: 9.0, focus: () => [ADI_POS[0], 0.95, ADI_POS[2]] }, // S24 Adi CU tangan melipat + masuk saku (L15)
+  { f: 1680, cInf: 10.0, focus: () => [PINTU_POS[0], 1.4, PINTU_POS[2]] }, // S25 wide pintu push-in ke Bu Ratna (L16)
+  { f: 1770, cInf: 10.0, focus: () => [4.3, 1.2, -14.0] }, // S26 three-shot freeze
+  { f: 1900, cInf: 9.0, focus: () => [ADI_POS[0], 1.15, ADI_POS[2]] }, // S27 Adi CU prediksi
+  { f: 1968, cInf: 10.0, focus: () => [4.0, 1.5, -14.0] }, // S28 wide freeze tiga sosok
+];
+
+// [PROP_READABILITY_WAIVERS — integrasi 2026-12-11 MUS] qa_prop_readability
+// menuntut tiap prop terdaftar terbaca >= 40 px di satu still frame. 9 prop
+// di bawah ini TIDAK PERNAH jadi subjek shot (set dressing / eksterior /
+// kertas datar) — gate mengukurnya dengan model yang tidak cocok untuk
+// mereka. Tiap waiver beralasan + wajib DIVERIFIKASI di proof stills
+// (bukan alasan diam-diam): lembar di S16, sandal + menara di S28,
+// sisanya eksterior yang memang tidak pernah di-frame (kamera Ep7 100%
+// interior menghadap utara + S28 menghadap utara dari halaman).
+export const PROP_READABILITY_WAIVERS = [
+  { prop: "lembar_arisan_robek", check: "PROP_NEVER_VISIBLE", reason: "Kertas datar 0,21x0,28 m di lantai — gate mengukur tinggi VERTIKAL px, jadi lembar yang difilm dari macro rendah terbaca 0 px. Lembar ini TERBACA: pre-viz ronde 3 membuktikan S16 menampilkan BUKU ARISAN + RATNA + lingkaran merah 12 DES legible; verifikasi ulang di proof still S16." },
+  { prop: "sandal_adi_biru", check: "PROP_NEVER_VISIBLE", reason: "Set dressing di rak_sandal dekat pintu (jepit Mint biru anak, CC0 terverifikasi, pilihan user); bukan subjek shot. Terbaik 9 px di wide S28 — dressing latar, bukan untuk dibaca 40 px. Verifikasi pasangan sandal terlihat di rak pada proof still S28." },
+  { prop: "sandal_kang_udin_biru", check: "PROP_NEVER_VISIBLE", reason: "Set dressing di rak_sandal dekat pintu (jepit Mint biru dewasa, CC0 terverifikasi, pilihan user); bukan subjek shot. Terbaik 5 px di wide S28 — dressing latar. Verifikasi pasangan sandal terlihat di rak pada proof still S28." },
+  { prop: "ketapang", check: "PROP_NEVER_VISIBLE", reason: "Pohon ketapang di halaman (x -2,5, z -5,0) — semua kamera Ep7 menghadap utara/interior atau pintu; pohon tidak pernah masuk framing. World-building halaman per SITE_PLAN, bukan subjek shot." },
+  { prop: "menara_musala", check: "PROP_NEVER_VISIBLE", reason: "Menara di sudut TIMUR-LAUT musala, di luar dinding timur — dari dalam aula tertutup dinding (frame terbaik gate S26 adalah shot interior, terhalang wajar). Satu-satunya shot eksterior S28 (crane dari halaman menghadap utara) — verifikasi menara terlihat di proof still S28." },
+  { prop: "gubuk_jaga_sawah", check: "PROP_NEVER_VISIBLE", reason: "Signature SitePlan (gubuk jaga sawah, x 9,5, z -6,5, timur halaman) — jauh di kanan luar frame S28 yang menghadap utara; kamera lain interior. World-building tepi sawah, bukan subjek shot." },
+  { prop: "saluran_irigasi_kecil", check: "PROP_NEVER_VISIBLE", reason: "Signature SitePlan (saluran irigasi, x 10,4, z -7,0, tepi timur halaman) — di timur semua kamera, tidak pernah di-frame. World-building, bukan subjek shot." },
+  { prop: "warung_rokok_pinggir", check: "PROP_NEVER_VISIBLE", reason: "Signature SitePlan (warung rokok, x 7,8, z -1,2, selatan dekat gerbang) — di BELAKANG kamera S28, tidak pernah di-frame. World-building, bukan subjek shot." },
+  { prop: "lampu_petromak_gubuk", check: "PROP_NEVER_VISIBLE", reason: "Petromak DI DALAM gubuk (x 9,5, y 1,6, z -6,5) — gubuknya sendiri tidak pernah di-frame, jadi lampunya juga tidak. World-building (light_warm pair), bukan subjek shot." },
 ];
 
 export function cameraFor(shotId: number, f: number): Cam {
@@ -392,10 +405,9 @@ export function cameraFor(shotId: number, f: number): Cam {
         progress: u,
       });
     case 4:
-      // S4 Adi CU recall (f200-274): L3 (CELAH 1) — "Tasbih di episode
-      // enam tuh huruf apa ya?" — Adi CU, tasbih coklat di genggaman
-      // terangkat sebentar ke cahaya lampu. Inisial R TIDAK perlu
-      // terbaca di sini (sudah terbaca Ep6).
+      // S4 Adi CU spot (f200-274): L3 (CELAH 1) — "Kalian lihat
+      // sesuatu yang aneh?" — Adi CU menoleh memperhatikan aula
+      // gelap, tangan kosong (v6: clue lama tidak diseret).
       return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.2, fov: 40, headHeight: 1.25, progress: u, t: f });
     case 5:
       // S5 Kang Udin MCU (f274-312): L4 mulai — "[nervous] Semalam
@@ -456,8 +468,11 @@ export function cameraFor(shotId: number, f: number): Cam {
       return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.2, fov: 40, headHeight: 0.95, sideOffset: -0.8, progress: u, t: f });
     case 12:
       // S12 Adi angkat sajadah (f780-848): L8 berlanjut — "Di bawah
-      // sajadah imam, ada kertas nyelip." — CU tangan Adi mengangkat
-      // ujung sajadah imam; ujung kertas putih menyembul dari bawahnya.
+      // sajadah imam, ada kertas nyelip." — CU ujung sajadah imam yang
+      // tersingkap; ujung kertas putih menyembul dari bawahnya. Flap
+      // STATIS ~28° (geometri matras, createSajadahImam) — TIDAK ADA
+      // tangan di frame; beatIntent lama yang menulis "tangan mengangkat"
+      // dikoreksi (qa_text_checks: aksi itu memang tidak di-stage aktor).
       // Clue DILIHAT, bukan dinarasikan (film-mystery-craft).
       return driftCam(
         fullCam(macroInsertShot({ target: [LEMBAR_POS[0], LEMBAR_POS[1], LEMBAR_POS[2]], offset: [0.1, 0.3, 1.2], fov: 40 })),
@@ -468,9 +483,12 @@ export function cameraFor(shotId: number, f: number): Cam {
       // S13 MACRO lembar di bawah sajadah (f848-912, 2,1 dtk): L9
       // narator VO mulai — "Selembar kertas, robek dari buku." —
       // macro tepi robek tidak rata + serat kertas BERTEKSTUR, masih
-      // setengah terselip di bawah sajadah.
+      // setengah terselip di bawah sajadah. Kamera dari BARAT-DAYA
+      // (offset x -0,7): azimuth ~48° vs S12 (dari selatan) supaya cut
+      // S12->S13 TERASA (qa_shot_contrast FAIL 2026-12-11 MUS: angle
+      // 10°); elevasi sama (~16°) jadi keterbacaan kertas tidak berubah.
       return driftCam(
-        fullCam(macroInsertShot({ target: [LEMBAR_POS[0], LEMBAR_POS[1], LEMBAR_POS[2]], offset: [-0.1, 0.3, 1.0], fov: 40 })),
+        fullCam(macroInsertShot({ target: [LEMBAR_POS[0], LEMBAR_POS[1], LEMBAR_POS[2]], offset: [-0.7, 0.3, 0.75], fov: 40 })),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );
@@ -509,8 +527,7 @@ export function cameraFor(shotId: number, f: number): Cam {
       // satu lampu di atas mereka.
       return twoShotDialogue({ leftChar: KANG_UDIN_POS, rightChar: ADI_POS, fov: 44, heightOffset: 1.25, t: f });
     case 18:
-      // S18 HP mati (f1166-1256, 3,0 dtk): L12a+b — "[nervous] Saya foto
-      // dulu, biar ada bukti." — CU tangan Kang Udin mengeluarkan HP,
+      // S18 HP mati (f1166-1219, 3,0 dtk): L12a+b — "[nervous] Sebentar, saya salin dulu." — CU tangan Kang Udin mengeluarkan HP,
       // menekan tombol berkali-kali; layar tetap HITAM. Jangan tampilkan
       // UI menyala — HP MATI total. Reframe clue: lembar ini
       // SATU-SATUNYA bukti. (Retime: "HP saya... mati." pindah ke S19–S20.)
@@ -520,49 +537,54 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 19:
-      // S19 Kang Udin CU (f1256-1331, 2,5 dtk): L12b — "[nervous] HP
+      // S19 Kang Udin CU (f1219-1272, 2,5 dtk): L12b — "[nervous] HP
       // saya..." — Kang Udin menatap HP yang tidak menyala, suara
       // mengecil; jeda panjang sebelum "mati." Kontras vs S18: dari
       // macro tangan ke wajah yang sadar tidak ada backup.
-      // (Retime: dulu S19 = Adi CU L13a; L12 v3 meregang 10,17 dtk.)
+      // (Retime v6: L12 baru 5,25 dtk, S18-S20 dipadatkan.)
       return speakerCloseShot({ speakerBase: KANG_UDIN_POS, dist: 2.4, fov: 42, headHeight: 1.35, sideOffset: -1.0, progress: u, t: f });
     case 20:
-      // S20 Kang Udin CU "mati." (f1331-1478, 4,9 dtk): L12c — kata
-      // "mati." v3 meregang 4,68 dtk — CU Kang Udin menatap HP mati di
+      // S20 Kang Udin CU "mati." (f1272-1330, 1,9 dtk): L12c — CU
+      // Kang Udin menatap HP mati di
       // tangannya, slow push-in; layar tetap HITAM total. Reframe clue
       // selesai di sini: lembar ini SATU-SATUNYA bukti, tanpa salinan.
       // Kontras vs S19: tighter + sisi berlawanan, push lebih lambat.
       return speakerCloseShot({ speakerBase: KANG_UDIN_POS, dist: 2.0, fov: 38, headHeight: 1.2, sideOffset: 1.0, progress: u, t: f });
     case 21:
-      // S21 Adi CU dilema (f1478-1558, 2,7 dtk): L13a — "Kalau kita
+      // S21 Adi CU dilema (f1330-1410, 2,7 dtk): L13a — "Kalau kita
       // bawa, ini bukti." — Adi menatap lembar, lalu menatap pintu;
       // wajah ragu. Dilema moral: mengambil = bukti, tapi itu barang
-      // orang. (Retime: dulu S19.)
-      return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.2, fov: 40, headHeight: 1.25, progress: u, t: f });
+      // orang. (Retime: dulu S19.) sideOffset -0,6 (kamera dari sisi
+      // BARAT): azimuth ~36° vs S20 (dari timur) supaya cut S20->S21
+      // TERASA (qa_shot_contrast FAIL 2026-12-11 MUS: angle 14°);
+      // -0,6 BUKAN -1,2 supaya Kang Udin [4,0, -16,8] tetap di luar
+      // frame kanan (17,5° off-axis > half-fov 11,6°).
+      return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.2, fov: 40, headHeight: 1.25, sideOffset: -0.6, progress: u, t: f });
     case 22:
-      // S22 Adi menoleh ke pintu (f1558-1649, 3,0 dtk): L13b — "Kalau
+      // S22 Adi menoleh ke pintu (f1410-1501, 3,0 dtk): L13b — "Kalau
       // kita tinggal, dia bisa hilangin." — Adi menoleh ke arah pintu
       // serambi (selatan); kamera mengikuti pandangannya. Kontras vs
       // S21: angle berlawanan + aim ke pintu. (Retime: dulu S20.)
       return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.6, fov: 42, headHeight: 1.25, sideOffset: 1.2, progress: u, t: f });
     case 23:
-      // S23 Adi menatap kamera (f1649-1745, 3,2 dtk): L14 (CELAH 2) —
+      // S23 Adi menatap kamera (f1501-1597, 3,2 dtk): L14 (CELAH 2) —
       // "Kalian jadi aku, bawa atau tinggal?" — Adi menatap langsung ke
       // kamera (breaking fourth wall, menantang penonton memilih sikap
       // moral). Tighter CU, sisi berlawanan dari S22. (Retime: dulu S21.)
       return speakerCloseShot({ speakerBase: ADI_POS, dist: 1.85, fov: 38, headHeight: 1.25, sideOffset: -1.0, progress: u, t: f });
     case 24:
-      // S24 Lipat + masuk saku (f1745-1875, 4,3 dtk): L15 narator VO —
-      // "Adi melipat lembar itu, masukin ke saku. Sama kayak tasbih
-      // kemarin." — SATU CU berkelanjutan: tangan Adi melipat lembar
+      // S24 Lipat + masuk saku (f1597-1680, 4,3 dtk): L15 narator VO —
+      // "Adi melipat lembar itu, masukin ke saku." — SATU CU berkelanjutan: tangan Adi melipat lembar
       // sobekan hati-hati sekali lipat, lalu memasukkannya ke saku
-      // kemeja BIRU. Paralel visual Ep1 S26 (tasbih masuk saku) —
-      // bukti yang dibawa diam-diam. Makna tersirat: bukti yang rapuh,
+      // kemeja BIRU — bukti yang dibawa diam-diam. Makna tersirat: bukti yang rapuh,
       // bisa hilang kapan saja. (Retime: gabungan dulu S22+S23 supaya
-      // jumlah shot tetap 28.)
-      return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.0, fov: 40, headHeight: 0.95, sideOffset: -0.6, progress: u, t: f });
+      // jumlah shot tetap 28.) sideOffset +1,2 (kamera dari sisi TIMUR):
+      // azimuth ~49° vs S23 (dari barat) supaya cut S23->S24 TERASA
+      // (qa_shot_contrast FAIL 2026-12-11 MUS: angle 6°); Kang Udin
+      // [4,0, -16,8] 30° off-axis, jauh di luar frame.
+      return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.0, fov: 40, headHeight: 0.95, sideOffset: 1.2, progress: u, t: f });
     case 25:
-      // S25 Pintu + Bu Ratna push-in (f1875-1965, 3,0 dtk): L16 —
+      // S25 Pintu + Bu Ratna push-in (f1680-1770, 3,0 dtk): L16 —
       // "[whispers] Subuh-subuh... kalian cari apa di musala saya?" —
       // SATU shot: wide dari dalam aula menghadap SELATAN murni ke
       // pintu (cross-axis: satu-satunya shot menghadap selatan,
@@ -579,7 +601,7 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 1.4, fovDelta: -10 },
       );
     case 26:
-      // S26 Three-shot freeze (f1965-2095): L17 narator VO — "Lembar
+      // S26 Three-shot freeze (f1770-1900): L17 narator VO — "Lembar
       // itu di tangan Adi. Bu Ratna berdiri di pintu. Sidang jam tujuh
       // malam." — wide: Adi + Kang Udin membeku di dekat mihrab,
       // Bu Ratna di pintu; satu lampu di atas ketiganya. Ketiganya
@@ -590,13 +612,13 @@ export function cameraFor(shotId: number, f: number): Cam {
         { push: 0.05, fovDelta: -0.5 },
       );
     case 27:
-      // S27 Adi CU prediksi (f2095-2163): L18 (CELAH 3) — "Menurut
+      // S27 Adi CU prediksi (f1900-1968): L18 (CELAH 3) — "Menurut
       // kalian, Bu Ratna bakal ngapain duluan?" — Adi CU menatap
       // kamera, lalu melirik ke arah pintu. Pertanyaan prediksi
       // menggantung sebelum freeze akhir.
       return speakerCloseShot({ speakerBase: ADI_POS, dist: 2.2, fov: 40, headHeight: 1.25, progress: u, t: f });
     case 28:
-      // S28 FREEZE wide (f2163-2313, 5,0 dtk, TANPA KATA): freeze
+      // S28 FREEZE wide (f1968-2119, 5,0 dtk, TANPA KATA): freeze
       // tiga sosok di bawah satu lampu musala — Adi + Kang Udin di
       // dekat mihrab, Bu Ratna di pintu; aula gelap, biru subuh tipis
       // di jendela atas. Pertanyaan L18 menggantung — ruang prediksi

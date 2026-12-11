@@ -48,13 +48,12 @@
 //      akan menabrak sajadah imam.
 //
 // ZERO SHAKE (user 2026-12-10 23:07 WIB): KICKS=[] di story.ts; di
-// sini kx=ky=0 — kamera locked. (handheldSway ±0,006 m di dalam
-// speakerCloseShot/driftCam adalah drift organik grammar kamera,
-// bukan kick; tidak ada Kick yang dievaluasi di file ini.)
+// sini kx=ky=0 — kamera locked. Core handheldSway amp 0 di semua
+// pemanggil (qa_shake_zero PASS) — nol sway, bukan drift organik.
 // LIGHT (user 2026-12-09 22:46 WIB): MALAM sodium_vapor_night —
 // SATU lampu gantung sodium DI ATAS (y 2,6), cahaya TURUN ke lantai;
 // biru subuh tipis HANYA lewat jendela atas (dari langit, sunEl 12
-// timur + 2 shaft biru redup dari jendela ATAS). TIDAK PERNAH cahaya
+// timur + 2 cone beam biru redup dari jendela ATAS). TIDAK PERNAH cahaya
 // dari tanah (gate qa_light_above_only). TIDAK ADA god rays siang
 // (built-in opacity 0 — malam bukan siang). Light pair SitePlan:
 // petromak gubuk (light_warm_lampu_petromak_gubuk, PointLight 0,12
@@ -67,17 +66,16 @@
 // kamera story.ts dan subjek (koreksi 2–3; pagar bambu barat rendah
 // 0,45 m, sightline terendah ke subjek ~y 0,9 di z -14).
 // TRANSISI: 1 set — semua dissolve (Rule B, di story.ts SHOTS).
-// LEMBAR HANDOFF (seperti tasbih Ep1 S24–S26): lembar 3D HANYA di
+// LEMBAR HANDOFF: lembar 3D HANYA di
 // S12/S13/S16 (macro/prop-only); di shot lain lembar dipegang =
 // HeldProp 2D LEMBAR_HP_PROP (S14/S15/S17/S21–S24/S26/S27). Kalau
 // 3D tidak digating, ada DUA lembar dalam satu frame.
-// TASBIH: 3D TIDAK dipakai episode ini (di saku Adi sejak awal —
-// S4 hanya HeldProp 2D di genggaman); tasbih 3D lantai Ep1 TIDAK
-// dibangun di sini (Adi sudah memungutnya di Ep1 S24).
+// Clue episode lalu TIDAK ditampilkan/diseret di episode ini (v6:
+// 1 clue 1x muncul) — S4 Adi tangan kosong menoleh ke aula gelap.
 // MAKNA TERSIRAT (dibangun di dunia, bukan diucapkan): subuh gelap +
 // satu lampu musala = kebenaran kecil yang dicari dalam gelap (S2–S3
 // wide aula gelap, S8 pencarian); lembar sobekan dilipat ke saku =
-// bukti rapuh (S24, paralel tasbih Ep1 masuk saku).
+// bukti rapuh (S24).
 import * as THREE from "three";
 import { LoadedAssets, preloadAssetPack } from "../../core/assets";
 import { createModularBuilding, createVillageStreet } from "../../core/architecture";
@@ -97,7 +95,7 @@ import { Pen, rrect } from "../../core/toon";
 import { createHorizonEnvironment } from "../../core/horizon";
 import { LightKey } from "../../core/lights";
 import { synthesizeMoodRecipe } from "../../core/sceneBlueprint";
-import { applyPBRShotLighting, createSkyRig } from "../../core/worldHelpers";
+import { applyPBRShotLighting, createLightBeam, createSkyRig, updateLightBeam } from "../../core/worldHelpers";
 import { StoryWorld } from "../../core/ShortComposition";
 import { Cam, FPS, V3, clamp01 } from "../../core/camera";
 import { placeCC0Model } from "../../core/glbRegistry";
@@ -202,24 +200,10 @@ const OUTFIT_KANG_UDIN = {
 };
 
 // ------------------------------------------------------------ held props ---
-// 2D-welded ONLY (V3.3_HANDHELD_2D_ONLY). Tasbih di genggaman Adi
-// (S4), senter mati di tangan Kang Udin (S5/S8), lembar arisan di
+// 2D-welded ONLY (V3.3_HANDHELD_2D_ONLY). Senter mati di tangan
+// Kang Udin (S5/S8), lembar arisan di
 // tangan (S14/S15/S17/S21–S24/S26/S27), HP mati di tangan Kang Udin
 // (S19/S20) — semuanya gambar 2D menempel di pergelangan, bukan 3D.
-
-const TASBIH_HP_PROP = {
-  kind: "custom" as const,
-  draw(p: Pen, hx: number, hy: number, u: number) {
-    // Genggaman tasbih coklat: loop butiran kayu + rumbai kecil.
-    // TANPA huruf R (kanon: R TIDAK perlu terbaca di episode ini).
-    p.ell(hx, hy - 2 * u, 8 * u, 10 * u, "#5d3a1e", 1.5 * u);
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2;
-      p.dot(hx + Math.cos(a) * 8 * u, hy - 2 * u + Math.sin(a) * 10 * u, 2.2 * u);
-    }
-    p.stroke([[hx, hy + 8 * u], [hx + 2 * u, hy + 16 * u]], 2 * u, "#8a6d3a");
-  },
-};
 
 const SENTER_HP_PROP = {
   kind: "custom" as const,
@@ -360,13 +344,19 @@ export function createLembarYangRobekWorld(): StoryWorld {
   defineHeroProp("musala", { kind: "building", shape: "musala", colorHex: "#e7dbcc", heightM: 5.2, widthM: 7.0 });
   defineHeroProp("serambi", { kind: "building", shape: "terrace", colorHex: "#b0704a", heightM: 0.3, widthM: 7.0 });
   defineHeroProp("kotak_amal", { kind: "prop", shape: "open wooden charity box, empty", colorHex: "#7a5a3a", heightM: 0.2, widthM: 0.34 });
-  defineHeroProp("tasbih_coklat", { kind: "prop", shape: "brown wooden prayer beads, 33 beads", colorHex: "#5d3a1e", heightM: 0.02, widthM: 0.11 });
+  // SENTER TIDAK didaftar di sini (koreksi 2026-12-11 MUS):
+  // HeldProp 2D (V3.3_HANDHELD_2D_ONLY — 3D attach dilarang),
+  // TIDAK PUNYA grup 3D di dunia; mendaftarkannya membuat
+  // qa_prop_readability FAIL [PROP_FEATURE] "no built group" untuk
+  // prop yang memang tidak dibangun 3D. Tasbih/senter diverifikasi
+  // lewat stills (S5/S8 senter di tangan).
   defineHeroProp("sajadah", { kind: "prop", shape: "prayer mat with mihrab arch", colorHex: "#2e5a4a", heightM: 0.02, widthM: 0.62 });
   defineHeroProp("sajadah_imam", { kind: "prop", shape: "imam prayer mat, south corner lifted, torn paper peeking out", colorHex: "#5a2e3e", heightM: 0.06, widthM: 0.62 });
   defineHeroProp("lembar_arisan_robek", { kind: "prop", shape: "torn arisan ledger sheet, BUKU ARISAN + RATNA + red circled due date, no rupiah figures", colorHex: "#f2ead8", heightM: 0.01, widthM: 0.21 });
   defineHeroProp("hp_mati", { kind: "prop", shape: "dead phone, black screen, no UI", colorHex: "#1a1a1e", heightM: 0.01, widthM: 0.07 });
-  defineHeroProp("senter_mati", { kind: "prop", shape: "small flashlight, off", colorHex: "#3a3a40", heightM: 0.04, widthM: 0.09 });
-  defineHeroProp("lampu_musala_sodium", { kind: "prop", shape: "hanging brass lamp, sodium bulb lit warm orange, the only light on", colorHex: "#ffb347", heightM: 0.7, widthM: 0.32 });
+  // (Senter HeldProp 2D — lihat catatan di atas; tidak
+  // didaftar sebagai hero prop 3D.)
+  defineHeroProp("lampu_sodium", { kind: "prop", shape: "hanging brass lamp, sodium bulb lit warm orange, the only light on", colorHex: "#ffb347", heightM: 0.7, widthM: 0.32 });
   defineHeroProp("tangga_kayu", { kind: "prop", shape: "wooden A-frame step ladder", colorHex: "#8a6a42", heightM: 1.8, widthM: 0.5 });
   defineHeroProp("rak_sandal", { kind: "prop", shape: "wooden sandal rack, 2 tiers", colorHex: "#7a5a3a", heightM: 0.62, widthM: 0.9 });
   defineHeroProp("sandal_adi_biru", { kind: "sandal", shape: "blue Mint rubber flip-flops, child 0.15 m", colorHex: "#1c5fa8", heightM: 0.03, widthM: 0.15 });
@@ -776,7 +766,10 @@ export function createLembarYangRobekWorld(): StoryWorld {
   wStreet.add(tangga);
   const lampu = createLampuGantungSodium("aula");
   lampu.position.set(LAMPU_POS[0], LAMPU_POS[1] + 0.14, LAMPU_POS[2]); // bohlam tepat di LAMPU_POS y 2,6 (koreksi 6)
-  lampu.name = "lampu_musala";
+  // Nama = id breakdown ("lampu_sodium") — dulu "lampu_musala": qa_texture
+  // FAIL (id tidak pernah muncul di world.ts) + qa_prop_gated UNKNOWN.
+  // (Integrasi 2026-12-11 MUS; defineHeroProp di atas ikut disamakan.)
+  lampu.name = "lampu_sodium";
   wStreet.add(lampu);
   // SATU-SATUNYA cahaya interior: sodium PointLight DI ATAS (y 2,6).
   const sodiumLight = new THREE.PointLight("#ffa030", 2.5, 12, 1.6);
@@ -844,36 +837,30 @@ export function createLembarYangRobekWorld(): StoryWorld {
   }
   wStreet.add(sandalUdin);
 
-  // ------------------------------------------- explicit dawn-blue shafts ----
-  // Biru subuh tipis HANYA dari jendela ATAS (bukan dari tanah):
-  // shaft A dari pita kisi selatan [5,2, 2,2, -14,0] ke lantai serambi;
-  // shaft B dari jendela tinggi timur ke lantai aula. Opacity 0,15
-  // (TIPIS — subuh, bukan siang). bottomY >= 0,17 (gate
-  // qa_light_above_only: bottomY = cy - cos(rx)*((w/2)*|sin rz| +
-  // (h/2)*|cos rz|) — A: 1,1-0,825*(0,069+1,057)=0,17; B: 1,25-(0,141+0,908)=0,20).
-  const rayTex = ctex("lembar_ray_biru", 64, 256, (g) => {
-    const grad = g.createLinearGradient(0, 0, 64, 0);
-    grad.addColorStop(0, "rgba(122,144,200,0)");
-    grad.addColorStop(0.5, "rgba(122,144,200,0.75)");
-    grad.addColorStop(1, "rgba(122,144,200,0)");
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 64, 256);
-  });
+  // ------------------------------------------- explicit dawn-blue beams ----
+  // Biru subuh tipis HANYA dari celah nyata di ATAS, cone terbuka
+  // createLightBeam (v6 audit 2026-12-11 MUS — MENGGANTIKAN plane kotak
+  // additive 0,5x2,2 opacity 0,15 yang FAIL [LIGHT_RAY_PLANE]: kotak +
+  // tembus dinding/atap). Beam A: pita kisi selatan JENDELA_POS
+  // [5,2, 2,2, -14,0] turun ke lantai serambi [5,0, 0, -13,2].
+  // Beam B: jendela tinggi timur [8,7, 2,45, -16,2] (glow plane di
+  // x 8,78) turun ke lantai aula [7,9, 0, -16,2]. Opacity 0,08
+  // (band 0,06-0,14), berhenti di lantai, tidak menembus dinding.
+  // godRays built-in tetap 0 (interior malam).
   const dawnShafts = new THREE.Group();
-  dawnShafts.name = "dawn_shafts";
-  const shaftDefs: [number, number, number, number, number, number][] = [
-    [5.0, 1.1, -13.3, 0.0, -0.6, 0.28],
-    [7.9, 1.25, -16.2, 0.0, 0.0, 0.6],
-  ];
-  for (const [x, y, z, ry, rx, rz] of shaftDefs) {
-    const shaft = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.5, 2.2),
-      new THREE.MeshBasicMaterial({ map: rayTex, transparent: true, opacity: 0.15, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
-    );
-    shaft.position.set(x, y, z);
-    shaft.rotation.set(rx, ry, rz);
-    dawnShafts.add(shaft);
-  }
+  dawnShafts.name = "dawn_beams";
+  dawnShafts.add(createLightBeam({
+    from: [5.2, 2.2, -14.0], // = JENDELA_POS (literal supaya gate bisa verifikasi)
+    to: [5.0, 0, -13.2],
+    radiusTop: 0.18, radiusBottom: 0.5, opacity: 0.08,
+    color: "#7a90c8", dustCount: 18, name: "dawn_beam_selatan",
+  }));
+  dawnShafts.add(createLightBeam({
+    from: [8.7, 2.45, -16.2],
+    to: [7.9, 0, -16.2],
+    radiusTop: 0.18, radiusBottom: 0.5, opacity: 0.08,
+    color: "#7a90c8", dustCount: 18, name: "dawn_beam_timur",
+  }));
   wStreet.add(dawnShafts);
 
   // ---------------------------------------------------------- atmosphere ----
@@ -951,6 +938,7 @@ export function createLembarYangRobekWorld(): StoryWorld {
     sandalAdi.visible = true;
     sandalUdin.visible = true;
     dawnShafts.visible = true;
+    updateLightBeam(dawnShafts, t);
     mihrab.visible = true;
     jendela.visible = true;
     menara.visible = true;
@@ -1003,11 +991,11 @@ export function createLembarYangRobekWorld(): StoryWorld {
     // Helper: Adi + Kang Udin jongkok (mode "crouch") saat mencari.
     const crouchAdi = (
       lip: ReturnType<typeof speechLipAt> | null,
-      opts: { pose?: "idle" | "point" | "two_hand_hold"; expr?: "nervous" | "neutral" | "pained"; prop?: "tasbih" | "lembar" | null; x?: number; z?: number } = {},
+      opts: { pose?: "idle" | "point" | "two_hand_hold"; expr?: "nervous" | "neutral" | "pained"; prop?: "lembar" | null; x?: number; z?: number } = {},
     ) =>
       mk("adi", opts.x ?? ADI_POS[0], opts.z ?? ADI_POS[2], OUTFIT_ADI, {
         steps: [{ afterSec: 0, pose: opts.pose ?? "idle", expr: opts.expr ?? "neutral" }],
-        prop: opts.prop === "tasbih" ? TASBIH_HP_PROP as never : opts.prop === "lembar" ? LEMBAR_HP_PROP as never : null,
+        prop: opts.prop === "lembar" ? LEMBAR_HP_PROP as never : null,
         propHand: "right",
         lip,
         mode: "crouch",
@@ -1054,11 +1042,12 @@ export function createLembarYangRobekWorld(): StoryWorld {
     } else if (shotId === 3) {
       // Lampu gantung (L2b VO) — NO actors (prop-only).
     } else if (shotId === 4) {
-      // Adi CU recall (L3, narator VO) — tasbih di genggaman terangkat
-      // ke cahaya lampu.
+      // Adi CU spot (L3, narator VO celah 1 v6) — Adi menoleh
+      // memperhatikan aula gelap, tangan kosong (TIDAK ada clue lama
+      // yang diseret ke shot ini).
       actors.push(mk("adi", ADI_POS[0], ADI_POS[2], OUTFIT_ADI, {
-        steps: [{ afterSec: 0, pose: "two_hand_hold", expr: "neutral" }],
-        prop: TASBIH_HP_PROP as never, propHand: "right", lip: null, facing: "front",
+        steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
+        prop: null, lip: null, facing: "front",
       }));
     } else if (shotId === 5) {
       // Kang Udin MCU (L4a) — menunduk, senter MATI di tangan.

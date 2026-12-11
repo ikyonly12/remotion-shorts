@@ -1,6 +1,6 @@
 # SHOTS — Lembar yang Robek (Episode 7, season C "Anak yang Difitnah")
 
-- **Slug:** `lembar-yang-robek` · **Set utama:** Musala, subuh gelap — REUSE set Ep1 `adi-dituduh-maling` (HANYA set/geometri/registry/props/rig/light pair; 5 dari 5 berubah: waktu, cahaya, staging, kamera, dressing) · **28 shot · 2313f = 77,10 dtk** (RIIL retime words.json 2026-12-11, lihat `voice/retime.json`) · mean shot **2,75 dtk** (band channel 2,5–3,0)
+- **Slug:** `lembar-yang-robek` · **Set utama:** Musala, subuh gelap — REUSE set Ep1 `adi-dituduh-maling` (HANYA set/geometri/registry/props/rig/light pair; 5 dari 5 berubah: waktu, cahaya, staging, kamera, dressing) · **28 shot · 2119f = 70,63 dtk** (RIIL retime words.json 2026-12-11, lihat `voice/retime.json`) · mean shot **2,75 dtk** (band channel 2,5–3,0)
 - **Transisi:** Rule B — cross dissolve 12f bila subjek berubah, 8f bila subjek sama (ukuran/angle berubah). TIDAK ADA hard cut di Fase 1.
 - **Kamera:** 5 family — macro, speaker MCU/CU, two-shot, wide establish, parallax reveal/freeze (crane).
 - **Zero shake:** KICKS=[] di semua shot.
@@ -16,7 +16,7 @@
 | S1 | 0–95 | 0,0–3,2 | Z1+Z2 | L1 | Kang Udin + Adi | Low wide aula gelap dari mihrab, dua sosok masuk lewat pintu, drift push-in, fov 56 | — (shot pembuka) |
 | S2 | 95–150 | 3,2–5,0 | Z2 | L2a | Musala | Wide aula gelap, satu lampu gantung nyala, drift, fov 52 | dissolve 12f |
 | S3 | 150–200 | 5,0–6,7 | Z2+Z5 | L2b | Lampu | Close-up lampu sodium dari bawah, biru subuh di jendela latar, drift, fov 44 | dissolve 8f |
-| S4 | 200–274 | 6,7–9,1 | Z2 | L3 | Adi | Speaker CU recall, tasbih di genggaman terangkat ke cahaya, dist 2,2, fov 40 | dissolve 12f |
+| S4 | 200–274 | 6,7–9,1 | Z2 | L3 | Adi | Speaker CU spot, Adi menoleh ke aula gelap tangan kosong, dist 2,2, fov 40 | dissolve 12f |
 | S5 | 274–312 | 9,1–10,4 | Z2 | L4a | Kang Udin | Speaker MCU menunduk, senter mati di tangan, dist 2,6, fov 42 | dissolve 12f |
 | S6 | 312–377 | 10,4–12,6 | Z2 | L4b | Kang Udin + Adi | Two-shot dialogue, fov 46 | dissolve 8f |
 | S7 | 377–504 | 12,6–16,8 | Z2 | L5 | Adi | Speaker MCU lega, lampu di latar atas, dist 2,6, fov 42, sideOffset -1,0 | dissolve 12f |
@@ -30,17 +30,17 @@
 | S15 | 969–1020 | 32,3–34,0 | Z4 | L10a | Kang Udin | Speaker CU gasps membaca lembar di bawah lampu, dist 2,4, fov 42, sideOffset -1,0 | dissolve 12f |
 | S16 | 1020–1082 | 34,0–36,1 | Z4 | L10b | Lembar arisan | Macro tulisan tangan: "BUKU ARISAN" + "RATNA" + lingkaran merah tanggal — kertas TERBUKA PENUH di lantai [5,2, -16,65] (diletakkan untuk dibaca), offset [-0,05, 0,35, 0,8], fov 40 | dissolve 8f |
 | S17 | 1082–1166 | 36,1–38,9 | Z4 | L11 (VO) | Kang Udin + Adi | Two-shot, lembar dipegang Kang Udin di antara mereka, fov 44 | dissolve 12f |
-| S18 | 1166–1256 | 38,9–41,9 | Z2 | L12a+b | Kang Udin (HP) | Macro HP di tangan, tombol ditekan berkali-kali, layar tetap HITAM, offset [0,1, 0,3, 1,2], fov 40 | dissolve 12f |
-| S19 | 1256–1331 | 41,9–44,4 | Z2 | L12b | Kang Udin | Speaker CU "HP saya..." — menatap HP yang tidak menyala, dist 2,4, fov 42, sideOffset -1,0 | dissolve 12f |
-| S20 | 1331–1478 | 44,4–49,3 | Z2 | L12c | Kang Udin (HP) | Speaker CU tighter "mati." (4,7 dtk) — slow push-in, HP mati di tangan, layar HITAM, dist 2,0, fov 38, sideOffset 1,0 | dissolve 12f |
-| S21 | 1478–1558 | 49,3–51,9 | Z2 | L13a | Adi | Speaker CU dilema, menatap lembar lalu pintu, dist 2,2, fov 40 | dissolve 12f |
-| S22 | 1558–1649 | 51,9–55,0 | Z2+Z1 | L13b | Adi | Speaker CU menoleh ke pintu, dist 2,6, fov 42, sideOffset 1,2 | dissolve 8f |
-| S23 | 1649–1745 | 55,0–58,2 | Z2 | L14 | Adi | Speaker CU menatap kamera (fourth wall), dist 1,85, fov 38, sideOffset -1,0 | dissolve 12f |
-| S24 | 1745–1875 | 58,2–62,5 | Z2 | L15 (VO) | Adi (tangan) | Speaker CU SATU shot berkelanjutan: tangan melipat lembar sekali lipat lalu memasukkannya ke saku kemeja BIRU, dist 2,0, fov 40, headHeight 0,95 | dissolve 12f |
-| S25 | 1875–1965 | 62,5–65,5 | Z1 | L16 | Bu Ratna (siluet→CU) | SATU shot push-in: wide dari aula menghadap SELATAN ke pintu, siluet Bu Ratna backlit, kamera push-in 1,4 m + fov 52→42 sampai wajahnya terbaca | dissolve 12f |
-| S26 | 1965–2095 | 65,5–69,8 | Z1+Z2+Z4 | L17 (VO) | Adi + Kang Udin + Bu Ratna | Wide three-shot freeze, satu lampu di atas ketiganya, drift, fov 50 | dissolve 12f |
-| S27 | 2095–2163 | 69,8–72,1 | Z2 | L18 | Adi | Speaker CU prediksi, menatap kamera lalu melirik pintu, dist 2,2, fov 40 | dissolve 12f |
-| S28 | 2163–2313 | 72,1–77,1 | Z2+Z1 | — (sunyi) | Musala | Wide freeze tiga sosok di bawah satu lampu, crane naik pelan, fov 58→48 | dissolve 12f |
+| S18 | 1166–1219 | 38,9–41,9 | Z2 | L12a+b | Kang Udin (HP) | Macro HP di tangan, tombol ditekan berkali-kali, layar tetap HITAM, offset [0,1, 0,3, 1,2], fov 40 | dissolve 12f |
+| S19 | 1219–1272 | 41,9–44,4 | Z2 | L12b | Kang Udin | Speaker CU "HP saya..." — menatap HP yang tidak menyala, dist 2,4, fov 42, sideOffset -1,0 | dissolve 12f |
+| S20 | 1272–1330 | 44,4–49,3 | Z2 | L12c | Kang Udin (HP) | Speaker CU tighter "mati." (4,7 dtk) — slow push-in, HP mati di tangan, layar HITAM, dist 2,0, fov 38, sideOffset 1,0 | dissolve 12f |
+| S21 | 1330–1410 | 49,3–51,9 | Z2 | L13a | Adi | Speaker CU dilema, menatap lembar lalu pintu, dist 2,2, fov 40 | dissolve 12f |
+| S22 | 1410–1501 | 51,9–55,0 | Z2+Z1 | L13b | Adi | Speaker CU menoleh ke pintu, dist 2,6, fov 42, sideOffset 1,2 | dissolve 8f |
+| S23 | 1501–1597 | 55,0–58,2 | Z2 | L14 | Adi | Speaker CU menatap kamera (fourth wall), dist 1,85, fov 38, sideOffset -1,0 | dissolve 12f |
+| S24 | 1597–1680 | 58,2–62,5 | Z2 | L15 (VO) | Adi (tangan) | Speaker CU SATU shot berkelanjutan: tangan melipat lembar sekali lipat lalu memasukkannya ke saku kemeja BIRU, dist 2,0, fov 40, headHeight 0,95 | dissolve 12f |
+| S25 | 1680–1770 | 62,5–65,5 | Z1 | L16 | Bu Ratna (siluet→CU) | SATU shot push-in: wide dari aula menghadap SELATAN ke pintu, siluet Bu Ratna backlit, kamera push-in 1,4 m + fov 52→42 sampai wajahnya terbaca | dissolve 12f |
+| S26 | 1770–1900 | 65,5–69,8 | Z1+Z2+Z4 | L17 (VO) | Adi + Kang Udin + Bu Ratna | Wide three-shot freeze, satu lampu di atas ketiganya, drift, fov 50 | dissolve 12f |
+| S27 | 1900–1968 | 69,8–72,1 | Z2 | L18 | Adi | Speaker CU prediksi, menatap kamera lalu melirik pintu, dist 2,2, fov 40 | dissolve 12f |
+| S28 | 1968–2119 | 72,1–77,1 | Z2+Z1 | — (sunyi) | Musala | Wide freeze tiga sosok di bawah satu lampu, crane naik pelan, fov 58→48 | dissolve 12f |
 
 ## Catatan kamera & kontras
 

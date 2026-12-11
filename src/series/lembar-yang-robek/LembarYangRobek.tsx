@@ -6,13 +6,10 @@ import { DOF_STOPS, SHOTS, TOTAL_FRAMES, WORDS } from "./story";
 import { createLembarYangRobekWorld, waitLembarYangRobekAssets } from "./world";
 import mixAudio from "./audio/mix.wav";
 
-// audio/mix.wav DIBUAT integrator 2026-12-11 (hybrid_mix.py): 77,10 dtk,
-// -14,20 LUFS (mixer) / -14,34 LUFS (ffmpeg loudnorm), TP -2,21, LRA 6,09,
-// 48 kHz stereo. audioSrc dipasang (preseden Ep1/Ep6). CATATAN: voice.wav
-// mengandung cacat — L17 CTA (69,82-72,11) + tengah L16 ('Adi. Bu Ratna',
-// 66,35-67,21) nyaris sunyi (RMS ~0,01 vs normal 0,33; 'Bu' 66,81-66,89 =
-// nol digital) — domain voice engineer, DILAPORKAN ke koordinator, mix
-// memakai voice.wav apa adanya (tidak di-override/di-re-voice di sini).
+// audio/mix.wav REBUILD v6 2026-12-11 (hybrid_mix.py): 70,63 dtk,
+// LUFS ~-14,2 (lihat log audit v6), 48 kHz stereo. Voice v6: L3/L12/L15
+// re-voice 1 line saja + cascade retime; RMS per line terverifikasi
+// normal (klaim sunyi L16/L17 lama TIDAK terbukti di voice.wav riil).
 // [NO_TEXT_0_3S] — subtitle DITEKAN f0–90: ShortComposition TIDAK
 // membaca deklarasi NO_TEXT_0_3S di story.ts (tidak ada prop
 // penekannya), jadi komposisi ini memfilter WORDS yang diteruskan ke

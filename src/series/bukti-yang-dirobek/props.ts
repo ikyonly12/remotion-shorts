@@ -924,7 +924,7 @@ export function createLampuWarung(key: string): THREE.Group {
   g.add(shade);
   const bulb = new THREE.Mesh(
     new THREE.SphereGeometry(0.035, 12, 10),
-    new THREE.MeshStandardMaterial({ color: "#f2e8c8", roughness: 0.3 }),
+    makePBRMat({ key: `bukti_lampuwarung_bulb_${key}`, color: "#f2e8c8", triplet: glassTriplet, roughness: 0.3 }),
   );
   bulb.position.y = 0.0;
   g.add(bulb);

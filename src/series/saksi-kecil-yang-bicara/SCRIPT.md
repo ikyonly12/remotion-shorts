@@ -2,7 +2,7 @@
 
 - **Channel:** cerita.kampung · **Format:** micro_series_cliffhanger
 - **Slug:** `saksi-kecil-yang-bicara` · **Season:** C "Anak yang Difitnah", episode 9 dari 10
-- **Set:** Jalan kampung, Hari 3 SIANG (SET BARU — belum pernah dipakai; 1 set, 6 zona, 24 shot) · **Durasi:** 2070f = **69,00 dtk** @ 30fps (ESTIMASI Fase 1 — voice ~64,2 dtk + freeze akhir SENGAJA 4,8 dtk; retime words.json RIIL Fase 2) · **19 line · 156 kata** · **24 shot · 20 beat** · mean shot **2,88 dtk** (dalam band channel 2,5–3,0)
+- **Set:** Jalan kampung, Hari 3 SIANG (SET BARU — belum pernah dipakai; 1 set, 6 zona, 24 shot) · **Durasi:** 2345f = **78,17 dtk** @ 30fps (RIIL retime audit 2026-12-11 — voice 73,48 dtk + freeze akhir 4,8 dtk) · **19 line · 156 kata** · **24 shot · 20 beat** · mean shot **3,26 dtk**
 - **Look:** fresh_green_daylight / golden_warm siang (god rays dari ATAS/langit, TIDAK PERNAH dari tanah) · **Hook:** Adi berjalan sendiri, pintu-pintu tertutup (visual + narator VO) · **Narator:** id_male_doc (v3) · **Ending:** pertanyaan prediksi sidang (celah kontribusi 3), trio berjalan ke balai, freeze wide 4,8 dtk
 - **Suara:** narator id_male_doc v3 (7 line), adi id_male_casual v3 (4 line), kang_udin id_male_warm v3 (4 line), ibu_saksi id_female_ratna v3 (3 line, direction ibu — lihat catatan), ibu-ibu id_ibu_gosip v3 (1 line). SATU suara per speaker — tidak ada duplikasi ([VOICE_CAST_DUP]). **Anak kecil saksi TIDAK bicara dan TIDAK punya line** (tidak ada suara anak di pool — lihat "Solusi kesaksian tanpa suara anak" di bawah). Tags audio 6 line, SEMUA dari `config/audio_tags.allowed`: L3 [shouts], L5 [sad], L7 [nervous], L8 [nervous], L12 [sad], L17 [gasps]. Stability 0.5, take 1 only.
 - **Ibu saksi:** id_female_ratna — suara yang SAMA dengan Ep4 (kontinuitas: Ep4 mengunci ibu saksi ke id_female_ratna; satu-satunya suara cewek yang dipakai untuk ibu di episode itu). Dibedakan dari Bu Ratna lewat direction: ibu saksi = pelan, protektif, [nervous]/[sad], energy rendah; Bu Ratna (tidak muncul di episode ini) = tegas/menekan. JANGAN pakai suara cowok untuk ibu.
@@ -44,8 +44,8 @@
 - Narator (60 kata @ ~2,7 kata/dtk, id_male_doc): ≈ 22,0 dtk
 - Dialog (96 kata @ ~2,3 kata/dtk, v3 emosional): ≈ 42,2 dtk
 - Keheningan visual akhir (trio berjalan + wide balai, SENGAJA): 4,8 dtk
-- **Total ESTIMASI: 69,00 dtk (2070f)** — dalam band 60–90 dtk serial baru; retime words.json RIIL Fase 2.
-- WPS ESTIMASI: 156 / 69,00 = **2,26** (di bawah gate 2,3 — lihat waiver [ACTING_WPS] di story.ts; preseden Ep1 2,15, Ep2 2,10, Ep8 2,21).
+- **Total RIIL: 78,17 dtk (2345f)** — dalam band 60–90 dtk serial baru.
+- WPS RIIL voice-only: **2,13** (di bawah gate 2,3 — lihat waiver [ACTING_WPS] di story.ts; preseden Ep1 2,15, Ep2 2,10, Ep8 2,21).
 
 ## Solusi kesaksian tanpa suara anak (WAJIB — tidak ada suara anak di pool)
 

@@ -227,7 +227,7 @@ export const LOCATIONS: LocationBible[] = [
       "PINTU: terbuka S1–S22, menutup selama S23 (hinge 1.75 → 0 mengikuti u shot), tertutup S24–S29. S22: 3 warga di ambang pintu (punggung ke kamera, ekor rombongan); selebihnya balai SUDAH kosong (pulang OFF-SCREEN selama dissolve S21→S22 — bukan stride).",
       "S21 anak kecil (scale 0.85, baju kuning #c8a832) di ambang pintu, TANPA KATA; ibu saksi di belakangnya [1.3, 0, -8.9] — 'tangan ibu di bahu' dibaca lewat proximitas (residual rig).",
       "S2/S22 wide dari podium menghadap SELATAN (cross-axis) + S18 dari timur menghadap BARAT — kamera TIDAK BOLEH menghadap utara di shot ini (duplikasi S1/S3).",
-      "God rays: 6 shaft eksplisit dari jendela utara + timur, miring TURUN, bottomY >= 0 (A: 0.17, B: 0.07). Matahari sunEl 42, sunAz 95, godRaysOpacity 0.7 di SEMUA shot pagi. Cahaya TIDAK PERNAH dari tanah/lantai.",
+      "God rays: 5 cone createLightBeam eksplisit (fix v6 2026-12-11, plane shaft lama dihapus) dari jendela tinggi utara + timur, miring TURUN ke lantai y=0, opacity 0.10-0.12, dust hanya di dalam cone; built-in sunRays dimatikan (disableGodRays). Matahari sunEl 42, sunAz 95. Cahaya TIDAK PERNAH dari tanah/lantai.",
       "S5 macro ledger: kop 'BUKU ARISAN' + nama 'RATNA' + lingkaran merah tanggal jatuh tempo HARUS terbaca; TANPA angka rupiah (jangan tulis angka di ledger).",
       "S26 macro tasbih: butiran kayu BERTEKSTUR harus terbaca; inisial R TIDAK BOLEH terbaca (jangan gambar huruf R di butir).",
       "Papan pengumuman HARUS bertuliskan 'SIDANG WARGA / HARI 3 — JAM 19.00 / BALAI WARGA' — bukan teks placeholder/kosong.",
@@ -340,7 +340,7 @@ export const STORY_BEATS: StoryBeat[] = [
     id: 9, label: "Bu Ratna — Kertas Palsu Tidak Pantas Dibaca! (Robek)", locationId: "balai_warga", mood: PAGI,
     camera: { pos: [0.45, 1.5, -11.4], look: [0.3, 1.2, -12.5], fov: 40, roll: 0 }, // S14 macro robek u=0
     beatIntent: "BU RATNA VO (S14): '[angry] Kertas palsu tidak pantas dibaca di balai ini!' — MACRO lembar DIROBEK: 2 belahan dengan tepi robek bergerigi komplementer, terpisah di tengah frame; Bu Ratna di BELAKANG kertas (torso di belakang, pola Ep5 S4), Kang Udin terkejut di samping. Bukti fisik musnah DI DEPAN semua orang — tidak ada yang menghentikan. Serpihan jatuh ke lantai (terlihat S14–S29).",
-    speakingActor: { id: "bu_ratna", pos: BU_RATNA_POS, isDialogue: true },
+    speakingActor: { id: "bu_ratna", pos: [0.3, 0, -12.8], isDialogue: true }, // titik robek S13-S14 (staging world.ts, BUKAN BU_RATNA_POS)
     maxSinglePoseSec: 1.7,
     xfade: 0,
     characterStates: { bu_ratna: "merobek_stern", kang_udin: "terkejut_shock" },
@@ -431,7 +431,7 @@ export const STORY_BEATS: StoryBeat[] = [
   },
   {
     id: 19, label: "Freeze Akhir — Adi Sendirian, Balai Kosong", locationId: "balai_warga", mood: PAGI,
-    camera: { pos: [0.1, 1.5, -9.8], look: [-0.5, 1.0, -12], fov: 46, roll: 0 }, // S28 parallax start u=0
+    camera: { pos: [-0.9, 1.6, -7.4], look: [-0.5, 1.0, -12], fov: 54, roll: 0 }, // S28 parallax start u=0 (story.ts integrator v2 — breakdown lama usang)
     beatIntent: "FREEZE 4,67 dtk (S28–S29, TANPA KATA — tail f2051–f2190 di words.json RIIL): S28 freeze Adi sendirian di tengah balai kosong, sobekan ledger di lantai di sekelilingnya, god rays pagi dari jendela atas (parallax reveal pelan); S29 WIDE balai kosong dari pintu (crane naik pelan, fov 58→48) — pintu tertutup, kursi-kursi kosong. Pertanyaan L16 menggantung — ruang tebak penonton (tuning v5).",
     maxSinglePoseSec: 1.7,
     xfade: 0,

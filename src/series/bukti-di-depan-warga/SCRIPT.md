@@ -2,7 +2,7 @@
 
 - **Channel:** cerita.kampung · **Format:** micro_series_cliffhanger
 - **Slug:** `bukti-di-depan-warga` · **Season:** C "Anak yang Difitnah", episode 10 dari 10 (FINALE)
-- **Set:** Balai warga, malam 19:00 (1 set, 6 zona — reuse set Ep5/Ep8, waktu malam + staging + kamera + dressing WAJIB beda; urusan world builder) · **Durasi:** 2340f = **78,0 dtk** @ 30fps (estimasi Fase 1 — voice 73,9 dtk + hening klimaks 2,0 dtk + freeze penutup 4,1 dtk) · **17 line · 165 kata** · **28 shot · 19 beat** · mean shot **2,79 dtk** (dalam band channel 2,5–3,0)
+- **Set:** Balai warga, malam 19:00 (1 set, 6 zona — reuse set Ep5/Ep8, waktu malam + staging + kamera + dressing WAJIB beda; urusan world builder) · **Durasi:** 2330f = **77,7 dtk** @ 30fps (**RIIL retime 2026-12-11**, lihat voice/retime.json — voice RIIL 71,57 dtk + hening klimaks 2,0 dtk disisipkan f1110–1170 + freeze penutup 4,1 dtk; dulu 2340f = 78,0 dtk estimasi Fase 1) · **17 line · 165 kata** · **28 shot · 19 beat** · mean shot **2,77 dtk** (dalam band channel 2,5–3,0)
 - **Look:** sodium_vapor_night (malam — lampu balai dari ATAS, TIDAK PERNAH dari tanah) · **Hook:** cold wide balai penuh + Adi di depan sidang · **Narator:** id_male_doc (v3) · **Ending:** pilihan moral Adi + CTA vote penonton, freeze + wide balai malam sunyi 4,1 dtk
 - **Suara:** narator id_male_doc v3 (5 line), bu_ratna id_female_ratna v3 (2 line), pak_rt id_bapak_tegas v3 (3 line), adi id_male_casual v3 (2 line), kang_udin id_male_warm v3 (2 line), ibu_ibu id_ibu_gosip v3 (1 line), ibu_kedua id_ibu_sepuh v3 (1 line), ayah id_male v3 (1 line). Tags audio 5 line: L3 [sarcastic], L5 [nervous], L9 [angry], L12 [exhales], L16 [sighs] — semua dari config/audio_tags.allowed. Stability 0.5, take 1 only.
 - **Anak kecil TANPA line** (tidak ada suara anak di pool voice) — kesaksiannya disampaikan ibunya (L13), anak hanya menunjuk + mengangguk (S22, tanpa suara).
@@ -15,37 +15,37 @@
 
 | Line | Pembawa (voice) | Shot | Detik | Teks (v3, tags hanya yang ditandai) | Kata |
 |------|------|------|-------|--------------------------------------|------|
-| L1 | NARATOR (id_male_doc) | S1–S2 | 0,0–3,9 | Jam tujuh malam. Balai warga penuh. Adi berdiri di depan sidang. | 11 |
-| L2 | PAK RT (id_bapak_tegas) | S3 | 4,1–7,0 | Sidang dibuka. Adi, maju ke depan. | 6 |
-| L3 | BU RATNA (id_female_ratna) | S4 | 7,2–10,4 | [sarcastic] Silakan, Nak. Buktikan bukan kamu yang ngambil. | 7 |
-| L4 | NARATOR (id_male_doc) | S5–S6 | 10,6–16,0 | Tasbih itu tiga hari di saku Adi. Malam ini, tasbih itu bicara duluan. Siapa pemiliknya? | 15 |
-| L5 | ADI (id_male_casual) | S7–S8 | 16,2–20,7 | [nervous] Ini tasbih yang saya pungut di musala. Huruf di ujungnya... R. | 11 |
-| L6 | KANG UDIN (id_male_warm) | S9–S10 | 20,9–25,9 | Tasbih kayak gini cuma satu. Yang pakai tiap pengajian, Bu Ratna. | 11 |
-| L7 | IBU-IBU (id_ibu_gosip) | S11 | 26,1–29,7 | Itu tasbih Bu Ratna. Manik ujungnya sama persis. | 8 |
-| L8 | NARATOR (id_male_doc) | S12 | 29,9–33,5 | Bu Ratna belum bicara. Kalian tebak, apa yang dia ucapkan? | 10 |
-| L9 | BU RATNA (id_female_ratna) | S13–S14 | 33,7–38,2 | [angry] Tasbih bisa sama! Saya tidak ambil lima ratus ribu itu! | 10 |
-| — | (sunyi — hening klimaks) | S15 | 38,2–40,2 | Balai mendadak hening, TANPA KATA (2,0 dtk) — warga saling pandang, Bu Ratna sadar | 0 |
-| L10 | NARATOR (id_male_doc) | S16 | 40,2–43,1 | Balai mendadak hening. Jumlah itu belum pernah disebut. | 8 |
-| L11 | PAK RT (id_bapak_tegas) | S17–S18 | 43,3–48,7 | Bu Ratna, jumlah itu tidak pernah disebut. Dari mana Ibu tahu? | 11 |
-| L12 | KANG UDIN (id_male_warm) | S19–S20 | 48,9–54,8 | [exhales] Saya di tangga, betulin lampu. Saya lihat Bu Ratna di dekat kotak amal. | 13 |
-| L13 | IBU SAKSI (id_ibu_sepuh) | S21–S22 | 55,0–60,4 | Anak saya juga lihat. Dari jendela, Bu Ratna yang buka kotak itu. | 12 |
-| L14 | PAK RT (id_bapak_tegas) | S23 | 60,6–63,3 | Sidang memutuskan. Bukti sudah bicara. Adi tidak bersalah. | 8 |
-| L15 | AYAH ANGKAT (id_male) | S24 | 63,5–64,9 | Terima kasih, Nak. | 3 |
-| L16 | ADI (id_male_casual) | S25–S26 | 65,1–70,5 | [sighs] Saya tidak minta Bu Ratna diusir. Saya minta dia mengaku, dan mencicilnya. | 12 |
-| L17 | NARATOR (id_male_doc) | S27 | 70,7–73,9 | Adi memilih memaafkan. Menurut kalian, Bu Ratna pantas dimaafkan? | 9 |
-| — | (sunyi) | S28 | 73,9–78,0 | Wide balai dari halaman luar malam, TANPA KATA (4,1 dtk) | 0 |
+| L1 | NARATOR (id_male_doc) | S1–S2 | 0,0–3,8 | Jam tujuh malam. Balai warga penuh. Adi berdiri di depan sidang. | 11 |
+| L2 | PAK RT (id_bapak_tegas) | S3 | 3,9–6,8 | Sidang dibuka. Adi, maju ke depan. | 6 |
+| L3 | BU RATNA (id_female_ratna) | S4 | 7,1–10,4 | [sarcastic] Silakan, Nak. Buktikan bukan kamu yang ngambil. | 7 |
+| L4 | NARATOR (id_male_doc) | S5–S6 | 10,5–15,9 | Tasbih itu tiga hari di saku Adi. Malam ini, tasbih itu bicara duluan. Siapa pemiliknya? | 15 |
+| L5 | ADI (id_male_casual) | S7–S8 | 16,1–21,5 | [nervous] Ini tasbih yang saya pungut di musala. Huruf di ujungnya... R. | 11 |
+| L6 | KANG UDIN (id_male_warm) | S9–S10 | 21,5–26,2 | Tasbih kayak gini cuma satu. Yang pakai tiap pengajian, Bu Ratna. | 11 |
+| L7 | IBU-IBU (id_ibu_gosip) | S11 | 26,3–29,7 | Itu tasbih Bu Ratna. Manik ujungnya sama persis. | 8 |
+| L8 | NARATOR (id_male_doc) | S12 | 29,8–33,1 | Bu Ratna belum bicara. Kalian tebak, apa yang dia ucapkan? | 10 |
+| L9 | BU RATNA (id_female_ratna) | S13–S14 | 33,4–37,0 | [angry] Tasbih bisa sama! Saya tidak ambil lima ratus ribu itu! | 10 |
+| — | (sunyi — hening klimaks) | S15 | 37,0–39,0 | Balai mendadak hening, TANPA KATA (2,0 dtk) — warga saling pandang, Bu Ratna sadar | 0 |
+| L10 | NARATOR (id_male_doc) | S16 | 39,2–42,2 | Balai mendadak hening. Jumlah itu belum pernah disebut. | 8 |
+| L11 | PAK RT (id_bapak_tegas) | S17–S18 | 42,2–46,9 | Bu Ratna, jumlah itu tidak pernah disebut. Dari mana Ibu tahu? | 11 |
+| L12 | KANG UDIN (id_male_warm) | S19–S20 | 47,3–52,4 | [exhales] Saya di tangga, betulin lampu. Saya lihat Bu Ratna di dekat kotak amal. | 13 |
+| L13 | IBU SAKSI (id_ibu_sepuh) | S21–S22 | 52,6–57,1 | Anak saya juga lihat. Dari jendela, Bu Ratna yang buka kotak itu. | 12 |
+| L14 | PAK RT (id_bapak_tegas) | S23 | 57,2–61,2 | Sidang memutuskan. Bukti sudah bicara. Adi tidak bersalah. | 8 |
+| L15 | AYAH ANGKAT (id_male) | S24 | 61,4–62,5 | Terima kasih, Nak. | 3 |
+| L16 | ADI (id_male_casual) | S25–S26 | 63,3–69,8 | [sighs] Saya tidak minta Bu Ratna diusir. Saya minta dia mengaku, dan mencicilnya. | 12 |
+| L17 | NARATOR (id_male_doc) | S27 | 69,9–73,6 | Adi memilih memaafkan. Menurut kalian, Bu Ratna pantas dimaafkan? | 9 |
+| — | (sunyi) | S28 | 73,6–77,7 | Wide balai dari halaman luar malam, TANPA KATA (4,1 dtk) | 0 |
 
 **Total: 165 kata.** Narator 53 kata, dialog 112 kata.
 
-## Durasi estimasi (Fase 1)
+## Durasi RIIL (retime 2026-12-11 — angka Fase 1 diganti; lihat voice/retime.json)
 
 - Narator (53 kata @ ~2,8 kata/dtk, id_male_doc): 18,9 dtk
 - Dialog (112 kata @ ~2,2 kata/dtk, v3 emosional): 50,5 dtk
 - Jeda antar-line (~0,2 dtk × 16): ~3,2 dtk
 - Keheningan klimaks SENGAJA (S15, setelah kepleset): 2,0 dtk
 - Freeze penutup SENGAJA (S28, wide balai malam): 4,1 dtk — dikurangi dari 5,2 dtk Ep1 agar total tetap ≤ 80 dtk
-- **Total estimasi: 78,0 dtk (2340f)** — dalam band 60–90 dtk serial; finale paling panjang, tetap MAKS 90 dtk.
-- WPS estimasi: 165 / 78,0 = **2,12** (di bawah gate 2,3 — lihat waiver [ACTING_WPS] di story.ts; voice-only 2,23; preseden Ep1 2,15 / Ep2 2,10).
+- **Total RIIL (retime 2026-12-11): 77,7 dtk (2330f)** — dalam band 60–90 dtk serial; finale paling panjang, tetap MAKS 90 dtk.
+- WPS RIIL: 165 / 77,7 = **2,12** (di bawah gate 2,3 — lihat waiver [ACTING_WPS] di story.ts; voice-only RIIL 2,31, di ATAS gate; preseden Ep1 2,15 / Ep2 2,10).
 
 ## Rantai but / therefore
 

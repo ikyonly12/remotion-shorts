@@ -6,8 +6,8 @@
   "generated_at": "2026-12-10T23:19:28.487530+00:00",
   "voice_wav": "voice/voice.wav",
   "words_json": "voice/words.json",
-  "duration_s": 72.11,
-  "words": 155,
+  "duration_s": 65.63,
+  "words": 146,
   "lines": 4,
   "cast": {
     "kang_udin": {
@@ -86,7 +86,7 @@
       "emotion": "curious",
       "energy": 3,
       "pace": "normal",
-      "text": "Tasbih di episode enam tuh huruf apa ya?"
+      "text": "Kalian lihat sesuatu yang aneh?"
     },
     {
       "line": 3,
@@ -176,7 +176,7 @@
       "emotion": "realization",
       "energy": 3,
       "pace": "normal",
-      "text": "[nervous] Saya foto dulu, biar ada bukti. HP saya... mati."
+      "text": "[nervous] Sebentar, saya salin dulu. HP saya... mati."
     },
     {
       "line": 12,
@@ -206,7 +206,7 @@
       "emotion": "neutral_narration",
       "energy": 2,
       "pace": "slow",
-      "text": "Adi melipat lembar itu, masukin ke saku. Sama kayak tasbih kemarin."
+      "text": "Adi melipat lembar itu, masukin ke saku."
     },
     {
       "line": 15,

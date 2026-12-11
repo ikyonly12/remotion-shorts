@@ -3,10 +3,10 @@
   "model": "eleven_multilingual_v2",
   "direction_version": 2,
   "config_sha": "86137470d4f5ceaeb0379f67b1ac04724ea0aa64fff7e29dc0f548a9f655c8f3",
-  "lines_sha": "fd4f3d655773225c8e28ff6f0a4db6da30617d64f62ea5a88d00382826788064",
+  "lines_sha": "0c07cfdd94216f328c2fdb77676e43e6cea95e95a026316d927ac5305f502528",
   "generated_at": "2026-12-10T23:19:28.487530+00:00",
   "pronounced_as": [
-    "[nervous] Saya foto dulu, biar ada bukti. ha pé saya... mati."
+    "[nervous] Sebentar, saya salin dulu. ha pé saya... mati."
   ],
   "lines": [
     {
@@ -54,7 +54,7 @@
       "emotion": "curious",
       "energy": 3,
       "pace": "normal",
-      "intent": "CELAH 1 (recall episode lalu, pengecualian tuning v5 yang dianjurkan): narator bertanya soal huruf di tasbih Ep6 — penonton diajak mengingat, jawabannya tidak diucapkan di sini.",
+      "intent": "CELAH 1 (spot, v6): narator mengajak penonton memperhatikan musala gelap — celah terbuka, tanpa recall clue lama, tanpa deduksi.",
       "pause_before": 0.12,
       "beats": [],
       "tags": [],
@@ -215,7 +215,7 @@
       "emotion": "realization",
       "energy": 3,
       "pace": "normal",
-      "intent": "Kang Udin mau memotret sebagai backup, lalu sadar HP-nya mati — reframe clue: lembar ini SATU-SATUNYA bukti, tanpa salinan.",
+      "intent": "Kang Udin mau menyalin lembar sebagai backup, lalu sadar HP-nya mati — reframe clue: lembar ini SATU-SATUNYA bukti, tanpa salinan.",
       "pause_before": 0.25,
       "beats": [],
       "tags": [
@@ -268,7 +268,7 @@
       "emotion": "neutral_narration",
       "energy": 2,
       "pace": "slow",
-      "intent": "Narator VO: Adi melipat lembar itu ke saku — paralel visual tasbih Ep1 masuk saku. Fakta, tanpa komentar moral.",
+      "intent": "Narator VO: Adi melipat lembar itu ke saku. Fakta, tanpa komentar moral, tanpa menyeret clue episode lain.",
       "pause_before": 0.1,
       "beats": [],
       "tags": [],
@@ -329,5 +329,6 @@
         "stability": 0.5
       }
     }
-  ]
+  ],
+  "revoice_v6_2026_12_11": "L3/L12/L15 saja (v6: hapus recall tasbih, kata foto, kalimat tasbih); line lain take lama; cascade retime L13+ -4,9221 dtk, L16+ -6,4836 dtk."
 }

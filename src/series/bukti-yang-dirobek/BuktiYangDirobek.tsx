@@ -16,6 +16,13 @@ import mixAudio from "./audio/mix.wav";
 // HookTag / CtaTag seperti arc Ramadan.
 export const BUKTI_YANG_DIROBEK_FRAMES = TOTAL_FRAMES;
 
+// [NO_TEXT_0_3S] fix v6 audit 2026-12-11 (preseden Ep4): core
+// Subtitles tidak punya penekan f0-90, jadi WORDS yang diteruskan
+// ke komposisi difilter s >= 3 dtk — subtitle pertama tampil
+// >= 3,0 dtk. WORDS utuh di story.ts TIDAK diubah (lip sync
+// world.ts tetap memakai timing riil dari 0,03 dtk).
+const WORDS_SUB = WORDS.filter((w) => w.s >= 3);
+
 function resolveBuktiYangDirobekShotProfile(shotId: number): PbrQualityProfile | undefined {
   const shot = SHOTS.find((s) => s.id === shotId) ?? SHOTS[0];
   const prof = synthesizeMoodRecipe({
@@ -26,7 +33,7 @@ function resolveBuktiYangDirobekShotProfile(shotId: number): PbrQualityProfile |
   }).profile;
   // PAGI (semua shot): matches the profileOverride in world.ts exactly
   // (env 0.7, fog 0.004, sun #ffe0a8 1.5, hemi #9ab0d0/#8a7a5a 0.65,
-  // god rays 0.7 — matahari pagi dari timur-atas).
+  // god ray cone eksplisit — matahari pagi dari timur-atas).
   void shot;
   return {
     ...prof,
@@ -50,7 +57,7 @@ export const BuktiYangDirobek: React.FC = () => (
     pbrProfile="midday_clear"
     resolveShotProfile={resolveBuktiYangDirobekShotProfile}
     subtitleStyle="editorial"
-    words={WORDS}
+    words={WORDS_SUB}
     audioSrc={mixAudio}
     watermark="@cerita.kampung"
     subtitleBottomPx={420}

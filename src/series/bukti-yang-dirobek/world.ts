@@ -56,7 +56,7 @@
 //    pucat) di balik jendela tinggi utara — mesh bernama
 //    light_cool_langit_senja_ungu (preseden Ep4: "nama langit = nama
 //    cool light hasil roll"). Key light sebenarnya: matahari pagi
-//    dari timur-atas (sunEl 42, sunAz 95, godRaysOpacity 0.7).
+//    dari timur-atas (sunEl 42, sunAz 95; god ray = 5 cone createLightBeam opacity 0.10-0.12, built-in sunRays dimatikan — fix v6 2026-12-11).
 //    Dokumentasi jujur, bukan klaim cahaya senja di pagi hari.
 // 8. SIGNATURES (rolled, eksterior): pos jaga [6.8, 0, -1.0],
 //    lapak dagang [-6.5, 0, -1.0], saung kebun [-6.0, 0, -3.5] —
@@ -92,8 +92,9 @@
 // 3DAssets Flip Flop Pair.
 //
 // ZERO SHAKE: KICKS=[] di story.ts; kx=ky=0 di updateScene.
-// LIGHT HANYA DARI ATAS: god-ray shafts miring TURUN dari jendela
-// DI ATAS — tidak pernah dari tanah (gate qa_light_above_only);
+// LIGHT HANYA DARI ATAS: 5 cone createLightBeam miring TURUN dari
+// jendela DI ATAS ke lantai y=0 — tidak pernah dari tanah (gate
+// qa_light_above_only); TIDAK ADA plane shaft (fix v6 2026-12-11);
 // tidak ada PointLight pagi; matahari sunEl 42.
 
 import * as THREE from "three";
@@ -115,7 +116,7 @@ import { createHorizonEnvironment } from "../../core/horizon";
 import { LightKey } from "../../core/lights";
 import { synthesizeMoodRecipe } from "../../core/sceneBlueprint";
 import { SITE_PLAN } from "./site";
-import { applyPBRShotLighting, createSkyRig } from "../../core/worldHelpers";
+import { applyPBRShotLighting, createLightBeam, createSkyRig, updateLightBeam } from "../../core/worldHelpers";
 import { StoryWorld } from "../../core/ShortComposition";
 import { Cam, FPS, V3 } from "../../core/camera";
 import { placeCC0Model } from "../../core/glbRegistry";
@@ -866,46 +867,27 @@ export function createBuktiYangDirobekWorld(): StoryWorld {
   skyGlow.name = "langit_pagi_dingin";
   wStreet.add(skyGlow);
 
-  // ------------------------------------------- explicit god-ray shafts ----
-  // Pola Ep1 (L-MUS-050): slanted gradient planes, terbaca di SEMUA
-  // shot pagi termasuk close-up. SEMUA shaft miring TURUN dari
-  // jendela DI ATAS — tidak pernah dari tanah (gate
-  // qa_light_above_only). Set A: jendela tinggi utara [0,2.5,-16.5]
-  // -> lantai sekitar podium/Adi. Set B: jendela tinggi timur ->
-  // lantai barat. rx NEGATIF = ujung atas miring ke UTARA (ke
-  // jendela); rz POSITIF = ujung atas miring ke TIMUR.
-  const rayTex = ctex("bukti_ray", 64, 256, (g) => {
-    const grad = g.createLinearGradient(0, 0, 64, 0);
-    grad.addColorStop(0, "rgba(255,224,168,0)");
-    grad.addColorStop(0.5, "rgba(255,224,168,0.75)");
-    grad.addColorStop(1, "rgba(255,224,168,0)");
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 64, 256);
-  });
-  const godRays = new THREE.Group();
-  godRays.name = "godrays_explicit";
-  // Ray tuples: [x, y, z, ry, rx, rz] — centre, yaw, X-tilt, Z-tilt.
-  // bottomY check (gate): cy - cos(rx)*((w/2)*|sin(rz)| + (h/2)*|cos(rz)|)
-  // A: 1.3 - cos(0.55)*(0.275*0.276 + 1.3*0.961) = 0.17 >= 0.
-  // B: 1.3 - 1*(0.275*0.565 + 1.3*0.825) = 0.07 >= 0.
-  const raySpots: [number, number, number, number, number, number][] = [
-    [-1.2, 1.3, -15.2, 0.0, -0.55, 0.28],
-    [0.0, 1.3, -15.3, 0.3, -0.55, 0.28],
-    [1.2, 1.3, -15.2, -0.3, -0.55, 0.28],
-    [4.6, 1.3, -13.0, 0.0, 0.0, 0.6],
-    [4.6, 1.3, -15.0, 0.0, 0.0, 0.6],
-    [-0.6, 1.25, -12.8, 0.2, -0.5, 0.28],
-  ];
-  for (const [x, y, z, ry, rx, rz] of raySpots) {
-    const shaft = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.55, 2.6),
-      new THREE.MeshBasicMaterial({ map: rayTex, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
-    );
-    shaft.position.set(x, y, z);
-    shaft.rotation.set(rx, ry, rz);
-    godRays.add(shaft);
-  }
-  wStreet.add(godRays);
+  // ------------------------------------------- light beams (cone) ----
+  // FIX v6 audit 2026-12-11: god-ray PLANE lama (PlaneGeometry
+  // 0.55x2.6, opacity 0.5, tanpa vertical/view-angle fade — terbaca
+  // kotak + tembus dinding/atap, [LIGHT_RAY_PLANE] FAIL x6) DIGANTI
+  // createLightBeam (open cone, 2 fade, dust HANYA di dalam beam,
+  // opacity 0.06-0.14). Tiap beam mulai dari CELAH NYATA (jendela
+  // tinggi utara y 2.0-2.8 z -16.5 / jendela tinggi timur x 5.5
+  // y 2.1-2.8 z -13/-15) dan BERHENTI di lantai y=0. Cahaya HANYA
+  // dari atas; built-in sunRays core dimatikan (disableGodRays).
+  const lightBeams = new THREE.Group();
+  lightBeams.name = "light_beams";
+  // Set A — jendela tinggi utara (band y 2.0-2.8, x -3.5..3.5).
+  const beamUtaraKiri = createLightBeam({ from: [-1.2, 2.4, -16.4], to: [-1.5, 0, -14.2], opacity: 0.1, name: "beam_utara_kiri" });
+  const beamUtaraTengah = createLightBeam({ from: [0.0, 2.4, -16.4], to: [-0.3, 0, -14.2], opacity: 0.12, name: "beam_utara_tengah" });
+  const beamUtaraKanan = createLightBeam({ from: [1.2, 2.4, -16.4], to: [0.9, 0, -14.2], opacity: 0.1, name: "beam_utara_kanan" });
+  // Set B — jendela tinggi timur (x 5.5, y 2.1-2.8, z -13/-15);
+  // matahari pagi timur sunEl 42 -> lantai ~2.7 m ke barat.
+  const beamTimurDepan = createLightBeam({ from: [5.45, 2.45, -13.0], to: [2.75, 0, -13.1], opacity: 0.1, name: "beam_timur_depan" });
+  const beamTimurBelakang = createLightBeam({ from: [5.45, 2.45, -15.0], to: [2.75, 0, -15.1], opacity: 0.1, name: "beam_timur_belakang" });
+  lightBeams.add(beamUtaraKiri, beamUtaraTengah, beamUtaraKanan, beamTimurDepan, beamTimurBelakang);
+  wStreet.add(lightBeams);
 
   // ---------------------------------------------------------- atmosphere ----
   const atmo = createMoodAtmosphere(
@@ -957,10 +939,12 @@ export function createBuktiYangDirobekWorld(): StoryWorld {
       godRaysAnchor: "world",
       sunAz: 95, // timur — cahaya pagi masuk lewat jendela ATAS
       sunEl: 42, // dari atas, TIDAK PERNAH dari tanah
-      // God rays 0.7 on ALL day shots, incl. close-ups (user rule).
-      godRaysOpacity: 0.7,
-      godRaysShimmer: 0.18,
-      godRaysTime: t,
+      // Built-in sunRays DIMATIKAN (disableGodRays, preseden Ep3):
+      // cone core yang di-anchor dekat target bisa menembus atap/
+      // dinding interior; god ray pagi episode ini HANYA 5 cone
+      // createLightBeam eksplisit di atas (celah nyata -> lantai,
+      // opacity 0.10-0.12), terlihat di semua shot pagi.
+      disableGodRays: true,
       sunFlareOpacity: 0.2,
       hideClouds: false,
     });
@@ -978,7 +962,12 @@ export function createBuktiYangDirobekWorld(): StoryWorld {
     tenda.visible = true;
     spanduk.visible = true;
     lampuWarung.visible = true;
-    godRays.visible = true;
+    lightBeams.visible = true;
+    updateLightBeam(beamUtaraKiri, t);
+    updateLightBeam(beamUtaraTengah, t);
+    updateLightBeam(beamUtaraKanan, t);
+    updateLightBeam(beamTimurDepan, t);
+    updateLightBeam(beamTimurBelakang, t);
     skyGlow.visible = true;
     posJaga.visible = true;
     lapak.visible = true;

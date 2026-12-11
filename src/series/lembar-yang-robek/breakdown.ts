@@ -58,8 +58,11 @@ export const LOCATIONS: LocationBible[] = [
       // Lembar arisan HERO: setengah terselip di tepi selatan sajadah
       // imam (utara 0,14 m di bawah sajadah, selatan 0,14 m menyembul).
       // Support on-top-of sajadah_imam: audit XZ 2D tidak boleh menuntut
-      // jarak terhadap alasnya sendiri.
-      { id: "lembar_arisan", role: "hero", kind: "prop", x: LEMBAR_POS[0], y: 0.13, z: LEMBAR_POS[2], radius: 0.3, height: 0.02, explicitColor: "#e8ddc0", shots: "always", support: { relation: "on-top-of", targetId: "sajadah_imam" } },
+      // jarak terhadap alasnya sendiri. 3D HANYA di S12/S13/S16
+      // (world.ts: lembar.visible = shotId === 12 || 13 || 16; di shot
+      // lain lembar dipegang = HeldProp 2D) — shots: "always" SALAH dan
+      // di-FAIL-kan qa_prop_gated (integrasi 2026-12-11 MUS).
+      { id: "lembar_arisan", role: "hero", kind: "prop", x: LEMBAR_POS[0], y: 0.13, z: LEMBAR_POS[2], radius: 0.3, height: 0.02, explicitColor: "#e8ddc0", shots: [12, 13, 16], support: { relation: "on-top-of", targetId: "sajadah_imam" } },
       // Sajadah imam (Z4, depan mihrab) + flap tersingkap ~28 derajat.
       { id: "sajadah_imam", role: "hero", kind: "prop", x: SAJADAH_IMAM_POS[0], y: 0.12, z: SAJADAH_IMAM_POS[2], radius: 0.9, height: 0.02, explicitColor: "#2e5a4a", shots: "always" },
       // Lampu gantung sodium — SATU-SATUNYA cahaya hidup di musala
@@ -131,7 +134,7 @@ export const LOCATIONS: LocationBible[] = [
       { id: "dinding_barat", albedoHex: "#d8cfae", roughness: 0.8 },
     ],
     hazardWatchlist: [
-      "Jalan kampung 3,6 m di depan halaman (selatan, z > 0): semua bangunan di hero lot kiri — TIDAK ADA bangunan di tengah jalan (reserveHeroLot kiri z -11,5).",
+      "Jalan kampung 3,6 m di depan halaman (selatan, z > 0): semua bangunan di hero lot kiri — TIDAK ADA bangunan di tengah jalan (reserveHeroLot kiri z -11,7 — digeser 0,2 m ke utara dari SitePlan -11,5 supaya rumah jalan tidak menabrak lot, qa_archetype 2026-12-11 MUS).",
       "Saluran irigasi di tepi timur halaman (x 10,4): gubuk 0,9 m di baratnya — jangan geser gubuk ke timur (masuk saluran).",
       "Ketapang x -2,5 dekat tepi jalan (jarak 2,5 m dari sumbu jalan): tajuk di atas jalan, batang di luar koridor — jangan pindah ke timur.",
     ],
@@ -141,24 +144,45 @@ export const LOCATIONS: LocationBible[] = [
   },
 ];
 
+// [NARRATED_ENTITIES — migrasi P2 qa_mystery, integrasi 2026-12-11 MUS]
+// Tanpa deklarasi ini qa_mystery memakai kamus hardcode MYSTERY_ENTITIES
+// (fallback pra-P2) dan men-FAIL-kan "tasbih_tua" — padahal tasbih BUKAN
+// clue Ep7 (v6: tidak ditampilkan/ditanyakan di sini); clue episode ini SATU-SATUNYA
+// adalah LEMBAR ARISAN (S12/S13/S16). Tasbih sengaja TIDAK dideklarasi:
+// prop-nya tidak ada di breakdown heroProps (HeldProp 2D).
+// Catatan: [CLUE_2_REFRAMES] turunan tetap FAIL — reframe cerita Ep7
+// adalah HP MATI (S18-S20: lembar jadi SATU-SATUNYA bukti), bukan
+// penayangan-ulang lembar dengan framing berbeda; model gate yang
+// menuntut subject sama + keluarga kamera berbeda tidak bisa mewakili
+// reframe itu. Didokumentasi, bukan di-override diam-diam.
+export const NARRATED_ENTITIES = [
+  { alias: ["lembar", "lembar arisan", "kertas", "sobekan", "buku arisan"], prop: "lembar_arisan", kind: "clue", shots: [12, 13, 16] },
+];
+
 export const STORY_BEATS: StoryBeat[] = [
   { id: 1, label: "Hook — Pelan, Di. Jangan nyalain lampu lain.", locationId: "musala_subuh", mood: NIGHT,
     camera: { pos: [5.6, 1.1, -19.0], look: [4.0, 1.3, -10.5], fov: 56, roll: 0 },
     beatIntent: "HOOK detik 0-3 (S1): low wide dari mihrab — Kang Udin + Adi menyelinap masuk lewat pintu serambi; satu lampu sodium di ujung aula. NOL tulisan f0-90.",
-    speakingActor: { id: "kang_udin", pos: KANG_UDIN_POS, headHeight: 1.45 },
+    // Pos aktor = TITIK AWAL jalan S1 (pintu serambi), BUKAN KANG_UDIN_POS/
+    // ADI_POS (posisi AKHIR mereka di tengah aula, shot-shot berikut).
+    // qa_ndc_subject memakai pos statis beat ini: pos akhir menaruh Kang
+    // Udin 6 m dari pintu (ndc 1,59 = luar frame) padahal di render S1
+    // dia masuk lewat pintu, tepat di tengah frame (pre-viz pv_45).
+    // (Integrasi 2026-12-11 MUS.)
+    speakingActor: { id: "kang_udin", pos: [4.0, 0, -11.0], headHeight: 1.45 },
     maxSinglePoseSec: 1.7, xfade: 0,
     characterStates: { kang_udin: "menyelinap", adi: "menyelinap" },
-    passiveActors: [{ id: "adi", pos: ADI_POS, headHeight: 1.25 }] },
+    passiveActors: [{ id: "adi", pos: [4.4, 0, -11.8], headHeight: 1.25 }] },
   { id: 2, label: "Hari ketiga, subuh. Musala gelap, cuma satu lampu nyala.", locationId: "musala_subuh", mood: NIGHT,
     camera: { pos: [2.0, 1.6, -9.5], look: [5.0, 1.4, -17.5], fov: 52, roll: 0 },
     beatIntent: "L2 narator VO (S2-S3): wide aula gelap + low-reveal satu lampu sodium. Narator VO — tidak ada speakingActor.",
     maxSinglePoseSec: 1.7, xfade: 12, transition: "dissolve",
     characterStates: { kang_udin: "menoleh_lampu", adi: "menoleh_lampu" } },
-  { id: 3, label: "Tasbih di episode enam tuh huruf apa ya?", locationId: "musala_subuh", mood: NIGHT,
+  { id: 3, label: "Kalian lihat sesuatu yang aneh?", locationId: "musala_subuh", mood: NIGHT,
     camera: { pos: [4.88, 1.17, -15.4], look: [4.63, 1.09, -17.6], fov: 40, roll: 0 },
-    beatIntent: "L3 narator VO (S4, CELAH 1 recall): Adi CU, tasbih coklat di genggaman terangkat ke cahaya lampu. Narator VO.",
+    beatIntent: "L3 narator VO (S4, CELAH 1 spot v6): Adi CU menoleh memperhatikan aula gelap, tangan kosong. Narator VO.",
     maxSinglePoseSec: 1.7, xfade: 12, transition: "dissolve",
-    characterStates: { adi: "recall" } },
+    characterStates: { adi: "menoleh_lampu" } },
   { id: 4, label: "Semalam saya pulang, tapi saya nggak bisa tidur.", locationId: "musala_subuh", mood: NIGHT,
     camera: { pos: [4.28, 1.37, -14.2], look: [4.03, 1.29, -16.8], fov: 42, roll: 0 },
     beatIntent: "L4 Kang Udin (S5-S6): MCU menunduk, senter MATI di tangan, lalu two-shot menoleh ke Adi. Kang Udin kembali menemani Adi.",
@@ -185,12 +209,14 @@ export const STORY_BEATS: StoryBeat[] = [
     characterStates: { kang_udin: "buntu", adi: "mencari" } },
   { id: 8, label: "Kang, lihat! Di bawah sajadah imam, ada kertas nyelip.", locationId: "musala_subuh", mood: NIGHT,
     camera: { pos: [3.8, 0.87, -15.4], look: [4.5, 0.79, -17.6], fov: 40, roll: 0 },
-    beatIntent: "L8 Adi (S11-S12): CU jongkok menunjuk ke sajadah imam, lalu macro tangan mengangkat flap sajadah — ujung kertas menyembul.",
+    beatIntent: "L8 Adi (S11-S12): CU jongkok menunjuk ke sajadah imam, lalu macro flap sajadah imam yang tersingkap — ujung kertas menyembul. (Koreksi 2026-12-11 MUS: teks lama 'tangan mengangkat flap' SALAH — tidak ada tangan di S12; flap statis ~28° geometri matras, qa_text_checks benar bahwa aksi 'mengangkat' tidak di-stage aktor.)",
     speakingActor: { id: "adi", pos: ADI_POS, isDialogue: true, headHeight: 0.95 },
     maxSinglePoseSec: 1.7, xfade: 12, transition: "dissolve",
     characterStates: { adi: "menemukan", kang_udin: "menoleh" } },
   { id: 9, label: "Selembar kertas, robek dari buku. Terselip di bawah sajadah.", locationId: "musala_subuh", mood: NIGHT,
-    camera: { pos: [5.1, 0.43, -16.625], look: [5.2, 0.13, -17.625], fov: 40, roll: 0 },
+    // Kamera = S13 RIIL (macro dari barat-daya, offset x -0,7 — kontras
+    // azimuth vs S12; integrasi 2026-12-11 MUS).
+    camera: { pos: [4.5, 0.43, -16.875], look: [5.2, 0.13, -17.625], fov: 40, roll: 0 },
     beatIntent: "L9 narator VO (S13-S14): macro lembar di bawah sajadah (CLUE 1, VISUAL bukan narasi), lalu Adi jongkok menarik lembar. Narator VO.",
     requiredInFrameProps: ["lembar_arisan"],
     maxSinglePoseSec: 1.7, xfade: 12, transition: "dissolve",
@@ -207,14 +233,16 @@ export const STORY_BEATS: StoryBeat[] = [
     maxSinglePoseSec: 1.7, xfade: 12, transition: "dissolve",
     characterStates: { kang_udin: "menimbang", adi: "menimbang" },
     passiveActors: [{ id: "adi", pos: ADI_POS, headHeight: 1.25 }] },
-  { id: 12, label: "Saya foto dulu, biar ada bukti. HP saya... mati.", locationId: "musala_subuh", mood: NIGHT,
+  { id: 12, label: "Sebentar, saya salin dulu. HP saya... mati.", locationId: "musala_subuh", mood: NIGHT,
     camera: { pos: [3.0, 1.27, -14.4], look: [3.88, 1.19, -16.8], fov: 42, roll: 0 },
-    beatIntent: "L12 Kang Udin (S18-S20): macro HP di tangan (layar HITAM, S18) + CU 'HP saya...' (S19) + slow push 'mati.' 4,7 dtk (S20). Kamera beat = S19 CU (representasi dialog; S18 macro tangan). Backup foto GAGAL.",
+    beatIntent: "L12 Kang Udin (S18-S20): macro HP di tangan (layar HITAM, S18) + CU 'HP saya...' (S19) + slow push 'mati.' 4,7 dtk (S20). Kamera beat = S19 CU (representasi dialog; S18 macro tangan). Salinan/backup GAGAL — HP mati.",
     speakingActor: { id: "kang_udin", pos: KANG_UDIN_POS, isDialogue: true, headHeight: 1.35 },
     maxSinglePoseSec: 1.7, xfade: 12, transition: "dissolve",
     characterStates: { kang_udin: "kecewa", adi: "menatap" } },
   { id: 13, label: "Kalau kita bawa, ini bukti. Kalau kita tinggal, dia bisa hilangin.", locationId: "musala_subuh", mood: NIGHT,
-    camera: { pos: [4.88, 1.17, -15.4], look: [4.63, 1.09, -17.6], fov: 40, roll: 0 },
+    // Kamera = S21 RIIL (sideOffset -0,6, dari barat — kontras azimuth vs
+    // S20; integrasi 2026-12-11 MUS).
+    camera: { pos: [4.0, 1.17, -15.4], look: [4.53, 1.09, -17.6], fov: 40, roll: 0 },
     beatIntent: "L13 Adi (S21-S22): CU dilema (shrug) menatap lembar lalu pintu — bawa berarti bukti, tinggal berarti bisa dihilangkan.",
     speakingActor: { id: "adi", pos: ADI_POS, isDialogue: true, headHeight: 1.25 },
     maxSinglePoseSec: 1.7, xfade: 12, transition: "dissolve",
@@ -225,9 +253,11 @@ export const STORY_BEATS: StoryBeat[] = [
     speakingActor: { id: "adi", pos: ADI_POS, isDialogue: true, headHeight: 1.25 },
     maxSinglePoseSec: 1.7, xfade: 12, transition: "dissolve",
     characterStates: { adi: "bertanya" } },
-  { id: 15, label: "Adi melipat lembar itu, masukin ke saku. Sama kayak tasbih kemarin.", locationId: "musala_subuh", mood: NIGHT,
-    camera: { pos: [4.0, 0.87, -15.6], look: [4.53, 0.79, -17.6], fov: 40, roll: 0 },
-    beatIntent: "L15 narator VO (S24): CU tangan melipat + masuk saku — paralel tasbih Ep1 masuk saku. Narator VO.",
+  { id: 15, label: "Adi melipat lembar itu, masukin ke saku.", locationId: "musala_subuh", mood: NIGHT,
+    // Kamera = S24 RIIL (sideOffset +1,2, dari timur — kontras azimuth
+    // vs S23; integrasi 2026-12-11 MUS).
+    camera: { pos: [5.8, 0.87, -15.6], look: [4.74, 0.79, -17.6], fov: 40, roll: 0 },
+    beatIntent: "L15 narator VO (S24): CU tangan melipat + masuk saku. Narator VO.",
     maxSinglePoseSec: 1.7, xfade: 12, transition: "dissolve",
     characterStates: { adi: "menyimpan_bukti" } },
   { id: 16, label: "Subuh-subuh... kalian cari apa di musala saya?", locationId: "musala_subuh", mood: NIGHT,
@@ -248,7 +278,7 @@ export const STORY_BEATS: StoryBeat[] = [
     characterStates: { adi: "menatap_kamera" } },
   { id: 19, label: "Freeze tiga sosok di bawah satu lampu (sunyi 5,0 dtk).", locationId: "musala_subuh", mood: NIGHT,
     camera: { pos: [0.5, 1.65, -7.0], look: [4.0, 1.5, -14.0], fov: 53, roll: 0 },
-    beatIntent: "S28 FREEZE wide (f2163-2313, TANPA KATA): crane naik pelan — Adi + Kang Udin di dekat mihrab, Bu Ratna di pintu; aula gelap, biru subuh tipis di jendela atas. Ruang prediksi penonton.",
+    beatIntent: "S28 FREEZE wide (f1968-2119, TANPA KATA): crane naik pelan — Adi + Kang Udin di dekat mihrab, Bu Ratna di pintu; aula gelap, biru subuh tipis di jendela atas. Ruang prediksi penonton.",
     maxSinglePoseSec: 1.7, xfade: 12, transition: "dissolve",
     characterStates: { adi: "membeku", kang_udin: "membeku", bu_ratna: "stern" } },
 ];

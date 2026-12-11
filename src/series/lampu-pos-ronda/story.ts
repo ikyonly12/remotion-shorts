@@ -324,6 +324,23 @@ export const PROP_READABILITY_WAIVERS = [
   },
 ];
 
+// [OCCLUSION_WAIVERS] — per-episode (preseden pak-rt-yang-nulis-sendiri;
+// audit+fix 2026-12-11). S12 subjeknya kap lampu, bukan wajah karakter;
+// model pole qa_occlusion membaca atap b2 (c8m22) sebagai tiang yang
+// memotong sightline, padahal kap TERLIHAT menyala di piksel pre-viz
+// pv_950 f950 + qa_sightline (raycast geometri riil) PASS (bukti sama
+// dengan PROP_READABILITY_WAIVERS kap_lampu_sodium di atas). Hanya
+// memaafkan [CHARACTER_VISIBILITY] shot 12; [OCCLUSION_FACE] S12 tetap
+// hard FAIL di gate (tidak bisa di-waive) — dilaporkan ke koordinator
+// sebagai residual model-gate, bukan cacat render.
+export const OCCLUSION_WAIVERS = [
+  {
+    shot: 12,
+    check: "CHARACTER_VISIBILITY",
+    reason: "S12 subjek kap lampu sodium (bukan karakter/wajah); pole c8m22 adalah atap rumah b2 dalam model replay qa_occlusion, bukan tiang di depan kap — kap terlihat menyala di pre-viz pv_950 f950 (kubah berpendar tengah-kiri frame) dan qa_sightline PASS. Audit Ep6 2026-12-11.",
+  },
+];
+
 // [BREAKDOWN_WAIVER] — per-episode (pola Ep4 saksi-yang-dibungkam,
 // qa_breakdown.mjs; preseden Ep1/penutup). Audit adalah model cakram-XZ
 // 2D yang tidak melihat sumbu Y, dinding, attachment, dan kamera
@@ -461,7 +478,16 @@ export function cameraFor(shotId: number, f: number): Cam {
       // memotong tepi subjek. sideOffset 1,8 (kamera x -1,90):
       // sightline ke Kang Udin menyeberangi garis pagar di utara
       // ujung pagar (z < -9,66), 0,2 m di timur pagar.
-      return speakerCloseShot({ speakerBase: KANG_UDIN_POS, dist: 2.6, fov: 42, headHeight: 1.05, sideOffset: 1.8, progress: u, t: f });
+      // KOREKSI AUDIT 2026-12-11 ([PASSIVE_FRAMING_BOX] qa_breakdown):
+      // dist 2,6/fov 42 menaruh kepala Adi (pasif, di samping Kang
+      // Udin) terpotong separuh di tepi kanan frame (corner ndc x
+      // 1,03–1,16) — karakter tidak boleh terpotong/terhalang.
+      // Dilebarkan dist 3,1/fov 45 + sideOffset 2,1 (kamera x -1,60,
+      // timur pagar b3) supaya kepala Adi utuh di frame TANPA tiang
+      // pagar c11m0 memotong wajah Kang Udin di ekor push-in
+      // (sideOffset 1,8 = [OCCLUSION_FACE] f162/f179; terverifikasi
+      // qa_occlusion failures kembali 10 = hanya S12 lama).
+      return speakerCloseShot({ speakerBase: KANG_UDIN_POS, dist: 3.1, fov: 45, headHeight: 1.05, sideOffset: 2.1, progress: u, t: f });
     case 3:
       // S3 Wide pos ronda + lampu (f180-248): L2 berlanjut — "Pos
       // ronda sepi. Cuma lampu ini yang masih nyala." — wide: pos
@@ -770,10 +796,15 @@ export function cameraFor(shotId: number, f: number): Cam {
       // [-2,9,0,85,-10,9] → kamera [0,5,1,05,-10,6], look ke dada —
       // tiang shelter + tiang lampu jatuh 0,5 m di utara/selatan ray,
       // sandaran di belakang Adi; wajah utuh + tangan + tasbih 2D
-      // masuk frame (verifikasi pre-viz). macroInsertShot
+      // masuk frame (verifikasi pre-viz). AUDIT 2026-12-11: offset
+      // timur 3,4 → 2,0 (kamera [-0,9,1,05,-10,6], sudut timur FIX6
+      // sama, lebih dekat) — S15→S16 tadinya [SHOT_TOO_SIMILAR]
+      // (size x1.04, angle 5°); kini qa_shot_contrast 0 weak PASS,
+      // qa_occlusion tidak bertambah, qa_breakdown PASS.
+      // macroInsertShot
       // dipertahankan (keluarga macro untuk CAMERA_ENTROPY).
       return driftCam(
-        fullCam(macroInsertShot({ target: [-2.9, 0.85, -10.9], offset: [3.4, 0.2, 0.3], fov: 36 })),
+        fullCam(macroInsertShot({ target: [-2.9, 0.85, -10.9], offset: [2.0, 0.2, 0.3], fov: 36 })),
         u,
         { push: 0.05, fovDelta: -0.5 },
       );

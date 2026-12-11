@@ -39,6 +39,8 @@ import { LampuPosRonda, LAMPU_POS_RONDA_FRAMES } from "./series/lampu-pos-ronda/
 import { TaruhanYangNaik, TARUHAN_YANG_NAIK_FRAMES } from "./series/taruhan-yang-naik/TaruhanYangNaik";
 import { LembarYangRobek, LEMBAR_YANG_ROBEK_FRAMES } from "./series/lembar-yang-robek/LembarYangRobek";
 import { BuktiYangDirobek, BUKTI_YANG_DIROBEK_FRAMES } from "./series/bukti-yang-dirobek/BuktiYangDirobek";
+import { SaksiKecilYangBicara, SAKSI_KECIL_YANG_BICARA_FRAMES } from "./series/saksi-kecil-yang-bicara/SaksiKecilYangBicara";
+import { BuktiDiDepanWarga, BUKTI_DI_DEPAN_WARGA_FRAMES } from "./series/bukti-di-depan-warga/BuktiDiDepanWarga";
 import { CalibrationPBR, CALIBRATION_PBR_FRAMES } from "./calibration/CalibrationPBR";
 import { ScratchStage1 } from "./series/scratch-stage1/ScratchStage1";
 import { ScratchStage2 } from "./series/scratch-stage2/ScratchStage2";
@@ -367,6 +369,22 @@ export const RemotionRoot: React.FC = () => {
 				id="BuktiYangDirobek"
 				component={BuktiYangDirobek}
 				durationInFrames={BUKTI_YANG_DIROBEK_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="SaksiKecilYangBicara"
+				component={SaksiKecilYangBicara}
+				durationInFrames={SAKSI_KECIL_YANG_BICARA_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="BuktiDiDepanWarga"
+				component={BuktiDiDepanWarga}
+				durationInFrames={BUKTI_DI_DEPAN_WARGA_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}
