@@ -101,6 +101,32 @@ function lightBeamMaterial(color: string, opacity: number): THREE.ShaderMaterial
 }
 
 /**
+ * Deterministic PRNG (mulberry32). Remotion forbids Math.random() in
+ * render code (@remotion/deterministic-randomness): it changes between
+ * frames and fails eslint, which kills `check_and_render.py` preflight.
+ */
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** FNV-1a hash of two V3 points — stable seed per beam geometry. */
+function hashSeedV3(a: V3, b: V3): number {
+  let h = 2166136261 >>> 0;
+  for (const v of [a[0], a[1], a[2], b[0], b[1], b[2]]) {
+    h ^= Math.round(v * 1000) & 0xffff;
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/**
  * Build one open-cone light beam as a Group (cone mesh + dust motes).
  * `from` = the REAL aperture (window / roof gap / lamp) — the narrow
  * apex end. `to` = the floor hit (y ~= 0) — the wide base end; the beam
@@ -139,13 +165,18 @@ function buildConeBeam(
   // Dust motes INSIDE the beam only: sampled along the axis with the
   // cone's radius profile, drifting slowly sideways via rotation in
   // updateLightBeam (a few dozen motes, slow drift — never a dust storm).
+  // Deterministic: Math.random() is FORBIDDEN in render (Remotion
+  // eslint @remotion/deterministic-randomness — flickers between frames
+  // AND breaks `check_and_render.py` preflight). Seed from the beam
+  // geometry so each beam gets different dust but identical every frame.
+  const rand = mulberry32(hashSeedV3(from, to));
   if (dustCount > 0) {
     const pos = new Float32Array(dustCount * 3);
     for (let i = 0; i < dustCount; i++) {
-      const s = 0.08 + Math.random() * 0.87; // 0 = base (floor), 1 = apex (source)
+      const s = 0.08 + rand() * 0.87; // 0 = base (floor), 1 = apex (source)
       const rAt = (radiusBottom + (radiusTop - radiusBottom) * s) * 0.85;
-      const a = Math.random() * Math.PI * 2;
-      const r = Math.sqrt(Math.random()) * rAt;
+      const a = rand() * Math.PI * 2;
+      const r = Math.sqrt(rand()) * rAt;
       pos[i * 3] = Math.cos(a) * r;
       pos[i * 3 + 1] = -height / 2 + s * height;
       pos[i * 3 + 2] = Math.sin(a) * r;
