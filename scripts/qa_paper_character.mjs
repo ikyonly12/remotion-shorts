@@ -19,6 +19,8 @@
  *          [PAPER_CAST_UNSELECTED] is reported but never blocks the gate itself: it blocks the SCENE that builds the cast.
  * Modes:  (none) gate · --json per variant x action table · --self-test broken inputs must each raise their code ·
  *         --proposal  print the proposed variants (id, picks, labels) for the user to choose from ·
+ *         --actions <out.json>  flat preview of each picked variant in every action of its plan (peak key);
+ *                     rasterise with scripts/paper_character_sheet.py like the sheet (action_<char>.png)
  *         --sheet <out.json>  flat vector preview polygons of every variant (scripts/paper_character_sheet.py rasterises
  *                             it; a preview of shapes and colours, NOT a lit still)
  */
@@ -54,6 +56,19 @@ if (has("--proposal")) {
     console.log(`${id} (selected: ${sel ?? "none yet"})`);
     for (const v of mod.proposeVariants(id)) console.log(`  ${v.id}${v.id === sel ? " *" : "  "} ${v.labels.join(" · ")}   ${JSON.stringify(v.picks)}`);
   }
+  process.exit(0);
+}
+
+if (arg("--actions")) {
+  const s = mod.CAST.sheet;
+  const out = { w: s.preview_w, h: s.preview_h, label_h: s.label_h, cols: 4, name: "actions", chars: {} };
+  for (const id of Object.keys(mod.CAST.characters)) {
+    if (!mod.CAST.selected[id]) { console.log(`  skip ${id}: no pick yet (config/paper_characters.json "selected")`); continue; }
+    out.chars[id] = mod.actionPanels(id, s.preview_w, s.preview_h);
+  }
+  fs.mkdirSync(path.dirname(path.resolve(arg("--actions"))), { recursive: true });
+  fs.writeFileSync(arg("--actions"), JSON.stringify(out));
+  console.log(`[PAPER_CHARACTER ACTIONS] ${Object.keys(out.chars).length} picked character(s) -> ${arg("--actions")}`);
   process.exit(0);
 }
 

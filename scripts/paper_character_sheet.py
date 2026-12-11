@@ -76,23 +76,30 @@ def main():
     label_h = int(H * sheet["label_h"])
     os.makedirs(out_dir, exist_ok=True)
     written = []
+    name = sheet.get("name", "sheet")
     for cid, panels in sheet["chars"].items():
         n = len(panels)
-        im = Image.new("RGB", (pw * n, ph + label_h), page)
+        cols = min(n, sheet.get("cols") or n)
+        rows = (n + cols - 1) // cols
+        cell_h = ph + label_h
+        im = Image.new("RGB", (pw * cols, cell_h * rows), page)
         d = ImageDraw.Draw(im)
         ft, fs = font(int(label_h * 0.2)), font(int(label_h * 0.12))
         for i, p in enumerate(panels):
-            im.paste(panel_image(p, W, H, page).resize((pw, ph), Image.LANCZOS), (i * pw, 0))
-            x0, y = i * pw + 16, ph + 8
+            cx, cy = (i % cols) * pw, (i // cols) * cell_h
+            im.paste(panel_image(p, W, H, page).resize((pw, ph), Image.LANCZOS), (cx, cy))
+            x0, y = cx + 16, cy + ph + 8
             d.text((x0, y), p["id"], fill=text, font=ft)
             y += int(label_h * 0.26)
             for lab in p["labels"]:
                 for ln in wrap(d, "- " + lab, fs, pw - 32):
                     d.text((x0, y), ln, fill=text, font=fs)
                     y += int(label_h * 0.14)
-            if i:
-                d.line([(i * pw, 0), (i * pw, ph + label_h)], fill=text, width=1)
-        path = os.path.join(out_dir, f"sheet_{cid}.png")
+            if cx:
+                d.line([(cx, cy), (cx, cy + cell_h)], fill=text, width=1)
+            if cy:
+                d.line([(cx, cy), (cx + pw, cy)], fill=text, width=1)
+        path = os.path.join(out_dir, f"{name}_{cid}.png")
         im.save(path)
         written.append(path)
     print("\n".join(written))

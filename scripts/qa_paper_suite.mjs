@@ -32,6 +32,9 @@ const tasks = [
     // a dressing change that broke the fixture (e44e72f: 15 -> 21 issues) passed the suite. --quality = all probes.
     args: ["scripts/qa_paper_travel.mjs", ...(wantQuality ? ["--quality"] : [])],
   },
+  // phase 6: the cast (config/paper_characters.json) — every variant x acting action framed T0 close-up: face toward
+  // camera, printed face legible, joints moving, no loose parts; an unpicked cast is PENDING, not a failure.
+  { name: "paper_character", cmd: process.execPath, args: ["scripts/qa_paper_character.mjs", ...(wantQuality ? ["--all-actions"] : [])] },
 ];
 
 if (!wantQuick) {
@@ -50,6 +53,7 @@ if (wantSelfTests) {
     { name: "paper_mood_selftest", cmd: process.execPath, args: ["scripts/qa_paper_mood.mjs", "--self-test"] },
     { name: "paper_phase_selftest", cmd: process.execPath, args: ["scripts/qa_paper_phase.mjs", "--self-test"] },
     { name: "paper_travel_selftest", cmd: process.execPath, args: ["scripts/qa_paper_travel.mjs", "--self-test"] },
+    { name: "paper_character_selftest", cmd: process.execPath, args: ["scripts/qa_paper_character.mjs", "--self-test"] },
     { name: "paper_sound_selftest", cmd: "python", args: ["scripts/qa_paper_sound.py", "--self-test"] },
     { name: "paper_score_selftest", cmd: "python", args: ["scripts/paper_score.py", "--self-test"] },
   );

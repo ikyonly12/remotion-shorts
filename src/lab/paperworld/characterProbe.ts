@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { createPaperKit, resolvePaperLook } from "../../core/paperWorld";
 import { type FrameStats, type SceneBands, checkRigs, checkShotFrames, probeFrame, tagRole } from "../../core/paperFrameProbe";
 import {
-  type CastDoc, type Character, type Variant, CAST, buildCharacter, buildVariantSheet, faceAtlas, projectCharacterPolys, proposeVariants, validateCast,
+  type ActionDef, type CastDoc, type Character, type V3, type Variant, CAST, buildCharacter, buildVariantSheet, faceAtlas, projectCharacterPolys, proposeVariants, selectedVariant, validateCast,
 } from "../../core/paperCharacter";
 
 export type Issue = { code: string; msg: string; where?: string; frame?: number; finding?: string[] };
@@ -132,6 +132,24 @@ export function sheetPanels(charId: string, W: number, H: number, doc: CastDoc =
     const s = doc.sheet;
     const cam = closeupCamera(ch, { ...doc, probe: { ...doc.probe, az_deg: s.az_deg, el_deg: s.el_deg } });
     return { char: charId, id: v.id, letter: v.letter, labels: v.labels, picks: v.picks, polys: projectCharacterPolys(ch.root, cam, W, H) };
+  });
+}
+/** the picked variant (config "selected") in every action of its plan, posed at the key that moves furthest from the action's
+ *  first key: the action board iky checks before the travel scene uses the cast (flat preview, not a still) */
+export function actionPanels(charId: string, W: number, H: number, doc: CastDoc = CAST): SheetPanel[] {
+  const v = selectedVariant(charId, doc);
+  const plan = doc.characters[charId].plan;
+  const acts = Object.entries(doc.actions[plan]).filter(([k]) => !k.startsWith("_")) as [string, ActionDef][];
+  const s = doc.sheet;
+  return acts.map(([name, a]) => {
+    const k0 = a.keys[0].j;
+    const spread = (j: Record<string, V3>) => Object.entries(j).reduce((sum, [n, r]) => sum + r.reduce((q, x, i) => q + Math.abs(x - ((k0[n] ?? [0, 0, 0])[i] ?? 0)), 0), 0);
+    const inner = a.keys.length > 2 ? a.keys.slice(1, -1) : a.keys.slice(-1);
+    const peak = inner.reduce((best, k) => (spread(k.j) > spread(best.j) ? k : best), inner[0]);
+    const ch = buildCharacter(kit(), charId, { variant: v }, doc);
+    ch.pose({ action: name, t: Math.min(peak.t, 0.999) * a.loop_s, blink: false });
+    const cam = closeupCamera(ch, { ...doc, probe: { ...doc.probe, az_deg: s.az_deg, el_deg: s.el_deg, frame_h_share: doc.probe.frame_h_share * 0.8 } });
+    return { char: charId, id: `${v.id} · ${name}`, letter: v.letter, labels: [`${a.expression}${a.mouth ? " / " + a.mouth : ""}${a.talking ? " / talking" : ""}`, `key t = ${peak.t}`], picks: v.picks, polys: projectCharacterPolys(ch.root, cam, W, H) };
   });
 }
 /** one face cell per expression x mouth of a variant (vector, for the sheet's expression strip) */

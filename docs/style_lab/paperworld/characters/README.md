@@ -9,9 +9,16 @@ scene cannot build the character (`[PAPER_CAST_UNSELECTED]`).
     node scripts/qa_paper_character.mjs --proposal            # the variants as text
     node scripts/qa_paper_character.mjs --sheet out/paper_cast/sheet.json
     python3 scripts/paper_character_sheet.py out/paper_cast/sheet.json out/paper_cast/
+    node scripts/qa_paper_character.mjs --actions out/paper_cast/actions.json   # picked variants x every action
+    python3 scripts/paper_character_sheet.py out/paper_cast/actions.json out/paper_cast/
     node scripts/qa_paper_character.mjs [--strict]            # the gate (--self-test: broken inputs)
 
-`sheet_*.png` here are FLAT VECTOR PREVIEWS (shapes, colours, the printed face; no lighting, no paper texture, a printed
+The gate also runs in `node scripts/qa_paper_suite.mjs` (`paper_character`, `paper_character_selftest`).
+
+Picked 2026-12-11 by iky: **kirana-A** (penerbang, bob, topi pilot), **kancil-A** (bulu sawo, telinga panjang, selendang mustard),
+**bangau-B** (sayap mega mendung, leher pendek, mahkota merah). `actions_*.png` show each pick at every action's extreme key.
+
+`sheet_*.png` and `actions_*.png` here are FLAT VECTOR PREVIEWS (shapes, colours, the printed face; no lighting, no paper texture, a printed
 motif shows as its mean colour). They are not stills.
 
 ## Frames to render as real stills once stills are available (T1, targeted frames only)

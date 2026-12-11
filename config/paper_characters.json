@@ -2,7 +2,7 @@
   "_doc": "Paper-world CAST as data (MASTER_PLAN phase 6, finding D1-D8). Read by src/core/paperCharacter.ts, gated by scripts/qa_paper_character.mjs. body_plans = proportions per kind (metres at ref_height; the engine scales to the character's height). face_print = the printed face atlas (rows = expressions, cols = mouths; every face part is a number here). actions = joint keyframes per body plan (radians, t = 0..1 of loop_s, cosine eased, looped). characters.<id>.base = the identity spec; axes = what may vary; the engine PROPOSES proposal.count variants per character from the axes (farthest-apart combinations, deterministic). selected.<id> stays null until the user picks a variant from the variant sheet: a scene that builds an unselected character fails [PAPER_CAST_UNSELECTED] (principle 6: no placeholder in a scene). Colours #rrggbb only.",
   "version": 1,
   "proposal": { "count": 3, "min_distance": 0.5, "_doc": "min_distance = weighted share of axes two proposed variants must differ in ([PAPER_VARIANT_TOO_SIMILAR])" },
-  "selected": { "kirana": null, "kancil": null, "bangau": null },
+  "selected": { "kirana": "kirana-A", "kancil": "kancil-A", "bangau": "bangau-B" },
   "probe": {
     "_doc": "T0 close-up the gate frames each variant x action with (3/4 front, like the reference's character shots): head share of frame height, azimuth / elevation of the camera from the face, sampled frames per action loop",
     "az_deg": 28, "el_deg": 6, "frame_h_share": 0.62, "fov": 32, "samples": 8, "fps": 30
@@ -70,9 +70,9 @@
         { "t": 0.5, "j": { "spine": [0, 0, 0.03], "shoulder_l": [0, 0, -0.16], "shoulder_r": [0, 0, 0.16] } },
         { "t": 1, "j": { "spine": [0, 0, 0.0], "shoulder_l": [0, 0, -0.12], "shoulder_r": [0, 0, 0.12] } } ] },
       "wave": { "acting": true, "loop_s": 1.2, "expression": "happy", "mouth": "smile", "keys": [
-        { "t": 0, "j": { "shoulder_r": [0, 0, 2.3], "elbow_r": [0, 0, 0.25], "neck": [0, 0, 0.08], "shoulder_l": [0, 0, -0.15] } },
-        { "t": 0.5, "j": { "shoulder_r": [0, 0, 2.75], "elbow_r": [0, 0, 0.95], "neck": [0, 0, -0.04], "shoulder_l": [0, 0, -0.2] } },
-        { "t": 1, "j": { "shoulder_r": [0, 0, 2.3], "elbow_r": [0, 0, 0.25], "neck": [0, 0, 0.08], "shoulder_l": [0, 0, -0.15] } } ] },
+        { "t": 0, "j": { "shoulder_r": [0, 0, 2.0], "elbow_r": [0, 0, -0.35], "neck": [0, 0, 0.08], "shoulder_l": [0, 0, -0.15] } },
+        { "t": 0.5, "j": { "shoulder_r": [0, 0, 2.4], "elbow_r": [0, 0, 0.45], "neck": [0, 0, -0.04], "shoulder_l": [0, 0, -0.2] } },
+        { "t": 1, "j": { "shoulder_r": [0, 0, 2.0], "elbow_r": [0, 0, -0.35], "neck": [0, 0, 0.08], "shoulder_l": [0, 0, -0.15] } } ] },
       "point": { "acting": true, "loop_s": 2.4, "expression": "surprised", "mouth": "o", "keys": [
         { "t": 0, "j": { "shoulder_r": [0, 0, 0.12], "elbow_r": [-0.2, 0, 0], "neck": [0, 0, 0], "spine": [0, 0, 0] } },
         { "t": 0.3, "j": { "shoulder_r": [-1.45, 0.35, 0.2], "elbow_r": [0, 0, 0], "neck": [0, 0.35, 0], "spine": [0.08, 0.15, 0] } },
@@ -135,9 +135,9 @@
         { "t": 0.5, "j": { "wing_l": [0, 0, -0.55], "wing_r": [0, 0, 0.55], "wingtip_l": [0, 0, -0.4], "wingtip_r": [0, 0, 0.4], "leg_l": [1.3, 0, 0], "leg_r": [1.3, 0, 0], "neck_0": [0.85, 0, 0], "neck_1": [-0.45, 0, 0] } },
         { "t": 1, "j": { "wing_l": [0, 0, 0.95], "wing_r": [0, 0, -0.95], "wingtip_l": [0, 0, 0.35], "wingtip_r": [0, 0, -0.35], "leg_l": [1.3, 0, 0], "leg_r": [1.3, 0, 0], "neck_0": [0.9, 0, 0], "neck_1": [-0.5, 0, 0] } } ] },
       "glide": { "acting": true, "loop_s": 2.4, "expression": "happy", "mouth": "closed", "flying": true, "keys": [
-        { "t": 0, "j": { "wing_l": [0, 0, 0.1], "wing_r": [0, 0, -0.1], "wingtip_l": [0, 0, 0.25], "wingtip_r": [0, 0, -0.25], "leg_l": [1.3, 0, 0], "leg_r": [1.3, 0, 0], "neck_0": [0.85, 0, 0], "head": [0, 0.35, 0] } },
-        { "t": 0.5, "j": { "wing_l": [0, 0, -0.25], "wing_r": [0, 0, 0.25], "wingtip_l": [0, 0, -0.15], "wingtip_r": [0, 0, 0.15], "leg_l": [1.3, 0, 0], "leg_r": [1.3, 0, 0], "neck_0": [0.85, 0, 0], "head": [0, -0.2, 0] } },
-        { "t": 1, "j": { "wing_l": [0, 0, 0.1], "wing_r": [0, 0, -0.1], "wingtip_l": [0, 0, 0.25], "wingtip_r": [0, 0, -0.25], "leg_l": [1.3, 0, 0], "leg_r": [1.3, 0, 0], "neck_0": [0.85, 0, 0], "head": [0, 0.35, 0] } } ] },
+        { "t": 0, "j": { "wing_l": [0, 0, 0.1], "wing_r": [0, 0, -0.1], "wingtip_l": [0, 0, 0.25], "wingtip_r": [0, 0, -0.25], "leg_l": [1.3, 0, 0], "leg_r": [1.3, 0, 0], "neck_0": [0.85, 0, 0], "head": [-0.7, 0.35, 0] } },
+        { "t": 0.5, "j": { "wing_l": [0, 0, -0.25], "wing_r": [0, 0, 0.25], "wingtip_l": [0, 0, -0.15], "wingtip_r": [0, 0, 0.15], "leg_l": [1.3, 0, 0], "leg_r": [1.3, 0, 0], "neck_0": [0.85, 0, 0], "head": [-0.7, -0.2, 0] } },
+        { "t": 1, "j": { "wing_l": [0, 0, 0.1], "wing_r": [0, 0, -0.1], "wingtip_l": [0, 0, 0.25], "wingtip_r": [0, 0, -0.25], "leg_l": [1.3, 0, 0], "leg_r": [1.3, 0, 0], "neck_0": [0.85, 0, 0], "head": [-0.7, 0.35, 0] } } ] },
       "peck": { "acting": true, "loop_s": 1.4, "expression": "neutral", "mouth": "closed", "keys": [
         { "t": 0, "j": { "neck_0": [0, 0, 0], "neck_1": [0, 0, 0], "head": [0, 0, 0], "tail": [0, 0, 0] } },
         { "t": 0.45, "j": { "neck_0": [0.85, 0, 0], "neck_1": [0.45, 0, 0], "head": [-0.65, 0.3, 0], "tail": [-0.35, 0, 0] } },
