@@ -1277,12 +1277,17 @@ def main():
             chk = run(["node", "scripts/qa_stills_checklist.mjs", "check", checklist_path,
                        "--stills-dir", os.path.join("out", "qa", args.slug, "stills")], check=False)
             chk_green = chk.returncode == 0
-        elif not proof_set_green:
+        elif not proof_set_green and not args.user_override:
             raise RuntimeError(
                 f"Stills checklist missing: {checklist_path} — run the stills stage and fill one verdict + frame per check "
                 f"(scripts/qa_stills_checklist.mjs) before rendering, or render via the proof-set path "
                 f"(proof_set_trigger.json hijau: node scripts/proof_set.mjs --slug {args.slug} --checklist <path> --dry-ok)"
             )
+        elif not proof_set_green:
+            # User override (2026-12-11: no proof frame, direct video):
+            # missing checklist is WAIVED like a red checklist, recorded
+            # in render_trigger.json — never a silent PASS.
+            print(f"[CHECKLIST_MISSING_WAIVED] {checklist_path} missing -> USER OVERRIDE: {args.user_override!r}", flush=True)
         if not proof_set_green and not chk_green and not args.user_override:
             raise RuntimeError(
                 f"Stills checklist NOT GREEN (qa_stills_checklist.mjs check exit {chk.returncode if chk is not None else 'n/a'}) "
