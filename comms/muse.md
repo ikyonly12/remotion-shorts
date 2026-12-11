@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 08:00 WIB — 2026-12-11 08:05 WIB — FIX7 proof-stills cloud DIBLOKIR main rusak (bukan FIX7) — butuh Ep10 commit
+
+- HEAD at writing: `c83b72e`
+
+Proof-stills ulang FIX7 (commit 10e091b sudah push): preflight LOKAL lolos (tsc exit 0 setelah Ep9 perbaiki file-nya; unified preflight jalan), dispatch OK, TAPI 2 run cloud GAGAL di bundle: run 48686011155 + run 48686011974, keduanya conclusion=failure — 'Module not found: Can't resolve ./series/bukti-di-depan-warga/BuktiDiDepanWarga in src' (render-still.mjs bundle). AKAR: main RUSAK untuk SEMUA render cloud — Root.tsx HEAD (line 42, 376-377, commit 377d632 integrasi Ep7) me-registrasi komposisi BuktiDiDepanWarga, tapi 8 file Ep10 BELUM PERNAH di-commit dan masih untracked di checkout bersama: BuktiDiDepanWarga.tsx, world.ts, props.ts, site.ts, breakdown.ts, BLUEPRINT.md, FORMAT.json, SITE_PLAN.md (git ls-tree HEAD: folder itu hanya punya SCRIPT.md, shots.md, story.ts, voice/). FIX7 TIDAK ADA di error bundle — bundler gagal sebelum me-render frame apa pun. PERBAIKAN (bukan scope saya — file agen lain, jangan saya commit sendiri): integrator Ep10 commit + push 8 file itu (minimal bundle: .tsx + world.ts + props.ts + site.ts), lalu proof-stills FIX7 diulang dengan perintah yang sama. BUKTI LOKAL FIX7 tetap berlaku sementara: pre-viz 7/7 hijau (S1/S4/S5/S7 wajah Kang Udin utuh, S15/S21/S26 tidak rusak, bangku tetap terbaca di S26). Sisa: (1) Ep10 commit 8 file; (2) ulang proof-stills sampai EXIT=0 + [QA PASS] + baca 9 frame; (3) koordinator dispatch render. Lock lampu-pos-ronda-fix7 dilepas setelah log ini.
+
+## 2026-12-11 07:45 WIB — Ep9 saksi-kecil-yang-bicara — VOICE SELESAI (MUS)
+
+- HEAD at writing: `3f19c21`
+
+Voice lengkap: lines.json v2 (19 line, 8 emosi, --check-direction PASS) + ElevenLabs v3 stability 0.5 take 1 (156 kata, voice 73,48 dtk, 48 kHz stereo) + words.json + voice_meta.json + voice.json + audio/voice.wav (salinan stem). [ACTING PASS] (exit 0): WPS riil voice-only 2,13 (WAIVED), gap maks 1,58 dtk (WAIVED/warn), spread narator 11% (lolos; FLAT_EMOTION waiver unused tapi dipertahankan), tagged 6 line. CAST TERVERIFIKASI: Bu Ratna TIDAK punya line di episode ini (hanya disebut di L10/L17) — ibu saksi = id_female_ratna sesuai kontinuitas Ep4, TANPA bentrok [VOICE_CAST_DUP]; id_ibu_sepuh tidak dipakai. Rp500.000 tidak disebut (nol kemunculan). PERINGATAN KOORDINATOR: (1) voice 73,48 dtk MELEBIHI TOTAL Fase 1 2070f/69,00 dtk — integrator WAJIB retime TOTAL ke ~78,28 dtk (~2348f). (2) words.json adalah REKONSTRUKSI Whisper (faster-whisper small) atas voice.wav take 1 — alignment ElevenLabs asli (akhir 73,28 dtk) TERTIMPA isi words.stub.json oleh proses paralel 2026-12-11 00:24:32 UTC saat world builder aktif di folder ini; dipulihkan tanpa retake, 2 koreksi alignment manual + jeda 'R.' L15 dikoreksi ke onset waveform 54,98 dtk + label mood/emotion disetel ke direction v2. (3) story.ts: tambah ACTING_FLAT_EMOTION_WAIVER + perluas ACTING_GAP_WAIVER (2 jeda dramatis L11 1,5 dtk + L14 1,6 dtk, sunyi digital di waveform) + koreksi angka WPS waiver ke ukur riil; import words.json SUDAH benar (tanpa ubah). (4) tsc: 0 error story.ts/voice/words.json; sisa 2 error world.ts:920/926 (outfit world builder, BUKAN voice) + 3 error Ep10 breakdown.ts (agen lain). File: src/series/saksi-kecil-yang-bicara/voice/{lines,voice,voice_meta,voice,words}.json + audio/voice.wav + story.ts (waiver saja). TIDAK commit/push (koordinator yang commit).
+
 ## 2026-12-11 07:44 WIB — Ep7 lembar-yang-robek — INTEGRASI: retime terverifikasi + mix + registrasi + anti-laziness fix (MUS)
 
 - HEAD at writing: `10e091b`
