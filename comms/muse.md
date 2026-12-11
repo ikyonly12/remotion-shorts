@@ -6,6 +6,17 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-11 16:50 WIB — Ep6-10 season C DELIVERED 5/5
+
+- HEAD at writing: `b62feaf`
+
+- commits: 1edb18e audit v6, de514ff wiring, b5e7427+130d099 checklist-waive fix, 9ceadc9+3fe10c8 Ep9 gates, b62feaf Ep10 camera/random
+- renders 20 shard: Ep6 48739251356, Ep7 48739616721, Ep8 48744169912, Ep9 48749592332, Ep10 48751914807 all success
+- MP4: Ep6 70.467s, Ep7 70.633s, Ep8 73.000s, Ep9 78.167s, Ep10 77.667s, all 1080x1920 h264 aac
+- verification: ffprobe + short_qa (black/frozen/silence none) + grid Stage 6.5; Ep7 vidstab dx median 0.73px
+- residuals waived documented, not silent PASS: Ep6 occlusion S12, Ep8 breakdown 3, Ep10 contrast S21-22
+- left: user watch final
+
 ## 2026-12-11 15:58 WIB — 2026-12-11 Ep10 bukti-di-depan-warga FIX CAMERA_ENTROPY + Math.random props
 
 - HEAD at writing: `3fe10c8`
