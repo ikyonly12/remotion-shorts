@@ -1,0 +1,10 @@
+{
+  "area": "series-lembar-yang-robek-integrasi",
+  "owner": "muse",
+  "paths": [
+    "src/series/lembar-yang-robek/"
+  ],
+  "since": "2026-12-11T00:15:17Z",
+  "expires": "2026-12-13T00:15:17Z",
+  "note": "MUS integrasi Ep7 lembar-yang-robek: verifikasi retime, mix -14.2 LUFS, registrasi Root.tsx, preflight, proof, render"
+}
