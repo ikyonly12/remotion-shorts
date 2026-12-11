@@ -36,14 +36,14 @@
 //      [2,2, -12,5], menghadap halaman — dilepas sebelum masuk).
 //
 // ZERO SHAKE (user 2026-12-10 23:07 WIB): KICKS=[] di story.ts; di sini
-// kx=ky=0 — kamera locked. (handheldSway ±0,006 m di dalam
-// speakerCloseShot/driftCam adalah drift organik grammar kamera, bukan
-// kick; tidak ada Kick yang dievaluasi di file ini.)
+// kx=ky=0 — kamera locked. (Core handheldSway() return 0 sejak root fix
+// 2026-12-11 commit 61e8c35 — tidak ada drift/sway di helper kamera.)
 // LIGHT (user 2026-12-09 22:46 WIB): SIANG — god rays HANYA dari ATAS
 // lewat jendela (pita kisi selatan + jendela tinggi timur), TIDAK PERNAH
-// dari tanah. Matahari tinggi (sunEl 55) + shaft eksplisit dari pita
-// kisi ke lantai serambi (jatuh di sekitar Adi/kerupuk — S29) + dari
-// jendela timur ke lantai aula. Malam sodium_vapor_night TIDAK dipakai.
+// dari tanah. Matahari tinggi (sunEl 55) + 6 createLightBeam cone dari
+// celah nyata ke lantai (set A serambi, set B aula, set C atas pintu).
+// Built-in sunRays DIMATIKAN (disableGodRays) — cone 6 m core akan
+// motong atap aula di target interior. Malam sodium_vapor_night TIDAK dipakai.
 // TEKSTUR: semua objek terlihat bertekstur (props.ts); tidak ada
 // low-poly flat. Baju Adi BIRU (#1c5fa8) — kontinuitas Ep4.
 // KARAKTER tidak pernah terhalang: tidak ada tiang/papan di antara
@@ -75,7 +75,7 @@ import { Pen, rrect } from "../../core/toon";
 import { createHorizonEnvironment } from "../../core/horizon";
 import { LightKey } from "../../core/lights";
 import { synthesizeMoodRecipe } from "../../core/sceneBlueprint";
-import { applyPBRShotLighting, createSkyRig } from "../../core/worldHelpers";
+import { applyPBRShotLighting, createLightBeam, createSkyRig, updateLightBeam } from "../../core/worldHelpers";
 import { StoryWorld } from "../../core/ShortComposition";
 import { Cam, FPS, V3 } from "../../core/camera";
 import { placeCC0Model } from "../../core/glbRegistry";
@@ -865,52 +865,43 @@ export function createAdiDituduhMalingWorld(): StoryWorld {
   }
   wStreet.add(sandalAdi);
 
-  // ------------------------------------------- explicit god-ray shafts ----
-  // Built-in sunRays at 0.7 never read in ep 5 (L-MUS-050) — explicit
-  // slanted gradient planes, crossed pairs, visible on ALL day shots
-  // INCLUDING close-ups (user rule). ALL shafts slant DOWN from a
-  // window ABOVE — never from the ground (gate qa_light_above_only).
-  // Shaft set A: from the south clerestory band [5,2, 2,2, -14,0]
-  // down-southwest onto the serambi floor around Adi/kerupuk (S29).
-  // Shaft set B: from the east high windows down-west onto the aula
-  // floor near the kotak/ladder.
-  const rayTex = ctex("adi_ray", 64, 256, (g) => {
-    const grad = g.createLinearGradient(0, 0, 64, 0);
-    grad.addColorStop(0, "rgba(255,230,170,0)");
-    grad.addColorStop(0.5, "rgba(255,230,170,0.75)");
-    grad.addColorStop(1, "rgba(255,230,170,0)");
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 64, 256);
-  });
-  const godRays = new THREE.Group();
-  godRays.name = "godrays_explicit";
-  // Ray tuples: [x, y, z, ry, rx, rz] — centre, yaw, X-tilt, Z-tilt.
-  // rx NEGATIVE tips the shaft top NORTH toward its window (the light
-  // comes from ABOVE through the window, never from the ground);
-  // rz POSITIVE tips the top WEST from the east windows. Centres are
-  // midpoints window->floor so each shaft's top end lands at its window
-  // and its bottom end just above the floor (gate bottomY >= 0).
-  // Set A: south clerestory band [5,2, 2,2, -14,0] -> serambi floor
-  // around Adi/kerupuk (S29). Set B: east high windows -> aula floor
-  // near kotak/ladder. Set C: above the doorway -> serambi floor.
-  const raySpots: [number, number, number, number, number, number][] = [
-    [4.9, 1.15, -13.25, 0.0, -0.6, 0.28],
-    [5.3, 1.15, -13.25, 0.5, -0.6, 0.28],
-    [4.5, 1.15, -13.2, -0.4, -0.55, 0.28],
-    [7.85, 1.3, -16.2, 0.0, 0.0, 0.6],
-    [7.85, 1.3, -18.6, 0.0, 0.0, 0.6],
-    [3.6, 1.2, -13.3, -0.3, -0.55, 0.28],
-  ];
-  for (const [x, y, z, ry, rx, rz] of raySpots) {
-    const shaft = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.55, 2.6),
-      new THREE.MeshBasicMaterial({ map: rayTex, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
-    );
-    shaft.position.set(x, y, z);
-    shaft.rotation.set(rx, ry, rz);
-    godRays.add(shaft);
-  }
-  wStreet.add(godRays);
+  // ------------------------------------------- light beams (root fix) ----
+  // [LIGHT_ABOVE_ONLY — root fix 2026-12-11, user 08:03 WIB] The old
+  // explicit god-ray PLANES (PlaneGeometry 0.55x2.6, opacity 0.5, 6x) are
+  // GONE — a rectangle reads as a box and pierced roofs/walls. Replaced
+  // 1:1 by open cones via createLightBeam(): each starts at a REAL
+  // aperture and ends at the floor (to.y = 0), opacity 0.10 (clamp
+  // 0.14), dust motes ONLY inside each beam. Midpoints + landing spots
+  // match the old shafts so the look is unchanged.
+  //   Set A (3x): south clerestory band JENDELA_POS [5.2, 2.2, -14.0]
+  //     -> serambi floor around Adi/kerupuk (S29 freeze). Apices sit
+  //     just south of the band (z -13.95) so the cone clears the solid
+  //     frame panel; the band is louvered, light passes between slats.
+  //   Set B (2x): east high louver windows -> aula floor near
+  //     kotak/ladder. Apex just inside the window (x 8.6 — the frame
+  //     panel is solid, the cone starts at its inner face) slanting
+  //     DOWN-WEST, the physically correct direction for the ESE sun
+  //     (the old planes had this backwards: top hanging mid-air at
+  //     x 7.1, bottom at the wall).
+  //   Set C (1x): open slot above the doorway (y 2.0..2.4 has no mesh
+  //     across x 2.9..7.5) -> serambi floor; clears the swung door
+  //     leaf (max x 3.38).
+  // No beam crosses a roof or a wall: A/C live in the unroofed serambi
+  // airspace (roof spans z -19.1..-15.4 only); B stays under the eaves
+  // (y <= 2.45 < 3.05) inside the aula. Built-in sunRays are DISABLED
+  // in updateScene (disableGodRays) — the core's 6 m sky-anchored cones
+  // would pierce the aula roof on interior targets (S3/S14 kotak).
+  const lightBeams = new THREE.Group();
+  lightBeams.name = "light_beams";
+  const beamA1 = createLightBeam({ from: [4.6, 2.2, -13.95], to: [5.2, 0, -12.5], opacity: 0.10, name: "light_beam_a1" });
+  const beamA2 = createLightBeam({ from: [5.0, 2.2, -13.95], to: [5.6, 0, -12.5], opacity: 0.10, name: "light_beam_a2" });
+  const beamA3 = createLightBeam({ from: [4.7, 2.2, -13.95], to: [4.7, 0, -12.5], opacity: 0.10, name: "light_beam_a3" });
+  const beamB1 = createLightBeam({ from: [8.6, 2.45, -16.2], to: [7.0, 0, -16.2], opacity: 0.10, name: "light_beam_b1" });
+  const beamB2 = createLightBeam({ from: [8.6, 2.45, -18.6], to: [7.0, 0, -18.6], opacity: 0.10, name: "light_beam_b2" });
+  const beamC1 = createLightBeam({ from: [3.8, 2.3, -13.95], to: [3.9, 0, -12.6], opacity: 0.10, name: "light_beam_c1" });
+  const lightBeamList = [beamA1, beamA2, beamA3, beamB1, beamB2, beamC1];
+  for (const beam of lightBeamList) lightBeams.add(beam);
+  wStreet.add(lightBeams);
 
   // ---------------------------------------------------------- atmosphere ----
   const atmo = createMoodAtmosphere(
@@ -962,14 +953,17 @@ export function createAdiDituduhMalingWorld(): StoryWorld {
       godRaysAnchor: "world",
       sunAz: 100, // ESE tinggi — cahaya masuk lewat jendela ATAS
       sunEl: 55, // curam dari atas, TIDAK PERNAH dari tanah
-      // God rays 0.7 on ALL day shots, incl. close-ups (user rule;
-      // ep 5 residual: close-up S15 only glowed).
-      godRaysOpacity: 0.7,
-      godRaysShimmer: 0.18,
-      godRaysTime: t,
+      // Built-in sunRays OFF (root fix 2026-12-11): the core's 6 m
+      // sky-anchored cones pierce the aula roof on interior targets;
+      // god rays come ONLY from the 6 explicit createLightBeam cones
+      // (set A/B/C above). Side effect: the sun-flare sprite is also
+      // forced off by the core (pbrSunny false) — sun disc/halo stay.
+      disableGodRays: true,
       sunFlareOpacity: 0.2,
       hideClouds: false,
     });
+    // Per-frame beam shimmer + dust drift (dust lives ONLY in beams).
+    for (const beam of lightBeamList) updateLightBeam(beam, t);
 
     // --- visibility groups (L090 anti-collapse)
     musala.visible = true;
@@ -989,7 +983,7 @@ export function createAdiDituduhMalingWorld(): StoryWorld {
     // kalau tidak ada DUA tasbih dalam satu frame (S24–S26).
     tasbih.visible = shotId <= 23;
     sandalAdi.visible = true;
-    godRays.visible = true;
+    lightBeams.visible = true;
     // Set piece "always" (breakdown shots) — gating runtime eksplisit
     // (qa_prop_gated menuntut .visible di update(), bukan cuma deklarasi).
     mihrab.visible = true;
@@ -1078,7 +1072,15 @@ export function createAdiDituduhMalingWorld(): StoryWorld {
         prop: KERANJANG_HP_PROP as never, propHand: "right", lip: speechLipAt(t, WORDS, "adi"), facing: "front",
       }));
     } else if (shotId === 7) {
-      // MACRO kerupuk: NO actors between camera and subject (L-035).
+      // MACRO kerupuk — BAJU BIRU v6 (story.ts S7): Adi BERDIRI di
+      // belakang kerupuk (bukan di antara kamera dan subjek — L-035
+      // tetap: kerupuk tidak terhalang); ujung kemeja BIRU-nya masuk
+      // tepi atas frame macro. Tangan kosong (keranjang sudah jatuh
+      // di lantai) supaya tidak ada prop 2D mengambang di macro.
+      actors.push(mk("adi", ADI_POS[0], ADI_POS[2], OUTFIT_ADI, {
+        steps: [{ afterSec: 0, pose: "idle", expr: "nervous" }],
+        prop: null, lip: null, facing: "front",
+      }));
     } else if (shotId === 8) {
       // Bu Ratna MCU (L5a).
       actors.push(mk("bu_ratna", BU_RATNA_POS[0], BU_RATNA_POS[2], OUTFIT_BU_RATNA, {
@@ -1181,7 +1183,17 @@ export function createAdiDituduhMalingWorld(): StoryWorld {
         prop: null, lip: speechLipAt(t, WORDS, "adi"), mode: "crouch", facing: "front",
       }));
     } else if (shotId === 23) {
-      // MACRO tasbih: NO actors between camera and subject (L-035).
+      // MACRO tasbih — BAJU BIRU v6 (story.ts S23): Adi TETAP jongkok
+      // menunjuk seperti S22 — TAPI 0,25 m lebih dekat ke tasbih
+      // ([2.45, -12.6], bukan ADI_POS): di ADI_POS lengannya jatuh
+      // DI LUAR frame macro (di atas + di kiri garis bidik). Di sini
+      // lengan menunjuk masuk frame dari kiri atas; tubuhnya di barat
+      // sightline, tasbih TIDAK terhalang (lutut timur ~7 cm di barat
+      // garis bidik ke tasbih — verifikasi via pre-viz f1617).
+      actors.push(mk("adi", 2.45, -12.6, OUTFIT_ADI, {
+        steps: [{ afterSec: 0, pose: "point", expr: "neutral" }],
+        prop: null, lip: null, mode: "crouch", facing: "front",
+      }));
     } else if (shotId === 24) {
       // Tangan memungut tasbih (L14b VO) — Adi jongkok, kepala di frame.
       actors.push(mk("adi", ADI_POS[0], ADI_POS[2], OUTFIT_ADI, {
@@ -1213,7 +1225,7 @@ export function createAdiDituduhMalingWorld(): StoryWorld {
         prop: null, lip: speechLipAt(t, WORDS, "adi"), facing: "front",
       }));
     } else if (shotId === 29) {
-      // FREEZE Adi (sunyi) — kerupuk berserakan + god rays di lantai.
+      // FREEZE Adi (sunyi) — kerupuk berserakan + light beams di lantai.
       actors.push(mk("adi", ADI_POS[0], ADI_POS[2], OUTFIT_ADI, {
         steps: [{ afterSec: 0, pose: "idle", expr: "pained" }],
         prop: null, lip: null, facing: "front",
