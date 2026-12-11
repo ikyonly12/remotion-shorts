@@ -61,6 +61,9 @@ if (wantSelfTests) {
     { name: "paper_character_selftest", cmd: process.execPath, args: ["scripts/qa_paper_character.mjs", "--self-test"] },
     { name: "paper_sound_selftest", cmd: "python", args: ["scripts/qa_paper_sound.py", "--self-test"] },
     { name: "paper_score_selftest", cmd: "python", args: ["scripts/paper_score.py", "--self-test"] },
+    // phase 9: the delivery encode keeps the paper (J6) and approved stills hold the look (K8)
+    { name: "paper_encode_selftest", cmd: "python", args: ["scripts/qa_paper_encode.py", "--self-test"] },
+    { name: "paper_approved_selftest", cmd: "python", args: ["scripts/qa_paper_approved.py", "--self-test"] },
   );
 }
 

@@ -319,5 +319,20 @@
       ]
     ],
     "climb_ratio": 20
+  },
+  "encode": {
+    "_doc": "J6 (phase 9): what the delivery encode may do to OUR frames, measured by scripts/qa_paper_encode.py on two generations (shard crf, then the final libx264 line of .github/workflows/render-sharded.yml), each frame against itself before the encode. block_gain = luma steps on the 8x8 grid over steps off it, encoded / source (1 = the encode added no grid). detail_keep = Laplacian variance kept (fibre, grain, print lines). ssim_min = the worst frame. max_mb_per_min = the workflow's delivery size target (<= 55 MB a minute at the 6.8 Mbps cap), judged only on clips of size_min_s or longer (the first keyframe and the VBV buffer dominate a short probe). Engineering bands (no reference file to measure an encode on): blocks show once the grid outgrows the texture's own steps by ~10 %; below ~0.6 of the fibre's energy the paper reads as plastic; SSIM 0.85 = visible damage, not 'lossless'. Recalibrate on the first real batch render (a synthetic printed card panning at the reference pace scores ssim 0.90, detail 0.94, grid x1.03).",
+    "block_gain_max": 1.1,
+    "detail_keep_min": 0.6,
+    "ssim_min": 0.85,
+    "max_mb_per_min": 55,
+    "size_min_s": 10
+  },
+  "approved": {
+    "_doc": "K8 (phase 9): approved stills = the regression line of the look (scripts/qa_paper_approved.py). A still the user approved is stored under dir/<composition>/<probe>.png at store_w x store_h with a manifest (who, why, commit). Later stills of the same probe are measured with the style lab's look dimensions (look_compare.py DIMS) at drift_scale x that band: a reference match may be loose, a drift from our own approved still may not.",
+    "dir": "docs/style_lab/paperworld/approved",
+    "store_w": 540,
+    "store_h": 960,
+    "drift_scale": 0.5
   }
 }
