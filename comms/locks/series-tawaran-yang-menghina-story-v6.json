@@ -1,0 +1,13 @@
+{
+  "area": "series-tawaran-yang-menghina-story-v6",
+  "owner": "muse",
+  "paths": [
+    "src/series/tawaran-yang-menghina/SCRIPT.md",
+    "src/series/tawaran-yang-menghina/story.ts",
+    "src/series/tawaran-yang-menghina/shots.md",
+    "src/series/tawaran-yang-menghina/voice/words.stub.json"
+  ],
+  "since": "2026-12-11T01:15:06Z",
+  "expires": "2026-12-11T05:15:06Z",
+  "note": ""
+}
