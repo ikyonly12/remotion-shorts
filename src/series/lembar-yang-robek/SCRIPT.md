@@ -2,7 +2,7 @@
 
 - **Channel:** cerita.kampung · **Format:** micro_series_cliffhanger
 - **Slug:** `lembar-yang-robek` · **Season:** C "Anak yang Difitnah", episode 7 dari 10
-- **Set:** Musala, subuh gelap (REUSE set Ep1 `adi-dituduh-maling` — HANYA set/geometri/registry/props/rig/light pair; JANGAN reuse script, shot list, blocking, denah/seed, opening-shot copy-paste. Berubah 5 dari 5: waktu = subuh gelap (bukan siang), cahaya = satu lampu sodium dari atas + biru subuh tipis lewat jendela (bukan god rays siang), staging = Adi + Kang Udin menyelinap mencari bukti (bukan kerumunan menuduh), kamera = sudut baru + macro lembar arisan (bukan S1 wide serambi siang), dressing = sajadah imam tersingkap + lembar sobekan + HP mati) · **Durasi:** 2100f = **70,00 dtk** @ 30fps (ESTIMASI Fase 1 — retime words.json RIIL Fase 2) · **18 line · 155 kata** · **28 shot · 19 beat** · mean shot **2,50 dtk** (band channel 2,5–3,0)
+- **Set:** Musala, subuh gelap (REUSE set Ep1 `adi-dituduh-maling` — HANYA set/geometri/registry/props/rig/light pair; JANGAN reuse script, shot list, blocking, denah/seed, opening-shot copy-paste. Berubah 5 dari 5: waktu = subuh gelap (bukan siang), cahaya = satu lampu sodium dari atas + biru subuh tipis lewat jendela (bukan god rays siang), staging = Adi + Kang Udin menyelinap mencari bukti (bukan kerumunan menuduh), kamera = sudut baru + macro lembar arisan (bukan S1 wide serambi siang), dressing = sajadah imam tersingkap + lembar sobekan + HP mati) · **Durasi:** 2313f = **77,10 dtk** @ 30fps (RIIL retime words.json 2026-12-11, lihat `voice/retime.json`) · **18 line · 155 kata** · **28 shot · 19 beat** · mean shot **2,75 dtk** (band channel 2,5–3,0)
 - **Look:** sodium_vapor_night (satu lampu musala dari ATAS, cahaya turun ke bawah — TIDAK PERNAH dari tanah) + biru subuh tipis lewat jendela atas · **Hook:** cold_dialogue (bisikan Kang Udin) · **Narator:** id_male_doc (v3) · **Ending:** bayangan Bu Ratna di pintu + freeze tiga sosok di bawah satu lampu, 5,0 dtk sunyi
 - **Suara:** narator id_male_doc v3 (8 line), kang_udin id_male_warm v3 (5 line), adi id_male_casual v3 (4 line), bu_ratna id_female_ratna v3 (1 line). Tags audio 7 line: L1 [whispers], L4 [nervous], L7 [whispers], L8 [curious], L10 [gasps], L12 [nervous], L16 [whispers]. Stability 0.5, take 1 only.
 - **Pak RT TIDAK muncul di episode ini** (tidak ada sidang — sidang final HANYA Ep10). **Ayah angkat TIDAK muncul.**
@@ -15,35 +15,35 @@
 
 | Line | Pembawa (voice) | Shot | Detik | Teks (v3, tags hanya yang ditandai) | Kata |
 |------|------|------|-------|--------------------------------------|------|
-| L1 | KANG UDIN (id_male_warm) | S1 | 0,0–3,0 | [whispers] Pelan, Di. Jangan nyalain lampu lain. | 6 |
-| L2 | NARATOR (id_male_doc) | S2–S3 | 3,0–6,2 | Hari ketiga, subuh. Musala gelap, cuma satu lampu nyala. | 9 |
-| L3 | NARATOR (id_male_doc) | S4 | 6,2–9,1 | Tasbih di episode enam tuh huruf apa ya? | 8 |
-| L4 | KANG UDIN (id_male_warm) | S5–S6 | 9,1–13,0 | [nervous] Semalam saya pulang, tapi saya nggak bisa tidur. | 8 |
-| L5 | ADI (id_male_casual) | S7 | 13,0–16,9 | Kang Udin balik nemenin saya. Saya nggak sendirian lagi. | 9 |
-| L6 | NARATOR (id_male_doc) | S8 | 16,9–19,8 | Mereka nyari bukti, sebelum sidang jam tujuh malam. | 8 |
-| L7 | KANG UDIN (id_male_warm) | S9–S10 | 19,8–24,1 | [whispers] Kotak amal udah kosong dari kemarin. Cari yang lain. | 9 |
-| L8 | ADI (id_male_casual) | S11–S12 | 24,1–28,0 | [curious] Kang, lihat! Di bawah sajadah imam, ada kertas nyelip. | 9 |
-| L9 | NARATOR (id_male_doc) | S13–S14 | 28,0–31,6 | Selembar kertas, robek dari buku. Terselip di bawah sajadah. | 9 |
-| L10 | KANG UDIN (id_male_warm) | S15–S16 | 31,6–35,5 | [gasps] Ini... buku arisan. Nama Bu Ratna ada di sini. | 9 |
-| L11 | NARATOR (id_male_doc) | S17 | 35,5–38,0 | Satu lembar sobekan. Nggak ada salinannya. | 6 |
-| L12 | KANG UDIN (id_male_warm) | S18 | 38,0–42,0 | [nervous] Saya foto dulu, biar ada bukti. HP saya... mati. | 9 |
-| L13 | ADI (id_male_casual) | S19–S20 | 42,0–47,2 | Kalau kita bawa, ini bukti. Kalau kita tinggal, dia bisa hilangin. | 11 |
-| L14 | ADI (id_male_casual) | S21 | 47,2–50,2 | Kalian jadi aku, bawa atau tinggal? | 6 |
-| L15 | NARATOR (id_male_doc) | S22–S23 | 50,2–54,5 | Adi melipat lembar itu, masukin ke saku. Sama kayak tasbih kemarin. | 11 |
-| L16 | BU RATNA (id_female_ratna) | S24–S25 | 54,5–57,5 | [whispers] Subuh-subuh... kalian cari apa di musala saya? | 7 |
-| L17 | NARATOR (id_male_doc) | S26 | 57,5–62,5 | Lembar itu di tangan Adi. Bu Ratna berdiri di pintu. Sidang jam tujuh malam. | 14 |
-| L18 | NARATOR (id_male_doc) | S27 | 62,5–65,0 | Menurut kalian, Bu Ratna bakal ngapain duluan? | 7 |
-| — | (sunyi) | S28 | 65,0–70,0 | Freeze tiga sosok di bawah satu lampu, TANPA KATA (5,0 dtk) | 0 |
+| L1 | KANG UDIN (id_male_warm) | S1 | 0,0–3,2 | [whispers] Pelan, Di. Jangan nyalain lampu lain. | 6 |
+| L2 | NARATOR (id_male_doc) | S2–S3 | 3,2–6,7 | Hari ketiga, subuh. Musala gelap, cuma satu lampu nyala. | 9 |
+| L3 | NARATOR (id_male_doc) | S4 | 6,7–9,1 | Tasbih di episode enam tuh huruf apa ya? | 8 |
+| L4 | KANG UDIN (id_male_warm) | S5–S6 | 9,1–12,6 | [nervous] Semalam saya pulang, tapi saya nggak bisa tidur. | 8 |
+| L5 | ADI (id_male_casual) | S7 | 12,6–16,8 | Kang Udin balik nemenin saya. Saya nggak sendirian lagi. | 9 |
+| L6 | NARATOR (id_male_doc) | S8 | 16,8–20,0 | Mereka nyari bukti, sebelum sidang jam tujuh malam. | 8 |
+| L7 | KANG UDIN (id_male_warm) | S9–S10 | 20,0–24,1 | [whispers] Kotak amal udah kosong dari kemarin. Cari yang lain. | 9 |
+| L8 | ADI (id_male_casual) | S11–S12 | 24,1–28,3 | [curious] Kang, lihat! Di bawah sajadah imam, ada kertas nyelip. | 9 |
+| L9 | NARATOR (id_male_doc) | S13–S14 | 28,3–32,3 | Selembar kertas, robek dari buku. Terselip di bawah sajadah. | 9 |
+| L10 | KANG UDIN (id_male_warm) | S15–S16 | 32,3–36,1 | [gasps] Ini... buku arisan. Nama Bu Ratna ada di sini. | 9 |
+| L11 | NARATOR (id_male_doc) | S17 | 36,1–38,9 | Satu lembar sobekan. Nggak ada salinannya. | 6 |
+| L12 | KANG UDIN (id_male_warm) | S18–S20 | 38,9–49,3 | [nervous] Saya foto dulu, biar ada bukti. HP saya... mati. | 9 |
+| L13 | ADI (id_male_casual) | S21–S22 | 49,3–55,0 | Kalau kita bawa, ini bukti. Kalau kita tinggal, dia bisa hilangin. | 11 |
+| L14 | ADI (id_male_casual) | S23 | 55,0–58,2 | Kalian jadi aku, bawa atau tinggal? | 6 |
+| L15 | NARATOR (id_male_doc) | S24 | 58,2–62,5 | Adi melipat lembar itu, masukin ke saku. Sama kayak tasbih kemarin. | 11 |
+| L16 | BU RATNA (id_female_ratna) | S25 | 62,5–65,5 | [whispers] Subuh-subuh... kalian cari apa di musala saya? | 7 |
+| L17 | NARATOR (id_male_doc) | S26 | 65,5–69,8 | Lembar itu di tangan Adi. Bu Ratna berdiri di pintu. Sidang jam tujuh malam. | 14 |
+| L18 | NARATOR (id_male_doc) | S27 | 69,8–72,1 | Menurut kalian, Bu Ratna bakal ngapain duluan? | 7 |
+| — | (sunyi) | S28 | 72,1–77,1 | Freeze tiga sosok di bawah satu lampu, TANPA KATA (5,0 dtk) | 0 |
 
 **Total: 155 kata.** Narator 72 kata, dialog 83 kata.
 
-## Durasi ESTIMASI (Fase 1 — retime words.json RIIL Fase 2)
+## Durasi RIIL (retime words.json 2026-12-11, lihat `voice/retime.json`)
 
-- Narator (72 kata @ ~2,8 kata/dtk, id_male_doc): 25,7 dtk
-- Dialog (83 kata @ ~2,3 kata/dtk, v3 emosional): 36,1 dtk
-- Keheningan visual akhir (freeze + wide, SENGAJA): 5,0 dtk
-- **Total ESTIMASI: 70,00 dtk (2100f)** — dalam band 60–90 dtk serial baru.
-- WPS ESTIMASI: 155 / 70,00 = **2,21** (di bawah gate 2,3 — lihat waiver [ACTING_WPS] di story.ts; voice-only ~2,38 lolos gate; angka FINAL diukur dari words.json RIIL Fase 2).
+- Narator (72 kata, id_male_doc): L2–L3, L6, L9, L11, L15, L17–L18 — tersebar 3,3–72,1 dtk
+- Dialog v3 emosional (83 kata): L1, L4–L5, L7–L8, L10, L12–L14, L16 — L12 "HP saya... mati." meregang 10,17 dtk (kata "mati." saja 4,68 dtk)
+- Keheningan visual akhir (freeze + wide, SENGAJA): 5,0 dtk (f2163–f2313)
+- **Total RIIL: 77,10 dtk (2313f)** — dalam band 60–90 dtk serial baru.
+- WPS RIIL: 155 / 77,10 = **2,01** (di bawah gate 2,3 — lihat waiver [ACTING_WPS] di story.ts; voice-only 2,15 juga di bawah gate; estimasi Fase 1 "voice-only ~2,38 lolos" ternyata salah karena L12 meregang).
 
 ## Rantai but / therefore
 
