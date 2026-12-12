@@ -100,6 +100,12 @@ export function parseOutfits(worldTxt, presets) {
 export function bindSpeakers(worldTxt, speakers, outfitNames) {
   const bound = {};
   for (const sp of speakers) {
+    // Actor-builder call first: mk("hendra", x, z, OUTFIT_HENDRA, {...})
+    // binds exactly. A bare speaker literal may be a staging SHOW list
+    // whose 500-char window reaches ANOTHER actor's outfit (Ep2).
+    const mkRe = new RegExp(`mk\\(\\s*["'\`]${sp}["'\`][^;]{0,200}?\\b(${outfitNames.join("|")})\\b`);
+    const mkHit = worldTxt.match(mkRe);
+    if (mkHit) { bound[sp] = mkHit[1]; continue; }
     const re = new RegExp(`["'\`]${sp}["'\`]`, "g");
     let m;
     while ((m = re.exec(worldTxt))) {
