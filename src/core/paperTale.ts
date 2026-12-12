@@ -13,7 +13,7 @@ import { createAtmosphere, type Impact } from "./paperAtmos";
 import { alignHold, hitStopFrame, paperShake, type CamImpact } from "./paperCamera";
 import { applyPaperMotion, stepped } from "./paperMotion";
 import { PAL } from "./paperStylePack";
-import { buildTaleEnvironment, checkTaleScale, checkTaleWorld, REAL_ADULT_M, recipeHeightOf, type TaleEnv, type TalePlace, type TaleSetPiece } from "./paperTaleWorld";
+import { buildTaleEnvironment, checkTaleScale, checkTaleWorld, REAL_ADULT_M, recipeHeightOf, TALE_WORLD, type TaleEnv, type TalePlace, type TaleSetPiece } from "./paperTaleWorld";
 
 type V3 = [number, number, number];
 export type TaleCastCue = { who: string; pos: V3; yaw: number; action?: string; layer: "front" | "mid"; walk?: [number, number]; walk_m?: number; talking?: boolean; stone?: [number, number] };
@@ -53,6 +53,8 @@ export type TaleDoc = {
   dof_scale?: number;
 };
 export const TALE_DOF_SCALE = 0.35;
+/** framing grammar bands: low / high lens heights (m), the opening must be >= open_wide x the widest later tale shot */
+export const TALE_FRAMING = TALE_WORLD.framing;
 export type TaleIssue = { code: string; msg: string; frame?: number };
 
 const lerp3 = (a: V3, b: V3, u: number) => new THREE.Vector3(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u);
@@ -115,6 +117,24 @@ export function checkTale(t: TaleDoc): TaleIssue[] {
       }
     }
   });
+  // framing grammar (Claude's grid verdict 2026-12-12: every shot was the same eye-level over-the-shoulder, Kirana always
+  // on the left, two witness shots on one camera): no repeated lens, one low or high angle, an establishing opening,
+  // and the trio's arrangement flips at least once
+  const camOf = (s: TaleShot) => { const p = new THREE.Vector3(...s.camera.from.pos), d = new THREE.Vector3(...s.camera.from.look).sub(p).normalize(); return { p, d }; };
+  for (let i = 0; i < (t.shots ?? []).length; i++) for (let j = i + 1; j < t.shots.length; j++) {
+    const a = camOf(t.shots[i]), b = camOf(t.shots[j]);
+    if (a.p.distanceTo(b.p) < 0.5 && THREE.MathUtils.radToDeg(a.d.angleTo(b.d)) < 8) add("TALE_FRAMING_REPEAT", `shots ${t.shots[i].id} and ${t.shots[j].id} use the same lens (${a.p.distanceTo(b.p).toFixed(2)} m, ${THREE.MathUtils.radToDeg(a.d.angleTo(b.d)).toFixed(0)} deg): a repeated frame reads as a loop — FIX: another height / side / distance for the later shot`);
+  }
+  if ((t.shots ?? []).length >= 4) {
+    const ys = t.shots.map((s) => s.camera.from.pos[1]);
+    if (!ys.some((y) => y < TALE_FRAMING.low_y || y > TALE_FRAMING.high_y)) add("TALE_FRAMING_MONOTONE", `every lens stands ${Math.min(...ys).toFixed(1)}-${Math.max(...ys).toFixed(1)} m high: all eye level — FIX: one low angle (< ${TALE_FRAMING.low_y} m, power: the proud / cursed) or high angle (> ${TALE_FRAMING.high_y} m, the opening / the small and pleading)`);
+    const dist = (s: TaleShot) => { const m = s.cast.find((c) => c.layer === "mid"); return m ? new THREE.Vector3(...s.camera.from.pos).distanceTo(new THREE.Vector3(...m.pos)) : 0; };
+    const first = t.shots[0], rest = t.shots.slice(1).filter((s) => s.mode !== "witness").map(dist);
+    if (first.mode !== "witness" && rest.length && dist(first) < Math.max(...rest) * TALE_FRAMING.open_wide) add("TALE_FRAMING_MONOTONE", `the opening shot ${first.id} is not the widest (${dist(first).toFixed(1)} m to the action vs ${Math.max(...rest).toFixed(1)} m later): the place is never established — FIX: open wide / high on the whole set, then cut in`);
+    const side = (s: TaleShot) => { const { p, d } = camOf(s), right = new THREE.Vector3(-d.z, 0, d.x).normalize(), k = s.cast.find((c) => c.who === TALE_HOST_TRIO[0]); return k ? Math.sign(new THREE.Vector3(...k.pos).sub(p).dot(right)) : 0; };
+    const sides = new Set(t.shots.filter((s) => s.mode !== "witness").map(side).filter((x) => x));
+    if (sides.size < 2) add("TALE_FRAMING_MONOTONE", `${TALE_HOST_TRIO[0]} stands on the same side of every tale / narration frame — FIX: flip the trio's arrangement in at least one shot (a new eyeline, not a template)`);
+  }
   for (const m of TALE_MODES) if (!t.shots.some((s) => s.mode === m)) add("TALE_MODE_MONOTONE", `no "${m}" shot — FIX: the tale alternates the tale acting, the trio reacting and Kancil narrating`);
   return out;
 }
@@ -457,7 +477,7 @@ export function probeTale(world: TaleWorld, tale: TaleDoc, bands: TaleBands = TA
     for (let y = 0; y < gy; y++) for (let x = 0; x < gx; x++) {
       ray.setFromCamera(new THREE.Vector2(((x + 0.5) / gx) * 2 - 1, ((y + 0.5) / gy) * 2 - 1), cam);
       const hit = ray.intersectObjects(meshes, false)[0];
-      if (!hit || bare(hit.object)) { empty++; const k = hit ? hit.object.name : "miss"; why[k] = (why[k] ?? 0) + 1; band[y]++; }
+      if (!hit || bare(hit.object)) { empty++; const k = hit ? `${hit.object.name}@z${Math.round(hit.point.z / 3) * 3}` : "miss"; why[k] = (why[k] ?? 0) + 1; band[y]++; }
     }
     const share = empty / (gx * gy);
     // the land's far edge: per column, the first thing above the ground / sand must not be the bare sky (the sea's own

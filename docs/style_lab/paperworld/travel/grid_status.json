@@ -53,6 +53,71 @@
         "T-A camera always behind the plane (map views tried: camera jump / hero cropped / depth fail, reverted, engine support kept)",
         "T-C still fixture C (round E)"
       ]
+    },
+    {
+      "round": "R3-TC1",
+      "date": "2026-12-12",
+      "run": "48960313877",
+      "board": "docs/style_lab/paperworld/sweeps/R3_tale_malin.json",
+      "code": "32c7f8f",
+      "judge": "claude",
+      "verdict": "fail",
+      "fixed": [],
+      "still_failing": [
+        "name tags 3.5 % tall unreadable",
+        "frames 69 % empty (media gate)",
+        "Welenreng tree too near",
+        "Sawerigading face dark"
+      ]
+    },
+    {
+      "round": "R3-TC2",
+      "date": "2026-12-12",
+      "run": "48966834046",
+      "board": "docs/style_lab/paperworld/sweeps/R3_tale_malin.json",
+      "code": "19ed10b",
+      "judge": "claude",
+      "verdict": "partial",
+      "fixed": [
+        "tags readable",
+        "witness shots show the trio's faces",
+        "modes read differently"
+      ],
+      "still_failing": [
+        "rock scatter = stepped pyramids",
+        "empty sky",
+        "Sawerigading magis purple / tebang dark",
+        "milky blacks 1.53x",
+        "blurred Kirana back"
+      ]
+    },
+    {
+      "round": "R3-TC3",
+      "date": "2026-12-12",
+      "run": "48968347050",
+      "board": "docs/style_lab/paperworld/sweeps/R3_tale_malin.json",
+      "code": "c562288",
+      "judge": "user+claude",
+      "verdict": "fail",
+      "fixed": [
+        "milky blacks",
+        "smoke curls on the beach gone"
+      ],
+      "still_failing": [
+        "USER: mountains / props at impossible sizes (no real-world ratio)",
+        "USER: land edge bare, floating slab in the sky",
+        "USER: props ignore geography (rice plots on a beach)",
+        "USER: flat ground",
+        "USER: no logical light rays",
+        "CLAUDE: palms 0.4x real, Mande's house 2 m on the waterline, ship 0.26x",
+        "CLAUDE: Welenreng tree in the sea, mountain 70 m in front of the lens",
+        "CLAUDE: every tale shot the same eye-level over-the-shoulder, Kirana always left; witness shots 3 and 6 one camera",
+        "CLAUDE: sun direction turned with the lens (camera-relative key)",
+        "CLAUDE: heroik mood god-rays pinned to the camera = brown curtains",
+        "CLAUDE: dead sea (no foam / birds / motion)",
+        "CLAUDE: media empty 0.526"
+      ],
+      "fix_plan": "paperTaleWorld.ts (88da105): real-size table + biomes + horizon rings + layered ground + world sun + rays + ambience; framing grammar gate"
     }
   ]
 }

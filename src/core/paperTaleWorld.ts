@@ -29,7 +29,9 @@ export type TaleBiome = {
   bands: Band[];
   allow: Record<string, string[]>;
   fill: Fill[];
-  tufts: { zones: string[]; per_m2: Record<string, number>; h: [number, number] };
+  tufts: { zones: string[]; per_m2: Record<string, number>; h: [number, number]; blades?: number; width?: number };
+  /** low creeping ground cover (katang-katang on the sand, clover on the grass): clumps of round paper leaves */
+  creepers?: { zones: string[]; per_m2: Record<string, number>; leaf: string; leaf_dark: string };
   horizon: Ring[];
   ambience: { gulls?: number; foam?: boolean; sway?: number; dragonflies?: number };
 };
@@ -40,6 +42,7 @@ export type TaleWorldDoc = {
   rays: { count: number; len: number; width: [number, number]; opacity: number; max_off_deg: number };
   gull: { span: number; color: string; tip: string; alt: [number, number]; radius: [number, number] };
   dragonfly: { span: number; color: string; alt: [number, number] };
+  framing: { low_y: number; high_y: number; open_wide: number };
 };
 export const TALE_WORLD = WORLD as unknown as TaleWorldDoc;
 /** a real adult, metres: the tale's own adults set the world's metres per real metre */
@@ -188,7 +191,7 @@ export function buildTaleEnvironment(kit: PaperKit, place: TalePlace, ratio: num
   }
   // ---------------------------------------------------------------- tufts: upright paper grass blades (instanced per 10 m cell)
   {
-    const blade = new THREE.ShapeGeometry(polygon([[-0.05, 0], [0.05, 0], [0.012, 1], [-0.012, 1]]));
+    const bw = (b.tufts.width ?? 0.1) / 2, blade = new THREE.ShapeGeometry(polygon([[-bw, 0], [bw, 0], [bw * 0.25, 1], [-bw * 0.25, 1]]));
     const cells = new Map<string, THREE.Matrix4[]>();
     const cellCol = new Map<string, THREE.Color[]>();
     for (const zone of b.tufts.zones) {
@@ -199,10 +202,28 @@ export function buildTaleEnvironment(kit: PaperKit, place: TalePlace, ratio: num
         if (keepClear.some((c) => (c.x - x) ** 2 + (c.z - z) ** 2 < (c.r * 0.6) ** 2)) continue;
         const h = b.tufts.h[0] + (b.tufts.h[1] - b.tufts.h[0]) * r();
         const key = `${Math.floor(x / 10)}:${Math.floor(z / 10)}`;
-        for (let bl = 0; bl < 3; bl++) {
-          const m = new THREE.Matrix4().compose(new THREE.Vector3(x + (r() - 0.5) * 0.12, topY, z + (r() - 0.5) * 0.12), new THREE.Quaternion().setFromEuler(new THREE.Euler((r() - 0.5) * 0.5, r() * Math.PI, (bl - 1) * 0.35)), new THREE.Vector3(1, h * (0.7 + 0.5 * r()), 1));
+        const nb = b.tufts.blades ?? 3;
+        for (let bl = 0; bl < nb; bl++) {
+          const m = new THREE.Matrix4().compose(new THREE.Vector3(x + (r() - 0.5) * 0.2, topY, z + (r() - 0.5) * 0.2), new THREE.Quaternion().setFromEuler(new THREE.Euler((r() - 0.5) * 0.5, r() * Math.PI, (bl - (nb - 1) / 2) * (0.9 / nb))), new THREE.Vector3(1, h * (0.7 + 0.5 * r()), 1));
           (cells.get(key) ?? cells.set(key, []).get(key)!).push(m);
           (cellCol.get(key) ?? cellCol.set(key, []).get(key)!).push(lerpC(b.ground.grass ?? b.ground.base, b.ground.grass_dark ?? b.ground.base, 0.2 + 0.7 * r()));
+        }
+      }
+    }
+    if (b.creepers) {
+      const C = b.creepers;
+      for (const zone of C.zones) {
+        const [z0, z1] = zoneRange(zone), zMax = Math.min(z1, z0 + 30), n = Math.round((C.per_m2[zone] ?? 0) * (zMax - z0) * 50);
+        for (let k = 0; k < n; k++) {
+          const cx = (r() - 0.5) * 50, cz = z0 + (zMax - z0) * r();
+          if (keepClear.some((c) => (c.x - cx) ** 2 + (c.z - cz) ** 2 < (c.r * 0.6) ** 2)) continue;
+          const key = `c${Math.floor(cx / 10)}:${Math.floor(cz / 10)}`, leaves = 8 + Math.floor(r() * 8), sz = 0.6 + r() * 0.8;
+          for (let l = 0; l < leaves; l++) {
+            const a = r() * Math.PI * 2, d = r() * 0.45 * sz;
+            const m = new THREE.Matrix4().compose(new THREE.Vector3(cx + Math.cos(a) * d, topY + 0.01, cz + Math.sin(a) * d), new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2 + (r() - 0.5) * 0.9, 0, r() * Math.PI * 2)), new THREE.Vector3(0.9 * sz, 0.12 * sz, 1));
+            (cells.get(key) ?? cells.set(key, []).get(key)!).push(m);
+            (cellCol.get(key) ?? cellCol.set(key, []).get(key)!).push(lerpC(C.leaf, C.leaf_dark, r()));
+          }
         }
       }
     }

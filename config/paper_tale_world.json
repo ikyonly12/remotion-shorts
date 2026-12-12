@@ -1,91 +1,511 @@
 {
   "_doc": "T-C tale WORLD rules (user 2026-12-12 grid review), read by src/core/paperTaleWorld.ts and gated by scripts/qa_paper_tale.mjs. scale = real-world heights (m) of every recipe: a placed piece's height (recipe bbox x scale) must be paper_band x real (the paper world is stylised, not shrunk); far_only pieces (mountains, far trees) exist only as horizon silhouettes sized by their angular height; sky_only pieces float above sky_min_y. biomes = where things grow / stand by GEOGRAPHY: ground bands measured inland from the shoreline (s = z - shore_z, the sea is on -z), each band lists the recipes allowed in it; fill = the seeded dressing the engine strews by itself (kept off the stage and the lens' sightlines); horizon = silhouette rings (real height + real distance -> angular size) so the land never ends in mid-air; ambience = life that belongs to the place. A new place = a new biome here, never code.",
   "scale": {
-    "paper_band": [0.6, 1.5],
+    "paper_band": [
+      0.6,
+      1.5
+    ],
     "myth_max": 3.0,
     "sky_min_y": 6,
     "real_h": {
-      "rumah_gadang": 13, "joglo": 9, "tongkonan": 12, "honai": 4, "rumah_betang": 8, "pura_meru": 14, "candi": 20,
-      "rumah_panggung_melayu": 8, "lumbung_sasak": 6, "keraton_terbuka": 7,
-      "pinisi": 28, "jukung": 5, "kelapa": 16, "pisang": 4, "bambu": 12, "beringin": 22, "padi": 1.0, "batu": 1.2,
-      "ombak": 1.0, "kerbau": 1.5, "api_unggun": 1.0, "asap": 3
+      "rumah_gadang": 13,
+      "joglo": 9,
+      "tongkonan": 12,
+      "honai": 4,
+      "rumah_betang": 8,
+      "pura_meru": 14,
+      "candi": 20,
+      "rumah_panggung_melayu": 8,
+      "lumbung_sasak": 6,
+      "keraton_terbuka": 7,
+      "pinisi": 28,
+      "jukung": 5,
+      "kelapa": 16,
+      "pisang": 4,
+      "bambu": 12,
+      "beringin": 22,
+      "padi": 1.0,
+      "batu": 1.2,
+      "ombak": 1.0,
+      "kerbau": 1.5,
+      "api_unggun": 1.0,
+      "asap": 3
     },
-    "far_only": ["gunung_api", "pohon_jauh"],
-    "sky_only": ["awan"]
+    "far_only": [
+      "gunung_api",
+      "pohon_jauh"
+    ],
+    "sky_only": [
+      "awan"
+    ]
   },
   "biomes": {
     "pesisir": {
       "label": "pantai berpasir (pesisir barat Sumatra): garis air, pasir, belakang pantai berumput",
-      "ground": { "base": "#9aa265", "wet": "#b49c74", "dry": "#e0cc9e", "grass": "#93a05e", "grass_dark": "#6c7a43", "edge": "#7a6a4c" },
-      "sea": { "near": "#4f93aa", "far": "#86b7c4", "foam": "#f3eee0" },
-      "sky": { "horizon": "#f2e7cf", "zenith": "#93bfd4" },
+      "ground": {
+        "base": "#9aa265",
+        "wet": "#b49c74",
+        "dry": "#e0cc9e",
+        "grass": "#93a05e",
+        "grass_dark": "#6c7a43",
+        "edge": "#7a6a4c"
+      },
+      "sea": {
+        "near": "#4f93aa",
+        "far": "#86b7c4",
+        "foam": "#f3eee0"
+      },
+      "sky": {
+        "horizon": "#f2e7cf",
+        "zenith": "#93bfd4"
+      },
       "bands": [
-        { "zone": "waterline", "from": -1.2, "to": 1.6, "ground": "wet" },
-        { "zone": "beach", "from": 1.6, "to": 9.5, "ground": "dry" },
-        { "zone": "backshore", "from": 9.5, "to": 70, "ground": "grass" }
+        {
+          "zone": "waterline",
+          "from": -1.2,
+          "to": 1.6,
+          "ground": "wet"
+        },
+        {
+          "zone": "beach",
+          "from": 1.6,
+          "to": 9.5,
+          "ground": "dry"
+        },
+        {
+          "zone": "backshore",
+          "from": 9.5,
+          "to": 70,
+          "ground": "grass"
+        }
       ],
       "allow": {
-        "sea": ["pinisi", "jukung", "ombak"],
-        "waterline": ["jukung", "ombak", "batu"],
-        "beach": ["kelapa", "batu", "jukung", "api_unggun"],
-        "backshore": ["kelapa", "pisang", "batu", "bambu", "rumah_gadang", "rumah_panggung_melayu", "lumbung_sasak", "kerbau", "beringin"]
+        "sea": [
+          "pinisi",
+          "jukung",
+          "ombak"
+        ],
+        "waterline": [
+          "jukung",
+          "ombak",
+          "batu"
+        ],
+        "beach": [
+          "kelapa",
+          "batu",
+          "jukung",
+          "api_unggun"
+        ],
+        "backshore": [
+          "kelapa",
+          "pisang",
+          "batu",
+          "bambu",
+          "rumah_gadang",
+          "rumah_panggung_melayu",
+          "lumbung_sasak",
+          "kerbau",
+          "beringin"
+        ]
       },
       "fill": [
-        { "recipe": "kelapa", "zone": "beach", "per_100m2": 0.35, "real": [0.8, 1.05], "r": 2.6, "motion": "sway" },
-        { "recipe": "kelapa", "zone": "backshore", "per_100m2": 0.5, "real": [0.75, 1.0], "r": 2.8, "motion": "sway" },
-        { "recipe": "pisang", "zone": "backshore", "per_100m2": 0.45, "real": [0.75, 1.0], "r": 1.8, "motion": "sway" },
-        { "recipe": "batu", "zone": "waterline", "per_100m2": 0.6, "real": [0.7, 1.3], "r": 1.4 },
-        { "recipe": "jukung", "zone": "waterline", "per_100m2": 0.12, "real": [0.85, 1.0], "r": 3.5 }
+        {
+          "recipe": "kelapa",
+          "zone": "beach",
+          "per_100m2": 0.35,
+          "real": [
+            0.8,
+            1.05
+          ],
+          "r": 2.6,
+          "motion": "sway"
+        },
+        {
+          "recipe": "kelapa",
+          "zone": "backshore",
+          "per_100m2": 0.5,
+          "real": [
+            0.75,
+            1.0
+          ],
+          "r": 2.8,
+          "motion": "sway"
+        },
+        {
+          "recipe": "pisang",
+          "zone": "backshore",
+          "per_100m2": 0.45,
+          "real": [
+            0.75,
+            1.0
+          ],
+          "r": 1.8,
+          "motion": "sway"
+        },
+        {
+          "recipe": "batu",
+          "zone": "waterline",
+          "per_100m2": 0.6,
+          "real": [
+            0.7,
+            1.3
+          ],
+          "r": 1.4
+        },
+        {
+          "recipe": "jukung",
+          "zone": "waterline",
+          "per_100m2": 0.12,
+          "real": [
+            0.85,
+            1.0
+          ],
+          "r": 3.5
+        },
+        {
+          "recipe": "jukung",
+          "zone": "beach",
+          "per_100m2": 0.12,
+          "real": [
+            0.85,
+            1.0
+          ],
+          "r": 3.2
+        },
+        {
+          "recipe": "batu",
+          "zone": "beach",
+          "per_100m2": 0.3,
+          "real": [
+            0.6,
+            1.2
+          ],
+          "r": 1.2
+        }
       ],
-      "tufts": { "zones": ["backshore", "beach"], "per_m2": { "backshore": 1.6, "beach": 0.25 }, "h": [0.18, 0.42] },
+      "tufts": {
+        "zones": [
+          "backshore",
+          "beach"
+        ],
+        "per_m2": {
+          "backshore": 3.5,
+          "beach": 0.9
+        },
+        "h": [
+          0.25,
+          0.6
+        ],
+        "blades": 5,
+        "width": 0.14
+      },
       "horizon": [
-        { "kind": "treeline", "real_h": 20, "real_dist": 500, "jag": 0.5, "land": true },
-        { "kind": "hills", "real_h": 450, "real_dist": 7000, "jag": 0.25, "land": true },
-        { "kind": "mountains", "real_h": 2400, "real_dist": 40000, "jag": 0.35, "land": true },
-        { "kind": "headland", "real_h": 120, "real_dist": 4000, "jag": 0.3, "land": false, "az": [205, 240] }
+        {
+          "kind": "treeline",
+          "real_h": 20,
+          "real_dist": 500,
+          "jag": 0.5,
+          "land": true
+        },
+        {
+          "kind": "hills",
+          "real_h": 450,
+          "real_dist": 7000,
+          "jag": 0.25,
+          "land": true
+        },
+        {
+          "kind": "mountains",
+          "real_h": 2400,
+          "real_dist": 40000,
+          "jag": 0.35,
+          "land": true
+        },
+        {
+          "kind": "headland",
+          "real_h": 120,
+          "real_dist": 4000,
+          "jag": 0.3,
+          "land": false,
+          "az": [
+            205,
+            240
+          ]
+        }
       ],
-      "ambience": { "gulls": 6, "foam": true, "sway": 1.0 }
+      "ambience": {
+        "gulls": 6,
+        "foam": true,
+        "sway": 1.0
+      },
+      "creepers": {
+        "zones": [
+          "beach",
+          "backshore"
+        ],
+        "per_m2": {
+          "beach": 0.35,
+          "backshore": 0.25
+        },
+        "leaf": "#5f8a48",
+        "leaf_dark": "#3f6634"
+      }
     },
     "pesisir_sawah": {
       "label": "pesisir teluk dengan kampung dan sawah di belakangnya (Luwu, Teluk Bone)",
-      "ground": { "base": "#8fa25c", "wet": "#a99772", "dry": "#d9c99a", "grass": "#8ea35c", "grass_dark": "#647a3e", "sawah": "#7f9c4c", "dike": "#8a7650", "edge": "#6e5e42" },
-      "sea": { "near": "#3f8c8a", "far": "#7fb2ad", "foam": "#f1ede0" },
-      "sky": { "horizon": "#efe4c8", "zenith": "#8db7c9" },
+      "ground": {
+        "base": "#8fa25c",
+        "wet": "#a99772",
+        "dry": "#d9c99a",
+        "grass": "#8ea35c",
+        "grass_dark": "#647a3e",
+        "sawah": "#7f9c4c",
+        "dike": "#8a7650",
+        "edge": "#6e5e42"
+      },
+      "sea": {
+        "near": "#3f8c8a",
+        "far": "#7fb2ad",
+        "foam": "#f1ede0"
+      },
+      "sky": {
+        "horizon": "#efe4c8",
+        "zenith": "#8db7c9"
+      },
       "bands": [
-        { "zone": "waterline", "from": -1.0, "to": 1.4, "ground": "wet" },
-        { "zone": "beach", "from": 1.4, "to": 4.5, "ground": "dry" },
-        { "zone": "village", "from": 4.5, "to": 17, "ground": "grass" },
-        { "zone": "sawah", "from": 17, "to": 70, "ground": "sawah" }
+        {
+          "zone": "waterline",
+          "from": -1.0,
+          "to": 1.4,
+          "ground": "wet"
+        },
+        {
+          "zone": "beach",
+          "from": 1.4,
+          "to": 4.5,
+          "ground": "dry"
+        },
+        {
+          "zone": "village",
+          "from": 4.5,
+          "to": 17,
+          "ground": "grass"
+        },
+        {
+          "zone": "sawah",
+          "from": 17,
+          "to": 70,
+          "ground": "sawah"
+        }
       ],
       "allow": {
-        "sea": ["pinisi", "jukung", "ombak"],
-        "waterline": ["jukung", "ombak", "batu"],
-        "beach": ["kelapa", "jukung", "batu"],
-        "village": ["kelapa", "pisang", "bambu", "beringin", "rumah_panggung_melayu", "lumbung_sasak", "kerbau", "batu"],
-        "sawah": ["padi", "kerbau", "bambu", "lumbung_sasak"]
+        "sea": [
+          "pinisi",
+          "jukung",
+          "ombak"
+        ],
+        "waterline": [
+          "jukung",
+          "ombak",
+          "batu"
+        ],
+        "beach": [
+          "kelapa",
+          "jukung",
+          "batu"
+        ],
+        "village": [
+          "kelapa",
+          "pisang",
+          "bambu",
+          "beringin",
+          "rumah_panggung_melayu",
+          "lumbung_sasak",
+          "kerbau",
+          "batu"
+        ],
+        "sawah": [
+          "padi",
+          "kerbau",
+          "bambu",
+          "lumbung_sasak"
+        ]
       },
       "fill": [
-        { "recipe": "kelapa", "zone": "beach", "per_100m2": 0.4, "real": [0.8, 1.0], "r": 2.6, "motion": "sway" },
-        { "recipe": "pisang", "zone": "village", "per_100m2": 0.5, "real": [0.75, 1.0], "r": 1.8, "motion": "sway" },
-        { "recipe": "bambu", "zone": "village", "per_100m2": 0.2, "real": [0.7, 0.9], "r": 2.4, "motion": "sway" },
-        { "recipe": "padi", "zone": "sawah", "per_100m2": 4.0, "real": [0.8, 1.0], "r": 1.5, "motion": "sway" },
-        { "recipe": "batu", "zone": "waterline", "per_100m2": 0.4, "real": [0.7, 1.2], "r": 1.4 }
+        {
+          "recipe": "kelapa",
+          "zone": "beach",
+          "per_100m2": 0.4,
+          "real": [
+            0.8,
+            1.0
+          ],
+          "r": 2.6,
+          "motion": "sway"
+        },
+        {
+          "recipe": "pisang",
+          "zone": "village",
+          "per_100m2": 0.5,
+          "real": [
+            0.75,
+            1.0
+          ],
+          "r": 1.8,
+          "motion": "sway"
+        },
+        {
+          "recipe": "bambu",
+          "zone": "village",
+          "per_100m2": 0.2,
+          "real": [
+            0.7,
+            0.9
+          ],
+          "r": 2.4,
+          "motion": "sway"
+        },
+        {
+          "recipe": "padi",
+          "zone": "sawah",
+          "per_100m2": 4.0,
+          "real": [
+            0.8,
+            1.0
+          ],
+          "r": 1.5,
+          "motion": "sway"
+        },
+        {
+          "recipe": "batu",
+          "zone": "waterline",
+          "per_100m2": 0.4,
+          "real": [
+            0.7,
+            1.2
+          ],
+          "r": 1.4
+        }
       ],
-      "tufts": { "zones": ["village", "beach"], "per_m2": { "village": 1.8, "beach": 0.2 }, "h": [0.18, 0.4] },
+      "tufts": {
+        "zones": [
+          "village",
+          "beach"
+        ],
+        "per_m2": {
+          "village": 3.5,
+          "beach": 0.8
+        },
+        "h": [
+          0.25,
+          0.6
+        ],
+        "blades": 5,
+        "width": 0.14
+      },
       "horizon": [
-        { "kind": "treeline", "real_h": 18, "real_dist": 450, "jag": 0.5, "land": true },
-        { "kind": "hills", "real_h": 600, "real_dist": 8000, "jag": 0.3, "land": true },
-        { "kind": "mountains", "real_h": 3000, "real_dist": 45000, "jag": 0.4, "land": true },
-        { "kind": "headland", "real_h": 200, "real_dist": 9000, "jag": 0.3, "land": false, "az": [150, 200] }
+        {
+          "kind": "treeline",
+          "real_h": 18,
+          "real_dist": 450,
+          "jag": 0.5,
+          "land": true
+        },
+        {
+          "kind": "hills",
+          "real_h": 600,
+          "real_dist": 8000,
+          "jag": 0.3,
+          "land": true
+        },
+        {
+          "kind": "mountains",
+          "real_h": 3000,
+          "real_dist": 45000,
+          "jag": 0.4,
+          "land": true
+        },
+        {
+          "kind": "headland",
+          "real_h": 200,
+          "real_dist": 9000,
+          "jag": 0.3,
+          "land": false,
+          "az": [
+            150,
+            200
+          ]
+        }
       ],
-      "ambience": { "gulls": 3, "foam": true, "sway": 1.0, "dragonflies": 4 }
+      "ambience": {
+        "gulls": 3,
+        "foam": true,
+        "sway": 1.0,
+        "dragonflies": 4
+      },
+      "creepers": {
+        "zones": [
+          "beach",
+          "village"
+        ],
+        "per_m2": {
+          "beach": 0.3,
+          "village": 0.3
+        },
+        "leaf": "#6a9450",
+        "leaf_dark": "#45703a"
+      }
     }
   },
   "horizon": {
     "_doc": "rings drawn at radius r_base + i x r_step (inside the sky wall); a ring's height = r x tan(atan(real_h / real_dist)) x exaggeration (paper staging: far shapes read a little taller), tinted from the ground's grass_dark toward the sky's horizon colour by aerial perspective (haze per layer)",
-    "r_base": 44, "r_step": 4, "exaggeration": 2.2, "haze": [0.25, 0.5, 0.68, 0.45], "sea_open_deg": 50
+    "r_base": 44,
+    "r_step": 4,
+    "exaggeration": 2.2,
+    "haze": [
+      0.25,
+      0.5,
+      0.68,
+      0.45
+    ],
+    "sea_open_deg": 50
   },
-  "rays": { "_doc": "sun rays: translucent paper strips along the mood's key light, only when the sun stands in front of the lens (back / side light); strength x the mood energy", "count": 7, "len": 16, "width": [0.5, 1.3], "opacity": 0.16, "max_off_deg": 110 },
-  "gull": { "span": 0.9, "color": "#f4f1ea", "tip": "#3a3a3a", "alt": [5, 10], "radius": [6, 16] },
-  "dragonfly": { "span": 0.12, "color": "#3f7f9a", "alt": [0.5, 1.6] }
+  "rays": {
+    "_doc": "sun rays: translucent paper strips along the mood's key light, only when the sun stands in front of the lens (back / side light); strength x the mood energy",
+    "count": 7,
+    "len": 16,
+    "width": [
+      0.5,
+      1.3
+    ],
+    "opacity": 0.16,
+    "max_off_deg": 110
+  },
+  "gull": {
+    "span": 0.9,
+    "color": "#f4f1ea",
+    "tip": "#3a3a3a",
+    "alt": [
+      5,
+      10
+    ],
+    "radius": [
+      6,
+      16
+    ]
+  },
+  "dragonfly": {
+    "span": 0.12,
+    "color": "#3f7f9a",
+    "alt": [
+      0.5,
+      1.6
+    ]
+  },
+  "framing": {
+    "_doc": "T-C framing grammar (paperTale checkTale [TALE_FRAMING_*]): lens heights (m) below low_y / above high_y count as a low / high angle; the opening shot must be >= open_wide x the widest later tale shot (establishing)",
+    "low_y": 0.75,
+    "high_y": 1.9,
+    "open_wide": 1.15
+  }
 }
