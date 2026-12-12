@@ -361,7 +361,11 @@ export function createCapJempolYangDitolakWorld(): StoryWorld {
       mode: "stand", y: 0, groundY: 0, scale: 0.92,
     }));
     if (show("hendra")) actors.push(mk("hendra", POS.hendra[0], POS.hendra[2], OUTFIT_HENDRA, {
-      steps: [{ afterSec: 0, pose: shotId >= 18 ? "two_hand_hold" : "point", expr: shotId === 19 ? "shock" : "stern" }],
+      // S19 L13 panik cap di buku bukan surat: hands_up_shock +
+      // expr shock, surat grip tangan kanan ikut terangkat (weld
+      // 2D, nol floating); S18/S20+ balik two_hand_hold supaya
+      // punchline two-shot Emak+Hendra+buku tetap tenang terbaca.
+      steps: [{ afterSec: 0, pose: shotId === 19 ? "hands_up_shock" : shotId >= 18 ? "two_hand_hold" : "point", expr: shotId === 19 ? "shock" : "stern" }],
       prop: shotId >= 18 ? (SURAT_PROP as never) : null, propHand: "right",
       lip: lipSyncAt(t, WORDS, "hendra"), facing: "front",
       mode: "stand", y: 0, groundY: 0, scale: 1,

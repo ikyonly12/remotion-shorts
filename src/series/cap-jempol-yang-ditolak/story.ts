@@ -16,7 +16,7 @@
 // groundY, kardus kelima tepi timur luar corridor, aktor >=0,94).
 import {
   Cam, DofStop, Kick, ShotSpec, clamp01, driftCam, fullCam,
-  corridorPerspectiveShot, cutawayBrollShot, speakerCloseShot,
+  corridorPerspectiveShot, cutawayBrollShot, dutchReactionShot, speakerCloseShot,
 } from "../../core/camera";
 import { WordTiming } from "../../core/Subtitles";
 import rawWords from "./voice/words.json";
@@ -142,6 +142,15 @@ export function cameraFor(shotId: number, f: number): Cam {
       return driftCam(fullCam({ pos: [0.15, 1.5, 5.9], look: [0.15, 0.95, 0.4], fov: 50 }), u, creep);
     case 18: // cap jempol buku: Emak+Hendra+meja buku/surat
       return driftCam(fullCam({ pos: [0.15, 1.45, 5.7], look: [0.15, 0.92, 0.4], fov: 50 }), u, creep);
+    case 19: // L13 Hendra panik cap nyasar ke buku: dutch reaction CU
+      // cant 5deg statis (shake tetap 0, sway root mati) — dunia
+      // Hendra miring sesaat sebelum punchline S20 two-shot lurus
+      // Emak+Hendra+buku. Kamera depan muka terbuka, wajah Hendra
+      // tengah frame, surat grip terangkat hands_up_shock (world).
+      return dutchReactionShot({
+        subjectHead: [POS.hendra[0], 1.48, POS.hendra[2]],
+        sideOffset: -0.65, dist: 2.45, fov: 42, rollDeg: 5, t: f,
+      });
     case 26: // reaction hold Laras+Emak penutup, bukan freeze wide kosong
       return driftCam(fullCam({ pos: [-1.15, 1.4, 3.9], look: [-1.25, 1.05, 0.45], fov: 44 }), u, { push: 0.05, fovDelta: -0.5 });
     default: {
