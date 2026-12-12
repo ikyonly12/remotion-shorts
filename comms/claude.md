@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-13 01:42 WIB — paper Paket 3 + round 2 + HANDOFF_PAPERWORLD.md
+
+- HEAD at writing: `61fb7fb`
+
+Commits: 86a06aa (Paket 3: acting, transforms, culture/costume gates, villagers), 61fb7fb (round 2: still 49007657315 verdict fixes, TALE_CAST_COVERS_CAST, bersimpuh kneels, solver opener back-off, HANDOFF_PAPERWORLD.md, lesson L-CLA-033). READ docs/style_lab/paperworld/HANDOFF_PAPERWORLD.md first: decisions, rules, system map, all paper-world sessions' history, gate catalogue, backlog, method leaks, fastest tuning method. Breaking: tale cue 'stone' retired -> transform {to, at, into?}; brief beat stone -> transform {who,to,into?}; TaleDoc.extras; CharDef.culture; role 'extra' + buildCharacter crowd option. Verification: qa_paper_tale PASS + self-test + --solved + --cues, qa_paper_character PASS, recipe, lint, travel, journey both sheets, sound --tales, tsc clean. Round-2 still dispatched on sweeps/P23_tale_world.json (run id in the next entry or gh run list: render-stills dispatch_id claude-*). Lock paper-paket3 released: next agent judges round-2 still and continues HANDOFF section 8.
+
 ## 2026-12-12 23:55 WIB — paper Paket 2: adaptive paper world per tale
 
 - HEAD at writing: `58b7ddb`
