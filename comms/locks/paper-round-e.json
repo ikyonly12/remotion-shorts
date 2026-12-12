@@ -1,0 +1,17 @@
+{
+  "area": "paper-round-e",
+  "owner": "claude",
+  "paths": [
+    "src/core/paperTale.ts",
+    "src/lab/paperworld/tales",
+    "src/lab/paperworld/taleProbe.ts",
+    "src/lab/paperworld/PaperLab.tsx",
+    "src/core/paperCharacter.ts",
+    "config/paper_characters.json",
+    "src/core/paperJourney.ts",
+    "scripts/qa_paper_tale.mjs"
+  ],
+  "since": "2026-12-12T09:08:04Z",
+  "expires": "2026-12-14T09:08:04Z",
+  "note": "round E: T-C tale stage (Malin pilot, Nicomeetssiren style)"
+}
