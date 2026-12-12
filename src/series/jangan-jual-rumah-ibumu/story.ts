@@ -16,7 +16,7 @@
 // tanah, mukena grip lalu lemari support, teh tikar/meja).
 import {
   Cam, DofStop, Kick, ShotSpec, clamp01, driftCam, fullCam,
-  speakerCloseShot,
+  corridorPerspectiveShot, cutawayBrollShot, macroInsertShot, speakerCloseShot,
 } from "../../core/camera";
 import { WordTiming } from "../../core/Subtitles";
 import rawWords from "./voice/words.json";
@@ -141,11 +141,11 @@ export function cameraFor(shotId: number, f: number): Cam {
   const creep = { push: 0.08, fovDelta: -0.5 };
   switch (shotId) {
     case 1: case 3: case 27: // wide halaman tikar arc + Emak kursi tengah
-      return driftCam(fullCam({ pos: [0.3, 2.0, 7.2], look: [0, 0.85, 0.2], fov: 50 }), u, creep);
+      return driftCam(fullCam(corridorPerspectiveShot({ target: [0, 0.85, 0.2], posOffset: [0.3, 1.15, 7.0], fov: 50 })), u, creep);
     case 6: // macro buku posyandu support meja + surat sisi berlawanan
-      return driftCam(fullCam({ pos: [-1.7, 1.2, 2.7], look: [-1.8, 0.6, 1.28], fov: 36 }), u, creep);
+      return driftCam(fullCam(macroInsertShot({ target: [-1.8, 0.6, 1.28], offset: [0.1, 0.6, 1.42], fov: 36 })), u, creep);
     case 31: // macro sandal Mint bawah kursi Emak
-      return driftCam(fullCam({ pos: [0.85, 0.55, 1.35], look: [0.1, 0.06, -0.1], fov: 36 }), u, creep);
+      return cutawayBrollShot({ center: [0.1, -0.39, -0.1], radius: Math.hypot(0.75, 1.45), height: 0.94, arcStartRad: Math.atan2(0.75, 1.45), arcEndRad: Math.atan2(0.75, 1.45), fov: 37, progress: u });
     case 33: // macro ayat QS Al-Isra 23 tahan 4,2 dtk setelah konflik
       return driftCam(fullCam({ pos: [0.2, 1.85, 0.4], look: [POS.ayat[0], 1.85, POS.ayat[2]], fov: 38 }), u, { push: 0.03, fovDelta: -0.5 });
     case 34: // macro lemari mukena support rak freeze penutup

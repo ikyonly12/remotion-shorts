@@ -333,7 +333,7 @@ export function createVotingDiBalaiWargaWorld(): StoryWorld {
       mode: "stand", y: 0, groundY: 0, scale: 1,
     }));
     if (show("pak_rt")) actors.push(mk("pak_rt", POS.pak_rt[0], POS.pak_rt[2], OUTFIT_PAK_RT, {
-      steps: [{ afterSec: 0, pose: "idle", expr: "stern" }],
+      steps: [{ afterSec: 0, pose: "arms_crossed", expr: "stern" }],
       prop: null, propHand: "right",
       lip: lipSyncAt(t, WORDS, "pak_rt"), facing: "front",
       mode: "stand", y: 0, groundY: 0, scale: 1,
@@ -352,7 +352,7 @@ export function createVotingDiBalaiWargaWorld(): StoryWorld {
       mode: "sit_chair", y: 0, groundY: 0, scale: 1,
     }));
     if (show("nadia")) actors.push(mk("nadia", POS.nadia[0], POS.nadia[2], OUTFIT_NADIA, {
-      steps: [{ afterSec: 0, pose: "idle", expr: "nervous" }],
+      steps: [{ afterSec: 0, pose: "shrug", expr: "nervous" }],
       prop: null, propHand: "right",
       lip: lipSyncAt(t, WORDS, "nadia"), facing: "front",
       mode: "sit_chair", y: 0, groundY: 0, scale: 1,

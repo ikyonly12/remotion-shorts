@@ -296,7 +296,7 @@ export function createTeleponBibiWorld(): StoryWorld {
     // Laras duduk kursi samping kasur: HP telinga S1-S7, mukena
     // pangkuan dua tangan S8-S26 (melipat sambil menangis diam).
     actors.push(mk("laras", POS.laras_kursi[0], POS.laras_kursi[2], OUTFIT_LARAS, {
-      steps: [{ afterSec: 0, pose: "two_hand_hold", expr: shotId === 6 || shotId === 12 || shotId === 17 ? "pained" : shotId >= 22 ? "smile" : "nervous" }],
+      steps: [{ afterSec: 0, pose: shotId === 4 ? "shrug" : shotId === 8 ? "arms_crossed" : "two_hand_hold", expr: shotId === 6 || shotId === 12 || shotId === 17 ? "pained" : shotId >= 22 ? "smile" : "nervous" }],
       prop: shotId <= 7 ? (PHONE_PROP as never) : (MUKENA_PROP as never),
       propHand: shotId <= 7 ? "right" : "both",
       lip: lipSyncAt(t, WORDS, "laras"), facing: "front",

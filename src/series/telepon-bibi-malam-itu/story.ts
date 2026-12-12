@@ -16,7 +16,7 @@
 // TIDAK render: lapor siap render ke koordinator.
 import {
   Cam, DofStop, Kick, ShotSpec, clamp01, driftCam, fullCam,
-  macroInsertShot, speakerCloseShot,
+  corridorPerspectiveShot, cutawayBrollShot, macroInsertShot, speakerCloseShot,
 } from "../../core/camera";
 import { WordTiming } from "../../core/Subtitles";
 import rawWords from "./voice/words.json";
@@ -134,7 +134,7 @@ export function cameraFor(shotId: number, f: number): Cam {
     driftCam(fullCam({ pos: [POS.emak_kepala[0] + side, 1.05, POS.emak_kepala[2] + dist], look: [POS.emak_kepala[0], 0.67, POS.emak_kepala[2]], fov: 42 }), u, creep);
   switch (shotId) {
     case 1: // HOOK wide kamar malam: Laras HP telinga + Emak di kasur
-      return driftCam(fullCam({ pos: [1.55, 1.6, 0.55], look: [1.7, 0.65, -3.0], fov: 52 }), u, creep);
+      return driftCam(fullCam(corridorPerspectiveShot({ target: [1.7, 0.65, -3.0], posOffset: [-0.15, 0.95, 3.55], fov: 52 })), u, creep);
     case 2: return laras(2.2, -0.85);
     case 3: // narator two-shot kasur+kursi
       return driftCam(fullCam({ pos: [1.4, 1.65, 0.75], look: [1.7, 0.65, -3.0], fov: 52 }), u, creep);
@@ -165,7 +165,7 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 24: // macro genggaman tangan di atas selimut
       return driftCam(fullCam(macroInsertShot({ target: POS.tangan, offset: [0.35, 0.45, 1.25], fov: 40 })), u, creep);
     case 25: // macro HP voice note Hendra di meja
-      return driftCam(fullCam(macroInsertShot({ target: [POS.hp_meja[0], 0.62, POS.hp_meja[2]], offset: [0.3, 0.45, 1.35], fov: 40 })), u, creep);
+      return cutawayBrollShot({ center: [POS.hp_meja[0], 0.17, POS.hp_meja[2]], radius: Math.hypot(0.3, 1.35), height: 0.9, arcStartRad: Math.atan2(0.3, 1.35), arcEndRad: Math.atan2(0.3, 1.35), fov: 41, progress: u });
     default: // freeze wide kamar malam, kardus keempat tepi set
       return driftCam(fullCam({ pos: [1.6, 1.65, 0.6], look: [1.7, 0.65, -3.0], fov: 52 }), u, { push: 0.04, fovDelta: -0.5 });
   }

@@ -14,7 +14,7 @@
 // pegangan bambu support dinding, Emak sit_chair->tongkat ambang).
 import {
   Cam, DofStop, Kick, ShotSpec, clamp01, driftCam, fullCam,
-  speakerCloseShot,
+  corridorPerspectiveShot, cutawayBrollShot, macroInsertShot, speakerCloseShot,
 } from "../../core/camera";
 import { WordTiming } from "../../core/Subtitles";
 import rawWords from "./voice/words.json";
@@ -131,11 +131,11 @@ export function cameraFor(shotId: number, f: number): Cam {
   const creep = { push: 0.08, fovDelta: -0.5 };
   switch (shotId) {
     case 1: // HOOK wide gang sore: Hendra mesin di meja, Laras halangi, Nadia, warga atap latar
-      return driftCam(fullCam({ pos: [2.1, 1.9, 7.8], look: [0.7, 1.1, 2.7], fov: 56 }), u, creep);
+      return driftCam(fullCam(corridorPerspectiveShot({ target: [0.7, 1.1, 2.7], posOffset: [1.4, 0.8, 5.1], fov: 56 })), u, creep);
     case 3: case 21: // wide gang: atap tambalan + tangga + kardus 9 tepi
       return driftCam(fullCam({ pos: [-2.4, 2.2, 8.4], look: [0.6, 1.6, 2.2], fov: 58 }), u, creep);
     case 5: case 19: // macro mesin jahit support meja topY 0,72
-      return driftCam(fullCam({ pos: [0.95, 1.15, 3.45], look: [POS.mesin[0], 0.88, POS.mesin[2]], fov: 38 }), u, creep);
+      return driftCam(fullCam(macroInsertShot({ target: [POS.mesin[0], 0.88, POS.mesin[2]], offset: [0.95 - POS.mesin[0], 0.27, 3.45 - POS.mesin[2]], fov: 38 })), u, creep);
     case 7: case 10: // warga crouch support genteng + tangga support tanah
       return driftCam(fullCam({ pos: [0.2, 2.6, 7.6], look: [2.1, 3.2, 1.2], fov: 50 }), u, creep);
     case 9: case 14: // warga tanah pegang tangga
@@ -145,7 +145,7 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 13: // Emak sit_chair kursi teras mukena pangkuan
       return driftCam(fullCam({ pos: [-1.9, 1.3, 5.2], look: [POS.emak_kursi[0], 1.0, POS.emak_kursi[2]], fov: 44 }), u, creep);
     case 16: // macro gorengan grip Nadia ke kantong Hendra
-      return driftCam(fullCam({ pos: [2.45, 1.0, 4.55], look: [POS.nadia[0], 0.95, POS.nadia[2]], fov: 34 }), u, creep);
+      return cutawayBrollShot({ center: [POS.nadia[0], 0.5, POS.nadia[2]], radius: Math.hypot(2.45 - POS.nadia[0], 4.55 - POS.nadia[2]), height: 0.5, arcStartRad: Math.atan2(2.45 - POS.nadia[0], 4.55 - POS.nadia[2]), arcEndRad: Math.atan2(2.45 - POS.nadia[0], 4.55 - POS.nadia[2]), fov: 35, progress: u });
     case 17: // medium Nadia + Hendra + mesin
       return driftCam(fullCam({ pos: [0.7, 1.6, 6.6], look: [1.1, 1.05, 3.0], fov: 50 }), u, creep);
     case 24: // Emak berdiri ambang pintu riil tongkat tip lantai

@@ -346,7 +346,7 @@ export function createMesinJahitkuBukanWarisanWorld(): StoryWorld {
     }));
     // Laras halangi mesin jarak 0,95; gang scene nampan grip dua tangan
     if (mesinScene || akhirScene) actors.push(mk("laras", POS.laras[0], POS.laras[2], OUTFIT_LARAS, {
-      steps: [{ afterSec: 0, pose: "idle", expr: shotId === 4 || shotId === 18 ? "pained" : "nervous" }],
+      steps: [{ afterSec: 0, pose: shotId === 18 ? "arms_crossed" : "idle", expr: shotId === 4 || shotId === 18 ? "pained" : "nervous" }],
       prop: null, propHand: "left",
       lip: lipSyncAt(t, WORDS, "laras"), facing: "front",
       mode: "stand", y: 0, groundY: 0, scale: 0.92,
@@ -366,7 +366,7 @@ export function createMesinJahitkuBukanWarisanWorld(): StoryWorld {
     }));
     // Bu Wati gang scene
     if ([3, 8, 11, 13].includes(shotId)) actors.push(mk("bu_wati", POS.bu_wati[0], POS.bu_wati[2], OUTFIT_BU_WATI, {
-      steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
+      steps: [{ afterSec: 0, pose: "shrug", expr: "neutral" }],
       prop: null, propHand: "right",
       lip: lipSyncAt(t, WORDS, "bu_wati"), facing: "front",
       mode: "stand", y: 0, groundY: 0, scale: 0.95,

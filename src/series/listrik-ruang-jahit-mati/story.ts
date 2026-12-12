@@ -13,7 +13,7 @@
 // daun pintu, token dinding, kardus 6 tepi barat).
 import {
   Cam, DofStop, Kick, ShotSpec, clamp01, driftCam, fullCam,
-  speakerCloseShot,
+  corridorPerspectiveShot, cutawayBrollShot, macroInsertShot, speakerCloseShot,
 } from "../../core/camera";
 import { WordTiming } from "../../core/Subtitles";
 import rawWords from "./voice/words.json";
@@ -124,11 +124,11 @@ export function cameraFor(shotId: number, f: number): Cam {
   const creep = { push: 0.08, fovDelta: -0.5 };
   switch (shotId) {
     case 1: case 3: case 25: // wide ruang jahit muka terbuka selatan
-      return driftCam(fullCam({ pos: [0.1, 1.75, 5.7], look: [-0.1, 0.95, 0.2], fov: 52 }), u, creep);
+      return driftCam(fullCam(corridorPerspectiveShot({ target: [-0.1, 0.95, 0.2], posOffset: [0.2, 0.8, 5.5], fov: 52 })), u, creep);
     case 27: // freeze wide Laras lampu HP + Emak ngaji + ember
       return driftCam(fullCam({ pos: [0.1, 1.7, 6.1], look: [0, 0.9, 0.4], fov: 52 }), u, { push: 0.04, fovDelta: -0.5 });
     case 5: // macro mesin dekat dari tenggara (kontras vs mcu Laras)
-      return driftCam(fullCam({ pos: [-0.1, 1.12, 1.3], look: [POS.mesin[0], 0.9, POS.mesin[2]], fov: 34 }), u, creep);
+      return driftCam(fullCam(macroInsertShot({ target: [POS.mesin[0], 0.9, POS.mesin[2]], offset: [-0.1 - POS.mesin[0], 0.22, 1.3 - POS.mesin[2]], fov: 34 })), u, creep);
     case 10: // macro kain/mesin dari barat daya
       return driftCam(fullCam({ pos: [-1.75, 1.3, 1.7], look: [POS.kain[0], 0.85, POS.kain[2]], fov: 36 }), u, creep);
     case 7: // macro gembok gudang + token dinding
@@ -136,7 +136,7 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 11: // medium Laras + ember geser komedi
       return driftCam(fullCam({ pos: [-0.55, 1.55, 4.4], look: [-0.65, 0.85, 0.85], fov: 48 }), u, creep);
     case 12: // macro ember tetesan masuk mulut ember
-      return driftCam(fullCam({ pos: [0.35, 1.0, 2.5], look: [POS.emberGeser[0], 0.35, POS.emberGeser[2]], fov: 40 }), u, creep);
+      return cutawayBrollShot({ center: [POS.emberGeser[0], -0.1, POS.emberGeser[2]], radius: Math.hypot(0.35 - POS.emberGeser[0], 2.5 - POS.emberGeser[2]), height: 1.1, arcStartRad: Math.atan2(0.35 - POS.emberGeser[0], 2.5 - POS.emberGeser[2]), arcEndRad: Math.atan2(0.35 - POS.emberGeser[0], 2.5 - POS.emberGeser[2]), fov: 41, progress: u });
     case 15: // macro HP support meja voice note Nadia dari tenggara dekat
       return driftCam(fullCam({ pos: [0.2, 1.08, 1.25], look: [POS.hpMeja[0], 0.83, POS.hpMeja[2]], fov: 34 }), u, creep);
     case 18: case 26: // macro HP lampu grip Laras ke kain

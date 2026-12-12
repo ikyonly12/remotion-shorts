@@ -388,7 +388,7 @@ export function createJanganJualRumahIbumuWorld(): StoryWorld {
         mode: "sit", y: 0.02, groundY: 0.02, scale: 1,
       }));
     if (show(["nadia"])) actors.push(mk("nadia", POS.nadia[0], POS.nadia[2], OUTFIT_NADIA, {
-      steps: [{ afterSec: 0, pose: "idle", expr: shotId >= 27 ? "smile" : "neutral" }],
+      steps: [{ afterSec: 0, pose: shotId >= 27 ? "idle" : "shrug", expr: shotId >= 27 ? "smile" : "neutral" }],
       prop: null,
       facing: "front", mode: "sit", y: 0.02, groundY: 0.02, scale: 1,
     }));
@@ -435,7 +435,7 @@ export function createJanganJualRumahIbumuWorld(): StoryWorld {
         mode: "stand", y: 0, groundY: 0, scale: 1,
       }));
     if (show(["pak_rt"])) actors.push(mk("pak_rt", POS.pakRt[0], POS.pakRt[2], OUTFIT_PAK_RT, {
-      steps: [{ afterSec: 0, pose: "idle", expr: "stern" }],
+      steps: [{ afterSec: 0, pose: "arms_crossed", expr: "stern" }],
       prop: null,
       lip: lipSyncAt(t, WORDS, "pak_rt"), facing: "front",
       mode: "stand", y: 0, groundY: 0, scale: 1,

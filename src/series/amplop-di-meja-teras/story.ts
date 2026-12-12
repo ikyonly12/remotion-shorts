@@ -122,7 +122,7 @@ export function cameraFor(shotId: number, f: number): Cam {
   const creep = { push: 0.08, fovDelta: -0.5 };
   switch (shotId) {
     case 1: // HOOK wide halaman: Hendra amplop, Laras daster, meja teras
-      return driftCam(fullCam(corridorPerspectiveShot({ target: [1.15, 0.95, 2.7], posOffset: [0.75, 0.75, 4.7], fov: 54 })), u, creep);
+      return driftCam(fullCam(corridorPerspectiveShot({ target: [0.45, 0.95, 2.7], posOffset: [0.45, 0.75, 4.7], fov: 54 })), u, creep);
     case 13: // cutaway b-roll amplop di meja, arc pelan
       return cutawayBrollShot({ center: [POS.amplop[0], 0.78, POS.amplop[2]], radius: 1.1, height: 0.35, arcStartRad: 0.2, arcEndRad: 0.5, fov: 40, progress: u });
     case 6: case 9: case 17: case 24: // macro amplop meja topY 0,72

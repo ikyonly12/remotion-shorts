@@ -372,7 +372,7 @@ export function createListrikRuangJahitMatiWorld(): StoryWorld {
     const showLaras = [1, 3, 4, 9, 11, 14, 17, 19, 21, 22, 25, 27].includes(shotId);
     const showEmak = [1, 3, 8, 13, 16, 19, 20, 23, 25, 27].includes(shotId);
     if (showHendra) actors.push(mk("hendra", POS.hendra[0], POS.hendra[2], OUTFIT_HENDRA, {
-      steps: [{ afterSec: 0, pose: "idle", expr: shotId <= 2 ? "stern" : "neutral" }],
+      steps: [{ afterSec: 0, pose: shotId === 6 ? "shrug" : "arms_crossed", expr: shotId <= 2 ? "stern" : "neutral" }],
       prop: KUNCI_PROP as never, propHand: "right",
       lip: lipSyncAt(t, WORDS, "hendra"), facing: "front",
       mode: "stand", y: 0, groundY: 0, scale: 1,

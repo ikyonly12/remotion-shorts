@@ -348,7 +348,7 @@ export function createCapJempolYangDitolakWorld(): StoryWorld {
       mode: "stand", y: 0, groundY: 0, scale: 0.95,
     }));
     if (show("laras")) actors.push(mk("laras", POS.laras[0], POS.laras[2], OUTFIT_LARAS, {
-      steps: [{ afterSec: 0, pose: "idle", expr: shotId === 16 ? "stern" : "nervous" }],
+      steps: [{ afterSec: 0, pose: shotId === 8 ? "shrug" : "idle", expr: shotId === 16 ? "stern" : "nervous" }],
       prop: TAS_PROP as never, propHand: "left",
       lip: lipSyncAt(t, WORDS, "laras"), facing: "front",
       mode: "stand", y: 0, groundY: 0, scale: 0.92,
@@ -360,7 +360,7 @@ export function createCapJempolYangDitolakWorld(): StoryWorld {
       mode: "stand", y: 0, groundY: 0, scale: 1,
     }));
     if (show("pak_rt")) actors.push(mk("pak_rt", POS.pak_rt[0], POS.pak_rt[2], OUTFIT_PAK_RT, {
-      steps: [{ afterSec: 0, pose: "idle", expr: "stern" }],
+      steps: [{ afterSec: 0, pose: "arms_crossed", expr: "stern" }],
       prop: null, propHand: "right",
       lip: lipSyncAt(t, WORDS, "pak_rt"), facing: "front",
       mode: "stand", y: 0, groundY: 0, scale: 1,

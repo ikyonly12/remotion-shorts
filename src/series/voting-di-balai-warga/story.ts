@@ -21,7 +21,7 @@
 // kardus8 tepi terlihat, tiang luar corridor wajah).
 import {
   Cam, DofStop, Kick, ShotSpec, clamp01, driftCam, fullCam,
-  speakerCloseShot,
+  corridorPerspectiveShot, cutawayBrollShot, macroInsertShot, speakerCloseShot,
 } from "../../core/camera";
 import { WordTiming } from "../../core/Subtitles";
 import rawWords from "./voice/words.json";
@@ -136,7 +136,7 @@ export function cameraFor(shotId: number, f: number): Cam {
   const creep = { push: 0.08, fovDelta: -0.5 };
   switch (shotId) {
     case 1: // HOOK wide balai: Hendra berdiri, Laras duduk sendirian, arc belakang
-      return driftCam(fullCam({ pos: [0.1, 1.75, 7.0], look: [0.1, 0.95, 0.1], fov: 52 }), u, creep);
+      return driftCam(fullCam(corridorPerspectiveShot({ target: [0.1, 0.95, 0.1], posOffset: [0, 0.8, 6.9], fov: 52 })), u, creep);
     case 3: // Pak RT cu kamera barat jauh dari kardus8 timur
       return driftCam(fullCam({ pos: [1.55, 1.5, 2.9], look: [POS.pak_rt[0], 1.42, POS.pak_rt[2]], fov: 40 }), u, creep);
     case 4: // Pak RT medium arc keluarga kamera barat daya lebar
@@ -146,9 +146,9 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 16: // wide Laras sendirian sisi kiri vs arc keluarga
       return driftCam(fullCam({ pos: [-2.8, 1.7, 6.4], look: [-0.9, 0.9, 0], fov: 50 }), u, creep);
     case 20: // macro buku posyandu support meja 0,72 (setelah dtk 3)
-      return driftCam(fullCam({ pos: [1.55, 1.35, 3.1], look: [POS.buku[0], 0.8, POS.buku[2]], fov: 40 }), u, creep);
+      return driftCam(fullCam(macroInsertShot({ target: [POS.buku[0], 0.8, POS.buku[2]], offset: [1.55 - POS.buku[0], 0.55, 3.1 - POS.buku[2]], fov: 40 })), u, creep);
     case 22: // macro kardus kedelapan tepi timur luar corridor
-      return driftCam(fullCam({ pos: [2.2, 1.4, 5.2], look: [POS.kardus[0], 0.85, POS.kardus[2]], fov: 42 }), u, creep);
+      return cutawayBrollShot({ center: [POS.kardus[0], 0.4, POS.kardus[2]], radius: Math.hypot(2.2 - POS.kardus[0], 5.2 - POS.kardus[2]), height: 1.0, arcStartRad: Math.atan2(2.2 - POS.kardus[0], 5.2 - POS.kardus[2]), arcEndRad: Math.atan2(2.2 - POS.kardus[0], 5.2 - POS.kardus[2]), fov: 43, progress: u });
     case 26: // dissolve depan rumah: Laras berdiri, kardus8, kursi kosong
       return driftCam(fullCam({ pos: [RUMAH_X + 0.1, 1.75, 7.0], look: [RUMAH_X + 0.3, 0.95, 0.6], fov: 52 }), u, creep);
     case 29: // medium rumah kursi teras kosong Emak

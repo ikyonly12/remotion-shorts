@@ -16,7 +16,7 @@
 // groundY, kardus kelima tepi timur luar corridor, aktor >=0,94).
 import {
   Cam, DofStop, Kick, ShotSpec, clamp01, driftCam, fullCam,
-  speakerCloseShot,
+  corridorPerspectiveShot, cutawayBrollShot, macroInsertShot, speakerCloseShot,
 } from "../../core/camera";
 import { WordTiming } from "../../core/Subtitles";
 import rawWords from "./voice/words.json";
@@ -127,9 +127,9 @@ export function cameraFor(shotId: number, f: number): Cam {
   const creep = { push: 0.08, fovDelta: -0.5 };
   switch (shotId) {
     case 1: // HOOK wide posyandu: Emak sit_chair, meja buku+surat, Hendra sodorkan
-      return driftCam(fullCam({ pos: [0.15, 1.7, 6.6], look: [0.1, 0.95, 0.6], fov: 52 }), u, creep);
+      return driftCam(fullCam(corridorPerspectiveShot({ target: [0.1, 0.95, 0.6], posOffset: [0.05, 0.75, 6.0], fov: 52 })), u, creep);
     case 4: case 17: // macro buku posyandu meja topY 0,75 cap di permukaan buku
-      return driftCam(fullCam({ pos: [0.15, 1.3, 2.6], look: [POS.buku[0], 0.8, POS.buku[2]], fov: 40 }), u, creep);
+      return driftCam(fullCam(macroInsertShot({ target: [POS.buku[0], 0.8, POS.buku[2]], offset: [0.15 - POS.buku[0], 0.5, 2.6 - POS.buku[2]], fov: 40 })), u, creep);
     case 11: // macro surat kuasa kosong di meja (teks bukti setelah dtk 3)
       return driftCam(fullCam({ pos: [0.85, 1.3, 2.6], look: [POS.surat[0], 0.8, POS.surat[2]], fov: 40 }), u, creep);
     case 7: // Emak sit_chair manset tensi + Bu Wati sisi kursi
@@ -137,7 +137,7 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 15: case 22: // medium Pak RT ujung meja + Emak/Hendra
       return driftCam(fullCam({ pos: [1.2, 1.6, 6.4], look: [1.15, 1.0, 0.55], fov: 50 }), u, creep);
     case 23: // macro kardus kelima tepi timur luar corridor
-      return driftCam(fullCam({ pos: [1.9, 1.35, 4.6], look: [POS.kardus[0], 0.85, POS.kardus[2]], fov: 42 }), u, creep);
+      return cutawayBrollShot({ center: [POS.kardus[0], 0.4, POS.kardus[2]], radius: Math.hypot(1.9 - POS.kardus[0], 4.6 - POS.kardus[2]), height: 0.95, arcStartRad: Math.atan2(1.9 - POS.kardus[0], 4.6 - POS.kardus[2]), arcEndRad: Math.atan2(1.9 - POS.kardus[0], 4.6 - POS.kardus[2]), fov: 43, progress: u });
     case 26: // freeze wide posyandu pagi kardus kelima tepi
       return driftCam(fullCam({ pos: [0.0, 1.75, 6.9], look: [0.1, 0.9, 0.7], fov: 52 }), u, { push: 0.04, fovDelta: -0.5 });
     default: {

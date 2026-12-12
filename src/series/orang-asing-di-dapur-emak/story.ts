@@ -16,7 +16,7 @@
 // kardus ketujuh tepi timur, jarak aktor >=0,95).
 import {
   Cam, DofStop, Kick, ShotSpec, clamp01, driftCam, fullCam,
-  speakerCloseShot,
+  corridorPerspectiveShot, cutawayBrollShot, macroInsertShot, speakerCloseShot,
 } from "../../core/camera";
 import { WordTiming } from "../../core/Subtitles";
 import rawWords from "./voice/words.json";
@@ -123,11 +123,11 @@ export function cameraFor(shotId: number, f: number): Cam {
   const creep = { push: 0.08, fovDelta: -0.5 };
   switch (shotId) {
     case 1: // HOOK wide pekarangan siang: Laras masuk koridor, pembeli meteran di dapur
-      return driftCam(fullCam({ pos: [-0.2, 1.75, 6.8], look: [-0.25, 0.95, 0.2], fov: 52 }), u, creep);
+      return driftCam(fullCam(corridorPerspectiveShot({ target: [-0.25, 0.95, 0.2], posOffset: [0.05, 0.8, 6.6], fov: 52 })), u, creep);
     case 3: // wide dapur muka terbuka narator hari ketujuh, kardus tepi
       return driftCam(fullCam({ pos: [0.6, 1.8, 7.0], look: [0.0, 0.9, 0.3], fov: 52 }), u, creep);
     case 5: // macro meteran grip pembeli ujung pita support lantai
-      return driftCam(fullCam({ pos: [0.65, 1.05, 2.0], look: [POS.pembeli[0] + 0.2, 0.8, POS.pembeli[2] + 0.25], fov: 40 }), u, creep);
+      return driftCam(fullCam(macroInsertShot({ target: [POS.pembeli[0] + 0.2, 0.8, POS.pembeli[2] + 0.25], offset: [0.65 - (POS.pembeli[0] + 0.2), 0.25, 2.0 - (POS.pembeli[2] + 0.25)], fov: 40 })), u, creep);
     case 7: // medium pintu kamar lubang riil Laras mencari Emak
       return driftCam(fullCam({ pos: [0.3, 1.9, 6.4], look: [-1.7, 1.0, -1.0], fov: 54 }), u, creep);
     case 8: case 10: // Emak sit_chair balik pintu kamar, kasur samping
@@ -137,7 +137,7 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 15: // medium sumur ember tali pekarangan siang
       return driftCam(fullCam({ pos: [-1.2, 1.6, 5.8], look: [-2.35, 0.8, 2.2], fov: 50 }), u, creep);
     case 24: // macro kardus ketujuh tepi timur belum ditutup
-      return driftCam(fullCam({ pos: [1.9, 1.4, 5.0], look: [POS.kardus[0], 0.85, POS.kardus[2]], fov: 42 }), u, creep);
+      return cutawayBrollShot({ center: [POS.kardus[0], 0.4, POS.kardus[2]], radius: Math.hypot(1.9 - POS.kardus[0], 5.0 - POS.kardus[2]), height: 1.0, arcStartRad: Math.atan2(1.9 - POS.kardus[0], 5.0 - POS.kardus[2]), arcEndRad: Math.atan2(1.9 - POS.kardus[0], 5.0 - POS.kardus[2]), fov: 43, progress: u });
     case 26: // freeze wide pekarangan siang sumur+kardus ketujuh
       return driftCam(fullCam({ pos: [0.0, 1.85, 7.4], look: [-0.2, 0.9, 0.8], fov: 52 }), u, { push: 0.04, fovDelta: -0.5 });
     default: {

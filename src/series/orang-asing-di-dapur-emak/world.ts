@@ -367,7 +367,7 @@ export function createOrangAsingDiDapurEmakWorld(): StoryWorld {
     };
     if (show("laras")) actors.push(mk("laras",
       gang ? POS.laras_gang[0] : POS.laras[0], gang ? POS.laras_gang[2] : POS.laras[2], OUTFIT_LARAS, {
-      steps: [{ afterSec: 0, pose: shotId === 1 ? "point" : "idle", expr: shotId === 1 || shotId === 21 ? "stern" : shotId >= 17 ? "nervous" : "neutral" }],
+      steps: [{ afterSec: 0, pose: shotId === 1 ? "point" : shotId === 21 ? "arms_crossed" : "idle", expr: shotId === 1 || shotId === 21 ? "stern" : shotId >= 17 ? "nervous" : "neutral" }],
       prop: (shotId === 25 ? HP_PROP : gang ? null : TAS_PROP) as never, propHand: shotId === 25 ? "right" : "left",
       lip: lipSyncAt(t, WORDS, "laras"), facing: "front",
       mode: "stand", y: 0, groundY: 0, scale: 0.92,
@@ -380,7 +380,7 @@ export function createOrangAsingDiDapurEmakWorld(): StoryWorld {
       mode: "stand", y: 0, groundY: 0, scale: 1,
     }));
     if (show("emak")) actors.push(mk("emak", POS.emak[0], POS.emak[2], OUTFIT_EMAK, {
-      steps: [{ afterSec: 0, pose: "idle", expr: shotId === 8 ? "smile" : "stern" }],
+      steps: [{ afterSec: 0, pose: shotId === 8 ? "shrug" : "idle", expr: shotId === 8 ? "smile" : "stern" }],
       prop: TONGKAT_PROP as never, propHand: "right",
       lip: lipSyncAt(t, WORDS, "emak"), facing: "front",
       mode: "sit_chair", y: 0, groundY: 0, scale: 1,
