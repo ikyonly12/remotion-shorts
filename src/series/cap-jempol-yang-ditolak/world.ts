@@ -333,25 +333,29 @@ export function createCapJempolYangDitolakWorld(): StoryWorld {
     // non-subjek di luar frame = face cropped, gate face_probe).
     const show = (id: string) => {
       if (shot.subject === id) return true;
-      if (shotId === 1 || shotId === 26) return ["emak", "hendra"].includes(id);
+      if (shotId === 1) return ["emak", "hendra"].includes(id);
+      if (shotId === 26) return ["emak", "laras"].includes(id);
       if (shotId === 7) return id === "bu_wati";
-      if (shotId === 15 || shotId === 22) return id === "hendra";
+      if (shotId === 14 || shotId === 15) return id === "hendra";
+      if (shotId === 21 || shotId === 22) return ["pak_rt", "hendra"].includes(id);
+      if (shotId === 18 || shotId === 20) return id === "hendra";
+      if (shotId === 4) return id === "bu_wati";
       return false;
     };
     if (show("emak")) actors.push(mk("emak", POS.emak[0], POS.emak[2], OUTFIT_EMAK, {
-      steps: [{ afterSec: 0, pose: shotId >= 18 ? "point" : "idle", expr: shotId === 20 ? "stern" : shotId >= 18 ? "smile" : "neutral" }],
+      steps: [{ afterSec: 0, pose: shotId >= 18 ? "point" : "idle", expr: shotId === 20 ? "stern" : shotId >= 18 ? "relief" : "neutral" }],
       prop: shotId >= 18 ? (JEMPOL_PROP as never) : null, propHand: "right",
       lip: lipSyncAt(t, WORDS, "emak"), facing: "front",
       mode: "sit_chair", y: 0, groundY: 0, scale: 1,
     }));
     if (show("bu_wati")) actors.push(mk("bu_wati", POS.bu_wati[0], POS.bu_wati[2], OUTFIT_BU_WATI, {
-      steps: [{ afterSec: 0, pose: "two_hand_hold", expr: shotId === 12 ? "stern" : "smile" }],
+      steps: [{ afterSec: 0, pose: "two_hand_hold", expr: shotId === 11 || shotId === 12 ? "stern" : shotId === 3 || shotId === 4 ? "neutral" : "smile" }],
       prop: BUKU_PENA_PROP as never, propHand: "right",
       lip: lipSyncAt(t, WORDS, "bu_wati"), facing: "front",
       mode: "stand", y: 0, groundY: 0, scale: 0.95,
     }));
     if (show("laras")) actors.push(mk("laras", POS.laras[0], POS.laras[2], OUTFIT_LARAS, {
-      steps: [{ afterSec: 0, pose: shotId === 8 ? "shrug" : "idle", expr: shotId === 16 ? "stern" : "nervous" }],
+      steps: [{ afterSec: 0, pose: "idle", expr: shotId === 16 || shotId === 17 ? "stern" : shotId >= 24 ? "pained" : "nervous" }],
       prop: TAS_PROP as never, propHand: "left",
       lip: lipSyncAt(t, WORDS, "laras"), facing: "front",
       mode: "stand", y: 0, groundY: 0, scale: 0.92,

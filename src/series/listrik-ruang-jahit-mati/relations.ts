@@ -31,7 +31,7 @@ export const POS = {
   hendra: [2.2, 0, -0.95] as V3,
   meja: [-1.0, 0, 0.2] as V3,
   mesin: [-1.0, 0.78, 0.15] as V3,
-  kain: [-1.0, 0.78, 0.42] as V3,
+  kain: [-1.0, 0.78, 0.5] as V3,
   hpMeja: [-0.5, 0.78, 0.38] as V3,
   emberAwal: [0.05, 0, 0.85] as V3,
   emberGeser: [-0.3, 0, 0.85] as V3,

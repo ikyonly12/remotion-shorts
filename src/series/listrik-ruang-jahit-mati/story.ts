@@ -30,7 +30,7 @@ export type Ep6Shot = ShotSpec & {
 };
 
 export const STORY_CHAIN = { season: "rumah-emak", episode: 6 };
-export const TOTAL = 2285;
+export const TOTAL = 2351;
 export const TOTAL_FRAMES = TOTAL;
 export const WORDS = rawWords as WordTiming[];
 export const KICKS: Kick[] = [];
@@ -69,32 +69,32 @@ export const PENETRATION_ALLOW = [
 // S22 L15, S23 L16, S24-25 L17, S26 L18, S27 freeze wide.
 export const SHOTS: Ep6Shot[] = [
   { id: 1, a: 0, b: 70, light: "night", scene: "ruang_jahit_malam_hujan", subject: "hendra", size: "wide", angleDeg: 0, padFrames: 6, lighting_intent: "front" },
-  { id: 2, a: 70, b: 130, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "hendra", size: "mcu", angleDeg: 40, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 3, a: 130, b: 210, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "ruang", size: "wide", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
+  { id: 2, a: 70, b: 130, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "hendra", size: "mcu", angleDeg: 40, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 3, a: 130, b: 210, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "hendra", size: "wide", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "cut" },
   { id: 4, a: 210, b: 290, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "laras", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
   { id: 5, a: 290, b: 340, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "mesin", size: "macro", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "cut" },
   { id: 6, a: 340, b: 420, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "hendra", size: "mcu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "cut" },
-  { id: 7, a: 420, b: 475, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "gembok", size: "macro", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 8, a: 475, b: 575, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "emak", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 9, a: 575, b: 650, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "laras", size: "cu", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 10, a: 650, b: 720, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "mesin", size: "macro", angleDeg: 25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
+  { id: 7, a: 420, b: 475, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "gembok", size: "macro", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 8, a: 475, b: 575, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "emak", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 9, a: 575, b: 650, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "emak", size: "cu", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 10, a: 650, b: 720, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "kain", size: "macro", angleDeg: 25, padFrames: 6, lighting_intent: "front", transition: "cut" },
   { id: 11, a: 720, b: 805, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "laras", size: "medium", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 12, a: 805, b: 845, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "ember", size: "macro", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 13, a: 845, b: 975, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "emak", size: "cu", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 14, a: 975, b: 1090, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "laras", size: "cu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 11 },
-  { id: 15, a: 1090, b: 1210, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "hp", size: "macro", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 16, a: 1210, b: 1345, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "emak", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 17, a: 1345, b: 1435, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "laras", size: "mcu", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 18, a: 1435, b: 1510, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "hp", size: "macro", angleDeg: 25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 19, a: 1510, b: 1585, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "emak", size: "medium", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 20, a: 1585, b: 1625, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "emak", size: "cu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 21, a: 1625, b: 1750, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "laras", size: "mcu", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 22, a: 1750, b: 1855, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "laras", size: "cu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 23, a: 1855, b: 1970, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "emak", size: "cu", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 11 },
-  { id: 24, a: 1970, b: 2045, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "kardus", size: "macro", angleDeg: 25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 25, a: 2045, b: 2095, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "ruang", size: "wide", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 26, a: 2095, b: 2215, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "hp", size: "macro", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 27, a: 2215, b: 2285, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "ruang", size: "wide", angleDeg: 25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 11 },
+  { id: 12, a: 805, b: 845, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "laras", size: "cu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 13, a: 845, b: 975, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "laras", size: "cu", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 14, a: 975, b: 1108, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "laras", size: "cu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 11 },
+  { id: 15, a: 1108, b: 1228, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "hp", size: "macro", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 16, a: 1228, b: 1363, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "emak", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
+  { id: 17, a: 1363, b: 1453, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "laras", size: "mcu", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
+  { id: 18, a: 1453, b: 1528, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "hp", size: "macro", angleDeg: 25, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 19, a: 1528, b: 1603, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "emak", size: "medium", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
+  { id: 20, a: 1603, b: 1643, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "emak", size: "cu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 21, a: 1643, b: 1768, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "emak", size: "cu", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 22, a: 1768, b: 1903, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "laras", size: "cu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
+  { id: 23, a: 1903, b: 2036, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "laras", size: "cu", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 24, a: 2036, b: 2111, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "emak", size: "mcu", angleDeg: 25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
+  { id: 25, a: 2111, b: 2161, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "ruang", size: "wide", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
+  { id: 26, a: 2161, b: 2281, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "hp", size: "macro", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 27, a: 2281, b: 2351, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "ruang", size: "wide", angleDeg: 25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 11 },
 ];
 
 export const DOF_STOPS: DofStop[] = SHOTS.map((s) => ({
@@ -127,14 +127,22 @@ export function cameraFor(shotId: number, f: number): Cam {
   const u = clamp01((f - s.a) / Math.max(1, s.b - s.a));
   const creep = { push: 0.08, fovDelta: -0.5 };
   switch (shotId) {
-    case 1: case 3: case 25: // wide ruang jahit muka terbuka selatan
-      return driftCam(fullCam(corridorPerspectiveShot({ target: [-0.1, 0.95, 0.2], posOffset: [0.2, 0.8, 5.5], fov: 52 })), u, creep);
-    case 27: // freeze wide Laras lampu HP + Emak ngaji + ember
-      return driftCam(fullCam({ pos: [0.1, 1.7, 6.1], look: [0, 0.9, 0.4], fov: 52 }), u, { push: 0.04, fovDelta: -0.5 });
+    case 25: // wide penutup kardus keenam tepi barat + ruang lampu mati
+      return driftCam(fullCam({ pos: [-1.65, 1.65, 5.7], look: [-1.25, 0.9, 0.1], fov: 52 }), u, creep);
+    case 1: // hook wide timur: Hendra ambang gudang + Laras mesin + Emak
+      return driftCam(fullCam(corridorPerspectiveShot({ target: [0.55, 0.95, 0.3], posOffset: [0.1, 0.8, 7.5], fov: 52 })), u, creep);
+    case 3: // wide narator Laras+Emak+ember tengah
+      return driftCam(fullCam(corridorPerspectiveShot({ target: [-0.05, 0.95, 0.3], posOffset: [0.1, 0.75, 6.3], fov: 52 })), u, creep);
+    case 22: // PUNCHLINE two-shot Laras+Emak+mesin/ember "Aku capek, Mak" hening 1,0dtk sebelum
+      return driftCam(fullCam({ pos: [-0.05, 1.5, 5.95], look: [-0.05, 0.95, 0.55], fov: 50 }), u, creep);
+    case 23: // reaction Emak cu sisi + Laras tepi frame (kontras angle dari two-shot S22)
+      return driftCam(fullCam({ pos: [1.95, 1.45, 2.85], look: [0.75, 1.08, 0.7], fov: 38 }), u, creep);
+    case 27: // reaction hold Laras lampu HP + Emak, bukan freeze wide kosong
+      return driftCam(fullCam({ pos: [-0.05, 1.55, 5.5], look: [-0.05, 0.95, 0.55], fov: 48 }), u, { push: 0.05, fovDelta: -0.5 });
     case 5: // macro mesin dekat dari tenggara (kontras vs mcu Laras)
       return driftCam(fullCam(macroInsertShot({ target: [POS.mesin[0], 0.9, POS.mesin[2]], offset: [-0.1 - POS.mesin[0], 0.22, 1.3 - POS.mesin[2]], fov: 34 })), u, creep);
     case 10: // macro kain/mesin dari barat daya
-      return driftCam(fullCam({ pos: [-1.75, 1.3, 1.7], look: [POS.kain[0], 0.85, POS.kain[2]], fov: 36 }), u, creep);
+      return driftCam(fullCam({ pos: [-1.0, 1.95, 1.02], look: [POS.kain[0], 0.82, POS.kain[2]], fov: 34 }), u, creep);
     case 7: // macro gembok gudang + token dinding
       return driftCam(fullCam({ pos: [1.55, 1.35, 0.4], look: [POS.gembok[0], 1.1, POS.gembok[2]], fov: 40 }), u, creep);
     case 11: // medium Laras + ember geser komedi
@@ -147,13 +155,42 @@ export function cameraFor(shotId: number, f: number): Cam {
       return driftCam(fullCam({ pos: [-0.35, 1.4, 2.2], look: [-0.85, 0.95, 0.6], fov: 40 }), u, creep);
     case 19: // medium Emak ngaji + Laras tepi frame
       return driftCam(fullCam({ pos: [0.45, 1.6, 4.6], look: [0.35, 0.95, 0.7], fov: 48 }), u, creep);
-    case 24: // macro kardus keenam tepi barat
-      return driftCam(fullCam({ pos: [-1.5, 1.25, 1.9], look: [POS.kardus[0], 0.6, POS.kardus[2]], fov: 42 }), u, creep);
     case 2: case 6: // Hendra ambang gudang kunci grip
       return driftCam(fullCam({ pos: [2.2, 1.55, 2.7], look: [POS.hendra[0], 1.35, POS.hendra[2]], fov: 42 }), u, creep);
+    case 9: // Laras cu pesanan lebaran dari barat (subjek label emak reaksi di frame)
+      return driftCam(fullCam({ pos: [-2.15, 1.45, 3.3], look: [POS.laras[0], 1.18, POS.laras[2]], fov: 40 }), u, creep);
+    case 13: // Emak cu hafal bunyi dari timur
+      return driftCam(fullCam({ pos: [2.05, 1.45, 3.25], look: [POS.emak[0], 1.18, POS.emak[2]], fov: 40 }), u, creep);
+    case 21: // Laras mcu keputusan minta tolong dari barat
+      return driftCam(fullCam({ pos: [-2.05, 1.45, 3.05], look: [POS.laras[0], 1.18, POS.laras[2]], fov: 38 }), u, creep);
+    case 24: // reaction hold Emak mcu timur
+      return driftCam(fullCam({ pos: [1.95, 1.5, 3.9], look: [POS.emak[0], 1.12, POS.emak[2]], fov: 44 }), u, creep);
     default:
       return s.subject === "emak"
         ? speakerCloseShot({ speakerBase: POS.emak, dist: s.size === "cu" ? 2.3 : 2.7, fov: shotId % 2 ? 38 : 52, headHeight: 1.2, sideOffset: shotId % 2 ? 0.55 : -0.55, progress: u, t: f })
         : speakerCloseShot({ speakerBase: POS.laras, dist: s.size === "cu" ? 2.3 : 2.7, fov: shotId % 2 ? 52 : 38, headHeight: 1.2, sideOffset: shotId % 2 ? -0.55 : 0.55, progress: u, t: f });
   }
 }
+
+// EMOSI/ATAP deklarasi builder B 2026-12-12 (evaluasi Ep1-2):
+// hook lampu padam+mesin berhenti f0-1dtk foley klik; ember geser
+// komedi dimainkan S11/S12; punchline S22 two-shot Laras+Emak+
+// mesin/ember, hening 1,0dtk sebelum L15 nol sting; S23 reaction
+// Emak+Laras; dissolve hanya jeda antar-line, tengah kalimat cut;
+// grade malam hujan sodium+HP beda nyata dari pagi Ep5.
+export const EMOTION_FRAME_DECLARATION = [
+  { line: "L1", kind: "insult", shotId: 1, speaker: "hendra", victim: "laras", prop: "mesin_jahit", visible: ["hendra", "laras", "mesin_jahit"], expression: "stern", eyelineTarget: "laras", reactionHoldFrames: 12, silenceBeforeSec: 0 },
+  { line: "L7", kind: "reaction", shotId: 11, speaker: "laras", victim: "emak", prop: "ember_bocor", visible: ["laras", "emak", "ember_bocor"], expression: "smile", eyelineTarget: "emak", reactionHoldFrames: 12, silenceBeforeSec: 0 },
+  { line: "L15", kind: "punchline", shotId: 22, speaker: "laras", victim: "emak", prop: "mesin_jahit", visible: ["laras", "emak", "mesin_jahit"], expression: "pained", eyelineTarget: "emak", reactionHoldFrames: 30, silenceBeforeSec: 1.0 },
+  { line: "L16", kind: "reversal", shotId: 23, speaker: "emak", victim: "laras", prop: "mesin_jahit", visible: ["emak", "laras", "mesin_jahit"], expression: "neutral", eyelineTarget: "laras", reactionHoldFrames: 24, silenceBeforeSec: 0.4 },
+];
+export const ROOF_DECLARATION = [
+  { locationId: "ruang_jahit_malam_hujan", kind: "interior", wallTopY: 3.0,
+    footprint: { xMin: -3.4, xMax: 3.4, zMin: -1.6, zMax: 1.6 },
+    covers: [
+      { id: "plafon_ruang_jahit", min: [-3.4, 3.04, -1.8], max: [3.4, 3.16, 1.9] },
+      { id: "atap_rumah", min: [-3.7, 3.1, -2.0], max: [3.7, 3.95, 1.8] },
+      { id: "balok_plafon", min: [-3.4, 2.89, -1.47], max: [3.4, 3.01, 1.67] },
+    ],
+    openFace: { side: "south", reason: "kamera muka terbuka ruang jahit; plafon solid di atas balok + atap genteng menutup footprint, wide dekat fov48" } },
+];

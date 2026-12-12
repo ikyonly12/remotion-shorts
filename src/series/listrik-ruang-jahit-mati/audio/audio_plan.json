@@ -1,1 +1,287 @@
-{"_note": "Ep6 ruang jahit malam hujan: ambience hujan deras luar jendela + room tone, music investigative_pulse pelan keluarga, sting kenong komedi ember L7 + reversal aku capek L15. SFX CC0 lokal.", "duration": 76.17, "music": {"bpm": 84, "duck_db": -6, "genre": "investigative_pulse", "sections": [{"end": 4.3, "energy": "hook", "start": 0}, {"end": 24, "energy": "groove", "start": 4.3}, {"end": 44, "energy": "tense", "start": 24}, {"end": 58, "energy": "groove", "start": 44}, {"end": 69, "energy": "peak", "start": 58}, {"end": 76.17, "energy": "payoff", "start": 69}]}, "seed": 1206, "sfx": [{"dur": 76.17, "fade_in": 1.2, "file": "public/sfx/ambience/amb_rain_heavy.ogg", "gain_db": -20, "kind": "ambience", "loop": true, "note": "hujan deras malam luar jendela ruang jahit CC0", "t": 0}, {"clip_dur": 0.6, "file": "public/sfx/nusantara/sting_kenong.ogg", "gain_db": -16, "kind": "sting", "note": "komedi ember geser Emak tahu tetesan L7", "t": 24.3}, {"clip_dur": 1.0, "file": "public/sfx/nusantara/sting_kenong.ogg", "gain_db": -14, "kind": "sting", "note": "reversal Laras aku capek Mak L15", "t": 58.4}]}
+{
+ "_note": "Ep6 ruang jahit malam hujan cue sheet 2026-12-12: warm_acoustic nyaris absen seed1206 music.seed, hujan genteng+tetes ember metronom, foley11, hening 1,0dtk sebelum 'Aku capek, Mak' L15 58,44 cuma tetes ember, NOL sting, motif Emak suling jauh setelah Emak menjawab L16. Bukan investigative_pulse.",
+ "duration": 78.37,
+ "seed": 1206,
+ "music": {
+  "genre": "warm_acoustic",
+  "bpm": 72,
+  "seed": 1206,
+  "duck_db": -4.0,
+  "target_lufs": -23.0,
+  "sections": [
+   {
+    "start": 0,
+    "end": 3.9,
+    "energy": "hook"
+   },
+   {
+    "start": 3.9,
+    "end": 11.2,
+    "energy": "drop"
+   },
+   {
+    "start": 11.2,
+    "end": 24.3,
+    "energy": "tense"
+   },
+   {
+    "start": 24.3,
+    "end": 36.1,
+    "energy": "groove"
+   },
+   {
+    "start": 36.1,
+    "end": 45.2,
+    "energy": "drop"
+   },
+   {
+    "start": 45.2,
+    "end": 54.6,
+    "energy": "groove"
+   },
+   {
+    "start": 54.6,
+    "end": 63.3,
+    "energy": "drop"
+   },
+   {
+    "start": 63.3,
+    "end": 78.37,
+    "energy": "payoff"
+   }
+  ]
+ },
+ "voice_fx": [
+  {
+   "start": 0,
+   "end": 36.83,
+   "fx": "indoor_reverb"
+  },
+  {
+   "start": 36.83,
+   "end": 40.73,
+   "fx": "phone"
+  },
+  {
+   "start": 40.73,
+   "end": 71.68,
+   "fx": "indoor_reverb"
+  },
+  {
+   "start": 71.68,
+   "end": 75.88,
+   "fx": "phone"
+  }
+ ],
+ "sfx": [
+  {
+   "t": 0,
+   "dur": 78.37,
+   "fade_in": 1.0,
+   "file": "public/sfx/ambience/amb_rain_heavy.ogg",
+   "gain_db": -15,
+   "kind": "ambience",
+   "loop": true,
+   "note": "hujan di genteng malam",
+   "role": "ambience",
+   "set": "ruang_jahit_malam_hujan",
+   "space": "interior",
+   "target_rms_dbfs": -35
+  },
+  {
+   "t": 0,
+   "dur": 78.37,
+   "fade_in": 1.2,
+   "file": "public/sfx/ambience/amb_rain_light.ogg",
+   "gain_db": -19,
+   "kind": "ambience",
+   "loop": true,
+   "note": "hujan ringan lapisan luar jendela",
+   "role": "ambience",
+   "set": "ruang_jahit_malam_hujan",
+   "space": "interior",
+   "target_rms_dbfs": -35
+  },
+  {
+   "t": 0,
+   "dur": 78.37,
+   "fade_in": 0.8,
+   "file": "public/sfx/ambience/amb_room_tone.ogg",
+   "gain_db": -21,
+   "kind": "ambience",
+   "loop": true,
+   "note": "room tone basah interior ruang jahit",
+   "role": "ambience",
+   "set": "ruang_jahit_malam_hujan",
+   "space": "interior",
+   "target_rms_dbfs": -35
+  },
+  {
+   "t": 0.3,
+   "kind": "sewing_machine",
+   "dur": 0.25,
+   "gain_db": -12,
+   "note": "foley1 mesin jahit berhenti mendadak listrik padam hook",
+   "role": "foley"
+  },
+  {
+   "t": 0.95,
+   "kind": "switch_click",
+   "dur": 0.2,
+   "gain_db": -14,
+   "note": "foley2 klik saklar mati",
+   "role": "foley"
+  },
+  {
+   "t": 4.2,
+   "kind": "drip",
+   "freq": 900,
+   "dur": 0.25,
+   "gain_db": -15,
+   "note": "foley3a tetes ember metronom",
+   "role": "foley"
+  },
+  {
+   "t": 11.0,
+   "clip_dur": 0.7,
+   "file": "public/sfx/village/footstep_gravel.mp3",
+   "gain_db": -16,
+   "kind": "foley",
+   "note": "foley4 langkah Hendra di pintu gudang L4",
+   "role": "foley"
+  },
+  {
+   "t": 15.8,
+   "kind": "drip",
+   "freq": 850,
+   "dur": 0.25,
+   "gain_db": -14,
+   "note": "foley3b tetes pindah Emak menebak L5",
+   "role": "foley"
+  },
+  {
+   "t": 16.5,
+   "clip_dur": 0.6,
+   "file": "public/sfx/foley/foot_soft.ogg",
+   "gain_db": -13,
+   "kind": "foley",
+   "note": "foley5 ember digeser kaki mengikuti tetes komedi catur",
+   "role": "foley"
+  },
+  {
+   "t": 19.3,
+   "clip_dur": 0.6,
+   "file": "public/sfx/paper/paper_flap.ogg",
+   "gain_db": -16,
+   "kind": "fabric",
+   "note": "foley6 kain ditarik di meja jahit L6",
+   "role": "foley"
+  },
+  {
+   "t": 20.6,
+   "kind": "click",
+   "dur": 0.2,
+   "gain_db": -17,
+   "note": "foley7 jarum gunting di meja",
+   "role": "foley"
+  },
+  {
+   "t": 25.0,
+   "clip_dur": 0.6,
+   "file": "public/sfx/foley/foot_soft.ogg",
+   "gain_db": -13,
+   "kind": "foley",
+   "note": "foley5b ember digeser lagi L7 komedi",
+   "role": "foley"
+  },
+  {
+   "t": 28.2,
+   "kind": "drip",
+   "freq": 950,
+   "dur": 0.25,
+   "gain_db": -14,
+   "note": "foley3c tetes ember ritme berubah L8",
+   "role": "foley"
+  },
+  {
+   "t": 45.5,
+   "kind": "switch_click",
+   "dur": 0.2,
+   "gain_db": -13,
+   "note": "foley8 senter HP dinyalakan L12",
+   "role": "foley"
+  },
+  {
+   "t": 51.0,
+   "kind": "pop",
+   "freq": 420,
+   "dur": 0.3,
+   "gain_db": -17,
+   "note": "foley9 jahitan manual pelan lampu HP L13",
+   "role": "foley"
+  },
+  {
+   "t": 58.5,
+   "kind": "whoosh",
+   "dur": 0.45,
+   "gain_db": -18,
+   "note": "foley10 napas Laras sebelum Aku capek Mak dalam hening",
+   "role": "foley"
+  },
+  {
+   "t": 58.7,
+   "kind": "drip",
+   "freq": 900,
+   "dur": 0.25,
+   "gain_db": -13,
+   "note": "tetes ember satu-satunya bunyi hening sebelum L15"
+  },
+  {
+   "t": 63.28,
+   "clip_dur": 3.0,
+   "file": "public/sfx/music/mus_suling_duka.ogg",
+   "gain_db": -17,
+   "kind": "motif_emak",
+   "note": "motif Emak satu suling jauh setelah Emak menjawab L16 bukan sting",
+   "role": "motif",
+   "notes": 1
+  },
+  {
+   "t": 68.2,
+   "clip_dur": 0.8,
+   "file": "public/sfx/paper/cardboard_tap.ogg",
+   "gain_db": -16,
+   "kind": "motif_kardus",
+   "note": "foley11 lakban kardus keenam jauh L17",
+   "role": "motif",
+   "notes": 6
+  }
+ ],
+ "voice_space": "interior",
+ "silences": [
+  {
+   "start": 59.0,
+   "end": 60.04,
+   "before": {
+    "line": 14,
+    "word": "Aku"
+   },
+   "reason": "hening 1,0dtk sebelum Aku capek Mak, cuma tetes ember, nol sting"
+  }
+ ],
+ "dynamics": "film",
+ "voice_gaps_baked": [
+  {
+   "at": 36.15,
+   "gap": 0.6
+  },
+  {
+   "at": 58.38,
+   "gap": 1.0
+  },
+  {
+   "at": 65.55,
+   "gap": 0.6
+  }
+ ]
+}

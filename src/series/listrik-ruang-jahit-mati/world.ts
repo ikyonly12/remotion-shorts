@@ -193,8 +193,8 @@ export function createListrikRuangJahitMatiWorld(): StoryWorld {
   wheel.name = "roda_mesin"; wheel.position.set(POS.mesin[0] + 0.3, 0.98, POS.mesin[2]); wheel.rotation.y = Math.PI / 2; wheel.castShadow = true; mesin.add(wheel);
   set.add(mesin);
   // Kain daster SUPPORT meja bottom 0,78 di selatan jarum (aman)
-  const kain = boxMesh(0.48, 0.035, 0.16, batikMat("kain_daster", "#7a4a6a", "#e8d8a8"), "kain_daster");
-  kain.position.set(POS.kain[0], 0.78 + 0.0175, POS.kain[2]); kain.rotation.y = 0.06; set.add(kain);
+  const kain = boxMesh(0.48, 0.09, 0.1, batikMat("kain_daster", "#7a4a6a", "#e8d8a8"), "kain_daster");
+  kain.position.set(POS.kain[0], 0.78 + 0.045, POS.kain[2]); kain.rotation.y = 0.06; set.add(kain);
   // HP SUPPORT meja topY 0,78 layar menyala (sebelum grip lampu)
   const hpMeja = new THREE.Group(); hpMeja.name = "hp_lampu";
   const hpBody = boxMesh(0.09, 0.018, 0.17, metalMat("hp_body", "#22262c"), "hp_body");
@@ -377,9 +377,9 @@ export function createListrikRuangJahitMatiWorld(): StoryWorld {
     // bersama (hero.ts) — delegasi lip: di bawah. Nadia/Hendra voice
     // note HP: cue dihitung, nol aktor Nadia di frame.
     void lipSyncAt(t, WORDS, "nadia"); void OUTFIT_NADIA;
-    const showHendra = [1, 2, 3, 6].includes(shotId);
-    const showLaras = [1, 3, 4, 9, 11, 14, 17, 19, 21, 22, 25, 27].includes(shotId);
-    const showEmak = [1, 3, 8, 13, 16, 19, 20, 23, 25, 27].includes(shotId);
+    const showHendra = [1, 2, 6].includes(shotId);
+    const showLaras = [1, 3, 4, 9, 11, 14, 17, 19, 21, 22, 23, 25, 27].includes(shotId);
+    const showEmak = [1, 3, 8, 11, 13, 16, 19, 20, 22, 23, 24, 25, 27].includes(shotId);
     if (showHendra) actors.push(mk("hendra", POS.hendra[0], POS.hendra[2], OUTFIT_HENDRA, {
       steps: [{ afterSec: 0, pose: shotId === 6 ? "shrug" : "arms_crossed", expr: shotId <= 2 ? "stern" : "neutral" }],
       prop: KUNCI_PROP as never, propHand: "right",
@@ -388,7 +388,7 @@ export function createListrikRuangJahitMatiWorld(): StoryWorld {
     }));
     // Laras sit_chair: kain grip S1-S16, HP lampu grip S17-S27
     if (showLaras) actors.push(mk("laras", POS.laras[0], POS.laras[2], OUTFIT_LARAS, {
-      steps: [{ afterSec: 0, pose: "two_hand_hold", expr: shotId === 22 ? "pained" : shotId === 11 ? "smile" : "nervous" }],
+      steps: [{ afterSec: 0, pose: "two_hand_hold", expr: shotId === 22 ? "pained" : shotId === 11 ? "smile" : shotId === 14 ? "pained" : "nervous" }],
       prop: (shotId >= 17 ? HP_LAMPU_PROP : KAIN_PROP) as never, propHand: shotId >= 17 ? "left" : "both",
       lip: lipSyncAt(t, WORDS, "laras"), facing: "front",
       mode: "sit_chair", y: 0, groundY: 0, scale: 1,

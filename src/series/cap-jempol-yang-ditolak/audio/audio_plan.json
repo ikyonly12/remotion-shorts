@@ -1,23 +1,235 @@
 {
- "_note": "Ep5 posyandu pagi: ambience burung pagi, music investigative_pulse keluarga, sting kenong komedi cap buku L12 (50.46) + reversal Pak RT tolak saksi L10 (37.96). SFX CC0 lokal.",
- "duration": 77.53,
+ "_note": "Ep5 posyandu pagi cue sheet 2026-12-12: folk pagi village_folk_comedy seed1205 terbaca music.seed, ambience ibu-ibu+burung+room tone reverb interior, foley10 sinkron kontak, drop+hening 0,8dtk sebelum 'yang itu tidak' L14 58,01, sting motif Emak 1x Pak RT tolak saksi L10 37,96. Bukan investigative_pulse.",
+ "duration": 79.53,
+ "seed": 1205,
  "music": {
+  "genre": "village_folk_comedy",
   "bpm": 96,
-  "duck_db": -6,
-  "genre": "investigative_pulse",
+  "seed": 1205,
+  "duck_db": -3.5,
+  "target_lufs": -21.5,
   "sections": [
-   {"end": 4.7, "energy": "hook", "start": 0},
-   {"end": 24, "energy": "groove", "start": 4.7},
-   {"end": 45, "energy": "tense", "start": 24},
-   {"end": 58, "energy": "groove", "start": 45},
-   {"end": 69, "energy": "peak", "start": 58},
-   {"end": 77.53, "energy": "payoff", "start": 69}
+   {
+    "start": 0,
+    "end": 4.7,
+    "energy": "hook"
+   },
+   {
+    "start": 4.7,
+    "end": 20.5,
+    "energy": "groove"
+   },
+   {
+    "start": 20.5,
+    "end": 38.5,
+    "energy": "tense"
+   },
+   {
+    "start": 38.5,
+    "end": 45.3,
+    "energy": "drop"
+   },
+   {
+    "start": 45.3,
+    "end": 54.6,
+    "energy": "groove"
+   },
+   {
+    "start": 54.6,
+    "end": 60.3,
+    "energy": "drop"
+   },
+   {
+    "start": 60.3,
+    "end": 71.5,
+    "energy": "peak"
+   },
+   {
+    "start": 71.5,
+    "end": 79.53,
+    "energy": "payoff"
+   }
   ]
  },
- "seed": 1205,
+ "voice_fx": [
+  {
+   "start": 0,
+   "end": 77.14,
+   "fx": "indoor_reverb"
+  }
+ ],
  "sfx": [
-  {"dur": 77.53, "fade_in": 1.2, "file": "public/sfx/ambience/amb_birds_morning.ogg", "gain_db": -21, "kind": "ambience", "loop": true, "note": "ambience pagi posyandu CC0", "t": 0},
-  {"clip_dur": 1.0, "file": "public/sfx/nusantara/sting_kenong.ogg", "gain_db": -14, "kind": "sting", "note": "reversal Pak RT menolak saksi paksa L10", "t": 37.96},
-  {"clip_dur": 0.6, "file": "public/sfx/nusantara/sting_kenong.ogg", "gain_db": -16, "kind": "sting", "note": "komedi Emak cap jempol di buku L12", "t": 50.46}
+  {
+   "t": 0,
+   "dur": 79.53,
+   "fade_in": 1.0,
+   "file": "public/sfx/ambience/warung_crowd_murmur.ogg",
+   "gain_db": -16,
+   "kind": "ambience",
+   "loop": true,
+   "note": "ibu-ibu posyandu jauh",
+   "role": "ambience",
+   "set": "posyandu_pagi",
+   "space": "interior",
+   "target_rms_dbfs": -36
+  },
+  {
+   "t": 0,
+   "dur": 79.53,
+   "fade_in": 1.2,
+   "file": "public/sfx/ambience/amb_birds_morning.ogg",
+   "gain_db": -19,
+   "kind": "ambience",
+   "loop": true,
+   "note": "burung pagi luar jendela",
+   "role": "ambience",
+   "set": "posyandu_pagi",
+   "space": "interior",
+   "target_rms_dbfs": -36
+  },
+  {
+   "t": 0,
+   "dur": 79.53,
+   "fade_in": 0.8,
+   "file": "public/sfx/ambience/amb_room_tone.ogg",
+   "gain_db": -20,
+   "kind": "ambience",
+   "loop": true,
+   "note": "room tone interior posyandu",
+   "role": "ambience",
+   "set": "posyandu_pagi",
+   "space": "interior",
+   "target_rms_dbfs": -36
+  },
+  {
+   "t": 0.15,
+   "clip_dur": 0.7,
+   "file": "public/sfx/paper/paper_rustle.ogg",
+   "gain_db": -13,
+   "kind": "foley",
+   "note": "foley1 kertas surat kuasa disodorkan Hendra hook",
+   "role": "foley"
+  },
+  {
+   "t": 1.2,
+   "clip_dur": 0.5,
+   "file": "public/sfx/paper/cardboard_tap.ogg",
+   "gain_db": -15,
+   "kind": "foley",
+   "note": "foley2 bantalan cap dibuka di meja",
+   "role": "foley"
+  },
+  {
+   "t": 2.1,
+   "clip_dur": 0.8,
+   "file": "public/sfx/village/door_creak.ogg",
+   "gain_db": -19,
+   "kind": "foley",
+   "note": "foley3 timbangan berderit Emak baru ditimbang",
+   "role": "foley"
+  },
+  {
+   "t": 9.85,
+   "kind": "pop",
+   "freq": 280,
+   "dur": 0.3,
+   "gain_db": -16,
+   "note": "foley4 manset tensi dipompa Bu Wati L3",
+   "role": "foley"
+  },
+  {
+   "t": 10.6,
+   "clip_dur": 0.6,
+   "file": "public/sfx/travel/ink_brush.ogg",
+   "gain_db": -17,
+   "kind": "foley",
+   "note": "foley5 pulpen Bu Wati mencatat di buku",
+   "role": "foley"
+  },
+  {
+   "t": 13.4,
+   "clip_dur": 0.5,
+   "file": "public/sfx/foley/foot_soft.ogg",
+   "gain_db": -16,
+   "kind": "foley",
+   "note": "foley6 kursi Emak bergeser",
+   "role": "foley"
+  },
+  {
+   "t": 17.5,
+   "clip_dur": 0.6,
+   "file": "public/sfx/paper/paper_flap.ogg",
+   "gain_db": -16,
+   "kind": "foley",
+   "note": "foley7 tas Emak diangkat Laras L5",
+   "role": "foley"
+  },
+  {
+   "t": 38.56,
+   "clip_dur": 1.2,
+   "file": "public/sfx/nusantara/sting_angklung.ogg",
+   "gain_db": -15,
+   "kind": "motif_emak",
+   "note": "sting motif Emak 3 nada tepat kata Pak RT menolak saksi L10",
+   "role": "sting",
+   "notes": 3,
+   "at": {
+    "line": 9,
+    "word": "Saya"
+   }
+  },
+  {
+   "t": 53.4,
+   "kind": "cardboard_thud",
+   "dur": 0.35,
+   "gain_db": -12,
+   "note": "foley8 cap jempol menekan buku bangga L12",
+   "role": "foley"
+  },
+  {
+   "t": 57.8,
+   "kind": "switch_click",
+   "dur": 0.2,
+   "gain_db": -22,
+   "note": "foley9 jempol berhenti di atas surat lalu hening drop sebelum L14",
+   "role": "foley"
+  },
+  {
+   "t": 67.1,
+   "clip_dur": 0.8,
+   "file": "public/sfx/paper/paper_fold.ogg",
+   "gain_db": -14,
+   "kind": "motif_kardus",
+   "note": "foley10 lakban kardus kelima teras sebelah penutup L16 motif kardus",
+   "role": "motif",
+   "notes": 5
+  }
+ ],
+ "voice_space": "interior",
+ "silences": [
+  {
+   "start": 58.6,
+   "end": 59.41,
+   "before": {
+    "line": 13,
+    "word": "Yang"
+   },
+   "reason": "hening 0,8dtk sebelum yang itu tidak, musik minggir penuh"
+  }
+ ],
+ "dynamics": "film",
+ "voice_gaps_baked": [
+  {
+   "at": 37.9,
+   "gap": 0.6
+  },
+  {
+   "at": 57.95,
+   "gap": 0.8
+  },
+  {
+   "at": 69.45,
+   "gap": 0.6
+  }
  ]
 }
