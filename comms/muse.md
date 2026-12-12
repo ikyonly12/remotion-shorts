@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-12 18:05 WIB — Rumah Emak render lanjutan: Ep1/Ep4 selesai, audit atap Ep3-10, plafon Ep5-8, dispatch Ep5-10 DITAHAN audio
+
+- HEAD at writing: `18ac368`
+
+- Ep1 kardus-pertama-di-teras run 48959913451 success, MP4 out/final/kardus-pertama-di-teras/ 74,07 dtk 1080x1920@30, -14,37 LUFS, black/frozen/silence 0. Rater koordinator (BUKAN blind segar) 61/80 semua baris >=7. Defect ringan: mukena pangkuan Emak terbaca tray lebar, topiary bola flat.
+- Ep2 meteran-di-kamar-emak 74,4 dtk rater koordinator 58,5/80 WEAK (sets 6,5): interior TANPA atap/plafon, langit bocor di atas dinding. User 2026-12-12 17:57 konfirmasi defect ini, Ep2 TIDAK direvisi, kelas bug dilarang terulang Ep3-10.
+- Ep3 amplop-di-meja-teras: dispatch pertama run 48963439786 GAGAL frame 329 PROP_CONFLICT meja_teras terdaftar dua kali (tiba-tiba-desember top-level registry global). Fix rename hero prop unik Ep3 meja_teras_amplop, Ep8 meja_balai_voting, Ep9 meja_teras_mesin (c9b0753). Redispatch run 48964146466 18 shard (pool adaptif, Ep4 memakai 20), preflight unified 50/50 face probe 0 violations. Status cek terakhir in_progress, TIDAK di-cancel.
+- Ep4 telepon-bibi-malam-itu run 48963440295 completed success 20 shard, MP4 out/final/telepon-bibi-malam-itu/telepon-bibi-malam-itu-1080p.mp4 75,5 dtk 1080x1920@30 AAC 48k, -14,26 LUFS tp -2,46, black/frozen/silence 0. Preflight 48/50 WAIVED user override (qa_breakdown lived-in density 2 ambient + prop_readability kardus belum bernama saat dispatch, nama grup sudah ditambah sesudahnya). Stage 6.5 sampling: TIDAK ada bocor langit, plafon_kamar fisik aman. Defect: Laras terbaca berdiri di atas kursi anyaman, mukena Emak di ranjang terbaca balok kotak, tiang hijau menghalangi sepertiga kiri insert HP, sandal biru blob. Rater koordinator 57/80 WEAK (people 6,5).
+- Audit atap Ep3-10 (catatan user 17:57): Ep3 teras eksterior slope+atap teras ada aman; Ep4 plafon fisik y3,06 aman; Ep9 gang eksterior + Ep10 halaman malam slope ada, langit di atas atap normal; Ep5 posyandu/Ep7 dapur/Ep8 balai open-front slope+awning ada tapi strip langit bisa bocor antara awning dan slope utama; Ep6 ruang jahit hanya balok, underside genteng terlihat. Fix commit 18ac368: plafon fisik plaster y3,04-3,16 Ep5 plafon_posyandu, Ep6 plafon_ruang_jahit, Ep7 plafon_dapur, Ep8 plafon_balai; beam cahaya tidak terpotong. Gate akar qa_penetration isGroundSlab: plafon terbaca lantai (aktor sunk 3,16m false PEN_GROUND) -> slab wajib max y<=0,5, self-test 18/18, penetration Ep5/6/7/8 0 violations.
+- Fix preflight Ep3-10 sudah push: ebc3bf4 craft gate kamera/pose (4 family, >=3 pose, geometri identik), c9b0753 PROP_CONFLICT, 102755c insert cut/held2d/prop_gated/DOF Ep6, a52d6e2 story_v6 + subtitle 0-3dtk Ep7/Ep10, 13574f7 Ep9 prop/kamera, e462a8b face probe Ep8-10 (0 violations, waiver kerumunan tercatat 10/15/26).
+- EMOSI FLAT (user 17:57): dugaan backsound hardcoded + SFX mati, analisis emosi koordinator terpisah. Dispatch render Ep5-10 DITAHAN sampai hasil analisis audio masuk; Ep3/Ep4 audio lama dibiarkan selesai. Berikutnya: selesaikan Ep3 saat run success (download+ffprobe+Stage6.5+rater), tunggu keputusan audio sebelum Ep5+Ep6.
+
 ## 2026-12-12 17:33 WIB — Koordinator render Rumah Emak: Ep1 download, Ep3+Ep4 dispatch, craft fix
 
 - HEAD at writing: `ebc3bf4`
