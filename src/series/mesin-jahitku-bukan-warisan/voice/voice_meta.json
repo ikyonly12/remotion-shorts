@@ -1,0 +1,318 @@
+{
+  "engine": "elevenlabs",
+  "model": "eleven_v3",
+  "direction_version": 2,
+  "config_sha": "5ac4910e85ef845f641fc1268072fd961982ff981048f3261c93ac91fd74ff53",
+  "lines_sha": "20a77749c9182f5e4229b4a871f62f8d8dd2cbb202fa23ae5a3e58a061720a98",
+  "generated_at": "2026-12-12T09:17:05.946878+00:00",
+  "pronounced_as": [],
+  "lines": [
+    {
+      "line": 0,
+      "speaker": "hendra",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_v3",
+      "emotion": "angry",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "HOOK 0-2dtk Hendra angkut mesin jahit Laras ke teras depan warga penambal atap, nol tulisan",
+      "pause_before": 0.06,
+      "beats": [],
+      "tags": [
+        "shouts"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 1,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 2,
+      "pace": "normal",
+      "intent": "CELAH 1 narator orientasi fakta hitung mundur atap baru kardus sembilan",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 2,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "angry",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Laras halangi mesinnya sendiri di depan Hendra jarak aman",
+      "pause_before": 0.06,
+      "beats": [],
+      "tags": [
+        "angry"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 3,
+      "speaker": "hendra",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_v3",
+      "emotion": "angry",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Hendra panik rumah hidup lagi oleh gotong royong",
+      "pause_before": 0.06,
+      "beats": [],
+      "tags": [
+        "angry"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 4,
+      "speaker": "bu_wati",
+      "voice": "id_ibu_gosip",
+      "voice_id": "GUayVlRERCW3lAyesWtW",
+      "model": "eleven_v3",
+      "emotion": "gossip_hush",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Bu Wati bukti rumah siap pegangan bambu support dinding",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 5,
+      "speaker": "warga",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "model": "eleven_multilingual_v2",
+      "emotion": "cheerful_casual",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Warga penambal atap hasil gotong royong terlihat",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.44,
+        "similarity_boost": 0.78,
+        "style": 0.34,
+        "speed": 1.14,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 6,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "tender_soft",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Puasa Sya'ban dimainkan sambil bereskan rumah nampan gorengan grip",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 7,
+      "speaker": "emak",
+      "voice": "id_female_emak",
+      "voice_id": "bJDJ2culDF5curzpPboT",
+      "model": "eleven_v3",
+      "emotion": "amused",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Emak sit_chair mukena pangkuan siapkan buka tidak dipaksa puasa",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [
+        "laughs"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 8,
+      "speaker": "warga",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "model": "eleven_multilingual_v2",
+      "emotion": "cheerful_casual",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Komedi warga berebut gorengan terakhir buat yang di atap",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.42,
+        "similarity_boost": 0.78,
+        "style": 0.38,
+        "speed": 1.2,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 9,
+      "speaker": "nadia",
+      "voice": "id_female_nadia",
+      "voice_id": "ffTJE9l3Kt2ipEM32UOc",
+      "model": "eleven_v3",
+      "emotion": "tender_soft",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Nadia selipkan gorengan grip ke kantong ayahnya pembelotan lembut",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 10,
+      "speaker": "nadia",
+      "voice": "id_female_nadia",
+      "voice_id": "ffTJE9l3Kt2ipEM32UOc",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Nadia anak antagonis membelot lembut",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 11,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "rueful",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "CELAH 2 Laras dilema moral ke penonton",
+      "pause_before": 0.22,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 12,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Laras pindahkan panggung finale ke rumah Emak",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 13,
+      "speaker": "hendra",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Hendra ancaman finale surat kuasa dan pembeli",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 14,
+      "speaker": "emak",
+      "voice": "id_female_emak",
+      "voice_id": "bJDJ2culDF5curzpPboT",
+      "model": "eleven_v3",
+      "emotion": "elder_wise",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Reversal Emak berdiri ambang pintu tongkat tip lantai bicara jernih pertama kali",
+      "pause_before": 0.18,
+      "beats": [],
+      "tags": [
+        "whispers"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 15,
+      "speaker": "emak",
+      "voice": "id_female_emak",
+      "voice_id": "bJDJ2culDF5curzpPboT",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "CELAH 3 Emak pilihan hati ke penonton",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 16,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Narator fakta terlihat celah terbuka tanpa deduksi",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+ "channel": "cerita.kampung",
+ "date": "2026-12-12",
+ "ending_type": "cliffhanger",
+ "format": "micro_series_cliffhanger",
+ "hook_type": "cold_dialogue",
+ "look": "golden_warm",
+ "narration": "narrator_vo",
+ "narrator_voice": "id_male_doc",
+ "recurring_roles": ["pak_rt"],
+ "series_note": "Ep9 season RUMAH EMAK DIJUAL KAKAKKU — gang sore atap ditambal warga, mesin jahit Laras diangkut Hendra ke meja teras topY 0,72, komedi gorengan Nadia selipkan kantong ayah, reversal Emak bicara jernih ambang pintu, cliffhanger besok malam Nisfu Syaban semua ke rumah Emak. series_part 9 jalur resmi serial. Voice v3 take1 71,44dtk 161 kata, TOTAL 2218f 73,93dtk, 28 shot mean 2,64. Nol tulisan 0-3dtk, shake 0, caption 1-3 kata, celah voice L2 narator/L12 Laras/L16 Emak. Relasi RELASI_KARAKTER_OBJEK gate blocking.",
+ "series_part": 9,
+ "slug": "mesin-jahitku-bukan-warisan",
+ "world_domain": "street_kampung",
+ "series_id": "rumah-emak",
+ "site_kind": "bespoke_rumah"
+}

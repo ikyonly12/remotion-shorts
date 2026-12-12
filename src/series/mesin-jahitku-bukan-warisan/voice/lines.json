@@ -1,0 +1,178 @@
+{
+ "default_voice": "id_male_doc",
+ "direction_version": 2,
+ "elevenlabs_model": "eleven_v3",
+ "lang": "id",
+ "lines": [
+  {
+   "speaker": "hendra",
+   "voice": "id_male",
+   "model": "eleven_v3",
+   "emotion": "angry",
+   "energy": 4,
+   "pace": "fast",
+   "text": "[shouts] Mesin jahit ini dijual sekalian. Toh tidak kepakai di kontrakan.",
+   "intent": "HOOK 0-2dtk Hendra angkut mesin jahit Laras ke teras depan warga penambal atap, nol tulisan"
+  },
+  {
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "model": "eleven_v3",
+   "emotion": "neutral_narration",
+   "energy": 2,
+   "pace": "normal",
+   "text": "Hari kesembilan. Atapnya baru. Kardusnya sembilan.",
+   "intent": "CELAH 1 narator orientasi fakta hitung mundur atap baru kardus sembilan"
+  },
+  {
+   "speaker": "laras",
+   "voice": "id_female_laras",
+   "model": "eleven_v3",
+   "emotion": "angry",
+   "energy": 4,
+   "pace": "normal",
+   "text": "[angry] Yang ini punyaku, Mas. Bukan warisan. Jangan sentuh mesin jahitku.",
+   "intent": "Laras halangi mesinnya sendiri di depan Hendra jarak aman"
+  },
+  {
+   "speaker": "hendra",
+   "voice": "id_male",
+   "model": "eleven_v3",
+   "emotion": "angry",
+   "energy": 3,
+   "pace": "normal",
+   "text": "[angry] Atap ditambal warga tidak mengubah apa-apa, Ras. Besok tetap kosong.",
+   "intent": "Hendra panik rumah hidup lagi oleh gotong royong"
+  },
+  {
+   "speaker": "bu_wati",
+   "voice": "id_ibu_gosip",
+   "model": "eleven_v3",
+   "emotion": "gossip_hush",
+   "energy": 3,
+   "pace": "normal",
+   "text": "Pegangan bambu kamar mandi sudah terpasang. Emak aman sekarang.",
+   "intent": "Bu Wati bukti rumah siap pegangan bambu support dinding"
+  },
+  {
+   "speaker": "warga",
+   "voice": "id_male_casual",
+   "model": "eleven_multilingual_v2",
+   "emotion": "cheerful_casual",
+   "energy": 3,
+   "pace": "normal",
+   "text": "Atap selesai, Bu Laras. Hujan nanti Emak tidak pakai ember lagi.",
+   "intent": "Warga penambal atap hasil gotong royong terlihat"
+  },
+  {
+   "speaker": "laras",
+   "voice": "id_female_laras",
+   "model": "eleven_v3",
+   "emotion": "tender_soft",
+   "energy": 3,
+   "pace": "normal",
+   "text": "Kami puasa Sya'ban semampunya, Bu. Sambil bereskan rumah Emak.",
+   "intent": "Puasa Sya'ban dimainkan sambil bereskan rumah nampan gorengan grip"
+  },
+  {
+   "speaker": "emak",
+   "voice": "id_female_emak",
+   "model": "eleven_v3",
+   "emotion": "amused",
+   "energy": 3,
+   "pace": "normal",
+   "text": "[laughs] Emak tidak kuat puasa. Emak yang siapkan buka buat yang puasa.",
+   "intent": "Emak sit_chair mukena pangkuan siapkan buka tidak dipaksa puasa"
+  },
+  {
+   "speaker": "warga",
+   "voice": "id_male_casual",
+   "model": "eleven_multilingual_v2",
+   "emotion": "cheerful_casual",
+   "energy": 4,
+   "pace": "fast",
+   "text": "Gorengan Emak yang terakhir buat yang di atap ya!",
+   "intent": "Komedi warga berebut gorengan terakhir buat yang di atap"
+  },
+  {
+   "speaker": "nadia",
+   "voice": "id_female_nadia",
+   "model": "eleven_v3",
+   "emotion": "tender_soft",
+   "energy": 3,
+   "pace": "normal",
+   "text": "Ayah tidak ditawari. Ini satu, aku selipkan di kantong Ayah.",
+   "intent": "Nadia selipkan gorengan grip ke kantong ayahnya pembelotan lembut"
+  },
+  {
+   "speaker": "nadia",
+   "voice": "id_female_nadia",
+   "model": "eleven_v3",
+   "emotion": "curious",
+   "energy": 3,
+   "pace": "normal",
+   "text": "Ayah, Emak tadi senyum lihat atap baru. Ayah lihat tidak?",
+   "intent": "Nadia anak antagonis membelot lembut"
+  },
+  {
+   "speaker": "laras",
+   "voice": "id_female_laras",
+   "model": "eleven_v3",
+   "emotion": "rueful",
+   "energy": 3,
+   "pace": "normal",
+   "text": "Mesin jahitku mau dijual juga. Sampai mana kamu diam?",
+   "intent": "CELAH 2 Laras dilema moral ke penonton"
+  },
+  {
+   "speaker": "laras",
+   "voice": "id_female_laras",
+   "model": "eleven_v3",
+   "emotion": "authority",
+   "energy": 3,
+   "pace": "normal",
+   "text": "Besok semua datang ke rumah Emak, Mas. Bukan ke balai. Ke rumah Emak.",
+   "intent": "Laras pindahkan panggung finale ke rumah Emak"
+  },
+  {
+   "speaker": "hendra",
+   "voice": "id_male",
+   "model": "eleven_v3",
+   "emotion": "authority",
+   "energy": 4,
+   "pace": "normal",
+   "text": "Besok malam aku datang bawa surat kuasa dan pembeli. Selesai.",
+   "intent": "Hendra ancaman finale surat kuasa dan pembeli"
+  },
+  {
+   "speaker": "emak",
+   "voice": "id_female_emak",
+   "model": "eleven_v3",
+   "emotion": "elder_wise",
+   "energy": 3,
+   "pace": "slow",
+   "text": "[whispers] Besok malam, semua ke sini. Ibu mau bicara. Sekali saja.",
+   "intent": "Reversal Emak berdiri ambang pintu tongkat tip lantai bicara jernih pertama kali"
+  },
+  {
+   "speaker": "emak",
+   "voice": "id_female_emak",
+   "model": "eleven_v3",
+   "emotion": "curious",
+   "energy": 3,
+   "pace": "slow",
+   "text": "Besok ibu bicara. Menurutmu ibu memihak siapa?",
+   "intent": "CELAH 3 Emak pilihan hati ke penonton"
+  },
+  {
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "model": "eleven_v3",
+   "emotion": "neutral_narration",
+   "energy": 2,
+   "pace": "slow",
+   "text": "Atapnya baru. Mesin jahitnya masih di teras.",
+   "intent": "Narator fakta terlihat celah terbuka tanpa deduksi"
+  }
+ ]
+}
