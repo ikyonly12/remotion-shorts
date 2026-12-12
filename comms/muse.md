@@ -6,6 +6,16 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-12 16:43 WIB — Builder Ep10 jangan-jual-rumah-ibumu selesai 1b5d93d
+
+- HEAD at writing: `1b5d93d`
+
+- commits: 1b5d93d ep10 finale halaman malam Nisfu Syaban
+- files/areas: src/series/jangan-jual-rumah-ibumu/ saja (15 file), Root integrator registrasi JanganJualRumahIbumu (JANGAN_JUAL_RUMAH_IBUMU_FRAMES=3060), paper tidak disentuh
+- locks: ep10-jangan-jual-rumah-ibumu claim, release setelah log ini
+- verification: qa_relasi PASS 4 scene cast 9 lengkap 0 pelanggaran; penetration 0 violations 4 waived; light 34 checked PASS; light_above_only PASS; shake_zero PASS KICKS=0; caption PASS firstDisplay 3,16; edit_list 0/0; breakdown PASS 68 CLEARANCE waived; prop_gated PASS; prop_readability PASS; shot_contrast PASS mean 3,00; blueprint PASS 34; cast_gender PASS; tsc bersih; eslint 0 error; voice v3 take1 94,02dtk WPS+NO_VOCALIZATION waiver ACTING PASS; mix -14,20 LUFS; TOTAL 3060f 102,0dtk
+- left/handoff: siap render shard20 setelah Root registrasi + gate sistemik integrator (story_v6 SKIP, story_variety hook/narrator/template serial, composition_registry ep7-10); preflight unified timeout CPU contention 280dtk, face_probe timeout 110dtk — rerun integrator; jangan render dari builder
+
 ## 2026-12-12 16:39 WIB — Builder Ep8 voting-di-balai-warga selesai
 
 - HEAD at writing: `29a835e`
