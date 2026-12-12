@@ -6,6 +6,17 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-12 22:32 WIB — Audio core Ep5-10 + wiring gate E selesai
+
+- HEAD at writing: `668bd80`
+
+- commits: ebac6a0 + merge 668bd80 (lock claim f597130)
+- files/areas: scripts/audio_core/hybrid_mix.py, scripts/audio_core/music_presets.py, scripts/qa_audio_cues.mjs (baru), scripts/preflight_unified.mjs, config/prerender_gates.json. Folder episode TIDAK diedit; paper Claude tidak disentuh.
+- locks: audio-core-ep5-10 claimed, dilepas setelah push
+- API builder (audio_plan.json): seed top-level dibaca; genre warm_acoustic|village_folk_comedy; silences 0.6-1.2s; sfx role ambience{set,space,target_rms_dbfs -38..-34}/foley 8-14/sting maks1 at{line,word}/motif_kardus notes=ep/motif_emak notes<=3; voice_space; dynamics film; voice_gaps opsional.
+- verification: qa_audio_cues self-test 12/12 replay Ep1 FAIL foley=0; seed 1205 vs 1206 akor+melodi beda; groove->peak +7.7dB drop -94dB; mix uji shout-whisper 5.1dB LRA 3.86->6.47; eslint bersih; tsc 1 error builder D jangan-jual macroInsertShot bukan file saya; preflight Ep5-10 tiga gate baru BLOCKING jalan, audio+roof PASS 6/6 emotion 5/6 (Ep7 FAIL builder C).
+- handoff: B/C/D dynamics film + remix; render setelah preflight hijau.
+
 ## 2026-12-12 22:26 WIB — Builder E gate atap+emosi Ep5-10 selesai 0c3f94f
 
 - HEAD at writing: `0c3f94f`
