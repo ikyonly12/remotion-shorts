@@ -332,6 +332,7 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
   const walkerAt = (bl: { i: number; k: number }) => {
     let best: { d: number; p: THREE.Vector3 } | null = null;
     for (const c of tale.shots[bl.i + 1].cast) {
+      if (TALE_HOST_TRIO.includes(c.who)) continue;
       const a = castAt(c.who, bl.i, 1);
       if (!a) continue;
       const to = new THREE.Vector3(...c.pos), d = a.pos.distanceTo(to);
@@ -367,7 +368,15 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
     if (bk?.hidden_cut) {
       // 1917-style: push in toward the look point, the cover fills the lens, come out of it in the next shot
       const push = bk.push ?? 0.5, side = bl.k < 0.5, S = side ? A : Bc, kk = side ? bl.k * 2 : (1 - bl.k) * 2;
-      const pos = S.pos.clone().lerp(S.look, push * smooth(kk) * 0.9), look = S.look.clone();
+      // how far the lens may push: the bridge's share of the way, no faster than a smooth move (flow.cut_m), stopping short of anybody in its path
+      const FLw = TALE_WORLD.flow, dir = S.look.clone().sub(S.pos), full = dir.length(); dir.normalize();
+      let reach = Math.min(push * full * 0.9, (0.6 * FLw.cut_m * HBs[bl.i]) / 1.5);
+      for (const c of [...tale.shots[bl.i].cast, ...tale.shots[bl.i + 1].cast]) {
+        const w = new THREE.Vector3(...c.pos).setY(0), o = S.pos.clone().setY(0), along = w.clone().sub(o).dot(dir.clone().setY(0).normalize());
+        const off = w.distanceTo(o.clone().addScaledVector(dir.clone().setY(0).normalize(), along));
+        if (along > 0 && off < FLw.through_m + 0.35) reach = Math.min(reach, Math.max(0, along - FLw.through_m - 0.35));
+      }
+      const pos = S.pos.clone().addScaledVector(dir, reach * smooth(kk)), look = S.look.clone();
       if (bk.pitch_mid_deg) look.y = pos.y + (look.y - pos.y) - Math.tan(THREE.MathUtils.degToRad(-bk.pitch_mid_deg)) * pos.distanceTo(look) * smooth(kk);
       return { pos, look };
     }
@@ -386,7 +395,12 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
     let look = pos.clone().add(new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(r));
     // follow the one who walks across, or turn to the watching trio while the set changes behind them
     const target = bk?.follow ? walkerAt(bl) : bk?.look_trio ? trioAt(bl.i) : null;
-    if (target) look = look.lerp(target, mid);
+    if (target) {
+      // the turn fades out (not snaps off) as the target nears the lens: a close target would whip the view
+      const st = sph(pos, target), w = smooth(mid) * smooth(Math.min(1, Math.max(0, (target.distanceTo(pos) - 1.5) / 2.5)));
+      const ty = yaw + Math.atan2(Math.sin(st.yaw - yaw), Math.cos(st.yaw - yaw)) * w, tp = pitch + (st.pitch - pitch) * w;
+      look = pos.clone().add(new THREE.Vector3(Math.sin(ty) * Math.cos(tp), Math.sin(tp), Math.cos(ty) * Math.cos(tp)).multiplyScalar(r));
+    }
     return { pos, look };
   };
   const camImpacts: CamImpact[] = [];
