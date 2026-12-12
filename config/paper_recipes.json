@@ -2528,6 +2528,46 @@
     }
    ]
   },
+  "batu_karang": {
+    "kind": "rock",
+    "size_m": [
+      2.2,
+      1.6,
+      2.0
+    ],
+    "budget": {
+      "tris": 1600,
+      "draws": 10
+    },
+    "note": "coastal basalt boulder (tale sets): few soft contour layers, heavy wobble, so it reads as one weathered rock, not a stepped pyramid (stills run 48977100007)",
+    "mats": {
+      "a": "pal:landmarks.candi.tiers[1]",
+      "b": "pal:landmarks.candi.spire",
+      "c": "pal:landmarks.candi.tiers[0]"
+    },
+    "parts": [
+      {
+        "op": "stack",
+        "shape": {
+          "ring": {
+            "r": 1.0,
+            "n": 16,
+            "wobble": 0.34,
+            "k": 4
+          }
+        },
+        "layers": 4,
+        "step": 0.32,
+        "shrink": 0.06,
+        "mats": [
+          "a",
+          "b",
+          "a",
+          "c"
+        ]
+      }
+    ]
+  },
   "batu": {
    "kind": "rock",
    "size_m": [

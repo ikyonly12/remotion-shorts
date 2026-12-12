@@ -372,7 +372,7 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
 export type TaleBands = { see_cone_deg: number; speaker_min_h: number; speaker_face_dot: number; trio_edge_x: number; trio_head_in: number; trio_max_h: number; mid_min_h: number; mid_max_x: number; cover_max: number; card_min_h: number; sample_step: number; empty_max: number; empty_grid: [number, number]; seam_max: number; hog_max: number };
 /** card_min_h 0.07: a 3.5 % tag rendered unreadable (stills run 48960313877); empty_max: the share of a shot's mid frame
  * that sees only bare ground / sea / sky (the media gate failed 69 % flat frame on the same run, when this probe read 0.26-0.33: calibrated to 0.25) */
-export const TALE_BANDS: TaleBands = { see_cone_deg: 30, speaker_min_h: 0.25, speaker_face_dot: 0.3, trio_edge_x: 0.3, trio_head_in: 0.96, trio_max_h: 0.75, mid_min_h: 0.14, mid_max_x: 0.7, cover_max: 0.2, card_min_h: 0.07, sample_step: 6, empty_max: 0.25, empty_grid: [12, 21], seam_max: 0.15, hog_max: 0.3 };
+export const TALE_BANDS: TaleBands = { see_cone_deg: 30, speaker_min_h: 0.25, speaker_face_dot: 0.3, trio_edge_x: 0.3, trio_head_in: 0.96, trio_max_h: 0.75, mid_min_h: 0.14, mid_max_x: 0.7, cover_max: 0.2, card_min_h: 0.07, sample_step: 6, empty_max: 0.25, empty_grid: [12, 21], seam_max: 0.15, hog_max: 0.2 };
 
 function ndcBox(o: THREE.Object3D, cam: THREE.Camera) {
   const b = new THREE.Box3().setFromObject(o);
@@ -485,20 +485,19 @@ export function probeTale(world: TaleWorld, tale: TaleDoc, bands: TaleBands = TA
     let empty = 0;
     const why: Record<string, number> = {};
     const band: number[] = new Array(gy).fill(0);
+    const owner: Record<string, number> = {};
     for (let y = 0; y < gy; y++) for (let x = 0; x < gx; x++) {
       ray.setFromCamera(new THREE.Vector2(((x + 0.5) / gx) * 2 - 1, ((y + 0.5) / gy) * 2 - 1), cam);
       const hit = ray.intersectObjects(meshes, false)[0];
+      for (let p: THREE.Object3D | null = hit?.object ?? null; p; p = p.parent) if (/^(fill|set|scatter):/.test(p.name)) { if (p.name.split(":").length < 3) owner[p.name + "#" + p.id] = (owner[p.name + "#" + p.id] ?? 0) + 1; break; }
       // printed ground (grain / ripples / strokes) is half-bare: texture without an object (the media gate judges the render)
       if (hit?.object.name === "ground_print") { empty += 0.5; band[y] += 0.5; why.ground_print = (why.ground_print ?? 0) + 1; continue; }
       if (!hit || bare(hit.object)) { empty++; const k = hit ? `${hit.object.name}@z${Math.round(hit.point.z / 3) * 3}` : "miss"; why[k] = (why[k] ?? 0) + 1; band[y]++; }
     }
     const share = empty / (gx * gy);
-    // a prop parked on the lens: any set / fill piece (not a story signature) filling > hog_max of the frame within lens_clear_m
-    world.root.traverse((o) => {
-      if (!/^(fill|set|scatter):/.test(o.name) || /:[a-z_]+:/.test(o.name.replace(/^set:[a-z_]+$/, "")) && o.name.split(":").length > 2 || !shown(o)) return;
-      const bx = ndcBox(o, cam), a = area(clip(bx)) / 4, d = o.getWorldPosition(new THREE.Vector3()).distanceTo(cam.position);
-      if (!bx.behind && a > bands.hog_max && d < TALE_WORLD.lens_clear_m * 2) add("TALE_PROP_HOGS_FRAME", `${s.id}:${o.name}`, `shot ${s.id} f${f}: ${o.name} ${d.toFixed(1)} m from the lens fills ${(a * 100).toFixed(0)} % of the frame (> ${bands.hog_max * 100} %) — FIX: keep set / fill pieces >= ${TALE_WORLD.lens_clear_m} m off every lens (lens_clear_m) or move the piece`, f);
-    });
+    // a prop parked on the lens: one set / fill piece (not a story signature) owning > hog_max of the ray grid (pixels, not its
+    // bounding box: a far palm's wide crown is mostly sky)
+    for (const [name, n] of Object.entries(owner)) if (n / (gx * gy) > bands.hog_max) add("TALE_PROP_HOGS_FRAME", `${s.id}:${name}`, `shot ${s.id} f${f}: ${name} covers ${((n / (gx * gy)) * 100).toFixed(0)} % of the frame (> ${bands.hog_max * 100} %): a prop parked on the lens — FIX: move it off this lens' view (or further than lens_clear_m)`, f);
     // the land's far edge: per column, the first thing above the ground / sand must not be the bare sky (the sea's own
     // horizon is a true edge); a bare land-sky seam reads as a floating slab (user grid review 2026-12-12)
     let landCols = 0, bareCols = 0;
@@ -512,7 +511,7 @@ export function probeTale(world: TaleWorld, tale: TaleDoc, bands: TaleBands = TA
       }
     }
     const seam = landCols ? bareCols / landCols : 0;
-    rows.push({ f, shot: s.id, empty: +share.toFixed(2), why, rows_bottom_up: band.join(" "), seam: +seam.toFixed(2) });
+    rows.push({ f, shot: s.id, empty: +share.toFixed(2), why, rows_bottom_up: band.join(" "), seam: +seam.toFixed(2), owners: Object.fromEntries(Object.entries(owner).filter(([, n]) => n >= 10)) });
     if (seam > bands.seam_max) add("TALE_HORIZON_BARE", String(s.id), `shot ${s.id} f${f}: ${(seam * 100).toFixed(0)} % of the land's far edge meets the bare sky (> ${bands.seam_max * 100} %): the ground reads as a slab floating in the sky — FIX: the biome's horizon rings (treeline / hills) behind that edge`, f);
     if (share > bands.empty_max) add("TALE_FRAME_EMPTY", String(s.id), `shot ${s.id} f${f}: ${(share * 100).toFixed(0)} % of the frame is bare ground / sea / sky (> ${bands.empty_max * 100} %) — FIX: dress the tale's own set (props on the sand, far silhouettes on the horizon, clouds in the sky)`, f);
   });

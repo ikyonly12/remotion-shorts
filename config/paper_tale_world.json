@@ -29,7 +29,8 @@
       "ombak": 1.0,
       "kerbau": 1.5,
       "api_unggun": 1.0,
-      "asap": 3
+      "asap": 3,
+      "batu_karang": 2.0
     },
     "far_only": [
       "gunung_api",
@@ -88,13 +89,15 @@
         "waterline": [
           "jukung",
           "ombak",
-          "batu"
+          "batu",
+          "batu_karang"
         ],
         "beach": [
           "kelapa",
           "batu",
           "jukung",
-          "api_unggun"
+          "api_unggun",
+          "batu_karang"
         ],
         "backshore": [
           "kelapa",
@@ -105,7 +108,8 @@
           "rumah_panggung_melayu",
           "lumbung_sasak",
           "kerbau",
-          "beringin"
+          "beringin",
+          "batu_karang"
         ]
       },
       "fill": [
@@ -143,7 +147,7 @@
           "motion": "sway"
         },
         {
-          "recipe": "batu",
+          "recipe": "batu_karang",
           "zone": "waterline",
           "per_100m2": 0.6,
           "real": [
@@ -173,7 +177,7 @@
           "r": 3.2
         },
         {
-          "recipe": "batu",
+          "recipe": "batu_karang",
           "zone": "beach",
           "per_100m2": 0.3,
           "real": [
@@ -307,12 +311,14 @@
         "waterline": [
           "jukung",
           "ombak",
-          "batu"
+          "batu",
+          "batu_karang"
         ],
         "beach": [
           "kelapa",
           "jukung",
-          "batu"
+          "batu",
+          "batu_karang"
         ],
         "village": [
           "kelapa",
@@ -322,7 +328,8 @@
           "rumah_panggung_melayu",
           "lumbung_sasak",
           "kerbau",
-          "batu"
+          "batu",
+          "batu_karang"
         ],
         "sawah": [
           "padi",
@@ -377,7 +384,7 @@
           "motion": "sway"
         },
         {
-          "recipe": "batu",
+          "recipe": "batu_karang",
           "zone": "waterline",
           "per_100m2": 0.4,
           "real": [

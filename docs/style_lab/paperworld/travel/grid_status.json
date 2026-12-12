@@ -144,6 +144,29 @@
         "media empty 0.536"
       ],
       "fix_plan": "lens_clear_m 4 + [TALE_PROP_HOGS_FRAME]; tufts smaller, beach sand; slim faint rays; lens-side bounce light scaled by backlight; ship anchored at z -54; printed ground shader (sand grain + ripples / grass strokes)"
+    },
+    {
+      "round": "R3-TC5",
+      "date": "2026-12-12",
+      "run": "48977100007",
+      "board": "docs/style_lab/paperworld/sweeps/R3_tale_malin.json",
+      "code": "4e05b82",
+      "judge": "claude",
+      "verdict": "partial",
+      "fixed": [
+        "backlit faces readable (lens-side bounce)",
+        "grass off the lens, sand reads as sand",
+        "Sawerigading witness warm (no purple), sawah + hills on the horizon",
+        "slim rays"
+      ],
+      "still_failing": [
+        "Malin's ship sails still fill the sky",
+        "the Malin stone = batu recipe stacked as a stepped pyramid",
+        "Mande's house a grey wall behind the witness trio",
+        "bamboo clump in front of the Sawerigading witness lens",
+        "media empty 0.541 (flat sky / sails)"
+      ],
+      "fix_plan": "batu_karang boulder recipe (4 soft layers); ships 0.62x real; house at z 34; [TALE_PROP_HOGS_FRAME] by ray-grid pixels (a bbox over-read far palms); bamboo off the witness view; paper-fibre print on sky + sea"
     }
   ]
 }

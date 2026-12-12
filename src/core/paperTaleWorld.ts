@@ -116,13 +116,16 @@ float tgFr(float x) { return x - floor(x); }
 float tgH(float x, float y) { vec3 p3 = fract(vec3(x, y, x) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return tgFr((p3.x + p3.y) * p3.z); }
 float tgN(vec2 p) { vec2 i = floor(p), f = p - i, u = f * f * (3.0 - 2.0 * f); float a = tgH(i.x, i.y), b = tgH(i.x + 1.0, i.y), c = tgH(i.x, i.y + 1.0), d = tgH(i.x + 1.0, i.y + 1.0); return a + (b - a) * u.x + (c - a) * u.y + (a - b - c + d) * u.x * u.y; }
 `;
-function printGround(m: THREE.Material, kind: "sand" | "grass"): THREE.Material {
+function printGround(m: THREE.Material, kind: "sand" | "grass" | "fibre"): THREE.Material {
   const mat = m.clone() as THREE.MeshStandardMaterial;
   mat.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vTgP;").replace("#include <fog_vertex>", "#include <fog_vertex>\nvTgP = (modelMatrix * vec4(transformed, 1.0)).xyz;");
     const body = kind === "sand"
       ? `vec2 q = vTgP.xz; float g = tgN(q * 11.0), w = tgN(q * 1.2); float rp = abs(tgFr(q.y * 2.3 + w * 1.7 + q.x * 0.12) - 0.5);
          diffuseColor.rgb *= (0.88 + 0.22 * g) * (0.93 + 0.12 * w) * (1.0 - 0.09 * (1.0 - smoothstep(0.02, 0.08, rp)));`
+      : kind === "fibre"
+      ? `vec2 q = vec2(vTgP.x + vTgP.z, vTgP.y + 0.35 * vTgP.z); float mo = tgN(q * 0.18), fb = tgN(q * 3.1), fi = tgN(vec2(q.x * 9.0, q.y * 1.4));
+         diffuseColor.rgb *= (0.95 + 0.07 * mo) * (0.97 + 0.05 * fb) * (0.985 + 0.03 * fi);`
       : `vec2 q = vTgP.xz; float st = tgN(vec2(q.x * 16.0, q.y * 3.5)), cl = tgN(q * 0.7), sp = tgN(q * 5.0);
          diffuseColor.rgb *= (0.8 + 0.32 * st) * (0.88 + 0.2 * cl) * (0.95 + 0.08 * sp);`;
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n" + PRINT_GLSL).replace("#include <color_fragment>", "#include <color_fragment>\n" + body);
@@ -154,7 +157,7 @@ export function buildTaleEnvironment(kit: PaperKit, place: TalePlace, ratio: num
     const ch = new THREE.Color(b.sky.horizon), cz = new THREE.Color(b.sky.zenith);
     for (let i = 0; i < pos.count; i++) { const y = pos.getY(i) + 34; const k = Math.min(1, Math.max(0, y / 30)) ** 0.8; const c = ch.clone().lerp(cz, k); col.push(c.r, c.g, c.b); }
     geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-    const sky = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false }));
+    const sky = new THREE.Mesh(geo, printGround(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false }), "fibre"));
     sky.position.y = 34; sky.name = "sky";
     g.add(sky);
   }
@@ -166,7 +169,7 @@ export function buildTaleEnvironment(kit: PaperKit, place: TalePlace, ratio: num
     const cn = new THREE.Color(b.sea.near), cf = new THREE.Color(b.sea.far);
     for (let i = 0; i < pos.count; i++) { const k = (0.5 - pos.getY(i) / (shore - zSeaFar)); const c = cn.clone().lerp(cf, Math.min(1, Math.max(0, 1 - k)) ** 0.6); col.push(c.r, c.g, c.b); }
     geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-    const sea = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 }));
+    const sea = new THREE.Mesh(geo, printGround(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 }), "fibre"));
     sea.rotation.x = -Math.PI / 2; sea.position.set(0, -0.03, (shore + zSeaFar) / 2); sea.receiveShadow = true; sea.name = "sea";
     g.add(sea);
     // engraved crests: thin pale torn strips parallel to the shore, denser near the sand

@@ -47,7 +47,7 @@
         -54
       ],
       "yaw": -0.5,
-      "scale": 1.45,
+      "scale": 1.29,
       "sig": "kapal_malin"
     },
     {
@@ -55,21 +55,21 @@
       "pos": [
         -2.8,
         0,
-        24
+        34
       ],
       "yaw": 2.9,
       "scale": 1.37,
       "sig": "rumah_mande"
     },
     {
-      "recipe": "batu",
+      "recipe": "batu_karang",
       "pos": [
         -1.9,
         0,
         -4.2
       ],
       "yaw": 0.6,
-      "scale": 0.97,
+      "scale": 1.0,
       "sig": "batu_karang"
     },
     {

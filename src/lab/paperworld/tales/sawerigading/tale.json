@@ -57,7 +57,7 @@
         -54
       ],
       "yaw": 0.9,
-      "scale": 1.5,
+      "scale": 1.33,
       "sig": "pinisi_welenreng"
     },
     {
@@ -134,9 +134,9 @@
     {
       "recipe": "bambu",
       "pos": [
-        2.5,
+        6.0,
         0,
-        9
+        12.0
       ],
       "scale": 1.65,
       "seed": 85
