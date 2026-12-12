@@ -1,0 +1,5 @@
+{
+  "_doc": "Round E still board: T-C Malin Kundang tale stage (src/lab/paperworld/tales/malin_kundang/tale.json) on PaperLabFixtureC with fixture tale:malin_kundang. Frames: 45 ship arrives + Malin name tag, 140 Mande enters + name tag, 225 durhaka, 290 storm, 350 Malin turned to stone.",
+  "frames": [45, 140, 225, 290, 350],
+  "variants": [{ "id": "malin_tale", "props": { "fixture": "tale:malin_kundang" } }]
+}
