@@ -1,0 +1,188 @@
+{
+ "default_voice": "id_male_doc",
+ "direction_version": 2,
+ "elevenlabs_model": "eleven_v3",
+ "lang": "id",
+ "lines": [
+  {
+   "emotion": "angry",
+   "energy": 5,
+   "intent": "HOOK 0-2dtk Hendra memerintah makelar di depan Emak, meteran melintasi dapur",
+   "model": "eleven_v3",
+   "pace": "fast",
+   "speaker": "hendra",
+   "text": "[shouts] Ukur semua. Dapur, kamar Emak, sampai belakang.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "neutral_narration",
+   "energy": 2,
+   "intent": "CELAH 1 narator orientasi fakta+hitung mundur",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "narrator",
+   "text": "Hari kedua. Kardus kedua datang.",
+   "voice": "id_male_doc"
+  },
+  {
+   "emotion": "tender_soft",
+   "energy": 3,
+   "intent": "Rutin perawatan terlihat, tanpa menjelaskan",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "laras",
+   "text": "Buburnya jangan ditiup, Mak. Nanti aku ambilkan kerupuk.",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "cheerful_casual",
+   "energy": 3,
+   "intent": "Emak ceplas-ceplos memilih kerupuk renyah untuk dirinya",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "emak",
+   "text": "Kerupuknya yang renyah. Yang melempem buat kakakmu saja.",
+   "voice": "id_female_emak"
+  },
+  {
+   "emotion": "deadpan",
+   "energy": 3,
+   "intent": "Sopan profesional tidak sadar melukai",
+   "model": "eleven_multilingual_v2",
+   "pace": "normal",
+   "speaker": "makelar",
+   "text": "Lebar dapurnya bagus, Pak Hendra. Kamar ibunya sekalian saya foto?",
+   "voice": "id_male_casual"
+  },
+  {
+   "emotion": "authority",
+   "energy": 3,
+   "intent": "Datar mengabaikan Laras",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "hendra",
+   "text": "Foto saja. Pembeli mau lihat semua ruangan.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "tender_soft",
+   "energy": 3,
+   "intent": "Penghasilan permak terlihat gunanya",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "laras",
+   "text": "Daster ini pesanan Bu RT, Mak. Selesai hari ini, uangnya buat obat Emak.",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "panic",
+   "energy": 4,
+   "intent": "Menahan, sendok berhenti",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "laras",
+   "text": "[sighs] Mas, Emak lagi sarapan. Kamarnya jangan dimasuki orang asing.",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "curious",
+   "energy": 3,
+   "intent": "CELAH 2 Bu Wati kepercayaan dari pintu dapur",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "bu_wati",
+   "text": "Kamu percaya yang mana: yang terlihat merawat, atau yang terlihat mengirim?",
+   "voice": "id_ibu_gosip"
+  },
+  {
+   "emotion": "sarcastic",
+   "energy": 3,
+   "intent": "Meremehkan keberatan Laras",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "hendra",
+   "text": "Ini bukan orang asing, Ras. Ini yang bantu kita jual rumah.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "angry",
+   "energy": 5,
+   "intent": "Pertama kali keras lalu kaget sendiri, halangi pintu",
+   "model": "eleven_v3",
+   "pace": "fast",
+   "speaker": "laras",
+   "text": "[shouts] Berhenti. Kamar Emak bukan barang dagangan. Keluar dari situ.",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "rueful",
+   "energy": 2,
+   "intent": "Menyesal menunduk ke Emak",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "laras",
+   "text": "[whispers] Maaf, Mak. Aku tidak bermaksud membentak di depan Emak.",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "deadpan",
+   "energy": 3,
+   "intent": "Serangan belum selesai walau makelar pergi",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "hendra",
+   "text": "Foto-fotonya sudah cukup. Pembeli tinggal lihat harga tanahnya.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "elder_wise",
+   "energy": 3,
+   "intent": "Ukur balik pinggang makelar dari kursi, gag tanpa kontak tembus",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "emak",
+   "text": "[sad] Tanahku diukur, kamu juga diukur. Adil.",
+   "voice": "id_female_emak"
+  },
+  {
+   "emotion": "realization",
+   "energy": 4,
+   "intent": "Kaget komedi fisik mundur selangkah",
+   "model": "eleven_multilingual_v2",
+   "pace": "fast",
+   "speaker": "makelar",
+   "text": "Bu, pinggang saya tidak termasuk sertifikat, Bu.",
+   "voice": "id_male_casual"
+  },
+  {
+   "emotion": "authority",
+   "energy": 3,
+   "intent": "Menahan marah janji serangan berikut",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "hendra",
+   "text": "Besok aku datang lagi, Ras. Ada tawaran yang lebih baik buat kamu.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "tender_soft",
+   "energy": 3,
+   "intent": "CELAH 3 Emak pilihan hati ke penonton via voice",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "emak",
+   "text": "Kalau rumahmu diukur orang, kamu diam atau kamu tanya dulu?",
+   "voice": "id_female_emak"
+  },
+  {
+   "emotion": "neutral_narration",
+   "energy": 2,
+   "intent": "Fakta terlihat + celah terbuka penutup",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "narrator",
+   "text": "Foto kamarnya sudah terambil. Kardus kedua belum ditutup.",
+   "voice": "id_male_doc"
+  }
+ ]
+}

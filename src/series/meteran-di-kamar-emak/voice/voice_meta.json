@@ -1,0 +1,337 @@
+{
+  "engine": "elevenlabs",
+  "model": "eleven_v3",
+  "direction_version": 2,
+  "config_sha": "5ac4910e85ef845f641fc1268072fd961982ff981048f3261c93ac91fd74ff53",
+  "lines_sha": "a582d46c5d83a2d944d50ec6b72f5ba747c34bee474690a7b450b4339abee3c0",
+  "generated_at": "2026-12-12T08:38:39.811299+00:00",
+  "pronounced_as": [
+    "Daster ini pesanan Bu er té, Mak. Selesai hari ini, uangnya buat obat Emak."
+  ],
+  "lines": [
+    {
+      "line": 0,
+      "speaker": "hendra",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_v3",
+      "emotion": "angry",
+      "energy": 5,
+      "pace": "fast",
+      "intent": "HOOK 0-2dtk Hendra memerintah makelar di depan Emak, meteran melintasi dapur",
+      "pause_before": 0.06,
+      "beats": [],
+      "tags": [
+        "shouts"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 1,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 2,
+      "pace": "normal",
+      "intent": "CELAH 1 narator orientasi fakta+hitung mundur",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 2,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "tender_soft",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Rutin perawatan terlihat, tanpa menjelaskan",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 3,
+      "speaker": "emak",
+      "voice": "id_female_emak",
+      "voice_id": "bJDJ2culDF5curzpPboT",
+      "model": "eleven_v3",
+      "emotion": "cheerful_casual",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Emak ceplas-ceplos memilih kerupuk renyah untuk dirinya",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 4,
+      "speaker": "makelar",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "model": "eleven_multilingual_v2",
+      "emotion": "deadpan",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Sopan profesional tidak sadar melukai",
+      "pause_before": 0.25,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.62,
+        "similarity_boost": 0.78,
+        "style": 0.1,
+        "speed": 1.04,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 5,
+      "speaker": "hendra",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Datar mengabaikan Laras",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 6,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "tender_soft",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Penghasilan permak terlihat gunanya",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 7,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "panic",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "Menahan, sendok berhenti",
+      "pause_before": 0.05,
+      "beats": [],
+      "tags": [
+        "sighs"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 8,
+      "speaker": "bu_wati",
+      "voice": "id_ibu_gosip",
+      "voice_id": "GUayVlRERCW3lAyesWtW",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "CELAH 2 Bu Wati kepercayaan dari pintu dapur",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 9,
+      "speaker": "hendra",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_v3",
+      "emotion": "sarcastic",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Meremehkan keberatan Laras",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 10,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "angry",
+      "energy": 5,
+      "pace": "fast",
+      "intent": "Pertama kali keras lalu kaget sendiri, halangi pintu",
+      "pause_before": 0.06,
+      "beats": [],
+      "tags": [
+        "shouts"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 11,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "rueful",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Menyesal menunduk ke Emak",
+      "pause_before": 0.22,
+      "beats": [],
+      "tags": [
+        "whispers"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 12,
+      "speaker": "hendra",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_v3",
+      "emotion": "deadpan",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Serangan belum selesai walau makelar pergi",
+      "pause_before": 0.25,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 13,
+      "speaker": "emak",
+      "voice": "id_female_emak",
+      "voice_id": "bJDJ2culDF5curzpPboT",
+      "model": "eleven_v3",
+      "emotion": "elder_wise",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Ukur balik pinggang makelar dari kursi, gag tanpa kontak tembus",
+      "pause_before": 0.18,
+      "beats": [],
+      "tags": [
+        "sad"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 14,
+      "speaker": "makelar",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "model": "eleven_multilingual_v2",
+      "emotion": "realization",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "Kaget komedi fisik mundur selangkah",
+      "pause_before": 0.25,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.38,
+        "similarity_boost": 0.78,
+        "style": 0.46,
+        "speed": 1.135,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 15,
+      "speaker": "hendra",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Menahan marah janji serangan berikut",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 16,
+      "speaker": "emak",
+      "voice": "id_female_emak",
+      "voice_id": "bJDJ2culDF5curzpPboT",
+      "model": "eleven_v3",
+      "emotion": "tender_soft",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "CELAH 3 Emak pilihan hati ke penonton via voice",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 17,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 2,
+      "pace": "normal",
+      "intent": "Fakta terlihat + celah terbuka penutup",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    }
+  ]
+}
