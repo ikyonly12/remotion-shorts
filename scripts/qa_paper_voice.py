@@ -19,7 +19,21 @@ Usage:
   python scripts/qa_paper_voice.py                     # builds the cues itself (node scripts/qa_paper_journey.mjs)
   python scripts/qa_paper_voice.py --scene my.json     # the same for any journey beat sheet
   python scripts/qa_paper_voice.py --words w.json --sound s.json [--voice narration.wav] [--report r.json]
+  python scripts/qa_paper_voice.py --cast              # CASTING + LINE DIRECTION (static, no audio): every tale
   python scripts/qa_paper_voice.py --self-test
+
+Casting + direction (config/paper_voice.json; lesson L-CLA-030: a tale's voices are data, never an LLM's guess):
+  [PAPER_VOICE_NARRATOR_LOCK]  the narrator is not Kancil on narrator.voice, or a narrator line names another voice
+  [PAPER_VOICE_CAST_MISSING]   a speaking character (paper_characters role lead/cast/tale, or a line's who) has no cast entry
+  [PAPER_VOICE_GENDER]         cast gender != paper_characters gender, or the voice's gender != the cast gender
+  [PAPER_VOICE_AGE]            the voice's age is not allowed for the character's age (age_voice) and no age_reason
+  [PAPER_VOICE_ENERGY]         cast energy not an integer 1-5
+  [PAPER_VOICE_UNKNOWN]        the voice is not in scripts/tts_engine.py ELEVENLABS_VOICES
+  [PAPER_VOICE_SHARED]         two trio voices are the same, a tale character uses a trio voice, or two speakers of one tale share one
+  [PAPER_VOICE_CAST_CLASH]     the voice is locked to a toon recurring character (config/voice_direction.json) and no clash_reason
+  [PAPER_VOICE_DIRECTION_MISSING] a line of a non-legacy tale has no emotion / energy / pace / intent
+  [PAPER_VOICE_DIRECTION_BAD]  emotion not a voice emotion with a face (voice_direction emotions & paper_characters
+                               dialogue.emotion), energy not 1-5, pace not a pace_factor key, or a forbidden engine key
 """
 from __future__ import annotations
 
@@ -40,6 +54,167 @@ import paper_sound_mix as MIX  # noqa: E402
 SR = MIX.SR
 BANDS = json.loads((REPO / "config/paper_journey.json").read_text(encoding="utf-8"))["voice"]
 VOWELS = set("aiueoAIUEO")
+
+
+# ---------------------------------------------------------------- casting + line direction (static)
+def _load(rel: str) -> dict:
+    return json.loads((REPO / rel).read_text(encoding="utf-8"))
+
+
+def known_voices() -> dict:
+    from voice_direction import known_voices as kv  # noqa: E402
+    return kv()
+
+
+def tale_docs() -> list[tuple[str, dict]]:
+    out = []
+    for f in sorted((REPO / "src/lab/paperworld/tales").glob("*/tale.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        out.append((d.get("id") or f.parent.name, d))
+    return out
+
+
+def tale_lines(doc: dict) -> list[dict]:
+    acc: list[dict] = []
+
+    def walk(o):
+        if isinstance(o, dict):
+            if "who" in o and "text" in o:
+                acc.append(o)
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(doc.get("shots", []))
+    walk(doc.get("lines", []))
+    return acc
+
+
+def check_cast(vdoc: dict, chars: dict, voices: dict, toon: dict, tales: list[tuple[str, dict]]) -> list[dict]:
+    out: list[dict] = []
+    F = lambda code, msg: out.append({"code": code, "msg": msg})  # noqa: E731
+    nar, cast = vdoc["narrator"], vdoc["cast"]
+    nar_ids = {nar["speaker"], *nar.get("aliases", [])}
+    if nar["speaker"] != "kancil" or (cast.get("kancil") or {}).get("voice") != nar["voice"]:
+        F("PAPER_VOICE_NARRATOR_LOCK", f"narrator must be kancil on one voice: narrator {nar['speaker']}/{nar['voice']}, cast.kancil {(cast.get('kancil') or {}).get('voice')}")
+    face = set(chars["dialogue"]["emotion"])
+    emos = {k for k in toon["emotions"] if not k.startswith("_")} & face
+    forbid = set(toon["forbidden_line_keys"])
+    recur = {v: k for k, v in toon["cast"]["recurring"].items()}
+    gmap = {"m": "male", "f": "female"}
+    for cid, ch in chars["characters"].items():
+        if ch.get("role") in ("lead", "cast", "tale") and cid not in cast:
+            F("PAPER_VOICE_CAST_MISSING", f"{cid} ({ch.get('role')}) has no entry in config/paper_voice.json cast: add gender/age/energy/voice")
+    for cid, c in cast.items():
+        if c.get("voice") not in voices:
+            F("PAPER_VOICE_UNKNOWN", f"{cid}: voice '{c.get('voice')}' is not a known voice (scripts/tts_engine.py ELEVENLABS_VOICES)")
+            continue
+        vv = voices[c["voice"]]
+        ch = chars["characters"].get(cid)
+        if ch and ch.get("gender") != c.get("gender"):
+            F("PAPER_VOICE_GENDER", f"{cid}: cast gender {c.get('gender')} but drawn {ch.get('gender')} (config/paper_characters.json)")
+        if gmap.get(c.get("gender")) != vv.get("gender"):
+            F("PAPER_VOICE_GENDER", f"{cid}: a {gmap.get(c.get('gender'), c.get('gender'))} character on the {vv.get('gender')} voice {c['voice']}")
+        if vv.get("age") not in vdoc["age_voice"].get(c.get("age"), []) and not c.get("age_reason"):
+            F("PAPER_VOICE_AGE", f"{cid}: age {c.get('age')} on a {vv.get('age')} voice ({c['voice']}): pick a voice in age_voice[{c.get('age')}] or give age_reason")
+        if not isinstance(c.get("energy"), int) or not 1 <= c["energy"] <= 5:
+            F("PAPER_VOICE_ENERGY", f"{cid}: energy {c.get('energy')!r} (integer 1-5)")
+        if c["voice"] in recur and not c.get("clash_reason"):
+            F("PAPER_VOICE_CAST_CLASH", f"{cid}: voice {c['voice']} is the toon channel's {recur[c['voice']]} (config/voice_direction.json cast.recurring)")
+    trio = vdoc["trio"]
+    tv = [cast.get(t, {}).get("voice") for t in trio]
+    if len(set(tv)) != len(tv):
+        F("PAPER_VOICE_SHARED", f"the trio {trio} must have three voices, got {tv}")
+    for cid, c in cast.items():
+        if cid not in trio and c.get("voice") in tv:
+            F("PAPER_VOICE_SHARED", f"{cid} uses trio voice {c['voice']}: the trio is in every tale")
+    legacy = set(vdoc["legacy_undirected"]["tales"])
+    for tid, doc in tales:
+        speakers: dict[str, str] = {}
+        undirected = 0
+        for ln in tale_lines(doc):
+            who = "kancil" if ln["who"] in nar_ids else ln["who"]
+            where = f"{tid}: '{ln['text'][:40]}'"
+            if who not in cast:
+                F("PAPER_VOICE_CAST_MISSING", f"{where} — speaker {ln['who']} has no cast entry")
+                continue
+            if who == "kancil" and ln.get("voice") and ln["voice"] != nar["voice"]:
+                F("PAPER_VOICE_NARRATOR_LOCK", f"{where} — narrator line names voice {ln['voice']} (locked {nar['voice']})")
+            speakers[who] = cast[who]["voice"]
+            bad_keys = sorted(forbid & set(ln))
+            if bad_keys:
+                F("PAPER_VOICE_DIRECTION_BAD", f"{where} — forbidden engine key(s) {bad_keys}: write emotion/energy/pace/intent")
+            missing = [k for k in ("emotion", "energy", "pace", "intent") if ln.get(k) in (None, "")]
+            if missing:
+                if tid in legacy and doc.get("direction_version") != 2:
+                    undirected += 1
+                else:
+                    F("PAPER_VOICE_DIRECTION_MISSING", f"{where} — no {'/'.join(missing)} (direction_version 2: python scripts/voice_direction.py --brief)")
+                continue
+            if ln["emotion"] not in emos:
+                F("PAPER_VOICE_DIRECTION_BAD", f"{where} — emotion '{ln['emotion']}' is not a voice emotion with a face (one of {sorted(emos)})")
+            if not isinstance(ln["energy"], int) or not 1 <= ln["energy"] <= 5:
+                F("PAPER_VOICE_DIRECTION_BAD", f"{where} — energy {ln['energy']!r} (integer 1-5)")
+            if ln["pace"] not in toon["pace_factor"]:
+                F("PAPER_VOICE_DIRECTION_BAD", f"{where} — pace '{ln['pace']}' (one of {list(toon['pace_factor'])})")
+        byv: dict[str, list[str]] = {}
+        for who, v in speakers.items():
+            byv.setdefault(v, []).append(who)
+        for v, whos in byv.items():
+            if len(whos) > 1:
+                F("PAPER_VOICE_SHARED", f"{tid}: {whos} share voice {v} inside one tale")
+        if undirected:
+            print(f"  note: {tid} is legacy (config/paper_voice.json legacy_undirected): {undirected} line(s) without direction, report only")
+    return out
+
+
+def cast_main() -> int:
+    tales = tale_docs()
+    iss = check_cast(_load("config/paper_voice.json"), _load("config/paper_characters.json"), known_voices(), _load("config/voice_direction.json"), tales)
+    for i in iss:
+        print(f'[{i["code"]}] {i["msg"]}', file=sys.stderr)
+    if iss:
+        print(f"[PAPER_VOICE CAST FAIL] {len(iss)} issue(s)", file=sys.stderr)
+        return 1
+    print(f"[PAPER_VOICE CAST PASS] narrator kancil locked, {len(_load('config/paper_voice.json')['cast'])} cast voices, {len(tales)} tale(s) checked")
+    return 0
+
+
+def cast_self_test() -> int:
+    import copy
+    base_v, chars, voices, toon = _load("config/paper_voice.json"), _load("config/paper_characters.json"), known_voices(), _load("config/voice_direction.json")
+    line = {"who": "narrator", "text": "Dahulu kala di pantai.", "emotion": "neutral_narration", "energy": 3, "pace": "normal", "intent": "membuka dongeng"}
+    tale = {"id": "uji", "direction_version": 2, "shots": [{"lines": [dict(line), dict(line, who="mande", text="Anakku pulang.", emotion="tender_soft", energy=2, intent="ibu memanggil")]}]}
+    cases = [
+        ("clean", "", lambda v, t: None),
+        ("narrator not kancil", "PAPER_VOICE_NARRATOR_LOCK", lambda v, t: v["narrator"].__setitem__("voice", "id_male")),
+        ("narrator line other voice", "PAPER_VOICE_NARRATOR_LOCK", lambda v, t: t["shots"][0]["lines"][0].__setitem__("voice", "id_male")),
+        ("character without casting", "PAPER_VOICE_CAST_MISSING", lambda v, t: v["cast"].pop("mande")),
+        ("unknown speaker", "PAPER_VOICE_CAST_MISSING", lambda v, t: t["shots"][0]["lines"][1].__setitem__("who", "harimau")),
+        ("gender vs drawing", "PAPER_VOICE_GENDER", lambda v, t: v["cast"]["mande"].__setitem__("gender", "m")),
+        ("gender vs voice", "PAPER_VOICE_GENDER", lambda v, t: v["cast"]["mande"].__setitem__("voice", "id_sesepuh_jawa")),
+        ("age vs voice", "PAPER_VOICE_AGE", lambda v, t: v["cast"]["mande"].__setitem__("voice", "id_female_bibi")),
+        ("energy out of band", "PAPER_VOICE_ENERGY", lambda v, t: v["cast"]["malin"].__setitem__("energy", 7)),
+        ("unknown voice", "PAPER_VOICE_UNKNOWN", lambda v, t: v["cast"]["malin"].__setitem__("voice", "id_nope")),
+        ("tale char on a trio voice", "PAPER_VOICE_SHARED", lambda v, t: v["cast"]["malin"].__setitem__("voice", "id_male_doc")),
+        ("two speakers one voice", "PAPER_VOICE_SHARED", lambda v, t: (v["cast"]["malin"].__setitem__("voice", "id_male_young"), t["shots"][0]["lines"].append(dict(line, who="malin", text="Bukan ibuku.", emotion="angry", energy=4, intent="menyangkal")), v["cast"]["sawerigading"].__setitem__("voice", "id_male_young"), t["shots"][0]["lines"].append(dict(line, who="sawerigading", text="Aku berlayar.", emotion="authority", energy=4, intent="berangkat")))),
+        ("toon lock clash", "PAPER_VOICE_CAST_CLASH", lambda v, t: v["cast"]["mande"].__setitem__("voice", "id_female_emak")),
+        ("line without direction", "PAPER_VOICE_DIRECTION_MISSING", lambda v, t: t["shots"][0]["lines"][1].pop("emotion")),
+        ("emotion with no face", "PAPER_VOICE_DIRECTION_BAD", lambda v, t: t["shots"][0]["lines"][1].__setitem__("emotion", "joyful")),
+        ("energy not 1-5", "PAPER_VOICE_DIRECTION_BAD", lambda v, t: t["shots"][0]["lines"][1].__setitem__("energy", 9)),
+        ("bad pace", "PAPER_VOICE_DIRECTION_BAD", lambda v, t: t["shots"][0]["lines"][1].__setitem__("pace", "turbo")),
+        ("engine knob", "PAPER_VOICE_DIRECTION_BAD", lambda v, t: t["shots"][0]["lines"][1].__setitem__("speed", 1.2)),
+    ]
+    bad = 0
+    for name, want, mut in cases:
+        v, t = copy.deepcopy(base_v), copy.deepcopy(tale)
+        mut(v, t)
+        got = [i["code"] for i in check_cast(v, chars, voices, toon, [("uji", t)])]
+        ok = (want in got) if want else not got
+        bad += not ok
+        print(f'{"ok  " if ok else "FAIL"} cast: {name:28} want [{want or "clean"}] got [{", ".join(sorted(set(got)))}]')
+    return bad
 
 
 def proxy_voice(words: list[dict], n: int, rms_db: float, seed: int = 7) -> np.ndarray:
@@ -158,10 +333,11 @@ def self_test() -> int:
         ok = (want in got) if want else not got
         bad += not ok
         print(f'{"ok  " if ok else "FAIL"} {name:26} want [{want or "clean"}] got [{", ".join(got)}]')
+    bad += cast_self_test()
     if bad:
         print(f"[PAPER_VOICE SELF-TEST FAIL] {bad} case(s)", file=sys.stderr)
         return 1
-    print(f"[PAPER_VOICE SELF-TEST PASS] {len(cases)} cases")
+    print(f"[PAPER_VOICE SELF-TEST PASS] {len(cases)} mix cases + 18 casting/direction cases")
     return 0
 
 
@@ -172,10 +348,13 @@ def main() -> int:
     ap.add_argument("--voice", default="")
     ap.add_argument("--report", default="")
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--cast", action="store_true", help="casting + line direction of every tale (static, no audio)")
     ap.add_argument("--scene", default="", help="a journey beat sheet (default: the fixture); passed to qa_paper_journey.mjs")
     a = ap.parse_args()
     if a.self_test:
         return self_test()
+    if a.cast:
+        return cast_main()
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="paper_voice_"))
     words_p, sound_p = a.words, a.sound
     scene_arg = ["--scene", str(pathlib.Path(a.scene).resolve())] if a.scene else []

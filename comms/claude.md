@@ -6,6 +6,15 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-12 22:40 WIB — paper SOUND adapts to any tale (score by rule, biome ambience, voice casting + direction)
+
+Paper-world (antigravity-owned, Override per user 2026-12-12). Lock `paper-sound-adapt` (claimed f0fcd5e, released after push). Lesson L-CLA-030.
+- Score: papua already had its own palette (scan was stale); NEW gate every map region has its own palette [PAPER_SCORE_REGION_MISSING]. Tale score is now a RULE: region (+ `region_alias`, e.g. tale.json `sulawesi_selatan` -> sulawesi; before this the Sawerigading region fell to _default = Javanese gamelan) -> palette; dominant mood -> theme contour (`contours` + `mood_contour`, arch = the old generator, byte-identical); `tales[id]` is an optional override. `paperScore.ts` exports resolveRegion / contourFor / dominantMood; ScoreSheet gains `mood`, `contour`.
+- Ambience: `config/paper_sound.json biome_ambience` (pesisir, pesisir_sawah + 25 id tokens for future biomes: hutan, gunung, sungai, istana, gua ...), `paperSound.ts biomeAmbience(biome, night)`; `CueShot.biome` (optional) adds layer "place" beds per same-biome run (mood-bed gate ignores layer place). HANDOFF to the T-C core session: pass `biome` (place biome) in the CueShots `paperTale.ts` builds to get the place layer. `wanted`: 15 missing ids (forest, mountain wind, river, lake, palace hall, temple, cave, tiger, crocodile, buffalo, weapon clash, splash, war cry, horse, rooster near) with stand-ins; NOTHING downloaded.
+- Voice: NEW `config/paper_voice.json` — narrator Kancil LOCKED on id_male_doc; cast gender/age/energy/voice for all 7 characters (checked vs paper_characters gender and the voice catalogue); line direction v2 (emotion with a face / energy / pace / intent). malin_kundang + sawerigading are `legacy_undirected` (report only); every new tale must be directed. No ElevenLabs call.
+- Gates: `python scripts/qa_paper_sound.py --tales` / `--self-test` (20 sheet + 12 adapt cases) PASS; `python scripts/qa_paper_voice.py --cast` / `--self-test` (3 mix + 18 casting/direction) PASS; `paper_score.py --self-test` PASS; `qa_paper_lint.mjs` PASS; tsc clean on touched files (remaining errors: paperJourney.ts:106, paperTaleSolve.ts:138 — the T-C session's files). Note: a parity check ran `npx tsx`, which fetched tsx into the npx cache (not in the repo).
+- `.agents/skills/style-lab/references/PAPER_PRODUCTION.md` does not exist on origin/main yet: whoever creates it should add a "Sound" section (the two gate commands above + the rule chain region/mood/biome/cast).
+
 ## 2026-12-12 15:34 WIB — paper round A (part 1): cloud cap root cause, roof mix, Kancil seat, R2 stills
 
 - HEAD at writing: `58ee05b`

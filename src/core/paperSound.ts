@@ -1,6 +1,8 @@
 // Paper-world SOUND CUE SHEET: the sound is derived from the SAME data that drives the picture, so it is in sync by
 // construction and never forgotten:
 //   mood (config/paper_moods.json)  -> beds (bed[0] leads, others -6 dB), cross-faded over the mood blend; enter stinger
+//   shot.biome (paper_tale_world)   -> PLACE beds (config/paper_sound.json biome_ambience: surf, paddy frogs, slope wind),
+//                                      layer "place", per run of same-biome shots; biomeAmbience() resolves any biome id
 //   popup() tags                    -> paper_fold on the frame each flat stands up (clustered), cardboard_tap as it lands
 //   flutter-tagged pieces in frame  -> paper_flap texture under the shot, louder with the mood's wind
 //   impacts                         -> kendang roll leading in, sub boom + paper debris on the hit (confetti: angklung)
@@ -14,8 +16,25 @@
 import * as THREE from "three";
 import { getMood, lightningStrikes, MOODS } from "./paperMood";
 import { buildScoreSheet, type ScoreSheet } from "./paperScore";
+import soundJson from "../../config/paper_sound.json";
 
-export type Cue = { id: string; frame: number; end?: number; gain_db: number; pan: number; room: "room" | "open"; fade_s?: number; vary?: number; why: string };
+type AmbEntry = { bed: string[]; night?: string[]; want?: string; why?: string };
+type BiomeAmbienceDoc = { max_ids: number; db: number[]; biomes: Record<string, AmbEntry>; tokens: Record<string, AmbEntry> };
+const BIOME_AMB = (soundJson as unknown as { biome_ambience: BiomeAmbienceDoc }).biome_ambience;
+const SOUND_IDS = (soundJson as unknown as { ids: Record<string, unknown> }).ids;
+
+/** the place beds of a T-C biome (config/paper_sound.json biome_ambience): the explicit entry, else every token of the
+ *  id (split on "_") in id order, de-duplicated, at most max_ids; only known sound ids. [] = unresolved (the gate
+ *  qa_paper_sound.py --tales fails [PAPER_SOUND_BIOME_UNRESOLVED] before that can ship). */
+export function biomeAmbience(biome: string | null | undefined, night = false, doc: BiomeAmbienceDoc = BIOME_AMB): string[] {
+  if (!biome) return [];
+  const pick = (e: AmbEntry) => (night && e.night?.length ? e.night : e.bed);
+  const own = doc.biomes[biome];
+  const ids = own ? pick(own) : biome.split("_").flatMap((t) => (doc.tokens[t] ? pick(doc.tokens[t]) : []));
+  return [...new Set(ids)].filter((id) => id in SOUND_IDS).slice(0, doc.max_ids);
+}
+
+export type Cue = { id: string; frame: number; end?: number; gain_db: number; pan: number; room: "room" | "open"; fade_s?: number; vary?: number; why: string; layer?: "place" };
 export type CueSheet = {
   version: 1; fps: number; frames: number;
   cues: Cue[];
@@ -26,6 +45,8 @@ export type CueSheet = {
 };
 export type CueShot = {
   start: number; end: number; place: string; mood: string; transition: string; interior: boolean; arrived: boolean; walkers: string[];
+  /** the T-C biome of the shot's place (config/paper_tale_world.json biomes): adds its place beds */
+  biome?: string;
 };
 export type CueInput = {
   fps: number; frames: number; motionFps: number; popupStaggerS: number; popupS: number;
@@ -63,6 +84,20 @@ export function buildPaperCues(p: CueInput): CueSheet {
     ev.moods.push({ frame: a, mood: s.mood });
     if (runStart > 0 && m.sound.enter) cues.push({ id: m.sound.enter, frame: a, gain_db: -12 + 10 * m.energy, pan: 0, room: room(p.shots[runStart]), why: `enter ${s.mood}` });
     runStart = i + 1;
+  }
+
+  // ---- place beds: one span per run of shots with the same biome (the mood says how it feels, the biome where it is)
+  let placeStart = 0;
+  for (let i = 0; i < p.shots.length; i++) {
+    const s = p.shots[i], next = p.shots[i + 1];
+    if (next && next.biome === s.biome) continue;
+    const first = p.shots[placeStart];
+    placeStart = i + 1;
+    if (!s.biome || s.interior) continue;
+    const m = getMood(first.mood);
+    const night = m.time.length === 1 && m.time[0] === "night";
+    biomeAmbience(s.biome, night).filter((id) => !m.sound.bed.includes(id)).forEach((id, k) =>
+      cues.push({ id, frame: first.start, end: s.end, gain_db: m.sound.bed_db + 20 + (BIOME_AMB.db[k] ?? -10), pan: 0, room: "open", fade_s: MOODS.blend_s, why: `place ${s.biome}`, layer: "place" }));
   }
 
   for (const s of p.shots) {

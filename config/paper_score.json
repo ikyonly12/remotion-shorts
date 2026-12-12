@@ -403,8 +403,45 @@
     "papua": "papua",
     "_default": "jawa_tengah"
   },
+  "region_alias": {
+    "_doc": "a finer region name a tale file may use (tale.json region) -> the map region whose palette scores it (config/paper_map.json regions). Resolution order everywhere (paperScore.ts paletteFor, paper_score.py palette_for): alias -> own palette -> island palette -> _default. qa_paper_sound.py --tales fails [PAPER_SCORE_TALE_UNRESOLVED] when a tale's region is neither a map region nor an alias of one (it would fall to _default = Javanese gamelan for a Bugis or Papuan tale).",
+    "sulawesi_selatan": "sulawesi",
+    "sulawesi_utara": "sulawesi",
+    "sumatra_riau": "sumatra_selatan",
+    "nusa_tenggara_barat": "bali_nusa_tenggara",
+    "nusa_tenggara_timur": "bali_nusa_tenggara",
+    "kalimantan_barat": "kalimantan",
+    "kalimantan_selatan": "kalimantan",
+    "maluku_utara": "maluku",
+    "papua_barat": "papua"
+  },
+  "contours": {
+    "_doc": "the RULE that writes a tale's theme when it has no override: the theme is an arch-like walk inside its region's scale (seed = the tale id) whose goal per quarter of the phrase is contour[q] x peak (peak = scale length - 1 .. +1, rounded half-up). arch = [1,1,0,0] is the original generator (byte-identical). The contour comes from the tale's DOMINANT mood (most frames of the scene's mood keys; mood_contour), else tales[id].contour, else default.",
+    "default": "arch",
+    "shapes": {
+      "arch": [1, 1, 0, 0],
+      "rise": [0.5, 1, 1.2, 0.6],
+      "fall": [0.6, 0.2, -0.5, 0],
+      "wave_low": [-0.4, 0.6, -0.4, 0],
+      "wave_high": [1, 0.4, 1, 0],
+      "triumph": [1, 1.2, 1, 0.5]
+    }
+  },
+  "mood_contour": {
+    "_doc": "mood (config/paper_moods.json) -> contour shape. Every mood MUST have one: qa_paper_sound.py --tales fails [PAPER_SCORE_TALE_UNRESOLVED] for a mood with no contour, so a new mood cannot silently fall back to one generic theme. Palette (instruments + scale) = the tale's region; intensity = mood energy (arc.mood_weight); theme shape = this table.",
+    "tenang_pagi": {"contour": "arch", "why": "pagi tenang: naik pelan, pulang ke tonika"},
+    "hangat_kampung": {"contour": "arch", "why": "kampung hangat: frase lagu rakyat yang bulat"},
+    "misteri_malam": {"contour": "wave_low", "why": "misteri: melodi berkelok di bawah tonika, tidak pernah tuntas tinggi"},
+    "bahaya": {"contour": "rise", "why": "bahaya: menanjak dan bertahan tinggi (tegang)"},
+    "badai": {"contour": "wave_high", "why": "badai: ombak naik-turun lebar"},
+    "duka": {"contour": "fall", "why": "duka: mulai sedikit naik lalu jatuh di bawah tonika (ratapan)"},
+    "magis": {"contour": "wave_high", "why": "magis: dua puncak yang melayang"},
+    "wayang": {"contour": "arch", "why": "wayang: frase gending yang bulat"},
+    "heroik": {"contour": "rise", "why": "heroik: menanjak ke puncak di paruh kedua"},
+    "kemenangan": {"contour": "triumph", "why": "kemenangan: puncak di atas oktaf, turun tetap tinggi"}
+  },
   "tales": {
-    "_doc": "optional per-tale theme (scale degrees, 0 = tonic, negative = below; one note per half beat, 16 = two bars). A tale with no entry gets a theme generated from its id inside its region's scale (deterministic). region_reason: allow a palette other than the tale's region (else [PAPER_SCORE_REGION_MISMATCH]).",
+    "_doc": "OPTIONAL per-tale override (scale degrees, 0 = tonic, negative = below; one note per half beat, 16 = two bars). A tale with no entry gets its score BY RULE: palette from its region (region_alias / regions / islands), theme from contours x its dominant mood, seeded by the tale id (deterministic). Optional keys: theme, contour, region + region_reason (allow a palette other than the tale's region, else [PAPER_SCORE_REGION_MISMATCH]).",
     "malin_kundang": {
       "theme": [
         0,
