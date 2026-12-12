@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* global console, process */
 // scripts/qa_subtitle_face.mjs
 // [SUBTITLE_COVERS_FACE] — N-1 (preflight-perfect spec §3.4).
 //
@@ -22,8 +23,10 @@
 //    |ndc_y| > 1 (chin clipped off the bottom edge; redundant with G11 v2
 //    by design — two independent gates for one class).
 // A subtitle is active ONLY while a word chunk is on screen (words.json
-// timing, Subtitles.tsx active window [start-0.04, end+0.14]); silent
-// samples are NOT checked, so silent shots can never false-positive.
+// timing, Subtitles.tsx display window [displayStart, displayEnd): lead
+// 0.04s, held through a following gap < 0.6s, 0.35s display floor, else
+// end+0.14s); silent samples are NOT checked, so silent shots can never
+// false-positive.
 // Eye band off-frame sideways (|ndc_x| > 1) is G11's domain, not this
 // gate's — no FAIL there.
 //
@@ -47,7 +50,6 @@ import { loadTsModule } from "./qa_geometry.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ASPECT = 9 / 16; // vertical 1080x1920
-const FRAME_W = 1080;
 const FRAME_H = 1920;
 const US = [0, 0.25, 0.5, 0.75, 1];
 const EYE_HALF_W = 0.11; // lateral half-width of the eye band (G11 convention)
@@ -83,39 +85,60 @@ function bandNdcY(actorPos, y0, y1, halfW, cam, projectNdc) {
 }
 
 // ---------------------------------------------------------------- subtitles
-// chunkWords, mirrored from src/core/Subtitles.tsx (same constants, same
-// break rules): chunks of <= maxWords / <= maxChars, broken on a >= 0.22 s
-// gap or sentence-ending punctuation.
-function chunkWords(words, maxWords = 3, maxChars = 22) {
-  const chunks = [];
+// chunkWords, mirrored from src/core/Subtitles.tsx (P0-2 caption discipline,
+// same constants, same break rules): chunks of <= maxWords / <= maxChars
+// (default 3 / 16), broken on a >= 0.22 s gap or clause punctuation (incl.
+// commas), with display windows: lead 0.04s, held through a following gap
+// < 0.6s, 0.35s display floor (next caption delayed by the shortfall), and
+// the zero-text guard (a word at/after 3.0s never leaks into 0-3s via lead).
+const CAPTION_LEAD_S = 0.04;
+const CAPTION_TAIL_S = 0.14;
+const CAPTION_HOLD_GAP_S = 0.6;
+const CAPTION_MIN_DISPLAY_S = 0.35;
+function chunkWords(words, maxWords = 3, maxChars = 16) {
+  const raw = [];
   let cur = [];
-  const flush = () => { if (cur.length) { chunks.push({ words: cur, start: cur[0].s, end: cur[cur.length - 1].e }); cur = []; } };
+  const flush = () => { if (cur.length) { raw.push({ words: cur, start: cur[0].s, end: cur[cur.length - 1].e }); cur = []; } };
   for (const w of words) {
     const clean = (w.word || "").trim();
     if (!clean) continue;
     if (cur.length > 0) {
       const prev = cur[cur.length - 1];
       const gap = w.s - prev.e;
-      const prevEndsSentence = /[.!?…,;:—]$/.test(prev.word.trim());
+      const prevEndsClause = /[.!?…,;:—]$/.test(prev.word.trim());
       const nextLen = cur.map((x) => x.word.trim()).join(" ").length + 1 + clean.length;
-      if (gap >= 0.22 || prevEndsSentence || cur.length >= maxWords || nextLen > maxChars) flush();
+      if (gap >= 0.22 || prevEndsClause || cur.length >= maxWords || nextLen > maxChars) flush();
     }
     cur.push({ ...w, word: clean });
   }
   flush();
+  const chunks = [];
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw[i];
+    const next = raw[i + 1];
+    const prevDisplayEnd = chunks.length ? chunks[chunks.length - 1].displayEnd : -Infinity;
+    const leadStart = c.start >= 3 ? Math.max(c.start - CAPTION_LEAD_S, 3) : c.start - CAPTION_LEAD_S;
+    const displayStart = Math.max(leadStart, prevDisplayEnd);
+    let displayEnd = next && next.start - c.end < CAPTION_HOLD_GAP_S
+      ? next.start - CAPTION_LEAD_S
+      : c.end + CAPTION_TAIL_S;
+    displayEnd = Math.max(displayEnd, displayStart + CAPTION_MIN_DISPLAY_S);
+    chunks.push({ ...c, displayStart, displayEnd });
+  }
   return chunks;
 }
 
-// Active chunk at time t (Subtitles.tsx: [start-0.04, end+0.14]).
+// Active chunk at time t (Subtitles.tsx: [displayStart, displayEnd)).
 function activeChunk(chunks, t) {
-  return chunks.find((c) => t >= c.start - 0.04 && t <= c.end + 0.14) || null;
+  return chunks.find((c) => t >= c.displayStart && t < c.displayEnd) || null;
 }
 
 // Approximate rendered width of one word at `fontSize` px (Inter 800):
 // mean glyph advance ~0.56 em, narrow glyphs ~0.34, wide ~0.88, space 0.30.
-// Only used to count WRAPPED LINES (band height); calibrated so the R2
-// chunk "sedekah diam-diam dari" estimates ~585 px < 900 -> 1 line, which
-// matches the rendered still. A chunk estimating within 15% of maxWidth
+// Only used to count WRAPPED LINES (band height); calibrated so the old R2
+// chunk "sedekah diam-diam dari" (22 chars, now split by maxChars 16)
+// estimates ~585 px < 900 -> 1 line, which matched the rendered still.
+// A chunk estimating within 15% of maxWidth
 // rounds UP to the next line (conservative toward detection).
 function estimateLines(chunk, fontSize, maxWidth, colGap) {
   const cw = (ch) => {
@@ -176,7 +199,7 @@ function resolveSubtitleBand(episodeDir, repoRoot) {
   return {
     preset, channel: epChannel, bottomPx, fontSize, lineHeight, maxWidth,
     colGap: presets[preset]?.colGap ?? 26,
-    maxWords: chanSub?.max_words ?? 3, maxChars: chanSub?.max_chars ?? 22,
+    maxWords: chanSub?.max_words ?? 3, maxChars: chanSub?.max_chars ?? 16,
   };
 }
 
@@ -407,13 +430,24 @@ function selfTest() {
   assert(Math.abs(band.lineHeight - 1.18) < 0.001 && band.maxWidth === 900, `lineHeight/maxWidth must read 1.18/900, got ${band.lineHeight}/${band.maxWidth}`, state);
   const oneLine = subtitleBandNdc(band, 1);
   assert(Math.abs(oneLine.y0 - (-0.5625)) < 0.001 && oneLine.y1 > oneLine.y0, `1-line band must start at ndc y -0.5625, got ${oneLine.y0}`, state);
-  // 3. Chunking + activity: R2 chunk "sedekah diam-diam dari" is active at
-  // f202 (t=6.73s); nothing is active before the first word (t=1.0s).
+  // 3. Chunking + activity at cerita.kampung maxChars 16 (P0-2b): the old
+  // 22-char R2 chunk "sedekah diam-diam dari" now splits into "sedekah" /
+  // "diam-diam dari", so f202 (t=6.73s) shows "uang jajan."; nothing is
+  // active before the first word (t=1.0s). Display windows hold through
+  // gaps < 0.6s (no blank between "diam-diam dari" and "uang jajan.").
   const words = JSON.parse(fs.readFileSync(path.join(epDir, "voice/words.json"), "utf8"));
+  assert(band.maxChars === 16, `cerita.kampung maxChars must read 16 from channels.json, got ${band.maxChars}`, state);
   const chunks = chunkWords(words, band.maxWords, band.maxChars);
+  assert(chunks.every((c) => c.words.map((w) => w.word).join(" ").length <= 16 || c.words.length === 1),
+    `every chunk must fit maxChars 16 (single long word exempt)`, state);
+  assert(chunks.every((c) => c.displayEnd - c.displayStart >= CAPTION_MIN_DISPLAY_S - 1e-9),
+    `every chunk must display >= ${CAPTION_MIN_DISPLAY_S}s`, state);
   const active202 = activeChunk(chunks, 202 / 30);
-  assert(active202 && active202.words.map((w) => w.word).join(" ") === "sedekah diam-diam dari",
-    `f202 must have active chunk "sedekah diam-diam dari", got ${active202 ? active202.words.map((w) => w.word).join(" ") : "none"}`, state);
+  assert(active202 && active202.words.map((w) => w.word).join(" ") === "uang jajan.",
+    `f202 must have active chunk "uang jajan.", got ${active202 ? active202.words.map((w) => w.word).join(" ") : "none"}`, state);
+  const active189 = activeChunk(chunks, 189 / 30);
+  assert(active189 && active189.words.map((w) => w.word).join(" ") === "diam-diam dari",
+    `f189 must have active chunk "diam-diam dari", got ${active189 ? active189.words.map((w) => w.word).join(" ") : "none"}`, state);
   assert(activeChunk(chunks, 1.0) === null, `t=1.0s (before first word) must have no active chunk`, state);
   assert(estimateLines(active202, band.fontSize, band.maxWidth, band.colGap) === 1, `R2 chunk must estimate 1 line`, state);
   // 4. True head from the drawing code: Budi (kid) head centre ~1.07 m,
@@ -448,7 +482,7 @@ function selfTest() {
     const pre = runGate(path.join(mirrorEp, "story.ts"));
     const s4 = pre.findings.filter((x) => x.shot === 4 && x.code === "SUBTITLE_COVERS_FACE" && x.why === "eye-band-overlap");
     assert(s4.length > 0, `pre-fix tree must FAIL S4 [SUBTITLE_COVERS_FACE] (eye-band overlap), got ${JSON.stringify(pre.findings.slice(0, 3))}`, state);
-    assert(s4.some((x) => x.chunk && x.chunk.includes("sedekah")), `pre-fix S4 FAIL must cite the "sedekah diam-diam dari" chunk, got ${JSON.stringify(s4.map((x) => x.chunk))}`, state);
+    assert(s4.some((x) => x.chunk && (x.chunk.includes("sedekah") || x.chunk.includes("diam-diam"))), `pre-fix S4 FAIL must cite a chunk of the "sedekah diam-diam dari" phrase (split at maxChars 16), got ${JSON.stringify(s4.map((x) => x.chunk))}`, state);
     const s4f202 = s4.filter((x) => x.f >= 189 && x.f <= 216);
     assert(s4f202.length > 0, `pre-fix S4 FAIL must fire around f202 (u=0.25..0.75), got frames ${JSON.stringify(s4.map((x) => x.f))}`, state);
     warnings = before.w; failures = before.f;

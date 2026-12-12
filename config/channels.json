@@ -81,7 +81,7 @@
         "stroke_color": "#0d1016",
         "box": null,
         "max_words": 3,
-        "max_chars": 22,
+        "max_chars": 16,
         "anim": "pop",
         "bottom_px": 420
       },
