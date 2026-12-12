@@ -122,9 +122,19 @@ Percobaan yang DIBATALKAN: memutar lensa otomatis supaya pasangan aktor terpisah
 
 **Commit ronde 2:** commit "paper Paket 3 round 2" (cek `git log --grep 'Paket 3 round 2'`). Gate setelah perbaikan: qa_paper_tale PASS (2 tale), self-test PASS (termasuk regresi nyata f353), --solved + --cues PASS, journey kedua sheet PASS, lint PASS, tsc bersih. **Still ronde 2 sudah dikirim** di board yang sama; run id ada di entri `comms/claude.md`. Lock `paper-paket3` sudah dilepas, jadi agent berikut boleh langsung menilai still ronde 2 dan melanjutkan §8.
 
+**Verdict still ronde 2 (run 49012078030, mata Claude, 2026-12-13):**
+
+| Elemen | Hasil |
+|---|---|
+| Mande bersimpuh (f353) | **Lulus:** terbaca berlutut/duduk di atas tumit. |
+| Wajah Sawerigading tidak lagi tertutup Tenriabeng (f353) | Lulus sebagian: tidak saling menutupi. Tangga rumah bola (part_tangga) berdiri di depan kedua aktor dan menutupi sebagian tubuh mereka. Gap baru: **set piece menutupi aktor** belum punya gate. Kandidat `TALE_SET_COVERS_CAST`: per-mesh box set di antara lensa dan kepala aktor mid. |
+| Mande f194 (blend shot 3→4) | **Masih miring** seperti ronde 1, padahal key `weep` sudah diubah. Jadi penyebabnya BUKAN key weep. Dugaan: pose saat blend/jalan (putar badan + kartu tipis dilihat dari samping). Langkah berikut: probe headless rotasi joint + `root.rotation` Mande di f185–200 sebelum mengubah apa pun. |
+| Sawerigading f412 | Frame move masih menyorot sawah kosong (trio/aktor tidak ada) → gate "frame kosong saat move" tetap sisa §8.2. |
+| Media | `PAPER_COLOR_SCRIPT_FLAT` 0.50× ref (sedikit naik dari 0.47×). |
+
 ## 8. Sisa pekerjaan (urut nilai tertinggi)
 
-1. Still ronde 2 untuk Paket 3 (board P23 yang sama), verdict, lalu lesson + release lock `paper-paket3`.
+1. Ronde 3 Paket 3: probe pose Mande f194 (penyebab miring), gate `TALE_SET_COVERS_CAST`, lalu still di board P23 yang sama.
 2. Gate "frame kosong saat move" (lihat §7) + perbaikan bulge/path kamera bila gagal.
 3. Rumah bola: fitur terlihat dari sisi mana pun (jendela kedua sisi, timpa laja kedua ujung); umumnya: brief feature wajib terlihat di frame (probe `sig` per fitur bernama).
 4. Colour script per beat (A4/E10) untuk T-C.
