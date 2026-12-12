@@ -1,0 +1,18 @@
+{
+ "channel": "cerita.kampung",
+ "date": "2026-12-12",
+ "ending_type": "cliffhanger",
+ "format": "micro_series_cliffhanger",
+ "hook_type": "cold_dialogue",
+ "look": "golden_warm",
+ "narration": "narrator_vo",
+ "narrator_voice": "id_male_doc",
+ "recurring_roles": [
+  "emak"
+ ],
+ "series_note": "Ep1 season RUMAH EMAK DIJUAL KAKAKKU series_part 1. Teras sore kardus pertama, hook ultimatum Hendra, komedi gorengan, reversal Emak mukena pangkuan, deadline 14 hari Nisfu Sya'ban. Nol tulisan 0-3, celah voice L3/L12/L17.",
+ "series_part": 1,
+ "slug": "kardus-pertama-di-teras",
+ "world_domain": "street_kampung",
+ "series_id": "rumah-emak"
+}

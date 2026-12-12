@@ -1,0 +1,331 @@
+{
+  "engine": "elevenlabs",
+  "model": "eleven_v3",
+  "direction_version": 2,
+  "config_sha": "5ac4910e85ef845f641fc1268072fd961982ff981048f3261c93ac91fd74ff53",
+  "lines_sha": "5ea045741a9074b07a8a18c1008b5a2818af2732527332bb4d0b4e833a71d190",
+  "generated_at": "2026-12-12T08:45:55.919983+00:00",
+  "pronounced_as": [],
+  "lines": [
+    {
+      "line": 0,
+      "speaker": "hendra",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_v3",
+      "emotion": "angry",
+      "energy": 5,
+      "pace": "fast",
+      "intent": "HOOK 0-2dtk ultimatum ke Laras, bukan ke Emak",
+      "pause_before": 0.06,
+      "beats": [],
+      "tags": [
+        "shouts"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 1,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "whisper_conspire",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "pelan tertahan di ambang pintu",
+      "pause_before": 0.18,
+      "beats": [],
+      "tags": [
+        "whispers"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 2,
+      "speaker": "hendra",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_v3",
+      "emotion": "sarcastic",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "CELAH 1 tantangan pilih kubu",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 3,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "rueful",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Laras berani pelan membela Emak yang belum ditanya",
+      "pause_before": 0.22,
+      "beats": [],
+      "tags": [
+        "sad"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 4,
+      "speaker": "hendra",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_v3",
+      "emotion": "explain_calm",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "membujuk dengan fasilitas",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 5,
+      "speaker": "emak",
+      "voice": "id_female_emak",
+      "voice_id": "bJDJ2culDF5curzpPboT",
+      "model": "eleven_v3",
+      "emotion": "cheerful_casual",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "komedi ceplas-ceplos dengar gorengan",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 6,
+      "speaker": "hendra",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_v3",
+      "emotion": "angry",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "mengulang lebih keras",
+      "pause_before": 0.06,
+      "beats": [],
+      "tags": [
+        "angry"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 7,
+      "speaker": "emak",
+      "voice": "id_female_emak",
+      "voice_id": "bJDJ2culDF5curzpPboT",
+      "model": "eleven_v3",
+      "emotion": "cheerful_casual",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "pura-pura tidak dengar soal jual",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 8,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "tender_soft",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "lembut menuang obat tangan gemetar",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 9,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "rueful",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "keinginan Laras dinyatakan",
+      "pause_before": 0.22,
+      "beats": [],
+      "tags": [
+        "sad"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 10,
+      "speaker": "hendra",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "tegas menghitung deadline",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 11,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "CELAH 2 narator fakta hitung mundur kardus tanpa deduksi",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 12,
+      "speaker": "hendra",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_v3",
+      "emotion": "deadpan",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Hendra dingin meremehkan Laras soal kontrakan",
+      "pause_before": 0.25,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 13,
+      "speaker": "hendra",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "ancaman ep2 konkret",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 14,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "panic",
+      "energy": 4,
+      "pace": "normal",
+      "intent": "tertahan pertama membela diri",
+      "pause_before": 0.05,
+      "beats": [],
+      "tags": [
+        "sad"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 15,
+      "speaker": "hendra",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_v3",
+      "emotion": "sarcastic",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "mengejek pekerjaan Laras",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 16,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "rueful",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "CELAH 3 dilema moral ke penonton",
+      "pause_before": 0.22,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 17,
+      "speaker": "emak",
+      "voice": "id_female_emak",
+      "voice_id": "bJDJ2culDF5curzpPboT",
+      "model": "eleven_v3",
+      "emotion": "elder_wise",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "reversal jernih tiba-tiba menatap kardus mukena di pangkuan",
+      "pause_before": 0.18,
+      "beats": [],
+      "tags": [
+        "whispers"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    }
+  ]
+}

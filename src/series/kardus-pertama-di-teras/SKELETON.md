@@ -39,3 +39,5 @@ qa_camera_grammar, qa_caption_chunks, qa_asset_manifest,
 qa_edit_list, shake/light enforce. Gate hilang = FAIL.
 Voice v3 take-1 hanya setelah naskah+cast final. Render hanya
 setelah semua gate PASS + relasi dicek angka; lapor koordinator.
+
+> SUPERSEDED 2026-12-12: dingklik/seatY 0,56 dibatalkan. Final sit_chair seat 0,45 kaki lantai groundY 0, relations.ts kanonik.

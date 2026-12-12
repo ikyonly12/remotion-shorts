@@ -1,0 +1,188 @@
+{
+ "default_voice": "id_male_doc",
+ "direction_version": 2,
+ "elevenlabs_model": "eleven_v3",
+ "lang": "id",
+ "lines": [
+  {
+   "emotion": "angry",
+   "energy": 5,
+   "intent": "HOOK 0-2dtk ultimatum ke Laras, bukan ke Emak",
+   "model": "eleven_v3",
+   "pace": "fast",
+   "speaker": "hendra",
+   "text": "[shouts] Emak ikut aku. Rumah ini dijual. Kamu minggat sebelum puasa.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "whisper_conspire",
+   "energy": 2,
+   "intent": "pelan tertahan di ambang pintu",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "laras",
+   "text": "[whispers] Mas… ini rumah Emak.",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "sarcastic",
+   "energy": 3,
+   "intent": "CELAH 1 tantangan pilih kubu",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "hendra",
+   "text": "Anak yang tinggal itu beban, atau anak yang pergi itu yang tidak tahu apa-apa?",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "rueful",
+   "energy": 3,
+   "intent": "Laras berani pelan membela Emak yang belum ditanya",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "laras",
+   "text": "[sad] Emak belum bilang mau pindah, Mas. Emak belum ditanya.",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "explain_calm",
+   "energy": 3,
+   "intent": "membujuk dengan fasilitas",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "hendra",
+   "text": "Di kota ada kamar buat Emak. Ada lift, tidak ada atap bocor.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "cheerful_casual",
+   "energy": 3,
+   "intent": "komedi ceplas-ceplos dengar gorengan",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "emak",
+   "text": "Gorengan? Siapa yang bawa gorengan?",
+   "voice": "id_female_emak"
+  },
+  {
+   "emotion": "angry",
+   "energy": 4,
+   "intent": "mengulang lebih keras",
+   "model": "eleven_v3",
+   "pace": "fast",
+   "speaker": "hendra",
+   "text": "[angry] Rumah ini dijual, Mak. Emak ikut aku sebelum puasa.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "cheerful_casual",
+   "energy": 2,
+   "intent": "pura-pura tidak dengar soal jual",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "emak",
+   "text": "Yang sebelah itu baunya sampai sini. Enak itu.",
+   "voice": "id_female_emak"
+  },
+  {
+   "emotion": "tender_soft",
+   "energy": 2,
+   "intent": "lembut menuang obat tangan gemetar",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "laras",
+   "text": "Obatnya dulu, Mak. Pelan-pelan, masih hangat.",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "rueful",
+   "energy": 3,
+   "intent": "keinginan Laras dinyatakan",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "laras",
+   "text": "[sad] Emak puasa di rumah ini empat puluh tahun, Mas. Tahun ini juga di sini.",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "authority",
+   "energy": 3,
+   "intent": "tegas menghitung deadline",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "hendra",
+   "text": "Empat belas hari lagi suratnya ditandatangani. Rumah ini dikosongkan sebelum Ramadan.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "neutral_narration",
+   "energy": 3,
+   "intent": "CELAH 2 narator fakta hitung mundur kardus tanpa deduksi",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "narrator",
+   "text": "Empat belas hari lagi. Satu kardus sudah di teras.",
+   "voice": "id_male_doc"
+  },
+  {
+   "emotion": "deadpan",
+   "energy": 3,
+   "intent": "Hendra dingin meremehkan Laras soal kontrakan",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "hendra",
+   "text": "Kamu cari kontrakan dari sekarang, Ras. Jangan tunggu diusir.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "authority",
+   "energy": 3,
+   "intent": "ancaman ep2 konkret",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "hendra",
+   "text": "Besok orang datang ukur rumah ini. Kamu jangan halangi lagi.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "panic",
+   "energy": 4,
+   "intent": "tertahan pertama membela diri",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "laras",
+   "text": "[sad] Aku di sini enam tahun, Mas. Merawat Emak. Bukan numpang.",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "sarcastic",
+   "energy": 3,
+   "intent": "mengejek pekerjaan Laras",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "hendra",
+   "text": "Enam tahun jahit daster. Itu yang kamu banggakan?",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "rueful",
+   "energy": 3,
+   "intent": "CELAH 3 dilema moral ke penonton",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "laras",
+   "text": "Kalau kakakmu yang bilang begitu, kamu jawab apa?",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "elder_wise",
+   "energy": 2,
+   "intent": "reversal jernih tiba-tiba menatap kardus mukena di pangkuan",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "emak",
+   "text": "[whispers] Kardusnya jangan ditutup. Mukenaku di dalam situ belum.",
+   "voice": "id_female_emak"
+  }
+ ]
+}
