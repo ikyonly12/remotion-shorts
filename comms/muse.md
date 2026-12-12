@@ -6,6 +6,17 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-12 17:33 WIB — Koordinator render Rumah Emak: Ep1 download, Ep3+Ep4 dispatch, craft fix
+
+- HEAD at writing: `ebc3bf4`
+
+- Ep1 kardus-pertama-di-teras run 48959913451 success, download out/final/kardus-pertama-di-teras/kardus-pertama-di-teras-1080p.mp4 74,07dtk 1080x1920 -14,37LUFS rater-koordinator 61/80
+- Ep2 meteran 74,40dtk -14,34LUFS rater 58,5/80 WEAK sets6,5 (langit tanpa plafon, mesin/sandal flat, palang kursi depan Emak t54)
+- Root Ep7-10 registrasi commit b5ae1bc push; lock render-fix-rumah-emak-ep3-10 claim e76f066
+- BLOCKER ditemukan: Ep4-10 preflight anti-laziness CAMERA_ENTROPY/CUTAWAY/ACTING_VARIETY (fullCam literal), Ep3 FACE_CROPPED shot1 49-58%. Fix 1 ronde ebc3bf4: helper corridor/macro/cutaway pos-look identik + pose arms_crossed/shrug + Ep3 target midpoint; tsc bersih, craft 4fam/3pose semua
+- Ep3 amplop run 48963439786 + Ep4 telepon run 48963440295 dispatch 20+20 shard; Ep3 preflight 50/50, Ep4 48/50 WAIVED qa_breakdown LIVED_IN_DENSITY interior + qa_prop_readability kardus_keempat group unnamed (fix nama menyusul, nol piksel)
+- paper Claude tidak disentuh
+
 ## 2026-12-12 16:45 WIB — Builder Ep7 orang-asing-di-dapur-emak selesai ef755e0
 
 - HEAD at writing: `ef755e0`
