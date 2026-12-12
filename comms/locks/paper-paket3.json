@@ -1,0 +1,22 @@
+{
+  "area": "paper-paket3",
+  "owner": "claude",
+  "paths": [
+    "src/core/paperCharacter.ts",
+    "config/paper_characters.json",
+    "src/core/paperTale.ts",
+    "src/core/paperTaleWorld.ts",
+    "src/core/paperTalePlan.ts",
+    "src/core/paperTaleSolve.ts",
+    "config/paper_tale_world.json",
+    "src/lab/paperworld/tales",
+    "src/lab/paperworld/taleProbe.ts",
+    "scripts/qa_paper_tale.mjs",
+    "scripts/plan_tale.mjs",
+    "docs/style_lab/paperworld/sweeps",
+    ".agents/skills/style-lab/references/PAPER_PRODUCTION.md"
+  ],
+  "since": "2026-12-12T17:22:46Z",
+  "expires": "2026-12-14T17:22:46Z",
+  "note": "Paket 3: tale characters adaptive (body plans, actions, transformation, costumes, extras)"
+}
