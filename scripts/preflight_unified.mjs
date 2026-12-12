@@ -37,7 +37,13 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..
 // not fail preflight (report-only, raw exit code printed — never a
 // fake PASS). Legacy boolean form ("enforce": true/false) still works
 // as all-gates on/off for old configs.
-const NEW_GATES = new Set(["qa_face_probe", "qa_light_above_only", "qa_shake_zero"]);
+const NEW_GATES = new Set([
+  "qa_face_probe", "qa_light_above_only", "qa_shake_zero",
+  // Stikman P0 episode gates (2026-12-12): same per-gate enforce lever.
+  // qa_camera_grammar is deliberately NOT here — it is a core-module
+  // contract self-test (no per-episode input), so it blocks every slug.
+  "qa_caption_chunks", "qa_asset_manifest", "qa_edit_list",
+]);
 function gateEnforced(name) {
   try {
     const enforce = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "config/prerender_gates.json"), "utf8")).enforce;
@@ -66,6 +72,12 @@ const LEGACY_REPORT_ONLY_SLUGS = new Set([
 // Gates that are report-only for legacy slugs / --legacy, blocking otherwise.
 const LEGACY_REPORT_ONLY_GATES = new Set([
   "qa_story_v6", "qa_material_map", "qa_pose_implemented", "qa_scene_physics",
+  // Stikman P0 (2026-12-12): qa_edit_list FAILs delivered Season C for
+  // real (Ep1 18 violations: same-subject dissolves without angleDeg,
+  // macro inserts dissolved both sides); qa_caption_chunks +
+  // qa_asset_manifest pass today but follow the same legacy rule so a
+  // future finding on a delivered slug is recorded, not retro-blocking.
+  "qa_caption_chunks", "qa_asset_manifest", "qa_edit_list",
   // Child-process gates below (same legacy rule, same recorded reason):
   "qa_face_probe", "qa_penetration",
 ]);
@@ -97,6 +109,25 @@ export function gateReportOnlyReason(name, slug, legacy = false) {
     return `config/prerender_gates.json enforce.${name} is not true`;
   }
   return null;
+}
+
+/**
+ * Caption limits for qa_caption_chunks: the episode channel's declared
+ * subtitle max_words/max_chars (config/channels.json, via FORMAT.json
+ * "channel") win — a channel declaring 22 chars is gated at 22, matching
+ * Subtitles.tsx effMaxChars. No channel / unreadable config falls back
+ * to the Subtitles defaults (3 words / 16 chars), never to no gate.
+ */
+export function captionLimitsForEpisode(epDir) {
+  try {
+    const format = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, epDir, "FORMAT.json"), "utf8"));
+    const channels = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "config/channels.json"), "utf8")).channels;
+    const sub = channels.find((c) => c.id === format.channel)?.subtitle;
+    if (Number.isFinite(sub?.max_words) && Number.isFinite(sub?.max_chars)) {
+      return { maxWords: sub.max_words, maxChars: sub.max_chars };
+    }
+  } catch { /* fall through to defaults */ }
+  return { maxWords: 3, maxChars: 16 };
 }
 
 export async function runUnifiedPreflight(argv = process.argv.slice(2)) {
@@ -298,6 +329,20 @@ export async function runUnifiedPreflight(argv = process.argv.slice(2)) {
     // Blocking for new episodes; report-only for Season C legacy
     // (real street-overlap FAILs not yet fixed in those episodes).
     ["qa_scene_physics", "./qa_scene_physics.mjs", [slug]],
+    // Stikman P0 (2026-12-12, META-4 wiring): qa_asset_manifest default
+    // mode = texture-sheet registry + legacy manifest inventory; real
+    // defects (missing file, empty license, hash mismatch) FAIL, the 2
+    // known legacy schema gaps stay WARN until manifest migration —
+    // --strict is NOT wired yet because it would block every new
+    // episode on repo-wide legacy debt, not on the episode. runCli
+    // slices argv[2:], so pass a dummy [node, script] prefix (same
+    // trap as qa_dof_coc above).
+    ["qa_asset_manifest", "./qa_asset_manifest.mjs", ["node", "qa_asset_manifest.mjs"]],
+    // qa_edit_list audits the real SHOTS table (dissolve cap 4-15f,
+    // same-subject dissolve needs >30deg angleDeg, macro insert >=30f
+    // hard cuts, coverage 0..TOTAL). NO --warn-only: legacy Season C
+    // is report-only via LEGACY_REPORT_ONLY_GATES, new episodes block.
+    ["qa_edit_list", "./qa_edit_list.mjs", [storyTs]],
     // NOTE: qa_shake_zero + qa_light_above_only used to be wired TWICE
     // (once above with [storyTs]/[--slug slug], once here with [slug]
     // for non-legacy). Both argument forms resolve to the same episode
@@ -380,6 +425,67 @@ export async function runUnifiedPreflight(argv = process.argv.slice(2)) {
       child.on("close", (c) => resolve(c ?? 1));
     });
     record("qa_penetration", code, Date.now() - t0);
+  }
+
+  // Stikman P0 child-process gates (2026-12-12): qa_camera_grammar and
+  // qa_caption_chunks have no runCli export and call process.exit at
+  // module top level, so importing them here would kill preflight —
+  // they run as children and only their raw exit is recorded.
+  // Fail-closed: a missing gate file is [GATE_MISSING] exit 1, never a
+  // silent skip; exit 3 (SKIP / 0-checked) goes through the same
+  // [VERIFY_NO_SKIP] classification as the in-process tasks.
+  const runChildGate = async (name, script, args) => {
+    if (!(failFast && results.some((r) => r.code !== 0))) {
+      const t0 = Date.now();
+      let code;
+      if (!fs.existsSync(script)) {
+        console.error(`[GATE_MISSING] ${script} does not exist — ${name} cannot run; failing closed, not skipping`);
+        code = 1;
+      } else {
+        code = await new Promise((resolve) => {
+          const child = spawn(process.execPath, [script, ...args], { stdio: ["ignore", "inherit", "inherit"] });
+          child.on("close", (c) => resolve(c ?? 1));
+        });
+      }
+      const outcomeCode =
+        code === EXIT_SKIP
+          ? classifyGateOutcome({ gate: name, checked: 0, skipped: [{ reason: `${name} exited 3 (SKIP)` }], primarySkipped: true })
+          : code;
+      record(name, outcomeCode, Date.now() - t0);
+    }
+  };
+  // qa_camera_grammar is a CONTRACT self-test of src/core/cameraGrammar.ts
+  // (51 negative/positive controls: FRAME_SUBJECT, dissolve, creep, sway).
+  // It does not examine this episode — per-episode camera sampling is
+  // future work — so it blocks EVERY slug incl. legacy: a broken core
+  // module must not render anything. Labelled honestly, not as an
+  // episode PASS.
+  console.log("[CAM_GRAMMAR_CONTRACT] qa_camera_grammar --self-test: core cameraGrammar contract check (not a per-episode audit)");
+  await runChildGate("qa_camera_grammar", "scripts/qa_camera_grammar.mjs", ["--self-test"]);
+  // qa_caption_chunks episode mode: real words.json, WORDS_SUB s>=3
+  // mirror, chunk <= channel max_words/max_chars, hold <0.6s, floor
+  // 0.35s, zero text 0-3s. Without words.json it is skipped with the
+  // [WORDS_NOT_YET] note above (same as qa_text_checks pre-voice);
+  // with words.json but 0 words at s>=3 it checked nothing, so that
+  // is exit 3 SKIP -> blocking FAIL on a new episode, never PASS.
+  if (hasWords) {
+    let audible = 0;
+    try {
+      audible = JSON.parse(fs.readFileSync(wordsPath, "utf8").replace(/^\uFEFF/, ""))
+        .filter((w) => w.s >= 3 && String(w.word ?? "").trim()).length;
+    } catch { audible = 0; }
+    if (audible === 0) {
+      console.error(`[CAPTION_CHUNK] ${wordsPath}: 0 words at s>=3 — gate would check 0 chunks (SKIP, fail-closed)`);
+      const outcomeCode = classifyGateOutcome({
+        gate: "qa_caption_chunks", checked: 0,
+        skipped: [{ reason: "0 caption words at s>=3" }], primarySkipped: true,
+      });
+      record("qa_caption_chunks", outcomeCode, 0);
+    } else {
+      const { maxWords, maxChars } = captionLimitsForEpisode(epDir);
+      await runChildGate("qa_caption_chunks", "scripts/qa_caption_chunks.mjs",
+        [wordsPath, "--max-words", String(maxWords), "--max-chars", String(maxChars)]);
+    }
   }
 
   const contractRes = await contractPromise;
