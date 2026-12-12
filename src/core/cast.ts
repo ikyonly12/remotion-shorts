@@ -230,6 +230,7 @@ export function attachPropToActorSocket(
   _cam: THREE.Camera,
   _opts: { scale?: number; mirror?: boolean; forwardOffset?: number; handY?: number; handX?: number; aimTarget?: [number, number, number]; rotOffsetY?: number } = {},
 ): [number, number, number] {
+  void _opts;
   throw new Error(
     "[HELD_PROP_3D_DEPRECATED] attachPropToActorSocket is removed — draw held props in 2D via HeldProp in src/core/toon.ts (bodyFront/bodySide/bodyBack), welded to the wrist.",
   );

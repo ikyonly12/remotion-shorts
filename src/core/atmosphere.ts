@@ -248,6 +248,7 @@ export function createSunShafts(
   _placements: Array<{ pos: V3; width?: number; height?: number; tiltZ?: number; rotY?: number }>,
   _opts: { color?: string; opacity?: number } = {},
 ): THREE.Group {
+  void _opts;
   throw new Error(
     "[SUN_SHAFTS_DEPRECATED] createSunShafts (plane god-rays) is removed — use createLightBeam({ from: <real aperture>, to: <floor hit> }) from src/core/worldHelpers.ts (open cone, opacity <= 0.14).",
   );
