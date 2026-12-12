@@ -10,6 +10,15 @@ Genres:
 Supports dynamic `sections` list:
   [{"start": 0.0, "end": 4.0, "energy": "hook"}, ...]
 Energies: "hook", "groove", "drop", "tense", "peak", "payoff"
+"drop" = music steps aside completely (silence before the line that must land);
+declare the exact window in the plan's `silences[]` for sample-accurate drops.
+
+Seed contract (2026-12-12, Rumah Emak Ep5-10): the episode seed MUST change the
+music itself, not only instrument noise. describe_pattern() derives chord
+rotation, transposition and melody-pattern variant deterministically from the
+seed; seed 42 keeps the historical pattern byte-for-byte in structure.
+Warm/folk genres breathe: sparse quarter-note melody with rests, suling-like
+fife lead, section dynamics groove->peak >= 5 dB.
 If `sections` is omitted, derives a 5-part dramatic arc proportionally across [0, dur].
 """
 import numpy as np
@@ -38,6 +47,58 @@ def _energy_at(t: float, sections: list[dict]) -> str:
     return "groove"
 
 
+_GENRE_TABLE = {
+    "village_folk_comedy": (
+        [(43, [67, 71, 74, 79]), (40, [64, 67, 71, 76]), (48, [60, 64, 67, 72]), (38, [62, 66, 69, 74])],
+        [0, 2, 1, 3, 2, -1, 1, 2], "vibes"),
+    "investigative_pulse": (
+        [(38, [62, 65, 69, 72]), (36, [60, 65, 69, 72]), (34, [58, 62, 65, 69]), (33, [57, 61, 64, 69])],
+        [0, 1, 2, 1, 3, 2, 1, 0], "pluck"),
+    "tense_cinematic": (
+        [(36, [60, 63, 67, 70]), (32, [56, 60, 63, 68]), (34, [58, 62, 65, 70]), (31, [55, 59, 62, 67])],
+        [0, -1, 1, -1, 2, -1, 1, 0], "musicbox"),
+    "warm_acoustic": (
+        [(48, [60, 64, 67, 71]), (43, [59, 62, 67, 71]), (45, [57, 60, 64, 69]), (41, [57, 60, 65, 69])],
+        [0, 1, 2, 3, 2, -1, 1, 2], "vibes"),
+    "playful_quirky": (
+        [(48, [60, 64, 67, 72]), (45, [57, 60, 64, 69]), (41, [53, 57, 60, 65]), (43, [55, 59, 62, 67])],
+        [0, 2, 1, 3, 2, 1, 3, 2], "pluck"),
+}
+_WARM_GENRES = ("warm_acoustic", "village_folk_comedy")
+# Section dynamics: peak/groove = 1.45/0.75 = +5.7 dB (was ~+2.3 dB, flat).
+_ENERGY_GAIN = {"hook": 0.55, "groove": 0.75, "tense": 0.68, "peak": 1.45, "payoff": 0.62, "drop": 0.0}
+_MEL_VARIANTS = [
+    [0, 1, 2, 3, 2, -1, 1, 2],
+    [2, -1, 1, 2, 3, 2, 1, -1],
+    [1, 2, -1, 3, 2, 1, 0, -1],
+    [3, 2, 1, -1, 2, 3, -1, 1],
+    [0, -1, 2, 1, -1, 3, 2, 1],
+    [2, 3, -1, 2, 1, -1, 0, 1],
+]
+
+
+def describe_pattern(genre: str, seed: int) -> dict:
+    """Deterministic chord/melody pattern for (genre, seed) — the seed proof.
+
+    Two different episode seeds must yield a different chord sequence and/or
+    melody pattern; qa_audio_cues + the mixer log print this so a seed that
+    silently falls back to 42 is visible, never assumed.
+    """
+    chords, mel_pat, lead_kind = _GENRE_TABLE.get(genre, _GENRE_TABLE["playful_quirky"])
+    if int(seed) == 42:
+        transpose, rotation, variant = 0, 0, -1
+    else:
+        r = np.random.default_rng(int(seed) * 7919 + 17)
+        transpose = int(r.choice([-2, -1, 0, 1, 2]))
+        rotation = int(r.integers(0, len(chords)))
+        variant = int(r.integers(0, len(_MEL_VARIANTS)))
+        mel_pat = _MEL_VARIANTS[variant]
+    rotated = chords[rotation:] + chords[:rotation]
+    out_chords = [(b + transpose, [n + transpose for n in notes]) for b, notes in rotated]
+    return {"genre": genre, "seed": int(seed), "transpose": transpose, "rotation": rotation,
+            "mel_variant": variant, "chords": out_chords, "mel_pat": list(mel_pat), "lead_kind": lead_kind}
+
+
 def generate_music(
     dur: float,
     genre: str = "playful_quirky",
@@ -53,52 +114,9 @@ def generate_music(
     r = np.random.default_rng(seed)
     arc = sections if sections else _auto_sections(dur)
 
-    if genre == "village_folk_comedy":
-        # Warm G major pentatonic/folk progression (G - Em - C - D)
-        chords = [
-            (43, [67, 71, 74, 79]),
-            (40, [64, 67, 71, 76]),
-            (48, [60, 64, 67, 72]),
-            (38, [62, 66, 69, 74]),
-        ]
-        mel_pat = [0, 2, 1, 3, 2, -1, 1, 2]
-        lead_kind = "vibes"
-    elif genre == "investigative_pulse":
-        chords = [
-            (38, [62, 65, 69, 72]),
-            (36, [60, 65, 69, 72]),
-            (34, [58, 62, 65, 69]),
-            (33, [57, 61, 64, 69]),
-        ]
-        mel_pat = [0, 1, 2, 1, 3, 2, 1, 0]
-        lead_kind = "pluck"
-    elif genre == "tense_cinematic":
-        chords = [
-            (36, [60, 63, 67, 70]),
-            (32, [56, 60, 63, 68]),
-            (34, [58, 62, 65, 70]),
-            (31, [55, 59, 62, 67]),
-        ]
-        mel_pat = [0, -1, 1, -1, 2, -1, 1, 0]
-        lead_kind = "musicbox"
-    elif genre == "warm_acoustic":
-        chords = [
-            (48, [60, 64, 67, 71]),
-            (43, [59, 62, 67, 71]),
-            (45, [57, 60, 64, 69]),
-            (41, [57, 60, 65, 69]),
-        ]
-        mel_pat = [0, 1, 2, 3, 2, -1, 1, 2]
-        lead_kind = "vibes"
-    else:  # playful_quirky
-        chords = [
-            (48, [60, 64, 67, 72]),
-            (45, [57, 60, 64, 69]),
-            (41, [53, 57, 60, 65]),
-            (43, [55, 59, 62, 67]),
-        ]
-        mel_pat = [0, 2, 1, 3, 2, 1, 3, 2]
-        lead_kind = "pluck"
+    pat_info = describe_pattern(genre, seed)
+    chords, mel_pat, lead_kind = pat_info["chords"], pat_info["mel_pat"], pat_info["lead_kind"]
+    warm = genre in _WARM_GENRES
 
     bar_dur = beat * 4
     n_bars = int(np.ceil(dur / bar_dur)) + 1
@@ -108,34 +126,42 @@ def generate_music(
         if t0 >= dur:
             break
         energy = _energy_at(t0 + 0.1, arc)
+        if energy == "drop":
+            # Full step-aside: no pad, no bass, no chime. The silence itself
+            # is the accent; a motif/sting is declared separately in the plan.
+            continue
+        egain = _ENERGY_GAIN.get(energy, 0.75)
         bass_m, notes = chords[bar % len(chords)]
         seg_dur = min(bar_dur * 0.92, max(0.25, dur - t0))
 
-        # Section-aware pad layer (sparse in drop/hook, rich in tense/peak)
-        if energy in ("groove", "tense", "peak"):
-            pad_vel = 0.24 if energy == "peak" else 0.17
+        # Pad: warm genres keep it under everything except the hook, where a
+        # single lead line carries (hook must not sound like groove).
+        if energy in ("groove", "tense", "peak") or (warm and energy == "payoff"):
+            pad_vel = (0.24 if energy == "peak" else 0.15) * egain
             p_stereo = INST.pad([INST.m2f(m) for m in notes[:3]], seg_dur, vel=pad_vel, r=r, att=0.25, rel=0.35, warm=850.0)
             place(out, p_stereo, t0)
 
-        # Sub/timpani impact on hook / tense entry
-        if energy in ("hook", "tense") and bar % 2 == 0:
-            place(out, st(INST.timpani(INST.m2f(bass_m), vel=0.34 if energy == "tense" else 0.26, r=r, dur=min(1.6, seg_dur))), t0)
+        # Timpani belongs to investigative/tense scores, not a family kitchen.
+        if not warm and energy in ("hook", "tense") and bar % 2 == 0:
+            place(out, st(INST.timpani(INST.m2f(bass_m), vel=(0.34 if energy == "tense" else 0.26) * egain, r=r, dur=min(1.6, seg_dur))), t0)
 
-        # Bass pulse: held back during "drop", bouncy during "groove"/"peak"
-        if energy != "drop":
-            bass_beats = [0.0, beat * 2.0] if energy != "peak" else [0.0, beat, beat * 2.0, beat * 3.0]
-            for idx_b, b_off in enumerate(bass_beats):
-                if t0 + b_off < dur:
-                    vel = 0.42 if idx_b == 0 else 0.28
-                    place(out, st(_bass_note(INST.m2f(bass_m), beat * 1.1)) * vel, t0 + b_off)
+        bass_beats = [0.0, beat * 2.0] if energy != "peak" else [0.0, beat, beat * 2.0, beat * 3.0]
+        if warm and energy == "hook":
+            bass_beats = [0.0]
+        for idx_b, b_off in enumerate(bass_beats):
+            if t0 + b_off < dur:
+                vel = (0.42 if idx_b == 0 else 0.28) * egain
+                place(out, st(_bass_note(INST.m2f(bass_m), beat * 1.1)) * vel, t0 + b_off)
 
-        # Melodic & percussive eighth-note texture modulated by story arc
-        if energy == "drop":
-            # Dramatic breath pause with a single delicate glock/musicbox chime
-            place(out, pan(INST.glock(INST.m2f(notes[2]), vel=0.22, r=r, dur=min(1.2, dur - t0)), 0.15), t0)
-            continue
-
-        for s_idx in range(8):
+        # Melody density breathes in warm/folk: quarter notes + rests in
+        # hook/groove/payoff, eighth notes only at peak. Other genres keep
+        # their eighth-note texture.
+        if warm:
+            steps = {"hook": (0, 4), "groove": (0, 2, 4, 6), "tense": (0, 3, 4),
+                     "peak": tuple(range(8)), "payoff": (0, 2, 4)}.get(energy, (0, 2, 4, 6))
+        else:
+            steps = tuple(range(8))
+        for s_idx in steps:
             ts = t0 + s_idx * step
             if ts >= dur:
                 break
@@ -143,8 +169,11 @@ def generate_music(
             if pat >= 0 and not (energy == "payoff" and s_idx >= 5):
                 m_note = notes[pat % len(notes)]
                 f_hz = INST.m2f(m_note)
-                vel = (0.34 if s_idx % 2 == 0 else 0.22) * (1.15 if energy == "peak" else 0.9)
-                if lead_kind == "vibes":
+                vel = (0.34 if s_idx % 2 == 0 else 0.22) * egain
+                if warm and s_idx % 4 == 0:
+                    # Suling-like fife on the downbeats: the kampung lead voice.
+                    sig = INST.fife(f_hz, dur=min(step * 3.2, dur - ts), vel=vel * 0.8, r=r)
+                elif lead_kind == "vibes":
                     sig = INST.vibes(f_hz, vel=vel, r=r, dur=min(step * 2.2, dur - ts + 0.1), damp=step * 1.9)
                 elif lead_kind == "musicbox":
                     sig = INST.musicbox(f_hz, vel=vel * 0.85, r=r, dur=min(step * 2.0, dur - ts + 0.1))
@@ -152,17 +181,15 @@ def generate_music(
                     sig = INST.pluck(f_hz, vel=vel, r=r, dur=min(step * 1.8, dur - ts + 0.1), bright=0.45 if energy != "peak" else 0.7)
                 place(out, pan(sig, -0.24 if s_idx % 2 == 0 else 0.24), ts)
 
-            # Soft organic brush & snare ghost notes (not mechanical clockwork clicks)
             if energy in ("groove", "peak") and s_idx % 2 == 1:
-                br = INST.brush(vel=0.22 if energy == "groove" else 0.30, r=r, dur=0.18, swish=(s_idx == 3))
-                place(out, pan(br, 0.28), ts)
-            if energy in ("tense", "peak") and s_idx in (2, 6):
+                br = INST.brush(vel=(0.16 if warm else 0.22) if energy == "groove" else 0.30, r=r, dur=0.18, swish=(s_idx == 3))
+                place(out, pan(br, 0.28), ts * 1.0)
+            if energy in ("tense", "peak") and s_idx in (2, 6) and not warm:
                 sn = INST.snare(vel=0.14 if energy == "tense" else 0.22, r=r, dur=0.20, snappy=0.75)
                 place(out, pan(sn, -0.15), ts)
 
-        # Light comedic/bright glockenspiel cadence at final payoff
         if energy == "payoff" and t0 + beat * 2.5 < dur:
-            place(out, pan(INST.glock(INST.m2f(notes[-1] + 12), vel=0.26, r=r, dur=min(1.4, dur - t0)), 0.0), t0 + beat * 2.5)
+            place(out, pan(INST.glock(INST.m2f(notes[-1] + 12), vel=0.26 * egain, r=r, dur=min(1.4, dur - t0)), 0.0), t0 + beat * 2.5)
 
     ir = make_ir(0.9, seed)
     wet = convolve_st(out, ir)

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* global console, process */
 /**
  * Unified Single-Process Kampung Preflight Orchestrator (`preflight_unified.mjs`).
  *
@@ -46,6 +47,10 @@ const NEW_GATES = new Set([
   // Rumah Emak 2026-12-12: relasi karakter-objek + arah cahaya blocking
   // untuk slug baru (enforce=true di config/prerender_gates.json).
   "qa_relasi_karakter_objek", "qa_light_direction",
+  // Audio cues 2026-12-12: 4-layer sound design, blocking Ep5-10 + new slugs.
+  "qa_audio_cues",
+  // Gate E 2026-12-12: interior roof ray + emotion frame, blocking Ep5-10.
+  "qa_interior_roof", "qa_emotion_frame",
 ]);
 function gateEnforced(name) {
   try {
@@ -84,6 +89,9 @@ const LEGACY_REPORT_ONLY_GATES = new Set([
   // qa_asset_manifest pass today but follow the same legacy rule so a
   // future finding on a delivered slug is recorded, not retro-blocking.
   "qa_caption_chunks", "qa_asset_manifest", "qa_edit_list",
+  // Audio cues: delivered episodes predate the 4-layer rule (Ep1 plan = 0
+  // foley, FAILs for real); report-only there, BLOCKING Ep5-10/new slugs.
+  "qa_audio_cues", "qa_interior_roof", "qa_emotion_frame",
   // Rumah Emak 2026-12-12: relasi karakter-objek + arah cahaya blocking
   // untuk slug baru (enforce=true di config/prerender_gates.json).
   "qa_relasi_karakter_objek", "qa_light_direction",
@@ -106,8 +114,15 @@ const ALWAYS_REPORT_ONLY_GATES = new Map([]);
  * printed status: the gate line shows the RAW exit (FAIL/SKIP stays
  * FAIL/SKIP) plus this reason; only the blocking effect is removed.
  */
+const AUDIO_CUES_DELIVERED_SLUGS = new Set([
+  "kardus-pertama-di-teras", "meteran-di-kamar-emak",
+  "amplop-di-meja-teras", "telepon-bibi-malam-itu",
+]);
 export function gateReportOnlyReason(name, slug, legacy = false) {
   if (ALWAYS_REPORT_ONLY_GATES.has(name)) return ALWAYS_REPORT_ONLY_GATES.get(name);
+  if (["qa_audio_cues", "qa_interior_roof", "qa_emotion_frame"].includes(name) && AUDIO_CUES_DELIVERED_SLUGS.has(slug)) {
+    return "Rumah Emak Ep1-4 delivered before this gate (user: jangan revisi, Ep2 atap report-only); raw FAIL recorded, Ep5-10 blocking";
+  }
   if (LEGACY_REPORT_ONLY_GATES.has(name) && (legacy || LEGACY_REPORT_ONLY_SLUGS.has(slug))) {
     return "Season C legacy slug / --legacy: real findings recorded, episode not yet fixed";
   }
@@ -497,6 +512,14 @@ export async function runUnifiedPreflight(argv = process.argv.slice(2)) {
         [wordsPath, "--max-words", String(maxWords), "--max-chars", String(maxChars)]);
     }
   }
+
+  // qa_audio_cues: plan-level 4-layer sound gate (genre/seed/foley/
+  // ambience RMS/silence/sting/motif). Child process, fail-closed on a
+  // missing gate file or missing audio_plan.json.
+  await runChildGate("qa_audio_cues", "scripts/qa_audio_cues.mjs", [slug]);
+  // Gate E (2026-12-12): roof ray-leak + emotion-frame declarations.
+  await runChildGate("qa_interior_roof", "scripts/qa_interior_roof.mjs", [slug]);
+  await runChildGate("qa_emotion_frame", "scripts/qa_emotion_frame.mjs", [slug]);
 
   const contractRes = await contractPromise;
   if (!contractRes.skipped) {
