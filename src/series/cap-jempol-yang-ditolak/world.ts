@@ -22,7 +22,7 @@ import { createKardus, createKursiTeras, createMejaBaku, createWallWithOpenings 
 import { POS, SHOTS, WORDS, cameraFor } from "./story";
 import {
   BUKU_PENA_PROP, JEMPOL_PROP, SURAT_PROP, TAS_PROP, boxMesh, bukuPageMat,
-  clothMat, earthMat, kardusMat, kertasMat, lakbanMat, leafMat, logamMat,
+  clothMat, kardusMat, kertasMat, lakbanMat, leafMat, logamMat,
   plasterMat, roofMat, suratPageMat, tileMat, tintaMat, weaveMat, woodMat,
 } from "./props";
 
@@ -107,8 +107,14 @@ export function createCapJempolYangDitolakWorld(): StoryWorld {
   // Lantai posyandu rata groundY 0 (top persis 0) + teras depan
   const lantai = boxMesh(6.8, 0.12, 3.2, tileMat("posyandu", "#e8e0cc", "#8aa888"), "lantai_posyandu");
   lantai.position.set(0, -0.06, 0); set.add(lantai);
-  const teras = boxMesh(9, 0.12, 3.9, earthMat(), "teras_depan");
+  const teras = boxMesh(9, 0.12, 3.9, tileMat("teras", "#b98a62", "#8a6238"), "teras_depan");
   teras.position.set(0, -0.06, 3.55); set.add(teras);
+  // Tikar anyaman foreground (fix rater: coklat flat ~22% frame):
+  // bidang bertekstur weave di teras depan, bottom persis top teras.
+  const tikar = boxMesh(3.4, 0.02, 1.5, weaveMat("tikar", "#c8a86a", "#7a9a5a"), "tikar_anyaman");
+  tikar.position.set(0, 0.01, 2.75); set.add(tikar);
+  const tikarTepi = boxMesh(3.4, 0.024, 0.12, clothMat("tikar_tepi", "#8a3a3a", "#5d2626"), "tikar_tepi");
+  tikarTepi.position.set(0, 0.012, 2.06); set.add(tikarTepi);
 
   // Dinding belakang slab-cells lubang RIIL pintu+jendela + samping.
   // Muka depan TERBUKA (posyandu rumah Bu Wati pagi).
@@ -139,6 +145,29 @@ export function createCapJempolYangDitolakWorld(): StoryWorld {
   }
   const winFrame = boxMesh(1.3, 0.08, 0.06, trim, "kusen_jendela");
   winFrame.position.set(1.7, 0.91, -1.49); set.add(winFrame);
+  // Dressing dinding belakang (fix rater: krem polos dominan) —
+  // semua bertekstur, di atas garis kepala aktor, tanpa teks
+  // (nol tulisan 0-3 dtk): gorden anyaman jendela, panel anyaman,
+  // rak obat kayu + botol warna, piring rotan.
+  for (const gx of [1.12, 2.28]) {
+    const gorden = boxMesh(0.34, 1.15, 0.05, weaveMat(`gorden${gx}`, "#2e7a7a", "#1e5656"), "gorden_jendela");
+    gorden.position.set(gx, 1.52, -1.47); set.add(gorden);
+  }
+  const panel = boxMesh(0.95, 0.7, 0.05, weaveMat("panel_anyaman", "#c8a86a", "#8a6238"), "panel_anyaman");
+  panel.position.set(-0.85, 2.25, -1.5); set.add(panel);
+  const rak = boxMesh(1.1, 0.06, 0.2, woodMat("rak_obat", "#7a5a3a", "#4a3018"), "rak_obat");
+  rak.position.set(0.35, 2.05, -1.42); set.add(rak);
+  const botolCols: Array<[string, string]> = [["#3a7ab0", "#26567e"], ["#b05a3a", "#7e3c26"], ["#3a9a5a", "#266a3c"], ["#c8a83a", "#8a7426"], ["#8a5ab0", "#5d3c7e"]];
+  botolCols.forEach(([c, d], i) => {
+    const botol = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.2, 10), clothMat(`botol${i}`, c, d));
+    botol.name = `botol_obat_${i}`; botol.position.set(-0.05 + i * 0.2, 2.18, -1.42);
+    botol.castShadow = true; set.add(botol);
+  });
+  for (let i = 0; i < 3; i++) {
+    const piring = new THREE.Mesh(new THREE.CylinderGeometry(0.17 - i * 0.03, 0.17 - i * 0.03, 0.03, 16), weaveMat(`piring${i}`, "#d8b878", "#a8824a"));
+    piring.name = `piring_rotan_${i}`; piring.rotation.x = Math.PI / 2;
+    piring.position.set(-1.75 + i * 0.42, 2.45, -1.5); piring.castShadow = true; set.add(piring);
+  }
   // Hijauan di luar lubang jendela/pintu (terlihat lewat lubang riil)
   for (let i = 0; i < 3; i++) {
     const bush = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8), leafMat(`luar${i}`));
@@ -268,10 +297,13 @@ export function createCapJempolYangDitolakWorld(): StoryWorld {
     const bambu = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.0, 6), weaveMat(`pagar${i}`, "#c8a86a", "#a8824a"));
     bambu.name = "pagar_bambu"; bambu.position.set(-4.4 + i * 0.55, 0.5, 5.6); bambu.castShadow = true; set.add(bambu);
   }
-  // Sandal Mint biru pasangan tepi posyandu (bottom groundY)
+  // Sandal Mint biru NEMPEL kaki Emak sit_chair (fix rater: lepas
+  // jauh di lantai t0,5/59,8): pasangan persis di depan kursi
+  // Emak x-0,75, tepi depan kursi z0,56, sandal z0,78 di bawah
+  // kaki yang menapak lantai (bottom groundY).
   const sandal = new THREE.Group(); sandal.name = "sandal_mint";
   for (let i = 0; i < 2; i++) {
-    const fb = placeCC0Model(assets.glbs.flipflops, { pos: [-1.15 + i * 0.18, 0, 1.35], targetHeight: 0.033, label: `sandal_mint_${i}` });
+    const fb = placeCC0Model(assets.glbs.flipflops, { pos: [-0.9 + i * 0.2, 0, 0.78], targetHeight: 0.033, label: `sandal_mint_${i}` });
     sandal.add(fb);
   }
   set.add(sandal);
@@ -311,9 +343,10 @@ export function createCapJempolYangDitolakWorld(): StoryWorld {
       disableGodRays: true, sunFlareOpacity: 0.2, hideClouds: false,
     });
     beamList.forEach((b) => updateLightBeam(b, t));
-    // Surat di meja sampai S17, grip Hendra mulai S18; cap disc di
-    // buku muncul mulai S18 (Emak cap ke buku, surat tetap kosong).
-    surat_kuasa.visible = shotId <= 17;
+    // Surat: grip Hendra disodorkan S1-S2 (hook aksi dimainkan),
+    // di meja S3-S17, grip lagi S18+; cap disc di buku mulai S18.
+    // Satu surat saja, tidak ada duplikat meja+tangan.
+    surat_kuasa.visible = shotId >= 3 && shotId <= 17;
     capDisc.visible = shotId >= 18;
     buku_posyandu.visible = true;
     bantalan_cap.visible = true;
@@ -337,27 +370,33 @@ export function createCapJempolYangDitolakWorld(): StoryWorld {
       if (shotId === 26) return ["emak", "laras"].includes(id);
       if (shotId === 7) return id === "bu_wati";
       if (shotId === 14 || shotId === 15) return id === "hendra";
-      if (shotId === 21 || shotId === 22) return ["pak_rt", "hendra"].includes(id);
-      if (shotId === 18 || shotId === 20) return id === "hendra";
+      if (shotId === 21 || shotId === 22) return ["emak", "pak_rt", "hendra"].includes(id);
+      if (shotId === 18 || shotId === 20 || shotId === 23) return id === "hendra";
       if (shotId === 4) return id === "bu_wati";
       return false;
     };
     if (show("emak")) actors.push(mk("emak", POS.emak[0], POS.emak[2], OUTFIT_EMAK, {
-      steps: [{ afterSec: 0, pose: shotId >= 18 ? "point" : "idle", expr: shotId === 20 ? "stern" : shotId >= 18 ? "relief" : "neutral" }],
+      // S26 ekor diisi aksi: jempol bertinta turun point->idle.
+      steps: shotId === 26
+        ? [{ afterSec: 0, pose: "point" as const, expr: "relief" as const }, { afterSec: 0.7, pose: "idle" as const, expr: "neutral" as const }]
+        : [{ afterSec: 0, pose: shotId >= 18 ? "point" as const : "idle" as const, expr: shotId === 20 ? "stern" as const : shotId >= 18 ? "relief" as const : "neutral" as const }],
       prop: shotId >= 18 ? (JEMPOL_PROP as never) : null, propHand: "right",
-      lip: lipSyncAt(t, WORDS, "emak"), facing: "front",
+      lip: lipSyncAt(t, WORDS, "emak"), facing: "front", look: 0.8, // eyeline ke Hendra (kanan), bukan kamera
       mode: "sit_chair", y: 0, groundY: 0, scale: 1,
     }));
     if (show("bu_wati")) actors.push(mk("bu_wati", POS.bu_wati[0], POS.bu_wati[2], OUTFIT_BU_WATI, {
       steps: [{ afterSec: 0, pose: "two_hand_hold", expr: shotId === 11 || shotId === 12 ? "stern" : shotId === 3 || shotId === 4 ? "neutral" : "smile" }],
       prop: BUKU_PENA_PROP as never, propHand: "right",
-      lip: lipSyncAt(t, WORDS, "bu_wati"), facing: "front",
+      lip: lipSyncAt(t, WORDS, "bu_wati"), facing: "front", look: 0.7, // eyeline ke Emak/Hendra (kanan)
       mode: "stand", y: 0, groundY: 0, scale: 0.95,
     }));
     if (show("laras")) actors.push(mk("laras", POS.laras[0], POS.laras[2], OUTFIT_LARAS, {
-      steps: [{ afterSec: 0, pose: "idle", expr: shotId === 16 || shotId === 17 ? "stern" : shotId >= 24 ? "pained" : "nervous" }],
+      // S26: tas digenggam dua tangan menutup episode (ekor beraksi).
+      steps: shotId === 26
+        ? [{ afterSec: 0, pose: "idle" as const, expr: "pained" as const }, { afterSec: 0.7, pose: "two_hand_hold" as const, expr: "pained" as const }]
+        : [{ afterSec: 0, pose: "idle" as const, expr: shotId === 16 || shotId === 17 ? "stern" as const : shotId >= 24 ? "pained" as const : "nervous" as const }],
       prop: TAS_PROP as never, propHand: "left",
-      lip: lipSyncAt(t, WORDS, "laras"), facing: "front",
+      lip: lipSyncAt(t, WORDS, "laras"), facing: "front", look: 0.8, // eyeline ke Hendra (kanan)
       mode: "stand", y: 0, groundY: 0, scale: 0.92,
     }));
     if (show("hendra")) actors.push(mk("hendra", POS.hendra[0], POS.hendra[2], OUTFIT_HENDRA, {
@@ -365,15 +404,21 @@ export function createCapJempolYangDitolakWorld(): StoryWorld {
       // expr shock, surat grip tangan kanan ikut terangkat (weld
       // 2D, nol floating); S18/S20+ balik two_hand_hold supaya
       // punchline two-shot Emak+Hendra+buku tetap tenang terbaca.
-      steps: [{ afterSec: 0, pose: shotId === 19 ? "hands_up_shock" : shotId >= 18 ? "two_hand_hold" : "point", expr: shotId === 19 ? "shock" : "stern" }],
-      prop: shotId >= 18 ? (SURAT_PROP as never) : null, propHand: "right",
-      lip: lipSyncAt(t, WORDS, "hendra"), facing: "front",
+      // Hook S1-S2: point mirror = lengan+surat grip terulur ke
+      // Emak di kiri (disodorkan dimainkan, expr stern bukan senyum).
+      // S9 point ke Laras (kiri, mirror), S13 point ke Pak RT
+      // (kanan, tanpa mirror), S14-S15 listener arms_crossed,
+      // S18+ two_hand_hold mirror surat ke arah Emak/meja.
+      steps: [{ afterSec: 0, pose: shotId === 19 ? "hands_up_shock" as const : shotId >= 18 ? "two_hand_hold" as const : shotId === 14 || shotId === 15 ? "arms_crossed" as const : "point" as const, expr: shotId === 19 ? "shock" as const : "stern" as const }],
+      prop: shotId <= 2 || shotId >= 18 ? (SURAT_PROP as never) : null, propHand: "right",
+      mirror: !(shotId >= 13 && shotId <= 15),
+      lip: lipSyncAt(t, WORDS, "hendra"), facing: "front", look: 0.8, // mirror: pupil ke kiri (Emak/Laras); S13-15 tanpa mirror: ke kanan (Pak RT)
       mode: "stand", y: 0, groundY: 0, scale: 1,
     }));
     if (show("pak_rt")) actors.push(mk("pak_rt", POS.pak_rt[0], POS.pak_rt[2], OUTFIT_PAK_RT, {
       steps: [{ afterSec: 0, pose: "arms_crossed", expr: "stern" }],
       prop: null, propHand: "right",
-      lip: lipSyncAt(t, WORDS, "pak_rt"), facing: "front",
+      lip: lipSyncAt(t, WORDS, "pak_rt"), facing: "front", look: -0.8, // eyeline ke Hendra (kiri)
       mode: "stand", y: 0, groundY: 0, scale: 1,
     }));
     stageScene(root, pool, actorsPool, fxsPool, cam, shot.light as LightKey, actors, []);

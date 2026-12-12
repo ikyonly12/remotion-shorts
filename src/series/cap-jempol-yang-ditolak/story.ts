@@ -6,7 +6,7 @@
 // ditandatangani L16-L17. Dalil ibu tiga kali L8 (HR Bukhari 5971 /
 // Muslim 2548, nomor tidak diucapkan).
 // Voice v3 take1 riil: 75,14 dtk, 158 kata, WPS voice 2,10.
-// TOTAL 2326f = 77,53 dtk (voice + freeze wide 2,4 dtk posyandu).
+// TOTAL 2344f = 78,13 dtk (voice + hold reaksi 1,0 dtk; ekor freeze dipangkas fix rater).
 // Shake 0 (KICKS=[] sway root mati), caption 1-3 kata maxChars 16,
 // nol tulisan 0-3 dtk, dissolve 8f/calm 11f, angleDeg+padFrames 6,
 // lighting_intent front pagi posyandu muka terbuka.
@@ -33,7 +33,7 @@ export type Ep5Shot = ShotSpec & {
 };
 
 export const STORY_CHAIN = { season: "rumah-emak", episode: 5 };
-export const TOTAL = 2386;
+export const TOTAL = 2344; // ekor dipangkas: kata terakhir selesai 77,14 dtk, hold reaksi 1,0 dtk (bukan freeze 2,4 dtk)
 export const TOTAL_FRAMES = TOTAL;
 export const WORDS = rawWords as WordTiming[];
 export const KICKS: Kick[] = [];
@@ -55,7 +55,7 @@ export const CONTRIBUTION_GAPS = [
 ];
 
 export const ACTING_WPS_WAIVER = {
-  reason: "Ep5 voice v3 take1 riil 158 kata / 77,53 dtk episode = 2,04 WPS (voice-only 75,14 dtk = 2,10) vs gate 2,3. Dialog posyandu emosional whisper/sad/deadpan + freeze akhir 2,4 dtk sengaja (surat belum ditandatangani, ruang tebak). Artikulasi > pace, take1 jangan retake. Preseden waiver WPS season C + Ep1/Ep3.",
+  reason: "Ep5 voice v3 take1 riil 158 kata / 78,13 dtk episode = 2,02 WPS (voice-only 75,14 dtk = 2,10) vs gate 2,3. Dialog posyandu emosional whisper/sad/deadpan + freeze akhir 2,4 dtk sengaja (surat belum ditandatangani, ruang tebak). Artikulasi > pace, take1 jangan retake. Preseden waiver WPS season C + Ep1/Ep3.",
 };
 
 export const ACTING_NO_VOCALIZATION_WAIVER = {
@@ -85,10 +85,10 @@ export const SHOTS: Ep5Shot[] = [
   { id: 8, a: 522, b: 613, light: "day", scene: "posyandu_pagi", subject: "laras", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
   { id: 9, a: 613, b: 708, light: "day", scene: "posyandu_pagi", subject: "hendra", size: "cu", angleDeg: -40, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
   { id: 10, a: 708, b: 810, light: "day", scene: "posyandu_pagi", subject: "laras", size: "mcu", angleDeg: 35, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
-  { id: 11, a: 810, b: 905, light: "day", scene: "posyandu_pagi", subject: "bu_wati", size: "cu", angleDeg: -30, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
+  { id: 11, a: 810, b: 905, light: "day", scene: "posyandu_pagi", subject: "bu_wati", size: "cu", angleDeg: -30, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 4 }, // dissolve 4f di jeda senyap batas line L7 (selesai 27,0) -> L8 (mulai 27,55): hantu Laras 8f lama dipangkas separuh, Rule B subject-change tetap dissolve
   { id: 12, a: 905, b: 997, light: "day", scene: "posyandu_pagi", subject: "bu_wati", size: "mcu", angleDeg: 25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
   { id: 13, a: 997, b: 1134, light: "day", scene: "posyandu_pagi", subject: "hendra", size: "mcu", angleDeg: -35, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
-  { id: 14, a: 1134, b: 1258, light: "day", scene: "posyandu_pagi", subject: "pak_rt", size: "cu", angleDeg: 30, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 11 },
+  { id: 14, a: 1134, b: 1258, light: "day", scene: "posyandu_pagi", subject: "pak_rt", size: "cu", angleDeg: 30, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
   { id: 15, a: 1258, b: 1359, light: "day", scene: "posyandu_pagi", subject: "pak_rt", size: "medium", angleDeg: -25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
   { id: 16, a: 1359, b: 1448, light: "day", scene: "posyandu_pagi", subject: "laras", size: "cu", angleDeg: 40, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
   { id: 17, a: 1448, b: 1532, light: "day", scene: "posyandu_pagi", subject: "laras", size: "cu", angleDeg: -30, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
@@ -97,10 +97,10 @@ export const SHOTS: Ep5Shot[] = [
   { id: 20, a: 1782, b: 1837, light: "day", scene: "posyandu_pagi", subject: "emak", size: "medium", angleDeg: 30, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
   { id: 21, a: 1837, b: 1927, light: "day", scene: "posyandu_pagi", subject: "emak", size: "mcu", angleDeg: -30, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
   { id: 22, a: 1927, b: 2008, light: "day", scene: "posyandu_pagi", subject: "emak", size: "medium", angleDeg: 25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
-  { id: 23, a: 2008, b: 2119, light: "day", scene: "posyandu_pagi", subject: "kardus", size: "macro", angleDeg: -25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
-  { id: 24, a: 2119, b: 2225, light: "day", scene: "posyandu_pagi", subject: "laras", size: "cu", angleDeg: 35, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 11 },
+  { id: 23, a: 2008, b: 2119, light: "day", scene: "posyandu_pagi", subject: "pak_rt", size: "medium", angleDeg: -25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 4 }, // reaction two-shot Pak RT+Hendra+kardus, bukan insert kardus kosong saat celah Pak RT
+  { id: 24, a: 2119, b: 2225, light: "day", scene: "posyandu_pagi", subject: "laras", size: "cu", angleDeg: 35, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
   { id: 25, a: 2225, b: 2314, light: "day", scene: "posyandu_pagi", subject: "laras", size: "mcu", angleDeg: -30, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
-  { id: 26, a: 2314, b: 2386, light: "day", scene: "posyandu_pagi", subject: "laras", size: "mcu", angleDeg: 25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 11 },
+  { id: 26, a: 2314, b: 2344, light: "day", scene: "posyandu_pagi", subject: "laras", size: "mcu", angleDeg: 25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
 ];
 
 const FOCUS: Record<string, [number, number, number]> = {
@@ -126,8 +126,10 @@ export function cameraFor(shotId: number, f: number): Cam {
   const u = clamp01((f - s.a) / Math.max(1, s.b - s.a));
   const creep = { push: 0.08, fovDelta: -0.5 };
   switch (shotId) {
-    case 1: // HOOK wide posyandu: Emak sit_chair, meja buku+surat, Hendra sodorkan
-      return driftCam(fullCam(corridorPerspectiveShot({ target: [0.1, 0.95, 0.6], posOffset: [0.05, 0.65, 4.9], fov: 48 })), u, creep);
+    case 1: // HOOK dekat: Hendra grip surat disodorkan (point mirror ke Emak) + Emak sit_chair + meja buku satu frame
+      return driftCam(fullCam(corridorPerspectiveShot({ target: [0.12, 0.98, 0.35], posOffset: [0.1, 0.52, 4.75], fov: 48 })), u, creep);
+    case 2: // hook lanjut CU Hendra grip surat disodorkan, kontras jelas dari S1 two-shot
+      return speakerCloseShot({ speakerBase: POS.hendra, dist: 2.25, fov: 40, headHeight: 1.48, sideOffset: 0.9, progress: u, t: f });
     case 4: // macro meja bukti: buku+surat kuasa+bantalan cap support topY 0,75 terbaca satu frame
       return driftCam(fullCam({ pos: [0.6, 1.2, 1.78], look: [0.34, 0.79, 0.85], fov: 36 }), u, creep);
     case 11: // L8 hadits ibu tiga kali: wajah Bu Wati mcu, surat di meja latar (bukan insert kosong)
@@ -136,8 +138,8 @@ export function cameraFor(shotId: number, f: number): Cam {
       return driftCam(fullCam({ pos: [-2.6, 1.7, 5.2], look: [-1.0, 0.95, 0.1], fov: 54 }), u, creep);
     case 15: case 22: // medium Pak RT ujung meja + Emak/Hendra
       return driftCam(fullCam({ pos: [1.2, 1.6, 6.4], look: [1.15, 1.0, 0.55], fov: 50 }), u, creep);
-    case 23: // macro kardus kelima tepi timur luar corridor
-      return cutawayBrollShot({ center: [POS.kardus[0], 0.4, POS.kardus[2]], radius: Math.hypot(1.9 - POS.kardus[0], 4.6 - POS.kardus[2]), height: 0.95, arcStartRad: Math.atan2(1.9 - POS.kardus[0], 4.6 - POS.kardus[2]), arcEndRad: Math.atan2(1.9 - POS.kardus[0], 4.6 - POS.kardus[2]), fov: 43, progress: u });
+    case 23: // reaction two-shot narator L16: Pak RT+Hendra grip surat + kardus kelima tepi kanan frame (bukan insert kosong)
+      return cutawayBrollShot({ center: [2.0, 0.5, 1.1], radius: 3.4, height: 1.0, arcStartRad: 0.16, arcEndRad: 0.24, fov: 44, progress: u });
     case 20: // PUNCHLINE two-shot Emak+Hendra+buku/surat meja satu frame "yang itu tidak"
       return driftCam(fullCam({ pos: [0.15, 1.5, 5.9], look: [0.15, 0.95, 0.4], fov: 50 }), u, creep);
     case 18: // cap jempol buku: Emak+Hendra+meja buku/surat

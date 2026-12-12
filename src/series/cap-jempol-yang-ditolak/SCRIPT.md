@@ -2,7 +2,7 @@
 
 - **Channel:** cerita.kampung · **Format:** micro_series_cliffhanger
 - **Slug:** `cap-jempol-yang-ditolak` · **Set:** Posyandu lansia rumah Bu Wati, pagi
-- **Durasi:** 2326f = **77,53 dtk** @30fps (voice v3 take1 riil 75,14 dtk + freeze wide 2,4 dtk) · **17 line · 158 kata** · **26 shot** mean 2,98 dtk
+- **Durasi:** 2344f = **78,13 dtk** @30fps (voice v3 take1 riil 75,14 dtk + hold reaksi 1,0 dtk) · **17 line · 158 kata** · **26 shot** mean 2,98 dtk
 - **Look:** fresh_green_daylight pagi (cahaya dari atas-depan sunEl 42, beam cone muka terbuka) · **Hook:** cold_dialogue surat kuasa disodorkan
 - **Suara:** Hendra id_male, Bu Wati id_ibu_gosip, Laras id_female_laras, Pak RT id_male_warm, Emak id_female_emak, narator id_male_doc, semua v3. Tag 6 line: L1 [shouts], L8 [sighs] (naskah [frustrated] lembut), L10 [whispers] (naskah [whispering]), L11 [angry] (naskah [frustrated]), L12/L17 [sad]. Stability 0,5, take 1. WPS voice 2,10 waiver story.ts.
 - **Nol tulisan 0-3 dtk**, shake 0, caption 1-3 kata maxChars 16, dissolve 8f/calm 11f. Insert buku/surat terbaca setelah dtk 3.

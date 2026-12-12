@@ -17,7 +17,7 @@ export const LOCATIONS: LocationBible[] = [
     ],
     heroProps: [
       { id: "buku_posyandu", role: "hero", kind: "prop", x: POS.buku[0], y: 0.75, z: POS.buku[2], radius: 0.03, height: 0.04, explicitColor: "#2e6a4a", support: { relation: "on-top-of", targetId: "meja_posyandu" }, shots: "always" },
-      { id: "surat_kuasa", role: "hero", kind: "prop", x: POS.surat[0], y: 0.75, z: POS.surat[2], radius: 0.09, height: 0.012, explicitColor: "#f8f4e8", support: { relation: "on-top-of", targetId: "meja_posyandu" }, shots: "<=17" },
+      { id: "surat_kuasa", role: "hero", kind: "prop", x: POS.surat[0], y: 0.75, z: POS.surat[2], radius: 0.09, height: 0.012, explicitColor: "#f8f4e8", support: { relation: "on-top-of", targetId: "meja_posyandu" }, shots: "3..17" },
       { id: "bantalan_cap", role: "hero", kind: "prop", x: POS.bantalan[0], y: 0.75, z: POS.bantalan[2], radius: 0.05, height: 0.025, explicitColor: "#2a3a8a", support: { relation: "on-top-of", targetId: "meja_posyandu" }, shots: "always" },
       { id: "tensimeter", role: "hero", kind: "prop", x: -0.45, y: 0.75, z: 1.05, radius: 0.02, height: 0.09, explicitColor: "#3a3f46", support: { relation: "on-top-of", targetId: "meja_posyandu" }, shots: "always" },
       { id: "timbangan", role: "hero", kind: "prop", x: -2.35, y: 0, z: -0.55, radius: 0.22, height: 1.05, explicitColor: "#b8bcc2", shots: "always" },
@@ -26,7 +26,7 @@ export const LOCATIONS: LocationBible[] = [
       { id: "kardus_kelima", role: "hero", kind: "prop", x: POS.kardus[0], y: 0, z: POS.kardus[2], radius: 0.4, height: 1.35, explicitColor: "#b98d5a", shots: "always" },
       { id: "tas_emak", role: "hero", kind: "prop", x: POS.laras[0], y: 0.85, z: POS.laras[2], radius: 0.05, height: 0.3, explicitColor: "#8a6238", shots: "always" },
       { id: "jempol_bertinta", role: "hero", kind: "prop", x: POS.emak[0] + 0.55, y: 0.95, z: POS.emak[2] + 0.2, radius: 0.03, height: 0.09, explicitColor: "#2a3a8a", shots: "always" },
-      { id: "sandal_mint", role: "hero", kind: "prop", x: -1.06, y: 0, z: 1.35, radius: 0.16, height: 0.03, explicitColor: "#1c5fa8", shots: "always" },
+      { id: "sandal_mint", role: "hero", kind: "prop", x: -0.8, y: 0, z: 0.78, radius: 0.05, height: 0.03, explicitColor: "#1c5fa8", shots: "always" },
     ],
     ambientProps: [
       { id: "pot_toga_1", role: "ambient", kind: "plant", x: -3.05, y: 0, z: -0.9, radius: 0.16, height: 0.6, explicitColor: "#3f7d33" },
@@ -68,7 +68,7 @@ const beat = (
 } as StoryBeat);
 
 export const STORY_BEATS: StoryBeat[] = [
-  beat(1, "Hook surat kuasa", "L1 Hendra sodorkan surat kuasa+bantalan cap ke Emak sit_chair baru ditimbang. Nol tulisan.", "hendra", POS.hendra, [0.15, 1.7, 5.6], [0.1, 0.95, 0.6]),
+  beat(1, "Hook surat kuasa", "L1 Hendra grip surat kuasa disodorkan point mirror ke Emak sit_chair, framing dekat. Nol tulisan.", "hendra", POS.hendra, [0.15, 1.6, 5.4], [0.1, 0.95, 0.5]),
   beat(2, "Celah buku enam tahun", "L2 Bu Wati celah kepercayaan membuka buku posyandu nama pengantar sama.", "bu_wati", POS.bu_wati, [-1.6, 1.5, 3.2], [-1.6, 1.35, -0.2]),
   beat(3, "Tensi bagus", "L3 Bu Wati catat tensi buku support meja, yang antar tetap Laras.", "bu_wati", POS.bu_wati, [-1.1, 1.45, 3.4], [-1.3, 1.1, 0.2]),
   beat(4, "Emak tidak pikun", "L4 Bu Wati saksi kesadaran Emak, Emak sit_chair manset tensi.", "bu_wati", POS.bu_wati, [-1.5, 1.4, 4.4], [-1.05, 1.0, 0.1]),
@@ -83,7 +83,7 @@ export const STORY_BEATS: StoryBeat[] = [
   beat(13, "Suratnya di sebelah", "L13 Hendra frustrasi grip surat kuasa menunjuk sebelah buku.", "hendra", POS.hendra, [1.05, 1.55, 3.5], [1.05, 1.4, 0.2]),
   beat(14, "Yang itu tidak", "L14 Emak jernih singkat menolak surat, jempol bertinta terangkat.", "emak", POS.emak, [-0.3, 1.3, 3.0], [-0.75, 1.05, 0.2]),
   beat(15, "Celah Pak RT", "L15 Pak RT pengumuman celah Emak mau atau tidak ke penonton.", "pak_rt", POS.pak_rt, [1.6, 1.55, 3.8], [1.7, 1.35, 0.6]),
-  beat(16, "Kardus kelima", "L16 narator fakta kardus kelima ditutup surat belum ditandatangani.", "narrator", POS.kardus, [1.9, 1.35, 4.6], [2.75, 0.85, 1.95]),
+  beat(16, "Kardus kelima", "L16 narator fakta kardus kelima ditutup surat belum ditandatangani; reaction two-shot Pak RT+Hendra grip surat + kardus tepi frame, bukan insert kosong.", "narrator", POS.pak_rt, [2.0, 1.5, 5.7], [2.0, 0.95, 1.1]),
   beat(17, "Besok apa menahan", "L17 Laras dilema midpoint diam Emak menahan hari ini saja.", "laras", POS.laras, [-1.75, 1.5, 3.5], [-1.75, 1.3, 0.75]),
 ];
 

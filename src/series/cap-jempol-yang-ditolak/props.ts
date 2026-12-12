@@ -65,6 +65,16 @@ export const clothMat = (key: string, col: string, dark: string) => weaveMat(key
 
 
 // Held props 2D welded wrist (grip riil rig, bukan 3D melayang).
+// Fix rater 52/80: tangan rig digambar SEBELUM prop (toon drawArm
+// lalu drawHeldProp) jadi wrist tertutup prop = terbaca melayang.
+// Setiap prop kini menggambar jari+ibu jari kulit DI ATAS tepi
+// prop persis di (hx,hy) wrist — kontak tangan terlihat.
+function gripFingers(p: Pen, hx: number, hy: number, u: number, skin = "#e2b088") {
+  for (let i = -1; i <= 1; i++) {
+    p.ell(hx + i * 7 * u, hy + 1 * u, 3.6 * u, 6.5 * u, skin, 1.4 * u);
+  }
+  p.ell(hx + 11 * u, hy - 4 * u, 3.4 * u, 5.5 * u, skin, 1.4 * u); // ibu jari sisi
+}
 export const BUKU_PENA_PROP = {
   kind: "custom" as const,
   draw(p: Pen, hx: number, hy: number, u: number) {
@@ -75,16 +85,23 @@ export const BUKU_PENA_PROP = {
     for (let i = 0; i < 4; i++) p.stroke([[hx - 16 * u, hy - 17 * u + i * 6 * u], [hx + 14 * u, hy - 17 * u + i * 6 * u]], 1.3 * u, "#7a8a9a");
     p.stroke([[hx + 18 * u, hy - 34 * u], [hx + 26 * u, hy - 12 * u]], 3 * u, "#22262c");
     p.dot(hx + 17 * u, hy - 35 * u, 2.4 * u, "#c0392b");
+    // Dua tangan two_hand_hold: jari di atas tepi bawah buku,
+    // tangan kiri di sudut kiri, tangan kanan di wrist (hx,hy).
+    gripFingers(p, hx - 19 * u, hy + 4 * u, u, "#e0aa80");
+    gripFingers(p, hx, hy + 4 * u, u, "#e0aa80");
   },
 };
 export const TAS_PROP = {
   kind: "custom" as const,
   draw(p: Pen, hx: number, hy: number, u: number) {
-    // Tas Emak di tangan kiri Laras: kain coklat tali melengkung.
-    p.stroke([[hx - 14 * u, hy - 6 * u], [hx, hy - 26 * u], [hx + 14 * u, hy - 6 * u]], 3 * u, "#5d4126");
-    p.poly(rrect(hx - 22 * u, hy - 8 * u, hx + 22 * u, hy + 28 * u, 5 * u), "#8a6238", 2 * u);
-    p.poly(rrect(hx - 22 * u, hy - 8 * u, hx + 22 * u, hy + 4 * u, 4 * u), "#a87a48", 1.4 * u);
-    p.ell(hx, hy + 14 * u, 6 * u, 5 * u, "#d8b878", 1.2 * u);
+    // Tas Emak digantung dari wrist Laras: puncak tali PERSIS di
+    // (hx,hy), badan tas menggantung di bawah tangan, jari melilit
+    // tali di titik kontak — bukan tas melayang di samping tangan.
+    p.stroke([[hx - 15 * u, hy + 16 * u], [hx, hy], [hx + 15 * u, hy + 16 * u]], 3.2 * u, "#5d4126");
+    p.poly(rrect(hx - 22 * u, hy + 14 * u, hx + 22 * u, hy + 50 * u, 5 * u), "#8a6238", 2 * u);
+    p.poly(rrect(hx - 22 * u, hy + 14 * u, hx + 22 * u, hy + 26 * u, 4 * u), "#a87a48", 1.4 * u);
+    p.ell(hx, hy + 36 * u, 6 * u, 5 * u, "#d8b878", 1.2 * u);
+    gripFingers(p, hx, hy, u, "#e8b98d");
   },
 };
 export const SURAT_PROP = {
@@ -95,6 +112,11 @@ export const SURAT_PROP = {
     p.poly(rrect(hx - 20 * u, hy - 42 * u, hx + 20 * u, hy + 8 * u, 2 * u), "#f8f4e8", 2 * u);
     for (let i = 0; i < 5; i++) p.stroke([[hx - 14 * u, hy - 32 * u + i * 7 * u], [hx + 14 * u, hy - 32 * u + i * 7 * u]], 1.4 * u, "#8a94a2");
     p.poly(rrect(hx + 2 * u, hy - 6 * u, hx + 16 * u, hy + 6 * u, 1 * u), "#ffffff", 1.4 * u);
+    // Jari Hendra di atas tepi bawah surat di wrist + tangan kedua
+    // two_hand_hold di sudut kiri bawah: surat dipegang, bukan
+    // melayang di depan dada.
+    gripFingers(p, hx - 14 * u, hy + 2 * u, u, "#e8b98d");
+    gripFingers(p, hx, hy + 2 * u, u, "#e8b98d");
   },
 };
 export const JEMPOL_PROP = {
