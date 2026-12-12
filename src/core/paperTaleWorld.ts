@@ -55,7 +55,7 @@ export type TaleWorldDoc = {
   lens_clear_m: number; bounce: number;
   region_family: Record<string, string[] | string>;
   biome_required: { ground: string[]; sea: string[]; sky: string[]; keys: string[] };
-  probe: { dark_min: number; back_dot: number; brush_m: number; floor_k: number };
+  probe: { dark_min: number; back_dot: number; brush_m: number; floor_k: number; face_cover_max: number };
   bridges: {
     max_uses: number;
     situations: Record<string, { place: "same" | "change" | "any"; allow: string[] }>;

@@ -843,6 +843,14 @@ export function probeTale(world: TaleWorld, taleIn: TaleDoc, bands: TaleBands = 
       if (m.b.behind || h / 2 < bands.mid_min_h) add("TALE_CAST_NOT_MID", `${shot.id}:${m.id}`, `shot ${shot.id} f${f}: ${m.id} is ${(h / 2 * 100).toFixed(0)} % of the frame tall (< ${bands.mid_min_h * 100} %): the story's actor reads as a speck — FIX: bring the actor / lens closer`, f);
       if (Math.abs(cx) > bands.mid_max_x) add("TALE_CAST_NOT_MID", `${shot.id}:${m.id}:x`, `shot ${shot.id} f${f}: ${m.id} stands at x ${cx.toFixed(2)} (|x| > ${bands.mid_max_x}): the action is off the stage centre — FIX: the tale actors play between the trio`, f);
     }
+    // one tale actor hides another's face (stills 49007657315: Tenriabeng's back over Sawerigading at f353)
+    for (const n of midBoxes) for (const m of midBoxes) {
+      if (m.id === n.id || m.d >= n.d - 0.05) continue;
+      const hb = ndcBox(world.actors[n.id].head, cam);
+      if (hb.behind) continue;
+      const hc = clip(hb), mb = m.b, ov = area({ x0: Math.max(hc.x0, mb.x0), x1: Math.min(hc.x1, mb.x1), y0: Math.max(hc.y0, mb.y0), y1: Math.min(hc.y1, mb.y1) }) / Math.max(1e-6, area(hc));
+      if (ov > PR.face_cover_max) add("TALE_CAST_COVERS_CAST", `${shot.id}:${m.id}:${n.id}`, `shot ${shot.id} f${f}: ${m.id} hides ${(ov * 100).toFixed(0)} % of ${n.id}'s face (> ${PR.face_cover_max * 100} %) — FIX: spread the actors across the lens (planner spacing / staging), or a lens from the side that opens both faces`, f);
+    }
     for (const h of TALE_HOST_TRIO) {
       const a = world.actors[h];
       if (!a.root.visible || mode === "witness") continue;

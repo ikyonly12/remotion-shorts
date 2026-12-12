@@ -1074,7 +1074,8 @@
     "dark_min": 0.3,
     "back_dot": -0.15,
     "brush_m": 1.6,
-    "floor_k": 1.3
+    "floor_k": 1.3,
+    "face_cover_max": 0.45
   },
   "region_family": {
     "_doc": "tale region / recipe region -> island family: a tale's ARCHITECTURE must come from its own family, and from its own culture when the tale declares one ([TALE_RECIPE_SUBSTITUTE]; user 2026-12-12: a Minang house is never a Bugis palace)",

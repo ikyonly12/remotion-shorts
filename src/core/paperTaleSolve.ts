@@ -189,6 +189,21 @@ export function resolveTale(t: TaleDoc): ResolvedTale {
     const { frame: _f, ...rest } = s;
     shots.push({ ...rest, frame, lines, camera, cast: [...s.cast, ...solved] } as TaleShot);
   });
+  // the solved opener stays the widest: once every later lens is known, back it off to open_wide x the farthest
+  // (staging the actors wider pushes later lenses back; the fixed wide size then lost to them: Sawerigading Paket 3)
+  const s0 = t.shots?.[0];
+  if (s0 && !s0.camera && s0.mode !== "witness" && shots.length > 1) {
+    const dist = (sh: TaleShot) => { const m = sh.cast.find((c) => c.layer === "mid"); return m ? new THREE.Vector3(...sh.camera.from.pos).distanceTo(new THREE.Vector3(...m.pos)) : 0; };
+    const later = Math.max(0, ...shots.slice(1).filter((sh) => sh.mode !== "witness").map(dist)), d0 = dist(shots[0]), want = later * TALE_WORLD.framing.open_wide * 1.03;
+    if (d0 > 0 && d0 < want) {
+      const sh = shots[0], L = new THREE.Vector3(...sh.camera.from.look), k = want / d0;
+      const away = (p: [number, number, number]) => { const v = new THREE.Vector3(...p); const xz = v.clone().sub(L).setY(0).multiplyScalar(k); return [+(L.x + xz.x).toFixed(3), p[1], +(L.z + xz.z).toFixed(3)] as [number, number, number]; };
+      const camera = { from: { ...sh.camera.from, pos: away(sh.camera.from.pos) }, to: { ...sh.camera.to, pos: away(sh.camera.to.pos) } };
+      const have = new Set(s0.cast.filter((c) => SOLVER_TRIO.includes(c.who)).map((c) => c.who));
+      const solved = have.size === SOLVER_TRIO.length ? [] : trioMarks(camera.from, s0.mode, !!sh.frame?.flip, sh.lines.map((l) => l.who)).filter((c) => !have.has(c.who));
+      shots[0] = { ...sh, camera, cast: [...s0.cast, ...solved] } as TaleShot;
+    }
+  }
   const out = { ...t, shots };
   cache.set(t, out);
   cache.set(out, out);

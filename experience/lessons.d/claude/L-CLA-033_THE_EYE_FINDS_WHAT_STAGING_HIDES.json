@@ -1,0 +1,14 @@
+{
+  "id": "L-CLA-033_THE_EYE_FINDS_WHAT_STAGING_HIDES",
+  "category": "acting",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": ["paperworld-tale-system"],
+  "status": "active",
+  "defect_class": "TALE_CHARACTERS_PASS_GATES_FAIL_EYE",
+  "enforced_by_gate": "qa_paper_tale.mjs probe [TALE_CAST_COVERS_CAST] (one tale actor's body over another's head box > probe.face_cover_max) + data gates [TALE_ACTION_UNKNOWN] [TALE_ACTING_FLAT] [TALE_TRANSFORM_UNKNOWN] [TALE_TRANSFORM_UNSEEN] [TALE_CAST_CULTURE] [TALE_COSTUME_FOREIGN] [TALE_EXTRAS_UNKNOWN]; --self-test rows incl. the real f353 regression",
+  "rule": "Character systems pass data gates and still fail the eye in three ways, each now a rule: (1) silent fallbacks (an unknown action played idle; the planner dropped culture) must be gates; (2) a physically right pose can read wrong: an upright kneel lowers the head only ~6 % and reads as standing, so kneels are bersimpuh (sit on heels, root_y -0.36); judge legibility by measured head drop, not by joint angles; (3) hand marks staggered in depth along the lens axis hide one actor behind another (87 % of a face): gate it, and fix staging in the marks, never by swinging the lens (that cascaded into 3 other failures). When fixing data flips between two gates twice, the coupling is in the system: the solved opener kept a fixed distance, so wider staging later broke 'opener is widest'; the opener now backs off to open_wide x the farthest later lens. Probe headless data (heights, distances) before guessing from a JPEG: it proved the villagers stood 5-7 m behind the action.",
+  "qa_evidence": "2026-12-13: stills run 49007657315 eye verdict (weep collapse, kneel unreadable, f353 face hidden; villagers + Bugis costumes pass); after fixes qa_paper_tale PASS 2 tales, self-test PASS, --solved + --cues PASS, journey both sheets --quality PASS, lint PASS, tsc no paper errors. Round-2 still pending.",
+  "gate_change": "src/core/paperTale.ts (TALE_CAST_COVERS_CAST, checkTaleCharacters, transforms, extras); src/core/paperTaleSolve.ts (opener back-off); config/paper_characters.json (bersimpuh kneels, weep); config/paper_tale_world.json probe.face_cover_max; src/lab/paperworld/taleProbe.ts self-test rows"
+}
