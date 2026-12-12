@@ -6,6 +6,16 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-12 12:21 WIB — 2026-12-12 12:21 WIB — META-5 penutup: eslint stub throw bersih, lock edit-list dilepas, pitch P0 terverifikasi
+
+- HEAD at writing: `b0fcca6`
+
+HEAD at writing: b0fcca6. Fix 2 eslint error BARU Jalur A e8242d0 (_opts unused): void _opts; sebelum throw di createSunShafts (src/core/atmosphere.ts) + attachPropToActorSocket (src/core/cast.ts); signature + perilaku throw tidak berubah (pemanggil legacy tetap type-check, tetap throw). Lock meta-eslint-closeout claim 76c0599, commit 550f57f (hanya 2 file itu, trailer Agent: muse), release b0fcca6. Bukti: npx eslint src/core/atmosphere.ts src/core/cast.ts exit 0; npx tsc --noEmit exit 0; fetch+merge --ff-only Already up to date; push origin/main exit 0, 0 ahead/0 behind.
+
+Lock stikman-edit-list (owner muse) DILEPAS f96d109: kerja terbukti selesai commit 5e5c923 (self-test PASS) + wiring e622cbb. Lock paper-round1 + render-script-comp milik Claude tidak disentuh. Lock tersisa: paper-round1, render-script-comp (Claude), stikman-caption-config (muse, builder aktif di config/channels.json + scripts/qa_subtitle_face.mjs — file kotornya tidak saya stage).
+
+Di luar repo: pitch-season-berikutnya.md status P0 diganti jadi terverifikasi (camera b3faa9d 51/51, caption 43dfb0d 29/29, rater c43ce1d 29/29, asset b2fdfad 14/14, edit 5e5c923, wiring e622cbb, self-test gabungan 12/12) + sisa jujur; sync-implementasi-1jam.md bagian Meta META-5 ditulis. File yatim tidak disentuh. Tanpa still. Handoff: caption-config builder selesaikan 22->16; camera per-episode sampling + asset --strict masih sisa tercatat.
+
 ## 2026-12-12 12:18 WIB — META-4 wiring gate Stikman P0 ke preflight selesai+push e622cbb
 
 - HEAD at writing: `8ccba90`
