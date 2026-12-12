@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-13 00:59 WIB — STOP produksi Rumah Emak Ep5-10 (user 2026-12-13 00:58 WIB)
+
+- HEAD at writing: `9de1a8f`
+
+Claude mau kerja — produksi muse berhenti total. Ep5-8 MP4 dikirim parent apa adanya (blind rater WEAK 52/49/53,5/50). Render Ep9 run 49005071639 + Ep10 run 49005073135 ter-dispatch sebelum perintah stop, sudah dicancel koordinator. Fix Ep5 f6c790c + Ep7 73a8233 ter-push belum re-render; fix Ep6 belum commit di working tree slug listrik-ruang-jahit-mati (jangan buang); fix Ep8 belum mulai. Semua lock muse dilepas. Paper-world Claude tidak disentuh. Sisa pekerjaan lengkap di sync-implementasi-1jam.md baris STOP 00:58.
+
 ## 2026-12-13 00:21 WIB — Ep9+Ep10 anti-laziness fix selesai, siap dispatch shard 20
 
 - HEAD at writing: `56ae680`
@@ -2896,3 +2902,11 @@ run re-dispatch SUKSES (58 stills 1080x1920, f2..f1852) pasca fix L-MUS-001 expr
 - Commit e6e5209 push: src/series/amplop-di-meja-teras/ lengkap (story 26 shot TOTAL 2182f/72,73dtk, world halaman siang denah core slab-cells, relations RELASI_KARAKTER_OBJEK, props/breakdown/BLUEPRINT/SCRIPT/FORMAT/tsx, voice v3 take1 70,23dtk 161 kata WPS 2,29 + waiver episode 2,21, mix -14,20 LUFS).
 - Relasi: amplop grip Hendra -> support meja topY 0,72 bottom persis; HP Nadia grip; Emak sit_chair 0,45 lubang pintu riil tongkat tipToSole; kardus 3 tepi timur; tiang corridor; aktor >=0,45. qa_relasi PASS 3 scene 0 pelanggaran, face_probe 0, penetration 0 (5 waived), light 26 checked PASS, preflight 41/51.
 - Handoff integrator/koordinator: registrasi Root AmplopDiMejaTeras (lock root-rumah-emak integrator, Ep3 tidak sentuh Root/paper), gate sistemik season (story_v6 season rules, variety serial, site/floor bespoke, scene_physics/prop_readability headless, contract sunRayTex). Siap render shard 20 setelah itu. Lock ep3 dilepas.
+
+## 2026-12-13 00:33 WIB — VERIFIER+BLIND RATER Ep8 voting-di-balai-warga: WEAK 50/80, JANGAN KIRIM sebelum 1 fix round
+- MP4 run 49001830008 ditonton/diukur utuh 73,267dtk 1080x1920: LUFS -14,95 (klaim -14,9), LRA 7,3, black/frozen 0, nol shake terasa, caption pertama >3dtk (watermark @cerita.kampung kecil selalu ada).
+- CACAT NYATA penentu: S20 41,5-43,2 punchline buku = frame KOSONG kursi+meja, buku terpotong tepi kanan meja, Bu Wati/Laras/Hendra absen — hening 1,2dtk jatuh di set kosong, bukan buku tak disentuh di depan keluarga. S24 52,3-56 line Bu Wati L13 dimainkan Bibi sendirian wide + kursi kosong. Ending 60-73 rumah = ruang kosong coklat, Laras kecil kiri, 1 kursi, kardus8 TIDAK terlihat, bukan teras/rumah berdiri.
+- Waived jujur: texture kursi = gate palsu (anyaman terbaca, shared builder); meja flat coklat = nyata pendukung; kardus_rumah tak terlihat sama sekali. DOF focus S20 = nyata (fokus tajam ke set kosong). Relasi plafon = gate palsu (plafon/atap merah terlihat wide, nol bocor langit; jendela sah). Edit overlap S18/S19 (a/b identik 1182-1245) = nyata, CU Bu Wati hilang, 1 shot medium 2,1dtk.
+- Crowd arc tidak bertumpuk/tembus, wajah subjek utama tak terhalang (Nadia belakang Hendra hook sebagian), relasi kursi duduk/meja-buku/rantang grip ok; sandal biru berpasangan di lantai terpisah dari kaki hitam terbaca janggal. Wide hook/arc subjek kecil + lantai coklat ~35% frame. Laras senyum di L4 sedih 13-14dtk.
+- Audio sepi bekerja sebagian: shout 0-2 RMS -10,5 vs whisper rantang 48-51 RMS -22..-27 (dinamika nyata), tapi hening 43,1-44,3 TIDAK senyap (RMS -15, voice L11 jalan, nol segmen <-45dB >=0,4dtk) — drop musik saja. Foley 8 tak semua terbaca sinkron visual (buku/lakban di frame kosong/Hendra CU).
+- Blind rater: hook 6,5 story 6,5 sets 5,5 people 6 motion 6 captions 7 voice-sound 7 pacing 5,5 = 50/80; verdict WEAK (cap sets<=6 flat pendukung + punchline kosong). Top fix tunggal: reframing S20 (+S24/ending sekalian dalam 1 round) Bu Wati+buku di meja+Laras/Hendra reaksi satu frame, buku utuh tak terpotong, hening di wajah keluarga. Paper tidak disentuh/dilock, tidak ada edit episode.
