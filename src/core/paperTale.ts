@@ -13,6 +13,7 @@ import { createAtmosphere, type Impact } from "./paperAtmos";
 import { alignHold, hitStopFrame, paperShake, type CamImpact } from "./paperCamera";
 import { applyPaperMotion, stepped } from "./paperMotion";
 import { PAL } from "./paperStylePack";
+import { buildTaleEnvironment, checkTaleScale, checkTaleWorld, REAL_ADULT_M, recipeHeightOf, type TaleEnv, type TalePlace, type TaleSetPiece } from "./paperTaleWorld";
 
 type V3 = [number, number, number];
 export type TaleCastCue = { who: string; pos: V3; yaw: number; action?: string; layer: "front" | "mid"; walk?: [number, number]; walk_m?: number; talking?: boolean; stone?: [number, number] };
@@ -37,9 +38,11 @@ export type TaleDoc = {
   id: string; title: string; region: string; fps: number; segment_frames: number;
   /** the travelling trio, ids from config/paper_characters.json (they keep the variant the user selected) */
   host: { trio: string[] };
-  places: Record<string, { centre: V3; ground: string; sea?: { z: number; color: string }; sky: string }>;
-  /** the story's own set: recipes placed for this tale. sig = a story signature the gate wants on screen */
-  set: { recipe: string; pos: V3; yaw?: number; scale?: number; seed?: number; sig?: string }[];
+  /** where the tale is set (paperTaleWorld): biome, shoreline, the sun's world azimuth */
+  places: Record<string, TalePlace>;
+  /** the story's own set: recipes placed for this tale at REAL size, in a zone of the biome that allows them.
+   * sig = a story signature the gate wants on screen; myth = a legendary piece (may stand up to myth_max x real) */
+  set: TaleSetPiece[];
   /** small props strewn over an area (seeded, this tale's own): rocks / shells / rice on the ground between the layers */
   scatter?: { recipe: string; area: [number, number, number, number]; count: number; scale: [number, number]; seed?: number }[];
   /** the tale's own characters (role "tale"): name tag text */
@@ -68,6 +71,9 @@ export function checkTale(t: TaleDoc): TaleIssue[] {
     else if (def.role !== "tale") add("TALE_CAST_UNKNOWN", `"${id}" has role "${def.role}", a tale character has role "tale"`);
   }
   for (const s of t.set ?? []) if (!RECIPES.recipes[s.recipe]) add("TALE_SET_SCHEMA", `set piece recipe "${s.recipe}" is unknown — FIX: one of config/paper_recipes.json`);
+  // geography (user grid review 2026-12-12): biome zones, far-only shapes, sky pieces, nobody in the sea
+  const scat = (t.scatter ?? []).flatMap((x) => [[x.area[0], x.area[2]], [x.area[1], x.area[3]]].map(([px, pz]) => ({ recipe: x.recipe, pos: [px, 0, pz] as V3 })));
+  for (const w of checkTaleWorld(t.places, [...(t.set ?? []), ...scat], (t.shots ?? []).flatMap((sh) => sh.cast.filter((c) => !TALE_HOST_TRIO.includes(c.who))))) add(w.code, w.msg);
   // stacked-sheet rocks / buildings shrunk below a third read as stepped pyramids (stills run 48966834046)
   for (const s of [...(t.set ?? []).map((x) => ({ recipe: x.recipe, lo: x.scale ?? 1 })), ...(t.scatter ?? []).map((x) => ({ recipe: x.recipe, lo: x.scale[0] }))]) {
     const kind = (RECIPES.recipes[s.recipe] as { kind?: string } | undefined)?.kind;
@@ -142,6 +148,8 @@ export type TaleWorld = {
   update: (frame: number, cam: THREE.PerspectiveCamera) => { focus: number; dofScale?: number; flash: number; night: boolean; flashColor?: string; mood?: { exposure_mul: number; sat_mul: number; tint: number[]; contrast: number; vignette: number; lift_mul?: number } };
   /** for the gates: who / which card / which signature is what */
   actors: Record<string, Character>; cards: Record<string, THREE.Object3D>; sigs: Record<string, THREE.Object3D>;
+  /** world metres per real metre (the tale's adults / REAL_ADULT_M) and every sized piece (set + biome fill) */
+  ratio: number; pieces: { recipe: string; h: number; sig?: string; myth?: boolean }[]; env: Record<string, TaleEnv>;
   shotAt: (frame: number) => { i: number; u: number };
   dispose: () => void;
 };
@@ -167,28 +175,38 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
   root.add(lights.group);
   const rig = createMoodRig();
   root.add(rig.group);
-  // places: ground, sea, sky (one group per place; only the shot's place is shown)
+  // cast: trio first (their selected variants = the plane's), then the tale's own characters
+  const actors: Record<string, Character> = {};
+  const stone: Record<string, (k: number) => void> = {};
+  for (const id of [...TALE_HOST_TRIO, ...Object.keys(tale.cast)]) {
+    const c = buildCharacter(kit, id);
+    c.root.name = `${TALE_HOST_TRIO.includes(id) ? "host" : "tale"}:${id}`;
+    c.root.traverse((m) => { if ((m as THREE.Mesh).isMesh) m.castShadow = true; });
+    root.add(c.root);
+    actors[id] = c;
+    if (!TALE_HOST_TRIO.includes(id)) stone[id] = stoneable(c);
+  }
+  // the world's metres per real metre: the tale's own adults are REAL_ADULT_M tall
+  const taleIds = Object.keys(tale.cast);
+  const ratio = taleIds.length ? taleIds.reduce((k, id) => k + actors[id].height, 0) / taleIds.length / REAL_ADULT_M : 1;
+  // places: biome ground / sea / sky / horizon / fill / ambience, off the stage and every lens sightline
   const places: Record<string, THREE.Group> = {};
+  const env: Record<string, TaleEnv> = {};
+  const keepClear = tale.shots.flatMap((sh) => [...sh.cast.map((c) => ({ x: c.pos[0], z: c.pos[2], r: 1.0 })), ...[sh.camera.from.pos, sh.camera.to.pos].map((p) => ({ x: p[0], z: p[2], r: 1.6 }))]);
+  const sight = tale.shots.flatMap((sh) => sh.cast.filter((c) => (sh.mode === "witness") === TALE_HOST_TRIO.includes(c.who)).flatMap((c) => [sh.camera.from.pos, sh.camera.to.pos].map((p) => [new THREE.Vector3(...p), new THREE.Vector3(...c.pos)] as [THREE.Vector3, THREE.Vector3])));
   for (const [id, p] of Object.entries(tale.places)) {
     const g = new THREE.Group();
     g.name = `place:${id}`;
     g.position.set(...p.centre);
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 64), kit.face(p.ground));
-    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; ground.name = "ground";
-    g.add(ground);
-    if (p.sea) {
-      const sea = new THREE.Mesh(new THREE.PlaneGeometry(140, 70), kit.face(p.sea.color));
-      sea.rotation.x = -Math.PI / 2; sea.position.set(0, 0.02, p.sea.z - 35); sea.receiveShadow = true; sea.name = "sea";
-      g.add(sea);
-    }
-    const sky = new THREE.Mesh(new THREE.CylinderGeometry(58, 58, 50, 48, 1, true), new THREE.MeshBasicMaterial({ color: p.sky, side: THREE.BackSide }));
-    sky.position.y = 24; sky.name = "sky";
-    g.add(sky);
+    env[id] = buildTaleEnvironment(kit, p, ratio, keepClear, sight, 4001 + id.length * 97);
+    g.add(env[id].group);
     places[id] = g;
     root.add(g);
   }
   const firstPlace = Object.keys(places)[0];
   const sigs: Record<string, THREE.Object3D> = {};
+  const hCache = new Map<string, number>();
+  const pieces: TaleWorld["pieces"] = env[firstPlace].fill.map((o) => o.userData.tale);
   tale.set.forEach((s, k) => {
     const o = buildRecipe(kit, s.recipe, { seed: s.seed ?? 101 + k * 17 });
     o.position.set(...s.pos);
@@ -198,6 +216,7 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
     o.traverse((m) => { if ((m as THREE.Mesh).isMesh) { m.castShadow = true; m.receiveShadow = true; } });
     places[firstPlace].add(o);
     if (s.sig) sigs[s.sig] = o;
+    pieces.push({ recipe: s.recipe, h: recipeHeightOf(kit, hCache, s.recipe) * (s.scale ?? 1), sig: s.sig, myth: s.myth });
   });
   for (const [k, sc] of (tale.scatter ?? []).entries()) {
     let st = (sc.seed ?? 7 + k * 131) >>> 0;
@@ -210,18 +229,8 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
       o.name = `scatter:${sc.recipe}`;
       o.traverse((m) => { if ((m as THREE.Mesh).isMesh) { m.castShadow = true; m.receiveShadow = true; } });
       places[firstPlace].add(o);
+      pieces.push({ recipe: sc.recipe, h: recipeHeightOf(kit, hCache, sc.recipe) * o.scale.x });
     }
-  }
-  // cast: trio first (their selected variants = the plane's), then the tale's own characters
-  const actors: Record<string, Character> = {};
-  const stone: Record<string, (k: number) => void> = {};
-  for (const id of [...TALE_HOST_TRIO, ...Object.keys(tale.cast)]) {
-    const c = buildCharacter(kit, id);
-    c.root.name = `${TALE_HOST_TRIO.includes(id) ? "host" : "tale"}:${id}`;
-    c.root.traverse((m) => { if ((m as THREE.Mesh).isMesh) m.castShadow = true; });
-    root.add(c.root);
-    actors[id] = c;
-    if (!TALE_HOST_TRIO.includes(id)) stone[id] = stoneable(c);
   }
   // name tags: a paper card on a stick that pops up beside the character the first time it is on screen
   const cards: Record<string, THREE.Object3D> = {};
@@ -272,7 +281,7 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
     for (const [id, g] of Object.entries(places)) g.visible = id === shot.place;
     const centre = new THREE.Vector3(...tale.places[shot.place].centre);
     lights.set(centre, false);
-    applyMoodLight(lights, rig, look, mood, false, centre, new THREE.Vector3(...shot.camera.from.pos), new THREE.Vector3(...shot.camera.from.look));
+    applyMoodLight(lights, rig, look, mood, false, centre, new THREE.Vector3(...shot.camera.from.pos), new THREE.Vector3(...shot.camera.from.look), tale.places[shot.place].sun_az_deg);
     // cast on the stop-motion steps
     const ts = stepped(t, look.motion.fps);
     const us = Math.min(1, Math.max(0, (ts * tale.fps - i * seg) / (seg - 1)));
@@ -315,7 +324,10 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
     const midCast = shot.cast.find((c) => c.layer === "mid");
     const focusAt = spk ? actors[spk].root.position : midCast ? actors[midCast.who].root.position : lookAt;
     const focus = Math.max(0.3, focusAt.clone().sub(cam.position).dot(fwd));
-    const air = atmos.update(t, mood, cam, lookAt);
+    const sunDir = lights.key.position.clone().sub(lights.key.target.position).normalize();
+    env[shot.place].update(ts, cam, sunDir, lights.key.color, Math.max(0, Math.min(1, (mood.key.mul - 0.45) / 0.6)), focusAt.clone());
+    // the mood's camera-pinned god-rays read as brown curtains (stills run 48968347050): the tale's rays come from its world sun
+    const air = atmos.update(t, { ...mood, atmos: { ...mood.atmos, rays: 0 } }, cam, lookAt);
     let flash = air.flash, flashColor = air.flashColor;
     for (const im of camImpacts) {
       const d = rawFrame - im.frame;
@@ -323,14 +335,14 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
     }
     return { focus, dofScale: tale.dof_scale ?? TALE_DOF_SCALE, flash, night: false, flashColor, mood: { ...mood.grade } };
   };
-  return { root, update, actors, cards, sigs, shotAt, dispose: () => { if (!kitIn) kit.dispose(); } };
+  return { root, update, actors, cards, sigs, ratio, pieces, env, shotAt, dispose: () => { if (!kitIn) kit.dispose(); } };
 }
 
 // ------------------------------------------------------------------ framing gates (camera of every sampled frame)
-export type TaleBands = { see_cone_deg: number; speaker_min_h: number; speaker_face_dot: number; trio_edge_x: number; trio_head_in: number; trio_max_h: number; mid_min_h: number; mid_max_x: number; cover_max: number; card_min_h: number; sample_step: number; empty_max: number; empty_grid: [number, number] };
+export type TaleBands = { see_cone_deg: number; speaker_min_h: number; speaker_face_dot: number; trio_edge_x: number; trio_head_in: number; trio_max_h: number; mid_min_h: number; mid_max_x: number; cover_max: number; card_min_h: number; sample_step: number; empty_max: number; empty_grid: [number, number]; seam_max: number };
 /** card_min_h 0.07: a 3.5 % tag rendered unreadable (stills run 48960313877); empty_max: the share of a shot's mid frame
  * that sees only bare ground / sea / sky (the media gate failed 69 % flat frame on the same run, when this probe read 0.26-0.33: calibrated to 0.25) */
-export const TALE_BANDS: TaleBands = { see_cone_deg: 30, speaker_min_h: 0.25, speaker_face_dot: 0.3, trio_edge_x: 0.3, trio_head_in: 0.96, trio_max_h: 0.75, mid_min_h: 0.14, mid_max_x: 0.7, cover_max: 0.2, card_min_h: 0.07, sample_step: 6, empty_max: 0.25, empty_grid: [12, 21] };
+export const TALE_BANDS: TaleBands = { see_cone_deg: 30, speaker_min_h: 0.25, speaker_face_dot: 0.3, trio_edge_x: 0.3, trio_head_in: 0.96, trio_max_h: 0.75, mid_min_h: 0.14, mid_max_x: 0.7, cover_max: 0.2, card_min_h: 0.07, sample_step: 6, empty_max: 0.25, empty_grid: [12, 21], seam_max: 0.15 };
 
 function ndcBox(o: THREE.Object3D, cam: THREE.Camera) {
   const b = new THREE.Box3().setFromObject(o);
@@ -448,13 +460,28 @@ export function probeTale(world: TaleWorld, tale: TaleDoc, bands: TaleBands = TA
       if (!hit || bare(hit.object)) { empty++; const k = hit ? hit.object.name : "miss"; why[k] = (why[k] ?? 0) + 1; band[y]++; }
     }
     const share = empty / (gx * gy);
-    rows.push({ f, shot: s.id, empty: +share.toFixed(2), why, rows_bottom_up: band.join(" ") });
+    // the land's far edge: per column, the first thing above the ground / sand must not be the bare sky (the sea's own
+    // horizon is a true edge); a bare land-sky seam reads as a floating slab (user grid review 2026-12-12)
+    let landCols = 0, bareCols = 0;
+    for (let x = 0; x < gx; x++) {
+      let last: string | null = null;
+      for (let y = 0; y < 60; y++) {
+        ray.setFromCamera(new THREE.Vector2(((x + 0.5) / gx) * 2 - 1, (y / 59) * 2 - 1), cam);
+        const nm = ray.intersectObjects(meshes, false)[0]?.object.name ?? "miss";
+        if (nm === "sky" || nm === "miss") { if (last && last !== "sea") { landCols++; if (last === "ground") bareCols++; } if (last) break; continue; }
+        last = nm === "ground" || nm === "sea" ? nm : "dressed";
+      }
+    }
+    const seam = landCols ? bareCols / landCols : 0;
+    rows.push({ f, shot: s.id, empty: +share.toFixed(2), why, rows_bottom_up: band.join(" "), seam: +seam.toFixed(2) });
+    if (seam > bands.seam_max) add("TALE_HORIZON_BARE", String(s.id), `shot ${s.id} f${f}: ${(seam * 100).toFixed(0)} % of the land's far edge meets the bare sky (> ${bands.seam_max * 100} %): the ground reads as a slab floating in the sky — FIX: the biome's horizon rings (treeline / hills) behind that edge`, f);
     if (share > bands.empty_max) add("TALE_FRAME_EMPTY", String(s.id), `shot ${s.id} f${f}: ${(share * 100).toFixed(0)} % of the frame is bare ground / sea / sky (> ${bands.empty_max * 100} %) — FIX: dress the tale's own set (props on the sand, far silhouettes on the horizon, clouds in the sky)`, f);
   });
   for (const id of Object.keys(world.cards)) {
     const first = tale.shots.findIndex((s) => s.cast.some((c) => c.who === id));
     if (first >= 0 && !(cardSeen[id] < (first + 1) * tale.segment_frames)) add("TALE_NAME_CARD_MISSING", id, `${id}'s name tag is never whole on screen (>= ${bands.card_min_h * 100} % tall) in the shot it first appears (${tale.shots[first].id}) — FIX: cards u window / card size / the lens`, first * tale.segment_frames);
   }
+  for (const w of checkTaleScale(world.pieces, world.ratio)) add(w.code, w.msg, w.msg, 0);
   for (const s of tale.set) if (s.sig && sigSeen[s.sig] === undefined) add("TALE_SET_SIGNATURE_MISSING", s.sig, `story signature ${s.sig} (${s.recipe}) is never on screen — FIX: place it where a shot sees it`, 0);
   return { issues, rows };
 }

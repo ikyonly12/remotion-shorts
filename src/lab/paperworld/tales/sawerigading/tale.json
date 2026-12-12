@@ -19,25 +19,24 @@
         0,
         0
       ],
-      "ground": "#b9c38c",
-      "sea": {
-        "z": -18,
-        "color": "#3f8c8a"
-      },
-      "sky": "#e6dcc4"
+      "biome": "pesisir_sawah",
+      "shore_z": -18,
+      "_sun": "Luwu lies on the Gulf of Bone, the sea to the east: the morning sun rises over the water (-z)",
+      "sun_az_deg": 164
     }
   },
   "set": [
     {
       "recipe": "beringin",
       "pos": [
-        -7,
+        -6.5,
         0,
-        -21
+        -11.5
       ],
       "yaw": 0.4,
       "scale": 1.6,
-      "sig": "pohon_welenreng"
+      "sig": "pohon_welenreng",
+      "myth": true
     },
     {
       "recipe": "rumah_panggung_melayu",
@@ -47,48 +46,29 @@
         -11.5
       ],
       "yaw": -0.55,
-      "scale": 0.55,
+      "scale": 1.02,
       "sig": "istana_luwu"
     },
     {
       "recipe": "pinisi",
       "pos": [
-        -0.8,
+        -1.5,
         0,
-        -24
+        -44
       ],
       "yaw": 0.9,
-      "scale": 0.5,
+      "scale": 1.61,
       "sig": "pinisi_welenreng"
-    },
-    {
-      "recipe": "padi",
-      "pos": [
-        4.4,
-        0,
-        -5.2
-      ],
-      "scale": 0.6
-    },
-    {
-      "recipe": "padi",
-      "pos": [
-        -4.2,
-        0,
-        -4.6
-      ],
-      "scale": 0.5,
-      "seed": 55
     },
     {
       "recipe": "bambu",
       "pos": [
-        6.2,
+        6.5,
         0,
-        -15
+        -12
       ],
       "yaw": 0.2,
-      "scale": 0.6
+      "scale": 1.65
     },
     {
       "recipe": "pisang",
@@ -98,7 +78,7 @@
         -8.5
       ],
       "yaw": 1.1,
-      "scale": 0.7
+      "scale": 1.19
     },
     {
       "recipe": "awan",
@@ -121,46 +101,6 @@
       "seed": 15
     },
     {
-      "recipe": "gunung_api",
-      "pos": [
-        10,
-        0,
-        -75
-      ],
-      "scale": 2.0,
-      "seed": 22
-    },
-    {
-      "recipe": "gunung_api",
-      "pos": [
-        -4,
-        0,
-        -85
-      ],
-      "scale": 1.6,
-      "seed": 23
-    },
-    {
-      "recipe": "pohon_jauh",
-      "pos": [
-        6,
-        0,
-        -22
-      ],
-      "scale": 1.2,
-      "seed": 33
-    },
-    {
-      "recipe": "pohon_jauh",
-      "pos": [
-        8,
-        0,
-        -20
-      ],
-      "scale": 1.0,
-      "seed": 34
-    },
-    {
       "recipe": "lumbung_sasak",
       "pos": [
         5.6,
@@ -168,17 +108,7 @@
         -8
       ],
       "yaw": -0.8,
-      "scale": 0.5
-    },
-    {
-      "recipe": "padi",
-      "pos": [
-        2.2,
-        0,
-        -3.5
-      ],
-      "scale": 0.45,
-      "seed": 56
+      "scale": 0.87
     },
     {
       "recipe": "pisang",
@@ -188,7 +118,7 @@
         -9.5
       ],
       "yaw": 0.4,
-      "scale": 0.6,
+      "scale": 1.19,
       "seed": 71
     },
     {
@@ -198,7 +128,7 @@
         0,
         -11
       ],
-      "scale": 0.5,
+      "scale": 1.65,
       "seed": 72
     },
     {
@@ -208,19 +138,8 @@
         0,
         9
       ],
-      "scale": 0.5,
+      "scale": 1.65,
       "seed": 85
-    },
-    {
-      "recipe": "pisang",
-      "pos": [
-        -2.0,
-        0,
-        7
-      ],
-      "yaw": 0.9,
-      "scale": 0.6,
-      "seed": 86
     },
     {
       "recipe": "lumbung_sasak",
@@ -230,7 +149,7 @@
         10
       ],
       "yaw": 2.6,
-      "scale": 0.45,
+      "scale": 0.87,
       "seed": 87
     },
     {
@@ -240,7 +159,7 @@
         0,
         6.2
       ],
-      "scale": 0.4,
+      "scale": 1.31,
       "seed": 88
     }
   ],
@@ -820,51 +739,5 @@
       ]
     }
   ],
-  "scatter": [
-    {
-      "recipe": "padi",
-      "area": [
-        -4,
-        4,
-        -8,
-        -2
-      ],
-      "count": 5,
-      "scale": [
-        0.25,
-        0.4
-      ],
-      "seed": 911
-    },
-    {
-      "recipe": "padi",
-      "area": [
-        -2.5,
-        2.5,
-        -12,
-        -8
-      ],
-      "count": 3,
-      "scale": [
-        0.3,
-        0.45
-      ],
-      "seed": 913
-    },
-    {
-      "recipe": "padi",
-      "area": [
-        -1.5,
-        1.5,
-        1,
-        4
-      ],
-      "count": 3,
-      "scale": [
-        0.25,
-        0.35
-      ],
-      "seed": 914
-    }
-  ]
+  "scatter": []
 }

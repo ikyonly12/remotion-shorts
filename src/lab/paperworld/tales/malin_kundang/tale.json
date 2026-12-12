@@ -19,35 +19,46 @@
         0,
         0
       ],
-      "ground": "#dcc79c",
-      "sea": {
-        "z": -14,
-        "color": "#4f8ea6"
-      },
-      "sky": "#cfe4ea"
+      "biome": "pesisir",
+      "shore_z": -14,
+      "_sun": "Air Manis (Padang) faces the Indian Ocean to the west: the late sun hangs over the sea (-z)",
+      "sun_az_deg": 196,
+      "horizon_extra": [
+        {
+          "kind": "island",
+          "real_h": 45,
+          "real_dist": 1800,
+          "jag": 0.2,
+          "land": false,
+          "az": [
+            171,
+            180
+          ]
+        }
+      ]
     }
   },
   "set": [
     {
       "recipe": "pinisi",
       "pos": [
-        3.4,
+        4.0,
         0,
-        -19
+        -42
       ],
       "yaw": -0.5,
-      "scale": 0.55,
+      "scale": 1.56,
       "sig": "kapal_malin"
     },
     {
       "recipe": "rumah_gadang",
       "pos": [
-        -2.6,
+        -2.8,
         0,
-        -12.5
+        24
       ],
-      "yaw": 0.45,
-      "scale": 0.45,
+      "yaw": 2.9,
+      "scale": 1.37,
       "sig": "rumah_mande"
     },
     {
@@ -58,7 +69,7 @@
         -4.2
       ],
       "yaw": 0.6,
-      "scale": 1.1,
+      "scale": 0.97,
       "sig": "batu_karang"
     },
     {
@@ -69,7 +80,7 @@
         -8.5
       ],
       "yaw": 1.2,
-      "scale": 0.45
+      "scale": 0.97
     },
     {
       "recipe": "kelapa",
@@ -79,7 +90,7 @@
         -7.5
       ],
       "yaw": 0.3,
-      "scale": 0.7
+      "scale": 1.47
     },
     {
       "recipe": "kelapa",
@@ -89,7 +100,7 @@
         -11
       ],
       "yaw": -0.8,
-      "scale": 0.6,
+      "scale": 1.47,
       "seed": 77
     },
     {
@@ -99,7 +110,7 @@
         0,
         -14.6
       ],
-      "scale": 1.2
+      "scale": 0.67
     },
     {
       "recipe": "ombak",
@@ -108,7 +119,7 @@
         0,
         -15.2
       ],
-      "scale": 1.0,
+      "scale": 0.67,
       "seed": 33
     },
     {
@@ -142,58 +153,6 @@
       "seed": 13
     },
     {
-      "recipe": "gunung_api",
-      "pos": [
-        -14,
-        0,
-        -70
-      ],
-      "scale": 1.6,
-      "seed": 21
-    },
-    {
-      "recipe": "pohon_jauh",
-      "pos": [
-        -7,
-        0,
-        -16
-      ],
-      "scale": 1.1,
-      "seed": 31
-    },
-    {
-      "recipe": "pohon_jauh",
-      "pos": [
-        -5.5,
-        0,
-        -17.5
-      ],
-      "scale": 0.9,
-      "seed": 32
-    },
-    {
-      "recipe": "batu",
-      "pos": [
-        1.6,
-        0,
-        -3.2
-      ],
-      "yaw": 1.4,
-      "scale": 0.45,
-      "seed": 41
-    },
-    {
-      "recipe": "batu",
-      "pos": [
-        -1.0,
-        0,
-        -2.0
-      ],
-      "yaw": 0.2,
-      "scale": 0.35,
-      "seed": 42
-    },
-    {
       "recipe": "jukung",
       "pos": [
         -3.4,
@@ -201,7 +160,7 @@
         -6.5
       ],
       "yaw": -0.9,
-      "scale": 0.4,
+      "scale": 0.97,
       "seed": 51
     },
     {
@@ -212,7 +171,7 @@
         -10
       ],
       "yaw": 1.9,
-      "scale": 0.55,
+      "scale": 1.47,
       "seed": 61
     },
     {
@@ -223,7 +182,7 @@
         9
       ],
       "yaw": 0.7,
-      "scale": 0.6,
+      "scale": 1.47,
       "seed": 81
     },
     {
@@ -234,40 +193,8 @@
         6.8
       ],
       "yaw": 2.0,
-      "scale": 0.5,
+      "scale": 1.15,
       "seed": 82
-    },
-    {
-      "recipe": "batu",
-      "pos": [
-        0.7,
-        0,
-        6.2
-      ],
-      "scale": 0.6,
-      "seed": 83
-    },
-    {
-      "recipe": "jukung",
-      "pos": [
-        -3.2,
-        0,
-        9.5
-      ],
-      "yaw": 0.3,
-      "scale": 0.4,
-      "seed": 84
-    },
-    {
-      "recipe": "jukung",
-      "pos": [
-        -1.6,
-        0,
-        -1.2
-      ],
-      "yaw": 2.2,
-      "scale": 0.35,
-      "seed": 52
     }
   ],
   "cast": {
@@ -887,55 +814,10 @@
       ],
       "count": 4,
       "scale": [
-        0.6,
-        1.0
+        0.55,
+        0.75
       ],
       "seed": 902
-    },
-    {
-      "recipe": "pisang",
-      "area": [
-        -6,
-        -3.5,
-        -11,
-        -5
-      ],
-      "count": 2,
-      "scale": [
-        0.4,
-        0.55
-      ],
-      "seed": 903
-    },
-    {
-      "recipe": "pisang",
-      "area": [
-        -2.6,
-        -1.6,
-        -3.5,
-        -2.5
-      ],
-      "count": 1,
-      "scale": [
-        0.35,
-        0.4
-      ],
-      "seed": 906
-    },
-    {
-      "recipe": "kelapa",
-      "area": [
-        -2.5,
-        2.5,
-        -5,
-        2.5
-      ],
-      "count": 8,
-      "scale": [
-        0.12,
-        0.2
-      ],
-      "seed": 921
     }
   ]
 }

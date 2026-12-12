@@ -110,13 +110,15 @@ export function createMoodRig(): MoodRig {
  * Re-light after lights.set(centre, night): key colour/intensity/direction, fill, and the back (rim) light.
  * viewFrom/viewAt = the shot camera's START position and look target.
  */
-export function applyMoodLight(lights: PaperLights, rig: MoodRig, look: PaperLook, m: PaperMood, night: boolean, centre: THREE.Vector3, viewFrom: THREE.Vector3, viewAt: THREE.Vector3) {
+/** worldSunAzDeg: a place whose sun stands still in the WORLD (T-C tales: the sun does not turn with the lens); the
+ * mood's own az_deg is camera-relative and is used only when it is omitted */
+export function applyMoodLight(lights: PaperLights, rig: MoodRig, look: PaperLook, m: PaperMood, night: boolean, centre: THREE.Vector3, viewFrom: THREE.Vector3, viewAt: THREE.Vector3, worldSunAzDeg?: number) {
   const L = look.light;
   const v = new THREE.Vector3().subVectors(viewFrom, viewAt).setY(0);
   if (v.lengthSq() < 1e-6) v.set(0, 0, 1);
   v.normalize();
   const camAz = Math.atan2(v.x, v.z);
-  const az = camAz + THREE.MathUtils.degToRad(m.key.az_deg), el = THREE.MathUtils.degToRad(m.key.el_deg);
+  const az = worldSunAzDeg !== undefined ? THREE.MathUtils.degToRad(worldSunAzDeg) : camAz + THREE.MathUtils.degToRad(m.key.az_deg), el = THREE.MathUtils.degToRad(m.key.el_deg);
   const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
   lights.key.position.copy(centre).addScaledVector(dir, 25);
   lights.key.target.position.copy(centre);

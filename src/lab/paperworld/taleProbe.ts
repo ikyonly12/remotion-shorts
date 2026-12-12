@@ -1,4 +1,5 @@
 // Tale (T-C) gate entry for scripts/qa_paper_tale.mjs: data gates + framing gates on every tale, no WebGL.
+import { checkTaleScale } from "../../core/paperTaleWorld";
 import { createTaleWorld, checkTale, checkTaleVariety, probeTale, type TaleDoc } from "../../core/paperTale";
 const clone = (t: TaleDoc): TaleDoc => JSON.parse(JSON.stringify(t));
 import { resolvePaperLook } from "../../core/paperWorld";
@@ -24,6 +25,10 @@ export function runTaleVariety(selfTest = false) {
   return [
     { name: "registry tales differ", want: "", got: checkTaleVariety(TALES).map((i) => i.code) },
     { name: "a copied set", want: "TALE_SET_TOO_SIMILAR", got: checkTaleVariety({ a, copy }).map((i) => i.code) },
+    { name: "a miniature house", want: "TALE_SCALE_UNREAL", got: checkTaleScale([{ recipe: "rumah_gadang", h: 3.3 }], 0.92).map((i) => i.code) },
+    { name: "a giant banana", want: "TALE_SCALE_UNREAL", got: checkTaleScale([{ recipe: "pisang", h: 9 }], 0.92).map((i) => i.code) },
+    { name: "a mythic tree may tower", want: "", got: checkTaleScale([{ recipe: "beringin", h: 13, myth: true }], 0.95).map((i) => i.code) },
+    { name: "a real palm", want: "", got: checkTaleScale([{ recipe: "kelapa", h: 14 }], 0.92).map((i) => i.code) },
     ...([
       ["tale data clean", "", () => undefined],
       ["a tale actor names the trio", "TALE_CAST_SEES_TRIO", (t: TaleDoc) => { const s = t.shots.find((x) => x.mode === "tale")!; s.lines[0].text = "Kirana, tolong aku!"; }],
@@ -31,6 +36,12 @@ export function runTaleVariety(selfTest = false) {
       ["the trio talks in a tale shot", "TALE_MODE_LINES", (t: TaleDoc) => { const s = t.shots.find((x) => x.mode === "tale")!; s.lines.push({ who: "kirana", text: "Wah.", at: 0.2 }); }],
       ["a tale actor narrates", "TALE_MODE_LINES", (t: TaleDoc) => { const s = t.shots.find((x) => x.mode === "kancil_narrates")!; s.lines[0].who = s.cast.find((c) => c.layer === "mid")!.who; }],
       ["a shot without words", "TALE_MODE_LINES", (t: TaleDoc) => { t.shots[0].lines = []; }],
+      ["rice on the beach", "TALE_BIOME_MISPLACED", (t: TaleDoc) => { const pl = Object.values(t.places)[0]; t.set.push({ recipe: "padi", pos: [0, 0, pl.shore_z + 4] }); }],
+      ["a tree in the sea", "TALE_BIOME_MISPLACED", (t: TaleDoc) => { const pl = Object.values(t.places)[0]; t.set.push({ recipe: "beringin", pos: [0, 0, pl.shore_z - 3] }); }],
+      ["a mountain on the stage", "TALE_FAR_ONLY_NEAR", (t: TaleDoc) => { t.set.push({ recipe: "gunung_api", pos: [0, 0, -30] }); }],
+      ["a cloud on the ground", "TALE_SKY_LOW", (t: TaleDoc) => { t.set.push({ recipe: "awan", pos: [0, 1, -20] }); }],
+      ["an actor in the sea", "TALE_CAST_IN_SEA", (t: TaleDoc) => { const pl = Object.values(t.places)[0]; t.shots.find((x) => x.mode === "tale")!.cast.find((c) => c.layer === "mid")!.pos[2] = pl.shore_z - 2; }],
+      ["the sun follows the lens", "TALE_SUN_UNSET", (t: TaleDoc) => { delete (Object.values(t.places)[0] as { sun_az_deg?: number }).sun_az_deg; }],
     ] as [string, string, (t: TaleDoc) => void][]).map(([name, want, mut]) => { const t = clone(a); mut(t); return { name, want, got: checkTale(t).map((i) => i.code) }; }),
   ];
 }
