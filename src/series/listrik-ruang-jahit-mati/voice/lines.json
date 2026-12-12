@@ -1,0 +1,188 @@
+{
+ "default_voice": "id_male_doc",
+ "direction_version": 2,
+ "elevenlabs_model": "eleven_v3",
+ "lang": "id",
+ "lines": [
+  {
+   "emotion": "angry",
+   "energy": 4,
+   "intent": "HOOK 0-2dtk Hendra dari ambang pintu matikan listrik ruang jahit, lampu padam ember bocor menetes",
+   "model": "eleven_v3",
+   "pace": "fast",
+   "speaker": "hendra",
+   "text": "[shouts] Listrik ruang jahit aku matikan. Biar hemat sebelum pindah.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "neutral_narration",
+   "energy": 2,
+   "intent": "CELAH 1 narator orientasi fakta hitung mundur kardus dan ember bocor",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "narrator",
+   "text": "Hari keenam. Hujan. Ember ketiga.",
+   "voice": "id_male_doc"
+  },
+  {
+   "emotion": "rueful",
+   "energy": 3,
+   "intent": "Laras panik pelan kain berhenti di mesin jahit pesanan besok selesai",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "laras",
+   "text": "[sad] Mas, ini pesanan orang. Besok harus selesai, Mas.",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "deadpan",
+   "energy": 3,
+   "intent": "Hendra datar gembok gudang baru terlihat barang mulai dipacking",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "hendra",
+   "text": "Gudang juga aku gembok. Barang-barang mulai dipacking saja.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "elder_wise",
+   "energy": 3,
+   "intent": "Emak menebak tetesan atap bocor pindah ember geser ke kiri",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "emak",
+   "text": "Tetesannya pindah. Embernya geser ke kiri, Ras.",
+   "voice": "id_female_emak"
+  },
+  {
+   "emotion": "rueful",
+   "energy": 3,
+   "intent": "Laras taruhan penghasilan pesanan lebaran telat tidak dipercaya lagi",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "laras",
+   "text": "Pesanan ini buat lebaran orang, Mak. Kalau telat, aku tidak dipercaya lagi.",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "amused",
+   "energy": 3,
+   "intent": "Komedi Laras geser ember dengan kaki heran Emak tahu tetesan pindah",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "laras",
+   "text": "[laughs] Mak, Emak kok tahu tetesannya mau pindah?",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "elder_wise",
+   "energy": 3,
+   "intent": "Emak ceplas-ceplos bangga empat puluh tahun hafal bunyi bocor",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "emak",
+   "text": "Empat puluh tahun rumah ini bocor. Emak hafal bunyinya.",
+   "voice": "id_female_emak"
+  },
+  {
+   "emotion": "whisper_conspire",
+   "energy": 2,
+   "intent": "CELAH 2 Laras dilema moral ke penonton bilang capek durhaka atau jujur",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "laras",
+   "text": "[whispers] Bilang capek itu durhaka, atau jujur?",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "curious",
+   "energy": 3,
+   "intent": "CELAH 3 Nadia suara anak muda via voice note HP tegur atau diam",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "nadia",
+   "text": "Kalau ayahmu yang mematikan listrik adiknya, kamu tegur atau diam?",
+   "voice": "id_female_nadia"
+  },
+  {
+   "emotion": "tender_soft",
+   "energy": 2,
+   "intent": "Emak kenangan Bapak dulu bilang capek lalu minta tolong mengizinkan Laras",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "emak",
+   "text": "Dulu Bapakmu juga bilang capek. Terus Bapakmu minta tolong ke Emak.",
+   "voice": "id_female_emak"
+  },
+  {
+   "emotion": "rueful",
+   "energy": 3,
+   "intent": "Laras tetap bekerja lampu HP menolak bantuan Emak tidur duluan",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "laras",
+   "text": "Aku jahit pakai lampu HP saja, Mak. Emak tidur duluan tidak apa-apa.",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "tender_soft",
+   "energy": 2,
+   "intent": "Emak menemani mengaji pelan dari hafalan Laras tetap menjahit",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "emak",
+   "text": "Emak temani. Kamu jahit, Emak ngaji pelan-pelan.",
+   "voice": "id_female_emak"
+  },
+  {
+   "emotion": "explain_calm",
+   "energy": 3,
+   "intent": "Laras keputusan berubah besok ke Bu Wati bilang butuh bantuan warga",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "laras",
+   "text": "Besok aku ke Bu Wati, Mak. Aku bilang aku butuh bantuan warga.",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "rueful",
+   "energy": 4,
+   "intent": "Laras pertama kali jujur keras-keras aku capek sekali ke Emak",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "laras",
+   "text": "[sad] Aku capek, Mak. Capek sekali.",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "elder_wise",
+   "energy": 3,
+   "intent": "Emak jernih membalik cacat Laras minta tolong itu bukan kalah",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "emak",
+   "text": "Ya sudah. Besok minta tolong. Minta tolong itu bukan kalah.",
+   "voice": "id_female_emak"
+  },
+  {
+   "emotion": "neutral_narration",
+   "energy": 2,
+   "intent": "Narator fakta terlihat atap bocor lampu mati kardus keenam tepi ruangan",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "narrator",
+   "text": "Atapnya bocor. Lampunya mati. Kardus keenam sudah di tepi ruangan.",
+   "voice": "id_male_doc"
+  },
+  {
+   "emotion": "authority",
+   "energy": 3,
+   "intent": "Hendra voice note ancaman besok pembeli lihat rumah Laras tidak usah di rumah",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "hendra",
+   "text": "Besok pembeli lihat rumah lagi. Kamu tidak usah di rumah.",
+   "voice": "id_male"
+  }
+ ]
+}
