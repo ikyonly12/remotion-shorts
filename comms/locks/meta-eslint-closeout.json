@@ -1,0 +1,11 @@
+{
+  "area": "meta-eslint-closeout",
+  "owner": "muse",
+  "paths": [
+    "src/core/atmosphere.ts",
+    "src/core/cast.ts"
+  ],
+  "since": "2026-12-12T05:19:07Z",
+  "expires": "2026-12-12T09:19:07Z",
+  "note": "META-5 penutup: fix 2 eslint _opts unused stub throw Jalur A e8242d0"
+}
