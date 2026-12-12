@@ -1,0 +1,12 @@
+{
+  "area": "paper-round-e2",
+  "owner": "claude",
+  "paths": [
+    "src/core/paperTaleWorld.ts",
+    "src/core/paperMood.ts",
+    "config/paper_tale_world.json"
+  ],
+  "since": "2026-12-12T11:45:58Z",
+  "expires": "2026-12-14T11:45:58Z",
+  "note": "T-C tale world: biome/scale/horizon/rays (user grid review)"
+}
