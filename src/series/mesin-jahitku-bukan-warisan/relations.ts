@@ -41,15 +41,15 @@ export const POS = {
   meja: [0.35, 0, 2.5] as V3,
   mesin: [0.35, 0.72, 2.5] as V3,
   tangga: [2.2, 0, 2.0] as V3,
-  kardus: [2.9, 0, 5.05] as V3,
+  kardus: [2.35, 0, 5.05] as V3,
 };
 
 const KARDUS: RelasiScene["colliders"] = [4.4, 5.05, 5.7].flatMap((z, i) =>
   [0, 1, 2].map((lvl) => ({
     id: `kardus_${i * 3 + lvl + 1}`, kind: "kardus" as const,
     topY: 0.45 * (lvl + 1),
-    min: [2.625, 0.45 * lvl, z - 0.275] as V3,
-    max: [3.175, 0.45 * (lvl + 1), z + 0.275] as V3,
+    min: [2.075, 0.45 * lvl, z - 0.275] as V3,
+    max: [2.625, 0.45 * (lvl + 1), z + 0.275] as V3,
   })),
 );
 

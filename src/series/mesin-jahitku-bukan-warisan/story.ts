@@ -57,6 +57,10 @@ export const CONTRIBUTION_GAPS = [
   { atFrac: 0.89, kind: "pilih", carrier: "emak" },
 ];
 
+export const PROP_READABILITY_WAIVERS = [
+  { prop: "pegangan_bambu", check: "PROP_NEVER_VISIBLE", reason: "Pegangan bambu set-dressing kamar mandi annex barat, bukan subjek shot mana pun; relasi support dinding terdaftar, terlihat sekilas di wide gang bukan beat cerita." },
+];
+
 export const ACTING_WPS_WAIVER = {
   reason: "Ep9 voice v3 take1 riil 161 kata / 73,93 dtk episode = 2,18 WPS (voice-only 2,25) vs gate 2,3. Dialog whisper Emak jernih + freeze akhir 2,5 dtk sengaja (mesin masih di teras, ruang tebak memihak siapa). Artikulasi > pace, take1 jangan retake. Preseden waiver WPS season C + Ep1/Ep3.",
 };
@@ -69,6 +73,8 @@ export const PENETRATION_ALLOW = [
   { a: "tangga_bambu", b: "floor", reason: "Anak tangga bambu support dua rel tangga sampai tanah gang groundY 0, gate ground tidak membaca rel satu grup tangga_bambu" },
   { a: "warga_atap", b: "atap_rumah", reason: "Warga crouch support permukaan genteng tambalan topY 3,77 (relations atap_genteng_tambalan), kontak kaki-genteng bukan penetrasi badan; AABB atap slope menelan titik pijakan" },
   { a: "warga_atap", b: "floor", reason: "Warga atap pijakan genteng topY 3,77 bukan lantai gang groundY 0, support terdaftar relations" },
+  { a: "daun_bunga_0", b: "floor", reason: "Daun bunga dalam pot support pot bunga gang, gate ground tidak membaca support pot" },
+  { a: "daun_bunga_1", b: "floor", reason: "Daun bunga dalam pot support pot bunga gang, gate ground tidak membaca support pot" },
 ];
 
 // 28 shot mean 2,64 dtk retime words.json riil. Peta line: S1-2 L1,
@@ -131,9 +137,9 @@ export function cameraFor(shotId: number, f: number): Cam {
   const creep = { push: 0.08, fovDelta: -0.5 };
   switch (shotId) {
     case 1: // HOOK wide gang sore: Hendra mesin di meja, Laras halangi, Nadia, warga atap latar
-      return driftCam(fullCam(corridorPerspectiveShot({ target: [0.7, 1.1, 2.7], posOffset: [1.4, 0.8, 5.1], fov: 56 })), u, creep);
+      return driftCam(fullCam(corridorPerspectiveShot({ target: [0.7, 0.95, 2.7], posOffset: [1.4, 1.35, 5.1], fov: 56 })), u, creep);
     case 3: case 21: // wide gang: atap tambalan + tangga + kardus 9 tepi
-      return driftCam(fullCam({ pos: [-2.4, 2.2, 8.4], look: [0.6, 1.6, 2.2], fov: 58 }), u, creep);
+      return driftCam(fullCam({ pos: [-2.4, 2.8, 8.4], look: [0.6, 1.25, 2.2], fov: 58 }), u, creep);
     case 5: case 19: // macro mesin jahit support meja topY 0,72
       return driftCam(fullCam(macroInsertShot({ target: [POS.mesin[0], 0.88, POS.mesin[2]], offset: [0.95 - POS.mesin[0], 0.27, 3.45 - POS.mesin[2]], fov: 38 })), u, creep);
     case 7: case 10: // warga crouch support genteng + tangga support tanah
@@ -145,7 +151,7 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 13: // Emak sit_chair kursi teras mukena pangkuan
       return driftCam(fullCam({ pos: [-1.9, 1.3, 5.2], look: [POS.emak_kursi[0], 1.0, POS.emak_kursi[2]], fov: 44 }), u, creep);
     case 16: // macro gorengan grip Nadia ke kantong Hendra
-      return cutawayBrollShot({ center: [POS.nadia[0], 0.5, POS.nadia[2]], radius: Math.hypot(2.45 - POS.nadia[0], 4.55 - POS.nadia[2]), height: 0.5, arcStartRad: Math.atan2(2.45 - POS.nadia[0], 4.55 - POS.nadia[2]), arcEndRad: Math.atan2(2.45 - POS.nadia[0], 4.55 - POS.nadia[2]), fov: 35, progress: u });
+      return cutawayBrollShot({ center: [POS.nadia[0], 0.5, POS.nadia[2]], radius: Math.hypot(1.85 - POS.nadia[0], 4.85 - POS.nadia[2]), height: 0.55, arcStartRad: Math.atan2(1.85 - POS.nadia[0], 4.85 - POS.nadia[2]), arcEndRad: Math.atan2(1.85 - POS.nadia[0], 4.85 - POS.nadia[2]), fov: 35, progress: u });
     case 17: // medium Nadia + Hendra + mesin
       return driftCam(fullCam({ pos: [0.7, 1.6, 6.6], look: [1.1, 1.05, 3.0], fov: 50 }), u, creep);
     case 24: // Emak berdiri ambang pintu riil tongkat tip lantai
@@ -153,9 +159,9 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 25: case 26: // Emak cu/mcu bicara jernih
       return driftCam(fullCam({ pos: [shotId === 25 ? -1.7 : -0.1, 1.35, 4.3], look: [POS.emak_ambang[0], 1.25, POS.emak_ambang[2]], fov: 40 }), u, creep);
     case 27: // wide narator: atap baru + mesin masih di teras
-      return driftCam(fullCam({ pos: [2.3, 2.0, 8.6], look: [0.5, 1.3, 2.4], fov: 58 }), u, creep);
+      return driftCam(fullCam({ pos: [2.3, 2.7, 8.6], look: [0.5, 1.0, 2.4], fov: 58 }), u, creep);
     case 28: // freeze wide dari barat: gang sore + kardus 9 + Emak ambang
-      return driftCam(fullCam({ pos: [-2.7, 2.3, 8.8], look: [0.5, 1.3, 2.4], fov: 58 }), u, { push: 0.04, fovDelta: -0.5 });
+      return driftCam(fullCam({ pos: [-2.7, 3.0, 8.8], look: [0.9, 1.0, 2.8], fov: 58 }), u, { push: 0.04, fovDelta: -0.5 });
     default:
       return s.subject === "laras"
         ? speakerCloseShot({ speakerBase: POS.laras, dist: s.size === "cu" ? 2.3 : 2.7, fov: shotId % 2 ? 38 : 52, headHeight: 1.38, sideOffset: shotId % 2 ? 0.55 : -0.55, progress: u, t: f })

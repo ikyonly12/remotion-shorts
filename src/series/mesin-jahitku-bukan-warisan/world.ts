@@ -155,7 +155,7 @@ export function createMesinJahitkuBukanWarisanWorld(): StoryWorld {
   kmAtap.position.set(-4.3, 2.32, 2.0); kmAtap.rotation.x = 0.18; set.add(kmAtap);
   const pegangan = new THREE.Group(); pegangan.name = "pegangan_bambu";
   const pegBar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.6, 10), bambooMat("pegangan"));
-  pegBar.name = "pegangan_bambu"; pegBar.rotation.x = Math.PI / 2;
+  pegBar.name = "pegangan_bar"; pegBar.rotation.x = Math.PI / 2;
   pegBar.position.set(-4.98, 0.89, 2.0); pegBar.castShadow = true; pegangan.add(pegBar);
   for (const dz of [-0.22, 0.22]) {
     const bracket = boxMesh(0.09, 0.05, 0.05, woodMat(`bracket${dz}`, "#7a5a3a", "#4a3018"), "bracket_pegangan");
@@ -193,13 +193,13 @@ export function createMesinJahitkuBukanWarisanWorld(): StoryWorld {
   const lean = Math.atan2(2.0 - 1.66, 2.55);
   for (const dx of [-0.18, 0.18]) {
     const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 2.6, 8), bambooMat(`rel${dx}`));
-    rail.name = "tangga_bambu"; rail.position.set(2.2 + dx, 1.27, 1.83);
+    rail.name = "tangga_rail"; rail.position.set(2.2 + dx, 1.27, 1.83);
     rail.rotation.x = lean; rail.castShadow = true; tangga.add(rail);
   }
   for (let i = 0; i < 8; i++) {
     const u = (i + 0.5) / 8;
     const rung = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.4, 8), bambooMat(`anak${i}`));
-    rung.name = "tangga_bambu"; rung.rotation.z = Math.PI / 2;
+    rung.name = "tangga_rung"; rung.rotation.z = Math.PI / 2;
     rung.position.set(2.2, 0.22 + u * 2.25, 2.0 - u * 0.34);
     rung.castShadow = true; tangga.add(rung);
   }
@@ -213,7 +213,7 @@ export function createMesinJahitkuBukanWarisanWorld(): StoryWorld {
   });
   meja.group.name = "meja_teras_mesin"; set.add(meja.group);
   const mesin = new THREE.Group(); mesin.name = "mesin_jahit";
-  const mBase = boxMesh(0.56, 0.07, 0.36, metalMat("mesin_base", "#3a3f46"), "mesin_jahit");
+  const mBase = boxMesh(0.56, 0.07, 0.36, metalMat("mesin_base", "#3a3f46"), "mesin_base");
   mBase.position.set(POS.mesin[0], 0.72 + 0.035, POS.mesin[2]); mesin.add(mBase);
   const mArm = boxMesh(0.5, 0.11, 0.16, metalMat("mesin_arm", "#2e3238"), "mesin_jahit_arm");
   mArm.position.set(POS.mesin[0], 0.96, POS.mesin[2]); mesin.add(mArm);
@@ -240,7 +240,7 @@ export function createMesinJahitkuBukanWarisanWorld(): StoryWorld {
   // Kardus 9: 3 tumpuk x 3 level tepi timur gang luar corridor
   const kardusList = [4.4, 5.05, 5.7].flatMap((z, i) =>
     [0, 1, 2].map((lvl) => createKardus({
-      id: `kardus_${i * 3 + lvl + 1}`, x: 2.9, z, stackLevel: lvl,
+      id: `kardus_${i * 3 + lvl + 1}`, x: 2.35, z, stackLevel: lvl,
       matKardus: kardusMat(), matLakban: lakbanMat(),
     })));
   const kardusSembilan = new THREE.Group(); kardusSembilan.name = "kardus_kesembilan";
