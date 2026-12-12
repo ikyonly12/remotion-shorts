@@ -6,6 +6,16 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-12 16:14 WIB — Builder Ep5 cap-jempol-yang-ditolak selesai 4b7498a
+
+- HEAD at writing: `4b7498a`
+
+- commits: 4b7498a ep5 posyandu pagi cap di buku bukan surat
+- files/areas: src/series/cap-jempol-yang-ditolak/ saja (15 file), Root integrator sudah registrasi CapJempolYangDitolak, paper tidak disentuh
+- locks: ep5-cap-jempol-yang-ditolak claim 30976bd, release setelah log ini
+- verification: qa_relasi PASS 3 scene 0 pelanggaran; penetration 0 violations 5 waived; face_probe 0; light 26 checked PASS; caption PASS; edit_list 0/0; preflight 44/49 sisa sistemik story_v6/variety/site/floor/prop_readability; voice v3 take1 75,14dtk WPS waiver; mix -14,20 LUFS; TOTAL 2326f
+- left/handoff: siap render shard20 setelah gate sistemik integrator beres, jangan render dari builder
+
 ## 2026-12-12 16:13 WIB — Ep4 telepon-bibi-malam-itu selesai build 0690355
 
 - HEAD at writing: `ee8d9c3`
