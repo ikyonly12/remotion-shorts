@@ -107,6 +107,20 @@ export const METERAN_PROP = {
       p.stroke([[hx + 9 * u, y], [hx + (i % 3 === 0 ? 20 : 15) * u, y]], 1.4 * u, "#22262c");
     }
     p.poly(rrect(hx + 6 * u, hy + 148 * u, hx + 24 * u, hy + 156 * u, 1 * u), "#8a8e96", 1.6 * u);
+    // GRIP KONTAK TANGAN (fix blind-rater: meteran melayang tanpa
+    // tangan — hand dot rig tertutup casing). Jari+tangan digambar
+    // DI ATAS casing: telapak di bawah, 4 jari melingkungi tepi
+    // bawah/kiri casing, jempol tepi kanan, tali pergelangan ke
+    // wrist (hx,hy). Kulit pembeli #d8a87e = outfit skin.
+    p.stroke([[hx - 16 * u, hy - 20 * u], [hx - 4 * u, hy - 34 * u], [hx + 6 * u, hy - 22 * u]], 3 * u, "#5d4126");
+    p.ell(hx - 2 * u, hy + 16 * u, 17 * u, 9 * u, "#d8a87e", 1.8 * u);
+    for (let i = 0; i < 4; i++) {
+      p.ell(hx + (-15 + i * 8) * u, hy + 9 * u, 4.6 * u, 8 * u, "#d8a87e", 1.6 * u);
+    }
+    p.ell(hx + 20 * u, hy - 4 * u, 5 * u, 10 * u, "#d8a87e", 1.6 * u);
+    // Tangan kedua two_hand_hold mencengkeram pita di bawah casing.
+    p.ell(hx + 15 * u, hy + 38 * u, 8 * u, 6 * u, "#d8a87e", 1.6 * u);
+    p.stroke([[hx + 8 * u, hy + 34 * u], [hx + 22 * u, hy + 34 * u]], 2.4 * u, "#b9855c");
   },
 };
 export const BUKU_PENA_PROP = {

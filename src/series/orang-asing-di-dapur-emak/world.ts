@@ -154,6 +154,60 @@ export function createOrangAsingDiDapurEmakWorld(): StoryWorld {
     bush.name = "semak_luar"; bush.position.set(1.1 + i * 0.55, 0.75, -2.5); bush.castShadow = true; set.add(bush);
   }
 
+  // Dressing dinding belakang (fix blind-rater: dinding krem polos):
+  // semua bertekstur, proud z=-1,48 di depan muka dinding -1,525
+  // (nol overlap collider dinding, nol koridor wajah — di belakang aktor).
+  const wainscot = boxMesh(7.2, 0.9, 0.04, weaveMat("anyaman_bawah", "#a8825a", "#7a5c3a"), "anyaman_dinding_bawah");
+  wainscot.position.set(0, 0.45, -1.48); set.add(wainscot);
+  const tikar = boxMesh(1.1, 1.4, 0.04, weaveMat("tikar_dinding", "#c8a86a", "#8a6a42"), "tikar_dinding");
+  tikar.position.set(-0.55, 1.85, -1.48); set.add(tikar);
+  const fotoFrame = boxMesh(0.62, 0.48, 0.04, woodMat("bingkai_foto", "#6a4a2c", "#42301a"), "bingkai_foto_keluarga");
+  fotoFrame.position.set(0.45, 2.05, -1.48); set.add(fotoFrame);
+  const fotoIsi = boxMesh(0.5, 0.36, 0.045, clothMat("foto_isi", "#7a9a8a", "#4a6a5c"), "foto_keluarga");
+  fotoIsi.position.set(0.45, 2.05, -1.475); set.add(fotoIsi);
+  for (let i = 0; i < 3; i++) {
+    const panci = new THREE.Mesh(new THREE.CylinderGeometry(0.14 - i * 0.02, 0.14 - i * 0.02, 0.035, 14), logamMat());
+    panci.name = `panci_gantung_${i}`; panci.rotation.x = Math.PI / 2;
+    panci.position.set(2.62 + i * 0.34, 2.15 - (i % 2) * 0.18, -1.46); panci.castShadow = true; set.add(panci);
+  }
+  for (let lvl = 0; lvl < 2; lvl++) {
+    const rak = boxMesh(1.05, 0.045, 0.26, woodMat(`rak${lvl}`, "#7a5a3a", "#4a3018"), `rak_dapur_${lvl}`);
+    rak.position.set(2.9, 1.18 + lvl * 0.42, -1.38); set.add(rak);
+    for (let i = 0; i < 3; i++) {
+      const piring = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.065, 0.025, 12),
+        clothMat(`piring${lvl}${i}`, i % 2 ? "#e8e2cc" : "#7a9ab8", i % 2 ? "#c8bfa4" : "#527a9c"));
+      piring.name = `piring_rak_${lvl}_${i}`;
+      piring.position.set(2.58 + i * 0.32, 1.215 + lvl * 0.42, -1.38); piring.castShadow = true; set.add(piring);
+    }
+  }
+  // Foreground pekarangan bertekstur (fix foreground coklat flat):
+  // batu pijakan support tanah + rumpun rumput, rendah di luar
+  // koridor wajah (y<0,35, z>=3,4 di depan kamera wide saja).
+  for (let i = 0; i < 5; i++) {
+    const batu = new THREE.Mesh(new THREE.CylinderGeometry(0.3 - (i % 2) * 0.06, 0.34 - (i % 2) * 0.06, 0.05, 9), stoneMat(`batu${i}`));
+    batu.name = `batu_pijakan_${i}`;
+    batu.position.set(-1.6 + i * 0.85, 0.025, 3.6 + (i % 2) * 0.55); batu.castShadow = true; batu.receiveShadow = true; set.add(batu);
+    const rumput = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), leafMat(`rumput${i}`));
+    rumput.name = `rumpun_rumput_${i}`; rumput.scale.set(1.3, 0.45, 1);
+    rumput.position.set(-1.15 + i * 0.85, 0.09, 4.35 - (i % 2) * 0.4); rumput.castShadow = true; set.add(rumput);
+  }
+  // Jemuran timur (ambient breakdown jemuran 3,9/3,8 kini riil):
+  // tiang bambu + tali + 3 kain bertekstur goyang halus (bukan shake).
+  const jemuran = new THREE.Group(); jemuran.name = "jemuran";
+  const jemuranKain: THREE.Mesh[] = [];
+  for (const jx of [3.25, 4.55]) {
+    const tiangJ = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 1.7, 7), weaveMat(`jemuran_tiang${jx}`, "#c8a86a", "#a8824a"));
+    tiangJ.name = "tiang_jemuran"; tiangJ.position.set(jx, 0.85, 3.8); tiangJ.castShadow = true; jemuran.add(tiangJ);
+  }
+  const taliJ = boxMesh(1.3, 0.015, 0.015, taliMat(), "tali_jemuran");
+  taliJ.position.set(3.9, 1.66, 3.8); jemuran.add(taliJ);
+  const kainCols: Array<[string, string]> = [["#3a8a8a", "#2a6a6a"], ["#e8e2cc", "#c8bfa4"], ["#b85c48", "#8a3c2c"]];
+  kainCols.forEach(([c1, c2], i) => {
+    const kain = boxMesh(0.36, 0.55, 0.02, clothMat(`kain_jemuran${i}`, c1, c2), `kain_jemuran_${i}`);
+    kain.position.set(3.52 + i * 0.4, 1.38, 3.8); jemuran.add(kain); jemuranKain.push(kain);
+  });
+  set.add(jemuran);
+
   const roof = roofMat();
   for (const s of [-1, 1]) {
     const slope = boxMesh(7.8, 0.08, 2.6, roof, "atap_rumah");
@@ -350,7 +404,9 @@ export function createOrangAsingDiDapurEmakWorld(): StoryWorld {
     tali.visible = true;
     kardus_ketujuh.visible = true;
     beams.visible = true;
-    sandal.visible = true;
+    // Ekor terisi: flap kardus ketujuh terangkat angin di S26.
+    flap.rotation.x = shotId === 26 ? -0.55 + 0.22 * Math.sin(((f - 2139) / 72) * Math.PI) : -0.55;
+    jemuranKain.forEach((k, i) => { k.rotation.x = 0.05 * Math.sin(t * 1.4 + i * 1.3); });
     pisang.visible = true;
 
     const lightAngle = cardLightAngle(sunDir, new THREE.Vector3());
@@ -362,7 +418,8 @@ export function createOrangAsingDiDapurEmakWorld(): StoryWorld {
     const show = (id: string) => {
       if (shot.subject === id) return true;
       if (shotId === 1 || shotId === 3) return ["laras", "pembeli"].includes(id);
-      if (shotId === 26) return id === "laras";
+      if (shotId === 26) return ["laras", "bu_wati", "pembeli"].includes(id);
+      if (shotId === 23) return ["laras", "bu_wati"].includes(id);
       if (shotId === 7) return id === "laras";
       if (shotId === 13 || shotId === 19 || shotId === 22) return ["laras", "bu_wati"].includes(id);
       if (shotId === 5) return ["laras", "pembeli"].includes(id);
@@ -370,9 +427,18 @@ export function createOrangAsingDiDapurEmakWorld(): StoryWorld {
       if (shotId === 24) return id === "laras";
       return false;
     };
+    // Sandal Mint NEMPEL KAKI pembeli (fix sandal lepas di lantai
+    // t3,6/72): grup mengikuti posisi pembeli shot ini (dapur/gang),
+    // hanya tampil saat pembeli di-stage — nol sandal yatim di lantai.
+    sandal.visible = shotId === 1 || shotId === 3 || shotId === 4 || shotId === 5 || shotId === 9 || shotId === 14 || shotId === 15 || shotId === 16 || shotId === 26; // = shot pembeli di-stage (show pembeli)
+    if (sandal.visible) {
+      const px = gang ? POS.pembeli_gang[0] : POS.pembeli[0];
+      const pz = gang ? POS.pembeli_gang[2] : POS.pembeli[2];
+      sandal.position.set(px + 1.53, 0, pz + 0.06 - 1.0);
+    }
     if (show("laras")) actors.push(mk("laras",
       gang ? POS.laras_gang[0] : POS.laras[0], gang ? POS.laras_gang[2] : POS.laras[2], OUTFIT_LARAS, {
-      steps: [{ afterSec: 0, pose: shotId === 1 ? "point" : shotId === 21 ? "arms_crossed" : "idle", expr: shotId === 1 || shotId === 21 ? "stern" : [6, 7, 12, 13].includes(shotId) || shotId >= 17 ? "nervous" : "neutral" }],
+      steps: [{ afterSec: 0, pose: shotId === 1 ? "point" : shotId === 21 ? "arms_crossed" : shotId === 26 ? "shrug" : "idle", expr: shotId === 1 || shotId === 21 ? "stern" : [6, 7, 12, 13].includes(shotId) || shotId >= 17 ? "nervous" : "neutral" }],
       prop: (shotId === 25 ? HP_PROP : gang ? null : TAS_PROP) as never, propHand: shotId === 25 ? "right" : "left",
       lip: lipSyncAt(t, WORDS, "laras"), facing: "front",
       mode: "stand", y: 0, groundY: 0, scale: 0.92,

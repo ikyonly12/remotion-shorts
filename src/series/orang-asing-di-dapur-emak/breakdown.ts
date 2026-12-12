@@ -26,7 +26,7 @@ export const LOCATIONS: LocationBible[] = [
       { id: "ember_sumur", role: "hero", kind: "prop", x: POS.ember[0], y: 0, z: POS.ember[2], radius: 0.12, height: 0.34, explicitColor: "#2a5a8a", shots: "always" },
       { id: "kardus_ketujuh", role: "hero", kind: "prop", x: POS.kardus[0], y: 0, z: POS.kardus[2], radius: 0.4, height: 1.35, explicitColor: "#b98d5a", shots: "always" },
       { id: "buku_posyandu", role: "hero", kind: "prop", x: POS.bu_wati[0], y: 0.9, z: POS.bu_wati[2], radius: 0.05, height: 0.3, explicitColor: "#2e6a4a", shots: "always" },
-      { id: "sandal_mint", role: "hero", kind: "prop", x: -1.55, y: 0, z: 1.0, radius: 0.16, height: 0.03, explicitColor: "#1c5fa8", shots: "always" },
+      { id: "sandal_mint", role: "hero", kind: "prop", x: -1.95, y: 0, z: 1.41, radius: 0.16, height: 0.03, explicitColor: "#1c5fa8", shots: [1, 3, 4, 5, 9, 14, 15, 16, 26] },
     ],
     ambientProps: [
       { id: "kasur_emak", role: "ambient", kind: "prop", x: POS.kasur[0], y: 0, z: POS.kasur[2], radius: 0.28, height: 0.35, explicitColor: "#7a5a6a" },

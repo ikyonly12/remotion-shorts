@@ -94,7 +94,10 @@ export const SHOTS: Ep7Shot[] = [
   { id: 20, a: 1552, b: 1679, light: "day", scene: "pekarangan_siang", subject: "bu_wati", size: "mcu", angleDeg: 35, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
   { id: 21, a: 1679, b: 1760, light: "day", scene: "pekarangan_siang", subject: "laras", size: "cu", angleDeg: -35, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
   { id: 22, a: 1760, b: 1831, light: "day", scene: "pekarangan_siang", subject: "laras", size: "medium", angleDeg: 30, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
-  { id: 23, a: 1831, b: 1937, light: "day", scene: "pekarangan_siang", subject: "bu_wati", size: "mcu", angleDeg: -25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
+  // Fix blind-rater 1 ronde: S23 two-shot Laras+Bu Wati subject laras
+  // (sama dgn S22) -> CUT di batas line L14->L15 legal Rule B, nol
+  // dissolve hantu ~t61; speaker Bu Wati + Laras satu frame.
+  { id: 23, a: 1831, b: 1937, light: "day", scene: "pekarangan_siang", subject: "laras", size: "medium", angleDeg: -25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
   { id: 24, a: 1937, b: 2021, light: "day", scene: "pekarangan_siang", subject: "laras", size: "medium", angleDeg: 35, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
   { id: 25, a: 2021, b: 2139, light: "day", scene: "pekarangan_siang", subject: "laras", size: "mcu", angleDeg: -30, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
   { id: 26, a: 2139, b: 2211, light: "day", scene: "pekarangan_siang", subject: "pekarangan", size: "wide", angleDeg: 25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
@@ -127,10 +130,10 @@ export function cameraFor(shotId: number, f: number): Cam {
   const u = clamp01((f - s.a) / Math.max(1, s.b - s.a));
   const creep = { push: 0.08, fovDelta: -0.5 };
   switch (shotId) {
-    case 1: // HOOK wide pekarangan siang: Laras masuk koridor, pembeli meteran di dapur
-      return driftCam(fullCam(corridorPerspectiveShot({ target: [-0.25, 0.95, 0.2], posOffset: [0.05, 0.8, 6.6], fov: 52 })), u, creep);
-    case 3: // wide dapur muka terbuka narator hari ketujuh, kardus tepi
-      return driftCam(fullCam({ pos: [0.6, 1.8, 7.0], look: [0.0, 0.9, 0.3], fov: 52 }), u, creep);
+    case 1: // HOOK wide: kamera lebih dekat+look naik, foreground tanah coklat menyusut
+      return driftCam(fullCam(corridorPerspectiveShot({ target: [-0.25, 1.05, 0.2], posOffset: [0.05, 0.65, 5.7], fov: 48 })), u, creep);
+    case 3: // wide dapur muka terbuka narator, reframing foreground sama
+      return driftCam(fullCam({ pos: [0.4, 1.7, 6.0], look: [0.0, 1.0, 0.3], fov: 48 }), u, creep);
     case 5: // two-shot punchline L3: pembeli+meteran grip+Laras satu frame (insert kosong dilarang)
       return driftCam(fullCam({ pos: [-0.3, 1.6, 4.6], look: [-0.25, 1.05, 0.2], fov: 48 }), u, creep);
     case 7: // medium pintu kamar lubang riil Laras mencari Emak
@@ -139,16 +142,27 @@ export function cameraFor(shotId: number, f: number): Cam {
       return driftCam(fullCam({ pos: [-1.05, 1.5, 3.3], look: [POS.emak[0], 1.0, POS.emak[2]], fov: 46 }), u, creep);
     case 6: // Laras mcu sisi berlawanan S5 (shot contrast >=30deg)
       return driftCam(fullCam({ pos: [0.6, 1.55, 3.2], look: [POS.laras[0], 1.3, POS.laras[2]], fov: 42 }), u, creep);
-    case 13: case 19: case 22: // medium gang Laras-Bu Wati/pembeli
+    case 13: case 19: // medium gang Laras-Bu Wati/pembeli
       return driftCam(fullCam({ pos: [-0.4, 1.65, 5.6], look: [-0.45, 1.05, 1.0], fov: 50 }), u, creep);
-    case 15: // two-shot L9 motif pembeli: pembeli gang+Laras, sumur latar (bukan insert sumur kosong)
-      return driftCam(fullCam({ pos: [-0.9, 1.65, 6.4], look: [-1.25, 1.05, 1.35], fov: 54 }), u, creep);
+    case 14: // L9 mcu pembeli dari TIMUR: ray ke wajah x=-1,64 di z2,3,
+      // palang sumur ujung timur x=-2,325 -> 0,68m di luar koridor wajah
+      return driftCam(fullCam({ pos: [-1.0, 1.5, 4.3], look: [POS.pembeli_gang[0], 1.32, POS.pembeli_gang[2]], fov: 44 }), u, creep);
+    case 16: // L10 uang muka cu pembeli dari TIMUR: ray x=-1,56 di z2,3,
+      // 0,76m dari ujung palang; tiang sumur x=-3,3 jauh di luar frame wajah
+      return driftCam(fullCam({ pos: [-1.15, 1.48, 3.3], look: [POS.pembeli_gang[0], 1.32, POS.pembeli_gang[2]], fov: 40 }), u, creep);
+    case 15: // two-shot L9 dari timur: ray wajah pembeli x=-1,53 di z2,3 (0,79m dari palang)
+      return driftCam(fullCam({ pos: [0.2, 1.65, 6.2], look: [-1.25, 1.05, 1.35], fov: 54 }), u, creep);
+    case 22: // medium gang dari barat (kontras vs two-shot S23 frontal)
+      return driftCam(fullCam({ pos: [-2.3, 1.65, 4.2], look: [-0.45, 1.1, 1.35], fov: 48 }), u, creep);
+    case 23: // two-shot L15 Bu Wati bicara + Laras reaksi, cut batas line
+      return driftCam(fullCam({ pos: [-0.05, 1.6, 5.4], look: [-0.05, 1.05, 1.35], fov: 50 }), u, creep);
     case 24: // L16 narator: Laras reaksi + kardus ketujuh tepi timur satu frame
       return orbitArcShot({ center: [1.0, 0, 1.7], radius: 6.2, height: 1.6, startDeg: -4, endDeg: 4, progress: u, fov: 54, lookYOffset: 1.0 });
     case 12: // OTS Bu Wati -> Laras minta maaf (eyeline lawan)
       return driftCam(fullCam(overShoulderShot({ anchor: POS.bu_wati, subject: POS.laras_gang, shoulderSide: 1, distBack: 1.6, height: 1.55, fov: 46 })), u, creep);
-    case 26: // freeze wide pekarangan siang sumur+kardus ketujuh (cutaway b-roll penutup)
-      return cutawayBrollShot({ center: [-0.2, 0.9, 0.8], radius: 6.8, height: 0.95, arcStartRad: -0.04, arcEndRad: 0.04, fov: 52, progress: u });
+    case 26: // ekor TERISI: arc lebih dekat/tinggi, trio reaksi + flap kardus
+      // ketujuh terangkat angin (world), foreground coklat menyusut
+      return cutawayBrollShot({ center: [0.0, 0.95, 1.0], radius: 5.6, height: 1.35, arcStartRad: -0.05, arcEndRad: 0.05, fov: 48, progress: u });
     default: {
       const gang = shotId >= 11;
       const base = s.subject === "emak" ? POS.emak
