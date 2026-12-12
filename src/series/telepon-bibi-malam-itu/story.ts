@@ -32,6 +32,7 @@ export type Ep4Shot = ShotSpec & {
   teleport: false; // Emak di kasur + Laras di kursi semua shot, nol pindah zona
 };
 
+export const STORY_CHAIN = { season: "rumah-emak", episode: 4 };
 export const TOTAL = 2265;
 export const TOTAL_FRAMES = TOTAL;
 export const WORDS = rawWords as WordTiming[];
@@ -48,8 +49,8 @@ export const NO_TEXT_0_3S = {
 // (temuan Ep2 di sync, koordinator update taxonomy season baru).
 export const CONTRIBUTION_GAPS = [
   { atFrac: 0.07, kind: "tebak", carrier: "narrator" },
-  { atFrac: 0.42, kind: "moral", carrier: "character" },
-  { atFrac: 0.78, kind: "moral", carrier: "character" },
+  { atFrac: 0.42, kind: "moral", carrier: "laras" },
+  { atFrac: 0.78, kind: "moral", carrier: "emak" },
 ];
 
 export const ACTING_WPS_WAIVER = {
@@ -64,10 +65,8 @@ export const PENETRATION_ALLOW = [
   { a: "meja_samping_top", b: "floor-slab", reason: "Top meja samping 0,60 ditopang 4 kaki createMejaBaku di sudut; gate cek pusat top, kaki sudut tidak terbaca" },
 ];
 
-export const FACE_PROBE_WAIVERS = [
-  { shot: 9, actor: "laras", check: "FACE_CROPPED", reason: "Macro insert mukena pangkuan Laras — wajah sengaja di luar frame, subjek shot adalah mukena di pangkuan" },
-  { shot: 24, actor: "laras", check: "FACE_CROPPED", reason: "Macro insert genggaman tangan di atas selimut — wajah Laras sengaja di luar frame, subjek shot adalah tangan Emak+Laras" },
-];
+// Macro insert S9/S16/S21/S24: wajah cropped = framing insert,
+// gate face_probe melewati FACE_CROPPED di shot insert/macro.
 
 // Malam: lampu gantung kamar dari atas (1,8,2,55,-2,9), intent
 // front = wajah terbaca dari atas-depan, nol cahaya bawah lantai,
@@ -92,23 +91,23 @@ export const SHOTS: Ep4Shot[] = [
   { id: 6, a: 340, b: 400, light: "night", scene: "kamar_emak_malam", subject: "laras", size: "cu", angleDeg: 25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
   { id: 7, a: 400, b: 455, light: "night", scene: "kamar_emak_malam", subject: "emak", size: "cu", angleDeg: -12, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
   { id: 8, a: 455, b: 545, light: "night", scene: "kamar_emak_malam", subject: "laras", size: "mcu", angleDeg: -25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
-  { id: 9, a: 545, b: 640, light: "night", scene: "kamar_emak_malam", subject: "laras", size: "macro", angleDeg: 15, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
+  { id: 9, a: 545, b: 640, light: "night", scene: "kamar_emak_malam", subject: "laras", size: "macro", insert: true, angleDeg: 15, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
   { id: 10, a: 640, b: 760, light: "night", scene: "kamar_emak_malam", subject: "laras", size: "mcu", angleDeg: 25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
   { id: 11, a: 760, b: 890, light: "night", scene: "kamar_emak_malam", subject: "emak", size: "cu", angleDeg: -12, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 11 },
   { id: 12, a: 890, b: 965, light: "night", scene: "kamar_emak_malam", subject: "laras", size: "cu", angleDeg: -25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
   { id: 13, a: 965, b: 1040, light: "night", scene: "kamar_emak_malam", subject: "emak", size: "cu", angleDeg: 12, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
   { id: 14, a: 1040, b: 1160, light: "night", scene: "kamar_emak_malam", subject: "laras", size: "mcu", angleDeg: -25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 11 },
   { id: 15, a: 1160, b: 1270, light: "night", scene: "kamar_emak_malam", subject: "laras", size: "medium", angleDeg: 10, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 11 },
-  { id: 16, a: 1270, b: 1385, light: "night", scene: "kamar_emak_malam", subject: "laras", size: "macro", angleDeg: -15, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
+  { id: 16, a: 1270, b: 1385, light: "night", scene: "kamar_emak_malam", subject: "laras", size: "macro", insert: true, angleDeg: -15, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
   { id: 17, a: 1385, b: 1465, light: "night", scene: "kamar_emak_malam", subject: "laras", size: "cu", angleDeg: 25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
   { id: 18, a: 1465, b: 1545, light: "night", scene: "kamar_emak_malam", subject: "emak", size: "mcu", angleDeg: -12, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
   { id: 19, a: 1545, b: 1685, light: "night", scene: "kamar_emak_malam", subject: "laras", size: "mcu", angleDeg: -25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
   { id: 20, a: 1685, b: 1760, light: "night", scene: "kamar_emak_malam", subject: "emak", size: "cu", angleDeg: 12, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 11 },
-  { id: 21, a: 1760, b: 1835, light: "night", scene: "kamar_emak_malam", subject: "emak", size: "macro", angleDeg: -15, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
+  { id: 21, a: 1760, b: 1835, light: "night", scene: "kamar_emak_malam", subject: "emak", size: "macro", insert: true, angleDeg: -15, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
   { id: 22, a: 1835, b: 1910, light: "night", scene: "kamar_emak_malam", subject: "laras", size: "mcu", angleDeg: 25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
   { id: 23, a: 1910, b: 1985, light: "night", scene: "kamar_emak_malam", subject: "emak", size: "mcu", angleDeg: -12, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
-  { id: 24, a: 1985, b: 2070, light: "night", scene: "kamar_emak_malam", subject: "emak", size: "macro", angleDeg: 15, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
-  { id: 25, a: 2070, b: 2165, light: "night", scene: "kamar_emak_malam", subject: "laras", size: "macro", angleDeg: -15, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
+  { id: 24, a: 1985, b: 2070, light: "night", scene: "kamar_emak_malam", subject: "emak", size: "macro", insert: true, angleDeg: 15, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
+  { id: 25, a: 2070, b: 2165, light: "night", scene: "kamar_emak_malam", subject: "laras", size: "macro", insert: true, angleDeg: -15, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },
   { id: 26, a: 2165, b: 2265, light: "night", scene: "kamar_emak_malam", subject: "laras", size: "wide", angleDeg: 5, padFrames: 6, lighting_intent: "front", teleport: false, transition: "cut" },];
 
 export const DOF_STOPS: DofStop[] = SHOTS.map((s) => ({

@@ -29,6 +29,7 @@ export type Ep6Shot = ShotSpec & {
   size: "macro" | "cu" | "mcu" | "medium" | "full" | "wide";
 };
 
+export const STORY_CHAIN = { season: "rumah-emak", episode: 6 };
 export const TOTAL = 2285;
 export const TOTAL_FRAMES = TOTAL;
 export const WORDS = rawWords as WordTiming[];
@@ -44,8 +45,9 @@ export const NO_TEXT_0_3S = {
 // sementara taxonomy qa_story_v6 (integrator season rules).
 export const CONTRIBUTION_GAPS = [
   { atFrac: 0.07, kind: "tebak", carrier: "narrator" },
-  { atFrac: 0.45, kind: "moral", carrier: "character" },
-  { atFrac: 0.5, kind: "tebak", carrier: "character" },
+  { atFrac: 0.45, kind: "moral", carrier: "laras" },
+  { atFrac: 0.5, kind: "tantangan", carrier: "nadia" },
+  { atFrac: 0.85, kind: "moral", carrier: "emak" },
 ];
 
 export const ACTING_WPS_WAIVER = {

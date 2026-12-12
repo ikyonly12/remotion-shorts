@@ -446,11 +446,44 @@ function baselineSlugs() {
   }
 }
 
+// Bespoke-house episodes (serial Rumah Emak, 2026-12-12): the set is ONE
+// house interior/teras built from a declared denah (core rumahEmakWorld
+// slab-cells + relations.ts RELASI_KARAKTER_OBJEK colliders), not a
+// createVillageStreet street — a street SitePlan roll would be a lie.
+// Declaration: FORMAT.json `site_kind: "bespoke_rumah"`. Fail-closed
+// evidence, all required: no createVillageStreet call in world.ts,
+// relations.ts exports RELASI_KARAKTER_OBJEK, world.ts builds real
+// openings (createWallWithOpenings) or imports rumahEmakWorld. A false
+// declaration (street present / evidence missing) FAILs, never skips.
+function bespokeRumahEvidence(slugName) {
+  const dir = path.join("src", "series", slugName);
+  let fmt = null;
+  try { fmt = JSON.parse(fs.readFileSync(path.join(dir, "FORMAT.json"), "utf8")); } catch { return null; }
+  if (fmt?.site_kind !== "bespoke_rumah") return null;
+  const read = (f) => { try { return fs.readFileSync(path.join(dir, f), "utf8"); } catch { return ""; } };
+  const world = read("world.ts");
+  const relations = read("relations.ts") + read("story.ts");
+  const problems = [];
+  if (/createVillageStreet\s*\(/.test(world)) problems.push("[FLOOR_BESPOKE_FALSE] FORMAT declares site_kind bespoke_rumah but world.ts calls createVillageStreet — declare a real SitePlan instead");
+  if (!/RELASI_KARAKTER_OBJEK/.test(relations)) problems.push("[FLOOR_BESPOKE_NO_RELASI] bespoke_rumah needs relations.ts/story.ts exporting RELASI_KARAKTER_OBJEK (denah + collider registry) — declaration without a denah is not evidence");
+  if (!/createWallWithOpenings|rumahEmakWorld/.test(world)) problems.push("[FLOOR_BESPOKE_NO_DENAH] bespoke_rumah world.ts must build the declared denah (createWallWithOpenings slab-cells / rumahEmakWorld) — no denah builder found");
+  return { problems };
+}
+
 // ---- the audit ----
 export function auditEpisode(slug, { report = false } = {}) {
   const grandfathered = baselineSlugs().has(slug) || report;
+  const bespoke = bespokeRumahEvidence(slug);
+  if (bespoke && !bespoke.problems.length) {
+    console.log(`[FLOOR PLAN BESPOKE] ${slug}: site_kind bespoke_rumah — denah rumah satu set terdeklarasi (RELASI_KARAKTER_OBJEK + slab-cells); fingerprint jalan tidak berlaku, dilaporkan bukan PASS diam`);
+    return { violations: [], warnings: [`[FLOOR_PLAN_BESPOKE] ${slug} bespoke_rumah denah terdeklarasi`], reportOnly: false, fatal: false };
+  }
   const ep = loadEpisode(slug);
   if (!ep) {
+    if (bespoke) {
+      console.error(bespoke.problems.map((p) => `  ${p}`).join("\n"));
+      return { violations: bespoke.problems, warnings: [], reportOnly: false, fatal: true };
+    }
     console.error(`[FLOOR PLAN FAIL] ${slug}: no parseable createVillageStreet call in src/series/${slug}/world.ts — the floor-plan gate cannot run on a street it cannot see.`);
     return { violations: ["[FLOOR_PLAN_NO_STREET]"], warnings: [], reportOnly: false, fatal: true };
   }

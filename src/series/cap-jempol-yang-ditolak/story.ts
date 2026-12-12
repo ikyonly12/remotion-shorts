@@ -32,6 +32,7 @@ export type Ep5Shot = ShotSpec & {
   size: "macro" | "cu" | "mcu" | "medium" | "full" | "wide";
 };
 
+export const STORY_CHAIN = { season: "rumah-emak", episode: 5 };
 export const TOTAL = 2326;
 export const TOTAL_FRAMES = TOTAL;
 export const WORDS = rawWords as WordTiming[];
@@ -47,10 +48,10 @@ export const NO_TEXT_0_3S = {
 // penutup. Carrier character taxonomy qa_story_v6 (integrator
 // menambah carrier season rumah-emak; character sah sementara).
 export const CONTRIBUTION_GAPS = [
-  { atFrac: 0.1, kind: "kepercayaan", carrier: "character" },
-  { atFrac: 0.28, kind: "tantangan", carrier: "character" },
-  { atFrac: 0.8, kind: "pengumuman", carrier: "character" },
-  { atFrac: 0.93, kind: "moral", carrier: "character" },
+  { atFrac: 0.1, kind: "percaya", carrier: "bu_wati" },
+  { atFrac: 0.5, kind: "percaya", carrier: "pak_rt" },
+  { atFrac: 0.8, kind: "tantangan", carrier: "pak_rt" },
+  { atFrac: 0.93, kind: "moral", carrier: "laras" },
 ];
 
 export const ACTING_WPS_WAIVER = {

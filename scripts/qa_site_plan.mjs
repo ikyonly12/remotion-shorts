@@ -447,6 +447,30 @@ function selfTest() {
   console.log("[SITE PLAN SELF-TEST PASS] typologies build, vary, and reject contradictory edge setups.");
 }
 
+// Bespoke-house episodes (serial Rumah Emak, 2026-12-12): the set is ONE
+// house interior/teras built from a declared denah (core rumahEmakWorld
+// slab-cells + relations.ts RELASI_KARAKTER_OBJEK colliders), not a
+// createVillageStreet street — a street SitePlan roll would be a lie.
+// Declaration: FORMAT.json `site_kind: "bespoke_rumah"`. Fail-closed
+// evidence, all required: no createVillageStreet call in world.ts,
+// relations.ts exports RELASI_KARAKTER_OBJEK, world.ts builds real
+// openings (createWallWithOpenings) or imports rumahEmakWorld. A false
+// declaration (street present / evidence missing) FAILs, never skips.
+function bespokeRumahEvidence(slugName) {
+  const dir = path.join("src", "series", slugName);
+  let fmt = null;
+  try { fmt = JSON.parse(fs.readFileSync(path.join(dir, "FORMAT.json"), "utf8")); } catch { return null; }
+  if (fmt?.site_kind !== "bespoke_rumah") return null;
+  const read = (f) => { try { return fs.readFileSync(path.join(dir, f), "utf8"); } catch { return ""; } };
+  const world = read("world.ts");
+  const relations = read("relations.ts") + read("story.ts");
+  const problems = [];
+  if (/createVillageStreet\s*\(/.test(world)) problems.push("[SITE_BESPOKE_FALSE] FORMAT declares site_kind bespoke_rumah but world.ts calls createVillageStreet — declare a real SitePlan instead");
+  if (!/RELASI_KARAKTER_OBJEK/.test(relations)) problems.push("[SITE_BESPOKE_NO_RELASI] bespoke_rumah needs relations.ts/story.ts exporting RELASI_KARAKTER_OBJEK (denah + collider registry) — declaration without a denah is not evidence");
+  if (!/createWallWithOpenings|rumahEmakWorld/.test(world)) problems.push("[SITE_BESPOKE_NO_DENAH] bespoke_rumah world.ts must build the declared denah (createWallWithOpenings slab-cells / rumahEmakWorld) — no denah builder found");
+  return { problems };
+}
+
 function auditEpisode(slugName) {
   const dir = path.join("src", "series", slugName);
   const grandfathered = baseline().has(slugName);
@@ -457,8 +481,14 @@ function auditEpisode(slugName) {
     console.error(`[SITE PLAN] ${slugName}: no world.ts`);
     process.exit(1);
   }
+  const bespoke = bespokeRumahEvidence(slugName);
+  if (bespoke && !bespoke.problems.length) {
+    console.log(`[SITE PLAN BESPOKE] ${slugName}: site_kind bespoke_rumah — denah rumah terdeklarasi (RELASI_KARAKTER_OBJEK + slab-cells), bukan street; dilaporkan, bukan PASS diam`);
+    return 0;
+  }
+  if (bespoke) problems.push(...bespoke.problems);
   if (!fs.existsSync(sitePath)) {
-    problems.push(`[SITE_PLAN_MISSING] ${dir}/site.ts not found — run: node scripts/plan_site.mjs --slug ${slugName} --brief "<lokasi/cerita>"`);
+    if (!bespoke) problems.push(`[SITE_PLAN_MISSING] ${dir}/site.ts not found — run: node scripts/plan_site.mjs --slug ${slugName} --brief "<lokasi/cerita>"`);
   } else {
     const sp = loadTs("src/core/sitePlan.ts");
     const mod = loadTs(sitePath);

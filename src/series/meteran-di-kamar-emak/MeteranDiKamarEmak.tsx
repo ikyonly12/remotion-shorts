@@ -24,6 +24,9 @@ function resolveShotProfile(): PbrQualityProfile {
   };
 }
 
+// NO_TEXT_0_3S: subtitle nol detik 0-3; lip-sync world tetap WORDS mentah.
+const WORDS_SUB = WORDS.filter((w) => w.s >= 3);
+
 export const MeteranDiKamarEmak: React.FC = () => (
   <ShortComposition
     shots={SHOTS}
@@ -36,7 +39,7 @@ export const MeteranDiKamarEmak: React.FC = () => (
     pbrProfile="midday_clear"
     resolveShotProfile={resolveShotProfile}
     subtitleStyle="editorial"
-    words={WORDS}
+    words={WORDS_SUB}
     audioSrc={mixAudio}
     watermark="@cerita.kampung"
     subtitleBottomPx={420}

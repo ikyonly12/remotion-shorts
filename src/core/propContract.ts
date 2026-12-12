@@ -301,17 +301,55 @@ export function validateAndSnapProps(
   // CLEARANCE against its carrier — the support check above already proves
   // it sits on the carrier; without the exemption an on-top prop could
   // never pass (S6b).
+  // Support ancestry: panci on kompor on counter — the panci/counter pair
+  // is the same physical stack as panci/kompor, not an overlap.
+  const byId = new Map(snapped.map((p) => [p.id, p]));
+  const supportAncestors = (p: PlacedPropSpec): Set<string> => {
+    const out = new Set<string>();
+    let cur: PlacedPropSpec | undefined = p;
+    while (cur?.support?.targetId && !out.has(cur.support.targetId)) {
+      out.add(cur.support.targetId);
+      cur = byId.get(cur.support.targetId);
+    }
+    return out;
+  };
   const isSupportedPair = (a: PlacedPropSpec, b: PlacedPropSpec): boolean =>
-    a.support?.targetId === b.id || b.support?.targetId === a.id;
+    supportAncestors(a).has(b.id) || supportAncestors(b).has(a.id);
+  // Vertical separation: props whose Y intervals do not overlap cannot
+  // collide in XZ either (wall shelf rak_bumbu y1.55 above meja_permak,
+  // held meteran y0.75 above kasur top 0.35). XZ-only clearance flagged
+  // every stacked/wall-mounted interior prop as an overlap.
+  const verticallySeparated = (a: PlacedPropSpec, b: PlacedPropSpec): boolean => {
+    const aBot = a.y ?? 0, aTop = aBot + (a.height ?? 0);
+    const bBot = b.y ?? 0, bTop = bBot + (b.height ?? 0);
+    // Strict air gap: a prop resting exactly on another top (gap 0)
+    // without a declared support relation is still a clearance failure.
+    return aBot >= bTop + 0.05 || bBot >= aTop + 0.05;
+  };
   for (let i = 0; i < snapped.length; i++) {
     for (let j = i + 1; j < snapped.length; j++) {
       const a = snapped[i];
       const b = snapped[j];
       const distXZ = Math.hypot(a.x - b.x, a.z - b.z);
       const reqDist = a.radius + b.radius + minClearance;
-      if (!isSupportedPair(a, b) && distXZ < reqDist) {
+      // Rectangular furniture: when BOTH props declare their real measured
+      // footprint, clearance is the AABB gap, not circle radii — a 1.5x0.6
+      // counter (radius 0.8) beside a 0.55x1.0 meja (radius 0.55) has a
+      // 0.62 m real gap but "overlaps" as circles. AABB pairs must keep a
+      // 0.02 m physical gap (no touching/penetration); circle-only pairs
+      // keep the street-spacing minClearance.
+      let clearanceFail = distXZ < reqDist;
+      let clearanceNote = `dist=${distXZ.toFixed(2)}m < required ${reqDist.toFixed(2)}m`;
+      if (a.actualFootprint && b.actualFootprint) {
+        const gapX = Math.abs(a.x - b.x) - (a.actualFootprint.width + b.actualFootprint.width) / 2;
+        const gapZ = Math.abs(a.z - b.z) - (a.actualFootprint.depth + b.actualFootprint.depth) / 2;
+        const aabbGap = gapX > 0 && gapZ > 0 ? Math.hypot(gapX, gapZ) : Math.max(gapX, gapZ);
+        clearanceFail = aabbGap < 0.02;
+        clearanceNote = `AABB gap=${aabbGap.toFixed(2)}m < required 0.02m (real footprints ${a.actualFootprint.width}x${a.actualFootprint.depth} vs ${b.actualFootprint.width}x${b.actualFootprint.depth})`;
+      }
+      if (!isSupportedPair(a, b) && !verticallySeparated(a, b) && clearanceFail) {
         violations.push(
-          `[CLEARANCE] '${a.id}' and '${b.id}' overlap in XZ (dist=${distXZ.toFixed(2)}m < required ${reqDist.toFixed(2)}m)`,
+          `[CLEARANCE] '${a.id}' and '${b.id}' overlap in XZ (${clearanceNote})`,
         );
       }
       if (camSpec && a.role === "hero" && b.role === "hero") {
@@ -319,8 +357,7 @@ export function validateAndSnapProps(
         // (a glass on-top-of its table) is SUPPOSED to share the support's
         // silhouette column — stacking is the definition of support, not a
         // visual merge. Only unrelated hero props must stay separated.
-        const isSupportPair = a.support?.targetId === b.id || b.support?.targetId === a.id;
-        if (isSupportPair) continue;
+        if (isSupportedPair(a, b)) continue;
         const pa = projectNdc([a.x, a.snappedY + (a.height ?? 1.2) * 0.65, a.z], camSpec);
         const pb = projectNdc([b.x, b.snappedY + (b.height ?? 1.2) * 0.65, b.z], camSpec);
         if (pa.inFront && pb.inFront && Math.abs(pa.x) < 0.95 && Math.abs(pb.x) < 0.95) {

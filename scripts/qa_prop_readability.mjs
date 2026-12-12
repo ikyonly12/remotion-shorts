@@ -138,6 +138,7 @@ import fs from "node:fs";
 import path from "node:path";
 import * as THREE from "three";
 import { loadTsModule } from "./qa_geometry.mjs";
+import { installHeadlessCC0Stub } from "./lib/headless_cc0_stub.mjs";
 
 const FLOAT_EPS = 0.03; // m — a resting part may sit <= 3 cm above its support (mesh rounding)
 const CONTRAST_MIN = 60; // RGB distance — a feature must differ from its body by >= 60
@@ -444,7 +445,9 @@ function describeMesh(r) {
 function findGroup(root, id) {
   let found = null;
   root.traverse((o) => {
-    if (found || !o.isGroup || !o.name) return;
+    // A named Mesh is a located prop too (panci_bubur cylinder, daster
+    // box): requiring a Group false-failed single-mesh hero props.
+    if (found || !(o.isGroup || o.isMesh) || !o.name) return;
     if (o.name === id || o.name === `sig_${id}`) found = o;
   });
   if (found) return found;
@@ -461,10 +464,10 @@ function collectCandidates(root, registry) {
   for (const { id, spec } of registry) {
     const group = findGroup(root, id);
     if (group) {
-      candidates.push({ id, kind: spec.kind, shape: spec.shape, group, source: "registered" });
+      candidates.push({ id, kind: spec.kind, shape: spec.shape, group, source: "registered", held2d: Boolean(spec.held2d) });
       seen.add(group);
     } else {
-      candidates.push({ id, kind: spec.kind, shape: spec.shape, group: null, source: "registered-unlocated" });
+      candidates.push({ id, kind: spec.kind, shape: spec.shape, group: null, source: "registered-unlocated", held2d: Boolean(spec.held2d) });
     }
   }
   const registeredIds = new Set(registry.map((r) => r.id));
@@ -539,7 +542,15 @@ function checkFeatures(c) {
   const failures = [];
   if (!c.group) return failures;
   const recs = meshRecords(c.group);
-  if (!recs.length) return [`[PROP_FEATURE] ${c.id}: group '${c.group.name || "(unnamed)"}' has no meshes — the prop is empty`];
+  if (!recs.length) {
+    // Headless CC0 stub: the GLB template is absent in Node by design
+    // (sandal Mint), the stub group is empty — unverifiable headless,
+    // not an empty prop in the render. Caller turns this into a WARN.
+    let stubbed = false;
+    c.group.traverse((o) => { if (o.name === "qa_headless_glb_stub") stubbed = true; });
+    if (stubbed) return [`[PROP_CC0_HEADLESS_STUB] ${c.id}: CC0 template absent headless, geometry unverifiable in Node — stills/render is the backstop`];
+    return [`[PROP_FEATURE] ${c.id}: group '${c.group.name || "(unnamed)"}' has no meshes — the prop is empty`];
+  }
   const body = bodyRec(recs);
   for (const feat of requiredFeatures(c.kind, c.shape)) {
     if (feat === "label") {
@@ -1243,7 +1254,16 @@ function checkEpisode(slug) {
     const builderName = Object.keys(worldMod).find((k) => /^create.*World$/.test(k) && typeof worldMod[k] === "function");
     if (!builderName) return [`[PROP_WORLD_UNBUILDABLE] ${slug}: no exported create*World builder in world.ts — cannot build the world to check props (fail-closed)`];
     const builder = worldMod[builderName];
-    const built = builder.length === 0 ? builder() : builder({ assets: { hdris: {}, pbr: {}, glbs: {} } });
+    // Headless: no GLB preload in Node, so CC0 templates (sandal Mint
+    // first) are undefined and placeCC0Model throws by design (C5).
+    // Stub ONLY for this build, restore strict behaviour after.
+    const restoreCC0 = installHeadlessCC0Stub();
+    let built;
+    try {
+      built = builder.length === 0 ? builder() : builder({ assets: { hdris: {}, pbr: {}, glbs: {} } });
+    } finally {
+      restoreCC0();
+    }
     world = built?.root ?? built;
     if (!world || !world.isGroup) return [`[PROP_WORLD_UNBUILDABLE] ${slug}: ${builderName}() did not return a world with .root — cannot check props (fail-closed)`];
   } catch (e) {
@@ -1284,7 +1304,9 @@ function checkEpisode(slug) {
   const waivedOut = [];
   for (const c of candidates) {
     if (c.source === "registered-unlocated") {
-      if (SHARED_BUILDER_KINDS.has(c.kind)) {
+      if (c.held2d) {
+        warnings.push(`[PROP_HELD2D] '${c.id}' (${c.kind}): held prop 2D welded di pergelangan (defineHeroProp held2d) — tidak ada grup 3D by design, dilaporkan bukan PASS diam`);
+      } else if (SHARED_BUILDER_KINDS.has(c.kind)) {
         warnings.push(`[PROP_UNLOCATED] (warn) '${c.id}' (${c.kind}): no built group named '${c.id}' — shared-builder prop, not statically checkable; stills checklist is the backstop.`);
       } else {
         failures.push(...checkUnlocated(c));
@@ -1294,7 +1316,10 @@ function checkEpisode(slug) {
     if (c.source === "unregistered") {
       failures.push(`[PROP_UNREGISTERED] '${c.id}' is built in the world but never declared via defineHeroProp — nothing can check its features, so an unreadable build ships silently (adu-sawer: the goat and the lion-cat were never declared). Declare it: defineHeroProp("${c.id}", { kind: "${c.kind}", shape: "...", colorHex: "#...", heightM: ... }).`);
     }
-    failures.push(...checkFeatures(c));
+    for (const f of checkFeatures(c)) {
+      if (f.startsWith("[PROP_CC0_HEADLESS_STUB]")) warnings.push(f);
+      else failures.push(f);
+    }
     failures.push(...checkFloating(c, worldRecs));
     failures.push(...checkHeroTexture(c)); // L-MUS-044
     failures.push(...checkOrganicBox(c)); // L-MUS-044

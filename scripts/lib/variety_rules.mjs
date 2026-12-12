@@ -29,7 +29,7 @@ export function buildHistory(root, cfg, { excludeSlug } = {}) {
       slug, channel: legacy.default_channel, order: i, legacy: true, date: "0000-00-00",
       format: meta.format ?? null, hook: meta.hook ?? null, ending: meta.ending ?? null,
       look: meta.look ?? null, world: meta.world ?? null,
-      narratorVoice: m?.narratorVoice ?? null, roles: m?.roles ?? [], roleVoices: m?.roleVoices ?? [], recurringRoles: [], metrics: m,
+      narratorVoice: m?.narratorVoice ?? null, roles: m?.roles ?? [], roleVoices: m?.roleVoices ?? [], recurringRoles: [], metrics: m, seriesId: null, seriesPart: null,
     });
   });
   const fresh = [];
@@ -45,7 +45,7 @@ export function buildHistory(root, cfg, { excludeSlug } = {}) {
         slug, channel: f.channel, legacy: false, date: f.date ?? "9999-99-99",
         format: f.format, hook: f.hook_type, ending: f.ending_type, look: f.look, world: f.world_domain,
         narratorVoice: f.narrator_voice ?? m?.narratorVoice ?? null, roles: m?.roles ?? [], roleVoices: m?.roleVoices ?? [],
-        recurringRoles: f.recurring_roles ?? [], metrics: m,
+        recurringRoles: f.recurring_roles ?? [], metrics: m, seriesId: f.series_id ?? null, seriesPart: f.series_part ?? null,
       });
     }
   }
@@ -162,6 +162,15 @@ export function evaluate(cfg, history, candidate, measured, waivers = {}) {
   // already covered by `series_part` (isSeriesPart above), not by this.
   const remakeOf = typeof candidate.remake_of === "string" && candidate.remake_of ? candidate.remake_of : null;
   const isRemakeSource = (h) => remakeOf !== null && h.slug === remakeOf;
+  // SERIAL season (2026-12-12, Rumah Emak): episodes declaring the same
+  // `series_id` in FORMAT.json are one serial — same narrator voice,
+  // hook type, look family and episode shape are deliberate continuity,
+  // not template repetition. Repeats against a SAME-series episode are
+  // reported as SERIES-EXEMPT warnings (never silent); repeats against
+  // any episode outside the series still FAIL exactly as before. A
+  // candidate without series_id gets no exemption.
+  const seriesId = typeof candidate.series_id === "string" && candidate.series_id ? candidate.series_id : null;
+  const isSameSeries = (h) => seriesId !== null && h.seriesId === seriesId;
 
   // 1. format window
   const win = fmt.legacy ? R.legacy_format_window : R.format_window;
@@ -173,6 +182,7 @@ export function evaluate(cfg, history, candidate, measured, waivers = {}) {
   if (!fmt.ending_types.includes(candidate.ending_type)) E("FORMAT_ENDING_MISMATCH", `ending "${candidate.ending_type}" is not valid for ${fmt.id} (${fmt.ending_types.join(", ")})`);
   const hookClash = recent(R.hook_window).find((h) => h.hook === candidate.hook_type);
   if (hookClash && isRemakeSource(hookClash)) warnings.push(`[HOOK_REPEAT REMAKE-EXEMPT] hook type ${candidate.hook_type} repeats the remade episode ${hookClash.slug} — deliberate continuity, not repetition`);
+  else if (hookClash && isSameSeries(hookClash)) warnings.push(`[HOOK_REPEAT SERIES-EXEMPT] hook type ${candidate.hook_type} repeats same-series episode ${hookClash.slug} (${seriesId}) — serial continuity, reported not silent`);
   else if (hookClash) E("HOOK_REPEAT", `hook type ${candidate.hook_type} already opened ${hookClash.slug}`);
   const endClash = recent(R.ending_window).find((h) => h.ending === candidate.ending_type);
   if (endClash && !isSeriesPart) E("ENDING_REPEAT", `ending type ${candidate.ending_type} already closed ${endClash.slug} (last ${R.ending_window})`);
@@ -181,6 +191,7 @@ export function evaluate(cfg, history, candidate, measured, waivers = {}) {
   if (!ch.looks.allowed.includes(candidate.look)) E("LOOK_NOT_FOR_CHANNEL", `look ${candidate.look} not allowed on ${ch.id} (${ch.looks.allowed.join(", ")})`);
   const lookClash = recent(R.look_window).find((h) => h.look === candidate.look);
   if (lookClash && isRemakeSource(lookClash)) warnings.push(`[LOOK_REPEAT REMAKE-EXEMPT] look ${candidate.look} repeats the remade episode ${lookClash.slug} — story-locked night look, deliberate continuity`);
+  else if (lookClash && isSameSeries(lookClash)) warnings.push(`[LOOK_REPEAT SERIES-EXEMPT] look ${candidate.look} repeats same-series episode ${lookClash.slug} (${seriesId}) — one house, one colour script per time of day, reported not silent`);
   else if (lookClash) E("LOOK_REPEAT", `look ${candidate.look} already used by ${lookClash.slug} inside the last ${R.look_window} episodes — the colour script must change`);
 
   // 4. world domain
@@ -193,6 +204,7 @@ export function evaluate(cfg, history, candidate, measured, waivers = {}) {
   if (narrated) {
     if (!ch.voice.narrator_pool.includes(candidate.narrator_voice)) E("NARRATOR_NOT_IN_POOL", `narrator ${candidate.narrator_voice} is not in ${ch.id}'s pool (${ch.voice.narrator_pool.join(", ")})`);
     if (prev && prev.narratorVoice && prev.narratorVoice === candidate.narrator_voice && isRemakeSource(prev)) warnings.push(`[NARRATOR_VOICE_REPEAT REMAKE-EXEMPT] narrator ${candidate.narrator_voice} repeats the remade episode ${prev.slug} — same story, same voice, deliberate continuity`);
+    else if (prev && prev.narratorVoice && prev.narratorVoice === candidate.narrator_voice && isSameSeries(prev)) warnings.push(`[NARRATOR_VOICE_REPEAT SERIES-EXEMPT] narrator ${candidate.narrator_voice} also narrated same-series ${prev.slug} (${seriesId}) — serial narrator continuity, reported not silent`);
     else if (prev && prev.narratorVoice && prev.narratorVoice === candidate.narrator_voice) E("NARRATOR_VOICE_REPEAT", `narrator ${candidate.narrator_voice} also narrated ${prev.slug}`);
   }
 
@@ -276,7 +288,8 @@ export function evaluate(cfg, history, candidate, measured, waivers = {}) {
       for (const h of list) {
         if (!h.metrics || !measured.shots || !h.metrics.shots) continue;
         const s = templateSimilarity(measured, h.metrics);
-        if (s.score >= failAt) E("TEMPLATE_TOO_SIMILAR", `${scope}: ${s.score.toFixed(2)} vs ${h.slug} (>= ${failAt}) — same template, different topic`);
+        if (s.score >= failAt && isSameSeries(h)) W("TEMPLATE_SIMILAR", `${scope}: ${s.score.toFixed(2)} vs same-series ${h.slug} (${seriesId}) — serial shape continuity, reported not silent; world/layout/novelty gates still block a templated set`);
+        else if (s.score >= failAt) E("TEMPLATE_TOO_SIMILAR", `${scope}: ${s.score.toFixed(2)} vs ${h.slug} (>= ${failAt}) — same template, different topic`);
         else if (s.score >= warnAt) W("TEMPLATE_SIMILAR", `${scope}: ${s.score.toFixed(2)} vs ${h.slug}`);
       }
     };

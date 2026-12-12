@@ -32,6 +32,11 @@ import { RombonganGelapSubuh, ROMBONGAN_GELAP_SUBUH_FRAMES } from "./series/romb
 import { RombonganGelapSubuhV2, ROMBONGAN_GELAP_SUBUH_V2_FRAMES } from "./series/rombongan-gelap-subuh-v2/RombonganGelapSubuhV2";
 import { BijiKurmaYangTumbuh, BIJI_KURMA_YANG_TUMBUH_FRAMES } from "./series/biji-kurma-yang-tumbuh/BijiKurmaYangTumbuh";
 import { AdiDituduhMaling, ADI_DITUDUH_MALING_FRAMES } from "./series/adi-dituduh-maling/AdiDituduhMaling";
+import { MeteranDiKamarEmak, METERAN_DI_KAMAR_EMAK_FRAMES } from "./series/meteran-di-kamar-emak/MeteranDiKamarEmak";
+import { AmplopDiMejaTeras, AMPLOP_DI_MEJA_TERAS_FRAMES } from "./series/amplop-di-meja-teras/AmplopDiMejaTeras";
+import { TeleponBibiMalamItu, TELEPON_BIBI_MALAM_ITU_FRAMES } from "./series/telepon-bibi-malam-itu/TeleponBibiMalamItu";
+import { CapJempolYangDitolak, CAP_JEMPOL_YANG_DITOLAK_FRAMES } from "./series/cap-jempol-yang-ditolak/CapJempolYangDitolak";
+import { ListrikRuangJahitMati, LISTRIK_RUANG_JAHIT_MATI_FRAMES } from "./series/listrik-ruang-jahit-mati/ListrikRuangJahitMati";
 import { TasbihYangBuram, TASBIH_YANG_BURAM_FRAMES } from "./series/tasbih-yang-buram/TasbihYangBuram";
 import { TawaranYangMenghina, TAWARAN_YANG_MENGHINA_FRAMES } from "./series/tawaran-yang-menghina/TawaranYangMenghina";
 import { SaksiYangDibungkam, SAKSI_YANG_DIBUNGKAM_FRAMES } from "./series/saksi-yang-dibungkam/SaksiYangDibungkam";
@@ -306,6 +311,46 @@ export const RemotionRoot: React.FC = () => {
 				id="BijiKurmaYangTumbuh"
 				component={BijiKurmaYangTumbuh}
 				durationInFrames={BIJI_KURMA_YANG_TUMBUH_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="MeteranDiKamarEmak"
+				component={MeteranDiKamarEmak}
+				durationInFrames={METERAN_DI_KAMAR_EMAK_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="AmplopDiMejaTeras"
+				component={AmplopDiMejaTeras}
+				durationInFrames={AMPLOP_DI_MEJA_TERAS_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="TeleponBibiMalamItu"
+				component={TeleponBibiMalamItu}
+				durationInFrames={TELEPON_BIBI_MALAM_ITU_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="CapJempolYangDitolak"
+				component={CapJempolYangDitolak}
+				durationInFrames={CAP_JEMPOL_YANG_DITOLAK_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="ListrikRuangJahitMati"
+				component={ListrikRuangJahitMati}
+				durationInFrames={LISTRIK_RUANG_JAHIT_MATI_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}

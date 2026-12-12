@@ -266,18 +266,32 @@ function parseShotCount(storySrc) {
 // later — the update() one is the runtime-effective window).
 function parseWorldGating(worldSrc) {
   const varToId = {};
-  for (const m of worldSrc.matchAll(/(\w+)\.name\s*=\s*"([^"]+)"/g)) {
+  // `<var>.name = "id"` and builder-result `<var>.group.name = "id"`.
+  for (const m of worldSrc.matchAll(/(\w+)(?:\.group)?\.name\s*=\s*"([^"]+)"/g)) {
+    varToId[m[1]] = m[2];
+  }
+  // Named-mesh builders: `const counter = boxMesh(..., "counter_dapur")`
+  // (name is the last string argument) and rumahEmakWorld furniture
+  // builders `const meja = createMejaBaku({ id: "meja_teras", ... })`.
+  for (const m of worldSrc.matchAll(/const\s+(\w+)\s*=\s*boxMesh\(([^;]*)\)\s*;/g)) {
+    const strings = [...m[2].matchAll(/"([^"]+)"/g)].map((x) => x[1]);
+    if (strings.length) varToId[m[1]] = strings[strings.length - 1];
+  }
+  for (const m of worldSrc.matchAll(/const\s+(\w+)\s*=\s*create(?:MejaBaku|KursiTeras|Kardus|Tikar|KasurEmak)\(\{[^}]*?\bid\s*:\s*"([^"]+)"/g)) {
     varToId[m[1]] = m[2];
   }
   const visibleByVar = {};
-  for (const m of worldSrc.matchAll(/(\w+)\.visible\s*=\s*([^;\n]+);/g)) {
+  // `<var>.visible = ...` and builder-result `<var>.group.visible = ...`.
+  for (const m of worldSrc.matchAll(/(\w+)(?:\.group)?\.visible\s*=\s*([^;\n]+);/g)) {
     visibleByVar[m[1]] = m[2].trim();
   }
   const definedProps = new Set();
-  for (const m of worldSrc.matchAll(/defineHeroProp\(\s*"([^"]+)"/g)) {
+  const held2dProps = new Set();
+  for (const m of worldSrc.matchAll(/defineHeroProp\(\s*"([^"]+)"\s*,\s*\{([^}]*)\}/g)) {
     definedProps.add(m[1]);
+    if (/held2d\s*:\s*true/.test(m[2])) held2dProps.add(m[1]);
   }
-  return { varToId, visibleByVar, definedProps };
+  return { varToId, visibleByVar, definedProps, held2dProps };
 }
 
 // ─── predicate grammar (fail-CLOSED: anything outside it is unparsable) ──────
@@ -511,7 +525,7 @@ export function checkGate({ breakdownSrc, worldSrc, storySrc }) {
   const details = [];
   const nShots = parseShotCount(storySrc);
   const props = parseProps(breakdownSrc);
-  const { varToId, visibleByVar } = parseWorldGating(worldSrc);
+  const { varToId, visibleByVar, held2dProps } = parseWorldGating(worldSrc);
   const idToVar = {};
   for (const [v, id] of Object.entries(varToId)) idToVar[id] = v;
 
@@ -521,6 +535,21 @@ export function checkGate({ breakdownSrc, worldSrc, storySrc }) {
     const hasRuntime = varName !== undefined && visibleByVar[varName] !== undefined;
     const runtimeExpr = hasRuntime ? visibleByVar[varName] : null;
 
+    if (varName === undefined && held2dProps.has(prop.id)) {
+      // Held 2D prop welded to the actor wrist (defineHeroProp held2d):
+      // there is no 3D group to gate; visibility follows the holding actor.
+      // Only an "always"/undeclared window is verifiable this way — a
+      // specific shot window would need runtime evidence, fail closed.
+      if (!decl.present || decl.always) {
+        details.push({ id: prop.id, role: prop.role, status: "pass", window: "held2d" });
+      } else {
+        errors.push(
+          `[PROP_GATED] ${prop.id}: held2d prop declares a specific shots window but has no 3D group/runtime gating to enforce it — declare "always" (visibility follows the holding actor) or gate it in world.ts.`,
+        );
+        details.push({ id: prop.id, role: prop.role, status: "held2d-window-unenforced" });
+      }
+      continue;
+    }
     if (varName === undefined) {
       warnings.push(
         `[PROP_GATING_UNKNOWN] ${prop.id}: no named group var in world.ts (placed in a loop / unnamed group?) — gating cannot be verified; give it a \`.name = "${prop.id}"\` so this gate can see it.`,
@@ -883,6 +912,51 @@ function runSelfTest() {
   check(
     "declared [15,30] + no runtime gating → [PROP_GATED]",
     r.errors.some((e) => e.includes("[PROP_GATED]") && e.includes("tasbih_tua")),
+    JSON.stringify(r.errors),
+  );
+
+  // 13. Named-mesh/builder-result forms (Rumah Emak): boxMesh name arg,
+  // createMejaBaku id + .group.visible, held2d defineHeroProp.
+  r = checkGate({
+    breakdownSrc: mkBreakdown([
+      { id: "counter_dapur", role: "hero", shots: "always" },
+      { id: "meja_teras", role: "hero", shots: "always" },
+      { id: "meteran_tanah", role: "hero", shots: "always" },
+    ]),
+    worldSrc: [
+      'const counter = boxMesh(1.5, 0.85, 0.6, mat, "counter_dapur"); counter.visible = true;',
+      'const meja = createMejaBaku({ id: "meja_teras", x: 0, z: 0 }); meja.group.visible = true;',
+      'defineHeroProp("meteran_tanah", { kind: "prop", held2d: true });',
+    ].join("\n"),
+    storySrc: story38,
+  });
+  check(
+    "boxMesh/createMejaBaku/held2d forms → PASS no unknown",
+    r.errors.length === 0 && r.warnings.length === 0,
+    JSON.stringify({ errors: r.errors, warnings: r.warnings }),
+  );
+
+  // 14. held2d with a specific window → FAIL (unenforceable).
+  r = checkGate({
+    breakdownSrc: mkBreakdown([{ id: "meteran_tanah", role: "hero", shots: [3, 4] }]),
+    worldSrc: 'defineHeroProp("meteran_tanah", { kind: "prop", held2d: true });',
+    storySrc: story38,
+  });
+  check(
+    "held2d specific window → [PROP_GATED] FAIL",
+    r.errors.some((e) => e.includes("[PROP_GATED]") && e.includes("meteran_tanah")),
+    JSON.stringify(r.errors),
+  );
+
+  // 15. boxMesh-named prop declared always but never gated → still FAIL.
+  r = checkGate({
+    breakdownSrc: mkBreakdown([{ id: "panci_bubur", role: "hero", shots: "always" }]),
+    worldSrc: 'const panci = boxMesh(0.3, 0.2, 0.3, mat, "panci_bubur");',
+    storySrc: story38,
+  });
+  check(
+    "boxMesh declared always, no visible → [PROP_GATED] FAIL",
+    r.errors.some((e) => e.includes("[PROP_GATED]") && e.includes("panci_bubur")),
     JSON.stringify(r.errors),
   );
 

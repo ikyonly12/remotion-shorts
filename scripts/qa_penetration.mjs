@@ -112,6 +112,18 @@ export function actorPenetration(actor, b) {
   if (b.max[1] <= actor.baseY + 0.5) return null; // seat / low prop contact
   const yOv = Math.min(actor.topY, b.max[1]) - Math.max(actor.baseY, b.min[1]);
   if (yOv <= 0.03) return null;
+  // Actor cards are oriented planes, not cylinders: front/back cards are
+  // wide in X and ~0.12 m deep in Z (side cards the reverse). A cylinder
+  // model flagged Laras standing 0.09 m in FRONT of a chair back as
+  // 0.20 m penetration. Unknown facing keeps the cylinder (fail-closed).
+  if (actor.facing === "front" || actor.facing === "back" || actor.facing === "side") {
+    const hx = actor.facing === "side" ? 0.06 : actor.r;
+    const hz = actor.facing === "side" ? actor.r : 0.06;
+    const ovX = Math.min(actor.x + hx, b.max[0]) - Math.max(actor.x - hx, b.min[0]);
+    const ovZ = Math.min(actor.z + hz, b.max[2]) - Math.max(actor.z - hz, b.min[2]);
+    if (ovX <= 0.02 || ovZ <= 0.02) return null;
+    return Math.min(ovX, ovZ);
+  }
   const cx = Math.max(b.min[0], Math.min(actor.x, b.max[0]));
   const cz = Math.max(b.min[2], Math.min(actor.z, b.max[2]));
   const dist = Math.hypot(actor.x - cx, actor.z - cz);
@@ -217,6 +229,16 @@ export function runSelfTest(log = console.log) {
   expect("sign nempel dinding (mount) -> PASS", solidPenetration(sign, wall), false);
   expect("aktor 0.5m dari tiang -> PASS",
     actorPenetration({ x: -3.18, z: -11.2, r: 0.32, baseY: 0, topY: 1.75 }, tiang), false);
+  // Oriented card: front card 0.09 m in front of a chair back = PASS,
+  // same card shifted into the back = FAIL, arm through hip plane = FAIL.
+  const chairBack = box("kursi_back", [-2.86, 0.45, -3.09], [-2.14, 0.95, -3.04], "kursi");
+  expect("kartu front 0,09m di depan sandaran kursi -> PASS",
+    actorPenetration({ x: -2.2, z: -2.95, r: 0.29, baseY: 0, topY: 1.61, facing: "front" }, chairBack), false);
+  expect("kartu front masuk sandaran kursi -> PEN_ACTOR",
+    actorPenetration({ x: -2.2, z: -3.06, r: 0.29, baseY: 0, topY: 1.61, facing: "front" }, chairBack), true);
+  const chairArm = box("kursi_arm", [-2.17, 0.63, -3.04], [-2.11, 0.67, -2.54], "kursi");
+  expect("armrest menembus bidang pinggul kartu front -> PEN_ACTOR",
+    actorPenetration({ x: -2.2, z: -2.95, r: 0.29, baseY: 0, topY: 1.61, facing: "front" }, chairArm), true);
   expect("kamera 0.5m dari dinding -> PASS", pointBoxDistance([0, 1.6, -6.425], dinding) < 0.35, false);
   expect("aktor berdiri tepat di atas slab -> PASS", groundViolation(0.12, 0.12), false);
   expect("segmen kamera sejajar dinding -> PASS",
@@ -275,8 +297,10 @@ function extractScene(ctx) {
     if (isActorCard) {
       const pos = o.getWorldPosition(new THREE.Vector3());
       const scale = Math.abs(o.getWorldScale(new THREE.Vector3()).x) || 1;
+      const actorKey = o.material.map.image.__actorKey ?? `actor#${o.id}`;
       actors.push({
-        key: o.material.map.image.__actorKey ?? `actor#${o.id}`,
+        key: actorKey,
+        facing: /(?:^|_)(front|back|side)(?:_|$)/.exec(actorKey)?.[1] ?? null,
         x: pos.x, z: pos.z, r: 0.32 * scale,
         baseY: pos.y, topY: pos.y + 1.75 * scale, scale,
       });
@@ -397,9 +421,13 @@ function runPenetrationInner(slug, { frames = 5, cc0Stubbed }) {
           } else if (b.min[1] > top + 0.05 && b.min[1] < top + 0.6 && s[1] <= 1.0 &&
             !/^(gh_street|yard_)/.test(b.label)) {
             // Floating only counts with no other support top just below it.
+            // Support = a box whose top meets this bottom AND whose XZ
+            // footprint overlaps this footprint (chair seat on 4 corner
+            // legs: centre-inside-legs never holds, overlap does).
             const supported = boxes.some((o) => o !== b && !isGroundSlab(o) &&
               Math.abs(o.max[1] - b.min[1]) < 0.05 &&
-              cx >= o.min[0] - 0.05 && cx <= o.max[0] + 0.05 && cz >= o.min[2] - 0.05 && cz <= o.max[2] + 0.05);
+              Math.min(b.max[0], o.max[0]) - Math.max(b.min[0], o.min[0]) > -0.005 &&
+              Math.min(b.max[2], o.max[2]) - Math.max(b.min[2], o.min[2]) > -0.005);
             if (!supported) {
               add("PEN_GROUND", `${b.label}@${centreKey(b)}`, "floor-slab",
                 `${fmtBox(b)} floating ${(b.min[1] - top).toFixed(2)} m above floor slab (top y=${top.toFixed(2)}), no support below`, shot.id);

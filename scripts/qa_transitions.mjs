@@ -110,6 +110,8 @@ function parseShots(txt) {
           id: numField(body, "id"),
           scene: strField(body, "scene"),
           subject: strField(body, "subject"),
+          size: strField(body, "size"),
+          insert: /insert:\s*true/.test(body) ? true : undefined,
           light: strField(body, "light"),
           timeJump: /timeJump:\s*true/.test(body) ? true : undefined,
           transition: strField(body, "transition"),
@@ -199,6 +201,19 @@ function selfTest(cam) {
   ]);
   assert.equal(bad.violations.length, 1, "undeclared location change with no dissolve must violate");
   assert.ok(bad.violations[0].includes("[TRANSITION_JUMP_CUT]"), "violation must carry the [TRANSITION_JUMP_CUT] tag");
+  // Insert exception: macro detail same scene hard-cuts in/out even when
+  // the subject label changes (edit_list demands hard cut both sides);
+  // insert across a scene change still dissolves.
+  const insertCut = cam.validateShotTransitions([
+    { id: 1, a: 0, b: 40, light: "night", scene: "kamar", subject: "emak", size: "macro", insert: true },
+    { id: 2, a: 40, b: 80, light: "night", scene: "kamar", subject: "laras", transition: "cut" },
+  ]);
+  assert.equal(insertCut.violations.length, 0, `insert exit hard cut same scene must pass, got ${insertCut.violations}`);
+  const insertScene = cam.validateShotTransitions([
+    { id: 1, a: 0, b: 40, light: "night", scene: "kamar", subject: "emak", size: "macro", insert: true },
+    { id: 2, a: 40, b: 80, light: "night", scene: "teras", subject: "laras", transition: "cut" },
+  ]);
+  assert.ok(insertScene.violations.some((v) => v.includes("[TRANSITION_JUMP_CUT]")), "insert across scene change hard cut must still violate");
   const good = cam.validateShotTransitions(shots);
   assert.equal(good.violations.length, 0, `declared dissolve + same-subject cut must pass, got ${good.violations}`);
   // Stage 5 (S10c): a dissolve over the 15f (0.5s) cap is a hard ghosting violation.

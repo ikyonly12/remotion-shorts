@@ -57,7 +57,7 @@ export const COLLIDERS: ColliderBox[] = [
   { id: "meja_kecil_emak", kind: "meja", topY: 0.72, min: [-2.925, 0, -2.275], max: [-2.075, 0.72, -1.725] },
   { id: "meja_permak", kind: "meja", topY: 0.72, min: [-4.125, 0, -3.1], max: [-3.575, 0.72, -2.1] },
   {
-    id: "kursi_dapur_emak", kind: "kursi", topY: 0.45, backDistM: 0.34, armrestLateralM: 0.36,
+    id: "kursi_dapur_emak", kind: "kursi", topY: 0.45, backDistM: 0.34,
     min: [-2.86, 0, -3.09], max: [-2.14, 0.95, -2.54],
   },
   {

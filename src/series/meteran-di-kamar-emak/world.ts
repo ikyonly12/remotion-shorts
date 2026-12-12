@@ -72,8 +72,8 @@ export function createMeteranWorld(): StoryWorld {
   const fxsPool: Fx[] = [];
   const assets: LoadedAssets = loadedPack?.assets ?? { hdris: {}, pbr: {}, glbs: {} };
 
-  defineHeroProp("meteran_jahit", { kind: "prop", shape: "flexible tailor measuring tape", colorHex: "#f2e8c8", heightM: 0.05, widthM: 0.3 });
-  defineHeroProp("meteran_tanah", { kind: "prop", shape: "yellow tape measure case with extended tape", colorHex: "#d8a028", heightM: 0.12, widthM: 0.14 });
+  defineHeroProp("meteran_jahit", { kind: "prop", held2d: true, shape: "flexible tailor measuring tape", colorHex: "#f2e8c8", heightM: 0.05, widthM: 0.3 });
+  defineHeroProp("meteran_tanah", { kind: "prop", held2d: true, shape: "yellow tape measure case with extended tape", colorHex: "#d8a028", heightM: 0.12, widthM: 0.14 });
   defineHeroProp("panci_bubur", { kind: "prop", shape: "porridge pot on stove", colorHex: "#8a8f96", heightM: 0.18, widthM: 0.32 });
   defineHeroProp("daster_permak", { kind: "prop", shape: "folded batik daster on sewing table", colorHex: "#a85c7a", heightM: 0.04, widthM: 0.36 });
   defineHeroProp("mesin_jahit", { kind: "prop", shape: "sewing machine on table", colorHex: "#3a3f44", heightM: 0.3, widthM: 0.42 });
@@ -102,8 +102,10 @@ export function createMeteranWorld(): StoryWorld {
     openings: [{ id: "jendela_dapur", kind: "jendela", cx: -3.7, w: 1.0, sillY: 1.1, h: 1.0 }],
   });
   set.add(belakang.group);
-  const barat = boxMesh(0.15, 3, 2.8, plasterMat("barat", "#dfd0b4"), "dinding_barat_dapur");
-  barat.position.set(-4.2, 1.5, -3.0); set.add(barat);
+  // Barat berhenti di muka dalam dinding belakang (z=-4,325): sudut L
+  // tanpa overlap volume (PEN_SOLID corner join).
+  const barat = boxMesh(0.15, 3, 2.725, plasterMat("barat", "#dfd0b4"), "dinding_barat_dapur");
+  barat.position.set(-4.2, 1.5, -2.9625); set.add(barat);
   // Partisi kamar x=-1.8: segmen utara/selatan + lintel, lubang pintu
   // riil z[-3.4,-2.5] h2.05 (persis collider relations.ts)
   const partisiMat = plasterMat("partisi", "#e2d2b2");
@@ -177,7 +179,7 @@ export function createMeteranWorld(): StoryWorld {
 
   // Kursi dapur + kursi kamar Emak sit_chair seat0.45
   const kursiDapur = createKursiTeras({
-    id: "kursi_dapur_emak", x: POS.emak_kursi_dapur[0], z: POS.emak_kursi_dapur[2],
+    id: "kursi_dapur_emak", x: POS.emak_kursi_dapur[0], z: POS.emak_kursi_dapur[2], armrests: false,
     matKayu: woodMat("kursi_kayu", "#8a6238", "#5d4126"),
     matAnyaman: weaveMat("kursi_anyaman", "#c8a86a", "#a8824a"),
   });
@@ -216,7 +218,7 @@ export function createMeteranWorld(): StoryWorld {
   const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.11, 0.28, 10), clothMat("pot", "#a85c40", "#7a3c28"));
   pot.name = "pot_dapur"; pot.position.set(-3.95, 0.14, -1.85); pot.castShadow = true; set.add(pot);
   const daun = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), leafMat("daun_pot"));
-  daun.name = "daun_pot"; daun.position.set(-3.95, 0.44, -1.85); daun.castShadow = true; set.add(daun);
+  daun.name = "daun_pot"; daun.position.set(-3.95, 0.5, -1.85); daun.castShadow = true; set.add(daun);
   const sandal = new THREE.Group(); sandal.name = "sandal_mint";
   for (let i = 0; i < 2; i++) {
     const fb = placeCC0Model(assets.glbs.flipflops, { targetHeight: 0.033 });
@@ -262,42 +264,68 @@ export function createMeteranWorld(): StoryWorld {
     beams.visible = true;
     sandal.visible = true;
     kardus.group.visible = true;
+    // Declared "always" set pieces: runtime enforcement for qa_prop_gated.
+    counter.visible = true;
+    kompor.visible = true;
+    panci.visible = true;
+    mejaEmak.group.visible = true;
+    mejaPermak.group.visible = true;
+    daster.visible = true;
+    mesinBase.visible = true;
+    kursiDapur.group.visible = true;
+    tongkat.visible = true;
+    kasur.visible = true;
+    rak.visible = true;
+    pot.visible = true;
 
     const pintu = shotId >= 14;
+    // Staging per-shot (pola Ep3): hanya aktor subjek/ensemble shot ini.
+    // Interior dapur sempit: stage semua aktor tiap shot = wajah
+    // non-subjek cropped/blocked di tepi frame (face_probe 189 viol).
+    const SHOW: Record<number, string[]> = {
+      1: ["hendra", "makelar"], 2: ["hendra"], 3: ["makelar"],
+      4: ["laras"], 5: [], 6: ["emak"], 7: ["laras"], 8: ["makelar"],
+      9: ["hendra"], 10: [], 11: ["laras"], 12: ["laras"], 13: ["bu_wati"],
+      14: ["laras", "hendra"], 15: ["hendra"], 16: ["laras"],
+      17: ["makelar"], 18: ["laras"], 19: ["hendra"], 20: ["emak"],
+      21: ["emak"], 22: ["makelar"], 23: ["hendra"], 24: ["emak"],
+      25: ["laras"], 26: [],
+    };
+    const show = (id: string) => (SHOW[shotId] ?? []).includes(id);
     const lightAngle = cardLightAngle(sunDir, new THREE.Vector3());
     const mk = createMakeHero({ t, shotStartSec: shot.a / FPS, fps: FPS, lightAngle });
     const actors: ActorPlace[] = [];
     const emakPos = pintu ? POS.emak_kursi_kamar : POS.emak_kursi_dapur;
-    actors.push(mk("emak", emakPos[0], emakPos[2], OUTFIT_EMAK, {
+    if (show("emak")) actors.push(mk("emak", emakPos[0], emakPos[2], OUTFIT_EMAK, {
       steps: [{ afterSec: 0, pose: "idle", expr: shotId === 6 ? "grin" : shotId >= 20 ? "smile" : "neutral" }],
       prop: pintu ? (METERAN_JAHIT_PROP as never) : (SENDOK_PROP as never), propHand: "right",
       lip: lipSyncAt(t, WORDS, "emak"), facing: "front",
       mode: "sit_chair", y: 0, groundY: 0, scale: 1,
     }));
     const larasPos = pintu ? POS.laras_pintu : POS.laras_kompor;
-    actors.push(mk("laras", larasPos[0], larasPos[2], OUTFIT_LARAS, {
+    if (show("laras")) actors.push(mk("laras", larasPos[0], larasPos[2], OUTFIT_LARAS, {
       steps: [{ afterSec: 0, pose: pintu ? "akimbo" : "idle", expr: shotId === 16 ? "stern" : shotId === 18 ? "pained" : "nervous" }],
       prop: pintu ? null : (SENDOK_PROP as never), propHand: "right",
       lip: lipSyncAt(t, WORDS, "laras"), facing: "front",
       mode: "stand", y: 0, groundY: 0, scale: 0.92,
     }));
     const makelarPos = pintu ? POS.makelar_pintu : POS.makelar_ukur;
-    actors.push(mk("makelar", makelarPos[0], makelarPos[2], OUTFIT_MAKELAR, {
-      steps: [{ afterSec: 0, pose: "two_hand_hold", expr: shotId === 22 ? "shock" : "neutral" }],
+    if (show("makelar")) actors.push(mk("makelar", makelarPos[0], makelarPos[2], OUTFIT_MAKELAR, {
+      steps: [{ afterSec: 0, pose: pintu ? "two_hand_hold" : "lean_work", expr: shotId === 22 ? "shock" : "neutral" }],
       prop: METERAN_TANAH_PROP as never, propHand: "both",
       lip: lipSyncAt(t, WORDS, "makelar"), facing: "front",
       mode: "stand", y: 0, groundY: 0, scale: 1,
     }));
     const hendraPos = pintu ? POS.hendra_pintu : POS.hendra_ambang;
-    actors.push(mk("hendra", hendraPos[0], hendraPos[2], OUTFIT_HENDRA, {
-      steps: [{ afterSec: 0, pose: shotId <= 2 ? "point" : "akimbo", expr: "stern" }],
+    if (show("hendra")) actors.push(mk("hendra", hendraPos[0], hendraPos[2], OUTFIT_HENDRA, {
+      steps: [{ afterSec: 0, pose: shotId <= 2 ? "point" : shotId >= 23 ? "arms_crossed" : "akimbo", expr: "stern" }],
       prop: null, propHand: "right",
       lip: lipSyncAt(t, WORDS, "hendra"), facing: "front",
       mode: "stand", y: 0, groundY: 0, scale: 1,
     }));
-    if (!pintu) {
+    if (show("bu_wati")) {
       actors.push(mk("bu_wati", POS.bu_wati_pintu[0], POS.bu_wati_pintu[2], OUTFIT_BU_WATI, {
-        steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
+        steps: [{ afterSec: 0, pose: shotId === 13 ? "gossip_whisper" : "idle", expr: "neutral" }],
         prop: null, propHand: "right",
         lip: lipSyncAt(t, WORDS, "bu_wati"), facing: "front",
         mode: "stand", y: 0, groundY: 0, scale: 0.95,

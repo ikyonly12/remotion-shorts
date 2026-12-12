@@ -30,6 +30,10 @@ export interface HeroPropSpec {
   heightM: number;
   /** Real-world width in metres (optional). */
   widthM?: number;
+  /** Held prop drawn 2D welded to the wrist (toon.ts HeldProp, v3.3
+   *  HANDHELD_2D_ONLY): there is deliberately NO 3D group in the world,
+   *  so geometry gates report it held2d instead of unlocated. */
+  held2d?: boolean;
 }
 
 const REGISTRY = new Map<string, HeroPropSpec>();

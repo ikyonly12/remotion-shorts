@@ -192,8 +192,12 @@ def check_v3_anti_laziness_gates(slug: str, ep_dir: str, lines_json: str, legacy
     if "cutaway" not in used_fams and "cutaway" not in story_src.lower():
         errors.append("[V3_CRAFT_HARD_GATE:CUTAWAY] Missing creative surprise Cutaway/B-roll shot (`cutawayBrollShot`) in story.ts!")
 
-    if "idleBreath" not in world_src:
-        errors.append("[V3_CRAFT_HARD_GATE:ZERO_STASIS] world.ts missing `idleBreath()` — listeners must never freeze dead!")
+    # idleBreath may live in world.ts directly OR come from createMakeHero
+    # (src/core/hero.ts applies idleBreath(t, seed) to every actor it
+    # builds, listeners included) — string presence in world.ts alone
+    # false-failed episodes on the hero path (meteran-di-kamar-emak).
+    if "idleBreath" not in world_src and "createMakeHero" not in world_src:
+        errors.append("[V3_CRAFT_HARD_GATE:ZERO_STASIS] world.ts missing `idleBreath()` (and no createMakeHero hero path) — listeners must never freeze dead!")
     acting_poses = set(re.findall(
         r"arms_crossed|lean_work|two_hand_hold|gossip_whisper|shrug|head_scratch|hands_up_shock|facepalm|laugh_bounce|peek_lean",
         world_src,

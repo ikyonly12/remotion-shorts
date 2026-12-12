@@ -1,1 +1,19 @@
-{"channel": "cerita.kampung", "date": "2026-12-12", "ending_type": "cliffhanger", "format": "micro_series_cliffhanger", "hook_type": "cold_dialogue", "look": "sodium_vapor_night", "narration": "narrator_vo", "narrator_voice": "id_male_doc", "recurring_roles": ["laras"], "series_id": "rumah-emak", "series_note": "Ep6 season RUMAH EMAK DIJUAL KAKAKKU — ruang jahit malam hujan listrik mati gembok gudang, komedi ember bocor Emak hafal bunyi, reversal Laras aku capek, cliffhanger pembeli besok. series_part 6 jalur resmi serial. Voice v3 take1 73,68dtk 158 kata WPS waiver, TOTAL 2285f 76,17dtk, 27 shot mean 2,82. Nol tulisan 0-3dtk, shake 0, caption 1-3 kata, celah voice L2 narator/L9 Laras/L10 Nadia. Relasi RELASI_KARAKTER_OBJEK gate blocking sit_chair mesin support meja ember lantai HP grip.", "series_part": 6, "site_kind": "bespoke_rumah", "slug": "listrik-ruang-jahit-mati", "world_domain": "street_kampung"}
+{
+ "channel": "cerita.kampung",
+ "date": "2026-12-12",
+ "ending_type": "cliffhanger",
+ "format": "micro_series_cliffhanger",
+ "hook_type": "cold_dialogue",
+ "look": "sodium_vapor_night",
+ "narration": "narrator_vo",
+ "narrator_voice": "id_male_doc",
+ "recurring_roles": [
+  "laras"
+ ],
+ "series_id": "rumah-emak",
+ "series_note": "Ep6 season RUMAH EMAK DIJUAL KAKAKKU — ruang jahit malam hujan listrik mati gembok gudang, komedi ember bocor Emak hafal bunyi, reversal Laras aku capek, cliffhanger pembeli besok. series_part 6 jalur resmi serial. Voice v3 take1 73,68dtk 158 kata WPS waiver, TOTAL 2285f 76,17dtk, 27 shot mean 2,82. Nol tulisan 0-3dtk, shake 0, caption 1-3 kata, celah voice L2 narator/L9 Laras/L10 Nadia. Relasi RELASI_KARAKTER_OBJEK gate blocking sit_chair mesin support meja ember lantai HP grip.",
+ "series_part": 6,
+ "site_kind": "bespoke_rumah",
+ "slug": "listrik-ruang-jahit-mati",
+ "world_domain": "street_kampung"
+}

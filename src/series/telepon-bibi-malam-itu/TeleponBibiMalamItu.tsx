@@ -9,6 +9,7 @@ import mixAudio from "./audio/mix.wav";
 // Nol overlay teks: hook 0-3 dtk gambar+suara, celah via voice.
 // Malam lampu kamar dari atas, lighting_intent front semua shot.
 export const TELEPON_BIBI_MALAM_ITU_FRAMES = TOTAL_FRAMES;
+const WORDS_SUB = WORDS.filter((w) => w.s >= 3); // nol tulisan 0-3 dtk; lip-sync WORDS mentah di world
 
 function resolveShotProfile(): PbrQualityProfile {
   const prof = synthesizeMoodRecipe({
@@ -35,7 +36,7 @@ export const TeleponBibiMalamItu: React.FC = () => (
     pbrProfile="midday_clear"
     resolveShotProfile={resolveShotProfile}
     subtitleStyle="editorial"
-    words={WORDS}
+    words={WORDS_SUB}
     audioSrc={mixAudio}
     watermark="@cerita.kampung"
     subtitleBottomPx={420}

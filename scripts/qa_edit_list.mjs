@@ -26,6 +26,11 @@
  *   angleDeg|camAngleDeg|azimuthDeg (camera azimuth, degrees),
  *   padFrames|visibilityPad|visPad (visibility pad around dissolves),
  *   teleport: true | teleports: ["adi", ...] (actor jumps at this cut),
+ *   teleport: false | teleports: [] (explicit: NO actor jumps at this edit),
+ *   zoneChange: true (declared zone/location change across this edit —
+ *     e.g. Emak pindah antar-zona lewat cross dissolve per naskah Rumah
+ *     Emak; legal ONLY when the subject changes, same-subject zoneChange
+ *     would double the actor mid-blend and FAILs),
  *   insert: true | kind: "insert" (readable insert shot).
  * Inserts are also INFERRED from `macroInsertShot(...)` inside a
  * `case N:` / `shotId === N` block of cameraFor — that is how Season C
@@ -144,7 +149,10 @@ export function parseStory(txt) {
             xfade: numField(body, "xfade"),
             angleDeg: numField(body, "angleDeg") ?? numField(body, "camAngleDeg") ?? numField(body, "azimuthDeg"),
             padFrames: numField(body, "padFrames") ?? numField(body, "visibilityPad") ?? numField(body, "visPad"),
-            teleport: boolField(body, "teleport") ?? (teleportsM && teleportsM[1].trim() ? true : undefined),
+            teleport: /\bteleport:\s*true/.test(body) ? true
+              : /\bteleport:\s*false/.test(body) ? false
+              : teleportsM ? Boolean(teleportsM[1].trim()) : undefined,
+            zoneChange: boolField(body, "zoneChange"),
             insert:
               boolField(body, "insert") ??
               (strField(body, "kind") === "insert" ? true : undefined) ??
@@ -284,11 +292,18 @@ export function validateEditList(shots, total, { smoothDefault = false } = {}) {
       }
     }
 
-    // Teleport only on hard cut / whip.
-    if (s.teleport) {
+    // Teleport only on hard cut / whip. A declared zoneChange (actors
+    // reposition between zones across a dissolve, subject changes) is
+    // the legal Rumah Emak pattern, not a teleport; teleport:false is
+    // an explicit "no actor jumps here" declaration. Only a shot with
+    // NEITHER declaration is unverifiable.
+    if (s.zoneChange) {
+      if (prev.subject && s.subject && prev.subject === s.subject)
+        fail("EDIT_ZONECHANGE_SAME_SUBJECT", `shot ${prev.id}->${s.id}: zoneChange declared but subject stays "${s.subject}" — the actor would double mid-blend; zone change needs a subject/location change or a hard cut`);
+    } else if (s.teleport) {
       if (t.kind === "dissolve")
-        fail("EDIT_TELEPORT_IN_DISSOLVE", `shot ${s.id}: teleport declared but incoming edit is a ${t.frames}f dissolve — teleport only on hard cut/whip, never mid-blend`);
-    } else teleportUndeclared++;
+        fail("EDIT_TELEPORT_IN_DISSOLVE", `shot ${s.id}: teleport declared but incoming edit is a ${t.frames}f dissolve — teleport only on hard cut/whip, never mid-blend (declared zone change with subject change = zoneChange: true)`);
+    } else if (s.teleport === undefined) teleportUndeclared++;
   });
 
   // Readable inserts: >=1s, hard cut on both sides.
@@ -311,7 +326,7 @@ export function validateEditList(shots, total, { smoothDefault = false } = {}) {
   if (padUndeclared > 0)
     warn("EDIT_PAD_UNDECLARED", `${padUndeclared} dissolve-side shot(s) declare no padFrames — ±${PAD_FRAMES}f visibility PAD unverifiable from story.ts (declare padFrames: ${PAD_FRAMES} once world visibility honours it; NOT a pass)`);
   if (teleportUndeclared > 0 && edits.some((e) => e.kind === "dissolve"))
-    warn("EDIT_TELEPORT_UNDECLARED", `no teleport declarations in SHOTS — actor jumps at dissolves unverifiable code-only (world.ts positions not parsed; declare teleport/teleports on the incoming shot; NOT a pass)`);
+    warn("EDIT_TELEPORT_UNDECLARED", `${teleportUndeclared} incoming shot(s) declare neither teleport/teleports nor zoneChange — actor jumps at dissolves unverifiable code-only (world.ts positions not parsed; declare teleport: false, teleport: true on cut/whip, or zoneChange: true on the incoming shot; NOT a pass)`);
 
   return { violations, warnings, edits };
 }
@@ -369,6 +384,16 @@ function selfTest() {
   // Teleport in dissolve FAIL; on cut PASS.
   assert.ok(has(validateEditList(base({ teleport: true }), 120), "EDIT_TELEPORT_IN_DISSOLVE"));
   assert.equal(validateEditList(base({ teleport: true, transition: "cut", dissolveFrames: undefined }), 120).violations.length, 0);
+  // teleport:false = declared none (no warn); zoneChange across dissolve
+  // with subject change PASSes; same-subject zoneChange FAILs; undeclared warns.
+  const noJump = validateEditList(base({ teleport: false }), 120);
+  assert.equal(noJump.violations.length, 0);
+  assert.ok(!noJump.warnings.some((w) => w.includes("[EDIT_TELEPORT_UNDECLARED]")), "teleport:false is a declaration, not undeclared");
+  const zone = validateEditList(base({ zoneChange: true }), 120);
+  assert.equal(zone.violations.length, 0, `zoneChange subject-change dissolve must PASS, got: ${zone.violations.join(" | ")}`);
+  assert.ok(!zone.warnings.some((w) => w.includes("[EDIT_TELEPORT_UNDECLARED]")));
+  assert.ok(has(validateEditList(base({ zoneChange: true, subject: "adi" }), 120), "EDIT_ZONECHANGE_SAME_SUBJECT"));
+  assert.ok(validateEditList(base({}), 120).warnings.some((w) => w.includes("[EDIT_TELEPORT_UNDECLARED]")), "no declaration still warns");
   // Insert: too short, dissolve in, dissolve out.
   const ins = (len, inT, outT) => [
     { id: 1, a: 0, b: 60, subject: "adi", padFrames: 6 },

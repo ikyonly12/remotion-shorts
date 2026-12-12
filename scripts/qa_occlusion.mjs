@@ -356,10 +356,20 @@ function balancedBlock(txt, openIdx) {
 // walk drift is not modelled). A card is 0.55 m wide x 1.75 m tall.
 function parseCrowdCards(worldTxt) {
   const cards = [];
-  const re = /\{\s*id:\s*"[^"]+",\s*x:\s*(-?[\d.]+),\s*z:\s*(-?[\d.]+)/g;
+  // A crowd literal is an ACTOR spec: { id, x, z, facing/armPose/expr/dance }.
+  // Furniture builder calls share the { id, x, z } prefix
+  // (createMejaBaku({ id: "meja_kecil_emak", x: -2.5, z: -2.0, w, d, topY }))
+  // and must NOT become 1.75 m crowd cards — Rumah Emak Ep2 interior failed
+  // 70 occlusion gates on invented dancers standing on the meja/kardus.
+  const re = /\{\s*id:\s*"([^"]+)"([^}]*)\}/g;
   let m;
   while ((m = re.exec(worldTxt)) !== null) {
-    cards.push({ id: `crowd_${cards.length}`, x: Number(m[1]), z: Number(m[2]) });
+    const body = m[2];
+    const xm = body.match(/\bx:\s*(-?[\d.]+)/);
+    const zm = body.match(/\bz:\s*(-?[\d.]+)/);
+    if (!xm || !zm) continue;
+    if (!/\b(facing|armPose|expr|dance|gender|outfit)\s*:/.test(body)) continue;
+    cards.push({ id: m[1], x: Number(xm[1]), z: Number(zm[1]) });
   }
   return cards;
 }

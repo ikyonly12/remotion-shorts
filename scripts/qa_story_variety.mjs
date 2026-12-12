@@ -166,6 +166,14 @@ function selfTest() {
   const cloneM = meas();
   const hClone = [past({ slug: "clone", format: "split_screen_ab", hook: "question", ending: "open_question", look: "sodium_vapor_night", world: "interior", narratorVoice: "id_male_young", metrics: { ...cloneM, narratorVoice: "id_male_smooth" }, roleVoices: cloneM.roleVoices, roles: cloneM.roles })];
   assert(tags(run(hClone, mk(), cloneM)).includes("TEMPLATE_TOO_SIMILAR"), "control TEMPLATE_TOO_SIMILAR did not fire");
+  // SERIAL season exemption: same series_id repeats hook/look/narrator/template
+  // as reported SERIES-EXEMPT; a different/no series still FAILs.
+  const hSer = [past({ slug: "s1", format: "split_screen_ab", hook: "result_first", ending: "open_question", look: "neon_nocturne", world: "interior", narratorVoice: "id_male_smooth", seriesId: "rumah-x" })];
+  const serRun = run(hSer, mk({ series_id: "rumah-x", series_part: 2 }));
+  assert(!tags(serRun).includes("HOOK_REPEAT") && !tags(serRun).includes("LOOK_REPEAT") && !tags(serRun).includes("NARRATOR_VOICE_REPEAT"), "same-series repeats must be exempt");
+  assert(warns(serRun).includes("SERIES-EXEMPT"), "series exemption must be reported, never silent");
+  assert(tags(run(hSer, mk({ series_id: "lain" }))).includes("HOOK_REPEAT"), "different series must still FAIL");
+  assert(tags(run(hSer, mk())).includes("HOOK_REPEAT"), "no series_id must not exempt");
   // validateDeclaration
   assert(validateDeclaration({ slug: "x" }).length >= 5, "declaration validator must flag missing fields");
   // allowedChoices never offers a blocked option

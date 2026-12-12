@@ -220,6 +220,28 @@ function loadStoryWords(storyPath) {
   }
 }
 
+// Strip // and /* */ comments so a comment mentioning mouthOverride/lip.key
+// can never satisfy the wiring check (Ep3 world.ts comment did exactly that).
+function stripComments(src) {
+  return src.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/.*$/gm, "$1");
+}
+
+// createMakeHero (src/core/hero.ts) encapsulates the mouthOverride + lip.key
+// cache-key wiring: worlds pass `lip: lipSyncAt(...)` per actor and hero.ts
+// turns opts.lip.mouth into mouthOverride and opts.lip.key into the Pool key.
+// Accept that path ONLY when hero.ts really contains both wirings (checked
+// here, fail-closed if core regresses) and the world actually calls
+// createMakeHero and passes a lip cue.
+function heroCoreLipWiring() {
+  try {
+    const hero = stripComments(fs.readFileSync(path.join(REPO, "src/core/hero.ts"), "utf8"));
+    return /mouthOverride\s*:\s*mouth/.test(hero)
+      && /opts\.lip\.mouth/.test(hero)
+      && /opts\.lip\.key/.test(hero)
+      && /_lip\$\{lipKey\}/.test(hero);
+  } catch { return false; }
+}
+
 function checkEpisode(dir) {
   const slug = path.basename(path.resolve(dir));
   const failures = [], warnings = [];
@@ -324,12 +346,15 @@ function checkEpisode(dir) {
   // and "narator" in older episodes, so match the prefix.
   const speakers = [...new Set(realWords.map((w) => w.speaker).filter(Boolean))].filter((s) => !/^narr?ator$/.test(s));
   if (fs.existsSync(worldPath)) {
-    const src = fs.readFileSync(worldPath, "utf8");
+    const src = stripComments(fs.readFileSync(worldPath, "utf8"));
     const hasCall = /speechLipAt\s*\(|lipSyncAt\s*\(/.test(src);
-    const hasOverride = src.includes("mouthOverride");
+    const viaMakeHero = /createMakeHero\s*\(/.test(src)
+      && /lip\s*:\s*(?:speechLipAt|lipSyncAt)\s*\(/.test(src)
+      && heroCoreLipWiring();
+    const hasOverride = src.includes("mouthOverride") || viaMakeHero;
     // Case-insensitive + optional-chaining: matches lipMbah.mouth, dimLip.mouth,
     // opts.lip?.mouth, lip.key / lipKey fragments in actor cache keys.
-    const hasMouthInKey = /lip[\w?]*\.mouth|lip\.key|lipkey/i.test(src);
+    const hasMouthInKey = /lip[\w?]*\.mouth|lip\.key|lipkey/i.test(src) || viaMakeHero;
     // Variable-speaker call, e.g. speechLipAt(t, WORDS, id) inside a shared
     // makeHero(id) helper (wrapped-audio-twin): covers a speaker when that
     // speaker id is passed to the helper as a literal somewhere in world.ts.
@@ -403,7 +428,7 @@ const SELF_TEST_WORLD_TS = `export function world(t: number, WORDS: any) {
 }
 `;
 
-function buildFixture(root, { lines, metaLines, words, bursts, dur }) {
+function buildFixture(root, { lines, metaLines, words, bursts, dur, worldTs }) {
   const vd = path.join(root, "voice");
   fs.mkdirSync(vd, { recursive: true });
   fs.writeFileSync(path.join(vd, "lines.json"), JSON.stringify({ direction_version: 2, lines }, null, 2));
@@ -412,7 +437,7 @@ function buildFixture(root, { lines, metaLines, words, bursts, dur }) {
   }
   fs.writeFileSync(path.join(vd, "words.json"), JSON.stringify(words, null, 2));
   writeWav16Mono(path.join(vd, "voice.wav"), 16000, dur, bursts);
-  fs.writeFileSync(path.join(root, "world.ts"), SELF_TEST_WORLD_TS);
+  fs.writeFileSync(path.join(root, "world.ts"), worldTs ?? SELF_TEST_WORLD_TS);
   return root;
 }
 
@@ -481,6 +506,32 @@ function selfTest() {
     const r3 = checkEpisode(toks);
     if (r3.failures.length) fails.push(`(iii) tagged token-count fixture must PASS, got FAIL: ${r3.failures.join("; ")}`);
     if (r3.warnings.some((w) => w.includes("lines.json has"))) fails.push(`(iii) tag tokens must not count toward the lines/words token comparison, got: ${r3.warnings.join("; ")}`);
+    // (iv) createMakeHero path: world passes lip cue, core hero.ts owns
+    // mouthOverride + lip.key — must PASS without those strings in world.ts.
+    const makeHero = buildFixture(path.join(base, "makehero"), {
+      lines: [{ text: "Halo." }],
+      metaLines: [{ line: 0, model: "eleven_multilingual_v2", tags: [] }],
+      words: [{ word: "Halo.", s: 0.2, e: 0.6, speaker: "spk" }],
+      bursts: [[0.2, 0.6, 0.5]],
+      dur: 0.9,
+      worldTs: 'export function world(t, WORDS) { const mk = createMakeHero({ t }); return mk("spk", 0, 0, {}, { lip: lipSyncAt(t, WORDS, "spk") }); }\n',
+    });
+    const r4 = checkEpisode(makeHero);
+    if (r4.failures.length) fails.push(`(iv) createMakeHero fixture must PASS, got FAIL: ${r4.failures.join("; ")}`);
+
+    // (v) Comment-only mouthOverride/lip.key must NOT satisfy wiring.
+    const commentOnly = buildFixture(path.join(base, "commentonly"), {
+      lines: [{ text: "Halo." }],
+      metaLines: [{ line: 0, model: "eleven_multilingual_v2", tags: [] }],
+      words: [{ word: "Halo.", s: 0.2, e: 0.6, speaker: "spk" }],
+      bursts: [[0.2, 0.6, 0.5]],
+      dur: 0.9,
+      worldTs: '// mouthOverride + lip.key cache key\nexport function world(t, WORDS) { return lipSyncAt(t, WORDS, "spk"); }\n',
+    });
+    const r5 = checkEpisode(commentOnly);
+    if (!r5.failures.some((f) => f.includes("mouthOverride"))) {
+      fails.push(`(v) comment-only wiring must FAIL mouthOverride, got: ${r5.failures.join("; ") || "no failures"}`);
+    }
   } finally {
     fs.rmSync(base, { recursive: true, force: true });
   }
@@ -489,7 +540,7 @@ function selfTest() {
     console.error(`[LIPSYNC SELF-TEST FAIL] ${fails.length} problem(s)`);
     process.exit(1);
   }
-  console.log("[LIPSYNC SELF-TEST PASS] tagged-gap vocalization passes with [LIPSYNC_TAG_GAP] warn, the same energetic gap without a tag still fails, and tag tokens are excluded from the lines/words token count.");
+  console.log("[LIPSYNC SELF-TEST PASS] tagged-gap vocalization passes with [LIPSYNC_TAG_GAP] warn, the same energetic gap without a tag still fails, tag tokens excluded from token count, createMakeHero lip path passes, comment-only mouthOverride fails.");
 }
 
 export function runCli(argv = process.argv.slice(2)) {

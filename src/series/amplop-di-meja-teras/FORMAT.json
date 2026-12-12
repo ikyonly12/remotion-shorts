@@ -1,1 +1,19 @@
-{"channel": "cerita.kampung", "date": "2026-12-12", "ending_type": "cliffhanger", "format": "micro_series_cliffhanger", "hook_type": "cold_dialogue", "look": "fresh_green_daylight", "narration": "narrator_vo", "narrator_voice": "id_male_doc", "recurring_roles": ["pak_rt"], "series_note": "Ep3 season RUMAH EMAK DIJUAL KAKAKKU — halaman siang, amplop uang pindah di meja teras topY 0,72, Nadia video call komedi, reversal panggilan Emak dari lubang pintu, amplop belum diambil belum ditolak, ancaman keluarga besar. series_part 3 jalur resmi serial. Voice v3 take1 70,23dtk 161 kata, TOTAL 2182f 72,73dtk, 26 shot mean 2,80. Nol tulisan 0-3dtk, shake 0, caption 1-3 kata, celah voice L2 Hendra/L6 Laras/L16 narator. Relasi RELASI_KARAKTER_OBJEK gate blocking.", "series_part": 3, "slug": "amplop-di-meja-teras", "world_domain": "street_kampung"}
+{
+ "channel": "cerita.kampung",
+ "date": "2026-12-12",
+ "ending_type": "cliffhanger",
+ "format": "micro_series_cliffhanger",
+ "hook_type": "cold_dialogue",
+ "look": "fresh_green_daylight",
+ "narration": "narrator_vo",
+ "narrator_voice": "id_male_doc",
+ "recurring_roles": [
+  "pak_rt"
+ ],
+ "series_note": "Ep3 season RUMAH EMAK DIJUAL KAKAKKU — halaman siang, amplop uang pindah di meja teras topY 0,72, Nadia video call komedi, reversal panggilan Emak dari lubang pintu, amplop belum diambil belum ditolak, ancaman keluarga besar. series_part 3 jalur resmi serial. Voice v3 take1 70,23dtk 161 kata, TOTAL 2182f 72,73dtk, 26 shot mean 2,80. Nol tulisan 0-3dtk, shake 0, caption 1-3 kata, celah voice L2 Hendra/L6 Laras/L16 narator. Relasi RELASI_KARAKTER_OBJEK gate blocking.",
+ "series_part": 3,
+ "slug": "amplop-di-meja-teras",
+ "world_domain": "street_kampung",
+ "series_id": "rumah-emak",
+ "site_kind": "bespoke_rumah"
+}

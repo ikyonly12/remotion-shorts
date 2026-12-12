@@ -335,7 +335,11 @@ function runFaceProbeInner({ slug, onlyShot = null, frames = 5, blockMax = 0.15,
   const violations = [];
   const warnings = [];
   const waive = (rec, check, msg) => {
-    const w = waivers.find((x) => x.valid && x.shot === rec.shot && x.actor === rec.actor && x.check === check);
+    // Waiver actor may be the base cast id ("laras") or the full pool
+    // key ("laras_front_sit_chair_..."): pool keys embed pose/lip/breath
+    // variants, so an exact-only match made base-id waivers dead letters
+    // (Ep4 macro waivers never fired). Base id matches its variants.
+    const w = waivers.find((x) => x.valid && x.shot === rec.shot && (x.actor === rec.actor || rec.actor.startsWith(`${x.actor}_`)) && x.check === check);
     if (!w) return false;
     w.used = true;
     warnings.push(`${msg} — WAIVED: ${w.reason}`);
@@ -354,7 +358,10 @@ function runFaceProbeInner({ slug, onlyShot = null, frames = 5, blockMax = 0.15,
           if (!rec.subject) warnings.push(`${msg} — not the frame's subject, warning only`);
           else if (!waive(rec, "FACE_BLOCKED", msg)) violations.push(msg);
         }
-        if (cFrac > cropMax && rec.subject) {
+        // Macro/insert shot: subject is the prop detail, actor face
+        // cropped out of frame is the framing, not a defect (edit_list
+        // insert). FACE_BLOCKED above still applies.
+        if (cFrac > cropMax && rec.subject && !(shot.insert === true || shot.size === "macro")) {
           const msg = `[FACE_CROPPED] shot ${rec.shot} f${rec.frame} ${rec.actor}: ${Math.round(cFrac * 100)}% of face outside the 9:16 frame`;
           if (!waive(rec, "FACE_CROPPED", msg)) violations.push(msg);
         }

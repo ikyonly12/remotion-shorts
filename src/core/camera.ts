@@ -48,6 +48,10 @@ export type ShotSpec = {
    * unchanged. Leave unset when the shot has no single main subject.
    */
   subject?: string;
+  /** Shot size label ("macro" = readable insert detail of the same scene). */
+  size?: string;
+  /** Readable insert (qa_edit_list: hard cut both sides, >=1s). */
+  insert?: boolean;
 };
 
 /** Rule B (user 2026-12-03 22:44 WIB) — per-cut transition declaration. */
@@ -227,6 +231,12 @@ export const smoothDissolveShots = (shots: ShotSpec[], defaultXfade = 8): ShotSp
 /** True when the boundary into `shot` (from `prev`) changes location or main subject. */
 export const isLocationOrSubjectChange = (prev: ShotSpec, shot: ShotSpec): boolean => {
   if (prev.scene !== undefined && shot.scene !== undefined && prev.scene !== shot.scene) return true;
+  // Readable insert exception (qa_edit_list EDIT_INSERT_*: hard cut both
+  // sides): a macro/insert detail of the SAME scene is a shot-size change
+  // on the same location, not a subject change — dissolving into/out of
+  // an insert doubles the prop. Scene change above still dissolves.
+  const isInsert = (s: ShotSpec) => s.insert === true || s.size === "macro";
+  if (isInsert(prev) || isInsert(shot)) return false;
   if (prev.subject !== undefined && shot.subject !== undefined && prev.subject !== shot.subject) return true;
   return false;
 };

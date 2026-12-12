@@ -76,9 +76,9 @@ export function createAmplopDiMejaTerasWorld(): StoryWorld {
   defineHeroProp("meja_teras", { kind: "prop", shape: "wooden terrace table top 0.72", colorHex: "#7a5a3a", heightM: 0.72, widthM: 1.1 });
   defineHeroProp("kursi_emak", { kind: "prop", shape: "rattan chair seat 0.45 inside near door", colorHex: "#a8825a", heightM: 0.95, widthM: 0.72 });
   defineHeroProp("kardus_ketiga", { kind: "prop", shape: "three cardboard boxes stacked at east edge", colorHex: "#b98d5a", heightM: 0.9, widthM: 0.55 });
-  defineHeroProp("tongkat_emak", { kind: "prop", shape: "wooden cane held by Emak tip on floor", colorHex: "#7a5426", heightM: 0.95, widthM: 0.05 });
-  defineHeroProp("daster_permak", { kind: "prop", shape: "folded batik daster with yellow sewing tape", colorHex: "#4a7a5a", heightM: 0.1, widthM: 0.3 });
-  defineHeroProp("hp_nadia", { kind: "prop", shape: "phone video call Nadia face on screen", colorHex: "#22262c", heightM: 0.16, widthM: 0.08 });
+  defineHeroProp("tongkat_emak", { kind: "prop", held2d: true, shape: "wooden cane held by Emak tip on floor", colorHex: "#7a5426", heightM: 0.95, widthM: 0.05 });
+  defineHeroProp("daster_permak", { kind: "prop", held2d: true, shape: "folded batik daster with yellow sewing tape", colorHex: "#4a7a5a", heightM: 0.1, widthM: 0.3 });
+  defineHeroProp("hp_nadia", { kind: "prop", held2d: true, shape: "phone video call Nadia face on screen", colorHex: "#22262c", heightM: 0.16, widthM: 0.08 });
   defineHeroProp("sandal_mint", { kind: "sandal", shape: "blue Mint rubber flip-flops", colorHex: "#1c5fa8", heightM: 0.03, widthM: 0.24 });
 
   const sky = createSkyRig(root, { shadowRange: 28, withClouds: true });
@@ -180,7 +180,9 @@ export function createAmplopDiMejaTerasWorld(): StoryWorld {
     createKardus({ id: "kardus_2", x: 2.65, z: 2.65, matKardus: kardusMat(), matLakban: lakbanMat() }),
     createKardus({ id: "kardus_3", x: 2.65, z: 2.0, stackLevel: 1, matKardus: kardusMat(), matLakban: lakbanMat() }),
   ];
-  kardusList.forEach((k) => set.add(k.group));
+  const kardusKetiga = new THREE.Group(); kardusKetiga.name = "kardus_ketiga";
+  kardusList.forEach((k) => kardusKetiga.add(k.group));
+  set.add(kardusKetiga);
 
   // Dressing siang: pot toga barat, pohon, pagar, jemuran daster
   for (let i = 0; i < 4; i++) {
@@ -251,6 +253,7 @@ export function createAmplopDiMejaTerasWorld(): StoryWorld {
     amplopMeja.visible = shotId >= 8;
     meja.group.visible = true;
     kursi.group.visible = true;
+    kardusKetiga.visible = true;
     kardusList.forEach((k) => { k.group.visible = true; });
     beams.visible = true;
     sandal.visible = true;

@@ -9,6 +9,7 @@ import mixAudio from "./audio/mix.wav";
 // audio/mix.wav hybrid_mix -14.2 LUFS. Nol overlay teks f0-90,
 // celah via VOICE. Malam hujan sodium jendela + lampu HP grip.
 export const LISTRIK_RUANG_JAHIT_MATI_FRAMES = TOTAL_FRAMES;
+const WORDS_SUB = WORDS.filter((w) => w.s >= 3); // nol tulisan 0-3 dtk
 
 function resolveShotProfile(): PbrQualityProfile {
   const prof = synthesizeMoodRecipe({
@@ -35,7 +36,7 @@ export const ListrikRuangJahitMati: React.FC = () => (
     pbrProfile="midday_clear"
     resolveShotProfile={resolveShotProfile}
     subtitleStyle="editorial"
-    words={WORDS}
+    words={WORDS_SUB}
     audioSrc={mixAudio}
     watermark="@cerita.kampung"
     subtitleBottomPx={420}

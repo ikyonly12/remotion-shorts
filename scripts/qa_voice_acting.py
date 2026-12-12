@@ -41,6 +41,15 @@ Measured from words.json timing (reliable) and voice.wav pitch (advisory only):
   No reason = ignored (still FAILs); a waiver on an episode whose spread already passes
   warns as unused. The spread threshold itself is never changed.
 
+  [ACTING_NO_VOCALIZATION] waiver (same precedent, 2026-12-12, meteran-di-kamar-emak):
+  an episode may declare `export const ACTING_NO_VOCALIZATION_WAIVER = { reason: "..." }`
+  in its own story.ts. A valid waiver excuses ONLY the untagged high-emotion lines it
+  names in the reason (e.g. a minor v2 deadpan punchline where a v3 tag would break the
+  joke and take-1-only forbids a retake) and is reported per line as
+  [ACTING_NO_VOCALIZATION WAIVED] with the reason — never a silent PASS. No reason =
+  ignored (still FAILs); a waiver with no untagged high-emotion line warns as unused.
+  The energy/emotion thresholds themselves are never changed for one episode.
+
   python scripts/qa_voice_acting.py <slug>                 # gate a v2 episode (exit 1 on any error)
   python scripts/qa_voice_acting.py <slug> --report        # same, never fails (diagnostic)
   python scripts/qa_voice_acting.py --legacy-report        # measure every pre-v2 episode (old moods mapped), never fails
@@ -202,6 +211,11 @@ def load_flat_emotion_waiver(story_path: pathlib.Path) -> tuple[str | None, bool
     return _load_waiver(story_path, "ACTING_FLAT_EMOTION_WAIVER")
 
 
+def load_no_vocalization_waiver(story_path: pathlib.Path) -> tuple[str | None, bool]:
+    """Read the per-episode [ACTING_NO_VOCALIZATION] waiver from the episode's own story.ts."""
+    return _load_waiver(story_path, "ACTING_NO_VOCALIZATION_WAIVER")
+
+
 def evaluate(voice_dir: pathlib.Path, *, legacy: bool = False, f0: bool = True, dcfg: dict | None = None,
              no_voc_report_only: bool = False) -> tuple[list[str], list[str], dict]:
     dcfg = dcfg or VD.load_config()
@@ -236,10 +250,12 @@ def evaluate(voice_dir: pathlib.Path, *, legacy: bool = False, f0: bool = True, 
     # per-episode waivers (loaded below for v2; legacy mode has none, so these stay unset)
     gap_waiver_reason, gap_waiver_declared = None, False
     flat_waiver_reason, flat_waiver_declared = None, False
+    no_voc_waiver_reason, no_voc_waiver_declared = None, False
     if not legacy:
         waiver_reason, waiver_declared = load_wps_waiver(voice_dir.parent / "story.ts")
         gap_waiver_reason, gap_waiver_declared = load_gap_waiver(voice_dir.parent / "story.ts")
         flat_waiver_reason, flat_waiver_declared = load_flat_emotion_waiver(voice_dir.parent / "story.ts")
+        no_voc_waiver_reason, no_voc_waiver_declared = load_no_vocalization_waiver(voice_dir.parent / "story.ts")
         if wps > g["wps_max"]:
             errors.append(f"[ACTING_WPS] {wps:.2f} words/s > {g['wps_max']} — rushed. Shorten the text or add pauses; the compiler already caps speed at {dcfg['limits']['speed_max']}")
         if wps < g["wps_min"]:
@@ -311,8 +327,19 @@ def evaluate(voice_dir: pathlib.Path, *, legacy: bool = False, f0: bool = True, 
             if needs and not VD.vocalization_tags(ln["text"], dcfg):
                 msg = (f"[ACTING_NO_VOCALIZATION] line #{i} ({ln.get('speaker')}, {ln.get('emotion')} e{energy}): high-emotion line "
                        f"has no vocalization tag — add e.g. [laughs]/[sighs]/[excited] on a v3 line (model eleven_v3), or lower the energy")
-                (warns if no_voc_report_only else errors).append(msg)
+                if no_voc_report_only:
+                    warns.append(msg)
+                elif no_voc_waiver_reason:
+                    warns.append(f"[ACTING_NO_VOCALIZATION WAIVED] line #{i} ({ln.get('speaker')}, {ln.get('emotion')} e{energy}) — {no_voc_waiver_reason}")
+                    stats["no_vocalization_waived"] = True
+                    stats["no_vocalization_waiver_reason"] = no_voc_waiver_reason
+                else:
+                    if no_voc_waiver_declared:
+                        warns.append("[ACTING_NO_VOCALIZATION] ACTING_NO_VOCALIZATION_WAIVER declared in story.ts without a reason — ignored (a waiver without a reason is not auditable)")
+                    errors.append(msg)
         stats["tagged_lines"] = n_tagged
+        if no_voc_waiver_reason and not stats.get("no_vocalization_waived"):
+            warns.append("[ACTING_NO_VOCALIZATION] waiver declared in story.ts but no untagged high-emotion line — waiver unused")
 
     # emotion tempo spread — narrator (v2: declared emotion; legacy: mapped from the old mood label)
     def emo_of(sg):
@@ -655,6 +682,18 @@ def self_test() -> int:
             # pre-gate episodes are report-only for this check only
             e, w, _ = evaluate(build(d7, no_tag, TD.fake_fetch_factory()), no_voc_report_only=True)
             assert "[ACTING_NO_VOCALIZATION]" not in tags(e) and "[ACTING_NO_VOCALIZATION]" in tags(w), "report-only must warn, not fail"
+            # waiver beralasan: WAIVED dilaporkan, bukan PASS diam; tanpa alasan tetap FAIL
+            (pathlib.Path(d7) / "story.ts").write_text(
+                'export const ACTING_NO_VOCALIZATION_WAIVER = { reason: "line minor v2 deadpan, tag v3 merusak punchline, take-1 only" };\n', encoding="utf-8")
+            e, w, st = evaluate(build(d7, no_tag, TD.fake_fetch_factory()))
+            assert "[ACTING_NO_VOCALIZATION]" not in tags(e), f"waived line must not fail, got {e}"
+            assert any("[ACTING_NO_VOCALIZATION WAIVED]" in x for x in w), f"waiver must be reported WAIVED, got {w}"
+            assert st.get("no_vocalization_waived") is True, st
+            (pathlib.Path(d7) / "story.ts").write_text(
+                'export const ACTING_NO_VOCALIZATION_WAIVER = { reason: "" };\n', encoding="utf-8")
+            e, w, _ = evaluate(build(d7, no_tag, TD.fake_fetch_factory()))
+            assert "[ACTING_NO_VOCALIZATION]" in tags(e), "waiver tanpa alasan harus tetap FAIL"
+            (pathlib.Path(d7) / "story.ts").unlink()
 
             # [ACTING_GAP] listens (L174): a 1.2 s word gap filled with audible tag audio is not dead air;
             # the same gap with true silence still fails.

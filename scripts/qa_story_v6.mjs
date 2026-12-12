@@ -66,7 +66,11 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CARRIERS = ["narrator", "adi", "kang_udin", "bu_ratna", "pak_rt", "warga", "character", "visual"];
+// Carrier taxonomy v5: Season C (adi/kang_udin/bu_ratna) + Rumah Emak
+// (laras=dilema moral, emak=pilihan hati, hendra=tantangan,
+// bu_wati=kepercayaan, nadia=suara anak muda). "character" stays as the
+// generic fallback; a named carrier is preferred when the script names one.
+const CARRIERS = ["narrator", "adi", "kang_udin", "bu_ratna", "pak_rt", "warga", "character", "visual", "laras", "emak", "hendra", "bu_wati", "nadia"];
 const KINDS = ["spot", "pilih", "tebak", "teori", "moral", "percaya", "tantangan"];
 
 const stripComments = (src) =>
@@ -260,8 +264,35 @@ function selfTest() {
   });
   const finale = checkEpisode({ slug: "bukti-di-depan-warga", root: tmp, rules });
   if (finale.code !== 0) throw new Error(`self-test: finale amount slip must PASS, got:\n${finale.fails.join("\n")}`);
+  // Rumah Emak carriers: laras/emak/hendra/bu_wati/nadia sah; carrier
+  // ngawur tetap FAIL; tanpa CONTRIBUTION_GAPS = FAIL (requireDeclaration).
+  const reStory = (gaps) => `export const STORY_CHAIN = {\n  season: "rumah-emak",\n  episode: 2,\n};\nexport const NO_TEXT_0_3S = { frames: [0, 90], reason: "v5" };\n${gaps}\n`;
+  mk("meteran-di-kamar-emak", {
+    story: reStory(`export const CONTRIBUTION_GAPS = [\n  { atFrac: 0.06, kind: "tebak", carrier: "narrator" },\n  { atFrac: 0.47, kind: "percaya", carrier: "bu_wati" },\n  { atFrac: 0.9, kind: "moral", carrier: "emak" },\n];`),
+    lines: [{ speaker: "narrator", text: "Hari kedua. Kardus kedua datang." }],
+    words: [{ word: "Hari", s: 3.5, e: 3.8 }],
+    tsx: `export const C = () => <ShortComposition words={WORDS} />;`,
+  });
+  const reGood = checkEpisode({ slug: "meteran-di-kamar-emak", root: tmp, rules });
+  if (reGood.code !== 0) throw new Error(`self-test: rumah-emak carrier fixture must PASS, got:\n${reGood.fails.join("\n")}`);
+  mk("meteran-di-kamar-emak", {
+    story: reStory(`export const CONTRIBUTION_GAPS = [\n  { atFrac: 0.06, kind: "tebak", carrier: "makelar" },\n  { atFrac: 0.47, kind: "percaya", carrier: "laras" },\n  { atFrac: 0.9, kind: "moral", carrier: "nadia" },\n];`),
+    lines: [{ speaker: "narrator", text: "Hari kedua. Kardus kedua datang." }],
+    words: [{ word: "Hari", s: 3.5, e: 3.8 }],
+    tsx: `export const C = () => <ShortComposition words={WORDS} />;`,
+  });
+  const reBad = checkEpisode({ slug: "meteran-di-kamar-emak", root: tmp, rules });
+  if (!reBad.fails.join("\n").includes("CONTRIBUTION_CARRIER")) throw new Error(`self-test: unknown carrier must FAIL [CONTRIBUTION_CARRIER], got:\n${reBad.fails.join("\n")}`);
+  mk("meteran-di-kamar-emak", {
+    story: reStory(""),
+    lines: [{ speaker: "narrator", text: "Hari kedua. Kardus kedua datang." }],
+    words: [{ word: "Hari", s: 3.5, e: 3.8 }],
+    tsx: `export const C = () => <ShortComposition words={WORDS} />;`,
+  });
+  const reNone = checkEpisode({ slug: "meteran-di-kamar-emak", root: tmp, rules });
+  if (!reNone.fails.join("\n").includes("CONTRIBUTION_UNDECLARED")) throw new Error(`self-test: rumah-emak without gaps must FAIL [CONTRIBUTION_UNDECLARED], got:\n${reNone.fails.join("\n")}`);
   fs.rmSync(tmp, { recursive: true, force: true });
-  console.log("[STORY_V6 SELF-TEST PASS] bug-lama fixture FAILs STORY_FOTO_BUKTI/STORY_RECALL_BAJU/NARRATOR_DEDUCTION/STORY_AMOUNT_LEAK/SUBTITLE_0_3_LEAK; correct fixture (fakta+celah, deduksi oleh karakter, filter s>=3) PASS; finale amount slip PASS.");
+  console.log("[STORY_V6 SELF-TEST PASS] bug-lama fixture FAILs STORY_FOTO_BUKTI/STORY_RECALL_BAJU/NARRATOR_DEDUCTION/STORY_AMOUNT_LEAK/SUBTITLE_0_3_LEAK; correct fixture (fakta+celah, deduksi oleh karakter, filter s>=3) PASS; finale amount slip PASS; rumah-emak carriers bu_wati/emak PASS, carrier ngawur FAIL, tanpa gaps FAIL.");
   return 0;
 }
 

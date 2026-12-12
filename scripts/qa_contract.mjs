@@ -282,7 +282,10 @@ assert.ok(checkPy.includes("[V3.3_NO_GREEN_WHITE_SIGN]") && checkPy.includes("[V
 
 // 7c. Visible Golden/Senja Sunlight, Volumetric God-Rays & Sun Flare in worldHelpers.ts & sceneBlueprint.ts
 const whSrc = fs.readFileSync("src/core/worldHelpers.ts", "utf8");
-for (const tok of ["sunRays", "sunFlare", "sunFlareOrb", 'sunMode?: "camera" | "world"', "sunRayTex", "sunFlareTex"]) {
+// sunRayTex was retired with the texture-ray planes (cone beams replaced
+// them, user light-ray rule): the contract now pins buildConeBeam +
+// createLightBeam, the open-cone implementation that must exist.
+for (const tok of ["sunRays", "sunFlare", "sunFlareOrb", 'sunMode?: "camera" | "world"', "buildConeBeam", "createLightBeam", "sunFlareTex"]) {
   assert.ok(whSrc.includes(tok), `Expected v3.3 sunlight/god-ray token '${tok}' in worldHelpers.ts`);
 }
 const duskRecipe = bpMod.synthesizeMoodRecipe({ timeOfDay: "dusk", weather: "breeze", tone: "warm" });

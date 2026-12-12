@@ -9,6 +9,7 @@ import mixAudio from "./audio/mix.wav";
 // audio/mix.wav hybrid_mix -14.2 LUFS. Nol overlay teks: NO_TEXT_0_3S
 // f0-90, celah kontribusi hanya via VOICE.
 export const CAP_JEMPOL_YANG_DITOLAK_FRAMES = TOTAL_FRAMES;
+const WORDS_SUB = WORDS.filter((w) => w.s >= 3); // nol tulisan 0-3 dtk
 
 function resolveShotProfile(): PbrQualityProfile | undefined {
   const prof = synthesizeMoodRecipe({
@@ -35,7 +36,7 @@ export const CapJempolYangDitolak: React.FC = () => (
     pbrProfile="midday_clear"
     resolveShotProfile={resolveShotProfile}
     subtitleStyle="editorial"
-    words={WORDS}
+    words={WORDS_SUB}
     audioSrc={mixAudio}
     watermark="@cerita.kampung"
     subtitleBottomPx={420}

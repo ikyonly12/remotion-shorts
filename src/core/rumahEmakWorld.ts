@@ -127,6 +127,14 @@ export interface WallOpening { id: string; kind: "pintu" | "jendela"; cx: number
  * Mengembalikan collider per sel + volume opening untuk validator.
  * Material WAJIB bertekstur dari builder (qa_material_map).
  */
+// qa_scene_physics audits ONLY userData.collider-tagged objects; every
+// furniture builder below tags its group so the gate checks real boxes
+// instead of failing closed on 0 colliders (Rumah Emak Ep2/Ep3).
+function tagCollider(group: THREE.Group, id: string, kind: string, mountedOn?: string): void {
+  group.userData.collider = { role: "furniture", kind, id };
+  if (mountedOn) group.userData.mountedOn = mountedOn;
+}
+
 export function createWallWithOpenings(opts: {
   id: string; mat: THREE.Material; xMin: number; xMax: number; z: number;
   thickness?: number; height?: number; openings: WallOpening[];
@@ -168,6 +176,9 @@ export function createWallWithOpenings(opts: {
 export function createKursiTeras(opts: {
   id: string; x: number; z: number; groundY?: number;
   matKayu: THREE.Material; matAnyaman: THREE.Material;
+  // Kursi dapur sederhana tanpa sandaran tangan (armrest menembus bidang
+  // aktor yang berdiri di samping kursi, Ep2 pintu kamar).
+  armrests?: boolean;
 }): { group: THREE.Group; collider: ColliderBox } {
   const g = opts.groundY ?? 0, F = RUMAH_EMAK.furnitur.kursiTeras;
   const group = new THREE.Group(); group.name = opts.id;
@@ -182,15 +193,16 @@ export function createKursiTeras(opts: {
     box(group, `${opts.id}_leg`, opts.matKayu,
       [opts.x + sx * (F.seatW / 2 - 0.03) - 0.025, g, opts.z - F.backDistM + 0.03 + sz * (F.seatD - 0.11)],
       [opts.x + sx * (F.seatW / 2 - 0.03) + 0.025, seatY - 0.04, opts.z - F.backDistM + 0.08 + sz * (F.seatD - 0.11)]);
-  for (const sx of [-1, 1])
+  for (const sx of opts.armrests === false ? [] : [-1, 1])
     box(group, `${opts.id}_arm`, opts.matKayu,
       [opts.x + sx * F.armrestLateralM - 0.025, seatY + 0.18, opts.z - F.backDistM],
       [opts.x + sx * F.armrestLateralM + 0.025, seatY + 0.22, opts.z - F.backDistM + F.seatD]);
+  tagCollider(group, opts.id, "kursi");
   return {
     group,
     collider: {
       id: opts.id, kind: "kursi", topY: seatY, backDistM: F.backDistM,
-      armrestLateralM: F.armrestLateralM,
+      ...(opts.armrests === false ? {} : { armrestLateralM: F.armrestLateralM }),
       min: [opts.x - F.seatW / 2, g, opts.z - F.backDistM - 0.05],
       max: [opts.x + F.seatW / 2, g + F.backTopY, opts.z - F.backDistM + F.seatD],
     },
@@ -211,6 +223,7 @@ export function createMejaBaku(opts: {
     box(group, `${opts.id}_leg`, opts.mat,
       [opts.x + sx * (opts.w / 2 - 0.07) - 0.03, g, opts.z + sz * (opts.d / 2 - 0.07) - 0.03],
       [opts.x + sx * (opts.w / 2 - 0.07) + 0.03, opts.topY - 0.04, opts.z + sz * (opts.d / 2 - 0.07) + 0.03]);
+  tagCollider(group, opts.id, "meja");
   return {
     group,
     collider: {
@@ -229,6 +242,7 @@ export function createTikar(opts: {
   const group = new THREE.Group(); group.name = opts.id;
   box(group, opts.id, opts.mat,
     [opts.x - F.w / 2, g, opts.z - F.d / 2], [opts.x + F.w / 2, g + F.thicknessM, opts.z + F.d / 2]);
+  tagCollider(group, opts.id, "tikar");
   return {
     group,
     collider: {
@@ -253,6 +267,7 @@ export function createKasurEmak(opts: {
   box(group, `${opts.id}_bantal`, opts.matBantal,
     [opts.x - F.w / 2 + 0.08, g + F.topY, opts.z - 0.28],
     [opts.x - F.w / 2 + 0.62, g + F.pillowTopY, opts.z + 0.28]);
+  tagCollider(group, opts.id, "kasur");
   return {
     group,
     collider: {
@@ -274,6 +289,7 @@ export function createKardus(opts: {
     [opts.x - F.w / 2, y0, opts.z - F.d / 2], [opts.x + F.w / 2, y0 + F.h, opts.z + F.d / 2]);
   box(group, `${opts.id}_lakban`, opts.matLakban,
     [opts.x - 0.04, y0 + F.h, opts.z - F.d / 2], [opts.x + 0.04, y0 + F.h + 0.008, opts.z + F.d / 2]);
+  tagCollider(group, opts.id, "kardus", (opts.stackLevel ?? 0) > 0 ? "kardus_bawah" : undefined);
   return {
     group,
     collider: {
