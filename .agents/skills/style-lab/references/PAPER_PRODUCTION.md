@@ -30,7 +30,8 @@ Write a brief JSON in your scratch folder. A brief carries **only** story facts.
 
 ```json
 {
-  "id": "<tale_id>", "title": "<Title>", "region": "<region key>", "fps": 30,
+  "id": "<tale_id>", "title": "<Title>", "region": "<region key>", "culture": "<people>", "fps": 30,
+  "extras": [ { "place": "<place>", "who": "warga_<people>", "n": 3 } ],
   "places": { "<place>": { "biome": "<config biomes key>", "shore_z": -16, "sun_az_deg": 190 } },
   "cast": { "<actor>": { "card": "NAME TAG", "sub": "one line who they are" } },
   "set": [ { "recipe": "<recipe>", "sig": "<signature>" }, { "recipe": "<recipe>", "sig": "<signature>", "myth": true } ],
@@ -38,7 +39,7 @@ Write a brief JSON in your scratch folder. A brief carries **only** story facts.
     { "mode": "kancil_narrates", "mood": "<mood>", "cast": ["<actor>"], "lines": [{ "who": "kancil", "text": "..." }] },
     { "mode": "tale", "mood": "<mood>", "cast": ["<actor>", "<actor2>"], "lines": [{ "who": "<actor>", "text": "..." }] },
     { "mode": "witness", "mood": "<mood>", "lines": [{ "who": "kirana", "text": "..." }, { "who": "bangau", "text": "..." }] },
-    { "mode": "tale", "mood": "<mood>", "situation": "time_short", "cast": ["<actor>"], "lines": [{ "who": "<actor>", "text": "..." }], "stone": "<actor>" }
+    { "mode": "tale", "mood": "<mood>", "situation": "time_short", "cast": ["<actor>"], "lines": [{ "who": "<actor>", "text": "..." }], "transform": { "who": "<actor>", "to": "batu" } }
   ]
 }
 ```
@@ -87,6 +88,20 @@ Never borrow another people's building, never reuse the nearest biome "because i
 **Named landmarks.** A far landmark the story points at (an islet, a holy mountain, a ruined fort) goes in the place as `"landmarks": [{ "name": "<real name>", "why": "<its role in the story>", "kind": "island|headland|hills|mountains|treeline", "real_h": <m>, "real_dist": <m>, "jag": 0.2, "land": false, "az": [<deg>, <deg>] }]`. A ring without a name, or the retired `horizon_extra`, fails `[TALE_LANDMARK_UNNAMED]`.
 
 **Indoor beats.** The T-C world builds open-air dioramas only. A place marked `"interior": true` fails `[TALE_INTERIOR_UNBUILT]`. Stage the beat at the doorway, on the veranda, or under the stilt house, where the house reads as the story's house. A room shell is a later engine job, not a per-tale hack.
+
+## 1c. The tale's people: cast, costumes, acting, curses, villagers
+
+**A new tale character** is a row in `config/paper_characters.json` → `characters` (role `"tale"`), never code:
+- `plan`: `biped` (people, giants by `height`, children), `quadruped` (buffalo, tiger, deer, crocodile by proportions), `bird`. A creature that only appears and never acts (a whale, a dragon in the sky) is a **recipe** (kind `creature`), not a character.
+- `culture` (minang, bugis, jawa...): it must equal the tale's `culture`, or the tale's cast entry says `"outsider": true` because the story makes them strangers (`[TALE_CAST_CULTURE]`).
+- `base` + `axes` (costume / headwear / face). Every costume print (`motif`, `bottom_motif`) in the base and in EVERY option comes from the people's motif family (`config/paper_tale_world.json` → `culture_family`, motifs' `region` in `config/paper_motifs.json`), because the user may pick any option (`[TALE_COSTUME_FOREIGN]`). Research the real dress: baju bodo + lipa sabbe for Bugis, baju kurung + songket for Minang.
+- The user picks the variant from the sheet (`selected.<id>`); an unpicked character never enters a scene.
+
+**Acting.** Each cast cue may name an `action` of its body plan (`config/paper_characters.json` → `actions.<plan>`): talk, point, wave, cheer, lean_look, walk, kneel_pray, kneel_plead, refuse, weep, sembah, arms_open. A name the plan lacks used to fall back to idle silently; now it fails `[TALE_ACTION_UNKNOWN]`. Under a strong mood (`acting.strong_moods`: duka, badai, heroik...) a tale or narration shot where every actor only stands, talks or walks fails `[TALE_ACTING_FLAT]`. When the brief names no action, the planner gives the speaker and the listeners the mood's acting (`acting.by_mood`), so brief `actions` are only for story-specific moves. A gesture the library lacks becomes a new action row (keyframes on the plan's joints, t = 0..1, looped; kneeling uses `root_y` = minus the shin length); check it with `node scripts/qa_paper_character.mjs`.
+
+**Curses and changes.** Brief beat `"transform": { "who": "<actor>", "to": "batu" | "emas" | "kayu" | "garam" | "menjadi", "into": "<cast id for menjadi>" }`; the planner writes the cue `transform {to, at: [0.25, 0.8]}`. Tint rows freeze the pose and turn the paper to that colour; `menjadi` folds the actor away and unfolds the `into` character at the same mark (a monkey becoming a prince). A new kind of change is a row in `config/paper_tale_world.json` → `transforms`. Gates: `[TALE_TRANSFORM_UNKNOWN]` (unknown row, `into` not in the cast, the retired `stone` cue), `[TALE_TRANSFORM_UNSEEN]` (the actor's head is off screen at the middle of the change).
+
+**Villagers.** Brief or tale `"extras": [{ "place": "<place>", "who": "warga_<people>", "n": 1..3, "action": "idle" | "cheer" | ... }]`. They stand behind the action as the lens sees it, facing it, one per proposed variant (no twins), and need no pick. A people with no villager row gets a new `warga_<people>` character (role `"extra"`, `culture`, costume options from their motifs). Gates: `[TALE_EXTRAS_UNKNOWN]` (not role extra, unknown place, more than the variants or `acting.extras_max`) and the culture / costume gates above.
 
 ## 2. Plan the tale (brief → `tale.json`)
 

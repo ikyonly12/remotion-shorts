@@ -33,7 +33,7 @@ export type CharSpec = {
   neck?: string; crest?: boolean;
 };
 export type AxisOption = { id: string; label: string; patch: Record<string, unknown> };
-export type CharDef = { plan: PlanId; role: string; gender: "f" | "m"; name: string; brief: string; base: CharSpec; axes: Record<string, { weight: number; options: AxisOption[] }> };
+export type CharDef = { plan: PlanId; role: string; /** the people it belongs to (minang, bugis...): its costume prints come from their family */ culture?: string; gender: "f" | "m"; name: string; brief: string; base: CharSpec; axes: Record<string, { weight: number; options: AxisOption[] }> };
 export type ActionDef = { acting: boolean; loop_s: number; expression: string; mouth?: string; talking?: boolean; seated?: boolean; flying?: boolean; root_y?: number[]; keys: { t: number; j: Record<string, V3> }[] };
 export type Expr = { brow_lift: number; brow_tilt: number; eye_open: number; iris_dy: number; smile: number };
 export type MouthDef = { open: number; w: number; round: number };
@@ -532,7 +532,7 @@ function buildBird(ctx: Ctx, root: THREE.Group) {
   return { head, setFace, hand: null, body, beak: lo };
 }
 
-export type BuildOpts = { variant?: Variant | string; sheet?: boolean };
+export type BuildOpts = { variant?: Variant | string; sheet?: boolean; /** a crowd villager (role "extra"): any proposed variant, no user pick */ crowd?: boolean };
 
 /** Build a character. Scenes pass nothing (= the user's selected variant, [PAPER_CAST_UNSELECTED] otherwise); the
  * variant sheet and the gates pass a proposed variant explicitly (opts.sheet). */
@@ -546,7 +546,8 @@ export function buildCharacter(kit: PaperKit, charId: string, opts: BuildOpts = 
     if (!v) throw new Error(`[PAPER_CAST_SELECTED_UNKNOWN] "${opts.variant}" is not a proposed variant of ${charId}`);
     variant = v;
   } else variant = selectedVariant(charId, doc);
-  if (!opts.sheet && doc.selected[charId] !== variant.id) throw new Error(`[PAPER_CAST_UNSELECTED] ${variant.id} is not the user's pick for ${charId} — only the variant sheet may build unpicked variants`);
+  if (opts.crowd && def.role !== "extra") throw new Error(`[PAPER_CAST_UNSELECTED] ${charId} is not a role "extra" character: only villagers build unpicked variants`);
+  if (!opts.sheet && !opts.crowd && doc.selected[charId] !== variant.id) throw new Error(`[PAPER_CAST_UNSELECTED] ${variant.id} is not the user's pick for ${charId} — only the variant sheet may build unpicked variants`);
   const spec = variant.spec, plan = doc.body_plans[def.plan];
   const k = spec.height / num(plan.ref_height);
   const ctx: Ctx = { kit, spec, plan, k, T: num(plan.thick) * k, seg: num(plan.segments), zk: kit.look.edge.depth_scale, joints: {}, rest: {} };

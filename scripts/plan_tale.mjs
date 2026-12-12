@@ -1,7 +1,7 @@
 /**
  * plan_tale.mjs — naskah brief -> skeleton T-C tale.json (paper world; no WebGL, no render).
  *   The brief holds only story facts: id, title, region, places {biome, shore_z, sun_az_deg}, cast {card, sub}, the story's
- *   own set (recipe + sig, >= 2 signatures), beats [{ mode, mood, place?, cast[], lines[{who, text}], situation?, stone?, frame? }].
+ *   own set (recipe + sig, >= 2 signatures), beats [{ mode, mood, place?, cast[], lines[{who, text}], situation?, transform?: {who, to, into?}, actions?, frame? }], culture?, extras?.
  *   The planner (src/core/paperTalePlan.ts) adds line times, actor marks, one frame intent per shot (the camera + trio
  *   solver turns it into coordinates at load), bridges from config bridges.situations, set pieces at real size.
  *   Then the FULL tale gates run on the result (checkTale data + probeTale framing). Nothing is written unless --write

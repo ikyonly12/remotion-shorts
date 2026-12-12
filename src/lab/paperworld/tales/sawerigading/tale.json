@@ -334,7 +334,8 @@
             0.1,
             0.8
           ],
-          "walk_m": 0.6
+          "walk_m": 0.6,
+          "action": "arms_open"
         },
         {
           "who": "tenriabeng",
@@ -378,5 +379,13 @@
     }
   ],
   "scatter": [],
-  "culture": "bugis"
+  "culture": "bugis",
+  "extras": [
+    {
+      "place": "pesisir_luwu",
+      "who": "warga_bugis",
+      "n": 3,
+      "action": "cheer"
+    }
+  ]
 }

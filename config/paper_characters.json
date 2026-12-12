@@ -13,7 +13,9 @@
     "malin": "malin-A",
     "mande": "mande-A",
     "sawerigading": "sawerigading-A",
-    "tenriabeng": "tenriabeng-A"
+    "tenriabeng": "tenriabeng-A",
+    "warga_minang": null,
+    "warga_bugis": null
   },
   "probe": {
     "_doc": "T0 close-up the gate frames each variant x action with (3/4 front, like the reference's character shots): head share of frame height, azimuth / elevation of the camera from the face, sampled frames per action loop",
@@ -1234,6 +1236,782 @@
             }
           }
         ]
+      },
+      "kneel_pray": {
+        "acting": true,
+        "loop_s": 3.2,
+        "expression": "sad",
+        "keys": [
+          {
+            "t": 0,
+            "j": {
+              "hip_l": [
+                0,
+                0,
+                0.04
+              ],
+              "hip_r": [
+                0,
+                0,
+                -0.04
+              ],
+              "knee_l": [
+                1.55,
+                0,
+                0
+              ],
+              "knee_r": [
+                1.55,
+                0,
+                0
+              ],
+              "spine": [
+                0.12,
+                0,
+                0
+              ],
+              "neck": [
+                0.15,
+                0,
+                0
+              ],
+              "shoulder_l": [
+                -1.15,
+                0,
+                0.42
+              ],
+              "shoulder_r": [
+                -1.15,
+                0,
+                -0.42
+              ],
+              "elbow_l": [
+                -1.35,
+                0,
+                0
+              ],
+              "elbow_r": [
+                -1.35,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "t": 0.5,
+            "j": {
+              "hip_l": [
+                0,
+                0,
+                0.04
+              ],
+              "hip_r": [
+                0,
+                0,
+                -0.04
+              ],
+              "knee_l": [
+                1.55,
+                0,
+                0
+              ],
+              "knee_r": [
+                1.55,
+                0,
+                0
+              ],
+              "spine": [
+                0.02,
+                0,
+                0
+              ],
+              "neck": [
+                -0.2,
+                0,
+                0
+              ],
+              "shoulder_l": [
+                -1.45,
+                0,
+                0.38
+              ],
+              "shoulder_r": [
+                -1.45,
+                0,
+                -0.38
+              ],
+              "elbow_l": [
+                -1.15,
+                0,
+                0
+              ],
+              "elbow_r": [
+                -1.15,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "t": 1,
+            "j": {
+              "hip_l": [
+                0,
+                0,
+                0.04
+              ],
+              "hip_r": [
+                0,
+                0,
+                -0.04
+              ],
+              "knee_l": [
+                1.55,
+                0,
+                0
+              ],
+              "knee_r": [
+                1.55,
+                0,
+                0
+              ],
+              "spine": [
+                0.12,
+                0,
+                0
+              ],
+              "neck": [
+                0.15,
+                0,
+                0
+              ],
+              "shoulder_l": [
+                -1.15,
+                0,
+                0.42
+              ],
+              "shoulder_r": [
+                -1.15,
+                0,
+                -0.42
+              ],
+              "elbow_l": [
+                -1.35,
+                0,
+                0
+              ],
+              "elbow_r": [
+                -1.35,
+                0,
+                0
+              ]
+            }
+          }
+        ],
+        "mouth": "open",
+        "root_y": [
+          -0.205,
+          -0.205
+        ]
+      },
+      "kneel_plead": {
+        "acting": true,
+        "loop_s": 2.4,
+        "expression": "worried",
+        "keys": [
+          {
+            "t": 0,
+            "j": {
+              "hip_l": [
+                0,
+                0,
+                0.04
+              ],
+              "hip_r": [
+                0,
+                0,
+                -0.04
+              ],
+              "knee_l": [
+                1.55,
+                0,
+                0
+              ],
+              "knee_r": [
+                1.55,
+                0,
+                0
+              ],
+              "spine": [
+                0.3,
+                0,
+                0
+              ],
+              "neck": [
+                -0.25,
+                0,
+                0
+              ],
+              "shoulder_l": [
+                -1.45,
+                0,
+                -0.1
+              ],
+              "shoulder_r": [
+                -1.45,
+                0,
+                0.1
+              ],
+              "elbow_l": [
+                -0.15,
+                0,
+                0
+              ],
+              "elbow_r": [
+                -0.15,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "t": 0.5,
+            "j": {
+              "hip_l": [
+                0,
+                0,
+                0.04
+              ],
+              "hip_r": [
+                0,
+                0,
+                -0.04
+              ],
+              "knee_l": [
+                1.55,
+                0,
+                0
+              ],
+              "knee_r": [
+                1.55,
+                0,
+                0
+              ],
+              "spine": [
+                0.38,
+                0,
+                0
+              ],
+              "neck": [
+                -0.3,
+                0,
+                0
+              ],
+              "shoulder_l": [
+                -1.7,
+                0,
+                -0.15
+              ],
+              "shoulder_r": [
+                -1.7,
+                0,
+                0.15
+              ],
+              "elbow_l": [
+                -0.05,
+                0,
+                0
+              ],
+              "elbow_r": [
+                -0.05,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "t": 1,
+            "j": {
+              "hip_l": [
+                0,
+                0,
+                0.04
+              ],
+              "hip_r": [
+                0,
+                0,
+                -0.04
+              ],
+              "knee_l": [
+                1.55,
+                0,
+                0
+              ],
+              "knee_r": [
+                1.55,
+                0,
+                0
+              ],
+              "spine": [
+                0.3,
+                0,
+                0
+              ],
+              "neck": [
+                -0.25,
+                0,
+                0
+              ],
+              "shoulder_l": [
+                -1.45,
+                0,
+                -0.1
+              ],
+              "shoulder_r": [
+                -1.45,
+                0,
+                0.1
+              ],
+              "elbow_l": [
+                -0.15,
+                0,
+                0
+              ],
+              "elbow_r": [
+                -0.15,
+                0,
+                0
+              ]
+            }
+          }
+        ],
+        "mouth": "open",
+        "root_y": [
+          -0.205,
+          -0.205
+        ]
+      },
+      "refuse": {
+        "acting": true,
+        "loop_s": 2.2,
+        "expression": "angry",
+        "keys": [
+          {
+            "t": 0,
+            "j": {
+              "spine": [
+                -0.08,
+                0.2,
+                0
+              ],
+              "neck": [
+                -0.05,
+                -0.35,
+                0
+              ],
+              "shoulder_r": [
+                -1.35,
+                0.2,
+                0.1
+              ],
+              "elbow_r": [
+                -0.15,
+                0,
+                0
+              ],
+              "shoulder_l": [
+                0,
+                0,
+                -0.15
+              ]
+            }
+          },
+          {
+            "t": 0.5,
+            "j": {
+              "spine": [
+                -0.14,
+                0.28,
+                0
+              ],
+              "neck": [
+                -0.1,
+                -0.45,
+                0
+              ],
+              "shoulder_r": [
+                -1.5,
+                0.3,
+                0.12
+              ],
+              "elbow_r": [
+                0,
+                0,
+                0
+              ],
+              "shoulder_l": [
+                0.15,
+                0,
+                -0.2
+              ]
+            }
+          },
+          {
+            "t": 1,
+            "j": {
+              "spine": [
+                -0.08,
+                0.2,
+                0
+              ],
+              "neck": [
+                -0.05,
+                -0.35,
+                0
+              ],
+              "shoulder_r": [
+                -1.35,
+                0.2,
+                0.1
+              ],
+              "elbow_r": [
+                -0.15,
+                0,
+                0
+              ],
+              "shoulder_l": [
+                0,
+                0,
+                -0.15
+              ]
+            }
+          }
+        ],
+        "mouth": "closed"
+      },
+      "weep": {
+        "acting": true,
+        "loop_s": 1.6,
+        "expression": "sad",
+        "keys": [
+          {
+            "t": 0,
+            "j": {
+              "spine": [
+                0.25,
+                0,
+                0
+              ],
+              "neck": [
+                0.35,
+                0,
+                0
+              ],
+              "shoulder_l": [
+                -1.75,
+                0,
+                0.5
+              ],
+              "shoulder_r": [
+                -1.75,
+                0,
+                -0.5
+              ],
+              "elbow_l": [
+                -2.15,
+                0,
+                0
+              ],
+              "elbow_r": [
+                -2.15,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "t": 0.5,
+            "j": {
+              "spine": [
+                0.33,
+                0,
+                0
+              ],
+              "neck": [
+                0.42,
+                0,
+                0
+              ],
+              "shoulder_l": [
+                -1.85,
+                0,
+                0.55
+              ],
+              "shoulder_r": [
+                -1.85,
+                0,
+                -0.55
+              ],
+              "elbow_l": [
+                -2.25,
+                0,
+                0
+              ],
+              "elbow_r": [
+                -2.25,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "t": 1,
+            "j": {
+              "spine": [
+                0.25,
+                0,
+                0
+              ],
+              "neck": [
+                0.35,
+                0,
+                0
+              ],
+              "shoulder_l": [
+                -1.75,
+                0,
+                0.5
+              ],
+              "shoulder_r": [
+                -1.75,
+                0,
+                -0.5
+              ],
+              "elbow_l": [
+                -2.15,
+                0,
+                0
+              ],
+              "elbow_r": [
+                -2.15,
+                0,
+                0
+              ]
+            }
+          }
+        ],
+        "mouth": "closed"
+      },
+      "sembah": {
+        "acting": true,
+        "loop_s": 3.0,
+        "expression": "calm",
+        "keys": [
+          {
+            "t": 0,
+            "j": {
+              "spine": [
+                0.4,
+                0,
+                0
+              ],
+              "neck": [
+                0.15,
+                0,
+                0
+              ],
+              "shoulder_l": [
+                -1.25,
+                0,
+                0.45
+              ],
+              "shoulder_r": [
+                -1.25,
+                0,
+                -0.45
+              ],
+              "elbow_l": [
+                -1.75,
+                0,
+                0
+              ],
+              "elbow_r": [
+                -1.75,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "t": 0.5,
+            "j": {
+              "spine": [
+                0.5,
+                0,
+                0
+              ],
+              "neck": [
+                0.22,
+                0,
+                0
+              ],
+              "shoulder_l": [
+                -1.3,
+                0,
+                0.45
+              ],
+              "shoulder_r": [
+                -1.3,
+                0,
+                -0.45
+              ],
+              "elbow_l": [
+                -1.8,
+                0,
+                0
+              ],
+              "elbow_r": [
+                -1.8,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "t": 1,
+            "j": {
+              "spine": [
+                0.4,
+                0,
+                0
+              ],
+              "neck": [
+                0.15,
+                0,
+                0
+              ],
+              "shoulder_l": [
+                -1.25,
+                0,
+                0.45
+              ],
+              "shoulder_r": [
+                -1.25,
+                0,
+                -0.45
+              ],
+              "elbow_l": [
+                -1.75,
+                0,
+                0
+              ],
+              "elbow_r": [
+                -1.75,
+                0,
+                0
+              ]
+            }
+          }
+        ],
+        "mouth": "closed"
+      },
+      "arms_open": {
+        "acting": true,
+        "loop_s": 1.8,
+        "expression": "happy",
+        "keys": [
+          {
+            "t": 0,
+            "j": {
+              "spine": [
+                -0.05,
+                0,
+                0
+              ],
+              "shoulder_l": [
+                -0.9,
+                0,
+                -0.9
+              ],
+              "shoulder_r": [
+                -0.9,
+                0,
+                0.9
+              ],
+              "elbow_l": [
+                -0.2,
+                0,
+                0
+              ],
+              "elbow_r": [
+                -0.2,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "t": 0.5,
+            "j": {
+              "spine": [
+                -0.1,
+                0,
+                0
+              ],
+              "shoulder_l": [
+                -1.0,
+                0,
+                -1.1
+              ],
+              "shoulder_r": [
+                -1.0,
+                0,
+                1.1
+              ],
+              "elbow_l": [
+                -0.1,
+                0,
+                0
+              ],
+              "elbow_r": [
+                -0.1,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "t": 1,
+            "j": {
+              "spine": [
+                -0.05,
+                0,
+                0
+              ],
+              "shoulder_l": [
+                -0.9,
+                0,
+                -0.9
+              ],
+              "shoulder_r": [
+                -0.9,
+                0,
+                0.9
+              ],
+              "elbow_l": [
+                -0.2,
+                0,
+                0
+              ],
+              "elbow_r": [
+                -0.2,
+                0,
+                0
+              ]
+            }
+          }
+        ],
+        "mouth": "wide"
       }
     },
     "quadruped": {
@@ -2948,7 +3726,8 @@
             }
           ]
         }
-      }
+      },
+      "culture": "minang"
     },
     "mande": {
       "plan": "biped",
@@ -3014,15 +3793,15 @@
               }
             },
             {
-              "id": "kebaya_lurik",
-              "label": "kebaya lurik pudar, kain batik",
+              "id": "kurung_balapak",
+              "label": "baju kurung cokelat, kain balapak motif pucuk rebung",
               "patch": {
                 "colors": {
                   "top": "#6b5a44",
                   "bottom": "#5a4030"
                 },
-                "motif": "lurik",
-                "bottom_motif": "parang_rusak"
+                "motif": "kaluak_paku",
+                "bottom_motif": "pucuk_rebung"
               }
             },
             {
@@ -3091,7 +3870,8 @@
             }
           ]
         }
-      }
+      },
+      "culture": "minang"
     },
     "sawerigading": {
       "plan": "biped",
@@ -3159,15 +3939,15 @@
             },
             {
               "id": "baju_hitam",
-              "label": "baju hitam bersulam emas, celana gelap",
+              "label": "baju hitam bersulam emas, lipa sabbe",
               "patch": {
                 "colors": {
                   "top": "#1e1c24",
                   "bottom": "#2b2a3a"
                 },
                 "bottom_kind": "pants",
-                "motif": "songket_lepus",
-                "bottom_motif": null
+                "motif": null,
+                "bottom_motif": "lipa_sabbe"
               }
             },
             {
@@ -3239,7 +4019,8 @@
             }
           ]
         }
-      }
+      },
+      "culture": "bugis"
     },
     "tenriabeng": {
       "plan": "biped",
@@ -3368,6 +4149,303 @@
                   "eye_rx": 0.086,
                   "eye_ry": 0.096,
                   "iris_r": 0.06
+                }
+              }
+            }
+          ]
+        }
+      },
+      "culture": "bugis"
+    },
+    "warga_minang": {
+      "plan": "biped",
+      "role": "extra",
+      "culture": "minang",
+      "gender": "m",
+      "name": "Warga Minang",
+      "brief": "warga kampung pesisir Minangkabau (figuran)",
+      "base": {
+        "height": 1.64,
+        "colors": {
+          "skin": "#c98e64",
+          "hair": "#1e1410",
+          "top": "#e8dcc0",
+          "bottom": "#5a1f24",
+          "legs": "#2a1c18",
+          "shoes": "#2a1a12",
+          "cheek": "#c97a64",
+          "accent": "#c8962e",
+          "hat": "#1c1a1e",
+          "goggles": "#9fc6d8",
+          "iris": "#2a1a10",
+          "brow": "#1a100a",
+          "mouth": "#6a2a22"
+        },
+        "hair": "short",
+        "hat": "peci",
+        "bottom_kind": "sarong",
+        "scarf": false,
+        "motif": "songket_lepus",
+        "bottom_motif": null,
+        "face": {
+          "eye_x": 0.18,
+          "eye_y": 0.47,
+          "eye_rx": 0.085,
+          "eye_ry": 0.066,
+          "iris_r": 0.048,
+          "lash": false,
+          "brow_w": 0.12,
+          "brow_t": 0.03,
+          "brow_y": 0.31,
+          "nose": "dot",
+          "mouth_y": 0.7,
+          "mouth_w": 0.16,
+          "cheek_r": 0.065,
+          "cheek_y": 0.62,
+          "freckles": false
+        }
+      },
+      "axes": {
+        "costume": {
+          "weight": 1.2,
+          "options": [
+            {
+              "id": "kurung_marun",
+              "label": "baju kurung marun, sarung pucuk rebung",
+              "patch": {
+                "colors": {
+                  "top": "#6a2a2c",
+                  "bottom": "#3a2a30"
+                },
+                "bottom_kind": "sarong",
+                "motif": null,
+                "bottom_motif": "pucuk_rebung"
+              }
+            },
+            {
+              "id": "teluk_putih",
+              "label": "teluk belanga putih, sarung songket",
+              "patch": {
+                "colors": {
+                  "top": "#e6dcc4",
+                  "bottom": "#5a1f24"
+                },
+                "bottom_kind": "sarong",
+                "motif": null,
+                "bottom_motif": "songket_lepus"
+              }
+            },
+            {
+              "id": "kerja_cokelat",
+              "label": "baju kerja cokelat, celana gelap",
+              "patch": {
+                "colors": {
+                  "top": "#7a5a3a",
+                  "bottom": "#2b2a30"
+                },
+                "bottom_kind": "pants",
+                "motif": null,
+                "bottom_motif": null
+              }
+            }
+          ]
+        },
+        "headwear": {
+          "weight": 1.0,
+          "options": [
+            {
+              "id": "none",
+              "label": "tanpa penutup kepala",
+              "patch": {
+                "hat": "none"
+              }
+            },
+            {
+              "id": "ikat",
+              "label": "ikat kepala",
+              "patch": {
+                "hat": "ikat"
+              }
+            },
+            {
+              "id": "kerudung",
+              "label": "kerudung",
+              "patch": {
+                "hat": "kerudung"
+              }
+            }
+          ]
+        },
+        "face": {
+          "weight": 0.8,
+          "options": [
+            {
+              "id": "bulat",
+              "label": "mata bulat",
+              "patch": {
+                "face": {
+                  "eye_rx": 0.08,
+                  "eye_ry": 0.09,
+                  "iris_r": 0.056
+                }
+              }
+            },
+            {
+              "id": "sipit",
+              "label": "mata sipit",
+              "patch": {
+                "face": {
+                  "eye_rx": 0.085,
+                  "eye_ry": 0.06,
+                  "iris_r": 0.046
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "warga_bugis": {
+      "plan": "biped",
+      "role": "extra",
+      "culture": "bugis",
+      "gender": "f",
+      "name": "Warga Bugis",
+      "brief": "warga pesisir Luwu, Bugis (figuran)",
+      "base": {
+        "height": 1.58,
+        "colors": {
+          "skin": "#b98460",
+          "hair": "#8a8480",
+          "top": "#7a5a3a",
+          "bottom": "#4a3a2a",
+          "legs": "#3a2a1e",
+          "shoes": "#3a2416",
+          "cheek": "#c4806a",
+          "accent": "#a0703a",
+          "hat": "#d8ccb0",
+          "goggles": "#9fc6d8",
+          "iris": "#2a1a10",
+          "brow": "#6a625c",
+          "mouth": "#6a2a22"
+        },
+        "hair": "short",
+        "hat": "kerudung",
+        "bottom_kind": "sarong",
+        "scarf": false,
+        "motif": null,
+        "bottom_motif": null,
+        "face": {
+          "eye_x": 0.18,
+          "eye_y": 0.47,
+          "eye_rx": 0.075,
+          "eye_ry": 0.06,
+          "iris_r": 0.045,
+          "lash": false,
+          "brow_w": 0.12,
+          "brow_t": 0.016,
+          "brow_y": 0.31,
+          "nose": "dot",
+          "mouth_y": 0.7,
+          "mouth_w": 0.16,
+          "cheek_r": 0.065,
+          "cheek_y": 0.62,
+          "freckles": false
+        }
+      },
+      "axes": {
+        "costume": {
+          "weight": 1.2,
+          "options": [
+            {
+              "id": "bodo_jingga",
+              "label": "baju bodo jingga, lipa sabbe",
+              "patch": {
+                "colors": {
+                  "top": "#d9783a",
+                  "bottom": "#3a2c4a"
+                },
+                "bottom_kind": "sarong",
+                "motif": null,
+                "bottom_motif": "lipa_sabbe"
+              }
+            },
+            {
+              "id": "bodo_ungu",
+              "label": "baju bodo ungu, lipa sabbe",
+              "patch": {
+                "colors": {
+                  "top": "#6a4a8a",
+                  "bottom": "#5a2a2a"
+                },
+                "bottom_kind": "sarong",
+                "motif": null,
+                "bottom_motif": "lipa_sabbe"
+              }
+            },
+            {
+              "id": "nelayan",
+              "label": "baju nelayan biru, celana gelap",
+              "patch": {
+                "colors": {
+                  "top": "#3a5a7a",
+                  "bottom": "#2a2a30"
+                },
+                "bottom_kind": "pants",
+                "motif": null,
+                "bottom_motif": null
+              }
+            }
+          ]
+        },
+        "headwear": {
+          "weight": 1.0,
+          "options": [
+            {
+              "id": "none",
+              "label": "tanpa penutup kepala",
+              "patch": {
+                "hat": "none"
+              }
+            },
+            {
+              "id": "ikat",
+              "label": "ikat kepala",
+              "patch": {
+                "hat": "ikat"
+              }
+            },
+            {
+              "id": "kerudung",
+              "label": "kerudung",
+              "patch": {
+                "hat": "kerudung"
+              }
+            }
+          ]
+        },
+        "face": {
+          "weight": 0.8,
+          "options": [
+            {
+              "id": "bulat",
+              "label": "mata bulat",
+              "patch": {
+                "face": {
+                  "eye_rx": 0.08,
+                  "eye_ry": 0.09,
+                  "iris_r": 0.056
+                }
+              }
+            },
+            {
+              "id": "sipit",
+              "label": "mata sipit",
+              "patch": {
+                "face": {
+                  "eye_rx": 0.085,
+                  "eye_ry": 0.06,
+                  "iris_r": 0.046
                 }
               }
             }

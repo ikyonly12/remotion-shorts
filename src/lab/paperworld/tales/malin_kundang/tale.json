@@ -305,7 +305,7 @@
             -5.6
           ],
           "yaw": -1.3,
-          "action": "point",
+          "action": "refuse",
           "layer": "mid"
         },
         {
@@ -316,7 +316,7 @@
             -5.22
           ],
           "yaw": 1.1,
-          "action": "idle",
+          "action": "weep",
           "layer": "mid"
         }
       ],
@@ -367,7 +367,7 @@
             -5.4
           ],
           "yaw": 1.3,
-          "action": "talk",
+          "action": "kneel_pray",
           "layer": "mid"
         },
         {
@@ -378,7 +378,7 @@
             -6.2
           ],
           "yaw": -2.6,
-          "action": "idle",
+          "action": "refuse",
           "layer": "mid"
         }
       ],
@@ -405,12 +405,15 @@
             -6.0
           ],
           "yaw": -2.6,
-          "action": "idle",
+          "action": "kneel_plead",
           "layer": "mid",
-          "stone": [
-            0.25,
-            0.8
-          ]
+          "transform": {
+            "to": "batu",
+            "at": [
+              0.25,
+              0.8
+            ]
+          }
         },
         {
           "who": "mande",
@@ -420,7 +423,7 @@
             -5.47
           ],
           "yaw": 1.1,
-          "action": "idle",
+          "action": "kneel_pray",
           "layer": "mid"
         }
       ],
@@ -460,5 +463,13 @@
       "seed": 902
     }
   ],
-  "culture": "minang"
+  "culture": "minang",
+  "extras": [
+    {
+      "place": "pantai_air_manis",
+      "who": "warga_minang",
+      "n": 3,
+      "action": "idle"
+    }
+  ]
 }
