@@ -1,0 +1,10 @@
+{
+  "area": "integrator-gates-rumah-emak",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_lipsync.mjs,scripts/qa_prop_gated.mjs,scripts/qa_occlusion.mjs,scripts/qa_breakdown.mjs,src/core/propContract.ts,scripts/qa_penetration.mjs,scripts/qa_face_probe.mjs"
+  ],
+  "since": "2026-12-12T09:02:03Z",
+  "expires": "2026-12-14T09:02:03Z",
+  "note": "Integrator Ep2/Ep3: gate root fix lipsync createMakeHero, prop_gated, occlusion bespoke, breakdown interior, penetration/face evidence. Bukan paper."
+}
