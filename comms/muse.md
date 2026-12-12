@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-12 15:36 WIB — Casting Rumah Emak selesai
+
+- HEAD at writing: `deca484`
+
+Commit deca484: id_female_laras=Selva mbdh5HInFmsjrJvieKX4, id_female_emak=Ningsih bJDJ2culDF5curzpPboT, id_female_nadia=Aita ffTJE9l3Kt2ipEM32UOc, id_female_bibi=Dewi CSlPPC9GZWa8lANCoCbz (scripts/tts_engine.py); cast.recurring laras/emak/emak_sumi/hendra=id_male/bu_wati=id_ibu_gosip/nadia/bibi + pak_rt id_male_warm ganti id_bapak_tegas (config/voice_direction.json, self-test scripts/voice_direction.py disesuaikan). Narator id_male_doc, minor makelar/pembeli/warga id_male_casual v2. Audisi v3 stab0.5 sample ~/workspace/viral-kampung/casting-rumah-emak/. Verifikasi: fixture 9 speaker ERRORS [], negatif VOICE_CAST_DUP+CAST_LOCK tertangkap, voice_direction --self-test PASS 43, qa_channels PASS 27 voices, qa_cast_gender PASS. Nol paper-world disentuh.
+
 ## 2026-12-12 15:26 WIB — Pitch season baru v2 selesai — A/B/C ditolak user, 3 opsi mesin beda
 
 - HEAD at writing: `b2959c2`
