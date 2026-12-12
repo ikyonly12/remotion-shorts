@@ -1,0 +1,16 @@
+{
+  "_doc": "Season RUMAH EMAK DIJUAL KAKAKKU (2026-12-12). lighting_intent Ep1-10 dideklarasikan di sini + src/core/rumahEmakWorld.ts RUMAH_EMAK_LIGHTING; builder WAJIB menyalin intent ke breakdown.ts/story.ts SHOTS supaya qa_light_direction memeriksa shot riil (checked>0). Gate itu BLOCKING untuk 10 slug ini (preflight_unified + prerender_gates enforce=true); Season C legacy report-only. Kontrak relasi: src/core/relasiKarakterObjek.ts, gate qa_relasi_karakter_objek blocking, deklarasi RELASI_KARAKTER_OBJEK di story.ts tiap episode.",
+  "groundY": 0,
+  "episodes": [
+    {"slug": "kardus-pertama-di-teras", "set": "teras", "waktu": "sore", "kardus": 1, "lighting_intent": "front", "lighting": "cahaya atas-depan teras, god-ray cone terbuka dari celah atap teras ke lantai, opacity 0.06-0.14, debu hanya di beam"},
+    {"slug": "meteran-di-kamar-emak", "set": "dapur+kamar Emak", "waktu": "pagi", "kardus": 2, "lighting_intent": "front", "lighting": "beam jendela dapur riil ke meja, aperture terdaftar"},
+    {"slug": "amplop-di-meja-teras", "set": "halaman/meja teras", "waktu": "siang", "kardus": 3, "lighting_intent": "front", "lighting": "eksterior, sunRays exterior opt-in saja, nol shaft kotak"},
+    {"slug": "telepon-bibi-malam-itu", "set": "kamar Emak", "waktu": "malam", "kardus": 4, "lighting_intent": "front", "lighting": "lampu kamar dari atas, nol cahaya dari bawah lantai"},
+    {"slug": "cap-jempol-yang-ditolak", "set": "posyandu/rumah Bu Wati", "waktu": "pagi", "kardus": 5, "lighting_intent": "front", "lighting": "muka terbuka, cahaya jendela samping-depan"},
+    {"slug": "listrik-ruang-jahit-mati", "set": "ruang jahit", "waktu": "malam hujan", "kardus": 6, "lighting_intent": "front", "lighting": "sodium-vapor lampu teras + lampu HP titik kecil terdaftar, beam tidak menembus atap"},
+    {"slug": "orang-asing-di-dapur-emak", "set": "pekarangan belakang/dapur", "waktu": "siang", "kardus": 7, "lighting_intent": "front", "lighting": "bayangan pohon, cahaya dari atas"},
+    {"slug": "voting-di-balai-warga", "set": "balai warga", "waktu": "pagi", "kardus": 8, "lighting_intent": "front", "lighting": "muka terbuka, cahaya rata depan-atas"},
+    {"slug": "mesin-jahitku-bukan-warisan", "set": "gang depan rumah", "waktu": "sore", "kardus": 9, "lighting_intent": "front", "lighting": "cahaya miring dari atas atap, cone tidak menembus genteng"},
+    {"slug": "jangan-jual-rumah-ibumu", "set": "halaman malam", "waktu": "malam Nisfu Sya'ban", "kardus": 9, "lighting_intent": "front", "lighting": "lampu teras + lampu gantung halaman dari atas, sodium-vapor, wajah Emak tidak backlit gelap"}
+  ]
+}

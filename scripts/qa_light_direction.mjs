@@ -571,7 +571,14 @@ export function runCli(argv = process.argv.slice(2)) {
   // (measured 2026-12-12: `qa_light_direction.mjs adi-dituduh-maling`
   // reported rombongan-gelap-subuh-v2).
   const slug = slugIdx >= 0 ? argv[slugIdx + 1] : argv.find((a) => !a.startsWith("--")) || DEFAULT_SLUG;
-  const res = checkEpisode(slug);
+  let res;
+  try { res = checkEpisode(slug); } catch (e) {
+    // Blocking since 2026-12-12 for new slugs: a missing world.ts / broken
+    // story.ts is a clean FAIL with the reason, never a stack trace that
+    // reads like gate infrastructure noise.
+    console.log(`[LIGHT_DIRECTION FAIL] ${slug}: episode tidak bisa diperiksa — ${e.message}`);
+    return 1;
+  }
   if (res.fails > 0) return 1;
   // [VERIFY_NO_SKIP]: 0 checked = the gate examined nothing (no
   // lighting_intent declared anywhere — all 10 Season C episodes at

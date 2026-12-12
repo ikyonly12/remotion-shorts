@@ -53,6 +53,7 @@ export type HeroMode =
   | "run"
   | "stand"
   | "sit"
+  | "sit_chair"
   | "crouch"
   | "kneel"
   | "ride_moto"
@@ -116,7 +117,7 @@ export function createMakeHero(ctx: HeroCtx) {
     // L034/L036: the Pool key MUST include the resolved expr AND the
     // lip mouth (lip.key) — a mouth missing from the key never
     // visibly moves.
-    const key = `${id}_${facing}_${expr}_lip${lipKey}_${act.pose}_${propKey}_b${blink}_s${sqBucket}_r${breath.keyBucket}_p${qPh}`;
+    const key = `${id}_${facing}_${opts.mode ?? "stand"}_${expr}_lip${lipKey}_${act.pose}_${propKey}_b${blink}_s${sqBucket}_r${breath.keyBucket}_p${qPh}`;
     return {
       key,
       x,
@@ -134,7 +135,7 @@ export function createMakeHero(ctx: HeroCtx) {
             mode:
               opts.mode === "kneel" || opts.mode === "sleep_lying" || opts.mode === "sleep_desk" || opts.mode === "crouch"
                 ? "stand"
-                : (opts.mode ?? "stand"),
+                : opts.mode === "sit_chair" ? "sit" : (opts.mode ?? "stand"),
             phase: opts.phase ?? 0,
             armPose: backArm,
             prop: opts.prop ?? undefined,
@@ -150,7 +151,7 @@ export function createMakeHero(ctx: HeroCtx) {
             blink,
             mouthOverride: mouth,
             mode:
-              opts.mode === "kneel" || opts.mode === "sit" || opts.mode === "sleep_lying" || opts.mode === "sleep_desk" || opts.mode === "crouch"
+              opts.mode === "kneel" || opts.mode === "sit" || opts.mode === "sit_chair" || opts.mode === "sleep_lying" || opts.mode === "sleep_desk" || opts.mode === "crouch"
                 ? "stand"
                 : (opts.mode ?? "walk"),
             // L-MUS-043: side walks MUST receive phase (was dropped).

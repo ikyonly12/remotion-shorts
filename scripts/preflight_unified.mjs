@@ -43,6 +43,9 @@ const NEW_GATES = new Set([
   // qa_camera_grammar is deliberately NOT here — it is a core-module
   // contract self-test (no per-episode input), so it blocks every slug.
   "qa_caption_chunks", "qa_asset_manifest", "qa_edit_list",
+  // Rumah Emak 2026-12-12: relasi karakter-objek + arah cahaya blocking
+  // untuk slug baru (enforce=true di config/prerender_gates.json).
+  "qa_relasi_karakter_objek", "qa_light_direction",
 ]);
 function gateEnforced(name) {
   try {
@@ -72,25 +75,29 @@ const LEGACY_REPORT_ONLY_SLUGS = new Set([
 // Gates that are report-only for legacy slugs / --legacy, blocking otherwise.
 const LEGACY_REPORT_ONLY_GATES = new Set([
   "qa_story_v6", "qa_material_map", "qa_pose_implemented", "qa_scene_physics",
+  // Rumah Emak: Season C legacy tidak punya deklarasi relasi/lighting_intent
+  // (0-checked) -> report-only; 10 slug baru BLOCKING.
+  "qa_relasi_karakter_objek", "qa_light_direction",
   // Stikman P0 (2026-12-12): qa_edit_list FAILs delivered Season C for
   // real (Ep1 18 violations: same-subject dissolves without angleDeg,
   // macro inserts dissolved both sides); qa_caption_chunks +
   // qa_asset_manifest pass today but follow the same legacy rule so a
   // future finding on a delivered slug is recorded, not retro-blocking.
   "qa_caption_chunks", "qa_asset_manifest", "qa_edit_list",
+  // Rumah Emak 2026-12-12: relasi karakter-objek + arah cahaya blocking
+  // untuk slug baru (enforce=true di config/prerender_gates.json).
+  "qa_relasi_karakter_objek", "qa_light_direction",
   // Child-process gates below (same legacy rule, same recorded reason):
   "qa_face_probe", "qa_penetration",
 ]);
-// qa_light_direction: report-only for EVERYONE until episodes declare
-// lighting_intent in breakdown.ts. Today 0 shots are checked on all
-// Season C episodes and the gate exits 3 (explicit SKIP). That must
-// neither become a fake FAIL (blocking on a gate that examined
-// nothing) nor a fake PASS (green without checking) — the raw SKIP
-// status is printed on its gate line. Flip to blocking once
-// lighting_intent is declared and the gate actually checks shots.
-const ALWAYS_REPORT_ONLY_GATES = new Map([
-  ["qa_light_direction", "lighting_intent not declared yet (exit 3 = SKIP, 0 shots checked)"],
-]);
+// qa_light_direction FLIPPED to BLOCKING for new slugs 2026-12-12
+// (season Rumah Emak: lighting_intent declared per episode in
+// src/core/rumahEmakWorld.ts RUMAH_EMAK_LIGHTING + config/
+// rumah_emak_season.json, builders copy intent into breakdown/story).
+// Season C legacy stays report-only via LEGACY_REPORT_ONLY_GATES
+// (0 shots checked there); a new slug with 0 checked exits 3 SKIP and
+// [VERIFY_NO_SKIP] fails preflight — never a fake PASS.
+const ALWAYS_REPORT_ONLY_GATES = new Map([]);
 
 /**
  * Why `name` is report-only for this slug, or null when it BLOCKS.
@@ -285,8 +292,11 @@ export async function runUnifiedPreflight(argv = process.argv.slice(2)) {
     ["qa_story_v6", "./qa_story_v6.mjs", ["--slug", slug]],
     ["qa_material_map", "./qa_material_map.mjs", ["--slug", slug]],
     ["qa_pose_implemented", "./qa_pose_implemented.mjs", ["--slug", slug]],
-    // Report-only for all until lighting_intent is declared (above).
+    // Blocking for new slugs since 2026-12-12 (see above).
     ["qa_light_direction", "./qa_light_direction.mjs", ["--slug", slug]],
+    // Kontrak relasi karakter-objek: deklarasi RELASI_KARAKTER_OBJEK di
+    // story.ts divalidasi angka (seatY/groundY/grip/support/disc/tiang).
+    ["qa_relasi_karakter_objek", "./qa_relasi_karakter_objek.mjs", [slug]],
     // P5 (L-MUS-047): the previous episode must be closed (critique +
     // learn + defects.json + evaluation doc) before this one builds —
     // first, so a blocked episode fails fast.

@@ -649,7 +649,7 @@ export type FrontOpts = {
   phase?: number;
   expr?: Expr;
   mouthOverride?: MouthK;
-  mode?: "walk" | "run" | "stand" | "sit" | "crouch" | "fall" | "kneel" | "ride_bike" | "ride_moto" | "sleep_lying" | "sleep_desk";
+  mode?: "walk" | "run" | "stand" | "sit" | "sit_chair" | "crouch" | "fall" | "kneel" | "ride_bike" | "ride_moto" | "sleep_lying" | "sleep_desk";
   look?: number;
   blink?: boolean | number;
   lift?: number;
@@ -1068,14 +1068,23 @@ export const bodyFront = (p: Pen, outfit: Outfit, opts: FrontOpts = {}) => {
   // ~1.15 m) with the knees ON the ground and feet tucked back.
   // Crouch keeps its old 0.42*HH drop; only the kneel path changes.
   const crouchDrop = mode === "kneel" ? 1.0 * HH : mode === "crouch" ? 0.42 * HH : isDeskSleep ? 0.52 * HH : riding ? 0.24 * HH : 0;
-  const torsoBot = mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob + crouchDrop;
+  // [SIT_CHAIR] 2026-12-12: mode "sit" = LESEHAN (pantat 0,2HH=0,095m).
+  // Duduk kursi/bangku seat 0,45 WAJIB sit_chair: pantat 0,94HH=0,45m di
+  // atas sole, kaki menapak sole. Kontrak angka: relasiKarakterObjek.ts.
+  const torsoBot = mode === "sit" ? sole - 0.2 * HH : mode === "sit_chair" ? sole - 0.94 * HH : sole - Bd.legs * HH + bob + crouchDrop;
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 5 * u * olK;
   const legCol = mix(o.pants, INK, 0.55), armCol = mix(o.jacket, INK, 0.5), footCol = o.boots;
   const legW = 5.8 * u * (editorial ? 0.85 : 1), footW = 7.5 * u;
 
   p.rot = null;
-  if (mode === "sit") {
+  if (mode === "sit_chair") {
+    for (const side of [-1, 1]) {
+      const h: P2 = [300 + side * 15 * u, hipY], k: P2 = [300 + side * 38 * u, torsoBot + 0.06 * HH], f: P2 = [300 + side * 40 * u, sole - 8 * u];
+      p.stroke(curve(h, k, f), legW, legCol);
+      footStroke(p, [f[0] - side * 2 * u, f[1]], [f[0] + side * 12 * u, f[1] - 5 * u], footW, footCol);
+    }
+  } else if (mode === "sit") {
     for (const side of [-1, 1]) {
       const h: P2 = [300 + side * 15 * u, hipY], k: P2 = [300 + side * 36 * u, hipY + 0.2 * HH], f: P2 = [300 + side * 44 * u, sole - 8 * u];
       p.stroke(curve(h, k, f), legW, legCol);
@@ -1160,7 +1169,7 @@ export const bodyFront = (p: Pen, outfit: Outfit, opts: FrontOpts = {}) => {
   const poseLean = armPose === "lean_work" ? (facing || 1) * 20 : armPose === "peek_lean" ? (facing || 1) * 14 : running ? (facing || 1) * 10 : 0;
   const A = tilt + sway + poseLean + breathPulse * 0.9;
   p.rot = A ? [rad(A), 300, hipY] : null;
-  const dress = !!o.dress && mode !== "sit" && mode !== "fall";
+  const dress = !!o.dress && mode !== "sit" && mode !== "sit_chair" && mode !== "fall";
   const T: Blob = {
     a: ((Bd.tw / 2) * W) / 1.06, b: 0.5 * (torsoBot - (chin - 0.25 * HH)),
     nTop: 2.2, nBot: 2.6, egg: o.build === "stout" ? 0.17 : 0.12, asym: 0.04 * facing, rot: 0, noise: 0.006, seed: seed + 7,
@@ -1184,7 +1193,7 @@ export const bodyFront = (p: Pen, outfit: Outfit, opts: FrontOpts = {}) => {
   // PASS sementara piksel tidak berubah — pose ekspresif harus jatuh ke cabang berdirinya
   // (geometri sama, chin/HH sudah sit-aware). Blast radius: hanya sit + 3 pose ini (Ep2
   // S19/S20/S21/S29 pose-nya kneel/stand, bukan sit — tidak berubah).
-  if (mode === "sit" && armPose !== "hands_up_shock" && armPose !== "arms_crossed" && armPose !== "shrug" && armPose !== "two_hand_hold") {
+  if ((mode === "sit" || mode === "sit_chair") && armPose !== "hands_up_shock" && armPose !== "arms_crossed" && armPose !== "shrug" && armPose !== "two_hand_hold") {
     for (const side of [-1, 1]) {
       // [SIT_PROP] root fix 2026-12-11 (MUS, Ep2 tasbih-yang-buram):
       // a sitting character holding a HeldProp must SHOW it. Before,
