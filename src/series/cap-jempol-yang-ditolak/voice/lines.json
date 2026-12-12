@@ -1,0 +1,178 @@
+{
+ "default_voice": "id_male_doc",
+ "direction_version": 2,
+ "elevenlabs_model": "eleven_v3",
+ "lang": "id",
+ "lines": [
+  {
+   "emotion": "hook_punchy",
+   "energy": 4,
+   "intent": "HOOK 0-2dtk Hendra sodorkan surat kuasa+bantalan cap ke Emak baru ditimbang di posyandu",
+   "model": "eleven_v3",
+   "pace": "fast",
+   "speaker": "hendra",
+   "text": "[shouts] Cap jempol di sini, Mak. Cuma formalitas, biar cepat.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "explain_calm",
+   "energy": 3,
+   "intent": "CELAH 1 Bu Wati kepercayaan membuka buku posyandu enam tahun",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "bu_wati",
+   "text": "Enam tahun buku ini isinya nama yang sama. Itu cukup jadi bukti, atau tidak?",
+   "voice": "id_ibu_gosip"
+  },
+  {
+   "emotion": "cheerful_casual",
+   "energy": 3,
+   "intent": "Bu Wati mencatat tensi di buku support meja rutin perawatan",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "bu_wati",
+   "text": "Tekanan darah Emak bagus. Yang antar tetap Laras, seperti biasa.",
+   "voice": "id_ibu_gosip"
+  },
+  {
+   "emotion": "elder_wise",
+   "energy": 3,
+   "intent": "Saksi posyandu soal kesadaran Emak bukan pikun",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "bu_wati",
+   "text": "Emak tidak pikun, Nak Hendra. Emak cuma diam kalau anaknya bertengkar.",
+   "voice": "id_ibu_gosip"
+  },
+  {
+   "emotion": "tender_soft",
+   "energy": 3,
+   "intent": "Rutin perawatan Laras terlihat tas Emak grip",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "laras",
+   "text": "Obatnya masih ada, Bu. Minggu depan aku ambilkan lagi.",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "sarcastic",
+   "energy": 3,
+   "intent": "CELAH 2 Hendra tantangan ke penonton dan Laras",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "hendra",
+   "text": "Cap jempol ibu sendiri, masa harus izin adik?",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "authority",
+   "energy": 3,
+   "intent": "Laras berdiri sisi kursi Emak tidak merebut surat",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "laras",
+   "text": "Bukan izin aku, Mas. Emak belum bilang mau.",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "elder_wise",
+   "energy": 3,
+   "intent": "Pengingat hadits ibu tiga kali lembut bukan ceramah tag naskah frustrated dipetakan sighs",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "bu_wati",
+   "text": "[sighs] Ibumu, ibumu, ibumu, kemudian ayahmu. Ditanya dulu, Nak Hendra.",
+   "voice": "id_ibu_gosip"
+  },
+  {
+   "emotion": "authority",
+   "energy": 3,
+   "intent": "Hendra memanggil otoritas Pak RT untuk menekan",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "hendra",
+   "text": "Pak RT, Bapak saksinya. Emak tinggal cap, selesai.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "authority",
+   "energy": 3,
+   "intent": "Pak RT tegas pelan menolak saksi tanda tangan paksa",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "pak_rt",
+   "text": "[whispers] Saya saksi kalau Emak sadar dan mau. Kalau Emak diam, saya pulang.",
+   "voice": "id_male_warm"
+  },
+  {
+   "emotion": "angry",
+   "energy": 4,
+   "intent": "Laras membela martabat Emak tag naskah frustrated dipetakan angry",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "laras",
+   "text": "[angry] Jempol Emak bukan stempel, Mas. Emak manusia, bukan formalitas.",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "tender_soft",
+   "energy": 3,
+   "intent": "KOMEDI Emak cap jempol bangga di buku posyandu bukan surat",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "emak",
+   "text": "[sad] Yang ini buku Bu Wati. Cap di sini saja.",
+   "voice": "id_female_emak"
+  },
+  {
+   "emotion": "panic",
+   "energy": 3,
+   "intent": "Hendra frustrasi menunjuk surat kuasa di meja",
+   "model": "eleven_v3",
+   "pace": "fast",
+   "speaker": "hendra",
+   "text": "Mak, yang itu suratnya. Di sebelahnya, Mak.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "deadpan",
+   "energy": 3,
+   "intent": "Emak jernih singkat penolakan komedi punchline",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "emak",
+   "text": "Yang itu tidak.",
+   "voice": "id_female_emak"
+  },
+  {
+   "emotion": "authority",
+   "energy": 3,
+   "intent": "CELAH 3 Pak RT pengumuman putusan ke penonton",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "pak_rt",
+   "text": "Saksi itu untuk yang sadar dan mau. Menurutmu Emak mau, atau tidak?",
+   "voice": "id_male_warm"
+  },
+  {
+   "emotion": "neutral_narration",
+   "energy": 2,
+   "intent": "Narator fakta terlihat kardus kelima dan surat belum ditandatangani celah terbuka",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "narrator",
+   "text": "Kardus kelima ditutup di teras sebelah. Suratnya belum ditandatangani.",
+   "voice": "id_male_doc"
+  },
+  {
+   "emotion": "rueful",
+   "energy": 3,
+   "intent": "CELAH 4 Laras dilema midpoint sadar diam tidak cukup",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "laras",
+   "text": "[sad] Diamnya Emak menahan hari ini. Besok, apa yang menahan Mas Hendra?",
+   "voice": "id_female_laras"
+  }
+ ]
+}

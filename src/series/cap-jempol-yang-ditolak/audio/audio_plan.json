@@ -1,0 +1,23 @@
+{
+ "_note": "Ep5 posyandu pagi: ambience burung pagi, music investigative_pulse keluarga, sting kenong komedi cap buku L12 (50.46) + reversal Pak RT tolak saksi L10 (37.96). SFX CC0 lokal.",
+ "duration": 77.53,
+ "music": {
+  "bpm": 96,
+  "duck_db": -6,
+  "genre": "investigative_pulse",
+  "sections": [
+   {"end": 4.7, "energy": "hook", "start": 0},
+   {"end": 24, "energy": "groove", "start": 4.7},
+   {"end": 45, "energy": "tense", "start": 24},
+   {"end": 58, "energy": "groove", "start": 45},
+   {"end": 69, "energy": "peak", "start": 58},
+   {"end": 77.53, "energy": "payoff", "start": 69}
+  ]
+ },
+ "seed": 1205,
+ "sfx": [
+  {"dur": 77.53, "fade_in": 1.2, "file": "public/sfx/ambience/amb_birds_morning.ogg", "gain_db": -21, "kind": "ambience", "loop": true, "note": "ambience pagi posyandu CC0", "t": 0},
+  {"clip_dur": 1.0, "file": "public/sfx/nusantara/sting_kenong.ogg", "gain_db": -14, "kind": "sting", "note": "reversal Pak RT menolak saksi paksa L10", "t": 37.96},
+  {"clip_dur": 0.6, "file": "public/sfx/nusantara/sting_kenong.ogg", "gain_db": -16, "kind": "sting", "note": "komedi Emak cap jempol di buku L12", "t": 50.46}
+ ]
+}
