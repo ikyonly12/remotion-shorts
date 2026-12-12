@@ -6,6 +6,20 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-12 12:17 WIB — 2026-12-12 P0-2 caption 1-3 kata SELESAI (Subtitles + qa_caption_chunks)
+
+- HEAD at writing: `00a93c7`
+
+- HEAD at writing: 00a93c7 (ahead 1, 0 behind origin/main)
+- files: src/core/Subtitles.tsx, scripts/test_subtitles.mjs, scripts/qa_caption_chunks.mjs (baru). Lock stikman-caption diklaim (cc907ea), dilepas setelah push.
+- chunkWords default maxChars 22->16, maxWords tetap 3; effMaxChars fallback 22->16, channel eksplisit di config/channels.json TIDAK diubah (cerita.kampung masih max_chars 22 eksplisit — keputusan config koordinator/user bila mau 16 juga di channel; gate terima --max-chars).
+- putus koma: regex clause [.!?…,;:—] sudah ada, kini di-gate (0 chunk menyeberangi koma di 10 episode).
+- display window baru PhraseChunk.displayStart/displayEnd: tahan jeda <0,6dtk sampai chunk berikut, jeda >=0,6 lepas di end+0,14 (beat bersih tetap bersih), lantai tampil 0,35dtk pinjam jeda; bila chunk berikut mulai terlalu cepat caption berikut ditunda selisihnya (lag maks terukur 0,190dtk Ep1, gate FAIL lag >0,25) — TIDAK merge lintas koma.
+- nol tulisan 0-3: mekanisme WORDS_SUB (w.s>=3) dipertahankan + guard baru: kata s>=3 tidak bocor ke 2,96 via lead 0,04. Gate MENANGKAP cacat riil lama: adi-dituduh-maling kata pertama s=3,000 tampil 2,960 + bukti-yang-dirobek 2,998 — sekarang displayStart=3,000.
+- highlight emas #FACC15 dipertahankan, jadi sticky (kata terakhir mulai tetap emas selama hold/floor; chunk tertunda tetap buka dengan kata pertama emas).
+- verifikasi: qa_caption_chunks --self-test 29/29 PASS (termasuk FAIL >3 kata/>16 char/<0,35dtk/0-3dtk/koma + drift-check konstanta vs Subtitles.tsx); 10/10 words.json season C PASS di maxChars16 (70-82 chunk/ep, maxLen 16, minDisplay 0,350, median 0,667-0,880, heldGaps 3-25); test_subtitles sample+Ep1+Ep10 PASS; tsc exit 0; eslint 3 file exit 0.
+- handoff wiring: node scripts/qa_caption_chunks.mjs --self-test + node scripts/qa_caption_chunks.mjs <slug>/voice/words.json [--max-chars dari channel]. qa_subtitle_face.mjs mirror chunkWords lama (maxChars default 22, tanpa display window) — perlu disinkronkan pemiliknya. paperJourney pakai chunkWords eksplisit, field display aditif, tidak rusak.
+
 ## 2026-12-12 12:13 WIB — Season C bug prevention gates+core+lessons pushed
 
 - HEAD at writing: `fd2ef09`

@@ -1,6 +1,10 @@
 // Dynamic lower-third phrase subtitles with active-word gold highlight + optional 2D callout overlays.
-// Modeled after the reference standard: 2-4 word rhythmic chunks, white bold sans with dark outline,
+// 1-3 word rhythmic chunks (max 16 chars by default), white bold sans with dark outline,
 // currently spoken word highlighted in #FACC15, safely above mobile UI margins.
+// Caption timing discipline (P0-2, stikman-parts/3-caption-voice-audio.md C1+C2):
+// break after commas, hold through gaps < 0.6s (no flicker), 0.35s minimum display floor.
+// Zero text in seconds 0-3 stays an episode-level rule (WORDS_SUB filter w.s >= 3 before
+// passing words in); chunkWords never moves a caption earlier than its first word minus lead.
 import React, { useMemo } from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import type { CaptionStyle } from "./channels";
@@ -15,9 +19,26 @@ export type WordTiming = {
 
 export type PhraseChunk = {
   words: WordTiming[];
+  /** First word start (speech time). */
   start: number;
+  /** Last word end (speech time). */
   end: number;
+  /** When the caption appears: start - lead, delayed only if the previous chunk's
+   *  0.35s display floor has not elapsed yet (bounded lag, gated by qa_caption_chunks). */
+  displayStart: number;
+  /** When the caption leaves: held through a following gap < 0.6s until the next chunk,
+   *  otherwise end + tail; never before displayStart + 0.35s. */
+  displayEnd: number;
 };
+
+/** Caption appears this long before its first word. */
+export const CAPTION_LEAD_S = 0.04;
+/** Caption lingers this long after its last word when the next gap is not held. */
+export const CAPTION_TAIL_S = 0.14;
+/** Hold the caption through a following silence shorter than this (no flicker). */
+export const CAPTION_HOLD_GAP_S = 0.6;
+/** Minimum on-screen time per chunk; borrowed from the following gap first. */
+export const CAPTION_MIN_DISPLAY_S = 0.35;
 
 export type CalloutItem = {
   id: string;
@@ -30,13 +51,21 @@ export type CalloutItem = {
   accent?: string;
 };
 
-/** Groups word timings into clean 2-4 word rhythmic chunks, breaking on punctuation or pauses >= 0.22s. */
-export const chunkWords = (words: WordTiming[], maxWords = 3, maxChars = 22): PhraseChunk[] => {
-  const chunks: PhraseChunk[] = [];
+/**
+ * Groups word timings into 1-3 word rhythmic chunks (default max 16 chars incl. spaces),
+ * breaking after punctuation (incl. commas) or pauses >= 0.22s. A single word longer
+ * than maxChars stays its own chunk (never split mid-word).
+ * Display windows: hold through gaps < CAPTION_HOLD_GAP_S, floor CAPTION_MIN_DISPLAY_S.
+ * The floor borrows the following gap; if the next chunk still starts too soon, the
+ * next caption is delayed by the shortfall (observed <= ~0.09s on real episodes)
+ * instead of crossing a comma or flickering an unreadable chunk.
+ */
+export const chunkWords = (words: WordTiming[], maxWords = 3, maxChars = 16): PhraseChunk[] => {
+  const raw: { words: WordTiming[]; start: number; end: number }[] = [];
   let cur: WordTiming[] = [];
   const flush = () => {
     if (!cur.length) return;
-    chunks.push({ words: cur, start: cur[0].s, end: cur[cur.length - 1].e });
+    raw.push({ words: cur, start: cur[0].s, end: cur[cur.length - 1].e });
     cur = [];
   };
   for (let i = 0; i < words.length; i++) {
@@ -46,15 +75,35 @@ export const chunkWords = (words: WordTiming[], maxWords = 3, maxChars = 22): Ph
     if (cur.length > 0) {
       const prev = cur[cur.length - 1];
       const gap = w.s - prev.e;
-      const prevEndsSentence = /[.!?…,;:—]$/.test(prev.word.trim());
+      const prevEndsClause = /[.!?…,;:—]$/.test(prev.word.trim());
       const nextLen = cur.map((x) => x.word.trim()).join(" ").length + 1 + clean.length;
-      if (gap >= 0.22 || prevEndsSentence || cur.length >= maxWords || nextLen > maxChars) {
+      if (gap >= 0.22 || prevEndsClause || cur.length >= maxWords || nextLen > maxChars) {
         flush();
       }
     }
     cur.push({ ...w, word: clean });
   }
   flush();
+
+  const chunks: PhraseChunk[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw[i];
+    const next = raw[i + 1];
+    const prevDisplayEnd = chunks.length ? chunks[chunks.length - 1].displayEnd : -Infinity;
+    // Zero-text guard: a word at/after 3.0s (the WORDS_SUB boundary) must not
+    // leak its caption into 0-3s via the lead. Words before 3s are untouched —
+    // suppressing those stays the episode's WORDS_SUB filter, not core policy.
+    const leadStart = c.start >= 3 ? Math.max(c.start - CAPTION_LEAD_S, 3) : c.start - CAPTION_LEAD_S;
+    const displayStart = Math.max(leadStart, prevDisplayEnd);
+    let displayEnd: number;
+    if (next && next.start - c.end < CAPTION_HOLD_GAP_S) {
+      displayEnd = next.start - CAPTION_LEAD_S;
+    } else {
+      displayEnd = c.end + CAPTION_TAIL_S;
+    }
+    displayEnd = Math.max(displayEnd, displayStart + CAPTION_MIN_DISPLAY_S);
+    chunks.push({ ...c, displayStart, displayEnd });
+  }
   return chunks;
 };
 
@@ -158,7 +207,10 @@ export const Subtitles: React.FC<{
     const isEd = styleKey === "editorial";
     const preset = SUBTITLE_PRESETS[styleKey];
     const effMaxWords = captionStyle ? captionStyle.max_words : maxWords;
-    const effMaxChars = captionStyle ? captionStyle.max_chars : 22;
+    // Explicit channel max_chars (config/channels.json) always wins; only the
+    // no-channel default tightened 22 -> 16 (P0-2). Changing a channel's own
+    // value is a config decision, not a silent side effect of this default.
+    const effMaxChars = captionStyle ? captionStyle.max_chars : 16;
     const effHighlight = captionStyle ? captionStyle.highlight_color : highlightColor;
     const resolvedFontSize = fontSize ?? custom?.font_size ?? preset.fontSize;
     const anim = custom?.anim ?? "pop";
@@ -167,11 +219,11 @@ export const Subtitles: React.FC<{
     const t = frame / fps;
 
     const chunks = useMemo(() => chunkWords(words, effMaxWords, effMaxChars), [words, effMaxWords, effMaxChars]);
-    const active = chunks.find((c) => t >= c.start - 0.04 && t <= c.end + 0.14);
+    const active = chunks.find((c) => t >= c.displayStart && t < c.displayEnd);
 
     if (!active && !watermark) return null;
 
-    const chunkStartFrame = active ? Math.round(active.start * fps) : frame;
+    const chunkStartFrame = active ? Math.round(active.displayStart * fps) : frame;
     const pop = spring({
       frame: Math.max(0, frame - chunkStartFrame),
       fps,
@@ -228,7 +280,13 @@ export const Subtitles: React.FC<{
             }}
           >
             {active.words.map((w, idx) => {
-              const isCurrent = t >= w.s - 0.03 && t <= w.e + 0.05;
+              // Sticky gold highlight: the last word that has started stays gold
+              // through intra-chunk gaps and the hold/floor tail, until the next
+              // word (or chunk) takes over. A floor-delayed chunk therefore still
+              // opens with its first word gold instead of never highlighting it.
+              const isCurrent =
+                t >= w.s - 0.03 &&
+                (idx === active.words.length - 1 || t < active.words[idx + 1].s - 0.03);
               const wordColor = isCurrent ? effHighlight : baseText;
               const hidden = anim === "typewriter" && t < w.s - 0.02;
               return (
