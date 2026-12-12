@@ -1,0 +1,20 @@
+{
+  "area": "bug-prevention-gates",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_penetration.mjs",
+    "scripts/qa_story_v6.mjs",
+    "scripts/qa_material_map.mjs",
+    "scripts/preflight_unified.mjs",
+    "scripts/qa_face_probe.mjs",
+    "scripts/qa_scene_physics.mjs",
+    "src/core/atmosphere.ts",
+    "src/core/worldHelpers.ts",
+    "src/core/glbRegistry.ts",
+    "src/core/cast.ts",
+    "src/core/ShortComposition.tsx"
+  ],
+  "since": "2026-12-12T05:12:04Z",
+  "expires": "2026-12-14T05:12:04Z",
+  "note": "Season C bug prevention gates+core"
+}
