@@ -6,6 +6,16 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-12 16:45 WIB — Builder Ep7 orang-asing-di-dapur-emak selesai ef755e0
+
+- HEAD at writing: `ef755e0`
+
+- commits: ef755e0 ep7 pekarangan siang pembeli masuk
+- files/areas: src/series/orang-asing-di-dapur-emak/ saja (15 file), Root integrator sudah registrasi OrangAsingDiDapurEmak working-tree, paper tidak disentuh
+- locks: ep7-orang-asing-di-dapur-emak claim, release setelah log ini
+- verification: qa_relasi PASS 3 scene 0 pelanggaran; penetration 0 violations 4 waived; face_probe 0; light 26 checked PASS; caption PASS firstDisplay 3,347; edit_list 0/0; breakdown valid 0; contrast PASS; lipsync WARN tag-gap; preflight 50/51 sisa sistemik qa_story_v6 SKIP; voice v3 take1 70,80dtk WPS 2,26 waiver pembeli id_male_casual v2; mix -14,20 LUFS; TOTAL 2196f 73,20dtk 26 shot
+- left/handoff: siap render shard20 setelah gate sistemik story_v6 integrator beres, jangan render dari builder
+
 ## 2026-12-12 16:43 WIB — Builder Ep10 jangan-jual-rumah-ibumu selesai 1b5d93d
 
 - HEAD at writing: `1b5d93d`
