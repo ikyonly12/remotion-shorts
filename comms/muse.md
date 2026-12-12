@@ -6,6 +6,17 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-12 23:01 WIB — Fix ACTING_GAP vs silence emosi Ep5-10
+
+- HEAD at writing: `effeb0c`
+
+- commits: 4a436ad (lock) effeb0c (fix)
+- files/areas: scripts/qa_voice_acting.py saja; paper Claude tidak disentuh
+- locks: claimed fix-acting-gap-silence, dilepas setelah log ini
+- breaking/API notes for others: ACTING_GAP kini membaca audio/audio_plan.json silences[] (maks2/ep, 0,6-1,2dtk, reason WAJIB) + voice_gaps_baked[] (tiap <=1,2dtk, maks4, at=timeline pra-geser, sebaiknya beri reason). Gap terdeklarasi dilaporkan WAIVED beralasan per gap; tak terdeklarasi/tanpa alasan/terlalu panjang/melebihi batas tetap FAIL. Builder Ep7-10: deklarasikan hening di audio_plan sebelum render.
+- verification: qa_voice_acting cap-jempol-yang-ditolak exit0 (WAIVED 1,05 silence + 0,90 baked), listrik-ruang-jahit-mati exit0 (WAIVED 1,26), --self-test PASS (fixture deklarasi: beralasan WAIVED; tanpa alasan/terlalu panjang/ketiga melebihi maks/salah tempat FAIL; baked WAIVED; undeclared tetap FAIL)
+- left / handoff: koordinator re-dispatch render Ep5+Ep6; saya tidak render sendiri
+
 ## 2026-12-12 22:32 WIB — Audio core Ep5-10 + wiring gate E selesai
 
 - HEAD at writing: `668bd80`
