@@ -12,6 +12,7 @@ import { applyMoodLight, createMoodRig, moodAtFrame, moodLook, MOODS, type MoodK
 import { createAtmosphere, type Impact } from "./paperAtmos";
 import { alignHold, hitStopFrame, paperShake, type CamImpact } from "./paperCamera";
 import { applyPaperMotion, stepped } from "./paperMotion";
+import { PAL } from "./paperStylePack";
 
 type V3 = [number, number, number];
 export type TaleCastCue = { who: string; pos: V3; yaw: number; action?: string; layer: "front" | "mid"; walk?: [number, number]; talking?: boolean; stone?: [number, number] };
@@ -73,6 +74,29 @@ export function checkTale(t: TaleDoc): TaleIssue[] {
   return out;
 }
 
+/** How alike two tales' sets are (0..1): recipe multiset Jaccard (0.7) + their signatures' recipes (0.3). A tale set is
+ * designed from its story, never copied: >= TALE_SET_MAX_SIM fails [TALE_SET_TOO_SIMILAR]. */
+export const TALE_SET_MAX_SIM = 0.5;
+export function taleSetSimilarity(a: TaleDoc, b: TaleDoc): number {
+  const jac = (x: string[], y: string[]) => {
+    const cx: Record<string, number> = {}, cy: Record<string, number> = {};
+    for (const r of x) cx[r] = (cx[r] ?? 0) + 1;
+    for (const r of y) cy[r] = (cy[r] ?? 0) + 1;
+    let inter = 0, uni = 0;
+    for (const k of new Set([...Object.keys(cx), ...Object.keys(cy)])) { inter += Math.min(cx[k] ?? 0, cy[k] ?? 0); uni += Math.max(cx[k] ?? 0, cy[k] ?? 0); }
+    return uni ? inter / uni : 0;
+  };
+  return 0.7 * jac(a.set.map((s) => s.recipe), b.set.map((s) => s.recipe)) + 0.3 * jac(a.set.filter((s) => s.sig).map((s) => s.recipe), b.set.filter((s) => s.sig).map((s) => s.recipe));
+}
+export function checkTaleVariety(tales: Record<string, TaleDoc>): TaleIssue[] {
+  const ids = Object.keys(tales), out: TaleIssue[] = [];
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+    const s = taleSetSimilarity(tales[ids[i]], tales[ids[j]]);
+    if (s >= TALE_SET_MAX_SIM) out.push({ code: "TALE_SET_TOO_SIMILAR", msg: `${ids[i]} and ${ids[j]} share ${(s * 100).toFixed(0)} % of their set (>= ${TALE_SET_MAX_SIM * 100} %): a tale's set comes from its own story, never a template — FIX: build ${ids[j]}'s set from what only its story has` });
+  }
+  return out;
+}
+
 // ------------------------------------------------------------------ world
 export type TaleWorld = {
   root: THREE.Group;
@@ -92,7 +116,7 @@ function stoneable(c: Character) {
     m.material = Array.isArray(m.material) ? arr : arr[0];
     for (const x of arr) if ((x as THREE.MeshStandardMaterial).color) mats.push({ m: x as THREE.MeshStandardMaterial, c0: (x as THREE.MeshStandardMaterial).color.clone() });
   });
-  const stone = new THREE.Color("#8d8a84");
+  const stone = new THREE.Color(PAL.tale.stone);
   return (k: number) => { for (const { m, c0 } of mats) m.color.copy(c0).lerp(stone, k); };
 }
 
@@ -239,7 +263,7 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
     let flash = air.flash, flashColor = air.flashColor;
     for (const im of camImpacts) {
       const d = rawFrame - im.frame;
-      if (d >= 0 && d < (im.hold ?? 3) + 4) { const f = 0.55 * (im.strength ?? 1) * (1 - Math.max(0, d - (im.hold ?? 3)) / 4); if (f > flash) { flash = f; flashColor = "#fff2db"; } }
+      if (d >= 0 && d < (im.hold ?? 3) + 4) { const f = 0.55 * (im.strength ?? 1) * (1 - Math.max(0, d - (im.hold ?? 3)) / 4); if (f > flash) { flash = f; flashColor = PAL.tale.impact_flash; } }
     }
     return { focus, flash, night: false, flashColor, mood: { ...mood.grade } };
   };

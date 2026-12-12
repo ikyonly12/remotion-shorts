@@ -1,0 +1,487 @@
+{
+  "_doc": "T-C Sawerigading (La Galigo, Luwu). Set = this story only: the giant Welenreng tree he fells for his ship, the stilt palace of Luwu, the pinisi built from Welenreng on the shore of the Bone bay, rice and bamboo of Luwu. Trio = front layer; Sawerigading + We Tenriabeng act on the mid layer. Engine: src/core/paperTale.ts; gate: node scripts/qa_paper_tale.mjs",
+  "id": "sawerigading",
+  "title": "Sawerigading",
+  "region": "sulawesi_selatan",
+  "fps": 30,
+  "segment_frames": 90,
+  "host": {
+    "trio": [
+      "kirana",
+      "bangau",
+      "kancil"
+    ]
+  },
+  "places": {
+    "pesisir_luwu": {
+      "centre": [
+        0,
+        0,
+        0
+      ],
+      "ground": "#b9c38c",
+      "sea": {
+        "z": -18,
+        "color": "#3f8c8a"
+      },
+      "sky": "#e6dcc4"
+    }
+  },
+  "set": [
+    {
+      "recipe": "beringin",
+      "pos": [
+        -3.6,
+        0,
+        -14
+      ],
+      "yaw": 0.4,
+      "scale": 1.3,
+      "sig": "pohon_welenreng"
+    },
+    {
+      "recipe": "rumah_panggung_melayu",
+      "pos": [
+        3.2,
+        0,
+        -11.5
+      ],
+      "yaw": -0.55,
+      "scale": 0.55,
+      "sig": "istana_luwu"
+    },
+    {
+      "recipe": "pinisi",
+      "pos": [
+        -0.8,
+        0,
+        -24
+      ],
+      "yaw": 0.9,
+      "scale": 0.5,
+      "sig": "pinisi_welenreng"
+    },
+    {
+      "recipe": "padi",
+      "pos": [
+        4.4,
+        0,
+        -5.2
+      ],
+      "scale": 0.6
+    },
+    {
+      "recipe": "padi",
+      "pos": [
+        -4.2,
+        0,
+        -4.6
+      ],
+      "scale": 0.5,
+      "seed": 55
+    },
+    {
+      "recipe": "bambu",
+      "pos": [
+        6.2,
+        0,
+        -15
+      ],
+      "yaw": 0.2,
+      "scale": 0.6
+    },
+    {
+      "recipe": "pisang",
+      "pos": [
+        -5.6,
+        0,
+        -8.5
+      ],
+      "yaw": 1.1,
+      "scale": 0.7
+    }
+  ],
+  "cast": {
+    "sawerigading": {
+      "card": "SAWERIGADING",
+      "sub": "putra mahkota Luwu"
+    },
+    "tenriabeng": {
+      "card": "WE TENRIABENG",
+      "sub": "saudari kembarnya"
+    }
+  },
+  "shots": [
+    {
+      "id": 1,
+      "name": "putra_luwu",
+      "mood": "heroik",
+      "place": "pesisir_luwu",
+      "camera": {
+        "from": {
+          "pos": [
+            0.2,
+            0.75,
+            6.5
+          ],
+          "look": [
+            0.6,
+            1.6,
+            -8
+          ]
+        },
+        "to": {
+          "pos": [
+            0,
+            0.8,
+            5.8
+          ],
+          "look": [
+            0.6,
+            1.7,
+            -8
+          ]
+        }
+      },
+      "cast": [
+        {
+          "who": "kirana",
+          "pos": [
+            -0.6,
+            0,
+            2.2
+          ],
+          "yaw": 2.8,
+          "action": "idle",
+          "layer": "front"
+        },
+        {
+          "who": "bangau",
+          "pos": [
+            0.65,
+            0,
+            1.6
+          ],
+          "yaw": 3.4,
+          "action": "idle",
+          "layer": "front"
+        },
+        {
+          "who": "kancil",
+          "pos": [
+            0.5,
+            0,
+            2.8
+          ],
+          "yaw": 3.3,
+          "action": "look_up",
+          "layer": "front"
+        },
+        {
+          "who": "sawerigading",
+          "pos": [
+            0.6,
+            0,
+            -6.5
+          ],
+          "yaw": -0.2,
+          "action": "cheer",
+          "layer": "mid"
+        }
+      ],
+      "cards": [
+        {
+          "who": "sawerigading",
+          "u": [
+            0.2,
+            0.95
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "saudari_kembar",
+      "mood": "magis",
+      "place": "pesisir_luwu",
+      "camera": {
+        "from": {
+          "pos": [
+            0.6,
+            1.3,
+            5.6
+          ],
+          "look": [
+            0.4,
+            1.1,
+            -7
+          ]
+        },
+        "to": {
+          "pos": [
+            0.3,
+            1.25,
+            5.0
+          ],
+          "look": [
+            0.4,
+            1.1,
+            -7
+          ]
+        }
+      },
+      "cast": [
+        {
+          "who": "kirana",
+          "pos": [
+            -0.15,
+            0,
+            1.5
+          ],
+          "yaw": 2.9,
+          "action": "lean_look",
+          "layer": "front"
+        },
+        {
+          "who": "bangau",
+          "pos": [
+            0.8,
+            0,
+            1.2
+          ],
+          "yaw": 3.4,
+          "action": "idle",
+          "layer": "front"
+        },
+        {
+          "who": "kancil",
+          "pos": [
+            1.0,
+            0,
+            2.0
+          ],
+          "yaw": 3.3,
+          "action": "idle",
+          "layer": "front"
+        },
+        {
+          "who": "sawerigading",
+          "pos": [
+            0.0,
+            0,
+            -6
+          ],
+          "yaw": 0.7,
+          "action": "talk",
+          "talking": true,
+          "layer": "mid"
+        },
+        {
+          "who": "tenriabeng",
+          "pos": [
+            1.4,
+            0,
+            -6.2
+          ],
+          "yaw": -1.3,
+          "layer": "mid",
+          "walk": [
+            0.0,
+            0.4
+          ]
+        }
+      ],
+      "cards": [
+        {
+          "who": "tenriabeng",
+          "u": [
+            0.2,
+            0.95
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "pohon_welenreng",
+      "mood": "bahaya",
+      "place": "pesisir_luwu",
+      "camera": {
+        "from": {
+          "pos": [
+            1.5,
+            1.6,
+            8
+          ],
+          "look": [
+            -2.2,
+            1.9,
+            -14
+          ]
+        },
+        "to": {
+          "pos": [
+            1.2,
+            1.5,
+            7.2
+          ],
+          "look": [
+            -2.2,
+            1.7,
+            -14
+          ]
+        }
+      },
+      "cast": [
+        {
+          "who": "kirana",
+          "pos": [
+            0.05,
+            0,
+            3.4
+          ],
+          "yaw": 3.4,
+          "action": "point",
+          "layer": "front"
+        },
+        {
+          "who": "bangau",
+          "pos": [
+            1.1,
+            0,
+            3.0
+          ],
+          "yaw": 3.6,
+          "action": "idle",
+          "layer": "front"
+        },
+        {
+          "who": "kancil",
+          "pos": [
+            1.15,
+            0,
+            4.0
+          ],
+          "yaw": 3.5,
+          "action": "look_up",
+          "layer": "front"
+        },
+        {
+          "who": "sawerigading",
+          "pos": [
+            -1.0,
+            0,
+            -7.5
+          ],
+          "yaw": 3.4,
+          "action": "point",
+          "layer": "mid"
+        }
+      ],
+      "impacts": [
+        {
+          "u": 0.6,
+          "strength": 1.0,
+          "kind": "debris",
+          "pos": [
+            -3.0,
+            1.5,
+            -12
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "berlayar",
+      "mood": "kemenangan",
+      "place": "pesisir_luwu",
+      "camera": {
+        "from": {
+          "pos": [
+            0,
+            1.4,
+            7
+          ],
+          "look": [
+            -0.4,
+            1.2,
+            -20
+          ]
+        },
+        "to": {
+          "pos": [
+            0,
+            1.5,
+            7.6
+          ],
+          "look": [
+            -0.4,
+            1.3,
+            -20
+          ]
+        }
+      },
+      "cast": [
+        {
+          "who": "kirana",
+          "pos": [
+            -0.6,
+            0,
+            2.6
+          ],
+          "yaw": 3.1,
+          "action": "wave",
+          "layer": "front"
+        },
+        {
+          "who": "bangau",
+          "pos": [
+            0.5,
+            0,
+            2.0
+          ],
+          "yaw": 3.3,
+          "action": "idle",
+          "layer": "front"
+        },
+        {
+          "who": "kancil",
+          "pos": [
+            0.42,
+            0,
+            3.0
+          ],
+          "yaw": 3.2,
+          "action": "sit",
+          "layer": "front"
+        },
+        {
+          "who": "tenriabeng",
+          "pos": [
+            0.5,
+            0,
+            -7
+          ],
+          "yaw": 3.1,
+          "action": "wave",
+          "layer": "mid"
+        },
+        {
+          "who": "sawerigading",
+          "pos": [
+            -0.7,
+            0,
+            -8.5
+          ],
+          "yaw": 3.0,
+          "layer": "mid",
+          "walk": [
+            0.15,
+            0.9
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -3,6 +3,7 @@
   "style_id": "nusantara",
   "version": 1,
   "palette": {
+    "tale": { "stone": "#8d8a84", "impact_flash": "#fff2db" },
     "paper": {
       "white": "#ffffff",
       "stock": "#f3ead6",

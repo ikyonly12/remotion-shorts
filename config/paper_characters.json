@@ -11,7 +11,9 @@
     "kancil": "kancil-A",
     "bangau": "bangau-B",
     "malin": "malin-A",
-    "mande": "mande-A"
+    "mande": "mande-A",
+    "sawerigading": "sawerigading-A",
+    "tenriabeng": "tenriabeng-A"
   },
   "probe": {
     "_doc": "T0 close-up the gate frames each variant x action with (3/4 front, like the reference's character shots): head share of frame height, azimuth / elevation of the camera from the face, sampled frames per action loop",
@@ -3084,6 +3086,288 @@
                   "eye_ry": 0.08,
                   "iris_r": 0.052,
                   "brow_t": 0.018
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "sawerigading": {
+      "plan": "biped",
+      "role": "tale",
+      "gender": "m",
+      "name": "Sawerigading",
+      "brief": "putra mahkota Luwu, pelaut perkasa yang menebang pohon Welenreng untuk kapalnya (La Galigo)",
+      "base": {
+        "height": 1.66,
+        "colors": {
+          "skin": "#c48a5e",
+          "hair": "#1a120c",
+          "top": "#7a1e2a",
+          "bottom": "#3a2a5a",
+          "legs": "#2a1c18",
+          "shoes": "#2a1a12",
+          "cheek": "#c27560",
+          "accent": "#d8a640",
+          "hat": "#d8a640",
+          "goggles": "#9fc6d8",
+          "iris": "#2a1a10",
+          "brow": "#140c08",
+          "mouth": "#6a2a22"
+        },
+        "hair": "short",
+        "hat": "ikat",
+        "bottom_kind": "sarong",
+        "scarf": false,
+        "motif": null,
+        "bottom_motif": "lipa_sabbe",
+        "face": {
+          "eye_x": 0.18,
+          "eye_y": 0.47,
+          "eye_rx": 0.082,
+          "eye_ry": 0.07,
+          "iris_r": 0.05,
+          "lash": false,
+          "brow_w": 0.12,
+          "brow_t": 0.032,
+          "brow_y": 0.31,
+          "nose": "dot",
+          "mouth_y": 0.7,
+          "mouth_w": 0.16,
+          "cheek_r": 0.065,
+          "cheek_y": 0.62,
+          "freckles": false
+        }
+      },
+      "axes": {
+        "costume": {
+          "weight": 1.2,
+          "options": [
+            {
+              "id": "jas_tutup_merah",
+              "label": "jas tutup merah, lipa sabbe ungu",
+              "patch": {
+                "colors": {
+                  "top": "#7a1e2a",
+                  "bottom": "#3a2a5a"
+                },
+                "bottom_kind": "sarong",
+                "motif": null,
+                "bottom_motif": "lipa_sabbe"
+              }
+            },
+            {
+              "id": "baju_hitam",
+              "label": "baju hitam bersulam emas, celana gelap",
+              "patch": {
+                "colors": {
+                  "top": "#1e1c24",
+                  "bottom": "#2b2a3a"
+                },
+                "bottom_kind": "pants",
+                "motif": "songket_lepus",
+                "bottom_motif": null
+              }
+            },
+            {
+              "id": "jas_hijau",
+              "label": "jas tutup hijau tua, lipa sabbe merah",
+              "patch": {
+                "colors": {
+                  "top": "#24503e",
+                  "bottom": "#7a1e2a"
+                },
+                "bottom_kind": "sarong",
+                "motif": null,
+                "bottom_motif": "lipa_sabbe"
+              }
+            }
+          ]
+        },
+        "headwear": {
+          "weight": 1.0,
+          "options": [
+            {
+              "id": "passapu_emas",
+              "label": "passapu (ikat kepala) emas",
+              "patch": {
+                "hat": "ikat",
+                "colors": {
+                  "accent": "#d8a640"
+                }
+              }
+            },
+            {
+              "id": "songkok",
+              "label": "songkok gelap",
+              "patch": {
+                "hat": "peci",
+                "colors": {
+                  "hat": "#2a2420"
+                }
+              }
+            }
+          ]
+        },
+        "face": {
+          "weight": 0.8,
+          "options": [
+            {
+              "id": "gagah",
+              "label": "alis tebal, mata tajam",
+              "patch": {
+                "face": {
+                  "eye_rx": 0.082,
+                  "eye_ry": 0.07,
+                  "iris_r": 0.05,
+                  "brow_t": 0.032
+                }
+              }
+            },
+            {
+              "id": "muda",
+              "label": "mata bulat muda",
+              "patch": {
+                "face": {
+                  "eye_rx": 0.08,
+                  "eye_ry": 0.088,
+                  "iris_r": 0.056,
+                  "brow_t": 0.026
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "tenriabeng": {
+      "plan": "biped",
+      "role": "tale",
+      "gender": "f",
+      "name": "We Tenriabeng",
+      "brief": "saudari kembar Sawerigading, bijak dan tenang, menjadi bissu di langit (La Galigo)",
+      "base": {
+        "height": 1.48,
+        "colors": {
+          "skin": "#d29a70",
+          "hair": "#1c120c",
+          "top": "#c2456a",
+          "bottom": "#3a2a5a",
+          "legs": "#3a2a1e",
+          "shoes": "#3a2416",
+          "cheek": "#e07f78",
+          "accent": "#e0b04a",
+          "hat": "#e0b04a",
+          "goggles": "#9fc6d8",
+          "iris": "#2a1a10",
+          "brow": "#1c120c",
+          "mouth": "#8a2a2a"
+        },
+        "hair": "braid",
+        "hat": "none",
+        "bottom_kind": "sarong",
+        "scarf": false,
+        "motif": null,
+        "bottom_motif": "lipa_sabbe",
+        "face": {
+          "eye_x": 0.18,
+          "eye_y": 0.47,
+          "eye_rx": 0.08,
+          "eye_ry": 0.074,
+          "iris_r": 0.052,
+          "lash": true,
+          "brow_w": 0.12,
+          "brow_t": 0.022,
+          "brow_y": 0.31,
+          "nose": "dot",
+          "mouth_y": 0.7,
+          "mouth_w": 0.16,
+          "cheek_r": 0.065,
+          "cheek_y": 0.62,
+          "freckles": false
+        }
+      },
+      "axes": {
+        "costume": {
+          "weight": 1.2,
+          "options": [
+            {
+              "id": "bodo_merah_muda",
+              "label": "baju bodo merah muda, lipa sabbe ungu",
+              "patch": {
+                "colors": {
+                  "top": "#c2456a",
+                  "bottom": "#3a2a5a"
+                },
+                "bottom_motif": "lipa_sabbe"
+              }
+            },
+            {
+              "id": "bodo_hijau",
+              "label": "baju bodo hijau, lipa sabbe emas",
+              "patch": {
+                "colors": {
+                  "top": "#3f8a5a",
+                  "bottom": "#8a6a2a"
+                },
+                "bottom_motif": "lipa_sabbe"
+              }
+            },
+            {
+              "id": "bodo_putih",
+              "label": "baju bodo putih (bissu), kain merah",
+              "patch": {
+                "colors": {
+                  "top": "#efe6d6",
+                  "bottom": "#8a2a2a"
+                },
+                "bottom_motif": null
+              }
+            }
+          ]
+        },
+        "hair": {
+          "weight": 1.0,
+          "options": [
+            {
+              "id": "kepang",
+              "label": "kepang dua",
+              "patch": {
+                "hair": "braid"
+              }
+            },
+            {
+              "id": "kuncir",
+              "label": "sanggul kuncir",
+              "patch": {
+                "hair": "ponytail"
+              }
+            }
+          ]
+        },
+        "face": {
+          "weight": 0.8,
+          "options": [
+            {
+              "id": "tenang",
+              "label": "mata teduh",
+              "patch": {
+                "face": {
+                  "eye_rx": 0.08,
+                  "eye_ry": 0.074,
+                  "iris_r": 0.052
+                }
+              }
+            },
+            {
+              "id": "bulat",
+              "label": "mata bulat",
+              "patch": {
+                "face": {
+                  "eye_rx": 0.086,
+                  "eye_ry": 0.096,
+                  "iris_r": 0.06
                 }
               }
             }
