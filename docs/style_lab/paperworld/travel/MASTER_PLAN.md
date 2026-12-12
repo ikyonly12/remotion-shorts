@@ -213,6 +213,7 @@ Kolom "cek": `G` = gate statis/probe T0, `S` = metrik still T1, `V` = metrik kli
 | B14 | tiap awan punya siluet sendiri (still 2026-12-11: satu bentuk lengkung diulang puluhan kali) | ya | 1 siluet | G `[PAPER_CLOUD_CLONES]` + resep `puffs.jitter` | 5 |
 | B15 | laut tetap terbaca air di setiap mood (still 2026-12-11 Sawerigading f195: cahaya `heroik` oranye membuat laut teal jadi hijau zaitun) | ya | hue 90–142° di mood hangat | G `[PAPER_SEA_HUE]` (pita `sea_hue_band`; perbaikan `sea.keep_hue` di paper_map.json) | 5a |
 | B16 | tidak ada noda: kapal/kartu ombak yang hanya beberapa piksel di layar terbaca kotoran (still 2026-12-11 T-A: titik hitam di laut) | ya | 134 bintik < 14 px per frame | G `[PAPER_SEA_SPECKS]` (`speck_min_px`, `specks_max`; T-A menyembunyikan lapis laut, laut ukir yang membawa) | 5 |
+| B17 | atap rumah peta tidak satu warna per pulau (still 2026-12-11 T-A f36: Jawa = ruam atap merah) | ya | 1 warna atap per region | G `[PAPER_ROOF_MONOTONE]` (`config/paper_map.json roof_mix`: >= 3 material, tak satu pun > 50 %) | 5 |
 
 ### C. Permukaan, material, konstruksi kertas
 | # | temuan | ref | kita | cek | fase |

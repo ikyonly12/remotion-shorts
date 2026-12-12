@@ -135,8 +135,9 @@
       "ta_every_s": 1.3,
       "ta_w_mult": 1.25,
       "ta_follow": 0.8,
-      "ta_max_in_view": 6,
-      "_doc_ta": "T-A only (2026-12-11 still review, B13): ta_every_s = seconds between fg clouds, ta_w_mult = their width x fg.w, ta_follow = share of the lens's travel each cloud drifts along (wind with the flight): fewer, bigger clouds that stay longer at the frame edge; ta_max_in_view = the most T-A clouds (fg + mid) one frame may hold, any route pace (greedy post-pass drops the rest). set.fg.cloud_min_pitch_deg = a set cloud only in a view looking down at least this much; set.fg.slide_up = a passed set cloud rises by this x its sideways slide (it leaves the frame top of later, lower views instead of resting on the grass)"
+      "ta_max_in_view": 7,
+      "ta_min_in_view": 4,
+      "_doc_ta": "T-A only (2026-12-11 still review, B13): ta_every_s = seconds between fg clouds, ta_w_mult = their width x fg.w, ta_follow = share of the lens's travel each cloud drifts along (wind with the flight): fewer, bigger clouds that stay longer at the frame edge; ta_max_in_view = the most clouds (fg + mid) one high-lens frame (T-A + climb) may hold, any route pace (greedy post-pass drops the rest); ta_min_in_view = no high-lens frame is left with fewer (the clouds are the high lens's F and m depth layers, B3). set.fg.cloud_min_pitch_deg = a set cloud only in a view looking down at least this much; set.fg.slide_up = a passed set cloud rises by this x its sideways slide (it leaves the frame top of later, lower views instead of resting on the grass)"
     },
     "sky": {
       "recipe": "awan",
@@ -283,7 +284,8 @@
       "into": 0.35,
       "_doc": "props = TALL, slim recipes only (scaled by height to reach into the frame; a wide patch like padi would become a wall)",
       "cloud_min_pitch_deg": 10,
-      "slide_up": 1.2
+      "slide_up": 1.2,
+      "subject_clear": 0.2
     },
     "mid": {
       "per_view": 20,

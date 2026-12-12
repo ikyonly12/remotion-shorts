@@ -130,7 +130,7 @@ if (has("--all-phases")) {
   const sheet = r.issues.filter((i) => mod.SHEET_CODES.test(i.code));
   const pv = phaseVerdict(r.issues.filter((i) => !mod.SHEET_CODES.test(i.code)), pc);
   const v = { ...pv, blocking: [...sheet, ...pv.blocking] };
-  if (has("--rows")) for (const x of mod.JOURNEY_ROWS) console.log(`  ${x.stage} f${x.frame} cover ${x.cover ?? "-"} cloud ${x.clouds} layers ${x.layers}`);
+  if (has("--rows")) for (const x of mod.JOURNEY_ROWS) console.log(`  ${x.stage} f${x.frame} cover ${x.cover ?? "-"} cloud ${x.clouds} layers ${x.layers} bins ${x.bins} fg ${x.fg} sky ${x.sky}`);
   const log = console.log;
   if (has("--board") || has("--json")) console.log = console.error;
   const code = reportVerdict("PAPER_JOURNEY", v, pc);

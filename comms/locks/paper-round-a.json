@@ -1,0 +1,16 @@
+{
+  "area": "paper-round-a",
+  "owner": "claude",
+  "paths": [
+    "src/core/paperDressing.ts",
+    "src/core/paperTravel.ts",
+    "src/core/paperFrameProbe.ts",
+    "src/lab/paperworld/travelProbe.ts",
+    "config/paper_dressing.json",
+    "config/paper_quality.json",
+    "scripts/qa_paper_journey.mjs"
+  ],
+  "since": "2026-12-12T05:40:20Z",
+  "expires": "2026-12-14T05:40:20Z",
+  "note": "round A: cloud cap root cause, black box, roofs, T-B dark, cast size, T-A angles"
+}

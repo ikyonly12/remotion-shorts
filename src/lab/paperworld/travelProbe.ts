@@ -8,7 +8,7 @@ import {
   mapPageHalf, riseProgress, unproject,
 } from "../../core/paperMap";
 import { DRESS } from "../../core/paperDressing";
-import { type SeaLight, litHueDeg, seaUnder } from "../../core/paperMap";
+import { type RoofMixDoc, type SeaLight, litHueDeg, roofMixOf, seaUnder } from "../../core/paperMap";
 import { getMood } from "../../core/paperMood";
 import { type TravelPlan, TITLE_CARD, TRAVEL, buildPlaneRig, createTravelWorld, moodToLens } from "../../core/paperTravel";
 import { createPaperKit, resolvePaperLook } from "../../core/paperWorld";
@@ -669,6 +669,7 @@ export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion
   if (spBad.length) { const w = spBad.reduce((a, b) => (b.n > a.n ? b : a)); issues.push({ code: "PAPER_SEA_SPECKS", frame: w.f, finding: ["B16"], msg: `${w.n} sea pieces (ships, wave cards) under ${bands.speck_min_px} px on screen at f${w.f} (max ${bands.specks_max}) on ${spBad.length} sampled frame(s): flecks of dirt, not boats — FIX: fewer, bigger ships near the route (paper_dressing sea_archipelago ship_count / ship_scale), wave cards only where the lens is low` }); }
   SPECKS.max = Math.max(0, ...specks.map((x) => x.n));
   issues.push(...checkSeaHue([plan.moodIds.from, ...(plan.moodKeys ?? []).map((k) => k.mood), plan.moodIds.to], bands));
+  issues.push(...checkRoofMix());
   // camera pace (T0 estimate of the low flight; T2 video_bench decides)
   checkMotion(plan);
   const ref = bench.motion?.camera_tex_pct_w_s ?? bench.motion?.camera_pct_w_s;   // ground flow vs textured-pixel flow (M3)
@@ -687,6 +688,18 @@ export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion
 export const SPECKS: { max?: number } = {};
 /** B15: under every mood the flight passes through, the printed sea must read as water (hue inside sea_hue_band),
  * as the mood's key + fill light it (seaUnder white-balances the ink; keep = 0 shows the raw print). */
+/** B17: every region's map houses draw their roofs from a mix of at least min_kinds materials, none above max_share
+ * of the weight (one roof colour over a whole island read as a rash, still 2026-12-11 T-A f36). */
+export function checkRoofMix(m: PaperMapDoc = PAPER_MAP): ProbeIssue[] {
+  const doc = (m as unknown as { roof_mix?: RoofMixDoc }).roof_mix;
+  const minK = doc?.min_kinds ?? 3, maxS = doc?.max_share ?? 0.5, out: ProbeIssue[] = [];
+  for (const r of m.regions) {
+    const mix = roofMixOf(r, m), tot = mix.reduce((a, e) => a + e.w, 0);
+    const kinds = new Set(mix.map((e) => e.roof.toLowerCase())).size, top = Math.max(...mix.map((e) => e.w)) / Math.max(1e-9, tot);
+    if (kinds < minK || top > maxS) out.push({ code: "PAPER_ROOF_MONOTONE", finding: ["B17"], msg: `region ${r.id}: map house roofs from ${kinds} material(s), the commonest ${Math.round(top * 100)} % (need >= ${minK}, <= ${Math.round(maxS * 100)} %): one roof colour over a whole island reads as a rash — FIX: config/paper_map.json roof_mix (or the region's own roof_mix)` });
+  }
+  return out;
+}
 export function checkSeaHue(moods: string[], bands: SceneBands & { sea_hue_band?: [number, number] }, keep?: number): ProbeIssue[] {
   const band = bands.sea_hue_band;
   if (!band) return [];
@@ -788,6 +801,9 @@ export function qualitySelfTest(bands: SceneBands, story: StoryBands): { name: s
   const seaB = { ...bands, sea_hue_band: (bands as { sea_hue_band?: [number, number] }).sea_hue_band ?? [170, 240] as [number, number] };
   res.push({ name: "raw sea under warm wayang light", want: "PAPER_SEA_HUE", got: codes(checkSeaHue(["wayang", "heroik"], seaB, 0)) });
   res.push({ name: "balanced sea under warm light", want: "!PAPER_SEA_HUE", got: codes(checkSeaHue(["wayang", "heroik"], seaB)) });
+  { const mono = { ...PAPER_MAP, roof_mix: { min_kinds: 3, max_share: 0.5, mix: [{ roof: "region", w: 1 }] } } as unknown as PaperMapDoc;
+    res.push({ name: "one roof colour per island", want: "PAPER_ROOF_MONOTONE", got: codes(checkRoofMix(mono)) });
+    res.push({ name: "roof mix of the map config", want: "!PAPER_ROOF_MONOTONE", got: codes(checkRoofMix()) }); }
   res.push({ name: "1000 loose cards", want: "PAPER_RENDER_BUDGET", got: crowd(false) });
   res.push({ name: "1000 instanced cards", want: "!PAPER_RENDER_BUDGET", got: crowd(true) });
   // an instanced far field 100+ units off the origin (giant map) must still be seen by the depth rays (phase 5a: the
@@ -879,7 +895,7 @@ export function debugHits(frame: number, bands: SceneBands, scene: TravelScene =
     out.push(row);
   }
   out.push(`subject distance ${sd.toFixed(2)}, camera y ${cam.position.y.toFixed(2)}, pitch ${plan.camera(frame / TRAVEL.fps).pitchDeg.toFixed(1)}, edges ${e.map((x) => x.toFixed(2)).join("/")}${st.topDown ? " top-down" : ""}, layers ${st.layers}`);
-  for (const [k, n] of [...names].sort((a, b) => b[1] - a[1]).slice(0, 12)) out.push(`  ${String(n).padStart(4)} ${k}`);
+  for (const [k, n] of [...names].sort((a, b) => b[1] - a[1]).slice(0, Number(process.env.HITS_TOP ?? 12))) out.push(`  ${String(n).padStart(4)} ${k}`);
   world.dispose();
   return out;
 }

@@ -32,7 +32,7 @@ export const PAPER_RELIEF = reliefJson as unknown as PaperReliefDoc;
 export type LonLat = [number, number];
 export type MapRegion = {
   id: string; label: string; island: string; islands?: string[]; centre: LonLat; radius_deg: number;
-  palette: { land: string; highland: string; accent: string; roof: string }; mood: string;
+  palette: { land: string; highland: string; accent: string; roof: string }; roof_mix?: RoofMixEntry[]; mood: string;
   landmarks: { kind: LandmarkKind; at: LonLat }[];
 };
 export type MapPin = { id: string; label: string; region: string; at: LonLat };
@@ -50,6 +50,21 @@ export type PaperMapDoc = {
   map_labels?: MapLabel[];
 };
 export const PAPER_MAP = mapJson as unknown as PaperMapDoc;
+/** one roof material of the map houses' mix (config/paper_map.json roof_mix, B17) */
+export type RoofMixEntry = { roof: string; w: number; name?: string };
+export type RoofMixDoc = { min_kinds: number; max_share: number; mix: RoofMixEntry[] };
+/** the roof mix of a region: its own roof_mix, else the map's; "region" resolves to the region's palette roof */
+export function roofMixOf(region: { palette: { roof: string }; roof_mix?: RoofMixEntry[] }, m: PaperMapDoc = PAPER_MAP): { roof: string; w: number }[] {
+  const mix = region.roof_mix ?? (m as unknown as { roof_mix?: RoofMixDoc }).roof_mix?.mix ?? [{ roof: "region", w: 1 }];
+  return mix.map((e) => ({ roof: e.roof === "region" ? region.palette.roof : e.roof, w: e.w }));
+}
+/** index into roofMixOf by a 0..1 hash (weighted) */
+export function pickRoof(mix: { w: number }[], h: number): number {
+  const tot = mix.reduce((a, e) => a + e.w, 0);
+  let acc = 0;
+  for (let i = 0; i < mix.length; i++) { acc += mix[i].w / tot; if (h < acc) return i; }
+  return mix.length - 1;
+}
 
 // ---------------------------------------------------------------- projection
 export type XZ = { x: number; z: number };
