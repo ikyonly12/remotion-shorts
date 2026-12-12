@@ -203,6 +203,29 @@
         "media vs the Odyssey bench (ref_bench_odyssey.json, the T-A map reference): detail 0.36x, flat 0.30x, ink 0.12x, empty 0.53 > 0.3, dof rows 0.80x — the T-C stage is measured against a dense inked map diorama"
       ],
       "decision_needed": "which reference governs T-C surface density: the Odyssey bench (ink + printed motifs everywhere) or a T-C bench from the Nicomeetssiren reference"
+    },
+    {
+      "round": "R3",
+      "date": "2026-12-12",
+      "run": "48994908068",
+      "board": "docs/style_lab/paperworld/sweeps/R3_tale_malin.json",
+      "comp": "PaperLabFixtureC (fixture tale:<id>), scale 0.5",
+      "judge": "claude (user delegated the eye 2026-12-11)",
+      "verdict": "partial",
+      "media_gate": "PAPER_MEDIA PASS vs config/paper_quality_tale.json (fine-detail rules skipped at scale 0.5)",
+      "fixed": [
+        "T-C now plays tale.json on per-shot word timing (shots 64-86 f), seamless oner, one still per shot inside both tales",
+        "trio reads at the frame edges in every tale / narration still; witness stills (Malin f270, Sawerigading f190) show the trio's faces",
+        "name cards whole and readable (Malin, Mande, Sawerigading, We Tenriabeng)",
+        "opening stills establish the place (pinisi beach, rumah panggung) wide before cutting in"
+      ],
+      "still_failing": [
+        "Malin f352 / f412 (storm + curse): the tale actors are near-black silhouettes (luma_p5 0) and a black tree trunk fills the left third: storm mood too dark on the mid layer, foreground trunk unchecked",
+        "Sawerigading f352: both tale actors face away from the lens while one speaks (speaker face rule not met on the hand camera)",
+        "Sawerigading f412: a huge yellow stick pyramid (tree recipe seen up close mid-move) fills the frame centre, trio pushed to the bottom edge",
+        "these 2 tales still use HAND cameras: the solver (paperTaleSolve) is proven by gates only (qa_paper_tale --solved, planned tales) — next stills round should board a planned/solved tale"
+      ],
+      "next": "storm mood mid-layer floor + foreground-occluder gate; speaker-faces-lens on hand cameras; board a plan_tale skeleton (solved cameras) as a third variant (PaperLabFixtureC is 420 f, tales are 472/479 f: Root duration from the tale timeline needs the muse-locked src/Root.tsx)"
     }
   ]
 }
