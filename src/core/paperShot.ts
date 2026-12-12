@@ -45,6 +45,8 @@ export type ShotSpec = {
   angle?: AngleName;
   /** where the lens stands around the subject (grammar views.deg; default views.default_view) */
   view?: string;
+  /** map shots: which way the lens turns around the plane for a side / 3-4 view (default left) */
+  view_side?: "left" | "right";
 };
 export type AngleName = "low" | "mid" | "high";
 export const ANGLES: Record<AngleName, number> = { low: 0, mid: 0.5, high: 1 };

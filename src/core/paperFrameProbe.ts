@@ -138,6 +138,8 @@ export type SceneBands = {
   cloud_share_max?: number; cloud_count_max?: number; cloud_shapes_min?: number; cloud_frame_share?: number;
   /** B16: sea dressing under speck_min_px on screen counts as a speck; at most specks_max per frame */
   speck_min_px?: number; specks_max?: number;
+  /** D9: least median on-screen height (share of frame height) of each cast member in the set shots; key = cast id or default */
+  cast_min_h?: Record<string, number>;
   far_min_share: number;
   /** geometry-aware far edge: a downward oblique lens cannot see past where its top ray meets the ground, so the far
    * bin starts at min(depth_bins[2], far_reach_frac x that reach) and the set bin is compressed with it; a lens whose

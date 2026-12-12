@@ -29,7 +29,7 @@ import { DRESS, buildMapLayers, buildSetDressing, cutsSight } from "./paperDress
 import { createChunkWorld } from "./paperWorldChunks";
 import { printFace } from "./paperPrint";
 import { TIERS, destinationMotif, specHash } from "./paperTiers";
-import { type Pace, type ShotSpec, type SubjectBox, shotCamera } from "./paperShot";
+import { GRAMMAR, type Pace, type ShotSpec, type SubjectBox, shotCamera } from "./paperShot";
 import { isHeadlessPaperGeom } from "./paperHeadless";
 import journeyJson from "../../config/paper_journey.json";
 /** phase 9 title card layout (config/paper_journey.json title_card) */
@@ -301,12 +301,13 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
     return Math.atan2(sx, sz);
   };
   const yawAt = (u: number) => { const tg = route.getTangentAt(Math.min(0.999, Math.max(0.001, u))); return Math.atan2(tg.x, tg.z); };
+  const azimOffRef: { f: (t: number) => number } = { f: () => 0 };   // bound below, once the map shot views are known
   const taCamRaw = (t: number) => {
     const tc = taCutS !== null ? Math.min(taCutS - 1e-4, Math.max(0, t)) : t;
     const g = route.getPointAt(progress(tc));
     const yaw = smoothYaw(tc), hx = Math.sin(yaw), hz = Math.cos(yaw);
     const look = new THREE.Vector3(g.x, 0, g.z);
-    const azim = Math.atan2(-hx, -hz);
+    const azim = Math.atan2(-hx, -hz) + azimOffRef.f(tc);
     const p = polarCameraPos({ target: [look.x, look.y, look.z], azim, pitchDeg: TRAVEL.ta_pitch, dist: TRAVEL.ta_ground, time: tc, drift: 0.04 });
     return { pos: new THREE.Vector3(p[0], p[1], p[2]), look, azim, yaw };
   };
@@ -368,6 +369,20 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
   /** the vehicle as a shot subject: its measured box (STYLE travel set_subject_*, x plane_set_len) */
   const setSubject = (p: PlanePose): SubjectBox => ({
     center: p.pos.clone().add(new THREE.Vector3(0, TRAVEL.set_subject_cy * p.scale, 0)), height: TRAVEL.set_subject_h * p.scale });
+  // ---- map shot views (F8, still 2026-12-11: every T-A frame from straight behind the plane): a map shot of the beat
+  // sheet that names a view turns the follow lens around the plane by that view (grammar views.deg: 0 = front, 180 =
+  // back = the old lens), eased over map_view_ramp_s between shots so the turn is one committed orbit, never a jump
+  const mapViews = (spec.land_shots ?? []).filter((x) => x.t0 < mapS && x.spec.view).map((x) => ({ t0: x.t0, t1: Math.min(x.t1, mapS), off: THREE.MathUtils.degToRad(180 - (GRAMMAR.views.deg[x.spec.view!] ?? 180)) * (x.spec.view_side === "right" ? -1 : 1) }));
+  const ramp = (TRAVEL as unknown as { map_view_ramp_s?: number }).map_view_ramp_s ?? 1.2;
+  const azimOff = (t: number) => {
+    let off = 0;
+    for (const v of mapViews) {
+      const k = Math.min(smootherstep(v.t0 - ramp / 2, v.t0 + ramp / 2, t), 1 - smootherstep(v.t1 - ramp / 2, v.t1 + ramp / 2, t));
+      off += k * v.off;
+    }
+    return off;
+  };
+  azimOffRef.f = azimOff;
   // ---- camera
   const camera = (t: number): CamPose => {
     const pl = plane(t);
@@ -383,7 +398,7 @@ export function createTravelPlan(spec: TravelSpec, m: PaperMapDoc = PAPER_MAP): 
       const frameH = 2 * dist * Math.tan(THREE.MathUtils.degToRad(TRAVEL.fov / 2));
       const lead = TRAVEL.lead_frac * frameH;
       const look = new THREE.Vector3(pl.pos.x + hx * lead, pl.pos.y - TRAVEL.alt_low * 0.5, pl.pos.z + hz * lead);
-      const azim = Math.atan2(-hx, -hz);
+      const azim = Math.atan2(-hx, -hz) + azimOff(t);
       const p = polarCameraPos({ target: [look.x, look.y, look.z], azim, pitchDeg, dist, time: t, drift: 0.04 * dist / TRAVEL.dist_low });
       return { stage: "map", pos: new THREE.Vector3(p[0], p[1], p[2]), look, fov: TRAVEL.fov, pitchDeg, dist, ground, azim, alt01: a01 };
     }
@@ -531,7 +546,8 @@ export function buildPlaneRig(kit: PaperKit, motif: string | null = null) {
   kirana.root.userData.cast = { id: "kirana", spec: lookOf(STYLE.cast.kirana) };
   body.add(kirana.root);
   const kancil = createKancil(kit, { ...STYLE.cast.kancil, height: STYLE.cast.kancil_travel_height });
-  kancil.root.position.set(0, 0.075, -0.2);
+  const ks = (STYLE.cast as unknown as { kancil_travel_seat?: [number, number, number] }).kancil_travel_seat ?? [0, 0.075, -0.2];
+  kancil.root.position.set(ks[0], ks[1], ks[2]);
   kancil.root.userData.cast = { id: "kancil", spec: lookOf(STYLE.cast.kancil) };
   body.add(kancil.root);
   root.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; } });

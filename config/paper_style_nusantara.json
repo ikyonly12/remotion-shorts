@@ -187,7 +187,9 @@
       "eye": "#1d1a18",
       "scarf": "#c8962e"
     },
-    "kancil_travel_height": 0.26
+    "kancil_travel_height": 0.3,
+    "kancil_travel_seat": [0.11, 0.075, -0.14],
+    "_doc_kancil_travel": "D9 (still 2026-12-11: Kancil hidden behind Kirana, [PAPER_CAST_TINY]): the narrator rides beside her, a little behind (plane units: x side, y seat, z along the keel), never straight behind where her back hides him"
   },
   "travel": {
     "fps": 30,

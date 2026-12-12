@@ -267,7 +267,8 @@
     "_doc_clouds": "B13/B14 (still review 2026-12-11): T-A frames carried 12-27 paper clouds over 10-20 % of the frame, one silhouette; landing frames showed a cloud on the grass over the riders (B11 cover 0.139). Limits per frame: cloud_share_max of the rays, cloud_count_max distinct clouds, cloud_shapes_min silhouettes once 3+ show; a shot fails when more than cloud_frame_share of its frames break them.",
     "sea_hue_band": [170, 240],
     "speck_min_px": 14,
-    "specks_max": 10
+    "specks_max": 10,
+    "cast_min_h": { "kancil": 0.11, "travel:bangau": 0.08, "_doc": "D9: least median VISIBLE height (share of frame height: screen box x share not hidden) of each companion in the set shots; R1 still: Kancil 9 % hidden behind Kirana" }
   },
   "story": {
     "_doc": "Scene-data rules (REF_ANALYSIS 3.1, 3.3; findings A1 A2 A5). Every shot carries a beat event; the scene carries an arc and a title card.",

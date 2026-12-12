@@ -31,6 +31,28 @@
         "Kancil tiny, Bangau unreadable",
         "T-C f660: generic fixture C gate, same for both tales, child silhouette is not Kirana"
       ]
+    },
+    {
+      "round": "R2",
+      "date": "2026-12-12",
+      "run": "48950258728",
+      "board": "docs/style_lab/paperworld/sweeps/R1_journey_board.json",
+      "code": "7964bee",
+      "judge": "claude",
+      "verdict": "partial",
+      "fixed": [
+        "Malin f450 black box gone",
+        "no set cloud over the riders f552/f567",
+        "T-A clouds down to ~7 per frame (gate band)",
+        "title cards still readable"
+      ],
+      "still_failing": [
+        "T-A f36: map houses read as a dark speckle at that scale even with the roof mix (house density at T-A, not colour alone)",
+        "T-B low f366: very dark, busy palm floor (Sawerigading near black)",
+        "Kancil hidden behind Kirana in this run (seat fix landed after 7964bee, measured 9 % -> 15 % visible)",
+        "T-A camera always behind the plane (map views tried: camera jump / hero cropped / depth fail, reverted, engine support kept)",
+        "T-C still fixture C (round E)"
+      ]
     }
   ]
 }

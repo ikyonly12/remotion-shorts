@@ -241,6 +241,7 @@ Kolom "cek": `G` = gate statis/probe T0, `S` = metrik still T1, `V` = metrik kli
 | D6 | tokoh terbaca di ukuran frame (≥ 8 % tinggi untuk tokoh utama di shot medium) | ya | ~2 % di travel | G ukuran per jenis shot | 8 |
 | D7 | makhluk/hewan khas (domba, sirene, Scylla) dengan siluet kuat | ya | Kancil kotak | U katalog | 4, 6 |
 | D8 | desain final Kirana/Kancil/Bangau belum ada | – | – | keputusan user | 6 |
+| D9 | teman perjalanan (Kancil, Bangau) terbaca di shot set, tidak tersembunyi di balik Kirana | ya | Kancil 9 % (di belakang punggung Kirana) | G `[PAPER_CAST_TINY]` (tinggi terlihat = kotak layar x bagian tak tertutup; `cast_min_h`) | 5 |
 
 ### E. Cahaya, grade, atmosfer, FX
 | # | temuan | ref | kita | cek | fase |

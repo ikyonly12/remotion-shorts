@@ -88,6 +88,7 @@ if (has("--quality") || has("--quality-self-test")) {
   const { issues, rows } = mod.runQuality(q.scene, q.story, bench);
   if (has("--json")) console.log(JSON.stringify(rows, null, 1));
   else for (const r of rows) console.log(`  ${r.stage.padEnd(4)} f${String(r.frame).padStart(4)} subj ${r.subjectH ?? "-"} lead ${r.leadH ?? "-"} head ${r.headH ?? "-"} face ${r.facing ?? "-"} layers ${r.layers} bins ${r.bins} sky ${r.sky} fg ${r.fg} cover ${r.cover ?? "-"} cloud ${r.clouds} far ${r.far} prac ${r.practicals} rim ${r.rim} slivers ${r.slivers} ${r.texel} shadowPx ${r.shadowPx ?? "-"} draws ${r.draws}`);
+  if (!has("--json")) console.log(`  cast heights (median, set shots): ${JSON.stringify(mod.CAST_H)}`);
   if (!has("--json") && q.scene.speck_min_px) console.log(`  sea specks: max ${mod.SPECKS.max} piece(s) under ${q.scene.speck_min_px} px in one map frame (limit ${q.scene.specks_max})`);
   for (const i of issues) console.error(`[${i.code}]${i.frame != null ? ` f${i.frame}` : ""} ${i.msg} (findings ${i.finding.join(", ")})`);
   const fnd = Array.from(new Set(issues.flatMap((i) => i.finding))).sort();

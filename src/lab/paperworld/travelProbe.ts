@@ -627,6 +627,10 @@ export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion
   const night: Record<string, boolean> = { map: false, reveal: false, set: false };
   const pitchBad: number[] = [], popTiny: number[] = [];
   const specks: { f: number; n: number }[] = [];
+  // D9 (still 2026-12-11: Kancil tiny, Bangau unreadable): on-screen height of each cast member in the set shots
+  const castRoots: { id: string; o: THREE.Object3D }[] = [];
+  world.root.traverse((o) => { if (roleOf(o) === "cast" && roleOf(o.parent ?? o) !== "cast") castRoots.push({ id: (o.userData.cast as { id?: string } | undefined)?.id ?? (o.name || (o.children[0]?.name ?? "cast").split(":")[0]), o }); });
+  const castH = new Map<string, number[]>(), castRay = new THREE.Raycaster();
   for (let f = 0; f < plan.frames; f += every) {
     const t = f / TRAVEL.fps;
     if (plan.wipe(t).on) continue;                       // a wipe frame is judged by the wipe rules, not composition
@@ -637,6 +641,26 @@ export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion
     const seaG = u.stage === "map" ? world.root.getObjectByName("dress:sea") : undefined;
     const sp = seaG && bands.speck_min_px ? countSpecks(seaG, cam, bands.speck_min_px) : 0;
     specks.push({ f, n: sp });
+    if (u.stage === "set") for (const c of castRoots) {
+      if (!visibleChain(c.o)) continue;
+      const bb = new THREE.Box3().setFromObject(c.o);
+      if (bb.isEmpty()) continue;
+      const ys: number[] = [], xs: number[] = [];
+      for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) { const v = new THREE.Vector3(x, y, z).project(cam); if (v.z < 1) { ys.push(v.y); xs.push(v.x); } }
+      if (!ys.length || Math.min(...xs) > 1 || Math.max(...xs) < -1 || Math.min(...ys) > 1 || Math.max(...ys) < -1) continue;
+      // visible share: rays through an 8 x 8 grid over its screen box; of those that cross it, how many see it first
+      const x0 = Math.max(-1, Math.min(...xs)), x1 = Math.min(1, Math.max(...xs)), y0 = Math.max(-1, Math.min(...ys)), y1 = Math.min(1, Math.max(...ys));
+      let any = 0, first = 0;
+      for (let gx = 0; gx < 8; gx++) for (let gy = 0; gy < 8; gy++) {
+        castRay.setFromCamera(new THREE.Vector2(x0 + ((gx + 0.5) / 8) * (x1 - x0), y0 + ((gy + 0.5) / 8) * (y1 - y0)), cam);
+        const hs = castRay.intersectObject(world.root, true).filter((h) => (h.object as THREE.Mesh).isMesh && roleOf(h.object) !== "wipe" && roleOf(h.object) !== "ignore" && visibleChain(h.object));
+        const mine = (o: THREE.Object3D) => { for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q === c.o) return true; return false; };
+        if (hs.some((h) => mine(h.object))) { any++; if (hs[0] && mine(hs[0].object)) first++; }
+      }
+      const vis = any ? first / any : 0;
+      if (!castH.has(c.id)) castH.set(c.id, []);
+      castH.get(c.id)!.push(((y1 - y0) / 2) * vis);   // visible height: box height x the share not hidden
+    }
     if (u.mood.time.includes("night") && !u.mood.time.includes("day")) night[shot] = true;
     const cp = plan.camera(t);
     const isTA = u.stage === "map" && cp.ground > cp.dist * 2.5;
@@ -665,6 +689,12 @@ export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion
   if (pf.length) issues.push({ code: "PAPER_CAMERA_PITCH", frame: pf[0], finding: ["B2"], msg: `the travel camera looks down ${plan.camera(pf[0] / TRAVEL.fps).pitchDeg.toFixed(0)} deg on ${pf.length} sampled frame(s), band ${bands.pitch_band_deg.join("-")} deg (reference: oblique, close) — FIX: tier T-A oblique camera (paperShot), not a top-down map view` });
   const pt = Array.from(new Set(popTiny));
   if (pt.length) issues.push({ code: "PAPER_POPUP_TINY", frame: pt[0], finding: ["H5"], msg: `ink-in pop-ups fold up at < ${bands.popup_min_h * 100} % of the frame height on ${pt.length} sampled frame(s): the rise does not read — FIX: rise beats close to the camera, bigger pieces, or no rise in that shot` });
+  for (const [id, hs] of castH) {
+    const med = [...hs].sort((a, b) => a - b)[Math.floor(hs.length / 2)];
+    CAST_H[id] = +med.toFixed(3);
+    const need = bands.cast_min_h?.[id] ?? bands.cast_min_h?.default;
+    if (need && med < need) issues.push({ code: "PAPER_CAST_TINY", finding: ["D9"], msg: `${id}: median VISIBLE height ${Math.round(med * 100)} % of the frame (box height x share not hidden) in the set shots (need >= ${Math.round(need * 100)} %): the companion cannot be read — FIX: its scale / seat on the plane rig (paperTravel buildPlaneRig) or the land shot size` });
+  }
   const spBad = specks.filter((x) => x.n > (bands.specks_max ?? Infinity));
   if (spBad.length) { const w = spBad.reduce((a, b) => (b.n > a.n ? b : a)); issues.push({ code: "PAPER_SEA_SPECKS", frame: w.f, finding: ["B16"], msg: `${w.n} sea pieces (ships, wave cards) under ${bands.speck_min_px} px on screen at f${w.f} (max ${bands.specks_max}) on ${spBad.length} sampled frame(s): flecks of dirt, not boats — FIX: fewer, bigger ships near the route (paper_dressing sea_archipelago ship_count / ship_scale), wave cards only where the lens is low` }); }
   SPECKS.max = Math.max(0, ...specks.map((x) => x.n));
@@ -684,6 +714,8 @@ export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion
   return { issues, rows };
 }
 
+/** median on-screen height of each cast member in the set shots, last runQuality (diagnostic) */
+export const CAST_H: Record<string, number> = {};
 /** last speck count (diagnostic) */
 export const SPECKS: { max?: number } = {};
 /** B15: under every mood the flight passes through, the printed sea must read as water (hue inside sea_hue_band),
