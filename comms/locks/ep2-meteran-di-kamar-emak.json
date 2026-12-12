@@ -1,0 +1,10 @@
+{
+  "area": "ep2-meteran-di-kamar-emak",
+  "owner": "muse",
+  "paths": [
+    "src/series/meteran-di-kamar-emak/"
+  ],
+  "since": "2026-12-12T08:32:24Z",
+  "expires": "2026-12-14T08:32:24Z",
+  "note": "Builder Ep2 dapur pagi meteran, nol bug relasi karakter-objek"
+}
