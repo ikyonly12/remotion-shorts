@@ -103,7 +103,7 @@ export function createVotingDiBalaiWargaWorld(): StoryWorld {
 
   defineHeroProp("buku_posyandu", { kind: "prop", shape: "posyandu record book six years grip Bu Wati then on balai table", colorHex: "#2e6a4a", heightM: 0.04, widthM: 0.32 });
   defineHeroProp("rantang", { kind: "prop", shape: "enamel stacked food carrier on balai table then grip Bibi", colorHex: "#2e6a4a", heightM: 0.18, widthM: 0.36 });
-  defineHeroProp("meja_balai", { kind: "prop", shape: "balai table top 0.72 buku rantang support", colorHex: "#7a5a3a", heightM: 0.72, widthM: 1.0 });
+  defineHeroProp("meja_balai_voting", { kind: "prop", shape: "balai table top 0.72 buku rantang support", colorHex: "#7a5a3a", heightM: 0.72, widthM: 1.0 });
   defineHeroProp("kardus_kedelapan", { kind: "prop", shape: "eight cardboard boxes stacked at east edge balai and house", colorHex: "#b98d5a", heightM: 1.35, widthM: 0.55 });
   defineHeroProp("tikar_gulung", { kind: "prop", shape: "rolled mat at west edge not sat on", colorHex: "#c8a86a", heightM: 0.18, widthM: 0.3 });
   defineHeroProp("kursi_teras_emak", { kind: "prop", shape: "empty terrace chair seat 0.45 Emak absent", colorHex: "#a8825a", heightM: 0.95, widthM: 0.72 });
@@ -187,10 +187,10 @@ export function createVotingDiBalaiWargaWorld(): StoryWorld {
   const kursi_nadia = kursiAt("kursi_nadia", POS.nadia[0], POS.nadia[2]); balai.add(kursi_nadia);
   // Meja balai topY 0,72 + rantang/buku support terpisah
   const meja = createMejaBaku({
-    id: "meja_balai", x: POS.meja[0], z: POS.meja[2], w: 1.0, d: 0.55, topY: 0.72,
-    mat: woodMat("meja_balai", "#7a5a3a", "#4a3018"),
+    id: "meja_balai_voting", x: POS.meja[0], z: POS.meja[2], w: 1.0, d: 0.55, topY: 0.72,
+    mat: woodMat("meja_balai_voting", "#7a5a3a", "#4a3018"),
   });
-  meja.group.name = "meja_balai"; balai.add(meja.group);
+  meja.group.name = "meja_balai_voting"; balai.add(meja.group);
   const rantang = new THREE.Group(); rantang.name = "rantang";
   for (let i = 0; i < 3; i++) {
     const tier = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.055, 16),

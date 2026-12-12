@@ -17,8 +17,8 @@ export const LOCATIONS: LocationBible[] = [
       { id: "lantai_dalam", kind: "ground", topY: 0, xMin: -3.4, xMax: 3.4, zMin: -1.6, zMax: 1.4 },
     ],
     heroProps: [
-      { id: "amplop_uang_pindah", role: "hero", kind: "prop", x: POS.amplop[0], y: 0.72, z: POS.amplop[2], radius: 0.14, height: 0.015, explicitColor: "#d8b878", support: { relation: "on-top-of", targetId: "meja_teras" }, shots: ">=8" },
-      { id: "meja_teras", role: "hero", kind: "prop", x: POS.meja[0], y: 0, z: POS.meja[2], radius: 0.55, height: 0.72, explicitColor: "#7a5a3a", shots: "always" },
+      { id: "amplop_uang_pindah", role: "hero", kind: "prop", x: POS.amplop[0], y: 0.72, z: POS.amplop[2], radius: 0.14, height: 0.015, explicitColor: "#d8b878", support: { relation: "on-top-of", targetId: "meja_teras_amplop" }, shots: ">=8" },
+      { id: "meja_teras_amplop", role: "hero", kind: "prop", x: POS.meja[0], y: 0, z: POS.meja[2], radius: 0.55, height: 0.72, explicitColor: "#7a5a3a", shots: "always" },
       { id: "kursi_emak", role: "hero", kind: "prop", x: POS.emak[0], y: 0, z: POS.emak[2], radius: 0.4, height: 0.95, explicitColor: "#a8825a", shots: "always" },
       { id: "kardus_ketiga", role: "hero", kind: "prop", x: POS.kardus[0], y: 0, z: POS.kardus[2], radius: 0.4, height: 0.9, explicitColor: "#b98d5a", shots: "always" },
       { id: "tongkat_emak", role: "hero", kind: "prop", x: POS.emak[0] + 0.75, y: 0, z: POS.emak[2] + 0.2, radius: 0.08, height: 0.95, explicitColor: "#7a5426", shots: "always" },
@@ -114,7 +114,7 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
   ],
   propTimelines: [
     { propId: "amplop_uang_pindah", statesByBeat: Object.fromEntries(STORY_BEATS.map((b) => [b.id, "parked"])) },
-    { propId: "meja_teras", statesByBeat: Object.fromEntries(STORY_BEATS.map((b) => [b.id, "parked"])) },
+    { propId: "meja_teras_amplop", statesByBeat: Object.fromEntries(STORY_BEATS.map((b) => [b.id, "parked"])) },
     { propId: "kardus_ketiga", statesByBeat: Object.fromEntries(STORY_BEATS.map((b) => [b.id, "parked"])) },
   ],
 };

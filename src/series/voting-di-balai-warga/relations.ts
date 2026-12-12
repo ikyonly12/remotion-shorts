@@ -80,7 +80,7 @@ const BALAI_COLLIDERS: RelasiScene["colliders"] = [
   kursi("kursi_bibi2", POS.bibi2[0], POS.bibi2[2]),
   kursi("kursi_nadia", POS.nadia[0], POS.nadia[2]),
   // Meja balai createMejaBaku(2,0,1,15,w1,0,d0,55,topY0,72)
-  { id: "meja_balai", kind: "meja", topY: 0.72, min: [1.5, 0, 0.875], max: [2.5, 0.72, 1.425] },
+  { id: "meja_balai_voting", kind: "meja", topY: 0.72, min: [1.5, 0, 0.875], max: [2.5, 0.72, 1.425] },
   { id: "buku_posyandu", kind: "prop", topY: 0.76, min: [1.62, 0.72, 1.04], max: [1.94, 0.76, 1.26] },
   { id: "rantang", kind: "prop", topY: 0.9, min: [2.06, 0.72, 0.97], max: [2.42, 0.9, 1.33] },
   // Tikar tergulung tepi barat support lantai, TIDAK diduduki
@@ -95,10 +95,10 @@ const BALAI_OPENINGS: RelasiScene["openings"] = [
   { id: "jendela_balai_2", kind: "jendela", min: [1.2, 0.95, -1.675], max: [2.4, 2.1, -1.525] },
 ];
 const RANTANG_MEJA: RelasiScene["supportedProps"] = [
-  { id: "rantang", kind: "rantang", x: POS.rantang[0], z: POS.rantang[2], bottomY: 0.72, supportId: "meja_balai", halfW: 0.18, halfD: 0.18 },
+  { id: "rantang", kind: "rantang", x: POS.rantang[0], z: POS.rantang[2], bottomY: 0.72, supportId: "meja_balai_voting", halfW: 0.18, halfD: 0.18 },
 ];
 const BUKU_MEJA: RelasiScene["supportedProps"] = [
-  { id: "buku_posyandu", kind: "buku", x: POS.buku[0], z: POS.buku[2], bottomY: 0.72, supportId: "meja_balai", halfW: 0.16, halfD: 0.11 },
+  { id: "buku_posyandu", kind: "buku", x: POS.buku[0], z: POS.buku[2], bottomY: 0.72, supportId: "meja_balai_voting", halfW: 0.16, halfD: 0.11 },
 ];
 const CAM = { x: 0.1, z: 6.2 };
 
@@ -131,7 +131,7 @@ export const RELASI_KARAKTER_OBJEK: RelasiScene[] = [
   {
     slug: "voting-di-balai-warga", groundY: 0,
     actingDisc: { x: 0.2, z: 0.1, r: 1.0 },
-    discExemptIds: ["meja_balai", "kursi_laras", "kursi_bibi", "kursi_bibi2", "kursi_nadia", "rantang", "buku_posyandu"],
+    discExemptIds: ["meja_balai_voting", "kursi_laras", "kursi_bibi", "kursi_bibi2", "kursi_nadia", "rantang", "buku_posyandu"],
     colliders: BALAI_COLLIDERS, openings: BALAI_OPENINGS,
     supportedProps: RANTANG_MEJA,
     // Voting L1-L8: Laras sit_chair sendirian, crowd arc sit_chair
@@ -142,7 +142,7 @@ export const RELASI_KARAKTER_OBJEK: RelasiScene[] = [
   {
     slug: "voting-di-balai-warga", groundY: 0,
     actingDisc: { x: 0.2, z: 0.1, r: 1.0 },
-    discExemptIds: ["meja_balai", "kursi_laras", "kursi_bibi", "kursi_bibi2", "kursi_nadia", "rantang", "buku_posyandu"],
+    discExemptIds: ["meja_balai_voting", "kursi_laras", "kursi_bibi", "kursi_bibi2", "kursi_nadia", "rantang", "buku_posyandu"],
     colliders: BALAI_COLLIDERS, openings: BALAI_OPENINGS,
     supportedProps: [],
     // Bu Wati datang L9-L11: buku GRIP dua tangan ambang balai,
@@ -159,7 +159,7 @@ export const RELASI_KARAKTER_OBJEK: RelasiScene[] = [
   {
     slug: "voting-di-balai-warga", groundY: 0,
     actingDisc: { x: 0.2, z: 0.1, r: 1.0 },
-    discExemptIds: ["meja_balai", "kursi_laras", "kursi_bibi", "kursi_bibi2", "kursi_nadia", "rantang", "buku_posyandu"],
+    discExemptIds: ["meja_balai_voting", "kursi_laras", "kursi_bibi", "kursi_bibi2", "kursi_nadia", "rantang", "buku_posyandu"],
     colliders: BALAI_COLLIDERS, openings: BALAI_OPENINGS,
     supportedProps: BUKU_MEJA,
     // Rantang komedi L12-L14: buku SUPPORT meja 0,72 tidak dilihat,

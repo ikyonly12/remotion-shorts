@@ -17,9 +17,9 @@ export const LOCATIONS: LocationBible[] = [
       { id: "luar_balai", kind: "ground", topY: 0, xMin: -5, xMax: 5, zMin: -3.4, zMax: -1.6 },
     ],
     heroProps: [
-      { id: "buku_posyandu", role: "hero", kind: "prop", x: POS.buku[0], y: 0.72, z: POS.buku[2], radius: 0.03, height: 0.04, explicitColor: "#2e6a4a", support: { relation: "on-top-of", targetId: "meja_balai" }, shots: "20..25" },
-      { id: "rantang", role: "hero", kind: "prop", x: POS.rantang[0], y: 0.72, z: POS.rantang[2], radius: 0.1, height: 0.18, explicitColor: "#2e6a4a", support: { relation: "on-top-of", targetId: "meja_balai" }, shots: "1..22" },
-      { id: "meja_balai", role: "hero", kind: "prop", x: POS.meja[0], y: 0, z: POS.meja[2], radius: 0.45, height: 0.72, explicitColor: "#7a5a3a", shots: "always" },
+      { id: "buku_posyandu", role: "hero", kind: "prop", x: POS.buku[0], y: 0.72, z: POS.buku[2], radius: 0.03, height: 0.04, explicitColor: "#2e6a4a", support: { relation: "on-top-of", targetId: "meja_balai_voting" }, shots: "20..25" },
+      { id: "rantang", role: "hero", kind: "prop", x: POS.rantang[0], y: 0.72, z: POS.rantang[2], radius: 0.1, height: 0.18, explicitColor: "#2e6a4a", support: { relation: "on-top-of", targetId: "meja_balai_voting" }, shots: "1..22" },
+      { id: "meja_balai_voting", role: "hero", kind: "prop", x: POS.meja[0], y: 0, z: POS.meja[2], radius: 0.45, height: 0.72, explicitColor: "#7a5a3a", shots: "always" },
       { id: "kursi_laras", role: "hero", kind: "prop", x: POS.laras[0], y: 0, z: POS.laras[2], radius: 0.25, height: 0.95, explicitColor: "#a8825a", shots: "always" },
       { id: "kursi_bibi", role: "hero", kind: "prop", x: POS.bibi[0], y: 0, z: POS.bibi[2], radius: 0.25, height: 0.95, explicitColor: "#a8825a", shots: "always" },
       { id: "kursi_nadia", role: "hero", kind: "prop", x: POS.nadia[0], y: 0, z: POS.nadia[2], radius: 0.25, height: 0.95, explicitColor: "#a8825a", shots: "always" },

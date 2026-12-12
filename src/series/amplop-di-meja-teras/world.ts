@@ -66,14 +66,14 @@ void OUTFIT_NADIA;
 
 export function createAmplopDiMejaTerasWorld(): StoryWorld {
   const root = new THREE.Group();
-  root.name = "amplop_di_meja_teras";
+  root.name = "amplop_di_meja_teras_amplop";
   const pool = new Pool();
   const actorsPool: Actor[] = [];
   const fxsPool: Fx[] = [];
   const assets: LoadedAssets = loadedPack?.assets ?? { hdris: {}, pbr: {}, glbs: {} };
 
   defineHeroProp("amplop_uang_pindah", { kind: "prop", shape: "thick brown envelope with red seal on terrace table", colorHex: "#d8b878", heightM: 0.015, widthM: 0.24 });
-  defineHeroProp("meja_teras", { kind: "prop", shape: "wooden terrace table top 0.72", colorHex: "#7a5a3a", heightM: 0.72, widthM: 1.1 });
+  defineHeroProp("meja_teras_amplop", { kind: "prop", shape: "wooden terrace table top 0.72", colorHex: "#7a5a3a", heightM: 0.72, widthM: 1.1 });
   defineHeroProp("kursi_emak", { kind: "prop", shape: "rattan chair seat 0.45 inside near door", colorHex: "#a8825a", heightM: 0.95, widthM: 0.72 });
   defineHeroProp("kardus_ketiga", { kind: "prop", shape: "three cardboard boxes stacked at east edge", colorHex: "#b98d5a", heightM: 0.9, widthM: 0.55 });
   defineHeroProp("tongkat_emak", { kind: "prop", held2d: true, shape: "wooden cane held by Emak tip on floor", colorHex: "#7a5426", heightM: 0.95, widthM: 0.05 });
@@ -147,10 +147,10 @@ export function createAmplopDiMejaTerasWorld(): StoryWorld {
   // Meja teras topY 0,72 + amplop support permukaan meja (bottom
   // persis 0,72, tebal 0,015, tidak melayang/coplanar)
   const meja = createMejaBaku({
-    id: "meja_teras", x: POS.meja[0], z: POS.meja[2], w: 1.1, d: 0.6, topY: 0.72,
+    id: "meja_teras_amplop", x: POS.meja[0], z: POS.meja[2], w: 1.1, d: 0.6, topY: 0.72,
     mat: woodMat("meja", "#7a5a3a", "#4a3018"),
   });
-  meja.group.name = "meja_teras"; set.add(meja.group);
+  meja.group.name = "meja_teras_amplop"; set.add(meja.group);
   const amplopMeja = new THREE.Group(); amplopMeja.name = "amplop_uang_pindah";
   const amplopBody = boxMesh(0.24, 0.015, 0.12, amplopMat(), "amplop");
   amplopBody.position.set(POS.amplop[0], 0.72 + 0.0075, POS.amplop[2]);

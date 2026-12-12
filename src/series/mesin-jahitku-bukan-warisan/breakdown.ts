@@ -18,8 +18,8 @@ export const LOCATIONS: LocationBible[] = [
       { id: "lantai_kamar_mandi", kind: "ground", topY: 0, xMin: -5.2, xMax: -3.4, zMin: 1.4, zMax: 2.6 },
     ],
     heroProps: [
-      { id: "mesin_jahit", role: "hero", kind: "prop", x: POS.mesin[0], y: 0.72, z: POS.mesin[2], radius: 0.28, height: 0.3, explicitColor: "#3a3f46", support: { relation: "on-top-of", targetId: "meja_teras" }, shots: "always" },
-      { id: "meja_teras", role: "hero", kind: "prop", x: POS.meja[0], y: 0, z: POS.meja[2], radius: 0.55, height: 0.72, explicitColor: "#7a5a3a", shots: "always" },
+      { id: "mesin_jahit", role: "hero", kind: "prop", x: POS.mesin[0], y: 0.72, z: POS.mesin[2], radius: 0.28, height: 0.3, explicitColor: "#3a3f46", support: { relation: "on-top-of", targetId: "meja_teras_mesin" }, shots: "always" },
+      { id: "meja_teras_mesin", role: "hero", kind: "prop", x: POS.meja[0], y: 0, z: POS.meja[2], radius: 0.55, height: 0.72, explicitColor: "#7a5a3a", shots: "always" },
       { id: "kursi_emak", role: "hero", kind: "prop", x: POS.emak_kursi[0], y: 0, z: POS.emak_kursi[2], radius: 0.4, height: 0.95, explicitColor: "#a8825a", shots: "always" },
       { id: "kardus_kesembilan", role: "hero", kind: "prop", x: POS.kardus[0], y: 0, z: POS.kardus[2], radius: 0.4, height: 1.35, explicitColor: "#b98d5a", shots: "always" },
       { id: "tangga_bambu", role: "hero", kind: "prop", x: POS.tangga[0], y: 0, z: POS.tangga[2], radius: 0.2, height: 2.55, explicitColor: "#c8a86a", shots: "always" },
@@ -122,7 +122,7 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
   ],
   propTimelines: [
     { propId: "mesin_jahit", statesByBeat: Object.fromEntries(STORY_BEATS.map((b) => [b.id, "parked"])) },
-    { propId: "meja_teras", statesByBeat: Object.fromEntries(STORY_BEATS.map((b) => [b.id, "parked"])) },
+    { propId: "meja_teras_mesin", statesByBeat: Object.fromEntries(STORY_BEATS.map((b) => [b.id, "parked"])) },
     { propId: "kardus_kesembilan", statesByBeat: Object.fromEntries(STORY_BEATS.map((b) => [b.id, "parked"])) },
     { propId: "tangga_bambu", statesByBeat: Object.fromEntries(STORY_BEATS.map((b) => [b.id, "parked"])) },
   ],

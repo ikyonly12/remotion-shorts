@@ -190,6 +190,7 @@ export function createTeleponBibiWorld(): StoryWorld {
   // Lemari timur laut + kardus keempat 2 stack tepi set
   const lemari = boxMesh(0.45, 1.8, 0.7, woodMat("lemari", "#6a4a2c", "#42301a"), "lemari_emak");
   lemari.position.set(3.15, 0.9, -3.6); lemari.userData.collider = { role: "furniture", kind: "lemari" }; set.add(lemari);
+  const kardusKeempat = new THREE.Group(); kardusKeempat.name = "kardus_keempat";
   for (const [id, x, z, lvl] of [
     ["kardus_se_1", POS.kardus_se[0], POS.kardus_se[2], 0],
     ["kardus_se_2", POS.kardus_se[0], POS.kardus_se[2], 1],
@@ -199,8 +200,9 @@ export function createTeleponBibiWorld(): StoryWorld {
     const k = createKardus({ id, x, z, stackLevel: lvl, matKardus: kardusMat(), matLakban: lakbanMat() });
     k.group.userData.collider = { role: "prop", kind: "kardus" };
     if (lvl === 1) k.group.userData.mountedOn = id.replace("_2", "_1");
-    set.add(k.group);
+    kardusKeempat.add(k.group);
   }
+  set.add(kardusKeempat);
   // Tongkat bersandar dinding utara, sandal Mint samping kasur
   const tongkat = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 1.02, 8), woodMat("tongkat", "#7a5426", "#4a3018"));
   tongkat.name = "tongkat_emak"; tongkat.position.set(0.85, 0.48, -4.18);

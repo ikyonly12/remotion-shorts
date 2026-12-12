@@ -37,7 +37,7 @@ const COLLIDERS: RelasiScene["colliders"] = [
   { id: "dinding_depan_atas_jendela", kind: "dinding", min: [0.7, 2.1, 1.325], max: [1.9, 3, 1.475] },
   { id: "dinding_depan_kanan", kind: "dinding", min: [1.9, 0, 1.325], max: [3.4, 3, 1.475] },
   // Meja teras createMejaBaku(0.35,2.5,w1.1,d0.6,topY0.72)
-  { id: "meja_teras", kind: "meja", topY: 0.72, min: [-0.2, 0, 2.2], max: [0.9, 0.72, 2.8] },
+  { id: "meja_teras_amplop", kind: "meja", topY: 0.72, min: [-0.2, 0, 2.2], max: [0.9, 0.72, 2.8] },
   // Kursi Emak createKursiTeras(-0.9,0.7) di dalam dekat pintu:
   // seat 0,45 backDist 0,34 armrest 0,36
   { id: "kursi_emak", kind: "kursi", topY: 0.45, backDistM: 0.34, armrestLateralM: 0.36, min: [-1.26, 0, 0.31], max: [-0.54, 0.95, 0.86] },
@@ -57,7 +57,7 @@ const OPENINGS: RelasiScene["openings"] = [
 // Amplop di permukaan meja: bottomY = topY meja 0,72 persis,
 // footprint di dalam meja x[-0.2,0.9] z[2.2,2.8].
 const SUPPORTED: RelasiScene["supportedProps"] = [
-  { id: "amplop_uang_pindah", kind: "amplop", x: 0.35, z: 2.5, bottomY: 0.72, supportId: "meja_teras", halfW: 0.12, halfD: 0.06 },
+  { id: "amplop_uang_pindah", kind: "amplop", x: 0.35, z: 2.5, bottomY: 0.72, supportId: "meja_teras_amplop", halfW: 0.12, halfD: 0.06 },
 ];
 
 const CAM_HALAMAN = { x: 0.45, z: 6.2 };
@@ -68,37 +68,37 @@ export const RELASI_KARAKTER_OBJEK: RelasiScene[] = [
     slug: "amplop-di-meja-teras",
     groundY: 0,
     actingDisc: { x: 0.45, z: 2.9, r: 1.0 },
-    discExemptIds: ["meja_teras"],
+    discExemptIds: ["meja_teras_amplop"],
     colliders: COLLIDERS,
     openings: OPENINGS,
     supportedProps: [],
     actors: [
       // Hook L1-L5: Hendra amplop grip y1,00, Laras daster grip,
       // jarak aktor 1,00, meja di antara mereka dan rumah.
-      { id: "hendra", shot: "hook_L1-L5", mode: "stand", x: 0.95, z: 3.25, actorY: 0, groundY: 0, scale: 1, mejaId: "meja_teras", mejaEdgeDistM: 0.45, held: { kind: "amplop", grip: "custom2d" }, camera: CAM_HALAMAN },
-      { id: "laras", shot: "hook_L1-L5", mode: "stand", x: -0.05, z: 3.25, actorY: 0, groundY: 0, scale: 0.92, mejaId: "meja_teras", mejaEdgeDistM: 0.45, held: { kind: "daster_permak", grip: "custom2d" }, camera: CAM_HALAMAN },
+      { id: "hendra", shot: "hook_L1-L5", mode: "stand", x: 0.95, z: 3.25, actorY: 0, groundY: 0, scale: 1, mejaId: "meja_teras_amplop", mejaEdgeDistM: 0.45, held: { kind: "amplop", grip: "custom2d" }, camera: CAM_HALAMAN },
+      { id: "laras", shot: "hook_L1-L5", mode: "stand", x: -0.05, z: 3.25, actorY: 0, groundY: 0, scale: 0.92, mejaId: "meja_teras_amplop", mejaEdgeDistM: 0.45, held: { kind: "daster_permak", grip: "custom2d" }, camera: CAM_HALAMAN },
     ],
   },
   {
     slug: "amplop-di-meja-teras",
     groundY: 0,
     actingDisc: { x: 0.45, z: 2.9, r: 1.0 },
-    discExemptIds: ["meja_teras"],
+    discExemptIds: ["meja_teras_amplop"],
     colliders: COLLIDERS,
     openings: OPENINGS,
     supportedProps: SUPPORTED,
     actors: [
       // Tengah L6-L11: amplop SUPPORT meja, HP Nadia grip Hendra
       // y1,15, Laras tangan kosong menatap amplop.
-      { id: "hendra", shot: "tengah_L6-L11", mode: "stand", x: 0.95, z: 3.25, actorY: 0, groundY: 0, scale: 1, mejaId: "meja_teras", mejaEdgeDistM: 0.45, held: { kind: "phone", grip: "custom2d" }, camera: CAM_HALAMAN },
-      { id: "laras", shot: "tengah_L6-L11", mode: "stand", x: -0.05, z: 3.25, actorY: 0, groundY: 0, scale: 0.92, mejaId: "meja_teras", mejaEdgeDistM: 0.45, camera: CAM_HALAMAN },
+      { id: "hendra", shot: "tengah_L6-L11", mode: "stand", x: 0.95, z: 3.25, actorY: 0, groundY: 0, scale: 1, mejaId: "meja_teras_amplop", mejaEdgeDistM: 0.45, held: { kind: "phone", grip: "custom2d" }, camera: CAM_HALAMAN },
+      { id: "laras", shot: "tengah_L6-L11", mode: "stand", x: -0.05, z: 3.25, actorY: 0, groundY: 0, scale: 0.92, mejaId: "meja_teras_amplop", mejaEdgeDistM: 0.45, camera: CAM_HALAMAN },
     ],
   },
   {
     slug: "amplop-di-meja-teras",
     groundY: 0,
     actingDisc: { x: 0.45, z: 2.9, r: 1.0 },
-    discExemptIds: ["meja_teras", "kursi_emak"],
+    discExemptIds: ["meja_teras_amplop", "kursi_emak"],
     colliders: COLLIDERS,
     openings: OPENINGS,
     supportedProps: SUPPORTED,
@@ -108,7 +108,7 @@ export const RELASI_KARAKTER_OBJEK: RelasiScene[] = [
       // tidak menembus daun pintu); Hendra halaman; amplop di meja.
       { id: "emak", shot: "akhir_L12-L17", mode: "sit_chair", x: -0.9, z: 0.7, actorY: 0, groundY: 0, scale: 1, supportId: "kursi_emak", held: { kind: "tongkat", grip: "custom2d", tipToSole: true }, camera: CAM_AKHIR },
       { id: "laras", shot: "akhir_L12-L17", mode: "stand", x: 0.1, z: 1.85, actorY: 0, groundY: 0, scale: 0.92, camera: CAM_AKHIR },
-      { id: "hendra", shot: "akhir_L12-L17", mode: "stand", x: 0.95, z: 3.25, actorY: 0, groundY: 0, scale: 1, mejaId: "meja_teras", mejaEdgeDistM: 0.45, camera: CAM_AKHIR },
+      { id: "hendra", shot: "akhir_L12-L17", mode: "stand", x: 0.95, z: 3.25, actorY: 0, groundY: 0, scale: 1, mejaId: "meja_teras_amplop", mejaEdgeDistM: 0.45, camera: CAM_AKHIR },
     ],
   },
 ];

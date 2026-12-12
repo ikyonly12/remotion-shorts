@@ -87,7 +87,7 @@ export function createMesinJahitkuBukanWarisanWorld(): StoryWorld {
   const assets: LoadedAssets = loadedPack?.assets ?? { hdris: {}, pbr: {}, glbs: {} };
 
   defineHeroProp("mesin_jahit", { kind: "prop", shape: "sewing machine carried to terrace table top 0.72", colorHex: "#3a3f46", heightM: 0.3, widthM: 0.56 });
-  defineHeroProp("meja_teras", { kind: "prop", shape: "small wooden terrace table top 0.72", colorHex: "#7a5a3a", heightM: 0.72, widthM: 1.1 });
+  defineHeroProp("meja_teras_mesin", { kind: "prop", shape: "small wooden terrace table top 0.72", colorHex: "#7a5a3a", heightM: 0.72, widthM: 1.1 });
   defineHeroProp("kursi_emak", { kind: "prop", shape: "rattan chair seat 0.45 on terrace", colorHex: "#a8825a", heightM: 0.95, widthM: 0.72 });
   defineHeroProp("kardus_kesembilan", { kind: "prop", shape: "nine cardboard boxes stacked at gang east edge", colorHex: "#b98d5a", heightM: 1.35, widthM: 0.55 });
   defineHeroProp("tangga_bambu", { kind: "prop", shape: "bamboo ladder leaning wall foot 0.60 from wall", colorHex: "#c8a86a", heightM: 3.3, widthM: 0.4 });
@@ -208,10 +208,10 @@ export function createMesinJahitkuBukanWarisanWorld(): StoryWorld {
   // Meja kecil teras topY 0,72 + mesin jahit SUPPORT permukaan meja
   // (bottom persis 0,72, footprint dalam meja, tidak melayang).
   const meja = createMejaBaku({
-    id: "meja_teras", x: POS.meja[0], z: POS.meja[2], w: 1.1, d: 0.6, topY: 0.72,
+    id: "meja_teras_mesin", x: POS.meja[0], z: POS.meja[2], w: 1.1, d: 0.6, topY: 0.72,
     mat: woodMat("meja", "#7a5a3a", "#4a3018"),
   });
-  meja.group.name = "meja_teras"; set.add(meja.group);
+  meja.group.name = "meja_teras_mesin"; set.add(meja.group);
   const mesin = new THREE.Group(); mesin.name = "mesin_jahit";
   const mBase = boxMesh(0.56, 0.07, 0.36, metalMat("mesin_base", "#3a3f46"), "mesin_jahit");
   mBase.position.set(POS.mesin[0], 0.72 + 0.035, POS.mesin[2]); mesin.add(mBase);

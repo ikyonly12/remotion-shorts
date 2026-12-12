@@ -70,7 +70,7 @@ const COLLIDERS: RelasiScene["colliders"] = [
   // Pegangan bambu horizontal y0,85-0,93, bracket kontak dinding barat.
   { id: "pegangan_bambu", kind: "prop", topY: 0.93, min: [-5.02, 0.85, 1.7], max: [-4.94, 0.93, 2.3] },
   // Meja kecil teras topY 0,72 + mesin jahit support di atasnya.
-  { id: "meja_teras", kind: "meja", topY: 0.72, min: [-0.2, 0, 2.2], max: [0.9, 0.72, 2.8] },
+  { id: "meja_teras_mesin", kind: "meja", topY: 0.72, min: [-0.2, 0, 2.2], max: [0.9, 0.72, 2.8] },
   { id: "mesin_jahit", kind: "mesin_jahit", topY: 1.02, min: [0.07, 0.72, 2.32], max: [0.63, 1.02, 2.68] },
   // Kursi teras Emak sit_chair seat 0,45 backDist 0,34 armrest 0,36.
   { id: "kursi_emak", kind: "kursi", topY: 0.45, backDistM: 0.34, armrestLateralM: 0.36, min: [-2.26, 0, 1.91], max: [-1.54, 0.95, 2.46] },
@@ -92,7 +92,7 @@ const OPENINGS: RelasiScene["openings"] = [
 
 // Mesin jahit bottomY = topY meja 0,72 persis, footprint dalam meja.
 const SUPPORTED: RelasiScene["supportedProps"] = [
-  { id: "mesin_jahit", kind: "mesin_jahit", x: 0.35, z: 2.5, bottomY: 0.72, supportId: "meja_teras", halfW: 0.28, halfD: 0.18 },
+  { id: "mesin_jahit", kind: "mesin_jahit", x: 0.35, z: 2.5, bottomY: 0.72, supportId: "meja_teras_mesin", halfW: 0.28, halfD: 0.18 },
 ];
 
 const CAM_GANG = { x: 0.45, z: 6.8 };
@@ -103,15 +103,15 @@ export const RELASI_KARAKTER_OBJEK: RelasiScene[] = [
     slug: "mesin-jahitku-bukan-warisan",
     groundY: 0,
     actingDisc: { x: 0.45, z: 2.9, r: 1.0 },
-    discExemptIds: ["meja_teras", "mesin_jahit", "kursi_emak"],
+    discExemptIds: ["meja_teras_mesin", "mesin_jahit", "kursi_emak"],
     colliders: COLLIDERS,
     openings: OPENINGS,
     supportedProps: SUPPORTED,
     actors: [
       // Hook L1/L3/L4 + L10-L14: Hendra grip dua tangan sisi mesin
       // di meja, Laras halangi jarak 0,95, Nadia gorengan grip 0,80.
-      { id: "hendra", shot: "mesin_teras", mode: "stand", x: POS.hendra[0], z: POS.hendra[2], actorY: 0, groundY: 0, scale: 1, mejaId: "meja_teras", mejaEdgeDistM: 0.45, camera: CAM_GANG },
-      { id: "laras", shot: "mesin_teras", mode: "stand", x: POS.laras[0], z: POS.laras[2], actorY: 0, groundY: 0, scale: 0.92, mejaId: "meja_teras", mejaEdgeDistM: 0.45, camera: CAM_GANG },
+      { id: "hendra", shot: "mesin_teras", mode: "stand", x: POS.hendra[0], z: POS.hendra[2], actorY: 0, groundY: 0, scale: 1, mejaId: "meja_teras_mesin", mejaEdgeDistM: 0.45, camera: CAM_GANG },
+      { id: "laras", shot: "mesin_teras", mode: "stand", x: POS.laras[0], z: POS.laras[2], actorY: 0, groundY: 0, scale: 0.92, mejaId: "meja_teras_mesin", mejaEdgeDistM: 0.45, camera: CAM_GANG },
       { id: "nadia", shot: "mesin_teras", mode: "stand", x: POS.nadia[0], z: POS.nadia[2], actorY: 0, groundY: 0, scale: 0.85, held: { kind: "gorengan", grip: "custom2d" }, camera: CAM_GANG },
     ],
   },
@@ -119,7 +119,7 @@ export const RELASI_KARAKTER_OBJEK: RelasiScene[] = [
     slug: "mesin-jahitku-bukan-warisan",
     groundY: 0,
     actingDisc: { x: -0.6, z: 3.4, r: 1.0 },
-    discExemptIds: ["meja_teras", "mesin_jahit", "kursi_emak"],
+    discExemptIds: ["meja_teras_mesin", "mesin_jahit", "kursi_emak"],
     colliders: COLLIDERS,
     openings: OPENINGS,
     supportedProps: SUPPORTED,
@@ -139,7 +139,7 @@ export const RELASI_KARAKTER_OBJEK: RelasiScene[] = [
     slug: "mesin-jahitku-bukan-warisan",
     groundY: 0,
     actingDisc: { x: 0.45, z: 2.9, r: 1.0 },
-    discExemptIds: ["meja_teras", "mesin_jahit", "kursi_emak"],
+    discExemptIds: ["meja_teras_mesin", "mesin_jahit", "kursi_emak"],
     colliders: COLLIDERS,
     openings: OPENINGS,
     supportedProps: SUPPORTED,
@@ -148,8 +148,8 @@ export const RELASI_KARAKTER_OBJEK: RelasiScene[] = [
       // tongkat grip tipToSole ujung lantai, dissolve dari kursi;
       // mesin tetap support meja teras, atap baru latar atas.
       { id: "emak", shot: "akhir_ambang", mode: "stand", x: POS.emak_ambang[0], z: POS.emak_ambang[2], actorY: 0, groundY: 0, scale: 1, held: { kind: "tongkat", grip: "custom2d", tipToSole: true }, camera: CAM_GANG },
-      { id: "laras", shot: "akhir_ambang", mode: "stand", x: POS.laras[0], z: POS.laras[2], actorY: 0, groundY: 0, scale: 0.92, mejaId: "meja_teras", mejaEdgeDistM: 0.45, camera: CAM_GANG },
-      { id: "hendra", shot: "akhir_ambang", mode: "stand", x: POS.hendra[0], z: POS.hendra[2], actorY: 0, groundY: 0, scale: 1, mejaId: "meja_teras", mejaEdgeDistM: 0.45, camera: CAM_GANG },
+      { id: "laras", shot: "akhir_ambang", mode: "stand", x: POS.laras[0], z: POS.laras[2], actorY: 0, groundY: 0, scale: 0.92, mejaId: "meja_teras_mesin", mejaEdgeDistM: 0.45, camera: CAM_GANG },
+      { id: "hendra", shot: "akhir_ambang", mode: "stand", x: POS.hendra[0], z: POS.hendra[2], actorY: 0, groundY: 0, scale: 1, mejaId: "meja_teras_mesin", mejaEdgeDistM: 0.45, camera: CAM_GANG },
       { id: "nadia", shot: "akhir_ambang", mode: "stand", x: POS.nadia[0], z: POS.nadia[2], actorY: 0, groundY: 0, scale: 0.85, camera: CAM_GANG },
     ],
   },
