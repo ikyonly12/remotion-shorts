@@ -6,6 +6,16 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-12 18:09 WIB — Ep3 amplop-di-meja-teras SELESAI render+verifikasi
+
+- HEAD at writing: `c22e854`
+
+- Run 48964146466 completed success 18 shard (download artifact timeout di script, download manual ok). MP4 out/final/amplop-di-meja-teras/amplop-di-meja-teras-1080p.mp4 72,73 dtk 1080x1920@30 AAC 48k, -14,32 LUFS tp -2,92, black/frozen/silence 0, preflight 50/50 face probe 0.
+- Stage 6.5 sampling: atap teras terlihat di wide, TIDAK ada bocor langit kelas Ep2. Amplop grip Hendra terbaca, amplop support meja insert bertekstur kayu, Emak sit_chair di lubang pintu kaki menapak, relasi tembus/bertumpuk tidak terlihat.
+- Defect: shot ~t33 dinding kosong mendominasi frame (karakter di luar frame, caption 'batuk?'), insert meja kosong ~t15, sandal biru blob flat di lantai.
+- Rater koordinator (bukan blind segar): hook 7,5 story 8 sets 7 people 7,5 motion 7 captions 8 voice-sound 7 pacing 7 = 59/80 WEAK tipis di bawah 60.
+- Ep5-10 tetap DITAHAN menunggu analisis emosi/audio koordinator.
+
 ## 2026-12-12 18:05 WIB — Rumah Emak render lanjutan: Ep1/Ep4 selesai, audit atap Ep3-10, plafon Ep5-8, dispatch Ep5-10 DITAHAN audio
 
 - HEAD at writing: `18ac368`
