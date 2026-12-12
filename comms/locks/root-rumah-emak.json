@@ -1,0 +1,14 @@
+{
+  "area": "root-rumah-emak",
+  "owner": "muse",
+  "paths": [
+    "src/Root.tsx",
+    "scripts/qa_story_v6.mjs",
+    "scripts/qa_edit_list.mjs",
+    "scripts/qa_voice_acting.py",
+    "config/story_v6_rules.json"
+  ],
+  "since": "2026-12-12T08:47:20Z",
+  "expires": "2026-12-14T08:47:20Z",
+  "note": "Integrator render Ep1+Ep2 Rumah Emak: registrasi Root Ep2, taxonomy carrier, teleport declaration, waiver NO_VOCALIZATION. Bukan paper."
+}
