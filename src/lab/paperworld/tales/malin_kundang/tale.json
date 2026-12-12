@@ -4,7 +4,7 @@
   "title": "Malin Kundang",
   "region": "sumatra_barat",
   "fps": 30,
-  "segment_frames": 90,
+  "segment_frames": 70,
   "host": {
     "trio": [
       "kirana",
@@ -110,6 +110,153 @@
       ],
       "scale": 1.0,
       "seed": 33
+    },
+    {
+      "recipe": "awan",
+      "pos": [
+        -3,
+        9,
+        -30
+      ],
+      "scale": 1.2,
+      "seed": 11
+    },
+    {
+      "recipe": "awan",
+      "pos": [
+        4,
+        11,
+        -36
+      ],
+      "scale": 1.4,
+      "seed": 12
+    },
+    {
+      "recipe": "awan",
+      "pos": [
+        0.5,
+        7.5,
+        -26
+      ],
+      "scale": 0.9,
+      "seed": 13
+    },
+    {
+      "recipe": "gunung_api",
+      "pos": [
+        -14,
+        0,
+        -70
+      ],
+      "scale": 1.6,
+      "seed": 21
+    },
+    {
+      "recipe": "pohon_jauh",
+      "pos": [
+        -7,
+        0,
+        -16
+      ],
+      "scale": 1.1,
+      "seed": 31
+    },
+    {
+      "recipe": "pohon_jauh",
+      "pos": [
+        -5.5,
+        0,
+        -17.5
+      ],
+      "scale": 0.9,
+      "seed": 32
+    },
+    {
+      "recipe": "batu",
+      "pos": [
+        1.6,
+        0,
+        -3.2
+      ],
+      "yaw": 1.4,
+      "scale": 0.45,
+      "seed": 41
+    },
+    {
+      "recipe": "batu",
+      "pos": [
+        -1.0,
+        0,
+        -2.0
+      ],
+      "yaw": 0.2,
+      "scale": 0.35,
+      "seed": 42
+    },
+    {
+      "recipe": "jukung",
+      "pos": [
+        -3.4,
+        0,
+        -6.5
+      ],
+      "yaw": -0.9,
+      "scale": 0.4,
+      "seed": 51
+    },
+    {
+      "recipe": "kelapa",
+      "pos": [
+        -2.4,
+        0,
+        -10
+      ],
+      "yaw": 1.9,
+      "scale": 0.55,
+      "seed": 61
+    },
+    {
+      "recipe": "kelapa",
+      "pos": [
+        2.4,
+        0,
+        9
+      ],
+      "yaw": 0.7,
+      "scale": 0.6,
+      "seed": 81
+    },
+    {
+      "recipe": "pisang",
+      "pos": [
+        -1.9,
+        0,
+        6.8
+      ],
+      "yaw": 2.0,
+      "scale": 0.5,
+      "seed": 82
+    },
+    {
+      "recipe": "batu",
+      "pos": [
+        0.7,
+        0,
+        6.2
+      ],
+      "scale": 0.6,
+      "seed": 83
+    },
+    {
+      "recipe": "jukung",
+      "pos": [
+        -3.2,
+        0,
+        9.5
+      ],
+      "yaw": 0.3,
+      "scale": 0.4,
+      "seed": 84
     }
   ],
   "cast": {
@@ -128,29 +275,30 @@
       "name": "kapal_tiba",
       "mood": "tenang_pagi",
       "place": "pantai_air_manis",
+      "mode": "kancil_narrates",
       "camera": {
         "from": {
           "pos": [
-            0.3,
-            1.3,
-            7.5
+            0.4,
+            1.15,
+            6.2
           ],
           "look": [
-            0.8,
+            1.0,
             1.2,
-            -12
+            -9
           ]
         },
         "to": {
           "pos": [
-            0.1,
-            1.25,
-            6.6
+            0.3,
+            1.1,
+            5.6
           ],
           "look": [
-            0.6,
-            1.1,
-            -9
+            0.8,
+            1.0,
+            -8
           ]
         }
       },
@@ -158,56 +306,64 @@
         {
           "who": "kirana",
           "pos": [
-            -0.5,
+            -0.01,
             0,
-            2.6
+            2.18
           ],
-          "yaw": 2.75,
-          "action": "point",
+          "yaw": 3.102,
+          "action": "lean_look",
           "layer": "front"
         },
         {
           "who": "bangau",
           "pos": [
-            0.62,
+            1.13,
             0,
-            2.0
+            1.83
           ],
-          "yaw": 3.5,
+          "yaw": 3.302,
           "action": "idle",
           "layer": "front"
         },
         {
           "who": "kancil",
           "pos": [
-            0.95,
+            0.91,
             0,
-            3.1
+            2.62
           ],
-          "yaw": 3.4,
-          "action": "look_up",
+          "yaw": 3.202,
+          "action": "idle",
           "layer": "front"
         },
         {
           "who": "malin",
           "pos": [
-            1.2,
+            1.14,
             0,
-            -8.5
+            -7.54
           ],
-          "yaw": -0.15,
+          "yaw": -0.9,
           "layer": "mid",
           "walk": [
             0.05,
-            0.75
-          ]
+            0.7
+          ],
+          "walk_m": 0.6
+        }
+      ],
+      "lines": [
+        {
+          "who": "kancil",
+          "text": "Malin pulang dengan kapal megah.",
+          "at": 0.1
         }
       ],
       "cards": [
         {
           "who": "malin",
           "u": [
-            0.2,
+            0.25,
             0.95
           ]
         }
@@ -218,29 +374,30 @@
       "name": "ibu_datang",
       "mood": "hangat_kampung",
       "place": "pantai_air_manis",
+      "mode": "tale",
       "camera": {
         "from": {
           "pos": [
-            -0.2,
-            1.3,
-            6.0
+            -0.3,
+            1.1,
+            5.4
           ],
           "look": [
-            0,
-            1.1,
-            -8
+            -0.1,
+            1.0,
+            -6
           ]
         },
         "to": {
           "pos": [
-            0.1,
-            1.25,
-            5.4
+            -0.2,
+            1.05,
+            4.9
           ],
           "look": [
-            0.1,
-            1.1,
-            -7
+            -0.1,
+            1.0,
+            -6
           ]
         }
       },
@@ -248,60 +405,68 @@
         {
           "who": "kirana",
           "pos": [
-            -0.7,
+            -0.8,
             0,
-            1.9
+            1.39
           ],
-          "yaw": 2.9,
+          "yaw": 3.124,
           "action": "lean_look",
           "layer": "front"
         },
         {
           "who": "bangau",
           "pos": [
-            0.5,
+            0.33,
             0,
-            1.2
+            1.01
           ],
-          "yaw": 3.4,
+          "yaw": 3.324,
           "action": "idle",
           "layer": "front"
         },
         {
           "who": "kancil",
           "pos": [
-            0.4,
+            0.13,
             0,
-            2.2
+            1.81
           ],
-          "yaw": 3.3,
+          "yaw": 3.224,
           "action": "idle",
           "layer": "front"
         },
         {
-          "who": "malin",
-          "pos": [
-            1.35,
-            0,
-            -6.8
-          ],
-          "yaw": -0.7,
-          "action": "idle",
-          "layer": "mid"
-        },
-        {
           "who": "mande",
           "pos": [
-            -0.4,
+            -0.34,
             0,
-            -5.8
+            -5.79
           ],
           "yaw": 1.25,
           "layer": "mid",
           "walk": [
             0.0,
-            0.4
-          ]
+            0.45
+          ],
+          "walk_m": 0.6
+        },
+        {
+          "who": "malin",
+          "pos": [
+            0.44,
+            0,
+            -6.41
+          ],
+          "yaw": -1.0,
+          "action": "idle",
+          "layer": "mid"
+        }
+      ],
+      "lines": [
+        {
+          "who": "mande",
+          "text": "Malin, anakku! Kau pulang!",
+          "at": 0.15
         }
       ],
       "cards": [
@@ -319,27 +484,28 @@
       "name": "durhaka",
       "mood": "duka",
       "place": "pantai_air_manis",
+      "mode": "tale",
       "camera": {
         "from": {
           "pos": [
-            0.5,
-            1.35,
-            4.8
+            0.9,
+            1.15,
+            4.6
           ],
           "look": [
-            0.1,
+            0.7,
             1.0,
             -6
           ]
         },
         "to": {
           "pos": [
-            0.3,
-            1.3,
-            4.3
+            0.7,
+            1.1,
+            4.1
           ],
           "look": [
-            0.1,
+            0.7,
             1.0,
             -6
           ]
@@ -349,88 +515,272 @@
         {
           "who": "kirana",
           "pos": [
-            -0.55,
+            0.25,
             0,
-            0.6
+            0.61
           ],
-          "yaw": 2.9,
+          "yaw": -3.123,
           "action": "lean_look",
           "layer": "front"
         },
         {
           "who": "bangau",
           "pos": [
-            0.5,
+            1.37,
             0,
-            0.3
+            0.19
           ],
-          "yaw": 3.4,
+          "yaw": -2.923,
           "action": "idle",
           "layer": "front"
         },
         {
           "who": "kancil",
           "pos": [
-            0.85,
+            1.2,
             0,
-            1.2
+            0.99
           ],
-          "yaw": 3.3,
-          "action": "look_up",
+          "yaw": -3.023,
+          "action": "idle",
           "layer": "front"
         },
         {
           "who": "malin",
           "pos": [
-            0.7,
+            1.17,
             0,
             -5.6
           ],
-          "yaw": -0.9,
+          "yaw": -1.3,
           "action": "point",
           "layer": "mid"
         },
         {
           "who": "mande",
           "pos": [
-            -0.6,
+            0.51,
             0,
-            -5.2
+            -5.22
           ],
-          "yaw": 1.0,
-          "action": "talk",
-          "talking": true,
+          "yaw": 1.1,
+          "action": "idle",
           "layer": "mid"
+        }
+      ],
+      "lines": [
+        {
+          "who": "malin",
+          "text": "Aku tak kenal perempuan miskin ini!",
+          "at": 0.1
         }
       ]
     },
     {
       "id": 4,
+      "name": "trio_kaget",
+      "mood": "duka",
+      "place": "pantai_air_manis",
+      "mode": "witness",
+      "camera": {
+        "from": {
+          "pos": [
+            0.1,
+            1.0,
+            -0.6
+          ],
+          "look": [
+            0,
+            0.85,
+            2.8
+          ]
+        },
+        "to": {
+          "pos": [
+            0.0,
+            0.98,
+            -0.1
+          ],
+          "look": [
+            0,
+            0.85,
+            2.8
+          ]
+        }
+      },
+      "cast": [
+        {
+          "who": "kirana",
+          "pos": [
+            -0.32,
+            0,
+            2.7
+          ],
+          "yaw": 3.292,
+          "action": "talk",
+          "layer": "front"
+        },
+        {
+          "who": "bangau",
+          "pos": [
+            0.36,
+            0,
+            2.9
+          ],
+          "yaw": 2.892,
+          "action": "talk",
+          "layer": "front"
+        },
+        {
+          "who": "kancil",
+          "pos": [
+            0.05,
+            0,
+            2.2
+          ],
+          "yaw": 3.142,
+          "action": "idle",
+          "layer": "front"
+        }
+      ],
+      "lines": [
+        {
+          "who": "kirana",
+          "text": "Dia tak mengakui ibunya?",
+          "at": 0.05
+        },
+        {
+          "who": "bangau",
+          "text": "Tega sekali.",
+          "at": 1.4
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "doa_ibu",
+      "mood": "bahaya",
+      "place": "pantai_air_manis",
+      "mode": "tale",
+      "camera": {
+        "from": {
+          "pos": [
+            -0.6,
+            1.1,
+            4.4
+          ],
+          "look": [
+            -0.6,
+            1.0,
+            -6
+          ]
+        },
+        "to": {
+          "pos": [
+            -0.5,
+            1.05,
+            3.9
+          ],
+          "look": [
+            -0.6,
+            1.0,
+            -6
+          ]
+        }
+      },
+      "cast": [
+        {
+          "who": "kirana",
+          "pos": [
+            -1.17,
+            0,
+            0.4
+          ],
+          "yaw": 3.142,
+          "action": "lean_look",
+          "layer": "front"
+        },
+        {
+          "who": "bangau",
+          "pos": [
+            -0.04,
+            0,
+            0.0
+          ],
+          "yaw": 3.342,
+          "action": "idle",
+          "layer": "front"
+        },
+        {
+          "who": "kancil",
+          "pos": [
+            -0.24,
+            0,
+            0.8
+          ],
+          "yaw": 3.242,
+          "action": "idle",
+          "layer": "front"
+        },
+        {
+          "who": "mande",
+          "pos": [
+            -0.81,
+            0,
+            -5.4
+          ],
+          "yaw": 1.3,
+          "action": "talk",
+          "layer": "mid"
+        },
+        {
+          "who": "malin",
+          "pos": [
+            -0.12,
+            0,
+            -6.2
+          ],
+          "yaw": -2.6,
+          "action": "idle",
+          "layer": "mid"
+        }
+      ],
+      "lines": [
+        {
+          "who": "mande",
+          "text": "Jika dia anakku, jadikan dia batu!",
+          "at": 0.1
+        }
+      ]
+    },
+    {
+      "id": 6,
       "name": "kutukan",
       "mood": "badai",
       "place": "pantai_air_manis",
+      "mode": "kancil_narrates",
       "camera": {
         "from": {
           "pos": [
             0,
-            1.6,
-            6.5
+            1.2,
+            5.5
           ],
           "look": [
             0.3,
-            1.3,
+            1.2,
             -8
           ]
         },
         "to": {
           "pos": [
             0,
-            1.5,
-            7.2
+            1.25,
+            6.3
           ],
           "look": [
             0.3,
-            1.3,
+            1.2,
             -8
           ]
         }
@@ -439,73 +789,187 @@
         {
           "who": "kirana",
           "pos": [
-            -0.7,
+            -0.48,
             0,
-            2.2
+            1.49
           ],
-          "yaw": 2.9,
-          "action": "idle",
+          "yaw": 3.119,
+          "action": "lean_look",
           "layer": "front"
         },
         {
           "who": "bangau",
           "pos": [
-            0.6,
+            0.65,
             0,
-            1.6
+            1.11
           ],
-          "yaw": 3.4,
+          "yaw": 3.319,
           "action": "idle",
           "layer": "front"
         },
         {
           "who": "kancil",
           "pos": [
-            0.45,
+            0.44,
             0,
-            2.7
+            1.91
           ],
-          "yaw": 3.3,
-          "action": "sit",
+          "yaw": 3.219,
+          "action": "idle",
           "layer": "front"
         },
         {
           "who": "malin",
           "pos": [
-            0.6,
+            0.77,
             0,
             -6.0
           ],
-          "yaw": -0.3,
+          "yaw": -2.6,
           "action": "idle",
           "layer": "mid",
           "stone": [
-            0.35,
-            0.85
+            0.25,
+            0.8
           ]
         },
         {
           "who": "mande",
           "pos": [
-            -0.35,
+            0.01,
             0,
-            -5.5
+            -5.47
           ],
-          "yaw": 0.9,
+          "yaw": 1.1,
           "action": "idle",
           "layer": "mid"
         }
       ],
+      "lines": [
+        {
+          "who": "kancil",
+          "text": "Badai datang. Malin menjadi batu.",
+          "at": 0.1
+        }
+      ],
       "impacts": [
         {
-          "u": 0.3,
+          "u": 0.25,
           "strength": 1.0
         },
         {
-          "u": 0.62,
+          "u": 0.55,
           "strength": 0.8
         }
       ]
+    }
+  ],
+  "scatter": [
+    {
+      "recipe": "batu",
+      "area": [
+        -3.5,
+        3.5,
+        -9,
+        -1
+      ],
+      "count": 9,
+      "scale": [
+        0.12,
+        0.3
+      ],
+      "seed": 901
+    },
+    {
+      "recipe": "ombak",
+      "area": [
+        -5,
+        5,
+        -14.5,
+        -13.2
+      ],
+      "count": 4,
+      "scale": [
+        0.6,
+        1.0
+      ],
+      "seed": 902
+    },
+    {
+      "recipe": "pisang",
+      "area": [
+        -6,
+        -3.5,
+        -11,
+        -5
+      ],
+      "count": 2,
+      "scale": [
+        0.4,
+        0.55
+      ],
+      "seed": 903
+    },
+    {
+      "recipe": "batu",
+      "area": [
+        -1.2,
+        1.2,
+        -1,
+        3
+      ],
+      "count": 6,
+      "scale": [
+        0.08,
+        0.18
+      ],
+      "seed": 904
+    },
+    {
+      "recipe": "batu",
+      "area": [
+        -2.2,
+        0.4,
+        -4.5,
+        -2
+      ],
+      "count": 4,
+      "scale": [
+        0.15,
+        0.3
+      ],
+      "seed": 905
+    },
+    {
+      "recipe": "pisang",
+      "area": [
+        -2.6,
+        -1.6,
+        -3.5,
+        -2.5
+      ],
+      "count": 1,
+      "scale": [
+        0.35,
+        0.4
+      ],
+      "seed": 906
+    },
+    {
+      "recipe": "batu",
+      "area": [
+        -1.5,
+        1.5,
+        0,
+        2.5
+      ],
+      "count": 4,
+      "scale": [
+        0.15,
+        0.25
+      ],
+      "seed": 907
     }
   ]
 }

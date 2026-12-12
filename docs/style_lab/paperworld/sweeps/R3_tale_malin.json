@@ -1,6 +1,6 @@
 {
-  "_doc": "Round E still board: T-C tale stages on PaperLabFixtureC (fixture tale:<id>). Malin Kundang: 45 ship + Malin name tag, 140 Mande + tag, 225 durhaka, 290 storm, 350 Malin turned to stone. Sawerigading: 45 prince + tag, 140 We Tenriabeng + tag, 225 the Welenreng tree, 290/350 farewell.",
-  "frames": [45, 140, 225, 290, 350],
+  "_doc": "Round E still board: T-C tale stages on PaperLabFixtureC (fixture tale:<id>), 6 shots x 70 f, one still mid-shot. Narration-driven directing: each shot is tale (actor speaks, lens on them) / witness (trio reacts, lens on their faces) / kancil_narrates (scene under Kancil's voice).",
+  "frames": [35, 105, 175, 245, 315, 385],
   "variants": [
     { "id": "malin_tale", "props": { "fixture": "tale:malin_kundang" } },
     { "id": "sawerigading_tale", "props": { "fixture": "tale:sawerigading" } }

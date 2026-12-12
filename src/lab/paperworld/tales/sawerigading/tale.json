@@ -4,7 +4,7 @@
   "title": "Sawerigading",
   "region": "sulawesi_selatan",
   "fps": 30,
-  "segment_frames": 90,
+  "segment_frames": 70,
   "host": {
     "trio": [
       "kirana",
@@ -31,12 +31,12 @@
     {
       "recipe": "beringin",
       "pos": [
-        -3.6,
+        -7,
         0,
-        -14
+        -21
       ],
       "yaw": 0.4,
-      "scale": 1.3,
+      "scale": 1.6,
       "sig": "pohon_welenreng"
     },
     {
@@ -99,6 +99,149 @@
       ],
       "yaw": 1.1,
       "scale": 0.7
+    },
+    {
+      "recipe": "awan",
+      "pos": [
+        3,
+        10,
+        -34
+      ],
+      "scale": 1.3,
+      "seed": 14
+    },
+    {
+      "recipe": "awan",
+      "pos": [
+        -2,
+        8.5,
+        -30
+      ],
+      "scale": 1.0,
+      "seed": 15
+    },
+    {
+      "recipe": "gunung_api",
+      "pos": [
+        10,
+        0,
+        -75
+      ],
+      "scale": 2.0,
+      "seed": 22
+    },
+    {
+      "recipe": "gunung_api",
+      "pos": [
+        -4,
+        0,
+        -85
+      ],
+      "scale": 1.6,
+      "seed": 23
+    },
+    {
+      "recipe": "pohon_jauh",
+      "pos": [
+        6,
+        0,
+        -22
+      ],
+      "scale": 1.2,
+      "seed": 33
+    },
+    {
+      "recipe": "pohon_jauh",
+      "pos": [
+        8,
+        0,
+        -20
+      ],
+      "scale": 1.0,
+      "seed": 34
+    },
+    {
+      "recipe": "lumbung_sasak",
+      "pos": [
+        5.6,
+        0,
+        -8
+      ],
+      "yaw": -0.8,
+      "scale": 0.5
+    },
+    {
+      "recipe": "padi",
+      "pos": [
+        2.2,
+        0,
+        -3.5
+      ],
+      "scale": 0.45,
+      "seed": 56
+    },
+    {
+      "recipe": "pisang",
+      "pos": [
+        1.8,
+        0,
+        -9.5
+      ],
+      "yaw": 0.4,
+      "scale": 0.6,
+      "seed": 71
+    },
+    {
+      "recipe": "bambu",
+      "pos": [
+        -4.6,
+        0,
+        -11
+      ],
+      "scale": 0.5,
+      "seed": 72
+    },
+    {
+      "recipe": "bambu",
+      "pos": [
+        2.5,
+        0,
+        9
+      ],
+      "scale": 0.5,
+      "seed": 85
+    },
+    {
+      "recipe": "pisang",
+      "pos": [
+        -2.0,
+        0,
+        7
+      ],
+      "yaw": 0.9,
+      "scale": 0.6,
+      "seed": 86
+    },
+    {
+      "recipe": "lumbung_sasak",
+      "pos": [
+        -3.6,
+        0,
+        10
+      ],
+      "yaw": 2.6,
+      "scale": 0.45,
+      "seed": 87
+    },
+    {
+      "recipe": "padi",
+      "pos": [
+        0.6,
+        0,
+        6.2
+      ],
+      "scale": 0.4,
+      "seed": 88
     }
   ],
   "cast": {
@@ -115,30 +258,31 @@
     {
       "id": 1,
       "name": "putra_luwu",
-      "mood": "heroik",
+      "mood": "hangat_kampung",
       "place": "pesisir_luwu",
+      "mode": "kancil_narrates",
       "camera": {
         "from": {
           "pos": [
-            0.2,
-            0.75,
-            6.5
+            0.3,
+            0.95,
+            5.8
           ],
           "look": [
             0.6,
-            1.6,
+            1.4,
             -8
           ]
         },
         "to": {
           "pos": [
-            0,
-            0.8,
-            5.8
+            0.2,
+            1.0,
+            5.2
           ],
           "look": [
             0.6,
-            1.7,
+            1.45,
             -8
           ]
         }
@@ -147,46 +291,53 @@
         {
           "who": "kirana",
           "pos": [
-            -0.6,
+            -0.19,
             0,
-            2.2
+            1.79
           ],
-          "yaw": 2.8,
-          "action": "idle",
+          "yaw": 3.12,
+          "action": "lean_look",
           "layer": "front"
         },
         {
           "who": "bangau",
           "pos": [
-            0.65,
+            0.95,
             0,
-            1.6
+            1.41
           ],
-          "yaw": 3.4,
+          "yaw": 3.32,
           "action": "idle",
           "layer": "front"
         },
         {
           "who": "kancil",
           "pos": [
-            0.5,
+            0.74,
             0,
-            2.8
+            2.21
           ],
-          "yaw": 3.3,
-          "action": "look_up",
+          "yaw": 3.22,
+          "action": "idle",
           "layer": "front"
         },
         {
           "who": "sawerigading",
           "pos": [
-            0.6,
+            0.74,
             0,
             -6.5
           ],
-          "yaw": -0.2,
+          "yaw": -0.9,
           "action": "cheer",
           "layer": "mid"
+        }
+      ],
+      "lines": [
+        {
+          "who": "kancil",
+          "text": "Di Luwu hidup pangeran gagah, Sawerigading.",
+          "at": 0.1
         }
       ],
       "cards": [
@@ -204,29 +355,30 @@
       "name": "saudari_kembar",
       "mood": "magis",
       "place": "pesisir_luwu",
+      "mode": "tale",
       "camera": {
         "from": {
           "pos": [
-            0.6,
-            1.3,
-            5.6
+            0.9,
+            1.1,
+            5.0
           ],
           "look": [
-            0.4,
-            1.1,
-            -7
+            0.9,
+            1.0,
+            -6.5
           ]
         },
         "to": {
           "pos": [
-            0.3,
-            1.25,
-            5.0
+            0.8,
+            1.05,
+            4.5
           ],
           "look": [
-            0.4,
-            1.1,
-            -7
+            0.9,
+            1.0,
+            -6.5
           ]
         }
       },
@@ -234,47 +386,35 @@
         {
           "who": "kirana",
           "pos": [
-            -0.15,
+            0.33,
             0,
-            1.5
+            1.0
           ],
-          "yaw": 2.9,
+          "yaw": 3.142,
           "action": "lean_look",
           "layer": "front"
         },
         {
           "who": "bangau",
           "pos": [
-            0.8,
+            1.46,
             0,
-            1.2
+            0.6
           ],
-          "yaw": 3.4,
+          "yaw": 3.342,
           "action": "idle",
           "layer": "front"
         },
         {
           "who": "kancil",
           "pos": [
-            1.0,
+            1.26,
             0,
-            2.0
+            1.4
           ],
-          "yaw": 3.3,
+          "yaw": 3.242,
           "action": "idle",
           "layer": "front"
-        },
-        {
-          "who": "sawerigading",
-          "pos": [
-            0.0,
-            0,
-            -6
-          ],
-          "yaw": 0.7,
-          "action": "talk",
-          "talking": true,
-          "layer": "mid"
         },
         {
           "who": "tenriabeng",
@@ -287,8 +427,27 @@
           "layer": "mid",
           "walk": [
             0.0,
-            0.4
-          ]
+            0.35
+          ],
+          "walk_m": 0.6
+        },
+        {
+          "who": "sawerigading",
+          "pos": [
+            0.67,
+            0,
+            -6.0
+          ],
+          "yaw": 1.2,
+          "action": "idle",
+          "layer": "mid"
+        }
+      ],
+      "lines": [
+        {
+          "who": "tenriabeng",
+          "text": "Kakanda, kita ini saudara kembar.",
+          "at": 0.1
         }
       ],
       "cards": [
@@ -303,32 +462,33 @@
     },
     {
       "id": 3,
-      "name": "pohon_welenreng",
-      "mood": "bahaya",
+      "name": "trio_iba",
+      "mood": "magis",
       "place": "pesisir_luwu",
+      "mode": "witness",
       "camera": {
         "from": {
           "pos": [
-            1.5,
-            1.6,
-            8
+            0.1,
+            1.0,
+            -0.6
           ],
           "look": [
-            -2.2,
-            1.9,
-            -14
+            0,
+            0.85,
+            2.8
           ]
         },
         "to": {
           "pos": [
-            1.2,
-            1.5,
-            7.2
+            0.0,
+            0.98,
+            -0.1
           ],
           "look": [
-            -2.2,
-            1.7,
-            -14
+            0,
+            0.85,
+            2.8
           ]
         }
       },
@@ -336,46 +496,133 @@
         {
           "who": "kirana",
           "pos": [
-            0.05,
+            -0.32,
             0,
-            3.4
+            2.7
           ],
-          "yaw": 3.4,
-          "action": "point",
+          "yaw": 3.292,
+          "action": "talk",
           "layer": "front"
         },
         {
           "who": "bangau",
           "pos": [
-            1.1,
+            0.36,
             0,
-            3.0
+            2.9
           ],
-          "yaw": 3.6,
+          "yaw": 2.892,
           "action": "idle",
           "layer": "front"
         },
         {
           "who": "kancil",
           "pos": [
-            1.15,
+            0.05,
             0,
-            4.0
+            2.2
           ],
-          "yaw": 3.5,
-          "action": "look_up",
+          "yaw": 3.142,
+          "action": "talk",
+          "layer": "front"
+        }
+      ],
+      "lines": [
+        {
+          "who": "kancil",
+          "text": "Cinta mereka tak mungkin.",
+          "at": 0.05
+        },
+        {
+          "who": "kirana",
+          "text": "Kasihan sekali.",
+          "at": 1.4
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "tebang_pohon",
+      "mood": "bahaya",
+      "place": "pesisir_luwu",
+      "mode": "tale",
+      "camera": {
+        "from": {
+          "pos": [
+            0.8,
+            1.2,
+            1.5
+          ],
+          "look": [
+            -1.6,
+            1.4,
+            -12
+          ]
+        },
+        "to": {
+          "pos": [
+            0.6,
+            1.15,
+            0.9
+          ],
+          "look": [
+            -1.6,
+            1.5,
+            -12
+          ]
+        }
+      },
+      "cast": [
+        {
+          "who": "kirana",
+          "pos": [
+            -0.46,
+            0,
+            -2.34
+          ],
+          "yaw": -2.966,
+          "action": "lean_look",
+          "layer": "front"
+        },
+        {
+          "who": "bangau",
+          "pos": [
+            0.58,
+            0,
+            -2.93
+          ],
+          "yaw": -2.766,
+          "action": "idle",
+          "layer": "front"
+        },
+        {
+          "who": "kancil",
+          "pos": [
+            0.53,
+            0,
+            -2.11
+          ],
+          "yaw": -2.866,
+          "action": "idle",
           "layer": "front"
         },
         {
           "who": "sawerigading",
           "pos": [
-            -1.0,
+            -0.29,
             0,
-            -7.5
+            -6.1
           ],
-          "yaw": 3.4,
+          "yaw": 4.0,
           "action": "point",
           "layer": "mid"
+        }
+      ],
+      "lines": [
+        {
+          "who": "sawerigading",
+          "text": "Akan kutebang pohon Welenreng!",
+          "at": 0.1
         }
       ],
       "impacts": [
@@ -384,40 +631,41 @@
           "strength": 1.0,
           "kind": "debris",
           "pos": [
-            -3.0,
-            1.5,
-            -12
+            -6.0,
+            2.0,
+            -19
           ]
         }
       ]
     },
     {
-      "id": 4,
-      "name": "berlayar",
+      "id": 5,
+      "name": "pinisi_lahir",
       "mood": "kemenangan",
       "place": "pesisir_luwu",
+      "mode": "kancil_narrates",
       "camera": {
         "from": {
           "pos": [
             0,
-            1.4,
-            7
+            1.2,
+            6.5
           ],
           "look": [
             -0.4,
-            1.2,
+            1.4,
             -20
           ]
         },
         "to": {
           "pos": [
             0,
-            1.5,
-            7.6
+            1.3,
+            7.2
           ],
           "look": [
             -0.4,
-            1.3,
+            1.4,
             -20
           ]
         }
@@ -426,62 +674,212 @@
         {
           "who": "kirana",
           "pos": [
-            -0.6,
+            -0.63,
             0,
-            2.6
+            2.51
           ],
-          "yaw": 3.1,
-          "action": "wave",
+          "yaw": -3.126,
+          "action": "lean_look",
           "layer": "front"
         },
         {
           "who": "bangau",
           "pos": [
-            0.5,
+            0.49,
             0,
-            2.0
+            2.09
           ],
-          "yaw": 3.3,
+          "yaw": -2.926,
           "action": "idle",
           "layer": "front"
         },
         {
           "who": "kancil",
           "pos": [
-            0.42,
+            0.31,
             0,
-            3.0
+            2.89
           ],
-          "yaw": 3.2,
-          "action": "sit",
+          "yaw": -3.026,
+          "action": "idle",
           "layer": "front"
-        },
-        {
-          "who": "tenriabeng",
-          "pos": [
-            0.5,
-            0,
-            -7
-          ],
-          "yaw": 3.1,
-          "action": "wave",
-          "layer": "mid"
         },
         {
           "who": "sawerigading",
           "pos": [
-            -0.7,
+            -0.54,
             0,
-            -8.5
+            -8.51
           ],
           "yaw": 3.0,
           "layer": "mid",
           "walk": [
-            0.15,
-            0.9
-          ]
+            0.1,
+            0.8
+          ],
+          "walk_m": 0.6
+        },
+        {
+          "who": "tenriabeng",
+          "pos": [
+            0.4,
+            0,
+            -7.0
+          ],
+          "yaw": 2.6,
+          "action": "wave",
+          "layer": "mid"
+        }
+      ],
+      "lines": [
+        {
+          "who": "kancil",
+          "text": "Dari pohon itu, lahirlah kapal pinisi.",
+          "at": 0.1
         }
       ]
+    },
+    {
+      "id": 6,
+      "name": "ayo_ikut",
+      "mood": "kemenangan",
+      "place": "pesisir_luwu",
+      "mode": "witness",
+      "camera": {
+        "from": {
+          "pos": [
+            0.1,
+            1.0,
+            -0.6
+          ],
+          "look": [
+            0,
+            0.85,
+            2.8
+          ]
+        },
+        "to": {
+          "pos": [
+            0.0,
+            0.98,
+            -0.1
+          ],
+          "look": [
+            0,
+            0.85,
+            2.8
+          ]
+        }
+      },
+      "cast": [
+        {
+          "who": "kirana",
+          "pos": [
+            -0.32,
+            0,
+            2.7
+          ],
+          "yaw": 3.292,
+          "action": "cheer",
+          "layer": "front"
+        },
+        {
+          "who": "bangau",
+          "pos": [
+            0.36,
+            0,
+            2.9
+          ],
+          "yaw": 2.892,
+          "action": "talk",
+          "layer": "front"
+        },
+        {
+          "who": "kancil",
+          "pos": [
+            0.05,
+            0,
+            2.2
+          ],
+          "yaw": 3.142,
+          "action": "idle",
+          "layer": "front"
+        }
+      ],
+      "lines": [
+        {
+          "who": "kirana",
+          "text": "Ayo, kita ikuti kapalnya!",
+          "at": 0.1
+        },
+        {
+          "who": "bangau",
+          "text": "Siap terbang!",
+          "at": 1.4
+        }
+      ]
+    }
+  ],
+  "scatter": [
+    {
+      "recipe": "padi",
+      "area": [
+        -4,
+        4,
+        -8,
+        -2
+      ],
+      "count": 5,
+      "scale": [
+        0.25,
+        0.4
+      ],
+      "seed": 911
+    },
+    {
+      "recipe": "batu",
+      "area": [
+        -3,
+        3,
+        -7,
+        -1
+      ],
+      "count": 5,
+      "scale": [
+        0.12,
+        0.25
+      ],
+      "seed": 912
+    },
+    {
+      "recipe": "padi",
+      "area": [
+        -2.5,
+        2.5,
+        -12,
+        -8
+      ],
+      "count": 3,
+      "scale": [
+        0.3,
+        0.45
+      ],
+      "seed": 913
+    },
+    {
+      "recipe": "padi",
+      "area": [
+        -1.5,
+        1.5,
+        1,
+        4
+      ],
+      "count": 3,
+      "scale": [
+        0.25,
+        0.35
+      ],
+      "seed": 914
     }
   ]
 }

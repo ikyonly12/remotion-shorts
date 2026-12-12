@@ -15,9 +15,19 @@ import { applyPaperMotion, stepped } from "./paperMotion";
 import { PAL } from "./paperStylePack";
 
 type V3 = [number, number, number];
-export type TaleCastCue = { who: string; pos: V3; yaw: number; action?: string; layer: "front" | "mid"; walk?: [number, number]; talking?: boolean; stone?: [number, number] };
+export type TaleCastCue = { who: string; pos: V3; yaw: number; action?: string; layer: "front" | "mid"; walk?: [number, number]; walk_m?: number; talking?: boolean; stone?: [number, number] };
+/** T-C directing (user 2026-12-12): the trio are invisible eyewitnesses. Each shot has ONE narration mode and the
+ * camera follows it: "tale" = a tale character acts and speaks (lens on that speaker, the trio at the edges);
+ * "witness" = the trio reacts and talks about the story (lens turns to the trio's faces); "kancil_narrates" = the tale
+ * plays while Kancil narrates over it (lens on the tale scene, tale mouths closed). */
+export const TALE_MODES = ["tale", "witness", "kancil_narrates"] as const;
+export type TaleMode = (typeof TALE_MODES)[number];
+/** at: seconds from the shot start */
+export type TaleLine = { who: string; text: string; at: number };
+export const TALE_NARRATOR = "kancil";
+export const lineSpan = (l: TaleLine): [number, number] => [l.at, l.at + Math.max(0.8, l.text.trim().split(/\s+/).length * 0.36)];
 export type TaleShot = {
-  id: number | string; name: string; mood: string; place: string;
+  id: number | string; name: string; mood: string; place: string; mode: TaleMode; lines: TaleLine[];
   camera: { from: { pos: V3; look: V3 }; to: { pos: V3; look: V3 } };
   cast: TaleCastCue[];
   cards?: { who: string; u: [number, number] }[];
@@ -30,6 +40,8 @@ export type TaleDoc = {
   places: Record<string, { centre: V3; ground: string; sea?: { z: number; color: string }; sky: string }>;
   /** the story's own set: recipes placed for this tale. sig = a story signature the gate wants on screen */
   set: { recipe: string; pos: V3; yaw?: number; scale?: number; seed?: number; sig?: string }[];
+  /** small props strewn over an area (seeded, this tale's own): rocks / shells / rice on the ground between the layers */
+  scatter?: { recipe: string; area: [number, number, number, number]; count: number; scale: [number, number]; seed?: number }[];
   /** the tale's own characters (role "tale"): name tag text */
   cast: Record<string, { card: string; sub: string }>;
   shots: TaleShot[];
@@ -59,7 +71,22 @@ export function checkTale(t: TaleDoc): TaleIssue[] {
     if (!MOODS.moods[s.mood]) add("TALE_SCHEMA", `shot ${s.id}: mood "${s.mood}" — FIX: one of ${Object.keys(MOODS.moods).join(", ")}`, f0);
     if (!t.places[s.place]) add("TALE_SCHEMA", `shot ${s.id}: place "${s.place}" is not in places`, f0);
     const ids = s.cast.map((c) => c.who);
-    for (const h of TALE_HOST_TRIO) if (!ids.includes(h)) add("TALE_TRIO_MISSING", `shot ${s.id}: ${h} is not in the shot — FIX: the trio watches every tale shot from the front layer`, f0);
+    const lines = s.lines ?? [], who = new Set(lines.map((l) => l.who));
+    if (!TALE_MODES.includes(s.mode)) add("TALE_MODE_SCHEMA", `shot ${s.id}: mode "${String(s.mode)}" — FIX: one of ${TALE_MODES.join(", ")}`, f0);
+    if (!lines.length) add("TALE_MODE_LINES", `shot ${s.id} (${s.mode}): no lines — FIX: every tale shot is driven by its words (who speaks decides where the lens looks)`, f0);
+    for (const l of lines) if (!ids.includes(l.who) && !(s.mode === "kancil_narrates" && l.who === TALE_NARRATOR)) add("TALE_MODE_LINES", `shot ${s.id}: ${l.who} speaks but is not in the shot`, f0);
+    for (const l of lines) if (lineSpan(l)[1] > t.segment_frames / t.fps + 1e-6) add("TALE_MODE_LINES", `shot ${s.id}: ${l.who}'s line "${l.text}" runs past the shot end — FIX: fewer words or an earlier at`, f0);
+    if (s.mode === "tale") {
+      if ([...who].some((w) => TALE_HOST_TRIO.includes(w))) add("TALE_MODE_LINES", `shot ${s.id} (tale): the trio speaks in a tale shot — FIX: mode "witness" for their reaction`, f0);
+      for (const h of TALE_HOST_TRIO) if (!ids.includes(h)) add("TALE_TRIO_MISSING", `shot ${s.id} (tale): ${h} is not watching — FIX: the trio stands at the edges of every tale shot as eyewitnesses`, f0);
+    }
+    if (s.mode === "witness" && [...who].some((w) => !TALE_HOST_TRIO.includes(w))) add("TALE_MODE_LINES", `shot ${s.id} (witness): a tale character speaks — FIX: only the trio talks in a witness shot`, f0);
+    if (s.mode === "kancil_narrates") {
+      if ([...who].some((w) => w !== TALE_NARRATOR)) add("TALE_MODE_LINES", `shot ${s.id} (kancil_narrates): ${[...who].join(", ")} speak — FIX: only ${TALE_NARRATOR} narrates`, f0);
+      if (!s.cast.some((c) => c.layer === "mid")) add("TALE_CAMERA_OFF_SPEAKER", `shot ${s.id} (kancil_narrates): no tale character in the shot — FIX: the narration plays over the tale scene`, f0);
+    }
+    // the tale's people cannot see the trio: they never name or address them
+    for (const l of lines) if (!TALE_HOST_TRIO.includes(l.who) && /\b(kirana|bangau|kancil)\b/i.test(l.text)) add("TALE_CAST_SEES_TRIO", `shot ${s.id}: ${l.who} names the trio ("${l.text}") — FIX: the tale's people cannot see the eyewitnesses`, f0);
     for (const c of s.cast) {
       const host = TALE_HOST_TRIO.includes(c.who);
       if (!host && !t.cast[c.who]) add("TALE_CAST_UNKNOWN", `shot ${s.id}: "${c.who}" is neither the trio nor in cast`, f0);
@@ -71,6 +98,7 @@ export function checkTale(t: TaleDoc): TaleIssue[] {
       }
     }
   });
+  for (const m of TALE_MODES) if (!t.shots.some((s) => s.mode === m)) add("TALE_MODE_MONOTONE", `no "${m}" shot — FIX: the tale alternates the tale acting, the trio reacting and Kancil narrating`);
   return out;
 }
 
@@ -160,6 +188,19 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
     places[firstPlace].add(o);
     if (s.sig) sigs[s.sig] = o;
   });
+  for (const [k, sc] of (tale.scatter ?? []).entries()) {
+    let st = (sc.seed ?? 7 + k * 131) >>> 0;
+    const rnd = () => { st = (st * 1664525 + 1013904223) >>> 0; return st / 4294967296; };
+    for (let n = 0; n < sc.count; n++) {
+      const o = buildRecipe(kit, sc.recipe, { seed: Math.floor(rnd() * 1e6) });
+      o.position.set(sc.area[0] + (sc.area[1] - sc.area[0]) * rnd(), 0, sc.area[2] + (sc.area[3] - sc.area[2]) * rnd());
+      o.rotation.y = rnd() * Math.PI * 2;
+      o.scale.setScalar(sc.scale[0] + (sc.scale[1] - sc.scale[0]) * rnd());
+      o.name = `scatter:${sc.recipe}`;
+      o.traverse((m) => { if ((m as THREE.Mesh).isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+      places[firstPlace].add(o);
+    }
+  }
   // cast: trio first (their selected variants = the plane's), then the tale's own characters
   const actors: Record<string, Character> = {};
   const stone: Record<string, (k: number) => void> = {};
@@ -225,16 +266,18 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
     const ts = stepped(t, look.motion.fps);
     const us = Math.min(1, Math.max(0, (ts * tale.fps - i * seg) / (seg - 1)));
     for (const a of Object.values(actors)) a.root.visible = false;
+    const tShot = (frame - i * seg) / tale.fps;
+    const speaking = new Set((shot.lines ?? []).filter((l) => { const [a0, a1] = lineSpan(l); return tShot >= a0 && tShot <= a1; }).map((l) => l.who));
     for (const c of shot.cast) {
       const a = actors[c.who];
       if (!a) continue;
       a.root.visible = true;
       const w = c.walk ? smooth((us - c.walk[0]) / Math.max(1e-3, c.walk[1] - c.walk[0])) : 0;
-      const step = c.walk ? w * 1.2 : 0;
+      const step = c.walk ? w * (c.walk_m ?? 1.2) : 0;
       a.root.position.set(c.pos[0] + Math.sin(c.yaw) * step, c.pos[1], c.pos[2] + Math.cos(c.yaw) * step);
       a.root.rotation.y = c.yaw;
       const walking = !!c.walk && us > c.walk[0] && us < c.walk[1];
-      a.pose({ action: walking ? "walk" : c.action ?? "idle", t: ts + (c.who.length % 5) * 0.37, talking: !!c.talking });
+      a.pose({ action: walking ? "walk" : c.action ?? "idle", t: ts + (c.who.length % 5) * 0.37, talking: speaking.has(c.who) });
       if (stone[c.who]) stone[c.who](c.stone ? smooth((u - c.stone[0]) / Math.max(1e-3, c.stone[1] - c.stone[0])) : 0);
     }
     // name tags: pop up beside their character, facing the lens
@@ -244,7 +287,7 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
       if (!cue || !a.root.visible) { g.visible = false; continue; }
       const k = Math.min(smooth((u - cue.u[0]) / 0.08), smooth((cue.u[1] - u) / 0.06));
       g.visible = k > 0.01;
-      const d = cam.position.distanceTo(a.root.position), sc = Math.max(0.6, d / 13);
+      const d = cam.position.distanceTo(a.root.position), sc = Math.max(1.2, d / 6);
       g.position.copy(a.root.position).add(new THREE.Vector3(0, a.height + 0.3 + 0.21 * sc, 0));
       g.quaternion.copy(cam.quaternion);
       g.scale.setScalar(Math.max(1e-3, k) * sc);
@@ -256,8 +299,10 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
     applyPaperMotion(root, t, mlook, places[shot.place]);
     const fwd = new THREE.Vector3();
     cam.getWorldDirection(fwd);
+    // focus follows the words: the speaker (tale / witness), else the tale's actor the narration plays over
+    const spk = (shot.lines ?? []).map((l) => l.who).find((w) => speaking.has(w) && actors[w]?.root.visible && !(shot.mode === "kancil_narrates"));
     const midCast = shot.cast.find((c) => c.layer === "mid");
-    const focusAt = midCast ? actors[midCast.who].root.position : lookAt;
+    const focusAt = spk ? actors[spk].root.position : midCast ? actors[midCast.who].root.position : lookAt;
     const focus = Math.max(0.3, focusAt.clone().sub(cam.position).dot(fwd));
     const air = atmos.update(t, mood, cam, lookAt);
     let flash = air.flash, flashColor = air.flashColor;
@@ -271,8 +316,10 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
 }
 
 // ------------------------------------------------------------------ framing gates (camera of every sampled frame)
-export type TaleBands = { trio_edge_x: number; trio_head_in: number; trio_max_h: number; mid_min_h: number; mid_max_x: number; cover_max: number; card_min_h: number; sample_step: number };
-export const TALE_BANDS: TaleBands = { trio_edge_x: 0.3, trio_head_in: 0.96, trio_max_h: 0.75, mid_min_h: 0.14, mid_max_x: 0.7, cover_max: 0.2, card_min_h: 0.035, sample_step: 6 };
+export type TaleBands = { see_cone_deg: number; speaker_min_h: number; speaker_face_dot: number; trio_edge_x: number; trio_head_in: number; trio_max_h: number; mid_min_h: number; mid_max_x: number; cover_max: number; card_min_h: number; sample_step: number; empty_max: number; empty_grid: [number, number] };
+/** card_min_h 0.07: a 3.5 % tag rendered unreadable (stills run 48960313877); empty_max: the share of a shot's mid frame
+ * that sees only bare ground / sea / sky (the media gate failed 69 % flat frame on the same run, when this probe read 0.26-0.33: calibrated to 0.25) */
+export const TALE_BANDS: TaleBands = { see_cone_deg: 30, speaker_min_h: 0.25, speaker_face_dot: 0.3, trio_edge_x: 0.3, trio_head_in: 0.96, trio_max_h: 0.75, mid_min_h: 0.14, mid_max_x: 0.7, cover_max: 0.2, card_min_h: 0.07, sample_step: 6, empty_max: 0.25, empty_grid: [12, 21] };
 
 function ndcBox(o: THREE.Object3D, cam: THREE.Camera) {
   const b = new THREE.Box3().setFromObject(o);
@@ -296,6 +343,7 @@ export function probeTale(world: TaleWorld, tale: TaleDoc, bands: TaleBands = TA
   const cardSeen: Record<string, number> = {};
   const sigSeen: Record<string, number> = {};
   const total = tale.shots.length * tale.segment_frames;
+  world.root.updateMatrixWorld(true);
   for (let f = 3; f < total; f += bands.sample_step) {
     world.update(f, cam);
     world.root.updateMatrixWorld(true);
@@ -304,7 +352,33 @@ export function probeTale(world: TaleWorld, tale: TaleDoc, bands: TaleBands = TA
     const camPos = cam.position.clone();
     const row: Record<string, unknown> = { f, shot: shot.id };
     const depth = (id: string) => world.actors[id].root.getWorldPosition(new THREE.Vector3()).distanceTo(camPos);
-    const mids = shot.cast.filter((c) => c.layer === "mid");
+    const mode = shot.mode, tShot = (f - i * tale.segment_frames) / tale.fps;
+    const lines = shot.lines ?? [];
+    const speaker = (lines.find((l) => { const [a0, a1] = lineSpan(l); return tShot >= a0 && tShot <= a1; }) ?? lines[0])?.who;
+    // the tale's people never look at the eyewitnesses
+    for (const c of shot.cast) {
+      if (TALE_HOST_TRIO.includes(c.who)) continue;
+      const a = world.actors[c.who], fw = new THREE.Vector3(Math.sin(a.root.rotation.y), 0, Math.cos(a.root.rotation.y));
+      for (const h of TALE_HOST_TRIO) {
+        const hb = world.actors[h];
+        if (!hb.root.visible) continue;
+        const to = hb.root.position.clone().sub(a.root.position).setY(0).normalize();
+        const ang = THREE.MathUtils.radToDeg(Math.acos(Math.max(-1, Math.min(1, fw.dot(to)))));
+        if (ang < bands.see_cone_deg) add("TALE_CAST_SEES_TRIO", `${shot.id}:${c.who}:${h}`, `shot ${shot.id} f${f}: ${c.who} faces ${h} (${ang.toFixed(0)} deg < ${bands.see_cone_deg}): the tale's people cannot see the eyewitnesses — FIX: turn ${c.who} to the other actor / the sea, not to the trio's side`, f);
+      }
+    }
+    // the lens follows the words
+    if (speaker && mode === "tale") {
+      const b = ndcBox(world.actors[speaker].root, cam), h = (Math.min(1, b.y1) - Math.max(-1, b.y0)) / 2, cx = (b.x0 + b.x1) / 2;
+      if (b.behind || h < bands.mid_min_h || Math.abs(cx) > 0.6) add("TALE_CAMERA_OFF_SPEAKER", `${shot.id}:${speaker}`, `shot ${shot.id} f${f}: ${speaker} speaks but the lens is not on them (${(h * 100).toFixed(0)} % tall, x ${cx.toFixed(2)}) — FIX: the speaking tale actor near the frame centre, >= ${bands.mid_min_h * 100} % tall`, f);
+    }
+    if (speaker && mode === "witness") {
+      const a = world.actors[speaker], b = ndcBox(a.root, cam), hb = ndcBox(a.head, cam), h = (Math.min(1, b.y1) - Math.max(-1, b.y0)) / 2;
+      const fw = new THREE.Vector3(Math.sin(a.root.rotation.y), 0, Math.cos(a.root.rotation.y)), toCam = camPos.clone().sub(a.root.position).setY(0).normalize();
+      const headIn = !hb.behind && hb.x1 > -1 && hb.x0 < 1 && hb.y0 < 1 && hb.y1 > -1;
+      if (!a.root.visible || !headIn || h < bands.speaker_min_h || fw.dot(toCam) < bands.speaker_face_dot) add("TALE_CAMERA_OFF_SPEAKER", `${shot.id}:${speaker}`, `shot ${shot.id} f${f}: ${speaker} reacts but the lens does not see their face (${(h * 100).toFixed(0)} % tall, facing ${fw.dot(toCam).toFixed(2)}) — FIX: a witness shot turns the lens to the trio's faces (>= ${bands.speaker_min_h * 100} % tall, facing the lens)`, f);
+    }
+    const mids = mode === "witness" ? [] : shot.cast.filter((c) => c.layer === "mid");
     const midBoxes = mids.map((c) => ({ id: c.who, b: ndcBox(world.actors[c.who].root, cam), d: depth(c.who) }));
     for (const m of midBoxes) {
       const h = Math.min(1, m.b.y1) - Math.max(-1, m.b.y0), cx = (m.b.x0 + m.b.x1) / 2;
@@ -314,7 +388,7 @@ export function probeTale(world: TaleWorld, tale: TaleDoc, bands: TaleBands = TA
     }
     for (const h of TALE_HOST_TRIO) {
       const a = world.actors[h];
-      if (!a.root.visible) continue;
+      if (!a.root.visible || mode === "witness") continue;
       const b = ndcBox(a.root, cam), hb = ndcBox(a.head, cam), d = depth(h);
       const cx = (b.x0 + b.x1) / 2, hh = (Math.min(1, b.y1) - Math.max(-1, b.y0)) / 2;
       const headIn = !hb.behind && hb.x1 > -bands.trio_head_in && hb.x0 < bands.trio_head_in && hb.y0 < bands.trio_head_in && hb.y1 > -1;
@@ -341,6 +415,29 @@ export function probeTale(world: TaleWorld, tale: TaleDoc, bands: TaleBands = TA
     }
     rows.push(row);
   }
+  // empty frame: rays through a grid at each shot's mid frame; a ray that sees only bare ground / sea / sky (or nothing) is empty
+  const ray = new THREE.Raycaster();
+  const shown = (o: THREE.Object3D | null): boolean => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+  const bare = (o: THREE.Object3D) => o.name === "ground" || o.name === "sea" || o.name === "sky";
+  tale.shots.forEach((s, i) => {
+    const f = i * tale.segment_frames + Math.round(tale.segment_frames / 2);
+    world.update(f, cam);
+    world.root.updateMatrixWorld(true);
+    const meshes: THREE.Object3D[] = [];
+    world.root.traverse((o) => { if ((o as THREE.Mesh).isMesh && shown(o)) meshes.push(o); });
+    const [gx, gy] = bands.empty_grid;
+    let empty = 0;
+    const why: Record<string, number> = {};
+    const band: number[] = new Array(gy).fill(0);
+    for (let y = 0; y < gy; y++) for (let x = 0; x < gx; x++) {
+      ray.setFromCamera(new THREE.Vector2(((x + 0.5) / gx) * 2 - 1, ((y + 0.5) / gy) * 2 - 1), cam);
+      const hit = ray.intersectObjects(meshes, false)[0];
+      if (!hit || bare(hit.object)) { empty++; const k = hit ? hit.object.name : "miss"; why[k] = (why[k] ?? 0) + 1; band[y]++; }
+    }
+    const share = empty / (gx * gy);
+    rows.push({ f, shot: s.id, empty: +share.toFixed(2), why, rows_bottom_up: band.join(" ") });
+    if (share > bands.empty_max) add("TALE_FRAME_EMPTY", String(s.id), `shot ${s.id} f${f}: ${(share * 100).toFixed(0)} % of the frame is bare ground / sea / sky (> ${bands.empty_max * 100} %) — FIX: dress the tale's own set (props on the sand, far silhouettes on the horizon, clouds in the sky)`, f);
+  });
   for (const id of Object.keys(world.cards)) {
     const first = tale.shots.findIndex((s) => s.cast.some((c) => c.who === id));
     if (first >= 0 && !(cardSeen[id] < (first + 1) * tale.segment_frames)) add("TALE_NAME_CARD_MISSING", id, `${id}'s name tag is never whole on screen (>= ${bands.card_min_h * 100} % tall) in the shot it first appears (${tale.shots[first].id}) — FIX: cards u window / card size / the lens`, first * tale.segment_frames);
