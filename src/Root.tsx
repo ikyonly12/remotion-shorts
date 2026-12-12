@@ -38,6 +38,10 @@ import { AmplopDiMejaTeras, AMPLOP_DI_MEJA_TERAS_FRAMES } from "./series/amplop-
 import { TeleponBibiMalamItu, TELEPON_BIBI_MALAM_ITU_FRAMES } from "./series/telepon-bibi-malam-itu/TeleponBibiMalamItu";
 import { CapJempolYangDitolak, CAP_JEMPOL_YANG_DITOLAK_FRAMES } from "./series/cap-jempol-yang-ditolak/CapJempolYangDitolak";
 import { ListrikRuangJahitMati, LISTRIK_RUANG_JAHIT_MATI_FRAMES } from "./series/listrik-ruang-jahit-mati/ListrikRuangJahitMati";
+import { OrangAsingDiDapurEmak, ORANG_ASING_DI_DAPUR_EMAK_FRAMES } from "./series/orang-asing-di-dapur-emak/OrangAsingDiDapurEmak";
+import { VotingDiBalaiWarga, VOTING_DI_BALAI_WARGA_FRAMES } from "./series/voting-di-balai-warga/VotingDiBalaiWarga";
+import { MesinJahitkuBukanWarisan, MESIN_JAHITKU_BUKAN_WARISAN_FRAMES } from "./series/mesin-jahitku-bukan-warisan/MesinJahitkuBukanWarisan";
+import { JanganJualRumahIbumu, JANGAN_JUAL_RUMAH_IBUMU_FRAMES } from "./series/jangan-jual-rumah-ibumu/JanganJualRumahIbumu";
 import { TasbihYangBuram, TASBIH_YANG_BURAM_FRAMES } from "./series/tasbih-yang-buram/TasbihYangBuram";
 import { TawaranYangMenghina, TAWARAN_YANG_MENGHINA_FRAMES } from "./series/tawaran-yang-menghina/TawaranYangMenghina";
 import { SaksiYangDibungkam, SAKSI_YANG_DIBUNGKAM_FRAMES } from "./series/saksi-yang-dibungkam/SaksiYangDibungkam";
@@ -360,6 +364,38 @@ export const RemotionRoot: React.FC = () => {
 				id="ListrikRuangJahitMati"
 				component={ListrikRuangJahitMati}
 				durationInFrames={LISTRIK_RUANG_JAHIT_MATI_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="OrangAsingDiDapurEmak"
+				component={OrangAsingDiDapurEmak}
+				durationInFrames={ORANG_ASING_DI_DAPUR_EMAK_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="VotingDiBalaiWarga"
+				component={VotingDiBalaiWarga}
+				durationInFrames={VOTING_DI_BALAI_WARGA_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="MesinJahitkuBukanWarisan"
+				component={MesinJahitkuBukanWarisan}
+				durationInFrames={MESIN_JAHITKU_BUKAN_WARISAN_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="JanganJualRumahIbumu"
+				component={JanganJualRumahIbumu}
+				durationInFrames={JANGAN_JUAL_RUMAH_IBUMU_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}
