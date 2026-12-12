@@ -49,6 +49,9 @@ export type TaleWorldDoc = {
   gull: { span: number; color: string; tip: string; alt: [number, number]; radius: [number, number] };
   dragonfly: { span: number; color: string; alt: [number, number] };
   framing: { low_y: number; high_y: number; open_wide: number; repeat_m: number; repeat_deg: number };
+  culture_family: Record<string, string>;
+  transforms: Record<string, { tint?: string; freeze?: boolean; becomes?: boolean }>;
+  acting: { strong_moods: string[]; plain: string[]; by_mood: Record<string, { speaker: string; listener: string }>; extras_r: [number, number]; extras_gap: number; extras_max: number };
   lens_clear_m: number; bounce: number;
   region_family: Record<string, string[] | string>;
   biome_required: { ground: string[]; sea: string[]; sky: string[]; keys: string[] };

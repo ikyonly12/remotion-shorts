@@ -1151,5 +1151,107 @@
       "horizon",
       "ambience"
     ]
+  },
+  "culture_family": {
+    "_doc": "a people -> the motif family of config/paper_motifs.json (motifs[].region): a tale character's costume prints come from its own family ([TALE_COSTUME_FOREIGN])",
+    "minang": "sumatra",
+    "melayu": "sumatra",
+    "batak": "sumatra",
+    "lampung": "sumatra",
+    "aceh": "sumatra",
+    "jawa": "jawa",
+    "sunda": "jawa",
+    "betawi": "jawa",
+    "bugis": "sulawesi",
+    "makassar": "sulawesi",
+    "toraja": "sulawesi",
+    "mandar": "sulawesi",
+    "dayak": "kalimantan",
+    "banjar": "kalimantan",
+    "bali": "bali_nt",
+    "sasak": "bali_nt",
+    "sumba": "bali_nt",
+    "dani": "papua_maluku",
+    "asmat": "papua_maluku",
+    "ambon": "papua_maluku"
+  },
+  "transforms": {
+    "_doc": "what a tale actor can become over a cue window (cast cue transform {to, at:[u0,u1], into?}): tint = the paper colour it turns to (style-pack path), freeze = the pose stops at the start of the change, becomes = a paper flip into another cast character at the same mark. A new curse is a row here, never code ([TALE_TRANSFORM_UNKNOWN])",
+    "batu": {
+      "tint": "pal:tale.stone",
+      "freeze": true
+    },
+    "emas": {
+      "tint": "#c9a13a",
+      "freeze": true
+    },
+    "kayu": {
+      "tint": "#6e4c30",
+      "freeze": true
+    },
+    "garam": {
+      "tint": "#ece6da",
+      "freeze": true
+    },
+    "menjadi": {
+      "becomes": true
+    }
+  },
+  "acting": {
+    "_doc": "tale acting (TALE_ACTING_FLAT): in a tale / kancil_narrates shot under a strong mood, at least one tale actor must ACT (an action that is acting and not talk / walk / idle); by_mood = what the planner gives the speaker / the listeners when the brief names no action",
+    "strong_moods": [
+      "duka",
+      "badai",
+      "heroik",
+      "kemenangan",
+      "bahaya",
+      "magis",
+      "wayang"
+    ],
+    "plain": [
+      "idle",
+      "talk",
+      "walk"
+    ],
+    "by_mood": {
+      "duka": {
+        "speaker": "kneel_plead",
+        "listener": "weep"
+      },
+      "badai": {
+        "speaker": "point",
+        "listener": "kneel_plead"
+      },
+      "heroik": {
+        "speaker": "point",
+        "listener": "cheer"
+      },
+      "kemenangan": {
+        "speaker": "cheer",
+        "listener": "arms_open"
+      },
+      "hangat_kampung": {
+        "speaker": "talk",
+        "listener": "arms_open"
+      },
+      "bahaya": {
+        "speaker": "point",
+        "listener": "lean_look"
+      },
+      "magis": {
+        "speaker": "kneel_pray",
+        "listener": "sembah"
+      },
+      "wayang": {
+        "speaker": "sembah",
+        "listener": "sembah"
+      }
+    },
+    "extras_r": [
+      4.5,
+      7.0
+    ],
+    "extras_gap": 1.5,
+    "extras_max": 3
   }
 }

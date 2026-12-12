@@ -5,9 +5,10 @@
 // name tag the first time it is on screen. Moods / lightning / hit-stop come from paperMood + paperAtmos.
 // checkTale() = data gates, probeTale() = framing gates on the camera of every shot (no WebGL). Remotion time only.
 import * as THREE from "three";
+import motifsJson from "../../config/paper_motifs.json";
 import { type PaperKit, type PaperLook, createPaperKit, createPaperLights, labelCard } from "./paperWorld";
-import { buildCharacter, CAST, type Character } from "./paperCharacter";
-import { buildRecipe, RECIPES } from "./paperRecipe";
+import { buildCharacter, CAST, proposeVariants, type Character } from "./paperCharacter";
+import { buildRecipe, palPath, RECIPES } from "./paperRecipe";
 import { applyMoodLight, blendMood, createMoodRig, getMood, moodAtFrame, moodLook, MOODS, type MoodKey, type PaperMood } from "./paperMood";
 import { createAtmosphere, type Impact } from "./paperAtmos";
 import { alignHold, hitStopFrame, paperShake, type CamImpact } from "./paperCamera";
@@ -19,7 +20,12 @@ import { pieceRadius, resolveTale, timeLines as timeLinesOf, type TaleFrameInten
 export { resolveTale, solveShotCamera, trioMarks, timeLines, pieceRadius, type TaleFrameIntent } from "./paperTaleSolve";
 
 type V3 = [number, number, number];
-export type TaleCastCue = { who: string; pos: V3; yaw: number; action?: string; layer: "front" | "mid"; walk?: [number, number]; walk_m?: number; talking?: boolean; stone?: [number, number] };
+export type TaleCastCue = { who: string; pos: V3; yaw: number; action?: string; layer: "front" | "mid"; walk?: [number, number]; walk_m?: number; talking?: boolean;
+  /** the actor changes over u0..u1 of the shot: to = a config transforms row (batu, emas, menjadi...); into = the cast character it becomes (menjadi) */
+  transform?: TaleTransform };
+export type TaleTransform = { to: string; at: [number, number]; into?: string };
+/** villagers standing behind the action at a place (role "extra" characters, one per proposed variant) */
+export type TaleExtras = { place: string; who: string; n: number; action?: string };
 /** T-C directing (user 2026-12-12): the trio are invisible eyewitnesses. Each shot has ONE narration mode and the
  * camera follows it: "tale" = a tale character acts and speaks (lens on that speaker, the trio at the edges);
  * "witness" = the trio reacts and talks about the story (lens turns to the trio's faces); "kancil_narrates" = the tale
@@ -64,7 +70,9 @@ export type TaleDoc = {
   /** small props strewn over an area (seeded, this tale's own): rocks / shells / rice on the ground between the layers */
   scatter?: { recipe: string; area: [number, number, number, number]; count: number; scale: [number, number]; seed?: number }[];
   /** the tale's own characters (role "tale"): name tag text */
-  cast: Record<string, { card: string; sub: string }>;
+  cast: Record<string, { card: string; sub: string; /** a stranger from another people (allowed a foreign culture / costume) */ outsider?: boolean }>;
+  /** villagers behind the action ([TALE_EXTRAS_*]) */
+  extras?: TaleExtras[];
   shots: TaleShotIn[];
   /** lens blur on the tale stage (x look.dof.c_inf): the trio in front stays readable (Nicomeetssiren: hosts sharp;
    * a blurred front read as 63 % empty tiles on run 48966834046). default TALE_DOF_SCALE */
@@ -213,6 +221,7 @@ export function checkTale(tIn: TaleDoc): TaleIssue[] {
     if (sides.size < 2) add("TALE_FRAMING_MONOTONE", `${TALE_HOST_TRIO[0]} stands on the same side of every tale / narration frame — FIX: flip the trio's arrangement in at least one shot (a new eyeline, not a template)`);
   }
   for (const m of TALE_MODES) if (!t.shots.some((s) => s.mode === m)) add("TALE_MODE_MONOTONE", `no "${m}" shot — FIX: the tale alternates the tale acting, the trio reacting and Kancil narrating`);
+  out.push(...checkTaleCharacters(t));
   return out;
 }
 
@@ -259,6 +268,76 @@ export type TaleWorld = {
   dispose: () => void;
 };
 
+/** Paket 3 gates: actions exist and act, transforms are known rows, the cast wears its own people's prints, extras are villagers of the tale */
+export function checkTaleCharacters(t: TaleDoc): TaleIssue[] {
+  const out: TaleIssue[] = [], add = (code: string, msg: string) => out.push({ code, msg }), A = TALE_WORLD.acting, XF = TALE_WORLD.transforms;
+  const fam = (c?: string) => (c ? TALE_WORLD.culture_family[c] : undefined);
+  const MOT = (motifsJson as unknown as { motifs: Record<string, { region?: string }> }).motifs;
+  const tf = fam(t.culture);
+  if (t.culture && !tf) add("TALE_CAST_CULTURE", `tale culture "${t.culture}" has no motif family — FIX: config/paper_tale_world.json culture_family.${t.culture}`);
+  // costumes: every print a tale / extra character can wear (base + every axis option) comes from its own people's family
+  const prints = (id: string) => { const d = CAST.characters[id]; const out2: [string, string][] = []; const take = (where: string, s: { motif?: string | null; bottom_motif?: string | null }) => { for (const m of [s.motif, s.bottom_motif]) if (m) out2.push([where, m]); }; take("base", d.base); for (const [ax, a] of Object.entries(d.axes)) for (const o of a.options) take(`${ax}.${o.id}`, o.patch as { motif?: string; bottom_motif?: string }); return out2; };
+  const costume = (id: string, outsider?: boolean) => {
+    const d = CAST.characters[id];
+    if (!d) return;
+    const cf = fam(d.culture);
+    if (!d.culture) add("TALE_CAST_CULTURE", `${id} declares no culture — FIX: config/paper_characters.json characters.${id}.culture (the people it belongs to)`);
+    else if (t.culture && d.culture !== t.culture && !outsider) add("TALE_CAST_CULTURE", `${id} is ${d.culture} in a ${t.culture} tale — FIX: the tale's own people, or mark the cast entry outsider: true when the story says they are strangers`);
+    for (const [where, m] of prints(id)) { const r = MOT[m]?.region; if (cf && r && r !== cf) add("TALE_COSTUME_FOREIGN", `${id} ${where} wears ${m} (${r}) but is ${d.culture} (${cf}) — FIX: a ${cf} motif from config/paper_motifs.json (any option may be picked, so every option must be right)`); }
+  };
+  for (const [id, c] of Object.entries(t.cast ?? {})) costume(id, c.outsider);
+  // actions: a named action the plan lacks silently falls back to idle
+  t.shots.forEach((s) => {
+    for (const c of s.cast) {
+      const d = CAST.characters[c.who];
+      if (d && c.action && !CAST.actions[d.plan][c.action]) add("TALE_ACTION_UNKNOWN", `shot ${s.id}: ${c.who} action "${c.action}" is not a ${d.plan} action (${Object.keys(CAST.actions[d.plan]).join(", ")}) — FIX: one of these, or a new action row in config/paper_characters.json actions.${d.plan}`);
+      if ((c as { stone?: unknown }).stone) add("TALE_TRANSFORM_UNKNOWN", `shot ${s.id}: ${c.who} "stone" is retired — FIX: transform {to: "batu", at: [0.25, 0.8]}`);
+      const x = c.transform;
+      if (x) {
+        const row = XF[x.to];
+        if (!row || x.to === "_doc") add("TALE_TRANSFORM_UNKNOWN", `shot ${s.id}: ${c.who} transform "${x.to}" — FIX: one of ${Object.keys(XF).filter((k) => k !== "_doc").join(", ")} or a new row in config/paper_tale_world.json transforms`);
+        else if (row.becomes && (!x.into || !t.cast[x.into] || x.into === c.who)) add("TALE_TRANSFORM_UNKNOWN", `shot ${s.id}: ${c.who} becomes "${x.into}": into must be another character of the tale's cast`);
+        if (!(x.at?.length === 2 && x.at[0] >= 0 && x.at[0] < x.at[1] && x.at[1] <= 1)) add("TALE_TRANSFORM_UNKNOWN", `shot ${s.id}: transform at must be [u0, u1] inside 0..1`);
+      }
+    }
+    // acting: under a strong mood somebody of the tale must act (not stand idle / talk / walk)
+    if (s.mode !== "witness" && A.strong_moods.includes(s.mood)) {
+      const mids = s.cast.filter((c) => c.layer === "mid");
+      const acts = mids.filter((c) => { const d = CAST.characters[c.who], a = d && c.action ? CAST.actions[d.plan][c.action] : undefined; return !!a?.acting && !A.plain.includes(c.action!); });
+      if (mids.length && !acts.length && !mids.some((c) => c.transform)) add("TALE_ACTING_FLAT", `shot ${s.id} (${s.mood}): every tale actor just ${[...new Set(mids.map((c) => c.action ?? "idle"))].join(" / ")}s — FIX: an acting action (${A.by_mood[s.mood] ? `${A.by_mood[s.mood].speaker} / ${A.by_mood[s.mood].listener}` : "point, weep, kneel_plead..."}) for the speaker or a listener`);
+    }
+  });
+  for (const e of t.extras ?? []) {
+    const d = CAST.characters[e.who];
+    if (!d || d.role !== "extra") { add("TALE_EXTRAS_UNKNOWN", `extras "${e.who}" is not a role "extra" character — FIX: a warga_<people> row in config/paper_characters.json (role extra, culture, costume axes from the people's motifs)`); continue; }
+    if (!t.places[e.place]) add("TALE_EXTRAS_UNKNOWN", `extras ${e.who}: place "${e.place}" is not a place of the tale`);
+    if (!(e.n >= 1 && e.n <= Math.min(A.extras_max, proposeVariants(e.who).length))) add("TALE_EXTRAS_UNKNOWN", `extras ${e.who}: n ${e.n} (1..${Math.min(A.extras_max, proposeVariants(e.who).length)}, one per proposed variant: no twins)`);
+    if (e.action && !CAST.actions[d.plan][e.action]) add("TALE_ACTION_UNKNOWN", `extras ${e.who}: action "${e.action}" is not a ${d.plan} action`);
+    costume(e.who);
+  }
+  return out;
+}
+/** where a place's villagers stand: behind the action as the lens sees it (centre of the actors, away from the mean lens), facing it */
+export function extrasMarks(t: ReturnType<typeof resolveTale>): { who: string; variant: number; place: string; pos: V3; yaw: number; action?: string }[] {
+  const A = TALE_WORLD.acting, out: { who: string; variant: number; place: string; pos: V3; yaw: number; action?: string }[] = [];
+  for (const e of t.extras ?? []) {
+    const sh = t.shots.filter((s) => s.place === e.place);
+    const mids = sh.flatMap((s) => s.cast.filter((c) => c.layer === "mid"));
+    const lens = sh.filter((s) => s.mode !== "witness").map((s) => s.camera.from.pos);
+    if (!mids.length || !lens.length) continue;
+    const cx = mids.reduce((k, c) => k + c.pos[0], 0) / mids.length, cz = mids.reduce((k, c) => k + c.pos[2], 0) / mids.length;
+    const lx = lens.reduce((k, p) => k + p[0], 0) / lens.length, lz = lens.reduce((k, p) => k + p[2], 0) / lens.length;
+    let dx = cx - lx, dz = cz - lz; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+    const n = Math.min(e.n, A.extras_max);
+    for (let k = 0; k < n; k++) {
+      const R = A.extras_r[0] + (A.extras_r[1] - A.extras_r[0]) * ((k * 0.618) % 1), side = (k - (n - 1) / 2) * A.extras_gap;
+      const x = cx + dx * R - dz * side, z = cz + dz * R + dx * side;
+      out.push({ who: e.who, variant: k, place: e.place, pos: [+x.toFixed(2), 0, +z.toFixed(2)], yaw: Math.atan2(cx - x, cz - z), action: e.action });
+    }
+  }
+  return out;
+}
+
 function stoneable(c: Character) {
   const mats: { m: THREE.MeshStandardMaterial; c0: THREE.Color }[] = [];
   c.root.traverse((o) => {
@@ -268,8 +347,8 @@ function stoneable(c: Character) {
     m.material = Array.isArray(m.material) ? arr : arr[0];
     for (const x of arr) if ((x as THREE.MeshStandardMaterial).color) mats.push({ m: x as THREE.MeshStandardMaterial, c0: (x as THREE.MeshStandardMaterial).color.clone() });
   });
-  const stone = new THREE.Color(PAL.tale.stone);
-  return (k: number) => { for (const { m, c0 } of mats) m.color.copy(c0).lerp(stone, k); };
+  const tint = new THREE.Color();
+  return (k: number, to: string = PAL.tale.stone) => { const v = to.startsWith("pal:") ? String(palPath(to.slice(4))) : to; tint.set(v); for (const { m, c0 } of mats) m.color.copy(c0).lerp(tint, k); };
 }
 
 export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperKit): TaleWorld {
@@ -286,7 +365,7 @@ export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperK
   root.add(rig.group);
   // cast: trio first (their selected variants = the plane's), then the tale's own characters
   const actors: Record<string, Character> = {};
-  const stone: Record<string, (k: number) => void> = {};
+  const stone: Record<string, (k: number, to?: string) => void> = {};
   for (const id of [...TALE_HOST_TRIO, ...Object.keys(tale.cast)]) {
     const c = buildCharacter(kit, id);
     c.root.name = `${TALE_HOST_TRIO.includes(id) ? "host" : "tale"}:${id}`;
@@ -295,6 +374,15 @@ export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperK
     actors[id] = c;
     if (!TALE_HOST_TRIO.includes(id)) stone[id] = stoneable(c);
   }
+  // villagers behind the action (role extra: one per proposed variant, no twins)
+  const extras = extrasMarks(tale).map((m) => {
+    const c = buildCharacter(kit, m.who, { variant: proposeVariants(m.who)[m.variant], crowd: true });
+    c.root.name = `extra:${m.who}:${m.variant}`;
+    c.root.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; });
+    c.root.position.set(...m.pos); c.root.rotation.y = m.yaw;
+    root.add(c.root);
+    return { ...m, c };
+  });
   // the world's metres per real metre: the tale's own adults are REAL_ADULT_M tall
   const taleIds = Object.keys(tale.cast);
   const ratio = taleIds.length ? taleIds.reduce((k, id) => k + actors[id].height, 0) / taleIds.length / REAL_ADULT_M : 1;
@@ -539,9 +627,25 @@ export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperK
     const tShot = (frame - st[i]) / tale.fps;
     const speaking = new Set((shot.lines ?? []).filter((l) => { const [a0, a1] = lineSpan(l); return tShot >= a0 && tShot <= a1; }).map((l) => l.who));
     // everybody who has entered the tale stays on the set (no pop): at their mark, walking mark to mark across a move
-    const stonedBy = (id: string, upto: number) => tale.shots.slice(0, upto).some((x) => x.cast.some((c) => c.who === id && c.stone));
+    // transforms: done = the last change before this shot; now = this shot's own window
+    const XF = TALE_WORLD.transforms;
+    const doneBy = (id: string, upto: number) => { let r: TaleTransform | undefined; tale.shots.slice(0, upto).forEach((x) => x.cast.forEach((c) => { if (c.who === id && c.transform) r = c.transform; })); return r; };
+    const becameFrom: Record<string, { from: string; k: number }> = {};
+    for (const [id] of Object.entries(actors)) {
+      const now = shot.cast.find((c) => c.who === id)?.transform, done = doneBy(id, i);
+      const x = now ?? done;
+      if (x && XF[x.to]?.becomes && x.into) becameFrom[x.into] = { from: id, k: now ? smooth((u - now.at[0]) / Math.max(1e-3, now.at[1] - now.at[0])) : 1 };
+    }
+    for (const e of extras) { e.c.root.visible = e.place === shot.place || (!!bl && (e.place === tale.shots[bl.i].place || e.place === tale.shots[bl.i + 1].place)); if (e.c.root.visible) e.c.pose({ action: e.action ?? "idle", t: ts + e.variant * 0.61 }); }
     for (const [id, a] of Object.entries(actors)) {
       const first = tale.shots.findIndex((x) => x.cast.some((c) => c.who === id));
+      const bf = becameFrom[id];
+      if (bf && (first < 0 || first > (bl ? bl.i + 1 : i))) {
+        // a character born of a transform stands at its source's mark, unfolding as the source folds away
+        const src = actors[bf.from];
+        if (bf.k > 0.5 && src) { a.root.visible = true; a.root.position.copy(src.root.position); a.root.rotation.y = src.root.rotation.y; a.root.scale.set(Math.max(0.02, 2 * bf.k - 1), 1, 1); a.pose({ action: "idle", t: ts }); }
+        continue;
+      }
       if (first < 0 || first > (bl ? bl.i + 1 : i)) continue;
       let at = castAt(id, bl ? bl.i : i, bl ? 1 : us), walking = false;
       if (bl) {
@@ -563,8 +667,13 @@ export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperK
       a.root.rotation.y = at.yaw;
       const c = at.cue;
       const cueWalk = !!c?.walk && us > c.walk[0] && us < c.walk[1];
-      a.pose({ action: walking || cueWalk ? "walk" : c?.action ?? "idle", t: ts + (id.length % 5) * 0.37, talking: speaking.has(id) });
-      if (stone[id]) stone[id](c?.stone ? smooth((u - c.stone[0]) / Math.max(1e-3, c.stone[1] - c.stone[0])) : stonedBy(id, i) ? 1 : 0);
+      const xNow = c?.transform, xDone = doneBy(id, i), xr = xNow ? XF[xNow.to] : xDone ? XF[xDone.to] : undefined;
+      const xk = xNow ? smooth((u - xNow.at[0]) / Math.max(1e-3, xNow.at[1] - xNow.at[0])) : xDone ? 1 : 0;
+      const frozenT = xNow && xr?.freeze && xk > 0 ? (st[i] + xNow.at[0] * (ln[i] - 1)) / tale.fps : xDone && xr?.freeze ? 0 : null;
+      a.pose({ action: walking || cueWalk ? "walk" : c?.action ?? "idle", t: frozenT ?? ts + (id.length % 5) * 0.37, talking: speaking.has(id) && xk === 0 });
+      a.root.scale.set(1, 1, 1);
+      if (xr?.becomes) { if (xk >= 0.5) a.root.visible = false; else a.root.scale.set(Math.max(0.02, 1 - 2 * xk), 1, 1); }
+      if (stone[id]) stone[id](xr?.tint ? xk : 0, xr?.tint);
     }
     // name tags: pop up beside their character, facing the lens
     for (const [id, g] of Object.entries(cards)) {
@@ -835,6 +944,14 @@ export function probeTale(world: TaleWorld, taleIn: TaleDoc, bands: TaleBands = 
     const first = tale.shots.findIndex((s) => s.cast.some((c) => c.who === id));
     if (first >= 0 && !(cardSeen[id] < st[first] + ln[first])) add("TALE_NAME_CARD_MISSING", id, `${id}'s name tag is never whole on screen (>= ${bands.card_min_h * 100} % tall) in the shot it first appears (${tale.shots[first].id}) — FIX: cards u window / card size / the lens`, st[first]);
   }
+  // a transform is the story's climax: the changing actor must be on screen, whole-headed, at the middle of the change
+  tale.shots.forEach((s, i) => s.cast.forEach((c) => {
+    if (!c.transform || !world.actors[c.who]) return;
+    const f = Math.round(st[i] + ((c.transform.at[0] + c.transform.at[1]) / 2) * (ln[i] - 1));
+    world.update(f, cam); world.root.updateMatrixWorld(true);
+    const a = world.actors[c.who], p = a.head.getWorldPosition(new THREE.Vector3()).project(cam), ok = a.root.visible && p.z < 1 && Math.abs(p.x) < 0.95 && Math.abs(p.y) < 0.95;
+    if (!ok) add("TALE_TRANSFORM_UNSEEN", `${s.id}:${c.who}`, `shot ${s.id} f${f}: ${c.who} turns ${c.transform.to} off screen (head at ${p.x.toFixed(2)}, ${p.y.toFixed(2)}) — FIX: the change happens where the lens looks (frame the actor, or move the window)`, f);
+  }));
   for (const w of checkTaleScale(world.pieces, world.ratio)) add(w.code, w.msg, w.msg, 0);
   for (const s of tale.set) if (s.sig && sigSeen[s.sig] === undefined) add("TALE_SET_SIGNATURE_MISSING", s.sig, `story signature ${s.sig} (${s.recipe}) is never on screen — FIX: place it where a shot sees it`, 0);
   return { issues, rows };

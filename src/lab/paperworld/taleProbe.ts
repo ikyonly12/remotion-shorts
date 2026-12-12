@@ -6,6 +6,7 @@ import { taleCueShots, createTaleWorld, checkTale, checkTaleVariety, probeTale, 
 import { planTale, scaleTaleSet, type TaleBrief } from "../../core/paperTalePlan";
 const clone = <T,>(t: T): T => JSON.parse(JSON.stringify(t));
 import { resolvePaperLook } from "../../core/paperWorld";
+import { CAST } from "../../core/paperCharacter";
 import { TALES } from "./tales";
 
 export function runTale(id: string) {
@@ -41,10 +42,11 @@ export function briefOf(t: TaleDoc): TaleBrief {
   const host = new Set(t.host.trio);
   return {
     id: `${t.id}_plan`, title: t.title, region: t.region, fps: t.fps,
+    ...(t.culture ? { culture: t.culture } : {}), ...(t.extras ? { extras: t.extras } : {}),
     places: Object.fromEntries(Object.entries(t.places).map(([k, p]) => [k, { biome: p.biome, shore_z: p.shore_z, sun_az_deg: p.sun_az_deg, ...(p.landmarks ? { landmarks: p.landmarks } : {}) }])),
     cast: t.cast,
     set: t.set.filter((s) => s.sig).map((s) => ({ recipe: s.recipe, sig: s.sig, myth: s.myth })),
-    beats: t.shots.map((s) => ({ mode: s.mode, mood: s.mood, place: s.place, name: s.name, cast: s.cast.filter((c) => !host.has(c.who)).map((c) => c.who), lines: s.lines.map((l) => ({ who: l.who, text: l.text })), ...(s.bridge ? { situation: s.bridge.situation } : {}), ...(s.cast.find((c) => c.stone) ? { stone: s.cast.find((c) => c.stone)!.who } : {}) })),
+    beats: t.shots.map((s) => ({ mode: s.mode, mood: s.mood, place: s.place, name: s.name, cast: s.cast.filter((c) => !host.has(c.who)).map((c) => c.who), lines: s.lines.map((l) => ({ who: l.who, text: l.text })), ...(s.bridge ? { situation: s.bridge.situation } : {}), ...(s.cast.find((c) => c.transform) ? { transform: { who: s.cast.find((c) => c.transform)!.who, to: s.cast.find((c) => c.transform)!.transform!.to, ...(s.cast.find((c) => c.transform)!.transform!.into ? { into: s.cast.find((c) => c.transform)!.transform!.into } : {}) } } : {}), actions: Object.fromEntries(s.cast.filter((c) => !host.has(c.who) && c.action).map((c) => [c.who, c.action!])) })),
   };
 }
 
@@ -129,6 +131,21 @@ export function runTaleVariety(selfTest = false) {
     { name: "a biome with a gap between its bands", want: "TALE_BIOME_INCOMPLETE", got: (() => { const b = clone(TALE_WORLD.biomes.hutan_sungai); b.bands[1].from = 3; return checkBiome("broken", b).map((i) => i.code); })() },
     { name: "a biome fill in a zone that forbids it", want: "TALE_BIOME_INCOMPLETE", got: (() => { const b = clone(TALE_WORLD.biomes.hutan_sungai); b.fill.push({ ...b.fill[0], recipe: "pinisi" }); return checkBiome("broken", b).map((i) => i.code); })() },
     { name: "a riverside tale planned on hutan_sungai is clean", want: "", got: (() => { const br = clone(briefOf(TALES.sawerigading)); for (const p of Object.values(br.places)) { p.biome = "hutan_sungai"; delete (p as { landmarks?: unknown }).landmarks; } br.set = br.set.filter((s) => s.recipe !== "pinisi" && s.recipe !== "awan").map((s) => ({ ...s, zone: undefined })); return checkTale(planTale(br).tale).map((i) => i.code); })() },
+    // Paket 3: characters adapt to the tale (actions exist and act, curses are rows, costumes are the people's own, extras are villagers)
+    ...([
+      ["an action the plan lacks", "TALE_ACTION_UNKNOWN", (t: TaleDoc) => { t.shots[1].cast.find((c) => c.layer === "mid")!.action = "salto"; }],
+      ["a storm where nobody acts", "TALE_ACTING_FLAT", (t: TaleDoc) => { const s = t.shots.find((x) => x.mood === "badai" && x.mode === "tale")!; s.cast.forEach((c) => { if (c.layer === "mid") c.action = "idle"; }); }],
+      ["an unknown curse", "TALE_TRANSFORM_UNKNOWN", (t: TaleDoc) => { const c = t.shots.flatMap((s) => s.cast).find((x) => x.transform)!; c.transform!.to = "kaca"; }],
+      ["the retired stone cue", "TALE_TRANSFORM_UNKNOWN", (t: TaleDoc) => { const c = t.shots.flatMap((s) => s.cast).find((x) => x.transform)!; (c as { stone?: unknown }).stone = [0.2, 0.8]; delete c.transform; }],
+      ["becoming nobody", "TALE_TRANSFORM_UNKNOWN", (t: TaleDoc) => { const c = t.shots.flatMap((s) => s.cast).find((x) => x.transform)!; c.transform = { to: "menjadi", at: [0.2, 0.8], into: "naga" }; }],
+      ["a Bugis prince in a Minang tale", "TALE_CAST_CULTURE", (t: TaleDoc) => { t.cast.sawerigading = { card: "SAWERIGADING", sub: "pangeran Luwu" }; }],
+      ["a Bugis stranger allowed as outsider", "", (t: TaleDoc) => { t.cast.sawerigading = { card: "SAWERIGADING", sub: "pangeran Luwu", outsider: true }; }],
+      ["Bugis villagers in a Minang tale", "TALE_CAST_CULTURE", (t: TaleDoc) => { t.extras = [{ place: Object.keys(t.places)[0], who: "warga_bugis", n: 2 }]; }],
+      ["a tale character as an extra", "TALE_EXTRAS_UNKNOWN", (t: TaleDoc) => { t.extras = [{ place: Object.keys(t.places)[0], who: "mande", n: 1 }]; }],
+      ["more villagers than variants", "TALE_EXTRAS_UNKNOWN", (t: TaleDoc) => { t.extras = [{ place: Object.keys(t.places)[0], who: "warga_minang", n: 9 }]; }],
+    ] as [string, string, (t: TaleDoc) => void][]).map(([name, want, mut]) => { const t = clone(TALES.malin_kundang); mut(t); return { name, want, got: [...new Set(checkTale(t).map((i) => i.code))] }; }),
+    { name: "a Javanese print on a Minang mother", want: "TALE_COSTUME_FOREIGN", got: (() => { const o = CAST.characters.mande.axes.costume.options[0].patch as { motif?: string | null }; const k = o.motif; o.motif = "parang_rusak"; try { return checkTale(TALES.malin_kundang).map((i) => i.code); } finally { o.motif = k; } })() },
+    { name: "a planned storm acts by mood", want: "", got: (() => { const br = clone(briefOf(TALES.malin_kundang)); br.beats.forEach((b) => { delete b.actions; }); return checkTale(planTale(br).tale).map((i) => i.code); })() },
     { name: "a Minang house as a Bugis palace", want: "TALE_RECIPE_SUBSTITUTE", got: (() => { const t = clone(TALES.sawerigading); t.set.find((s) => s.recipe === "rumah_bola_bugis")!.recipe = "rumah_gadang"; return checkTale(t).map((i) => i.code); })() },
     // framing gates on a built world (R3 still failures, Paket 2): each broken form must fire
     ...([

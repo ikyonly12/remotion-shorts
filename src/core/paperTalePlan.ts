@@ -13,17 +13,21 @@
 import * as THREE from "three";
 import { buildCharacter } from "./paperCharacter";
 import { createPaperKit, type PaperLook } from "./paperWorld";
-import type { TaleCastCue, TaleDoc, TaleMode, TaleShotIn } from "./paperTale";
+import type { TaleCastCue, TaleDoc, TaleExtras, TaleMode, TaleShotIn } from "./paperTale";
 import { autoFrame, SOLVER, SOLVER_TRIO, timeLines, type TaleFrameIntent } from "./paperTaleSolve";
 import { REAL_ADULT_M, recipeHeightOf, TALE_WORLD, type TalePlace, type TaleSetPiece } from "./paperTaleWorld";
 
 type V3 = [number, number, number];
 export type TaleBrief = {
   id: string; title: string; region: string; fps?: number;
+  /** the people whose tale it is (minang, bugis...): buildings, cast and costumes must be theirs */
+  culture?: string;
+  /** villagers behind the action: { place, who: a role "extra" character, n, action? } */
+  extras?: TaleExtras[];
   /** places: biome + shoreline + the sun's world azimuth (centre default: 400 m apart along x) */
   places: Record<string, Omit<TalePlace, "centre"> & { centre?: V3; stage_s?: number }>;
   /** the tale's own characters (role "tale" in config/paper_characters.json): name tag */
-  cast: Record<string, { card: string; sub: string }>;
+  cast: Record<string, { card: string; sub: string; outsider?: boolean }>;
   /** the story's own set: zone = a biome zone (default: the first zone that allows the recipe, stage-facing first);
    * side = where on the stage it stands; sig = a story signature (>= 2); myth = a legendary piece */
   set: { recipe: string; sig?: string; zone?: string; side?: "left" | "right" | "centre"; myth?: boolean; x?: number }[];
@@ -35,8 +39,8 @@ export type TaleBrief = {
     /** the story situation leading INTO this beat (config bridges.situations), e.g. time_short; a place change without one = place_near */
     situation?: string;
     actions?: Record<string, string>;
-    /** who turns to stone over this beat (Malin-style curse) */
-    stone?: string;
+    /** who changes over this beat: to = a config transforms row (batu, emas, kayu, garam, menjadi + into) */
+    transform?: { who: string; to: string; into?: string };
     frame?: TaleFrameIntent;
   }[];
 };
@@ -111,8 +115,10 @@ export function planTale(brief: TaleBrief): { tale: TaleDoc; notes: PlanNote[] }
       const n = ids.length, x = st.x + shift + (k - (n - 1) / 2) * S.spacing_m;
       // facing each other, opened to the lens; a lone actor faces the side its stage half opens to
       const yaw = n === 1 ? (i % 2 ? -1 : 1) * S.actor_yaw : k === 0 ? S.actor_yaw : k === n - 1 ? -S.actor_yaw : (k % 2 ? -1 : 1) * S.actor_yaw * 0.8;
-      const action = bt.actions?.[who] ?? (speakers.has(who) && bt.mode === "tale" ? "talk" : "idle");
-      return { who, pos: [r2(x), 0, r2(st.z + (k % 2) * 0.4)], yaw: r2(yaw), action, layer: "mid" as const, ...(bt.stone === who ? { stone: [0.25, 0.8] as [number, number] } : {}) };
+      // acting by mood when the brief names none (config acting.by_mood): the speaker acts the line, listeners react
+      const bm = TALE_WORLD.acting.by_mood[bt.mood];
+      const action = bt.actions?.[who] ?? (bm ? (speakers.has(who) ? bm.speaker : bm.listener) : speakers.has(who) && bt.mode === "tale" ? "talk" : "idle");
+      return { who, pos: [r2(x), 0, r2(st.z + (k % 2) * 0.4)], yaw: r2(yaw), action, layer: "mid" as const, ...(bt.transform?.who === who ? { transform: { to: bt.transform.to, at: [0.25, 0.8] as [number, number], ...(bt.transform.into ? { into: bt.transform.into } : {}) } } : {}) };
     });
     const cards = ids.filter((w) => !seen.has(w)).map((who) => ({ who, u: [0.2, 0.95] as [number, number] }));
     ids.forEach((w) => seen.add(w));
@@ -133,6 +139,7 @@ export function planTale(brief: TaleBrief): { tale: TaleDoc; notes: PlanNote[] }
   const tale: TaleDoc = {
     id: brief.id, title: brief.title, region: brief.region, fps,
     host: { trio: [...SOLVER_TRIO] }, places, set, cast: brief.cast, shots,
+    ...(brief.culture ? { culture: brief.culture } : {}), ...(brief.extras ? { extras: brief.extras } : {}),
   };
   return { tale, notes };
 }
