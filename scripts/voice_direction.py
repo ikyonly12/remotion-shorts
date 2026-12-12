@@ -494,7 +494,7 @@ def self_test() -> int:
         ("narrator switch", lambda c: c["lines"][1].update(voice="id_male"), "VOICE_NARRATOR_SWITCH"),
         ("gender mismatch (ibu with a male voice)", lambda c: c["lines"][2].update(speaker="bu_baru", voice="id_bapak_tegas"), "VOICE_GENDER_MISMATCH"),
         ("gender mismatch (pak with a female voice)", lambda c: c["lines"][2].update(speaker="pak_baru", voice="id_ibu_gosip"), "VOICE_GENDER_MISMATCH"),
-        ("duplicate voice", lambda c: (c["lines"][2].update(speaker="mas_baru", voice="id_bapak_tegas")), "VOICE_CAST_DUP"),
+        ("duplicate voice", lambda c: (c["lines"][2].update(speaker="mas_baru", voice="id_male_warm")), "VOICE_CAST_DUP"),  # id_male_warm = pak_rt locked voice (season Rumah Emak)
         ("flat arc (episode)", lambda c: [l.update(emotion="neutral_narration") for l in c["lines"]], "VOICE_FLAT_ARC"),
         ("copy-pasted intent", lambda c: [l.update(intent="Bercerita dengan datar saja.") for l in c["lines"]], "VOICE_INTENT"),
     ]
@@ -549,7 +549,7 @@ def self_test() -> int:
     assert cl(emotion="deadpan")["settings"]["speed"] < cl(emotion="excited")["settings"]["speed"], "emotions must differ audibly in tempo"
     assert cl(emotion="deadpan")["pause_before"] > cl(emotion="excited")["pause_before"]
     assert cl(pause_before=0.7)["pause_before"] == 0.7
-    assert cl(speaker="pak_rt")["voice_key"] == "id_bapak_tegas", "recurring cast resolves to its locked voice"
+    assert cl(speaker="pak_rt")["voice_key"] == "id_male_warm", "recurring cast resolves to its locked voice (pak_rt=id_male_warm, season Rumah Emak)"
     d2 = copy.deepcopy(d)
     d2["voice_calibration"]["id_male_doc"]["speed_mult"] = 0.9
     assert compile_line({"text": "x", "speaker": "narrator", "emotion": "neutral_narration", "energy": 3}, base, d2)["settings"]["speed"] < cl()["settings"]["speed"]

@@ -349,13 +349,20 @@
     }
   },
   "cast": {
-    "_doc": "Locked casting. A recurring character ALWAYS has the same voice in every episode; a line that names another voice fails [VOICE_CAST_LOCK]. Non-recurring speakers must name a voice, distinct from every other speaker in the episode. Narrator voice comes from the channel's narrator_pool (config/channels.json) or default_voice.",
+    "_doc": "Locked casting. A recurring character ALWAYS has the same voice in every episode; a line that names another voice fails [VOICE_CAST_LOCK]. Non-recurring speakers must name a voice, distinct from every other speaker in the episode. Narrator voice comes from the channel's narrator_pool (config/channels.json) or default_voice. Season Rumah Emak Dijual Kakakku (2026-12-12): narrator id_male_doc, laras id_female_laras (Selva), emak/emak_sumi id_female_emak (Ningsih), hendra id_male, bu_wati id_ibu_gosip, pak_rt id_male_warm (beda narator; lock lama id_bapak_tegas diganti sesuai naskah season ini), nadia id_female_nadia (Aita), bibi id_female_bibi (Dewi, beda Bu Wati), makelar/pembeli/warga minor id_male_casual v2 (satu speaker minor per episode). v3 dialog+narasi, v2 minor, tags 5-8/ep, stability 0.5, take 1.",
     "narrator_default": "id_male_doc",
     "recurring": {
-      "pak_rt": "id_bapak_tegas",
+      "pak_rt": "id_male_warm",
       "bu_siti": "id_ibu_gosip",
       "pak_udin": "id_warga_heboh",
-      "bagas": "id_pemuda_enerjik"
+      "bagas": "id_pemuda_enerjik",
+      "laras": "id_female_laras",
+      "emak": "id_female_emak",
+      "emak_sumi": "id_female_emak",
+      "hendra": "id_male",
+      "bu_wati": "id_ibu_gosip",
+      "nadia": "id_female_nadia",
+      "bibi": "id_female_bibi"
     }
   },
   "acting_gate": {
