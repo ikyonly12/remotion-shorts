@@ -1,0 +1,11 @@
+{
+  "area": "stikman-camera-grammar",
+  "owner": "muse",
+  "paths": [
+    "src/core/cameraGrammar.ts",
+    "scripts/qa_camera_grammar.mjs"
+  ],
+  "since": "2026-12-12T05:11:47Z",
+  "expires": "2026-12-12T09:11:47Z",
+  "note": "P0-1 kamera grammar Stikman"
+}
