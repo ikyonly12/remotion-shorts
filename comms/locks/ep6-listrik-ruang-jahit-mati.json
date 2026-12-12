@@ -1,0 +1,10 @@
+{
+  "area": "ep6-listrik-ruang-jahit-mati",
+  "owner": "muse",
+  "paths": [
+    "src/series/listrik-ruang-jahit-mati/"
+  ],
+  "since": "2026-12-12T08:53:49Z",
+  "expires": "2026-12-14T08:53:49Z",
+  "note": "Builder Ep6 ruang jahit malam hujan nol bug relasi"
+}
