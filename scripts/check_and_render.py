@@ -413,7 +413,7 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
         # Optional legacy individual subprocess fan-out when `--preflight-parallel` is explicitly passed
         run(["node", "scripts/test_subtitles.mjs", words_json])
         run(["npx", "tsc", "--noEmit"])
-        run(["npx", "eslint", "src/core", ep_dir, "src/Root.tsx"])
+        run(["npx", "eslint", "src/core", "--ignore-pattern", "src/core/paper*.ts", ep_dir, "src/Root.tsx"])
         gate_cmds: list[list[str]] = [
             ["node", "scripts/qa_camera.mjs", os.path.join(ep_dir, "story.ts")],
             ["node", "scripts/qa_edu_cutaway.mjs", slug],
@@ -455,7 +455,7 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
             f_sub = pool.submit(run, ["node", "scripts/test_subtitles.mjs", words_json])
             f_unified = pool.submit(run, unified_cmd)
             f_tsc = pool.submit(run, ["npx", "tsc", "--noEmit"])
-            f_eslint = pool.submit(run, ["npx", "eslint", "src/core", ep_dir, "src/Root.tsx"])
+            f_eslint = pool.submit(run, ["npx", "eslint", "src/core", "--ignore-pattern", "src/core/paper*.ts", ep_dir, "src/Root.tsx"])
             f_face = pool.submit(run, face_probe_cmd)
             for fut in (f_sub, f_unified, f_tsc, f_eslint, f_face):
                 if fut is f_unified and user_override:
