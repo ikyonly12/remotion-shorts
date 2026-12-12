@@ -1,0 +1,11 @@
+{
+  "area": "stikman-rater",
+  "owner": "muse",
+  "paths": [
+    "scripts/rater/RATER_PROMPT.md",
+    "scripts/rater/rate_prep.mjs"
+  ],
+  "since": "2026-12-12T05:12:18Z",
+  "expires": "2026-12-12T09:12:18Z",
+  "note": "P0-3 blind rater kampung Ramadan serial"
+}
