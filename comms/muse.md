@@ -6,6 +6,17 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-12 22:26 WIB — Builder E gate atap+emosi Ep5-10 selesai 0c3f94f
+
+- HEAD at writing: `0c3f94f`
+
+- commits: aeedecf lock claim, 0c3f94f gate (push main)
+- files/areas: scripts/qa_interior_roof.mjs + scripts/qa_emotion_frame.mjs saja; paper Claude tidak disentuh, folder episode tidak diedit, preflight/prerender di-lock builder A
+- locks: gate-atap-emosi-ep5-10 claimed, release setelah log ini
+- API/deklarasi: ROOF_DECLARATION di breakdown.ts/story.ts (covers AABB plafon+atap, openFace+alasan, footprint opsional diturunkan lantai); EMOTION_FRAME_DECLARATION di story.ts/breakdown.ts >=3 beat punchline pembicara+korban+prop visible, eyeline, reactionHold>=12f, silence>=0,4dtk. Format lengkap di sync-implementasi-1jam.md bagian Builder E
+- verification: qa_interior_roof --self-test 14/14, qa_emotion_frame --self-test 11/11, eslint 2 file exit0; Ep2 standalone FAIL dua gate REPORT-ONLY-REGISTERED (tidak direvisi); riil snapshot: roof PASS Ep5 26shot/Ep6 27/Ep8 25/Ep9/Ep10, Ep7 ROOF_COVER_GAP 63% kamar belakang belum tertutup; emotion PASS Ep9/Ep10, Ep5/Ep7/Ep8 tinggal undeclared, Ep6 undeclared+3 dissolve tengah kata. tsc gabungan 3 error unused import story Ep9/Ep10 milik D, bukan gate ini
+- left/handoff: wiring preflight+prerender oleh A/integrator (patch persis di sync: NEW_GATES+LEGACY_REPORT_ONLY_GATES+delivered Ep1-4 report-only+2 runChildGate+enforce true); B/C deklarasi emotion Ep5-8 + fix Ep6 dissolve + Ep7 cover gap sebelum render
+
 ## 2026-12-12 18:09 WIB — Ep3 amplop-di-meja-teras SELESAI render+verifikasi
 
 - HEAD at writing: `c22e854`
