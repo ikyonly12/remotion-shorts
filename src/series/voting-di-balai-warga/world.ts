@@ -101,7 +101,7 @@ export function createVotingDiBalaiWargaWorld(): StoryWorld {
   const fxsPool: Fx[] = [];
   const assets: LoadedAssets = loadedPack?.assets ?? { hdris: {}, pbr: {}, glbs: {} };
 
-  defineHeroProp("buku_posyandu", { kind: "prop", shape: "posyandu record book six years grip Bu Wati then on balai table", colorHex: "#2e6a4a", heightM: 0.04, widthM: 0.32 });
+  defineHeroProp("buku_posyandu", { kind: "prop", shape: "posyandu record book six years grip Bu Wati then on balai table", colorHex: "#2e6a4a", heightM: 0.24, widthM: 0.32 });
   defineHeroProp("rantang", { kind: "prop", shape: "enamel stacked food carrier on balai table then grip Bibi", colorHex: "#2e6a4a", heightM: 0.18, widthM: 0.36 });
   defineHeroProp("meja_balai_voting", { kind: "prop", shape: "balai table top 0.72 buku rantang support", colorHex: "#7a5a3a", heightM: 0.72, widthM: 1.0 });
   defineHeroProp("kardus_kedelapan", { kind: "prop", shape: "eight cardboard boxes stacked at east edge balai and house", colorHex: "#b98d5a", heightM: 1.35, widthM: 0.55 });
@@ -285,9 +285,9 @@ export function createVotingDiBalaiWargaWorld(): StoryWorld {
       profileOverride: {
         ...mood.profile, envIntensity: 0.7,
         fog: { ...mood.profile.fog, density: 0.004, color: "#c8d0b8" },
-        sun: { ...mood.profile.sun, color: "#ffe4ae", intensity: 1.45 },
+        sun: { ...mood.profile.sun, color: "#f4f6e8", intensity: 1.45 },
         hemi: { ...mood.profile.hemi, skyColor: "#9ab8d4", groundColor: "#8a7a5a", intensity: 0.65 },
-        scatter: { ...mood.profile.scatter, stars: 0, sunGlowCol: "#ffe4ae" },
+        scatter: { ...mood.profile.scatter, stars: 0, sunGlowCol: "#f4f6e8" },
       },
       sunMode: "world", godRaysAnchor: "world", sunAz: 85, sunEl: 42,
       disableGodRays: true, sunFlareOpacity: 0.2, hideClouds: false,
@@ -319,6 +319,9 @@ export function createVotingDiBalaiWargaWorld(): StoryWorld {
       if (shotId === 4) return ["bibi", "nadia"].includes(id);
       if (shotId === 23) return id === "laras";
       if (shotId === 25) return id === "bibi";
+      if (shotId === 20) return ["bu_wati", "laras", "hendra"].includes(id);
+      if (shotId === 22) return ["hendra", "laras"].includes(id);
+      if (shotId === 24) return ["bibi", "bu_wati"].includes(id);
       return false;
     };
     if (show("laras")) actors.push(mk("laras",

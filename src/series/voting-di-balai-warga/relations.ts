@@ -35,7 +35,7 @@ export const POS = {
   meja: [2.0, 0, 1.15] as V3,
   buku: [1.78, 0.72, 1.15] as V3,
   rantang: [2.24, 0.72, 1.15] as V3,
-  kardus: [3.05, 0, 2.3] as V3,
+  kardus: [2.55, 0, 2.3] as V3,
   laras_rumah: [-0.6, 0, 0.9] as V3,
   kursi_teras: [1.6, 0, 0.4] as V3,
   kardus_rumah: [2.55, 0, 2.2] as V3,
@@ -65,6 +65,9 @@ const kardusStack = (cx: number): RelasiScene["colliders"] => {
 
 const BALAI_COLLIDERS: RelasiScene["colliders"] = [
   { id: "lantai_balai", kind: "lantai", min: [-3.6, -0.12, -1.6], max: [3.6, 0, 1.8], topY: 0 },
+  // Plafon interior balai (kind plafon belum di union core, pakai
+  // prop; builder E tambah kind) — AABB = mesh plafon_balai.
+  { id: "plafon_balai", kind: "prop", min: [-3.6, 3.04, -1.7], max: [3.6, 3.16, 1.7] },
   { id: "halaman_balai", kind: "lantai", min: [-5, -0.12, 1.8], max: [5, 0, 6], topY: 0 },
   // Dinding belakang slab-cells lubang jendela RIIL x[-1,3,0,1] +
   // x[1,2,2,4] sill0,95 h1,15; muka depan TERBUKA.

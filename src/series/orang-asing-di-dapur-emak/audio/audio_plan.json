@@ -1,23 +1,214 @@
 {
- "_note": "Ep7 pekarangan siang: ambience kampung siang, music investigative_pulse keluarga, sting kenong komedi Emak balik pintu L5 (15.29) + reversal pembeli ragu L10 (37.77). SFX CC0 lokal.",
- "duration": 73.2,
+ "_note": "Ep7 dapur siang cue-sheet 2026-12-12: genre warm/folk (bukan investigative_pulse), music.seed terbaca mixer, foley10 sinkron line, Emak muffled balik pintu + musik drop berhenti, hening 0,6 sebelum pembeli sadar dibohongi L6, sting1 motif kardus L11, ambience dapur siang+room tone interior. Deklarasi cue_sheet/silence/motif lokal (format builder A belum publish di sync, rekonsiliasi sebelum render).",
+ "duration": 73.7,
+ "seed": 1207,
  "music": {
-  "bpm": 96,
-  "duck_db": -6,
-  "genre": "investigative_pulse",
+  "genre": "warm_acoustic",
+  "bpm": 92,
+  "seed": 1207,
+  "duck_db": -8,
+  "target_lufs": -23,
   "sections": [
-   {"end": 5.9, "energy": "hook", "start": 0},
-   {"end": 24.7, "energy": "groove", "start": 5.9},
-   {"end": 41.8, "energy": "tense", "start": 24.7},
-   {"end": 55.5, "energy": "groove", "start": 41.8},
-   {"end": 64.1, "energy": "peak", "start": 55.5},
-   {"end": 73.2, "energy": "payoff", "start": 64.1}
+   {
+    "start": 0,
+    "end": 14.7,
+    "energy": "groove"
+   },
+   {
+    "start": 14.7,
+    "end": 18.9,
+    "energy": "drop"
+   },
+   {
+    "start": 18.9,
+    "end": 42.3,
+    "energy": "groove"
+   },
+   {
+    "start": 42.3,
+    "end": 56.0,
+    "energy": "peak"
+   },
+   {
+    "start": 56.0,
+    "end": 73.7,
+    "energy": "payoff"
+   }
   ]
  },
- "seed": 1207,
+ "voice_fx": [
+  {
+   "start": 15.29,
+   "end": 18.71,
+   "fx": "muffled_next_room",
+   "note": "Emak dari balik pintu kamar, teredam kayu"
+  }
+ ],
  "sfx": [
-  {"dur": 73.2, "fade_in": 1.2, "file": "public/sfx/ambience/amb_kampung_day.ogg", "gain_db": -21, "kind": "ambience", "loop": true, "note": "ambience pekarangan siang CC0", "t": 0},
-  {"clip_dur": 0.6, "file": "public/sfx/nusantara/sting_kenong.ogg", "gain_db": -16, "kind": "sting", "note": "komedi Emak balik pintu kamar L5", "t": 15.29},
-  {"clip_dur": 1.0, "file": "public/sfx/nusantara/sting_kenong.ogg", "gain_db": -14, "kind": "sting", "note": "reversal pembeli ragu uang muka L10", "t": 37.77}
+  {
+   "t": 0,
+   "dur": 73.7,
+   "fade_in": 1.2,
+   "file": "public/sfx/ambience/amb_kampung_day.ogg",
+   "gain_db": -17,
+   "kind": "ambience",
+   "loop": true,
+   "note": "ambience pekarangan/dapur siang",
+   "role": "ambience",
+   "set": "dapur_siang",
+   "space": "interior",
+   "target_rms_dbfs": -36
+  },
+  {
+   "t": 0,
+   "dur": 73.7,
+   "fade_in": 1.2,
+   "file": "public/sfx/ambience/amb_room_tone.ogg",
+   "gain_db": -25,
+   "kind": "ambience",
+   "loop": true,
+   "note": "room tone interior dapur",
+   "role": "ambience",
+   "set": "dapur_siang",
+   "space": "interior",
+   "target_rms_dbfs": -37
+  },
+  {
+   "t": 0.1,
+   "file": "public/sfx/foley/foot_soft.ogg",
+   "clip_dur": 0.5,
+   "gain_db": -14,
+   "kind": "foley",
+   "note": "foley1 langkah Laras masuk hook",
+   "role": "foley"
+  },
+  {
+   "t": 3.3,
+   "kind": "tape_measure",
+   "dur": 0.4,
+   "gain_db": -18,
+   "note": "foley2 meteran ditarik pembeli",
+   "role": "foley"
+  },
+  {
+   "t": 5.9,
+   "kind": "tape_measure",
+   "dur": 0.2,
+   "gain_db": -12,
+   "note": "foley3 meteran mengunci klik L3",
+   "role": "foley"
+  },
+  {
+   "t": 15.15,
+   "kind": "thud",
+   "dur": 0.3,
+   "gain_db": -14,
+   "note": "foley4 pintu kamar Emak sebelum L5",
+   "role": "foley"
+  },
+  {
+   "t": 24.6,
+   "file": "public/sfx/foley/foot_soft.ogg",
+   "clip_dur": 0.5,
+   "gain_db": -16,
+   "kind": "foley",
+   "note": "foley5 langkah Laras ke gang/Bu Wati",
+   "role": "foley"
+  },
+  {
+   "t": 28.5,
+   "kind": "cardboard_thud",
+   "dur": 0.35,
+   "gain_db": -13,
+   "note": "foley6 tas diletakkan keras, Laras minta maaf L8",
+   "role": "foley"
+  },
+  {
+   "t": 33.1,
+   "gain_db": -15,
+   "kind": "glass_clink",
+   "note": "foley7 gelas teh disodorkan ke pembeli L9",
+   "role": "foley"
+  },
+  {
+   "t": 38.2,
+   "gain_db": -14,
+   "kind": "paper_rustle",
+   "note": "foley8 kertas catatan pembeli dilipat L10",
+   "role": "foley"
+  },
+  {
+   "t": 42.34,
+   "gain_db": -15,
+   "kind": "motif_emak",
+   "note": "sting motif kardus pendek L11 minta tolong",
+   "role": "sting",
+   "notes": 3
+  },
+  {
+   "t": 55.9,
+   "kind": "hammer",
+   "dur": 0.3,
+   "gain_db": -17,
+   "note": "foley9 ketukan palu tetangga jauh, tambal atap disebut L14",
+   "role": "foley"
+  },
+  {
+   "t": 64.5,
+   "gain_db": -13,
+   "kind": "tape_rip",
+   "note": "foley10 lakban kardus ketujuh penutup L16",
+   "role": "foley"
+  },
+  {
+   "t": 64.5,
+   "role": "motif",
+   "kind": "motif_kardus",
+   "notes": 7,
+   "gain_db": -14,
+   "note": "lakban kardus ke-7, motif bertambah"
+  }
+ ],
+ "voice_space": "interior",
+ "silences": [
+  {
+   "start": 18.33,
+   "end": 18.93,
+   "reason": "hening sebelum pembeli sadar dibohongi (L6 18,93)"
+  },
+  {
+   "start": 14.65,
+   "end": 15.29,
+   "reason": "musik berhenti sebelum Emak balik pintu L5 (drop section lanjut selama line)"
+  }
+ ],
+ "cue_sheet": {
+  "ambience": "dapur siang: kampung day + room tone interior dapur (reverb ruang deklarasi utk builder A)",
+  "foley_count": 10,
+  "silence": [
+   {
+    "before_line": 6,
+    "at": 18.33,
+    "dur": 0.6,
+    "note": "hening sebelum pembeli sadar dibohongi (L6 18,93)"
+   },
+   {
+    "before_line": 5,
+    "at": 14.7,
+    "dur": 4.2,
+    "note": "musik berhenti total saat Emak bicara balik pintu (drop section)"
+   }
+  ],
+  "motif": "motif Emak 3 nada + nada kardus ke-7 (lakban) penutup; sting motif kardus pendek L11 Laras berhenti menyerang minta tolong",
+  "gain_riding": "shout L1 vs whisper L7 beda >=5dB (deklarasi builder A)",
+  "sting_count": 1
+ },
+ "dynamics": "film",
+ "voice_gaps_baked": [
+  {
+   "at": 24.6,
+   "gap": 0.5,
+   "reason": "reaction hold pembeli sadar dibohongi sebelum Bu Wati L7, hening sengaja cue sheet"
+  }
  ]
 }

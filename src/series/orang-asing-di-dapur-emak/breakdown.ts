@@ -87,6 +87,28 @@ export const STORY_BEATS: StoryBeat[] = [
   beat(17, "Musyawarah balai", "L17 voice note Hendra besok musyawarah keluarga di balai semua bibi datang.", "hendra", POS.laras_gang, [-0.55, 1.5, 4.2], [-0.55, 1.3, 1.35]),
 ];
 
+// Deklarasi atap builder E (qa_interior_roof): pekarangan semi
+// + dapur/kamar interior plafon_dapur mesh world.ts.
+export const ROOF_DECLARATION = [
+  { locationId: "pekarangan_siang", kind: "semi_exterior", wallTopY: 3.0,
+    footprint: { xMin: -3.6, xMax: 3.6, zMin: -1.6, zMax: 1.6 },
+    covers: [
+      { id: "plafon_dapur", min: [-3.6, 3.04, -4.1], max: [3.6, 3.16, 1.5] },
+      { id: "atap_rumah", min: [-3.9, 3.2, -1.9], max: [3.9, 4.5, 1.9] },
+      { id: "atap_depan", min: [-3.7, 2.7, 1.4], max: [3.7, 3.0, 2.5] },
+    ],
+    openFace: { side: "south", reason: "pekarangan muka terbuka; dapur+kamar berplafon, atap menutup footprint" } },
+  { locationId: "pekarangan_siang", kind: "interior", wallTopY: 3.0,
+    footprint: { xMin: -3.6, xMax: 3.6, zMin: -3.9, zMax: 1.6 },
+    shotIds: [1, 3, 5, 7, 8, 10, 26],
+    covers: [
+      { id: "plafon_dapur", min: [-3.6, 3.04, -4.1], max: [3.6, 3.16, 1.5] },
+      { id: "atap_rumah", min: [-3.9, 3.2, -1.9], max: [3.9, 4.5, 1.9] },
+      { id: "atap_depan", min: [-3.7, 2.7, 1.4], max: [3.7, 3.0, 2.5] },
+    ],
+    openFace: { side: "south", reason: "kamera muka terbuka; plafon+atap tetap menutup footprint, ray wide kena atap_rumah" } },
+];
+
 export const STORY_BREAKDOWN: StoryBreakdown = {
   title: "Orang Asing di Dapur Emak",
   locations: LOCATIONS,

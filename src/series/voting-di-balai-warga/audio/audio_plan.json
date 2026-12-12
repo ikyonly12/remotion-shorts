@@ -1,70 +1,172 @@
 {
- "_note": "Ep8 balai pagi: ambience burung pagi, music investigative_pulse keluarga, sting kenong komedi rantang L12 + buku tidak dilihat L10. SFX CC0 lokal.",
+ "_note": "Ep8 balai pagi paling sepi cue-sheet 2026-12-12: genre warm/folk paling tipis, music.seed terbaca, foley8, hening 1,2 setelah buku posyandu diletakkan tak disentuh (drop section), TANPA sting, ambience balai gema kosong (room tone dominan + burung pagi jauh). Deklarasi cue_sheet/silence/motif lokal rekonsiliasi format builder A.",
  "duration": 73.27,
+ "seed": 1208,
  "music": {
-  "bpm": 92,
-  "duck_db": -6,
-  "genre": "investigative_pulse",
+  "genre": "warm_acoustic",
+  "bpm": 72,
+  "seed": 1208,
+  "duck_db": -9,
+  "target_lufs": -27,
   "sections": [
    {
-    "end": 4.7,
-    "energy": "hook",
-    "start": 0
+    "start": 0,
+    "end": 34.1,
+    "energy": "groove"
    },
    {
-    "end": 24,
-    "energy": "groove",
-    "start": 4.7
+    "start": 34.1,
+    "end": 42.9,
+    "energy": "tense"
    },
    {
-    "end": 45,
-    "energy": "tense",
-    "start": 24
+    "start": 42.9,
+    "end": 45.0,
+    "energy": "drop"
    },
    {
-    "end": 58,
-    "energy": "groove",
-    "start": 45
+    "start": 45.0,
+    "end": 60.1,
+    "energy": "groove"
    },
    {
-    "end": 66,
-    "energy": "peak",
-    "start": 58
-   },
-   {
+    "start": 60.1,
     "end": 73.27,
-    "energy": "payoff",
-    "start": 66
+    "energy": "payoff"
    }
   ]
  },
- "seed": 1208,
  "sfx": [
   {
+   "t": 0,
+   "dur": 73.27,
+   "fade_in": 1.2,
+   "file": "public/sfx/ambience/amb_room_tone.ogg",
+   "gain_db": -16,
+   "kind": "ambience",
+   "loop": true,
+   "note": "gema balai kosong",
+   "role": "ambience",
+   "set": "balai_pagi",
+   "space": "interior",
+   "target_rms_dbfs": -35
+  },
+  {
+   "t": 0,
    "dur": 73.27,
    "fade_in": 1.2,
    "file": "public/sfx/ambience/amb_birds_morning.ogg",
-   "gain_db": -21,
+   "gain_db": -24,
    "kind": "ambience",
    "loop": true,
-   "note": "ambience pagi balai CC0",
-   "t": 0
+   "note": "burung pagi jauh luar balai",
+   "role": "ambience",
+   "set": "balai_pagi",
+   "space": "interior",
+   "target_rms_dbfs": -38
   },
   {
-   "clip_dur": 1.0,
-   "file": "public/sfx/nusantara/sting_kenong.ogg",
+   "t": 0.05,
+   "kind": "chair_scrape",
+   "dur": 0.35,
+   "gain_db": -14,
+   "note": "foley1 kursi diseret hook voting",
+   "role": "foley"
+  },
+  {
+   "t": 8.0,
+   "kind": "fabric",
+   "dur": 0.4,
+   "gain_db": -19,
+   "note": "foley2 tangan voting kain baju bergerak L3",
+   "role": "foley"
+  },
+  {
+   "t": 34.1,
+   "gain_db": -14,
+   "kind": "paper_rustle",
+   "note": "foley3 kertas hasil voting L9",
+   "role": "foley"
+  },
+  {
+   "t": 39.3,
+   "file": "public/sfx/foley/foot_soft.ogg",
+   "clip_dur": 0.5,
+   "gain_db": -14,
+   "kind": "foley",
+   "note": "foley4 langkah Bu Wati masuk terlambat",
+   "role": "foley"
+  },
+  {
+   "t": 39.38,
+   "kind": "cardboard_thud",
+   "dur": 0.3,
    "gain_db": -15,
-   "kind": "sting",
-   "note": "Bu Wati buku tidak dilihat L10",
-   "t": 39.39
+   "note": "foley5 pintu balai",
+   "role": "foley"
   },
   {
-   "clip_dur": 0.6,
-   "file": "public/sfx/nusantara/sting_kenong.ogg",
+   "t": 43.1,
+   "kind": "cardboard_thud",
+   "dur": 0.4,
+   "gain_db": -11,
+   "note": "foley6 buku posyandu diletakkan di meja tak disentuh — bunyi terakhir penting",
+   "role": "foley"
+  },
+  {
+   "t": 43.25,
+   "gain_db": -14,
+   "kind": "tape_rip",
+   "note": "foley7 lakban kardus kedelapan L11",
+   "role": "foley"
+  },
+  {
+   "t": 47.7,
+   "kind": "metal_lid",
+   "dur": 0.25,
+   "gain_db": -13,
+   "note": "foley8 rantang bibi dibuka, komedi canggung L12",
+   "role": "foley"
+  },
+  {
+   "t": 43.25,
+   "role": "motif",
+   "kind": "motif_kardus",
+   "notes": 8,
+   "gain_db": -14,
+   "note": "lakban kardus ke-8, motif bertambah"
+  },
+  {
+   "t": 60.1,
+   "role": "motif",
+   "kind": "motif_emak",
+   "notes": 1,
    "gain_db": -16,
-   "kind": "sting",
-   "note": "komedi rantang pemenang L12",
-   "t": 47.76
+   "note": "satu nada motif Emak tidak selesai, tanpa sting"
   }
- ]
+ ],
+ "voice_space": "interior",
+ "silences": [
+  {
+   "start": 43.1,
+   "end": 44.3,
+   "reason": "hening setelah buku diletakkan tidak disentuh siapa pun — klimaks"
+  }
+ ],
+ "cue_sheet": {
+  "ambience": "balai besar gema ruangan kosong: room tone dominan + burung pagi jauh (reverb balai deklarasi builder A)",
+  "foley_count": 8,
+  "silence": [
+   {
+    "after_line": 10,
+    "at": 43.1,
+    "dur": 1.2,
+    "note": "hening setelah buku diletakkan tidak disentuh siapa pun — klimaks"
+   }
+  ],
+  "motif": "satu nada motif Emak tidak selesai + nada kardus ke-8; tanpa sting, sepi adalah sting-nya",
+  "gain_riding": "shout L1 vs whisper L12/L16 beda >=5dB (deklarasi builder A)",
+  "sting_count": 0
+ },
+ "dynamics": "film"
 }

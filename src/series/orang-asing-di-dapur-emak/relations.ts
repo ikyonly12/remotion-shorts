@@ -42,7 +42,7 @@ export const POS = {
   gelas: [0.7, 0.72, 0.55] as V3,
   sumur: [-2.7, 0, 2.3] as V3,
   ember: [-2.05, 0, 2.75] as V3,
-  kardus: [2.85, 0, 2.0] as V3,
+  kardus: [2.45, 0, 2.0] as V3,
   pintu_kamar: [-2.2, 0, -1.6] as V3,
   kasur: [-2.4, 0, -3.35] as V3,
 };
@@ -76,15 +76,18 @@ const COLLIDERS: RelasiScene["colliders"] = [
   { id: "tiang_sumur", kind: "tiang", min: [-3.37, 0, 2.23], max: [-3.23, 1.9, 2.37] },
   { id: "ember_sumur", kind: "ember", topY: 0.34, min: [-2.22, 0, 2.58], max: [-1.88, 0.34, 2.92] },
   // Kardus ketujuh: 7 stack tepi timur (3+2+2) luar disc/corridor
-  { id: "kardus_1", kind: "kardus", topY: 0.45, min: [2.575, 0, 1.075], max: [3.125, 0.45, 1.625] },
-  { id: "kardus_2", kind: "kardus", topY: 0.45, min: [2.575, 0, 1.725], max: [3.125, 0.45, 2.275] },
-  { id: "kardus_3", kind: "kardus", topY: 0.45, min: [2.575, 0, 2.375], max: [3.125, 0.45, 2.925] },
-  { id: "kardus_4", kind: "kardus", topY: 0.9, min: [2.575, 0.45, 1.725], max: [3.125, 0.9, 2.275] },
-  { id: "kardus_5", kind: "kardus", topY: 0.9, min: [2.575, 0.45, 2.375], max: [3.125, 0.9, 2.925] },
-  { id: "kardus_6", kind: "kardus", topY: 1.35, min: [2.575, 0.9, 1.725], max: [3.125, 1.35, 2.275] },
-  { id: "kardus_7", kind: "kardus", topY: 1.35, min: [2.575, 0.9, 2.375], max: [3.125, 1.35, 2.925] },
+  { id: "kardus_1", kind: "kardus", topY: 0.45, min: [2.175, 0, 1.075], max: [2.725, 0.45, 1.625] },
+  { id: "kardus_2", kind: "kardus", topY: 0.45, min: [2.175, 0, 1.725], max: [2.725, 0.45, 2.275] },
+  { id: "kardus_3", kind: "kardus", topY: 0.45, min: [2.175, 0, 2.375], max: [2.725, 0.45, 2.925] },
+  { id: "kardus_4", kind: "kardus", topY: 0.9, min: [2.175, 0.45, 1.725], max: [2.725, 0.9, 2.275] },
+  { id: "kardus_5", kind: "kardus", topY: 0.9, min: [2.175, 0.45, 2.375], max: [2.725, 0.9, 2.925] },
+  { id: "kardus_6", kind: "kardus", topY: 1.35, min: [2.175, 0.9, 1.725], max: [2.725, 1.35, 2.275] },
+  { id: "kardus_7", kind: "kardus", topY: 1.35, min: [2.175, 0.9, 2.375], max: [2.725, 1.35, 2.925] },
   { id: "tiang_kiri", kind: "tiang", min: [-3.37, 0, 1.53], max: [-3.23, 2.6, 1.67] },
   { id: "tiang_kanan", kind: "tiang", min: [3.23, 0, 1.53], max: [3.37, 2.6, 1.67] },
+  // Plafon interior dapur+kamar (kind plafon belum di union core,
+  // pakai prop; builder E tambah kind) — AABB = mesh plafon_dapur.
+  { id: "plafon_dapur", kind: "prop", min: [-3.6, 3.04, -4.1], max: [3.6, 3.16, 1.5] },
 ];
 
 const OPENINGS: RelasiScene["openings"] = [

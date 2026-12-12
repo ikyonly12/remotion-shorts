@@ -17,7 +17,8 @@ export const LOCATIONS: LocationBible[] = [
       { id: "luar_balai", kind: "ground", topY: 0, xMin: -5, xMax: 5, zMin: -3.4, zMax: -1.6 },
     ],
     heroProps: [
-      { id: "buku_posyandu", role: "hero", kind: "prop", x: POS.buku[0], y: 0.72, z: POS.buku[2], radius: 0.03, height: 0.04, explicitColor: "#2e6a4a", support: { relation: "on-top-of", targetId: "meja_balai_voting" }, shots: "20..25" },
+      { id: "surat_kuasa", role: "hero", kind: "prop", x: POS.hendra[0], y: 1.0, z: POS.hendra[2], radius: 0.05, height: 0.3, explicitColor: "#f4ecd8", shots: "always" },
+      { id: "buku_posyandu", role: "hero", kind: "prop", x: POS.buku[0], y: 0.72, z: POS.buku[2], radius: 0.03, height: 0.24, explicitColor: "#2e6a4a", support: { relation: "on-top-of", targetId: "meja_balai_voting" }, shots: "20..25" },
       { id: "rantang", role: "hero", kind: "prop", x: POS.rantang[0], y: 0.72, z: POS.rantang[2], radius: 0.1, height: 0.18, explicitColor: "#2e6a4a", support: { relation: "on-top-of", targetId: "meja_balai_voting" }, shots: "1..22" },
       { id: "meja_balai_voting", role: "hero", kind: "prop", x: POS.meja[0], y: 0, z: POS.meja[2], radius: 0.45, height: 0.72, explicitColor: "#7a5a3a", shots: "always" },
       { id: "kursi_laras", role: "hero", kind: "prop", x: POS.laras[0], y: 0, z: POS.laras[2], radius: 0.25, height: 0.95, explicitColor: "#a8825a", shots: "always" },
@@ -30,6 +31,9 @@ export const LOCATIONS: LocationBible[] = [
     ambientProps: [
       { id: "semak_luar_balai", role: "ambient", kind: "plant", x: 0, y: 0, z: -2.5, radius: 0.8, height: 1.3, explicitColor: "#3f7a3a" },
       { id: "papan_balai_polos", role: "ambient", kind: "prop", x: 0.6, y: 2.2, z: -1.5, radius: 0.5, height: 0.5, explicitColor: "#8a6238" },
+      { id: "bendera_kain", role: "ambient", kind: "prop", x: 0, y: 2.62, z: 1.78, radius: 0.08, height: 0.3, explicitColor: "#c0392b" },
+      { id: "tiang_balai", role: "ambient", kind: "prop", x: 3.4, y: 0, z: 1.8, radius: 0.08, height: 2.8, explicitColor: "#7a5a3a" },
+      { id: "plafon_balai", role: "ambient", kind: "prop", x: 0, y: 3.1, z: 0, radius: 0.08, height: 0.12, explicitColor: "#e8e0cc" },
     ],
     baseMaterialPalette: [
       { id: "plester_balai", albedoHex: "#e8e2cc", roughness: 0.9 },
@@ -70,6 +74,23 @@ export const LOCATIONS: LocationBible[] = [
     ],
     hazardCorridors: [{ id: "jalan_rumah", axis: "z", centerCoord: 7.5, halfWidth: 0.4 }],
   },
+];
+
+// Deklarasi atap (spec qa_interior_roof builder E): plafon balai
+// mesh plafon_balai world.ts box 7,2x0,12x3,4 @ (0,3,1,0);
+// rumah_pagi eksterior atap slope mesh atap_rumah.
+export const ROOF_DECLARATION = [
+  { locationId: "balai_pagi", kind: "interior", wallTopY: 3.0,
+    footprint: { xMin: -3.6, xMax: 3.6, zMin: -1.6, zMax: 1.8 },
+    covers: [
+      { id: "plafon_balai", min: [-3.6, 3.04, -1.7], max: [3.6, 3.16, 1.7] },
+      { id: "atap_balai", min: [-3.9, 3.15, -2.0], max: [3.9, 4.45, 1.8] },
+    ],
+    openFace: { side: "south", reason: "kamera muka terbuka balai; plafon tetap ada, ray wide nol bocor langit" } },
+  { locationId: "rumah_pagi", kind: "exterior", wallTopY: 3.0,
+    footprint: { xMin: -3.6, xMax: 3.6, zMin: -1.6, zMax: 1.8 },
+    covers: [{ id: "atap_rumah", min: [-3.7, 3.0, -1.6], max: [3.7, 4.2, 1.2] }],
+    openFace: { side: "south", reason: "eksterior depan rumah, atap slope terlihat" } },
 ];
 
 const beat = (

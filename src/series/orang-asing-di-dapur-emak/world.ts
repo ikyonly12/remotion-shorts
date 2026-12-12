@@ -162,8 +162,8 @@ export function createOrangAsingDiDapurEmakWorld(): StoryWorld {
   const atapDepan = boxMesh(7.4, 0.07, 1.1, roof, "atap_depan");
   atapDepan.position.set(0, 2.85, 1.95); atapDepan.rotation.x = 0.28; set.add(atapDepan);
   // Plafon interior dapur+kamar y3,04 (user 2026-12-12: interior wajib atap/plafon)
-  const plafon = boxMesh(7.2, 0.12, 3.2, plasterMat("plafon", "#e8e0cc"), "plafon_dapur");
-  plafon.position.set(0, 3.1, -0.1); set.add(plafon);
+  const plafon = boxMesh(7.2, 0.12, 5.6, plasterMat("plafon", "#e8e0cc"), "plafon_dapur");
+  plafon.position.set(0, 3.1, -1.3); // z[-4,1,1,5] tutup dapur+kamar Emak set.add(plafon);
   // Tiang muka terbuka tepi luar x+-3,3 z1,6 (corridor wajah jauh)
   for (const sx of [-1, 1]) {
     const tiang = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 2.6, 10), woodMat(`tiang${sx}`, "#7a5a3a", "#4a3018"));
@@ -263,18 +263,18 @@ export function createOrangAsingDiDapurEmakWorld(): StoryWorld {
   // Kardus ketujuh: 7 stack tepi timur luar corridor/disc, atas
   // belum ditutup (flap terbuka miring, tanpa lakban di kardus 7)
   const kardusList = [
-    createKardus({ id: "kardus_1", x: 2.85, z: 1.35, matKardus: kardusMat(), matLakban: lakbanMat() }),
-    createKardus({ id: "kardus_2", x: 2.85, z: 2.0, matKardus: kardusMat(), matLakban: lakbanMat() }),
-    createKardus({ id: "kardus_3", x: 2.85, z: 2.65, matKardus: kardusMat(), matLakban: lakbanMat() }),
-    createKardus({ id: "kardus_4", x: 2.85, z: 2.0, stackLevel: 1, matKardus: kardusMat(), matLakban: lakbanMat() }),
-    createKardus({ id: "kardus_5", x: 2.85, z: 2.65, stackLevel: 1, matKardus: kardusMat(), matLakban: lakbanMat() }),
-    createKardus({ id: "kardus_6", x: 2.85, z: 2.0, stackLevel: 2, matKardus: kardusMat(), matLakban: lakbanMat() }),
-    createKardus({ id: "kardus_7", x: 2.85, z: 2.65, stackLevel: 2, matKardus: kardusMat(), matLakban: lakbanMat() }),
+    createKardus({ id: "kardus_1", x: 2.45, z: 1.35, matKardus: kardusMat(), matLakban: lakbanMat() }),
+    createKardus({ id: "kardus_2", x: 2.45, z: 2.0, matKardus: kardusMat(), matLakban: lakbanMat() }),
+    createKardus({ id: "kardus_3", x: 2.45, z: 2.65, matKardus: kardusMat(), matLakban: lakbanMat() }),
+    createKardus({ id: "kardus_4", x: 2.45, z: 2.0, stackLevel: 1, matKardus: kardusMat(), matLakban: lakbanMat() }),
+    createKardus({ id: "kardus_5", x: 2.45, z: 2.65, stackLevel: 1, matKardus: kardusMat(), matLakban: lakbanMat() }),
+    createKardus({ id: "kardus_6", x: 2.45, z: 2.0, stackLevel: 2, matKardus: kardusMat(), matLakban: lakbanMat() }),
+    createKardus({ id: "kardus_7", x: 2.45, z: 2.65, stackLevel: 2, matKardus: kardusMat(), matLakban: lakbanMat() }),
   ];
   const kardus_ketujuh = new THREE.Group(); kardus_ketujuh.name = "kardus_ketujuh";
   kardusList.forEach((k) => kardus_ketujuh.add(k.group));
   const flap = boxMesh(0.5, 0.015, 0.26, kardusMat(), "flap_kardus_7");
-  flap.position.set(2.85, 1.42, 2.5); flap.rotation.x = -0.55; kardus_ketujuh.add(flap);
+  flap.position.set(2.45, 1.42, 2.5); flap.rotation.x = -0.55; kardus_ketujuh.add(flap);
   set.add(kardus_ketujuh);
 
   // Dressing siang: pohon pisang bayangan, jemuran, pot cabai, pagar
@@ -365,12 +365,14 @@ export function createOrangAsingDiDapurEmakWorld(): StoryWorld {
       if (shotId === 26) return id === "laras";
       if (shotId === 7) return id === "laras";
       if (shotId === 13 || shotId === 19 || shotId === 22) return ["laras", "bu_wati"].includes(id);
-      if (shotId === 15) return id === "pembeli";
+      if (shotId === 5) return ["laras", "pembeli"].includes(id);
+      if (shotId === 15) return ["laras", "pembeli"].includes(id);
+      if (shotId === 24) return id === "laras";
       return false;
     };
     if (show("laras")) actors.push(mk("laras",
       gang ? POS.laras_gang[0] : POS.laras[0], gang ? POS.laras_gang[2] : POS.laras[2], OUTFIT_LARAS, {
-      steps: [{ afterSec: 0, pose: shotId === 1 ? "point" : shotId === 21 ? "arms_crossed" : "idle", expr: shotId === 1 || shotId === 21 ? "stern" : shotId >= 17 ? "nervous" : "neutral" }],
+      steps: [{ afterSec: 0, pose: shotId === 1 ? "point" : shotId === 21 ? "arms_crossed" : "idle", expr: shotId === 1 || shotId === 21 ? "stern" : [6, 7, 12, 13].includes(shotId) || shotId >= 17 ? "nervous" : "neutral" }],
       prop: (shotId === 25 ? HP_PROP : gang ? null : TAS_PROP) as never, propHand: shotId === 25 ? "right" : "left",
       lip: lipSyncAt(t, WORDS, "laras"), facing: "front",
       mode: "stand", y: 0, groundY: 0, scale: 0.92,
@@ -389,7 +391,7 @@ export function createOrangAsingDiDapurEmakWorld(): StoryWorld {
       mode: "sit_chair", y: 0, groundY: 0, scale: 1,
     }));
     if (show("bu_wati")) actors.push(mk("bu_wati", POS.bu_wati[0], POS.bu_wati[2], OUTFIT_BU_WATI, {
-      steps: [{ afterSec: 0, pose: "two_hand_hold", expr: shotId === 20 ? "stern" : "smile" }],
+      steps: [{ afterSec: 0, pose: "two_hand_hold", expr: shotId === 23 ? "smile" : shotId === 20 ? "stern" : "nervous" }],
       prop: BUKU_PENA_PROP as never, propHand: "right",
       lip: lipSyncAt(t, WORDS, "bu_wati"), facing: "front",
       mode: "stand", y: 0, groundY: 0, scale: 0.95,
