@@ -1,0 +1,23 @@
+{
+ "_note": "Ep7 pekarangan siang: ambience kampung siang, music investigative_pulse keluarga, sting kenong komedi Emak balik pintu L5 (15.29) + reversal pembeli ragu L10 (37.77). SFX CC0 lokal.",
+ "duration": 73.2,
+ "music": {
+  "bpm": 96,
+  "duck_db": -6,
+  "genre": "investigative_pulse",
+  "sections": [
+   {"end": 5.9, "energy": "hook", "start": 0},
+   {"end": 24.7, "energy": "groove", "start": 5.9},
+   {"end": 41.8, "energy": "tense", "start": 24.7},
+   {"end": 55.5, "energy": "groove", "start": 41.8},
+   {"end": 64.1, "energy": "peak", "start": 55.5},
+   {"end": 73.2, "energy": "payoff", "start": 64.1}
+  ]
+ },
+ "seed": 1207,
+ "sfx": [
+  {"dur": 73.2, "fade_in": 1.2, "file": "public/sfx/ambience/amb_kampung_day.ogg", "gain_db": -21, "kind": "ambience", "loop": true, "note": "ambience pekarangan siang CC0", "t": 0},
+  {"clip_dur": 0.6, "file": "public/sfx/nusantara/sting_kenong.ogg", "gain_db": -16, "kind": "sting", "note": "komedi Emak balik pintu kamar L5", "t": 15.29},
+  {"clip_dur": 1.0, "file": "public/sfx/nusantara/sting_kenong.ogg", "gain_db": -14, "kind": "sting", "note": "reversal pembeli ragu uang muka L10", "t": 37.77}
+ ]
+}

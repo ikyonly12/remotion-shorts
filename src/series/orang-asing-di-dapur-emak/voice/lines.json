@@ -1,0 +1,178 @@
+{
+ "default_voice": "id_male_doc",
+ "direction_version": 2,
+ "elevenlabs_model": "eleven_v3",
+ "lang": "id",
+ "lines": [
+  {
+   "speaker": "laras",
+   "voice": "id_female_laras",
+   "model": "eleven_v3",
+   "text": "[shouts] Bapak siapa? Kenapa Bapak di dapur Emak saya?",
+   "emotion": "hook_punchy",
+   "energy": 4,
+   "pace": "fast",
+   "intent": "HOOK 0-2dtk Laras pulang posyandu tas obat grip menemukan orang asing mengukur dapur Emak"
+  },
+  {
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "model": "eleven_v3",
+   "text": "Hari ketujuh. Orang asing di dapur Emak.",
+   "emotion": "neutral_narration",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "CELAH 1 narator orientasi fakta hitung mundur kardus ketujuh pekarangan siang"
+  },
+  {
+   "speaker": "pembeli",
+   "voice": "id_male_casual",
+   "model": "eleven_multilingual_v2",
+   "text": "Saya calon pembeli, Mbak. Kata Pak Hendra rumahnya sudah kosong.",
+   "emotion": "curious",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Pembeli kaget meteran diturunkan mengaku calon pembeli kata Hendra rumah kosong"
+  },
+  {
+   "speaker": "laras",
+   "voice": "id_female_laras",
+   "model": "eleven_v3",
+   "text": "[sad] Kosong? Emak saya masih tinggal di sini. Emak di mana?",
+   "emotion": "rueful",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Laras mencari Emak tas obat masih grip jarak pembeli satu meter"
+  },
+  {
+   "speaker": "emak",
+   "voice": "id_female_emak",
+   "model": "eleven_v3",
+   "text": "[chuckles] Kamar itu ada orangnya, Nak. Jangan diukur dulu.",
+   "emotion": "amused",
+   "energy": 3,
+   "pace": "slow",
+   "intent": "Komedi Emak dari balik pintu kamar lubang riil sit_chair tongkat grip wibawa"
+  },
+  {
+   "speaker": "pembeli",
+   "voice": "id_male_casual",
+   "model": "eleven_multilingual_v2",
+   "text": "Bu, maaf. Saya dibilang Ibu sudah setuju pindah ke kota.",
+   "emotion": "rueful",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Pembeli sadar dibohongi mundur selangkah di groundY meteran turun"
+  },
+  {
+   "speaker": "bu_wati",
+   "voice": "id_ibu_gosip",
+   "model": "eleven_v3",
+   "text": "[whispers] Pembeli ini jahat, atau dia juga dibohongi?",
+   "emotion": "gossip_hush",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "CELAH 2 Bu Wati kepercayaan saksi bertanya ke penonton buku posyandu grip"
+  },
+  {
+   "speaker": "laras",
+   "voice": "id_female_laras",
+   "model": "eleven_v3",
+   "text": "Maaf, Pak. Saya membentak Bapak. Bapak juga tidak tahu apa-apa.",
+   "emotion": "tender_soft",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Laras minta maaf duluan walau benar amalan dimainkan bukan dalil"
+  },
+  {
+   "speaker": "pembeli",
+   "voice": "id_male_casual",
+   "model": "eleven_multilingual_v2",
+   "text": "Saya mau rumah buat anak saya menikah, Mbak. Bukan mau usir ibu orang.",
+   "emotion": "explain_calm",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Motif pembeli manusiawi rumah buat anak menikah bukan mengusir"
+  },
+  {
+   "speaker": "pembeli",
+   "voice": "id_male_casual",
+   "model": "eleven_multilingual_v2",
+   "text": "Uang mukanya sudah saya bayar, Mbak. Saya juga bingung sekarang.",
+   "emotion": "rueful",
+   "energy": 3,
+   "pace": "slow",
+   "intent": "Pembeli ragu pertama kali taruhan uang muka terlihat meteran turun"
+  },
+  {
+   "speaker": "laras",
+   "voice": "id_female_laras",
+   "model": "eleven_v3",
+   "text": "Minta tolong tetangga itu kalah, atau mulai menang?",
+   "emotion": "curious",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "CELAH 3 Laras dilema moral ke penonton di depan pintu tetangga"
+  },
+  {
+   "speaker": "laras",
+   "voice": "id_female_laras",
+   "model": "eleven_v3",
+   "text": "Atap bocor, pegangan kamar mandi, jadwal jaga tarawih. Itu saja, Bu.",
+   "emotion": "explain_calm",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Daftar bantuan konkret Laras ke Bu Wati bukan pidato pembelaan"
+  },
+  {
+   "speaker": "bu_wati",
+   "voice": "id_ibu_gosip",
+   "model": "eleven_v3",
+   "text": "Yang kirim uang itu anak. Yang bangun jam dua pagi itu juga anak.",
+   "emotion": "elder_wise",
+   "energy": 3,
+   "pace": "slow",
+   "intent": "Kalimat pembela Bu Wati buku posyandu grip jarak aktor terjaga"
+  },
+  {
+   "speaker": "laras",
+   "voice": "id_female_laras",
+   "model": "eleven_v3",
+   "text": "[angry] Bu Wati, saya tidak minta dibela. Saya minta tolong tambal atap Emak.",
+   "emotion": "authority",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Laras pertama kali berani minta bantuan konkret tambal atap Emak"
+  },
+  {
+   "speaker": "bu_wati",
+   "voice": "id_ibu_gosip",
+   "model": "eleven_v3",
+   "text": "Nah, itu baru Laras. Besok ibu-ibu saya kumpulkan.",
+   "emotion": "cheerful_casual",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Sekutu bergerak Bu Wati kumpulkan ibu-ibu buku posyandu di tangan"
+  },
+  {
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "model": "eleven_v3",
+   "text": "Pembelinya ragu. Kardus ketujuh belum ditutup.",
+   "emotion": "neutral_narration",
+   "energy": 3,
+   "pace": "slow",
+   "intent": "Narator fakta celah terbuka tanpa deduksi kardus ketujuh tepi pekarangan"
+  },
+  {
+   "speaker": "hendra",
+   "voice": "id_male",
+   "model": "eleven_v3",
+   "text": "Besok musyawarah keluarga di balai. Semua bibi datang, Ras.",
+   "emotion": "authority",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Voice note Hendra ancaman musyawarah balai cliffhanger voting berikut"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "channel": "cerita.kampung",
+ "date": "2026-12-12",
+ "ending_type": "cliffhanger",
+ "format": "micro_series_cliffhanger",
+ "hook_type": "cold_dialogue",
+ "look": "fresh_green_daylight",
+ "narration": "narrator_vo",
+ "narrator_voice": "id_male_doc",
+ "recurring_roles": [
+  "bu_wati"
+ ],
+ "series_note": "Ep7 season RUMAH EMAK DIJUAL KAKAKKU — pekarangan siang pembeli masuk ukur dapur, Emak balik pintu, pembeli juga dibohongi, Laras minta tolong tetangga, kardus ketujuh. series_part 7 jalur resmi serial. Voice v3 take1 70,80dtk 160 kata WPS waiver, TOTAL 2196f 73,20dtk, 26 shot mean 2,81. Nol tulisan 0-3dtk, shake 0, caption 1-3 kata, celah voice L2 narator/L7 BuWati/L11 Laras. Relasi RELASI_KARAKTER_OBJEK gate blocking.",
+ "series_part": 7,
+ "slug": "orang-asing-di-dapur-emak",
+ "world_domain": "street_kampung",
+ "series_id": "rumah-emak",
+ "site_kind": "bespoke_rumah"
+}

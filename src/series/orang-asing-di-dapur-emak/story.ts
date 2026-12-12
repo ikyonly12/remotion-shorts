@@ -1,0 +1,157 @@
+// Ep7 "orang-asing-di-dapur-emak" — season RUMAH EMAK DIJUAL
+// KAKAKKU. Naskah ep07.md PERSIS: 162 kata, 17 line, hook L1 Laras
+// pulang posyandu orang asing mengukur dapur Emak, komedi Emak
+// balik pintu kamar L5, reversal pembeli juga dibohongi Hendra
+// L6-L10, Laras minta tolong tetangga L11-L15, cliffhanger
+// musyawarah balai L17. Nol dalil diucapkan; amalan dimainkan.
+// Voice v3 take1 riil 70,80 dtk 160 kata teralign WPS 2,26,
+// pembeli id_male_casual v2 minor. TOTAL 2196f = 73,20 dtk
+// (voice + freeze wide pekarangan 2,4 dtk kardus ketujuh).
+// Shake 0 (KICKS=[] sway root mati), caption 1-3 kata maxChars 16,
+// nol tulisan 0-3 dtk, dissolve 8f/calm 11f, angleDeg+padFrames 6,
+// lighting_intent front SIANG pekarangan bayangan pohon dari atas.
+// Relasi: relations.ts RELASI_KARAKTER_OBJEK (pembeli meteran ujung
+// support lantai, Emak sit_chair 0,45 balik pintu lubang riil,
+// Laras koridor masuk tidak tembus kusen, sumur ember tali support,
+// kardus ketujuh tepi timur, jarak aktor >=0,95).
+import {
+  Cam, DofStop, Kick, ShotSpec, clamp01, driftCam, fullCam,
+  speakerCloseShot,
+} from "../../core/camera";
+import { WordTiming } from "../../core/Subtitles";
+import rawWords from "./voice/words.json";
+import { POS, RELASI_KARAKTER_OBJEK } from "./relations";
+
+export { RELASI_KARAKTER_OBJEK, POS };
+
+export type Ep7Shot = ShotSpec & {
+  angleDeg: number;
+  padFrames: 6;
+  lighting_intent: "front";
+  teleport: false;
+  size: "macro" | "cu" | "mcu" | "medium" | "full" | "wide";
+};
+
+export const TOTAL = 2196;
+export const TOTAL_FRAMES = TOTAL;
+export const WORDS = rawWords as WordTiming[];
+export const KICKS: Kick[] = [];
+
+export const NO_TEXT_0_3S = {
+  frames: [0, 90],
+  reason: "Ep7: hook orang asing di dapur gambar+suara saja, nol caption/tipografi/teks f0-90; celah kontribusi hanya lewat VOICE.",
+};
+
+// 3 celah voice naskah: L2 narator orientasi awal, L7 Bu Wati
+// kepercayaan tengah, L11 Laras dilema akhir. Carrier character
+// taxonomy qa_story_v6 (integrator carrier season rumah-emak).
+export const CONTRIBUTION_GAPS = [
+  { atFrac: 0.06, kind: "orientasi", carrier: "character" },
+  { atFrac: 0.36, kind: "kepercayaan", carrier: "character" },
+  { atFrac: 0.61, kind: "moral", carrier: "character" },
+];
+
+export const ACTING_WPS_WAIVER = {
+  reason: "Ep7 voice v3 take1 riil 160 kata teralign / 73,20 dtk episode = 2,19 WPS (voice-only 70,80 dtk = 2,26) vs gate 2,3. Dialog siang emosional whisper/chuckles + pembeli v2 rueful + freeze akhir 2,4 dtk sengaja (kardus ketujuh belum ditutup, ruang tebak musyawarah). Artikulasi > pace, take1 jangan retake. Preseden waiver WPS Ep1/Ep3/Ep5.",
+};
+
+export const PENETRATION_ALLOW = [
+  { a: "daun_cabai_0", b: "floor", reason: "Daun cabai ditopang pot di bawahnya, kontak tanaman-pot" },
+  { a: "daun_cabai_1", b: "floor", reason: "Daun cabai ditopang pot di bawahnya, kontak tanaman-pot" },
+  { a: "tali_segmen", b: "bibir_sumur", reason: "Tali melintas DI ATAS bibir sumur lingkaran dari palang ke ember di tanah; AABB bibir mengisi lubang lingkaran, tali riil tidak menembus batu" },
+  { a: "tali_segmen", b: "bibir_top_sumur", reason: "Tali melintas di atas torus bibir sumur; AABB torus mengisi lubang, tali riil di atas permukaan" },
+];
+
+// 26 shot mean 2,81 dtk retime words.json riil. Peta line:
+// S1-2 L1, S3 L2, S4-5 L3, S6-7 L4, S8 L5, S9-10 L6, S11 L7,
+// S12-13 L8, S14-15 L9, S16 L10, S17 L11, S18-19 L12, S20 L13,
+// S21-22 L14, S23 L15, S24 L16, S25 L17, S26 freeze wide.
+export const SHOTS: Ep7Shot[] = [
+  { id: 1, a: 0, b: 55, light: "day", scene: "pekarangan_siang", subject: "laras", size: "wide", angleDeg: 0, padFrames: 6, lighting_intent: "front", teleport: false },
+  { id: 2, a: 55, b: 102, light: "day", scene: "pekarangan_siang", subject: "laras", size: "mcu", angleDeg: 40, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
+  { id: 3, a: 102, b: 179, light: "day", scene: "pekarangan_siang", subject: "pembeli", size: "wide", angleDeg: -35, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
+  { id: 4, a: 179, b: 242, light: "day", scene: "pekarangan_siang", subject: "pembeli", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
+  { id: 5, a: 242, b: 310, light: "day", scene: "pekarangan_siang", subject: "meteran", size: "macro", angleDeg: -30, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
+  { id: 6, a: 310, b: 380, light: "day", scene: "pekarangan_siang", subject: "laras", size: "mcu", angleDeg: 35, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
+  { id: 7, a: 380, b: 459, light: "day", scene: "pekarangan_siang", subject: "pintu", size: "medium", angleDeg: -40, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
+  { id: 8, a: 459, b: 568, light: "day", scene: "pekarangan_siang", subject: "emak", size: "medium", angleDeg: 30, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 11 },
+  { id: 9, a: 568, b: 655, light: "day", scene: "pekarangan_siang", subject: "pembeli", size: "mcu", angleDeg: -35, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
+  { id: 10, a: 655, b: 741, light: "day", scene: "pekarangan_siang", subject: "emak", size: "cu", angleDeg: 25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
+  { id: 11, a: 741, b: 840, light: "day", scene: "pekarangan_siang", subject: "bu_wati", size: "mcu", angleDeg: -30, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 11 },
+  { id: 12, a: 840, b: 910, light: "day", scene: "pekarangan_siang", subject: "laras", size: "mcu", angleDeg: 35, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
+  { id: 13, a: 910, b: 980, light: "day", scene: "pekarangan_siang", subject: "pembeli", size: "medium", angleDeg: -25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
+  { id: 14, a: 980, b: 1055, light: "day", scene: "pekarangan_siang", subject: "pembeli", size: "mcu", angleDeg: 40, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
+  { id: 15, a: 1055, b: 1133, light: "day", scene: "pekarangan_siang", subject: "sumur", size: "medium", angleDeg: -35, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
+  { id: 16, a: 1133, b: 1255, light: "day", scene: "pekarangan_siang", subject: "pembeli", size: "cu", angleDeg: 30, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
+  { id: 17, a: 1255, b: 1369, light: "day", scene: "pekarangan_siang", subject: "laras", size: "mcu", angleDeg: -40, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 11 },
+  { id: 18, a: 1369, b: 1455, light: "day", scene: "pekarangan_siang", subject: "laras", size: "medium", angleDeg: 25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
+  { id: 19, a: 1455, b: 1537, light: "day", scene: "pekarangan_siang", subject: "bu_wati", size: "medium", angleDeg: -30, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
+  { id: 20, a: 1537, b: 1664, light: "day", scene: "pekarangan_siang", subject: "bu_wati", size: "mcu", angleDeg: 35, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
+  { id: 21, a: 1664, b: 1745, light: "day", scene: "pekarangan_siang", subject: "laras", size: "cu", angleDeg: -35, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
+  { id: 22, a: 1745, b: 1816, light: "day", scene: "pekarangan_siang", subject: "laras", size: "medium", angleDeg: 30, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
+  { id: 23, a: 1816, b: 1922, light: "day", scene: "pekarangan_siang", subject: "bu_wati", size: "mcu", angleDeg: -25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
+  { id: 24, a: 1922, b: 2006, light: "day", scene: "pekarangan_siang", subject: "kardus", size: "macro", angleDeg: 35, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 11 },
+  { id: 25, a: 2006, b: 2124, light: "day", scene: "pekarangan_siang", subject: "laras", size: "mcu", angleDeg: -30, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 8 },
+  { id: 26, a: 2124, b: 2196, light: "day", scene: "pekarangan_siang", subject: "pekarangan", size: "wide", angleDeg: 25, padFrames: 6, lighting_intent: "front", teleport: false, transition: "dissolve", dissolveFrames: 11 },
+];
+
+const FOCUS: Record<string, [number, number, number]> = {
+  laras: [POS.laras[0], 1.3, POS.laras[2]],
+  pembeli: [POS.pembeli[0], 1.45, POS.pembeli[2]],
+  emak: [POS.emak[0], 1.05, POS.emak[2]],
+  bu_wati: [POS.bu_wati[0], 1.35, POS.bu_wati[2]],
+  meteran: [POS.pembeli[0] + 0.25, 0.85, POS.pembeli[2] + 0.3],
+  pintu: [POS.pintu_kamar[0], 1.1, POS.pintu_kamar[2]],
+  sumur: [POS.sumur[0], 0.75, POS.sumur[2]],
+  kardus: [POS.kardus[0], 0.9, POS.kardus[2]],
+  pekarangan: [-0.2, 0.95, 0.8],
+};
+
+export const DOF_STOPS: DofStop[] = SHOTS.map((s) => ({
+  f: s.a,
+  cInf: s.size === "macro" ? 7 : s.size === "wide" ? 10 : 9,
+  focus: () => s.id >= 11 && s.subject === "pembeli"
+    ? [POS.pembeli_gang[0], 1.45, POS.pembeli_gang[2]] as [number, number, number]
+    : s.id >= 11 && s.subject === "laras"
+      ? [POS.laras_gang[0], 1.3, POS.laras_gang[2]] as [number, number, number]
+      : FOCUS[s.subject ?? "pekarangan"] ?? FOCUS.pekarangan,
+}));
+
+export function cameraFor(shotId: number, f: number): Cam {
+  const s = SHOTS.find((x) => x.id === shotId) ?? SHOTS[0];
+  const u = clamp01((f - s.a) / Math.max(1, s.b - s.a));
+  const creep = { push: 0.08, fovDelta: -0.5 };
+  switch (shotId) {
+    case 1: // HOOK wide pekarangan siang: Laras masuk koridor, pembeli meteran di dapur
+      return driftCam(fullCam({ pos: [-0.2, 1.75, 6.8], look: [-0.25, 0.95, 0.2], fov: 52 }), u, creep);
+    case 3: // wide dapur muka terbuka narator hari ketujuh, kardus tepi
+      return driftCam(fullCam({ pos: [0.6, 1.8, 7.0], look: [0.0, 0.9, 0.3], fov: 52 }), u, creep);
+    case 5: // macro meteran grip pembeli ujung pita support lantai
+      return driftCam(fullCam({ pos: [0.65, 1.05, 2.0], look: [POS.pembeli[0] + 0.2, 0.8, POS.pembeli[2] + 0.25], fov: 40 }), u, creep);
+    case 7: // medium pintu kamar lubang riil Laras mencari Emak
+      return driftCam(fullCam({ pos: [0.3, 1.9, 6.4], look: [-1.7, 1.0, -1.0], fov: 54 }), u, creep);
+    case 8: case 10: // Emak sit_chair balik pintu kamar, kasur samping
+      return driftCam(fullCam({ pos: [-1.05, 1.5, 3.3], look: [POS.emak[0], 1.0, POS.emak[2]], fov: 46 }), u, creep);
+    case 13: case 19: case 22: // medium gang Laras-Bu Wati/pembeli
+      return driftCam(fullCam({ pos: [-0.4, 1.65, 5.6], look: [-0.45, 1.05, 1.0], fov: 50 }), u, creep);
+    case 15: // medium sumur ember tali pekarangan siang
+      return driftCam(fullCam({ pos: [-1.2, 1.6, 5.8], look: [-2.35, 0.8, 2.2], fov: 50 }), u, creep);
+    case 24: // macro kardus ketujuh tepi timur belum ditutup
+      return driftCam(fullCam({ pos: [1.9, 1.4, 5.0], look: [POS.kardus[0], 0.85, POS.kardus[2]], fov: 42 }), u, creep);
+    case 26: // freeze wide pekarangan siang sumur+kardus ketujuh
+      return driftCam(fullCam({ pos: [0.0, 1.85, 7.4], look: [-0.2, 0.9, 0.8], fov: 52 }), u, { push: 0.04, fovDelta: -0.5 });
+    default: {
+      const gang = shotId >= 11;
+      const base = s.subject === "emak" ? POS.emak
+        : s.subject === "bu_wati" ? POS.bu_wati
+        : s.subject === "laras" ? (gang ? POS.laras_gang : POS.laras)
+        : (gang ? POS.pembeli_gang : POS.pembeli);
+      const head = s.subject === "emak" ? 1.08 : s.subject === "laras" || s.subject === "bu_wati" ? 1.32 : 1.48;
+      return speakerCloseShot({
+        speakerBase: base, dist: s.size === "cu" ? 2.05 : 2.95,
+        fov: shotId % 2 ? 40 : 50, headHeight: head,
+        sideOffset: shotId % 2 ? 0.9 : -0.9, progress: u, t: f,
+      });
+    }
+  }
+}

@@ -1,0 +1,1442 @@
+[
+  {
+    "word": "Bapak",
+    "s": 0.0085,
+    "e": 0.1765,
+    "speaker": "laras",
+    "mood": "hook",
+    "emotion": "hook_punchy",
+    "line": 0
+  },
+  {
+    "word": "siapa?",
+    "s": 0.2565,
+    "e": 0.8965,
+    "speaker": "laras",
+    "mood": "hook",
+    "emotion": "hook_punchy",
+    "line": 0
+  },
+  {
+    "word": "Kenapa",
+    "s": 0.9965,
+    "e": 1.5365,
+    "speaker": "laras",
+    "mood": "hook",
+    "emotion": "hook_punchy",
+    "line": 0
+  },
+  {
+    "word": "Bapak",
+    "s": 1.5765,
+    "e": 1.9365,
+    "speaker": "laras",
+    "mood": "hook",
+    "emotion": "hook_punchy",
+    "line": 0
+  },
+  {
+    "word": "di",
+    "s": 1.9635,
+    "e": 2.0165,
+    "speaker": "laras",
+    "mood": "hook",
+    "emotion": "hook_punchy",
+    "line": 0
+  },
+  {
+    "word": "dapur",
+    "s": 2.0565,
+    "e": 2.3365,
+    "speaker": "laras",
+    "mood": "hook",
+    "emotion": "hook_punchy",
+    "line": 0
+  },
+  {
+    "word": "Emak",
+    "s": 2.3635,
+    "e": 2.4965,
+    "speaker": "laras",
+    "mood": "hook",
+    "emotion": "hook_punchy",
+    "line": 0
+  },
+  {
+    "word": "saya?",
+    "s": 2.6085,
+    "e": 3.2874,
+    "speaker": "laras",
+    "mood": "hook",
+    "emotion": "hook_punchy",
+    "line": 0
+  },
+  {
+    "word": "Hari",
+    "s": 3.3874,
+    "e": 3.6188,
+    "speaker": "narrator",
+    "mood": "narrate",
+    "emotion": "neutral_narration",
+    "line": 1
+  },
+  {
+    "word": "ketujuh.",
+    "s": 3.6588,
+    "e": 4.1788,
+    "speaker": "narrator",
+    "mood": "narrate",
+    "emotion": "neutral_narration",
+    "line": 1
+  },
+  {
+    "word": "Orang",
+    "s": 4.2318,
+    "e": 4.4188,
+    "speaker": "narrator",
+    "mood": "narrate",
+    "emotion": "neutral_narration",
+    "line": 1
+  },
+  {
+    "word": "asing",
+    "s": 4.4718,
+    "e": 4.7388,
+    "speaker": "narrator",
+    "mood": "narrate",
+    "emotion": "neutral_narration",
+    "line": 1
+  },
+  {
+    "word": "di",
+    "s": 4.7918,
+    "e": 4.8988,
+    "speaker": "narrator",
+    "mood": "narrate",
+    "emotion": "neutral_narration",
+    "line": 1
+  },
+  {
+    "word": "dapur",
+    "s": 4.9788,
+    "e": 5.2988,
+    "speaker": "narrator",
+    "mood": "narrate",
+    "emotion": "neutral_narration",
+    "line": 1
+  },
+  {
+    "word": "Emak.",
+    "s": 5.3788,
+    "e": 5.8588,
+    "speaker": "narrator",
+    "mood": "narrate",
+    "emotion": "neutral_narration",
+    "line": 1
+  },
+  {
+    "word": "Saya",
+    "s": 5.9788,
+    "e": 6.2515,
+    "speaker": "pembeli",
+    "mood": "wonder",
+    "emotion": "curious",
+    "line": 2
+  },
+  {
+    "word": "calon",
+    "s": 6.2985,
+    "e": 6.5185,
+    "speaker": "pembeli",
+    "mood": "wonder",
+    "emotion": "curious",
+    "line": 2
+  },
+  {
+    "word": "pembeli,",
+    "s": 6.5765,
+    "e": 6.9715,
+    "speaker": "pembeli",
+    "mood": "wonder",
+    "emotion": "curious",
+    "line": 2
+  },
+  {
+    "word": "Mbak.",
+    "s": 7.0185,
+    "e": 7.3085,
+    "speaker": "pembeli",
+    "mood": "wonder",
+    "emotion": "curious",
+    "line": 2
+  },
+  {
+    "word": "Kata",
+    "s": 7.5985,
+    "e": 7.8885,
+    "speaker": "pembeli",
+    "mood": "wonder",
+    "emotion": "curious",
+    "line": 2
+  },
+  {
+    "word": "Pak",
+    "s": 7.9465,
+    "e": 8.0745,
+    "speaker": "pembeli",
+    "mood": "wonder",
+    "emotion": "curious",
+    "line": 2
+  },
+  {
+    "word": "Hendra",
+    "s": 8.1205,
+    "e": 8.5385,
+    "speaker": "pembeli",
+    "mood": "wonder",
+    "emotion": "curious",
+    "line": 2
+  },
+  {
+    "word": "rumahnya",
+    "s": 8.7245,
+    "e": 9.1075,
+    "speaker": "pembeli",
+    "mood": "wonder",
+    "emotion": "curious",
+    "line": 2
+  },
+  {
+    "word": "sudah",
+    "s": 9.1425,
+    "e": 9.3745,
+    "speaker": "pembeli",
+    "mood": "wonder",
+    "emotion": "curious",
+    "line": 2
+  },
+  {
+    "word": "kosong.",
+    "s": 9.4095,
+    "e": 9.8274,
+    "speaker": "pembeli",
+    "mood": "wonder",
+    "emotion": "curious",
+    "line": 2
+  },
+  {
+    "word": "Kosong?",
+    "s": 10.3444,
+    "e": 10.7394,
+    "speaker": "laras",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 3
+  },
+  {
+    "word": "Emak",
+    "s": 10.9264,
+    "e": 11.3794,
+    "speaker": "laras",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 3
+  },
+  {
+    "word": "saya",
+    "s": 11.4434,
+    "e": 11.6994,
+    "speaker": "laras",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 3
+  },
+  {
+    "word": "masih",
+    "s": 11.7394,
+    "e": 11.9394,
+    "speaker": "laras",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 3
+  },
+  {
+    "word": "tinggal",
+    "s": 12.0034,
+    "e": 12.4194,
+    "speaker": "laras",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 3
+  },
+  {
+    "word": "di",
+    "s": 12.4724,
+    "e": 12.5794,
+    "speaker": "laras",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 3
+  },
+  {
+    "word": "sini.",
+    "s": 12.6594,
+    "e": 13.0594,
+    "speaker": "laras",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 3
+  },
+  {
+    "word": "Emak",
+    "s": 13.2724,
+    "e": 13.7794,
+    "speaker": "laras",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 3
+  },
+  {
+    "word": "di",
+    "s": 13.8324,
+    "e": 13.9394,
+    "speaker": "laras",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 3
+  },
+  {
+    "word": "mana?",
+    "s": 14.0354,
+    "e": 14.7394,
+    "speaker": "laras",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 3
+  },
+  {
+    "word": "Kamar",
+    "s": 15.2921,
+    "e": 15.6921,
+    "speaker": "emak",
+    "mood": "amused",
+    "emotion": "amused",
+    "line": 4
+  },
+  {
+    "word": "itu",
+    "s": 15.7721,
+    "e": 16.0121,
+    "speaker": "emak",
+    "mood": "amused",
+    "emotion": "amused",
+    "line": 4
+  },
+  {
+    "word": "ada",
+    "s": 16.0721,
+    "e": 16.2521,
+    "speaker": "emak",
+    "mood": "amused",
+    "emotion": "amused",
+    "line": 4
+  },
+  {
+    "word": "orangnya,",
+    "s": 16.3191,
+    "e": 16.8921,
+    "speaker": "emak",
+    "mood": "amused",
+    "emotion": "amused",
+    "line": 4
+  },
+  {
+    "word": "Nak.",
+    "s": 16.9721,
+    "e": 17.2921,
+    "speaker": "emak",
+    "mood": "amused",
+    "emotion": "amused",
+    "line": 4
+  },
+  {
+    "word": "Jangan",
+    "s": 17.4521,
+    "e": 17.7721,
+    "speaker": "emak",
+    "mood": "amused",
+    "emotion": "amused",
+    "line": 4
+  },
+  {
+    "word": "diukur",
+    "s": 17.7991,
+    "e": 18.0921,
+    "speaker": "emak",
+    "mood": "amused",
+    "emotion": "amused",
+    "line": 4
+  },
+  {
+    "word": "dulu.",
+    "s": 18.1321,
+    "e": 18.7084,
+    "speaker": "emak",
+    "mood": "amused",
+    "emotion": "amused",
+    "line": 4
+  },
+  {
+    "word": "Bu,",
+    "s": 18.9284,
+    "e": 19.4164,
+    "speaker": "pembeli",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 5
+  },
+  {
+    "word": "maaf.",
+    "s": 19.7414,
+    "e": 20.4144,
+    "speaker": "pembeli",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 5
+  },
+  {
+    "word": "Saya",
+    "s": 20.9254,
+    "e": 21.2854,
+    "speaker": "pembeli",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 5
+  },
+  {
+    "word": "dibilang",
+    "s": 21.3314,
+    "e": 21.7844,
+    "speaker": "pembeli",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 5
+  },
+  {
+    "word": "Ibu",
+    "s": 22.0284,
+    "e": 22.3184,
+    "speaker": "pembeli",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 5
+  },
+  {
+    "word": "sudah",
+    "s": 22.3764,
+    "e": 22.6434,
+    "speaker": "pembeli",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 5
+  },
+  {
+    "word": "setuju",
+    "s": 22.6904,
+    "e": 23.2594,
+    "speaker": "pembeli",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 5
+  },
+  {
+    "word": "pindah",
+    "s": 23.3864,
+    "e": 23.8854,
+    "speaker": "pembeli",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 5
+  },
+  {
+    "word": "ke",
+    "s": 23.9784,
+    "e": 24.0714,
+    "speaker": "pembeli",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 5
+  },
+  {
+    "word": "kota.",
+    "s": 24.1294,
+    "e": 24.519,
+    "speaker": "pembeli",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 5
+  },
+  {
+    "word": "Pembeli",
+    "s": 24.6867,
+    "e": 24.8787,
+    "speaker": "bu_wati",
+    "mood": "gossip",
+    "emotion": "gossip_hush",
+    "line": 6
+  },
+  {
+    "word": "ini",
+    "s": 24.9387,
+    "e": 25.1187,
+    "speaker": "bu_wati",
+    "mood": "gossip",
+    "emotion": "gossip_hush",
+    "line": 6
+  },
+  {
+    "word": "jahat,",
+    "s": 25.1987,
+    "e": 25.7587,
+    "speaker": "bu_wati",
+    "mood": "gossip",
+    "emotion": "gossip_hush",
+    "line": 6
+  },
+  {
+    "word": "atau",
+    "s": 25.9187,
+    "e": 26.5587,
+    "speaker": "bu_wati",
+    "mood": "gossip",
+    "emotion": "gossip_hush",
+    "line": 6
+  },
+  {
+    "word": "dia",
+    "s": 26.6387,
+    "e": 26.8787,
+    "speaker": "bu_wati",
+    "mood": "gossip",
+    "emotion": "gossip_hush",
+    "line": 6
+  },
+  {
+    "word": "juga",
+    "s": 26.9267,
+    "e": 27.1187,
+    "speaker": "bu_wati",
+    "mood": "gossip",
+    "emotion": "gossip_hush",
+    "line": 6
+  },
+  {
+    "word": "dibohongi?",
+    "s": 27.1587,
+    "e": 27.8018,
+    "speaker": "bu_wati",
+    "mood": "gossip",
+    "emotion": "gossip_hush",
+    "line": 6
+  },
+  {
+    "word": "Maaf,",
+    "s": 28.0018,
+    "e": 28.3218,
+    "speaker": "laras",
+    "mood": "soft",
+    "emotion": "tender_soft",
+    "line": 7
+  },
+  {
+    "word": "Pak.",
+    "s": 28.4018,
+    "e": 28.7218,
+    "speaker": "laras",
+    "mood": "soft",
+    "emotion": "tender_soft",
+    "line": 7
+  },
+  {
+    "word": "Saya",
+    "s": 28.9618,
+    "e": 29.2818,
+    "speaker": "laras",
+    "mood": "soft",
+    "emotion": "tender_soft",
+    "line": 7
+  },
+  {
+    "word": "membentak",
+    "s": 29.3298,
+    "e": 29.7618,
+    "speaker": "laras",
+    "mood": "soft",
+    "emotion": "tender_soft",
+    "line": 7
+  },
+  {
+    "word": "Bapak.",
+    "s": 29.8018,
+    "e": 30.3218,
+    "speaker": "laras",
+    "mood": "soft",
+    "emotion": "tender_soft",
+    "line": 7
+  },
+  {
+    "word": "Bapak",
+    "s": 30.6018,
+    "e": 31.1218,
+    "speaker": "laras",
+    "mood": "soft",
+    "emotion": "tender_soft",
+    "line": 7
+  },
+  {
+    "word": "juga",
+    "s": 31.1698,
+    "e": 31.3618,
+    "speaker": "laras",
+    "mood": "soft",
+    "emotion": "tender_soft",
+    "line": 7
+  },
+  {
+    "word": "tidak",
+    "s": 31.4018,
+    "e": 31.6018,
+    "speaker": "laras",
+    "mood": "soft",
+    "emotion": "tender_soft",
+    "line": 7
+  },
+  {
+    "word": "tahu",
+    "s": 31.6418,
+    "e": 31.7618,
+    "speaker": "laras",
+    "mood": "soft",
+    "emotion": "tender_soft",
+    "line": 7
+  },
+  {
+    "word": "apa-apa.",
+    "s": 31.8218,
+    "e": 32.5618,
+    "speaker": "laras",
+    "mood": "soft",
+    "emotion": "tender_soft",
+    "line": 7
+  },
+  {
+    "word": "Saya",
+    "s": 32.6818,
+    "e": 33.0298,
+    "speaker": "pembeli",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 8
+  },
+  {
+    "word": "mau",
+    "s": 33.0878,
+    "e": 33.2508,
+    "speaker": "pembeli",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 8
+  },
+  {
+    "word": "rumah",
+    "s": 33.2968,
+    "e": 33.5988,
+    "speaker": "pembeli",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 8
+  },
+  {
+    "word": "buat",
+    "s": 33.6688,
+    "e": 33.8888,
+    "speaker": "pembeli",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 8
+  },
+  {
+    "word": "anak",
+    "s": 33.9588,
+    "e": 34.1558,
+    "speaker": "pembeli",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 8
+  },
+  {
+    "word": "saya",
+    "s": 34.2258,
+    "e": 34.4468,
+    "speaker": "pembeli",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 8
+  },
+  {
+    "word": "menikah,",
+    "s": 34.4928,
+    "e": 34.9228,
+    "speaker": "pembeli",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 8
+  },
+  {
+    "word": "Mbak.",
+    "s": 34.9458,
+    "e": 35.3758,
+    "speaker": "pembeli",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 8
+  },
+  {
+    "word": "Bukan",
+    "s": 35.7348,
+    "e": 36.0838,
+    "speaker": "pembeli",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 8
+  },
+  {
+    "word": "mau",
+    "s": 36.1528,
+    "e": 36.3158,
+    "speaker": "pembeli",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 8
+  },
+  {
+    "word": "usir",
+    "s": 36.4198,
+    "e": 36.7568,
+    "speaker": "pembeli",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 8
+  },
+  {
+    "word": "ibu",
+    "s": 36.8268,
+    "e": 37.0708,
+    "speaker": "pembeli",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 8
+  },
+  {
+    "word": "orang.",
+    "s": 37.1398,
+    "e": 37.5546,
+    "speaker": "pembeli",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 8
+  },
+  {
+    "word": "Uang",
+    "s": 37.7746,
+    "e": 38.0505,
+    "speaker": "pembeli",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 9
+  },
+  {
+    "word": "mukanya",
+    "s": 38.1085,
+    "e": 38.4565,
+    "speaker": "pembeli",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 9
+  },
+  {
+    "word": "sudah",
+    "s": 38.5035,
+    "e": 38.7235,
+    "speaker": "pembeli",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 9
+  },
+  {
+    "word": "saya",
+    "s": 38.7585,
+    "e": 38.9215,
+    "speaker": "pembeli",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 9
+  },
+  {
+    "word": "bayar,",
+    "s": 38.9795,
+    "e": 39.3735,
+    "speaker": "pembeli",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 9
+  },
+  {
+    "word": "Mbak.",
+    "s": 39.4085,
+    "e": 39.7335,
+    "speaker": "pembeli",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 9
+  },
+  {
+    "word": "Saya",
+    "s": 40.1985,
+    "e": 40.5345,
+    "speaker": "pembeli",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 9
+  },
+  {
+    "word": "juga",
+    "s": 40.5815,
+    "e": 40.8015,
+    "speaker": "pembeli",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 9
+  },
+  {
+    "word": "bingung",
+    "s": 40.8485,
+    "e": 41.1735,
+    "speaker": "pembeli",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 9
+  },
+  {
+    "word": "sekarang.",
+    "s": 41.2315,
+    "e": 41.7173,
+    "speaker": "pembeli",
+    "mood": "soft",
+    "emotion": "rueful",
+    "line": 9
+  },
+  {
+    "word": "Minta",
+    "s": 41.8373,
+    "e": 42.1573,
+    "speaker": "laras",
+    "mood": "wonder",
+    "emotion": "curious",
+    "line": 10
+  },
+  {
+    "word": "tolong",
+    "s": 42.2103,
+    "e": 42.4773,
+    "speaker": "laras",
+    "mood": "wonder",
+    "emotion": "curious",
+    "line": 10
+  },
+  {
+    "word": "tetangga",
+    "s": 42.5173,
+    "e": 42.8773,
+    "speaker": "laras",
+    "mood": "wonder",
+    "emotion": "curious",
+    "line": 10
+  },
+  {
+    "word": "itu",
+    "s": 42.9373,
+    "e": 43.1173,
+    "speaker": "laras",
+    "mood": "wonder",
+    "emotion": "curious",
+    "line": 10
+  },
+  {
+    "word": "kalah,",
+    "s": 43.1573,
+    "e": 44.0773,
+    "speaker": "laras",
+    "mood": "wonder",
+    "emotion": "curious",
+    "line": 10
+  },
+  {
+    "word": "atau",
+    "s": 44.1573,
+    "e": 44.4773,
+    "speaker": "laras",
+    "mood": "wonder",
+    "emotion": "curious",
+    "line": 10
+  },
+  {
+    "word": "mulai",
+    "s": 44.5373,
+    "e": 44.7973,
+    "speaker": "laras",
+    "mood": "wonder",
+    "emotion": "curious",
+    "line": 10
+  },
+  {
+    "word": "menang?",
+    "s": 44.8573,
+    "e": 45.5173,
+    "speaker": "laras",
+    "mood": "wonder",
+    "emotion": "curious",
+    "line": 10
+  },
+  {
+    "word": "Atap",
+    "s": 45.6373,
+    "e": 45.8496,
+    "speaker": "laras",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 11
+  },
+  {
+    "word": "bocor,",
+    "s": 45.9296,
+    "e": 46.6496,
+    "speaker": "laras",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 11
+  },
+  {
+    "word": "pegangan",
+    "s": 46.7096,
+    "e": 47.1296,
+    "speaker": "laras",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 11
+  },
+  {
+    "word": "kamar",
+    "s": 47.1696,
+    "e": 47.4496,
+    "speaker": "laras",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 11
+  },
+  {
+    "word": "mandi,",
+    "s": 47.5136,
+    "e": 48.0896,
+    "speaker": "laras",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 11
+  },
+  {
+    "word": "jadwal",
+    "s": 48.1696,
+    "e": 48.4896,
+    "speaker": "laras",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 11
+  },
+  {
+    "word": "jaga",
+    "s": 48.5296,
+    "e": 48.8096,
+    "speaker": "laras",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 11
+  },
+  {
+    "word": "tarawih.",
+    "s": 48.8696,
+    "e": 49.6096,
+    "speaker": "laras",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 11
+  },
+  {
+    "word": "Itu",
+    "s": 49.7696,
+    "e": 50.1696,
+    "speaker": "laras",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 11
+  },
+  {
+    "word": "saja,",
+    "s": 50.2496,
+    "e": 50.6496,
+    "speaker": "laras",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 11
+  },
+  {
+    "word": "Bu.",
+    "s": 50.7566,
+    "e": 51.0496,
+    "speaker": "laras",
+    "mood": "narrate",
+    "emotion": "explain_calm",
+    "line": 11
+  },
+  {
+    "word": "Yang",
+    "s": 51.2296,
+    "e": 51.3112,
+    "speaker": "bu_wati",
+    "mood": "elder_chill",
+    "emotion": "elder_wise",
+    "line": 12
+  },
+  {
+    "word": "kirim",
+    "s": 51.3512,
+    "e": 51.5512,
+    "speaker": "bu_wati",
+    "mood": "elder_chill",
+    "emotion": "elder_wise",
+    "line": 12
+  },
+  {
+    "word": "uang",
+    "s": 51.6312,
+    "e": 51.7912,
+    "speaker": "bu_wati",
+    "mood": "elder_chill",
+    "emotion": "elder_wise",
+    "line": 12
+  },
+  {
+    "word": "itu",
+    "s": 51.8912,
+    "e": 52.1912,
+    "speaker": "bu_wati",
+    "mood": "elder_chill",
+    "emotion": "elder_wise",
+    "line": 12
+  },
+  {
+    "word": "anak.",
+    "s": 52.2872,
+    "e": 52.7512,
+    "speaker": "bu_wati",
+    "mood": "elder_chill",
+    "emotion": "elder_wise",
+    "line": 12
+  },
+  {
+    "word": "Yang",
+    "s": 52.8472,
+    "e": 53.2312,
+    "speaker": "bu_wati",
+    "mood": "elder_chill",
+    "emotion": "elder_wise",
+    "line": 12
+  },
+  {
+    "word": "bangun",
+    "s": 53.2792,
+    "e": 53.5512,
+    "speaker": "bu_wati",
+    "mood": "elder_chill",
+    "emotion": "elder_wise",
+    "line": 12
+  },
+  {
+    "word": "jam",
+    "s": 53.5912,
+    "e": 53.7112,
+    "speaker": "bu_wati",
+    "mood": "elder_chill",
+    "emotion": "elder_wise",
+    "line": 12
+  },
+  {
+    "word": "dua",
+    "s": 53.7512,
+    "e": 53.8712,
+    "speaker": "bu_wati",
+    "mood": "elder_chill",
+    "emotion": "elder_wise",
+    "line": 12
+  },
+  {
+    "word": "pagi",
+    "s": 53.9512,
+    "e": 54.3112,
+    "speaker": "bu_wati",
+    "mood": "elder_chill",
+    "emotion": "elder_wise",
+    "line": 12
+  },
+  {
+    "word": "itu",
+    "s": 54.3412,
+    "e": 54.4312,
+    "speaker": "bu_wati",
+    "mood": "elder_chill",
+    "emotion": "elder_wise",
+    "line": 12
+  },
+  {
+    "word": "juga",
+    "s": 54.4952,
+    "e": 54.7512,
+    "speaker": "bu_wati",
+    "mood": "elder_chill",
+    "emotion": "elder_wise",
+    "line": 12
+  },
+  {
+    "word": "anak.",
+    "s": 54.8472,
+    "e": 55.2634,
+    "speaker": "bu_wati",
+    "mood": "elder_chill",
+    "emotion": "elder_wise",
+    "line": 12
+  },
+  {
+    "word": "Bu",
+    "s": 55.4824,
+    "e": 55.5224,
+    "speaker": "laras",
+    "mood": "dialogue_deep",
+    "emotion": "authority",
+    "line": 13
+  },
+  {
+    "word": "Wati,",
+    "s": 55.5434,
+    "e": 56.3434,
+    "speaker": "laras",
+    "mood": "dialogue_deep",
+    "emotion": "authority",
+    "line": 13
+  },
+  {
+    "word": "saya",
+    "s": 56.3834,
+    "e": 56.5434,
+    "speaker": "laras",
+    "mood": "dialogue_deep",
+    "emotion": "authority",
+    "line": 13
+  },
+  {
+    "word": "tidak",
+    "s": 56.5834,
+    "e": 56.7834,
+    "speaker": "laras",
+    "mood": "dialogue_deep",
+    "emotion": "authority",
+    "line": 13
+  },
+  {
+    "word": "minta",
+    "s": 56.8314,
+    "e": 57.1034,
+    "speaker": "laras",
+    "mood": "dialogue_deep",
+    "emotion": "authority",
+    "line": 13
+  },
+  {
+    "word": "dibela.",
+    "s": 57.1634,
+    "e": 58.0234,
+    "speaker": "laras",
+    "mood": "dialogue_deep",
+    "emotion": "authority",
+    "line": 13
+  },
+  {
+    "word": "Saya",
+    "s": 58.1634,
+    "e": 58.5434,
+    "speaker": "laras",
+    "mood": "dialogue_deep",
+    "emotion": "authority",
+    "line": 13
+  },
+  {
+    "word": "minta",
+    "s": 58.5914,
+    "e": 58.8634,
+    "speaker": "laras",
+    "mood": "dialogue_deep",
+    "emotion": "authority",
+    "line": 13
+  },
+  {
+    "word": "tolong",
+    "s": 58.9164,
+    "e": 59.1834,
+    "speaker": "laras",
+    "mood": "dialogue_deep",
+    "emotion": "authority",
+    "line": 13
+  },
+  {
+    "word": "tambal",
+    "s": 59.2314,
+    "e": 59.5034,
+    "speaker": "laras",
+    "mood": "dialogue_deep",
+    "emotion": "authority",
+    "line": 13
+  },
+  {
+    "word": "atap",
+    "s": 59.5834,
+    "e": 59.8234,
+    "speaker": "laras",
+    "mood": "dialogue_deep",
+    "emotion": "authority",
+    "line": 13
+  },
+  {
+    "word": "Emak.",
+    "s": 59.9034,
+    "e": 60.4634,
+    "speaker": "laras",
+    "mood": "dialogue_deep",
+    "emotion": "authority",
+    "line": 13
+  },
+  {
+    "word": "Nah,",
+    "s": 60.5434,
+    "e": 60.8353,
+    "speaker": "bu_wati",
+    "mood": "dialogue",
+    "emotion": "cheerful_casual",
+    "line": 14
+  },
+  {
+    "word": "itu",
+    "s": 60.9153,
+    "e": 61.1553,
+    "speaker": "bu_wati",
+    "mood": "dialogue",
+    "emotion": "cheerful_casual",
+    "line": 14
+  },
+  {
+    "word": "baru",
+    "s": 61.2033,
+    "e": 61.3953,
+    "speaker": "bu_wati",
+    "mood": "dialogue",
+    "emotion": "cheerful_casual",
+    "line": 14
+  },
+  {
+    "word": "Laras.",
+    "s": 61.4353,
+    "e": 62.0753,
+    "speaker": "bu_wati",
+    "mood": "dialogue",
+    "emotion": "cheerful_casual",
+    "line": 14
+  },
+  {
+    "word": "Besok",
+    "s": 62.1453,
+    "e": 62.4353,
+    "speaker": "bu_wati",
+    "mood": "dialogue",
+    "emotion": "cheerful_casual",
+    "line": 14
+  },
+  {
+    "word": "ibu-ibu",
+    "s": 62.4883,
+    "e": 62.9153,
+    "speaker": "bu_wati",
+    "mood": "dialogue",
+    "emotion": "cheerful_casual",
+    "line": 14
+  },
+  {
+    "word": "saya",
+    "s": 62.9473,
+    "e": 63.0753,
+    "speaker": "bu_wati",
+    "mood": "dialogue",
+    "emotion": "cheerful_casual",
+    "line": 14
+  },
+  {
+    "word": "kumpulkan.",
+    "s": 63.1153,
+    "e": 63.9553,
+    "speaker": "bu_wati",
+    "mood": "dialogue",
+    "emotion": "cheerful_casual",
+    "line": 14
+  },
+  {
+    "word": "Pembelinya",
+    "s": 64.0553,
+    "e": 64.4775,
+    "speaker": "narrator",
+    "mood": "narrate",
+    "emotion": "neutral_narration",
+    "line": 15
+  },
+  {
+    "word": "ragu.",
+    "s": 64.5375,
+    "e": 64.9975,
+    "speaker": "narrator",
+    "mood": "narrate",
+    "emotion": "neutral_narration",
+    "line": 15
+  },
+  {
+    "word": "Kardus",
+    "s": 65.0575,
+    "e": 65.4375,
+    "speaker": "narrator",
+    "mood": "narrate",
+    "emotion": "neutral_narration",
+    "line": 15
+  },
+  {
+    "word": "ketujuh",
+    "s": 65.4775,
+    "e": 66.0375,
+    "speaker": "narrator",
+    "mood": "narrate",
+    "emotion": "neutral_narration",
+    "line": 15
+  },
+  {
+    "word": "belum",
+    "s": 66.0705,
+    "e": 66.2375,
+    "speaker": "narrator",
+    "mood": "narrate",
+    "emotion": "neutral_narration",
+    "line": 15
+  },
+  {
+    "word": "ditutup.",
+    "s": 66.2775,
+    "e": 66.7761,
+    "speaker": "narrator",
+    "mood": "narrate",
+    "emotion": "neutral_narration",
+    "line": 15
+  },
+  {
+    "word": "Besok",
+    "s": 66.8561,
+    "e": 67.1243,
+    "speaker": "hendra",
+    "mood": "dialogue_deep",
+    "emotion": "authority",
+    "line": 16
+  },
+  {
+    "word": "musyawarah",
+    "s": 67.1843,
+    "e": 67.6043,
+    "speaker": "hendra",
+    "mood": "dialogue_deep",
+    "emotion": "authority",
+    "line": 16
+  },
+  {
+    "word": "keluarga",
+    "s": 67.6443,
+    "e": 68.0043,
+    "speaker": "hendra",
+    "mood": "dialogue_deep",
+    "emotion": "authority",
+    "line": 16
+  },
+  {
+    "word": "di",
+    "s": 68.0313,
+    "e": 68.0843,
+    "speaker": "hendra",
+    "mood": "dialogue_deep",
+    "emotion": "authority",
+    "line": 16
+  },
+  {
+    "word": "balai.",
+    "s": 68.1643,
+    "e": 68.6443,
+    "speaker": "hendra",
+    "mood": "dialogue_deep",
+    "emotion": "authority",
+    "line": 16
+  },
+  {
+    "word": "Semua",
+    "s": 68.8243,
+    "e": 69.4443,
+    "speaker": "hendra",
+    "mood": "dialogue_deep",
+    "emotion": "authority",
+    "line": 16
+  },
+  {
+    "word": "bibi",
+    "s": 69.5043,
+    "e": 69.7643,
+    "speaker": "hendra",
+    "mood": "dialogue_deep",
+    "emotion": "authority",
+    "line": 16
+  },
+  {
+    "word": "datang,",
+    "s": 69.8443,
+    "e": 70.4043,
+    "speaker": "hendra",
+    "mood": "dialogue_deep",
+    "emotion": "authority",
+    "line": 16
+  },
+  {
+    "word": "Ras.",
+    "s": 70.4443,
+    "e": 70.8043,
+    "speaker": "hendra",
+    "mood": "dialogue_deep",
+    "emotion": "authority",
+    "line": 16
+  }
+]
