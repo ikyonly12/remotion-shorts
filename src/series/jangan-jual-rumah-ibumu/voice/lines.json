@@ -1,0 +1,181 @@
+{
+ "default_voice": "id_male_doc",
+ "direction_version": 2,
+ "elevenlabs_model": "eleven_v3",
+ "lang": "id",
+ "lines": [
+  {
+   "emotion": "angry",
+   "energy": 4,
+   "intent": "HOOK 0-2dtk Hendra berdiri seberang tikar megengan surat kuasa grip Emak kursi tengah halaman",
+   "model": "eleven_v3",
+   "pace": "fast",
+   "speaker": "hendra",
+   "text": "[shouts] Malam ini surat kuasanya ditandatangani. Pembeli sudah datang.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "neutral_narration",
+   "energy": 2,
+   "intent": "CELAH 1 narator orientasi fakta malam kesepuluh semua datang kardus terakhir belum ditutup",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "narrator",
+   "text": "Malam kesepuluh. Semua datang. Kardus terakhir belum ditutup.",
+   "voice": "id_male_doc"
+  },
+  {
+   "emotion": "authority",
+   "energy": 3,
+   "intent": "CELAH 2 Pak RT pengumuman melindungi suara Emak yang bicara bukan sulung bukan bungsu",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "pak_rt",
+   "text": "Yang bicara malam ini bukan yang sulung, bukan yang bungsu.",
+   "voice": "id_male_warm"
+  },
+  {
+   "emotion": "explain_calm",
+   "energy": 3,
+   "intent": "Bu Wati membuka buku posyandu insert meja kecil enam tahun nama pengantar sama Laras",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "bu_wati",
+   "text": "Enam tahun, nama pengantarnya sama. Laras. Laras. Laras.",
+   "voice": "id_ibu_gosip"
+  },
+  {
+   "emotion": "explain_calm",
+   "energy": 3,
+   "intent": "Laras bukti rumah siap Ramadan atap pegangan kamar mandi ibu-ibu jaga tarawih bukan dokumen",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "laras",
+   "text": "Atap sudah ditambal, Mak. Pegangan kamar mandi sudah ada. Ibu-ibu bergiliran jaga tarawih.",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "rueful",
+   "energy": 3,
+   "intent": "Alasan terakhir Hendra mulai retak di kota lebih aman sudah bayar uang muka",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "hendra",
+   "text": "[sad] Mak, di kota Emak lebih aman. Aku sudah bayar uang muka, Mak.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "elder_wise",
+   "energy": 3,
+   "intent": "Emak bicara jernih satu kali di depan semua rumah ini rumahku mau puasa di sini Laras menemani",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "emak",
+   "text": "[whispers] Rumah ini rumahku. Aku mau puasa di sini. Laras yang menemaniku.",
+   "voice": "id_female_emak"
+  },
+  {
+   "emotion": "tender_soft",
+   "energy": 3,
+   "intent": "Kalimat finale Emak tanpa membentak jangan jual rumah ibumu selagi ibumu masih duduk di terasnya",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "emak",
+   "text": "Hendra, kamu tetap anakku. Tapi jangan jual rumah ibumu selagi ibumu masih duduk di terasnya.",
+   "voice": "id_female_emak"
+  },
+  {
+   "emotion": "explain_calm",
+   "energy": 2,
+   "intent": "Pembeli baik mundur sendiri uang muka tidak usah kembali dua kali lipat",
+   "model": "eleven_multilingual_v2",
+   "pace": "normal",
+   "speaker": "pembeli",
+   "text": "Saya mundur, Pak Hendra. Uang muka tidak usah kembali dua kali lipat.",
+   "voice": "id_male_casual"
+  },
+  {
+   "emotion": "explain_calm",
+   "energy": 2,
+   "intent": "Pembeli sopan menolak keuntungan dari paksaan pamit ke Emak",
+   "model": "eleven_multilingual_v2",
+   "pace": "normal",
+   "speaker": "pembeli",
+   "text": "Kabari saja kalau suatu hari memang dijual. Saya pamit, Bu.",
+   "voice": "id_male_casual"
+  },
+  {
+   "emotion": "rueful",
+   "energy": 4,
+   "intent": "Hendra mengaku uang muka terpakai DP rumahnya perkataan mulia minta maaf ke Emak dan Laras",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "hendra",
+   "text": "[sad] Uang mukanya sudah terpakai buat DP rumahku. Maaf, Mak. Maaf, Ras.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "tender_soft",
+   "energy": 3,
+   "intent": "Laras menawarkan tabungan permak kecilnya buat kembalikan uang muka",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "laras",
+   "text": "Tabungan permakku ada sedikit, Mas. Pakai dulu buat kembalikan uang muka.",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "tender_soft",
+   "energy": 2,
+   "intent": "Hendra pertama kali menerima dari Laras separuh pinjaman adikku aku terima",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "hendra",
+   "text": "Separuh saja. Separuhnya pinjaman dari adikku. Aku terima.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "authority",
+   "energy": 3,
+   "intent": "Pak RT mengumumkan hasil bukan memutuskan kepemilikan tidak ada penjualan tidak ada pengosongan",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "pak_rt",
+   "text": "[whispers] Tidak ada penjualan. Tidak ada pengosongan. Sebelum Emak sendiri yang meminta.",
+   "voice": "id_male_warm"
+  },
+  {
+   "emotion": "curious",
+   "energy": 3,
+   "intent": "CELAH 3 Laras dilema moral penutup season orang tuamu puasa di mana sudah kamu tanya dia mau di mana",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "laras",
+   "text": "Ramadan ini, orang tuamu puasa di mana? Sudah kamu tanya dia mau di mana?",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "amused",
+   "energy": 3,
+   "intent": "Komedi penutup Emak sandal Mint di bawah kursi ibu dari kemarin biar tidak pulang cepat-cepat",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "emak",
+   "text": "Sandalmu di bawah kursi ibu, Hendra. Dari kemarin. Biar kamu tidak pulang cepat-cepat.",
+   "voice": "id_female_emak"
+  },
+  {
+   "emotion": "neutral_narration",
+   "energy": 2,
+   "intent": "Narator fakta penutup tanpa deduksi kardus terakhir dibuka Emak sendiri mukena kembali ke lemari",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "narrator",
+   "text": "Kardus terakhir dibuka Emak sendiri. Mukenanya kembali ke lemari.",
+   "voice": "id_male_doc"
+  }
+ ],
+ "pronounce": {
+  "DP": "de-pe"
+ }
+}

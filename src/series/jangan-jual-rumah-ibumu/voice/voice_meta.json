@@ -1,0 +1,320 @@
+{
+  "engine": "elevenlabs",
+  "model": "eleven_v3",
+  "direction_version": 2,
+  "config_sha": "5ac4910e85ef845f641fc1268072fd961982ff981048f3261c93ac91fd74ff53",
+  "lines_sha": "4ec347539c730eb9a8990c6c2d438a071bb49d26fdcd000352708ff27ba3869d",
+  "generated_at": "2026-12-12T09:17:36.627944+00:00",
+  "pronounced_as": [
+    "[sad] Uang mukanya sudah terpakai buat de-pe rumahku. Maaf, Mak. Maaf, Ras."
+  ],
+  "lines": [
+    {
+      "line": 0,
+      "speaker": "hendra",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_v3",
+      "emotion": "angry",
+      "energy": 4,
+      "pace": "fast",
+      "intent": "HOOK 0-2dtk Hendra berdiri seberang tikar megengan surat kuasa grip Emak kursi tengah halaman",
+      "pause_before": 0.06,
+      "beats": [],
+      "tags": [
+        "shouts"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 1,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 2,
+      "pace": "normal",
+      "intent": "CELAH 1 narator orientasi fakta malam kesepuluh semua datang kardus terakhir belum ditutup",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 2,
+      "speaker": "pak_rt",
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "CELAH 2 Pak RT pengumuman melindungi suara Emak yang bicara bukan sulung bukan bungsu",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 3,
+      "speaker": "bu_wati",
+      "voice": "id_ibu_gosip",
+      "voice_id": "GUayVlRERCW3lAyesWtW",
+      "model": "eleven_v3",
+      "emotion": "explain_calm",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Bu Wati membuka buku posyandu insert meja kecil enam tahun nama pengantar sama Laras",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 4,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "explain_calm",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Laras bukti rumah siap Ramadan atap pegangan kamar mandi ibu-ibu jaga tarawih bukan dokumen",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 5,
+      "speaker": "hendra",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_v3",
+      "emotion": "rueful",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Alasan terakhir Hendra mulai retak di kota lebih aman sudah bayar uang muka",
+      "pause_before": 0.22,
+      "beats": [],
+      "tags": [
+        "sad"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 6,
+      "speaker": "emak",
+      "voice": "id_female_emak",
+      "voice_id": "bJDJ2culDF5curzpPboT",
+      "model": "eleven_v3",
+      "emotion": "elder_wise",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Emak bicara jernih satu kali di depan semua rumah ini rumahku mau puasa di sini Laras menemani",
+      "pause_before": 0.18,
+      "beats": [],
+      "tags": [
+        "whispers"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 7,
+      "speaker": "emak",
+      "voice": "id_female_emak",
+      "voice_id": "bJDJ2culDF5curzpPboT",
+      "model": "eleven_v3",
+      "emotion": "tender_soft",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Kalimat finale Emak tanpa membentak jangan jual rumah ibumu selagi ibumu masih duduk di terasnya",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 8,
+      "speaker": "pembeli",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "model": "eleven_multilingual_v2",
+      "emotion": "explain_calm",
+      "energy": 2,
+      "pace": "normal",
+      "intent": "Pembeli baik mundur sendiri uang muka tidak usah kembali dua kali lipat",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.58,
+        "similarity_boost": 0.78,
+        "style": 0.14,
+        "speed": 1.058,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 9,
+      "speaker": "pembeli",
+      "voice": "id_male_casual",
+      "voice_id": "Bwqn6cc0SdnxwdEP80mf",
+      "model": "eleven_multilingual_v2",
+      "emotion": "explain_calm",
+      "energy": 2,
+      "pace": "normal",
+      "intent": "Pembeli sopan menolak keuntungan dari paksaan pamit ke Emak",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.58,
+        "similarity_boost": 0.78,
+        "style": 0.14,
+        "speed": 1.058,
+        "use_speaker_boost": true
+      }
+    },
+    {
+      "line": 10,
+      "speaker": "hendra",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_v3",
+      "emotion": "rueful",
+      "energy": 4,
+      "pace": "slow",
+      "intent": "Hendra mengaku uang muka terpakai DP rumahnya perkataan mulia minta maaf ke Emak dan Laras",
+      "pause_before": 0.22,
+      "beats": [],
+      "tags": [
+        "sad"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 11,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "tender_soft",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Laras menawarkan tabungan permak kecilnya buat kembalikan uang muka",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 12,
+      "speaker": "hendra",
+      "voice": "id_male",
+      "voice_id": "R86jddkroI9bJwXFfjsr",
+      "model": "eleven_v3",
+      "emotion": "tender_soft",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Hendra pertama kali menerima dari Laras separuh pinjaman adikku aku terima",
+      "pause_before": 0.2,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 13,
+      "speaker": "pak_rt",
+      "voice": "id_male_warm",
+      "voice_id": "uzkxbhFCx9Ni2LANf1zB",
+      "model": "eleven_v3",
+      "emotion": "authority",
+      "energy": 3,
+      "pace": "slow",
+      "intent": "Pak RT mengumumkan hasil bukan memutuskan kepemilikan tidak ada penjualan tidak ada pengosongan",
+      "pause_before": 0.08,
+      "beats": [],
+      "tags": [
+        "whispers"
+      ],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 14,
+      "speaker": "laras",
+      "voice": "id_female_laras",
+      "voice_id": "mbdh5HInFmsjrJvieKX4",
+      "model": "eleven_v3",
+      "emotion": "curious",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "CELAH 3 Laras dilema moral penutup season orang tuamu puasa di mana sudah kamu tanya dia mau di mana",
+      "pause_before": 0.12,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 15,
+      "speaker": "emak",
+      "voice": "id_female_emak",
+      "voice_id": "bJDJ2culDF5curzpPboT",
+      "model": "eleven_v3",
+      "emotion": "amused",
+      "energy": 3,
+      "pace": "normal",
+      "intent": "Komedi penutup Emak sandal Mint di bawah kursi ibu dari kemarin biar tidak pulang cepat-cepat",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    },
+    {
+      "line": 16,
+      "speaker": "narrator",
+      "voice": "id_male_doc",
+      "voice_id": "W8aRyPTvOnlcvcu0uYX3",
+      "model": "eleven_v3",
+      "emotion": "neutral_narration",
+      "energy": 2,
+      "pace": "slow",
+      "intent": "Narator fakta penutup tanpa deduksi kardus terakhir dibuka Emak sendiri mukena kembali ke lemari",
+      "pause_before": 0.1,
+      "beats": [],
+      "tags": [],
+      "settings": {
+        "stability": 0.5
+      }
+    }
+  ]
+}
