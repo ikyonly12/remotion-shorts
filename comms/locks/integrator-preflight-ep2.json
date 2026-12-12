@@ -1,0 +1,10 @@
+{
+  "area": "integrator-preflight-ep2",
+  "owner": "muse",
+  "paths": [
+    "scripts/check_and_render.py"
+  ],
+  "since": "2026-12-12T08:49:44Z",
+  "expires": "2026-12-14T08:49:44Z",
+  "note": "Integrator Ep2: gate idleBreath kenali createMakeHero (hero.ts idleBreath per aktor). Bukan paper."
+}
