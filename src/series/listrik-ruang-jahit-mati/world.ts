@@ -80,8 +80,8 @@ export function createListrikRuangJahitMatiWorld(): StoryWorld {
   defineHeroProp("kardus_keenam", { kind: "prop", shape: "six cardboard boxes stacked west edge", colorHex: "#a87e4e", heightM: 0.9, widthM: 0.55 });
   defineHeroProp("hp_lampu", { kind: "prop", shape: "phone torch light held by Laras over cloth", colorHex: "#fff2c8", heightM: 0.16, widthM: 0.08 });
   defineHeroProp("kain_daster", { kind: "prop", shape: "batik daster cloth on sewing table", colorHex: "#7a4a6a", heightM: 0.04, widthM: 0.48 });
-  defineHeroProp("mukena_emak", { kind: "prop", shape: "folded white mukena on Emak lap while reciting", colorHex: "#f2ead8", heightM: 0.1, widthM: 0.3 });
-  defineHeroProp("kunci_gembok", { kind: "prop", shape: "padlock key ring held by Hendra", colorHex: "#c8a84a", heightM: 0.12, widthM: 0.08 });
+  defineHeroProp("mukena_emak", { kind: "prop", held2d: true, shape: "folded white mukena on Emak lap while reciting", colorHex: "#f2ead8", heightM: 0.1, widthM: 0.3 });
+  defineHeroProp("kunci_gembok", { kind: "prop", held2d: true, shape: "padlock key ring held by Hendra", colorHex: "#c8a84a", heightM: 0.12, widthM: 0.08 });
   defineHeroProp("sandal_mint", { kind: "sandal", shape: "blue Mint rubber flip-flops", colorHex: "#1c5fa8", heightM: 0.03, widthM: 0.24 });
 
   const sky = createSkyRig(root, { shadowRange: 28, withClouds: true });
@@ -130,7 +130,7 @@ export function createListrikRuangJahitMatiWorld(): StoryWorld {
   }
   set.add(daunGrup);
   const gembok = new THREE.Group(); gembok.name = "gembok_gudang";
-  const gBody = boxMesh(0.14, 0.12, 0.06, metalMat("gembok", "#c8a84a"), "gembok_gudang");
+  const gBody = boxMesh(0.14, 0.12, 0.06, metalMat("gembok", "#c8a84a"), "gembok_body");
   gBody.position.set(POS.gembok[0], POS.gembok[1], POS.gembok[2]); gembok.add(gBody);
   const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.012, 8, 16, Math.PI), metalMat("gembok_besi", "#8a929a"));
   shackle.name = "gembok_gudang_shackle";
@@ -140,7 +140,7 @@ export function createListrikRuangJahitMatiWorld(): StoryWorld {
   set.add(gembok);
   // Token listrik support dinding belakang, layar mati gelap + kabel
   const token = new THREE.Group(); token.name = "token_listrik";
-  const tBody = boxMesh(0.22, 0.26, 0.08, enamelMat("token", "#d8d4c8", "#8a8578"), "token_listrik");
+  const tBody = boxMesh(0.22, 0.26, 0.08, enamelMat("token", "#d8d4c8", "#8a8578"), "token_body");
   tBody.position.set(POS.token[0], POS.token[1], POS.token[2]); token.add(tBody);
   const tScreen = boxMesh(0.14, 0.07, 0.02, metalMat("token_layar", "#22262c"), "token_layar_mati");
   tScreen.position.set(POS.token[0], POS.token[1] + 0.04, -1.63); token.add(tScreen);
@@ -173,7 +173,7 @@ export function createListrikRuangJahitMatiWorld(): StoryWorld {
   });
   meja.group.name = "meja_jahit"; set.add(meja.group);
   const mesin = new THREE.Group(); mesin.name = "mesin_jahit";
-  const mBase = boxMesh(0.56, 0.07, 0.36, metalMat("mesin_base", "#3a3f46"), "mesin_jahit");
+  const mBase = boxMesh(0.56, 0.07, 0.36, metalMat("mesin_base", "#3a3f46"), "mesin_base");
   mBase.position.set(POS.mesin[0], 0.78 + 0.035, POS.mesin[2]); mesin.add(mBase);
   const mArm = boxMesh(0.5, 0.11, 0.16, metalMat("mesin_arm", "#2e3238"), "mesin_jahit_arm");
   mArm.position.set(POS.mesin[0], 1.02, POS.mesin[2]); mesin.add(mArm);
@@ -194,7 +194,7 @@ export function createListrikRuangJahitMatiWorld(): StoryWorld {
   kain.position.set(POS.kain[0], 0.78 + 0.0175, POS.kain[2]); kain.rotation.y = 0.06; set.add(kain);
   // HP SUPPORT meja topY 0,78 layar menyala (sebelum grip lampu)
   const hpMeja = new THREE.Group(); hpMeja.name = "hp_lampu";
-  const hpBody = boxMesh(0.09, 0.018, 0.17, metalMat("hp_body", "#22262c"), "hp_lampu");
+  const hpBody = boxMesh(0.09, 0.018, 0.17, metalMat("hp_body", "#22262c"), "hp_body");
   hpBody.position.set(POS.hpMeja[0], 0.78 + 0.009, POS.hpMeja[2]); hpBody.rotation.y = -0.3; hpMeja.add(hpBody);
   const hpScreen = boxMesh(0.075, 0.006, 0.15, enamelMat("hp_layar", "#fff2c8", "#e8c84a"), "hp_layar");
   hpScreen.position.set(POS.hpMeja[0], 0.78 + 0.02, POS.hpMeja[2]); hpScreen.rotation.y = -0.3; hpMeja.add(hpScreen);
@@ -217,7 +217,7 @@ export function createListrikRuangJahitMatiWorld(): StoryWorld {
   // Ember bocor SUPPORT lantai + air + tetesan atap ke mulut ember
   const ember = new THREE.Group(); ember.name = "ember_bocor";
   const eBody = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.32, 18, 1, true), enamelMat("ember", "#3a6a8a", "#24465c"));
-  eBody.name = "ember_bocor"; eBody.position.y = 0.16; eBody.castShadow = true; ember.add(eBody);
+  eBody.name = "ember_body"; eBody.position.y = 0.16; eBody.castShadow = true; ember.add(eBody);
   const eBottom = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.02, 18), enamelMat("ember_dasar", "#2e546e", "#1c3648"));
   eBottom.position.y = 0.01; ember.add(eBottom);
   const eWater = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.015, 18), enamelMat("air_ember", "#7ab8d8", "#4a7a9a"));
@@ -247,7 +247,8 @@ export function createListrikRuangJahitMatiWorld(): StoryWorld {
     createKardus({ id: "kardus_5", x: -2.85, z: -0.55, stackLevel: 1, matKardus: kardusMat(), matLakban: lakbanMat() }),
     createKardus({ id: "kardus_6", x: -2.85, z: 0.1, stackLevel: 1, matKardus: kardusMat(), matLakban: lakbanMat() }),
   ];
-  kardusList.forEach((k) => set.add(k.group));
+  const kardusKeenam = new THREE.Group(); kardusKeenam.name = "kardus_keenam";
+  kardusList.forEach((k) => kardusKeenam.add(k.group)); set.add(kardusKeenam);
   // Rak kain timur + gulungan kain bertekstur
   const rak = new THREE.Group(); rak.name = "rak_kain";
   for (const lx of [2.88, 3.22]) for (const lz of [-0.35, 0.75]) {
@@ -359,6 +360,11 @@ export function createListrikRuangJahitMatiWorld(): StoryWorld {
     kursiEmak.group.visible = true;
     meja.group.visible = true;
     mesin.visible = true;
+    ember.visible = true;
+    gembok.visible = true;
+    token.visible = true;
+    kain.visible = true;
+    kardusKeenam.visible = true;
     kardusList.forEach((k) => { k.group.visible = true; });
 
     const lightAngle = cardLightAngle(sunDir, new THREE.Vector3());

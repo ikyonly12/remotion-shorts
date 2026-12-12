@@ -21,7 +21,7 @@ export const LOCATIONS: LocationBible[] = [
       { id: "gembok_gudang", role: "hero", kind: "prop", x: POS.gembok[0], y: 1.05, z: POS.gembok[2], radius: 0.08, height: 0.16, explicitColor: "#c8a84a", shots: "always" },
       { id: "token_listrik", role: "hero", kind: "prop", x: POS.token[0], y: 1.55, z: POS.token[2], radius: 0.12, height: 0.26, explicitColor: "#d8d4c8", shots: "always" },
       { id: "kardus_keenam", role: "hero", kind: "prop", x: POS.kardus[0], y: 0, z: POS.kardus[2], radius: 0.4, height: 0.9, explicitColor: "#a87e4e", shots: "always" },
-      { id: "hp_lampu", role: "hero", kind: "prop", x: POS.hpMeja[0], y: 0.78, z: POS.hpMeja[2], radius: 0.08, height: 0.16, explicitColor: "#fff2c8", support: { relation: "on-top-of", targetId: "meja_jahit" }, shots: "always" },
+      { id: "hp_lampu", role: "hero", kind: "prop", x: POS.hpMeja[0], y: 0.78, z: POS.hpMeja[2], radius: 0.08, height: 0.16, explicitColor: "#fff2c8", support: { relation: "on-top-of", targetId: "meja_jahit" }, shots: "<=16" },
       { id: "kain_daster", role: "hero", kind: "prop", x: POS.kain[0], y: 0.78, z: 0.48, radius: 0.02, height: 0.04, explicitColor: "#7a4a6a", support: { relation: "on-top-of", targetId: "meja_jahit" }, shots: "always" },
       { id: "mukena_emak", role: "hero", kind: "prop", x: POS.emak[0], y: 0.62, z: POS.emak[2], radius: 0.16, height: 0.1, explicitColor: "#f2ead8", shots: "always" },
       { id: "kunci_gembok", role: "hero", kind: "prop", x: POS.hendra[0], y: 1.0, z: POS.hendra[2], radius: 0.06, height: 0.12, explicitColor: "#c8a84a", shots: "always" },

@@ -90,8 +90,8 @@ export function createCapJempolYangDitolakWorld(): StoryWorld {
   defineHeroProp("meja_posyandu", { kind: "prop", shape: "posyandu table top 0.75", colorHex: "#7a5a3a", heightM: 0.75, widthM: 1.4 });
   defineHeroProp("kursi_emak", { kind: "prop", shape: "rattan chair seat 0.45 posyandu", colorHex: "#a8825a", heightM: 0.95, widthM: 0.72 });
   defineHeroProp("kardus_kelima", { kind: "prop", shape: "five cardboard boxes stacked at east edge", colorHex: "#b98d5a", heightM: 1.35, widthM: 0.55 });
-  defineHeroProp("tas_emak", { kind: "prop", shape: "brown bag held by Laras", colorHex: "#8a6238", heightM: 0.3, widthM: 0.3 });
-  defineHeroProp("jempol_bertinta", { kind: "prop", shape: "Emak thumb with blue ink raised proudly", colorHex: "#2a3a8a", heightM: 0.09, widthM: 0.05 });
+  defineHeroProp("tas_emak", { kind: "prop", held2d: true, shape: "brown bag held by Laras", colorHex: "#8a6238", heightM: 0.3, widthM: 0.3 });
+  defineHeroProp("jempol_bertinta", { kind: "prop", held2d: true, shape: "Emak thumb with blue ink raised proudly", colorHex: "#2a3a8a", heightM: 0.09, widthM: 0.05 });
   defineHeroProp("sandal_mint", { kind: "sandal", shape: "blue Mint rubber flip-flops", colorHex: "#1c5fa8", heightM: 0.03, widthM: 0.24 });
 
   const sky = createSkyRig(root, { shadowRange: 28, withClouds: true });

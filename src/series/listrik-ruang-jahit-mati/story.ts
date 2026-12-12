@@ -59,6 +59,8 @@ export const PENETRATION_ALLOW = [
   { a: "kursi_emak_seat", b: "floor", reason: "Seat kursi sit_chair ditopang 4 kaki kursi createKursiTeras core (seatTop 0,45), gate ground tidak membaca kaki satu grup" },
   { a: "papan_gudang", b: "floor", reason: "Papan melintang menempel daun pintu gudang tertutup (support daun pintu, grup daun_pintu_gudang), bukan melayang bebas" },
   { a: "rak_kain", b: "floor", reason: "Shelf rak kain ditopang 4 kaki rak_kain_kaki sampai lantai dalam grup rak_kain, gate ground tidak membaca kaki satu grup" },
+  { a: "kain_keranjang", b: "floor", reason: "Bola kain di dalam keranjang_kain (support keranjang top 0,34), gate ground tidak membaca support keranjang" },
+  { a: "daun_pot", b: "floor", reason: "Daun tanaman di dalam pot_tanaman (support pot top 0,32), gate ground tidak membaca support pot" },
 ];
 
 // 27 shot mean 2,82 dtk retime words.json riil. Peta line: S1-2 L1,
@@ -70,8 +72,8 @@ export const SHOTS: Ep6Shot[] = [
   { id: 2, a: 70, b: 130, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "hendra", size: "mcu", angleDeg: 40, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
   { id: 3, a: 130, b: 210, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "ruang", size: "wide", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
   { id: 4, a: 210, b: 290, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "laras", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 5, a: 290, b: 340, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "mesin", size: "macro", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 6, a: 340, b: 420, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "hendra", size: "mcu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
+  { id: 5, a: 290, b: 340, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "mesin", size: "macro", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 6, a: 340, b: 420, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "hendra", size: "mcu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "cut" },
   { id: 7, a: 420, b: 475, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "gembok", size: "macro", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
   { id: 8, a: 475, b: 575, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "emak", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
   { id: 9, a: 575, b: 650, teleport: false, light: "night", scene: "ruang_jahit_malam_hujan", subject: "laras", size: "cu", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
@@ -99,7 +101,9 @@ export const DOF_STOPS: DofStop[] = SHOTS.map((s) => ({
   f: s.a,
   cInf: s.size === "macro" ? 7 : s.size === "wide" ? 10 : 9,
   focus: () =>
-    s.subject === "emak"
+    s.size === "wide"
+      ? [-0.1, 0.95, 0.2]
+      : s.subject === "emak"
       ? [POS.emak[0], 1.15, POS.emak[2]]
       : s.subject === "laras"
         ? [POS.laras[0], 1.15, POS.laras[2]]
