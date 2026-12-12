@@ -1,0 +1,13 @@
+{
+  "area": "paper-media-tale",
+  "owner": "claude",
+  "paths": [
+    "scripts/qa_paper_media.py",
+    "config/paper_quality_tale.json",
+    "config/paper_quality.json",
+    "docs/style_lab/paperworld/travel/ref_bench_nicomeetssiren.json"
+  ],
+  "since": "2026-12-12T14:18:02Z",
+  "expires": "2026-12-14T14:18:02Z",
+  "note": "T-C media bench = Nicomeetssiren (user 2026-12-12)"
+}
