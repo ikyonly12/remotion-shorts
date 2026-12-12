@@ -19,6 +19,8 @@ import sceneCJson from "./scene_c.json";
 import { animate, applyPaperMotion, stepped } from "../../core/paperMotion";
 import { createFixtureBWorld } from "./fixtureB";
 import { createBoardWorld, BOARD_KINDS, type BoardKind } from "./boards";
+import { createTaleWorld } from "../../core/paperTale";
+import { TALES } from "./tales";
 
 type V3 = [number, number, number];
 type CastRow = { who: string; pos: number[]; yaw: number; mode: string; mouth?: string; talking?: boolean; armR?: number };
@@ -320,6 +322,12 @@ function buildInterior(kit: PaperKit) {
 }
 
 export function createPaperLabWorld(look: PaperLook, fixture = "A", palette = "model"): World {
+  // T-C: a tale stage (src/lab/paperworld/tales/<id>/tale.json, engine src/core/paperTale.ts)
+  if (fixture.startsWith("tale:")) {
+    const tale = TALES[fixture.slice(5)];
+    if (!tale) throw new Error(`[PAPER_FIXTURE_UNKNOWN] tale "${fixture.slice(5)}" (${Object.keys(TALES).join(" | ")})`);
+    return createTaleWorld(look, tale);
+  }
   if (fixture === "B" || fixture === "C") return createFixtureBWorld(look, PAPER_LAB_SCENES[fixture] as never, palette);
   if ((BOARD_KINDS as readonly string[]).includes(fixture)) return createBoardWorld(look, fixture as BoardKind);   // library review boards
   if (fixture !== "A") throw new Error(`[PAPER_FIXTURE_UNKNOWN] "${fixture}" (A | B | C | ${BOARD_KINDS.join(" | ")})`);
@@ -440,7 +448,7 @@ const Inner: React.FC<{ look: PaperLook; fixture: string; palette: string }> = (
   return <primitive object={world.root} dispose={null} />;
 };
 
-export type PaperLabProps = { look?: DeepPartial<PaperLook>; variant?: string; fixture?: "A" | "B" | "C" | BoardKind; palette?: "model" | "alt" | "t012" };
+export type PaperLabProps = { look?: DeepPartial<PaperLook>; variant?: string; fixture?: "A" | "B" | "C" | BoardKind | `tale:${string}`; palette?: "model" | "alt" | "t012" };
 
 export const PaperLabFixture: React.FC<PaperLabProps> = ({ look: override, fixture = "A", palette = "model" }) => {
   const look = useMemo(() => resolvePaperLook(override), [override]);

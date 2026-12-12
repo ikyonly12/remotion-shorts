@@ -78,7 +78,7 @@ export const PLAN_JOINTS: Record<PlanId, string[]> = {
 };
 /** Style options each builder knows (an option outside these fails [PAPER_CHAR_SCHEMA]). */
 export const PLAN_OPTIONS: Record<string, string[]> = {
-  hair: ["bob", "braid", "ponytail", "short"], hat: ["pilot", "ikat", "none"], bottom_kind: ["pants", "sarong"],
+  hair: ["bob", "braid", "ponytail", "short"], hat: ["pilot", "ikat", "kerudung", "peci", "none"], bottom_kind: ["pants", "sarong"],
   ears: ["long", "round"], wear: ["scarf", "vest", "blangkon", "none"], neck: ["long", "short"],
 };
 /** keys a variant patch may add beyond the base (optional features of a plan) */
@@ -425,8 +425,15 @@ function buildBiped(ctx: Ctx, root: THREE.Group) {
     for (const s of [-1, 1]) addAt(ctx, head, card(ctx, roundRect(0.07 * ctx.k, 0.16 * ctx.k, 0.03 * ctx.k, 0, -0.16 * ctx.k), T * 2.2, c.hat), s * (R + 0.008), 1.3 * R, 0.006);
     for (const s of [-1, 1]) addAt(ctx, head, card(ctx, circle(0.05 * ctx.k), T * 1.2, c.goggles), s * 0.075, 1.84 * R, 0.07);
     addAt(ctx, head, card(ctx, roundRect(0.3 * ctx.k, 0.025 * ctx.k, 0.01 * ctx.k), T * 0.8, shade(c.hat, 0.7)), 0, 1.84 * R - 0.012, 0.065);
+  } else if (hat === "kerudung") {
+    // a head cloth (Minang selendang / kerudung): a drape behind the head to the shoulders, a band framing the face
+    // from the crown, two tails falling past the chin. It replaces the hair as the woman's cue (PAPER_GENDER_CUE).
+    addAt(ctx, head, card(ctx, ellipse((R + 0.09) * ctx.k, (R + 0.17) * ctx.k, 0, (R - 0.1) * ctx.k), T * 0.8, c.hat), 0, 0, -0.08);
+    addAt(ctx, head, card(ctx, ellipse((R + 0.035) * ctx.k, 0.52 * R * ctx.k, 0, 1.84 * R * ctx.k), T * 2.6, c.hat), 0, 0, 0.008);
+    for (const s of [-1, 1]) addAt(ctx, head, card(ctx, roundRect(0.1 * ctx.k, 0.46 * ctx.k, 0.045 * ctx.k, 0, -0.46 * ctx.k), T * 2.2, s < 0 ? c.hat : shade(c.hat, 0.85)), s * (R + 0.012), 1.4 * R, 0.006);
   } else {
     fringe();
+    if (hat === "peci") addAt(ctx, head, card(ctx, roundRect((2 * R - 0.02) * ctx.k, 0.5 * R * ctx.k, 0.012 * ctx.k, 0, 1.72 * R * ctx.k), T * 2.8, c.hat), 0, 0, 0.012);
     if (hat === "ikat") {
       addAt(ctx, head, card(ctx, roundRect((2 * R + 0.03) * ctx.k, 0.2 * R * ctx.k, 0.02 * ctx.k, 0, 1.47 * R * ctx.k), T * 2.8, c.accent), 0, 0, 0.01);
       for (const s of [0.6, 1]) { const t = addAt(ctx, head, card(ctx, roundRect(0.05 * ctx.k, 0.16 * ctx.k, 0.02 * ctx.k, 0, -0.16 * ctx.k), T, c.accent), R + 0.02, 1.55 * R, 0.004); t.rotation.z = 0.25 * s; }
@@ -765,7 +772,7 @@ export function validateCast(doc: CastDoc = CAST): CastIssue[] {
       for (const k of ["skin", "cheek", "iris", "brow", "mouth"]) if (!spec.colors[k]) bad("PAPER_CHAR_SCHEMA", `${where}.colors.${k}`, "the printed face needs this colour");
       for (const [k, opts] of Object.entries(PLAN_OPTIONS)) { const v = (spec as Record<string, unknown>)[k]; if (v !== undefined && !opts.includes(v as string)) bad("PAPER_CHAR_SCHEMA", `${where}.${k}`, `"${v}" not in ${opts.join("|")}`); }
       for (const k of ["motif", "bottom_motif"] as const) { const mo = spec[k]; if (mo && !MOTIFS.motifs[mo]) bad("PAPER_CHAR_SCHEMA", `${where}.${k}`, `unknown motif "${mo}" (config/paper_motifs.json)`); }
-      if (def.plan === "biped" && def.gender === "f" && !["bob", "braid", "ponytail"].includes(spec.hair ?? "")) bad("PAPER_GENDER_CUE", where, "a girl needs a visible cue: hair bob | braid | ponytail (T011: a short cut read as a boy)");
+      if (def.plan === "biped" && def.gender === "f" && !["bob", "braid", "ponytail"].includes(spec.hair ?? "") && spec.hat !== "kerudung") bad("PAPER_GENDER_CUE", where, "a girl / woman needs a visible cue: hair bob | braid | ponytail or a kerudung (T011: a short cut read as a boy)");
       if (!(spec.height > 0)) bad("PAPER_CHAR_SCHEMA", `${where}.height`, "must be > 0");
     };
     checkSpec(def.base, `${w}.base`);
