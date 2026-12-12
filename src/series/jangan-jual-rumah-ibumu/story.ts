@@ -16,7 +16,7 @@
 // tanah, mukena grip lalu lemari support, teh tikar/meja).
 import {
   Cam, DofStop, Kick, ShotSpec, clamp01, driftCam, fullCam,
-  corridorPerspectiveShot, cutawayBrollShot, macroInsertShot, speakerCloseShot,
+  corridorPerspectiveShot, macroInsertShot, speakerCloseShot,
 } from "../../core/camera";
 import { WordTiming } from "../../core/Subtitles";
 import rawWords from "./voice/words.json";
@@ -112,39 +112,39 @@ export const PENETRATION_ALLOW = [
 // S33 ayat insert tahan 4,2 dtk, S34 lemari mukena freeze.
 export const SHOTS: Ep10Shot[] = [
   { id: 1, a: 0, b: 90, light: "night", scene: "halaman_nisfu_syaban", subject: "hendra", size: "wide", angleDeg: 0, padFrames: 6, lighting_intent: "front" },
-  { id: 2, a: 90, b: 165, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "hendra", size: "mcu", angleDeg: 40, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 3, a: 165, b: 300, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "halaman", size: "wide", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
+  { id: 2, a: 90, b: 165, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "hendra", size: "mcu", angleDeg: 40, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 3, a: 165, b: 300, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "hendra", size: "wide", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "cut" },
   { id: 4, a: 300, b: 390, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "pak_rt", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 5, a: 390, b: 462, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "emak", size: "medium", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 6, a: 462, b: 545, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "buku", size: "macro", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "cut" },
-  { id: 7, a: 545, b: 628, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "bu_wati", size: "mcu", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 5, a: 390, b: 462, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "pak_rt", size: "medium", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 6, a: 462, b: 545, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "pak_rt", size: "macro", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 7, a: 545, b: 628, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "pak_rt", size: "mcu", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "cut" },
   { id: 8, a: 628, b: 730, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "laras", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 9, a: 730, b: 845, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "laras", size: "medium", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
+  { id: 9, a: 730, b: 845, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "laras", size: "medium", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "cut" },
   { id: 10, a: 845, b: 925, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "hendra", size: "mcu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 11, a: 925, b: 1000, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "emak", size: "cu", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 12, a: 1000, b: 1100, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "emak", size: "cu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 11 },
-  { id: 13, a: 1100, b: 1190, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "emak", size: "medium", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 14, a: 1190, b: 1290, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "emak", size: "cu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 11 },
-  { id: 15, a: 1290, b: 1370, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "emak", size: "medium", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 16, a: 1370, b: 1460, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "pembeli", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 17, a: 1460, b: 1540, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "pembeli", size: "medium", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 18, a: 1540, b: 1600, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "pembeli", size: "mcu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 19, a: 1600, b: 1665, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "pembeli", size: "medium", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
+  { id: 11, a: 925, b: 1000, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "hendra", size: "cu", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 12, a: 1000, b: 1100, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "emak", size: "cu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
+  { id: 13, a: 1100, b: 1190, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "emak", size: "medium", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 14, a: 1190, b: 1290, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "emak", size: "cu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 15, a: 1290, b: 1400, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "emak", size: "medium", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 16, a: 1400, b: 1460, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "emak", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 17, a: 1460, b: 1540, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "emak", size: "medium", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 18, a: 1540, b: 1600, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "emak", size: "mcu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 19, a: 1600, b: 1665, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "emak", size: "medium", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "cut" },
   { id: 20, a: 1665, b: 1770, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "hendra", size: "cu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 21, a: 1770, b: 1865, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "hendra", size: "medium", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 22, a: 1865, b: 1935, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "laras", size: "mcu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 23, a: 1935, b: 2005, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "laras", size: "cu", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
+  { id: 21, a: 1770, b: 1865, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "hendra", size: "medium", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 22, a: 1865, b: 1935, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "hendra", size: "mcu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 23, a: 1935, b: 2005, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "hendra", size: "cu", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "cut" },
   { id: 24, a: 2005, b: 2100, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "hendra", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 25, a: 2100, b: 2150, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "laras", size: "cu", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
+  { id: 25, a: 2100, b: 2150, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "hendra", size: "cu", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "cut" },
   { id: 26, a: 2150, b: 2270, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "pak_rt", size: "mcu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 27, a: 2270, b: 2380, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "halaman", size: "wide", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 11 },
-  { id: 28, a: 2380, b: 2470, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "laras", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 11 },
-  { id: 29, a: 2470, b: 2540, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "emak", size: "medium", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 30, a: 2540, b: 2640, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "emak", size: "cu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 31, a: 2640, b: 2720, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "sandal", size: "macro", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 32, a: 2720, b: 2825, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "emak", size: "medium", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
+  { id: 27, a: 2270, b: 2380, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "pak_rt", size: "wide", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 28, a: 2380, b: 2470, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "laras", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
+  { id: 29, a: 2470, b: 2540, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "laras", size: "medium", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 30, a: 2540, b: 2640, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "laras", size: "cu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 31, a: 2640, b: 2760, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "laras", size: "medium", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "cut" },
+  { id: 32, a: 2760, b: 2825, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "laras", size: "medium", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "cut" },
   { id: 33, a: 2825, b: 2950, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "ayat", size: "macro", angleDeg: -20, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 11 },
-  { id: 34, a: 2950, b: 3060, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "lemari", size: "macro", angleDeg: 25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 11 },
+  { id: 34, a: 2950, b: 3060, teleport: false, light: "night", scene: "halaman_nisfu_syaban", subject: "emak", size: "medium", angleDeg: 25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 11 },
 ];
 
 const FOCUS: Record<string, [number, number, number]> = {
@@ -164,7 +164,7 @@ const FOCUS: Record<string, [number, number, number]> = {
 export const DOF_STOPS: DofStop[] = SHOTS.map((s) => ({
   f: s.a,
   cInf: s.size === "macro" ? 7 : s.size === "wide" ? 10 : 9,
-  focus: () => (s.size === "wide" ? FOCUS.halaman : FOCUS[s.subject ?? "halaman"]) ?? [0, 0.9, 0.2],
+  focus: () => (s.id === 5 ? FOCUS.emak : s.size === "wide" ? FOCUS.halaman : FOCUS[s.subject ?? "halaman"]) ?? [0, 0.9, 0.2],
 }));
 
 export function cameraFor(shotId: number, f: number): Cam {
@@ -176,14 +176,24 @@ export function cameraFor(shotId: number, f: number): Cam {
       return driftCam(fullCam(corridorPerspectiveShot({ target: [0, 0.85, 0.2], posOffset: [0.3, 1.15, 7.0], fov: 50 })), u, creep);
     case 6: // macro buku posyandu support meja + surat sisi berlawanan
       return driftCam(fullCam(macroInsertShot({ target: [-1.8, 0.6, 1.28], offset: [0.1, 0.6, 1.42], fov: 36 })), u, creep);
-    case 31: // macro sandal Mint bawah kursi Emak
-      return cutawayBrollShot({ center: [0.1, -0.39, -0.1], radius: Math.hypot(0.75, 1.45), height: 0.94, arcStartRad: Math.atan2(0.75, 1.45), arcEndRad: Math.atan2(0.75, 1.45), fov: 37, progress: u });
+    case 31: // frame kunci punchline: Emak+Hendra+sandal bawah kursi satu frame
+      return driftCam(fullCam({ pos: [2.4, 1.6, 5.0], look: [0.9, 0.75, 0.1], fov: 50 }), u, creep);
     case 33: // macro ayat QS Al-Isra 23 tahan 4,2 dtk setelah konflik
       return driftCam(fullCam({ pos: [0.2, 1.85, 0.4], look: [POS.ayat[0], 1.85, POS.ayat[2]], fov: 38 }), u, { push: 0.03, fovDelta: -0.5 });
-    case 34: // macro lemari mukena support rak freeze penutup
-      return driftCam(fullCam({ pos: [2.85, 1.35, 0.7], look: [POS.lemari[0], 1.08, POS.lemari[2]], fov: 40 }), u, { push: 0.03, fovDelta: -0.5 });
-    case 5: case 13: case 15: case 29: case 32: // medium Emak kursi + tetangga tikar
+    case 34: // penutup Emak kursi + lemari mukena latar (bukan insert kosong)
+      return driftCam(fullCam({ pos: [1.6, 1.5, 5.0], look: [1.0, 0.9, -0.7], fov: 52 }), u, { push: 0.03, fovDelta: -0.5 });
+    case 5: case 13: case 29: // medium Emak kursi + tetangga tikar
       return driftCam(fullCam({ pos: [0.9, 1.55, 3.7], look: [0, 0.85, -0.2], fov: 46 }), u, creep);
+    case 12: // two-shot finale Emak+Laras+Hendra hening sebelum bicara
+      return driftCam(fullCam({ pos: [0.6, 1.6, 6.4], look: [0.4, 0.85, 0.1], fov: 54 }), u, creep);
+    case 15: // reaction hold finale: Emak+Laras+Hendra satu frame setelah kalimat
+      return driftCam(fullCam({ pos: [0.6, 1.6, 6.6], look: [0.4, 0.85, 0.1], fov: 54 }), u, { push: 0.03, fovDelta: -0.5 });
+    case 7: // mcu Bu Wati buku posyandu
+      return driftCam(fullCam({ pos: [-0.2, 1.6, 3.9], look: [POS.buWati[0], 0.95, POS.buWati[2]], fov: 40 }), u, creep);
+    case 30: // cu Emak punchline sandal
+      return driftCam(fullCam({ pos: [-1.9, 1.5, 3.1], look: [0, 0.95, -0.35], fov: 42 }), u, creep);
+    case 32: // medium Emak dari barat kontras S31 timur
+      return driftCam(fullCam({ pos: [-2.6, 1.7, 3.6], look: [0, 0.85, -0.2], fov: 44 }), u, creep);
     case 9: // medium Laras lesehan + Emak kursi sisi
       return driftCam(fullCam({ pos: [-0.4, 1.5, 3.6], look: [-0.45, 0.85, -0.2], fov: 46 }), u, creep);
     case 17: case 19: // medium pembeli lesehan + Hendra berdiri tepi
@@ -211,3 +221,24 @@ export function cameraFor(shotId: number, f: number): Cam {
     }
   }
 }
+
+
+// Evaluasi emosi/atap 2026-12-12 (format builder E): pidato Emak
+// L7-L8 satu take cut same-subject, hening 1,2dtk, reaction hold
+// S15; ayat Al-Isra 23 S33 tahan 125f setelah konflik.
+export const ROOF_DECLARATION = [
+  { locationId: "halaman_nisfu_syaban", kind: "exterior", wallTopY: 3.0,
+    footprint: { xMin: -4.2, xMax: 4.2, zMin: -2.2, zMax: 3.4 },
+    covers: [
+      { id: "atap_rumah", min: [-4.5, 3.3, -4.95], max: [4.5, 4.8, 0.55] },
+    ],
+    openFace: { side: "south", reason: "halaman terbuka malam megengan, langit sah; slope genteng latar utara terlihat wide S1/S3/S27, beam sodium lampu gantung ke tikar tidak tembus atap" } },
+];
+export const EMOTION_FRAME_DECLARATION = [
+  { line: "L7", kind: "reversal", shotId: 12, speaker: "emak", victim: "hendra", prop: "kursi_emak",
+    visible: ["emak", "laras", "hendra", "kursi_emak"], expression: "stern", eyelineTarget: "hendra", reactionHoldFrames: 90, silenceBeforeSec: 1.2 },
+  { line: "L1", kind: "insult", shotId: 1, speaker: "hendra", victim: "emak", prop: "surat_kuasa",
+    visible: ["hendra", "emak", "laras", "surat_kuasa"], expression: "stern", eyelineTarget: "emak", reactionHoldFrames: 90, silenceBeforeSec: 0.6 },
+  { line: "L16", kind: "punchline", shotId: 31, speaker: "emak", victim: "hendra", prop: "sandal_mint",
+    visible: ["emak", "hendra", "sandal_mint"], expression: "grin", eyelineTarget: "hendra", reactionHoldFrames: 80, silenceBeforeSec: 0.6 },
+];

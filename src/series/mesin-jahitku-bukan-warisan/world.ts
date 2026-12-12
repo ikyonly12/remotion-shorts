@@ -151,8 +151,8 @@ export function createMesinJahitkuBukanWarisanWorld(): StoryWorld {
   kmBarat.position.set(-5.125, 1.1, 2.0375); set.add(kmBarat);
   const kmBelakang = boxMesh(1.8, 2.2, 0.15, plasterMat("km_belakang", "#c4d8cc"), "dinding_kamar_mandi_belakang");
   kmBelakang.position.set(-4.3, 1.1, 1.4); set.add(kmBelakang);
-  const kmAtap = boxMesh(2.0, 0.07, 1.5, roofMat(), "atap_kamar_mandi");
-  kmAtap.position.set(-4.3, 2.32, 2.0); kmAtap.rotation.x = 0.18; set.add(kmAtap);
+  const kmAtap = boxMesh(1.7, 0.07, 1.5, roofMat(), "atap_kamar_mandi");
+  kmAtap.position.set(-4.45, 2.32, 2.0); kmAtap.rotation.x = 0.18; set.add(kmAtap);
   const pegangan = new THREE.Group(); pegangan.name = "pegangan_bambu";
   const pegBar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.6, 10), bambooMat("pegangan"));
   pegBar.name = "pegangan_bar"; pegBar.rotation.x = Math.PI / 2;
@@ -334,21 +334,21 @@ export function createMesinJahitkuBukanWarisanWorld(): StoryWorld {
     // LIP WIRING: mouthOverride + lip.key cache key di createMakeHero
     // bersama (hero.ts) — delegasi lip: di bawah per aktor.
     const gangScene = [3, 7, 8, 9, 10, 11, 12, 13, 14].includes(shotId);
-    const mesinScene = [1, 2, 4, 5, 6, 15, 16, 17, 18, 19, 20, 22, 23].includes(shotId);
+    const mesinScene = [1, 2, 4, 5, 6, 7, 15, 16, 17, 18, 19, 20, 22, 23].includes(shotId);
     const akhirScene = shotId >= 21;
     // Hendra grip dua tangan sisi mesin di meja (pose two_hand_hold,
     // mesin 3D support meja — bukan held 3D melayang)
     if (mesinScene || akhirScene) actors.push(mk("hendra", POS.hendra[0], POS.hendra[2], OUTFIT_HENDRA, {
-      steps: [{ afterSec: 0, pose: akhirScene ? "idle" : "two_hand_hold", expr: shotId <= 6 || shotId >= 22 ? "stern" : "neutral" }],
+      steps: [{ afterSec: 0, pose: akhirScene ? "idle" : "two_hand_hold", expr: shotId <= 6 || shotId >= 22 ? "stern" : shotId >= 15 ? "nervous" : "neutral" }],
       prop: null, propHand: "right",
-      lip: lipSyncAt(t, WORDS, "hendra"), facing: "front",
+      lip: lipSyncAt(t, WORDS, "hendra"), facing: "front", look: -0.7, // eyeline ke Laras, bukan kamera
       mode: "stand", y: 0, groundY: 0, scale: 1,
     }));
     // Laras halangi mesin jarak 0,95; gang scene nampan grip dua tangan
     if (mesinScene || akhirScene) actors.push(mk("laras", POS.laras[0], POS.laras[2], OUTFIT_LARAS, {
-      steps: [{ afterSec: 0, pose: shotId === 18 ? "arms_crossed" : "idle", expr: shotId === 4 || shotId === 18 ? "pained" : "nervous" }],
+      steps: [{ afterSec: 0, pose: shotId === 18 ? "arms_crossed" : "idle", expr: shotId === 4 || shotId === 5 || shotId === 18 || shotId === 19 ? "stern" : "nervous" }],
       prop: null, propHand: "left",
-      lip: lipSyncAt(t, WORDS, "laras"), facing: "front",
+      lip: lipSyncAt(t, WORDS, "laras"), facing: "front", look: 0.7, // eyeline ke Hendra
       mode: "stand", y: 0, groundY: 0, scale: 0.92,
     }));
     if (gangScene) actors.push(mk("laras", POS.laras_nampan[0], POS.laras_nampan[2], OUTFIT_LARAS, {
@@ -361,7 +361,7 @@ export function createMesinJahitkuBukanWarisanWorld(): StoryWorld {
     if ([1, 15, 16, 17].includes(shotId) || akhirScene) actors.push(mk("nadia", POS.nadia[0], POS.nadia[2], OUTFIT_NADIA, {
       steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
       prop: akhirScene ? null : (GORENGAN_PROP as never), propHand: "right",
-      lip: lipSyncAt(t, WORDS, "nadia"), facing: "front",
+      lip: lipSyncAt(t, WORDS, "nadia"), facing: "front", look: -0.6, // eyeline ke ayah Hendra
       mode: "stand", y: 0, groundY: 0, scale: 0.85,
     }));
     // Bu Wati gang scene
@@ -395,16 +395,16 @@ export function createMesinJahitkuBukanWarisanWorld(): StoryWorld {
     }
     // Emak sit_chair kursi teras mukena grip pangkuan (gang scene)
     if ([3, 8, 12, 13, 14].includes(shotId)) actors.push(mk("emak", POS.emak_kursi[0], POS.emak_kursi[2], OUTFIT_EMAK, {
-      steps: [{ afterSec: 0, pose: "idle", expr: shotId === 13 ? "neutral" : "neutral" }],
+      steps: [{ afterSec: 0, pose: "idle", expr: shotId === 13 ? "grin" : "neutral" }],
       prop: MUKENA_PROP as never, propHand: "right",
       lip: lipSyncAt(t, WORDS, "emak"), facing: "front",
       mode: "sit_chair", y: 0, groundY: 0, scale: 1,
     }));
     // Emak BERDIRI ambang pintu tongkat tip lantai (dissolve S24)
     if (shotId >= 24) actors.push(mk("emak", POS.emak_ambang[0], POS.emak_ambang[2], OUTFIT_EMAK, {
-      steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
+      steps: [{ afterSec: 0, pose: "idle", expr: "stern" }],
       prop: TONGKAT_PROP as never, propHand: "right",
-      lip: lipSyncAt(t, WORDS, "emak"), facing: "front",
+      lip: lipSyncAt(t, WORDS, "emak"), facing: "front", look: 0.65, // eyeline ke Hendra/Laras
       mode: "stand", y: 0, groundY: 0, scale: 1,
     }));
     stageScene(root, pool, actorsPool, fxsPool, cam, shot.light as LightKey, actors, []);

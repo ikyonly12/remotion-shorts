@@ -1,39 +1,68 @@
 {
- "_note": "Ep9 gang sore: ambience kampung sore, music investigative_pulse keluarga, sting kenong komedi gorengan L9 (36.0) + reversal Emak bicara jernih L15 (60.1). SFX CC0 lokal.",
+ "_note": "Ep9 cue sheet 2026-12-12 evaluasi emosi: gotong royong sore, foley12 sinkron line, hening 0,8dtk sebelum Emak jernih L15 (60,08), motif Emak 3 nada lengkap pertama setelah L15, folk hangat duck penuh di Laras L3. Seed music.seed=1209 terbaca mixer.",
  "duration": 73.93,
  "seed": 1209,
+ "cue_sheet": {
+  "ambience": "gotong royong sore: kampung sore + murmur warga penambal atap",
+  "foley_count": 12,
+  "silence": {
+   "start": 59.28,
+   "end": 60.08,
+   "dur": 0.8,
+   "before_line": 15,
+   "note": "musik drop + ambience minggir sebelum Emak bicara jernih"
+  },
+  "motif": {
+   "name": "motif_emak_3_nada_lengkap_pertama",
+   "t": 65.25,
+   "after_line": 15
+  },
+  "music_genre": "village_folk_comedy"
+ },
  "music": {
-  "bpm": 96,
-  "duck_db": -6,
-  "genre": "investigative_pulse",
+  "genre": "village_folk_comedy",
+  "bpm": 92,
+  "seed": 1209,
+  "duck_db": -3.5,
+  "target_lufs": -21.5,
   "sections": [
    {
     "start": 0,
-    "end": 4.2,
+    "end": 7.39,
     "energy": "hook"
    },
    {
-    "start": 4.2,
-    "end": 24,
+    "start": 7.39,
+    "end": 24.75,
     "energy": "groove"
    },
    {
-    "start": 24,
-    "end": 42,
+    "start": 24.75,
+    "end": 42.65,
+    "energy": "groove"
+   },
+   {
+    "start": 42.65,
+    "end": 55.29,
     "energy": "tense"
    },
    {
-    "start": 42,
-    "end": 55,
-    "energy": "groove"
+    "start": 55.29,
+    "end": 59.28,
+    "energy": "tense"
    },
    {
-    "start": 55,
-    "end": 68,
+    "start": 59.28,
+    "end": 60.08,
+    "energy": "drop"
+   },
+   {
+    "start": 60.08,
+    "end": 68.94,
     "energy": "peak"
    },
    {
-    "start": 68,
+    "start": 68.94,
     "end": 73.93,
     "energy": "payoff"
    }
@@ -43,28 +72,175 @@
   {
    "t": 0,
    "dur": 73.93,
-   "fade_in": 1.2,
+   "fade_in": 0.8,
    "file": "public/sfx/ambience/amb_kampung_day.ogg",
-   "gain_db": -21,
    "kind": "ambience",
    "loop": true,
-   "note": "ambience kampung sore CC0"
+   "note": "ambience gotong royong sore (bukan terkubur -21)",
+   "role": "ambience",
+   "set": "gang_gotong_royong_sore",
+   "space": "exterior",
+   "target_rms_dbfs": -36
   },
   {
-   "t": 36.0,
-   "clip_dur": 0.6,
-   "file": "public/sfx/nusantara/sting_kenong.ogg",
+   "t": 0,
+   "dur": 59.28,
+   "fade_in": 1.0,
+   "fade_out": 0.8,
+   "file": "public/sfx/ambience/warung_crowd_murmur.ogg",
+   "kind": "ambience",
+   "loop": true,
+   "note": "murmur warga gotong royong, minggir sebelum Emak jernih",
+   "role": "ambience",
+   "set": "gang_gotong_royong_sore",
+   "space": "exterior",
+   "target_rms_dbfs": -38
+  },
+  {
+   "role": "foley",
+   "t": 0.25,
+   "kind": "thud",
+   "dur": 0.5,
+   "gain_db": -13,
+   "pan": 0.2,
+   "note": "1 mesin jahit diangkat Hendra logam+kayu berat hook L1"
+  },
+  {
+   "role": "foley",
+   "t": 1.2,
+   "kind": "step",
+   "dur": 0.4,
+   "gain_db": -18,
+   "pan": 0.3,
+   "note": "2 langkah Hendra di tanah teras"
+  },
+  {
+   "role": "foley",
+   "t": 4.3,
+   "kind": "hammer",
+   "dur": 0.4,
    "gain_db": -16,
-   "kind": "sting",
-   "note": "komedi gorengan terakhir L9"
+   "pan": 0.5,
+   "note": "3 palu di genteng warga atap L2"
   },
   {
-   "t": 60.1,
-   "clip_dur": 1.0,
-   "file": "public/sfx/nusantara/sting_kenong.ogg",
+   "role": "foley",
+   "t": 7.3,
+   "kind": "step",
+   "dur": 0.35,
+   "gain_db": -19,
+   "pan": -0.2,
+   "note": "4 Laras berdiri sandal berhenti di depan mesin L3"
+  },
+  {
+   "role": "foley",
+   "t": 17.0,
+   "kind": "thud",
+   "dur": 0.45,
+   "gain_db": -18,
+   "pan": -0.5,
+   "note": "5 bambu pegangan dipasang Bu Wati L5"
+  },
+  {
+   "role": "foley",
+   "t": 36.05,
+   "kind": "pop",
+   "dur": 0.3,
+   "gain_db": -17,
+   "pan": 0.4,
+   "note": "6 gorengan direbut warga L9"
+  },
+  {
+   "role": "foley",
+   "t": 38.6,
+   "file": "public/sfx/ambience/amb_crowd_cheer.ogg",
+   "clip_dur": 1.4,
+   "gain_db": -20,
+   "kind": "paper_rustle",
+   "note": "7 tawa warga gorengan terakhir"
+  },
+  {
+   "role": "foley",
+   "t": 40.6,
+   "file": "public/sfx/paper/paper_rustle.ogg",
+   "clip_dur": 0.7,
+   "gain_db": -17,
+   "kind": "paper_rustle",
+   "note": "8 kantong Hendra gorengan diselipkan Nadia L10"
+  },
+  {
+   "role": "foley",
+   "t": 50.6,
+   "kind": "thud",
+   "dur": 0.5,
+   "gain_db": -19,
+   "pan": 0.1,
+   "note": "9 mesin jahit diletakkan kembali pelan L13"
+  },
+  {
+   "role": "foley",
+   "t": 58.6,
+   "file": "public/sfx/ambience/warung_crowd_murmur.ogg",
+   "clip_dur": 0.65,
+   "gain_db": -24,
+   "kind": "paper_rustle",
+   "note": "10 warga diam satu-satu sebelum Emak keluar"
+  },
+  {
+   "role": "foley",
+   "t": 59.9,
+   "kind": "click",
+   "dur": 0.3,
+   "gain_db": -18,
+   "pan": -0.4,
+   "note": "11 Emak keluar tongkat+sandal ambang pintu"
+  },
+  {
+   "role": "foley",
+   "t": 71.6,
+   "file": "public/sfx/paper/cardboard_tap.ogg",
+   "clip_dur": 0.8,
+   "gain_db": -16,
+   "kind": "paper_rustle",
+   "note": "12 lakban kardus kesembilan freeze penutup"
+  },
+  {
+   "t": 65.25,
+   "gain_db": -15,
+   "kind": "motif_emak",
+   "note": "motif Emak 3 nada lengkap pertama setelah bicara jernih L15",
+   "role": "sting",
+   "notes": 3
+  },
+  {
+   "t": 71.6,
+   "role": "motif",
+   "kind": "motif_kardus",
+   "notes": 9,
    "gain_db": -14,
-   "kind": "sting",
-   "note": "reversal Emak bicara jernih L15"
+   "note": "lakban kardus kesembilan motif kardus 9 nada"
   }
- ]
+ ],
+ "voice_space": "exterior",
+ "silences": [
+  {
+   "start": 59.28,
+   "end": 60.08,
+   "before": {
+    "line": 15,
+    "word": "Besok"
+   },
+   "reason": "hening 0,8 sebelum Emak bicara jernih"
+  },
+  {
+   "start": 38.11,
+   "end": 38.71,
+   "before": {
+    "line": 10,
+    "word": "Ayah"
+   },
+   "reason": "jeda musik 0,6 sebelum Nadia selipkan gorengan"
+  }
+ ],
+ "dynamics": "film"
 }

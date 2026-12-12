@@ -369,9 +369,9 @@ export function createJanganJualRumahIbumuWorld(): StoryWorld {
     // LIP WIRING: mouthOverride + lip.key cache key di createMakeHero
     // bersama (hero.ts) — delegasi lip: per speaker di bawah.
     if (show(["emak"])) actors.push(mk("emak", POS.emak[0], POS.emak[2], OUTFIT_EMAK, {
-      steps: [{ afterSec: 0, pose: "two_hand_hold", expr: shotId === 30 ? "smile" : shotId >= 12 ? "neutral" : "nervous" }],
+      steps: [{ afterSec: 0, pose: "two_hand_hold", expr: shotId === 30 || shotId === 31 ? "grin" : shotId >= 12 ? "stern" : "neutral" }],
       prop: (shotId >= 29 ? MUKENA_SAJADAH_PROP : MUKENA_PROP) as never, propHand: "both",
-      lip: lipSyncAt(t, WORDS, "emak"), facing: "front",
+      lip: lipSyncAt(t, WORDS, "emak"), facing: "front", look: 0.7, // eyeline ke Hendra
       mode: "sit_chair", y: 0, groundY: 0, scale: 1,
     }));
     if (show(["laras"])) actors.push(penutup
@@ -384,7 +384,7 @@ export function createJanganJualRumahIbumuWorld(): StoryWorld {
       : mk("laras", POS.laras[0], POS.laras[2], OUTFIT_LARAS, {
         steps: [{ afterSec: 0, pose: "idle", expr: shotId >= 22 ? "smile" : "nervous" }],
         prop: null,
-        lip: lipSyncAt(t, WORDS, "laras"), facing: "front",
+        lip: lipSyncAt(t, WORDS, "laras"), facing: "front", look: 0.6, // eyeline ke Emak
         mode: "sit", y: 0.02, groundY: 0.02, scale: 1,
       }));
     if (show(["nadia"])) actors.push(mk("nadia", POS.nadia[0], POS.nadia[2], OUTFIT_NADIA, {
@@ -431,7 +431,7 @@ export function createJanganJualRumahIbumuWorld(): StoryWorld {
       : mk("hendra", POS.hendra[0], POS.hendra[2], OUTFIT_HENDRA, {
         steps: [{ afterSec: 0, pose: "idle", expr: shotId <= 2 ? "stern" : shotId >= 20 ? "pained" : "neutral" }],
         prop: SURAT_PROP as never, propHand: "right",
-        lip: lipSyncAt(t, WORDS, "hendra"), facing: "front",
+        lip: lipSyncAt(t, WORDS, "hendra"), facing: "front", look: -0.7, // eyeline ke Emak
         mode: "stand", y: 0, groundY: 0, scale: 1,
       }));
     if (show(["pak_rt"])) actors.push(mk("pak_rt", POS.pakRt[0], POS.pakRt[2], OUTFIT_PAK_RT, {
@@ -452,12 +452,12 @@ const SHOW: Record<number, string[]> = {
   4: ["pak_rt", "bu_wati", "warga1"],
   5: ["emak", "laras", "nadia"],
   6: ["bu_wati", "warga1"],
-  7: ["bu_wati", "warga1", "laras"],
+  7: ["bu_wati"],
   8: ["laras", "emak"],
   9: ["laras", "emak", "nadia"],
   10: ["hendra", "pembeli"],
   11: ["emak", "nadia", "laras"],
-  12: ["emak"],
+  12: ["emak", "laras", "hendra", "nadia"],
   13: ["emak", "laras", "nadia"],
   14: ["emak"],
   15: ["emak", "hendra", "laras", "nadia"],
@@ -478,5 +478,5 @@ const SHOW: Record<number, string[]> = {
   31: ["emak", "hendra"],
   32: ["emak", "nadia", "hendra"],
   33: [],
-  34: [],
+  34: ["emak", "nadia", "hendra", "laras"],
 };

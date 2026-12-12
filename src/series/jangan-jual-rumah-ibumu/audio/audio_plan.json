@@ -1,1 +1,247 @@
-{"_note":"Ep10 halaman malam Nisfu Syaban megengan: ambience jangkrik malam + murmur warga pelan, music investigative_pulse pelan keluarga, sting kenong komedi sandal L16 + gong finale Emak L8. SFX CC0 lokal.","duration":102.0,"music":{"bpm":80,"duck_db":-6,"genre":"investigative_pulse","sections":[{"end":5.3,"energy":"hook","start":0},{"end":33,"energy":"groove","start":5.3},{"end":56,"energy":"tense","start":33},{"end":80,"energy":"groove","start":56},{"end":90.5,"energy":"peak","start":80},{"end":102.0,"energy":"payoff","start":90.5}]},"seed":1210,"sfx":[{"dur":102.0,"fade_in":1.2,"file":"public/sfx/ambience/amb_night_crickets.ogg","gain_db":-20,"kind":"ambience","loop":true,"note":"jangkrik malam Nisfu Syaban halaman CC0","t":0},{"clip_dur":1.2,"file":"public/sfx/nusantara/sting_gong_ageng.ogg","gain_db":-16,"kind":"sting","note":"finale Emak jangan jual rumah ibumu L8","t":39.6},{"clip_dur":0.6,"file":"public/sfx/nusantara/sting_kenong.ogg","gain_db":-16,"kind":"sting","note":"komedi sandal bawah kursi L16","t":84.6}]}
+{
+ "_note": "Ep10 cue sheet evaluasi emosi: megengan malam Nisfu Syaban, foley12, hening 1,2dtk musik drop sebelum Emak jernih L7 (33,28), motif Emak+kardus menyatu setelah L8, folk malam penuh lalu suling penutup, ayat Al-Isra 23 teks tahan 4,2dtk S33 setelah konflik. Durasi 102dtk waiver tercatat. Seed music.seed=1210.",
+ "duration": 102.0,
+ "seed": 1210,
+ "cue_sheet": {
+  "ambience": "malam megengan: jangkrik + warga tikar + gelas teh",
+  "foley_count": 12,
+  "silence": {
+   "start": 32.08,
+   "end": 33.28,
+   "dur": 1.2,
+   "before_line": 7,
+   "note": "musik nol/drop + ambience turun sebelum Emak bicara jernih; jeda voice riil 32,94-33,28"
+  },
+  "motif": {
+   "name": "motif_emak_kardus_menyatu",
+   "t": 45.6,
+   "after_line": 8
+  },
+  "music_genre": "warm_acoustic",
+  "duration_waiver_sec": 102
+ },
+ "music": {
+  "genre": "warm_acoustic",
+  "bpm": 76,
+  "seed": 1210,
+  "duck_db": -3.5,
+  "target_lufs": -21.5,
+  "sections": [
+   {
+    "start": 0,
+    "end": 10.07,
+    "energy": "hook"
+   },
+   {
+    "start": 10.07,
+    "end": 28.22,
+    "energy": "groove"
+   },
+   {
+    "start": 28.22,
+    "end": 32.08,
+    "energy": "tense"
+   },
+   {
+    "start": 32.08,
+    "end": 33.28,
+    "energy": "drop"
+   },
+   {
+    "start": 33.28,
+    "end": 51.19,
+    "energy": "peak"
+   },
+   {
+    "start": 51.19,
+    "end": 71.7,
+    "energy": "groove"
+   },
+   {
+    "start": 71.7,
+    "end": 90.59,
+    "energy": "peak"
+   },
+   {
+    "start": 90.59,
+    "end": 102.0,
+    "energy": "payoff"
+   }
+  ]
+ },
+ "sfx": [
+  {
+   "t": 0,
+   "dur": 102.0,
+   "fade_in": 1.0,
+   "file": "public/sfx/ambience/amb_night_crickets.ogg",
+   "kind": "ambience",
+   "loop": true,
+   "note": "jangkrik malam megengan",
+   "role": "ambience",
+   "set": "halaman_megengan_malam",
+   "space": "exterior",
+   "target_rms_dbfs": -36
+  },
+  {
+   "t": 0,
+   "dur": 32.08,
+   "fade_in": 1.0,
+   "fade_out": 1.0,
+   "file": "public/sfx/ambience/warung_crowd_murmur.ogg",
+   "kind": "ambience",
+   "loop": true,
+   "note": "warga di tikar, turun sebelum Emak bicara",
+   "role": "ambience",
+   "set": "halaman_megengan_malam",
+   "space": "exterior",
+   "target_rms_dbfs": -38
+  },
+  {
+   "role": "foley",
+   "t": 0.3,
+   "file": "public/sfx/paper/paper_flap.ogg",
+   "clip_dur": 0.8,
+   "gain_db": -16,
+   "kind": "paper_rustle",
+   "note": "1 surat kuasa Hendra kertas gemetar hook L1"
+  },
+  {
+   "role": "foley",
+   "t": 5.5,
+   "kind": "whoosh",
+   "dur": 0.7,
+   "gain_db": -20,
+   "pan": -0.2,
+   "note": "2 tikar megengan digelar L2"
+  },
+  {
+   "role": "foley",
+   "t": 15.5,
+   "file": "public/sfx/paper/page_turn.ogg",
+   "clip_dur": 1.0,
+   "gain_db": -15,
+   "kind": "paper_rustle",
+   "note": "3 buku posyandu dibuka halaman demi halaman L4"
+  },
+  {
+   "role": "foley",
+   "t": 21.0,
+   "file": "public/sfx/kitchen/jamu_pour_tea.ogg",
+   "clip_dur": 1.2,
+   "gain_db": -18,
+   "kind": "paper_rustle",
+   "note": "4 teh dituang gelas teh L5"
+  },
+  {
+   "role": "foley",
+   "t": 28.1,
+   "kind": "thud",
+   "dur": 0.45,
+   "gain_db": -19,
+   "pan": 0,
+   "note": "5 kursi Emak bergeser tengah halaman L6"
+  },
+  {
+   "role": "foley",
+   "t": 32.9,
+   "kind": "click",
+   "dur": 0.25,
+   "gain_db": -22,
+   "pan": 0.2,
+   "note": "6 tongkat Emak sandar kursi sebelum bicara jernih"
+  },
+  {
+   "role": "foley",
+   "t": 62.2,
+   "file": "public/sfx/paper/paper_rustle.ogg",
+   "clip_dur": 0.7,
+   "gain_db": -18,
+   "kind": "paper_rustle",
+   "note": "7 surat kuasa dilipat Hendra mengaku L11-L12"
+  },
+  {
+   "role": "foley",
+   "t": 79.4,
+   "kind": "click",
+   "dur": 0.3,
+   "gain_db": -17,
+   "pan": -0.5,
+   "note": "8 lampu teras dinyalakan Laras L15"
+  },
+  {
+   "role": "foley",
+   "t": 87.2,
+   "file": "public/sfx/foley/foot_soft.ogg",
+   "clip_dur": 0.6,
+   "gain_db": -16,
+   "kind": "paper_rustle",
+   "note": "9 sandal Hendra di bawah kursi Emak punchline L16"
+  },
+  {
+   "role": "foley",
+   "t": 90.7,
+   "file": "public/sfx/paper/cardboard_tap.ogg",
+   "clip_dur": 0.9,
+   "gain_db": -15,
+   "kind": "paper_rustle",
+   "note": "10 kardus terakhir dibuka Emak lakban terakhir motif selesai L17"
+  },
+  {
+   "role": "foley",
+   "t": 91.6,
+   "file": "public/sfx/paper/paper_fold.ogg",
+   "clip_dur": 0.9,
+   "gain_db": -18,
+   "kind": "paper_rustle",
+   "note": "11 mukena dilipat kembali L17"
+  },
+  {
+   "role": "foley",
+   "t": 98.6,
+   "file": "public/sfx/village/door_creak.ogg",
+   "clip_dur": 1.2,
+   "gain_db": -18,
+   "kind": "paper_rustle",
+   "note": "12 lemari dibuka mukena kembali + warga pulang pelan freeze"
+  },
+  {
+   "t": 45.6,
+   "gain_db": -16,
+   "kind": "motif_emak",
+   "note": "motif Emak+kardus menyatu setelah selagi ibumu masih duduk di terasnya L8",
+   "role": "sting",
+   "notes": 3
+  },
+  {
+   "t": 90.7,
+   "role": "motif",
+   "kind": "motif_kardus",
+   "notes": 10,
+   "gain_db": -14,
+   "note": "lakban kardus terakhir motif kardus 10 nada"
+  }
+ ],
+ "voice_space": "exterior",
+ "silences": [
+  {
+   "start": 32.09,
+   "end": 33.28,
+   "before": {
+    "line": 7,
+    "word": "Rumah"
+   },
+   "reason": "hening 1,2 sebelum Emak bicara jernih finale"
+  },
+  {
+   "start": 83.92,
+   "end": 84.53,
+   "before": {
+    "line": 16,
+    "word": "Sandalmu"
+   },
+   "reason": "jeda 0,6 sebelum punchline sandal"
+  }
+ ],
+ "dynamics": "film"
+}

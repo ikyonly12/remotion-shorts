@@ -14,7 +14,7 @@
 // pegangan bambu support dinding, Emak sit_chair->tongkat ambang).
 import {
   Cam, DofStop, Kick, ShotSpec, clamp01, driftCam, fullCam,
-  corridorPerspectiveShot, cutawayBrollShot, macroInsertShot, speakerCloseShot,
+  corridorPerspectiveShot, speakerCloseShot,
 } from "../../core/camera";
 import { WordTiming } from "../../core/Subtitles";
 import rawWords from "./voice/words.json";
@@ -88,7 +88,7 @@ export const ACTING_NO_VOCALIZATION_WAIVER = {
 };
 
 export const PENETRATION_ALLOW = [
-  { a: "tangga_bambu", b: "floor", reason: "Anak tangga bambu support dua rel tangga sampai tanah gang groundY 0, gate ground tidak membaca rel satu grup tangga_bambu" },
+  { a: "tangga_rung", b: "floor", reason: "Anak tangga bambu support dua rel tangga sampai tanah gang groundY 0, gate ground tidak membaca rel satu grup tangga_bambu" },
   { a: "warga_atap", b: "atap_rumah", reason: "Warga crouch support permukaan genteng tambalan topY 3,77 (relations atap_genteng_tambalan), kontak kaki-genteng bukan penetrasi badan; AABB atap slope menelan titik pijakan" },
   { a: "warga_atap", b: "floor", reason: "Warga atap pijakan genteng topY 3,77 bukan lantai gang groundY 0, support terdaftar relations" },
   { a: "daun_bunga_0", b: "floor", reason: "Daun bunga dalam pot support pot bunga gang, gate ground tidak membaca support pot" },
@@ -101,31 +101,31 @@ export const PENETRATION_ALLOW = [
 // S24-26 L15-L16, S27 L17, S28 freeze wide gang sore.
 export const SHOTS: Ep9Shot[] = [
   { id: 1, a: 0, b: 70, light: "golden", scene: "gang_sore", subject: "hendra", size: "wide", angleDeg: 0, padFrames: 6, lighting_intent: "front" },
-  { id: 2, a: 70, b: 125, light: "golden", scene: "gang_sore", subject: "hendra", size: "mcu", angleDeg: 40, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
-  { id: 3, a: 125, b: 222, light: "golden", scene: "gang_sore", subject: "gang", size: "wide", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
-  { id: 4, a: 222, b: 300, light: "golden", scene: "gang_sore", subject: "laras", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
-  { id: 5, a: 300, b: 360, light: "golden", scene: "gang_sore", subject: "mesin", size: "macro", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
+  { id: 2, a: 70, b: 125, light: "golden", scene: "gang_sore", subject: "hendra", size: "mcu", angleDeg: 40, padFrames: 6, lighting_intent: "front", transition: "cut", teleport: false },
+  { id: 3, a: 125, b: 222, light: "golden", scene: "gang_sore", subject: "laras", size: "wide", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
+  { id: 4, a: 222, b: 300, light: "golden", scene: "gang_sore", subject: "laras", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "cut", teleport: false },
+  { id: 5, a: 300, b: 360, light: "golden", scene: "gang_sore", subject: "laras", size: "medium", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "cut", teleport: false },
   { id: 6, a: 360, b: 435, light: "golden", scene: "gang_sore", subject: "hendra", size: "mcu", angleDeg: -40, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
-  { id: 7, a: 435, b: 506, light: "golden", scene: "gang_sore", subject: "warga_atap", size: "wide", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
+  { id: 7, a: 435, b: 506, light: "golden", scene: "gang_sore", subject: "hendra", size: "wide", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "cut", teleport: false },
   { id: 8, a: 506, b: 609, light: "golden", scene: "gang_sore", subject: "bu_wati", size: "mcu", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
   { id: 9, a: 609, b: 675, light: "golden", scene: "gang_sore", subject: "warga_kiri", size: "medium", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
-  { id: 10, a: 675, b: 742, light: "golden", scene: "gang_sore", subject: "warga_atap", size: "medium", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
+  { id: 10, a: 675, b: 742, light: "golden", scene: "gang_sore", subject: "warga_kiri", size: "medium", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "cut", teleport: false },
   { id: 11, a: 742, b: 845, light: "golden", scene: "gang_sore", subject: "laras", size: "mcu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
-  { id: 12, a: 845, b: 945, light: "golden", scene: "gang_sore", subject: "nampan", size: "macro", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
-  { id: 13, a: 945, b: 1079, light: "golden", scene: "gang_sore", subject: "emak", size: "medium", angleDeg: 25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 11, teleport: false },
+  { id: 12, a: 845, b: 945, light: "golden", scene: "gang_sore", subject: "laras", size: "medium", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "cut", teleport: false },
+  { id: 13, a: 945, b: 1079, light: "golden", scene: "gang_sore", subject: "emak", size: "medium", angleDeg: 25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
   { id: 14, a: 1079, b: 1161, light: "golden", scene: "gang_sore", subject: "warga_kanan", size: "medium", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
   { id: 15, a: 1161, b: 1245, light: "golden", scene: "gang_sore", subject: "nadia", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
-  { id: 16, a: 1245, b: 1279, light: "golden", scene: "gang_sore", subject: "gorengan", size: "macro", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
-  { id: 17, a: 1279, b: 1388, light: "golden", scene: "gang_sore", subject: "nadia", size: "medium", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
+  { id: 16, a: 1245, b: 1279, light: "golden", scene: "gang_sore", subject: "nadia", size: "mcu", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "cut", teleport: false },
+  { id: 17, a: 1279, b: 1388, light: "golden", scene: "gang_sore", subject: "nadia", size: "medium", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "cut", teleport: false },
   { id: 18, a: 1388, b: 1470, light: "golden", scene: "gang_sore", subject: "laras", size: "cu", angleDeg: 40, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
-  { id: 19, a: 1470, b: 1517, light: "golden", scene: "gang_sore", subject: "mesin", size: "macro", angleDeg: 25, padFrames: 6, lighting_intent: "front", transition: "cut", teleport: false },
+  { id: 19, a: 1470, b: 1517, light: "golden", scene: "gang_sore", subject: "laras", size: "medium", angleDeg: 25, padFrames: 6, lighting_intent: "front", transition: "cut", teleport: false },
   { id: 20, a: 1517, b: 1600, light: "golden", scene: "gang_sore", subject: "laras", size: "mcu", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "cut", teleport: false },
-  { id: 21, a: 1600, b: 1659, light: "golden", scene: "gang_sore", subject: "gang", size: "wide", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
+  { id: 21, a: 1600, b: 1659, light: "golden", scene: "gang_sore", subject: "laras", size: "wide", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "cut", teleport: false },
   { id: 22, a: 1659, b: 1740, light: "golden", scene: "gang_sore", subject: "hendra", size: "mcu", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
-  { id: 23, a: 1740, b: 1802, light: "golden", scene: "gang_sore", subject: "hendra", size: "cu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
+  { id: 23, a: 1740, b: 1802, light: "golden", scene: "gang_sore", subject: "hendra", size: "cu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "cut", teleport: false },
   { id: 24, a: 1802, b: 1900, light: "golden", scene: "gang_sore", subject: "emak", size: "medium", angleDeg: 20, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 11, zoneChange: true },
-  { id: 25, a: 1900, b: 1960, light: "golden", scene: "gang_sore", subject: "emak", size: "cu", angleDeg: -20, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
-  { id: 26, a: 1960, b: 2068, light: "golden", scene: "gang_sore", subject: "emak", size: "mcu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
+  { id: 25, a: 1900, b: 1960, light: "golden", scene: "gang_sore", subject: "emak", size: "cu", angleDeg: -20, padFrames: 6, lighting_intent: "front", transition: "cut", teleport: false },
+  { id: 26, a: 1960, b: 2068, light: "golden", scene: "gang_sore", subject: "emak", size: "mcu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "cut", teleport: false },
   { id: 27, a: 2068, b: 2143, light: "golden", scene: "gang_sore", subject: "gang", size: "wide", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 11, teleport: false },
   { id: 28, a: 2143, b: 2218, light: "golden", scene: "gang_sore", subject: "gang", size: "wide", angleDeg: 25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 11, teleport: false },
 ];
@@ -134,7 +134,8 @@ export const DOF_STOPS: DofStop[] = SHOTS.map((s) => ({
   f: s.a,
   cInf: s.size === "macro" ? 7 : s.size === "wide" ? 10 : 9,
   focus: () =>
-    s.subject === "emak"
+    s.id === 7 || s.id === 10 ? [POS.warga_atap[0], 4.1, POS.warga_atap[2]]
+    : s.subject === "emak"
       ? [s.id >= 24 ? POS.emak_ambang[0] : POS.emak_kursi[0], 1.1, s.id >= 24 ? POS.emak_ambang[2] : POS.emak_kursi[2]]
       : s.subject === "laras"
         ? [POS.laras[0], 1.35, POS.laras[2]]
@@ -155,31 +156,33 @@ export function cameraFor(shotId: number, f: number): Cam {
   const creep = { push: 0.08, fovDelta: -0.5 };
   switch (shotId) {
     case 1: // HOOK wide gang sore: Hendra mesin di meja, Laras halangi, Nadia, warga atap latar
-      return driftCam(fullCam(corridorPerspectiveShot({ target: [0.7, 0.95, 2.7], posOffset: [1.4, 1.35, 5.1], fov: 56 })), u, creep);
+      return driftCam(fullCam(corridorPerspectiveShot({ target: [0.7, 1.5, 2.7], posOffset: [1.4, 1.9, 5.1], fov: 52 })), u, creep);
     case 3: case 21: // wide gang: atap tambalan + tangga + kardus 9 tepi
-      return driftCam(fullCam({ pos: [-2.4, 2.8, 8.4], look: [0.6, 1.25, 2.2], fov: 58 }), u, creep);
-    case 5: case 19: // macro mesin jahit support meja topY 0,72
-      return driftCam(fullCam(macroInsertShot({ target: [POS.mesin[0], 0.88, POS.mesin[2]], offset: [0.95 - POS.mesin[0], 0.27, 3.45 - POS.mesin[2]], fov: 38 })), u, creep);
+      return driftCam(fullCam({ pos: [-2.4, 3.4, 8.4], look: [0.6, 1.9, 2.2], fov: 52 }), u, creep);
+    case 5: // two-shot kunci L3: Laras+Hendra+mesin support meja 0,72 (insert kosong dilarang line emosi)
+      return driftCam(fullCam({ pos: [-2.4, 1.7, 5.2], look: [0.45, 1.0, 2.9], fov: 46 }), u, creep);
+    case 19: // reaction two-shot L12 dilema: Laras+Hendra+mesin satu frame
+      return driftCam(fullCam({ pos: [2.0, 1.65, 6.9], look: [0.45, 1.05, 2.9], fov: 48 }), u, creep);
     case 7: case 10: // warga crouch support genteng + tangga support tanah
       return driftCam(fullCam({ pos: [0.2, 2.6, 7.6], look: [2.1, 3.2, 1.2], fov: 50 }), u, creep);
     case 9: case 14: // warga tanah pegang tangga
       return driftCam(fullCam({ pos: [0.6, 1.6, 6.2], look: [2.2, 1.3, 2.2], fov: 48 }), u, creep);
-    case 12: // macro nampan gorengan grip Laras
-      return driftCam(fullCam({ pos: [-0.1, 1.35, 5.0], look: [POS.laras_nampan[0], 1.0, POS.laras_nampan[2]], fov: 40 }), u, creep);
+    case 12: // two-shot Laras nampan grip + Emak kursi (bukan insert nampan kosong)
+      return driftCam(fullCam({ pos: [0.5, 1.45, 7.4], look: [-1.25, 0.95, 2.9], fov: 52 }), u, creep);
     case 13: // Emak sit_chair kursi teras mukena pangkuan
       return driftCam(fullCam({ pos: [-0.6, 1.35, 5.4], look: [POS.emak_kursi[0], 1.0, POS.emak_kursi[2]], fov: 44 }), u, creep);
-    case 16: // macro gorengan grip Nadia ke kantong Hendra
-      return cutawayBrollShot({ center: [POS.nadia[0], 0.5, POS.nadia[2]], radius: Math.hypot(1.85 - POS.nadia[0], 4.85 - POS.nadia[2]), height: 0.55, arcStartRad: Math.atan2(1.85 - POS.nadia[0], 4.85 - POS.nadia[2]), arcEndRad: Math.atan2(1.85 - POS.nadia[0], 4.85 - POS.nadia[2]), fov: 35, progress: u });
+    case 16: // frame kunci komedi: Nadia+Hendra+kantong gorengan satu frame
+      return driftCam(fullCam({ pos: [1.35, 1.45, 6.1], look: [1.3, 1.0, 3.0], fov: 44 }), u, creep);
     case 17: // medium Nadia + Hendra + mesin
       return driftCam(fullCam({ pos: [0.7, 1.6, 6.6], look: [1.1, 1.05, 3.0], fov: 50 }), u, creep);
     case 24: // Emak berdiri ambang pintu riil tongkat tip lantai
-      return driftCam(fullCam({ pos: [-0.4, 1.5, 5.6], look: [POS.emak_ambang[0], 1.05, POS.emak_ambang[2]], fov: 46 }), u, creep);
+      return driftCam(fullCam({ pos: [0.3, 1.55, 7.8], look: [0.2, 1.05, 2.7], fov: 54 }), u, creep); // frame kunci Emak ambang+Laras+Hendra+mesin
     case 25: case 26: // Emak cu/mcu bicara jernih
       return driftCam(fullCam({ pos: [shotId === 25 ? -1.7 : -0.1, 1.35, 4.3], look: [POS.emak_ambang[0], 1.25, POS.emak_ambang[2]], fov: 40 }), u, creep);
     case 27: // wide narator: atap baru + mesin masih di teras
-      return driftCam(fullCam({ pos: [2.3, 2.7, 8.6], look: [0.5, 1.0, 2.4], fov: 58 }), u, creep);
+      return driftCam(fullCam({ pos: [2.3, 3.3, 8.6], look: [0.5, 1.85, 2.4], fov: 52 }), u, creep);
     case 28: // freeze wide dari barat: gang sore + kardus 9 + Emak ambang
-      return driftCam(fullCam({ pos: [-2.7, 3.0, 8.8], look: [0.55, 1.0, 2.8], fov: 58 }), u, { push: 0.04, fovDelta: -0.5 });
+      return driftCam(fullCam({ pos: [-2.4, 3.6, 9.2], look: [0.2, 1.9, 2.8], fov: 52 }), u, { push: 0.04, fovDelta: -0.5 });
     default:
       return s.subject === "laras"
         ? speakerCloseShot({ speakerBase: POS.laras, dist: s.size === "cu" ? 2.3 : 2.7, fov: shotId % 2 ? 38 : 52, headHeight: 1.38, sideOffset: shotId % 2 ? 0.55 : -0.55, progress: u, t: f })
@@ -190,3 +193,26 @@ export function cameraFor(shotId: number, f: number): Cam {
             : speakerCloseShot({ speakerBase: POS.hendra, dist: s.size === "cu" ? 2.3 : 2.7, fov: shotId % 2 ? 52 : 38, headHeight: 1.5, sideOffset: shotId % 2 ? -0.55 : 0.55, progress: u, t: f });
   }
 }
+
+
+// Evaluasi emosi/atap 2026-12-12 (format builder E): dissolve hanya
+// pindah zona S24/S27/S28; dialog satu set cut same-subject, nol
+// dissolve tengah kalimat Emak, nol insert kosong line emosi.
+export const ROOF_DECLARATION = [
+  { locationId: "gang_sore", kind: "semi_exterior", wallTopY: 3.0,
+    footprint: { xMin: -3.4, xMax: 3.4, zMin: -1.6, zMax: 3.2 },
+    covers: [
+      { id: "atap_rumah", min: [-3.7, 3.15, -2.55], max: [3.7, 4.45, 2.15] },
+      { id: "atap_teras", min: [-3.5, 2.55, 1.65], max: [3.5, 3.15, 3.25] },
+      { id: "atap_genteng_tambalan", min: [1.7, 3.55, 0.4], max: [2.7, 4.1, 1.4] },
+    ],
+    openFace: { side: "south", reason: "gang terbuka sore; slope genteng+atap teras menutup rumah, beam gang z>=4,2 di luar atap tidak tembus genteng, wide S1/S3/S7 slope terlihat" } },
+];
+export const EMOTION_FRAME_DECLARATION = [
+  { line: "L3", kind: "insult", shotId: 5, speaker: "laras", victim: "hendra", prop: "mesin_jahit",
+    visible: ["laras", "hendra", "mesin_jahit"], expression: "stern", eyelineTarget: "hendra", reactionHoldFrames: 24, silenceBeforeSec: 0 },
+  { line: "L10", kind: "punchline", shotId: 16, speaker: "nadia", victim: "hendra", prop: "gorengan_nadia",
+    visible: ["nadia", "hendra", "gorengan_nadia"], expression: "tender", eyelineTarget: "hendra", reactionHoldFrames: 34, silenceBeforeSec: 0.6 },
+  { line: "L15", kind: "reversal", shotId: 24, speaker: "emak", victim: "hendra", prop: "tongkat_emak",
+    visible: ["emak", "laras", "hendra", "tongkat_emak"], expression: "stern", eyelineTarget: "hendra", reactionHoldFrames: 60, silenceBeforeSec: 0.8 },
+];
