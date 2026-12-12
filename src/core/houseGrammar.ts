@@ -380,7 +380,7 @@ export function createGrammarHouse(opts: GrammarHouseOpts): THREE.Group {
     g.add(knob);
     if (label) {
       const tex = signBoardTex(`gh_num_${key}_${label}`, [label], { w: 180, h: 88, style: "plat_nomor_rumah", bg: "#1e4b82", textCol: "#f5f2ea", fontSize: 40, weathered: false });
-      const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.14), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.58 }));
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.14), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.58, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
       plate.position.set(dx + 0.58, baseY + 2.0, 0.045);
       plate.layers.set(NOINK);
       g.add(plate);
@@ -434,7 +434,7 @@ export function createGrammarHouse(opts: GrammarHouseOpts): THREE.Group {
     mainDoorX = -sx > 0 ? w * 0.38 : -w * 0.38;
     addDoor(mainDoorX, numLabel);
     const sTex = signBoardTex(`gh_rk_${key}`, ["TOKO", "SEMBAKO"], { w: 512, h: 160, accentBg: spec.accentCol, accentCol: "#f5eedc", textCol: "#231c17", weathered: true, style: "spanduk_warung" });
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w * 0.7, 2.6), 0.55), new THREE.MeshStandardMaterial({ map: sTex, roughness: 0.88 }));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w * 0.7, 2.6), 0.55), new THREE.MeshStandardMaterial({ map: sTex, roughness: 0.88, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     sign.position.set(sx, baseY + 2.85, 0.07);
     sign.layers.set(NOINK);
     g.add(sign);
@@ -447,7 +447,7 @@ export function createGrammarHouse(opts: GrammarHouseOpts): THREE.Group {
     mainDoorX = doorSide * w * 0.34;
     addDoor(mainDoorX, numLabel);
     const sTex = signBoardTex(`gh_ks_${key}`, ["WARUNG", "JAJANAN • ES TEH"], { w: 512, h: 160, accentBg: spec.accentCol, accentCol: "#f5eedc", textCol: "#231c17", weathered: true, style: "papan_kayu_cat" });
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w * 0.72, 2.3), 0.5), new THREE.MeshStandardMaterial({ map: sTex, roughness: 0.88 }));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w * 0.72, 2.3), 0.5), new THREE.MeshStandardMaterial({ map: sTex, roughness: 0.88, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     sign.position.set(cx, baseY + h - 0.45 - (floors === 2 ? hf : 0), 0.07);
     sign.layers.set(NOINK);
     g.add(sign);

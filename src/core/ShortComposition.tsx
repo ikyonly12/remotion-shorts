@@ -255,6 +255,9 @@ const ShotCanvas: React.FC<{
   lookSpec?: LookSpec;
 }> = ({ shotId, alpha, shots, dofStops, createWorld, renderMode, toneMapping, exposure, pbrProfile, resolveShotProfile, lookSpec }) => (
   <AbsoluteFill style={{ opacity: alpha }}>
+    {/* camera far 1500->200 (audit C11): near/far 7500 starved depth precision,
+        mm decal offsets z-fought at 10-30m. Sky/sun/cloud rig distances in
+        worldHelpers are rescaled inside 200; far-field ring ends at 150m. */}
     <ThreeCanvas
       width={1080}
       height={1920}
@@ -265,7 +268,7 @@ const ShotCanvas: React.FC<{
         gl.shadowMap.enabled = true;
         gl.shadowMap.type = THREE.PCFShadowMap;
       }}
-      camera={{ fov: 40, near: 0.2, far: 1500 }}
+      camera={{ fov: 40, near: 0.2, far: 200 }}
     >
       <InnerScene
         shotId={shotId}

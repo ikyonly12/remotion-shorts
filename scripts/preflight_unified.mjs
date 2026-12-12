@@ -31,17 +31,72 @@ import {
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-// Gates added 2026-12-11 (gate pra-render). config/prerender_gates.json
-// enforce=false -> they run and print every finding but do not fail
-// preflight (episodes already in integration are not stopped mid-flight);
-// the user flips it to true when production starts.
+// Gates added 2026-12-11 (gate pra-render). Enforcement is PER GATE in
+// config/prerender_gates.json: "enforce": { "qa_shake_zero": true, ... }.
+// A gate with enforce !== true runs and prints every finding but does
+// not fail preflight (report-only, raw exit code printed — never a
+// fake PASS). Legacy boolean form ("enforce": true/false) still works
+// as all-gates on/off for old configs.
 const NEW_GATES = new Set(["qa_face_probe", "qa_light_above_only", "qa_shake_zero"]);
-function newGatesEnforced() {
+function gateEnforced(name) {
   try {
-    return JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "config/prerender_gates.json"), "utf8")).enforce === true;
+    const enforce = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "config/prerender_gates.json"), "utf8")).enforce;
+    if (typeof enforce === "boolean") return enforce;
+    return enforce?.[name] === true;
   } catch {
     return false;
   }
+}
+// The 10 Season C slugs are already delivered. Gates wired 2026-12-12
+// (qa_penetration, qa_story_v6, qa_material_map, qa_pose_implemented,
+// qa_scene_physics slug mode, qa_face_probe) found REAL defects in
+// them that have not been fixed in the episodes yet — subtitle leak
+// 0-3s Ep1/2/3/5, flat materials 9/10, pose FAIL Ep1/Ep7, scene
+// physics street overlap, face blocked Ep1/Ep6. For these slugs the
+// identical gates run REPORT-ONLY (findings + raw exit printed, not
+// blocking) so delivered episodes are not stopped retroactively;
+// every NEW slug is BLOCKING on the same gates. Removing a slug from
+// this set (after fixing its episode) makes it blocking again.
+const LEGACY_REPORT_ONLY_SLUGS = new Set([
+  "adi-dituduh-maling", "tasbih-yang-buram", "tawaran-yang-menghina",
+  "saksi-yang-dibungkam", "taruhan-yang-naik", "lampu-pos-ronda",
+  "lembar-yang-robek", "bukti-yang-dirobek", "saksi-kecil-yang-bicara",
+  "bukti-di-depan-warga",
+]);
+// Gates that are report-only for legacy slugs / --legacy, blocking otherwise.
+const LEGACY_REPORT_ONLY_GATES = new Set([
+  "qa_story_v6", "qa_material_map", "qa_pose_implemented", "qa_scene_physics",
+  // Child-process gates below (same legacy rule, same recorded reason):
+  "qa_face_probe", "qa_penetration",
+]);
+// qa_light_direction: report-only for EVERYONE until episodes declare
+// lighting_intent in breakdown.ts. Today 0 shots are checked on all
+// Season C episodes and the gate exits 3 (explicit SKIP). That must
+// neither become a fake FAIL (blocking on a gate that examined
+// nothing) nor a fake PASS (green without checking) — the raw SKIP
+// status is printed on its gate line. Flip to blocking once
+// lighting_intent is declared and the gate actually checks shots.
+const ALWAYS_REPORT_ONLY_GATES = new Map([
+  ["qa_light_direction", "lighting_intent not declared yet (exit 3 = SKIP, 0 shots checked)"],
+]);
+
+/**
+ * Why `name` is report-only for this slug, or null when it BLOCKS.
+ * Pure + exported so the legacy-vs-new classification is unit-testable
+ * without a full preflight run. Report-only never rewrites the
+ * printed status: the gate line shows the RAW exit (FAIL/SKIP stays
+ * FAIL/SKIP) plus this reason; only the blocking effect is removed.
+ */
+export function gateReportOnlyReason(name, slug, legacy = false) {
+  if (ALWAYS_REPORT_ONLY_GATES.has(name)) return ALWAYS_REPORT_ONLY_GATES.get(name);
+  if (LEGACY_REPORT_ONLY_GATES.has(name) && (legacy || LEGACY_REPORT_ONLY_SLUGS.has(slug))) {
+    return "Season C legacy slug / --legacy: real findings recorded, episode not yet fixed";
+  }
+  if (NEW_GATES.has(name) && legacy) return "--legacy episode predates this gate";
+  if (NEW_GATES.has(name) && !gateEnforced(name)) {
+    return `config/prerender_gates.json enforce.${name} is not true`;
+  }
+  return null;
 }
 
 export async function runUnifiedPreflight(argv = process.argv.slice(2)) {
@@ -189,6 +244,18 @@ export async function runUnifiedPreflight(argv = process.argv.slice(2)) {
     ...(hasWorld ? [["qa_light_above_only", "./qa_light_above_only.mjs", ["--slug", slug]]] : []),
     // qa_story_chain takes --slug; season-C only (see isSeasonC above).
     ...(isSeasonC ? [["qa_story_chain", "./qa_story_chain.mjs", ["--slug", slug]]] : []),
+    // Wired 2026-12-12 (audit replay-nongeometri): these gates existed
+    // with self-tests but 0 references here, so subtitle 0-3s leaks,
+    // flat materials and unimplemented poses shipped. Blocking for new
+    // episodes; report-only for the 10 delivered Season C slugs (see
+    // LEGACY_REPORT_ONLY_GATES). qa_story_v6 exits 3 (SKIP) when the
+    // episode declares no season with rules — on a new episode that
+    // SKIP fails preflight via [VERIFY_NO_SKIP] until rules exist.
+    ["qa_story_v6", "./qa_story_v6.mjs", ["--slug", slug]],
+    ["qa_material_map", "./qa_material_map.mjs", ["--slug", slug]],
+    ["qa_pose_implemented", "./qa_pose_implemented.mjs", ["--slug", slug]],
+    // Report-only for all until lighting_intent is declared (above).
+    ["qa_light_direction", "./qa_light_direction.mjs", ["--slug", slug]],
     // P5 (L-MUS-047): the previous episode must be closed (critique +
     // learn + defects.json + evaluation doc) before this one builds —
     // first, so a blocked episode fails fast.
@@ -225,24 +292,37 @@ export async function runUnifiedPreflight(argv = process.argv.slice(2)) {
     ["qa_wide_readability", "./qa_wide_readability.mjs", ["--slug", slug]],
     ["qa_prop_readability", "./qa_prop_readability.mjs", ["--slug", slug]],
     ["qa_rider_grip", "./qa_rider_grip.mjs", []],
-    ["qa_scene_physics", "./qa_scene_physics.mjs", []],
-    // L-MUS-056 (user 2026-12-11 08:03 WIB: ZERO SHAKE + light only as cone beams
-    // from a real aperture to the floor). Both gates existed with core checks and
-    // self-tests but were NOT in this list (grep 2026-12-11: zero references), so
-    // preflight passed plane god-rays and handheld sway. New episodes only:
-    // legacy episodes predate the rule (Ep1-5 world swap is tracked separately).
-    ...(legacy ? [] : [
-      ["qa_light_above_only", "./qa_light_above_only.mjs", [slug]],
-      ["qa_shake_zero", "./qa_shake_zero.mjs", [slug]],
-    ]),
+    // qa_scene_physics takes the slug (2026-12-12): wired WITHOUT an
+    // argument it only ever audited its own fixtures — the one real
+    // collision check never saw an episode (audit core-gates.md §3).
+    // Blocking for new episodes; report-only for Season C legacy
+    // (real street-overlap FAILs not yet fixed in those episodes).
+    ["qa_scene_physics", "./qa_scene_physics.mjs", [slug]],
+    // NOTE: qa_shake_zero + qa_light_above_only used to be wired TWICE
+    // (once above with [storyTs]/[--slug slug], once here with [slug]
+    // for non-legacy). Both argument forms resolve to the same episode
+    // in both gates, so the second pair was a pure duplicate — removed
+    // 2026-12-12. The surviving pair is enforce=true per gate in
+    // config/prerender_gates.json (10/10 PASS on Season C); --legacy
+    // episodes run them report-only (they predate the rule).
   ];
   // E-6: prebuild_probe is a default gate now, not opt-in via
   // --include-probe. ADVISORY ONLY — its runCli always returns 0;
   // findings print, they never fail preflight.
   tasks.push(["prebuild_probe", "./prebuild_probe.mjs", [storyTs]]);
 
-  const enforceNew = newGatesEnforced();
+  const reportOnlyReason = (name) => gateReportOnlyReason(name, slug, legacy);
   const results = [];
+  const record = (name, rawCode, ms) => {
+    const reason = reportOnlyReason(name);
+    const code = reason ? 0 : rawCode;
+    results.push({ name, code, rawCode, reportOnly: reason, ms });
+    console.log(
+      `${formatGateLine({ name, code: rawCode, checked: null, skipped: [] })} ms=${ms}` +
+        (reason ? ` (REPORT-ONLY: ${reason} — raw exit ${rawCode} does not block)` : " (blocking)"),
+    );
+    return code;
+  };
   for (const [name, modRel, cliArgs] of tasks) {
     const t0 = Date.now();
     let code = 0;
@@ -253,11 +333,6 @@ export async function runUnifiedPreflight(argv = process.argv.slice(2)) {
       }
       const r = await mod.runCli(cliArgs);
       code = typeof r === "number" ? r : 0;
-      if (name === "qa_shake_zero" && code === 3) code = 0; // 3 = no story.ts to audit (skip), not a failure
-      if (code !== 0 && NEW_GATES.has(name) && !enforceNew) {
-        console.log(`[NEW GATE REPORT-ONLY] ${name} exit ${code} — findings above are NOT blocking yet (config/prerender_gates.json enforce=false)`);
-        code = 0;
-      }
     } catch (e) {
       code = typeof e?._exitCode === "number" ? e._exitCode : 1;
       console.error(`[PREFLIGHT ERROR] ${name}: ${e?.stack || e?.message || e}`);
@@ -265,17 +340,14 @@ export async function runUnifiedPreflight(argv = process.argv.slice(2)) {
     const ms = Date.now() - t0;
     // [VERIFY_NO_SKIP]: exit 3 means the gate skipped its primary input —
     // classify it through the shared contract, never as a silent pass.
+    // (qa_shake_zero exit 3 used to be rewritten to 0 here — removed
+    // 2026-12-12: a SKIP on a blocking gate is a FAIL, --legacy and
+    // report-only reasons above are the only exemptions.)
     const outcomeCode =
       code === EXIT_SKIP
         ? classifyGateOutcome({ gate: name, checked: 0, skipped: [{ reason: `${name} exited 3 (SKIP)` }], primarySkipped: true })
         : code;
-    results.push({ name, code: outcomeCode, ms });
-    // Per-gate summary: name + code + ms + CHECKED/SKIPPED (gates report
-    // checked/skipped only via stdout, so "-" / "0" here means "not
-    // reported by the gate's return value" — see the aggregate lines
-    // below for the CHECKED/SKIPPED verdict).
-    console.log(`${formatGateLine({ name, code: outcomeCode, checked: null, skipped: [] })} ms=${ms}`);
-    if (outcomeCode !== 0 && failFast) break;
+    if (record(name, outcomeCode, ms) !== 0 && failFast) break;
   }
 
   // G2 real face probe (L-CLA, 2026-12-11): ray-casts the TRUE head polygon of
@@ -287,11 +359,27 @@ export async function runUnifiedPreflight(argv = process.argv.slice(2)) {
   // leak into the in-process gates above.
   if (!noFaceProbe && !(failFast && results.some((r) => r.code !== 0)) && hasWorld) {
     const t0 = Date.now();
+    // No --report: capture the RAW exit and let record() apply the
+    // report-only rule, so the printed status stays honest.
     const code = await new Promise((resolve) => {
-      const child = spawn(process.execPath, ["scripts/qa_face_probe.mjs", "--slug", slug, ...reportFlag, ...(enforceNew ? [] : ["--report"])], { stdio: ["ignore", "inherit", "inherit"] });
+      const child = spawn(process.execPath, ["scripts/qa_face_probe.mjs", "--slug", slug], { stdio: ["ignore", "inherit", "inherit"] });
       child.on("close", (c) => resolve(c ?? 1));
     });
-    results.push({ name: "qa_face_probe", code, ms: Date.now() - t0 });
+    record("qa_face_probe", code, Date.now() - t0);
+  }
+
+  // qa_penetration: volume-vs-volume on the real scene (solid/actor/camera/
+  // ground). Child process for the same reason as qa_face_probe — it loads
+  // the episode world through the geometry-recording canvas, which must not
+  // leak into the in-process gates. Blocking except legacy/Season-C slugs
+  // (raw exit captured, record() applies the report-only rule).
+  if (!(failFast && results.some((r) => r.code !== 0)) && hasWorld) {
+    const t0 = Date.now();
+    const code = await new Promise((resolve) => {
+      const child = spawn(process.execPath, ["scripts/qa_penetration.mjs", slug], { stdio: ["ignore", "inherit", "inherit"] });
+      child.on("close", (c) => resolve(c ?? 1));
+    });
+    record("qa_penetration", code, Date.now() - t0);
   }
 
   const contractRes = await contractPromise;
@@ -306,15 +394,27 @@ export async function runUnifiedPreflight(argv = process.argv.slice(2)) {
   // that gate (read from story.ts, never executed). prebuild_probe is
   // advisory (always exit 0) so it is non-required.
   const waivers = readVerifyNoSkipWaiver(epDir);
+  // Report-only gates are excluded from the aggregate (their raw
+  // FAIL/SKIP would either fail it or be rewritten to a fake PASS);
+  // they are listed explicitly below with raw exit + reason instead.
   const vns = aggregateGateResults(
-    results.map((r) => ({ ...r, required: r.name !== "prebuild_probe" })),
+    results.filter((r) => !r.reportOnly).map((r) => ({ ...r, required: r.name !== "prebuild_probe" })),
     { waivers: waivers ? [waivers] : [] },
   );
   for (const line of vns.lines) console.log(line);
+  for (const r of results.filter((x) => x.reportOnly)) {
+    console.log(`[REPORT-ONLY] ${r.name}: raw exit ${r.rawCode} — ${r.reportOnly} (not blocking, not a pass)`);
+  }
 
   const failed = results.filter((r) => r.code !== 0 && !vns.waived.includes(r.name));
+  const blocking = results.filter((r) => !r.reportOnly);
+  const reportOnly = results.filter((r) => r.reportOnly);
   const totalSec = ((Date.now() - tStart) / 1000).toFixed(2);
-  console.log(`\n[PREFLIGHT UNIFIED] ${slug}: ${results.length - failed.length}/${results.length} gate(s) passed in ${totalSec}s`);
+  console.log(
+    `\n[PREFLIGHT UNIFIED] ${slug}: ${blocking.length - failed.length}/${blocking.length} blocking gate(s) passed` +
+      (reportOnly.length ? `, ${reportOnly.length} report-only (${reportOnly.map((r) => `${r.name}=exit${r.rawCode}`).join(", ")})` : "") +
+      ` in ${totalSec}s`,
+  );
   if (failed.length > 0 || vns.exitCode !== 0) {
     console.error(`[PREFLIGHT UNIFIED FAIL] Failed gate(s): ${failed.map((f) => `${f.name} (exit ${f.code})`).join(", ")}`);
     return 1;

@@ -231,59 +231,26 @@ export function createCatenaryCable(
 }
 
 /**
- * 4-edge feathered volumetric sunlight shafts (Gaussian X-profile + smooth Y-envelope = zero hard box edges).
- * Intended high along background/treetop corridors in moody golden hour or misty mountain scenes.
+ * @deprecated REMOVED (root fix 2026-12-12, audit C12): the old plane
+ * sun-shafts (PlaneGeometry 2.6x6.5, opacity 0.16, no view-angle fade)
+ * read as glowing boxes and pierced roofs/walls. This export now THROWS
+ * so no new episode can silently resurrect them. Use
+ * `createLightBeam({ from, to, ... })` from `src/core/worldHelpers.ts`
+ * instead: an open cone from a REAL aperture (window / roof gap / lamp)
+ * to the floor hit, opacity clamped to 0.14, dust only inside the cone.
+ * Known legacy callers at removal time (grep 2026-12-12, 0/10 Season C):
+ * `src/series/kampung-bentar-doang/world.ts` and
+ * `src/calibration/CalibrationPBR.tsx` — both must migrate each
+ * placement to a createLightBeam cone before they can rebuild.
  */
 export function createSunShafts(
-  parent: THREE.Object3D,
-  placements: Array<{ pos: V3; width?: number; height?: number; tiltZ?: number; rotY?: number }>,
-  opts: { color?: string; opacity?: number } = {},
+  _parent: THREE.Object3D,
+  _placements: Array<{ pos: V3; width?: number; height?: number; tiltZ?: number; rotY?: number }>,
+  _opts: { color?: string; opacity?: number } = {},
 ): THREE.Group {
-  const { color = "#ffe0a4", opacity = 0.16 } = opts;
-  const g = new THREE.Group();
-  const cv = document.createElement("canvas");
-  cv.width = 128;
-  cv.height = 256;
-  const ctx = cv.getContext("2d")!;
-  const img = ctx.createImageData(128, 256);
-  for (let y = 0; y < 256; y++) {
-    const v = Math.max(0, Math.min(1, y / 255));
-    // Fade completely to zero at BOTH top edge and bottom edge
-    const envY = Math.sin(Math.PI * Math.pow(v, 0.85));
-    for (let x = 0; x < 128; x++) {
-      const u = (x / 127 - 0.5) * 2.0;
-      const envX = Math.exp(-u * u * 5.5) * Math.max(0, 1 - Math.abs(u));
-      const a = Math.round(255 * Math.min(1, envX * envY));
-      const idx = (y * 128 + x) * 4;
-      img.data[idx] = 255;
-      img.data[idx + 1] = 250;
-      img.data[idx + 2] = 236;
-      img.data[idx + 3] = a;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-  const tex = new THREE.CanvasTexture(cv);
-  const mat = new THREE.MeshBasicMaterial({
-    map: tex,
-    color,
-    transparent: true,
-    opacity,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
-  });
-
-  for (const pl of placements) {
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(pl.width ?? 2.6, pl.height ?? 6.5), mat);
-    mesh.position.set(...pl.pos);
-    mesh.rotation.y = pl.rotY ?? 0.25;
-    mesh.rotation.z = pl.tiltZ ?? -0.38;
-    mesh.layers.set(NOINK);
-    mesh.renderOrder = 3;
-    g.add(mesh);
-  }
-  parent.add(g);
-  return g;
+  throw new Error(
+    "[SUN_SHAFTS_DEPRECATED] createSunShafts (plane god-rays) is removed — use createLightBeam({ from: <real aperture>, to: <floor hit> }) from src/core/worldHelpers.ts (open cone, opacity <= 0.14).",
+  );
 }
 
 const makeSoftWispTex = () => {

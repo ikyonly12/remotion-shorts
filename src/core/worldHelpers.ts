@@ -365,7 +365,8 @@ export function createSkyRig(root: THREE.Object3D, opts: { shadowRange?: number;
       }`,
     side: THREE.BackSide, depthWrite: false, fog: false,
   });
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(1100, 48, 24), skyMat);
+  // Radius 180 < camera far 200 (ShortComposition); shader normalizes position, so radius is free.
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(180, 48, 24), skyMat);
   sky.renderOrder = -1; sky.frustumCulled = false; sky.layers.set(NOINK);
   root.add(sky);
 
@@ -486,13 +487,16 @@ export function createSkyRig(root: THREE.Object3D, opts: { shadowRange?: number;
     for (let i = 0; i < 12; i++) {
       // Distribute painted clouds visibly across corridor horizon bands (not only above vertical FOV)
       const a = -Math.PI / 2 + ((i - 5.5) / 12) * Math.PI * 1.85;
-      const d = 520 + (i % 3) * 55;
+      // Was 520-630m (beyond the old far 1500 it was fine; camera far is
+      // now 200 for depth precision, audit C11) — distance, height and
+      // size scaled by the same ~0.28 so angular size is unchanged.
+      const d = 146 + (i % 3) * 15;
       const m = new THREE.Mesh(
         new THREE.PlaneGeometry(1, 1),
         new THREE.MeshBasicMaterial({ map: cloudMaps.day[i % 4], color: new THREE.Color(1.1, 1.1, 1.1), transparent: true, depthWrite: false, fog: false }),
       );
-      const w = 165 + (i % 4) * 35;
-      m.position.set(Math.cos(a) * d, 92 + (i % 4) * 34, Math.sin(a) * d);
+      const w = 46 + (i % 4) * 10;
+      m.position.set(Math.cos(a) * d, 26 + (i % 4) * 10, Math.sin(a) * d);
       m.scale.set(w, w * 0.5, 1);
       m.layers.set(NOINK);
       clouds.push(m);
@@ -526,7 +530,20 @@ export type ShotLightingOpts = {
   sunMode?: "camera" | "world";
   cloudDir?: number;
   hideClouds?: boolean;
-  /** Override 3D volumetric god-ray beam opacity (0 disables shafts; default auto-tuned for golden/day exteriors). */
+  /**
+   * Explicit exterior opt-in for the BUILT-IN sunRays cone field
+   * (root fix 2026-12-12, audit C12). The built-in field is anchored to
+   * the look target with NO aperture/occluder test, so indoors it glows
+   * through roofs/walls. It therefore stays OFF unless the caller
+   * declares `exterior: true` for this shot — `godRaysOpacity` alone
+   * NEVER turns it on (two Season C interiors passed 0.7 and lit up
+   * silently). Interior light must come from explicit
+   * `createLightBeam({ from: <real window/aperture>, to: <floor> })`
+   * cones. Exterior episodes that relied on the old auto-on behaviour
+   * add `exterior: true` (per shot: `exterior: !isInterior`).
+   */
+  exterior?: boolean;
+  /** Built-in god-ray opacity (clamped to 0.14). Only honoured when `exterior: true`; 0 disables. */
   godRaysOpacity?: number;
   disableGodRays?: boolean;
   /**
@@ -652,11 +669,13 @@ export function applyShotLighting(
   rig.sunDisc.visible = hasDisc;
   rig.sunHalo.visible = hasDisc && sunFacing > 0.05;
   if (hasDisc) {
-    const sp = cam.position.clone().addScaledVector(sunDir, 900);
+    // Distances/scales shrunk proportionally to stay inside camera far
+    // 200 (was 900/96|64 and 700/720|480 at far 1500) — same angular size.
+    const sp = cam.position.clone().addScaledVector(sunDir, 170);
     rig.sunDisc.position.copy(sp);
-    rig.sunDisc.scale.setScalar(light === "golden" ? 96 : 64);
-    rig.sunHalo.position.copy(cam.position).addScaledVector(sunDir, 700);
-    rig.sunHalo.scale.setScalar(light === "golden" ? 720 : 480);
+    rig.sunDisc.scale.setScalar(light === "golden" ? 18.1 : 12.1);
+    rig.sunHalo.position.copy(cam.position).addScaledVector(sunDir, 165);
+    rig.sunHalo.scale.setScalar(light === "golden" ? 170 : 113);
     const haloMat = rig.sunHalo.material as THREE.SpriteMaterial;
     haloMat.color.set(light === "golden" ? "#ffb86c" : "#ffe6b8");
     haloMat.opacity = clamp01(sunFacing) * (light === "golden" ? 0.44 : 0.24);
@@ -688,7 +707,8 @@ export function applyShotLighting(
   // v3.3 3D Volumetric God-Ray Sunbeam Shafts slanted along sunDir piercing over hero village street
   const defaultRayOp = light === "golden" ? 0.14 : light === "day" ? 0.095 : 0;
   const rayOp = opts.disableGodRays ? 0 : clampRayOp(opts.godRaysOpacity ?? defaultRayOp);
-  const raysActive = rayOp > 0.004 && !opts.hideClouds && (light === "golden" || light === "day");
+  // C12: built-in field is exterior-only and opt-in (see ShotLightingOpts.exterior).
+  const raysActive = opts.exterior === true && rayOp > 0.004 && !opts.hideClouds && (light === "golden" || light === "day");
   rig.sunRays.visible = raysActive;
   if (raysActive) {
     // L037: default "camera" anchor re-centers the beam field on the moving
@@ -856,7 +876,8 @@ export function applyPBRShotLighting(
   rig.fill.intensity = light === "night" || light === "moody" ? 0.14 : 0.08;
 
   // Sync god-ray & flare tint to active PBR profile scatter (disables automatically on overcast/night/indoor)
-  const pbrSunny = !opts.hideClouds && !opts.disableGodRays && prof.scatter.sunGlowStr >= 0.24 && light !== "night" && light !== "indoor" && light !== "underwater";
+  // C12: same exterior opt-in as applyShotLighting — godRaysOpacity alone never lights the built-in field indoors.
+  const pbrSunny = opts.exterior === true && !opts.hideClouds && !opts.disableGodRays && prof.scatter.sunGlowStr >= 0.24 && light !== "night" && light !== "indoor" && light !== "underwater";
   rig.sunRays.visible = pbrSunny && (opts.godRaysOpacity ?? 1) > 0.004;
   if (rig.sunRays.visible) {
     const rayBase = clampRayOp(opts.godRaysOpacity ?? (0.06 + prof.scatter.sunGlowStr * 0.16));

@@ -156,11 +156,20 @@ function auditStaticSource(src, label) {
       walkSites++;
       const fm = call.match(/facing\s*:\s*"(front|side|back)"/);
       walkFacings.add(fm ? fm[1] : "front"); // opts.facing ?? "front"
+    } else if (hasWalk && !hasPhase) {
+      // [WALK_NO_PHASE] (2026-12-12 audit): mode walk/run with NO phase
+      // in the call = phase defaults to 0 = frozen stick legs gliding.
+      // Before this, such a site was ignored and an episode whose ONLY
+      // walks lacked phase hit the SKIP below and exited 0.
+      const line = src.slice(0, m.index).split("\n").length;
+      violations.push(
+        `[WALK_NO_PHASE] ${label}:${line}: makeHero walks (mode walk/run) without phase: — feet frozen at phase 0 while the body translates. Pass phase from locomotionPhase(from, to, u).phase.`,
+      );
     }
   }
   locomotionSites = (src.match(/locomotionPhase\s*\(/g) || []).length;
   if (locomotionSites) notes.push(`${label}: locomotionPhase used ${locomotionSites}x`);
-  if (walkSites === 0) {
+  if (walkSites === 0 && violations.length === 0) {
     return {
       violations,
       notes: [...notes, `${label}: no makeHero call site walks with a phase — SKIP`],
@@ -629,6 +638,19 @@ function selfTest() {
     }
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
+  }
+
+  // (e) Walk without phase (2026-12-12): the fixed snippet with phase:
+  // stripped from its only walk call site must FAIL [WALK_NO_PHASE]
+  // (before the fix this audited as SKIP, exit 0).
+  const noPhase = auditStaticSource(
+    FIXED_HERO_SNIPPET.replace('mode: "walk", phase: walk7.phase', 'mode: "walk"'),
+    "walk-no-phase-snippet",
+  );
+  if (!noPhase.violations.some((v) => v.startsWith("[WALK_NO_PHASE]")) || noPhase.skipped) {
+    fails.push(`(e) walk-without-phase snippet must FAIL [WALK_NO_PHASE] (not SKIP), got skipped=${noPhase.skipped} violations=${noPhase.violations.join(" | ") || "(none)"}`);
+  } else {
+    notes.push(`(e) walk-without-phase snippet FAILs [WALK_NO_PHASE] as expected (no longer a silent SKIP)`);
   }
 
   for (const m of notes) console.log(`  ${m}`);

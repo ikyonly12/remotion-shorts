@@ -482,6 +482,93 @@ from proven `src/core/` builders or `experience/verified_props.json`. Do not
 invent a new rig per episode; a new helper that duplicates a proven builder
 is a defect waiting to happen.
 
+## 2D. Penetration prevention — volume discipline (L-MUS-057–061)
+
+Root cause of object-through-object defects: placement was checked by centre
+POINT and camera SIGHTLINE, never by VOLUME; no shared collider registry
+exists, actors are billboard cards staged by centre, buildings are solid
+boxes with applique doors, and several gates were report-only or unwired.
+Build so penetration is impossible by construction, then prove it by gate.
+
+**Set & props (decide before code):**
+- **1 hero prop** per set — the story object. Everything else is dressing
+  that must justify its footprint; a simple set with clear volumes beats a
+  dense set nobody can collision-check. Every visible object textured, no
+  exceptions.
+- **Acting zone free of props:** around every speaking position keep a
+  clear disc of radius ≥1.0 m (no pole, sign post, fence, table edge,
+  clutter). Dressing lives outside acting zones and camera corridors.
+- **Register every solid's AABB** (footprint incl. roof overhang 0.46 m/side,
+  awning, fence, pole crossarm 1.15 m) in one collider list as you place it.
+  House gap must exceed total overhang (≥0.92 m) or roofs interpenetrate.
+  Centre-point checks (`(x,z)` in a surface zone) never prove a footprint fits.
+
+**Actors:**
+- Logical actor = **cylinder r = 0.35 m × scale**, `groundY` →
+  `groundY + 1.75×scale` (sit: `seatY + 0.95`). The visual card is
+  1.296×2.16 m and sweeps ±0.648×scale m as the camera moves — stage the
+  cylinder clear of solids, and keep card-edge sweep off props.
+- **Path locked to a corridor:** walk/crowd routes are declared corridors
+  checked against the collider list before camera work; no verbatim spawn
+  `x,z` without a cylinder-vs-solid check. Actor–actor centre distance
+  ≥0.45 m (adult) on screen.
+- **One `groundY` from the surface:** resolved from the surface registry at
+  `(x,z)` or one explicit literal shared by body + blob shadow + support.
+  Never two literals that can drift; sunk >0.02 m / floating >0.05 m
+  without declared support or mount is a defect. Missing CC0 template or
+  missing registry = loud throw, never a silent wrapper at origin;
+  `placeCC0Model` always gets the registry (wall-mount = explicit
+  `mountNormal` + depth/2 offset), `targetHeight` always set.
+
+**Buildings & decals:**
+- **Door/window = real opening** (segmented front + frame, plinth broken at
+  the door) whenever an actor enters, looks through, or light passes;
+  export/declare the aperture box. Solid-box + applique is background-only,
+  and nothing may route through its fake openings.
+- **Decals** (sign/poster/plate/front skin): offset **≥0.02 m** off the wall
+  **+ `polygonOffset`**; ground layers step ≥0.01 m in one documented order.
+  Millimetre stacking under near 0.2 / far 1500 z-fights and reads as
+  penetration.
+
+**Camera:**
+- Use the **safe camera families** (proven helpers: speaker close, two-shot,
+  parallax, crane, macro insert) inside their proven distance bands; any
+  new rig or out-of-band offset needs a corridor check first.
+- **Camera–solid distance ≥0.35 m** at every frame, path segment included
+  (near plane 0.2 + margin) — interpolating helpers (crane/orbit/follow)
+  cut corners between samples, so check the segment, not 5 points.
+- **Exclusion zones:** poles and sign posts are camera/face hazards — keep
+  pole/sign-to-face margin **>0.35 m** at every sample (not just mid-shot),
+  and never place a pole/sign inside an acting zone, a staging corridor, or
+  the camera corridor. A pole that can cross a face will.
+
+**Light beam:**
+- Cone only, **from a real aperture** (window gap, eave slit — declared box)
+  **to the floor** (`to.y ≈ 0`, `from.y > 0.5`), opacity 0.06–0.14, dust
+  only inside the cone. Built-in `sunRays` OFF in interiors; never anchor a
+  beam to the look target through a roof/wall.
+
+**Code checklist before render (all must be true, with evidence):**
+1. Collider list complete: every solid placed this episode is in it,
+   including street clutter, yard contents, poles, signs, bespoke set.
+2. Acting zones + actor corridors + camera corridors clear of solids;
+   actor cylinder r0.35, camera–solid ≥0.35 m, pole/face margin >0.35 m.
+3. `groundY` single-sourced per actor/prop; openings real + apertures
+   declared; decals ≥0.02 m + `polygonOffset`; beam aperture→floor.
+4. **Gates green in ENFORCE mode, not report:** `qa_penetration` `[PEN_*]`
+   (`[PEN_SOLID]` depth >0.03 m, `[PEN_ACTOR]`, `[PEN_CAMERA]`, `[PEN_BEAM]`,
+   `[PEN_GROUND]`, `[PEN_MODEL_EMPTY]` fail-closed), `qa_shake_zero`
+   `[SHAKE_ZERO]`, `qa_light_above_only` `[LIGHT_ABOVE_ONLY]` — each proven
+   wired in `preflight_unified.mjs`, given the real slug, exit code
+   blocking, `--self-test` negative controls failing on the defect shape.
+   A report-only PASS (`enforce:false`), a fixture-only PASS, or a gate
+   file nobody wired is NOT a pass — name it as unchecked in the log.
+   Waivers are per-pair `{a, b, reason}` only, reported, never global;
+   `--user-override` use is named in the delivery report.
+5. Then §3 preflight → stills checklist → render → Stage 6.5 full watch.
+   Penetration that only shows in motion is caught by watching, not by
+   proof frames.
+
 ## 3. Exact Preflight Verification Sequence (ALL Must Exit 0 Before Cloud Render!)
 
 ```bash

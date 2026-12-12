@@ -566,9 +566,22 @@ export function selfTest() {
 export function runCli(argv = process.argv.slice(2)) {
   if (argv.includes("--self-test")) { selfTest(); return 0; }
   const slugIdx = argv.indexOf("--slug");
-  const slug = slugIdx >= 0 ? argv[slugIdx + 1] : DEFAULT_SLUG;
+  // Positional slug accepted too: silently ignoring it checked the DEFAULT
+  // episode instead — a fake PASS for whatever slug the caller meant
+  // (measured 2026-12-12: `qa_light_direction.mjs adi-dituduh-maling`
+  // reported rombongan-gelap-subuh-v2).
+  const slug = slugIdx >= 0 ? argv[slugIdx + 1] : argv.find((a) => !a.startsWith("--")) || DEFAULT_SLUG;
   const res = checkEpisode(slug);
-  return res.fails > 0 ? 1 : 0;
+  if (res.fails > 0) return 1;
+  // [VERIFY_NO_SKIP]: 0 checked = the gate examined nothing (no
+  // lighting_intent declared anywhere — all 10 Season C episodes at
+  // HEAD). That is a SKIP (exit 3), never a PASS; preflight fails an
+  // unwaived SKIP on a required gate.
+  if (res.checked === 0) {
+    console.log(`[LIGHT_DIRECTION SKIP] ${slug}: 0 shots checked (${res.skipped} skipped, ${res.warns} warnings) — declare lighting_intent in breakdown.ts; explicit skip, not a pass`);
+    return 3;
+  }
+  return 0;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

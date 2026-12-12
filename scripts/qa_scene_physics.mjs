@@ -10,7 +10,22 @@
  *                                 have joined roofs, corded lamps, real bedroom beds, & zero duplicate sofas!
  *
  * Usage:
- *   node scripts/qa_scene_physics.mjs
+ *   node scripts/qa_scene_physics.mjs              # fixture self-test only
+ *   node scripts/qa_scene_physics.mjs --self-test  # fixture self-test only
+ *   node scripts/qa_scene_physics.mjs <slug>       # REAL episode world
+ *   node scripts/qa_scene_physics.mjs --slug <slug>
+ *
+ * Root fix 2026-12-12 (audit §3): this gate used to be wired in
+ * preflight WITHOUT an episode argument, so the only collision check in
+ * the pipeline only ever audited its own fixtures. With a slug it now
+ * builds the episode's real world headless (same pattern as
+ * qa_face_probe), updates it at every shot, and audits the tagged
+ * colliders that are actually visible. NOTE the honest limit: only
+ * objects carrying `userData.collider` are audited, and CC0 templates
+ * are stubbed empty headless (no GLB preload in Node), so bespoke
+ * untagged props are still invisible to this gate — that is what
+ * qa_penetration is for. Zero colliders on a real episode is a FAIL
+ * ([SCENE_PHYSICS_MODEL_EMPTY]), never a silent pass.
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -63,6 +78,7 @@ if (typeof globalThis.document === "undefined") {
 }
 
 import { loadTs } from "./lib/load_ts.mjs";
+import { installHeadlessCC0Stub } from "./lib/headless_cc0_stub.mjs";
 function loadTsModule(relPath) {
   return loadTs(relPath);
 }
@@ -232,7 +248,109 @@ const isCliMain =
   Boolean(process.argv[1]) &&
   path.resolve(process.argv[1]).toLowerCase() === path.resolve(fileURLToPath(import.meta.url)).toLowerCase();
 
-export function runCli() {
+/**
+ * Headless asset stub for a real episode build. `glbs` is a Proxy that
+ * returns an empty template Group for any key: placeCC0Model now throws
+ * [CC0_TEMPLATE_MISSING] on undefined (audit C5), and Node has no GLB
+ * preload, so without stubs every episode build would throw before the
+ * audit starts. Empty templates produce empty Box3s, which
+ * auditThreeScenePhysics skips — CC0 props are therefore NOT audited
+ * here (documented limit above), but the rest of the world builds.
+ */
+function headlessAssets() {
+  const stub = new THREE.Group();
+  stub.name = "qa_headless_glb_stub";
+  const glbs = new Proxy({}, {
+    get: (_t, prop) => (typeof prop === "string" ? stub : undefined),
+    has: () => true,
+  });
+  return { hdris: {}, pbr: {}, glbs };
+}
+
+function parseSlugArg(argv) {
+  const args = (argv ?? []).filter((a) => typeof a === "string");
+  if (args.length === 0 || args.includes("--self-test")) return null;
+  const i = args.indexOf("--slug");
+  const raw = i >= 0 ? args[i + 1] : args.find((a) => !a.startsWith("--"));
+  if (!raw) return null;
+  const m = String(raw).replace(/\\/g, "/").match(/(?:src\/series\/)?([a-z0-9][a-z0-9-]*)(?:\/.*)?$/);
+  return m ? m[1] : null;
+}
+
+/** Audit a REAL episode world (every shot) — returns process exit code. */
+function runEpisode(slug) {
+  const restore = installHeadlessCC0Stub();
+  try {
+    return runEpisodeInner(slug);
+  } finally {
+    restore();
+  }
+}
+
+function runEpisodeInner(slug) {
+  const epDir = path.join("src", "series", slug);
+  if (!fs.existsSync(path.join(epDir, "world.ts"))) {
+    console.error(`[SCENE_PHYSICS_NO_EPISODE] ${slug}: ${epDir}/world.ts not found`);
+    return 2;
+  }
+  let story = null;
+  try { story = loadTsModule(path.join(epDir, "story.ts")); } catch { /* shots optional */ }
+  const worldMod = loadTsModule(path.join(epDir, "world.ts"));
+  const builderName = Object.keys(worldMod).find((k) => /^create.*World$/.test(k) && typeof worldMod[k] === "function");
+  if (!builderName) {
+    console.error(`[SCENE_PHYSICS_NO_BUILDER] ${slug}: no create*World export in world.ts`);
+    return 2;
+  }
+  const builder = worldMod[builderName];
+  let world;
+  try {
+    world = builder.length === 0 ? builder() : builder({ assets: headlessAssets() });
+  } catch (e) {
+    console.error(`[SCENE_PHYSICS_BUILD] ${slug}: ${builderName}() threw: ${e.message}`);
+    return 1;
+  }
+  if (!world?.root || typeof world.update !== "function") {
+    console.error(`[SCENE_PHYSICS_BUILD] ${slug}: world has no root/update`);
+    return 1;
+  }
+  const shots = Array.isArray(story?.SHOTS) && story.SHOTS.length > 0 ? story.SHOTS : [{ id: 1, a: 0, b: 1 }];
+  const scene = new THREE.Scene();
+  scene.add(world.root);
+  const cam = new THREE.PerspectiveCamera(40, 1080 / 1920, 0.2, 200);
+  const seen = new Set();
+  const violations = [];
+  let maxColliders = 0;
+  for (const shot of shots) {
+    const frame = Math.floor(((shot.a ?? 0) + (shot.b ?? shot.a ?? 0)) / 2);
+    try {
+      world.update(shot.id ?? 1, frame, cam, scene, undefined);
+    } catch (e) {
+      console.error(`[SCENE_PHYSICS_UPDATE] ${slug} shot ${shot.id} f${frame}: update threw: ${e.message}`);
+      return 1;
+    }
+    const audit = auditThreeScenePhysics(world.root);
+    maxColliders = Math.max(maxColliders, audit.colliderCount);
+    for (const v of audit.violations) {
+      if (!seen.has(v)) { seen.add(v); violations.push(v); }
+    }
+  }
+  if (maxColliders === 0) {
+    console.error(`[SCENE_PHYSICS_MODEL_EMPTY] ${slug}: 0 tagged colliders visible across ${shots.length} shots — gate checked nothing, failing closed.`);
+    return 1;
+  }
+  if (violations.length > 0) {
+    console.error(`[SCENE PHYSICS QA FAIL] ${slug}: ${violations.length} violation(s), ${maxColliders} tagged colliders max/shot, ${shots.length} shots:`);
+    for (const v of violations.slice(0, 50)) console.error(`  ${v}`);
+    if (violations.length > 50) console.error(`  ... and ${violations.length - 50} more`);
+    return 1;
+  }
+  console.log(`[SCENE PHYSICS QA PASS] ${slug}: real episode world, ${shots.length} shots, ${maxColliders} tagged colliders max/shot, 0 violations (CC0/bespoke untagged props not audited — see header).`);
+  return 0;
+}
+
+export function runCli(argv = []) {
+const slug = parseSlugArg(argv);
+if (slug) return runEpisode(slug);
 const dummyAssets = { hdris: {}, pbr: {}, glbs: {} };
 const arch = loadTsModule("src/core/architecture.ts");
 const warungMod = loadTsModule("src/core/warungAudioProps.ts");
@@ -449,5 +567,5 @@ return 0;
 }
 
 if (isCliMain) {
-  process.exit(runCli() ?? 0);
+  process.exit(runCli(process.argv.slice(2)) ?? 0);
 }

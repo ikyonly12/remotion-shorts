@@ -63,6 +63,16 @@ installGeomCanvas();
 const require = createRequire(import.meta.url);
 const THREE = require("three");
 const { loadTs } = await import("./lib/load_ts.mjs");
+// Headless CC0 seam (2026-12-12, audit C5): placeCC0Model throws
+// [CC0_TEMPLATE_MISSING] on an undefined template, and Node has no GLB
+// preload, so without this stub every episode build died here with
+// exit 2 before a single face was probed (Ep1: sandal_adi_biru_1).
+// Same seam as qa_scene_physics slug mode / qa_penetration: undefined
+// template -> empty stub Group for this gate only, strict original
+// restored after. CC0 props are therefore not occluders headless
+// (empty Box3) — documented limit, same as before the C5 throw.
+// Dynamic import AFTER installGeomCanvas(), like loadTs above.
+const { installHeadlessCC0Stub } = await import("./lib/headless_cc0_stub.mjs");
 
 const SU = 0.00216;
 const SH_SKIN = [0.96, 0.86, 0.84];
@@ -197,8 +207,10 @@ export function setupProbe(slug) {
   if (!builderName) return { error: `[FACE_PROBE_NO_BUILDER] ${slug}: no create*World export` };
   const builder = worldMod[builderName];
   let world;
+  const restoreCC0 = installHeadlessCC0Stub();
   try { world = builder.length === 0 ? builder() : builder({ assets: { hdris: {}, pbr: {}, glbs: {} } }); }
   catch (e) { return { error: `[FACE_PROBE_BUILD] ${slug}: ${builderName}() threw: ${e.message}` }; }
+  finally { restoreCC0(); }
   if (!world?.root || typeof world.update !== "function") return { error: `[FACE_PROBE_BUILD] ${slug}: world has no root/update` };
 
   const scene = new THREE.Scene();
@@ -302,7 +314,19 @@ export function measureFrame(ctx, shot, f, { minFace = 0.035 } = {}) {
   return { recs, empty, look: ctx.lastLook, camPos: cam.position.toArray(), fov: cam.fov };
 }
 
-export function runFaceProbe({ slug, onlyShot = null, frames = 5, blockMax = 0.15, coreMax = 0.1, cropMax = 0.1, minFace = 0.035 }) {
+export function runFaceProbe(opts) {
+  // Stub spans build AND every world.update() (props may be placed
+  // per-shot), then the strict placeCC0Model is restored so other
+  // gates in the same process keep failing on a missing template.
+  const restoreCC0 = installHeadlessCC0Stub();
+  try {
+    return runFaceProbeInner(opts);
+  } finally {
+    restoreCC0();
+  }
+}
+
+function runFaceProbeInner({ slug, onlyShot = null, frames = 5, blockMax = 0.15, coreMax = 0.1, cropMax = 0.1, minFace = 0.035 }) {
   const ctx = setupProbe(slug);
   if (ctx.error) return ctx;
   const { story, waivers } = ctx;

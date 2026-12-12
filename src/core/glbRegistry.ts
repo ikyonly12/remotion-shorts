@@ -150,10 +150,26 @@ export interface PlaceCC0Opts {
   rotY?: number;
   rotX?: number;
   rotZ?: number;
-  /** Target real-world height in meters (overrides raw scale when provided). */
+  /**
+   * Target real-world height in meters. REQUIRED unless `scale` is given
+   * explicitly (root fix 2026-12-12, audit C5/C14): with neither, the raw
+   * GLB scale used to leak through silently (a model authored in cm
+   * becomes a 100x monster). Grep 2026-12-12: all 210 real call sites
+   * already pass targetHeight, so this throw breaks no known caller.
+   */
   targetHeight?: number;
-  /** Direct uniform scale multiplier (used when targetHeight is omitted). */
+  /** Direct uniform scale multiplier — explicit alternative to targetHeight. */
   scale?: number;
+  /**
+   * Deliberate headless/QA escape hatch: when true, a missing template
+   * returns a correctly POSITIONED empty wrapper (with a zero-size
+   * collider tagged `missing: true`) instead of throwing
+   * [CC0_TEMPLATE_MISSING]. Default false — a missing template in a real
+   * render is a preload bug and must fail loudly, never render an empty
+   * wrapper at the origin. Headless gates should prefer stub templates
+   * (see qa_scene_physics slug mode) over this flag.
+   */
+  allowMissingTemplate?: boolean;
   /** Optional subtle color tint multiplied onto PBR meshes so repeated props look varied. */
   tintHex?: string;
   /** Snap bounding-box minimum Y cleanly onto `pos[1]` (default true). */
@@ -203,7 +219,8 @@ export function placeCC0Model(template: THREE.Object3D | undefined, opts: PlaceC
     rotX = 0,
     rotZ = 0,
     targetHeight,
-    scale = 1,
+    scale,
+    allowMissingTemplate = false,
     tintHex,
     snapToFloor = true,
     castShadow = true,
@@ -237,7 +254,31 @@ export function placeCC0Model(template: THREE.Object3D | undefined, opts: PlaceC
     }
   }
 
-  if (!template) return wrapper;
+  // Root fix 2026-12-12 (audit C5): a missing template used to return an
+  // UNPOSITIONED empty wrapper at (0,0,0) — the prop silently vanished
+  // (or haunted the origin) and no gate could tell. Fail loudly instead;
+  // the label names the prop whose preload is missing.
+  if (!template) {
+    if (!allowMissingTemplate) {
+      throw new Error(
+        `[CC0_TEMPLATE_MISSING] placeCC0Model('${label}') at (${pos[0].toFixed(2)}, ${pos[1].toFixed(2)}, ${pos[2].toFixed(2)}): template is undefined — preload the GLB (preloadAssetPack glbs / pickCC0Models) or guard the call. Pass allowMissingTemplate: true ONLY for deliberate headless QA.`,
+      );
+    }
+    wrapper.position.set(pos[0], pos[1], pos[2]);
+    wrapper.rotation.set(rotX, rotY, rotZ);
+    wrapper.userData.collider = { role: "cc0", width: 0, height: 0, depth: 0, missing: true };
+    return wrapper;
+  }
+  if (targetHeight === undefined && scale === undefined) {
+    throw new Error(
+      `[CC0_TARGET_HEIGHT_MISSING] placeCC0Model('${label}'): pass targetHeight (meters) or an explicit scale — raw GLB scale is never used silently.`,
+    );
+  }
+  if ((targetHeight !== undefined && !(targetHeight > 0)) || (scale !== undefined && !(scale > 0))) {
+    throw new Error(
+      `[CC0_BAD_SIZE] placeCC0Model('${label}'): targetHeight/scale must be > 0 (got targetHeight=${targetHeight}, scale=${scale}).`,
+    );
+  }
 
   const clone = template.clone(true);
   const tint = tintHex ? new THREE.Color(tintHex) : null;
@@ -275,7 +316,7 @@ export function placeCC0Model(template: THREE.Object3D | undefined, opts: PlaceC
   box.getSize(size);
   box.getCenter(center);
 
-  const s = targetHeight && size.y > 0.001 ? targetHeight / size.y : scale;
+  const s = targetHeight !== undefined && size.y > 0.001 ? targetHeight / size.y : (scale ?? 1);
   clone.scale.setScalar(s);
   if (snapToFloor && isFinite(box.min.y)) {
     clone.position.set(-center.x * s, -box.min.y * s, -center.z * s);
@@ -284,6 +325,17 @@ export function placeCC0Model(template: THREE.Object3D | undefined, opts: PlaceC
   wrapper.add(clone);
   wrapper.position.set(pos[0], pos[1], pos[2]);
   wrapper.rotation.set(rotX, rotY, rotZ);
-  wrapper.userData.collider = { role: "cc0", width: size.x * s, height: size.y * s, depth: size.z * s };
+  // Collider AABB must account for rotY (audit C5): a 90-degree turn
+  // swaps width/depth; at 45 degrees the footprint grows to the diagonal
+  // projection. (rotX/rotZ tilts are not folded in — height stays the
+  // unrotated scaled height, as before.)
+  const cosY = Math.abs(Math.cos(rotY));
+  const sinY = Math.abs(Math.sin(rotY));
+  wrapper.userData.collider = {
+    role: "cc0",
+    width: (size.x * cosY + size.z * sinY) * s,
+    height: size.y * s,
+    depth: (size.x * sinY + size.z * cosY) * s,
+  };
   return wrapper;
 }

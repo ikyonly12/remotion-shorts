@@ -520,7 +520,7 @@ export function createModularBuilding(opts: ModularBuildingOpts): THREE.Group {
         fontSize: 40,
         weathered: false,
       });
-      const nPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.14), new THREE.MeshStandardMaterial({ map: nTex, roughness: 0.58 }));
+      const nPlate = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.14), new THREE.MeshStandardMaterial({ map: nTex, roughness: 0.58, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
       nPlate.position.set(dx + 0.58, baseY + 2.06, 0.042);
       nPlate.layers.set(NOINK);
       g.add(nPlate);
@@ -564,7 +564,7 @@ export function createModularBuilding(opts: ModularBuildingOpts): THREE.Group {
     const sTex = signBoardTex(`mb_shop_${key}`, pickedTitle, {
       w: 512, h: 160, accentBg: accentCol, accentCol: "#f5eedc", textCol: "#231c17", weathered: true, style: pickedStyle,
     });
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w * 0.72, 2.5), 0.62), new THREE.MeshStandardMaterial({ map: sTex, roughness: 0.88 }));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w * 0.72, 2.5), 0.62), new THREE.MeshStandardMaterial({ map: sTex, roughness: 0.88, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     sign.position.set(0, baseY + h - 0.55, 0.055);
     sign.layers.set(NOINK);
     counter.castShadow = counter.receiveShadow = true;
@@ -778,7 +778,7 @@ export function createModularBuilding(opts: ModularBuildingOpts): THREE.Group {
         fontSize: 38,
         weathered: true,
       });
-      const yMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.20), new THREE.MeshStandardMaterial({ map: yTex, roughness: 0.9 }));
+      const yMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.20), new THREE.MeshStandardMaterial({ map: yTex, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
       yMesh.position.set(0, yTop + 0.88, 0.025);
       yMesh.layers.set(NOINK);
       g.add(yMesh);
@@ -823,7 +823,7 @@ export function createModularBuilding(opts: ModularBuildingOpts): THREE.Group {
     const pTex = signBoardTex(`mb_pst_${key}`, posterLines, {
       w: 256, h: 320, bg: "#dbd4c4", accentBg: accentCol, textCol: "#231e19", fontSize: 36, weathered: true, style: "poster_kertas",
     });
-    const poster = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.54), new THREE.MeshStandardMaterial({ map: pTex, roughness: 0.92 }));
+    const poster = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.54), new THREE.MeshStandardMaterial({ map: pTex, roughness: 0.92, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     poster.position.set(doorX + (doorSide < 0 ? 0.92 : -0.92), baseY + 1.56, 0.032);
     poster.layers.set(NOINK);
     g.add(poster);

@@ -193,7 +193,7 @@ export function createSignPost(
   g.add(board);
   const face = new THREE.Mesh(
     new THREE.PlaneGeometry(w * 0.94, h * 0.9),
-    new THREE.MeshBasicMaterial({ map: signBoardTex(key, lines, { bg, accentBg, textCol, fontSize }), side: THREE.DoubleSide }),
+    new THREE.MeshBasicMaterial({ map: signBoardTex(key, lines, { bg, accentBg, textCol, fontSize }), side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
   );
   face.position.set(0, postH + h * 0.1, 0.035);
   face.layers.set(NOINK);

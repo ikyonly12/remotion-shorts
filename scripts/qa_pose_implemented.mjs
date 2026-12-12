@@ -462,6 +462,9 @@ export function runCli(argv) {
       console.error(`[POSE_IMPLEMENTED] unknown flag ${args[i]}`);
       return 2;
     }
+    // Positional slug: silently ignoring it checked the DEFAULT episode
+    // instead — a fake PASS for the caller's slug (2026-12-12 audit).
+    else slug = args[i];
   }
   const dir = episodeDir || path.join(REPO_ROOT, "src", "series", slug);
   const worldSrc = readOrDie(over.world || path.join(dir, "world.ts"));

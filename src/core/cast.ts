@@ -212,25 +212,27 @@ export function getActorSocketWorldPos(
 }
 
 /**
- * @deprecated v3.3 Policy: ALL character-held / interactive props (buckets, megaphones, lanterns, tools, bags)
- * MUST be drawn in 2D inside `toon.ts` (`HeldProp` on `bodyFront` / `bodySide` / `bodyBack`) so they stay
- * 100% pixel-welded to the actor's hand/wrist with ZERO floating! Retained only for frozen legacy episodes.
+ * @deprecated REMOVED (root fix 2026-12-12, audit C9): 3D socket-held
+ * props float/clip because the socket offset knows nothing about pose,
+ * mode or furniture. v3.3 policy: ALL character-held props MUST be drawn
+ * in 2D inside `toon.ts` (`HeldProp` on `bodyFront`/`bodySide`/`bodyBack`),
+ * welded to the wrist. This export now THROWS so no new episode can use
+ * it (grep 2026-12-12: 0/10 Season C callers; the only caller left is the
+ * frozen legacy `kentongan-salah-kode-ronda`, which check_and_render.py
+ * already blocks with [V3.3_HANDHELD_2D_ONLY]). The export name is kept
+ * so legacy imports still type-check and fail loudly at build time
+ * instead of silently floating.
  */
 export function attachPropToActorSocket(
-  propObj: THREE.Object3D,
-  actorPos: [number, number, number],
-  socket: ActorSocketKind,
-  cam: THREE.Camera,
-  opts: { scale?: number; mirror?: boolean; forwardOffset?: number; handY?: number; handX?: number; aimTarget?: [number, number, number]; rotOffsetY?: number } = {},
+  _propObj: THREE.Object3D,
+  _actorPos: [number, number, number],
+  _socket: ActorSocketKind,
+  _cam: THREE.Camera,
+  _opts: { scale?: number; mirror?: boolean; forwardOffset?: number; handY?: number; handX?: number; aimTarget?: [number, number, number]; rotOffsetY?: number } = {},
 ): [number, number, number] {
-  const p = getActorSocketWorldPos(actorPos, socket, cam, opts);
-  propObj.position.set(p[0], p[1], p[2]);
-  if (opts.aimTarget) {
-    propObj.lookAt(opts.aimTarget[0], opts.aimTarget[1], opts.aimTarget[2]);
-    if (opts.rotOffsetY) propObj.rotateY(opts.rotOffsetY);
-  }
-  propObj.userData.mountedOn = `actor_socket:${socket}`;
-  return p;
+  throw new Error(
+    "[HELD_PROP_3D_DEPRECATED] attachPropToActorSocket is removed — draw held props in 2D via HeldProp in src/core/toon.ts (bodyFront/bodySide/bodyBack), welded to the wrist.",
+  );
 }
 
 export type FxPlace = {

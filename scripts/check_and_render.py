@@ -386,11 +386,21 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
     # Bu Ratna's face); this gate fails both. It is a HARD gate like tsc: --user-override
     # does NOT waive it. An intended cover is waived per shot with FACE_PROBE_WAIVERS in
     # the episode's story.ts (needs a reason). Legacy episodes run it in report mode.
-    # config/prerender_gates.json enforce=false (until the user starts production with the new gates):
-    # the probe runs and prints every finding but exits 0.
+    # config/prerender_gates.json enforce is PER GATE since 2026-12-12
+    # (enforce.qa_face_probe); legacy boolean enforce still accepted.
+    # enforce.qa_face_probe=true since the headless CC0 stub landed:
+    # the probe now returns real PASS/FAIL (Ep1/Ep6 exit 1 with real
+    # FACE_BLOCKED findings), not exit-2 build errors. --legacy still
+    # runs it in report mode. NOTE: the 10 delivered Season C slugs are
+    # report-only in preflight_unified, but here they block unless
+    # --legacy is passed (no private slug list in this file) — fix the
+    # episode, waive per shot, or pass --legacy for a re-render.
     try:
         with open("config/prerender_gates.json", "r", encoding="utf-8") as fh:
-            gates_enforced = json.load(fh).get("enforce") is True
+            _enforce = json.load(fh).get("enforce")
+        gates_enforced = _enforce is True or (
+            isinstance(_enforce, dict) and _enforce.get("qa_face_probe") is True
+        )
     except (OSError, ValueError):
         gates_enforced = False
     face_probe_cmd = ["node", "scripts/qa_face_probe.mjs", "--slug", slug] + (["--report"] if (legacy or not gates_enforced) else [])
@@ -406,7 +416,11 @@ def check_preflight(slug: str, comp: str, rebuild_audio: bool = False, legacy: b
             ["node", "scripts/qa_occlusion.mjs", os.path.join(ep_dir, "story.ts")],
             ["node", "scripts/qa_sightline.mjs", os.path.join(ep_dir, "story.ts")],
             ["node", "scripts/qa_contract.mjs"],
-            ["node", "scripts/qa_scene_physics.mjs"],
+            # Slug mode (2026-12-12): without it this only audited its
+            # own fixtures. In this opt-in parallel fan-out a legacy
+            # episode's real overlap FAIL blocks here (waivable via
+            # --user-override); the unified path report-onlys Season C.
+            ["node", "scripts/qa_scene_physics.mjs", slug],
             ["node", "scripts/qa_rider_grip.mjs"],
             ["node", "scripts/qa_wide_readability.mjs", "--slug", slug],
             ["node", "scripts/qa_prop_readability.mjs", "--slug", slug],
