@@ -75,5 +75,5 @@
       ]
     }
   ],
-  "tale": { "fixture": "C", "shots": { "7": 5 } }
+  "tale": { "fixture": "tale:malin_kundang", "shots": { "7": 1 } }
 }

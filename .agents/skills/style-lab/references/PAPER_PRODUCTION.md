@@ -1,0 +1,177 @@
+# Paper-world production guide (naskah → render)
+
+The ONE production guide for the paper-world channel (paper diorama, Remotion + Three.js). Later packages ADD sections
+here; they never fork a second guide. Every number lives in `config/paper_*.json`; every step below is a command.
+No local renders: every pixel is made on GitHub Actions (`AGENTS.md`).
+
+An episode is three Ts:
+- **T-A** is the map flight.
+- **T-B** is the landing.
+- **T-C** is the tale stage, played as a seamless **oner**: there are no cuts inside a T, so the camera moves from shot to shot. A place change or a time skip uses a **scene bridge**.
+- A cloud transition sits between the Ts.
+
+Kirana, Bangau and Kancil watch every tale as invisible eyewitnesses. They stand on the front layer at the frame edges. Each T-C shot is in one of three modes:
+- `tale`: a tale actor speaks.
+- `witness`: the trio reacts, and the lens turns to their faces.
+- `kancil_narrates`: Kancil's voice plays over the tale scene.
+
+## 0. Session setup
+
+```bash
+export AGENT_ID=<id>
+git fetch origin && git merge --ff-only origin/main
+python scripts/agent_guard.py status
+python scripts/agent_guard.py lock claim <area> --paths src/lab/paperworld/tales/<id> --note "<tale>" --push
+```
+
+## 1. Naskah brief (story facts only)
+
+Write a brief JSON in your scratch folder. A brief carries **only** story facts. It has no coordinates, no cameras and no frame numbers.
+
+```json
+{
+  "id": "<tale_id>", "title": "<Title>", "region": "<region key>", "fps": 30,
+  "places": { "<place>": { "biome": "<config biomes key>", "shore_z": -16, "sun_az_deg": 190 } },
+  "cast": { "<actor>": { "card": "NAME TAG", "sub": "one line who they are" } },
+  "set": [ { "recipe": "<recipe>", "sig": "<signature>" }, { "recipe": "<recipe>", "sig": "<signature>", "myth": true } ],
+  "beats": [
+    { "mode": "kancil_narrates", "mood": "<mood>", "cast": ["<actor>"], "lines": [{ "who": "kancil", "text": "..." }] },
+    { "mode": "tale", "mood": "<mood>", "cast": ["<actor>", "<actor2>"], "lines": [{ "who": "<actor>", "text": "..." }] },
+    { "mode": "witness", "mood": "<mood>", "lines": [{ "who": "kirana", "text": "..." }, { "who": "bangau", "text": "..." }] },
+    { "mode": "tale", "mood": "<mood>", "situation": "time_short", "cast": ["<actor>"], "lines": [{ "who": "<actor>", "text": "..." }], "stone": "<actor>" }
+  ]
+}
+```
+
+Rules that the gates enforce:
+- **Set:** at least 2 story signatures (`sig`), meaning objects only THIS tale has. Recipes come from `config/paper_recipes.json`; they are placed in a biome zone that allows them, at real size.
+- **Lines:**
+  - Words set the shot length. Each line takes `max(line_min_s, words × word_s)`, the shot lasts its last line plus `hold_s`, and the length is clamped to `min_s..max_s` (`config/paper_tale_world.json` → `timing`).
+  - A line too long for the band fails `[TALE_LINE_UNFIT]`. Fix it by cutting words or splitting the line over two beats. Never speed the voice up.
+- **Modes:**
+  - Every beat has words.
+  - Tale actors never name or see the trio.
+  - The trio only speaks in `witness` beats.
+  - Only Kancil narrates.
+  - At least one witness beat is required.
+- **Bridges:**
+  - A place change, or a declared `situation` (a key of `config/paper_tale_world.json` → `bridges.situations`), makes the planner pick the fittest **built** bridge that has not already been used `max_uses` times.
+  - Never write a cut.
+- **Duration per T:** the bands are config values (`config/paper_journey.json`). The per-T split is still to be agreed with the user, so do not hard-code it.
+
+To see a complete example brief, rebuild one from a registered tale:
+
+```bash
+node scripts/plan_tale.mjs --brief-of <registered_tale_id>
+```
+
+## 2. Plan the tale (brief → `tale.json`)
+
+```bash
+node scripts/plan_tale.mjs --brief <brief.json>            # dry run: plan + every tale gate (data + framing probe)
+node scripts/plan_tale.mjs --brief <brief.json> --write    # only writes when every gate is clean
+```
+
+The planner (`src/core/paperTalePlan.ts`) adds:
+- line times;
+- the tale actors' marks;
+- one **frame intent** per shot `{size, angle, side_deg, flip, subject, push_m}`, chosen by `autoFrame`: a wide/high opening, varied sizes, one low angle on the last tale beat, and the trio flipped for the second half;
+- bridges;
+- the set at real size.
+
+The **camera + trio solver** (`src/core/paperTaleSolve.ts`) turns each intent into a lens and the trio's marks when the tale loads, using `config/paper_tale_world.json` → `solver`:
+- The trio stands in camera space, on the front layer.
+- The trio steps back on a high lens until the top of each head stays in frame.
+- The lens backs off until every listener is clear of the trio's edges.
+- A lens that would repeat an earlier shot is solved again with another size or angle.
+
+A hand `camera`, or a trio cue with `pos`, stays an override. A hand `frames` must sit inside the timing band (`[TALE_SHOT_BAND]`).
+
+After `--write`:
+1. Register the tale with one line in `src/lab/paperworld/tales/index.ts`.
+2. Dress the set until the framing gates are quiet. Add `scatter` and set dressing; the planner's notes say what is still owed.
+
+## 3. Tale gates (static, about 1 minute)
+
+```bash
+node scripts/qa_paper_tale.mjs --tale <id>        # data + framing on every 6th frame + set variety
+node scripts/qa_paper_tale.mjs --self-test        # every gate proves it fires (run after touching src/core/paperTale*.ts)
+node scripts/qa_paper_tale.mjs --frames --tale <id>   # per-shot start / length / mid frame (the stills sweep reads these)
+node scripts/qa_paper_tale.mjs --solved           # the solver alone: a registered tale with every hand camera + trio dropped
+node scripts/qa_paper_lint.mjs
+npx tsc --noEmit --incremental --tsBuildInfoFile "$TEMP/tsc_paper.tsbuildinfo" -p . | grep -E "paper|taleProbe"
+```
+
+## 4. Wire the tale into the journey (T-A → T-B → T-C)
+
+The journey scene (`src/lab/paperworld/scene_journey*.json`) names the tale as `"tale": { "fixture": "tale:<id>", "shots": { "<journey shot id>": <tale shot id> } }`:
+- A tale is a oner, so a later journey tale shot continues where the previous one stopped.
+- Map each journey shot to the tale shot the playhead is in at that point. `[PAPER_JOURNEY_TALE]` names the right shot.
+
+The legacy fixtures A, B and C stay only as look-dev fixtures.
+
+```bash
+node scripts/qa_paper_journey.mjs --scene src/lab/paperworld/<scene_journey>.json --quality
+node scripts/qa_paper_travel.mjs
+```
+
+## 5. Cloud stills (eye verdict)
+
+1. Write or update a sweep in `docs/style_lab/paperworld/sweeps/`. Use one frame per shot, taken from `qa_paper_tale --frames`. One sweep may hold several tale variants; pick frames that fall inside the same shot of each tale.
+2. Run ONE still job:
+
+   ```bash
+   python scripts/check_and_render.py --stage lab-stills --lab paperworld/travel --comp PaperLabFixtureC --sweep docs/style_lab/paperworld/sweeps/<sweep>.json --scale 0.5
+   ```
+
+3. Judge the contact sheet by eye. The user delegates this verdict to Claude. Record the verdict (round, run id, fixed, still failing) in `docs/style_lab/paperworld/travel/grid_status.json`.
+4. Turn each complaint into a check first: a gate or a config band. Then fix it in the system (`src/core/paper*.ts`, `config/paper_*.json`), never in the tale.
+
+## 5b. Sound (score, place ambience, voice): static, before the clip
+
+The tale's sound is derived by RULE from data the tale already has; no per-tale sound entry is needed:
+- region → instrument palette (`config/paper_score.json` `region_alias`);
+- dominant mood → theme contour;
+- each shot place's biome → place beds (`config/paper_sound.json` `biome_ambience`; `paperTale.taleCueShots()` passes `biome` into each `CueShot`);
+- each character → its locked voice (`config/paper_voice.json`).
+
+Kancil's narrator voice is locked. Every new tale must carry line direction: emotion, energy, pace and intent.
+
+```bash
+python scripts/qa_paper_sound.py --tales        # every region / mood / biome resolves without the default
+python scripts/qa_paper_voice.py --cast         # casting + direction
+python scripts/qa_paper_sound.py --self-test && python scripts/qa_paper_voice.py --self-test && python scripts/paper_score.py --self-test
+```
+
+A sound the bank lacks goes into the `wanted` list with a stand-in. Never download one without the user's yes.
+
+## 6. Clip, then render
+
+1. A short clip may only be made after the probe grid in `grid_status.json` is green. The clip is capped at `clip_max_seconds`.
+
+   ```bash
+   python scripts/check_and_render.py --stage clip --lab paperworld/travel --comp PaperLabJourney --frame-start <f0> --frame-end <f1> --scale 0.5
+   ```
+
+2. Bench the clip against the reference before the full render:
+
+   ```bash
+   python scripts/qa_paper_media.py --stills <stills dir> --clip <clip.mp4> --quality config/paper_quality_tale.json --scale 0.5
+   python .agents/skills/style-lab/scripts/video_bench.py <clip.mp4> --against <ref.mp4>
+   ```
+
+   The T-C reference is Nicomeetssiren (`config/paper_quality_tale.json`).
+3. The full render uses ONLY `python scripts/check_and_render.py --stage render`, after a green stills checklist (L140). Never dispatch a render workflow directly.
+
+## 7. Close the session
+
+1. Log one lesson:
+
+   ```bash
+   python scripts/agent_guard.py next-lesson
+   ```
+
+   Write it to `experience/lessons.d/<id>/`.
+2. Add a `comms/<id>.md` log entry.
+3. Stage only your own paths.
+4. Release the locks.

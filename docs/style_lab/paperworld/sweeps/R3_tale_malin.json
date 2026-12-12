@@ -1,8 +1,25 @@
 {
-  "_doc": "Round E still board: T-C tale stages on PaperLabFixtureC (fixture tale:<id>), 6 shots x 70 f, one still mid-shot. Narration-driven directing: each shot is tale (actor speaks, lens on them) / witness (trio reacts, lens on their faces) / kancil_narrates (scene under Kancil's voice).",
-  "frames": [35, 105, 175, 245, 315, 385],
+  "_doc": "Round E still board: T-C tale stages on PaperLabFixtureC (fixture tale:<id>), one still per shot. Shot lengths now follow the words (paperTale taleTimeline; node scripts/qa_paper_tale.mjs --frames): malin 75/66/86/84/86/75 f, sawerigading 86/75/84/64/86/84 f. frames = one frame inside the same shot index of BOTH tales (shot 6 at 412: the composition is still PAPER_LAB_FRAMES = 420 long). Narration-driven directing: each shot is tale (actor speaks, lens on them) / witness (trio reacts, lens on their faces) / kancil_narrates (scene under Kancil's voice).",
+  "frames": [
+    38,
+    110,
+    190,
+    270,
+    352,
+    412
+  ],
   "variants": [
-    { "id": "malin_tale", "props": { "fixture": "tale:malin_kundang" } },
-    { "id": "sawerigading_tale", "props": { "fixture": "tale:sawerigading" } }
+    {
+      "id": "malin_tale",
+      "props": {
+        "fixture": "tale:malin_kundang"
+      }
+    },
+    {
+      "id": "sawerigading_tale",
+      "props": {
+        "fixture": "tale:sawerigading"
+      }
+    }
   ]
 }

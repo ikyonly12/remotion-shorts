@@ -48,7 +48,7 @@ export type TaleWorldDoc = {
   rays: { count: number; len: number; width: [number, number]; opacity: number; max_off_deg: number };
   gull: { span: number; color: string; tip: string; alt: [number, number]; radius: [number, number] };
   dragonfly: { span: number; color: string; alt: [number, number] };
-  framing: { low_y: number; high_y: number; open_wide: number };
+  framing: { low_y: number; high_y: number; open_wide: number; repeat_m: number; repeat_deg: number };
   lens_clear_m: number; bounce: number;
   bridges: {
     max_uses: number;
@@ -56,6 +56,17 @@ export type TaleWorldDoc = {
     kinds: Record<string, TaleBridgeKind>;
   };
   flow: { blend_frames: number; blend_max: number; per_180: number; per_m: number; bulge: number; lift: number; cut_m: number; cut_deg: number; teleport_m: number; through_m: number };
+  /** shot length from the words (paperTale taleTimeline) */
+  timing: { hold_s: number; min_s: number; max_s: number; word_s: number; line_min_s: number; first_at: number; gap_s: number };
+  /** camera + trio solver (paperTaleSolve) */
+  solver: {
+    fov_deg: number; aspect: number; size_m: Record<"wide" | "medium" | "close", number>;
+    angle: Record<"low" | "eye" | "high", { y: number; look_y: number }>; push_m: number; max_side_deg: number; face_min: number;
+    trio: Record<string, { d: number; x: number; yaw: number; action: string; head_m: number; flip_x?: number }>;
+    head_frac: number; trio_d_max: number; mid_x_max: number; fit_max: number;
+    witness: { dist_m: number; y: number; look_y: number; push_m: number; trio: Record<string, { d: number; x: number; yaw: number }> };
+    stage_s: number; spacing_m: number; actor_yaw: number;
+  };
 };
 export const TALE_WORLD = WORLD as unknown as TaleWorldDoc;
 /** a real adult, metres: the tale's own adults set the world's metres per real metre */

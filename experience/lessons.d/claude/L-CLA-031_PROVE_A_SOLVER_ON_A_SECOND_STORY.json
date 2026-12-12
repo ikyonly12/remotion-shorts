@@ -1,0 +1,14 @@
+{
+  "id": "L-CLA-031_PROVE_A_SOLVER_ON_A_SECOND_STORY",
+  "category": "camera",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": ["paperworld-tale-system"],
+  "status": "active",
+  "defect_class": "TALE_SOLVER_FITS_ONE_STORY",
+  "enforced_by_gate": "qa_paper_tale.mjs --self-test: 'solved tale frames clean' (a registered tale with every hand camera + trio cue dropped must pass the framing probe: [TALE_TRIO_MISSING] [TALE_TRIO_COVERS_CAST] [TALE_FRAMING_MONOTONE]), 'planned <id> has no repeat' for EVERY registered tale ([TALE_FRAMING_REPEAT]), 'a line longer than its shot' / 'a hand length cuts a line' ([TALE_LINE_UNFIT]), 'a hand length out of band' ([TALE_SHOT_BAND]); plan_tale.mjs runs the full data + framing gates before it writes; qa_paper_tale.mjs --solved",
+  "rule": "A camera solver tuned against one story passes that story and fails the next. Prove it twice: (1) strip every hand camera + trio cue from a shipped tale and run the FULL framing probe on the solved result, (2) plan EVERY registered tale from its brief and gate it. The failures it found are geometric rules, not tuning numbers: a high/pitched lens must back each trio member off until the top of its head is in frame (d >= (cam_y - head_m) / tan(vfov/2 x head_frac - pitch)); aim at ALL mid actors and back off until every listener sits inside |ndc x| <= mid_x_max (aiming at the speaker alone puts the listener under the trio); a mirrored pose that leans inward needs its own flipped x; the cast-walk distance must lengthen the move between shots (smoothstep peak 1.5x) or a re-formed trio teleports; and the solver must re-pick size/angle when its lens would repeat an earlier one (hand cameras still fire). Resolved docs are cached per object: mutate a clone, never the doc.",
+  "qa_evidence": "2026-12-12: qa_paper_tale --self-test PASS (incl. solved tale frames clean, planned malin_kundang + sawerigading no repeat, LINE_UNFIT x2, SHOT_BAND), qa_paper_tale PASS (2 tales), --solved PASS, plan_tale --brief (sawerigading brief) PASS after the repeat + walk fixes (it failed TALE_FRAMING_REPEAT + TALE_ACTOR_TELEPORT before), qa_paper_lint PASS, tsc clean on paper files.",
+  "gate_change": "src/core/paperTaleSolve.ts (trio head-in distance, all-mid aim + ndc back-off, flip_x, clearOfRepeats); src/core/paperTale.ts (move length from cast walk, repeat bands from config); config/paper_tale_world.json solver head_m/head_frac/trio_d_max/mid_x_max/fit_max/flip_x + framing repeat_m/repeat_deg; src/lab/paperworld/taleProbe.ts self-test rows; scripts/qa_paper_tale.mjs --solved; scripts/plan_tale.mjs"
+}

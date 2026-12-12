@@ -6,7 +6,13 @@
  *            the tale's actors on the mid layer big enough and near the stage centre, the trio never over them
  *            ([TALE_TRIO_COVERS_CAST]), each new character's name tag whole on screen, every story signature seen.
  *   variety  [TALE_SET_TOO_SIMILAR] two tales' sets alike (recipes + signatures); --self-test proves it fires
- * Usage: node scripts/qa_paper_tale.mjs [--tale malin_kundang] [--rows]   (default: every tale in src/lab/paperworld/tales)
+ *   timing   [TALE_LINE_UNFIT] a line ends past its shot (shot length = the words + hold, config timing bands)
+ *            [TALE_SHOT_BAND] a hand frames override outside the band
+ *   solver   self-test: the camera/trio solver reproduces the hand layout, a planned skeleton (plan_tale) is clean,
+ *            a repeated solved lens / a never-flipped trio still fire the framing gates
+ *   solved   --solved: the tale with every hand camera + trio cue dropped must frame clean from the solver (also a --self-test case)
+ * Usage: node scripts/qa_paper_tale.mjs [--tale malin_kundang] [--rows] [--solved]   (default: every tale in src/lab/paperworld/tales)
+ *        node scripts/qa_paper_tale.mjs --frames [--tale id]   per-shot start / length / mid frame (stills sweep frames)
  */
 import { installPaperCanvasStub, loadBundledPaperModule } from "./lib/paper_bundle.mjs";
 
@@ -22,7 +28,19 @@ if (process.argv.includes("--self-test")) {
   console.log("[PAPER_TALE SELF-TEST PASS]");
   process.exit(0);
 }
+if (process.argv.includes("--solved")) {
+  // the solver proof alone: the tale with every hand camera + trio cue dropped, framed from intent
+  const { issues, rows } = mod.runSolvedTale(arg("--tale") ?? undefined);
+  if (process.argv.includes("--rows")) for (const r of rows) console.log("  " + JSON.stringify(r));
+  for (const i of issues) console.error(`[${i.code}]${i.frame !== undefined ? ` f${i.frame}` : ""}: ${i.msg}`);
+  console.log(issues.length ? `[PAPER_TALE SOLVED FAIL] ${issues.length} issue(s)` : "[PAPER_TALE SOLVED PASS]");
+  process.exit(issues.length ? 1 : 0);
+}
 const ids = arg("--tale") ? [arg("--tale")] : Object.keys(mod.TALES);
+if (process.argv.includes("--frames")) {
+  for (const id of ids) { const f = mod.taleFrames(id); console.log(`${id}: total ${f.total} f  starts ${f.starts.join(",")}  lens ${f.lens.join(",")}  mid ${f.mid.join(",")}`); }
+  process.exit(0);
+}
 let bad = 0;
 for (const i of mod.runTaleVariety()) { console.error(`[${i.code}] ${i.msg}`); bad++; }
 for (const id of ids) {

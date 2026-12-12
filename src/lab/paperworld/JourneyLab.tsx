@@ -34,7 +34,7 @@ export const PaperLabJourney: React.FC<PaperLabJourneyProps> = ({ look, subtitle
             <PaperLabTravel look={look} scene={jp.travelScene as unknown as TravelScene} />
           ) : (
             <Sequence from={-seg.fixtureF0}>
-              <PaperLabFixture look={look} fixture={seg.fixture as "A" | "B" | "C"} />
+              <PaperLabFixture look={look} fixture={seg.fixture as "A" | "B" | "C" | `tale:${string}`} />
             </Sequence>
           )}
         </Sequence>

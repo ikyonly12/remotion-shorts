@@ -83,5 +83,5 @@
       ]
     }
   ],
-  "tale": { "fixture": "C", "shots": { "8": 5, "9": 6 } }
+  "tale": { "fixture": "tale:sawerigading", "shots": { "8": 1, "9": 1 } }
 }

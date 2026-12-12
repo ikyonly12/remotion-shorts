@@ -14,6 +14,9 @@ import { alignHold, hitStopFrame, paperShake, type CamImpact } from "./paperCame
 import { applyPaperMotion, stepped } from "./paperMotion";
 import { PAL } from "./paperStylePack";
 import { buildTaleEnvironment, checkTaleScale, checkTaleWorld, REAL_ADULT_M, recipeHeightOf, TALE_WORLD, type TaleEnv, type TalePlace, type TaleSetPiece } from "./paperTaleWorld";
+import type { CueShot } from "./paperSound";
+import { resolveTale, timeLines as timeLinesOf, type TaleFrameIntent } from "./paperTaleSolve";
+export { resolveTale, solveShotCamera, trioMarks, timeLines, type TaleFrameIntent } from "./paperTaleSolve";
 
 type V3 = [number, number, number];
 export type TaleCastCue = { who: string; pos: V3; yaw: number; action?: string; layer: "front" | "mid"; walk?: [number, number]; walk_m?: number; talking?: boolean; stone?: [number, number] };
@@ -23,21 +26,32 @@ export type TaleCastCue = { who: string; pos: V3; yaw: number; action?: string; 
  * plays while Kancil narrates over it (lens on the tale scene, tale mouths closed). */
 export const TALE_MODES = ["tale", "witness", "kancil_narrates"] as const;
 export type TaleMode = (typeof TALE_MODES)[number];
-/** at: seconds from the shot start */
+/** at: seconds from the shot start (absent = right after the line before: paperTaleSolve timeLines) */
 export type TaleLine = { who: string; text: string; at: number };
 export const TALE_NARRATOR = "kancil";
-export const lineSpan = (l: TaleLine): [number, number] => [l.at, l.at + Math.max(0.8, l.text.trim().split(/\s+/).length * 0.36)];
-export type TaleShot = {
+/** a line's time in its shot: max(timing.line_min_s, words x timing.word_s) from its at */
+export const lineSpan = (l: TaleLine): [number, number] => [l.at ?? 0, (l.at ?? 0) + Math.max(TALE_WORLD.timing.line_min_s, l.text.trim().split(/\s+/).length * TALE_WORLD.timing.word_s)];
+/** a tale shot as written: camera is optional (solved from frame, paperTaleSolve), trio cues too */
+export type TaleShotIn = {
   id: number | string; name: string; mood: string; place: string; mode: TaleMode; lines: TaleLine[];
-  camera: { from: { pos: V3; look: V3 }; to: { pos: V3; look: V3 } };
+  /** hand camera (override); absent = solved from frame */
+  camera?: { from: { pos: V3; look: V3 }; to: { pos: V3; look: V3 } };
+  /** the framing intent the solver turns into camera + trio marks */
+  frame?: TaleFrameIntent;
+  /** hand shot length in frames (override, must sit in timing min_s..max_s); absent = from the words */
+  frames?: number;
   /** how the oner gets INTO this shot when the place changes or time skips (config bridges: kind fit for the story situation) */
   bridge?: { kind: string; situation: string };
   cast: TaleCastCue[];
   cards?: { who: string; u: [number, number] }[];
   impacts?: { u: number; hold?: number; strength?: number; kind?: Impact["kind"]; pos?: V3 }[];
 };
+/** a resolved shot: camera and the trio's marks filled */
+export type TaleShot = TaleShotIn & { camera: NonNullable<TaleShotIn["camera"]> };
 export type TaleDoc = {
-  id: string; title: string; region: string; fps: number; segment_frames: number;
+  id: string; title: string; region: string; fps: number;
+  /** legacy: shots used to be this long each; shot length now follows the words (taleTimeline) */
+  segment_frames?: number;
   /** the travelling trio, ids from config/paper_characters.json (they keep the variant the user selected) */
   host: { trio: string[] };
   /** where the tale is set (paperTaleWorld): biome, shoreline, the sun's world azimuth */
@@ -49,7 +63,7 @@ export type TaleDoc = {
   scatter?: { recipe: string; area: [number, number, number, number]; count: number; scale: [number, number]; seed?: number }[];
   /** the tale's own characters (role "tale"): name tag text */
   cast: Record<string, { card: string; sub: string }>;
-  shots: TaleShot[];
+  shots: TaleShotIn[];
   /** lens blur on the tale stage (x look.dof.c_inf): the trio in front stays readable (Nicomeetssiren: hosts sharp;
    * a blurred front read as 63 % empty tiles on run 48966834046). default TALE_DOF_SCALE */
   dof_scale?: number;
@@ -58,13 +72,43 @@ export const TALE_DOF_SCALE = 0.35;
 /** framing grammar bands: low / high lens heights (m), the opening must be >= open_wide x the widest later tale shot */
 export const TALE_FRAMING = TALE_WORLD.framing;
 export type TaleIssue = { code: string; msg: string; frame?: number };
+export type ResolvedTale = Omit<TaleDoc, "shots"> & { shots: TaleShot[] };
+
+/** Shot length follows the words (config timing): the last line's end + hold_s, clamped to min_s..max_s; a shot.frames
+ * override is taken as written (checkTale bands it). starts[i] = shot i's first frame on the tale's own timeline. */
+export type TaleTimeline = { starts: number[]; lens: number[]; total: number };
+export function taleShotFrames(t: TaleDoc, s: TaleShotIn): number {
+  if (typeof s.frames === "number") return Math.round(s.frames);
+  const T = TALE_WORLD.timing, end = Math.max(0, ...resolveTaleLines(s).map((l) => lineSpan(l)[1]));
+  return Math.round(Math.min(T.max_s, Math.max(T.min_s, end + T.hold_s)) * t.fps);
+}
+const resolveTaleLines = (s: TaleShotIn) => (s.lines ?? []).some((l) => typeof l.at !== "number") ? timeLinesOf(s.lines) : s.lines ?? [];
+export function taleTimeline(t: TaleDoc): TaleTimeline {
+  const lens = (t.shots ?? []).map((s) => taleShotFrames(t, s)), starts: number[] = [];
+  lens.reduce((f, n, i) => { starts[i] = f; return f + n; }, 0);
+  return { starts, lens, total: lens.reduce((a, b) => a + b, 0) };
+}
 
 const lerp3 = (a: V3, b: V3, u: number) => new THREE.Vector3(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u);
 const smooth = (x: number) => { const u = Math.min(1, Math.max(0, x)); return u * u * (3 - 2 * u); };
+/** The tale's shots as sound cue shots (src/core/paperSound.ts CueShot), on the oner's own timeline (taleTimeline):
+ * biome = the shot place's T-C biome, so paperSound biomeAmbience lays the place beds under the mood bed (Paket 4).
+ * A oner never cuts: transition "move" inside a place, the bridge kind where a bridge leads in. */
+export function taleCueShots(tIn: TaleDoc): CueShot[] {
+  const t = resolveTale(tIn), TL = taleTimeline(t), trio = new Set(t.host.trio);
+  return t.shots.map((s, i) => ({
+    start: TL.starts[i], end: TL.starts[i] + TL.lens[i], place: s.place, mood: s.mood,
+    transition: i === 0 ? "start" : s.bridge?.kind ?? "move", interior: false,
+    arrived: i > 0 && t.shots[i - 1].place !== s.place,
+    walkers: s.cast.filter((c) => !trio.has(c.who) && (c.walk || c.walk_m)).map((c) => c.who),
+    biome: t.places[s.place]?.biome,
+  }));
+}
 export const TALE_HOST_TRIO = ["kirana", "bangau", "kancil"];
 
 // ------------------------------------------------------------------ data gates
-export function checkTale(t: TaleDoc): TaleIssue[] {
+export function checkTale(tIn: TaleDoc): TaleIssue[] {
+  const t = resolveTale(tIn), TL = taleTimeline(t), T = TALE_WORLD.timing;
   const out: TaleIssue[] = [];
   const add = (code: string, msg: string, frame?: number) => out.push({ code, msg, frame });
   // scene bridges: a place change / time skip inside the oner is a bridge fit for the story situation, never a cut
@@ -102,7 +146,7 @@ export function checkTale(t: TaleDoc): TaleIssue[] {
   if ((t.set ?? []).filter((s) => s.sig).length < 2) add("TALE_SET_SIGNATURE_MISSING", "fewer than 2 story signatures in the set (sig) — FIX: mark the objects only THIS tale has (its ship, its rock, its house)");
   const seen = new Set<string>();
   t.shots.forEach((s, i) => {
-    const f0 = i * t.segment_frames;
+    const f0 = TL.starts[i];
     const air = (MOODS.moods[s.mood] as { atmos?: Record<string, number> } | undefined)?.atmos ?? {};
     if (air.smoke && !t.set.some((x) => x.recipe === "api_unggun")) add("TALE_AIR_MISFIT", `shot ${s.id}: mood "${s.mood}" fills the air with smoke curls but the set has no fire — FIX: a mood without smoke, or the fire the smoke comes from`, f0);
     if (!MOODS.moods[s.mood]) add("TALE_SCHEMA", `shot ${s.id}: mood "${s.mood}" — FIX: one of ${Object.keys(MOODS.moods).join(", ")}`, f0);
@@ -112,7 +156,9 @@ export function checkTale(t: TaleDoc): TaleIssue[] {
     if (!TALE_MODES.includes(s.mode)) add("TALE_MODE_SCHEMA", `shot ${s.id}: mode "${String(s.mode)}" — FIX: one of ${TALE_MODES.join(", ")}`, f0);
     if (!lines.length) add("TALE_MODE_LINES", `shot ${s.id} (${s.mode}): no lines — FIX: every tale shot is driven by its words (who speaks decides where the lens looks)`, f0);
     for (const l of lines) if (!ids.includes(l.who) && !(s.mode === "kancil_narrates" && l.who === TALE_NARRATOR)) add("TALE_MODE_LINES", `shot ${s.id}: ${l.who} speaks but is not in the shot`, f0);
-    for (const l of lines) if (lineSpan(l)[1] > t.segment_frames / t.fps + 1e-6) add("TALE_MODE_LINES", `shot ${s.id}: ${l.who}'s line "${l.text}" runs past the shot end — FIX: fewer words or an earlier at`, f0);
+    // shot length follows the words: a line must end inside its shot (the max_s clamp or a frames override can cut it)
+    for (const l of lines) if (lineSpan(l)[1] > TL.lens[i] / t.fps + 1e-6) add("TALE_LINE_UNFIT", `shot ${s.id}: ${l.who}'s line "${l.text}" ends at ${lineSpan(l)[1].toFixed(2)} s, the shot lasts ${(TL.lens[i] / t.fps).toFixed(2)} s (band ${T.min_s}-${T.max_s} s) — FIX: fewer words, an earlier at, or split it over two shots`, f0);
+    if (typeof s.frames === "number" && (s.frames < T.min_s * t.fps - 1e-6 || s.frames > T.max_s * t.fps + 1e-6)) add("TALE_SHOT_BAND", `shot ${s.id}: frames ${s.frames} (${(s.frames / t.fps).toFixed(2)} s) is outside the shot band ${T.min_s}-${T.max_s} s — FIX: drop frames (the words set the length) or keep it inside config timing`, f0);
     if (s.mode === "tale") {
       if ([...who].some((w) => TALE_HOST_TRIO.includes(w))) add("TALE_MODE_LINES", `shot ${s.id} (tale): the trio speaks in a tale shot — FIX: mode "witness" for their reaction`, f0);
       for (const h of TALE_HOST_TRIO) if (!ids.includes(h)) add("TALE_TRIO_MISSING", `shot ${s.id} (tale): ${h} is not watching — FIX: the trio stands at the edges of every tale shot as eyewitnesses`, f0);
@@ -141,7 +187,7 @@ export function checkTale(t: TaleDoc): TaleIssue[] {
   const camOf = (s: TaleShot) => { const p = new THREE.Vector3(...s.camera.from.pos), d = new THREE.Vector3(...s.camera.from.look).sub(p).normalize(); return { p, d }; };
   for (let i = 0; i < (t.shots ?? []).length; i++) for (let j = i + 1; j < t.shots.length; j++) {
     const a = camOf(t.shots[i]), b = camOf(t.shots[j]);
-    if (a.p.distanceTo(b.p) < 0.5 && THREE.MathUtils.radToDeg(a.d.angleTo(b.d)) < 8) add("TALE_FRAMING_REPEAT", `shots ${t.shots[i].id} and ${t.shots[j].id} use the same lens (${a.p.distanceTo(b.p).toFixed(2)} m, ${THREE.MathUtils.radToDeg(a.d.angleTo(b.d)).toFixed(0)} deg): a repeated frame reads as a loop — FIX: another height / side / distance for the later shot`);
+    if (a.p.distanceTo(b.p) < TALE_FRAMING.repeat_m && THREE.MathUtils.radToDeg(a.d.angleTo(b.d)) < TALE_FRAMING.repeat_deg) add("TALE_FRAMING_REPEAT", `shots ${t.shots[i].id} and ${t.shots[j].id} use the same lens (${a.p.distanceTo(b.p).toFixed(2)} m, ${THREE.MathUtils.radToDeg(a.d.angleTo(b.d)).toFixed(0)} deg): a repeated frame reads as a loop — FIX: another height / side / distance for the later shot`);
   }
   if ((t.shots ?? []).length >= 4) {
     const ys = t.shots.map((s) => s.camera.from.pos[1]);
@@ -188,6 +234,8 @@ export type TaleWorld = {
   actors: Record<string, Character>; cards: Record<string, THREE.Object3D>; sigs: Record<string, THREE.Object3D>;
   /** world metres per real metre (the tale's adults / REAL_ADULT_M) and every sized piece (set + biome fill) */
   ratio: number; pieces: { recipe: string; h: number; sig?: string; myth?: boolean }[]; env: Record<string, TaleEnv>;
+  /** per-shot starts / lengths (frames) from the words */
+  timeline: TaleTimeline;
   shotAt: (frame: number) => { i: number; u: number };
   /** inside a camera move between two shots (no framing rules there; the flow gate judges it) */
   blendAt: (frame: number) => { i: number; k: number } | null;
@@ -209,7 +257,8 @@ function stoneable(c: Character) {
   return (k: number) => { for (const { m, c0 } of mats) m.color.copy(c0).lerp(stone, k); };
 }
 
-export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit): TaleWorld {
+export function createTaleWorld(look: PaperLook, taleIn: TaleDoc, kitIn?: PaperKit): TaleWorld {
+  const tale = resolveTale(taleIn);
   const kit = kitIn ?? createPaperKit(look);
   const root = new THREE.Group();
   root.name = `tale:${tale.id}`;
@@ -289,7 +338,8 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
     cards[id] = g;
   }
   // moods, lightning, hit-stop
-  const seg = tale.segment_frames;
+  // per-shot lengths from the words (taleTimeline): st[i] = shot i's first frame, ln[i] = its length
+  const TL = taleTimeline(tale), st = TL.starts, ln = TL.lens;
   // seamless oner (user 2026-12-12: no cuts inside a T): every shot boundary is a camera MOVE over flow.blend_frames,
   // centred on the boundary; moods ease across it, the cast walks from one shot's mark to the next
   const nS = tale.shots.length, FL = TALE_WORLD.flow;
@@ -298,19 +348,23 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
     const n = tale.shots[i + 1], da = new THREE.Vector3(...s.camera.to.look).sub(new THREE.Vector3(...s.camera.to.pos)).setY(0).normalize(), db = new THREE.Vector3(...n.camera.from.look).sub(new THREE.Vector3(...n.camera.from.pos)).setY(0).normalize();
     const ang = THREE.MathUtils.radToDeg(da.angleTo(db)), dist = new THREE.Vector3(...s.camera.to.pos).distanceTo(new THREE.Vector3(...n.camera.from.pos));
     const bk = n.bridge ? TALE_WORLD.bridges.kinds[n.bridge.kind] : undefined;
-    return Math.floor(Math.min(Math.max(FL.blend_max, bk?.frames ?? 0), Math.max(FL.blend_frames, bk?.frames ?? 0, FL.blend_frames + (ang / 180) * FL.per_180 + dist * FL.per_m), seg - 2) / 2);
+    // the cast walks mark to mark across the move on a smoothstep (peak speed 1.5x the mean): long enough that nobody
+    // outruns teleport_m per frame (a solved trio re-forms around every lens, so its walk can outgrow the lens move)
+    const walk = Math.max(0, ...s.cast.map((c) => { const m = n.cast.find((x) => x.who === c.who); return m ? new THREE.Vector3(...c.pos).distanceTo(new THREE.Vector3(...m.pos)) : 0; }));
+    const walkF = Math.ceil((1.5 * walk) / (0.9 * FL.teleport_m));
+    return Math.floor(Math.min(Math.max(FL.blend_max, bk?.frames ?? 0, walkF), Math.max(FL.blend_frames, bk?.frames ?? 0, walkF, FL.blend_frames + (ang / 180) * FL.per_180 + dist * FL.per_m), Math.min(ln[i], ln[i + 1]) - 2) / 2);
   });
   const hbIn = (i: number) => (i > 0 ? HBs[i - 1] : 0), hbOut = (i: number) => (i < nS - 1 ? HBs[i] : 0);
-  const moodKeys: MoodKey[] = tale.shots.map((s, i) => ({ frame: i ? i * seg - HBs[i - 1] : 0, mood: s.mood, snap: false }));
+  const moodKeys: MoodKey[] = tale.shots.map((s, i) => ({ frame: i ? st[i] - HBs[i - 1] : 0, mood: s.mood, snap: false }));
   const moodBlend = FL.blend_frames / tale.fps;
-  /** the move between shot i and i+1, or null: k = 0..1 across [ (i+1) seg - HB, (i+1) seg + HB ] */
+  /** the move between shot i and i+1, or null: k = 0..1 across [ st[i+1] - HB, st[i+1] + HB ] */
   const blendAt = (frame: number): { i: number; k: number } | null => {
-    for (let i = 0; i < nS - 1; i++) { const b = (i + 1) * seg, h = HBs[i]; if (frame >= b - h && frame < b + h) return { i, k: (frame - (b - h)) / (2 * h) }; }
+    for (let i = 0; i < nS - 1; i++) { const b = st[i + 1], h = HBs[i]; if (frame >= b - h && frame < b + h) return { i, k: (frame - (b - h)) / (2 * h) }; }
     return null;
   };
   /** a shot's own camera, settled: from at its start (+HB), to at its end (-HB) */
   const shotCam = (i: number, frame: number) => {
-    const s = tale.shots[i], a = i * seg + hbIn(i), e = (i + 1) * seg - 1 - hbOut(i);
+    const s = tale.shots[i], a = st[i] + hbIn(i), e = st[i] + ln[i] - 1 - hbOut(i);
     const su = smooth((frame - a) / Math.max(1, e - a));
     return { pos: lerp3(s.camera.from.pos, s.camera.to.pos, su), look: lerp3(s.camera.from.look, s.camera.to.look, su) };
   };
@@ -363,7 +417,7 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
   const camPathAt = (frame: number) => {
     const bl = blendAt(frame);
     if (!bl) { const { i } = shotAt(frame); return shotCam(i, frame); }
-    const A = shotCam(bl.i, (bl.i + 1) * seg - HBs[bl.i]), Bc = shotCam(bl.i + 1, (bl.i + 1) * seg + HBs[bl.i]), k = smooth(bl.k), bk = bridgeOf(bl.i);
+    const A = shotCam(bl.i, st[bl.i + 1] - HBs[bl.i]), Bc = shotCam(bl.i + 1, st[bl.i + 1] + HBs[bl.i]), k = smooth(bl.k), bk = bridgeOf(bl.i);
     const mid = Math.sin(Math.PI * bl.k);
     if (bk?.hidden_cut) {
       // 1917-style: push in toward the look point, the cover fills the lens, come out of it in the next shot
@@ -406,7 +460,7 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
   const camImpacts: CamImpact[] = [];
   const bursts: Impact[] = [];
   tale.shots.forEach((s, i) => (s.impacts ?? []).forEach((im) => {
-    const f = i * seg + Math.round(im.u * (seg - 1));
+    const f = st[i] + Math.round(im.u * (ln[i] - 1));
     camImpacts.push({ frame: f, hold: alignHold(f, im.hold ?? 3, Math.round(tale.fps / look.motion.fps)), strength: im.strength ?? 1 });
     if (im.kind) bursts.push({ t: f / tale.fps, pos: (im.pos ?? s.camera.to.look) as V3, kind: im.kind, strength: im.strength ?? 1 });
   }));
@@ -414,8 +468,9 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
   root.add(atmos.group);
 
   const shotAt = (frame: number) => {
-    const i = Math.max(0, Math.min(tale.shots.length - 1, Math.floor(frame / seg)));
-    return { i, u: Math.min(1, Math.max(0, (frame - i * seg) / (seg - 1))) };
+    let i = 0;
+    while (i < nS - 1 && frame >= st[i + 1]) i++;
+    return { i, u: Math.min(1, Math.max(0, (frame - st[i]) / Math.max(1, ln[i] - 1))) };
   };
 
   const cover = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
@@ -456,9 +511,9 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
     }
     // cast on the stop-motion steps
     const ts = stepped(t, look.motion.fps);
-    const us = Math.min(1, Math.max(0, (ts * tale.fps - i * seg) / (seg - 1)));
+    const us = Math.min(1, Math.max(0, (ts * tale.fps - st[i]) / Math.max(1, ln[i] - 1)));
     for (const a of Object.values(actors)) a.root.visible = false;
-    const tShot = (frame - i * seg) / tale.fps;
+    const tShot = (frame - st[i]) / tale.fps;
     const speaking = new Set((shot.lines ?? []).filter((l) => { const [a0, a1] = lineSpan(l); return tShot >= a0 && tShot <= a1; }).map((l) => l.who));
     // everybody who has entered the tale stays on the set (no pop): at their mark, walking mark to mark across a move
     const stonedBy = (id: string, upto: number) => tale.shots.slice(0, upto).some((x) => x.cast.some((c) => c.who === id && c.stone));
@@ -469,7 +524,7 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
       if (bl) {
         const nx = tale.shots[bl.i + 1].cast.find((c) => c.who === id);
         if (nx && at) {
-          const k = smooth(bl.k), to = castAt(id, bl.i + 1, HBs[bl.i] / (seg - 1))!.pos, dist = at.pos.distanceTo(to);
+          const k = smooth(bl.k), to = castAt(id, bl.i + 1, HBs[bl.i] / Math.max(1, ln[bl.i + 1] - 1))!.pos, dist = at.pos.distanceTo(to);
           let dy = nx.yaw - at.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
           const travel = dist > 0.25 ? Math.atan2(to.x - at.pos.x, to.z - at.pos.z) : at.yaw;
           let dt = travel - at.yaw; dt = Math.atan2(Math.sin(dt), Math.cos(dt));
@@ -477,7 +532,7 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
           // turn to walk, walk, turn to the next mark's facing
           const yaw = walking ? (k < 0.2 ? at.yaw + dt * (k / 0.2) : k > 0.8 ? travel + Math.atan2(Math.sin(nx.yaw - travel), Math.cos(nx.yaw - travel)) * ((k - 0.8) / 0.2) : travel) : at.yaw + dy * k;
           at = { ...at, pos: at.pos.clone().lerp(to, k), yaw };
-        } else if (nx && !at) at = { pos: castAt(id, bl.i + 1, HBs[bl.i] / (seg - 1))!.pos, yaw: nx.yaw, shot: bl.i + 1 };
+        } else if (nx && !at) at = { pos: castAt(id, bl.i + 1, HBs[bl.i] / Math.max(1, ln[bl.i + 1] - 1))!.pos, yaw: nx.yaw, shot: bl.i + 1 };
       }
       if (!at) continue;
       a.root.visible = true;
@@ -531,7 +586,7 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
     const dofMid = bl && bkNow?.dof_mid ? 1 + (bkNow.dof_mid - 1) * Math.sin(Math.PI * bl.k) : 1;
     return { focus, dofScale: (tale.dof_scale ?? TALE_DOF_SCALE) * dofMid, flash, night: false, flashColor, mood: { ...mood.grade } };
   };
-  return { root, update, actors, cards, sigs, ratio, pieces, env, shotAt, blendAt, coveredAt: (f: number) => coverAt(f).covered, dispose: () => { if (!kitIn) kit.dispose(); } };
+  return { root, update, actors, cards, sigs, ratio, pieces, env, timeline: TL, shotAt, blendAt, coveredAt: (f: number) => coverAt(f).covered, dispose: () => { if (!kitIn) kit.dispose(); } };
 }
 
 // ------------------------------------------------------------------ framing gates (camera of every sampled frame)
@@ -554,14 +609,14 @@ function ndcBox(o: THREE.Object3D, cam: THREE.Camera) {
 const clip = (b: { x0: number; x1: number; y0: number; y1: number }) => ({ x0: Math.max(-1, b.x0), x1: Math.min(1, b.x1), y0: Math.max(-1, b.y0), y1: Math.min(1, b.y1) });
 const area = (b: { x0: number; x1: number; y0: number; y1: number }) => Math.max(0, b.x1 - b.x0) * Math.max(0, b.y1 - b.y0);
 
-export function probeTale(world: TaleWorld, tale: TaleDoc, bands: TaleBands = TALE_BANDS): { issues: TaleIssue[]; rows: Record<string, unknown>[] } {
+export function probeTale(world: TaleWorld, taleIn: TaleDoc, bands: TaleBands = TALE_BANDS): { issues: TaleIssue[]; rows: Record<string, unknown>[] } {
+  const tale = resolveTale(taleIn), { starts: st, lens: ln, total } = world.timeline;
   const cam = new THREE.PerspectiveCamera(28, 9 / 16, 0.05, 160);
   const issues: TaleIssue[] = [], rows: Record<string, unknown>[] = [];
   const fired = new Set<string>();
   const add = (code: string, key: string, msg: string, frame: number) => { if (fired.has(code + key)) return; fired.add(code + key); issues.push({ code, msg, frame }); };
   const cardSeen: Record<string, number> = {};
   const sigSeen: Record<string, number> = {};
-  const total = tale.shots.length * tale.segment_frames;
   world.root.updateMatrixWorld(true);
   for (let f = 3; f < total; f += bands.sample_step) {
     world.update(f, cam);
@@ -572,7 +627,7 @@ export function probeTale(world: TaleWorld, tale: TaleDoc, bands: TaleBands = TA
     if (world.blendAt(f)) { rows.push({ f, shot: shot.id, move: true }); continue; }
     const row: Record<string, unknown> = { f, shot: shot.id };
     const depth = (id: string) => world.actors[id].root.getWorldPosition(new THREE.Vector3()).distanceTo(camPos);
-    const mode = shot.mode, tShot = (f - i * tale.segment_frames) / tale.fps;
+    const mode = shot.mode, tShot = (f - st[i]) / tale.fps;
     const lines = shot.lines ?? [];
     const speaker = (lines.find((l) => { const [a0, a1] = lineSpan(l); return tShot >= a0 && tShot <= a1; }) ?? lines[0])?.who;
     // the tale's people never look at the eyewitnesses
@@ -643,7 +698,7 @@ export function probeTale(world: TaleWorld, tale: TaleDoc, bands: TaleBands = TA
   const bare = (o: THREE.Object3D) => o.name === "ground" || o.name === "sea" || o.name === "sky";
   const landish = (n: string) => n === "ground" || n === "ground_print";
   tale.shots.forEach((s, i) => {
-    const f = i * tale.segment_frames + Math.round(tale.segment_frames / 2);
+    const f = st[i] + Math.round(ln[i] / 2);
     world.update(f, cam);
     world.root.updateMatrixWorld(true);
     const meshes: THREE.Object3D[] = [];
@@ -696,7 +751,7 @@ export function probeTale(world: TaleWorld, tale: TaleDoc, bands: TaleBands = TA
       for (const [id, a] of Object.entries(world.actors)) {
         const p = a.root.visible ? a.root.position.clone() : null;
         if (p && prevA[id] && !hid && p.distanceTo(prevA[id]!) > F.teleport_m) add("TALE_ACTOR_TELEPORT", id, `f${f}: ${id} jumps ${p.distanceTo(prevA[id]!).toFixed(2)} m in one frame (> ${F.teleport_m}) — FIX: walk mark to mark across the move`, f);
-        if (p && f > 0 && prevA[id] === null && world.blendAt(f) === null && f % tale.segment_frames > 1) add("TALE_ACTOR_TELEPORT", `${id}:pop`, `f${f}: ${id} pops onto the set mid-shot — FIX: enter by walking in, or be there from the move before`, f);
+        if (p && f > 0 && prevA[id] === null && world.blendAt(f) === null && f - st[world.shotAt(f).i] > 1) add("TALE_ACTOR_TELEPORT", `${id}:pop`, `f${f}: ${id} pops onto the set mid-shot — FIX: enter by walking in, or be there from the move before`, f);
         if (p && cam.position.clone().setY(0).distanceTo(p.clone().setY(0)) < F.through_m && cam.position.y < a.height + 0.1) add("TALE_CAMERA_THROUGH", id, `f${f}: the lens passes through ${id} (${cam.position.clone().setY(0).distanceTo(p.clone().setY(0)).toFixed(2)} m) — FIX: the move's path bends around the cast (flow.bulge / lift) or the marks change`, f);
         prevA[id] = p;
       }
@@ -705,7 +760,7 @@ export function probeTale(world: TaleWorld, tale: TaleDoc, bands: TaleBands = TA
   }
   for (const id of Object.keys(world.cards)) {
     const first = tale.shots.findIndex((s) => s.cast.some((c) => c.who === id));
-    if (first >= 0 && !(cardSeen[id] < (first + 1) * tale.segment_frames)) add("TALE_NAME_CARD_MISSING", id, `${id}'s name tag is never whole on screen (>= ${bands.card_min_h * 100} % tall) in the shot it first appears (${tale.shots[first].id}) — FIX: cards u window / card size / the lens`, first * tale.segment_frames);
+    if (first >= 0 && !(cardSeen[id] < st[first] + ln[first])) add("TALE_NAME_CARD_MISSING", id, `${id}'s name tag is never whole on screen (>= ${bands.card_min_h * 100} % tall) in the shot it first appears (${tale.shots[first].id}) — FIX: cards u window / card size / the lens`, st[first]);
   }
   for (const w of checkTaleScale(world.pieces, world.ratio)) add(w.code, w.msg, w.msg, 0);
   for (const s of tale.set) if (s.sig && sigSeen[s.sig] === undefined) add("TALE_SET_SIGNATURE_MISSING", s.sig, `story signature ${s.sig} (${s.recipe}) is never on screen — FIX: place it where a shot sees it`, 0);

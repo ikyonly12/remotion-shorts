@@ -14,6 +14,8 @@ import journeyJson from "../../config/paper_journey.json";
 import sceneC from "../lab/paperworld/scene_c.json";
 import mapJson from "../../config/paper_map.json";
 import worldStateFixture from "../lab/paperworld/world_state_fixture.json";
+import { TALES } from "../lab/paperworld/tales";
+import { taleTimeline } from "./paperTale";
 
 export const JOURNEY = journeyJson;
 export type JourneyBands = typeof journeyJson;
@@ -22,6 +24,25 @@ export type JourneyBands = typeof journeyJson;
  * segment_frames long, at the fixture's fps */
 type TaleFixtureDoc = { fps: number; segment_frames: number; shots: { id: number | string; place?: string; mood?: string }[] };
 export const TALE_FIXTURES: Record<string, TaleFixtureDoc> = { C: sceneC as unknown as TaleFixtureDoc };
+/** what a tale segment can play, one view for both: a legacy PaperLab fixture (equal segment_frames shots, cut between
+ * them) or a tale "tale:<id>" (src/lab/paperworld/tales/<id>/tale.json, played by createTaleWorld): a seamless oner
+ * whose shot lengths follow its words (paperTale taleTimeline), so a journey tale segment keeps playing on into the next
+ * tale shot instead of cutting. */
+export type TalePlayable = { fps: number; starts: number[]; lens: number[]; total: number; ids: string[]; oner: boolean };
+export function talePlayable(fixture: string): TalePlayable | undefined {
+  if (fixture.startsWith("tale:")) {
+    const t = TALES[fixture.slice(5)];
+    if (!t) return undefined;
+    const tl = taleTimeline(t);
+    return { fps: t.fps, ...tl, ids: t.shots.map((x) => String(x.id)), oner: true };
+  }
+  const fx = TALE_FIXTURES[fixture];
+  if (!fx) return undefined;
+  const n = fx.shots.length;
+  return { fps: fx.fps, starts: fx.shots.map((_, k) => k * fx.segment_frames), lens: new Array(n).fill(fx.segment_frames), total: n * fx.segment_frames, ids: fx.shots.map((x) => String(x.id)), oner: false };
+}
+/** every fixture name a journey may play: config tale_fixtures + one "tale:<id>" per registered tale */
+export const taleFixtureNames = (b: JourneyBands = JOURNEY) => [...b.tale_fixtures, ...Object.keys(TALES).map((id) => `tale:${id}`)];
 
 export type JourneyScene = {
   fps: number;
@@ -31,7 +52,8 @@ export type JourneyScene = {
   probes: { probe: string; t: number | string }[];
   beats: Beat[];
   title_card?: { text: string; sub?: string; t: [number, number] };
-  /** the tale segment: fixture = a TALE_FIXTURES key; shots = journey shot id -> the fixture's shot id it plays */
+  /** the tale segment: fixture = "tale:<id>" (a tale.json, the oner) or a legacy TALE_FIXTURES key; shots = journey shot
+   * id -> the tale shot it plays (in a oner: the shot the playhead is in when that journey shot starts) */
   tale: { fixture: string; shots: Record<string, number | string> };
   /** how the episode opens (user 2026-12-12): "studio" = Kirana's studio, episode 1 only; "depart" = take off from the
    * last tale's place (world state) and fly A > B > C to the next tale */
@@ -75,11 +97,16 @@ export function planJourney(j: JourneyScene, b: JourneyBands = JOURNEY): Journey
   const travelScene = { ...rest, beats: travelBeats };
   const travelF1 = Math.round((j.travel.duration_s + (j.travel.land_s ?? 0)) * fps);
   const segments: JourneySegment[] = [{ kind: "travel", f0: 0, f1: travelF1 }];
-  const fx = TALE_FIXTURES[j.tale?.fixture ?? ""];
+  const fx = talePlayable(j.tale?.fixture ?? "");
+  let prev: JourneySegment | null = null;
   for (const s of ex.shots.filter((x) => x.tier === tt)) {
     const fixtureShot = j.tale?.shots?.[s.id];
-    const k = fx ? fx.shots.findIndex((x) => String(x.id) === String(fixtureShot)) : -1;
-    segments.push({ kind: "tale", fixture: j.tale?.fixture ?? "", f0: s.f0, f1: s.f1, fixtureF0: k >= 0 && fx ? k * fx.segment_frames : 0, shot: s.id, fixtureShot: fixtureShot ?? "" });
+    const k = fx ? fx.ids.indexOf(String(fixtureShot)) : -1;
+    // a oner never cuts: a later tale segment continues where the one before stopped (the gate checks its map names that shot)
+    const cont: number | null = fx?.oner && prev && prev.kind === "tale" ? prev.fixtureF0 + Math.round((prev.f1 - prev.f0) * (fx.fps / fps)) : null;
+    const seg: JourneySegment = { kind: "tale", fixture: j.tale?.fixture ?? "", f0: s.f0, f1: s.f1, fixtureF0: cont ?? (k >= 0 && fx ? fx.starts[k] : 0), shot: s.id, fixtureShot: fixtureShot ?? "" };
+    segments.push(seg);
+    prev = seg;
   }
   const words = beatWords(ex);
   const S = b.subtitles;
@@ -116,7 +143,7 @@ export function journeyShape(j: unknown): string[] {
   if (!Array.isArray(o.shots)) out.push("shots is missing — FIX: shots [] (the travel plan's map shots; [] lets the beats drive the cameras)");
   if (!Array.isArray(o.probes)) out.push("probes is missing — FIX: probes [{ probe, t }] (t = seconds or a mark: reveal, cut, ta_cut)");
   if (!Array.isArray(o.beats) || !o.beats.length) out.push("no beats — FIX: beats[] = the journey's beat sheet (src/core/paperBeats.ts)");
-  if (!o.tale || typeof o.tale !== "object" || typeof o.tale.fixture !== "string" || !o.tale.shots || typeof o.tale.shots !== "object") out.push(`tale is missing — FIX: tale { fixture: one of ${Object.keys(TALE_FIXTURES).join(", ")}, shots: { "<journey shot id>": <fixture shot id> } }`);
+  if (!o.tale || typeof o.tale !== "object" || typeof o.tale.fixture !== "string" || !o.tale.shots || typeof o.tale.shots !== "object") out.push(`tale is missing — FIX: tale { fixture: one of ${taleFixtureNames().join(", ")}, shots: { "<journey shot id>": <fixture shot id> } }`);
   return out;
 }
 
@@ -153,12 +180,16 @@ export function checkJourney(j: JourneyScene, b: JourneyBands = JOURNEY, ws: Ope
   if (Math.abs(lastTravel / p.fps - travelS) > 1 / p.fps) add("PAPER_JOURNEY_SEAM", ["K7"], `the travel shots end at ${(lastTravel / p.fps).toFixed(2)} s but the flight + set run ${travelS} s — FIX: travel.duration_s + land_s = the last travel shot's end`);
   if (firstTale && Math.abs(firstTale.f0 - lastTravel) > 0) add("PAPER_JOURNEY_SEAM", ["K7"], `the tale starts at f${firstTale.f0}, the travel ends at f${lastTravel} — FIX: the first tale shot starts where the set stage ends`, firstTale.f0);
   // the tale: a known fixture, each tale shot names one of its shots and fits inside it
-  const fx = TALE_FIXTURES[j.tale?.fixture ?? ""];
-  if (!b.tale_fixtures.includes(j.tale?.fixture ?? "") || !fx) add("PAPER_JOURNEY_TALE", ["K7"], `tale fixture "${j.tale?.fixture ?? ""}" — FIX: one of ${b.tale_fixtures.join(", ")} (config/paper_journey.json tale_fixtures)`);
+  const fx = talePlayable(j.tale?.fixture ?? "");
+  if (!taleFixtureNames(b).includes(j.tale?.fixture ?? "") || !fx) add("PAPER_JOURNEY_TALE", ["K7"], `tale fixture "${j.tale?.fixture ?? ""}" — FIX: one of ${taleFixtureNames(b).join(", ")} ("tale:<id>" = src/lab/paperworld/tales/<id>/tale.json)`);
   else for (const s of p.segments) if (s.kind === "tale") {
-    const k = fx.shots.findIndex((x) => String(x.id) === String(s.fixtureShot));
-    if (k < 0) add("PAPER_JOURNEY_TALE", ["K7"], `tale shot ${s.shot} plays fixture ${s.fixture} shot "${s.fixtureShot}", which it does not have — FIX: tale.shots["${s.shot}"] = one of ${fx.shots.map((x) => x.id).join(", ")}`, s.f0);
-    else if ((s.f1 - s.f0) * (fx.fps / p.fps) > fx.segment_frames) add("PAPER_JOURNEY_TALE", ["K7"], `tale shot ${s.shot} runs ${((s.f1 - s.f0) / p.fps).toFixed(2)} s, longer than fixture ${s.fixture} shot ${s.fixtureShot} (${(fx.segment_frames / fx.fps).toFixed(2)} s) — FIX: a shorter window or two tale shots`, s.f0);
+    const k = fx.ids.indexOf(String(s.fixtureShot)), run = (s.f1 - s.f0) * (fx.fps / p.fps);
+    // the tale shot the playhead is in at this segment's first frame
+    let at = 0;
+    while (at < fx.ids.length - 1 && s.fixtureF0 >= fx.starts[at + 1]) at++;
+    if (k < 0) add("PAPER_JOURNEY_TALE", ["K7"], `tale shot ${s.shot} plays ${s.fixture} shot "${s.fixtureShot}", which it does not have — FIX: tale.shots["${s.shot}"] = one of ${fx.ids.join(", ")}`, s.f0);
+    else if (fx.oner && k !== at) add("PAPER_JOURNEY_TALE", ["K7"], `tale shot ${s.shot} maps to ${s.fixture} shot ${s.fixtureShot}, but the oner is in shot ${fx.ids[at]} there (it continues, never cuts) — FIX: tale.shots["${s.shot}"] = ${fx.ids[at]}`, s.f0);
+    else if (fx.oner ? s.fixtureF0 + run > fx.total : run > fx.lens[k]) add("PAPER_JOURNEY_TALE", ["K7"], `tale shot ${s.shot} runs ${((s.f1 - s.f0) / p.fps).toFixed(2)} s, past the end of ${s.fixture} ${fx.oner ? `(${((fx.total - s.fixtureF0) / fx.fps).toFixed(2)} s left from shot ${s.fixtureShot})` : `shot ${s.fixtureShot} (${(fx.lens[k] / fx.fps).toFixed(2)} s)`} — FIX: a shorter window${fx.oner ? " or a longer tale" : " or two tale shots"}`, s.f0);
   }
   // moods named in the flight exist
   for (const k of j.travel.mood_keys ?? []) if (!MOODS.moods[k.mood]) add("PAPER_JOURNEY_SCHEMA", ["K7"], `mood key "${k.mood}" is no mood — FIX: one of ${Object.keys(MOODS.moods).join(", ")}`);
@@ -191,6 +222,7 @@ export function journeySelfTest(good: JourneyScene, b: JourneyBands = JOURNEY): 
   v("travel and tale do not meet", "PAPER_JOURNEY_SEAM", (j) => { j.travel.land_s = (j.travel.land_s ?? 0) - 2; });
   v("tale shot the fixture lacks", "PAPER_JOURNEY_TALE", (j) => { const k = Object.keys(j.tale.shots)[0]; j.tale.shots[k] = 99; });
   v("unknown tale fixture", "PAPER_JOURNEY_TALE", (j) => { j.tale.fixture = "Z"; });
+  v("unknown tale.json", "PAPER_JOURNEY_TALE", (j) => { j.tale.fixture = "tale:nope"; });
   v("no title card", "PAPER_NO_TITLE_CARD", (j) => { delete j.title_card; });
   { const aired: OpeningWorld = { last_region: "jawa_tengah", episodes: [{ slug: "ep1" }] }, fresh: OpeningWorld = { last_region: null, episodes: [] };
     const o = (name: string, want: string, ws: OpeningWorld, mut: (j: JourneyScene) => void) => { const j = clone(); mut(j); res.push({ name, want, got: checkJourney(j, b, ws).map((i) => i.code) }); };
