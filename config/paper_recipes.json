@@ -2530,11 +2530,7 @@
   },
   "batu_karang": {
     "kind": "rock",
-    "size_m": [
-      2.2,
-      1.6,
-      2.0
-    ],
+    "size_m": [1.9, 1.0, 1.9],
     "budget": {
       "tris": 1600,
       "draws": 10
