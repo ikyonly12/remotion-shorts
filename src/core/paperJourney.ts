@@ -13,6 +13,7 @@ import { chunkWords } from "./Subtitles";
 import journeyJson from "../../config/paper_journey.json";
 import sceneC from "../lab/paperworld/scene_c.json";
 import mapJson from "../../config/paper_map.json";
+import worldStateFixture from "../lab/paperworld/world_state_fixture.json";
 
 export const JOURNEY = journeyJson;
 export type JourneyBands = typeof journeyJson;
@@ -32,7 +33,12 @@ export type JourneyScene = {
   title_card?: { text: string; sub?: string; t: [number, number] };
   /** the tale segment: fixture = a TALE_FIXTURES key; shots = journey shot id -> the fixture's shot id it plays */
   tale: { fixture: string; shots: Record<string, number | string> };
+  /** how the episode opens (user 2026-12-12): "studio" = Kirana's studio, episode 1 only; "depart" = take off from the
+   * last tale's place (world state) and fly A > B > C to the next tale */
+  opening?: "studio" | "depart";
 };
+/** the parts of the channel's world state the opening rule reads */
+export type OpeningWorld = { last_region: string | null; episodes: unknown[] };
 
 /** one segment of the journey timeline: the travel lab (from 0) or the tale fixture (fixture frames from0 ..) */
 export type JourneySegment =
@@ -114,11 +120,26 @@ export function journeyShape(j: unknown): string[] {
   return out;
 }
 
-export function checkJourney(j: JourneyScene, b: JourneyBands = JOURNEY): JourneyIssue[] {
+/** The episode spine (user 2026-12-12): episode 1 opens in Kirana's studio (never again); every later episode departs
+ * from the place the last one ended (the world state) and flies to its tale. */
+export function checkOpening(j: JourneyScene, ws: OpeningWorld): JourneyIssue[] {
+  const out: JourneyIssue[] = [], first = ws.episodes.length === 0;
+  const add = (code: string, msg: string) => out.push({ code, finding: ["K10"], msg });
+  if (!j.opening) add("PAPER_OPENING_MISSING", `no opening — FIX: opening: "${first ? "studio" : "depart"}" (${first ? "no episode has aired yet: episode 1 opens in the studio" : "an episode has aired: depart from the last tale"})`);
+  else if (j.opening === "studio" && !first) add("PAPER_OPENING_STUDIO_REUSE", `opening "studio" but ${ws.episodes.length} episode(s) have aired: the studio opens episode 1 only — FIX: opening: "depart" with travel.from "@world_state"`);
+  else if (j.opening === "depart") {
+    if (first) add("PAPER_OPENING_DEPART_MISMATCH", `opening "depart" but no episode has aired: there is no tale to depart from — FIX: opening: "studio" (episode 1)`);
+    else if (j.travel.from !== "@world_state") add("PAPER_OPENING_DEPART_MISMATCH", `opening "depart" flies from ${JSON.stringify(j.travel.from)}, not from where the last episode ended (${ws.last_region}) — FIX: travel.from "@world_state"`);
+  } else if (j.opening !== "studio") add("PAPER_OPENING_MISSING", `opening "${String(j.opening)}" — FIX: "studio" or "depart"`);
+  return out;
+}
+
+export function checkJourney(j: JourneyScene, b: JourneyBands = JOURNEY, ws: OpeningWorld = worldStateFixture as unknown as OpeningWorld): JourneyIssue[] {
   const out: JourneyIssue[] = [];
   const add = (code: string, finding: string[], msg: string, frame?: number) => out.push({ code, finding, msg, frame });
   for (const m of journeyShape(j)) add("PAPER_JOURNEY_SCHEMA", ["K7", "L1"], m);
   if (out.length) return out;
+  out.push(...checkOpening(j, ws));
   const p = planJourney(j, b);
   // K7 shape: runtime, beat count, the tier path, the seam between travel and tale
   if (p.runtimeS < b.runtime_s[0] || p.runtimeS > b.runtime_s[1]) add("PAPER_JOURNEY_RUNTIME", ["K7"], `the journey runs ${p.runtimeS.toFixed(2)} s, outside ${b.runtime_s[0]}-${b.runtime_s[1]} s — FIX: shot windows (t) that end inside the band`);
@@ -171,6 +192,12 @@ export function journeySelfTest(good: JourneyScene, b: JourneyBands = JOURNEY): 
   v("tale shot the fixture lacks", "PAPER_JOURNEY_TALE", (j) => { const k = Object.keys(j.tale.shots)[0]; j.tale.shots[k] = 99; });
   v("unknown tale fixture", "PAPER_JOURNEY_TALE", (j) => { j.tale.fixture = "Z"; });
   v("no title card", "PAPER_NO_TITLE_CARD", (j) => { delete j.title_card; });
+  { const aired: OpeningWorld = { last_region: "jawa_tengah", episodes: [{ slug: "ep1" }] }, fresh: OpeningWorld = { last_region: null, episodes: [] };
+    const o = (name: string, want: string, ws: OpeningWorld, mut: (j: JourneyScene) => void) => { const j = clone(); mut(j); res.push({ name, want, got: checkJourney(j, b, ws).map((i) => i.code) }); };
+    o("no opening", "PAPER_OPENING_MISSING", aired, (j) => { delete j.opening; });
+    o("studio after episode 1", "PAPER_OPENING_STUDIO_REUSE", aired, (j) => { j.opening = "studio"; });
+    o("depart before any episode", "PAPER_OPENING_DEPART_MISMATCH", fresh, (j) => { j.opening = "depart"; });
+    o("depart from elsewhere", "PAPER_OPENING_DEPART_MISMATCH", aired, (j) => { j.opening = "depart"; j.travel.from = [100, -1]; }); }
   v("no travel block", "PAPER_JOURNEY_SCHEMA", (j) => { delete (j as Partial<JourneyScene>).travel; });
   v("flies to no pin", "PAPER_JOURNEY_SCHEMA", (j) => { j.travel.to = "atlantis"; });
   v("a mood that does not exist", "PAPER_JOURNEY_SCHEMA", (j) => { j.travel.mood_keys = [{ t: 1, mood: "gloomy" }]; });

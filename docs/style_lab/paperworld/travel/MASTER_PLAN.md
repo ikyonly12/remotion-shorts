@@ -322,6 +322,7 @@ Kolom "cek": `G` = gate statis/probe T0, `S` = metrik still T1, `V` = metrik kli
 | K7 | fixture tanpa shot list/beat; rute dipilih bebas | fixture v2 dari beat sheet | 9 |
 | K8 | tidak ada snapshot still yang disetujui untuk regresi | `approved/` + `look_compare` drift | 9 |
 | K9 | satu agen menebak sendiri; tidak ada checklist referensi tertulis sebelum membangun | REF_ANALYSIS + checklist 92 temuan ini | 0 |
+| K10 | tulang punggung episode (user 2026-12-12): episode 1 dibuka di studio Kirana (sekali saja), episode berikutnya berangkat dari dongeng terakhir (world state) lalu A > B > C | ya | tidak ada | G `[PAPER_OPENING_MISSING]` `[PAPER_OPENING_STUDIO_REUSE]` `[PAPER_OPENING_DEPART_MISMATCH]` (sheet `opening`) | 9 |
 
 ### L. Kesiapan SKILL lintas-LLM
 | # | temuan | cek | fase |

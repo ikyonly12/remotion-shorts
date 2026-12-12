@@ -2,6 +2,7 @@
   "_doc": "newagent2: journey from the world state (Jawa Tengah) across the Java Sea to Sawerigading's pin (Luwu, Sulawesi), landing set with title card, then into the tale (fixture C).",
   "fps": 30,
   "world_state": "src/lab/paperworld/world_state_fixture.json",
+  "opening": "depart",
   "travel": {
     "from": "@world_state", "to": "sawerigading", "duration_s": 14, "land_s": 7, "reveal": "auto",
     "mood_from": "hangat_kampung",

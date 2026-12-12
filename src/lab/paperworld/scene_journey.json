@@ -2,6 +2,7 @@
   "_doc": "Paper-world JOURNEY fixture v2 (MASTER_PLAN phase 9, K7): one beat sheet from the last episode's end (world_state last_pos, Jawa Tengah) across the sea (storm over the water: the danger beat) to Sumatra (high reveal: the climax), down to the landing set by Malin Kundang's village (T-B, the in-set title card names the place), then into the tale (T-C: fixture C's glowing gate shot, entered through the title card; fixture C is still the generic village, a Malin Kundang tale set does not exist yet). src/core/paperJourney.ts expands it; scripts/qa_paper_journey.mjs gates it (journey data + the travel gates on the travel segment); src/lab/paperworld/JourneyLab.tsx plays it. Shot windows t sit on the travel plan's timeline (T-A 0-10.4 s with the montage skip at 5.2, T-B 10.4-14, set 14-21), the tale follows at 21-23 s. Lines: narrator = the voice-over (the subtitles), kirana = her printed mouth + the subtitles.",
   "fps": 30,
   "world_state": "src/lab/paperworld/world_state_fixture.json",
+  "opening": "depart",
   "travel": {
     "from": "@world_state", "to": "malin_kundang", "duration_s": 14, "land_s": 7, "reveal": "auto",
     "mood_from": "hangat_kampung",
