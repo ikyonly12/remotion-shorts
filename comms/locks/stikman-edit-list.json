@@ -1,0 +1,10 @@
+{
+  "area": "stikman-edit-list",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_edit_list.mjs"
+  ],
+  "since": "2026-12-12T05:11:53Z",
+  "expires": "2026-12-12T09:11:53Z",
+  "note": "P0-5 dissolve/edit list QA code-only"
+}
