@@ -190,14 +190,14 @@
         ],
         "per_m2": {
           "backshore": 3.5,
-          "beach": 0.9
+          "beach": 0.2
         },
         "h": [
-          0.25,
-          0.6
+          0.14,
+          0.34
         ],
-        "blades": 5,
-        "width": 0.14
+        "blades": 4,
+        "width": 0.09
       },
       "horizon": [
         {
@@ -244,8 +244,8 @@
           "backshore"
         ],
         "per_m2": {
-          "beach": 0.35,
-          "backshore": 0.25
+          "beach": 0.6,
+          "backshore": 0.5
         },
         "leaf": "#5f8a48",
         "leaf_dark": "#3f6634"
@@ -394,14 +394,14 @@
         ],
         "per_m2": {
           "village": 3.5,
-          "beach": 0.8
+          "beach": 0.2
         },
         "h": [
-          0.25,
-          0.6
+          0.14,
+          0.34
         ],
-        "blades": 5,
-        "width": 0.14
+        "blades": 4,
+        "width": 0.09
       },
       "horizon": [
         {
@@ -449,8 +449,8 @@
           "village"
         ],
         "per_m2": {
-          "beach": 0.3,
-          "village": 0.3
+          "beach": 0.5,
+          "village": 0.5
         },
         "leaf": "#6a9450",
         "leaf_dark": "#45703a"
@@ -473,12 +473,12 @@
   "rays": {
     "_doc": "sun rays: translucent paper strips along the mood's key light, only when the sun stands in front of the lens (back / side light); strength x the mood energy",
     "count": 7,
-    "len": 16,
+    "len": 10,
     "width": [
-      0.5,
-      1.3
+      0.12,
+      0.4
     ],
-    "opacity": 0.16,
+    "opacity": 0.09,
     "max_off_deg": 110
   },
   "gull": {
@@ -507,5 +507,9 @@
     "low_y": 0.75,
     "high_y": 1.9,
     "open_wide": 1.15
-  }
+  },
+  "lens_clear_m": 4.0,
+  "_lens_clear": "fill / tufts stay this far off every lens (a bamboo / grass clump on the lens filled the frame, run 48975175779); tufts keep 0.6x",
+  "bounce": 0.45,
+  "_bounce": "reflector from the lens side x key intensity, 0.35 + 0.65 x how much the sun is behind the action"
 }

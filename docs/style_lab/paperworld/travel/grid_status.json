@@ -118,6 +118,32 @@
         "CLAUDE: media empty 0.526"
       ],
       "fix_plan": "paperTaleWorld.ts (88da105): real-size table + biomes + horizon rings + layered ground + world sun + rays + ambience; framing grammar gate"
+    },
+    {
+      "round": "R3-TC4",
+      "date": "2026-12-12",
+      "run": "48975175779",
+      "board": "docs/style_lab/paperworld/sweeps/R3_tale_malin.json",
+      "code": "c20b866",
+      "judge": "claude",
+      "verdict": "partial",
+      "fixed": [
+        "real-size ship / houses / palms",
+        "geography zones (no rice on the beach, no tree in the sea)",
+        "grass ground, no rock pyramids",
+        "framing grammar: high opener, low / high angles, trio flips",
+        "tags readable"
+      ],
+      "still_failing": [
+        "grass clumps on the lens = giant leaves over the trio's legs; grass on Malin's beach",
+        "rays = wide pale stiff sheets",
+        "backlit (sun over the sea, lens to the sea): Malin f315/f385 near black, Sawerigading f245 dark",
+        "bamboo / banana / rice tray parked on the lens",
+        "the ship's sail fills the sky",
+        "Sawerigading witness f175 purple",
+        "media empty 0.536"
+      ],
+      "fix_plan": "lens_clear_m 4 + [TALE_PROP_HOGS_FRAME]; tufts smaller, beach sand; slim faint rays; lens-side bounce light scaled by backlight; ship anchored at z -54; printed ground shader (sand grain + ripples / grass strokes)"
     }
   ]
 }

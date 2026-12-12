@@ -43,6 +43,7 @@ export type TaleWorldDoc = {
   gull: { span: number; color: string; tip: string; alt: [number, number]; radius: [number, number] };
   dragonfly: { span: number; color: string; alt: [number, number] };
   framing: { low_y: number; high_y: number; open_wide: number };
+  lens_clear_m: number; bounce: number;
 };
 export const TALE_WORLD = WORLD as unknown as TaleWorldDoc;
 /** a real adult, metres: the tale's own adults set the world's metres per real metre */
@@ -106,6 +107,30 @@ function tornEdge(x0: number, x1: number, z: number, amp: number, r: () => numbe
   return pts;
 }
 
+
+/** printed paper ground: the sheet's own colour with sand grain + wind ripples, or grass strokes + clumps (world-space,
+ * hash value noise, no sine hash). A flat colour sheet read as "very flat" (user grid review 2026-12-12) */
+const PRINT_GLSL = /* glsl */ `
+varying vec3 vTgP;
+float tgFr(float x) { return x - floor(x); }
+float tgH(float x, float y) { vec3 p3 = fract(vec3(x, y, x) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return tgFr((p3.x + p3.y) * p3.z); }
+float tgN(vec2 p) { vec2 i = floor(p), f = p - i, u = f * f * (3.0 - 2.0 * f); float a = tgH(i.x, i.y), b = tgH(i.x + 1.0, i.y), c = tgH(i.x, i.y + 1.0), d = tgH(i.x + 1.0, i.y + 1.0); return a + (b - a) * u.x + (c - a) * u.y + (a - b - c + d) * u.x * u.y; }
+`;
+function printGround(m: THREE.Material, kind: "sand" | "grass"): THREE.Material {
+  const mat = m.clone() as THREE.MeshStandardMaterial;
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vTgP;").replace("#include <fog_vertex>", "#include <fog_vertex>\nvTgP = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+    const body = kind === "sand"
+      ? `vec2 q = vTgP.xz; float g = tgN(q * 11.0), w = tgN(q * 1.2); float rp = abs(tgFr(q.y * 2.3 + w * 1.7 + q.x * 0.12) - 0.5);
+         diffuseColor.rgb *= (0.88 + 0.22 * g) * (0.93 + 0.12 * w) * (1.0 - 0.09 * (1.0 - smoothstep(0.02, 0.08, rp)));`
+      : `vec2 q = vTgP.xz; float st = tgN(vec2(q.x * 16.0, q.y * 3.5)), cl = tgN(q * 0.7), sp = tgN(q * 5.0);
+         diffuseColor.rgb *= (0.8 + 0.32 * st) * (0.88 + 0.2 * cl) * (0.95 + 0.08 * sp);`;
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n" + PRINT_GLSL).replace("#include <color_fragment>", "#include <color_fragment>\n" + body);
+  };
+  mat.customProgramCacheKey = () => `tale-ground-${kind}`;
+  return mat;
+}
+
 export type TaleEnv = {
   group: THREE.Group;
   /** ts = stop-motion time, cam = the lens, sun = unit vector TO the sun, sunColor, sunK = 0..1 sun strength */
@@ -161,7 +186,9 @@ export function buildTaleEnvironment(kit: PaperKit, place: TalePlace, ratio: num
     const edge = tornEdge(-xw, xw, shore + band.from, i === 0 ? 0.12 : 0.35, r, i === 0 ? 0.5 : 0.9);
     const shape = polygon([...edge, [xw, -(shore + R + 10)], [-xw, -(shore + R + 10)]]);
     const m = kit.extrude(shape, 0.025, groundCol(band));
-    m.rotation.x = -Math.PI / 2; m.position.y = -0.025 + 0.006 * i; m.receiveShadow = true; m.name = "ground";
+    const kind = band.ground === "wet" || band.ground === "dry" ? "sand" : "grass";
+    m.material = Array.isArray(m.material) ? m.material.map((x, j) => (j === 0 ? printGround(x, kind) : x)) : printGround(m.material, kind);
+    m.rotation.x = -Math.PI / 2; m.position.y = -0.025 + 0.006 * i; m.receiveShadow = true; m.name = "ground_print";
     g.add(m);
   });
   const topY = 0.006 * b.bands.length;
@@ -216,7 +243,8 @@ export function buildTaleEnvironment(kit: PaperKit, place: TalePlace, ratio: num
         const [z0, z1] = zoneRange(zone), zMax = Math.min(z1, z0 + 30), n = Math.round((C.per_m2[zone] ?? 0) * (zMax - z0) * 50);
         for (let k = 0; k < n; k++) {
           const cx = (r() - 0.5) * 50, cz = z0 + (zMax - z0) * r();
-          if (keepClear.some((c) => (c.x - cx) ** 2 + (c.z - cz) ** 2 < (c.r * 0.6) ** 2)) continue;
+          // flat creepers may run up to the lens (they cannot hog the frame); only the actors' feet stay clear
+          if (keepClear.some((c) => c.r < 2 && (c.x - cx) ** 2 + (c.z - cz) ** 2 < (c.r * 0.6) ** 2)) continue;
           const key = `c${Math.floor(cx / 10)}:${Math.floor(cz / 10)}`, leaves = 8 + Math.floor(r() * 8), sz = 0.6 + r() * 0.8;
           for (let l = 0; l < leaves; l++) {
             const a = r() * Math.PI * 2, d = r() * 0.45 * sz;

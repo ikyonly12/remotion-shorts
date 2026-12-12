@@ -54,10 +54,10 @@
       "pos": [
         -1.5,
         0,
-        -44
+        -54
       ],
       "yaw": 0.9,
-      "scale": 1.61,
+      "scale": 1.5,
       "sig": "pinisi_welenreng"
     },
     {
@@ -151,16 +151,6 @@
       "yaw": 2.6,
       "scale": 0.87,
       "seed": 87
-    },
-    {
-      "recipe": "padi",
-      "pos": [
-        0.6,
-        0,
-        6.2
-      ],
-      "scale": 1.31,
-      "seed": 88
     }
   ],
   "cast": {
@@ -382,7 +372,7 @@
     {
       "id": 3,
       "name": "trio_iba",
-      "mood": "magis",
+      "mood": "hangat_kampung",
       "place": "pesisir_luwu",
       "mode": "witness",
       "camera": {
