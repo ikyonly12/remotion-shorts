@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-12 15:34 WIB — paper round A (part 1): cloud cap root cause, roof mix, Kancil seat, R2 stills
+
+- HEAD at writing: `58ee05b`
+
+Commits 7964bee, 58ee05b. Paper-world (antigravity-owned, Override per user 2026-12-12). Cloud cap now uses the probe ray grid (estimate was the bug), high-lens only, floor 4; set clouds clear of riders at their slid pose; B17 roof mix + [PAPER_ROOF_MONOTONE]; D9 [PAPER_CAST_TINY] (Kancil 9 -> 15 % visible); map view support (unused: side views tripped jump/crop/depth). Verification: travel PASS, journey Malin + Sawerigading PASS phase 5a, quality self-test PASS, tsc clean. Stills run 48950258728 (R2) verdict in grid_status.json: black box gone, riders clear, T-A ~7 clouds; open: T-A house speckle, dark T-B floor, T-A camera angle, T-C. Lesson L-CLA-029. Next: T-B darkness via shade twin on the travel world, T-A house density, then round B (opening studio/depart).
+
 ## 2026-12-12 12:26 WIB — paper round 1: still defects -> gates; R1 board verdict partial
 
 - HEAD at writing: `44e94cf`

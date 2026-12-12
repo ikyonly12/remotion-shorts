@@ -1,0 +1,14 @@
+{
+  "id": "L-CLA-029_CAP_WITH_THE_GATES_OWN_EYE",
+  "category": "quality",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": ["paperworld-travel-lab"],
+  "status": "active",
+  "defect_class": "PAPER_FIX_MEASURES_DIFFERENTLY",
+  "enforced_by_gate": "qa_paper_journey.mjs / qa_paper_travel.mjs --quality: [PAPER_CLOUD_CLUTTER] (B13) + [PAPER_DEPTH_LAYERS] (B3) together; [PAPER_CAST_TINY] (D9); [PAPER_ROOF_MONOTONE] (B17)",
+  "rule": "When a build-time fix limits what the lens sees, decide 'seen' with the gate's own measure (the probe's ray grid on the drifted pose), never a cheaper estimate: a projected-centre test missed wide edge clouds (9-10 got through), a centre +- radius test over-counted and dropped the clouds that carried the F/m depth bands. Scope the cap to the frames it is about (high lens only) and never drop what another shot needs (low-flight fg clouds, the last cloud of a band, a floor per frame). Measure what the eye reads: a companion's VISIBLE height (box x share not hidden), not its box: Kancil's box was 13 % of the frame but 9 % behind Kirana's back.",
+  "qa_evidence": "2026-12-12 round A: journeys Malin + Sawerigading and travel fixture PASS phase 5a after the cap used the probe grid; cap-off control: travel 4 layers / <= 7 clouds, so the estimate was the bug. Stills run 48950258728: Malin black box gone, no set cloud over the riders, T-A ~7 clouds.",
+  "gate_change": "src/core/paperDressing.ts cloud cap (probe ray grid, high lens, keep/floor/band rules, ta_min_in_view, ta_probe_grid; set clouds tested on later sightlines at their slid pose + subject_clear, fallback ground prop); src/core/paperMap.ts roofMixOf/pickRoof + paperWorldChunks roof pools; travelProbe checkRoofMix, cast visible height; config paper_dressing/paper_map/paper_quality/paper_style_nusantara; commits 7964bee, 58ee05b"
+}
