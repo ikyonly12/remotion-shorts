@@ -1,6 +1,7 @@
 {
   "_doc": "Quality bands of the paper-world style, as RATIOS to a reference bench written by scripts/ref_scan.py --bench (numbers only; the reference media stays in local/). Read by scripts/qa_paper_media.py (stills / clip / audio, T1-T2) and scripts/qa_paper_quality.mjs (T0 scene probes). MASTER_PLAN 4. Phase 2 moves this into the Style Pack look.json; until then this file is the single source. ratio = ours / bench; abs_* = absolute limits; db_* = dB offsets from the bench. needs_scale_1: a detail rule judged only on stills rendered at scale 1 (a 0.5 render loses the fine paper detail the rule measures; MASTER_PLAN J4) — qa_paper_media --scale skips it and says so.",
   "bench": "docs/style_lab/paperworld/travel/ref_bench_odyssey.json",
+  "quality_by_stills": {"_doc": "a stills dir whose every file name contains the key is judged with that quality file instead (user 2026-12-12: T-C tale boards use the Nicomeetssiren bench; board variants are named <tale>_tale)", "_tale_": "config/paper_quality_tale.json"},
   "still": {
     "PAPER_DETAIL_LOW": {
       "metric": "detail_band",

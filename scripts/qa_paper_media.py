@@ -80,6 +80,14 @@ def report(title: str, issues: list[dict]) -> None:
 def run(stills: str | None, clip: str | None, audio: str | None, quality_path: str = QUALITY, bench: dict | None = None,
         scale: float = 1.0) -> list[dict]:
     q = json.load(open(quality_path, encoding="utf-8"))
+    # a board of one kind of stills may have its own reference (T-C tale stage: Nicomeetssiren, user 2026-12-12)
+    if stills and bench is None and os.path.isdir(stills):
+        names = [f for f in os.listdir(stills) if f.lower().endswith((".jpg", ".png"))]
+        for key, alt in (q.get("quality_by_stills") or {}).items():
+            if not key.startswith("_doc") and names and all(key in f for f in names):
+                print(f"[PAPER_MEDIA_BENCH] every still matches {key!r}: judged with {alt}")
+                q = json.load(open(os.path.join(ROOT, alt), encoding="utf-8"))
+                break
     if bench is None:
         bench = json.load(open(os.path.join(ROOT, q["bench"]), encoding="utf-8"))
     issues: list[dict] = []

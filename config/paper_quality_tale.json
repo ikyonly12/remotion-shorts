@@ -1,0 +1,198 @@
+{
+  "_doc": "Quality bands of the paper-world T-C TALE stage (user 2026-12-12: T-C is measured against the Nicomeetssiren reference, not the Odyssey map bench, which stays for T-A / T-B in config/paper_quality.json). Same rule shapes as paper_quality.json, ratios to the Nicomeetssiren bench (scripts/ref_scan.py --bench on local/ref/paperworld_tale/, numbers only). The empty share is a RATIO here: the reference itself is a 0.64 empty-tile character stage. Chosen by scripts/check_and_render.py lab_media_gate when a lab-stills board renders tale:<id> fixtures.",
+  "bench": "docs/style_lab/paperworld/travel/ref_bench_nicomeetssiren.json",
+  "still": {
+    "PAPER_DETAIL_LOW": {
+      "metric": "detail_band",
+      "min_ratio": 0.7,
+      "finding": [
+        "C3"
+      ],
+      "fix": "print the surfaces (motif atlas >= 2048 px, fibre, ink hatch): paperPrint / materials",
+      "needs_scale_1": true
+    },
+    "PAPER_FLAT_SURFACE": {
+      "metric": "grad",
+      "min_ratio": 0.6,
+      "finding": [
+        "C1",
+        "B7"
+      ],
+      "fix": "every surface carries a printed motif (meander, swirl, brick, stone, cloth) - no flat fills",
+      "needs_scale_1": true
+    },
+    "PAPER_PALE": {
+      "metric": "sat",
+      "min_ratio": 0.8,
+      "max_ratio": 1.25,
+      "finding": [
+        "E2"
+      ],
+      "fix": "raise the mood saturation / palette chroma; check the grade is not washing colour out"
+    },
+    "PAPER_PALETTE_NARROW": {
+      "metric": "colourful",
+      "min_ratio": 0.8,
+      "finding": [
+        "E2",
+        "E10"
+      ],
+      "fix": "wider palette per location: accent colours from the colour script"
+    },
+    "PAPER_PALETTE_CHROMA": {
+      "metric": "pal_chroma",
+      "min_ratio": 0.75,
+      "finding": [
+        "E10"
+      ],
+      "fix": "dominant colour clusters too grey: richer base colours in materials"
+    },
+    "PAPER_MILKY_BLACKS": {
+      "metric": "luma_p5",
+      "max_ratio": 1.5,
+      "finding": [
+        "E1"
+      ],
+      "fix": "deep blacks: filmic tone curve, less lift / haze, contact shadows"
+    },
+    "PAPER_TONAL_NARROW": {
+      "metric": "pal_L_range",
+      "min_ratio": 0.85,
+      "finding": [
+        "E11"
+      ],
+      "fix": "tone curve with real blacks and highlights (no NoToneMapping flat grade)"
+    },
+    "PAPER_DOF_PROFILE": {
+      "metric": "dof_sharp_rows",
+      "min_ratio": 0.8,
+      "max_ratio": 1.2,
+      "finding": [
+        "E12"
+      ],
+      "fix": "tilt-shift band: sharp rows about the reference share",
+      "needs_scale_1": true
+    },
+    "PAPER_DOF_TOO_SOFT": {
+      "metric": "dof_peak_med",
+      "max_ratio": 1.5,
+      "finding": [
+        "E12"
+      ],
+      "fix": "the blur outside the sharp band is too strong relative to it: weaker lens blur, detail must survive",
+      "needs_scale_1": true
+    },
+    "PAPER_EMPTY_FRAME": {
+      "metric": "empty_share",
+      "finding": [
+        "B5",
+        "B6"
+      ],
+      "fix": "dress the frame: props, crowd, foreground, far silhouettes (paperDressing)",
+      "max_ratio": 1.15
+    },
+    "PAPER_NO_INK_LINES": {
+      "metric": "ink_share",
+      "min_ratio": 0.5,
+      "finding": [
+        "C2"
+      ],
+      "fix": "ink outline + hatch on objects and cast (print layer)",
+      "needs_scale_1": true
+    },
+    "PAPER_COLOR_SCRIPT_FLAT": {
+      "metric": "colour_spread",
+      "min_ratio": 0.6,
+      "min_samples": 3,
+      "finding": [
+        "A4",
+        "E10"
+      ],
+      "fix": "each location / beat gets its own colour script entry (night violet, storm blue, gold arrival...)"
+    }
+  },
+  "clip": {
+    "PAPER_CAMERA_SPEED": {
+      "metric": "motion.camera_tex_pct_w_s",
+      "min_ratio": 0.7,
+      "max_ratio": 1.3,
+      "finding": [
+        "F3",
+        "F4"
+      ],
+      "fix": "one committed move per shot at the reference pace (track / push / crane), not a slow glide"
+    },
+    "PAPER_FLOW_LOW": {
+      "metric": "motion.flow_pct_w_s",
+      "min_ratio": 0.7,
+      "finding": [
+        "H4"
+      ],
+      "fix": "the world moves: water layers, cloth, flocks, foreground passing"
+    },
+    "PAPER_STATIC_SHARE": {
+      "metric": "motion.static_share",
+      "abs_max": 0.05,
+      "finding": [
+        "H1"
+      ],
+      "fix": "no dead air: something moves in every sampled step"
+    },
+    "PAPER_JUDDER": {
+      "metric": "cadence.held_share",
+      "abs_max": 0.1,
+      "finding": [],
+      "fix": "camera / riders smooth on every frame; only world life steps on twos"
+    },
+    "PAPER_SHOT_RHYTHM": {
+      "metric": "mean_shot_s",
+      "max_ratio": 1.5,
+      "min_duration_s": 12,
+      "finding": [
+        "F2"
+      ],
+      "fix": "beat module ~2.5 s; long shots only for world sweeps"
+    }
+  },
+  "audio": {
+    "PAPER_NO_SCORE": {
+      "metric": "flatness",
+      "max_ratio": 3.0,
+      "finding": [
+        "I1"
+      ],
+      "fix": "a tonal score under the scene (paperScore), not only beds + SFX"
+    },
+    "PAPER_SUB_BASS_LOW": {
+      "metric": "sub_bass_pct",
+      "min_ratio": 0.7,
+      "finding": [
+        "I2"
+      ],
+      "fix": "low end in the score (drums / low strings / gong) and the mix"
+    },
+    "PAPER_STEREO_NARROW": {
+      "metric": "stereo_side_mid_db",
+      "db_min_offset": -1.0,
+      "finding": [
+        "I4"
+      ],
+      "fix": "wider stereo: panned SFX, stereo beds, score spread"
+    },
+    "PAPER_DYNAMIC_FLAT": {
+      "metric": "dyn_range_db",
+      "min_ratio": 0.6,
+      "finding": [
+        "I3"
+      ],
+      "fix": "a loudness arc: one quiet valley before the resolution, a peak at the climax"
+    },
+    "PAPER_LOUDNESS": {
+      "metric": "lufs",
+      "db_min_offset": -1.0,
+      "db_max_offset": 1.0,
+      "finding": [],
+      "fix": "master to the channel target (-14 LUFS)"
+    }
+  }
+}

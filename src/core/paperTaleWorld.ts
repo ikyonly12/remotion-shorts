@@ -44,6 +44,7 @@ export type TaleWorldDoc = {
   dragonfly: { span: number; color: string; alt: [number, number] };
   framing: { low_y: number; high_y: number; open_wide: number };
   lens_clear_m: number; bounce: number;
+  flow: { blend_frames: number; blend_max: number; per_180: number; per_m: number; bulge: number; lift: number; cut_m: number; cut_deg: number; teleport_m: number; through_m: number };
 };
 export const TALE_WORLD = WORLD as unknown as TaleWorldDoc;
 /** a real adult, metres: the tale's own adults set the world's metres per real metre */

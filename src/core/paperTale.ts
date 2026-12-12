@@ -171,6 +171,8 @@ export type TaleWorld = {
   /** world metres per real metre (the tale's adults / REAL_ADULT_M) and every sized piece (set + biome fill) */
   ratio: number; pieces: { recipe: string; h: number; sig?: string; myth?: boolean }[]; env: Record<string, TaleEnv>;
   shotAt: (frame: number) => { i: number; u: number };
+  /** inside a camera move between two shots (no framing rules there; the flow gate judges it) */
+  blendAt: (frame: number) => { i: number; k: number } | null;
   dispose: () => void;
 };
 
@@ -268,7 +270,56 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
   }
   // moods, lightning, hit-stop
   const seg = tale.segment_frames;
-  const moodKeys: MoodKey[] = tale.shots.map((s, i) => ({ frame: i * seg, mood: s.mood, snap: true }));
+  // seamless oner (user 2026-12-12: no cuts inside a T): every shot boundary is a camera MOVE over flow.blend_frames,
+  // centred on the boundary; moods ease across it, the cast walks from one shot's mark to the next
+  const nS = tale.shots.length, FL = TALE_WORLD.flow;
+  // a move's length grows with how far the lens turns and travels (a 180 deg swing to the trio needs more than a nudge)
+  const HBs = tale.shots.slice(0, -1).map((s, i) => {
+    const n = tale.shots[i + 1], da = new THREE.Vector3(...s.camera.to.look).sub(new THREE.Vector3(...s.camera.to.pos)).setY(0).normalize(), db = new THREE.Vector3(...n.camera.from.look).sub(new THREE.Vector3(...n.camera.from.pos)).setY(0).normalize();
+    const ang = THREE.MathUtils.radToDeg(da.angleTo(db)), dist = new THREE.Vector3(...s.camera.to.pos).distanceTo(new THREE.Vector3(...n.camera.from.pos));
+    return Math.floor(Math.min(FL.blend_max, Math.max(FL.blend_frames, FL.blend_frames + (ang / 180) * FL.per_180 + dist * FL.per_m), seg - 2) / 2);
+  });
+  const hbIn = (i: number) => (i > 0 ? HBs[i - 1] : 0), hbOut = (i: number) => (i < nS - 1 ? HBs[i] : 0);
+  const moodKeys: MoodKey[] = tale.shots.map((s, i) => ({ frame: i ? i * seg - HBs[i - 1] : 0, mood: s.mood, snap: false }));
+  const moodBlend = FL.blend_frames / tale.fps;
+  /** the move between shot i and i+1, or null: k = 0..1 across [ (i+1) seg - HB, (i+1) seg + HB ] */
+  const blendAt = (frame: number): { i: number; k: number } | null => {
+    for (let i = 0; i < nS - 1; i++) { const b = (i + 1) * seg, h = HBs[i]; if (frame >= b - h && frame < b + h) return { i, k: (frame - (b - h)) / (2 * h) }; }
+    return null;
+  };
+  /** a shot's own camera, settled: from at its start (+HB), to at its end (-HB) */
+  const shotCam = (i: number, frame: number) => {
+    const s = tale.shots[i], a = i * seg + hbIn(i), e = (i + 1) * seg - 1 - hbOut(i);
+    const su = smooth((frame - a) / Math.max(1, e - a));
+    return { pos: lerp3(s.camera.from.pos, s.camera.to.pos, su), look: lerp3(s.camera.from.look, s.camera.to.look, su) };
+  };
+  // where everybody stands in a shot (its cue, walk applied at u), held between appearances
+  const castAt = (id: string, i: number, u: number): { pos: THREE.Vector3; yaw: number; cue?: TaleCastCue; shot: number } | null => {
+    for (let j = i; j >= 0; j--) {
+      const c = tale.shots[j].cast.find((x) => x.who === id);
+      if (!c) continue;
+      const uu = j === i ? u : 1, w = c.walk ? smooth((uu - c.walk[0]) / Math.max(1e-3, c.walk[1] - c.walk[0])) : 0, st = c.walk ? w * (c.walk_m ?? 1.2) : 0;
+      return { pos: new THREE.Vector3(c.pos[0] + Math.sin(c.yaw) * st, c.pos[1], c.pos[2] + Math.cos(c.yaw) * st), yaw: c.yaw, cue: j === i ? c : undefined, shot: j };
+    }
+    return null;
+  };
+  const camPathAt = (frame: number) => {
+    const bl = blendAt(frame);
+    if (!bl) { const { i } = shotAt(frame); return shotCam(i, frame); }
+    const A = shotCam(bl.i, (bl.i + 1) * seg - HBs[bl.i]), Bc = shotCam(bl.i + 1, (bl.i + 1) * seg + HBs[bl.i]), k = smooth(bl.k);
+    // bulge the path sideways + up, to the side that keeps clear of the cast of both shots
+    const d = Bc.pos.clone().sub(A.pos), side = new THREE.Vector3(-d.z, 0, d.x).normalize(), len = d.length();
+    const who = [...tale.shots[bl.i].cast, ...tale.shots[bl.i + 1].cast].map((c) => new THREE.Vector3(c.pos[0], 0, c.pos[2]));
+    const ctrl = (sg: number) => A.pos.clone().add(Bc.pos).multiplyScalar(0.5).addScaledVector(side, sg * TALE_WORLD.flow.bulge * len).add(new THREE.Vector3(0, TALE_WORLD.flow.lift, 0));
+    const clear = (sg: number) => { let m = Infinity; for (let q = 1; q < 8; q++) { const t = q / 8, c = ctrl(sg), p = A.pos.clone().multiplyScalar((1 - t) ** 2).addScaledVector(c, 2 * t * (1 - t)).addScaledVector(Bc.pos, t * t).setY(0); for (const w of who) m = Math.min(m, p.distanceTo(w)); } return m; };
+    const c = ctrl(clear(1) >= clear(-1) ? 1 : -1);
+    const pos = A.pos.clone().multiplyScalar((1 - k) ** 2).addScaledVector(c, 2 * k * (1 - k)).addScaledVector(Bc.pos, k * k);
+    // turn the lens by angle (yaw / pitch / reach), not by sliding the look point: an even swing, no whip in the middle
+    const sph = (from: THREE.Vector3, at: THREE.Vector3) => { const v = at.clone().sub(from); return { yaw: Math.atan2(v.x, v.z), pitch: Math.atan2(v.y, Math.hypot(v.x, v.z)), r: v.length() }; };
+    const sa = sph(A.pos, A.look), sb = sph(Bc.pos, Bc.look);
+    const yaw = sa.yaw + Math.atan2(Math.sin(sb.yaw - sa.yaw), Math.cos(sb.yaw - sa.yaw)) * k, pitch = sa.pitch + (sb.pitch - sa.pitch) * k, r = sa.r + (sb.r - sa.r) * k;
+    return { pos, look: pos.clone().add(new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(r)) };
+  };
   const camImpacts: CamImpact[] = [];
   const bursts: Impact[] = [];
   tale.shots.forEach((s, i) => (s.impacts ?? []).forEach((im) => {
@@ -286,15 +337,15 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
 
   const update = (rawFrame: number, cam: THREE.PerspectiveCamera) => {
     const frame = hitStopFrame(rawFrame, camImpacts);
-    const mood = moodAtFrame(moodKeys, frame, tale.fps);
+    const mood = moodAtFrame(moodKeys, frame, tale.fps, moodBlend);
     const stepFrame = Math.round(stepped(frame / tale.fps, look.motion.fps) * tale.fps);
-    const mlook = moodLook(look, moodAtFrame(moodKeys, stepFrame, tale.fps));
+    const mlook = moodLook(look, moodAtFrame(moodKeys, stepFrame, tale.fps, moodBlend));
     const { i, u } = shotAt(frame);
     const shot = tale.shots[i];
     const t = frame / tale.fps;
-    const su = smooth(Math.min(1, u * mlook.camera.speed_scale));
-    cam.position.copy(lerp3(shot.camera.from.pos, shot.camera.to.pos, su));
-    const lookAt = lerp3(shot.camera.from.look, shot.camera.to.look, su);
+    const path = camPathAt(frame), bl = blendAt(frame);
+    cam.position.copy(path.pos);
+    const lookAt = path.look;
     cam.fov = look.camera.fov; cam.near = 0.05; cam.far = 160;
     cam.lookAt(lookAt);
     const sh = paperShake(rawFrame, tale.fps, look.motion.fps, camImpacts, mood.camera.shake, cam);
@@ -304,24 +355,40 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
     for (const [id, g] of Object.entries(places)) g.visible = id === shot.place;
     const centre = new THREE.Vector3(...tale.places[shot.place].centre);
     lights.set(centre, false);
-    applyMoodLight(lights, rig, look, mood, false, centre, new THREE.Vector3(...shot.camera.from.pos), new THREE.Vector3(...shot.camera.from.look), tale.places[shot.place].sun_az_deg);
+    applyMoodLight(lights, rig, look, mood, false, centre, cam.position.clone(), lookAt.clone(), tale.places[shot.place].sun_az_deg);
     // cast on the stop-motion steps
     const ts = stepped(t, look.motion.fps);
     const us = Math.min(1, Math.max(0, (ts * tale.fps - i * seg) / (seg - 1)));
     for (const a of Object.values(actors)) a.root.visible = false;
     const tShot = (frame - i * seg) / tale.fps;
     const speaking = new Set((shot.lines ?? []).filter((l) => { const [a0, a1] = lineSpan(l); return tShot >= a0 && tShot <= a1; }).map((l) => l.who));
-    for (const c of shot.cast) {
-      const a = actors[c.who];
-      if (!a) continue;
+    // everybody who has entered the tale stays on the set (no pop): at their mark, walking mark to mark across a move
+    const stonedBy = (id: string, upto: number) => tale.shots.slice(0, upto).some((x) => x.cast.some((c) => c.who === id && c.stone));
+    for (const [id, a] of Object.entries(actors)) {
+      const first = tale.shots.findIndex((x) => x.cast.some((c) => c.who === id));
+      if (first < 0 || first > (bl ? bl.i + 1 : i)) continue;
+      let at = castAt(id, bl ? bl.i : i, bl ? 1 : us), walking = false;
+      if (bl) {
+        const nx = tale.shots[bl.i + 1].cast.find((c) => c.who === id);
+        if (nx && at) {
+          const k = smooth(bl.k), to = castAt(id, bl.i + 1, HBs[bl.i] / (seg - 1))!.pos, dist = at.pos.distanceTo(to);
+          let dy = nx.yaw - at.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+          const travel = dist > 0.25 ? Math.atan2(to.x - at.pos.x, to.z - at.pos.z) : at.yaw;
+          let dt = travel - at.yaw; dt = Math.atan2(Math.sin(dt), Math.cos(dt));
+          walking = dist > 0.25 && k > 0.02 && k < 0.98;
+          // turn to walk, walk, turn to the next mark's facing
+          const yaw = walking ? (k < 0.2 ? at.yaw + dt * (k / 0.2) : k > 0.8 ? travel + Math.atan2(Math.sin(nx.yaw - travel), Math.cos(nx.yaw - travel)) * ((k - 0.8) / 0.2) : travel) : at.yaw + dy * k;
+          at = { ...at, pos: at.pos.clone().lerp(to, k), yaw };
+        } else if (nx && !at) at = { pos: castAt(id, bl.i + 1, HBs[bl.i] / (seg - 1))!.pos, yaw: nx.yaw, shot: bl.i + 1 };
+      }
+      if (!at) continue;
       a.root.visible = true;
-      const w = c.walk ? smooth((us - c.walk[0]) / Math.max(1e-3, c.walk[1] - c.walk[0])) : 0;
-      const step = c.walk ? w * (c.walk_m ?? 1.2) : 0;
-      a.root.position.set(c.pos[0] + Math.sin(c.yaw) * step, c.pos[1], c.pos[2] + Math.cos(c.yaw) * step);
-      a.root.rotation.y = c.yaw;
-      const walking = !!c.walk && us > c.walk[0] && us < c.walk[1];
-      a.pose({ action: walking ? "walk" : c.action ?? "idle", t: ts + (c.who.length % 5) * 0.37, talking: speaking.has(c.who) });
-      if (stone[c.who]) stone[c.who](c.stone ? smooth((u - c.stone[0]) / Math.max(1e-3, c.stone[1] - c.stone[0])) : 0);
+      a.root.position.copy(at.pos);
+      a.root.rotation.y = at.yaw;
+      const c = at.cue;
+      const cueWalk = !!c?.walk && us > c.walk[0] && us < c.walk[1];
+      a.pose({ action: walking || cueWalk ? "walk" : c?.action ?? "idle", t: ts + (id.length % 5) * 0.37, talking: speaking.has(id) });
+      if (stone[id]) stone[id](c?.stone ? smooth((u - c.stone[0]) / Math.max(1e-3, c.stone[1] - c.stone[0])) : stonedBy(id, i) ? 1 : 0);
     }
     // name tags: pop up beside their character, facing the lens
     for (const [id, g] of Object.entries(cards)) {
@@ -345,7 +412,7 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
     // focus follows the words: the speaker (tale / witness), else the tale's actor the narration plays over
     const spk = (shot.lines ?? []).map((l) => l.who).find((w) => speaking.has(w) && actors[w]?.root.visible && !(shot.mode === "kancil_narrates"));
     const midCast = shot.cast.find((c) => c.layer === "mid");
-    const focusAt = spk ? actors[spk].root.position : midCast ? actors[midCast.who].root.position : lookAt;
+    const focusAt = bl ? lookAt.clone() : spk ? actors[spk].root.position : midCast ? actors[midCast.who].root.position : lookAt;
     const focus = Math.max(0.3, focusAt.clone().sub(cam.position).dot(fwd));
     const sunDir = lights.key.position.clone().sub(lights.key.target.position).normalize();
     {
@@ -365,7 +432,7 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
     }
     return { focus, dofScale: tale.dof_scale ?? TALE_DOF_SCALE, flash, night: false, flashColor, mood: { ...mood.grade } };
   };
-  return { root, update, actors, cards, sigs, ratio, pieces, env, shotAt, dispose: () => { if (!kitIn) kit.dispose(); } };
+  return { root, update, actors, cards, sigs, ratio, pieces, env, shotAt, blendAt, dispose: () => { if (!kitIn) kit.dispose(); } };
 }
 
 // ------------------------------------------------------------------ framing gates (camera of every sampled frame)
@@ -403,6 +470,7 @@ export function probeTale(world: TaleWorld, tale: TaleDoc, bands: TaleBands = TA
     const { i } = world.shotAt(f);
     const shot = tale.shots[i];
     const camPos = cam.position.clone();
+    if (world.blendAt(f)) { rows.push({ f, shot: shot.id, move: true }); continue; }
     const row: Record<string, unknown> = { f, shot: shot.id };
     const depth = (id: string) => world.actors[id].root.getWorldPosition(new THREE.Vector3()).distanceTo(camPos);
     const mode = shot.mode, tShot = (f - i * tale.segment_frames) / tale.fps;
@@ -515,6 +583,26 @@ export function probeTale(world: TaleWorld, tale: TaleDoc, bands: TaleBands = TA
     if (seam > bands.seam_max) add("TALE_HORIZON_BARE", String(s.id), `shot ${s.id} f${f}: ${(seam * 100).toFixed(0)} % of the land's far edge meets the bare sky (> ${bands.seam_max * 100} %): the ground reads as a slab floating in the sky — FIX: the biome's horizon rings (treeline / hills) behind that edge`, f);
     if (share > bands.empty_max) add("TALE_FRAME_EMPTY", String(s.id), `shot ${s.id} f${f}: ${(share * 100).toFixed(0)} % of the frame is bare ground / sea / sky (> ${bands.empty_max * 100} %) — FIX: dress the tale's own set (props on the sand, far silhouettes on the horizon, clouds in the sky)`, f);
   });
+  // the oner: no cut (camera jump), nobody teleports, the lens never passes through anybody
+  {
+    const F = TALE_WORLD.flow, prevPos = new THREE.Vector3(), prevDir = new THREE.Vector3(), prevA: Record<string, THREE.Vector3 | null> = {};
+    for (let f = 0; f < total; f++) {
+      world.update(f, cam);
+      const dir = new THREE.Vector3(); cam.getWorldDirection(dir);
+      if (f > 0) {
+        const dm = cam.position.distanceTo(prevPos), dd = THREE.MathUtils.radToDeg(dir.angleTo(prevDir));
+        if (dm > F.cut_m || dd > F.cut_deg) add("TALE_CAMERA_CUT", String(world.shotAt(f).i), `f${f}: the lens jumps ${dm.toFixed(2)} m / ${dd.toFixed(1)} deg in one frame (> ${F.cut_m} m / ${F.cut_deg} deg): a cut — FIX: the paper world has no cuts inside a T, the camera moves shot to shot (flow.blend_frames)`, f);
+      }
+      for (const [id, a] of Object.entries(world.actors)) {
+        const p = a.root.visible ? a.root.position.clone() : null;
+        if (p && prevA[id] && p.distanceTo(prevA[id]!) > F.teleport_m) add("TALE_ACTOR_TELEPORT", id, `f${f}: ${id} jumps ${p.distanceTo(prevA[id]!).toFixed(2)} m in one frame (> ${F.teleport_m}) — FIX: walk mark to mark across the move`, f);
+        if (p && f > 0 && prevA[id] === null && world.blendAt(f) === null && f % tale.segment_frames > 1) add("TALE_ACTOR_TELEPORT", `${id}:pop`, `f${f}: ${id} pops onto the set mid-shot — FIX: enter by walking in, or be there from the move before`, f);
+        if (p && cam.position.clone().setY(0).distanceTo(p.clone().setY(0)) < F.through_m && cam.position.y < a.height + 0.1) add("TALE_CAMERA_THROUGH", id, `f${f}: the lens passes through ${id} (${cam.position.clone().setY(0).distanceTo(p.clone().setY(0)).toFixed(2)} m) — FIX: the move's path bends around the cast (flow.bulge / lift) or the marks change`, f);
+        prevA[id] = p;
+      }
+      prevPos.copy(cam.position); prevDir.copy(dir);
+    }
+  }
   for (const id of Object.keys(world.cards)) {
     const first = tale.shots.findIndex((s) => s.cast.some((c) => c.who === id));
     if (first >= 0 && !(cardSeen[id] < (first + 1) * tale.segment_frames)) add("TALE_NAME_CARD_MISSING", id, `${id}'s name tag is never whole on screen (>= ${bands.card_min_h * 100} % tall) in the shot it first appears (${tale.shots[first].id}) — FIX: cards u window / card size / the lens`, first * tale.segment_frames);

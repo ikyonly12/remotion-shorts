@@ -186,6 +186,23 @@
         "media empty 0.56: measured on scale-0.5 stills (detail lost) + DoF rows 0.15-0.4 vs ref 0.47"
       ],
       "fix_plan": "boulder = 5 low layers shrink 0.15 (a mound), real 1.4 m; next stills at scale 1 so the media density reads real detail"
+    },
+    {
+      "round": "R3-TC7",
+      "date": "2026-12-12",
+      "run": "48981118000",
+      "board": "docs/style_lab/paperworld/sweeps/R3_tale_malin.json",
+      "code": "d38ab08",
+      "scale": 1,
+      "judge": "claude",
+      "verdict": "visual pass, media fail",
+      "fixed": [
+        "geography, real sizes, horizon, printed ground, world sun + bounce, framing grammar all hold at scale 1"
+      ],
+      "still_failing": [
+        "media vs the Odyssey bench (ref_bench_odyssey.json, the T-A map reference): detail 0.36x, flat 0.30x, ink 0.12x, empty 0.53 > 0.3, dof rows 0.80x — the T-C stage is measured against a dense inked map diorama"
+      ],
+      "decision_needed": "which reference governs T-C surface density: the Odyssey bench (ink + printed motifs everywhere) or a T-C bench from the Nicomeetssiren reference"
     }
   ]
 }
