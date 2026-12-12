@@ -1,0 +1,11 @@
+{
+  "area": "casting-rumah-emak",
+  "owner": "muse",
+  "paths": [
+    "scripts/tts_engine.py",
+    "config/voice_direction.json"
+  ],
+  "since": "2026-12-12T08:32:09Z",
+  "expires": "2026-12-14T08:32:09Z",
+  "note": "casting Laras+Emak season Rumah Emak"
+}
