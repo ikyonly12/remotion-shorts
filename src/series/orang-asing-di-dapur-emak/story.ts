@@ -45,10 +45,13 @@ export const NO_TEXT_0_3S = {
 // 3 celah voice naskah: L2 narator orientasi awal, L7 Bu Wati
 // kepercayaan tengah, L11 Laras dilema akhir. Carrier character
 // taxonomy qa_story_v6 (integrator carrier season rumah-emak).
+export const STORY_CHAIN = { season: "rumah-emak", episode: 7 };
+
 export const CONTRIBUTION_GAPS = [
-  { atFrac: 0.06, kind: "orientasi", carrier: "character" },
-  { atFrac: 0.36, kind: "kepercayaan", carrier: "character" },
-  { atFrac: 0.61, kind: "moral", carrier: "character" },
+  { atFrac: 0.05, kind: "tebak", carrier: "narrator" },
+  { atFrac: 0.34, kind: "percaya", carrier: "character" },
+  { atFrac: 0.57, kind: "moral", carrier: "character" },
+  { atFrac: 0.88, kind: "tebak", carrier: "narrator" },
 ];
 
 export const ACTING_WPS_WAIVER = {

@@ -45,9 +45,12 @@ export const NO_TEXT_0_3S = {
 // 3 celah voice naskah: L2 narator orientasi awal, L3 Pak RT
 // pengumuman tengah, L15 Laras dilema akhir. Carrier character
 // sementara taxonomy qa_story_v6 (integrator season rules).
+export const STORY_CHAIN = { season: "rumah-emak", episode: 10 };
+
 export const CONTRIBUTION_GAPS = [
-  { atFrac: 0.07, kind: "tebak", carrier: "narrator" },
-  { atFrac: 0.12, kind: "tebak", carrier: "character" },
+  { atFrac: 0.05, kind: "tebak", carrier: "narrator" },
+  { atFrac: 0.1, kind: "tantangan", carrier: "character" },
+  { atFrac: 0.5, kind: "tantangan", carrier: "character" },
   { atFrac: 0.8, kind: "moral", carrier: "character" },
 ];
 

@@ -50,10 +50,13 @@ export const NO_TEXT_0_3S = {
 // 4 celah voice naskah: L2 Pak RT pengumuman awal, L6 Hendra
 // tantangan tengah, L15 narator orientasi akhir, L16 Laras
 // dilema penutup. Carrier character taxonomy qa_story_v6.
+export const STORY_CHAIN = { season: "rumah-emak", episode: 8 };
+
 export const CONTRIBUTION_GAPS = [
-  { atFrac: 0.08, kind: "pengumuman", carrier: "character" },
-  { atFrac: 0.3, kind: "tantangan", carrier: "character" },
-  { atFrac: 0.84, kind: "orientasi", carrier: "narrator" },
+  { atFrac: 0.05, kind: "tantangan", carrier: "character" },
+  { atFrac: 0.28, kind: "tantangan", carrier: "character" },
+  { atFrac: 0.54, kind: "percaya", carrier: "character" },
+  { atFrac: 0.82, kind: "tebak", carrier: "narrator" },
   { atFrac: 0.92, kind: "moral", carrier: "character" },
 ];
 

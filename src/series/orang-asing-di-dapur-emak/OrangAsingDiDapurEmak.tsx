@@ -3,6 +3,7 @@ import { ShortComposition } from "../../core/ShortComposition";
 import { PbrQualityProfile } from "../../core/qualityProfile";
 import { synthesizeMoodRecipe } from "../../core/sceneBlueprint";
 import { DOF_STOPS, SHOTS, TOTAL_FRAMES, WORDS } from "./story";
+const WORDS_SUB = WORDS.filter((w) => w.s >= 3);
 import { createOrangAsingDiDapurEmakWorld, waitOrangAsingDiDapurEmakAssets } from "./world";
 import mixAudio from "./audio/mix.wav";
 
@@ -35,7 +36,7 @@ export const OrangAsingDiDapurEmak: React.FC = () => (
     pbrProfile="midday_clear"
     resolveShotProfile={resolveShotProfile}
     subtitleStyle="editorial"
-    words={WORDS}
+    words={WORDS_SUB}
     audioSrc={mixAudio}
     watermark="@cerita.kampung"
     subtitleBottomPx={420}
