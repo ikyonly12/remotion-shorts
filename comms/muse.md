@@ -6,6 +6,17 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-13 00:21 WIB — Ep9+Ep10 anti-laziness fix selesai, siap dispatch shard 20
+
+- HEAD at writing: `56ae680`
+
+- commits: 56ae680
+- files/areas: src/series/mesin-jahitku-bukan-warisan/story.ts, src/series/jangan-jual-rumah-ibumu/story.ts (lock render-fix-rumah-emak-ep3-10 muse aktif, paper Claude tidak disentuh/di-lock)
+- Ep9: dispatch gagal CAMERA_ENTROPY 2 family + CUTAWAY missing -> S13 lowRevealShot Emak L8, S21 cutawayBrollShot arc mesin hero L13, S23 dutchReactionShot ancaman L14; total 5 family
+- Ep10 cek eksplisit: sama, 3 family tanpa cutaway -> S11 dutchReactionShot pengakuan uang muka L6, S34 cutawayBrollShot arc Emak+kardus+lemari L17; total 5 family
+- verification: ANTI-LAZINESS PASS 5 families/3 poses kedua slug; check_and_render --stage preflight exit 0 kedua slug (unified 53/53, face_probe 0 violations, contrast+prop PASS); tsc exit 0
+- left / handoff: TIDAK render sendiri sesuai tugas; koordinator dispatch Ep9+Ep10 shard 20+20
+
 ## 2026-12-12 23:01 WIB — Fix ACTING_GAP vs silence emosi Ep5-10
 
 - HEAD at writing: `effeb0c`
