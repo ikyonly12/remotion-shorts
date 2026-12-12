@@ -42,7 +42,7 @@ export const LOCATIONS: LocationBible[] = [
       "Kardus depan Emak 0,85 m dari sumbu Emak, di luar corridor wajah kamera-Emak.",
       "Emak sit_chair seat 0,45 kaki lantai, mukena pangkuan — jangan mode sit lesehan di kursi.",
     ],
-    hazardCorridors: [],
+    hazardCorridors: [{ id: "jalan_selatan_far", axis: "x", centerCoord: 42, halfWidth: 2.15 }],
   },
 ];
 
@@ -103,7 +103,7 @@ export const STORY_BREAKDOWN: StoryBreakdown = {
     ],
     surpriseDevices: ["gorengan_comedy", "emak_reversal_mukena", "kardus_countdown"],
     signStylesUsed: ["tanpa_papan_tulisan"],
-    roadZoningApplied: false,
+    roadZoningApplied: true, // street far-field z42 reserveHeroLot right z-4.5 w6.2
   },
   stateTransitions: [
     { actorId: "laras", fromState: "diam", toState: "membela", triggerBeatId: 15 },

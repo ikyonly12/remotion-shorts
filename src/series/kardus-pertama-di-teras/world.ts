@@ -304,13 +304,13 @@ export function createKardusPertamaWorld(): StoryWorld {
       mode: "sit_chair", y: 0, groundY: 0, scale: 1,
     }));
     if (wideShot || shot.subject === "laras") actors.push(mk("laras", larasPos[0], larasPos[2], OUTFIT_LARAS, {
-      steps: [{ afterSec: 0, pose: shotId <= 15 ? "two_hand_hold" : "idle", expr: shotId === 21 || shotId === 23 ? "pained" : "nervous" }],
+      steps: [{ afterSec: 0, pose: shotId <= 15 ? "two_hand_hold" : shotId === 21 || shotId === 23 ? "shrug" : "idle", expr: shotId === 21 || shotId === 23 ? "pained" : "nervous" }],
       prop: shotId <= 15 ? (NAMPAN_PROP as never) : null, propHand: "right",
       lip: lipSyncAt(t, WORDS, "laras"), facing: "front",
       mode: "stand", y: 0, groundY: 0, scale: 0.92,
     }));
     if (wideShot || shot.subject === "hendra") actors.push(mk("hendra", hendraPos[0], hendraPos[2], OUTFIT_HENDRA, {
-      steps: [{ afterSec: 0, pose: shotId <= 2 ? "point" : shotId >= 19 ? "akimbo" : "idle", expr: "stern" }],
+      steps: [{ afterSec: 0, pose: shotId <= 2 ? "point" : shotId >= 19 ? "arms_crossed" : "idle", expr: "stern" }],
       prop: shotId <= 15 ? (LAKBAN_PROP as never) : null, propHand: "right",
       lip: lipSyncAt(t, WORDS, "hendra"), facing: "front",
       mode: "stand", y: 0, groundY: 0, scale: 1,

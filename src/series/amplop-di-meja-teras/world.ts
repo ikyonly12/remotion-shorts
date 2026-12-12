@@ -289,7 +289,7 @@ export function createAmplopDiMejaTerasWorld(): StoryWorld {
     }));
     // Emak sit_chair di dalam dekat pintu mulai S19 (sebelumnya suara
     // dari dalam lewat lubang pintu riil, tidak di frame awal)
-    if (shotId === 19 || shotId === 20 || shotId === 26) {
+    if (shotId === 19 || shotId === 20) {
       actors.push(mk("emak", POS.emak[0], POS.emak[2], OUTFIT_EMAK, {
         steps: [{ afterSec: 0, pose: "idle", expr: "neutral" }],
         prop: TONGKAT_PROP as never, propHand: "right",

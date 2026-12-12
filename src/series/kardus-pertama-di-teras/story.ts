@@ -10,7 +10,7 @@
 // 0,45 kaki lantai, mukena pangkuan, nampan grip, kardus lantai).
 import {
   Cam, DofStop, Kick, ShotSpec, clamp01, driftCam, fullCam,
-  speakerCloseShot,
+  corridorPerspectiveShot, cutawayBrollShot, macroInsertShot, speakerCloseShot,
 } from "../../core/camera";
 import { WordTiming } from "../../core/Subtitles";
 import rawWords from "./voice/words.json";
@@ -72,8 +72,8 @@ export const SHOTS: Ep1Shot[] = [
   { id: 12, a: 801, b: 892, light: "day", scene: "teras_sore", subject: "emak", size: "cu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
   { id: 13, a: 892, b: 996, light: "day", scene: "teras_sore", subject: "laras", size: "mcu", angleDeg: -20, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
   { id: 14, a: 996, b: 1075, light: "day", scene: "teras_sore", subject: "laras", size: "cu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 15, a: 1075, b: 1155, light: "day", scene: "teras_sore", subject: "mukena", size: "macro", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
-  { id: 16, a: 1155, b: 1245, light: "day", scene: "teras_sore", subject: "hendra", size: "mcu", angleDeg: 25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
+  { id: 15, a: 1075, b: 1155, light: "day", scene: "teras_sore", subject: "mukena", size: "macro", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "cut", insert: true },
+  { id: 16, a: 1155, b: 1245, light: "day", scene: "teras_sore", subject: "hendra", size: "mcu", angleDeg: 25, padFrames: 6, lighting_intent: "front", transition: "cut" },
   { id: 17, a: 1245, b: 1333, light: "day", scene: "teras_sore", subject: "kardus", size: "macro", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
   { id: 18, a: 1333, b: 1415, light: "day", scene: "teras_sore", subject: "kardus", size: "wide", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
   { id: 19, a: 1415, b: 1530, light: "day", scene: "teras_sore", subject: "hendra", size: "mcu", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8 },
@@ -105,7 +105,7 @@ export function cameraFor(shotId: number, f: number): Cam {
   const creep = { push: 0.08, fovDelta: -0.5 };
   switch (shotId) {
     case 1: // HOOK wide teras: Hendra+kardus depan Emak, Laras ambang pintu
-      return driftCam(fullCam({ pos: [0.9, 1.7, 6.9], look: [-0.2, 1.0, 2.0], fov: 52 }), u, creep);
+      return driftCam(fullCam(corridorPerspectiveShot({ target: [-0.2, 1.0, 2.0], posOffset: [1.1, 0.7, 4.9], fov: 52 })), u, creep);
     case 2:
       return speakerCloseShot({ speakerBase: POS.hendra_hook, dist: 2.6, fov: 38, headHeight: 1.5, sideOffset: 0.22, progress: u, t: f });
     case 3: // Laras ambang pintu nampan
@@ -133,13 +133,13 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 14:
       return speakerCloseShot({ speakerBase: POS.laras_samping, dist: 2.6, fov: 38, headHeight: 1.38, sideOffset: 0.22, progress: u, t: f });
     case 15: // macro mukena pangkuan
-      return driftCam(fullCam({ pos: [POS.emak[0] + 0.25, 0.97, POS.emak[2] + 1.5], look: [POS.emak[0], 0.62, POS.emak[2]], fov: 40 }), u, creep);
+      return driftCam(fullCam(macroInsertShot({ target: [POS.emak[0], 0.62, POS.emak[2]], offset: [0.25, 0.35, 1.5], fov: 40 })), u, creep);
     case 16:
       return speakerCloseShot({ speakerBase: POS.hendra_tepi, dist: 2.6, fov: 38, headHeight: 1.5, sideOffset: -0.22, progress: u, t: f });
     case 17: // macro kardus+lakban lantai
-      return driftCam(fullCam({ pos: [POS.kardus[0] - 0.3, 0.75, POS.kardus[2] + 1.45], look: [POS.kardus[0], 0.3, POS.kardus[2]], fov: 40 }), u, creep);
+      return cutawayBrollShot({ center: [POS.kardus[0], 0.3, POS.kardus[2]], radius: 1.5, height: 0.45, arcStartRad: -0.2, arcEndRad: 0.1, fov: 40, progress: u });
     case 18: // narator wide kardus di teras
-      return driftCam(fullCam({ pos: [5.6, 1.7, 2.2], look: [-0.2, 0.7, 2.5], fov: 50 }), u, creep);
+      return driftCam(fullCam(corridorPerspectiveShot({ target: [-0.2, 0.7, 2.5], posOffset: [5.8, 1.0, -0.3], fov: 50 })), u, creep);
     case 19:
       return speakerCloseShot({ speakerBase: POS.hendra_tepi, dist: 2.95, fov: 52, headHeight: 1.5, sideOffset: 0.22, progress: u, t: f });
     case 20:
