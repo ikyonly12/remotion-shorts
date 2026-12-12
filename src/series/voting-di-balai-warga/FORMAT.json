@@ -1,0 +1,19 @@
+{
+ "channel": "cerita.kampung",
+ "date": "2026-12-12",
+ "ending_type": "cliffhanger",
+ "format": "micro_series_cliffhanger",
+ "hook_type": "cold_dialogue",
+ "look": "fresh_green_daylight",
+ "narration": "narrator_vo",
+ "narrator_voice": "id_male_doc",
+ "recurring_roles": [
+  "pak_rt"
+ ],
+ "series_note": "Ep8 season RUMAH EMAK DIJUAL KAKAKKU — balai warga pagi voting keluarga Laras kalah, Bu Wati buku posyandu tidak dilihat, rantang pemenang, kardus kedelapan kursi teras kosong. series_part 8 jalur resmi serial. Voice v3 take1 70,88dtk 158 kata WPS waiver, TOTAL 2198f 73,27dtk, 30 shot mean 2,44. Nol tulisan 0-3dtk, shake 0, caption 1-3 kata, celah voice L2 PakRT/L6 Hendra/L15 narator/L16 Laras. Relasi RELASI_KARAKTER_OBJEK gate blocking sit_chair.",
+ "series_part": 8,
+ "slug": "voting-di-balai-warga",
+ "world_domain": "street_kampung",
+ "series_id": "rumah-emak",
+ "site_kind": "bespoke_rumah"
+}

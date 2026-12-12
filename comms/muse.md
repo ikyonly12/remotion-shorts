@@ -6,6 +6,16 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-12 16:39 WIB — Builder Ep8 voting-di-balai-warga selesai
+
+- HEAD at writing: `29a835e`
+
+- files/areas: src/series/voting-di-balai-warga/ saja (15 file), Root integrator working-tree sudah registrasi VotingDiBalaiWarga, paper tidak disentuh
+- locks: ep8-voting-di-balai-warga claim 19acb5c, release setelah log ini
+- verification: qa_relasi PASS 4 scene 0 pelanggaran; penetration 0 viol 3 waived daun-pot; light 30 checked PASS; caption PASS firstDisplay 3,041; edit_list 0/0; contrast PASS; breakdown valid 0; blueprint PASS; cast_gender PASS tanpa dup; prop_gated PASS; prop_readability PASS; scene_physics PASS; occlusion 0; voice v3 take1 70,88dtk 158 kata WPS 2,23 waiver; mix -14,20 LUFS; TOTAL 2198f 73,27dtk 30 shot; preflight 46/50 sisa story_v6 SKIP sistemik + breakdown/face_probe (breakdown standalone valid 0 setelah fix, face_probe lambat >100dtk tanpa output) + prop_readability sudah PASS setelah preflight
+- relasi: crowd arc sit_chair seat 0,45 kaki lantai jarak >=1,05 tidak bertumpuk, lesehan tikar tidak campur, buku grip BuWati->support meja 0,72, rantang support meja->grip Bibi, Laras sit_chair lalu berdiri groundY, PakRT berdiri, kardus8 tepi terlihat, tiang luar corridor, shake 0 caption nol 0-3 lighting pagi balai muka terbuka
+- left/handoff: siap render shard20 setelah Root integrator commit + gate sistemik, JANGAN render dari builder
+
 ## 2026-12-12 16:34 WIB — Builder Ep9 mesin-jahitku-bukan-warisan SELESAI build (4273154)
 
 - HEAD at writing: `4273154`

@@ -1,0 +1,70 @@
+{
+ "_note": "Ep8 balai pagi: ambience burung pagi, music investigative_pulse keluarga, sting kenong komedi rantang L12 + buku tidak dilihat L10. SFX CC0 lokal.",
+ "duration": 73.27,
+ "music": {
+  "bpm": 92,
+  "duck_db": -6,
+  "genre": "investigative_pulse",
+  "sections": [
+   {
+    "end": 4.7,
+    "energy": "hook",
+    "start": 0
+   },
+   {
+    "end": 24,
+    "energy": "groove",
+    "start": 4.7
+   },
+   {
+    "end": 45,
+    "energy": "tense",
+    "start": 24
+   },
+   {
+    "end": 58,
+    "energy": "groove",
+    "start": 45
+   },
+   {
+    "end": 66,
+    "energy": "peak",
+    "start": 58
+   },
+   {
+    "end": 73.27,
+    "energy": "payoff",
+    "start": 66
+   }
+  ]
+ },
+ "seed": 1208,
+ "sfx": [
+  {
+   "dur": 73.27,
+   "fade_in": 1.2,
+   "file": "public/sfx/ambience/amb_birds_morning.ogg",
+   "gain_db": -21,
+   "kind": "ambience",
+   "loop": true,
+   "note": "ambience pagi balai CC0",
+   "t": 0
+  },
+  {
+   "clip_dur": 1.0,
+   "file": "public/sfx/nusantara/sting_kenong.ogg",
+   "gain_db": -15,
+   "kind": "sting",
+   "note": "Bu Wati buku tidak dilihat L10",
+   "t": 39.39
+  },
+  {
+   "clip_dur": 0.6,
+   "file": "public/sfx/nusantara/sting_kenong.ogg",
+   "gain_db": -16,
+   "kind": "sting",
+   "note": "komedi rantang pemenang L12",
+   "t": 47.76
+  }
+ ]
+}

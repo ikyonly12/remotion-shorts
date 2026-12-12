@@ -1,0 +1,178 @@
+{
+ "default_voice": "id_male_doc",
+ "direction_version": 2,
+ "elevenlabs_model": "eleven_v3",
+ "lang": "id",
+ "lines": [
+  {
+   "speaker": "hendra",
+   "voice": "id_male",
+   "text": "[shouts] Kita voting sekarang. Rumah Emak dijual, setuju atau tidak?",
+   "emotion": "hook_punchy",
+   "energy": 4,
+   "pace": "fast",
+   "intent": "HOOK voting keluarga dibuka Hendra berdiri Laras duduk sendirian",
+   "model": "eleven_v3"
+  },
+  {
+   "speaker": "pak_rt",
+   "voice": "id_male_warm",
+   "text": "Musyawarah itu suara terbanyak, atau suara yang paling tua?",
+   "emotion": "authority",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "CELAH 1 Pak RT pengumuman pertanyaan otoritas ke penonton",
+   "model": "eleven_v3"
+  },
+  {
+   "speaker": "bibi",
+   "voice": "id_female_bibi",
+   "text": "Kami setuju jual. Hendra anak sulung, dia yang tanggung jawab.",
+   "emotion": "explain_calm",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Bibi mewakili keluarga besar setuju jual arc belakang",
+   "model": "eleven_v3"
+  },
+  {
+   "speaker": "laras",
+   "voice": "id_female_laras",
+   "text": "[sad] Emak tidak ada di sini. Kenapa Emak tidak diajak bicara?",
+   "emotion": "rueful",
+   "energy": 3,
+   "pace": "slow",
+   "intent": "Laras sendirian di bangku balai Emak tidak diajak",
+   "model": "eleven_v3"
+  },
+  {
+   "speaker": "hendra",
+   "voice": "id_male",
+   "text": "Emak sudah tua, Ras. Keputusan ini buat kebaikan Emak.",
+   "emotion": "explain_calm",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Hendra memakai demi Emak lagi di depan keluarga",
+   "model": "eleven_v3"
+  },
+  {
+   "speaker": "hendra",
+   "voice": "id_male",
+   "text": "Keluarga sudah sepakat. Adikku saja yang belum.",
+   "emotion": "sarcastic",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "CELAH 2 Hendra tantangan ke penonton keluarga sepakat",
+   "model": "eleven_v3"
+  },
+  {
+   "speaker": "laras",
+   "voice": "id_female_laras",
+   "text": "Enam tahun yang antar Emak posyandu itu aku, Bi. Bukan orang lain.",
+   "emotion": "tender_soft",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Fakta perawatan enam tahun di depan keluarga",
+   "model": "eleven_v3"
+  },
+  {
+   "speaker": "laras",
+   "voice": "id_female_laras",
+   "text": "[angry] Aku kalah suara tidak apa-apa. Tapi Emak belum ditanya, Mas.",
+   "emotion": "rueful",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Laras kalah suara tetap sopan Emak belum ditanya",
+   "model": "eleven_v3"
+  },
+  {
+   "speaker": "hendra",
+   "voice": "id_male",
+   "text": "Malam Nisfu Sya'ban rumah dikosongkan. Itu keputusan keluarga.",
+   "emotion": "authority",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Hendra mengumumkan tanggal pengosongan malam Nisfu Syaban",
+   "model": "eleven_v3"
+  },
+  {
+   "speaker": "bu_wati",
+   "voice": "id_ibu_gosip",
+   "text": "Tunggu. Buku posyandu enam tahun ini lihat dulu, baru voting.",
+   "emotion": "authority",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Bu Wati datang terlambat bawa buku tidak ada yang melihat",
+   "model": "eleven_v3"
+  },
+  {
+   "speaker": "hendra",
+   "voice": "id_male",
+   "text": "Kardus kedelapan sudah aku tutup. Tinggal satu kardus lagi, Ras.",
+   "emotion": "sarcastic",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Hitung mundur kardus kedelapan mengancam Laras",
+   "model": "eleven_v3"
+  },
+  {
+   "speaker": "bibi",
+   "voice": "id_female_bibi",
+   "text": "[whispers] Rantang ini buat yang menang voting. Diberikan ke siapa ya?",
+   "emotion": "gossip_hush",
+   "energy": 2,
+   "pace": "slow",
+   "intent": "Komedi satu beat bibi bingung memegang rantang pemenang",
+   "model": "eleven_v3"
+  },
+  {
+   "speaker": "bu_wati",
+   "voice": "id_ibu_gosip",
+   "text": "Bukunya tidak dilihat hari ini. Besok warga yang lihat rumahnya langsung.",
+   "emotion": "elder_wise",
+   "energy": 3,
+   "pace": "normal",
+   "intent": "Kekalahan hari ini jalan menuju warga lihat rumah besok",
+   "model": "eleven_v3"
+  },
+  {
+   "speaker": "laras",
+   "voice": "id_female_laras",
+   "text": "Buat Emak saja, Bi. Nanti saya sampaikan. Terima kasih.",
+   "emotion": "tender_soft",
+   "energy": 2,
+   "pace": "slow",
+   "intent": "Laras menerima rantang sopan kalah bermartabat",
+   "model": "eleven_v3"
+  },
+  {
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "text": "Enam hari lagi. Kardus kedelapan sudah ditutup.",
+   "emotion": "neutral_narration",
+   "energy": 2,
+   "pace": "slow",
+   "intent": "CELAH 3 narator orientasi fakta hitung mundur kardus",
+   "model": "eleven_v3"
+  },
+  {
+   "speaker": "laras",
+   "voice": "id_female_laras",
+   "text": "[whispers] Kalau keluargamu voting soal rumah ibumu, ibumu diajak atau tidak?",
+   "emotion": "whisper_conspire",
+   "energy": 2,
+   "pace": "slow",
+   "intent": "CELAH 4 Laras dilema moral penutup ke penonton",
+   "model": "eleven_v3"
+  },
+  {
+   "speaker": "narrator",
+   "voice": "id_male_doc",
+   "text": "Kursi teras Emak kosong. Rumahnya masih berdiri.",
+   "emotion": "neutral_narration",
+   "energy": 2,
+   "pace": "slow",
+   "intent": "Narator fakta terlihat kursi kosong rumah masih berdiri",
+   "model": "eleven_v3"
+  }
+ ]
+}
