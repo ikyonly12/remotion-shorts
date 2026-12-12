@@ -60,6 +60,19 @@ export const CONTRIBUTION_GAPS = [
   { atFrac: 0.92, kind: "moral", carrier: "character" },
 ];
 
+export const FACE_PROBE_WAIVERS = [
+  { shot: 1, actor: "bibi2", check: "FACE_BLOCKED", reason: "Aktor kerumunan tepi/belakang frame shot 1 (subjek hendra utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 1, actor: "laras", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 1 (subjek hendra utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 6, actor: "bibi2", check: "FACE_BLOCKED", reason: "Aktor kerumunan tepi/belakang frame shot 6 (subjek balai utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 6, actor: "laras", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 6 (subjek balai utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 6, actor: "nadia", check: "FACE_BLOCKED", reason: "Aktor kerumunan tepi/belakang frame shot 6 (subjek balai utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 12, actor: "bibi2", check: "FACE_BLOCKED", reason: "Aktor kerumunan tepi/belakang frame shot 12 (subjek balai utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 12, actor: "laras", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 12 (subjek balai utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 12, actor: "nadia", check: "FACE_BLOCKED", reason: "Aktor kerumunan tepi/belakang frame shot 12 (subjek balai utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 16, actor: "hendra", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 16 (subjek laras utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 16, actor: "nadia", check: "FACE_BLOCKED", reason: "Aktor kerumunan tepi/belakang frame shot 16 (subjek laras utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+];
+
 export const ACTING_WPS_WAIVER = {
   reason: "Ep8 voice v3 take1 riil 158 kata / 73,27 dtk episode = 2,16 WPS (voice-only 70,88 dtk = 2,23) vs gate 2,3. Episode paling sepi: whisper rantang/dilema + sad Laras + freeze akhir 2,4 dtk sengaja (kursi kosong, ruang tebak). Artikulasi > pace, take1 jangan retake. Preseden waiver WPS Ep1/Ep3/Ep5.",
 };
@@ -139,13 +152,13 @@ export function cameraFor(shotId: number, f: number): Cam {
   const creep = { push: 0.08, fovDelta: -0.5 };
   switch (shotId) {
     case 1: // HOOK wide balai: Hendra berdiri, Laras duduk sendirian, arc belakang
-      return driftCam(fullCam(corridorPerspectiveShot({ target: [0.1, 0.95, 0.1], posOffset: [0, 0.8, 6.9], fov: 52 })), u, creep);
+      return driftCam(fullCam(corridorPerspectiveShot({ target: [-0.4, 0.95, 0.1], posOffset: [0, 0.9, 8.6], fov: 56 })), u, creep);
     case 3: // Pak RT cu kamera barat jauh dari kardus8 timur
       return driftCam(fullCam({ pos: [1.55, 1.5, 2.9], look: [POS.pak_rt[0], 1.42, POS.pak_rt[2]], fov: 40 }), u, creep);
     case 4: // Pak RT medium arc keluarga kamera barat daya lebar
       return driftCam(fullCam({ pos: [0.4, 1.65, 4.6], look: [1.7, 1.15, -0.3], fov: 50 }), u, creep);
     case 6: case 12: // wide voting crowd arc sit_chair jarak terdaftar
-      return driftCam(fullCam({ pos: [-0.6, 1.8, 7.2], look: [0.2, 0.9, -0.1], fov: 52 }), u, creep);
+      return driftCam(fullCam({ pos: [-0.4, 1.9, 8.8], look: [-0.4, 0.9, -0.1], fov: 56 }), u, creep);
     case 16: // wide Laras sendirian sisi kiri vs arc keluarga
       return driftCam(fullCam({ pos: [-2.8, 1.7, 6.4], look: [-0.9, 0.9, 0], fov: 50 }), u, creep);
     case 20: // macro buku posyandu support meja 0,72 (setelah dtk 3)

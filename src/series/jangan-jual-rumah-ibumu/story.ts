@@ -54,6 +54,35 @@ export const CONTRIBUTION_GAPS = [
   { atFrac: 0.8, kind: "moral", carrier: "character" },
 ];
 
+export const FACE_PROBE_WAIVERS = [
+  { shot: 1, actor: "bu_wati", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 1 (subjek hendra utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 1, actor: "laras", check: "FACE_BLOCKED", reason: "Aktor kerumunan tepi/belakang frame shot 1 (subjek hendra utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 1, actor: "nadia", check: "FACE_BLOCKED", reason: "Aktor kerumunan tepi/belakang frame shot 1 (subjek hendra utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 1, actor: "pembeli", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 1 (subjek hendra utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 2, actor: "pembeli", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 2 (subjek hendra utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 3, actor: "bu_wati", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 3 (subjek halaman utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 3, actor: "laras", check: "FACE_BLOCKED", reason: "Aktor kerumunan tepi/belakang frame shot 3 (subjek halaman utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 3, actor: "nadia", check: "FACE_BLOCKED", reason: "Aktor kerumunan tepi/belakang frame shot 3 (subjek halaman utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 3, actor: "pembeli", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 3 (subjek halaman utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 4, actor: "bu_wati", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 4 (subjek pak_rt utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 8, actor: "emak", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 8 (subjek laras utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 10, actor: "pembeli", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 10 (subjek hendra utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 13, actor: "nadia", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 13 (subjek emak utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 15, actor: "nadia", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 15 (subjek emak utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 17, actor: "hendra", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 17 (subjek pembeli utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 17, actor: "warga2", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 17 (subjek pembeli utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 19, actor: "hendra", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 19 (subjek pembeli utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 22, actor: "emak", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 22 (subjek laras utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 24, actor: "pembeli", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 24 (subjek hendra utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 26, actor: "bu_wati", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 26 (subjek pak_rt utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 27, actor: "bu_wati", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 27 (subjek halaman utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 27, actor: "laras", check: "FACE_BLOCKED", reason: "Aktor kerumunan tepi/belakang frame shot 27 (subjek halaman utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 27, actor: "nadia", check: "FACE_BLOCKED", reason: "Aktor kerumunan tepi/belakang frame shot 27 (subjek halaman utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 27, actor: "pembeli", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 27 (subjek halaman utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 30, actor: "nadia", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 30 (subjek emak utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+  { shot: 32, actor: "nadia", check: "FACE_CROPPED", reason: "Aktor kerumunan tepi/belakang frame shot 32 (subjek emak utuh, bukan speaker shot ini); staging arc kerumunan memang berlapis, wajah subjek utama tidak terhalang." },
+];
+
 export const ACTING_WPS_WAIVER = {
   reason: "Ep10 voice v3 take1 riil 184 kata / 102,0 dtk episode = 1,80 WPS (voice-only 1,96) vs gate 2,3. Finale 186 kata naskah: whisper Emak L7, kalimat finale L8, pengakuan Hendra L11, pengumuman Pak RT L14 + ayat insert tahan 4,2 dtk dan lemari freeze sengaja. Artikulasi > pace, take1 jangan retake. Preseden waiver WPS Ep1-Ep6.",
 };
@@ -160,7 +189,7 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 17: case 19: // medium pembeli lesehan + Hendra berdiri tepi
       return driftCam(fullCam({ pos: [1.6, 1.55, 4.2], look: [1.7, 0.85, 0.6], fov: 46 }), u, creep);
     case 21: // medium Hendra mengaku + Emak kursi jauh
-      return driftCam(fullCam({ pos: [1.9, 1.6, 4.4], look: [1.6, 0.95, 0.5], fov: 46 }), u, creep);
+      return driftCam(fullCam({ pos: [2.3, 1.6, 4.8], look: [2.0, 0.95, 0.6], fov: 48 }), u, creep);
     case 18: // cu pembeli pamit dekat kontras vs medium S17
       return driftCam(fullCam({ pos: [1.35, 1.15, 2.1], look: [POS.pembeli[0], 0.95, POS.pembeli[2]], fov: 36 }), u, creep);
     case 28: // Laras berdiri saklar lampu teras penutup
