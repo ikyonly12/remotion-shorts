@@ -1,4 +1,36 @@
 {
   "_doc": "Verdict per travel probe (todo | fail | pass), set by the user's eye on T1 stills.",
-  "probes": { "T1_ta_high": "todo", "T2_ta_approach": "todo", "T3_tb_low": "todo", "T4_cloud_cut": "todo", "T5_set_approach": "todo", "T6_eye_level": "todo" }
+  "probes": {
+    "T1_ta_high": "todo",
+    "T2_ta_approach": "todo",
+    "T3_tb_low": "todo",
+    "T4_cloud_cut": "todo",
+    "T5_set_approach": "todo",
+    "T6_eye_level": "todo"
+  },
+  "rounds": [
+    {
+      "round": "R1",
+      "date": "2026-12-12",
+      "run": "48933722254",
+      "board": "docs/style_lab/paperworld/sweeps/R1_journey_board.json",
+      "judge": "claude (user delegated the eye 2026-12-11)",
+      "verdict": "partial",
+      "fixed": [
+        "title card readable above the riders (Malin, Sawerigading f552/f567)",
+        "sea blue under every mood (no olive)",
+        "no black sea specks in T-A"
+      ],
+      "still_failing": [
+        "T-A f36-f240: 7-10 white puff clouds per frame, still one sticker look (cap does not match what the lens sees)",
+        "set f450-f567: white cloud cards lying on the grass in front of the riders (pitch rule + lift not working in the render)",
+        "Malin f450: black untextured box on legs next to the plane",
+        "Java red-roof rash (f36) unchanged",
+        "T-B low f366: very dark, busy undergrowth (Sawerigading almost black)",
+        "same stone-stair landing set for Malin and Sawerigading (round 2: per-tale sets)",
+        "Kancil tiny, Bangau unreadable",
+        "T-C f660: generic fixture C gate, same for both tales, child silhouette is not Kirana"
+      ]
+    }
+  ]
 }

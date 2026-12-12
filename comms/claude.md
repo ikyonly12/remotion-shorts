@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-12 12:26 WIB — paper round 1: still defects -> gates; R1 board verdict partial
+
+- HEAD at writing: `44e94cf`
+
+Commits 5d576bd (gates B13-B16, B11 armed, A5 title-card-hidden; cloud jitter/drift/cap, sea white balance per mood, T-A sea specks hidden, title card placed clear of riders), 44e94cf (R1 sweep board + check_and_render lab-stills --comp). Areas: paper-world (antigravity-owned; user approved Override 2026-12-12 'jangan ke antigravity dulu'), scripts/check_and_render.py (lock render-script-comp). Lesson L-CLA-028. Verification: qa_paper_travel PASS phase 5a, quality self-test PASS, tsc clean, eslint 0 errors; journey gate still blocks: climb cloud clutter, Malin f540 fg cover. Stills run 48933722254 (16 stills, scale 0.5): fixed title card, sea hue, specks; still failing: T-A clouds 7-10 stickers, cloud cards on the set grass, black box Malin f450, Java red-roof rash, dark T-B undergrowth, same landing set both tales, Kancil/Bangau, T-C = generic fixture C gate. Verdict in docs/style_lab/paperworld/travel/grid_status.json rounds[R1]. Handoff: next = cloud cap root cause (cap projection != probe), set-cloud fix, roof rash, then round 2 per-tale sets + T-C tale worlds.
+
 ## 2026-12-11 16:49 WIB — Fase 8 paper world selesai teknis
 
 - HEAD at writing: `0ec11df`
