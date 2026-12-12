@@ -41,6 +41,21 @@ Measured from words.json timing (reliable) and voice.wav pitch (advisory only):
   No reason = ignored (still FAILs); a waiver on an episode whose spread already passes
   warns as unused. The spread threshold itself is never changed.
 
+  [ACTING_GAP] declared emotion silence (2026-12-12, Rumah Emak Ep5-10 cue sheet): a true
+  silence that overlaps a hush DECLARED in the episode's own audio/audio_plan.json is the
+  designed beat (music steps aside before the line that must land), not dead air, and is
+  reported per gap as [ACTING_GAP WAIVED] with the declared reason — never a silent PASS.
+  Two declaration kinds: `silences[]` {start,end,reason} — max 2 per episode, each
+  0.6-1.2 s, reason mandatory (same bounds qa_audio_cues enforces); and
+  `voice_gaps_baked[]` {at,gap[,reason]} — silence the builder deliberately inserted into
+  the voice timeline (reaction holds), each gap <= 1.2 s, max 4 recognised. `at` is in the
+  pre-insertion timeline, so the expected position is at + the cumulative baked gaps before
+  it. A declaration excuses at most ONE measured gap, and only when the measured gap is no
+  longer than the declared hush + 0.45 s of natural pause baked on top of it (Ep6: declared
+  1.0 s, measured 1.26 s). An undeclared silence > max_gap_s, a declaration without a
+  reason, an over-long/over-count declaration, or dead air far longer than declared still
+  FAILs. max_gap_s itself is never changed.
+
   [ACTING_NO_VOCALIZATION] waiver (same precedent, 2026-12-12, meteran-di-kamar-emak):
   an episode may declare `export const ACTING_NO_VOCALIZATION_WAIVER = { reason: "..." }`
   in its own story.ts. A valid waiver excuses ONLY the untagged high-emotion lines it
@@ -216,6 +231,106 @@ def load_no_vocalization_waiver(story_path: pathlib.Path) -> tuple[str | None, b
     return _load_waiver(story_path, "ACTING_NO_VOCALIZATION_WAIVER")
 
 
+# Declared emotion silence bounds (cue sheet Ep5-10; same numbers qa_audio_cues enforces
+# for silences[]): a hush is an accent, not a habit.
+SILENCE_MAX_PER_EP = 2
+SILENCE_MIN_S = 0.6
+SILENCE_MAX_S = 1.2
+BAKED_MAX_PER_EP = 4
+BAKED_MAX_GAP_S = 1.2
+GAP_NATURAL_SLACK_S = 0.45  # natural pause sitting on top of the declared/baked hush
+BAKED_AT_TOLERANCE_S = 0.6  # baked `at` is pre-insertion timeline; position is approximate
+
+
+def load_declared_silences(episode_dir: pathlib.Path) -> tuple[list[dict], list[str]]:
+    """Read declared hushes from the episode's own audio/audio_plan.json.
+
+    Returns (decls, problems). Each decl is {kind, start, end, dur, reason[, at]} in the
+    measured (post-insertion) timeline. A missing plan means no declarations (legacy
+    episodes behave exactly as before); a malformed plan or an invalid declaration is
+    reported in problems and recognised as nothing — fail-closed, never a silent excuse.
+    """
+    plan_path = episode_dir / "audio" / "audio_plan.json"
+    if not plan_path.exists():
+        return [], []
+    try:
+        plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return [], [f"audio/audio_plan.json tidak terbaca ({exc}) — deklarasi hening tidak diakui"]
+    if not isinstance(plan, dict):
+        return [], ["audio/audio_plan.json bukan objek — deklarasi hening tidak diakui"]
+    decls: list[dict] = []
+    problems: list[str] = []
+
+    silences = plan.get("silences")
+    for idx, sil in enumerate(silences if isinstance(silences, list) else []):
+        if idx >= SILENCE_MAX_PER_EP:
+            problems.append(f"silences[{idx}] melebihi maks {SILENCE_MAX_PER_EP} hening/episode — tidak diakui")
+            continue
+        try:
+            start, end = float(sil["start"]), float(sil["end"])
+        except (KeyError, TypeError, ValueError):
+            problems.append(f"silences[{idx}] tanpa start/end numerik — tidak diakui")
+            continue
+        dur = end - start
+        reason = str(sil.get("reason") or "").strip() if isinstance(sil, dict) else ""
+        if not reason:
+            problems.append(f"silences[{idx}] {start:.2f}-{end:.2f}s tanpa reason — tidak diakui (alasan wajib)")
+            continue
+        if not (SILENCE_MIN_S - 0.02 <= dur <= SILENCE_MAX_S + 0.02):
+            problems.append(f"silences[{idx}] {dur:.2f}s di luar {SILENCE_MIN_S}-{SILENCE_MAX_S}s — tidak diakui")
+            continue
+        decls.append({"kind": "silence", "start": start, "end": end, "dur": dur, "reason": reason})
+
+    baked = plan.get("voice_gaps_baked")
+    entries = []
+    for g in baked if isinstance(baked, list) else []:
+        try:
+            entries.append((float(g["at"]), float(g["gap"]), str(g.get("reason") or "").strip()))
+        except (KeyError, TypeError, ValueError, AttributeError):
+            problems.append("voice_gaps_baked entri tanpa at/gap numerik — tidak diakui")
+    shift = 0.0  # `at` is pre-insertion; each baked gap pushes later audio by its length
+    for idx, (at, gap, reason) in enumerate(entries):
+        expected = at + shift
+        shift += max(0.0, gap)
+        if idx >= BAKED_MAX_PER_EP:
+            problems.append(f"voice_gaps_baked[{idx}] melebihi maks {BAKED_MAX_PER_EP}/episode — tidak diakui")
+            continue
+        if not (0.0 < gap <= BAKED_MAX_GAP_S + 0.02):
+            problems.append(f"voice_gaps_baked[{idx}] gap {gap:.2f}s di luar 0-{BAKED_MAX_GAP_S}s — tidak diakui")
+            continue
+        if not reason:  # inherit the reason of a declared hush this baked gap realises
+            for d in decls:
+                if d["kind"] == "silence" and d["start"] - BAKED_AT_TOLERANCE_S <= expected <= d["end"] + BAKED_AT_TOLERANCE_S:
+                    reason = d["reason"]
+                    break
+        decls.append({"kind": "baked", "start": expected, "end": expected + gap, "dur": gap,
+                      "reason": reason, "at": at})
+    return decls, problems
+
+
+def _match_declared_silence(a: float, b: float, decls: list[dict], used: set[int]) -> int | None:
+    """Index of the declaration excusing measured silence a-b, or None.
+
+    The measured gap may exceed the declared hush only by the natural pause baked on top
+    of it (GAP_NATURAL_SLACK_S); dead air far longer than declared is still dead air.
+    A silences[] declaration (reason mandatory) is preferred over a baked one.
+    """
+    measured = b - a
+    for want_kind in ("silence", "baked"):
+        for idx, d in enumerate(decls):
+            if idx in used or d["kind"] != want_kind:
+                continue
+            if measured > d["dur"] + GAP_NATURAL_SLACK_S:
+                continue
+            overlap = min(b, d["end"]) - max(a, d["start"])
+            if overlap >= min(0.4, 0.5 * d["dur"]):
+                return idx
+            if d["kind"] == "baked" and abs(a - d["start"]) <= BAKED_AT_TOLERANCE_S:
+                return idx
+    return None
+
+
 def evaluate(voice_dir: pathlib.Path, *, legacy: bool = False, f0: bool = True, dcfg: dict | None = None,
              no_voc_report_only: bool = False) -> tuple[list[str], list[str], dict]:
     dcfg = dcfg or VD.load_config()
@@ -298,6 +413,29 @@ def evaluate(voice_dir: pathlib.Path, *, legacy: bool = False, f0: bool = True, 
                 except Exception:
                     pass
             if silent:
+                # Declared emotion silence (cue sheet): a hush declared in the episode's own
+                # audio_plan.json (silences[] beralasan / voice_gaps_baked) is the designed
+                # beat, reported WAIVED per gap; anything undeclared still FAILs below.
+                decls, decl_problems = load_declared_silences(voice_dir.parent)
+                for p in decl_problems:
+                    warns.append(f"[ACTING_GAP] deklarasi hening tidak diakui: {p}")
+                used: set[int] = set()
+                remaining: list[tuple[float, float]] = []
+                for a, b in silent:
+                    idx = _match_declared_silence(a, b, decls, used)
+                    if idx is None:
+                        remaining.append((a, b))
+                        continue
+                    used.add(idx)
+                    d = decls[idx]
+                    reason = d["reason"] or (f"voice_gaps_baked at={d['at']} gap={d['dur']:.2f}s di audio_plan.json "
+                                              "(jeda dibakar sengaja builder; builder wajib tambah reason)")
+                    warns.append(f"[ACTING_GAP WAIVED] {b - a:.2f}s silence {a:.2f}-{b:.2f}s terdeklarasi "
+                                 f"({d['kind']} {d['dur']:.2f}s di audio_plan.json) — {reason}")
+                    stats["gap_waived"] = True
+                    stats["declared_silence_waived"] = stats.get("declared_silence_waived", 0) + 1
+                silent = remaining
+            if silent:
                 worst = max(b - a for a, b in silent)
                 if gap_waiver_reason:
                     warns.append(f"[ACTING_GAP WAIVED] {worst:.2f}s of silence > {g['max_gap_s']}s — {gap_waiver_reason}")
@@ -306,7 +444,9 @@ def evaluate(voice_dir: pathlib.Path, *, legacy: bool = False, f0: bool = True, 
                 else:
                     if gap_waiver_declared:
                         warns.append("[ACTING_GAP] ACTING_GAP_WAIVER declared in story.ts without a reason — ignored (a waiver without a reason is not auditable)")
-                    errors.append(f"[ACTING_GAP] {worst:.2f}s of silence > {g['max_gap_s']}s")
+                    where = ", ".join(f"{a:.2f}-{b:.2f}s" for a, b in silent)
+                    errors.append(f"[ACTING_GAP] {worst:.2f}s of silence > {g['max_gap_s']}s tak terdeklarasi di {where} "
+                                  "(hening sengaja wajib dideklarasikan di audio/audio_plan.json silences[] beralasan / voice_gaps_baked)")
         if gap_waiver_reason and not silent:
             warns.append(f"[ACTING_GAP] waiver declared in story.ts but no true silence over the {g['max_gap_s']}s limit (longest word gap {max_gap:.2f}s) — waiver unused")
 
@@ -781,6 +921,41 @@ def self_test() -> int:
                 assert "[ACTING_GAP]" not in tags(e), f"audible gap must pass, got {e}"
                 assert any("waiver unused" in x for x in w), f"waiver on an already-excused gap must warn as unused, got {w}"
 
+            # [ACTING_GAP] declared emotion silence (cue sheet Ep5-10): the same 1.31 s true
+            # silence (2.39-3.70) is WAIVED when declared in audio/audio_plan.json, and still
+            # FAILs when undeclared (dg2 above), declared without a reason, over-long,
+            # over-count, or declared somewhere else. Baked reaction holds excuse too.
+            def declared_case(d: str, plan: dict) -> pathlib.Path:
+                vd = gap_fixture(d, audible=False)
+                (vd.parent / "audio").mkdir(exist_ok=True)
+                (vd.parent / "audio" / "audio_plan.json").write_text(json.dumps(plan), encoding="utf-8")
+                return vd
+
+            with tempfile.TemporaryDirectory() as ds1, tempfile.TemporaryDirectory() as ds2, tempfile.TemporaryDirectory() as ds3, tempfile.TemporaryDirectory() as ds4, tempfile.TemporaryDirectory() as ds5, tempfile.TemporaryDirectory() as ds6:
+                e, w, st = evaluate(declared_case(ds1, {"silences": [
+                    {"start": 2.5, "end": 3.5, "reason": "hening sebelum kalimat nusuk, musik minggir"}]}), f0=False)
+                assert "[ACTING_GAP]" not in tags(e), f"declared hush must not fail, got {e}"
+                assert any("[ACTING_GAP WAIVED]" in x and "hening sebelum" in x for x in w), f"declared hush must report WAIVED+reason, got {w}"
+                assert st.get("declared_silence_waived") == 1, st
+                e, w, _ = evaluate(declared_case(ds2, {"silences": [{"start": 2.5, "end": 3.5}]}), f0=False)
+                assert "[ACTING_GAP]" in tags(e), f"silence without reason must still fail, got {e}"
+                assert any("tanpa reason" in x for x in w), f"reasonless declaration must warn, got {w}"
+                e, _, _ = evaluate(declared_case(ds3, {"silences": [
+                    {"start": 10.0, "end": 11.0, "reason": "hening satu"},
+                    {"start": 20.0, "end": 21.0, "reason": "hening dua"},
+                    {"start": 2.5, "end": 3.5, "reason": "hening ketiga melebihi maks"}]}), f0=False)
+                assert "[ACTING_GAP]" in tags(e), f"third hush over the max-2 bound must not excuse, got {e}"
+                e, _, _ = evaluate(declared_case(ds4, {"silences": [
+                    {"start": 2.2, "end": 3.7, "reason": "hening 1,5dtk terlalu panjang"}]}), f0=False)
+                assert "[ACTING_GAP]" in tags(e), f"over-long declared hush must not excuse, got {e}"
+                e, _, _ = evaluate(declared_case(ds5, {"silences": [
+                    {"start": 10.0, "end": 11.0, "reason": "hening di tempat lain"}]}), f0=False)
+                assert "[ACTING_GAP]" in tags(e), f"declaration elsewhere must not excuse this gap, got {e}"
+                e, w, st = evaluate(declared_case(ds6, {"voice_gaps_baked": [
+                    {"at": 2.39, "gap": 1.0, "reason": "reaction hold sebelum jawaban"}]}), f0=False)
+                assert "[ACTING_GAP]" not in tags(e), f"baked reaction hold must not fail, got {e}"
+                assert any("[ACTING_GAP WAIVED]" in x and "reaction hold" in x for x in w), f"baked hold must report WAIVED+reason, got {w}"
+
             # [ACTING_WPS] waiver (per-episode declaration in story.ts, SHOT_CONTRAST_WAIVERS
             # precedent): a waived slow episode reports WAIVED, not FAIL; without a waiver
             # (or without a reason) the same timing still FAILs; a waiver on passing WPS
@@ -859,7 +1034,7 @@ def self_test() -> int:
                 assert "[ACTING_FLAT_EMOTION]" not in tags(e), f"passing episode must pass, got {e}"
                 assert st["narrator_emotion_rate_spread"] >= dcfg["acting_gate"]["emotion_rate_spread_fail"], st
                 assert any("waiver unused" in x for x in w), f"waiver on a passing spread must warn as unused, got {w}"
-    print("[ACTING GATE SELF-TEST PASS] directed audio passes; engine-ignores-direction (spread collapses), rushed, too long, stale audio, missing pause, wrong engine meta and inverted pace each fail with their own tag; high-emotion lines without a vocalization tag fail [ACTING_NO_VOCALIZATION] ([pause] does not count) and pre-gate episodes are report-only for it; [ACTING_GAP] listens to the wav, so audible tag audio in a word gap is not dead air but true silence still fails; [ACTING_PACE] (L175) compares v2 lines only and fails only a material inversion (clear 1.40x/0.55x inversions fail, a 1.03x noise-level inversion only warns, all-v2 and mixed v3/v2 controls pass, wild v3 rates cannot move the verdict); [ACTING_WPS]/[ACTING_GAP]/[ACTING_FLAT_EMOTION] waivers each report WAIVED with a reason, are ignored without one, and warn as unused when the check already passes.")
+    print("[ACTING GATE SELF-TEST PASS] directed audio passes; engine-ignores-direction (spread collapses), rushed, too long, stale audio, missing pause, wrong engine meta and inverted pace each fail with their own tag; high-emotion lines without a vocalization tag fail [ACTING_NO_VOCALIZATION] ([pause] does not count) and pre-gate episodes are report-only for it; [ACTING_GAP] listens to the wav, so audible tag audio in a word gap is not dead air but true silence still fails, unless the hush is declared in audio_plan.json silences[] (max 2, 0.6-1.2s, reason mandatory) / voice_gaps_baked, which reports WAIVED with the reason while undeclared, reasonless, over-long, over-count or misplaced declarations still fail; [ACTING_PACE] (L175) compares v2 lines only and fails only a material inversion (clear 1.40x/0.55x inversions fail, a 1.03x noise-level inversion only warns, all-v2 and mixed v3/v2 controls pass, wild v3 rates cannot move the verdict); [ACTING_WPS]/[ACTING_GAP]/[ACTING_FLAT_EMOTION] waivers each report WAIVED with a reason, are ignored without one, and warn as unused when the check already passes.")
     return 0
 
 
