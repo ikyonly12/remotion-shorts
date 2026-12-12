@@ -8,9 +8,11 @@ import {
   mapPageHalf, riseProgress, unproject,
 } from "../../core/paperMap";
 import { DRESS } from "../../core/paperDressing";
+import { type SeaLight, litHueDeg, seaUnder } from "../../core/paperMap";
+import { getMood } from "../../core/paperMood";
 import { type TravelPlan, TITLE_CARD, TRAVEL, buildPlaneRig, createTravelWorld, moodToLens } from "../../core/paperTravel";
 import { createPaperKit, resolvePaperLook } from "../../core/paperWorld";
-import { type FrameStats, type PaperRole, type ProbeIssue, type SceneBands, checkRigs, checkShotFrames, checkShotSizes, probeFrame, roleOf, tagRole } from "../../core/paperFrameProbe";
+import { type FrameStats, type PaperRole, type ProbeIssue, type SceneBands, checkRigs, checkShotFrames, checkShotSizes, cloudOf, countSpecks, markCloud, probeFrame, roleOf, tagRole } from "../../core/paperFrameProbe";
 import { type TravelCueSheet, buildTravelCues, checkTravelCues } from "../../core/paperTravelSound";
 import { type TierIssue, type TierThreads, type TierTimeline, checkSceneTiers, checkTierContinuity, checkTierTransitions, measureTierThreads, tierSelfTest, tierTimeline } from "../../core/paperTiers";
 import { type TravelScene, type WorldState, PACE, TRAVEL_SCENE, TRAVEL_WORLD_STATE, travelFixturePlan, travelProbes } from "./TravelLab";
@@ -394,6 +396,7 @@ export function runFixture(scene: TravelScene = TRAVEL_SCENE, ws: WorldState = T
   return { issues, rows: fr.rows, plan };
 }
 
+const visibleChain = (o: THREE.Object3D | null): boolean => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
 /** last measured title card (diagnostic): frames fully up, of them on screen, min width (frame fractions) */
 export const TITLE: { up?: number; on?: number; widthMin?: number; frame?: number } = {};
 const A5 = (code: string, msg: string, frame?: number): Issue => ({ code, frame, msg: `${msg} (findings A5)` });
@@ -410,10 +413,32 @@ export function checkTitleCard(plan: TravelPlan, world: ReturnType<typeof create
   if (sp.text.length > L.max_chars) out.push(A5("PAPER_TITLE_CARD_TEXT", `title card text "${sp.text}" has ${sp.text.length} characters > ${L.max_chars} — FIX: the place name only, the rest in sub`));
   const cam = new THREE.PerspectiveCamera(TRAVEL.fov, ASPECT, 0.1, 2000);
   const f0 = Math.ceil((sp.t0 + L.fold_s) * fps), f1 = Math.floor((sp.t1 - L.fold_s) * fps);
-  let up = 0, on = 0, wMin = Infinity, badFrame: number | undefined, blocked: number | undefined;
+  let up = 0, on = 0, wMin = Infinity, badFrame: number | undefined, blocked: number | undefined, hidden: { f: number; share: number; by: string } | undefined;
+  const ray = new THREE.Raycaster(), cardMeshes = new Set<THREE.Object3D>();
+  tc.obj.traverse((o) => { if ((o as THREE.Mesh).isMesh) cardMeshes.add(o); });
   for (let f = f0; f < f1; f += 2) {
     world.update(f, cam);
+    world.root.updateMatrixWorld(true);
     up++;
+    // the text must be SEEN: rays from the lens to a grid on the board; a nearer hit (a rider's head, a cloud, a
+    // prop) hides that part of the word (still f567 2026-12-11: the Malin Kundang board behind Kirana's head)
+    {
+      const [a, b, c, d] = tc.corners();
+      let hit = 0, n = 0;
+      const names = new Map<string, number>();
+      for (let i = 1; i < 6; i++) for (let j = 1; j < 4; j++) {
+        const u = i / 6, v = j / 4;
+        const p = a.clone().lerp(b, u).lerp(d.clone().lerp(c, u), v);
+        const dir = p.clone().sub(cam.position), dist = dir.length();
+        ray.set(cam.position, dir.normalize());
+        ray.far = dist * 0.995;
+        n++;
+        const occ = ray.intersectObject(world.root, true).find((h) => !cardMeshes.has(h.object) && (h.object as THREE.Mesh).isMesh && roleOf(h.object) !== "wipe" && roleOf(h.object) !== "ignore" && visibleChain(h.object));
+        if (occ) { hit++; let nm = "?"; for (let q: THREE.Object3D | null = occ.object; q; q = q.parent) if (q.name) { nm = `${roleOf(occ.object)}:${q.name}`; break; } names.set(nm, (names.get(nm) ?? 0) + 1); }
+      }
+      const share = hit / n;
+      if (share > L.hidden_max && (!hidden || share > hidden.share)) hidden = { f, share, by: [...names].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k]) => k).join(", ") };
+    }
     const ndc = tc.corners().map((c) => c.clone().project(cam));
     const xs = ndc.map((v) => v.x), ys = ndc.map((v) => v.y);
     const bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys);
@@ -429,6 +454,7 @@ export function checkTitleCard(plan: TravelPlan, world: ReturnType<typeof create
   else {
     if (on / up < L.on_frac) out.push(A5("PAPER_TITLE_CARD_OFFSCREEN", `title card "${sp.text}" is whole inside the ${L.safe_margin * 100}% safe frame in ${on}/${up} of its frames (< ${L.on_frac * 100}%) — FIX: the land shot's lens must hold still enough (hold / slow push) while it stands, or a shorter title_card.t`, badFrame));
     if (wMin < L.width_min) out.push(A5("PAPER_TITLE_CARD_SMALL", `title card "${sp.text}" shrinks to ${(wMin * 100).toFixed(0)}% of the frame width (< ${L.width_min * 100}%) — FIX: a land shot that does not pull away while it stands`));
+    if (hidden) out.push(A5("PAPER_TITLE_CARD_HIDDEN", `title card "${sp.text}" is ${Math.round(hidden.share * 100)} % hidden behind ${hidden.by} at f${hidden.f} (> ${Math.round(L.hidden_max * 100)} %): the name cannot be read — FIX: title_card anchor beside the riders (not behind them) or a land shot that clears it`, hidden.f));
     if (blocked !== undefined) out.push(A5("PAPER_TITLE_CARD_BLOCKS_HERO", `title card "${sp.text}" stands over the hero's centre at f${blocked} — FIX: the hero in the lower frame (anchor) or the card window after the landing`, blocked));
   }
   return out;
@@ -477,8 +503,11 @@ export function journeyMarks(j: JourneyScene = JOURNEY_SCENE, ws: WorldState = T
 
 /** The quality probes (composition, cast, light, life, story) on the journey's travel segment; the arc is the whole
  * sheet's (runJourney), so the segment's own missing roles are not reported here. */
+/** the per-frame rows of the last runJourneyQuality (qa_paper_journey --quality --rows) */
+export const JOURNEY_ROWS: ReturnType<typeof runQuality>["rows"] = [];
 export function runJourneyQuality(bands: SceneBands, story: StoryBands, bench: { motion?: { camera_pct_w_s?: number; camera_tex_pct_w_s?: number } }, j: JourneyScene = JOURNEY_SCENE, ws: WorldState = TRAVEL_WORLD_STATE): Issue[] {
   const r = runQuality(bands, story, bench, planJourney(j).travelScene as unknown as TravelScene, ws);
+  JOURNEY_ROWS.length = 0; JOURNEY_ROWS.push(...r.rows);
   return r.issues.filter((i) => i.code !== "PAPER_NO_ARC").map((i) => ({ code: i.code, frame: i.frame, msg: `${i.msg} (findings ${i.finding.join(", ")})` }));
 }
 
@@ -597,6 +626,7 @@ export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion
   const byStage: Record<string, FrameStats[]> = { map: [], reveal: [], set: [] };
   const night: Record<string, boolean> = { map: false, reveal: false, set: false };
   const pitchBad: number[] = [], popTiny: number[] = [];
+  const specks: { f: number; n: number }[] = [];
   for (let f = 0; f < plan.frames; f += every) {
     const t = f / TRAVEL.fps;
     if (plan.wipe(t).on) continue;                       // a wipe frame is judged by the wipe rules, not composition
@@ -604,6 +634,9 @@ export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion
     const st = probeFrame(world.root, cam, f, bands);
     const shot = u.stage === "map" && plan.camera(t).alt01 > 0.15 ? "reveal" : u.stage;   // the climb belongs to the reveal
     byStage[shot].push(st);
+    const seaG = u.stage === "map" ? world.root.getObjectByName("dress:sea") : undefined;
+    const sp = seaG && bands.speck_min_px ? countSpecks(seaG, cam, bands.speck_min_px) : 0;
+    specks.push({ f, n: sp });
     if (u.mood.time.includes("night") && !u.mood.time.includes("day")) night[shot] = true;
     const cp = plan.camera(t);
     const isTA = u.stage === "map" && cp.ground > cp.dist * 2.5;
@@ -632,6 +665,10 @@ export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion
   if (pf.length) issues.push({ code: "PAPER_CAMERA_PITCH", frame: pf[0], finding: ["B2"], msg: `the travel camera looks down ${plan.camera(pf[0] / TRAVEL.fps).pitchDeg.toFixed(0)} deg on ${pf.length} sampled frame(s), band ${bands.pitch_band_deg.join("-")} deg (reference: oblique, close) — FIX: tier T-A oblique camera (paperShot), not a top-down map view` });
   const pt = Array.from(new Set(popTiny));
   if (pt.length) issues.push({ code: "PAPER_POPUP_TINY", frame: pt[0], finding: ["H5"], msg: `ink-in pop-ups fold up at < ${bands.popup_min_h * 100} % of the frame height on ${pt.length} sampled frame(s): the rise does not read — FIX: rise beats close to the camera, bigger pieces, or no rise in that shot` });
+  const spBad = specks.filter((x) => x.n > (bands.specks_max ?? Infinity));
+  if (spBad.length) { const w = spBad.reduce((a, b) => (b.n > a.n ? b : a)); issues.push({ code: "PAPER_SEA_SPECKS", frame: w.f, finding: ["B16"], msg: `${w.n} sea pieces (ships, wave cards) under ${bands.speck_min_px} px on screen at f${w.f} (max ${bands.specks_max}) on ${spBad.length} sampled frame(s): flecks of dirt, not boats — FIX: fewer, bigger ships near the route (paper_dressing sea_archipelago ship_count / ship_scale), wave cards only where the lens is low` }); }
+  SPECKS.max = Math.max(0, ...specks.map((x) => x.n));
+  issues.push(...checkSeaHue([plan.moodIds.from, ...(plan.moodKeys ?? []).map((k) => k.mood), plan.moodIds.to], bands));
   // camera pace (T0 estimate of the low flight; T2 video_bench decides)
   checkMotion(plan);
   const ref = bench.motion?.camera_tex_pct_w_s ?? bench.motion?.camera_pct_w_s;   // ground flow vs textured-pixel flow (M3)
@@ -642,8 +679,24 @@ export function runQuality(bands: SceneBands, story: StoryBands, bench: { motion
   const med = parts.length ? parts[Math.floor(parts.length / 2)] : 0;
   if (parts.length && med < bands.asset_parts_min) issues.push({ code: "PAPER_ASSET_SIMPLE", finding: ["C7"], msg: `set dressing objects have a median of ${med} part(s) (< ${bands.asset_parts_min}): boxes + triangles — FIX: kit-of-parts recipes (paperRecipe: windows, trims, ornaments, props)` });
   world.dispose();
-  const rows = Object.entries(byStage).flatMap(([stage, ss]) => ss.map((s) => ({ stage, frame: s.frame, subjectH: s.subjectH?.toFixed(3), leadH: s.leadH?.toFixed(3), headH: s.headH?.toFixed(3), facing: s.facing?.toFixed(2), layers: s.layers, bins: s.binShares.join("/"), sky: s.skyShare, fg: s.fgShare, cover: s.subjectCover, far: s.farShare, practicals: s.practicals, rim: s.rim, slivers: s.slivers.length, texel: s.texel.map((x) => `${x.role}:${x.perPx}`).join(" "), shadowPx: s.shadowTexelPx, draws: s.draws })));
+  const rows = Object.entries(byStage).flatMap(([stage, ss]) => ss.map((s) => ({ stage, frame: s.frame, subjectH: s.subjectH?.toFixed(3), leadH: s.leadH?.toFixed(3), headH: s.headH?.toFixed(3), facing: s.facing?.toFixed(2), layers: s.layers, bins: s.binShares.join("/"), sky: s.skyShare, fg: s.fgShare, cover: s.subjectCover, clouds: `${s.cloudShare}/${s.cloudCount}/${s.cloudShapes}`, far: s.farShare, practicals: s.practicals, rim: s.rim, slivers: s.slivers.length, texel: s.texel.map((x) => `${x.role}:${x.perPx}`).join(" "), shadowPx: s.shadowTexelPx, draws: s.draws })));
   return { issues, rows };
+}
+
+/** last speck count (diagnostic) */
+export const SPECKS: { max?: number } = {};
+/** B15: under every mood the flight passes through, the printed sea must read as water (hue inside sea_hue_band),
+ * as the mood's key + fill light it (seaUnder white-balances the ink; keep = 0 shows the raw print). */
+export function checkSeaHue(moods: string[], bands: SceneBands & { sea_hue_band?: [number, number] }, keep?: number): ProbeIssue[] {
+  const band = bands.sea_hue_band;
+  if (!band) return [];
+  const out: ProbeIssue[] = [];
+  for (const id of Array.from(new Set(moods))) {
+    const md = getMood(id) as unknown as SeaLight;
+    const h = litHueDeg(seaUnder(PAPER_MAP.sea.deep, md, keep), md);
+    if (h < band[0] || h > band[1]) out.push({ code: "PAPER_SEA_HUE", finding: ["B15"], msg: `mood ${id}: the printed sea reads at hue ${h.toFixed(0)} deg under its light (band ${band.join("-")}): olive / green water looks like land — FIX: config/paper_map.json sea.keep_hue (white-balance of the sea ink per mood) or the mood's key colour` });
+  }
+  return out;
 }
 
 /** Synthetic scenes: a good frame passes, each broken variant raises its code (the probe tests itself). */
@@ -715,6 +768,26 @@ export function qualitySelfTest(bands: SceneBands, story: StoryBands): { name: s
     const cam = new THREE.PerspectiveCamera(30, ASPECT, 0.1, 200); cam.position.set(0, 3, 6); cam.lookAt(0, 0, -1); cam.updateProjectionMatrix();
     return codes(checkShotFrames([probeFrame(root, cam, 0, bands)], bands, { shot: "budget", subjectShot: false, leadShot: false, night: false })).filter((c) => c === "PAPER_RENDER_BUDGET");
   };
+  // paper clouds (B13/B14): a sky of 12 copies of one sticker vs 3 distinct clouds at the frame edges
+  const sky = (n: number, sameShape: boolean) => {
+    const root = new THREE.Group();
+    const hero = tagRole(new THREE.Group(), "hero"); root.add(hero); hero.add(box(1.2, 1.2, 0.6, "hero", [0, 0, 0]));
+    for (let i = 0; i < n; i++) {
+      const c = markCloud(tagRole(new THREE.Group(), "dressing"), sameShape ? "awan" : `awan:${i}`);
+      const col = i % 4, row = Math.floor(i / 4);
+      c.add(box(1.1, 0.7, 0.1, "dressing", [n > 3 ? -1.6 + col * 1.07 : (i % 2 ? 1.5 : -1.5), n > 3 ? 2.6 - row * 1.6 : 2.4 - i, 3]));
+      root.add(c);
+    }
+    const cam = new THREE.PerspectiveCamera(30, ASPECT, 0.1, 200); cam.position.set(0, 0, 10); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
+    return codes(checkShotFrames([0, 6, 12].map((f) => probeFrame(root, cam, f, bands)), bands, { shot: "clouds", subjectShot: false, leadShot: false, night: false })).filter((c) => c.startsWith("PAPER_CLOUD_"));
+  };
+  res.push({ name: "12 cloned clouds", want: "PAPER_CLOUD_CLUTTER", got: sky(12, true) });
+  res.push({ name: "12 cloned clouds (shape)", want: "PAPER_CLOUD_CLONES", got: sky(12, true) });
+  res.push({ name: "3 distinct edge clouds", want: "!PAPER_CLOUD_CLUTTER", got: sky(3, false) });
+  res.push({ name: "3 distinct clouds (shape)", want: "!PAPER_CLOUD_CLONES", got: sky(3, false) });
+  const seaB = { ...bands, sea_hue_band: (bands as { sea_hue_band?: [number, number] }).sea_hue_band ?? [170, 240] as [number, number] };
+  res.push({ name: "raw sea under warm wayang light", want: "PAPER_SEA_HUE", got: codes(checkSeaHue(["wayang", "heroik"], seaB, 0)) });
+  res.push({ name: "balanced sea under warm light", want: "!PAPER_SEA_HUE", got: codes(checkSeaHue(["wayang", "heroik"], seaB)) });
   res.push({ name: "1000 loose cards", want: "PAPER_RENDER_BUDGET", got: crowd(false) });
   res.push({ name: "1000 instanced cards", want: "!PAPER_RENDER_BUDGET", got: crowd(true) });
   // an instanced far field 100+ units off the origin (giant map) must still be seen by the depth rays (phase 5a: the
@@ -769,6 +842,8 @@ export function qualitySelfTest(bands: SceneBands, story: StoryBands): { name: s
  * role of the first hit + depth bin relative to the hero (F < 0.6x, s subject bin, m mid, f far, . ground, ~ sky).
  * Tuning dressing with this map is data, not guesswork.
  */
+/** debugHits on a journey sheet's travel segment (qa_paper_journey --hits <frame>) */
+export function debugJourneyHits(frame: number, bands: SceneBands, j: JourneyScene = JOURNEY_SCENE): string[] { return debugHits(frame, bands, planJourney(j).travelScene as unknown as TravelScene); }
 export function debugHits(frame: number, bands: SceneBands, scene: TravelScene = TRAVEL_SCENE, ws: WorldState = TRAVEL_WORLD_STATE): string[] {
   const plan = travelFixturePlan(scene, ws);
   const world = createTravelWorld(resolvePaperLook(), plan);
@@ -798,6 +873,7 @@ export function debugHits(frame: number, bands: SceneBands, scene: TravelScene =
       const rel = h.distance / sd;
       row += rel < e[0] ? "F" : rel < e[1] ? "s" : rel < e[2] ? "m" : rel < e[3] ? "f" : "x";
       let nm = "?"; for (let q: THREE.Object3D | null = h.object; q; q = q.parent) if (q.name) { nm = q.name; break; }
+      { const cl = cloudOf(h.object); if (cl) nm = `${cl.parent?.name ?? "?"}#${cl.id}`; }
       names.set(`${r}:${nm}:${rel < e[0] ? "F" : rel < e[1] ? "s" : rel < e[2] ? "m" : "f"}`, (names.get(`${r}:${nm}:${rel < e[0] ? "F" : rel < e[1] ? "s" : rel < e[2] ? "m" : "f"}`) ?? 0) + 1);
     }
     out.push(row);

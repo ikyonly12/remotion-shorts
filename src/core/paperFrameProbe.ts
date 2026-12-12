@@ -133,6 +133,11 @@ export type SceneBands = {
   foreground_min_share: number;
   /** a foreground piece may cover at most this share of the subject screen box (B11), on at most subject_cover_frame_share of a shot; nearer than subject_cover_near x the subject distance counts as cover */
   subject_cover_max?: number; subject_cover_frame_share?: number; subject_cover_near?: number;
+  /** paper clouds in one frame (B13/B14): at most this share of the rays, this many distinct clouds, and at least
+   *  cloud_shapes_min distinct silhouettes once 3+ clouds show (one sticker repeated reads as a pasted pattern) */
+  cloud_share_max?: number; cloud_count_max?: number; cloud_shapes_min?: number; cloud_frame_share?: number;
+  /** B16: sea dressing under speck_min_px on screen counts as a speck; at most specks_max per frame */
+  speck_min_px?: number; specks_max?: number;
   far_min_share: number;
   /** geometry-aware far edge: a downward oblique lens cannot see past where its top ray meets the ground, so the far
    * bin starts at min(depth_bins[2], far_reach_frac x that reach) and the set bin is compressed with it; a lens whose
@@ -175,6 +180,8 @@ export type FrameStats = {
   layers: number; binShares: number[]; fgShare: number; farShare: number; skyShare: number;
   /** share of the rays inside the subject's screen box whose first hit is something nearer than the subject (null = no subject) */
   subjectCover: number | null;
+  /** share of rays whose first hit is a paper cloud (userData.cloud), distinct clouds hit, distinct cloud silhouettes */
+  cloudShare: number; cloudCount: number; cloudShapes: number;
   farEdge: number; topDown: boolean;   // the far bin edge used (x subject distance), true = no far field exists
   practicals: number; rim: boolean; slivers: { name: string; h: number; aspect: number }[];
   texel: { role: string; perPx: number }[]; shadowTexelPx: number | null;
@@ -372,6 +379,42 @@ function meshSphere(m: THREE.Mesh, out: THREE.Sphere): boolean {
 }
 
 /** Everything the gates need about one frame. cam must be updated (matrixWorld + projection). */
+/** the paper cloud a mesh belongs to: the nearest ancestor marked userData.cloud = its silhouette key */
+export function cloudOf(o: THREE.Object3D | null): THREE.Object3D | null {
+  for (let q = o; q; q = q.parent) if (q.userData?.cloud !== undefined) return q;
+  return null;
+}
+export function markCloud<T extends THREE.Object3D>(o: T, key: string): T { o.userData.cloud = key; return o; }
+
+/**
+ * Specks (B16): pieces of `group` inside the frame whose on-screen size is under minPx pixels at frameH. A ship or a
+ * wave card a few pixels long reads as a dark fleck of dirt on the print, not as a boat (still 2026-12-11 T-A frames).
+ * Instanced meshes count per instance. Returns the count of such specks.
+ */
+export function countSpecks(group: THREE.Object3D, cam: THREE.PerspectiveCamera, minPx: number, frameH = 1920): number {
+  if (!shown(group)) return 0;
+  group.updateMatrixWorld(true);
+  const frustum = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+  const pxPerUnitAt = (p: THREE.Vector3) => frameH / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * Math.max(1e-6, p.distanceTo(cam.position)));
+  const mx = new THREE.Matrix4(), c = new THREE.Vector3(), sc = new THREE.Vector3(), q = new THREE.Quaternion();
+  let n = 0;
+  group.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || !shown(m)) return;
+    if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+    const r0 = m.geometry.boundingSphere!.radius;
+    const im = m as unknown as THREE.InstancedMesh;
+    const each = (world: THREE.Matrix4) => {
+      world.decompose(c, q, sc);
+      if (!frustum.containsPoint(c)) return;
+      if (2 * r0 * Math.max(sc.x, sc.y, sc.z) * pxPerUnitAt(c) < minPx) n++;
+    };
+    if (im.isInstancedMesh) for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, mx); each(mx.premultiply(im.matrixWorld)); }
+    else each(m.matrixWorld.clone());
+  });
+  return n;
+}
+
 export function probeFrame(root: THREE.Object3D, cam: THREE.PerspectiveCamera, frame: number, b: SceneBands, frameW = 1080, frameH = 1920): FrameStats {
   root.updateMatrixWorld(true);
   cam.updateMatrixWorld();
@@ -431,6 +474,8 @@ export function probeFrame(root: THREE.Object3D, cam: THREE.PerspectiveCamera, f
   if (!topDown && cap < edges[2]) { edges[1] = 1 + ((cap - 1) * (edges[1] - 1)) / (edges[2] - 1); edges[2] = cap; }
   const bins = new Array(edges.length + 1).fill(0);
   let fg = 0, far = 0, sky = 0, n = 0, inSub = 0, cov = 0;
+  let cloudRays = 0;
+  const clouds = new Set<THREE.Object3D>(), cloudShapes = new Set<string>();
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
     n++;
     const ndc = new THREE.Vector2(((i + 0.5) / nx) * 2 - 1, 1 - ((j + 0.5) / ny) * 2);
@@ -441,6 +486,8 @@ export function probeFrame(root: THREE.Object3D, cam: THREE.PerspectiveCamera, f
     const inBox = !!subjectBox && !!subjectDist && ndc.x >= subjectBox[0] && ndc.x <= subjectBox[2] && ndc.y >= subjectBox[1] && ndc.y <= subjectBox[3];
     if (inBox) { inSub++; if (hit && !["hero", "lead", "cast", "fx", "sky", "ground"].includes(roleOf(hit.object) ?? "") && hit.distance < subjectDist! * (b.subject_cover_near ?? 0.9)) cov++; }
     if (!hit) { sky++; continue; }
+    const cl = cloudOf(hit.object);
+    if (cl) { cloudRays++; clouds.add(cl); cloudShapes.add(String(cl.userData.cloud)); }
     const role = roleOf(hit.object);
     if (role === "sky") { sky++; continue; }
     if (role === "ground" || !subjectDist) continue;   // the floor is not a layer
@@ -544,7 +591,7 @@ export function probeFrame(root: THREE.Object3D, cam: THREE.PerspectiveCamera, f
   });
   return {
     frame, subjectDist, subjectH: hFrac(subjectBox), subjectBox, leadH: hFrac(leadBox), headH, headY, facing, facePrinted, headSegments,
-    layers, binShares: binShares.map((s) => +s.toFixed(3)), fgShare: +(fg / n).toFixed(3), subjectCover: inSub ? +(cov / inSub).toFixed(3) : null, farShare: +(far / n).toFixed(3), skyShare: +(sky / n).toFixed(3), farEdge: +Math.min(99, edges[2]).toFixed(2), topDown,
+    layers, binShares: binShares.map((s) => +s.toFixed(3)), fgShare: +(fg / n).toFixed(3), subjectCover: inSub ? +(cov / inSub).toFixed(3) : null, cloudShare: +(cloudRays / n).toFixed(3), cloudCount: clouds.size, cloudShapes: cloudShapes.size, farShare: +(far / n).toFixed(3), skyShare: +(sky / n).toFixed(3), farEdge: +Math.min(99, edges[2]).toFixed(2), topDown,
     practicals, rim, slivers, texel, shadowTexelPx, draws, snap, limbs,
   };
 }
@@ -565,6 +612,13 @@ export function checkShotFrames(stats: FrameStats[], b: SceneBands, opts: { shot
   if (f.length > stats.length * (b.depth_layers_frame_share ?? 0)) out.push({ code: "PAPER_DEPTH_LAYERS", frame: f[0], finding: ["B3"], msg: `${tag}: ${Math.min(...stats.map((s) => s.layers))} depth layer(s) < ${b.depth_layers_min} (top-down: ${b.top_down_layers}) on ${span(f)} — FIX: dress foreground / subject / set / far silhouettes (paperDressing layers)` });
   f = bad((s) => s.subjectCover !== null && s.subjectCover > (b.subject_cover_max ?? 1));
   if (f.length > stats.length * (b.subject_cover_frame_share ?? 0)) { const worst = Math.max(...stats.map((s) => s.subjectCover ?? 0)); out.push({ code: "PAPER_FG_COVERS_SUBJECT", frame: f[0], finding: ["B11"], msg: `${tag}: something nearer than the subject covers up to ${Math.round(worst * 100)} % of it (> ${Math.round((b.subject_cover_max ?? 1) * 100)} %) on ${span(f)} — FIX: the foreground frames the subject from the frame edge (paper_dressing fg side / inner), it never sits over it` }); }
+  if (b.cloud_share_max !== undefined || b.cloud_count_max !== undefined) {
+    const lim = stats.length * (b.cloud_frame_share ?? 0);
+    f = bad((s) => s.cloudShare > (b.cloud_share_max ?? 1) || s.cloudCount > (b.cloud_count_max ?? Infinity));
+    if (f.length > lim) { const w = stats.reduce((a, s) => (s.cloudShare > a.cloudShare ? s : a)); out.push({ code: "PAPER_CLOUD_CLUTTER", frame: f[0], finding: ["B13"], msg: `${tag}: paper clouds fill ${Math.round(w.cloudShare * 100)} % of the frame with ${Math.max(...stats.map((s) => s.cloudCount))} clouds (max ${Math.round((b.cloud_share_max ?? 1) * 100)} %, ${b.cloud_count_max}) on ${span(f)} — FIX: fewer, larger clouds at the frame edges (paper_dressing fg.ta_every_s / mid_clouds.every_s)` }); }
+    f = bad((s) => s.cloudCount >= 3 && s.cloudShapes < Math.min(s.cloudCount, b.cloud_shapes_min ?? 3));
+    if (f.length > lim) out.push({ code: "PAPER_CLOUD_CLONES", frame: f[0], finding: ["B14"], msg: `${tag}: ${Math.max(...stats.map((s) => s.cloudCount))} clouds share ${Math.min(...stats.filter((s) => s.cloudCount >= 3).map((s) => s.cloudShapes))} silhouette(s) (< ${b.cloud_shapes_min ?? 3}) on ${span(f)}: one sticker pasted again and again — FIX: a jittered cloud recipe (puffs.jitter) with a seed per cloud` });
+  }
   f = bad((s) => s.fgShare < b.foreground_min_share);
   if (f.length > stats.length / 2) out.push({ code: "PAPER_NO_FOREGROUND", frame: f[0], finding: ["B4"], msg: `${tag}: no foreground object (< ${b.foreground_min_share * 100} % of the frame nearer than ${b.depth_bins[0]}x the subject) on ${span(f)} — FIX: an occluder passes the frame edge (rock, post, leaves, smoke card)` });
   f = bad((s) => !s.topDown && s.farShare < b.far_min_share);

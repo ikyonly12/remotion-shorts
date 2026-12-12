@@ -21,7 +21,8 @@
   "deep": "#5f93a8",
   "shallow": "#9cc7c4",
   "engrave": "#3f6f86",
-  "pencil": "#e9e1cf"
+  "pencil": "#e9e1cf",
+  "keep_hue": 0.8
  },
  "pencil": {
   "paper": "#efe7d6",

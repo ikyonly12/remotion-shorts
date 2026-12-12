@@ -1,0 +1,16 @@
+{
+  "id": "L-CLA-028_STILL_DEFECTS_BECOME_GATES",
+  "category": "quality",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": [
+    "paperworld-travel-lab"
+  ],
+  "status": "active",
+  "defect_class": "PAPER_STILL_DEFECT_UNGATED",
+  "enforced_by_gate": "src/core/paperFrameProbe.ts + src/lab/paperworld/travelProbe.ts via qa_paper_travel.mjs / qa_paper_journey.mjs --quality: [PAPER_CLOUD_CLUTTER] (B13) [PAPER_CLOUD_CLONES] (B14) [PAPER_SEA_HUE] (B15) [PAPER_SEA_SPECKS] (B16) [PAPER_FG_COVERS_SUBJECT] (B11, now armed) [PAPER_TITLE_CARD_HIDDEN] (A5); bands in config/paper_quality.json scene + config/paper_journey.json title_card.hidden_max",
+  "rule": "Every defect the eye finds on a still becomes a measured check before any fix: count what it is (clouds per frame by ray hits on objects marked userData.cloud, distinct silhouettes, lit hue of the printed sea under each mood's light, on-screen pixel size of sea pieces, rays from the lens to the title board) and prove the old state fails. A gate that never had a threshold (B11 subject_cover_max) is not a gate. Fix the cause, not the count: clouds were the only foreground of the high T-A lens, so cutting their number broke [PAPER_DEPTH_LAYERS]; the fix was clouds that drift with the flight (ta_follow) plus a per-frame cap over the real lens path (ta_max_in_view), not a time spacing that a slower route defeats. A warm mood light turns a teal sea olive: white-balance the sea ink per mood (sea.keep_hue) so water stays water.",
+  "qa_evidence": "2026-12-11 cloud stills (runs 48811844597, 48812053421, 48813257420, 48813261988): T-A 12-27 cloud stickers per frame, one silhouette; cloud on the grass over the riders (f567); olive sea under heroik (f195); black flecks on the sea; title board behind Kirana's head. Measured on the travel fixture before -> after: clouds per T-A frame 12-27 / 10-20 % -> <= 7 / <= 12 %; sea specks 134 -> hidden in T-A; heroik/wayang sea hue 142/90 deg -> inside 170-240. Journey Malin gate before the fix: [PAPER_CLOUD_CLUTTER] 10 clouds on 24 frames + [PAPER_FG_COVERS_SUBJECT] 23 % f540-570 (the f567 still).",
+  "gate_change": "paperFrameProbe: cloudOf/markCloud, FrameStats cloudShare/cloudCount/cloudShapes, countSpecks, bands cloud_*/speck_*; paperRecipe puffs.jitter (per-seed cloud outline); paperDressing: cloud() marking, T-A ta_every_s/ta_w_mult/ta_follow/ta_max_in_view, mid_clouds.follow, sky clouds split into their own layer, set clouds only in views looking down (cloud_min_pitch_deg) and lift out (slide_up); paperMap seaUnder/litHueDeg + sea.keep_hue applied per mood in paperTravel; travelProbe checkSeaHue, speck check, title-card ray grid; MASTER_PLAN catalog B13-B16."
+}

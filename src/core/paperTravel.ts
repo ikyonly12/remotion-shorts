@@ -16,7 +16,7 @@ import { polarCameraPos, smootherstep } from "./paperCraftMotion";
 import { cuts } from "./paperCraftLife";
 import {
   type InkBloom, type InkState, type LonLat, type PaperMapDoc, type ScatterPiece, PAPER_MAP, buildMapLabels, buildMapRelief, buildPaperMap, buildScatter,
-  firstFullInk, mapUniforms, onLand, printMaterial, project, regionAt, regionById, resolvePlace, riseProgress, unproject, uploadInk, visitedInk,
+  firstFullInk, mapUniforms, onLand, printMaterial, project, regionAt, regionById, resolvePlace, riseProgress, seaUnder, unproject, uploadInk, visitedInk,
 } from "./paperMap";
 import { type MoodKey, type PaperMood, blendMood, getMood, moodAtFrame } from "./paperMood";
 import { stepped } from "./paperMotion";
@@ -25,7 +25,7 @@ import { batikFace, megaMendungCloud } from "./paperNusantara";
 import { createPaperPuppet, type PuppetSpec } from "./paperPuppet";
 import { createKancil } from "./paperAnimal";
 import { PAL, STYLE } from "./paperStylePack";
-import { DRESS, buildMapLayers, buildSetDressing } from "./paperDressing";
+import { DRESS, buildMapLayers, buildSetDressing, cutsSight } from "./paperDressing";
 import { createChunkWorld } from "./paperWorldChunks";
 import { printFace } from "./paperPrint";
 import { TIERS, destinationMotif, specHash } from "./paperTiers";
@@ -659,7 +659,7 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
   const camAtU = (u: number) => camSamples.reduce((b, c) => (Math.abs(c.u - u) < Math.abs(b.u - u) ? c : b));
   const layers = buildMapLayers(kit, plan.corridor, islandPolys, (x, z) => onLand(unproject({ x, z }, m), m), regionById(plan.toRegion, m).palette,
     camAtU, camSamples, [], Math.min(plan.routeLen * 0.4, TRAVEL.tb_len));
-  mapStage.add(tagRole(layers.fg, "dressing"), tagRole(layers.far, "dressing"), tagRole(layers.sea, "dressing"), tagRole(layers.midClouds, "dressing"), tagRole(layers.ridge, "dressing"));
+  mapStage.add(tagRole(layers.fg, "dressing"), tagRole(layers.far, "dressing"), tagRole(layers.sea, "dressing"), tagRole(layers.midClouds, "dressing"), tagRole(layers.ridge, "dressing"), tagRole(layers.sky, "dressing"));
   // blob shadow under the plane (reads its height over the page)
   const blob = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({ color: PAL.lights.blob_shadow, transparent: true, opacity: 0.25, depthWrite: false }));
   blob.rotation.x = -Math.PI / 2;
@@ -689,7 +689,26 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
   const laneFrom = plan.plane(plan.mapS + 1e-3).pos, laneTo = plan.plane(plan.totalS).pos;
   const sight = Array.from({ length: DRESS.set.sight_samples }, (_, i) => { const cp = plan.camera(plan.mapS + 1e-3 + (i / (DRESS.set.sight_samples - 1)) * (landS - 2e-3)); return { pos: cp.pos, look: cp.look }; });
   const sight3d = sight.map((s, i) => { const k = i / (DRESS.set.sight_samples - 1); return { pos: s.pos, look: plan.plane(plan.mapS + 1e-3 + k * (landS - 2e-3)).pos.clone(), k }; });
+  // ---- phase 9 (A5): the in-set title card, a printed banner on two poles placed from the lens at its middle frame
+  const titleCard = plan.spec.title_card ? buildTitleCard(kit, plan, plan.spec.title_card) : null;
+  if (titleCard) setStage.add(tagRole(titleCard.obj, "dressing"));
+  // the board is read through a clear window: lens -> board sightlines over its window (5 x 3 points on its face);
+  // no house, tree or cloud may stand in them (still f567 2026-12-11: rumah gadang + a cloud over the name)
+  const cardLines: { pos: THREE.Vector3; look: THREE.Vector3 }[] = [];
+  if (titleCard) {
+    const [a, b, c, d] = titleCard.corners(), sp = titleCard.spec;
+    for (let t = sp.t0 + TITLE_CARD.fold_s; t <= sp.t1 - TITLE_CARD.fold_s; t += 4 / TRAVEL.fps) {
+      const cp = plan.camera(t);
+      for (let i = 1; i < 6; i++) for (let j = 1; j < 4; j++) cardLines.push({ pos: cp.pos.clone(), look: a.clone().lerp(b, i / 6).lerp(d.clone().lerp(c, i / 6), j / 4) });
+    }
+  }
+  const blocksCard = (o: THREE.Object3D) => {
+    if (!cardLines.length) return false;
+    const sph = new THREE.Box3().setFromObject(o).getBoundingSphere(new THREE.Sphere());
+    return cutsSight(sph.center, sph.radius * 0.8, cardLines);
+  };
   for (const d of buildSetDressing(kit, dest.id, dest.palette, views, { from: laneFrom, to: laneTo }, (plan.spec.seed ?? 11) + 17, sight3d)) {
+    if (blocksCard(d.obj)) continue;
     setStage.add(tagRole(d.obj, "dressing"));
     if (d.drift) setDrift.push(d.drift);
     // far silhouettes and clouds are standing scenery beyond / above the inked disc: they never fold up
@@ -700,9 +719,6 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
     if (piece.riseT0 === Infinity) { setStage.remove(d.obj); continue; }
     setPieces.push({ piece, obj: d.obj });
   }
-  // ---- phase 9 (A5): the in-set title card, a printed banner on two poles placed from the lens at its middle frame
-  const titleCard = plan.spec.title_card ? buildTitleCard(kit, plan, plan.spec.title_card) : null;
-  if (titleCard) setStage.add(tagRole(titleCard.obj, "dressing"));
   // ---- riders + cloud bank
   const rig = buildPlaneRig(kit, destinationMotif(plan.spec.to, plan.toRegion, plan.spec.seed ?? 1, m));
   root.add(tagRole(rig.root, "hero"));
@@ -748,6 +764,15 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
     labels.root.visible = isTA;
     layers.midClouds.visible = isTA;
     layers.ridge.visible = onMap && !isTA;
+    layers.sky.visible = onMap && !isTA;
+    // ships / wave cards are a few pixels from the high T-A lens: dirt flecks on the print (B16); the engraved sea carries T-A
+    layers.sea.visible = onMap && !isTA;
+    // the printed sea keeps reading as water under every mood's light (B15)
+    if (onMap) {
+      map.uniforms.uSeaDeep.value.copy(seaUnder(m.sea.deep, md));
+      map.uniforms.uSeaShallow.value.copy(seaUnder(m.sea.shallow, md));
+      map.uniforms.uEngrave.value.copy(seaUnder(m.sea.engrave, md));
+    }
     // camera
     cam.fov = cp.fov;
     cam.near = Math.max(0.05, cp.dist * 0.02);
@@ -773,7 +798,7 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
       map.setInk(plan.ink, wt);
       scatter.update(wt);
       relief.update(wt);
-      layers.update(wt);
+      layers.update(wt, t);
       chunks.update(cam, wt);
     } else {
       uploadInk(su, plan.setInk, wt);
@@ -832,7 +857,7 @@ function buildTitleCard(kit: PaperKit, plan: TravelPlan, spec: TitleCardSpec) {
   // inside the safe frame for the most frames while it is up (a moving lens: the board is not glued to one pose)
   const lim = 1 - 2 * L.safe_margin, cam = new THREE.PerspectiveCamera(TRAVEL.fov, 9 / 16, 0.05, 2000);
   const tUp0 = Math.max(plan.mapS + 1e-3, spec.t0 + L.fold_s), tUp1 = Math.min(plan.totalS - 1e-3, Math.max(tUp0, spec.t1 - L.fold_s));
-  const placeAt = (ta: number) => {
+  const placeAt = (ta: number, ndcY: number = L.center_ndc_y, ndcX = 0) => {
     const cp = plan.camera(ta);
     const fwd = cp.look.clone().sub(cp.pos).normalize();
     const D = cp.look.distanceTo(cp.pos) * L.depth_frac;
@@ -840,7 +865,7 @@ function buildTitleCard(kit: PaperKit, plan: TravelPlan, spec: TitleCardSpec) {
     const w = 2 * halfW * L.width_frac, h = w / L.aspect;
     const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
     const up = new THREE.Vector3().crossVectors(right, fwd).normalize();
-    const centre = cp.pos.clone().addScaledVector(fwd, D).addScaledVector(up, L.center_ndc_y * halfH);
+    const centre = cp.pos.clone().addScaledVector(fwd, D).addScaledVector(up, ndcY * halfH).addScaledVector(right, ndcX * halfW);
     const yaw = Math.atan2(-fwd.x, -fwd.z), boardY = Math.max(h / 2 + 0.05, centre.y);
     const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => new THREE.Vector3(sx * w / 2, boardY + sy * h / 2, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw).add(new THREE.Vector3(centre.x, 0, centre.z)));
     return { centre, yaw, w, h, boardY, corners };
@@ -852,9 +877,22 @@ function buildTitleCard(kit: PaperKit, plan: TravelPlan, spec: TitleCardSpec) {
     cam.fov = cp.fov; cam.position.copy(cp.pos); cam.lookAt(cp.look); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     return pl.corners.every((c) => { const v = c.clone().project(cam); return v.z < 1 && Math.abs(v.x) <= lim && Math.abs(v.y) <= lim; });
   }).length;
-  let best = placeAt((tUp0 + tUp1) / 2), bestN = onScreen(best);
-  for (let i = 0; i <= 8; i++) {
-    const cand = placeAt(tUp0 + ((tUp1 - tUp0) * i) / 8), n = onScreen(cand);
+  // the riders stand IN FRONT of the board: a board whose lower edge sits behind their heads loses its words (still
+  // f567 2026-12-11, [PAPER_TITLE_CARD_HIDDEN]); score = frames whole on screen minus frames the riders' box overlaps it
+  const behindRiders = (pl: ReturnType<typeof placeAt>) => frames.filter((t) => {
+    const cp = plan.camera(t);
+    cam.fov = cp.fov; cam.position.copy(cp.pos); cam.lookAt(cp.look); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    const p = plan.plane(t), s = p.scale ?? TRAVEL.plane_set_len;
+    const top = p.pos.clone().add(new THREE.Vector3(0, (TRAVEL.set_subject_cy + TRAVEL.set_subject_h / 2) * s, 0)).project(cam);
+    const halfX = Math.abs(p.pos.clone().add(new THREE.Vector3(s * 0.5, 0, 0)).project(cam).x - p.pos.clone().project(cam).x) + 0.05;
+    const b = pl.corners.map((c) => c.clone().project(cam));
+    const bx0 = Math.min(...b.map((v) => v.x)), bx1 = Math.max(...b.map((v) => v.x)), by0 = Math.min(...b.map((v) => v.y));
+    return by0 < top.y + 0.04 && bx1 > top.x - halfX && bx0 < top.x + halfX;
+  }).length;
+  const score = (pl: ReturnType<typeof placeAt>) => onScreen(pl) - 2 * behindRiders(pl);
+  let best = placeAt((tUp0 + tUp1) / 2), bestN = score(best);
+  for (const ndcY of L.center_ndc_y_options ?? [L.center_ndc_y]) for (const ndcX of L.center_ndc_x_options ?? [0]) for (let i = 0; i <= 8; i++) {
+    const cand = placeAt(tUp0 + ((tUp1 - tUp0) * i) / 8, ndcY, ndcX), n = score(cand);
     if (n > bestN) { best = cand; bestN = n; }
   }
   const { centre, w, h } = best;

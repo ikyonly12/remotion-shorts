@@ -43,7 +43,7 @@ export const LANDMARK_KINDS: LandmarkKind[] = ["gunung_api", "rumah_gadang", "jo
 export const SEA_LANDMARKS: LandmarkKind[] = ["pinisi"];
 export type PaperMapDoc = {
   version: string; origin: LonLat; deg_units: number; bounds: { lon: number[]; lat: number[] };
-  sea: { deep: string; shallow: string; engrave: string; pencil: string };
+  sea: { deep: string; shallow: string; engrave: string; pencil: string; keep_hue?: number };
   pencil: { paper: string; line: string; hatch: string };
   islands: { id: string; outline: LonLat[] }[];
   regions: MapRegion[]; pins: MapPin[];
@@ -218,6 +218,31 @@ export function mapUniforms(m: PaperMapDoc): MapUniforms {
     uSeaShallow: { value: new THREE.Color(m.sea.shallow) },
     uEngrave: { value: new THREE.Color(m.sea.engrave) },
   };
+}
+/** the light a mood throws on the flat map: warm key x sin(elevation) + sky fill (same weights as the travel rig) */
+export type SeaLight = { key: { color: string; mul: number; el_deg: number }; fill: { sky: string; mul: number } };
+function lightTint(l: SeaLight): THREE.Color {
+  const k = new THREE.Color(l.key.color).multiplyScalar(2.6 * l.key.mul * Math.max(0.05, Math.sin(THREE.MathUtils.degToRad(l.key.el_deg))));
+  const c = k.add(new THREE.Color(l.fill.sky).multiplyScalar(0.75 * l.fill.mul));
+  const lum = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+  return c.multiplyScalar(1 / Math.max(1e-4, lum));
+}
+/**
+ * Printed sea colour under a mood (still review 2026-12-11, B15): an orange key on the teal sea made it olive, so it
+ * read as land. The sea ink is white-balanced against the mood's light by `keep` (0 = untouched, 1 = fully), at its
+ * own luminance: the mood still darkens / warms the frame, the sea stays water.
+ */
+export function seaUnder(base: string, l: SeaLight, keep = PAPER_MAP.sea.keep_hue ?? 0): THREE.Color {
+  const b = new THREE.Color(base), t = lightTint(l);
+  const lum = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+  const out = new THREE.Color(b.r / Math.pow(t.r, keep), b.g / Math.pow(t.g, keep), b.b / Math.pow(t.b, keep));
+  return out.multiplyScalar(lum(b) / Math.max(1e-4, lum(out)));
+}
+/** hue (deg) of a printed colour as lit by a mood: what the eye reads on the frame */
+export function litHueDeg(c: THREE.Color, l: SeaLight): number {
+  const t = lightTint(l), hsl = { h: 0, s: 0, l: 0 };
+  new THREE.Color(c.r * t.r, c.g * t.g, c.b * t.b).getHSL(hsl);
+  return hsl.h * 360;
 }
 export type PrintKind = "sea" | "shallow" | "land" | "high";
 /** A paper material (MeshStandardMaterial, so the key/fill/shadows light it as paper) whose albedo is printed in the

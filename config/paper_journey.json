@@ -16,7 +16,11 @@
     "width_min": 0.42,
     "min_s": 1.6,
     "max_s": 4.5,
-    "max_chars": 26
+    "max_chars": 26,
+    "hidden_max": 0.15,
+    "center_ndc_y_options": [0.42, 0.55, 0.68],
+    "center_ndc_x_options": [0, -0.12, 0.12],
+    "_doc_hidden": "hidden_max: the most of the board (ray grid 5x3 over its face, lens -> board) that something nearer may hide while it is fully up; still f567 2026-12-11 had Kirana's head over the Malin Kundang name ([PAPER_TITLE_CARD_HIDDEN])"
   },
   "subtitles": {
     "_doc": "I7 / D1: the lines (narrator + cast) are the only words on screen; chunked like src/core/Subtitles.tsx chunkWords (max_words, max_chars, a pause >= pause_s breaks). A chunk is on screen from lead_s before its first word to hold_s after its last (as Subtitles.tsx shows it). Reading bands: a chunk stays at least min_on_s; characters per second of a chunk <= max_cps (the chunks are word-synced to the voice, so the reader hears them: Indonesian words average ~6 letters, the channel pace 2.9-3.3 words/s of config/channels.json reads ~18-20 chars/s; 21 = faster than the fastest channel pace); narration should cover narration_cover_min of the runtime (the reference talks over most of the film), and no line starts in the last tail_s (it would be cut off by the end).",

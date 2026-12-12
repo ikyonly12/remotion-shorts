@@ -20,7 +20,7 @@ export type Shape2D =
   | { poly: [number, number][] }
   | { path: (string | number)[][] }                        // ["M",x,y] ["L",x,y] ["Q",cx,cy,x,y] ["C",c1x,c1y,c2x,c2y,x,y] ["Z"]
   | { ring: { r: number; n: number; wobble?: number; k?: number } }   // closed wobbly blob, k lobes
-  | { puffs: { w: number; h: number; n: number } }         // cloud / smoke / foliage silhouette
+  | { puffs: { w: number; h: number; n: number; jitter?: number } }   // cloud / smoke / foliage silhouette (jitter 0..1: per-seed uneven lobes)
   | { leaf: { len: number; w: number; bend?: number } };   // pointed leaf / frond blade
 type Tf = { at?: V3; rot?: V3; scale?: number | V3 };
 export type Part = Tf & (
@@ -92,13 +92,31 @@ export function shapeOf(s: Shape2D, seed: number): THREE.Shape {
     sh.closePath();
   } else if ("puffs" in s) {
     // flat-bottomed cloud: n overlapping arcs along the top, deterministic radii
-    const { w, h, n } = s.puffs;
+    const { w, h, n, jitter = 0 } = s.puffs;
     const R = rng(seed * 7 + 3);
-    sh.moveTo(-w / 2, 0);
-    for (let i = 0; i < n; i++) {
-      const x0 = -w / 2 + (w * i) / n, x1 = -w / 2 + (w * (i + 1)) / n;
-      const peak = h * (0.55 + 0.45 * Math.sin(((i + 0.5) / n) * Math.PI)) * (0.85 + 0.3 * R());
-      sh.bezierCurveTo(x0, peak, x1, peak, x1, i === n - 1 ? 0 : peak * 0.35);
+    if (!jitter) {
+      sh.moveTo(-w / 2, 0);
+      for (let i = 0; i < n; i++) {
+        const x0 = -w / 2 + (w * i) / n, x1 = -w / 2 + (w * (i + 1)) / n;
+        const peak = h * (0.55 + 0.45 * Math.sin(((i + 0.5) / n) * Math.PI)) * (0.85 + 0.3 * R());
+        sh.bezierCurveTo(x0, peak, x1, peak, x1, i === n - 1 ? 0 : peak * 0.35);
+      }
+    } else {
+      // per-seed silhouette: lobe count, widths, heights and the tallest lobe's position all vary, so no two
+      // clouds of one recipe read as the same sticker ([PAPER_CLOUD_CLONES])
+      const k = Math.max(2, n + Math.round((R() - 0.5) * 2 * jitter * 2));
+      const ws = Array.from({ length: k }, () => 1 + (R() - 0.5) * 1.4 * jitter);
+      const sum = ws.reduce((a, b) => a + b, 0);
+      const crest = 0.2 + 0.6 * R();
+      let x = -w / 2;
+      sh.moveTo(x, 0);
+      ws.forEach((wi, i) => {
+        const x1 = x + (w * wi) / sum, u = (i + 0.5) / k;
+        const env = Math.exp(-((u - crest) ** 2) / 0.18);
+        const peak = h * (0.4 + 0.6 * env) * (1 - 0.35 * jitter + 0.7 * jitter * R());
+        sh.bezierCurveTo(x, peak, x1, peak, x1, i === k - 1 ? 0 : peak * (0.25 + 0.2 * R()));
+        x = x1;
+      });
     }
     sh.closePath();
   } else if ("leaf" in s) {

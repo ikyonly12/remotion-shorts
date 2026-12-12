@@ -207,8 +207,12 @@ Kolom "cek": `G` = gate statis/probe T0, `S` = metrik still T1, `V` = metrik kli
 | B8 | laut ref: beberapa lapis kartu ombak yang bergoyang + motif pusaran + garis tinta | ya | bidang teal + kurva gelap | S detail + G lapis air | 3, 7 |
 | B9 | latar jauh berupa siluet berlapis (kota, tebing, gunung) | ya | kosong/fog | G `[PAPER_FAR_EMPTY]` | 5 |
 | B10 | arsitektur interior terbuka (istana tanpa atap) untuk sudut oblik | ya | tidak ada | resep | 4 |
-| B11 | latar depan membingkai subjek dari tepi frame, tidak menutupinya (still 5a.3: awan/prop depan sempat menutup pesawat saat mendarat) | ya | menutup | G `[PAPER_FG_COVERS_SUBJECT]` (aktif setelah ambang `subject_cover_max` dikalibrasi dari still) | 5 |
+| B11 | latar depan membingkai subjek dari tepi frame, tidak menutupinya (still 5a.3: awan/prop depan sempat menutup pesawat saat mendarat) | ya | menutup | G `[PAPER_FG_COVERS_SUBJECT]` (aktif 2026-12-11: `subject_cover_max` 0,12 dari still f567 Sawerigading, awan di rumput menutup penumpang) | 5 |
 | B12 | benang merah antar tingkat (§6.1): stok kertas, motif pulau tujuan, palet lokasi, spesifikasi tokoh + skala kendaraan/penumpang, landmark T-A muncul lagi di T-B, sisi cahaya kunci | ya | pesawat selalu batik kawung (Jawa) ke mana pun tujuannya | G `[PAPER_TIER_CONTINUITY]` (`config/paper_tiers.json` threads, `src/core/paperTiers.ts`) | 5b |
+| B13 | awan kertas secukupnya: sedikit, besar, di tepi frame (still 2026-12-11: 12–27 awan per frame T-A, 10–20 % frame, menempel di peta seperti stiker) | ya | 12–27 | G `[PAPER_CLOUD_CLUTTER]` (pita `cloud_share_max`/`cloud_count_max` di paper_quality.json) | 5 |
+| B14 | tiap awan punya siluet sendiri (still 2026-12-11: satu bentuk lengkung diulang puluhan kali) | ya | 1 siluet | G `[PAPER_CLOUD_CLONES]` + resep `puffs.jitter` | 5 |
+| B15 | laut tetap terbaca air di setiap mood (still 2026-12-11 Sawerigading f195: cahaya `heroik` oranye membuat laut teal jadi hijau zaitun) | ya | hue 90–142° di mood hangat | G `[PAPER_SEA_HUE]` (pita `sea_hue_band`; perbaikan `sea.keep_hue` di paper_map.json) | 5a |
+| B16 | tidak ada noda: kapal/kartu ombak yang hanya beberapa piksel di layar terbaca kotoran (still 2026-12-11 T-A: titik hitam di laut) | ya | 134 bintik < 14 px per frame | G `[PAPER_SEA_SPECKS]` (`speck_min_px`, `specks_max`; T-A menyembunyikan lapis laut, laut ukir yang membawa) | 5 |
 
 ### C. Permukaan, material, konstruksi kertas
 | # | temuan | ref | kita | cek | fase |

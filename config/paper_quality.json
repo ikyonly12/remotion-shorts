@@ -256,7 +256,18 @@
     "popup_min_h": 0.04,
     "asset_parts_min": 8,
     "night_needs_practical": true,
-    "rim_required": true
+    "rim_required": true,
+    "subject_cover_max": 0.12,
+    "subject_cover_frame_share": 0.1,
+    "subject_cover_near": 0.9,
+    "cloud_share_max": 0.12,
+    "cloud_count_max": 7,
+    "cloud_shapes_min": 3,
+    "cloud_frame_share": 0.15,
+    "_doc_clouds": "B13/B14 (still review 2026-12-11): T-A frames carried 12-27 paper clouds over 10-20 % of the frame, one silhouette; landing frames showed a cloud on the grass over the riders (B11 cover 0.139). Limits per frame: cloud_share_max of the rays, cloud_count_max distinct clouds, cloud_shapes_min silhouettes once 3+ show; a shot fails when more than cloud_frame_share of its frames break them.",
+    "sea_hue_band": [170, 240],
+    "speck_min_px": 14,
+    "specks_max": 10
   },
   "story": {
     "_doc": "Scene-data rules (REF_ANALYSIS 3.1, 3.3; findings A1 A2 A5). Every shot carries a beat event; the scene carries an arc and a title card.",

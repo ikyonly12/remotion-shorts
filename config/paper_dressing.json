@@ -131,7 +131,12 @@
       "near": [
         0.3,
         0.5
-      ]
+      ],
+      "ta_every_s": 1.3,
+      "ta_w_mult": 1.25,
+      "ta_follow": 0.8,
+      "ta_max_in_view": 6,
+      "_doc_ta": "T-A only (2026-12-11 still review, B13): ta_every_s = seconds between fg clouds, ta_w_mult = their width x fg.w, ta_follow = share of the lens's travel each cloud drifts along (wind with the flight): fewer, bigger clouds that stay longer at the frame edge; ta_max_in_view = the most T-A clouds (fg + mid) one frame may hold, any route pace (greedy post-pass drops the rest). set.fg.cloud_min_pitch_deg = a set cloud only in a view looking down at least this much; set.fg.slide_up = a passed set cloud rises by this x its sideways slide (it leaves the frame top of later, lower views instead of resting on the grass)"
     },
     "sky": {
       "recipe": "awan",
@@ -191,7 +196,7 @@
     "mid_clouds": {
       "recipe": "awan",
       "seed": 23,
-      "every_s": 0.16,
+      "every_s": 1.0,
       "near_mult": [
         1.75,
         2.75
@@ -203,9 +208,10 @@
       "inner": 0.68,
       "sight_r": 0.82,
       "w": [
-        0.3,
-        0.46
-      ]
+        0.95,
+        1.3
+      ],
+      "follow": 0.45
     },
     "ridge": {
       "_doc": "far field of a low flight (T-B only): silhouettes beside the final approach corridor (the plane flies a valley between them); ahead they are the far layer, passing they become mid / foreground parallax. Sizes are FRACTIONS of the low-flight frame height at the subject (Hs = 2 tb_dist tan(fov/2)), so they survive a map rescale (phase 5a). ahead = the row continues past the route end (the lens sees ~3 Hs ahead).",
@@ -275,7 +281,9 @@
       "max_cut": 1,
       "gap": 0.05,
       "into": 0.35,
-      "_doc": "props = TALL, slim recipes only (scaled by height to reach into the frame; a wide patch like padi would become a wall)"
+      "_doc": "props = TALL, slim recipes only (scaled by height to reach into the frame; a wide patch like padi would become a wall)",
+      "cloud_min_pitch_deg": 10,
+      "slide_up": 1.2
     },
     "mid": {
       "per_view": 20,

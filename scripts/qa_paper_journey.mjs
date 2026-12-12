@@ -100,6 +100,11 @@ const t0 = Date.now();
 // with --board / --json stdout carries ONE JSON document; the summary and verdict lines go to stderr
 const say = has("--board") || has("--json") ? console.error : console.log;
 const r = guard("plan and check", () => mod.runJourney(SCENE));
+if (arg("--hits")) {
+  const q = JSON.parse(fs.readFileSync(path.join(ROOT, "config/paper_quality.json"), "utf8"));
+  for (const l of mod.debugJourneyHits(Number(arg("--hits")), q.scene, SCENE)) console.log(l);
+  process.exit(0);
+}
 if (has("--quality")) {
   // the travel gate's quality probes (config/paper_quality.json scene / story) on the journey's travel segment
   const q = JSON.parse(fs.readFileSync(path.join(ROOT, "config/paper_quality.json"), "utf8"));
@@ -125,6 +130,7 @@ if (has("--all-phases")) {
   const sheet = r.issues.filter((i) => mod.SHEET_CODES.test(i.code));
   const pv = phaseVerdict(r.issues.filter((i) => !mod.SHEET_CODES.test(i.code)), pc);
   const v = { ...pv, blocking: [...sheet, ...pv.blocking] };
+  if (has("--rows")) for (const x of mod.JOURNEY_ROWS) console.log(`  ${x.stage} f${x.frame} cover ${x.cover ?? "-"} cloud ${x.clouds} layers ${x.layers}`);
   const log = console.log;
   if (has("--board") || has("--json")) console.log = console.error;
   const code = reportVerdict("PAPER_JOURNEY", v, pc);
