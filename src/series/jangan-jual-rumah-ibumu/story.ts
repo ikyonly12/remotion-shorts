@@ -16,7 +16,8 @@
 // tanah, mukena grip lalu lemari support, teh tikar/meja).
 import {
   Cam, DofStop, Kick, ShotSpec, clamp01, driftCam, fullCam,
-  corridorPerspectiveShot, macroInsertShot, speakerCloseShot,
+  corridorPerspectiveShot, cutawayBrollShot, dutchReactionShot,
+  macroInsertShot, speakerCloseShot,
 } from "../../core/camera";
 import { WordTiming } from "../../core/Subtitles";
 import rawWords from "./voice/words.json";
@@ -180,8 +181,22 @@ export function cameraFor(shotId: number, f: number): Cam {
       return driftCam(fullCam({ pos: [2.4, 1.6, 5.0], look: [0.9, 0.75, 0.1], fov: 50 }), u, creep);
     case 33: // macro ayat QS Al-Isra 23 tahan 4,2 dtk setelah konflik
       return driftCam(fullCam({ pos: [0.2, 1.85, 0.4], look: [POS.ayat[0], 1.85, POS.ayat[2]], fov: 38 }), u, { push: 0.03, fovDelta: -0.5 });
-    case 34: // penutup Emak kursi + lemari mukena latar (bukan insert kosong)
-      return driftCam(fullCam({ pos: [1.6, 1.5, 5.0], look: [1.0, 0.9, -0.7], fov: 52 }), u, { push: 0.03, fovDelta: -0.5 });
+    case 11: // L6 Hendra mengaku uang muka sudah dibayar: dutch
+      // reaction CU cant 5deg statis (shake 0) — pengakuan
+      // pertama yang menggoyang posisinya, sebelum hening +
+      // Emak bicara jernih lurus S12-S15. Surat grip bawah frame.
+      return dutchReactionShot({
+        subjectHead: [POS.hendra[0], 1.5, POS.hendra[2]],
+        sideOffset: 1.3, dist: 2.6, fov: 42, rollDeg: 5, t: f,
+      });
+    case 34: // L17 penutup cutaway b-roll arc pelan: Emak kursi
+      // + kardus terakhir terbuka + lemari mukena latar satu
+      // gerakan menyapu halaman megengan (bukan insert kosong,
+      // bukan freeze diam) — motif kardus selesai bergerak.
+      return cutawayBrollShot({
+        center: [1.0, 0.45, -0.7], radius: 5.73, height: 1.05,
+        arcStartRad: 0.02, arcEndRad: 0.19, fov: 52, progress: u,
+      });
     case 5: case 13: case 29: // medium Emak kursi + tetangga tikar
       return driftCam(fullCam({ pos: [0.9, 1.55, 3.7], look: [0, 0.85, -0.2], fov: 46 }), u, creep);
     case 12: // two-shot finale Emak+Laras+Hendra hening sebelum bicara

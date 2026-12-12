@@ -14,7 +14,8 @@
 // pegangan bambu support dinding, Emak sit_chair->tongkat ambang).
 import {
   Cam, DofStop, Kick, ShotSpec, clamp01, driftCam, fullCam,
-  corridorPerspectiveShot, speakerCloseShot,
+  corridorPerspectiveShot, cutawayBrollShot, dutchReactionShot,
+  lowRevealShot, speakerCloseShot,
 } from "../../core/camera";
 import { WordTiming } from "../../core/Subtitles";
 import rawWords from "./voice/words.json";
@@ -157,8 +158,18 @@ export function cameraFor(shotId: number, f: number): Cam {
   switch (shotId) {
     case 1: // HOOK wide gang sore: Hendra mesin di meja, Laras halangi, Nadia, warga atap latar
       return driftCam(fullCam(corridorPerspectiveShot({ target: [0.7, 1.5, 2.7], posOffset: [1.4, 1.9, 5.1], fov: 52 })), u, creep);
-    case 3: case 21: // wide gang: atap tambalan + tangga + kardus 9 tepi
+    case 3: // wide gang: atap tambalan + tangga + kardus 9 tepi
       return driftCam(fullCam({ pos: [-2.4, 3.4, 8.4], look: [0.6, 1.9, 2.2], fov: 52 }), u, creep);
+    case 21: // L13 Laras "Ke rumah Emak": cutaway b-roll arc
+      // pelan mengelilingi prop hero mesin support meja 0,72 +
+      // Laras/Hendra dua sisi + Emak ambang + atap tambalan di
+      // atas frame — rumah yang dipertahankan terlihat utuh
+      // saat Laras memanggil semua datang, bukan insert kosong.
+      return cutawayBrollShot({
+        center: [0.85, POS.mesin[1], POS.mesin[2]],
+        radius: 6.0, height: 2.0, arcStartRad: -0.4,
+        arcEndRad: -0.08, fov: 54, progress: u,
+      });
     case 5: // two-shot kunci L3: Laras+Hendra+mesin support meja 0,72 (insert kosong dilarang line emosi)
       return driftCam(fullCam({ pos: [-2.4, 1.7, 5.2], look: [0.45, 1.0, 2.9], fov: 46 }), u, creep);
     case 19: // reaction two-shot L12 dilema: Laras+Hendra+mesin satu frame
@@ -169,17 +180,33 @@ export function cameraFor(shotId: number, f: number): Cam {
       return driftCam(fullCam({ pos: [0.6, 1.6, 6.2], look: [2.2, 1.3, 2.2], fov: 48 }), u, creep);
     case 12: // two-shot Laras nampan grip + Emak kursi (bukan insert nampan kosong)
       return driftCam(fullCam({ pos: [0.5, 1.45, 7.4], look: [-1.25, 0.95, 2.9], fov: 52 }), u, creep);
-    case 13: // Emak sit_chair kursi teras mukena pangkuan
-      return driftCam(fullCam({ pos: [-0.6, 1.35, 5.4], look: [POS.emak_kursi[0], 1.0, POS.emak_kursi[2]], fov: 44 }), u, creep);
+    case 13: // L8 Emak tertawa siapkan buka: low hero dari bawah
+      // nampan gorengan, Emak sit_chair seat 0,45 mukena grip
+      // pangkuan jadi figur paling berwibawa di teras sore;
+      // roll -3 statis fungsi, shake tetap 0 (sway root mati).
+      return lowRevealShot({
+        subject: [POS.emak_kursi[0], 0.45, POS.emak_kursi[2]],
+        camOffset: [0.9, 0, 2.6], height: 0.55, fov: 50,
+        rollDeg: -3, progress: u,
+      });
     case 16: // frame kunci komedi: Nadia+Hendra+kantong gorengan satu frame
       return driftCam(fullCam({ pos: [1.35, 1.45, 6.1], look: [1.3, 1.0, 3.0], fov: 44 }), u, creep);
     case 17: // medium Nadia + Hendra + mesin
       return driftCam(fullCam({ pos: [0.7, 1.6, 6.6], look: [1.1, 1.05, 3.0], fov: 50 }), u, creep);
+    case 23: // L14 ancaman Hendra surat kuasa+pembeli "Selesai.":
+      // dutch reaction CU cant 5deg statis (shake 0) — dunia
+      // miring sesaat sebelum S24 Emak ambang lurus bicara
+      // jernih. Wajah Hendra tengah, mesin grip di bawah frame.
+      return dutchReactionShot({
+        subjectHead: [POS.hendra[0], 1.5, POS.hendra[2]],
+        sideOffset: -0.95, dist: 2.0, fov: 38, rollDeg: 5, t: f,
+      });
     case 24: // Emak berdiri ambang pintu riil tongkat tip lantai
       return driftCam(fullCam({ pos: [0.3, 1.55, 7.8], look: [0.2, 1.05, 2.7], fov: 54 }), u, creep); // frame kunci Emak ambang+Laras+Hendra+mesin
     case 25: case 26: // Emak cu/mcu bicara jernih
       return driftCam(fullCam({ pos: [shotId === 25 ? -1.7 : -0.1, 1.35, 4.3], look: [POS.emak_ambang[0], 1.25, POS.emak_ambang[2]], fov: 40 }), u, creep);
     case 27: // wide narator: atap baru + mesin masih di teras
+      // + kardus kesembilan tepi timur terbaca
       return driftCam(fullCam({ pos: [2.3, 3.3, 8.6], look: [0.5, 1.85, 2.4], fov: 52 }), u, creep);
     case 28: // freeze wide dari barat: gang sore + kardus 9 + Emak ambang
       return driftCam(fullCam({ pos: [-2.4, 3.6, 9.2], look: [0.2, 1.9, 2.8], fov: 52 }), u, { push: 0.04, fovDelta: -0.5 });
