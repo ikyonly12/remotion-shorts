@@ -1,0 +1,17 @@
+{
+  "area": "render-fix-rumah-emak-ep3-10",
+  "owner": "muse",
+  "paths": [
+    "src/series/amplop-di-meja-teras/",
+    "src/series/telepon-bibi-malam-itu/",
+    "src/series/cap-jempol-yang-ditolak/",
+    "src/series/listrik-ruang-jahit-mati/",
+    "src/series/orang-asing-di-dapur-emak/",
+    "src/series/voting-di-balai-warga/",
+    "src/series/mesin-jahitku-bukan-warisan/",
+    "src/series/jangan-jual-rumah-ibumu/"
+  ],
+  "since": "2026-12-12T10:21:57Z",
+  "expires": "2026-12-14T10:21:57Z",
+  "note": "koordinator render: fix preflight craft gate Ep4-10 + face crop Ep3 shot1, maks1 ronde"
+}
