@@ -274,7 +274,7 @@ export function createAmplopDiMejaTerasWorld(): StoryWorld {
     const showLaras = [1,4,8,11,12,14,15,22,26].includes(shotId);
     // Hendra: amplop grip S1-S7, HP Nadia grip S8-S18, tangan kosong akhir
     if (showHendra) actors.push(mk("hendra", POS.hendra[0], POS.hendra[2], OUTFIT_HENDRA, {
-      steps: [{ afterSec: 0, pose: shotId <= 7 ? "two_hand_hold" : "idle", expr: shotId === 18 ? "stern" : shotId >= 25 ? "stern" : "neutral" }],
+      steps: [{ afterSec: 0, pose: shotId <= 7 ? "two_hand_hold" : shotId >= 23 ? "arms_crossed" : shotId === 15 ? "lean_work" : "idle", expr: shotId === 18 ? "stern" : shotId >= 25 ? "stern" : "neutral" }],
       prop: shotId <= 7 ? (AMPLOP_PROP as never) : shotId <= 18 ? (PHONE_PROP as never) : null,
       propHand: "right",
       lip: lipSyncAt(t, WORDS, "hendra"), facing: "front",
@@ -282,7 +282,7 @@ export function createAmplopDiMejaTerasWorld(): StoryWorld {
     }));
     // Laras: daster grip S1-S7, tangan kosong menatap amplop, ambang pintu akhir
     if (showLaras) actors.push(mk("laras", larasPos[0], larasPos[2], OUTFIT_LARAS, {
-      steps: [{ afterSec: 0, pose: shotId <= 7 ? "two_hand_hold" : "idle", expr: shotId === 8 || shotId === 12 ? "pained" : "nervous" }],
+      steps: [{ afterSec: 0, pose: shotId <= 7 ? "two_hand_hold" : shotId === 22 ? "shrug" : "idle", expr: shotId === 8 || shotId === 12 ? "pained" : "nervous" }],
       prop: shotId <= 7 ? (DASTER_PROP as never) : null, propHand: "left",
       lip: lipSyncAt(t, WORDS, "laras"), facing: "front",
       mode: "stand", y: 0, groundY: 0, scale: 0.92,

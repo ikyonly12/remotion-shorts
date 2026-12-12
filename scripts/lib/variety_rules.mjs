@@ -147,10 +147,13 @@ export function evaluate(cfg, history, candidate, measured, waivers = {}) {
   if (!fmt) { E("FORMAT_UNKNOWN", `format "${candidate.format}" not in config/story_formats.json`); return { errors, warnings }; }
   if (!ch.formats.includes(fmt.id)) E("FORMAT_NOT_FOR_CHANNEL", `${ch.id} does not run format ${fmt.id} (allowed: ${ch.formats.join(", ")})`);
 
-  const mine = history.filter((h) => h.channel === ch.id);
+  const candSeriesId = typeof candidate.series_id === "string" && candidate.series_id ? candidate.series_id : null;
+  const candPart = Number(candidate.series_part);
+  const mine = history.filter((h) => h.channel === ch.id
+    && !(candSeriesId && h.seriesId === candSeriesId && Number.isFinite(candPart) && Number(h.seriesPart) >= candPart));
   const recent = (n) => mine.slice(-n);
   const prev = mine[mine.length - 1];
-  const isSeriesPart = Number(candidate.series_part) >= 2 && fmt.allows_recurring_cast;
+  const isSeriesPart = Number(candidate.series_part) >= 1 && !!candidate.series_id && fmt.allows_recurring_cast;
 
   // (D) REMAKE exemption (2026-12-10, rombongan-gelap-subuh-v2): an episode that
   // re-tells an earlier episode declares `remake_of: "<slug>"` in FORMAT.json.
@@ -170,6 +173,11 @@ export function evaluate(cfg, history, candidate, measured, waivers = {}) {
   // any episode outside the series still FAIL exactly as before. A
   // candidate without series_id gets no exemption.
   const seriesId = typeof candidate.series_id === "string" && candidate.series_id ? candidate.series_id : null;
+  // Season premiere (part 1 of a declared series): hook/look/narrator
+  // identity repeats against the PREVIOUS season's last episode are the
+  // new season's deliberate identity, reported SERIES-EXEMPT. Template
+  // similarity against other series still FAILs below.
+  const isSeasonPremiere = seriesId !== null && Number(candidate.series_part) === 1;
   const isSameSeries = (h) => seriesId !== null && h.seriesId === seriesId;
 
   // 1. format window
@@ -182,7 +190,7 @@ export function evaluate(cfg, history, candidate, measured, waivers = {}) {
   if (!fmt.ending_types.includes(candidate.ending_type)) E("FORMAT_ENDING_MISMATCH", `ending "${candidate.ending_type}" is not valid for ${fmt.id} (${fmt.ending_types.join(", ")})`);
   const hookClash = recent(R.hook_window).find((h) => h.hook === candidate.hook_type);
   if (hookClash && isRemakeSource(hookClash)) warnings.push(`[HOOK_REPEAT REMAKE-EXEMPT] hook type ${candidate.hook_type} repeats the remade episode ${hookClash.slug} — deliberate continuity, not repetition`);
-  else if (hookClash && isSameSeries(hookClash)) warnings.push(`[HOOK_REPEAT SERIES-EXEMPT] hook type ${candidate.hook_type} repeats same-series episode ${hookClash.slug} (${seriesId}) — serial continuity, reported not silent`);
+  else if (hookClash && (isSameSeries(hookClash) || isSeasonPremiere)) warnings.push(`[HOOK_REPEAT SERIES-EXEMPT] hook type ${candidate.hook_type} repeats same-series episode ${hookClash.slug} (${seriesId}) — serial continuity, reported not silent`);
   else if (hookClash) E("HOOK_REPEAT", `hook type ${candidate.hook_type} already opened ${hookClash.slug}`);
   const endClash = recent(R.ending_window).find((h) => h.ending === candidate.ending_type);
   if (endClash && !isSeriesPart) E("ENDING_REPEAT", `ending type ${candidate.ending_type} already closed ${endClash.slug} (last ${R.ending_window})`);
@@ -191,7 +199,7 @@ export function evaluate(cfg, history, candidate, measured, waivers = {}) {
   if (!ch.looks.allowed.includes(candidate.look)) E("LOOK_NOT_FOR_CHANNEL", `look ${candidate.look} not allowed on ${ch.id} (${ch.looks.allowed.join(", ")})`);
   const lookClash = recent(R.look_window).find((h) => h.look === candidate.look);
   if (lookClash && isRemakeSource(lookClash)) warnings.push(`[LOOK_REPEAT REMAKE-EXEMPT] look ${candidate.look} repeats the remade episode ${lookClash.slug} — story-locked night look, deliberate continuity`);
-  else if (lookClash && isSameSeries(lookClash)) warnings.push(`[LOOK_REPEAT SERIES-EXEMPT] look ${candidate.look} repeats same-series episode ${lookClash.slug} (${seriesId}) — one house, one colour script per time of day, reported not silent`);
+  else if (lookClash && (isSameSeries(lookClash) || isSeasonPremiere)) warnings.push(`[LOOK_REPEAT SERIES-EXEMPT] look ${candidate.look} repeats same-series episode ${lookClash.slug} (${seriesId}) — one house, one colour script per time of day, reported not silent`);
   else if (lookClash) E("LOOK_REPEAT", `look ${candidate.look} already used by ${lookClash.slug} inside the last ${R.look_window} episodes — the colour script must change`);
 
   // 4. world domain
@@ -204,7 +212,7 @@ export function evaluate(cfg, history, candidate, measured, waivers = {}) {
   if (narrated) {
     if (!ch.voice.narrator_pool.includes(candidate.narrator_voice)) E("NARRATOR_NOT_IN_POOL", `narrator ${candidate.narrator_voice} is not in ${ch.id}'s pool (${ch.voice.narrator_pool.join(", ")})`);
     if (prev && prev.narratorVoice && prev.narratorVoice === candidate.narrator_voice && isRemakeSource(prev)) warnings.push(`[NARRATOR_VOICE_REPEAT REMAKE-EXEMPT] narrator ${candidate.narrator_voice} repeats the remade episode ${prev.slug} — same story, same voice, deliberate continuity`);
-    else if (prev && prev.narratorVoice && prev.narratorVoice === candidate.narrator_voice && isSameSeries(prev)) warnings.push(`[NARRATOR_VOICE_REPEAT SERIES-EXEMPT] narrator ${candidate.narrator_voice} also narrated same-series ${prev.slug} (${seriesId}) — serial narrator continuity, reported not silent`);
+    else if (prev && prev.narratorVoice && prev.narratorVoice === candidate.narrator_voice && (isSameSeries(prev) || isSeasonPremiere)) warnings.push(`[NARRATOR_VOICE_REPEAT SERIES-EXEMPT] narrator ${candidate.narrator_voice} also narrated same-series ${prev.slug} (${seriesId}) — serial narrator continuity, reported not silent`);
     else if (prev && prev.narratorVoice && prev.narratorVoice === candidate.narrator_voice) E("NARRATOR_VOICE_REPEAT", `narrator ${candidate.narrator_voice} also narrated ${prev.slug}`);
   }
 

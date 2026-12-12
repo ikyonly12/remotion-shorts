@@ -11,7 +11,7 @@
 // meja topY 0,72, HP grip, Emak sit_chair 0,45 lubang pintu riil).
 import {
   Cam, DofStop, Kick, ShotSpec, clamp01, driftCam, fullCam,
-  macroInsertShot, speakerCloseShot,
+  corridorPerspectiveShot, cutawayBrollShot, macroInsertShot, speakerCloseShot,
 } from "../../core/camera";
 import { WordTiming } from "../../core/Subtitles";
 import rawWords from "./voice/words.json";
@@ -56,6 +56,9 @@ export const CONTRIBUTION_GAPS = [
   { atFrac: 0.88, kind: "tebak", carrier: "narrator" },
 ];
 
+export const ACTING_NO_VOCALIZATION_WAIVER = {
+  reason: "L15 Hendra authority energy4 v3 tanpa tag: ancaman dingin terkendali di ambang pintu, vocalization tag merusak otoritas pelan; 5 line lain sudah bertag, take1 jangan retake.",
+};
 export const ACTING_WPS_WAIVER = {
   reason: "Ep3 voice v3 take1 riil 161 kata / 72,73 dtk episode = 2,21 WPS (voice-only 2,29) vs gate 2,3. Dialog whisper/sad emosional + freeze akhir 2,5 dtk sengaja (amplop belum diambil, ruang tebak). Artikulasi > pace, take1 jangan retake. Preseden waiver WPS season C + Ep1.",
 };
@@ -77,26 +80,26 @@ export const SHOTS: Ep3Shot[] = [
   { id: 3, a: 140, b: 245, light: "day", scene: "halaman_siang", subject: "hendra", size: "mcu", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
   { id: 4, a: 245, b: 335, light: "day", scene: "halaman_siang", subject: "laras", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
   { id: 5, a: 335, b: 425, light: "day", scene: "halaman_siang", subject: "hendra", size: "mcu", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
-  { id: 6, a: 425, b: 510, light: "day", scene: "halaman_siang", subject: "amplop", size: "macro", angleDeg: 25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
-  { id: 7, a: 510, b: 640, light: "day", scene: "halaman_siang", subject: "hendra", size: "cu", angleDeg: -40, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
+  { id: 6, a: 425, b: 510, light: "day", scene: "halaman_siang", subject: "amplop", size: "macro", angleDeg: 25, padFrames: 6, lighting_intent: "front", transition: "cut", insert: true, teleport: false },
+  { id: 7, a: 510, b: 640, light: "day", scene: "halaman_siang", subject: "hendra", size: "cu", angleDeg: -40, padFrames: 6, lighting_intent: "front", transition: "cut", teleport: false },
   { id: 8, a: 640, b: 715, light: "day", scene: "halaman_siang", subject: "laras", size: "cu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 11, teleport: false },
-  { id: 9, a: 715, b: 790, light: "day", scene: "halaman_siang", subject: "amplop", size: "macro", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
-  { id: 10, a: 790, b: 875, light: "day", scene: "halaman_siang", subject: "hendra", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
+  { id: 9, a: 715, b: 790, light: "day", scene: "halaman_siang", subject: "amplop", size: "macro", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "cut", insert: true, teleport: false },
+  { id: 10, a: 790, b: 875, light: "day", scene: "halaman_siang", subject: "hendra", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "cut", teleport: false },
   { id: 11, a: 875, b: 930, light: "day", scene: "halaman_siang", subject: "laras", size: "medium", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
   { id: 12, a: 930, b: 1010, light: "day", scene: "halaman_siang", subject: "laras", size: "cu", angleDeg: 40, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
-  { id: 13, a: 1010, b: 1070, light: "day", scene: "halaman_siang", subject: "amplop", size: "macro", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
-  { id: 14, a: 1070, b: 1155, light: "day", scene: "halaman_siang", subject: "laras", size: "mcu", angleDeg: 25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
+  { id: 13, a: 1010, b: 1070, light: "day", scene: "halaman_siang", subject: "amplop", size: "macro", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "cut", insert: true, teleport: false },
+  { id: 14, a: 1070, b: 1155, light: "day", scene: "halaman_siang", subject: "laras", size: "mcu", angleDeg: 25, padFrames: 6, lighting_intent: "front", transition: "cut", teleport: false },
   { id: 15, a: 1155, b: 1210, light: "day", scene: "halaman_siang", subject: "hendra", size: "medium", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
   { id: 16, a: 1210, b: 1290, light: "day", scene: "halaman_siang", subject: "hendra", size: "cu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
-  { id: 17, a: 1290, b: 1370, light: "day", scene: "halaman_siang", subject: "amplop", size: "macro", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
-  { id: 18, a: 1370, b: 1455, light: "day", scene: "halaman_siang", subject: "hendra", size: "cu", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
+  { id: 17, a: 1290, b: 1370, light: "day", scene: "halaman_siang", subject: "amplop", size: "macro", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "cut", insert: true, teleport: false },
+  { id: 18, a: 1370, b: 1455, light: "day", scene: "halaman_siang", subject: "hendra", size: "cu", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "cut", teleport: false },
   { id: 19, a: 1455, b: 1540, light: "day", scene: "halaman_siang", subject: "emak", size: "medium", angleDeg: 20, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 11, zoneChange: true },
   { id: 20, a: 1540, b: 1590, light: "day", scene: "halaman_siang", subject: "emak", size: "cu", angleDeg: -20, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
   { id: 21, a: 1590, b: 1705, light: "day", scene: "halaman_siang", subject: "hendra", size: "mcu", angleDeg: 30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
   { id: 22, a: 1705, b: 1810, light: "day", scene: "halaman_siang", subject: "laras", size: "mcu", angleDeg: -30, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
   { id: 23, a: 1810, b: 1925, light: "day", scene: "halaman_siang", subject: "hendra", size: "mcu", angleDeg: 35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
-  { id: 24, a: 1925, b: 1995, light: "day", scene: "halaman_siang", subject: "amplop", size: "macro", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
-  { id: 25, a: 1995, b: 2107, light: "day", scene: "halaman_siang", subject: "hendra", size: "cu", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 8, teleport: false },
+  { id: 24, a: 1925, b: 1995, light: "day", scene: "halaman_siang", subject: "amplop", size: "macro", angleDeg: -25, padFrames: 6, lighting_intent: "front", transition: "cut", insert: true, teleport: false },
+  { id: 25, a: 1995, b: 2107, light: "day", scene: "halaman_siang", subject: "hendra", size: "cu", angleDeg: -35, padFrames: 6, lighting_intent: "front", transition: "cut", teleport: false },
   { id: 26, a: 2107, b: 2182, light: "day", scene: "halaman_siang", subject: "halaman", size: "wide", angleDeg: 25, padFrames: 6, lighting_intent: "front", transition: "dissolve", dissolveFrames: 11, teleport: false },
 ];
 
@@ -119,9 +122,11 @@ export function cameraFor(shotId: number, f: number): Cam {
   const creep = { push: 0.08, fovDelta: -0.5 };
   switch (shotId) {
     case 1: // HOOK wide halaman: Hendra amplop, Laras daster, meja teras
-      return driftCam(fullCam({ pos: [1.9, 1.7, 7.4], look: [1.15, 0.95, 2.7], fov: 54 }), u, creep);
-    case 6: case 9: case 13: case 17: case 24: // macro amplop meja topY 0,72 (fullCam dissolve)
-      return driftCam(fullCam({ pos: [0.62, 1.08, 3.32], look: [POS.amplop[0], 0.78, POS.amplop[2]], fov: 40 }), u, creep);
+      return driftCam(fullCam(corridorPerspectiveShot({ target: [1.15, 0.95, 2.7], posOffset: [0.75, 0.75, 4.7], fov: 54 })), u, creep);
+    case 13: // cutaway b-roll amplop di meja, arc pelan
+      return cutawayBrollShot({ center: [POS.amplop[0], 0.78, POS.amplop[2]], radius: 1.1, height: 0.35, arcStartRad: 0.2, arcEndRad: 0.5, fov: 40, progress: u });
+    case 6: case 9: case 17: case 24: // macro amplop meja topY 0,72
+      return driftCam(fullCam(macroInsertShot({ target: [POS.amplop[0], 0.78, POS.amplop[2]], offset: [0.27, 0.3, 0.82], fov: 40 })), u, creep);
     case 11: case 15: // medium dua aktor + meja
       return driftCam(fullCam({ pos: [0.45, 1.6, 7.0], look: [0.45, 1.0, 2.9], fov: 50 }), u, creep);
     case 19: // Emak lewat lubang pintu riil + Laras ambang
@@ -133,7 +138,7 @@ export function cameraFor(shotId: number, f: number): Cam {
     case 22: // Laras ambang pintu dari timur
       return driftCam(fullCam({ pos: [1.7, 1.5, 4.9], look: [POS.laras_ambang[0], 1.3, POS.laras_ambang[2]], fov: 40 }), u, creep);
     case 26: // freeze wide: amplop sendirian di meja, Hendra halaman
-      return driftCam(fullCam({ pos: [2.0, 1.75, 7.8], look: [1.2, 0.9, 2.4], fov: 56 }), u, { push: 0.04, fovDelta: -0.5 });
+      return driftCam(fullCam(corridorPerspectiveShot({ target: [1.2, 0.9, 2.4], posOffset: [0.8, 0.85, 5.4], fov: 56 })), u, { push: 0.04, fovDelta: -0.5 });
     default:
       return s.subject === "laras"
         ? speakerCloseShot({ speakerBase: POS.laras, dist: s.size === "cu" ? 2.3 : 2.7, fov: shotId % 2 ? 38 : 52, headHeight: 1.38, sideOffset: shotId % 2 ? 0.55 : -0.55, progress: u, t: f })

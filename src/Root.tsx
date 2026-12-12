@@ -32,6 +32,7 @@ import { RombonganGelapSubuh, ROMBONGAN_GELAP_SUBUH_FRAMES } from "./series/romb
 import { RombonganGelapSubuhV2, ROMBONGAN_GELAP_SUBUH_V2_FRAMES } from "./series/rombongan-gelap-subuh-v2/RombonganGelapSubuhV2";
 import { BijiKurmaYangTumbuh, BIJI_KURMA_YANG_TUMBUH_FRAMES } from "./series/biji-kurma-yang-tumbuh/BijiKurmaYangTumbuh";
 import { AdiDituduhMaling, ADI_DITUDUH_MALING_FRAMES } from "./series/adi-dituduh-maling/AdiDituduhMaling";
+import { KardusPertamaDiTeras, KARDUS_PERTAMA_DI_TERAS_FRAMES } from "./series/kardus-pertama-di-teras/KardusPertamaDiTeras";
 import { MeteranDiKamarEmak, METERAN_DI_KAMAR_EMAK_FRAMES } from "./series/meteran-di-kamar-emak/MeteranDiKamarEmak";
 import { AmplopDiMejaTeras, AMPLOP_DI_MEJA_TERAS_FRAMES } from "./series/amplop-di-meja-teras/AmplopDiMejaTeras";
 import { TeleponBibiMalamItu, TELEPON_BIBI_MALAM_ITU_FRAMES } from "./series/telepon-bibi-malam-itu/TeleponBibiMalamItu";
@@ -311,6 +312,14 @@ export const RemotionRoot: React.FC = () => {
 				id="BijiKurmaYangTumbuh"
 				component={BijiKurmaYangTumbuh}
 				durationInFrames={BIJI_KURMA_YANG_TUMBUH_FRAMES}
+				fps={30}
+				width={1080}
+				height={1920}
+			/>
+			<Composition
+				id="KardusPertamaDiTeras"
+				component={KardusPertamaDiTeras}
+				durationInFrames={KARDUS_PERTAMA_DI_TERAS_FRAMES}
 				fps={30}
 				width={1080}
 				height={1920}
