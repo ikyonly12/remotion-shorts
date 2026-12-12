@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-12 23:55 WIB — paper Paket 2: adaptive paper world per tale
+
+- HEAD at writing: `58b7ddb`
+
+Commits: 58b7ddb (Paket 2) + this log/lesson. Areas: paper-world tale engine (paperTale*, paperRecipe, recipeProbe, taleProbe, tales/*, config paper_tale_world/paper_recipes, PAPER_PRODUCTION.md 1b). Lock paper-paket2 released. New gates: TALE_BIOME_INCOMPLETE, TALE_RECIPE_SUBSTITUTE, TALE_LANDMARK_UNNAMED, TALE_INTERIOR_UNBUILT, TALE_PLACE_BED_MISSING (--cues), TALE_LENS_BRUSH/ACTOR_DARK/CAST_BACK_TO_LENS, PAPER_RECIPE_BRIEF_MISSING/FEATURE_MISSING/TOO_SIMILAR. API: TalePlace.horizon_extra RETIRED -> landmarks[{name,why,...}]; TaleDoc.culture; Recipe.culture/brief, Part.name, kind 'part'. Lesson L-CLA-032. Verification: qa_paper_tale PASS + self-test + --solved + --cues, qa_paper_recipe PASS + self-test 16, lint/travel/journey(both)/sound --tales PASS, tsc no paper errors. No render. Handoff: Paket 3 (characters) next; ONE cloud still for Paket 2+3 on docs/style_lab/paperworld/sweeps/P23_tale_world.json.
+
 ## 2026-12-12 23:09 WIB — paper Paket 1: T-C solver + per-shot timing + tale.json in journeys + plan_tale + production guide; R3 stills partial
 
 - HEAD at writing: `33f8013`

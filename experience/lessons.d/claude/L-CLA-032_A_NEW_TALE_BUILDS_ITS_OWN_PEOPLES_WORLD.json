@@ -1,0 +1,14 @@
+{
+  "id": "L-CLA-032_A_NEW_TALE_BUILDS_ITS_OWN_PEOPLES_WORLD",
+  "category": "world",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": ["paperworld-tale-system"],
+  "status": "active",
+  "defect_class": "TALE_WORLD_BORROWED_NOT_BUILT",
+  "enforced_by_gate": "qa_paper_tale.mjs ([TALE_RECIPE_SUBSTITUTE] culture/region_family, [TALE_BIOME_INCOMPLETE] checkBiome, [TALE_LANDMARK_UNNAMED], [TALE_INTERIOR_UNBUILT], probe [TALE_LENS_BRUSH] per-mesh, [TALE_ACTOR_DARK], [TALE_CAST_BACK_TO_LENS]; --cues [TALE_PLACE_BED_MISSING]; --self-test rows for each); qa_paper_recipe.mjs ([PAPER_RECIPE_BRIEF_MISSING], [PAPER_RECIPE_FEATURE_MISSING], [PAPER_RECIPE_TOO_SIMILAR] silhouette fingerprint; --self-test 16 cases)",
+  "rule": "When the library lacks the story's building or place, an LLM borrows the nearest one (a Malay stilt house and a Sasak granary stood in a Bugis palace tale and passed every gate). Make the substitute a gate and the right path cheap: tales and recipes declare a culture, an architecture recipe from another island family / culture fails; a new building needs a brief (real height + named features) whose every feature is a named part, built from a reusable parts library (part_*), and a silhouette fingerprint stops a renamed copy (calibrate similar_max above the most alike real pair: library max 0.917). A biome is a composition of required data checked field by field, so a new place type is a data row, not code. Far landmarks carry a name and a reason; indoor places fail until a room shell exists. Framing gates on the built world must measure meshes, not group boxes (a palm crown's AABB false-fires), and lighting from the real rig (a storm mood drops actors to 0.07-0.15: add a reflector floor scaled to key+fill).",
+  "qa_evidence": "2026-12-12: qa_paper_tale PASS (2 tales) + self-test PASS (biomes complete, gap band, forbidden fill, hutan_sungai planned clean, Minang house as Bugis palace fires, anonymous landmark, indoor place, storm dark, back to lens, palm on lens) + --solved + --cues PASS; qa_paper_recipe PASS 31 recipes + self-test 16; qa_paper_lint, qa_paper_travel, qa_paper_journey both sheets --quality, qa_paper_sound --tales PASS; tsc: no paper errors. Visual verdict pending: P23 board at the end of Paket 3.",
+  "gate_change": "src/core/paperTaleWorld.ts (checkBiome, landmarks, interior, region_family types); src/core/paperTale.ts (TALE_RECIPE_SUBSTITUTE, probe gates, reflector floor); src/core/paperRecipe.ts (brief, named parts, BRIEF/FEATURE gates); src/lab/paperworld/recipeProbe.ts (recipeFingerprint, TOO_SIMILAR); src/lab/paperworld/taleProbe.ts (runTaleCues, self-test rows); config/paper_tale_world.json (biome_required, region_family, hutan_sungai, probe); config/paper_recipes.json (part_* library, rumah_bola_bugis, culture, fingerprint); commit 58b7ddb"
+}
