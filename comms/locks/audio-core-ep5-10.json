@@ -1,0 +1,10 @@
+{
+  "area": "audio-core-ep5-10",
+  "owner": "muse",
+  "paths": [
+    "scripts/audio_core/hybrid_mix.py,scripts/audio_core/music_presets.py,scripts/qa_audio_cues.mjs,scripts/preflight_unified.mjs,config/prerender_gates.json"
+  ],
+  "since": "2026-12-12T15:18:11Z",
+  "expires": "2026-12-14T15:18:11Z",
+  "note": "Builder A audio core Ep5-10: genre warm/folk, seed, motif, ambience RMS, gain-riding, qa_audio_cues. Bukan paper."
+}
