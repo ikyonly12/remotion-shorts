@@ -16,6 +16,17 @@
    8.0
   ]
  },
+ "roof_mix": {
+  "_doc": "B17 (still 2026-12-11 T-A f36: Jawa read as a rash of one red roof): every map house draws its roof from this weighted mix, picked per house from its lattice hash; \"region\" = the region palette's own roof, the rest are real Nusantara roof materials. A region may carry its own roof_mix (next to its palette). Gate [PAPER_ROOF_MONOTONE]: at least min_kinds entries and no entry above max_share of the weight.",
+  "min_kinds": 3,
+  "max_share": 0.5,
+  "mix": [
+   { "roof": "region", "w": 0.4, "name": "genteng region" },
+   { "roof": "#3e342a", "w": 0.22, "name": "ijuk" },
+   { "roof": "#6e5638", "w": 0.22, "name": "sirap" },
+   { "roof": "#a0705a", "w": 0.16, "name": "genteng pudar" }
+  ]
+ },
  "pins_min_per_island": 10,
  "sea": {
   "deep": "#5f93a8",

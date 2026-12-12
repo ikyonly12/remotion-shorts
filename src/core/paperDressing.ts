@@ -16,6 +16,7 @@ import { rng } from "./paperWorld";
 import { buildRecipe, instanceRecipe, type RegionPal } from "./paperRecipe";
 import { PAL } from "./paperStylePack";
 import { markCloud } from "./paperFrameProbe";
+import qualityJson from "../../config/paper_quality.json";
 import recipesJson from "../../config/paper_recipes.json";
 
 // Keep the material's SHAPE: a single material stays single. Wrapping it in an array (the 2026-12-07 version did
@@ -46,7 +47,7 @@ export type DressDoc = {
     houses: Record<string, string[]>; flora: Record<string, string[]>; flora_scale: number; landmarks: Record<string, string>;
     sea: { recipe: string; count: number; scale: number; seed: number };
     far: { recipe: string; per_island: number; h: number; clear: number; seed: number };
-    fg: { recipe: string; every_s: number; ta_every_s?: number; ta_w_mult?: number; ta_follow?: number; ta_max_in_view?: number; near: Range; side: Range; w: Range; inner: number; sight_r: number; seed: number };
+    fg: { recipe: string; every_s: number; ta_every_s?: number; ta_w_mult?: number; ta_follow?: number; ta_max_in_view?: number; ta_min_in_view?: number; ta_probe_grid?: [number, number]; near: Range; side: Range; w: Range; inner: number; sight_r: number; seed: number };
     sky: { recipe: string; every: number; ahead: Range; side: Range; y: Range; w: Range; seed: number };
     sea_archipelago?: { seed: number; wave_recipe: string; wave_scale: number; wave_count: number; ship_recipes: string[]; ship_scale: number; ship_count: number; islet_recipe: string; islet_scale: number; islet_count: number };
     relief: { mountain_h: number; mountain_recipes: Record<string, string>; smoke_recipe: string; smoke_scale: number; river_step_deg: number };
@@ -56,7 +57,7 @@ export type DressDoc = {
   };
   set: {
     views: number; clear_lane: number; min_gap: number; sight_r: number; sight_samples: number;
-    fg: { per_view: number; f: Range; side: Range; inner: number; sight_r: number; max_cut: number; gap: number; into: number; cloud_above: number; cloud_min_pitch_deg?: number; slide_up?: number; cloud_w: Range; props: string[]; prop_h: Range; slide_k: number; slide: number };
+    fg: { per_view: number; f: Range; side: Range; inner: number; sight_r: number; max_cut: number; gap: number; into: number; cloud_above: number; cloud_min_pitch_deg?: number; slide_up?: number; subject_clear?: number; cloud_w: Range; props: string[]; prop_h: Range; slide_k: number; slide: number };
     mid: { per_view: number; m: Range; lateral: number; house_share: number; house_scale: number; flora_scale: Range };
     far: { per_view: number; m: Range; lateral: number; recipes: string[]; near_r: number; near_scale?: Range; wide_reach: number; clear_frac: number; max_r: number };
   };
@@ -103,7 +104,7 @@ export function cutsSight<S extends Sightline>(c: THREE.Vector3, r: number, sigh
  * Travel diorama layers along a route (corridor = route samples in map units). camHeight(i) is the camera height
  * above the plane at corridor sample i (the fg clouds hang between the two, so they pass between lens and subject).
  */
-export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; y?: number }[], islands: { x: number; z: number }[][], isLand: (x: number, z: number) => boolean, region: RegionPal, camAt: (u: number) => { dist: number; pitchDeg: number; alt: number; fov: number }, lens: (Sightline & { dir: THREE.Vector3; fov: number; t: number; ta?: boolean })[], keepClear: { x: number; z: number }[] = [], tbCorridorLen = 3.0, d: DressDoc = DRESS): MapLayers {
+export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; y?: number }[], islands: { x: number; z: number }[][], isLand: (x: number, z: number) => boolean, region: RegionPal, camAt: (u: number) => { dist: number; pitchDeg: number; alt: number; fov: number }, lens: (Sightline & { dir: THREE.Vector3; fov: number; t: number; ta?: boolean; high?: boolean })[], keepClear: { x: number; z: number }[] = [], tbCorridorLen = 3.0, d: DressDoc = DRESS): MapLayers {
   const M = d.map;
   const fg = new THREE.Group(), far = new THREE.Group(), sea = new THREE.Group(), midClouds = new THREE.Group(), ridge = new THREE.Group(), sky = new THREE.Group();
   sky.name = "dress:sky";
@@ -129,7 +130,7 @@ export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; 
     const dtL = lens.length > 1 ? Math.max(1e-6, lens[1].t - lens[0].t) : 1;
     const lensAt = (t: number) => lens[Math.max(0, Math.min(lens.length - 1, Math.round((t - (lens[0]?.t ?? 0)) / dtL)))].pos.clone();
     // T-A clouds (fg + mid) as placed: the post-pass below caps how many the lens sees at once
-    const taClouds: { obj: THREE.Object3D; home: THREE.Vector3; lens0: THREE.Vector3; follow: number; group: THREE.Group }[] = [];
+    const taClouds: { keep: boolean; obj: THREE.Object3D; home: THREE.Vector3; lens0: THREE.Vector3; follow: number; group: THREE.Group; r: number }[] = [];
     let k = 0, last = -Infinity, lastPos: THREE.Vector3 | null = null;
     for (const L of lens) {
       const gapT = L.ta ? (M.fg.ta_every_s ?? 0.1) : M.fg.every_s * 1.8;
@@ -167,7 +168,7 @@ export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; 
         c.rotation.y = yaw0 + Math.sin(wt * 0.9 + ph) * 0.08;
       });
       fg.add(c);
-      if (L.ta) taClouds.push({ obj: c, home, lens0, follow, group: fg });
+      taClouds.push({ keep: !(L.high ?? L.ta), obj: c, home, lens0, follow, group: fg, r: new THREE.Box3().setFromObject(c).getBoundingSphere(new THREE.Sphere()).radius });
     }
     // mid_clouds: flanking outer-sea cloud tufts during high T-A view (leaves Java/Sumatra coastlines unobstructed, fills depth layers)
     if (M.mid_clouds) {
@@ -199,31 +200,55 @@ export function buildMapLayers(kit: PaperKit, corridor: { x: number; z: number; 
           c.rotation.y = yaw0 + Math.sin(wt * 0.7 + ph) * 0.06;
         });
         midClouds.add(c);
-        taClouds.push({ obj: c, home, lens0, follow, group: midClouds });
+        taClouds.push({ keep: false, obj: c, home, lens0, follow, group: midClouds, r: new THREE.Box3().setFromObject(c).getBoundingSphere(new THREE.Sphere()).radius });
       }
     }
-    // cap: the T-A lens never sees more than ta_max_in_view clouds at once, whatever the route's pace (a slow
-    // montage would otherwise stack them: still 2026-12-11, 10-27 clouds per frame). Greedy: drop the cloud that
-    // sits in the most over-cap frames until none is over.
+    // cap: the map lens (T-A and the climb) never sees more than ta_max_in_view clouds at once, whatever the route's
+    // pace (a slow montage would otherwise stack them: still 2026-12-11, 10-27 clouds per frame). A cloud counts when
+    // ANY of it is in frame (centre +- its radius in NDC: a wide edge cloud whose centre is outside still shows; that
+    // miss let 9-10 through, round A 2026-12-12). Greedy: drop the cloud that sits in the most over-cap frames,
+    // mid clouds first (the fg clouds are the high lens's foreground depth layer, B3), until none is over.
     const cap = M.fg.ta_max_in_view;
+    // depth band of a distance as a share of the lens -> subject distance (the probe's bins: config/paper_quality.json scene.depth_bins)
+    const edges: number[] = (qualityJson as { scene: { depth_bins: number[] } }).scene.depth_bins;
+    const depthBin = (r: number) => { const k = edges.findIndex((e) => r < e); return k < 0 ? edges.length : k; };
     if (cap) {
-      const cam = new THREE.PerspectiveCamera(30, 9 / 16, 0.1, 5000), v = new THREE.Vector3();
-      const samples = lens.filter((L, i) => L.ta && i % 3 === 0).map((L) => {
+      const cam = new THREE.PerspectiveCamera(30, 9 / 16, 0.1, 5000);
+      // only the high lens (T-A + the climb): low-flight fg clouds are that shot's foreground layer and stay
+      // which clouds the lens really sees: the probe's own ray grid (cols x rows over the frame) cast at the clouds
+      // in their drifted pose (a projected-centre / radius estimate over-counted and dropped needed clouds, round A)
+      const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), objs = taClouds.map((tc) => tc.obj);
+      const owner = new Map<THREE.Object3D, number>();
+      taClouds.forEach((tc, i) => tc.obj.traverse((o) => owner.set(o, i)));
+      const [gc, gr] = M.fg.ta_probe_grid ?? [18, 32];
+      const samples = lens.filter((L, i) => (L.high ?? L.ta) && i % 3 === 0).map((L) => {
         cam.fov = L.fov; cam.position.copy(L.pos); cam.lookAt(L.pos.clone().add(L.dir)); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-        const seen = new Set<number>();
-        taClouds.forEach((tc, i) => {
-          v.copy(tc.home).addScaledVector(L.pos.clone().sub(tc.lens0), tc.follow).project(cam);
-          if (v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05) seen.add(i);
-        });
-        return seen;
+        const seen = new Set<number>(), bin = new Map<number, number>(), sd = Math.max(1e-3, L.pos.distanceTo(L.look));
+        taClouds.forEach((tc) => { tc.obj.position.copy(tc.home).addScaledVector(L.pos.clone().sub(tc.lens0), tc.follow); tc.obj.updateMatrixWorld(true); });
+        for (let cx = 0; cx < gc; cx++) for (let cy = 0; cy < gr; cy++) {
+          ndc.set(((cx + 0.5) / gc) * 2 - 1, ((cy + 0.5) / gr) * 2 - 1);
+          ray.setFromCamera(ndc, cam);
+          const h = ray.intersectObjects(objs.filter((o) => o.parent), true)[0];
+          if (!h) continue;
+          const i = owner.get(h.object);
+          if (i == null || seen.has(i)) continue;
+          seen.add(i); bin.set(i, depthBin(h.distance / sd));
+        }
+        return { seen, bin };
       });
+      taClouds.forEach((tc) => { tc.obj.position.copy(tc.home); tc.obj.updateMatrixWorld(true); });
       const gone = new Set<number>();
       for (;;) {
-        const over = samples.filter((sn) => [...sn].filter((i) => !gone.has(i)).length > cap);
+        const over = samples.filter((sn) => [...sn.seen].filter((i) => !gone.has(i)).length > cap);
         if (!over.length) break;
+        // a low-flight fg cloud (keep) is that shot's foreground: counted, never dropped. A cloud that is the last of its depth band in any sample stays (clouds are the high lens's F and m layers, B3)
+        const floor = M.fg.ta_min_in_view ?? 0;
+        const lastOfBand = (i: number) => samples.some((sn) => sn.seen.has(i) && ([...sn.seen].filter((j) => !gone.has(j)).length <= floor
+          || ((sn.bin.get(i) === 0 || sn.bin.get(i) === 2) && ![...sn.seen].some((j) => j !== i && !gone.has(j) && sn.bin.get(j) === sn.bin.get(i)))));   // clouds carry the F (0) and m (2) bands; s = the plane, f = the ground
         const tally = new Map<number, number>();
-        for (const sn of over) for (const i of sn) if (!gone.has(i)) tally.set(i, (tally.get(i) ?? 0) + 1);
-        // mid clouds go first: the fg clouds are the high lens's foreground depth layer (B3)
+        for (const sn of over) for (const i of sn.seen) if (!gone.has(i) && !taClouds[i].keep && !lastOfBand(i)) tally.set(i, (tally.get(i) ?? 0) + 1);
+        if (!tally.size) break;
+        // mid clouds go first, then the cloud in the most over-cap frames
         const isMid = (i: number) => (taClouds[i].group === fg ? 0 : 1);
         const worst = [...tally].sort((a, b) => isMid(b[0]) - isMid(a[0]) || b[1] - a[1] || b[0] - a[0])[0][0];
         gone.add(worst);
@@ -478,19 +503,19 @@ export function buildSetDressing(kit: PaperKit, region: string, pal: RegionPal, 
       // a paper cloud only hangs in a view that looks DOWN on the stage: in a low, near-level view the point is at the
       // riders' height and the cloud would sit on the grass in front of them (still f567, 2026-12-11, B11)
       // (a level view gets a ground prop at the frame edge instead)
-      if (p.y > S.fg.cloud_above && pitch >= THREE.MathUtils.degToRad(S.fg.cloud_min_pitch_deg ?? 0)) {
+      // the cloud's path (home, then slid / risen once its view has passed) must leave the riders' box clear at every
+      // later moment (journey f540-570 cover 22 %, round A 2026-12-12); if not, the slot takes a ground prop instead
+      const homeC = p.clone(), dirC = right.clone().multiplyScalar(Math.sign(side) || 1), kv = v.k;
+      const posAt = (k: number) => { const u = Math.max(0, Math.min(1, (k - kv) / S.fg.slide_k)), d = u * u * S.fg.slide * halfW(f * D) * 2; return homeC.clone().addScaledVector(dirC, d).setY(homeC.y + d * (S.fg.slide_up ?? 0)); };
+      const cloudClear = () => sight3d.filter((s3) => cutsSight(posAt(s3.k), wf * halfW(f * D) * S.fg.sight_r + (S.fg.subject_clear ?? 0), [s3])).length <= S.fg.max_cut;
+      if (p.y > S.fg.cloud_above && pitch >= THREE.MathUtils.degToRad(S.fg.cloud_min_pitch_deg ?? 0) && cloudClear()) {
         const c = cloud(kit, "awan", 300 + out.length, pal, wf * halfW(f * D) * 2);
         c.position.copy(p);
         c.rotation.y = Math.atan2(g.x, g.z) + (R() - 0.5) * 0.4;
         liftCloudMat(c);
-        // never across a sightline of the descent before this view has passed (it slides away afterwards)
-        // never across a sightline of the descent before this view has passed (it slides away afterwards), except
-        // max_cut brief wipes, as a foreground prop
-        if (sight3d.filter((s3) => s3.k <= v.k + S.fg.slide_k && cutsSight(p, wf * halfW(f * D) * S.fg.sight_r, [s3])).length > S.fg.max_cut) continue;
-        const home = p.clone(), dir = right.clone().multiplyScalar(Math.sign(side) || 1), kv = v.k;
         const piece: SetDressPiece = { obj: c, x: p.x, z: p.z, r: 0, layer: "cloud" };
         // once this view has passed, the cloud slides out sideways (a paper cloud pulled off stage, never a pop)
-        piece.drift = (k) => { const u = Math.max(0, Math.min(1, (k - kv) / S.fg.slide_k)), d = u * u * S.fg.slide * halfW(f * D) * 2; c.position.copy(home).addScaledVector(dir, d); c.position.y += d * (S.fg.slide_up ?? 0); };
+        piece.drift = (k) => { c.position.copy(posAt(k)); };
         out.push(piece);
       } else if (free(p.x, p.z, 0.1, S.fg.gap) && sight3d.every((sl) => Math.hypot(sl.look.x - p.x, sl.look.z - p.z) > 0.9 || sl.look.y > 1.6)) {
         // (low props: the glide lane only matters where the plane is low over them — its touchdown run)

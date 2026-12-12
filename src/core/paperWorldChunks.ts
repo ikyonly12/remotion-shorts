@@ -18,7 +18,7 @@ import * as THREE from "three";
 import type { PaperKit } from "./paperWorld";
 import { DRESS, pickMapRecipe, type DressDoc } from "./paperDressing";
 import { instanceRecipe } from "./paperRecipe";
-import { INK_FULL, LAYER, PAPER_MAP, easeOutBack, footprintInk, pointInPoly, project, regionAt, riseProgress, unproject, vnoise, type InkState, type PaperMapDoc, type ScatterPiece } from "./paperMap";
+import { INK_FULL, LAYER, PAPER_MAP, easeOutBack, pickRoof, roofMixOf, footprintInk, pointInPoly, project, regionAt, riseProgress, unproject, vnoise, type InkState, type PaperMapDoc, type ScatterPiece } from "./paperMap";
 import { stepped } from "./paperMotion";
 
 export type ChunkCfg = {
@@ -28,7 +28,7 @@ export type ChunkCfg = {
   lod: { full: number; thin: number; min: number; keep_far: number; fade: number };   // per-piece thinning by on-screen size
   pool_min: number;             // first capacity of a pool (grows x2)
 };
-export type ChunkPiece = ScatterPiece & { keep: number; chunk: string };
+export type ChunkPiece = ScatterPiece & { keep: number; chunk: string; roof?: number };
 export type ChunkFrame = { chunks: number; instances: number; pools: number };
 export type ChunkWorld = {
   root: THREE.Group;
@@ -106,7 +106,7 @@ export function createChunkWorld(kit: PaperKit, opts: { ink: InkState; duration:
       const riseT0 = riseTime(foot);
       if (riseT0 === Infinity) continue;
       const region = regionAt(unproject({ x, z }, m), m)?.id ?? "default";
-      out.push({ kind, ...foot, yaw: h(4) * Math.PI * 2, s, riseT0, recipe: pickMapRecipe(kind === "house" ? "houses" : "flora", region, h(6), d), region, keep: h(7), chunk: key });
+      out.push({ kind, ...foot, yaw: h(4) * Math.PI * 2, s, riseT0, recipe: pickMapRecipe(kind === "house" ? "houses" : "flora", region, h(6), d), region, keep: h(7), chunk: key, roof: kind === "house" ? pickRoof(roofMixOf(m.regions.find((x) => x.id === region) ?? m.regions[0], m), h(8)) : 0 });
     }
     cache.set(key, out);
     return out;
@@ -144,13 +144,15 @@ export function createChunkWorld(kit: PaperKit, opts: { ink: InkState; duration:
   type Pool = { inst: ReturnType<typeof instanceRecipe>; k: number; recipe: string; region: string };
   const pools = new Map<string, Pool>();
   const pool = (p: ChunkPiece, need: number): Pool => {
-    const key = `${p.recipe}|${p.region}`;
+    const key = `${p.recipe}|${p.region}|${p.roof ?? 0}`;
     let q = pools.get(key);
     if (!q || q.inst.capacity < need) {
       if (q) root.remove(q.inst.root);
       let cap = q ? q.inst.capacity : C.pool_min;
       while (cap < need) cap *= 2;
-      const pal = (m.regions.find((x) => x.id === p.region) ?? m.regions[0]).palette;
+      const rg = m.regions.find((x) => x.id === p.region) ?? m.regions[0];
+      // B17: the house's roof material from the region's roof mix (one pool per recipe x region x roof)
+      const pal = { ...rg.palette, roof: roofMixOf(rg, m)[p.roof ?? 0]?.roof ?? rg.palette.roof };
       const inst = instanceRecipe(kit, p.recipe!, 0, { seed: 3, region: pal, capacity: cap });
       inst.root.name = `pool:${key}`;
       q = { inst, k: DM.units_per_m * (p.kind === "tree" ? DM.flora_scale : 1), recipe: p.recipe!, region: p.region! };
@@ -172,7 +174,7 @@ export function createChunkWorld(kit: PaperKit, opts: { ink: InkState; duration:
       for (const p of chunk(cx, cz)) {
         const lod = lodKeep(C, screenFrac(pieceSize(p), Math.hypot(p.x - cam.position.x, landY - cam.position.y, p.z - cam.position.z), tanH), p.keep);
         if (lod <= 0) continue;
-        const pk = `${p.recipe}|${p.region}`;
+        const pk = `${p.recipe}|${p.region}|${p.roof ?? 0}`;
         if (!per.has(pk)) per.set(pk, []);
         per.get(pk)!.push({ p, lod });
       }

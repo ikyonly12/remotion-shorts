@@ -654,7 +654,7 @@ export function createTravelWorld(look: PaperLook, plan: TravelPlan, m: PaperMap
   const camSamples = Array.from({ length: Math.max(2, Math.ceil(plan.mapS * TRAVEL.fps)) }, (_, i) => {
     const t = (i / TRAVEL.fps), cp = plan.camera(Math.min(plan.mapS - 1e-3, t));
     const pl = plan.plane(Math.min(plan.mapS - 1e-3, t));
-    return { t, u: plan.progress(t), dist: cp.dist, pitchDeg: cp.pitchDeg, alt: pl.pos.y, fov: cp.fov, pos: cp.pos, look: pl.pos.clone(), dir: cp.look.clone().sub(cp.pos), ta: cp.ground > cp.dist * 2.5 };
+    return { t, u: plan.progress(t), dist: cp.dist, pitchDeg: cp.pitchDeg, alt: pl.pos.y, fov: cp.fov, pos: cp.pos, look: pl.pos.clone(), dir: cp.look.clone().sub(cp.pos), ta: cp.ground > cp.dist * 2.5, high: cp.ground > cp.dist * 2.5 || cp.alt01 > 0.15 };
   });
   const camAtU = (u: number) => camSamples.reduce((b, c) => (Math.abs(c.u - u) < Math.abs(b.u - u) ? c : b));
   const layers = buildMapLayers(kit, plan.corridor, islandPolys, (x, z) => onLand(unproject({ x, z }, m), m), regionById(plan.toRegion, m).palette,
