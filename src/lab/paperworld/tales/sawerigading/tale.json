@@ -353,7 +353,7 @@
     {
       "id": 2,
       "name": "saudari_kembar",
-      "mood": "magis",
+      "mood": "tenang_pagi",
       "place": "pesisir_luwu",
       "mode": "tale",
       "camera": {
@@ -543,31 +543,31 @@
     {
       "id": 4,
       "name": "tebang_pohon",
-      "mood": "bahaya",
+      "mood": "heroik",
       "place": "pesisir_luwu",
       "mode": "tale",
       "camera": {
         "from": {
           "pos": [
-            0.8,
             1.2,
-            1.5
+            1.2,
+            1.0
           ],
           "look": [
-            -1.6,
-            1.4,
+            -1.8,
+            1.6,
             -12
           ]
         },
         "to": {
           "pos": [
-            0.6,
+            1.0,
             1.15,
-            0.9
+            0.4
           ],
           "look": [
-            -1.6,
-            1.5,
+            -1.8,
+            1.6,
             -12
           ]
         }
@@ -576,44 +576,44 @@
         {
           "who": "kirana",
           "pos": [
-            -0.46,
+            -0.26,
             0,
-            -2.34
+            -2.77
           ],
-          "yaw": -2.966,
+          "yaw": -2.915,
           "action": "lean_look",
           "layer": "front"
         },
         {
           "who": "bangau",
           "pos": [
-            0.58,
+            0.75,
             0,
-            -2.93
+            -3.41
           ],
-          "yaw": -2.766,
+          "yaw": -2.715,
           "action": "idle",
           "layer": "front"
         },
         {
           "who": "kancil",
           "pos": [
-            0.53,
+            0.74,
             0,
-            -2.11
+            -2.59
           ],
-          "yaw": -2.866,
+          "yaw": -2.815,
           "action": "idle",
           "layer": "front"
         },
         {
           "who": "sawerigading",
           "pos": [
-            -0.29,
+            -0.41,
             0,
-            -6.1
+            -6.43
           ],
-          "yaw": 4.0,
+          "yaw": 1.2,
           "action": "point",
           "layer": "mid"
         }
@@ -835,21 +835,6 @@
         0.4
       ],
       "seed": 911
-    },
-    {
-      "recipe": "batu",
-      "area": [
-        -3,
-        3,
-        -7,
-        -1
-      ],
-      "count": 5,
-      "scale": [
-        0.12,
-        0.25
-      ],
-      "seed": 912
     },
     {
       "recipe": "padi",

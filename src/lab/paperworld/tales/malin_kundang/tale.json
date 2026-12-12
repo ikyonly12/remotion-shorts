@@ -257,6 +257,17 @@
       "yaw": 0.3,
       "scale": 0.4,
       "seed": 84
+    },
+    {
+      "recipe": "jukung",
+      "pos": [
+        -1.6,
+        0,
+        -1.2
+      ],
+      "yaw": 2.2,
+      "scale": 0.35,
+      "seed": 52
     }
   ],
   "cast": {
@@ -384,7 +395,7 @@
           ],
           "look": [
             -0.1,
-            1.0,
+            1.3,
             -6
           ]
         },
@@ -396,7 +407,7 @@
           ],
           "look": [
             -0.1,
-            1.0,
+            1.3,
             -6
           ]
         }
@@ -659,7 +670,7 @@
     {
       "id": 5,
       "name": "doa_ibu",
-      "mood": "bahaya",
+      "mood": "badai",
       "place": "pantai_air_manis",
       "mode": "tale",
       "camera": {
@@ -867,21 +878,6 @@
   ],
   "scatter": [
     {
-      "recipe": "batu",
-      "area": [
-        -3.5,
-        3.5,
-        -9,
-        -1
-      ],
-      "count": 9,
-      "scale": [
-        0.12,
-        0.3
-      ],
-      "seed": 901
-    },
-    {
       "recipe": "ombak",
       "area": [
         -5,
@@ -912,36 +908,6 @@
       "seed": 903
     },
     {
-      "recipe": "batu",
-      "area": [
-        -1.2,
-        1.2,
-        -1,
-        3
-      ],
-      "count": 6,
-      "scale": [
-        0.08,
-        0.18
-      ],
-      "seed": 904
-    },
-    {
-      "recipe": "batu",
-      "area": [
-        -2.2,
-        0.4,
-        -4.5,
-        -2
-      ],
-      "count": 4,
-      "scale": [
-        0.15,
-        0.3
-      ],
-      "seed": 905
-    },
-    {
       "recipe": "pisang",
       "area": [
         -2.6,
@@ -957,19 +923,19 @@
       "seed": 906
     },
     {
-      "recipe": "batu",
+      "recipe": "kelapa",
       "area": [
-        -1.5,
-        1.5,
-        0,
+        -2.5,
+        2.5,
+        -5,
         2.5
       ],
-      "count": 4,
+      "count": 8,
       "scale": [
-        0.15,
-        0.25
+        0.12,
+        0.2
       ],
-      "seed": 907
+      "seed": 921
     }
   ]
 }

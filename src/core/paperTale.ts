@@ -45,7 +45,11 @@ export type TaleDoc = {
   /** the tale's own characters (role "tale"): name tag text */
   cast: Record<string, { card: string; sub: string }>;
   shots: TaleShot[];
+  /** lens blur on the tale stage (x look.dof.c_inf): the trio in front stays readable (Nicomeetssiren: hosts sharp;
+   * a blurred front read as 63 % empty tiles on run 48966834046). default TALE_DOF_SCALE */
+  dof_scale?: number;
 };
+export const TALE_DOF_SCALE = 0.35;
 export type TaleIssue = { code: string; msg: string; frame?: number };
 
 const lerp3 = (a: V3, b: V3, u: number) => new THREE.Vector3(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u);
@@ -64,10 +68,17 @@ export function checkTale(t: TaleDoc): TaleIssue[] {
     else if (def.role !== "tale") add("TALE_CAST_UNKNOWN", `"${id}" has role "${def.role}", a tale character has role "tale"`);
   }
   for (const s of t.set ?? []) if (!RECIPES.recipes[s.recipe]) add("TALE_SET_SCHEMA", `set piece recipe "${s.recipe}" is unknown — FIX: one of config/paper_recipes.json`);
+  // stacked-sheet rocks / buildings shrunk below a third read as stepped pyramids (stills run 48966834046)
+  for (const s of [...(t.set ?? []).map((x) => ({ recipe: x.recipe, lo: x.scale ?? 1 })), ...(t.scatter ?? []).map((x) => ({ recipe: x.recipe, lo: x.scale[0] }))]) {
+    const kind = (RECIPES.recipes[s.recipe] as { kind?: string } | undefined)?.kind;
+    if ((kind === "rock" || kind === "architecture") && s.lo < 0.35) add("TALE_SCATTER_MISREAD", `${s.recipe} (${kind}) at scale ${s.lo} < 0.35 reads as a stepped pyramid — FIX: a bigger piece or a flora / vehicle prop`);
+  }
   if ((t.set ?? []).filter((s) => s.sig).length < 2) add("TALE_SET_SIGNATURE_MISSING", "fewer than 2 story signatures in the set (sig) — FIX: mark the objects only THIS tale has (its ship, its rock, its house)");
   const seen = new Set<string>();
   t.shots.forEach((s, i) => {
     const f0 = i * t.segment_frames;
+    const air = (MOODS.moods[s.mood] as { atmos?: Record<string, number> } | undefined)?.atmos ?? {};
+    if (air.smoke && !t.set.some((x) => x.recipe === "api_unggun")) add("TALE_AIR_MISFIT", `shot ${s.id}: mood "${s.mood}" fills the air with smoke curls but the set has no fire — FIX: a mood without smoke, or the fire the smoke comes from`, f0);
     if (!MOODS.moods[s.mood]) add("TALE_SCHEMA", `shot ${s.id}: mood "${s.mood}" — FIX: one of ${Object.keys(MOODS.moods).join(", ")}`, f0);
     if (!t.places[s.place]) add("TALE_SCHEMA", `shot ${s.id}: place "${s.place}" is not in places`, f0);
     const ids = s.cast.map((c) => c.who);
@@ -128,7 +139,7 @@ export function checkTaleVariety(tales: Record<string, TaleDoc>): TaleIssue[] {
 // ------------------------------------------------------------------ world
 export type TaleWorld = {
   root: THREE.Group;
-  update: (frame: number, cam: THREE.PerspectiveCamera) => { focus: number; flash: number; night: boolean; flashColor?: string; mood?: { exposure_mul: number; sat_mul: number; tint: number[]; contrast: number; vignette: number; lift_mul?: number } };
+  update: (frame: number, cam: THREE.PerspectiveCamera) => { focus: number; dofScale?: number; flash: number; night: boolean; flashColor?: string; mood?: { exposure_mul: number; sat_mul: number; tint: number[]; contrast: number; vignette: number; lift_mul?: number } };
   /** for the gates: who / which card / which signature is what */
   actors: Record<string, Character>; cards: Record<string, THREE.Object3D>; sigs: Record<string, THREE.Object3D>;
   shotAt: (frame: number) => { i: number; u: number };
@@ -310,7 +321,7 @@ export function createTaleWorld(look: PaperLook, tale: TaleDoc, kitIn?: PaperKit
       const d = rawFrame - im.frame;
       if (d >= 0 && d < (im.hold ?? 3) + 4) { const f = 0.55 * (im.strength ?? 1) * (1 - Math.max(0, d - (im.hold ?? 3)) / 4); if (f > flash) { flash = f; flashColor = PAL.tale.impact_flash; } }
     }
-    return { focus, flash, night: false, flashColor, mood: { ...mood.grade } };
+    return { focus, dofScale: tale.dof_scale ?? TALE_DOF_SCALE, flash, night: false, flashColor, mood: { ...mood.grade } };
   };
   return { root, update, actors, cards, sigs, shotAt, dispose: () => { if (!kitIn) kit.dispose(); } };
 }
@@ -369,7 +380,9 @@ export function probeTale(world: TaleWorld, tale: TaleDoc, bands: TaleBands = TA
     }
     // the lens follows the words
     if (speaker && mode === "tale") {
-      const b = ndcBox(world.actors[speaker].root, cam), h = (Math.min(1, b.y1) - Math.max(-1, b.y0)) / 2, cx = (b.x0 + b.x1) / 2;
+      const sa = world.actors[speaker], b = ndcBox(sa.root, cam), h = (Math.min(1, b.y1) - Math.max(-1, b.y0)) / 2, cx = (b.x0 + b.x1) / 2;
+      const sf = new THREE.Vector3(Math.sin(sa.root.rotation.y), 0, Math.cos(sa.root.rotation.y)).dot(camPos.clone().sub(sa.root.position).setY(0).normalize());
+      if (sf < 0) add("TALE_CAMERA_OFF_SPEAKER", `${shot.id}:${speaker}:back`, `shot ${shot.id} f${f}: ${speaker} speaks with the back to the lens (facing ${sf.toFixed(2)}): the words have no face — FIX: a lens on the speaker's front / profile side (they still never face the trio)`, f);
       if (b.behind || h < bands.mid_min_h || Math.abs(cx) > 0.6) add("TALE_CAMERA_OFF_SPEAKER", `${shot.id}:${speaker}`, `shot ${shot.id} f${f}: ${speaker} speaks but the lens is not on them (${(h * 100).toFixed(0)} % tall, x ${cx.toFixed(2)}) — FIX: the speaking tale actor near the frame centre, >= ${bands.mid_min_h * 100} % tall`, f);
     }
     if (speaker && mode === "witness") {

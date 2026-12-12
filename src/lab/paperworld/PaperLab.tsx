@@ -50,7 +50,7 @@ const lerp3 = (a: number[], b: number[], u: number) => new THREE.Vector3(a[0] + 
 export type World = {
   root: THREE.Group;
   /** mood: grade numbers of the current mood (src/core/paperMood.ts); flashColor: lightning is cold, impacts warm */
-  update: (frame: number, cam: THREE.PerspectiveCamera) => { focus: number; flash: number; night: boolean; flashColor?: string; mood?: { exposure_mul: number; sat_mul: number; tint: number[]; contrast: number; vignette: number; lift_mul?: number } };
+  update: (frame: number, cam: THREE.PerspectiveCamera) => { focus: number; dofScale?: number; flash: number; night: boolean; flashColor?: string; mood?: { exposure_mul: number; sat_mul: number; tint: number[]; contrast: number; vignette: number; lift_mul?: number } };
   dispose: () => void;
 };
 
@@ -438,7 +438,7 @@ const Inner: React.FC<{ look: PaperLook; fixture: string; palette: string }> = (
   }, 1);
   const r = world.update(frame, camera as THREE.PerspectiveCamera);
   fx.lens.focus = r.focus;
-  fx.lens.cInf = look.dof.c_inf;
+  fx.lens.cInf = look.dof.c_inf * (r.dofScale ?? 1);
   fx.grade.flash = r.flash;
   fx.grade.flashColor = r.flashColor ?? "#fff2db";
   if (r.mood) fx.grade.applyMood(look, r.night, r.mood);
