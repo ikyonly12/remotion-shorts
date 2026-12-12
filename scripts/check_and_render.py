@@ -1014,7 +1014,7 @@ def lab_static_gates(cfg: dict, user_override: str | None = None) -> None:
     paper_mood_sound_gates(cfg)
 
 
-def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames: str | None, user_override: str | None = None) -> None:
+def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames: str | None, user_override: str | None = None, comp: str | None = None) -> None:
     cfg = lab_config(lab)
     lab_static_gates(cfg, user_override)
     if sweep and not os.path.exists(sweep):
@@ -1032,7 +1032,7 @@ def lab_stills(lab: str, sweep: str | None, scale: str, ref: str | None, frames:
     frames_arg = frames or sweep_frames or ",".join(str(p["frame"]) for p in cfg["probes"])
     t0 = time.time()
     run_id = trigger_and_wait_workflow("render-stills.yml", {
-        "comp": cfg["comp"], "frames": frames_arg, "scale": scale, "sweep": (sweep or "").replace("\\", "/"),
+        "comp": comp or cfg["comp"], "frames": frames_arg, "scale": scale, "sweep": (sweep or "").replace("\\", "/"),
     }, poll_sec=10, ref=ref)
     out_dir = os.path.join("out", "lab", lab, run_id)
     stills = os.path.join(out_dir, "stills")
@@ -1190,7 +1190,7 @@ def main():
         if not args.lab:
             ap.error("--lab is required for --stage lab-stills|clip")
         if args.stage == "lab-stills":
-            lab_stills(args.lab, args.sweep, args.scale, args.ref, args.frames, args.user_override)
+            lab_stills(args.lab, args.sweep, args.scale, args.ref, args.frames, args.user_override, args.comp)
         else:
             lab_clip(args.lab, args.frame_start, args.frame_end, args.ref, args.scale, args.comp, args.user_override)
         return
