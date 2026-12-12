@@ -161,6 +161,9 @@ export function createOrangAsingDiDapurEmakWorld(): StoryWorld {
   }
   const atapDepan = boxMesh(7.4, 0.07, 1.1, roof, "atap_depan");
   atapDepan.position.set(0, 2.85, 1.95); atapDepan.rotation.x = 0.28; set.add(atapDepan);
+  // Plafon interior dapur+kamar y3,04 (user 2026-12-12: interior wajib atap/plafon)
+  const plafon = boxMesh(7.2, 0.12, 3.2, plasterMat("plafon", "#e8e0cc"), "plafon_dapur");
+  plafon.position.set(0, 3.1, -0.1); set.add(plafon);
   // Tiang muka terbuka tepi luar x+-3,3 z1,6 (corridor wajah jauh)
   for (const sx of [-1, 1]) {
     const tiang = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 2.6, 10), woodMat(`tiang${sx}`, "#7a5a3a", "#4a3018"));

@@ -158,6 +158,9 @@ export function createListrikRuangJahitMatiWorld(): StoryWorld {
     const balok = boxMesh(6.8, 0.12, 0.14, woodMat(`balok${i}`, "#5d4126", "#382612"), "balok_plafon");
     balok.position.set(0, 2.95, -1.4 + i * 1.0); set.add(balok);
   }
+  // Plafon interior ruang jahit di atas balok y3,04 (user 2026-12-12)
+  const plafon = boxMesh(6.8, 0.12, 3.7, plasterMat("plafon", "#ddd2b8"), "plafon_ruang_jahit");
+  plafon.position.set(0, 3.1, 0.05); set.add(plafon);
   // Lampu gantung ruang jahit MATI (bohlam gelap, kabel dari balok)
   const lampuMati = new THREE.Group(); lampuMati.name = "lampu_ruang_jahit_mati";
   const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.55, 6), clothMat("kabel_lampu", "#2a2a2a", "#1a1a1a"));

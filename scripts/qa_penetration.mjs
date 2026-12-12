@@ -77,7 +77,11 @@ const SU = 0.00216;
 // ---------------------------------------------------------------------------
 export const boxSize = (b) => [b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]];
 export const boxVol = (b) => { const s = boxSize(b); return Math.max(0, s[0]) * Math.max(0, s[1]) * Math.max(0, s[2]); };
-export const isGroundSlab = (b) => { const s = boxSize(b); return s[1] <= 0.35 && s[0] >= 1.2 && s[2] >= 1.2 && s[0] * s[2] >= 2.5; };
+// A ground slab is a wide thin box AT ground level. The max-y bound matters:
+// a ceiling/plafon (wide thin box at y~3.1, added Ep5-8 rumah-emak after the
+// Ep2 no-roof defect) otherwise reads as the floor and every actor "sinks"
+// 3.16 m into it (false PEN_GROUND flood, 2026-12-12).
+export const isGroundSlab = (b) => { const s = boxSize(b); return s[1] <= 0.35 && s[0] >= 1.2 && s[2] >= 1.2 && s[0] * s[2] >= 2.5 && b.max[1] <= 0.5; };
 
 export function overlapDepths(a, b) {
   return [0, 1, 2].map((i) => Math.min(a.max[i], b.max[i]) - Math.max(a.min[i], b.min[i]));
@@ -210,6 +214,13 @@ export function runSelfTest(log = console.log) {
   const teras = box("teras_musala", [1, 0, -14], [8, 0.12, -11], "musala");
   const sunk = groundViolation(0, supportTopAt([teras], 2.2, -12.5));
   expect("Ep1 aktor tenggelam 0.12 di teras -> PEN_GROUND", sunk && Math.abs(sunk.amount - 0.12) < 1e-9, true);
+
+  // Plafon Ep5-8 rumah-emak: wide thin box at y=3.04..3.16 is a CEILING,
+  // never the floor slab (2026-12-12 false PEN_GROUND "sunk 3.16 m").
+  const plafon = box("plafon_posyandu", [-3.4, 3.04, -1.7], [3.4, 3.16, 1.5], "set");
+  expect("plafon y3.1 bukan ground slab -> PASS", isGroundSlab(plafon), false);
+  expect("aktor di bawah plafon tidak tenggelam -> PASS",
+    groundViolation(0, supportTopAt([plafon], 0, 0)), false);
 
   // Ep10 bench through the east wall by 0.65 m (ep9-ep10.md #20).
   const bangku = box("bangku_balai_timur", [3.95, 0.06, -9.8], [6.15, 0.54, -9.2], "bangku");

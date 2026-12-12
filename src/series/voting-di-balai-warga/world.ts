@@ -167,6 +167,9 @@ export function createVotingDiBalaiWargaWorld(): StoryWorld {
   }
   const atapDepan = boxMesh(7.4, 0.07, 1.2, roof, "atap_depan_balai");
   atapDepan.position.set(0, 2.9, 2.0); atapDepan.rotation.x = 0.26; balai.add(atapDepan);
+  // Plafon interior balai y3,04 (user 2026-12-12: interior wajib atap/plafon)
+  const plafon = boxMesh(7.2, 0.12, 3.4, plasterMat("plafon", "#e8e0cc"), "plafon_balai");
+  plafon.position.set(0, 3.1, 0); balai.add(plafon);
   // Tiang balai tepi luar x+-3,4 z1,8 luar corridor wajah
   for (const sx of [-1, 1]) {
     const tiang = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 2.8, 10), woodMat(`tiang_balai${sx}`, "#7a5a3a", "#4a3018"));
