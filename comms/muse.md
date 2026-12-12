@@ -6,6 +6,12 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-12 12:13 WIB — Season C bug prevention gates+core+lessons pushed
+
+- HEAD at writing: `fd2ef09`
+
+Commit e8242d0 merge fd2ef09. Audit code-only 210 temuan 10 ep + core 14 + kamera 14 shot. Gate baru qa_penetration/qa_story_v6/qa_material_map wired blocking ep baru, legacy Season C report-only tercatat; qa_scene_physics slug riil; shake/light/face enforce per-gate true; face_probe headless stub. Core: sunShafts throw, sunRays exterior opt-in, CC0 throw+rotY collider, held3D throw, far200+sky rescale, polygonOffset. Lessons L-MUS-057-061, playbook 2D. Replay penetration 13/13, Ep6 83/Ep10 178/Ep1 120 violations, tsc0. Residual jujur di workspace audit report. Stikman P0 jalan paralel koordinator lain.
+
 ## 2026-12-11 16:50 WIB — Ep6-10 season C DELIVERED 5/5
 
 - HEAD at writing: `b62feaf`
