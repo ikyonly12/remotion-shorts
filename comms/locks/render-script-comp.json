@@ -1,0 +1,10 @@
+{
+  "area": "render-script-comp",
+  "owner": "claude",
+  "paths": [
+    "scripts/check_and_render.py"
+  ],
+  "since": "2026-12-12T04:53:55Z",
+  "expires": "2026-12-14T04:53:55Z",
+  "note": "lab-stills --comp override (journey boards)"
+}
