@@ -1,0 +1,178 @@
+{
+ "default_voice": "id_male_doc",
+ "direction_version": 2,
+ "elevenlabs_model": "eleven_v3",
+ "lang": "id",
+ "lines": [
+  {
+   "emotion": "whisper_conspire",
+   "energy": 2,
+   "intent": "HOOK 0-2dtk Hendra letakkan amplop tebal di meja teras depan Laras, lembut tidak biasa",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "hendra",
+   "text": "[whispers] Ini uang pindah. Kontrakan setahun sudah aku carikan.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "authority",
+   "energy": 3,
+   "intent": "CELAH 1 Hendra tantangan ke penonton awal",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "hendra",
+   "text": "Ditawari kontrakan setahun, kamu ambil atau tidak?",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "curious",
+   "energy": 3,
+   "intent": "Laras bertanya sungguhan, tergoda",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "laras",
+   "text": "Kontrakan di mana, Mas? Jauh dari Emak?",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "explain_calm",
+   "energy": 3,
+   "intent": "Hendra membujuk tepat di luka Laras",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "hendra",
+   "text": "[sad] Dekat tempat jahit yang ramai. Kamu mulai hidupmu sendiri, Ras.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "sarcastic",
+   "energy": 3,
+   "intent": "Hendra menekan soal umur",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "hendra",
+   "text": "Umurmu dua puluh sembilan. Sampai kapan tinggal sama Emak?",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "rueful",
+   "energy": 3,
+   "intent": "CELAH 2 Laras dilema moral tengah, amplop sudah di meja",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "laras",
+   "text": "[sad] Hidupku sendiri itu yang mana: yang jauh dari Emak, atau yang di sini?",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "sarcastic",
+   "energy": 3,
+   "intent": "Hendra meremehkan sambil tersenyum, HP video call Nadia di tangan",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "hendra",
+   "text": "Di sini kamu tidak jadi apa-apa. Di sana kamu bisa nabung.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "rueful",
+   "energy": 3,
+   "intent": "Taruhan perawatan malam",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "laras",
+   "text": "[sad] Kalau aku pindah, siapa yang bangun jam dua pagi waktu Emak batuk?",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "tender_soft",
+   "energy": 3,
+   "intent": "Laras membela tanpa marah",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "laras",
+   "text": "Tabunganku dari permak memang kecil, Mas. Tapi Emak makan tiap hari.",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "cheerful_casual",
+   "energy": 3,
+   "intent": "KOMEDI Nadia via HP membocorkan ayahnya latihan",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "nadia",
+   "text": "Ayah latihan kalimat itu di mobil tiga kali, Tante. Yang ini paling bagus.",
+   "voice": "id_female_nadia"
+  },
+  {
+   "emotion": "angry",
+   "energy": 4,
+   "intent": "Hendra malu ketahuan latihan",
+   "model": "eleven_v3",
+   "pace": "fast",
+   "speaker": "hendra",
+   "text": "[angry] Nadia, matikan. Ini urusan orang dewasa.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "tender_soft",
+   "energy": 2,
+   "intent": "REVERSAL Emak memanggil dari lubang pintu riil, kebutuhan nyata",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "emak",
+   "text": "Ras… antar Emak ke kamar mandi. Tongkat Emak di sini.",
+   "voice": "id_female_emak"
+  },
+  {
+   "emotion": "authority",
+   "energy": 3,
+   "intent": "Amplop ditinggal di meja sebagai tekanan",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "hendra",
+   "text": "Amplop ini tidak aku bawa pulang, Ras. Pikirkan sampai besok.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "tender_soft",
+   "energy": 3,
+   "intent": "Laras langsung berbalik ke Emak, amplop ditinggal",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "laras",
+   "text": "Iya, Mak. Sebentar, aku pegangi. Jangan berdiri sendiri.",
+   "voice": "id_female_laras"
+  },
+  {
+   "emotion": "authority",
+   "energy": 4,
+   "intent": "Hendra memanggil Laras di ambang pintu",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "hendra",
+   "text": "Amplopnya kamu ambil dulu, Ras. Baru kita bicara lagi.",
+   "voice": "id_male"
+  },
+  {
+   "emotion": "neutral_narration",
+   "energy": 2,
+   "intent": "CELAH 3 narator fakta+celah terbuka akhir, tanpa deduksi",
+   "model": "eleven_v3",
+   "pace": "normal",
+   "speaker": "narrator",
+   "text": "Amplopnya belum diambil. Belum ditolak juga.",
+   "voice": "id_male_doc"
+  },
+  {
+   "emotion": "authority",
+   "energy": 3,
+   "intent": "CLIFFHANGER ancaman serangan berikut pelan",
+   "model": "eleven_v3",
+   "pace": "slow",
+   "speaker": "hendra",
+   "text": "Kalau kamu tidak mau dengar aku, keluarga besar yang akan bicara.",
+   "voice": "id_male"
+  }
+ ]
+}
