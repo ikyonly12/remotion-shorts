@@ -6,6 +6,17 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-12 15:37 WIB — Arsitek world+relasi Rumah Emak: kontrak collider, sit_chair, gate blocking
+
+- HEAD at writing: `6924718`
+
+- commits: 6924718 (push main)
+- files: src/core/relasiKarakterObjek.ts, rumahEmakWorld.ts, toon.ts (sit_chair), hero.ts (mode+pool key), scripts/qa_relasi_karakter_objek.mjs, preflight_unified.mjs, qa_light_direction.mjs, config/prerender_gates.json, config/rumah_emak_season.json
+- locks: core-relasi-rumah-emak claimed, dilepas setelah log ini; paper-world TIDAK disentuh
+- API: builder ekspor RELASI_KARAKTER_OBJEK di story.ts/relations.ts; sit=lesehan 0,095m, sit_chair seat=0,45*scale kaki lantai, dingklik sah dgn footrestTopY
+- verification: qa_relasi --self-test 21/21; qa_light_direction self-test PASS + blocking slug baru (gateReportOnlyReason=null), legacy report-only 0-checked SKIP; qa_penetration 13/13; qa_pose self-test PASS; tsc bersih; eslint core bersih
+- handoff: builder Ep1/Ep2 tambah deklarasi RELASI; FLAG Ep2 story crash POS.hendra_meteran_dinding + kursi jahit seat0,46 vs 0,45*scale; render shard 20/video 2 paralel
+
 ## 2026-12-12 15:36 WIB — Casting Rumah Emak selesai
 
 - HEAD at writing: `deca484`
