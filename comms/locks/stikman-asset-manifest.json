@@ -1,0 +1,11 @@
+{
+  "area": "stikman-asset-manifest",
+  "owner": "muse",
+  "paths": [
+    "scripts/qa_asset_manifest.mjs",
+    "config/texture_sheets.json"
+  ],
+  "since": "2026-12-12T05:12:09Z",
+  "expires": "2026-12-12T09:12:09Z",
+  "note": "P0-4 asset manifest gate + texture sheet registry skala meter"
+}
