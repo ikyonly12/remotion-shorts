@@ -6,6 +6,18 @@ breaking changes others must respect, verification run + exact result, what is l
 
 <!-- entries: newest first -->
 
+## 2026-12-12 12:18 WIB — META-4 wiring gate Stikman P0 ke preflight selesai+push e622cbb
+
+- HEAD at writing: `8ccba90`
+
+Commit e622cbb (2 file: scripts/preflight_unified.mjs +108/-3, config/prerender_gates.json), push origin/main, lock stikman-gate-wiring claimed 04f658f lalu RELEASED 8ccba90. check_and_render.py TIDAK disentuh (lock Claude render-script-comp); rater manual tidak masuk preflight.
+
+Wiring: qa_camera_grammar child --self-test = contract check core cameraGrammar 51 kontrol, BUKAN audit per-episode, BLOCKING semua slug. qa_caption_chunks child episode voice/words.json limit channel FORMAT.json+channels.json (cerita.kampung 3 kata/22 char, fallback 3/16), 0 kata s>=3 = SKIP fail-closed. qa_asset_manifest in-process default registry+inventaris (11 sheet, 70 models/59 sfx, 2 gaps legacy WARN; --strict BELUM wired sampai migrasi manifest). qa_edit_list in-process story.ts TANPA --warn-only. Caption/asset/edit: episode baru BLOCKING, 10 slug Season C + --legacy report-only tercatat raw exit; enforce=true ketiganya di prerender_gates.json. Gate file hilang = [GATE_MISSING] exit1; exit3 SKIP via VERIFY_NO_SKIP.
+
+Bukti: self-test 4/4 PASS (camera 51/51, caption 29/29, asset 14/14, edit PASS); unit gateReportOnlyReason legacy/new/--legacy sesuai di atas, captionLimits ep1 3/22 unknown 3/16; grep 4 gate ada di preflight+prerender (check_and_render nol, disengaja); preflight adi-dituduh-maling --no-contract 96,19s exit1 dari 9 gate blocking lama (checklist/prop_gated/text_checks/mystery/variety/occlusion/sightline/set_novelty/prop_readability) — stikman: camera PASS blocking 133ms, caption PASS report-only (70 chunk maxLen21 firstDisplay3,000s), asset PASS report-only, edit FAIL report-only 18 violations/21 warnings. Eslint preflight 27 vs baseline HEAD 23 (+4 console kelas pre-existing). tsc tidak dijalankan: tidak menyentuh TS.
+
+Sisa jujur: camera per-episode sampling belum ada (contract saja); caption cerita.kampung ter-gate 22 char sesuai channels.json bukan 16 (ubah channels.json kalau mau 16); asset --strict menunggu migrasi hash/authors/use/tile_m; edit-list episode baru wajib angleDeg/padFrames supaya tidak FAIL same-subject/PAD.
+
 ## 2026-12-12 12:17 WIB — 2026-12-12 P0-2 caption 1-3 kata SELESAI (Subtitles + qa_caption_chunks)
 
 - HEAD at writing: `00a93c7`
