@@ -32,3 +32,34 @@ Root belum dibangun; gate L15 ACTING_NO_VOCALIZATION (makelar v2
 energy4 tanpa tag) perlu keputusan koordinator; taxonomy carrier
 qa_story_v6 belum kenal bu_wati/emak. Render nanti shard 20 saja
 paralel Ep1 20+20.
+
+## Shot Synchronization Matrix
+
+| Shot | Time / Frames | Speaker & Spoken Words | Subject & Sightline Action | Mouths Closed Rule | Camera, Transition & DoF Target |
+|---|---|---|---|---|---|
+| S1 | f0–f61 | Hendra L1a | wide dapur meteran melintasi; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | cut opening; DoF cInf 7-10 |
+| S2 | f61–f123 | Hendra L1b | mcu Hendra perintah; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S3 | f123–f187 | Narator L2 | macro meteran/kardus kedua; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S4 | f187–f241 | Laras L3a | mcu Laras kompor sendok; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S5 | f241–f295 | Laras L3b | macro panci bubur; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S6 | f295–f356 | Emak L4a | mcu Emak kursi dapur; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S7 | f356–f417 | Emak L4b | medium Laras reaksi; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S8 | f417–f549 | Makelar L5 | mcu makelar meteran; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S9 | f549–f650 | Hendra L6 | mcu Hendra datar; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S10 | f650–f722 | Laras L7a | macro daster permak; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S11 | f722–f809 | Laras L7b | medium Laras; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S12 | f809–f927 | Laras L8 | cu Laras menahan; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S13 | f927–f1060 | Bu Wati L9 | mcu Bu Wati pintu celah; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S14 | f1060–f1121 | Hendra L10a | wide ambang kamar; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S15 | f1121–f1182 | Hendra L10b | mcu Hendra pintu; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S16 | f1182–f1289 | Laras L11a | mcu Laras halangi pintu; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S17 | f1289–f1376 | Laras L11b | cu makelar berhenti; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S18 | f1376–f1487 | Laras L12 | cu Laras minta maaf; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S19 | f1487–f1605 | Hendra L13 | mcu Hendra harga tanah; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S20 | f1605–f1669 | Emak L14a | medium Emak ukur balik; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S21 | f1669–f1722 | Emak L14b | macro meteran jahit; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S22 | f1722–f1810 | Makelar L15 | cu makelar kaget; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S23 | f1810–f1936 | Hendra L16 | medium Hendra janji; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S24 | f1936–f2066 | Emak L17 | mcu Emak celah pilihan; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S25 | f2066–f2166 | Narator L18a | wide kardus kedua; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |
+| S26 | f2166–f2232 | Narator L18b | medium kardus freeze; relasi relations.ts, aktor tidak terhalang | — (dash) non-pembicara mulut tertutup | dissolve 8/11f; DoF cInf 7-10 |

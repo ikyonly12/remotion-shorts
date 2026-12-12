@@ -127,7 +127,8 @@ const CAM_DIST: Record<Ep2Shot["size"], number> = {
 // Kamera provisional muka terbuka selatan (z>-1.6 ruang tengah),
 // roll 0. World builder mengganti preset cameraGrammar + creep
 // <=3,5%/dtk; posisi subjek tetap relations.ts.
-export function cameraFor(shotId: number, _frame: number): Cam {
+export function cameraFor(shotId: number, frame: number): Cam {
+  void frame;
   const shot = SHOTS.find((s) => s.id === shotId) ?? SHOTS[0];
   const look = SHOT_SUBJECT_AT[shot.id] ?? SUBJECT_AT[shot.subject ?? "laras"] ?? SUBJECT_AT.laras;
   const az = (shot.angleDeg * Math.PI) / 180;
@@ -139,3 +140,9 @@ export function cameraFor(shotId: number, _frame: number): Cam {
     roll: 0,
   };
 }
+
+import { DofStop } from "../../core/camera";
+export const DOF_STOPS: DofStop[] = SHOTS.map((s) => ({
+  f: s.a,
+  cInf: s.size === "macro" ? 7.0 : s.size === "wide" ? 10.0 : 9.0,
+}));
