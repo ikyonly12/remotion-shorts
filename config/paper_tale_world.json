@@ -531,5 +531,241 @@
     "blend_max": 56,
     "per_180": 34,
     "per_m": 2.5
+  },
+  "bridges": {
+    "_doc": "Scene bridges inside the seamless T-C (user 2026-12-12): a place change or a time skip is never a cut, it is a bridge declared on the shot it leads INTO (shot.bridge {kind, situation}). situations = the story need -> the bridges that fit it (story fitness) and whether the place must stay (same) / must change (change) / may (any). kinds = how a bridge is made from engine parts already there (camera lift / pitch / push / bulge / follow / look at the trio, sun turns, mood in the middle, atmosphere, a paper cover card fading or sweeping across the lens, dof in the middle); hidden_cut = the lens may jump while the cover hides it (1917-style). built false = named in the library, built when the first script needs it (gate [TALE_BRIDGE_UNBUILT]). Gates in checkTale: [TALE_BRIDGE_MISSING] [TALE_BRIDGE_UNKNOWN] [TALE_BRIDGE_UNFIT] [TALE_BRIDGE_SITUATION_MISMATCH] [TALE_BRIDGE_UNBUILT] [TALE_BRIDGE_REPEAT].",
+    "max_uses": 2,
+    "situations": {
+      "time_short": {
+        "place": "same",
+        "allow": [
+          "timelapse",
+          "weather",
+          "witness"
+        ]
+      },
+      "time_long": {
+        "place": "same",
+        "allow": [
+          "timelapse",
+          "seasons",
+          "wayang",
+          "sepia"
+        ]
+      },
+      "place_near": {
+        "place": "change",
+        "allow": [
+          "crane",
+          "follow",
+          "stage_slide",
+          "witness",
+          "occluder"
+        ]
+      },
+      "place_far": {
+        "place": "change",
+        "allow": [
+          "occluder",
+          "water",
+          "mini_map",
+          "fire_light"
+        ]
+      },
+      "journey": {
+        "place": "change",
+        "allow": [
+          "treadmill",
+          "mini_map",
+          "crane"
+        ]
+      },
+      "flashback": {
+        "place": "any",
+        "allow": [
+          "book_dive",
+          "sepia",
+          "water"
+        ]
+      },
+      "dream": {
+        "place": "any",
+        "allow": [
+          "stage_fold",
+          "fire_light",
+          "water"
+        ]
+      },
+      "meanwhile": {
+        "place": "change",
+        "allow": [
+          "split_panels",
+          "occluder",
+          "witness"
+        ]
+      },
+      "montage": {
+        "place": "any",
+        "allow": [
+          "scroll_montage",
+          "wayang"
+        ]
+      },
+      "act_break": {
+        "place": "any",
+        "allow": [
+          "stage_fold",
+          "wayang",
+          "fire_light"
+        ]
+      },
+      "shape_match": {
+        "place": "any",
+        "allow": [
+          "match_move"
+        ]
+      }
+    },
+    "kinds": {
+      "timelapse": {
+        "built": true,
+        "frames": 64,
+        "sun_turns": 1,
+        "mood_mid": "misteri_malam",
+        "mood_mid_w": 0.65
+      },
+      "weather": {
+        "built": true,
+        "frames": 52,
+        "atmos": {
+          "rain": 1,
+          "mist_low": 0.6
+        },
+        "mood_mid": "badai",
+        "mood_mid_w": 0.8
+      },
+      "seasons": {
+        "built": true,
+        "frames": 64,
+        "atmos": {
+          "leaves": 1,
+          "petals": 0.6
+        },
+        "sun_turns": 0.5
+      },
+      "wayang": {
+        "built": true,
+        "frames": 60,
+        "mood_mid": "wayang",
+        "mood_mid_w": 1,
+        "atmos": {
+          "kelir": 1
+        }
+      },
+      "sepia": {
+        "built": true,
+        "frames": 52,
+        "mood_mid": "duka",
+        "mood_mid_w": 0.5,
+        "cover": {
+          "mode": "fade",
+          "colour": "#b8946a",
+          "peak": 0.55,
+          "width": 0.35
+        }
+      },
+      "crane": {
+        "built": true,
+        "frames": 64,
+        "lift": 5,
+        "bulge": 0.1,
+        "pitch_mid_deg": -30
+      },
+      "follow": {
+        "built": true,
+        "frames": 52,
+        "follow": true,
+        "lift": 0.2
+      },
+      "witness": {
+        "built": true,
+        "frames": 52,
+        "look_trio": true,
+        "dof_mid": 4
+      },
+      "occluder": {
+        "built": true,
+        "frames": 40,
+        "push": 0.5,
+        "hidden_cut": true,
+        "cover": {
+          "mode": "sweep",
+          "colour": "#e8dcc4",
+          "peak": 1,
+          "width": 0.3
+        }
+      },
+      "water": {
+        "built": true,
+        "frames": 52,
+        "push": 0.4,
+        "pitch_mid_deg": -55,
+        "hidden_cut": true,
+        "cover": {
+          "mode": "fade",
+          "colour": "#2f6f8a",
+          "peak": 1,
+          "width": 0.2
+        }
+      },
+      "fire_light": {
+        "built": true,
+        "frames": 44,
+        "push": 0.7,
+        "hidden_cut": true,
+        "cover": {
+          "mode": "fade",
+          "colour": "#ffcf7a",
+          "peak": 1,
+          "width": 0.2
+        },
+        "atmos": {
+          "embers": 1
+        }
+      },
+      "match_move": {
+        "built": true,
+        "frames": 44,
+        "push": 0.85,
+        "hidden_cut": true,
+        "cover": {
+          "mode": "fade",
+          "colour": "#d9c7a5",
+          "peak": 1,
+          "width": 0.16
+        }
+      },
+      "stage_slide": {
+        "built": false
+      },
+      "treadmill": {
+        "built": false
+      },
+      "mini_map": {
+        "built": false
+      },
+      "book_dive": {
+        "built": false
+      },
+      "stage_fold": {
+        "built": false
+      },
+      "split_panels": {
+        "built": false
+      },
+      "scroll_montage": {
+        "built": false
+      }
+    }
   }
 }

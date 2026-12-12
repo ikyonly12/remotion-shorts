@@ -615,6 +615,10 @@
           ]
         }
       },
+      "bridge": {
+        "kind": "weather",
+        "situation": "time_short"
+      },
       "cast": [
         {
           "who": "kirana",

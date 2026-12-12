@@ -35,6 +35,12 @@ export type TaleBiome = {
   horizon: Ring[];
   ambience: { gulls?: number; foam?: boolean; sway?: number; dragonflies?: number };
 };
+/** how a scene bridge is made from engine parts (config/paper_tale_world.json bridges.kinds) */
+export type TaleBridgeKind = {
+  built: boolean; frames?: number; lift?: number; bulge?: number; pitch_mid_deg?: number; push?: number; follow?: boolean; look_trio?: boolean;
+  sun_turns?: number; mood_mid?: string; mood_mid_w?: number; atmos?: Record<string, number>; dof_mid?: number; hidden_cut?: boolean;
+  cover?: { mode: "fade" | "sweep"; colour: string; peak: number; width: number };
+};
 export type TaleWorldDoc = {
   scale: { paper_band: [number, number]; myth_max: number; sky_min_y: number; real_h: Record<string, number>; far_only: string[]; sky_only: string[] };
   biomes: Record<string, TaleBiome>;
@@ -44,6 +50,11 @@ export type TaleWorldDoc = {
   dragonfly: { span: number; color: string; alt: [number, number] };
   framing: { low_y: number; high_y: number; open_wide: number };
   lens_clear_m: number; bounce: number;
+  bridges: {
+    max_uses: number;
+    situations: Record<string, { place: "same" | "change" | "any"; allow: string[] }>;
+    kinds: Record<string, TaleBridgeKind>;
+  };
   flow: { blend_frames: number; blend_max: number; per_180: number; per_m: number; bulge: number; lift: number; cut_m: number; cut_deg: number; teleport_m: number; through_m: number };
 };
 export const TALE_WORLD = WORLD as unknown as TaleWorldDoc;

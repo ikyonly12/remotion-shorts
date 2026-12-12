@@ -41,6 +41,11 @@ export function runTaleVariety(selfTest = false) {
       ["a mountain on the stage", "TALE_FAR_ONLY_NEAR", (t: TaleDoc) => { t.set.push({ recipe: "gunung_api", pos: [0, 0, -30] }); }],
       ["a cloud on the ground", "TALE_SKY_LOW", (t: TaleDoc) => { t.set.push({ recipe: "awan", pos: [0, 1, -20] }); }],
       ["an actor in the sea", "TALE_CAST_IN_SEA", (t: TaleDoc) => { const pl = Object.values(t.places)[0]; t.shots.find((x) => x.mode === "tale")!.cast.find((c) => c.layer === "mid")!.pos[2] = pl.shore_z - 2; }],
+      ["a place change with no bridge", "TALE_BRIDGE_MISSING", (t: TaleDoc) => { const k0 = Object.keys(t.places)[0]; t.places.far_place = { ...t.places[k0], centre: [400, 0, 0] }; t.shots[2].place = "far_place"; t.shots.slice(3).forEach((s) => { s.place = "far_place"; }); }],
+      ["a time-lapse used to change place", "TALE_BRIDGE_SITUATION_MISMATCH", (t: TaleDoc) => { ((t: TaleDoc) => { const k0 = Object.keys(t.places)[0]; t.places.far_place = { ...t.places[k0], centre: [400, 0, 0] }; t.shots[2].place = "far_place"; t.shots.slice(3).forEach((s) => { s.place = "far_place"; }); })(t); t.shots[2].bridge = { kind: "timelapse", situation: "time_short" }; }],
+      ["a crane for a short time skip", "TALE_BRIDGE_UNFIT", (t: TaleDoc) => { t.shots[2].bridge = { kind: "crane", situation: "time_short" }; }],
+      ["a library bridge not built yet", "TALE_BRIDGE_UNBUILT", (t: TaleDoc) => { t.shots[2].bridge = { kind: "stage_fold", situation: "act_break" }; }],
+      ["the same bridge again and again", "TALE_BRIDGE_REPEAT", (t: TaleDoc) => { [1, 2, 3].forEach((i) => { t.shots[i].bridge = { kind: "wayang", situation: "act_break" }; }); }],
       ["the sun follows the lens", "TALE_SUN_UNSET", (t: TaleDoc) => { delete (Object.values(t.places)[0] as { sun_az_deg?: number }).sun_az_deg; }],
     ] as [string, string, (t: TaleDoc) => void][]).map(([name, want, mut]) => { const t = clone(a); mut(t); return { name, want, got: checkTale(t).map((i) => i.code) }; }),
   ];
