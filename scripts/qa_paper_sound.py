@@ -26,7 +26,20 @@ Lesson L181, L-CLA-026 (score).
                             scripts/ref_scan.py audio_stats) outside the reference bands (I2, I4, I3)
 
   python scripts/qa_paper_sound.py <cues.json> [--mix-report report.json]
+  python scripts/qa_paper_sound.py --tales            ADAPT gate (static, no audio): every map region / tale / mood / biome
+                                                       resolves its own score + place ambience from data
   python scripts/qa_paper_sound.py --self-test
+
+Adapt gate (--tales; a new tale must never fall back to one generic bed or a Javanese default):
+  [PAPER_SCORE_REGION_MISSING]  a config/paper_map.json region has no palette of its own in config/paper_score.json regions
+  [PAPER_SCORE_TALE_UNRESOLVED] a tale (map pin / tale.json) whose region is neither a map region nor a region_alias of one,
+                                whose palette would come from _default, a mood (paper_moods / a tale shot) with no
+                                mood_contour or a contour with no shape, a tales[] override for a tale that does not exist,
+                                or an alias that points at no map region
+  [PAPER_SOUND_BIOME_UNRESOLVED] a biome (paper_tale_world.json biomes, or a tale place's biome) resolves no known
+                                place bed (config/paper_sound.json biome_ambience), or an entry names an unknown id
+  [PAPER_SOUND_WANTED_STALE]    a wanted id already exists in ids, or its stand_in / a token's want is not known
+  [PAPER_SOUND_WANTED]          (report only) the sounds a folk tale needs that the bank does not have yet
   python scripts/qa_paper_sound.py --chain [fixture]   the phase-7b exit chain on a fixture, no render: cue sheet
                                                        (travel: qa_paper_travel.mjs --cues; C: qa_paperlab_framing.mjs
                                                        --cues) -> paper_sound_mix.py -> this gate
@@ -131,7 +144,7 @@ def check(sheet: dict, manifest: dict, report: dict | None = None, bench: dict |
         F("PAPER_SILENCE_GAP", f"frames {gaps[0]}..{gaps[-1]}", f"{len(gaps)} frame(s) without a bed", "every mood has a bed; spans must touch")
     for mk in ev["moods"]:
         want = set(MOODS[mk["mood"]]["sound"]["bed"])
-        have = {c["id"] for c in cues if c.get("end") is not None and c["frame"] == mk["frame"] and roles.get(c["id"]) == "bed"}
+        have = {c["id"] for c in cues if c.get("end") is not None and c["frame"] == mk["frame"] and roles.get(c["id"]) == "bed" and c.get("layer") != "place"}
         if want != have:
             F("PAPER_SFX_MOOD_MISMATCH", f"frame {mk['frame']} ({mk['mood']})", f"beds {sorted(have)} vs mood {sorted(want)}", "rebuild cues; never hand-edit beds")
     if report:
@@ -151,6 +164,153 @@ def check(sheet: dict, manifest: dict, report: dict | None = None, bench: dict |
             F("PAPER_LOUDNESS", "mix", f"{report['lufs']} LUFS (target {report['target_lufs']}), peak {report['peak_db']} dBFS", "re-run the mixer (normalise + limiter)")
     check_score(sheet, report, F, bench)
     return out
+
+
+# ---------------------------------------------------------------- adapt gate (--tales): data must resolve for ANY tale
+def biome_ambience(biome: str, night: bool = False, snd: dict = PALETTE) -> list[str]:
+    """the Python twin of src/core/paperSound.ts biomeAmbience: explicit entry, else the id's tokens; known ids only."""
+    A = snd["biome_ambience"]
+    pick = lambda e: e["night"] if night and e.get("night") else e["bed"]  # noqa: E731
+    ids = pick(A["biomes"][biome]) if biome in A["biomes"] else [i for t in biome.split("_") if t in A["tokens"] for i in pick(A["tokens"][t])]
+    out: list[str] = []
+    for i in ids:
+        if i in snd["ids"] and i not in out:
+            out.append(i)
+    return out[: A["max_ids"]]
+
+
+def load_tales() -> list[tuple[str, dict]]:
+    out = []
+    for f in sorted((REPO / "src/lab/paperworld/tales").glob("*/tale.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        out.append((d.get("id") or f.parent.name, d))
+    return out
+
+
+def check_tales(score: dict, snd: dict, mp: dict, moods: dict, biomes: dict, tales: list[tuple[str, dict]]) -> tuple[list[dict], list[str]]:
+    out: list[dict] = []
+    F = lambda code, where, what, fix: out.append({"code": code, "where": where, "what": what, "fix": fix})  # noqa: E731
+    regs = {k for k in score["regions"] if not k.startswith("_")}
+    map_regs = {r["id"]: r for r in mp["regions"]}
+    alias = {k: v for k, v in (score.get("region_alias") or {}).items() if not k.startswith("_")}
+    for rid in map_regs:
+        if rid not in regs:
+            F("PAPER_SCORE_REGION_MISSING", rid, "map region with no palette of its own (it would borrow its island's or _default)",
+              "add regions." + rid + " (scale, base_hz, lead ... pad) to config/paper_score.json")
+    for a, t in alias.items():
+        if t not in map_regs:
+            F("PAPER_SCORE_TALE_UNRESOLVED", f"region_alias.{a}", f"points at '{t}', not a map region", "alias to a config/paper_map.json region id")
+    shapes = (score.get("contours") or {}).get("shapes") or {}
+    mc = score.get("mood_contour") or {}
+
+    def mood_ok(m: str, where: str):
+        e = mc.get(m)
+        c = e.get("contour") if isinstance(e, dict) else e
+        if m not in moods:
+            F("PAPER_SCORE_TALE_UNRESOLVED", where, f"mood '{m}' is not in config/paper_moods.json", "use a paper mood")
+        elif not c or c not in shapes:
+            F("PAPER_SCORE_TALE_UNRESOLVED", where, f"mood '{m}' has no theme contour ({c!r})", "add mood_contour." + m + " -> a contours.shapes key (config/paper_score.json)")
+    for m in moods:
+        mood_ok(m, f"mood {m}")
+
+    def region_ok(tid: str, reg: str | None, where: str):
+        r = alias.get(reg or "", reg)
+        if r not in map_regs:
+            F("PAPER_SCORE_TALE_UNRESOLVED", where, f"tale {tid}: region '{reg}' is not a map region nor a region_alias (palette would fall to _default '{score['islands']['_default']}')",
+              "use a config/paper_map.json region id, or add region_alias." + str(reg) + " in config/paper_score.json")
+        elif r not in regs and map_regs[r]["island"] not in score["islands"]:
+            F("PAPER_SCORE_TALE_UNRESOLVED", where, f"tale {tid}: region {r} has no palette and its island none", "add the region palette")
+    pins = {p["id"]: p for p in mp["pins"]}
+    for pid, pin in pins.items():
+        region_ok(pid, pin.get("region"), f"pin {pid}")
+        rm = map_regs.get(alias.get(pin.get("region"), pin.get("region")), {}).get("mood")
+        if rm:
+            mood_ok(rm, f"pin {pid} (region mood)")
+    for tid in score["tales"]:
+        if not tid.startswith("_") and tid not in pins:
+            F("PAPER_SCORE_TALE_UNRESOLVED", f"tales.{tid}", "override for a tale that is not a map pin", "the key must be a config/paper_map.json pin id")
+    A = snd["biome_ambience"]
+    for src in (A["biomes"], A["tokens"]):
+        for k, e in src.items():
+            unknown = [i for i in e.get("bed", []) + e.get("night", []) if i not in snd["ids"]]
+            if unknown:
+                F("PAPER_SOUND_BIOME_UNRESOLVED", f"biome_ambience.{k}", f"unknown sound id(s) {unknown}", "use config/paper_sound.json ids; a missing sound goes in wanted + want")
+            if e.get("want") and e["want"] not in (snd.get("wanted") or {}):
+                F("PAPER_SOUND_WANTED_STALE", f"biome_ambience.{k}", f"want '{e['want']}' is not in the wanted list", "add it to config/paper_sound.json wanted (or drop want)")
+
+    def biome_ok(b: str, where: str):
+        if not biome_ambience(b, False, snd) or not biome_ambience(b, True, snd):
+            F("PAPER_SOUND_BIOME_UNRESOLVED", where, f"biome '{b}' resolves no place bed (day {biome_ambience(b, False, snd)}, night {biome_ambience(b, True, snd)})",
+              "add biome_ambience.biomes." + b + " {bed, night, why} in config/paper_sound.json, or name the biome with a known token")
+    for b in biomes:
+        if not b.startswith("_"):
+            biome_ok(b, f"paper_tale_world biome {b}")
+    for tid, d in tales:
+        reg = d.get("region") or (pins.get(tid) or {}).get("region")
+        region_ok(tid, reg, f"tale.json {tid}")
+        if pins.get(tid) and reg and alias.get(reg, reg) != alias.get(pins[tid]["region"], pins[tid]["region"]) and not (score["tales"].get(tid) or {}).get("region_reason"):
+            F("PAPER_SCORE_TALE_UNRESOLVED", f"tale.json {tid}", f"region {reg} scores as {alias.get(reg, reg)} but its map pin is in {pins[tid]['region']}", "make them agree or give tales." + tid + ".region_reason")
+        for pk, pl in (d.get("places") or {}).items():
+            if pl.get("biome"):
+                biome_ok(pl["biome"], f"tale.json {tid} place {pk}")
+        for sh in d.get("shots", []):
+            if sh.get("mood"):
+                mood_ok(sh["mood"], f"tale.json {tid} shot {sh.get('id')}")
+    wanted = {k: v for k, v in (snd.get("wanted") or {}).items() if not k.startswith("_")}
+    report = []
+    for k, v in wanted.items():
+        if k in snd["ids"]:
+            F("PAPER_SOUND_WANTED_STALE", f"wanted.{k}", "already in ids", "delete it from wanted (it landed)")
+        if v.get("stand_in") not in snd["ids"]:
+            F("PAPER_SOUND_WANTED_STALE", f"wanted.{k}", f"stand_in '{v.get('stand_in')}' is not a known id", "stand_in = an existing id")
+        report.append(f"{k} ({v.get('need')}; stand-in {v.get('stand_in')}{', synth' if v.get('synth') else ''})")
+    return out, report
+
+
+def tales_main() -> int:
+    tw = json.loads((REPO / "config/paper_tale_world.json").read_text(encoding="utf-8"))
+    mp = json.loads((REPO / "config/paper_map.json").read_text(encoding="utf-8"))
+    tales = load_tales()
+    f, wanted = check_tales(SCORE, PALETTE, mp, MOODS, tw.get("biomes", {}), tales)
+    for w in wanted:
+        print(f"[PAPER_SOUND_WANTED] {w}")
+    for x in f:
+        print(f"[{x['code']}] {x['where']}: {x['what']} — FIX: {x['fix']}")
+    nb = len([b for b in tw.get("biomes", {}) if not b.startswith("_")])
+    print(f"[PAPER SOUND TALES {'FAIL' if f else 'PASS'}] {len(mp['regions'])} regions, {len(mp['pins'])} pins, {len(tales)} tale file(s), {len(MOODS)} moods, {nb} biome(s); {len(wanted)} wanted sound(s), no download made")
+    return 1 if f else 0
+
+
+def tales_self_test() -> int:
+    tw = json.loads((REPO / "config/paper_tale_world.json").read_text(encoding="utf-8"))
+    mp = json.loads((REPO / "config/paper_map.json").read_text(encoding="utf-8"))
+    tale = {"id": "malin_kundang", "region": "sumatra_barat", "places": {"p": {"biome": "pesisir"}}, "shots": [{"id": 1, "mood": "duka"}]}
+    cases = {
+        "clean": None,
+        "PAPER_SCORE_REGION_MISSING": lambda sc, sn, m, mo, b, t: sc["regions"].pop("papua"),
+        "PAPER_SCORE_TALE_UNRESOLVED (region)": lambda sc, sn, m, mo, b, t: t.__setitem__("region", "sulawesi_tenggara"),
+        "PAPER_SCORE_TALE_UNRESOLVED (mood)": lambda sc, sn, m, mo, b, t: sc["mood_contour"].pop("duka"),
+        "PAPER_SCORE_TALE_UNRESOLVED (new mood)": lambda sc, sn, m, mo, b, t: mo.__setitem__("sendu", {}),
+        "PAPER_SCORE_TALE_UNRESOLVED (alias)": lambda sc, sn, m, mo, b, t: sc["region_alias"].__setitem__("x", "atlantis"),
+        "PAPER_SCORE_TALE_UNRESOLVED (override)": lambda sc, sn, m, mo, b, t: sc["tales"].__setitem__("bukan_dongeng", {"theme": [0]}),
+        "PAPER_SOUND_BIOME_UNRESOLVED (new biome)": lambda sc, sn, m, mo, b, t: b.__setitem__("savana", {}),
+        "PAPER_SOUND_BIOME_UNRESOLVED (unknown id)": lambda sc, sn, m, mo, b, t: sn["biome_ambience"]["biomes"]["pesisir"].__setitem__("bed", ["nope"]),
+        "PAPER_SOUND_BIOME_UNRESOLVED (tale place)": lambda sc, sn, m, mo, b, t: t["places"]["p"].__setitem__("biome", "padang_es"),
+        "PAPER_SOUND_WANTED_STALE": lambda sc, sn, m, mo, b, t: sn["wanted"].__setitem__("sea_waves", {"stand_in": "sea_waves"}),
+    }
+    bad = 0
+    for name, mut in cases.items():
+        sc, sn, m, mo, b, t = (copy.deepcopy(x) for x in (SCORE, PALETTE, mp, MOODS, tw.get("biomes", {}), tale))
+        if mut:
+            mut(sc, sn, m, mo, b, t)
+        got = {x["code"] for x in check_tales(sc, sn, m, mo, b, [("malin_kundang", t)])[0]}
+        ok = (name.split(" ")[0] in got) if mut else not got
+        bad += not ok
+        print(f"{'ok  ' if ok else 'FAIL'} tales: {name} {sorted(got) if not ok else ''}")
+    tok = biome_ambience("hutan_sungai") == ["amb_birds_morning", "amb_frogs_night"] and biome_ambience("lereng_gunung", True) == ["amb_night_crickets", "amb_wind_strong"]
+    bad += not tok
+    print(f"{'ok  ' if tok else 'FAIL'} tales: an unlisted biome resolves from its id tokens (hutan_sungai, lereng_gunung at night)")
+    return bad
 
 
 def self_test() -> int:
@@ -175,6 +335,7 @@ def self_test() -> int:
         "PAPER_SFX_UNSYNCED": lambda s, r: s["events"]["popups"].append(20),
         "PAPER_SILENCE_GAP": lambda s, r: [c.__setitem__("end", 40) for c in s["cues"] if c.get("end")],
         "PAPER_SFX_MOOD_MISMATCH": lambda s, r: s["cues"].pop(0),
+        "PAPER_SFX_MOOD_MISMATCH (place bed is not a mood bed)": lambda s, r: s["cues"].append({"id": "amb_frogs_night", "frame": 0, "end": 60, "gain_db": 0}),
         "PAPER_LOUDNESS": lambda s, r: r.__setitem__("lufs", -20.0),
         "PAPER_SOUND_ARC": lambda s, r: r.__setitem__("arc", [{"mood": "duka", "energy": 0.1, "level_db": -10}, {"mood": "badai", "energy": 0.9, "level_db": -18}, {"mood": "tenang_pagi", "energy": 0.15, "level_db": -12}]),
         "PAPER_NO_SCORE": lambda s, r: s.pop("score"),
@@ -198,7 +359,15 @@ def self_test() -> int:
         ok = any(f["code"] == code.split(" ")[0] for f in check(s, man, r, bench))
         bad += not ok
         print(f"{'ok  ' if ok else 'FAIL'} {code}")
-    print(f"[PAPER SOUND SELF-TEST {'FAIL' if bad else 'PASS'}] {len(cases) + 1} cases")
+    place = copy.deepcopy(base)
+    place["cues"].append({"id": "amb_frogs_night", "frame": 0, "end": 60, "gain_db": 0, "layer": "place"})
+    man_p = {**man, "amb_frogs_night": {"file": "config/paper_sound.json", "license": "CC0-1.0"}}
+    pc = [f for f in check(place, man_p, copy.deepcopy(rep), bench) if f["code"] == "PAPER_SFX_MOOD_MISMATCH"]
+    print("ok   a layer 'place' bed beside the mood beds passes" if not pc else f"FAIL place bed flagged: {pc}")
+    bad += bool(pc)
+    tb = tales_self_test()
+    bad += tb
+    print(f"[PAPER SOUND SELF-TEST {'FAIL' if bad else 'PASS'}] {len(cases) + 2} sheet cases + 12 adapt cases")
     return 1 if bad else 0
 
 
@@ -229,9 +398,12 @@ def main() -> int:
     ap.add_argument("--mix-report", default="")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--chain", nargs="?", const="travel", default=None)
+    ap.add_argument("--tales", action="store_true", help="adapt gate: every region / tale / mood / biome resolves score + ambience")
     a = ap.parse_args()
     if a.self_test:
         return self_test()
+    if a.tales:
+        return tales_main()
     if a.chain:
         return chain(a.chain)
     if not a.cues:

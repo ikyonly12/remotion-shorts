@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "_doc": "Paper-world VOICE CASTING + LINE DIRECTION (data only; no audio is generated from here without the user's explicit yes for ElevenLabs). narrator = the channel's fixed storyteller, LOCKED: every narrator line (who = 'narrator' or 'kancil') is voiced by narrator.voice, a line may not name another voice. cast = one entry per speaking character of config/paper_characters.json (role lead / cast / tale): gender (must equal the character's gender there AND the voice's gender in scripts/tts_engine.py ELEVENLABS_VOICES), age (child | young | middle_aged | old; the voice's age must be in age_voice[age], else age_reason), energy (1-5, the character's resting energy: a line's energy moves around it) and voice (a known voice key). trio (narrator + the companions) voices are exclusive in the whole channel; tale characters may reuse a voice across tales but never inside one tale. A voice that the toon channel locks to a recurring character (config/voice_direction.json cast.recurring) is not used here unless clash_reason. Lines (a tale's tale.json lines, and any paper lines file): direction_version 2 like the toon pipeline's voice/lines.json — per line emotion (config/voice_direction.json emotions that ALSO have a face in config/paper_characters.json dialogue.emotion, so the lip-sync face matches the voice), energy 1-5, pace (slower|slow|normal|fast|faster), intent (one sentence); never voice_settings / speed / pitch / mood (config/voice_direction.json forbidden_line_keys). Gate: python scripts/qa_paper_voice.py --cast (all tales) / --self-test.",
+  "narrator": {
+    "speaker": "kancil",
+    "aliases": ["narrator"],
+    "voice": "id_male_doc",
+    "model": "eleven_v3",
+    "why": "Si Kancil = pencerita tetap channel (cerdik, jenaka); id_male_doc = suara narator terukur 2.6-2.84 kata/detik (config/voice_direction.json voice_calibration), cukup cepat untuk Shorts"
+  },
+  "trio": ["kancil", "kirana", "bangau"],
+  "age_voice": {
+    "_doc": "declared character age -> voice ages allowed (the catalogue has no child voice: a child is voiced by a young voice, lighter energy is the direction's job)",
+    "child": ["young"],
+    "young": ["young"],
+    "middle_aged": ["middle_aged"],
+    "old": ["old"]
+  },
+  "legacy_undirected": {
+    "_doc": "tales written before line direction existed (2026-12-12): their lines are reported, not failed, until they gain direction_version 2. Never add a new tale here.",
+    "tales": ["malin_kundang", "sawerigading"]
+  },
+  "cast": {
+    "kancil": {"gender": "m", "age": "young", "energy": 3, "voice": "id_male_doc", "why": "narator (terkunci, lihat narrator)"},
+    "kirana": {"gender": "f", "age": "child", "energy": 4, "voice": "id_female", "why": "anak perempuan pemberani dan ingin tahu: suara perempuan muda yang terang"},
+    "bangau": {"gender": "f", "age": "young", "energy": 2, "voice": "id_female_alt", "why": "pemandu perjalanan yang tenang"},
+    "malin": {"gender": "m", "age": "young", "energy": 4, "voice": "id_male_young", "why": "pemuda rantau yang pulang kaya, angkuh"},
+    "mande": {"gender": "f", "age": "old", "energy": 2, "voice": "id_ibu_sepuh", "why": "ibu tua dan miskin yang menunggu"},
+    "sawerigading": {"gender": "m", "age": "young", "energy": 4, "voice": "id_male_energetic", "why": "putra mahkota, pelaut perkasa"},
+    "tenriabeng": {"gender": "f", "age": "young", "energy": 2, "voice": "id_female_ratna", "age_reason": "bissu yang bijak dan tenang: suara lebih matang dari umurnya; dua suara perempuan muda yang bebas dipakai trio (Kirana, Bangau), dua lainnya dikunci channel toon", "why": "saudari kembar Sawerigading, bijak"}
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "L-CLA-030_PAPER_SOUND_ADAPTS_BY_RULE",
+  "category": "audio",
+  "severity": "high",
+  "weight": 1.0,
+  "recurrence": 1,
+  "origin_episodes": ["paperworld-tale-system"],
+  "status": "active",
+  "defect_class": "PAPER_SOUND_GENERIC_FALLBACK",
+  "enforced_by_gate": "qa_paper_sound.py --tales: [PAPER_SCORE_REGION_MISSING] [PAPER_SCORE_TALE_UNRESOLVED] [PAPER_SOUND_BIOME_UNRESOLVED] [PAPER_SOUND_WANTED_STALE]; qa_paper_voice.py --cast: [PAPER_VOICE_NARRATOR_LOCK] [PAPER_VOICE_CAST_MISSING] [PAPER_VOICE_GENDER] [PAPER_VOICE_AGE] [PAPER_VOICE_SHARED] [PAPER_VOICE_CAST_CLASH] [PAPER_VOICE_DIRECTION_MISSING] [PAPER_VOICE_DIRECTION_BAD]",
+  "rule": "A per-tale sound entry does not scale to new tales; a silent fallback chain (own -> island -> _default) hides the miss. Derive every tale's sound by RULE from data the tale already has (region -> palette via region_alias, dominant mood -> theme contour, place biome -> place beds by explicit entry or id tokens, characters -> locked casting) and gate that every input RESOLVES without reaching the default: a finer region name (tale.json 'sulawesi_selatan') fell through to _default = Javanese gamelan for a Bugis tale. Keep the new rule byte-identical for the old case (arch contour = the original generator) so nothing shipped changes. A sound the bank lacks goes in a wanted list with a stand-in, never a download without the user's yes.",
+  "qa_evidence": "2026-12-12: qa_paper_sound.py --self-test PASS (20 sheet + 12 adapt cases), --tales PASS (11 regions, 32 pins, 2 tales, 10 moods, 2 biomes, 15 wanted); qa_paper_voice.py --self-test PASS (3 mix + 18 casting/direction), --cast PASS; paper_score.py --self-test PASS; qa_paper_lint PASS; tsc clean on touched files; TS/Python resolver parity checked with tsx.",
+  "gate_change": "config/paper_score.json region_alias + contours + mood_contour; config/paper_sound.json biome_ambience + wanted; config/paper_voice.json (new); src/core/paperScore.ts resolveRegion/contourFor/dominantMood/themeFor(mood); src/core/paperSound.ts biomeAmbience + CueShot.biome place beds (layer 'place'); scripts/paper_score.py; scripts/qa_paper_sound.py --tales; scripts/qa_paper_voice.py --cast"
+}
